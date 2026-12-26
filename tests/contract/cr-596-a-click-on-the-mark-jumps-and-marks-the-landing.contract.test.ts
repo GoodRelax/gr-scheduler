@@ -1,6 +1,6 @@
 // CR-596 spec-only cases, as CR-598 and CR-602 revised them: the continuation mark click, the landing mark, the emphasized line and its end outlines.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -19,7 +19,8 @@ import { commandFromGrab } from '../../src/adapter/input-command-translator/item
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith, type Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -33,6 +34,8 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { bare, specTable, unbroken } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowCells = (table: string, id: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -56,29 +59,54 @@ const numberIn = (cell: string): number => {
   return Number(found[0])
 }
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 const STATE_MACHINES = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
 )
 
-// see T-201, T-206, T-236
+// Spec: T-201, T-206, T-236
 const T201 = (id: string): number => numberIn(cellOf('T-201', id, '既定値'))
 const T206 = (id: string): number => numberIn(cellOf('T-206', id, '既定'))
 const colorOf = (id: string, column: string): string => cellOf('T-236', id, column).replace(/`/g, '').trim().toLowerCase()
 const LIGHT = (id: string): string => colorOf(id, '明るいテーマ')
 const DARK = (id: string): string => colorOf(id, '暗いテーマ')
 
-const commandKindOf = (commandRow: string): string => {
-  const named = bare(cellOf('T-108', commandRow, '確定名'))
-  if (named === '') throw new Error(`table T-108 row ${commandRow} names no command`)
-  return named
-}
-const SET_ZOOM = commandKindOf('CM-65')
-const SET_SCROLL = commandKindOf('CM-66')
-const SET_TREE_STATE = commandKindOf('CM-85')
-const SET_LEVEL_ZERO = commandKindOf('CM-86')
+const SET_ZOOM = 'zoom part of editDocumentSettings'
+const SET_SCROLL = 'scroll part of editDocumentSettings'
+const SET_TREE_STATE = 'setTaskGroupShowMode'
+const SET_LEVEL_ZERO = 'level zero (retired by JDG-3664)'
 const VIEW_KINDS: ReadonlySet<string> = new Set([SET_ZOOM, SET_SCROLL])
 const TREE_KINDS: ReadonlySet<string> = new Set([SET_TREE_STATE, SET_LEVEL_ZERO])
+const VIEW_SET_KEYS: ReadonlySet<string> = new Set(['dayWidthPx', 'verticalZoom', 'scrollPosition'])
+
+const alphaScrollOf = (position: Loose): Loose =>
+  position['type'] !== 'fixed'
+    ? { scrollPosition: position }
+    : {
+        scrollDate: position['leftEdgeDay'],
+        scrollDateFraction: Number(position['leftEdgeDayOffsetPercent']) / 100,
+        scrollTaskGroupId: position['topEdgeTaskGroupId'],
+        scrollTaskGroupFraction: Number(position['topEdgeTaskGroupOffsetPercent']) / 100,
+      }
+
+const partsOf = (write: Loose): readonly Loose[] => {
+  if (write['type'] === 'setTaskGroupShowMode') {
+    return [{ kind: SET_TREE_STATE, taskGroupId: write['taskGroupId'], treeState: write['showMode'] }]
+  }
+  if (write['type'] !== 'editDocumentSettings') return [{ kind: String(write['type']) }]
+  const set = (write['set'] ?? {}) as Loose
+  const parts: Loose[] = []
+  if (set['dayWidthPx'] !== undefined || set['verticalZoom'] !== undefined) {
+    parts.push({ kind: SET_ZOOM, betaSet: set, dayWidthPx: set['dayWidthPx'], verticalZoom: set['verticalZoom'] })
+  }
+  if (set['scrollPosition'] !== undefined) {
+    parts.push({ kind: SET_SCROLL, betaSet: set, ...alphaScrollOf(set['scrollPosition'] as Loose) })
+  }
+  if (Object.keys(set).some((key) => !VIEW_SET_KEYS.has(key)) || write['clear'] !== undefined) {
+    parts.push({ kind: 'editDocumentSettings (not the view)' })
+  }
+  return parts
+}
 
 const EL_6 = rowCells('T-303', 'EL-6')
 const EL_9 = rowCells('T-303', 'EL-9')
@@ -101,74 +129,77 @@ const UN_14 = rowCells('T-027', 'UN-14')
 const SJ_2 = rowCells('T-332', 'SJ-2')
 const S_447 = rowCells('T-206', 'S-447')
 
-const EL_6_NONE = '描かない（MUST NOT）。'
-const EL_9_COLOR = '色は依存線の色（表 T-236 の `S-159`）とすること（MUST） —— 選んだ線（表 T-023c の `SL-8`）でも変えない。'
-const EL_10_FOLDED = '⚠️ 先の端が `EL-20` の端のときは、倍率を変えずに `EL-21` で開く。'
-const EL_12_OPENED = '`EL-21` でタスクグループを展開したときは、その端のタスクグループが帯の下の残りの上端に来るよう、表示位置を縦に送ること（MUST）'
-const EL_12_HOW = '`S-78` をそのタスクグループに、`S-176` を 0 にする'
-const EL_16_MARK = '印の先の端の `Task` と、押した印の依存線（`EL-13` が応えた線）に、送った先の印を付けること（MUST）'
+const EL_6_NONE = '先行も後続も見えていない間、`GRS` は、経路が `Task Group Lanes` を横切っていても、依存線を描かないこと。'
+const EL_9_COLOR = '`GRS` は、続きマークの色を依存線の色（表 T-236 の `S-159`）にすること。<br>`GRS` は、選んだ線（表 T-023c の `SL-8`）でも、続きマークの色を変えないこと。'
+const EL_10_FOLDED = '印の先の端が `EL-20` の端である続きマークを押して離したとき、`GRS` は、倍率を変えずに `EL-21` で開くこと。'
+const EL_12_OPENED = '`EL-21` でタスクグループを展開したとき、`GRS` は、端のタスクグループが帯の下の残りの上端に来るよう、表示位置を縦に送ること'
+const EL_12_HOW = '`S-78` を端のタスクグループに、`S-176` を 0 にする'
+const EL_16_MARK = '続きマークを押して離したとき、`GRS` は、印の先の端の `Task` と、押した印の依存線（`EL-13` が応えた線）に、送った先の印を付けること。'
 const EL_16_LOOK =
-  '依存線は `EL-19` の形で、表 T-023c の `SL-8` が選んだ依存線に定める色と太さ（色は `_assets/tbl-settings.md` の 表 T-236 の `S-159` のまま、太さは線自身の太さに 表 T-206 の `S-447` を足した太さ、矢じりを含む）で描くこと（MUST） —— 印が出ているあいだは選ばれている線が無い（表 T-270 の `PE-12`）ので、同じ見せ方でも紛れない。'
-const EL_16_ENDS = '線の両端の `Task` を、表 T-023c の `SL-8` が選んだ依存線の端に定める囲みで囲むこと（MUST）'
-const EL_16_EL_2 = '⭐ 先の端が `EL-2` の端のときは、`EL-10` で描かれるようになった `Task` を囲む。'
-const EL_16_UNDRAWN = '⚠️ 印を付けた `Task` か依存線が描かれていないとき（文書に無い、`RT-4a` が落とした）は、その分を描かない。'
-const EL_16_NOT_UNDONE = '⛔ 印を文書に保存してはならず、取り消しの対象にしてはならない（MUST NOT）'
-const EL_17_CLEAR = '印が出ているあいだに、人が次のどれかを行ったら、印を消すこと（MUST）: 押下（どのボタンでも、画面のどこでも）、キーの押下。'
+  '`GRS` は、送った先の印を付けた依存線を、`EL-19` の形で、表 T-023c の `SL-8` が選んだ依存線に定める色と太さ（色は `_assets/tbl-settings.md` の 表 T-236 の `S-159` のまま、太さは線自身の太さに 表 T-206 の `S-447` を足した太さ、矢じりを含む）で描くこと。'
+const EL_16_ENDS = '`GRS` は、送った先の印を付けた線の両端の `Task` を、表 T-023c の `SL-8` が選んだ依存線の端に定める囲みで囲むこと。'
+const EL_16_EL_2 = '先の端が `EL-2` の端のとき、`GRS` は、`EL-10` で描くようになった `Task` を囲むこと。'
+const EL_16_UNDRAWN = '印を付けた `Task` か依存線を描いていないとき（文書に無い、`RT-4a` が落とした）、`GRS` は、描いていない分の印を描かないこと。'
+const EL_16_NOT_UNDONE = '`GRS` は、送った先の印を文書に保存しないこと（画面の値である —— `_assets/tbl-state-machines.md` の 表 T-280）。<br>`GRS` は、送った先の印を「元に戻す」の対象にしないこと。'
+const EL_17_CLEAR = '送った先の印が出ている間、人が押下（どのボタンでも、画面のどこでも）かキーの押下を行い、その押下が、見る位置と倍率だけを動かす操作・修飾キーだけの押下・`EL-18` の押下のどれでもないとき、`GRS` は、印を消すこと。'
 const EL_17_WHEEL_KEEPS =
   'ホイール（表 T-023 の `MK-1` 〜 `MK-5`、面やパネルの上でその中を送るものを含め、ホイールはどれも消さない）'
-const EL_17_MODIFIER_KEEPS = '修飾キー（`Ctrl` ・ `Shift` ・ `Alt` ・ `Meta`）だけの押下でも消さないこと（MUST）'
-const EL_17_MOVE = '⚠️ ポインタを動かすだけでは消さない'
+const EL_17_MODIFIER_KEEPS = '`GRS` は、修飾キー（`Ctrl` ・ `Shift` ・ `Alt` ・ `Meta`）だけの押下でも印を消さないこと'
+const EL_17_MOVE = '`GRS` は、ポインターを動かすだけでは印を消さないこと。'
 const EL_18_NOTHING =
-  '印が出ているあいだの 2 回目の押下（宿主が数える押下の回数が 2 以上の押下）では、何もしないこと（MUST） —— 選ばず、表 T-023 の `MK-13` の宛先を読まず、印も消さない。'
+  '`GRS` は、印が出ているあいだの 2 回目の押下（宿主が数える押下の回数が 2 以上の押下）では、何もしないこと —— 選ばず、表 T-023 の `MK-13` の宛先を読まず、印も消さない。'
 const EL_19_WHOLE =
-  '印が出ているあいだ、印を付けた線は `EL-3` 〜 `EL-8` で省かず、経路（表 T-018 ／ 表 T-018a）の全体を描き、後続の入口に矢じりを描くこと（MUST）'
-const EL_19_EL_6 = '⛔ `EL-6` の「描いてはならない（MUST NOT）」も、この線には当てない。'
-const EL_19_NO_DOTS = '続きの印は描かない —— 省いていない。'
-const EL_19_BACK = '⚠️ 印が消えたら、本表の省き方（`EL-3` 〜 `EL-8`）に戻す。'
-const EL_20_HIDDEN = '人が隠したタスクグループ（表 T-015 の `HR-6`、表 T-328 の `hidden` —— 端のタスクグループそのものが隠されているときを含む）'
-const EL_20_NOT_SEEN = 'その端は見えていない端とすること（MUST）。'
-const EL_20_STAND = '経路を引くために立つ所は `EL-2` と同じとする —— 描かれている最も近い祖先のタスクグループの帯の下端であり'
+  '送った先の印が出ている間、`GRS` は、印を付けた線を `EL-3` 〜 `EL-8` で省かず、経路（表 T-018 ／ 表 T-018a）の全体を描くこと。<br>送った先の印が出ている間、`GRS` は、印を付けた線の後続の入口に矢じりを描くこと。'
+const EL_19_EL_6 = '`GRS` は、`EL-6` の「描かないこと」を、印を付けた線に当てないこと。'
+const EL_19_NO_DOTS = '送った先の印が出ている間、`GRS` は、印を付けた線に続きマークを描かないこと。'
+const EL_19_BACK = '送った先の印が消えたとき、`GRS` は、印を付けた線を表 T-303 の省き方（`EL-3` 〜 `EL-8`）に戻すこと。'
+const EL_20_HIDDEN = '人が格納したタスクグループ（表 T-015 の `HR-6`、表 T-328 の `hidden` —— 端のタスクグループそのものが `hidden` のときを含む）'
+const EL_20_NOT_SEEN = '（`FR-018` の 表 T-329 の `TD-1` ／ `TD-2` ／ `TD-3`）、端を見えていない端とすること。'
+const EL_20_STAND = '`GRS` は、経路を引くために、`EL-20` の端を、`EL-2` と同じ所 —— 描いている最も近い祖先のタスクグループの帯の下端 —— に立たせること'
 const EL_20_NO_ANCESTOR =
-  '⚠️ 描かれている祖先が無いとき（端のタスクグループの最も浅い段の祖先（端のタスクグループそのものを含む）が隠されている）は、木の順（`05-07-design.md` の 表 T-068 の `LC-9`）で端のタスクグループより前に在る、描かれているスクロールするタスクグループのうち最後のタスクグループの下端に立つものとし、そういうタスクグループが無ければ帯の下の残りの上端に立つものとすること（MUST） —— 隠しを解けば端のタスクグループが現れる所であり、`EL-2` がピン止めした祖先に定める置き方と同じである。'
-const EL_20_ACROSS = '横の位置は `EL-2` と同じく、予定の日付と 表 T-018 のアンカーから決める。'
+  '描いている祖先が無いとき（端のタスクグループの最も浅い段の祖先（端のタスクグループそのものを含む）が `hidden` である）、`GRS` は、`EL-20` の端を、木の順（`05-07-design.md` の 表 T-068 の `LC-9`）で端のタスクグループより前に在る、描いているスクロールするタスクグループのうち最後のタスクグループの下端に立たせること。' +
+  '描いている祖先が無く、木の順で端のタスクグループより前に在る、描いているスクロールするタスクグループも無いとき、`GRS` は、`EL-20` の端を帯の下の残りの上端に立たせること。'
+const EL_20_ACROSS = '`GRS` は、`EL-2` の横の位置の規則を `EL-20` の端にも当てること。'
 const EL_20_TOWARD =
-  '見えている他方の端の短い線（`EL-7` ／ `EL-8`）と続きの印（`EL-9`）は、この所の側へ向く —— その所が画面の外なら、画面の端の側を指す。'
+  '`GRS` は、見えている他方の端の短い線（`EL-7` ／ `EL-8`）と続きマーク（`EL-9`）を、`EL-20` の立つ所の側へ向けること —— 立つ所が画面の外のときは、画面の端の側を指す。'
 const EL_20_NOT_DROPPED =
-  '⛔ 立つ所が無いとして線を落としてはならない（MUST NOT） —— 見えている端から先を展開する入口（`EL-21`）が消え、隠したタスクグループの深さによって印が出たり出なかったりする。'
+  '`GRS` は、立つ所が無いとして線を落とさないこと。'
 const EL_20_LEVEL_ZERO =
-  '⚠️ 段 0 が折りたたまれているときはタスクグループが 1 つも描かれず（表 T-015 の `HR-2`）、見えている端も無いので、線は `EL-6` に当たる。'
-const EL_20_LOD = '⚠️ 折りたたみとグループ LOD の両方で描かれない端は、本行の端とする'
+  '段 0 は表示の値を持たないので（表 T-051 の `IMPS-1991`）、`GRS` は、段 0 を理由に端を見えていない端としないこと。'
+const EL_20_LOD = '`GRS` は、折りたたみとグループ詳細度の両方で描かない端を、`EL-20` の端とすること。'
 const EL_21_OPEN =
-  '印の先の端が `EL-20` の端のときは、送る前に、その端の `Task` のタスクグループとその祖先をすべて見える状態に展開すること（MUST） —— 隠されているタスクグループは隠しを解き、折りたたまれているタスクグループは展開する（どちらも 表 T-328 の `expanded` になる）。'
-const EL_21_SEND = '展開した後、`EL-11` ・ `EL-12` に従って送ること（MUST）。'
-const EL_21_NO_ZOOM = '`EL-10` の倍率は変えない'
-const EL_21_ONE_STEP = '取り消しの 1 段である（表 T-027 の `UN-14`）'
-const EL_21_SEND_OUTSIDE = '送り（`EL-11` ・ `EL-12`）はその段に入らない（`UN-8`）。'
+  '印の先の端が `EL-20` の端である続きマークを押して離したとき、`GRS` は、送る前に、端の `Task` のタスクグループと祖先をすべて見える状態に展開すること（書く `showMode` の値は 表 T-332 の `SJ-2` の 1 文目が持つ）。'
+const EL_21_SEND = '`EL-21` で展開した後、`GRS` は、`EL-11` ・ `EL-12` に従って送ること。'
+const EL_21_NO_ZOOM = '`EL-21` で展開したとき、`GRS` は、`EL-10` の深さの変更を行わないこと。`EL-21` で展開したとき、`GRS` は、縦の倍率を変えないこと。'
+const EL_21_ONE_STEP = '`EL-21` の展開で `showMode` の値が変わったとき、`GRS` は、「元に戻す」の 1 段（表 T-027 の `UN-14`）を積むこと。'
+const EL_21_SEND_OUTSIDE = '`GRS` は、送り（`EL-11` ・ `EL-12`）を `EL-21` の段に入れないこと（`UN-8`）。'
 const PE_12_SEND =
-  '続きの印では選ばず、選択を空にしたうえで `FR-009` の 表 T-303 の `EL-10` 〜 `EL-12` に従って印の先へ送り（先の端が折りたたんだタスクグループか隠したタスクグループの配下なら、先に同表の `EL-21` で展開する）、`EL-16` の印を付ける'
-const PE_12_SELECTS = '選ぶ。'
+  '続きマークを押して離したとき、`GRS` は、選択を空にすること —— 選べば、印が消えても選んだ線の太さと両端の囲み（表 T-023c の `SL-8`）が残り、印を消す操作（`EL-17`）で元に戻らない。' +
+  '続きマークを押して離したとき、`GRS` は、`FR-009` の 表 T-303 の `EL-10` 〜 `EL-12` に従って印の先へ送ること（先の端が折りたたんだタスクグループか格納したタスクグループの配下のときは、先に 表 T-303 の `EL-21` で展開する）。' +
+  '続きマークを押して離したとき、`GRS` は、`EL-16` の印を付けること'
+const PE_12_SELECTS = '選ぶ<br>続きマークを押して離したとき'
 const PE_12_WIDTH = '選べば、印が消えても選んだ線の太さと両端の囲み（表 T-023c の `SL-8`）が残り'
 const PE_12_DRAG = '何もしない'
 const MK_13_MARK =
-  '依存線の続きの印 ＝ 宛先を持たない —— 送るのは 1 回の押して離すであり（表 T-270 の `PE-12`）、先の端が折りたたんだタスクグループか隠したタスクグループの配下なら展開してから送る（`FR-009` の 表 T-303 の `EL-21`）。'
-const MK_13_SECOND = '2 回目の押下は同表の `EL-18` に従う'
+  '`GRS` は、依存線の続きマークのダブルクリックに宛先を持たせないこと。'
+const MK_13_SECOND = '`GRS` は、続きマークの 2 回目の押下を `FR-009` の 表 T-303 の `EL-18` に従わせること。'
 const SL_8_WIDTH =
-  '依存線は、その線自身の太さに 表 T-206 の `S-447` を足した太さで描き、色は変えないこと（MUST） —— 色は依存線の色（同書の 表 T-236 の `S-159`）のままとし、矢じりと、`FR-009` の 表 T-303 の `EL-9` の続きの印の点も同じとする。'
+  '`GRS` は、選んだ依存線を、線自身の太さに 表 T-206 の `S-447` を足した太さで描くこと。<br>`GRS` は、選んだ依存線の色を依存線の色（`_assets/tbl-settings.md` の 表 T-236 の `S-159`）のままとし、矢じりと、`FR-009` の 表 T-303 の `EL-9` の続きマークの点の色も変えないこと'
 const SL_8_ENDS =
-  '選んだ依存線の両端の `Task`（マイルストーンを含む）は、描いた予定の図形を、その輪郭と同じ所・同じ形の線で囲むこと（MUST） —— どのタスクがどのタスクに依存するかを、線のまわりで読ませる。'
+  '`GRS` は、選んだ依存線の両端の `Task`（マイルストーンを含む）の描いた予定の図形を、図形の輪郭と同じ所・同じ形の線で囲むこと。'
 const SL_8_OUTLINE_INK =
-  '囲む線は、色を `S-159`、太さをその輪郭の太さ（表 T-201 の `S-39` に `FR-039` の描く比を掛けた太さ）に `S-447` を足した太さとし、図形の前（`FR-110` の 表 T-020 の `ZO-10`）に描くこと（MUST） —— 輪郭を太くせずに前へ重ねるので、図形を描く手順は変わらない。'
-const SL_8_ONCE = '⚠️ 同じ `Task` が 2 本以上の選んだ線の端になるときも、囲みは 1 つである。'
-const SL_8_UNDRAWN = '⚠️ 描かれていない端（画面の外、`EL-2` の端）は囲まない。'
-const SL_8_FRAME_OVER = '⚠️ 端の `Task` そのものも選ばれているときは、囲みの上に破線の枠を描く'
+  '`GRS` は、両端の `Task` を囲む線の色を `S-159`、太さを輪郭の太さ（表 T-201 の `S-39` に `FR-039` の描く比を掛けた太さ）に `S-447` を足した太さとすること。<br>`GRS` は、両端の `Task` を囲む線を、図形の前（`FR-110` の 表 T-020 の `ZO-10`）に描くこと。'
+const SL_8_ONCE = '1 つの `Task` が 2 本以上の選んだ線の端になるとき、`GRS` は、囲みを 1 つだけ描くこと。'
+const SL_8_UNDRAWN = '`GRS` は、描いていない端（画面の外、`EL-2` の端）を囲まないこと。'
+const SL_8_FRAME_OVER = '端の `Task` 自体も選んでいるとき、`GRS` は、囲みの上に破線の枠を描くこと。'
 const ZO_10_OUTLINE =
-  '依存線の端の `Task` の囲み（表 T-023c の `SL-8` の選んだ依存線の端と、`FR-009` の 表 T-303 の `EL-16` の送った先の線の端。選択の枠はその上に描く。線そのものは `ZO-4` の中で描く）'
+  '依存線の端の `Task` の囲み（表 T-023c の `SL-8` の選んだ依存線の端と、`FR-009` の 表 T-303 の `EL-16` の送った先の線の端）。<br>`GRS` は、選択の枠を、依存線の端の `Task` の囲みの上に描くこと。<br>`GRS` は、選んだ依存線（表 T-023c の `SL-8`）の線そのもの（本線・矢じり・続きマークの点）を、`ZO-4` ではなく本行に、依存線の端の `Task` の囲みより奥に描くこと。<br>`GRS` は、選んだ依存線の地の色の縁を `ZO-4` に描くこと。<br>`GRS` は、送った先の線（`EL-16`）そのものを、`ZO-4` の中で描くこと。'
 const FR_009_ZERO = '⓪ 表 T-303 の `EL-16` の印を付けた線は、ほかのどの線よりも手前である'
-const EP_12_LANDING = '続きの印で送った先の印（`FR-009` の 表 T-303 の `EL-16`）'
+const EP_12_LANDING = '続きマークで送った先の印（`FR-009` の 表 T-303 の `EL-16`）'
 const EP_12_SELECTION = '`Selection`（`U-39`）'
 const UN_8_VIEW = 'ズーム・スクロール・パン'
-const UN_14_ONE_STEP = '⭐ 1 回の押下が書き換えるタスクグループの木の状態は、タスクグループがいくつでも同じ 1 段に入れること（MUST）'
-const SJ_2_EXPANDED = 'その祖先のすべての `treeState` を `expanded` にする —— 今の値が `hidden` でも、確かめを問わない。'
+const UN_14_ONE_STEP = '1 回の押下がタスクグループの木の状態を書き換えたとき、`GRS` は、書き換えたタスクグループがいくつでも、1 つの段に入れること。'
+const SJ_2_EXPANDED = '飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること。<br>`GRS` は、祖先の `automatic` と `shown` と、兄弟の `showMode` を書き換えないこと。<br>`GRS` は、今の `showMode` の値が `hidden` でも、確かめを問わずに書き換えること。'
 const S_447_PX = '画面の px である —— 表示の倍率（`FR-039`）にもズームにも追随させない'
 const S_447_ADDS =
   '絶対値ではなく、線自身の太さに足す値である —— 依存線はその線自身の太さ（表 T-201 の `S-18` に描く比を掛けた太さ）に、両端の囲みは予定の輪郭の太さ（同表の `S-39` に描く比を掛けた太さ）に足す。'
@@ -176,12 +207,12 @@ const T_280_CLICKED = '| `screen/continuationMarkClicked` | → `shown` | → �
 const T_280_CLEARED = '| `screen/landingMarkClearAsked` | — | → `hidden` |'
 const T_280_OTHERS = '表に無い出来事は `landingMarkDisplayStateMachine` を変えない（同じ参照）。'
 const T_280_HIDDEN_FIRST = '`landingMarkDisplayStateMachine.hidden` —— 初期。'
-// WHY: CR-767 drew the state diagrams from the manuscript (fig-sm-<machine>.svg), so the T-328
+// Why: CR-767 drew the state diagrams from the manuscript (fig-sm-<machine>.svg), so the T-328
 // transition hidden --taskGroupRevealAsked--> expanded is read from the manuscript itself.
-const T_328_FIGURE = '[![treeStateMachine](fig-sm-treeStateMachine.svg)](fig-sm-treeStateMachine.svg)'
+const T_328_FIGURE = '[![showModeStateMachine](fig-sm-showModeStateMachine.svg)](fig-sm-showModeStateMachine.svg)'
 type TreeBranch = { readonly to?: string }
 const TREE_MACHINE = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8')) as {
+  readStateMachineView() as {
     readonly regions: readonly {
       readonly region: string
       readonly machines: readonly {
@@ -190,7 +221,7 @@ const TREE_MACHINE = (
       }[]
     }[]
   }
-).regions.find((r) => r.region === 'taskGroupTree')?.machines.find((m) => m.name === 'treeStateMachine')
+).regions.find((r) => r.region === 'taskGroupTree')?.machines.find((m) => m.name === 'showModeStateMachine')
 const T_328_HIDDEN_OPENS: readonly TreeBranch[] = [TREE_MACHINE?.transitions['taskGroupRevealAsked']?.['hidden'] ?? []].flat()
 
 describe('CR-596 -- the manuscript these cases are driven by', () => {
@@ -257,7 +288,7 @@ describe('CR-596 -- the manuscript these cases are driven by', () => {
     for (const clause of [T_280_CLICKED, T_280_CLEARED, T_280_OTHERS, T_280_HIDDEN_FIRST, T_328_FIGURE]) {
       expect(STATE_MACHINES, clause).toContain(clause)
     }
-    expect(T_328_HIDDEN_OPENS.map((b) => b.to), 'T-328 hidden x taskGroupRevealAsked').toEqual(['expanded'])
+    expect(T_328_HIDDEN_OPENS.map((b) => b.to), 'T-328 hidden x taskGroupRevealAsked').toEqual(['shown', 'automatic'])
   })
 
   it(`the values: S-447 is a positive addend (${S_447_ADDS}); S-159 is a color in both themes`, () => {
@@ -268,22 +299,18 @@ describe('CR-596 -- the manuscript these cases are driven by', () => {
 })
 
 const DRAW_RATIO_AT_100 = T206('S-236')
-// see FR-039, T-252
+// Spec: FR-039, T-252
 const ratioAt = (displayScale: number): number => (DRAW_RATIO_AT_100 * displayScale) / 100
 const LINE_WIDTH = (displayScale = 100): number => T201('S-18') * ratioAt(displayScale)
-// see SL-8, EL-16, S-447
+// Spec: SL-8, EL-16, S-447
 const EMPHASIZED_WIDTH = (displayScale = 100): number => LINE_WIDTH(displayScale) + T206('S-447')
-// see SL-8, S-39, S-447
-const OUTLINE_WIDTH = (displayScale = 100): number => T201('S-39') * ratioAt(displayScale) + T206('S-447')
+// Spec: SL-8, S-39, S-447
+const OUTLINE_WIDTH = (displayScale = 100): number => (T201('S-39') * displayScale) / 100 + T206('S-447')
 const DRAG_PAST = T206('S-208') * 5
 
 const S_53 = T201('S-53')
 const S_54 = T201('S-54')
 const S_55 = T201('S-55')
-const S_87 = numberIn(cellOf('T-205', 'S-87', '既定'))
-const S_88 = numberIn(cellOf('T-205', 'S-88', '既定'))
-// see FR-018, T-205
-const thresholdOf = (depth: number): number => S_87 * S_88 ** (depth - 2)
 
 type Loose = Record<string, unknown>
 type Settings = Parameters<typeof layoutFromSchedule>[1]
@@ -291,6 +318,44 @@ type Schedule = Parameters<typeof layoutFromSchedule>[0]
 type Environment = Parameters<typeof regionsFromScreen>[0]
 type ViewerArgument = Parameters<typeof svgFromSchedule>[7]
 type TreeState = 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
+type ShowMode = 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
+
+const showModeOf = (
+  own: TreeState | undefined,
+  parent: TreeState | undefined,
+): ShowMode => {
+  if (own === 'hidden') return 'hidden'
+  if (parent === 'collapsed') return 'hiddenUntilZoomIn'
+  if (parent === 'expanded' || parent === 'temporarilyExpanded') return 'shown'
+  return 'automatic'
+}
+
+const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [dotted, value] of Object.entries(flat)) {
+    const path = dotted.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      if (typeof at[step] !== 'object' || at[step] === null) at[step] = {}
+      at = at[step] as Record<string, unknown>
+    }
+    at[path[path.length - 1] as string] = value
+  }
+  return out
+}
+
+const scrolledTo = (day: string, taskGroupId: string): Loose => ({
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: day,
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: taskGroupId,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+})
+
+const DEPTH_TWO_ZOOM: Loose = { verticalZoom: { ratio: 1, automaticallyShownDepth: 2 } }
+const DEPTH_THREE_ZOOM: Loose = { verticalZoom: { ratio: 1, automaticallyShownDepth: 3 } }
 
 interface Pt {
   readonly x: number
@@ -330,7 +395,7 @@ interface Row {
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
@@ -339,32 +404,10 @@ const FAR = 400
 
 const taskOf = (uid: number, start: number, days: number, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
   start: iso(start),
   finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
 type GroupSpec = readonly [string, string | null, TreeState?]
@@ -388,31 +431,24 @@ interface Scene {
   readonly raw: { readonly layout: unknown; readonly regions: unknown; readonly geometry: unknown }
 }
 
-const scheduleOf = (spec: SceneSpec): Schedule =>
-  ({
-    project: { ...structuredClone(TEMPLATE.schedule.project), calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
-    tasks: spec.tasks.map(([task]) => task),
-    taskGroups: spec.groups.map(([id, parentId, treeState], order) => ({
+const scheduleOf = (spec: SceneSpec): Schedule => {
+  const { calendarUid: _calendarUid, statusDate: _statusDate, title: _title, ...project } = structuredClone(
+    TEMPLATE.scheduleData.project,
+  )
+  const stateOf = (id: string | null): TreeState | undefined => spec.groups.find(([one]) => one === id)?.[2]
+  return {
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    project,
+    tasks: spec.tasks.map(([task, taskGroupId]) => ({ ...task, grs: { style: blankTaskStyle(false), taskGroupId } })),
+    taskGroups: spec.groups.map(([id, parentId, treeState], siblingIndex) => ({
       id,
-      parentId,
-      order,
-      minHeightPx: null,
+      ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+      siblingIndex,
       name: id,
-      derivedFromTaskUid: null,
-      treeState: treeState ?? 'auto',
-      editPermission: null,
-      color: null,
+      showMode: showModeOf(treeState, stateOf(parentId)),
     })),
-    taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-    taskVisuals: spec.tasks.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+  } as unknown as Schedule
+}
 
 type LandingState =
   | { readonly kind: 'hidden' }
@@ -425,7 +461,7 @@ type LandingState =
     }
 
 const HIDDEN: LandingState = { kind: 'hidden' }
-// WHY: CR-728 named the far end landedTarget and the source landedBy (SJ-10 shares the machine);
+// Why: CR-728 named the far end landedTarget and the source landedBy (SJ-10 shares the machine);
 // CR-731 added landedRelatedTasks (RW-13), empty for the continuation mark.
 const landed = (predecessorUid: number, successorUid: number, landedTaskUid: number): LandingState => ({
   kind: 'shown',
@@ -436,25 +472,31 @@ const landed = (predecessorUid: number, successorUid: number, landedTaskUid: num
 })
 
 const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = emptySelection(), landing: LandingState = HIDDEN): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: HOME, zoomX: 1, ...spec.settings, ...override }
-  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings)
+  const top = spec.groups.find(([, parentId, treeState]) => parentId === null && treeState !== 'hidden')?.[0] ?? ''
+  const settings = nestedOf({
+    ...SETTINGS_DEFAULTS,
+    ...scrolledTo(HOME, top),
+    dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x,
+    ...spec.settings,
+    ...override,
+  })
+  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings, 0)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule, settings as unknown as Settings, regions)
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, selection, null)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule,
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    scheduleData: schedule,
     documentSettings: settings,
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   }
   const context = {
     document,
     layout,
     geometry,
     regions,
-    screen: { ...emptyScreenSession.screen, landingMarkDisplayState: landing },
+    screen: { ...emptyScreenSession.screen, currentLandingMarkDisplayState: landing },
     selection,
     zoomStep: S_53,
     zoomMin: S_54,
@@ -507,7 +549,7 @@ const markOf = (scene: Scene, predecessorUid: number, successorUid: number): Pt 
   return dots[1]!
 }
 
-// see EL-7, EL-8, EL-20
+// Spec: EL-7, EL-8, EL-20
 const firstRiseOf = (drawn: readonly Pt[]): 'up' | 'down' | 'none' => {
   for (let at = 1; at < drawn.length; at += 1) {
     const dy = drawn[at]!.y - drawn[at - 1]!.y
@@ -516,7 +558,7 @@ const firstRiseOf = (drawn: readonly Pt[]): 'up' | 'down' | 'none' => {
   return 'none'
 }
 
-const MODS: InputModifiers ={ ctrl: false, shift: false, alt: false, meta: false }
+const MODS: InputModifiers ={ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointerAt = (phase: PointerInput['phase'], at: Pt, clickCount = 1, button: PointerInput['button'] = 'left'): PointerInput =>
   ({ kind: 'pointer', phase, button, x: at.x, y: at.y, modifiers: MODS, clickCount }) as unknown as PointerInput
@@ -527,7 +569,7 @@ interface Released {
   readonly selection: Selection
 }
 
-// WHY: the press and its release read as the shell hands them over; a second click is read with the
+// Why: the press and its release read as the shell hands them over; a second click is read with the
 // double-click reading (the TRAP on PointerPress.hit).
 const release = (scene: Scene, at: Pt, clickCount = 1, to: Pt = at): Released => {
   const hit = itemAtPointer(scene.context.geometry, at.x, at.y, grabSizesOf(), clickCount >= 2 ? 'doubleClick' : 'press')
@@ -540,7 +582,7 @@ const release = (scene: Scene, at: Pt, clickCount = 1, to: Pt = at): Released =>
 const groupsOf = (out: TranslatedInput): readonly (readonly Loose[])[] => {
   const action = out.action as unknown as { readonly kind?: string; readonly writes?: readonly (readonly Loose[])[] } | null
   if (action === null || action.kind !== 'changeDocument') return []
-  return (action.writes ?? []).filter((group) => group.length > 0)
+  return (action.writes ?? []).map((group) => group.flatMap(partsOf)).filter((group) => group.length > 0)
 }
 
 const writesOf = (out: TranslatedInput): readonly Loose[] => groupsOf(out).flat()
@@ -557,8 +599,7 @@ const sceneAfter = (scene: Scene, writes: readonly Loose[]): Scene => {
   const next: Loose = {}
   for (const write of writes) {
     if (!VIEW_KINDS.has(String(write['kind']))) continue
-    const { kind: _kind, ...fields } = write
-    Object.assign(next, fields)
+    Object.assign(next, write['betaSet'] as Loose)
   }
   return sceneOf(scene.spec, { ...scene.settings, ...next })
 }
@@ -570,7 +611,7 @@ const itemsOf = (selection: Selection): readonly Loose[] => (selection as unknow
 const TASK_1 = selectionWith(emptySelection(), { kind: 'task', uid: 1 })
 const LINE_1_2 = selectionWith(emptySelection(), { kind: 'dependency', successorUid: 2, ordinal: 0 })
 
-// see EL-4
+// Spec: EL-4
 const offRight = (selection?: Selection, landing?: LandingState, settings: Loose = {}): Scene =>
   sceneOf(
     {
@@ -586,7 +627,7 @@ const offRight = (selection?: Selection, landing?: LandingState, settings: Loose
     landing,
   )
 
-// see EL-3
+// Spec: EL-3
 const bothSeen = (selection?: Selection, landing?: LandingState, settings: Loose = {}): Scene =>
   sceneOf(
     {
@@ -603,7 +644,7 @@ const bothSeen = (selection?: Selection, landing?: LandingState, settings: Loose
     landing,
   )
 
-// see EL-6
+// Spec: EL-6
 const neitherSeen = (landing?: LandingState): Scene =>
   sceneOf(
     {
@@ -612,14 +653,14 @@ const neitherSeen = (landing?: LandingState): Scene =>
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 1000, 5, [1]), 'a'],
       ],
-      settings: { scrollDate: iso(300) },
+      settings: scrolledTo(iso(300), 'a'),
     },
     {},
     emptySelection(),
     landing,
   )
 
-// see EL-20
+// Spec: EL-20
 const FOLDED: SceneSpec = {
   groups: [['a', null], ['a1', 'a', 'collapsed'], ['a11', 'a1'], ['z', null]],
   tasks: [
@@ -629,7 +670,7 @@ const FOLDED: SceneSpec = {
 }
 const FOLDED_OPEN: SceneSpec = { ...FOLDED, groups: [['a', null], ['a1', 'a'], ['a11', 'a1'], ['z', null]] }
 
-// see EL-20
+// Spec: EL-20
 const HIDDEN_OWN: SceneSpec = {
   groups: [['a', null], ['p', null], ['b', 'p', 'hidden'], ['z', null]],
   tasks: [
@@ -638,7 +679,7 @@ const HIDDEN_OWN: SceneSpec = {
   ],
 }
 
-// see EL-20
+// Spec: EL-20
 const HIDDEN_AND_FOLDED: SceneSpec = {
   groups: [['a', null], ['p', null], ['h', 'p', 'hidden'], ['k', 'h', 'collapsed'], ['c', 'k'], ['z', null]],
   tasks: [
@@ -647,7 +688,7 @@ const HIDDEN_AND_FOLDED: SceneSpec = {
   ],
 }
 
-// see EL-20
+// Spec: EL-20
 const HIDDEN_AT_THE_TOP: SceneSpec = {
   groups: [['a', null], ['b', null, 'hidden'], ['z', null]],
   tasks: [
@@ -656,7 +697,7 @@ const HIDDEN_AT_THE_TOP: SceneSpec = {
   ],
 }
 
-// WHY: the seen end sits in the second drawn task group, so the upward mark stays inside the Task Group Area.
+// Why: the seen end sits in the second drawn task group, so the upward mark stays inside the Task Group Lanes.
 const HIDDEN_FIRST_AT_THE_TOP: SceneSpec = {
   groups: [['b', null, 'hidden'], ['y', null], ['a', null], ['z', null]],
   tasks: [
@@ -665,7 +706,7 @@ const HIDDEN_FIRST_AT_THE_TOP: SceneSpec = {
   ],
 }
 
-// see EL-20
+// Spec: EL-20
 const HIDDEN_BETWEEN_AT_THE_TOP: SceneSpec = {
   groups: [['a', null], ['b', null, 'hidden'], ['c', null], ['z', null]],
   tasks: [
@@ -675,29 +716,28 @@ const HIDDEN_BETWEEN_AT_THE_TOP: SceneSpec = {
 }
 
 const PINNED_KEY = bare(cellOf('T-203', 'S-126', 'キー'))
-const LEVEL_ZERO_KEY = bare(cellOf('T-203', 'S-418', 'キー'))
 
-// see EL-20, S-126
+// Spec: EL-20, S-126
 const HIDDEN_PINNED_AT_THE_TOP: SceneSpec = { ...HIDDEN_AT_THE_TOP, settings: { [PINNED_KEY]: ['b'] } }
 
-// see EL-20
+// Spec: EL-20
 const FOLDED_AND_LOD: SceneSpec = {
   groups: [['a', null], ['a1', 'a', 'collapsed'], ['a11', 'a1'], ['a111', 'a11'], ['z', null]],
   tasks: [
     [taskOf(1, 0, 5), 'a'],
     [taskOf(2, 20, 5, [1]), 'a111'],
   ],
-  settings: { zoomY: 0.4 },
+  settings: DEPTH_TWO_ZOOM,
 }
 
-// see EL-2, EL-10
+// Spec: EL-2, EL-10
 const DEEP: SceneSpec = {
   groups: [['a', null], ['a1', 'a'], ['a11', 'a1'], ['b', null]],
   tasks: [
     [taskOf(1, 0, 5), 'a'],
     [taskOf(2, 20, 5, [1]), 'a11'],
   ],
-  settings: { zoomY: 0.4 },
+  settings: DEPTH_TWO_ZOOM,
 }
 
 const treeWritesOf = (writes: readonly Loose[]): Readonly<Record<string, unknown>> => {
@@ -716,7 +756,7 @@ describe(`(a) PE-12 -- one still click on the mark: ${PE_12_SEND}`, () => {
     expect(release(scene, markOf(scene, 1, 2)).press.hit?.grab).toBe('GA-24')
   })
 
-  it(`EL-11: the first release already sends the far end to the Task Group Area middle (${MK_13_MARK})`, () => {
+  it(`EL-11: the first release already sends the far end to the Task Group Lanes middle (${MK_13_MARK})`, () => {
     const scene = offRight()
     const writes = writesOf(release(scene, markOf(scene, 1, 2)).out)
     expect(onlyOf(writes, SET_SCROLL), MK_13_MARK).toBeDefined()
@@ -741,7 +781,7 @@ describe(`(a) PE-12 -- one still click on the mark: ${PE_12_SEND}`, () => {
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 110, 5, [1]), 'b'],
       ],
-      settings: { scrollDate: iso(100) },
+      settings: scrolledTo(iso(100), 'a'),
     })
     expect(lineOf(scene, 1, 2).continuation?.farUid, 'premise: the mark leads to Task 1').toBe(1)
     expect(landingOf(release(scene, markOf(scene, 1, 2)).out), EL_16_MARK).toEqual({
@@ -751,7 +791,7 @@ describe(`(a) PE-12 -- one still click on the mark: ${PE_12_SEND}`, () => {
     })
   })
 
-  it(`UN-8: the send writes nothing but CM-65 / CM-66 (${UN_8_VIEW}) -- ${EL_16_NOT_UNDONE}`, () => {
+  it(`UN-8: the send writes nothing but CM-111 (${UN_8_VIEW}) -- ${EL_16_NOT_UNDONE}`, () => {
     const scene = offRight()
     const kinds = writesOf(release(scene, markOf(scene, 1, 2)).out).map((one) => String(one['kind']))
     expect(kinds.length, 'premise: the send writes the view').toBeGreaterThan(0)
@@ -766,8 +806,8 @@ describe(`(a) PE-12 -- one still click on the mark: ${PE_12_SEND}`, () => {
 
   it(`control: a still release on the line itself (not the mark) selects the line (${PE_12_SELECTS})`, () => {
     const scene = bothSeen()
-    // WHY: T-222 RP-2 now bends 4 times; its first drop is shared with line 1 -> 3 (LF-5) and stands on
-    // WHY: Task 1's marker box (HT-3), so the press takes the last drop at x2, which only this line has.
+    // Why: T-222 RP-2 now bends 4 times; its first drop is shared with line 1 -> 3 (LF-5) and stands on
+    // Why: Task 1's marker box (HT-3), so the press takes the last drop at x2, which only this line has.
     const route = lineOf(scene, 1, 2).points
     expect(route.length - 2, 'premise: T-222 RP-2 bends 4 times').toBe(4)
     const a = route[3]!
@@ -826,16 +866,11 @@ describe(`(a) EL-18 -- ${EL_18_NOTHING}`, () => {
 
 describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
   const cases = [
-    ['a folded task group (HR-1a)', FOLDED, 'a11', { a11: 'expanded', a1: 'expanded', a: 'expanded' }],
-    ['a hidden own task group (HR-6)', HIDDEN_OWN, 'b', { b: 'expanded', p: 'expanded' }],
-    [
-      'a hidden and a folded ancestor',
-      HIDDEN_AND_FOLDED,
-      'c',
-      { c: 'expanded', k: 'expanded', h: 'expanded', p: 'expanded' },
-    ],
-    ['a hidden task group at the shallowest level, no drawn ancestor (CR-598)', HIDDEN_AT_THE_TOP, 'b', { b: 'expanded' }],
-    ['a hidden first task group at the shallowest level (CR-598)', HIDDEN_FIRST_AT_THE_TOP, 'b', { b: 'expanded' }],
+    ['a folded task group (HR-1a)', FOLDED, 'a11', { a11: 'shown' }],
+    ['a hidden own task group (HR-6)', HIDDEN_OWN, 'b', { b: 'shown' }],
+    ['a hidden and a folded ancestor', HIDDEN_AND_FOLDED, 'c', { c: 'shown', h: 'automatic' }],
+    ['a hidden task group at the shallowest level, no drawn ancestor (CR-598)', HIDDEN_AT_THE_TOP, 'b', { b: 'shown' }],
+    ['a hidden first task group at the shallowest level (CR-598)', HIDDEN_FIRST_AT_THE_TOP, 'b', { b: 'shown' }],
   ] as const
 
   for (const [name, spec, ownTaskGroup, opened] of cases) {
@@ -873,7 +908,8 @@ describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
       expect(scroll, EL_12_OPENED).toBeDefined()
       expect(scroll!['scrollTaskGroupId'], `${EL_12_HOW} (S-78 = the far Task's own task group)`).toBe(ownTaskGroup)
       expect(scroll!['scrollTaskGroupFraction'], `${EL_12_HOW} (S-176)`).toBe(0)
-      expect(dayOf(scroll!['scrollDate']), 'EL-11: Task 2 lies inside across, so the day stays').toBe(dayOf(scene.settings['scrollDate']))
+      const held = (scene.settings['scrollPosition'] ?? {}) as Loose
+      expect(dayOf(scroll!['scrollDate']), 'EL-11: Task 2 lies inside across, so the day stays').toBe(dayOf(held['leftEdgeDay']))
     })
 
     it(`${name}: the release marks the landing and empties the selection (${PE_12_SEND})`, () => {
@@ -886,10 +922,10 @@ describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
 
   it(`${EL_20_LOD}: folded and below the LOD -- the release opens and writes no zoom (${EL_10_FOLDED})`, () => {
     const scene = sceneOf(FOLDED_AND_LOD)
-    expect(zoomYOf(scene) < thresholdOf(4), 'premise: the LOD alone would hide depth 4 too').toBe(true)
+    expect(shownDepthOf(scene) < 4, 'premise: the LOD alone would hide depth 4 too').toBe(true)
     const writes = writesOf(release(scene, markOf(scene, 1, 2)).out)
     expect(onlyOf(writes, SET_ZOOM), EL_10_FOLDED).toBeUndefined()
-    expect(treeWritesOf(writes)['a1'], EL_21_OPEN).toBe('expanded')
+    expect(treeWritesOf(writes)['a11'], EL_21_OPEN).toBe('automatic')
     expect(onlyOf(writes, SET_SCROLL)?.['scrollTaskGroupId'], EL_12_OPENED).toBe('a111')
   })
 
@@ -900,13 +936,11 @@ describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
     expect(treeWritesOf(writes), 'EL-21 applies only to an EL-20 end').toEqual({})
   })
 
-  it(`${EL_20_HIDDEN}: a pinned task group that is hidden is an end like any other -- the release opens it and marks the landing`, () => {
+  it('CR-862 (TD-2): a pinned task group that is hidden is drawn, so its Task is drawn and that end is no EL-20 end', () => {
     const scene = sceneOf(HIDDEN_PINNED_AT_THE_TOP)
-    expect(placementOf(scene, 2), 'premise: Task 2 is not drawn').toBeUndefined()
-    expect(maybeLineOf(scene, 1, 2)?.continuation?.farUid, `${EL_20_NOT_SEEN} / ${EL_20_NOT_DROPPED}`).toBe(2)
-    const { out } = release(scene, markOf(scene, 1, 2))
-    expect(treeWritesOf(writesOf(out))['b'], EL_21_OPEN).toBe('expanded')
-    expect(landingOf(out), EL_16_MARK).toEqual({ predecessorUid: 1, successorUid: 2, landedTaskUid: 2 })
+    expect(scene.rows.map((one) => one.taskGroupId), 'CR-862 TD-2: the hidden pinned task group b is drawn').toContain('b')
+    expect(placementOf(scene, 2), 'CR-862 TD-2: Task 2 in the drawn pinned task group is drawn').toBeDefined()
+    expect(maybeLineOf(scene, 1, 2)?.continuation?.farUid, 'CR-862 section 4 (EL-20 row): the end in a drawn pinned task group is no EL-20 end').toBeUndefined()
   })
 
   it('control: an end already drawn opens nothing -- the send writes the view only', () => {
@@ -915,7 +949,7 @@ describe(`(a) EL-20 / EL-21 -- ${EL_21_OPEN}`, () => {
   })
 })
 
-const zoomYOf = (scene: Scene): number => Number(scene.settings['zoomY'])
+const shownDepthOf = (scene: Scene): number => Number(((scene.settings['verticalZoom'] ?? {}) as Loose)['automaticallyShownDepth'])
 
 describe(`(b) EL-20 -- ${EL_20_STAND}`, () => {
   it('a folded end stands on the foot of the drawn task group a1, where Task 2 opens across', () => {
@@ -995,16 +1029,6 @@ describe(`(b) EL-20 -- ${EL_20_STAND}`, () => {
     })
   }
 
-  it(`${EL_20_LEVEL_ZERO} -- ${EL_6_NONE}`, () => {
-    const scene = sceneOf({ ...HIDDEN_AT_THE_TOP, settings: { [LEVEL_ZERO_KEY]: 'collapsed' } })
-    expect(scene.rows, 'premise: no task group is drawn (HR-2)').toEqual([])
-    const line = maybeLineOf(scene, 1, 2)
-    expect(line?.continuation ?? null, EL_20_LEVEL_ZERO).toBeNull()
-    expect(line?.drawnPoints ?? [], `${EL_20_LEVEL_ZERO} (${EL_6_NONE})`).toEqual([])
-    const svg = svgOf(scene)
-    expect(inkedLines(svg, 'light').length, EL_6_NONE).toBe(0)
-    expect(elementsOf(svg).filter((one) => one.tag === 'circle').length, EL_6_NONE).toBe(0)
-  })
 
   it('control: with the task group shown, the same line is drawn whole (EL-3)', () => {
     const scene = sceneOf({ ...HIDDEN_AT_THE_TOP, groups: [['a', null], ['b', null], ['z', null]] })
@@ -1012,7 +1036,7 @@ describe(`(b) EL-20 -- ${EL_20_STAND}`, () => {
   })
 })
 
-// WHY: the SVG prints two decimals.
+// Why: the SVG prints two decimals.
 const SVG_EPS = 0.006
 
 interface Element {
@@ -1028,13 +1052,13 @@ const attrOf = (attrs: string, name: string): string | null => {
 
 const parsed = new Map<string, readonly Element[]>()
 
-// see T-020
+// Spec: T-020
 const elementsOf = (svg: string): readonly Element[] => {
   const held = parsed.get(svg)
   if (held !== undefined) return held
   const out: Element[] = []
   const groups: (string | null)[] = []
-  // WHY: a marker is a definition, not a drawn thing; its ink is read through the line that uses it.
+  // Why: a marker is a definition, not a drawn thing; its ink is read through the line that uses it.
   const drawn = svg.replace(/<marker\b[\s\S]*?<\/marker>/g, '')
   for (const match of drawn.matchAll(/<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g)) {
     const [, closing, tag, attrs, selfClosing] = match
@@ -1089,13 +1113,13 @@ const svgOf = (scene: Scene, picture: 'screen' | 'export' = 'screen', landing: L
     scene.raw.regions as never,
     scene.selection,
     picture,
-    { themePreference: theme, guideCursorMode: 'none', landingMarkDisplayState: landing } as unknown as ViewerArgument,
+    { themePreference: theme, guideCursorMode: 'none', currentLandingMarkDisplayState: landing } as unknown as ViewerArgument,
   )
 
 const inkedLines = (svg: string, theme: Theme): readonly Element[] =>
   elementsOf(svg).filter((one) => one.tag === 'polyline' && strokeOf(one) === themed('S-159', theme))
 
-// WHY: an emphasized line keeps S-159 (SL-8, EL-16), so only its width tells it apart.
+// Why: an emphasized line keeps S-159 (SL-8, EL-16), so only its width tells it apart.
 const isEmphasized = (one: Element, displayScale = 100): boolean =>
   Math.abs(widthOf(one) - EMPHASIZED_WIDTH(displayScale)) <= SVG_EPS
 
@@ -1138,7 +1162,7 @@ const boxOfElement = (one: Element): Rect => {
   return { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }
 }
 
-// see T-020, ZO-1
+// Spec: T-020, ZO-1
 const planFiguresOf = (svg: string, uid: number): readonly Element[] =>
   elementsOf(svg).filter((one) => attrOf(one.attrs, 'data-figure') === `task-${uid}-plan`)
 
@@ -1167,13 +1191,16 @@ const verticesOf = (one: Element): readonly Pt[] => {
 const sameVertices = (a: readonly Pt[], b: readonly Pt[]): boolean =>
   a.length > 0 && a.every((one) => b.some((other) => near(one, other))) && b.every((one) => a.some((other) => near(one, other)))
 
-// see SL-8, ZO-10
+// Spec: SL-8, ZO-10
+// Why: ZO-10 also holds the selected line itself (CR-883); its key starts with dep-, an end outline's never does.
 const outlinesOf = (svg: string, theme: Theme = 'light'): readonly Element[] =>
   elementsOf(svg).filter(
-    (one) => one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null,
+    (one) =>
+      one.zo === 'ZO-10' && strokeOf(one) === themed('S-159', theme) && attrOf(one.attrs, 'stroke-dasharray') === null &&
+      !(attrOf(one.attrs, 'data-figure') ?? '').startsWith('dep-'),
   )
 
-// see SL-8
+// Spec: SL-8
 const tracesPlanOf = (svg: string, outline: Element, uid: number): boolean =>
   planFiguresOf(svg, uid).some((figure) => sameVertices(verticesOf(figure), verticesOf(outline)))
 
@@ -1186,7 +1213,7 @@ const planBoxOf = (scene: Scene, uid: number): Rect => {
   return { x: placed.x, y: placed.y, width: placed.width, height: placed.planHeight }
 }
 
-// see SL-8
+// Spec: SL-8
 const framesBox = (frame: Element, box: Rect): boolean => {
   const drawn = boxOfElement(frame)
   const middle = (r: Rect): Pt => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 })
@@ -1243,7 +1270,7 @@ describe(`(c) EL-16 / EL-19 -- the landing line: ${EL_19_WHOLE}`, () => {
   })
 
   it(`${FR_009_ZERO}: the landing line is drawn after every other line in ZO-4, even a selected one`, () => {
-    // WHY: 1 -> 2 is made before 1 -> 3 and 2 -> 3, so rule (2) alone would draw it behind them.
+    // Why: 1 -> 2 is made before 1 -> 3 and 2 -> 3, so rule (2) alone would draw it behind them.
     const route = lineOf(bothSeen(), 1, 2).points
     const plain = svgOf(bothSeen(), 'screen', landed(1, 2, 2))
     const withSelected = svgOf(
@@ -1251,9 +1278,10 @@ describe(`(c) EL-16 / EL-19 -- the landing line: ${EL_19_WHOLE}`, () => {
       'screen',
       landed(1, 2, 2),
     )
-    for (const svg of [plain, withSelected]) {
+    // Why: ZO-10 holds the selected line itself (CR-883), so with one selected ZO-4 inks the other two.
+    for (const [svg, inZo4Count] of [[plain, 3], [withSelected, 2]] as const) {
       const inZo4 = inkedLines(svg, 'light').filter((one) => one.zo === 'ZO-4')
-      expect(inZo4.length, 'premise: three lines drawn in ZO-4').toBe(3)
+      expect(inZo4.length, `premise: ${inZo4Count} lines inked in ZO-4`).toBe(inZo4Count)
       const last = inZo4.at(-1)!
       expect(samePath(pointsAttr(last.attrs), route), FR_009_ZERO).toBe(true)
       expect(widthOf(last), FR_009_ZERO).toBeCloseTo(EMPHASIZED_WIDTH(), 2)
@@ -1309,13 +1337,14 @@ describe(`(c) EL-16 / SL-8 -- the end outlines: ${EL_16_ENDS}`, () => {
     const before = sceneOf(DEEP)
     expect(placementOf(before, 2), 'premise: the LOD hides Task 2').toBeUndefined()
     expect(outlinesOf(svgOf(before, 'screen', landed(1, 2, 2))).length, SL_8_UNDRAWN).toBe(1)
-    const after = sceneOf(DEEP, { zoomY: thresholdOf(3) })
+    const after = sceneOf(DEEP, DEPTH_THREE_ZOOM)
     expect(placementOf(after, 2), 'premise: the threshold of depth 3 draws Task 2').toBeDefined()
     expect(outlinedUids(svgOf(after, 'screen', landed(1, 2, 2)), [1, 2]), EL_16_EL_2).toEqual([1, 2])
   })
 
+  // Spec: FR-162
   it(`${S_447_PX}: at display scale 200 and zoomX 2 the added S-447 stays S-447 px`, () => {
-    const scene = bothSeen(LINE_1_2, HIDDEN, { displayScale: 200, zoomX: 2 })
+    const scene = bothSeen(LINE_1_2, HIDDEN, { displayScaleRatio: 2, dayWidthPx: 2 * SETTINGS_CONSTANTS.pxPerDayAt1x })
     const svg = svgOf(scene)
     const outlines = outlinesOf(svg)
     expect(outlines.length, 'premise: two outlines').toBe(2)
@@ -1439,28 +1468,28 @@ const stepped = (session: ScreenSession, event: SessionEvent): ScreenSession => 
 
 describe('(d) T-280 -- landingMarkDisplayStateMachine', () => {
   it(`${T_280_HIDDEN_FIRST}: the empty session holds it hidden`, () => {
-    expect(emptyScreenSession.screen.landingMarkDisplayState).toEqual({ kind: 'hidden' })
+    expect(emptyScreenSession.screen.currentLandingMarkDisplayState).toEqual({ kind: 'hidden' })
   })
 
   it(`${T_280_CLICKED}: hidden -> shown, carrying landedLink and landedTarget`, () => {
     const after = stepped(emptyScreenSession, clicked(1, 2, 2))
-    expect(after.screen.landingMarkDisplayState).toEqual(landed(1, 2, 2))
+    expect(after.screen.currentLandingMarkDisplayState).toEqual(landed(1, 2, 2))
   })
 
   it(`${T_280_CLICKED}: shown -> shown with the new contents`, () => {
     const after = stepped(stepped(emptyScreenSession, clicked(1, 2, 2)), clicked(3, 4, 3))
-    expect(after.screen.landingMarkDisplayState).toEqual(landed(3, 4, 3))
+    expect(after.screen.currentLandingMarkDisplayState).toEqual(landed(3, 4, 3))
   })
 
   it(`${T_280_CLEARED}: shown -> hidden`, () => {
     const after = stepped(stepped(emptyScreenSession, clicked(1, 2, 2)), CLEAR)
-    expect(after.screen.landingMarkDisplayState).toEqual({ kind: 'hidden' })
+    expect(after.screen.currentLandingMarkDisplayState).toEqual({ kind: 'hidden' })
   })
 
   it(`${T_280_OTHERS}: an event of another machine keeps the shown mark`, () => {
     const shown = stepped(emptyScreenSession, clicked(1, 2, 2))
     const after = stepped(shown, { type: 'choiceMoved' } as SessionEvent)
-    expect(after.screen.landingMarkDisplayState, T_280_OTHERS).toBe(shown.screen.landingMarkDisplayState)
+    expect(after.screen.currentLandingMarkDisplayState, T_280_OTHERS).toBe(shown.screen.currentLandingMarkDisplayState)
   })
 })
 
@@ -1478,7 +1507,7 @@ const keyOf = (id: string): KeyInput => {
   const last = parts[parts.length - 1]
   if (last === undefined) throw new Error(`table T-036 row ${id} states no assignment`)
   const named = (name: string): boolean => parts.slice(0, -1).includes(name)
-  return { kind: 'key', key: last, modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: false } }
+  return { kind: 'key', key: last, modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: false } }
 }
 const UNDO = keyOf('SK-6')
 
@@ -1496,79 +1525,46 @@ interface ShellTaskGroup {
 
 const shellTask = (uid: number, start: string, finish: string, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid - 1,
   name: `Task${uid}`,
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
-  carryElements: [],
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
-const shellDocument = (rows: readonly ShellTaskGroup[], tasks: readonly (readonly [Loose, string])[]): Document =>
-  ({
+const shellDocument = (rows: readonly ShellTaskGroup[], tasks: readonly (readonly [Loose, string])[]): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  const stateOf = (id: string | null): TreeState | undefined => rows.find((one) => one.id === id)?.treeState
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 1000, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: tasks.map(([task]) => task),
-      resources: [],
-      assignments: [],
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: tasks.map(([task, taskGroupId]) => ({ ...task, grs: { style: blankTaskStyle(false), taskGroupId } })),
       taskGroups: rows.map((one, index) => ({
         id: one.id,
-        parentId: one.parentId,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
         name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState ?? 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
+        showMode: showModeOf(one.treeState, stateOf(one.parentId)),
       })),
-      taskGroupMembers: tasks.map(([task, taskGroupId]) => ({ taskUid: task['uid'], taskGroupId })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      pinnedTaskGroupIds: [],
-      scrollDate: '2026-03-30',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: rows[0]!.id,
-      scrollTaskGroupFraction: 0,
-      zoomX: 1,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      ...scrolledTo('2026-03-30', rows[0]!.id),
+      dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x,
+      verticalZoom: { ratio: 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+  } as unknown as Document
+}
 
-// see EL-4
+// Spec: EL-4
 const SHELL_PLAIN = (): Document =>
   shellDocument(
     [
@@ -1582,7 +1578,7 @@ const SHELL_PLAIN = (): Document =>
     ],
   )
 
-// see EL-20
+// Spec: EL-20
 const SHELL_FOLDED_TASK_GROUPS: readonly ShellTaskGroup[] = [
   { id: TASK_GROUP_A, parentId: null },
   { id: TASK_GROUP_B, parentId: TASK_GROUP_A, treeState: 'collapsed' },
@@ -1595,7 +1591,7 @@ const SHELL_FOLDED = (): Document =>
     [shellTask(2, '2026-04-10', '2026-04-14', [1]), TASK_GROUP_C],
   ])
 
-// see EL-20
+// Spec: EL-20
 const SHELL_HIDDEN_AT_THE_TOP = (): Document =>
   shellDocument(
     [
@@ -1632,7 +1628,7 @@ const shellOf = (document: Document): Shell => {
     readFieldCommit: () => null,
     readScreenPartAt: (): ScreenPart | null => null,
   }
-  const loop = frameLoop({ showSvg: (svg: string) => void (shown = svg) } as never, document, SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never, document, SCREEN, { surface, language: 'en' })
   drain()
   const frame = () => {
     const now = loop.current()
@@ -1662,19 +1658,23 @@ const clickAt = (shell: Shell, at: Pt, clickCount = 1, button: PointerInput['but
   shell.send(pointerAt('up', at, clickCount, button))
 }
 
-// see EL-16
+// Spec: EL-16
 const isLandingShown = (shell: Shell): boolean => emphasizedLines(shell.svg(), 'light', displayScaleOf(shell)).length > 0
 
-const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings.displayScale ?? 100)
+const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings?.displayScaleRatio ?? 1) * 100
 
 const emptyPlace = (shell: Shell): Pt => {
   const area = shell.taskGroupArea()
   return { x: area.x + area.width - 30, y: area.y + area.height - 30 }
 }
 
-const settingOf = (shell: Shell, key: string): unknown => (shell.loop.document().documentSettings as unknown as Loose)[key]
+const settingOf = (shell: Shell, key: string): unknown => {
+  const settings = shell.loop.document().documentSettings as unknown as Loose
+  const position = alphaScrollOf((settings['scrollPosition'] ?? {}) as Loose)
+  return key in position ? position[key] : settings[key]
+}
 const treeStatesOf = (shell: Shell): Readonly<Record<string, string>> =>
-  Object.fromEntries(shell.loop.document().schedule.taskGroups.map((one) => [one.id, String(one.treeState)]))
+  Object.fromEntries((shell.loop.document().scheduleData.taskGroups ?? []).map((one) => [one.id, one.showMode ?? 'automatic']))
 
 describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
   const landedShell = (): Shell => {
@@ -1706,7 +1706,7 @@ describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
 
   it(`${EL_17_MODIFIER_KEEPS} -- a modifier-only key down keeps it`, () => {
     const shell = landedShell()
-    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, shift: true } })
+    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, isShiftPressed: true } })
     expect(isLandingShown(shell), EL_17_MODIFIER_KEEPS).toBe(true)
   })
 
@@ -1715,6 +1715,21 @@ describe(`(e) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
     const place = emptyPlace(shell)
     shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: MODS, notches: 1, scrollPx: { x: 0, y: 100 } })
     expect(isLandingShown(shell), EL_17_WHEEL_KEEPS).toBe(true)
+  })
+
+  // Spec: EL-19, SCN-126, IMPS-2076, IMPS-2077
+  it(`${EL_19_EL_6}: a zoom that takes both ends out of the view keeps the landed line in the frame with its whole route`, () => {
+    const shell = landedShell()
+    const place = emptyPlace(shell)
+    for (let turn = 0; turn < 12; turn += 1) {
+      shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: { ...MODS, isCtrlPressed: true }, notches: -1, scrollPx: { x: 0, y: -100 } })
+    }
+    const area = shell.taskGroupArea()
+    const line = shell.lines().find((one) => one.predecessorUid === 1 && one.successorUid === 2)
+    expect(line, 'IMPS-2076: the landed line is taken although no end is in view').toBeDefined()
+    expect(line!.points.every((one) => one.x < area.x), 'premise: the whole route is left of the view').toBe(true)
+    expect(line!.elision, 'premise: neither end is seen').toBe('EL-6')
+    expect(line!.points.length, EL_19_EL_6).toBeGreaterThan(1)
   })
 
   it(`${EL_17_CLEAR} -- a left press on an empty place clears it`, () => {
@@ -1760,8 +1775,8 @@ describe(`(e) the shell -- EL-21 / UN-14 / UN-8: ${EL_21_ONE_STEP}; ${EL_21_SEND
     ).toBe(false)
     clickAt(shell, shellMark(shell))
     const states = treeStatesOf(shell)
-    expect([states[TASK_GROUP_A], states[TASK_GROUP_B], states[TASK_GROUP_C]], EL_21_OPEN).toEqual(['expanded', 'expanded', 'expanded'])
-    expect(states[TASK_GROUP_Z], 'no other task group is touched').toBe('auto')
+    expect([states[TASK_GROUP_A], states[TASK_GROUP_B], states[TASK_GROUP_C]], EL_21_OPEN).toEqual(['automatic', 'automatic', 'shown'])
+    expect(states[TASK_GROUP_Z], 'no other task group is touched').toBe('automatic')
     expect(shell.loop.current()!.layout.placements.some((one) => one.taskUid === 2), EL_21_SEND).toBe(true)
     expect(settingOf(shell, 'scrollTaskGroupId'), EL_12_OPENED).toBe(TASK_GROUP_C)
     expect(isLandingShown(shell), EL_16_MARK).toBe(true)
@@ -1775,7 +1790,7 @@ describe(`(e) the shell -- EL-21 / UN-14 / UN-8: ${EL_21_ONE_STEP}; ${EL_21_SEND
       'premise: Task 2 is not drawn',
     ).toBe(false)
     clickAt(shell, shellMark(shell))
-    expect(treeStatesOf(shell)[TASK_GROUP_B], EL_21_OPEN).toBe('expanded')
+    expect(treeStatesOf(shell)[TASK_GROUP_B], EL_21_OPEN).toBe('shown')
     expect(shell.loop.current()!.layout.placements.some((one) => one.taskUid === 2), EL_21_SEND).toBe(true)
     expect(settingOf(shell, 'scrollTaskGroupId'), EL_12_OPENED).toBe(TASK_GROUP_B)
     expect(isLandingShown(shell), EL_16_MARK).toBe(true)

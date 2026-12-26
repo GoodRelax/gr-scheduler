@@ -1,9 +1,9 @@
 // W3 tester 4: FR-041 table T-366 CF-2 / CF-3 -- the drawn plan, outline, actual and accent colors are solved per hue, never stored.
 
-// WHY: every number is read from docs/spec (T-236 cells, T-206 S-520..S-525); the solve is re-derived here from the
+// Why: every number is read from docs/spec (T-236 cells, T-206 S-520..S-525); the solve is re-derived here from the
 // words of CF-2, CF-3 and CF-6 alone and compared with what the public colorOf (PI-19) draws.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,26 +12,28 @@ import { colorOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import { settingNumber, settingRow } from '../fixtures/setting-number'
 import { unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const CF_2 =
-  'd` の 表 T-236 の `S-155`・`S-156`・`S-157`・`S-151` を、同表の値の明度に「向き × k × その行の比」を足した明度で描くこと（MUST）'
+  '`GRS` は、`_assets/tbl-settings.md` の 表 T-236 の `S-155`・`S-156`・`S-157`・`S-151` を、表 T-236 の値の明度に「向き × k × 行の比」を足した明度で描くこと。'
 const CF_3 =
-  'T-206 の `S-520` 刻みで `S-521` まで増やし、表 T-017a の `CT-3`・`CT-4`・`CT-5` をすべて満たす最小の k とすること（MUST）'
+  '`GRS` は、k を 0 から 表 T-206 の `S-520` 刻みで `S-521` まで増やし、表 T-017a の `CT-3`・`CT-4`・`CT-5` をすべて満たす最小の k を選ぶこと。'
 const FR_041_SOLVE =
-  'そこから規則で解いて求めること（MUST）—— **解いた結果を保存すると、規則を直したときに古い値が残って規則と絵が食い違う。**解き方は 表 T-366 に従うこと（MUST）'
-const CF_3_GROUND = 'このとき地は、表 T-236 の `S-146` の値を彩度 0 にした色で測る。'
-const CF_3_CAP = '`S-521` でも満たさなければ `S-521` とする。'
-const CF_2_DIRECTION = '向きは明るいテーマで −1（暗くする）、暗いテーマで ＋1（明るくする）とする。'
-const CF_2_ROUNDING = '足した明度は 0 〜 100 に収め、小数第 1 位に丸める。'
-const CF_6 = '比は WCAG 2.1 のコントラスト比とし、HSL を 8 ビットの sRGB に丸めた値から求めること（MUST）'
+  '`GRS` は、地の彩度・予定と実績と輪郭線の明度の寄せ幅・タスクグループの帯の色を、`themeHue` / `isThemeMonochrome` / `themePreference` から規則で解いて求めること。'
+const FR_041_SOLVE_BY_T_366 =
+  '`GRS` は、`IMPS-146` の色を 表 T-366 に従って解くこと（数は `_assets/tbl-settings.md` の 表 T-236 と、`_assets/tbl-settings.md` の 表 T-206 の `S-520` 〜 `S-526` が持つ）。'
+const CF_3_GROUND = '`GRS` は、k を選ぶために比を測るとき、地を 表 T-236 の `S-146` の値を彩度 0 にした色で測ること。'
+const CF_3_CAP = 'もし k が `S-521` でも k の条件を満たさない場合、`GRS` は、k を `S-521` とすること。'
+const CF_2_DIRECTION = '`GRS` は、明度の寄せの比を`_assets/tbl-settings.md` の 表 T-206 の `S-522` 〜 `S-525` とし、向きを明るいテーマで −1（暗くする）、暗いテーマで ＋1（明るくする）とすること。'
+const CF_2_ROUNDING = '`GRS` は、明度の寄せで足した明度を 0 〜 100 に収め、小数第 1 位に丸めること。'
+const CF_6 = '`GRS` は、比を WCAG 2.1 のコントラスト比とし、HSL を 8 ビットの sRGB に丸めた値から求めること（`_assets/tbl-settings.md` の 表 T-294 の前文と同じ）。'
 const CF_3_MEASURED = '明るいテーマで 360 の色相のうち 131 が k ＞ 0（最大 6）、暗いテーマで 15（最大 2）。'
 
-// see S-520, S-521
+// Spec: S-520, S-521
 const STEP = settingNumber('S-520')
 const CAP = settingNumber('S-521')
 
-// see CF-2, S-522, S-523, S-524, S-525
+// Spec: CF-2, S-522, S-523, S-524, S-525
 const RATIO_OF: Readonly<Record<string, number>> = {
   'S-155': settingNumber('S-522'),
   'S-156': settingNumber('S-523'),
@@ -98,14 +100,14 @@ function luminance({ r, g, b }: Rgb): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 }
 
-// see CF-6
+// Spec: CF-6
 /** @purity pure */
 function contrast(one: Rgb, other: Rgb): number {
   const [hi, lo] = [luminance(one), luminance(other)].sort((a, b) => b - a) as [number, number]
   return (hi + 0.05) / (lo + 0.05)
 }
 
-// see CF-2
+// Spec: CF-2
 /** @purity pure */
 function shiftedHsl(id: string, side: Side, hue: number, k: number): Hsl {
   const base = cellHsl(id, side, hue)
@@ -114,7 +116,7 @@ function shiftedHsl(id: string, side: Side, hue: number, k: number): Hsl {
   return { ...base, l: Math.round(Math.min(100, Math.max(0, moved)) * 10) / 10 }
 }
 
-// see CF-3, CT-3, CT-4, CT-5
+// Spec: CF-3, CT-3, CT-4, CT-5
 /** @purity pure */
 function meets(side: Side, hue: number, k: number): boolean {
   const ground = hslToRgb({ ...cellHsl('S-146', side, hue), s: 0 })
@@ -124,7 +126,7 @@ function meets(side: Side, hue: number, k: number): boolean {
   return contrast(actual, plan) >= 3 && contrast(outline, ground) >= 3 && contrast(plan, ground) >= 1.3
 }
 
-// see CF-3
+// Spec: CF-3
 /** @purity pure */
 function solvedK(side: Side, hue: number): number {
   for (let k = 0; k <= CAP; k += STEP) if (meets(side, hue, k)) return k
@@ -137,7 +139,7 @@ const sameRgb = (one: Rgb, other: Rgb): boolean =>
   Math.abs(one.r - other.r) <= 1 && Math.abs(one.g - other.g) <= 1 && Math.abs(one.b - other.b) <= 1
 
 describe('FR-041 / T-366 -- the manuscript these cases are driven by', () => {
-  it.each([CF_2, CF_3, FR_041_SOLVE, CF_3_GROUND, CF_3_CAP, CF_2_DIRECTION, CF_2_ROUNDING, CF_6, CF_3_MEASURED])(
+  it.each([CF_2, CF_3, FR_041_SOLVE, FR_041_SOLVE_BY_T_366, CF_3_GROUND, CF_3_CAP, CF_2_DIRECTION, CF_2_ROUNDING, CF_6, CF_3_MEASURED])(
     '01-04 still says: %s',
     (clause) => {
       expect(REQUIREMENTS).toContain(clause)
@@ -157,6 +159,7 @@ describe(`T-366 CF-3 -- ${CF_3}`, () => {
 })
 
 describe(`T-366 CF-2 -- ${CF_2}`, () => {
+  // Spec: IMPS-147
   it.each(SIDES)('every hue, %s theme: S-155 / S-156 / S-157 / S-151 are drawn at the solved k', (side) => {
     const wrong: string[] = []
     for (const hue of HUES) {

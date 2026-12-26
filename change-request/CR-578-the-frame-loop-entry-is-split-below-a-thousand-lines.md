@@ -1,8 +1,8 @@
 # CR-578 — `frame-loop.ts` の入口を、1,000 行以下になるまで変更の理由で割る
 
-> 状態: **起草（2026-09-26）。⛔ draft: unit table waits for the duplicate survey; not yet shown to the user.**
-> ⛔ **ユニットの表（4 節）は仮である。** 利用者の依頼で、`src/` 全体の重複した関数の調査が別のセッションで走っている（調整役の通知、2026-09-26）。その調査が本ファイルに属する重複の組を返すまで、表は確定させず、利用者にも了承を求めない。重複の組は、2 つの写しのまま移さず、本書の中で 1 つにまとめる。
-> ⛔ **調整役の指示（2026-09-26）で、本書は起草の途中で止めた。** 計画は後で練り直す。止めた時点の測りの材料は 12 節にある。
+> 状態: ✅ **当てた** —— 2026-12-03、β の前の直しの CR-578 の席（`DFC-3738`）。枝 `claude/prebeta-cr578-16703d` の波 W1〜W10（develop `dbfd9f0ce` の上）。割る表は持ち主が承認した（`JDG-4293`）。名は `JDG-4294` の手順で決めた。結果は 13 節。⚠️ 下の 0〜12 節は 2026-09-26 の起草のまま（読んだ木 `d65097b9`）—— 数と名は 13 節で読み替える。
+> （起草の時の注、2026-09-26） ⛔ **ユニットの表（4 節）は仮である。** 利用者の依頼で、`src/` 全体の重複した関数の調査が別のセッションで走っている（調整役の通知、2026-09-26）。その調査が本ファイルに属する重複の組を返すまで、表は確定させず、利用者にも了承を求めない。重複の組は、2 つの写しのまま移さず、本書の中で 1 つにまとめる。
+> （起草の時の注、2026-09-26） ⛔ **調整役の指示（2026-09-26）で、本書は起草の途中で止めた。** 計画は後で練り直す。止めた時点の測りの材料は 12 節にある。
 > 読んだ木: `d65097b9`（ブランチ `refactor` の先端）。行番号・数・参照は、すべてこの木で測った。
 > ID の帯: 調整役から `CR-578`、`JDG-680`〜`JDG-689`、`DFC-1030`〜`DFC-1039` を受けた。`CR-579` は `input-command-translator.ts` の分割の CR であり、本書は使わない。`CR-580` は `mspdi-codec.ts` の分割に予定されている。
 > 本書が使う裁定: `JDG-680`（`JDG-440` を覆す）・`JDG-681`（共変が拒む継ぎ目でも割る）・`JDG-695`（ファイルの大きさの上限。調整役が本書に持たせた番号）。
@@ -222,3 +222,24 @@ Relay from the CR-579 (input-command-translator split) session, the seam with CR
 
 - 棚卸し（`frame-loop.ts` の頂上と閉包のすべての項・`let` の読み書き・塊・共変の行列・検査 60/61/59・控えの CR の写像）と、計画の体の試作の木は、本書を起草したセッションのスクラッチパッドにある。⚠️ 木には無い —— 練り直す者は測り直すこと。
 - 棚卸しの方法: babel の AST（項の範囲）、`networkx` 3.4.2 の Louvain（50 種）、`git diff -U0` を各版の構文木で持ち主へ写す共変。
+
+## 13. 当てた結果（2026-12-03）
+
+測った木: 枝 `claude/prebeta-cr578-16703d` の W10 のコミット `f076916b8`。手書きの行は `<generated>` の区画を除く `awk`、関数の大きさは検査 60（`check-function-size.py --print-baseline`）。
+
+| 項目 | 当てる前（`dbfd9f0ce`） | 当てた後（`f076916b8`） |
+| --- | --: | --: |
+| `frame-loop.ts` の手書きの行 | 4,495 | 769 |
+| 閉包 `frameLoop`（行 / 分岐） | 1,531 / 5（基準線） | 284 / 3 |
+| 検査 60 の超過の合計（行 / 分岐） | 5,151 / 461（基準線） | 2,952 / 342 |
+| 新しい兄弟のファイル | — | 18（`UF-224`〜`UF-241`） |
+| 兄弟が入口から取り込む値 | — | 0（型だけ） |
+| 入口が出す名 | 51 | 51（同じ） |
+
+- 18 本の名（作る波の順）: `clock-readers.ts`・`outcome-notices-and-questions.ts`・`screen-session-queries.ts`・`tool-windows-hold.ts`・`search-hit-jump.ts`・`task-group-grab-scroll.ts`・`drawn-picture-hold.ts`・`command-palette-place.ts`・`pointer-press-hold.ts`・`delay-diagnostics-hold.ts`・`under-pointer-hold.ts`・`input-reception.ts`・`input-context-collection.ts`・`action-carry-out.ts`・`shell-answers-on-entry-release.ts`・`document-write-gate.ts`・`frame-run.ts`・`export-scene.ts`。`session-effects.ts`（`UF-123`）が副作用の手の表を受けた。
+- 振る舞いが同じことの証拠（規則 05 の 7）: 分割の前の木だけで作った照合器（`docs/review/w4-first-half-2026-10-24/comparator/`、3,760 件、感度 10/10、分岐網羅 87.43%）で、最後の木は差 0。組み上げたアプリを 1920×1080・`file://` で開き、コンソールのエラー 0、描いた SVG の図形 1,626 で分割の前の dist と同じ。
+- 波ごとに分割で公開が要った関数は、作り手と別の試験の体が仕様だけから単体試験を書いた（検査 65 は 42 のまま）。
+- 重複の群: G28・E39・I01・E31・I07・H08 を畳んだ。E39 で見えた翻訳器との写しは、翻訳器が `isPlainEnterKey`（`PI-18`）を公開して畳んだ。
+- 残したもの: 値の取り込みの循環 6 ファイル（古い兄弟 `document-file-flow.ts`・`field-entry.ts`・`view-place.ts` が `frame-run.ts` の純関数 `isSizeSettled`・`isSameEnvironment` を関数の中で読む）。各ファイルを先に取り込んでも初期化の前の読みは 0。
+- 5.1 節の検査 FS（ファイルの大きさのラチェット）は、この波ではまだ足していない（番号は BOSS に問う）。
+- 波の途中で起こした台帳の行: `DFC-3851`・`DFC-3852`・`DFC-3858`・`DFC-3859`・`DFC-3860`。

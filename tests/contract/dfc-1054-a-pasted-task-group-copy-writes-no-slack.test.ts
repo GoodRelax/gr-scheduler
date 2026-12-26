@@ -8,10 +8,10 @@ import { REQUIREMENTS } from './cr-610-file-flow-stage'
 import { accepted, edited, pj12Fixture, writtenTask } from '../unit/cr-429-mspdi-fixtures'
 import { mspdiText, type XmlNode } from '../unit/cr-429-mspdi-schema'
 
-// WHY: the constants end exactly at their markers, cut from the manuscript as check 39 reads it.
-const EX_12_COPY_IS_EDITED = '貼り付けで足したコピーは、日付を編集したタスクと同じに扱うこと（MUST）'
+// Why: the constants end exactly at their markers, cut from the manuscript as check 39 reads it.
+const EX_12_COPY_IS_EDITED = '`GRS` は、貼り付けで足したコピーを、日付を編集したタスクと同じに扱うこと'
 const EX_12_NO_SLACK =
-  '余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）は書いてはならない（MUST NOT）'
+  '`GRS` は、日付を編集したタスクに余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）を書かないこと'
 
 const SLACKS = ['FreeSlack', 'TotalSlack', 'StartSlack', 'FinishSlack'] as const
 const SOURCE_UID = 3
@@ -25,24 +25,24 @@ function opened(): Document {
 }
 
 const taskGroupOfTask = (document: Document, uid: number): string => {
-  const found = document.schedule.taskGroupMembers.find((member) => member.taskUid === uid)
+  const found = (document.scheduleData.tasks ?? []).find((task) => task.uid === uid)
   if (found === undefined) throw new Error(`premise: task ${uid} stands in a task group`)
-  return found.taskGroupId
+  return found.grs.taskGroupId
 }
 
 const newTaskUids = (before: Document, after: Document): readonly number[] => {
-  const held = new Set(before.schedule.tasks.map((each) => each.uid))
-  const found = after.schedule.tasks.filter((each) => !held.has(each.uid)).map((each) => each.uid)
+  const held = new Set((before.scheduleData.tasks ?? []).map((each) => each.uid))
+  const found = (after.scheduleData.tasks ?? []).filter((each) => !held.has(each.uid)).map((each) => each.uid)
   if (found.length === 0) throw new Error('premise: the paste added a task')
   return found
 }
 
 const newTaskUid = (before: Document, after: Document): number => newTaskUids(before, after)[0] as number
 
-// WHY: the task group that holds the source task may hold other tasks (it is the task group of the outline), so every copy is read.
+// Why: the task group that holds the source task may hold other tasks (it is the task group of the outline), so every copy is read.
 const copyOfSource = (before: Document, after: Document): number => {
-  const name = before.schedule.tasks.find((each) => each.uid === SOURCE_UID)?.name
-  const found = newTaskUids(before, after).find((uid) => after.schedule.tasks.find((each) => each.uid === uid)?.name === name)
+  const name = (before.scheduleData.tasks ?? []).find((each) => each.uid === SOURCE_UID)?.name
+  const found = newTaskUids(before, after).find((uid) => (after.scheduleData.tasks ?? []).find((each) => each.uid === uid)?.name === name)
   if (found === undefined) throw new Error('premise: the task group paste copied the source task')
   return found
 }
@@ -51,10 +51,9 @@ function taskGroupPasted(document: Document): Document {
   const result = editTaskGroup(
     document,
     {
-      kind: 'pasteTaskGroupSubtree',
+      type: 'pasteTaskGroupSubtree',
       sourceTaskGroupId: taskGroupOfTask(document, SOURCE_UID),
-      parentId: null,
-      newTaskGroupIds: { [taskGroupOfTask(document, SOURCE_UID)]: COPY_ROW_ID },
+      newTaskGroupIdBySourceTaskGroupId: { [taskGroupOfTask(document, SOURCE_UID)]: COPY_ROW_ID },
     },
     'Row',
   )
@@ -62,12 +61,14 @@ function taskGroupPasted(document: Document): Document {
   return result.document
 }
 
+// Spec: EX-12
 describe('EX-12 -- the manuscript these cases are driven by', () => {
   it.each([EX_12_COPY_IS_EDITED, EX_12_NO_SLACK])('01-04 still says: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 })
 
+// Spec: EX-12
 describe(`EX-12 -- ${EX_12_COPY_IS_EDITED}`, () => {
   it('control: the source task of the sample file does carry its slack when written untouched', () => {
     expect([...slacksOf(writtenTask(opened(), SOURCE_UID))].sort()).toEqual(['FreeSlack', 'TotalSlack'])
@@ -75,7 +76,7 @@ describe(`EX-12 -- ${EX_12_COPY_IS_EDITED}`, () => {
 
   it('a Task pasted as a Task writes no slack', () => {
     const before = opened()
-    const after = edited(before, { kind: 'pasteTasks', sourceUids: [SOURCE_UID] })
+    const after = edited(before, { type: 'pasteTasks', sourceTaskUids: [SOURCE_UID] })
     expect(slacksOf(writtenTask(after, newTaskUid(before, after))), EX_12_NO_SLACK).toEqual([])
   })
 
@@ -96,7 +97,7 @@ describe(`EX-12 -- ${EX_12_COPY_IS_EDITED}`, () => {
 
   it('the Task paste and the task group paste write the same set of slack elements for the copy', () => {
     const before = opened()
-    const byTask = edited(before, { kind: 'pasteTasks', sourceUids: [SOURCE_UID] })
+    const byTask = edited(before, { type: 'pasteTasks', sourceTaskUids: [SOURCE_UID] })
     const byTaskGroup = taskGroupPasted(before)
     expect(slacksOf(writtenTask(byTaskGroup, copyOfSource(before, byTaskGroup)))).toEqual(
       slacksOf(writtenTask(byTask, newTaskUid(before, byTask))),

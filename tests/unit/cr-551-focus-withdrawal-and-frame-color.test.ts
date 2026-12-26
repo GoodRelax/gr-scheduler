@@ -1,6 +1,6 @@
 // CR-551 JDG-406 / JDG-408: a withdrawn focus request lets its keys go (IN-5a), and the highlight box frame color field (PR-22, CV-9).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -19,12 +19,12 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { pointerOf, taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { pointerOf, taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-  properties: { rowId: string; label: { ja: string } }[]
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+  properties: { specTableRowId: string; label: { ja: string } }[]
   colorField: { part: string; text: { ja: string } }[]
 }
 
@@ -36,28 +36,32 @@ const verticalIn = (table: string, id: string) => {
 const wordOf = (part: string): string => WORDS.colorField.find((one) => one.part === part)?.text.ja ?? ''
 
 const IN_5A_WITHDRAWN =
-  '焦点を置く求めが取り下げられたとき（`IN-4` の `Esc`、欄の外の押し、パネルを閉じたとき、人が焦点を別の所へ動かしたとき、選択が変わったとき、求めた欄がパネルに無いとき）は、本段を当てない。'
+  '焦点を置く求めが取り下げられたとき（`IN-4` の `Esc`、欄の外の押し、パネルを閉じたとき、人が焦点を別の所へ動かしたとき、選択が変わったとき、求めた欄がパネルに無いとき）、`GRS` は、本段を当てないこと。'
 const IN_5A_NOT_IN_PANEL = '求めた欄がパネルに無いこと（例: タスクグループを 2 つ選ぶとタスクグループ名の欄は描かれない）も取り下げに数える'
-const CV_9_FRAME = 'ハイライトボックスの枠の欄にも透明（線なし）を並べる —— 線が透明でも枠は掴める（`FR-016` の 表 T-246 の `HB-12`）。'
+const CV_9_FRAME = '`GRS` は、ハイライトボックスの枠の欄にも透明（線なし）を並べること。'
 const CV_9_ENTRANCE_WORD =
-  'テーマに戻す入口は、その欄の `null` が描く色の 表 T-236 の行の色相の欄が ○ ならテーマの色に従うことを言う語、— なら既定の色に従うことを言う語'
+  '`GRS` は、テーマに戻す入口のツールチップを、欄の `null` が描く色の 表 T-236 の行の色相の欄が ○ ならテーマの色に従うことを言う語、— なら既定の色に従うことを言う語とすること。'
 const CV_9_ORDER =
-  '② 2 段目 —— 残りの名を同じ順に並べ、その後ろに透明の入口、カスタムカラーの入口をこの順に置く。'
+  '`GRS` は、色の欄の 2 段目に、1 段目に並べなかった名を 表 T-294 の行の順に並べ、名の後ろに透明の入口、カスタムカラーの入口の順に置くこと。'
 const PR_22_NULL = '`null` ＝ 注記の色 `S-312`'
 
-// see SK-14
+// Spec: SK-14
 const PALETTE_KEY = bare(verticalIn('T-036', 'SK-14').cells[1] ?? '')
-// see T-016, PR-22
+// Spec: T-016, PR-22
 const PR_22 = verticalIn('T-016', 'PR-22')
 const FRAME_ROW = PR_22.id
-const FRAME_WORD = WORDS.properties.find((one) => one.rowId === FRAME_ROW)?.label.ja ?? ''
-// see T-294
+const FRAME_WORD = WORDS.properties.find((one) => one.specTableRowId === FRAME_ROW)?.label.ja ?? ''
+// Spec: T-294
 const TRANSPARENT = bare(verticalIn('T-294', 'S-324').cells[1] ?? '')
 const BLUE = bare(verticalIn('T-294', 'S-319').cells[1] ?? '')
-const NAMED = specTable('T-294').rows.map((row) => bare(row.cells[1] ?? '')).filter((one) => one !== TRANSPARENT)
+const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+const NAMED = specTable('T-294')
+  .rows.map((row) => bare(row.cells[1] ?? ''))
+  .filter((one) => one !== TRANSPARENT)
+  .map((one) => PALETTE_NAME_OF[one] ?? one)
 const NO_LINE_WORD = wordOf('noLine')
-// see CV-9, PR-22, T-236
-// WHY: the frame's null draws S-312; its hue column says theme or default.
+// Spec: CV-9, PR-22, T-236
+// Why: the frame's null draws S-312; its hue column says theme or default.
 const S_312_FOLLOWS_HUE = bare(verticalIn('T-236', 'S-312').by['色相追随'] ?? '') === '○'
 const ENTRANCE_WORD = wordOf(S_312_FOLLOWS_HUE ? 'themeHint' : 'defaultColor')
 const PROPERTIES_PANEL = bare(verticalIn('T-103', 'U-25').by['確定名（英）'] ?? '')
@@ -69,7 +73,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const partOn = (part: string, entry: string | null, taskGroupId: string | null = null): ScreenPart =>
   ({ part, entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
 
@@ -96,7 +100,7 @@ function fieldDrawn(built: Stage, row: string): boolean {
   return panel !== undefined && selfAndDescendants(panel).some((one) => one.getAttribute('data-field-row') === row)
 }
 
-// WHY: the host never lets the focus into a drawn field here, so a focus request stays pending until withdrawn.
+// Why: the host never lets the focus into a drawn field here, so a focus request stays pending until withdrawn.
 function bench(document: Record<string, unknown>): Bench {
   const waiting: ((time: number) => void)[] = []
   GLOBAL['requestAnimationFrame'] = (callback: (time: number) => void): number => waiting.push(callback)
@@ -116,10 +120,10 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, {
     surface,
     language: 'ja',
-    // WHY: a field the panel drew keeps the focus out (false, asked again); a field it did not draw is told
+    // Why: a field the panel drew keeps the focus out (false, asked again); a field it did not draw is told
     // as not there (null), the way a host that cannot find the element answers.
     focusPropertyField: (row: string) => (fieldDrawn(built, row) ? false : null),
   })
@@ -148,7 +152,7 @@ function bench(document: Record<string, unknown>): Bench {
     pressOnPanel: () => {
       aimed = partOn(PROPERTIES_PANEL, null)
       send(pointerOf('down', SCREEN.width - 40, 200))
-      // WHY: the release is heard before the next frame, and the click it causes lands before that frame too.
+      // Why: the release is heard before the next frame, and the click it causes lands before that frame too.
       loop.receiveInput(pointerOf('up', SCREEN.width - 40, 200))
       aimed = null
     },
@@ -164,7 +168,7 @@ function bench(document: Record<string, unknown>): Bench {
   }
 }
 
-// WHY: the same event raiser tests/unit/property-date-field-delete-empties-the-date.test.ts uses on this fake.
+// Why: the same event raiser tests/unit/property-date-field-delete-empties-the-date.test.ts uses on this fake.
 function raise(built: Stage, node: FakeElement, type: string): FakeEvent {
   const event = {
     type,
@@ -190,7 +194,7 @@ function raise(built: Stage, node: FakeElement, type: string): FakeEvent {
   return event
 }
 
-// WHY: a pointer press reaches the shell as pointer input and the page as click, before the next frame; the
+// Why: a pointer press reaches the shell as pointer input and the page as click, before the next frame; the
 // shared fake has no dispatchEvent, so what the page dispatches is routed through raise().
 function pointerPress(built: Bench, node: FakeElement): void {
   ;(node as unknown as { dispatchEvent: (event: Event) => boolean }).dispatchEvent = (event) => {
@@ -209,11 +213,13 @@ const TASK_GROUPS = [
 ]
 
 function documentOf(highlight: Record<string, unknown> | null = null) {
-  const document = taskGroupDocument(TASK_GROUPS, { isProgressMarkerVisible: false })
-  document.schedule.tasks = TASK_GROUPS.map((_one, index) =>
-    taskOf(index + 1, { name: `Task${index + 1}`, start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }),
+  const document = taskGroupDocument(TASK_GROUPS, {
+    scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
+  })
+  document.scheduleData.tasks = TASK_GROUPS.map((one, index) =>
+    taskOf(index + 1, { name: `Task${index + 1}`, start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00', grs: { taskGroupId: one.id } }),
   )
-  if (highlight !== null) document.schedule.highlightBoxes = [highlight]
+  if (highlight !== null) document.scheduleData.highlightBoxes = [highlight]
   return document
 }
 
@@ -233,7 +239,7 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
   })
 
   it('IN-5a: while the task-group-name focus request is pending, the key is held (premise of the two cases below)', () => {
-    // see IN-5a, MK-13
+    // Spec: IN-5a, MK-13
     const built = bench(documentOf())
     const box = titleBox(built, 'g1')
     built.doubleClick(box.x + box.width / 2, box.y + box.height / 2, taskGroupPart('g1'))
@@ -243,7 +249,7 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
   })
 
   it('IN-5a: 選択が変わったとき -- the request is withdrawn and the key works as SK-14 again', () => {
-    // see IN-5a, SK-14
+    // Spec: IN-5a, SK-14
     const built = bench(documentOf())
     const first = titleBox(built, 'g1')
     built.doubleClick(first.x + first.width / 2, first.y + first.height / 2, taskGroupPart('g1'))
@@ -255,7 +261,7 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
   })
 
   it('DFC-541 2, IN-5a: 選択が変わったとき -- a task group just added by HF-14 is being named; a press on another task group ends it', () => {
-    // see HF-14, T-109
+    // Spec: HF-14, T-109
     const addChild = specTable('T-109').rows.find(
       (one) => bareAll(one.by['面'] ?? '').includes('Task Group Panel') && /(^|[^0-9A-Za-z-])HF-14([^0-9-]|$)/.test(one.by['正'] ?? ''),
     )
@@ -272,24 +278,24 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
   })
 
   it('IN-5a control: two task groups chosen with Shift and no focus request -- the key works as SK-14', () => {
-    // see IN-5a, SK-14
+    // Spec: IN-5a, SK-14
     const built = bench(documentOf())
     const first = titleBox(built, 'g1')
     built.click(first.x + first.width / 2, first.y + first.height / 2, taskGroupPart('g1'))
     const second = titleBox(built, 'g2')
-    built.click(second.x + second.width / 2, second.y + second.height / 2, taskGroupPart('g2'), { shift: true })
+    built.click(second.x + second.width / 2, second.y + second.height / 2, taskGroupPart('g2'), { isShiftPressed: true })
     const before = paletteShown(built)
     built.key(PALETTE_KEY)
     expect(paletteShown(built)).toBe(!before)
   })
 
   it('IN-5a: 求めた欄がパネルに無いとき (two task groups chosen with Shift, no task-group-name field) -- the key works as SK-14 again', () => {
-    // see IN-5a, SK-14, SL-1
+    // Spec: IN-5a, SK-14, SL-1
     const built = bench(documentOf())
     const first = titleBox(built, 'g1')
     built.click(first.x + first.width / 2, first.y + first.height / 2, taskGroupPart('g1'))
     const second = titleBox(built, 'g2')
-    built.doubleClick(second.x + second.width / 2, second.y + second.height / 2, taskGroupPart('g2'), { shift: true })
+    built.doubleClick(second.x + second.width / 2, second.y + second.height / 2, taskGroupPart('g2'), { isShiftPressed: true })
     const fields = built.view().propertiesPanel?.fields.map((one) => one.row) ?? []
     expect(fields, 'premise: with two task groups chosen the task-group-name field is not drawn').not.toContain('AT-53')
     const before = paletteShown(built)
@@ -300,15 +306,17 @@ describe('IN-5a -- a withdrawn focus request lets its keys go', () => {
 
 const HIGHLIGHT = {
   id: 'h1',
-  start: '2026-04-06T08:00:00',
-  finish: '2026-04-30T17:00:00',
-  topTaskGroupId: 'g1',
-  bottomTaskGroupId: 'g2',
-  strokeColor: null,
-  cornerRadiusPx: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 50 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+  },
+  firstDay: '2026-04-06',
+  lastDay: '2026-04-30',
+  firstTaskGroupId: 'g1',
+  lastTaskGroupId: 'g2',
 }
 
-// see GR-14, MK-13
+// Spec: GR-14, MK-13
 function panelOnHighlight(): Bench {
   const built = bench(documentOf(HIGHLIGHT))
   const box = built.loop.current()?.geometry.highlightBoxes.find((one) => one.id === 'h1')?.box
@@ -334,7 +342,7 @@ const frameGrid = (built: Bench): FakeElement => {
   return found
 }
 const choiceOf = (node: FakeElement): string => node.getAttribute('data-color-choice') ?? ''
-// WHY: CV-9 (CR-689) holds the names and every entrance in one grid of two rows.
+// Why: CV-9 (CR-689) holds the names and every entrance in one grid of two rows.
 const cellOf = (node: FakeElement): string => {
   if (node.getAttribute('data-color-theme-entry') !== null) return 'theme'
   if (node.getAttribute('data-color-custom-entry') !== null) return 'custom'
@@ -345,7 +353,7 @@ const cellOf = (node: FakeElement): string => {
 describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
   it('PR-22 / CV-9 still say: HighlightBox strokeColor, null = S-312 / 枠の欄にも透明（線なし）を並べる / テーマに戻す入口の語', () => {
     expect(bare(PR_22.by['対象'] ?? '')).toBe('HighlightBox')
-    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`strokeColor`')
+    expect(PR_22.by['列（`GRS JSON`）'] ?? '').toContain('`style.stroke.color`')
     expect(PR_22.by['備考'] ?? '').toContain(PR_22_NULL)
     expect(REQUIREMENTS).toContain(CV_9_FRAME)
     expect(REQUIREMENTS).toContain(CV_9_ENTRANCE_WORD)
@@ -355,7 +363,7 @@ describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
   })
 
   it('PR-22: selecting a highlight box shows the frame color field under the dictionary words', () => {
-    // see PR-22, FR-038, IR-1
+    // Spec: PR-22, FR-038, IR-1
     const built = panelOnHighlight()
     const field = built.view().propertiesPanel?.fields.find((one) => one.row === FRAME_ROW)
     expect(field, `fields: ${(built.view().propertiesPanel?.fields ?? []).map((one) => one.row).join(' ')}`).toBeDefined()
@@ -363,7 +371,7 @@ describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
   })
 
   it('CV-9: the frame field offers the names, the theme entrance (default tooltip), then transparent (no line) and Custom', () => {
-    // see CV-9, FR-019, PR-22
+    // Spec: CV-9, FR-019, PR-22
     const built = panelOnHighlight()
     const cells = frameGrid(built).children
     expect(cells.map(choiceOf).filter((one) => one !== '' && one !== TRANSPARENT)).toEqual(NAMED)
@@ -374,16 +382,16 @@ describe('PR-22 / CV-9 -- the highlight box frame color field', () => {
     expect(theme?.getAttribute('title'), CV_9_ENTRANCE_WORD).toBe(ENTRANCE_WORD)
   })
 
-  it('PR-22 / CM-55: a choice writes the box strokeColor, and one undo takes it back', () => {
-    // see PR-22, CM-55, SK-6
+  it('PR-22 / CM-110: a choice writes the box strokeColor, and one undo takes it back', () => {
+    // Spec: PR-22, CM-110, SK-6
     const built = panelOnHighlight()
-    const stroke = (): unknown => built.loop.document().schedule.highlightBoxes.find((one) => one.id === 'h1')?.strokeColor ?? null
-    expect(stroke(), 'premise: the frame follows the theme').toBeNull()
+    const stroke = (): unknown => (built.loop.document().scheduleData.highlightBoxes ?? []).find((one) => one.id === 'h1')?.style.stroke?.color
+    expect(stroke(), 'premise: the frame follows the theme').toEqual({ type: 'theme' })
     const blue = frameGrid(built).children.find((one) => choiceOf(one) === BLUE)
     if (blue === undefined) throw new Error('the frame field offers no blue')
     pointerPress(built, blue)
-    expect(stroke()).toBe(BLUE)
+    expect(stroke()).toEqual({ type: 'palette', name: BLUE })
     built.press('App Header', 'IC-5')
-    expect(stroke(), 'one undo step').toBeNull()
+    expect(stroke(), 'one undo step').toEqual({ type: 'theme' })
   })
 })

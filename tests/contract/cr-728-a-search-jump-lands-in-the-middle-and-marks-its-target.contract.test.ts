@@ -1,6 +1,6 @@
 // CR-728 spec-only cases: SJ-5, SJ-6, SJ-9, SJ-10 of table T-332 and the landing mark of table T-280.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -32,6 +32,7 @@ import {
   type SearchJumpTarget,
 } from '../../src/use-case/edit-document/edit-document'
 import { specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowCells = (table: string, id: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -53,57 +54,57 @@ const numberIn = (cell: string): number => {
   return Number(found[0])
 }
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const STATE_MACHINES = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const STATE_MACHINES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
 
 
-const SJ_10_MARK = '飛ぶ先のタスクかコメントボックスに、飛んだ先の印を付けること（MUST）'
-const SJ_10_KEEP = '波紋の後は囲みだけを残し、`FR-009` の 表 T-303 の `EL-17` の決まりで消すこと（MUST）'
-const SJ_10_RING = '① 囲み —— 予定の形（タスクは描いた予定の図形で実績を含めず、コメントボックスは箱）の外接矩形から、線の内側の縁まで `_assets/tbl-settings.md` の `S-555` だけ空けて、表 T-236 の `S-587` の色で描く、太さ `S-556`、角の丸み `S-588` の実線の矩形。'
-const SJ_10_ABOVE_RING = '選択の枠と掴み点は囲みより手前の層（`FR-110` の 表 T-020 の `ZO-10`）に描くので、囲みに隠れない。'
+const SJ_10_MARK = '飛んだとき、`GRS` は、飛ぶ先のタスクかコメントボックスに、飛んだ先の印を付けること。'
+const SJ_10_KEEP = '`GRS` は、囲みを `FR-009` の 表 T-303 の `EL-17` の決まりで消すこと（押下とキーの押下で消し、見る位置と倍率だけを動かす操作では消さない）。'
+const SJ_10_RING = '`GRS` は、囲みを、予定の形（タスクは描いた予定の図形で実績を含めず、コメントボックスは箱）の外接矩形から線の内側の縁まで `_assets/tbl-settings.md` の `S-555` だけ空けて、表 T-236 の `S-587` の色、太さ `S-556`、角の丸み `S-588` の実線の矩形で描くこと。'
+const SJ_10_ABOVE_RING = '`GRS` は、選択の枠（表 T-023c の `SL-8`）とスロープハンドル（`FR-075`）を、囲みより手前の層（`FR-110` の 表 T-020 の `ZO-10`）に描くこと'
 const SJ_10_RIPPLE =
-  '② 波紋 —— 印を付けた時から、囲みと同じ色・太さ・角の丸みの矩形を、`S-558` の長さのあいだに囲みの所から各辺 `S-559` だけ外へ広げながら、不透明から透明へ消す。'
-const SJ_10_TIMES = 'これを `S-557` 回続けて出し、出し終えたら消す。'
-const SJ_10_INSIDE = '囲みと波紋は `Task Group Area`（`_assets/tbl-glossary.md` の `U-50`）の中に描く。'
-const SJ_10_Z = '日程表の前後（`FR-110` の 表 T-020）では `ZO-8` に在る —— 進捗マーカーと札より奥である。'
+  '`GRS` は、印を付けた時から、囲みと同じ色・太さ・角の丸みの矩形を、`S-558` の長さのあいだに囲みの所から各辺 `S-559` だけ外へ広げながら、不透明から透明へ消すこと。'
+const SJ_10_TIMES = '`GRS` は、波紋を `S-557` 回続けて出すこと。'
+const SJ_10_INSIDE = '`GRS` は、囲みと波紋を `Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）の中に描くこと。'
+const SJ_10_Z = '`GRS` は、囲みと波紋を、`Task Group Lanes` の前後（`FR-110` の 表 T-020）の `ZO-8` に描くこと（進捗ステータスマークとラベルより奥）。'
 const SJ_10_REDUCED =
-  '⭐ 閲覧環境が動きを減らす設定（`prefers-reduced-motion: reduce`）のときは波紋を出さず、囲みだけとする'
+  '閲覧環境が動きを減らす設定（`prefers-reduced-motion: reduce`）の間、`GRS` は、波紋を出さずに囲みだけを描くこと。'
 const SJ_10_ENTRANCES =
-  '⭐ 押して飛ぶ入口（`SJ-1` のセル、`FR-134` の行、表 T-351 の `PTL-16` の親の名、`_assets/tbl-property-items.md` の `PR-37`・`PR-38` の名）では、押下が古い印を消し（`EL-17`）、離して飛んだときに新しい印を付ける。'
-const SJ_10_AM_16 = '`SJ-9` の `AM-16` は古い印を新しい印に置き換える。'
+  '押して飛ぶ入口（`SJ-1` のセル、`FR-134` の行、表 T-351 の `PTL-16` の親の名、`_assets/tbl-property-items.md` の `PR-37`・`PR-38` の名）を押したとき、`GRS` は、古い印を消すこと（`EL-17`）。'
+const SJ_10_AM_16 = '`GRS` は、`SJ-9` の `AM-16` では、古い印を新しい印に置き換えること。'
 const SJ_10_NOT_DRAWN =
-  '⚠️ `SJ-8` で画面に出せなかったときと、飛ぶ先の予定の形が描かれていないとき（予定を持たないタスク、予定を表示していないとき —— `S-227` が偽）は、囲みも波紋も描かない。'
+  'もし `SJ-8` で画面に出せなかった場合か、飛ぶ先の予定の形を描いていない場合（予定を持たないタスク、予定を表示していないとき —— `S-227` が偽）、`GRS` は、囲みも波紋も描かないこと。'
 const SJ_10_NOT_SAVED =
-  '⛔ 保存と取り消しは `EL-16` の送った先の印と同じとする —— 同じ状態機械（`_assets/tbl-state-machines.md` の 表 T-280 の `landingMarkDisplayStateMachine`）が持つ。'
-const SJ_10_EXPORT = '⚠️ 書き出す絵（`FR-080`）には描かない。'
-const SJ_10_NO_GAP = '⚠️ 掴み代（`FR-105`）と縦の隙間（`FR-094`）は印で変えない'
+  '`GRS` は、飛んだ先の印の保存と「元に戻す」を、`EL-16` の送った先の印と同じにすること（`_assets/tbl-state-machines.md` の 表 T-280 の `landingMarkDisplayStateMachine`）。'
+const SJ_10_EXPORT = '`GRS` は、エクスポートする絵（`FR-080`）に飛んだ先の印を描かないこと。'
+const SJ_10_NO_GAP = '`GRS` は、飛んだ先の印で、掴み代（`FR-105`）と縦の隙間（`FR-094`）を変えないこと。'
 const SJ_5_MIDDLE =
-  '飛ぶ先の予定の形（タスクは描いた予定の図形、コメントボックスは箱）の縦の中点が、ピン止めの帯（`FR-098`）の下に残る `Task Group Area`（`_assets/tbl-glossary.md` の `U-50`）の上の縁から、その高さに `_assets/tbl-settings.md` の `S-554` を掛けた所に来るよう、`S-78` と `S-176` を置く。'
-const SJ_5_AFTER_REVEAL = '⭐ 縦の位置は `SJ-2` で展開した後の割付けで読む —— 展開は飛ぶ先より上のタスクグループの高さを変える。'
-const SJ_5_FIRST = '⚠️ 最初のタスクグループより上へは送れない（`S-176` は 0 から） —— 送れる所で止め、形はそれより上に来る。'
+  '`GRS` は、飛ぶ先の予定の形（タスクは描いた予定の図形、コメントボックスは箱）の縦の中点が、ピン止めの帯（`FR-098`）の下に残る `Task Group Lanes`（`_assets/tbl-glossary.md` の `U-50`）の上の縁から、残る `Task Group Lanes` の高さに `_assets/tbl-settings.md` の `S-554` を掛けた所に来るよう、`S-78` と `S-176` を置くこと。'
+const SJ_5_AFTER_REVEAL = '`GRS` は、縦の位置を、`SJ-2` で展開した後の割付けで読むこと。'
+const SJ_5_FIRST = 'もし `SJ-5` の所へ置くのに最初のタスクグループより上へ送ることになる場合、`GRS` は、送れる所（`S-176` は 0 から）で止めること。'
 const SJ_6_MIDDLE =
-  '倍率を変えない。飛ぶ先の予定の形の横の中点が `Task Group Area` の横の中点に来るよう、`S-77` と `S-177` を置く'
+  '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅以下のとき、`GRS` は、形の横の中点が `Task Group Lanes` の横の中点に来るよう、`S-77` と `S-177` を置くこと。'
 const SJ_6_WIDE =
-  '⭐ ただし形の幅が `Task Group Area` の幅から `S-428` の 2 つ分を引いた幅より広いときは、飛ぶ先の日付（タスクは `AT-28`、コメントボックスは `SQ-9` と同じ線先が立つ日時）が表示の左端から `S-428` だけ内側に来るよう置く。'
+  '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広いとき、`GRS` は、飛ぶ先の日付（タスクは `AT-28`、コメントボックスは `SQ-9` と同じ線先が立つ日時）が表示の左端から `S-428` だけ内側に来るよう置くこと。'
 const SJ_6_OCCUPANCY =
-  '飛ぶ先がタスクで、表 T-038 が左へ数える占有（担当と完了率の札 `OC-2` ほか）が日付より左へ出ているときは、日付ではなくその占有の左端を `S-428` だけ内側に置く'
-const SJ_9_STEPS = '`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-16` は `SJ-0`・`SJ-2`・`SJ-5` 〜 `SJ-8`・`SJ-10` を行う'
-const SJ_9_NO_PANEL = 'ただし `SJ-4` を行わず、パネルに触れず、`SJ-8` では告げずに、寄せなかったことを答えの値で返す'
-const FR_134_JUMP = '表の 1 行の名前を押したら、その行の `Task` へ、`FR-151` の 表 T-332 の飛び方（`SJ-0`・`SJ-2` 〜 `SJ-8`・`SJ-10`）で飛ぶこと（MUST）。'
-const PTL_16_JUMP = 'その親の `Task` へ、`FR-151` の 表 T-332 の飛び方（`SJ-0`・`SJ-2` 〜 `SJ-8`・`SJ-10`）で飛び、親を選ぶ。'
+  '飛ぶ先の予定の形の幅が `Task Group Lanes` の幅から `S-428` の 2 つ分を引いた幅より広く、飛ぶ先がタスクで、表 T-038 が左へ数える占有（担当と完了率のラベル `OC-2` ほか）が日付より左へ出ているとき、`GRS` は、日付ではなく占有の左端を `S-428` だけ内側に置くこと。'
+const SJ_9_STEPS = '`GRS` は、`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-16` で、`SJ-0`・`SJ-2`・`SJ-5` 〜 `SJ-8`・`SJ-10` を行うこと。'
+const SJ_9_NO_PANEL = '`GRS` は、`AM-16` では検索ウィンドウに触れないこと。'
+const FR_134_JUMP = '表の 1 行の名前を押したとき、`GRS` は、行の `Task` へ、`FR-151` の 表 T-332 の飛び方（`SJ-0`・`SJ-2` 〜 `SJ-8`・`SJ-10`）で飛ぶこと。'
+const PTL_16_JUMP = '`GRS` は、親の `Task` へ、`FR-151` の 表 T-332 の飛び方（`SJ-0`・`SJ-2` 〜 `SJ-8`・`SJ-10`）で飛び、親を選ぶこと。'
 const T_280_JUMP_ROW = '| `screen/searchJumpLanded` | → `shown` | → 自己（中身を書き換える） |'
 const T_280_CLEAR_ROW = '| `screen/landingMarkClearAsked` | — | → `hidden` |'
 const T_280_SHOWN_CARRIES =
-  '運ぶ値 `landedBy`（印を付けたもの —— `continuationMark`（続きの印、`EL-16`） ／ `jump`（飛び方、`SJ-10`）） ／ `landedLink`（印を付けた依存線の先行と後続の `UID`。`landedBy` が `continuationMark` のときだけ持ち、`jump` では `null`） ／ `landedTarget`（印の先の `Task` の `UID`、またはコメントボックスの id）'
-const EL_16_NOT_SAVED = '⛔ 印を文書に保存してはならず、取り消しの対象にしてはならない（MUST NOT）'
-const EL_17_CLEAR = '印が出ているあいだに、人が次のどれかを行ったら、印を消すこと（MUST）: 押下（どのボタンでも、画面のどこでも）、キーの押下。'
-const EL_17_VIEW_KEEPS = '⭐ ただし、見る位置と倍率だけを動かす操作'
-const EL_17_WHEEL = 'ホイール（表 T-023 の `MK-1` 〜 `MK-5`、面やパネルの上でその中を送るものを含め、ホイールはどれも消さない）'
-const EL_17_MODIFIER = '修飾キー（`Ctrl` ・ `Shift` ・ `Alt` ・ `Meta`）だけの押下でも消さないこと（MUST）'
+  '運ぶ値 `landedBy`（印を付けたもの —— `continuationMark`（続きマーク、`EL-16`） ／ `jump`（飛び方、`SJ-10`）） ／ `landedLink`（印を付けた依存線の先行と後続の `UID`。`landedBy` が `continuationMark` のときだけ持ち、`jump` では `null`） ／ `landedTarget`（印の先の `Task` の `UID`、またはコメントボックスの id）'
+const EL_16_NOT_SAVED = '`GRS` は、送った先の印を文書に保存しないこと（画面の値である —— `_assets/tbl-state-machines.md` の 表 T-280）。'
+const EL_17_CLEAR = '送った先の印が出ている間、人が押下（どのボタンでも、画面のどこでも）かキーの押下を行い、その押下が、見る位置と倍率だけを動かす操作・修飾キーだけの押下・`EL-18` の押下のどれでもないとき、`GRS` は、印を消すこと。'
+const EL_17_VIEW_KEEPS = '`GRS` は、見る位置と倍率だけを動かす操作 —— 表 T-027 の `UN-8`（ズーム・スクロール・パン）と、表示の倍率（`FR-039`）の操作 —— では印を消さないこと。'
+const EL_17_WHEEL = 'ホイール（表 T-023 の `MK-1` 〜 `MK-5`、面やパネルの上で面やパネルの中を送るものを含め、ホイールはどれも消さない）'
+const EL_17_MODIFIER = '`GRS` は、修飾キー（`Ctrl` ・ `Shift` ・ `Alt` ・ `Meta`）だけの押下でも印を消さないこと。'
 const EL_18_NOTHING =
-  '印が出ているあいだの 2 回目の押下（宿主が数える押下の回数が 2 以上の押下）では、何もしないこと（MUST）'
+  '`GRS` は、印が出ているあいだの 2 回目の押下（宿主が数える押下の回数が 2 以上の押下）では、何もしないこと'
 const ZO_8_RING = '飛んだ先の印の囲み（`FR-151` の 表 T-332 の `SJ-10`、関係するタスクの囲み `RW-13` も）'
-const UZ_12_INSIDE = '中の前後は `FR-110` の 表 T-020 に従うこと（MUST）'
+const UZ_12_INSIDE = '`GRS` は、`Schedule Canvas` の中の前後を、`FR-110` の 表 T-020 に従わせること。'
 
 const flat = (text: string): string => text.replace(/<br\s*\/?>/g, '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '')
 
@@ -114,7 +115,7 @@ describe('CR-728 -- the manuscript these cases are driven by', () => {
     ['T-332 SJ-10 (ring)', rowCells('T-332', 'SJ-10'), SJ_10_RING],
     ['T-332 SJ-10 (ripple)', rowCells('T-332', 'SJ-10'), SJ_10_RIPPLE],
     ['T-332 SJ-10 (times)', rowCells('T-332', 'SJ-10'), SJ_10_TIMES],
-    ['T-332 SJ-10 (inside the Task Group Area)', rowCells('T-332', 'SJ-10'), SJ_10_INSIDE],
+    ['T-332 SJ-10 (inside the Task Group Lanes)', rowCells('T-332', 'SJ-10'), SJ_10_INSIDE],
     ['T-332 SJ-10 (ZO-8)', rowCells('T-332', 'SJ-10'), SJ_10_Z],
     ['T-332 SJ-10 (the selection frame above the ring)', rowCells('T-332', 'SJ-10'), SJ_10_ABOVE_RING],
     ['T-332 SJ-10 (reduced motion)', rowCells('T-332', 'SJ-10'), SJ_10_REDUCED],
@@ -174,7 +175,7 @@ const S_428 = T206('S-428')
 type Loose = Record<string, any>
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
@@ -184,29 +185,21 @@ const WITHIN_A_PIXEL = 1
 
 const taskOf = (uid: number, start: number, days: number): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
-  start: iso(start),
-  finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
+  start: `${iso(start)}T00:00:00`,
+  finish: `${iso(start + days)}T00:00:00`,
 })
 
-type TreeState = 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
-type GroupSpec = readonly [string, string | null, TreeState?]
+const STYLE = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+}
+
+const withGroup = (task: Loose, taskGroupId: string): Loose => ({ ...task, grs: { style: STYLE, ...task['grs'], taskGroupId } })
+
+type ShowMode = 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
+type GroupSpec = readonly [string, string | null, ShowMode?]
 
 interface SceneSpec {
   readonly groups: readonly GroupSpec[]
@@ -218,43 +211,40 @@ interface SceneSpec {
   readonly screenHeight?: number
 }
 
-const commentBoxOf = (id: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
+const commentBoxOf = (id: string, taskGroupId: string, anchorDate: string | null): Loose => ({
   id,
-  leaderShapeKind: null,
   text: id,
-  anchorDate,
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    ...(anchorDate === null ? {} : { dateTime: `${anchorDate}T00:00:00` }),
+    taskGroupId,
+    taskGroupTopOffsetPercent: 50,
+  },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
+const projectWithout = (...keys: readonly string[]): Loose =>
+  Object.fromEntries(Object.entries(structuredClone(TEMPLATE['scheduleData'].project) as Loose).filter(([key]) => !keys.includes(key)))
+
 const scheduleOf = (spec: SceneSpec): Loose => ({
-  project: { ...structuredClone(TEMPLATE['schedule'].project), calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-  calendars: [],
+  scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+  project: projectWithout('calendarUid', 'statusDate', 'title'),
   resources: spec.resources ?? [],
   assignments: spec.assignments ?? [],
-  highlightBoxes: [],
   commentBoxes: spec.commentBoxes ?? [],
-  tasks: spec.tasks.map(([task]) => task),
-  taskGroups: spec.groups.map(([id, parentId, treeState], order) => ({
+  tasks: spec.tasks.map(([task, taskGroupId]) => withGroup(task, taskGroupId)),
+  taskGroups: spec.groups.map(([id, parentId, showMode], order) => ({
     id,
-    parentId,
-    order,
-    minHeightPx: null,
+    ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+    siblingIndex: order,
     name: id,
-    derivedFromTaskUid: null,
-    treeState: treeState ?? 'auto',
-    editPermission: null,
-    color: null,
+    ...(showMode === undefined ? {} : { showMode }),
   })),
-  taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-  taskVisuals: spec.tasks.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-  taskOrigins: [],
-  baselineTasks: [],
 })
 
 interface Rect {
@@ -284,19 +274,23 @@ interface Scene {
   readonly selection: Selection
 }
 
+const placeAt = (leftEdgeDay: string, topEdgeTaskGroupId = 'g0', topEdgeTaskGroupOffsetPercent = 0, leftEdgeDayOffsetPercent = 0): Loose => ({
+  scrollPosition: { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent },
+})
+
 const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = emptySelection()): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: HOME, zoomX: 1, ...spec.settings, ...override }
-  const regions = regionsFromScreen({ ...ENVIRONMENT, height: spec.screenHeight ?? ENVIRONMENT.height } as never, settings as never)
+  const settings = { ...SETTINGS_DEFAULTS, ...placeAt(HOME), dayWidthPx: 3.75, ...spec.settings, ...override }
+  const regions = regionsFromScreen({ ...ENVIRONMENT, height: spec.screenHeight ?? ENVIRONMENT.height } as never, settings as never, 0)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule as never, settings as never, regions)
   const geometry = geometryFromLayout(schedule as never, settings as never, layout, regions, selection, null)
-  const document = { ...TEMPLATE, schedule, documentSettings: settings } as unknown as Document
+  const document = { ...TEMPLATE, scheduleData: schedule, documentSettings: settings } as unknown as Document
   return { spec, settings, schedule, document, regions, layout, geometry, selection } as unknown as Scene
 }
 
 const GROUP_COUNT = 30
 const GROUP_IDS = Array.from({ length: GROUP_COUNT }, (_, at) => `g${String(at)}`)
-// WHY: task N sits in group g(N-1), so a task's uid says how far down the task group list it is.
+// Why: task N sits in group g(N-1), so a task's uid says how far down the task group list it is.
 const LONG_LIST: SceneSpec = {
   groups: GROUP_IDS.map((id): GroupSpec => [id, null]),
   tasks: GROUP_IDS.map((id, at) => [taskOf(at + 1, at * 3, 5), id] as const),
@@ -320,11 +314,15 @@ interface Landed {
 
 const scrollFieldsOf = (plan: SearchJumpPlan): Loose => {
   if (plan.scrollWrite === null) return {}
-  const { kind: _kind, ...fields } = plan.scrollWrite as unknown as Loose
-  return fields
+  return { ...plan.scrollWrite.set }
 }
 
-// WHY: the shell reads the reach on the picture drawn after SJ-2's reveal (SJ-5); `revealed` is that picture's schedule,
+// Why: the fields of the scroll position the plan writes (S-77, S-177, S-78, S-176).
+const placeIn = (plan: SearchJumpPlan): Loose => (scrollFieldsOf(plan)['scrollPosition'] ?? {}) as Loose
+
+const withLeftEdgeDay = (fields: Loose, leftEdgeDay: string): Loose => ({ scrollPosition: { ...(fields['scrollPosition'] as Loose), leftEdgeDay } })
+
+// Why: the shell reads the reach on the picture drawn after SJ-2's reveal (SJ-5); `revealed` is that picture's schedule,
 // and `after` is the same picture with the written view position.
 /** @purity pure */
 function jump(spec: SceneSpec, target: SearchJumpTarget, start: Loose = {}, revealed: SceneSpec = spec): Landed {
@@ -349,15 +347,17 @@ const middleOfBox = (scene: Scene, id: string): { readonly x: number; readonly y
 const areaMiddleX = (scene: Scene): number => scene.regions.taskGroupArea.x + scene.regions.taskGroupArea.width / 2
 const wantedMiddleY = (scene: Scene): number => scene.regions.taskGroupArea.y + scene.regions.taskGroupArea.height * S_554
 
-const FAR_START = { scrollDate: iso(300), scrollTaskGroupId: 'g25', scrollTaskGroupFraction: 0.4, scrollDateFraction: 0.3 }
+const FAR = { leftEdgeDay: iso(300), topEdgeTaskGroupId: 'g25', topEdgeTaskGroupOffsetPercent: 40, leftEdgeDayOffsetPercent: 30 }
+const FAR_START = placeAt(FAR.leftEdgeDay, FAR.topEdgeTaskGroupId, FAR.topEdgeTaskGroupOffsetPercent, FAR.leftEdgeDayOffsetPercent)
 
 describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
+  // Spec: IMPS-1856
   it.each([
     ['from the top', {}, 15],
     ['from a view far below and to the right', FAR_START, 13],
-    ['from a view above the target', { scrollTaskGroupId: 'g2', scrollTaskGroupFraction: 0.7 }, 21],
-    ['from a view that already shows the target', { scrollTaskGroupId: 'g10', scrollDate: iso(30) }, 15],
-  ] as const)('a task is put at the Task Group Area middle across and S-554 down, %s', (_name, start, uid) => {
+    ['from a view above the target', placeAt(HOME, 'g2', 70), 21],
+    ['from a view that already shows the target', placeAt(iso(30), 'g10'), 15],
+  ] as const)('a task is put at the Task Group Lanes middle across and S-554 down, %s', (_name, start, uid) => {
     const { after } = jump(LONG_LIST, TASK(uid), start)
     expect(placementOf(after, uid), 'premise: the task is drawn after the jump').toBeDefined()
     const middle = middleOfTask(after, uid)
@@ -384,62 +384,57 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
     const pinned: SceneSpec = { ...LONG_LIST, settings: { pinnedTaskGroupIds: ['g0', 'g1'] } }
     const { plan, after } = jump(pinned, TASK(1), FAR_START)
     expect(Math.abs(middleOfTask(after, 1).x - areaMiddleX(after)), SJ_6_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
-    expect(scrollFieldsOf(plan)['scrollTaskGroupId']).toBe(FAR_START.scrollTaskGroupId)
-    expect(scrollFieldsOf(plan)['scrollTaskGroupFraction']).toBe(FAR_START.scrollTaskGroupFraction)
+    expect(placeIn(plan)['topEdgeTaskGroupId']).toBe(FAR.topEdgeTaskGroupId)
+    expect(placeIn(plan)['topEdgeTaskGroupOffsetPercent']).toBe(FAR.topEdgeTaskGroupOffsetPercent)
   })
 
   it('SJ-6: the zoom is not changed -- no write of the plan touches it', () => {
-    const { plan } = jump(LONG_LIST, TASK(15), { ...FAR_START, zoomX: 2, zoomY: 1.5 })
-    const kinds = [...plan.treeStateWrites, ...(plan.scrollWrite === null ? [] : [plan.scrollWrite])].map(
-      (write) => (write as unknown as Loose)['kind'],
-    )
-    for (const kind of kinds) expect(['setTaskGroupTreeState', 'setLevelZeroTreeState', 'setScrollPosition']).toContain(kind)
+    const { plan } = jump(LONG_LIST, TASK(15), { ...FAR_START, dayWidthPx: 7.5, verticalZoom: { ratio: 1.5 } })
+    const writes = [...plan.showModeWrites, ...(plan.scrollWrite === null ? [] : [plan.scrollWrite])] as unknown as readonly Loose[]
+    for (const write of writes) {
+      expect(['setTaskGroupShowMode', 'editDocumentSettings']).toContain(write['type'])
+      if (write['type'] === 'editDocumentSettings') expect(Object.keys(write['set'] as Loose)).toEqual(['scrollPosition'])
+    }
   })
 
   it('SJ-6: the middle is the middle at any horizontal zoom', () => {
-    for (const zoomX of [0.5, 2]) {
-      const { after } = jump(LONG_LIST, TASK(15), { zoomX })
-      expect(Math.abs(middleOfTask(after, 15).x - areaMiddleX(after)), `zoomX ${String(zoomX)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
+    for (const dayWidthPx of [1.875, 7.5]) {
+      const { after } = jump(LONG_LIST, TASK(15), { dayWidthPx })
+      expect(Math.abs(middleOfTask(after, 15).x - areaMiddleX(after)), `dayWidthPx ${String(dayWidthPx)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     }
   })
 
   it('SJ-5: the middle is read at any vertical zoom', () => {
-    for (const zoomY of [0.6, 1.8]) {
-      const { after } = jump(LONG_LIST, TASK(15), { zoomY, ...FAR_START })
-      expect(Math.abs(middleOfTask(after, 15).y - wantedMiddleY(after)), `zoomY ${String(zoomY)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
+    for (const verticalZoom of [{ ratio: 1, automaticallyShownDepth: 0 }, { ratio: 1.8 }]) {
+      const { after } = jump(LONG_LIST, TASK(15), { verticalZoom, ...FAR_START })
+      expect(Math.abs(middleOfTask(after, 15).y - wantedMiddleY(after)), `verticalZoom ${JSON.stringify(verticalZoom)}`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     }
   })
 
-  it.each([[1], [4]])('a dated comment box goes to the same place, by the middle of the box, at zoomX %i', (zoomX) => {
-    const { after } = jump(LONG_LIST, BOX('box-dated'), { ...FAR_START, zoomX })
+  it.each([[3.75], [15]])('a dated comment box goes to the same place, by the middle of the box, at dayWidthPx %d', (dayWidthPx) => {
+    const { after } = jump(LONG_LIST, BOX('box-dated'), { ...FAR_START, dayWidthPx })
     const middle = middleOfBox(after, 'box-dated')
     expect(Math.abs(middle.x - areaMiddleX(after)), `SJ-6 for a box (x ${String(middle.x)} against ${String(areaMiddleX(after))})`).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     expect(Math.abs(middle.y - wantedMiddleY(after)), 'SJ-5 for a box').toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 
-  it('SJ-6: a comment box with no date does not move sideways, and is still put S-554 down', () => {
-    const { plan, after } = jump(LONG_LIST, BOX('box-undated'), FAR_START)
-    expect(scrollFieldsOf(plan)['scrollDate']).toBe(FAR_START.scrollDate)
-    expect(scrollFieldsOf(plan)['scrollDateFraction']).toBe(FAR_START.scrollDateFraction)
-    expect(Math.abs(middleOfBox(after, 'box-undated').y - wantedMiddleY(after))).toBeLessThanOrEqual(WITHIN_A_PIXEL)
-  })
 
   it(`${SJ_5_AFTER_REVEAL}: a task under a folded task group is put S-554 down on the picture the reveal draws`, () => {
     const folded: SceneSpec = {
       groups: [
         ...GROUP_IDS.slice(0, 5).map((id): GroupSpec => [id, null]),
-        ['p', null, 'collapsed'],
+        ['p', null],
         ...GROUP_IDS.slice(5, 20).map((id): GroupSpec => [id, null]),
-        ...Array.from({ length: 8 }, (_, at): GroupSpec => [`c${String(at)}`, 'p']),
+        ...Array.from({ length: 8 }, (_, at): GroupSpec => [`c${String(at)}`, 'p', 'hiddenUntilZoomIn']),
       ],
       tasks: [
         ...GROUP_IDS.slice(0, 5).map((id, at) => [taskOf(at + 1, at * 3, 5), id] as const),
         [taskOf(100, 20, 5), 'c5'] as const,
       ],
     }
-    const opened: SceneSpec = { ...folded, groups: folded.groups.map((group): GroupSpec => (group[0] === 'p' ? ['p', null, 'expanded'] : group)) }
+    const opened: SceneSpec = { ...folded, groups: folded.groups.map((group): GroupSpec => (group[1] === 'p' ? [group[0], 'p', 'shown'] : group)) }
     const landed = jump(folded, TASK(100), {}, opened)
-    expect(landed.plan.treeStateWrites.length, 'SJ-2 opens the folded task group').toBeGreaterThan(0)
+    expect(landed.plan.showModeWrites.length, 'SJ-2 opens the folded task group').toBeGreaterThan(0)
     expect(Math.abs(middleOfTask(landed.after, 100).y - wantedMiddleY(landed.after))).toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 })
@@ -447,17 +442,17 @@ describe(`T-332 SJ-5 / SJ-6 -- ${SJ_5_MIDDLE}`, () => {
 describe(`T-332 SJ-5 -- ${SJ_5_FIRST}`, () => {
   it.each([[2], [1]])('a task %i rows from the top stops at the first task group, so the shape is above the S-554 line', (uid) => {
     const { plan, after } = jump(LONG_LIST, TASK(uid), FAR_START)
-    expect(scrollFieldsOf(plan)['scrollTaskGroupId'], SJ_5_FIRST).toBe('g0')
-    expect(scrollFieldsOf(plan)['scrollTaskGroupFraction'], SJ_5_FIRST).toBe(0)
+    expect(placeIn(plan)['topEdgeTaskGroupId'], SJ_5_FIRST).toBe('g0')
+    expect(placeIn(plan)['topEdgeTaskGroupOffsetPercent'], SJ_5_FIRST).toBe(0)
     expect(middleOfTask(after, uid).y, SJ_5_FIRST).toBeLessThan(wantedMiddleY(after))
     expect(Math.abs(middleOfTask(after, uid).x - areaMiddleX(after)), 'SJ-6 still centers it').toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 
-  it('the offset the plan writes is never below 0 and below 1 (S-176)', () => {
+  it('the offset the plan writes is never below 0 and below 100 percent (S-176)', () => {
     for (const uid of [1, 2, 3, 8, 15, 22]) {
-      const fields = scrollFieldsOf(jump(LONG_LIST, TASK(uid), FAR_START).plan)
-      expect(fields['scrollTaskGroupFraction'], `task ${String(uid)}`).toBeGreaterThanOrEqual(0)
-      expect(fields['scrollTaskGroupFraction'], `task ${String(uid)}`).toBeLessThan(1)
+      const fields = placeIn(jump(LONG_LIST, TASK(uid), FAR_START).plan)
+      expect(fields['topEdgeTaskGroupOffsetPercent'], `task ${String(uid)}`).toBeGreaterThanOrEqual(0)
+      expect(fields['topEdgeTaskGroupOffsetPercent'], `task ${String(uid)}`).toBeLessThan(100)
     }
   })
 })
@@ -488,11 +483,12 @@ describe(`T-332 SJ-6 -- ${SJ_6_WIDE}`, () => {
     expect(Math.abs(middleOfTask(after, 15).y - wantedMiddleY(after)), 'SJ-5 still holds for a wide shape').toBeLessThanOrEqual(WITHIN_A_PIXEL)
   })
 
+  // Spec: IMPS-924, IMPS-928
   it('a wide shape with a left-hanging assignee and percent label puts the left end of that occupancy S-428 inside', () => {
     const spec = withWidth(daysFor(areaWidth - 2 * S_428 + 200), {
-      resources: [{ ...(TEMPLATE['schedule'].resources[0] as Loose), uid: 1001, name: 'Analyst A' }],
-      assignments: [{ ...(TEMPLATE['schedule'].assignments[0] as Loose), uid: 2001, taskUid: 15, resourceUid: 1001 }],
-      settings: { isAssigneeVisible: true, isPercentCompleteVisible: true },
+      resources: [{ ...(TEMPLATE['scheduleData'].resources[0] as Loose), uid: 1001, name: 'Analyst A' }],
+      assignments: [{ ...(TEMPLATE['scheduleData'].assignments[0] as Loose), uid: 2001, taskUid: 15, resourceUid: 1001 }],
+      settings: { scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: true } },
     })
     const withLabel = spec.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ ...task, percentComplete: 40 }, group] as const) : ([task, group] as const)))
     const { after } = jump({ ...spec, tasks: withLabel }, TASK(15), FAR_START)
@@ -533,7 +529,7 @@ const elementsOf = (svg: string): readonly Element[] => {
 }
 
 const RING = 'Jump Landing Ring'
-const RIPPLE = 'Jump Landing Ripple'
+const RIPPLE = 'Jump Ripple'
 const ringsOf = (svg: string): readonly Element[] => elementsOf(svg).filter((one) => attrOf(one.attrs, 'data-role') === RING)
 
 type LandingState =
@@ -559,11 +555,11 @@ const svgOf = (scene: Scene, landing: LandingState, picture: 'screen' | 'export'
     scene.regions as never,
     scene.selection,
     picture,
-    { themePreference: theme, guideCursorMode: 'none', landingMarkDisplayState: landing } as never,
+    { themePreference: theme, guideCursorMode: 'none', currentLandingMarkDisplayState: landing } as never,
   )
 
-// see S-587
-// WHY: the ring's own row, which follows no theme hue (its hue cell is -).
+// Spec: S-587
+// Why: the ring's own row, which follows no theme hue (its hue cell is -).
 const inkOf = (theme: Theme): string =>
   cellOf('T-236', 'S-587', theme === 'light' ? '明るいテーマ' : '暗いテーマ').replace(/`/g, '').trim().toLowerCase()
 const colorOnly = (value: string | null): string => (value ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
@@ -605,7 +601,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_RING}`, () => {
     expect(colorOnly(attrOf(ring.attrs, 'stroke')), 'S-587 dark').toBe(inkOf('dark'))
   })
 
-  // WHY: SJ-10 counts S-555 to the line's inner edge (CR-763), and the stroke is S-556 wide.
+  // Why: SJ-10 counts S-555 to the line's inner edge (CR-763), and the stroke is S-556 wide.
   it('the ring stands S-555 outside the plan figure (the box without the actual), on every side', () => {
     const placed = placementOf(scene, 15)
     const ring = boxOfRing(ringsOf(svg)[0]!)
@@ -642,7 +638,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_RING}`, () => {
     }
   })
 
-  it(`${SJ_10_INSIDE}: the ring is clipped to the ground the task figures are clipped to, which starts at the Task Group Area's top left and spans its height`, () => {
+  it(`${SJ_10_INSIDE}: the ring is clipped to the ground the task figures are clipped to, which starts at the Task Group Lanes's top left and spans its height`, () => {
     const area = scene.regions.taskGroupArea
     const clipOf = (marker: string): string | null => {
       const before = svg.slice(0, svg.indexOf(marker))
@@ -674,7 +670,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_RING}`, () => {
   })
 
   it('the ring follows its target: after the view moves it surrounds the same task at its new place', () => {
-    const moved = sceneOf(LONG_LIST, { ...FAR_START, ...scrollFieldsOf(landed.plan), scrollDate: iso(-30) })
+    const moved = sceneOf(LONG_LIST, { ...FAR_START, ...withLeftEdgeDay(scrollFieldsOf(landed.plan), iso(-30)) })
     const picture = svgOf(moved, landedOn(TASK(15)))
     const rings = ringsOf(picture)
     const placed = moved.layout.placements.find((one) => one.taskUid === 15)
@@ -698,7 +694,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_EXPORT}`, () => {
 
 describe(`T-332 SJ-10 -- ${SJ_10_NOT_DRAWN}`, () => {
   it('a plan that is not shown (S-227 false) has no ring', () => {
-    const { after } = jump({ ...LONG_LIST, settings: { isPlanVisible: false } }, TASK(15), FAR_START)
+    const { after } = jump({ ...LONG_LIST, settings: { scheduleCanvasElements: { isPlanBarVisible: false } } }, TASK(15), FAR_START)
     expect(ringsOf(svgOf(after, landedOn(TASK(15)))), SJ_10_NOT_DRAWN).toEqual([])
   })
 
@@ -711,7 +707,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_NOT_DRAWN}`, () => {
   it('a task with no plan dates has no ring', () => {
     const undated: SceneSpec = {
       ...LONG_LIST,
-      tasks: LONG_LIST.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ ...task, start: null, finish: null }, group] as const) : ([task, group] as const))),
+      tasks: LONG_LIST.tasks.map(([task, group]) => (task['uid'] === 15 ? ([{ uid: task['uid'], name: task['name'] }, group] as const) : ([task, group] as const))),
     }
     const scene = sceneOf(undated, FAR_START)
     expect(ringsOf(svgOf(scene, landedOn(TASK(15)))), SJ_10_NOT_DRAWN).toEqual([])
@@ -721,7 +717,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_NOT_DRAWN}`, () => {
 describe('T-332 SJ-10 -- the mark changes no drawn gap (FR-105 / FR-094)', () => {
   it(`${SJ_10_NO_GAP}: the layout and the geometry are the same with the mark shown and hidden`, () => {
     const { after } = jump(LONG_LIST, TASK(15), FAR_START)
-    // WHY: the layout and the geometry are computed without the landing state; the picture only adds the ring.
+    // Why: the layout and the geometry are computed without the landing state; the picture only adds the ring.
     const plain = svgOf(after, HIDDEN)
     const marked = svgOf(after, landedOn(TASK(15)))
     const withoutRing = marked.replace(/<g clip-path="[^"]*"><g data-zo="ZO-8"><rect [^>]*data-role="Jump Landing Ring"[^>]*\/><\/g><\/g>/, '')
@@ -736,7 +732,7 @@ const JUMP_LANDED = (target: SearchJumpTarget): SessionEvent => ({ type: 'search
 const CLICKED = (predecessorUid: number, successorUid: number, landedTaskUid: number): SessionEvent =>
   ({ type: 'continuationMarkClicked', landedLink: { predecessorUid, successorUid }, landedTarget: { kind: 'task', taskUid: landedTaskUid } }) as unknown as SessionEvent
 const CLEAR = { type: 'landingMarkClearAsked' } as unknown as SessionEvent
-const landingOf = (session: ScreenSession): unknown => session.screen.landingMarkDisplayState
+const landingOf = (session: ScreenSession): unknown => session.screen.currentLandingMarkDisplayState
 
 describe('(T-280) landingMarkDisplayStateMachine -- searchJumpLanded', () => {
   it(`${T_280_JUMP_ROW}: hidden -> shown, landedBy jump, landedLink null, landedTarget the target`, () => {
@@ -804,18 +800,17 @@ const CHILD_UUID = (at: number): string => uuid(100 + at)
 interface ShellGroup {
   readonly id: string
   readonly parentId: string | null
-  readonly treeState?: TreeState
+  readonly showMode?: ShowMode
 }
 
 const shellTask = (uid: number, start: string, finish: string): Loose => ({
   ...taskOf(uid, 0, 1),
-  wbsOrder: uid,
+  siblingIndex: uid,
   name: `Task${String(uid)}`,
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
   percentComplete: 0,
-  carryElements: [],
 })
 
 const shellDocument = (
@@ -825,64 +820,50 @@ const shellDocument = (
 ): Document =>
   ({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: { ...structuredClone(TEMPLATE['schedule'].project), uidHighWaterMark: 1000, statusDate: null },
-      calendars: structuredClone(TEMPLATE['schedule'].calendars),
-      tasks: tasks.map(([task]) => task),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: `Row${String(index + 1)}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState ?? 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map(([task, taskGroupId]) => ({ taskUid: task['uid'], taskGroupId })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
+    documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),
-      pinnedTaskGroupIds: [],
-      scrollDate: '2026-03-30',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: rows[0]!.id,
-      scrollTaskGroupFraction: 0,
-      zoomX: 1,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      ...placeAt('2026-03-30', rows[0]!.id),
+      dayWidthPx: 3.75,
+      verticalZoom: { ratio: 1 },
       ...settings,
     },
-    documentStamp: structuredClone(TEMPLATE['documentStamp']),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project: projectWithout('statusDate'),
+      calendars: structuredClone(TEMPLATE['scheduleData'].calendars),
+      tasks: tasks.map(([task, taskGroupId]) => withGroup(task, taskGroupId)),
+      taskGroups: rows.map((one, index) => ({
+        id: one.id,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+        name: `Row${String(index + 1)}`,
+        siblingIndex: index,
+        ...(one.showMode === undefined ? {} : { showMode: one.showMode }),
+      })),
+    },
   }) as unknown as Document
 
 const dayText = (offset: number): string => new Date(Date.UTC(2026, 3, 1) + offset * 86400000).toISOString().slice(0, 10)
 
-// WHY: task N (1..20) is in group N, one every 4 days; a folded parent with 8 children stands between group 5 and group 6.
-const SHELL_LONG = (settings: Loose = {}): Document => {
+const SHELL_LONG = (settings: Loose = {}, parentAfter = 5): Document => {
   const groups: ShellGroup[] = [
-    ...GROUP_UUIDS.slice(0, 5).map((id): ShellGroup => ({ id, parentId: null })),
-    { id: PARENT_UUID, parentId: null, treeState: 'collapsed' },
-    ...Array.from({ length: 8 }, (_, at): ShellGroup => ({ id: CHILD_UUID(at), parentId: PARENT_UUID })),
-    ...GROUP_UUIDS.slice(5, 22).map((id): ShellGroup => ({ id, parentId: null })),
+    ...GROUP_UUIDS.slice(0, parentAfter).map((id): ShellGroup => ({ id, parentId: null })),
+    { id: PARENT_UUID, parentId: null },
+    ...Array.from({ length: 8 }, (_, at): ShellGroup => ({ id: CHILD_UUID(at), parentId: PARENT_UUID, showMode: 'hiddenUntilZoomIn' })),
+    ...GROUP_UUIDS.slice(parentAfter, 22).map((id): ShellGroup => ({ id, parentId: null })),
   ]
+  const taskOf = (id: string, at: number) => [shellTask(at + 1, dayText(at * 4), dayText(at * 4 + 3)), id] as const
   const tasks: (readonly [Loose, string])[] = [
-    ...GROUP_UUIDS.slice(0, 5).map((id, at) => [shellTask(at + 1, dayText(at * 4), dayText(at * 4 + 3)), id] as const),
+    ...GROUP_UUIDS.slice(0, parentAfter).map((id, at) => taskOf(id, at)),
     [shellTask(50, dayText(60), dayText(64)), CHILD_UUID(5)] as const,
-    ...GROUP_UUIDS.slice(5, 22).map((id, at) => [shellTask(at + 6, dayText((at + 5) * 4), dayText((at + 5) * 4 + 3)), id] as const),
+    ...GROUP_UUIDS.slice(parentAfter, 22).map((id, at) => taskOf(id, at + parentAfter)),
   ]
   return shellDocument(groups, tasks, settings)
 }
+
+const PARENT_LOW = 15
 
 interface Shell {
   readonly loop: FrameLoop
@@ -894,7 +875,7 @@ interface Shell {
   document(): Document
 }
 
-const MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const shellOf = (document: Document): Shell => {
   const waiting: ((time: number) => void)[] = []
@@ -910,7 +891,7 @@ const shellOf = (document: Document): Shell => {
     readFieldCommit: () => null,
     readScreenPartAt: (): ScreenPart | null => null,
   }
-  const loop = frameLoop({ showSvg: (svg: string) => void (shown = svg) } as never, document, SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never, document, SCREEN, { surface, language: 'en' })
   drain()
   const frame = () => {
     const now = loop.current()
@@ -920,7 +901,7 @@ const shellOf = (document: Document): Shell => {
   const api = installAgentApi({
     ...loop.agentApiSeams(),
     writerName: 'cr-728-tester',
-    schemaVersion: (TEMPLATE['schemaVersion'] as string),
+    schemaVersion: (TEMPLATE['grsJsonVersion'] as string),
   } as never)
   const shell: Shell = {
     loop,
@@ -972,7 +953,7 @@ describe(`AM-16 focusTask -- ${SJ_9_STEPS}`, () => {
     const shell = shellOf(SHELL_LONG())
     expect(ringCount(shell), 'premise: no mark before the jump').toBe(0)
     const outcome = focus(shell, 15)
-    expect(outcome.ok, 'AM-16 accepts').toBe(true)
+    expect(outcome.isAccepted, 'AM-16 accepts').toBe(true)
     const middle = shellMiddle(shell, 15)
     expect(Math.abs(middle.x - (shell.area().x + shell.area().width / 2)), SJ_6_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     expect(Math.abs(middle.y - (shell.area().y + shell.area().height * S_554)), SJ_5_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
@@ -980,9 +961,9 @@ describe(`AM-16 focusTask -- ${SJ_9_STEPS}`, () => {
   })
 
   it(`${SJ_5_AFTER_REVEAL}: a task under a folded task group is revealed first and then put S-554 down`, () => {
-    const shell = shellOf(SHELL_LONG())
+    const shell = shellOf(SHELL_LONG({}, PARENT_LOW))
     expect(shell.placements().some((one) => one.taskUid === 50), 'premise: the folded task is not drawn').toBe(false)
-    expect(focus(shell, 50).ok).toBe(true)
+    expect(focus(shell, 50).isAccepted).toBe(true)
     const middle = shellMiddle(shell, 50)
     expect(Math.abs(middle.y - (shell.area().y + shell.area().height * S_554)), SJ_5_AFTER_REVEAL).toBeLessThanOrEqual(WITHIN_A_PIXEL)
     expect(Math.abs(middle.x - (shell.area().x + shell.area().width / 2)), SJ_6_MIDDLE).toBeLessThanOrEqual(WITHIN_A_PIXEL)
@@ -1010,7 +991,7 @@ describe(`AM-16 focusTask -- ${SJ_9_STEPS}`, () => {
 
   it('an unknown task is refused and leaves no mark', () => {
     const shell = shellOf(SHELL_LONG())
-    expect(focus(shell, 9999).ok).toBe(false)
+    expect(focus(shell, 9999).isAccepted).toBe(false)
     expect(ringCount(shell)).toBe(0)
   })
 })
@@ -1033,13 +1014,13 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
   it('a zoom by the wheel with Ctrl keeps the mark', () => {
     const shell = marked()
     const place = emptyPlace(shell)
-    shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: { ...MODS, ctrl: true }, notches: -1, scrollPx: { x: 0, y: -100 } } as unknown as HumanInput)
+    shell.send({ kind: 'wheel', x: place.x, y: place.y, modifiers: { ...MODS, isCtrlPressed: true }, notches: -1, scrollPx: { x: 0, y: -100 } } as unknown as HumanInput)
     expect(ringCount(shell), EL_17_VIEW_KEEPS).toBe(1)
   })
 
   it(`${EL_17_MODIFIER}: a modifier-only key keeps the mark`, () => {
     const shell = marked()
-    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, shift: true } } as unknown as HumanInput)
+    shell.send({ kind: 'key', key: 'Shift', modifiers: { ...MODS, isShiftPressed: true } } as unknown as HumanInput)
     expect(ringCount(shell), EL_17_MODIFIER).toBe(1)
   })
 
@@ -1094,7 +1075,7 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
     expect(ringCount(shell), 'premise: marked').toBe(1)
     const exported = await shell.api.exportJson()
     drainOf(shell)()
-    expect(exported.ok, 'AM-11 answers').toBe(true)
+    expect(exported.isAccepted, 'AM-11 answers').toBe(true)
     expect(String((exported as { value?: unknown }).value), SJ_10_NOT_SAVED).not.toMatch(/landed|landing|Jump Landing/i)
   })
 
@@ -1104,36 +1085,36 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
     expect(ringCount(shell), 'premise: the screen draws it').toBe(1)
     const exported = await shell.api.exportSvg()
     drainOf(shell)()
-    expect(exported.ok, 'AM-13 answers').toBe(true)
+    expect(exported.isAccepted, 'AM-13 answers').toBe(true)
     expect(String((exported as { value?: unknown }).value), SJ_10_EXPORT).not.toContain(RING)
   })
 
   it(`${SJ_10_NOT_SAVED}: the jump leaves no undo step of its own -- Undo after a scroll-only jump keeps the view and the document`, () => {
-    // WHY: task 12 is in an open task group, so SJ-2 writes nothing and the move is only a view change (UN-8).
+    // Why: task 12 is in an open task group, so SJ-2 writes nothing and the move is only a view change (UN-8).
     const shell = shellOf(SHELL_LONG())
     focus(shell, 12)
     const afterJump = JSON.stringify(shell.document().documentSettings)
     expect(ringCount(shell), 'premise: marked').toBe(1)
-    shell.send({ kind: 'key', key: 'z', modifiers: { ...MODS, ctrl: true } } as unknown as HumanInput)
+    shell.send({ kind: 'key', key: 'z', modifiers: { ...MODS, isCtrlPressed: true } } as unknown as HumanInput)
     expect(JSON.stringify(shell.document().documentSettings), 'Undo does not take the view back, so no step was stacked').toBe(afterJump)
   })
 })
 
 describe('SJ-8 / SJ-10 in the shell -- no room, no mark', () => {
   it(`${SJ_10_NOT_DRAWN}: a plan that is not shown draws no ring after the Agent API jump`, () => {
-    const shell = shellOf(SHELL_LONG({ isPlanVisible: false }))
+    const shell = shellOf(SHELL_LONG({ scheduleCanvasElements: { ...TEMPLATE['documentSettings'].scheduleCanvasElements, isPlanBarVisible: false } }))
     focus(shell, 15)
     expect(ringCount(shell), SJ_10_NOT_DRAWN).toBe(0)
   })
 
   it(`${SJ_10_NOT_DRAWN}: when pinned task groups leave no room the view is not brought and no ring is drawn`, () => {
     const pinned = GROUP_UUIDS.slice(0, 5)
-    const shell = shellOf(SHELL_LONG({ pinnedTaskGroupIds: pinned, zoomY: 8 }))
+    const shell = shellOf(SHELL_LONG({ pinnedTaskGroupIds: pinned, verticalZoom: { ratio: 8 } }))
     const outcome = focus(shell, 15)
-    expect(outcome.ok, 'AM-16 still answers').toBe(true)
+    expect(outcome.isAccepted, 'AM-16 still answers').toBe(true)
     expect((outcome as { isScrolled?: boolean }).isScrolled, 'SJ-8 / SJ-9: the answer says the view was not brought').toBe(false)
     expect(ringCount(shell), SJ_10_NOT_DRAWN).toBe(0)
-    const control = shellOf(SHELL_LONG({ zoomY: 8 }))
+    const control = shellOf(SHELL_LONG({ verticalZoom: { ratio: 8 } }))
     focus(control, 15)
     expect(ringCount(control), 'control: the same zoom with no pins marks the target').toBe(1)
   })

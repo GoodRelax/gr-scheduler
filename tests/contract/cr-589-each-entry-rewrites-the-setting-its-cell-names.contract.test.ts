@@ -1,6 +1,6 @@
 // CR-589 contract: each display entry of table T-109 rewrites the setting its switch column names (FR-049, FR-048).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -12,13 +12,15 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken, type SpecRow } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SURFACE = '面'
 const RULE = '正'
 const SWITCH = '切り替える設定値'
-const STANCE = '構え'
+const STANCE = '構えている図形'
 const PURPOSE = '何の入口か'
 const T_202_KEY = 'キー'
 const T_202_TYPE = '型'
@@ -29,8 +31,8 @@ const TOGGLE_RULE = 'FR-049'
 const GUIDE_RULE = 'FR-048'
 const GUIDE_ROW = 'S-66'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const GLOSSARY = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-glossary.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const GLOSSARY = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-glossary.md'), 'utf8'))
 
 const T109 = specTable('T-109')
 const T202 = specTable('T-202')
@@ -66,9 +68,9 @@ describe('CR-589 T1 -- table T-109 holds the column in the form its preamble sta
     expect(GLOSSARY).toContain('⭐ `切り替える設定値` の欄は、表示の値を書き換える入口のうち、次の 2 種の入口が書く設定値の行である。')
     expect(GLOSSARY).toContain('ほかの入口の欄は `—` である')
     expect(GLOSSARY).toContain('同欄が名指す設定値の行を、同じ行の `何の入口か` に重ねて書かない')
-    expect(REQUIREMENTS).toContain('対象は**型が真偽である行だけ**とすること（MUST）')
-    expect(REQUIREMENTS).toContain('`\'none\'` は値として残るが自分の入口を持たない')
-    expect(REQUIREMENTS).toContain('同じ機能の入口を画面上の 2 か所に置いてはならない（MUST NOT）。')
+    expect(REQUIREMENTS).toContain('`GRS` は、切り替えの対象を、表 T-202 のうち型が真偽である行だけとすること')
+    expect(REQUIREMENTS).toContain('`GRS` は、`\'none\'` に自分の入口を持たせないこと（`\'none\'` は値として残る）')
+    expect(REQUIREMENTS).toContain('`GRS` は、同じ機能の入口を画面上の 2 か所に置かないこと（例外は `IMPS-1121` の 1 つだけである）。')
   })
 
   it('has seven columns, with 切り替える設定値 directly between 正 and 構え', () => {
@@ -133,77 +135,70 @@ describe('CR-589 T1 -- table T-109 holds the column in the form its preamble sta
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const ROW_ID = '11111111-1111-4111-8111-111111111111'
 
-// WHY: with no pre-change plan IC-4 asks for the file instead (OP-15), so every document here holds one.
+// Why: with no pre-change plan IC-4 asks for the file instead (OP-15), so every document here holds one.
 const HELD_BASELINE = [{ uid: 1, name: 'One', start: '2026-03-25', finish: '2026-04-03', milestone: false }]
+
+const nestedOf = (flat: Readonly<Record<string, unknown>>, into: Record<string, unknown> = {}): Record<string, unknown> => {
+  const out = structuredClone(into)
+  for (const [dotted, value] of Object.entries(flat)) {
+    const path = dotted.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      if (typeof at[step] !== 'object' || at[step] === null) at[step] = {}
+      at = at[step] as Record<string, unknown>
+    }
+    at[path[path.length - 1] as string] = value
+  }
+  return out
+}
+
+const flatOf = (nested: Readonly<Record<string, unknown>>, prefix = ''): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(nested)) {
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) Object.assign(out, flatOf(value as Record<string, unknown>, `${prefix}${key}.`))
+    else out[`${prefix}${key}`] = value
+  }
+  return out
+}
 
 function documentWith(settings: Readonly<Record<string, unknown>>): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
+    grsJsonVersion: template.grsJsonVersion,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
       tasks: [
         {
           uid: 1,
-          parentTaskUid: null,
-          wbsOrder: 1,
+          siblingIndex: 0,
           name: 'One',
           start: '2026-04-01',
           finish: '2026-04-10',
           milestone: false,
-          deadline: null,
-          notes: null,
-          calendarUid: null,
-          actualStart: null,
-          stop: null,
-          actualFinish: null,
-          resume: null,
-          resumeValid: null,
           percentComplete: 0,
-          fadeInDays: null,
-          fadeOutDays: null,
-          dependencies: [],
-          carry: {},
-          carryElements: [],
+          grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: ROW_ID,
-          parentId: null,
-          name: 'Alpha',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto',
-          editPermission: null,
-          color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: 1, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
+      taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, showMode: 'automatic' }],
       baselineTasks: HELD_BASELINE,
     },
-    documentSettings: { ...template.documentSettings, ...settings },
+    documentSettings: nestedOf(settings, template.documentSettings),
     documentStamp: template.documentStamp,
-    changeLog: [],
   } as unknown as Document
 }
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PRESS_AT = { x: 500, y: 300 }
 const LOOK_AT = { x: 433, y: 377 }
 const pointer = (phase: PointerPhase, at: { readonly x: number; readonly y: number }): PointerInput => ({
@@ -246,7 +241,7 @@ function stage(settings: Readonly<Record<string, unknown>>): Stage {
     readFieldCommit: () => null,
     readScreenPartAt: () => part,
   }
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: (svg: string) => void pictures.push(svg) }, documentWith(settings), SCREEN, {
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) }, documentWith(settings), SCREEN, {
     surface,
     language: 'ja',
     themePreference: 'light',
@@ -278,7 +273,7 @@ function stage(settings: Readonly<Record<string, unknown>>): Stage {
 }
 
 const settingsOf = (loop: FrameLoop): Record<string, unknown> =>
-  loop.document().documentSettings as unknown as Record<string, unknown>
+  flatOf(loop.document().documentSettings as unknown as Record<string, unknown>)
 
 const without = (settings: Record<string, unknown>, key: string): Record<string, unknown> =>
   Object.fromEntries(Object.entries(settings).filter(([one]) => one !== key))
@@ -290,6 +285,7 @@ describe('CR-589 T2 -- each FR-049 entry flips the T-202 row its cell names, fro
     const named = namedBy(row.by[SWITCH] ?? '')
     const key = keyOfRow(named?.row ?? '')
     for (const from of [false, true]) {
+      // Spec: IMPS-861
       it(`${row.id} (${bare(row.by[SURFACE] ?? '')}) turns ${named?.row} ${key} from ${from} to ${!from}`, () => {
         expect(key, `table T-202 prints a key for ${named?.row}`).not.toBe('')
         const built = stage({ [key]: from })
@@ -305,14 +301,14 @@ describe('CR-589 T2 -- each FR-049 entry flips the T-202 row its cell names, fro
   }
 })
 
-// see CU-3
+// Spec: CU-3
 const LINES_OF_MODE: Readonly<Record<string, { readonly vertical: boolean; readonly horizontal: boolean }>> = {
   none: { vertical: false, horizontal: false },
   crosshair: { vertical: true, horizontal: true },
   'single-vertical': { vertical: true, horizontal: false },
 }
 
-// WHY: S-66 is a screen value (table T-206), so the mode is read from the lines drawn through the pointer.
+// Why: S-66 is a screen value (table T-206), so the mode is read from the lines drawn through the pointer.
 const guideDrawn = (built: Stage): string => {
   const lines = [...built.pictureWithPointerAt(LOOK_AT).matchAll(/<line\b[^>]*>/g)].map((hit) => hit[0])
   const at = (line: string, name: string): number => Number(new RegExp(`\\s${name}="([^"]+)"`).exec(line)?.[1])

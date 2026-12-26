@@ -1,12 +1,19 @@
-// InputCommandTranslator -- a value committed in the properties panel into a command (table T-016).
+// File: InputCommandTranslator: a value committed in the properties panel into a command (table T-016).
 // @unit      UF-100  (docs/spec/05-07-design.md, table T-075)
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
 import {
   DATE_COLUMNS,
+  THEME_COLOR,
+  blankTaskStyle,
   customColorChosen,
   dataWallOfViewWall,
+  isStoredColor,
+  isTimeZoneKey,
+  standardTimeZoneKeyOf,
+  timeZoneKeyOf,
+  timeZoneRowOf,
   dayOf,
   instantAfterWorkingMinutes,
   instantOf,
@@ -17,22 +24,29 @@ import {
   zoneClockOf,
   lastDayForLength,
   minutesPerWorkingDayOf,
+  nextIssuedUid,
   planActualState,
   taskByUid,
-  textOfDayEnd,
-  textOfDayStart,
   textOfFinishSide,
   textOfInstant,
   textOfStartSide,
   workingCalendarOf,
   type CalendarDay,
+  type Color,
+  type CommentBox,
+  type HighlightBox,
+  type Paint,
   type Project,
-  type Schedule,
+  type ScheduleData,
+  type Stroke,
   type Task,
+  type TaskGroup,
+  type TaskStyle,
 } from '../../entity/document-model/schedule/schedule'
 import {
   DISPLAY_SCALE_STEPS,
   SETTINGS_CONSTANTS,
+  isThemeHue,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
 import { displayScaleFractionOf } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -45,13 +59,42 @@ import {
 } from '../screen-renderer/screen-renderer'
 import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
 import {
+  NO_PROJECT,
+  dayTextOf,
   milestoneGlyphOf,
-  nextIssuedUid,
   placementAt,
+  settingOr,
   type InputContext,
   type PlacedPlanActual,
+  settingsOf,
 } from './input-command-translator'
-import { statusLineCentered, zoomXCeiling } from './zoom-and-fit'
+import { statusLineCentered, storedZoomOf, zoomSetOf, zoomXCeiling } from './zoom-and-fit'
+
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/settings.json (table T-217)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-217, FR-019
+const NOT_STORED_ANNOTATION_SIZES: {
+  readonly 'S-132': number
+  readonly 'S-369': number
+  readonly 'S-370': string
+  readonly 'S-371': number
+  readonly 'S-374': number
+  readonly 'S-375': number
+  readonly 'S-600': number
+  readonly 'S-624': number
+} = {
+  'S-132': 4,
+  'S-369': 1,
+  'S-370': 'transparent',
+  'S-371': 50,
+  'S-374': 1,
+  'S-375': 100,
+  'S-600': 12,
+  'S-624': 10,
+}
+// </generated>
 
 /** @purity pure */
 function settledText(text: string): string | null {
@@ -60,6 +103,10 @@ function settledText(text: string): string | null {
 }
 
 /** @purity pure */
+function linkEditOf(column: 'hyperlinkAddress' | 'hyperlink', text: string): { readonly set: { readonly [key: string]: string } } | { readonly clear: [`/${typeof column}`] } {
+  return settledText(text) === null ? { clear: [`/${column}`] } : { set: { [column]: settledText(text) ?? '' } }
+}
+/** @purity pure */
 function settledNumber(text: string): number | null | undefined {
   const held = settledText(text)
   if (held === null) return null
@@ -67,20 +114,38 @@ function settledNumber(text: string): number | null | undefined {
   return Number.isFinite(value) ? value : undefined
 }
 
-// see FR-009, TX-3, TX-10
+// Why: a number that cannot be cleared writes nothing when the typed text is unreadable or empty.
+/** @purity pure */
+function commandsFromRequiredNumber(text: string, write: (value: number) => DocumentCommand): readonly DocumentCommand[] {
+  const value = settledNumber(text)
+  return value === undefined || value === null ? [] : [write(value)]
+}
+
 const TYPED_LENGTH = /^([-+])?\s*(?:(\d+)\s*d)?\s*(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?$/i
 const BARE_WORKING_DAYS = /^[-+]?\d+$/
 const MINUTES_PER_HOUR = 60
 
-type TypedLagUnit = Extract<DocumentCommand, { readonly lagUnit: unknown }>['lagUnit']
+// Spec: FR-009, TX-3
+// Why: the panel types the letters d / h / m (TX-3); the command names the unit as a word (CR-851).
+type TypedLagUnit = 'd' | 'h' | 'm'
+
+type LagDisplayUnit = Extract<Lag, { readonly type: 'duration' }>['displayUnit']
+
+const LETTER_OF_DISPLAY_UNIT: Readonly<Record<LagDisplayUnit, TypedLagUnit>> = { day: 'd', hour: 'h', minute: 'm' }
+
+const DISPLAY_UNIT_OF_LETTER = Object.fromEntries(
+  Object.entries(LETTER_OF_DISPLAY_UNIT).map(([unit, letter]) => [letter, unit]),
+) as Readonly<Record<TypedLagUnit, LagDisplayUnit>>
+
+type Lag = Extract<DocumentCommand, { readonly type: 'setDependencyLag' }>['lag']
 
 interface TypedLength {
   readonly minutes: number
   readonly unit: TypedLagUnit
 }
 
-// see FR-009, TX-3, TX-10, PR-5, PR-42
-// WHY: the unit is the finest one typed, so the length is a whole count of it (FR-009 writes the typed unit's format).
+// Spec: FR-009, TX-3, TX-10, PR-5, PR-42, IMPS-352, IMPS-356, IMPS-357, IMPS-760
+// Why: the unit is the finest one typed, so the length is a whole count of it (FR-009 writes the typed unit's format).
 /** @purity pure */
 function typedLengthOf(text: string, minutesPerDay: number): TypedLength | null | undefined {
   const held = settledText(text)
@@ -96,7 +161,6 @@ function typedLengthOf(text: string, minutesPerDay: number): TypedLength | null 
 
 type SideText = (day: CalendarDay) => string
 
-// see T-350
 /** @purity pure */
 function sideTextOf(project: Project, task: Task, column: string): SideText {
   return sideOfTaskColumn(task, column) === 'start'
@@ -108,7 +172,7 @@ const DATE_AND_TIME = /^(\d{4}-\d{2}-\d{2}[T ])(\d{1,2})(:\d{2}.*)$/
 
 const HOUR_DIGITS = 2
 
-// WHY: the panel shows and takes H:MM (TX-3); a stored text has two hour digits (FR-054), so one is padded here.
+// Why: the panel shows and takes H:MM (TX-3); a stored text has two hour digits (FR-054), so one is padded here.
 /** @purity pure */
 function typedInstantOf(held: string): number | null {
   const hit = DATE_AND_TIME.exec(held)
@@ -116,6 +180,7 @@ function typedInstantOf(held: string): number | null {
   return instantOf(`${hit[1]}${(hit[2] ?? '').padStart(HOUR_DIGITS, '0')}${hit[3]}`)
 }
 
+// Spec: IMPS-5
 /** @purity pure */
 function settledDay(text: string, sideText: SideText): string | null | undefined {
   const held = settledText(text)
@@ -126,13 +191,55 @@ function settledDay(text: string, sideText: SideText): string | null | undefined
   return day === null ? undefined : sideText(day)
 }
 
-// see CV-4, CV-5
-// WHY: the color field commits a palette name, an empty text (back to the theme) or one #rrggbb
+// Spec: CV-4, CV-5, ET-34
+// Why: the color field commits a palette name, an empty text (back to the theme) or one #rrggbb
 // from its custom entrance; only the last is folded into the side of the theme being drawn.
 /** @purity pure */
-function settledColor(text: string, previous: string | null, dark: boolean): string | null {
+function settledColor(text: string, previous: Color | undefined, isDarkTheme: boolean): Color | undefined {
   const held = settledText(text)
-  return held === null ? null : (customColorChosen(previous, held, dark) ?? held)
+  if (held === null) return THEME_COLOR
+  const custom = customColorChosen(previous, held, isDarkTheme)
+  if (custom !== null) return custom
+  const palette = { type: 'palette', name: held }
+  return isStoredColor(palette) ? palette : undefined
+}
+
+const TRANSPARENT_NAME = 'transparent'
+
+// Spec: CV-5, CV-9, IV-9, FR-023, JDG-3276
+// Why: beta stores no transparent color (CR-851): a fill or line leaves its key out, a box fill sets opacity 0;
+// a field that offers transparent hands that command here, one that does not (null) reads the text as a color.
+/** @purity pure */
+function colorCommandsOf(
+  text: string,
+  previous: Color | undefined,
+  isDarkTheme: boolean,
+  written: (color: Color) => DocumentCommand,
+  madeTransparent: DocumentCommand | null,
+): readonly DocumentCommand[] {
+  if (madeTransparent !== null && settledText(text) === TRANSPARENT_NAME) return [madeTransparent]
+  const color = settledColor(text, previous, isDarkTheme)
+  return color === undefined ? [] : [written(color)]
+}
+
+/** @purity pure */
+function paintWithColor(paint: Paint | undefined, color: Color, restoredRow: 'S-371' | 'S-375' | null = null): Paint {
+  const isShownAgain = restoredRow !== null && paint?.opacityPercent === 0
+  return isShownAgain ? { ...paint, color, opacityPercent: NOT_STORED_ANNOTATION_SIZES[restoredRow] } : { ...paint, color }
+}
+
+// Why: a stroke needs its width (ET-37); one not stored yet starts from the blank task's stroke.
+/** @purity pure */
+function strokeWith(stroke: Stroke | undefined, change: Partial<Stroke>): Stroke {
+  const blank = blankTaskStyle(false).stroke ?? { color: THEME_COLOR, widthPx: 1 }
+  return { ...blank, ...stroke, ...change }
+}
+
+// Spec: PR-24, PR-27
+// Why: the field shows and settles the opacity itself, 100 = opaque (DFC-3710); no flip on the way in.
+/** @purity pure */
+function paintWithOpacity(paint: Paint, opacityPercent: number): Paint {
+  return { ...paint, opacityPercent }
 }
 
 /** @purity pure */
@@ -140,55 +247,62 @@ function settledTruth(text: string): boolean {
   return text.trim() === String(true)
 }
 
-// see PR-5, P-5
-// WHY: the name of PR-5's row, not a Task column; the length is counted from the dates (FR-011).
+// Why: the name of PR-5's row, not a Task column; the length is counted from the dates (FR-011).
 const ACTUAL_LENGTH_ITEM = 'actualDuration'
 
-// see CM-13, T-019, T-019a, FR-044, PR-5
+// Spec: IMPS-453, IMPS-455, IMPS-388, IMPS-406
 /** @purity pure */
 function planActualWithColumn(
-  schedule: Schedule,
+  schedule: ScheduleData,
   task: Task,
   column: string,
   text: string,
   isTimeOfDayVisible: boolean,
 ): PlacedPlanActual | null {
-  const next: Task = { ...task }
-  // WHY: written by name; five typed arms would repeat the classification below five times.
-  const written = next as unknown as { [key: string]: unknown }
+  let next: Task = task
   if (column === 'resumeValid') {
-    written[column] = settledTruth(text)
+    next = { ...task, resumeValid: settledTruth(text) }
   } else if (column === ACTUAL_LENGTH_ITEM) {
     const end = actualEndForLength(schedule, task, text, isTimeOfDayVisible)
     if (end === null) return null
-    written[planActualState(task) === 'finished' ? 'actualFinish' : 'stop'] = end
+    next = { ...task, [planActualState(task) === 'finished' ? 'actualFinish' : 'stop']: end }
   } else {
-    const day = settledDay(text, sideTextOf(schedule.project, task, column))
+    const day = settledDay(text, sideTextOf(schedule.project ?? NO_PROJECT, task, column))
     if (day === undefined) return null
-    written[column] = day
-    // TRAP: set resumeValid with resume before the row is read: without true a date on PA-4 is
-    // dropped, without false a cleared date ends the suspension; false only where a date stood.
-    if (column === 'resume' && day !== null) {
-      written['resumeValid'] = true
-    }
-    if (column === 'resume' && day === null && task.resume !== null) {
-      written['resumeValid'] = false
-    }
-    // WHY: a cleared actualFinish hands its day to stop as PV-3 does, or the actual loses its right end.
-    if (column === 'actualFinish' && day === null && task.actualFinish !== null && next.stop === null) {
-      written['stop'] = task.actualFinish
-    }
+    next = taskWithDate(task, column, day)
   }
 
-  if (planActualState(next) === 'notStarted') return { state: 'notStarted' }
+  if (planActualState(next) === 'notStarted') return { progressStatus: 'notStarted' }
   return placementAt(next)
 }
 
-// see PR-5, FR-011, TX-3
+// Why: a cleared date is an absent property (CR-851, JDG-3309), never a null.
 /** @purity pure */
-function actualEndForLength(schedule: Schedule, task: Task, text: string, isTimeOfDayVisible: boolean): string | null {
+function taskWithDate(task: Task, column: string, day: string | null): Task {
+  // Why: written by name; five typed arms would repeat the classification below five times.
+  const written: { [key: string]: unknown } = { ...task }
+  if (day === null) delete written[column]
+  else written[column] = day
+  // Trap: set resumeValid with resume before the row is read: without true a date on PA-4 is
+  // dropped, without false a cleared date ends the suspension; false only where a date stood.
+  if (column === 'resume' && day !== null) {
+    written['resumeValid'] = true
+  }
+  if (column === 'resume' && day === null && task.resume !== undefined) {
+    written['resumeValid'] = false
+  }
+  // Why: a cleared actualFinish hands its day to stop as PV-3 does, or the actual loses its right end.
+  if (column === 'actualFinish' && day === null && task.actualFinish !== undefined && task.stop === undefined) {
+    written['stop'] = task.actualFinish
+  }
+  return written as unknown as Task
+}
+
+// Spec: PR-5, FR-011, TX-3
+/** @purity pure */
+function actualEndForLength(schedule: ScheduleData, task: Task, text: string, isTimeOfDayVisible: boolean): string | null {
   if (isTimeOfDayVisible) {
-    const typed = typedLengthOf(text, minutesPerWorkingDayOf(schedule.project))
+    const typed = typedLengthOf(text, minutesPerWorkingDayOf(schedule.project ?? NO_PROJECT))
     const within = workingCalendarOf(schedule)
     const from = instantOnSide(within, task.actualStart, startSideOf(task))
     if (typed === undefined || typed === null || from === null) return null
@@ -197,7 +311,7 @@ function actualEndForLength(schedule: Schedule, task: Task, text: string, isTime
   const days = settledNumber(text)
   const from = dayOf(task.actualStart)
   if (days === undefined || days === null || from === null) return null
-  return sideTextOf(schedule.project, task, 'stop')(lastDayForLength(workingCalendarOf(schedule), from, days))
+  return sideTextOf(schedule.project ?? NO_PROJECT, task, 'stop')(lastDayForLength(workingCalendarOf(schedule), from, days))
 }
 
 const PLAN_ACTUAL_COLUMNS: readonly string[] = [
@@ -208,230 +322,276 @@ const PLAN_ACTUAL_COLUMNS: readonly string[] = [
   'resumeValid',
 ]
 
-// see PR-35, PR-36, CM-11, CM-13
 /** @purity pure */
-function commandFromMilestoneDay(task: Task, column: keyof Task, text: string, project: Project): readonly DocumentCommand[] | null {
+function commandFromMilestoneDay(task: Task, column: string, text: string, project: Project): readonly DocumentCommand[] | null {
   const uid = task.uid
   const isPlan = column === 'start' || column === 'finish'
   if (!isPlan && column !== 'actualStart' && column !== 'actualFinish') return null
   const typed = settledDay(text, sideTextOf(project, task, column))
   if (typed === undefined) return []
-  if (isPlan) return typed === null ? [] : [{ kind: 'setTaskPlanDates', taskUid: uid, start: typed, finish: typed }]
+  if (isPlan) return typed === null ? [] : [{ type: 'editTask', taskUid: uid, set: { start: typed, finish: typed } }]
   const place: PlacedPlanActual =
-    typed === null ? { state: 'notStarted' } : { state: 'finished', actualStart: typed, actualFinish: typed }
-  return [{ kind: 'setTaskPlanActualState', taskUid: uid, place }]
+    typed === null ? { progressStatus: 'notStarted' } : { progressStatus: 'finished', actualStart: typed, actualFinish: typed }
+  return [{ type: 'setTaskProgressStatus', taskUid: uid, ...place }]
 }
 
-// see PR-3, PR-47, CM-11, FR-006
+// Spec: IMPS-4, PR-3, PR-47, CM-105
 /** @purity pure */
 function commandFromPlanDate(project: Project, task: Task, column: 'start' | 'finish', text: string): readonly DocumentCommand[] {
   const settled = settledDay(text, sideTextOf(project, task, column))
   if (settled === undefined || settled === null) return []
   const start = column === 'start' ? settled : task.start
   const finish = column === 'finish' ? settled : task.finish
-  if (start === null || finish === null) return []
-  return [{ kind: 'setTaskPlanDates', taskUid: task.uid, start, finish }]
+  return [{ type: 'editTask', taskUid: task.uid, set: { start, finish } }]
 }
 
-// see T-016, PR-3, CM-11, FR-006
+// Spec: CM-105, AT-40, AT-41
+// Why: the panel's slope fields are the beta columns grs.startSlopeCalendarDays / grs.finishSlopeCalendarDays; empty clears.
+const SLOPE_OF_COLUMN: Readonly<Record<string, 'startSlopeCalendarDays' | 'finishSlopeCalendarDays'>> = {
+  'grs.startSlopeCalendarDays': 'startSlopeCalendarDays',
+  'grs.finishSlopeCalendarDays': 'finishSlopeCalendarDays',
+}
+
+/** @purity pure */
+function taskEditOf(uid: number, column: 'name' | 'notes' | 'deadline' | 'parentTaskUid' | 'hyperlinkAddress' | 'hyperlink', value: string | number | null): DocumentCommand {
+  return value === null
+    ? { type: 'editTask', taskUid: uid, clear: [`/${column}`] }
+    : { type: 'editTask', taskUid: uid, set: { [column]: value } }
+}
+
+/** @purity pure */
+function slopeEditOf(uid: number, column: string, text: string): readonly DocumentCommand[] {
+  const slope = SLOPE_OF_COLUMN[column]
+  const days = settledNumber(text)
+  if (slope === undefined || days === undefined) return []
+  return days === null
+    ? [{ type: 'editTask', taskUid: uid, clear: [`/grs/${slope}`] }]
+    : [{ type: 'editTask', taskUid: uid, set: { grs: { [slope]: days } } }]
+}
+
+// Spec: IMPS-5, T-016, PR-3, CM-105, IMPS-1907, IMPS-1908, IMPS-1400
 /** @purity pure */
 function commandFromTaskColumn(
-  schedule: Schedule,
+  schedule: ScheduleData,
   task: Task,
-  column: keyof Task,
+  column: string,
   text: string,
   isTimeOfDayVisible: boolean,
 ): readonly DocumentCommand[] {
   const uid = task.uid
+  const project = schedule.project ?? NO_PROJECT
 
   if (PLAN_ACTUAL_COLUMNS.includes(column)) {
     const place = planActualWithColumn(schedule, task, column, text, isTimeOfDayVisible)
-    return place === null ? [] : [{ kind: 'setTaskPlanActualState', taskUid: uid, place }]
+    return place === null ? [] : [{ type: 'setTaskProgressStatus', taskUid: uid, ...place }]
   }
 
   switch (column) {
     case 'name':
-      return [{ kind: 'setTaskName', taskUid: uid, name: settledText(text) }]
-    case 'notes':
-      return [{ kind: 'setTaskNotes', taskUid: uid, notes: settledText(text) }]
+    case 'notes': case 'hyperlinkAddress': case 'hyperlink':
+      return [taskEditOf(uid, column, settledText(text))]
     case 'start':
     case 'finish':
-      return commandFromPlanDate(schedule.project, task, column, text)
+      return commandFromPlanDate(project, task, column, text)
     case 'deadline': {
-      const deadline = settledDay(text, sideTextOf(schedule.project, task, column))
-      return deadline === undefined ? [] : [{ kind: 'setTaskDeadline', taskUid: uid, deadline }]
-    }
-    case 'fadeInDays': {
-      const days = settledNumber(text)
-      return days === undefined ? [] : [{ kind: 'setTaskFadeInDays', taskUid: uid, fadeInDays: days }]
-    }
-    case 'fadeOutDays': {
-      const days = settledNumber(text)
-      return days === undefined ? [] : [{ kind: 'setTaskFadeOutDays', taskUid: uid, fadeOutDays: days }]
+      const deadline = settledDay(text, sideTextOf(project, task, column))
+      return deadline === undefined ? [] : [taskEditOf(uid, column, deadline)]
     }
     case 'parentTaskUid': {
       const parentUid = settledNumber(text)
-      return parentUid === undefined ? [] : [{ kind: 'setTaskParentTask', taskUid: uid, parentTaskUid: parentUid }]
+      return parentUid === undefined ? [] : [taskEditOf(uid, column, parentUid)]
     }
     default:
-      return []
+      return slopeEditOf(uid, column, text)
   }
 }
 
-// see FR-007, CM-22, CM-23, CV-4, CV-5
+// Spec: FR-007, CM-106, CV-4, CV-5, IMPS-120, IMPS-136
+// Why: an empty color field is the theme (the old reset, now CM-106); each side is its own paint or stroke.
 /** @purity pure */
-function commandsFromVisualColor(
-  visual: Schedule['taskVisuals'][number] | null,
+function commandsFromStyleColor(
+  style: TaskStyle,
   uid: number,
   isStroke: boolean,
-  text: string | null,
-  dark: boolean,
+  text: string,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
-  const held = (isStroke ? visual?.strokeColor : visual?.fillColor) ?? null
-  const chosen = text === null ? null : settledColor(text, held, dark)
-  const other = (isStroke ? visual?.fillColor : visual?.strokeColor) ?? null
-  if (chosen === null && other === null) return [{ kind: 'resetTaskVisualColors', taskUid: uid }]
-  const strokeColor = isStroke ? chosen : other
-  const fillColor = isStroke ? other : chosen
-  return [{ kind: 'setTaskVisualColors', taskUid: uid, fillColor, strokeColor }]
+  const written = (color: Color): DocumentCommand => isStroke
+    ? { type: 'editTaskStyle', taskUid: uid, set: { stroke: strokeWith(style.stroke, { color }) } }
+    : { type: 'editTaskStyle', taskUid: uid, set: { fill: paintWithColor(style.fill, color) } }
+  const cleared: DocumentCommand = { type: 'editTaskStyle', taskUid: uid, clear: [isStroke ? '/stroke' : '/fill'] }
+  return colorCommandsOf(text, (isStroke ? style.stroke : style.fill)?.color, isDarkTheme, written, cleared)
 }
 
-// see FR-007, FR-078, FR-002, CM-22, CM-23
 /** @purity pure */
 function commandFromVisualColumn(
-  schedule: Schedule,
-  uid: number,
+  task: Task,
   column: string,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
-  const visual = schedule.taskVisuals.find((held) => held.taskUid === uid) ?? null
+  const uid = task.uid
+  const style = task.grs.style
 
   switch (column) {
-    case 'milestoneGlyph': {
+    case 'grs.style.milestoneShape': {
       const held = settledText(text)
       const glyph = held === null ? null : milestoneGlyphOf(held)
-      if (held !== null && glyph === null) return []
-      return [{ kind: 'setTaskVisualMilestoneGlyph', taskUid: uid, milestoneGlyph: glyph }]
+      return glyph === null ? [] : [{ type: 'editTaskStyle', taskUid: uid, set: { milestoneShape: glyph } }]
     }
-    case 'strokeColor':
-    case 'fillColor':
-      return commandsFromVisualColor(visual, uid, column === 'strokeColor', settledText(text), dark)
-    case 'strokeWidthPx': {
+    case 'grs.style.stroke.color':
+    case 'grs.style.fill.color':
+      return commandsFromStyleColor(style, uid, column === 'grs.style.stroke.color', text, isDarkTheme)
+    case 'grs.style.stroke.widthPx': {
       const strokeWidthPx = settledNumber(text)
-      return strokeWidthPx === undefined ? [] : [{ kind: 'setTaskVisualStrokeWidthPx', taskUid: uid, strokeWidthPx }]
+      if (strokeWidthPx === undefined) return []
+      const widthPx = strokeWidthPx ?? strokeWith(undefined, {}).widthPx
+      return [{ type: 'editTaskStyle', taskUid: uid, set: { stroke: strokeWith(style.stroke, { widthPx }) } }]
     }
     default:
       return []
   }
 }
 
-// see FR-042, AT-53, CM-29, CM-30, CM-31
+// Spec: CM-107, IMPS-176, PR-55, PR-56
 /** @purity pure */
 function commandFromGroupColumn(
-  group: Schedule['taskGroups'][number],
+  group: TaskGroup,
   column: string,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
   const taskGroupId = group.id
   switch (column) {
     case 'name': {
-      return [{ kind: 'setTaskGroupName', taskGroupId, name: settledText(text) }]
+      const name = settledText(text)
+      return [
+        name === null
+          ? { type: 'editTaskGroup', taskGroupId, clear: ['/name'] }
+          : { type: 'editTaskGroup', taskGroupId, set: { name } },
+      ]
     }
-    case 'color': {
-      const color = settledColor(text, group.color, dark)
-      return color === null
-        ? [{ kind: 'resetTaskGroupColor', taskGroupId }]
-        : [{ kind: 'setTaskGroupColor', taskGroupId, color }]
-    }
+    case 'style.color':
+      return colorCommandsOf(text, group.style?.color, isDarkTheme, (color) => ({ type: 'editTaskGroup', taskGroupId, set: { style: { color } } }), {
+        type: 'editTaskGroup',
+        taskGroupId,
+        clear: ['/style'],
+      })
     case 'minHeightPx': {
-      const minHeight = settledNumber(text)
-      return minHeight === undefined ? [] : [{ kind: 'setTaskGroupMinHeightPx', taskGroupId, minHeightPx: minHeight }]
+      const minHeightPx = settledNumber(text)
+      if (minHeightPx === undefined) return []
+      return [
+        minHeightPx === null
+          ? { type: 'editTaskGroup', taskGroupId, clear: ['/minHeightPx'] }
+          : { type: 'editTaskGroup', taskGroupId, set: { minHeightPx } },
+      ]
     }
+    case 'hyperlinkAddress': case 'hyperlink': return [{ type: 'editTaskGroup', taskGroupId, ...linkEditOf(column, text) }]
     default:
       return []
   }
 }
 
 const MIN_HEIGHT_COLUMN = 'minHeightPx'
-
 const CHECK_TEXTS: readonly string[] = [String(true), String(false)]
 
-// see MH-2, MH-1, MH-3, DS-13
+// Spec: MH-2, MH-1, MH-3, DS-13, IMPS-186
 /** @purity pure */
 function minHeightTextOf(text: string, taskGroupId: string, context: InputContext): string | null {
   if (!CHECK_TEXTS.includes(text)) return text
   if (text === String(false)) return ''
   const placed = context.layout.taskGroups.find((taskGroup) => taskGroup.taskGroupId === taskGroupId)
   if (placed === undefined) return null
-  return String(Math.round(placed.height / displayScaleFractionOf(context.document.documentSettings)))
+  return String(Math.round(placed.height / displayScaleFractionOf(settingsOf(context.document))))
 }
 
-type HighlightBox = Schedule['highlightBoxes'][number]
-
-// see PR-22, PR-23, PR-24, PR-25, CM-55, CM-77, CM-78, CM-79
-// WHY: a number the field cannot read writes nothing; an empty field writes null, which draws T-217's default.
+// Spec: IMPS-844, CV-9, S-371
+// Why: an unreadable or empty number writes nothing: the beta box holds its paint and stroke whole (CR-851).
 /** @purity pure */
 function commandFromHighlightBoxColumn(
   box: HighlightBox,
   column: string,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
   const id = box.id
-  const number = settledNumber(text)
+  const number = settledNumber(text) ?? undefined
+  const { fill, stroke } = box.style
+  const edit = (style: { readonly fill?: Paint; readonly stroke?: Stroke }): DocumentCommand => ({ type: 'editHighlightBox', highlightBoxId: id, set: { style } })
   switch (column) {
     case 'id':
-      return [{ kind: 'bringHighlightBoxToFront', highlightBoxId: id }]
-    case 'strokeColor':
-      return [{ kind: 'setHighlightBoxStrokeColor', highlightBoxId: id, strokeColor: settledColor(text, box.strokeColor, dark) }]
-    case 'fillColor':
-      return [{ kind: 'setHighlightBoxFillColor', highlightBoxId: id, fillColor: settledColor(text, box.fillColor, dark) }]
-    case 'strokeWidthPx':
-      return number === undefined ? [] : [{ kind: 'setHighlightBoxStrokeWidthPx', highlightBoxId: id, strokeWidthPx: number }]
-    case 'fillTransparencyPercent':
-      return number === undefined
-        ? []
-        : [{ kind: 'setHighlightBoxFillTransparencyPercent', highlightBoxId: id, fillTransparencyPercent: number }]
+      return [{ type: 'bringHighlightBoxToFront', highlightBoxId: id }]
+    case 'style.stroke.color':
+      return colorCommandsOf(text, stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(stroke, { color }) }), {
+        type: 'editHighlightBox',
+        highlightBoxId: id,
+        clear: ['/style/stroke'],
+      })
+    case 'style.fill.color':
+      return colorCommandsOf(text, fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(fill, color, 'S-371') }), edit({ fill: paintWithOpacity(fill, 0) }))
+    case 'style.stroke.widthPx':
+      return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
+    case 'style.fill.opacityPercent':
+      return number === undefined ? [] : [edit({ fill: paintWithOpacity(fill, number) })]
     default:
       return []
   }
 }
 
-type CommentBox = Schedule['commentBoxes'][number]
-
-// see PR-21, PR-26, PR-27, PR-28, PR-50, CM-48, CM-80, CM-81, CM-82, CM-83, CM-84, CM-103
-// WHY: dispatched by column: one field per column, and PR-28's three colors must not land in the text (S-7).
+// Spec: IMPS-852, PR-53, PR-54, CV-9, S-375
+// Why: dispatched by column: one field per column, and PR-28's three colors must not land in the text (S-7).
 /** @purity pure */
 function commandFromCommentBoxColumn(
   box: CommentBox,
   column: string,
   text: string,
-  dark: boolean,
+  isDarkTheme: boolean,
 ): readonly DocumentCommand[] {
   const id = box.id
-  const number = settledNumber(text)
+  const number = settledNumber(text) ?? undefined
+  const edit: CommentBoxStyleEdit = (style) => ({ type: 'editCommentBox', commentBoxId: id, set: { style } })
   switch (column) {
-    // see PR-48, PR-49, CM-100, CM-101
     case 'id':
-      return [{ kind: 'bringCommentBoxToFront', commentBoxId: id }]
-    case 'text':
-      return [{ kind: 'setCommentBoxText', commentBoxId: id, text: settledText(text) }]
-    case 'strokeColor':
-      return [{ kind: 'setCommentBoxStrokeColor', commentBoxId: id, strokeColor: settledColor(text, box.strokeColor, dark) }]
-    case 'fillColor':
-      return [{ kind: 'setCommentBoxFillColor', commentBoxId: id, fillColor: settledColor(text, box.fillColor, dark) }]
-    case 'textColor':
-      return [{ kind: 'setCommentBoxTextColor', commentBoxId: id, textColor: settledColor(text, box.textColor, dark) }]
-    case 'strokeWidthPx':
-      return number === undefined ? [] : [{ kind: 'setCommentBoxStrokeWidthPx', commentBoxId: id, strokeWidthPx: number }]
-    case 'fillTransparencyPercent':
-      return number === undefined
-        ? []
-        : [{ kind: 'setCommentBoxFillTransparencyPercent', commentBoxId: id, fillTransparencyPercent: number }]
-    case 'fontSizePx':
-      return number === undefined ? [] : [{ kind: 'setCommentBoxFontSizePx', commentBoxId: id, fontSizePx: number }]
+      return [{ type: 'bringCommentBoxToFront', commentBoxId: id }]
+    case 'text': {
+      const written = settledText(text)
+      return [
+        written === null
+          ? { type: 'editCommentBox', commentBoxId: id, clear: ['/text'] }
+          : { type: 'editCommentBox', commentBoxId: id, set: { text: written } },
+      ]
+    }
+    case 'hyperlinkAddress': case 'hyperlink': return [{ type: 'editCommentBox', commentBoxId: id, ...linkEditOf(column, text) }]
+    default:
+      return commandFromCommentBoxStyle(column, { text, number, isDarkTheme }, box.style, edit)
+  }
+}
+
+type CommentBoxStyleEdit = (
+  style: NonNullable<NonNullable<Extract<DocumentCommand, { readonly type: 'editCommentBox' }>['set']>['style']>,
+) => DocumentCommand
+
+/** @purity pure */
+function commandFromCommentBoxStyle(
+  column: string,
+  typed: { readonly text: string; readonly number: number | undefined; readonly isDarkTheme: boolean },
+  style: CommentBox['style'],
+  edit: CommentBoxStyleEdit,
+): readonly DocumentCommand[] {
+  const { text, number, isDarkTheme } = typed
+  switch (column) {
+    case 'style.stroke.color':
+      return colorCommandsOf(text, style.stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
+    case 'style.fill.color':
+      return colorCommandsOf(text, style.fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(style.fill, color, 'S-375') }), edit({ fill: paintWithOpacity(style.fill, 0) }))
+    case 'style.font.color':
+      return colorCommandsOf(text, style.font.color, isDarkTheme, (color) => edit({ font: { color } }), null)
+    case 'style.stroke.widthPx':
+      return number === undefined ? [] : [edit({ stroke: strokeWith(style.stroke, { widthPx: number }) })]
+    case 'style.fill.opacityPercent':
+      return number === undefined ? [] : [edit({ fill: paintWithOpacity(style.fill, number) })]
+    case 'style.font.sizePx':
+      return number === undefined ? [] : [edit({ font: { sizePx: number } })]
     default:
       return []
   }
@@ -439,20 +599,19 @@ function commandFromCommentBoxColumn(
 
 type BoxKey = Extract<FieldCommit['key'], { holder: 'commentBox' | 'highlightBox' }>
 
-// see PR-21, PR-22, PR-23, PR-24, PR-25, PR-26, PR-27, PR-28, FR-019
 /** @purity pure */
-function commandFromBoxColumn(schedule: Schedule, key: BoxKey, text: string, dark: boolean): readonly DocumentCommand[] {
+function commandFromBoxColumn(schedule: ScheduleData, key: BoxKey, text: string, isDarkTheme: boolean): readonly DocumentCommand[] {
   const id = key.id
   if (key.holder === 'commentBox') {
-    const held = schedule.commentBoxes.find((one) => one.id === id)
-    return held === undefined ? [] : commandFromCommentBoxColumn(held, key.column, text, dark)
+    const held = (schedule.commentBoxes ?? []).find((one) => one.id === id)
+    return held === undefined ? [] : commandFromCommentBoxColumn(held, key.column, text, isDarkTheme)
   }
-  const box = schedule.highlightBoxes.find((held) => held.id === id)
-  return box === undefined ? [] : commandFromHighlightBoxColumn(box, key.column, text, dark)
+  const box = (schedule.highlightBoxes ?? []).find((held) => held.id === id)
+  return box === undefined ? [] : commandFromHighlightBoxColumn(box, key.column, text, isDarkTheme)
 }
 
-// see FR-009, CM-38, S-118, TX-3
-// WHY: working days, or d / h / m with time of day; EditDocument turns them into the stored tenths of a minute (FR-009).
+// Spec: FR-009, CM-38, S-118, TX-3, IMPS-349, IMPS-351
+// Why: working days, or d / h / m with time of day; EditDocument turns them into the stored tenths of a minute (FR-009).
 /** @purity pure */
 function commandFromDependencyColumn(
   link: { readonly predecessorUid: number; readonly successorUid: number },
@@ -462,67 +621,97 @@ function commandFromDependencyColumn(
 ): readonly DocumentCommand[] {
   if (column !== 'linkLag') return []
   const { predecessorUid, successorUid } = link
-  if (context.document.documentSettings.isTimeOfDayVisible) {
-    const typed = typedLengthOf(text, minutesPerWorkingDayOf(context.document.schedule.project))
+  if (settingOr(settingsOf(context.document), 'isTimeOfDayVisible')) {
+    const typed = typedLengthOf(text, minutesPerWorkingDayOf(context.document.scheduleData.project ?? NO_PROJECT))
     if (typed === undefined || typed === null) return []
-    return [{ kind: 'setDependencyLag', predecessorUid, successorUid, lagMinutes: typed.minutes, lagUnit: typed.unit }]
+    const lag: Lag = { type: 'duration', minutes: typed.minutes, displayUnit: DISPLAY_UNIT_OF_LETTER[typed.unit] }
+    return [{ type: 'setDependencyLag', predecessorUid, successorUid, lag }]
   }
-  const lagWorkingDays = settledNumber(text)
-  if (lagWorkingDays === undefined || lagWorkingDays === null) return []
-  return [{ kind: 'setDependencyLag', predecessorUid, successorUid, lagWorkingDays }]
+  return commandsFromRequiredNumber(text, (workingDays) => ({
+    type: 'setDependencyLag',
+    predecessorUid,
+    successorUid,
+    lag: { type: 'workingDays', workingDays },
+  }))
 }
 
 type DependencyKey = Extract<FieldCommit['key'], { readonly holder: 'dependency' }>
 
 /** @purity pure */
 function commandFromDependencyField(key: DependencyKey, text: string, context: InputContext): readonly DocumentCommand[] {
-  const dependency = taskByUid(context.document.schedule, key.successorUid)?.dependencies[key.ordinal]
+  const dependency = taskByUid(context.document.scheduleData, key.successorUid)?.predecessorLinks?.[key.ordinal]
   if (dependency === undefined) return []
   const link = { predecessorUid: dependency.predecessorUid, successorUid: key.successorUid }
   return commandFromDependencyColumn(link, key.column, text, context)
 }
 
-// TRAP: change with setThemeHue's range check in edit-project.ts; no generated bound of S-73 reaches here.
-const LOWEST_HUE = 0
-const HIGHEST_HUE = 359
-
-const DECIMAL_DIGITS = /^[0-9]+$/
-
-// see FR-041, CM-5, S-73
+// Spec: IMPS-156, DR-5
 /** @purity pure */
 function commandFromThemeHue(text: string): readonly DocumentCommand[] {
-  if (!DECIMAL_DIGITS.test(text)) return []
-  const hue = Number(text)
-  if (hue < LOWEST_HUE || hue > HIGHEST_HUE) return []
-  return [{ kind: 'setThemeHue', themeHue: hue }]
+  if (!isThemeHue(text)) return []
+  return [{ type: 'editDocumentSettings', set: { themeHue: text } }]
 }
 
-// see FR-131, CM-87
+// Spec: IMPS-573, IMPS-574
 /** @purity pure */
 function commandFromParentTaskProgressTolerance(text: string): readonly DocumentCommand[] {
-  const workingDays = settledNumber(text)
-  if (workingDays === undefined || workingDays === null) return []
-  return [{ kind: 'setParentTaskProgressToleranceDays', parentTaskProgressToleranceDays: workingDays }]
+  return commandsFromRequiredNumber(text, (workingDays) => ({
+    type: 'editDocumentSettings',
+    set: { delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: workingDays } },
+  }))
 }
 
-// see FR-046, CM-3, CM-4, WT-4, TX-3
+// Spec: FR-046, CM-104, WT-4, TX-3, IMPS-531, IMPS-532, IMPS-535, IMPS-537, IMPS-538
 /** @purity pure */
 function commandsFromStatusDate(text: string, context: InputContext): readonly DocumentCommand[] {
   const typed = typedDataWallTextOf(text, context)
-  const date = settledDay(typed, (day) => textOfFinishSide(day, context.document.schedule.project))
+  const date = settledDay(typed, (day) => textOfFinishSide(day, context.document.scheduleData.project ?? NO_PROJECT))
   if (date === undefined) return []
-  if (date === null) return [{ kind: 'clearStatusDate' }]
-  return [{ kind: 'setStatusDate', statusDate: date }, ...statusLineCentered(context, date)]
+  if (date === null) return [{ type: 'editProject', clear: ['/statusDate'] }]
+  return [{ type: 'editProject', set: { statusDate: date } }, ...statusLineCentered(context, date)]
 }
 
-// see FR-035, CM-1, FR-041, FR-131, FR-046
+// Why: the generated editProject set less the document name (FR-035) and the two dates with their own commits.
+type InfoColumn = Exclude<keyof NonNullable<Extract<DocumentCommand, { readonly type: 'editProject'; readonly set?: object }>['set']>, 'title' | 'startDate' | 'statusDate'>
+
+const IS_INFO_COLUMN: Readonly<Record<InfoColumn, true>> = {
+  name: true, subject: true, category: true, company: true, manager: true, author: true, revision: true,
+}
+
+/** @purity pure */
+function isInfoColumn(column: string): column is InfoColumn {
+  return Object.hasOwn(IS_INFO_COLUMN, column)
+}
+
+// Spec: IMPS-2010, CM-104, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7
+// Why: an emptied text field clears its column (IMPS-2010); a typed revision that is no number writes nothing.
+/** @purity pure */
+function commandFromInfoColumn(column: InfoColumn, text: string): readonly DocumentCommand[] {
+  const typed = column === 'revision' ? settledNumber(text) : settledText(text)
+  if (typed === undefined) return []
+  if (typed === null) return [{ type: 'editProject', clear: [`/${column}`] }]
+  return [{ type: 'editProject', set: { [column]: typed } }]
+}
+
+// Spec: IMPS-2010, CM-104, PF-8
+// Why: an emptied project start returns to its old value (IMPS-2010), so nothing is written.
+/** @purity pure */
+function commandsFromStartDate(text: string, context: InputContext): readonly DocumentCommand[] {
+  const typed = typedDataWallTextOf(text, context)
+  const date = settledDay(typed, (day) => textOfStartSide(day, context.document.scheduleData.project ?? NO_PROJECT, false))
+  return date === undefined || date === null ? [] : [{ type: 'editProject', set: { startDate: date } }]
+}
+
+// Spec: IMPS-312
+// Why: an emptied name is handed on as the empty string, which CM-104 refuses (IMPS-312), so the name it started
+// with stays and the refusal is told; clearing the key would accept the empty field as "no name".
 /** @purity pure */
 function commandFromProjectColumn(column: string, text: string, context: InputContext): readonly DocumentCommand[] {
-  if (column === 'themeHue') return commandFromThemeHue(text)
-  if (column === 'parentTaskProgressToleranceDays') return commandFromParentTaskProgressTolerance(text)
   if (column === 'statusDate') return commandsFromStatusDate(text, context)
+  if (column === 'startDate') return commandsFromStartDate(text, context)
+  if (isInfoColumn(column)) return commandFromInfoColumn(column, text)
   if (column !== 'title') return []
-  return [{ kind: 'setProjectTitle', title: text }]
+  return [{ type: 'editProject', set: { title: settledText(text) ?? '' } }]
 }
 
 type FitSpanColumn = 'fitSpanStart' | 'fitSpanFinish'
@@ -532,65 +721,72 @@ function fitSpanTextOf(commit: FieldCommit, side: FitSpanColumn, settings: Docum
   const isSide = (key: FieldCommit['key']): boolean => key.holder === 'documentSettings' && key.column === side
   const entrance = commit.entrances?.find((one) => isSide(one.key))
   if (entrance !== undefined) return entrance.text
-  return isSide(commit.key) ? commit.text : (settings[side] ?? '')
+  if (isSide(commit.key)) return commit.text
+  const range = settings.fitDayRange
+  if (range?.type !== 'fixed') return ''
+  return side === 'fitSpanStart' ? range.firstDay : range.lastDay
 }
 
-// see FX-1, FX-5, CM-88, CM-89, UN-13
-// WHY: one settle of the row is one command (DFC-2223); an emptied end clears the span (JDG-1626).
+// Spec: FX-1, FX-5, CM-111, UN-13
+// Why: one settle of the row is one command (DFC-2223); an emptied end clears the span (JDG-1626).
+// Why: the beta range holds days only while fixed (CR-851), so a typed span writes it fixed.
 /** @purity pure */
 function commandsFromFitSpan(commit: FieldCommit, settings: DocumentSettings): readonly DocumentCommand[] {
-  const start = settledText(fitSpanTextOf(commit, 'fitSpanStart', settings))
-  const finish = settledText(fitSpanTextOf(commit, 'fitSpanFinish', settings))
-  if (start === null || finish === null) return [{ kind: 'clearFitSpan' }]
-  if ([start, finish].some((one) => dayOf(one) === null)) return []
-  return [{ kind: 'setFitSpan', fitSpanStart: start, fitSpanFinish: finish }]
+  const start = dayOf(settledText(fitSpanTextOf(commit, 'fitSpanStart', settings)))
+  const finish = dayOf(settledText(fitSpanTextOf(commit, 'fitSpanFinish', settings)))
+  const isEmptied = [fitSpanTextOf(commit, 'fitSpanStart', settings), fitSpanTextOf(commit, 'fitSpanFinish', settings)]
+    .some((one) => settledText(one) === null)
+  if (isEmptied) return [{ type: 'editDocumentSettings', clear: ['/fitDayRange'] }]
+  if (start === null || finish === null) return []
+  return [fixedFitDayRangeWrite(start, finish)]
 }
 
 /** @purity pure */
-function shownSpanTextsOf(context: InputContext): { readonly start: string | null; readonly finish: string | null } {
-  const shown = shownSpanOf(context.layout, context.regions.taskGroupArea)
-  if (shown === null) return { start: null, finish: null }
-  return { start: textOfDayStart(shown.start), finish: textOfDayEnd(shown.finish) }
+function fixedFitDayRangeWrite(start: CalendarDay, finish: CalendarDay): DocumentCommand {
+  return {
+    type: 'editDocumentSettings',
+    set: { fitDayRange: { type: 'fixed', firstDay: dayTextOf(start), lastDay: dayTextOf(finish) } },
+  }
 }
 
-// see CM-90, FX-4
+// Spec: CM-111, FX-4
+// Why: fixing keeps the span already stored, else the span drawn now (the old setFitSpanFixed shownStart / shownFinish).
 /** @purity pure */
 function commandsFromFitSpanFixed(text: string, context: InputContext): readonly DocumentCommand[] {
-  const shown = shownSpanTextsOf(context)
-  return [{ kind: 'setFitSpanFixed', isFitSpanFixed: settledTruth(text), shownStart: shown.start, shownFinish: shown.finish }]
+  if (!settledTruth(text)) return [{ type: 'editDocumentSettings', clear: ['/fitDayRange'] }]
+  if (settingsOf(context.document).fitDayRange?.type === 'fixed') return []
+  return commandsFromShownSpanCopy(context)
 }
 
-// see CM-88, FX-7
 /** @purity pure */
 function commandsFromShownSpanCopy(context: InputContext): readonly DocumentCommand[] {
-  const shown = shownSpanTextsOf(context)
-  if (shown.start === null || shown.finish === null) return []
-  return [{ kind: 'setFitSpan', fitSpanStart: shown.start, fitSpanFinish: shown.finish }]
+  const shown = shownSpanOf(context.layout, context.regions.taskGroupArea)
+  return shown === null ? [] : [fixedFitDayRangeWrite(shown.start, shown.finish)]
 }
 
 const TASK_GROUP_TITLE_WIDTH_FLOOR = SETTINGS_CONSTANTS.taskGroupTitleIndent * SETTINGS_CONSTANTS.maxGroupDepth
 
-// see WF-2, CM-67
-// WHY: a value below S-79's floor or not whole writes nothing, so the field goes back to the stored width.
+// Spec: WF-2, CM-111
+// Why: a value below S-79's floor or not whole writes nothing, so the field goes back to the stored width.
 /** @purity pure */
 function commandsFromTaskGroupTitleWidth(text: string): readonly DocumentCommand[] {
   const width = settledNumber(text)
   if (width === undefined || width === null || !Number.isInteger(width) || width < TASK_GROUP_TITLE_WIDTH_FLOOR) return []
-  return [{ kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx: width }]
+  return [{ type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: width } }]
 }
 
-// see FO-13, CM-97, FR-016, FR-158
+// Spec: FO-13, CM-111, FR-016, FR-158, IMPS-1465
 /** @purity pure */
 function commandsFromShowsTimeOfDay(text: string, context: InputContext): readonly DocumentCommand[] {
   const isTimeOfDayVisible = settledTruth(text)
-  const set: DocumentCommand = { kind: 'setTimeOfDayVisible', isTimeOfDayVisible }
-  const settings = context.document.documentSettings
+  const set: DocumentCommand = { type: 'editDocumentSettings', set: { isTimeOfDayVisible } }
+  const stored = storedZoomOf(settingsOf(context.document))
   const ceiling = isTimeOfDayVisible ? null : zoomXCeiling(context, false)
-  if (ceiling === null || settings.zoomX <= ceiling) return [set]
-  return [set, { kind: 'setZoom', zoomX: ceiling, zoomY: settings.zoomY }]
+  if (ceiling === null || stored.x <= ceiling) return [set]
+  return [set, zoomSetOf(ceiling, stored.y)]
 }
 
-// see FR-039, CM-74, CM-62, S-234, S-70, T-369
+// Spec: IMPS-1239, IMPS-1242
 /** @purity pure */
 function commandFromDocumentSettingsColumn(
   column: string,
@@ -598,60 +794,71 @@ function commandFromDocumentSettingsColumn(
   context: InputContext,
 ): readonly DocumentCommand[] {
   const text = commit.text
-  const settings = context.document.documentSettings
+  const settings = settingsOf(context.document)
   if (column === 'fitSpanStart' && text === FIT_SPAN_COPY_TEXT) return commandsFromShownSpanCopy(context)
   if (column === 'fitSpanStart' || column === 'fitSpanFinish') return commandsFromFitSpan(commit, settings)
   if (column === 'isFitSpanFixed') return commandsFromFitSpanFixed(text, context)
-  if (column === 'isTaskGroupPanelWidthFixed') return [{ kind: 'setTaskGroupPanelWidthFixed', isTaskGroupPanelWidthFixed: settledTruth(text) }]
+  if (column === 'isTaskGroupPanelWidthFixed') {
+    return [{ type: 'editDocumentSettings', set: { isTaskGroupPanelWidthFixed: settledTruth(text) } }]
+  }
   if (column === 'isTimeOfDayVisible') return commandsFromShowsTimeOfDay(text, context)
   if (column === 'displayTimeZones') return commandsFromDisplayTimeZone(text, settings)
   if (column === 'taskGroupPanelWidthPx') return commandsFromTaskGroupTitleWidth(text)
-  if (column === 'displayScale') {
-    const scale = DISPLAY_SCALE_STEPS.find((step) => String(step) === text)
-    return scale === undefined ? [] : [{ kind: 'setDisplayScale', displayScale: scale }]
-  }
-  if (column !== 'fontSizeStep') return []
-  const scale = FONT_SIZE_STEPS.find((step) => step === text)
-  return scale === undefined ? [] : [{ kind: 'setFontSizeStep', fontSizeStep: scale }]
+  if (column === 'themeHue') return commandFromThemeHue(text)
+  if (column === 'parentTaskProgressToleranceWorkingDays') return commandFromParentTaskProgressTolerance(text)
+  return commandFromSteppedSetting(column, text)
 }
 
-const FONT_SIZE_STEPS = Object.keys(SETTINGS_CONSTANTS.fontSizeStepSizes) as readonly DocumentSettings['fontSizeStep'][]
+// Spec: FR-039, CM-111, S-234, S-70
+/** @purity pure */
+function commandFromSteppedSetting(column: string, text: string): readonly DocumentCommand[] {
+  if (column === 'displayScale') {
+    const displayScaleRatio = DISPLAY_SCALE_STEPS.find((step) => String(step) === text)
+    return displayScaleRatio === undefined ? [] : [{ type: 'editDocumentSettings', set: { displayScaleRatio } }]
+  }
+  if (column !== 'fontSizeStep') return []
+  const fontSizePreset = FONT_SIZE_PRESETS.find((step) => step === text)
+  return fontSizePreset === undefined ? [] : [{ type: 'editDocumentSettings', set: { fontSizePreset } }]
+}
+
+// Why: in step order; nextFontSizeStep of input-command-translator.ts steps through it.
+export const FONT_SIZE_PRESETS: readonly NonNullable<DocumentSettings['fontSizePreset']>[] = ['small', 'medium', 'large']
 
 const UNASSIGN_TOKEN = '-'
 
-// see AS-8
+// Spec: AS-8
 /** @purity pure */
-function resourceUidOfName(schedule: Schedule, name: string): number | null {
+function resourceUidOfName(schedule: ScheduleData, name: string): number | null {
   let found: number | null = null
-  for (const resource of schedule.resources) {
+  for (const resource of (schedule.resources ?? [])) {
     if (resource.name !== name) continue
     if (found === null || resource.uid < found) found = resource.uid
   }
   return found
 }
 
-// see AS-9
+// Spec: AS-9
 /** @purity pure */
-function resourceUidOfChoice(schedule: Schedule, text: string): number | null {
+function resourceUidOfChoice(schedule: ScheduleData, text: string): number | null {
   const uid = Number(text)
   if (!Number.isInteger(uid)) return null
-  // TRAP: ask the roster: a uid gone since the list was drawn writes nothing.
-  return schedule.resources.some((one) => one.uid === uid) ? uid : null
+  // Trap: ask the roster: a uid gone since the list was drawn writes nothing.
+  return (schedule.resources ?? []).some((one) => one.uid === uid) ? uid : null
 }
 
-// see AS-5, AS-8
+// Spec: AS-5, AS-8
 /** @purity pure */
-function resourceUidOfCommit(schedule: Schedule, text: string, pick: FieldCommit['pick']): number | null {
+function resourceUidOfCommit(schedule: ScheduleData, text: string, pick: FieldCommit['pick']): number | null {
   return pick === 'candidate' ? resourceUidOfChoice(schedule, text) : resourceUidOfName(schedule, text)
 }
 
-// see AS-5, AS-10, AS-13, IC-125, IC-126
-// WHY: one undo step; check-all seats the named people not yet seated, after the seated, so the primary stays.
+// Spec: AS-5, AS-10, AS-13, IC-125, IC-126, IMPS-203
+// Why: one undo step; check-all seats the named people not yet seated, after the seated, so the primary stays.
 /** @purity pure */
 function commandsFromAssigneeList(
-  schedule: Schedule,
+  schedule: ScheduleData,
   taskUid: number,
-  onTask: ReadonlySet<number | null>,
+  onTask: ReadonlySet<number | undefined>,
   text: string,
   pick: 'all' | 'none',
 ): readonly DocumentCommand[] {
@@ -660,44 +867,48 @@ function commandsFromAssigneeList(
     .map((one) => resourceUidOfChoice(schedule, one))
     .filter((uid): uid is number => uid !== null)
   if (pick === 'none') {
-    return known.filter((uid) => onTask.has(uid)).map((resourceUid) => ({ kind: 'deleteAssignment', taskUid, resourceUid }))
+    return known
+      .filter((uid) => onTask.has(uid))
+      .map((resourceUid): DocumentCommand => ({ type: 'deleteAssignment', taskUid, resourceUid }))
   }
-  return [...new Set(known)].filter((uid) => !onTask.has(uid)).map((resourceUid) => ({ kind: 'createAssignment', taskUid, resourceUid }))
+  return [...new Set(known)]
+    .filter((uid) => !onTask.has(uid))
+    .map((resourceUid): DocumentCommand => ({ type: 'createAssignment', taskUid, resourceUid }))
 }
 
-// see AS-3, AS-5, AS-7, AS-8, AS-9, AS-10, AS-12, T-225
+// Spec: AS-3, AS-5, AS-7, AS-8, AS-9, AS-10, AS-12, T-225, AS-4, IMPS-192, IMPS-202
 /** @purity pure */
 function commandsFromAssigneeField(
-  schedule: Schedule,
+  schedule: ScheduleData,
   taskUid: number,
   seatedUid: number | null,
   text: string,
   pick: FieldCommit['pick'],
 ): readonly DocumentCommand[] {
-  const onTask = new Set<number | null>(
-    schedule.assignments.filter((one) => one.taskUid === taskUid).map((one) => one.resourceUid),
+  const onTask = new Set<number | undefined>(
+    (schedule.assignments ?? []).filter((one) => one.taskUid === taskUid).map((one) => one.resourceUid),
   )
   if (pick === 'all' || pick === 'none') return commandsFromAssigneeList(schedule, taskUid, onTask, text, pick)
   const settled = settledText(text)
-  // TRAP: a line drawn before its person was taken off (UN-15) must write nothing: CM-45 refuses
+  // Trap: a line drawn before its person was taken off (UN-15) must write nothing: CM-45 refuses
   // a pair not held, and AG-3 then throws the whole bundle away.
   if (settled === null || (seatedUid !== null && !onTask.has(seatedUid))) return []
   const unseat: readonly DocumentCommand[] =
-    seatedUid === null ? [] : [{ kind: 'deleteAssignment', taskUid, resourceUid: seatedUid }]
+    seatedUid === null ? [] : [{ type: 'deleteAssignment', taskUid, resourceUid: seatedUid }]
   if (settled === UNASSIGN_TOKEN) return unseat
 
   const held = pick === 'add' ? null : resourceUidOfCommit(schedule, settled, pick)
   if (held !== null) {
-    return onTask.has(held) ? [] : [{ kind: 'createAssignment', taskUid, resourceUid: held }, ...unseat]
+    return onTask.has(held) ? [] : [{ type: 'createAssignment', taskUid, resourceUid: held }, ...unseat]
   }
   if (pick !== 'add') return []
 
   return [
-    { kind: 'createResource', name: settled },
+    { type: 'createResource', name: settled },
     {
-      kind: 'createAssignment',
+      type: 'createAssignment',
       taskUid,
-      // TRAP: read before the bundle runs; it names the resource CM-40 makes only while nothing
+      // Trap: read before the bundle runs; it names the resource CM-40 makes only while nothing
       // ahead of CM-44 in this bundle but CM-40 issues a uid.
       resourceUid: nextIssuedUid(schedule),
     },
@@ -705,39 +916,39 @@ function commandsFromAssigneeField(
   ]
 }
 
-// see T-016, PR-3
+// Spec: T-016, PR-3
 /** @purity pure */
-function commandFromTaskField(schedule: Schedule, uid: number, column: keyof Task, text: string,
+function commandFromTaskField(schedule: ScheduleData, uid: number, column: string, text: string,
                              isTimeOfDayVisible: boolean): readonly DocumentCommand[] {
   const task = taskByUid(schedule, uid)
   if (task === null) return []
-  const milestoneDay = task.milestone === true ? commandFromMilestoneDay(task, column, text, schedule.project) : null
+  const project = schedule.project ?? NO_PROJECT
+  const milestoneDay = task.milestone === true ? commandFromMilestoneDay(task, column, text, project) : null
   return milestoneDay ?? commandFromTaskColumn(schedule, task, column, text, isTimeOfDayVisible)
 }
 
-// see PI-18, T-016
+// Spec: PI-18, T-016
 /** @purity pure */
 export function commandFromFieldCommit(
   commit: FieldCommit,
   context: InputContext,
 ): readonly DocumentCommand[] {
-  const schedule = context.document.schedule
-  // see CV-4
+  const schedule = context.document.scheduleData
   const dark = context.screen.themePreference === 'dark'
-  // WHY: the column is the key the panel drew, not worked out again here: the selection may
+  // Why: the column is the key the panel drew, not worked out again here: the selection may
   // have changed between drawing and commit.
   const key = commit.key
 
   switch (key.holder) {
     case 'task':
       return commandFromTaskField(schedule, key.uid, key.column, dataWallTextOf(commit.text, key.column, context),
-        context.document.documentSettings.isTimeOfDayVisible)
-    case 'taskVisual':
-      return taskByUid(schedule, key.uid) === null
-        ? []
-        : commandFromVisualColumn(schedule, key.uid, key.column, commit.text, dark)
+        settingOr(settingsOf(context.document), 'isTimeOfDayVisible'))
+    case 'taskVisual': {
+      const task = taskByUid(schedule, key.uid)
+      return task === null ? [] : commandFromVisualColumn(task, key.column, commit.text, dark)
+    }
     case 'taskGroup': {
-      const group = schedule.taskGroups.find((held) => held.id === key.taskGroupId)
+      const group = (schedule.taskGroups ?? []).find((held) => held.id === key.taskGroupId)
       const text = key.column === MIN_HEIGHT_COLUMN ? minHeightTextOf(commit.text, key.taskGroupId, context) : commit.text
       return group === undefined || text === null ? [] : commandFromGroupColumn(group, key.column, text, dark)
     }
@@ -759,31 +970,54 @@ export function commandFromFieldCommit(
   }
 }
 
-// see TX-3, FR-156, S-574
-// WHY: the panel shows a Task's date-time in the view base (properties-panel.ts), so a typed one goes back to the data's clock.
+// Spec: TX-3, FR-156, S-574
+// Why: the panel shows a Task's date-time in the view base (properties-panel.ts), so a typed one goes back to the data's clock.
 /** @purity pure */
-function dataWallTextOf(text: string, column: keyof Task, context: InputContext): string {
-  return DATE_COLUMNS.Task.includes(column) ? typedDataWallTextOf(text, context) : text
+function dataWallTextOf(text: string, column: string, context: InputContext): string {
+  return (DATE_COLUMNS.Task as readonly string[]).includes(column) ? typedDataWallTextOf(text, context) : text
 }
 
-// see TX-3, FR-156, FR-046
+// Spec: TX-3, FR-156, FR-046, IMPS-535, IMPS-1605
 /** @purity pure */
 function typedDataWallTextOf(text: string, context: InputContext): string {
-  const settings = context.document.documentSettings
-  const instant = settings.isTimeOfDayVisible ? typedInstantOf(text.trim()) : null
-  const data = context.document.schedule.project.scheduleDataTimeZone
+  const settings = settingsOf(context.document)
+  const instant = settingOr(settings, 'isTimeOfDayVisible') ? typedInstantOf(text.trim()) : null
+  const data = standardTimeZoneKeyOf(context.document.scheduleData.scheduleDataTimeZone.utcOffset)
   const view = viewRegionOf(data, settings.viewTimeZone)
   if (instant === null || view === data) return text
   return textOfInstant(dataWallOfViewWall(zoneClockOf(data), zoneClockOf(view), instant))
 }
 
-// see FO-15, CM-96, S-575
+type AdditionalTimeZone = NonNullable<DocumentSettings['additionalTimeZones']>[number]
+
+// Spec: T-376, S-575
+// Why: the field speaks roster keys ('UTC+09:00 DST'); the offset is the six characters after 'UTC', proven by the round trip.
+/** @purity pure */
+function additionalTimeZoneOf(key: string): AdditionalTimeZone | null {
+  if (!isTimeZoneKey(key)) return null
+  const zone = {
+    utcOffset: key.slice(UTC_PREFIX_LENGTH, UTC_PREFIX_LENGTH + UTC_OFFSET_LENGTH),
+    zoneNameType: timeZoneRowOf(key)?.isDaylight === true ? 'daylight' : 'standard',
+  } as const
+  return timeZoneKeyOf(zone) === key ? (zone as AdditionalTimeZone) : null
+}
+
+const UTC_PREFIX_LENGTH = 'UTC'.length
+const UTC_OFFSET_LENGTH = '+09:00'.length
+
+// Spec: FO-15, CM-111, S-575
 /** @purity pure */
 function commandsFromDisplayTimeZone(text: string, settings: DocumentSettings): readonly DocumentCommand[] {
   const at = text.indexOf(DISPLAY_TIME_ZONE_SLOT_SEPARATOR)
   const slot = Number(text.slice(0, at))
   if (at < 0 || !Number.isInteger(slot)) return []
-  const slots = [0, 1, 2, 3].map((one) => settings.displayTimeZones[one] ?? '')
+  const held = settings.additionalTimeZones ?? []
+  const slots = [0, 1, 2, 3].map(/** @purity pure */ (one) => {
+    const zone = held[one]
+    return zone === undefined ? '' : timeZoneKeyOf(zone)
+  })
   slots[slot] = text.slice(at + 1)
-  return [{ kind: 'setDisplayTimeZones', displayTimeZones: slots.filter((one) => one !== '') }]
+  const zones = slots.flatMap((one) => additionalTimeZoneOf(one) ?? [])
+  if (zones.length === 0) return [{ type: 'editDocumentSettings', clear: ['/additionalTimeZones'] }]
+  return [{ type: 'editDocumentSettings', set: { additionalTimeZones: zones } }]
 }

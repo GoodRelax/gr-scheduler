@@ -1,28 +1,44 @@
 // CR-822 / JDG-2986: a change to the Agent API call shapes raises the Agent API version (AG-1 of table T-035).
 
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { unbroken } from './spec-table'
 
-const READ = (...parts: string[]): string => readFileSync(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
+const READ = (...parts: string[]): string => readRepoFile(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
 
 const MEMBERS = JSON.parse(READ('docs', 'spec', '_source', 'agent-api-members.json')) as Record<string, any>
 const REQUIREMENTS = unbroken(READ('docs', 'spec', '01-04-requirements.md'))
 const VERSION_TABLE = unbroken(READ('docs', 'development-rules', '10-versions.md'))
 
-const AG_1_PROMISE = '版を持ち、呼び方が変われば、版はそれまでのどの版よりも新しい時刻になること。'
-const TABLE_ANY_CHANGE = '呼び方が少しでも変われば上げる'
+const AG_1_PROMISE =
+  '`GRS` は、`Agent API` に版を持たせること。`Agent API` の呼び方が変わったとき、`GRS` は、版を、それまでのどの版よりも大きい版にすること（大小は `FR-073` の 表 T-660 の `IMPS-1012` の比べ方）。'
+// Why: CR-905 rewrote JDG-2986 (any change raises the version) as one step of semver.
+const TABLE_ANY_CHANGE = '壊すならメジャー、足すならマイナー、説明だけならパッチを上げる'
 
 const AGENT_API_VERSION = String(MEMBERS['version'])
 const INSTANT_FORM = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
+const SEMVER_FORM = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/
 
-// WHY: only what a caller depends on is fingerprinted -- names, kinds, arguments, return and value types.
-// Row IDs, groups, purity and every prose cell (meaning, carries, source, label) are left out.
-const NOT_CALL_SHAPE_KEYS: readonly string[] = ['id', 'group', 'purity', 'carries', 'source', 'meaning', 'label']
+const partsOf = (version: string): readonly [number, number, number] => {
+  const found = SEMVER_FORM.exec(version)
+  if (found === null) throw new Error(`${version} is not a semver version`)
+  return [Number(found[1]), Number(found[2]), Number(found[3])]
+}
+
+// Why: one step raises the highest part a change touches by 1 and sets the lower parts to 0 (10-versions.md 1).
+const isOneStep = (before: string, after: string): boolean => {
+  const [major, minor, patch] = partsOf(before)
+  const next = partsOf(after).join('.')
+  return [`${major + 1}.0.0`, `${major}.${minor + 1}.0`, `${major}.${minor}.${patch + 1}`].includes(next)
+}
+
+// Why: only what a caller depends on is fingerprinted -- names, kinds, arguments, return and value types.
+// Row IDs, groups, purity, every prose cell and the xProvisional mark of an unsettled name (JDG-3789) are left out.
+const NOT_CALL_SHAPE_KEYS: readonly string[] = ['id', 'group', 'purity', 'carries', 'source', 'meaning', 'label', 'xProvisional']
 
 function callShapeOf(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(callShapeOf)
@@ -44,18 +60,36 @@ function cloneMembers(): Record<string, any> {
   return JSON.parse(JSON.stringify(MEMBERS)) as Record<string, any>
 }
 
-// WHY: newest last. Raising the version AND changing a call shape means adding one pair; a pair is never edited or removed.
+// Why: newest last. Raising the version AND changing a call shape means adding one pair; a pair is never edited or removed.
 const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly fingerprint: string }[] = [
   { version: '2026-10-19T01:15:00Z', fingerprint: '0d2545fc877844506b3d60d527b9eb1263357c1f6ae20891d8fb984d50367e65' },
+  { version: '2026-11-26T23:10:19Z', fingerprint: 'edd84580040fa1c8db172315d27e198f466d94a0a34dc9ecbc198d319919d0c3' },
+  { version: '2026-11-29T06:07:34Z', fingerprint: 'eba14bc48b70234621376b296ad2374d3c4e018e3bd6a1208e338725ee34839b' },
+  // Why: CR-856 (JDG-4245) adds fixedBy to FixLogRow, a type declared in src, so the listed call shapes keep their print.
+  { version: '2026-11-29T22:28:22Z', fingerprint: 'eba14bc48b70234621376b296ad2374d3c4e018e3bd6a1208e338725ee34839b' },
+  // Why: CR-851 (JDG-4482) renames four Agent API flags to the one boolean naming standard.
+  { version: '2026-12-05T09:40:40Z', fingerprint: '4f7904590971f651e7804b1433465bc4d950ff0d65f44dbcd4394f68db1308b6' },
+  // Why: CR-846 (JDG-3175) adds readPageUrl, which the relay answers, and its answer type PageConnection.
+  { version: '2026-12-08T16:04:41Z', fingerprint: '8ebae8a2b85f41988b3e5c3b6f575128af2a5a41c331a311e713d93820b2307a' },
+  // Why: CR-880 adds openPageInBrowser, which the relay answers, its answer type PageOpeningOutcome and the reason browserNotOpened.
+  { version: '2026-12-12T00:05:18Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
+  // Why: CR-890 changes the handshake between GRS Relay and the page (relayPageAdmitted), not a listed call shape;
+  // a relay of the old version must refuse the new page with 4000 (QN-18) rather than leave IC-20 unpressed.
+  { version: '2026-12-13T07:53:34Z', fingerprint: 'aca8d49dc7d75696466e43c54cf6000341174c818aa8ed2bdcf011caed7bef09' },
+  // Why: CR-905 restarts at 1.0.0 (JDG-4698) with its renames, and wave 3 adds the version refusal keys (JDG-4717);
+  // 1.0.0 was never released and a CR raises the version once (10-versions.md section 2), so 1.0.0 holds wave 3.
+  { version: '1.0.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
+  { version: '1.1.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
 
 const RAISE_MESSAGE =
   'AG-1: a change to the Agent API call shapes (tables T-107 and T-400) must raise the Agent API version. Set "version" ' +
-  'in docs/spec/_source/agent-api-members.json to the instant the change lands, regenerate (npm run gen), and add one ' +
+  'in docs/spec/_source/agent-api-members.json one semver step up, regenerate (npm run gen), and add one ' +
   '{ version, fingerprint } pair at the end of VERSION_FINGERPRINTS in this file (docs/development-rules/10-versions.md).'
 
+// Spec: AG-1, T-035
 describe('CR-822 the clauses these cases hold are the words of the specification and the version table', () => {
   it('AG-1 of table T-035 still makes the promise', () => {
     expect(REQUIREMENTS).toContain(AG_1_PROMISE)
@@ -66,17 +100,28 @@ describe('CR-822 the clauses these cases hold are the words of the specification
   })
 })
 
+// Spec: AG-1
 describe('AG-1 -- a call-shape change raises the Agent API version', () => {
-  it('AG-1: the version is an RFC 3339 UTC instant of exactly 20 characters', () => {
-    expect(AGENT_API_VERSION).toMatch(INSTANT_FORM)
-    expect(new Date(Date.parse(AGENT_API_VERSION)).toISOString().replace(/\.000Z$/, 'Z')).toBe(AGENT_API_VERSION)
+  it('AG-1: the version is a semver version (CR-905)', () => {
+    expect(AGENT_API_VERSION).toMatch(SEMVER_FORM)
   })
 
-  it('AG-1: the pairs are in the instant form and strictly ascending, so the newest is last', () => {
+  it('AG-1: the instant pairs come first and ascend, the semver pairs start at 1.0.0, so the newest is last', () => {
     const versions = VERSION_FINGERPRINTS.map((pair) => pair.version)
-    for (const version of versions) expect(version).toMatch(INSTANT_FORM)
-    expect(versions).toEqual([...versions].sort())
+    const instants = versions.filter((version) => INSTANT_FORM.test(version))
+    expect(versions.slice(0, instants.length)).toEqual(instants)
+    expect(instants).toEqual([...instants].sort())
+    const semver = versions.slice(instants.length)
+    expect(semver[0]).toBe('1.0.0')
+    for (const version of semver) expect(version).toMatch(SEMVER_FORM)
     expect(new Set(versions).size).toBe(versions.length)
+  })
+
+  it('AG-1: each semver pair after 1.0.0 is one step from the pair before it', () => {
+    const semver = VERSION_FINGERPRINTS.map((pair) => pair.version).filter((version) => SEMVER_FORM.test(version))
+    for (let at = 1; at < semver.length; at++) {
+      expect(isOneStep(semver[at - 1]!, semver[at]!), `${semver[at - 1]} to ${semver[at]} is not one step`).toBe(true)
+    }
   })
 
   it('AG-1: the version of the manuscript has its pair, and it is the newest one', () => {

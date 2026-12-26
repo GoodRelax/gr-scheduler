@@ -1,7 +1,8 @@
 // CR-766 spec-only tests: the command unions, table T-108 and the AM-7 input are printed from one manuscript and go red when they part.
 
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -24,14 +25,16 @@ const DESCRIPTION_GENERATOR = 'tools/generate_mcp_tool_descriptions.py'
 const AGENT_GENERATOR = 'tools/generate_agent_api.py'
 const TABLE_PRINTER = 'docs/spec/_source/document_commands_json_to_md.py'
 
-// WHY: the generator also writes the one-line letters of a length (TX-10) into these two units outside UNIT_DIR.
+// Why: the generator also writes the one-line letters of a length (TX-10) into these two units outside UNIT_DIR.
 const LENGTH_LETTER_UNITS = ['src/entity/layout-engine/schedule-layout/name-label.ts', 'src/adapter/screen-renderer/properties-panel.ts']
 
-// WHY: the generator also prints each command's shape into the codec's schema walker, through its printer (DFC-2856).
+// Why: the generator also prints each command's shape into the codec's schema walker, through its printer (DFC-2856).
 const SHAPE_UNIT = 'src/adapter/document-codec/grs-json-schema.ts'
 const SHAPE_PRINTER = 'tools/generate_json_schema_validator.py'
+// Why: the manuscript schemas live beside the development rules (JDG-3420), and the generators validate against them.
+const SCHEMA_DIR = 'docs/development-rules/manuscript-schemas'
 const COPIED = [
-  SOURCE_DIR, PRINTED, UNIT_DIR, ...LENGTH_LETTER_UNITS, DESCRIPTIONS, GENERATOR, DESCRIPTION_GENERATOR, AGENT_GENERATOR,
+  SOURCE_DIR, SCHEMA_DIR, PRINTED, UNIT_DIR, ...LENGTH_LETTER_UNITS, DESCRIPTIONS, GENERATOR, DESCRIPTION_GENERATOR, AGENT_GENERATOR,
   SHAPE_UNIT, SHAPE_PRINTER,
 ]
 
@@ -71,7 +74,7 @@ const python = (cwd: string, args: readonly string[]): Ran => {
 
 const check = (cwd: string, script: string): Ran => python(cwd, [join(cwd, script), '--check'])
 
-// WHY: the seams are called the way a generator calls them, with tools/ and _source/ on the path of the copy.
+// Why: the seams are called the way a generator calls them, with tools/ and _source/ on the path of the copy.
 const seam = (cwd: string, body: string): Ran =>
   python(cwd, [
     '-c',
@@ -97,7 +100,7 @@ const scratchCopy = (): string => {
 
 const editManuscript = (copy: string, edit: (manuscript: Manuscript) => void): void => {
   const path = join(copy, MANUSCRIPT)
-  const manuscript = JSON.parse(readFileSync(path, 'utf8')) as Manuscript
+  const manuscript = JSON.parse(readRepoFile(path, 'utf8')) as Manuscript
   edit(manuscript)
   writeFileSync(path, JSON.stringify(manuscript, null, 1), 'utf8')
 }
@@ -108,10 +111,10 @@ const valueOf = (manuscript: Manuscript, id: string, name: string): Value => {
   return found
 }
 
-// WHY: a row number far past every row the file holds, so the planted pointer names no row.
+// Why: a row number far past every row the file holds, so the planted pointer names no row.
 const unheldRow = (prefix: string, file: string): string => {
   const rowLine = new RegExp('^\\| ' + prefix + '-(\\d+) ', 'gm')
-  const numbers = [...readFileSync(join(ROOT, file), 'utf8').matchAll(rowLine)].map((found) => Number(found[1]))
+  const numbers = [...readRepoFile(join(ROOT, file), 'utf8').matchAll(rowLine)].map((found) => Number(found[1]))
   return `${prefix}-${Math.max(...numbers) * 10}`
 }
 
@@ -126,10 +129,10 @@ describe('on the tree: the units, the printed table and the MCP input all match 
     expect(ran.out).toContain('OK')
   })
 
-  it('the printer of table T-108 exits 0 on --check and counts 93 commands', () => {
+  it('the printer of table T-108 exits 0 on --check and counts 49 commands', () => {
     const ran = check(ROOT, TABLE_PRINTER)
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(ran.out).toContain('93 command(s)')
+    expect(ran.out).toContain('49 command(s)')
   })
 
   it('generate_mcp_tool_descriptions.py --check exits 0', () => {
@@ -139,24 +142,24 @@ describe('on the tree: the units, the printed table and the MCP input all match 
 })
 
 describe('the seams: load_valid, command_schemas and with_command_shapes', () => {
-  it('load_valid() reads the manuscript of the tree as valid, 93 rows', () => {
+  it('load_valid() reads the manuscript of the tree as valid, 49 rows', () => {
     const ran = seam(ROOT, 'doc, columns = printer.load_valid()\nprint(len(doc["rows"]) if doc else columns)')
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(ran.out.trim()).toBe('93')
+    expect(ran.out.trim()).toBe('49')
   })
 
-  it('command_schemas() gives 93 alternatives: every command but CM-76, setDependencyLag twice', () => {
+  it('command_schemas() gives 51 alternatives: every command, editTableWindow three times', () => {
     const ran = seam(
       ROOT,
       [
         'doc, columns = printer.load_valid()',
         'schema = generator.document_schema()',
-        'kinds = [one["properties"]["kind"]["const"] for one in generator.command_schemas(doc, columns, schema)]',
-        'print(json.dumps([len(kinds), kinds.count("setDependencyLag"), "setTaskGroupEditPermission" in kinds]))',
+        'kinds = [one["properties"]["type"]["const"] for one in generator.command_schemas(doc, columns, schema)]',
+        'print(json.dumps([len(kinds), kinds.count("editTableWindow"), "setTaskGroupEditPermission" in kinds]))',
       ].join('\n'),
     )
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(JSON.parse(ran.out.trim())).toEqual([93, 2, false])
+    expect(JSON.parse(ran.out.trim())).toEqual([51, 3, false])
   })
 
   it('with_command_shapes() leaves the input of a member that takes no write request as it was', () => {
@@ -182,10 +185,10 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
     }
   })
 
-  it('renaming the fadeInDays value of CM-16 to days leaves TaskCommand drifted, and no other unit', () => {
+  it('renaming the taskGroupId value of CM-19 to days leaves TaskCommand drifted, and no other unit', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').name = 'days'
+      valueOf(manuscript, 'CM-19', 'taskGroupId').name = 'days'
     })
     const ran = check(copy, GENERATOR)
     expect(ran.status).toBe(1)
@@ -196,19 +199,19 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   it('the same rename leaves the printed table T-108 drifted', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').name = 'days'
+      valueOf(manuscript, 'CM-19', 'taskGroupId').name = 'days'
     })
     const ran = check(copy, TABLE_PRINTER)
     expect(ran.status).toBe(1)
     expect(ran.out).toContain('tbl-document-commands.md')
   })
 
-  // see AM-7, AG-12
-  // WHY: the keys of a command are no longer in the MCP tool input; they moved into grs-commands.schema.json, which the command generator checks.
+  // Spec: AM-7, AG-12
+  // Why: the keys of a command are no longer in the MCP tool input; they moved into grs-commands.schema.json, which the command generator checks.
   it('the same rename no longer reaches the MCP tool descriptions but leaves grs-commands.schema.json drifted', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').name = 'days'
+      valueOf(manuscript, 'CM-19', 'taskGroupId').name = 'days'
     })
     expect(check(copy, DESCRIPTION_GENERATOR).status).toBe(0)
     const ran = check(copy, GENERATOR)
@@ -216,12 +219,12 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
     expect(ran.out).toContain('grs-commands.schema.json')
   })
 
-  it('renaming the kind of a command leaves the MCP tool descriptions drifted, the kind enum being in them', () => {
+  it('renaming the type of a command leaves the MCP tool descriptions drifted, the type enum being in them', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      const row = manuscript.rows.find((one) => one.id === 'CM-16')
-      if (row === undefined) throw new Error('the manuscript has no CM-16')
-      row.name = 'setTaskFadeInDaysRenamed'
+      const row = manuscript.rows.find((one) => one.id === 'CM-19')
+      if (row === undefined) throw new Error('the manuscript has no CM-19')
+      row.name = 'moveTaskToTaskGroupRenamed'
     })
     const ran = check(copy, DESCRIPTION_GENERATOR)
     expect(ran.status).toBe(1)
@@ -231,12 +234,18 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   it('the generator writes the rename into TaskCommand, and its check is green again', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').name = 'days'
+      valueOf(manuscript, 'CM-19', 'taskGroupId').name = 'days'
     })
     const wrote = python(copy, [join(copy, GENERATOR)])
     expect(wrote, wrote.out).toMatchObject({ status: 0 })
-    const unit = readFileSync(join(copy, TASK_UNIT), 'utf8')
-    expect(unit).toContain("readonly kind: 'setTaskFadeInDays'; readonly taskUid: Task['uid']; readonly days: Task['fadeInDays']")
+    const unit = readRepoFile(join(copy, TASK_UNIT), 'utf8')
+    expect(unit).toContain(
+      [
+        "      readonly type: 'moveTaskToTaskGroup'",
+        "      readonly taskUid: NonNullable<Task['uid']>",
+        "      readonly days: NonNullable<NonNullable<Task['grs']>['taskGroupId']>",
+      ].join('\n'),
+    )
     expect(check(copy, GENERATOR).status).toBe(0)
   })
 
@@ -246,7 +255,7 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   ])('a value that points at %s is refused by load_valid, and nothing is printed from it', (_label, row) => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      valueOf(manuscript, 'CM-16', 'fadeInDays').column = row
+      valueOf(manuscript, 'CM-19', 'taskGroupId').column = row
     })
     const loaded = seam(copy, 'doc, found = printer.load_valid()\nprint(doc is None)\nprint("\\n".join(found or []))')
     expect(loaded, loaded.out).toMatchObject({ status: 0 })
@@ -260,19 +269,19 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
   it('a row the manuscript holds from the Agent API drops out of the MCP alternatives', () => {
     const copy = scratchCopy()
     editManuscript(copy, (manuscript) => {
-      const row = manuscript.rows.find((one) => one.id === 'CM-9')
-      if (row === undefined) throw new Error('the manuscript has no CM-9')
+      const row = manuscript.rows.find((one) => one.id === 'CM-7')
+      if (row === undefined) throw new Error('the manuscript has no CM-7')
       row.agent = false
     })
     const ran = seam(
       copy,
       [
         'doc, columns = printer.load_valid()',
-        'kinds = [one["properties"]["kind"]["const"] for one in generator.command_schemas(doc, columns, generator.document_schema())]',
-        'print(json.dumps([len(kinds), "setTaskName" in kinds]))',
+        'kinds = [one["properties"]["type"]["const"] for one in generator.command_schemas(doc, columns, generator.document_schema())]',
+        'print(json.dumps([len(kinds), "deleteTask" in kinds]))',
       ].join('\n'),
     )
     expect(ran, ran.out).toMatchObject({ status: 0 })
-    expect(JSON.parse(ran.out.trim())).toEqual([92, false])
+    expect(JSON.parse(ran.out.trim())).toEqual([50, false])
   })
 })

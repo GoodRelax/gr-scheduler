@@ -1,4 +1,4 @@
-// DFC-1053: the guide cursor and the Dual Cursor readout answer the same region for a point on the edge of the Task Group Area (CU-2, DC-3, T-064).
+// DFC-1053: the guide cursor and the Dual Cursor readout answer the same region for a point on the edge of the Task Group Lanes (CU-2, DC-3, T-064).
 
 import { describe, expect, it } from 'vitest'
 
@@ -14,8 +14,20 @@ import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advan
 import { SCREEN, day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 
 const SCHEDULE = scheduleOf({ tasks: [taskOf({ uid: 1, name: 'alpha', start: day(2), finish: day(9) })] })
-const SETTINGS = { ...SETTINGS_DEFAULTS, zoomX: 8, scrollDate: day(1), stackDirection: 'down' } as unknown as DocumentSettings
-const REGIONS = regionsFromScreen(SCREEN, SETTINGS)
+const SCROLL_TOP_TASK_GROUP_ID = String((SCHEDULE as unknown as { taskGroups: readonly { id: string }[] }).taskGroups[0]?.id)
+const SETTINGS = {
+  ...SETTINGS_DEFAULTS,
+  dayWidthPx: 30,
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: day(1).slice(0, 10),
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: SCROLL_TOP_TASK_GROUP_ID,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
+} as unknown as DocumentSettings
+const REGIONS = regionsFromScreen(SCREEN, SETTINGS, 0)
 const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 
@@ -23,7 +35,7 @@ const DUAL_CURSOR_ON: ScreenSession = {
   ...emptyScreenSession,
   screen: {
     ...emptyScreenSession.screen,
-    dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } },
+    currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } },
     dualCursor: null,
   },
 }
@@ -77,7 +89,7 @@ const MIDDLE_X = AREA.x + AREA.width / 2
 const MIDDLE_Y = AREA.y + AREA.height / 2
 
 const POINTS = [
-  { name: 'the middle of the Task Group Area', x: MIDDLE_X, y: MIDDLE_Y },
+  { name: 'the middle of the Task Group Lanes', x: MIDDLE_X, y: MIDDLE_Y },
   { name: 'the last whole pixel inside the right edge', x: RIGHT - 1, y: MIDDLE_Y },
   { name: 'the right edge itself', x: RIGHT, y: MIDDLE_Y },
   { name: 'one pixel past the right edge', x: RIGHT + 1, y: MIDDLE_Y },
@@ -87,6 +99,7 @@ const POINTS = [
   { name: 'the bottom right corner', x: RIGHT, y: BOTTOM },
 ]
 
+// Spec: CU-2, DC-3
 describe('DFC-1053: one point, one region, for the guide cursor and the Dual Cursor readout (CU-2, DC-3)', () => {
   for (const point of POINTS) {
     it(`CU-2 / DC-3 at ${point.name} the guide is drawn exactly where regionAtPointer says taskGroupArea`, () => {

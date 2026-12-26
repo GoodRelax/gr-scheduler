@@ -1,6 +1,6 @@
 // CR-796 slice 7 spec-only tests: the AI asks the person to open a file -- requestOpenFile (AM-29, QN-17, AV-15, AG-12 (6)).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -25,22 +25,21 @@ type Json = Record<string, unknown>
 const ROOT = process.cwd()
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Document
 
-const REQUIREMENTS = unbroken(readFileSync(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const MEMBERS = readFileSync(join(ROOT, 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
+const REQUIREMENTS = unbroken(readRepoFile(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const MEMBERS = readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
 
 const startingDocument = (): Document =>
   ({
     ...structuredClone(TEMPLATE),
     documentStamp: {
-      scheduleUpdatedAt: '2026-10-18T10:00:00Z',
+      scheduleDataUpdatedAt: '2026-10-18T10:00:00Z',
+      documentUpdatedAt: '2026-10-18T10:00:00Z',
       fileSavedAt: '2026-10-18T10:00:00Z',
-      lastEditedBy: 'a person at the keyboard',
-      settingsUpdatedAt: '2026-10-18T10:00:00Z',
+      lastEditedBy: { type: 'user' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const HISTORY_LIMITS = {
@@ -48,7 +47,7 @@ const HISTORY_LIMITS = {
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
 }
 
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 interface Flags {
   isQuestionAsked?: boolean
@@ -100,7 +99,7 @@ function benchWith(flags: Flags, hasAsker: boolean): Bench {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'agent under test',
-    schemaVersion: String((TEMPLATE as unknown as Json)['schemaVersion']),
+    schemaVersion: String((TEMPLATE as unknown as Json)['grsJsonVersion']),
     ...(hasAsker
       ? {
           askToOpenFile: () => {
@@ -112,7 +111,7 @@ function benchWith(flags: Flags, hasAsker: boolean): Bench {
   return { api: installAgentApi(wiring), asked, state }
 }
 
-// WHY: the member is new, so it is reached through a loose type and the file compiles before and after the change.
+// Why: the member is new, so it is reached through a loose type and the file compiles before and after the change.
 const requestOpenFile = (api: AgentApi): Promise<Json> | Json => {
   const member = (api as unknown as { requestOpenFile?: () => Promise<Json> | Json }).requestOpenFile
   if (typeof member !== 'function') throw new Error('AM-29: the Agent API has no member requestOpenFile')
@@ -123,9 +122,9 @@ const refusalOf = (outcome: Json): Json => outcome['refusal'] as Json
 
 const lineOf = (id: string): string => MEMBERS.split(/\r?\n/).find((line) => line.startsWith(`| ${id} |`)) ?? ''
 
-// see AM-29, QN-17, AV-15
+// Spec: AM-29, QN-17, AV-15
 describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once', () => {
-  it('AG-12 (6) 問いを出したら答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと（MUST）: { ok: true, asked: "QN-17", stamp }', async () => {
+  it('AG-12 (6) 問いを出したら答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと（MUST）: { isAccepted: true, pendingQuestion: "aiOpenFileQuestion", stamp }', async () => {
     const { api, asked } = benchWith({}, true)
     const stampBefore = api.readStamp()
     const outcome = await Promise.race([
@@ -133,16 +132,16 @@ describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once
       new Promise<'waited'>((resolve) => setTimeout(() => resolve('waited'), 500)),
     ])
     expect(outcome).not.toBe('waited')
-    expect(outcome).toEqual({ ok: true, asked: 'QN-17', stamp: stampBefore })
+    expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'aiOpenFileQuestion', stamp: stampBefore })
     expect(asked.count).toBe(1)
   })
 
   it('AV-15: the asked outcome carries no refusal and no hasUpdatedSchedule (nothing is written yet)', async () => {
     const { api } = benchWith({}, true)
     const outcome = await requestOpenFile(api)
-    expect(outcome['ok']).toBe(true)
+    expect(outcome['isAccepted']).toBe(true)
     expect(outcome).not.toHaveProperty('refusal')
-    expect(outcome).not.toHaveProperty('hasUpdatedSchedule')
+    expect(outcome).not.toHaveProperty('isScheduleDataUpdated')
   })
 
   it('AM-29: asking writes nothing -- the stamp and the document are the same after the call', async () => {
@@ -162,45 +161,45 @@ describe('AM-29 / AG-12 (6): requestOpenFile asks the person and returns at once
   })
 })
 
-// see AM-29, AV-4
+// Spec: AM-29, AV-4
 describe('AM-29: a page with no way to ask refuses with notAvailable', () => {
-  it('AV-4: without askToOpenFile -> { ok: false, refusal: { reason: "notAvailable" } }', async () => {
+  it('AV-4: without askToOpenFile -> { isAccepted: false, refusal: { reason: "notImplemented" } }', async () => {
     const { api } = benchWith({}, false)
     const outcome = await requestOpenFile(api)
-    expect(outcome['ok']).toBe(false)
-    expect(refusalOf(outcome)['reason']).toBe('notAvailable')
-    expect(outcome).not.toHaveProperty('asked')
+    expect(outcome['isAccepted']).toBe(false)
+    expect(refusalOf(outcome)['reason']).toBe('notImplemented')
+    expect(outcome).not.toHaveProperty('pendingQuestion')
   })
 })
 
-// see AM-29, AV-4, AG-12
+// Spec: AM-29, AV-4, AG-12
 describe('AM-29 / AV-4: while the person is busy the question is not put, and the refusal is a value', () => {
   const busy: readonly [string, Flags][] = [
-    ['questionAsked', { isQuestionAsked: true }],
-    ['gestureInFlight', { isGestureInFlight: true }],
-    ['editingInPlace', { isEditingInPlace: true }],
+    ['questionInProgress', { isQuestionAsked: true }],
+    ['dragInProgress', { isGestureInFlight: true }],
+    ['inPlaceEditInProgress', { isEditingInPlace: true }],
   ]
 
   it.each(busy)('AV-4: %s -> refused with that reason and askToOpenFile is not called', async (reason, flags) => {
     const { api, asked } = benchWith(flags, true)
     const outcome = await requestOpenFile(api)
-    expect(outcome['ok']).toBe(false)
+    expect(outcome['isAccepted']).toBe(false)
     expect(refusalOf(outcome)['reason']).toBe(reason)
-    expect(outcome).not.toHaveProperty('asked')
+    expect(outcome).not.toHaveProperty('pendingQuestion')
     expect(asked.count).toBe(0)
   })
 
   it('AV-4: when the person is free again the same page asks', async () => {
     const flags: Flags = { isQuestionAsked: true }
     const { api, asked } = benchWith(flags, true)
-    expect((await requestOpenFile(api))['ok']).toBe(false)
+    expect((await requestOpenFile(api))['isAccepted']).toBe(false)
     flags.isQuestionAsked = false
-    expect(await requestOpenFile(api)).toMatchObject({ ok: true, asked: 'QN-17' })
+    expect(await requestOpenFile(api)).toMatchObject({ isAccepted: true, pendingQuestion: 'aiOpenFileQuestion' })
     expect(asked.count).toBe(1)
   })
 })
 
-// see AG-12, AM-29, T-107
+// Spec: AG-12, AM-29, T-107
 describe('AG-12 (4): the MCP tool list carries requestOpenFile and the save keys', () => {
   const tools = mcpToolList() as readonly { name: string; inputSchema: Json }[]
   const toolNamed = (name: string): { name: string; inputSchema: Json } => {
@@ -215,11 +214,11 @@ describe('AG-12 (4): the MCP tool list carries requestOpenFile and the save keys
   })
 
   it.each(['exportJson', 'exportMspdi', 'exportSvg', 'exportPng', 'exportEmbeddedHtml'])(
-    'AM-11..AM-15: %s takes fileName (string) and overwrite (boolean)',
+    'AM-11..AM-15: %s takes fileName (string) and canOverwrite (boolean)',
     (name) => {
       const properties = propertiesOf(name)
       expect((properties['fileName'] as Json | undefined)?.['type']).toBe('string')
-      expect((properties['overwrite'] as Json | undefined)?.['type']).toBe('boolean')
+      expect((properties['canOverwrite'] as Json | undefined)?.['type']).toBe('boolean')
     },
   )
 
@@ -228,7 +227,7 @@ describe('AG-12 (4): the MCP tool list carries requestOpenFile and the save keys
   })
 })
 
-// see AM-29, QN-17, AV-15
+// Spec: AM-29, QN-17, AV-15
 describe('the specification rows that name the question (AM-29, AV-15, QN-17)', () => {
   it('AM-29 is a table T-107 row for requestOpenFile that returns AV-15 and cites QN-17 and AG-12', () => {
     const row = lineOf('AM-29')

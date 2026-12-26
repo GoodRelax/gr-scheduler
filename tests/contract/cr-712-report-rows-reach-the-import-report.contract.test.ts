@@ -1,6 +1,6 @@
 // CR-712 wave 2 spec-only cases: a report row raised inside one reading reaches U-62 as a count, not as a notice.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -13,32 +13,34 @@ import {
   type SessionEffect,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { readStateMachineView } from './state-machine-manuscript'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
+// Spec: IMPS-1133
 const FR_076_REPORT_ROWS_GO_TO_U_62 =
-  '表示の仕方が「`U-62` に並べる」の理由は、1 回の読込（開く・開き直す・合流させる・重ねる、起動時に渡された文書を読む 表 T-024a の `OP-14` を含む）の中で上がったら、通知の欄に立てず、読込が着地したときに `_assets/tbl-glossary.md` の `U-62` に 1 行として並べること（MUST）'
+  '表示の仕方が「`U-62` に並べる」の理由が 1 回のインポート（開く・開き直す・合流させる・重ねる、起動時に渡された文書を読む 表 T-024a の `OP-14` を含む）の中で上がったとき、`GRS` は理由を通知の欄に立てないこと。インポートが着地したとき、`GRS` はインポートの中で上がった「`U-62` に並べる」の理由を `_assets/tbl-glossary.md` の `U-62` に 1 行として並べること。'
 const FR_076_OUTSIDE_A_READING_IT_IS_A_NOTICE =
-  '読込の外で上がったら、「出す」と同じ 1 枚の通知とする —— 暦を変えて完了率を数え直したとき（`RS-52`、`FR-012`）がその場合である'
-const U_62_WHAT_IT_IS = '1 回の読込（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面。'
+  '表示の仕方が「`U-62` に並べる」の理由がインポートの外で上がったとき、`GRS` は「出す」と同じ 1 枚の通知を立てること（例: 暦を変えて完了率を数え直したとき（`RS-52`、`FR-012`））。'
+const U_62_WHAT_IT_IS = '1 回のインポート（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面。'
 const U_62_A_COUNT_ROW =
   '件数を持つ理由（`RS-14`・`RS-16`・`RS-51`・`RS-52`・`RS-60`・`RS-71`・`RS-72`）は、その理由の語と件数と次の一手を 1 行に並べる。'
 const U_62_A_NAME_TASK_GROUP = '名前を持つ理由（`RS-50`・`RS-73`）は、その理由の語の下に名前を並べる。'
 const U_62_ONCE_ON_LANDING =
-  '読込が着地したときに 1 度だけ立てる —— 途中で上がった理由は着地まで運び、着地しなかった読込（取りやめ・拒否）の理由は捨てる。'
+  'インポートが着地したときに 1 度だけ立てる —— 途中で上がった理由は着地まで運び、着地しなかったインポート（取りやめ・拒否）の理由は捨てる。'
 const U_62_NO_ZERO_COUNT = '件数が 0 の理由を並べてはならない（MUST NOT、`MG-14`）'
-const MG_14_COUNTS_IN_U_62 = '前の 2 つも、件数を添えて `U-62` に 1 行ずつ並べる（表 T-233 の表示の仕方）'
+const MG_14_COUNTS_IN_U_62 = '`GRS` は、`RS-71` と `RS-72` も、件数を添えて `U-62` に 1 行ずつ並べること（表 T-233 の表示の仕方）'
 const MG_14_OLD_PLACE = '件数を添えて通知の欄（`_assets/tbl-glossary.md` の 表 T-103 の `U-57`）に告げる'
-const EP_22_ONE_READING = '1 回の読込の結果を告げる面（`FR-023`・`FR-076`）'
+const EP_22_ONE_READING = '1 回のインポートの結果を告げる面（`FR-023`・`FR-076`）'
 
 interface ReasonEntry {
   readonly id: string
   readonly scene: { readonly ja: string }
 }
 
-const ROSTER = JSON.parse(readFileSync(join(SPEC, '_source', 'notice-reasons.json'), 'utf8')) as {
+const ROSTER = JSON.parse(readRepoFile(join(SPEC, '_source', 'notice-reasons.json'), 'utf8')) as {
   readonly reasons: readonly ReasonEntry[]
 }
 
@@ -52,7 +54,7 @@ interface Region {
   readonly events: readonly { readonly key: string; readonly carries: readonly { readonly name: string }[] }[]
 }
 
-const MACHINES = JSON.parse(readFileSync(join(SPEC, '_source', 'state-machines.json'), 'utf8')) as {
+const MACHINES = readStateMachineView() as {
   readonly regions: readonly Region[]
 }
 
@@ -72,8 +74,8 @@ const QUESTION = { manner: 'NT-7', question: 'QN-5', items: [] } as const
 
 const INCOMING = { fileName: 'incoming.json', byteLength: 2, documentTitle: null } as const
 
-// see T-290
-// WHY: the file dialog; a dropped file skips U-56 (OP-19), so a merge opens through IC-1.
+// Spec: T-290
+// Why: the file dialog; a dropped file skips U-56 (OP-19), so a merge opens through IC-1.
 const MERGING: readonly SessionEvent[] = [
   { type: 'documentOpenAsked', openRoute: 'chooser' },
   { type: 'documentFileRead', question: QUESTION, incomingFile: INCOMING },
@@ -82,7 +84,7 @@ const MERGING: readonly SessionEvent[] = [
 
 const COUNTED = [{ reason: 'RS-51', count: 2 }]
 
-// WHY: reportedCounts is new in CR-712 and the generated event may not hold it yet; the cast keeps a missing name a red case.
+// Why: reportedCounts is new in CR-712 and the generated event may not hold it yet; the cast keeps a missing name a red case.
 /** @purity pure */
 function landed(reportedCounts: unknown): SessionEvent {
   return {

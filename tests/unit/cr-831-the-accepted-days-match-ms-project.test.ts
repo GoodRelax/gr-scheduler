@@ -39,7 +39,7 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, unknown>
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const t214Row = (id: string): string => {
   const found = specTable('T-214').rows.find((one) => one.id === id)
@@ -60,14 +60,14 @@ const MAX_YEAR = Number(MAX_DAY.slice(0, 4))
 
 const DAY_BEFORE_MIN = `${MIN_YEAR - 1}-12-31`
 const DAY_AFTER_MAX = `${MAX_YEAR + 1}-01-01`
-// WHY: a two-digit year padded to four digits names year 75, never 1975.
+// Why: a two-digit year padded to four digits names year 75, never 1975.
 const PADDED_TWO_DIGIT_YEAR = '0075-03-03T08:00:00'
 
 const S_119_EXPORT_NOTE =
-  '⭐ 書き出しは範囲を確かめ直さない —— どの入口（画面の入力・ファイルを開く・`Agent API`）も範囲の外の日付を文書に入れないので、書き出す日付は範囲に収まっている'
+  '⭐ エクスポートは範囲を確かめ直さない —— どの入口（画面の入力・ファイルを開く・`Agent API`）も範囲の外の日付を文書に入れないので、エクスポートする日付は範囲に収まっている'
 const IV_14 = '日付と日時の列が、日時として読め（時刻は 1 分の単位）、受け入れる日付の範囲に収まること。'
-const JUDGED_AFTER_EACH_OPERATION = '⭐ 本表の行は、操作が終わった文書について判ずること（MUST）'
-const FR_023_RANGE = '受け入れる日付の範囲を表 T-214 に従って持つこと（MUST）。'
+const JUDGED_AFTER_EACH_OPERATION = '`GRS` は、表 T-220 の行を、操作が終わった文書について判ずること。'
+const FR_023_RANGE = '`GRS` は、受け入れる日付の範囲を表 T-214 に従って持つこと。'
 
 describe('CR-831 the manuscript as these cases read it', () => {
   it('T-214: S-119 importMinDate is 1984-01-01 and S-120 importMaxDate is 2149-12-31', () => {
@@ -113,6 +113,7 @@ const openedJson = (parts: DocumentParts): Document => {
 const oneTask = (start: string, finish: string): DocumentParts => ({ tasks: [taskRow(1, { start, finish })] })
 
 describe('FR-023 / IV-14: a GRS JSON is opened only with Task dates inside T-214', () => {
+  // Spec: IMPS-932
   it(`a Task start on ${DAY_BEFORE_MIN} is refused under IV-14, naming the start column`, () => {
     const verdict = verdictOf(openedJson(oneTask(`${DAY_BEFORE_MIN}T${S_482}`, april(10, S_483))))
     expect(verdict.ok).toBe(false)
@@ -153,7 +154,7 @@ const openedMspdi = (start: string, finish: string): MspdiOutcome => {
   return { stage: 'validation', verdict: verdictOf(read.document) }
 }
 
-// WHY: the spec does not pin which MSPDI stage refuses (codec or the shared validation); FR-023 forbids only
+// Why: the spec does not pin which MSPDI stage refuses (codec or the shared validation); FR-023 forbids only
 // a silent intake, so a codec refusal or an IV-14 refusal naming the column both pass.
 const expectMspdiRefused = (outcome: MspdiOutcome, column: string): void => {
   if (outcome.stage === 'codec') {
@@ -194,7 +195,7 @@ const base = (): Document => asDocument({ tasks: [taskRow(1), taskRow(2)] })
 const run = (command: DocumentCommand): EditResult => editDocument(base(), command, LIMITS, 'Task group')
 
 const iv14RowsAfter = (document: Document): readonly string[] =>
-  scheduleViolations(document.schedule, document.documentSettings as DocumentSettings)
+  scheduleViolations(document.scheduleData, document.documentSettings as DocumentSettings)
     .filter((one) => one.row === 'IV-14')
     .map((one) => `${one.at}: ${one.what}`)
 
@@ -204,33 +205,43 @@ interface CommandCase {
 }
 
 const CASES: readonly CommandCase[] = [
-  { name: 'setStatusDate', at: (when) => ({ kind: 'setStatusDate', statusDate: when }) },
+  { name: 'setStatusDate', at: (when) => ({ type: 'editProject', set: { statusDate: when } }) },
   {
     name: 'createCommentBox (anchor.date)',
-    at: (when) => ({ kind: 'createCommentBox', commentBoxId: COMMENT_BOX_ID, anchor: { date: when, taskGroupId: rowIdOf(0) } }),
+    at: (when) => ({
+      type: 'createCommentBox',
+      commentBoxId: COMMENT_BOX_ID,
+      leaderTarget: { type: 'freePoint', dateTime: when, taskGroupId: rowIdOf(0), taskGroupTopOffsetPercent: 50 },
+    }),
   },
   {
     name: 'createHighlightBox (range.start)',
     at: (when) => ({
-      kind: 'createHighlightBox',
+      type: 'createHighlightBox',
       highlightBoxId: HIGHLIGHT_BOX_ID,
-      range: { start: when, finish: april(20, '00:00:00'), topTaskGroupId: rowIdOf(0), bottomTaskGroupId: rowIdOf(1) },
+      firstDay: when.slice(0, 10),
+      lastDay: april(20, '00:00:00').slice(0, 10),
+      firstTaskGroupId: rowIdOf(0),
+      lastTaskGroupId: rowIdOf(1),
     }),
   },
   {
     name: 'createHighlightBox (range.finish)',
     at: (when) => ({
-      kind: 'createHighlightBox',
+      type: 'createHighlightBox',
       highlightBoxId: HIGHLIGHT_BOX_ID,
-      range: { start: april(1, '00:00:00'), finish: when, topTaskGroupId: rowIdOf(0), bottomTaskGroupId: rowIdOf(1) },
+      firstDay: april(1, '00:00:00').slice(0, 10),
+      lastDay: when.slice(0, 10),
+      firstTaskGroupId: rowIdOf(0),
+      lastTaskGroupId: rowIdOf(1),
     }),
   },
-  { name: 'setTaskPlanDates (start)', at: (when) => ({ kind: 'setTaskPlanDates', taskUid: 1, start: when, finish: april(10, S_483) }) },
-  { name: 'setTaskPlanDates (finish)', at: (when) => ({ kind: 'setTaskPlanDates', taskUid: 1, start: april(6, S_482), finish: when }) },
-  { name: 'setTaskDeadline', at: (when) => ({ kind: 'setTaskDeadline', taskUid: 1, deadline: when }) },
+  { name: 'setTaskPlanDates (start)', at: (when) => ({ type: 'editTask', taskUid: 1, set: { start: when, finish: april(10, S_483) } }) },
+  { name: 'setTaskPlanDates (finish)', at: (when) => ({ type: 'editTask', taskUid: 1, set: { start: april(6, S_482), finish: when } }) },
+  { name: 'setTaskDeadline', at: (when) => ({ type: 'editTask', taskUid: 1, set: { deadline: when } }) },
 ]
 
-// WHY: the plan-date cases need finish >= start (IV-10), so each case writes only the side it names;
+// Why: the plan-date cases need finish >= start (IV-10), so each case writes only the side it names;
 // a start on the last day or a finish on the first would break IV-10 for a reason that is not IV-14.
 const ACCEPTED: Readonly<Record<string, readonly string[]>> = {
   'setTaskPlanDates (start)': [`${MIN_DAY}T${S_482}`],
@@ -240,7 +251,7 @@ const ACCEPTED: Readonly<Record<string, readonly string[]>> = {
 }
 const acceptedOf = (name: string): readonly string[] => ACCEPTED[name] ?? [`${MIN_DAY}T00:00:00`, `${MAX_DAY}T23:59:00`]
 
-// WHY: likewise a refused day that is not IV-14's subject would pass for the wrong reason, so the
+// Why: likewise a refused day that is not IV-14's subject would pass for the wrong reason, so the
 // "after" day goes to the finish side and the "before" day to the start side of a two-sided command.
 const REFUSED: Readonly<Record<string, readonly string[]>> = {
   'setTaskPlanDates (start)': [`${DAY_BEFORE_MIN}T${S_482}`, PADDED_TWO_DIGIT_YEAR],

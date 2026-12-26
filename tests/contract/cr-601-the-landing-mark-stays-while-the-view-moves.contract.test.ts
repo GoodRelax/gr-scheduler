@@ -1,6 +1,6 @@
 // CR-601 spec-only cases: which inputs keep the landing mark while the view moves, and which clear it.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -16,10 +16,12 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const rowCells = (table: string, id: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -44,25 +46,25 @@ const numberIn = (cell: string): number => {
 }
 
 const STATE_MACHINES = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
 )
 
 const EL_17 = rowCells('T-303', 'EL-17')
 const UN_8 = rowCells('T-027', 'UN-8')
 
-const EL_17_CLEAR = '印が出ているあいだに、人が次のどれかを行ったら、印を消すこと（MUST）: 押下（どのボタンでも、画面のどこでも）、キーの押下。'
+const EL_17_CLEAR = '送った先の印が出ている間、人が押下（どのボタンでも、画面のどこでも）かキーの押下を行い、その押下が、見る位置と倍率だけを動かす操作・修飾キーだけの押下・`EL-18` の押下のどれでもないとき、`GRS` は、印を消すこと。'
 const EL_17_VIEW_ONLY =
-  '⭐ ただし、見る位置と倍率だけを動かす操作 —— 表 T-027 の `UN-8`（ズーム・スクロール・パン）と、表示の倍率（`FR-039`）の操作 —— では消さないこと（MUST）'
+  '`GRS` は、見る位置と倍率だけを動かす操作 —— 表 T-027 の `UN-8`（ズーム・スクロール・パン）と、表示の倍率（`FR-039`）の操作 —— では印を消さないこと。'
 const EL_17_WHEEL =
-  'ホイール（表 T-023 の `MK-1` 〜 `MK-5`、面やパネルの上でその中を送るものを含め、ホイールはどれも消さない）'
+  'ホイール（表 T-023 の `MK-1` 〜 `MK-5`、面やパネルの上で面やパネルの中を送るものを含め、ホイールはどれも消さない）'
 const EL_17_PAN = 'パン（表 T-023a の `PTD-1`）の押下'
 const EL_17_SCROLLBAR = 'スクロールバー（表 T-031 の `SC-4`）の押下'
 const EL_17_ENTRIES = '`_assets/tbl-glossary.md` の 表 T-109 の `IC-12` 〜 `IC-15` ・ `IC-104` ・ `IC-105` の入口の押下'
 const EL_17_KEYS = '表 T-036 の `SK-16` ・ `SK-16a` ・ `SK-16b` ・ `SK-16c` ・ `SK-22` ・ `SK-23` のキー'
-const EL_17_MODIFIERS = '修飾キー（`Ctrl` ・ `Shift` ・ `Alt` ・ `Meta`）だけの押下でも消さないこと（MUST）'
-const EL_17_FIT = '⚠️ 全体を収める（`FR-055`、表 T-036 の `SK-18`、表 T-109 の `IC-10`）では消す'
-const EL_17_STAR = '⭐ 押して離したのが続きの印なら、押下で古い印を消し、離したときに新しい印を付ける。'
-const EL_17_MOVE = '⚠️ ポインタを動かすだけでは消さない'
+const EL_17_MODIFIERS = '`GRS` は、修飾キー（`Ctrl` ・ `Shift` ・ `Alt` ・ `Meta`）だけの押下でも印を消さないこと。'
+const EL_17_FIT = '全体表示（`FR-055`、表 T-036 の `SK-18`、表 T-109 の `IC-10`）を受けたとき、`GRS` は、印を消すこと。'
+const EL_17_STAR = '続きマークを押して離したとき、`GRS` は、押下で古い印を消し、離したときに新しい印を付けること。'
+const EL_17_MOVE = '`GRS` は、ポインターを動かすだけでは印を消さないこと。'
 const UN_8_VIEW = 'ズーム・スクロール・パン'
 const T_280_SOURCE =
   '入力（印が出ているあいだの押下・キーの押下。見る位置と倍率だけを動かす操作と修飾キーだけの押下（EL-17 の ⭐）、印を付けた押下の 2 回目（EL-18）を除く）: `EL-17`'
@@ -94,12 +96,12 @@ const T201 = (id: string): number => numberIn(cellOf('T-201', id, '既定値'))
 const T206 = (id: string): number => numberIn(cellOf('T-206', id, '既定'))
 const S_159_LIGHT = cellOf('T-236', 'S-159', '明るいテーマ').replace(/`/g, '').trim().toLowerCase()
 
-// see FR-039, T-252
+// Spec: FR-039, T-252
 const ratioAt = (displayScale: number): number => (T206('S-236') * displayScale) / 100
-// see SL-8, EL-16, S-447
+// Spec: SL-8, EL-16, S-447
 const EMPHASIZED_WIDTH = (displayScale: number): number => T201('S-18') * ratioAt(displayScale) + T206('S-447')
 
-// WHY: the SVG prints two decimals.
+// Why: the SVG prints two decimals.
 const SVG_EPS = 0.006
 
 interface Pt {
@@ -132,7 +134,7 @@ const attrOf = (attrs: string, name: string): string | null => {
   return found === null ? null : found[1]!
 }
 
-// see T-020
+// Spec: T-020
 const elementsOf = (svg: string): readonly Element[] => {
   const out: Element[] = []
   const groups: (string | null)[] = []
@@ -167,7 +169,7 @@ const samePath = (actual: readonly Pt[], expected: readonly Pt[]): boolean =>
 
 const strokeOf = (one: Element): string => (attrOf(one.attrs, 'stroke') ?? '').toLowerCase()
 
-// see EL-16, SL-8
+// Spec: EL-16, SL-8
 const emphasizedLines = (svg: string, displayScale: number): readonly Element[] =>
   elementsOf(svg).filter(
     (one) =>
@@ -176,44 +178,44 @@ const emphasizedLines = (svg: string, displayScale: number): readonly Element[] 
       Math.abs(Number(attrOf(one.attrs, 'stroke-width')) - EMPHASIZED_WIDTH(displayScale)) <= SVG_EPS,
   )
 
-// see EL-16, ZO-10
+// Spec: EL-16, ZO-10
 const outlinesOf = (svg: string): readonly Element[] =>
   elementsOf(svg).filter(
     (one) => one.zo === 'ZO-10' && strokeOf(one) === S_159_LIGHT && attrOf(one.attrs, 'stroke-dasharray') === null,
   )
 
-const MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 type Loose = Record<string, unknown>
 
-// see T-023
+// Spec: T-023
 const wheelModifiersOf = (id: string): InputModifiers => {
   const said = cellOf('T-023', id, '操作')
   if (!said.includes('ホイール')) throw new Error(`table T-023 row ${id} is not a wheel row`)
-  return { ctrl: /\bCtrl\b/.test(said), shift: /\bShift\b/.test(said), alt: /\bAlt\b/.test(said), meta: false }
+  return { isCtrlPressed: /\bCtrl\b/.test(said), isShiftPressed: /\bShift\b/.test(said), isAltPressed: /\bAlt\b/.test(said), isMetaPressed: false }
 }
 const WHEEL_ROWS = ['MK-1', 'MK-2', 'MK-3', 'MK-4', 'MK-5'] as const
 
-// see T-036
+// Spec: T-036
 const keyOf = (id: string): KeyInput => {
   const first = (specTable('T-036').rows.find((row) => row.id === id)?.by['割当'] ?? '').split('／')[0] ?? ''
   const parts = [...first.matchAll(/`([^`]+)`/g)].map((span) => span[1] as string)
   const last = parts[parts.length - 1]
   if (last === undefined) throw new Error(`table T-036 row ${id} states no assignment`)
   const named = (name: string): boolean => parts.slice(0, -1).includes(name)
-  return { kind: 'key', key: last, modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: false } }
+  return { kind: 'key', key: last, modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: false } }
 }
 const VIEW_KEY_ROWS = ['SK-16', 'SK-16a', 'SK-16b', 'SK-16c', 'SK-22', 'SK-23'] as const
 
 const MODIFIER_KEYS: readonly (readonly [string, Partial<InputModifiers>])[] = [
-  ['Control', { ctrl: true }],
-  ['Shift', { shift: true }],
-  ['Alt', { alt: true }],
-  ['Meta', { meta: true }],
+  ['Control', { isCtrlPressed: true }],
+  ['Shift', { isShiftPressed: true }],
+  ['Alt', { isAltPressed: true }],
+  ['Meta', { isMetaPressed: true }],
 ]
 
 const modifierKey = (key: string, held: Partial<InputModifiers>): KeyInput => ({
@@ -269,79 +271,45 @@ const TASK_GROUP_Z = uuid(9)
 
 const shellTask = (uid: number, start: string, finish: string, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid - 1,
   name: `Task${uid}`,
   start: `${start}T08:00:00`,
   finish: `${finish}T17:00:00`,
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
-  carryElements: [],
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
-const shellDocument = (rows: readonly string[], tasks: readonly (readonly [Loose, string])[]): Document =>
-  ({
+const shellDocument = (rows: readonly string[], tasks: readonly (readonly [Loose, string])[]): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 1000, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: tasks.map(([task]) => task),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((id, index) => ({
-        id,
-        parentId: null,
-        name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map(([task, taskGroupId]) => ({ taskUid: task['uid'], taskGroupId })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: tasks.map(([task, taskGroupId]) => ({ ...task, grs: { style: blankTaskStyle(false), taskGroupId } })),
+      taskGroups: rows.map((id, index) => ({ id, name: `Row${index + 1}`, siblingIndex: index, showMode: 'automatic' })),
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      pinnedTaskGroupIds: [],
-      scrollDate: '2026-03-30',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: rows[0]!,
-      scrollTaskGroupFraction: 0,
-      zoomX: 1,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-03-30',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: rows[0]!,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: SETTINGS_CONSTANTS.pxPerDayAt1x,
+      verticalZoom: { ratio: 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+  } as unknown as Document
+}
 
-// see EL-4
+// Spec: EL-4
 const PLAIN = (): Document =>
   shellDocument(
     [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_Z],
@@ -351,7 +319,7 @@ const PLAIN = (): Document =>
     ],
   )
 
-// WHY: task groups enough below the two ends that the vertical grip has somewhere to go.
+// Why: task groups enough below the two ends that the vertical grip has somewhere to go.
 const TALL = (): Document =>
   shellDocument(
     [TASK_GROUP_A, TASK_GROUP_B, ...Array.from({ length: 40 }, (_unused, at) => uuid(100 + at))],
@@ -361,7 +329,7 @@ const TALL = (): Document =>
     ],
   )
 
-// WHY: the second line leaves the first landing's far end for a far end of its own, so its mark stands beside the landing.
+// Why: the second line leaves the first landing's far end for a far end of its own, so its mark stands beside the landing.
 const CHAIN = (): Document =>
   shellDocument(
     [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_Z],
@@ -399,7 +367,7 @@ const shellOf = (document: Document): Shell => {
     readFieldCommit: () => null,
     readScreenPartAt: (): ScreenPart | null => aimed,
   }
-  const loop = frameLoop({ showSvg: (svg: string) => void (shown = svg) } as never, document, SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => void (shown = svg)) } as never, document, SCREEN, { surface, language: 'en' })
   drain()
   const frame = () => {
     const now = loop.current()
@@ -444,9 +412,9 @@ const clickAt = (shell: Shell, at: Pt, button: PointerInput['button'] = 'left'):
   shell.send(pointerAt('up', at, button))
 }
 
-const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings.displayScale ?? 100)
+const displayScaleOf = (shell: Shell): number => Number(shell.loop.document().documentSettings?.displayScaleRatio ?? 1) * 100
 
-// see EL-16
+// Spec: EL-16
 const isLandingShown = (shell: Shell): boolean => emphasizedLines(shell.svg(), displayScaleOf(shell)).length > 0
 
 const emptyPlace = (shell: Shell): Pt => {
@@ -459,13 +427,10 @@ const middleOf = (area: Rect): Pt => ({ x: area.x + area.width / 2, y: area.y + 
 const viewOf = (shell: Shell): string => {
   const settings = shell.loop.document().documentSettings as unknown as Loose
   return JSON.stringify([
-    settings['scrollDate'],
-    settings['scrollDateFraction'],
-    settings['scrollTaskGroupId'],
-    settings['scrollTaskGroupFraction'],
-    settings['zoomX'],
-    settings['zoomY'],
-    settings['displayScale'],
+    settings['scrollPosition'],
+    settings['dayWidthPx'],
+    settings['verticalZoom'],
+    settings['displayScaleRatio'],
   ])
 }
 
@@ -504,7 +469,7 @@ const isInTaskGroupArea = (shell: Shell, uid: number): boolean => {
   )
 }
 
-// WHY: an end the view has moved off is not outlined, so the outline is asked of an end inside the Task Group Area only.
+// Why: an end the view has moved off is not outlined, so the outline is asked of an end inside the Task Group Lanes only.
 const keepsIt = (shell: Shell, clause: string): void => {
   expect(isLandingShown(shell), `${clause} (the emphasized line stays)`).toBe(true)
   if (isInTaskGroupArea(shell, 1) || isInTaskGroupArea(shell, 2)) {
@@ -521,23 +486,23 @@ describe(`(a) the shell -- EL-17: ${EL_17_VIEW_ONLY}`, () => {
 
   it(`${EL_17_WHEEL} -- a wheel with Alt and Ctrl together (no row of T-023) keeps it`, () => {
     const shell = landedShell()
-    shell.send(wheelAt(middleOf(shell.taskGroupArea()), { ...MODS, ctrl: true, alt: true }))
+    shell.send(wheelAt(middleOf(shell.taskGroupArea()), { ...MODS, isCtrlPressed: true, isAltPressed: true }))
     keepsIt(shell, EL_17_WHEEL)
   })
 
   it(`${EL_17_WHEEL} -- a wheel over the search panel keeps it`, () => {
     const shell = landedShell()
-    // STEP: open the panel by its key, then land again (that key cleared the first landing)
+    // Step: open the panel by its key, then land again (that key cleared the first landing)
     shell.send(keyOf('SK-24'))
     clickAt(shell, markOf(shell, 1, 2))
     expect(isLandingShown(shell), 'premise: the landing is shown with the panel open').toBe(true)
-    shell.aim(partOf('Search Panel', null))
+    shell.aim(partOf('Search Window', null))
     shell.send(wheelAt(middleOf(shell.taskGroupArea()), MODS))
     shell.aim(null)
     keepsIt(shell, EL_17_WHEEL)
   })
 
-  it(`${EL_17_PAN} -- a middle press and drag on the Task Group Area keeps it`, () => {
+  it(`${EL_17_PAN} -- a middle press and drag on the Task Group Lanes keeps it`, () => {
     const shell = landedShell()
     const before = viewOf(shell)
     dragFrom(shell, emptyPlace(shell), { x: -120, y: 0 }, 'middle')
@@ -545,10 +510,10 @@ describe(`(a) the shell -- EL-17: ${EL_17_VIEW_ONLY}`, () => {
     keepsIt(shell, EL_17_PAN)
   })
 
-  it(`${EL_17_PAN} -- a Ctrl+left press and drag on an empty place of the Task Group Area keeps it`, () => {
+  it(`${EL_17_PAN} -- a Ctrl+left press and drag on an empty place of the Task Group Lanes keeps it`, () => {
     const shell = landedShell()
     const before = viewOf(shell)
-    dragFrom(shell, emptyPlace(shell), { x: -120, y: 0 }, 'left', { ctrl: true })
+    dragFrom(shell, emptyPlace(shell), { x: -120, y: 0 }, 'left', { isCtrlPressed: true })
     expect(viewOf(shell), 'premise: the pan moved the view').not.toBe(before)
     keepsIt(shell, EL_17_PAN)
   })
@@ -622,9 +587,9 @@ describe(`(b) the shell -- EL-17: ${EL_17_CLEAR}`, () => {
 
   it(`${EL_17_CLEAR} -- a modifier held, then a key with no assignment, clears it`, () => {
     const shell = landedShell()
-    shell.send(modifierKey('Control', { ctrl: true }))
+    shell.send(modifierKey('Control', { isCtrlPressed: true }))
     expect(isLandingShown(shell), 'premise: the modifier alone kept it').toBe(true)
-    shell.send({ kind: 'key', key: 'Q', modifiers: { ...MODS, ctrl: true } })
+    shell.send({ kind: 'key', key: 'Q', modifiers: { ...MODS, isCtrlPressed: true } })
     expect(isLandingShown(shell), EL_17_CLEAR).toBe(false)
   })
 
@@ -653,7 +618,7 @@ describe(`(c) the shell -- ${EL_17_STAR}`, () => {
   it('after scrolling and zooming with the mark kept, one click on another line\'s mark moves the mark to that line', () => {
     const shell = landedShell(CHAIN())
     const before = viewOf(shell)
-    // STEP: scroll sideways and zoom both axes with the mark kept
+    // Step: scroll sideways and zoom both axes with the mark kept
     shell.send(wheelAt(middleOf(shell.taskGroupArea()), wheelModifiersOf('MK-5')))
     shell.send(wheelAt(middleOf(shell.taskGroupArea()), wheelModifiersOf('MK-2')))
     expect(viewOf(shell), 'premise: the view moved').not.toBe(before)
@@ -662,7 +627,7 @@ describe(`(c) the shell -- ${EL_17_STAR}`, () => {
       emphasizedLines(shell.svg(), displayScaleOf(shell)).some((one) => samePath(pointsAttr(one.attrs), routeOf(shell, 1, 2))),
       'premise: 1 -> 2 is the landed line',
     ).toBe(true)
-    // STEP: one click on the mark of 2 -> 3
+    // Step: one click on the mark of 2 -> 3
     clickAt(shell, markOf(shell, 2, 3))
     const emphasized = emphasizedLines(shell.svg(), displayScaleOf(shell))
     expect(emphasized.length, EL_17_STAR).toBe(1)
@@ -673,7 +638,7 @@ describe(`(c) the shell -- ${EL_17_STAR}`, () => {
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const REGIONS = regionsFromScreen(
   ENVIRONMENT as unknown as Parameters<typeof regionsFromScreen>[0],
-  SETTINGS_DEFAULTS as unknown as Parameters<typeof regionsFromScreen>[1],
+  SETTINGS_DEFAULTS as unknown as Parameters<typeof regionsFromScreen>[1], 0,
 ) as ScreenRegions
 const IN_TASK_GROUP_AREA = middleOf((REGIONS as unknown as { readonly taskGroupArea: Rect }).taskGroupArea)
 
@@ -700,7 +665,7 @@ describe('(d) the translator seam -- isLandingMarkKeptBy', () => {
   it.each([
     ['Enter', { kind: 'key', key: 'Enter', modifiers: MODS } as KeyInput],
     ['F (SK-18)', keyOf('SK-18')],
-    ['Ctrl + Q (no assignment)', { kind: 'key', key: 'Q', modifiers: { ...MODS, ctrl: true } } as KeyInput],
+    ['Ctrl + Q (no assignment)', { kind: 'key', key: 'Q', modifiers: { ...MODS, isCtrlPressed: true } } as KeyInput],
     ['+ with no modifier (no assignment)', { kind: 'key', key: '+', modifiers: MODS } as KeyInput],
   ] as const)(`${EL_17_CLEAR} -- the key %s is not kept`, (_name, input) => {
     expect(kept(input), EL_17_CLEAR).toBe(false)
@@ -711,11 +676,11 @@ describe('(d) the translator seam -- isLandingMarkKeptBy', () => {
   })
 
   it(`${EL_17_PAN} -- a Ctrl-only left press read as PTD-1 is kept`, () => {
-    expect(kept(down('left', { ctrl: true }), pressOf(null, 'PTD-1')), EL_17_PAN).toBe(true)
+    expect(kept(down('left', { isCtrlPressed: true }), pressOf(null, 'PTD-1')), EL_17_PAN).toBe(true)
   })
 
   it(`${EL_17_CLEAR} -- a Ctrl-only left press on a selected Task body (PTD-7) is not kept`, () => {
-    expect(kept(down('left', { ctrl: true }), pressOf(null, 'PTD-7')), EL_17_CLEAR).toBe(false)
+    expect(kept(down('left', { isCtrlPressed: true }), pressOf(null, 'PTD-7')), EL_17_CLEAR).toBe(false)
   })
 
   it.each(['horizontal', 'vertical'] as const)(`${EL_17_SCROLLBAR} -- a press on the %s scrollbar is kept`, (axis) => {

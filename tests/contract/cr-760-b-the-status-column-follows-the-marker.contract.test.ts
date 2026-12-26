@@ -1,4 +1,4 @@
-// CR-760 spec-only cases: the Search Panel's status column (SQ-5) shows the progress marker -- late without the diagnosis, DG-1 .. DG-3 while it is shown -- and sorts by SV-8
+// CR-760 spec-only cases: the Search Window's status column (SQ-5) shows the progress marker -- late without the diagnosis, DG-1 .. DG-3 while it is shown -- and sorts by SV-8
 
 import { describe, expect, it } from 'vitest'
 
@@ -131,7 +131,7 @@ describe(`T-331 SQ-5 -- ${SQ_5_WHILE_SHOWN}`, () => {
     expect(read.rows.find((one) => one.uid === 12)?.glyph).toBe('DG-3')
   })
 
-  // WHY: CR-781 -- IC-107 again with the report open closes only the window (FR-130); the diagnosis ends with IC-40 (RW-1).
+  // Spec: IC-107, FR-130, IC-40, RW-1
   it('ending the diagnosis (IC-40) brings back the values without it', async () => {
     const stage = await opened('ja', true)
     await stage.press('IC-40')

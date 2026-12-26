@@ -1,6 +1,7 @@
 // Contract test: table T-284 (the one-step shape every region shares) and table T-285 (adding a region).
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { basename, join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -13,12 +14,13 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { assertNever, NO_EFFECTS, unchanged } from '../../src/use-case/advance-screen-session/session-step'
 import { bare, specTable, unbroken } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
 
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
 const T284_LEAD =
   '全領域が共有する 1 段の形の約束を 表 T-284 に示す。領域のユニットと公開エントリは、本表の名前と約束に従うこと（MUST）'
-const T285_LEAD = '状態機械に領域を 1 つ足す手順を 表 T-285 に示す。領域を足すときは、本表の段の順に従うこと（MUST）'
+const T285_LEAD = 'ステートマシンに領域を 1 つ足す手順を 表 T-285 に示す。領域を足すときは、本表の段の順に従うこと（MUST）'
 
 type Loose = Record<string, unknown>
 type Region = {
@@ -32,9 +34,9 @@ type Region = {
   }[]
 }
 
-// see SD-5
+// Spec: SD-5
 const REGIONS = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8')) as {
+  readStateMachineView() as {
     readonly regions: readonly Region[]
   }
 ).regions.filter((r) => r.holds !== 'documentData')
@@ -101,8 +103,8 @@ describe(`table T-284: ${T284_LEAD}`, () => {
     expect(after).not.toBe(before)
     const touched = axesOf(after['screen'])
     const untouched = axesOf(before['screen'])
-    expect(touched['paletteDisplayState']).not.toBe(untouched['paletteDisplayState'])
-    for (const axis of Object.keys(untouched).filter((k) => k !== 'paletteDisplayState' && isAxis(untouched[k]))) {
+    expect(touched['currentPaletteDisplayState']).not.toBe(untouched['currentPaletteDisplayState'])
+    for (const axis of Object.keys(untouched).filter((k) => k !== 'currentPaletteDisplayState' && isAxis(untouched[k]))) {
       expect(touched[axis], axis).toBe(untouched[axis])
     }
     for (const region of Object.keys(before).filter((k) => k !== 'screen')) {
@@ -121,10 +123,10 @@ describe(`table T-284: ${T284_LEAD}`, () => {
   })
 })
 
-// WHY: RA-6..RA-8 (a spec-only tester, the shell wiring, the frame time) leave no mark
+// Why: RA-6..RA-8 (a spec-only tester, the shell wiring, the frame time) leave no mark
 // in the tree that a file could read, and the ORDER of the steps is not observable.
 describe(`table T-285: ${T285_LEAD}`, () => {
-  const packageJson = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as {
+  const packageJson = JSON.parse(readRepoFile(join(process.cwd(), 'package.json'), 'utf8')) as {
     readonly scripts: Readonly<Record<string, string>>
   }
   const t075 = specTable('T-075').rows

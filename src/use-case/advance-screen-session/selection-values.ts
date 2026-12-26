@@ -1,4 +1,4 @@
-// SelectionValues: the selection region of the session and its transitions.
+// File: AdvanceScreenSession: SelectionValues: the selection region of the session and its transitions.
 // @unit      UF-122  (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
@@ -12,7 +12,6 @@ import {
 } from '../../entity/document-model/selection/selection'
 import { NO_EFFECTS, unchanged, type Step } from './session-step'
 
-// see FR-033, SL-7b
 export interface SelectionCopiedTask {
   readonly kind: 'task'
   readonly uids: readonly number[]
@@ -28,7 +27,7 @@ export type SelectionCopied = SelectionCopiedTask | SelectionCopiedTaskGroup
 export interface SelectionValuesStateCarried {
   readonly chosenTaskGroups: readonly string[]
   readonly chosenResources: readonly number[]
-  // WHY: null is nothing copied yet; a paste then refuses (RS-27).
+  // Why: null is nothing copied yet; a paste then refuses (RS-27).
   readonly copiedForPaste: SelectionCopied | null
   readonly selectedObjects: Selection
 }
@@ -64,7 +63,7 @@ export interface SelectionValues {
   readonly chosenTaskGroups: SelectionValuesStateCarried['chosenTaskGroups']
   readonly chosenResources: SelectionValuesStateCarried['chosenResources']
   readonly copiedForPaste: SelectionValuesStateCarried['copiedForPaste']
-  readonly selectionState: SelectionState
+  readonly currentSelectionState: SelectionState
 }
 
 export type SelectionValuesAxes = Omit<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>
@@ -89,9 +88,14 @@ export type SelectionValuesGuardName =
   | 'hasPickedObjects'
   | 'hasRemainingObjects'
   | 'isRungSelection'
+  | 'hasChosenTaskGroups'
+
+const selectionStateMachine: { readonly initial: SelectionState } = {
+  initial: { kind: 'nothingSelected' },
+}
 
 const SELECTION_VALUES_INITIAL_AXES: SelectionValuesAxes = {
-  selectionState: { kind: 'nothingSelected' },
+  currentSelectionState: selectionStateMachine.initial,
 }
 
 const SELECTION_VALUES_GUARDS = {
@@ -101,6 +105,8 @@ const SELECTION_VALUES_GUARDS = {
     (event.remainingObjects?.items?.length ?? NaN) > 0,
   isRungSelection: (event: Extract<SelectionValuesEvent, { readonly type: 'selectionEscapePressed' }>): boolean =>
     event.rung === 'selection',
+  hasChosenTaskGroups: (event: Extract<SelectionValuesEvent, { readonly type: 'taskGroupsPicked' }>): boolean =>
+    (event.chosenTaskGroups?.length ?? NaN) > 0,
 }
 // </generated>
 
@@ -108,7 +114,7 @@ type SelectionStep = Step<SelectionValues, SelectionValuesEffect>
 
 type EventOf<T extends SelectionValuesEvent['type']> = Extract<SelectionValuesEvent, { readonly type: T }>
 
-const NOTHING_SELECTED = SELECTION_VALUES_INITIAL_AXES.selectionState
+const NOTHING_SELECTED = SELECTION_VALUES_INITIAL_AXES.currentSelectionState
 
 const NO_CHOSEN_TASK_GROUPS: readonly string[] = []
 
@@ -133,7 +139,7 @@ function isSameObject(a: Selection['items'][number], b: Selection['items'][numbe
 function isSameSelection(a: Selection, b: Selection): boolean {
   if (a === b) return true
   if (a.isOrdered !== b.isOrdered || a.items.length !== b.items.length) return false
-  return a.items.every((item, index) => {
+  return a.items.every(/** @purity pure */ (item, index) => {
     const other = b.items[index]
     return other !== undefined && isSameObject(item, other)
   })
@@ -151,71 +157,81 @@ function isSameCopy(a: SelectionCopied | null, b: SelectionCopied): boolean {
   return a.taskGroupId === (b as SelectionCopiedTaskGroup).taskGroupId
 }
 
-// WHY: rewriting a carried value with the one it already holds changes nothing (SF-3, SD-3).
+// Why: rewriting a carried value with the one it already holds changes nothing (SF-3, SD-3).
 /** @purity pure */
 function selected(values: SelectionValues, objects: Selection): SelectionStep {
-  const current = values.selectionState
+  const current = values.currentSelectionState
   if (current.kind === 'objectsSelected' && isSameSelection(current.selectedObjects, objects)) {
     return unchanged(values)
   }
-  const selectionState: SelectionState = { kind: 'objectsSelected', selectedObjects: objects }
-  return { state: { ...values, selectionState }, effects: NO_EFFECTS }
+  const currentSelectionState: SelectionState = { kind: 'objectsSelected', selectedObjects: objects }
+  return { state: { ...values, currentSelectionState }, effects: NO_EFFECTS }
 }
 
 /** @purity pure */
 function deselected(values: SelectionValues): SelectionStep {
-  if (values.selectionState.kind === 'nothingSelected') return unchanged(values)
-  return { state: { ...values, selectionState: NOTHING_SELECTED }, effects: NO_EFFECTS }
+  if (values.currentSelectionState.kind === 'nothingSelected') return unchanged(values)
+  return { state: { ...values, currentSelectionState: NOTHING_SELECTED }, effects: NO_EFFECTS }
 }
 
-// WHY: an empty pick clears; with nothing selected it changes nothing (the fall-through of T-293).
-/** @purity pure */
-function onObjectsPicked(values: SelectionValues, event: EventOf<'objectsPicked'>): SelectionStep {
-  return SELECTION_VALUES_GUARDS.hasPickedObjects(event) ? selected(values, event.pickedObjects) : deselected(values)
-}
-
-// WHY: the root's chosenTaskGroups moves in the same step as the machine; neither moving keeps the reference (SF-3, FR-085).
+// Why: the root's chosenTaskGroups moves in the same step as the machine; neither moving keeps the reference (SF-3, FR-085).
 /** @purity pure */
 function withTaskGroupsAlso(step: SelectionStep, chosenTaskGroups: readonly string[]): SelectionStep {
   if (isSameList(step.state.chosenTaskGroups, chosenTaskGroups)) return step
   return { state: { ...step.state, chosenTaskGroups }, effects: step.effects }
 }
 
-// WHY: pruning only narrows what stands; it never selects from nothing (T-293).
+// Why: an empty pick clears (the fall-through of T-293); a real pick drops the chosen task groups (IMPS-2044).
+/** @purity pure */
+function onObjectsPicked(values: SelectionValues, event: EventOf<'objectsPicked'>): SelectionStep {
+  if (!SELECTION_VALUES_GUARDS.hasPickedObjects(event)) return deselected(values)
+  return withTaskGroupsAlso(selected(values, event.pickedObjects), NO_CHOSEN_TASK_GROUPS)
+}
+
+// Why: pruning only narrows what stands; it never selects from nothing (T-293).
 /** @purity pure */
 function objectsPruned(values: SelectionValues, event: EventOf<'selectionPruned'>): SelectionStep {
-  if (values.selectionState.kind === 'nothingSelected') return unchanged(values)
+  if (values.currentSelectionState.kind === 'nothingSelected') return unchanged(values)
   return SELECTION_VALUES_GUARDS.hasRemainingObjects(event) ? selected(values, event.remainingObjects) : deselected(values)
 }
 
+// Spec: IMPS-1958
 /** @purity pure */
 function onSelectionPruned(values: SelectionValues, event: EventOf<'selectionPruned'>): SelectionStep {
   return withTaskGroupsAlso(objectsPruned(values, event), event.chosenTaskGroups)
 }
 
-// see IN-4, FR-085
+// Spec: IN-4, FR-085, IMPS-1957
 /** @purity pure */
 function onSelectionEscapePressed(values: SelectionValues, event: EventOf<'selectionEscapePressed'>): SelectionStep {
   if (!SELECTION_VALUES_GUARDS.isRungSelection(event)) return unchanged(values)
   return withTaskGroupsAlso(deselected(values), NO_CHOSEN_TASK_GROUPS)
 }
 
-// see SK-19, FR-085
+// Spec: SK-19, FR-085, IMPS-1957
 /** @purity pure */
 function onSelectionSettleKeyPressed(values: SelectionValues): SelectionStep {
   return withTaskGroupsAlso(deselected(values), NO_CHOSEN_TASK_GROUPS)
 }
 
-// see FR-001, FR-091, TC-9
+// Spec: FR-001, FR-091, TC-9, IMPS-2044
 /** @purity pure */
 function onCreatedTaskSelected(values: SelectionValues, event: EventOf<'createdTaskSelected'>): SelectionStep {
-  return selected(values, selectionWith(emptySelection(), { kind: 'task', uid: event.createdTaskUid }))
+  const step = selected(values, selectionWith(emptySelection(), { kind: 'task', uid: event.createdTaskUid }))
+  return withTaskGroupsAlso(step, NO_CHOSEN_TASK_GROUPS)
 }
 
-// see FR-019, AR-5
+// Spec: FR-019, AR-5, IMPS-829, IMPS-2044
 /** @purity pure */
 function onCreatedCommentBoxSelected(values: SelectionValues, event: EventOf<'createdCommentBoxSelected'>): SelectionStep {
-  return selected(values, selectionWith(emptySelection(), { kind: 'commentBox', id: event.createdCommentBoxId }))
+  const step = selected(values, selectionWith(emptySelection(), { kind: 'commentBox', id: event.createdCommentBoxId }))
+  return withTaskGroupsAlso(step, NO_CHOSEN_TASK_GROUPS)
+}
+
+/** @purity pure */
+function withObjectsCleared(step: SelectionStep): SelectionStep {
+  if (step.state.currentSelectionState.kind === 'nothingSelected') return step
+  return { state: { ...step.state, currentSelectionState: NOTHING_SELECTED }, effects: step.effects }
 }
 
 /** @purity pure */
@@ -226,12 +242,13 @@ function withTaskGroups(values: SelectionValues, chosenTaskGroups: readonly stri
 
 /** @purity pure */
 function onTaskGroupsPicked(values: SelectionValues, event: EventOf<'taskGroupsPicked'>): SelectionStep {
-  return withTaskGroups(values, event.chosenTaskGroups)
+  const step = withTaskGroups(values, event.chosenTaskGroups)
+  return SELECTION_VALUES_GUARDS.hasChosenTaskGroups(event) ? withObjectsCleared(step) : step
 }
 
 /** @purity pure */
 function onCreatedTaskGroupSelected(values: SelectionValues, event: EventOf<'createdTaskGroupSelected'>): SelectionStep {
-  return withTaskGroups(values, [event.createdTaskGroupId])
+  return withObjectsCleared(withTaskGroups(values, [event.createdTaskGroupId]))
 }
 
 /** @purity pure */
@@ -241,7 +258,7 @@ function onResourcesPicked(values: SelectionValues, event: EventOf<'resourcesPic
   return { state: { ...values, chosenResources }, effects: NO_EFFECTS }
 }
 
-// see FR-033, SK-4
+// Spec: FR-033, SK-4, IMPS-307
 /** @purity pure */
 function onCopyTaken(values: SelectionValues, event: EventOf<'copyTaken'>): SelectionStep {
   const { copiedForPaste } = event
@@ -266,7 +283,7 @@ const HANDLERS: {
   copyTaken: onCopyTaken,
 }
 
-// see SF-2, SF-8, T-293
+// Spec: SF-2, SF-8, T-293, UN-9
 /** @purity pure */
 export function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep {
   const handler = HANDLERS[event.type] as (values: SelectionValues, event: SelectionValuesEvent) => SelectionStep

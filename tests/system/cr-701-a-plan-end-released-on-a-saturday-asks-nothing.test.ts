@@ -1,7 +1,7 @@
 // CR-701 on the shipped build: a plan end released on a Saturday asks nothing; the end stays on the Saturday and the calendar and its shade do not change.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
@@ -9,14 +9,15 @@ import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { openDocument, openStage, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
-const FR_031_ONLY_THESE = '確認ダイアログを増やす代わりにこれが要る。例外は、取り消しで取り戻せないものを失う場面に限る（MUST）'
-const FR_031_NO_OTHER = 'それ以外の場面で確認を求めてはならない（MUST NOT）'
-// WHY: CR-710 widened the clause from the released day to the released place (day or time).
-const FR_103_NO_SNAP = '⛔ **掴んだ端点を置いた所を、稼働日・稼働時間へ寄せてはならない（MUST NOT）'
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+const FR_031_ONLY_THESE = '確認ダイアログを増やす代わりに「元に戻す」が要る。'
+const FR_031_NO_OTHER = '`GRS` は、確認を求める場面を、「元に戻す」で取り戻せないものを失う場面（連鎖して消える範囲が大きく、「元に戻す」で戻せても「何が消えたか」を人が把握できない場合も、「元に戻す」の履歴ごと捨てる場合も、相手のファイルを上書きする場合も含む）だけとすること。'
+// Why: CR-710 widened the clause from the released day to the released place (day or time).
+const FR_103_NO_SNAP = '`GRS` は、掴んだ端点を置いた所を、稼働日・稼働時間へ寄せないこと。'
 
+// Spec: T-103
 test.describe('CR-701 the manuscript these cases are driven by', () => {
   for (const clause of [FR_031_ONLY_THESE, FR_031_NO_OTHER, FR_103_NO_SNAP]) {
     test(`01-04 still says: ${clause.slice(-40)}`, () => {
@@ -28,61 +29,51 @@ test.describe('CR-701 the manuscript these cases are driven by', () => {
 const CONFIRMATION = `[data-role="${bare(rowOf(specTable('T-103'), 'U-55').cells[0] ?? '')}"]`
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; schemaVersion: string; schedule: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
-// WHY: January 2026 runs Mon 5 .. Fri 9, Sat 10; the template calendar works Mon-Fri and has no January exception.
+// Why: January 2026 runs Mon 5 .. Fri 9, Sat 10; the template calendar works Mon-Fri and has no January exception.
 const day = (dayOfMonth: number, time = '08:00:00'): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T${time}`
 const ROW = '5c000000-0000-4000-8000-000000006680'
-// WHY: the Command Palette opens over the left of the canvas; the view starts two weeks early so the bar lies clear of it.
-const CLEAR_OF_THE_PALETTE = '2025-12-20T00:00:00'
+// Why: the Command Palette opens over the left of the canvas; the view starts two weeks early so the bar lies clear of it.
+const CLEAR_OF_THE_PALETTE = '2025-12-20'
+const THEME = { type: 'theme' }
 
 /** @purity pure */
 function fixture(): string {
+  const project = Object.fromEntries(Object.entries(TEMPLATE.scheduleData['project']).filter(([key]) => key !== 'statusDate'))
   const built = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      ...TEMPLATE.schedule,
-      project: { ...TEMPLATE.schedule['project'], statusDate: null, uidHighWaterMark: 100 },
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    documentStamp: TEMPLATE.documentStamp,
+    documentSettings: {
+      ...TEMPLATE.documentSettings,
+      dayWidthPx: 22.5,
+      scrollPosition: { type: 'fixed', leftEdgeDay: CLEAR_OF_THE_PALETTE, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: ROW, topEdgeTaskGroupOffsetPercent: 0 },
+    },
+    scheduleData: {
+      scheduleDataTimeZone: TEMPLATE.scheduleData['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      calendars: TEMPLATE.scheduleData['calendars'],
+      project,
+      highestIssuedUid: 100,
       tasks: [
         {
           uid: 1,
-          parentTaskUid: null,
-          wbsOrder: 1,
           name: 'Alpha',
           start: day(5),
           finish: day(7, '17:00:00'),
           milestone: false,
-          deadline: null,
-          notes: null,
-          calendarUid: null,
-          actualStart: null,
-          actualFinish: null,
-          stop: null,
-          resume: null,
-          resumeValid: null,
           percentComplete: 0,
-          fadeInDays: null,
-          fadeOutDays: null,
-          dependencies: [],
-          carry: {},
-          carryElements: [],
+          siblingIndex: 0,
+          grs: {
+            style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },
+            taskGroupId: ROW,
+          },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [{ ...TEMPLATE.schedule['taskGroups'][0], id: ROW, parentId: null, name: 'Row A', order: 0, treeState: 'auto', minHeightPx: null }],
-      taskGroupMembers: [{ taskUid: 1, taskGroupId: ROW }],
-      taskVisuals: [{ taskUid: 1, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null }],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: ROW, name: 'Row A', siblingIndex: 0, style: { color: THEME } }],
     },
-    documentSettings: { ...TEMPLATE.documentSettings, zoomX: 6, scrollDate: CLEAR_OF_THE_PALETTE, scrollDateFraction: 0, scrollTaskGroupId: ROW, scrollTaskGroupFraction: 0 },
-    documentStamp: TEMPLATE.documentStamp,
-    changeLog: [],
   }
   const checked = validateDocument(built)
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
@@ -95,14 +86,14 @@ interface Held {
   readonly stamp: unknown
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readHeld(page: Page): Promise<Held> {
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): any } }).grSchedulerAgentApi
     const held = api.readDocument()
     return {
-      finish: String(held.schedule.tasks[0].finish).slice(0, 10),
-      exceptions: JSON.stringify(held.schedule.calendars.map((one: { exceptions: unknown }) => one.exceptions)),
+      finish: String(held.scheduleData.tasks[0].finish).slice(0, 10),
+      exceptions: JSON.stringify(held.scheduleData.calendars.map((one: { exceptions: unknown }) => one.exceptions)),
       stamp: held.documentStamp,
     }
   })
@@ -115,7 +106,7 @@ interface Box {
   readonly height: number
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function planBox(page: Page): Promise<Box> {
   const box = await page.evaluate(() => {
     const r = document.querySelector('[data-figure="task-1-plan"]')?.getBoundingClientRect()
@@ -125,8 +116,8 @@ async function planBox(page: Page): Promise<Box> {
   return box
 }
 
-// WHY: the shade is one path of runs "M x0 top H x1 V bottom H x0 Z", read here in page coordinates.
-/** @purity semi-pure-b */
+// Why: the shade is one path of runs "M x0 top H x1 V bottom H x0 Z", read here in page coordinates.
+/** @purity semi-pure-mutable */
 async function shadeRuns(page: Page): Promise<readonly (readonly [number, number])[]> {
   return page.evaluate(() => {
     const left = document.querySelector('[data-role="Schedule Canvas"] svg')?.getBoundingClientRect().x ?? 0
@@ -135,7 +126,7 @@ async function shadeRuns(page: Page): Promise<readonly (readonly [number, number
   })
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function isShadedAt(page: Page, x: number): Promise<boolean> {
   return (await shadeRuns(page)).some(([from, to]) => from <= x && x <= to)
 }
@@ -146,8 +137,8 @@ interface Days {
   readonly saturday: number
 }
 
-// WHY: the run of shade that ends where the Monday bar starts is Saturday 3 and Sunday 4, two day columns wide.
-/** @purity semi-pure-b */
+// Why: the run of shade that ends where the Monday bar starts is Saturday 3 and Sunday 4, two day columns wide.
+/** @purity semi-pure-mutable */
 async function daysFrom(page: Page, bar: Box): Promise<Days> {
   const runs = await shadeRuns(page)
   const weekend = runs.find(([, to]) => Math.abs(to - bar.x) < 1)
@@ -156,7 +147,7 @@ async function daysFrom(page: Page, bar: Box): Promise<Days> {
   return { perDay, friday: bar.x + 4.5 * perDay, saturday: bar.x + 5.5 * perDay }
 }
 
-// WHY: the end is moved by whole day columns from where it was grabbed, so the finish moves by that many days
+// Why: the end is moved by whole day columns from where it was grabbed, so the finish moves by that many days
 // whichever edge of its day the end is drawn on; Wednesday + 2 is Friday, + 3 is Saturday.
 /** @purity non-pure */
 async function dragPlanEndBy(page: Page, days: Days, count: number): Promise<void> {
@@ -170,7 +161,7 @@ async function dragPlanEndBy(page: Page, days: Days, count: number): Promise<voi
   await settle(page)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function questionText(page: Page): Promise<string | null> {
   return page.evaluate((selector: string) => {
     const found = document.querySelector(selector)
@@ -180,10 +171,12 @@ async function questionText(page: Page): Promise<string | null> {
 
 let browser: Browser | null = null
 
+// Spec: T-103
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-103
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -202,6 +195,7 @@ async function stage(): Promise<{ stage: Stage; days: Days; before: Held }> {
   return { stage: opened, days, before }
 }
 
+// Spec: FR-031, FR-103
 test.describe('FR-031 / FR-103 on the shipped build: a rest-day release is not asked', () => {
   test.setTimeout(180_000)
 

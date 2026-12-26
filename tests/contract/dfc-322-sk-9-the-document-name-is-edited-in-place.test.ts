@@ -1,82 +1,6 @@
-// `FR-035` (docs/spec/01-04-requirements.md) and 表 T-036 の `SK-9`
-// (:2515):
-//
-//   FR-035 STATEMENT 「作成者が文書名を選んだとき、`GRS` は、その場で編集できる
-//                    ようにすること。」
-//   T-036 SK-9       「文書名を編集する | `F2` | — |」
-//   FR-035 RATIONALE 「**`title` に空文字を受け付けてはならない（MUST NOT）**」
-//   T-028 IN-4       「⛔ **取り消したときは、編集を始める前の値へ戻すこと
-//                    （MUST）。書きかけの文字を文書へ書いてはならない
-//                    （MUST NOT）**（`FR-031`）」
-//   T-036 SK-19      「ほかに何も出ていないときは、**その場の編集を確定する**
-//                    （名称・担当名・タスクグループ名・文書名・プロパティの入力）」
-//   T-065 IF-9       「編集できる欄で確定した値を、その欄が名乗る行 ID とともに
-//                    返し（⭐ **行 ID は 表 T-016 の行に限らない。****ヘッダーの
-//                    文書名の欄は 表 T-103 の `U-27` を名乗る**）」
-//                    (docs/spec/05-07-design.md, 利用者の裁定 2026-09-06)
-//
-// ---------------------------------------------------------------------------
-// ⛔⛔ WHAT THIS FILE DOES NOT ASSERT, AND WHY -- READ THIS FIRST
-// ---------------------------------------------------------------------------
-// The ledger's summary of DFC-322 says the field opens 「焦点が入り、既存の文字が
-// 全選択され」. ⛔ NO ROW OF THE SPECIFICATION SAYS THAT ABOUT THE DOCUMENT
-// NAME. Searched 2026-09-06 for 全選択 / 焦点を置 across 01-04-requirements.md,
-// 05-07-design.md and _assets/: the clause 「編集できる状態にして焦点を置き、
-// **既にある文字をすべて選んだ状態にすること（MUST）**」 appears TWICE, in
-// `MK-13` of 表 T-023 (:2331) and in `FR-085` (:1281), and both times it is
-// about a TASK's name (表 T-016 の `PR-1`) or a TASK GROUP's name (`AT-53`). `SK-9`
-// carries no such sentence and neither does `FR-035`.
-// ⇒ Asserting focus-and-select-all for the document name here would be this
-// file inventing a rule (rule 04 section 1: 仕様を読んで、それが述べることを
-// 主張する). It is reported instead; if the user wants it, it is a change
-// request against `FR-035`, and the day it lands this file gains the case.
-// ⚠️ Nothing about the browser TAB heading is in scope either -- FR-035 carries
-// two MUST clauses about it and they belong to whatever drives the host title.
-//
-// ---------------------------------------------------------------------------
-// THE UNITS THIS DRIVES
-// ---------------------------------------------------------------------------
-//   `commandFromInput`        UF-30/31 `input-command-translator` (CP-18 of
-//                             table T-062, PI-18 of T-064) -- what `F2` asks
-//                             for, and what `Esc` does not ask for.
-//   `commandFromFieldCommit`  PI-18's fourth member -- the settled value
-//                             arriving back with the row id its field names.
-//   `editProject`             PI-9 `EditDocument` -- the aggregate that owns
-//                             `CM-1` and FR-035's MUST NOT.
-// ⭐ ALL THREE, BECAUSE THE ROW IS ABOUT A PATH AND NOT A FUNCTION. DFC-322's
-// two measurements (2026-09-05 and 2026-09-06) are of a key press producing a
-// field and a typed name reaching `Project.title`; a case that stopped at the
-// translator would have gone green on the very build the sweep found broken,
-// since `editInPlace{documentTitle}` was already being planned there
-// (input-command-translator.ts:3768 as the ledger records it) and the shell was
-// dropping it.
-//
-// ---------------------------------------------------------------------------
-// WHERE TABLE T-218 PUTS THIS FILE
-// ---------------------------------------------------------------------------
-// `TS-6`, tests/unit/ -- decided by values alone (vitest.config.ts lists the
-// three Vitest places). Chapter 9 does not admit Unit as a TEST_LEVEL.
-// ⚠️ THE HALF THAT IS NOT HERE IS THE SHELL'S. Whether the header really draws
-// an editable field, and whether a caret lands in it, is DOM and belongs in
-// tests/system/. This file holds every part that is a value.
-//
-// ---------------------------------------------------------------------------
-// ⛔ WRITTEN FROM docs/spec, AND WHAT WAS READ OF `src/` IS NAMED HERE
-// ---------------------------------------------------------------------------
-// (docs/development-rules/04-verification.md section 1.)
-//
-// Exported declarations read, and nothing else:
-//   input-command-translator.ts  `commandFromInput`, `commandFromFieldCommit`,
-//                                `InputContext`, `InputAction`, `InPlaceTarget`,
-//                                `TranslatedInput`
-//   screen-renderer.ts           `FieldCommit`, `PropertyFieldKey`
-//   edit-document.ts             `editProject`, `ProjectCommand`, `EditResult`
-//   input-source.ts              `KeyInput`, `InputModifiers`
-// ⛔ NOT READ: any body. In particular the `case 'project'` arm of
-// `commandFromFieldCommit` and the `setProjectTitle` arm of `editProject` were
-// not opened; what they must do is read above, out of FR-035 and IF-9.
+// Contract tests: the document name is opened by F2 and edited in place.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -86,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -111,40 +35,28 @@ import {
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable, unbroken } from './spec-table'
 
-// ===========================================================================
-// 1. The sentences, read out of the manuscript rather than believed
-// ===========================================================================
-
-/**
- * ⚠️ Japanese literals in code. Rule 03 section 5 keeps code English and ASCII
- * and admits 日本語そのものを扱う処理 as the exception -- these strings ARE the
- * clauses.
- */
-const FR_035_STATEMENT = '**STATEMENT**: 作成者が文書名を選んだとき、`GRS` は、その場で編集できるようにすること。'
+const FR_035_STATEMENT = '**STATEMENT**: 作成者が文書名を選んだとき、`GRS` は、文書名をその場で編集できるようにすること。'
 
 const FR_035_NO_EMPTY_STRING =
-  'にも、いま開いている日程表が判る文書名を出すこと（MUST）** —— 同じ機で 2 つの文書を同時に開くことが実際に起きる構成なので、タブの見出しが同じだと選べない。 **`title` に空文字を受け付けてはならない（MUST NOT）'
+  '`GRS` は、`title` に空文字を受け付けないこと。'
 
 const IN_4_NOTHING_HALF_TYPED_IS_WRITTEN =
-  'S-8` の次の一手が「確定するか取り消すか」と既に述べており、取り消す手立てが 1 つも定まっていなかった。⛔ 取り消したときは、編集を始める前の値へ戻すこと（MUST）。書きかけの文字を文書へ書いてはならない（MUST NOT）'
+  'S-8` の次の一手が「確定するか取り消すか」と既に述べており、取り消す手立てが 1 つも定まっていなかった。`Esc` でその場の編集を取り消したとき、`GRS` は、編集を始める前の値へ戻すこと。`Esc` でその場の編集を取り消したとき、`GRS` は、書きかけの文字を文書へ書かないこと'
 
 const SK_19_SETTLES_THE_IN_PLACE_EDIT =
-  'さない。** ほかに何も出ていないときは、**その場の編集を確定する**（名称・担当名・タスクグループ名・文書名・プロパティの入力）。'
+  '出ている通知が無い間、 `Enter` を押したとき、`GRS` は、その場の編集（名称・担当名・タスクグループ名・文書名・プロパティの入力）を確定すること。'
 
-/** IF-9's widening, the ruling CR-361 rests on. Its file is Chapter 5-7. */
 const IF_9_THE_FIELD_NAMES_U_27 = 'ヘッダーの文書名の欄は 表 T-103 の `U-27` を名乗る'
 
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
 
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
-/** `U-27` of 表 T-103 -- the row the header's field names itself by. */
 const U_27 = 'U-27'
 
-/** The key 表 T-036 assigns to SK-9, read from the table rather than typed. */
 const SK_9_KEY = ((): string => {
   const row = specTable('T-036').rows.find((one) => one.id === 'SK-9')
   if (row === undefined) throw new Error('table T-036 has no row SK-9')
@@ -154,15 +66,11 @@ const SK_9_KEY = ((): string => {
   return key
 })()
 
-// ===========================================================================
-// 2. The bench
-// ===========================================================================
-
 const NESTED = {
   exportCanvas: { width: 1600, height: 900 },
   fontSizeStepSizes: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
-  shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
+  shapeHeightOf: { arrow: 0.5, chevron: 1, dumbbell: 0.5, milestone: 1.5, rectangle: 1 },
 }
 
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
@@ -171,48 +79,38 @@ const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
 const ROW_ID = 'r-alfa'
 
 const SETTINGS = settingsOf({
-  scrollDate: '2026-01-01',
-  scrollTaskGroupId: ROW_ID,
-  stackDirection: 'down',
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: ROW_ID,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
 })
 
-/** The name the document starts every case with. ⭐ Never the empty string. */
+// Why: never the empty string, or the cases on an emptied name could not tell it from the start.
 const NAME_BEFORE = 'the name it started with'
 
 const scheduleWithTitle = (title: string | null): Schedule =>
   ({
-    project: {
-      calendarUid: null,
-      statusDate: null,
-      themeHue: 214,
-      title,
-      uidHighWaterMark: 0,
-      outlineBase: 1,
-    },
-    calendars: [],
-    tasks: [],
-    resources: [],
-    assignments: [],
-    taskGroups: [{ id: ROW_ID, parentId: null, label: 'task group', order: 0, minHeight: null }],
-    taskGroupMembers: [],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    importedTopTaskOutlineLevel: 1,
+    highestIssuedUid: 0,
+    project: title === null ? {} : { title },
+    taskGroups: [{ id: ROW_ID, name: 'task group', siblingIndex: 0 }],
   }) as unknown as Schedule
 
 const documentWithTitle = (title: string | null): Document =>
   ({
-    schemaVersion: '2026-01-01',
-    schedule: scheduleWithTitle(title),
+    grsJsonVersion: '2026-01-01T00:00:00Z',
+    scheduleData: scheduleWithTitle(title),
     documentSettings: SETTINGS,
     documentStamp: {
-      scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-      lastEditedBy: 'test',
-      settingsUpdatedAt: '2026-01-01T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+      documentUpdatedAt: '2026-01-01T00:00:00Z',
+      lastEditedBy: { type: 'agent', name: 'test' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const ENV: ScreenEnvironment = {
@@ -223,15 +121,15 @@ const ENV: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-const REGIONS = regionsFromScreen(ENV, SETTINGS)
+const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
 
 const contextFor = (document: Document, part: Partial<InputContext> = {}): InputContext => {
-  const layout = layoutFromSchedule(document.schedule, SETTINGS, REGIONS)
+  const layout = layoutFromSchedule(document.scheduleData, SETTINGS, REGIONS)
   return {
     document,
     layout,
     geometry: geometryFromLayout(
-      document.schedule,
+      document.scheduleData,
       SETTINGS,
       layout,
       REGIONS,
@@ -256,7 +154,7 @@ const contextFor = (document: Document, part: Partial<InputContext> = {}): Input
   }
 }
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const keyOf = (key: string, modifiers: InputModifiers = NO_MODS): KeyInput => ({
   kind: 'key',
@@ -267,44 +165,32 @@ const keyOf = (key: string, modifiers: InputModifiers = NO_MODS): KeyInput => ({
 const pressing = (key: string, part: Partial<InputContext> = {}): TranslatedInput =>
   commandFromInput(keyOf(key), contextFor(documentWithTitle(NAME_BEFORE), part))
 
-/** The rows of 表 T-108 one input plans, flattened. Empty when it plans none. */
 const writesOf = (answer: TranslatedInput): readonly DocumentCommand[] => {
   const action = answer.action
   if (action === null || action.kind !== 'changeDocument') return []
   return action.writes.flat()
 }
 
-/**
- * What IF-9 hands back when the header's field settles: the row id the field
- * names itself by (`U-27`), the subject it is about, and the text as typed.
- *
- * ⛔ THE KEY IS THE DOCUMENT'S OWN `Project`, not a row of 表 T-016. FR-074
- * (MUST NOT) keeps 文書名 out of 文書の基本情報 and names FR-035 as its one
- * entrance, so no row of that table could carry it.
- */
+// Why: the key is the document's own Project and not a row of T-016: FR-074 keeps the document name
+// out of the basic information and names FR-035 as its one entrance.
 const commitOf = (text: string): FieldCommit => ({
   row: U_27,
   key: { holder: 'project', column: 'title' },
   text,
 })
 
-/** IF-9's value in, `Project.title` out -- the whole of what CR-361 wired. */
 const titleAfterCommitting = (text: string, from: string | null = NAME_BEFORE): string | null => {
   let document = documentWithTitle(from)
   for (const command of commandFromFieldCommit(commitOf(text), contextFor(document))) {
-    // ⚠️ Only the Project aggregate is asked, because only its commands can
-    // reach `Project.title` -- and a command from any other row arriving here
-    // would be a defect this case should surface rather than route around.
+    // Why: only the Project aggregate is asked, as only its commands reach Project.title; a command
+    // from another row arriving here is a defect to surface, not to route around.
     const result = editProject(document, command as never)
     if (result.ok) document = result.document
   }
-  return document.schedule.project.title
+  return document.scheduleData.project?.title ?? null
 }
 
-// ===========================================================================
-// 3. The premises every case below stands on
-// ===========================================================================
-
+// Spec: FR-035, SK-9, IN-4, SK-19, IF-9, U-27
 describe('DFC-322 -- the manuscript these cases are driven by', () => {
   it('still asks FR-035 for an in-place edit of the document name', () => {
     expect(REQUIREMENTS).toContain(FR_035_STATEMENT)
@@ -334,10 +220,9 @@ describe('DFC-322 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// ===========================================================================
-// 4. SK-9 -- F2 opens the document name in place
-// ===========================================================================
-
+// Spec: SK-9, FR-035, IN-4, IN-5a, FR-031
+// Why: no case asks focus and select-all: MK-13 and FR-085 say it of task and group names,
+// and neither SK-9 nor FR-035 says it of the document name.
 describe('T-036 SK-9 / FR-035 -- F2 opens the document name for editing in place', () => {
   it('answers editInPlace with the documentTitle target', () => {
     expect(pressing(SK_9_KEY).action).toEqual({
@@ -347,15 +232,12 @@ describe('T-036 SK-9 / FR-035 -- F2 opens the document name for editing in place
   })
 
   it('opens the field and writes NOTHING by itself', () => {
-    // ⭐ FR-035 asks for an EDIT, and an edit that had already written would
-    // leave IN-4's 「取り消したときは、編集を始める前の値へ戻すこと」 with
-    // nothing to return to.
+    // Why: an edit that had already written would leave the cancel of IN-4 with nothing to return to.
     expect(writesOf(pressing(SK_9_KEY))).toEqual([])
   })
 
   it('opens it whatever the document name is now, including none at all', () => {
-    // FR-035 gives `null` a meaning of its own (「`title` が `null` のときは」),
-    // so a document that has never been named is still one whose name F2 opens.
+    // Why: FR-035 gives a null title a meaning of its own, so a never-named document still opens.
     for (const before of [NAME_BEFORE, null]) {
       const answer = commandFromInput(
         keyOf(SK_9_KEY),
@@ -369,32 +251,27 @@ describe('T-036 SK-9 / FR-035 -- F2 opens the document name for editing in place
   })
 
   it('does not open it while a field is already unsettled (IN-5a)', () => {
-    // 「**単文字キーと `Delete` / `Backspace` は、文字入力を確定していない間は
-    // 効かないこと（MUST NOT）**」 is about single characters, and `F2` is not
-    // one -- ⭐ so this case asserts only that F2 does not plan a WRITE while a
-    // field stands, which is the half IN-4 and FR-031 both turn on.
+    // Why: IN-5a is about single characters and F2 is not one, so only the absence of a write is asked,
+    // which is the half IN-4 and FR-031 both turn on.
     expect(writesOf(pressing(SK_9_KEY, { isTextEntryUnsettled: true }))).toEqual([])
   })
 })
 
-// ===========================================================================
-// 5. ⛔ THE CONTROL. Every case above would pass on a build that answered
-//    `editInPlace{documentTitle}` to every key ever pressed.
-// ===========================================================================
-
+// Why: the control: every case above would pass on a build that answered
+// editInPlace{documentTitle} to every key pressed.
+// Spec: SK-9, IN-4
 describe('T-036 -- F2 and only F2 opens the document name', () => {
-  /** Every other function key 表 T-036 assigns, read from the table. */
   const OTHER_FUNCTION_KEYS = specTable('T-036')
     .rows.filter((one) => one.id !== 'SK-9')
     .flatMap((one) => one.cells.flatMap((cell) => [...cell.matchAll(/`(F\d+)`/g)].map((m) => m[1]!)))
 
   it('table T-036 still assigns function keys other than F2', () => {
-    // ⭐ The premise of the control: an empty list would make the case below
-    // vacuous. F1 (SK-13, help) and F11 (SK-15, full screen) are the two.
+    // Why: an empty list of other function keys would make the case below vacuous.
     expect(new Set(OTHER_FUNCTION_KEYS).size).toBeGreaterThan(1)
     expect(OTHER_FUNCTION_KEYS).not.toContain(SK_9_KEY)
   })
 
+  // Spec: SK-13, SK-15
   it('no other function key of table T-036 opens the document name', () => {
     for (const key of new Set(OTHER_FUNCTION_KEYS)) {
       const action = pressing(key).action
@@ -407,8 +284,6 @@ describe('T-036 -- F2 and only F2 opens the document name', () => {
   })
 
   it('Esc does not open it, and Esc does not write it either', () => {
-    // 表 T-028 の IN-4: Esc CONSUMES a rung. ⛔ 「書きかけの文字を文書へ書いては
-    // ならない（MUST NOT）」 -- so a cancel plans no row of 表 T-108 at all.
     const answer = pressing('Esc', { isTextEntryUnsettled: true })
     expect(answer.action).not.toEqual({
       kind: 'editInPlace',
@@ -418,10 +293,7 @@ describe('T-036 -- F2 and only F2 opens the document name', () => {
   })
 })
 
-// ===========================================================================
-// 6. IF-9 / SK-19 -- what the settled value does
-// ===========================================================================
-
+// Spec: IF-9, FR-035, SK-19, U-27
 describe('IF-9 + FR-035 -- a settled name reaches Project.title', () => {
   it('writes the typed name', () => {
     expect(titleAfterCommitting('a new name')).toBe('a new name')
@@ -432,26 +304,20 @@ describe('IF-9 + FR-035 -- a settled name reaches Project.title', () => {
       commitOf('a new name'),
       contextFor(documentWithTitle(NAME_BEFORE)),
     )
-    expect(planned).toEqual([{ kind: 'setProjectTitle', title: 'a new name' }])
+    expect(planned).toEqual([{ type: 'editProject', set: { title: 'a new name' } }])
   })
 
   it('writes a name that differs from the one it started with -- not a no-op', () => {
-    // ⛔ THE CONTROL FOR THIS SECTION. A `commandFromFieldCommit` that answered
-    // `[]` for everything would pass "the title is never empty" below and write
-    // nothing at all.
+    // Why: the control: a commandFromFieldCommit that answered [] for everything would pass
+    // the never-empty cases below and write nothing at all.
     expect(titleAfterCommitting('a new name')).not.toBe(NAME_BEFORE)
   })
 })
 
-// ===========================================================================
-// 7. 「`title` に空文字を受け付けてはならない（MUST NOT）」
-// ===========================================================================
-
+// Spec: FR-035, CM-104
 describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
   it('leaves the name it started with when the field is settled empty', () => {
-    // ⭐ THE WHOLE PATH, not one member of it. Whether the translator declines
-    // to plan the command or the aggregate refuses it is the build's business;
-    // what FR-035 forbids is the RESULT, and the result is what is asked for.
+    // Why: the whole path is asked, not one member: FR-035 forbids the result, whichever member refuses.
     expect(titleAfterCommitting('')).toBe(NAME_BEFORE)
   })
 
@@ -461,25 +327,23 @@ describe('FR-035 (MUST NOT) -- an emptied name is never committed', () => {
     }
   })
 
-  it('the aggregate refuses CM-1 with an empty title, naming FR-035', () => {
+  it('the aggregate refuses CM-104 with an empty title, naming FR-035', () => {
     const refused = editProject(documentWithTitle(NAME_BEFORE), {
-      kind: 'setProjectTitle',
-      title: '',
+      type: 'editProject',
+      set: { title: '' },
     })
     expect(refused.ok).toBe(false)
     if (!refused.ok) expect(refused.refusals.map((one) => one.rule)).toContain('FR-035')
   })
 
   it('still accepts null, which FR-035 gives a meaning of its own', () => {
-    // 「**`title` が `null` のときは、タブの見出しを `Untitled` とすること
-    // （MUST）**」 -- so `null` is a state the document may hold, and only the
-    // empty string is forbidden. ⚠️ The tab heading itself is out of scope
-    // here; what this case holds is that the two absences are NOT the same.
+    // Why: null is a state the document may hold and only the empty string is forbidden;
+    // this case holds that the two absences are not the same.
     const cleared = editProject(documentWithTitle(NAME_BEFORE), {
-      kind: 'setProjectTitle',
-      title: null,
+      type: 'editProject',
+      clear: ['/title'],
     })
     expect(cleared.ok).toBe(true)
-    if (cleared.ok) expect(cleared.document.schedule.project.title).toBeNull()
+    if (cleared.ok) expect(cleared.document.scheduleData.project?.title).toBeUndefined()
   })
 })

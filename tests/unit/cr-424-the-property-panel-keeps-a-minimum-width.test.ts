@@ -1,6 +1,6 @@
 // CR-424: the property panel width never goes under S-248 by a drag, starts at the default width of the kind shown as a screen value (CR-572, CR-787), and IC-17 after a close shows the settings.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -18,32 +18,34 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle, DEFAULT_CALENDAR_VALUES } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: CR-787 -- the width starts at the default width of the kind shown (S-171 the settings face, S-602 a Task).
+// Spec: S-171, S-602
 const FR_052_STARTS_AT_THE_KIND_DEFAULT =
-  '⭐ プロパティパネルの幅は画面の値とし、出している中身の種の既定の幅から始めること（MUST）'
-const FR_052_KIND_CHANGE_RESETS = '⭐ 出す中身の種が変わったら、新しい種の既定の幅へ戻すこと（MUST）'
-const FR_052_SAME_KIND_KEEPS = '同じ種の別の物を出したときと、パネルを閉じて同じ種で開き直したときは、人が境界で決めた幅を保つ。'
-const FR_052_COUNTED_FROM_THE_DRAWN_WIDTH = '境界を押した時点に描かれていた幅から、ポインタが動いたぶんだけ変えること（MUST）。'
+  '`GRS` は、プロパティパネルの幅を、出している中身の種の既定の幅から始めること'
+const FR_052_KIND_CHANGE_RESETS = '出す中身の種が変わったとき、`GRS` は、プロパティパネルの幅を、新しい種の既定の幅へ戻すこと。'
+const FR_052_SAME_KIND_KEEPS = '同じ種の別の物を出したときと、パネルを閉じて同じ種で開き直したとき、`GRS` は、人が境界で決めた幅を保つこと。'
+const FR_052_COUNTED_FROM_THE_DRAWN_WIDTH = '境界を掴んでいる間、`GRS` は、プロパティパネルの幅を、境界を押した時点に描いていた幅から、ポインターが動いたぶんだけ変えること。'
 const FR_052_STOPS_AT_S_248 =
-  '⭐ プロパティパネルの幅は、ポインタ位置が決める幅が `S-248` を下回るとき、`S-248` で止めて描くこと（MUST）'
-const FR_052_KEEPS_THE_STOPPED_WIDTH = '離したときの幅は止めて描いた幅とし、それを画面の値とすること（MUST）'
-const FR_052_WRITES_NOTHING = '⛔ プロパティパネルの幅を、文書にもブラウザの保管庫にも書いてはならない（MUST NOT）'
+  '境界を掴んでいる間、もしポインター位置が決めるプロパティパネルの幅が `S-248` を下回る場合、`GRS` はプロパティパネルの幅を `S-248` で止めて描くこと。'
+const FR_052_KEEPS_THE_STOPPED_WIDTH = '境界を離したとき、`GRS` は、止めて描いた幅を、プロパティパネルの幅の画面の値にすること。'
+const FR_052_WRITES_NOTHING = '`GRS` は、プロパティパネルの幅を、文書にもブラウザーの保管庫にも書かないこと。'
 const FR_072_SECOND_PRESS_CLOSES =
-  '⭐ パネルが文書の設定を出しているあいだに、設定を出す入口をもう一度押したときは、プロパティパネルを閉じること（MUST）'
-const FR_072_NOT_BACK_TO_THE_SELECTION = '直前の選択物が在っても無くても同じとし、選択物へは戻さない'
+  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、直前の選択物の有無によらず、プロパティパネルを閉じること（`_assets/tbl-state-machines.md` の 表 T-280 の `propertiesPanelContentStateMachine`）。'
+const FR_072_NOT_BACK_TO_THE_SELECTION = 'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、中身を選択物へ戻さないこと。'
 const FR_072_SETTINGS_AFTER_A_CLOSE =
-  '⭐ 文書の設定を出したままパネルを閉じたあとに、設定を出す入口を押したときは、設定を出すこと（MUST）'
-const FR_072_NOT_THE_SELECTION_AFTER_A_CLOSE = '⛔ 閉じたあとの押しで、中身を直前の選択物へ切り替えてはならない（MUST NOT）'
-const FR_072_THE_PRESSED_STATE = 'いま何を出しているかを、入口の押下状態で示すこと（MUST）。'
+  '文書設定を出したままプロパティパネルを閉じたあとに設定を出す入口を押したとき、`GRS` は、文書設定を出すこと（閉じたあとの押しは `IMPS-83` の「再び押した」に数えない）。'
+const FR_072_NOT_THE_SELECTION_AFTER_A_CLOSE = '文書設定を出したままプロパティパネルを閉じたあとに設定を出す入口を押したとき、`GRS` は、中身を直前の選択物へ切り替えないこと。'
+const FR_072_THE_PRESSED_STATE = '`GRS` は、いま何を出しているかを、入口の押下状態で示すこと。'
 
 describe('CR-424 -- the manuscript these cases are driven by', () => {
   it.each([
     ['FR-052 (MUST) -- the width is a screen value that starts at the default of the kind shown', FR_052_STARTS_AT_THE_KIND_DEFAULT],
+    ['FR-052 (MUST) -- the width is a screen value that starts at the default of the kind shown', '`GRS` は、プロパティパネルの幅を画面の値にすること。'],
     ['FR-052 (MUST) -- another kind goes back to its default', FR_052_KIND_CHANGE_RESETS],
     ['FR-052 -- the same kind, or a reopen on it, keeps the dragged width', FR_052_SAME_KIND_KEEPS],
     ['FR-052 (MUST) -- a press counts from the drawn width', FR_052_COUNTED_FROM_THE_DRAWN_WIDTH],
@@ -68,7 +70,7 @@ const settingOf = (id: string): number => {
   return Number(/-?\d+(?:\.\d+)?/.exec(bare(row.by[H_DEFAULT] ?? ''))?.[0] ?? Number.NaN)
 }
 
-// see T-206
+// Spec: T-206
 const S_171 = settingOf('S-171')
 const S_602 = settingOf('S-602')
 const S_248 = settingOf('S-248')
@@ -79,7 +81,7 @@ const settingsEntrance = (): string => {
   return row.id
 }
 
-// see T-109, FR-072
+// Spec: T-109, FR-072
 const IC_17 = settingsEntrance()
 const APP_HEADER = bare(specTable('T-109').rows.find((one) => one.id === IC_17)?.by['面'] ?? '')
 
@@ -95,42 +97,38 @@ describe('CR-424 -- the premises read from the manuscript', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const ROW_ID = '11111111-1111-4111-8111-111111111111'
 const TASK_UID = 1
 
 function oneTaskDocument(): Document {
+  const { resources: _resources, assignments: _assignments, ...scheduleData } = structuredClone(TEMPLATE.scheduleData)
+  const { statusDate: _statusDate, ...project } = scheduleData['project']
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      ...structuredClone(TEMPLATE.schedule),
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
+    documentSettings: structuredClone(TEMPLATE.documentSettings),
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 100,
+      project,
       tasks: [
         {
-          uid: TASK_UID, parentTaskUid: null, wbsOrder: 1, name: 'Held', start: '2026-04-06', finish: '2026-04-20',
-          milestone: false, deadline: null, notes: null, calendarUid: null, actualStart: null, stop: null,
-          actualFinish: null, resume: null, resumeValid: null, percentComplete: 0, fadeInDays: null,
-          fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
+          uid: TASK_UID,
+          name: 'Held',
+          start: `2026-04-06T${DEFAULT_CALENDAR_VALUES['S-482']}`,
+          finish: `2026-04-20T${DEFAULT_CALENDAR_VALUES['S-483']}`,
+          milestone: false,
+          percentComplete: 0,
+          siblingIndex: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: ROW_ID, parentId: null, name: 'Alpha', derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, style: { color: { type: 'theme' } } }],
     },
-    documentSettings: structuredClone(TEMPLATE.documentSettings),
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -144,7 +142,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerInput['phase'], x: number, y: number, clickCount = 1): PointerInput => ({
   kind: 'pointer', phase, button: 'left', x, y, modifiers: NO_MODIFIERS, clickCount,
@@ -160,7 +158,7 @@ interface Bench {
   openBySelectingTheTask(): void
   panel(): PropertiesPanel | null
   isIc17Pressed(): boolean | undefined
-  // WHY: CR-572 -- the document never carries a properties panel width; this says whether it does.
+  // Why: this says whether the document carries a properties panel width.
   isWidthStored(): boolean
   drawnWidth(): number
 }
@@ -192,7 +190,7 @@ function bench(): Bench {
     },
   }
   const loop = frameLoop(
-    { showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0],
+    { showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0],
     oneTaskDocument(),
     SCREEN,
     { surface, language: 'ja' },
@@ -247,7 +245,7 @@ function boundaryOf(built: Bench): { x: number; y: number } {
   return { x: band.x + band.width / 2, y: band.y + band.height / 2 }
 }
 
-// see FR-052, IN-1
+// Spec: FR-052, IN-1
 function dragTo(built: Bench, x: number): { readonly held: number; readonly storedWhileHeld: boolean } {
   const at = boundaryOf(built)
   built.send(pointer('down', at.x, at.y))
@@ -259,14 +257,14 @@ function dragTo(built: Bench, x: number): { readonly held: number; readonly stor
   return { held, storedWhileHeld }
 }
 
-// WHY: CR-787 -- MK-13 shows a Task (S-602), IC-17 the settings face (S-171).
+// Spec: MK-13, S-602, IC-17, S-171
 const OPENINGS: readonly (readonly [string, (built: Bench) => void, () => number])[] = [
   ['MK-13 (a Task, S-602)', (built) => built.openBySelectingTheTask(), () => S_602],
   ['IC-17 (the settings face, S-171)', (built) => built.pressIc17(), () => S_171],
 ]
 
 describe('FR-052 -- a drag stops the property panel at S-248', () => {
-  it('⭐ プロパティパネルの幅は、ポインタ位置が決める幅が `S-248` を下回るとき、`S-248` で止めて描くこと（MUST） -- the boundary pulled to the right edge of the window', () => {
+  it('⭐ プロパティパネルの幅は、ポインター位置が決める幅が `S-248` を下回るとき、`S-248` で止めて描くこと（MUST） -- the boundary pulled to the right edge of the window', () => {
     const built = bench()
     built.openBySelectingTheTask()
     expect(built.drawnWidth(), 'premise: a Task opens the panel at S-602').toBeCloseTo(S_602, 6)
@@ -275,6 +273,7 @@ describe('FR-052 -- a drag stops the property panel at S-248', () => {
     expect(storedWhileHeld, FR_052_WRITES_NOTHING).toBe(false)
   })
 
+  // Spec: IMPS-1795
   it('離したときの幅は止めて描いた幅とし、それを画面の値とすること（MUST） -- released at the right edge, and past it, the panel stays S-248 wide', () => {
     for (const x of [SCREEN.width - 1, SCREEN.width + 200]) {
       const built = bench()
@@ -304,6 +303,7 @@ describe('FR-052 -- a drag stops the property panel at S-248', () => {
 })
 
 describe('FR-052 -- the width is a screen value that starts at the default of the kind shown (CR-572, CR-787)', () => {
+  // Spec: IMPS-1788
   it.each(OPENINGS)(
     '⭐ プロパティパネルの幅は画面の値とし、出している中身の種の既定の幅から始めること（MUST） -- opened by %s',
     (_name, open, expected) => {
@@ -315,6 +315,7 @@ describe('FR-052 -- the width is a screen value that starts at the default of th
     },
   )
 
+  // Spec: IMPS-1793
   it('pulled left by 10 px, the panel is drawn and kept at S-602 + 10 (counted from the drawn width)', () => {
     const built = bench()
     built.openBySelectingTheTask()
@@ -324,6 +325,7 @@ describe('FR-052 -- the width is a screen value that starts at the default of th
     expect(built.drawnWidth(), FR_052_KEEPS_THE_STOPPED_WIDTH).toBeCloseTo(S_602 + 10, 6)
   })
 
+  // Spec: IMPS-1787
   it('a settled width is the screen value: closed by Esc and opened again on the same Task by MK-13, the panel keeps it', () => {
     const built = bench()
     built.openBySelectingTheTask()
@@ -353,7 +355,7 @@ const CLOSINGS: readonly (readonly [string, KeyInput])[] = [
 
 describe('FR-072 -- the settings entrance after a close shows the settings', () => {
   it.each(CLOSINGS)(
-    '⭐ 文書の設定を出したままパネルを閉じたあとに、設定を出す入口を押したときは、設定を出すこと（MUST） -- the settings shown, closed by %s, IC-17 pressed again',
+    '⭐ 文書設定を出したままパネルを閉じたあとに、設定を出す入口を押したときは、設定を出すこと（MUST） -- the settings shown, closed by %s, IC-17 pressed again',
     (_name, close) => {
       const built = bench()
       built.pressIc17()
@@ -404,5 +406,5 @@ describe('FR-072 -- the settings entrance after a close shows the settings', () 
 })
 
 describe('CR-424 section 9 -- returned questions', () => {
-  it.skip('a window so narrow that S-248 leaves the Task Group Area at 0 or less -- open: CR-424 question 1 (JDG-78, DFC-586)', () => {})
+  it.skip('a window so narrow that S-248 leaves the Task Group Lanes at 0 or less -- open: CR-424 question 1 (JDG-78, DFC-586)', () => {})
 })

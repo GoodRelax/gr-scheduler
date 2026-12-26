@@ -1,15 +1,17 @@
 // CR-710 wave 2 (spec-only): FR-017 hour tier (TM-5), FR-103 snap (T-378), FR-016 zoom ceiling, FR-158 clock text, RV-1/RV-6 instant to x.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { zoomXCeiling } from '../../src/adapter/input-command-translator/zoom-and-fit'
 import {
+  SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
+import { drawnSettingsOf, rulerFontSizePxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { instantOf, textOfInstant } from '../../src/entity/document-model/schedule/schedule'
 import {
   clockTextOf,
@@ -22,30 +24,31 @@ import {
 import { RATIO, cellOf, notStored, rowOf, stored } from '../unit/cr-430-cross-section-scene'
 import { bare, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
+// Spec: IMPS-720
 describe('the clauses these cases are built from still read as quoted', () => {
   it('FR-017: the thresholds are fixed, the hour digits thin out by the narrowest stride that fits, the lines are not solid at 30 minutes', () => {
-    expect(REQUIREMENTS).toContain('しきい値の 3 本（時刻を表示するときは 4 本）は固定値とし、実行時に導出してはならない（MUST NOT）')
-    expect(REQUIREMENTS).toContain('になる最も細かいものとすること（MUST）（利用者の判断）')
-    expect(REQUIREMENTS).toContain('⛔ 30 分の線を実線で引いてはならない（MUST NOT）')
+    expect(REQUIREMENTS).toContain('`GRS` は、しきい値の 3 本（時刻を表示するときは 4 本）を固定値とし、実行時に導出しないこと。')
+    expect(REQUIREMENTS).toContain('になる最も細かいものとすること（利用者の判断）')
+    expect(REQUIREMENTS).toContain('`GRS` は、30 分の線を実線で引かないこと')
   })
 
   it('FR-016: the zoomX ceiling with the time of day on is the width of one hour at S-579 and the zoom goes back when the time is turned off', () => {
-    expect(REQUIREMENTS).toContain('の `zoomX` の上限は、1 時間の幅が `_assets/tbl-settings.md` の 表 T-206 の `S-579` になる倍率 —— 24 × `S-579` ÷ `S-1` —— とすること（MUST）')
-    expect(REQUIREMENTS).toContain('時刻の表示を切ったとき、`zoomX` が日付の軸の上限を超えていれば、その上限へ戻すこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、`zoomX` の上限を、1 時間の幅が `_assets/tbl-settings.md` の 表 T-206 の `S-579` になる倍率 —— 24 × `S-579` ÷ `S-1` —— にすること。')
+    expect(REQUIREMENTS).toContain('`zoomX` が日付の軸の上限（`IMPS-1462`）を超えている間、時刻の表示を切ったとき、`GRS` は、`zoomX` を日付の軸の上限へ戻すこと。')
   })
 
   it('FR-103: a released position is read as an instant snapped by table T-378, and Alt selects no unit (CR-850)', () => {
-    expect(REQUIREMENTS).toContain('離した位置は、表 T-378 の単位で寄せた瞬間として読むこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、離した位置を、表 T-378 の単位で寄せた瞬間として読むこと。')
     expect(REQUIREMENTS).toContain('（欠番 —— CR-850 で消した —— `Alt` は寄せの単位を選ばず、利用者が `Alt` の 1 分は要らないと定めた）')
   })
 
   it('FR-158: every place that shows a date-time is a row of table T-375', () => {
-    expect(REQUIREMENTS).toContain('⭐ 日時を見せる所は本表がすべてを持つ（MUST）')
-    expect(REQUIREMENTS).toContain('新しく日時を見せる所を作るときは、本表に行を足すこと（MUST）')
-    expect(REQUIREMENTS).toContain('保存する値（`GRS JSON`・MSPDI）は、切り替えによらず時刻まで書くこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、日時を見せる所のすべてを 表 T-375 の行として持つこと。')
+    expect(REQUIREMENTS).toContain('⚠️ `GRS` に新しく日時を見せる所を作るときは、表 T-375 に行を足す。')
+    expect(REQUIREMENTS).toContain('`GRS` は、保存する値（`GRS JSON`・MSPDI）に、「時刻を表示する」の切り替えによらず時刻まで書くこと。')
   })
 
   it('RV-1 and RV-6: a bar stands on the instants when the time of day is shown', () => {
@@ -53,11 +56,25 @@ describe('the clauses these cases are built from still read as quoted', () => {
   })
 })
 
-// see S-8, DS-1, FR-017
-// WHY: FR-017 compares pxPerDay with the threshold after dividing by (the font the ruler is drawn with / S-8); the stored font is drawn at the display ratio.
-const PX_SCALE = ((SETTINGS_DEFAULTS['rulerFontSizePx'] as number) * RATIO) / stored('S-8')
+// Spec: S-8, DS-1, FR-017
+const nestedOf = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) {
+      out[key] = value
+      continue
+    }
+    const head = key.slice(0, dot)
+    out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  return out
+}
+const DEFAULT_SETTINGS = nestedOf(SETTINGS_DEFAULTS) as DocumentSettings
 
-// see T-205
+const PX_SCALE = rulerFontSizePxOf(drawnSettingsOf(DEFAULT_SETTINGS)) / stored('S-8')
+
+// Spec: T-205
 const thresholdOf = (id: string): number => Number(bare(rowOf('T-205', id).by['既定'] ?? ''))
 const S_83 = thresholdOf('S-83')
 const S_84 = thresholdOf('S-84')
@@ -66,7 +83,7 @@ const S_577 = thresholdOf('S-577')
 const S_578 = thresholdOf('S-578')
 
 const withTime = (shows: boolean, over: Readonly<Record<string, unknown>> = {}): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: shows, ...over }) as unknown as DocumentSettings
+  ({ ...DEFAULT_SETTINGS, isTimeOfDayVisible: shows, ...over }) as unknown as DocumentSettings
 
 describe('T-205: the new rows are 288 and 576 and sit in order after the day threshold', () => {
   it('S-577 is 288 (12 px per hour times 24) and S-578 is 576 (24 px per hour times 24)', () => {
@@ -87,6 +104,7 @@ describe('T-205: the new rows are 288 and 576 and sit in order after the day thr
 describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of day is shown', () => {
   const px = (threshold: number): number => threshold * PX_SCALE
 
+  // Spec: IMPS-701
   it.each([
     ['just under S-577', S_577 - 1, 'yearMonthDayWeekday'],
     ['just over S-577', S_577 + 1, 'dayHour'],
@@ -105,6 +123,7 @@ describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of 
     expect(rulerTierOf(px(threshold), withTime(false))).toBe('yearMonthDayWeekday')
   })
 
+  // Spec: IMPS-702
   it('goes finer, never coarser, as the day widens', () => {
     const order = ['year', 'yearMonth', 'yearMonthWeek', 'yearMonthDayWeekday', 'dayHour']
     let last = 0
@@ -116,10 +135,12 @@ describe('FR-017: rulerTierOf names the hour tier (TM-5) only while the time of 
     expect(last).toBe(order.length - 1)
   })
 
+  // Spec: IMPS-1211, IMPS-706
   it('divides the width by the font the ruler is drawn with over S-8: a larger ruler font moves the boundary out', () => {
-    const big = withTime(true, { rulerFontSizePx: (SETTINGS_DEFAULTS['rulerFontSizePx'] as number) * 2 })
+    const big = withTime(true, { fontSizePreset: 'large' })
+    const { M, L } = SETTINGS_CONSTANTS.fontSizeStepSizes
     expect(rulerTierOf(px(S_577 + 1), big)).toBe('yearMonthDayWeekday')
-    expect(rulerTierOf(px((S_577 + 1) * 2), big)).toBe('dayHour')
+    expect(rulerTierOf(px((S_577 + 1) * (L / M)), big)).toBe('dayHour')
   })
 })
 
@@ -156,7 +177,7 @@ describe('FR-103, T-378: snapMinutesOf', () => {
 describe('FR-103, RV-1, RV-6: an instant and the x it stands on', () => {
   const PX_PER_DAY = 1440
   const ORIGIN_X = 200
-  // WHY: 1440 px per day is 1 px per minute, so every expectation below can be read off the clock.
+  // Why: 1440 px per day is 1 px per minute, so every expectation below can be read off the clock.
   const axis = { pxPerDay: PX_PER_DAY, originDay: { year: 2026, month: 1, day: 5 }, originX: ORIGIN_X }
   const at = (text: string): number => instantOf(text) as number
 
@@ -201,7 +222,7 @@ describe('FR-103, RV-1, RV-6: an instant and the x it stands on', () => {
     expect(snapAt(ORIGIN_X + 545.7, 1)).toBe('2026-01-05T09:06:00')
   })
 
-  // WHY: which day a position inside a column snaps to (the day under the pointer, or the nearer midnight) is open -- DFC-2456; only the unambiguous x are pinned.
+  // Why: which day a position inside a column snaps to (the day under the pointer, or the nearer midnight) is open -- DFC-2456; only the unambiguous x are pinned.
   it('reads the left part of a day column at a day unit as that day, as a midnight', () => {
     expect(snappedInstantAtX(axis, ORIGIN_X + 400, 1440)).toBe(at('2026-01-05T00:00:00'))
     expect(snappedInstantAtX(axis, ORIGIN_X + 1440 + 200, 1440)).toBe(at('2026-01-06T00:00:00'))
@@ -263,7 +284,7 @@ describe('FR-158, TX-1, TX-2: the clock reads in 24 hours, the hour is not padde
   it('table T-375 gives the two forms of the name label day and the long form of the clock', () => {
     expect(cellOf('T-375', 'TX-1', '時刻を表示しない')).toBe('6/3')
     expect(cellOf('T-375', 'TX-1', '時刻を表示する')).toBe('6/3 10:00')
-    // WHY: CR-794 -- the tip day is yyyy/mm/dd with the year and a padded hour (TL-10); only the name label keeps 6/3.
+    // Spec: TL-10
     expect(cellOf('T-375', 'TX-2', '時刻を表示しない')).toBe('yyyy/mm/dd (曜)')
     expect(cellOf('T-375', 'TX-2', '時刻を表示する')).toBe('yyyy/mm/dd (曜) hh:mm')
     expect(cellOf('T-375', 'TX-4', '時刻を表示する')).toBe('yyyy/mm/dd H:MM')
@@ -273,7 +294,7 @@ describe('FR-158, TX-1, TX-2: the clock reads in 24 hours, the hour is not padde
 
   it('table T-375 keeps the general unpadded hour rule and names the tip (TX-2) as its one exception', () => {
     expect(REQUIREMENTS).toContain('⭐ 時刻は 24 時間制で、時を 0 で埋めず、分を 2 桁とする（`9:05`・`17:00`）')
-    expect(REQUIREMENTS).toContain('⚠️ ただし、ポインタを止めたときの説明（`TX-2`）だけは時も 2 桁に 0 で埋める（`09:05`）')
+    expect(REQUIREMENTS).toContain('⚠️ ただし、ポインターを止めたときの説明（`TX-2`）だけは時も 2 桁に 0 で埋める（`09:05`）')
   })
 })
 
@@ -281,6 +302,7 @@ describe('FR-016: the zoomX ceiling while the time of day is shown', () => {
   const S_579 = notStored('S-579')
   const S_1 = stored('S-1')
 
+  // Spec: IMPS-1464
   it('is 24 times the width of an hour at S-579, over S-1 as stored', () => {
     expect(S_579).toBe(60)
     const ceiling = zoomXCeiling({} as never, true)
@@ -293,14 +315,14 @@ describe('FR-016: the zoomX ceiling while the time of day is shown', () => {
     expect(stored('S-55')).toBe(240)
   })
 
-  it('does not depend on the Task Group Area: the ceiling of the days is another axis', () => {
-    const narrow = { regions: { taskGroupArea: { width: 300 } }, document: { documentSettings: SETTINGS_DEFAULTS } } as never
-    const wide = { regions: { taskGroupArea: { width: 3000 } }, document: { documentSettings: SETTINGS_DEFAULTS } } as never
+  it('does not depend on the Task Group Lanes: the ceiling of the days is another axis', () => {
+    const narrow = { regions: { taskGroupArea: { width: 300 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
+    const wide = { regions: { taskGroupArea: { width: 3000 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
     expect(zoomXCeiling(narrow, true)).toBe(zoomXCeiling(wide, true))
   })
 
   it('stays under the ceiling of the days as the days widen, so the day ceiling is the one that is lower for a narrow area', () => {
-    const area = { regions: { taskGroupArea: { width: 600 } }, document: { documentSettings: SETTINGS_DEFAULTS } } as never
+    const area = { regions: { taskGroupArea: { width: 600 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
     const days = zoomXCeiling(area, false)
     expect(days).not.toBeNull()
     expect(days as number).toBeCloseTo(600 / (notStored('S-229') * S_1 * RATIO), 9)

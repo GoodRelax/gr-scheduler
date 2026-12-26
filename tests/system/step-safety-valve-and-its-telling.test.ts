@@ -1,12 +1,15 @@
 // ST-7 stack safety valve: pressed on the shipped build, not just in unit tests.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, type SpecTable, unbroken } from '../contract/spec-table'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 
 const T025: SpecTable = specTable('T-025')
@@ -62,7 +65,7 @@ const TASK_SHAPE_KIND = (() => {
 
 /** @purity pure */
 const PICTURE_TO_CLIPBOARD_ENTRANCE = (() => {
-  const said = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+  const said = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
   const found = /`IO-6`[^\n]{0,80}?T-109 [^\n]{0,10}?`(IC-\d+)`/.exec(said)
   if (found === null) {
     throw new Error(
@@ -84,10 +87,10 @@ interface ReasonWords {
 /** @purity pure */
 const RS_24_WORDS: readonly ReasonWords[] = (() => {
   const manuscript = join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json')
-  const held = JSON.parse(readFileSync(manuscript, 'utf8')) as {
-    reasons?: { rowId?: string; text?: Record<string, string>; nextStep?: Record<string, string> }[]
+  const held = JSON.parse(readRepoFile(manuscript, 'utf8')) as {
+    reasons?: { specTableRowId?: string; text?: Record<string, string>; nextStep?: Record<string, string> }[]
   }
-  const entry = (held.reasons ?? []).find((one) => one.rowId === 'RS-24')
+  const entry = (held.reasons ?? []).find((one) => one.specTableRowId === 'RS-24')
   if (entry === undefined) {
     throw new Error('the dictionary manuscript holds no entry for RS-24')
   }
@@ -111,10 +114,15 @@ const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 
 const CANVAS = '[data-role="Schedule Canvas"] svg'
 
-const FIXTURE_ROW_ID = '6a1f0c92-4b7d-4c2e-9f31-8d5a7e0b1c46'
+// Why: the beta template gave its task groups new ids, so the fixture row is the template's first task group.
+const FIXTURE_ROW_ID = String(
+  (JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as { scheduleData: { taskGroups: { id: string }[] } })
+    .scheduleData.taskGroups[0]?.id,
+)
 
-const FIXTURE_START = '2026-03-02'
-const FIXTURE_FINISH = '2026-03-06'
+// Why: a beta command date is a date-time (grs-commands createTask), the working day's 08:00 to 17:00.
+const FIXTURE_START = '2026-03-02T08:00:00'
+const FIXTURE_FINISH = '2026-03-06T17:00:00'
 
 interface Visit {
   readonly stacks: number
@@ -133,7 +141,7 @@ let overTheCap: Visit | null = null
 let atTheCap: Visit | null = null
 let sweepFailed: Error | null = null
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readTellings(page: Page): Promise<string[]> {
   return page.evaluate(
     (part: string) =>
@@ -146,6 +154,13 @@ async function readTellings(page: Page): Promise<string[]> {
 }
 
 async function pressEntrance(page: Page, entrance: string): Promise<void> {
+  const pressed = await pressEntranceAlone(page, entrance)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, entrance: string): Promise<void> {
   const at = await page.evaluate((wanted: string) => {
     const entry = document.querySelector(`[data-icon="${wanted}"]`)
     if (entry === null) return null
@@ -174,6 +189,23 @@ async function visit(stacks: number): Promise<Visit> {
   if (browser === null) throw new Error('the reference browser was not opened')
   const context = await browser.newContext({ viewport: BASE_SCREEN })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  // Why: the picture leaves through the host clipboard, so the count of finished writes says when IO-6 is done.
+  await context.addInitScript(() => {
+    const clipboard = navigator.clipboard as unknown as Record<string, (...given: unknown[]) => Promise<unknown>>
+    const counted = window as unknown as Record<string, number>
+    counted['stepSafetyCopies'] = 0
+    for (const name of ['write', 'writeText']) {
+      const original = clipboard[name]?.bind(navigator.clipboard)
+      if (original === undefined) continue
+      clipboard[name] = async (...given: unknown[]) => {
+        try {
+          return await original(...given)
+        } finally {
+          counted['stepSafetyCopies'] = (counted['stepSafetyCopies'] ?? 0) + 1
+        }
+      }
+    }
+  })
   const page = await context.newPage()
   const escaped: string[] = []
   page.on('pageerror', (thrown) => escaped.push(String(thrown)))
@@ -182,10 +214,9 @@ async function visit(stacks: number): Promise<Visit> {
     await readSettledDrawnSvg(page)
 
     await pressEntrance(page, AGENT_API_ENTRANCE)
-    await page.waitForTimeout(800)
-    const published = await page.evaluate(
-      () => typeof (globalThis as unknown as Record<string, unknown>).grSchedulerAgentApi,
-    )
+    const isPublished = (): Promise<string> =>
+      page.evaluate(() => typeof (globalThis as unknown as Record<string, unknown>).grSchedulerAgentApi)
+    const published = await expect.poll(isPublished).toBe('object').then(isPublished, isPublished)
     if (published !== 'object') {
       throw new Error(`pressing ${AGENT_API_ENTRANCE} did not publish the Agent API`)
     }
@@ -206,8 +237,8 @@ async function visit(stacks: number): Promise<Visit> {
       const commands = []
       for (let made = 0; made < given.stacks; made += 1) {
         commands.push({
-          kind: 'createTask',
-          shapeKind: given.shapeKind,
+          type: 'createTask',
+          taskShape: given.shapeKind,
           start: given.start,
           finish: given.finish,
           taskGroupId: given.taskGroupId,
@@ -215,12 +246,12 @@ async function visit(stacks: number): Promise<Visit> {
       }
       const outcome = applyCommands({ expectedStamp: readStamp(), commands })
       return {
-        accepted: outcome['ok'] === true,
+        accepted: outcome['isAccepted'] === true,
         refusal: JSON.stringify(outcome['refusal'] ?? null).slice(0, 400),
       }
     }, args)
 
-    await page.waitForTimeout(2500)
+    await settledShape(page)
     const drawnAfterWrite = await page.evaluate(
       (canvas: string) => document.querySelectorAll(`${canvas} *`).length,
       CANVAS,
@@ -228,14 +259,21 @@ async function visit(stacks: number): Promise<Visit> {
     const toldAfterWrite = await readTellings(page)
 
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(700)
+    await settledShape(page)
     const toldAfterDismissal = await readTellings(page)
 
+    // Why: NT-3, NT-8 -- elapsed time is what this case tests: left alone, the screen road raises nothing again.
     await page.waitForTimeout(1500)
     const toldAfterWaiting = await readTellings(page)
 
     await pressEntrance(page, PICTURE_TO_CLIPBOARD_ENTRANCE)
-    await page.waitForTimeout(3000)
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as Record<string, number>)['stepSafetyCopies'] ?? 0), {
+        timeout: 15_000,
+        message: `${PICTURE_TO_CLIPBOARD_ENTRANCE} handed the picture to the clipboard`,
+      })
+      .toBeGreaterThan(0)
+    await settledShape(page)
     const toldAfterPictureLeft = await readTellings(page)
 
     return {
@@ -262,6 +300,7 @@ function rs24Among(told: readonly string[]): ReasonWords | null {
   return null
 }
 
+// Spec: T-025, T-103, T-201, T-205
 test.beforeAll(async () => {
   test.setTimeout(600_000)
   if (!existsSync(SHIPPED_BUILD)) {
@@ -279,6 +318,7 @@ test.beforeAll(async () => {
   }
 })
 
+// Spec: T-025, T-103, T-201, T-205
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -291,7 +331,8 @@ function measured(which: Visit | null, what: string): Visit {
 }
 
 
-test(`ST-7: ${String(STACK_SAFETY_CAP + 1)} stacks on one task group throw nothing out of the build`, () => {
+// Spec: SCN-2, ST-7, UC-001
+test(`SCN-2 ST-7: ${String(STACK_SAFETY_CAP + 1)} stacks on one task group throw nothing out of the build @UC-001.RJ1`, () => {
   const seen = measured(overTheCap, 'over-the-cap')
   expect(seen.writeAccepted, `the fixture document was written: ${seen.refusal}`).toBe(true)
   expect(
@@ -305,7 +346,8 @@ test(`ST-7: ${String(STACK_SAFETY_CAP + 1)} stacks on one task group throw nothi
 })
 
 
-test('ST-7 / RS-24: the person is told, in the words the dictionary holds', () => {
+// Spec: SCN-2, ST-7, RS-24, UC-001
+test('SCN-2 ST-7 / RS-24: the person is told, in the words the dictionary holds @UC-001.RJ1', () => {
   const seen = measured(overTheCap, 'over-the-cap')
   const told = rs24Among(seen.toldAfterWrite)
   expect(
@@ -315,6 +357,7 @@ test('ST-7 / RS-24: the person is told, in the words the dictionary holds', () =
   ).not.toBeNull()
 })
 
+// Spec: NT-3a
 test('NT-3a: the telling carries the next step as well as the failure', () => {
   const seen = measured(overTheCap, 'over-the-cap')
   const told = rs24Among(seen.toldAfterWrite)
@@ -328,6 +371,7 @@ test('NT-3a: the telling carries the next step as well as the failure', () => {
 })
 
 
+// Spec: ST-7
 test(`ST-7: exactly ${String(STACK_SAFETY_CAP)} stacks are stackable, and tell nobody`, () => {
   const seen = measured(atTheCap, 'at-the-cap')
   expect(seen.writeAccepted, `the fixture document was written: ${seen.refusal}`).toBe(true)
@@ -340,6 +384,7 @@ test(`ST-7: exactly ${String(STACK_SAFETY_CAP)} stacks are stackable, and tell n
 })
 
 
+// Spec: NT-8
 test('NT-8: the telling goes down on Esc, and the screen road leaves it down', () => {
   const seen = measured(overTheCap, 'over-the-cap')
   expect(
@@ -355,6 +400,7 @@ test('NT-8: the telling goes down on Esc, and the screen road leaves it down', (
 })
 
 
+// Spec: ST-7, IO-6
 test('ST-7: after IO-6 sends the picture out, the same telling is up again', () => {
   const seen = measured(overTheCap, 'over-the-cap')
   const told = rs24Among(seen.toldAfterPictureLeft)
@@ -371,6 +417,7 @@ test('ST-7: after IO-6 sends the picture out, the same telling is up again', () 
   ).toBe(true)
 })
 
+// Spec: ST-7, IO-6
 test(`ST-7 control: at ${String(STACK_SAFETY_CAP)} stacks IO-6 sends the picture and tells nobody`, () => {
   const seen = measured(atTheCap, 'at-the-cap')
   expect(

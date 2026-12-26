@@ -1,6 +1,6 @@
 // CR-410: Ctrl + Shift + [+] / [-] step the display scale, Ctrl + Shift + [0] is no longer assigned (JDG-301), and plain Ctrl stays the browser's.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -16,16 +16,20 @@ import { domInputSource, type InputHost } from '../../src/framework/dom-input-so
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+
+// Spec: S-75
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
-const FR_039_THE_TWO_KEYS = '⭐ 表示の倍率を 1 段ずつ上げ下げする割当は、表 T-036 の `SK-22`（上げる）と `SK-23`（下げる）である。'
+const FR_039_THE_TWO_KEYS = '`GRS` は、表示の倍率を 1 段ずつ上げ下げする割当を、表 T-036 の `SK-22`（上げる）と `SK-23`（下げる）にすること。'
 const T_036_PLAIN_CTRL_IS_THE_BROWSERS =
-  '⚠️ `Shift` を伴わない `Ctrl` ＋ `+` / `-` / `0` は本表に置かない —— ブラウザの拡大・縮小と倍率を戻す機能であり（`FR-036` の 表 T-255）、表 T-023 の `MK-10` が、割り当てていない組を止めることを禁じている。'
-const MK_10_STOPS_ASSIGNED = 'ブラウザの既定動作を画面全体で止めること（MUST）。'
-const MK_10_KEEPS_UNASSIGNED = '割り当てていない組合せを止めてはならない（MUST NOT）'
+  '`GRS` は、`Shift` を伴わない `Ctrl` ＋ `+` / `-` / `0` をショートカットキーに割り当てないこと。'
+const MK_10_STOPS_ASSIGNED = '`GRS` は、ブラウザーの既定動作を画面全体で止めること。'
+const MK_10_KEEPS_UNASSIGNED = '`GRS` は、割り当てていない組合せのブラウザーの既定動作を止めないこと'
 
 describe('CR-410 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -56,7 +60,7 @@ describe('CR-410 -- the manuscript these cases are driven by', () => {
 const WALK_TIMEOUT_MS = 30_000
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
@@ -91,9 +95,8 @@ const stage = (settings: Record<string, unknown>): Stage => {
   const document = {
     ...structuredClone(TEMPLATE),
     documentSettings: { ...TEMPLATE.documentSettings, ...settings },
-    changeLog: [],
   } as unknown as Document
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   drain()
   return {
     loop,
@@ -107,74 +110,89 @@ const stage = (settings: Record<string, unknown>): Stage => {
   }
 }
 
-const MODS = (part: Partial<InputModifiers>): InputModifiers => ({ ctrl: false, shift: false, alt: false, meta: false, ...part })
+const MODS = (part: Partial<InputModifiers>): InputModifiers => ({ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false, ...part })
 const key = (sign: string, part: Partial<InputModifiers>): KeyInput => ({ kind: 'key', key: sign, modifiers: MODS(part) })
 
-const CTRL_SHIFT = { ctrl: true, shift: true }
+const CTRL_SHIFT = { isCtrlPressed: true, isShiftPressed: true }
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const stepAfter = (scale: number, by: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + by]!
 
+const AWAY_VIEW = {
+  displayScaleRatio: 1.5,
+  dayWidthPx: 2 * DAY_WIDTH_AT_ZOOM_ONE,
+  verticalZoom: { ratio: 1, automaticallyShownDepth: 1 },
+}
+const viewOf = (after: Record<string, unknown>) => ({
+  displayScaleRatio: after['displayScaleRatio'],
+  dayWidthPx: after['dayWidthPx'],
+  verticalZoom: after['verticalZoom'],
+})
+
 describe('SK-22 / SK-23 -- Ctrl + Shift + [+] / [-] move the display scale one step of S-234', () => {
+  // Spec: IMPS-1236
   it('raises the default one step with SK-22, and stops the browser default (MK-10)', () => {
-    const built = stage({ displayScale: DEFAULT_DISPLAY_SCALE })
+    const built = stage({ displayScaleRatio: DEFAULT_DISPLAY_SCALE })
     expect(built.press(key('+', CTRL_SHIFT)), MK_10_STOPS_ASSIGNED).toBe(true)
-    expect(built.settings()['displayScale'], FR_039_THE_TWO_KEYS).toBe(stepAfter(DEFAULT_DISPLAY_SCALE, 1))
+    expect(built.settings()['displayScaleRatio'], FR_039_THE_TWO_KEYS).toBe(stepAfter(DEFAULT_DISPLAY_SCALE, 1))
   })
 
   it('lowers the default one step with SK-23, and stops the browser default (MK-10)', () => {
-    const built = stage({ displayScale: DEFAULT_DISPLAY_SCALE })
+    const built = stage({ displayScaleRatio: DEFAULT_DISPLAY_SCALE })
     expect(built.press(key('-', CTRL_SHIFT)), MK_10_STOPS_ASSIGNED).toBe(true)
-    expect(built.settings()['displayScale'], FR_039_THE_TWO_KEYS).toBe(stepAfter(DEFAULT_DISPLAY_SCALE, -1))
+    expect(built.settings()['displayScaleRatio'], FR_039_THE_TWO_KEYS).toBe(stepAfter(DEFAULT_DISPLAY_SCALE, -1))
   })
 
-  // WHY: every step redraws the startup template at a new scale, so this one case outgrows the
-  // WHY: 5 s default on a loaded machine; the timeout is named here, not raised for the file (DFC-2312).
+  // Why: every step redraws the startup template at a new scale, so this one case outgrows the
+  // Why: 5 s default on a loaded machine; the timeout is named here, not raised for the file (DFC-2312).
+  // Spec: IMPS-1232
   it('walks every step in the order table T-202 spells, up and then down', { timeout: WALK_TIMEOUT_MS }, () => {
-    const built = stage({ displayScale: LOWEST })
+    const built = stage({ displayScaleRatio: LOWEST })
     const up: number[] = [LOWEST]
     for (let at = 1; at < DISPLAY_SCALE_STEPS.length; at += 1) {
       built.press(key('+', CTRL_SHIFT))
-      up.push(built.settings()['displayScale'] as number)
+      up.push(built.settings()['displayScaleRatio'] as number)
     }
     expect(up).toEqual([...DISPLAY_SCALE_STEPS])
     const down: number[] = [HIGHEST]
     for (let at = 1; at < DISPLAY_SCALE_STEPS.length; at += 1) {
       built.press(key('-', CTRL_SHIFT))
-      down.push(built.settings()['displayScale'] as number)
+      down.push(built.settings()['displayScaleRatio'] as number)
     }
     expect(down).toEqual([...DISPLAY_SCALE_STEPS].reverse())
   })
 
+  // Spec: IMPS-1233
   it('changes nothing past either end, and does not wrap', () => {
-    const top = stage({ displayScale: HIGHEST })
+    const top = stage({ displayScaleRatio: HIGHEST })
     top.press(key('+', CTRL_SHIFT))
-    expect(top.settings()['displayScale']).toBe(HIGHEST)
-    const bottom = stage({ displayScale: LOWEST })
+    expect(top.settings()['displayScaleRatio']).toBe(HIGHEST)
+    const bottom = stage({ displayScaleRatio: LOWEST })
     bottom.press(key('-', CTRL_SHIFT))
-    expect(bottom.settings()['displayScale']).toBe(LOWEST)
+    expect(bottom.settings()['displayScaleRatio']).toBe(LOWEST)
   })
 })
 
 describe('JDG-301 -- Ctrl + Shift + [0] is no longer assigned, so MK-10 leaves it to the browser', () => {
   it('leaves 150 / zoomX 2 / zoomY 0.5 alone and does not stop the browser default', () => {
-    const start = { displayScale: 150, zoomX: 2, zoomY: 0.5 }
+    const start = AWAY_VIEW
     const built = stage(start)
     expect(built.press(key('0', CTRL_SHIFT)), MK_10_KEEPS_UNASSIGNED).toBe(false)
     const after = built.settings()
-    expect({ displayScale: after['displayScale'], zoomX: after['zoomX'], zoomY: after['zoomY'] }).toEqual(start)
+    expect(viewOf(after)).toEqual(start)
   })
 })
 
 describe('MK-10 (MUST NOT) -- Ctrl + [+] / [-] / [0] without Shift are the browser zoom, and GRS takes none of them', () => {
+  // Spec: IMPS-1876
   it.each(['+', '-', '0'])('leaves the document alone and the browser default running for Ctrl + %s', (sign) => {
-    const start = { displayScale: 150, zoomX: 2, zoomY: 0.5 }
+    const start = AWAY_VIEW
     const built = stage(start)
-    expect(built.press(key(sign, { ctrl: true })), `${MK_10_KEEPS_UNASSIGNED} -- ${T_036_PLAIN_CTRL_IS_THE_BROWSERS}`).toBe(
+    expect(built.press(key(sign, { isCtrlPressed: true })), `${MK_10_KEEPS_UNASSIGNED} -- ${T_036_PLAIN_CTRL_IS_THE_BROWSERS}`).toBe(
       false,
     )
     const after = built.settings()
-    expect({ displayScale: after['displayScale'], zoomX: after['zoomX'], zoomY: after['zoomY'] }).toEqual(start)
+    expect(viewOf(after)).toEqual(start)
   })
 })
 
@@ -195,15 +213,13 @@ describe('PND-93 -- the physical keys reach the loop as the three signs, with Ct
       removeEventListener: (): void => undefined,
       innerWidth: SCREEN.width,
       innerHeight: SCREEN.height,
-      document: {
-        documentElement: {
-          setPointerCapture: (): void => undefined,
-          releasePointerCapture: (): void => undefined,
-          hasPointerCapture: (): boolean => false,
-        },
-      },
     } as unknown as InputHost
-    const source = domInputSource(host, (input) => built.loop.isBrowserDefaultStopped(input))
+    const captureHolder = {
+      setPointerCapture: (): void => undefined,
+      releasePointerCapture: (): void => undefined,
+      hasPointerCapture: (): boolean => false,
+    }
+    const source = domInputSource(host, (input) => built.loop.isBrowserDefaultStopped(input), captureHolder)
     const heard: HumanInput[] = []
     source.watchInput((input) => heard.push(input))
     let prevented = false
@@ -232,18 +248,18 @@ describe('PND-93 -- the physical keys reach the loop as the three signs, with Ct
     { key: '_', code: 'Minus', shift: true, by: -1 },
     { key: '-', code: 'NumpadSubtract', shift: true, by: -1 },
   ])('moves the scale by $by and stops the default for $code with Ctrl + Shift', (one) => {
-    const { prevented, built } = through({ displayScale: DEFAULT_DISPLAY_SCALE }, one)
+    const { prevented, built } = through({ displayScaleRatio: DEFAULT_DISPLAY_SCALE }, one)
     expect(prevented, MK_10_STOPS_ASSIGNED).toBe(true)
-    expect(built.settings()['displayScale']).toBe(stepAfter(DEFAULT_DISPLAY_SCALE, one.by))
+    expect(built.settings()['displayScaleRatio']).toBe(stepAfter(DEFAULT_DISPLAY_SCALE, one.by))
   })
 
   it.each([
     { key: ')', code: 'Digit0', shift: true },
     { key: '0', code: 'Numpad0', shift: true },
   ])('lets $code with Ctrl + Shift reach the browser, now that nothing holds it (JDG-301)', (one) => {
-    const { prevented, built } = through({ displayScale: 150, zoomX: 2, zoomY: 0.5 }, one)
+    const { prevented, built } = through(AWAY_VIEW, one)
     expect(prevented, MK_10_KEEPS_UNASSIGNED).toBe(false)
-    expect(built.settings()['displayScale']).toBe(150)
+    expect(built.settings()['displayScaleRatio']).toBe(AWAY_VIEW.displayScaleRatio)
   })
 
   it.each([
@@ -251,16 +267,16 @@ describe('PND-93 -- the physical keys reach the loop as the three signs, with Ct
     { key: '-', code: 'Minus', shift: false },
     { key: '0', code: 'Digit0', shift: false },
   ])('lets $code with Ctrl alone reach the browser', (one) => {
-    const { prevented, built } = through({ displayScale: 150, zoomX: 2, zoomY: 0.5 }, one)
+    const { prevented, built } = through(AWAY_VIEW, one)
     expect(prevented, MK_10_KEEPS_UNASSIGNED).toBe(false)
-    expect(built.settings()['displayScale']).toBe(150)
-    expect(built.settings()['zoomX']).toBe(2)
+    expect(built.settings()['displayScaleRatio']).toBe(AWAY_VIEW.displayScaleRatio)
+    expect(built.settings()['dayWidthPx']).toBe(AWAY_VIEW.dayWidthPx)
   })
 })
 
 describe('FR-036 / T-255 -- the help lists both browser functions and the Ctrl + Shift keys on their entrances', () => {
   const ROSTER = JSON.parse(
-    readFileSync(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'help-roster.json'), 'utf8'),
+    readRepoFile(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'help-roster.json'), 'utf8'),
   ) as {
     readonly entries: readonly {
       readonly row: string

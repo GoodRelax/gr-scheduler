@@ -20,16 +20,16 @@ import {
 const ELEMENT = '要素'
 
 const FR_110_ONE_TABLE =
-  '`GRS` は、日程表に描くものの前後（どれが手前に見えるか）を 1 つの表で決めること（MUST）。'
+  '`GRS` は、`Schedule Canvas` に描くものの前後（どれが手前に見えるか）を 1 つの表で決めること。'
 const FR_110_EXCEPT_THE_PROGRESS_LINE =
-  '名称・担当と進捗・進捗マーカーは、イナズマ線を除く線と形より手前に描くこと（MUST）。'
+  '`GRS` は、名称・担当と進捗・進捗ステータスマークを、イナズマ線と選んだ依存線を除く線と形より手前に描くこと。'
 const ZO_16_PLACE =
-  '進捗マーカー（`ZO-3`）と名称ラベル・札（`ZO-5`）より手前、コメントボックス（`ZO-9`）より奥とする'
+  '`GRS` は、イナズマ線を、進捗ステータスマーク（`ZO-3`）と名称ラベル・担当と進捗のラベル（`ZO-5`）より手前、コメントボックス（`ZO-9`）より奥に描くこと。'
 const ZO_8_HOLDS =
-  '基準日線・2 連カーソル・ガイドカーソル・ハイライトボックスの枠・飛んだ先の印の囲み（`FR-151` の 表 T-332 の `SJ-10`、関係するタスクの囲み `RW-13` も）。' +
-  '⭐ 飛んだ先の囲みを進捗マーカー（`ZO-3`）と札（`ZO-5`）より奥に置くのは、形のすぐ外に立つマーカーと札を囲みの線が横切らないためである（利用者が定めた —— マーカーは囲みの外）'
+  '基準日線・デュアルカーソル・ガイドカーソル・ハイライトボックスの枠・飛んだ先の印の囲み（`FR-151` の 表 T-332 の `SJ-10`、関係するタスクの囲み `RW-13` も）' +
+  ' —— 飛んだ先の囲みを進捗ステータスマーク（`ZO-3`）とラベル（`ZO-5`）より奥に置くのは、形のすぐ外に立つマーカーとラベルを囲みの線が横切らないためである（利用者が定めた —— マーカーは囲みの外）'
 const ZO_13_PLACE =
-  '線の道具（`ZO-8`）・進捗マーカー（`ZO-3`）・札（`ZO-5`）・イナズマ線（`ZO-16`）より奥とする'
+  '`GRS` は、期限マークを、形と依存線より手前、線の道具（`ZO-8`）・進捗ステータスマーク（`ZO-3`）・ラベル（`ZO-5`）・イナズマ線（`ZO-16`）より奥に描くこと。'
 const PROGRESS_LINE_WORD = 'イナズマ線'
 
 const elementOf = (row: string): string => {
@@ -38,16 +38,19 @@ const elementOf = (row: string): string => {
   return unbroken(found.by[ELEMENT] ?? '')
 }
 
-// see S-64
-// WHY: the progress line is off by default, so the scene turns it on.
+// Spec: S-64
+// Why: the progress line is off by default, so the scene turns it on.
 const PROGRESS_LINE_VISIBLE = cellOf('T-202', 'S-64', 'キー')
 
 const COMMENT_BOX = {
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
   text: 'a note',
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10T00:00:00', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
   bodyOffsetPx: { dx: 40, dy: -30 },
 }
 
@@ -68,16 +71,16 @@ const SCENE: SceneWish = {
       finish: day(20),
       actualStart: day(6),
       percentComplete: 60,
-      dependencies: [{ predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }],
+      predecessorLinks: [{ predecessorUid: 1, type: 1 }],
     }),
   ],
   assignedTaskUids: [1, 2],
   commentBoxes: [COMMENT_BOX],
   statusDate: day(14),
   settings: {
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-    isProgressMarkerVisible: true, // see S-63
+    'scheduleCanvasElements.isAssigneeLabelVisible': true,
+    'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
+    'scheduleCanvasElements.isProgressStatusMarkVisible': true, // Spec: S-63
     [PROGRESS_LINE_VISIBLE]: true,
   },
 }
@@ -87,7 +90,7 @@ type Picture = 'screen' | 'export'
 const pictureOf = (wish: SceneWish, picture: Picture): string => {
   const scene = sceneOf(wish)
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(SCREEN, scene.settings)
+  const regions = regionsFromScreen(SCREEN, scene.settings, 0)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)
   return svgFromSchedule(
@@ -113,7 +116,7 @@ interface Drawn {
   readonly layers: readonly string[]
 }
 
-// WHY: every drawn element with the data-zo layers of the groups it sits inside.
+// Why: every drawn element with the data-zo layers of the groups it sits inside.
 const drawnElementsOf = (svg: string): readonly Drawn[] => {
   const out: Drawn[] = []
   const groups: (string | null)[] = []

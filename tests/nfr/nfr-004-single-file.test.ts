@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { ABOUT_ADDRESS, DOWNLOAD_ADDRESS, REPOSITORY_ADDRESS, SCHEMA_ADDRESS } from '../fixtures/download-address'
+import { ABOUT_ADDRESS, CONVERTER_ADDRESS, DOWNLOAD_ADDRESS, REPOSITORY_ADDRESS, SCHEMA_ADDRESS } from '../fixtures/download-address'
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 const DIST_DIR = join(REPO_ROOT, 'dist')
@@ -17,7 +17,7 @@ const BUILD_INPUTS = [
   'package-lock.json',
 ]
 
-// TRAP: an entry here silences the URL scan below; add one only when nothing
+// Trap: an entry here silences the URL scan below; add one only when nothing
 // ever dereferences it, or an external fetch passes unnoticed.
 const NON_DEREFERENCED_URI_IDENTIFIERS = [
   'http://www.apache.org/licenses/',
@@ -28,18 +28,18 @@ const NON_DEREFERENCED_URI_IDENTIFIERS = [
   'http://schemas.microsoft.com/project/2007',
   'https://schemas.microsoft.com/project/2007/mspdi_pj12.xsd',
   'https://json-schema.org/draft/2020-12/schema',
-  // see S-540, DR-4, CN-6
-  // WHY: a written GRS JSON carries this as its "$schema"; the app never fetches it,
-  // WHY: and it is read from the manuscript because S-540 forbids copying it into code.
+  // Spec: S-540, DR-4, CN-6
+  // Why: a written GRS JSON carries this as its "$schema"; the app never fetches it,
+  // Why: and it is read from the manuscript because S-540 forbids copying it into code.
   SCHEMA_ADDRESS,
 ]
 
-// see CN-6, FR-073, FR-069, BR-4
-// WHY: CN-6 exempts a link a person presses; S-350, S-459 and S-583 are the targets,
+// Spec: CN-6, FR-073, FR-069, BR-4
+// Why: CN-6 exempts a link a person presses; S-350, S-459, S-583 and S-638 (FR-073) are the targets,
 // read from the manuscript because the rows forbid copying the address into code.
-const LINKS_PRESSED_BY_A_PERSON: readonly string[] = [DOWNLOAD_ADDRESS, REPOSITORY_ADDRESS, ABOUT_ADDRESS]
+const LINKS_PRESSED_BY_A_PERSON: readonly string[] = [DOWNLOAD_ADDRESS, REPOSITORY_ADDRESS, ABOUT_ADDRESS, CONVERTER_ADDRESS]
 
-// WHY: a minified call sits next to its string argument, so this window
+// Why: a minified call sits next to its string argument, so this window
 // catches fetch(...), xhr.open(...), import(...), importScripts(...).
 const LOADER_CALL_WINDOW = 40
 
@@ -51,7 +51,7 @@ function loaderCallsAddress(text: string, address: string): boolean {
   return pattern.test(text)
 }
 
-// TRAP: widening this list beyond LM-14's exclusions would hide a real
+// Trap: widening this list beyond LM-14's exclusions would hide a real
 // console error as though it were an LM-14 storage complaint.
 const LM_14_EXCLUDED = [
   /localstorage/i,
@@ -65,13 +65,31 @@ const IN_FILE_SCHEMES = /^(?:data|blob|about|javascript):/i
 
 const ABSOLUTE_URL = /(?:https?|wss?|ftps?):\/\/[^\s"'`<>()\\\][{}]+/gi
 
-// WHY: the scan above stops at `{`, so a same-origin `${...host}` WebSocket
+// Why: the scan above stops at `{`, so a same-origin `${...host}` WebSocket
 // URL leaves only the scheme and a trailing `$` behind, not an external one.
 const SAME_ORIGIN_HOST_HOLE = /^\{[^{}'"`]*\bhost\b[^{}'"`]*\}/
 
-// see AG-12
+// Spec: AG-12
 function isSameOriginWsInterpolation(url: string, tail: string): boolean {
   return /^wss?:\/\/\$$/.test(url) && SAME_ORIGIN_HOST_HOLE.test(tail)
+}
+
+// Spec: CN-6, PO-7, AG-14
+// Why: CN-6 does not count the WebSocket to the relay on the same PC as communication: the CSP source of PO-7,
+// and the start of the address a person pastes into the GRS Relay Connection Dialog (RS-99 tells it).
+const LOOPBACK_RELAY_ADDRESSES: readonly string[] = ['ws://127.0.0.1:*', 'http://127.0.0.1']
+
+// Why: the dialog address becomes `ws://${LOOPBACK}:${port}/`; the minifier renames LOOPBACK, so the hole
+// counts only when the deliverable binds that very name to 127.0.0.1.
+const LOOPBACK_PORT_HOLE = /^\{([A-Za-z_$][\w$]*)\}:\$\{[A-Za-z_$][\w$]*\}\//
+
+// Spec: AG-14, PO-7
+function isLoopbackWsInterpolation(url: string, tail: string, text: string): boolean {
+  const hole = LOOPBACK_PORT_HOLE.exec(tail)
+  if (!/^ws:\/\/\$$/.test(url) || hole === null) return false
+  const name = (hole[1] ?? '').replace(/[$]/g, '\\$&')
+  const quote = "[`'\"]"
+  return new RegExp('(?:^|[^\\w$])' + name + '=' + quote + '127\\.0\\.0\\.1' + quote).test(text)
 }
 
 type UrlUse = { where: string; value: string }
@@ -94,7 +112,7 @@ function mtimes(paths: string[]): number[] {
   return paths.map((p) => statSync(p).mtimeMs)
 }
 
-// WHY: the build is skipped only when every dist/ file is already newer than
+// Why: the build is skipped only when every dist/ file is already newer than
 // every input -- the one case a rebuild could not change the answer.
 function buildUnlessAlreadyCurrent(): void {
   const inputs: string[] = []
@@ -129,8 +147,9 @@ test('NFR-004 / CN-1: given a fresh production build, when dist is listed, then 
   expect(listed[0]).toMatch(/\.html$/i)
 })
 
+// Spec: IMPS-1264
 test('NFR-004 / CN-6: given the built deliverable, when every URL-bearing attribute and CSS url() is resolved, then none of them points off the file', async ({ page }) => {
-  // WHY: parsed via DOMParser rather than navigated to -- reads the file's
+  // Why: parsed via DOMParser rather than navigated to -- reads the file's
   // text without running a script or fetching a sub-resource.
   const uses = await page.evaluate((html: string): UrlUse[] => {
     const cssUrls = (css: string): string[] => {
@@ -179,7 +198,7 @@ test('NFR-004 / CN-6: given the built deliverable, when every URL-bearing attrib
     if (value.startsWith('#')) return false
     if (IN_FILE_SCHEMES.test(value)) return false
     if (where === '<a href>' && LINKS_PRESSED_BY_A_PERSON.includes(value)) return false
-    // WHY: a relative path here means a second file, which CN-1 already
+    // Why: a relative path here means a second file, which CN-1 already
     // forbids, so it counts as off-file too.
     return true
   })
@@ -189,23 +208,25 @@ test('NFR-004 / CN-6: given the built deliverable, when every URL-bearing attrib
   ).toEqual([])
 })
 
-test('NFR-004 / CN-6: given the built deliverable, when its raw text is scanned for absolute URLs, then only non-dereferenced namespace identifiers and the S-350, S-459 and S-583 link targets remain', () => {
+test('NFR-004 / CN-6: given the built deliverable, when its raw text is scanned for absolute URLs, then only non-dereferenced namespace identifiers and the S-350, S-459, S-583 and S-638 link targets remain', () => {
   const seen = new Set<string>()
   for (const match of deliverable.matchAll(ABSOLUTE_URL)) {
     const url = match[0].replace(/[.,;:'")\]]+$/, '')
     const tail = deliverable.slice((match.index ?? 0) + match[0].length)
     if (isSameOriginWsInterpolation(url, tail)) continue
+    if (isLoopbackWsInterpolation(url, tail, deliverable)) continue
     seen.add(url)
   }
   const external = [...seen]
     .filter((url) => !NON_DEREFERENCED_URI_IDENTIFIERS.includes(url))
     .filter((url) => !LINKS_PRESSED_BY_A_PERSON.includes(url))
+    .filter((url) => !LOOPBACK_RELAY_ADDRESSES.includes(url))
     .sort()
   expect(
     external,
-    'CN-6: an absolute URL that is not a declared identifier or an S-350 / S-459 / S-583 link target means the deliverable points outside itself',
+    'CN-6: an absolute URL that is not a declared identifier or an S-350 / S-459 / S-583 / S-638 link target means the deliverable points outside itself',
   ).toEqual([])
-  // TRAP: if this assertion needs deleting, the namespace exemption above has
+  // Trap: if this assertion needs deleting, the namespace exemption above has
   // gone stale and its entries should be reconsidered.
   expect(
     seen.has('http://www.w3.org/2000/svg'),
@@ -223,6 +244,7 @@ test('NFR-004 / CN-6: given the built deliverable, when its raw text is scanned 
   ).toBe(false)
 })
 
+// Spec: IMPS-1263
 test('NFR-004 (judged from file://) / CN-6: given the deliverable opened as file://, when it has finished loading, then no request left the file and none failed', async ({ page }) => {
   const requested: string[] = []
   const failed: string[] = []
@@ -249,7 +271,7 @@ test('NFR-004 (judged from file://) / NFR-011 / CN-8: given the deliverable open
   const painted = await page.evaluate(() => document.body.querySelectorAll('*').length)
   expect(painted, 'NFR-011: the first frame must not be a blank page').toBeGreaterThan(0)
 
-  // TRAP: this scan runs before the LM-14 filter -- swap the order and a CSP
+  // Trap: this scan runs before the LM-14 filter -- swap the order and a CSP
   // refusal could be silently excluded as an LM-14 storage complaint.
   const refusals = [...consoleErrors, ...pageErrors].filter((t) =>
     /content security policy|refused to (?:load|execute|apply|connect|frame)/i.test(t))

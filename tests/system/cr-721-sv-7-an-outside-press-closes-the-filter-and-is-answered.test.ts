@@ -19,10 +19,10 @@ import {
   withSearch,
 } from './cr-721-stage'
 
-const SV_7_OUTSIDE = '外を押して閉じたときは、その押下を押した先（日程表のタスク・ほかの窓・`App Header`・同じ窓のほかの所）にも渡すこと（MUST）'
-const SV_7_CLOSE = '⭐ 開いているフィルタは、同じ列の `IC-122` をもう一度押すか、`Esc`（`SV-14`）か、フィルタの箱の外を押すと閉じる。'
-const SV_7_ONE_AT_A_TIME = '開いているフィルタは一度に 1 つ —— ほかの列の `IC-122` を押すと、その列のフィルタに替わる。'
-const SV_7_DROPDOWN = 'フィルタは、押した列の見出しのセルの下に、表の上に重ねるドロップダウンとして開くこと（MUST）'
+const SV_7_OUTSIDE = 'フィルターの箱の外を押してフィルターを閉じたとき、`GRS` は、押下を押した先（`Task Group Lanes` のタスク・ほかの窓・`App Header`・フィルターを開いた窓のほかの所）にも渡すこと。'
+const SV_7_CLOSE = 'フィルターが開いている間、開いているフィルターの列の `IC-122` をもう一度押したとき・`Esc`（`SV-14`）を押したとき・フィルターの箱の外を押したとき、`GRS` は、フィルターを閉じること。'
+const SV_7_ONE_AT_A_TIME = '`GRS` は、開いているフィルターを一度に 1 つにすること。フィルターが開いている間、ほかの列の `IC-122` を押したとき、`GRS` は、開いているフィルターを押した列のフィルターに替えること。'
+const SV_7_DROPDOWN = '`GRS` は、フィルターを、押した列の見出しのセルの下に、表の上に重ねるドロップダウンとして開くこと。'
 
 let browser: Browser | null = null
 
@@ -40,6 +40,7 @@ const need = (): Browser => {
   return browser
 }
 
+// Spec: T-330, SV-7
 test.describe('CR-721 the manuscript these cases are driven by', () => {
   test('T-330 SV-7 still says it, word for word', () => {
     const say = cellOf('T-330', 'SV-7', '定め')
@@ -47,6 +48,7 @@ test.describe('CR-721 the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: T-330, SV-7
 test.describe('T-330 SV-7 -- 外を押して閉じたときは、その押下を押した先にも渡す', () => {
   test.setTimeout(180_000)
 
@@ -114,7 +116,8 @@ test.describe('T-330 SV-7 -- 外を押して閉じたときは、その押下を
   })
 })
 
-test.describe('T-330 SV-7 -- 開いているフィルタは一度に 1 つ: another column\'s IC-122 switches to that column', () => {
+// Spec: T-330, SV-7, IC-122
+test.describe('T-330 SV-7 -- 開いているフィルターは一度に 1 つ: another column\'s IC-122 switches to that column', () => {
   test.setTimeout(180_000)
 
   test(`SV-7 「${SV_7_ONE_AT_A_TIME}」 -- the second IC-122 leaves one filter, under its own heading`, async () => {

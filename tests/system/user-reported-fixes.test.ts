@@ -1,12 +1,14 @@
 // One System case for each of eleven rows of the defect ledger
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bareAll, specTable, type SpecTable } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_RATIO, S_235 } from '../fixtures/display-scale'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { comparedVersions } from '../fixtures/grs-json-version'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 
 const T025: SpecTable = specTable('T-025')
@@ -16,11 +18,11 @@ const T206: SpecTable = specTable('T-206')
 const T212: SpecTable = specTable('T-212')
 
 /** @purity pure */
-function cellOf(table: SpecTable, rowId: string, column: number, columns: number): string {
-  const row = rowOf(table, rowId)
+function cellOf(table: SpecTable, specTableRowId: string, column: number, columns: number): string {
+  const row = rowOf(table, specTableRowId)
   if (row.cells.length !== columns) {
     throw new Error(
-      `table ${table.id} row ${rowId} has ${row.cells.length} cells after the row ID, not the ` +
+      `table ${table.id} row ${specTableRowId} has ${row.cells.length} cells after the row ID, not the ` +
         `${columns} this file reads by position -- a column was added or taken away`,
     )
   }
@@ -46,16 +48,16 @@ const ENTRANCE_SHAPE_PX = numberIn(cellOf(T206, 'S-138', 1, 3), 'table T-206 row
 
 const TASK_GROUP_PANEL_ENTRANCE_CLEAR_PX = numberIn(cellOf(T206, 'S-243', 1, 3), 'table T-206 row S-243')
 
-// see FR-029, T-206, S-237
+// Spec: FR-029, T-206, S-237
 const ENTRANCE_FRAME_PX = numberIn(cellOf(T206, 'S-237', 1, 3), 'table T-206 row S-237')
 
-// see FR-029, FR-039, T-252, DS-7, S-235, S-243, HF-19
-// WHY: DS-7 keeps the display scale off an entrance, so S-235 is the one ratio
-// WHY: the outer width FR-029 derives is drawn at; the task group panel's clear is S-243.
+// Spec: FR-029, FR-039, T-252, DS-7, S-235, S-243, HF-19
+// Why: DS-7 keeps the display scale off an entrance, so S-235 is the one ratio
+// Why: the outer width FR-029 derives is drawn at; the task group panel's clear is S-243.
 const NARROWEST_TASK_GROUP_PANEL_ENTRANCE_PX =
   (ENTRANCE_SHAPE_PX + (TASK_GROUP_PANEL_ENTRANCE_CLEAR_PX + ENTRANCE_FRAME_PX) * 2) * S_235
 
-// WHY: table T-109 holds six cells after the row ID since CR-589 added the setting column.
+// Why: table T-109 holds six cells after the row ID since CR-589 added the setting column.
 const T109_COLUMNS = 6
 const SURFACE_COLUMN = 0
 const PURPOSE_COLUMN = 2
@@ -165,7 +167,7 @@ interface Box {
   readonly height: number
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readEntranceBoxes(page: Page, wanted: readonly string[]): Promise<Box[]> {
   return page.evaluate((asked: readonly string[]) => {
     const out = []
@@ -188,13 +190,20 @@ async function readEntranceBoxes(page: Page, wanted: readonly string[]): Promise
 
 /** @purity non-pure */
 async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, entrance)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, entrance: string): Promise<boolean> {
   const boxes = await readEntranceBoxes(page, [entrance])
   const box = boxes[0]
   if (box === undefined) return false
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(600)
+  await nextPaint(page)
   return true
 }
 
@@ -251,7 +260,7 @@ test('DFC-34: no word the screen can print, and none it does print, carries the 
 }) => {
   test.setTimeout(180_000)
 
-  const wordings = wordingsIn(JSON.parse(readFileSync(DICTIONARY, 'utf8')), 'display-words')
+  const wordings = wordingsIn(JSON.parse(readRepoFile(DICTIONARY, 'utf8')), 'display-words')
   const retired = wordings.filter((one) => one.text.includes(RETIRED_NOTICE_WORD))
   expect(
     retired.map((one) => `${one.at}: ${one.text}`),
@@ -271,13 +280,15 @@ test('DFC-34: no word the screen can print, and none it does print, carries the 
     expect(box, `the entrance ${palette} is not on the screen`).not.toBeUndefined()
     if (box === undefined) return
     await app.page.mouse.move(box.x - 40, box.y + box.height / 2)
-    await app.page.waitForTimeout(200)
+    await nextPaint(app.page)
     await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await app.page.waitForTimeout(HINT_DELAY_MS + 1500)
+    await expect
+      .poll(() => readTooltip(app.page), { message: `resting on ${palette} put up its explanation (EZ-2)`, timeout: HINT_DELAY_MS + 5_000 })
+      .not.toBe('')
     const rested = await readScreenTexts(app.page)
 
     const faint = await app.page.evaluate(
-      /** @purity semi-pure-b */
+      /** @purity semi-pure-mutable */
       () =>
         document.querySelector('[data-icon][data-enabled="false"]')?.getAttribute('data-icon') ??
         null,
@@ -285,6 +296,16 @@ test('DFC-34: no word the screen can print, and none it does print, carries the 
     expect(faint, 'no entrance is drawn faint, so no notice can be raised without editing').not.toBeNull()
     if (faint === null) return
     expect(await pressEntrance(app.page, faint), `${faint} is not on the screen`).toBe(true)
+    // Why: the notice is waited for, not asserted, so the Japanese-words check below still names what was missing.
+    await app.page
+      .waitForFunction(
+        () =>
+          document.querySelector('[data-notice]') !== null ||
+          [...document.querySelectorAll('[data-role="Notification Area"]')].some((one) => (one.textContent ?? '').trim() !== ''),
+        undefined,
+        { timeout: 5_000 },
+      )
+      .catch(() => undefined)
     const told = await readScreenTexts(app.page)
 
     const shown = [...new Set([...rested, ...told])]
@@ -310,7 +331,7 @@ interface Telling {
   readonly finish: string
 }
 
-// see TL-1, TL-4, TL-5
+// Spec: TL-1, TL-4, TL-5
 /** @purity pure */
 function tellingIn(said: string): Telling | null {
   const [name, planned] = said.trim().split('\n')
@@ -347,7 +368,7 @@ async function readBarsOnScreen(page: Page): Promise<Array<{ x: number; y: numbe
 
 async function readTooltip(page: Page): Promise<string> {
   return page.evaluate(
-    // WHY: innerText, not textContent: TL-1 puts each line in its own box, and only innerText keeps the breaks.
+    // Why: innerText, not textContent: TL-1 puts each line in its own box, and only innerText keeps the breaks.
     (selector: string) => ((document.querySelector(selector) as HTMLElement | null)?.innerText ?? '').trim(),
     TOOLTIP,
   )
@@ -357,19 +378,35 @@ async function readTooltip(page: Page): Promise<string> {
 async function restOnBar(
   page: Page,
   bar: { x: number; y: number; width: number; height: number },
-): Promise<{ early: string; late: string }> {
+): Promise<{ shownAfterMs: number | null; late: string }> {
   const at = { x: bar.x + Math.round(bar.width / 2), y: bar.y + Math.round(bar.height / 2) }
   await page.mouse.move(at.x - 60, at.y - 60)
-  await page.waitForTimeout(300)
+  await nextPaint(page)
+  // Why: EZ-6, S-439 -- judged on the page's own clock, from the last pointer move to the first telling; a wall-clock
+  // Why: wait in the test runs past S-439 on a loaded run and reads a telling that came on time (DFC-3863).
+  await page.evaluate((selector: string) => {
+    const seen: { movedAt: number | null; shownAt: number | null } = { movedAt: null, shownAt: null }
+    ;(window as unknown as Record<string, unknown>)['grsRestOnBar'] = seen
+    window.addEventListener('pointermove', () => {
+      if (seen.shownAt === null) seen.movedAt = performance.now()
+    }, { capture: true })
+    new MutationObserver(() => {
+      const told = ((document.querySelector(selector) as HTMLElement | null)?.innerText ?? '').trim() !== ''
+      if (told && seen.shownAt === null && seen.movedAt !== null) seen.shownAt = performance.now()
+    }).observe(document, { childList: true, subtree: true, characterData: true })
+  }, TOOLTIP)
   await page.mouse.move(at.x, at.y)
-  await page.waitForTimeout(Math.round(TASK_HINT_DELAY_MS * 0.6))
-  const early = await readTooltip(page)
-  await page.waitForTimeout(Math.round(TASK_HINT_DELAY_MS * 0.4) + 1500)
+  // Why: the telling is waited for, not asserted, so the caller's check names what was read.
+  await page
+    .waitForFunction((selector: string) => ((document.querySelector(selector) as HTMLElement | null)?.innerText ?? '').trim() !== '', TOOLTIP)
+    .catch(() => undefined)
   const late = await readTooltip(page)
-  return { early, late }
+  const seen = await page.evaluate(() => (window as unknown as Record<string, { movedAt: number | null; shownAt: number | null }>)['grsRestOnBar'])
+  const shownAfterMs = seen?.shownAt == null || seen.movedAt == null ? null : seen.shownAt - seen.movedAt
+  return { shownAfterMs, late }
 }
 
-test('DFC-45: resting on a task bar tells the task name and its two dates, and moving clears it', async ({
+test('SCN-5 DFC-45: resting on a task bar tells the task name and its two dates, and moving clears it @UC-001.OK', async ({
   baseURL,
 }) => {
   test.setTimeout(240_000)
@@ -391,10 +428,10 @@ test('DFC-45: resting on a task bar tells the task name and its two dates, and m
 
     const one = await restOnBar(app.page, first)
     expect(
-      one.early,
-      `something was put up after only ${Math.round(TASK_HINT_DELAY_MS * 0.6)}ms, and table T-212 row ` +
-        `S-439 gives the wait as ${TASK_HINT_DELAY_MS}ms`,
-    ).toBe('')
+      one.shownAfterMs ?? Number.POSITIVE_INFINITY,
+      `something was put up ${Math.round(one.shownAfterMs ?? 0)}ms after the stop, under ${Math.round(TASK_HINT_DELAY_MS * 0.6)}ms, ` +
+        `and table T-212 row S-439 gives the wait as ${TASK_HINT_DELAY_MS}ms`,
+    ).toBeGreaterThanOrEqual(Math.round(TASK_HINT_DELAY_MS * 0.6))
     const told = tellingIn(one.late)
     expect(
       told,
@@ -409,8 +446,7 @@ test('DFC-45: resting on a task bar tells the task name and its two dates, and m
     ).toBe(false)
 
     await app.page.mouse.move(first.x - 120, first.y + 140)
-    await app.page.waitForTimeout(800)
-    expect(await readTooltip(app.page), 'the telling stayed up after the pointer moved').toBe('')
+    await expect.poll(() => readTooltip(app.page), 'the telling stayed up after the pointer moved').toBe('')
 
     const other = await restOnBar(app.page, second)
     const otherTold = tellingIn(other.late)
@@ -430,8 +466,8 @@ test('DFC-45: resting on a task bar tells the task name and its two dates, and m
 })
 
 
-// WHY: CR-572 moved S-66 from table T-202 to table T-206 (not saved), whose name cell
-// WHY: now carries the three modes in brackets after the name.
+// Why: CR-572 moved S-66 from table T-202 to table T-206 (not saved), whose name cell
+// Why: now carries the three modes in brackets after the name.
 const GUIDE_MODE_CELL = cellOf(T206, 'S-66', 0, 3)
 
 function guideMode(name: string): string {
@@ -445,7 +481,7 @@ const GUIDE_NONE = guideMode('none')
 const GUIDE_CROSSHAIR = guideMode('crosshair')
 const GUIDE_SINGLE_VERTICAL = guideMode('single-vertical')
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readLinesThroughPointer(
   page: Page,
   at: { x: number; y: number },
@@ -473,7 +509,7 @@ async function readLinesThroughPointer(
 /** @purity non-pure */
 async function movePointerTo(page: Page, at: { x: number; y: number }): Promise<void> {
   await page.mouse.move(at.x - 7, at.y - 7)
-  await page.waitForTimeout(150)
+  await nextPaint(page)
   await page.mouse.move(at.x, at.y)
   await readSettledDrawnSvg(page)
 }
@@ -571,9 +607,9 @@ test('DFC-87: the header stands its entrances in the order of table T-109, palet
 })
 
 
-// WHY: HF-10 (after CR-587) orders the head from the left: collapse all, open one level,
-// WHY: open all, add, delete all. Delete all (HF-20) is left out: its entrance names
-// WHY: FR-032, not an HF row, as its source in table T-109.
+// Why: HF-10 (after CR-587) orders the head from the left: collapse all, open one level,
+// Why: open all, add, delete all. Delete all (HF-20) is left out: its entrance names
+// Why: FR-032, not an HF row, as its source in table T-109.
 const PANEL_HEAD_ORDER: readonly string[] = ['HF-12', 'HF-16', 'HF-10', 'HF-17']
 
 function doBoxesOverlap(one: Box, two: Box): boolean {
@@ -649,7 +685,7 @@ test('DFC-160: the entrances at the head of the task group panel stand apart, in
 
 const AGENT_API_ENTRANCE = 'IC-20'
 
-const AM_2 = 'schemaVersion'
+const AM_2 = 'newestKnownGrsJsonVersion'
 const AM_3 = 'readDocument'
 const AM_11 = 'exportJson'
 const AM_13 = 'exportSvg'
@@ -660,13 +696,12 @@ async function openTheAgentApi(page: Page): Promise<void> {
     await pressEntrance(page, AGENT_API_ENTRANCE),
     `the entrance ${AGENT_API_ENTRANCE} that FR-065 has open the Agent API is on the screen`,
   ).toBe(true)
-  expect(
-    await page.evaluate(
-      /** @purity semi-pure-b */
-      () => typeof (window as unknown as Record<string, unknown>).grSchedulerAgentApi,
-    ),
-    `pressing ${AGENT_API_ENTRANCE} published the Agent API`,
-  ).toBe('object')
+  await expect
+    .poll(
+      () => page.evaluate(() => typeof (window as unknown as Record<string, unknown>).grSchedulerAgentApi),
+      `pressing ${AGENT_API_ENTRANCE} published the Agent API`,
+    )
+    .toBe('object')
 }
 
 
@@ -684,12 +719,13 @@ interface DividerReading {
   readonly unmatched: readonly string[]
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function dividerColorsOnBothSides(
   page: Page,
   names: { readonly read: string; readonly picture: string; readonly divider: string; readonly canvas: string },
 ): Promise<DividerReading> {
-  return page.evaluate((asked: { read: string; picture: string; divider: string; canvas: string }) => {
+  const hues = Object.fromEntries(specTable('T-305').rows.map((row) => [(row.by['名'] ?? '').replace(/[`']/g, ''), Number(row.by['色相'])]))
+  return page.evaluate((asked: { read: string; picture: string; divider: string; canvas: string; hues: Record<string, number> }) => {
     const empty = { hue: null, ratio: 0, pairs: [], unmatched: [] }
     const api = (window as unknown as Record<string, Record<string, unknown> | undefined>)
       .grSchedulerAgentApi
@@ -699,15 +735,14 @@ async function dividerColorsOnBothSides(
       return { refusal: `the Agent API published neither ${asked.read} nor ${asked.picture}`, ...empty }
     }
     const opened = (read as () => unknown).call(api) as {
-      schedule?: { project?: { themeHue?: unknown } }
+      documentSettings?: { themeHue?: unknown }
     }
-    const hue = typeof opened.schedule?.project?.themeHue === 'number'
-      ? opened.schedule.project.themeHue
-      : null
+    const named = opened.documentSettings?.themeHue
+    const hue = typeof named === 'string' ? (asked.hues[named] ?? null) : null
     const written = (picture as () => unknown).call(api) as
-      | { ok: true; value: string }
-      | { ok: false; refusal: unknown }
-    if (!written.ok) {
+      | { isAccepted: true; value: string }
+      | { isAccepted: false; refusal: unknown }
+    if (!written.isAccepted) {
       return { refusal: `${asked.picture} refused: ${JSON.stringify(written.refusal)}`, ...empty }
     }
 
@@ -769,7 +804,7 @@ async function dividerColorsOnBothSides(
     }
     probe.remove()
     return { refusal: null, hue, ratio, pairs, unmatched }
-  }, names)
+  }, { ...names, hues })
 }
 
 test('DFC-277: the picture fills the Panel Divider line with the color the screen paints it', async ({
@@ -793,7 +828,7 @@ test('DFC-277: the picture fills the Panel Divider line with the color the scree
     ).not.toBeNull()
     expect(
       reading.hue,
-      'the open document carries a hue of 0, and at that hue the build that dropped AT-19 on the ' +
+      'the open document carries a hue of 0, and at that hue the build that dropped themeHue (S-73) on the ' +
         'way to the exporter paints exactly what the fixed one paints -- this case would pass on ' +
         'either, so it refuses to stand as an anchor for DFC-277',
     ).not.toBe(0)
@@ -838,7 +873,7 @@ interface VersionReading {
   readonly ahead: string
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function versionReadings(
   page: Page,
   names: { readonly greatest: string; readonly json: string; readonly module: string },
@@ -854,9 +889,9 @@ async function versionReadings(
         return { refusal: `the Agent API published neither ${asked.greatest} nor ${asked.json}`, ...empty }
       }
       const written = (json as () => unknown).call(api) as
-        | { ok: true; value: string }
-        | { ok: false; refusal: unknown }
-      if (!written.ok) {
+        | { isAccepted: true; value: string }
+        | { isAccepted: false; refusal: unknown }
+      if (!written.isAccepted) {
         return { refusal: `${asked.json} refused: ${JSON.stringify(written.refusal)}`, ...empty }
       }
       const codec = (await import(asked.module)) as {
@@ -869,8 +904,9 @@ async function versionReadings(
         return { refusal: `${asked.module} publishes no documentFromJson`, ...empty, greatest }
       }
       const parsed = JSON.parse(written.value) as Record<string, unknown>
-      const own = typeof parsed.schemaVersion === 'string' ? parsed.schemaVersion : ''
-      const later = `${String(Number(greatest.slice(0, 4)) + 1)}${greatest.slice(4)}`
+      const own = typeof parsed.grsJsonVersion === 'string' ? parsed.grsJsonVersion : ''
+      const [major, minor] = greatest.split('.').map(Number)
+      const later = `${String(major)}.${String(Number(minor) + 1)}.0`
       const reading = (text: string): string => {
         const out = codec.documentFromJson(text, greatest)
         return out.ok ? (out.formatVersion ?? 'no reading at all') : `refused: ${String(out.reason)}`
@@ -881,7 +917,7 @@ async function versionReadings(
         own,
         later,
         asWritten: reading(written.value),
-        ahead: reading(JSON.stringify({ ...parsed, schemaVersion: later })),
+        ahead: reading(JSON.stringify({ ...parsed, grsJsonVersion: later })),
       }
     },
     names,
@@ -893,10 +929,10 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
 }) => {
   test.setTimeout(240_000)
 
-  const bundled = JSON.parse(readFileSync(STARTUP_TEMPLATE, 'utf8')) as { schemaVersion?: unknown }
+  const bundled = JSON.parse(readRepoFile(STARTUP_TEMPLATE, 'utf8')) as { grsJsonVersion?: unknown }
   expect(
-    typeof bundled.schemaVersion,
-    `${STARTUP_TEMPLATE} carries no schemaVersion, and it is the one FR-073 calls the greatest ` +
+    typeof bundled.grsJsonVersion,
+    `${STARTUP_TEMPLATE} carries no grsJsonVersion, and it is the one FR-073 calls the greatest ` +
       'version this build knows',
   ).toBe('string')
 
@@ -914,9 +950,9 @@ test('DFC-282: a document later than the build reads as newerThanKnown, and one 
       `AM-2 of table T-107 answers with the greatest version this build knows, and the bundled ` +
         `startup template is where it is read off -- a second copy of that value is what rule 03 ` +
         'forbids',
-    ).toBe(bundled.schemaVersion)
+    ).toBe(bundled.grsJsonVersion)
     expect(
-      read.own <= read.greatest,
+      comparedVersions(read.own, read.greatest) <= 0,
       `the open document states ${read.own}, which is later than the ${read.greatest} the build ` +
         'knows, so the first reading below would not be the one this case means to press',
     ).toBe(true)
@@ -947,7 +983,7 @@ interface RulerReading {
   readonly band: { readonly x: number; readonly width: number }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readRuler(page: Page, canvas: string): Promise<RulerReading> {
   return page.evaluate((selector: string) => {
     const svg = window.document.querySelector(selector)
@@ -1026,7 +1062,7 @@ test('DFC-297: a zoom holds the date under the pointer, and the middle date when
 
     const before = timeAxisOf(await readRuler(app.page, canvas), 'before the wheel')
     const band = (await readRuler(app.page, canvas)).band
-    expect(band.width, 'the time ruler draws no ground, so the Task Group Area cannot be located').toBeGreaterThan(0)
+    expect(band.width, 'the time ruler draws no ground, so the Task Group Lanes cannot be located').toBeGreaterThan(0)
     const roughly = band.x + band.width * 0.25
     const at = Math.round(
       band.x + (Math.floor((roughly - band.x) / before.pxPerDay) + 0.5) * before.pxPerDay,
@@ -1034,7 +1070,7 @@ test('DFC-297: a zoom holds the date under the pointer, and the middle date when
     const middle = band.x + band.width / 2
     expect(
       Math.abs(at - middle),
-      `the point the wheel is turned at (${String(at)}) is the middle of the Task Group Area, so this ` +
+      `the point the wheel is turned at (${String(at)}) is the middle of the Task Group Lanes, so this ` +
         'case could not tell a pointer-centered zoom from a middle-centered one',
     ).toBeGreaterThan(before.pxPerDay)
     const heldByPointer = dayUnder(before, at)
@@ -1071,7 +1107,7 @@ test('DFC-297: a zoom holds the date under the pointer, and the middle date when
     ).not.toBe(beforeKey.pxPerDay)
     expect(
       dayUnder(afterKey, middle),
-      `FR-016 (MUST): a route that carries no pointer takes the middle of the Task Group Area as the ` +
+      `FR-016 (MUST): a route that carries no pointer takes the middle of the Task Group Lanes as the ` +
         `center, so the date at x=${String(Math.round(middle))} does not move. The pointer was ` +
         `parked at x=${String(Math.round(band.x + band.width * 0.1))}, where the date was ` +
         `${dayUnder(beforeKey, band.x + band.width * 0.1)}`,
@@ -1083,7 +1119,7 @@ test('DFC-297: a zoom holds the date under the pointer, and the middle date when
 
 const VISIBLE_DAY_FLOOR = numberIn(cellOf(T206, 'S-229', 1, 3), 'table T-206 row S-229')
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function visibleDaysNow(page: Page, canvas: string, what: string): Promise<number> {
   const reading = await readRuler(page, canvas)
   return reading.band.width / timeAxisOf(reading, what).pxPerDay
@@ -1100,7 +1136,7 @@ test('DFC-375: magnifying the date axis stops with S-229 days still on the scree
       await app.page.keyboard.down('Shift')
       await app.page.mouse.wheel(0, -120)
       await app.page.keyboard.up('Shift')
-      await app.page.waitForTimeout(40)
+      await nextPaint(app.page)
     }
     await readSettledDrawnSvg(app.page)
   }
@@ -1128,7 +1164,7 @@ test('DFC-375: magnifying the date axis stops with S-229 days still on the scree
     expect(
       wideDays,
       `FR-016 (MUST): 「日付の軸（\`zoomX\`）の上限は、見えている範囲が ... 表 T-206 の ` +
-        `\`S-229\` 日を下回らない倍率とすること（MUST）」. The Task Group Area is ` +
+        `\`S-229\` 日を下回らない倍率とすること（MUST）」. The Task Group Lanes is ` +
         `${String(Math.round(wide.band.width))}px wide and shows ${wideDays.toFixed(2)} days`,
     ).toBeGreaterThanOrEqual(VISIBLE_DAY_FLOOR - 0.01)
     await wheelAway(10)
@@ -1147,11 +1183,11 @@ test('DFC-375: magnifying the date axis stops with S-229 days still on the scree
     const narrowDays = narrow.band.width / narrowAxis.pxPerDay
     expect(
       narrow.band.width,
-      'the narrower window did not narrow the Task Group Area, so the two readings are one reading',
+      'the narrower window did not narrow the Task Group Lanes, so the two readings are one reading',
     ).toBeLessThan(wide.band.width)
     expect(
       narrowDays,
-      `FR-016 (MUST): the promise is a number of DAYS and not a magnification. The Task Group Area is ` +
+      `FR-016 (MUST): the promise is a number of DAYS and not a magnification. The Task Group Lanes is ` +
         `now ${String(Math.round(narrow.band.width))}px wide and shows ${narrowDays.toFixed(2)} days`,
     ).toBeGreaterThanOrEqual(VISIBLE_DAY_FLOOR - 0.01)
     expect(
@@ -1168,7 +1204,7 @@ test('DFC-375: magnifying the date axis stops with S-229 days still on the scree
   }
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function taskGroupBandsNow(page: Page): Promise<
   readonly { readonly id: string; readonly y: number; readonly height: number;
              readonly isCut: boolean }[]
@@ -1187,7 +1223,7 @@ async function taskGroupBandsNow(page: Page): Promise<
       .sort((first, second) => first.y - second.y))
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function canvasBoxNow(page: Page): Promise<
   { readonly x: number; readonly y: number; readonly width: number;
     readonly height: number } | null
@@ -1224,27 +1260,27 @@ function taskGroupAreaSpanOf(
   return bottom - top
 }
 
-// see FR-016, FR-077, FR-094, S-4, S-5, S-7, S-13, S-36, S-38
+// Spec: FR-016, FR-077, FR-094, S-4, S-5, S-7, S-13, S-36, S-38
 const T201_COLUMNS = 7
 const T201_DEFAULT = 3
 
 /** @purity pure */
-function drawingSettingOf(rowId: string): number {
-  return numberIn(cellOf(T201, rowId, T201_DEFAULT, T201_COLUMNS), `table T-201 row ${rowId}`)
+function drawingSettingOf(specTableRowId: string): number {
+  return numberIn(cellOf(T201, specTableRowId, T201_DEFAULT, T201_COLUMNS), `table T-201 row ${specTableRowId}`)
 }
 
 const RECTANGLE_NAME_PX_AT_ONE =
   drawingSettingOf('S-4') * drawingSettingOf('S-13') * drawingSettingOf('S-5') *
   drawingSettingOf('S-7')
 
-// see FR-039, T-252, DS-1, S-4, S-13
+// Spec: FR-039, T-252, DS-1, S-4, S-13
 const DRAWN_PLAN_BAR_PX = drawingSettingOf('S-4') * drawingSettingOf('S-13') * DEFAULT_DISPLAY_RATIO
 
-// WHY: a browser hands back a drawn length already rounded, so the floor is let
-// WHY: down by half a pixel -- still well above the S-5 actual bar under it.
+// Why: a browser hands back a drawn length already rounded, so the floor is let
+// Why: down by half a pixel -- still well above the S-5 actual bar under it.
 const DRAWN_PLAN_BAR_FLOOR_PX = DRAWN_PLAN_BAR_PX - 0.5
 
-// see FR-039, T-252, DS-1
+// Spec: FR-039, T-252, DS-1
 const DRAWN_RECTANGLE_NAME_PX_AT_ONE = RECTANGLE_NAME_PX_AT_ONE * DEFAULT_DISPLAY_RATIO
 
 const DEPTH_ONE_TASK_GROUP_NAME_PX = drawingSettingOf('S-36') * drawingSettingOf('S-38')
@@ -1253,12 +1289,12 @@ const TEXT_CEILING_ZOOM_Y = DEPTH_ONE_TASK_GROUP_NAME_PX / RECTANGLE_NAME_PX_AT_
 
 const NAME_PX_TOLERANCE = 0.02
 
-// see FR-016, S-236
-// WHY: measured 2026-10-08 at S-236 0.625 -- the text ceiling is the smaller one at 400px (the names settle at
-// WHY: 15.84px, the text ceiling), and the band ceiling is the smaller one from about 360px down.
+// Spec: FR-016, S-236
+// Why: measured 2026-10-08 at S-236 0.625 -- the text ceiling is the smaller one at 400px (the names settle at
+// Why: 15.84px, the text ceiling), and the band ceiling is the smaller one from about 360px down.
 const LOW_WINDOW_HEIGHT = 340
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function nameLabelFontsNow(page: Page): Promise<Readonly<Record<string, number>>> {
   return page.evaluate((selector: string) => {
     const fonts: Record<string, number> = {}
@@ -1282,7 +1318,8 @@ function fontsOfKeys(
   return keys.flatMap((key) => (fonts[key] === undefined ? [] : [fonts[key] ?? 0]))
 }
 
-test('DFC-374: magnifying the vertical axis stops before one task group fills the Task Group Area', async ({
+// Spec: IMPS-1468, IMPS-1481
+test('DFC-374: magnifying the vertical axis stops before one task group fills the Task Group Lanes', async ({
   baseURL,
 }) => {
   test.setTimeout(240_000)
@@ -1292,7 +1329,7 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
       await app.page.keyboard.down('Alt')
       await app.page.mouse.wheel(0, deltaY)
       await app.page.keyboard.up('Alt')
-      await app.page.waitForTimeout(35)
+      await nextPaint(app.page)
     }
     await readSettledDrawnSvg(app.page)
   }
@@ -1339,14 +1376,8 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
         `the rectangles read ${tallFonts.map((font) => font.toFixed(2)).join(', ')}px ` +
         `(「形状によらず矩形で測ること（MUST）」)`,
     ).toBeLessThan(NAME_PX_TOLERANCE)
-    // WHY: compared against the opening, not against zero. FR-016's own measured
-    // WHY: note records that a task group's cut-ness is constant over a zoomY sweep, and
-    // WHY: the drawing bears that out: availableLabelWidthPx and taskGroupTitleFontPxOf
-    // WHY: read the panel width, the indent and the depth, never zoomY. MEASURED
-    // WHY: 2026-09-16 on this document: no task group name is cut at the opening or at
-    // WHY: the ceiling, so demanding one demands a property of the document. What
-    // WHY: a build that stopped when the mark cleared would show is FEWER cut
-    // WHY: names at the ceiling than at the opening, and that is what is refused.
+    // Why: compared against the opening, not zero: a task group cut-ness is constant over a zoomY sweep (FR-016).
+    // Why: a build that stopped when the mark cleared would show FEWER cut names at the ceiling; that is refused.
     expect(
       tall.filter((band) => band.isCut).length,
       `FR-016 (MUST NOT): 「切られた名前の印を、この上限の信号にしてはならない（MUST NOT）」. ` +
@@ -1361,7 +1392,7 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
     ).toBeGreaterThan(tallestBandOf(opened))
     expect(
       tall.length,
-      `FR-016 (MUST): 「縦軸（\`zoomY\`）の上限は、いちばん高いタスクグループの帯が \`Task Group Area\` の高さに` +
+      `FR-016 (MUST): 「縦軸（\`zoomY\`）の上限は、いちばん高いタスクグループの帯が \`Task Group Lanes\` の高さに` +
         `達する倍率とすること（MUST）」. Forty-five notches of MK-4 left ${String(tall.length)} ` +
         `task group(s) on a ${String(canvasBox.height)}px canvas, the tallest reading ` +
         `${tallestBandOf(tall).toFixed(1)}px -- past the ceiling the magnifying goes on until ` +
@@ -1390,29 +1421,26 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
     const shortArea = taskGroupAreaSpanOf(short)
     expect(
       tallestBandOf(tall),
-      `FR-016 (MUST): 「縦軸（\`zoomY\`）の上限は、いちばん高いタスクグループの帯が \`Task Group Area\` の高さに` +
+      `FR-016 (MUST): 「縦軸（\`zoomY\`）の上限は、いちばん高いタスクグループの帯が \`Task Group Lanes\` の高さに` +
         `達する倍率とすること（MUST）」. The tallest band on the 1080px window reads ` +
-        `${tallestBandOf(tall).toFixed(2)}px against a ${tallArea.toFixed(2)}px Task Group Area -- a ` +
+        `${tallestBandOf(tall).toFixed(2)}px against a ${tallArea.toFixed(2)}px Task Group Lanes -- a ` +
         'band that fills the area at both ends is a band the area cut, which is what a build ' +
         'with no ceiling settles at',
     ).toBeLessThan(tallArea)
     expect(
       tallestBandOf(short),
       `FR-016 (MUST): the same on the 700px window: ${tallestBandOf(short).toFixed(2)}px ` +
-        `against a ${shortArea.toFixed(2)}px Task Group Area`,
+        `against a ${shortArea.toFixed(2)}px Task Group Lanes`,
     ).toBeLessThan(shortArea)
     expect(
       shortArea,
-      `the shorter window did not shorten the Task Group Area (${shortArea.toFixed(2)}px against ` +
+      `the shorter window did not shorten the Task Group Lanes (${shortArea.toFixed(2)}px against ` +
         `${tallArea.toFixed(2)}px), so the two readings are one reading`,
     ).toBeLessThan(tallArea)
 
-    // WHY: the text ceiling does not read the window, so only a window short
-    // WHY: enough for the band ceiling to be the smaller one can show the band
-    // WHY: ceiling at work; the band ceiling follows the display ratio (FR-016, DS-1) and the text
-    // WHY: ceiling does not, so which one is smaller depends on S-236 and the window height, and the
-    // WHY: height is measured again whenever S-236 moves (LOW_WINDOW_HEIGHT).
-    // see FR-016, T-025, MC-6
+    // Why: only a window short enough for the band ceiling to be the smaller one shows it at work;
+    // Why: that depends on S-236 and the window height (LOW_WINDOW_HEIGHT), measured again when S-236 moves.
+    // Spec: FR-016, T-025, MC-6
     await app.page.setViewportSize({ width: 1920, height: LOW_WINDOW_HEIGHT })
     await readSettledDrawnSvg(app.page)
     const lowBox = await canvasBoxNow(app.page)
@@ -1447,7 +1475,7 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
     expect(
       tallestBandOf(low),
       `FR-016 (MUST): on the low window the tallest band reads ${tallestBandOf(low).toFixed(2)}px ` +
-        `against a ${taskGroupAreaSpanOf(low).toFixed(2)}px Task Group Area`,
+        `against a ${taskGroupAreaSpanOf(low).toFixed(2)}px Task Group Lanes`,
     ).toBeLessThan(taskGroupAreaSpanOf(low))
     const lowByKey = await nameLabelFontsNow(app.page)
     await wheelAway(10)
@@ -1503,23 +1531,26 @@ test('DFC-366: one notch of the vertical-axis zoom leaves the task group under t
       `the task group the pointer was over (${held.id}) is no longer drawn after one notch`,
     ).not.toBeUndefined()
     if (sameTaskGroup === undefined) return
+    // Why: a zoom-in notch steps the depth first while a deeper depth draws more, then the ratio
+    // (CR-853 section 0.3 item 4, JDG-3675); the template opens above its deepest depth, so new task groups draw.
+    const drawnBefore = new Set(before.map((band) => band.id))
     expect(
-      sameTaskGroup.height,
-      `one notch of MK-4 left the band ${held.height.toFixed(1)}px tall, so nothing was zoomed ` +
+      after.filter((band) => !drawnBefore.has(band.id)).length,
+      'one notch of MK-4 drew no task group the screen did not draw before, so the depth did not step ' +
         'and holding the task group still proves nothing',
-    ).not.toBe(held.height)
+    ).toBeGreaterThan(0)
     const into = (at - held.y) / held.height
     const nowAt = sameTaskGroup.y + into * sameTaskGroup.height
     expect(
       Math.abs(nowAt - at),
-      `FR-016 (MUST): 「ズームはポインタ位置を中心とし、カーソル下の日付とタスクグループが動かないこと` +
+      `FR-016 (MUST): 「ズームはポインター位置を中心とし、カーソル下の日付とタスクグループが動かないこと` +
         `（MUST）」 and 「倍率を変えたとき、縦軸でも掴んだタスクグループを留めること（MUST）」. The wheel ` +
         `was turned at y=${String(at)}, where the band was ${held.height.toFixed(1)}px and is ` +
         `now ${sameTaskGroup.height.toFixed(1)}px; the point under the pointer has moved to ` +
         `y=${nowAt.toFixed(1)}`,
     ).toBeLessThanOrEqual(4)
 
-    const translator = readFileSync(TRANSLATOR_SOURCE, 'utf8')
+    const translator = readRepoFile(TRANSLATOR_SOURCE, 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, ' ')
       .replace(/(^|\n)[ \t]*\/\/[^\n]*/g, '$1')
     expect(
@@ -1553,7 +1584,7 @@ const LEDGERS: readonly string[] = ['defects.md', 'fixed-defects.md']
 
 test('every ledger row this file holds down is still a row of the ledger', () => {
   const written = LEDGERS.map((file) =>
-    readFileSync(join(process.cwd(), 'docs', 'development-records', file), 'utf8'),
+    readRepoFile(join(process.cwd(), 'docs', 'development-records', file), 'utf8'),
   )
   for (const row of HELD) {
     expect(

@@ -1,6 +1,6 @@
 // CR-429: a pj12 file and a pj15 file each come back from an unedited round trip, valid and equal.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -19,12 +19,13 @@ import {
   textAt,
 } from '../unit/cr-429-mspdi-schema'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const FR_021_READS_BY_T_265 = '**取り込むときの読み方は表 T-265 に従うこと（MUST）。**'
+// Spec: IMPS-878
+const FR_021_READS_BY_T_265 = '`GRS` は、インポートするときの読み方を表 T-265 に従わせること。'
 
 const EX_1_BOTH_VERSIONS =
-  '書き出したものは、pj15 だけが持つ要素を含まないとき pj12 に、含むとき pj15 に妥当であること（MUST）。'
+  'エクスポートするものが pj15 だけが持つ要素を含まないとき、`GRS` は、エクスポートするものを pj12 に妥当にすること。エクスポートするものが pj15 だけが持つ要素を含むとき、`GRS` は、エクスポートするものを pj15 に妥当にすること。'
 
 const NR_6_NAMES = '名前の違う子どうしの順は比べない。'
 

@@ -1,23 +1,23 @@
 // CR-737 on the shipped build, from docs/spec only: the filter mark clears the column border and the pointer shapes show over the table windows.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'
 import { PANEL, REPORT, cellOf, boxOf, headingColumns, openFilter, menuCount, settle, stageWith, withReport, withSearch, type Box, type Stage } from './cr-721-stage'
 import { REQUIREMENTS, pressEntrance } from './cr-570-tree-state-stage'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { rowOf } from './sws-case'
 
 const SV_7_CLEAR =
-  '右の境目（表 T-023d の `GR-28`）を持つ列では、`IC-122` を境目から、境目の掴み代の片側の幅（`_assets/tbl-settings.md` の `S-465`）にセルの右の詰め（0.25em）を足しただけ内側に立てる'
-const SV_7_WHY = '掴み代の上に入口を置くと、境目の線の左を狙った押下が入口に取られ、列の幅が変わらない'
-const SV_7_WIDTH_FLOOR = '列の幅の下限は、この離れの分だけ広い（`SV-18`）'
-const SV_7_WORD = '見出しのセルの語を押したときも、`IC-122` を押したものとして同じに答えること（MUST） —— ただし列の境目の掴み代（表 T-023d の `GR-28`）の上では掴み代が答える'
-const GR_28_ANSWER = '⚠️ 入口（`IC-122`）は帯の外に立てる（`FR-151` の 表 T-330 の `SV-7`）—— 帯の上では、見出しの語の上でも境目が答える。'
+  '`GRS` は、右の境目（表 T-023d の `GR-28`）を持つ列では、`IC-122` を、境目から、境目の掴み代の片側の幅（`_assets/tbl-settings.md` の `S-465`）にセルの右の詰め（0.25em）を足しただけ内側に立てること'
+const SV_7_WHY = '掴み代の上に入口を置くと、境目の線の左を狙った押下を入口が取り、列の幅が変わらない'
+const SV_7_WIDTH_FLOOR = '`GRS` は、列の幅の下限を、`IC-122` を境目から離した分だけ広く取ること（`SV-18`）'
+const SV_7_WORD = '見出しのセルのうち、列の境目の掴み代（表 T-023d の `GR-28`）の帯の外の、見出しの語と、語と `IC-122` の間と左右と上下の詰めを押したとき、`GRS` は、`IC-122` を押したものとして同じに答えること。見出しのセルのうち列の境目の掴み代（表 T-023d の `GR-28`）の上を押したとき、`GRS` は、掴み代として答えること'
+const GR_28_ANSWER = '`GRS` は、帯の上では、見出しの語の上でも境目を答えさせること。'
 const S_425_NOTE = '`IC-122` を列の境目の掴み代の外に立てる離れ（`S-465`、表 T-330 の `SV-7`）と、罫 1px が入る幅を、そのときの字の段（`S-429`）で測る'
-const FR_106_HELD = '押しているあいだは、掴んだときの形を保つこと（MUST）。'
-const FR_106_TABLES = '3 つの表のウィンドウ（検索パネル・遅延診断レポート・担当リスト）の列の境目（表 T-023d の `GR-28`）でも、表 T-269 の `PK-10` とすること（MUST）'
+const FR_106_HELD = '押している間、`GRS` は、掴んだときの形を保つこと。'
+const FR_106_TABLES = '`GRS` は、3 つの表のウィンドウ（検索ウィンドウ・遅延診断レポート・担当リスト）の列の境目（表 T-023d の `GR-28`）でも、表 T-269 の `PK-10` にすること'
 const FR_106_EDGES =
-  'ウィンドウの縁の掴み代（表 T-023d の `GR-25`）では、左と右の辺は 表 T-269 の `PK-12`、上と下の辺は `PK-13`、左上と右下の角は `PK-14`、右上と左下の角は `PK-15` とすること（MUST）'
+  '`GRS` は、ウィンドウの縁の掴み代（表 T-023d の `GR-25`）では、左と右の辺を 表 T-269 の `PK-12`、上と下の辺を `PK-13`、左上と右下の角を `PK-14`、右上と左下の角を `PK-15` にすること'
 
 const T_103 = specTable('T-103')
 const RESOURCE_LIST = `[data-role="${bare(rowOf(T_103, 'U-49').cells[0] ?? '')}"]`
@@ -32,7 +32,7 @@ const PAD_EM = 0.25
 const RULE_PX = 1
 const TOLERANCE_PX = 0.6
 
-// WHY: SQ-10, DT-8 and RQ-1 hold a fixed width and have no right border (SV-18, RW-9, RO-9)
+// Why: SQ-10, DT-8 and RQ-1 hold a fixed width and have no right border (SV-18, RW-9, RO-9)
 const NO_BORDER = new Set(['SQ-10', 'DT-8', 'RQ-1'])
 
 interface Window {
@@ -51,8 +51,8 @@ async function withResourceList(browser: Browser): Promise<Stage> {
 }
 
 const WINDOWS: readonly Window[] = [
-  { name: 'Search Panel', selector: PANEL, open: (browser) => withSearch(browser) },
-  { name: 'Delay Diagnostics Report', selector: REPORT, open: (browser) => withReport(browser) },
+  { name: 'Search Window', selector: PANEL, open: (browser) => withSearch(browser) },
+  { name: 'Delay Diagnosis Report', selector: REPORT, open: (browser) => withReport(browser) },
   { name: 'Resource List', selector: RESOURCE_LIST, open: withResourceList },
 ]
 
@@ -75,7 +75,8 @@ const need = (): Browser => {
 test.describe('CR-737 the manuscript these cases are driven by', () => {
   test('T-330 SV-7 still says where IC-122 stands and who answers on the band', () => {
     const say = cellOf('T-330', 'SV-7', '定め')
-    for (const clause of [SV_7_CLEAR, SV_7_WHY, SV_7_WIDTH_FLOOR, SV_7_WORD]) expect(say).toContain(clause)
+    for (const clause of [SV_7_CLEAR, SV_7_WIDTH_FLOOR, SV_7_WORD]) expect(say).toContain(clause)
+    expect(REQUIREMENTS).toContain(SV_7_WHY)
   })
   test('T-023d GR-28 still says the band sits on the border and IC-122 stands outside it', () => {
     expect(cellOf('T-023d', 'GR-28', '操作')).toContain(GR_28_ANSWER)
@@ -97,7 +98,7 @@ interface Column {
   readonly fontPx: number
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function columnsOf(page: Page, window: string): Promise<readonly Column[]> {
   return page.evaluate(
     (asked: { window: string; filter: string }) => {
@@ -117,7 +118,7 @@ async function columnsOf(page: Page, window: string): Promise<readonly Column[]>
   )
 }
 
-// WHY: the first, the middle and the last bordered column that lies clear of the window's right edge (GR-25 wins there)
+// Why: the first, the middle and the last bordered column that lies clear of the window's right edge (GR-25 wins there)
 /** @purity non-pure */
 async function borderedColumns(page: Page, window: string): Promise<readonly Column[]> {
   const win = await boxOf(page, window)
@@ -130,7 +131,6 @@ async function borderedColumns(page: Page, window: string): Promise<readonly Col
 /** @purity non-pure */
 async function frame(page: Page): Promise<void> {
   await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
-  await page.waitForTimeout(60)
 }
 
 /** @purity non-pure */
@@ -142,34 +142,29 @@ async function shapeAt(page: Page, x: number, y: number): Promise<string> {
 /** @purity non-pure */
 async function shapeHere(page: Page, x: number, y: number): Promise<string> {
   await frame(page)
-  return page.evaluate(
-    (at: { x: number; y: number }) => {
-      const hit = document.elementFromPoint(at.x, at.y)
-      return hit === null ? '(nothing)' : getComputedStyle(hit).cursor
-    },
-    { x, y },
-  )
+  return shownCursorAt(page, { x, y })
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function shapeMarked(page: Page): Promise<boolean> {
   return page.evaluate(() => document.querySelector('[data-pointer-shape-shown]') !== null)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function underMark(page: Page, x: number, y: number): Promise<boolean> {
   return page.evaluate((at: { x: number; y: number }) => document.elementFromPoint(at.x, at.y)?.closest('[data-icon="IC-122"]') != null, { x, y })
 }
 
 const middleOf = (one: Box): number => one.y + one.height / 2
 
-// WHY: offsets inside the S-465 band, kept 1px clear of its rim for sub-pixel layout
+// Why: offsets inside the S-465 band, kept 1px clear of its rim for sub-pixel layout
 const OFFSETS: readonly number[] = [-(BAND - 1), -Math.round(BAND / 2), -1, 0, 1, Math.round(BAND / 2), BAND - 1]
 
 for (const win of WINDOWS) {
   test.describe(`CR-737 ${win.name}: the column border`, () => {
     test.setTimeout(240_000)
 
+    // Spec: IMPS-1634
     test(`GR-28 / PK-10: col-resize anywhere within S-465 left and right of a border`, async () => {
       const stage = await win.open(need())
       try {
@@ -194,9 +189,16 @@ for (const win of WINDOWS) {
         const page = stage.page
         const columns = (await columnsOf(page, win.selector)).filter((one) => !NO_BORDER.has(one.column))
         expect(columns.length, 'premise: the window shows bordered columns').toBeGreaterThan(0)
+        const winBox = await boxOf(page, win.selector)
+        if (winBox === null) throw new Error(`${win.selector} is not on the screen`)
+        // Why: a mark scrolled past the window's right edge is not on the screen; the point there is the canvas (GR-16 is col-resize too).
+        const pressable = columns.filter((one) => one.mark.right + EDGE + 2 < winBox.right)
+        expect(pressable.length, 'premise: some marks lie inside the window').toBeGreaterThan(0)
         for (const one of columns) {
           const gap = one.box.right - one.mark.right
           expect(gap, `${one.column}: the gap between IC-122 and the border`).toBeGreaterThanOrEqual(BAND + PAD_EM * one.fontPx - TOLERANCE_PX)
+        }
+        for (const one of pressable) {
           expect(await shapeAt(page, one.mark.x + one.mark.width / 2, middleOf(one.mark)), `${one.column}: over IC-122 itself the shape is not the border's`).not.toBe('col-resize')
         }
         const first = columns[0]
@@ -224,7 +226,7 @@ for (const win of WINDOWS) {
           await page.mouse.down()
           await page.mouse.move(from.x + 20, from.y, { steps: 4 })
           await page.mouse.move(from.x + 40, from.y, { steps: 4 })
-          await page.waitForTimeout(200)
+          await frame(page)
           await page.mouse.up()
           await settle(page)
           const grown = (await widthOf()) - before
@@ -252,7 +254,7 @@ for (const win of WINDOWS) {
         await page.mouse.down()
         await page.mouse.move(from.x - 150, from.y, { steps: 6 })
         await page.mouse.move(from.x - 900, from.y, { steps: 6 })
-        await page.waitForTimeout(300)
+        await frame(page)
         await page.mouse.up()
         await settle(page)
         const after = (await columnsOf(page, win.selector)).find((one) => one.column === target.column)
@@ -289,7 +291,7 @@ for (const win of WINDOWS) {
         await page.mouse.down()
         await page.mouse.move(cell.box.right - 60, y, { steps: 6 })
         expect(await shapeHere(page, cell.box.right - 60, y), 'held, moving left').toBe('col-resize')
-        // WHY: pulling far left stops the border at the floor, so the pointer then travels over this column's own mark and the earlier columns' marks, which stay put.
+        // Why: pulling far left stops the border at the floor, so the pointer then travels over this column's own mark and the earlier columns' marks, which stay put.
         await page.mouse.move(cell.box.x - 900 < 0 ? 0 : cell.box.x - 900, y, { steps: 6 })
         const ownMark = (await columnsOf(page, win.selector)).find((one) => one.column === target.column)
         if (ownMark === undefined) throw new Error('premise: the column is still drawn')
@@ -347,7 +349,7 @@ for (const win of WINDOWS) {
           ['bottom left corner, inside', box.x + near, box.bottom - near, 'nesw-resize'],
           ['bottom left corner, outside', box.x - near, box.bottom + near, 'nesw-resize'],
         ]
-        // WHY: a window that sits against the screen's edge has no outside to point at there
+        // Why: a window that sits against the screen's edge has no outside to point at there
         const seen = cases.filter(([, x, y]) => x >= 0 && y >= 0 && x < (view?.width ?? 0) && y < (view?.height ?? 0))
         expect(seen.length, `premise: the edge points on the screen for ${JSON.stringify(box)}`).toBeGreaterThanOrEqual(6)
         for (const [what, x, y, expected] of seen) expect(await shapeAt(page, x, y), what).toBe(expected)

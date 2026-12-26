@@ -27,6 +27,7 @@ function exceptionsOf(root: XmlNode): readonly XmlNode[] {
   })
 }
 
+// Spec: EX-1, EX-13, EX-14, FR-021
 describe('CR-654 the startup template exported as MSPDI', () => {
   it('EX-1: valid against pj12 and against pj15', () => {
     const text = exported()

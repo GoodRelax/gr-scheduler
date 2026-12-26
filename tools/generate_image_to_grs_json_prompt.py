@@ -13,7 +13,7 @@ per language) and forbids (MUST NOT) copying the schema or the base document
 into them: this generator carries both. The shell joins the pieces at the press
 (CR-562 section 5):
 
-    <prompt[lang]> "\\n\\n" "schemaVersion: " <schemaVersion>
+    <prompt[lang]> "\\n\\n" "grsJsonVersion: " <grsJsonVersion>
     "\\n\\n```json\\n" <emptyDocument> "\\n```\\n"
 
 and downloads <schema> as grs-document.schema.json.
@@ -32,9 +32,11 @@ THE PIECES ARE READ, NEVER RETYPED.
                  tools/generate_startup_template.py, which prints that template
   schema         docs/spec/_source/grs-document.schema.json, whitespace removed;
                  the content of the downloaded file, never copied (CR-827)
-  emptyDocument  a GRS JSON with no task, built from the same pieces the
-                 startup template is built from (version, documentSettings,
-                 calendar, project defaults) and refused unless the startup
+  emptyDocument  a beta GRS JSON with no task, built from the same pieces
+                 the startup template is built from (version, documentSettings,
+                 calendar, project defaults), turned into the beta shape by
+                 the startup generator's `beta_of` (the alpha-to-beta
+                 converter, CR-851) and refused unless the startup
                  generator's own schema check passes it (FR-068, DFC-921)
 
 Run with PYTHONIOENCODING=utf-8.
@@ -89,9 +91,9 @@ BANNER = (
     'docs/spec/_source/image-to-grs-json-prompt.ja.md, '
     'docs/spec/_source/image-to-grs-json-prompt.en.md (each from its second '
     'line), docs/spec/_source/grs-document.schema.json (minified) and '
-    'tools/generate_startup_template.py (schemaVersion, and the pieces of the '
+    'tools/generate_startup_template.py (grsJsonVersion, and the pieces of the '
     'base document). FR-068: the copied string is prompt[lang] + blank line + '
-    '"schemaVersion: " + schemaVersion + blank line + a json fence holding '
+    '"grsJsonVersion: " + grsJsonVersion + blank line + a json fence holding '
     'emptyDocument; the join is not stored (CR-562 section 5). schema is the '
     'content of the file IO-10 the same press downloads (CR-827).' % REL_SELF
 )
@@ -103,10 +105,11 @@ def say(message):
     sys.stdout.write(message.encode(enc, 'replace').decode(enc) + '\n')
 
 
+# Spec: IMPS-1357, IMPS-1358, IMPS-1359
 def prompt_of(language):
     """One manuscript from its second line, with LF line ends.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     name = MANUSCRIPT_NAME % language
     text = io.open(os.path.join(SOURCE, name), encoding='utf-8').read()
@@ -136,10 +139,10 @@ def minified(value):
 def empty_project():
     """The startup template's project with the plan's own values blanked.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     built = startup.Builder(startup.settings_defaults())
-    project = built.project(0, startup.manuscript_number('S-73'))
+    project = built.project(0, startup.generate_theme_hue_roster.default_hue_angle())
     for column in BLANKED_PROJECT_COLUMNS:
         project[column] = None
     project['uidHighWaterMark'] = 0
@@ -152,23 +155,24 @@ def empty_calendar():
     S-107 keeps the default calendar free of exceptions, since holding them
     would presume a region; the template's shutdowns belong to its own plan.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     calendar = startup.Builder(startup.settings_defaults()).calendar()
     calendar['exceptions'] = []
     return calendar
 
 
+# Spec: IMPS-1082
 def empty_document():
     """A GRS JSON with no task, at the startup template's version (FR-068).
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
-    settings = startup.settings_defaults()
-    startup.assert_settings_complete(settings)
-    document = {
+    settings = startup.with_template_depth(startup.settings_defaults())
+    # CR-851: assembled in the alpha shape the startup generator builds in,
+    # then turned into beta GRS JSON by the same converter it uses.
+    alpha = {
         '$schema': startup.SCHEMA_ADDRESS,
-        'schemaVersion': startup.SCHEMA_VERSION,
         'schedule': {
             'project': empty_project(),
             'calendars': [empty_calendar()],
@@ -193,7 +197,8 @@ def empty_document():
             'taskOrigins': [],
             'baselineTasks': [],
         },
-        'documentSettings': settings,
+        # CR-851: the beta settings are set by beta_of, not converted.
+        'documentSettings': {},
         'documentStamp': {
             'scheduleUpdatedAt': startup.STAMPED_AT,
             'lastEditedBy': BASE_AUTHOR,
@@ -202,6 +207,7 @@ def empty_document():
         },
         'changeLog': [],
     }
+    document = startup.beta_of(alpha, settings)
     startup.check_schema(document)
     return document
 
@@ -209,7 +215,7 @@ def empty_document():
 def build():
     """The artifact: the parts of the copied string, each once.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     schema = json.load(io.open(SCHEMA, encoding='utf-8'))
     built = {'$comment': BANNER}
@@ -229,7 +235,7 @@ def joined(built, language):
     Used here only to report its size; the shell does the same join. The
     schema is not in it: it goes out as the downloaded file (CR-827).
     """
-    return (built[language] + '\n\nschemaVersion: ' + built['schemaVersion']
+    return (built[language] + '\n\ngrsJsonVersion: ' + built['schemaVersion']
             + '\n\n' + FENCE + 'json\n' + built['emptyDocument'] + '\n'
             + FENCE + '\n')
 
@@ -244,6 +250,7 @@ def sizes(built):
                          count(joined(built, 'ja')), count(joined(built, 'en'))))
 
 
+# Spec: IMPS-1360
 def main():
     """Write the artifact, or say whether the one on disk still matches.
 

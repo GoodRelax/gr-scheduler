@@ -9,17 +9,17 @@ import { REQUIREMENTS } from './cr-570-tree-state-stage'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US', colorScheme: 'light' })
 
-// WHY: the large sample before CR-790, frozen for the CR-651 / CR-716 sweeps; the shipped sample now shows one VS-6 (CR-790).
+// Why: the large sample before CR-790, frozen for the CR-651 / CR-716 sweeps; the shipped sample now shows one VS-6 (CR-790).
 const ERP = 'cr-651-large-sample-before-cr-790.ja.xml'
 const readFixture = (name: string): string => readFileSync(resolve('tests', 'fixtures', name), 'utf8')
 
-// WHY: the VS-6 parents of the large sample at S-487 = 1: four named ones and six inside uids 125 .. 145.
+// Why: the VS-6 parents of the large sample at S-487 = 1: four named ones and six inside uids 125 .. 145.
 const NAMED_PARENTS = [208, 200, 182, 181]
 const RANGE_FIRST = 125
 const RANGE_LAST = 145
 const RANGE_PARENTS = 6
 
-// see AG-1
+// Spec: AG-1
 const callApi = <T>(page: Page, body: string): Promise<T> =>
   page.evaluate((code) => new Function('api', code)((window as any).grSchedulerAgentApi), body) as Promise<T>
 
@@ -44,12 +44,12 @@ test('the clauses are the specification words', () => {
   }
 })
 
-test('DX-8 / T-315 DG-1: on the shipped build every VS-6 parent of the large sample is DG-1 and DX-7 counts them', async ({ page }) => {
+test('SCN-58 SCN-60 SCN-63 DX-8 / T-315 DG-1: on the shipped build every VS-6 parent of the large sample is DG-1 and DX-7 counts them @UC-015.OK', async ({ page }) => {
   test.setTimeout(120_000)
   await launch(page)
   await enableAgentApi(page)
   await openByDrop(page, ERP, readFixture(ERP))
-  const report = reportOf(await callApi<unknown>(page, 'return api.readDelayDiagnostics()'))
+  const report = reportOf(await callApi<unknown>(page, 'return api.readDelayDiagnosis()'))
   const parents = report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)
   expect(parents, 'precondition: VS-6 finds the ten parents').toHaveLength(NAMED_PARENTS.length + RANGE_PARENTS)
   for (const uid of NAMED_PARENTS) expect(parents, `uid ${uid}`).toContain(uid)

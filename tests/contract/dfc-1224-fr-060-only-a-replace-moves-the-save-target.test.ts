@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
@@ -36,18 +36,18 @@ const T_103 = specTable('T-103')
 const T_109 = specTable('T-109')
 
 const STATE_MACHINES = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'),
 )
 
 const KEEP_THE_TARGET_MUST =
-  '合流と重ね（表 T-024a の `OP-3`）で開いた後も、上書きする先はそれまでのままとすること（MUST）'
+  '合流か重ね（表 T-024a の `OP-3`）で開いた後も、`GRS` は、上書きする先をそれまでのままとすること。'
 const ONLY_A_REPLACE = '読んだファイルを上書きする先にするのは置き換えだけである'
 const MERGE_MAKES_NO_FILE = '合流・重ねは、ファイルに無い文書を作る'
 const REPLACE_IS_THE_FILE = '置き換えは、開いたファイルと同じ文書にする'
 const MSPDI_HAS_NO_TARGET = 'MSPDI で開いた文書の最初の `SK-11` は上書きする先を持たない'
-const CHECK_BEFORE_OP_3 = '`OP-3` を問う前に通すこと（MUST）'
+const CHECK_BEFORE_OP_3 = '`GRS` は、その検証を `OP-3` を問う前に通すこと'
 const ONE_ENTRANCE = '1 つ目のファイルも 2 つ目以降も同じ経路で入る'
-const FIRST_SAVE_CHOOSES = '起動した直後の最初の保存で、人がファイルを選び直すのが本仕様である（MUST）'
+const FIRST_SAVE_CHOOSES = '起動した直後の最初の保存のとき、`GRS` は、人にファイルを選び直させること'
 
 const cellOf = (
   table: { readonly id: string; readonly rows: readonly { id: string; cells: readonly string[] }[] },
@@ -73,10 +73,10 @@ const keyOfRow = (id: string): KeyInput => {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -93,15 +93,12 @@ const THERE_UID = 11
 
 const oneTaskGroupDocument = (title: string, rowId: string, uid: number): Document => {
   const draft = taskGroupDocument([{ id: rowId, parentId: null }])
-  draft.schedule.project.title = title
-  draft.schedule.tasks[0].uid = uid
-  draft.schedule.tasks[0].wbsOrder = uid
-  draft.schedule.tasks[0].name = `Task ${uid}`
-  draft.schedule.taskGroupMembers[0].taskUid = uid
-  draft.schedule.taskVisuals[0].taskUid = uid
-  // WHY: with a row id held in scrollTaskGroupId on either side, IC-72 landed no
+  draft.scheduleData.project.title = title
+  draft.scheduleData.tasks[0].uid = uid
+  draft.scheduleData.tasks[0].name = `Task ${uid}`
+  // Why: with a row id held in scrollPosition.topEdgeTaskGroupId on either side, IC-72 landed no
   // task in this build; that is not the seam under test, so neither holds one.
-  draft.documentSettings.scrollTaskGroupId = null
+  draft.documentSettings.scrollPosition = { type: 'automatic' }
   return draft as unknown as Document
 }
 
@@ -110,7 +107,7 @@ const here = (): Document => oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1)
 const there = (): Document => oneTaskGroupDocument('There', THERE_TASK_GROUP, THERE_UID)
 
 const titleOf = (document: Document): unknown =>
-  (document as unknown as { schedule: { project: { title: unknown } } }).schedule.project.title
+  (document as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
 const UTF8 = new TextEncoder()
 const jsonBytes = (document: Document): Uint8Array => UTF8.encode(JSON.stringify(document))
@@ -276,7 +273,7 @@ async function stage(): Promise<Stage> {
   const written: WriteLog = []
   const browser = standInBrowser()
   const store = fileSystemAccessFileStore(browser.environment)
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined }, here(), SCREEN, { surface, language: 'ja' }, store)
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined }, here(), SCREEN, { surface, language: 'ja' }, store)
   const turn = async (): Promise<void> => {
     frames()
     await settle()
@@ -395,6 +392,7 @@ describe('FR-060 / T-290 / FR-096 / OP-5 -- the manuscript still says it', () =>
 })
 
 describe('FR-060 -- a replace (IC-71) makes the read file the target', () => {
+  // Spec: IMPS-967
   it('⭐ after IC-71, SK-11 writes over the chosen file and asks nothing', async () => {
     const { built } = await stageWithTarget()
     const theirs = built.file('theirs.json', jsonBytes(there()))
@@ -412,6 +410,7 @@ describe('FR-060 -- a replace (IC-71) makes the read file the target', () => {
 })
 
 describe(`FR-060 (MUST) -- ${KEEP_THE_TARGET_MUST}`, () => {
+  // Spec: IMPS-968
   it('⛔ after a merge (IC-72), SK-11 writes the previous target, never the file read', async () => {
     const { built } = await stageWithTarget()
     const theirs = built.file('theirs.json', jsonBytes(there()))
@@ -452,7 +451,7 @@ describe(`FR-060 (MUST) -- ${KEEP_THE_TARGET_MUST}`, () => {
     expect(built.browser.saveQuestions()).toBe(1)
   })
 
-  // WHY: a dropped file opens as a replace without U-56 (OP-19), so the merge opens through the file dialog.
+  // Why: a dropped file opens as a replace without U-56 (OP-19), so the merge opens through the file dialog.
   it('⛔ after a merge through the file dialog, SK-11 writes the previous target', async () => {
     const { built } = await stageWithTarget()
     const theirs = built.file('theirs.xml', UTF8.encode(mspdiFromDocument(there(), LAST_SAVED_AT).text))
@@ -502,6 +501,7 @@ describe(`FR-060 (MUST) -- ${KEEP_THE_TARGET_MUST}`, () => {
 })
 
 describe(`FR-096 -- ${MSPDI_HAS_NO_TARGET}`, () => {
+  // Spec: IMPS-1048
   it('⛔ after IC-71 on an MSPDI file, SK-11 asks for a file and never writes the .xml', async () => {
     const { built } = await stageWithTarget()
     const xml = mspdiFromDocument(there(), LAST_SAVED_AT).text

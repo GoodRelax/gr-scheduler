@@ -1,66 +1,60 @@
-// NFR-004, judged over the population the clause names, from `file://`.
-//
-// ⭐ WHY THIS FILE EXISTS. NFR-004 (:4272 of docs/spec/01-04-requirements.md)
-// settles its own judgment: the requirement is met when 「表 T-023a・表 T-023b・
-// 表 T-023c・表 T-023d・表 T-023 ・表 T-036 が挙げる操作と、表 T-024 の書出の形式」
-// work with the network cut, and 「判定は、ファイルを直接開いた状態でも行うこと
-// （MUST）」. Until this file, the only two cases that opened the deliverable as
-// `file://` were `tests/nfr/nfr-004-single-file.test.ts:288` and `:302`, and
-// neither presses one row of that population: :288 counts requests that left the
-// file, :302 counts a first frame and a policy refusal. So the clause's own
-// measure had never been taken.
-//
-// ⭐ WHAT A DIFFERENCE MEANS, AND WHY BOTH SCHEMES ARE RUN. NFR-004's MUST is
-// about a SCHEME, not about a feature: a row that fails under `http://` too is
-// some other defect, and a row that fails only under `file://` is this
-// requirement's. The sweep therefore runs the same battery over the same built
-// deliverable twice -- once from `file://`, once from a loopback `http://` that
-// serves the same bytes -- and reports the two separately as well as their
-// difference.
-//
-// ⚠️ WHAT THE STUBBED HOST DIALOG CAN AND CANNOT SHOW. `showSaveFilePicker` and
-// `showOpenFilePicker` are replaced before the page loads, because a driven
-// browser cannot answer a host chooser. That means every export row below shows
-// only THE BEHAVIOR AFTER THE HANDLE IS IN HAND -- whether the tool asked for a
-// destination and then wrote bytes to it. It does NOT show whether the host
-// would have opened the chooser at all from a `file://` page. LM-14 is the row
-// that says that second question is open, and it is not answered here.
-//
-// ⚠️ WHAT LM-14 TAKES OUT OF THE POPULATION (:187). Two things: 上書き保存, and
-// the rows of table T-206 kept in `localStorage`. `EXCLUDED_BY_LM_14` below
-// names which rows of the six tables those are, and the census case fails if
-// that set stops matching the tables.
+// System tests: NFR-004 judged over the population the clause names, from file:// beside http://.
 
 import { expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 import { createServer, type Server } from 'node:http'
 import type { Socket } from 'node:net'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable } from '../contract/spec-table'
-import { launchReferenceBrowser } from './live-app'
+import { launchReferenceBrowser, nextPaint } from './live-app'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 import { taskGroupsDocument } from './w3-t1-stage'
 import { expectDeclarationsUsable, swsRegistry } from './sws-case'
 
 const registry = swsRegistry()
 
-// WHY: not index.html and not the dev server -- CN-1 of table T-003 makes the
-// WHY: deliverable one file, and NFR-004 is a statement about that file.
+// Why: not index.html and not the dev server -- CN-1 of table T-003 makes the
+// Why: deliverable one file, and NFR-004 is a statement about that file.
 const DELIVERABLE = join(process.cwd(), 'dist', 'index.html')
 
-// WHY: readings are compared in pairs rather than trusted after one delay --
-// WHY: see settled.
+// Why: readings are compared in pairs rather than trusted after one delay --
+// Why: see settled.
 const QUIET_MS = 250
 
-// WHY: a wait for the IO-6 seam, not a pass mark -- a row that never reaches it still reads moved=false.
+// Why: a wait for the IO-6 seam, not a pass mark -- a row that never reaches it still reads moved=false.
 const IO_6_REACH_MS = 10_000
 
 const SWEEP_MS = 2_400_000
 
-// see NFR-004
+// Spec: S-439
+// Why: EZ-6 puts a task's explanation up S-439 after the pointer stops; the allowance covers the drawing.
+const TASK_HINT_MS = Number(/\d+/.exec(specTable('T-212').rows.find((row) => row.id === 'S-439')?.by['\u5024'] ?? '')?.[0] ?? '')
+const HINT_ALLOWANCE_MS = 1_500
 
-// WHY: not fixed at 2 letters -- prefixes run 1-3 letters (tbl-row-id-prefixes.md);
+// Why: an export answers through the host (a written file, a chooser, the clipboard) or a notice, so the
+// Why: count of those is what a wait for its answer watches. A function, not a string: CN-8 refuses eval.
+// Trap: the count is returned only above `was`, so one page function serves both the reading and the wait.
+const outwardAbove = (was: number): number => {
+  const host = window as unknown as { __grsSaved?: unknown[]; __grsAsked?: unknown[]; __grsClipboard?: number }
+  const told = [...document.querySelectorAll('[data-role="Notification Area"]')].filter((e) => (e.textContent ?? '').trim() !== '').length
+  const count = (host.__grsSaved ?? []).length + (host.__grsAsked ?? []).length + (host.__grsClipboard ?? 0) + told
+  return count > was ? count : 0
+}
+
+async function outwardCount(page: Page): Promise<number> {
+  return page.evaluate(outwardAbove, -1)
+}
+
+// Why: a row that never answers still reads moved=false once IO_6_REACH_MS has passed.
+async function untilOutwardMoves(page: Page, before: number): Promise<void> {
+  await page.waitForFunction(outwardAbove, before, { timeout: IO_6_REACH_MS }).catch(() => undefined)
+}
+
+// Spec: NFR-004
+
+// Why: not fixed at 2 letters -- prefixes run 1-3 letters (tbl-row-id-prefixes.md);
 // PTD (DFC-468 rename) needs 3, and a 2-letter-only pattern missed T-023a's rows.
 const ROW_ID = /^[A-Z]{1,3}-\d+[a-z]?$/
 
@@ -70,48 +64,37 @@ function rowsOf(tableId: string): readonly string[] {
   return rows
 }
 
-/**
- * Table T-024's outward formats. ⭐ NFR-004 names 「表 T-024 の書出の形式」 and
- * not the whole table, so the direction column is what selects -- the same
- * reading `src/adapter/document-codec/exchange-formats.json` is generated on.
- */
+// Why: NFR-004 names only the export formats of T-024, so the direction column selects, the same
+// reading the exchange formats file is generated on.
 function outwardFormatsOfT024(): readonly string[] {
   return specTable('T-024')
-    .rows.filter((row) => ROW_ID.test(row.id) && (row.by['方向'] ?? '').includes('書出'))
+    .rows.filter((row) => ROW_ID.test(row.id) && (row.by['方向'] ?? '').includes('エクスポート'))
     .map((row) => row.id)
 }
 
-/**
- * What LM-14 (:187) takes out of NFR-004's population, and the row of the six
- * tables each exclusion lands on.
- *
- * ⛔ THE TWO ENTRIES ARE THE WHOLE OF IT. LM-14 names 上書き保存 and the rows of
- * table T-206 marked 「別枠。`localStorage` に置く。」 -- nothing else. IO-5 is
- * table T-024's row for that store, and it is not an outward format either, so
- * it is doubly outside; SK-11 is the assignment FR-060's overwrite stands
- * behind.
- */
+// Why: the two entries are the whole of LM-14's exclusion (overwrite save and the localStorage rows of
+// T-206); IO-5 is that store's row, and SK-11 is the key FR-060's overwrite stands behind.
 const EXCLUDED_BY_LM_14: Readonly<Record<string, string>> = {
   'SK-11': 'LM-14: 上書き保存 (FR-060) is outside NFR-004 judgment under file://',
   'IO-5': 'LM-14: localStorage is the 別枠 store of table T-206',
 }
 
-// WHY: canvas and page are hashed separately -- watching only canvas would
-// WHY: have called IC-14, IC-15 and IC-21 dead (FR-053 / EN-1 of table T-237).
+// Why: canvas and page are hashed separately -- watching only canvas would
+// Why: have called IC-14, IC-15 and IC-21 dead (FR-053 / EN-1 of table T-237).
 interface Reading {
   readonly roles: readonly string[]
   readonly canvas: number
   readonly page: number
   readonly notices: readonly string[]
-  // see SL-8
+  // Spec: SL-8
   readonly dashed: number
   readonly shapes: number
   readonly saved: readonly string[]
   readonly asked: readonly string[]
-  // see MK-10, MK-12
+  // Spec: MK-10, MK-12
   readonly prevented: readonly string[]
   readonly notPrevented: readonly string[]
-  // see IO-6
+  // Spec: IO-6
   readonly clipboardWrites: number
 }
 
@@ -130,6 +113,8 @@ interface Outcome {
   readonly failure: string | null
 }
 
+// Why: a driven browser cannot answer a host chooser, so it is stubbed and an export row shows only what
+// follows once a handle is in hand; whether file:// opens the chooser at all is LM-14's open question.
 const HOST_STUB = `
   window.__grsSaved = []
   window.__grsAsked = []
@@ -210,12 +195,13 @@ async function read(page: Page): Promise<Reading> {
   return (await page.evaluate(READ_SCRIPT)) as Reading
 }
 
-// WHY: a fixed delay is what tests/system/live-app.ts already refuses -- the
-// WHY: shell may draw twice on the way up, so agreement is the condition.
+// Why: a fixed delay is what tests/system/live-app.ts already refuses -- the
+// Why: shell may draw twice on the way up, so agreement is the condition.
 async function settled(page: Page): Promise<Reading> {
   const deadline = Date.now() + 20_000
   let previous = await read(page)
   while (Date.now() < deadline) {
+    // Why: QUIET_MS is the span two equal readings must cover -- this loop is the wait on a condition, not a guess.
     await page.waitForTimeout(QUIET_MS)
     const current = await read(page)
     if (current.canvas === previous.canvas && current.page === previous.page) return current
@@ -246,8 +232,8 @@ function outcomeOf(before: Reading, after: Reading, held: number | null): Outcom
   }
 }
 
-// WHY: the SVG carries no data-uid and no id on a bar, so table T-023d's grab
-// WHY: regions can only be reached by coordinate (see tests/system/live-app.ts).
+// Why: the SVG carries no data-uid and no id on a bar, so table T-023d's grab
+// Why: regions can only be reached by coordinate (see tests/system/live-app.ts).
 
 interface Spot {
   readonly x: number
@@ -268,26 +254,26 @@ interface RawGeometry {
 }
 
 interface Geometry {
-  // see GA-9, MK-8, PTD-3, SL-1
+  // Spec: GA-9, MK-8, PTD-3, SL-1
   readonly barBody: Spot
-  // see GA-1
+  // Spec: GA-1
   readonly barStart: Spot
-  // see GA-2
+  // Spec: GA-2
   readonly barFinish: Spot
-  // see SL-2, SL-4
+  // Spec: SL-2, SL-4
   readonly otherBar: Spot | null
-  // see PTD-4, PTD-5, MK-6, MK-11
+  // Spec: PTD-4, PTD-5, MK-6, MK-11
   readonly empty: Spot | null
-  // see GR-19
+  // Spec: GR-19
   readonly paletteBand: Spot | null
-  // see GR-20
+  // Spec: GR-20
   readonly taskGroupGrab: Spot | null
-  // see GR-16
+  // Spec: GR-16
   readonly statusLine: Spot | null
-  // see GA-19
+  // Spec: GA-19
   readonly dependency: Spot | null
-  // WHY: null with lines drawn means no place to press; null with none drawn
-  // WHY: means RT-4a left the link out at this zoom -- GA-19 names which.
+  // Why: null with lines drawn means no place to press; null with none drawn
+  // Why: means RT-4a left the link out at this zoom -- GA-19 names which.
   readonly dependencyLines: number
 }
 
@@ -300,7 +286,7 @@ const GEOMETRY_SCRIPT = `(() => {
   // startup document: the widest shape drawn is 6348px across, so its middle
   // lands 1556px outside the window and every gesture aimed there is dispatched
   // into nothing. SL-3 states the same fact from the specification's side --
-  // 「日程表は横に長いバーが並ぶので、触れたものを取ると画面外まで伸びたバーが
+  // 「横に長いバーが並ぶので、触れたものを取ると画面外まで伸びたバーが
   // 巻き込まれる」. What is taken is therefore the widest bar lying WHOLLY inside
   // the schedule area.
   // ⛔ ONLY THE PLAN BOX IS GRABBABLE. item-hit-area.ts states it in as many
@@ -546,29 +532,22 @@ async function geometryOf(page: Page): Promise<Geometry> {
   return { ...found, barBody, barStart, barFinish }
 }
 
-// see T-051, HF-6
+// Spec: T-051, HF-6
 async function reveal(page: Page, at: Spot): Promise<void> {
   await page.mouse.move(at.x, at.y)
-  await page.waitForTimeout(120)
+  await nextPaint(page)
 }
 
-/**
- * One drag, with a reading taken WHILE THE BUTTON IS STILL DOWN.
- *
- * ⭐ THE HELD READING IS NOT A CONVENIENCE. ZO-6 of table T-020 has the rubber
- * band of SL-3 「握っているあいだだけ描き、離したら消すこと（MUST）」, so a
- * before/after pair is blind to it by the specification's own design: the
- * drawing is meant to come back. PTD-1 and GR-19 put the same MUST on following
- * the pointer while held.
- */
+// Why: the reading is taken while the button is held, because ZO-6 draws the rubber band of SL-3 only
+// while held, so a before/after pair is blind to it; PTD-1 and GR-19 follow the pointer while held too.
 async function dragFrom(page: Page, from: Spot, dx: number, dy: number): Promise<number> {
   await reveal(page, from)
   await page.mouse.down()
   await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 6 })
-  await page.waitForTimeout(150)
+  await nextPaint(page)
   const mid = await read(page)
   await page.mouse.move(from.x + dx, from.y + dy, { steps: 6 })
-  await page.waitForTimeout(120)
+  await nextPaint(page)
   await page.mouse.up()
   return mid.canvas
 }
@@ -580,36 +559,16 @@ async function wheelAt(page: Page, at: Spot, keys: readonly string[], dy: number
   for (const key of keys) await page.keyboard.up(key)
 }
 
-// see GR-21
+// Spec: GR-21
 interface Lane {
   readonly grip: Spot
   readonly gripLength: number
   readonly trackLength: number
 }
 
-/**
- * One lane of U-21 `Scrollbars` -- `GR-21` of table T-023d.
- *
- * ⛔ NOT PART OF `GEOMETRY_SCRIPT`, and not a member of `Geometry`. The two
- * lanes are drawn as `div`s OUTSIDE the `Schedule Canvas` SVG that script
- * measures, and the grip is the lane's first child rather than a shape in the
- * drawing -- so the absence recorded above (no `data-uid`, no `id` on a bar)
- * says nothing about this one, and no coordinate has to be guessed here.
- *
- * ⭐ WHICH LANE IS READ OFF `data-axis`, the mark
- * `src/framework/dom-screen-surface/dom-screen-surface.ts` writes for exactly
- * this reason: table T-103 gives BOTH lanes the one name `Scrollbars`, so the
- * role alone cannot tell them apart, and `GR-21` needs which -- the two move
- * different halves of the display position.
- *
- * ⭐ THE TWO LENGTHS COME BACK TOO, because `GR-21` (MUST) makes the grip's
- * length 「見えている範囲 ÷ 全体」 of the lane's: a grip AS LONG AS ITS LANE is
- * the tool saying there is nothing to scroll on that axis, and a drag that
- * moves nothing then says something about the document rather than about the
- * row.
- *
- * @purity non-pure
- */
+// Why: the lane is read off data-axis because T-103 gives both lanes the one name Scrollbars; its two
+// lengths come back too, since a grip as long as its lane (GR-21) means nothing to scroll.
+/** @purity non-pure */
 async function laneOf(page: Page, axis: 'horizontal' | 'vertical'): Promise<Lane> {
   const found = (await page.evaluate((wanted: string) => {
     const lane = document.querySelector(`[data-role="Scrollbars"][data-axis="${wanted}"]`)
@@ -631,8 +590,8 @@ async function laneOf(page: Page, axis: 'horizontal' | 'vertical'): Promise<Lane
   return found
 }
 
-// WHY: Reading.canvas hashes a shell-generated id that changes on every
-// WHY: redraw; GR-21 redraws without moving, so those ids are stripped first.
+// Why: Reading.canvas hashes a shell-generated id that changes on every
+// Why: redraw; GR-21 redraws without moving, so those ids are stripped first.
 /** @purity non-pure */
 async function drawingOf(page: Page): Promise<string> {
   return (await page.evaluate(`(() => {
@@ -647,8 +606,8 @@ interface AxisSpans {
   readonly taskGroupSpans: Readonly<Record<string, number>>
 }
 
-// WHY: a plan run's width is days times the day width, and a task group band's height
-// WHY: is the vertical axis; both are keyed so one reading is compared id by id.
+// Why: a plan run's width is days times the day width, and a task group band's height
+// Why: is the vertical axis; both are keyed so one reading is compared id by id.
 /** @purity non-pure */
 async function axisSpansOf(page: Page): Promise<AxisSpans> {
   return (await page.evaluate(`(() => {
@@ -692,9 +651,9 @@ function medianRatio(
   return ratios[Math.floor(ratios.length / 2)] ?? null
 }
 
-// WHY: moved alone is vacuous for a zoom key (any redraw moves the hashes), so
-// WHY: the act throws unless the named axis stepped the named way and only it.
-// see FR-016, T-036
+// Why: moved alone is vacuous for a zoom key (any redraw moves the hashes), so
+// Why: the act throws unless the named axis stepped the named way and only it.
+// Spec: FR-016, T-036
 /** @purity non-pure */
 async function zoomStroke(
   page: Page,
@@ -725,10 +684,11 @@ async function zoomStroke(
   return null
 }
 
-// see FR-039, S-234, T-260, SE-2, SE-4
+// Spec: FR-039, S-234, T-260, SE-2, SE-4
 const DISPLAY_SCALE_STEPS: readonly number[] = (() => {
   const row = specTable('T-202').rows.find((one) => one.id === 'S-234')
-  const steps = (row?.cells[1] ?? '').match(/\d+/g)?.map(Number) ?? []
+  // Why: beta S-234 lists ratios (displayScaleRatio, 1 = 100%); the T-260 message shows percent.
+  const steps = (row?.cells[1] ?? '').match(/\d+(?:\.\d+)?/g)?.map((ratio) => Math.round(Number(ratio) * 100)) ?? []
   if (steps.length < 2) throw new Error('table T-202 row S-234 lists no display scale steps to read')
   return steps
 })()
@@ -741,24 +701,29 @@ let scaleShownBeforeAct: number | null = null
 
 /** @purity non-pure */
 async function scaleShown(page: Page, keys: string, unlike: number | null): Promise<number> {
-  const deadline = Date.now() + SCALE_MESSAGE_WAIT_MS
   let last: string | null = null
-  while (Date.now() < deadline) {
-    last = await page.evaluate(
-      () => document.querySelector('[data-scale-message]')?.textContent ?? null,
+  let shown: number | null = null
+  await expect
+    .poll(
+      async () => {
+        last = await page.evaluate(() => document.querySelector('[data-scale-message]')?.textContent ?? null)
+        const found = last === null ? null : /(\d+)\s*%/.exec(last)
+        shown = found !== null && Number(found[1]) !== unlike ? Number(found[1]) : null
+        return shown !== null
+      },
+      { timeout: SCALE_MESSAGE_WAIT_MS },
     )
-    const found = last === null ? null : /(\d+)\s*%/.exec(last)
-    if (found !== null && Number(found[1]) !== unlike) return Number(found[1])
-    await page.waitForTimeout(50)
-  }
+    .toBe(true)
+    .catch(() => undefined)
+  if (shown !== null) return shown
   throw new Error(
     `${keys}: no message of table T-260 showing a percentage other than ${String(unlike)} ` +
       `appeared within ${String(SCALE_MESSAGE_WAIT_MS)}ms (last read ${JSON.stringify(last)})`,
   )
 }
 
-// WHY: the opposite step first, so the act starts one step off the end it moves towards
-// WHY: and the sweep leaves the display scale where it found it.
+// Why: the opposite step first, so the act starts one step off the end it moves towards
+// Why: and the sweep leaves the display scale where it found it.
 /** @purity non-pure */
 async function scaleStepSetUp(page: Page, at: Geometry, opposite: string): Promise<void> {
   await selectBar(page, at)
@@ -767,9 +732,9 @@ async function scaleStepSetUp(page: Page, at: Geometry, opposite: string): Promi
   scaleShownBeforeAct = await scaleShown(page, opposite, null)
 }
 
-// WHY: moved alone is vacuous here too, so the act throws unless T-260's message
-// WHY: names the next S-234 step and the drawn day width followed it.
-// see FR-039, SK-22, SK-23, SE-1, SE-2, DS-4
+// Why: moved alone is vacuous here too, so the act throws unless T-260's message
+// Why: names the next S-234 step and the drawn day width followed it.
+// Spec: FR-039, SK-22, SK-23, SE-1, SE-2, DS-4
 /** @purity non-pure */
 async function scaleStroke(page: Page, keys: string, towards: 1 | -1): Promise<null> {
   const from = scaleShownBeforeAct
@@ -796,10 +761,10 @@ async function scaleStroke(page: Page, keys: string, towards: 1 | -1): Promise<n
   return null
 }
 
-// see GR-24, GR-25, SV-10, SV-11
+// Spec: GR-24, GR-25, SV-10, SV-11
 async function searchPanelPlaces(page: Page): Promise<{ box: Box4; band: Spot | null } | null> {
   return page.evaluate(() => {
-    const panel = document.querySelector('[data-role="Search Panel"]')
+    const panel = document.querySelector('[data-role="Search Window"]')
     const field = panel?.querySelector('[data-field-row="SV-2"]')
     if (panel === null || panel === undefined || field === null || field === undefined) return null
     const outer = panel.getBoundingClientRect()
@@ -813,11 +778,11 @@ async function searchPanelPlaces(page: Page): Promise<{ box: Box4; band: Spot | 
   })
 }
 
-// see GR-28, SV-18
-// WHY: SV-18 gives the Show column (SQ-10, first since CR-661) no GR-28 border, so it is passed over.
+// Spec: GR-28, SV-18
+// Why: SV-18 gives the Show column (SQ-10, the first column) no GR-28 border, so it is passed over.
 async function searchColumnBorder(page: Page): Promise<{ border: Spot; width: number } | null> {
   return page.evaluate(() => {
-    const cell = document.querySelector('[data-role="Search Panel"] thead th:not([data-column="SQ-10"])')
+    const cell = document.querySelector('[data-role="Search Window"] thead th:not([data-column="SQ-10"])')
     if (cell === null) return null
     const r = cell.getBoundingClientRect()
     if (r.width < 1 || r.height < 1) return null
@@ -825,21 +790,22 @@ async function searchColumnBorder(page: Page): Promise<{ border: Spot; width: nu
   })
 }
 
-// WHY: the Agent API (FR-065) is the one road that sets a value or reads the
-// WHY: document without pressing a row of the population, so the two setUps
-// WHY: of GR-26 and GR-27 below take it rather than a probed gesture.
-// see FR-065, IC-20
+// Why: the Agent API (FR-065) is the one road that sets a value or reads the
+// Why: document without pressing a row of the population, so the two setUps
+// Why: of GR-26 and GR-27 below take it rather than a probed gesture.
+// Spec: FR-065, IC-20
 async function openAgentApi(page: Page): Promise<void> {
   const isOpen = await page.evaluate(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
   if (isOpen) return
-  await press(page, 'IC-20')
-  await page.waitForTimeout(600)
+  await press(page, AGENT_API_ENTRANCE_ROW)
+  await page.waitForFunction(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
+  await cancelRelayConnectionDialog(page)
 }
 
-// WHY: the figure key is `task-<uid>-...` (svg-renderer.ts), so the uid of the
-// WHY: bar under a point is read off whatever part of it the point lands on.
-// WHY: every layer under the point is read, not the top one alone -- a link or label drawn
-// WHY: over a bar after MK-16 moved it would otherwise hide the bar the geometry measured.
+// Why: the figure key is `task-<uid>-...` (svg-renderer.ts), so the uid of the
+// Why: bar under a point is read off whatever part of it the point lands on.
+// Why: every layer under the point is read, not the top one alone -- a link or label drawn
+// Why: over a bar after MK-16 moved it would otherwise hide the bar the geometry measured.
 async function taskUidAt(page: Page, at: Spot): Promise<number> {
   const found = await page.evaluate((point: Spot) => {
     const keys = document.elementsFromPoint(point.x, point.y)
@@ -857,8 +823,8 @@ async function taskUidAt(page: Page, at: Spot): Promise<number> {
   return found.uid
 }
 
-// WHY: the renderer keys each drawn task group's ground `task-group-<taskGroupId>-band`, so the task group a
-// WHY: point lies in is read off the drawing rather than off a fixed task group height.
+// Why: the renderer keys each drawn task group's ground `task-group-<taskGroupId>-band`, so the task group a
+// Why: point lies in is read off the drawing rather than off a fixed task group height.
 const TASK_GROUP_BANDS_SCRIPT = `(() => [...document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure^="task-group-"][data-figure$="-band"]')]
   .map((e) => {
     const r = e.getBoundingClientRect()
@@ -873,11 +839,11 @@ interface TaskGroupBand {
   readonly bottom: number
 }
 
-// WHY: the same clearance GEOMETRY_SCRIPT keeps above the canvas foot, and a reach into the task group's top.
+// Why: the same clearance GEOMETRY_SCRIPT keeps above the canvas foot, and a reach into the task group's top.
 const CANVAS_FOOT_CLEARANCE = 40
 const REACH_INTO_TASK_GROUP = 12
 
-// see MK-16, T-270
+// Spec: MK-16, T-270
 async function nextTaskGroupY(page: Page, at: Spot): Promise<number> {
   const bands = (await page.evaluate(TASK_GROUP_BANDS_SCRIPT)) as readonly TaskGroupBand[]
   const lowest = await page.evaluate(() => {
@@ -892,7 +858,7 @@ async function nextTaskGroupY(page: Page, at: Spot): Promise<number> {
   return Math.round(into.top + Math.min((into.bottom - into.top) / 2, REACH_INTO_TASK_GROUP))
 }
 
-// see MK-16, T-270
+// Spec: MK-16, T-270
 async function planTaskGroupOf(page: Page, uid: number): Promise<{ readonly row: string; readonly left: number }> {
   const box = await page.evaluate((key: string) => {
     const drawn = document.querySelector(`[data-figure="${key}"]`)
@@ -908,17 +874,28 @@ async function planTaskGroupOf(page: Page, uid: number): Promise<{ readonly row:
 
 const DAY_MS = 86_400_000
 
-// WHY: the tooltip's words are what TL-2 / TL-3 of table T-348 change, so a
-// WHY: hover is judged by them and not by a role that is always in the page.
-// see EZ-6, T-348
+// Why: the tooltip's words are what TL-2 / TL-3 of table T-348 change, so a
+// Why: hover is judged by them and not by a role that is always in the page.
+// Spec: EZ-6, T-348
 async function tooltipWordsAfterResting(page: Page, at: Spot, away: Spot | null): Promise<{ before: string; after: string }> {
   const words = async (): Promise<string> =>
     page.evaluate(() => (document.querySelector('[data-role="Tooltip"]')?.textContent ?? '').trim())
   if (away !== null) await page.mouse.move(away.x, away.y)
-  await page.waitForTimeout(400)
+  await nextPaint(page)
   const before = await words()
   await page.mouse.move(at.x, at.y)
-  await page.waitForTimeout(2_000)
+  // Why: EZ-6 (an explanation stands S-439 after the pointer stops) -- a new explanation ends the wait, and a
+  // Why: place that puts none up is read once S-439 and its allowance have passed.
+  await page
+    .waitForFunction(
+      (was: string) => {
+        const now = (document.querySelector('[data-role="Tooltip"]')?.textContent ?? '').trim()
+        return now !== '' && now !== was
+      },
+      before,
+      { timeout: TASK_HINT_MS + HINT_ALLOWANCE_MS },
+    )
+    .catch(() => undefined)
   return { before, after: await words() }
 }
 
@@ -931,19 +908,19 @@ interface Box4 {
 
 interface Probe {
   readonly rows: readonly string[]
-  // WHY: answersWhileHeld is SL-3/PTD-1/GR-19's while-held answer; placesNothing
-  // WHY: is PTD-4a/MK-12/SK-1's "no shape placed"; answersSilently is SK-4's own.
+  // Why: answersWhileHeld is SL-3/PTD-1/GR-19's while-held answer; placesNothing
+  // Why: is PTD-4a/MK-12/SK-1's "no shape placed"; answersSilently is SK-4's own.
   readonly expect: 'answers' | 'answersWhileHeld' | 'placesNothing' | 'answersSilently'
-  // WHY: runs before the baseline reading -- otherwise a row needing something
-  // WHY: armed first reads the setting-up itself as the answer (measured, SK-4).
+  // Why: runs before the baseline reading -- otherwise a row needing something
+  // Why: armed first reads the setting-up itself as the answer (measured, SK-4).
   readonly setUp?: (page: Page, at: Geometry) => Promise<void>
   readonly act: (page: Page, at: Geometry) => Promise<number | null>
 }
 
 async function calm(page: Page): Promise<void> {
-  // WHY: NT-7's answers are word buttons spelled Yes / No in every language,
-  // WHY: with no row of T-109; No puts a question down without changing the document.
-  // see NT-7, U-55, W-4, FR-038
+  // Why: NT-7's answers are word buttons spelled Yes / No in every language,
+  // Why: with no row of T-109; No puts a question down without changing the document.
+  // Spec: NT-7, U-55, W-4, FR-038
   for (const selector of [
     '[data-notice]',
     `[data-role="Confirmation"] button:text-is("No")`,
@@ -954,29 +931,29 @@ async function calm(page: Page): Promise<void> {
       if (control === null) break
       const clicked = await control.click({ timeout: 2_000 }).then(() => true, () => false)
       if (!clicked) break
-      await page.waitForTimeout(200)
+      await nextPaint(page)
     }
   }
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(150)
+  await nextPaint(page)
   await page.keyboard.press('Escape')
-  await page.waitForTimeout(150)
+  await nextPaint(page)
   await page.evaluate(() =>
     document.fullscreenElement === null ? undefined : document.exitFullscreen().catch(() => undefined),
   )
-  // WHY: SK-14 toggles the palette and later probes press its entrances, so
-  // WHY: it is put back here through IC-7, the same route SK-14 itself uses.
+  // Why: SK-14 toggles the palette and later probes press its entrances, so
+  // Why: it is put back here through IC-7, the same route SK-14 itself uses.
   if ((await page.$('[data-role="Command Palette"]')) === null) {
     const toggle = await page.$('[data-icon="IC-7"]')
     if (toggle !== null) {
       await toggle.click({ timeout: 3_000 }).catch(() => undefined)
-      await page.waitForTimeout(300)
+      await page.waitForSelector('[data-role="Command Palette"]', { timeout: 3_000 }).catch(() => undefined)
     }
   }
 }
 
-// WHY: page.click reports the same "Timeout 8000ms exceeded" whichever of
-// WHY: four causes applies, so they are read apart here for couldNotBePressed.
+// Why: page.click reports the same "Timeout 8000ms exceeded" whichever of
+// Why: four causes applies, so they are read apart here for couldNotBePressed.
 /** @purity non-pure */
 async function press(page: Page, icon: string): Promise<null> {
   const selector = `[data-icon="${icon}"]`
@@ -994,7 +971,7 @@ async function press(page: Page, icon: string): Promise<null> {
         const over = middle.closest('[data-role]')
         return `covered by ${over === null ? middle.tagName : String(over.getAttribute('data-role'))}`
       }
-      // see FR-029
+      // Spec: FR-029
       if (entry.getAttribute('aria-disabled') === 'true' || entry.getAttribute('data-enabled') === 'false') {
         return 'reachable but turned off by the tool (aria-disabled), so its rule was not met'
       }
@@ -1011,19 +988,21 @@ async function press(page: Page, icon: string): Promise<null> {
 
 async function selectBar(page: Page, at: Geometry): Promise<void> {
   await page.mouse.click(at.barBody.x, at.barBody.y)
+  // Why: MK-13 (a second press on the same bar inside the host's double-click interval is a double-click, and the
+  // Why: acts press that bar again) -- elapsed time is what this case tests.
   await page.waitForTimeout(250)
 }
 
-// WHY: selectBar alone is not enough -- FR-085 (MUST) keeps the panel's task group
-// WHY: selection separate from the schedule area's, so SK-4 needs one task group here.
+// Why: selectBar alone is not enough -- FR-085 (MUST) keeps the panel's task group
+// Why: selection separate from the schedule area's, so SK-4 needs one task group here.
 /** @purity non-pure */
 async function selectOneTaskGroup(page: Page): Promise<void> {
   const rows = page.locator('[data-depth]')
   const drawn = await rows.count()
   if (drawn === 0) throw new Error('SK-4 needs a task group of the Task Group Panel to take a copy of')
-  // see FR-018
+  // Spec: FR-018
   await rows.nth(drawn > 1 ? 1 : 0).click({ timeout: 5_000 })
-  await page.waitForTimeout(300)
+  await nextPaint(page)
 }
 
 async function stroke(page: Page, keys: string): Promise<null> {
@@ -1031,10 +1010,15 @@ async function stroke(page: Page, keys: string): Promise<null> {
   return null
 }
 
-// see FR-071, SK-15
+// Spec: FR-071, SK-15
 async function fullScreenStroke(page: Page): Promise<null> {
   await page.keyboard.press('F11')
-  await page.waitForTimeout(600)
+  // Why: FR-071 answers F11 by entering full screen or by telling RS-59; either ends the wait, and the checks below
+  // Why: name what was missing.
+  await page
+    .waitForFunction(() => document.fullscreenElement !== null || document.querySelectorAll('[data-notice]').length > 0, undefined, { timeout: 5_000 })
+    .catch(() => undefined)
+  await nextPaint(page)
   const seen = await page.evaluate(() => {
     const keys = ((window as unknown as { __grsKeys?: KeyboardEvent[] }).__grsKeys ?? []).filter(
       (one) => one.key === 'F11',
@@ -1063,27 +1047,27 @@ async function fullScreenStroke(page: Page): Promise<null> {
   return null
 }
 
-// WHY: order is part of the reading -- SL-2's replacement can only be seen
-// WHY: after SL-1 has made a selection, so probes run in the table's order.
-// see SK-16, T-036
+// Why: order is part of the reading -- SL-2's replacement can only be seen
+// Why: after SL-1 has made a selection, so probes run in the table's order.
+// Spec: SK-16, T-036
 const TIME_ZOOM_IN = 'Shift+='
 
-// see FR-039, T-252, DS-4, S-1
+// Spec: FR-039, T-252, DS-4, S-1
 const TIME_ZOOM_STEPS = 12
 
-// WHY: the one place the GR-14 probe put a comment box, for its act to grab.
+// Why: the one place the GR-14 probe put a comment box, for its act to grab.
 let placedCommentBoxTip: Spot | null = null
 
 function fixableDocumentText(): string {
   const base = JSON.parse(taskGroupsDocument({ rows: 2, parentTaskOf: {} })) as {
-    schedule: { project: { statusDate: string | null }; tasks: Record<string, unknown>[] }
+    scheduleData: { project: { statusDate: string | null }; tasks: Record<string, unknown>[] }
   }
-  base.schedule.project.statusDate = '2027-05-31T17:00:00'
+  base.scheduleData.project.statusDate = '2027-05-31T17:00:00'
   const dates: Record<number, readonly [string, string, string?]> = {
     1: ['2027-05-10', '2027-05-14'],
     2: ['2027-05-17', '2027-05-21', '2027-05-28'],
   }
-  for (const task of base.schedule.tasks) {
+  for (const task of base.scheduleData.tasks) {
     const given = dates[task['uid'] as number]
     if (given === undefined) continue
     task['start'] = `${given[0]}T08:00:00`
@@ -1092,8 +1076,7 @@ function fixableDocumentText(): string {
       task['actualStart'] = `${given[2]}T08:00:00`
       task['percentComplete'] = 30
     }
-    task['dependencies'] =
-      task['uid'] === 2 ? [{ predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }] : []
+    if (task['uid'] === 2) task['predecessorLinks'] = [{ predecessorUid: 1, type: 1 }]
   }
   return JSON.stringify(base)
 }
@@ -1105,7 +1088,7 @@ const PROBES: readonly Probe[] = [
   { rows: ['MK-4'], expect: 'answers', act: async (p, g) => { await wheelAt(p, g.barBody, ['Alt'], -300); return null } },
   { rows: ['MK-5'], expect: 'answers', act: async (p, g) => { await wheelAt(p, g.barBody, ['Control', 'Shift'], 400); return null } },
   {
-    // see ZO-6
+    // Spec: ZO-6
     rows: ['MK-6', 'PTD-5', 'SL-3'],
     expect: 'answersWhileHeld',
     act: async (p, g) => {
@@ -1126,7 +1109,7 @@ const PROBES: readonly Probe[] = [
   { rows: ['MK-8', 'PTD-3', 'GA-9', 'SL-7'], expect: 'answers', act: async (p, g) => dragFrom(p, g.barBody, 140, 0) },
   { rows: ['MK-9'], expect: 'answers', act: async (p) => press(p, 'IC-12') },
   {
-    // see GR-19
+    // Spec: GR-19
     rows: ['MK-9a', 'GR-19'],
     expect: 'answers',
     act: async (p, g) => {
@@ -1135,8 +1118,6 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // MK-10: 「ブラウザの既定動作を画面全体で止めること（MUST）」 for a
-    // combination this tool assigned. `Ctrl+S` is the row's own example.
     rows: ['MK-10'],
     expect: 'answers',
     setUp: selectBar,
@@ -1153,9 +1134,8 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // MK-12: 「この組合せに本ツールの割当を与えない」. The row forbids writing
-    // "nothing happens", so what is judged is that no shape is placed by the
-    // combination -- the host's own default is left to the host.
+    // Why: the row forbids writing that nothing happens, so what is judged is that the combination places
+    // no shape; the host's own default is left to the host.
     rows: ['MK-12'],
     expect: 'placesNothing',
     act: async (p, g) => {
@@ -1171,7 +1151,7 @@ const PROBES: readonly Probe[] = [
     expect: 'answers',
     act: async (p, g) => {
       await p.mouse.dblclick(g.barBody.x, g.barBody.y)
-      await p.waitForTimeout(400)
+      await nextPaint(p)
       return null
     },
   },
@@ -1188,14 +1168,16 @@ const PROBES: readonly Probe[] = [
   {
     rows: ['AR-3'],
     expect: 'answers',
-    // WHY: IC-50 opens the milestone shapes; IC-27..IC-34 are not drawn until it has.
-    setUp: async (p) => { await press(p, 'IC-50'); await p.waitForTimeout(300) },
+    // Why: IC-50 opens the milestone shapes; IC-27..IC-34 are not drawn until it has.
+    setUp: async (p) => {
+      await press(p, 'IC-50')
+      await p.waitForSelector('[data-icon="IC-27"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
+    },
     act: async (p) => press(p, 'IC-27'),
   },
   {
-    // PTD-4a: 「何もしない。引きかけの矢印があれば捨てる。構えは解除しない」 -- so
-    // the drawing must NOT gain a shape. ⛔ The arm is taken in `setUp`, because
-    // arming marks the palette and that marking is a screen change of its own.
+    // Why: the arm is taken in setUp, because arming marks the palette and that marking is a screen
+    // change of its own.
     rows: ['AR-4', 'PTD-4a'],
     expect: 'placesNothing',
     setUp: async (p) => { await press(p, 'IC-61') },
@@ -1207,18 +1189,18 @@ const PROBES: readonly Probe[] = [
   { rows: ['AR-5'], expect: 'answers', act: async (p) => press(p, 'IC-35') },
   { rows: ['AR-6'], expect: 'answers', act: async (p) => press(p, 'IC-36') },
   {
-    // WHY: AR-7 armed by IC-142 selects a bar released without a drag; the arm
-    // WHY: is taken in setUp, as for AR-4, since arming changes the screen itself.
+    // Why: AR-7 armed by IC-142 selects a bar released without a drag; the arm
+    // Why: is taken in setUp, as for AR-4, since arming changes the screen itself.
     rows: ['AR-7'],
     expect: 'answers',
-    setUp: async (p) => { await press(p, 'IC-142'); await p.waitForTimeout(300) },
+    setUp: async (p) => { await press(p, 'IC-142'); await nextPaint(p) },
     act: async (p, g) => { await p.mouse.click(g.barBody.x, g.barBody.y); return null },
   },
   {
-    // AR-1: 「解除は `Esc`」. Something has to be armed for the release to show.
+    // Why: something has to be armed for the release to show.
     rows: ['AR-1'],
     expect: 'answers',
-    setUp: async (p) => { await press(p, 'IC-23'); await p.waitForTimeout(300) },
+    setUp: async (p) => { await press(p, 'IC-23'); await nextPaint(p) },
     act: async (p) => { await p.keyboard.press('Escape'); return null },
   },
 
@@ -1251,7 +1233,6 @@ const PROBES: readonly Probe[] = [
   },
   { rows: ['SL-5', 'SK-2'], expect: 'answers', setUp: selectBar, act: async (p) => stroke(p, 'Control+a') },
   {
-    // SL-7a: 「選択を掴んだ 1 つに絞り、そのタスクだけをリサイズする」.
     rows: ['SL-7a', 'GA-2'],
     expect: 'answers',
     setUp: selectBar,
@@ -1259,15 +1240,15 @@ const PROBES: readonly Probe[] = [
   },
   { rows: ['GA-1'], expect: 'answers', setUp: selectBar, act: async (p, g) => dragFrom(p, g.barStart, -90, 0) },
   {
-    // see FR-034
+    // Spec: FR-034
     rows: ['SL-7b'],
     expect: 'answers',
     setUp: async (p, g) => {
       if (g.otherBar === null) {
         throw new Error('SL-7b needs a second target: an order is what FR-034 reads')
       }
-      // WHY: the mark count alone says nothing (dashed elements exist before any
-      // WHY: selection), so it is read three times and the steps between judged.
+      // Why: the mark count alone says nothing (dashed elements exist before any
+      // Why: selection), so it is read three times and the steps between judged.
       const marks = async (): Promise<number> =>
         p.evaluate(() => {
           const svg = document.querySelector('[data-role="Schedule Canvas"] svg')
@@ -1275,14 +1256,17 @@ const PROBES: readonly Probe[] = [
         })
       const atFirst = await marks()
       await p.mouse.click(g.barBody.x, g.barBody.y)
-      await p.waitForTimeout(150)
+      await nextPaint(p)
       const afterOne = await marks()
       await p.keyboard.down('Shift')
       await p.mouse.click(g.otherBar.x, g.otherBar.y)
       await p.keyboard.up('Shift')
-      await p.waitForTimeout(400)
-      // WHY: the entrance is turned off until the selection has an order --
-      // WHY: read here so a setting-up that did not take is named, not timed out.
+      // Why: the entrance turns on once the selection has an order; the check below names a press that did not take.
+      await p
+        .waitForFunction(() => document.querySelector('[data-icon="IC-37"]')?.getAttribute('data-enabled') === 'true', undefined, { timeout: 5_000 })
+        .catch(() => undefined)
+      // Why: the entrance is turned off until the selection has an order --
+      // Why: read here so a setting-up that did not take is named, not timed out.
       const armed = await p.evaluate(() => {
         const entry = document.querySelector('[data-icon="IC-37"]')
         const svg = document.querySelector('[data-role="Schedule Canvas"] svg')
@@ -1305,15 +1289,14 @@ const PROBES: readonly Probe[] = [
   },
 
   {
-    // PTD-2: in `Dual Cursor` mode 「当たり判定を行わない」, so a press on a bar
-    // must not be a press on the bar. IC-45 is that mode's entrance, and it is
-    // taken in `setUp` so that what is read is the PRESS and not the entering.
+    // Why: IC-45 is the Dual Cursor entrance, taken in setUp so that what is read is the press and not
+    // the entering.
     rows: ['PTD-2'],
     expect: 'answers',
-    setUp: async (p) => { await press(p, 'IC-45'); await p.waitForTimeout(400) },
+    setUp: async (p) => { await press(p, 'IC-45'); await nextPaint(p) },
     act: async (p, g) => {
       await p.mouse.click(g.barBody.x, g.barBody.y)
-      await p.waitForTimeout(200)
+      await nextPaint(p)
       await p.keyboard.press('Escape')
       return null
     },
@@ -1328,7 +1311,7 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // WHY: GR-22's band wins over what lies under it, and FR-052 moves the panel edge with it.
+    // Why: GR-22's band wins over what lies under it, and FR-052 moves the panel edge with it.
     rows: ['GR-22'],
     expect: 'answers',
     act: async (p) => {
@@ -1340,9 +1323,9 @@ const PROBES: readonly Probe[] = [
           if (r.width < 1 || r.height < 1) return null
           const x = Math.round(r.left + r.width / 2)
           const palette = document.querySelector('[data-role="Command Palette"]')
-          // WHY: table T-337 draws the Command Palette (UZ-5) in front of this
-          // WHY: band (UZ-10), and its first corner sits on the Task Group Area's edge,
-          // WHY: so a stretch it covers is passed over rather than read as GR-22's.
+          // Why: table T-337 draws the Command Palette (UZ-5) in front of this
+          // Why: band (UZ-10), and its first corner sits on the Task Group Lanes's edge,
+          // Why: so a stretch it covers is passed over rather than read as GR-22's.
           for (let y = Math.round(r.top + Math.min(r.height / 2, 200)); y < r.bottom - 4; y += 40) {
             const top = document.elementFromPoint(x, y)
             if (top !== null && palette !== null && palette.contains(top)) continue
@@ -1372,7 +1355,7 @@ const PROBES: readonly Probe[] = [
     expect: 'answers',
     act: async (p, g) => {
       await press(p, 'IC-44')
-      await p.waitForTimeout(400)
+      await settled(p)
       const found = await geometryOf(p)
       const line = found.statusLine ?? g.statusLine
       if (line === null) throw new Error('GR-16 needs the status date line IC-44 puts out')
@@ -1380,9 +1363,9 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // WHY: HF-6 puts a task group's controls out on hover, and moved folds the body's
-    // WHY: hash in -- so the pointer is revealed in setUp, before the baseline,
-    // WHY: leaving the click in the act as the only new thing the baseline lacks.
+    // Why: HF-6 puts a task group's controls out on hover, and moved folds the body's
+    // Why: hash in -- so the pointer is revealed in setUp, before the baseline,
+    // Why: leaving the click in the act as the only new thing the baseline lacks.
     rows: ['GA-19'],
     expect: 'answers',
     setUp: async (p, g) => {
@@ -1402,7 +1385,7 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // see FR-013
+    // Spec: FR-013
     rows: ['GA-18'],
     expect: 'answers',
     setUp: selectBar,
@@ -1414,7 +1397,7 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // see FR-044
+    // Spec: FR-044
     rows: ['GA-20'],
     expect: 'answers',
     setUp: selectBar,
@@ -1426,7 +1409,7 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // see AS-1
+    // Spec: AS-1
     rows: ['GR-11'],
     expect: 'answers',
     setUp: selectBar,
@@ -1444,10 +1427,10 @@ const PROBES: readonly Probe[] = [
   { rows: ['GA-7'], expect: 'answers', setUp: selectBar, act: async (p, g) => dragFrom(p, { x: g.barStart.x + 2, y: g.barStart.y - 8 }, 60, 0) },
   { rows: ['GA-8'], expect: 'answers', setUp: selectBar, act: async (p, g) => dragFrom(p, { x: g.barFinish.x - 2, y: g.barFinish.y + 8 }, -60, 0) },
   {
-    // see AR-5, PTD-4, CR-782
-    // WHY: a placed comment box is selected and takes the text at once (CR-782), so the first Escape leaves
-    // WHY: the text field and only the second one puts the entrance down; the box is then grabbed by its tip
-    // WHY: where it was placed, because the empty place measured after the placing is another one.
+    // Spec: AR-5, PTD-4
+    // Why: a placed comment box is selected and takes the text at once, so the first Escape leaves
+    // Why: the text field and only the second one puts the entrance down; the box is then grabbed by its tip
+    // Why: where it was placed, because the empty place measured after the placing is another one.
     rows: ['GR-14'],
     expect: 'answers',
     setUp: async (p, g) => {
@@ -1455,11 +1438,11 @@ const PROBES: readonly Probe[] = [
       if (g.empty === null) return
       placedCommentBoxTip = g.empty
       await p.mouse.click(g.empty.x, g.empty.y)
-      await p.waitForTimeout(400)
+      await nextPaint(p)
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(200)
+      await nextPaint(p)
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(200)
+      await nextPaint(p)
     },
     act: async (p) => {
       if (placedCommentBoxTip === null) throw new Error('GR-14 needs an empty place to put a comment box in')
@@ -1473,9 +1456,9 @@ const PROBES: readonly Probe[] = [
     expect: 'answers',
     setUp: async (p, g) => {
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(150)
+      await nextPaint(p)
       if (g.empty !== null) await p.mouse.click(g.empty.x, g.empty.y)
-      await p.waitForTimeout(250)
+      await nextPaint(p)
     },
     act: async (p, g) => {
       await p.mouse.click(g.barBody.x, g.barBody.y)
@@ -1489,15 +1472,15 @@ const PROBES: readonly Probe[] = [
     setUp: selectBar,
     act: async (p) => {
       await p.keyboard.press('Delete')
-      await p.waitForTimeout(500)
-      // WHY: a question is owed only where T-234 has a row, so its absence is
-      // WHY: not a failure; an answered question that still stands is.
-      // see NT-7, U-55, T-234
+      await nextPaint(p)
+      // Why: a question is owed only where T-234 has a row, so its absence is
+      // Why: not a failure; an answered question that still stands is.
+      // Spec: NT-7, U-55, T-234
       const asked = '[data-role="Confirmation"]'
       const yes = await p.$(`${asked} button:text-is("Yes")`)
       if (yes !== null) {
         await yes.click({ timeout: 3_000 })
-        await p.waitForTimeout(500)
+        await p.waitForSelector(asked, { state: 'detached', timeout: 5_000 }).catch(() => undefined)
         if ((await p.$(asked)) !== null) {
           throw new Error('SK-3: Yes was pressed on the NT-7 question and the question still stands')
         }
@@ -1506,8 +1489,8 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // WHY: FR-033 (MUST) keeps a copy inside the application and writes, draws
-    // WHY: and changes nothing, so silence is the answer and a notice the refusal.
+    // Why: FR-033 (MUST) keeps a copy inside the application and writes, draws
+    // Why: and changes nothing, so silence is the answer and a notice the refusal.
     rows: ['SK-4'],
     expect: 'answersSilently',
     setUp: async (p) => selectOneTaskGroup(p),
@@ -1519,17 +1502,17 @@ const PROBES: readonly Probe[] = [
     setUp: async (p, g) => {
       await selectBar(p, g)
       await p.keyboard.press('Control+c')
-      await p.waitForTimeout(400)
+      await nextPaint(p)
     },
     act: async (p) => stroke(p, 'Control+v'),
   },
   { rows: ['SK-6'], expect: 'answers', setUp: selectBar, act: async (p) => stroke(p, 'Control+z') },
   { rows: ['SK-7'], expect: 'answers', setUp: selectBar, act: async (p) => stroke(p, 'Control+y') },
   {
-    // see T-028, IN-4
+    // Spec: T-028, IN-4
     rows: ['SK-8'],
     expect: 'answers',
-    setUp: async (p) => { await press(p, 'IC-22'); await p.waitForTimeout(500) },
+    setUp: async (p) => { await press(p, 'IC-22'); await nextPaint(p) },
     act: async (p) => stroke(p, 'Escape'),
   },
   { rows: ['SK-9'], expect: 'answers', setUp: selectBar, act: async (p) => stroke(p, 'F2') },
@@ -1541,10 +1524,10 @@ const PROBES: readonly Probe[] = [
   { rows: ['SK-16'], expect: 'answers', setUp: selectBar, act: async (p) => zoomStroke(p, 'Shift+=', 'time', 'in') },
   { rows: ['SK-16b'], expect: 'answers', setUp: selectBar, act: async (p) => zoomStroke(p, 'Shift+-', 'time', 'out') },
   {
-    // WHY: MK-4's three notches leave the vertical axis at its FR-016 ceiling, where
-    // WHY: Alt+= has nothing left to take; one notch out in setUp leaves it room,
-    // WHY: and SK-16c still starts from where it started before.
-    // see FR-016, SK-16a, SK-16c, MK-4
+    // Why: MK-4's three notches leave the vertical axis at its FR-016 ceiling, where
+    // Why: Alt+= has nothing left to take; one notch out in setUp leaves it room,
+    // Why: and SK-16c still starts from where it started before.
+    // Spec: FR-016, SK-16a, SK-16c, MK-4
     rows: ['SK-16a'],
     expect: 'answers',
     setUp: async (p) => {
@@ -1569,69 +1552,41 @@ const PROBES: readonly Probe[] = [
   },
   { rows: ['SK-18'], expect: 'answers', setUp: selectBar, act: async (p) => stroke(p, 'f') },
   {
-    // ⛔⛔ WHAT THIS PROBE JUDGES IS SK-19's SECOND STAGE (DFC-382). Table T-036's
-    // row reads 「その場の編集を確定する」 and then 「確定していないその場の編集が
-    // 1 つも無いときは、プロパティパネルを出しているならば出すのをやめること
-    // （MUST）」. The MUST is the second one, so the panel has to be UP before the
-    // press this probe reads, and nothing may be held in a field.
-    //
-    // ⛔⛔ THE DOUBLE-CLICK THAT USED TO SET THIS UP DID NOT PUT THE PANEL UP,
-    // AND THAT -- NOT THE BUILD -- IS WHY THE ROW WAS RED. Measured 2026-09-08 on
-    // the shipped build with the four probes that stand before this one replayed
-    // in order (SK-16, SK-16a, the reset key JDG-301 retired, SK-18) and `calm` run between them, then
-    // the same `geometryOf` point double-clicked:
-    //
-    //   from a fresh page   dblclick (584, 511) -> Properties Panel 279px wide
-    //   after those four    dblclick (839, 762) -> Properties Panel 0px wide
-    //
-    // ⭐ THE ZOOM IS WHAT MOVED IT. `SK-18` is `f`, and after the fit the widest
-    // `-plan` run this file's geometry picks is not a `Task`'s bar -- and `MK-13`
-    // of table T-023 opens the panel for 「タスク（名称ラベルと本体のどちらでも）」
-    // and for a task group heading, not for whatever else may be the widest thing drawn.
-    // ⇒ Both `Enter` presses then landed with no panel up and nothing held, so
-    // `moved` read zero on a build that was obeying the row.
-    //
-    // ⭐⭐ THE PANEL IS THEREFORE PUT UP THROUGH `IC-17`, which is the OTHER
-    // settled road to it: 表 T-109 gives that entrance 「文書の描画設定をプロパ
-    // ティパネルに表示する」, and it sits in the `App Header`, so no zoom can move
-    // it out from under the press. ⛔ This is the same shape `SK-8` already uses
-    // -- put the surface up through its own entrance, then read the key that has
-    // to close it. Measured on the same run: `IC-17` -> panel 279px, `Enter` ->
-    // panel 0px with the canvas and the body both redrawn.
-    // ⛔ NOT A WEAKENED EXPECTATION: the row still has to move something, and the
-    // reading is still `answers`.
+    // Why: SK-19's second stage needs the panel up and nothing held; the panel is put up through IC-17 in
+    // the App Header, since after SK-18's fit a double-click no longer lands on a Task's bar (MK-13).
     rows: ['SK-19'],
     expect: 'answers',
     setUp: async (p, g) => {
       await selectBar(p, g)
       await press(p, 'IC-17')
-      await p.waitForTimeout(600)
-      // ⛔ THE LEVEL ABOVE BOTH STAGES IS PUT AWAY FIRST. The same row opens with
-      // 「出ている通知があるときは、それを 1 つ消すこと（MUST）」, and a telling
-      // left standing would eat the press below -- the reading would then be
-      // `NT-8`'s put-away rather than the panel's.
+      await settled(p)
+      // Why: a notice left standing would eat the press below, and the reading would be NT-8's put-away
+      // rather than the panel's.
       const telling = await p.$('[data-notice]')
       if (telling !== null) await telling.click({ timeout: 2_000 }).catch(() => undefined)
     },
     act: async (p) => stroke(p, 'Enter'),
   },
   { rows: ['SK-21'], expect: 'answers', setUp: selectBar, act: async (p) => stroke(p, 'Control+r') },
-  // WHY: calm answers the FR-095 question with No, so nothing is discarded.
+  // Why: calm answers the FR-095 question with No, so nothing is discarded.
   { rows: ['SK-25'], expect: 'answers', setUp: selectBar, act: async (p) => stroke(p, 'n') },
   { rows: ['SK-24'], expect: 'answers', act: async (p) => stroke(p, 'Control+f') },
   {
-    // WHY: the act judges for itself, as GR-22's does -- a redraw alone would read as moved.
+    // Why: the act judges for itself, as GR-22's does -- a redraw alone would read as moved.
     rows: ['GR-24'],
     expect: 'answers',
-    setUp: async (p) => { await p.keyboard.press('Control+f'); await p.waitForTimeout(400) },
+    setUp: async (p) => {
+      await p.keyboard.press('Control+f')
+      await p.waitForSelector('[data-role="Search Window"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
+    },
     act: async (p) => {
       const before = await searchPanelPlaces(p)
-      if (before === null || before.band === null) throw new Error('GR-24 needs the Search Panel heading row (SK-24 opens it)')
+      if (before === null || before.band === null) throw new Error('GR-24 needs the Search Window heading row (SK-24 opens it)')
       const held = await dragFrom(p, before.band, 60, -120)
       await settled(p)
       const after = await searchPanelPlaces(p)
       if (after === null || (after.box.x === before.box.x && after.box.y === before.box.y)) {
-        throw new Error('GR-24: the Search Panel heading row was dragged and the panel stayed (SV-10)')
+        throw new Error('GR-24: the Search Window heading row was dragged and the panel stayed (SV-10)')
       }
       return held
     },
@@ -1639,59 +1594,63 @@ const PROBES: readonly Probe[] = [
   {
     rows: ['GR-25'],
     expect: 'answers',
-    setUp: async (p) => { await p.keyboard.press('Control+f'); await p.waitForTimeout(400) },
+    setUp: async (p) => {
+      await p.keyboard.press('Control+f')
+      await p.waitForSelector('[data-role="Search Window"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
+    },
     act: async (p) => {
       const before = await searchPanelPlaces(p)
-      if (before === null) throw new Error('GR-25 needs the Search Panel (SK-24 opens it)')
+      if (before === null) throw new Error('GR-25 needs the Search Window (SK-24 opens it)')
       const edge = { x: before.box.x + before.box.width - 1, y: before.box.y + before.box.height / 2 }
       const held = await dragFrom(p, edge, 80, 0)
       await settled(p)
       const after = await searchPanelPlaces(p)
       if (after === null || after.box.width === before.box.width) {
-        throw new Error('GR-25: the right edge of the Search Panel was dragged and its width stayed (SV-11; DFC-1286: S-426 has no value)')
+        throw new Error('GR-25: the right edge of the Search Window was dragged and its width stayed (SV-11; DFC-1286: S-426 has no value)')
       }
       return held
     },
   },
   {
-    // WHY: the act judges for itself, as GR-24's does -- a redraw alone would read as moved.
+    // Why: the act judges for itself, as GR-24's does -- a redraw alone would read as moved.
     rows: ['GR-28'],
     expect: 'answers',
-    setUp: async (p) => { await p.keyboard.press('Control+f'); await p.waitForTimeout(400) },
+    setUp: async (p) => {
+      await p.keyboard.press('Control+f')
+      await p.waitForSelector('[data-role="Search Window"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
+    },
     act: async (p) => {
       const before = await searchColumnBorder(p)
-      if (before === null) throw new Error('GR-28 needs the Search Panel heading row (SK-24 opens it)')
+      if (before === null) throw new Error('GR-28 needs the Search Window heading row (SK-24 opens it)')
       const held = await dragFrom(p, before.border, 60, 0)
       await settled(p)
       const after = await searchColumnBorder(p)
       if (after === null || after.width === before.width) {
-        throw new Error('GR-28: the first column border of the Search Panel was dragged and the column kept its width (SV-18)')
+        throw new Error('GR-28: the first column border of the Search Window was dragged and the column kept its width (SV-18)')
       }
       return held
     },
   },
   {
-    // SK-1 / SK-1a are the record that 「キーボードだけで図形を置く経路は持たない」.
-    // ⭐ PRESSED RATHER THAN PASSED OVER: what the rows assert is that no key
-    // puts a shape out, so the sweep arms a shape first and then presses every
-    // key that could plausibly place one.
+    // Why: pressed rather than passed over: the sweep arms a shape first, then presses every key that
+    // could plausibly place one.
     rows: ['SK-1', 'SK-1a'],
     expect: 'placesNothing',
-    // WHY: the pointer sits over PTD-4's empty place, and Enter also closes
-    // WHY: SK-19's panel -- a widen-on-close would move the shape count too.
+    // Why: the pointer sits over PTD-4's empty place, and Enter also closes
+    // Why: SK-19's panel -- a widen-on-close would move the shape count too.
     setUp: async (p, g) => {
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(200)
+      await nextPaint(p)
       await press(p, 'IC-23')
       if (g.empty !== null) await p.mouse.move(g.empty.x, g.empty.y)
-      await p.waitForTimeout(200)
+      await nextPaint(p)
     },
-    // WHY: arrow keys are not pressed -- MK-10 (MUST NOT) leaves them to the
-    // WHY: host, so they would scroll the page instead of testing placement.
+    // Why: arrow keys are not pressed -- MK-10 (MUST NOT) leaves them to the
+    // Why: host, so they would scroll the page instead of testing placement.
     act: async (p) => {
       for (const one of ['Enter', 'Space']) {
         await p.keyboard.press(one)
-        await p.waitForTimeout(200)
+        await nextPaint(p)
       }
       await p.keyboard.press('Escape')
       return null
@@ -1705,14 +1664,15 @@ const PROBES: readonly Probe[] = [
       act: async (p) => {
         await press(p, 'IC-2')
         await p.waitForSelector(`[data-format="${format}"]`, { timeout: 8_000 })
+        const before = await outwardCount(p)
         await p.click(`[data-format="${format}"]`)
-        await p.waitForTimeout(2_000)
+        await untilOutwardMoves(p, before)
         return null
       },
     }),
   ),
   {
-    // see IO-8, FR-134, RW-7
+    // Spec: IO-8, FR-134, RW-7
     rows: ['IO-8'],
     expect: 'answers',
     setUp: async (p) => {
@@ -1720,53 +1680,41 @@ const PROBES: readonly Probe[] = [
       await p.waitForSelector('[data-icon="IC-140"]', { timeout: 8_000 })
     },
     act: async (p) => {
+      const before = await outwardCount(p)
       await press(p, 'IC-140')
-      await p.waitForTimeout(2_000)
+      await untilOutwardMoves(p, before)
       return null
     },
   },
   {
-    // IO-6: CR-120 「現在の画面を画像として他のアプリへ渡す」, IC-3 in the header.
     rows: ['IO-6'],
     expect: 'answers',
     act: async (p) => {
-      const start = await read(p)
-      const before = start.clipboardWrites + start.notices.length
+      const before = await outwardCount(p)
       await press(p, 'IC-3')
-      // WHY: DFC-2413 -- the picture reaches the seam about 350 ms after the press (500 ms loaded), past
-      // WHY: one QUIET_MS pair, and leaves the drawing unchanged, so settled() read it before it came.
-      const deadline = Date.now() + IO_6_REACH_MS
-      while (Date.now() < deadline) {
-        const now = await read(p)
-        if (now.clipboardWrites + now.notices.length > before) break
-        await p.waitForTimeout(QUIET_MS)
-      }
+      // Why: the picture reaches the seam about 350 ms after the press (500 ms loaded), past
+      // Why: one QUIET_MS pair, and leaves the drawing unchanged, so settled() read it before it came.
+      await untilOutwardMoves(p, before)
       return null
     },
   },
   {
-    // see IO-10, FR-068
-    // WHY: CR-827 -- IC-115 hands the schema to the download and writes the prompt to the clipboard in one press.
+    // Spec: IO-10, FR-068
+    // Why: IC-115 hands the schema to the download and writes the prompt to the clipboard in one press.
     rows: ['IO-10'],
     expect: 'answers',
     act: async (p) => {
-      const start = await read(p)
-      const before = start.clipboardWrites + start.notices.length
+      const before = await outwardCount(p)
       await press(p, 'IC-115')
-      const deadline = Date.now() + IO_6_REACH_MS
-      while (Date.now() < deadline) {
-        const now = await read(p)
-        if (now.clipboardWrites + now.notices.length > before) break
-        await p.waitForTimeout(QUIET_MS)
-      }
+      await untilOutwardMoves(p, before)
       return null
     },
   },
 
   {
-    // WHY: late in the list -- the copy is a new bar, and the widest-bar
-    // WHY: geometry of the probes before it should not have to step round it.
-    // see FR-033, T-308
+    // Why: late in the list -- the copy is a new bar, and the widest-bar
+    // Why: geometry of the probes before it should not have to step round it.
+    // Spec: FR-033, T-308
     rows: ['MK-15', 'PTD-7'],
     expect: 'answers',
     setUp: selectBar,
@@ -1778,8 +1726,8 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // WHY: T-270 moves by the drawn task group tops crossed and a task group can be taller than any fixed reach
-    // WHY: (DFC-2300), so the release is aimed into the next drawn task group and the act judges for itself.
+    // Why: T-270 moves by the drawn task group tops crossed and a task group can be taller than any fixed reach
+    // Why: (DFC-2300), so the release is aimed into the next drawn task group and the act judges for itself.
     rows: ['MK-16'],
     expect: 'answers',
     setUp: selectBar,
@@ -1802,8 +1750,8 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // WHY: GR-26 answers a resting pointer only (EZ-6), so the act judges the tooltip's
-    // WHY: words; the deadline sits a little past the bar's finish, where nothing else is drawn.
+    // Why: GR-26 answers a resting pointer only (EZ-6), so the act judges the tooltip's
+    // Why: words; the deadline sits a little past the bar's finish, where nothing else is drawn.
     rows: ['GR-26'],
     expect: 'answers',
     setUp: async (p, g) => {
@@ -1811,8 +1759,8 @@ const PROBES: readonly Probe[] = [
       const uid = await taskUidAt(p, g.barBody)
       const pxPerDay = await p.evaluate(
         (asked: { uid: number; width: number; dayMs: number }) => {
-          const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { schedule: { tasks: { uid: number; start: string; finish: string }[] } } } }).grSchedulerAgentApi
-          const task = api.readDocument().schedule.tasks.find((one) => one.uid === asked.uid)
+          const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): { scheduleData: { tasks: { uid: number; start: string; finish: string }[] } } } }).grSchedulerAgentApi
+          const task = api.readDocument().scheduleData.tasks.find((one) => one.uid === asked.uid)
           if (task === undefined) return null
           const days = (Date.parse(`${task.finish}Z`) - Date.parse(`${task.start}Z`)) / asked.dayMs
           return days > 0 ? asked.width / days : null
@@ -1825,16 +1773,16 @@ const PROBES: readonly Probe[] = [
         async (asked: { uid: number; days: number; dayMs: number }) => {
           const api = (window as unknown as {
             grSchedulerAgentApi: {
-              readDocument(): { schedule: { tasks: { uid: number; finish: string }[] } }
+              readDocument(): { scheduleData: { tasks: { uid: number; finish: string }[] } }
               readStamp(): unknown
-              applyCommands(request: unknown): Promise<{ ok: boolean }>
+              applyCommands(request: unknown): Promise<{ isAccepted: boolean }>
             }
           }).grSchedulerAgentApi
-          const task = api.readDocument().schedule.tasks.find((one) => one.uid === asked.uid)
+          const task = api.readDocument().scheduleData.tasks.find((one) => one.uid === asked.uid)
           if (task === undefined) return false
           const deadline = new Date(Date.parse(`${task.finish}Z`) + asked.days * asked.dayMs).toISOString().slice(0, 19)
-          const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTaskDeadline', taskUid: asked.uid, deadline }] })
-          return answer.ok
+          const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: asked.uid, set: { deadline } }] })
+          return answer.isAccepted
         },
         { uid, days: pastFinishDays, dayMs: DAY_MS },
       )
@@ -1857,8 +1805,8 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // WHY: the overlay is the document with every task moved back half its span, so half
-    // WHY: of each outline lies clear of its own bar (GR-27 yields to GR-23 where they overlap).
+    // Why: the overlay is the document with every task moved back half its span, so half
+    // Why: of each outline lies clear of its own bar (GR-27 yields to GR-23 where they overlap).
     rows: ['GR-27'],
     expect: 'answers',
     setUp: async (p) => {
@@ -1867,9 +1815,9 @@ const PROBES: readonly Probe[] = [
         const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): unknown } }).grSchedulerAgentApi
         const exported = api.exportJson() as { value?: unknown } | string
         const text = typeof exported === 'string' ? exported : String(exported.value ?? '')
-        const exportedDocument = JSON.parse(text) as { schedule: { tasks: { start: string | null; finish: string | null }[] } }
+        const exportedDocument = JSON.parse(text) as { scheduleData: { tasks: { start: string | null; finish: string | null }[] } }
         let count = 0
-        for (const task of exportedDocument.schedule.tasks) {
+        for (const task of exportedDocument.scheduleData.tasks) {
           if (task.start === null || task.finish === null) continue
           const start = Date.parse(`${task.start}Z`)
           const finish = Date.parse(`${task.finish}Z`)
@@ -1888,7 +1836,10 @@ const PROBES: readonly Probe[] = [
       if (movedBack === 0) throw new Error('GR-27: the Agent API exported no task with a plan span to move back')
       try {
         await press(p, 'IC-4')
-        await p.waitForTimeout(1_500)
+        // Why: the act below names it when no outline was drawn.
+        await p
+          .waitForFunction(() => document.querySelector('[data-role="Schedule Canvas"] [data-figure$="-baseline"]') !== null, undefined, { timeout: 8_000 })
+          .catch(() => undefined)
       } finally {
         await p.evaluate(() => {
           ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = null
@@ -1896,8 +1847,8 @@ const PROBES: readonly Probe[] = [
       }
     },
     act: async (p, g) => {
-      // WHY: any drawn outline of a bar will do (a milestone's diamond leaves its
-      // WHY: box corners empty); up to a few are rested on, each clear of panels and bars.
+      // Why: any drawn outline of a bar will do (a milestone's diamond leaves its
+      // Why: box corners empty); up to a few are rested on, each clear of panels and bars.
       const found = await p.evaluate(() => {
         const canvas = document.querySelector('[data-role="Schedule Canvas"]')
         if (canvas === null) return { drawn: 0, spots: [] }
@@ -1936,76 +1887,36 @@ const PROBES: readonly Probe[] = [
     },
   },
 
-  // WHY: GR-21 moves the display position, and geometryOf takes the widest
-  // WHY: bar wherever it now is -- nothing may follow this probe.
+  // Why: GR-21 moves the display position, and geometryOf takes the widest
+  // Why: bar wherever it now is -- nothing may follow this probe.
   {
     rows: ['GR-21'],
     expect: 'answers',
-    // ⛔⛔ THE VIEW IS PUT INTO A STATED PLACE FIRST, and without this the row
-    // is read as dead for a reason that is the sweep's rather than the build's.
-    // ⚠️ MEASURED 2026-09-08, twice, over the whole sweep: dragged at its place
-    // here, the VERTICAL grip moved nothing -- and the reason is not `GR-21`.
-    // `SK-18` (the `f` key) runs seventy probes earlier and fits the schedule,
-    // and once everything is fitted the vertical grip is EXACTLY AS LONG AS ITS
-    // LANE (8 x 977 in a 8 x 977 lane, measured) -- `GR-21`'s own 「見えている
-    // 範囲 ÷ 全体」 saying there is nothing left to scroll downwards. ⛔ A drag
-    // that moves nothing there is the tool being right.
-    // ⭐ So the state is MADE rather than inherited: `SK-18` of table T-036 is
-    // pressed here too, which is the tool's own entrance and leaves a place
-    // this file can state. ⚠️ `Escape` first, because `f` typed into a field is
-    // a letter and not a shortcut.
+    // Why: after SK-18's fit the vertical grip is as long as its lane, so the view is put into a stated
+    // place first; Escape first, because f typed into a field is a letter and not a shortcut.
     setUp: async (p) => {
       await p.keyboard.press('Escape')
-      await p.waitForTimeout(150)
+      await nextPaint(p)
       await p.keyboard.press('f')
-      await p.waitForTimeout(600)
+      await settled(p)
     },
-    // ⭐⭐ THE HORIZONTAL LANE, and that is measured rather than preferred.
-    // After the Fit above, the two lanes stand differently (2026-09-08, shipped
-    // build, msedge, 1920x1080): the vertical grip fills its lane, and the
-    // horizontal grip is 1535 in a 1702 lane -- the schedule is longer than the
-    // window sideways even when it has been fitted, because `FR-051` fits what
-    // the `Task Group Area` can hold. ⇒ Sideways is where `GR-21` still has something
-    // to answer with. ⚠️ Before the Fit the horizontal grip is 421.5 in the
-    // same lane and answers a 200px drag the same way, so the row is not being
-    // pressed in an unusual state -- it is being pressed in a stated one.
-    // ⚠️ AND WHAT WAS MEASURED NOT TO HAPPEN, the same day, with the button
-    // held 600ms at the halfway point: the drawing does NOT move while the grip
-    // is held -- it moves on release, on both lanes. The closing rule of table
-    // T-023d (:2411 of docs/spec/01-04-requirements.md) names `GR-21` among the
-    // rows that must follow the pointer while held, so that is a question of
-    // its own, and it has an answer today. ⛔ It is NOT this file's question:
-    // NFR-004 asks whether the row works when the deliverable is opened
-    // directly, and an `answersWhileHeld` here would turn this sweep red for a
-    // defect that has nothing to do with the scheme.
-    // ⇒ `answers`, which is what `GR-21`'s own 操作 column promises:
-    // 「掴めば表示位置を変える（規則は `FR-051`）」.
-    //
-    // ⛔⛔ AND `answers` ALONE WOULD BE VACUOUS HERE, WHICH IS WHY THE ACT
-    // JUDGES FOR ITSELF AND THROWS. `moved` folds five readings and two of them
-    // are hashes of markup the shell mints afresh on every frame, so ANY redraw
-    // moves them whether or not the display position followed the grip --
-    // `drawingOf` above carries the measurement. ⚠️ MEASURED 2026-09-08 by
-    // shortening this drag to 0px and running the whole sweep again: `GR-21`
-    // still came back `answers` under both schemes. ⛔ The row would have
-    // passed with the grip doing nothing.
-    // ⭐ A THROW rather than a second expectation: `couldNotBePressed` already
-    // reports a probe that threw, with its own sentence, and the case at the
-    // foot of this file already asserts that list is empty. Repeating the same
-    // sweep with the drag at 0px now names `GR-21` there.
+    // Why: the horizontal lane, because after the fit only sideways still has something to scroll; answers,
+    // not answersWhileHeld, since following the grip while held is not a question of the file:// scheme.
+    // Why: answers alone would be vacuous, as any redraw moves the markup hashes; so the act judges the
+    // display position itself and throws, which couldNotBePressed reports.
     act: async (p) => {
       let lane = await laneOf(p, 'horizontal')
-      // see FR-039, T-252, DS-4, S-1, SK-16
-      // WHY: DS-4 scales the day width too, so at the default display scale the
-      // WHY: fitted schedule sits inside its lane and GR-21 has nothing to move.
+      // Spec: FR-039, T-252, DS-4, S-1, SK-16
+      // Why: DS-4 scales the day width too, so at the default display scale the
+      // Why: fitted schedule sits inside its lane and GR-21 has nothing to move.
       for (let step = 0; step < TIME_ZOOM_STEPS; step += 1) {
         if (lane.gripLength < lane.trackLength - 1) break
         await p.keyboard.press(TIME_ZOOM_IN)
         await settled(p)
         lane = await laneOf(p, 'horizontal')
       }
-      // WHY: named rather than swallowed -- a grip as long as its lane says
-      // WHY: something about the document, not about GR-21.
+      // Why: named rather than swallowed -- a grip as long as its lane says
+      // Why: something about the document, not about GR-21.
       if (lane.gripLength >= lane.trackLength - 1) {
         throw new Error(
           `GR-21: the horizontal grip fills its lane (${String(Math.round(lane.gripLength))} of ` +
@@ -2026,21 +1937,21 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // WHY: MK-17 is pressed only while the time of day is shown (FR-158), which the Agent API turns on;
-    // WHY: last in the list, as S-576 then stays on for whatever probe would come after it.
-    // see MK-17, SG-4, S-576
+    // Why: MK-17 is pressed only while the time of day is shown (FR-158), which the Agent API turns on;
+    // Why: last in the list, as S-576 then stays on for whatever probe would come after it.
+    // Spec: MK-17, SG-4, S-576
     rows: ['MK-17'],
     expect: 'answers',
     setUp: async (p) => {
       await openAgentApi(p)
       const accepted = await p.evaluate(async () => {
         const api = (window as unknown as {
-          grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): Promise<{ ok: boolean }> }
+          grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): Promise<{ isAccepted: boolean }> }
         }).grSchedulerAgentApi
-        const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTimeOfDayVisible', isTimeOfDayVisible: true }] })
-        return answer.ok
+        const answer = await api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editDocumentSettings', set: { isTimeOfDayVisible: true } }] })
+        return answer.isAccepted
       })
-      if (!accepted) throw new Error('MK-17: the Agent API refused to show the time of day (CM-97)')
+      if (!accepted) throw new Error('MK-17: the Agent API refused to show the time of day (CM-111)')
       await settled(p)
       await selectBar(p, await geometryOf(p))
     },
@@ -2049,9 +1960,9 @@ const PROBES: readonly Probe[] = [
       const finishOf = (): Promise<string | null> =>
         p.evaluate((wanted: number) => {
           const api = (window as unknown as {
-            grSchedulerAgentApi: { readDocument(): { schedule: { tasks: { uid: number; finish: string | null }[] } } }
+            grSchedulerAgentApi: { readDocument(): { scheduleData: { tasks: { uid: number; finish: string | null }[] } } }
           }).grSchedulerAgentApi
-          return api.readDocument().schedule.tasks.find((one) => one.uid === wanted)?.finish ?? null
+          return api.readDocument().scheduleData.tasks.find((one) => one.uid === wanted)?.finish ?? null
         }, uid)
       const before = await finishOf()
       await p.keyboard.down('Alt')
@@ -2066,7 +1977,7 @@ const PROBES: readonly Probe[] = [
     },
   },
   {
-    // see IO-9, FR-155, RW-20
+    // Spec: IO-9, FR-155, RW-20
     rows: ['IO-9'],
     expect: 'answers',
     setUp: async (p) => {
@@ -2094,10 +2005,13 @@ const PROBES: readonly Probe[] = [
         await p.waitForSelector('[data-icon="IC-155"]', { timeout: 8_000 })
         await press(p, 'IC-155')
         stage = 'check the date row'
-        const dateRowBox = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"]) input[type="checkbox"]:not([data-search-shown-all])'
+        // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the check box and the date stand in the two lines of one data-row-at.
+        const dateLine = '[data-role="Delay Fix Proposals"] tr:has(input[type="date"])'
+        await p.waitForSelector(dateLine, { timeout: 8_000 })
+        const dateRowBox = `[data-role="Delay Fix Proposals"] tr[data-row-at="${(await p.getAttribute(dateLine, 'data-row-at')) ?? ''}"] input[type="checkbox"]:not([data-search-shown-all])`
         await p.waitForSelector(dateRowBox, { timeout: 8_000 })
         await p.click(dateRowBox, { timeout: 8_000 })
-        await p.waitForTimeout(300)
+        await nextPaint(p)
         stage = 'fix'
         await press(p, 'IC-157')
         await p.waitForSelector('[data-icon="IC-156"]', { timeout: 8_000 })
@@ -2118,8 +2032,9 @@ const PROBES: readonly Probe[] = [
       }
     },
     act: async (p) => {
+      const before = await outwardCount(p)
       await press(p, 'IC-169')
-      await p.waitForTimeout(2_000)
+      await untilOutwardMoves(p, before)
       return null
     },
   },
@@ -2139,8 +2054,8 @@ function couldNotBePressed(result: SweepResult): readonly string[] {
   )
 }
 
-// WHY: moved folds five readings into one boolean, so a failing row prints
-// WHY: which of the five actually changed rather than a bare pass/fail.
+// Why: moved folds five readings into one boolean, so a failing row prints
+// Why: which of the five actually changed rather than a bare pass/fail.
 /** @purity pure */
 function reading(one: Outcome | undefined): string {
   if (one === undefined) return 'no reading'
@@ -2161,7 +2076,7 @@ function didNotAnswer(result: SweepResult): readonly string[] {
   ).map((probe) => `${nameOf(probe)} (${probe.expect}: ${reading(result.outcomes[nameOf(probe)])})`)
 }
 
-// WHY: a step that never reads the geometry is not failed for a bar it does not press (SK-4 beside a S-171 panel, CR-754).
+// Why: a step that never reads the geometry is not failed for a bar it does not press (SK-4 beside a S-171 panel).
 async function geometryWanted(page: Page, step: (page: Page, at: Geometry) => Promise<unknown>): Promise<Geometry> {
   return step.length > 1 ? geometryOf(page) : (undefined as unknown as Geometry)
 }
@@ -2192,7 +2107,7 @@ async function sweep(browser: Browser, url: string): Promise<SweepResult> {
         await probe.setUp(page, await geometryWanted(page, probe.setUp))
         await settled(page)
       }
-      // WHY: re-taken after the setting-up, so what is judged is the act.
+      // Why: re-taken after the setting-up, so what is judged is the act.
       const baseline = probe.setUp === undefined ? before : await read(page)
       const held = await probe.act(page, await geometryWanted(page, probe.act))
       const after = await settled(page)
@@ -2207,8 +2122,8 @@ async function sweep(browser: Browser, url: string): Promise<SweepResult> {
         askedNames: [],
         clipboardDelta: 0,
         dashedDelta: 0,
-        // WHY: failure is asserted first, so a thrown probe never passes as
-        // WHY: placesNothing on this delta alone.
+        // Why: failure is asserted first, so a thrown probe never passes as
+        // Why: placesNothing on this delta alone.
         shapesDelta: -1,
         beforeCanvas: before.canvas,
         heldCanvas: null,
@@ -2223,8 +2138,8 @@ async function sweep(browser: Browser, url: string): Promise<SweepResult> {
   return { outcomes, pageErrors, refusals }
 }
 
-// WHY: one reader for both schemes, so file:// and http:// cannot be judged
-// WHY: by two different standards.
+// Why: one reader for both schemes, so file:// and http:// cannot be judged
+// Why: by two different standards.
 function answeredAsPromised(probe: Probe, one: Outcome | undefined): boolean {
   if (one === undefined) return false
   switch (probe.expect) {
@@ -2234,7 +2149,7 @@ function answeredAsPromised(probe: Probe, one: Outcome | undefined): boolean {
       return one.heldCanvas !== null && one.heldCanvas !== one.beforeCanvas
     case 'placesNothing':
       return one.shapesDelta === 0
-    // see FR-029
+    // Spec: FR-029
     case 'answersSilently':
       return !one.moved
   }
@@ -2257,19 +2172,19 @@ const openSockets = new Set<Socket>()
 let fileResult: SweepResult
 let httpResult: SweepResult
 
-// WHY: not serial -- a failure under one scheme must not skip the other's
-// WHY: sweep, since the difference between the two is what NFR-004 asks.
+// Why: not serial -- a failure under one scheme must not skip the other's
+// Why: sweep, since the difference between the two is what NFR-004 asks.
 test.describe.configure({ timeout: SWEEP_MS })
 
 test.beforeAll(async () => {
   test.setTimeout(SWEEP_MS)
-  const bytes = readFileSync(DELIVERABLE)
+  const bytes = readRepoFile(DELIVERABLE)
   server = createServer((_request, response) => {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
     response.end(bytes)
   })
-  // WHY: every socket is held so it can be cut -- Server.close waits for open
-  // WHY: ones, and a browser leaves a keep-alive behind after its page closes.
+  // Why: every socket is held so it can be cut -- Server.close waits for open
+  // Why: ones, and a browser leaves a keep-alive behind after its page closes.
   server.on('connection', (socket) => {
     openSockets.add(socket)
     socket.on('close', () => openSockets.delete(socket))
@@ -2279,9 +2194,9 @@ test.beforeAll(async () => {
   if (address === null || typeof address === 'string') throw new Error('the loopback server took no port')
   const httpUrl = `http://127.0.0.1:${address.port}/`
 
-  // WHY: the browser is opened and shut inside this hook, both sweeps run here
-  // WHY: rather than one per case -- a browser left open past a failed case
-  // WHY: hung the run until killed, measured.
+  // Why: the browser is opened and shut inside this hook, both sweeps run here
+  // Why: rather than one per case -- a browser left open past a failed case
+  // Why: hung the run until killed, measured.
   const browser: Browser = await launchReferenceBrowser()
   try {
     fileResult = await sweep(browser, pathToFileURL(DELIVERABLE).href)
@@ -2317,14 +2232,14 @@ test(
     const owed = population.filter((id) => !excluded.includes(id))
     const pressed = new Set(PROBES.flatMap((probe) => probe.rows))
 
-    // WHY: an exclusion that names nothing is an exclusion that rotted.
+    // Why: an exclusion that names nothing is an exclusion that rotted.
     for (const id of excluded) {
       expect(
         population.includes(id) || id === 'IO-5',
         `LM-14 excludes ${id}, but no table NFR-004 names holds that row any more`,
       ).toBe(true)
     }
-    // WHY: a row the sweep presses that LM-14 excluded would be a false defect.
+    // Why: a row the sweep presses that LM-14 excluded would be a false defect.
     for (const id of excluded) {
       expect(pressed.has(id), `${id} is excluded by LM-14 and must not be pressed`).toBe(false)
     }
@@ -2343,8 +2258,9 @@ test('the declarations this file makes are ones a Chapter 9 generator could use'
   expectDeclarationsUsable(registry, known)
 })
 
-// WHY: one case for all three readings, last in the file -- a failing case
-// WHY: followed by another hangs the run (measured), so this is soft and last.
+// Why: one case for all three readings, last in the file -- a failing case
+// Why: followed by another hangs the run (measured), so this is soft and last.
+// Spec: NFR-005
 test(
   registry.swsCase({
     sws: 'SWS-8',
@@ -2365,9 +2281,9 @@ test(
     expect
       .soft(didNotAnswer(fileResult), 'rows that did not answer under file://')
       .toEqual([])
-    // WHY: the same list over http tells the two kinds of defect apart -- a
-    // WHY: row in both is some other defect, and a row in the file list alone
-    // WHY: is NFR-004's.
+    // Why: the same list over http tells the two kinds of defect apart -- a
+    // Why: row in both is some other defect, and a row in the file list alone
+    // Why: is NFR-004's.
     expect
       .soft(
         didNotAnswer(httpResult),

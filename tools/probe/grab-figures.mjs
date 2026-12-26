@@ -457,7 +457,7 @@ async function buildLabelPlacementFigure(page) {
  *  (same generated markup, width/height scaled -- NOT re-invoked at 4x the px argument, because
  *  several glyph functions hold their rim to a constant PHYSICAL width via rimUnits(px), so a fresh
  *  call at a larger px would change the shape's proportions rather than just magnify it). Rows 7/8
- *  and 10..16 and 18 have no drawn glyph in the sample -- they are the environment's native cursor -- so this
+ *  and 10..16 and 18..19 have no drawn glyph in the sample -- they are the environment's native cursor -- so this
  *  figure says so in words instead of inventing artwork for them. */
 function scaleGlyph(svg, factor) {
   return svg.replace(/width="([\d.]+)" height="([\d.]+)"/, (_, w, h) =>
@@ -488,6 +488,7 @@ async function buildPointerShapesFigure(page) {
     'PK-15': '右上と左下の隅（環境の nesw-resize）',
     'PK-16': 'コピー（環境の copy）',
     'PK-18': '禁止（環境の not-allowed）',
+    'PK-19': '握った手（環境の grabbing）',
   }
 
   const rowH = 84, labelW = 220, cellW = 140, pad = 8, headerH = 16
@@ -517,7 +518,7 @@ async function buildPointerShapesFigure(page) {
   return {
     file: 'fig-pointer-shapes.svg',
     svg: svgDocument({
-      file: 'fig-pointer-shapes.svg', title: `図 F-025 -- 表 PK（ポインタの形）${kinds} 種、実寸と 4 倍`,
+      file: 'fig-pointer-shapes.svg', title: `図 F-025 -- 表 PK（ポインターの形）${kinds} 種、実寸と 4 倍`,
       width, height, viewBox: `0 0 ${width} ${height}`,
       ariaLabel: `${kinds} pointer kinds (${glyphRows.length} glyphs) at actual size and 4x magnification`,
       body,

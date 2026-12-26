@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 import { DISPLAY_WORDS, REQUIREMENTS, shell, taskGroupDocument, type ShellBench, type TaskGroupSeed } from './cr-541-stage'
 
-// WHY: RS-27 (the FR-029 fallback) shows nothing, so a carried reason is only visible on the seam every event goes through (notices/noticeRaised).
+// Why: RS-27 (the FR-029 fallback) shows nothing, so a carried reason is only visible on the seam every event goes through (notices/noticeRaised).
 const seen = vi.hoisted(() => ({ raised: [] as string[] }))
 
 vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', async (importOriginal) => {
@@ -20,13 +20,14 @@ vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', asyn
 })
 
 const SE_5_NO_REASON =
-  '⭐ 端の段で押して倍率が変わらなかった入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）には、`FR-029` の行えない理由の通知を出してはならない（MUST NOT）'
+  '端の段で押して倍率が変わらなかったとき、`GRS` は、その入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）に、`FR-029` の行えない理由の通知を出さないこと'
 const SE_5_STILL_FAINT = '⚠️ その入口を `FR-029` のとおり薄く描くことは変わらない'
 const FR_029_THE_EXCEPTION =
-  '⚠️ 表示の倍率と縦軸のズームの入口を端の段で押したときは、この通知を出さない —— その例外は `FR-039` の 表 T-260 の `SE-5` が持つ。'
-const FR_029_CARRY_WHEN_PRESSED = '押されたときに限り、行えない理由を通知の仕組みへ運ぶこと（MUST）'
-const ZE_5_THE_MESSAGE = '`ZE-2` と `ZE-3` のときは、`FR-039` の 表 T-260 のメッセージを出すこと（MUST）'
+  '利用者が表示の倍率と縦軸のズームの入口を端の段で押したとき、`GRS` は `IMPS-1112` の通知を出さないこと（例外の規則は `FR-039` の 表 T-260 の `SE-5` が持つ）。'
+const FR_029_CARRY_WHEN_PRESSED = '利用者が薄く描いた入口を押したときに限り、`GRS` は行えない理由を通知の仕組みへ運ぶこと（例外は `IMPS-1114`）。'
+const ZE_5_THE_MESSAGE = '`ZE-2` と `ZE-3` のとき、`GRS` は `FR-039` の 表 T-260 のメッセージを出すこと。'
 
+// Spec: T-260, SE-5, FR-029, ZE-2, ZE-3
 describe('DFC-3446 -- the manuscript these cases are driven by (JDG-300 Q9 as landed)', () => {
   it.each([
     ['T-260 SE-5 (MUST NOT) -- no FR-029 reason for an end press of ZE-2 / ZE-3', SE_5_NO_REASON],
@@ -73,18 +74,18 @@ afterEach(() => {
 })
 
 function bench(): ShellBench {
-  const built = shell(taskGroupDocument(DEEP, { zoomX: 1, zoomY: 1, displayScale: DEFAULT_DISPLAY_SCALE }))
+  const built = shell(taskGroupDocument(DEEP, { dayWidthPx: 3.75, verticalZoom: { ratio: 1 }, displayScaleRatio: DEFAULT_DISPLAY_SCALE }))
   benches.push(built)
   return built
 }
 
-const zoomY = (built: ShellBench): number => built.loop.document().documentSettings.zoomY as number
+const zoomY = (built: ShellBench): string => JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? {})
 const press = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 const isEnabled = (built: ShellBench, icon: string): boolean | undefined =>
   built.last().appHeaderItems.commands.find((one) => one.icon === icon)?.isEnabled
 
-// WHY: the end is reached by pressing the entrance itself, so the scene stands where ZE-2 / ZE-3 put it for this window.
-function pressToEnd(built: ShellBench, icon: string): number {
+// Why: the end is reached by pressing the entrance itself, so the scene stands where ZE-2 / ZE-3 put it for this window.
+function pressToEnd(built: ShellBench, icon: string): string {
   for (let turn = 0; turn < 60; turn += 1) {
     const before = zoomY(built)
     press(built, icon)
@@ -102,6 +103,7 @@ describe('DFC-3446 -- control: the seam sees a raised reason', () => {
   })
 })
 
+// Spec: T-260, SE-5, IC-14, IC-15, FR-029, T-262, ZE-2
 describe('DFC-3446 -- T-260 SE-5 an end press of IC-14 / IC-15 carries no FR-029 reason', () => {
   it.each([
     ['IC-14', 'T-262 ZE-2 lower end', 'min'],

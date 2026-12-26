@@ -115,11 +115,16 @@ function drawnTable(container: FakeElement | null, what: string): DrawnTable {
   if (container === null) throw new Error(`${what} is not drawn`)
   const heads = headingsIn(container)
   const headRows = new Set(heads.map((one) => one.parentNode))
-  const rows = container.querySelectorAll('tr').filter((one) => !headRows.has(one))
+  // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; a row's cells are its lines with the same data-row-at.
+  const rows = new Map<string, string[]>()
+  for (const line of container.querySelectorAll('tr').filter((one) => !headRows.has(one))) {
+    const at = line.getAttribute('data-row-at') ?? ''
+    rows.set(at, [...(rows.get(at) ?? []), ...line.children.filter((cell) => cell.tagName === 'TD').map((cell) => cell.textContent.trim())])
+  }
   return {
     headings: heads.map((one) => one.textContent.trim()),
     fixed: heads.filter(isFixedHeading).map((one) => one.textContent.trim()),
-    rows: rows.map((one) => one.children.filter((cell) => cell.tagName === 'TD').map((cell) => cell.textContent.trim())),
+    rows: [...rows.values()],
   }
 }
 
@@ -138,7 +143,7 @@ const SCREEN_LANGUAGE = (language: Language): ScreenSession => {
   const shown = advanceScreenSession(emptyScreenSession, { type: 'searchEntryPressed' } as unknown as SessionEvent).state
   return { ...shown, screen: { ...shown.screen, screenLanguage: language, helpLanguage: language } } as unknown as ScreenSession
 }
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = NO_ROW_CHECKED
 const CANVAS = { x: 0, y: 56, width: 1000, height: 600 }
 
 describe('T-331 SQ-14 / T-347 DT-9 / T-374 FM-9 -- the manuscript these cases read', () => {
@@ -147,7 +152,7 @@ describe('T-331 SQ-14 / T-347 DT-9 / T-374 FM-9 -- the manuscript these cases re
     expect(cellOf('T-331', 'SQ-14', '値')).toContain(SQ_14_NOT_SHAPE)
     expect(cellOf('T-331', 'SQ-14', '書き方')).toContain(SQ_14_WORDS)
     expect(cellOf('T-331', 'SQ-14', '書き方')).toContain(SQ_14_SORT)
-    expect(cellOf('T-331', 'SQ-14', 'フィルタ')).toBe(SQ_14_FILTER)
+    expect(cellOf('T-331', 'SQ-14', 'フィルター')).toBe(SQ_14_FILTER)
     expect(cellOf('T-330', 'SV-8', '定め')).toContain(SV_8_TASK_TYPE)
     expect(REQUIREMENTS).toContain(T_331_TYPE_LEFT_OF_TASK)
   })
@@ -172,12 +177,13 @@ describe('T-331 SQ-14 / T-347 DT-9 / T-374 FM-9 -- the manuscript these cases re
   })
 
   it('premise: the fixture has a milestone, a task and a task whose Task.milestone is empty', () => {
-    const tasks = typeDocument().schedule.tasks
-    expect(new Set(tasks.map((one) => one.milestone))).toEqual(new Set([true, false, null]))
+    const tasks = typeDocument().scheduleData.tasks ?? []
+    expect(new Set(tasks.map((one) => one.milestone))).toEqual(new Set([true, false, undefined]))
   })
 })
 
 describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
+  // Spec: IMPS-1872
   it.each(LANGUAGES)('%s: the search table puts SQ-14 just left of SQ-1, headed by its dictionary word, and fixes up to SQ-1', async (language) => {
     const stage = await searchOpened(language)
     const read = searchRead(stage)
@@ -203,6 +209,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
     expectTypeCells(read, 'DT-9', language)
   })
 
+  // Spec: IMPS-691
   it.each(LANGUAGES)('%s: the fix proposals put FM-9 just left of FM-5, fix 修正 .. タスク, and write the type of each row', async (language) => {
     const stage = await reportOpened(language)
     await stage.press('IC-155')
@@ -213,7 +220,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
     expect(table.rows.some((row) => row.includes(taskTypeWord('milestone', language))), 'premise: a milestone row is proposed').toBe(true)
   })
 
-  it('the fix log puts FM-9 just left of FM-5, fixes 日時 .. タスク, and writes the type of each row', async () => {
+  it('the fix log puts FM-9 just left of FM-5, fixes 日時 .. タスク (修正者 included, CR-856 IMPS-691), and writes the type of each row', async () => {
     const stage = await reportOpened('ja')
     await stage.press('IC-155')
     stage.browser.toSave.push(stage.file('chosen.json', new Uint8Array(0)))
@@ -221,7 +228,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
     await stage.press('IC-156')
     const table = drawnTable(stage.inside(LOG_ROLE), 'the fix log')
     expect(table.headings.indexOf(fixHeading('FM-9', 'ja')) + 1).toBe(table.headings.indexOf(fixHeading('FM-5', 'ja')))
-    expect(table.fixed).toEqual(['FM-2', 'FM-4', 'FM-9', 'FM-5'].map((row) => fixHeading(row, 'ja')))
+    expect(table.fixed).toEqual(['FM-2', 'FM-10', 'FM-4', 'FM-9', 'FM-5'].map((row) => fixHeading(row, 'ja')))
     expectFixKindCells(table, 'ja')
   })
 })
@@ -229,7 +236,7 @@ describe(`T-331 -- ${T_331_TYPE_LEFT_OF_TASK}`, () => {
 describe(`T-331 SQ-14 -- ${SQ_14_FILTER}`, () => {
   it.each(['task', 'milestone'] as const)('unticking %s in the SQ-14 filter keeps only the rows of the other value', (part) => {
     const session = SCREEN_LANGUAGE('ja')
-    const schedule = typeDocument().schedule
+    const schedule = typeDocument().scheduleData
     const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table: 'tasks' }, NO_VIEW, 'SQ-14')
     if (panel === null) throw new Error('premise: IC-122 opens the SQ-14 filter')
     const menu = searchPanelFromSession(session, panel, NO_VIEW, schedule, CANVAS)?.filterMenu
@@ -297,7 +304,7 @@ describe(`T-346 RW-3 / T-330 SV-4 -- the word is not matched against the Task Ty
   const report = () => diagnosed(typeDocument())
   const reportRowsFor = (word: string): readonly number[] => {
     const window = { ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word } }
-    const view = delayDiagnosticsReportFromWindow(SCREEN_LANGUAGE('ja'), window, NO_VIEW, report(), typeDocument().schedule, {
+    const view = delayDiagnosticsReportFromWindow(SCREEN_LANGUAGE('ja'), window, NO_VIEW, report(), typeDocument().scheduleData, {
       canvas: CANVAS,
       textSizeStep: 1,
     })
@@ -305,7 +312,7 @@ describe(`T-346 RW-3 / T-330 SV-4 -- the word is not matched against the Task Ty
     return view.rows.flatMap((one) => (one.target.kind === 'task' ? [one.target.taskUid] : []))
   }
   const searchRowsFor = (word: string): readonly number[] => {
-    const view = searchPanelFromSession(SCREEN_LANGUAGE('ja'), { ...emptySearchPanelSession, table: 'tasks', word }, NO_VIEW, typeDocument().schedule, CANVAS)
+    const view = searchPanelFromSession(SCREEN_LANGUAGE('ja'), { ...emptySearchPanelSession, table: 'tasks', word }, NO_VIEW, typeDocument().scheduleData, CANVAS)
     if (view === null) throw new Error('premise: a shown panel has a view')
     return view.rows.flatMap((one) => (one.target.kind === 'task' ? [one.target.taskUid] : []))
   }

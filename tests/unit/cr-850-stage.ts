@@ -1,6 +1,6 @@
 // CR-850 (spec-only) stage: one task in the first of two task groups, the scenes named after the rows of table T-378.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { expect, vi } from 'vitest'
@@ -13,6 +13,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
 import { dualCursorReadoutOf, guideCursorLabelOf } from '../../src/adapter/screen-renderer/tooltips'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   PropertiesPanel,
   PropertyField,
@@ -21,8 +22,12 @@ import type {
   ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { instantOf, type Task } from '../../src/entity/document-model/schedule/schedule'
+import {
+  dayWidthPxOf,
+  SETTINGS_DEFAULTS,
+  type DocumentSettings,
+} from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, instantOf, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -31,6 +36,8 @@ import {
   regionsFromScreen,
   type ScreenEnvironment,
   type ScreenRect,
+  drawnSettingsOf,
+  rulerFontSizePxOf,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import {
@@ -40,7 +47,7 @@ import {
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
 export const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'),
 )
 
 const rowOf = (table: string, id: string) => {
@@ -49,7 +56,7 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-// WHY: the column headings of the settings tables are Japanese.
+// Why: the column headings of the settings tables are Japanese.
 const HEADING_DEFAULT_VALUE = '既定値'
 const HEADING_DEFAULT = '既定'
 
@@ -59,7 +66,7 @@ const numberOf = (table: string, id: string, heading: string): number => {
   return Number(numbers[0])
 }
 
-// WHY: every number below is read from the settings tables, never held here.
+// Why: every number below is read from the settings tables, never held here.
 export const S_1 = numberOf('T-201', 'S-1', HEADING_DEFAULT_VALUE)
 export const S_8 = numberOf('T-201', 'S-8', HEADING_DEFAULT_VALUE)
 export const S_85 = numberOf('T-205', 'S-85', HEADING_DEFAULT)
@@ -67,7 +74,7 @@ export const S_577 = numberOf('T-205', 'S-577', HEADING_DEFAULT)
 export const S_578 = numberOf('T-205', 'S-578', HEADING_DEFAULT)
 export const S_208 = numberOf('T-206', 'S-208', HEADING_DEFAULT)
 
-// WHY: WT-4 writes S-483 when Project.defaultFinishTime is empty; the time is read from table T-209, not held here.
+// Why: WT-4 writes S-483 when Project.defaultFinishTime is empty; the time is read from table T-209, not held here.
 export const DEFAULT_FINISH_TIME = ((): string => {
   const found = Object.values(rowOf('T-209', 'S-483').by)
     .map((cell) => bare(cell))
@@ -77,17 +84,18 @@ export const DEFAULT_FINISH_TIME = ((): string => {
   return found[0]
 })()
 
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf({}))
 
-// WHY: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels.
-export const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
+const DAY_WIDTH_AT_ZOOM_ONE = dayWidthPxOf({})
+
+export const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_8 * DAY_WIDTH_AT_ZOOM_ONE)
 
 export const TASK_GROUP_A = '85000000-0000-4000-8000-00000000000a'
 export const TASK_GROUP_B = '85000000-0000-4000-8000-00000000000b'
 export const SOURCE = 1
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
 export interface Scene {
@@ -100,7 +108,7 @@ export interface Scene {
   readonly scrollDateFraction: number
 }
 
-// WHY: SG-2 below the half-hour width -- judged between S-577 and S-578. 2026-10-14 is a Wednesday.
+// Why: SG-2 below the half-hour width -- judged between S-577 and S-578. 2026-10-14 is a Wednesday.
 export const HOUR_TIER: Scene = {
   start: '2026-10-14T09:00:00',
   finish: '2026-10-14T12:00:00',
@@ -111,10 +119,10 @@ export const HOUR_TIER: Scene = {
   scrollDateFraction: 0.25,
 }
 
-// WHY: SG-2 on the half-hour dotted-grid width (S-578 and above), kept near S-578 to stay under the zoomX ceiling.
+// Why: SG-2 on the half-hour dotted-grid width (S-578 and above), kept near S-578 to stay under the zoomX ceiling.
 export const HALF_HOUR_TIER: Scene = { ...HOUR_TIER, zoomX: zoomXFor(S_578 * 1.3) }
 
-// WHY: SG-1 while the time of day is shown -- the ruler has not reached the hour tier.
+// Why: SG-1 while the time of day is shown -- the ruler has not reached the hour tier.
 export const DAY_TIER_SHOWN: Scene = {
   ...HOUR_TIER,
   statusDate: `2026-10-14T${DEFAULT_FINISH_TIME}`,
@@ -123,88 +131,73 @@ export const DAY_TIER_SHOWN: Scene = {
   scrollDateFraction: 0,
 }
 
-// WHY: SG-1 because the time of day is hidden (FR-158).
+// Why: SG-1 because the time of day is hidden (FR-158).
 export const TIME_HIDDEN: Scene = { ...DAY_TIER_SHOWN, isTimeOfDayVisible: false }
 
 export function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const scheduleData = template['scheduleData'] as Record<string, unknown>
+  const { statusDate: _templateStatusDate, ...project } = scheduleData['project'] as Record<string, unknown>
   const source = {
     uid: SOURCE,
-    parentTaskUid: null,
-    wbsOrder: 1,
     name: 'Source',
     start: scene.start,
     finish: scene.finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: 0,
+    grs: { style: blankTaskStyle(false), taskGroupId: TASK_GROUP_A },
   }
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: {
-        ...(schedule['project'] as Record<string, unknown>),
-        startDate: '2026-10-12T08:00:00',
-        statusDate: scene.statusDate,
-        defaultStartTime: null,
-        defaultFinishTime: null,
-        uidHighWaterMark: 100,
-      },
-      calendars: schedule['calendars'],
-      tasks: [source],
-      resources: [],
-      assignments: [],
-      taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
-        id,
-        parentId: null,
-        name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [{ taskUid: SOURCE, taskGroupId: TASK_GROUP_A }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: template['documentStamp'],
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
       isTimeOfDayVisible: scene.isTimeOfDayVisible,
-      // WHY: the progress marker (GA-18) of an unstarted task would sit on the bar.
-      isProgressMarkerVisible: false,
-      zoomX: scene.zoomX,
-      scrollDate: scene.scrollDate,
-      scrollDateFraction: scene.scrollDateFraction,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: scene.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: scene.scrollDate,
+        leftEdgeDayOffsetPercent: scene.scrollDateFraction * 100,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      scheduleCanvasElements: {
+        ...((template['documentSettings'] as Record<string, unknown>)['scheduleCanvasElements'] as Record<string, unknown>),
+        // Why: the progress marker (GA-18) of an unstarted task would sit on the bar.
+        isProgressStatusMarkVisible: false,
+      },
     },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: scheduleData['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: {
+        ...project,
+        startDate: '2026-10-12T08:00:00',
+        ...(scene.statusDate === null ? {} : { statusDate: scene.statusDate }),
+      },
+      calendars: scheduleData['calendars'],
+      tasks: [source],
+      taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
+        id,
+        name: `task group ${order}`,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
+      })),
+    },
   } as unknown as Document
 }
 
 export const settingsOf = (scene: Scene): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, zoomX: scene.zoomX }) as unknown as DocumentSettings
+  ({
+    ...SETTINGS_DEFAULTS,
+    isTimeOfDayVisible: scene.isTimeOfDayVisible,
+    dayWidthPx: scene.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
+  }) as unknown as DocumentSettings
 
-// WHY: the frame loop and the session read the wall clock for today; it is pinned to a day of the scenes.
+// Why: the frame loop and the session read the wall clock for today; it is pinned to a day of the scenes.
 export function pinClock(): void {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 9, 14, 8, 0, 0))
@@ -218,7 +211,7 @@ export function unpinClock(): void {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 }
 
-// see T-109
+// Spec: T-109
 const surfaceOfEntrance = (entry: string): string => bare(rowOf('T-109', entry).cells[0] ?? '')
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -246,7 +239,7 @@ export function stage(scene: Scene): Stage {
     readScreenPartAt: (): ScreenPart | null => aimed,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)
@@ -261,12 +254,12 @@ export function stage(scene: Scene): Stage {
       send(pointer('up', { x: 600, y: 20 }))
       aimed = null
     },
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
-export const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-export const ALT: Partial<InputModifiers> = { alt: true }
+export const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+export const ALT: Partial<InputModifiers> = { isAltPressed: true }
 export const PLAIN: Partial<InputModifiers> = {}
 
 export const pointer = (phase: PointerPhase, at: Point, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
@@ -329,9 +322,9 @@ export const taskOf = (built: Stage, uid: number = SOURCE): Task => {
 }
 
 export const statusDateOf = (built: Stage): string | null =>
-  built.loop.document().schedule.project.statusDate as unknown as string | null
+  built.loop.document().scheduleData.project?.statusDate ?? null
 
-// WHY: GA-2 is pressed on the right edge itself, so the pressed point and the grabbed end are the same x.
+// Why: GA-2 is pressed on the right edge itself, so the pressed point and the grabbed end are the same x.
 export function planFinishGrab(built: Stage): Point {
   const box = planBox(built.loop)
   const at = { x: box.x + box.width, y: box.y + box.height / 2 }
@@ -339,7 +332,7 @@ export function planFinishGrab(built: Stage): Point {
   return at
 }
 
-// WHY: task group B holds no bar, so nothing outranks GR-16 there.
+// Why: task group B holds no bar, so nothing outranks GR-16 there.
 export function statusLineGrab(built: Stage): Point {
   const band = bandOf(built.loop, TASK_GROUP_B)
   const at = { x: statusLineOf(built.loop).x, y: band.y + band.height / 2 }
@@ -347,7 +340,7 @@ export function statusLineGrab(built: Stage): Point {
   return at
 }
 
-// WHY: the intermediate move carries the release-time keys, as a hand holding the key does.
+// Why: the intermediate move carries the release-time keys, as a hand holding the key does.
 export function dragBy(
   built: Stage,
   from: Point,
@@ -363,7 +356,7 @@ export function dragBy(
   built.send(pointer('up', to, released))
 }
 
-// see FR-072
+// Spec: FR-072
 export function settingsPanel(document: Document): PropertiesPanel {
   const session = {
     ...emptyScreenSession,
@@ -371,7 +364,7 @@ export function settingsPanel(document: Document): PropertiesPanel {
       ...emptyScreenSession.screen,
       screenLanguage: 'ja',
       helpLanguage: 'ja',
-      propertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
+      currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
     },
   } as unknown as ScreenSession
   const readings = {
@@ -385,7 +378,7 @@ export function settingsPanel(document: Document): PropertiesPanel {
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: document.schedule.project.themeHue,
+    themeHue: themeHueDegreesOf(document.documentSettings ?? {}),
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     propertiesShowing: 'documentSettings',
@@ -394,7 +387,7 @@ export function settingsPanel(document: Document): PropertiesPanel {
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   } as unknown as ScreenViewReadings
-  const panel = propertiesPanelFromSelection(document.schedule, document.documentSettings, emptySelection(), session, readings)
+  const panel = propertiesPanelFromSelection(document.scheduleData, document.documentSettings ?? {}, emptySelection(), session, readings)
   if (panel === null || panel.showing !== 'documentSettings') throw new Error('premise: the document settings panel is drawn')
   return panel
 }
@@ -430,12 +423,12 @@ const readingsAt = (at: Point | null): ScreenViewReadings =>
 
 export type Placed = { readonly cursorADate: string; readonly cursorBDate: string } | null
 
-// see CU-3, DC-3
+// Spec: CU-3, DC-3
 export function cursorScene(scene: Scene) {
   const document = fixtureDocument(scene)
   const settings = document.documentSettings as DocumentSettings
-  const regions = regionsFromScreen(CURSOR_SCREEN, settings)
-  const layout = layoutFromSchedule(document.schedule, settings, regions)
+  const regions = regionsFromScreen(CURSOR_SCREEN, settings, 0)
+  const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const axis = timeAxisOf(settings, regions)
   const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2
   const pointAt = (text: string): Point => ({ x: xOfInstant(axis, instantOf(text) as number), y: middleY })
@@ -451,7 +444,7 @@ export function cursorScene(scene: Scene) {
         ...emptyScreenSession.screen,
         screenLanguage: 'ja',
         helpLanguage: 'ja',
-        dualCursorModeState: { kind: 'on', child: { kind: following } },
+        currentDualCursorModeState: { kind: 'on', child: { kind: following } },
         dualCursor: placed,
       },
     } as unknown as ScreenSession

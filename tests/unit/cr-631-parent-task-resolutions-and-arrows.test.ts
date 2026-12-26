@@ -1,6 +1,6 @@
 // CR-631 spec-only cases: how a parent task is resolved (table T-318) and which family arrows FR-135 draws.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -38,21 +38,22 @@ import {
   type SceneSpec,
 } from './cr-631-scene'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const flat = (text: string): string => text.replace(/<br\s*\/?>/g, '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '')
 
-const IP_5_ROOT = '上にタスクグループの無いタスクグループ（最上位のタスクグループ）に載る `Task` は、`parentTaskUid` が `null` なら親なし（根）とする。'
-const IP_5_NO_VO_4 = '候補を求めず、表 T-312 の `VO-4` にしない。'
-const FR_135_FAMILY = '家族とは、持ち主の `Task` から親への矢印と、持ち主の子からその `Task` への矢印である。'
-const FR_135_NOT_ALL = '⛔ すべての親タスクと子タスクを一度に描いてはならない（MUST NOT）'
-const FR_135_SHAPE = '矢印は、子のバーの上辺の中ほどから縦に上がり、矢じりが親のバーの下辺に触れる形とし'
-const FR_135_BEND = '子の中ほどが親の幅の外にあれば、子の上で 1 度折れて親の幅の中へ寄ること（MUST）'
-const FR_135_INK = '明記の親タスク（`parentTaskUid`）への矢印は実線、表 T-318 で導いた親タスクへの矢印は `_assets/tbl-settings.md` の 表 T-206 の `S-486` の刻みの破線とし'
-const FR_135_HEAD = '矢じりは依存線と同じ大きさ（表 T-201 の `S-19` ・ `S-300`）とすること（MUST）'
-const FR_135_HIT = '矢印の当たりの太さは 表 T-206 の `S-485` とする。'
+const IP_5_ROOT = '`GRS` は、次のどちらかの `Task` を、`parentTaskUid` が `null` なら親なし（根）とすること —— ① 上にタスクグループの無いタスクグループ（最上位のタスクグループ）に載る `Task`、② その `Task` を描くタスクグループの親のタスクグループ（`parentTaskGroupId` が指すタスクグループ）に、期間を持つバー（マイルストーンでない `Task`）が 1 つも描かれていない `Task`。'
+const IP_5_NO_VO_4 = '`GRS` は、`IP-5` の根を 表 T-312 の `VO-4` にしないこと。'
+// Spec: IMPS-1406
+const FR_135_FAMILY = '家族とは、持ち主の `Task` から親への矢印と、持ち主の子から持ち主の `Task` への矢印である。'
+const FR_135_NOT_ALL = '`GRS` は、すべての親タスクと子タスクを一度に描かないこと。'
+const FR_135_SHAPE = '`GRS` は、矢印を、子のバーの上辺の中ほどから縦に上がり、矢じりが親のバーの下辺に触れる形とし'
+const FR_135_BEND = '子の中ほどが親の幅の外にあれば、子の上で 1 度折れて親の幅の中へ寄せて描くこと。'
+const FR_135_INK = '`GRS` は、明記の親タスク（`parentTaskUid`）への矢印を実線、表 T-318 で導いた親タスクへの矢印を `_assets/tbl-settings.md` の 表 T-206 の `S-486` の刻みの破線とし'
+const FR_135_HEAD = '矢じりを依存線と同じ大きさ（表 T-201 の `S-19` ・ `S-300`）として描くこと。'
+const FR_135_HIT = '`GRS` は、矢印の当たりの太さを 表 T-206 の `S-485` とすること。'
 const FR_135_QUERY = '子の上に `?` を、表 T-318 の `IP-4` の並びの頭 3 つの候補に破線の枠と並びの番号を'
-const FR_135_LABEL = 'その `Task` の親（明記または導いたもの）の名称ラベルを `S-398` の色と `S-399` の太さで描くこと（MUST）'
+const FR_135_LABEL = '`GRS` は、`Task` の親（明記または導いたもの）の名称ラベルを `S-398` の色と `S-399` の太さで描くこと。'
 
 describe('CR-631 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -73,7 +74,7 @@ describe('CR-631 -- the manuscript these cases are driven by', () => {
 type Resolutions = ReturnType<typeof parentTaskResolutionsOf>
 
 const resolutionsOf = (spec: SceneSpec = FAMILY): Resolutions =>
-  parentTaskResolutionsOf({ schedule: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
+  parentTaskResolutionsOf({ scheduleData: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
 
 describe('T-318 -- how a parent not written down is resolved', () => {
   it('IP-5: a task on a top task group with parentTaskUid null is a root, and asks for no candidates', () => {
@@ -85,7 +86,7 @@ describe('T-318 -- how a parent not written down is resolved', () => {
   it('IP-5: a root is not reported as VO-4, while an undecided child below still is', () => {
     const schedule = scheduleOf(FAMILY, iso(15))
     const report = diagnoseDelay(
-      { schedule } as unknown as Parameters<typeof diagnoseDelay>[0],
+      { scheduleData: schedule } as unknown as Parameters<typeof diagnoseDelay>[0],
       workingCalendarOf(schedule),
     )
     const vo4 = report.findings.filter((one) => one.row === 'VO-4').map((one) => one.uid)
@@ -116,10 +117,10 @@ describe('T-318 -- how a parent not written down is resolved', () => {
   })
 })
 
-const FR_135_NO_MILESTONE_PARENT = '⛔ マイルストーンを親にしてはならない（MUST NOT） —— `parentTaskUid` が明記していても同じである。'
-const FR_135_READ_AS_NULL = '診断は、マイルストーンを指す `parentTaskUid` を親として読まず、その子を `parentTaskUid` が `null` の `Task` として 表 T-318 で親を導くこと（MUST）'
+const FR_135_NO_MILESTONE_PARENT = '`GRS` は、`parentTaskUid` が明記していても、マイルストーンを親にしないこと。'
+const FR_135_READ_AS_NULL = '`GRS` は、診断で、マイルストーンを指す `parentTaskUid` を親として読まず、マイルストーンの子を `parentTaskUid` が `null` の `Task` として 表 T-318 で親を導くこと。'
 
-// WHY: X, Y and Z each state a milestone as their parent; X is enclosed by P alone, Y by nothing, Z sits on the top task group.
+// Why: X, Y and Z each state a milestone as their parent; X is enclosed by P alone, Y by nothing, Z sits on the top task group.
 const X = 10
 const Y = 11
 const Z = 12
@@ -141,6 +142,7 @@ describe('FR-135 / JDG-1118 -- "マイルストーンを親にしてはならな
     expect(REQUIREMENTS, FR_135_READ_AS_NULL).toContain(FR_135_READ_AS_NULL)
   })
 
+  // Spec: IMPS-695
   it('FR-135 / JDG-1118: no child is resolved as stated with a milestone for its parent', () => {
     const resolutions = resolutionsOf(MILESTONE_PARENTS)
     for (const uid of [X, Y, Z]) {
@@ -148,6 +150,7 @@ describe('FR-135 / JDG-1118 -- "マイルストーンを親にしてはならな
     }
   })
 
+  // Spec: IMPS-696
   it('FR-135 / JDG-1118: a child stating a milestone parent falls to T-318 -- derived, undecided or root', () => {
     const resolutions = resolutionsOf(MILESTONE_PARENTS)
     expect(resolutions.get(X), 'IP-2: P alone encloses X').toEqual({ kind: 'derived', parentUid: P })
@@ -186,6 +189,7 @@ describe('FR-135 -- the family arrows', () => {
     expect(arrowPairs({ ownerUids: [P] })).toEqual([`${C}->${P}`, `${F}->${P}`, `${P}->${G}`].sort())
   })
 
+  // Spec: IMPS-1407
   it('FR-135: the owner C draws only C -> P, not its sibling F -> P nor the grandparent', () => {
     expect(arrowPairs({ ownerUids: [C] })).toEqual([`${C}->${P}`])
   })
@@ -210,6 +214,7 @@ describe('FR-135 -- the family arrows', () => {
     expect(tip.x).toBeLessThanOrEqual(parent.x + parent.width)
   })
 
+  // Spec: IMPS-1409
   it('FR-135: a child whose middle lies outside the parent width jogs once above the child into the parent width', () => {
     const X = 10
     const spec: SceneSpec = {
@@ -250,6 +255,7 @@ describe('FR-135 -- the family arrows', () => {
     expect(span.across).toBeCloseTo(T201('S-300') * DRAW_RATIO_AT_100, 3)
   })
 
+  // Spec: IMPS-1411
   it('FR-135 / S-485: every arrow is hit within the S-485 width', () => {
     const hit = numberIn(cellOf('T-206', 'S-485', '既定'))
     for (const arrow of parentTasksOf(sceneOf({ ownerUids: [P, D] })).arrows) expect(arrow.hitWidth).toBe(hit)

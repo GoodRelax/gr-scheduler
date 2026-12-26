@@ -33,17 +33,17 @@ const cellOf = (table: string, id: string, heading: string): string => {
 }
 
 const SV_7_GREEN =
-  '⭐ 列のフィルタを掛けている列 —— 値の一覧の印を 1 つでも外した列か、「いつから」か「いつまで」を置いた列 —— の見出しのセルは、`_assets/tbl-settings.md` の 表 T-236 の `S-183` で塗り、語と `IC-122` の絵を `S-146`（地の色）で描くこと（MUST）'
-const SV_7_SORT_ONLY = '並べ替えだけを掛けた列の見出しは塗らない —— 緑は列のフィルタだけの合図である（利用者が定めた）'
+  '`GRS` は、列のフィルターを掛けている列 —— 値の一覧の印を 1 つでも外した列か、「いつから」か「いつまで」を置いた列 —— の見出しのセルを、`_assets/tbl-settings.md` の 表 T-236 の `S-183` で塗ること。'
+const SV_7_SORT_ONLY = '`GRS` は、並べ替えだけを掛けた列の見出しを塗らないこと —— 緑は列のフィルターだけの合図である（利用者が定めた）'
 const SV_8_VISIBILITY = '表示の列（`SQ-10`）では並べ替えない'
-const SV_7_NO_ENTRANCE = '⭐ [表示] の列の見出しには `IC-122` を置かず、見出しのチェックボックスだけを置く（`SQ-10` —— 利用者が定めた）。'
-const SV_7_NO_GREEN = '[表示] の列は列のフィルタを持たないので、その見出しのセルを本段の終わりの緑で塗ることは無い。'
+const SV_7_NO_ENTRANCE = '`GRS` は、[表示] の列の見出しに、`IC-122` を置かずに、見出しのチェックボックスだけを置くこと（`SQ-10`）。'
+const SV_7_NO_GREEN = '`GRS` は、[表示] の列の見出しのセルを、列のフィルターを掛けている列の緑（`S-183`）で塗らないこと。'
 const SQ_10_HEADING_STATES =
-  '見出しのセルは、入っている・空 の 2 つの状態のチェックボックスだけである —— 表の行のどれか 1 つにでもチェックが入っていれば、その行が一覧に出ていても出ていなくても入っているとし、1 つも無ければ空とする（初めは空 —— 利用者が定めた）。'
-const SQ_10_HEADING_ADD = '空のときに押すと、一覧に出ている行をすべて入れ、一覧に出ていない行は変えない。'
-const SQ_10_HEADING_CLEAR = '入っているときに押すと、表のすべての行（語や列のフィルタで一覧に出ていない行も）のチェックを外す（利用者が定めた）。'
-const SQ_10_NO_VALUES = '持たない —— 見出しに `IC-122` を置かない（表 T-330 の `SV-7`）'
-const SV_6_FIRST_COLUMN_NOTE = '表示・ステータス・進捗・タスク種別・タスク の 5 列'
+  '`GRS` は、`SQ-10` の見出しのセルに、入っている・空 の 2 つの状態のチェックボックスだけを置くこと。'
+const SQ_10_HEADING_ADD = '`SQ-10` の見出しのチェックボックスが空の間、見出しのチェックボックスを押したとき、`GRS` は、一覧に出ているすべての行にだけチェックを入れること（一覧に出ていない行は変えない）。'
+const SQ_10_HEADING_CLEAR = '`SQ-10` の見出しのチェックボックスが入っている間、見出しのチェックボックスを押したとき、`GRS` は、表のすべての行（語や列のフィルターで一覧に出ていない行を含む）のチェックを外すこと。'
+const SQ_10_NO_VALUES = '持たない（表 T-330 の `SV-7`）'
+const SV_6_FIRST_COLUMN_NOTE = '表示・進捗ステータス・完了率・タスク種別・タスク の 5 列'
 
 describe('CR-721 the manuscript these cases are driven by', () => {
   it('T-330 SV-7 and SV-8 and T-331 SQ-10 still say it, word for word', () => {
@@ -55,24 +55,27 @@ describe('CR-721 the manuscript these cases are driven by', () => {
     expect(cellOf('T-331', 'SQ-10', '書き方')).toContain(SQ_10_HEADING_STATES)
     expect(cellOf('T-331', 'SQ-10', '書き方')).toContain(SQ_10_HEADING_ADD)
     expect(cellOf('T-331', 'SQ-10', '書き方')).toContain(SQ_10_HEADING_CLEAR)
-    expect(cellOf('T-331', 'SQ-10', 'フィルタ')).toBe(SQ_10_NO_VALUES)
+    expect(cellOf('T-331', 'SQ-10', 'フィルター')).toBe(SQ_10_NO_VALUES)
     expect(cellOf('T-330', 'SV-6', '定め')).toContain(SV_6_FIRST_COLUMN_NOTE)
   })
 })
 
-// WHY: CR-798 TV-2 -- every row starts unchecked (Hide), so a case that needs some rows Show checks exactly the named ones.
+// Why: CR-798 TV-2 -- every row starts unchecked (Hide), so a case that needs some rows Show checks exactly the named ones.
 const onlyShown = (pane: Pane, uids: readonly number[]): Pane => ({
   ...pane,
-  view: { ...pane.view, visibility: { ...pane.view.visibility, shownTaskUids: TASK_UIDS.filter((uid) => uids.includes(uid)) } },
+  view: { ...pane.view, checkedTaskUids: TASK_UIDS.filter((uid) => uids.includes(uid)) },
 })
 
-const checkedOf = (pane: Pane): readonly number[] => [...pane.view.visibility.shownTaskUids].sort((a, b) => a - b)
+const checkedTaskUidsOf = (view: Pane['view']): readonly number[] | undefined =>
+  (view as { readonly checkedTaskUids?: readonly number[] }).checkedTaskUids
+
+const checkedOf = (pane: Pane): readonly number[] => [...(checkedTaskUidsOf(pane.view) ?? [])].sort((a, b) => a - b)
 const uidsOf = (pane: Pane): readonly number[] => viewOf(pane).rows.map((one) => (one.target.kind === 'task' ? one.target.taskUid : -1))
 
 const filteredColumns = (pane: Pane): readonly string[] =>
   viewOf({ ...pane, panel: { ...pane.panel, filters: { ...pane.panel.filters, open: null } } }).columns.filter((one) => one.isFiltered).map((one) => one.column)
 
-describe('FR-151 T-330 SV-7 -- 列のフィルタを掛けている列: a column with one value unchecked is filtered', () => {
+describe('FR-151 T-330 SV-7 -- 列のフィルターを掛けている列: a column with one value unchecked is filtered', () => {
   it('a fresh table has no filtered heading', () => {
     expect(filteredColumns(TASK_PANEL)).toEqual([])
   })
@@ -99,7 +102,7 @@ describe('FR-151 T-330 SV-7 -- 列のフィルタを掛けている列: a column
     expect(filteredColumns(until)).toEqual(['SQ-4'])
   })
 
-  // WHY: CR-800 -- the Visibility column has no value list, no filter and no IC-122, so nothing on it can mark its heading.
+  // Spec: IC-122
   it('the Visibility column is never marked: a row checked and the heading box pressed both ways are not a column filter', () => {
     const some = onlyShown(TASK_PANEL, [1])
     expect(filteredColumns(some)).toEqual([])
@@ -122,7 +125,7 @@ describe('FR-151 T-330 SV-7 -- 並べ替えだけを掛けた列の見出しは�
     ['IC-124', 'descending'],
   ] as const)('%s (%s) on a column marks no heading', (entry: string, _direction: string) => {
     const sorted = pressed(opened('SQ-1'), entry)
-    expect(sorted.view.sort, 'premise: a sort is set').not.toBeNull()
+    expect(sorted.view.columnSort, 'premise: a sort is set').not.toBeUndefined()
     expect(filteredColumns(sorted)).toEqual([])
   })
 
@@ -148,7 +151,7 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
     }
   })
 
-  // WHY: CR-800 SV-7 -- the heading holds the box alone, so IC-122 on SQ-10 opens nothing in either language.
+  // Why: CR-800 SV-7 -- the heading holds the box alone, so IC-122 on SQ-10 opens nothing in either language.
   it('SQ-10 has no value list and no IC-122: nothing opens on it, and every other column still opens', () => {
     for (const language of ['ja', 'en'] as const) {
       expect(searchPanelWithFilterOpened(sessionIn(language), TASK_PANEL.panel, TASK_PANEL.view, 'SQ-10'), language).toBeNull()
@@ -160,7 +163,7 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
   it('a value change on the Visibility column does nothing: no column filter is held', () => {
     const there = onlyShown(TASK_PANEL, [1])
     const after = searchPanelAfterFilterChange(sessionIn('ja'), there.panel, there.view, { kind: 'value', column: 'SQ-10', value: 'hidden', isShown: false })
-    expect(after === null || (after.columnFilters.length === 0 && after.visibility === there.view.visibility)).toBe(true)
+    expect(after === null || ((after.columnFilters ?? []).length === 0 && checkedTaskUidsOf(after) === checkedTaskUidsOf(there.view))).toBe(true)
   })
 
   it('CR-798 TV-2: a task is Hide until its row is checked, then Show', () => {
@@ -171,7 +174,7 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
     expect(viewOf(after).rows.map((one) => one.isShown)).toEqual([false, true, false])
   })
 
-  // WHY: CR-800 SV-8 -- the Visibility column is not sorted: it opens no filter, so a press of IC-123 / IC-124 changes nothing.
+  // Why: CR-800 SV-8 -- the Visibility column is not sorted: it opens no filter, so a press of IC-123 / IC-124 changes nothing.
   it('SV-8: the Visibility column takes no sort; IC-123 and IC-124 pressed there give no view', () => {
     const there = onlyShown(TASK_PANEL, [3])
     for (const entry of ['IC-123', 'IC-124'] as const) {
@@ -180,7 +183,7 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
     expect(uidsOf(there), 'the rows keep the default order').toEqual([1, 2, 3])
   })
 
-  // WHY: CR-801 SQ-10 -- the box is empty only when no row is checked, so the press that adds the listed rows leaves a word's other rows unchecked.
+  // Why: CR-801 SQ-10 -- the box is empty only when no row is checked, so the press that adds the listed rows leaves a word's other rows unchecked.
   it('SQ-10: the empty heading box checks the listed rows only; the rows a word keeps out of the list stay unchecked', () => {
     const worded: Pane = { ...TASK_PANEL, panel: { ...TASK_PANEL.panel, word: 'alpha' } }
     expect(uidsOf(worded), 'premise: the word lists one row').toEqual([1])
@@ -198,10 +201,10 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
   })
 
   it('SQ-10: the clear leaves the Schedule Filter and a column filter on another column as they were', () => {
-    const filtered = withValueOff('SQ-1', 'Alpha', onlyShown({ ...TASK_PANEL, view: { ...TASK_PANEL.view, visibility: { ...TASK_PANEL.view.visibility, isScheduleFilterApplied: true } } }, [1, 2]))
+    const filtered = withValueOff('SQ-1', 'Alpha', onlyShown({ ...TASK_PANEL, view: { ...TASK_PANEL.view, isScheduleFilteredByChecks: true } }, [1, 2]))
     const after = changed(filtered, { kind: 'shown', column: 'SQ-10', keys: [2, 3], isShown: false, isHeading: true })
     expect(checkedOf(after), 'Alpha is not listed and is cleared as well').toEqual([])
-    expect(after.view.visibility.isScheduleFilterApplied).toBe(true)
+    expect(after.view.isScheduleFilteredByChecks).toBe(true)
     expect(after.view.columnFilters).toEqual(filtered.view.columnFilters)
   })
 
@@ -216,6 +219,7 @@ describe('FR-151 T-331 SQ-10, T-330 SV-8 -- the Visibility column words and valu
     expect(columns.slice(0, 5).every((one) => one.isFixed)).toBe(true)
   })
 
+  // Spec: IMPS-1871
   it('SQ-10 is not a column of the comment box table', () => {
     expect(viewOf({ ...TASK_PANEL, panel: { ...TASK_PANEL.panel, table: 'commentBoxes' } }).columns.map((one) => one.column)).toEqual(['SQ-7', 'SQ-8', 'SQ-9'])
   })
@@ -247,7 +251,7 @@ describe('FR-151 T-331 SQ-10 -- the heading box is checked while any row of the 
     expect(viewOf(out).showHeading).toBe('checked')
   })
 
-  // WHY: CR-801 SQ-10 -- a row the word keeps out of the list still counts, so the box is checked and the press clears the table instead of adding.
+  // Why: CR-801 SQ-10 -- a row the word keeps out of the list still counts, so the box is checked and the press clears the table instead of adding.
   it('only a row outside the list checked: the box is checked, and the press takes that row out', () => {
     const narrowed: Pane = { ...onlyShown(TASK_PANEL, [2, 3]), panel: { ...TASK_PANEL.panel, word: 'alpha' } }
     expect(uidsOf(narrowed), 'premise: the word lists one row, unchecked').toEqual([1])
@@ -271,7 +275,7 @@ describe('FR-134 T-346 RW-2 -- the report window marks a filtered heading the sa
       reportViewOf({ ...pane, window: { ...pane.window, panel: { ...pane.window.panel, filters: { ...pane.window.panel.filters, open: null } } } }).columns.filter((one) => one.isFiltered).map((one) => one.column)
     expect(marked(filtered)).toEqual(['DT-1'])
     const sorted = reportAfter(reportAfter(OPENED_REPORT, 'IC-122', 'DT-3'), 'IC-123', 'DT-3')
-    expect(sorted.view.sort, 'premise: a sort is set').not.toBeNull()
+    expect(sorted.view.columnSort, 'premise: a sort is set').not.toBeUndefined()
     expect(marked(sorted)).toEqual([])
   })
 })

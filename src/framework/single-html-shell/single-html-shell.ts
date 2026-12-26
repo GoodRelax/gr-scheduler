@@ -1,11 +1,12 @@
-// SingleHtmlShell: the page entry and the boot of table T-077; the only unit that touches the host.
+// File: SingleHtmlShell: the page entry and the boot of table T-077; the only unit that touches the host.
 // @unit      UF-47   (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 // @publishes table T-064 row PI-25
 
 import { chooseStartupDocument } from '../../use-case/choose-startup-document/choose-startup-document'
-import { NOT_STORED_SCROLLBAR_SIZES } from './frame-loop'
+import { NOT_STORED_SCROLLBAR_SIZES, watchScrollbarProbe } from './frame-loop'
+import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import { browserClipboard } from '../browser-clipboard/browser-clipboard'
 import { canvasRasterizer } from '../canvas-rasterizer/canvas-rasterizer'
 import type { Document } from '../../entity/document-model/document/document'
@@ -30,6 +31,7 @@ import {
   type ScreenTheme,
 } from '../dom-screen-surface/dom-screen-surface'
 import { domSvgSurface } from '../dom-svg-surface/dom-svg-surface'
+import { themeHueDegreesOf } from '../../adapter/svg-renderer/svg-renderer'
 import {
   fileSystemAccessFileStore,
   type DropEvent,
@@ -40,23 +42,29 @@ import {
 } from '../file-system-access-file-store/file-system-access-file-store'
 import {
   frameLoop,
-  noWorkingWeekdayReason,
-  readLocalMoment,
-  readSystemStandardTimeZone,
   startedDocumentOf,
   startupDisplayLanguage,
   startupThemePreference,
-  GREATEST_KNOWN_SCHEMA_VERSION,
   FOCUS_ON_DOCUMENT_BODY,
   type FrameEnvironment,
   type FrameLoop,
   type FullScreenHost,
   type PointerShape,
+  type ShowPointerShape,
   type StartupNoticeReason,
 } from './frame-loop'
-import { EMBEDDED_DOCUMENT_ELEMENT_ID, STARTUP_TEMPLATE_ELEMENT_ID } from './document-file-flow'
+import { readLocalMoment, readSystemStandardTimeZone } from './clock-readers'
+import { noWorkingWeekdayReason, noticeCountsOfImportRefusals } from './outcome-notices-and-questions'
+import { startupChoiceAsRead } from './document-intake'
+import {
+  EMBEDDED_DOCUMENT_ELEMENT_ID,
+  GREATEST_KNOWN_SCHEMA_VERSION,
+  pageBuiltAt,
+  readPageBuiltAt,
+  STARTUP_TEMPLATE_ELEMENT_ID,
+} from './document-file-flow'
 import emptyDocumentRoot from './empty-document.json'
-import { openAgentApiRelayLink, type AgentApiRelayLink } from './agent-api-relay-link'
+import { agentApiRelayLinkOf, wireAgentApiRelayLink } from './agent-api-relay-link'
 
 const SCHEDULE_CANVAS_ROLE = 'Schedule Canvas'
 
@@ -64,40 +72,58 @@ const AT_WINDOW_ORIGIN = 'position:fixed;left:0;top:0;right:0;bottom:0;'
 
 const SCROLLBAR_PROBE_PX = 100
 
-// WHY: taken once at boot: fetch(location.href) fails on file:// (LM-14), and the live DOM carries the drawn screen.
+// Why: taken once at boot: fetch(location.href) fails on file:// (LM-14), and the live DOM carries the drawn screen.
 let deliveredAppShellHtml: string | null = null
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function readDeliveredHtml(): string {
   const prologue = document.doctype === null ? '' : `<!DOCTYPE ${document.doctype.name}>\n`
   return `${prologue}${document.documentElement.outerHTML}\n`
 }
 
-// see FR-102, IR-1
-// TRAP: the two attributes dom-screen-surface.ts draws; a field answers its T-016 row, an entrance
+// Trap: the two attributes dom-screen-surface.ts draws; a field answers its T-016 row, an entrance
 // its T-109 row, and nothing of the value is read, so no document contents reach the record.
 const FOCUS_ROW_ATTRIBUTES: readonly string[] = ['data-field-row', 'data-icon']
 
 type WindowReaders = Parameters<NonNullable<Parameters<typeof domScreenSurface>[0]['holdWindowReaders']>>[0]
 
-// see SV-7, SV-14, IF-9
+// Spec: SV-7, SV-14, IF-9
 /** @purity pure */
 function windowReadersOf(read: () => WindowReaders | null) {
   return {
-    /** @purity semi-pure-b */
+    /** @purity semi-pure-mutable */
     readFocusedWindow: (): WindowName | null => read()?.readFocusedWindow() ?? null,
-    /** @purity semi-pure-b */
+    /** @purity semi-pure-mutable */
     isFocusInPropertiesPanel: (): boolean => read()?.isFocusInPropertiesPanel() === true,
-    /** @purity semi-pure-b */
-    readSearchFilterChanges: (): readonly SearchFilterChange[] => read()?.readFilterChanges() ?? [],
-    /** @purity semi-pure-b */
-    readDelayDiagnosticsReportInput: () => read()?.readReportInput() ?? { word: null, changes: [] },
-    /** @purity semi-pure-b */
-    readResourceListInput: () => read()?.readResourceListInput() ?? { word: null, changes: [] },
+    /** @purity non-pure */
+    takeSearchFilterChanges: (): readonly SearchFilterChange[] => read()?.takeFilterChanges() ?? [],
+    /** @purity non-pure */
+    takeDelayDiagnosticsReportInput: () => read()?.takeReportInput() ?? { word: null, changes: [] },
+    /** @purity non-pure */
+    takeResourceListInput: () => read()?.takeResourceListInput() ?? { word: null, changes: [] },
+    /** @purity non-pure */
+    noteTextEntryFocus: (): boolean => read()?.noteTextEntryFocus() === true,
+    /** @purity non-pure */
+    takeBackTextEntry: (): boolean => read()?.takeBackTextEntry() === true,
+    /** @purity semi-pure-mutable */
+    readPastedRelayAddress: (): string => read()?.readPastedRelayAddress() ?? '',
+    // Spec: IMPS-2055, IMPS-2061
+    /** @purity non-pure */
+    atNextPaint: (paintRead: () => (() => void) | void): void => {
+      const readers = read()
+      if (readers === null) paintRead()?.()
+      else readers.atNextPaint(paintRead)
+    },
   }
 }
 
-/** @purity semi-pure-b */
+// Spec: AG-12, QN-18
+/** @purity non-pure */
+function openInNewTab(address: string): void {
+  window.open(address, '_blank', 'noopener,noreferrer')
+}
+
+/** @purity semi-pure-mutable */
 function focusPositionOfPage(): string {
   const focused = document.activeElement
   if (focused === null) return FOCUS_ON_DOCUMENT_BODY
@@ -108,44 +134,44 @@ function focusPositionOfPage(): string {
   return FOCUS_ON_DOCUMENT_BODY
 }
 
-// see FR-071
-/** @purity semi-pure-b */
+// Spec: IMPS-814
+/** @purity semi-pure-mutable */
 function isPageFullScreen(): boolean {
-  // TRAP: undefined, not null, where the Fullscreen API is absent; that must read as not full screen.
+  // Trap: undefined, not null, where the Fullscreen API is absent; that must read as not full screen.
   return (document.fullscreenElement ?? null) !== null
 }
 
-// see FT-6, FT-1, CV-9, OP-2
-// WHY: Space presses a button on the key's release, so its click and change arrive after the frame keydown asked.
+// Spec: FT-6, FT-1, CV-9, OP-2
+// Why: Space presses a button on the key's release, so its click and change arrive after the frame keydown asked.
 /** @purity non-pure */
 function watchPageHappenings(loopOf: () => FrameLoop | null): void {
-  document.addEventListener('fullscreenchange', () => {
+  document.addEventListener('fullscreenchange', /** @purity non-pure */ () => {
     if (!isPageFullScreen()) pageEscapeKeyLock().unlock()
     loopOf()?.fullScreenChanged(isPageFullScreen())
   })
   window.addEventListener('keyup', () => loopOf()?.pressContinued())
-  window.addEventListener('change', (event) => {
+  window.addEventListener('change', /** @purity non-pure */ (event) => {
     if (isHostPickerValue(event.target)) loopOf()?.pressContinued()
   })
   watchFileDrags(loopOf)
 }
 
-// see OP-17, OP-2, FT-1
-// TRAP: dragenter and dragleave fire again on every element a drag crosses, so only the depth falling to 0 is leaving the window.
+// Spec: OP-17, OP-2, FT-1
+// Trap: dragenter and dragleave fire again on every element a drag crosses, so only the depth falling to 0 is leaving the window.
 /** @purity non-pure */
 function watchFileDrags(loopOf: () => FrameLoop | null): void {
   let depth = 0
-  window.addEventListener('dragenter', (event) => {
+  window.addEventListener('dragenter', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event)) return
     depth += 1
     if (depth === 1) loopOf()?.fileDragMoved(true)
   })
-  window.addEventListener('dragleave', (event) => {
+  window.addEventListener('dragleave', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event) || depth === 0) return
     depth -= 1
     if (depth === 0) loopOf()?.fileDragMoved(false)
   })
-  window.addEventListener('drop', (event) => {
+  window.addEventListener('drop', /** @purity non-pure */ (event) => {
     if (!isFileDrop(event)) return
     depth = 0
     loopOf()?.fileDragMoved(false)
@@ -153,7 +179,7 @@ function watchFileDrags(loopOf: () => FrameLoop | null): void {
   })
 }
 
-// WHY: bubble phase, so the file store's capture listener has already held the file and stopped navigation.
+// Why: bubble phase, so the file store's capture listener has already held the file and stopped navigation.
 /** @purity pure */
 function isFileDrop(event: DragEvent): boolean {
   return event.dataTransfer?.types.includes('Files') === true
@@ -161,8 +187,8 @@ function isFileDrop(event: DragEvent): boolean {
 
 const HOST_PICKER_INPUT_TYPES: ReadonlySet<string> = new Set(['color', 'date', 'datetime-local', 'select-one'])
 
-// see FT-1, TX-3
-// WHY: a value chosen in the host's own picker window (a select's list too) arrives with no pointer or key event of the page.
+// Spec: FT-1, TX-3
+// Why: a value chosen in the host's own picker window (a select's list too) arrives with no pointer or key event of the page.
 /** @purity pure */
 function isHostPickerValue(target: EventTarget | null): boolean {
   const type = (target as { readonly type?: unknown } | null)?.type
@@ -179,23 +205,23 @@ function askFullScreenOf(call: (() => Promise<void> | undefined) | undefined): P
   }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function pageEscapeKeyLock(): EscapeKeyLock {
   return escapeKeyLockOf((navigator as { readonly keyboard?: unknown }).keyboard)
 }
 
-// see FR-071, UF-48
+// Spec: IMPS-813, IMPS-816
 /** @purity non-pure */
 function pageFullScreenHost(): FullScreenHost {
   const root = document.documentElement
   return {
     isFullScreen: isPageFullScreen,
     /** @purity non-pure */
-    // TRAP: the lock is asked before requestFullscreen, which spends the press's user activation.
+    // Trap: the lock is asked before requestFullscreen, which spends the press's user activation.
     requestFullScreen: () => {
       const escapeKey = pageEscapeKeyLock()
       escapeKey.lock()
-      return askFullScreenOf(root.requestFullscreen?.bind(root)).catch((error: unknown) => {
+      return askFullScreenOf(root.requestFullscreen?.bind(root)).catch(/** @purity non-pure */ (error: unknown) => {
         escapeKey.unlock()
         throw error
       })
@@ -205,11 +231,10 @@ function pageFullScreenHost(): FullScreenHost {
   }
 }
 
-// see IF-8
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function appShellSource(): AppShellSource {
   return {
-    /** @purity semi-pure-b */
+    /** @purity semi-pure-mutable */
     async readAppShell() {
       const delivered = deliveredAppShellHtml
       if (delivered === null || delivered === '') {
@@ -229,10 +254,11 @@ function appShellSource(): AppShellSource {
 
 const AGENT_API_IDENTIFIER = 'grSchedulerAgentApi'
 
-const RELAY_LOST_REASON: StartupNoticeReason = 'RS-90'
 
-// DEVIATION: spec says the caller declares its writer name (ED-2); here every caller is agent (DFC-560)
-const AGENT_API_WRITER = 'agent'
+// Spec: ED-2, LM-16
+// Why: the writer of a caller that gave no name; the stamp's Editor needs a name for an agent (JDG-4245).
+const UNNAMED_AGENT_WRITER = 'agent'
+
 
 /** @purity pure */
 function shippedDocumentOf(read: ReturnType<typeof documentFromJson>, what: string): Document {
@@ -242,11 +268,11 @@ function shippedDocumentOf(read: ReturnType<typeof documentFromJson>, what: stri
   return read.document
 }
 
-// see BT-4, FR-027, FR-023
-// WHY: null where the page carries no template container, as an exported .html does.
-/** @purity semi-pure-b */
+// Spec: BT-4, FR-027, FR-023, IMPS-1019, IMPS-1022
+// Why: null where the page carries no template container, as an exported .html does.
+/** @purity semi-pure-mutable */
 function startupTemplateDocument(): Document | null {
-  // TRAP: pass the version although it always answers known; omitting it reports notCompared.
+  // Trap: pass the version although it always answers known; omitting it reports notCompared.
   const read = documentFromEmbeddedHtml(
     deliveredAppShellHtml ?? '',
     [STARTUP_TEMPLATE_ELEMENT_ID],
@@ -257,8 +283,8 @@ function startupTemplateDocument(): Document | null {
   return shippedDocumentOf(read, 'the startup template the page carries')
 }
 
-// see FR-095, T-342, BK-4
-/** @purity semi-pure-b */
+// Spec: FR-095, T-342, BK-4, BK-1, BK-3, BK-5
+/** @purity semi-pure-mutable */
 function emptyDocument(): Document {
   const read = shippedDocumentOf(
     documentFromJson(JSON.stringify(emptyDocumentRoot), GREATEST_KNOWN_SCHEMA_VERSION),
@@ -278,17 +304,16 @@ function isStartedFromTemplate(row: StartupRow, shipped: ShippedDocuments): bool
   return row === 'BT-4' && shipped.isTemplateShipped
 }
 
-// see BT-4, FR-067
-// WHY: an exported .html carries no template container, so its last startup choice is the empty document.
-/** @purity semi-pure-b */
+// Spec: BT-4, FR-067
+// Why: an exported .html carries no template container, so its last startup choice is the empty document.
+/** @purity semi-pure-mutable */
 function shippedDocuments(): ShippedDocuments {
   const startingAfresh = emptyDocument()
   const shipped = startupTemplateDocument()
   return { template: shipped ?? startingAfresh, isTemplateShipped: shipped !== null, startingAfresh }
 }
 
-// see T-050, RD-6
-// WHY: the empty document carries no task group; this replacement lands it with the one task group every document holds.
+// Why: the empty document carries no task group; this replacement lands it with the one task group every document holds.
 /** @purity non-pure */
 function holdWithItsTaskGroup(running: FrameLoop, chosen: Document, shipped: ShippedDocuments): void {
   if (chosen === shipped.startingAfresh) running.holdDocument({ row: 'RD-6', document: chosen })
@@ -308,47 +333,41 @@ const STARTUP_NOTICE_REASON: Readonly<Record<StartupNoticeCode, StartupNoticeRea
   handedUnreadable: 'RS-26',
 }
 
-const NEWER_FORMAT_UNREAD_REASON: StartupNoticeReason = 'RS-48'
-
 const NEWER_FORMAT_OPENED_REASON: StartupNoticeReason = 'RS-63'
 
 const NEWER_FORMAT_REFUSED_REASON: StartupNoticeReason = 'RS-64'
 
-// see FR-073, RS-48, RS-63
-/** @purity pure */
-function newerFormatReasonOf(unreadColumns: readonly string[]): StartupNoticeReason {
-  return unreadColumns.length > 0 ? NEWER_FORMAT_UNREAD_REASON : NEWER_FORMAT_OPENED_REASON
-}
-
 interface StartupReadings {
   readonly clampedCount: number
-  readonly unreadColumns: readonly string[]
+  readonly recountedCount: number
   readonly isNewerFormat: boolean
   readonly isRefusedAsNewer: boolean
 }
 
-const NOTHING_READ: StartupReadings = { clampedCount: 0, unreadColumns: [], isNewerFormat: false, isRefusedAsNewer: false }
+const NOTHING_READ: StartupReadings = { clampedCount: 0, recountedCount: 0, isNewerFormat: false, isRefusedAsNewer: false }
 
+const PERCENT_COMPLETE_RECOUNTED_REASON: StartupNoticeReason = 'RS-52'
+
+// Spec: FR-360, IMPS-2019
 /** @purity pure */
 function startupReadingsOf(read: ReturnType<typeof documentFromJson>): StartupReadings {
   if (!read.ok) return { ...NOTHING_READ, isRefusedAsNewer: read.reason === NEWER_FORMAT_REFUSED_REASON }
   return {
     clampedCount: read.clampedCount,
-    unreadColumns: read.unreadColumns,
+    recountedCount: read.recountedCount,
     isNewerFormat: read.formatVersion === 'newerThanKnown',
     isRefusedAsNewer: false,
   }
 }
 
-// see FR-073, RS-64
+// Spec: IMPS-1007, IMPS-1071
 /** @purity pure */
 function startupNoticeReasonOf(code: StartupNoticeCode, isRefusedAsNewer: boolean): StartupNoticeReason {
   return code === 'embeddedUnreadable' && isRefusedAsNewer ? NEWER_FORMAT_REFUSED_REASON : STARTUP_NOTICE_REASON[code]
 }
 
-// see BT-1, FR-088, FR-067
-// STOP: spec does not decide running FR-023's validation over BT-1. Looked in FR-023, FR-067, OP-5, T-008 (PND-452)
-/** @purity semi-pure-b */
+// Spec: BT-1, FR-088, FR-067
+/** @purity semi-pure-mutable */
 function embeddedStartupDocument(): StartupReadings & {
   readonly candidate: EmbeddedCandidate
   readonly refusal: StartupNoticeReason | null
@@ -379,23 +398,20 @@ function embeddedStartupDocument(): StartupReadings & {
   }
 }
 
-// see FR-051, S-205
+// Spec: IMPS-1759, IMPS-2084, NC-12
 /** @purity non-pure */
-function measuredScrollbarThickness(): number {
+function watchedScrollbarThickness(onThickness: () => void): () => number {
   const probe = document.createElement('div')
   probe.setAttribute(
     'style',
-    `position:fixed;visibility:hidden;overflow:scroll;` +
+    `position:fixed;visibility:hidden;overflow:scroll;border:0;padding:0;` +
       `width:${SCROLLBAR_PROBE_PX}px;height:${SCROLLBAR_PROBE_PX}px;`,
   )
   document.body.append(probe)
-  const environmentDefault = probe.offsetWidth - probe.clientWidth
-  probe.remove()
-  return Math.max(environmentDefault / 2, NOT_STORED_SCROLLBAR_SIZES['S-205'])
+  return watchScrollbarProbe(probe, SCROLLBAR_PROBE_PX, probe.offsetWidth - probe.clientWidth, NOT_STORED_SCROLLBAR_SIZES['S-205'], onThickness)
 }
 
-// see FR-038
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function screenLanguage(): DisplayLanguage {
   return startupDisplayLanguage()
 }
@@ -403,19 +419,15 @@ function screenLanguage(): DisplayLanguage {
 const DROP_SURFACE: DropSurface = {
   /** @purity non-pure */
   addEventListener(type, listener, options): void {
-    window.addEventListener(type, (event) => listener(event as unknown as DropEvent), options)
+    window.addEventListener(type, (event) => listener(event as Event & DropEvent), options)
   },
 }
 
-// TRAP: bind(window): both pickers are window methods that lose their receiver when passed.
-/** @purity semi-pure-b */
+// Trap: bind(window): both pickers are window methods that lose their receiver when passed.
+/** @purity semi-pure-mutable */
 function fileSystemAccessEnvironment(): FileSystemAccessEnvironment {
-  const host = window as unknown as {
-    readonly showOpenFilePicker?: unknown
-    readonly showSaveFilePicker?: unknown
-  }
-  const opener = host.showOpenFilePicker
-  const saver = host.showSaveFilePicker
+  const opener: unknown = Reflect.get(window, 'showOpenFilePicker')
+  const saver: unknown = Reflect.get(window, 'showSaveFilePicker')
   return {
     openFilePicker:
       typeof opener === 'function' ? (opener as OpenFilePicker).bind(window) : undefined,
@@ -426,8 +438,8 @@ function fileSystemAccessEnvironment(): FileSystemAccessEnvironment {
   }
 }
 
-// see FR-068, IO-10, CHN-2
-// TRAP: the address is revoked a turn later; revoked at once, some browsers drop the download unstarted.
+// Spec: FR-068, IO-10, CHN-2
+// Trap: the address is revoked a turn later; revoked at once, some browsers drop the download unstarted.
 /** @purity non-pure */
 function downloadThroughAnchor(fileName: string, bytes: Uint8Array, mediaType: string): void {
   const address = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mediaType }))
@@ -438,7 +450,7 @@ function downloadThroughAnchor(fileName: string, bytes: Uint8Array, mediaType: s
   setTimeout(() => URL.revokeObjectURL(address), 0)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function environmentOf(
   appHeaderHeight: number,
   scrollbarThickness: number,
@@ -455,71 +467,63 @@ function environmentOf(
   }
 }
 
-// see T-077, FR-065, AG-12, RS-90
+// Spec: ED-2, AG-6, LM-16
+// Why: one Agent API per writer name, so each AI writes and watches under the name it gave when it connected.
+/** @purity non-pure */
+function agentApiPerCaller(running: FrameLoop, schemaVersion: string): (callerName: string | null) => ReturnType<typeof installAgentApi> {
+  const byName = new Map<string, ReturnType<typeof installAgentApi>>()
+  /** @purity non-pure */
+  function apiOf(callerName: string | null): ReturnType<typeof installAgentApi> {
+    const writerName = callerName ?? UNNAMED_AGENT_WRITER
+    const held = byName.get(writerName)
+    if (held !== undefined) return held
+    const made = installAgentApi({ ...running.agentApiSeams(), writerName, schemaVersion, buildVersion: readPageBuiltAt() })
+    byName.set(writerName, made)
+    return made
+  }
+  return apiOf
+}
+
+// Spec: T-077, FR-065, AG-12, AG-14, IMPS-1058
 /** @purity non-pure */
 function publishAgentApiWhileEnabled(running: FrameLoop, schemaVersion: string): void {
-  const host = globalThis as unknown as Record<string, unknown>
-  let relayLink: AgentApiRelayLink | null = null
-  running.watchAgentApiEnabling((isEnabled) => {
-    relayLink?.close()
-    relayLink = null
-    if (!isEnabled) {
-      delete host[AGENT_API_IDENTIFIER]
-      return
-    }
-    const agentApi = installAgentApi({
-      ...running.agentApiSeams(),
-      writerName: AGENT_API_WRITER,
-      schemaVersion,
-    })
-    host[AGENT_API_IDENTIFIER] = agentApi
-    relayLink = openAgentApiRelayLink(agentApi, window.location, (address) => new WebSocket(address), () =>
-      running.raiseStartupNotice(RELAY_LOST_REASON))
+  const relayLink = agentApiRelayLinkOf(
+    window.location, (address) => new WebSocket(address), running.sendRelayLinkEvent, running.recommendRelayUpdates, pageBuiltAt(),
+    running.holdRelayCallerName,
+  )
+  running.holdRelayLink(relayLink.hands)
+  wireAgentApiRelayLink(running, relayLink, {
+    apiOfNow: () => agentApiPerCaller(running, schemaVersion),
+    /** @purity non-pure */
+    publish: (api) => void (api === null ? Reflect.deleteProperty(globalThis, AGENT_API_IDENTIFIER) : Reflect.set(globalThis, AGENT_API_IDENTIFIER, api)),
   })
 }
 
+// Why: a held press shows the capture holder's cursor (IN-2, DFC-3854); the root holds, as the svg is redrawn.
 /** @purity non-pure */
-function boot(): void {
-  // TRAP: must stay the first statement; the lines below write the screen into the page IF-8 hands out.
-  deliveredAppShellHtml = readDeliveredHtml()
-
-  const scheduleCanvas = document.createElement('div')
-  scheduleCanvas.dataset.role = SCHEDULE_CANVAS_ROLE
-  scheduleCanvas.setAttribute('style', AT_WINDOW_ORIGIN)
-  const screenParts = document.createElement('div')
-  document.body.append(scheduleCanvas, screenParts)
-
-  const scrollbarThickness = measuredScrollbarThickness()
-  let appHeaderHeightPx = 0
-  let taskGroupControlsHeightPx = 0
-  let commandPaletteBandPx = { width: 0, height: 0 }
-  let loop: FrameLoop | null = null
-  // WHY: the reset's question (QN-11) named what is lost; a host prompt would keep the old page (FR-153).
-  let isLeavingForReset = false
+function pointerShapeWriter(scheduleCanvas: HTMLElement, screenParts: HTMLElement, captureHolder: HTMLElement): ShowPointerShape {
+  let pointerShapeShown = ''
   /** @purity non-pure */
-  const reloadAfterReset = (): void => {
-    isLeavingForReset = true
-    window.location.reload()
+  function showPointerShape(shape: PointerShape | null): void {
+    const spelling = shape ?? ''
+    if (spelling === pointerShapeShown) return
+    pointerShapeShown = spelling
+    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
+    captureHolder.style.cursor = spelling
   }
-  const nowEnvironment = (): FrameEnvironment =>
-    environmentOf(appHeaderHeightPx, scrollbarThickness, taskGroupControlsHeightPx, commandPaletteBandPx)
+  return showPointerShape
+}
 
-  const shipped = shippedDocuments()
-  const template = shipped.template
-
-  // TRAP: read before BO-2: readTheme is asked while the surface factory runs, before chosen exists,
-  // and reading chosen there throws a ReferenceError that stops the whole boot.
-  let themeDocument: Document = template
-
-  const startupTheme = startupThemePreference()
-
-  /** @purity semi-pure-b */
+/** @purity non-pure */
+function pageWritersOf(readLoop: () => FrameLoop | null, readThemeDocument: () => Document, startupTheme: ScreenTheme['preference']) {
+  /** @purity semi-pure-mutable */
   function heldTheme(): ScreenTheme {
-    const held = loop === null ? themeDocument : loop.document()
+    const loop = readLoop()
+    const held = (loop === null ? readThemeDocument() : loop.document()).documentSettings
     return {
       preference: loop === null ? startupTheme : loop.themePreference(),
-      hue: held.schedule.project.themeHue,
-      monochrome: held.documentSettings.isThemeMonochrome,
+      hue: themeHueDegreesOf(held ?? {}),
+      isMonochrome: held?.isThemeMonochrome === true,
     }
   }
 
@@ -535,6 +539,7 @@ function boot(): void {
 
   let documentLanguageWritten = ''
 
+  // Spec: IMPS-1185
   /** @purity non-pure */
   function nameDocumentLanguage(language: string): void {
     if (language === documentLanguageWritten) return
@@ -542,10 +547,11 @@ function boot(): void {
     document.documentElement.setAttribute('lang', language)
   }
 
-  // TRAP: null, not '': a sentinel that could be a heading leaves that document with the build's own tab heading.
+  // Trap: null, not '': a sentinel that could be a heading leaves that document with the build's own tab heading.
   let browserTabHeadingWritten: string | null = null
 
-  // WHY: here, not in the renderer, whose redraw stops during an in-place edit, when the name is typed.
+  // Spec: IMPS-311, IMPS-313, IMPS-314
+  // Why: here, not in the renderer, whose redraw stops during an in-place edit, when the name is typed.
   /** @purity non-pure */
   function nameBrowserTab(documentTitle: string | null): void {
     const heading = documentTitle ?? UNTITLED_DOCUMENT_TITLE
@@ -554,7 +560,79 @@ function boot(): void {
     document.title = heading
   }
 
-  paintPageGround()
+  return { heldTheme, paintPageGround, nameDocumentLanguage, nameBrowserTab }
+}
+
+/** @purity non-pure */
+function raiseStartupNotices(running: FrameLoop, chosen: ReturnType<typeof chooseStartupDocument>, embedded: ReturnType<typeof embeddedStartupDocument>): void {
+  for (const notice of chosen.notices) {
+    running.raiseStartupNotice(startupNoticeReasonOf(notice.code, embedded.isRefusedAsNewer))
+  }
+  for (const [row, count] of noticeCountsOfImportRefusals(chosen.embeddedRefusals)) {
+    running.raiseStartupNotice(row, count > 1 ? count : null)
+  }
+  if (embedded.refusal !== null) running.raiseStartupNotice(embedded.refusal)
+  if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {
+    running.raiseStartupNotice('RS-51', embedded.clampedCount)
+  }
+  // Why: told as opening a file tells it, with the Tasks whose value moved (FR-012, JDG-1196, DFC-1816).
+  if (chosen.row === 'BT-1' && embedded.recountedCount > 0) {
+    running.raiseStartupNotice(PERCENT_COMPLETE_RECOUNTED_REASON, embedded.recountedCount)
+  }
+  // Why: a newer embedded document with an unread column was refused at decoding and told RS-64 above (FR-360).
+  if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(NEWER_FORMAT_OPENED_REASON)
+}
+
+type OpeningSize = { readonly width: number; readonly height: number }
+
+// Spec: IMPS-2092, S-535
+/** @purity non-pure */
+function paletteOpeningJudgeOf(loopOf: () => FrameLoop | null): (isOverTheLine: (lanes: OpeningSize & { readonly x: number; readonly y: number }, windowPx: OpeningSize) => boolean) => boolean {
+  return /** @purity non-pure */ (isOverTheLine) => {
+    const lanes = loopOf()?.current()?.regions.taskGroupArea
+    if (lanes === undefined || !isOverTheLine(lanes, { width: window.innerWidth, height: window.innerHeight })) return false
+    return loopOf()?.minimizeOpeningPalette() ?? false
+  }
+}
+
+// Spec: IMPS-977, IMPS-982
+/** @purity non-pure */
+function boot(): void {
+  // Trap: must stay the first statement; the lines below write the screen into the page IF-8 hands out.
+  deliveredAppShellHtml = readDeliveredHtml()
+
+  const scheduleCanvas = document.createElement('div')
+  scheduleCanvas.dataset.role = SCHEDULE_CANVAS_ROLE
+  scheduleCanvas.setAttribute('style', AT_WINDOW_ORIGIN)
+  const screenParts = document.createElement('div')
+  document.body.append(scheduleCanvas, screenParts)
+
+  const scrollbarThickness = watchedScrollbarThickness(() => loop?.resize(nowEnvironment()))
+  let appHeaderHeightPx = 0
+  let taskGroupControlsHeightPx = 0
+  let commandPaletteBandPx = { width: 0, height: 0 }
+  let loop: FrameLoop | null = null
+  // Why: the reset's question (QN-11) named what is lost; a host prompt would keep the old page (FR-153).
+  let isLeavingForReset = false
+  /** @purity non-pure */
+  const reloadAfterReset = (): void => {
+    isLeavingForReset = true
+    window.location.reload()
+  }
+  const nowEnvironment = (): FrameEnvironment =>
+    environmentOf(appHeaderHeightPx, scrollbarThickness(), taskGroupControlsHeightPx, commandPaletteBandPx)
+
+  const shipped = shippedDocuments()
+  const template = shipped.template
+
+  // Trap: read before BO-2: readTheme is asked while the surface factory runs, before chosen exists,
+  // and reading chosen there throws a ReferenceError that stops the whole boot.
+  let themeDocument: Document = template
+
+  const startupTheme = startupThemePreference()
+  const page = pageWritersOf(() => loop, () => themeDocument, startupTheme)
+
+  page.paintPageGround()
 
   let focusPropertyFieldHeld: ((row: string) => boolean) | null = null
 
@@ -564,20 +642,20 @@ function boot(): void {
   const screenSurface = domScreenSurface({
     host: document,
     mount: screenParts,
-    readClockMs: () => Date.now(),
-    readTheme: heldTheme,
+    readTheme: page.heldTheme,
+    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
     /** @purity non-pure */
-    holdFocusPropertyField: (focus) => {
-      focusPropertyFieldHeld = focus
-    },
+    holdFocusPropertyField: (focus) => void (focusPropertyFieldHeld = focus),
     /** @purity non-pure */
-    holdReadWatermarkUnlockAnswer: (read) => {
-      readWatermarkUnlockAnswerHeld = read
-    },
+    holdReadWatermarkUnlockAnswer: (read) => void (readWatermarkUnlockAnswerHeld = read),
     /** @purity non-pure */
     holdWindowReaders: (readers) => void (windowReadersHeld = readers),
     /** @purity non-pure */
     onSearchWordTyped: () => loop?.pressContinued(),
+    /** @purity non-pure */
+    onTableRowsMoved: () => loop?.tableRowsMoved(),
+    /** @purity semi-pure-mutable */
+    isPressDraggedPast: (at) => loop?.isPressDraggedPast(at) ?? false,
     /** @purity non-pure */
     onTaskGroupControlsHeightMeasured: (heightPx) => {
       taskGroupControlsHeightPx = heightPx
@@ -593,39 +671,35 @@ function boot(): void {
       commandPaletteBandPx = bandPx
       loop?.resize(nowEnvironment())
     },
+    judgePaletteOpening: paletteOpeningJudgeOf(() => loop),
   })
 
-  // TRAP: build before BO-2: until its drop listeners exist, a dropped file navigates away (OP-4).
+  // Trap: build before BO-2: until its drop listeners exist, a dropped file navigates away (OP-4).
   const fileStore = fileSystemAccessFileStore(fileSystemAccessEnvironment())
 
   const embedded = embeddedStartupDocument()
-  const chosen = chooseStartupDocument({
+  const chosen = startupChoiceAsRead(chooseStartupDocument({
     embedded: embedded.candidate,
     handed: { kind: 'none' },
     template,
-  })
+  }))
   themeDocument = chosen.document
-  paintPageGround()
+  page.paintPageGround()
 
-  // TRAP: when BT-2 gains a producer, its file (CHN-1, untrusted) needs FR-088's gate too.
+  // Trap: when BT-2 gains a producer, its file (CHN-1, untrusted) needs FR-088's gate too.
 
   const painting: ScreenSurface = {
     ...screenSurface,
     /** @purity non-pure */
     showScreenView: (view) => {
-      paintPageGround()
-      nameDocumentLanguage(view.language)
-      nameBrowserTab(view.appHeaderItems.documentTitle)
+      page.paintPageGround()
+      page.nameDocumentLanguage(view.language)
+      page.nameBrowserTab(view.appHeaderItems.documentTitle)
       screenSurface.showScreenView(view)
     },
   }
-  let pointerShapeShown = ''
-  const showPointerShape = (shape: PointerShape | null): void => {
-    const spelling = shape ?? ''
-    if (spelling === pointerShapeShown) return
-    pointerShapeShown = spelling
-    scheduleCanvas.style.cursor = showPointerShapeOver(screenParts, spelling)
-  }
+  const pointerCaptureHolder = document.documentElement
+  const showPointerShape = pointerShapeWriter(scheduleCanvas, screenParts, pointerCaptureHolder)
 
   const running = frameLoop(
     domSvgSurface(scheduleCanvas),
@@ -635,12 +709,13 @@ function boot(): void {
       surface: painting,
       language: screenLanguage(),
       themePreference: startupTheme,
-      // TRAP: both members are optional on both sides, so a dropped line fails silently (FR-020's watermark never hides).
+      // Trap: both members are optional on both sides, so a dropped line fails silently (FR-020's watermark never hides).
       /** @purity non-pure */
       focusPropertyField: (row) => focusPropertyFieldHeld?.(row),
-      /** @purity semi-pure-b */
+      /** @purity semi-pure-mutable */
       readWatermarkUnlockAnswer: () => readWatermarkUnlockAnswerHeld?.() ?? '',
-      /** @purity semi-pure-b */
+      openInNewTab,
+      /** @purity semi-pure-mutable */
       readFocusPosition: focusPositionOfPage,
       ...windowReadersOf(() => windowReadersHeld),
     },
@@ -658,25 +733,17 @@ function boot(): void {
   holdWithItsTaskGroup(running, chosen.document, shipped)
   running.fullScreenChanged(isPageFullScreen())
 
-  // TRAP: run the frame, not resize(): a scheduled animation frame lands late and draws against the unmeasured header.
+  // Trap: run the frame, not resize(): a scheduled animation frame lands late and draws against the unmeasured header.
   loop.settleFirstFrameEnvironment(nowEnvironment())
 
-  for (const notice of chosen.notices) {
-    running.raiseStartupNotice(startupNoticeReasonOf(notice.code, embedded.isRefusedAsNewer))
-  }
-  if (embedded.refusal !== null) running.raiseStartupNotice(embedded.refusal)
-  if (chosen.row === 'BT-1' && embedded.clampedCount > 0) {
-    running.raiseStartupNotice('RS-51', embedded.clampedCount)
-  }
-  // DEVIATION: spec says a recount on reading is told (FR-012, RS-52); here BT-1 recounts untold (DFC-1816)
-  // DEVIATION: spec says unread columns ask whether to go on (FR-073, U-61); here only RS-48 is told (DFC-561)
-  if (chosen.row === 'BT-1' && embedded.isNewerFormat) running.raiseStartupNotice(newerFormatReasonOf(embedded.unreadColumns))
+  raiseStartupNotices(running, chosen, embedded)
 
   publishAgentApiWhileEnabled(running, GREATEST_KNOWN_SCHEMA_VERSION)
 
   const inputSource = domInputSource(
     window,
     (input) => loop?.isBrowserDefaultStopped(input) ?? false,
+    pointerCaptureHolder,
   )
   inputSource.watchInput((input) => loop?.receiveInput(input))
 
@@ -684,14 +751,14 @@ function boot(): void {
 
   watchPageHappenings(() => loop)
 
-  // WHY: returnValue too, because older browsers of table T-003 gate the prompt on it.
-  window.addEventListener('beforeunload', (event) => {
+  // Why: returnValue too, because older browsers of table T-003 gate the prompt on it.
+  window.addEventListener('beforeunload', /** @purity non-pure */ (event) => {
     if (isLeavingForReset || loop?.hasUnsavedEdits() !== true) return
     event.preventDefault()
     event.returnValue = ''
   })
 
-  // WHY: a host can lay the page out at 0 x 0 and size it later without a resize event (NFR-011).
+  // Why: a host can lay the page out at 0 x 0 and size it later without a resize event (NFR-011).
   new ResizeObserver(() => loop?.resize(nowEnvironment())).observe(document.documentElement)
 }
 

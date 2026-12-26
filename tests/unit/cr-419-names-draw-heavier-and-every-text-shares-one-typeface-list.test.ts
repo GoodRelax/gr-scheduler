@@ -1,6 +1,6 @@
 // CR-419: task and milestone names draw at S-245, and every text GRS draws uses the S-246 typeface list.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ import {
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task, type TaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -30,16 +30,17 @@ import {
   type FakeElement,
 } from '../fixtures/fake-browser'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_039_ONE_TYPEFACE_LIST =
-  '⭐ 画面に描くすべての字と、書き出す絵の字を、`_assets/tbl-settings.md` の 表 T-206 の `S-246` の書体の並びで描くこと（MUST）'
-const FR_039_NOT_PER_SURFACE = '⛔ 面ごとに書体の並びを変えてはならない（MUST NOT）'
+  '`GRS` は、画面に描くすべての字と、エクスポートする絵の字を、`_assets/tbl-settings.md` の 表 T-206 の `S-246` の書体の並びで描くこと。'
+const FR_039_NOT_PER_SURFACE = '`GRS` は、面ごとに書体の並びを変えないこと。'
 const FR_039_NAMES_ARE_HEAVIER =
-  '⭐ 表 T-012 の形状の名称ラベル（表 T-038 の `OC-1`）だけを、同書の 表 T-206 の `S-245` の太さで描くこと（MUST）'
+  '`GRS` は、表 T-012 の形状の名称ラベル（表 T-038 の `OC-1`）を、`_assets/tbl-settings.md` の 表 T-206 の `S-245` の太さで描くこと。'
 const FR_039_NOTHING_ELSE_IS_HEAVIER =
-  'タスクとマイルストーンの名前を、タスクグループ名や担当と完了率の札より目立たせる。⛔ ほかの字をその太さで描いてはならない（MUST NOT）'
+  '`GRS` は、名称ラベルのほかの字を `S-245` の太さで描かないこと。'
 
 const cellOf = (table: string, id: string, column: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -47,7 +48,7 @@ const cellOf = (table: string, id: string, column: string): string => {
   return row.by[column] ?? ''
 }
 
-// see S-246
+// Spec: S-246
 const familyOf = (written: string): string =>
   written
     .replace(/`/g, '')
@@ -74,7 +75,7 @@ describe('table T-206 -- the two rows CR-419 added', () => {
   )
 })
 
-// see T-252
+// Spec: T-252
 const nestedDefaults = (): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
@@ -89,68 +90,62 @@ const nestedDefaults = (): Record<string, unknown> => {
   return out
 }
 
-const settingsOf = (): DocumentSettings =>
-  ({
-    ...nestedDefaults(),
-    scrollDate: '2026-01-01',
-    displayScale: DEFAULT_DISPLAY_SCALE,
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-  }) as unknown as DocumentSettings
+const settingsOf = (): DocumentSettings => {
+  const defaults = nestedDefaults()
+  return {
+    ...defaults,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-01-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+    scheduleCanvasElements: {
+      ...((defaults['scheduleCanvasElements'] as Record<string, unknown> | undefined) ?? {}),
+      isAssigneeLabelVisible: true,
+      isPercentCompleteLabelVisible: true,
+    },
+  } as unknown as DocumentSettings
+}
 
 const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const taskOf = (uid: number, name: string, start: string, finish: string, milestone: boolean | null): Task =>
-  ({
-    uid,
-    name,
-    start,
-    finish,
-    milestone,
-    percentComplete: 30,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-  }) as unknown as Task
+// Why: each Task stands in a task group of its own (g1..g5) and takes the shape SHAPES names for it.
+const taskOf = (uid: number, name: string, start: string, finish: string, style: TaskStyle, milestone: boolean): Task => ({
+  uid,
+  name,
+  start,
+  finish,
+  ...(milestone ? { milestone: true } : {}),
+  percentComplete: 30,
+  grs: { style, taskGroupId: `g${uid}` },
+})
 
-const SHAPES = ['rectangle', 'chevron', 'arrow', 'endpointSpan', 'milestone'] as const
+const SHAPES = ['rectangle', 'chevron', 'arrow', 'dumbbell', 'milestone'] as const
 
-const SCHEDULE: Schedule = {
-  project: { calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-  calendars: [],
+const SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  project: {},
   resources: [{ uid: 50, name: 'Bob' }],
-  assignments: SHAPES.map((_shape, index) => ({ taskUid: index + 1, resourceUid: 50 })),
-  highlightBoxes: [],
-  commentBoxes: [],
+  assignments: SHAPES.map((_shape, index) => ({ uid: 100 + index, taskUid: index + 1, resourceUid: 50 })),
   tasks: SHAPES.map((shape, index) =>
     shape === 'milestone'
-      ? taskOf(index + 1, `name${index + 1}`, '2026-01-20', '2026-01-20', true)
-      : taskOf(index + 1, `name${index + 1}`, '2026-01-05', '2026-02-05', null),
+      ? taskOf(index + 1, `name${index + 1}`, '2026-01-20T00:00:00', '2026-01-20T00:00:00', blankTaskStyle(true), true)
+      : taskOf(index + 1, `name${index + 1}`, '2026-01-05T00:00:00', '2026-02-05T00:00:00', { ...blankTaskStyle(false), taskShape: shape }, false),
   ),
   taskGroups: SHAPES.map((_shape, index) => ({
     id: `g${index + 1}`,
-    parentId: null,
     name: `row${index + 1}`,
-    derivedFromTaskUid: null,
-    order: index,
-    treeState: 'auto', editPermission: null,
-    color: null,
-    minHeightPx: null,
+    siblingIndex: index,
+    style: { color: { type: 'theme' } },
   })),
-  taskGroupMembers: SHAPES.map((_shape, index) => ({ taskGroupId: `g${index + 1}`, taskUid: index + 1 })),
-  taskVisuals: SHAPES.map((shapeKind, index) => ({ taskUid: index + 1, shapeKind })),
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+}
 
 const pictureOf = (picture: SchedulePicture): string => {
   const settings = settingsOf()
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, settings, regions)
   const geometry = geometryFromLayout(SCHEDULE, settings, layout, regions, emptySelection(), null)
   return svgFromSchedule(SCHEDULE, settings, layout, geometry, regions, emptySelection(), picture, { themePreference: 'light', guideCursorMode: 'none' })
@@ -174,7 +169,7 @@ const styleOf = (tag: string, property: string): string | null => {
 const ownOf = (tag: string, property: string): string | null =>
   styleOf(tag, property) ?? attributeOf(tag, property)?.replace(/&quot;/g, '"') ?? null
 
-// see FR-039
+// Spec: FR-039
 const textsOf = (svg: string): readonly SvgText[] => {
   const texts: SvgText[] = []
   const stack: { family: string | null; weight: string | null; name: string }[] = []
@@ -204,6 +199,7 @@ describe.each(['screen', 'export'] as const)(`FR-039 (MUST) -- the %s picture`, 
     expect(texts.some((one) => /-oc2-label$/.test(one.figure))).toBe(true)
   })
 
+  // Spec: IMPS-1215
   it(`draws every text in the S-246 list: ${FR_039_ONE_TYPEFACE_LIST}`, () => {
     for (const text of texts) {
       expect(text.family === null ? null : familyOf(text.family), `${text.figure}: ${FR_039_ONE_TYPEFACE_LIST}`).toBe(
@@ -212,12 +208,14 @@ describe.each(['screen', 'export'] as const)(`FR-039 (MUST) -- the %s picture`, 
     }
   })
 
+  // Spec: IMPS-1217
   it(`draws the SH-1 to SH-5 name labels at S-245: ${FR_039_NAMES_ARE_HEAVIER}`, () => {
     for (const text of texts.filter(isNameLabel)) {
       expect(text.weight, `${text.figure}: ${FR_039_NAMES_ARE_HEAVIER}`).toBe(String(S_245))
     }
   })
 
+  // Spec: IMPS-1218
   it(`does not draw the cards or the ruler at that weight: ${FR_039_NOTHING_ELSE_IS_HEAVIER}`, () => {
     for (const text of texts.filter((one) => !isNameLabel(one))) {
       expect(text.weight, `${text.figure}: ${FR_039_NOTHING_ELSE_IS_HEAVIER}`).not.toBe(String(S_245))
@@ -226,7 +224,7 @@ describe.each(['screen', 'export'] as const)(`FR-039 (MUST) -- the %s picture`, 
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
@@ -238,7 +236,7 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 })
 
-const MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const F1: KeyInput = { kind: 'key', key: 'F1', modifiers: MODS }
 const pointer = (phase: 'down' | 'up'): PointerInput => ({
   kind: 'pointer',
@@ -270,11 +268,15 @@ const domDrawn = (): { readonly mount: FakeElement; readonly svg: string } => {
   }
   const document = {
     ...structuredClone(TEMPLATE),
-    schedule: { ...TEMPLATE.schedule, ...SCHEDULE, project: TEMPLATE.schedule.project, calendars: TEMPLATE.schedule.calendars },
-    changeLog: [],
+    scheduleData: {
+      ...TEMPLATE.scheduleData,
+      ...SCHEDULE,
+      project: TEMPLATE.scheduleData.project,
+      calendars: TEMPLATE.scheduleData.calendars,
+    },
   } as unknown as Document
   const loop = frameLoop(
-    { showSvg: (drawn: string) => void (svg = drawn) } as never,
+    { showBeneathPicture: shownAsSvg((drawn: string) => void (svg = drawn)) } as never,
     document,
     SCREEN,
     { surface, language: 'ja' },
@@ -317,6 +319,7 @@ describe('FR-039 (MUST) -- the DOM surfaces: App Header, Command Palette, help a
     expect(wrong.slice(0, 5), FR_039_ONE_TYPEFACE_LIST).toEqual([])
   })
 
+  // Spec: IMPS-1216
   it(`writes no other typeface list anywhere in the surfaces: ${FR_039_NOT_PER_SURFACE}`, () => {
     const { mount } = domDrawn()
     const families = selfAndDescendants(mount)

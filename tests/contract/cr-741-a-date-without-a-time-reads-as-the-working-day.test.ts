@@ -1,6 +1,6 @@
 // CR-741 (spec-only): FR-054 reads a date without a time as the working day and cuts seconds to the minute; FR-011 puts a stop on the earliest instant.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -40,24 +40,25 @@ import {
 } from './cr-710-w1-stage'
 import { unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
-// see FR-054, FR-011, IV-14
-// WHY: the three new MUST sentences are quoted as the specification writes them, so a reworded sentence goes red here.
-const SECONDS_CUT = '⭐ 秒が `00` でない時刻（`2026-01-05T08:00:30`）は、分へ切り捨てて読むこと（MUST）'
+// Spec: FR-054, FR-011, IV-14
+// Why: the three new MUST sentences are quoted as the specification writes them, so a reworded sentence goes red here.
+const SECONDS_CUT = '`GRS` は、秒が `00` でない時刻（`2026-01-05T08:00:30`）を、分へ切り捨てて読むこと'
 const DATE_ONLY_READ =
-  '⭐ 時刻を書いていない日付の字（`2026-01-05`）は、表 T-350 の開始の側の列（`WT-1`・`WT-3`）ではその日の最初の時間帯の始まり、終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）ではその日の最後の時間帯の終わりの瞬間と読むこと（MUST）'
+  '`GRS` は、時刻を書いていない日付の字（`2026-01-05`）を、表 T-350 の開始の側の列（`WT-1`・`WT-3`）ではその日の最初の時間帯の始まり、終了の側の列（`WT-2`・`WT-4`、`WT-5` のマイルストーンの開始の側）ではその日の最後の時間帯の終わりの瞬間と読むこと'
 const EARLIEST_INSTANT =
-  '⭐ 同じ稼働時間に当たる瞬間が 2 つ以上あるとき（時間帯の終わりと、次の時間帯の始まり）は、最も早い瞬間に置くこと（MUST）'
+  '`IMPS-420` で `stop` を置くとき、もし同じ稼働時間に当たる瞬間が 2 つ以上ある場合（時間帯の終わりと、次の時間帯の始まり）、`GRS` は、最も早い瞬間に置くこと'
 const IV_14_SECONDS =
   '⭐ 秒が `00` でない時刻は分へ切り捨てて読むので、本行に反しない —— 時刻を書いていない日付の字も読める（どちらの読みも `FR-054`）。'
-const NOT_MIDNIGHT = '⚠️ `00:00:00` と読まない —— 終了の側で前の日の終わりになり、日付だけの文書の最後の日が 1 日消える。'
-const NON_WORKING_DAY_SET = 'その日の時間帯は上の段の稼働時間とし、非稼働日では `FR-088` の 表 T-344 の `WC-8` の 1 組とする。'
+// Spec: IMPS-767
+const NOT_MIDNIGHT = '⚠️ 日付だけの字を `00:00:00` と読まない —— 終了の側で前の日の終わりになり、日付だけの文書の最後の日が 1 日消える。'
+const NON_WORKING_DAY_SET = 'その日の時間帯は `IMPS-759` の稼働時間とし、非稼働日では `FR-088` の 表 T-344 の `WC-8` の 1 組とする。'
 
 describe('the three MUST sentences of CR-741 read as quoted', () => {
   it('FR-054 cuts a time with seconds to the minute', () => {
-    expect(REQUIREMENTS).toContain('⭐ 秒が `00` でない時刻（`2026-01-05T08:00:30`）は、分へ切り捨てて読むこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、秒が `00` でない時刻（`2026-01-05T08:00:30`）を、分へ切り捨てて読むこと')
   })
 
   it('FR-054 reads a date without a time as the first start and the last end of the day', () => {
@@ -67,7 +68,7 @@ describe('the three MUST sentences of CR-741 read as quoted', () => {
   })
 
   it('FR-011 puts the stop on the earliest of the instants that carry the same working minutes', () => {
-    expect(REQUIREMENTS).toContain('は、最も早い瞬間に置くこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、最も早い瞬間に置くこと')
     expect(REQUIREMENTS).toContain(EARLIEST_INSTANT)
   })
 
@@ -85,16 +86,16 @@ function at(text: string): number {
 
 const asText = (instant: number | null): string | null => (instant === null ? null : textOfInstant(instant))
 
-// WHY: Monday to Friday with the spans written on each weekday: 08:00-12:00 and 13:00-17:00 (S-580).
+// Why: Monday to Friday with the spans written on each weekday: 08:00-12:00 and 13:00-17:00 (S-580).
 const STANDARD = workingCalendarOver({ working: MONDAY_TO_FRIDAY_WITH_SPANS })
-// WHY: Monday to Friday with no span written reads with the default spans of S-580, which are the same two.
+// Why: Monday to Friday with no span written reads with the default spans of S-580, which are the same two.
 const UNSPANNED = workingCalendarOver({ working: MONDAY_TO_FRIDAY })
 const NINE_TO_SIX = spansOf(['09:00', '18:00'])
 const LONG_DAYS = workingCalendarOver({
   working: { [MONDAY]: NINE_TO_SIX, [TUESDAY]: NINE_TO_SIX, [WEDNESDAY]: NINE_TO_SIX, [THURSDAY]: NINE_TO_SIX, [FRIDAY]: NINE_TO_SIX },
 })
 
-// WHY: January 2026 starts on a Thursday: the 2nd is a Friday, the 9th the Friday after, the 10th a Saturday.
+// Why: January 2026 starts on a Thursday: the 2nd is a Friday, the 9th the Friday after, the 10th a Saturday.
 const JAN_SECOND_FRIDAY = 9
 const JAN_SECOND_SATURDAY = 10
 
@@ -250,6 +251,7 @@ describe('FR-011: the actual instants and the length of a reversed actual read d
     expect(asText((instants as readonly [number, number])[1])).toBe(jan(JAN_WEDNESDAY, '17:00'))
   })
 
+  // Spec: IMPS-395
   it('reads actualFinish, not stop, as the end of a finished task', () => {
     const instants = actualInstantsOf(STANDARD, actualOf(ISO_MONDAY, ISO_TUESDAY, ISO_WEDNESDAY))
     expect(asText((instants as readonly [number, number])[1])).toBe(jan(JAN_WEDNESDAY, '17:00'))

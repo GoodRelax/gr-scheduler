@@ -37,12 +37,12 @@ beforeEach(pinClock)
 afterEach(unpinClock)
 
 const T_378_READ_BY_ALL =
-  '⭐ 本表の単位は、掴み代のほか、基準日線のドラッグ（`FR-046`）、デュアルカーソルの線（`FR-082` の 表 T-029a の `DC-3`）、ガイドカーソルの札（表 T-029 の `CU-3`）も読むこと（MUST）'
-const FR_046_DRAG_SNAPS = '⭐ 離した位置は、`FR-103` の 表 T-378 の単位で寄せて読むこと（MUST）'
-const FR_046_LINE_AT_INSTANT = '⭐ 時刻を表示しているとき（`FR-158`）は、基準日線を `statusDate` の瞬間の位置に引くこと（MUST）'
+  '`GRS` は、表 T-378 の単位を、掴み代のほか、基準日線のドラッグ（`FR-046`）、デュアルカーソルの線（`FR-082` の 表 T-029a の `DC-3`）、ガイドカーソルのラベル（表 T-029 の `CU-3`）にも当てること。'
+const FR_046_DRAG_SNAPS = '基準日線を離したとき、`GRS` は、離した位置を `FR-103` の 表 T-378 の単位で寄せて読むこと。'
+const FR_046_LINE_AT_INSTANT = '時刻を表示している間（`FR-158`）、`GRS` は、基準日線を `statusDate` の瞬間の位置に引くこと。'
 const FR_046_FIELD_FORM =
-  '⭐ 欄の形は `FR-158` の 表 T-375 の `TX-3` に従い、時刻を表示するときは日付と時刻の欄とし、打った分を丸めずに `statusDate` に書くこと（MUST）'
-const CU_3_LABEL_SNAPS = '⭐ 札の日時は、縦の線が立つ点を `FR-103` の 表 T-378 の単位で寄せた瞬間とすること（MUST）'
+  '`GRS` は、基準日を打つ欄の形を `FR-158` の 表 T-375 の `TX-3` に従わせること。時刻を表示する間、`GRS` は、基準日を打つ欄を日付と時刻の欄とすること。'
+const CU_3_LABEL_SNAPS = '`GRS` は、ラベルの日時を、縦の線が立つ点を `FR-103` の 表 T-378 の単位で寄せた瞬間とすること'
 
 const WEDNESDAY_14 = '2026/10/14 (水)'
 
@@ -79,6 +79,7 @@ describe(`FR-046: ${FR_046_DRAG_SNAPS}`, () => {
     expect(REQUIREMENTS).toContain(FR_046_DRAG_SNAPS)
   })
 
+  // Spec: IMPS-518, IMPS-519
   it.each([
     ['10:07 writes 10:00', 113, '2026-10-14T10:00:00'],
     ['10:08 writes 10:15', 112, '2026-10-14T10:15:00'],
@@ -88,6 +89,7 @@ describe(`FR-046: ${FR_046_DRAG_SNAPS}`, () => {
     expect(statusDateOf(built)).toBe(instant)
   })
 
+  // Spec: IMPS-520
   it('day (SG-1), time hidden: the day column the release falls in, at the finish-side default time (WT-4)', () => {
     const built = stage(TIME_HIDDEN)
     dragBy(built, statusLineGrab(built), 2.5 * pxPerDay(built.loop))
@@ -96,7 +98,7 @@ describe(`FR-046: ${FR_046_DRAG_SNAPS}`, () => {
 
   it('day (SG-1), time shown at the day tier: the column the release falls in, not the nearest midnight read on the finish side', () => {
     const built = stage(DAY_TIER_SHOWN)
-    // STEP: the line stands at 10/14 at the default finish time; 0.4 day right falls in the 10/15 column.
+    // Step: the line stands at 10/14 at the default finish time; 0.4 day right falls in the 10/15 column.
     dragBy(built, statusLineGrab(built), 0.4 * pxPerDay(built.loop))
     expect(statusDateOf(built)).toBe(`2026-10-15T${DEFAULT_FINISH_TIME}`)
   })
@@ -107,26 +109,29 @@ describe(`FR-046: ${FR_046_LINE_AT_INSTANT}`, () => {
     expect(REQUIREMENTS).toContain(FR_046_LINE_AT_INSTANT)
   })
 
+  // Spec: IMPS-514
   it('time shown: a status date of 12:00 stands on the right edge of a bar that finishes at 12:00', () => {
     const built = stage(HOUR_TIER)
     const box = planBox(built.loop)
     expect(statusLineOf(built.loop).x).toBeCloseTo(box.x + box.width, 1)
   })
 
+  // Spec: IMPS-521
   it('time shown: a status date of 10:37 stands 97 minutes right of the 09:00 bar start, between the 15-minute steps', () => {
     const built = stage({ ...HOUR_TIER, statusDate: '2026-10-14T10:37:00' })
     expect(statusLineOf(built.loop).x).toBeCloseTo(planBox(built.loop).x + pxOfMinutes(built.loop, 97), 1)
   })
 
+  // Spec: IMPS-522
   it('time hidden: the line stands at the left edge of the status day column', () => {
     const built = stage({ ...TIME_HIDDEN, statusDate: '2026-10-14T12:00:00' })
     expect(statusLineOf(built.loop).x).toBeCloseTo(xFromDay(frameOf(built.loop).layout, { year: 2026, month: 10, day: 14 }), 1)
   })
 })
 
-// see FR-046, TX-3
+// Spec: FR-046, TX-3
 const STATUS_DATE_ROW = 'IC-44'
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const statusControlOf = (document: Document): PropertyControl => {
   const control = oneFieldOf(settingsPanel(document), STATUS_DATE_ROW).controls[0]
@@ -144,7 +149,7 @@ function typed(document: Document, text: string): unknown {
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (result.ok) current = result.document
   }
-  return current.schedule.project.statusDate
+  return current.scheduleData.project?.statusDate
 }
 
 describe(`FR-046: ${FR_046_FIELD_FORM}`, () => {

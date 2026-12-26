@@ -1,6 +1,6 @@
 // CR-709 spec-only cases: T-017a CT-4 (a shape with no outline draws its plan in the outline color) and FR-102 (the record's start and stop lines).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -12,17 +12,19 @@ import { documentFromJson } from '../../src/adapter/document-codec/document-code
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
-// see CT-4
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Spec: CT-4
 const CT_4_LINE_COLOR =
-  '予定の線・矢じり・端点を、予定の輪郭線と同じ色（表 T-017b の `CV-6` の縁の値 —— テーマに従うときは `_assets/tbl-settings.md` の `S-156`）で描くこと（MUST）'
-// see FR-102
+  '`GRS` は、縁取りを描かない形（表 T-012 の `SH-3` / `SH-4`）の予定の線・矢じり・端点を、予定の輪郭線と等しい色（表 T-017b の `CV-6` の縁の値、テーマに従うときは `_assets/tbl-settings.md` の `S-156`）で描くこと。'
+// Spec: FR-102, IMPS-821
 const FR_102_START_AND_STOP =
-  '⭐ 始めたときは、始めたことと押した入口の行 ID を 1 行に書き、止めたときは、渡す前に、止めたことと押した入口の行 ID を記録の最後の行に書くこと（MUST）'
-const FR_102_SPELLING = '綴りは、始めの行が `started entrance=IC-76`、止めの行が `stopped entrance=IC-76` である。'
+  '利用者が記録を始めたとき、`GRS` は、始めたことと押した入口の行 ID を 1 行に書くこと（綴りは `started entrance=IC-76`）。利用者が記録を止めたとき、`GRS` は、記録をクリップボードへ渡す前に、止めたことと押した入口の行 ID を記録の最後の行に書くこと（綴りは `stopped entrance=IC-76`）。'
+const FR_102_SPELLING =
+  '（綴りは `started entrance=IC-76`）。利用者が記録を止めたとき、`GRS` は、記録をクリップボードへ渡す前に、止めたことと押した入口の行 ID を記録の最後の行に書くこと（綴りは `stopped entrance=IC-76`）'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -30,8 +32,8 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-// see T-012
-// WHY: the spelling the document stores is the second cell of each T-012 row, read rather than typed.
+// Spec: T-012
+// Why: the spelling the document stores is the second cell of each T-012 row, read rather than typed.
 const shapeKindOf = (id: string): string => {
   const cell = rowOf('T-012', id).cells[1] ?? ''
   const found = /'([A-Za-z]+)'/.exec(bare(cell))
@@ -56,7 +58,7 @@ describe('CR-709 -- the clauses these cases are driven by', () => {
 
 type Json = Record<string, any>
 
-const TEMPLATE_TEXT = readFileSync(
+const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
@@ -94,8 +96,8 @@ const silentSurface = (part: () => ScreenPart | null): ScreenSurface =>
   }) as ScreenSurface
 
 
-// see T-294
-// WHY: a palette name the line-color field offers; the drawn value is the table's, never typed here.
+// Spec: T-294
+// Why: a palette name the line-color field offers; the drawn value is the table's, never typed here.
 const CHOSEN_STROKE = 'red'
 
 interface Figure {
@@ -104,7 +106,7 @@ interface Figure {
   readonly stroke: string | null
 }
 
-// WHY: one rectangle and one of each line shape, theme-colored, then the same three with a chosen line color.
+// Why: one rectangle and one of each line shape, theme-colored, then the same three with a chosen line color.
 const FIGURES: readonly Figure[] = [
   { uid: 1, shape: 'SH-1', stroke: null },
   { uid: 2, shape: 'SH-3', stroke: null },
@@ -114,51 +116,42 @@ const FIGURES: readonly Figure[] = [
   { uid: 6, shape: 'SH-4', stroke: CHOSEN_STROKE },
 ]
 
+const THEME = { type: 'theme' } as const
+const styleOf = (one: Figure): Json => ({
+  taskShape: shapeKindOf(one.shape),
+  fill: { color: THEME, opacityPercent: 100 },
+  stroke: { color: one.stroke === null ? THEME : { type: 'palette', name: one.stroke }, opacityPercent: 100, widthPx: 1 },
+})
+
+// Why: the task fields a figure leaves unset; the template's first task holds dates of its record that would draw.
+const RECORD_FIELDS = ['parentTaskUid', 'deadline', 'actualStart', 'stop', 'actualFinish', 'resume', 'resumeValid', 'predecessorLinks']
+
 function sceneJson(): Json {
   const json = JSON.parse(TEMPLATE_TEXT) as Json
-  const schedule = json['schedule'] as Json
+  const schedule = json['scheduleData'] as Json
   const firstTask = (schedule['tasks'] as Json[])[0]
   const firstGroup = (schedule['taskGroups'] as Json[])[0]
   if (firstTask === undefined || firstGroup === undefined) throw new Error('premise: the template holds a task and a task group')
   const taskGroupIdOf = (uid: number): string => `70900000-0000-4000-8000-${String(uid).padStart(12, '0')}`
+  const figureBase = Object.fromEntries(Object.entries(structuredClone(firstTask)).filter(([key]) => !RECORD_FIELDS.includes(key)))
   schedule['tasks'] = FIGURES.map((one) => ({
-    ...structuredClone(firstTask),
+    ...figureBase,
     uid: one.uid,
-    parentTaskUid: null,
-    wbsOrder: one.uid,
+    siblingIndex: one.uid,
     name: `figure ${one.uid}`,
     milestone: false,
-    deadline: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    dependencies: [],
+    grs: { style: styleOf(one), taskGroupId: taskGroupIdOf(one.uid) },
   }))
   schedule['taskGroups'] = FIGURES.map((one, order) => ({
     ...structuredClone(firstGroup),
     id: taskGroupIdOf(one.uid),
-    parentId: null,
     name: `row ${order}`,
-    derivedFromTaskUid: null,
-    order,
-    color: null,
+    siblingIndex: order,
+    style: { color: THEME },
   }))
-  schedule['taskGroupMembers'] = FIGURES.map((one) => ({ taskUid: one.uid, taskGroupId: taskGroupIdOf(one.uid) }))
-  schedule['taskVisuals'] = FIGURES.map((one) => ({
-    taskUid: one.uid,
-    shapeKind: shapeKindOf(one.shape),
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: one.stroke,
-    strokeWidthPx: null,
-  }))
-  schedule['commentBoxes'] = []
-  schedule['highlightBoxes'] = []
-  schedule['taskOrigins'] = []
-  schedule['baselineTasks'] = []
+  delete schedule['resources']
+  delete schedule['assignments']
   return json
 }
 
@@ -172,7 +165,7 @@ function drawnPicture(): string {
   const frames = heldFrames()
   const pictures: string[] = []
   const wiring: ScreenWiring = { surface: silentSurface(() => null), language: 'en' }
-  frameLoop({ showSvg: (svg: string) => pictures.push(svg) } as never, decoded(sceneJson()), SCREEN, wiring)
+  frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => pictures.push(svg)) } as never, decoded(sceneJson()), SCREEN, wiring)
   frames()
   const last = pictures[pictures.length - 1]
   if (last === undefined) throw new Error('premise: the loop drew a picture')
@@ -182,8 +175,8 @@ function drawnPicture(): string {
 const attributeOf = (attributes: string, name: string): string | null =>
   new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1] ?? null
 
-// see FR-007
-// WHY: the plan figure is every element keyed task-<uid>-plan; the halo masks and the actual carry other keys.
+// Spec: FR-007
+// Why: the plan figure is every element keyed task-<uid>-plan; the halo masks and the actual carry other keys.
 function planMarksOf(picture: string, uid: number): readonly Mark[] {
   const marks: Mark[] = []
   for (const found of picture.matchAll(/<(line|polygon|circle|path|rect|polyline)\b([^>]*)>/g)) {
@@ -195,7 +188,7 @@ function planMarksOf(picture: string, uid: number): readonly Mark[] {
   return marks
 }
 
-// WHY: a line draws with its stroke; a head and a dot are filled. Each takes the color it shows.
+// Why: a line draws with its stroke; a head and a dot are filled. Each takes the color it shows.
 const inkOf = (mark: Mark): string | null => (mark.tag === 'line' || mark.tag === 'polyline' ? mark.stroke : mark.fill)
 
 describe(`CT-4 -- ${CT_4_LINE_COLOR}`, () => {
@@ -241,7 +234,7 @@ describe(`CT-4 -- ${CT_4_LINE_COLOR}`, () => {
 
 
 const RECORD_ENTRANCE = 'IC-76'
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, at: { x: number; y: number }): PointerInput => ({
   kind: 'pointer',
@@ -283,7 +276,7 @@ function recordBench(): RecordBench {
     },
   }
   const template = decoded(JSON.parse(TEMPLATE_TEXT) as Json)
-  const loop = frameLoop({ showSvg: () => undefined } as never, template, SCREEN, wiring, undefined, undefined, clipboard)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, template, SCREEN, wiring, undefined, undefined, clipboard)
   frames()
   return {
     loop,
@@ -331,6 +324,7 @@ describe(`FR-102 -- ${FR_102_START_AND_STOP}`, () => {
     expect(startAt, FR_102_START_AND_STOP).toBeLessThan(firstFrame)
   })
 
+  // Spec: IMPS-822
   it('the last line of the record handed to the clipboard is the stop line, and it appears once', () => {
     const lines = oneRecord()
     expect(lines[lines.length - 1]?.endsWith(STOP_LINE), FR_102_START_AND_STOP).toBe(true)

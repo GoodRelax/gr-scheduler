@@ -8,9 +8,9 @@ values and one section per state machine -- the link to its UML figure, its
 state transition table and its states -- and _assets/tbl-state-machines.md is
 a generated artifact: a hand edit to it is overwritten, and --check catches
 one before it can be committed. Ahead of the regions it prints the guard
-language (`guardLanguage`) and table T-283, the order across regions (SD-4),
-from the manuscript's top-level `priorities`; what `load_priorities()`
-refuses is written on it. Only this printer reads `priorities` -- no code
+language (`xGuardLanguage`) and table T-283, the order across regions (SD-4),
+from the manuscript's top-level `xPriorities`; what `load_priorities()`
+refuses is written on it. Only this printer reads `xPriorities` -- no code
 constant is generated from it. The figures, one SVG per machine, are drawn by
 state_machine_figures.py, which this file runs.
 
@@ -20,20 +20,26 @@ state_machine_figures.py, which this file runs.
                                                   differs or a figure's
                                                   fingerprint does (no drawing)
 
-It is also the ONE reader of the manuscript: tools/generate_state_machine_types.py
+It holds the ONE validated model of the manuscript: tools/generate_state_machine_types.py
 imports `load()` from here, so the two artifacts are printed from one
-validated model and cannot disagree about what the manuscript says.
+validated model and cannot disagree about what the manuscript says. The file
+itself is read by state_machine_source.py, which checks the shape the NDD
+review standard asks for (stateMachines[], transitions[], unhandled[]) and
+hands `load()` the region view. A cell no transition answers prints the
+`handling` of its `unhandled[]` entry (HANDLING_WORD: ignore or error),
+and the document's head carries the legend.
 
 NAMES, NOT NUMBERS (JDG-286, R4.4 of docs/development-rules/07-review-
 standards.md). A machine -- the definition -- is a noun phrase plus
-`StateMachine` and is unique across every region; the code holds its current
-state under the same noun phrase plus `State` (`armModeStateMachine` ->
-`armModeState`); a state is `machine.key`; an event is `region/key`; a
-transition is its cell -- the machine, the current state and the event.
+`StateMachine` and is unique across every region; the code defines it under
+the same name and holds its current state under `current` plus the noun phrase
+plus `State` (`armModeStateMachine` -> `currentArmModeState`); a state is
+`machine.key`; an event is `region/key`; a
+transition is named by the machine, its source state and its trigger.
 
 GUARDS ARE CONDITIONS (JDG-2161, JDG-2362). Each region lists its guards,
 and each guard's condition is an expression in the one language the
-manuscript's `guardLanguage` defines; `load()` parses every condition here
+manuscript's `xGuardLanguage` defines; `load()` parses every condition here
 and resolves every term it reads, so a printed condition cannot name a value
 nothing holds. Entry and exit effects run as UML runs them -- exit, the
 transition's own effect, entry; a transition to itself crosses nothing.
@@ -51,10 +57,13 @@ What `load()` refuses (CR-436 section 3.1 and wave A2), on top of the schema:
     carry, `root.x` the root does not carry, `machine.x` no state of that
     machine of the region carries, an entity term (`taskGroup.x`) outside a
     documentData region or naming no column of that entity in erd.json,
-    `in(...)` / `inAfter(...)` naming no state of the region, and a function
-    `guardLanguage` does not define or that is given the wrong number of
+    `in(...)` naming no state of the region, and a function
+    `xGuardLanguage` does not define or that is given the wrong number of
     arguments;
-  - a function `guardLanguage` defines twice, or that no condition calls;
+  - a function `xGuardLanguage` defines twice, or that no condition calls;
+  - an entry or exit that raises an event (`raises`) its region does not hold
+    as a `sameRegion` event, and a `sameRegion` event no entry or exit raises
+    (rule 07 R4: one receiver, and the others move on the event it raises);
   - a cell whose state is not a state of its machine, whose `to` is not a
     state of the SAME machine, or whose `{name}` target is not a value the
     event carries (such a target stands for any top-level kind of the
@@ -83,7 +92,11 @@ What `load()` refuses (CR-436 section 3.1 and wave A2), on top of the schema:
   - a region that holds documentData (SD-5 of table T-250, the task group tree)
     without the erd.json column it names, or whose machine's state keys are
     not that column's enum values in the same order -- the state type is the
-    column's, so the two lists may not drift apart.
+    column's, so the two lists may not drift apart;
+  - two branches of one cell whose guards can both hold (R4: the guards of one
+    state and one event never overlap; state_machine_guard_overlap.py says how
+    the guards are evaluated). Read only when nothing above was found, since it
+    evaluates every condition.
 
 Run with PYTHONIOENCODING=utf-8.
 """
@@ -95,20 +108,27 @@ import re
 import sys
 
 import state_machine_figures as figures
+import state_machine_guard_overlap as guard_overlap
+import state_machine_source as source
 from spec_md_printing import say
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(SPEC)), 'tools'))
+import spec_files  # noqa: E402
 ASSETS = os.path.join(SPEC, '_assets')
 SRC = os.path.join(HERE, 'state-machines.json')
 ERD = os.path.join(HERE, 'erd.json')
 DOCUMENT_DATA = 'documentData'
-SCHEMA = os.path.join(HERE, 'state-machines.schema.json')
+SCHEMA = os.path.join(HERE, '..', '..', 'development-rules', 'manuscript-schemas', 'state-machines.schema.json')
 OUT_NAME = 'tbl-state-machines.md'
 OUT = os.path.join(ASSETS, OUT_NAME)
 
 LANG = 'ja'
 NONE_CELL = u'—'
+# What a cell of unhandled[] prints, and the legend explains: ignore keeps the
+# dash the table always printed for no change.
+HANDLING_WORD = {'ignore': NONE_CELL, 'error': u'エラー'}
 JOIN = u' ・ '
 ALT = u' ／ '
 AND = u' & '
@@ -117,6 +137,7 @@ SOURCE_WORD = {
     'input': u'入力',
     'effectResult': u'副作用の結果',
     'otherRegion': u'ほかの領域の結果',
+    'sameRegion': u'同じ領域の状態の出入り',
     'time': u'時間',
 }
 
@@ -137,11 +158,11 @@ def defined_ids():
     ids = set()
     for base, dirs, names in os.walk(SPEC):
         dirs[:] = [d for d in dirs if d not in ('output', '__pycache__', '_source')]
-        for name in names:
+        for name in spec_files.listed_names(base, names):
             if not name.endswith('.md') or name == OUT_NAME:
                 continue
             path = os.path.join(base, name)
-            body = io.open(path, encoding='utf-8').read().replace('\r\n', '\n')
+            body = spec_files.read_spec_file(path).replace('\r\n', '\n')
             fenced = False
             for line in body.split('\n'):
                 if line.strip().startswith('```'):
@@ -197,18 +218,18 @@ def guard_words(guard):
 
 # --- the guard language ------------------------------------------------------
 #
-# A small recursive descent over the forms `guardLanguage` writes down. `!`
+# A small recursive descent over the forms `xGuardLanguage` writes down. `!`
 # binds tighter than a comparison or `in`, which bind tighter than `&&`, which
 # binds tighter than `||`. The tree is tuples: ('lit', value), ('list', [x]),
 # ('path', [word, ...]), ('field', x, word), ('call', name, [x]),
-# ('state', 'in' | 'inAfter', state id), ('not', x) and (operator, left, right).
+# ('state', 'in', state id), ('not', x) and (operator, left, right).
 
 # A number, a quoted text, a word, or an operator.
 TOKEN = re.compile(r"\s*(?:(\d+)|('[^']*')|([A-Za-z][A-Za-z0-9]*)"
                    r"|(&&|\|\||==|!=|<=|>=|[!<>().,\[\]]))")
 COMPARE = ('==', '!=', '<', '<=', '>', '>=', 'in')
 LITERALS = {'true': True, 'false': False, 'null': None}
-STATE_TERMS = ('in', 'inAfter')
+STATE_TERMS = ('in',)
 
 
 def tokens(condition):
@@ -333,13 +354,18 @@ class Machine(object):
         self.name = raw['name']
         self.states = raw['states']
         self.table = raw['transitions']
+        # (event, state key) -> 'ignore' | 'error': the cells no transition answers.
+        self.unhandled = dict(((u['trigger'], u['source']), u['handling'])
+                              for u in raw.get('unhandled', []))
         self.by_key = collections.OrderedDict((s['key'], s) for s in self.states)
         # parent key (None for the top) -> [state, ...]
         self.children = collections.OrderedDict()
 
     def holder(self):
-        """The name the code holds this machine's current state under (R4.4)."""
-        return self.name[:-len('Machine')]
+        """The name the code holds this machine's current state under (rule 07 R4,
+        `current<Noun>State`: armModeStateMachine -> currentArmModeState)."""
+        noun = self.name[:-len('Machine')]
+        return 'current' + noun[0].upper() + noun[1:]
 
     def state_id(self, key):
         return '%s.%s' % (self.name, key)
@@ -438,10 +464,11 @@ class Machine(object):
             out, into = self.crossed(key, target)
             left += [s for s in out if s not in left]
             entered += [s for s in into if s not in entered]
-        names = [self.by_key[s]['exit']['effect'] for s in left if 'exit' in self.by_key[s]]
+        names = [self.by_key[s]['exit']['effect'] for s in left
+                 if self.by_key[s].get('exit', {}).get('effect')]
         names += [branch['effect']] if branch.get('effect') else []
         return names + [self.by_key[s]['entry']['effect'] for s in entered
-                        if 'entry' in self.by_key[s]]
+                        if self.by_key[s].get('entry', {}).get('effect')]
 
 
 class Region(object):
@@ -524,7 +551,7 @@ class Region(object):
             return '%s(%s) names no state of region %s' % (node[1], node[2], self.name)
         if node[0] == 'call':
             if node[1] not in functions:
-                return 'calls %s, which guardLanguage does not define' % node[1]
+                return 'calls %s, which xGuardLanguage does not define' % node[1]
             if len(functions[node[1]]) != len(node[2]):
                 return '%s takes %d argument(s), not %d' % (
                     node[1], len(functions[node[1]]), len(node[2]))
@@ -683,6 +710,27 @@ class Region(object):
         return out
 
 
+def raised_event_problems(region):
+    """An event an entry or exit raises is a `sameRegion` event of the region,
+    and every `sameRegion` event of the region is raised by one."""
+    found = []
+    same = set(e['key'] for e in region.events if e['source']['kind'] == 'sameRegion')
+    raised = set()
+    for machine in region.machines:
+        for state in machine.states:
+            for moment in ('entry', 'exit'):
+                event = state.get(moment, {}).get('raises')
+                if event is None:
+                    continue
+                raised.add(event)
+                if event not in same:
+                    found.append('%s %s: raises %s, which is no sameRegion event of region %s'
+                                 % (machine.state_id(state['key']), moment, event, region.name))
+    found.extend('%s: a sameRegion event no entry or exit raises' % region.event_id(event)
+                 for event in sorted(same - raised))
+    return found
+
+
 def duplicates(values):
     seen = set()
     out = []
@@ -720,7 +768,7 @@ def entity_of_column(seat_id):
 def enum_of_column(seat_id):
     """The enum values of the erd.json column whose seat is `AT-<n>`, or None."""
     column = entity_of_column(seat_id)[1]
-    return None if column is None else column.get('json', {}).get('values')
+    return None if column is None else column.get('schema', {}).get('enum')
 
 
 def document_data_problems(region):
@@ -746,11 +794,11 @@ def document_data_problems(region):
 
 def load():
     """(regions, problems) -- the validated model, or the reasons it is not."""
-    doc = json.load(io.open(SRC, encoding='utf-8'),
-                    object_pairs_hook=collections.OrderedDict)
-    found = schema_problems(doc)
+    manuscript = source.read(SRC)
+    found = schema_problems(manuscript) or source.problems(manuscript)
     if found:
         return [], found
+    doc = source.regions(manuscript)
     regions = [Region(raw) for raw in doc['regions']]
     found.extend('region %s appears twice' % d
                  for d in duplicates(r.name for r in regions))
@@ -770,12 +818,12 @@ def load():
     found.extend(shared_event_keys(regions))
     known = defined_ids()
     language = doc['guardLanguage']
-    found.extend('guardLanguage: function %s appears twice' % d
+    found.extend('xGuardLanguage: function %s appears twice' % d
                  for d in duplicates(f['name'] for f in language['functions']))
     functions = dict((f['name'], f['parameters']) for f in language['functions'])
     called = set()
     for one in language['functions']:
-        found.extend('guardLanguage: function %s: %s is not defined in docs/spec' % (one['name'], e)
+        found.extend('xGuardLanguage: function %s: %s is not defined in docs/spec' % (one['name'], e)
                      for e in one['evidence'] if e not in known)
     for region in regions:
         found.extend('event %s appears twice' % region.event_id(d)
@@ -788,18 +836,22 @@ def load():
         region.check_tables(found)
         called |= region.check_guards(functions, found)
         found.extend(document_data_problems(region))
+        found.extend(raised_event_problems(region))
         for where, cited in region.evidence():
             for one in cited:
                 if one not in known:
                     found.append('%s: %s is not defined in docs/spec' % (where, one))
-    found.extend('guardLanguage: function %s is called by no condition' % name
+    found.extend('xGuardLanguage: function %s is called by no condition' % name
                  for name in functions if name not in called)
+    if not found:
+        for region in regions:
+            found.extend(guard_overlap.overlapping_branches(region, Condition))
     return regions, found
 
 
 # The chain IN-4 writes with arrows: 「消費する階層は A → B → … の順」.
 ESCAPE_KEY = 'Esc'
-ESCAPE_CHAIN = re.compile(u'消費する階層は (.+?) の順')
+ESCAPE_CHAIN = re.compile(u'消費する階層[はを] (.+?) の順')
 ESCAPE_ROW = '| IN-4 |'
 REQUIREMENTS = os.path.join(SPEC, '01-04-requirements.md')
 
@@ -807,7 +859,7 @@ REQUIREMENTS = os.path.join(SPEC, '01-04-requirements.md')
 def escape_chain():
     """The Esc rungs as the requirement row IN-4 writes them, first to last,
     or None when the row or its chain cannot be found."""
-    body = io.open(REQUIREMENTS, encoding='utf-8').read().replace('\r\n', '\n')
+    body = spec_files.read_spec_file(REQUIREMENTS).replace('\r\n', '\n')
     for line in body.split('\n'):
         if line.startswith(ESCAPE_ROW):
             found = ESCAPE_CHAIN.search(line)
@@ -824,8 +876,7 @@ def load_priorities(regions):
     the ORDER is the requirement's (SD-4), so the table may not drift from it.
     Enter and y / n are not compared: their requirements do not write the
     order as one arrowed chain."""
-    doc = json.load(io.open(SRC, encoding='utf-8'),
-                    object_pairs_hook=collections.OrderedDict)
+    doc = source.regions(source.read(SRC))
     raw = doc.get('priorities')
     if raw is None:
         return None, []
@@ -838,6 +889,9 @@ def load_priorities(regions):
     for rung in rungs:
         where = 'priorities %s' % rung['id']
         for state in rung['states']:
+            # Why: a frame value (an IF-9 answer) is no machine's state, so no machine is looked up (CR-874).
+            if 'frame' in state:
+                continue
             if 'in' in state:
                 head, _, key = state['in'].partition('.')
             else:
@@ -938,7 +992,10 @@ def guard_text(guard, region=None):
 
 
 def effect_text(holder):
-    """「/ `effect`（`argument`）」of a branch, an entry or an exit."""
+    """「/ `effect`（`argument`）」of a branch, an entry or an exit; an entry or
+    exit that raises an event reads「/ 出来事 `event` を起こす」."""
+    if holder.get('raises'):
+        return u'/ 出来事 %s を起こす' % code(holder['raises'])
     cell = u'/ ' + code(holder['effect'])
     if holder.get('effectArgument'):
         cell += u'（%s）' % code(holder['effectArgument'])
@@ -1086,6 +1143,9 @@ def transition_rows(machine):
         cells = [code(region.event_id(event))]
         for leaf in leaves:
             answer = NONE_CELL
+            for (trigger, source), handling in machine.unhandled.items():
+                if trigger == event and machine.covers(source, leaf['key']):
+                    answer = HANDLING_WORD[handling]
             for source, cell in row.items():
                 if machine.covers(source, leaf['key']):
                     answer = cell_text(branches_of(cell), source, leaf['key'], region)
@@ -1112,7 +1172,7 @@ def state_list(machine):
 
 
 def machine_lines(machine):
-    lines = [u'', u'### 状態機械 %s' % code(machine.name), u'']
+    lines = [u'', u'### ステートマシン %s' % code(machine.name), u'']
     lines.append(figures.link(machine))
     lines.append(u'')
     head = [u'出来事'] + [code(s['key']) for s in machine.leaves()]
@@ -1121,27 +1181,57 @@ def machine_lines(machine):
     lines += state_list(machine)
     lines.append(u'')
     lines.append(u'表に無い出来事は %s を変えない（同じ参照）。' % code(machine.name))
+    lines.append(u'')
+    crossings, cases = test_count(machine)
+    lines.append(u'試験の数の見積もり: 交点 %d（葉の状態 %d × 出来事 %d）、ガードの枝ごとに数えて %d。'
+                 % (crossings, len(machine.leaves()), len(machine.table), cases))
     return lines
+
+
+def test_count(machine):
+    """(crossings, cases) of the machine's table (R4: the test count is part of
+    the design). A crossing is one leaf state x one event of the table; a case is
+    one crossing, or one guard branch of a guarded crossing, plus its
+    fall-through when the branches leave cases open (covers_every_case)."""
+    leaves = machine.leaves()
+    crossings = cases = 0
+    for row in machine.table.values():
+        for leaf in leaves:
+            crossings += 1
+            covering = [cell for source, cell in row.items() if machine.covers(source, leaf['key'])]
+            if not covering:
+                cases += 1
+                continue
+            branches = branches_of(covering[-1])
+            cases += len(branches) + (0 if covers_every_case(branches, machine.region) else 1)
+    return crossings, cases
 
 
 # --- the document ------------------------------------------------------------
 
 HEADER = [
-    u'# 状態機械 — 出来事・状態・状態遷移表',
+    u'# ステートマシン — 出来事・状態・状態遷移表',
     u'',
     u'**UID**: DOC-TBL-STATE-MACHINES',
     u'**Version**: 0.2',
     u'',
     u'> ⛔ 本書は生成物である。  ',
     u'> 手で直さない —— 直しても次の `npm run gen` で消える。',
-    u'> **状態機械の唯一の正は `_source/state-machines.json` である。**  ',
+    u'> **ステートマシンの唯一の正は `_source/state-machines.json` である。**  ',
     u'> 本書はそれを `_source/state_machines_json_to_md.py` が印字したものである。',
     u'> **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`。',
     u'',
-    u'本書は、保存しない状態の状態機械（`05-07-design.md` の 5.6 の ADR-002）を、領域ごと・状態機械ごとに印字したものである。  ',
+    u'本書は、保存しない状態のステートマシン（`05-07-design.md` の 5.6 の ADR-002）を、領域ごと・ステートマシンごとに印字したものである。  ',
     u'⚠️ 例外はタスクグループの木（`taskGroupTree`）の 1 つだけであり、その状態は文書に保存する値である（`05-07-design.md` の 表 T-250 の `SD-5`）。  ',
-    u'原稿が持つもの・持たないものは `05-07-design.md` の 表 T-250 が、状態機械の形は 表 T-249 が持つ。  ',
+    u'原稿が持つもの・持たないものは `05-07-design.md` の 表 T-250 が、ステートマシンの形は 表 T-249 が持つ。  ',
     u'名前の読み方は `05-07-design.md` の 5.5 が持つ。',
+    u'',
+    u'⭐ **状態遷移表の升の凡例** —— `→ 状態` は遷移であり、`[...]` はそのガードである。  ',
+    u'`%s` は無視（`ignore`）の升であり、出来事を受けても状態を変えない（同じ参照のまま。`SD-3`）。  '
+    % HANDLING_WORD['ignore'],
+    u'`%s` はエラー（`error`）の升であり、起きてはならない組である。  ' % HANDLING_WORD['error'],
+    u'`それ以外 → %s` は、遷移の升でどのガードにも当たらないとき、状態を変えないことである。  ' % NONE_CELL,
+    u'無視とエラーの升は、原稿の `unhandled[]` が 1 つずつ持つ（NDD レビュー基準の付録 A.6）。',
 ]
 
 
@@ -1151,11 +1241,11 @@ def region_lines(region):
     lines = [u'', u'## %s（%s）' % (text(region.raw['name']), code(region.name)), u'']
     lines.append(u'**表 %s — %s**' % (table['id'], text(table['caption'])))
     lines.append(u'')
-    lines.append(u'本表は、出来事の定義・根の値・状態機械ごとの状態遷移表と状態の一覧からなる。  ')
-    lines.append(u'状態遷移表の行はその状態機械を動かす出来事、列はその状態機械の葉の状態、'
+    lines.append(u'本表は、出来事の定義・根の値・ステートマシンごとの状態遷移表と状態の一覧からなる。  ')
+    lines.append(u'状態遷移表の行はそのステートマシンを動かす出来事、列はそのステートマシンの葉の状態、'
                  u'升は「→ 次の状態 [ガード] / 副作用」である。  ')
     lines.append(u'ガードは名と条件を「`名`（`条件`）」と刷り、条件は同じ領域のガードの一覧と同じである。  ')
-    lines.append(u'状態に entry ／ exit の副作用がある状態機械は、出来事の行の上に `entry` ／ `exit` の行を置く'
+    lines.append(u'状態に entry ／ exit の副作用があるステートマシンは、出来事の行の上に `entry` ／ `exit` の行を置く'
                  u' —— その状態へ入る遷移・出る遷移が、出 → 遷移の副作用 → 入の順に起こし、'
                  u'自己への遷移（「→ 自己」）は起こさない。  ')
     lines.append(u'升の「%s」は変化なし（同じ参照）を表す。  ' % NONE_CELL)
@@ -1166,7 +1256,7 @@ def region_lines(region):
         lines.append(u'⭐ 本領域の状態は文書に保存する値である（`05-07-design.md` の 表 T-250 の `SD-5`） —— '
                      u'状態の型は `_assets/fig-erd-detail.md` の %s の列挙が持ち、状態のキーはその値と同じ並びである。  '
                      % code(region.raw['column']))
-        lines.append(u'値が変われば、起こしたものによらず未保存の編集であり、取り消しの 1 段である（`01-04-requirements.md` の `FR-018`）。')
+        lines.append(u'値が変われば、起こしたものによらず未保存の編集であり、「元に戻す」の 1 段である（`01-04-requirements.md` の `FR-018`）。')
     name = text(region.raw['name'])
     # A name that ends in code (`Agent API`) takes a space before the particle, as the prose does.
     lines += [u'', u'### %s%sの出来事' % (name, u' ' if name.endswith(u'`') else u''), u'']
@@ -1175,8 +1265,8 @@ def region_lines(region):
     lines += guard_list_lines(region, name)
     lines += root_lines(region)
     lines += [u'', u'**図 %s — %s**' % (figure['id'], text(figure['caption'])), u'']
-    lines.append(u'状態機械ごとに 1 つの図に分け、その状態機械の節に置く。状態機械どうしは直交する。  ')
-    lines.append(u'図は UML の状態機械図である —— 矢印のラベルは「出来事 [ガード] / 副作用」、'
+    lines.append(u'ステートマシンごとに 1 つの図に分け、そのステートマシンの節に置く。ステートマシンどうしは直交する。  ')
+    lines.append(u'図は UML のステートマシン図である —— 矢印のラベルは「出来事 [ガード] / 副作用」、'
                  u'同じ 2 つの状態を結ぶ遷移は 1 本の矢印に 1 行ずつ並べる。'
                  u'ガードは名で書き、条件は同じ領域のガードの一覧が持つ。  ')
     lines.append(u'行き先が運ぶ値で決まる升は選択の擬似状態（◇）で分ける。'
@@ -1210,7 +1300,7 @@ def form_cell(form):
 
 
 def language_lines(language):
-    """The guard language (`guardLanguage`), once, ahead of the regions."""
+    """The guard language (`xGuardLanguage`), once, ahead of the regions."""
     lines = [u'', u'## ガードの条件の書き方', u'']
     lines.append(u'各領域のガードの一覧の条件は、次の項・演算・関数だけで書く式である。  ')
     lines.append(u'生成器は条件を 1 つずつ読み、読む値が在ることを確かめる'
@@ -1230,6 +1320,8 @@ def language_lines(language):
 
 
 def rung_state_text(state):
+    if 'frame' in state:
+        return u'フレームの値（%s）' % text(state['frame'])
     if 'in' in state:
         return code(state['in'])
     return u'%s（%s 以外）' % (code(state['machine']), code(state['except']))
@@ -1273,9 +1365,8 @@ def build(regions, priorities=None, language=None):
 
 
 def guard_language():
-    """The manuscript's `guardLanguage`, which load() has already checked."""
-    return json.load(io.open(SRC, encoding='utf-8'),
-                     object_pairs_hook=collections.OrderedDict)['guardLanguage']
+    """The manuscript's `xGuardLanguage`, which load() has already checked."""
+    return source.regions(source.read(SRC))['guardLanguage']
 
 
 def check(regions, body):

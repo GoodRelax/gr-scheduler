@@ -1,6 +1,6 @@
 // CR-425, CR-770: the generated help roster carries the keys alone, the screen spells a chord Ctrl+A and joins two assignments with the dictionary's word, and IC-102 is drawn as figure F-019.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,20 +9,21 @@ import { assignmentWords, keysWords } from '../../src/adapter/screen-renderer/to
 import { specTable, unbroken } from './spec-table'
 
 const ROOT = process.cwd()
-const REQUIREMENTS = unbroken(readFileSync(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_036_THE_SEPARATOR =
-  '⭐ 1 つの項目に割当が 2 つ以上あるときは、割当と割当のあいだに、辞書（`FR-038`）の `keyNotation` の `alternative` の語を置いて並べること（MUST）'
+  '1 つの項目に割当が 2 つ以上あるとき、`GRS` は、割当と割当のあいだに、辞書（`FR-038`）の `keyNotation` の `alternative` の語を置いて並べること'
+// Spec: IMPS-1174
 const FR_036_THE_CELL_SEPARATOR =
-  '⭐ 表 T-036 と 表 T-255 の `割当` の欄が 1 つの欄に 2 つ以上の割当を持つときは、欄の中では `／`（全角の斜線）の前後に半角の空白を 1 つずつ置いて並べ、画面では上の文の語で並べること（MUST）'
+  '表 T-036 と 表 T-255 の `割当` の欄は、1 つの欄に 2 つ以上の割当を持つとき、欄の中では `／`（全角の斜線）の前後に半角の空白を 1 つずつ置いて並べる。`GRS` は、画面では、1 つの欄の 2 つ以上の割当を `alternative` の語で並べること'
 const FR_036_THE_KEY_SPELLING =
-  '⭐ 表 T-036 と 表 T-255 の `割当` の欄は、キーを 1 つずつコードの印で囲み、＋ で繋ぐ形（例: `Ctrl` ＋ `Shift` ＋ `0`）にそろえること（MUST）'
+  '表 T-036 と 表 T-255 の `割当` の欄は、キーを 1 つずつコードの印で囲み、＋ で繋ぐ形（例: `Ctrl` ＋ `Shift` ＋ `0`）にそろえている'
 const FR_036_THE_SCREEN_CHORD =
-  '⭐ 画面（ヘルプとツールチップ）では、1 つの割当のキーを半角の `+` で、前後に空白を置かずに繋ぐこと（MUST）（例: `Ctrl+Shift+0`）'
+  '`GRS` は、画面（ヘルプとツールチップ）では、1 つの割当のキーを半角の `+` で、前後に空白を置かずに繋ぐこと（例: `Ctrl+Shift+0`）'
 const FR_036_THE_PLUS_KEY =
-  '⭐ キーそのものが `+` のときは、そのキーを辞書の `keyNotation` の `plusKey` の語で書くこと（MUST）'
-const FR_036_THE_PRESS_CHORD = '⭐ マウス操作の語（下の文）の中のキーも、同じ綴り（例: `Ctrl+ドラッグ`）とすること（MUST）'
-const FR_036_THE_WHEEL_IS_NOT_A_LETTER = '⛔ `IC-102` の図形を、数字や英字と読み違える形にしてはならない（MUST NOT）'
+  'キーそのものが `+` のとき、`GRS` は `+` のキーを辞書の `keyNotation` の `plusKey` の語で書くこと'
+const FR_036_THE_PRESS_CHORD = '`GRS` は、マウス操作の語の中のキーも、同じ綴り（例: `Ctrl+ドラッグ`）とすること'
+const FR_036_THE_WHEEL_IS_NOT_A_LETTER = '`GRS` は、`IC-102` の図形を、数字や英字と読み違える形にしないこと'
 
 describe('CR-425, CR-770 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -43,7 +44,7 @@ const H_ENTRANCE = String.fromCodePoint(0x5165, 0x53e3)
 const SLASH = '／'
 const FULL_WIDTH_PLUS = '＋'
 
-// see FR-036, T-036, T-255
+// Spec: FR-036, T-036, T-255
 const assignmentsIn = (cell: string): readonly (readonly string[])[] =>
   cell
     .split(SLASH)
@@ -60,7 +61,7 @@ interface RosterEntry {
 }
 
 const ROSTER = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'adapter', 'screen-renderer', 'help-roster.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'adapter', 'screen-renderer', 'help-roster.json'), 'utf8'),
 ) as { readonly entries: readonly RosterEntry[] }
 
 interface Words {
@@ -69,10 +70,10 @@ interface Words {
 }
 
 const DICTIONARY = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
 ) as {
   readonly keyNotation: readonly { readonly part: string; readonly text: Words }[]
-  readonly assignments: readonly { readonly rowId: string; readonly press: Words }[]
+  readonly assignments: readonly { readonly specTableRowId: string; readonly press: Words }[]
 }
 
 const notation = (part: string): Words => {
@@ -90,6 +91,7 @@ const keyCellsOfTable = (table: typeof T_036): readonly { readonly row: string; 
     .filter((one) => assignmentsIn(one.cell).length > 0)
 
 describe(`FR-036 (MUST) -- the roster carries each key cell's keys and no join: ${FR_036_THE_KEY_SPELLING}`, () => {
+  // Spec: IMPS-1177
   it.each(keyCellsOfTable(T_036).map((one) => [one.row, one] as const))('T-036 %s', (_row, one) => {
     const byTableRow = ROSTER.entries.find((entry) => entry.kind === 'item' && entry.table === 'T-036' && entry.row === one.row)
     const icon = /IC-\d+/.exec(one.entrance)?.[0]
@@ -128,6 +130,7 @@ describe(`FR-036 (MUST) -- the screen spells a chord Ctrl+A and joins with the d
     expect(notation('alternative')).toEqual({ ja: ` ${SLASH} `, en: ' or ' })
   })
 
+  // Spec: IMPS-1179
   it.each(['ja', 'en'] as const)(`writes the plus key with the %s word: ${FR_036_THE_PLUS_KEY}`, (language) => {
     const plus = ROSTER.entries.find((found) => found.kind === 'item' && (found.keys ?? []).some((chord) => chord.includes('+')))
     expect(plus, 'premise: a roster item holds the plus key').toBeDefined()
@@ -143,7 +146,7 @@ describe(`FR-036 (MUST) -- the screen spells a chord Ctrl+A and joins with the d
 
   it(`spells every chord inside a pointer press the same way: ${FR_036_THE_PRESS_CHORD}`, () => {
     const spaced = DICTIONARY.assignments
-      .flatMap((one) => [`${one.rowId} ja: ${one.press.ja}`, `${one.rowId} en: ${one.press.en}`])
+      .flatMap((one) => [`${one.specTableRowId} ja: ${one.press.ja}`, `${one.specTableRowId} en: ${one.press.en}`])
       .filter((one) => one.includes(FULL_WIDTH_PLUS) || / \+ /.test(one))
     expect(spaced, FR_036_THE_PRESS_CHORD).toEqual([])
   })
@@ -155,18 +158,18 @@ interface GlyphElement {
 }
 
 const GLYPHS = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'framework', 'dom-screen-surface', 'icon-glyphs.json'), 'utf8'),
-) as { readonly glyphs: readonly { readonly rowId: string; readonly elements: readonly GlyphElement[] }[] }
+  readRepoFile(join(ROOT, 'src', 'framework', 'dom-screen-surface', 'icon-glyphs.json'), 'utf8'),
+) as { readonly glyphs: readonly { readonly specTableRowId: string; readonly elements: readonly GlyphElement[] }[] }
 
-const FIGURE = readFileSync(join(ROOT, 'docs', 'spec', '_assets', 'fig-icons.svg'), 'utf8')
+const FIGURE = readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'fig-icons.svg'), 'utf8')
 
-// see F-019, IC-102
-const figureElementsOf = (rowId: string): readonly GlyphElement[] => {
-  const label = FIGURE.indexOf(`>${rowId}</text>`)
-  if (label < 0) throw new Error(`figure F-019 has no label ${rowId}`)
+// Spec: F-019, IC-102
+const figureElementsOf = (specTableRowId: string): readonly GlyphElement[] => {
+  const label = FIGURE.indexOf(`>${specTableRowId}</text>`)
+  if (label < 0) throw new Error(`figure F-019 has no label ${specTableRowId}`)
   const groupOpen = FIGURE.lastIndexOf('<g ', label)
   const groupClose = FIGURE.indexOf('</g>', groupOpen)
-  if (groupOpen < 0 || groupClose > label) throw new Error(`figure F-019 has no group before ${rowId}`)
+  if (groupOpen < 0 || groupClose > label) throw new Error(`figure F-019 has no group before ${specTableRowId}`)
   const body = FIGURE.slice(groupOpen, groupClose)
   return [...body.matchAll(/<(rect|path|circle|line|polyline|polygon|ellipse)\b([^>]*)\/?>/g)].map((match) => ({
     tag: match[1]!,
@@ -182,7 +185,7 @@ const geometryOf = (element: GlyphElement): string =>
 
 describe(`FR-036 (MUST NOT) -- ${FR_036_THE_WHEEL_IS_NOT_A_LETTER}`, () => {
   const figure = figureElementsOf('IC-102')
-  const generated = GLYPHS.glyphs.find((one) => one.rowId === 'IC-102')?.elements ?? []
+  const generated = GLYPHS.glyphs.find((one) => one.specTableRowId === 'IC-102')?.elements ?? []
 
   it('premise: figure F-019 draws IC-102 as a mouse body, a filled wheel and a two-headed arrow', () => {
     expect(figure.filter((one) => one.tag === 'rect')).toHaveLength(2)

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { ScreenPart, ScreenSurface, ScreenView, ScreenViewReadings, Tooltip } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import { SETTINGS_DEFAULTS, SETTINGS_CONSTANTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { anchorKey } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -19,13 +19,14 @@ const verticalIn = (table: string, id: string) => {
   return found
 }
 
-// WHY: IN-3 and the two UZ rows are the clauses; their words are read from the tables so the cases follow the manuscript.
+// Why: IN-3 and the two UZ rows are the clauses; their words are read from the tables so the cases follow the manuscript.
 const IN_3_PER_PLACE = '押す場所ごとに'
 const HELP_SURFACE = bare(verticalIn('T-103', 'U-30').by['確定名（英）'] ?? '')
-// WHY: CR-722 made the Resource List (U-49) a window, so the Export Chooser (U-54) is the other surface UZ-13 lists.
+// Why: CR-722 made the Resource List (U-49) a window, so the Save As Dialog (U-54) is the other surface UZ-13 lists.
 const OTHER_SURFACE = bare(verticalIn('T-103', 'U-54').by['確定名（英）'] ?? '')
 const CLOSE = 'IC-52'
 
+// Spec: UZ-7, UZ-13, T-337, IN-3, EZ-2, T-028
 describe('DFC-1287 the manuscript these cases are driven by', () => {
   it('UZ-7 lets the Help stand beside other surfaces, UZ-13 lists the other surfaces', () => {
     expect(verticalIn('T-337', 'UZ-7').cells.join(' ')).toContain('ほかの面を開いても閉じない')
@@ -48,7 +49,7 @@ afterEach(() => {
 const partOn = (part: string, entry: string | null): ScreenPart =>
   ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
 
-// WHY: the loop and the DOM surface are the real ones; only the pointer's part is aimed by the bench.
+// Why: the loop and the DOM surface are the real ones; only the pointer's part is aimed by the bench.
 function bench() {
   const waiting: ((time: number) => void)[] = []
   GLOBAL['requestAnimationFrame'] = (callback: (time: number) => void): number => waiting.push(callback)
@@ -69,7 +70,7 @@ function bench() {
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const document = taskGroupDocument([{ id: 'g1', parentId: null }])
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
   drain()
   return {
     built,
@@ -91,9 +92,9 @@ const SESSION: ScreenSession = {
   ...emptyScreenSession,
   screen: { ...emptyScreenSession.screen, screenLanguage: 'ja', helpLanguage: 'ja' },
 }
-const EMPTY_SCHEDULE = { tasks: [], resources: [], assignments: [], baselineTasks: [] } as unknown as Schedule
+const EMPTY_SCHEDULE = { tasks: [], resources: [], assignments: [], baselineTasks: [] } as unknown as ScheduleData
 
-// WHY: a rested pointer on an icon: the dwell is past the wait, the pointer is somewhere, and the icon is the close entrance.
+// Why: a rested pointer on an icon: the dwell is past the wait, the pointer is somewhere, and the icon is the close entrance.
 const resting = (isOnHelp: boolean): ScreenViewReadings =>
   ({
     pointer: { x: 400, y: 300 },
@@ -116,8 +117,9 @@ function bothStanding() {
   return { built, view }
 }
 
+// Spec: IN-3, UZ-7, UZ-13, IC-52
 describe('IN-3 / UZ-7 / UZ-13 (MUST): the explanation of IC-52 is anchored to the surface the pointer is on (DFC-1287)', () => {
-  it('premise: the Help and the Export Chooser stand together, each with its own IC-52', () => {
+  it('premise: the Help and the Save As Dialog stand together, each with its own IC-52', () => {
     const { built, view } = bothStanding()
     expect(view.helpModal, 'UZ-7: the Help stays when another surface opens').not.toBeNull()
     expect(view.openModal, 'UZ-13: the other surface stands').not.toBeNull()
@@ -136,7 +138,7 @@ describe('IN-3 / UZ-7 / UZ-13 (MUST): the explanation of IC-52 is anchored to th
     expect(anchorKey((onHelp[0] as Tooltip).anchor)).not.toBe(anchorKey((onOther[0] as Tooltip).anchor))
   })
 
-  // WHY: each IC-52 is given a place of its own, so where a tooltip lands says which entrance it was drawn under.
+  // Why: each IC-52 is given a place of its own, so where a tooltip lands says which entrance it was drawn under.
   function tooltipPlaceFor(isOnHelp: boolean): { readonly left: number; readonly top: number } {
     const { built, view } = bothStanding()
     const helpClose = selfAndDescendants(byRole(built.built.root(), HELP_SURFACE)[0] as FakeElement).find((one) => one.getAttribute('data-icon') === CLOSE) as FakeElement

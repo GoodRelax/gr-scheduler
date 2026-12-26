@@ -3,11 +3,12 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from '../system/relay-connection-dialog'
 
 export const APP_URL = pathToFileURL(resolve('dist/index.html')).href
 export const VIEWPORT = { width: 1920, height: 1080 }
 
-// WHY: a headless browser has no file picker and no file handles; these stand in for the host
+// Why: a headless browser has no file picker and no file handles; these stand in for the host
 // dialogs, record what is written (__grsSaved) and hand over the next file (__grsNextOpen).
 export const HOST_STUB = `(() => {
   const saved = []
@@ -51,38 +52,44 @@ export const HOST_STUB = `(() => {
 })()`
 
 export type GrsDocument = {
-  schedule: {
+  scheduleData: {
     project: Record<string, unknown>
     tasks: Array<Record<string, any>>
-    resources: Array<Record<string, any>>
-    assignments: Array<Record<string, any>>
+    resources?: Array<Record<string, any>>
+    assignments?: Array<Record<string, any>>
     taskGroups: Array<Record<string, any>>
-    taskGroupMembers: Array<Record<string, any>>
-    taskVisuals: Array<Record<string, any>>
-    commentBoxes: Array<Record<string, any>>
-    highlightBoxes: Array<Record<string, any>>
+    commentBoxes?: Array<Record<string, any>>
+    highlightBoxes?: Array<Record<string, any>>
     [key: string]: unknown
   }
   documentSettings: Record<string, any>
   documentStamp: Record<string, any>
-  changeLog: Array<Record<string, any>>
+  changeLogEntries?: Array<Record<string, any>>
 }
 
 export type Box = { x: number; y: number; w: number; h: number }
 
 export const readSample = (name: string): string => readFileSync(resolve('sample-schedule', name), 'utf8')
 
-// TRAP: a fixed wait misreads a cold first paint; wait until one reading repeats.
+// Trap: a fixed wait misreads a cold first paint; wait until one reading repeats.
+// Trap: a loaded machine can hold an input's frame past 150 ms, so each reading follows a paint (DFC-3863).
 export const settle = async (page: Page, probe?: () => Promise<unknown>): Promise<void> => {
   const read = probe ?? (() => page.evaluate(() => document.querySelectorAll('[data-figure]').length + ':' + document.body.innerText.length))
+  await nextPaint(page)
   let last = JSON.stringify(await read())
   for (let i = 0; i < 40; i++) {
+    // Why: 150 ms is the span two equal readings must cover -- this loop is the wait on a condition, not a guess.
     await page.waitForTimeout(150)
+    await nextPaint(page)
     const now = JSON.stringify(await read())
     if (now === last) return
     last = now
   }
 }
+
+// Why: two animation frames, so the frame drawn after the last input has been painted.
+export const nextPaint = (page: Page): Promise<void> =>
+  page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
 
 export const launch = async (page: Page): Promise<void> => {
   await page.addInitScript(HOST_STUB)
@@ -93,18 +100,20 @@ export const launch = async (page: Page): Promise<void> => {
 
 export const icon = (id: string, within = ''): string => (within ? within + ' ' : '') + '[data-icon="' + id + '"]'
 
-// TRAP: the hint of the last pressed entry covers its neighbor until the pointer leaves it.
+// Trap: the hint of the last pressed entry covers its neighbor until the pointer leaves it.
 export const press = async (page: Page, id: string, within = ''): Promise<void> => {
   await page.mouse.move(VIEWPORT.width / 2, 14)
-  await page.waitForTimeout(50)
+  await nextPaint(page)
   await page.click(icon(id, within))
   await settle(page)
+  if (id === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
 }
 
-// see IC-20, FR-065
+// Spec: IC-20, FR-065
 export const enableAgentApi = async (page: Page): Promise<void> => {
-  await page.click(icon('IC-20'))
+  await page.click(icon(AGENT_API_ENTRANCE_ROW))
   await expect.poll(() => page.evaluate(() => typeof (window as any).grSchedulerAgentApi)).toBe('object')
+  await cancelRelayConnectionDialog(page)
 }
 
 export const readDocument = (page: Page): Promise<GrsDocument> => page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument())
@@ -115,32 +124,42 @@ export const answerConfirmation = async (page: Page, answer: 'proceed' | 'cancel
   await settle(page)
 }
 
-// see FR-087, OP-2
+const DROP_ANSWER_MS = 2_000
+
+// Spec: FR-087, OP-2
 export const dropFile = async (page: Page, name: string, text: string): Promise<void> => {
   await page.evaluate(
     ({ name, text }) => {
       const transfer = new DataTransfer()
       transfer.items.add(new File([text], name))
       const target = document.querySelector('[data-role="Schedule Canvas"]') as Element
+      ;(window as unknown as { __grsDropChanged: boolean }).__grsDropChanged = false
+      new MutationObserver((_records, observer) => {
+        ;(window as unknown as { __grsDropChanged: boolean }).__grsDropChanged = true
+        observer.disconnect()
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true })
       for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }))
     },
     { name, text },
   )
-  // WHY: a dropped file opens as a replace without U-56 (OP-19), so nothing is waited for but the open itself.
-  await page.waitForTimeout(200)
+  // Why: a dropped file opens as a replace without U-56 (OP-19), so the wait is for the open itself -- the page
+  // changing; a drop that changes nothing is left to the caller's own assertion once DROP_ANSWER_MS has passed.
+  await page
+    .waitForFunction(() => (window as unknown as { __grsDropChanged: boolean }).__grsDropChanged, undefined, { timeout: DROP_ANSWER_MS })
+    .catch(() => undefined)
   await settle(page)
 }
 
-// see OP-2, OP-4, OP-19
-// WHY: a drop only replaces; to merge or overlay, open the file through IC-1 (openThroughIc1).
+// Spec: OP-2, OP-4, OP-19
+// Why: a drop only replaces; to merge or overlay, open the file through IC-1 (openThroughIc1).
 export const openByDrop = async (page: Page, name: string, text: string): Promise<void> => {
   await dropFile(page, name, text)
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
 
-// see OP-3, OP-4, IC-1, IC-71, IC-72, IC-73
-// WHY: the file dialog keeps the three choices of U-56 (OP-19); null leaves U-56 standing.
+// Spec: OP-3, OP-4, IC-1, IC-71, IC-72, IC-73
+// Why: the file dialog keeps the three choices of U-56 (OP-19); null leaves U-56 standing.
 export const openThroughIc1 = async (
   page: Page,
   name: string,
@@ -154,16 +173,19 @@ export const openThroughIc1 = async (
     { name, text },
   )
   await press(page, 'IC-1')
-  await page.waitForSelector('[data-role="Open Chooser"]')
+  await page.waitForSelector('[data-role="Open As Dialog"]')
   if (choice === null) return
-  await page.click(icon(choice, '[data-role="Open Chooser"]'))
-  await page.waitForTimeout(200)
+  await page.click(icon(choice, '[data-role="Open As Dialog"]'))
+  await page.waitForFunction(
+    () => document.querySelector('[data-role="Open As Dialog"]') === null || document.querySelector('[data-role="Confirmation"] [data-confirmation-answer="proceed"]') !== null,
+  )
+  await nextPaint(page)
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
 
-// see NT-8
-// WHY: the author reads a notice and presses its OK before the next step.
+// Spec: NT-8
+// Why: the author reads a notice and presses its OK before the next step.
 export const dismissNotice = async (page: Page, reason: string): Promise<void> => {
   const dismiss = page.locator('[data-notice-box~="' + reason + '"] button[data-notice]')
   if ((await dismiss.count()) === 0) return
@@ -187,7 +209,7 @@ export const elementBox = (page: Page, selector: string): Promise<Box | null> =>
     return { x: r.x, y: r.y, w: r.width, h: r.height }
   }, selector)
 
-// WHY: each move is one drawn frame (0.4 s on the large sample, twice that in a loaded GT-2); a case that needs
+// Why: each move is one drawn frame (0.4 s on the large sample, twice that in a loaded GT-2); a case that needs
 // only the drop passes DROP_STEPS, whose first move goes half the way, past any drag threshold (DFC-2313).
 export const DROP_STEPS = 2
 export const drag = async (page: Page, from: { x: number; y: number }, to: { x: number; y: number }, modifiers: Array<'Control' | 'Shift' | 'Alt'> = [], steps = 8): Promise<void> => {
@@ -200,7 +222,7 @@ export const drag = async (page: Page, from: { x: number; y: number }, to: { x: 
   await settle(page)
 }
 
-// WHY: ruler tick figures carry their day number since 1970-01-01, so they give the time axis.
+// Why: ruler tick figures carry their day number since 1970-01-01, so they give the time axis.
 export const dayAxis = async (page: Page): Promise<{ xOf: (day: number) => number; dayOf: (x: number) => number }> => {
   const ticks = await page.evaluate(() =>
     [...document.querySelectorAll('[data-figure*="-tick-"]')]
@@ -237,7 +259,7 @@ export const idOfTaskGroupNamed = (page: Page, name: string): Promise<string | n
     return null
   }, name)
 
-// TRAP: task group controls are drawn only while the pointer is over the task group name (HF-6).
+// Trap: task group controls are drawn only while the pointer is over the task group name (HF-6).
 export const revealTaskGroup = async (page: Page, taskGroupId: string): Promise<void> => {
   const row = page.locator(taskGroupSelector(taskGroupId))
   for (const direction of [1, -1]) {
@@ -267,5 +289,5 @@ export const notificationText = (page: Page): Promise<string> => page.locator('[
 
 export const savedFiles = (page: Page): Promise<Array<{ name: string; text: string }>> => page.evaluate(() => (window as any).__grsSaved)
 
-// WHY: GRS_UC_SHOW_MISMATCH=1 runs a known mismatch as an ordinary case, so its failing assertion is shown.
+// Why: GRS_UC_SHOW_MISMATCH=1 runs a known mismatch as an ordinary case, so its failing assertion is shown.
 export const specMismatch = (reason: string): void => test.fail(process.env['GRS_UC_SHOW_MISMATCH'] !== '1', reason)

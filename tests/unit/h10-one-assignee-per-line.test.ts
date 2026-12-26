@@ -1,6 +1,6 @@
 // H10 spec-only cases, moved to CR-788: the assignee field is one field over a checked list; the first seated is the primary.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySelection,
   selectionWith,
@@ -54,34 +54,35 @@ import { domScreenSurface } from '../../src/framework/dom-screen-surface/dom-scr
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { selfAndDescendants, stage, wiringOf, type FakeElement } from '../fixtures/fake-browser'
 
-const AS_1_OPENS_AND_FOCUSES_THE_FILTER = '押したときは、その欄の一覧を開き、一覧の上の絞り込みの欄に焦点を置くこと（MUST）'
-const AS_3_ONLY_THAT_ONE = '⭐ 解くのはチェックを外した担当の割当だけであり、ほかの割当を解いてはならない（MUST NOT）。'
+const AS_1_OPENS_AND_FOCUSES_THE_FILTER = '担当ラベルをダブルクリックしたとき、`GRS` は、一覧の上の絞り込みの欄に焦点を置くこと。'
+const AS_3_ONLY_THAT_ONE = 'チェックを外したとき、`GRS` は、チェックを外した担当の割当のほかの割当を解かないこと。'
 const AS_5_ONE_FIELD =
-  '⭐ 担当の欄はタスクに 1 つとし、閉じているあいだは主担当（`AS-13`）の名を出し、ほかにも就いているときはその後に `FR-059` の印「, …」を続けること（MUST）'
-const AS_5_NOBODY = '就いている担当がいないときは何も出さない。'
-const AS_5_NO_KIND_FILTER = '⭐ 一覧に出す担当は、資源の種類で絞らない'
-const AS_12_ADDS = 'ほかの割当を解いてはならない（MUST NOT） —— チェックを付けるのは足すことである。'
-const AS_12_AT_THE_TAIL = '⭐ 就けた割当は、そのタスクの割当の並びの末尾に入る（`AS-13`） —— 先に就いていた人の順も主担当も変わらない'
+  '`GRS` は、担当の欄をタスクに 1 つとすること。'
+const AS_5_NOBODY = '就いている担当がいないとき、`GRS` は、担当の欄に何も出さないこと。'
+const AS_5_NO_KIND_FILTER = '`GRS` は、一覧に出す担当を資源の種類で絞らないこと。'
+const AS_12_ADDS = 'チェックを付けたとき、`GRS` は、ほかの割当を解かないこと。'
+const AS_12_AT_THE_TAIL = '⭐ 就けた割当は、タスクの割当の並びの末尾に入る（`AS-13`） —— 先に就いていた人の順も主担当も変わらない'
 const AS_13_PRIMARY =
-  '⭐ そのタスクの割当（`Assignment`）を文書の割当の並びの順に読み、先頭の割当の担当を主担当とすること（MUST）'
+  '`GRS` は、タスクの割当（`Assignment`）を文書の割当の並びの順に読み、先頭の割当の担当を主担当とすること。'
 const AS_13_ORDER_KEPT =
-  '⛔ 割当を就けるときは並びの末尾に足し、解くときは並びから除くだけとし、残る割当の順を変えてはならない（MUST NOT）'
-const AS_13_LABEL = '担当ラベル（`FR-059`）は、並びで先頭の、ラベルに出せる担当の名を出す'
-const AS_10_NO_SECOND = '**割当を増やさないこと（MUST）**'
+  '割当を解くとき、`GRS` は、割当を並びから除くだけとすること（残る割当の順は変わらない）。'
+const AS_13_LABEL = '`GRS` は、担当ラベル（`FR-059`）に、並びで先頭の、ラベルに出せる担当の名を出すこと。'
+const AS_10_NO_SECOND = 'もし受け取った名前または `uid` がタスクに既に就いている担当を指した場合、`GRS` は、割当を増やさないこと。'
 const T_225_ALL_IN_ONE_CALL =
-  '`AS-5` の `IC-125` と `IC-126` は、一覧に出ている人の数だけの `CM-44` か `CM-45` を 1 回の呼び出しで走らせること（MUST）。'
+  '`GRS` は、`AS-5` の `IC-125` と `IC-126` が書く、一覧に出ている人の数だけの `CM-44` か `CM-45` を、1 回の呼び出しで走らせること。'
 const FR_059_MARK =
-  '複数が割り当てられているときは、**主担当の名に、半角コンマ・半角空白・三点リーダーの印「, …」を続けて**示すこと（利用者の判断）'
-const FR_059_NO_COUNT = '残りの人数は出さない'
+  '複数が割り当てられているとき、`GRS` は、担当ラベルに、主担当の名に、半角コンマ・半角空白・三点リーダーの印「, …」を続けて示すこと（利用者の判断）'
+// Spec: IMPS-917
+const FR_059_NO_COUNT = '`GRS` は、担当ラベルに、材料資源・費用資源・名前が空の資源を出さないこと。`GRS` は、担当ラベルに残りの人数を出さないこと。'
 const FR_059_WORK_ONLY =
-  '担当ラベルを描くとき、`GRS` は、**作業資源だけ**を対象とし、材料資源・費用資源・名前が空の資源を出さないこと。'
+  '担当ラベルを描くとき、`GRS` は、**作業資源だけ**を対象とすること。'
 const PR_16_POINTS_AT_T_225 = '入口と選び方は `FR-008` の表 T-225 が持つ。'
 const UN_15_TARGET = '**担当（資源）と割当の追加・改名・解除**（`FR-008`）'
 const SK_3_ROW =
   '| SK-3 | 選択しているものを削除する（対象の全数は表 T-023c の SL-1） | `Delete` ／ `Backspace` | — |'
 
 const readText = (...parts: string[]): string =>
-  readFileSync(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
+  readRepoFile(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
 const REQUIREMENTS = unbroken(readText('docs', 'spec', '01-04-requirements.md'))
 const PROPERTY_ITEMS = unbroken(readText('docs', 'spec', '_assets', 'tbl-property-items.md'))
 
@@ -127,9 +128,14 @@ const ASSIGNEE_ROW = 'PR-16'
 const WORK = 1
 const MATERIAL = 0
 
-const S_73 = specTable('T-216').rows.find((row) => row.id === 'S-73')
-if (S_73 === undefined) throw new Error('table T-216 no longer has row S-73')
-const THEME_HUE = Number(bare(S_73.by['既定'] ?? ''))
+const S_73_HUE = ((): number => {
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by['\u65e2\u5b9a'] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
+
+const THEME_HUE = S_73_HUE
 
 const SETTINGS = {
   ...SETTINGS_DEFAULTS,
@@ -137,11 +143,15 @@ const SETTINGS = {
   fontSizeStepSizes: { L: 16, M: 14, S: 12 },
   planActualGuidePattern: { off: 2, on: 2 },
   shapeHeightOf: { arrow: 0.5, chevron: 1, endpointSpan: 0.5, milestone: 1.5, rectangle: 1 },
-  scrollDate: '2026-01-01',
-  scrollTaskGroupId: 'g1',
-  stackDirection: 'down',
-  isAssigneeVisible: true,
-  isPercentCompleteVisible: false,
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: 'g1',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  taskPlacementDirection: 'topToBottom',
+  scheduleCanvasElements: { isAssigneeLabelVisible: true, isPercentCompleteLabelVisible: false },
 } as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
@@ -151,46 +161,26 @@ const TODAY = '2026-03-01T00:00:00'
 const taskOf = (uid: number): Task =>
   ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: null,
     name: `t${uid}`,
     start: '2026-01-05',
     finish: '2026-02-05',
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { taskGroupId: `g${TASK_UIDS.indexOf(uid) + 1}`, style: blankTaskStyle(false) },
   }) as unknown as Task
 
-type Person = Schedule['resources'][number]
+type Person = NonNullable<ScheduleData['resources']>[number]
 
 const personOf = (uid: number, name: string, resourceKind: number = WORK): Person =>
   ({
     uid,
     name,
-    resourceKind,
+    type: resourceKind,
     isCostResource: false,
-    calendarUid: null,
-    carry: {},
-    carryElements: [],
   }) as unknown as Person
 
-const seat = (uid: number, taskUid: number, person: Person): Schedule['assignments'][number] =>
-  ({ uid, taskUid, resourceUid: person.uid, carry: {}, carryElements: [] }) as unknown as
-    Schedule['assignments'][number]
+const seat = (uid: number, taskUid: number, person: Person): NonNullable<ScheduleData['assignments']>[number] =>
+  ({ uid, taskUid, resourceUid: person.uid }) as unknown as NonNullable<ScheduleData['assignments']>[number]
 
-// WHY: name order puts ALPHA first and uid order puts BRAVO first; the seat order differs per task below, so only
+// Why: name order puts ALPHA first and uid order puts BRAVO first; the seat order differs per task below, so only
 // the assignment order (AS-13) passes every case.
 const BRAVO = personOf(1, 'Bravo')
 const ALPHA = personOf(2, 'Alpha')
@@ -201,7 +191,7 @@ const WORKER = personOf(6, 'Worker')
 const CHARLIE = personOf(7, 'Charlie')
 const NEW_NAME = 'Nobody'
 const ROSTER = [BRAVO, ALPHA, TWIN_LOW, TWIN_HIGH, STOCK, WORKER, CHARLIE]
-// see AS-5
+// Spec: AS-5
 const ROSTER_BY_NAME = [ALPHA, BRAVO, CHARLIE, STOCK, TWIN_LOW, TWIN_HIGH, WORKER]
 
 const T_NONE = 20
@@ -218,14 +208,9 @@ const TASK_UIDS = [T_NONE, T_ONE, T_TWO, T_TWINS, T_MIXED, T_STOCK_ONLY, T_DOUBL
 const HIGH_WATER_MARK = 60
 
 const SCHEDULE = {
-  project: {
-    calendarUid: null,
-    statusDate: null,
-    themeHue: THEME_HUE,
-    title: null,
-    uidHighWaterMark: HIGH_WATER_MARK,
-  },
-  calendars: [],
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: HIGH_WATER_MARK,
+  project: {},
   tasks: TASK_UIDS.map(taskOf),
   resources: ROSTER,
   assignments: [
@@ -239,7 +224,7 @@ const SCHEDULE = {
     seat(37, T_STOCK_ONLY, STOCK),
     seat(38, T_DOUBLED, ALPHA),
     seat(39, T_DOUBLED, ALPHA),
-    // WHY: the higher uid listed first -- the document order wins over the uid order (AS-13).
+    // Why: the higher uid listed first -- the document order wins over the uid order (AS-13).
     seat(52, T_ALPHA_FIRST, ALPHA),
     seat(51, T_ALPHA_FIRST, BRAVO),
     seat(53, T_STOCK_FIRST, STOCK),
@@ -248,34 +233,25 @@ const SCHEDULE = {
   ],
   taskGroups: TASK_UIDS.map((_uid, index) => ({
     id: `g${index + 1}`,
-    parentId: null,
-    label: `row ${index + 1}`,
-    order: index,
-    minHeight: null,
+    name: `row ${index + 1}`,
+    siblingIndex: index,
   })),
-  taskGroupMembers: TASK_UIDS.map((taskUid, index) => ({ taskGroupId: `g${index + 1}`, taskUid })),
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
-const REGIONS = regionsFromScreen(ENV, SETTINGS)
+const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
 const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 
 const CONTEXT: InputContext = {
   document: {
-    schemaVersion: '2026-01-01',
-    schedule: SCHEDULE,
+    grsJsonVersion: '2026-01-01T00:00:00Z',
+    scheduleData: SCHEDULE,
     documentSettings: SETTINGS,
     documentStamp: {
-      scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-      lastEditedBy: 'test',
-      settingsUpdatedAt: '2026-01-01T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+      lastEditedBy: { type: 'agent', name: 'test' },
+      documentUpdatedAt: '2026-01-01T00:00:00Z',
     },
-    changeLog: [],
   } as unknown as Document,
   layout: LAYOUT,
   geometry: GEOMETRY,
@@ -301,10 +277,10 @@ const SESSION: ScreenSession = {
     ...emptyScreenSession.screen,
     screenLanguage: 'ja',
     helpLanguage: 'ja',
-    milestoneListDisplayState: { kind: 'closed' },
-    paletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
-    dualCursorModeState: { kind: 'off' },
-    propertiesPanelContentState: {
+    currentMilestoneListDisplayState: { kind: 'closed' },
+    currentPaletteDisplayState: { kind: 'shown', child: { kind: 'expanded' } },
+    currentDualCursorModeState: { kind: 'off' },
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
@@ -366,13 +342,13 @@ type Shape = Readonly<Record<string, unknown>>
 
 const shapeOf = (command: DocumentCommand): Shape => {
   const record = command as unknown as Record<string, unknown>
-  if (record['kind'] === CM_40) return { kind: CM_40, name: record['name'] }
-  return { kind: record['kind'], taskUid: record['taskUid'], resourceUid: record['resourceUid'] }
+  if (record['type'] === CM_40) return { type: CM_40, name: record['name'] }
+  return { type: record['type'], taskUid: record['taskUid'], resourceUid: record['resourceUid'] }
 }
 
-const make = (name: string): Shape => ({ kind: CM_40, name })
-const seats = (taskUid: number, resourceUid: number): Shape => ({ kind: CM_44, taskUid, resourceUid })
-const releases = (taskUid: number, resourceUid: number): Shape => ({ kind: CM_45, taskUid, resourceUid })
+const make = (name: string): Shape => ({ type: CM_40, name })
+const seats = (taskUid: number, resourceUid: number): Shape => ({ type: CM_44, taskUid, resourceUid })
+const releases = (taskUid: number, resourceUid: number): Shape => ({ type: CM_45, taskUid, resourceUid })
 
 const committed = (
   taskUid: number,
@@ -445,6 +421,7 @@ describe('AS-5 -- one field per task, closed on the primary', () => {
 describe('FR-059 / AS-13 -- the assignee label names the first labelable person of the assignment order', () => {
   const labelOf = (taskUid: number): string => LAYOUT.placements.find((one) => one.taskUid === taskUid)?.outsideLabel ?? ''
 
+  // Spec: IMPS-927, IMPS-918
   it.each([
     ['Bravo seated before Alpha', T_TWO, BRAVO.uid, `Bravo${MORE_ASSIGNEES_MARK}`],
     ['Alpha seated first though of the higher uid', T_ALPHA_FIRST, ALPHA.uid, `Alpha${MORE_ASSIGNEES_MARK}`],
@@ -475,6 +452,7 @@ describe('AS-12 -- checking a person who is not seated seats them, at the tail, 
     expect(committed(T_NONE, null, String(CHARLIE.uid), 'candidate')).toEqual([seats(T_NONE, CHARLIE.uid)])
   })
 
+  // Spec: IMPS-201
   it('AS-10: checking a person already seated writes nothing', () => {
     expect(committed(T_TWO, null, String(ALPHA.uid), 'candidate')).toEqual([])
   })
@@ -494,6 +472,7 @@ describe('AS-3 -- unchecking releases that person only', () => {
 })
 
 describe('AS-7 / AS-4 -- a name the roster does not hold, through the add item', () => {
+  // Spec: IMPS-200, IMPS-202
   it('AS-7: the add item makes the person and seats the new uid, releasing nobody', () => {
     expect(committed(T_TWO, null, NEW_NAME, 'add')).toEqual([make(NEW_NAME), seats(T_TWO, NEW_PERSON_UID)])
   })
@@ -508,6 +487,7 @@ describe('AS-7 / AS-4 -- a name the roster does not hold, through the add item',
 })
 
 describe('T-225 paragraph -- IC-125 / IC-126 write every listed person in one call', () => {
+  // Spec: IMPS-203
   it('T_225_ALL_IN_ONE_CALL: IC-125 seats every listed person not yet seated, in the order listed', () => {
     expect(committed(T_TWO, null, listOf(ALPHA, BRAVO, CHARLIE, WORKER), 'all')).toEqual([
       seats(T_TWO, CHARLIE.uid),
@@ -540,7 +520,7 @@ const HEADER_HEIGHT = { 'App Header': 37 }
 
 const viewOf = (panel: PropertiesPanel | null): ScreenView => ({
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -566,8 +546,8 @@ interface DrawnField {
   readonly surface: ScreenSurface
 }
 
-// see S-3, S-6
-// WHY: the real DOM surface draws the panel propertiesPanelFromSelection describes; the focus is asked through the
+// Spec: S-3, S-6
+// Why: the real DOM surface draws the panel propertiesPanelFromSelection describes; the focus is asked through the
 // seam the shell holds (holdFocusPropertyField), as dfc-806 does with realFocus.
 function drawnAssigneeField(taskUid: number): DrawnField {
   const built = stage(HEADER_HEIGHT)

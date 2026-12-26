@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest'
 
 import { FR_019_FRONT, FR_019_ORDER, FR_019_SHAPE, FR_019_SHOWN_DATE, REQUIREMENTS } from './cr-786-stage'
 
-const MUST_MARK = '（MUST）'
-// WHY: the handover asks a quoted MUST clause to be at least this long, the mark included, so it names its rule.
+const MUST_MARK = 'こと。'
+// Why: the handover asks a quoted MUST clause to be at least this long, the mark included, so it names its rule.
 const MIN_MUST_CLAUSE_LENGTH = 28
 const FR_019_HEAD = '**UID**: FR-019'
-const SECTION_END = '**ORIGIN**'
+const SECTION_END = '**Relations**'
 
 const fr019Section = (): string => {
   const from = REQUIREMENTS.indexOf(FR_019_HEAD)
@@ -17,6 +17,7 @@ const fr019Section = (): string => {
   return REQUIREMENTS.slice(from, to < 0 ? undefined : to)
 }
 
+// Spec: FR-019
 describe('FR-019 -- the four sentences CR-786 added stand in the STATEMENT of FR-019', () => {
   it.each([
     ['the drawing and hit order', FR_019_ORDER],
@@ -28,6 +29,7 @@ describe('FR-019 -- the four sentences CR-786 added stand in the STATEMENT of FR
   })
 })
 
+// Spec: FR-019
 describe(`FR-019 -- the MUST clause is quoted with its mark ${MUST_MARK}`, () => {
   it(`the order clause ends with ${MUST_MARK} and is at least ${MIN_MUST_CLAUSE_LENGTH} characters long`, () => {
     expect(FR_019_ORDER.endsWith(MUST_MARK)).toBe(true)

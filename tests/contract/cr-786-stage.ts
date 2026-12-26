@@ -1,9 +1,10 @@
 // CR-786: the clauses, the commands, the undo bench and the panel helpers the cr-786-*.contract.test.ts files share.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   FieldCommit,
   PropertiesPanel,
@@ -39,26 +40,26 @@ import { LIMITS } from './cr-777-stage'
 import { unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const readSpec = (...parts: string[]): string => readFileSync(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n')
+const readSpec = (...parts: string[]): string => readRepoFile(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n')
 
 export const REQUIREMENTS = unbroken(readSpec('01-04-requirements.md'))
 
-// see FR-019
+// Spec: FR-019, IMPS-834
 export const FR_019_ORDER =
-  '同じ種類の注記どうし（コメントボックスどうし、ハイライトボックスどうし）は、文書の並び（`commentBoxes`・`highlightBoxes` の配列の順）で後のものほど前に描き、重なった所では前に描いたものを当たりの先にすること（MUST）'
+  '`GRS` は、同じ種類の注記どうし（コメントボックスどうし、ハイライトボックスどうし）を、文書の並び（`commentBoxes`・`highlightBoxes` の配列の順）で後のものほど前に描くこと（表 T-020 の `ZO-8`・`ZO-9`・`ZO-14` の段の中の順）。`GRS` は、同じ種類の注記どうしが重なった所では、前に描いたものを当たりの先にすること。'
 export const FR_019_FRONT =
-  '[最前面に配置]（`_assets/tbl-property-items.md` の 表 T-016 の `PR-48`・`PR-49`）は、その箱を同じ種類の並びの最後へ移す（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-100`・`CM-101`） —— 1 つの命令なので、1 度の取り消し（`FR-031`）で戻る。'
+  '作成者が [最前面に配置]（`_assets/tbl-property-items.md` の 表 T-016 の `PR-48`・`PR-49`）を押したとき、`GRS` は、押した箱を同じ種類の並びの最後へ移すこと（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-100`・`CM-101`）。'
 export const FR_019_SHAPE = '並びは `GRS JSON` の配列の順そのものであり、文書の形は変わらない。'
 export const FR_019_SHOWN_DATE =
-  '線先が立つ日時は、吸着していれば吸着先のその点の日時（対象を消したときに ① へ書く日時と同じ求め方）、そうでなければ ① の日時（`AT-113`）とする —— 検索の表の `SQ-9` と飛び先（表 T-332 の `SJ-6`）もこれを読む。'
-// see FR-031
-export const FR_031_NO_STEP = '⛔ 書き込みが文書の値を 1 つも変えなかったときは、取り消しの段を残さないこと（MUST）'
+  '`GRS` は、線先が立つ日時を、吸着していれば吸着先のその点の日時（対象を消したときに ① へ書く日時と同じ求め方）、吸着していなければ ① の日時（`AT-113`）とすること。'
+// Spec: FR-031
+export const FR_031_NO_STEP = '書き込みが文書の値を 1 つも変えなかったとき、`GRS` は、「元に戻す」の段を残さないこと'
 
-// see CM-100, CM-101
+// Spec: CM-100, CM-101
 export const CM_100 = 'bringCommentBoxToFront'
 export const CM_101 = 'bringHighlightBoxToFront'
 
-// see PR-48, PR-49
+// Spec: PR-48, PR-49
 export const PR_48 = 'PR-48'
 export const PR_49 = 'PR-49'
 
@@ -77,17 +78,17 @@ export function accepted(result: EditResult): Document {
 
 /** @purity pure */
 export function commentIdsOf(document: Document): readonly string[] {
-  return document.schedule.commentBoxes.map((one) => one.id)
+  return (document.scheduleData.commentBoxes ?? []).map((one) => one.id)
 }
 
 /** @purity pure */
 export function highlightIdsOf(document: Document): readonly string[] {
-  return document.schedule.highlightBoxes.map((one) => one.id)
+  return (document.scheduleData.highlightBoxes ?? []).map((one) => one.id)
 }
 
-// see FR-031, T-027
+// Spec: FR-031, T-027
 const HISTORY: HistoryLimits = { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: Number.MAX_SAFE_INTEGER }
-const CALM = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const DEFAULT_TASK_GROUP_NAME = 'cr-786 default task group name'
 const UNDO_ROW = 'RD-1'
 
@@ -116,6 +117,7 @@ export function bench(start: Document): Bench {
       return applyDocumentChange(
         {
           defaultTaskGroupName: DEFAULT_TASK_GROUP_NAME,
+          newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
           expectedStamp: held.document.documentStamp,
           commands,
           moment: CALM,
@@ -147,21 +149,21 @@ export function bench(start: Document): Bench {
   }
 }
 
-// see FR-038
+// Spec: FR-038
 export type Language = 'ja' | 'en'
 type Words = Readonly<Record<Language, string>>
 const DICTIONARY = JSON.parse(readSpec('_source', 'display-words.json')) as {
-  readonly properties: readonly { readonly rowId: string; readonly label: Words }[]
+  readonly properties: readonly { readonly specTableRowId: string; readonly label: Words }[]
 }
 
 /** @purity pure */
-export function propertyWordOf(rowId: string, language: Language): string {
-  const found = DICTIONARY.properties.find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`display-words properties has no ${rowId}`)
+export function propertyWordOf(specTableRowId: string, language: Language): string {
+  const found = DICTIONARY.properties.find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`display-words properties has no ${specTableRowId}`)
   return found.label[language]
 }
 
-// see T-016
+// Spec: T-016
 const T_016_ROWS = (
   JSON.parse(readSpec('_source', 'property-items.json')) as {
     readonly items: readonly { readonly id: string; readonly appliesTo?: string }[]
@@ -171,7 +173,7 @@ const TASK_TARGET = 'Task'
 
 export const T_016_ORDER: readonly string[] = T_016_ROWS.map((one) => one.id)
 
-// WHY: the table order is the printed order, and a panel shows only the rows of the selected target (FR-006).
+// Why: the table order is the printed order, and a panel shows only the rows of the selected target (FR-006).
 /** @purity pure */
 export function tableRowsOf(target: string): readonly string[] {
   return T_016_ROWS.filter((one) => (one.appliesTo ?? TASK_TARGET) === target).map((one) => one.id)
@@ -197,7 +199,7 @@ const readingsOf = (document: Document): ScreenViewReadings =>
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: document.schedule.project.themeHue ?? 0,
+    themeHue: themeHueDegreesOf(document.documentSettings ?? {}),
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
     notices: [],
@@ -214,7 +216,7 @@ const sessionOf = (item: ItemRef, language: Language): ScreenSession => {
       ...emptyScreenSession.screen,
       screenLanguage: language,
       helpLanguage: language,
-      propertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [] } },
+      currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [] } },
     },
   } as unknown as ScreenSession
 }
@@ -222,7 +224,7 @@ const sessionOf = (item: ItemRef, language: Language): ScreenSession => {
 /** @purity pure */
 export function panelOf(document: Document, item: ItemRef, language: Language): PropertiesPanel {
   const panel = propertiesPanelFromSelection(
-    document.schedule,
+    document.scheduleData,
     document.documentSettings as DocumentSettings,
     selectionWith(emptySelection(), item),
     sessionOf(item, language),
@@ -246,7 +248,7 @@ export function rowsOf(panel: PropertiesPanel): readonly string[] {
   return panel.fields.map((one) => one.row)
 }
 
-// WHY: a pressed word entrance commits its row, its key and its own text (the DOM surface's press entrance).
+// Why: a pressed word entrance commits its row, its key and its own text (the DOM surface's press entrance).
 /** @purity pure */
 export function pressOf(field: PropertyField, control: PropertyControl): FieldCommit {
   return { row: field.row, key: control.key, text: control.text }

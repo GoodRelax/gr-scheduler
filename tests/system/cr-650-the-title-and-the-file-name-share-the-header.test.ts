@@ -1,12 +1,13 @@
 // CR-650 system case: T-341 HS-8 / HS-9 / HS-10 and T-349 BR-7 measured on the running application.
 
-// WHY: overlap, clipping and the header height are decided by layout in a real browser; the fake DOM cannot see them.
-// WHY: every number asserted is read out of docs/spec at read time, never measured locally.
+// Why: overlap, clipping and the header height are decided by layout in a real browser; the fake DOM cannot see them.
+// Why: every number asserted is read out of docs/spec at read time, never measured locally.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, type SpecTable } from '../contract/spec-table'
+import { afterPaint } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
@@ -32,22 +33,22 @@ const S_235 = settingOf('S-235')
 const S_491 = settingOf('S-491')
 const S_492 = settingOf('S-492')
 
-// see HS-9, HS-10
+// Spec: HS-9, HS-10
 const GAP_PX = S_491 * S_235
 
-// see BR-7
+// Spec: BR-7
 const DIVIDER_GAP_PX = S_226 * S_235
 
-// WHY: half a pixel either way is subpixel layout, not a different gap.
+// Why: half a pixel either way is subpixel layout, not a different gap.
 const SUBPIXEL = 0.75
 
-// see IC-1, IC-71, U-55
+// Spec: IC-1, IC-71, U-55
 const OPEN_ENTRANCE = rowOf(specTable('T-109'), 'IC-1').id
 const REPLACE_ENTRANCE = rowOf(specTable('T-109'), 'IC-71').id
 const CONFIRMATION = `[data-role="${bare(rowOf(specTable('T-103'), 'U-55').cells[0] ?? '')}"]`
 const PROCEED_WORD: string = (() => {
   const raw = JSON.parse(
-    readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+    readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
   ) as { confirmation: { answer: string; text: { en: string } }[] }
   const found = raw.confirmation.find((one) => one.answer === 'proceed')
   if (found === undefined) throw new Error('the dictionary holds no proceed answer')
@@ -55,7 +56,7 @@ const PROCEED_WORD: string = (() => {
 })()
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, unknown>
 
 const LONG_TITLE = `${'A document title long enough to fill the whole header strip '.repeat(6)}TITLE-END`
@@ -64,7 +65,7 @@ const LONG_NAME = `HEAD-${'a-file-name-that-keeps-going-'.repeat(8)}TAIL.json`
 /** @purity pure */
 function longTitledDocument(): string {
   const root = structuredClone(TEMPLATE)
-  ;((root['schedule'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = LONG_TITLE
+  ;((root['scheduleData'] as Record<string, unknown>)['project'] as Record<string, unknown>)['title'] = LONG_TITLE
   return JSON.stringify(root)
 }
 
@@ -109,7 +110,7 @@ async function openStubbed(baseURL: string | undefined): Promise<{ page: Page; c
   if (baseURL === undefined) throw new Error('playwright.config.ts declares no baseURL for the running application')
   if (browser === null) throw new Error('the reference browser was not opened')
   const context = await browser.newContext({ baseURL, viewport: BASE_SCREEN })
-  // WHY: a real file chooser cannot be answered from a test; it is handed one that answers with a long-named file.
+  // Why: a real file chooser cannot be answered from a test; it is handed one that answers with a long-named file.
   await context.addInitScript((given: { name: string; text: string }) => {
     const file = new File([given.text], given.name, { type: 'application/json' })
     const handle = {
@@ -127,7 +128,7 @@ async function openStubbed(baseURL: string | undefined): Promise<{ page: Page; c
   return { page, close: async () => context.close() }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function headerHeight(page: Page): Promise<number> {
   return page.evaluate(
     () => document.querySelector('[data-role="App Header"]')?.getBoundingClientRect().height ?? -1,
@@ -149,17 +150,19 @@ async function pressIcon(page: Page, icon: string): Promise<void> {
 /** @purity non-pure */
 async function openLongNamed(page: Page): Promise<void> {
   await pressIcon(page, OPEN_ENTRANCE)
-  await page.waitForTimeout(1_500)
+  await expect(page.locator(`[data-icon="${REPLACE_ENTRANCE}"]`)).toBeVisible({ timeout: 15_000 })
   await pressIcon(page, REPLACE_ENTRANCE)
-  await page.waitForTimeout(1_000)
-  const proceed = await page.$(`${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`)
-  if (proceed !== null) await proceed.click({ timeout: 3_000 })
-  await expect(page.locator('[data-role="Document Title"]').first()).toHaveText(LONG_TITLE, { timeout: 15_000 })
+  // Why: a question over unsaved edits may stand before the document is replaced, or none may.
+  const proceed = page.locator(`${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`)
+  const named = page.locator('[data-role="Opened File Name"]', { hasText: LONG_NAME })
+  await expect(proceed.or(named).first()).toBeVisible({ timeout: 15_000 })
+  if (await proceed.isVisible()) await proceed.click({ timeout: 3_000 })
+  await expect(page.locator('[data-role="Project Title"]').first()).toHaveText(LONG_TITLE, { timeout: 15_000 })
   await expect(page.locator('[data-role="Opened File Name"]')).toHaveText(LONG_NAME, { timeout: 15_000 })
-  await page.waitForTimeout(500)
+  await afterPaint(page)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function measure(page: Page): Promise<Measured> {
   return page.evaluate(() => {
     const one = (role: string): Element => {
@@ -184,8 +187,8 @@ async function measure(page: Page): Promise<Measured> {
     return {
       header: box('App Header'),
       divider: box('Branding Divider'),
-      ground: box('Document Title Ground'),
-      title: box('Document Title'),
+      ground: box('Project Title Ground'),
+      title: box('Project Title'),
       status: box('File Status'),
       name,
       savedAt,
@@ -224,7 +227,7 @@ test('CR-650 HS-8 HS-9 HS-10 BR-7: a long title and a long file name share the h
       'HS-8: the App Header height equals its height with the two-line box not drawn',
     ).toBeCloseTo(seen.header.bottom - seen.header.top, 1)
 
-    // WHY: the band's own frame line is not the band; the divider runs between its inner edges.
+    // Why: the band's own frame line is not the band; the divider runs between its inner edges.
     expect(seen.divider.right - seen.divider.left, 'BR-7: the divider is S-492 px wide').toBeCloseTo(S_492, 1)
     expect(seen.divider.top, 'BR-7: the divider reaches the top of the band').toBeLessThanOrEqual(
       seen.header.top + seen.headerBorderTop + SUBPIXEL,

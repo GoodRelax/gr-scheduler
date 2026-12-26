@@ -19,7 +19,11 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-const THEME: ScreenTheme = { preference: 'light', hue: Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? '')) }
+const THEME_HUE_NAME = bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/'/g, '')
+const THEME_HUE = Number(
+  bare(specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === THEME_HUE_NAME)?.by['色相'] ?? ''),
+)
+const THEME: ScreenTheme = { preference: 'light', hue: THEME_HUE }
 const HEADER_PX = 37
 const U_25 = bare(rowOf('T-103', 'U-25').by['確定名（英）'] ?? '')
 const DOCUMENT_TITLE_TASK_GROUP = 'U-27'
@@ -54,7 +58,7 @@ const PANEL = {
 
 const VIEW = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: 'A plan',
     openedFileName: null,
@@ -80,7 +84,7 @@ interface Wired {
   readonly pressHost: (target: FakeElement) => void
 }
 
-// WHY: the shared fake host has neither activeElement nor addEventListener; a press on the
+// Why: the shared fake host has neither activeElement nor addEventListener; a press on the
 // host and the focus question both need them, so this stage lends the two.
 function wired(): Wired {
   const built = stage({ [ROLE.appHeader]: HEADER_PX })
@@ -135,6 +139,7 @@ function focusIn(built: Stage, control: FakeElement): void {
   raise(built, control, 'focusin')
 }
 
+// Spec: IN-5a, IF-9, PR-1
 describe('DFC-545 / IN-5a, IF-9 -- a focused choice or checkbox is not an unsettled text entry', () => {
   it('IF-9: focusing the text field of PR-1 opens an edit (the stage reaches the seam)', () => {
     const { built, surface } = wired()
@@ -159,13 +164,14 @@ describe('DFC-545 / IN-5a, IF-9 -- a focused choice or checkbox is not an unsett
     const text = controlOf(built, TEXT_ROW)
     focusIn(built, text)
     expect(textEntryStandsOpen(surface)).toBe(true)
-    // STEP: the focus leaves the text field and lands on the choice field
+    // Step: the focus leaves the text field and lands on the choice field
     raise(built, text, 'focusout')
     focusIn(built, controlOf(built, CHOICE_ROW))
     expect(textEntryStandsOpen(surface)).toBe(false)
   })
 })
 
+// Spec: IF-9, SK-19, WS-2
 describe('DFC-545 / IF-9, SK-19, WS-2 -- the document title field ends its edit when it loses the focus', () => {
   it(`IF-9: the ${DOCUMENT_TITLE_TASK_GROUP} field opened by a focus request tells ended on focusout`, () => {
     const { built, surface, focusField } = wired()
@@ -177,6 +183,7 @@ describe('DFC-545 / IF-9, SK-19, WS-2 -- the document title field ends its edit 
   })
 })
 
+// Spec: IN-6, WS-2
 describe('DFC-545 / IN-6, WS-2 -- a press outside ends the edit on a host that raises no focusout', () => {
   it('IN-6: a pointerdown outside the held text field ends its edit with no focusout', () => {
     const { built, surface, pressHost } = wired()

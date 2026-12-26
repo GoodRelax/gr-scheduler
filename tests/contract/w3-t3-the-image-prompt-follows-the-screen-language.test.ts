@@ -1,6 +1,6 @@
 // W3 tester 3: FR-068 -- the copied image-to-data prompt is built from the screen language's manuscript at the moment of the copy.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,18 +13,18 @@ afterEach(restoreAnimationFrames)
 
 const SOURCE = join(process.cwd(), 'docs', 'spec', '_source')
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'),
 )
 
-const CLAUSE_SCREEN_LANGUAGE = '⭐ プロンプトは、コピーした瞬間の画面の言語（`FR-038` の `S-99`、`screenLanguage`）の原稿から作ること（MUST）'
+const CLAUSE_SCREEN_LANGUAGE = '`GRS` は、コピーした瞬間の画面の言語（`FR-038` の `S-99`、`screenLanguage`）の原稿から、プロンプトを作ること。'
 
 const COPY_PROMPT = 'IC-115'
 const CHOOSE_SCREEN_LANGUAGE = 'IC-21'
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
-// WHY: the manuscript's first line is its own role line; its longest plain line tells the language apart.
+// Why: the manuscript's first line is its own role line; its longest plain line tells the language apart.
 function markerLineOf(language: DisplayLanguage): string {
-  const lines = readFileSync(join(SOURCE, `image-to-grs-json-prompt.${language}.md`), 'utf8')
+  const lines = readRepoFile(join(SOURCE, `image-to-grs-json-prompt.${language}.md`), 'utf8')
     .replace(/\r\n/g, '\n')
     .split('\n')
     .slice(1)
@@ -50,6 +50,7 @@ describe('W3-T3 -- the manuscript still says what these cases read', () => {
 })
 
 describe('FR-068 -- the prompt follows the screen language', () => {
+  // Spec: IMPS-1078
   it.each(LANGUAGES)(`"${CLAUSE_SCREEN_LANGUAGE}" -- a screen in %s copies that manuscript`, async (language) => {
     const stage = exportStage(templateDocument(), SMALL_SCREEN, language)
     await stage.take(COPY_PROMPT)

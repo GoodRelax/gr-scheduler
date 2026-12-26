@@ -1,4 +1,4 @@
-// Contract test: SV-2 and SV-5 against the Search Panel word field under IME composition (DFC-3302).
+// Contract test: SV-2 and SV-5 against the Search Window word field under IME composition (DFC-3302).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   searchPanelPainter,
@@ -29,13 +29,14 @@ import { FakeElement, stage, type FakeEvent, type Stage } from '../fixtures/fake
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
+) as { readonly scheduleData: Loose }
+const { statusDate: _statusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
-  project: { ...(TEMPLATE.schedule['project'] as Loose), statusDate: null },
-} as unknown as Schedule
+  ...TEMPLATE.scheduleData,
+  project: TEMPLATE_PROJECT,
+} as unknown as ScheduleData
 
-// WHY: the fake element has no parentElement, which the painter's filter listener climbs; a browser answers the parent node.
+// Why: the fake element has no parentElement, which the painter's filter listener climbs; a browser answers the parent node.
 Object.defineProperty(FakeElement.prototype, 'parentElement', {
   get(this: FakeElement): FakeElement | null {
     return this.parentNode
@@ -43,11 +44,11 @@ Object.defineProperty(FakeElement.prototype, 'parentElement', {
 })
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 const SHOWN: ScreenSession = advanceScreenSession(emptyScreenSession, { type: 'searchEntryPressed' } as unknown as SessionEvent)
   .state
 
-// WHY: "dezain" typed on a Japanese IME ends as these characters; the in-between strings are what the IME puts in the field.
+// Why: "dezain" typed on a Japanese IME ends as these characters; the in-between strings are what the IME puts in the field.
 const COMPOSING_STEPS = ['d', 'で', 'でz', 'でza', 'でざ', 'でざi', 'でざい', 'でざいn', 'でざいん'] as const
 const COMMITTED = 'デザイン'
 
@@ -59,7 +60,7 @@ interface Wired {
   readonly readWord: () => string | null
 }
 
-// WHY: events are delivered the way the browser does -- to every listener the unit registered on the layer for that type.
+// Why: events are delivered the way the browser does -- to every listener the unit registered on the layer for that type.
 function fire(built: Stage, layer: FakeElement, type: string, target: FakeElement, extra: Record<string, unknown> = {}): void {
   const event = { type, target, currentTarget: layer, defaultPrevented: false, ...extra } as unknown as FakeEvent
   for (const registration of built.world.registrations) {
@@ -73,7 +74,7 @@ const wordFieldOf = (layer: FakeElement): FakeElement => {
   return field
 }
 
-// WHY: the unit alone -- typedWordWatch on a layer that holds the real word field (wordFieldElement).
+// Why: the unit alone -- typedWordWatch on a layer that holds the real word field (wordFieldElement).
 function watchedField(): Wired {
   const built = stage()
   const layer = built.host.createElement('div') as unknown as FakeElement
@@ -82,10 +83,10 @@ function watchedField(): Wired {
   const watch = typedWordWatch(layer as unknown as HTMLElement, () => {
     typed += 1
   })
-  return { built, layer, wordFieldIn: () => wordFieldOf(layer), typedCount: () => typed, readWord: watch.read }
+  return { built, layer, wordFieldIn: () => wordFieldOf(layer), typedCount: () => typed, readWord: watch.takeTypedWord }
 }
 
-// WHY: the painter -- the field comes from a drawn Search Panel, as in the app.
+// Why: the painter -- the field comes from a drawn Search Window, as in the app.
 function paintedField(): Wired & { readonly draw: (word: string) => void } {
   const built = stage()
   const layer = built.host.createElement('div') as unknown as FakeElement
@@ -97,7 +98,7 @@ function paintedField(): Wired & { readonly draw: (word: string) => void } {
   })
   const draw = (word: string): void => painter.draw(viewOf(word), true, () => new Map<string, HTMLElement>())
   draw('')
-  return { built, layer, wordFieldIn: () => wordFieldOf(layer), typedCount: () => typed, readWord: painter.readWord, draw }
+  return { built, layer, wordFieldIn: () => wordFieldOf(layer), typedCount: () => typed, readWord: painter.takeWord, draw }
 }
 
 function composeAll(wired: Wired, field: FakeElement): void {
@@ -105,7 +106,7 @@ function composeAll(wired: Wired, field: FakeElement): void {
   for (const text of COMPOSING_STEPS) {
     field.value = text
     fire(wired.built, wired.layer, 'input', field, { isComposing: true })
-    // WHY: SV-2 -- the very same node is still the word field, with the composed text in it.
+    // Spec: SV-2
     expect(wired.wordFieldIn()).toBe(field)
     expect(field.value).toBe(text)
   }
@@ -113,7 +114,7 @@ function composeAll(wired: Wired, field: FakeElement): void {
 
 describe.each([
   ['typedWordWatch on a word field', watchedField],
-  ['searchPanelPainter on a drawn Search Panel', paintedField],
+  ['searchPanelPainter on a drawn Search Window', paintedField],
 ] as const)('DFC-3302 SV-2 -- IME composition in the word field (%s)', (_name, build) => {
   it('SV-2: during composition the field stays the same node, keeps the composed text, and no word is sent', () => {
     const wired = build()

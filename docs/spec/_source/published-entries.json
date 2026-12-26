@@ -1,11 +1,11 @@
 {
- "$schema": "./published-entries.schema.json",
+ "$schema": "../../development-rules/manuscript-schemas/published-entries.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "Table T-064 (the published interface of every component) of Chapter 5.3 of docs/spec/05-07-design.md: the names each component's public entry publishes, and what each one is for (CR-581).",
   "Generated FROM this file: _assets/tbl-published-entries.md (published_entries_json_to_md.py), and the purpose column of docs/review/public-entry-index.md (tools/generate_public_entry_index.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
-  "Validated by _source/published-entries.schema.json. The generator also refuses a row id or a component written twice, a member name written twice in one row, an empty line, a line holding a line-break tag, and a text piece that would read as a published name.",
+  "Validated by docs/development-rules/manuscript-schemas/published-entries.schema.json. The generator also refuses a row id or a component written twice, a member name written twice in one row, an empty line, a line holding a line-break tag, and a text piece that would read as a published name.",
   "ONE STRING IS ONE PRINTED LINE. A MEMBER is `name`; its `note` lines are printed inside one pair of full-width parentheses right after the name, and its `after` lines (the reason it was published) follow the closing parenthesis on a line of their own -- except an `after` that opens with a lone full stop, which stays on the parenthesis. A TEXT piece publishes no name (check 26b skips it). Write one sentence per line: the generator puts the line breaks in, and the parentheses around a note are never written here.",
   "Every member after the first starts a new printed line that opens with the full-width slash, so a line that does not open with one continues the member above it.",
   "The rules about this table are NOT here -- Chapter 5.3 of docs/spec/05-07-design.md holds them. Check 26b holds every member against the export of its entry, both ways."
@@ -31,7 +31,7 @@
    "component": "Schedule",
    "members": [
     {
-     "name": "Schedule",
+     "name": "ScheduleData",
      "note": {
       "ja": [
        "型。",
@@ -62,6 +62,50 @@
       "ja": [
        "`uid` で引く。",
        "`FR-022` の照合が使う"
+      ]
+     }
+    },
+    {
+     "name": "nextIssuedUid",
+     "note": {
+      "ja": [
+       "次に発行する `uid`（`highestIssuedUid` に 1 を足した数）。",
+       "作る操作と、作られる物を先に名指す入力の翻訳が同じ数を読むために公開した"
+      ]
+     }
+    },
+    {
+     "name": "taskGroupDepthOf",
+     "note": {
+      "ja": [
+       "タスクグループの深さ（最上位が 1）。",
+       "親が循環していても、タスクグループの数より 1 回多く辿ったところで止まる"
+      ]
+     }
+    },
+    {
+     "name": "taskGroupRankById",
+     "note": {
+      "ja": [
+       "タスクグループの木の順で数えた順位（`IV-19`・`AT-55`）。",
+       "入力の翻訳と最初の行の読み取りが不変条件と同じ順を読むために公開した"
+      ]
+     }
+    },
+    {
+     "name": "wbsNestingOf",
+     "note": {
+      "ja": [
+       "タスクの WBS の木の深さと親の循環（`IV-4`）。",
+       "インポートの深さの上限（`IMPS-931`）が同じ木を読むために公開した"
+      ]
+     }
+    },
+    {
+     "name": "isoDurationTextOfMinutes",
+     "note": {
+      "ja": [
+       "働く分の長さを期間の字にする（`EX-9`）"
       ]
      }
     },
@@ -103,9 +147,9 @@
      "name": "progressMarkerOf",
      "note": {
       "ja": [
-       "進捗マーカーの値を 1 つ求める（`FR-013` の 表 T-021、遅延診断の行を受ければ `FR-133` の 表 T-315 の優先順）。",
-       "日程表の描き手（`05-07-design.md` の 表 T-069 の `RV-5`）と検索の表（`FR-151` の 表 T-331 の `SQ-5`）が同じ 1 本を読む",
-       "—— ⛔ 優先の順をコピーして持たせてはならない（MUST NOT） —— コピーすれば、表の値と日程表のマーカーが食い違う",
+       "進捗ステータスマークの値を 1 つ求める（`FR-013` の 表 T-021、遅延診断の行を受ければ `FR-133` の 表 T-315 の優先順）。",
+       "スケジュールキャンバスの描き手（`05-07-design.md` の 表 T-069 の `RV-5`）と検索の表（`FR-151` の 表 T-331 の `SQ-5`）が同じ 1 本を読む",
+       "—— ⛔ 優先の順をコピーして持たせてはならない（MUST NOT） —— コピーすれば、表の値とタスクグループレーンズのマーカーが食い違う",
        "呼び方: `Task`、基準日（`CalendarDay`、無いこともある）、遅延診断を出しているあいだのそのタスクの 表 T-315 の行（`DG-1` 〜 `DG-3`、無いこともある）の順に渡し、答えは 表 T-021 か 表 T-315 の行 ID（`PM-1a`・`PM-1`・`PM-2`・`PM-3`・`PM-4`・`DG-1`・`DG-2`・`DG-3`）の 1 つ"
       ]
      }
@@ -131,9 +175,9 @@
      "name": "diagnosedMarkerRowsOf",
      "note": {
       "ja": [
-       "遅延診断を出しているあいだ日程表に描く 表 T-315 の行（`DG-1` 〜 `DG-3`）を、`Task.uid` ごとに求める（`FR-133`）。",
+       "遅延診断を出しているあいだタスクグループレーンズに描く 表 T-315 の行（`DG-1` 〜 `DG-3`）を、`Task.uid` ごとに求める（`FR-133`）。",
        "レポートのマーカーの状態（表 T-317 の `DX-8`）から、予定の開始が基準日より後で未着手の `Task` の `DG-1`・`DG-2` を外し、ボトルネック経路に在れば `DG-3` にする —— `DX-8` 自身は変えない。",
-       "日程表の描き手と検索の表（`FR-151` の 表 T-331 の `SQ-5`）とマーカーの押下（表 T-346 の `RW-19`）が同じ 1 本を読むために公開した。",
+       "スケジュールキャンバスの描き手と検索の表（`FR-151` の 表 T-331 の `SQ-5`）とマーカーの押下（表 T-346 の `RW-19`）が同じ 1 本を読むために公開した。",
        "呼び方: `diagnoseDelay` の答えと、診断した `Schedule` の順に渡す。",
        "`DG-4` は入れない —— 表 T-021 の `PM-4` として描く"
       ]
@@ -162,7 +206,7 @@
      "note": {
       "ja": [
        "遅延診断レポートを Markdown の文字列 1 つにする（表 T-346 の `RW-6`）。",
-       "コピーする入口（`IC-108`）と書き出す入口（`IC-140`）が同じ文字列を使う（CR-617 の決定 5）"
+       "コピーする入口（`IC-108`）とエクスポートする入口（`IC-140`）が同じ文字列を使う（CR-617 の決定 5）"
       ]
      }
     },
@@ -221,7 +265,7 @@
      "name": "proposeDelayFixes",
      "note": {
       "ja": [
-       "遅延診断の指摘（表 T-317 の `DX-3`）ごとに、表 T-373 の修正のしかたで修正案の行を作る（`FR-155`）。",
+       "遅延診断の指摘（表 T-317 の `DX-3`）ごとに、表 T-373 の修正方法で修正案の行を作る（`FR-155`）。",
        "機械の行を表 T-373 の結びの順で当て終えた姿で作り、連鎖の行を元の行の下に足す。",
        "人が触れた行のチェック・択・日付（表 T-346 の `RW-16`）を保つ"
       ]
@@ -231,7 +275,7 @@
      "name": "delayFixCommands",
      "note": {
       "ja": [
-       "チェックの入った修正案の行から、1 つの束として発行する命令の列を作る（`FR-155`、表 T-027 の `UN-21`）"
+       "チェックの入った修正案の行から、1 つのバッチとして発行する命令の列を作る（`FR-155`、表 T-027 の `UN-21`）"
       ]
      }
     },
@@ -247,7 +291,7 @@
      "name": "delayFixLogRowsOf",
      "note": {
       "ja": [
-       "発行した束の行から、修正の記録の行（表 T-317 の `DX-12`）を作る"
+       "発行したバッチの行から、修正の記録の行（表 T-317 の `DX-12`）を作る"
       ]
      }
     },
@@ -255,12 +299,12 @@
      "name": "DELAY_FIX_KINDS",
      "note": {
       "ja": [
-       "表 T-373 の修正のしかたを、表 T-374 の既定の並びの順に並べたもの"
+       "表 T-373 の修正方法を、表 T-374 の既定の並びの順に並べたもの"
       ]
      }
     },
     {
-     "name": "DelayFixRow",
+     "name": "FixProposalRow",
      "note": {
       "ja": [
        "型。",
@@ -269,7 +313,7 @@
      }
     },
     {
-     "name": "DelayFixLogRow",
+     "name": "FixLogRow",
      "note": {
       "ja": [
        "型。",
@@ -283,7 +327,7 @@
       "ja": [
        "型。",
        "人が修正案の 1 行に入れたチェック・選んだ択・書き換えた日付（表 T-346 の `RW-16`）。",
-       "欄: `key`（修正案の行の鍵 —— `DelayFixRow` の `key`）・`checked`（チェック、無しは行の既定）・`choice`（選んだ択の鍵 —— その行の `choices` の 1 つの `key`、無しは選ばない）・`date`（書き換えた日付 yyyy-mm-dd、無しは書き換えない）。",
+       "欄: `key`（修正案の行の鍵 —— `FixProposalRow` の `key`）・`checked`（チェック、無しは行の既定）・`choice`（選んだ択の鍵 —— その行の `choices` の 1 つの `key`、無しは選ばない）・`date`（書き換えた日付 yyyy-mm-dd、無しは書き換えない）。",
        "択が 1 つの選ぶの行では、`checked` が真なら `choice` が無くてもその択を採る（表 T-374 の `FM-1`）。",
        "4 つの欄はどれも持ち、無しは `null` である"
       ]
@@ -294,7 +338,7 @@
      "note": {
       "ja": [
        "型。",
-       "直しの束に入る命令（表 T-108 の `CM-3` ・ `CM-11` ・ `CM-13` ・ `CM-37` ・ `CM-93` と同じ形）"
+       "直しのバッチに入る命令（表 T-108 の `CM-104` ・ `CM-105` ・ `CM-13` ・ `CM-37` ・ `CM-93` と同じ形）"
       ]
      }
     },
@@ -303,7 +347,7 @@
      "note": {
       "ja": [
        "型。",
-       "修正のしかたが「選ぶ」の行の択 1 つ（表 T-373）"
+       "修正方法が「選ぶ」の行の択 1 つ（表 T-373）"
       ]
      }
     },
@@ -321,7 +365,7 @@
      "note": {
       "ja": [
        "型。",
-       "表 T-373 の修正のしかた（`FM-3`）"
+       "表 T-373 の修正方法（`FM-3`）"
       ]
      }
     },
@@ -353,7 +397,7 @@
      "name": "delayFixLogRowsInOrder",
      "note": {
       "ja": [
-       "修正の記録の行を 表 T-374 の既定の並び（直した日時の新しい順 → 束の中の順）にする"
+       "修正の記録の行を 表 T-374 の既定の並び（直した日時の新しい順 → バッチの中の順）にする"
       ]
      }
     },
@@ -412,7 +456,7 @@
      "note": {
       "ja": [
        "型。",
-       "`DelayFixMarkdown` の 1 節 —— 見出し・フィルタの条件・欄・行（表 T-346 の `RW-6`）。",
+       "`DelayFixMarkdown` の 1 節 —— 見出し・フィルターの条件・欄・行（表 T-346 の `RW-6`）。",
        "`ScreenRenderer` が節を組む"
       ]
      }
@@ -457,7 +501,7 @@
      "note": {
       "ja": [
        "2 つの日付のあいだの**暦日**数。",
-       "表 T-012a の `FD-6` がフェードの単位として定め、`IV-12` が同じ数え方に従う"
+       "表 T-012a の `FD-6` がスロープの単位として定め、`IV-12` が同じ数え方に従う"
       ]
      }
     },
@@ -544,7 +588,7 @@
      "note": {
       "ja": [
        "例外日が繰り返しの無いものか。",
-       "述語は `_assets/fig-erd-detail.md` の `AT-82` が持ち、取り込み（`UF-36`）・書き出し（`EX-13`）・非稼働日の塗り（`OD-1`）がこれを読む"
+       "述語は `_assets/fig-erd-detail.md` の `AT-82` が持ち、インポート（`UF-36`）・エクスポート（`EX-13`）・非稼働日の塗り（`OD-1`）がこれを読む"
       ]
      }
     },
@@ -553,7 +597,7 @@
      "note": {
       "ja": [
        "日次の繰り返しの種別 `1`（`AT-82`）。",
-       "`GRS` が足す例外日の種別であり（`WC-6`）、書き出し（`EX-13`）がこれで形を選ぶ"
+       "`GRS` が足す例外日の種別であり（`WC-6`）、エクスポート（`EX-13`）がこれで形を選ぶ"
       ]
      }
     },
@@ -617,7 +661,7 @@
      "name": "edgeInstantOf",
      "note": {
       "ja": [
-       "日程表に描く端（予定バー・実績バーの左右の端、期限、変更前の予定の輪郭の左右の端）が時間軸に立つ瞬間（分）。",
+       "タスクグループレーンズに描く端（予定バー・実績バーの左右の端、期限、変更前の予定の輪郭の左右の端）が時間軸に立つ瞬間（分）。",
        "時刻を表示するときは、日時の字をその側で読んだ瞬間（`FR-158`）。",
        "表示しないときは丸 1 日の列で、開始の側はその日の始まり、終了の側は `finishSideDayFrom` の日の翌暦日の始まり —— `00:00` の終わりは前の日を閉じる（`FR-054`、`05-07-design.md` の 表 T-069 の `RV-1`・`RV-6`）。",
        "配置（`ScheduleLayout`）と変更前の予定の輪郭（`ScheduleGeometry`、表 T-339 の `BL-2`）が同じ 1 本を読むために公開した —— 端の規則を 2 か所に持たない。",
@@ -631,7 +675,7 @@
      "note": {
       "ja": [
        "瞬間が落ちる日（開始の側の読み）。",
-       "`Dual Cursor` とガイドカーソルの札が、線の立つ瞬間の日付を書くために読む（`FR-158` の 表 T-375 の `TX-6`）"
+       "`Dual Cursor` とガイドカーソルのラベルが、線の立つ瞬間の日付を書くために読む（`FR-158` の 表 T-375 の `TX-6`）"
       ]
      }
     },
@@ -659,14 +703,6 @@
       "ja": [
        "日を日付の字面に戻す。",
        "日を表す鍵の字であり、列へ書く字は側ごとの関数が作る（`UF-170`）"
-      ]
-     }
-    },
-    {
-     "name": "blankTaskVisual",
-     "note": {
-      "ja": [
-       "`taskUid` のほかがすべて `null` の `TaskVisual`（表 T-220 の `IV-23`）"
       ]
      }
     },
@@ -881,6 +917,26 @@
      }
     },
     {
+     "name": "workingDayWalkerOf",
+     "note": {
+      "ja": [
+       "稼働日を数えて日付を進める答え（`lastDayForLength` と `dateFromWorkingDays` と同じ答え）を、暦の索引を 1 度だけ作ってくり返し答える数え手。",
+       "1 回の割り付け（表 T-068）か 1 回の `ScheduleGeometry` を作る計算のあいだだけ呼び手が持ち、次の計算へ持ち越さない（`01-04-requirements.md` の 表 T-743 の `IMPS-2081`）。",
+       "割り付けと形の計算が、開始日ごとと進めるごとに暦の索引を作り直さないために公開した。",
+       "呼び方: 暦（`WorkingCalendar` —— `workingCalendarOf` の答え）1 つを渡す"
+      ]
+     }
+    },
+    {
+     "name": "WorkingDayWalker",
+     "note": {
+      "ja": [
+       "型。",
+       "`workingDayWalkerOf` の答え"
+      ]
+     }
+    },
+    {
      "name": "isPlanReversed",
      "note": {
       "ja": [
@@ -959,7 +1015,7 @@
      "name": "viewWallReader",
      "note": {
       "ja": [
-       "日程データの壁時計の分を、見せる基準（`S-574`）の壁時計の分へ換える読み手。",
+       "スケジュールデータの壁時計の分を、見せる基準（`S-574`）の壁時計の分へ換える読み手。",
        "同じ鍵なら換えず、時計は最初に換えるときに作る（`FR-156`）"
       ]
      }
@@ -989,7 +1045,7 @@
       "ja": [
        "終わりが始まりより前の実績の長さ（分、`FR-011` の数え方）。",
        "そうでなければ無い。",
-       "`05-07-design.md` の 表 T-220 の `IV-21` を、不変条件の判じと取り込みの判じが同じ 1 本で読む"
+       "`05-07-design.md` の 表 T-220 の `IV-21` を、不変条件の判じとインポートの判じが同じ 1 本で読む"
       ]
      }
     },
@@ -1007,7 +1063,7 @@
      "note": {
       "ja": [
        "予定の長さの分数。",
-       "数え方は `_assets/fig-erd-detail.md` の `DV-8` が持ち（両端の日を含めた稼働日の数 × 1 稼働日の分数、マイルストーンは 0）、書き出し（`UF-36`）と日付の編集（`UF-74`）の 2 か所がこれを読む"
+       "数え方は `_assets/fig-erd-detail.md` の `DV-8` が持ち（両端の日を含めた稼働日の数 × 1 稼働日の分数、マイルストーンは 0）、エクスポート（`UF-36`）と日付の編集（`UF-74`）の 2 か所がこれを読む"
       ]
      }
     },
@@ -1016,7 +1072,7 @@
      "note": {
       "ja": [
        "`actualStart` と長さから実績の最後の日を置く。",
-       "`FR-011` の、`stop` を持たない取り込みと以前の版の読み"
+       "`FR-011` の、`stop` を持たないインポートと以前の版の読み"
       ]
      }
     },
@@ -1107,19 +1163,10 @@
      }
     },
     {
-     "name": "customColorOf",
-     "note": {
-      "ja": [
-       "カスタムカラーを明暗の 2 つの側に分ける。",
-       "`CV-2`"
-      ]
-     }
-    },
-    {
      "name": "customSideOf",
      "note": {
       "ja": [
-       "未定義の側を他方で埋めて、描く側の値を返す。",
+       "いま描いている明暗の側の値を返す（未定義の側は `CV-3` で読み込むときに導いてある）。",
        "`CV-3`"
       ]
      }
@@ -1134,12 +1181,20 @@
      }
     },
     {
-     "name": "TRANSPARENT",
+     "name": "withCompletedCustomColors",
      "note": {
       "ja": [
-       "透明の色の綴り（`_assets/tbl-settings.md` の `S-324`）。",
-       "色の列が透明を取るかの判じ・注記の命令・プロパティパネルの色の欄・描く所が同じ 1 つを読む。",
-       "`DomScreenSurface` は `Schedule` への辺を持たないので、色の欄の記述（`PI-37` の `ScreenView`）が運ぶ透明の名を読み、綴りを書かない"
+       "片側が未定義のカスタムカラーを、受けた所で `CV-3` で導いて埋める（導いた側に印を付ける）。",
+       "`CV-3`"
+      ]
+     }
+    },
+    {
+     "name": "hslOf",
+     "note": {
+      "ja": [
+       "`#rrggbb` を HSL で読む。",
+       "`CV-3` と `CV-10` が同じ 1 本を読む"
       ]
      }
     },
@@ -1157,7 +1212,7 @@
      "note": {
       "ja": [
        "語に当たるタスクとコメントボックスの行（`FR-151` の 表 T-330 の `SV-4`、表 T-331）。",
-       "検索パネルと `Agent API` の `readSearchRows` が読む"
+       "検索ウィンドウと `Agent API` の `readSearchRows` が読む"
       ]
      }
     },
@@ -1180,7 +1235,7 @@
      "after": {
       "ja": [
        "—— ⭐ **担当の欄の候補を `SV-4` と同じ比べ方で絞るために公開した**（表 T-225 の `AS-5`）。",
-       "⛔ **比べ方をコピーして持たせてはならない（MUST NOT）** —— コピーすれば検索パネルで見つかる人が担当の欄で見つからなくなる"
+       "⛔ **比べ方をコピーして持たせてはならない（MUST NOT）** —— コピーすれば検索ウィンドウで見つかる人が担当の欄で見つからなくなる"
       ]
      }
     },
@@ -1249,7 +1304,7 @@
      "name": "PRINTED_TIME_ZONE",
      "note": {
       "ja": [
-       "刷った空の文書が持つ日程データのタイムゾーン（表 T-342 の `BK-4`、表 T-376 の `ZN-47`）"
+       "刷った空の文書が持つスケジュールデータのタイムゾーン（表 T-342 の `BK-4`、表 T-376 の `ZN-47`）"
       ]
      }
     },
@@ -1276,7 +1331,7 @@
      "name": "viewRegionOf",
      "note": {
       "ja": [
-       "見せる基準の鍵（`S-574`、空か標準時の行の鍵でなければ日程データのタイムゾーン `AT-157`）"
+       "見せる基準の鍵（`S-574`、空か標準時の行の鍵でなければスケジュールデータのタイムゾーン `AT-157`）"
       ]
      }
     },
@@ -1284,7 +1339,7 @@
      "name": "viewWallOfDataWall",
      "note": {
       "ja": [
-       "日程データの壁時計の分を、見せる基準の壁時計の分へ（同じ鍵なら換算しない）"
+       "スケジュールデータの壁時計の分を、見せる基準の壁時計の分へ（同じ鍵なら換算しない）"
       ]
      }
     },
@@ -1292,7 +1347,7 @@
      "name": "dataWallOfViewWall",
      "note": {
       "ja": [
-       "見せる基準の壁時計の分を、日程データの壁時計の分へ"
+       "見せる基準の壁時計の分を、スケジュールデータの壁時計の分へ"
       ]
      }
     },
@@ -1310,6 +1365,231 @@
       "ja": [
        "型。",
        "この PC の 1 月 1 日と 7 月 1 日の UTC の差（分）"
+      ]
+     }
+    },
+    {
+     "name": "Color",
+     "note": {
+      "ja": [
+       "型。",
+       "色（表 T-056 の `ET-34`）—— `theme`・`palette`・`custom` の和"
+      ]
+     }
+    },
+    {
+     "name": "ColumnShape",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-058 の列の値の形（種類・選択肢・下限・上限・必須）"
+      ]
+     }
+    },
+    {
+     "name": "CommentBoxStyle",
+     "note": {
+      "ja": [
+       "型。",
+       "コメントボックスの見た目（表 T-056 の `ET-41`）"
+      ]
+     }
+    },
+    {
+     "name": "HighlightBoxStyle",
+     "note": {
+      "ja": [
+       "型。",
+       "ハイライトボックスの見た目（表 T-056 の `ET-40`）"
+      ]
+     }
+    },
+    {
+     "name": "ImportOrigin",
+     "note": {
+      "ja": [
+       "型。",
+       "インポートした元の記録（表 T-056 の `ET-12`）"
+      ]
+     }
+    },
+    {
+     "name": "LeaderTarget",
+     "note": {
+      "ja": [
+       "型。",
+       "コメントボックスの引出し線の先（表 T-056 の `ET-22`）"
+      ]
+     }
+    },
+    {
+     "name": "MspdiElement",
+     "note": {
+      "ja": [
+       "型。",
+       "GRS が実体として持たない MSPDI の要素まるごと（表 T-056 の `ET-15`）"
+      ]
+     }
+    },
+    {
+     "name": "MspdiValue",
+     "note": {
+      "ja": [
+       "型。",
+       "MSPDI の要素の値（表 T-056 の `ET-31`）"
+      ]
+     }
+    },
+    {
+     "name": "Paint",
+     "note": {
+      "ja": [
+       "型。",
+       "塗り（表 T-056 の `ET-36`）"
+      ]
+     }
+    },
+    {
+     "name": "Passthrough",
+     "note": {
+      "ja": [
+       "型。",
+       "1 つの実体の MSPDI の子要素のうち、GRS が使わないもの（表 T-056 の `ET-32`）"
+      ]
+     }
+    },
+    {
+     "name": "PredecessorLink",
+     "note": {
+      "ja": [
+       "型。",
+       "先行の依存の 1 本（表 T-056 の `ET-3`）"
+      ]
+     }
+    },
+    {
+     "name": "StandardUtcOffset",
+     "note": {
+      "ja": [
+       "型。",
+       "標準時の UTC の差（表 T-056 の `ET-30`、表 T-376）"
+      ]
+     }
+    },
+    {
+     "name": "StoredText",
+     "note": {
+      "ja": [
+       "型。",
+       "保存した日時の字 —— 無いときは `null` か `undefined`（`AT-28`・`AT-29`）"
+      ]
+     }
+    },
+    {
+     "name": "Stroke",
+     "note": {
+      "ja": [
+       "型。",
+       "線（表 T-056 の `ET-37`）"
+      ]
+     }
+    },
+    {
+     "name": "THEME_COLOR",
+     "note": {
+      "ja": [
+       "テーマの色（`{\"type\": \"theme\"}`、`AT-233`）—— 誰も選んでいない色であり、置き場の持つテーマの色で描く"
+      ]
+     }
+    },
+    {
+     "name": "TaskStyle",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクの見た目（表 T-056 の `ET-11`）"
+      ]
+     }
+    },
+    {
+     "name": "blankTaskStyle",
+     "note": {
+      "ja": [
+       "色も形も誰も選んでいない `Task` の見た目 —— テーマの塗りと線、1 px の線、その種の既定の形（`AT-100`・`AT-101`）"
+      ]
+     }
+    },
+    {
+     "name": "bySiblingIndex",
+     "note": {
+      "ja": [
+       "兄弟のタスクグループの並びの比べ方 —— `siblingIndex` の小さい順、持たないものは後ろに配列の順（`AT-55`）"
+      ]
+     }
+    },
+    {
+     "name": "dateTextOf",
+     "note": {
+      "ja": [
+       "暦の日を日付の字にする"
+      ]
+     }
+    },
+    {
+     "name": "isTaskGroupColor",
+     "note": {
+      "ja": [
+       "値がタスクグループの色（黒を除く色、表 T-056 の `ET-35`、表 T-017b の `CV-9`）か"
+      ]
+     }
+    },
+    {
+     "name": "projectOf",
+     "note": {
+      "ja": [
+       "スケジュールデータの `project` を読む"
+      ]
+     }
+    },
+    {
+     "name": "scheduleDataZoneKeyOf",
+     "note": {
+      "ja": [
+       "スケジュールデータのタイムゾーンの 表 T-376 の鍵（`AT-157`）"
+      ]
+     }
+    },
+    {
+     "name": "standardTimeZoneKeyOf",
+     "note": {
+      "ja": [
+       "標準時の UTC の差から 表 T-376 の標準時の行の鍵を引く"
+      ]
+     }
+    },
+    {
+     "name": "timeZoneKeyOf",
+     "note": {
+      "ja": [
+       "UTC の差と標準時か夏時間かから 表 T-376 の鍵を引く（`S-575`）"
+      ]
+     }
+    },
+    {
+     "name": "utcOffsetOfKey",
+     "note": {
+      "ja": [
+       "表 T-376 の標準時の行の鍵から UTC の差を引く。",
+       "標準時の行の鍵でなければ `null`"
+      ]
+     }
+    },
+    {
+     "name": "withPredecessorLinks",
+     "note": {
+      "ja": [
+       "`Task` の先行の依存の並びを差し替える。",
+       "並びが空になれば鍵を除く（`AT-42`）"
       ]
      }
     }
@@ -1330,12 +1610,12 @@
      }
     },
     {
-     "name": "TableViews",
+     "name": "TableWindows",
      "note": {
       "ja": [
        "型。",
-       "文書が持つ 3 つの表の見え方 —— `DocumentSettings` の `tableViews` の別名（`_assets/tbl-settings.md` の 表 T-203 の `S-560` 〜 `S-572`、列のフィルタと並べ替えの形は 表 T-372）。",
-       "`EditDocument` が `setTableView`（表 T-108 の `CM-92`）の値を文書の形へ移すために読む"
+       "文書が持つ 3 つの表の見え方 —— `DocumentSettings` の `tableViews` の別名（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`、列のフィルターと並べ替えの形は 表 T-372）。",
+       "`EditDocument` が `editTableWindow`（表 T-108 の `CM-112`）の値を文書の形へ移すために読む"
       ]
      }
     },
@@ -1383,6 +1663,190 @@
        "⭐ 公開したのは、`FR-039` が両端で巡らせることを禁じており、端を余りで数える側と段を進める側が同じ 1 本を読まねばならないからである"
       ]
      }
+    },
+    {
+     "name": "CanvasElementKey",
+     "note": {
+      "ja": [
+       "型。",
+       "`scheduleCanvasElements` の鍵の 1 つ（描く要素、表 T-201）"
+      ]
+     }
+    },
+    {
+     "name": "DisplayScaleRatio",
+     "note": {
+      "ja": [
+       "型。",
+       "`displayScaleRatio` の値"
+      ]
+     }
+    },
+    {
+     "name": "ResourceTableWindow",
+     "note": {
+      "ja": [
+       "型。",
+       "担当リストの表のウィンドウの見え方（表 T-372）"
+      ]
+     }
+    },
+    {
+     "name": "StoredTopEdge",
+     "note": {
+      "ja": [
+       "型。",
+       "`scrollPosition` の上の端（`topEdgeTaskGroupId` と `topEdgeTaskGroupOffsetPercent`）"
+      ]
+     }
+    },
+    {
+     "name": "StoredViewPlace",
+     "note": {
+      "ja": [
+       "型。",
+       "`scrollPosition` を、左の端の日と上の端のタスクグループの割合で読んだ値"
+      ]
+     }
+    },
+    {
+     "name": "TaskTableWindow",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクの表を持つウィンドウ（検索ウィンドウ・遅延診断レポート）の見え方（表 T-372）"
+      ]
+     }
+    },
+    {
+     "name": "automaticallyShownDepthOf",
+     "note": {
+      "ja": [
+       "`verticalZoom.automaticallyShownDepth` を読む"
+      ]
+     }
+    },
+    {
+     "name": "dayWidthPxOf",
+     "note": {
+      "ja": [
+       "`dayWidthPx` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "displayScaleRatioOf",
+     "note": {
+      "ja": [
+       "`displayScaleRatio` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "isCanvasElementVisible",
+     "note": {
+      "ja": [
+       "描く要素（`scheduleCanvasElements` の鍵の 1 つ）を描くか"
+      ]
+     }
+    },
+    {
+     "name": "isTimeOfDayVisibleOf",
+     "note": {
+      "ja": [
+       "`isTimeOfDayVisible` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "pinnedTaskGroupIdsOf",
+     "note": {
+      "ja": [
+       "`pinnedTaskGroupIds` を読む。",
+       "鍵が無ければ空"
+      ]
+     }
+    },
+    {
+     "name": "isThemeHue",
+     "note": {
+      "ja": [
+       "値がテーマ色相の名（`S-73`）か。",
+       "設定の検証とプロパティパネルの入力が同じ名の一覧を読むために公開した"
+      ]
+     }
+    },
+    {
+     "name": "scrollPositionOf",
+     "note": {
+      "ja": [
+       "左の端と上の端の値から `scrollPosition` を作る。",
+       "どちらかの端が無ければ `automatic`"
+      ]
+     }
+    },
+    {
+     "name": "storedTopEdgeOf",
+     "note": {
+      "ja": [
+       "上の端だけを `scrollPosition` の形にする（タスクグループだけを回すスクロール、`HF-15`）。",
+       "タスクグループが無ければ `null`"
+      ]
+     }
+    },
+    {
+     "name": "storedViewPlaceOf",
+     "note": {
+      "ja": [
+       "`scrollPosition` を、左の端の日と上の端のタスクグループの割合で読む（表 T-024a の `OP-10`）"
+      ]
+     }
+    },
+    {
+     "name": "taskGroupPanelWidthPxOf",
+     "note": {
+      "ja": [
+       "`taskGroupPanelWidthPx` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "taskPlacementDirectionOf",
+     "note": {
+      "ja": [
+       "`taskPlacementDirection` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "verticalZoomRatioOf",
+     "note": {
+      "ja": [
+       "`verticalZoom.ratio` を読む。",
+       "鍵が無ければ既定"
+      ]
+     }
+    },
+    {
+     "name": "withDayWidthPx",
+     "note": {
+      "ja": [
+       "`dayWidthPx` を書き換えた設定"
+      ]
+     }
+    },
+    {
+     "name": "withVerticalZoomRatio",
+     "note": {
+      "ja": [
+       "`verticalZoom.ratio` を書き換えた設定"
+      ]
+     }
     }
    ]
   },
@@ -1416,6 +1880,15 @@
        "表 T-035 の `AG-2`"
       ]
      }
+    },
+    {
+     "name": "Editor",
+     "note": {
+      "ja": [
+       "型。",
+       "書き込んだ者（表 T-056 の `ET-23`）—— 人か AI エージェントか"
+      ]
+     }
     }
    ]
   },
@@ -1445,6 +1918,15 @@
     },
     {
      "name": "nextStep"
+    },
+    {
+     "name": "stepCount",
+     "note": {
+      "ja": [
+       "元に戻せる段の数を答える。",
+       "⭐ `SingleHtmlShell` が元に戻せるかどうかを、履歴の中身を読まずに同じ 1 本で判じるために公開した"
+      ]
+     }
     }
    ]
   },
@@ -1462,7 +1944,40 @@
      }
     },
     {
-     "name": "layoutFromSchedule"
+     "name": "layoutFromSchedule",
+     "note": {
+      "ja": [
+       "`layoutInView(documentLayoutOf(…))` と同じ答え —— 表示位置に置いた割り付けを 1 度で求める呼び手のために残す"
+      ]
+     }
+    },
+    {
+     "name": "DocumentLayout",
+     "note": {
+      "ja": [
+       "型。",
+       "表示位置（`_assets/tbl-settings.md` の `S-77`・`S-78`）を読まずに割り付けた結果（表 T-068 の `LC-3`、`01-04-requirements.md` の 表 T-743 の `IMPS-2051`）。",
+       "⚠️ 中の割り付けは横と縦のスクロールの無い所（文書の座標）に立つので、画面の位置は `layoutInView` を通して読む"
+      ]
+     }
+    },
+    {
+     "name": "documentLayoutOf",
+     "note": {
+      "ja": [
+       "表示位置を読まずに文書を割り付ける。",
+       "`SingleHtmlShell` が、表示位置だけが変わったフレームで使い続けるために読む（表 T-071a の `CE-1`）"
+      ]
+     }
+    },
+    {
+     "name": "layoutInView",
+     "note": {
+      "ja": [
+       "`DocumentLayout` に表示位置を、横と縦の平行移動として当てる（`01-04-requirements.md` の 表 T-743 の `IMPS-2051`・`IMPS-2053`）。",
+       "ピン止めしたタスクグループは縦に動かさない"
+      ]
+     }
     },
     {
      "name": "dateAtX",
@@ -1479,7 +1994,7 @@
       "ja": [
        "タスクグループを割り付けずに、時間軸の対応だけを求める。",
        "`dateAtX` はこれを読める。",
-       "表 T-029a の `DC-3` の読み出しが、ポインタの下の日を求めるために読む"
+       "表 T-029a の `DC-3` の読み出しが、ポインターの下の日を求めるために読む"
       ]
      }
     },
@@ -1505,7 +2020,7 @@
      "name": "shownSpanOf",
      "note": {
       "ja": [
-       "`Task Group Area` の左端の位置と、右端の 1 px 手前の位置が指す 2 つの日を求める。",
+       "`Task Group Lanes` の左端の位置と、右端の 1 px 手前の位置が指す 2 つの日を求める。",
        "`FR-055` の 表 T-367 の `FX-6`・`FX-7`"
       ]
      }
@@ -1545,6 +2060,15 @@
      }
     },
     {
+     "name": "charUnits",
+     "note": {
+      "ja": [
+       "1 字の単位数（`FR-093` の全角 2・半角 1、境は U+0100）。",
+       "⭐ 名前の欄の切り詰め（`ScreenRenderer`）と吹き出しの折り返し（`ScheduleGeometry`）が同じ境で数えるので、1 本を公開した"
+      ]
+     }
+    },
+    {
      "name": "labelUnits",
      "note": {
       "ja": [
@@ -1557,7 +2081,7 @@
      "name": "labelWidth",
      "note": {
       "ja": [
-       "`FR-093` の概算の幅（単位数 × 字の大きさ × `S-30`）。",
+       "`FR-093` の概算の幅（半角の字の数 × 字の大きさ × `S-30` ＋ 全角の字の数 × 字の大きさ × `S-650`）（タスクグループパネルのタスクグループ名には、`FR-085` の `IMPS-1967` のとおり、2 つの係数に `S-652`・`S-653` を渡す）。",
        "⭐ 目盛ラベルを帯の左端へ寄せてよいかを、表 T-221 の `LF-19` がこの幅で判じる（概算なので、描いた字を測らない）"
       ]
      }
@@ -1572,12 +2096,22 @@
      }
     },
     {
-     "name": "keptInViewByTreeState",
+     "name": "keptInViewByShowMode",
      "note": {
       "ja": [
-       "`expanded` と `temporarilyExpanded` が倍率によらず描かせるタスクグループ。",
+       "`showMode` が `shown` のタスクグループと、そこへ下る道が、深さによらず描かせるタスクグループ。",
        "`FR-018` の 表 T-329 の `TD-6`・`TD-7`。",
        "入口の構えとタスクグループパネルが、描かれていない子を数えるために読む"
+      ]
+     }
+    },
+    {
+     "name": "allOneLevelPressOf",
+     "note": {
+      "ja": [
+       "頭の「すべて 1 階層展開」と「すべて 1 階層折りたたみ」の押し（表 T-015 の `HR-9`・`HR-10`）が選ぶタスクグループと、押しの前後で折りたたまれているタスクグループの数が変わるか（表 T-051 の `HF-22`・`HF-23`、`IMPS-1980`）を返す。",
+       "選ぶ物は、ピン止めを数えない木で決める（`HR-9` の 2 文目）。",
+       "タスクグループパネルの濃さと押しの訳（`InputCommandTranslator`）が同じ 1 本を読むために公開した"
       ]
      }
     },
@@ -1602,7 +2136,7 @@
       "ja": [
        "—— ⭐ **2 つとも 表 T-051 の `HF-14` のために公開した**。",
        "同行の定めにより、タスクグループを立てる側が、立てる前に落ちるかどうかを問えなければならない。",
-       "⛔ **式をコピーして持たせてはならない（MUST NOT）** —— **同じ式が 2 か所にあれば、片方だけが直されて必ず離れる**（1.9）。"
+       "⛔ **式をコピーして持たせてはならない（MUST NOT）** —— **同じ式が 2 か所にあれば、片方だけが直されて必ず離れる**（1.12）。"
       ]
      }
     },
@@ -1619,6 +2153,37 @@
        "—— ⭐ **`FR-016` が本行に置くことを MUST で定めるために公開した**。",
        "**縦軸は `zoomY` に対して線形ではないので**（理由は同要求）、**呼ぶ側は倍率から位置を算で求められない**。",
        "⛔ Adapter に自前の割付けをさせないことは、表 T-070 の `MN-6` が既に定めている"
+      ]
+     }
+    },
+    {
+     "name": "taskGroupIdsAtZoomY",
+     "note": {
+      "ja": [
+       "その倍率で描くタスクグループの ID を、描く順（表 T-068 の `LC-9` の木の順）に並べた列。",
+       "`S-126` が空で、`mayReachStackSafetyCap` が偽のとき、本メンバは `Task` を積まずに、描くタスクグループの選び（`LC-1`・`LC-2`）だけを通して求める。",
+       "`S-126` が空でないとき（`FR-098`）か、`mayReachStackSafetyCap` が真のとき（表 T-014 の `ST-7`）、本メンバは `taskGroupPlacesAtZoomY` と同じ割り付けで求める —— ピン止めがあるときと `ST-7` に達しうるときは、`Task` を積まないと描く列が決まらない"
+      ]
+     },
+     "after": {
+      "ja": [
+       "—— ⭐ **縦のズームの深さの探り（`FR-018`）が、深さを 1 段試すたびに文書全体を割り付け直さないために公開した**（`NFR-002`）。",
+       "⛔ 答えは、同じ文書・設定・画面の区画（`regions`）・倍率で問うた `taskGroupPlacesAtZoomY` の答えのタスクグループの ID の並びと同じでなければならない（MUST） —— 描くタスクグループの選びを `src/` の 2 か所に置かない（1.12）"
+      ]
+     }
+    },
+    {
+     "name": "mayReachStackSafetyCap",
+     "note": {
+      "ja": [
+       "1 つのタスクグループに載る `Task` の数が `S-89` を超えるか。",
+       "段数は `Task` の数を超えないので、偽なら段数は安全弁（表 T-014 の `ST-7`）に達しない。",
+       "真は「達するかもしれない」であり、達したことを言わない —— 達したかは、割り付けが返す判別できる値（`ST-7`）が言う"
+      ]
+     },
+     "after": {
+      "ja": [
+       "—— ⭐ **縦のズームの端の判じ（`InputCommandTranslator`）と `taskGroupIdsAtZoomY` が同じ 1 本を読むために公開した** —— ⛔ 判じを `src/` の 2 か所に置いてはならない（MUST NOT）"
       ]
      }
     },
@@ -1646,14 +2211,14 @@
      "name": "markerDiameterOf",
      "note": {
       "ja": [
-       "進捗マーカーの径。",
+       "進捗ステータスマークの径。",
        "表 T-012 の `SH-3` / `SH-4` はそのタスクの名称ラベルの字の大きさ、ほかは 表 T-201 の `S-22`。",
        "規則は `FR-094`"
       ]
      },
      "after": {
       "ja": [
-       "—— ⭐ **公開したのは、`ScheduleGeometry` が同じ径でマーカーを描くためである** —— ⛔ **式を `src/` の 2 か所に置いてはならない（MUST NOT）** —— 片方だけが直されて必ず離れる（1.9）"
+       "—— ⭐ **公開したのは、`ScheduleGeometry` が同じ径でマーカーを描くためである** —— ⛔ **式を `src/` の 2 か所に置いてはならない（MUST NOT）** —— 片方だけが直されて必ず離れる（1.12）"
       ]
      }
     },
@@ -1662,7 +2227,7 @@
      "note": {
       "ja": [
        "型。",
-       "札が付く基準 —— その横の位置と幅、「入る」を判ずる幅、名前の字の床。",
+       "ラベルが付く基準 —— その横の位置と幅、「入る」を判ずる幅、名前の字の床。",
        "基準をどれに取るかは `01-04-requirements.md` の `FR-109` の 表 T-272 が持つ"
       ]
      }
@@ -1680,7 +2245,7 @@
      "note": {
       "ja": [
        "型。",
-       "札の配置 —— 「入る」かどうか、進捗マーカーの左端、名前の書き出し。",
+       "ラベルの配置 —— 「入る」かどうか、進捗ステータスマークの左端、名前の書き始め。",
        "規則は同要求の 表 T-273 が持つ"
       ]
      }
@@ -1707,8 +2272,8 @@
      "name": "outwardStartOf",
      "note": {
       "ja": [
-       "基準の外へ札を並べ始める位置。",
-       "再開日が未定のアイコンに札が届くときは、その掴む箱の右端から並べる —— 表 T-273 の結び"
+       "基準の外へラベルを並べ始める位置。",
+       "再開日が未定のアイコンにラベルが届くときは、その掴む箱の右端から並べる —— 表 T-273 の結び"
       ]
      }
     },
@@ -1716,13 +2281,13 @@
      "name": "assigneeAnchorOf",
      "note": {
       "ja": [
-       "担当と進捗の札の右端を合わせる位置。",
+       "担当と進捗のラベルの右端を合わせる位置。",
        "表 T-273 の担当と進捗の段"
       ]
      },
      "after": {
       "ja": [
-       "—— ⭐ **この 7 つを公開したのは、`ScheduleGeometry` が同じ札を描くためである** —— ⛔ 置き場の式を `src/` の 2 か所に置いてはならない（MUST NOT）"
+       "—— ⭐ **この 7 つを公開したのは、`ScheduleGeometry` が同じラベルを描くためである** —— ⛔ 置き場の式を `src/` の 2 か所に置いてはならない（MUST NOT）"
       ]
      }
     },
@@ -1736,7 +2301,7 @@
      },
      "after": {
       "ja": [
-       "—— ⭐ **`ScreenRenderer` が、ヒントの担当の行（表 T-348 の `TL-7`）の名を主担当から順に並べるために公開した** —— 絞りをコピーして持たせると、`FR-059` の規則が 2 か所になる（1.9）"
+       "—— ⭐ **`ScreenRenderer` が、ヒントの担当の行（表 T-348 の `TL-7`）の名を主担当から順に並べるために公開した** —— 絞りをコピーして持たせると、`FR-059` の規則が 2 か所になる（1.12）"
       ]
      }
     },
@@ -1754,7 +2319,7 @@
      "note": {
       "ja": [
        "タスクグループの領域の中で、固定したタスクグループの帯の下に、そのタスクグループを描く余地が残るか。",
-       "表 T-332 の `SJ-8` —— `Agent API` の `focusTask`（`AM-16`）と検索パネルの飛び先が同じ問いを使う"
+       "表 T-332 の `SJ-8` —— `Agent API` の `focusTask`（`AM-16`）と検索ウィンドウの飛び先が同じ問いを使う"
       ]
      }
     },
@@ -1776,7 +2341,7 @@
      },
      "after": {
       "ja": [
-       "—— ⭐ **この 2 つを公開したのは、`ScreenRenderer` の説明（`FR-092` の 表 T-348 の `TL-10`）が、名称ラベルと同じ判じと書き方で日を書くためである** —— コピーして持たせると、`ND-5` の規則が 2 か所になる（1.9）"
+       "—— ⭐ **この 2 つを公開したのは、`ScreenRenderer` の説明（`FR-092` の 表 T-348 の `TL-10`）が、名称ラベルと同じ判じと書き方で日を書くためである** —— コピーして持たせると、`ND-5` の規則が 2 か所になる（1.12）"
       ]
      }
     },
@@ -1840,16 +2405,25 @@
      }
     },
     {
-     "name": "isDroppedByTreeState",
+     "name": "isDroppedByShowMode",
      "note": {
       "ja": [
-       "そのタスクグループが、人が折りたたんだタスクグループか隠したタスクグループのために描かれないか —— タスクグループそのものが隠されている、祖先が折りたたまれているか隠されている、段 0 が折りたたまれている（`FR-018` の 表 T-329 の `TD-1` ／ `TD-2` ／ `TD-3`）。",
+       "そのタスクグループが、人の隠しのために描かれないか —— タスクグループそのものか祖先の `showMode` が `hidden` か `hiddenUntilZoomIn`（`FR-018` の 表 T-329 の `TD-2` ／ `TD-3`） —— ピン止めのタスクグループは描かれる。",
        "`LC-1` の描くタスクグループの選びと、`FR-009` の 表 T-303 の `EL-20` の端の見分けが同じ 1 本を読む"
       ]
      },
      "after": {
       "ja": [
-       "—— ⭐ **`ScheduleGeometry` が依存線の端を見分けるために公開した** —— ⛔ 折りたたみ・隠しの判定を `src/` の 2 か所に置いてはならない（MUST NOT） —— `treeState` の値が増えたとき、片方だけが直る（1.9）"
+       "—— ⭐ **`ScheduleGeometry` が依存線の端を見分けるために公開した** —— ⛔ 隠しの判定を `src/` の 2 か所に置いてはならない（MUST NOT） —— `showMode` の値が増えたとき、片方だけが直る（1.12）"
+      ]
+     }
+    },
+    {
+     "name": "DEFAULT_MILESTONE_GLYPH",
+     "note": {
+      "ja": [
+       "マイルストーンの形を持たないマイルストーンが描く形（`diamond`）。",
+       "`ScheduleGeometry` が図形を作るときに同じ 1 つを読む"
       ]
      }
     },
@@ -1857,8 +2431,17 @@
      "name": "deadlineHeadHalfWidthOf",
      "note": {
       "ja": [
-       "期限の印の矢じりの半幅（表 T-206 の `S-365` に進捗マーカーの径を掛けた幅の半分）。",
+       "期限マークの矢じりの半幅（表 T-206 の `S-365` に期限マークの箱の高さ m（表 T-304 の `DA-2`、進捗ステータスマークの径 × `S-644`）を掛けた幅の半分）。",
        "`FR-045` の 表 T-304 の `DA-2` —— 占有幅（表 T-038 の `OC-9`）と、`ScheduleGeometry` が描く矢じりが同じ 1 本を読む"
+      ]
+     }
+    },
+    {
+     "name": "isThinLineShape",
+     "note": {
+      "ja": [
+       "形が線だけの形（`--->` と端点スパン）か（表 T-012）。",
+       "配置がラベルを下に置く判じと、`ScheduleGeometry` が細い形を描く判じが同じ 1 本を読むために公開した"
       ]
      }
     },
@@ -1894,6 +2477,15 @@
      }
     },
     {
+     "name": "heightToNextTaskGroupOf",
+     "note": {
+      "ja": [
+       "タスクグループ 1 つ分の縦の長さ —— 次のタスクグループの上端まで、最後のものは自分の高さ。",
+       "`S-176` の割合を読む縦のスクロールと、その逆と、ズームが同じ 1 本で割るために公開した"
+      ]
+     }
+    },
+    {
      "name": "landedShapeBoxOf",
      "note": {
       "ja": [
@@ -1910,6 +2502,14 @@
        "飛ぶ先・飛んだ先の印の先のタスクかコメントボックス（表 T-332 の `SJ-1`・`SJ-10`）"
       ]
      }
+    },
+    {
+     "name": "unnamedOutlineWidthOf",
+     "note": {
+      "ja": [
+       "幅を名指さない予定の輪郭の太さ（`S-39` に表示倍率だけを掛けた値、表 T-339 の `BL-3`）"
+      ]
+     }
     }
    ]
   },
@@ -1922,19 +2522,76 @@
      "name": "ScheduleGeometry",
      "note": {
       "ja": [
-       "型"
+       "型。",
+       "表示位置を読まずに組んだ、描くものの形（`01-04-requirements.md` の 表 T-743 の `IMPS-2051`、依存線は同表の `IMPS-2073`）。",
+       "描く `Task` を、描いた形の外接矩形の上端の順に、帯の座標と文書の座標に分けて並べた並びも持つ（同書の 表 T-743 の `IMPS-2078`）。",
+       "⭐ 表示位置だけが変わったフレームでは使い続ける（表 T-071a の `CE-1`） —— 描くフレームの絵は `DrawnGeometry` である"
       ]
      }
     },
     {
-     "name": "geometryFromLayout"
+     "name": "scheduleGeometryOf",
+     "note": {
+      "ja": [
+       "割り付けから、描くものの形を表示位置を読まずに組む（表 T-068 の `LC-10`、`01-04-requirements.md` の 表 T-743 の `IMPS-2073`）。",
+       "⭐ 表 T-064 の `PI-5` の `DocumentLayout` の中の割り付けを渡すと、`SingleHtmlShell` が表示位置だけが変わったフレームで答えを使い続けられる（表 T-071a の `CE-1`）"
+      ]
+     }
+    },
+    {
+     "name": "DrawnGeometry",
+     "note": {
+      "ja": [
+       "型。",
+       "描くフレームの絵 1 枚 —— `ScheduleGeometry` の形を表示位置へ動かしたものと、そのフレームの依存線（`DrawnDependency`）。",
+       "⭐ `SvgRenderer` と当たり判定と範囲選択と続きマークの送りと、依存線が帯の中に在るかの判じ（`01-04-requirements.md` の 表 T-609 の `IMPS-787`）が、同じ 1 枚を読む（同書の 表 T-743 の `IMPS-2077`）。",
+       "全選択（同書の 表 T-023c の `SL-5`）と同書の 表 T-303 の `EL-14` が数えるすべての依存線（`EL-6` の線を含む）の両端の対も持つ（同書の 表 T-743 の `IMPS-2077`）"
+      ]
+     }
+    },
+    {
+     "name": "geometryInView",
+     "note": {
+      "ja": [
+       "`ScheduleGeometry` を表示位置へ平行移動で動かし、そのフレームの依存線を判じて `DrawnGeometry` を答える（`01-04-requirements.md` の 表 T-743 の `IMPS-2053`・`IMPS-2075`〜`IMPS-2077`）。",
+       "ピン止めしたタスクグループの形は縦に動かさない。",
+       "帯とスクロールをまたぐもの（ハイライトボックス・コメントボックス・基準日線・`Dual Cursor`・家族の矢印）は、そのフレームの割り付けから作り直す。",
+       "帯に掛かる線と送った先の印を付けた線（同書の 表 T-303 の `EL-19`）は、本メンバが引く。",
+       "端が見えているかと省き方（同表の `EL-3` 〜 `EL-6`）は、見えている範囲に掛かる線と送った先の印を付けた線（`EL-19`）だけについて決める（同書の 表 T-743 の `IMPS-2076`）。",
+       "⭐ エクスポート（`FR-080`）の絵も、エクスポートの割り付けと領域を渡して本メンバで求める"
+      ]
+     }
+    },
+    {
+     "name": "geometryFromLayout",
+     "note": {
+      "ja": [
+       "`geometryInView(scheduleGeometryOf(…))` と同じ形の答え（`DrawnGeometry`）を 1 度で求める。",
+       "⚠️ 見えている範囲に掛からない線も含めて、すべての依存線の省き方を判じる。",
+       "1 つの絵を組んですぐ読む呼び手（2 つのタスクを結ぶ仮の依存線）と試験のために残す。",
+       "⛔ 描くフレームは本メンバを使わない（`01-04-requirements.md` の 表 T-743 の `IMPS-2076`）"
+      ]
+     }
     },
     {
      "name": "DependencyGeometry",
      "note": {
       "ja": [
        "型。",
-       "描いた依存線 1 本 —— 結ぶ 2 つの `Task` と種別、経路（`LC-10`、表 T-222）、描いた太さと矢じり、端点が見えていないときに描く短い線と続きの印、経路の全体に付ける矢じり（`01-04-requirements.md` の 表 T-303 —— 送った先の印を付けた線は経路の全体と矢じりで描いて応える、`EL-19`）。",
+       "依存線 1 本の、表示位置で変わらない形 —— 結ぶ 2 つの `Task` と種別、両端が文書の座標に立つ線（文書の線）の経路（`LC-10`、表 T-222）、描いた太さ、経路の全体に付ける矢じり、文書の線の、先行だけが見えているときと後続だけが見えているときの短い線と続きマーク（`01-04-requirements.md` の 表 T-303 の `EL-4` ／ `EL-5`）、両端の見えているかを判じる外接矩形とその立つ座標（同書の 表 T-743 の `IMPS-2073`・`IMPS-2074`）。",
+       "⚠️ 帯に掛かる線と送った先の印を付けた線は、経路と短い線と続きマークを持たない —— 描くフレームが引く（同書の 表 T-743 の `IMPS-2075`）。",
+       "⚠️ 端が見えているかの答えと省き方（表 T-303 の `EL-3` 〜 `EL-6`）は持たない —— 表示位置で答えが変わるので、描くフレームが `geometryInView` で求め、描く側と当たり判定が同じ答え（`DrawnDependency`）を読む（同書の 表 T-743 の `IMPS-2076`・`IMPS-2077`）。",
+       "⭐ 太さと矢じりは任せてよい —— 当たりだけを問う呼び手は描く値を持たない"
+      ]
+     }
+    },
+    {
+     "name": "DrawnDependency",
+     "note": {
+      "ja": [
+       "型。",
+       "描くフレームが答えた依存線 1 本 —— 結ぶ 2 つの `Task` と種別、経路、省き方（`01-04-requirements.md` の 表 T-303 の `EL-3` 〜 `EL-6`）、描く点、続きマーク、描いた太さ、矢じり。",
+       "⭐ 描く側・当たり判定・範囲選択・続きマークの送り・依存線が帯の中に在るかの判じ（同書の 表 T-609 の `IMPS-787`）が同じ 1 本を読む（同書の 表 T-743 の `IMPS-2077`）。",
        "⭐ 太さと矢じりは任せてよい —— 当たりだけを問う呼び手は描く値を持たない"
       ]
      }
@@ -1945,7 +2602,7 @@
       "ja": [
        "型。",
        "家族の矢印を描く持ち主（指した・選んだ `Task`、選んだ矢印の子、矢印を選び始めたときの家族）と、表 T-318 の親の答え（`FR-135`）。",
-       "`SingleHtmlShell` が `geometryFromLayout` に渡す —— 何も渡さなければ矢印を描かない"
+       "`SingleHtmlShell` が `scheduleGeometryOf` に渡す —— 何も渡さなければ矢印を描かない"
       ]
      }
     },
@@ -2019,7 +2676,7 @@
      "note": {
       "ja": [
        "描いた依存線の矢じりの 3 点 —— 先端と、底辺の両端（高さは 表 T-201 の `S-19`、底辺は `S-300`）。",
-       "⭐ 公開したのは、矢じりの式を `src/` の 2 か所に置かないためである —— `SvgRenderer` が描く矢じりと、`DependencyGeometry` が当たり判定のために持つ矢じりが同じ 1 つを読む（`FR-009`、表 T-023d の結び）"
+       "⭐ 公開したのは、矢じりの式を `src/` の 2 か所に置かないためである —— `SvgRenderer` が描く矢じりと、`DrawnDependency` が当たり判定のために持つ矢じり（経路の全体の矢じりと、後続だけが見えているときの短い線の矢じり）が同じ 1 つを読む（`FR-009`、表 T-023d の結び）"
       ]
      }
     },
@@ -2036,10 +2693,19 @@
      "name": "isLinkInBand",
      "note": {
       "ja": [
-       "依存線を、ピン止めの帯（`01-04-requirements.md` の `FR-098`）の中に描くかを答える —— 帯に留めた `Task` の集合と、線の省き方（同書の 表 T-303 の `EL-4` ／ `EL-5`）から決める。",
+       "依存線を、ピン止めの帯（`01-04-requirements.md` の `FR-098`）の中に描くかを答える —— 帯に留めた `Task` の集合と、描くフレームが答えた線（`DrawnDependency`）の省き方（同書の 表 T-303 の `EL-4` ／ `EL-5`、表 T-743 の `IMPS-2077`）から決める。",
        "送った先の印を付けた線（同表の `EL-19`）は、両端が見えている線と同じに決める。",
        "帯が無ければ偽。",
        "⭐ 公開したのは、帯の規則を `src/` の 2 か所に置かないためである（`FR-098`） —— `SvgRenderer` が帯の層へ描く線と、当たり判定が帯で切らない線が同じ 1 つを読む"
+      ]
+     }
+    },
+    {
+     "name": "drawnTipLanePercentsOf",
+     "note": {
+      "ja": [
+       "タスクに吸着した線先を描いた所を、そのタスクの帯の % で求める（`IMPS-833`、`FR-019`）。",
+       "削除が、人が見た所に線先を残すために読む"
       ]
      }
     }
@@ -2092,8 +2758,18 @@
       "ja": [
        "押したときの当たり（`itemAtPointer` の答え）から、引き出す依存線の起点を答える。",
        "当たりがタスクのときだけ、そのタスクに限って `dependencyEndAtPointer` を問うた答えを返し、そうでなければ `null` を返す。",
-       "⭐ `InputCommandTranslator`（離したときに依存を作る）と `SingleHtmlShell`（引いているあいだ仮の線を描く、`FR-009`）が同じ 1 本を読むために公開した —— 呼ぶ側が同じ断片をコピーして持つと、片方だけが直されて離れる（1.9）。",
+       "⭐ `InputCommandTranslator`（離したときに依存を作る）と `SingleHtmlShell`（引いているあいだ仮の線を描く、`FR-009`）が同じ 1 本を読むために公開した —— 呼ぶ側が同じ断片をコピーして持つと、片方だけが直されて離れる（1.12）。",
        "構えが依存線のときだけ呼ぶことは `dependencyEndAtPointer` と同じである"
+      ]
+     }
+    },
+    {
+     "name": "DependencyEnd",
+     "note": {
+      "ja": [
+       "型。",
+       "依存の線の端 —— タスクの uid と辺（開始か終了か）。",
+       "`LinkTasks` が仮の依存の線を描くために読む（`FR-009`）"
       ]
      }
     },
@@ -2102,7 +2778,7 @@
      "note": {
       "ja": [
        "`itemAtPointer` に渡す掴み代の大きさを、`_assets/tbl-settings.md` の 表 T-206 の掴み代の行（`01-04-requirements.md` の `FR-104` の 表 T-266 が読む `S-250` 〜 `S-290` と、`S-137` / `S-230` / `S-291` / `S-292` / `S-293`）から 1 組にして答える。",
-       "⭐ `SingleHtmlShell` が押したところの当たりを問うときに同じ値を読むために公開した —— 呼ぶ側が値をコピーして持つと、片方だけが直されて離れる（1.9）。",
+       "⭐ `SingleHtmlShell` が押したところの当たりを問うときに同じ値を読むために公開した —— 呼ぶ側が値をコピーして持つと、片方だけが直されて離れる（1.12）。",
        "表示の倍率は掛けない（`01-04-requirements.md` の 表 T-252 の `DS-7`）"
       ]
      }
@@ -2112,7 +2788,7 @@
      "note": {
       "ja": [
        "掴んだ所の型 —— `FR-104` の 表 T-266 と 表 T-023d の行 ID の集合。",
-       "⭐ `InputCommandTranslator` が離したときの置き方を掴んだ所で選ぶために公開した —— 呼ぶ側が同じ集合をコピーして持つと、片方だけに行が足されて離れる（1.9）"
+       "⭐ `InputCommandTranslator` が離したときの置き方を掴んだ所で選ぶために公開した —— 呼ぶ側が同じ集合をコピーして持つと、片方だけに行が足されて離れる（1.12）"
       ]
      }
     },
@@ -2120,7 +2796,7 @@
      "name": "isTaskDrawn",
      "note": {
       "ja": [
-       "1 つのタスクの幾何が、表 T-023c の結びの「描かれている」に当たるかを答える —— 予定・実績・実績のダミー（表 T-240）のどれかが在れば真とする。",
+       "1 つのタスクの幾何が、表 T-023c の結びの「描かれている」に当たるかを答える —— 予定・実績・実績ダミー（表 T-240）のどれかが在れば真とする。",
        "⭐ `InputCommandTranslator` が、描かれていないタスクをクリック（`SL-2`）でも全選択（`SL-5`）でも取らないために公開した"
       ]
      }
@@ -2131,7 +2807,7 @@
       "ja": [
        "選択から、幾何に描かれていないタスクを外した選択を答える。",
        "選んだ順序（`SL-7b`）は保ち、外すものが無ければ同じ値を返す。",
-       "⭐ `SingleHtmlShell` が、表示の切り替え・タスクグループの折りたたみと隠し・縦軸の倍率で描かれなくなったタスクを、その時点で選択から外すために公開した"
+       "⭐ `SingleHtmlShell` が、表示の切り替え・タスクグループの折りたたみと格納・縦軸の倍率で描かれなくなったタスクを、その時点で選択から外すために公開した"
       ]
      }
     },
@@ -2150,7 +2826,7 @@
      "note": {
       "ja": [
        "点が矩形の中（縁を含む）にあるかを答える。",
-       "⭐ `InputCommandTranslator` が、ポインタが `Search Panel` の上にあるホイールをパネルへ残す（`FR-151` の 表 T-330 の `SV-15`）ために公開した"
+       "⭐ `InputCommandTranslator` が、ポインターが `Search Window` の上にあるホイールをパネルへ残す（`FR-151` の 表 T-330 の `SV-15`）ために公開した"
       ]
      }
     },
@@ -2158,7 +2834,8 @@
      "name": "pointerWalkOf",
      "note": {
       "ja": [
-       "描いた幾何と掴み代の大きさ（`grabSizesOf` の答え）から、点に依らない当たりの領域 —— タスクの形・掴みの領域・依存線の領域・期限の箱 —— を 1 度に組んで答える。",
+       "描いた幾何と掴み代の大きさ（`grabSizesOf` の答え）から、点に依らない当たりの領域 —— 依存線の領域 —— を 1 度に組んで答える。",
+       "`Task` の形と掴みの領域は組まない —— 点ごとに、`ScheduleGeometry` が縦の順に並べた `Task` から、点の近くの `Task` だけについて作る（`01-04-requirements.md` の 表 T-743 の `IMPS-2078`）。",
        "`itemAtPointer` が問われるたびに中で組むものと同じである",
        "送った先の印を付けた線（`01-04-requirements.md` の 表 T-303 の `EL-16`）が在れば、その線の両端の `UID` も受け取る —— 描く側と同じく、帯（`FR-098`）ではその線を両端が見えている線として切る（`EL-19`、`PI-6` の `isLinkInBand`）"
       ]
@@ -2192,8 +2869,8 @@
      },
      "after": {
       "ja": [
-       "—— ⭐ **4 つとも `SingleHtmlShell` が、ポインタの入力ごとの当たりを、描いた幾何ごとに 1 度だけ組んだ領域から引くために公開した**。",
-       "領域を組むには全タスクを歩くので、入力ごとに組み直すと、押したまま動かすあいだのフレームレート（`NFR-002`）を入力の受け取りが削る。",
+       "—— ⭐ **4 つとも `SingleHtmlShell` が、ポインターの入力ごとの当たりを、描いた幾何ごとに 1 度だけ組んだ領域から引くために公開した**。",
+       "依存線の領域を組むにはそのフレームの依存線を歩くので、入力ごとに組み直すと、押したまま動かすあいだのフレームレート（`NFR-002`）を入力の受け取りが削る。",
        "組んだ領域はシェルが持つ —— 内側の層のモジュールスコープに可変状態を置かない（`SF-7`）。"
       ]
      }
@@ -2241,6 +2918,15 @@
        "`Agent API` の `undoEdit`・`redoEdit`（`tbl-agent-api-members.md` の 表 T-107 の `AM-9`・`AM-10`）が、受けたか・拒んだ理由を読む"
       ]
      }
+    },
+    {
+     "name": "BatchRefusal",
+     "note": {
+      "ja": [
+       "型。",
+       "バッチの命令 1 つの断りに、バッチの中の位置 `commandIndex` を添えたもの（`AV-22`）"
+      ]
+     }
     }
    ]
   },
@@ -2274,7 +2960,7 @@
      "note": {
       "ja": [
        "型。",
-       "取り込みの検証（`FR-023`）が拒んだときの `Refusal`。",
+       "インポートの検証（`FR-023`）が拒んだときの `Refusal`。",
        "理由の区分を拒んだ行の行 ID とするのは `AG-9a` と、`FR-076` の 表 T-233 の結びである"
       ]
      }
@@ -2308,6 +2994,32 @@
      }
     },
     {
+     "name": "CommandRefusal",
+     "note": {
+      "ja": [
+       "型。",
+       "`applyCommands` が断った命令 1 つの答え —— バッチの中の位置・命令の種類・理由（表 T-400 の `AV-22`）"
+      ]
+     }
+    },
+    {
+     "name": "commandRefusalOf",
+     "note": {
+      "ja": [
+       "編集の断り 1 つを `AV-22` の形に直す。",
+       "`AgentApiEndpoint` が断りの答えに載せるために読む —— 理由の写しを 1 か所に置く"
+      ]
+     }
+    },
+    {
+     "name": "reasonOfInvariant",
+     "note": {
+      "ja": [
+       "文書の不変条件の行（`IV-`）を `AV-22` の理由へ写す"
+      ]
+     }
+    },
+    {
      "name": "recountedPercentComplete",
      "note": {
       "ja": [
@@ -2317,24 +3029,16 @@
      }
     },
     {
-     "name": "treeStateWritesFor",
+     "name": "showModeWritesFor",
      "note": {
       "ja": [
-       "表 T-328 の出来事 1 つが書き換えるタスクグループの `treeState` を求める。",
-       "入口・全体表示・縦を縮める入力が、1 つの束の書き込みとして読む"
+       "表 T-328 の出来事 1 つが書き換えるタスクグループの `showMode` を求める。",
+       "入口・全体表示・縦を拡げる入力・探して飛ぶ先を見せる書き込みが、1 つのバッチの書き込みとして読む"
       ]
      }
     },
     {
-     "name": "levelZeroWritesFor",
-     "note": {
-      "ja": [
-       "同じ出来事が書き換える段 0 の値 `levelZeroTreeState` を求める"
-      ]
-     }
-    },
-    {
-     "name": "TreeStateEvent",
+     "name": "ShowModeEvent",
      "note": {
       "ja": [
        "型。",
@@ -2357,15 +3061,7 @@
      "name": "confirmationOwedBy",
      "note": {
       "ja": [
-       "削除の書き込みの束が 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6`"
-      ]
-     }
-    },
-    {
-     "name": "confirmationOwedByResourceDeletion",
-     "note": {
-      "ja": [
-       "担当の削除が解く割当があるときの `QN-3` の問い —— `CD-5`"
+       "削除の書き込みのバッチが 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6`"
       ]
      }
     },
@@ -2383,8 +3079,8 @@
      "name": "wbsSubtreesOf",
      "note": {
       "ja": [
-       "`Task` の集合に、`WBS` の子孫をすべて足した集合 —— `CD-1`。",
-       "⭐ `SingleHtmlShell` が取り込みで一緒に落ちるタスクの名を挙げるために公開した"
+       "`Task` の集合に、`WBS` の配下をすべて足した集合 —— `CD-1`。",
+       "⭐ `SingleHtmlShell` がインポートで一緒に落ちるタスクの名を挙げるために公開した"
       ]
      }
     },
@@ -2399,11 +3095,20 @@
      }
     },
     {
+     "name": "isDayType",
+     "note": {
+      "ja": [
+       "数が曜日の種類（1 〜 7、1 は日曜、`AT-73`）か。",
+       "カレンダーの下書きが命令を組むときと、命令の検証が同じ範囲を読むために公開した"
+      ]
+     }
+    },
+    {
      "name": "AnnotationAnchor",
      "note": {
       "ja": [
        "型。",
-       "`CM-46`・`CM-50` の値の形 `AnnotationAnchor`（`_assets/tbl-document-commands.md`）。",
+       "`CM-46`・`CM-109` の値の形 `AnnotationAnchor`（`_assets/tbl-document-commands.md`）。",
        "⭐ `InputCommandTranslator` が離した点・押した点から線先を組むために公開した（`01-04-requirements.md` の 表 T-023d の結び）"
       ]
      }
@@ -2440,7 +3145,7 @@
      "note": {
       "ja": [
        "飛ぶ書き込み（`searchJumpWrites` の答え）を、1 つの変更として当てる命令の並びにする。",
-       "表 T-332 の `SJ-2` —— `Agent API` の `focusTask`（`AM-16`）と検索パネルの飛び先が同じ並びを当てる"
+       "表 T-332 の `SJ-2` —— `Agent API` の `focusTask`（`AM-16`）と検索ウィンドウの飛び先が同じ並びを当てる"
       ]
      }
     },
@@ -2448,7 +3153,7 @@
      "name": "searchJumpReachOf",
      "note": {
       "ja": [
-       "飛ぶ先の形が描かれた絵から、表 T-332 の `SJ-5`・`SJ-6` が置き場所を決めるのに読む値を読む —— 形の外接矩形と日付の位置、`Task Group Area` の幅、ピン止めの帯の下に残る高さ、占有（表 T-038）が日付より左へ出ている幅、1 日の幅。",
+       "飛ぶ先の形が描かれた絵から、表 T-332 の `SJ-5`・`SJ-6` が置き場所を決めるのに読む値を読む —— 形の外接矩形と日付の位置、`Task Group Lanes` の幅、ピン止めの帯の下に残る高さ、占有（表 T-038）が日付より左へ出ている幅、1 日の幅。",
        "`SingleHtmlShell` と `AgentApiEndpoint`（`AM-16`、`SJ-9`）が同じ値を `searchJumpWrites` へ渡すために使う"
       ]
      }
@@ -2457,37 +3162,47 @@
      "name": "shownTasksRevealWrites",
      "note": {
       "ja": [
-       "スケジュールフィルタを掛けているあいだに表示の列で「表示」にしたタスクのタスクグループと祖先を展開する書き込み（`FR-151` の 表 T-353 の `TV-6`、表 T-332 の `SJ-2`）。",
+       "日程抽出しているあいだに表示の列で「表示」にしたタスクのタスクグループと祖先を展開する書き込み（`FR-151` の 表 T-353 の `TV-6`、表 T-332 の `SJ-2`）。",
        "`SingleHtmlShell` と `Agent API` の `showOnlyTasks`（`AM-27`）が同じ 1 本を読む"
       ]
      }
     },
     {
-     "name": "TableView",
+     "name": "TableWindow",
      "note": {
       "ja": [
        "型。",
-       "1 つの表の見え方 —— 表示の列の値とスケジュールフィルタの入切・列のフィルタ・並べ替え（`FR-151` の 表 T-353 の `TV-2`・`TV-5`、列のフィルタと並べ替えの形は 表 T-372）。",
-       "`setTableView`（表 T-108 の `CM-92`）が運ぶ値であり、文書の形（`PI-2` の `TableViews`）とは「表示」の鍵の名だけが違う"
+       "1 つの表の見え方 —— 表示の列の値と日程抽出の入切・列のフィルター・並べ替え（`FR-151` の 表 T-353 の `TV-2`・`TV-5`、列のフィルターと並べ替えの形は 表 T-372）。",
+       "`editTableWindow`（表 T-108 の `CM-112`）が運ぶ値であり、文書の形（`PI-2` の `TableWindows`）とは「表示」の鍵の名だけが違う"
       ]
      }
     },
     {
-     "name": "tableViewOf",
+     "name": "tableWindowOf",
      "note": {
       "ja": [
-       "文書の設定から 1 つの表の見え方を読む（`FR-151`）。",
-       "`tableViews` を持たない設定は既定の見え方 —— どの行もチェックが外れ（「非表示」）、スケジュールフィルタを掛けず、列のフィルタと並べ替えも無い（表 T-353 の `TV-9`）"
+       "文書設定から 1 つの表の見え方を読む（`FR-151`）。",
+       "`tableViews` を持たない設定は既定の見え方 —— どの行もチェックが外れ（「非表示」）、日程抽出せず、列のフィルターと並べ替えも無い（表 T-353 の `TV-9`）"
       ]
      }
     },
     {
-     "name": "tableViewsKeptIn",
+     "name": "tableWindowsKeptIn",
      "note": {
       "ja": [
        "表の見え方から、日程に無い `Task.uid`・`Resource.uid` を外す（表 T-024a の `OP-18`、表 T-050 の `CD-1`・`CD-2`・`CD-5`）。",
        "外すものが無ければ同じ設定を返す。",
        "`DocumentCodec` が `GRS JSON` を読むときに呼ぶ —— 消す命令が外すのと同じ 1 本を読む"
+      ]
+     }
+    },
+    {
+     "name": "additionalTimeZonesKeptIn",
+     "note": {
+      "ja": [
+       "表示するタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。",
+       "切るものが無ければ同じ設定を返す。",
+       "`DocumentCodec` が `GRS JSON` を読むときに呼ぶ —— 設定の欄が受ける数と同じ 1 本を読む"
       ]
      }
     },
@@ -2512,7 +3227,82 @@
      "name": "baseChangeCommandOf",
      "note": {
       "ja": [
-       "選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-95`、または `CM-94` と `CM-95` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え）"
+       "選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え）"
+      ]
+     }
+    },
+    {
+     "name": "DrawnTipLanePercents",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクに吸着した線先を、画面がそのタスクの帯の何 % に描いたか（`CommentBox.id` ごと、`IMPS-833`）"
+      ]
+     }
+    },
+    {
+     "name": "TABLE_WINDOW_NAMES",
+     "note": {
+      "ja": [
+       "表のウィンドウの名（`tableWindows` の鍵）を表 T-353 の順に並べたもの"
+      ]
+     }
+    },
+    {
+     "name": "TableWindowName",
+     "note": {
+      "ja": [
+       "型。",
+       "表のウィンドウの名（`tableWindows` の鍵、`FR-151` の 表 T-372）"
+      ]
+     }
+    },
+    {
+     "name": "VisibleElement",
+     "note": {
+      "ja": [
+       "型。",
+       "描く要素の 1 つ（表 T-202、`FR-049`）"
+      ]
+     }
+    },
+    {
+     "name": "listsOf",
+     "note": {
+      "ja": [
+       "スケジュールデータの並びを、無い鍵を空の並びとして読む"
+      ]
+     }
+    },
+    {
+     "name": "settingsOf",
+     "note": {
+      "ja": [
+       "文書の `documentSettings` を読む"
+      ]
+     }
+    },
+    {
+     "name": "tableWindowEditOf",
+     "note": {
+      "ja": [
+       "表のウィンドウの今の見え方を次の見え方へ変える命令（表 T-108 の `CM-112`）を作る"
+      ]
+     }
+    },
+    {
+     "name": "withOptional",
+     "note": {
+      "ja": [
+       "任意の鍵を書く —— 値が無ければ鍵を除く"
+      ]
+     }
+    },
+    {
+     "name": "withScheduleData",
+     "note": {
+      "ja": [
+       "文書のスケジュールデータの並びを差し替えた文書"
       ]
      }
     }
@@ -2530,6 +3320,16 @@
        "合流の選択肢は 表 T-032a"
       ]
      }
+    },
+    {
+     "name": "ImportReport",
+     "note": {
+      "ja": [
+       "型。",
+       "インポートが告げること。",
+       "`MergeSchedules` が前回のインポートから消えたタスクを名で挙げるために読む（表 T-032 の `MG-11`）"
+      ]
+     }
     }
    ]
   },
@@ -2540,6 +3340,16 @@
    "members": [
     {
      "name": "undoEdit"
+    },
+    {
+     "name": "takeHistoryStep",
+     "note": {
+      "ja": [
+       "編集の履歴を 1 歩、前か後ろへ動かす —— 動いた先の文書と、その歩みの命令。",
+       "その向きに歩みが無ければ `null`。",
+       "`RedoEdit` が同じ 1 歩を読むために公開した"
+      ]
+     }
     }
    ]
   },
@@ -2563,6 +3373,15 @@
      "note": {
       "ja": [
        "`FR-023` / `NFR-009`"
+      ]
+     }
+    },
+    {
+     "name": "hasNoWorkingWeekday",
+     "note": {
+      "ja": [
+       "文書の暦が稼働する曜日を 1 つも持たないか（`IV-17`）を答える —— 開いた文書と起動時の文書を、いまの文書にする前に断るための判じである（`FR-088`）。",
+       "⭐ `SingleHtmlShell` が断りの理由（表 T-233 の `RS-21`）を選ぶために公開した —— 判じは開くときの検査の持ち主が持ち、理由への写しだけを殻に残す"
       ]
      }
     }
@@ -2658,7 +3477,7 @@
      "after": {
       "ja": [
        "。",
-       "⚠️ 外へ公開する 27 メンバの名前は `_assets/tbl-agent-api-members.md` の 表 T-107 が持つ。",
+       "⚠️ 外へ公開する 30 メンバの名前は `_assets/tbl-agent-api-members.md` の 表 T-107 が持つ。",
        "本表に書き写さない（MUST NOT）"
       ]
      }
@@ -2705,6 +3524,15 @@
      }
     },
     {
+     "name": "isWheelBrowserDefaultStopped",
+     "note": {
+      "ja": [
+       "ホイールの入力について、`commandFromInput` の答えがブラウザーの既定動作を止めるか（`01-04-requirements.md` の 表 T-023 の `MK-10`）と同じ真偽を、入力を命令に翻訳せずに答える（同書の 表 T-743 の `IMPS-2079`）。",
+       "`SingleHtmlShell` がホイールの既定動作を決めるために公開した —— 翻訳すると、倍率を変えた文書の全体の割り付けを、命令を当てる翻訳と合わせて刻みごとに 2 度作る"
+      ]
+     }
+    },
+    {
      "name": "commandFromFieldCommit",
      "note": {
       "ja": [
@@ -2718,7 +3546,7 @@
      "note": {
       "ja": [
        "規則は 表 T-023c。",
-       "取り消しの対象外＝`UN-9`"
+       "「元に戻す」の対象外＝`UN-9`"
       ]
      }
     },
@@ -2746,7 +3574,7 @@
      "name": "diagnosisRowAskedOf",
      "note": {
       "ja": [
-       "遅延診断レポートの窓が開いているあいだ（最小化を含む）、`DG-1` 〜 `DG-3` で描いた進捗マーカー（表 T-266 の `GA-18`）を押して離した入力で、そのタスクの行にいまの行の印が付いていなければ、その `Task` の `uid` を答える（`FR-134` の 表 T-346 の `RW-19`）。",
+       "遅延診断レポートの窓が開いているあいだ（最小化を含む）、`DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離した入力で、そのタスクの行にいまの行の印が付いていなければ、その `Task` の `uid` を答える（`FR-134` の 表 T-346 の `RW-19`）。",
        "ほかの入力は `null`。",
        "このとき `screenEventFromInput` は状態を巡らせる出来事を作らない（表 T-270 の `PE-8`・`PE-10` の例外）。",
        "`SingleHtmlShell` が押下を落とした後に使い、遅延診断レポートのその行を出す"
@@ -2757,7 +3585,7 @@
      "name": "markerOperatedTaskUidOf",
      "note": {
       "ja": [
-       "進捗マーカー（表 T-266 の `GA-18`）を押して離した入力が状態を巡らせたか、引いて実績の終了を動かした入力なら、その `Task` の `uid` を答える（`FR-130`、表 T-270 の `PE-8`・`PE-10`）。",
+       "進捗ステータスマーク（表 T-266 の `GA-18`）を押して離した入力が状態を巡らせたか、引いて実績の終了を動かした入力なら、その `Task` の `uid` を答える（`FR-130`、表 T-270 の `PE-8`・`PE-10`）。",
        "行へ送るだけの離し（`diagnosisRowAskedOf` が答える離し —— 表 T-346 の `RW-19`）と、ほかの入力は `null`。",
        "`SingleHtmlShell` が押下を落とした後に使い、そのタスクの `DG-1` 〜 `DG-3` の印を次の診断まで外す"
       ]
@@ -2776,7 +3604,7 @@
      "name": "isTypedIntoSearchWord",
      "note": {
       "ja": [
-       "焦点が `Search Panel` の入力欄にあるとき、そのキーが欄への打鍵としてブラウザへ渡るものか（`IN-5a`、`FR-151` の 表 T-330 の `SV-5` の `Enter`）。",
+       "焦点が `Search Window` の入力欄にあるとき、そのキーが欄への打鍵としてブラウザーへ渡るものか（`IN-5a`、`FR-151` の 表 T-330 の `SV-5` の `Enter`）。",
        "真のキーは、操作にも画面の値の出来事にも選択にもしない"
       ]
      }
@@ -2804,9 +3632,9 @@
      "name": "taskGroupBandCeilingOf",
      "note": {
       "ja": [
-       "`FR-016` の縦軸の上限のうち、いちばん高いタスクグループの帯の高さが初めて `Task Group Area` の高さ以上になった倍率を、表 T-253 の手順で探した答え。",
+       "`FR-016` の縦軸の上限のうち、いちばん高いタスクグループの帯の高さが初めて `Task Group Lanes` の高さ以上になった倍率を、表 T-253 の手順で探した答え。",
        "⭐ 殻が続けざまの刻みのあいだ同じ答えを読むために公開した —— 帯は `zoomY` に対して線形でないので、刻みごとに解くと日程の割付けを繰り返す。",
-       "⛔ 帯の側の上限を解くのは本メンバ 1 本とし、呼ぶ側が別の区間や止め方で解き直さない —— 同じ上限を 2 か所で解くと、片方だけが直されて答えが離れ、止まる位置が拡大を始めた倍率で変わる（1.9、`FR-016` はその上限が拡大を始めた倍率に依らないことを求める）"
+       "⛔ 帯の側の上限を解くのは本メンバ 1 本とし、呼ぶ側が別の区間や止め方で解き直さない —— 同じ上限を 2 か所で解くと、片方だけが直されて答えが離れ、止まる位置が拡大を始めた倍率で変わる（1.12、`FR-016` はその上限が拡大を始めた倍率に依らないことを求める）"
       ]
      }
     },
@@ -2821,12 +3649,42 @@
      }
     },
     {
+     "name": "wheelZoomNotchesAnswer",
+     "note": {
+      "ja": [
+       "フレームの先頭で持っていたホイールのズームの刻みを届いた順に当て、倍率と深さと、ズームの中心の下を留める表示位置を書く命令（1 回の書き込みのぶん）と、求めた倍率と深さで 1 度だけ作った `DocumentLayout`（表 T-064 の `PI-5`）を答える（`01-04-requirements.md` の `IMPS-1589`・`IMPS-1484`・表 T-024a の `OP-10`、同書の 表 T-743 の `IMPS-2080`）。",
+       "命令は、刻みを 1 つ受け取ってすぐ当てるときの `commandFromInput` の命令と同じ形である。",
+       "呼び方: 持っていた刻み（届いた順）と、画面に描いてある絵の割り付けを読む入力の文脈（`InputContext`）の順に渡す。",
+       "`SingleHtmlShell` が、文書の凍結された複製を取る前に命令を書き、答えの `DocumentLayout` をそのフレームの割り付け（表 T-071a の `CE-1`）として使うために公開した —— 割り付けをフレームでもう 1 度作らず、留め方を `src/` の 2 か所に置かない"
+      ]
+     }
+    },
+    {
      "name": "fitWrites",
      "note": {
       "ja": [
        "全体表示（`IC-10`、`FR-055`）の 2 つの書き込みを、`FR-031` の順に答える。",
-       "⭐ 殻が、`Agent API` の `fitScheduleToScreenOnPage`（表 T-108 の `CM-102`）を、その ① の書き込みに置き換えるために読む —— AI の全体表示は画面の全体表示と同じ数えで置く（CR-806）。",
+       "⭐ 殻が、`Agent API` の `zoomToFit`（表 T-108 の `CM-102`）を、この書き込みのすべてに置き換えるために読む —— AI の全体表示は画面の全体表示と同じ数えで置き、表示の方法も同じく戻す（CR-806）。",
        "⛔ 全体表示の倍率と表示位置を数えるのは本メンバ 1 本とし、殻が別に数え直さない"
+      ]
+     }
+    },
+    {
+     "name": "settingsAtDepth",
+     "note": {
+      "ja": [
+       "文書の設定の、描く深さ（`S-629`）だけを与えた深さに置き換えた設定を答える。",
+       "⭐ 殻が、`OP-10` の自動の開きで、全体表示（`FR-055`）が選んだ深さを保存された深さに重ねるために読む —— 開いた最初の絵が、`IC-10` の後の絵と同じ行を描く。",
+       "⛔ 深さを設定に置くのは本メンバ 1 本とし、殻が同じ置き換えを書き直さない"
+      ]
+     }
+    },
+    {
+     "name": "grabScrollTopOf",
+     "note": {
+      "ja": [
+       "タスクグループを掴んで縦に送ったときの上端の場所を、文書に置く形（`S-630`）に直す。",
+       "殻が掴みの送りを書くときに読む"
       ]
      }
     },
@@ -2837,6 +3695,51 @@
        "修飾キーの組が求める組と一致するかを答える。",
        "`Meta` は `Ctrl` と同じに扱う —— 表 T-023。",
        "⭐ 殻が確定の `Enter` を同じ 1 本で判じるために公開した"
+      ]
+     }
+    },
+    {
+     "name": "KEY",
+     "note": {
+      "ja": [
+       "翻訳器が比べるキーの名の一覧（`Esc`・`Enter`・`Y`・`N` ほか）。",
+       "⭐ `SingleHtmlShell` が `Esc` の段と確定の `Enter` と問いに答えるキーを、名をコピーせずに同じ綴りで比べるために公開した"
+      ]
+     }
+    },
+    {
+     "name": "isPlainEnterKey",
+     "note": {
+      "ja": [
+       "修飾なしの Enter のキー入力かを返す。",
+       "⭐ 検索パネルの Enter（`SV-5`）と、シェルが通知を消すキー（`NT-8`）が同じ読みで判じるので、1 本を公開した"
+      ]
+     }
+    },
+    {
+     "name": "isPointerRelease",
+     "note": {
+      "ja": [
+       "入力がポインターを離したもの（`phase` が `up`）かを答え、真なら型を `PointerInput` に絞る。",
+       "⭐ 離しで決まる入口・答え・形式（表 T-109）を、翻訳器と殻が同じ 1 本で判じるために公開した"
+      ]
+     }
+    },
+    {
+     "name": "isScrollbarThumbPress",
+     "note": {
+      "ja": [
+       "押下がスクロールバーのつまみ（表 T-289 の `scrollbarThumb`）で始まったかを答え、真なら押下の `on` に軸が在る形へ絞る。",
+       "⭐ つまみの引き（`GR-21`）を翻訳器が送り、殻が押下の時の全体を保つので、同じ 1 本で判じるために公開した"
+      ]
+     }
+    },
+    {
+     "name": "hasDraggedPastThreshold",
+     "note": {
+      "ja": [
+       "押した点から、横か縦のどちらかへ `_assets/tbl-settings.md` の 表 T-206 の `S-208` を超えて動いたかを答える（`FR-107` の 表 T-442 の `IMPS-1657`）。",
+       "`SingleHtmlShell` が、てのひらの掴み代を引き始めたか（`FR-106` の 表 T-441 の `IMPS-2023`）を同じ測り方で決めるために公開した —— 測り方をコピーすると、形が変わる所と引き始める所が離れる"
       ]
      }
     }
@@ -2873,11 +3776,69 @@
      }
     },
     {
+     "name": "beneathPictureFromSchedule",
+     "note": {
+      "ja": [
+       "下の絵を断片の並び（`BeneathPicture`）で返す（表 T-065 の `IF-1`、`IMPS-2053`・`IMPS-2054`）。",
+       "受けるものは `svgFromSchedule` の引数の組と、覚えた下の絵（無ければ `null`）であり、画面の絵（`'screen'`）だけを組む —— エクスポートの絵（`FR-080`）は `svgFromSchedule` のままである。",
+       "覚えた下の絵を `beneathPictureShiftOf` が動かせるときは、その絵の断片を動かして返し、動かせないときは組み直す。",
+       "組み直す範囲は、覚えた下の絵と今とで、日の幅か、タスクグループの高さの合計が違うとき（ズーム）だけ描く範囲であり、ほか（覚えた下の絵が無いときを含む）は組む範囲である（表 T-071a の `CE-5`）。",
+       "`SingleHtmlShell` が断片を覚えて `IF-1` へ渡すので公開した"
+      ]
+     }
+    },
+    {
+     "name": "beneathPictureShiftOf",
+     "note": {
+      "ja": [
+       "覚えた下の絵（`BeneathPicture`）を今のフレームの表示位置へ動かす平行移動の量（`PictureShift`）を返す。",
+       "⭐ `NFR-002` の 表 T-743 の `IMPS-2082` の組み直す契機の ⓑ（描く範囲が組む範囲の外へ出るフレームの前、日の幅かタスクグループの高さの合計が錨のときと違う）のどちらかが当たるときは `null` を返す —— ⓑ の判じの持ち主はこの関数だけであり、ⓐ（読むもの・画面の領域が変わった）は判じない。",
+       "`SingleHtmlShell`（`UF-206`）は `null` のとき下の絵を組み直す"
+      ]
+     }
+    },
+    {
+     "name": "BeneathPicture",
+     "note": {
+      "ja": [
+       "型。",
+       "下の絵の断片の並びと、錨（断片を組んだフレームの表示位置）と、組む範囲と、絵の外枠（幅・高さ・`viewBox`）"
+      ]
+     }
+    },
+    {
+     "name": "PicturePiece",
+     "note": {
+      "ja": [
+       "型。",
+       "断片 1 つ —— 鍵（表 T-020 の層の行と、描く物の ID の組）・層・座標・切り抜き（`'lanes'`・`'belowBand'`・`'none'`）・文字列（`IF-1`）"
+      ]
+     }
+    },
+    {
+     "name": "PieceCoordinateSpace",
+     "note": {
+      "ja": [
+       "型。",
+       "断片の座標 —— `'document'`（文書の座標）・`'band'`（帯の座標）・`'screen'`（画面の座標）（`IF-1`、`IMPS-2074`）"
+      ]
+     }
+    },
+    {
+     "name": "PictureShift",
+     "note": {
+      "ja": [
+       "型。",
+       "平行移動の量 —— 文書の座標の断片を動かす横と縦の 2 つの数（`IF-1`）"
+      ]
+     }
+    },
+    {
      "name": "beneathPointerReadingOf",
      "note": {
       "ja": [
-       "下の絵（表 T-065 の `IF-1`）が指から読むもの —— ガイドカーソルを描く点・指が中にある実績のダミーのタスク・指が掴み代に載った進捗マーカーのタスクを返す。",
-       "`svgFromSchedule` は同じ判じで描き、`SingleHtmlShell` はこの答えを覚え置きの鍵にする（表 T-071 の `CA-1` の ③） —— 判じを 2 か所に書かないために公開した"
+       "下の絵（表 T-065 の `IF-1`）が指から読むもの —— ガイドカーソルを描く点・指が中にある実績ダミーのタスク・指が掴み代に載った進捗ステータスマークのタスクを返す。",
+       "`svgFromSchedule` は同じ判じで描き、`SingleHtmlShell` はこの答えを覚え置きの鍵にする（表 T-071a の `CE-5`） —— 判じを 2 か所に書かないために公開した"
       ]
      }
     },
@@ -2895,7 +3856,25 @@
      "note": {
       "ja": [
        "表 T-236 の行 ID と、いまの色の好みから 1 色を返す。",
-       "`EP-9` が書き出しに画面と同じ線を引けと定めるので、`ImageExporter` が同じ色を問えなければならない。"
+       "`EP-9` がエクスポートに画面と同じ線を引けと定めるので、`ImageExporter` が同じ色を問えなければならない。"
+      ]
+     }
+    },
+    {
+     "name": "escaped",
+     "note": {
+      "ja": [
+       "SVG の文字と属性の値に入れる字を逃がす（`&`・`<`・`>`・`\"`）。",
+       "⭐ エクスポートの絵（`ImageExporter`）が画面と同じ逃がし方で書くので、1 本を公開した"
+      ]
+     }
+    },
+    {
+     "name": "rounded",
+     "note": {
+      "ja": [
+       "座標を小数 2 桁へ丸めた文字にする（`NS-3`）。",
+       "⭐ エクスポートの絵（`ImageExporter`）が画面と同じ丸めで書くので、1 本を公開した"
       ]
      }
     },
@@ -2904,7 +3883,7 @@
      "note": {
       "ja": [
        "表 T-236 の行 ID が、`colorOf` の答えられる行（日程の図も塗る行）かを返す。",
-       "`FR-041` の 表 T-366 の `CF-1` が、画面と書き出す絵に同じ解を使えと定めるので、画面の枠（`DomScreenSurface`）は日程の図も塗る行だけを `colorOf` から読み、ほかの行は自分の表の値を描く —— 行の名簿をコピーせずに見分けるために問う"
+       "`FR-041` の 表 T-366 の `CF-1` が、画面とエクスポートする絵に同じ解を使えと定めるので、画面の枠（`DomScreenSurface`）は日程の図も塗る行だけを `colorOf` から読み、ほかの行は自分の表の値を描く —— 行の名簿をコピーせずに見分けるために問う"
       ]
      }
     },
@@ -2931,7 +3910,7 @@
      "note": {
       "ja": [
        "色を、明度を保ったまま無彩色にした色。",
-       "`FR-041` のモノクロの段落が、画面の枠と日程の図と書き出しとで同じ行を同じ値で塗れと定めるので、画面の側（`DomScreenSurface`）も描く側と同じ 1 本で灰にする"
+       "`FR-041` のモノクロの段落が、画面の枠と日程の図とエクスポートとで同じ行を同じ値で塗れと定めるので、画面の側（`DomScreenSurface`）も描く側と同じ 1 本で灰にする"
       ]
      }
     },
@@ -2940,7 +3919,7 @@
      "note": {
       "ja": [
        "帯の箱と字の大きさから、字のベースラインの縦の位置を返す —— 帯の縦の中点から、字の大きさに 表 T-201 の `S-33` を掛けた長さだけ下である。",
-       "表 T-076 の `EP-1` が書き出す `Document Title` のベースラインをこの位置に置けと定め、日程の図のラベルも同じ式で置くので、`ImageExporter` がコピーせずに同じ 1 本を問う（`R2.21`）"
+       "表 T-076 の `EP-1` がエクスポートする `Project Title` のベースラインをこの位置に置けと定め、日程の図のラベルも同じ式で置くので、`ImageExporter` がコピーせずに同じ 1 本を問う（`R2.21`）"
       ]
      }
     },
@@ -2948,8 +3927,8 @@
      "name": "GROUP_GRID_LINE_WIDTH_PX",
      "note": {
       "ja": [
-       "`Group Grid Lines` の罫の太さ。",
-       "`EP-9` が、仕切りの線の太さを 1 か所から読むことと、画面と書き出しがその同じ 1 か所を読むことを定めているので、**色と同じ理由でこの数も問えなければならない**。",
+       "`Task Group Grid Lines` の罫の太さ。",
+       "`EP-9` が、仕切りの線の太さを 1 か所から読むことと、画面とエクスポートがその同じ 1 か所を読むことを定めているので、**色と同じ理由でこの数も問えなければならない**。",
        "⭐ **描く当の本人が持つ** —— `U-18` を引くのはこのユニットである"
       ]
      }
@@ -2958,8 +3937,8 @@
      "name": "markerGlyphSvg",
      "note": {
       "ja": [
-       "進捗マーカーの図形を、字 1 つぶんの正方形の SVG にして返す（`FR-133`、表 T-021・表 T-315）。",
-       "`FR-151` の 表 T-331 の `SQ-5` と `FR-134` の 表 T-347 の `DT-1` が、表の値の頭に日程表と同じ絵を描けと定めるので、形をコピーせずに描く当の本人から問う"
+       "進捗ステータスマークの図形を、字 1 つぶんの正方形の SVG にして返す（`FR-133`、表 T-021・表 T-315）。",
+       "`FR-151` の 表 T-331 の `SQ-5` と `FR-134` の 表 T-347 の `DT-1` が、表の値の頭にタスクグループレーンズと同じ絵を描けと定めるので、形をコピーせずに描く当の本人から問う"
       ]
      }
     },
@@ -2976,7 +3955,7 @@
      "note": {
       "ja": [
        "飛んだ先の印の囲みの箱と線の太さと角の丸み（表 T-332 の `SJ-10`、`S-555` ・ `S-556` ・ `S-588`）。",
-       "⭐ 公開したのは、日程表に描く囲みと、`SingleHtmlShell` が `DomScreenSurface` へ渡す波紋の起点が同じ 1 つを読むためである"
+       "⭐ 公開したのは、`Task Group Lanes` に描く囲みと、`SingleHtmlShell` が `DomScreenSurface` へ渡す波紋の起点が同じ 1 つを読むためである"
       ]
      }
     },
@@ -2995,6 +3974,42 @@
       "ja": [
        "型。",
        "目盛の時計の段 1 つ"
+      ]
+     }
+    },
+    {
+     "name": "THEME_HUE_ROSTER",
+     "note": {
+      "ja": [
+       "テーマの色相の並び（`S-73`、表 T-305）。",
+       "プロパティパネルがこの名で読む"
+      ]
+     }
+    },
+    {
+     "name": "colorTextOf",
+     "note": {
+      "ja": [
+       "色を、いま描いている明暗の側の CSS の色の字にする（表 T-017b の `CV-1`・`CV-3`）。",
+       "色が無ければ `null`"
+      ]
+     }
+    },
+    {
+     "name": "themeHueDegreesOf",
+     "note": {
+      "ja": [
+       "`themeHue` を色相の度で読む（`S-73`）"
+      ]
+     }
+    },
+    {
+     "name": "screenPulledGeometryOf",
+     "note": {
+      "ja": [
+       "画面の絵の左端と描く範囲で、表示位置へ動かした幾何（`PI-6` の `geometryInView` の答え）の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。",
+       "`screenPulledGeometryOf` は、表示位置を読まない幾何（`PI-6` の `ScheduleGeometry`）を受け取らない —— 寄せは見えている範囲の左端で決まるので、描く側が幾何を表示位置へ動かした後に寄せる（`IMPS-2038`）。",
+       "`IMPS-2072` が、寄せたラベルの箱を描いた位置に置けと定めるので、`SingleHtmlShell` がフレームの幾何を描く側と同じ 1 本で寄せ、押下と指の当たりがその幾何を読む —— 寄せる判じを 2 か所に書かないために公開した"
       ]
      }
     }
@@ -3029,7 +4044,7 @@
      "name": "exportEmbeddedHtml",
      "note": {
       "ja": [
-       "`semi-pure-b`。",
+       "`semi-pure-mutable`。",
        "表 T-024 の `IO-7`"
       ]
      }
@@ -3039,7 +4054,7 @@
      "note": {
       "ja": [
        "`pure`。",
-       "単一 `.html` の字面から、埋め込まれた文書を読む。",
+       "`GRS HTML` の字面から、埋め込まれた文書を読む。",
        "表 T-024 の `IO-7`"
       ]
      }
@@ -3059,7 +4074,7 @@
       "ja": [
        "`pure`。",
        "命令 1 つが 表 T-108 の形（種類・要る値・持てない値・値の型）に合うかを答える。",
-       "`applyCommands` が外れた束を表 T-035 の `AG-9a` の `malformedRequest` で断るのに使う（`FR-028`）"
+       "`applyCommands` が外れたバッチを表 T-035 の `AG-9a` の `malformedRequest` で断るのに使う（`FR-028`）"
       ]
      }
     },
@@ -3069,6 +4084,25 @@
       "ja": [
        "表 T-024 の行 ID から、その形式の拡張子を答える。",
        "⭐ 殻が形式の名簿を直に読まないために公開した —— 表 T-248 の `JF-3`"
+      ]
+     }
+    },
+    {
+     "name": "WrittenVersions",
+     "note": {
+      "ja": [
+       "型。",
+       "エクスポートする文書に載せる版（`grsJsonVersion` と、あれば `writerBuiltAt`）"
+      ]
+     }
+    },
+    {
+     "name": "oldestReadableGrsJsonVersionOf",
+     "note": {
+      "ja": [
+       "`pure`。",
+       "知る最新の `GRS JSON` の版から、読む最も古い版（メジャーに `.0.0` を付けた版）を答える。",
+       "`Agent API` が拒否 `grsJsonVersionTooOld` に添える値（表 T-400 の `AV-3`、CR-905）"
       ]
      }
     }
@@ -3100,7 +4134,7 @@
      "name": "exportPng",
      "note": {
       "ja": [
-       "`semi-pure-b`。",
+       "`semi-pure-mutable`。",
        "失敗も値で返す。",
        "表 T-035 の `AG-8`"
       ]
@@ -3125,7 +4159,7 @@
      "name": "openDocumentFile",
      "note": {
       "ja": [
-       "`semi-pure-b`"
+       "`semi-pure-mutable`"
       ]
      }
     },
@@ -3339,6 +4373,16 @@
        "`DR-1` に反する箇所"
       ]
      }
+    },
+    {
+     "name": "ScheduleDocument",
+     "note": {
+      "ja": [
+       "型。",
+       "GRS JSON の 1 ファイルの根（表 T-056 の `ET-20`）。",
+       "`Document` はこの型の別名である"
+      ]
+     }
     }
    ]
   },
@@ -3353,7 +4397,7 @@
       "ja": [
        "型。",
        "矩形。",
-       "左上の座標と幅と高さの数値 4 つを自前で宣言し、**ブラウザの供給する型に触れない**（`LR-6`）"
+       "左上の座標と幅と高さの数値 4 つを自前で宣言し、**ブラウザーの供給する型に触れない**（`LR-6`）"
       ]
      }
     },
@@ -3380,12 +4424,12 @@
      "note": {
       "ja": [
        "与えた表示の倍率で描いたときの各部の矩形。",
-       "`Task Group Area` の縦の置き場と高さは描いた目盛の帯の高さ（`FR-039` の 表 T-252 の `DS-1`）で動くので、倍率を変える側は、変えたあとの `Task Group Area` を変える前に問える"
+       "`Task Group Lanes` の縦の置き場と高さは描いたタイムルーラーの高さ（`FR-039` の 表 T-252 の `DS-1`）で動くので、倍率を変える側は、変えたあとの `Task Group Lanes` を変える前に問える"
       ]
      },
      "after": {
       "ja": [
-       "—— ⭐ **公開したのは、`FR-039` が `Task Group Area` の縦の中点の指すタスクグループを動かさないと定めており、倍率を変える側が変更前の矩形しか持たないからである** —— ⛔ **倍率から矩形を算で求めさせない** —— 組み立ては `regionsFromScreen` が持ち、コピーすると片方だけが直されて必ず離れる（1.9）"
+       "—— ⭐ **公開したのは、`FR-039` が `Task Group Lanes` の縦の中点の指すタスクグループを動かさないと定めており、倍率を変える側が変更前の矩形しか持たないからである** —— ⛔ **倍率から矩形を算で求めさせない** —— 組み立ては `regionsFromScreen` が持ち、コピーすると片方だけが直されて必ず離れる（1.12）"
       ]
      }
     },
@@ -3393,7 +4437,16 @@
      "name": "regionAtPointer",
      "note": {
       "ja": [
-       "ポインタがどの領域にあるか"
+       "ポインターがどの領域にあるか"
+      ]
+     }
+    },
+    {
+     "name": "rectHoldsPoint",
+     "note": {
+      "ja": [
+       "矩形が点を含むか（左と上の縁は含み、右と下の縁は含まない）。",
+       "⭐ 説明の的（`ScreenRenderer`）が `regionAtPointer` と同じ縁の取り方で判じるので、1 本を公開した"
       ]
      }
     },
@@ -3410,7 +4463,7 @@
      "name": "displayScaleFractionOf",
      "note": {
       "ja": [
-       "表示の倍率だけの比（`S-234` を 100 で割った値）であり、`S-236` を掛けない。",
+       "表示の倍率だけの比（`S-234`）であり、`S-236` を掛けない。",
        "表 T-252 の `DS-13` がタスクグループの最小の高さを表示の倍率 100 の画面の px として描くと定めるので、`ScheduleLayout` が同じ 1 本を問う"
       ]
      }
@@ -3420,7 +4473,7 @@
      "note": {
       "ja": [
        "保存値と `SETTINGS_CONSTANTS` を合わせた 1 つの見方（`PI-2` の `DrawnSettings`）を作り、描く比を 1 度だけ掛けて返す。",
-       "⛔ 保存値と定数を合わせる所をほかに作らない（MUST NOT） —— 合わせる所が 2 つあると、片方だけが直されて必ず離れる（1.9）。",
+       "⛔ 保存値と定数を合わせる所をほかに作らない（MUST NOT） —— 合わせる所が 2 つあると、片方だけが直されて必ず離れる（1.12）。",
        "掛ける行は `FR-039` の 表 T-252 が持つ。",
        "⛔ **保存値そのものを書き換えない（MUST NOT）** —— 同要求が定めており、描く側はこの 1 本を通って掛ける"
       ]
@@ -3430,13 +4483,13 @@
      "name": "taskGroupControlLatticeHeightPx",
      "note": {
       "ja": [
-       "タスクグループの操作子の格子（表 T-051 の `HF-1`）を描いたときに縦に取る高さ。",
+       "タスクグループボタンの格子（表 T-051 の `HF-1`）を描いたときに縦に取る高さ。",
        "算式は 表 T-221 の `LF-16` が持ち、それをタスクグループの帯高の下限にしないことは 表 T-051 の `HF-19` が持つ"
       ]
      },
      "after": {
       "ja": [
-       "—— ⭐ **公開したのは、最後のタスクグループの下の余白（`LF-16`）を求める `ScheduleLayout` が同じ 1 本を問うためである** —— ⛔ **算式を `src/` の 2 か所に置かない** —— 片方だけが直されて必ず離れる（1.9）。",
+       "—— ⭐ **公開したのは、最後のタスクグループの下の余白（`LF-16`）を求める `ScheduleLayout` が同じ 1 本を問うためである** —— ⛔ **算式を `src/` の 2 か所に置かない** —— 片方だけが直されて必ず離れる（1.12）。",
        "⚠️ 外形に `S-235` を掛けるのは `drawnSettingsOf` と同じ本コンポーネントであり、表示の倍率は掛けない（`FR-039` の 表 T-252 の `DS-7`）"
       ]
      }
@@ -3456,6 +4509,14 @@
        "タイムゾーンの段 1 つの高さ（3 段の帯の 1 段ぶん）"
       ]
      }
+    },
+    {
+     "name": "rulerFontSizePxOf",
+     "note": {
+      "ja": [
+       "ルーラーの字の大きさ（px）"
+      ]
+     }
     }
    ]
   },
@@ -3471,7 +4532,7 @@
        "型。",
        "`cursorA` と `cursorB` のどちらが追従しているか。",
        "表 T-029a の `DC-2`。",
-       "⚠️ **文書には持たない** —— 一過性の状態であり、`DC-8` の印は書き出しに出さない"
+       "⚠️ **文書には持たない** —— 一過性の状態であり、`DC-8` の印はエクスポートに出さない"
       ]
      }
     },
@@ -3520,7 +4581,7 @@
       "ja": [
        "型。",
        "中断から未着手へ戻したときに外した実績（`01-04-requirements.md` の `FR-107` の 表 T-270 の「押下の巡り」）。",
-       "実績の開始・実績の最後の日・停止日と、取り込んだ原値の実績期間を運ぶ。",
+       "実績の開始・実績の最後の日・停止日と、インポートした原値の実績期間を運ぶ。",
        "⛔ **文書には持たない** —— 文書を開いているあいだだけの値であり、閉じれば消える。",
        "覚えるのは画面の値の根（表 T-280）である"
       ]
@@ -3530,7 +4591,7 @@
      "name": "NOT_STORED_SEARCH_PANEL_FONT_SIZES",
      "note": {
       "ja": [
-       "`Search Panel` の字の大きさの段（`_assets/tbl-settings.md` の 表 T-333）を行 ID ごとに持つ。",
+       "`Search Window` の字の大きさの段（`_assets/tbl-settings.md` の 表 T-333）を行 ID ごとに持つ。",
        "段（`S-429`）は行の並びの中の位置である —— 並びは表の上からの順"
       ]
      }
@@ -3555,7 +4616,7 @@
      "note": {
       "ja": [
        "型。",
-       "日程表の外側の UI パーツの記述。",
+       "スケジュールキャンバスの外側の UI パーツの記述。",
        "プロパティパネルの色の欄（`CV-9`）の記述は、透明の名（`PI-1` の `TRANSPARENT`）を運ぶ —— `DomScreenSurface` は透明の入口と透明の側をこの名で見分け、綴りを自分で書かない"
       ]
      }
@@ -3626,7 +4687,7 @@
      "name": "FIT_SPAN_COPY_TEXT",
      "note": {
       "ja": [
-       "文書の設定の面の、現在表示中の期間をコピーする入口が確定する語。",
+       "文書設定の面の、現在表示中の期間をコピーする入口が確定する語。",
        "`FR-055` の 表 T-367 の `FX-7`"
       ]
      }
@@ -3648,13 +4709,27 @@
      }
     },
     {
+     "name": "UI_PART_NAMES",
+     "note": {
+      "ja": [
+       "表 T-103 の行 ID から、その行が定める UI パーツの名を引く表。",
+       "`_assets/tbl-glossary.md` の 表 T-103 から生成する"
+      ]
+     },
+     "after": {
+      "ja": [
+       "—— ⭐ 公開したのは、UI パーツの名を `src/` に綴らないためである（`DEFAULT_TASK_GROUP_NAME` と同じ）。"
+      ]
+     }
+    },
+    {
      "name": "taskGroupTitleFontPxOf",
      "note": {
       "ja": [
        "タスクグループ名の字の大きさ。",
        "深さ 1 は 表 T-201 の `S-36` × `S-38`、ほかは `S-36`。",
        "`FR-016` の縦軸の上限が深さ 1 を問う。",
-       "⭐ 公開したのは、字の式を `src/` の 2 か所に置かないためである —— タスクグループ見出しを描く側と、上限を求める側・書き出す側が同じ 1 本を読む"
+       "⭐ 公開したのは、字の式を `src/` の 2 か所に置かないためである —— タスクグループ見出しを描く側と、上限を求める側・エクスポートする側が同じ 1 本を読む"
       ]
      }
     },
@@ -3683,7 +4758,7 @@
      "name": "verticalWholeOf",
      "note": {
       "ja": [
-       "つまみが表す全体を配置と各部の矩形から測る —— `GR-21` の「内容の範囲といま見えている範囲の和」。",
+       "スクロールつまみが表す全体を配置と各部の矩形から測る —— `GR-21` の「内容の範囲といま見えている範囲の和」。",
        "⭐ `SingleHtmlShell` が押した時点の全体を覚えるために公開した。",
        "覚えた値を読むのは `InputCommandTranslator` である（`FR-051`）"
       ]
@@ -3715,7 +4790,7 @@
      "note": {
       "ja": [
        "型。",
-       "`Search Panel` の絵の記述（`FR-151` の 表 T-330）。",
+       "`Search Window` の絵の記述（`FR-151` の 表 T-330）。",
        "`DomScreenSurface` が描く"
       ]
      }
@@ -3732,8 +4807,8 @@
      "name": "searchPanelAfterFilterEntry",
      "note": {
       "ja": [
-       "開いている列のフィルタの入口（`IC-123` 〜 `IC-126`）の押下を、検索パネルの覚えているフィルタと並べ替えへ当てる（`FR-151` の 表 T-330 の `SV-7`・`SV-8`）。",
-       "フィルタが開いていないか、その入口でないときは `null`。",
+       "開いている列のフィルターの入口（`IC-123` 〜 `IC-126`）の押下を、検索ウィンドウの覚えているフィルターと並べ替えへ当てる（`FR-151` の 表 T-330 の `SV-7`・`SV-8`）。",
+       "フィルターが開いていないか、その入口でないときは `null`。",
        "`SingleHtmlShell` が入口の押下を当てるために使う"
       ]
      }
@@ -3742,9 +4817,9 @@
      "name": "searchPanelWithFilterClosed",
      "note": {
       "ja": [
-       "開いている列のフィルタを閉じた検索パネルの値を答える。",
+       "開いている列のフィルターを閉じた検索ウィンドウの値を答える。",
        "開いていなければ `null`（`FR-151` の 表 T-330 の `SV-14`）。",
-       "`SingleHtmlShell` が `Esc` と、フィルタの箱の外の押下（`SV-7`）をパネルより先にフィルタへ当てるために使う"
+       "`SingleHtmlShell` が `Esc` と、フィルターの箱の外の押下（`SV-7`）をパネルより先にフィルターへ当てるために使う"
       ]
      }
     },
@@ -3752,8 +4827,8 @@
      "name": "searchPanelWithFilterOpened",
      "note": {
       "ja": [
-       "列の見出しの `IC-122` の押下を、その列のフィルタを開いた検索パネルの値へ当てる（`FR-151` の 表 T-330 の `SV-7`）。",
-       "開いているフィルタは 1 つなので、別の列のフィルタは閉じる。",
+       "列の見出しの `IC-122` の押下を、その列のフィルターを開いた検索ウィンドウの値へ当てる（`FR-151` の 表 T-330 の `SV-7`）。",
+       "開いているフィルターは 1 つなので、別の列のフィルターは閉じる。",
        "パネルが出ていないか最小化されているか、出している表の列でないときは `null`。",
        "`SingleHtmlShell` が入口の押下を当てるために使う"
       ]
@@ -3763,8 +4838,8 @@
      "name": "searchPanelWithTableViewsCleared",
      "note": {
       "ja": [
-       "`IC-153` の押下で、タスクの表とコメントボックスの表の列のフィルタと並べ替えを戻し、開いているフィルタを閉じた検索パネルの値を答える（`FR-151` の 表 T-330 の `SV-1`）。",
-       "語・表示の列の値・列の幅・スケジュールフィルタは変えない。",
+       "`IC-153` の押下で、タスクの表とコメントボックスの表の列のフィルターと並べ替えを戻し、開いているフィルターを閉じた検索ウィンドウの値を答える（`FR-151` の 表 T-330 の `SV-1`）。",
+       "語・表示の列の値・列の幅・日程抽出は変えない。",
        "戻すものが無いときは同じ値を返す。",
        "`SingleHtmlShell` が入口の押下を当てるために使う"
       ]
@@ -3774,7 +4849,7 @@
      "name": "searchPanelWithColumnWidth",
      "note": {
       "ja": [
-       "列の境目（表 T-023d の `GR-28`）を引いた後の列の幅を、検索パネルの覚えている列の幅へ当てる（`FR-151` の 表 T-330 の `SV-18`）。",
+       "列の境目（表 T-023d の `GR-28`）を引いた後の列の幅を、検索ウィンドウの覚えている列の幅へ当てる（`FR-151` の 表 T-330 の `SV-18`）。",
        "`SingleHtmlShell` が握っているあいだの幅を決めるために使う"
       ]
      }
@@ -3792,7 +4867,7 @@
      "name": "DelayDiagnosticsReportWindow",
      "note": {
       "ja": [
-       "遅延診断レポートの窓の値の型 —— 表示の状態・語・フィルタ・並べ替え・位置・大きさ・列の幅・前後（`RW-5`） —— 保存しない（`FR-134`）"
+       "遅延診断レポートの窓の値の型 —— 表示の状態・語・フィルター・並べ替え・位置・大きさ・列の幅・前後（`RW-5`） —— 保存しない（`FR-134`）"
       ]
      }
     },
@@ -3809,7 +4884,7 @@
      "name": "delayDiagnosticsReportAfterFilterChange",
      "note": {
       "ja": [
-       "列のフィルタの変化（表 T-330 の `SV-7`）を遅延診断レポートの窓の値へ当てる。",
+       "列のフィルターの変化（表 T-330 の `SV-7`）を遅延診断レポートの窓の値へ当てる。",
        "`SingleHtmlShell` が使う"
       ]
      }
@@ -3818,8 +4893,8 @@
      "name": "delayDiagnosticsReportWithFilterClosed",
      "note": {
       "ja": [
-       "開いている列のフィルタを閉じた窓の値を答える（表 T-330 の `SV-14`）。",
-       "`SingleHtmlShell` が `Esc` の段（`IN-4`）と、フィルタの箱の外の押下（`SV-7`）に使う"
+       "開いている列のフィルターを閉じた窓の値を答える（表 T-330 の `SV-14`）。",
+       "`SingleHtmlShell` が `Esc` の段（`IN-4`）と、フィルターの箱の外の押下（`SV-7`）に使う"
       ]
      }
     },
@@ -3836,7 +4911,7 @@
      "name": "delayDiagnosticsReportWithInput",
      "note": {
       "ja": [
-       "窓の入力欄の語・出している表の列のフィルタの変化・修正案のチェックと択と日付（表 T-346 の `RW-3`・`RW-11`・`RW-16`）を、窓の値と診断結果の表の見え方へ当てる。",
+       "窓の入力欄の語・出している表の列のフィルターの変化・修正案のチェックと択と日付（表 T-346 の `RW-3`・`RW-11`・`RW-16`）を、窓の値と診断結果の表の見え方へ当てる。",
        "`SingleHtmlShell` が毎フレームの読み取りに使う"
       ]
      }
@@ -3845,7 +4920,7 @@
      "name": "delayDiagnosticsReportShowingRow",
      "note": {
       "ja": [
-       "診断結果の表を出し、押したマーカーの `Task` の行を隠している語と列のフィルタの条件だけを外し、その行にいまの行の印を付けた窓の値と見え方を答える（表 T-346 の `RW-19`）。",
+       "診断結果の表を出し、押したマーカーの `Task` の行を隠している語と列のフィルターの条件だけを外し、その行にいまの行の印を付けた窓の値と見え方を答える（表 T-346 の `RW-19`）。",
        "表に行が無ければ `null`。",
        "`SingleHtmlShell` が `diagnosisRowAskedOf` の答えに使う"
       ]
@@ -3855,7 +4930,7 @@
      "name": "delayDiagnosticsReportMarkdownOf",
      "note": {
       "ja": [
-       "窓のいまの並べ替えとフィルタで、コピーと書き出しの Markdown の文字列を作る（表 T-346 の `RW-6`）。",
+       "窓のいまの並べ替えとフィルターで、コピーとエクスポートの Markdown の文字列を作る（表 T-346 の `RW-6`）。",
        "`SingleHtmlShell` が `IC-108` と `IC-140` に使う"
       ]
      }
@@ -3864,7 +4939,7 @@
      "name": "delayDiagnosticsReportFileNameOf",
      "note": {
       "ja": [
-       "書き出すファイルの提案の名を作る（表 T-346 の `RW-7`）。",
+       "エクスポートするファイルの提案の名を作る（表 T-346 の `RW-7`）。",
        "文書名は `exportFileNameOf` と同じ 表 T-352 で整える。",
        "`SingleHtmlShell` が `IC-140` に使う"
       ]
@@ -3874,8 +4949,8 @@
      "name": "DELAY_DIAGNOSTICS_REPORT_EXTENSION",
      "note": {
       "ja": [
-       "書き出すファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。",
-       "`SingleHtmlShell` が `IC-140` の書き出しの依頼に載せ、保存の選択面はこの拡張子と同じ行の媒体の型で開く"
+       "エクスポートするファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。",
+       "`SingleHtmlShell` が `IC-140` のエクスポートの依頼に載せ、保存の選択面はこの拡張子と同じ行の媒体の型で開く"
       ]
      },
      "after": {
@@ -3888,8 +4963,8 @@
      "name": "DELAY_FIX_LOG_EXTENSION",
      "note": {
       "ja": [
-       "修正の記録を書き出すファイルの拡張子（表 T-024 の `IO-9`、表 T-346 の `RW-20`）。",
-       "`SingleHtmlShell` が `IC-169` の書き出しの依頼に載せ、保存の選択面はこの拡張子と同じ行の媒体の型で開く"
+       "修正の記録をエクスポートするファイルの拡張子（表 T-024 の `IO-9`、表 T-346 の `RW-20`）。",
+       "`SingleHtmlShell` が `IC-169` のエクスポートの依頼に載せ、保存の選択面はこの拡張子と同じ行の媒体の型で開く"
       ]
      }
     },
@@ -3897,7 +4972,7 @@
      "name": "delayFixLogTsvOf",
      "note": {
       "ja": [
-       "修正の記録の表が出している行（並べ替えとフィルタを済ませた行）から `.tsv` の文字列を作る（表 T-346 の `RW-20`）。",
+       "修正の記録の表が出している行（並べ替えとフィルターを済ませた行）から `.tsv` の文字列を作る（表 T-346 の `RW-20`）。",
        "`SingleHtmlShell` が `IC-169` に使う"
       ]
      }
@@ -3907,8 +4982,8 @@
      "note": {
       "ja": [
        "型。",
-       "直しの束が当たった（件数）か、断られた（断った行と 表 T-233 の理由の行）か（表 T-346 の `RW-17`）。",
-       "`SingleHtmlShell` が束の結果を持ち、窓の下の段に渡す"
+       "直しのバッチが当たった（件数）か、断られた（断った行と 表 T-233 の理由の行）か（表 T-346 の `RW-17`）。",
+       "`SingleHtmlShell` がバッチの結果を持ち、窓の下の段に渡す"
       ]
      }
     },
@@ -3917,7 +4992,7 @@
      "note": {
       "ja": [
        "型。",
-       "遅延診断レポートの窓と担当リストのウィンドウの画面の値 —— 表示の状態・語・開いているフィルタ・列の幅・前後（表 T-346 の `RW-5`、表 T-370 の `RO-6`） —— 保存しない（`S-545`・`S-546`）。",
+       "遅延診断レポートの窓と担当リストのウィンドウの画面の値 —— 表示の状態・語・開いているフィルター・列の幅・前後（表 T-346 の `RW-5`、表 T-370 の `RO-6`） —— 保存しない（`S-545`・`S-546`）。",
        "表の見え方（`PI-39` の `TableView`）は文書が持ち、ここには無い"
       ]
      }
@@ -3936,7 +5011,7 @@
      "name": "tableWithScheduleFilterToggled",
      "note": {
       "ja": [
-       "表のスケジュールフィルタの入切を返す（表 T-353 の `TV-5`・`TV-8`）。",
+       "表の日程抽出の入切を返す（表 T-353 の `TV-5`・`TV-8`）。",
        "`SingleHtmlShell` がウィンドウを閉じたときに解除するために使う"
       ]
      }
@@ -3945,7 +5020,7 @@
      "name": "tableViewsOnTheirColumns",
      "note": {
       "ja": [
-       "表の見え方から、その表に無い列の行 ID（表 T-372 の `column`）を持つ列のフィルタと並べ替えを外す（表 T-024a の `OP-18`）。",
+       "表の見え方から、その表に無い列の行 ID（表 T-372 の `column`）を持つ列のフィルターと並べ替えを外す（表 T-024a の `OP-18`）。",
        "外すものが無ければ同じ値を返す。",
        "⭐ 公開したのは、列の行 ID が表の列の語と一緒にこのコンポーネントの辞書だけに在り（表 T-248 の `JF-1`）、文書を読む側では見分けられないからである —— `SingleHtmlShell` が置き換えて開くときに問う"
       ]
@@ -3955,8 +5030,8 @@
      "name": "scheduleFilterBarOf",
      "note": {
       "ja": [
-       "スケジュールフィルタの帯（`U-67`）の語を、掛けている表の名・文書のタスクの数・描いているタスクの数から作る（表 T-353 の `TV-11`）。",
-       "掛けている表が無ければ `null`"
+       "チェックで日程抽出バー（`U-67`）の語を、日程抽出している表の名・文書のタスクの数・描いているタスクの数から作る（表 T-353 の `TV-11`）。",
+       "日程抽出している表が無ければ `null`"
       ]
      }
     },
@@ -3965,7 +5040,7 @@
      "note": {
       "ja": [
        "型。",
-       "帯の語と、すべての表のスケジュールフィルタを解除する語の入口の語（`U-67`）。",
+       "帯の語と、すべての表の日程抽出を解除する語の入口の語（`U-67`）。",
        "`DomScreenSurface` が帯を描くために読む"
       ]
      }
@@ -3998,6 +5073,33 @@
      }
     },
     {
+     "name": "HOLIDAY_SETTINGS_SURFACE",
+     "note": {
+      "ja": [
+       "休日設定ウィンドウの名（`_assets/tbl-glossary.md` の `U-65`）。",
+       "`DomScreenSurface` が描く層の名に使う"
+      ]
+     }
+    },
+    {
+     "name": "HolidaySettingsWindowState",
+     "note": {
+      "ja": [
+       "型。",
+       "休日設定ウィンドウの表示の状態（`FR-088` の 表 T-344 の `WC-11`、`S-639`） —— 出していない・通常・最小化・最大化"
+      ]
+     }
+    },
+    {
+     "name": "holidaySettingsAfterEntry",
+     "note": {
+      "ja": [
+       "休日設定ウィンドウの入口（`IC-132`、タイトルバーの `IC-129` 〜 `IC-131`・`IC-52` —— 表 T-344 の `WC-1`・`WC-11`）を押した後のウィンドウの値を答える。",
+       "`SingleHtmlShell` が使う"
+      ]
+     }
+    },
+    {
      "name": "resourceListFromWindow",
      "note": {
       "ja": [
@@ -4018,7 +5120,7 @@
      "name": "resourceListAfterFilterChange",
      "note": {
       "ja": [
-       "列のフィルタの変化と表示の列の印の変化を、担当リストのウィンドウの値へ当てる（表 T-330 の `SV-7`、表 T-353 の `TV-2`）。",
+       "列のフィルターの変化と表示の列の印の変化を、担当リストのウィンドウの値へ当てる（表 T-330 の `SV-7`、表 T-353 の `TV-2`）。",
        "`SingleHtmlShell` が使う"
       ]
      }
@@ -4027,8 +5129,8 @@
      "name": "resourceListWithFilterClosed",
      "note": {
       "ja": [
-       "開いている列のフィルタを閉じたウィンドウの値を答える（表 T-330 の `SV-14`）。",
-       "`SingleHtmlShell` が `Esc` の段（`IN-4`）と、フィルタの箱の外の押下に使う"
+       "開いている列のフィルターを閉じたウィンドウの値を答える（表 T-330 の `SV-14`）。",
+       "`SingleHtmlShell` が `Esc` の段（`IN-4`）と、フィルターの箱の外の押下に使う"
       ]
      }
     },
@@ -4045,7 +5147,7 @@
      "name": "resourceListListedUidsOf",
      "note": {
       "ja": [
-       "担当リストの表がいま並べている担当の `uid` —— 語と列のフィルタの後 —— を答える（表 T-370 の `RO-3`）。",
+       "担当リストの表がいま並べている担当の `uid` —— 語と列のフィルターの後 —— を答える（表 T-370 の `RO-3`）。",
        "`SingleHtmlShell` が `IC-63`・`IC-65` の選ぶ相手を `InputCommandTranslator` へ渡すために使う"
       ]
      }
@@ -4075,7 +5177,7 @@
       "ja": [
        "文書名を 表 T-352 で整え、拡張子を付けた提案の名を作る（`FR-096`）。",
        "整えた名が空なら `FN-5` の名を使う。",
-       "`SingleHtmlShell` が書き出しの選択面に渡す名に使う —— 名を整える規則を 1 か所に置くために公開した"
+       "`SingleHtmlShell` がエクスポートの選択面に渡す名に使う —— 名を整える規則を 1 か所に置くために公開した"
       ]
      }
     },
@@ -4103,8 +5205,8 @@
      "name": "searchPanelAfterFilterChange",
      "note": {
       "ja": [
-       "開いているフィルタの値ごとの印の入れ外しと、日付の「いつから」「いつまで」の選びを、検索パネルの覚えているフィルタへ当てる（`FR-151` の 表 T-330 の `SV-7`）。",
-       "変化の列が開いているフィルタの列でないときは `null`。",
+       "開いているフィルターの値ごとの印の入れ外しと、日付の「いつから」「いつまで」の選びを、検索ウィンドウの覚えているフィルターへ当てる（`FR-151` の 表 T-330 の `SV-7`）。",
+       "変化の列が開いているフィルターの列でないときは `null`。",
        "`SingleHtmlShell` が面から読んだ変化を当てるために使う"
       ]
      }
@@ -4114,7 +5216,7 @@
      "note": {
       "ja": [
        "型。",
-       "列のフィルタ（`SV-7`）で確定した 1 つの変化 —— 値の印か、日付の端か。",
+       "列のフィルター（`SV-7`）で確定した 1 つの変化 —— 値の印か、日付の端か。",
        "`DomScreenSurface` が作り、`SingleHtmlShell` が読む"
       ]
      }
@@ -4178,7 +5280,7 @@
      "name": "isFilterValueListed",
      "note": {
       "ja": [
-       "列のフィルタの中の検索欄の語が、その項目の語に当たるか（`FR-151` の 表 T-330 の `SV-7`、比べ方は `SV-4`）。",
+       "列のフィルターの中の検索欄の語が、その項目の語に当たるか（`FR-151` の 表 T-330 の `SV-7`、比べ方は `SV-4`）。",
        "`DomScreenSurface` が打つたびに一覧に出す項目を減らす（`05-07-design.md` の 表 T-065 の `IF-9`）"
       ]
      }
@@ -4252,7 +5354,7 @@
      "note": {
       "ja": [
        "`SvgRenderer` の `colorOf` を、`DomScreenSurface` へ渡すためにコピーせずに公開し直したもの。",
-       "`FR-041` の 表 T-366 の `CF-1` が、画面と書き出す絵に同じ解を使えと定めるので、画面の主題の色（表 T-236）のうち日程の図も塗る行は、この 1 本から読む —— `DomScreenSurface` から `SvgRenderer` への辺は無い"
+       "`FR-041` の 表 T-366 の `CF-1` が、画面とエクスポートする絵に同じ解を使えと定めるので、画面の主題の色（表 T-236）のうち日程の図も塗る行は、この 1 本から読む —— `DomScreenSurface` から `SvgRenderer` への辺は無い"
       ]
      }
     },
@@ -4377,15 +5479,15 @@
      "note": {
       "ja": [
        "日付の欄（引数が偽）と、日付と時刻の欄（真）が要る幅を、字の大きさに対する倍率で答える（`FR-006`、`_assets/tbl-settings.md` の 表 T-206 の `S-589`・`S-590`）。",
-       "`DomScreenSurface` が描く検索パネルの日付の絞り込みと遅延診断の直す案の日付の欄が、プロパティパネルと同じ値を読む"
+       "`DomScreenSurface` が描く検索ウィンドウの日付の絞り込みと遅延診断の直す案の日付の欄が、プロパティパネルと同じ値を読む"
       ]
      }
     },
     {
-     "name": "panelFacesOf",
+     "name": "panelFaceOf",
      "note": {
       "ja": [
-       "プロパティパネルがいま出している中身の種を、表 T-016 の `適用先` の順に 1 つずつ答える（文書の設定の面は `documentSettings`、出していないときは空）。",
+       "プロパティパネルが欄を描いている 1 つの物の種を答える（`FR-006` の `IMPS-2021`、文書設定の面は `documentSettings`、どの物の欄も描いていないときは `null`）。",
        "`SingleHtmlShell` の `frameLoop` が、中身の種の既定の幅（`FR-052`、`_assets/tbl-settings.md` の 表 T-206 の `S-171`・`S-602`〜`S-606`）を選ぶのに読む"
       ]
      }
@@ -4394,7 +5496,7 @@
      "name": "PanelFace",
      "note": {
       "ja": [
-       "`panelFacesOf` が答える中身の種の型"
+       "`panelFaceOf` が答える中身の種の型"
       ]
      }
     },
@@ -4402,7 +5504,7 @@
      "name": "filteredSearchRows",
      "note": {
       "ja": [
-       "検索パネルのタスクの表に列のフィルタと並べ替えを当てた行。",
+       "検索ウィンドウのタスクの表に列のフィルターと並べ替えを当てた行。",
        "`Agent API` の `readSearchRows`（`tbl-agent-api-members.md` の 表 T-107 の `AM-25`）が、人の画面と同じ行を返すために読む"
       ]
      }
@@ -4411,7 +5513,7 @@
      "name": "taskSearchColumnHeadings",
      "note": {
       "ja": [
-       "検索パネルのタスクの表の列の一覧（列の行 ID・画面の名・値の種類）。",
+       "検索ウィンドウのタスクの表の列の一覧（列の行 ID・画面の名・値の種類）。",
        "`AM-25` の答えの `columns` が読む"
       ]
      }
@@ -4429,7 +5531,7 @@
      "name": "delayReportTableRows",
      "note": {
       "ja": [
-       "遅延診断レポートの表に語と列のフィルタと並べ替えを当てた行を、画面に出す文字で答える。",
+       "遅延診断レポートの表に語と列のフィルターと並べ替えを当てた行を、画面に出す文字で答える。",
        "`Agent API` の `readTableRows`（`tbl-agent-api-members.md` の 表 T-107 の `AM-28`）が、人の画面と同じ行を返すために読む"
       ]
      }
@@ -4446,7 +5548,7 @@
      "name": "delayFixLogTsvWhole",
      "note": {
       "ja": [
-       "修正の記録の全部の行を、窓の語と列のフィルタを読まずに表の順で `.tsv` の文字列にする —— `Agent API` の `exportFixLogTsv`（`AM-34`）が読む（CR-814）"
+       "修正の記録の全部の行を、窓の語と列のフィルターを読まずに表の順で `.tsv` の文字列にする —— `Agent API` の `exportFixLogTsv`（`AM-34`）が読む（CR-814）"
       ]
      }
     },
@@ -4471,8 +5573,35 @@
      "name": "resourceListTableRows",
      "note": {
       "ja": [
-       "担当リストの表に語と列のフィルタと並べ替えを当てた行を、画面に出す文字で答える。",
+       "担当リストの表に語と列のフィルターと並べ替えを当てた行を、画面に出す文字で答える。",
        "`AM-28` が、人の画面と同じ行を返すために読む"
+      ]
+     }
+    },
+    {
+     "name": "converterAddress",
+     "note": {
+      "ja": [
+       "alpha の文書を beta へ変える変換のページの宛先"
+      ]
+     }
+    },
+    {
+     "name": "downloadPageAddress",
+     "note": {
+      "ja": [
+       "ダウンロードページ（`S-350`）の宛先。",
+       "`SingleHtmlShell` が、問い `QN-18` の「はい」でダウンロードページを新しいタブで開くために読む（`AG-12` の ②、CR-882）"
+      ]
+     }
+    },
+    {
+     "name": "displayLanguageOf",
+     "note": {
+      "ja": [
+       "画面の言語（`S-99`、`screenLanguage`）を答える。",
+       "未設定なら既定の言語を答える。",
+       "⭐ `SingleHtmlShell` が既定の言語をコピーせずに同じ値を読むために公開した"
       ]
      }
     }
@@ -4516,7 +5645,7 @@
      "name": "showPointerShapeOver",
      "note": {
       "ja": [
-       "UI パーツの根にポインタの形を書き、形があるあいだは中の要素にその形を継がせる。",
+       "UI パーツの根にポインターの形を書き、形があるあいだは中の要素にその形を継がせる。",
        "`FR-106` —— 表のウィンドウは `Schedule Canvas` の中に無いので、形を選ぶ `SingleHtmlShell` が UI パーツの上にも出すために公開した"
       ]
      }
@@ -4536,7 +5665,7 @@
        "根の状態。",
        "領域の合成（`SF-8`）で、いまは画面の値・通知・身振り・ファイル操作と問い・名前付けと入力欄・選択・操作の記録・`Agent API` の 8 領域。",
        "⭐ 画面の値の領域の根は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（`_assets/tbl-settings.md` の 表 T-206 の `S-72` ・ `S-66` ・ `S-65` ・ `S-171`、表 T-280）。",
-       "⛔ 4 つとも、ファイルにも `localStorage` にも取り消しの履歴にも書いてはならず、未保存の印と刻印を動かしてはならない（MUST NOT）"
+       "⛔ 4 つとも、ファイルにも `localStorage` にも「元に戻す」の履歴にも書いてはならず、未保存の印と刻印を動かしてはならない（MUST NOT）"
       ]
      }
     },
@@ -4825,7 +5954,7 @@
      "note": {
       "ja": [
        "型。",
-       "書く形が保存か書き出しか —— 表 T-290"
+       "書く形が保存かエクスポートか —— 表 T-290"
       ]
      }
     },
@@ -4843,7 +5972,17 @@
      "note": {
       "ja": [
        "型。",
-       "取り込みが続きに使う答え —— 表 T-290"
+       "インポートが続きに使う答え —— 表 T-290"
+      ]
+     }
+    },
+    {
+     "name": "CreatedSubject",
+     "note": {
+      "ja": [
+       "型。",
+       "文書の変更が作った物（タスク・タスクグループ・コメントボックス）—— 画面がその上に立つ。",
+       "`InputCommandTranslator` が同じ型を名指すために公開した"
       ]
      }
     },
@@ -4871,7 +6010,7 @@
      "note": {
       "ja": [
        "型。",
-       "通知が運ぶ理由 —— 表 T-233 の行と、取り込みの拒否が運ぶ 表 T-220 の行の和（`_source/notice-reasons.json` から生成）"
+       "通知が運ぶ理由 —— 表 T-233 の行と、インポートの拒否が運ぶ 表 T-220 の行の和（`_source/notice-reasons.json` から生成）"
       ]
      }
     },
@@ -4888,8 +6027,8 @@
      "name": "NOTICE_DISPLAY_OF_REASON",
      "note": {
       "ja": [
-       "理由ごとの表示の仕方 —— 表 T-233 の表示の仕方の欄（`show` ・ `autoDismiss` ・ `hide` ・ `report`）と、取り込みの拒否が運ぶ 表 T-220 の行の家族の値（`_source/notice-reasons.json` から生成）。",
-       "殻が、時間で消す通知の期限（表 T-037 の `NT-2`）を数えるのと、読込の中で上がった理由を `U-62` へ回すのと、起動時の読込の件数を運ぶのに読む"
+       "理由ごとの表示の仕方 —— 表 T-233 の表示の仕方の欄（`show` ・ `autoDismiss` ・ `hide` ・ `report`）と、インポートの拒否が運ぶ 表 T-220 の行の家族の値（`_source/notice-reasons.json` から生成）。",
+       "殻が、時間で消す通知の期限（表 T-037 の `NT-2`）を数えるのと、インポートの中で上がった理由を `U-62` へ回すのと、起動時のインポートの件数を運ぶのに読む"
       ]
      }
     },
@@ -4898,7 +6037,7 @@
      "note": {
       "ja": [
        "理由ごとに語を刷る行 —— 表 T-233 のまとめ方の欄（相乗りしない行は自身、`_source/notice-reasons.json` から生成）。",
-       "`ScreenRenderer` が告げの語を引くのと、殻が読込の件数を同じ理由に数えるのに読む"
+       "`ScreenRenderer` が告げの語を引くのと、殻がインポートの件数を同じ理由に数えるのに読む"
       ]
      }
     },
@@ -4907,7 +6046,7 @@
      "note": {
       "ja": [
        "型。",
-       "`Search Panel` の画面の値 —— 語・表・開いているフィルタ・列の幅・位置・大きさ・字の大きさの段（`FR-151` の 表 T-330、`S-429`）。",
+       "`Search Window` の画面の値 —— 語・表・開いているフィルター・列の幅・位置・大きさ・字の大きさの段（`FR-151` の 表 T-330、`S-429`）。",
        "表の見え方（`TableView`）は文書が持ち、ここには無い"
       ]
      }
@@ -4925,7 +6064,7 @@
      "note": {
       "ja": [
        "型。",
-       "3 つの表（検索・遅延診断レポート・担当リスト）のそれぞれが持つ表示の列の値とスケジュールフィルタの入切 —— 「表示」の行の鍵・（担当なし）の行が「表示」か・掛けているか（`01-04-requirements.md` の 表 T-353 の `TV-2`・`TV-5`、文書が持つ値は `_assets/tbl-settings.md` の 表 T-203 の `S-560`・`S-561`・`S-564`・`S-565`・`S-568` 〜 `S-570`）。",
+       "3 つの表（検索・遅延診断レポート・担当リスト）のそれぞれが持つ表示の列の値と日程抽出の入切 —— 「表示」の行の鍵・（担当なし）の行が「表示」か・日程抽出しているか（`01-04-requirements.md` の 表 T-353 の `TV-2`・`TV-5`、文書が持つ値は `_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637`）。",
        "`ScreenRenderer` が表を描き、`SingleHtmlShell` が描くタスク（積）を作るために読む"
       ]
      }
@@ -4935,7 +6074,7 @@
      "note": {
       "ja": [
        "型。",
-       "スケジュールフィルタを持つ 3 つの表の名（`searchPanel`・`delayDiagnosticsReport`・`resourceList` —— ウィンドウの名と同じ綴り、表 T-107 の `AM-26`）"
+       "日程抽出を持つ 3 つの表の名（`searchPanel`・`delayDiagnosisReport`・`resourceList` —— ウィンドウの名と同じ綴り、表 T-107 の `AM-26`）"
       ]
      }
     },
@@ -4943,7 +6082,7 @@
      "name": "NO_ROW_CHECKED",
      "note": {
       "ja": [
-       "`TableVisibility` の初めの値 —— どの行もチェックが外れ（「非表示」）、スケジュールフィルタを掛けていない（表 T-353 の `TV-2`）"
+       "`TableVisibility` の初めの値 —— どの行もチェックが外れ（「非表示」）、日程抽出していない（表 T-353 の `TV-2`）"
       ]
      }
     },
@@ -4952,7 +6091,7 @@
      "note": {
       "ja": [
        "型。",
-       "`PI-9` の `TableView` を、画面の側（`ScreenRenderer`・`SingleHtmlShell`）が根の状態の名と一緒に読めるように公開する —— 型は 1 つである"
+       "`PI-9` の `TableWindow` を、画面の側（`ScreenRenderer`・`SingleHtmlShell`）が根の状態の名と一緒に読めるように公開する —— 型は 1 つである"
       ]
      }
     },
@@ -4960,7 +6099,7 @@
      "name": "tableViewOf",
      "note": {
       "ja": [
-       "`PI-9` の `tableViewOf` を、同じ理由で公開する —— 読み手は 1 本である"
+       "`PI-9` の `tableWindowOf` を、同じ理由で公開する —— 読み手は 1 本である"
       ]
      }
     },
@@ -4968,7 +6107,7 @@
      "name": "VISIBILITY_TABLES",
      "note": {
       "ja": [
-       "`VisibilityTable` の 3 つの名を、表 T-109 が `IC-143` の面を並べる順（検索・遅延診断レポート・担当リスト）に並べたもの —— スケジュールフィルタの帯が表の名を並べる順（表 T-353 の `TV-11`）。",
+       "`VisibilityTable` の 3 つの名を、表 T-109 が `IC-143` の面を並べる順（検索・遅延診断レポート・担当リスト）に並べたもの —— チェックで日程抽出バーが表の名を並べる順（表 T-353 の `TV-11`）。",
        "`ScreenRenderer` が帯の語を作り、`SingleHtmlShell` が見え方を書き、開くウィンドウを決めるのに読む —— 並びを 2 か所に持たない"
       ]
      }
@@ -5004,7 +6143,7 @@
      "name": "isWindowStandingIn",
      "note": {
       "ja": [
-       "ウィンドウ（`FR-036` の 表 T-335）が立っているか —— 表示の状態機械が `shown.normal` か `shown.maximized`。",
+       "ウィンドウ（`FR-036` の 表 T-335）が立っているか —— 表示のステートマシンが `shown.normal` か `shown.maximized`。",
        "`InputCommandTranslator` が `Esc` の段（表 T-283 の `RG-16`）に読む"
       ]
      }
@@ -5015,6 +6154,25 @@
       "ja": [
        "型。",
        "`ScreenState` の `WindowName` を、`ScreenRenderer` へコピーせずに渡し直したもの（表 T-335 のウィンドウの語）"
+      ]
+     }
+    },
+    {
+     "name": "chosenResourcePruningOf",
+     "note": {
+      "ja": [
+       "文書に無くなった担当を、選んでいる担当から外す出来事を答える —— `CP-32` の「文書に無くなった対象を指さない」（`FR-081` の結び）。",
+       "外すものが無ければ空の列を答える。",
+       "⭐ `SingleHtmlShell` が、文書を差し替えるたびに 1 か所で刈るために公開した —— 規則は殻ではなくセッションの持ち主が持つ"
+      ]
+     }
+    },
+    {
+     "name": "savedDocumentAfter",
+     "note": {
+      "ja": [
+       "出来事の後に保存済みとみなす文書を答える —— 未保存の印を落とす出来事（保存・開いた文書の着地・新しい文書・起動時の文書）の後で未保存の編集が無ければ、いま持っている文書を、ほかは持っていた文書を答える（`IMPS-979`）。",
+       "⭐ `SingleHtmlShell` が、出来事を 1 段進めるたびに保存済みの文書を決めるために公開した —— 決め方を殻に持たない"
       ]
      }
     }
@@ -5079,6 +6237,15 @@
      }
     },
     {
+     "name": "browserNotOpenedResult",
+     "note": {
+      "ja": [
+       "取次が既定のブラウザーを起動できなかったときの答え。",
+       "理由の区分 `browserNotOpened` と開く URL を持つ拒否の値である（表 T-035 の `AG-12` の ④、`_assets/design-mcp-relay.md` の 5）"
+      ]
+     }
+    },
+    {
      "name": "relayTimedOutResult",
      "note": {
       "ja": [
@@ -5093,6 +6260,15 @@
       "ja": [
        "取次が自ら返す拒否の値（刻印を持たない）。",
        "保存の拒否 `badFileName`・`fileExists`・`saveFolderUnavailable` もこれで返す（表 T-035 の `AG-12` の ⑨、`_assets/design-mcp-relay.md` の 5）"
+      ]
+     }
+    },
+    {
+     "name": "pageReconnectedNote",
+     "note": {
+      "ja": [
+       "取次が同じ起動のあいだにページを受け入れ直した後、次の道具の答えに 1 度だけ添える英語の注（表 T-035 の `AG-12` の ②、CR-916）。",
+       "文は `_source/agent-api-members.json` の `relayNoteTexts` の `pageReconnected` から刷る（`_assets/design-mcp-relay.md` の 3.1）"
       ]
      }
     }
@@ -5110,6 +6286,282 @@
        "`non-pure`。",
        "取次のプロセスの入口である。",
        "他のコンポーネントからは呼ばれない"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-42",
+   "layer": "UseCase",
+   "component": "PlaceTask",
+   "members": [
+    {
+     "name": "placedTaskSpanOf",
+     "note": {
+      "ja": [
+       "置くタスクの期間（`FR-001`・`FR-103`）。",
+       "細かい刻みでは押した点と離した点の刻みの時刻、日の刻みでは日の端"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-43",
+   "layer": "UseCase",
+   "component": "ArrangeTaskGroups",
+   "members": [
+    {
+     "name": "taskGroupTreeWrites",
+     "note": {
+      "ja": [
+       "表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値"
+      ]
+     }
+    },
+    {
+     "name": "taskGroupStandUpWrites",
+     "note": {
+      "ja": [
+       "親の下に新しいタスクグループを立てる書き込み（`HF-14`）。",
+       "`showMode` の書き込みと同じバッチに入れる"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-44",
+   "layer": "UseCase",
+   "component": "EditTaskProperties",
+   "members": [
+    {
+     "name": "confirmationOwedByResourceDeletion",
+     "note": {
+      "ja": [
+       "担当の削除が解く割当があるときの `QN-3` の問い —— `CD-5`"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-45",
+   "layer": "UseCase",
+   "component": "LinkTasks",
+   "members": [
+    {
+     "name": "tentativeDependencyLine",
+     "note": {
+      "ja": [
+       "先行タスクの辺からポインターまでの仮の依存の線（`FR-009`・`PTD-3`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-46",
+   "layer": "UseCase",
+   "component": "RecordActuals",
+   "members": [
+    {
+     "name": "markerPullActualOf",
+     "note": {
+      "ja": [
+       "進捗ステータスマークを引いて離したときに始める実績（表 T-245 の `GO-9`・表 T-240 の `DM-2`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-47",
+   "layer": "UseCase",
+   "component": "FindDelays",
+   "members": [
+    {
+     "name": "lateWorkingDaysOf",
+     "note": {
+      "ja": [
+       "基準日の時点の遅れの稼働日数。",
+       "遅れていなければ値を持たない（`FR-047`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-48",
+   "layer": "UseCase",
+   "component": "ShowRange",
+   "members": [
+    {
+     "name": "isPlaceNamed",
+     "note": {
+      "ja": [
+       "保存した表示の場所が、文書の中の場所をまだ指しているか（表 T-024a の `OP-10`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-49",
+   "layer": "UseCase",
+   "component": "AnnotateSchedule",
+   "members": [
+    {
+     "name": "freeAnchorAt",
+     "note": {
+      "ja": [
+       "タスクグループの上の点に置く、コメントボックスの線先（表 T-221 の `LF-15`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-50",
+   "layer": "UseCase",
+   "component": "ShowConfidentialSchedule",
+   "members": [
+    {
+     "name": "watermarkOpenedByOf",
+     "note": {
+      "ja": [
+       "透かしが名を出す者（`S-99a`）"
+      ]
+     }
+    },
+    {
+     "name": "isWatermarkUnlockMatched",
+     "note": {
+      "ja": [
+       "透かし解除の答えのハッシュが、記憶の値（`S-99c`、無ければ `S-101`）と合うか"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-51",
+   "layer": "UseCase",
+   "component": "ExchangeWithWbsMaster",
+   "members": [
+    {
+     "name": "taskUidsWithAnUnusableDate",
+     "note": {
+      "ja": [
+       "使えない日付のために落とすタスク（`FR-023`）"
+      ]
+     }
+    },
+    {
+     "name": "holdsWorkValues",
+     "note": {
+      "ja": [
+       "作業量の値を持つ文書か（表 T-033 の `EX-3`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-52",
+   "layer": "UseCase",
+   "component": "SaveAndShareDocument",
+   "members": [
+    {
+     "name": "documentStampedAt",
+     "note": {
+      "ja": [
+       "保存する文書に、書いた時刻の刻印（表 T-058 の `AT-140`）を押す"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-53",
+   "layer": "UseCase",
+   "component": "MergeSchedules",
+   "members": [
+    {
+     "name": "missingTaskNamesOf",
+     "note": {
+      "ja": [
+       "同じマスタの前回のインポートから消えたタスクの名（表 T-032 の `MG-11`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-54",
+   "layer": "UseCase",
+   "component": "OperateThroughAgentApi",
+   "members": [
+    {
+     "name": "reasonOfPlanRefusal",
+     "note": {
+      "ja": [
+       "書き込みの経路の拒否を、表 T-400 の `AV-4` の理由へ写す"
+      ]
+     }
+    },
+    {
+     "name": "planRefusalMessage",
+     "note": {
+      "ja": [
+       "その拒否を AI エージェントに伝える文（仕様の行 ID を含まない）"
+      ]
+     }
+    },
+    {
+     "name": "reasonOfStepRefusal",
+     "note": {
+      "ja": [
+       "「元に戻す」とやり直しの拒否を、`AV-4` の理由へ写す"
+      ]
+     }
+    },
+    {
+     "name": "stepRefusalWhat",
+     "note": {
+      "ja": [
+       "その拒否を AI エージェントに伝える文"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-55",
+   "layer": "UseCase",
+   "component": "RunDelayDiagnostics",
+   "members": [
+    {
+     "name": "delayDiagnosisOf",
+     "note": {
+      "ja": [
+       "文書の暦で求めた遅延診断（`FR-130`）"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "PI-56",
+   "layer": "UseCase",
+   "component": "ConsultAiOnSchedule",
+   "members": [
+    {
+     "name": "agentChangeUnderReviewOf",
+     "note": {
+      "ja": [
+       "作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`）"
       ]
      }
     }

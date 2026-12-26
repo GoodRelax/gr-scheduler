@@ -1,12 +1,13 @@
 // CR-673 spec-only cases: FR-041 gray hue swatches, the IC-127 word, FR-109 stopped actual line, PK-4 head width, IF-9 notices.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   AppHeaderItems,
   PropertiesPanel,
@@ -17,8 +18,12 @@ import type {
   ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import {
+  SETTINGS_CONSTANTS,
+  SETTINGS_DEFAULTS,
+  type DocumentSettings,
+} from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { BarGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { frameLoop, type FrameEnvironment, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
@@ -38,8 +43,8 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(SPEC, '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -47,24 +52,28 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_041_ALL_GRAY =
-  '画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、無彩色にして描くこと（MUST）'
+  'モノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、`_assets/tbl-settings.md` の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）、日程の図の中にも画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、例外を置かずに無彩色にして描くこと。'
 const FR_041_SWATCH_PAINT =
-  '各行の見本は、その行の色相で解いた `_assets/tbl-settings.md` の 表 T-236 の `S-151` を、いま描いている明暗の値で塗ること（MUST）'
+  '`GRS` は、テーマ色の欄の各行の見本を、行の色相で解いた `_assets/tbl-settings.md` の 表 T-236 の `S-151` の、いま描いている明暗の値で塗ること。'
 const FR_041_SWATCH_GRAY =
-  '⚠️ モノクロ（`S-74`）が入っているあいだは、見本も次の段落のとおり灰で描く —— 灰は HSL の明度を保つので（`_assets/tbl-settings.md` の 表 T-294 の前文）、どの行の見本も `S-151` の明度の同じ灰になり'
-const FR_041_NO_EXCEPTION = '⚠️ 例外を置かない —— 上の段落のテーマ色の欄の見本も灰で描く。'
+  'モノクロ（`S-74`）が入っている間、`GRS` は、テーマ色の欄の見本も `IMPS-168` のとおり灰で描くこと。'
+const FR_041_SWATCH_GRAY_WHY =
+  '`IMPS-159` —— 灰は HSL の明度を保つので（`_assets/tbl-settings.md` の 表 T-294 の前文）、どの行の見本も `S-151` の明度の同じ灰になり'
+const FR_041_NO_EXCEPTION = '⚠️ `IMPS-168` に例外を置かない —— テーマ色の欄の見本も灰で描く（`IMPS-159`）。'
 const FR_109_STOPPED =
-  '⭐ 実績を隠しても、実績が無くても、3 段目を取っておくこと（MUST）。⭐ 中断のあいだの実績の線は、停止日で矢じり（端点スパンは終わりの点）を付けずに止めること（MUST）'
+  '`GRS` は、実績を隠しているときも実績が無いときも、3 段目を取っておくこと。'
+const FR_109_STOPPED_LINE =
+  '`Task` が中断している間、`GRS` は、線だけの形の実績の線を、停止日で矢じり（端点スパンは終わりの点）を付けずに止めること。'
 const IF_9_NOTICES = '文字入力を受ける欄で編集が始まったことと終わったことを、その欄が名乗る行 ID とともに知らせ'
 const IF_9_HAND_OVER =
-  '`WS-2`）は、この状態を読み、宿主に問わない。⛔ 読む側は、状態を読む前に届いている知らせをすべて状態機械へ渡すこと（MUST）'
+  '`WS-2`）は、この状態を読み、宿主に問わない。⛔ 読む側は、状態を読む前に届いている知らせをすべてステートマシンへ渡すこと（MUST）'
 const PK_4_HEAD = '矢じりの幅（軸に直角の広さ）は一辺の 4 分の 1 とする（一辺を 24 に割った格子で 6）'
 
 describe('CR-673 -- the clauses these cases are driven by', () => {
   it('FR-041, FR-109, IF-9 and PK-4 still read this way', () => {
-    for (const clause of [FR_041_ALL_GRAY, FR_041_SWATCH_PAINT, FR_041_SWATCH_GRAY, FR_041_NO_EXCEPTION, FR_109_STOPPED]) {
+    for (const clause of [FR_041_ALL_GRAY, FR_041_SWATCH_PAINT, FR_041_SWATCH_GRAY, FR_041_SWATCH_GRAY_WHY, FR_041_NO_EXCEPTION, FR_109_STOPPED, FR_109_STOPPED_LINE]) {
       expect(REQUIREMENTS, clause).toContain(clause)
     }
     expect(REQUIREMENTS, 'the retired FR-041 exception is gone').not.toContain('見本にモノクロ（`S-74`）を効かせてはならない')
@@ -84,13 +93,15 @@ const HUE_TURN = 360
 const SEXTANT = 30
 const WHEEL = 12
 
-// see T-216
-const S_73_DEFAULT = Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? ''))
+// Spec: T-202
+const S_73_DEFAULT = themeHueDegreesOf({
+  themeHue: bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/['`]/g, '') as NonNullable<DocumentSettings['themeHue']>,
+})
 
-// see T-305
+// Spec: T-305
 const ROSTER = specTable('T-305').rows.map((row) => {
   const cell = row.by['色相'] ?? ''
-  return { rowId: row.id, hue: cell.includes('S-73') ? S_73_DEFAULT : Number(bare(cell)) }
+  return { specTableRowId: row.id, hue: cell.includes('S-73') ? S_73_DEFAULT : Number(bare(cell)) }
 })
 
 function rgbOfHsl(hue: number, saturationPercent: number, lightnessPercent: number): Rgb {
@@ -125,7 +136,7 @@ const isAchromatic = (rgb: Rgb): boolean =>
 const TEMPLATE_PATH = join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json')
 
 const TEMPLATE_DOCUMENT = ((): Document => {
-  const read = documentFromJson(readFileSync(TEMPLATE_PATH, 'utf8'))
+  const read = documentFromJson(readRepoFile(TEMPLATE_PATH, 'utf8'))
   if (!read.ok) throw new Error(`the bundled template is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 })()
@@ -154,8 +165,8 @@ const READINGS_BASE = {
 }
 
 function settingsPanel(preference: Preference, monochrome: boolean): PropertiesPanel {
-  const schedule = { ...TEMPLATE_DOCUMENT.schedule, project: { ...TEMPLATE_DOCUMENT.schedule.project, themeHue: S_73_DEFAULT } }
-  const settings = { ...TEMPLATE_DOCUMENT.documentSettings, isThemeMonochrome: monochrome }
+  const schedule = TEMPLATE_DOCUMENT.scheduleData
+  const settings = { ...TEMPLATE_DOCUMENT.documentSettings, themeHue: SETTINGS_DEFAULTS['themeHue'], isThemeMonochrome: monochrome }
   const session = {
     ...emptyScreenSession,
     screen: {
@@ -163,7 +174,7 @@ function settingsPanel(preference: Preference, monochrome: boolean): PropertiesP
       screenLanguage: 'ja',
       helpLanguage: 'ja',
       themePreference: preference,
-      propertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
+      currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' },
     },
   } as unknown as ScreenSession
   const readings = { ...READINGS_BASE, themePreference: preference, themeHue: S_73_DEFAULT } as unknown as ScreenViewReadings
@@ -182,7 +193,7 @@ const EMPTY_HEADER: AppHeaderItems = {
   language: 'ja',
 }
 
-const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 const EMPTY_VIEW = {
   language: 'ja',
@@ -197,12 +208,12 @@ const EMPTY_VIEW = {
   tooltips: [],
 } as unknown as ScreenView
 
-// see U-25
+// Spec: U-25
 const U_25 = bare(rowOf('T-103', 'U-25').by['確定名（英）'] ?? '')
 
 const HEADER_HEIGHT = { 'App Header': 37 }
 
-// WHY: a var() ground is read through the root's custom property, as the browser would.
+// Why: a var() ground is read through the root's custom property, as the browser would.
 function groundsOf(built: Stage, element: FakeElement): string[] {
   const style = styleMap(element)
   const written = ['background-color', 'background', 'fill']
@@ -215,8 +226,8 @@ function groundsOf(built: Stage, element: FakeElement): string[] {
   })
 }
 
-// see T-236, T-294
-// WHY: the gray keeps the HSL lightness (T-294's preamble), so S-151's written lightness is the gray every hue gives.
+// Spec: T-236, T-294
+// Why: the gray keeps the HSL lightness (T-294's preamble), so S-151's written lightness is the gray every hue gives.
 function s151LightnessOf(preference: Preference): number {
   const written = bare(rowOf('T-236', 'S-151').by[preference === 'light' ? '明るいテーマ' : '暗いテーマ'] ?? '')
   const lightness = /([\d.]+)%\s*\)$/.exec(written)
@@ -224,9 +235,9 @@ function s151LightnessOf(preference: Preference): number {
   return Number(lightness[1])
 }
 
-// see K-60
+// Spec: K-60
 function swatchColors(preference: Preference, monochrome: boolean): Rgb[] {
-  const built = wire({ preference, hue: S_73_DEFAULT, monochrome }, HEADER_HEIGHT)
+  const built = wire({ preference, hue: S_73_DEFAULT, isMonochrome: monochrome }, HEADER_HEIGHT)
   surfaceOf(built).showScreenView({ ...EMPTY_VIEW, propertiesPanel: settingsPanel(preference, monochrome) })
   const panel = oneByRole(built.root(), U_25)
   const inField = (node: FakeElement): boolean => {
@@ -257,7 +268,7 @@ describe(`CR-673 FR-041 "${FR_041_SWATCH_GRAY}"`, () => {
       const colors = swatchColors(preference, true)
       expect(colors, 'one swatch per T-305 row').toHaveLength(ROSTER.length)
       colors.forEach((rgb, index) => {
-        expect(isAchromatic(rgb), `${ROSTER[index]?.rowId}: rgb(${rgb.map(Math.round).join(',')}) is gray`).toBe(true)
+        expect(isAchromatic(rgb), `${ROSTER[index]?.specTableRowId}: rgb(${rgb.map(Math.round).join(',')}) is gray`).toBe(true)
       })
     })
 
@@ -267,7 +278,7 @@ describe(`CR-673 FR-041 "${FR_041_SWATCH_GRAY}"`, () => {
       expect(colors).toHaveLength(ROSTER.length)
       colors.forEach((rgb, index) => {
         rgb.forEach((channel) => {
-          expect(Math.abs(channel - gray), `${ROSTER[index]?.rowId}: rgb(${rgb.map(Math.round).join(',')})`).toBeLessThanOrEqual(CHANNEL_TOLERANCE)
+          expect(Math.abs(channel - gray), `${ROSTER[index]?.specTableRowId}: rgb(${rgb.map(Math.round).join(',')})`).toBeLessThanOrEqual(CHANNEL_TOLERANCE)
         })
       })
     })
@@ -281,13 +292,13 @@ describe(`CR-673 FR-041 "${FR_041_SWATCH_GRAY}"`, () => {
 })
 
 type Word = { readonly ja: string; readonly en: string }
-type IconWord = { readonly rowId: string; readonly label: Word; readonly hint: Word }
+type IconWord = { readonly specTableRowId: string; readonly label: Word; readonly hint: Word }
 
 const iconsIn = (path: string): readonly IconWord[] =>
-  (JSON.parse(readFileSync(path, 'utf8')) as { readonly icons: readonly IconWord[] }).icons
+  (JSON.parse(readRepoFile(path, 'utf8')) as { readonly icons: readonly IconWord[] }).icons
 
 const labelIn = (icons: readonly IconWord[], row: string): Word => {
-  const found = icons.find((one) => one.rowId === row)
+  const found = icons.find((one) => one.specTableRowId === row)
   if (found === undefined) throw new Error(`the dictionary has no icon ${row}`)
   return found.label
 }
@@ -314,13 +325,13 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 })
 
-const TEMPLATE_RAW = JSON.parse(readFileSync(TEMPLATE_PATH, 'utf8')) as Record<string, Record<string, unknown>>
+const TEMPLATE_RAW = JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as Record<string, Record<string, unknown>>
 
 const ACTUAL_START = '2026-04-06'
 const STOP_DAY = '2026-04-08'
 
-// see PS-3, PS-4, T-019a
-const SHAPES = ['arrow', 'endpointSpan'] as const
+// Spec: PS-3, PS-4, T-019a
+const SHAPES = ['arrow', 'dumbbell'] as const
 type Shape = (typeof SHAPES)[number]
 const STATES = ['PS-3', 'PS-4', 'PS-2'] as const
 type State = (typeof STATES)[number]
@@ -342,76 +353,47 @@ function taskFor(shape: Shape, state: State): Task {
   const uid = uidOf(shape, state)
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid,
     name: `${shape} ${state}`,
     start: '2026-04-06',
     finish: '2026-04-17',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...actualsFor(state),
+    grs: { style: { ...blankTaskStyle(false), taskShape: shape }, taskGroupId: taskGroupIdOf(uid) },
   } as unknown as Task
 }
 
+const taskGroupIdOf = (uid: number): string => `67300000-0000-4000-8000-${String(uid).padStart(12, '0')}`
+
+const ALPHA_ZOOM_X_OF_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
+
 function suspendedDocument(): Document {
   const template = structuredClone(TEMPLATE_RAW)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   const tasks = SHAPES.flatMap((shape) => STATES.map((state) => taskFor(shape, state)))
-  const taskGroupIdOf = (uid: number): string => `67300000-0000-4000-8000-${String(uid).padStart(12, '0')}`
+  const { statusDate: _noStatusDate, ...project } = schedule['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
+    grsJsonVersion: template['grsJsonVersion'],
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project,
       calendars: schedule['calendars'],
       tasks,
-      resources: [],
-      assignments: [],
       taskGroups: tasks.map((one, order) => ({
         id: taskGroupIdOf(one.uid),
-        parentId: null,
         name: `row ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        showMode: 'automatic',
       })),
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: taskGroupIdOf(one.uid) })),
-      taskVisuals: SHAPES.flatMap((shape) =>
-        STATES.map((state) => ({
-          taskUid: uidOf(shape, state),
-          shapeKind: shape,
-          milestoneGlyph: null,
-          fillColor: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-        })),
-      ),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      dayWidthPx: (20 / SETTINGS_CONSTANTS.pxPerDayAt1x) * ALPHA_ZOOM_X_OF_ONE,
     },
     documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -429,7 +411,7 @@ function actualLines(): ReadonlyMap<number, LineBar> {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, suspendedDocument(), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, suspendedDocument(), SCREEN, wiring, undefined, () => undefined)
   for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
     for (const callback of waiting.splice(0, waiting.length)) callback(turn)
   }
@@ -450,12 +432,13 @@ const lineOf = (lines: ReadonlyMap<number, LineBar>, shape: Shape, state: State)
   return found
 }
 
-// WHY: the Task finished on the stop day marks where that day ends: its head tip or its end dot.
+// Why: the Task finished on the stop day marks where that day ends: its head tip or its end dot.
 const finishedEndX = (bar: LineBar): number => bar.head?.[0]?.x ?? bar.dots[bar.dots.length - 1]?.at.x ?? bar.to.x
 
 describe(`CR-673 FR-109 "${FR_109_STOPPED}"`, () => {
   const lines = actualLines()
   for (const state of ['PS-3', 'PS-4'] as const) {
+    // Spec: IMPS-1701
     it(`arrow, ${state}: the actual line has no head and runs flat to the stop day`, () => {
       const bar = lineOf(lines, 'arrow', state)
       const finished = lineOf(lines, 'arrow', 'PS-2')
@@ -466,9 +449,9 @@ describe(`CR-673 FR-109 "${FR_109_STOPPED}"`, () => {
       expect(bar.dots).toEqual([])
     })
 
-    it(`endpointSpan, ${state}: the actual line keeps the start dot, has no end dot, and runs flat to the stop day`, () => {
-      const bar = lineOf(lines, 'endpointSpan', state)
-      const finished = lineOf(lines, 'endpointSpan', 'PS-2')
+    it(`dumbbell, ${state}: the actual line keeps the start dot, has no end dot, and runs flat to the stop day`, () => {
+      const bar = lineOf(lines, 'dumbbell', state)
+      const finished = lineOf(lines, 'dumbbell', 'PS-2')
       expect(finished.dots.length, 'premise: the Task finished on the stop day draws two dots').toBe(2)
       expect(bar.head).toBeNull()
       expect(bar.dots.length, 'only the start dot').toBe(1)

@@ -1,6 +1,6 @@
 // UF-123 session-effects.ts: runSessionEffects hands effects on in order, EffectRunners asks for every kind, unwiredEffect throws.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,15 +12,16 @@ import {
 } from '../../src/framework/single-html-shell/session-effects'
 import type { SessionEffect } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { unbroken } from '../contract/spec-table'
+import { readStateMachineView } from '../contract/state-machine-manuscript'
 
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
-const UF_123_IN_ORDER = '状態機械が返した副作用を、返った順に 1 つずつ種類ごとの実行へ渡すこと（`runSessionEffects`）'
+const UF_123_IN_ORDER = 'ステートマシンが返した副作用を、返った順に 1 つずつ種類ごとの実行へ渡すこと（`runSessionEffects`）'
 const UF_123_EVERY_KIND = '`EffectRunners` —— 副作用の種類の全数を 1 つ残らず求める。'
 const UF_123_UNWIRED = '（`unwiredEffect` —— 呼ばれたら投げる。'
 const SF_6 = '副作用（書き込み・ファイル・クリップボード・問い）は値として返し、`SingleHtmlShell` が実行する。'
 
-// see T-280, T-286, T-289, T-290, T-292, T-293, SD-5
+// Spec: T-280, T-286, T-289, T-290, T-292, T-293, SD-5
 const MANUSCRIPT_EFFECTS: readonly string[] = (() => {
   const found = new Set<string>()
   const walk = (value: unknown): void => {
@@ -34,16 +35,14 @@ const MANUSCRIPT_EFFECTS: readonly string[] = (() => {
       else walk(inner)
     }
   }
-  const raw = JSON.parse(
-    readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8'),
-  ) as { readonly regions: readonly { readonly holds?: string }[] }
+  const raw = readStateMachineView() as { readonly regions: readonly { readonly holds?: string }[] }
   walk(raw.regions.filter((region) => region.holds !== 'documentData'))
   return [...found].sort()
 })()
 
 type Called = { readonly type: string; readonly at: number }
 
-// WHY: a Proxy answers every kind, so the order and count of calls can be read without typing each runner.
+// Why: a Proxy answers every kind, so the order and count of calls can be read without typing each runner.
 const recording = (): { readonly runners: EffectRunners<SessionEffect>; readonly calls: Called[] } => {
   const calls: Called[] = []
   const runners = new Proxy(
@@ -60,7 +59,7 @@ const effect = (type: string): SessionEffect => ({ type }) as unknown as Session
 
 type Two = { readonly type: 'first' } | { readonly type: 'second' }
 
-// WHY: a type answer, not a compiler directive: tsc refuses `= false` the moment the table accepts it.
+// Why: a type answer, not a compiler directive: tsc refuses `= false` the moment the table accepts it.
 type Accepts<Table, Offered> = [Offered] extends [Table] ? true : false
 
 describe(`UF-123 -- ${UF_123_IN_ORDER}`, () => {
@@ -127,15 +126,23 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
       beginInteractionRecord: true,
       bringCreatedTaskGroupIntoSight: true,
       carryOutOwedAction: true,
+      // Spec: AG-14
+      checkRelayAddress: true,
       clearSelection: true,
+      closeRelayLink: true,
+      raiseRelayVersionQuestion: true,
+      raisePageVersionQuestion: true,
       discardIncomingDocument: true,
       handInteractionRecordToClipboard: true,
       importIncomingDocument: true,
-      // see FR-156, FR-157, FR-088
+      // Spec: FR-156, FR-157, FR-088
       issueBaseChangeCommand: true,
       issueCalendarCommand: true,
       issueDelayFixBundle: true,
+      letDelayDiagnosisReportScheduleFilterGo: true,
+      letResourceListScheduleFilterGo: true,
       matchWatermarkUnlock: true,
+      openRelaySocket: true,
       raiseFlowSurface: true,
       raiseNotice: true,
       raiseTimeShiftQuestion: true,
@@ -145,6 +152,7 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
       restartScaleMessageTimer: true,
       restorePaletteCorner: true,
       startEntryRepeat: true,
+      startRelayRetryTimer: true,
       startScaleMessageTimer: true,
       focusSearchWord: true,
       seedHelpLanguage: true,
@@ -153,7 +161,7 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
       storeFixedCursorADate: true,
       storeFixedCursorBDate: true,
       storeGuideCursorMode: true,
-      // see DC-9
+      // Spec: DC-9
       storePlacedDualCursorClearingGuide: true,
       storePropertyPanelWidth: true,
       storeScreenLanguage: true,

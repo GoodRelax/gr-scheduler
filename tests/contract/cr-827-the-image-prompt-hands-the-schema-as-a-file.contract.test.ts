@@ -1,6 +1,6 @@
 // CR-827: IC-115 copies a three-part prompt with no schema in it and hands the schema to the download as IO-10.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,31 +13,36 @@ afterEach(restoreAnimationFrames)
 
 const ROOT = process.cwd()
 const SPEC = join(ROOT, 'docs', 'spec')
-const read = (...path: string[]): string => readFileSync(join(...path), 'utf8').replace(/\r\n/g, '\n')
+const read = (...path: string[]): string => readRepoFile(join(...path), 'utf8').replace(/\r\n/g, '\n')
 const REQUIREMENTS = unbroken(read(SPEC, '01-04-requirements.md'))
 const DESIGN = unbroken(read(SPEC, '05-07-design.md'))
 
 const FR_068_STATEMENT =
-  '**STATEMENT**: 作成者が求めたとき、`GRS` は、日程の画像から `GRS JSON` を AI に作らせるプロンプトをクリップボードへコピーし、同時に `GRS JSON` のスキーマをファイルとしてダウンロードさせ、コピーしたことを告げること。'
+  '**STATEMENT**: 作成者が求めたとき、`GRS` は、日程の画像から `GRS JSON` を AI に作らせるプロンプトを、クリップボードへコピーすること。'
 const FR_068_THREE_PARTS =
-  '⭐ コピーするプロンプトは、(1) 画面の言語の原稿、(2) 版の 1 行（`schemaVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `schemaVersion` の値を続けたもの）、(3) 土台の文書、の 3 つをこの順に空行で区切って連ねた 1 つの文字列とすること（MUST）。'
-const FR_068_ONE_FENCE = '(3) は空白を除いた 1 行の JSON とし、`json` の囲みに入れる。'
+  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`grsJsonVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `grsJsonVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
+// Spec: IMPS-1079
+const FR_068_ONE_FENCE = '`GRS` は、(3) を空白を除いた 1 行の JSON にすること。`GRS` は、(3) を `json` の囲みに入れること。'
 const FR_068_NO_SCHEMA =
-  '⛔ コピーするプロンプトに `GRS JSON` のスキーマを入れてはならない（MUST NOT） —— スキーマは下のファイルで渡す。'
+  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`grsJsonVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `grsJsonVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
 const FR_068_DOWNLOAD =
-  '⭐ 同じ押下で、`GRS JSON` のスキーマ（`05-07-design.md` の 6.2 が起こす `_source/grs-document.schema.json`）を 表 T-024 の `IO-10` のファイルとして、閲覧環境のダウンロードに渡すこと（MUST） —— 保存の選択面（`FR-096`）を開かない。'
-const FR_068_NAME = '名は `grs-document.schema.json` に固定し、中身はスキーマを空白を除いた 1 行の JSON にしたものとする。'
-const FR_068_MANUSCRIPT_NAMES = '原稿は、そのファイルを日程の原本と一緒に AI へ渡すよう言い、ファイルの名を名指すこと（MUST）。'
+  '作成者が 表 T-109 の `IC-115` を押したとき、`GRS` は、同じ押下で、`GRS JSON` のスキーマ（`05-07-design.md` の 6.2 が起こす `_source/grs-document.schema.json`）を 表 T-024 の `IO-10` のファイルとして、保存の選択面（`FR-096`）を開かずに、閲覧環境のダウンロードに渡すこと。'
+// Spec: IMPS-1080
+const FR_068_NAME = '`GRS` は、ダウンロードに渡すスキーマのファイルの名を `grs-document.schema.json` に固定すること。`GRS` は、ファイルの中身を、スキーマを空白を除いた 1 行の JSON にしたものとすること。'
+// Spec: IMPS-1081
+const FR_068_MANUSCRIPT_NAMES = '`GRS` は、プロンプトの原稿に、スキーマのファイルを日程の原本と一緒に AI へ渡すよう書くこと。`GRS` は、プロンプトの原稿で、スキーマのファイルの名を名指すこと。'
+// Spec: IMPS-1084
 const FR_068_ENTRANCE =
-  '⭐ 入口は 表 T-109 の `IC-115` とし、押されたときに面を開かずにプロンプトをコピーし、スキーマのファイルをダウンロードに渡すこと（MUST）。'
+  '`GRS` は、プロンプトをコピーする入口を、表 T-109 の `IC-115` とすること。作成者が `IC-115` を押したとき、`GRS` は、面を開かずにプロンプトをコピーすること（スキーマのファイルは `FR-367`）。'
 const T_024_SHARED_EXTENSION =
-  '⚠️ `IO-10` は `IO-2` と同じ `.json` を持つが、取り込まないので組を持たない —— 拡張子を分け合う行は、媒体の型も同じであること（MUST）。'
+  '`GRS` は、表 T-024 で拡張子を分け合う行に、同じ媒体の型を持たせること。'
 const T_024_NOT_ON_IC_2 =
   '`IO-10` はスキーマを運び、入口は `IC-115` なので出さない —— 保存の選択面を開かないので、媒体の型はファイルに付ける型としてだけ使う。'
+// Spec: IMPS-1358
 const DESIGN_6_2_NO_COPY =
-  '⛔ 原稿に `GRS JSON` のスキーマと土台の文書をコピーしてはならない（MUST NOT） —— 土台の文書は生成器が原稿の後ろへ連ね、スキーマは生成器が同じ生成物に入れて、押したときに 表 T-024 の `IO-10` のファイルとしてダウンロードに渡る（`FR-068`）。'
+  'プロンプトの原稿に、`GRS JSON` のスキーマと土台の文書をコピーしないこと。生成器は、土台の文書をプロンプトの原稿の後ろへ連ねること。生成器は、`GRS JSON` のスキーマを、プロンプトと同じ生成物に入れること。'
 const IF_3_DOWNLOAD =
-  '⭐ 選ばせる面を開かずに閲覧環境のダウンロードへ渡す書き出し（`01-04-requirements.md` の 表 T-024 の `IO-10`、`FR-068`）も担う —— ハンドルを持たず、上書きする先にも最後に読み書きしたファイルにもならない。'
+  '⭐ 選ばせる面を開かずに閲覧環境のダウンロードへ渡すエクスポート（`01-04-requirements.md` の 表 T-024 の `IO-10`、`FR-068`）も担う —— ハンドルを持たず、上書きする先にも最後に読み書きしたファイルにもならない。'
 
 const SCHEMA_FILE_NAME = 'grs-document.schema.json'
 const COPY_PROMPT = 'IC-115'
@@ -48,7 +53,7 @@ const METASCHEMA = 'https://json-schema.org/draft/2020-12/schema'
 
 const SCHEMA_ONE_LINE = JSON.stringify(JSON.parse(read(SPEC, '_source', SCHEMA_FILE_NAME)))
 const TEMPLATE = JSON.parse(read(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json')) as {
-  readonly schemaVersion: string
+  readonly grsJsonVersion: string
   readonly documentSettings: unknown
 }
 
@@ -100,7 +105,7 @@ describe('CR-827 -- table T-024 row IO-10 and channel CHN-2', () => {
   it('IO-10 is a JSON Schema written only, as .json and application/json, not offered on IC-2, with no first character', () => {
     const io10 = row('IO-10')
     expect(io10['形式']).toContain('JSON Schema 2020-12')
-    expect(bare(io10['方向'] ?? '')).toBe('書出のみ')
+    expect(bare(io10['方向'] ?? '')).toBe('エクスポートのみ')
     expect(bare(io10[EXTENSION] ?? '')).toBe('.json')
     expect(bare(io10[MEDIA_TYPE] ?? '')).toBe('application/json')
     expect(bare(io10['`IC-2` に出す'] ?? '')).toBe('出さない')
@@ -140,16 +145,16 @@ describe(`CR-827 -- ${FR_068_THREE_PARTS}`, () => {
     expect(text.startsWith(firstLine), 'part (1) is the screen language manuscript').toBe(true)
     expect(text).toContain(SCHEMA_FILE_NAME)
     expect(text.split(JSON_FENCE)).toHaveLength(2)
-    const versionAt = text.indexOf(`\n\nschemaVersion: ${TEMPLATE.schemaVersion}\n\n${JSON_FENCE}`)
+    const versionAt = text.indexOf(`\n\ngrsJsonVersion: ${TEMPLATE.grsJsonVersion}\n\n${JSON_FENCE}`)
     expect(versionAt, 'part (2) follows part (1) and precedes part (3), each after a blank line').toBeGreaterThan(0)
     const fenced = text.slice(text.indexOf(JSON_FENCE) + JSON_FENCE.length)
     const body = fenced.slice(0, fenced.indexOf(`\n${FENCE}`))
     expect(fenced.slice(body.length).trimEnd(), 'the fence closes the prompt').toBe(`\n${FENCE}`)
     expect(body, FR_068_ONE_FENCE).toBe(JSON.stringify(JSON.parse(body)))
-    const base = JSON.parse(body) as { schemaVersion: string; documentSettings: unknown; schedule: { tasks: unknown[] } }
-    expect(base.schemaVersion).toBe(TEMPLATE.schemaVersion)
+    const base = JSON.parse(body) as { grsJsonVersion: string; documentSettings: unknown; scheduleData: { tasks?: unknown[] } }
+    expect(base.grsJsonVersion).toBe(TEMPLATE.grsJsonVersion)
     expect(base.documentSettings).toEqual(TEMPLATE.documentSettings)
-    expect(base.schedule.tasks).toEqual([])
+    expect(base.scheduleData.tasks ?? []).toEqual([])
   })
 
   it.each(LANGUAGES)(`%s: ${FR_068_NO_SCHEMA}`, async (language) => {
@@ -165,7 +170,7 @@ describe(`CR-827 -- ${FR_068_DOWNLOAD}`, () => {
     const { stage } = await pressed(language)
     expect(stage.downloaded.map((one) => one.fileName)).toEqual([SCHEMA_FILE_NAME])
     const content = new TextDecoder().decode(stage.downloaded[0]?.bytes)
-    // WHY: one line of JSON may end with its line end; FR-068 fixes the one line, not whether it is terminated.
+    // Why: one line of JSON may end with its line end; FR-068 fixes the one line, not whether it is terminated.
     expect(content.replace(/\n$/, '')).toBe(SCHEMA_ONE_LINE)
     expect(stage.written, 'the save chooser (FR-096) is not opened').toEqual([])
   })

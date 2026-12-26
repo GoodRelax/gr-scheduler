@@ -57,8 +57,6 @@ DomScreenSurface | domScreenSurface
 
 EditDocument | DocumentCommand
 EditDocument | NOT_STORED_ZOOM_BOUNDS
-EditDocument | TaskMilestoneGlyph
-EditDocument | TaskShapeKind
 
 EditHistory | HistoryLimits
 EditHistory | NOT_STORED_LIMITS
@@ -115,19 +113,14 @@ Schedule | COLUMN_DEFAULTS
 Schedule | COLUMN_SHAPES
 Schedule | Calendar
 Schedule | CalendarDay
-Schedule | CarryElement
 Schedule | CommentBox
 Schedule | DEFAULT_CALENDAR_VALUES
-Schedule | Dependency
 Schedule | Exception
 Schedule | HighlightBox
 Schedule | Project
 Schedule | Resource
 Schedule | Task
 Schedule | TaskGroup
-Schedule | TaskGroupMember
-Schedule | TaskOrigin
-Schedule | TaskVisual
 Schedule | WeekDay
 Schedule | WorkingCalendar
 

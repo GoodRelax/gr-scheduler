@@ -5,17 +5,17 @@ import { describe, expect, it } from 'vitest'
 import { REQUIREMENTS, SPEC_WORDS, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
 import { bare, specTable } from './spec-table'
 
-const NT_3A = '敗の通知 | **次に取れる手段を添えること（MUST）'
-const NT_3A_NOT_BARE = '失敗したことだけを伝えて手段を示さない通知を出してはならない（MUST NOT）'
+const NT_3A = '敗の通知 | `GRS` は、失敗の通知に、次に取れる手段を添えること'
+const NT_3A_NOT_BARE = '`GRS` は、失敗の通知に、次に取れる手段を添えること —— 再試行・別のファイルへの保存・エクスポートなど'
 
 const T_233 = specTable('T-233')
 const UNLOCK_SURFACE = 'Watermark Unlock'
 
-// see T-233
+// Spec: T-233
 const FAILURE_ROWS: readonly string[] = T_233.rows.filter((row) => bare(row.cells[1] ?? '') === 'NT-3a').map((row) => row.id)
 
 interface Words {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly nextStep?: { readonly ja?: string; readonly en?: string }
 }
 
@@ -34,7 +34,7 @@ describe('NT-3a -- the manuscript these cases are driven by', () => {
 describe(`NT-3a -- ${NT_3A}`, () => {
   it.each(FAILURE_ROWS.map((row) => [row]))('%s: the dictionary gives a next step in both languages', (row) => {
     const shared = /`(RS-\d+)`/.exec(T_233.rows.find((one) => one.id === row)?.by['まとめ方'] ?? '')?.[1]
-    const found = WORDS.find((one) => one.rowId === (shared ?? row))
+    const found = WORDS.find((one) => one.specTableRowId === (shared ?? row))
     expect(found?.nextStep?.ja ?? '', `${row}: ${NT_3A_NOT_BARE}`).not.toBe('')
     expect(found?.nextStep?.en ?? '', `${row}: ${NT_3A_NOT_BARE}`).not.toBe('')
   })

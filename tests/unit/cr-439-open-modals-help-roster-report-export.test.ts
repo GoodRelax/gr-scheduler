@@ -1,6 +1,6 @@
 // Pins what the spec asks of the open surfaces the DOM surface draws (CR-439).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -35,7 +35,7 @@ if (!Object.getOwnPropertyDescriptor(FakeElement.prototype, 'parentElement')) {
 }
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 function rowOf(table: string, id: string) {
@@ -49,10 +49,11 @@ const englishNames = (id: string): string[] =>
   (rowOf('T-103', id).by['確定名（英）'] ?? '').split('/').map((one) => one.replace(/[`*]/g, '').trim())
 
 const FR_036 = '利用者がヘルプを開いたとき、`GRS` は、ショートカットキーとアイコンの一覧を画面上で示すこと。'
-const FR_099 = '作成者が担当リストを求めたとき、`GRS` は、文書が持つ担当の一覧を出し、そこから担当を消せるようにすること。'
-const FR_023 = '`innerHTML` への直挿しを行ってはならない（MUST NOT）。'
-const U_62 = '1 回の読込（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面'
-const IF_9_FORMAT = '書き出しの選択面では 表 T-024 のどの形式の上かを答える'
+const FR_099 = '作成者が担当リストを求めたとき、`GRS` は、文書が持つ担当の一覧を出すこと。'
+// Spec: IMPS-929
+const FR_023 = '`GRS` は、`innerHTML` への直挿しを行わないこと。'
+const U_62 = '1 回のインポート（開く・開き直す・合流させる・重ねる・起動時に渡された文書を読む）の結果を、理由ごとに並べて告げる面'
+const IF_9_FORMAT = 'エクスポートの選択面では 表 T-024 のどの形式の上かを答える'
 const IF_9_ENTRY_OR_FORMAT = '入口と形式は別の表の行であり、一方の上にあるとき他方は `null` である'
 
 const [HELP_MODAL] = englishNames('U-30') as [string]
@@ -65,7 +66,7 @@ const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 function viewWith(openModal: OpenModal): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
@@ -99,7 +100,7 @@ function partOn(built: Stage, surface: ScreenSurface, node: FakeElement): Screen
 }
 
 const HELP = {
-  surface: 'Help Modal',
+  surface: 'Help Window',
   heading: 'Help heading',
   commands: [],
   legend: 'IC-22',
@@ -110,7 +111,7 @@ const HELP = {
   copyrightNotice: 'Copyright notice',
   attributions: ['An attribution'],
   helpLegal: { licensedUnder: 'LicensedUnderHere', fullText: 'FullTextHere' },
-  // WHY: CR-828 made blockNotes a required member of the Help Modal view; these cases do not read the notes.
+  // Why: CR-828 made blockNotes a required member of the Help Window view; these cases do not read the notes.
   blockNotes: [],
   area: { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } },
   downloadLink: { words: '', address: '' },
@@ -139,6 +140,8 @@ const HOSTILE_NAME = '<img src=x onerror=alert(1)>'
 const REPORT: OpenModal = {
   surface: 'Import Report',
   heading: 'Report heading',
+  mark: '⛔',
+  markName: 'Failed',
   commands: [],
   droppedTaskNames: [HOSTILE_NAME, 'Plain dropped task'],
   text: 'Some tasks were dropped',
@@ -149,6 +152,8 @@ const REPORT: OpenModal = {
   reportLines: [
     {
       reason: 'RS-50',
+      mark: '⛔',
+      markName: 'Failed',
       text: 'Some tasks were dropped',
       nextStep: 'Fix the dates and read again',
       count: null,
@@ -158,7 +163,7 @@ const REPORT: OpenModal = {
 }
 
 const CHOOSER: OpenModal = {
-  surface: 'Export Chooser',
+  surface: 'Save As Dialog',
   heading: 'Chooser heading',
   commands: [],
   formats: [
@@ -169,20 +174,20 @@ const CHOOSER: OpenModal = {
 
 describe('CR-439 open surfaces -- the clauses still stand', () => {
   it('FR-036, FR-099, FR-023, U-62 and IF-9 still say what these cases test', () => {
-    for (const clause of [FR_036, FR_099, FR_023]) expect(REQUIREMENTS).toContain(clause)
+    for (const clause of [FR_036, FR_099, '`GRS` は、担当リストから担当を消せるようにすること。', FR_023]) expect(REQUIREMENTS).toContain(clause)
     expect(rowText('T-103', 'U-62')).toContain(U_62)
     expect(rowText('T-065', 'IF-9')).toContain(IF_9_FORMAT)
     expect(rowText('T-065', 'IF-9')).toContain(IF_9_ENTRY_OR_FORMAT)
     expect([HELP_MODAL, RESOURCE_LIST, IMPORT_REPORT, EXPORT_CHOOSER]).toEqual([
-      'Help Modal',
+      'Help Window',
       'Resource List',
       'Import Report',
-      'Export Chooser',
+      'Save As Dialog',
     ])
   })
 })
 
-describe('Help Modal (U-30) -- FR-036', () => {
+describe('Help Window (U-30) -- FR-036', () => {
   it('FR-036 ショートカットキーとアイコンの一覧を画面上で示すこと -- each entry shows its words, its keys and its icon', () => {
     const { built } = drawn(HELP)
     const modal = oneByRole(built.root(), HELP_MODAL)
@@ -202,7 +207,7 @@ describe('Help Modal (U-30) -- FR-036', () => {
 })
 
 describe('Import Report (U-62) -- U-62 and FR-023', () => {
-  it('U-62 取り込みが落とした Task の名前を理由ごとに並べて告げる面 -- every dropped name is listed, with the text and the next step', () => {
+  it('U-62 インポートが落とした Task の名前を理由ごとに並べて告げる面 -- every dropped name is listed, with the text and the next step', () => {
     const { built } = drawn(REPORT)
     const report = oneByRole(built.root(), IMPORT_REPORT)
     expect(report.textContent).toContain('Some tasks were dropped')
@@ -231,8 +236,8 @@ describe('Import Report (U-62) -- U-62 and FR-023', () => {
   })
 })
 
-describe('Export Chooser (U-54) -- IF-9', () => {
-  it('IF-9 書き出しの選択面では 表 T-024 のどの形式の上かを答える -- and the entry is null there', () => {
+describe('Save As Dialog (U-54) -- IF-9', () => {
+  it('IF-9 エクスポートの選択面では 表 T-024 のどの形式の上かを答える -- and the entry is null there', () => {
     const { built, surface } = drawn(CHOOSER)
     const chooser = oneByRole(built.root(), EXPORT_CHOOSER)
     const choices = descendants(chooser).filter((one) => one.tagName === 'BUTTON')

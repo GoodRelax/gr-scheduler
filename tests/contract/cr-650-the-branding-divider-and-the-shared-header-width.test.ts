@@ -23,7 +23,7 @@ import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 import { settingDefaultOf } from '../fixtures/setting-default'
 import { bare, specTable } from './spec-table'
 
-// WHY: the headings of tables T-206 and T-236 are Japanese; written as escapes to keep this file ASCII.
+// Why: the headings of tables T-206 and T-236 are Japanese; written as escapes to keep this file ASCII.
 const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 const LIGHT_COLUMN = String.fromCharCode(0x660e, 0x308b, 0x3044, 0x30c6, 0x30fc, 0x30de)
 const DARK_COLUMN = String.fromCharCode(0x6697, 0x3044, 0x30c6, 0x30fc, 0x30de)
@@ -41,7 +41,7 @@ const numberIn = (cell: string, what: string): number => {
   return value
 }
 
-// see T-206
+// Spec: T-206
 const setting = (id: string): number => numberIn(rowOf('T-206', id).by[DEFAULT_COLUMN] ?? '', `T-206 ${id}`)
 
 const S_225 = setting('S-225')
@@ -55,7 +55,7 @@ const S_492 = setting('S-492')
 const S_210 = setting('S-210')
 const S_449 = setting('S-449')
 
-// WHY: a T-236 cell either spells a color or names the row it copies (S-493 names S-149).
+// Why: a T-236 cell either spells a color or names the row it copies (S-493 names S-149).
 const colorOf = (id: string, column: string, seen: readonly string[] = []): string => {
   const cell = (rowOf('T-236', id).by[column] ?? '').trim()
   const named = /^`(S-\d+)`/.exec(cell)
@@ -71,7 +71,7 @@ const huedAt = (written: string, hue: number): string => written.replace(/\bH\b/
 
 const HUE = 214
 
-// see BR-2, EP-1
+// Spec: BR-2, EP-1
 const TITLE_LEFT = (3 * S_226 + S_490 * S_462) * S_235 + S_492
 
 const px = (value: string | undefined): number => Number((value ?? '').replace('px', ''))
@@ -90,7 +90,7 @@ describe('CR-650 -- T-206 / T-236 rows read from the manuscript', () => {
     expect(NOT_STORED_DOCUMENT_TITLE_SIZES['S-492']).toBe(S_492)
   })
 
-  it('BR-1 S-490 S-225 S-235: the Branding glyph (S-490 x S-235) is smaller than the Document Title (S-225 x S-235)', () => {
+  it('BR-1 S-490 S-225 S-235: the Branding glyph (S-490 x S-235) is smaller than the Project Title (S-225 x S-235)', () => {
     expect(S_490 * S_235).toBeLessThan(S_225 * S_235)
   })
 
@@ -138,7 +138,7 @@ describe('CR-650 -- T-206 / T-236 rows read from the manuscript', () => {
 
 const ITEMS: AppHeaderItems = {
   brandingText: LOGO,
-  // see BR-2, EP-1
+  // Spec: BR-2, EP-1
   ...brandingPlaceOf(),
   documentTitle: 'a document',
   openedFileName: 'a-file-name-that-goes-on-and-on.json',
@@ -169,7 +169,7 @@ const drawnHeader = () => {
   return { header, byRole }
 }
 
-describe('CR-650 BR-7 -- the divider between the Branding and the Document Title', () => {
+describe('CR-650 BR-7 -- the divider between the Branding and the Project Title', () => {
   it('BR-7: the divider is a drawn element with no glyph in it', () => {
     const divider = drawnHeader().byRole('Branding Divider')
     expect(divider.textContent.trim(), 'BR-7 MUST NOT: the divider is not written as a character').toBe('')
@@ -187,7 +187,8 @@ describe('CR-650 BR-7 -- the divider between the Branding and the Document Title
     expect(style.get('background') ?? style.get('background-color')).toBe(PAINT.brandingDivider)
   })
 
-  // WHY: CR-659 retired the S-491 gap here (JDG-1350); the divider's two sides are the inset left of the mark.
+  // Why: CR-659 retired the S-491 gap here (JDG-1350); the divider's two sides are the inset left of the mark.
+  // Spec: IMPS-1776
   it('BR-7 S-226: the gap on both sides of the divider is S-226 x S-235, the same as the inset left of the seat', () => {
     const { header, byRole } = drawnHeader()
     const style = styleMap(header)
@@ -204,6 +205,7 @@ describe('CR-650 BR-7 -- the divider between the Branding and the Document Title
     expect(px(style.get('margin-left'))).toBeCloseTo(S_491 * S_235, 2)
   })
 
+  // Spec: IMPS-1779
   it('BR-2 BR-7: header order is Branding seat, divider, title and file strip, Header Commands', () => {
     const { header } = drawnHeader()
     const roles = header.children.map(
@@ -227,8 +229,8 @@ describe('CR-650 HS-9 / HS-10 -- the title and the file status share one width',
     const { header, byRole } = drawnHeader()
     const strip = byRole('Title And File Strip')
     expect(strip.parentNode).toBe(header)
-    expect(strip.children.map((one) => one.getAttribute('data-role'))).toEqual(['Document Title Ground', 'File Status'])
-    expect(byRole('Document Title').parentNode).toBe(byRole('Document Title Ground'))
+    expect(strip.children.map((one) => one.getAttribute('data-role'))).toEqual(['Project Title Ground', 'File Status'])
+    expect(byRole('Project Title').parentNode).toBe(byRole('Project Title Ground'))
     expect(byRole('File Status').children.map((one) => one.getAttribute('data-role'))).toEqual([
       'Opened File Name',
       'File Saved At',
@@ -236,7 +238,7 @@ describe('CR-650 HS-9 / HS-10 -- the title and the file status share one width',
   })
 
   it('HS-10 S-491 S-146: the title ground keeps an S-491 x S-235 gap on its right, painted in S-146', () => {
-    const style = styleMap(drawnHeader().byRole('Document Title Ground'))
+    const style = styleMap(drawnHeader().byRole('Project Title Ground'))
     expect(px(style.get('padding-right'))).toBeCloseTo(S_491 * S_235, 2)
     expect(style.get('background') ?? style.get('background-color')).toBe(PAINT.ground)
   })
@@ -251,14 +253,14 @@ const SETTINGS = ((): DocumentSettings => {
   return built as unknown as DocumentSettings
 })()
 
-// see S-81
+// Spec: S-81
 const S_81_WIDTH = numberIn(rowOf('T-204', 'S-81').by[DEFAULT_COLUMN] ?? '', 'T-204 S-81')
 
 const TITLE = 'Plan of record'
 
 const VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
   appHeaderItems: { ...ITEMS, documentTitle: TITLE, language: 'en' },
   taskGroupPanel: { pinnedTitles: [], titles: [] } as unknown as TaskGroupPanel,
   propertiesPanel: null,
@@ -279,7 +281,7 @@ const sceneOn = (screen: (typeof SCREENS)[number], preference: 'light' | 'dark' 
   svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
   regions: regionsFromScreen(
     { ...screen, scrollbarThickness: 8, propertyPanelWidth: 0 },
-    SETTINGS,
+    SETTINGS, 0,
   ),
   screenView: VIEW,
   settings: SETTINGS,
@@ -332,7 +334,7 @@ describe('CR-650 EP-1 / BR-6 -- the export picture leaves the seat and the divid
       const scene = sceneOn(screen)
       const svg = pictureOf(scene)
       const tag = new RegExp(`<text\\b([^>]*)>${TITLE}</text>`).exec(svg)?.[1]
-      expect(tag, 'EP-1: the Document Title is drawn').toBeDefined()
+      expect(tag, 'EP-1: the Project Title is drawn').toBeDefined()
       const x = Number(attrOf(tag ?? '', 'x'))
       const ratio = ratioOf(scene)
       expect(x).toBeCloseTo((scene.regions.appHeader.x + TITLE_LEFT) * ratio, 1)

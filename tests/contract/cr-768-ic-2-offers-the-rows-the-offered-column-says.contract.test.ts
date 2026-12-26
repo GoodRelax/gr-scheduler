@@ -1,6 +1,6 @@
 // CR-768 spec-only cases: the chooser of IC-2 offers the rows whose offered column says so, in the table order, and never IO-8; SX-2 follows the same set.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -15,19 +15,19 @@ import { EXPORT_CHOOSER, SMALL_SCREEN, exportStage, restoreAnimationFrames, temp
 afterEach(restoreAnimationFrames)
 
 const FR_096_CHOOSES_BY_THE_COLUMN = '表 T-024 のうち「`IC-2` に出す」の欄が「出す」の形式'
-const FR_096_ORDER = '選択面が形式を並べる順は、表 T-024 の行の並びとすること（MUST）'
-const SX_2_KEEPS_THE_TARGET = '変えてはならない（MUST NOT） —— 書き出した先は交換や絵のためのファイルであり、この文書のファイルではない'
+const FR_096_ORDER = '`GRS` は、選択面が形式を並べる順を、表 T-024 の行の並び（行 ID の順ではない）とすること。'
+const SX_2_KEEPS_THE_TARGET = '`GRS` は、上書きする先を変えないこと —— エクスポートした先は交換や絵のためのファイルであり、この文書のファイルではない'
 
 const PLAIN_SHELL =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
   '<title>GRS</title></head><body><div id="app"></div>' +
   '<script type="module">boot()</script></body></html>\n'
 
-// WHY: IC-2 on IO-4 rasterizes the picture; the bytes are not what these cases read.
+// Why: IC-2 on IO-4 rasterizes the picture; the bytes are not what these cases read.
 const rasterizer: Rasterizer = { rasterizePng: async () => ({ ok: true, pngBytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) }) }
 
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly exportFormats: readonly { readonly rowId: string; readonly name: Record<DisplayLanguage, string> }[]
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  readonly exportFormats: readonly { readonly specTableRowId: string; readonly name: Record<DisplayLanguage, string> }[]
 }
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
@@ -52,20 +52,23 @@ describe('CR-768 -- the manuscript these cases read', () => {
 })
 
 describe(`FR-096 "${FR_096_CHOOSES_BY_THE_COLUMN}" -- the chooser of IC-2 lists those rows`, () => {
+  // Spec: IMPS-1033
   it.each(LANGUAGES)('(%s) the rows listed are the offered rows, in the order of the table, with the extension of the row', async (language) => {
     const formats = await chooserFormats(language)
     expect(formats.map((one) => one.row)).toEqual(OFFERED)
     expect(formats.map((one) => one.extension)).toEqual(offeredRows().map((one) => one.extension))
   })
 
+  // Spec: IMPS-1038
   it.each(LANGUAGES)('(%s) every listed row shows a word of the dictionary, never its row id', async (language) => {
     for (const one of await chooserFormats(language)) {
       expect(one.name, one.row).not.toBe('')
       expect(one.name, one.row).not.toMatch(/^IO-\d+$/)
-      expect(one.name, one.row).toBe(WORDS.exportFormats.find((word) => word.rowId === one.row)?.name[language])
+      expect(one.name, one.row).toBe(WORDS.exportFormats.find((word) => word.specTableRowId === one.row)?.name[language])
     }
   })
 
+  // Spec: IMPS-1035
   it.each(['IO-8', 'IO-5', 'IO-6'])('(%s) is not listed in either language', async (row) => {
     expect(rowOf(row).offered).toBe('出さない')
     for (const language of LANGUAGES) {
@@ -74,7 +77,7 @@ describe(`FR-096 "${FR_096_CHOOSES_BY_THE_COLUMN}" -- the chooser of IC-2 lists 
   })
 
   it('the dictionary holds a word for each offered row and for no other row', () => {
-    expect(WORDS.exportFormats.map((one) => one.rowId)).toEqual(OFFERED)
+    expect(WORDS.exportFormats.map((one) => one.specTableRowId)).toEqual(OFFERED)
   })
 })
 
@@ -122,7 +125,7 @@ describe(`SX-2 "${SX_2_KEEPS_THE_TARGET}" -- every offered row but IO-2 is an ex
     expect(built.browser.saveQuestions(), `${row}: SK-11 asked again`).toBe(questionsBefore + 1)
   })
 
-  // WHY: CR-827 added IO-10 (the schema, written through IC-115), which T-024 marks as not offered.
+  // Why: CR-827 added IO-10 (the schema, written through IC-115), which T-024 marks as not offered.
   it('every row of the table is either offered or one of IO-8, IO-9, IO-10, IO-5 and IO-6, so no row falls between SX-1/SX-2 and the rest', () => {
     const others = formatRows().filter((one) => one.offered !== '出す').map((one) => one.id)
     expect([...others].sort()).toEqual(['IO-10', 'IO-5', 'IO-6', 'IO-8', 'IO-9'])

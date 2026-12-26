@@ -1,10 +1,10 @@
-// Schedule: public entry; looks a task up by uid, drops one named dependency line and re-exports what the siblings hold.
+// File: Schedule: public entry; looks a task up by uid, drops one named dependency line and re-exports what the siblings hold.
 // @unit      UF-1   (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 // @publishes table T-064 row PI-1
 
-import type { Schedule, Task, TaskVisual } from './schedule-entities'
+import type { PredecessorLink, ScheduleData, Task, TaskGroup, TaskStyle } from './schedule-entities'
 
 export {
   COLUMN_DEFAULTS,
@@ -16,23 +16,41 @@ export type {
   Assignment,
   BaselineTask,
   Calendar,
-  CarryElement,
+  Color,
+  ColorSide,
   ColumnShape,
   CommentBox,
-  Dependency,
+  CommentBoxStyle,
+  DateTime,
+  Day,
   EntityRows,
   Exception,
   ForeignKeyColumn,
   HighlightBox,
+  HighlightBoxStyle,
+  ImportOrigin,
+  LeaderTarget,
+  MspdiElement,
+  MspdiValue,
   NestedRows,
+  Paint,
+  Passthrough,
+  PredecessorLink,
   Project,
   Resource,
-  Schedule,
+  ScheduleData,
+  ShapeStyle,
+  StandardUtcOffset,
+  Stroke,
   Task,
   TaskGroup,
-  TaskGroupMember,
-  TaskOrigin,
-  TaskVisual,
+  TaskGroupColor,
+  TaskGroupStyle,
+  TaskStyle,
+  Time,
+  Uid,
+  UtcInstant,
+  Uuid,
   WeekDay,
   WorkingTime,
 } from './schedule-entities'
@@ -42,6 +60,7 @@ export {
   calendarDaysBetween,
   calendarSpanOf,
   compareDays,
+  dateTextOf,
   dayFromSerial,
   dayOf,
   dayOfInstant,
@@ -59,7 +78,7 @@ export {
   textOfDayStart,
   textOfInstant,
 } from './calendar-day'
-export type { CalendarDay, CalendarSpan } from './calendar-day'
+export type { CalendarDay, CalendarSpan, StoredText } from './calendar-day'
 export {
   actualEndOf,
   actualInstantsOf,
@@ -76,6 +95,7 @@ export {
   instantOnSideReader,
   defaultFinishTimeOf,
   defaultStartTimeOf,
+  isoDurationTextOfMinutes,
   isNonRecurringException,
   isWorkingDay,
   lagOfWorkingDays,
@@ -87,6 +107,8 @@ export {
   plannedDurationMinutesOf,
   plannedInstantsOf,
   plannedLengthMinutesOf,
+  projectOf,
+  scheduleDataZoneKeyOf,
   isPlanReversed,
   reversedActualMinutesOf,
   shownInstantReader,
@@ -100,6 +122,7 @@ export {
   weekDayOf,
   workingCalendarOf,
   workingDayShiftOf,
+  workingDayWalkerOf,
   workingDaysBetween,
   workingMinutesBetween,
   workingSpansReader,
@@ -115,6 +138,7 @@ export type {
   MovedDay,
   WorkingCalendar,
   WorkingDayShift,
+  WorkingDayWalker,
   WorkingTimeCounter,
   WorkingTimeSet,
 } from './working-calendar'
@@ -124,6 +148,9 @@ export {
   isTimeZoneKey,
   PRINTED_TIME_ZONE,
   standardTimeZoneKeyForSystem,
+  standardTimeZoneKeyOf,
+  timeZoneKeyOf,
+  utcOffsetOfKey,
   TIME_ZONE_ROWS,
   timeZoneRowOf,
   viewRegionOf,
@@ -150,20 +177,17 @@ export {
   delayFixValueText,
 } from './delay-diagnostics-report-table'
 export { DELAY_FIX_KINDS, delayFixCommands, delayFixLogRowsOf, isRecommendedDelayFix, proposeDelayFixes } from './delay-fixes'
+export type { DelayFixCheck, FixLogRow, DelayFixRefusal, FixProposalRow } from './delay-fixes'
 export type {
-  DelayFixCheck,
   DelayFixChoice,
   DelayFixChoiceWord,
   DelayFixCommand,
   DelayFixLink,
-  DelayFixLogRow,
   DelayFixOpenField,
   DelayFixPlacement,
-  DelayFixRefusal,
-  DelayFixRow,
   DelayFixKind,
   DelayFixValue,
-} from './delay-fixes'
+} from './delay-fix-methods'
 export type {
   DelayFixMarkdown,
   DelayFixMarkdownSection,
@@ -176,47 +200,71 @@ export type {
   DelayReportTextRow,
   DelayReportWords,
 } from './delay-diagnostics-report-table'
-export {
-  customColorChosen,
-  customColorOf,
-  customSideOf,
-  isStoredColor,
-  TRANSPARENT,
-} from './stored-color'
-export type { CustomColor } from './stored-color'
-export { scheduleViolations } from './schedule-invariants'
+export { completedCustomColor, customColorChosen, customSideOf, hslOf, isStoredColor, isTaskGroupColor, oppositeSideHexOf, THEME_COLOR, withCompletedCustomColors } from './stored-color'
+export type { CustomColor, PaletteColor } from './stored-color'
+export { bySiblingIndex, scheduleViolations, taskGroupRankById, wbsNestingOf } from './schedule-invariants'
 export type { InvariantKind, ScheduleViolation } from './schedule-invariants'
 export { taskGroupNameOf } from './task-group-names'
-export { commentBoxShownDateOf, isSearchWordFound, searchRowsOf } from './schedule-search'
+export { commentBoxShownDateOf, isSearchWordFound, leaderTaskGroupIdOf, searchRowsOf } from './schedule-search'
 export type { CommentBoxSearchRow, SearchRows, TaskSearchRow } from './schedule-search'
 
 /** @purity pure */
-export function taskByUid(schedule: Schedule, uid: number): Task | null {
-  return schedule.tasks.find((task) => task.uid === uid) ?? null
+export function taskByUid(schedule: ScheduleData, uid: number): Task | null {
+  return (schedule.tasks ?? []).find((task) => task.uid === uid) ?? null
 }
 
-// see CM-93, AT-42
-// WHY: lines from one predecessor have no name of their own, so the order counts those lines alone and a deletion
+/** @purity pure */
+export function taskMapOf(tasks: readonly Task[]): ReadonlyMap<number, Task> {
+  return new Map(tasks.map((task) => [task.uid, task]))
+}
+
+// Trap: one creation per bundle; a second createTask would take mark + 2 while this answers mark + 1.
+/** @purity pure */
+export function nextIssuedUid(schedule: { readonly highestIssuedUid?: number | undefined }): number {
+  return (schedule.highestIssuedUid ?? 0) + 1
+}
+
+// Why: a top task group counts 1; the walk stops after as many steps as there are task groups, so a ring of
+// parents cannot hold it.
+/** @purity pure */
+export function taskGroupDepthOf(byId: ReadonlyMap<string, TaskGroup>, taskGroup: TaskGroup): number {
+  let depth = 1
+  let foundAt = taskGroup.parentTaskGroupId
+  for (let guard = 0; foundAt !== undefined && guard <= byId.size; guard++) {
+    const parent = byId.get(foundAt)
+    if (parent === undefined) break
+    depth += 1
+    foundAt = parent.parentTaskGroupId
+  }
+  return depth
+}
+
+// Spec: AT-42
+// Why: the schema holds no empty predecessorLinks (minItems 1), so the last line out takes the key with it.
+/** @purity pure */
+export function withPredecessorLinks(task: Task, links: readonly PredecessorLink[]): Task {
+  const { predecessorLinks: _dropped, ...rest } = task
+  return links.length === 0 ? rest : { ...rest, predecessorLinks: links }
+}
+
+// Spec: CM-93, AT-42
+// Why: lines from one predecessor have no name of their own, so the order counts those lines alone and a deletion
 // of another predecessor's line does not move it.
 /** @purity pure */
 export function withoutDependencyAt(task: Task, predecessorUid: number, order: number): Task | null {
-  const places = task.dependencies.flatMap((one, at) => (one.predecessorUid === predecessorUid ? [at] : []))
+  const links = task.predecessorLinks ?? []
+  const places = links.flatMap((one, at) => (one.predecessorUid === predecessorUid ? [at] : []))
   const place = places[order]
   if (place === undefined) return null
-  return { ...task, dependencies: task.dependencies.filter((_, at) => at !== place) }
+  return withPredecessorLinks(task, links.filter((_, at) => at !== place))
 }
 
-// see IV-23, AT-97
-// WHY: a Task whose color and shape nobody chose still holds its one TaskVisual, so no reader needs
-// a second way to draw a Task without one.
+// Spec: AT-209, AT-100, AT-101, AT-102, AT-103
+// Why: a Task whose color and shape nobody chose still holds its style, so no reader needs a second way to draw a
+// Task without one: the theme fill and line at full opacity, a 1 px line, and the default shape of its kind.
 /** @purity pure */
-export function blankTaskVisual(taskUid: number): TaskVisual {
-  return {
-    taskUid,
-    shapeKind: null,
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }
+export function blankTaskStyle(isMilestone: boolean): TaskStyle {
+  const fill = { color: { type: 'theme' }, opacityPercent: 100 } as const
+  const stroke = { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 } as const
+  return isMilestone ? { milestoneShape: 'diamond', fill, stroke } : { taskShape: 'rectangle', fill, stroke }
 }

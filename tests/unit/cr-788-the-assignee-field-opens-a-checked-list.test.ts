@@ -16,7 +16,7 @@ const ALPHONSE = { uid: 4, name: 'Alphonse' }
 const TWIN_HIGH = { uid: 9, name: 'Twin' }
 const TWIN_LOW = { uid: 5, name: 'Twin' }
 const ROSTER = [CHARLIE, TWIN_HIGH, BRAVO, ALPHONSE, ALPHA, TWIN_LOW]
-// see AS-5
+// Spec: AS-5
 const BY_NAME = [ALPHA, ALPHONSE, BRAVO, CHARLIE, TWIN_LOW, TWIN_HIGH]
 
 const NOBODY = 20
@@ -31,7 +31,7 @@ const DOCUMENT = documentOf({
 const viewOf = (panel: PropertiesPanel): ScreenView =>
   ({
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: { documentTitle: null, openedFileName: null, fileSavedAt: null, fileNeverSavedText: '', commands: [], language: 'ja' },
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: panel,
@@ -61,7 +61,7 @@ interface Drawn {
   focus(row: string): boolean
 }
 
-// WHY: the shared fake has no dispatchEvent; each element is given one that bubbles through its own listeners, so no
+// Why: the shared fake has no dispatchEvent; each element is given one that bubbles through its own listeners, so no
 // prototype is changed for any other file.
 function armed(root: FakeElement, built: Stage): void {
   for (const node of selfAndDescendants(root)) {
@@ -78,7 +78,7 @@ function armed(root: FakeElement, built: Stage): void {
   }
 }
 
-// WHY: the capturing listeners of the document run first, then the target and its ancestors, as a browser does.
+// Why: the capturing listeners of the document run first, then the target and its ancestors, as a browser does.
 function fire(built: Stage, target: FakeElement, init: Readonly<Record<string, unknown>>): boolean {
   let stopped = false
   const event = {
@@ -132,7 +132,7 @@ function drawn(taskUid: number): Drawn {
     fire(built, node, init)
     armed(built.root(), built)
   }
-  // WHY: a list left open by an earlier case stays open across a redraw of the same field; start each case closed.
+  // Why: a list left open by an earlier case stays open across a redraw of the same field; start each case closed.
   const opened = list()
   if (opened !== null) act(field().children.find((one) => one.tagName === 'BUTTON') as FakeElement, { type: 'click' })
   return {
@@ -181,11 +181,11 @@ function drawn(taskUid: number): Drawn {
   }
 }
 
-// WHY: the closed field shows its word, then a drop-down glyph that is no letter or digit.
+// Why: the closed field shows its word, then a drop-down glyph that is no letter or digit.
 const wordShown = (view: Drawn): string => view.shown().textContent.replace(/[^\p{L}\p{N}\s,.\u2026()\uff08\uff09]+$/u, '')
 
-// WHY: SV-4 folds full width and case, so the full-width upper-case ALPH finds the same people as alph.
-// WHY: built from the ASCII word by the full-width offset, so no word is spelled in code points (check 77).
+// Why: SV-4 folds full width and case, so the full-width upper-case ALPH finds the same people as alph.
+// Why: built from the ASCII word by the full-width offset, so no word is spelled in code points (check 77).
 const FULL_WIDTH_OFFSET = 0xfee0
 const FULL_WIDTH_ALPH = [...'ALPH'].map((one) => String.fromCharCode(one.charCodeAt(0) + FULL_WIDTH_OFFSET)).join('')
 
@@ -206,6 +206,7 @@ describe('AS-5 -- the closed field shows the primary, the mark when others are s
 })
 
 describe('AS-5 -- pressing the field opens the list; pressing it again, or outside, closes it', () => {
+  // Spec: IMPS-192
   it('AS-5 (MUST): a press opens the list under the field, in the order filter, IC-125, IC-126, IC-123, IC-124, then the rows', () => {
     const view = drawn(TWO_SEATED)
     view.click(view.shown())
@@ -284,7 +285,7 @@ describe('AS-5 -- one press writes once, and the list stays open', () => {
     view.pointerDown(row)
     const commit = view.commit()
     expect(commit?.key).toEqual({ holder: 'assignment', taskUid: TWO_SEATED, resourceUid: null, column: 'resourceUid' })
-    expect(commandsOf(DOCUMENT, commit as FieldCommit).map((one) => (one as unknown as Record<string, unknown>)['kind'])).toEqual(['createAssignment'])
+    expect(commandsOf(DOCUMENT, commit as FieldCommit).map((one) => (one as unknown as Record<string, unknown>)['type'])).toEqual(['createAssignment'])
     expect(view.list(), 'the list stays open').not.toBeNull()
     expect(view.filter().value).toBe('bra')
   })
@@ -295,7 +296,7 @@ describe('AS-5 -- one press writes once, and the list stays open', () => {
     const row = view.personRows().find((one) => one.getAttribute('data-assignee-person') === String(ALPHA.uid)) as FakeElement
     view.pointerDown(row)
     const commands = commandsOf(DOCUMENT, view.commit() as FieldCommit).map((one) => one as unknown as Record<string, unknown>)
-    expect(commands.map((one) => [one['kind'], one['resourceUid']])).toEqual([['deleteAssignment', ALPHA.uid]])
+    expect(commands.map((one) => [one['type'], one['resourceUid']])).toEqual([['deleteAssignment', ALPHA.uid]])
   })
 
   it('AS-7: pressing the add item makes the person and seats them', () => {
@@ -303,7 +304,7 @@ describe('AS-5 -- one press writes once, and the list stays open', () => {
     view.click(view.shown())
     view.type('Nobody')
     view.pointerDown(view.addRows()[0] as FakeElement)
-    const kinds = commandsOf(DOCUMENT, view.commit() as FieldCommit).map((one) => (one as unknown as Record<string, unknown>)['kind'])
+    const kinds = commandsOf(DOCUMENT, view.commit() as FieldCommit).map((one) => (one as unknown as Record<string, unknown>)['type'])
     expect(kinds).toEqual(['createResource', 'createAssignment'])
   })
 
@@ -315,7 +316,7 @@ describe('AS-5 -- one press writes once, and the list stays open', () => {
     const commit = view.commit() as FieldCommit
     expect(commit.pick).toBe('all')
     const seated = commandsOf(DOCUMENT, commit).map((one) => (one as unknown as Record<string, unknown>)['resourceUid'])
-    // WHY: 'a' (folded) holds Alpha, Alphonse, Bravo and Charlie; Alpha and Charlie are already seated.
+    // Why: 'a' (folded) holds Alpha, Alphonse, Bravo and Charlie; Alpha and Charlie are already seated.
     expect(seated).toEqual(ids(ALPHONSE, BRAVO))
   })
 
@@ -339,7 +340,7 @@ describe('AS-5 -- Enter in the filter', () => {
     view.type('Bravo')
     view.key('Enter')
     const commands = commandsOf(DOCUMENT, view.commit() as FieldCommit).map((one) => one as unknown as Record<string, unknown>)
-    expect(commands.map((one) => [one['kind'], one['resourceUid']])).toEqual([['createAssignment', BRAVO.uid]])
+    expect(commands.map((one) => [one['type'], one['resourceUid']])).toEqual([['createAssignment', BRAVO.uid]])
   })
 
   it('AS-8: Enter on the twins name seats the smaller uid', () => {

@@ -1,6 +1,6 @@
-// CR-667 spec-only tests: FR-012 counts the plan by FR-011's rule (both end days, milestones 0) and EP-9 draws the Panel Divider in S-149.
+// Contract tests: FR-012 counts the plan by FR-011's rule (both end days, milestones 0) and EP-9 draws the Panel Divider in S-149.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -15,25 +15,24 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 import { bare, specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
-// WHY: CR-710 retired the day count; the plan is now FR-011's working time in minutes (FR-054).
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_012_PLAN_BY_FR_011 =
-  '⭐ **予定の期間は、`start` から `finish` までを、`FR-011` が実績の長さを数える規則で数えた稼働時間（分）とすること（MUST）'
-const FR_012_MILESTONE_ZERO = 'マイルストーンの予定の期間は 0 とする —— 長さを持たない点である（`FR-011` と同じ扱い）。'
+  '`GRS` は、予定の期間を、`start` から `finish` までを `FR-011` が実績の長さを数える規則で数えた稼働時間（分）とすること。'
+const FR_012_MILESTONE_ZERO = '`GRS` は、マイルストーンの予定の期間を 0 とすること（`FR-011` と同じ扱い）。'
 const FR_012_ON_PLAN_IS_100 =
   '⇒ 予定どおりに始めて予定どおりに終えたタスクは 100 であり、同じ日の 08:00 〜 17:00 のタスクの予定の期間は、既定の時間帯の暦で 480 分（1d）である。'
 const FR_011_ENDS_COUNT =
-  '⭐ ただし、端（`actualStart` か終わり）を持つ日が非稼働日であるときは、その日を稼働日の時間帯（`FR-088` の 表 T-344 の `WC-8` の 1 組）で稼働したものとして数えること（MUST）'
+  '`GRS` は、端（`actualStart` か終わり）を持つ日が非稼働日であるとき、端を持つ日を稼働日の時間帯（`FR-088` の 表 T-344 の `WC-8` の 1 組）で稼働したものとして数えること。'
 const EP_9_S_149 =
-  ' | 操作子としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しと日程の境目が読めない。`Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと（MUST）'
+  ' | 操作の入口としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しと日程の境目が読めない。`GRS` は、境界に、`Task Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと'
 const EP_9_NOT_S_165 = '⚠️ 色はグループ罫線の `S-165` ではない'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
@@ -51,46 +50,35 @@ describe('CR-667 the manuscript these cases are driven by', () => {
   })
 })
 
-// see FR-012, OP-6
-// WHY: a GRS JSON read recounts from the dates, so it is the public path that prices each case.
+// Spec: FR-012, OP-6
+// Why: a GRS JSON read recounts from the dates, so it is the public path that prices each case.
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
-// WHY: a Monday-to-Friday calendar and nothing else, so every count below is the weekdays alone.
-const MON_TO_FRI_CALENDARS = (TEMPLATE['schedule']['calendars'] as Record<string, unknown>[]).map((one) => ({
+// Why: a Monday-to-Friday calendar and nothing else, so every count below is the weekdays alone.
+const MON_TO_FRI_CALENDARS = (TEMPLATE['scheduleData']['calendars'] as Record<string, unknown>[]).map((one) => ({
   ...one,
-  exceptions: [],
+  exceptions: undefined,
 }))
 
-// WHY: January 2026 runs Mon 5, Tue 6, Wed 7, Thu 8, Fri 9, Sat 10, Sun 11, Mon 12.
-// WHY: the times GRS writes (T-350): a start side at 08:00 and a finish side at 17:00, so a day is a whole day (FR-054).
+// Why: January 2026 runs Mon 5, Tue 6, Wed 7, Thu 8, Fri 9, Sat 10, Sun 11, Mon 12.
+// Why: the times GRS writes (T-350): a start side at 08:00 and a finish side at 17:00, so a day is a whole day (FR-054).
 const day = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T08:00:00`
 const dayEnd = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T17:00:00`
 
+const TASK_GROUP = '5c000000-0000-4000-8000-000000000667'
+
 const taskRow = (uid: number, part: Record<string, unknown>): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid,
   name: `T${uid}`,
   start: day(5),
   finish: dayEnd(6),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
   ...part,
+  grs: { style: blankTaskStyle(part['milestone'] === true), taskGroupId: TASK_GROUP },
 })
 
 const finished = (from: number, to: number): Record<string, unknown> => ({
@@ -144,48 +132,39 @@ const CASES: readonly Case[] = [
   },
 ]
 
-const TASK_GROUP = '5c000000-0000-4000-8000-000000000667'
 
 const documentText = (tasks: readonly Record<string, unknown>[]): string =>
   JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: { ...TEMPLATE['schedule']['project'], uidHighWaterMark: 100, statusDate: null },
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
+    scheduleData: {
+      scheduleDataTimeZone: TEMPLATE['scheduleData']['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: { ...TEMPLATE['scheduleData']['project'], statusDate: undefined },
       calendars: MON_TO_FRI_CALENDARS,
       tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: TASK_GROUP, parentId: null, name: 'A', derivedFromTaskUid: null, order: 0, treeState: 'auto', color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: TASK_GROUP })),
-      taskVisuals: tasks.map((one) => blankTaskVisual(one['uid'] as number)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: TASK_GROUP, name: 'A', siblingIndex: 0, showMode: 'automatic' }],
     },
     documentSettings: TEMPLATE['documentSettings'],
     documentStamp: TEMPLATE['documentStamp'],
-    changeLog: [],
   })
 
 function readDocument(): Document {
-  const read = documentFromJson(documentText(CASES.map((one) => one.row)), TEMPLATE['schemaVersion'] as string)
+  const read = documentFromJson(documentText(CASES.map((one) => one.row)), TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
 
 describe(`FR-012 (MUST): ${FR_012_PLAN_BY_FR_011}`, () => {
   const document = readDocument()
+  // Spec: IMPS-460, IMPS-461, IMPS-474, IMPS-485, IMPS-486
   it.each(CASES)('$name', ({ row, expected }) => {
-    const task = document.schedule.tasks.find((one) => one.uid === row['uid'])
+    const task = document.scheduleData.tasks?.find((one) => one.uid === row['uid'])
     expect(task?.percentComplete).toBe(expected)
   })
 })
 
-// see EP-9, T-236, WY-2
+// Spec: EP-9, T-236, WY-2
 const T_236 = specTable('T-236')
 
 const s236 = (id: string, theme: '明るいテーマ' | '暗いテーマ', hue: number): string => {
@@ -204,7 +183,7 @@ const ENV: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-const REGIONS = regionsFromScreen(ENV, SETTINGS)
+const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
 
 const ROOT: ScreenSession = {
   ...emptyScreenSession,
@@ -306,8 +285,8 @@ describe(`EP-9 (MUST): ${EP_9_S_149}`, () => {
   })
 })
 
-// see FR-012, DFC-682
-// WHY: the Nth weekday counting from Monday 2026-01-05, so a "40 working day" plan needs no calendar arithmetic in the cases.
+// Spec: FR-012
+// Why: the Nth weekday counting from Monday 2026-01-05, so a "40 working day" plan needs no calendar arithmetic in the cases.
 const weekday = (nth: number, time = '08:00:00'): string => {
   const date = new Date(Date.UTC(2026, 0, 5))
   let counted = 1
@@ -330,22 +309,23 @@ const roundingCase = (uid: number, name: string, planDays: number, actualDays: n
   expected,
 })
 
-// WHY: FR-012 names `round`, not floor or ceil: a ratio of exactly .5 goes up, and a ratio near but off .5 goes the near way.
+// Why: FR-012 names `round`, not floor or ceil: a ratio of exactly .5 goes up, and a ratio near but off .5 goes the near way.
 const ROUNDING_CASES: readonly Case[] = [
-  // WHY: 23 / 40 is 57.5 exactly; the float product (23 / 40) * 100 is 57.49999999999999 and once read as 57.
+  // Why: 23 / 40 is 57.5 exactly; the float product (23 / 40) * 100 is 57.49999999999999 and once read as 57.
   roundingCase(11, '23 of 40 working days (57.5) reads 58', 40, 23, 58),
   roundingCase(12, '3 of 40 working days (7.5) reads 8', 40, 3, 8),
   roundingCase(13, '7 of 40 working days (17.5) reads 18', 40, 7, 18),
   roundingCase(14, '15 of 40 working days (37.5) reads 38', 40, 15, 38),
-  // WHY: floor reads the first as 66 and ceil reads the second as 34; round gives 67 and 33.
+  // Why: floor reads the first as 66 and ceil reads the second as 34; round gives 67 and 33.
   roundingCase(15, '20 of 30 working days (66.67) reads 67', 30, 20, 67),
   roundingCase(16, '10 of 30 working days (33.33) reads 33', 30, 10, 33),
 ]
 
 describe('FR-012 (MUST): the percent complete is round(actual / plan x 100), neither floor nor ceil (DFC-682)', () => {
-  const read = documentFromJson(documentText(ROUNDING_CASES.map((one) => one.row)), TEMPLATE['schemaVersion'] as string)
+  const read = documentFromJson(documentText(ROUNDING_CASES.map((one) => one.row)), TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
+  // Spec: IMPS-473
   it.each(ROUNDING_CASES)('$name', ({ row, expected }) => {
-    expect(read.document.schedule.tasks.find((one) => one.uid === row['uid'])?.percentComplete).toBe(expected)
+    expect(read.document.scheduleData.tasks?.find((one) => one.uid === row['uid'])?.percentComplete).toBe(expected)
   })
 })

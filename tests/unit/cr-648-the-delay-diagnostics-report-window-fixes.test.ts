@@ -1,6 +1,6 @@
-// CR-648: the Delay Diagnostics Report window fixes -- DT-1 order, the dictionary words, no legend, RW-10, T-333 steps, T-352 names.
+// CR-648: the Delay Diagnosis Report window fixes -- DT-1 order, the dictionary words, no legend, RW-10, T-333 steps, T-352 names.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -15,7 +15,7 @@ import {
   DELAY_REPORT_STATUSES,
   delayDiagnosticsReportRows,
   type DelayDiagnosticsReport,
-  type Schedule,
+  type ScheduleData as Schedule,
 } from '../../src/entity/document-model/schedule/schedule'
 import {
   NO_ROW_CHECKED,
@@ -29,7 +29,7 @@ import { bare, specTable } from '../contract/spec-table'
 type Word = { readonly ja: string; readonly en: string }
 type Entry = Readonly<Record<string, unknown>> & { readonly text?: Word; readonly label?: Word }
 
-const MANUSCRIPT = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf-8')) as Record<
+const MANUSCRIPT = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf-8')) as Record<
   string,
   readonly Entry[]
 >
@@ -46,8 +46,6 @@ const task = (uid: number, name: string, start: string, extra: Record<string, un
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
 })
@@ -59,13 +57,11 @@ const SCHEDULE = {
     task(3, 'Milestone', '2026-02-02', { milestone: true }),
     task(4, 'Delta', '2026-01-01'),
   ],
-  // WHY: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
-  project: { minutesPerDay: null },
-  resources: [],
-  assignments: [],
+  // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
+  project: {},
 } as unknown as Schedule
 
-// WHY: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
+// Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 3 }
 
 const REPORT: DelayDiagnosticsReport = {
@@ -90,8 +86,8 @@ const REPORT: DelayDiagnosticsReport = {
   lateDays: [],
 }
 
-// WHY: CR-723 -- the table's view is the document's and is handed in beside the window; none is set here.
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+// Why: the table's view is handed in beside the window; none is set here.
+const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 
@@ -111,27 +107,27 @@ describe('CR-648 DT-1 -- the status order and the precedence', () => {
   it('DT-1: a bottleneck with a T-311 finding is shown doubtful, and the summary does not count it a bottleneck', () => {
     const rows = delayDiagnosticsReportRows(REPORT, SCHEDULE)
     expect(rows.find((one) => one.taskUid === 2)?.status).toBe('doubtful')
-    const bottleneck = wordIn('delayReportStatuses', 'rowId', 'DG-2').ja
+    const bottleneck = wordIn('delayReportStatuses', 'specTableRowId', 'DG-2').ja
     const counted = viewIn('ja')?.summary.find((one) => one.status === 'DG-2')?.text ?? ''
     expect(counted).toContain(bottleneck)
     expect(counted).toContain(' 1 ')
   })
 })
 
-// WHY: the reason cell is found by the row order of T-347, not by a fixed index, so a column added before it moves it.
+// Why: the reason cell is found by the row order of T-347, not by a fixed index, so a column added before it moves it.
 const DT_7_AT = specTable('T-347').rows.map((one) => one.id).indexOf('DT-7')
 
 describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en', () => {
   it('T-347: the column headings are the dictionary words of DT-1 .. DT-7, in the table order', () => {
     const rows = specTable('T-347').rows.map((one) => one.id)
     for (const language of ['ja', 'en'] as const) {
-      expect(viewIn(language)?.columns.map((one) => one.heading)).toEqual(rows.map((row) => wordIn('delayReportColumns', 'rowId', row)[language]))
+      expect(viewIn(language)?.columns.map((one) => one.heading)).toEqual(rows.map((row) => wordIn('delayReportColumns', 'specTableRowId', row)[language]))
     }
   })
 
   it('DT-1 / T-315: the DG-1 status word is the one table T-315 names', () => {
     const named = (specTable('T-315').rows.find((one) => one.id === 'DG-1')?.by['状態'] ?? '').split(' / ')[0]?.trim()
-    expect(wordIn('delayReportStatuses', 'rowId', 'DG-1').ja).toBe(named)
+    expect(wordIn('delayReportStatuses', 'specTableRowId', 'DG-1').ja).toBe(named)
   })
 
   it('DT-7 / T-312 / VO-5: the milestone finding prints the question and the candidate achieved date', () => {
@@ -158,7 +154,7 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
       leftmostUid: 1,
       rightmostPoint: '2027-05-12T08:00:00',
       rightmostUid: 2,
-      // WHY: CR-710 holds the VS-6 distance in working minutes; 5 working days of 480 minutes read back as 5 (TX-8).
+      // Why: CR-710 holds the VS-6 distance in working minutes; 5 working days of 480 minutes read back as 5 (TX-8).
       outsideMinutes: 2400,
       parentTaskProgressToleranceDays: 1,
     }
@@ -188,7 +184,7 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
   })
 
   it('IC-108: the ja label is Copy', () => {
-    const copy = MANUSCRIPT['icons']?.find((entry) => entry['rowId'] === 'IC-108')
+    const copy = MANUSCRIPT['icons']?.find((entry) => entry['specTableRowId'] === 'IC-108')
     expect(copy?.label).toEqual({ ja: 'Copy', en: 'Copy' })
   })
 })
@@ -199,23 +195,23 @@ describe('CR-648 RW-4 / RW-6 / RW-10 -- the summary line, no legend, the flame, 
   it('RW-6: the Markdown holds one summary line and no legend section', () => {
     const summary = lines.filter((line) => line.startsWith(wordIn('delayReportSummary', 'part', 'statusDate').ja.replace(' {date}', '')))
     expect(summary).toHaveLength(1)
-    // WHY: CR-731 RW-6 -- the only second-level sections are the fix tables, under the words of IC-155 and IC-156.
-    const fixHeadings = ['IC-155', 'IC-156'].map((icon) => `## ${MANUSCRIPT['icons']?.find((entry) => entry['rowId'] === icon)?.label?.ja ?? icon}`)
+    // Why: CR-731 RW-6 -- the only second-level sections are the fix tables, under the words of IC-155 and IC-156.
+    const fixHeadings = ['IC-155', 'IC-156'].map((icon) => `## ${MANUSCRIPT['icons']?.find((entry) => entry['specTableRowId'] === icon)?.label?.ja ?? icon}`)
     expect(lines.filter((line) => line.startsWith('## ') && !fixHeadings.includes(line))).toEqual([])
   })
 
   it('RW-6: DG-2 is written with the flame U+1F525 before its word', () => {
-    expect(lines.some((line) => line.includes(`\u{1F525} ${wordIn('delayReportStatuses', 'rowId', 'DG-2').ja}`))).toBe(true)
+    expect(lines.some((line) => line.includes(`\u{1F525} ${wordIn('delayReportStatuses', 'specTableRowId', 'DG-2').ja}`))).toBe(true)
   })
 
   it('RW-4: the view holds no legend', () => {
     expect(viewIn('ja')).not.toHaveProperty('legend')
   })
 
-  it('RW-10: DT-8, DT-1, DT-3, DT-9 and DT-4 are fixed and DT-2, DT-5 .. DT-7 scroll under them (CR-722, CR-760)', () => {
+  it('RW-10: DT-8, DT-1, DT-3, DT-9 and DT-4 are fixed and DT-2, DT-5, DT-6, DT-10 and DT-7 scroll under them (CR-722, CR-760, CR-856)', () => {
     const columns = viewIn('ja')?.columns ?? []
     expect(columns.filter((one) => one.isFixed).map((one) => one.column)).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4'])
-    expect(columns.filter((one) => !one.isFixed).map((one) => one.column)).toEqual(['DT-2', 'DT-5', 'DT-6', 'DT-7'])
+    expect(columns.filter((one) => !one.isFixed).map((one) => one.column)).toEqual(['DT-2', 'DT-5', 'DT-6', 'DT-10', 'DT-7'])
   })
 })
 
@@ -244,6 +240,7 @@ describe('CR-648 T-352 / FR-096 / RW-7 -- one rule shapes every suggested name',
     expect(exportFileNameOf('', '.xml')).toBe('schedule.xml')
   })
 
+  // Spec: IMPS-1051
   it('RW-7 / FN-5: the report name is the shaped title, delay-diagnostics and the status date; an empty title is left out', () => {
     expect(delayDiagnosticsReportFileNameOf('Sample Project - Press N to start a new one', REPORT.statusDate)).toBe(
       'Sample_Project_-_Press_N_to_start_a_new_one_delay-diagnostics_2027-06-04.md',

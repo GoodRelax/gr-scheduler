@@ -8,7 +8,7 @@ import type {
   WorkingTime,
 } from '../../src/entity/document-model/schedule/schedule'
 
-// see AT-73
+// Spec: AT-73
 export const SUNDAY = 1
 export const MONDAY = 2
 export const TUESDAY = 3
@@ -17,10 +17,10 @@ export const THURSDAY = 5
 export const FRIDAY = 6
 export const SATURDAY = 7
 
-// see AT-17
+// Spec: AT-17
 export const WEEK_STARTS_MONDAY = 1
 
-// WHY: January 2026 starts on a Thursday, so the 2nd is a Friday and the 5th a Monday.
+// Why: January 2026 starts on a Thursday, so the 2nd is a Friday and the 5th a Monday.
 export const JAN_FRIDAY = 2
 export const JAN_SATURDAY = 3
 export const JAN_SUNDAY = 4
@@ -31,16 +31,16 @@ export const JAN_THURSDAY = 8
 export const JAN_NEXT_FRIDAY = 9
 export const JAN_NEXT_MONDAY = 12
 
-// see WT-1, WT-2
+// Spec: WT-1, WT-2
 /** @purity pure */
 export function jan(dayOfMonth: number, hhmm: string): string {
   return `2026-01-${String(dayOfMonth).padStart(2, '0')}T${hhmm}:00`
 }
 
-// see AT-160, AT-161, AT-162
+// Spec: AT-161, AT-162
 /** @purity pure */
-export function span(ordinal: number, from: string, to: string): WorkingTime {
-  return { ordinal, fromTime: `${from}:00`, toTime: `${to}:00` }
+export function span(_ordinal: number, from: string, to: string): WorkingTime {
+  return { fromTime: `${from}:00`, toTime: `${to}:00` }
 }
 
 /** @purity pure */
@@ -48,21 +48,25 @@ export function spansOf(...pairs: readonly (readonly [string, string])[]): reado
   return pairs.map(([from, to], ordinal) => span(ordinal, from, to))
 }
 
-// see S-580
+// Spec: S-580
 export const MORNING_AND_AFTERNOON = spansOf(['08:00', '12:00'], ['13:00', '17:00'])
 
 /** @purity pure */
-export function pairsOf(workingTimes: readonly WorkingTime[]): readonly (readonly [string | null, string | null])[] {
+export function pairsOf(workingTimes: readonly WorkingTime[]): readonly (readonly [string | undefined, string | undefined])[] {
   return workingTimes.map((one) => [one.fromTime, one.toTime] as const)
 }
 
-// see AT-72, AT-73, AT-74, AT-158
+// Spec: AT-73, AT-74, AT-158
 /** @purity pure */
 export function weekDayOf(dayType: number, working: boolean, workingTimes: readonly WorkingTime[] = []): WeekDay {
-  return { ordinal: dayType, dayType, dayWorking: working, workingTimes, carry: {}, carryElements: [] }
+  return {
+    dayType: dayType as WeekDay['dayType'],
+    dayWorking: working,
+    ...(workingTimes.length === 0 ? {} : { workingTimes }),
+  }
 }
 
-// see AT-77, AT-82, AT-159
+// Spec: AT-82, AT-159
 /** @purity pure */
 export function exceptionOf(
   ordinal: number,
@@ -72,15 +76,12 @@ export function exceptionOf(
   workingTimes: readonly WorkingTime[] = [],
 ): Exception {
   return {
-    ordinal,
     name: `exception ${ordinal}`,
     fromDate: jan(fromDay, '00:00'),
     toDate: jan(toDay, '23:59'),
     dayWorking: working,
-    recurrenceKind: 9,
-    workingTimes,
-    carry: {},
-    carryElements: [],
+    type: 9,
+    ...(workingTimes.length === 0 ? {} : { workingTimes }),
   }
 }
 
@@ -118,16 +119,13 @@ export function weekDaysOf(working: WorkingByDayType): readonly WeekDay[] {
 
 /** @purity pure */
 export function calendarRowOf(parts: CalendarParts = {}): Calendar {
+  const exceptions = parts.exceptions ?? []
   return {
     uid: 1,
     name: 'Standard',
     isBaseCalendar: true,
-    baseCalendarUid: null,
-    ordinal: 1,
-    carry: {},
-    carryElements: [],
     weekDays: weekDaysOf(parts.working ?? MONDAY_TO_FRIDAY),
-    exceptions: parts.exceptions ?? [],
+    ...(exceptions.length === 0 ? {} : { exceptions }),
   }
 }
 
@@ -136,8 +134,8 @@ export function workingCalendarOver(parts: CalendarParts = {}): WorkingCalendar 
   const calendar = calendarRowOf(parts)
   return {
     calendar,
-    weekDays: calendar.weekDays,
-    exceptions: calendar.exceptions,
+    weekDays: calendar.weekDays ?? [],
+    exceptions: calendar.exceptions ?? [],
     weekStartDay: parts.weekStartDay === undefined ? WEEK_STARTS_MONDAY : parts.weekStartDay,
   }
 }

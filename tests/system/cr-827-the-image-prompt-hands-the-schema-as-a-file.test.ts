@@ -1,7 +1,7 @@
 // CR-827 on the shipped build: IC-115 copies a prompt with no schema and downloads grs-document.schema.json.
 
 import { expect, test, type Browser, type BrowserContext, type Download, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable } from '../contract/spec-table'
@@ -11,16 +11,18 @@ import { rowOf } from './sws-case'
 
 const ROOT = process.cwd()
 
+// Spec: IMPS-1079
 const FR_068_NO_SCHEMA =
-  '⛔ コピーするプロンプトに `GRS JSON` のスキーマを入れてはならない（MUST NOT） —— スキーマは下のファイルで渡す。'
+  '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`grsJsonVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `grsJsonVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
 const FR_068_DOWNLOAD =
-  '⭐ 同じ押下で、`GRS JSON` のスキーマ（`05-07-design.md` の 6.2 が起こす `_source/grs-document.schema.json`）を 表 T-024 の `IO-10` のファイルとして、閲覧環境のダウンロードに渡すこと（MUST） —— 保存の選択面（`FR-096`）を開かない。'
-const FR_068_NAME = '名は `grs-document.schema.json` に固定し、中身はスキーマを空白を除いた 1 行の JSON にしたものとする。'
+  '作成者が 表 T-109 の `IC-115` を押したとき、`GRS` は、同じ押下で、`GRS JSON` のスキーマ（`05-07-design.md` の 6.2 が起こす `_source/grs-document.schema.json`）を 表 T-024 の `IO-10` のファイルとして、保存の選択面（`FR-096`）を開かずに、閲覧環境のダウンロードに渡すこと。'
+// Spec: IMPS-1080
+const FR_068_NAME = '`GRS` は、ダウンロードに渡すスキーマのファイルの名を `grs-document.schema.json` に固定すること。`GRS` は、ファイルの中身を、スキーマを空白を除いた 1 行の JSON にしたものとすること。'
 const FR_068_TELL =
-  '⭐ コピーできたときは、コピーしたことと次に行うこと（プロンプトとダウンロードしたスキーマのファイルを AI に渡す）を告げること（MUST） —— 運ぶ理由は 表 T-233 の `RS-65` とする。'
+  '`GRS` がプロンプトをコピーできたとき、`GRS` は、コピーしたことと次に行うこと（プロンプトとダウンロードしたスキーマのファイルを AI に渡す）を告げること（運ぶ理由は 表 T-233 の `RS-65`）。'
 
 const SCHEMA_FILE_NAME = 'grs-document.schema.json'
-const SCHEMA = JSON.parse(readFileSync(join(ROOT, 'docs', 'spec', '_source', SCHEMA_FILE_NAME), 'utf8')) as unknown
+const SCHEMA = JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', SCHEMA_FILE_NAME), 'utf8')) as unknown
 const SCHEMA_ONE_LINE = JSON.stringify(SCHEMA)
 const METASCHEMA = 'https://json-schema.org/draft/2020-12/schema'
 const JSON_FENCE = '```json\n'
@@ -29,7 +31,7 @@ const T_109 = specTable('T-109')
 const COPY_PROMPT = rowOf(T_109, 'IC-115').id
 const SCREEN_LANGUAGE = rowOf(T_109, 'IC-21').id
 
-// WHY: a stand-in in front of the clipboard sees what the page wrote; a counter on the save chooser proves it stayed shut.
+// Why: a stand-in in front of the clipboard sees what the page wrote; a counter on the save chooser proves it stayed shut.
 const SPIES = (): void => {
   const seen: string[] = []
   const held = window as unknown as Record<string, unknown>
@@ -82,7 +84,7 @@ async function visit(): Promise<Visit> {
   return { context, page, downloads }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function copied(page: Page): Promise<readonly string[]> {
   return page.evaluate(() => ((window as unknown as Record<string, string[]>)['cr827Copied'] ?? []).slice())
 }
@@ -101,7 +103,7 @@ async function press(one: Visit): Promise<{ text: string; download: Download }> 
 /** @purity non-pure */
 async function contentOf(download: Download): Promise<string> {
   const path = await download.path()
-  return readFileSync(path, 'utf8')
+  return readRepoFile(path, 'utf8')
 }
 
 test.describe('CR-827 -- the manuscript these cases are driven by', () => {
@@ -124,8 +126,9 @@ test.describe(`IC-115 -- ${FR_068_DOWNLOAD}`, () => {
       expect(download.suggestedFilename()).toBe(SCHEMA_FILE_NAME)
       const content = await contentOf(download)
       expect(JSON.parse(content)).toEqual(SCHEMA)
-      // WHY: one line of JSON may end with its line end; FR-068 fixes the one line, not whether it is terminated.
+      // Why: one line of JSON may end with its line end; FR-068 fixes the one line, not whether it is terminated.
       expect(content.replace(/\n$/, '')).toBe(SCHEMA_ONE_LINE)
+      // Why: FR-068 (one press hands one file) -- elapsed time is what this case tests: a second file would have come by now.
       await one.page.waitForTimeout(1_500)
       expect(one.downloads, 'one press hands one file').toHaveLength(1)
       expect(await one.page.evaluate(() => (window as unknown as Record<string, number>)['cr827Choosers']), 'no save chooser').toBe(0)

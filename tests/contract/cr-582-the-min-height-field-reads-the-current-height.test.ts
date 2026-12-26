@@ -1,6 +1,6 @@
 // CR-582 / CR-689 spec-only cases: the task group min height rows of the property panel (FR-042, table T-338).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -21,6 +21,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import {
   byRole,
@@ -35,34 +36,34 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
-const FR_042_BY_T_338 = '欄は 表 T-338 に従って出すこと（MUST）。'
-const FR_042_WORDS = '欄の名・単位・現在の高さ・空の欄・タスクグループが描かれていないときの語は `FR-038` の辞書が持つ。'
-const MH_1_UNIT = '値の入力の右に単位の語を置くこと（MUST）。'
+const FR_042_BY_T_338 = '`GRS` は、タスクグループの最小の高さの欄を 表 T-338 に従って出すこと。'
+const FR_042_WORDS = '`GRS` は、最小の高さの欄の名・単位・現在の高さ・空の欄・タスクグループを描いていないときの語を、`FR-038` の辞書の語とすること。'
+const MH_1_UNIT = '`GRS` は、値の入力の右に単位の語を置くこと。'
 const MH_1_HINT =
-  '⭐ 欄の名は 1 行に収まる短い語とし、基準（表示の倍率が 100 のときの px であること）は値の入力のツールチップ（表 T-028 の `IN-3`）で示すこと（MUST）'
-const MH_2_CHECK = '値の入力の上の行に、最小の高さを設定するかのチェックを置くこと（MUST）。'
-const MH_2_EMPTY = 'チェックが外れていることを `null`（下限なし）とすること（MUST）。'
-const MH_2_CLEAR = '外したら `null` を書き、値の入力を空にして打てなくすること（MUST）。'
+  '`GRS` は、基準（表示の倍率が 100 のときの px であること）を、値の入力のツールチップ（表 T-028 の `IN-3`）で示すこと。'
+const MH_2_CHECK = '`GRS` は、値の入力の上の行に、最小の高さを設定するかのチェックを置くこと。'
+const MH_2_EMPTY = '`GRS` は、チェックが外れていることを `null`（下限なし）とすること。'
+const MH_2_CLEAR = 'チェックを外したとき、`GRS` は、値の入力を空にして打てなくすること。'
 const MH_2_TICK =
-  '⭐ チェックを入れたら、そのタスクグループのいまの帯高（`MH-3` が示す数）を表示の倍率が 100 のときの px の整数へ直して（`MH-1`）書き、値の入力に示すこと（MUST）'
-const MH_2_NOT_ZERO = '⛔ 下限の無いことを語（「なし」・`null` など）や `0` で示してはならない（MUST NOT）'
-const MH_2_NULL = 'チェックが入ったまま値を空にして確定したら、チェックを外したのと同じく `null` を書き、チェックを外すこと（MUST）'
-const MH_3_SHOW = '値の入力の下の行に、読み取り専用の 1 行として、そのタスクグループのいまの帯高を単位を添えて示すこと（MUST）。'
-const MH_3_BAND = '示す値はタスクグループの帯高（`05-07-design.md` の 表 T-221 の `LF-2`・`LF-3`）であり、タスクグループとタスクグループのあいだ（`taskGroupGap`）を含めない。'
-const MH_3_ROUND = 'px の整数へ四捨五入して示すこと（MUST）。'
-const MH_3_ALWAYS = '欄が空のときも、帯高が指定より高いときも示すこと（MUST）'
+  'チェックを入れたとき、`GRS` は、タスクグループのいまの帯高（`MH-3` が示す数）を表示の倍率が 100 のときの px の整数へ直して（`MH-1`）書くこと。'
+const MH_2_NOT_ZERO = '`GRS` は、下限の無いことを語（例: 「なし」・`null`）や `0` で示さないこと。'
+const MH_2_NULL = 'チェックが入っている間、値を空にして確定したとき、`GRS` は、チェックを外したときと同じく `null` を書くこと。'
+const MH_3_SHOW = '`GRS` は、値の入力の下の行に、読み取り専用の 1 行として、タスクグループのいまの帯高を単位を添えて示すこと。'
+const MH_3_BAND = '`GRS` は、現在の高さの値を、タスクグループの帯高（`05-07-design.md` の 表 T-221 の `LF-2`・`LF-3`）とし、タスクグループとタスクグループのあいだ（`taskGroupGap`）を含めないこと。'
+const MH_3_ROUND = '`GRS` は、現在の高さの値を px の整数へ四捨五入して示すこと。'
+const MH_3_ALWAYS = '`GRS` は、欄が空のときも、帯高が指定より高いときも、現在の高さの値を示すこと。'
 const MH_4_FOLLOW =
-  '縦のズーム・表示の倍率・タスクグループの中身のどれかで帯高が変わったら、次に描く絵で現在の高さを書き換えること（MUST）。'
-const MH_4_WHILE_EDITING = '欄を編集しているあいだも書き換えること（MUST）。'
-const MH_4_KEEP_INPUT = '⛔ 編集している入力の字と焦点を動かしてはならない（MUST NOT）'
+  '縦のズーム・表示の倍率・タスクグループの中身のどれかで帯高が変わったとき、`GRS` は、次に描く絵で現在の高さを書き換えること。'
+const MH_4_WHILE_EDITING = '欄を編集している間も、`GRS` は、現在の高さを書き換えること。'
+const MH_4_KEEP_INPUT = '`GRS` は、現在の高さを書き換えるとき、編集している入力の字と焦点を動かさないこと。'
 const MH_6_WORD_ONLY =
-  '選んだタスクグループが、いまの倍率で描かれていないとき（`FR-018` のグループ LOD で絵から外れたとき）は、現在の高さの行の数の代わりに、描かれていないことを示す語だけを示すこと（MUST）。'
-const MH_6_NO_NUMBER = '⛔ 数を示してはならない（MUST NOT）'
-const MH_6_BACK = '欄の形と位置は変えず、タスクグループがまた描かれたら、次に描く絵で現在の高さに戻すこと（MUST）'
-const FR_042_HELD_AS_PX = 'のときの画面の px として持ち、描くときは `FR-039` の 表 T-252 の `DS-13` のとおり、表示の倍率に比例して伸縮させること（MUST）'
-const FR_042_NOT_ZOOM_Y = '⛔ 縦のズーム（同書の 表 T-203 の `S-76`）で縮めてはならない（MUST NOT）'
+  '選んだタスクグループを `GRS` がいまの倍率で描いていない間（`FR-018` のグループ詳細度で絵から外した間）、`GRS` は、現在の高さの行の数の代わりに、タスクグループを描いていないことを示す語だけを示すこと。'
+const MH_6_NO_NUMBER = '`GRS` は、現在の高さの行の数の代わりに、タスクグループを描いていないことを示す語だけを示すこと。'
+const MH_6_BACK = '`GRS` がタスクグループをまた描いたとき、`GRS` は、次に描く絵で現在の高さの行を数に戻すこと。'
+const FR_042_HELD_AS_PX = '`GRS` は、指定した最小の高さを、表示の倍率（`_assets/tbl-settings.md` の 表 T-202 の `S-234`）が 100 のときの画面の px として持つこと。'
+const FR_042_NOT_ZOOM_Y = '`GRS` は、最小の高さを縦のズーム（`_assets/tbl-settings.md` の 表 T-203 の `S-76`）で縮めないこと。'
 
 describe('CR-582 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -70,12 +71,16 @@ describe('CR-582 -- the manuscript these cases are driven by', () => {
     FR_042_WORDS,
     MH_1_UNIT,
     MH_1_HINT,
+    '`GRS` は、欄の名を 1 行に収まる短い語とすること。',
     MH_2_CHECK,
     MH_2_EMPTY,
     MH_2_CLEAR,
+    'チェックを外したとき、`GRS` は、`null` を書くこと。',
     MH_2_TICK,
+    'チェックを入れたとき、`GRS` は、書いた帯高の値を値の入力に示すこと。',
     MH_2_NOT_ZERO,
     MH_2_NULL,
+    'チェックが入っている間、値を空にして確定したとき、`GRS` は、チェックを外すこと。',
     MH_3_SHOW,
     MH_3_BAND,
     MH_3_ROUND,
@@ -86,7 +91,9 @@ describe('CR-582 -- the manuscript these cases are driven by', () => {
     MH_6_WORD_ONLY,
     MH_6_NO_NUMBER,
     MH_6_BACK,
+    '選んだタスクグループを `GRS` が描いていない間、`GRS` は、欄の形と位置を変えないこと。',
     FR_042_HELD_AS_PX,
+    '`GRS` は、最小の高さを描くとき、`FR-039` の 表 T-252 の `DS-13` のとおり、表示の倍率に比例して伸縮させること。',
     FR_042_NOT_ZOOM_Y,
   ])('still says it, word for word: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
@@ -104,8 +111,8 @@ interface PartWord {
   readonly text: Record<DisplayLanguage, string>
 }
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-  readonly properties: readonly { readonly rowId: string; readonly label: Record<DisplayLanguage, string> }[]
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+  readonly properties: readonly { readonly specTableRowId: string; readonly label: Record<DisplayLanguage, string> }[]
   readonly rowMinHeightField: readonly PartWord[]
 }
 
@@ -121,7 +128,7 @@ const partWord = (part: string, language: DisplayLanguage): string => {
   return found
 }
 const labelOf = (language: DisplayLanguage): string =>
-  WORDS.properties.find((one) => one.rowId === PR_20)?.label[language] ?? `(no dictionary label for ${PR_20})`
+  WORDS.properties.find((one) => one.specTableRowId === PR_20)?.label[language] ?? `(no dictionary label for ${PR_20})`
 const readoutOf = (heightPx: number, language: DisplayLanguage): string =>
   partWord('currentValue', language).replace(PX_SLOT, String(Math.floor(heightPx + 1 / 2)))
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -134,7 +141,7 @@ interface SettingRow {
 }
 
 const SETTING_ROWS: readonly SettingRow[] = (
-  JSON.parse(readFileSync(join(SPEC, '_source', 'settings.json'), 'utf8')) as { blocks: { rows?: SettingRow[] }[] }
+  JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'), 'utf8')) as { blocks: { rows?: SettingRow[] }[] }
 ).blocks.flatMap((block) => block.rows ?? [])
 
 function setting(id: string): number {
@@ -144,39 +151,26 @@ function setting(id: string): number {
 }
 
 const S_53 = setting('S-53')
-const S_87 = setting('S-87')
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const A = 'bbbbbbbb-0000-4000-8000-000000000001'
 const B = 'bbbbbbbb-0000-4000-8000-000000000002'
+const B_DEPTH = 2
 const C = 'bbbbbbbb-0000-4000-8000-000000000003'
 
-function taskOf(uid: number): Record<string, unknown> {
+function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid - 1,
     name: `Task${uid}`,
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }
 
@@ -194,42 +188,38 @@ function sceneOf(options: SceneOptions = {}): Document {
   ]
   const text = JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: rows.map((_one, index) => taskOf(index + 1)),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: options.minHeightOf?.[one.id] ?? null,
-      })),
-      taskGroupMembers: rows.map((one, index) => ({ taskUid: index + 1, taskGroupId: one.id })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(TEMPLATE.scheduleData.project)),
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: rows.map((one, index) => taskOf(index + 1, one.id)),
+      taskGroups: rows.map((one, index) => {
+        const minHeightPx = options.minHeightOf?.[one.id] ?? null
+        return {
+          id: one.id,
+          ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+          name: `Row${index + 1}`,
+          siblingIndex: index,
+          showMode: 'automatic',
+          ...(minHeightPx === null ? {} : { minHeightPx }),
+        }
+      }),
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      ...(options.displayScale === undefined ? {} : { displayScale: options.displayScale }),
-      scrollDate: '2026-04-01',
-      scrollTaskGroupId: A,
-      scrollTaskGroupFraction: 0,
-      zoomY: options.zoomY ?? 1,
-      levelZeroTreeState: 'auto',
+      ...(options.displayScale === undefined ? {} : { displayScaleRatio: options.displayScale }),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: A,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      verticalZoom: { ratio: options.zoomY ?? 1 },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   })
   const read = documentFromJson(text)
   if (!read.ok) throw new Error(`the case document is not GRS JSON: ${JSON.stringify(read.faults)}`)
@@ -246,7 +236,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ ctrl: false, shift: false, alt: false, meta: false, ...part })
+const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({ isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false, ...part })
 
 const pointerAt = (phase: 'down' | 'up', x: number, y: number, clickCount = 1): PointerInput => ({
   kind: 'pointer',
@@ -261,7 +251,7 @@ const pointerAt = (phase: 'down' | 'up', x: number, y: number, clickCount = 1): 
 const partOn = (part: string, entry: string | null, taskGroupId: string | null = null): ScreenPart =>
   ({ part, entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
 
-// see T-036
+// Spec: T-036
 function keyOfRow(id: string): KeyInput {
   const row = specTable('T-036').rows.find((one) => one.id === id)
   const spans = [...(row?.by['割当'] ?? '').matchAll(/`([^`]+)`/g)].map((one) => one[1]!)
@@ -270,16 +260,16 @@ function keyOfRow(id: string): KeyInput {
   return {
     kind: 'key',
     key: spans[spans.length - 1]!,
-    modifiers: { ctrl: held.has('Ctrl'), shift: held.has('Shift'), alt: held.has('Alt'), meta: false },
+    modifiers: { isCtrlPressed: held.has('Ctrl'), isShiftPressed: held.has('Shift'), isAltPressed: held.has('Alt'), isMetaPressed: false },
   }
 }
 
 const SK_19 = keyOfRow('SK-19')
 
-// see U-25
+// Spec: U-25
 const PROPERTIES_PANEL = bare(specTable('T-103').rows.find((one) => one.id === 'U-25')?.by['確定名（英）'] ?? '')
 
-// WHY: the same event raiser the cr-551 cases use on this fake.
+// Why: the same event raiser the cr-551 cases use on this fake.
 function raise(built: Stage, node: FakeElement, type: string, extra: Record<string, unknown> = {}): FakeEvent {
   const event = {
     type,
@@ -322,6 +312,7 @@ interface Bench {
   view(): ScreenView
   band(taskGroupId: string): number | null
   zoomY(): number
+  shownDepth(): number | undefined
 }
 
 function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
@@ -343,7 +334,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language })
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)
@@ -369,7 +360,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
         kind: 'wheel',
         x: area.x + area.width / 2,
         y: area.y + area.height / 2,
-        modifiers: MODS({ alt: true }),
+        modifiers: MODS({ isAltPressed: true }),
         notches,
         scrollPx: { x: 0, y: notches * 100 },
       }
@@ -382,7 +373,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
       aimed = null
       drain()
     },
-    // see MK-13
+    // Spec: MK-13
     openTaskGroup: (taskGroupId) => {
       const title = view().taskGroupPanel.titles.find((one) => one.taskGroupId === taskGroupId)
       if (title === undefined) throw new Error(`the task group title of ${taskGroupId} is not drawn`)
@@ -398,11 +389,12 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
     },
     view,
     band: (taskGroupId) => frame().layout.taskGroups.find((one) => one.taskGroupId === taskGroupId)?.height ?? null,
-    zoomY: () => loop.document().documentSettings.zoomY as number,
+    zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
+    shownDepth: () => loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth,
   }
 }
 
-// WHY: the notch sign of MK-4 is not in the manuscript; cr-577 proves -1 raises zoomY.
+// Why: the notch sign of MK-4 is not in the manuscript; cr-577 proves -1 raises zoomY.
 const IN = -1
 const OUT = 1
 
@@ -470,8 +462,8 @@ function settle(built: Bench, text: string): void {
   built.send(SK_19)
 }
 
-// see MH-2
-// WHY: a browser reflects `type` and flips `checked`, then fires change; the next frame reads the commit (IF-9).
+// Spec: MH-2
+// Why: a browser reflects `type` and flips `checked`, then fires change; the next frame reads the commit (IF-9).
 function tick(built: Bench, checked: boolean): void {
   const box = inputOf(built, MH_2)
   Object.assign(box, { type: box.getAttribute('type'), checked })
@@ -480,7 +472,7 @@ function tick(built: Bench, checked: boolean): void {
 }
 
 const minHeightIn = (document: Document, taskGroupId: string): unknown =>
-  (document.schedule.taskGroups.find((one) => one.id === taskGroupId) as unknown as Record<string, unknown>)['minHeightPx']
+  (document.scheduleData.taskGroups?.find((one) => one.id === taskGroupId) as unknown as Record<string, unknown>)['minHeightPx']
 
 function openedOn(options: SceneOptions, taskGroupId = A, language: DisplayLanguage = 'ja'): Bench {
   const built = bench(sceneOf(options), language)
@@ -514,6 +506,7 @@ describe(`T-338 MH-3 -- "${MH_3_SHOW}"`, () => {
     expect(drawnTexts(built, MH_3)).toContain(readoutOf(typed, 'ja'))
   })
 
+  // Spec: IMPS-17, IMPS-175
   it(`"${MH_2_CHECK}" "${MH_1_UNIT}" "${MH_3_SHOW}" -- the check line, the value line (input, then unit), the read-only line`, () => {
     const built = openedOn({})
     const rows = built.view().propertiesPanel?.fields.map((one) => one.row) ?? []
@@ -552,7 +545,7 @@ describe(`T-338 MH-4 -- "${MH_4_FOLLOW}"`, () => {
   })
 
   it(`"${MH_4_WHILE_EDITING}" "${MH_4_KEEP_INPUT}" -- a half-typed number stays, keeps the focus and the node`, () => {
-    const built = openedOn({ minHeightOf: { [A]: 1 } })
+    const built = openedOn({ minHeightOf: { [A]: 1 }, zoomY: S_53 * S_53 })
     const typed = String(Math.ceil(bandNow(built)) * 3)
     const input = typeInto(built, typed)
     const zoomBefore = built.zoomY()
@@ -595,19 +588,20 @@ describe(`T-338 MH-2 -- "${MH_2_EMPTY}"`, () => {
   it(`"${MH_2_CLEAR}" -- unticking writes null and empties the input`, () => {
     const built = openedOn({ minHeightOf: { [A]: Math.ceil(bandNow(openedOn({}))) * 2 } })
     tick(built, false)
-    expect(minHeightIn(built.loop.document(), A), MH_2_CLEAR).toBeNull()
+    expect(minHeightIn(built.loop.document(), A), MH_2_CLEAR).toBeUndefined()
     expect(inputOf(built).value, MH_2_CLEAR).toBe('')
   })
 
   it(`"${MH_2_NULL}" -- the exported GRS JSON carries minHeight null and no height key`, () => {
     const built = openedOn({ minHeightOf: { [A]: Math.ceil(bandNow(openedOn({}))) * 2 } })
     settle(built, '')
-    expect(minHeightIn(built.loop.document(), A), MH_2_NULL).toBeNull()
+    expect(minHeightIn(built.loop.document(), A), MH_2_NULL).toBeUndefined()
     expect(describedField(built, MH_2).controls[0]?.text, `${MH_2_NULL} -- チェックを外す`).toBe('false')
-    const written = (JSON.parse(jsonFromDocument(built.loop.document())) as { schedule: { taskGroups: Record<string, unknown>[] } })
-      .schedule.taskGroups
+    const written = (JSON.parse(jsonFromDocument(built.loop.document())) as { scheduleData: { taskGroups: Record<string, unknown>[] } })
+      .scheduleData.taskGroups
     const taskGroup = written.find((one) => one['id'] === A)
-    expect(taskGroup?.['minHeightPx']).toBeNull()
+    expect(taskGroup, 'premise: the task group is written').toBeDefined()
+    expect(Object.hasOwn(taskGroup ?? {}, 'minHeightPx')).toBe(false)
     expect(written.filter((one) => Object.hasOwn(one, 'height'))).toEqual([])
   })
 
@@ -641,6 +635,7 @@ describe(`FR-042 "${FR_042_WORDS}"`, () => {
     for (const language of LANGUAGES) expect(partWord('currentValue', language)).toContain(PX_SLOT)
   })
 
+  // Spec: IMPS-18, IMPS-191
   it.each(LANGUAGES)(`"${MH_1_UNIT}" -- the three names, the unit and the readout, %s`, (language) => {
     const built = openedOn({}, A, language)
     expect(describedField(built, MH_2).name).toBe(partWord('enable', language))
@@ -671,7 +666,7 @@ describe(`T-338 MH-6 -- "${MH_6_WORD_ONLY}"`, () => {
     expect(numberAt, 'premise: the readout is drawn while B is drawn').toBeDefined()
 
     zoomUntil(built, OUT, false)
-    expect(built.zoomY(), 'premise: FR-018 took B out below the depth-2 threshold').toBeLessThan(S_87)
+    expect(built.shownDepth(), 'premise: FR-018 took B out below depth 2').toBeLessThan(B_DEPTH)
     const hidden = partWord('currentlyHidden', language)
     expect(describedField(built, MH_3).readout, MH_6_WORD_ONLY).toBe(hidden)
     const texts = drawnTexts(built, MH_3)
@@ -693,7 +688,7 @@ describe(`T-338 MH-6 -- "${MH_6_WORD_ONLY}"`, () => {
 describe(`FR-042 "${FR_042_NOT_ZOOM_Y}" -- through the shell`, () => {
   it('Alt + wheel keeps the floored band and the stored minHeight as typed', () => {
     const typed = Math.ceil(bandNow(openedOn({}))) * 3
-    const built = bench(sceneOf({ minHeightOf: { [A]: typed } }))
+    const built = bench(sceneOf({ minHeightOf: { [A]: typed }, zoomY: S_53 * S_53 }))
     const before = bandNow(built)
     const zoomBefore = built.zoomY()
     built.wheel(OUT)

@@ -1,6 +1,6 @@
-// DFC-732 spec-only cases: T-263 IR-3 -- while a notice told for a refused import stands, every frame line of the record carries the T-220 row that refused it.
+// Contract tests: while a notice of a refused import stands, every frame line of the record carries the T-220 row that refused it.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -19,16 +19,16 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see IR-3
+// Spec: IR-3
 const IR_3_ROW_ID =
-  '出ている通知ごとに、その理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと（MUST）'
+  '`GRS` は、出ている通知ごとに、通知の理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと'
 const IR_3_READABLE =
-  '⚠️ 取り込みを拒んだ通知は 表 T-220 の行を運ぶ（`FR-076`、表 T-035 の `AG-9a`）—— 記録からも、検証のどの行で拒んだかが読める'
-// see T-233
+  '⚠️ インポートを拒んだ通知は 表 T-220 の行を運ぶ（`FR-076`、表 T-035 の `AG-9a`）—— 記録からも、検証のどの行で拒んだかが読める'
+// Spec: T-233
 const T_233_CARRIES_THE_ROW =
-  '⭐ ⇒ 取り込みの検証が拒んだとき、`NT-1` の通知が運ぶ理由は、拒んだ 表 T-220 の行の行 ID とすること（MUST）'
+  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -38,7 +38,7 @@ const rowOf = (table: string, id: string) => {
 
 type Json = Record<string, any>
 
-const TEMPLATE_TEXT = readFileSync(
+const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
@@ -50,21 +50,22 @@ function decoded(json: Json): Document {
   return read.document
 }
 
-// WHY: IV-23 (T-220) wants exactly one TaskVisual per Task, so a file that draws one Task twice is refused by that row.
-const REFUSING_ROW = 'IV-23'
-function fileRefusedByIv23(): Json {
+const REFUSING_ROW = 'IV-24'
+function fileRefusedByIv24(): Json {
   const json = templateJson()
-  const visuals = json['schedule']['taskVisuals'] as Json[]
-  const first = visuals[0]
-  if (first === undefined) throw new Error('premise: the template holds a task visual')
-  visuals.push(structuredClone(first))
+  const weekDay = (json['scheduleData']['calendars'] as Json[])[0]?.['weekDays']?.[1] as Json | undefined
+  if (weekDay === undefined) throw new Error('premise: the template holds a calendar week day')
+  weekDay['workingTimes'] = [
+    { fromTime: '09:00:00', toTime: '12:00:00' },
+    { fromTime: '11:00:00', toTime: '13:00:00' },
+  ]
   return json
 }
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
-// see SK-10
+// Spec: SK-10
 function openKey(): KeyInput {
   const cell = rowOf('T-036', 'SK-10').by['割当'] ?? ''
   const parts = [...(cell.split('／')[0] ?? '').matchAll(/`([^`]+)`/g)].map((span) => span[1] ?? '')
@@ -74,7 +75,7 @@ function openKey(): KeyInput {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -161,7 +162,7 @@ function bench(): Bench {
       return Promise.resolve({ ok: true })
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store, undefined, clipboard)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, decoded(templateJson()), SCREEN, wiring, store, undefined, clipboard)
   frames()
   return {
     loop,
@@ -177,7 +178,7 @@ function bench(): Bench {
       frames()
     },
     raiseStanding: (reason) => {
-      // WHY: the only public raise seam of the loop; the cast hands it a T-220 row, which its type does not name.
+      // Why: the only public raise seam of the loop; the cast hands it a T-220 row, which its type does not name.
       loop.raiseStartupNotice(reason as never)
       frames()
     },
@@ -251,20 +252,20 @@ describe(`T-263 IR-3 -- ${IR_3_ROW_ID}`, () => {
 })
 
 describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
-  it('premise: a file that breaks IV-23 is refused before the open chooser and the document is kept', async () => {
+  it('premise: a file that breaks IV-24 is refused before the open chooser and the document is kept', async () => {
     const one = bench()
     const before = one.loop.document()
     one.loop.receiveInput(openKey())
     one.frames()
     await settle()
-    one.handOver(JSON.stringify(fileRefusedByIv23()))
+    one.handOver(JSON.stringify(fileRefusedByIv24()))
     await settle()
     one.frames()
-    expect(JSON.stringify(one.views[one.views.length - 1]?.openModal ?? null), 'OP-5: FR-023 runs before OP-3').not.toContain('Open Chooser')
+    expect(JSON.stringify(one.views[one.views.length - 1]?.openModal ?? null), 'OP-5: FR-023 runs before OP-3').not.toContain('Open As Dialog')
     expect(one.loop.document()).toBe(before)
   })
 
-  // see DFC-732, T-233
+  // Spec: T-233
   it('DFC-732: a refused import leaves an NT-1 notice standing whose reason is the T-220 row, and the record names it', async () => {
     const one = bench()
     one.pressRecordEntrance()
@@ -272,7 +273,7 @@ describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
     one.loop.receiveInput(openKey())
     one.frames()
     await settle()
-    one.handOver(JSON.stringify(fileRefusedByIv23()))
+    one.handOver(JSON.stringify(fileRefusedByIv24()))
     await settle()
     one.frames()
     one.pressRecordEntrance()

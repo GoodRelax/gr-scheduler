@@ -1,24 +1,24 @@
 // CR-739 on the shipped build, from docs/spec only: inside S-426 of the top edge the window edge answers before the title bar, and a column heading cell outside the border band shows the finger.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, shownCursorAt } from './live-app'
 import { APP_HEADER, PANEL, REPORT, cellOf, boxOf, settle, stageWith, withReport, withSearch, type Box, type Stage } from './cr-721-stage'
 import { REQUIREMENTS, pressEntrance } from './cr-570-tree-state-stage'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { rowOf } from './sws-case'
 
 const GR_24_EDGE_FIRST =
-  '⭐ ただし、ウィンドウの縁（`GR-25`）を敷いた所では、本表の順によらず縁が本行より先に答える —— 上の辺の内側 `_assets/tbl-settings.md` の `S-426` の幅はタイトルバーの帯と重なるが、そこを引けば、ほかの辺と同じく大きさを変える'
+  '`GRS` は、ウィンドウの縁（`GR-25`）を敷いた所では、表 T-023d の順によらず、縁を `GR-24` より先に答えさせること。'
 const FR_106_TOP_OVER_TITLE =
-  '⭐ 上の辺と上の 2 つの角では、縁の内側がタイトルバーの帯（表 T-023d の `GR-24`）と重なる所でも、この形とすること（MUST） —— そこでは縁が答え、引けば大きさを変える（同表の `GR-24` の ⭐）。'
+  '`GRS` は、上の辺と上の 2 つの角では、縁の内側がタイトルバーの帯（表 T-023d の `GR-24`）と重なる所でも、`IMPS-1638` の形にすること。'
 const FR_106_EDGES =
-  'ウィンドウの縁の掴み代（表 T-023d の `GR-25`）では、左と右の辺は 表 T-269 の `PK-12`、上と下の辺は `PK-13`、左上と右下の角は `PK-14`、右上と左下の角は `PK-15` とすること（MUST）'
+  '`GRS` は、ウィンドウの縁の掴み代（表 T-023d の `GR-25`）では、左と右の辺を 表 T-269 の `PK-12`、上と下の辺を `PK-13`、左上と右下の角を `PK-14`、右上と左下の角を `PK-15` にすること'
 const FR_106_HEADER_FINGER =
-  '⭐ その帯の外で、見出しのセルが `IC-122` として答える所（見出しの語・`IC-122`・その間と左右と上下の詰め —— `FR-151` の 表 T-330 の `SV-7`）では、表 T-269 の `PK-7` とすること（MUST）'
-const SV_7_SHAPE = '⭐ そう答える所（帯の外の、見出しの語・`IC-122`・その間と左右と上下の詰め）のポインタの形は `FR-106` が持つ（表 T-269 の `PK-7`）。'
-const SV_7_CHECKBOX = '[表示] の列の見出しには `IC-122` を置かず、見出しのチェックボックスだけを置く'
-const WB_8_FOLLOWS = '握っているあいだ、ウィンドウをポインタに追従させること（MUST）'
-const WB_9_FOLLOWS = '縁と角（表 T-023d の `GR-25`）を握っているあいだ、ウィンドウの大きさをポインタに追従させること（MUST）'
+  '`GRS` は、`GR-28` の帯の外で、見出しのセルが `IC-122` として答える所（見出しの語・`IC-122`・語と `IC-122` の間と左右と上下の詰め —— `FR-151` の 表 T-330 の `SV-7`）では、表 T-269 の `PK-7` にすること'
+const SV_7_SHAPE = '答える所のポインターの形は `FR-106` が持つ（表 T-269 の `PK-7`）。'
+const SV_7_CHECKBOX = '`GRS` は、[表示] の列の見出しに、`IC-122` を置かずに、見出しのチェックボックスだけを置くこと'
+const WB_8_FOLLOWS = '握っている間、`GRS` は、ウィンドウをポインターに追従させること。'
+const WB_9_FOLLOWS = '縁と角（表 T-023d の `GR-25`）のどれかを握っている間、`GRS` は、ウィンドウの大きさをポインターに追従させること。'
 
 const T_103 = specTable('T-103')
 const RESOURCE_LIST = `[data-role="${bare(rowOf(T_103, 'U-49').cells[0] ?? '')}"]`
@@ -55,8 +55,8 @@ async function withResourceList(browser: Browser): Promise<Stage> {
 }
 
 const WINDOWS: readonly Win[] = [
-  { name: 'Search Panel', selector: PANEL, open: (browser) => withSearch(browser) },
-  { name: 'Delay Diagnostics Report', selector: REPORT, open: (browser) => withReport(browser) },
+  { name: 'Search Window', selector: PANEL, open: (browser) => withSearch(browser) },
+  { name: 'Delay Diagnosis Report', selector: REPORT, open: (browser) => withReport(browser) },
   { name: 'Resource List', selector: RESOURCE_LIST, open: withResourceList },
 ]
 
@@ -85,7 +85,7 @@ test.describe('CR-739 the manuscript these cases are driven by', () => {
   })
   test('T-330 SV-7 points at FR-106 for the shape and leaves the SQ-10 checkbox to answer', () => {
     const say = cellOf('T-330', 'SV-7', '定め')
-    expect(say).toContain(SV_7_SHAPE)
+    expect(REQUIREMENTS).toContain(SV_7_SHAPE)
     expect(say).toContain(SV_7_CHECKBOX)
   })
   test('T-335 WB-8 and WB-9 follow the pointer, and S-426 / S-465 are px values', () => {
@@ -99,19 +99,12 @@ test.describe('CR-739 the manuscript these cases are driven by', () => {
 /** @purity non-pure */
 async function frame(page: Page): Promise<void> {
   await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
-  await page.waitForTimeout(60)
 }
 
 /** @purity non-pure */
 async function shapeHere(page: Page, x: number, y: number): Promise<string> {
   await frame(page)
-  return page.evaluate(
-    (at: Point) => {
-      const hit = document.elementFromPoint(at.x, at.y)
-      return hit === null ? '(nothing)' : getComputedStyle(hit).cursor
-    },
-    { x, y },
-  )
+  return shownCursorAt(page, { x, y })
 }
 
 /** @purity non-pure */
@@ -120,12 +113,12 @@ async function shapeAt(page: Page, x: number, y: number): Promise<string> {
   return shapeHere(page, x, y)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function shapeMarked(page: Page): Promise<boolean> {
   return page.evaluate(() => document.querySelector('[data-pointer-shape-shown]') !== null)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function windowBox(page: Page, win: Win): Promise<Box> {
   const box = await boxOf(page, win.selector)
   if (box === null) throw new Error(`premise: ${win.name} is on the screen`)
@@ -138,8 +131,8 @@ interface TitleRow {
   readonly middle: number
 }
 
-// WHY: the title row is the row that carries IC-52 and holds no table row (SV-1); read it from the page the way a person sees it.
-/** @purity semi-pure-b */
+// Why: the title row is the row that carries IC-52 and holds no table row (SV-1); read it from the page the way a person sees it.
+/** @purity semi-pure-mutable */
 async function titleRowOf(page: Page, win: Win): Promise<TitleRow> {
   const row = await page.evaluate(
     (asked: { window: string; close: string }) => {
@@ -159,8 +152,8 @@ async function titleRowOf(page: Page, win: Win): Promise<TitleRow> {
   return row
 }
 
-// WHY: x positions along the top where neither the edge rows nor the title row's middle lie under an entrance (IF-9: an entrance answers first), nearest the middle first.
-/** @purity semi-pure-b */
+// Why: x positions along the top where neither the edge rows nor the title row's middle lie under an entrance (IF-9: an entrance answers first), nearest the middle first.
+/** @purity semi-pure-mutable */
 async function freeColumns(page: Page, win: Win, title: TitleRow): Promise<readonly number[]> {
   const box = await windowBox(page, win)
   return page.evaluate(
@@ -187,12 +180,12 @@ async function dragFrom(page: Page, from: Point, by: Point): Promise<void> {
   await page.mouse.down()
   await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: 4 })
   await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 4 })
-  await page.waitForTimeout(200)
+  await frame(page)
   await page.mouse.up()
   await settle(page)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function roomAbove(page: Page, win: Win): Promise<number> {
   const header = await boxOf(page, APP_HEADER)
   const box = await windowBox(page, win)
@@ -205,6 +198,7 @@ for (const win of WINDOWS) {
   test.describe(`CR-739 ${win.name}: the window edge over the title bar`, () => {
     test.setTimeout(240_000)
 
+    // Spec: IMPS-1639
     test(`GR-24 / GR-25 / PK-13..PK-15: inside S-426 of the top edge the shapes are the resize shapes, and below it the title bar is not`, async () => {
       const stage = await win.open(need())
       try {
@@ -256,7 +250,7 @@ for (const win of WINDOWS) {
           },
           { box, edge: EDGE },
         )
-        // WHY: IF-9 lets an entrance answer first; when IC-52 covers the whole inner corner, the outer corner (cr-737) is all that remains to point at
+        // Why: IF-9 lets an entrance answer first; when IC-52 covers the whole inner corner, the outer corner (cr-737) is all that remains to point at
         test.skip(points.length === 0, 'IC-52 covers every point of the inner top right corner')
         const at = points[0] as Point
         expect(await shapeAt(page, at.x, at.y), 'top right corner, inside, off the entrance').toBe('nesw-resize')
@@ -298,7 +292,7 @@ for (const win of WINDOWS) {
           expect(near(after.y, from.y - up), `grabbed ${String(inside)}px inside: the top follows the pointer`).toBeLessThanOrEqual(TOLERANCE_PX)
           expect(near(after.x, from.x), `grabbed ${String(inside)}px inside: the window does not move sideways`).toBeLessThanOrEqual(TOLERANCE_PX)
           expect(near(after.width, from.width), `grabbed ${String(inside)}px inside: the width stays`).toBeLessThanOrEqual(TOLERANCE_PX)
-          // WHY: put the top back so the next grab starts from the same box
+          // Why: put the top back so the next grab starts from the same box
           await dragFrom(page, { x, y: after.y + inside }, { x: 0, y: up })
         }
         const back = await windowBox(page, win)
@@ -376,6 +370,7 @@ for (const win of WINDOWS) {
   test.describe(`CR-739 ${win.name}: the heading cell outside the border band`, () => {
     test.setTimeout(240_000)
 
+    // Spec: IMPS-1635
     test(`FR-106 / SV-7 / PK-7: the word, IC-122, the gap between and the side padding show the finger; the band stays col-resize`, async () => {
       const stage = await win.open(need())
       try {
@@ -398,7 +393,7 @@ for (const win of WINDOWS) {
             if (x < low || x > high) continue
             expect(await shapeAt(page, x, y), `${cell.column}: ${what}`).toBe('pointer')
           }
-          // WHY: a border that lies against the window's right edge is the window edge's (GR-25), and cr-737 holds the band cases
+          // Why: a border that lies against the window's right edge is the window edge's (GR-25), and cr-737 holds the band cases
           if (cell.hasRightBorder && cell.box.right + BAND + EDGE + 2 < box.right) {
             for (const offset of [-Math.round(BAND / 2), 0, Math.round(BAND / 2)]) {
               expect(await shapeAt(page, cell.box.right + offset, y), `${cell.column}: the band at ${String(offset)}px stays the border's`).toBe('col-resize')
@@ -422,10 +417,10 @@ interface Cell {
   readonly hasRightBorder: boolean
 }
 
-// WHY: SQ-10, DT-8 and RQ-1 hold a fixed width and have no right border (SV-18, RW-9, RO-9)
+// Why: SQ-10, DT-8 and RQ-1 hold a fixed width and have no right border (SV-18, RW-9, RO-9)
 const NO_BORDER = new Set(['SQ-10', 'DT-8', 'RQ-1'])
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function anatomyOf(page: Page, window: string): Promise<readonly Cell[]> {
   const raw = await page.evaluate(
     (asked: { window: string; filter: string }) => {

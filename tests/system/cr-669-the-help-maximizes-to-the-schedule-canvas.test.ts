@@ -1,33 +1,37 @@
 // CR-669 on the shipped build: the help maximizes, moves and widens only within the Schedule Canvas, and brackets its added words.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { afterPaint, settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_036_MAXIMIZED =
-  'ヘルプを最大化したときに占める範囲は、`Schedule Canvas`（`_assets/tbl-glossary.md` の `U-32`）の全体とする（MUST）'
-const WB_8_FOLLOWS = 'タイトルバーの帯（表 T-023d の `GR-24`）を握っているあいだ、ウィンドウをポインタに追従させること（MUST）'
-const WB_8_RANGE = 'ウィンドウを、ウィンドウごとの範囲（`WB-3` と同じ）の外へ出してはならない（MUST NOT）'
-const WB_9_FOLLOWS = '縁と角（表 T-023d の `GR-25`）を握っているあいだ、ウィンドウの大きさをポインタに追従させること（MUST）'
-const WB_9_RANGE = 'ウィンドウごとの範囲の外へ広げてはならない（MUST NOT）'
-const FR_036_BRACKETS = '⭐ `IC-54` の項目に添える語は、丸括弧で囲むこと（MUST）'
-const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '⭐ 押下は、その点で最も手前に描かれた UI パーツが受けること（MUST）'
+  '`GRS` は、ヘルプを最大化したときに占める範囲を、`Schedule Canvas`（`_assets/tbl-glossary.md` の `U-32`）の全体とすること'
+const WB_8_FOLLOWS = '利用者がタイトルバーの帯（表 T-023d の `GR-24`）を握っている間、`GRS` は、ウィンドウをポインターに追従させること'
+const WB_8_RANGE = '`GRS` は、ウィンドウを、ウィンドウごとの範囲（`WB-3` と同じ）の中に留めること'
+const WB_9_FOLLOWS = '利用者が縁と角（表 T-023d の `GR-25`）のどれかを握っている間、`GRS` は、ウィンドウの大きさをポインターに追従させること'
+const WB_9_RANGE = '`GRS` は、ウィンドウの大きさを、ウィンドウごとの範囲の中に留めること'
+// Spec: IMPS-1156
+const FR_036_BRACKETS = '`GRS` は、`IC-54` の項目に添える語を丸括弧で囲むこと。'
+const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '`GRS` は、押下を、押下の点で最も手前に描いた UI パーツに受けさせること'
 const FR_036_ONE_SCREEN =
-  'ない環境の両方で、ヘルプの言語が日本語でも英語でも、開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を 1 画面に収め、縦にも横にもスクロールを要さないこと（MUST）'
+  '`GRS` は、基準環境（表 T-025 の `MC-6`）と、表 T-025 の `MC-11` の環境の両方で、ヘルプの言語が日本語でも英語でも、開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を、縦にも横にもスクロールを要さずに 1 画面に収めること'
+// Spec: IMPS-1166
 const S_203_FITS_BOTH =
-  '⭐ 収めるためにヘルプの字を小さくしてよい —— `_assets/tbl-settings.md` の 表 T-206 の `S-203` は、上の 2 つの環境で日英の両方が収まる値とすること（MUST）'
-// WHY: plain sentences the cases below lean on; no marker of their own.
-const WB_3_RANGE = 'ヘルプ・検索パネル・遅延診断レポートの窓・担当リストのウィンドウのどれも `Schedule Canvas`（`U-32`）の全体'
+  '`GRS` は、`IMPS-1165` を満たすためにヘルプの字を小さくしてもよい。⚠️ `_assets/tbl-settings.md` の 表 T-206 の `S-203` は、`IMPS-1165` の 2 つの環境で日英の両方が収まる値である。'
+// Why: plain sentences the cases below lean on; no marker of their own.
+const WB_3_RANGE = 'ヘルプ・検索ウィンドウ・遅延診断レポートの窓・担当リストのウィンドウのどれも `Schedule Canvas`（`U-32`）の全体'
 const FR_036_HEADER_STAYS = 'ヘルプを実物の横へ寄せて見比べるあいだも、`App Header` の入口は隠れない'
 const FR_036_ONE_SPACE = '項目の説明は名の語と添える語を半角の空白 1 つで繋ぐ'
-const FR_036_IN_THE_DICTIONARY = '括弧は辞書の語の中に持ち、描き手は足さない'
+const FR_036_IN_THE_DICTIONARY = '⚠️ `FR-038` の辞書は、丸括弧を語の中に持つ。`GRS` は、描くときに丸括弧を足さないこと。'
 const FR_036_LOW_SCREEN = '⚠️ 後者の環境の閲覧環境の窓は、CSS で約 1280 × 627 である'
 const FR_038_HELP_LANGUAGE_ONLY = '画面の言語だけを替え、ヘルプの言語を替えない'
 
@@ -49,21 +53,21 @@ const CLOSE = iconOf('IC-52')
 type Language = 'ja' | 'en'
 type Words = Readonly<Record<Language, string>>
 
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly icons: readonly { readonly rowId: string; readonly label: Words }[]
-  readonly helpNotes: readonly { readonly rowId: string; readonly text: Words }[]
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  readonly icons: readonly { readonly specTableRowId: string; readonly label: Words }[]
+  readonly helpNotes: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
-const labelOf = (rowId: string, language: Language): string => {
-  const found = WORDS.icons.find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no label for ${rowId}`)
+const labelOf = (specTableRowId: string, language: Language): string => {
+  const found = WORDS.icons.find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no label for ${specTableRowId}`)
   return found.label[language]
 }
 
-// see FR-036
+// Spec: FR-036
 const LOW_SCREEN = { width: 1280, height: 627 }
-// WHY: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
+// Why: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
 const EDGE = 1.5
-// WHY: far enough past every edge of the range at the low screen that only the range can stop the box.
+// Why: far enough past every edge of the range at the low screen that only the range can stop the box.
 const FAR = 400
 
 interface Box {
@@ -108,7 +112,7 @@ async function openApp(size: { width: number; height: number }): Promise<{ page:
   }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function boxOf(page: Page, selector: string): Promise<Box | null> {
   return page.evaluate((wanted: string) => {
     const found = document.querySelector(wanted)
@@ -119,15 +123,15 @@ async function boxOf(page: Page, selector: string): Promise<Box | null> {
   }, selector)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function helpBox(page: Page): Promise<Box> {
   const box = await boxOf(page, HELP)
   if (box === null) throw new Error(`${HELP} is not on the screen`)
   return box
 }
 
-// see U-32
-/** @purity semi-pure-b */
+// Spec: U-32
+/** @purity semi-pure-mutable */
 async function scheduleCanvasBox(page: Page): Promise<Box> {
   const header = await boxOf(page, HEADER)
   if (header === null) throw new Error(`${HEADER} is not on the screen`)
@@ -136,8 +140,8 @@ async function scheduleCanvasBox(page: Page): Promise<Box> {
   return { left: 0, top: header.bottom, right: view.width, bottom: view.height }
 }
 
-// see T-337
-/** @purity semi-pure-b */
+// Spec: T-337
+/** @purity semi-pure-mutable */
 async function frontPointOf(page: Page, selector: string): Promise<Point | null> {
   return page.evaluate((wanted: string) => {
     const one = document.querySelector(wanted)
@@ -163,19 +167,18 @@ async function press(page: Page, selector: string): Promise<void> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(300)
+  await afterPaint(page)
 }
 
 /** @purity non-pure */
 async function openHelp(page: Page): Promise<Box> {
   await press(page, `${HEADER} [data-icon="${OPEN_HELP}"]`)
   await expect.poll(async () => (await boxOf(page, HELP)) !== null, { message: `${OPEN_HELP} opens ${HELP}` }).toBe(true)
-  await page.waitForTimeout(300)
-  return helpBox(page)
+  return settledReading(page, () => helpBox(page))
 }
 
-// see GR-24
-/** @purity semi-pure-b */
+// Spec: GR-24
+/** @purity semi-pure-mutable */
 async function titleBandPoint(page: Page): Promise<Point> {
   const at = await page.evaluate(
     (asked: { help: string; close: string }) => {
@@ -202,7 +205,7 @@ async function dragBy(page: Page, from: Point, by: Point): Promise<void> {
   await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: 4 })
   await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 4 })
   await page.mouse.up()
-  await page.waitForTimeout(300)
+  await settledReading(page, () => helpBox(page))
 }
 
 test.describe('CR-669 the manuscript these cases are driven by', () => {
@@ -230,6 +233,7 @@ test.describe('CR-669 the manuscript these cases are driven by', () => {
 })
 
 test.describe('CR-669 FR-036 / WB-3 -- the maximized help', () => {
+  // Spec: IMPS-1161
   test(`FR-036 (MUST): ${FR_036_MAXIMIZED}`, async () => {
     test.setTimeout(180_000)
     const app = await openApp(LOW_SCREEN)
@@ -271,7 +275,7 @@ test.describe('CR-669 FR-036 / WB-3 -- the maximized help', () => {
       }
       expect(hidden, `${T_337_THE_FRONT_ONE_TAKES_THE_PRESS}: App Header entrances under the maximized help`).toEqual([])
 
-      // STEP: T-336 HN-6 -- the screen language entrance is pressed through; the help keeps its language and its box
+      // Step: T-336 HN-6 -- the screen language entrance is pressed through; the help keeps its language and its box
       const before = await helpBox(page)
       const helpLanguage = await page.evaluate((help: string) => document.querySelector(help)?.getAttribute('data-language') ?? '', HELP)
       const screenLanguage = await page.evaluate(() => document.documentElement.lang)
@@ -305,7 +309,7 @@ test.describe('CR-669 T-335 WB-8 / WB-9 -- moving and resizing stop at the Sched
       expect(near(moved.left, canvas.left), `${WB_8_RANGE}: left ${said(moved)} stops at ${canvas.left}`).toBe(true)
       expect(near(moved.bottom - moved.top, opened.bottom - opened.top), 'WB-8 moves, it does not resize').toBe(true)
 
-      // STEP: the other way -- far down and right, the help stops at the window's bottom and right
+      // Step: the other way -- far down and right, the help stops at the window's bottom and right
       await dragBy(page, await titleBandPoint(page), { x: FAR * 2, y: FAR * 2 })
       const back = await helpBox(page)
       expect(back.bottom, `${WB_8_RANGE}: bottom ${said(back)}`).toBeLessThanOrEqual(canvas.bottom + EDGE)
@@ -324,14 +328,14 @@ test.describe('CR-669 T-335 WB-8 / WB-9 -- moving and resizing stop at the Sched
       const opened = await openHelp(page)
       const canvas = await scheduleCanvasBox(page)
 
-      // STEP: GR-25 -- the top edge, a little outside the box, in the middle of its width
+      // Step: GR-25 -- the top edge, a little outside the box, in the middle of its width
       await dragBy(page, { x: (opened.left + opened.right) / 2, y: opened.top - 2 }, { x: 0, y: -FAR })
       const taller = await helpBox(page)
       expect(taller.top, `${WB_9_FOLLOWS}: the top edge rose ${said(taller)} vs ${said(opened)}`).toBeLessThan(opened.top - EDGE)
       expect(near(taller.top, canvas.top), `${WB_9_RANGE}: top ${said(taller)} stops at the App Header's bottom ${canvas.top}`).toBe(true)
       expect(near(taller.bottom, opened.bottom), 'WB-9: the opposite edge stays').toBe(true)
 
-      // STEP: GR-25 -- the right edge, half way down
+      // Step: GR-25 -- the right edge, half way down
       await dragBy(page, { x: taller.right - 1, y: (taller.top + taller.bottom) / 2 }, { x: FAR, y: 0 })
       const wider = await helpBox(page)
       expect(wider.right, `${WB_9_FOLLOWS}: the right edge moved ${said(wider)} vs ${said(taller)}`).toBeGreaterThan(taller.right + EDGE)
@@ -344,8 +348,8 @@ test.describe('CR-669 T-335 WB-8 / WB-9 -- moving and resizing stop at the Sched
   })
 })
 
-// see FR-036
-/** @purity semi-pure-b */
+// Spec: FR-036
+/** @purity semi-pure-mutable */
 async function readItemsAndScroll(page: Page): Promise<{
   language: string
   items: Readonly<Record<string, string>>
@@ -361,13 +365,13 @@ async function readItemsAndScroll(page: Page): Promise<{
       const items: Record<string, string> = {}
       for (const row of asked.rows) {
         const item = modal.querySelector(`[data-row="${row}"]`)
-        // WHY: the item's text spans are the description then the assignment; the description is the first non-empty one.
+        // Why: the item's text spans are the description then the assignment; the description is the first non-empty one.
         const spans = item === null ? [] : [...item.querySelectorAll('span')].map((one) => one.textContent ?? '').filter((t) => t.trim() !== '')
         items[row] = spans[0] ?? ''
       }
       return { language: modal.getAttribute('data-language') ?? '', items, scrollHeight: body.scrollHeight, clientHeight: body.clientHeight }
     },
-    { help: HELP, rows: WORDS.helpNotes.map((one) => one.rowId) },
+    { help: HELP, rows: WORDS.helpNotes.map((one) => one.specTableRowId) },
   )
   if (read === null) throw new Error(`${HELP} draws no body with columns`)
   return read
@@ -384,8 +388,8 @@ test.describe('CR-669 FR-036 brackets and S-203 at 1280 x 627 -- the help opened
     readings.push(await readItemsAndScroll(app.page))
     await press(app.page, `${HELP} [data-icon="${HELP_LANGUAGE}"]`)
     await expect.poll(async () => (await readItemsAndScroll(app?.page as Page)).language).not.toBe(readings[0]?.language)
-    await app.page.waitForTimeout(300)
-    readings.push(await readItemsAndScroll(app.page))
+    const page = app.page
+    readings.push(await settledReading(page, () => readItemsAndScroll(page)))
   })
 
   test.afterAll(async () => {
@@ -394,15 +398,15 @@ test.describe('CR-669 FR-036 brackets and S-203 at 1280 x 627 -- the help opened
 
   test('premise: the help was read in ja and in en, and the dictionary names IC-54 alone for added words', () => {
     expect(readings.map((one) => one.language).sort()).toEqual(['en', 'ja'])
-    expect(WORDS.helpNotes.map((one) => one.rowId).sort()).toEqual(['IC-54'])
+    expect(WORDS.helpNotes.map((one) => one.specTableRowId).sort()).toEqual(['IC-54'])
   })
 
   test(`FR-036 (MUST): ${FR_036_BRACKETS} -- the dictionary words start with "(" and end with ")"`, () => {
     for (const note of WORDS.helpNotes) {
       for (const language of ['ja', 'en'] as const) {
         const text = note.text[language]
-        expect(text.startsWith('('), `${note.rowId} ${language}: ${JSON.stringify(text)}`).toBe(true)
-        expect(text.endsWith(')'), `${note.rowId} ${language}: ${JSON.stringify(text)}`).toBe(true)
+        expect(text.startsWith('('), `${note.specTableRowId} ${language}: ${JSON.stringify(text)}`).toBe(true)
+        expect(text.endsWith(')'), `${note.specTableRowId} ${language}: ${JSON.stringify(text)}`).toBe(true)
       }
     }
   })
@@ -411,8 +415,8 @@ test.describe('CR-669 FR-036 brackets and S-203 at 1280 x 627 -- the help opened
     for (const reading of readings) {
       const language = reading.language as Language
       for (const note of WORDS.helpNotes) {
-        const expected = `${labelOf(note.rowId, language)} ${note.text[language]}`
-        expect(reading.items[note.rowId]?.trim(), `${note.rowId} in ${language}: ${FR_036_ONE_SPACE}`).toBe(expected)
+        const expected = `${labelOf(note.specTableRowId, language)} ${note.text[language]}`
+        expect(reading.items[note.specTableRowId]?.trim(), `${note.specTableRowId} in ${language}: ${FR_036_ONE_SPACE}`).toBe(expected)
       }
     }
   })

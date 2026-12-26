@@ -1,6 +1,6 @@
 // CR-797 spec-only contract: the diagnosis is made again only on IC-107 (window closed) and IC-168 (FR-130); a marker pressed or pulled drops its own DG-1..DG-3 mark until then (PE-8); issued fix rows leave the proposals (RW-16).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -27,23 +27,23 @@ import { FINISH_OF, FS, START_OF, documentOf, type TaskSpec } from './cr-731-sta
 import { agentApiOf, windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
-const FR_130_NEVER_BY_ITSELF = '⛔ 診断を出しているあいだに文書が変わっても、診断を自分からやり直してはならない（MUST NOT） —— マーカーと一覧は、診断した時の結果のまま残す。'
-const FR_130_ONLY_WHEN_ASKED = 'やり直すのは、`IC-107`（窓を閉じたあと）と `IC-168` を押したときと、AI が `Agent API` の `AM-31`（`runDelayDiagnostics`）を呼んだときだけである。'
-const FR_130_IC_168 = '窓の `IC-168`（`RW-3`）を押したら、窓を開いたまま、いまの文書で診断をやり直し、その結果をマーカーと一覧に出すこと（MUST）。'
+const FR_130_NEVER_BY_ITSELF = '診断を出している間、文書が変わったとき、`GRS` は、診断を自分からやり直さないこと（マーカーと一覧は、`IMPS-560` の `Task` のほかは、診断した時の結果のまま残る）。'
+const FR_130_ONLY_WHEN_ASKED = '`GRS` は、診断を、`IC-107`（窓を閉じたあと）と `IC-168` を押したときと、AI が `Agent API` の `AM-31`（`runDelayDiagnosis`）を呼んだときだけにやり直すこと。'
+const FR_130_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直すこと。窓の `IC-168` を押したとき、`GRS` は、やり直した結果をマーカーと一覧に出すこと。'
 const FR_130_OPERATED_DROPS =
-  'ただし、進捗マーカーを押して状態を巡らせたか、引いて実績の終了を動かした `Task`（表 T-270 の `PE-8`・`PE-10`）は、次に診断するまで `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の印を描かず、普段の状態の印で描くこと（MUST）。'
-const FR_130_JUMP_KEEPS = '窓が開いていて行へ送るだけの押下（`FR-134` の 表 T-346 の `RW-19`）は状態を変えないので、印を外さない。'
-const FR_130_ONLY_END = '診断の表示を終えるのは、`IC-40`（`FR-049`）を押したときである（`RW-1`）。'
-const PE_8_DROPS = '⚠️ 押して巡らせても引いても、そのタスクの `DG-1` 〜 `DG-3` の印は次の診断まで外れる（`FR-130`）'
+  '`GRS` は、進捗ステータスマークを押して状態を巡らせたか、引いて実績の終了を動かした `Task`（表 T-270 の `PE-8`・`PE-10`）を、次に診断するまで、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の印に代えて普段の状態の印で描くこと。'
+const FR_130_JUMP_KEEPS = '窓が開いている間、マーカーを押して行へ送るだけのとき（`FR-134` の 表 T-346 の `RW-19`）、`GRS` は、診断の印を外さないこと。'
+const FR_130_ONLY_END = '`GRS` は、`IC-40`（`FR-049`）を押したときにだけ、診断の表示を終えること（`RW-1`）。'
+const PE_8_DROPS = '押して巡らせても引いても、`GRS` は、マーカーのタスクの `DG-1` 〜 `DG-3` の印を次の診断まで外すこと（`FR-130`）。'
 const RW_16_ISSUED_LEAVE =
-  '⭐ 束を発行しても診断はやり直さない（`FR-130`）ので、発行した行は、次に診断するまで修正案の表から外すこと（MUST） —— 修正の記録の表にだけ載り、同じ直しを二度発行できない。'
-const RW_16_UNDO_BRINGS_BACK = '束を取り消せば修正案の表に戻る（利用者が定めた）。'
-const RW_3_ORDER = '左から、`IC-168`（再診断 —— 語の入口、語は `_assets/tbl-settings.md` の 表 T-206 の `S-623` の太さ、`RW-1`）・`IC-140`（`[.md]`）・`IC-108`（クリップボードへコピーする）・入力欄。'
-const RW_3_EVERY_TABLE = '`IC-168` は 3 つの表（`RW-11`）のどれを出しているときも置く。'
+  'バッチを発行したとき、`GRS` は、発行した行を、次に診断するまで修正案の表から外すこと。'
+const RW_16_UNDO_BRINGS_BACK = 'バッチを元に戻したとき、`GRS` は、バッチの行を修正案の表に戻すこと（利用者が定めた）。'
+const RW_3_ORDER = '`GRS` は、タイトルバーの下の 1 行に、左から、`IC-168`（再診断 —— 語の入口、語は `_assets/tbl-settings.md` の 表 T-206 の `S-623` の太さ、`RW-1`）・`IC-140`（`[.md]`）・`IC-108`（クリップボードへコピーする）・入力欄を置くこと。'
+const RW_3_EVERY_TABLE = '`GRS` は、`IC-168` を 3 つの表（`RW-11`）のどれを出しているときも置くこと。'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const PUBLISHED = readFileSync(join(SPEC, '_source', 'published-entries.json'), 'utf8')
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const PUBLISHED = readRepoFile(join(SPEC, '_source', 'published-entries.json'), 'utf8')
 const cellOf = (table: string, id: string, heading: string): string =>
   unbroken(specTable(table).rows.find((one) => one.id === id)?.by[heading] ?? '')
 
@@ -69,9 +69,9 @@ describe('CR-797 -- the clauses this file is driven by', () => {
   })
 })
 
-// see T-315
-// WHY: SELF depends on itself (DG-1); LATE is not started after its start (DG-2); PARENT is its ancestor (DG-3); PLAIN and OTHER have no state.
-// WHY: SELF starts before the status date; a task not begun that starts after it is never drawn with DG-1 or DG-2 (FR-133).
+// Spec: T-315
+// Why: SELF depends on itself (DG-1); LATE is not started after its start (DG-2); PARENT is its ancestor (DG-3); PLAIN and OTHER have no state.
+// Why: SELF starts before the status date; a task not begun that starts after it is never drawn with DG-1 or DG-2 (FR-133).
 const SELF = 40
 const PARENT = 20
 const LATE = 21
@@ -85,7 +85,7 @@ const span = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   ...extra,
 })
 
-// WHY: the canvas starts before April, so every marker stands on the chart and clear of the report window below it.
+// Why: the canvas starts before April, so every marker stands on the chart and clear of the report window below it.
 function seeded(): Document {
   const made = documentOf(
     [
@@ -97,7 +97,9 @@ function seeded(): Document {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  return { ...made, documentSettings: { ...made.documentSettings, scrollDate: '2027-03-29T00:00:00' } } as Document
+  const topEdgeTaskGroupId = made.scheduleData.taskGroups?.[0]?.id ?? ''
+  const scrollPosition = { type: 'fixed', leftEdgeDay: '2027-03-29', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: 0 } as const
+  return { ...made, documentSettings: { ...made.documentSettings, scrollPosition } } as Document
 }
 
 const diagnosed = async (): Promise<WindowStage> => {
@@ -130,7 +132,7 @@ async function pullMarker(stage: WindowStage, uid: number, dx: number): Promise<
   await stage.key(pointerOf('up', x + dx, y) as never)
 }
 
-const taskText = (stage: WindowStage, uid: number): string => JSON.stringify(stage.loop.document().schedule.tasks.find((one) => one.uid === uid))
+const taskText = (stage: WindowStage, uid: number): string => JSON.stringify(stage.loop.document().scheduleData.tasks?.find((one) => one.uid === uid))
 
 interface ReportSeen {
   readonly shown: string
@@ -143,6 +145,7 @@ const currentUids = (stage: WindowStage): readonly number[] =>
   (reportOf(stage)?.rows ?? []).flatMap((row) => (row.isCurrent === true && row.target?.kind === 'task' ? [row.target.taskUid ?? -1] : []))
 
 describe('FR-130 (a) -- an edit that touches no marker rebuilds nothing', () => {
+  // Spec: IMPS-557
   it('moving other tasks through the Agent API leaves the DG marks and the report rows as diagnosed', async () => {
     const stage = await diagnosed()
     expect([SELF, LATE, PARENT].map((uid) => symbolOf(stage, uid)), 'premise').toEqual(['DG-1', 'DG-2', 'DG-3'])
@@ -150,15 +153,15 @@ describe('FR-130 (a) -- an edit that touches no marker rebuilds nothing', () => 
     expect(rowsBefore, 'premise: PLAIN has no row').not.toContain(PLAIN)
     const lateBefore = taskText(stage, LATE)
     const api = agentApiOf(stage)
-    // WHY: moving LATE ahead of the status date would remove DG-2, and moving PLAIN behind it would add one, were the diagnosis made again.
+    // Why: moving LATE ahead of the status date would remove DG-2, and moving PLAIN behind it would add one, were the diagnosis made again.
     const moved = api.applyCommands({
       expectedStamp: api.readStamp(),
       commands: [
-        { kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') },
-        { kind: 'setTaskPlanDates', taskUid: PLAIN, start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09') },
+        { type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } },
+        { type: 'editTask', taskUid: PLAIN, set: { start: START_OF('2027-04-05'), finish: FINISH_OF('2027-04-09') } },
       ] as never,
     })
-    expect(moved.ok, 'premise: the write is accepted').toBe(true)
+    expect(moved.isAccepted, 'premise: the write is accepted').toBe(true)
     expect(taskText(stage, LATE), 'premise: LATE was moved').not.toBe(lateBefore)
     await stage.key(pointerOf('move', 5, 5) as never)
     expect([SELF, LATE, PARENT].map((uid) => symbolOf(stage, uid)), 'the marks stay as diagnosed').toEqual(['DG-1', 'DG-2', 'DG-3'])
@@ -174,9 +177,9 @@ describe('FR-130 (a) -- an edit that touches no marker rebuilds nothing', () => 
     const api = agentApiOf(stage)
     const moved = api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') }] as never,
+      commands: [{ type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } }] as never,
     })
-    expect(moved.ok, 'premise: the write is accepted').toBe(true)
+    expect(moved.isAccepted, 'premise: the write is accepted').toBe(true)
     await stage.key(pointerOf('move', 5, 5) as never)
     expect([SELF, LATE, PARENT].map((uid) => symbolOf(stage, uid))).toEqual(['DG-1', 'DG-2', 'DG-3'])
   })
@@ -214,6 +217,7 @@ describe('FR-130 / PE-8 (b) -- window closed: a pressed marker drops its own DG 
 })
 
 describe('FR-130 / RW-19 / PE-8 (c) -- window open: the jump keeps the mark, the cycling press drops it', () => {
+  // Spec: IMPS-561
   it('the first press jumps to the row (mark stays); the next press on the marked row cycles and drops the mark', async () => {
     const stage = await diagnosed()
     const before = taskText(stage, LATE)
@@ -258,12 +262,13 @@ describe('FR-130 / PE-8 / PE-10 (d) -- pulling a DG marker drops the mark too', 
   })
 })
 
-// WHY: the entry of the window is found by its data-icon; the weight is the inline style of the drawn button (S-623).
+// Why: the entry of the window is found by its data-icon; the weight is the inline style of the drawn button (S-623).
 const entryOf = (stage: WindowStage, icon: string): FakeElement | null =>
   selfAndDescendants(stage.window() ?? stage.built.root()).find((one) => one.getAttribute('data-icon') === icon) ?? null
 const weightOf = (element: FakeElement | null): string => (element?.getAttribute('style') ?? '').replace(/\s+/g, '')
 
 describe('FR-130 / RW-3 (e) -- IC-168 makes the diagnosis again with the window kept open', () => {
+  // Spec: IMPS-555
   it('IC-168 alone brings back the mark that a press dropped, and the window is open all the while', async () => {
     const stage = await diagnosed()
     await stage.press('IC-107')
@@ -287,7 +292,7 @@ describe('FR-130 / RW-3 (e) -- IC-168 makes the diagnosis again with the window 
     const api = agentApiOf(stage)
     api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind: 'setTaskPlanDates', taskUid: LATE, start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') }] as never,
+      commands: [{ type: 'editTask', taskUid: LATE, set: { start: START_OF('2027-06-01'), finish: FINISH_OF('2027-06-02') } }] as never,
     })
     expect(symbolOf(stage, LATE), 'premise: nothing is made again by itself').toBe('DG-2')
     await stage.press('IC-168')
@@ -370,7 +375,7 @@ describe(`RW-16 (g) -- ${RW_16_ISSUED_LEAVE}`, () => {
 })
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
-const MODS = { ctrl: false, shift: false, alt: false, meta: false }
+const MODS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PRESS_AT = { kind: 'pointer', phase: 'down', button: 'left', x: 200, y: 120, modifiers: MODS, clickCount: 1 }
 const releaseAt = (x: number, y: number): HumanInput => ({ ...PRESS_AT, phase: 'up', x, y }) as unknown as HumanInput
 const release = (): HumanInput => releaseAt(200, 120)
@@ -393,13 +398,13 @@ interface Report {
 }
 
 function contextOf(taskUid: number, report: Report | null | undefined, marks: readonly number[] = [A, B], grab = 'GA-18'): InputContext {
-  const settings = DOCUMENT.documentSettings
-  const regions = regionsFromScreen(ENV, settings)
-  const layout = layoutFromSchedule(DOCUMENT.schedule, settings, regions)
+  const settings = DOCUMENT.documentSettings ?? {}
+  const regions = regionsFromScreen(ENV, settings, 0)
+  const layout = layoutFromSchedule(DOCUMENT.scheduleData, settings, regions)
   return {
     document: DOCUMENT,
     layout,
-    geometry: geometryFromLayout(DOCUMENT.schedule, settings, layout, regions, emptySelection(), null),
+    geometry: geometryFromLayout(DOCUMENT.scheduleData, settings, layout, regions, emptySelection(), null),
     regions,
     screen: emptyScreenSession.screen,
     selection: emptySelection(),

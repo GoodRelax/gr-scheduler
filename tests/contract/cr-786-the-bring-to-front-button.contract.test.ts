@@ -38,7 +38,7 @@ const COMMAND_KIND = '命令'
 const LANGUAGES: readonly Language[] = ['ja', 'en']
 const BRING_TO_FRONT_EN = 'Bring to Front'
 
-// WHY: the box to bring forward stands first, so pressing the button has something to move.
+// Why: the box to bring forward stands first, so pressing the button has something to move.
 const document = (): Document =>
   documentWith(
     [commentRow({ id: COMMENT_ID }), commentRow({ id: OTHER_COMMENT_ID })],
@@ -58,6 +58,7 @@ const pressControlOf = (field: PropertyField): PropertyControl => {
 
 const indexOf = (panel: PropertiesPanel, row: string): number => rowsOf(panel).indexOf(row)
 
+// Spec: T-016, PR-48, PR-49, FR-019, PR-21, PR-50, FR-006
 describe('CR-786 premise -- T-016 holds PR-48 and PR-49 as command rows with the dictionary word', () => {
   it('FR-019 holds the clause these cases quote', () => {
     expect(REQUIREMENTS).toContain(FR_019_FRONT)
@@ -71,9 +72,10 @@ describe('CR-786 premise -- T-016 holds PR-48 and PR-49 as command rows with the
     expect(bare(t016(row)['対象'] ?? '')).toBe(target)
   })
 
-  it('T-016 prints PR-48 right after PR-21 and PR-50 (PR-48 note: right below the text and font size fields)', () => {
-    expect(T_016_ORDER.indexOf(PR_48)).toBe(T_016_ORDER.indexOf(PR_21) + 2)
-    expect(T_016_ORDER.indexOf(PR_48)).toBe(T_016_ORDER.indexOf('PR-50') + 1)
+  it('T-016 prints PR-48 right after PR-21, PR-50, PR-53 and PR-54 (PR-48 note, BGQA34 Q10: the hyperlink rows are content, above the look)', () => {
+    expect(T_016_ORDER.indexOf(PR_48)).toBe(T_016_ORDER.indexOf(PR_21) + 4)
+    expect(T_016_ORDER.indexOf(PR_48)).toBe(T_016_ORDER.indexOf('PR-54') + 1)
+    expect(T_016_ORDER.indexOf('PR-53')).toBe(T_016_ORDER.indexOf('PR-50') + 1)
   })
 
   it('T-016 prints PR-49 first among the HighlightBox rows (FR-006: the look rows close the rows of a target)', () => {
@@ -85,6 +87,7 @@ describe('CR-786 premise -- T-016 holds PR-48 and PR-49 as command rows with the
   })
 })
 
+// Spec: T-016, PR-48, PR-49
 describe('T-016 -- the table order is the printed order of the panel', () => {
   it('a selected comment box shows PR-48 right after the row the table prints before it', () => {
     const before = tableNeighbourOf(PR_48, COMMENT_BOX, -1) as string
@@ -115,6 +118,7 @@ describe('T-016 -- the table order is the printed order of the panel', () => {
   })
 })
 
+// Spec: FR-038, PR-48, PR-49
 describe('FR-038 -- the button shows the dictionary word of its row in the screen language', () => {
   it.each(LANGUAGES)('PR-48 in %s: one press entrance whose word is the display-words entry', (language) => {
     const field = fieldOf(panelOf(document(), COMMENT_ITEM, language), PR_48)
@@ -127,15 +131,16 @@ describe('FR-038 -- the button shows the dictionary word of its row in the scree
   })
 })
 
+// Spec: PR-48, PR-49, CM-100, CM-101
 describe(`PR-48 / PR-49 -- ${FR_019_FRONT}`, () => {
   it('pressing PR-48 makes exactly CM-100 for the selected comment box', () => {
     const field = fieldOf(panelOf(document(), COMMENT_ITEM, 'ja'), PR_48)
-    expect(commandsOf(document(), pressOf(field, pressControlOf(field)))).toEqual([{ kind: CM_100, commentBoxId: COMMENT_ID }])
+    expect(commandsOf(document(), pressOf(field, pressControlOf(field)))).toEqual([{ type: CM_100, commentBoxId: COMMENT_ID }])
   })
 
   it('pressing PR-49 makes exactly CM-101 for the selected highlight box', () => {
     const field = fieldOf(panelOf(document(), HIGHLIGHT_ITEM, 'ja'), PR_49)
-    expect(commandsOf(document(), pressOf(field, pressControlOf(field)))).toEqual([{ kind: CM_101, highlightBoxId: HIGHLIGHT_ID }])
+    expect(commandsOf(document(), pressOf(field, pressControlOf(field)))).toEqual([{ type: CM_101, highlightBoxId: HIGHLIGHT_ID }])
   })
 
   it('the command PR-48 makes, run by editDocument, moves the comment box to the end', () => {

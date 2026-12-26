@@ -44,14 +44,14 @@ const rowText = (table: string, id: string): string => unbroken(rowOf(table, id)
 const englishName = (id: string): string => bare(rowOf('T-103', id).by['確定名（英）'] ?? '')
 
 const NT_3_COUNT = '対象の**件数**を添えること'
-const NT_5_TELL_APART = '**`NT-1`（受け付けないとき）と見分けがつく形にすること（MUST）**'
-const NT_7_WORD_BUTTONS = '**答えの入口は、図形ではなく語のボタンとすること（MUST）**'
-const NT_7_BOLD_INITIAL = '**頭の 1 文字（`Y` と `N`）を太字にすること（MUST）**'
-const NT_7_NAMES = '消えるもの・解かれるものがあるときは、**その名前を挙げること（MUST）**'
-const NT_8_DISMISS = '**人がその場で消せること（MUST）**'
-const NT_8_NOT_ON_NT_7 = '**`NT-7` の確認に置いてはならない（MUST NOT）**'
-const NT_9_ONE_LINE = '通知が示すものと `NT-8` の入口を、1 行に並べること（MUST）'
-const NT_9_NO_CAP = '**固定の幅や、画面に対する割合で頭打ちにしてはならない（MUST NOT）**'
+const NT_5_TELL_APART = '`GRS` は、その面を、`NT-1`（受け付けないとき）と見分けがつく形にすること'
+const NT_7_WORD_BUTTONS = '`GRS` は、答えの入口を、図形ではなく語のボタンとすること。'
+const NT_7_BOLD_INITIAL = '`GRS` は、答えの入口の頭の 1 文字（`Y` と `N`）を太字にすること'
+const NT_7_NAMES = '消えるもの・解かれるものがあるとき、`GRS` は、その名前を挙げること'
+const NT_8_DISMISS = '`GRS` は、告げた通知を人がその場で消す入口を、その通知に置くこと'
+const NT_8_NOT_ON_NT_7 = '`GRS` は、`NT-7` の確認に、通知を消す入口を置かないこと'
+const NT_9_ONE_LINE = '`GRS` は、通知が示すものと `NT-8` の入口を、1 行に並べること。'
+const NT_9_NO_CAP = '`GRS` は、通知ボックスの幅を中身に合わせて変えること —— 固定の幅や、画面に対する割合で頭打ちにすると'
 
 const NOTIFICATION_AREA = englishName('U-57')
 const CONFIRMATION = englishName('U-55')
@@ -61,6 +61,8 @@ const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 const notice = (over: Partial<Notice> = {}): Notice => ({
   manner: 'NT-1',
   mannerText: 'Not accepted',
+  mark: '⛔',
+  markName: 'Failed',
   text: 'The finish is before the start',
   nextSteps: ['Move the finish after the start'],
   affectedCount: 3,
@@ -73,6 +75,8 @@ const notice = (over: Partial<Notice> = {}): Notice => ({
 const CONFIRMATION_VIEW: Confirmation = {
   manner: 'NT-7',
   mannerText: 'Confirm',
+  mark: '❓',
+  markName: 'Confirmation',
   question: 'Delete these task groups?',
   text: 'Delete these task groups?',
   items: [
@@ -80,8 +84,8 @@ const CONFIRMATION_VIEW: Confirmation = {
     { name: 'Task group beta', isShownOnAnotherTaskGroup: true },
   ],
   answers: [
-    { answer: 'yes', text: 'Yes' },
-    { answer: 'no', text: 'No' },
+    { answer: 'yes', text: 'Yes', isKeyAnswered: true },
+    { answer: 'no', text: 'No', isKeyAnswered: true },
   ],
   shownOnAnotherTaskGroupMark: '*',
 }
@@ -89,7 +93,7 @@ const CONFIRMATION_VIEW: Confirmation = {
 function viewWith(notices: readonly Notice[], confirmation: Confirmation | null): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
@@ -129,6 +133,7 @@ function noticeBoxes(built: Stage): FakeElement[] {
 const buttonsIn = (node: FakeElement): FakeElement[] =>
   descendants(node).filter((one) => one.tagName === 'BUTTON')
 
+// Spec: NT-3, NT-5, NT-7, NT-8, NT-9, T-037
 describe('CR-439 notices and confirmation -- the clauses still stand', () => {
   it('NT-3, NT-5, NT-7, NT-8 and NT-9 still say what these cases test', () => {
     expect(rowText('T-037', 'NT-3')).toContain(NT_3_COUNT)
@@ -143,6 +148,7 @@ describe('CR-439 notices and confirmation -- the clauses still stand', () => {
   })
 })
 
+// Spec: U-57, NT-3, NT-8, NT-9, NT-5, NT-1
 describe('notices (U-57)', () => {
   it('one notice in the description, one box on the screen, carrying its text and next step', () => {
     const { built } = drawn([notice()])
@@ -183,7 +189,7 @@ describe('notices (U-57)', () => {
     expect(button.parentNode).toBe(box)
   })
 
-  // WHY: it.fails -- the code draws this notice exactly like a refusal; the mismatch goes to the ledger.
+  // Why: it.fails -- the code draws this notice exactly like a refusal; the mismatch goes to the ledger.
   it.fails('NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a refusal', () => {
     const { built } = drawn([
       notice({ manner: 'NT-1', mannerText: 'Not accepted', dismissKey: 'a' }),
@@ -198,6 +204,7 @@ describe('notices (U-57)', () => {
   })
 })
 
+// Spec: U-55, NT-7, NT-8
 describe('the Confirmation (U-55) -- NT-7', () => {
   it('NT-7 答えの入口は、図形ではなく語のボタンとすること -- two word buttons, no glyph, each answering its answer', () => {
     const { built, surface } = drawn([], CONFIRMATION_VIEW)

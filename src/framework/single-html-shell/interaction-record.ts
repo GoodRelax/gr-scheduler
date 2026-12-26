@@ -1,4 +1,4 @@
-// SingleHtmlShell frame loop -- keeps the interaction record (FR-102) within S-207 and hands it to the clipboard.
+// File: SingleHtmlShell frame loop: keeps the interaction record (FR-102) within S-207 and hands it to the clipboard.
 // @unit      UF-160  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -7,44 +7,52 @@ import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { HumanInput } from '../../adapter/input-command-translator/input-command-translator'
 import { writeClipboard } from '../../adapter/clipboard-gateway/clipboard-gateway'
+import type { FrameLoopHands } from './frame-loop'
+import { readMonotonicMs } from './clock-readers'
 import {
   dualCursorFollowingIn,
   isQuestionAskedIn,
+  isRecordingInteractionsIn,
   panelShowingIn,
-  readMonotonicMs,
   standingNoticesIn,
-  type FrameLoopHands,
-} from './frame-loop'
+} from './screen-session-queries'
 
-// see FR-102, IR-1, IR-2, IR-3
-// TRAP: the dash the record already writes for an empty value; IR-2's third value of S-99h is none.
+// Trap: the dash the record already writes for an empty value; IR-2's third value of S-99h is none.
 const UNREAD_IN_RECORD = '-'
 
 const PANEL_NOT_SHOWN_IN_RECORD = 'none'
 
-// see IR-1
-// TRAP: single-html-shell.ts answers this when the focus is on no field and no entrance.
+const HAND_OUT_FAILED = { type: 'interactionRecordHandOutFailed' } as const
+
+// Trap: single-html-shell.ts answers this when the focus is on no field and no entrance.
 export const FOCUS_ON_DOCUMENT_BODY = 'body'
 
-// see T-280
-// WHY: paletteDisplayStateMachine.hidden has no child, so a hidden palette is never minimized.
+// Why: paletteDisplayStateMachine.hidden has no child, so a hidden palette is never minimized.
 /** @purity pure */
 function paletteMinimizedForRecordOf(session: ScreenSession): boolean {
-  const palette = session.screen.paletteDisplayState
+  const palette = session.screen.currentPaletteDisplayState
   return palette.kind === 'shown' && palette.child.kind === 'minimized'
 }
 
-/** @purity pure */
-export function isRecordingInteractionsIn(session: ScreenSession): boolean {
-  return session.interactionRecord.interactionRecordingState.kind === 'recordingInteractions'
-}
-
-export type InteractionRecordHands = Pick<FrameLoopHands, 'readSession' | 'readEnvironment' | 'screen' | 'clipboard'>
+export type InteractionRecordHands = Pick<FrameLoopHands, 'readSession' | 'readEnvironment' | 'screen' | 'clipboard' | 'sendFromFlow'>
 
 export interface InteractionRecorder {
   appendRecordedLine(what: string, detail: string): void
   beginInteractionRecord(): void
   handInteractionRecordToClipboard(): void
+}
+
+// Spec: IMPS-824
+/** @purity pure */
+function interactionRecordTextOf(recordedLines: readonly string[], offered: number, dropped: number): string {
+  const head = [
+    'GRS interaction record (FR-102) -- no document contents are recorded',
+    `lines: ${recordedLines.length} kept of ${offered} offered, ` +
+      `${dropped} dropped from the oldest end ` +
+      `(cap ${NOT_STORED_INTERACTION_RECORD_LIMITS['S-207']}, S-207)`,
+    'seq\tms\twhat\tdetail',
+  ]
+  return [...head, ...recordedLines].join('\n')
 }
 
 /** @purity non-pure */
@@ -54,6 +62,7 @@ export function interactionRecorderOf(hands: InteractionRecordHands): Interactio
   let interactionRecordBeganAt = 0
   let interactionRecordOffered = 0
 
+  // Spec: IMPS-824
   /** @purity non-pure */
   function appendRecordedLine(what: string, detail: string): void {
     interactionRecordOffered += 1
@@ -65,38 +74,29 @@ export function interactionRecorderOf(hands: InteractionRecordHands): Interactio
     }
   }
 
-  /** @purity semi-pure-b */
-  function interactionRecordText(): string {
-    const head = [
-      'GRS interaction record (FR-102) -- no document contents are recorded',
-      `lines: ${recordedLines.length} kept of ${interactionRecordOffered} offered, ` +
-        `${interactionRecordDropped} dropped from the oldest end ` +
-        `(cap ${NOT_STORED_INTERACTION_RECORD_LIMITS['S-207']}, S-207)`,
-      'seq\tms\twhat\tdetail',
-    ]
-    return [...head, ...recordedLines].join('\n')
-  }
-
-  // see IC-76, FR-102
+  // Spec: IMPS-821
   /** @purity non-pure */
   function beginInteractionRecord(): void {
-    recordedLines.length = 0
-    interactionRecordDropped = 0
-    interactionRecordOffered = 0
+    forgetRecordedLines()
     interactionRecordBeganAt = readMonotonicMs()
     recordLine(hands, recorder, 'record', 'started entrance=IC-76')
   }
 
+  // Spec: IMPS-821, IMPS-822, T-295
   /** @purity non-pure */
   function handInteractionRecordToClipboard(): void {
     appendRecordedLine('record', 'stopped entrance=IC-76')
-    const text = interactionRecordText()
+    const text = interactionRecordTextOf(recordedLines, interactionRecordOffered, interactionRecordDropped)
+    const seam = hands.clipboard
+    if (seam === undefined) return hands.sendFromFlow(HAND_OUT_FAILED)
+    void writeClipboard(seam, { kind: 'record', text }).then((writing) => (writing.ok ? forgetRecordedLines() : hands.sendFromFlow(HAND_OUT_FAILED)))
+  }
+
+  /** @purity non-pure */
+  function forgetRecordedLines(): void {
     recordedLines.length = 0
     interactionRecordDropped = 0
     interactionRecordOffered = 0
-    const seam = hands.clipboard
-    if (seam === undefined) return
-    void writeClipboard(seam, { kind: 'record', text })
   }
 
   const recorder: InteractionRecorder = {
@@ -107,7 +107,7 @@ export function interactionRecorderOf(hands: InteractionRecordHands): Interactio
   return recorder
 }
 
-// see FR-102, S-207
+// Spec: FR-102, S-207
 /** @purity non-pure */
 export function recordLine(
   hands: InteractionRecordHands,
@@ -122,19 +122,20 @@ export function recordLine(
 /** @purity pure */
 function recordedModifiers(modifiers: HumanInput['modifiers']): string {
   const held =
-    (modifiers.ctrl ? 'C' : '') +
-    (modifiers.shift ? 'S' : '') +
-    (modifiers.alt ? 'A' : '') +
-    (modifiers.meta ? 'M' : '')
+    (modifiers.isCtrlPressed ? 'C' : '') +
+    (modifiers.isShiftPressed ? 'S' : '') +
+    (modifiers.isAltPressed ? 'A' : '') +
+    (modifiers.isMetaPressed ? 'M' : '')
   return held === '' ? '-' : held
 }
 
-// TRAP: a one-character key is typed text; recording it puts document contents in the record.
+// Trap: a one-character key is typed text; recording it puts document contents in the record.
 /** @purity pure */
 function recordedKey(key: string): string {
   return key.length <= 1 ? '#' : key
 }
 
+// Spec: IMPS-823
 /** @purity non-pure */
 export function recordHappening(
   hands: InteractionRecordHands,
@@ -161,9 +162,9 @@ export function recordHappening(
   recordLine(hands, recorder, 'in.key', `key=${recordedKey(input.key)} ${mods}`)
 }
 
-// see FR-102, IF-1
-// WHY: svg is the picture beneath and the marquee overlay joined, so a held marquee still counts (CR-736).
-// TRAP: SVG names are camelCase (clipPath); a lower-case-only pattern drops them from IR-4's census (DFC-2710).
+// Spec: FR-102, IF-1, IR-2, IMPS-823, IR-4
+// Why: svg is the picture beneath and the marquee overlay joined, so a held marquee still counts (CR-736).
+// Trap: SVG names are camelCase (clipPath); a lower-case-only pattern drops them from IR-4's census (DFC-2710).
 /** @purity non-pure */
 export function recordFrame(
   hands: InteractionRecordHands,
@@ -188,7 +189,7 @@ export function recordFrame(
       `taskGroups=${drawnLayout.taskGroups.length} bars=${drawnLayout.placements.length} ` +
       `svgBytes=${svg.length} ${census} follow=${dualCursorFollowingIn(session) ?? '-'} ` +
       `minimized=${paletteMinimizedForRecordOf(session)} ` +
-      `glyphList=${session.screen.milestoneListDisplayState.kind === 'open'} ` +
+      `glyphList=${session.screen.currentMilestoneListDisplayState.kind === 'open'} ` +
       `notices=${standingNoticesIn(session).length} asking=${isQuestionAskedIn(session)} ` +
       `focus=${hands.screen?.readFocusPosition?.() ?? UNREAD_IN_RECORD} ` +
       `panel=${panelShowingIn(session) ?? PANEL_NOT_SHOWN_IN_RECORD} ` +
@@ -196,8 +197,8 @@ export function recordFrame(
   )
 }
 
-// see IR-3
-/** @purity semi-pure-b */
+// Spec: IR-3, IR-2
+/** @purity semi-pure-mutable */
 function recordedNoticeReasons(hands: InteractionRecordHands): string {
   const standing = standingNoticesIn(hands.readSession())
   if (standing.length === 0) return UNREAD_IN_RECORD
@@ -208,7 +209,7 @@ function recordedNoticeReasons(hands: InteractionRecordHands): string {
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_INTERACTION_RECORD_LIMITS: {
   readonly 'S-207': number
 } = {

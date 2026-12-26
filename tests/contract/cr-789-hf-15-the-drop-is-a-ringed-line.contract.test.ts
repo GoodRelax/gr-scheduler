@@ -16,33 +16,34 @@ import { numberIn, rowOf } from '../unit/cr-541-stage'
 import { REQUIREMENTS, S_213, boxesOf, documentOf, landingAt, under } from './cr-772-stage'
 
 const S_620 = numberIn(rowOf('T-206', 'S-620').by['既定'] ?? '')
-const LINE_ROLE = 'Task Group Drop Line'
-const COPY_ROLE = 'Task Group Grab Copy'
+const LINE_ROLE = 'Drop Line'
+const COPY_ROLE = 'Drag Copy'
 const POINTER = { x: 250, y: 180 }
 
+// Spec: HF-6, HF-15, S-620
 describe('CR-789 -- the manuscript these cases are driven by', () => {
   it.each([
-    '⭐ **差し込み線は、選んだ隙間の境目（上下 2 つのタスクグループのあいだ）に立てること（MUST）**',
-    '⭐ **差し込み線の左端に丸を立てること（MUST）** —— 丸の中心は線の左端（選んだ段の字下げの位置）とし',
-    '⭐ 丸は中の抜けた輪とし、外径は 表 T-206 の `S-620`、輪の太さは線と同じ `S-213`、中はパネルの地（表 T-236 の `S-150`）とすること（MUST）。',
-    '破線の段でも、輪は実線で描く。',
-    '立てること（MUST）** —— ⛔ ポインタの高さに付いて行かせてはならない（MUST NOT）',
-    'どこに落ちるかが 1 行単位で読めなくなる。⭐ **差し込み線の左端に丸を立てること（MUST）',
-    '⭐ 折りたたまれたタスクグループの中へ落とすときも、その行の真下の隙間に、1 段深い字下げから線を引いて示す。',
-    '⛔ **落ち先を示すために、タスクグループを枠で囲んではならない（MUST NOT）**',
-    '線と丸の色は 表 T-236 の `S-151`、太さは 表 T-206 の `S-213` とすること（MUST）。',
-    '⭐ **差し込み線と名前の写しは、パネルの行と操作子より前に描くこと（MUST）**',
-    '⛔ **運んでいるあいだ、ポインタが動いただけでパネルの行を描き直してはならない（MUST NOT）** —— 描き直すのは差し込み線と写しだけとする。',
-    '⭐ **運んでいるあいだ、どの行にも操作子（`HF-6`）とその地を描かないこと（MUST）**',
-    'ピン止めしているタスクグループの `IC-60` の常時の印（`HF-6`）は残す。',
-    '離すか `Esc` でやめれば、`HF-6` のとおりに戻る。',
+    '`GRS` は、差し込み線を、選んだ隙間の境目（上下 2 つのタスクグループのあいだ）に立てること。',
+    '`GRS` は、差し込み線の左端に丸を立てること。`GRS` は、丸の中心を線の左端（選んだ段の字下げの位置）に置くこと。',
+    '`GRS` は、丸を中の抜けた輪とし、外径を 表 T-206 の `S-620`、輪の太さを線と同じ `S-213`、中をパネルの地（表 T-236 の `S-150`）とすること。',
+    '差し込み線を破線で描く段でも、`GRS` は、輪を実線で描くこと。',
+    '`GRS` は、差し込み線をポインターの高さに付いて行かせないこと。',
+    'ポインターの高さに付いて行かせると、どこに落ちるかが 1 行単位で読めなくなる。',
+    '折りたたまれたタスクグループの中へ落とす間、`GRS` は、折りたたまれたタスクグループの行の真下の隙間に、1 段深い字下げから線を引いて示すこと。',
+    '`GRS` は、落ち先を示すために、タスクグループを枠で囲まないこと。',
+    '`GRS` は、差し込み線と丸の色を 表 T-236 の `S-151`、太さを 表 T-206 の `S-213` とすること。',
+    '`GRS` は、差し込み線と名前のコピーを、パネルの行とボタンより前に描くこと。',
+    'タスクグループを運んでいる間、`GRS` は、ポインターが動いただけでパネルの行を描き直さないこと。タスクグループを運んでいる間、`GRS` は、差し込み線とコピーだけを描き直すこと。',
+    'タスクグループを運んでいる間、`GRS` は、どの行にも `Task Group Buttons`（`HF-6`）とボタンの地を描かないこと。',
+    'タスクグループを運んでいる間も、`GRS` は、ピン止めしているタスクグループの `IC-60` の常時の印（`HF-6`）を残すこと。',
+    '離すか `Esc` でやめたとき、`GRS` は、`Task Group Buttons` を `HF-6` のとおりに戻すこと。',
   ])('HF-15 still says it, word for word: %s', (text) => {
     expect(REQUIREMENTS).toContain(text)
   })
 
   it('HF-6 ends by pointing at HF-15 for the carried case', () => {
     expect(REQUIREMENTS).toContain(
-      '⛔ **タスクグループを運んでいるあいだ（`HF-15`）は、ポインタが乗っていても操作子とその地を描かないこと（MUST）** —— 規則と理由は `HF-15` が持つ。',
+      'タスクグループを運んでいる間（`HF-15`）、`GRS` は、ポインターが乗っていてもボタンと地を描かないこと（規則と理由は `HF-15` が持つ）。',
     )
   })
 
@@ -85,7 +86,7 @@ function panelFor(heldId: string | null, landing: Landing, pinned: readonly stri
     taskGroupBoxes: boxesOf({ pinned }),
     taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
   } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
 const px = (style: string, property: string): number => {
@@ -113,7 +114,7 @@ function draw(panel: TaskGroupPanel): Drawn {
 const roleIn = (root: FakeElement, role: string): FakeElement[] => descendants(root).filter((one) => one.getAttribute('data-role') === role)
 const ringsIn = (root: FakeElement): FakeElement[] => descendants(root).filter((one) => one.hasAttribute('data-drop-ring'))
 
-// WHY: the ring may state its border as a shorthand or as border-width; the outer size is the box the eye sees.
+// Why: the ring may state its border as a shorthand or as border-width; the outer size is the box the eye sees.
 function ringGeometry(ring: FakeElement): { outer: number; stroke: number; centerX: number; centerY: number } {
   const style = styleOf(ring)
   const shorthand = /(?:^|;)\s*border:\s*(-?[\d.]+)px/.exec(style)
@@ -125,6 +126,7 @@ function ringGeometry(ring: FakeElement): { outer: number; stroke: number; cente
   return { outer, stroke, centerX: px(style, 'left') + outer / 2, centerY: px(style, 'top') + outer / 2 }
 }
 
+// Spec: HF-15, S-620, S-213, S-151, S-150
 describe('HF-15 -- the ring at the left end of the drop line', () => {
   const landing = landingAt('B', 2, under('A2a'))
   const panel = panelFor('B', landing)
@@ -193,6 +195,7 @@ describe('HF-15 -- the ring at the left end of the drop line', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- no task group is framed to show the drop', () => {
   const scenes: readonly [string, Landing][] = [
     ['an open parent (B1 under B)', landingAt('A2', 1, under('B'))],
@@ -221,6 +224,7 @@ describe('HF-15 -- no task group is framed to show the drop', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the line and the copy are drawn into the cue layer, not into the rows', () => {
   const landing = landingAt('B', 2, under('A2a'))
 

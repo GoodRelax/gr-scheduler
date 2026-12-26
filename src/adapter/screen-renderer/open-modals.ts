@@ -1,17 +1,18 @@
-// Fills the open surface of the screen description.
+// File: ScreenRenderer: Fills the open surface of the screen description.
 // @unit      UF-66   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
 import {
   NOTICE_DISPLAY_OF_REASON,
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
   CommandItem,
+  DifferenceReviewLine,
   DisplayLanguage,
+  ExportChooser,
   HelpEntry,
   HelpLink,
   HelpModal,
@@ -19,38 +20,36 @@ import type {
   ExportFormatChoice,
   IconId,
   ImportReportLine,
-  LinkedWords,
   OpenChooser,
   OpenModal,
+  OpenSurface,
+  ConfirmationAnswer,
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, reasonNextStepLink, reasonSurfaceWords } from './notices'
+import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, type HeadMarked } from './notices'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
-import { HOLIDAY_SETTINGS_SURFACE, holidaySettingsOf } from './holiday-settings'
 import iconRoster from './icon-roster.json'
 import exportFormats from './export-formats.json'
 import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 import license from './license.json'
 
-const HELP_MODAL = 'Help Modal'
+const HELP_MODAL = 'Help Window'
 
 const ICON_TABLE = 'T-109'
 
-// see WB-4
 const MAXIMIZE_ICON: IconId = 'IC-130'
 const RESTORE_ICON: IconId = 'IC-131'
 
-const EXPORT_CHOOSER = 'Export Chooser'
+const EXPORT_CHOOSER = 'Save As Dialog'
 
-const OPEN_CHOOSER = 'Open Chooser'
+const OPEN_CHOOSER = 'Open As Dialog'
 
 const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
 
-// see FR-035, OP-16, PI-37
 export const UNTITLED_DOCUMENT_TITLE = 'Untitled'
 
 const OPEN_CHOOSER_WORDS_BY_PART = new Map(displayWords.openChooser.map((entry) => [entry.part, entry]))
@@ -58,6 +57,10 @@ const OPEN_CHOOSER_WORDS_BY_PART = new Map(displayWords.openChooser.map((entry) 
 const DIFFERENCE_REVIEW_WORDS_BY_PART = new Map(displayWords.differenceReview.map((entry) => [entry.part, entry]))
 
 const SEPARATE_NOTE_PART = 'separateNote'
+
+const ORIGIN_MATCH_NOTE_PART = 'originMatchNote'
+
+const ORIGIN_MATCH_NAME_SLOT = '{name}'
 
 const HELP_LEGAL_WORDS_BY_PART = new Map(displayWords.helpLegal.map((entry) => [entry.part, entry]))
 
@@ -67,47 +70,33 @@ const WATERMARK_UNLOCK = 'Watermark Unlock'
 
 const DIFFERENCE_REVIEW = 'Difference Review'
 
+const RELAY_CONNECTION_DIALOG = 'GRS Relay Connection Dialog'
+
+const RELAY_CONNECTION_WORDS_BY_PART = new Map(displayWords.relayConnectionDialog.map((entry) => [entry.part, entry]))
+
+// Why: the two buttons answer as a confirmation's do, so the input seam settles them the same way (AG-14 (2)).
+const RELAY_CONNECTION_ANSWER_PARTS: readonly (readonly [string, string])[] = [
+  ['proceed', 'connect'],
+  ['cancel', 'cancel'],
+]
+
 const IMPORT_REPORT = 'Import Report'
 
-const HOLIDAY_SETTINGS = HOLIDAY_SETTINGS_SURFACE
-
-// see T-103, T-280
 const SURFACE_OF_ROW: ReadonlyMap<string, string> = new Map([
   ['U-54', EXPORT_CHOOSER],
   ['U-56', OPEN_CHOOSER],
   ['U-60', WATERMARK_UNLOCK],
   ['U-61', DIFFERENCE_REVIEW],
   ['U-62', IMPORT_REPORT],
-  ['U-65', HOLIDAY_SETTINGS],
+  ['U-69', RELAY_CONNECTION_DIALOG],
 ])
 
 const IMPORT_REPORT_REASON = 'RS-50'
 
 const MISSING_TASKS_REASON = 'RS-73'
 
-const NEWER_FORMAT_VERSION_REASON = 'RS-48'
-
-// see FR-073
-/** @purity pure */
-function unreadWords(readings: ScreenViewReadings, language: DisplayLanguage): {
-  readonly unreadText: string
-  readonly unreadNextStep: string
-  readonly unreadNextStepLink?: LinkedWords
-} {
-  if ((readings.unreadColumns ?? []).length === 0) {
-    return { unreadText: '', unreadNextStep: '' }
-  }
-  const said = reasonSurfaceWords(NEWER_FORMAT_VERSION_REASON, language)
-  const link = reasonNextStepLink(NEWER_FORMAT_VERSION_REASON, language)
-  return {
-    unreadText: said.text,
-    unreadNextStep: said.nextStep,
-    ...(link === null ? {} : { unreadNextStepLink: link }),
-  }
-}
-
-// see MG-14, U-62, RS-73
-// WHY: a reason with no names has no words on the surface (MG-14 tells no zero count).
+// Spec: MG-14, U-62, RS-73
+// Why: a reason with no names has no words on the surface (MG-14 tells no zero count).
 /** @purity pure */
 function missingWords(readings: ScreenViewReadings, language: DisplayLanguage): {
   readonly missingTaskNames: readonly (string | null)[]
@@ -120,12 +109,11 @@ function missingWords(readings: ScreenViewReadings, language: DisplayLanguage): 
   return { missingTaskNames, missingText: said.text, missingNextStep: said.nextStep }
 }
 
-// see T-233
 const PRINTED_REASON_ORDER: readonly string[] = Object.keys(NOTICE_DISPLAY_OF_REASON)
 
 type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'>
 
-// see U-62, FR-076, MG-14
+// Spec: U-62, FR-076, MG-14, IMPS-937
 /** @purity pure */
 function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly ImportReportLine[] {
   const named: readonly ReportedReason[] = [
@@ -135,18 +123,19 @@ function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage):
   const counted: readonly ReportedReason[] = (readings.reportedCounts ?? []).map((one) => ({ ...one, names: [] }))
   return [...named.filter((one) => one.names.length > 0), ...counted.filter((one) => (one.count ?? 0) > 0)]
     .sort((a, b) => PRINTED_REASON_ORDER.indexOf(a.reason) - PRINTED_REASON_ORDER.indexOf(b.reason))
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       const said = reasonSurfaceWords(one.reason, language)
-      return { ...one, text: said.text, nextStep: said.nextStep }
+      return { ...one, ...reasonHeadMark(one.reason, language), text: said.text, nextStep: said.nextStep }
     })
 }
 
-// see U-62, FR-023, MG-14
+// Spec: U-62, FR-023, MG-14, IMPS-937
 /** @purity pure */
 function importReportWords(readings: ScreenViewReadings, language: DisplayLanguage) {
   return {
     droppedTaskNames: readings.droppedTaskNames ?? [],
     ...reasonSurfaceWords(IMPORT_REPORT_REASON, language),
+    ...reasonHeadMark(IMPORT_REPORT_REASON, language),
     ...missingWords(readings, language),
     reportLines: reportLinesOf(readings, language),
   }
@@ -154,20 +143,18 @@ function importReportWords(readings: ScreenViewReadings, language: DisplayLangua
 
 const WATERMARK_UNLOCK_QUESTION = 'QN-9'
 
-const QUESTIONS_BY_ROW = new Map(displayWords.questions.map((entry) => [entry.rowId, entry]))
-
 const FORMAT_NAME_BY_TASK_GROUP = new Map(
-  displayWords.exportFormats.map((entry) => [entry.rowId, entry]),
+  displayWords.exportFormats.map((entry) => [entry.specTableRowId, entry]),
 )
 
-// see FR-096
+// Spec: IMPS-1033, IMPS-1038, IMPS-1039, IMPS-1035
 /** @purity pure */
 function exportFormatChoices(
   language: DisplayLanguage,
 ): readonly ExportFormatChoice[] {
   return exportFormats.formats.map((one) => ({
-    row: one.rowId,
-    name: FORMAT_NAME_BY_TASK_GROUP.get(one.rowId)?.name[language] ?? NO_WORDS,
+    row: one.specTableRowId,
+    name: FORMAT_NAME_BY_TASK_GROUP.get(one.specTableRowId)?.name[language] ?? NO_WORDS,
     extension: one.extension,
   }))
 }
@@ -176,21 +163,20 @@ const NO_WORDS = ''
 
 const FIT_SPAN_WORD = displayWords.exportChooser.find((entry) => entry.part === 'fitSpan')
 
-// see FR-096, IX-12, FX-1, FX-8
+// Spec: FR-096, IX-12, FX-1, FX-8, IMPS-1045, IMPS-1046, IMPS-1047
 /** @purity pure */
 function fitSpanLineOf(settings: DocumentSettings, language: DisplayLanguage): string | null {
-  if (fixedFitSpanOf(settings) === null || FIT_SPAN_WORD === undefined) return null
+  const range = settings.fitDayRange
+  if (fixedFitSpanOf(settings) === null || FIT_SPAN_WORD === undefined || range?.type !== 'fixed') return null
   return FIT_SPAN_WORD.text[language]
-    .replace('{start}', dateText(settings.fitSpanStart))
-    .replace('{finish}', dateText(settings.fitSpanFinish))
+    .replace('{start}', dateText(range.firstDay))
+    .replace('{finish}', dateText(range.lastDay))
 }
 
 const HEADINGS_BY_SURFACE = new Map(displayWords.surfaces.map((entry) => [entry.name, entry]))
 
-// see FN-1
 const FILE_NAME_REPLACED = /[\s\\/:*?"<>|\x00-\x1f\x7f]/g
 
-// see FN-2
 const FILE_NAME_DROPPED = /[^\x00-\x7f]/g
 
 const FILE_NAME_RUNS = /_+/g
@@ -199,10 +185,9 @@ const FILE_NAME_ENDS = /^[_. ]+|[_. ]+$/g
 
 const FILE_NAME_JOINER = '_'
 
-// see FN-5
 const FILE_NAME_WHEN_EMPTY = 'schedule'
 
-// see T-352, FR-096, RW-7
+// Spec: T-352, FR-096, RW-7, FN-1, FN-2, FN-3, FN-4, IMPS-1051
 /** @purity pure */
 export function exportNameBodyOf(documentName: string): string {
   return documentName
@@ -212,7 +197,7 @@ export function exportNameBodyOf(documentName: string): string {
     .replace(FILE_NAME_ENDS, NO_WORDS)
 }
 
-// see FR-096, FN-5
+// Spec: FR-096, FN-5, IMPS-1036
 /** @purity pure */
 export function exportFileNameOf(documentName: string, extension: string): string {
   const body = exportNameBodyOf(documentName)
@@ -225,7 +210,7 @@ const FIX_LOG_FILE_WORD = 'fix-log'
 
 const BACKUP_MINUTE_OF_MOMENT = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}).*$/
 
-// see RW-15, RW-20
+// Spec: RW-15, RW-20
 /** @purity pure */
 function momentFileNameOf(documentName: string, word: string, localMoment: string, extension: string): string {
   const body = exportNameBodyOf(documentName)
@@ -238,32 +223,31 @@ export function delayFixBackupFileNameOf(documentName: string, localMoment: stri
   return momentFileNameOf(documentName, BACKUP_FILE_WORD, localMoment, extension)
 }
 
-// see RW-20, IO-9
+// Spec: RW-20, IO-9
 /** @purity pure */
 export function delayFixLogFileNameOf(documentName: string, localMoment: string, extension: string): string {
   return momentFileNameOf(documentName, FIX_LOG_FILE_WORD, localMoment, extension)
 }
 
 const MOUSE_PRESS_BY_ROW = new Map(
-  displayWords.assignments.map((entry) => [entry.rowId, entry]),
+  displayWords.assignments.map((entry) => [entry.specTableRowId, entry]),
 )
 
 const SHORTCUT_WORDS_BY_ROW = new Map(
-  displayWords.shortcuts.map((entry) => [entry.rowId, entry]),
+  displayWords.shortcuts.map((entry) => [entry.specTableRowId, entry]),
 )
 
 const HELP_HEADINGS_BY_BLOCK = new Map(
   displayWords.helpHeadings.map((entry) => [entry.block, entry]),
 )
 
-const HELP_NOTES_BY_ROW = new Map(displayWords.helpNotes.map((entry) => [entry.rowId, entry]))
+const HELP_NOTES_BY_ROW = new Map(displayWords.helpNotes.map((entry) => [entry.specTableRowId, entry]))
 
 const HELP_LINKS_BY_KEY = new Map(displayWords.helpLinks.map((entry) => [entry.link, entry]))
 
-// see FR-036, IC-20
-// WHY: a link that stands on an item names its T-109 row in the dictionary (helpLinks agentApi on IC-20).
+// Why: a link that stands on an item names its T-109 row in the dictionary (helpLinks agentApi on IC-20).
 const HELP_LINKS_BY_ROW = new Map(
-  displayWords.helpLinks.flatMap((entry) => (entry.rowId === undefined ? [] : [[entry.rowId, entry] as const])),
+  displayWords.helpLinks.flatMap((entry) => (entry.specTableRowId === undefined ? [] : [[entry.specTableRowId, entry] as const])),
 )
 
 const DOWNLOAD_LINK = 'download'
@@ -273,7 +257,7 @@ const ABOUT_LINK = 'about'
 const LANGUAGE_QUERY = '?lang='
 
 const BROWSER_FUNCTION_WORDS_BY_ROW = new Map(
-  displayWords.browserFunctions.map((entry) => [entry.rowId, entry]),
+  displayWords.browserFunctions.map((entry) => [entry.specTableRowId, entry]),
 )
 
 const ASSIGNMENT_TABLE = 'T-023'
@@ -282,8 +266,8 @@ const BROWSER_FUNCTION_TABLE = 'T-255'
 
 type HelpRosterEntry = (typeof helpRoster.entries)[number]
 
-// see FR-036, S-350
-// WHY: the download page switches its own language (default English), so its address carries no ?lang.
+// Spec: IMPS-1145
+// Why: the download page switches its own language (default English), so its address carries no ?lang.
 /** @purity pure */
 function helpDownloadLink(language: DisplayLanguage): HelpLink {
   return {
@@ -292,7 +276,7 @@ function helpDownloadLink(language: DisplayLanguage): HelpLink {
   }
 }
 
-// see FR-036, S-583
+// Spec: IMPS-1145
 /** @purity pure */
 function helpAboutLink(language: DisplayLanguage): HelpLink {
   return {
@@ -301,8 +285,8 @@ function helpAboutLink(language: DisplayLanguage): HelpLink {
   }
 }
 
-// see FR-036, IC-20, S-350
-// WHY: the link on an item follows its name, so the item's text stays the icon label alone.
+// Spec: IMPS-1157
+// Why: the link on an item follows its name, so the item's text stays the icon label alone.
 /** @purity pure */
 function helpEntryLink(entry: HelpRosterEntry, language: DisplayLanguage): HelpLink | null {
   if (entry.kind !== 'item' || entry.table !== ICON_TABLE) return null
@@ -311,7 +295,7 @@ function helpEntryLink(entry: HelpRosterEntry, language: DisplayLanguage): HelpL
   return { words: link.text[language], address: downloadPageAddress() }
 }
 
-// see FR-036
+// Spec: IMPS-1156
 /** @purity pure */
 function withNote(label: string, note: string | null, language: DisplayLanguage): string {
   if (note === null) return label
@@ -319,8 +303,8 @@ function withNote(label: string, note: string | null, language: DisplayLanguage)
   return word === undefined || word === '' ? label : `${label} ${word}`
 }
 
-// see FR-036, FR-038
-// TRAP: an item's word is its own row's; an entrance item takes the icon label, never a shortcut word.
+// Spec: IMPS-1142, IMPS-1148, IMPS-1177
+// Trap: an item's word is its own row's; an entrance item takes the icon label, never a shortcut word.
 /** @purity pure */
 function helpText(entry: HelpRosterEntry, language: DisplayLanguage): string {
   if (entry.kind === 'heading') {
@@ -343,7 +327,6 @@ function helpPress(entry: HelpRosterEntry, language: DisplayLanguage): string | 
   return word === undefined || word === '' ? null : word
 }
 
-// see FR-036
 /** @purity pure */
 function helpEntries(language: DisplayLanguage): readonly HelpEntry[] {
   return helpRoster.entries.map((entry) => helpEntry(entry, language))
@@ -372,9 +355,7 @@ function helpEntry(entry: HelpRosterEntry, language: DisplayLanguage): HelpEntry
 
 /** @purity pure */
 function questionTextOf(row: string, language: DisplayLanguage): string {
-  const word = QUESTIONS_BY_ROW.get(row)?.text[language]
-  if (word === undefined) return NO_WORDS
-  return word === '' ? NO_WORDS : word
+  return questionCell(row, language) ?? NO_WORDS
 }
 
 /** @purity pure */
@@ -396,20 +377,41 @@ function commandItemFor(icon: IconId, language: DisplayLanguage): CommandItem {
   }
 }
 
-// see FR-029
+// Spec: IMPS-906
 /** @purity pure */
 function commandsOnSurface(surface: string, language: DisplayLanguage): readonly CommandItem[] {
   return iconRoster.icons
     .filter((row) => row.surfaces.includes(surface))
-    .map((row) => commandItemFor(row.rowId, language))
+    .map((row) => commandItemFor(row.specTableRowId, language))
 }
 
-// see FR-069
+const VERSION_SLOT = '{version}'
+
+// Why: newestKnownGrsJsonVersion is the newest GRS JSON shape the GRS knows, never the opened document's grsJsonVersion.
+interface HelpVersions {
+  readonly builtAt: string | null
+  readonly newestKnownGrsJsonVersion: string | null
+}
+
+const NO_VERSIONS: HelpVersions = { builtAt: null, newestKnownGrsJsonVersion: null }
+
+// Spec: IMPS-2011
 /** @purity pure */
-function helpLegalWords(language: DisplayLanguage): HelpModal['helpLegal'] {
+function versionWordsOf(part: 'buildVersion' | 'schemaVersion', language: DisplayLanguage, value: string | null): string {
+  const words = HELP_LEGAL_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+  return value === null ? NO_WORDS : words.split(VERSION_SLOT).join(value)
+}
+
+// Spec: IMPS-1088, IMPS-2011
+// Why: a page that stamps no build version shows no version line at all, so the schema value goes with it.
+/** @purity pure */
+function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): HelpModal['helpLegal'] {
+  const { builtAt, newestKnownGrsJsonVersion } = versions
   return {
     licensedUnder: HELP_LEGAL_WORDS_BY_PART.get('licensedUnder')?.text[language] ?? NO_WORDS,
     fullText: HELP_LEGAL_WORDS_BY_PART.get('fullText')?.text[language] ?? NO_WORDS,
+    buildVersion: versionWordsOf('buildVersion', language, builtAt),
+    schemaVersion: versionWordsOf('schemaVersion', language, builtAt === null ? null : newestKnownGrsJsonVersion),
   }
 }
 
@@ -418,30 +420,106 @@ function helpBlockNotes(language: DisplayLanguage): HelpModal['blockNotes'] {
   return HELP_BLOCK_NOTES.map((entry) => ({ block: entry.block, text: entry.text[language] }))
 }
 
-// see MG-10, U-61
+const MERGE_ONLY_ENTRIES: ReadonlySet<string> = new Set(['IC-95', 'IC-96'])
+
+const OPEN_ANYWAY_ENTRY = 'IC-170'
+
+// Spec: FR-020, U-60
+export interface WatermarkUnlockModal extends OpenSurface, HeadMarked {
+  readonly surface: 'Watermark Unlock'
+  readonly question: string
+  readonly answers: readonly ConfirmationAnswer[]
+}
+
+// Spec: AG-14, U-69
+export interface RelayConnectionModal extends OpenSurface {
+  readonly surface: 'GRS Relay Connection Dialog'
+  readonly addressLabel: string
+  readonly addressHint: string
+  // Why: the text the last try pasted, so Connect can be pressed again after RS-100 (AG-14 (5)); empty otherwise.
+  readonly address: string
+  readonly answers: readonly ConfirmationAnswer[]
+}
+
+// Spec: FR-382, IMPS-2014
+// Why: a list of names only while U-61 asks about broken spots; null on a merge.
+export interface BrokenSpotsWords {
+  readonly text: string
+  readonly nextStep: string
+  readonly columnsHeading: string
+  readonly tasksHeading: string
+  readonly leftOutTaskNames: readonly (string | null)[]
+}
+
+/** @purity pure */
+function brokenSpotsWordsOf(readings: ScreenViewReadings, language: DisplayLanguage): BrokenSpotsWords | null {
+  const leftOutTaskNames = readings.leftOutTaskNames ?? null
+  if (leftOutTaskNames === null) return null
+  const word = (part: string): string => DIFFERENCE_REVIEW_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+  return {
+    text: word('brokenSpotsText'),
+    nextStep: word('brokenSpotsNextStep'),
+    columnsHeading: word('leftOutColumnsHeading'),
+    tasksHeading: word('leftOutTasksHeading'),
+    leftOutTaskNames,
+  }
+}
+
+// Spec: IMPS-2020, FR-022
+// Why: one surface, two uses: the broken-spots question offers IC-170 and IC-97, a merge every entry but IC-170.
+/** @purity pure */
+function differenceReviewCommands(commands: readonly CommandItem[], isBrokenSpots: boolean): readonly CommandItem[] {
+  return commands.filter(/** @purity pure */ (item) =>
+    isBrokenSpots ? !MERGE_ONLY_ENTRIES.has(item.icon) : item.icon !== OPEN_ANYWAY_ENTRY)
+}
+
+// Spec: MG-10, U-61
 /** @purity pure */
 function separateNoteOf(readings: ScreenViewReadings, language: DisplayLanguage): string {
   if ((readings.mergeCandidates ?? []).length === 0) return NO_WORDS
   return DIFFERENCE_REVIEW_WORDS_BY_PART.get(SEPARATE_NOTE_PART)?.text[language] ?? NO_WORDS
 }
 
-// see OP-16
+// Spec: MG-3, U-61
+// Why: a candidate that another incoming task also reaches by origin names that task as its last import source.
+/** @purity pure */
+function differenceReviewLinesOf(readings: ScreenViewReadings, language: DisplayLanguage): readonly DifferenceReviewLine[] {
+  const words = DIFFERENCE_REVIEW_WORDS_BY_PART.get(ORIGIN_MATCH_NOTE_PART)?.text[language] ?? NO_WORDS
+  return (readings.mergeCandidates ?? []).map((line) =>
+    line.originMatchedName === undefined
+      ? line
+      : { ...line, originMatchNote: words.split(ORIGIN_MATCH_NAME_SLOT).join(line.originMatchedName ?? '') })
+}
+
+// Spec: OP-16
 /** @purity pure */
 function openChooserWord(part: string, language: DisplayLanguage): string {
   return OPEN_CHOOSER_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
 }
 
-// see OP-16, AM-8
-// WHY: read off the state that raised the chooser, so the rows keep what was read while it stands.
+// Spec: OP-16, AM-8
+// Why: read off the state that raised the chooser, so the rows keep what was read while it stands.
 /** @purity pure */
 function incomingFileOf(session: ScreenSession): OpenChooser['incomingFile'] {
-  const state = session.fileFlow.fileOperationState
+  const state = session.fileFlow.currentFileOperationState
   if (state.kind !== 'awaitingOpenChoice') return null
   const read = state.incomingFile
   return { fileName: read.fileName, byteLength: read.byteLength, documentTitle: read.documentTitle ?? UNTITLED_DOCUMENT_TITLE }
 }
 
-// see OP-16, FR-029, EZ-2
+// Spec: FR-038, FR-096
+/** @purity pure */
+function exportChooserOf(settings: DocumentSettings, heading: string, commands: readonly CommandItem[], language: DisplayLanguage): ExportChooser {
+  return {
+    surface: EXPORT_CHOOSER,
+    heading,
+    commands,
+    formats: exportFormatChoices(language),
+    fitSpanLine: fitSpanLineOf(settings, language),
+  }
+}
+
+// Spec: OP-16, FR-029, EZ-2
 /** @purity pure */
 function openChooserOf(session: ScreenSession, heading: string, commands: readonly CommandItem[], language: DisplayLanguage): OpenChooser {
   return {
@@ -458,19 +536,42 @@ function openChooserOf(session: ScreenSession, heading: string, commands: readon
   }
 }
 
-// see T-280, S-99g, T-103
-// WHY: the session names a surface by its U row; the drawing names it by the glossary word of that row.
+/** @purity pure */
+function relayConnectionWord(part: string, language: DisplayLanguage): string {
+  return RELAY_CONNECTION_WORDS_BY_PART.get(part)?.text[language] ?? NO_WORDS
+}
+
+// Spec: AG-14, U-69
+// Why: the title, the field's name, the hint and both buttons are the relayConnectionDialog words; no T-109 row (AG-14 (2)).
+/** @purity pure */
+function relayConnectionDialogOf(commands: readonly CommandItem[], language: DisplayLanguage, address: string): OpenModal {
+  return {
+    surface: RELAY_CONNECTION_DIALOG,
+    address,
+    heading: relayConnectionWord('title', language),
+    commands,
+    addressLabel: relayConnectionWord('addressLabel', language),
+    addressHint: relayConnectionWord('addressHint', language),
+    answers: RELAY_CONNECTION_ANSWER_PARTS.map(([answer, part]) => ({ answer, text: relayConnectionWord(part, language), isKeyAnswered: false })),
+  }
+}
+
+// Why: the session names a surface by its U row; the drawing names it by the glossary word of that row.
 /** @purity pure */
 function openSurfaceNameOf(session: ScreenSession): string | null {
-  const open = session.screen.openSurfaceState
+  const open = session.screen.currentOpenSurfaceState
   if (open.kind === 'closed') return null
   return SURFACE_OF_ROW.get(open.surfaceName) ?? null
 }
 
-// see FR-036, FR-038, T-335, HN-4
+// Spec: FR-036, FR-038, T-335, HN-4, WB-4, HN-6
 /** @purity pure */
-export function helpModalFromSession(session: ScreenSession, area: HelpWindowArea): HelpModal | null {
-  const help = session.screen.helpDisplayState
+export function helpModalFromSession(
+  session: ScreenSession,
+  area: HelpWindowArea,
+  versions: HelpVersions = NO_VERSIONS,
+): HelpModal | null {
+  const help = session.screen.currentHelpDisplayState
   if (help.kind === 'hidden') return null
   const helpLanguage = session.screen.helpLanguage ?? displayLanguageOf(session)
   const windowState = help.child.kind
@@ -488,34 +589,29 @@ export function helpModalFromSession(session: ScreenSession, area: HelpWindowAre
     attributions: license.attributions,
     downloadLink: helpDownloadLink(helpLanguage),
     aboutLink: helpAboutLink(helpLanguage),
-    helpLegal: helpLegalWords(helpLanguage),
+    helpLegal: helpLegalWords(helpLanguage, versions),
     blockNotes: helpBlockNotes(helpLanguage),
     area,
   }
 }
 
-interface SurfaceFrame {
-  readonly session: ScreenSession
-  readonly schedule: Schedule
-  readonly surface: string
-  readonly heading: string
-  readonly commands: readonly CommandItem[]
-  readonly language: DisplayLanguage
-}
-
-// see U-65, FR-088, T-280
+// Spec: WM-7, U-60, IMPS-2104
 /** @purity pure */
-function holidaySettingsOrBare(frame: SurfaceFrame): OpenModal {
-  const { session, schedule, surface, heading, commands, language } = frame
-  if (surface !== HOLIDAY_SETTINGS) return { surface, heading, commands }
-  return holidaySettingsOf(session, schedule, heading, commands, language)
+function watermarkUnlockOf(heading: string, commands: readonly CommandItem[], language: DisplayLanguage): WatermarkUnlockModal {
+  return {
+    surface: WATERMARK_UNLOCK,
+    heading,
+    commands,
+    ...questionHeadMark(language),
+    question: questionTextOf(WATERMARK_UNLOCK_QUESTION, language),
+    answers: confirmationAnswers(language, false),
+  }
 }
 
-// see FR-029, FR-038
+// Spec: FR-029, FR-038, IMPS-901, WM-6, WM-7, WM-4
 /** @purity pure */
 export function openModalFromSession(
   session: ScreenSession,
-  schedule: Schedule,
   readings: ScreenViewReadings,
   settings: DocumentSettings,
 ): OpenModal | null {
@@ -525,36 +621,22 @@ export function openModalFromSession(
   const commands = commandsOnSurface(surface, language)
   const heading = surfaceHeading(surface, language)
 
-  if (surface === EXPORT_CHOOSER) {
-    return {
-      surface: EXPORT_CHOOSER,
-      heading,
-      commands,
-      formats: exportFormatChoices(language),
-      fitSpanLine: fitSpanLineOf(settings, language),
-    }
-  }
+  if (surface === EXPORT_CHOOSER) return exportChooserOf(settings, heading, commands, language)
 
   if (surface === OPEN_CHOOSER) return openChooserOf(session, heading, commands, language)
+  if (surface === RELAY_CONNECTION_DIALOG) return relayConnectionDialogOf(commands, language, readings.relayAddressHeld ?? '')
 
-  if (surface === WATERMARK_UNLOCK) {
-    return {
-      surface: WATERMARK_UNLOCK,
-      heading,
-      commands,
-      question: questionTextOf(WATERMARK_UNLOCK_QUESTION, language),
-      answers: confirmationAnswers(language),
-    }
-  }
+  if (surface === WATERMARK_UNLOCK) return watermarkUnlockOf(heading, commands, language)
 
   if (surface === DIFFERENCE_REVIEW) {
+    const brokenSpots = brokenSpotsWordsOf(readings, language)
     return {
       surface: DIFFERENCE_REVIEW,
       heading,
-      commands,
-      candidates: readings.mergeCandidates ?? [],
+      commands: differenceReviewCommands(commands, brokenSpots !== null),
+      candidates: differenceReviewLinesOf(readings, language),
       unreadColumns: readings.unreadColumns ?? [],
-      ...unreadWords(readings, language),
+      brokenSpots,
       separateNote: separateNoteOf(readings, language),
     }
   }
@@ -568,14 +650,14 @@ export function openModalFromSession(
     }
   }
 
-  return holidaySettingsOrBare({ session, schedule, surface, heading, commands, language })
+  return { surface, heading, commands }
 }
 
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_ABOUT_ADDRESS: {
   readonly 'S-583': string
 } = {

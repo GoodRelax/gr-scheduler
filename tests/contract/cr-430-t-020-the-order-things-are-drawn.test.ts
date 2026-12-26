@@ -2,9 +2,10 @@
 
 import { describe, expect, it } from 'vitest'
 
+import { readRepoFile } from '../spec-files'
 import { specTable, unbroken } from './spec-table'
 import { marqueeOverlaySvg, svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -26,15 +27,15 @@ const says = (row: string): string =>
   `T-020 ${row} [${RANK}: ${cellOf('T-020', row, RANK)}] ${ELEMENT}: ${cellOf('T-020', row, ELEMENT)}`
 
 const FR_110_ONE_TABLE_DECIDES =
-  '`GRS` は、日程表に描くものの前後（どれが手前に見えるか）を 1 つの表で決めること（MUST）。'
+  '`GRS` は、`Schedule Canvas` に描くものの前後（どれが手前に見えるか）を 1 つの表で決めること（MUST）。'
 const FR_110_LABELS_IN_FRONT_OF_LINES =
-  '名称・担当と進捗・進捗マーカーは、イナズマ線を除く線と形より手前に描くこと（MUST）。'
+  '`GRS` は、名称・担当と進捗・進捗ステータスマークを、イナズマ線と選んだ依存線を除く線と形より手前に描くこと。'
 const FR_110_THE_THREE_IN_FRONT =
-  '選択の枠・構えて引いている仮の依存線・範囲選択の矩形は、それよりさらに手前とすること（MUST）。'
+  '`GRS` は、選択の枠・選んだ依存線（表 T-023c の `SL-8`）・構えて引いている仮の依存線・範囲選択の矩形を、名称・担当と進捗・進捗ステータスマークよりさらに手前に描くこと。'
 const ZO_THE_ACTUAL_NEVER_COVERS_THE_NAME = '**実績バーが名称ラベルを覆ってはならない（MUST NOT）。**'
 const ZO_6_ONLY_WHILE_HELD =
   '⛔ **握っているあいだだけ描き、離したら消すこと（MUST）** —— **離した時点で残るのは選択そのものであり、矩形ではない**'
-const ZO_15_PLACE = '予定バーと実績バーより手前、依存線（`ZO-4`）より奥とする'
+const ZO_15_PLACE = '`GRS` は、変更前の予定の輪郭を、予定バーと実績バーより手前、依存線（`ZO-4`）より奥に描くこと。'
 const ZO_THE_ROW_ORDER_IS_NOT_THE_ID_ORDER =
   '本表の並び順と行 ID の順は一致しない —— ほかの行から名指されている行 ID を変えないためである。'
 
@@ -51,25 +52,24 @@ const ROWS = specTable('T-020').rows.map((row) => ({
 
 const COMMENT_BOX = {
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
   text: 'a note',
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
   bodyOffsetPx: { dx: 40, dy: -30 },
 }
 
 const HIGHLIGHT_BOX = {
   id: 'h1',
-  start: '2026-03-05',
-  finish: '2026-03-20',
-  topTaskGroupId: 'g1',
-  bottomTaskGroupId: 'g1',
-  strokeColor: null,
-  cornerRadiusPx: null,
-  // WHY: FR-019 draws the fill at ZO-14 only when it is not transparent, and S-370's default is transparent.
-  strokeWidthPx: null,
-  fillColor: 'blue',
-  fillTransparencyPercent: null,
+  firstDay: '2026-03-05',
+  lastDay: '2026-03-20',
+  firstTaskGroupId: 'g1',
+  lastTaskGroupId: 'g1',
+  // Why: FR-019 draws the fill at ZO-14 only when it is not transparent, and S-370's default is transparent.
+  style: { fill: { color: { type: 'palette', name: 'blue' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, widthPx: 1 } },
 }
 
 const TENTATIVE_LINK = {
@@ -84,10 +84,10 @@ const TENTATIVE_LINK = {
 }
 
 const BASELINE_VISIBLE = cellOf('T-202', 'S-69', 'キー')
-// WHY: S-64 defaults to false, and ZO-16 (the progress line) is a row the sweep must see drawn.
+// Why: S-64 defaults to false, and ZO-16 (the progress line) is a row the sweep must see drawn.
 const PROGRESS_LINE_VISIBLE = cellOf('T-202', 'S-64', 'キー')
 
-const BASELINE = { uid: 1, name: null, start: day(4), finish: day(12), milestone: false }
+const BASELINE = { uid: 1, start: day(4), finish: day(12), milestone: false }
 
 const RICH: SceneWish = {
     tasks: [
@@ -111,22 +111,20 @@ const RICH: SceneWish = {
         actualStart: day(10),
         actualFinish: day(18),
         percentComplete: 70,
-        dependencies: [
-          { predecessorUid: 1, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] },
-        ],
+        predecessorLinks: [{ predecessorUid: 1, type: 1 }],
       }),
     ],
-    shapeKind: 'rectangle',
+    taskShape: 'rectangle',
     assignedTaskUids: [1, 2],
     commentBoxes: [COMMENT_BOX],
     highlightBoxes: [HIGHLIGHT_BOX],
     statusDate: day(14),
     selectTaskUid: 1,
     settings: {
-      isAssigneeVisible: true,
-      isPercentCompleteVisible: true,
+      'scheduleCanvasElements.isAssigneeLabelVisible': true,
+      'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
       dualCursorVisible: true,
-      isProgressMarkerVisible: true, // see S-63
+      'scheduleCanvasElements.isProgressStatusMarkVisible': true, // Spec: S-63
       [BASELINE_VISIBLE]: true,
       [PROGRESS_LINE_VISIBLE]: true,
     },
@@ -134,8 +132,8 @@ const RICH: SceneWish = {
 
 const richScene = (): { readonly svg: (draw?: DrawWish) => string } => {
   const scene = sceneOf(RICH)
-  const schedule = { ...scheduleOf(RICH), baselineTasks: [BASELINE] } as unknown as Schedule
-  const regions = regionsFromScreen(SCREEN, scene.settings)
+  const schedule = { ...scheduleOf(RICH), baselineTasks: [BASELINE] } as unknown as ScheduleData
+  const regions = regionsFromScreen(SCREEN, scene.settings, 0)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)
   return {
@@ -156,7 +154,7 @@ const richScene = (): { readonly svg: (draw?: DrawWish) => string } => {
         (draw.watermark ?? null) as never,
         (draw.tentativeLink ?? null) as never,
       ) +
-      // WHY: table T-065 IF-1 lays the marquee overlay in front of the picture beneath, so the screen reads them in this order.
+      // Why: table T-065 IF-1 lays the marquee overlay in front of the picture beneath, so the screen reads them in this order.
       marqueeOverlaySvg(schedule, scene.settings, regions, { themePreference: 'light', guideCursorMode: 'none' }, (draw.marquee ?? null) as never),
   }
 }
@@ -192,7 +190,7 @@ const isBackToFront = (order: readonly string[], ranked: readonly { id: string; 
 
 describe('T-020 -- every row of the table is a drawn layer, in the order the table gives', () => {
   it(`premise: ${FR_110_ONE_TABLE_DECIDES}`, () => {
-    // WHY: the table grows (ZO-13..ZO-15 came since), so the ranks are read against the rows it holds.
+    // Why: the table grows (ZO-13..ZO-15 came since), so the ranks are read against the rows it holds.
     expect(new Set(ROWS.map((one) => one.id)).size, FR_110_ONE_TABLE_DECIDES).toBe(ROWS.length)
     expect([...ROWS].map((one) => one.rank).sort((a, b) => a - b), FR_110_ONE_TABLE_DECIDES).toEqual(
       Array.from({ length: ROWS.length }, (_, index) => index + 1),
@@ -200,6 +198,7 @@ describe('T-020 -- every row of the table is a drawn layer, in the order the tab
   })
 
   for (const row of ROWS) {
+    // Spec: IMPS-1739, IMPS-1744, IMPS-399
     it(`${says(row.id)} -- the layer is drawn, and every lower rank is drawn behind it`, () => {
       const order = drawnOrder()
       expect(order, says(row.id)).toContain(row.id)
@@ -215,6 +214,7 @@ describe('T-020 -- every row of the table is a drawn layer, in the order the tab
 })
 
 describe('T-020 -- the rules FR-110 states in words', () => {
+  // Spec: IMPS-1743
   it(ZO_THE_ACTUAL_NEVER_COVERS_THE_NAME, () => {
     const order = drawnOrder()
     expect(firstIndexOf(order, 'ZO-2'), ZO_THE_ACTUAL_NEVER_COVERS_THE_NAME).toBeGreaterThanOrEqual(0)
@@ -223,6 +223,12 @@ describe('T-020 -- the rules FR-110 states in words', () => {
     )
   })
 
+  // Spec: IMPS-1740, IMPS-1741
+  it.each([FR_110_LABELS_IN_FRONT_OF_LINES, FR_110_THE_THREE_IN_FRONT])('the clause still stands: %s', (clause) => {
+    expect(unbroken(readRepoFile('docs/spec/spec-ch4-09.md', 'utf8'))).toContain(clause)
+  })
+
+  // Spec: IMPS-1740
   it(FR_110_LABELS_IN_FRONT_OF_LINES, () => {
     const order = drawnOrder()
     for (const behind of ['ZO-1', 'ZO-2', 'ZO-4']) {
@@ -235,6 +241,7 @@ describe('T-020 -- the rules FR-110 states in words', () => {
     }
   })
 
+  // Spec: IMPS-1741
   it(FR_110_THE_THREE_IN_FRONT, () => {
     const order = drawnOrder()
     for (const front of ['ZO-10', 'ZO-11', 'ZO-6']) {

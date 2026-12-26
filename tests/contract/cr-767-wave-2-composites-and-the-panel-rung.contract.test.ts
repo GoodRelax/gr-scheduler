@@ -1,6 +1,6 @@
 // CR-767 wave 2 spec-only cases: composites armed / grabbed (JDG-2364), the panel's Esc rung (RG-14, DFC-2720), guard-name unions (RA-2).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -13,6 +13,7 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { unbroken } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawGuard = { readonly name: string; readonly not?: boolean } | { readonly in: string }
@@ -34,12 +35,12 @@ type RawRegion = {
 type Rung = { readonly id: string; readonly states: readonly Loose[]; readonly note?: { readonly ja: string } }
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const MANUSCRIPT = JSON.parse(readFileSync(join(SPEC, '_source', 'state-machines.json'), 'utf8')) as {
+const MANUSCRIPT = readStateMachineView() as {
   readonly priorities: { readonly rungs: readonly Rung[] }
   readonly regions: readonly RawRegion[]
 }
-const SCHEMA = readFileSync(join(SPEC, '_source', 'state-machines.schema.json'), 'utf8')
-const DESIGN = unbroken(readFileSync(join(SPEC, '05-07-design.md'), 'utf8'))
+const SCHEMA = readRepoFile(join(process.cwd(), 'docs', 'development-rules', 'manuscript-schemas', 'state-machines.schema.json'), 'utf8')
+const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
 function regionNamed(name: string): RawRegion {
   const region = MANUSCRIPT.regions.find((r) => r.region === name)
@@ -65,7 +66,7 @@ const SURFACE = machineNamed('screen', 'openSurfaceStateMachine')
 
 const ARM_CHILDREN = ARM.states.filter((s) => s.parent === 'armed').map((s) => s.key.replace(/^armed\./, ''))
 
-// see T-280, FR-016
+// Spec: T-280, FR-016
 const SHAPE_KIND = 'SH-1'
 const OTHER_SHAPE_KIND = 'SH-2'
 const GLYPH = 'SH-5'
@@ -98,7 +99,7 @@ function withScreen(axes: Loose): ScreenSession {
 }
 
 function withGrab(state: Loose): ScreenSession {
-  return { ...emptyScreenSession, gesture: { ...emptyScreenSession.gesture, taskGroupGrabState: state } } as unknown as ScreenSession
+  return { ...emptyScreenSession, gesture: { ...emptyScreenSession.gesture, currentTaskGroupGrabState: state } } as unknown as ScreenSession
 }
 
 function step(session: ScreenSession, event: Loose): ReturnType<typeof advanceScreenSession> {
@@ -106,7 +107,7 @@ function step(session: ScreenSession, event: Loose): ReturnType<typeof advanceSc
 }
 
 function armedSession(armKind: string): ScreenSession {
-  return withScreen({ armModeState: { kind: 'armed', child: armedChild(armKind) } })
+  return withScreen({ currentArmModeState: { kind: 'armed', child: armedChild(armKind) } })
 }
 
 describe('JDG-2364 (T-280): armModeStateMachine holds the six arms under the composite armed', () => {
@@ -148,14 +149,14 @@ describe('JDG-2364 (T-280): armModeStateMachine holds the six arms under the com
 describe('JDG-2364, FR-016, IN-4 (T-280): every armed child answers the one cell on armed', () => {
   it.each(ARM_CHILDREN)('armed.%s x escapePressed [isRungArmed] -> notArmed', (armKind) => {
     const after = screenOf(step(armedSession(armKind), { type: 'escapePressed', rung: 'armed' }).state)
-    expect(after['armModeState']).toEqual({ kind: 'notArmed' })
+    expect(after['currentArmModeState']).toEqual({ kind: 'notArmed' })
   })
 
   it.each(ARM_CHILDREN)('armed.%s x escapePressed with another rung (not isRungArmed) keeps the arm', (armKind) => {
     const session = armedSession(armKind)
     for (const rung of ['surface', 'propertiesPanel', 'selection']) {
-      expect(screenOf(step(session, { type: 'escapePressed', rung }).state)['armModeState'], rung).toBe(
-        screenOf(session)['armModeState'],
+      expect(screenOf(step(session, { type: 'escapePressed', rung }).state)['currentArmModeState'], rung).toBe(
+        screenOf(session)['currentArmModeState'],
       )
     }
   })
@@ -164,39 +165,39 @@ describe('JDG-2364, FR-016, IN-4 (T-280): every armed child answers the one cell
     'armed.%s x dualCursorEntryPressed [in dualCursorModeStateMachine.off & hasDaysToPlace] -> notArmed',
     (armKind) => {
       const event = { type: 'dualCursorEntryPressed', date: '2026-01-05', hasDaysToPlace: true }
-      expect(screenOf(step(armedSession(armKind), event).state)['armModeState']).toEqual({ kind: 'notArmed' })
+      expect(screenOf(step(armedSession(armKind), event).state)['currentArmModeState']).toEqual({ kind: 'notArmed' })
     },
   )
 
   it.each(ARM_CHILDREN)('armed.%s x dualCursorEntryPressed without hasDaysToPlace keeps the arm', (armKind) => {
     const session = armedSession(armKind)
     const event = { type: 'dualCursorEntryPressed', date: '2026-01-05', hasDaysToPlace: false }
-    expect(screenOf(step(session, event).state)['armModeState']).toBe(screenOf(session)['armModeState'])
+    expect(screenOf(step(session, event).state)['currentArmModeState']).toBe(screenOf(session)['currentArmModeState'])
   })
 
   it.each(ARM_CHILDREN)('armed.%s x dualCursorEntryPressed while dualCursorModeStateMachine.on keeps the arm', (armKind) => {
     const session = withScreen({
-      armModeState: { kind: 'armed', child: armedChild(armKind) },
-      dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } },
+      currentArmModeState: { kind: 'armed', child: armedChild(armKind) },
+      currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } },
     })
     const event = { type: 'dualCursorEntryPressed', date: '2026-01-05', hasDaysToPlace: true }
-    expect(screenOf(step(session, event).state)['armModeState']).toBe(screenOf(session)['armModeState'])
+    expect(screenOf(step(session, event).state)['currentArmModeState']).toBe(screenOf(session)['currentArmModeState'])
   })
 })
 
 describe('FR-016, SP-4 (T-280): armEntryPressed enters armed with the child the event names', () => {
   it.each(ARM_CHILDREN)('notArmed x armEntryPressed(%s) -> armed.{armKind}, the carried value on the child', (armKind) => {
     const after = screenOf(step(emptyScreenSession, armEvent(armKind)).state)
-    expect(after['armModeState']).toEqual({ kind: 'armed', child: armedChild(armKind) })
+    expect(after['currentArmModeState']).toEqual({ kind: 'armed', child: armedChild(armKind) })
   })
 
   it.each(ARM_CHILDREN)('armed.%s x armEntryPressed of the same arm [isSameArm] -> notArmed', (armKind) => {
-    expect(screenOf(step(armedSession(armKind), armEvent(armKind)).state)['armModeState']).toEqual({ kind: 'notArmed' })
+    expect(screenOf(step(armedSession(armKind), armEvent(armKind)).state)['currentArmModeState']).toEqual({ kind: 'notArmed' })
   })
 
   const pairs = ARM_CHILDREN.flatMap((from) => ARM_CHILDREN.filter((to) => to !== from).map((to) => [from, to] as const))
   it.each(pairs)('armed.%s x armEntryPressed(%s) [not isSameArm] -> armed with the new child', (from, to) => {
-    expect(screenOf(step(armedSession(from), armEvent(to)).state)['armModeState']).toEqual({
+    expect(screenOf(step(armedSession(from), armEvent(to)).state)['currentArmModeState']).toEqual({
       kind: 'armed',
       child: armedChild(to),
     })
@@ -204,7 +205,7 @@ describe('FR-016, SP-4 (T-280): armEntryPressed enters armed with the child the 
 
   it('armed.taskShapeArmed(SH-1) x armEntryPressed(taskShapeArmed, SH-2) [not isSameArm] -> armed.taskShapeArmed carrying SH-2', () => {
     const after = screenOf(step(armedSession('taskShapeArmed'), armEvent('taskShapeArmed', OTHER_SHAPE_KIND)).state)
-    expect(after['armModeState']).toEqual({ kind: 'armed', child: armedChild('taskShapeArmed', OTHER_SHAPE_KIND) })
+    expect(after['currentArmModeState']).toEqual({ kind: 'armed', child: armedChild('taskShapeArmed', OTHER_SHAPE_KIND) })
   })
 })
 
@@ -236,7 +237,7 @@ describe('JDG-2364, HF-15 (T-289): taskGroupGrabStateMachine holds grabPressed a
 
 describe('HF-15, IN-1 (T-289): the grab against advanceScreenSession', () => {
   const PRESS = { type: 'pointerPressed', pressRow: 'PTD-3', pressedOn: { kind: 'taskGroupGrabStrip', taskGroupId: 'g1' } }
-  const grabOf = (session: ScreenSession): unknown => gestureOf(session)['taskGroupGrabState']
+  const grabOf = (session: ScreenSession): unknown => gestureOf(session)['currentTaskGroupGrabState']
   const PRESSED = { kind: 'grabbed', child: { kind: 'grabPressed' } }
   const CARRYING = { kind: 'grabbed', child: { kind: 'carrying' } }
 
@@ -307,30 +308,30 @@ describe('T-283 RG-14, DFC-2720 (T-280): escapePressed against advanceScreenSess
     ['documentSettingsDisplayed', { kind: 'documentSettingsDisplayed' }],
   ]
   const OPEN = { kind: 'open', surfaceName: 'U-30' }
-  const panelOf = (session: ScreenSession): unknown => screenOf(session)['propertiesPanelContentState']
-  const surfaceOf = (session: ScreenSession): unknown => screenOf(session)['openSurfaceState']
+  const panelOf = (session: ScreenSession): unknown => screenOf(session)['currentPropertiesPanelContentState']
+  const surfaceOf = (session: ScreenSession): unknown => screenOf(session)['currentOpenSurfaceState']
 
   it.each(PANELS)("%s x escapePressed(rung='propertiesPanel') [isRungPropertiesPanel] -> hidden", (_, panel) => {
-    const after = step(withScreen({ propertiesPanelContentState: panel }), { type: 'escapePressed', rung: 'propertiesPanel' }).state
+    const after = step(withScreen({ currentPropertiesPanelContentState: panel }), { type: 'escapePressed', rung: 'propertiesPanel' }).state
     expect(panelOf(after)).toEqual({ kind: 'hidden' })
   })
 
   it.each(PANELS)("%s & openSurfaceStateMachine.open x escapePressed(rung='propertiesPanel'): the panel hides, the surface stays open", (_, panel) => {
-    const session = withScreen({ propertiesPanelContentState: panel, openSurfaceState: OPEN })
+    const session = withScreen({ currentPropertiesPanelContentState: panel, currentOpenSurfaceState: OPEN })
     const after = step(session, { type: 'escapePressed', rung: 'propertiesPanel' }).state
     expect(panelOf(after)).toEqual({ kind: 'hidden' })
     expect(surfaceOf(after)).toBe(surfaceOf(session))
   })
 
   it.each(PANELS)("%s & openSurfaceStateMachine.open x escapePressed(rung='surface') [isRungSurface]: the surface closes, the panel stays", (_, panel) => {
-    const session = withScreen({ propertiesPanelContentState: panel, openSurfaceState: OPEN })
+    const session = withScreen({ currentPropertiesPanelContentState: panel, currentOpenSurfaceState: OPEN })
     const after = step(session, { type: 'escapePressed', rung: 'surface' }).state
     expect(surfaceOf(after)).toEqual({ kind: 'closed' })
     expect(panelOf(after)).toBe(panelOf(session))
   })
 
   it.each(PANELS)("%s & openSurfaceStateMachine.closed x escapePressed(rung='surface'): the panel is not hidden", (_, panel) => {
-    const session = withScreen({ propertiesPanelContentState: panel })
+    const session = withScreen({ currentPropertiesPanelContentState: panel })
     expect(panelOf(step(session, { type: 'escapePressed', rung: 'surface' }).state)).toBe(panelOf(session))
   })
 })
@@ -339,9 +340,9 @@ describe('IN-4, T-283 RG-14 (PI-36): escapeTarget gives propertiesPanel when onl
   const NOTHING: EscapeContext = {
     isTextEntryUnsettled: false,
     isSurfaceOpen: false,
-    gestureInFlight: false,
+    isDragInProgress: false,
     isArmed: false,
-    dualCursorMode: false,
+    isDualCursorMode: false,
   }
 
   it("only the properties panel open -> 'propertiesPanel'", () => {
@@ -361,7 +362,7 @@ const GENERATED_OPEN = '// <generated -- do not edit by hand>'
 const GENERATED_CLOSE = '// </generated>'
 
 function generatedRegionOf(unit: string): string {
-  const text = readFileSync(join(process.cwd(), unit), 'utf8').replace(/\r\n/g, '\n')
+  const text = readRepoFile(join(process.cwd(), unit), 'utf8').replace(/\r\n/g, '\n')
   const start = text.indexOf(GENERATED_OPEN)
   const end = text.indexOf(GENERATED_CLOSE, start)
   if (start < 0 || end < 0) throw new Error(`${unit} has no generated region`)
@@ -399,9 +400,13 @@ describe('5.5, T-285 RA-2: every region\'s guard list is printed as the generate
     expect([...(union as string[])].sort()).toEqual([...guards].sort())
   })
 
-  it('the manuscript defines 65 guards across the regions, isRungPropertiesPanel among them', () => {
+  it('the manuscript defines 74 guards across the regions, isRungPropertiesPanel among them (code seat A added one, CR-856 dropped isLeavingHolidaySettings, DFC-3742 dropped isLeavingDocumentSettings, its S4 added the two window rungs and S5 added the two relay link guards; CR-882 added isRelayConnectionSurface, isTryAimedByDialog and isRefusedForVersion; CR-889 added hasChosenTaskGroups; CR-905 added isRefusedForPageVersion)', () => {
     const all = MANUSCRIPT.regions.flatMap((r) => (r.guards ?? []).map((g) => g.name))
-    expect(all).toHaveLength(65)
+    expect(all).toHaveLength(74)
     expect(all).toContain('isRungPropertiesPanel')
+    expect(all).toContain('hasChosenTaskGroups')
+    expect(all).toContain('isRefusedForPageVersion')
+    expect(all).toEqual(expect.arrayContaining(['isRefusedByRelay', 'hasRetryLeft']))
+    expect(all).not.toContain('isLeavingDocumentSettings')
   })
 })

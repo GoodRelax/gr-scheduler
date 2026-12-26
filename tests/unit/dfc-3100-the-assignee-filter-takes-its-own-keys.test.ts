@@ -11,7 +11,7 @@ import { contextOf, documentOf, panelOf, personOf, REQUIREMENTS, seatOf, taskIte
 import { selfAndDescendants, stage, wiringOf, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 
 const AS_5_FILTER_TAKES_ITS_KEYS =
-  '⭐ 絞り込みの欄は文字入力の欄であり、焦点があるあいだに打ったキーは欄が取ること（MUST） —— 単独のキーの割当（表 T-036）も `Backspace` の削除（`SK-3`）も働かない。'
+  '絞り込みの欄に焦点がある間、`GRS` は、打ったキーを文字入力の欄である絞り込みの欄に取らせること（単独のキーの割当（表 T-036）も `Backspace` の削除（`SK-3`）も働かない）。'
 
 const ASSIGNEE_ROW = 'PR-16'
 const TASK = 20
@@ -24,6 +24,7 @@ const DOCUMENT = documentOf({
   assignments: [seatOf(30, TASK, ALPHA.uid)],
 })
 
+// Spec: T-225, AS-5
 describe('DFC-3100 -- the clause these cases press', () => {
   it('01-04 T-225 AS-5 holds the filter clause word for word', () => {
     expect(REQUIREMENTS).toContain(AS_5_FILTER_TAKES_ITS_KEYS)
@@ -33,7 +34,7 @@ describe('DFC-3100 -- the clause these cases press', () => {
 const viewOf = (panel: PropertiesPanel): ScreenView =>
   ({
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: { documentTitle: null, openedFileName: null, fileSavedAt: null, fileNeverSavedText: '', commands: [], language: 'ja' },
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: panel,
@@ -44,7 +45,7 @@ const viewOf = (panel: PropertiesPanel): ScreenView =>
     tooltips: [],
   }) as unknown as ScreenView
 
-// WHY: the shared fake has no dispatchEvent and fires no focus events; a browser bubbles from the target up, after the
+// Why: the shared fake has no dispatchEvent and fires no focus events; a browser bubbles from the target up, after the
 // capturing listeners of the document.
 function fire(built: Stage, target: FakeElement, init: Readonly<Record<string, unknown>>): void {
   const event = {
@@ -65,7 +66,7 @@ function fire(built: Stage, target: FakeElement, init: Readonly<Record<string, u
   }
 }
 
-// WHY: each element is given its own dispatchEvent, so no prototype changes for any other file.
+// Why: each element is given its own dispatchEvent, so no prototype changes for any other file.
 function armed(built: Stage): void {
   for (const node of selfAndDescendants(built.root())) {
     const record = node as unknown as Record<string, unknown>
@@ -101,6 +102,7 @@ function focused(opened: Opened): void {
   fire(opened.built, opened.filter, { type: 'focusin' })
 }
 
+// Spec: IF-9, AS-5, PR-16
 describe(`IF-9 -- focusing the filter begins a field edit (fieldEditBegan)`, () => {
   it('AS-5 (MUST): the focus entering the filter raises a began notice naming PR-16', () => {
     const opened = openedFilter()
@@ -119,15 +121,16 @@ describe(`IF-9 -- focusing the filter begins a field edit (fieldEditBegan)`, () 
   })
 })
 
-const keyOf = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { ctrl: false, shift: false, alt: false, meta: false } })
+const keyOf = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } })
 
-// WHY: a selected Task stands behind the panel, so SK-3 would have something to delete if the key reached it.
+// Why: a selected Task stands behind the panel, so SK-3 would have something to delete if the key reached it.
 const contextWith = (isTextEntryUnsettled: boolean): InputContext => ({
   ...contextOf(DOCUMENT),
   selection: selectionWith(emptySelection(), taskItem(TASK)),
   isTextEntryUnsettled,
 })
 
+// Spec: T-225, AS-5, SK-18, SK-3
 describe(`T-225 AS-5 -- ${AS_5_FILTER_TAKES_ITS_KEYS}`, () => {
   it.each(['f', 'F', 'n', 'N', 'p', 'P', 'y', 'Y', 'Backspace', 'Delete'])('AS-5 (MUST): "%s" while the filter is being edited assigns nothing and is left to the field', (key) => {
     const translated = commandFromInput(keyOf(key), contextWith(true))

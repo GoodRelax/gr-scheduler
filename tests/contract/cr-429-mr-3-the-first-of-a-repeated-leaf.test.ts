@@ -1,6 +1,6 @@
 // CR-429: a leaf that arrives twice under one parent is read once, the first, and the rest are counted for RS-60.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -20,9 +20,10 @@ import {
 } from '../unit/cr-429-mspdi-schema'
 
 const MR_3_FIRST_AND_TELL =
-  '値だけを持つ子（葉）が同じ親の下に同じ名前で 2 つ以上あるときは、最初のものを採り、表 T-233 の `RS-60` で告げること（MUST）。'
+  'もし値だけを持つ子（葉）が同じ親の下に同じ名前で 2 つ以上ある場合、`GRS` は、最初の葉を採ること。' +
+  'もし同じ親の下に同じ名前の葉が 2 つ以上ある場合、`GRS` は、表 T-233 の `RS-60` で告げること'
 
-const MR_3_NOT_SILENT = '⛔ 黙って採ってはならない（MUST NOT）'
+const MR_3_NOT_SILENT = 'もし同じ親の下に同じ名前の葉が 2 つ以上ある場合、`GRS` は、表 T-233 の `RS-60` で告げること'
 
 const RS_60_SCENE = '1 つしか置けない要素が 2 つ以上あったので、最初のものを採った'
 
@@ -31,13 +32,13 @@ const RS_60_COUNT = '件数を添えること —— 採らなかった要素の
 const WORDS = ['docs/spec/_source/display-words.json', 'src/adapter/screen-renderer/display-words.json'] as const
 
 interface ReasonEntry {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly text: { readonly ja: string; readonly en: string }
 }
 
-function reasonIn(path: string, rowId: string): ReasonEntry | undefined {
-  const raw = JSON.parse(readFileSync(join(process.cwd(), ...path.split('/')), 'utf8')) as { reasons: ReasonEntry[] }
-  return raw.reasons.find((each) => each.rowId === rowId)
+function reasonIn(path: string, specTableRowId: string): ReasonEntry | undefined {
+  const raw = JSON.parse(readRepoFile(join(process.cwd(), ...path.split('/')), 'utf8')) as { reasons: ReasonEntry[] }
+  return raw.reasons.find((each) => each.specTableRowId === specTableRowId)
 }
 
 function rs60(): { readonly scene: string; readonly manner: string; readonly source: string } {
@@ -52,6 +53,7 @@ function withTaskLeafTwice(root: Spec, uid: number, afterName: string, repeated:
 
 const NAME_TWICE = withTaskLeafTwice(pj12Fixture(), 2, 'Name', leaf('Name', 'Piers again'))
 
+// Spec: MR-3, T-265, RS-60, T-233, NT-5
 describe('the rows these cases answer to', () => {
   it('MR-3: the clause is still where the cases found it', () => {
     const row = specTable('T-265').rows.find((each) => each.id === 'MR-3')
@@ -75,6 +77,7 @@ describe('the rows these cases answer to', () => {
   })
 })
 
+// Spec: MR-3, FR-021, EX-1
 describe('MR-3 -- the first of a repeated leaf is taken, and the rest are counted', () => {
   it('MR-3: a file with no repeated leaf counts none -- repeated Tasks, links and timephased rows are not leaves', () => {
     expect(accepted(mspdiText(pj12Fixture({ outlineCodes: true }))).duplicateLeaves).toBe(0)
@@ -82,14 +85,14 @@ describe('MR-3 -- the first of a repeated leaf is taken, and the rest are counte
 
   it('MR-3: a Task name given twice is read as the first, and one leaf is counted', () => {
     const read = accepted(mspdiText(NAME_TWICE))
-    expect(read.document.schedule.tasks.find((each) => each.uid === 2)?.name).toBe('Piers')
+    expect((read.document.scheduleData.tasks ?? []).find((each) => each.uid === 2)?.name).toBe('Piers')
     expect(read.duplicateLeaves).toBe(1)
   })
 
   it('MR-3: the second name need not follow the first -- the first in the file is still the one taken', () => {
     const far = withTask(pj12Fixture(), 2, (children) => [...children, leaf('Name', 'Piers at the end')])
     const read = accepted(mspdiText(far))
-    expect(read.document.schedule.tasks.find((each) => each.uid === 2)?.name).toBe('Piers')
+    expect((read.document.scheduleData.tasks ?? []).find((each) => each.uid === 2)?.name).toBe('Piers')
     expect(read.duplicateLeaves).toBe(1)
   })
 
@@ -123,7 +126,7 @@ describe('MR-3 -- the first of a repeated leaf is taken, and the rest are counte
       insertedAfter(children, 'Title', leaf('Title', 'Another plan')),
     )
     const read = accepted(mspdiText(twice))
-    expect(read.document.schedule.project.title).toBe('Bridge program plan')
+    expect(read.document.scheduleData.project?.title).toBe('Bridge program plan')
     expect(read.duplicateLeaves).toBe(1)
   })
 

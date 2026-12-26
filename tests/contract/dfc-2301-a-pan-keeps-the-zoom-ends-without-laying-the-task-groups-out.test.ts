@@ -7,6 +7,7 @@ import {
   type HumanInput,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { dayWidthPxOf } from '../../src/entity/document-model/document-settings/document-settings'
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import { here } from './cr-610-file-flow-stage'
 import { pointerOf } from '../unit/cr-541-stage'
@@ -31,15 +32,16 @@ const PAN_FROM = { x: 760, y: 420 }
 const PAN_STEPS = 12
 const PAN_STEP_PX = 9
 
-const CTRL = { ctrl: true }
+const CTRL = { isCtrlPressed: true }
 
 const send = async (built: PaletteStage, input: HumanInput): Promise<void> => {
   await built.key(input as never)
 }
 
 const placeOf = (built: PaletteStage) => {
-  const settings = built.loop.document().documentSettings
-  return [settings.scrollDate, settings.scrollDateFraction, settings.scrollTaskGroupId, settings.scrollTaskGroupFraction]
+  const scroll = built.loop.document().documentSettings?.scrollPosition
+  const fixed = scroll?.type === 'fixed' ? scroll : undefined
+  return [fixed?.leftEdgeDay, fixed?.leftEdgeDayOffsetPercent, fixed?.topEdgeTaskGroupId, fixed?.topEdgeTaskGroupOffsetPercent]
 }
 
 async function pan(built: PaletteStage): Promise<void> {
@@ -50,13 +52,16 @@ async function pan(built: PaletteStage): Promise<void> {
   await send(built, pointerOf('up', PAN_FROM.x - PAN_STEPS * PAN_STEP_PX, PAN_FROM.y - PAN_STEPS * PAN_STEP_PX, CTRL))
 }
 
-// see S-96, S-97, OP-10
-// WHY: a stored place and zoom one IC-12 step above the floor, so one press reaches the end.
+// Spec: S-96, S-97, OP-10
+// Why: a stored place and zoom one IC-12 step above the floor, so one press reaches the end.
 const oneStepAboveTheTimeFloor = (): Document => {
   const document = here()
-  const taskGroupId = document.schedule.taskGroups[0]?.id ?? null
+  const topEdgeTaskGroupId = document.scheduleData.taskGroups?.[0]?.id ?? ''
+  const leftEdgeDay = (document.scheduleData.tasks?.[0]?.start ?? '').slice(0, 10)
   const zoomX = NOT_STORED_ZOOM_BOUNDS['S-97'] * NOT_STORED_ZOOM_STEP['S-96']
-  return { ...document, documentSettings: { ...document.documentSettings, scrollTaskGroupId: taskGroupId, zoomX } }
+  const dayWidthPx = zoomX * dayWidthPxOf({})
+  const scrollPosition = { type: 'fixed', leftEdgeDay, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: 0 } as const
+  return { ...document, documentSettings: { ...document.documentSettings, scrollPosition, dayWidthPx } }
 }
 
 const isEnabled = (built: PaletteStage, icon: string): boolean => {
@@ -65,6 +70,7 @@ const isEnabled = (built: PaletteStage, icon: string): boolean => {
   return (found[0] as { isEnabled: boolean }).isEnabled
 }
 
+// Spec: CE-6, IMPS-2083
 describe('DFC-2301 -- a pan keeps the IC-12..IC-15 ends without asking them again', () => {
   beforeEach(() => {
     asked.count = 0

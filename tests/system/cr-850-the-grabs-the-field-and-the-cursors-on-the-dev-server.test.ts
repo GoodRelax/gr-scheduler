@@ -1,38 +1,40 @@
 // CR-850 on the dev server: at the hour tier the status date field, the grabs, the cursors and the Dual Cursor interval read 15 minutes; the day tier reads whole days.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
-import { taskGroupsDocument } from './w3-t1-stage'
+import { rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const FR_046_FIELD = '⭐ 欄の形は `FR-158` の 表 T-375 の `TX-3` に従い、時刻を表示するときは日付と時刻の欄とし、打った分を丸めずに `statusDate` に書くこと（MUST）'
-const T_378_READERS = '⭐ 本表の単位は、掴み代のほか、基準日線のドラッグ（`FR-046`）、デュアルカーソルの線（`FR-082` の 表 T-029a の `DC-3`）、ガイドカーソルの札（表 T-029 の `CU-3`）も読むこと（MUST）'
-const CY_5_FIFTEEN = '⭐ 15 分で寄せるとき（`SG-2`）は、寄せた分だけずらすこと（MUST）'
+const FR_046_FIELD = '時刻を表示している間、欄で日付と時刻を確定したとき、`GRS` は、打った分を丸めずに `statusDate` に書くこと'
+const T_378_READERS = '`GRS` は、表 T-378 の単位を、掴み代のほか、基準日線のドラッグ（`FR-046`）、デュアルカーソルの線（`FR-082` の 表 T-029a の `DC-3`）、ガイドカーソルのラベル（表 T-029 の `CU-3`）にも当てること'
+const CY_5_FIFTEEN = '15 分で寄せる（`SG-2`）間、`GRS` は、寄せた分だけコピーをずらすこと'
 
 const AGENT_API = rowOf(specTable('T-109'), 'IC-20').id
 const PROPERTIES = '[data-role="Properties Panel"]'
 const STATUS_LINE = '[data-figure="status-line"]'
 const PLAN_OF_TASK_1 = '[data-figure="task-1-plan"]'
 const HOUR_TICKS = '[data-figure^="ruler-hour-tick-"]'
-// WHY: zoomX 100 is well over S-577 (hour tier) and S-578 (half-hour grid); every x below is read from the hour ticks.
-const HOUR_TIER_ZOOM = 100
+// Why: zoom 125 is over S-577 and S-578, and wide enough that IMPS-712 prints every hour; x is read from the hour ticks.
+const HOUR_TIER_ZOOM = 125
 const STATUS_AT = '2026-03-04T12:00:00'
 const PINNED_NOW = new Date('2026-03-04T09:00:00')
 const DEFAULT_FINISH = 'T17:00:00'
 
 let browser: Browser | null = null
 
+// Spec: T-109
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-109
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -69,9 +71,9 @@ async function openAtHourTier(): Promise<Opened> {
   await readSettledDrawnSvg(page)
   expect(await pressEntrance(page, AGENT_API), 'FR-065: the Agent API entrance is on the screen').toBe(true)
   const built = JSON.parse(
-    taskGroupsDocument({ rows: 2, settings: { zoomX: HOUR_TIER_ZOOM, scrollDate: '2026-03-04T06:00:00', isTimeOfDayVisible: true } }),
+    taskGroupsDocument({ rows: 2, settings: { dayWidthPx: HOUR_TIER_ZOOM * 3.75, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-03-04', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 }, isTimeOfDayVisible: true } }),
   )
-  built.schedule.project.statusDate = STATUS_AT
+  built.scheduleData.project.statusDate = STATUS_AT
   expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-850-grabs.json', JSON.stringify(built))
   return { page, close: async () => context.close() }
@@ -84,8 +86,8 @@ interface Axis {
   readonly xOf: (minute: number) => number
 }
 
-// WHY: the hour ticks carry their minute in the figure key, so x and time come from one drawing.
-/** @purity semi-pure-b */
+// Why: the hour ticks carry their minute in the figure key, so x and time come from one drawing.
+/** @purity semi-pure-mutable */
 async function axisOf(page: Page): Promise<Axis> {
   const ticks = await page.evaluate((selector: string) =>
     [...document.querySelectorAll(selector)]
@@ -102,12 +104,12 @@ async function axisOf(page: Page): Promise<Axis> {
   return { xOf: (minute: number) => first.x + (minute - first.minute) * perMinute }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readSchedule(page: Page): Promise<any> {
-  return page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): any } }).grSchedulerAgentApi.readDocument().schedule)
+  return page.evaluate(() => (window as unknown as { grSchedulerAgentApi: { readDocument(): any } }).grSchedulerAgentApi.readDocument().scheduleData)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function boxOf(page: Page, selector: string): Promise<{ x: number; y: number; w: number; h: number }> {
   const box = await page.locator(selector).first().boundingBox()
   if (box === null) throw new Error(`${selector} has no box`)
@@ -131,8 +133,8 @@ async function arm(page: Page, icon: string): Promise<void> {
   await readSettledDrawnSvg(page)
 }
 
-// WHY: the point tip (CU-3 label, DC-3 readout) carries no role; its lines are the leaf divs that hold a dated text.
-/** @purity semi-pure-b */
+// Why: the point tip (CU-3 label, DC-3 readout) carries no role; its lines are the leaf divs that hold a dated text.
+/** @purity semi-pure-mutable */
 async function pointTipLines(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll('div')]
@@ -146,6 +148,7 @@ const rowBY = async (page: Page): Promise<number> => {
   return plan.y + plan.h / 2 + plan.h * 3
 }
 
+// Spec: T-109
 test.describe('CR-850 the manuscript these cases are driven by', () => {
   for (const clause of [FR_046_FIELD, T_378_READERS, CY_5_FIFTEEN]) {
     test(`01-04 still says: ${clause.slice(-40)}`, () => {
@@ -154,6 +157,7 @@ test.describe('CR-850 the manuscript these cases are driven by', () => {
   }
 })
 
+// Spec: FR-046, FO-8, FR-103, GO-2, TC-6, TC-10, CY-5, CU-3, DC-3
 test.describe('CR-850 at the hour tier, on the dev server', () => {
   test.setTimeout(180_000)
 
@@ -185,7 +189,7 @@ test.describe('CR-850 at the hour tier, on the dev server', () => {
         const axis = await axisOf(page)
         const plan = await boxOf(page, PLAN_OF_TASK_1)
         const finish = minuteOf(String((await readSchedule(page)).tasks[0].finish))
-        // STEP: grab the plan finish 1 px inside its end and release about 1 h 10 min later (1 h 25 with the second pass).
+        // Step: grab the plan finish 1 px inside its end and release about 1 h 10 min later (1 h 25 with the second pass).
         await pull(page, { x: plan.x + plan.w - 1, y: plan.y + plan.h / 2 }, { x: axis.xOf(finish + 72), y: plan.y + plan.h / 2 }, modifier)
         const moved = minuteOf(String((await readSchedule(page)).tasks[0].finish))
         expect(moved - finish, `released 72 minutes later (modifier ${String(modifier)})`).toBe(75)
@@ -246,9 +250,9 @@ test.describe('CR-850 at the hour tier, on the dev server', () => {
       const axis = await axisOf(page)
       const plan = await boxOf(page, PLAN_OF_TASK_1)
       const source = (await readSchedule(page)).tasks[0]
-      // WHY: the bar runs off the left edge and the status line crosses it at 12:00, so the press sits at 15:00, clear of both.
+      // Why: the bar runs off the left edge and the status line crosses it at 12:00, so the press sits at 15:00, clear of both.
       const from = { x: axis.xOf(minuteOf(String(source.finish)) - 120), y: plan.y + plan.h / 2 }
-      // STEP: select the bar (FR-033 copies the Selection), then Ctrl-drag the body by 66 minutes.
+      // Step: select the bar (FR-033 copies the Selection), then Ctrl-drag the body by 66 minutes.
       await page.mouse.click(from.x, from.y)
       await readSettledDrawnSvg(page)
       await pull(page, from, { x: from.x + axis.xOf(66) - axis.xOf(0), y: from.y }, 'Control')
@@ -297,6 +301,7 @@ test.describe('CR-850 at the hour tier, on the dev server', () => {
   })
 })
 
+// Spec: SG-1, CU-3
 test.describe('CR-850 at the day tier with the time shown, on the dev server', () => {
   test.setTimeout(180_000)
 
@@ -311,7 +316,7 @@ test.describe('CR-850 at the day tier with the time shown, on the dev server', (
       const source = (await readSchedule(page)).tasks[0]
       const before = String(source.finish)
       const perDay = (plan.w * 1440) / (minuteOf(before) - minuteOf(String(source.start)))
-      // STEP: pull the plan finish right by about 1.6 days, measured on the drawn bar.
+      // Step: pull the plan finish right by about 1.6 days, measured on the drawn bar.
       await pull(page, { x: plan.x + plan.w - 1, y: plan.y + plan.h / 2 }, { x: plan.x + plan.w - 1 + perDay * 1.6, y: plan.y + plan.h / 2 }, null)
       const after = String((await readSchedule(page)).tasks[0].finish)
       expect(after.slice(10, 19), 'a whole-day unit writes the default finish time').toBe(DEFAULT_FINISH)

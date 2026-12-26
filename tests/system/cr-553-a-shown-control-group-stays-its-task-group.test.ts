@@ -5,25 +5,25 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { specTable } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
+import { shortIdOf, taskGroupIdOf } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
-// see DR-4, S-540
-// WHY: the Agent API's read holds no "$schema" (it stands in the written text only), so the template gives it.
+// Spec: DR-4, S-540
 const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as { $schema: string }
 
-// see T-109, HF-13
+// Spec: T-109, HF-13
 const OPEN_ONE_TIER = ((): string => {
   const found = specTable('T-109').rows.filter((row) => row.cells.some((cell) => /HF-13(?![0-9])/.test(cell)))
   if (found.length !== 1) throw new Error(`table T-109 has ${found.length} entrances governed by HF-13`)
   return found[0]?.id ?? ''
 })()
 
-// see FR-065, T-109
+// Spec: FR-065, T-109
 const AGENT_API_ENTRANCE = ((): string => {
   const found = specTable('T-109').rows.filter((row) => row.cells.some((cell) => /FR-065(?![0-9])/.test(cell)))
   if (found.length !== 1) throw new Error(`table T-109 has ${found.length} entrances governed by FR-065`)
@@ -31,7 +31,7 @@ const AGENT_API_ENTRANCE = ((): string => {
 })()
 
 const HF_6_NOT_THE_LOWER_TASK_GROUP =
-  '群が下のタスクグループに重なっているとき、群の上にあるポインタを、下のタスクグループ名に乗っていると数えてはならない（MUST NOT）'
+  '群が下のタスクグループに重なっているとき、`GRS` は、群の上にあるポインターを、下のタスクグループ名に乗っていると数えないこと'
 
 const ROW = '[data-depth]'
 const GRID = '[data-row-folding-grid]'
@@ -49,7 +49,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function openedBrowser(): Browser {
   if (browser === null) throw new Error('the reference browser was not opened')
   return browser
@@ -62,8 +62,8 @@ async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> 
   await page.mouse.up()
 }
 
-// see FR-067, FR-065, T-107
-// WHY: the document is built from the one the app opens with, so every column keeps the shape the
+// Spec: FR-067, FR-065, T-107
+// Why: the document is built from the one the app opens with, so every column keeps the shape the
 // schema holds; it reaches the page through the embedded-document route of FR-067, not AM-8 (FR-022 waits).
 /** @purity non-pure */
 async function documentWithTaskGroups(baseURL: string, roots: number, offset: number): Promise<string> {
@@ -78,48 +78,41 @@ async function documentWithTaskGroups(baseURL: string, roots: number, offset: nu
     }, AGENT_API_ENTRANCE)
     if (at === null) throw new Error(`the entrance ${AGENT_API_ENTRANCE} is not drawn`)
     await pressAt(page, at)
-    await page.waitForTimeout(600)
-    return await page.evaluate((asked: { count: number; offset: number; schemaAddress: string }) => {
+    await page.waitForFunction(() => (window as unknown as { grSchedulerAgentApi?: unknown }).grSchedulerAgentApi !== undefined)
+    return await page.evaluate((asked: { count: number; offset: number; schemaAddress: string; ids: readonly { root: string; child: string }[] }) => {
       type Bag = Record<string, unknown>
-      const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(includeCarry?: boolean): unknown } }).grSchedulerAgentApi
+      const api = (window as unknown as { grSchedulerAgentApi?: { readDocument(includesPassthrough?: boolean): unknown } }).grSchedulerAgentApi
       if (api === undefined) throw new Error('the Agent API did not open')
-      // WHY: AM-3 leaves the MSPDI carry out unless asked, and this fixture is re-opened as a whole document.
-      const held = api.readDocument(true) as { schedule: Bag & { project: Bag; tasks: Bag[]; taskGroups: Bag[] }; documentSettings: Bag }
-      const task0 = held.schedule.tasks[0] ?? {}
-      const group0 = held.schedule.taskGroups[0] ?? {}
+      const held = api.readDocument(true) as { scheduleData: Bag & { tasks?: Bag[] }; documentSettings: Bag }
+      const taskStyle = ((held.scheduleData.tasks ?? [])[0]?.['grs'] as Bag | undefined)?.['style']
+      const style = { color: { type: 'theme' } }
       const groups: Bag[] = []
       const tasks: Bag[] = []
-      const members: Bag[] = []
       let uid = 1
       for (let index = 0; index < asked.count; index += 1) {
-        groups.push({ ...group0, id: `r${index}`, parentId: null, order: index, name: `Row ${index}`, treeState: 'collapsed', minHeightPx: null })
-        groups.push({ ...group0, id: `r${index}c`, parentId: `r${index}`, order: 0, name: `Child ${index}`, treeState: 'auto', minHeightPx: null })
-        for (const taskGroupId of [`r${index}`, `r${index}c`]) {
-          const over: Bag = {
-            uid, name: `T${uid}`, start: '2026-01-05T08:00:00', finish: '2026-01-20T17:00:00', dependencies: [],
-            actualStart: null, actualFinish: null, actualDuration: null, stop: null, percentComplete: null,
-            resume: null, resumeValid: true, parentTaskUid: null, milestone: false,
-          }
-          tasks.push({ ...task0, ...Object.fromEntries(Object.entries(over).filter(([key]) => key in task0)) })
-          members.push({ taskGroupId, taskUid: uid })
+        const ids = asked.ids[index] ?? { root: '', child: '' }
+        groups.push({ id: ids.root, name: `Row ${index}`, siblingIndex: index, style })
+        groups.push({ id: ids.child, name: `Child ${index}`, parentTaskGroupId: ids.root, siblingIndex: 0, style, showMode: 'hiddenUntilZoomIn' })
+        for (const taskGroupId of [ids.root, ids.child]) {
+          tasks.push({ uid, name: `T${uid}`, start: '2026-01-05T08:00:00', finish: '2026-01-20T17:00:00', grs: { style: taskStyle, taskGroupId } })
           uid += 1
         }
       }
+      const { resources: _r, assignments: _a, highlightBoxes: _h, commentBoxes: _c, baselineTasks: _b, passthroughTasks: _pt, passthroughResources: _pr, passthroughAssignments: _pa, ...scheduleData } = held.scheduleData
+      const { pinnedTaskGroupIds: _p, ...documentSettings } = held.documentSettings
       return JSON.stringify({
         '$schema': asked.schemaAddress,
         ...held,
-        schedule: {
-          ...held.schedule,
-          project: { ...held.schedule.project, uidHighWaterMark: uid + 1 },
-          tasks, taskGroups: groups, taskGroupMembers: members, taskVisuals: [], highlightBoxes: [], commentBoxes: [],
-          resources: [], assignments: [], taskOrigins: [], baselineTasks: [],
-        },
+        scheduleData: { ...scheduleData, highestIssuedUid: uid + 1, tasks, taskGroups: groups },
         documentSettings: {
-          ...held.documentSettings, displayScale: 100, zoomY: 1, zoomX: 1, pinnedTaskGroupIds: [],
-          scrollTaskGroupId: 'r0', scrollTaskGroupFraction: asked.offset, scrollDate: '2026-01-01T00:00:00', scrollDateFraction: 0,
+          ...documentSettings,
+          displayScaleRatio: 1,
+          verticalZoom: { ratio: 1, automaticallyShownDepth: 5 },
+          dayWidthPx: 1,
+          scrollPosition: { type: 'fixed', leftEdgeDay: '2026-01-01', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: asked.ids[0]?.root ?? '', topEdgeTaskGroupOffsetPercent: asked.offset * 100 },
         },
       })
-    }, { count: roots, offset, schemaAddress: TEMPLATE['$schema'] })
+    }, { count: roots, offset, schemaAddress: TEMPLATE['$schema'], ids: Array.from({ length: roots }, (_, index) => ({ root: taskGroupIdOf(`r${index}`), child: taskGroupIdOf(`r${index}c`) })) })
   } finally {
     await context.close()
   }
@@ -176,9 +169,9 @@ interface DrawnTaskGroup {
   readonly entranceShown: boolean
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function drawnTaskGroups(page: Page): Promise<DrawnTaskGroup[]> {
-  return page.evaluate(
+  const rows = await page.evaluate(
     (asked: { row: string; grid: string; icon: string }) =>
       Array.from(document.querySelectorAll(asked.row)).map((row) => {
         const boxOf = (element: Element | null | undefined) => {
@@ -197,18 +190,19 @@ async function drawnTaskGroups(page: Page): Promise<DrawnTaskGroup[]> {
       }),
     { row: ROW, grid: GRID, icon: OPEN_ONE_TIER },
   )
+  return rows.map((row) => ({ ...row, id: shortIdOf(row.id) }))
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function taskGroupById(page: Page, id: string): Promise<DrawnTaskGroup> {
   const found = (await drawnTaskGroups(page)).find((row) => row.id === id)
   if (found === undefined) throw new Error(`task group ${id} is not drawn`)
   return found
 }
 
-// WHY: the left end of the name, where the page itself says the name is on top: the ground of the
+// Why: the left end of the name, where the page itself says the name is on top: the ground of the
 // group runs from the leftmost control to the right edge (HF-6), so it never covers this spot.
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function nameSpotOf(page: Page, id: string): Promise<{ x: number; y: number }> {
   const spot = await page.evaluate(
     (asked: { id: string; row: string }) => {
@@ -226,19 +220,20 @@ async function nameSpotOf(page: Page, id: string): Promise<{ x: number; y: numbe
       }
       return null
     },
-    { id, row: ROW },
+    { id: taskGroupIdOf(id), row: ROW },
   )
   if (spot === null) throw new Error(`the name of task group ${id} is nowhere on top`)
   return spot
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function ownerAt(page: Page, at: { x: number; y: number }): Promise<string | null> {
-  return page.evaluate(
+  const owner = await page.evaluate(
     (asked: { x: number; y: number; row: string }) =>
       document.elementFromPoint(asked.x, asked.y)?.closest(asked.row)?.getAttribute('data-group-id') ?? null,
     { ...at, row: ROW },
   )
+  return owner === null ? null : shortIdOf(owner)
 }
 
 test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was drawn for', () => {
@@ -254,9 +249,10 @@ test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was 
 
       const name = await nameSpotOf(page, 'r0')
       await page.mouse.move(name.x, name.y)
-      await page.waitForTimeout(400)
+      await expect
+        .poll(async () => (await taskGroupById(page, 'r0')).entranceShown, `HF-6: hovering r0's name draws its group (${OPEN_ONE_TIER})`)
+        .toBe(true)
       const shown = await taskGroupById(page, 'r0')
-      expect(shown.entranceShown, `HF-6: hovering r0's name draws its group (${OPEN_ONE_TIER})`).toBe(true)
       const entrance = shown.entrance
       const grid = shown.grid
       if (entrance === null || grid === null) throw new Error('r0 draws no lattice')
@@ -264,19 +260,19 @@ test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was 
       const taskGroupBottom = first.box.y + first.box.height
       expect(entrance.y + entrance.height, `the premise: ${OPEN_ONE_TIER} in the lower rank reaches over r1`).toBeGreaterThan(taskGroupBottom + 1)
 
-      // STEP: along the group to the part of the lower rank that lies over r1's band, then press there.
       const middle = { x: entrance.x + entrance.width / 2, y: entrance.y + entrance.height / 2 }
       const overNext = { x: middle.x, y: (taskGroupBottom + entrance.y + entrance.height) / 2 }
       await page.mouse.move(middle.x, middle.y, { steps: 8 })
       await page.mouse.move(overNext.x, overNext.y, { steps: 4 })
-      await page.waitForTimeout(300)
+      await nextPaint(page)
       expect(overNext.y, 'the premise: the pressed point is inside r1 band').toBeGreaterThan(second.box.y)
       expect(await ownerAt(page, overNext), HF_6_NOT_THE_LOWER_TASK_GROUP).toBe('r0')
       await pressAt(page, overNext)
-      await page.waitForTimeout(800)
 
+      await expect
+        .poll(async () => (await drawnTaskGroups(page)).map((row) => row.id), 'JDG-394: the press reached r0 and opened its child')
+        .toContain('r0c')
       const ids = (await drawnTaskGroups(page)).map((row) => row.id)
-      expect(ids, `JDG-394: the press reached r0 and opened its child: ${ids.slice(0, 6).join(' ')}`).toContain('r0c')
       expect(ids, 'and it did not reach r1').not.toContain('r1c')
     } finally {
       await opened.close()
@@ -290,18 +286,16 @@ test.describe('HF-6 / JDG-394 (MUST): a shown group stays the task group it was 
       const { page } = opened
       const nameOfFirst = await nameSpotOf(page, 'r0')
       await page.mouse.move(nameOfFirst.x, nameOfFirst.y)
-      await page.waitForTimeout(300)
+      await nextPaint(page)
       const nameOfSecond = await nameSpotOf(page, 'r1')
       await page.mouse.move(nameOfSecond.x, nameOfSecond.y, { steps: 6 })
-      await page.waitForTimeout(400)
-      expect((await taskGroupById(page, 'r0')).entranceShown, 'HF-6: r0 group is gone once the pointer left it').toBe(false)
+      await expect.poll(async () => (await taskGroupById(page, 'r0')).entranceShown, 'HF-6: r0 group is gone once the pointer left it').toBe(false)
+      await expect.poll(async () => (await taskGroupById(page, 'r1')).entranceShown, 'HF-6: the pointer on r1 name draws r1 group').toBe(true)
       const second = await taskGroupById(page, 'r1')
-      expect(second.entranceShown, 'HF-6: the pointer on r1 name draws r1 group').toBe(true)
       if (second.entrance === null) throw new Error('r1 draws no entrance')
       await pressAt(page, { x: second.entrance.x + second.entrance.width / 2, y: second.entrance.y + second.entrance.height / 2 })
-      await page.waitForTimeout(800)
+      await expect.poll(async () => (await drawnTaskGroups(page)).map((row) => row.id)).toContain('r1c')
       const ids = (await drawnTaskGroups(page)).map((row) => row.id)
-      expect(ids).toContain('r1c')
       expect(ids).not.toContain('r0c')
     } finally {
       await opened.close()
@@ -315,10 +309,8 @@ interface TaskGroupArea {
   readonly scrollbarTop: number
 }
 
-// see FR-051, GR-21
-// WHY: Scrollbars take their room from the Task Group Area (FR-051), so the vertical one spans exactly the
-// Task Group Area's height, and the horizontal one starts where nothing of the schedule may be drawn.
-/** @purity semi-pure-b */
+// Spec: FR-051, GR-21
+/** @purity semi-pure-mutable */
 async function taskGroupAreaOf(page: Page): Promise<TaskGroupArea> {
   return page.evaluate((selector: string) => {
     const bars = Array.from(document.querySelectorAll(selector)).map((one) => one.getBoundingClientRect())
@@ -340,7 +332,7 @@ async function scrollToTheEnd(page: Page): Promise<void> {
   let last = ''
   for (let turn = 0; turn < 60; turn += 1) {
     await page.mouse.wheel(0, 600)
-    await page.waitForTimeout(150)
+    await readSettledDrawnSvg(page)
     const seen = JSON.stringify((await drawnTaskGroups(page)).map((row) => [row.id, row.box.y]))
     if (seen === last) return
     last = seen
@@ -352,12 +344,12 @@ async function scrollToTheEnd(page: Page): Promise<void> {
 async function hoverAndRead(page: Page, id: string): Promise<DrawnTaskGroup> {
   const spot = await nameSpotOf(page, id)
   await page.mouse.move(spot.x, spot.y)
-  await page.waitForTimeout(400)
+  await expect.poll(async () => (await taskGroupById(page, id)).entranceShown, `HF-6: hovering task group ${id} draws its group`).toBe(true)
   return taskGroupById(page, id)
 }
 
 test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its lattice', () => {
-  test('scrolled to the end, the whole lattice of the last task group is inside the Task Group Area', async ({ baseURL }) => {
+  test('scrolled to the end, the whole lattice of the last task group is inside the Task Group Lanes', async ({ baseURL }) => {
     test.setTimeout(180_000)
     const opened = await openWith(baseURL, 60)
     try {
@@ -368,7 +360,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
       const shown = await hoverAndRead(page, 'r59')
       if (shown.grid === null || shown.entrance === null) throw new Error('the last task group draws no lattice')
       expect(shown.grid.height, 'the premise: the lattice is taller than the band').toBeGreaterThan(shown.box.height)
-      expect(shown.grid.y + shown.grid.height, 'LF-16: the lattice bottom is inside the Task Group Area').toBeLessThanOrEqual(area.bottom + 0.5)
+      expect(shown.grid.y + shown.grid.height, 'LF-16: the lattice bottom is inside the Task Group Lanes').toBeLessThanOrEqual(area.bottom + 0.5)
       const lowest = { x: shown.entrance.x + shown.entrance.width / 2, y: shown.entrance.y + shown.entrance.height - 1 }
       expect(await ownerAt(page, lowest), 'the lowest rank takes the pointer').toBe('r59')
     } finally {
@@ -376,14 +368,14 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
     }
   })
 
-  // see FR-055, T-109
+  // Spec: FR-055, T-109
   const FIT_ENTRANCE = ((): string => {
     const found = specTable('T-109').rows.filter((row) => row.cells.some((cell) => /FR-055(?![0-9])/.test(cell)))
     if (found.length !== 1) throw new Error(`table T-109 has ${found.length} entrances governed by FR-055`)
     return found[0]?.id ?? ''
   })()
 
-  // WHY: the Task Group Area is sized so that 40 one-lane task groups fit and 40 task groups plus the reserve do not; FR-055
+  // Why: the Task Group Lanes is sized so that 40 one-lane task groups fit and 40 task groups plus the reserve do not; FR-055
   // (MUST) then has to settle on depth 1, and a fit that forgot LF-16 would draw depth 2 and cut the lattice.
   const fittedWith = async (baseURL: string | undefined, spare: (reserve: number) => number) => {
     const measuring = await openWith(baseURL, 20)
@@ -407,7 +399,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
     }, FIT_ENTRANCE)
     if (entrance === null) throw new Error(`the entrance ${FIT_ENTRANCE} is not drawn`)
     await pressAt(page, entrance)
-    await page.waitForTimeout(800)
+    await nextPaint(page)
     await readSettledDrawnSvg(page)
     return { opened, area: await taskGroupAreaOf(page), band, reserve, rows: await drawnTaskGroups(page) }
   }
@@ -426,7 +418,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
     }
   })
 
-  test('the control: one reserve more of Task Group Area and the fit draws depth 2, the last lattice inside', async ({ baseURL }) => {
+  test('the control: one reserve more of Task Group Lanes and the fit draws depth 2, the last lattice inside', async ({ baseURL }) => {
     test.setTimeout(240_000)
     const fitted = await fittedWith(baseURL, (reserve) => reserve + 2)
     try {
@@ -435,7 +427,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
       expect(ids).toHaveLength(40)
       const shown = await hoverAndRead(fitted.opened.page, 'r19c')
       if (shown.grid === null) throw new Error('the last task group draws no lattice')
-      expect(shown.grid.y + shown.grid.height, 'LF-16: the last lattice is inside the Task Group Area').toBeLessThanOrEqual(fitted.area.bottom + 0.5)
+      expect(shown.grid.y + shown.grid.height, 'LF-16: the last lattice is inside the Task Group Lanes').toBeLessThanOrEqual(fitted.area.bottom + 0.5)
     } finally {
       await fitted.opened.close()
     }
@@ -443,7 +435,7 @@ test.describe('LF-16 / HF-19 (MUST): the last task group keeps room for its latt
 })
 
 test.describe('FR-051 / JDG-376 (MUST NOT): the group is not drawn into the horizontal Scrollbars band', () => {
-  test('a task group cut at the Task Group Area bottom, hovered, paints nothing of its group into the band', async ({ baseURL }) => {
+  test('a task group cut at the Task Group Lanes bottom, hovered, paints nothing of its group into the band', async ({ baseURL }) => {
     test.setTimeout(180_000)
     const opened = await openWith(baseURL, 60, BASE_SCREEN, 0.5)
     try {

@@ -28,6 +28,7 @@ const raiseBoth = (built: ShellBench): void => {
   built.send(keyOf('x'))
 }
 
+// Spec: NT-8, IN-4a
 describe('NT-8 (DFC-540 1) -- one Esc or one Enter dismisses ONE notice, the newest first', () => {
   it('Esc with two notices up leaves the older one', () => {
     const built = benchOf()
@@ -55,6 +56,7 @@ describe('NT-8 (DFC-540 1) -- one Esc or one Enter dismisses ONE notice, the new
   })
 })
 
+// Spec: NT-3
 describe('NT-3 (DFC-551 3) -- a notice raised again for the same reason is one notice with a larger count', () => {
   it('two raisings without a count stand as one notice that counts 2', () => {
     const built = benchOf()
@@ -75,6 +77,7 @@ describe('NT-3 (DFC-551 3) -- a notice raised again for the same reason is one n
   })
 })
 
+// Spec: BO-1
 describe('BO-1 (DFC-551 1) -- no picture before the dimensions settle, and one right after they do', () => {
   it('settleFirstFrameEnvironment returns with the first frame drawn, without waiting for an animation frame', () => {
     const real = (globalThis as any).requestAnimationFrame
@@ -87,7 +90,7 @@ describe('BO-1 (DFC-551 1) -- no picture before the dimensions settle, and one r
         readFieldEditNotices: () => [],
         readScreenPartAt: () => null,
       }
-      const loop = frameLoop({ showSvg: () => undefined } as never, taskGroupDocument([{ id: 'g1', parentId: null }]) as never, SCREEN, {
+      const loop = frameLoop({ showBeneathPicture: () => undefined } as never, taskGroupDocument([{ id: 'g1', parentId: null }]) as never, SCREEN, {
         surface: surface as never,
         language: 'ja',
       })
@@ -104,27 +107,29 @@ describe('BO-1 (DFC-551 1) -- no picture before the dimensions settle, and one r
   })
 })
 
+// Spec: FR-100
 describe('FR-100 (DFC-551 4) -- Undo and Redo with nothing to undo make no unsaved edit', () => {
   it('Ctrl+Z, then Ctrl+Y on a document nobody has edited leave hasUnsavedEdits false', () => {
     const built = benchOf()
     expect(built.loop.hasUnsavedEdits()).toBe(false)
-    built.send(keyOf('Z', { ctrl: true }))
+    built.send(keyOf('Z', { isCtrlPressed: true }))
     expect(built.loop.hasUnsavedEdits(), 'FR-100 MUST NOT: nothing was undone').toBe(false)
-    built.send(keyOf('Y', { ctrl: true }))
+    built.send(keyOf('Y', { isCtrlPressed: true }))
     expect(built.loop.hasUnsavedEdits(), 'FR-100 MUST NOT: nothing was redone').toBe(false)
   })
 })
 
+// Spec: FR-100
 describe('FR-100 (DFC-781) -- an Agent API write is an unsaved edit like a person\'s', () => {
   const apiOf = (built: ShellBench): AgentApi =>
-    installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-781', schemaVersion: TEMPLATE.schemaVersion } as never)
+    installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-781', schemaVersion: TEMPLATE.grsJsonVersion } as never)
 
   it('a write that changed the title makes hasUnsavedEdits true', () => {
     const built = benchOf()
     const api = apiOf(built)
     expect(built.loop.hasUnsavedEdits(), 'premise: nothing has been written').toBe(false)
-    api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setProjectTitle', title: 'Written by an agent' }] } as never)
-    expect(built.loop.document().schedule.project.title, 'premise: the write landed').toBe('Written by an agent')
+    api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { title: 'Written by an agent' } }] } as never)
+    expect(built.loop.document().scheduleData.project?.title, 'premise: the write landed').toBe('Written by an agent')
     expect(built.loop.hasUnsavedEdits(), 'FR-100 MUST: AI-made edits are lost with the tab as well').toBe(true)
   })
 })
@@ -132,6 +137,7 @@ describe('FR-100 (DFC-781) -- an Agent API write is an unsaved edit like a perso
 const dismissPart = (key: string): ScreenPart =>
   ({ part: 'Notification Area', entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: key }) as ScreenPart
 
+// Spec: NT-8, IN-1, WS-2
 describe('NT-8 / IN-1 (DFC-555, DFC-686) -- the dismiss entrance of a notice', () => {
   it('releasing on the dismiss entrance of the older notice removes that notice and not the newer one', () => {
     const built = benchOf()
@@ -147,13 +153,13 @@ describe('NT-8 / IN-1 (DFC-555, DFC-686) -- the dismiss entrance of a notice', (
     const built = benchOf()
     raiseBoth(built)
     const [older] = noticeKeys(built)
-    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-686', schemaVersion: TEMPLATE.schemaVersion } as never)
+    const api = installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'dfc-686', schemaVersion: TEMPLATE.grsJsonVersion } as never)
     built.aim(dismissPart(older as string))
     built.click(40, 40)
     built.aim(null)
     built.send(keyOf('Enter'))
     expect(noticeKeys(built), 'premise: both notices are gone').toEqual([])
-    const outcome: any = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setProjectTitle', title: 'After the dismissal' }] } as never)
-    expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
+    const outcome: any = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { title: 'After the dismissal' } }] } as never)
+    expect(outcome.isAccepted, JSON.stringify(outcome)).toBe(true)
   })
 })

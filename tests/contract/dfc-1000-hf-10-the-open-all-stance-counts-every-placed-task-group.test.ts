@@ -1,4 +1,4 @@
-// DFC-1000 spec-only cases: T-051 HF-10 / CR-570 decision 15 -- the head open-all entrance (IC-74) is armed while any task group the picture has not drawn exists, a task group scrolled out of the window included; pressed, it opens that task group and tells nothing; with every task group drawn it is faint and a press tells RS-31.
+// DFC-1000 spec-only cases: T-051 HF-10 / CR-570 decision 15 -- the head open-all entrance (IC-74) is armed while any task group is collapsed (IMPS-1979), a task group scrolled out of the window included; pressed, it opens that task group and tells nothing; with none collapsed it is faint and a press tells RS-31.
 
 import { describe, expect, it } from 'vitest'
 
@@ -12,8 +12,8 @@ const HEAD_OPEN_ALL = 'IC-74'
 const TASK_GROUP_PANEL = 'Task Group Panel'
 const NOTHING_TO_OPEN = 'RS-31'
 
-const HF_10_NOT_IN_HF_18 =
-  '押しが何かを変えるのは、押したタスクグループの配下に `FR-018` の 表 T-329 で描かれていないタスクグループが 1 つでもあるときである'
+const HF_2_ARMED_BY_WHAT_IS_COLLAPSED =
+  '押したタスクグループの配下に、折りたたまれているタスクグループ（`IMPS-1979`）が 1 つでもあるとき、`GRS` は、`Expand Below Button` の押しが何かを変えると判ずること'
 const FIRST = 'f0000000-0000-4000-8000-000000000000'
 const FIRST_CHILD = 'f0000000-0000-4000-8000-0000000000c1'
 const TASK_GROUPS = 40
@@ -22,23 +22,32 @@ const SCROLLED_TO = 25
 const idOf = (index: number): string => `f0000000-0000-4000-8000-${String(index).padStart(12, '0')}`
 
 function documentWith(firstState: 'collapsed' | 'auto') {
-  const rows = [
-    { id: FIRST, parentId: null, treeState: firstState },
-    { id: FIRST_CHILD, parentId: FIRST },
+  const rows: TaskGroupSeed[] = [
+    { id: FIRST, parentId: null },
+    firstState === 'collapsed' ? { id: FIRST_CHILD, parentId: FIRST, showMode: 'hiddenUntilZoomIn' } : { id: FIRST_CHILD, parentId: FIRST },
     ...Array.from({ length: TASK_GROUPS - 1 }, (_, index) => ({ id: idOf(index + 1), parentId: null })),
   ]
-  return taskGroupDocument(rows, { scrollTaskGroupId: idOf(SCROLLED_TO), scrollTaskGroupFraction: 0 })
+  return taskGroupDocument(rows, {
+    ...(firstState === 'auto' ? { verticalZoom: { ratio: 1, automaticallyShownDepth: 2 } } : {}),
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-04-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: idOf(SCROLLED_TO),
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+  })
 }
 
 const toldReasons = (view: ScreenView): readonly string[] =>
   view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
 
-const treeStateOf = (document: { schedule: { taskGroups: readonly { id: string; treeState: string }[] } }, id: string): string =>
-  document.schedule.taskGroups.find((one) => one.id === id)?.treeState ?? ''
+const showModeOf = (document: { scheduleData: { taskGroups: readonly { id: string; showMode?: string }[] } }, id: string): string =>
+  document.scheduleData.taskGroups.find((one) => one.id === id)?.showMode ?? 'automatic'
 
 describe('DFC-1000 -- the manuscript these cases are driven by', () => {
-  it('HF-2 / HF-10: an open entrance is armed by task groups the picture has not drawn under it, not by what is folded by hand', () => {
-    expect(REQUIREMENTS).toContain(HF_10_NOT_IN_HF_18)
+  it('HF-2 / HF-10: an open entrance is armed by task groups that are collapsed under it (IMPS-1979), not by the schedule filter or the scroll', () => {
+    expect(REQUIREMENTS).toContain(HF_2_ARMED_BY_WHAT_IS_COLLAPSED)
   })
 
   it('T-109 IC-74 is the entrance of HF-10 on the Task Group Panel', () => {
@@ -62,7 +71,7 @@ describe('DFC-1000 -- HF-10 a folded task group scrolled out of the window still
   it('pressing IC-74 opens the folded task group and tells nothing', async () => {
     const built = await paletteStage({ document: documentWith('collapsed') as never })
     await built.press(TASK_GROUP_PANEL, HEAD_OPEN_ALL)
-    expect(treeStateOf(built.loop.document() as never, FIRST)).not.toBe('collapsed')
+    expect(showModeOf(built.loop.document() as never, FIRST_CHILD)).not.toBe('hiddenUntilZoomIn')
     expect(toldReasons(built.last())).not.toContain(NOTHING_TO_OPEN)
   })
 })
@@ -75,14 +84,14 @@ describe('DFC-1000 -- HF-10 with every task group drawn the head entrance has no
 
   it('pressing IC-74 carries RS-31 unseen (CR-712) and writes nothing', async () => {
     const built = await paletteStage({ document: documentWith('auto') as never })
-    const before = JSON.stringify(built.loop.document().schedule.taskGroups)
+    const before = JSON.stringify(built.loop.document().scheduleData.taskGroups)
     await built.press(TASK_GROUP_PANEL, HEAD_OPEN_ALL)
     expect(toldReasons(built.last())).not.toContain(NOTHING_TO_OPEN)
-    expect(JSON.stringify(built.loop.document().schedule.taskGroups)).toBe(before)
+    expect(JSON.stringify(built.loop.document().scheduleData.taskGroups)).toBe(before)
   })
 })
 
-// see HF-2
+// Spec: HF-2
 async function documentWithFoldedGrandchildBelowTheWindow() {
   const flat = await paletteStage({ document: taskGroupDocument(Array.from({ length: TASK_GROUPS }, (_, index) => ({ id: idOf(index), parentId: null }))) as never })
   const shown = flat.last().taskGroupPanel.titles
@@ -90,8 +99,8 @@ async function documentWithFoldedGrandchildBelowTheWindow() {
   if (lastShown === undefined) throw new Error('the window shows no task group title')
   const at = Number(lastShown.slice(-12))
   const rows: TaskGroupSeed[] = Array.from({ length: TASK_GROUPS }, (_, index) => ({ id: idOf(index), parentId: null }))
-  rows.splice(at + 1, 0, { id: FIRST_CHILD, parentId: lastShown }, { id: idOf(900), parentId: FIRST_CHILD, treeState: 'collapsed' })
-  rows.splice(at + 3, 0, { id: idOf(901), parentId: idOf(900) })
+  rows.splice(at + 1, 0, { id: FIRST_CHILD, parentId: lastShown }, { id: idOf(900), parentId: FIRST_CHILD })
+  rows.splice(at + 3, 0, { id: idOf(901), parentId: idOf(900), showMode: 'hiddenUntilZoomIn' })
   return { lastShown, document: taskGroupDocument(rows) }
 }
 
@@ -109,7 +118,7 @@ describe('DFC-1000 -- HF-2 the task group entrance counts the task groups under 
     const { lastShown, document } = await documentWithFoldedGrandchildBelowTheWindow()
     const built = await paletteStage({ document: document as never })
     await built.press(TASK_GROUP_PANEL, 'IC-58', { taskGroupId: lastShown })
-    expect(treeStateOf(built.loop.document() as never, idOf(900))).not.toBe('collapsed')
+    expect(showModeOf(built.loop.document() as never, idOf(901))).not.toBe('hiddenUntilZoomIn')
     expect(toldReasons(built.last())).not.toContain('RS-28')
   })
 })

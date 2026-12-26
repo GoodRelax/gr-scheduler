@@ -1,6 +1,6 @@
 // CR-607 wave 4: table T-345 against clearBrowserStoredForReset of UF-159.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -8,12 +8,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import * as storedValues from '../../src/framework/single-html-shell/browser-stored-values'
 import { specTable, unbroken } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
 const FR_153_ONLY_WHAT_T_345_CLEARS =
-  '続けると答えられたときに消すのは、`localStorage` の `GRS` の鍵のうち、表 T-345 が「消す」とするものだけとすること（MUST）'
-const FR_153_NEVER_WHOLE = '⛔ `localStorage` をまるごと消してはならない（MUST NOT）'
+  '続けると答えられたとき、`GRS` は、`localStorage` の `GRS` の鍵のうち、表 T-345 が「消す」とするものだけを消すこと。'
+const FR_153_NEVER_WHOLE = '`GRS` は、`localStorage` をまるごと消さないこと'
 const UF_159_CLEARS_BY_PREFIX = '消すときも、共通の接頭辞で `GRS` の鍵を見分け、ほかの鍵に触れない（同表の `WP-6`）'
 const UF_159_SILENT = '鍵に共通の接頭辞を付け、読めない値は無いものとし、書けないときは何もしない。'
 
@@ -123,7 +123,9 @@ function learnedKeys(): Readonly<Record<StoredRow, string>> {
   const keys: Partial<Record<StoredRow, string>> = {}
   for (const row of ROWS_OF_T_206) {
     const before = probe.held.size
-    storedValues.writeBrowserStored(row, `value of ${row}`)
+    storedValues.writeBrowserStored(row, `value of ${row}`, () => {
+      throw new Error(`premise: the recording storage refused ${row}`)
+    })
     const written = [...probe.held.keys()].slice(before)
     if (written.length !== 1) {
       throw new Error(`premise: writeBrowserStored(${row}) wrote ${written.length} keys, not one`)
@@ -237,6 +239,7 @@ describe(`FR-153 "${FR_153_ONLY_WHAT_T_345_CLEARS}"`, () => {
     expect(local.calls).not.toContain('clear')
   })
 
+  // Spec: IMPS-987
   it('what is left is exactly the S-99c key and the foreign keys', () => {
     clearForReset()()
     expect([...local.held.keys()].sort()).toEqual([KEYS['S-99c'], ...Object.keys(FOREIGN_KEYS)].sort())

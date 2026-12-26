@@ -11,10 +11,10 @@ import { contextOf, documentOf, panelOf, REQUIREMENTS, taskItem, taskOf } from '
 import { selfAndDescendants, stage, wiringOf, type FakeElement, type FakeEvent, type Stage } from '../fixtures/fake-browser'
 
 const IN_5A_SHIFTED =
-  '⭐ `Shift` だけを添えて打つ 1 字（大文字、`+`・`_` など）も単文字キーに数えること（MUST） —— 鍵盤によって `+` は `Shift` を要し、数えないと `SK-16`・`SK-16b` に取られて欄に届かない。'
+  '`GRS` は、`Shift` だけを添えて打つ 1 字（大文字、`+`・`_` など）も単文字キーに数えること —— 鍵盤によって `+` は `Shift` を要し、数えないと `SK-16`・`SK-16b` に取られて欄に届かない。'
 const IN_6_KEYED_DATE =
-  '⭐ 日付・日時の欄に鍵盤で打っているあいだは、打っている途中の値を書かず、`Enter`・欄の外の押下・焦点が欄を離れたときに確定すること（MUST）'
-const IN_6_CALENDAR = '宿主のカレンダーで選んだ日付は、選んだときに確定する —— 選んだ値は途中の値ではない。'
+  '日付・日時の欄に鍵盤で打っている間、`GRS` は、打っている途中の値を書かないこと —— 宿主の日付の欄は年を 1 字打つたびに値が変わり（`2` は 0002 年）、途中の値が範囲の外の知らせを出し、文書に書かれる。日付・日時の欄で `Enter` が押されたとき、欄の外が押されたとき、または焦点が欄を離れたとき、`GRS` は、その欄の値を確定すること。'
+const IN_6_CALENDAR = '人が宿主のカレンダーで日付を選んだとき、`GRS` は、選んだ日付をそのときに確定すること —— 選んだ値は途中の値ではない。'
 
 const TASK = 20
 const DOCUMENT = documentOf({ tasks: [taskOf(TASK, { start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' })] })
@@ -25,7 +25,7 @@ describe('DFC-3102 / DFC-3103 -- the clauses these cases press', () => {
   })
 })
 
-const shifted = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { ctrl: false, shift: true, alt: false, meta: false } })
+const shifted = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { isCtrlPressed: false, isShiftPressed: true, isAltPressed: false, isMetaPressed: false } })
 
 const contextWith = (isTextEntryUnsettled: boolean): InputContext => ({
   ...contextOf(DOCUMENT),
@@ -33,6 +33,7 @@ const contextWith = (isTextEntryUnsettled: boolean): InputContext => ({
   isTextEntryUnsettled,
 })
 
+// Spec: IN-5a, SK-16
 describe(`IN-5a -- ${IN_5A_SHIFTED}`, () => {
   it.each(['+', '_', 'A', 'Z'])('IN-5a (MUST): Shift + "%s" while a text entry is unsettled assigns nothing and is left to the field', (key) => {
     const translated = commandFromInput(shifted(key), contextWith(true))
@@ -48,7 +49,7 @@ describe(`IN-5a -- ${IN_5A_SHIFTED}`, () => {
 const viewOf = (panel: PropertiesPanel): ScreenView =>
   ({
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: { documentTitle: null, openedFileName: null, fileSavedAt: null, fileNeverSavedText: '', commands: [], language: 'ja' },
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: panel,
@@ -59,7 +60,7 @@ const viewOf = (panel: PropertiesPanel): ScreenView =>
     tooltips: [],
   }) as unknown as ScreenView
 
-// WHY: the shared fake fires no events of its own; a browser runs the document's capturing listeners, then bubbles.
+// Why: the shared fake fires no events of its own; a browser runs the document's capturing listeners, then bubbles.
 function fire(built: Stage, target: FakeElement, init: Readonly<Record<string, unknown>>): void {
   const event = {
     relatedTarget: null,
@@ -94,7 +95,7 @@ interface DateBench {
   commit(): FieldCommit | null
 }
 
-// WHY: the first date entry of the Task panel, focused the way a browser does it (focus, then focusin).
+// Why: the first date entry of the Task panel, focused the way a browser does it (focus, then focusin).
 function dateBench(): DateBench {
   const built = stage({ 'App Header': 37 })
   built.surface = domScreenSurface(wiringOf(built, { preference: 'light', hue: 214 }))
@@ -103,7 +104,7 @@ function dateBench(): DateBench {
     (one) => one.tagName === 'INPUT' && ['date', 'datetime-local'].includes(one.getAttribute('type') ?? ''),
   )
   if (entry === undefined) throw new Error('the Task panel draws no date entry')
-  // WHY: a browser mirrors the type attribute as the type property; the shared fake keeps only the attribute.
+  // Why: a browser mirrors the type attribute as the type property; the shared fake keeps only the attribute.
   Object.defineProperty(entry, 'type', { get: () => entry.getAttribute('type') ?? '', configurable: true })
   entry.focus()
   fire(built, entry, { type: 'focusin' })
@@ -127,10 +128,11 @@ function dateBench(): DateBench {
   }
 }
 
-// WHY: a value the date entry can hold, different from the one it showed at the focus, in the entry's own form.
+// Why: a value the date entry can hold, different from the one it showed at the focus, in the entry's own form.
 const movedOf = (atFocus: string): string => atFocus.replace(/^\d{4}-\d{2}-\d{2}/, '2026-05-12')
 const halfTypedOf = (atFocus: string): string => atFocus.replace(/^\d{4}/, '0002')
 
+// Spec: IN-6
 describe(`IN-6 -- ${IN_6_KEYED_DATE}`, () => {
   it('premise: the entry shows the Task date at the focus', () => {
     expect(dateBench().atFocus).toMatch(/^2026-04-/)
@@ -183,6 +185,7 @@ describe(`IN-6 -- ${IN_6_KEYED_DATE}`, () => {
   })
 })
 
+// Spec: IN-6
 describe(`IN-6 -- ${IN_6_CALENDAR}`, () => {
   it('IN-6: a date picked with no key pressed before it commits at once', () => {
     const bench = dateBench()

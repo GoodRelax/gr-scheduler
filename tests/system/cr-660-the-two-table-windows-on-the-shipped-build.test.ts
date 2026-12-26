@@ -1,43 +1,43 @@
 // CR-660 on the shipped build: column order and fixed columns, the filter's search field and how it closes, status glyphs, the link color, default widths and grips (T-330, T-331, T-346, T-347).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg } from './live-app'
 import { ERP_SAMPLE, keyOf, openDocument, openStage, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const SV_7_CONTROLS_STAY = '操作の段をフィルタの一番上に置き、値の一覧を縦に送っても動かさないこと（MUST）'
-const SV_7_MARKS_KEPT = '⛔ 打った語で、値ごとのチェックを変えてはならない（MUST NOT）'
-const SV_7_LISTED_ONLY = '`IC-125`・`IC-126` は、一覧にいま出ている項目のチェックだけを変え、検索で一覧に出ていない項目のチェックは変えない。'
-const SV_7_HEADING_WORD = '見出しのセルの語を押したときも、`IC-122` を押したものとして同じに答えること（MUST）'
-const SV_7_CLOSE = '⭐ 開いているフィルタは、同じ列の `IC-122` をもう一度押すか、`Esc`（`SV-14`）か、フィルタの箱の外を押すと閉じる。'
-const SV_7_OUTSIDE = '外を押して閉じたときは、その押下を押した先（日程表のタスク・ほかの窓・`App Header`・同じ窓のほかの所）にも渡すこと（MUST）'
-const SV_7_DROPDOWN = 'フィルタは、押した列の見出しのセルの下に、表の上に重ねるドロップダウンとして開くこと（MUST）'
-const SV_6_FIXED = '横は、タスクの表は `SQ-1` まで（表 T-331 の並びで 表示・ステータス・進捗・タスク種別・タスク の 5 列）、コメントボックスの表は `SQ-7` までを左に固定し'
-const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・進捗・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
+const SV_7_CONTROLS_STAY = '`GRS` は、操作の段を、値の一覧を縦に送ってもフィルターの一番上に固定すること'
+const SV_7_MARKS_KEPT = '`GRS` は、フィルターの中の検索欄に打った語で、値ごとのチェックを変えないこと'
+const SV_7_LISTED_ONLY = '`IC-125` か `IC-126` を押したとき、`GRS` は、一覧にいま出ている項目のチェックだけを変えること（検索で一覧に出ていない項目のチェックは変えない）。'
+const SV_7_HEADING_WORD = '見出しのセルのうち、列の境目の掴み代（表 T-023d の `GR-28`）の帯の外の、見出しの語と、語と `IC-122` の間と左右と上下の詰めを押したとき、`GRS` は、`IC-122` を押したものとして同じに答えること'
+const SV_7_CLOSE = 'フィルターが開いている間、開いているフィルターの列の `IC-122` をもう一度押したとき・`Esc`（`SV-14`）を押したとき・フィルターの箱の外を押したとき、`GRS` は、フィルターを閉じること。'
+const SV_7_OUTSIDE = 'フィルターの箱の外を押してフィルターを閉じたとき、`GRS` は、押下を押した先（`Task Group Lanes` のタスク・ほかの窓・`App Header`・フィルターを開いた窓のほかの所）にも渡すこと'
+const SV_7_DROPDOWN = '`GRS` は、フィルターを、押した列の見出しのセルの下に、表の上に重ねるドロップダウンとして開くこと'
+const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・完了率・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること'
+const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・完了率・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
 const SV_18_MEASURED =
-  '⭐ 中身の字の幅が決まる列（ステータス・進捗・タスク種別・日付 —— `SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定は、そのときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切られない最小の幅とすること（MUST）'
-const SV_18_WIDTH_ROWS = '`SQ-1` 〜 `SQ-9` は `S-466` 〜 `S-474`、`SQ-11` 〜 `SQ-13` は `S-500` 〜 `S-502`（どちらもこの順）、`SQ-14` は `S-595`'
-const RW_9_MEASURED = '中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`）の既定は、`SV-18` と同じ規則で測る'
-const RW_9_WIDTH_ROWS = '既定は `_assets/tbl-settings.md` の 表 T-206 の `S-475` 〜 `S-481`（`DT-1` 〜 `DT-7` の順）と `S-596`（`DT-9`）とする'
-const SV_18_FOLLOW = '握っているあいだ、列の幅をポインタに追従させること（MUST）'
-const SV_18_OTHERS = 'その境目の左の列の幅を変える —— ほかの列の幅は変えず、右の列はその分だけ動く。'
-const SV_11_EDGE = '縁と角（表 T-023d の `GR-25`）を握っているあいだ、ウィンドウの大きさをポインタに追従させること（MUST）'
-const SQ_5_DRAW = '先頭に、日程表の進捗マーカーと同じ絵（`FR-133`、表 T-021・表 T-315 の色と形）を表の字の大きさ（1 字ぶんの正方形）で描き、続けて語を書く'
+  '`GRS` は、中身の字の幅が決まる列（進捗ステータス・完了率・タスク種別・日付 —— `SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定の幅を、幅を測るときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切らない最小の幅にすること'
+const SV_18_WIDTH_ROWS = '`SQ-1` 〜 `SQ-9` は `S-466` 〜 `S-474`、`SQ-11` 〜 `SQ-13` は `S-500` 〜 `S-502`（どちらも並べた順）、`SQ-14` は `S-595`'
+const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること'
+const RW_9_WIDTH_ROWS = '`GRS` は、列の既定の幅を `_assets/tbl-settings.md` の 表 T-206 の `S-475` 〜 `S-481`（`DT-1` 〜 `DT-7` の順）と `S-596`（`DT-9`）とすること'
+const SV_18_FOLLOW = '境目を握っている間、`GRS` は、列の幅をポインターに追従させること'
+const SV_18_OTHERS = '見出し行の列の右の境目（表 T-023d の `GR-28`）を握って左右へ引いたとき、`GRS` は、境目の左の列の幅だけを変えること（ほかの列の幅は変えない）。見出し行の列の右の境目を握って左右へ引いたとき、`GRS` は、境目より右の列を、変えた幅の分だけ動かすこと。'
+const SV_11_EDGE = '利用者が縁と角（表 T-023d の `GR-25`）のどれかを握っている間、`GRS` は、ウィンドウの大きさをポインターに追従させること'
+const SQ_5_DRAW = '先頭に、`Task Group Lanes` の進捗ステータスマークと同じ絵（`FR-133`、表 T-021・表 T-315 の色と形）を表の字の大きさ（1 字ぶんの正方形）で描き、続けて語を書く'
 const SQ_5_GLYPHS = '未着手は `PM-1a`、進行中は `PM-1`、完了は `PM-2`、中断の 2 つは `PM-3`、遅れは `PM-4`、信用できない・要修正は `DG-1`、ボトルネックは `DG-2` の炎、ボトルネック経路は `DG-3`。'
 const SQ_5_WORDS = '語は 表 T-019a の状態の語と、表 T-315 の `DG-1` 〜 `DG-4` の語（`FR-134` の 表 T-347 の `DT-1` と同じ語 —— `PM-4` は `DG-4` の語）'
-const SQ_5_DIAGNOSIS_ONLY = '`DG-1` 〜 `DG-3` は診断を出しているあいだだけ出し、診断を閉じると同じタスクは診断の無いときの値へ戻る。'
+const SQ_5_DIAGNOSIS_ONLY = '`GRS` は、`SQ-5` に `DG-1` 〜 `DG-3` を、遅延診断を出している間だけ出すこと。遅延診断を閉じたとき、`GRS` は、`SQ-5` の値を診断の無いときの値へ戻すこと。'
 const DT_1_GLYPHS = '先頭にマーカーの絵（`FR-133` と同じ色と形 —— `DG-1` は `?`、`DG-2` は炎、`DG-3` は `!!`、`DG-4` は 表 T-021 の `PM-4` の `!`）'
 const DT_1_NO_GLYPH = '疑義・記載漏れと確定はマーカーを持たないので絵を描かず、絵の幅だけ空けて語の頭をそろえる。'
 const RW_4_GLYPHS = '`DT-1` の窓の絵と同じ —— 疑義・記載漏れと確定は絵の幅だけ空ける'
-const SQ_1_LINK = '字を `_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で描き、下線を引く'
+const SQ_1_LINK = '`GRS` は、`SQ-1` の字を `_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で描くこと。`GRS` は、`SQ-1` の字に下線を引くこと'
 const DT_4_LINK = '`SQ-1` と同じ（`S-503` の色と下線を含む）。'
 const U_32_NOT_THE_BOX =
   '⛔ `Schedule Canvas` の範囲を、`data-role` に `Schedule Canvas` を持つ要素の箱から読んではならない（MUST NOT）'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 const cellOf = (table: string, id: string, heading: string): string => unbroken(rowOf(specTable(table), id).by[heading] ?? '')
 
 const T_103 = specTable('T-103')
@@ -53,11 +53,11 @@ const STEPS = specTable('T-333').rows.length
 const TASK_COLUMNS = specTable('T-331').rows.filter((row) => row.by['表'] === 'タスク').map((row) => row.id)
 const REPORT_COLUMNS = specTable('T-347').rows.map((row) => row.id)
 const idsIn = (clause: string): readonly string[] => [...clause.matchAll(/`([A-Z]+-\d+)`/g)].map((one) => one[1] ?? '')
-// WHY: the measured columns are the ones SV-18 / RW-9 name, kept to the table each window holds (SQ-9 is the comment box's).
+// Why: the measured columns are the ones SV-18 / RW-9 name, kept to the table each window holds (SQ-9 is the comment box's).
 const MEASURED_TASK_COLUMNS = idsIn(SV_18_MEASURED).filter((id) => TASK_COLUMNS.includes(id))
 const MEASURED_REPORT_COLUMNS = idsIn(RW_9_MEASURED).filter((id) => REPORT_COLUMNS.includes(id))
 
-// see SV-18, RW-9
+// Spec: SV-18, RW-9
 const WIDTH_ROW: Readonly<Record<string, string>> = {
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`SQ-${n}`, `S-${465 + n}`])),
   ...Object.fromEntries([11, 12, 13].map((n) => [`SQ-${n}`, `S-${489 + n}`])),
@@ -68,8 +68,12 @@ const WIDTH_ROW: Readonly<Record<string, string>> = {
   'DT-8': 'S-496',
 }
 
+// Spec: RW-9, DT-10, T-206
+const MEASURED_ONLY: ReadonlySet<string> = new Set(['DT-10'])
+
 /** @purity pure */
 function settingPx(column: string): number | null {
+  if (MEASURED_ONLY.has(column)) return null
   const row = WIDTH_ROW[column]
   if (row === undefined) throw new Error(`SV-18 / RW-9 name no T-206 row for ${column}`)
   const said = cellOf('T-206', row, '既定')
@@ -87,20 +91,20 @@ function rgbOf(hex: string): string {
 
 const LINK = { light: rgbOf(bare(cellOf('T-236', 'S-503', '明るいテーマ'))), dark: rgbOf(bare(cellOf('T-236', 'S-503', '暗いテーマ'))) }
 
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly planActualStates: readonly { readonly rowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
-  readonly delayReportStatuses: readonly { readonly rowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  readonly planActualStates: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
+  readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
-// WHY: the screen speaks the browser's language, so a word is looked up in both languages.
-const STATE_WORD = new Map(WORDS.planActualStates.flatMap((one) => [[one.text.ja, one.rowId] as const, [one.text.en, one.rowId] as const]))
-const REPORT_STATUS = new Map(WORDS.delayReportStatuses.flatMap((one) => [[one.text.ja, one.rowId] as const, [one.text.en, one.rowId] as const]))
+// Why: the screen speaks the browser's language, so a word is looked up in both languages.
+const STATE_WORD = new Map(WORDS.planActualStates.flatMap((one) => [[one.text.ja, one.specTableRowId] as const, [one.text.en, one.specTableRowId] as const]))
+const REPORT_STATUS = new Map(WORDS.delayReportStatuses.flatMap((one) => [[one.text.ja, one.specTableRowId] as const, [one.text.en, one.specTableRowId] as const]))
 
-// see SQ-5, T-019a, T-315
+// Spec: SQ-5, T-019a, T-315
 const MARKER_ROWS = specTable('T-315').rows.map((row) => row.id)
 const MARKER_WORD = new Map([...REPORT_STATUS].filter(([, row]) => MARKER_ROWS.includes(row)))
 const sq5ValueOf = (word: string): string | undefined => STATE_WORD.get(word) ?? MARKER_WORD.get(word)
 
-// see SQ-5, T-019a, T-315, T-021
+// Spec: SQ-5, T-019a, T-315, T-021
 const GLYPH_ROW_OF: Readonly<Record<string, string>> = {
   'PS-1': 'PM-1a',
   'PS-5': 'PM-1',
@@ -112,7 +116,7 @@ const GLYPH_ROW_OF: Readonly<Record<string, string>> = {
   'DG-2': 'DG-2',
   'DG-3': 'DG-3',
 }
-// see SQ-5
+// Spec: SQ-5
 const DIAGNOSIS_ONLY = ['DG-1', 'DG-2', 'DG-3']
 
 interface Box {
@@ -172,7 +176,7 @@ async function withReport(scheme: 'light' | 'dark' = 'light'): Promise<Stage> {
   return stage
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function boxOf(page: Page, selector: string): Promise<Box | null> {
   return page.evaluate((wanted: string) => {
     const box = document.querySelector(wanted)?.getBoundingClientRect()
@@ -180,9 +184,9 @@ async function boxOf(page: Page, selector: string): Promise<Box | null> {
   }, selector)
 }
 
-// WHY: the range starts at the App Header's lower edge; the element with the role spans the window.
-// see U-32
-/** @purity semi-pure-b */
+// Why: the range starts at the App Header's lower edge; the element with the role spans the window.
+// Spec: U-32
+/** @purity semi-pure-mutable */
 async function scheduleCanvasRange(page: Page): Promise<Box> {
   const header = await boxOf(page, APP_HEADER)
   const view = page.viewportSize()
@@ -206,7 +210,7 @@ async function pressSelector(page: Page, selector: string): Promise<void> {
   if (box !== null) await pressAt(page, box.x + box.width / 2, box.y + box.height / 2)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function headingColumns(page: Page, window: string): Promise<{ readonly column: string; readonly box: Box }[]> {
   return page.evaluate((asked: string) => {
     return Array.from(document.querySelectorAll(`${asked} thead th`)).map((cell) => {
@@ -216,12 +220,13 @@ async function headingColumns(page: Page, window: string): Promise<{ readonly co
   }, window)
 }
 
-// WHY: the table box is the nearest scrolled ancestor of the table; scrolling it sideways is SV-6's case.
+// Why: the table box is the nearest scrolled ancestor of the table; scrolling it sideways is SV-6's case.
 /** @purity non-pure */
 async function scrollTableSideways(page: Page, window: string, by: number): Promise<number> {
   return page.evaluate(
     (asked: { window: string; by: number }) => {
-      let box = document.querySelector(`${asked.window} table`)?.parentElement ?? null
+      // Why: CR-892 (IMPS-2060) puts the tables in panes inside the table box; the box is what scrolls.
+      let box = document.querySelector<HTMLElement>(`${asked.window} [data-table-box]`)
       while (box !== null && box.scrollWidth <= box.clientWidth) box = box.parentElement
       if (box === null) return 0
       box.scrollLeft = asked.by
@@ -247,7 +252,7 @@ async function openFilter(page: Page, window: string, column: string): Promise<v
   await pressSelector(page, `${window} thead th[data-column="${column}"] [data-icon="IC-122"]`)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function menuCount(page: Page, window: string): Promise<number> {
   return page.evaluate((asked: string) => {
     const window = document.querySelector(asked)
@@ -255,10 +260,10 @@ async function menuCount(page: Page, window: string): Promise<number> {
   }, window)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function marksOf(page: Page, window: string): Promise<readonly Mark[]> {
   return page.evaluate((asked: string) => {
-    // WHY: the open filter's marks only, not the SQ-10 boxes of the table rows.
+    // Why: the open filter's marks only, not the SQ-10 boxes of the table rows.
     return Array.from(document.querySelectorAll<HTMLInputElement>(`${asked} [data-search-filter-menu] input[type="checkbox"]`)).map((mark) => ({
       value: mark.getAttribute('data-search-filter-value') ?? '',
       label: (mark.closest('label')?.textContent ?? '').trim(),
@@ -268,10 +273,10 @@ async function marksOf(page: Page, window: string): Promise<readonly Mark[]> {
   }, window)
 }
 
-// WHY: the search field is the one text input of the open filter (the check boxes and dates are not text).
+// Why: the search field is the one text input of the open filter (the check boxes and dates are not text).
 const FILTER_FIELD = 'input:not([type="checkbox"]):not([type="date"])'
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function filterFieldOf(page: Page, window: string): Promise<Box | null> {
   return page.evaluate(
     (asked: { window: string; field: string }) => {
@@ -293,13 +298,23 @@ async function typeInFilter(page: Page, window: string, word: string): Promise<v
   await settle(page)
 }
 
+/** @purity non-pure */
+async function clearFilterWord(page: Page, window: string): Promise<void> {
+  const field = await filterFieldOf(page, window)
+  if (field === null) return
+  await pressAt(page, field.x + field.width / 2, field.y + field.height / 2)
+  await page.keyboard.press('Control+A')
+  await page.keyboard.press('Backspace')
+  await settle(page)
+}
+
 const folded = (text: string): string => text.normalize('NFKC').toLowerCase()
 
 const NARROWING_WORD = 'UAT'
 
 const isHit = (one: Mark): boolean => folded(one.label).includes(folded(NARROWING_WORD))
 
-// WHY: opens the SQ-1 filter, unticks one value the word will not list, types the word; returns the marks before typing.
+// Why: opens the SQ-1 filter, unticks one value the word will not list, types the word; returns the marks before typing.
 /** @purity non-pure */
 async function narrowedByWord(page: Page): Promise<readonly Mark[]> {
   await openFilter(page, PANEL, 'SQ-1')
@@ -314,14 +329,17 @@ async function narrowedByWord(page: Page): Promise<readonly Mark[]> {
   return before
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function glyphCells(page: Page, window: string, column: string): Promise<{ readonly word: string; readonly glyph: string | null; readonly glyphPx: number; readonly fontPx: number; readonly textLeft: number }[]> {
   return page.evaluate(
     (asked: { window: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const at = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`)).map((row) => {
-        const cell = row.children[at] as HTMLElement
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
+      return rows.map((row) => {
+        const cell = row[at] as HTMLElement
         const svg = cell.querySelector('svg')
         const text = Array.from(cell.childNodes).find((one) => one.nodeType === Node.TEXT_NODE)
         const range = document.createRange()
@@ -339,14 +357,17 @@ async function glyphCells(page: Page, window: string, column: string): Promise<{
   )
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function linkCells(page: Page, window: string, column: string): Promise<{ readonly color: string; readonly line: string }[]> {
   return page.evaluate(
     (asked: { window: string; column: string }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
       const at = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`)).slice(0, 20).map((row) => {
-        const style = getComputedStyle(row.children[at] as Element)
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
+      return rows.slice(0, 20).map((row) => {
+        const style = getComputedStyle(row[at] as Element)
         return { color: style.color, line: style.textDecorationLine }
       })
     },
@@ -354,19 +375,22 @@ async function linkCells(page: Page, window: string, column: string): Promise<{ 
   )
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function clippedCells(page: Page, window: string, columns: readonly string[]): Promise<readonly string[]> {
   return page.evaluate(
     (asked: { window: string; columns: readonly string[] }) => {
       const heads = Array.from(document.querySelectorAll(`${asked.window} thead th`))
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
       const out: string[] = []
       for (const column of asked.columns) {
         const at = heads.findIndex((one) => one.getAttribute('data-column') === column)
         const head = heads[at]
         const word = head?.querySelector('span')
         if (word !== null && word !== undefined && word.scrollWidth > word.clientWidth) out.push(`${column} heading "${word.textContent ?? ''}"`)
-        for (const row of Array.from(document.querySelectorAll(`${asked.window} tbody tr`))) {
-          const cell = row.children[at] as HTMLElement | undefined
+        for (const row of rows) {
+          const cell = row[at] as HTMLElement | undefined
           if (cell !== undefined && cell.scrollWidth > cell.clientWidth) out.push(`${column} "${cell.textContent ?? ''}"`)
         }
       }
@@ -386,7 +410,7 @@ async function dragBorder(page: Page, window: string, column: string, dx: number
   await page.mouse.down()
   await page.mouse.move(from.x + dx / 2, from.y, { steps: 4 })
   await page.mouse.move(from.x + dx, from.y, { steps: 4 })
-  await page.waitForTimeout(300)
+  await nextPaint(page)
   const held = (await headingColumns(page, window)).find((one) => one.column === column)?.box.width ?? 0
   await page.mouse.up()
   await settle(page)
@@ -480,8 +504,11 @@ test.describe('T-330 SV-7 -- the search field of a value filter (area 2)', () =>
       const page = stage.page
       const before = await narrowedByWord(page)
       const narrowed = await marksOf(page, PANEL)
-      for (const one of narrowed) expect(one.listed, `SV-7 / SV-4: ${one.label} is listed iff it holds ${NARROWING_WORD}`).toBe(isHit(one))
-      expect(narrowed.map((one) => [one.value, one.checked]), SV_7_MARKS_KEPT).toEqual(before.map((one) => [one.value, one.checked]))
+      // Why: CR-892 (IMPS-2064) draws only the listed values; a value the word does not list is drawn again when the word is gone.
+      expect(narrowed.map((one) => [one.value, one.checked]), `SV-7 / SV-4: the values that hold ${NARROWING_WORD} are listed`).toEqual(before.filter(isHit).map((one) => [one.value, one.checked]))
+      await clearFilterWord(page, PANEL)
+      const cleared = await marksOf(page, PANEL)
+      expect(cleared.map((one) => [one.value, one.checked]), SV_7_MARKS_KEPT).toEqual(before.map((one) => [one.value, one.checked]))
     } finally {
       await stage.close()
     }
@@ -493,7 +520,9 @@ test.describe('T-330 SV-7 -- the search field of a value filter (area 2)', () =>
       const page = stage.page
       const before = await narrowedByWord(page)
       await pressSelector(page, `${PANEL} [data-icon="IC-126"]`)
-      const hidden = await marksOf(page, PANEL)
+      const listedAfter = await marksOf(page, PANEL)
+      await clearFilterWord(page, PANEL)
+      const hidden = [...listedAfter, ...(await marksOf(page, PANEL)).filter((one) => !isHit(one))]
       const wasChecked = (one: Mark): boolean | undefined => before.find((mark) => mark.value === one.value)?.checked
       const stillTicked = hidden.filter((one) => isHit(one) && one.checked).map((one) => one.label)
       const changed = hidden.filter((one) => !isHit(one) && one.checked !== wasChecked(one)).map((one) => one.label)
@@ -588,11 +617,19 @@ test.describe('T-330 SV-7 -- how the open filter closes (area 3)', () => {
       const canvas = await scheduleCanvasRange(page)
       const panel = await boxOf(page, PANEL)
       if (panel === null) throw new Error('premise: the panel is on the screen')
-      // STEP: press the schedule outside the panel, above its top edge
+      // Step: press the schedule outside the panel, above its top edge
       await pressAt(page, canvas.right - 60, Math.max(canvas.y + 30, panel.y - 30))
       expect(await menuCount(page, PANEL), SV_7_CLOSE).toBe(0)
       await openFilter(page, PANEL, 'SQ-2')
       expect(await menuCount(page, PANEL)).toBe(1)
+      // Step: SV-2 left the focus in the word field, so the first Esc only leaves the field (IN-4, CR-874)
+      await page.keyboard.press('Escape')
+      await settle(page)
+      expect(await menuCount(page, PANEL), 'IN-4: the first Esc leaves the field and keeps the filter').toBe(1)
+      expect(await page.evaluate((asked: string) => {
+        const active = document.activeElement
+        return document.querySelector(asked)?.contains(active) === true && !(active instanceof HTMLInputElement)
+      }, PANEL), 'IN-4: the focus left the field for the panel').toBe(true)
       await page.keyboard.press('Escape')
       await settle(page)
       expect(await menuCount(page, PANEL), 'SV-14: Esc closes the filter').toBe(0)
@@ -670,8 +707,7 @@ test.describe('T-331 SQ-5 / T-347 DT-1 / T-346 RW-4 -- the status glyph (area 4)
         expect([...glyphs][0] === null, `${status}: no glyph only for the doubtful and the settled`).toBe(isMarkerless)
       }
       const summary = await page.evaluate((report: string) => {
-        const table = document.querySelector(`${report} table`)
-        let line = table?.parentElement?.previousElementSibling ?? null
+        let line = document.querySelector(`${report} [data-table-box]`)?.previousElementSibling ?? null
         while (line !== null && line.querySelector('svg') === null) line = line.previousElementSibling
         return Array.from(line?.children ?? []).map((item) => ({
           text: (item.textContent ?? '').trim(),
@@ -824,7 +860,7 @@ test.describe('T-330 SV-18 / T-346 RW-9 -- default widths and the grips (areas 5
       await page.mouse.move(from.x, from.y)
       await page.mouse.down()
       await page.mouse.move(from.x - 60, from.y, { steps: 6 })
-      await page.waitForTimeout(300)
+      await nextPaint(page)
       const held = await boxOf(page, REPORT)
       await page.mouse.up()
       await settle(page)

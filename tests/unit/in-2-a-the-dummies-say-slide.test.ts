@@ -1,8 +1,8 @@
 // T-028 IN-2 -- the pointer shape on the actual dummies GA-5 / GA-6 / GA-17.
 
-// see IN-2, GA-5, GA-6, GA-17, GA-16, FR-043, CR-388
+// Spec: IN-2, GA-5, GA-6, GA-17, GA-16, FR-043
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -14,7 +14,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task, TaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type {
   BarGeometry,
   Point,
@@ -27,16 +27,15 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 
-// see IN-2
+// Spec: IN-2
 const IN_2_GRAB_MARGIN_MUST = '掴み代の上は `FR-106` の 表 T-269 の形'
 
-// see T-266
+// Spec: T-266
 const GA_5_POINTER = '箱の矢印 ← 黒（`PK-1`）'
 const GA_6_POINTER = '箱の矢印 → 黒（`PK-1`）'
 
-// see T-266
+// Spec: T-266
 const GA_17_POINTER = '円 ●（`PK-5`）'
 
 const IN_2_ROW = specTable('T-028').rows.find((row) => row.id === 'IN-2')
@@ -47,13 +46,13 @@ it('T-028 IN-2 -- the manuscript still sends every grab margin to table T-269', 
 })
 
 it('T-266 -- the manuscript still gives the two rectangle dummy ends their filled arrows, and the milestone dummy its disc', () => {
-  const requirements = readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
+  const requirements = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
   expect(requirements, GA_5_POINTER).toContain(GA_5_POINTER)
   expect(requirements, GA_6_POINTER).toContain(GA_6_POINTER)
   expect(requirements, GA_17_POINTER).toContain(GA_17_POINTER)
 })
 
-// see BT-4, FR-043
+// Spec: BT-4, FR-043
 const TEMPLATE_PATH = join(
   process.cwd(),
   'src',
@@ -64,13 +63,13 @@ const TEMPLATE_PATH = join(
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersion: unknown
-  readonly schedule: { readonly project: object; readonly calendars: unknown }
+  readonly grsJsonVersion: unknown
+  readonly scheduleData: { readonly project: object; readonly calendars: unknown; readonly [key: string]: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
 }
 
-const TEMPLATE = JSON.parse(readFileSync(TEMPLATE_PATH, 'utf8')) as Template
+const TEMPLATE = JSON.parse(readRepoFile(TEMPLATE_PATH, 'utf8')) as Template
 
 const BAR_TASK_GROUP = '11111111-1111-4111-8111-111111111111'
 const STONE_TASK_GROUP = '22222222-2222-4222-8222-222222222222'
@@ -81,7 +80,7 @@ const BAR_UID = 1
 const BAR_START = '2026-04-06'
 const BAR_FINISH = '2026-04-24'
 
-// see GA-3, GA-4
+// Spec: GA-3, GA-4
 const STARTED_BAR_UID = 4
 const STARTED_BAR_FINISH = '2026-04-20'
 const STARTED_BAR_ACTUAL_START = '2026-04-08'
@@ -90,74 +89,55 @@ const STARTED_BAR_ACTUAL_STOP = '2026-04-14'
 const STONE_UID = 2
 const STONE_DAY = '2026-04-15'
 
-// see GA-16
+// Spec: GA-16
 const STARTED_STONE_UID = 3
 
 const PX_PER_DAY_AT_1X = 20
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
-  ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+// Spec: SH-5
+const task = (over: Partial<Task> & { readonly uid: number; readonly taskGroupId: string }): Task => {
+  const { taskGroupId, ...rest } = over
+  return {
+    siblingIndex: over.uid,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
-  }) as unknown as Task
-
-// see SH-5
-const milestoneVisual = (taskUid: number): TaskVisual =>
-  ({
-    taskUid,
-    shapeKind: 'milestone',
-    milestoneGlyph: 'diamond',
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }) as unknown as TaskVisual
+    ...rest,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
+  } as unknown as Task
+}
 
 const taskGroupOfSchedule = (id: string, order: number) => ({
   id,
-  parentId: null,
   name: `row ${order}`,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project as Record<string, unknown>
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: {
+      ...structuredClone(template.documentSettings),
+      dayWidthPx: PX_PER_DAY_AT_1X,
+    },
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData['importedTopTaskOutlineLevel'],
+      mspdiImportCount: template.scheduleData['mspdiImportCount'],
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
-        task({ uid: BAR_UID, start: BAR_START, finish: BAR_FINISH }),
-        task({ uid: STONE_UID, start: STONE_DAY, finish: STONE_DAY, milestone: true }),
+        task({ uid: BAR_UID, taskGroupId: BAR_TASK_GROUP, start: BAR_START, finish: BAR_FINISH }),
+        task({ uid: STONE_UID, taskGroupId: STONE_TASK_GROUP, start: STONE_DAY, finish: STONE_DAY, milestone: true }),
         task({
           uid: STARTED_STONE_UID,
+          taskGroupId: STARTED_STONE_TASK_GROUP,
           start: STONE_DAY,
           finish: STONE_DAY,
           milestone: true,
@@ -166,39 +146,20 @@ function fixtureDocument(): Document {
         }),
         task({
           uid: STARTED_BAR_UID,
+          taskGroupId: STARTED_BAR_TASK_GROUP,
           start: BAR_START,
           finish: STARTED_BAR_FINISH,
           actualStart: STARTED_BAR_ACTUAL_START,
           stop: STARTED_BAR_ACTUAL_STOP,
         }),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [
         taskGroupOfSchedule(BAR_TASK_GROUP, 0),
         taskGroupOfSchedule(STONE_TASK_GROUP, 1),
         taskGroupOfSchedule(STARTED_STONE_TASK_GROUP, 2),
         taskGroupOfSchedule(STARTED_BAR_TASK_GROUP, 3),
       ],
-      taskGroupMembers: [
-        { taskUid: BAR_UID, taskGroupId: BAR_TASK_GROUP },
-        { taskUid: STONE_UID, taskGroupId: STONE_TASK_GROUP },
-        { taskUid: STARTED_STONE_UID, taskGroupId: STARTED_STONE_TASK_GROUP },
-        { taskUid: STARTED_BAR_UID, taskGroupId: STARTED_BAR_TASK_GROUP },
-      ],
-      taskVisuals: [milestoneVisual(STONE_UID), milestoneVisual(STARTED_STONE_UID)],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   return draft as unknown as Document
 }
@@ -215,7 +176,7 @@ const GLOBAL = globalThis as unknown as { requestAnimationFrame?: AnimationFrame
 const realRaf = GLOBAL.requestAnimationFrame
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   runAnimationFrames(): void
 }
 
@@ -227,7 +188,7 @@ function host(): Host {
     return ++handle
   }
   return {
-    surface: { showSvg: () => undefined },
+    surface: { showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -240,7 +201,7 @@ function host(): Host {
   }
 }
 
-// see IF-9
+// Spec: IF-9
 function screenPane(): ScreenWiring {
   const surface: ScreenSurface = {
     showScreenView: () => undefined,
@@ -255,7 +216,7 @@ afterEach(() => {
   else GLOBAL.requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const move = (at: Point): PointerInput => ({
   kind: 'pointer',
@@ -320,20 +281,20 @@ const drawnTask = (loop: FrameLoop, uid: number) => {
 const pointsOf = (bar: BarGeometry): readonly Point[] =>
   bar.form === 'outline' ? bar.points : [bar.from, bar.to]
 
-// see GA-5, GA-6, GA-17
+// Spec: GA-5, GA-6, GA-17
 function dummyProbe(loop: FrameLoop, taskUid: number, grab: 'GA-5' | 'GA-6' | 'GA-17'): Point {
   const found = drawnTask(loop, taskUid).dummies.find((one) => one.grab === grab)
   if (found === undefined) throw new Error(`Task ${taskUid} drew no ${grab} dummy`)
   const ink = found.ink
   const y = ink.y + ink.height / 2
-  // WHY: T-023d's closing rule gives the dummy only strictly right of the plan start, where its ink begins;
+  // Why: T-023d's closing rule gives the dummy only strictly right of the plan start, where its ink begins;
   // the ink's own left edge is that boundary and belongs to GA-1, so probe inside the left half instead.
   if (grab === 'GA-5') return { x: ink.x + ink.width / 4, y }
   if (grab === 'GA-6') return { x: ink.x + ink.width - 1, y }
   return { x: ink.x + ink.width / 2, y }
 }
 
-// see GA-1
+// Spec: GA-1
 function planStart(loop: FrameLoop): Point {
   const plan = drawnTask(loop, BAR_UID).plan
   if (plan === null) throw new Error("the bar Task's plan bar was not drawn")
@@ -343,8 +304,8 @@ function planStart(loop: FrameLoop): Point {
   return { x: Math.min(...xs), y: (Math.min(...ys) + Math.max(...ys)) / 2 }
 }
 
-// see GA-1, DM-1
-// WHY: on a Task with no actual the dummy's mark begins on the plan's own left edge
+// Spec: GA-1, DM-1
+// Why: on a Task with no actual the dummy's mark begins on the plan's own left edge
 // (`DM-1`), so only the STARTED bar has a plan start `GA-1` can answer at.
 function startedPlanStart(loop: FrameLoop): Point {
   const plan = drawnTask(loop, STARTED_BAR_UID).plan
@@ -355,7 +316,7 @@ function startedPlanStart(loop: FrameLoop): Point {
   return { x: Math.min(...xs), y: (Math.min(...ys) + Math.max(...ys)) / 2 }
 }
 
-// see GA-9
+// Spec: GA-9
 function barBody(loop: FrameLoop): Point {
   const plan = drawnTask(loop, BAR_UID).plan
   if (plan === null) throw new Error("the bar Task's plan bar was not drawn")
@@ -367,7 +328,7 @@ function barBody(loop: FrameLoop): Point {
   return { x: (x0 + x1) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
 }
 
-// see GA-3, GA-4, S-257, S-260
+// Spec: GA-3, GA-4, S-257, S-260
 function actualEnd(loop: FrameLoop, grab: 'GA-3' | 'GA-4'): Point {
   const actual = drawnTask(loop, STARTED_BAR_UID).actual
   if (actual === null) throw new Error("the started bar Task's actual bar was not drawn")
@@ -375,11 +336,11 @@ function actualEnd(loop: FrameLoop, grab: 'GA-3' | 'GA-4'): Point {
   const xs = points.map((one) => one.x)
   const ys = points.map((one) => one.y)
   const y = (Math.min(...ys) + Math.max(...ys)) / 2
-  // WHY: not the end pixel itself -- the grab is inside the end and the marker touches it from outside.
+  // Why: not the end pixel itself -- the grab is inside the end and the marker touches it from outside.
   return grab === 'GA-3' ? { x: Math.min(...xs) + 1, y } : { x: Math.max(...xs) - 1, y }
 }
 
-// see GA-16
+// Spec: GA-16
 function startedMilestoneFigure(loop: FrameLoop): Point {
   const plan = drawnTask(loop, STARTED_STONE_UID).plan
   if (plan === null) throw new Error("the started milestone's figure was not drawn")
@@ -392,7 +353,7 @@ function startedMilestoneFigure(loop: FrameLoop): Point {
   }
 }
 
-// see PTD-5
+// Spec: PTD-5
 function emptyCanvas(loop: FrameLoop): Point {
   const area = frameOf(loop).regions.taskGroupArea
   return { x: area.x + area.width - 4, y: area.y + area.height - 4 }

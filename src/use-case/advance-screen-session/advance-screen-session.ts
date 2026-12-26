@@ -1,4 +1,4 @@
-// AdvanceScreenSession: advances the unsaved screen session by one event.
+// File: AdvanceScreenSession: advances the unsaved screen session by one event, and answers what the shell asks after a step: the document taken as saved (IMPS-979) and the resource choice pruned to the document (CP-32).
 // @unit      UF-84   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
@@ -60,6 +60,8 @@ import {
   type SelectionValuesEffect,
   type SelectionValuesEvent,
 } from './selection-values'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { listsOf } from '../edit-document/edit-document'
 import { unchanged, type Step } from './session-step'
 
 export type {
@@ -76,6 +78,7 @@ export type {
   SearchPanelTextSizeRow,
   SearchTable,
   TableView,
+  TableWindow,
   TableVisibility,
   VisibilityTable,
 } from './screen-values'
@@ -112,8 +115,10 @@ export {
   isHelpStandingIn,
   isWindowStandingIn,
   tableViewOf,
+  tableWindowOf,
 } from './screen-values'
 export type {
+  CreatedSubject,
   FileFlowImportAnswer,
   FileFlowOpenRoute,
   FileFlowOwedAction,
@@ -126,7 +131,6 @@ export type { PressedOn } from './gesture-values'
 export type { NoticeReason, StandingNotice } from './notice-values'
 export { NOTICE_DISPLAY_OF_REASON, NOTICE_MANNER_OF_REASON, NOTICE_WORDS_ROW_OF_REASON } from './notice-values'
 
-// see SF-8, PI-39
 export interface ScreenSession {
   readonly screen: ScreenValues
   readonly notices: NoticeValues
@@ -138,7 +142,6 @@ export interface ScreenSession {
   readonly agentApi: AgentApiValues
 }
 
-// see T-280, T-286, T-289, T-290, T-292, T-293, T-295, T-296
 export type SessionEvent =
   | ScreenValuesEvent
   | NoticeValuesEvent
@@ -159,7 +162,6 @@ export type SessionEffect =
   | InteractionRecordValuesEffect
   | AgentApiValuesEffect
 
-// see T-280, T-286, T-289, T-290, T-292, T-293, T-295, T-296, SS-6
 export const emptyScreenSession: ScreenSession = {
   screen: emptyScreenValues,
   notices: emptyNoticeValues,
@@ -171,7 +173,7 @@ export const emptyScreenSession: ScreenSession = {
   agentApi: emptyAgentApiValues,
 }
 
-// WHY: a Record per region fails to compile on a missing event; the rest are screen events.
+// Why: a Record per region fails to compile on a missing event; the rest are screen events.
 const IS_NOTICE_EVENT: { readonly [T in NoticeValuesEvent['type']]: true } = {
   noticeRaised: true,
   noticeTimeElapsed: true,
@@ -203,6 +205,8 @@ const IS_FILE_FLOW_EVENT: { readonly [T in FileFlowValuesEvent['type']]: true } 
   documentFileRead: true,
   documentOpenFailed: true,
   mergeMappingAsked: true,
+  brokenSpotsAsked: true,
+  brokenSpotsAccepted: true,
   documentOpenLanded: true,
   overwriteQuestionRaised: true,
   documentFileSaved: true,
@@ -239,11 +243,18 @@ const IS_SELECTION_EVENT: { readonly [T in SelectionValuesEvent['type']]: true }
 
 const IS_INTERACTION_RECORD_EVENT: { readonly [T in InteractionRecordValuesEvent['type']]: true } = {
   interactionRecordToggled: true,
+  interactionRecordHandOutFailed: true,
 }
 
 const IS_AGENT_API_EVENT: { readonly [T in AgentApiValuesEvent['type']]: true } = {
   agentApiEntryPressed: true,
   rememberedEnablingLoaded: true,
+  relayLinkOpenAsked: true,
+  relayLinkCloseAsked: true,
+  relayLinkOpened: true,
+  relayLinkAdmitted: true,
+  relayLinkClosed: true,
+  relayRetryDelayPassed: true,
 }
 
 /** @purity pure */
@@ -281,7 +292,6 @@ function isAgentApiEvent(event: SessionEvent): event is AgentApiValuesEvent {
   return Object.hasOwn(IS_AGENT_API_EVENT, event.type)
 }
 
-// see SS-5, SF-3
 /** @purity pure */
 function composed<K extends keyof ScreenSession>(
   session: ScreenSession,
@@ -295,7 +305,7 @@ function composed<K extends keyof ScreenSession>(
   return { state: session, effects: step.effects }
 }
 
-// see SF-2, SF-3, SF-8, SS-5
+// Spec: SF-2, SF-3, SF-8, SS-5
 /** @purity pure */
 export function advanceScreenSession(
   session: ScreenSession,
@@ -311,4 +321,33 @@ export function advanceScreenSession(
   }
   if (isAgentApiEvent(event)) return composed(session, 'agentApi', stepAgentApiValues(session.agentApi, event))
   return composed(session, 'screen', stepScreenValues(session.screen, event))
+}
+
+// Spec: FR-081
+// Why: the choice stays within the document (CP-32); a resource the write took away is dropped from the chosen ones.
+/** @purity pure */
+export function chosenResourcePruningOf(session: ScreenSession, schedule: ScheduleData): readonly SessionEvent[] {
+  const chosen = session.selection.chosenResources
+  const kept = chosen.filter((uid) => listsOf(schedule).resources.some((one) => one.uid === uid))
+  return kept.length === chosen.length ? [] : [{ type: 'resourcesPicked', chosenResources: kept }]
+}
+
+const UNSAVED_MARK_DROPPING_EVENTS: ReadonlySet<SessionEvent['type']> = new Set([
+  'documentFileSaved',
+  'documentOpenLanded',
+  'newDocumentLanded',
+  'startupDocumentHeld',
+])
+
+// Spec: IMPS-979
+// Why: the document held when the unsaved mark drops becomes the saved one; any other event keeps the one already kept.
+/** @purity pure */
+export function savedDocumentAfter<TDocument>(
+  event: SessionEvent,
+  after: ScreenSession,
+  held: TDocument,
+  kept: TDocument,
+): TDocument {
+  if (!UNSAVED_MARK_DROPPING_EVENTS.has(event.type)) return kept
+  return after.fileFlow.currentUnsavedEditsState.kind === 'nothingUnsaved' ? held : kept
 }

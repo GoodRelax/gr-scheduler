@@ -1,11 +1,12 @@
 // CR-430: table T-245 rows GO-5..GO-10 -- the values a released grab puts, and the ones it leaves standing.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import {
   dayOf,
   isWorkingDay,
@@ -34,13 +35,15 @@ import {
   type Stage,
 } from './cr-430-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_103_STATEMENT =
-  '`FR-104` の 表 T-266 の掴み代を掴んで離したとき、`GRS` は、**表 T-245 に従って**値を置き、同表が据え置くとする値を変えないこと。'
+  '`FR-104` の 表 T-266 の掴み代を掴んで離したとき、`GRS` は表 T-245 に従って値を置くこと。'
+const FR_103_KEEPS = '`GRS` は、表 T-245 が据え置くとする値を変えないこと。'
 const T_245_NO_WORKING_DAY_SNAP =
-  '⛔ **掴んだ端点を置いた所を、稼働日・稼働時間へ寄せてはならない（MUST NOT）** —— **休日に働くことがあり、寄せると人が置いた日と違う日が入る。**'
-const T_245_NO_NEW_REFUSALS = '⛔ 本要求は新しい拒み方を立てない。'
+  '`GRS` は、掴んだ端点を置いた所を、稼働日・稼働時間へ寄せないこと。'
+const T_245_NO_WORKING_DAY_SNAP_WHY = '`IMPS-1607` —— 休日に働くことがあり、寄せると人が置いた日と違う日が入る。'
+const T_245_NO_NEW_REFUSALS = '`GRS` は、`FR-103` のために新しい拒み方を立てないこと。'
 const FR_043_IS_ABOUT_DRAWING =
   '⚠️ `FR-043` がダミーを予定の開始日に「立てる」と定めているのは描く位置の話であり、落とす先の話ではない。'
 
@@ -60,7 +63,7 @@ const cellOf = (row: string, heading: string): string => {
 const S_129 = SETTINGS_CONSTANTS.actualInitialDuration
 const S_130 = SETTINGS_CONSTANTS.milestoneActualDuration
 
-const CALENDAR = workingCalendarOf(benchDocument().schedule)
+const CALENDAR = workingCalendarOf(benchDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -73,7 +76,7 @@ const nextDay = (text: string): string => {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
 }
 
-// see FR-011, S-129
+// Spec: FR-011, S-129
 const floorDayAfter = (start: string): string => {
   let at = start.slice(0, 10)
   let counted = S_129 - 1
@@ -86,8 +89,13 @@ const floorDayAfter = (start: string): string => {
 
 afterEach(restoreAnimationFrames)
 
-// see S-63
-const built = (): Stage => stage(benchDocument({ isProgressMarkerVisible: true }))
+// Spec: S-63
+const built = (): Stage =>
+  stage(
+    benchDocument({
+      scheduleCanvasElements: { ...startupTemplate.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: true },
+    }),
+  )
 
 const scanOf = (one: Stage, uid: number): GrabScan => {
   const frame = frameOf(one.loop)
@@ -102,7 +110,7 @@ const lastActualDayOf = (one: Stage, uid: number): string | null => {
 }
 
 describe('CR-430 -- the manuscript these cases are driven by', () => {
-  it.each([FR_103_STATEMENT, T_245_NO_WORKING_DAY_SNAP, T_245_NO_NEW_REFUSALS, FR_043_IS_ABOUT_DRAWING])(
+  it.each([FR_103_STATEMENT, FR_103_KEEPS, T_245_NO_WORKING_DAY_SNAP, T_245_NO_WORKING_DAY_SNAP_WHY, T_245_NO_NEW_REFUSALS, FR_043_IS_ABOUT_DRAWING])(
     'still says it, word for word: %s',
     (clause) => {
       expect(REQUIREMENTS).toContain(clause)
@@ -125,7 +133,7 @@ describe('CR-430 -- the manuscript these cases are driven by', () => {
 
 describe('control -- a quotation this file leans on can go red', () => {
   it('one character off the working-day rule is not in the manuscript', () => {
-    expect(REQUIREMENTS).not.toContain(T_245_NO_WORKING_DAY_SNAP.replace('寄せてはならない', ' 寄せてはならない'))
+    expect(REQUIREMENTS).not.toContain(T_245_NO_WORKING_DAY_SNAP.replace('寄せないこと', ' 寄せないこと'))
   })
 })
 
@@ -157,6 +165,7 @@ describe(`GO-6 -- ダミーの開始: ${cellOf('GO-6', PUTS)}`, () => {
     { what: 'GA-21', uid: FRESH_ARROW_UID, grab: 'GA-21' },
   ]
 
+  // Spec: IMPS-438, IMPS-440, IMPS-448
   it.each(STARTS)('GO-6 through $what: actualStart is the released day and the last day is the FR-011 floor', ({ what, uid, grab }) => {
     const one = built()
     dragTo(one, at(one, uid, grab), xOfDay(one.loop, april(15)))
@@ -170,7 +179,7 @@ describe(`GO-6 -- ダミーの開始: ${cellOf('GO-6', PUTS)}`, () => {
     const one = built()
     dragTo(one, at(one, FRESH_UID, 'GA-5'), xOfDay(one.loop, april(15)))
     const task = taskIn(one.loop, FRESH_UID)
-    expect([task.actualStart === null, lastActualDayOf(one, FRESH_UID) === null], cellOf('GO-6', PUTS)).toEqual([
+    expect([task.actualStart === undefined, lastActualDayOf(one, FRESH_UID) === null], cellOf('GO-6', PUTS)).toEqual([
       false,
       false,
     ])
@@ -183,6 +192,7 @@ describe(`GO-7 -- ダミーの終了: ${cellOf('GO-7', PUTS)}`, () => {
     { what: 'GA-22', uid: FRESH_ARROW_UID, grab: 'GA-22' },
   ]
 
+  // Spec: IMPS-449, IMPS-451
   it.each(ENDS)('GO-7 through $what: the last day is the released day and actualStart is the plan start', ({ what, uid, grab }) => {
     const one = built()
     const planStart = dayPart(taskIn(one.loop, uid).start)
@@ -193,6 +203,7 @@ describe(`GO-7 -- ダミーの終了: ${cellOf('GO-7', PUTS)}`, () => {
     expect(task.resumeValid, `${what}: ${cellOf('GO-7', PUTS)}`).toBe(true)
   })
 
+  // Spec: IMPS-441
   it(`GO-7 on a rest day: ${T_245_NO_WORKING_DAY_SNAP}`, () => {
     const one = built()
     expect(isWorkingDay(CALENDAR, dayValue('2026-04-11')), 'premise: 2026-04-11 is a rest day').toBe(false)
@@ -221,7 +232,7 @@ describe(`GO-8 -- マイルストーンのダミー: ${cellOf('GO-8', PUTS)}`, (
   })
 })
 
-describe(`GO-9 -- 進捗マーカーを引く: ${cellOf('GO-9', PUTS)}`, () => {
+describe(`GO-9 -- 進捗ステータスマークを引く: ${cellOf('GO-9', PUTS)}`, () => {
   it('GO-9 through PE-8 right of an actual: the last day is the released day', () => {
     const one = built()
     const before = dayPart(taskIn(one.loop, BAR_UID).actualStart)
@@ -247,7 +258,8 @@ describe(`GO-9 -- 進捗マーカーを引く: ${cellOf('GO-9', PUTS)}`, () => {
   })
 })
 
-describe(`GO-10 -- 再開アイコンを引く: ${cellOf('GO-10', PUTS)}`, () => {
+describe(`GO-10 -- 再開マークを引く: ${cellOf('GO-10', PUTS)}`, () => {
+  // Spec: IMPS-453
   it('GO-10: resume is the released day and resumeValid is true', () => {
     const one = built()
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(22)))
@@ -256,6 +268,7 @@ describe(`GO-10 -- 再開アイコンを引く: ${cellOf('GO-10', PUTS)}`, () =>
     expect(task.resumeValid, cellOf('GO-10', PUTS)).toBe(true)
   })
 
+  // Spec: IMPS-1733
   it('GO-10: released before the day after the stop, it is pushed back, not refused', () => {
     const one = built()
     const stopDay = dayPart(taskIn(one.loop, PAUSED_UID).stop)

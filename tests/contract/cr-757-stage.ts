@@ -1,6 +1,6 @@
 // CR-757 spec-only stage: manuscripts, a document builder with its own calendar, the write path with undo, and a frame loop.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
@@ -31,49 +31,50 @@ import type {
 import { redoEdit } from '../../src/use-case/redo-edit/redo-edit'
 import { undoEdit } from '../../src/use-case/undo-edit/undo-edit'
 import { bare, specTable, unbroken } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
 
 export type Loose = Record<string, any>
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const read = (...parts: string[]): string => unbroken(readFileSync(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n'))
+const read = (...parts: string[]): string => unbroken(readRepoFile(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n'))
 
 export const REQUIREMENTS = read('01-04-requirements.md')
 export const DESIGN = read('05-07-design.md')
 export const GLOSSARY = read('_assets', 'tbl-glossary.md')
 export const NOTICE_REASONS = read('_assets', 'tbl-notice-reasons.md')
 export const STATE_MACHINE_BOOK = read('_assets', 'tbl-state-machines.md')
-export const STATE_MACHINES_SOURCE = JSON.parse(readFileSync(join(SPEC, '_source', 'state-machines.json'), 'utf8')) as {
+export const STATE_MACHINES_SOURCE = readStateMachineView() as {
   readonly regions: readonly Loose[]
 }
 const withoutBreakMarks = (_key: string, value: unknown): unknown => (typeof value === 'string' ? value.replace(/\|/g, '') : value)
-export const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8'), withoutBreakMarks) as Loose
+export const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8'), withoutBreakMarks) as Loose
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Loose
-const BUILT_VERSION: string = TEMPLATE['schemaVersion']
+const BUILT_VERSION: string = TEMPLATE['grsJsonVersion']
 
-// see FO-17, WH-11
+// Spec: FO-17, WH-11
 export function shiftWord(part: string, language: DisplayLanguage): string {
   const entry = (WORDS['wholeScheduleShiftField'] as readonly Loose[]).find((one) => one['part'] === part)
   if (entry === undefined) throw new Error(`the dictionary section wholeScheduleShiftField has no part ${part}`)
   return entry['text'][language] as string
 }
 
-// see QN-14, QN-15
+// Spec: QN-14, QN-15
 export function timeZoneWord(part: string, language: DisplayLanguage): string {
   const entry = (WORDS['timeZoneField'] as readonly Loose[]).find((one) => one['part'] === part)
   if (entry === undefined) throw new Error(`the dictionary section timeZoneField has no part ${part}`)
   return entry['text'][language] as string
 }
 
-export function questionWord(rowId: string, language: DisplayLanguage): string {
-  const entry = (WORDS['questions'] as readonly Loose[]).find((one) => one['rowId'] === rowId)
-  if (entry === undefined) throw new Error(`the dictionary has no question ${rowId}`)
+export function questionWord(specTableRowId: string, language: DisplayLanguage): string {
+  const entry = (WORDS['questions'] as readonly Loose[]).find((one) => one['specTableRowId'] === specTableRowId)
+  if (entry === undefined) throw new Error(`the dictionary has no question ${specTableRowId}`)
   return entry['text'][language] as string
 }
 
-// see T-379
+// Spec: T-379
 export function whRow(id: string): string {
   const row = specTable('T-379').rows.find((one) => one.id === id)
   if (row === undefined) throw new Error(`table T-379 has no row ${id}`)
@@ -81,8 +82,8 @@ export function whRow(id: string): string {
 }
 
 const SPANS = [
-  { ordinal: 0, fromTime: '08:00:00', toTime: '12:00:00' },
-  { ordinal: 1, fromTime: '13:00:00', toTime: '17:00:00' },
+  { fromTime: '08:00:00', toTime: '12:00:00' },
+  { fromTime: '13:00:00', toTime: '17:00:00' },
 ]
 
 export interface ExceptionSpec {
@@ -94,31 +95,28 @@ export interface ExceptionSpec {
 }
 
 function calendarOf(exceptions: readonly ExceptionSpec[]): Loose {
-  // WHY: Monday to Friday 08:00-12:00 and 13:00-17:00 (AT-73 counts 1 Sunday .. 7 Saturday), plus the exceptions a case names.
-  const weekDays = [1, 2, 3, 4, 5, 6, 7].map((dayType, ordinal) => {
+  // Why: Monday to Friday 08:00-12:00 and 13:00-17:00 (AT-73 counts 1 Sunday .. 7 Saturday), plus the exceptions a case names.
+  const weekDays = [1, 2, 3, 4, 5, 6, 7].map((dayType) => {
     const working = dayType >= 2 && dayType <= 6
-    return { ordinal, dayType, dayWorking: working, workingTimes: working ? SPANS : [], carry: {}, carryElements: [] }
+    return working ? { dayType, dayWorking: working, workingTimes: SPANS } : { dayType, dayWorking: working }
+  })
+  const listed = exceptions.map((one, ordinal) => {
+    const workingTimes = (one.spans ?? []).map(([fromTime, toTime]) => ({ fromTime: `${fromTime}:00`, toTime: `${toTime}:00` }))
+    return {
+      name: `exception ${String(ordinal)}`,
+      fromDate: `${one.from}T00:00:00`,
+      toDate: `${one.to}T23:59:00`,
+      dayWorking: one.working,
+      type: one.recurrenceKind ?? 9,
+      ...(workingTimes.length === 0 ? {} : { workingTimes }),
+    }
   })
   return {
     uid: 1,
     name: 'Standard',
     isBaseCalendar: true,
-    baseCalendarUid: null,
-    ordinal: 0,
-    carry: {},
-    carryElements: [],
     weekDays,
-    exceptions: exceptions.map((one, ordinal) => ({
-      ordinal,
-      name: `exception ${String(ordinal)}`,
-      fromDate: `${one.from}T00:00:00`,
-      toDate: `${one.to}T23:59:00`,
-      dayWorking: one.working,
-      recurrenceKind: one.recurrenceKind ?? 9,
-      workingTimes: (one.spans ?? []).map(([fromTime, toTime], index) => ({ ordinal: index, fromTime: `${fromTime}:00`, toTime: `${toTime}:00` })),
-      carry: {},
-      carryElements: [],
-    })),
+    ...(listed.length === 0 ? {} : { exceptions: listed }),
   }
 }
 
@@ -155,134 +153,158 @@ export interface DocumentSpec {
 
 const taskGroupIdOf = (uid: number): string => `75700000-0000-4000-8000-${String(uid).padStart(12, '0')}`
 
-function taskText(one: TaskSpec, index: number): Loose {
+const present = (key: string, value: unknown): Loose =>
+  value === undefined || value === null || (Array.isArray(value) && value.length === 0) ? {} : { [key]: value }
+
+function siblingRanksOf(parents: readonly (number | undefined)[]): readonly number[] {
+  const seen = new Map<number | undefined, number>()
+  return parents.map((parent) => {
+    const rank = seen.get(parent) ?? 0
+    seen.set(parent, rank + 1)
+    return rank
+  })
+}
+
+const THEME = { type: 'theme' }
+const styleOf = (isMilestone: boolean): Loose => ({
+  ...(isMilestone ? { milestoneShape: 'diamond' } : { taskShape: 'rectangle' }),
+  fill: { color: THEME, opacityPercent: 100 },
+  stroke: { color: THEME, opacityPercent: 100, widthPx: 1 },
+})
+
+function taskText(one: TaskSpec, siblingIndex: number): Loose {
   return {
     uid: one.uid,
-    parentTaskUid: one.parent ?? null,
-    wbsOrder: index,
     name: one.name ?? `Task ${String(one.uid)}`,
     start: one.start,
     finish: one.finish,
+    ...present('stop', one.stop),
+    ...present('resume', one.resume),
+    ...(one.resume === undefined || one.resume === null ? {} : { resumeValid: true }),
     milestone: one.milestone === true,
-    deadline: one.deadline ?? null,
-    notes: null,
-    calendarUid: null,
-    actualStart: one.actualStart ?? null,
-    stop: one.stop ?? null,
-    actualFinish: one.actualFinish ?? null,
-    resume: one.resume ?? null,
-    resumeValid: one.resume === undefined || one.resume === null ? null : true,
     percentComplete: one.percentComplete ?? 0,
-    fadeInDays: one.fadeInDays ?? null,
-    fadeOutDays: one.fadeOutDays ?? null,
-    dependencies: (one.after ?? []).map(([predecessorUid, lag]) => ({
-      predecessorUid,
-      linkType: 1,
-      linkLag: lag,
-      lagFormat: 7,
-      carry: {},
-      carryElements: [],
-    })),
-    carry: {},
-    carryElements: [],
+    ...present('actualStart', one.actualStart),
+    ...present('actualFinish', one.actualFinish),
+    ...present('deadline', one.deadline),
+    ...present('parentTaskUid', one.parent),
+    siblingIndex,
+    grs: {
+      ...present('startSlopeCalendarDays', one.fadeInDays),
+      ...present('finishSlopeCalendarDays', one.fadeOutDays),
+      style: styleOf(one.milestone === true),
+      taskGroupId: taskGroupIdOf(one.uid),
+    },
+    ...present(
+      'predecessorLinks',
+      (one.after ?? []).map(([predecessorUid, lag]) => ({ predecessorUid, type: 1, linkLag: lag, lagFormat: 7 })),
+    ),
   }
 }
 
+const dayPart = (text: string): string => text.slice(0, 10)
+
 export function documentOf(spec: DocumentSpec): Document {
   const firstGroup = taskGroupIdOf(spec.tasks[0]?.uid ?? 1)
+  const ranks = siblingRanksOf(spec.tasks.map((one) => one.parent))
+  const fitStart = spec.fitSpanStart ?? null
+  const fitFinish = spec.fitSpanFinish ?? null
+  const scrollDate = spec.scrollDate ?? null
   const raw: Loose = {
     $schema: TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: {
-        ...structuredClone(TEMPLATE['schedule'].project),
-        uidHighWaterMark: 1000,
-        calendarUid: 1,
-        startDate: spec.startDate === undefined ? null : spec.startDate,
-        statusDate: spec.statusDate === undefined ? null : spec.statusDate,
-      },
-      calendars: [calendarOf(spec.exceptions ?? [])],
-      tasks: spec.tasks.map(taskText),
-      resources: [],
-      assignments: [],
-      taskGroups: spec.tasks.map((one, index) => ({
-        id: taskGroupIdOf(one.uid),
-        parentId: one.parent === undefined ? null : taskGroupIdOf(one.parent),
-        name: `row ${String(index + 1)}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'expanded',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: spec.tasks.map((one) => ({ taskUid: one.uid, taskGroupId: taskGroupIdOf(one.uid) })),
-      taskVisuals: [],
-      commentBoxes: (spec.comments ?? []).map((one) => ({
-        id: one.id,
-        leaderShapeKind: null,
-        text: 'a note',
-        anchorDate: one.anchor,
-        anchorTaskGroupId: firstGroup,
-        anchorBandFraction: null,
-        anchorTaskUid: null,
-        anchorTaskFigure: null,
-        anchorHighlightBoxId: null,
-        anchorSnapPoint: null,
-        bodyOffsetPx: null,
-        strokeColor: null,
-        strokeWidthPx: null,
-        fillColor: null,
-        fillTransparencyPercent: null,
-        textColor: null,
-      })),
-      highlightBoxes: (spec.highlights ?? []).map((one) => ({
-        id: one.id,
-        start: one.start,
-        finish: one.end,
-        topTaskGroupId: firstGroup,
-        bottomTaskGroupId: firstGroup,
-        strokeColor: null,
-        cornerRadiusPx: null,
-        strokeWidthPx: null,
-        fillColor: null,
-        fillTransparencyPercent: null,
-      })),
-      taskOrigins: [],
-      baselineTasks: (spec.baselines ?? []).map((one) => ({
-        uid: one.uid,
-        name: `Task ${String(one.uid)}`,
-        start: one.start,
-        finish: one.finish,
-        milestone: false,
-      })),
-    },
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
+    documentStamp: structuredClone(TEMPLATE['documentStamp']),
     documentSettings: {
       ...structuredClone(TEMPLATE['documentSettings']),
-      fitSpanStart: spec.fitSpanStart ?? null,
-      fitSpanFinish: spec.fitSpanFinish ?? null,
-      isFitSpanFixed: false,
-      scrollDate: spec.scrollDate ?? null,
-      scrollTaskGroupId: firstGroup,
-      scrollTaskGroupFraction: 0,
+      ...(fitStart === null || fitFinish === null
+        ? {}
+        : { fitDayRange: { type: 'fixed', firstDay: dayPart(fitStart), lastDay: dayPart(fitFinish) } }),
+      ...(scrollDate === null
+        ? {}
+        : {
+            scrollPosition: {
+              type: 'fixed',
+              leftEdgeDay: dayPart(scrollDate),
+              leftEdgeDayOffsetPercent: 0,
+              topEdgeTaskGroupId: firstGroup,
+              topEdgeTaskGroupOffsetPercent: 0,
+            },
+          }),
     },
-    documentStamp: structuredClone(TEMPLATE['documentStamp']),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+      highestIssuedUid: 1000,
+      project: {
+        ...structuredClone(TEMPLATE['scheduleData'].project),
+        calendarUid: 1,
+        startDate: undefined,
+        statusDate: undefined,
+        ...present('startDate', spec.startDate),
+        ...present('statusDate', spec.statusDate),
+      },
+      calendars: [calendarOf(spec.exceptions ?? [])],
+      ...present('tasks', spec.tasks.map((one, index) => taskText(one, ranks[index] ?? 0))),
+      // Why: a document without tasks still holds one task group (IV-20).
+      taskGroups:
+        spec.tasks.length === 0
+          ? [{ id: firstGroup, name: 'row 1', siblingIndex: 0, style: { color: THEME } }]
+          : spec.tasks.map((one, index) => ({
+              id: taskGroupIdOf(one.uid),
+              name: `row ${String(index + 1)}`,
+              ...(one.parent === undefined ? {} : { parentTaskGroupId: taskGroupIdOf(one.parent) }),
+              siblingIndex: ranks[index] ?? 0,
+              style: { color: THEME },
+              ...(one.parent === undefined ? {} : { showMode: 'shown' }),
+            })),
+      ...present(
+        'baselineTasks',
+        (spec.baselines ?? [])
+          .filter((one) => one.start !== null && one.finish !== null)
+          .map((one) => ({ uid: one.uid, name: `Task ${String(one.uid)}`, start: one.start, finish: one.finish, milestone: false })),
+      ),
+      ...present(
+        'highlightBoxes',
+        (spec.highlights ?? []).map((one) => ({
+          id: one.id,
+          style: { fill: { color: THEME, opacityPercent: 50 }, stroke: { color: THEME, widthPx: 1 } },
+          firstDay: dayPart(one.start),
+          lastDay: dayPart(one.end),
+          firstTaskGroupId: firstGroup,
+          lastTaskGroupId: firstGroup,
+        })),
+      ),
+      ...present(
+        'commentBoxes',
+        (spec.comments ?? []).map((one) => ({
+          id: one.id,
+          text: 'a note',
+          style: {
+            fill: { color: THEME, opacityPercent: 100 },
+            stroke: { color: THEME, widthPx: 1 },
+            font: { color: THEME, sizePx: 10 },
+          },
+          leaderTarget: { type: 'freePoint', dateTime: one.anchor, taskGroupId: firstGroup, taskGroupTopOffsetPercent: 50 },
+          bodyOffsetPx: { dx: 0, dy: 0 },
+        })),
+      ),
+    },
   }
   const opened = documentFromJson(JSON.stringify(raw), BUILT_VERSION)
   if (!opened.ok) throw new Error(`the bench document is refused: ${JSON.stringify(opened.faults)}`)
   return opened.document
 }
 
-// WHY: the example below table T-379 (CR-757 section 4.6): the calendar holds the one holiday 2029-03-20 (Tuesday).
+// Why: the example below table T-379 (CR-757 section 4.6): the calendar holds the one holiday 2029-03-20 (Tuesday).
 export const HOLIDAY_2029_03_20: ExceptionSpec = { from: '2029-03-20', to: '2029-03-20', working: false }
+
+export const HIGHLIGHT_WEEKEND = '75700000-0000-4000-8000-0000000000b1'
+export const COMMENT_NOTE = '75700000-0000-4000-8000-0000000000c1'
 
 export const TASK_A = 1
 export const MILESTONE_M = 2
 export const TASK_B = 3
 export const TASK_C = 4
 
-// WHY: one value in every column WH-7 names, laid on the rows of the worked example of CR-757 section 4.6.
+// Why: one value in every column WH-7 names, laid on the rows of the worked example of CR-757 section 4.6.
 export const WORKED = (): Document =>
   documentOf({
     exceptions: [HOLIDAY_2029_03_20],
@@ -315,8 +337,8 @@ export const WORKED = (): Document =>
     startDate: '2028-04-03T08:00:00',
     statusDate: '2028-04-10T17:00:00',
     baselines: [{ uid: TASK_A, start: '2028-04-05T08:00:00', finish: '2028-04-11T17:00:00' }],
-    highlights: [{ id: 'hb-weekend', start: '2028-04-29T00:00:00', end: '2028-04-30T23:59:00' }],
-    comments: [{ id: 'cb-note', anchor: '2028-03-31T00:00:00' }],
+    highlights: [{ id: HIGHLIGHT_WEEKEND, start: '2028-04-29T00:00:00', end: '2028-04-30T23:59:00' }],
+    comments: [{ id: COMMENT_NOTE, anchor: '2028-03-31T00:00:00' }],
     fitSpanStart: '2028-04-04T00:00:00',
     fitSpanFinish: '2028-05-02T23:59:00',
     scrollDate: '2028-04-10T00:00:00',
@@ -324,8 +346,8 @@ export const WORKED = (): Document =>
 
 export const NEW_START = '2029-03-05'
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 
@@ -336,12 +358,12 @@ export interface Held {
 
 export const heldOf = (document: Document): Held => ({ document, history: EMPTY_HISTORY })
 
-export const shiftTo = (newStartDate: string): DocumentCommand =>
-  ({ kind: 'shiftScheduleToStartDate', newStartDate }) as unknown as DocumentCommand
+export const shiftTo = (newStartDay: string): DocumentCommand => ({ type: 'shiftScheduleToStartDay', newStartDay })
 
 export function planned(held: Held, commands: readonly DocumentCommand[]): ReturnType<typeof planDocumentChange> {
   return planDocumentChange({
     defaultTaskGroupName: 'Row',
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document: held.document,
     expectedStamp: held.document.documentStamp,
     commands,
@@ -375,7 +397,7 @@ export function redone(held: Held): Held {
 export const stepsOf = (held: Held): number => held.history.done.length
 
 export function taskIn(document: Document, uid: number): Loose {
-  const found = (document.schedule.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
+  const found = (document.scheduleData.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
   if (found === undefined) throw new Error(`the document holds no task ${String(uid)}`)
   return found
 }
@@ -390,24 +412,24 @@ export function restoreAnimationFrames(): void {
 }
 
 const SCREEN: FrameEnvironment = { width: 1500, height: 950, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: 'down' | 'up' | 'move', x: number, y: number): PointerInput =>
   ({ kind: 'pointer', phase, button: 'left', x, y, modifiers: NO_MODIFIERS, clickCount: 1 }) as PointerInput
 
-// see T-103
+// Spec: T-103
 const partNameOf = (id: string): string => bare(specTable('T-103').rows.find((one) => one.id === id)?.by['確定名（英）'] ?? '')
 const surfaceOfEntry = (entry: string): string => bare(specTable('T-109').rows.find((one) => one.id === entry)?.by['面'] ?? '')
 export const CONFIRMATION_PART = partNameOf('U-55')
 
-// see T-036
+// Spec: T-036
 export function keyOf(id: string): KeyInput {
   const cell = specTable('T-036').rows.find((one) => one.id === id)?.by['割当'] ?? ''
   const parts = [...(cell.split('／')[0] ?? '').matchAll(/`([^`]+)`/g)].map((span) => span[1] ?? '')
   const last = parts[parts.length - 1]
   if (last === undefined) throw new Error(`table T-036 row ${id} states no assignment`)
   const named = (name: string): boolean => parts.slice(0, -1).includes(name)
-  return { kind: 'key', key: last, modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') } } as KeyInput
+  return { kind: 'key', key: last, modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') } } as KeyInput
 }
 
 async function settle(): Promise<void> {
@@ -456,7 +478,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     document,
     SCREEN,
     { surface, language } as unknown as ScreenWiring,
@@ -473,7 +495,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
     loop.receiveInput(input)
     await turn()
   }
-  // WHY: as the host does, the change event of a field comes after the release that asked the frame (runAskedFrame spends it).
+  // Why: as the host does, the change event of a field comes after the release that asked the frame (runAskedFrame spends it).
   const releaseThenCommit = async (commit: FieldCommit): Promise<void> => {
     loop.receiveInput(pointer('down', 3, 3))
     loop.receiveInput(pointer('up', 3, 3))
@@ -521,7 +543,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
       return found[0] as PropertyField
     },
   }
-  // WHY: every case starts on the settings face (IC-17), where FO-17 stands.
+  // Why: every case starts on the settings face (IC-17), where FO-17 stands.
   await stage.take('IC-17')
   return stage
 }

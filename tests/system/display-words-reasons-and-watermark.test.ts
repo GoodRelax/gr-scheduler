@@ -1,17 +1,21 @@
 // Four rows of the defect ledger whose build had landed and whose test had not,
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
-import { specTable, type SpecTable, unbroken } from '../contract/spec-table'
+import { bare, specTable, type SpecTable, unbroken } from '../contract/spec-table'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 
 const T025: SpecTable = specTable('T-025')
 const T103: SpecTable = specTable('T-103')
 const T233: SpecTable = specTable('T-233')
 const T234: SpecTable = specTable('T-234')
+const T747: SpecTable = specTable('T-747')
 
 const BASE_SCREEN = screenOf(rowOf(T025, 'MC-6'))
 
@@ -32,7 +36,7 @@ const ROSTER = join(process.cwd(), 'docs', 'spec', '_source', 'notice-reasons.js
 
 /** @purity non-pure */
 function wordsRowOf(id: string): string {
-  const rows = (JSON.parse(readFileSync(ROSTER, 'utf8')) as { reasons?: { id?: string; wordsOf?: string }[] }).reasons ?? []
+  const rows = (JSON.parse(readRepoFile(ROSTER, 'utf8')) as { reasons?: { id?: string; wordsOf?: string }[] }).reasons ?? []
   return rows.find((one) => one.id === id)?.wordsOf ?? id
 }
 
@@ -54,26 +58,26 @@ function wordingsIn(value: unknown, at: string): Wording[] {
 }
 
 function dictionaryWordings(): readonly Wording[] {
-  return wordingsIn(JSON.parse(readFileSync(DICTIONARY, 'utf8')), 'display-words')
+  return wordingsIn(JSON.parse(readRepoFile(DICTIONARY, 'utf8')), 'display-words')
 }
 
-/** @purity semi-pure-b */
-function dictionaryTextOf(section: string, rowId: string, language: string): string {
-  const shape = JSON.parse(readFileSync(DICTIONARY, 'utf8')) as Record<string, unknown>
+/** @purity semi-pure-mutable */
+function dictionaryTextOf(section: string, specTableRowId: string, language: string): string {
+  const shape = JSON.parse(readRepoFile(DICTIONARY, 'utf8')) as Record<string, unknown>
   const rows = shape[section]
   if (!Array.isArray(rows)) {
     throw new Error(`${DICTIONARY} holds no section named ${section}`)
   }
   for (const row of rows as readonly Record<string, unknown>[]) {
-    if (row['rowId'] !== rowId) continue
+    if (row['specTableRowId'] !== specTableRowId) continue
     const text = row['text']
     if (text !== null && typeof text === 'object') {
       const said = (text as Record<string, unknown>)[language]
       if (typeof said === 'string' && said.length > 0) return said
     }
-    throw new Error(`${DICTIONARY} row ${rowId} holds no ${language} text`)
+    throw new Error(`${DICTIONARY} row ${specTableRowId} holds no ${language} text`)
   }
-  throw new Error(`${DICTIONARY} section ${section} holds no row ${rowId}`)
+  throw new Error(`${DICTIONARY} section ${section} holds no row ${specTableRowId}`)
 }
 
 
@@ -87,20 +91,20 @@ interface BannedShortening {
 }
 
 /** @purity pure */
-function bannedShorteningOf(cell: string, rowId: string): BannedShortening {
+function bannedShorteningOf(cell: string, specTableRowId: string): BannedShortening {
   const settled = cell.split(FULL_STOP)[0]?.trim() ?? ''
   const opened = cell.indexOf(QUOTE_OPEN)
   const shut = cell.indexOf(QUOTE_SHUT, opened + 1)
   const banned = opened < 0 || shut < 0 ? '' : cell.slice(opened + 1, shut).trim()
   if (settled.length === 0 || banned.length === 0) {
     throw new Error(
-      `table T-103 row ${rowId} does not read as "settled term, then a quoted spelling": ` +
+      `table T-103 row ${specTableRowId} does not read as "settled term, then a quoted spelling": ` +
         JSON.stringify(cell),
     )
   }
   if (!settled.startsWith(banned) || settled === banned) {
     throw new Error(
-      `table T-103 row ${rowId} bans ${JSON.stringify(banned)}, which is not a shortening of the ` +
+      `table T-103 row ${specTableRowId} bans ${JSON.stringify(banned)}, which is not a shortening of the ` +
         `settled term ${JSON.stringify(settled)} -- this file reads the row wrongly`,
     )
   }
@@ -145,11 +149,11 @@ interface QuotedReason {
   readonly file: string
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function quotedReasons(): QuotedReason[] {
   const out: QuotedReason[] = []
   for (const file of typescriptFilesUnder(join(process.cwd(), 'src'))) {
-    const text = readFileSync(file, 'utf8')
+    const text = readRepoFile(file, 'utf8')
     for (const found of text.matchAll(QUOTED_REASON)) {
       out.push({ id: found[1] ?? '', file })
     }
@@ -161,13 +165,11 @@ function quotedReasons(): QuotedReason[] {
 const INSTANT_SHAPE = 'YYYY-MM-DDThh:mm:ssZ'
 const INSTANT = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/
 
-function statementOfFr020(): string {
-  const text = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+function instantRuleOfFr020(): string {
+  const text = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
   const lines = text.split('\n')
-  const at = lines.indexOf('**UID**: FR-020')
-  if (at < 0) throw new Error('01-04-requirements.md holds no requirement FR-020')
-  const said = lines.slice(at, at + 8).find((line) => line.startsWith('**STATEMENT**'))
-  if (said === undefined) throw new Error('FR-020 has no STATEMENT this file can read')
+  const said = lines.find((line) => line.startsWith('| IMPS-870 |'))
+  if (said === undefined) throw new Error('01-04-requirements.md holds no row IMPS-870 of FR-020')
   return said
 }
 
@@ -225,6 +227,13 @@ const ANSWER = '[data-confirmation-answer]'
 
 /** @purity non-pure */
 async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
+  const pressed = await pressEntranceAlone(page, entrance)
+  if (entrance === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, entrance: string): Promise<boolean> {
   const box = await page.evaluate((id: string) => {
     const element = document.querySelector(`[data-icon="${id}"]`)
     if (element === null) return null
@@ -236,7 +245,7 @@ async function pressEntrance(page: Page, entrance: string): Promise<boolean> {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(700)
+  await settledShape(page)
   return true
 }
 
@@ -306,7 +315,7 @@ test('DFC-308: no word the screen can print shortens the term U-14 settles', asy
 })
 
 
-test('DFC-340: the question IC-66 raises is QN-3, asked of the whole selection', async ({
+test('SCN-12 DFC-340: the question IC-66 raises is QN-3, asked of the whole selection @UC-003.OK', async ({
   baseURL,
 }) => {
   test.setTimeout(180_000)
@@ -341,13 +350,24 @@ test('DFC-340: the question IC-66 raises is QN-3, asked of the whole selection',
     ).not.toBeNull()
     if (confirmation === null) return
 
+    // Why: IMPS-2104 puts the NK-5 mark of table T-747 (the row covering table T-234) ahead of every question sentence.
+    const questionRows = T747.rows.filter((row) => (row.by['印を置くもの'] ?? '').startsWith('表 T-234'))
+    expect(questionRows.map((row) => row.id), 'table T-747 marks the questions with exactly one row').toEqual(['NK-5'])
+    const mark = bare(questionRows[0]?.by['印'] ?? '')
+    expect(mark.length, 'table T-747 row NK-5 writes no mark').toBeGreaterThan(0)
+    const drawnMark = await app.page.evaluate(
+      (selector: string) => document.querySelector(`${selector} [data-head-mark]`)?.textContent ?? null,
+      CONFIRMATION,
+    )
+    expect(drawnMark, 'the confirmation draws no head mark, or not the NK-5 mark IMPS-2104 requires').toBe(mark)
+    const opening = mark + asked
     expect(
-      confirmation.startsWith(asked),
-      `the confirmation does not open with the sentence the manuscript holds for QN-3 ` +
-        `(${JSON.stringify(asked)}); it says ${JSON.stringify(confirmation.slice(0, 120))}`,
+      confirmation.startsWith(opening),
+      `the confirmation does not open with the NK-5 mark and the sentence the manuscript holds for QN-3 ` +
+        `(${JSON.stringify(opening)}); it says ${JSON.stringify(confirmation.slice(0, 120))}`,
     ).toBe(true)
 
-    const named = confirmation.slice(asked.length).trim()
+    const named = confirmation.slice(opening.length).trim()
     expect(
       named.length,
       'the confirmation carries nothing after the question, so it names no task -- FR-099 (MUST) ' +
@@ -398,8 +418,8 @@ test('DFC-341: no reason the product can carry is missing from table T-233', () 
   ).toContain('RS-15')
 
   const words = new Set(
-    (JSON.parse(readFileSync(DICTIONARY, 'utf8')) as { reasons?: { rowId?: string }[] }).reasons?.map(
-      (one) => one.rowId ?? '',
+    (JSON.parse(readRepoFile(DICTIONARY, 'utf8')) as { reasons?: { specTableRowId?: string }[] }).reasons?.map(
+      (one) => one.specTableRowId ?? '',
     ) ?? [],
   )
   expect(
@@ -418,13 +438,14 @@ test('DFC-341: no reason the product can carry is missing from table T-233', () 
 })
 
 
+// Spec: IMPS-871
 test('DFC-354: the watermark is stamped when the document opens and when it changes', async ({
   baseURL,
 }) => {
   test.setTimeout(180_000)
 
   expect(
-    statementOfFr020(),
+    instantRuleOfFr020(),
     `FR-020 no longer spells the instant as ${INSTANT_SHAPE}, so the shape this case matches ` +
       'against is not the one the requirement asks for',
   ).toContain(INSTANT_SHAPE)
@@ -439,6 +460,7 @@ test('DFC-354: the watermark is stamped when the document opens and when it chan
     ).not.toBeNull()
     const beforeEdit = await readDrawingWithoutWatermark(app.page)
 
+    // Why: FR-020 -- elapsed time is what this case tests: more than two ticks of the instant's seconds pass with nothing edited.
     await app.page.waitForTimeout(2_500)
     expect(
       await readWatermarkInstant(app.page),

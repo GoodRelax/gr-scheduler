@@ -2,19 +2,19 @@
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { selfAndDescendants, styleMap, type FakeElement, type FakeEvent } from '../fixtures/fake-browser'
-import { FOOTER_ROLE, PROPOSALS_ROLE, isInert } from './cr-731-shell'
+import { FOOTER_ROLE, PROPOSALS_ROLE, isInert, joinedRowsOf, type JoinedRow } from './cr-731-shell'
 import { FINISH_OF, START_OF, WORDS, documentOf, iconWord, oneRow, proposed, type TaskSpec } from './cr-731-stage'
 import { smallestWithText, windowStage, type WindowStage } from './cr-731-window-stage'
 
 export { FOOTER_ROLE, PROPOSALS_ROLE, isInert }
 
-// WHY: the seam the code seat builds for RW-17 -- the notice is its own child of the footer band, under the entries.
+// Why: the seam the code seat builds for RW-17 -- the notice is its own child of the footer band, under the entries.
 export const NOTICE_ROLE = 'Delay Fix Notice'
 
 export type Language = 'ja' | 'en'
 export const LANGUAGES: readonly Language[] = ['ja', 'en']
 
-function sectionWord(section: string, field: 'part' | 'rowId', key: string, language: Language): string {
+function sectionWord(section: string, field: 'part' | 'specTableRowId', key: string, language: Language): string {
   const found = (WORDS[section] as readonly Record<string, any>[]).find((one) => one[field] === key)
   const text = found?.['text']?.[language]
   if (typeof text !== 'string') throw new Error(`the dictionary has no ${section}/${key} in ${language}`)
@@ -22,7 +22,7 @@ function sectionWord(section: string, field: 'part' | 'rowId', key: string, lang
 }
 
 export const fixWord = (part: string, language: Language = 'ja'): string => sectionWord('delayFixes', 'part', part, language)
-export const columnWord = (row: string, language: Language = 'ja'): string => sectionWord('delayFixColumns', 'rowId', row, language)
+export const columnWord = (row: string, language: Language = 'ja'): string => sectionWord('delayFixColumns', 'specTableRowId', row, language)
 
 export function entryLabel(icon: string, language: Language = 'ja'): string {
   const label = iconWord(icon, 'label', language)
@@ -35,7 +35,7 @@ export const filled = (text: string, values: Readonly<Record<string, number | st
 
 export const countText = (n: number, language: Language = 'ja'): string => filled(fixWord('fixCount', language), { n })
 
-// WHY: IC-21 chooses the screen language (FR-038); the stage starts in Japanese.
+// Why: IC-21 chooses the screen language (FR-038); the stage starts in Japanese.
 export async function proposalsOpened(document: Document, language: Language = 'ja'): Promise<WindowStage> {
   const stage = await windowStage(document)
   if (language === 'en') await stage.press('IC-21')
@@ -87,9 +87,15 @@ export const isTicked = (box: FakeElement): boolean => (box as unknown as { chec
 
 export const activeElement = (stage: WindowStage): FakeElement | null => stage.built.world.activeElement
 
-export function tableRowOf(stage: WindowStage, key: string): FakeElement {
+export function tableRowOf(stage: WindowStage, key: string): JoinedRow {
+  const lines = selfAndDescendants(stage.need(PROPOSALS_ROLE)).filter((one) => one.tagName === 'TR')
   const carrier = selfAndDescendants(stage.need(PROPOSALS_ROLE)).find((one) => one.getAttribute('data-delay-fix-key') === key)
-  for (let at: FakeElement | null = carrier ?? null; at !== null; at = at.parentNode) if (at.tagName === 'TR') return at
+  for (let at: FakeElement | null = carrier ?? null; at !== null; at = at.parentNode) {
+    if (at.tagName !== 'TR') continue
+    const line = at
+    const row = joinedRowsOf(lines).find((one) => one.lines.includes(line))
+    if (row !== undefined) return row
+  }
   throw new Error(`the proposals draw no row for ${key}`)
 }
 
@@ -130,7 +136,7 @@ function raise(stage: WindowStage, node: FakeElement, type: string): void {
   }
 }
 
-// WHY: a browser flips a clicked box itself, then fires input and change; the stand-in DOM flips nothing, so a press
+// Why: a browser flips a clicked box itself, then fires input and change; the stand-in DOM flips nothing, so a press
 // is the flip, both events up the tree and the pointer -- a refused tick left on screen is then seen, as in a browser.
 export async function pressBox(stage: WindowStage, box: FakeElement): Promise<void> {
   const held = box as unknown as { checked?: boolean }

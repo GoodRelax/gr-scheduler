@@ -21,13 +21,13 @@ import {
 const T_268_TOP_FIRST = '⭐ 上の行ほど先に応えること（MUST）。'
 const T_268_ONE_DIFFERENCE = '⚠️ 2 つの列の違いは依存線の位置だけである。'
 const T_268_FADE_BEFORE_LINE =
-  '⭐ 形の外でもフェードの掴み点を依存線より先にするのは、掴み点が選んだタスクにだけ出る（`FR-075`）小さな 1 か所の的であり、線は長くてほかのどこでも選べるからである。'
+  '⭐ 形の外でもスロープハンドルを依存線より先にするのは、掴み点が選んだタスクにだけ出る（`FR-075`）小さな 1 か所の的であり、線は長くてほかのどこでも選べるからである。'
 const T_268_MARKER_IN_ACTUAL =
-  '⭐ 実績の中に立つ進捗マーカーを実績の端より後に置くので、マーカーの左半分は実績の開始が、右半分はマーカーが応える。'
+  '⭐ 実績の中に立つ進捗ステータスマークを実績の端より後に置くので、マーカーの左半分は実績の開始が、右半分はマーカーが応える。'
 const T_268_MARK_BEFORE_LINE =
-  '⭐ 依存線の続きの印を同じ依存線の線より先にするのも同じ理由である —— 印は短い線の先の 1 か所であり、線を選ぶだけならほかの所でもできる。'
+  '⭐ 依存線の続きマークを同じ依存線の線より先にするのも同じ理由である —— 印は短い線の先の 1 か所であり、線を選ぶだけならほかの所でもできる。'
 const T_268_RESUME_WITH_MARKER =
-  '⭐ 再開アイコンを、実績の外に立つ進捗マーカーと同じ順に入れるのは、拡大すれば予定は編集できるが、拡大しても再開はできないからである。'
+  '⭐ 再開マークを、実績の外に立つ進捗ステータスマークと同じ順に入れるのは、拡大すれば予定は編集できるが、拡大しても再開はできないからである。'
 
 const COLUMN_ORDER = '順'
 const COLUMN_ON_SHAPE = '形の上'
@@ -36,9 +36,9 @@ const COLUMN_OFF_SHAPE = '形の外（隙間・外側の帯）'
 const EXPECTED_ROW_IDS = Array.from({ length: 9 }, (_one, at) => `TY-${at + 1}`)
 
 const DEPENDENCY = '依存線'
-const CONTINUATION_MARK = '依存線の続きの印'
-// WHY: since CR-555 the dependency line travels with its continuation mark, mark first, in both columns
-// WHY: (TY-2 off a shape, TY-5 on one) -- the pair is what "where the dependency line sits" moves.
+const CONTINUATION_MARK = '依存線の続きマーク'
+// Why: since CR-555 the dependency line travels with its continuation mark, mark first, in both columns
+// Why: (TY-2 off a shape, TY-5 on one) -- the pair is what "where the dependency line sits" moves.
 const DEPENDENCY_KINDS: readonly string[] = [CONTINUATION_MARK, DEPENDENCY]
 
 const plain = (cell: string): string =>
@@ -53,9 +53,9 @@ const kindsIn = (cell: string): readonly string[] => plain(cell).split('・').fi
 const columnKinds = (column: string): readonly string[] =>
   rowsOf('T-268').flatMap((row) => kindsIn(row.by[column] ?? ''))
 
-// see S-63
-const SCENE = sceneOf('rectangle', { isProgressMarkerVisible: true })
-const MILESTONE = sceneOf('milestone', { isProgressMarkerVisible: true })
+// Spec: S-63
+const SCENE = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+const MILESTONE = sceneOf('milestone', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
 
 describe('table T-268 -- the manuscript shape of the nine rows', () => {
   it(`holds exactly TY-1 through TY-9: ${T_268_TOP_FIRST}`, () => {
@@ -97,25 +97,25 @@ describe('table T-268 -- the manuscript shape of the nine rows', () => {
   it(`keeps the fade grab point ahead of the dependency line in both columns: ${T_268_FADE_BEFORE_LINE}`, () => {
     for (const column of [COLUMN_ON_SHAPE, COLUMN_OFF_SHAPE]) {
       const kinds = columnKinds(column)
-      expect(kinds.indexOf('フェードの掴み点'), T_268_FADE_BEFORE_LINE).toBeLessThan(kinds.indexOf(DEPENDENCY))
+      expect(kinds.indexOf('スロープハンドル'), T_268_FADE_BEFORE_LINE).toBeLessThan(kinds.indexOf(DEPENDENCY))
     }
   })
 
   it(`keeps the resume icon beside the marker that stands outside the actual: ${T_268_RESUME_WITH_MARKER}`, () => {
     expect(kindsIn(cellOf('T-268', 'TY-2', COLUMN_ON_SHAPE)), T_268_RESUME_WITH_MARKER).toEqual([
-      '進捗マーカー',
-      '再開アイコン',
+      '進捗ステータスマーク',
+      '再開マーク',
     ])
     expect(kindsIn(cellOf('T-268', 'TY-3', COLUMN_OFF_SHAPE)), T_268_RESUME_WITH_MARKER).toEqual([
-      '進捗マーカー',
-      '再開アイコン',
+      '進捗ステータスマーク',
+      '再開マーク',
     ])
   })
 
   it(`puts the marker that stands inside the actual after the actual end: ${T_268_MARKER_IN_ACTUAL}`, () => {
     for (const column of [COLUMN_ON_SHAPE, COLUMN_OFF_SHAPE]) {
       const kinds = columnKinds(column)
-      expect(kinds.lastIndexOf('進捗マーカー'), T_268_MARKER_IN_ACTUAL).toBeGreaterThan(kinds.indexOf('実績の端'))
+      expect(kinds.lastIndexOf('進捗ステータスマーク'), T_268_MARKER_IN_ACTUAL).toBeGreaterThan(kinds.indexOf('実績の端'))
     }
   })
 
@@ -136,13 +136,13 @@ describe(`TY-1 -- the fade grab point answers before anything else: ${T_268_TOP_
 })
 
 describe(`TY-2 / TY-3 -- the marker outside the actual and the resume icon answer before the plan end`, () => {
-  // WHY: a one-day actual, so table T-273's LP-2 stands the marker just right of the base's end --
-  // WHY: on the default actual the label fits, the marker stands at its start and TY-7 applies instead.
+  // Why: a one-day actual, so table T-273's LP-2 stands the marker just right of the base's end --
+  // Why: on the default actual the label fits, the marker stands at its start and TY-7 applies instead.
   it('gives the marker the pixel it shares with the plan end grab', () => {
     const SHORT = sceneOf(
       'rectangle',
-      { isProgressMarkerVisible: true },
-      { stop: PLAN_START, resume: null, resumeValid: null },
+      { scheduleCanvasElements: { isProgressStatusMarkVisible: true } },
+      { stop: PLAN_START, resume: undefined, resumeValid: undefined },
     )
     const marker = markerOf(SHORT.started)
     const plan = boxOf((SHORT.started as unknown as { plan: unknown }).plan)
@@ -162,12 +162,13 @@ describe('TY-3 / TY-4 -- the dummy answers before the actual end and before the 
 })
 
 describe('TY-4 / TY-6 -- the actual end answers before the plan end where the two overlap', () => {
+  // Spec: IMPS-1692
   it('hands the shared pixel to the actual once the actual end reaches outside its bar', () => {
     const plan = boxOf((SCENE.started as unknown as { plan: unknown }).plan)
     const actual = boxOf(actualOf(SCENE.started))
     const wide = sizesWith(SCENE.sizes, 'S-259', plan.right - actual.right + defaultOf('S-253'))
-    // WHY: above the mid-line: the line leaves the plan end there and drops at x1 to the lower successor
-    // WHY: (T-222 RP-2, CR-758); off a shape T-268 puts the line (TY-2) ahead of an actual end, so it would answer.
+    // Why: above the mid-line: the line leaves the plan end there and drops at x1 to the lower successor
+    // Why: (T-222 RP-2, CR-758); off a shape T-268 puts the line (TY-2) ahead of an actual end, so it would answer.
     expect(grabAt(SCENE, plan.right + 1, actual.top + 1, wide), T_268_TOP_FIRST).toBe('GA-4')
   })
 })

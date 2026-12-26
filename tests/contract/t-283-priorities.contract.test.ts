@@ -1,6 +1,6 @@
 // Contract test: table T-283 (the order Esc / Enter / y,n are consumed across regions) against its manuscript, its requirements and escapeTarget.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -11,35 +11,36 @@ import {
   type EscapeTarget,
 } from '../../src/entity/document-model/screen-state/screen-state'
 import { bare, specTable, unbroken } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 const PUBLISHED = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'),
 )
 
 const IN_4_ORDER =
-  '消費する階層は 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること（MUST）'
+  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const IN_4_QUESTION_THEN_SURFACE =
   '⭐ 開いている面の段では、問いが先、立っている面が後である —— 手前のものから閉じる（`FR-152` の 表 T-337）。'
 const IN_4_SEARCH_PANEL_RUNG =
-  '⭐ 閉じる番の検索パネル（`FR-151`）は、列のフィルタが開いていればフィルタだけを閉じ、次の `Esc` でパネルを閉じる（表 T-330 の `SV-14`）。'
+  '⭐ 閉じる番の検索ウィンドウ（`FR-151`）は、列のフィルターが開いているときはフィルターだけを閉じ、次の `Esc` でパネルを閉じる（表 T-330 の `SV-14`）。'
 const IN_4_ONE_WINDOW =
-  '1 度の `Esc` で閉じるウィンドウは 1 つとし、焦点がその中にあるウィンドウを先に、ほかは `FR-152` の 表 T-337 の手前のものから閉じること（MUST）。'
+  '`GRS` は、1 度の `Esc` で閉じるウィンドウを 1 つとすること。`GRS` は、焦点がその中にあるウィンドウを先に、ほかは `FR-152` の 表 T-337 の手前のものから閉じること。'
 const IN_4_FOCUS_OUTSIDE =
-  '⛔ 焦点がウィンドウの外にあることを理由に、開いているウィンドウを段から外してはならない（MUST NOT）'
+  '`GRS` は、焦点がウィンドウの外にあることを理由に、開いているウィンドウを段から外さないこと'
 const IN_4_PANEL_FOCUS_FIRST =
-  '⭐ ただし焦点がプロパティパネル（`FR-006`）の中にあるあいだは、開いているウィンドウはこの段に立たず、プロパティパネルの段が先に受けること（MUST）'
-const SV_14_FILTER_FIRST = '列のフィルタが開いていれば、`Esc` はまずフィルタだけを閉じ、次の `Esc` でパネルを閉じる。'
-const IN_4_SELECTION_AFTER_ARM = '⭐ **選択は構えの次に置く** —— ⛔ **構えより前に置いてはならない（MUST NOT）'
-const NT_8_FIRST = '⛔ この消去を、`Enter` と `Esc` のどの階層よりも先に行うこと（MUST）'
-const NT_8_NOTHING_TO_CLEAR = '⛔ 消すものが 1 つも無いときに、この階層で `Enter` や `Esc` を消費してはならない（MUST NOT）'
-const NT_7_ORDER = '順位は `NT-8` の消去の次、表 T-028 の `IN-4` と 表 T-036 の `SK-19` の階層より先とする（MUST）'
-const NT_7_KEYS_HELD = '⛔ 問いが立っているあいだ、この 2 つのキーをほかの何にも渡してはならない（MUST NOT）'
-const SK_19_NOTICE = '⭐ **出ている通知があるときは、それを 1 つ消すこと（MUST）'
+  '焦点がプロパティパネル（`FR-006`）の中にある間、`GRS` は、開いているウィンドウの段より先に、プロパティパネルの段で `Esc` を受けること'
+const SV_14_FILTER_FIRST = '`Esc` が同じ段で検索ウィンドウに当たり、列のフィルターが開いているとき、`GRS` は、列のフィルターだけを閉じること。'
+const IN_4_SELECTION_AFTER_ARM = '⭐ **選択は構えの次に置く** —— **構えより前に置くと、構えたまま何かを選んでいるとき、構えを解除する手立てが `Esc` から消える'
+const NT_8_FIRST = '`GRS` は、この消去を、`Enter` と `Esc` のどの階層よりも先に行うこと'
+const NT_8_NOTHING_TO_CLEAR = '消すものが 1 つも無いとき、`GRS` は、`Enter` と `Esc` をこの階層で消費せずに次の階層へ渡すこと'
+const NT_7_ORDER = '`GRS` は、この 2 つのキーを受ける順位を、`NT-8` の消去の次、表 T-028 の `IN-4` と 表 T-036 の `SK-19` の階層より先とすること'
+const NT_7_KEYS_HELD = '問いが立っている間、`GRS` は、この 2 つのキーをほかの何にも渡さないこと'
+const SK_19_NOTICE = '出ている通知がある間、 `Enter` を押したとき、`GRS` は、出ている通知を 1 つ消すこと（作法は 表 T-037 の `NT-8`）。'
 const SK_19_PANEL =
-  '確定していないその場の編集が 1 つも無いときは、プロパティパネルを出しているならば出すのをやめること（MUST）'
-const SK_19_SELECTION = '⭐ プロパティパネルも出していないときは、選ばれているものがあればその選択を解除すること（MUST）'
+  '出ている通知も確定していないその場の編集も無く、プロパティパネルを出している間、 `Enter` を押したとき、`GRS` は、プロパティパネルを出すのをやめること（焦点が名称の欄の外にあるときも含む）。'
+const SK_19_SELECTION = '出ている通知も確定していないその場の編集も無く、プロパティパネルも出していない間、 `Enter` を押したとき、`GRS` は、選択しているものの選択を解除すること。'
 const PI_36_ESCAPE_TARGET = [
   '`escapeTarget`',
   '`EscapeContext` だけから、`Esc` が次に消費する段を答える。',
@@ -48,6 +49,7 @@ const PI_36_ESCAPE_TARGET = [
 const UNDER_THE_NAME = String.fromCharCode(0x3000).repeat(2)
 
 interface StateRef {
+  readonly frame?: { readonly ja: string }
   readonly in?: string
   readonly machine?: string
   readonly except?: string
@@ -67,9 +69,7 @@ interface Machine {
   readonly states: readonly { readonly key: string }[]
 }
 
-const MANUSCRIPT = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8'),
-) as {
+const MANUSCRIPT = readStateMachineView() as {
   readonly priorities: { readonly table: { readonly id: string }; readonly rungs: readonly Rung[] }
   readonly regions: readonly { readonly machines: readonly Machine[] }[]
 }
@@ -81,6 +81,8 @@ const TABLE = specTable('T-283')
 const rungsOf = (key: string): readonly Rung[] => RUNGS.filter((r) => r.keys.includes(key))
 
 const stateKeyExists = (ref: StateRef): boolean => {
+  // Why: a frame value is an IF-9 answer, no machine's state (RG-2, CR-874).
+  if (ref.frame !== undefined) return ref.frame.ja.includes('`IF-9`')
   if (ref.in !== undefined) {
     const [machine, ...path] = ref.in.split('.')
     return MACHINES.get(machine ?? '')?.states.some((s) => s.key === path.join('.')) ?? false
@@ -92,9 +94,9 @@ const stateKeyExists = (ref: StateRef): boolean => {
 const isSpecRow = (id: string): boolean =>
   [REQUIREMENTS, DESIGN, PUBLISHED].some((text) => text.includes(`| ${id} |`) || text.includes(`**UID**: ${id}\n`))
 
-// see IN-4
-const IN_4_WORDS = IN_4_ORDER.replace('消費する階層は ', '')
-  .replace(' の順とすること（MUST）', '')
+// Spec: IN-4
+const IN_4_WORDS = IN_4_ORDER.replace('`GRS` は、消費する階層を ', '')
+  .replace(' の順とすること', '')
   .split(' → ')
 
 describe('table T-283 -- the manuscript and the printed table agree', () => {
@@ -143,7 +145,7 @@ describe(`table T-283, Esc (RG-1..RG-8, RG-14, RG-16 and RG-17) -- IN-4 (MUST): 
     expect(REQUIREMENTS).toContain(IN_4_SELECTION_AFTER_ARM)
     const ids = rungsOf('Esc').map((r) => r.id)
     expect(ids.indexOf('RG-5')).toBeLessThan(ids.indexOf('RG-6'))
-    // WHY: wave 2 of CR-767 (JDG-2364) gathers the six arms under the composite `armed`.
+    // Why: wave 2 of CR-767 (JDG-2364) gathers the six arms under the composite `armed`.
     expect(RUNGS.find((r) => r.id === 'RG-5')?.states).toEqual([{ in: 'armModeStateMachine.armed' }])
     expect(RUNGS.find((r) => r.id === 'RG-6')?.states).toEqual([{ in: 'selectionStateMachine.objectsSelected' }])
   })
@@ -168,7 +170,7 @@ describe(`table T-283, Esc (RG-1..RG-8, RG-14, RG-16 and RG-17) -- IN-4 (MUST): 
         { in: `${window}DisplayStateMachine.shown.maximized` },
       ]),
     )
-    expect(rg16?.evidence).toEqual(['IN-4', 'SV-14', 'HN-2', 'FR-152', 'RW-1', 'RO-1'])
+    expect(rg16?.evidence).toEqual(['IN-4', 'SV-14', 'HN-2', 'FR-152', 'RW-1', 'RO-1', 'WC-11'])
     expect(rg16?.note?.ja ?? '').toContain('`SV-14`')
   })
 
@@ -212,7 +214,7 @@ describe(`table T-283, Enter (RG-9..RG-12) -- SK-19 (MUST): ${SK_19_SELECTION}`,
   it('the Enter rungs are RG-9..RG-12 in the order SK-19 states them', () => {
     expect(rungsOf('Enter').map((r) => r.id)).toEqual(['RG-9', 'RG-10', 'RG-11', 'RG-12'])
     const sk19 = specTable('T-036').rows.find((r) => r.id === 'SK-19')?.cells.join(' ') ?? ''
-    const at = ['出ている通知', 'その場の編集を確定する', '出すのをやめること', 'その選択を解除すること'].map((w) => sk19.indexOf(w))
+    const at = ['出ている通知', 'その場の編集（名称・担当名・タスクグループ名・文書名・プロパティの入力）を確定すること', '出すのをやめること', '選択しているものの選択を解除すること'].map((w) => sk19.indexOf(w))
     for (const one of at) expect(one).toBeGreaterThanOrEqual(0)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
   })
@@ -263,53 +265,56 @@ describe(`PI-36 -- ${PI_36_ESCAPE_TARGET.join(' ')}`, () => {
   })
 })
 
-type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isFocusInPropertiesPanel'>
+type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
 
 const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
   isTextEntryUnsettled: false,
   isSurfaceOpen: false,
-  gestureInFlight: false,
+  isDragInProgress: false,
   isSearchPanelStanding: false,
   isDelayDiagnosticsReportStanding: false,
   isResourceListStanding: false,
+  isHolidaySettingsStanding: false,
   isHelpStanding: false,
   isArmed: false,
   isSelectionStanding: false,
-  dualCursorMode: false,
+  isDualCursorMode: false,
   isConfirmationStanding: false,
   isPropertiesPanelOpen: false,
   isTooltipStanding: false,
   isFullScreen: false,
 }
 
-// see T-283, IN-4, RG-16
-// WHY: inside RG-16 the windows stand in the order of table T-337 (UZ-6, UZ-7) while no window
+// Spec: T-283, IN-4, RG-16
+// Why: inside RG-16 the windows stand in the order of table T-337 (UZ-6, UZ-7) while no window
 // holds the focus; the search panel is in front of the report window until RW-5 says otherwise.
 const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
   ['RG-1', 'notice', 'isNoticeStanding'],
   ['RG-2', 'textEntry', 'isTextEntryUnsettled'],
   ['RG-3', 'confirmation', 'isConfirmationStanding'],
   ['RG-3', 'surface', 'isSurfaceOpen'],
-  ['RG-4', 'gesture', 'gestureInFlight'],
+  ['RG-4', 'gesture', 'isDragInProgress'],
   ['RG-16', 'searchPanel', 'isSearchPanelStanding'],
-  ['RG-16', 'delayDiagnosticsReport', 'isDelayDiagnosticsReportStanding'],
+  ['RG-16', 'delayDiagnosisReport', 'isDelayDiagnosticsReportStanding'],
   ['RG-16', 'resourceList', 'isResourceListStanding'],
+  ['RG-16', 'holidaySettings', 'isHolidaySettingsStanding'],
   ['RG-16', 'helpModal', 'isHelpStanding'],
   ['RG-14', 'propertiesPanel', 'isPropertiesPanelOpen'],
   ['RG-5', 'armed', 'isArmed'],
   ['RG-6', 'selection', 'isSelectionStanding'],
-  ['RG-7', 'dualCursorMode', 'dualCursorMode'],
+  ['RG-7', 'dualCursorMode', 'isDualCursorMode'],
   ['RG-8', 'tooltip', 'isTooltipStanding'],
   ['RG-17', 'fullScreen', 'isFullScreen'],
 ]
 
-// WHY: a word of EscapeTarget with no row here fails to compile, so the ladder cannot skip one.
+// Why: a word of EscapeTarget with no row here fails to compile, so the ladder cannot skip one.
 const EVERY_WORD: Record<EscapeTarget, true> = {
   notice: true,
   searchPanel: true,
-  delayDiagnosticsReport: true,
+  delayDiagnosisReport: true,
   resourceList: true,
+  holidaySettings: true,
   textEntry: true,
   confirmation: true,
   surface: true,
@@ -393,7 +398,7 @@ describe(`RG-16, one window per Esc -- IN-4 (MUST): ${IN_4_ONE_WINDOW}`, () => {
     expect(REQUIREMENTS).toContain(IN_4_PANEL_FOCUS_FIRST)
   })
 
-  it.each(['delayDiagnosticsReport', 'helpModal'] as const)('the focused %s closes before the front-most window', (window) => {
+  it.each(['delayDiagnosisReport', 'helpModal'] as const)('the focused %s closes before the front-most window', (window) => {
     expect(escapeTarget({ ...everyWindow, focusedWindow: window })).toBe(window)
   })
 
@@ -402,7 +407,7 @@ describe(`RG-16, one window per Esc -- IN-4 (MUST): ${IN_4_ONE_WINDOW}`, () => {
   })
 
   it('RW-5: the report window opened after the search panel is in front of it', () => {
-    expect(escapeTarget({ ...everyWindow, isDelayDiagnosticsReportInFront: true })).toBe('delayDiagnosticsReport')
+    expect(escapeTarget({ ...everyWindow, isDelayDiagnosticsReportInFront: true })).toBe('delayDiagnosisReport')
     expect(escapeTarget({ ...everyWindow, isDelayDiagnosticsReportInFront: false })).toBe('searchPanel')
   })
 

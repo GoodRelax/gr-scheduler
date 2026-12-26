@@ -1,10 +1,11 @@
 // CR-754 spec-only stage: manuscripts, the marked dictionary, the startup document, its properties panel and that panel drawn.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   AppHeaderItems,
   DisplayLanguage,
@@ -25,13 +26,13 @@ import { bare, specTable, unbroken } from './spec-table'
 export type Loose = Record<string, any>
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const read = (...parts: string[]): string => unbroken(readFileSync(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n'))
+const read = (...parts: string[]): string => unbroken(readRepoFile(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n'))
 
 export const REQUIREMENTS = read('01-04-requirements.md')
 export const SETTINGS_BOOK = read('_assets', 'tbl-settings.md')
 
-// WHY: read WITH its break marks -- FR-038 lets a panel item name carry `|` where it may wrap.
-export const MARKED_WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as Loose
+// Why: read WITH its break marks -- FR-038 lets a panel item name carry `|` where it may wrap.
+export const MARKED_WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as Loose
 
 export const BREAK_MARK = '|'
 export const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
@@ -39,16 +40,16 @@ export const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 /** @purity pure */
 export const withoutMarks = (word: string): string => word.split(BREAK_MARK).join('')
 
-// see T-104
+// Spec: T-104
 /** @purity pure */
-export function markedSettingLabel(rowId: string, language: DisplayLanguage): string {
-  const entry = (MARKED_WORDS['settings'] as readonly Loose[]).find((one) => one['rowId'] === rowId)
-  if (entry === undefined) throw new Error(`the dictionary has no settings row ${rowId}`)
+export function markedSettingLabel(specTableRowId: string, language: DisplayLanguage): string {
+  const entry = (MARKED_WORDS['settings'] as readonly Loose[]).find((one) => one['specTableRowId'] === specTableRowId)
+  if (entry === undefined) throw new Error(`the dictionary has no settings row ${specTableRowId}`)
   return entry['label'][language] as string
 }
 
 /** @purity pure */
-export const settingLabel = (rowId: string, language: DisplayLanguage): string => withoutMarks(markedSettingLabel(rowId, language))
+export const settingLabel = (specTableRowId: string, language: DisplayLanguage): string => withoutMarks(markedSettingLabel(specTableRowId, language))
 
 /** @purity pure */
 export function partWord(section: string, part: string, language: DisplayLanguage): string {
@@ -58,9 +59,9 @@ export function partWord(section: string, part: string, language: DisplayLanguag
 }
 
 /** @purity pure */
-export function iconLabel(rowId: string, language: DisplayLanguage): string {
-  const entry = (MARKED_WORDS['icons'] as readonly Loose[]).find((one) => one['rowId'] === rowId)
-  if (entry === undefined) throw new Error(`the dictionary has no icon row ${rowId}`)
+export function iconLabel(specTableRowId: string, language: DisplayLanguage): string {
+  const entry = (MARKED_WORDS['icons'] as readonly Loose[]).find((one) => one['specTableRowId'] === specTableRowId)
+  if (entry === undefined) throw new Error(`the dictionary has no icon row ${specTableRowId}`)
   return entry['label'][language] as string
 }
 
@@ -71,7 +72,7 @@ export function surfaceHeading(name: string, language: DisplayLanguage): string 
   return entry['heading'][language] as string
 }
 
-// see T-206
+// Spec: T-206
 /** @purity pure */
 export function settingValue(id: string): number {
   const row = specTable('T-206').rows.find((one) => one.id === id)
@@ -82,7 +83,7 @@ export function settingValue(id: string): number {
   return value
 }
 
-// see T-103
+// Spec: T-103
 /** @purity pure */
 export const partName = (id: string): string => bare(specTable('T-103').rows.find((one) => one.id === id)?.by['確定名（英）'] ?? '')
 
@@ -90,21 +91,21 @@ const TEMPLATE_PATH = join(process.cwd(), 'src', 'framework', 'single-html-shell
 
 /** @purity non-pure */
 function templateDocument(): Document {
-  const opened = documentFromJson(readFileSync(TEMPLATE_PATH, 'utf8'))
+  const opened = documentFromJson(readRepoFile(TEMPLATE_PATH, 'utf8'))
   if (!opened.ok) throw new Error(`the bundled template is not GRS JSON: ${JSON.stringify(opened.faults)}`)
   return opened.document
 }
 
 export const TEMPLATE = templateDocument()
 
-// WHY: the first plain Task and the first task group of the startup document are the selections pressed.
+// Why: the first plain Task and the first task group of the startup document are the selections pressed.
 export const FIRST_TASK_UID = ((): number => {
-  const found = (TEMPLATE.schedule.tasks as readonly Loose[]).find((one) => one['milestone'] !== true && one['summary'] !== true)
+  const found = (TEMPLATE.scheduleData.tasks as readonly Loose[]).find((one) => one['milestone'] !== true && one['summary'] !== true)
   if (found === undefined) throw new Error('premise: the startup document holds a plain Task')
   return found['uid'] as number
 })()
 export const FIRST_GROUP_ID = ((): string => {
-  const found = (TEMPLATE.schedule.taskGroups as readonly Loose[])[0]
+  const found = (TEMPLATE.scheduleData.taskGroups as readonly Loose[])[0]
   if (found === undefined) throw new Error('premise: the startup document holds a task group')
   return found['id'] as string
 })()
@@ -119,18 +120,22 @@ export interface Look {
 const PLAIN: Look = { language: 'ja', settings: {}, project: {}, tasks: {} }
 
 /** @purity pure */
-function documentLooking(look: Look): { readonly schedule: Document['schedule']; readonly settings: DocumentSettings } {
-  const tasks = (TEMPLATE.schedule.tasks as readonly Loose[]).map((one) => {
+function documentLooking(look: Look): { readonly schedule: Document['scheduleData']; readonly settings: DocumentSettings } {
+  const tasks = (TEMPLATE.scheduleData.tasks as readonly Loose[]).map((one) => {
     const part = look.tasks[one['uid'] as number]
     return part === undefined ? one : { ...one, ...part }
   })
-  const schedule = { ...TEMPLATE.schedule, tasks, project: { ...TEMPLATE.schedule.project, ...look.project } } as unknown as Document['schedule']
+  const schedule = {
+    ...TEMPLATE.scheduleData,
+    tasks,
+    project: { ...TEMPLATE.scheduleData.project, ...look.project },
+  } as unknown as Document['scheduleData']
   const settings = { ...(TEMPLATE.documentSettings as Loose), ...look.settings } as unknown as DocumentSettings
   return { schedule, settings }
 }
 
 /** @purity pure */
-function readingsOf(schedule: Document['schedule'], showing: 'documentSettings' | 'selection', taskGroupIds: readonly string[]): ScreenViewReadings {
+function readingsOf(settings: DocumentSettings, showing: 'documentSettings' | 'selection', taskGroupIds: readonly string[]): ScreenViewReadings {
   return {
     openedFileName: null,
     fileSavedAt: null,
@@ -142,7 +147,7 @@ function readingsOf(schedule: Document['schedule'], showing: 'documentSettings' 
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: schedule.project.themeHue ?? 0,
+    themeHue: themeHueDegreesOf(settings),
     isMilestoneListOpen: false,
     isPaletteMinimized: false,
     dualCursorFollowing: null,
@@ -166,12 +171,12 @@ function sessionOf(language: DisplayLanguage, content: Loose): ScreenSession {
       screenLanguage: language,
       helpLanguage: language,
       themePreference: 'light',
-      propertiesPanelContentState: content,
+      currentPropertiesPanelContentState: content,
     },
   } as unknown as ScreenSession
 }
 
-// see FR-072, IC-17
+// Spec: FR-072, IC-17
 /** @purity pure */
 export function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
   const whole = { ...PLAIN, ...look }
@@ -181,13 +186,13 @@ export function settingsPanel(look: Partial<Look> = {}): PropertiesPanel {
     settings,
     emptySelection(),
     sessionOf(whole.language, { kind: 'documentSettingsDisplayed' }),
-    readingsOf(schedule, 'documentSettings', []),
+    readingsOf(settings, 'documentSettings', []),
   )
   if (panel === null) throw new Error('premise: the panel showing the document settings is drawn')
   return panel
 }
 
-// see FR-072, FR-006, FR-042
+// Spec: FR-072, FR-006, FR-042
 /** @purity pure */
 export function selectionPanel(item: ItemRef | null, taskGroupIds: readonly string[], look: Partial<Look> = {}): PropertiesPanel {
   const whole = { ...PLAIN, ...look }
@@ -198,7 +203,7 @@ export function selectionPanel(item: ItemRef | null, taskGroupIds: readonly stri
     settings,
     selection,
     sessionOf(whole.language, { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } }),
-    readingsOf(schedule, 'selection', taskGroupIds),
+    readingsOf(settings, 'selection', taskGroupIds),
   )
   if (panel === null) throw new Error('premise: the panel describes the selection')
   return panel
@@ -233,7 +238,7 @@ const EMPTY_HEADER: AppHeaderItems = {
   language: 'ja',
 }
 
-const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 const EMPTY_VIEW = {
   language: 'ja',
@@ -250,7 +255,7 @@ const EMPTY_VIEW = {
 
 export const PROPERTIES_PANEL_PART = partName('U-25')
 
-// see U-25
+// Spec: U-25
 /** @purity non-pure */
 export function drawnPanel(panel: PropertiesPanel): FakeElement {
   const built = wire({ preference: 'light', hue: 214 }, { 'App Header': 37 })

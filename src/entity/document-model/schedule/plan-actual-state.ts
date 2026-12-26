@@ -1,9 +1,9 @@
-// Schedule -- the plan/actual state of a task, judged by the steps of table T-019a, and the day its progress point marks.
+// File: Schedule: the plan/actual state of a task, judged by the steps of table T-019a, and the day its progress point marks.
 // @unit      UF-127  (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { compareDays, dayFromSerial, dayOf, serial, type CalendarDay } from './calendar-day'
+import { compareDays, dayFromSerial, dayOf, serial, type CalendarDay, type StoredText } from './calendar-day'
 import type { Task } from './schedule-entities'
 
 export type PlanActualState =
@@ -13,24 +13,26 @@ export type PlanActualState =
   | 'suspendedResumePlanned'
   | 'inProgress'
 
-// see T-019a
+// Spec: T-019a, IMPS-390, IMPS-391, IMPS-392, IMPS-565, IMPS-454, IMPS-389
 /** @purity pure */
 export function planActualState(task: Task): PlanActualState {
-  if (task.actualStart === null) return 'notStarted'
-  if (task.actualFinish !== null) return 'finished'
+  if (task.actualStart === undefined) return 'notStarted'
+  if (task.actualFinish !== undefined) return 'finished'
   if (task.resumeValid === false) return 'suspendedResumeUnknown'
-  if (task.resume !== null) return 'suspendedResumePlanned'
+  if (task.resume !== undefined) return 'suspendedResumePlanned'
   return 'inProgress'
 }
 
-// see T-022, RV-1, FR-014, VS-6
-// WHY: the progress line and the VS-6 check read the one day, so the rule of T-022 lives in one place.
-// TRAP: the in-progress day is read off stop here, not through actualLastDay, whose unit imports this one.
+// Spec: T-022, RV-1, FR-014, VS-6, IMPS-1439, PL-1, PL-2, PL-3, PL-4
+// Why: the progress line and the VS-6 check read the one day, so the rule of T-022 lives in one place.
+// Trap: the in-progress day is read off stop here, not through actualLastDay, whose unit imports this one.
+// Why: dayAt lets one Delay Diagnosis read each date text once (IMPS-2068); every other caller reads with dayOf.
 /** @purity pure */
-export function progressPointDayOf(task: Task, statusDate: CalendarDay): CalendarDay | null {
+export function progressPointDayOf(task: Task, statusDate: CalendarDay,
+                                   dayAt: (text: StoredText) => CalendarDay | null = dayOf): CalendarDay | null {
   /** @purity pure */
-  const before = (text: string | null): CalendarDay | null => {
-    const day = dayOf(text)
+  const before = (text: string | undefined): CalendarDay | null => {
+    const day = dayAt(text)
     return day === null || compareDays(day, statusDate) >= 0 ? null : day
   }
   switch (planActualState(task)) {
@@ -43,7 +45,7 @@ export function progressPointDayOf(task: Task, statusDate: CalendarDay): Calenda
     case 'notStarted':
       return before(task.start)
     case 'inProgress': {
-      const last = dayOf(task.stop)
+      const last = dayAt(task.stop)
       return last === null ? null : dayFromSerial(serial(last) + 1)
     }
   }

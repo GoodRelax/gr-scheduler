@@ -1,26 +1,27 @@
 // CR-665 on the shipped build: the help, opened at its default box, fits one screen at 1280 x 627 and at MC-6 in ja and en.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_036_ONE_SCREEN =
-  'ない環境の両方で、ヘルプの言語が日本語でも英語でも、開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を 1 画面に収め、縦にも横にもスクロールを要さないこと（MUST）'
+  '`GRS` は、基準環境（表 T-025 の `MC-6`）と、表 T-025 の `MC-11` の環境の両方で、ヘルプの言語が日本語でも英語でも、開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を、縦にも横にもスクロールを要さずに 1 画面に収めること'
 const S_203_FITS_BOTH =
-  'ne-screen/` が持つ。⭐ 収めるためにヘルプの字を小さくしてよい —— `_assets/tbl-settings.md` の 表 T-206 の `S-203` は、上の 2 つの環境で日英の両方が収まる値とすること（MUST）'
+  '`GRS` は、`IMPS-1165` を満たすためにヘルプの字を小さくしてもよい。⚠️ `_assets/tbl-settings.md` の 表 T-206 の `S-203` は、`IMPS-1165` の 2 つの環境で日英の両方が収まる値である'
 const FR_036_TWO_LINKS =
-  '⭐ ヘルプは、基本操作の塊（辞書の見出しの `basics`）の枠のすぐ上に、2 つのリンクを 1 行ずつ縦に並べて置くこと（MUST）'
+  '`GRS` は、ヘルプの基本操作の塊（辞書の見出しの `basics`）の枠のすぐ上に、2 つのリンクを 1 行ずつ縦に並べて置くこと'
 const FR_069_ONE_LINE =
-  'スの名・全文と帰属表示を開く入口の 3 つを 1 行に並べて常に見せ、全文と帰属表示はその下に折りたたんで置くこと（MUST）'
+  'スの名・全文と帰属表示を開く入口の 3 つを 1 行に並べて常に見せること。`GRS` は、全文と帰属表示を、3 つを並べた行の下に折りたたんで置くこと'
 const T_256_SPLIT =
-  '4` は後から足した段である）。⭐ `Command Palette` の入口を 2 つの塊に分け、表 T-109 の `群` が `揃える` の行を、`HC-4` の `Task Group Panel` の塊の下の塊へ移すこと（MUST）'
+  '`GRS` は、`Command Palette` の入口を 2 つの塊に分け、表 T-109 の `群` が `揃える` の行を、`HC-4` の `Task Group Panel` の塊の下の塊へ移すこと'
 const FR_036_LOW_SCREEN = '⚠️ 後者の環境の閲覧環境の窓は、CSS で約 1280 × 627 である'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
@@ -34,28 +35,29 @@ const HELP = `[data-role="${nameOf('U-30')}"]`
 const HELP_ENTRY = `[data-role="${nameOf('U-31')}"] [data-icon="${rowOf(T_109, 'IC-22').id}"]`
 const HELP_LANGUAGE_ENTRY = `${HELP} [data-icon="${rowOf(T_109, 'IC-128').id}"]`
 
-// see S-203
+// Spec: S-203
 const S_203 = Number(bare(rowOf(T_206, 'S-203').by['既定'] ?? '').replace(/[^\d.]/g, ''))
 
-// see T-109, T-256
+// Spec: T-109, T-256
 const surfaceOf = (cell: string): string => cell.replace(/`/g, '').trim()
 const PALETTE_ALIGN_ROWS: readonly string[] = T_109.rows
   .filter((row) => surfaceOf(row.by['面'] ?? '') === 'Command Palette' && bare(row.by['群'] ?? '') === '揃える')
   .map((row) => row.id)
 const LEFT_OFF_ROWS: readonly string[] = [
-  ...T_109.rows.filter((row) => ['Open Chooser', 'Difference Review'].includes(surfaceOf(row.by['面'] ?? ''))).map((row) => row.id),
+  ...T_109.rows.filter((row) => ['Open As Dialog', 'Difference Review'].includes(surfaceOf(row.by['面'] ?? ''))).map((row) => row.id),
   'IC-52',
   'IC-53',
   'IC-75',
+  'IC-171',
 ]
 
-// see FR-036, MC-6
+// Spec: FR-036, MC-6
 const SCREENS: readonly (readonly [string, { width: number; height: number }])[] = [
   ['1280 x 627 (1920 x 1080 at 150 %, maximized)', { width: 1280, height: 627 }],
   ['MC-6', screenOf(rowOf(specTable('T-025'), 'MC-6'))],
 ]
 
-// WHY: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
+// Why: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
 const EDGE = 1.5
 
 interface Box {
@@ -95,7 +97,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function isShown(page: Page, selector: string): Promise<boolean> {
   return page.evaluate((wanted: string) => {
     const found = document.querySelector(wanted)
@@ -104,8 +106,8 @@ async function isShown(page: Page, selector: string): Promise<boolean> {
   }, selector)
 }
 
-// see FR-036, FR-069
-/** @purity semi-pure-b */
+// Spec: FR-036, FR-069
+/** @purity semi-pure-mutable */
 async function readLayout(page: Page): Promise<HelpLayout> {
   const read = await page.evaluate((help: string) => {
     const boxOf = (one: Element | DOMRect | null | undefined): Box | null => {
@@ -128,7 +130,7 @@ async function readLayout(page: Page): Promise<HelpLayout> {
         (one) => one.getAttribute('data-row') ?? '',
       )
     }
-    // WHY: the inked text, not the boxes around it, which may span the whole line.
+    // Why: the inked text, not the boxes around it, which may span the whole line.
     const textRects = (root: Element): DOMRect[] => {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
       const rects: DOMRect[] = []
@@ -151,7 +153,7 @@ async function readLayout(page: Page): Promise<HelpLayout> {
         bottom: Math.max(...rects.map((r) => r.bottom)),
       }
     }
-    // WHY: CR-785 removed note *1; the license line stands in the element that holds the folded full text.
+    // Why: CR-785 removed note *1; the license line stands in the element that holds the folded full text.
     const details = modal.querySelector('details')
     const legal = details?.parentElement ?? null
     const copyright =
@@ -187,6 +189,22 @@ async function readLayout(page: Page): Promise<HelpLayout> {
   return read
 }
 
+// Why: the layout is read once two readings a frame apart agree, so a help still laying out is not measured.
+/** @purity non-pure */
+async function settledLayout(page: Page): Promise<HelpLayout> {
+  let last = ''
+  await expect
+    .poll(async () => {
+      await nextPaint(page)
+      const now = JSON.stringify(await readLayout(page))
+      const same = now === last
+      last = now
+      return same
+    })
+    .toBe(true)
+  return readLayout(page)
+}
+
 /** @purity non-pure */
 async function openHelpIn(size: { width: number; height: number }): Promise<{ page: Page; layouts: HelpLayout[]; close(): Promise<void> }> {
   if (browser === null) throw new Error('the reference browser was not opened')
@@ -196,12 +214,10 @@ async function openHelpIn(size: { width: number; height: number }): Promise<{ pa
   await readSettledDrawnSvg(page)
   await page.click(HELP_ENTRY, { timeout: 8_000 })
   await expect.poll(() => isShown(page, HELP)).toBe(true)
-  await page.waitForTimeout(400)
-  const layouts: HelpLayout[] = [await readLayout(page)]
+  const layouts: HelpLayout[] = [await settledLayout(page)]
   await page.click(HELP_LANGUAGE_ENTRY, { timeout: 8_000 })
   await expect.poll(async () => (await readLayout(page)).language).not.toBe(layouts[0]?.language)
-  await page.waitForTimeout(400)
-  layouts.push(await readLayout(page))
+  layouts.push(await settledLayout(page))
   return {
     page,
     layouts,

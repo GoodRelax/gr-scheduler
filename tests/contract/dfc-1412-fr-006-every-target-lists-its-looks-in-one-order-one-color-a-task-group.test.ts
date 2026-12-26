@@ -17,17 +17,16 @@ import {
   visualOf,
 } from './cr-606-stage'
 
-// see FR-006
+// Spec: FR-006
 const FR_006_VISUAL_ORDER =
-  '⭐ 見た目の行どうしは、どの対象でも 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べ、1 つの行に色を 1 つだけ持たせること（MUST）'
+  '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
 
-// WHY: the manuscript names the five looks by their words; table T-016 names the column each one is.
 const LOOK_ORDER = [
-  ['枠線の幅', 'strokeWidthPx'],
-  ['枠線の色', 'strokeColor'],
-  ['塗りの色', 'fillColor'],
-  ['塗りの透過率', 'fillTransparencyPercent'],
-  ['字の色', 'textColor'],
+  ['枠線の幅', 'style.stroke.widthPx'],
+  ['枠線の色', 'style.stroke.color'],
+  ['塗りの色', 'style.fill.color'],
+  ['塗りの透過率', 'style.fill.opacityPercent'],
+  ['字の色', 'style.font.color'],
 ] as const
 const LOOK_COLUMNS: readonly string[] = LOOK_ORDER.map(([, column]) => column)
 
@@ -49,10 +48,13 @@ const SCENES: readonly (readonly [string, ItemRef | null, readonly string[]])[] 
   ['a task group', null, [GROUP_ID]],
 ]
 
-const looksOf = (panel: PropertiesPanel): readonly string[] =>
-  panel.fields.flatMap((field) => itemOf(field.row).columns.filter((column) => LOOK_COLUMNS.includes(column)))
+// Why: a task's looks sit under Task.grs (grs.style.fill.color), a box's under the box (style.fill.color): one look each.
+const lookOf = (column: string): string => column.replace(/^grs\./, '')
 
-// WHY: a task group's panel also holds the task group name (AT-53), which is no row of table T-016.
+const looksOf = (panel: PropertiesPanel): readonly string[] =>
+  panel.fields.flatMap((field) => itemOf(field.row).columns.map(lookOf).filter((column) => LOOK_COLUMNS.includes(column)))
+
+// Why: a task group's panel also holds the task group name (AT-53), which is no row of table T-016.
 const itemOf = (row: string) => T_016.find((one) => one.id === row) ?? { id: row, columns: [], inputKinds: [] }
 
 const rank = (column: string): number => LOOK_COLUMNS.indexOf(column)
@@ -64,7 +66,8 @@ describe('DFC-1412 premise -- the clause these cases press still stands', () => 
 })
 
 describe(`FR-006 -- ${FR_006_VISUAL_ORDER}`, () => {
-  // WHY: a task group has one color (TaskGroup.color), which is none of the five looks, so it has no order to keep.
+  // Why: a task group has one color (TaskGroup.color), which is none of the five looks, so it has no order to keep.
+  // Spec: IMPS-7
   it.each(SCENES.filter(([name]) => name !== 'a task group'))('%s: the look rows the panel shows keep the order of the clause', (_name, item, taskGroupIds) => {
     const shown = looksOf(panelOf(DOCUMENT, item, taskGroupIds))
     expect(shown.length, 'premise: the target shows at least one look row').toBeGreaterThan(0)
@@ -73,12 +76,13 @@ describe(`FR-006 -- ${FR_006_VISUAL_ORDER}`, () => {
     )
   })
 
+  // Spec: IMPS-10
   it('the highlight box shows outline width, outline color, fill color, fill transparency, and no text color', () => {
     expect(looksOf(panelOf(DOCUMENT, { kind: 'highlightBox', id: BOX }, []))).toEqual([
-      'strokeWidthPx',
-      'strokeColor',
-      'fillColor',
-      'fillTransparencyPercent',
+      'style.stroke.widthPx',
+      'style.stroke.color',
+      'style.fill.color',
+      'style.fill.opacityPercent',
     ])
   })
 
@@ -86,6 +90,7 @@ describe(`FR-006 -- ${FR_006_VISUAL_ORDER}`, () => {
     expect(looksOf(panelOf(DOCUMENT, { kind: 'commentBox', id: NOTE }, []))).toEqual(LOOK_COLUMNS)
   })
 
+  // Spec: IMPS-8
   it.each(SCENES)('%s: every color row holds exactly one color control', (_name, item, taskGroupIds) => {
     const panel = panelOf(DOCUMENT, item, taskGroupIds)
     let colorRows = 0

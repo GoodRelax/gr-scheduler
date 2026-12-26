@@ -1,3 +1,5 @@
+// Contract tests: the fix heading box checks the listed rows, then clears every row.
+
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -13,14 +15,14 @@ import {
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { delayFixProposalRows } from '../../src/entity/document-model/schedule/delay-diagnostics-report-table'
-import type { DelayFixRow } from '../../src/entity/document-model/schedule/delay-fixes'
+import type { FixProposalRow } from '../../src/entity/document-model/schedule/delay-fixes'
 import { proposeDelayFixes } from '../../src/entity/document-model/schedule/schedule'
 import { NO_ROW_CHECKED, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { FINISH_OF, FS, START_OF, diagnosed, documentOf, type TaskSpec } from './cr-731-stage'
 
 const STATUS = '2027-05-31T17:00:00'
 const CHECK_MARK = '✓'
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 const LAYOUT = { canvas: { x: 0, y: 40, width: 1000, height: 600 }, textSizeStep: 0 }
 const SESSION = { screen: { screenLanguage: 'en' } } as unknown as ScreenSession
 
@@ -32,7 +34,7 @@ const span = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   ...extra,
 })
 
-// WHY: one document holding every kind of row T-373 names: automatic with a cascade, one-choice, two-choice, date candidate, by hand, read-only.
+// Why: one document holding every kind of row T-373 names: automatic with a cascade, one-choice, two-choice, date candidate, by hand, read-only.
 const SCENE = (): Document =>
   documentOf(
     [
@@ -57,7 +59,7 @@ const SCENE = (): Document =>
 
 const DOCUMENT = SCENE()
 const REPORT = diagnosed(DOCUMENT)
-const SCHEDULE = DOCUMENT.schedule
+const SCHEDULE = DOCUMENT.scheduleData
 
 const OPENED: DelayDiagnosticsReportWindow = {
   ...OPENED_DELAY_DIAGNOSTICS_REPORT,
@@ -86,15 +88,15 @@ const checkOf = (window: DelayDiagnosticsReportWindow, key: string): DelayDiagno
 const CLEARED = press(OPENED, false)
 const CHECKED_ALL = press(CLEARED, true)
 
-const rowsIn = (window: DelayDiagnosticsReportWindow): readonly DelayFixRow[] => tablesOf(window).proposals
-const ofKind = (window: DelayDiagnosticsReportWindow, kind: DelayFixRow['fixKind']): DelayFixRow[] => rowsIn(window).filter((row) => row.fixKind === kind)
-const keyOf = (row: DelayFixRow): string => row.key
+const rowsIn = (window: DelayDiagnosticsReportWindow): readonly FixProposalRow[] => tablesOf(window).proposals
+const ofKind = (window: DelayDiagnosticsReportWindow, kind: FixProposalRow['fixKind']): FixProposalRow[] => rowsIn(window).filter((row) => row.fixKind === kind)
+const keyOf = (row: FixProposalRow): string => row.key
 const checkedKeysIn = (window: DelayDiagnosticsReportWindow): string[] => rowsIn(window).filter((row) => row.checked).map(keyOf)
 const footerNumberOf = (window: DelayDiagnosticsReportWindow): number => Number(/\d+/.exec(viewOf(window).fixFooter!.count)![0])
 const onCellsIn = (window: DelayDiagnosticsReportWindow): number => viewOf(window).rows.filter((row) => 'fix' in row && row.fix?.check === 'on').length
 const taskNamed = (uid: number): string => `Row${String(uid)}x`
 
-const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): DelayFixRow => {
+const rowOfTask = (window: DelayDiagnosticsReportWindow, uid: number): FixProposalRow => {
   const found = rowsIn(window).filter((row) => row.taskUid === uid && row.causedBy === null && row.fixKind === 'choose' && row.choices.length === 1)
   expect(found, `one one-choice row on task ${String(uid)}`).toHaveLength(1)
   return found[0]!
@@ -113,7 +115,7 @@ describe('the scene holds every kind of row the heading has to tell apart', () =
   })
 })
 
-// see FM-1, JDG-2920
+// Spec: FM-1
 describe('T-374 FM-1 -- the heading state follows whether any proposal row is checked', () => {
   it('showAt is the place of the FM-1 column on the proposals table', () => {
     const view = viewOf(OPENED)
@@ -149,7 +151,7 @@ describe('T-374 FM-1 -- the heading state follows whether any proposal row is ch
   })
 })
 
-// see FM-1, IC-122
+// Spec: FM-1, IC-122
 describe('T-374 FM-1 -- the column opens no filter', () => {
   const rows = { report: REPORT, schedule: SCHEDULE, language: 'en' as const, fixTables: tablesOf(OPENED) }
 
@@ -164,7 +166,7 @@ describe('T-374 FM-1 -- the column opens no filter', () => {
   })
 })
 
-// see FM-1, JDG-2920, JDG-2921
+// Spec: FM-1
 describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row that can take a check', () => {
   it('checks the automatic rows that take a check', () => {
     const rows = ofKind(CHECKED_ALL, 'automatic').filter((row) => row.causedBy === null && row.refusal === null)
@@ -195,12 +197,14 @@ describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row
     for (const row of rows) expect(row.checked, row.key).toBe(false)
   })
 
+  // Spec: IMPS-669
   it('leaves the read-only rows without a check', () => {
     const rows = rowsIn(CHECKED_ALL).filter((row) => row.refusal === 'readOnly')
     expect(rows.length).toBeGreaterThan(0)
     for (const row of rows) expect(row.checked, row.key).toBe(false)
   })
 
+  // Spec: IMPS-663
   it('leaves the choose rows of two or more choices unchecked and unchosen', () => {
     const rows = ofKind(CHECKED_ALL, 'choose').filter((row) => row.choices.length >= 2)
     expect(rows.length).toBeGreaterThan(0)
@@ -239,7 +243,7 @@ describe('T-374 FM-1 -- pressed while empty, the heading checks every listed row
   })
 })
 
-// see FM-1, JDG-2920
+// Spec: FM-1
 describe('T-374 FM-1 -- pressed while checked, the heading clears every row, listed or not', () => {
   it('clears every row of the scene', () => {
     expect(rowsIn(CLEARED).filter((row) => row.checked && row.isCheckable)).toEqual([])
@@ -274,7 +278,7 @@ describe('T-374 FM-1 -- pressed while checked, the heading clears every row, lis
   })
 })
 
-// see RW-12, FM-1
+// Spec: RW-12, FM-1
 describe('T-346 RW-12 -- the n count follows the heading press', () => {
   it('is 0 after the heading clears every row, and IC-157 and IC-158 do not act', () => {
     const view = viewOf(CLEARED)
@@ -300,7 +304,7 @@ describe('T-346 RW-12 -- the n count follows the heading press', () => {
   })
 })
 
-// see FR-155, FM-1
+// Spec: FR-155, FM-1
 describe('FR-155 -- the heading writes nothing to the document', () => {
   it('the reducer answers a window and leaves the document as it was', () => {
     const snapshot = JSON.stringify(DOCUMENT)

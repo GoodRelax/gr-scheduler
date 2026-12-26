@@ -14,7 +14,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { PAINT, anchorKey } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
@@ -26,11 +26,7 @@ const TASK = {
   name: 'a named task',
   start: '2026-04-01T08:00:00',
   finish: '2026-04-08T17:00:00',
-  milestone: null,
   deadline: '2026-04-20T17:00:00',
-  actualStart: null,
-  actualFinish: null,
-  percentComplete: null,
 } as unknown as Task
 
 const BASELINE = { uid: 7, name: 'the name before', start: '2026-03-30T08:00:00', finish: '2026-04-06T17:00:00', milestone: false }
@@ -48,7 +44,7 @@ const SETTINGS = SETTINGS_DEFAULTS as unknown as DocumentSettings
 
 const POINTER = { x: 420, y: 300 }
 
-// WHY: the defaults are flat dotted keys; the time axis reads the nested document settings.
+// Why: the defaults are flat dotted keys; the time axis reads the nested document settings.
 const nested = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
   for (const key of Object.keys(flat)) {
@@ -98,12 +94,13 @@ describe('EZ-6 / T-023d -- the holder the hint walk found is the one the tooltip
     })
   }
 
+  // Spec: IMPS-1527
   it('GR-23 / TL-1: resting on the bar tells the task lines, the deadline line last', () => {
     const tips = tipsFor(restingOn({ hintHolderUnderPointer: { kind: 'task', taskUid: TASK.uid } }))
     const lines = tips[0]?.text.split('\n') ?? []
     expect(tips[0]?.anchor).toEqual({ kind: 'task', taskUid: TASK.uid })
     expect(lines[0]).toBe(TASK.name)
-    // WHY: CR-793 TL-9 -- inside the task tip the deadline line is labelled "word: day"; the mark's own tip (TL-2) keeps "word day".
+    // Why: CR-793 TL-9 -- inside the task tip the deadline line is labelled "word: day"; the mark's own tip (TL-2) keeps "word day".
     expect(deadlineHint({ ...TASK, name: '' }, SCHEDULE, 'ja')).toBe('期限 2026/04/20 (月)')
     expect(lines.at(-1)).toBe('期限: 2026/04/20 (月)')
   })
@@ -139,7 +136,7 @@ describe('IN-3 -- each anchor kind has a key of its own', () => {
       anchorKey({ kind: 'icon', icon: 'IC-58' }),
       anchorKey({ kind: 'icon', icon: 'IC-58', taskGroupId: 'g1' }),
       anchorKey({ kind: 'icon', icon: 'IC-58', taskGroupId: 'g2' }),
-      anchorKey({ kind: 'icon', icon: 'IC-58', surface: 'Help Modal' }),
+      anchorKey({ kind: 'icon', icon: 'IC-58', surface: 'Help Window' }),
     ]
     expect(new Set(keys).size).toBe(keys.length)
   })
@@ -167,10 +164,11 @@ describe('TL-3 -- the outline tip is drawn in S-148', () => {
 
 describe('CU-3 / DC-9 -- the guide label stands down in the frame an EZ-6 tip shows', () => {
   it('the label is there with no tip, and absent while the task tip stands', () => {
-    const settings = nested({ ...SETTINGS_DEFAULTS, scrollDate: '2026-03-25' }) as unknown as DocumentSettings
+    const scrollPosition = { type: 'fixed', leftEdgeDay: '2026-03-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: 'g1', topEdgeTaskGroupOffsetPercent: 0 }
+    const settings = { ...nested(SETTINGS_DEFAULTS), scrollPosition } as unknown as DocumentSettings
     const regions = regionsFromScreen(
       { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 },
-      settings,
+      settings, 0,
     )
     const middle = { x: regions.taskGroupArea.x + regions.taskGroupArea.width / 2, y: regions.taskGroupArea.y + regions.taskGroupArea.height / 2 }
     const session = sessionIn('ja', 'single-vertical')

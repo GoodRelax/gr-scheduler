@@ -1,6 +1,6 @@
 // CR-710 wave 2 (spec-only): FR-054 tells RS-89 once when an opened file holds a working day whose spans do not add up to minutesPerDay.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -16,7 +16,7 @@ import type {
 import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
-import { documentOf, taskOf, visualOf } from './cr-606-stage'
+import { GROUP_ID, documentOf, taskOf, visualOf } from './cr-606-stage'
 import {
   FRIDAY,
   MONDAY,
@@ -30,15 +30,15 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
 
 const FR_054_OPEN =
-  '⭐ 時間帯の合計が `minutesPerDay` と違う稼働日（曜日の稼働日と、稼働にする繰り返しの無い例外日の両方を数え、時間帯を持たない日は `S-580` の時間帯で数える）を持つ文書を開いたときは、表 T-233 の `RS-89` を 1 度だけ告げること（MUST）'
+  '時間帯の合計が `Project.minutesPerDay` と違う稼働日（曜日の稼働日と、稼働にする繰り返しの無い例外日の両方を数え、時間帯を持たない日は `S-580` の時間帯で数える）を持つ文書を開いたとき、`GRS` は、表 T-233 の `RS-89` を 1 度だけ告げること'
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-  readonly reasons: readonly { readonly rowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+  readonly reasons: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
-const RS_89_TEXT = WORDS.reasons.find((one) => one.rowId === 'RS-89')?.text.ja ?? '(no dictionary word for RS-89)'
+const RS_89_TEXT = WORDS.reasons.find((one) => one.specTableRowId === 'RS-89')?.text.ja ?? '(no dictionary word for RS-89)'
 
 describe('the clause and the row these cases are built from still read as quoted', () => {
   it('FR-054 tells RS-89 once on opening', () => {
@@ -71,11 +71,11 @@ function keyOf(id: string): KeyInput {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') } satisfies InputModifiers,
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') } satisfies InputModifiers,
   }
 }
 const SK_10 = keyOf('SK-10')
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const realRaf = (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame
 afterEach(() => {
@@ -120,7 +120,7 @@ function stageOf(document: Document): Stage {
     writeChosenFile: async (write: ChosenFileWrite) => ({ ok: true, openedFile: { kind: 'writable', fileName: write.suggestedFileName } }),
   }
   const wiring: ScreenWiring = { surface, language: 'ja' }
-  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined }, document, SCREEN, wiring, store)
+  const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined }, document, SCREEN, wiring, store)
   return {
     loop,
     runFrames: () => {
@@ -183,20 +183,21 @@ async function openFile(stage: Stage, text: string): Promise<void> {
   stage.runFrames()
 }
 
-// WHY: a document whose one calendar holds Monday to Friday with the given spans, and a given minutesPerDay (null reads as S-128, 480).
+// Why: a document whose one calendar holds Monday to Friday with the given spans, and a given minutesPerDay (null reads as S-128, 480).
+const FILE_GROUP_ID = '7c2d9e41-5a3b-4f60-8d17-2e9b0c4a6f53'
 function fileText(spans: WorkingByDayType, minutesPerDay: number | null): string {
   const base = currentDocument() as unknown as Record<string, unknown>
-  const schedule = base['schedule'] as Record<string, unknown>
+  const schedule = base['scheduleData'] as Record<string, unknown>
   const project = schedule['project'] as Record<string, unknown>
   const document = {
     ...base,
-    schedule: {
+    scheduleData: {
       ...schedule,
-      project: { ...project, calendarUid: 1, minutesPerDay },
+      project: { ...project, calendarUid: 1, ...(minutesPerDay === null ? {} : { minutesPerDay }) },
       calendars: [calendarRowOf({ working: spans })],
     },
   } as unknown as Document
-  return jsonFromDocument(document)
+  return jsonFromDocument(document).split(`"${GROUP_ID}"`).join(`"${FILE_GROUP_ID}"`)
 }
 
 const everyWeekday = (spanList: ReturnType<typeof spansOf>): WorkingByDayType => ({
@@ -220,6 +221,7 @@ describe('FR-054, RS-89: an opened file whose working day does not add up to the
     expect(told(stage.last().notices)).toHaveLength(1)
   })
 
+  // Spec: FR-304
   it('tells it once and not again on the frames that follow', async () => {
     const stage = stageOf(currentDocument())
     await openFile(stage, fileText(MORNING_ONLY, null))
@@ -251,7 +253,7 @@ describe('FR-054, RS-89: an opened file whose working day does not add up to the
   it('premise: the file replaced the document', async () => {
     const stage = stageOf(currentDocument())
     await openFile(stage, fileText(MORNING_ONLY, null))
-    const calendar = stage.loop.document().schedule.calendars[0]
-    expect(calendar?.weekDays.find((one) => one.dayType === MONDAY)?.workingTimes).toHaveLength(1)
+    const calendar = (stage.loop.document().scheduleData.calendars ?? [])[0]
+    expect(calendar?.weekDays?.find((one) => one.dayType === MONDAY)?.workingTimes).toHaveLength(1)
   })
 })

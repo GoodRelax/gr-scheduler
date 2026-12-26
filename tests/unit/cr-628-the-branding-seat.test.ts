@@ -20,7 +20,7 @@ const LOGO = displayWords.branding.find((one) => one.part === 'logo')?.text.ja ?
 
 const ITEMS: AppHeaderItems = {
   brandingText: LOGO,
-  // see BR-2, EP-1
+  // Spec: BR-2, EP-1
   ...brandingPlaceOf(),
   documentTitle: 'a document',
   openedFileName: null,
@@ -47,12 +47,12 @@ const drawnHeader = () => {
     if (found === undefined) throw new Error(`premise: the header draws ${role}`)
     return found
   }
-  return { header, all, branding: byRole('Branding'), title: byRole('Document Title') }
+  return { header, all, branding: byRole('Branding'), title: byRole('Project Title') }
 }
 
 const px = (value: string | undefined): number => Number((value ?? '').replace('px', ''))
 
-describe('BR-1 / BR-4 -- the Branding is a link to S-459, before the Document Title', () => {
+describe('BR-1 / BR-4 -- the Branding is a link to S-459, before the Project Title', () => {
   it('an <a> with the dictionary word, S-459 in a new tab, no opener and no referrer', () => {
     const { all, branding, title } = drawnHeader()
     expect(LOGO, 'premise: the dictionary holds the logo word').not.toBe('')
@@ -64,7 +64,7 @@ describe('BR-1 / BR-4 -- the Branding is a link to S-459, before the Document Ti
     expect(all.indexOf(branding)).toBeLessThan(all.indexOf(title))
   })
 
-  it('BR-1: the glyphs are S-490 x S-235, smaller than the Document Title, normal weight, in S-147', () => {
+  it('BR-1: the glyphs are S-490 x S-235, smaller than the Project Title, normal weight, in S-147', () => {
     const { branding, title } = drawnHeader()
     const style = styleMap(branding)
     expect(px(style.get('font-size'))).toBeCloseTo(chromeScaledPx(SIZES['S-490']), 6)
@@ -100,7 +100,7 @@ describe('BR-2 -- the seat, and the title at its right edge', () => {
     expect(style.get('flex-shrink')).toBe('0')
   })
 
-  // WHY: CR-659 retired the two S-491 gaps beside the divider; BR-7 now spaces it by S-226 on both sides.
+  // Why: CR-659 retired the two S-491 gaps beside the divider; BR-7 now spaces it by S-226 on both sides.
   it('the title starts after the seat, the divider and two S-226 gaps: (3 x S-226 + S-490 x S-462) x S-235 + S-492', () => {
     const { header, all, branding, title } = drawnHeader()
     const seat = branding.parentNode as FakeElement

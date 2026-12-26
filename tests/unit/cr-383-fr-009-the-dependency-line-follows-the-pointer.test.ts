@@ -1,6 +1,6 @@
 // CR-383 / FR-009 / DFC-591: the dependency line drawn while it is being pulled.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,27 +13,28 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 const FR_009_DRAFT_FOLLOWS =
-  '依存線を構えて端点を押してから離すまで、ポインタの位置を入口とみなした仮の依存線を描き、ポインタに追従させること（MUST）'
+  '依存線を構えて端点を押してから離すまでの間、`GRS` は、ポインターの位置を入口とみなした仮の依存線を、ポインターに追従させて描くこと。'
 const FR_009_DRAFT_ENTERS_FROM_THE_LEFT =
-  'ポインタが結べる相手の上に無いあいだ、仮の線は、開始側から引き出したときも終了側から引き出したときも、線の終わりがポインタの左から水平に入り、矢じりの先がポインタに当たる形で描くこと（MUST）'
+  'ポインターが結べる相手の上に無い間、`GRS` は、仮の線を、開始側から引き出したときも終了側から引き出したときも、線の終わりがポインターの左から水平に入り、矢じりの先がポインターに当たる形で描くこと。'
 const FR_009_DRAFT_EXIT_AND_ROUTE =
-  '出口と、出口からの走りと折れは 表 T-018 の出口のアンカーと 表 T-018a の経路に従い、入口だけをポインタの左に置くこと（MUST）'
+  '`GRS` は、`IMPS-331` の仮の線の出口と、出口からの走りと折れを、表 T-018 の出口のアンカーと 表 T-018a の経路に従わせること（入口だけをポインターの左に置く）。'
 const FR_009_DRAFT_OVER_A_PARTNER =
-  'ポインタが結べる相手（タスクかマイルストーン）の上に在るあいだは、離したら作ることになる種別（上の段の左半分 / 右半分）の 表 T-018 の入口のアンカーと 表 T-018a の経路で仮の線を描くこと（MUST）'
-const FR_009_SELF_IS_NO_PARTNER = '引き出したもの自身の上は、結べる相手に数えないこと（MUST）'
-const FR_009_NO_WRITE_WHILE_PULLING = '引いているあいだ依存を文書へ書いてはならない（MUST NOT）'
+  'ポインターが結べる相手（タスクかマイルストーン）の上に在る間、`GRS` は、離したら作ることになる種別（`IMPS-320` の左半分 / 右半分）の 表 T-018 の入口のアンカーと 表 T-018a の経路で、仮の線を描くこと。'
+const FR_009_SELF_IS_NO_PARTNER = '`GRS` は、引き出したもの自身の上を、結べる相手に数えないこと。'
+const FR_009_NO_WRITE_WHILE_PULLING = '依存線を引いている間、`GRS` は、依存を文書へ書かないこと（`FR-031`）。'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-009 (MUST) -- a draft line follows the pointer from press to release', FR_009_DRAFT_FOLLOWS],
@@ -53,7 +54,7 @@ describe('CR-383 -- the manuscript these cases are driven by', () => {
 type Side = 'start' | 'finish'
 type Edge = 'left' | 'right'
 
-// see T-018, FR-009
+// Spec: T-018, FR-009
 const T_018 = specTable('T-018').rows.map((row) => ({
   id: row.id,
   name: bare(row.by['名'] ?? ''),
@@ -64,7 +65,7 @@ const T_018 = specTable('T-018').rows.map((row) => ({
 const LEFT_EDGE_CELL = '左辺の中央'
 const RIGHT_EDGE_CELL = '右辺の中央'
 const START_WORD = '開始'
-const FINISH_WORD = '完了'
+const FINISH_WORD = '終了'
 
 const edgeOf = (cell: string): Edge => {
   if (cell === LEFT_EDGE_CELL) return 'left'
@@ -74,9 +75,9 @@ const edgeOf = (cell: string): Edge => {
 
 const wordOf = (side: Side): string => (side === 'start' ? START_WORD : FINISH_WORD)
 
-// see FR-009
-// WHY: the left half is the start side and the right half the finish side, so the
-// WHY: row is the one whose name reads from-side then into-side.
+// Spec: FR-009
+// Why: the left half is the start side and the right half the finish side, so the
+// Why: row is the one whose name reads from-side then into-side.
 const rowFor = (from: Side, into: Side) => {
   const pattern = new RegExp(`（${wordOf(from)} → ${wordOf(into)}）`)
   const found = T_018.filter((row) => pattern.test(row.name))
@@ -103,15 +104,15 @@ describe('table T-018 still reads the way these cases read it', () => {
   })
 })
 
-// see AR-4
+// Spec: AR-4
 const DEPENDENCY_ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-4'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-4'))
   if (found === undefined) throw new Error('table T-109 has no entry whose 構え is AR-4')
   return found.id
 })()
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const TASK_GROUP_A = '11111111-1111-4111-8111-111111111111'
@@ -120,81 +121,56 @@ const UID_A = 1
 const UID_B = 2
 const PX_PER_DAY_AT_1X = 20
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
+// Why: a fixture task is a root task with the default style of its kind, in the task group it names.
+const task = (over: Omit<Partial<Task>, 'grs'> & { readonly uid: number }, taskGroupId: string): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+    siblingIndex: over.uid - 1,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...over,
-  }) as unknown as Task
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
+  }) as Task
 
 const groupTaskGroup = (id: string, order: number) => ({
   id,
-  parentId: null,
   name: `task group ${order}`,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks: [
-        task({ uid: UID_A, name: 'A', start: '2026-04-06', finish: '2026-04-10' }),
-        task({ uid: UID_B, name: 'B', start: '2026-04-20', finish: '2026-04-24' }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: [groupTaskGroup(TASK_GROUP_A, 0), groupTaskGroup(TASK_GROUP_B, 1)],
-      taskGroupMembers: [
-        { taskUid: UID_A, taskGroupId: TASK_GROUP_A },
-        { taskUid: UID_B, taskGroupId: TASK_GROUP_B },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      isDependencyVisible: true,
-      isProgressLineVisible: false,
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x),
+      scheduleCanvasElements: {
+        ...template.documentSettings.scheduleCanvasElements,
+        isDependencyLineVisible: true,
+        isProgressLineVisible: false,
+      },
     },
-    documentStamp: template.documentStamp,
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks: [
+        task({ uid: UID_A, name: 'A', start: '2026-04-06T00:00:00', finish: '2026-04-10T00:00:00' }, TASK_GROUP_A),
+        task({ uid: UID_B, name: 'B', start: '2026-04-20T00:00:00', finish: '2026-04-24T00:00:00' }, TASK_GROUP_B),
+      ],
+      taskGroups: [groupTaskGroup(TASK_GROUP_A, 0), groupTaskGroup(TASK_GROUP_B, 1)],
+    },
   } as unknown as Document
 }
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const PALETTE_BOX: ScreenRect = { x: 8, y: SCREEN.height - 56, width: 120, height: 48 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const TOLERANCE_PX = 1
 
 const inside = (box: ScreenRect, at: Point): boolean =>
@@ -251,7 +227,7 @@ function stage(): Stage {
         : null,
   }
   const loop = frameLoop(
-    { showSvg: (svg: string) => void pictures.push(svg) } as any,
+    { showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) } as any,
     fixtureDocument(),
     SCREEN,
     { surface, language: 'en' },
@@ -284,9 +260,9 @@ function planBox(loop: FrameLoop, uid: number): ScreenRect {
 
 const midY = (box: ScreenRect): number => box.y + box.height / 2
 
-// see FR-009
-// WHY: a quarter in from each end keeps the probe clear of the midpoint rule,
-// WHY: which is not what these cases are about.
+// Spec: FR-009
+// Why: a quarter in from each end keeps the probe clear of the midpoint rule,
+// Why: which is not what these cases are about.
 const halfProbe = (box: ScreenRect, side: Side): Point => ({
   x: box.x + box.width * (side === 'start' ? 0.25 : 0.75),
   y: midY(box),
@@ -312,7 +288,7 @@ function arm(built: Stage): void {
 const attribute = (element: string, name: string): string | null =>
   new RegExp(`\\s${name}="([^"]*)"`).exec(element)?.[1] ?? null
 
-// see GD-6
+// Spec: GD-6
 function arrowedLines(svg: string): readonly (readonly Point[])[] {
   return [...svg.matchAll(/<polyline\b[^>]*>/g)]
     .map((hit) => hit[0])
@@ -338,7 +314,7 @@ const near = (a: Point | undefined, b: Point): boolean =>
   a !== undefined && Math.abs(a.x - b.x) <= TOLERANCE_PX && Math.abs(a.y - b.y) <= TOLERANCE_PX
 
 const dependenciesHeld = (loop: FrameLoop): string =>
-  JSON.stringify(loop.document().schedule.tasks.map((one) => one.dependencies))
+  JSON.stringify((loop.document().scheduleData.tasks ?? []).map((one) => one.predecessorLinks))
 
 describe('the bench -- a released line is drawn where the frame says, before any draft is asked for', () => {
   it('creates a dependency by press-drag-release, and the picture draws it on the frame geometry', () => {
@@ -360,12 +336,13 @@ describe('the bench -- a released line is drawn where the frame says, before any
 
 describe(`FR-009 (MUST) -- over nothing: ${FR_009_DRAFT_ENTERS_FROM_THE_LEFT}`, () => {
   for (const from of ['start', 'finish'] as const) {
+    // Spec: IMPS-332
     it(`pulled from the ${from} side, the draft leaves T-018's exit and its arrow tip is the pointer, entered from the left`, () => {
       const built = stage()
       arm(built)
       const source = planBox(built.loop, UID_A)
       const at = emptyPlace(built.loop)
-      // STEP: press on the source half, then move to an empty place without releasing
+      // Step: press on the source half, then move to an empty place without releasing
       built.send(pointer('down', halfProbe(source, from)))
       built.send(pointer('move', at))
 
@@ -385,6 +362,7 @@ describe(`FR-009 (MUST) -- over nothing: ${FR_009_DRAFT_ENTERS_FROM_THE_LEFT}`, 
     })
   }
 
+  // Spec: IMPS-330
   it('follows the pointer: a second move moves the tip with it', () => {
     const built = stage()
     arm(built)
@@ -401,12 +379,13 @@ describe(`FR-009 (MUST) -- over nothing: ${FR_009_DRAFT_ENTERS_FROM_THE_LEFT}`, 
 describe(`FR-009 (MUST) -- over a partner: ${FR_009_DRAFT_OVER_A_PARTNER}`, () => {
   for (const from of ['start', 'finish'] as const) {
     for (const into of ['start', 'finish'] as const) {
+      // Spec: IMPS-333, IMPS-336, IMPS-1673
       it(`${from} side into the ${into} half of B: the draft ends on T-018's entry and matches the line release makes`, () => {
         const built = stage()
         arm(built)
         const target = planBox(built.loop, UID_B)
         const over = halfProbe(target, into)
-        // STEP: press on A, move over B, read the draft, then release on the same point
+        // Step: press on A, move over B, read the draft, then release on the same point
         built.send(pointer('down', halfProbe(planBox(built.loop, UID_A), from)))
         built.send(pointer('move', over))
         const draft = onlyArrowedLine(built.svg(), `draft ${from} -> ${into}`)
@@ -426,6 +405,7 @@ describe(`FR-009 (MUST) -- over a partner: ${FR_009_DRAFT_OVER_A_PARTNER}`, () =
 })
 
 describe(`FR-009 (MUST) -- ${FR_009_SELF_IS_NO_PARTNER}`, () => {
+  // Spec: IMPS-334
   it('over the other half of the pulled task itself, the draft still ends at the pointer from its left', () => {
     const built = stage()
     arm(built)
@@ -441,6 +421,7 @@ describe(`FR-009 (MUST) -- ${FR_009_SELF_IS_NO_PARTNER}`, () => {
 })
 
 describe(`FR-009 (MUST NOT) -- ${FR_009_NO_WRITE_WHILE_PULLING}`, () => {
+  // Spec: IMPS-335
   it('holds the same dependencies through every move before the release', () => {
     const built = stage()
     arm(built)

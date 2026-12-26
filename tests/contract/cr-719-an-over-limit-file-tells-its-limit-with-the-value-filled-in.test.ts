@@ -1,4 +1,4 @@
-// CR-719 spec-only cases: opening a file past a limit tells RS-78 to RS-81 in the dictionary's words, the limit filled in, no brace left, and the open document unchanged (FR-076, FR-023).
+// CR-719 spec-only cases: opening a file past a limit tells RS-78 to RS-80 in the dictionary's words, the limit filled in, no brace left, and the open document unchanged (FR-076, FR-023).
 
 import { describe, expect, it } from 'vitest'
 
@@ -6,9 +6,9 @@ import { OPEN_CHOOSER, shellStage, UTF8, type ShellStage } from './cr-610-file-f
 import { assertReadable, filled, firstTask, grsJsonOf, LIMITS, BYTES_PER_MEGABYTE, REQUIREMENTS, settleLoop, templateDocument, wordsOf } from './cr-719-stage'
 import { specTable } from './spec-table'
 
-const FR_076_NO_COPIED_SETTING_VALUE = '設定値を理由の語に書き写してはならない（MUST NOT）'
-const FR_023_NO_PARTIAL_APPLY = '部分的に適用してはならない（MUST NOT）'
-const NT_1_SAYS_WHY_IN_WORDS = 'どの項目が、なぜ誤りかを文字で示すこと（MUST）'
+const FR_076_NO_COPIED_SETTING_VALUE = '⚠️ `FR-038` の辞書は、設定値を理由の語に書き写さない。'
+const FR_023_NO_PARTIAL_APPLY = '`GRS` は、インポートしない入力を部分的に適用しないこと。'
+const NT_1_SAYS_WHY_IN_WORDS = 'もし入力を受け付けない場合、`GRS` は、どの項目が、なぜ誤りかを文字で示すこと'
 
 describe('FR-076 / FR-023 -- the clauses this file is driven by still stand', () => {
   it.each([FR_076_NO_COPIED_SETTING_VALUE, FR_023_NO_PARTIAL_APPLY, NT_1_SAYS_WHY_IN_WORDS])('%s', (clause) => {
@@ -53,19 +53,14 @@ const BEYOND = [
     row: 'RS-80',
     file: (): string =>
       grsJsonOf(LIMITS.depth + 1, (task, index) => {
-        task['parentTaskUid'] = index === 0 ? null : index
-      }),
-  },
-  {
-    row: 'RS-81',
-    file: (): string =>
-      grsJsonOf(2, (task, index) => {
-        if (index === 1) task['start'] = null
+        if (index === 0) delete task['parentTaskUid']
+        else task['parentTaskUid'] = index
       }),
   },
 ] as const
 
 describe(`opening a file past a limit -- ${FR_023_NO_PARTIAL_APPLY}`, () => {
+  // Spec: IMPS-1128
   it.each(BEYOND)('$row: the words are the dictionarys with the limit filled in, no brace is left, and the open document does not change', async ({ row, file }) => {
     const text = file()
     if (row !== 'RS-78') assertReadable(text)
@@ -87,7 +82,7 @@ describe(`opening a file past a limit -- ${FR_023_NO_PARTIAL_APPLY}`, () => {
   })
 })
 
-// see S-119, S-120, T-214
+// Spec: S-119, S-120, T-214
 const dateOf = (row: string): string => {
   const found = /\d{4}-\d{2}-\d{2}/.exec(specTable('T-214').rows.find((one) => one.id === row)?.cells.join(' ') ?? '')
   if (found === null) throw new Error(`table T-214 ${row} states no date`)

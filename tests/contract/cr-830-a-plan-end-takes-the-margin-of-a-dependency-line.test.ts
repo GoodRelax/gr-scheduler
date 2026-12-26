@@ -1,6 +1,6 @@
 // CR-830: FR-104 table T-266 GA-19 -- inside a plan end's grab, a dependency line answers on its drawn line only.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   answersAtPointer,
@@ -37,17 +37,17 @@ import { unbroken } from './spec-table'
 
 const ACROSS = '横'
 
-const GA_19_OFF_SHAPE = 'ただし形の外でも、予定の端（`GA-1` ／ `GA-2` ／ `GA-10` ／ `GA-11`）の掴み代が覆う点では、'
+const GA_19_OFF_SHAPE = 'ただし、形の外でも、予定の端（`GA-1` ／ `GA-2` ／ `GA-10` ／ `GA-11`）の掴み代が覆う点では、'
 const GA_19_DRAWN_ONLY =
-  '描いた線そのもの（本線と矢じり、`S-285` を足さない —— 表 T-267 の `HT-1` と同じ読み）でだけ応えること（MUST）'
-const GA_19_ORDER_KEPT = '応える順（表 T-268 の `TY-2`）は変えない'
+  '`GRS` は、依存線を描いた線そのもの（本線と矢じり、`S-285` を足さない —— 表 T-267 の `HT-1` と同じ読み）でだけ応えさせること'
+const GA_19_ORDER_KEPT = '`GRS` は、依存線の応える順（表 T-268 の `TY-2`）を変えないこと'
 const GA_19_SHORT_LINE = '描いた線の上では線が先に応えるので、端と端のあいだの短い線も、描いた所で選べる'
 const GA_19_MARGIN = '線の縁から左右へ `S-285`。'
 const HT_1_DRAWN = '依存線の描いた線は本線と矢じりであり'
-const TY_2_OFF_SHAPE = '依存線の続きの印・依存線（この順）'
+const TY_2_OFF_SHAPE = '依存線の続きマーク・依存線（この順）'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'),
 )
 const cellText = (table: string, id: string, heading: string): string => unbroken(rowOf(table, id).by[heading] ?? '')
 
@@ -73,34 +73,37 @@ interface Stage {
 
 const linkTo = (predecessorUid: number): unknown => ({
   predecessorUid,
-  linkType: 1,
-  lag: 0,
-  carry: {},
-  carryElements: [],
+  type: 1,
 })
 
-const stageOf = (tasks: readonly Task[], isTwoRows: boolean, zoomX: number): Stage => {
-  const base = scheduleOf({ tasks, shapeKind: 'rectangle' }) as unknown as Record<string, unknown>
+const stageOf = (tasks: readonly Task[], isTwoRows: boolean, dayWidthRatio: number): Stage => {
+  const base = scheduleOf({ tasks, taskShape: 'rectangle' }) as unknown as Record<string, unknown>
   const g1 = (base['taskGroups'] as Record<string, unknown>[])[0] as Record<string, unknown>
   const schedule = (
     isTwoRows
       ? {
           ...base,
-          taskGroups: [g1, { ...g1, id: 'g2', name: 'g2', order: 1 }],
-          taskGroupMembers: tasks.map((one) => {
-            const uid = (one as unknown as { uid: number }).uid
-            return { taskUid: uid, taskGroupId: uid === 1 ? 'g1' : 'g2' }
-          }),
+          taskGroups: [g1, { ...g1, id: 'g2', name: 'g2', siblingIndex: 1 }],
+          tasks: (base['tasks'] as Record<string, unknown>[]).map((one) => ({
+            ...one,
+            grs: { ...(one['grs'] as Record<string, unknown>), taskGroupId: one['uid'] === 1 ? 'g1' : 'g2' },
+          })),
         }
       : base
-  ) as unknown as Schedule
+  ) as unknown as ScheduleData
   const settings = {
     ...SETTINGS_DEFAULTS,
-    zoomX,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 3.75 * dayWidthRatio,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
   } as unknown as DocumentSettings
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const drawn = geometry as unknown as {
@@ -156,7 +159,7 @@ const halfStrokeOf = (line: Line): number => {
 
 const sizes = grabSizesOf()
 
-// WHY: both seams named by CR-830 section 4 must give the same answer.
+// Why: both seams named by CR-830 section 4 must give the same answer.
 const grabAt = (stage: Stage, at: Pt): string | null => {
   const one = itemAtPointer(stage.geometry as never, at.x, at.y, sizes)
   const two = answersAtPointer(pointerWalkOf(stage.geometry as never, sizes), at.x, at.y).hit
@@ -175,10 +178,11 @@ const verticalRunNear = (path: readonly Pt[], x: number): readonly [Pt, Pt] => {
   throw new Error('premise: the line has no vertical run right of the predecessor')
 }
 
-// WHY: the falling FS line -- the predecessor in row g1, the successor in row g2 a week later.
+// Why: the falling FS line -- the predecessor in row g1, the successor in row g2 a week later.
 const PREDECESSOR = taskOf({ uid: 1, start: day(2), finish: day(4) })
-const SUCCESSOR = taskOf({ uid: 2, start: day(12), finish: day(15), dependencies: [linkTo(1)] })
+const SUCCESSOR = taskOf({ uid: 2, start: day(12), finish: day(15), predecessorLinks: [linkTo(1)] })
 
+// Spec: GA-19, T-266
 describe('CR-830 -- the spec text the cases rest on', () => {
   it('GA-19 states the off-shape exception and keeps the answer order', () => {
     const across = cellText('T-266', 'GA-19', ACROSS)
@@ -191,6 +195,7 @@ describe('CR-830 -- the spec text the cases rest on', () => {
   })
 })
 
+// Spec: GA-19, S-253, GA-2, S-285
 describe(`CR-830 -- GA-19 「${GA_19_OFF_SHAPE}${GA_19_DRAWN_ONLY}」`, () => {
   const stage = stageOf([PREDECESSOR, SUCCESSOR], true, 8)
   const line = stage.line()
@@ -203,7 +208,7 @@ describe(`CR-830 -- GA-19 「${GA_19_OFF_SHAPE}${GA_19_DRAWN_ONLY}」`, () => {
   const marginProbe = (): Pt => {
     const [a, b] = verticalRunNear(path, before.right)
     const top = Math.min(a.y, b.y)
-    // WHY: the lower half of the plan band, where the run falls; the exit run sits at the band's middle.
+    // Why: the lower half of the plan band, where the run falls; the exit run sits at the band's middle.
     const y = Math.min(before.bottom - 0.5, Math.max(top + half + S_285 + 1, (before.center + before.bottom) / 2 + 1))
     return { x: a.x + half + S_285 / 2, y }
   }
@@ -268,9 +273,10 @@ describe(`CR-830 -- GA-19 「${GA_19_OFF_SHAPE}${GA_19_DRAWN_ONLY}」`, () => {
   })
 })
 
+// Spec: GA-19, RP-1
 describe(`CR-830 -- GA-19 「${GA_19_SHORT_LINE}」 (RP-1)`, () => {
   const LEFT = taskOf({ uid: 1, start: day(2), finish: day(4) })
-  const RIGHT = taskOf({ uid: 2, start: day(6), finish: day(8), dependencies: [linkTo(1)] })
+  const RIGHT = taskOf({ uid: 2, start: day(6), finish: day(8), predecessorLinks: [linkTo(1)] })
 
   it('case 5: a short same-row line between two plan ends answers GA-19 on its drawn line', () => {
     const stage = stageOf([LEFT, RIGHT], false, 6)

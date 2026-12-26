@@ -1,16 +1,17 @@
 // CR-583: T-221 LF-10 / LF-18, figure F-044 -- milestone figures centered on their box, drawn in layers.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
+  SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { Color, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -22,7 +23,7 @@ import { unbroken } from './spec-table'
 
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const readText = (path: string): string => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
+const readText = (path: string): string => readRepoFile(path, 'utf8').replace(/\r\n/g, '\n')
 const plain = (text: string): string => unbroken(text).replace(/\*\*/g, '')
 
 const DESIGN = plain(readText(join(SPEC, '05-07-design.md')))
@@ -53,25 +54,25 @@ const LF_18_F_044 = '⭐ 形そのもの（単位の正方形の中の座標）�
 
 const F_044_AUTHORITY = '⭐ 本図はチャートのマイルストーンの形の正であり、`01-04-requirements.md` の 表 T-012 の `SH-5` の順に 15 形を並べる。'
 const F_044_UNIT = '各形は一辺 2 の単位の正方形の中に在り（y は下向き）、外接枠の中心を原点に置く（表 T-221 の `LF-10`）。'
-const F_044_MAPPED = '予定と実績は、単位の正方形の一辺を `LF-10` の大きさへ写して描く。'
+const F_044_MAPPED = '`GRS` は、マイルストーンの予定と実績を、図 F-044 の単位の正方形の一辺を 表 T-221 の `LF-10` の大きさへ写して描くこと。'
 const F_044_ROLES =
   '要素の class は描き方の役である —— `body` は塗りと縁、`inner` は塗りの上の線、`dot` は塗った点、`shade` は薄く塗った面である（`LF-18`）。'
 
-const SH_5_PAIRS = '⛔ `SH-5` が並べる 15 の印と `TaskVisual.milestoneGlyph` の綴りの対応は次のとおりとすること（MUST）'
+const SH_5_PAIRS = '`GRS` は、表 T-012 の `SH-5` が並べる 15 の印と `TaskStyle.milestoneShape` の綴りを、次の対応で結ぶこと'
 const AT_101_FIFTEEN = '列挙（15 値）'
-const DM_4 = '⭐ 印は、長さ 1 稼働日の実績と同じ形で描くこと（MUST）。'
-const DM_8 = 'ダミーの図形は、そのマイルストーンの実績の図形と同じとすること（MUST）。'
-const DM_9 = 'マイルストーンのダミーを描く箱は、そのマイルストーンの実績の図形と同じ正方形とすること（MUST）。'
-const DM_12 = '⭐ マイルストーンのダミーは予定の図形と同じ日に立ち、同じ日の実績のマイルストーンと同じ姿で描く'
-const HT_1_ONLY = '描いた形の上では、その形のタスクの掴み代だけが応えること（MUST）。'
+const DM_4 = '`GRS` は、ダミーの印を、長さ 1 稼働日の実績と同じ形で描くこと。'
+const DM_8 = '`GRS` は、マイルストーンのダミーの図形を、マイルストーンの実績の図形と同じにすること。'
+const DM_9 = '`GRS` は、マイルストーンのダミーを描く箱を、マイルストーンの実績の図形と同じ正方形とすること。'
+const DM_12 = '`GRS` は、マイルストーンのダミーを、予定の図形と同じ日に、同じ日の実績のマイルストーンと同じ姿で描くこと。'
+const HT_1_ONLY = '描いた形の上では、`GRS` は、描いた形のタスクの掴み代だけを応えさせること。'
 const HT_1_MILESTONE = 'マイルストーンは描いた図形'
 const GA_15_BAND = '菱形の帯 ＋ `S-279`'
 const S_280_THE_SQUARE = '⭐ 掴み代は描いた図形の外接正方形そのものである'
 const JDG_742 = '⭐ フロッピーの窓は線で描く（くり抜かない）。外形は変えない'
 
 
-// WHY: the SVG writes coordinates to two decimals and curves are sampled, so a drawn value is
-// WHY: compared to a few hundredths of a px -- the smallest move CR-583 makes is 0.095 of a half side.
+// Why: the SVG writes coordinates to two decimals and curves are sampled, so a drawn value is
+// Why: compared to a few hundredths of a px -- the smallest move CR-583 makes is 0.095 of a half side.
 const EPS = 0.02
 const ARC_STEPS = 256
 
@@ -87,8 +88,8 @@ const numbersOf = (text: string): number[] => (text.match(NUMBER) ?? []).map(Num
 const angleBetween = (ux: number, uy: number, vx: number, vy: number): number =>
   Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
 
-// WHY: an arc is sampled from its center form (SVG 1.1 appendix F.6.5) so its extent is measured,
-// WHY: not guessed from its end points.
+// Why: an arc is sampled from its center form (SVG 1.1 appendix F.6.5) so its extent is measured,
+// Why: not guessed from its end points.
 const arcRun = (from: Pt, rxIn: number, ryIn: number, tilt: number, large: number, sweep: number, to: Pt): Pt[] => {
   let rx = Math.abs(rxIn)
   let ry = Math.abs(ryIn)
@@ -386,16 +387,16 @@ const shapeOf = (glyph: string): Shape => {
 const unitExtentOf = (glyph: string): Extent => extentOf(shapeOf(glyph).layers.map((one) => one.outline))
 const layersOf = (glyph: string, role: Role): readonly Layer[] => shapeOf(glyph).layers.filter((one) => one.role === role)
 
-// see SH-5, T-012
+// Spec: SH-5, T-012
 const sh5Spellings = (): readonly string[] => {
   const at = REQUIREMENTS.indexOf(SH_5_PAIRS)
-  if (at < 0) throw new Error('the note under table T-012 no longer pairs SH-5 to milestoneGlyph')
+  if (at < 0) throw new Error('the note under table T-012 no longer pairs SH-5 to milestoneShape')
   const paragraph = REQUIREMENTS.slice(at, REQUIREMENTS.indexOf('\n', at))
   return [...paragraph.matchAll(/＝ `([a-zA-Z]+)`/g)].map((one) => one[1] as string)
 }
 const GLYPHS = sh5Spellings()
 
-const CURVED_GLYPHS = ['circle', 'smile', 'cylinder', 'person', 'beerMug'] as const
+const CURVED_GLYPHS = ['circle', 'smilingFace', 'cylinder', 'meetingPeople', 'beerMug'] as const
 const MOVED_GLYPHS = ['triangleUp', 'triangleDown', 'pentagon', 'star'] as const
 const INNER_GLYPHS = GLYPHS.filter((glyph) => layersOf(glyph, 'inner').length > 0)
 const DOT_GLYPHS = GLYPHS.filter((glyph) => layersOf(glyph, 'dot').length > 0)
@@ -428,7 +429,7 @@ const paintOf = (element: Element, name: string): string | null => {
 }
 
 const color = (text: string | null): string => (text ?? '').replace(/\s+/g, '').toLowerCase()
-// WHY: an absent fill paints black in SVG, so only an explicit none leaves a shape unfilled.
+// Why: an absent fill paints black in SVG, so only an explicit none leaves a shape unfilled.
 const isFilled = (element: Element): boolean => color(paintOf(element, 'fill')) !== 'none'
 const isStroked = (element: Element): boolean => {
   const stroke = color(paintOf(element, 'stroke'))
@@ -461,8 +462,8 @@ const elementsOf = (svg: string): readonly Element[] => {
 
 type Part = 'plan' | 'actual' | 'dummies'
 
-// WHY: no spec row names the element that carries a figure or a layer, so the renderer's data-figure
-// WHY: mark (task-<uid>-<part>, on the shape or a group round it) is the only handle, as for CR-588.
+// Why: no spec row names the element that carries a figure or a layer, so the renderer's data-figure
+// Why: mark (task-<uid>-<part>, on the shape or a group round it) is the only handle, as for CR-588.
 const figureOf = (elements: readonly Element[], uid: number, part: Part): readonly Element[] => {
   const mark = new RegExp(`data-figure="task-${uid}-${part}(?:-[^"]*)?"`)
   const found = elements.filter((one) => mark.test(one.attrs) || one.groupAttrs.some((group) => mark.test(group)))
@@ -479,7 +480,7 @@ interface Stage {
   readonly planSide: (uid: number) => number
 }
 
-const stageOf = (glyph: string, fillColor: string | null = null): Stage => {
+const stageOf = (glyph: string, fillColor: Color | null = null): Stage => {
   const tasks = [
     taskOf({
       uid: STARTED_UID,
@@ -491,22 +492,35 @@ const stageOf = (glyph: string, fillColor: string | null = null): Stage => {
     }),
     taskOf({ uid: UNSTARTED_UID, start: day(UNSTARTED_DAY), finish: day(UNSTARTED_DAY), milestone: true }),
   ]
-  const base = scheduleOf({ tasks, shapeKind: 'milestone' }) as unknown as Record<string, unknown>
+  const base = scheduleOf({ tasks }) as unknown as Record<string, unknown>
   const schedule = {
     ...base,
-    taskVisuals: (base['taskVisuals'] as Record<string, unknown>[]).map((one) => ({
+    tasks: (base['tasks'] as Record<string, any>[]).map((one) => ({
       ...one,
-      milestoneGlyph: glyph,
-      fillColor,
+      grs: {
+        ...one['grs'],
+        style: {
+          ...one['grs']?.['style'],
+          milestoneShape: glyph,
+          ...(fillColor === null ? {} : { fill: { color: fillColor, opacityPercent: 100 } }),
+        },
+      },
     })),
-  } as unknown as Schedule
+  } as unknown as ScheduleData
+  const firstTaskGroupId = (schedule.taskGroups ?? [])[0]?.id ?? ''
   const settings = {
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 8 * SETTINGS_CONSTANTS.pxPerDayAt1x,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: firstTaskGroupId,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
   } as unknown as DocumentSettings
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = emptySelection()
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
@@ -543,7 +557,7 @@ interface Place {
   readonly half: number
 }
 
-// see F-044, LF-10
+// Spec: F-044, LF-10
 const mapped = (p: Pt, place: Place): Pt => ({ x: place.center.x + p.x * place.half, y: place.center.y + p.y * place.half })
 
 const planPlace = (stage: Stage): Place => ({
@@ -554,7 +568,7 @@ const actualPlace = (stage: Stage): Place => ({
   center: { x: stage.startX(ACTUAL_DAY), y: stage.planMiddleY(STARTED_UID) },
   half: (stage.planSide(STARTED_UID) / 2) * S_5,
 })
-// see DM-12
+// Spec: DM-12
 const dummyPlace = (stage: Stage): Place => ({
   center: { x: stage.startX(UNSTARTED_DAY), y: stage.planMiddleY(UNSTARTED_UID) },
   half: (stage.planSide(UNSTARTED_UID) / 2) * S_5,
@@ -578,13 +592,13 @@ const carriers = (figure: readonly Element[], p: Pt): readonly Element[] =>
 const isOnABody = (glyph: string, p: Pt): boolean =>
   layersOf(glyph, 'body').some((one) => distanceTo(one.outline, p) <= 1e-6)
 
-// WHY: an arc's end points sit on the body it spans, so the middle of each run is probed as well.
+// Why: an arc's end points sit on the body it spans, so the middle of each run is probed as well.
 const probesOf = (layer: Layer): readonly Pt[] => [
   ...layer.outline.anchors,
   ...layer.outline.runs.map((run) => run[Math.floor(run.length / 2)] as Pt),
 ]
 
-// WHY: a figure's fill and edge are read off the filled element that carries F-044's first body point.
+// Why: a figure's fill and edge are read off the filled element that carries F-044's first body point.
 const bodyOf = (figure: readonly Element[], glyph: string, place: Place): Element => {
   const first = (layersOf(glyph, 'body')[0] as Layer).outline.anchors[0] as Pt
   const found = carriers(figure, mapped(first, place)).find(isFilled)
@@ -592,7 +606,7 @@ const bodyOf = (figure: readonly Element[], glyph: string, place: Place): Elemen
   return found
 }
 
-// see LF-18
+// Spec: LF-18
 const expectedInk = (stage: Stage, part: Part): string => {
   const planBody = bodyOf(figureOf(stage.elements, STARTED_UID, 'plan'), stage.glyph, planPlace(stage))
   return part === 'plan' ? color(paintOf(planBody, 'stroke')) : color(paintOf(planBody, 'fill'))
@@ -680,6 +694,7 @@ describe('LF-10 -- the plan figure: side = the plan height, bounding-box center 
     expect(stageFor('diamond').planSide(STARTED_UID)).toBeCloseTo(H * S_17, 6)
   })
 
+  // Spec: IMPS-1323, FR-079
   it.each(GLYPHS)("LF-10 %s plan: F-044's bounding box at the plan side, centered on (start, the plan middle)", (glyph) => {
     const stage = stageFor(glyph)
     expectFigureAt(figureOf(stage.elements, STARTED_UID, 'plan'), glyph, planPlace(stage), 'plan')
@@ -698,6 +713,7 @@ describe('LF-10 -- the plan figure: side = the plan height, bounding-box center 
 })
 
 describe('LF-10 -- the actual figure: S-5 times the plan, on its own day, the same middle', () => {
+  // Spec: XS-9
   it.each(GLYPHS)('LF-10 %s actual: F-044 at S-5 times the plan side, centered on (actual day, the plan middle)', (glyph) => {
     const stage = stageFor(glyph)
     const figure = figureOf(stage.elements, STARTED_UID, 'actual')
@@ -716,8 +732,8 @@ describe("DM-4 / DM-8 / DM-9 / DM-12 -- the dummy has the actual's figure, on th
 })
 
 describe('LF-18 -- the inner lines are lines over the fill, not holes in it', () => {
-  it('premise: F-044 gives box, floppyDisk, cylinder, smile and beerMug inner lines', () => {
-    expect(INNER_GLYPHS).toEqual(['box', 'floppyDisk', 'cylinder', 'smile', 'beerMug'])
+  it('premise: F-044 gives box, floppyDisk, cylinder, smilingFace and beerMug inner lines', () => {
+    expect(INNER_GLYPHS).toEqual(['box', 'floppyDisk', 'cylinder', 'smilingFace', 'beerMug'])
   })
 
   for (const seen of SEEN) {
@@ -789,7 +805,7 @@ describe('LF-18 -- the color of the inner lines and dots', () => {
           top: place.center.y + unit.top * place.half,
           bottom: place.center.y + unit.bottom * place.half,
         }
-        // WHY: LF-18 does not say one element per dot, so a dot is any sub-path of a filled element.
+        // Why: LF-18 does not say one element per dot, so a dot is any sub-path of a filled element.
         const dots = figure.filter((one) =>
           isFilled(one) &&
           one.outline.runs.some((run) => {
@@ -832,7 +848,7 @@ describe('LF-18 -- the color of the inner lines and dots', () => {
   }
 
   it("LF-18 \"カスタムカラーのタスクでは、そのタスクの予定の塗りの色\" -- a custom fill: the actual's and dummy's box edges take it", () => {
-    const custom = stageOf('box', '#c0504d/')
+    const custom = stageOf('box', { type: 'custom', light: { hexColor: '#c0504d' } })
     const want = color(paintOf(bodyOf(figureOf(custom.elements, STARTED_UID, 'plan'), 'box', planPlace(custom)), 'fill'))
     const themed = stageFor('box')
     const themedFill = color(paintOf(bodyOf(figureOf(themed.elements, STARTED_UID, 'plan'), 'box', planPlace(themed)), 'fill'))
@@ -876,10 +892,10 @@ describe('LF-18 -- the circle, the face, the cylinder, the person and the mug ar
 })
 
 describe('LF-18 "奥から順に描く" -- the head over the torso, the mug over its handle', () => {
-  // WHY: F-044 lists the back body first -- the torso before the head, the handle before the mug.
-  const TWO_BODIES = ['person', 'beerMug'] as const
+  // Why: F-044 lists the back body first -- the torso before the head, the handle before the mug.
+  const TWO_BODIES = ['meetingPeople', 'beerMug'] as const
 
-  it('premise: F-044 gives person and beerMug two bodies each', () => {
+  it('premise: F-044 gives meetingPeople and beerMug two bodies each', () => {
     for (const glyph of TWO_BODIES) expect(layersOf(glyph, 'body')).toHaveLength(2)
   })
 
@@ -927,7 +943,7 @@ describe('HT-1 / GA-15 -- the hit test reads the drawn outline of a moved triang
     return itemAtPointer(stage.geometry, place.center.x, place.center.y + dy * place.half, grabSizesOf())
   }
 
-  // WHY: 0.65 of a half side is inside the redrawn triangle and past the old one's base (0.5).
+  // Why: 0.65 of a half side is inside the redrawn triangle and past the old one's base (0.5).
   it.each([
     ['triangleUp', 0.65],
     ['triangleDown', -0.65],
@@ -937,7 +953,7 @@ describe('HT-1 / GA-15 -- the hit test reads the drawn outline of a moved triang
     expect(hit?.grab).toBe('GA-15')
   })
 
-  // WHY: 0.9 of a half side is where the old apex stood and outside the redrawn figure's band (0.75).
+  // Why: 0.9 of a half side is where the old apex stood and outside the redrawn figure's band (0.75).
   it.each([
     ['triangleUp', -0.9],
     ['triangleDown', 0.9],

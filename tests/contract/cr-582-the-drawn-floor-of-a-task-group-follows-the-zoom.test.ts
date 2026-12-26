@@ -1,28 +1,30 @@
 // CR-582 / CR-689 spec-only cases: a task group's min height is drawn scaled by S-234 / 100, never by zoomY or S-236.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupPlacesAtZoomY } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS, S_236, displayRatioAt } from '../fixtures/display-scale'
 import { specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
-const FR_042_FLOOR = '指定した最小の高さは下限として扱うこと（MUST）。'
-const FR_042_WIDEN = '段数がそれより高い帯を要するときは、指定を超えて広げること（MUST）。'
+const FR_042_FLOOR = '`GRS` は、指定した最小の高さを下限として扱うこと。'
+const FR_042_WIDEN = '段数が指定した最小の高さより高い帯を要するとき、`GRS` は、帯を指定を超えて広げること。'
 const FR_042_HELD_AS_PX =
-  '指定した最小の高さは、表示の倍率（`_assets/tbl-settings.md` の 表 T-202 の `S-234`）が 100 のときの画面の px として持ち、描くときは `FR-039` の 表 T-252 の `DS-13` のとおり、表示の倍率に比例して伸縮させること（MUST）'
-const FR_042_NOT_ZOOM_Y = '⛔ 縦のズーム（同書の 表 T-203 の `S-76`）で縮めてはならない（MUST NOT）'
-const DS_13_MULTIPLY = '`_assets/tbl-settings.md` の 表 T-202 の `S-234` を 100 で割った値を掛ける。'
-const DS_13_NOT_S_236 = '⛔ 縦のズーム（同書の 表 T-203 の `S-76`）と、同書の 表 T-206 の `S-236` を掛けてはならない（MUST NOT）'
-const MH_1_VALUE = '欄の値は、表示の倍率が 100 のときの画面の px の整数とすること（MUST）。'
+  '`GRS` は、指定した最小の高さを、表示の倍率（`_assets/tbl-settings.md` の 表 T-202 の `S-234`）が 100 のときの画面の px として持つこと。'
+const FR_042_NOT_ZOOM_Y = '`GRS` は、最小の高さを縦のズーム（`_assets/tbl-settings.md` の 表 T-203 の `S-76`）で縮めないこと。'
+const DS_13_MULTIPLY = '`GRS` は、`AT-59` に、`_assets/tbl-settings.md` の 表 T-202 の `S-234`（表示の倍率の比）を掛けること。'
+const DS_13_NOT_S_236 = '`GRS` は、`AT-59` に、縦のズーム（同書の 表 T-203 の `S-76`）と、同書の 表 T-206 の `S-236` を掛けないこと'
+const MH_1_VALUE = '`GRS` は、欄の値を、表示の倍率が 100 のときの画面の px の整数とすること。'
 const DS_8_KEEP = '保存する倍率を書き換えず、描く縦の寸法に両方を掛ける'
 
 describe('CR-582 -- the manuscript these cases are driven by', () => {
@@ -30,6 +32,7 @@ describe('CR-582 -- the manuscript these cases are driven by', () => {
     ['FR-042 (MUST) -- a lower bound', FR_042_FLOOR],
     ['FR-042 (MUST) -- widened past it', FR_042_WIDEN],
     ['FR-042 (MUST) -- held as screen px, drawn scaled', FR_042_HELD_AS_PX],
+    ['FR-042 (MUST) -- held as screen px, drawn scaled', '`GRS` は、最小の高さを描くとき、`FR-039` の 表 T-252 の `DS-13` のとおり、表示の倍率に比例して伸縮させること。'],
     ['FR-042 (MUST NOT) -- never shrunk by the vertical zoom', FR_042_NOT_ZOOM_Y],
     ['T-338 MH-1 (MUST) -- the value', MH_1_VALUE],
     ['T-252 DS-8', DS_8_KEEP],
@@ -52,7 +55,7 @@ interface SettingRow {
 }
 
 const SETTING_ROWS: readonly SettingRow[] = (
-  JSON.parse(readFileSync(join(SPEC, '_source', 'settings.json'), 'utf8')) as { blocks: { rows?: SettingRow[] }[] }
+  JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'), 'utf8')) as { blocks: { rows?: SettingRow[] }[] }
 ).blocks.flatMap((block) => block.rows ?? [])
 
 function setting(id: string): number {
@@ -64,46 +67,32 @@ function setting(id: string): number {
 const S_53 = setting('S-53')
 const S_76_DEFAULT = setting('S-76')
 
-// see DS-13
-// WHY: S-234 / 100 is the drawn ratio of FR-039 without its S-236.
+// Spec: DS-13
 const scaleOf = (displayScale: number): number => displayRatioAt(displayScale) / S_236
 
-// see DS-13
+// Spec: DS-13
 const drawnFloor = (minHeight: number, displayScale: number): number => minHeight * scaleOf(displayScale)
 
-// WHY: the zooms are S-53 notches around S-76's default, the steps FR-016 moves zoomY by.
+// Why: the zooms are S-53 notches around S-76's default, the steps FR-016 moves zoomY by.
 const ZOOMS: readonly number[] = [-2, -1, 0, 1, 2].map((notch) => S_76_DEFAULT * S_53 ** notch)
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const FLOORED = 'aaaaaaaa-0000-4000-8000-000000000001'
 const OTHER = 'aaaaaaaa-0000-4000-8000-000000000002'
 
-function taskOf(uid: number): Record<string, unknown> {
+function taskOf(uid: number, taskGroupId: string): Record<string, unknown> {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
+    siblingIndex: uid - 1,
     name: `Task${uid}`,
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }
 }
 
@@ -111,40 +100,32 @@ function documentText(minHeight: number | null): string {
   const rows = [FLOORED, OTHER]
   return JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: rows.map((_one, index) => taskOf(index + 1)),
-      resources: [],
-      assignments: [],
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(TEMPLATE.scheduleData.project)),
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: rows.map((id, index) => taskOf(index + 1, id)),
       taskGroups: rows.map((id, index) => ({
         id,
-        parentId: null,
         name: `Row${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: id === FLOORED ? minHeight : null,
+        siblingIndex: index,
+        showMode: 'automatic',
+        ...(id === FLOORED && minHeight !== null ? { minHeightPx: minHeight } : {}),
       })),
-      taskGroupMembers: rows.map((id, index) => ({ taskUid: index + 1, taskGroupId: id })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: '2026-04-01',
-      scrollTaskGroupId: FLOORED,
-      scrollTaskGroupFraction: 0,
-      levelZeroTreeState: 'auto',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: FLOORED,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   })
 }
 
@@ -156,18 +137,18 @@ function documentOf(minHeight: number | null): Document {
 
 const ENV: ScreenEnvironment = { width: 1400, height: 4000, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-// see LF-2, LF-3, MH-3
-// WHY: the band height of the task group, without taskGroupGap.
+// Spec: LF-2, LF-3, MH-3
+// Why: the band height of the task group, without taskGroupGap.
 function bandOf(document: Document, displayScale: number, zoomY: number, taskGroupId = FLOORED): number {
-  const settings = { ...document.documentSettings, displayScale } as Document['documentSettings']
-  const taskGroups = taskGroupPlacesAtZoomY(document.schedule, settings, regionsFromScreen(ENV, settings), zoomY)
+  const settings = { ...document.documentSettings, displayScaleRatio: displayScale } as DocumentSettings
+  const taskGroups = taskGroupPlacesAtZoomY(document.scheduleData, settings, regionsFromScreen(ENV, settings, 0), zoomY)
   const found = taskGroups.find((one) => one.taskGroupId === taskGroupId)
   if (found === undefined) throw new Error(`task group ${taskGroupId} is not placed at scale ${displayScale}, zoomY ${zoomY}`)
   return found.height
 }
 
 const EMPTY = documentOf(null)
-// WHY: the band the content alone asks for: packed lanes, empty lane and task-group-name floor.
+// Why: the band the content alone asks for: packed lanes, empty lane and task-group-name floor.
 const contentBand = (displayScale: number, zoomY: number): number => bandOf(EMPTY, displayScale, zoomY)
 
 const GRID = DISPLAY_SCALE_STEPS.flatMap((scale) => ZOOMS.map((zoomY) => [scale, zoomY] as const))
@@ -178,12 +159,14 @@ describe('T-252 DS-13 -- the drawn floor is minHeight x (S-234 / 100), whatever 
     expect(DISPLAY_SCALE_STEPS).toContain(DEFAULT_DISPLAY_SCALE)
   })
 
+  // Spec: IMPS-186
   it(`FR-042 "${FR_042_HELD_AS_PX}" -- at display scale ${DEFAULT_DISPLAY_SCALE} and zoomY ${S_76_DEFAULT} the band is the typed px exactly`, () => {
     const content = contentBand(DEFAULT_DISPLAY_SCALE, S_76_DEFAULT)
     const typed = Math.ceil(content) * 2
     expect(bandOf(documentOf(typed), DEFAULT_DISPLAY_SCALE, S_76_DEFAULT), MH_1_VALUE).toBeCloseTo(typed, 9)
   })
 
+  // Spec: IMPS-1322, IMPS-172, IMPS-187
   it.each(GRID)(
     `"${DS_13_MULTIPLY}" "${DS_13_NOT_S_236}" -- a floor above the content, display scale %d, zoomY %d`,
     (displayScale, zoomY) => {
@@ -201,6 +184,7 @@ describe('T-252 DS-13 -- the drawn floor is minHeight x (S-234 / 100), whatever 
     },
   )
 
+  // Spec: IMPS-173, IMPS-174
   it.each(GRID)(`FR-042 "${FR_042_FLOOR}" "${FR_042_WIDEN}" -- a floor below the content, display scale %d, zoomY %d`, (displayScale, zoomY) => {
     const content = contentBand(displayScale, zoomY)
     const typed = Math.max(1, Math.floor(content / (2 * scaleOf(displayScale))))
@@ -218,6 +202,7 @@ describe('T-252 DS-13 -- the drawn floor is minHeight x (S-234 / 100), whatever 
     )
   })
 
+  // Spec: IMPS-188
   it(`FR-042 "${FR_042_NOT_ZOOM_Y}" -- a tall floored task group keeps its typed band at every notch the zoom goes down`, () => {
     const content = contentBand(DEFAULT_DISPLAY_SCALE, ZOOMS[ZOOMS.length - 1]!)
     const typed = Math.ceil(content) * 4
@@ -239,10 +224,10 @@ describe('FR-042 -- the stored value is the typed px, whatever the zoom', () => 
     const again = documentFromJson(text)
     expect(again.ok).toBe(true)
     if (!again.ok) return
-    const group = again.document.schedule.taskGroups.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
+    const group = again.document.scheduleData.taskGroups?.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
     expect(group['minHeightPx']).toBe(typed)
-    const written = (JSON.parse(text) as { schedule: { taskGroups: Record<string, unknown>[] } }).schedule.taskGroups
-    expect(written.every((one) => Object.hasOwn(one, 'minHeightPx'))).toBe(true)
+    const written = (JSON.parse(text) as { scheduleData: { taskGroups: Record<string, unknown>[] } }).scheduleData.taskGroups
+    expect(written.filter((one) => Object.hasOwn(one, 'minHeightPx')).map((one) => one['id'])).toEqual([FLOORED])
     expect(written.filter((one) => Object.hasOwn(one, 'height'))).toEqual([])
   })
 
@@ -250,7 +235,7 @@ describe('FR-042 -- the stored value is the typed px, whatever the zoom', () => 
     const typed = Math.ceil(contentBand(DEFAULT_DISPLAY_SCALE, S_76_DEFAULT)) * 2
     const document = documentOf(typed)
     for (const [displayScale, zoomY] of GRID) bandOf(document, displayScale, zoomY)
-    const group = document.schedule.taskGroups.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
+    const group = document.scheduleData.taskGroups?.find((one) => one.id === FLOORED) as unknown as Record<string, unknown>
     expect(group['minHeightPx']).toBe(typed)
   })
 })

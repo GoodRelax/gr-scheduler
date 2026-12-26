@@ -34,8 +34,23 @@ const bVal = await import(`${B}/use-case/validate-imported-document/validate-imp
 const bEdit = await import(`${B}/use-case/edit-document/edit-document.ts`)
 const bWbs = await import(`${B}/use-case/exchange-with-wbs-master/exchange-with-wbs-master.ts`)
 const conv = await import(`${BETA_ROOT}/tools/grs-json-converter/alpha-to-beta.mjs`)
+const step2 = await import(`${BETA_ROOT}/tools/grs-json-converter/early-beta-to-semver.mjs`)
 const manifest = JSON.parse(readFileSync(`${B}/framework/single-html-shell/startup-template-manifest.json`, 'utf8'))
-const V = manifest.schemaVersion
+const V: string = manifest.grsJsonVersion
+// CR-906: the converter chains JCS-1 (alpha -> early beta, whose version is the one ledger row in the UTC instant
+// form, JCV-2) and JCS-2 (early beta -> GRS JSON 1.0.0, the first ledger row in the semver form, JCV-3). The beta
+// GRS opens the JCS-2 output as it stands.
+const INSTANT_FORM = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+const SEMVER_FORM = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+const ledger = JSON.parse(readFileSync(`${BETA_ROOT}/docs/spec/_source/grs-json-changes.json`, 'utf8'))
+const instantRows = ledger.changes.filter((one: any) => INSTANT_FORM.test(String(one.grsJsonVersion)))
+const semverRow = ledger.changes.find((one: any) => SEMVER_FORM.test(String(one.grsJsonVersion)))
+if (instantRows.length !== 1 || semverRow === undefined) {
+  console.error(`the ledger needs exactly one row whose grsJsonVersion is a UTC instant and one in the semver form (JCR-3); found ${instantRows.length} and ${semverRow === undefined ? 0 : 'some'}`)
+  process.exit(2)
+}
+const CONVERSION_VERSION: string = instantRows[0].grsJsonVersion
+const SEMVER_VERSION: string = semverRow.grsJsonVersion
 
 export function alphaOpens(text: string): { ok: boolean; why?: string } {
   try { return alphaOpensInner(text) } catch (e: any) { return { ok: false, why: 'alpha threw ' + e?.message } }
@@ -114,10 +129,12 @@ function check(label: string, doc: any) {
   if (!alphaOpens(text).ok) return
   alphaOk++
   let r: any
-  try { r = conv.convertAlphaToBeta(doc, V) } catch (e: any) { record('THROW ' + String(e?.message).slice(0, 80), label); return }
+  try { r = conv.convertAlphaToBeta(doc, CONVERSION_VERSION) } catch (e: any) { record('THROW ' + String(e?.message).slice(0, 80), label); return }
   if (!r.ok) { record('REFUSED ' + r.reason + ' ' + String(r.message).replace(/\d+/g, 'N').slice(0, 90), label); return }
+  const done = step2.convertEarlyBetaToSemver(r.beta, CONVERSION_VERSION, SEMVER_VERSION)
+  if (!done.ok) { record('JCS-2 REFUSED ' + String(done.message).slice(0, 90), label); return }
   let b: any
-  try { b = betaOpens(JSON.stringify(r.beta)) } catch (e: any) { record('BETA THREW ' + String(e?.message).replace(/\d+/g, 'N').slice(0, 80), label); return }
+  try { b = betaOpens(JSON.stringify(done.doc)) } catch (e: any) { record('BETA THREW ' + String(e?.message).replace(/\d+/g, 'N').slice(0, 80), label); return }
   if (!b.ok) for (const rule of new Set(b.rules)) record(rule, `${label} :: ${b.why}`)
 }
 for (const c of corpus) check(`${c.name} as is`, c.doc)

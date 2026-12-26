@@ -17,7 +17,7 @@ const day = (text: string) => {
   return found
 }
 
-const WORKED_CALENDAR = workingCalendarOf(WORKED().schedule)
+const WORKED_CALENDAR = workingCalendarOf(WORKED().scheduleData)
 const shiftOf = (current: string, next: string) => workingDayShiftOf(WORKED_CALENDAR, day(current), day(next))
 const planOf = (start: string | null, milestone = false): Task => ({ start, milestone }) as unknown as Task
 
@@ -30,6 +30,7 @@ const WH_4_SAME_RANK = '順位 k の日付は、新しい起点を順位 0 と�
 const WH_5_PREVIOUS = 'もともと非稼働日にある日付は、その前の稼働日の順位で `WH-4` に従って移す'
 const FR_159_KEEPS_RANK = '開始から何稼働日目かを保って一斉に移すこと'
 
+// Spec: FR-159, T-379, WH-1
 describe('FR-159 / T-379 -- the manuscript still says what these cases press', () => {
   it.each([
     ['WH-1', WH_1_EARLIEST],
@@ -48,6 +49,7 @@ describe('FR-159 / T-379 -- the manuscript still says what these cases press', (
   })
 })
 
+// Spec: WH-1
 describe('WH-1 -- the current start is the earliest readable Task.start', () => {
   it('milestones and parent tasks count; the earliest of them wins', () => {
     const tasks = [planOf('2028-04-10T08:00:00'), planOf('2028-04-06T17:00:00', true), planOf('2028-04-07T08:00:00')]
@@ -69,12 +71,13 @@ describe('WH-1 -- the current start is the earliest readable Task.start', () => 
       tasks: [{ uid: 1, start: '2028-04-04T08:00:00', finish: '2028-04-07T17:00:00', actualStart: '2028-03-01T08:00:00' }],
       startDate: '2028-03-02T08:00:00',
       baselines: [{ uid: 1, start: '2028-03-03T08:00:00', finish: '2028-03-07T17:00:00' }],
-      highlights: [{ id: 'early', start: '2028-03-06T00:00:00', end: '2028-03-06T23:59:00' }],
+      highlights: [{ id: '75700000-0000-4000-8000-0000000000e1', start: '2028-03-06T00:00:00', end: '2028-03-06T23:59:00' }],
     })
-    expect(earliestPlanStartDayOf(document.schedule.tasks)).toEqual(day('2028-04-04'))
+    expect(earliestPlanStartDayOf(document.scheduleData.tasks ?? [])).toEqual(day('2028-04-04'))
   })
 })
 
+// Spec: WH-2, WH-3, WH-4, WH-5, T-379
 describe('WH-2 / WH-3 / WH-4 / WH-5 -- the worked example below table T-379', () => {
   const SHIFT = shiftOf('2028-04-04', '2029-03-05')
 
@@ -82,7 +85,7 @@ describe('WH-2 / WH-3 / WH-4 / WH-5 -- the worked example below table T-379', ()
     expect(SHIFT.fromZero).toEqual(day('2028-04-04'))
     expect(SHIFT.toZero).toEqual(day('2029-03-05'))
     expect(SHIFT.isNewStartNonWorking).toBe(false)
-    // WHY: Monday to Friday from Tuesday 2028-04-04 up to (not including) Monday 2029-03-05 are 239 working days.
+    // Why: Monday to Friday from Tuesday 2028-04-04 up to (not including) Monday 2029-03-05 are 239 working days.
     expect(SHIFT.workingDays).toBe(239)
   })
 
@@ -124,6 +127,7 @@ describe('WH-2 / WH-3 / WH-4 / WH-5 -- the worked example below table T-379', ()
   })
 })
 
+// Spec: WH-2
 describe(`WH-2 -- ${WH_2_PREVIOUS}`, () => {
   it('a typed Sunday 2029-03-04 starts the schedule on Friday 2029-03-02', () => {
     const shift = shiftOf('2028-04-04', '2029-03-04')
@@ -140,6 +144,7 @@ describe(`WH-2 -- ${WH_2_PREVIOUS}`, () => {
   })
 })
 
+// Spec: WH-3, WH-9
 describe(`WH-3 -- ${WH_3_RANK}`, () => {
   it('a current start on a Saturday counts from the Friday before it', () => {
     const shift = shiftOf('2028-04-08', '2029-03-05')
@@ -163,14 +168,15 @@ describe(`WH-3 -- ${WH_3_RANK}`, () => {
   })
 })
 
+// Spec: FR-054, WH-3
 describe('FR-054 / WH-3 -- the one calendar of the document; a recurring exception day is not counted', () => {
   it('a yearly exception (recurrenceKind 2) on the destination is not a holiday for the count', () => {
     const recurring = documentOf({
       tasks: [{ uid: 1, start: '2028-04-04T08:00:00', finish: '2028-04-07T17:00:00' }],
       exceptions: [{ ...HOLIDAY_2029_03_20, recurrenceKind: 2 }],
     })
-    const shift = workingDayShiftOf(workingCalendarOf(recurring.schedule), day('2028-04-04'), day('2029-03-05'))
-    // WHY: rank 11 is 2029-03-20 itself when the recurring row is passed over, and 2029-03-21 when it were counted.
+    const shift = workingDayShiftOf(workingCalendarOf(recurring.scheduleData), day('2028-04-04'), day('2029-03-05'))
+    // Why: rank 11 is 2029-03-20 itself when the recurring row is passed over, and 2029-03-21 when it were counted.
     expect(shift.moveDay(day('2028-04-19')).day).toEqual(day('2029-03-20'))
   })
 })

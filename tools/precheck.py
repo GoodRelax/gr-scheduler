@@ -30,6 +30,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import spec_files  # noqa: E402
 
 REL_REQUIREMENTS = 'docs/spec/01-04-requirements.md'
 
@@ -75,7 +77,9 @@ def path_of(relative):
 def changed_files():
     """What git reports as changed, tracked and untracked alike."""
     out = subprocess.run(
-        ['git', 'status', '--porcelain'],
+        # Why: `-uall` names each untracked file, so an ignored file beside one
+        # (dist-relay/grs-relay.mjs beside the untracked grs-relay.mcpb) is not walked in.
+        ['git', 'status', '--porcelain', '--untracked-files=all'],
         cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace',
     ).stdout
     found = []
@@ -135,10 +139,26 @@ def unpushed_files():
     return sorted(set(names))
 
 
+def as_documents(names):
+    """NAMES with each part file of a split document replaced by the document's old path."""
+    owner = {}
+    for document in spec_files.document_names():
+        for part in spec_files.part_files(document):
+            owner['docs/spec/' + part] = 'docs/spec/' + document
+    out = []
+    for name in names:
+        name = owner.get(name.replace(os.sep, '/'), name)
+        if name not in out:
+            out.append(name)
+    return out
+
+
 def read_lines(relative):
     try:
+        if os.path.dirname(relative) == 'docs/spec' and spec_files.is_split_document(relative):
+            return spec_files.read_document(relative).split('\n')
         return io.open(path_of(relative), encoding='utf-8').read().split('\n')
-    except (OSError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError, ValueError):
         return None
 
 
@@ -207,6 +227,25 @@ def trap_absolute_path(relative, lines):
 # system at run time instead, so this check works on any machine and names
 # nobody. ⚠️ Under three characters it is not distinctive enough to search for.
 ACCOUNT = getpass.getuser()
+# Why: the name counts only where it stands whole -- a folder or file name
+# between path separators, or a word of prose, code or Japanese text. Only a
+# ASCII letter, a digit, a hyphen or an underscore joins it to the next word (a
+# file slug, an identifier, a longer word like malice). A colon joins it only
+# as a prefix (a CSS selector like :x) or when a word follows at once (x:y); a
+# colon after the name and then a space or the line end (x: said) leaves it
+# whole. Any other neighbour -- a space, punctuation, a kana or a kanji --
+# leaves it whole. The rule is the one tools/gate/test-record.mjs
+# holdsAccountName uses (check 95).
+NAME_JOINER = r'A-Za-z0-9_\-'
+# Why: an account that every machine of its kind runs as names no person. In
+# the cloud the account is `root`, an English word the code itself spells as a
+# whole word (a `root` parameter, the `/root/` home in a path pattern), so
+# searching for it would only ever find the code, never a leak.
+SHARED_ACCOUNTS = ('root',)
+ACCOUNT_WHOLE = (
+    None if len(ACCOUNT) < 3 or ACCOUNT in SHARED_ACCOUNTS
+    else re.compile('(?<![%s:])%s(?![%s])(?!:[%s])' % (
+        NAME_JOINER, re.escape(ACCOUNT), NAME_JOINER, NAME_JOINER)))
 EMAIL = re.compile(r'''[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}''')
 EMAIL_FINE = ('noreply', 'example.com', 'example.org', '@example', 'localhost')
 # High-signal prefixes only. A gate that guesses at "password" in prose gets
@@ -222,7 +261,7 @@ def trap_personal_information(relative, lines):
         return []
     found = []
     for number, line in enumerate(lines, start=1):
-        if len(ACCOUNT) >= 3 and ACCOUNT in line:
+        if ACCOUNT_WHOLE is not None and ACCOUNT_WHOLE.search(line):
             found.append(
                 '%s:%d  the account name of the machine this ran on -- the '
                 'repository is public, so take it out' % (relative, number))
@@ -248,6 +287,27 @@ def trap_backticked_ids(relative, lines):
             found.append(
                 '%s:%d  `%s` in backticks reads as a specification row id and '
                 'check 7 will refuse it -- write it bare' % (relative, number, hit))
+    return found
+
+
+# ------------------------------------------------------------ trap 1b
+# An open-question mark of the NDD review standard (R3, appendix A.3) names an
+# OPQ row of the specification. A mark spelled with a PND id mixes the new form
+# with the old ledger, and checks 25 and 55 would refuse it only after the edit
+# (study 82, stage B2, 2026-11-24).
+OPEN_QUESTION_WITH_PND = re.compile(
+    r'(?:\b(?:Unimplemented|Provisional):\s*|\((?:provisional|undecided):\s*|'
+    r'（(?:仮|未決):\s*)(PND-\d+)')
+
+
+def trap_open_question_with_pnd(relative, lines):
+    found = []
+    for number, line in enumerate(lines, start=1):
+        for hit in OPEN_QUESTION_WITH_PND.findall(line):
+            found.append(
+                '%s:%d  an open-question mark names %s -- the mark names an '
+                'OPQ-n row of the specification (appendix A.3); PND is the old '
+                'ledger' % (relative, number, hit))
     return found
 
 
@@ -319,21 +379,24 @@ def trap_generated_edit(relative, lines, dirty=()):
 
 
 # ---------------------------------------------------------------- trap 4
-# ⛔ The one nothing else catches. Table T-054 pairs each challenge with the
-# goal it serves; a change request that names both may still pair them wrong.
+# ⛔ The one nothing else catches. Each goal of section 1.6 names the challenge
+# of table T-054 it serves in its PARENT field (ANMS v0.36: the child holds the
+# parent's ID; JDG-3885 removed the goals column from table T-054). A change
+# request that names both may still pair them wrong.
 #
 # ⚠️ ONLY THE ONE PHRASE THAT CLAIMS A PAIRING. A change request may also
 # ENUMERATE every CH- and GL- of table T-054 while arguing that none of them
 # applies, and it may QUOTE a pairing it is correcting -- neither is a claim.
 # Matching mere nearness reported ten such lines and every one was noise, so
 # the guard is the sentence the answer is actually written in.
-CHALLENGE_ROW = re.compile(r'^\|\s*(CH-\d+)\s*\|(.*)\|([^|]*)\|\s*$')
-GOAL_ID = re.compile(r'GL-\d+')
+GOAL_UID = re.compile(r'^\*\*UID\*\*: (GL-\d+)\s*$')
+GOAL_PARENT = re.compile(r'^\*\*PARENT\*\*: (.*)$')
+CHALLENGE_ID = re.compile(r'CH-\d+')
 CLAIMED_PAIR = re.compile(r'`(CH-\d+)`[^`]{0,12}?受ける目標は[^`]{0,8}?`(GL-\d+)`')
 
 
 def challenge_goals():
-    """Which goals each challenge of table T-054 receives.
+    """Which goals each challenge of table T-054 receives, read from the goals.
 
     ⚠️ A challenge may receive MORE THAN ONE -- CH-2 receives two -- so the
     answer is a set and a change request naming either one of them is right.
@@ -342,13 +405,17 @@ def challenge_goals():
     if lines is None:
         return {}
     goals = {}
+    goal = None
     for line in lines:
-        m = CHALLENGE_ROW.match(line)
-        if m is None:
+        m = GOAL_UID.match(line)
+        if m is not None:
+            goal = m.group(1)
             continue
-        named = set(GOAL_ID.findall(m.group(3)))
-        if named:
-            goals[m.group(1)] = named
+        m = GOAL_PARENT.match(line)
+        if m is not None and goal is not None:
+            for challenge in CHALLENGE_ID.findall(m.group(1)):
+                goals.setdefault(challenge, set()).add(goal)
+            goal = None
     return goals
 
 
@@ -368,6 +435,7 @@ def trap_challenge_pairing(relative, lines, goals):
 
 TRAPS = (
     ('backticked change-request or pending-decision id in docs/spec', trap_backticked_ids),
+    ('an open-question mark that names a PND id', trap_open_question_with_pnd),
     ('two blank lines in a row', trap_double_blank),
     ('a generated artifact edited by hand', trap_generated_edit),
     ('an absolute path, which names one machine', trap_absolute_path),
@@ -383,6 +451,8 @@ def main():
         files = unpushed_files()
     else:
         files = changed_files()
+    # Why: a split document is read and reported whole, under its old path.
+    files = as_documents(files)
     goals = challenge_goals()
     found = []
     looked = 0

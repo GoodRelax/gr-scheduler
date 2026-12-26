@@ -1,6 +1,6 @@
 // W3 spec-only tester 5: table T-270 -- a press and a drag are told apart by S-208 on either axis.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -11,11 +11,11 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see T-270
+// Spec: T-270
 const T_270_ONE_DISTANCE =
-  '⭐ 押して離す（動かさない）と引くを分ける距離は、本表のすべての行で `_assets/tbl-settings.md` の 表 T-206 の `S-208` とすること（MUST）'
+  '`GRS` は、押して離す（動かさない）と引くを分ける距離を、表 T-270 のすべての行で `_assets/tbl-settings.md` の 表 T-206 の `S-208` にすること'
 const T_270_EITHER_AXIS = '押した点から横か縦のどちらかへ `S-208` を超えて離せば引く、どちらも超えなければ押して離すである。'
 
 /** @purity pure */
@@ -29,7 +29,7 @@ function settingPx(id: string): number {
 const S_208 = settingPx('S-208')
 const AT = { x: 400, y: 300 }
 
-// WHY: the predicate reads only where the press began; the other members of a press are not this clause's.
+// Why: the predicate reads only where the press began; the other members of a press are not this clause's.
 const PRESS = {
   at: { kind: 'pointer', phase: 'down', button: 'primary', x: AT.x, y: AT.y, modifiers: {}, clickCount: 1 },
   hit: null,
@@ -48,6 +48,7 @@ describe('W3-T5 -- the manuscript these cases are driven by', () => {
 })
 
 describe(`T-270 "${T_270_ONE_DISTANCE}"`, () => {
+  // Spec: IMPS-1657
   it.each([
     ['still', 0, 0, false],
     ['exactly S-208 to the right', S_208, 0, false],

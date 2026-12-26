@@ -1,13 +1,13 @@
 // CR-717, DFC-2161: the drawing and the hit test read one rule for whether a dependency line sits in the pinned band (FR-098, T-303 EL-4, EL-19, PI-6).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { dependencyLinkParts, linkKeyOf } from '../../src/adapter/svg-renderer/schedule-task-figures'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   answersAtPointer,
@@ -20,38 +20,43 @@ import { drawnSettingsOf, regionsFromScreen } from '../../src/entity/layout-engi
 import { SCREEN, day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 
 const ONE_RULE =
-  '⭐ 依存線が帯の中に在るかの判じは 1 つとし、描く側と当たり判定（表 T-023d）が同じ判じを読むこと（MUST）'
-const REQUIREMENTS = readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
+  '`GRS` は、依存線が帯の中に在るかの判じを 1 つとし、描く側と当たり判定（表 T-023d）に同じ判じを読ませること'
+const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
 
 const PINNED_UID = 1
 const FAR_UID = 2
 const PINNED_GROUP = 'gp'
 const SCROLLING_GROUP = 'gs'
 
-// WHY: the successor starts a year to the right, so only the predecessor's end is seen and the line is drawn as EL-4.
+// Why: the successor starts a year to the right, so only the predecessor's end is seen and the line is drawn as EL-4.
 const TASKS = [
-  taskOf({ uid: PINNED_UID, name: 'pinned', start: day(2), finish: day(6) }),
+  taskOf({ uid: PINNED_UID, name: 'pinned', start: day(2), finish: day(6), grs: { taskGroupId: PINNED_GROUP } }),
   taskOf({
     uid: FAR_UID,
     name: 'far',
     start: '2027-03-02T00:00:00',
     finish: '2027-03-06T00:00:00',
-    dependencies: [{ predecessorUid: PINNED_UID, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }],
+    predecessorLinks: [{ predecessorUid: PINNED_UID, type: 1 }],
+    grs: { taskGroupId: SCROLLING_GROUP },
   }),
 ]
 
-const GROUP_OF: Readonly<Record<number, string>> = { [PINNED_UID]: PINNED_GROUP, [FAR_UID]: SCROLLING_GROUP }
-
 const group = (id: string, order: number): unknown => ({
   id,
-  parentId: null,
   name: id,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto',
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  showMode: 'automatic',
 })
+
+const nestedDefaults = (): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const [head, tail] = key.split('.') as [string, string | undefined]
+    if (tail === undefined) out[head] = value
+    else out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [tail]: value }
+  }
+  return out
+}
 
 interface Pt {
   readonly x: number
@@ -63,21 +68,21 @@ const build = () => {
   const schedule = {
     ...base,
     taskGroups: [group(PINNED_GROUP, 0), group(SCROLLING_GROUP, 1)],
-    taskGroupMembers: TASKS.map((one) => {
-      const uid = (one as unknown as { uid: number }).uid
-      return { taskUid: uid, taskGroupId: GROUP_OF[uid] }
-    }),
-  } as unknown as Schedule
+  } as unknown as ScheduleData
   const settings = {
-    ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    ...nestedDefaults(),
+    dayWidthPx: 8 * (SETTINGS_DEFAULTS['dayWidthPx'] as number),
+    taskPlacementDirection: 'topToBottom',
     pinnedTaskGroupIds: [PINNED_GROUP],
-    scrollTaskGroupId: SCROLLING_GROUP,
-    scrollTaskGroupFraction: 0,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: SCROLLING_GROUP,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
   } as unknown as Parameters<typeof layoutFromSchedule>[1]
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return { settings, geometry }
@@ -88,7 +93,7 @@ const LINE = SCENE.geometry.dependencies[0]
 const BAND = SCENE.geometry.pinnedBand
 const LANDED = { predecessorUid: PINNED_UID, successorUid: FAR_UID }
 
-// WHY: one line, so the layer it went to is the one list that is not empty.
+// Why: one line, so the layer it went to is the one list that is not empty.
 const drawnInBand = (isLanding: boolean): boolean => {
   const parts = dependencyLinkParts({
     geometry: SCENE.geometry,
@@ -101,7 +106,7 @@ const drawnInBand = (isLanding: boolean): boolean => {
     dependencyHaloMaskId: 'halo',
     width: SCREEN.width,
     height: SCREEN.height,
-    skipsOffScreen: false,
+    isOffScreenSkipped: false,
     drawnFrom: 0,
     drawnTo: 0,
     drawnLeftOf: 0,
@@ -117,7 +122,7 @@ const answersAt = (at: Pt, isLanding: boolean): boolean => {
   return hit !== null && hit.item.kind === 'dependency' && hit.item.successorUid === FAR_UID
 }
 
-// WHY: points along the drawn short line that lie above the band's foot and are not on the predecessor's bar.
+// Why: points along the drawn short line that lie above the band's foot and are not on the predecessor's bar.
 const pointsInTheBand = (): readonly Pt[] => {
   if (LINE === undefined || BAND === undefined) return []
   const out: Pt[] = []
@@ -150,11 +155,13 @@ describe('CR-717 / DFC-2161: one band rule for the drawing and the hit test (FR-
     for (const at of pointsInTheBand()) expect(answersAt(at, false)).toBe(true)
   })
 
+  // Spec: IMPS-786
   it('EL-19 / FR-098 the landed line is drawn below the band, and does not answer in it (DFC-2161)', () => {
     expect(drawnInBand(true)).toBe(false)
     for (const at of pointsInTheBand()) expect(answersAt(at, true)).toBe(false)
   })
 
+  // Spec: IMPS-787
   it('FR-098 / PI-6 at every point in the band, the hit test answers exactly where the drawing puts the line in the band', () => {
     for (const isLanding of [false, true]) {
       const inBand = drawnInBand(isLanding)

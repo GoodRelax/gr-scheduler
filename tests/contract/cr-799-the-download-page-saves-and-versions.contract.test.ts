@@ -8,13 +8,13 @@ import { describe, expect, it } from 'vitest'
 
 const PAGE = readFileSync(join(process.cwd(), 'docs', 'download', 'index.html'), 'utf8').replace(/\r\n/g, '\n')
 
-// WHY: the page holds the English block first and the Japanese block after it; each block opens with a data-lang container.
+// Why: the page holds the English block first and the Japanese block after it; each block opens with a data-lang container.
 const JA_START = PAGE.indexOf('<div data-lang="ja"')
 const EN_START = PAGE.indexOf('<div data-lang="en"')
 const EN_BLOCK = PAGE.slice(EN_START, JA_START)
 const JA_BLOCK = PAGE.slice(JA_START)
 
-// WHY: the drive letter and the folder are written in pieces so no absolute-path literal stands in the test.
+// Why: the drive letter and the folder are written in pieces so no absolute-path literal stands in the test.
 const USERS_DIR = `${'C'}:\\Users\\`
 const NAME_ESCAPED = '&lt;name&gt;'
 const OWN_DOCUMENTS = `${USERS_DIR}${NAME_ESCAPED}\\Documents\\GRS`
@@ -25,11 +25,21 @@ const BLOCKS: readonly (readonly [string, string, string])[] = [
   ['ja', JA_BLOCK, 'id="ai-ja"'],
 ]
 
+// Why: as check 95 (test-record.mjs) does, a name counts only where it stands whole, never inside a word like :x or malice.
+const NAME_JOINER = String.raw`A-Za-z0-9_\-`
+
+function holdsName(text: string, accountName: string): boolean {
+  if (accountName.length < 3) return false
+  const name = accountName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![${NAME_JOINER}:])${name}(?![${NAME_JOINER}])(?!:[${NAME_JOINER}])`, 'iu').test(text)
+}
+
 function afterHeading(block: string, heading: string): string {
   const at = block.indexOf(heading)
   return at < 0 ? '' : block.slice(at)
 }
 
+// Spec: AG-12, FR-150
 describe('CR-799 the page has an English block and a Japanese block, each with its heading', () => {
   it.each(BLOCKS)('the %s block exists and holds its heading', (_name, block, heading) => {
     expect(block.length).toBeGreaterThan(0)
@@ -112,12 +122,45 @@ describe('CR-799 the page holds no real user name', () => {
   })
 
   it('the names of this repository owner do not appear anywhere in the page', () => {
-    expect(PAGE.toLowerCase()).not.toContain(userInfo().username.toLowerCase())
+    expect(holdsName(PAGE, userInfo().username)).toBe(false)
     expect(PAGE).not.toMatch(/\/Users\/[A-Za-z]/)
     expect(PAGE).not.toMatch(/\\Users\\(?!&lt;name&gt;)/)
   })
 
   it('the page writes the placeholder for a name as the escaped text, never a raw <name> tag', () => {
     expect(PAGE).not.toMatch(/<name>/)
+  })
+})
+
+describe('CR-799 the owner-name check finds a name that stands whole and passes one inside a longer word', () => {
+  const FAKE = 'someaccount'
+  const LEAKS: readonly (readonly [string, string])[] = [
+    ['a folder of a Windows path', `<code>${USERS_DIR}${FAKE}\\Documents\\GRS</code>`],
+    ['a folder of a POSIX path', `<code>${['', 'home', FAKE, 'GRS'].join('/')}</code>`],
+    ['a word of prose', `<p>Saved by ${FAKE}.</p>`],
+    ['a word in another letter case', `<p>${FAKE.toUpperCase()} wrote this</p>`],
+    ['a word before a colon and a space', `<p>${FAKE}: said</p>`],
+    ['a word before a colon at the line end', `<dt>${FAKE}:`],
+    ['a word inside Japanese text', `<p>私は${FAKE}です</p>`],
+  ]
+  const INNER: readonly (readonly [string, string])[] = [
+    ['a CSS selector', `  :${FAKE} {`],
+    ['a hyphenated file name', `tests/the-${FAKE}-namespace.test.ts`],
+    ['an identifier', `${FAKE}_count`],
+    ['a longer word', `x${FAKE}y`],
+    ['a longer word that ends with the name', `m${FAKE}`],
+    ['a colon joined to a word on both sides', `${FAKE}:x`],
+  ]
+
+  it.each(LEAKS)('a name as %s goes red', (_where, text) => {
+    expect(holdsName(text, FAKE)).toBe(true)
+  })
+
+  it.each(INNER)('a name only inside %s stays green', (_where, text) => {
+    expect(holdsName(text, FAKE)).toBe(false)
+  })
+
+  it('a name under three characters is never searched for', () => {
+    expect(holdsName('<p>ab</p>', 'ab')).toBe(false)
   })
 })

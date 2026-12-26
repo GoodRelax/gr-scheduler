@@ -1,4 +1,4 @@
-// Reports the person's pointer, wheel and key input from the browser window.
+// File: DomInputSource: Reports the person's pointer, wheel and key input from the browser window.
 // @unit      UF-50   (docs/spec/05-07-design.md, table T-075)
 // @component DomInputSource, layer Framework (table T-062)
 // @purity    non-pure
@@ -32,7 +32,6 @@ export interface InputHost {
   ): void
   readonly innerWidth: number
   readonly innerHeight: number
-  readonly document: { readonly documentElement: PointerCaptureTarget }
 }
 
 const HOST_BUTTON = { left: 0, middle: 1, right: 2 } as const
@@ -88,7 +87,20 @@ function modifiersOf(event: {
   readonly altKey: boolean
   readonly metaKey: boolean
 }): InputModifiers {
-  return { ctrl: event.ctrlKey, shift: event.shiftKey, alt: event.altKey, meta: event.metaKey }
+  return { isCtrlPressed: event.ctrlKey, isShiftPressed: event.shiftKey, isAltPressed: event.altKey, isMetaPressed: event.metaKey }
+}
+
+// Spec: IF-2
+// Why: the four pointer phases read the same fields off the event; only the phase, button and count differ.
+/** @purity pure */
+function pointerInputOf(
+  phase: PointerInput['phase'],
+  button: PointerButton,
+  clickCount: number,
+  pointer: PointerEvent,
+): PointerInput {
+  const modifiers = modifiersOf(pointer)
+  return { kind: 'pointer', phase, button, x: pointer.clientX, y: pointer.clientY, modifiers, clickCount }
 }
 
 /** @purity pure */
@@ -100,14 +112,21 @@ function keyOf(event: { readonly key: string; readonly code: string }): string {
   return event.key
 }
 
-// see IN-4
-// WHY: an Esc held down spends one rung: only its first keydown is reported.
+// Spec: IN-4
+// Why: an Esc held down spends one rung: only its first keydown is reported.
 /** @purity pure */
 function isHeldEscapeRepeat(event: { readonly key: string; readonly repeat: boolean }): boolean {
   return event.key === HOST_ESCAPE && event.repeat
 }
 
-// see T-023, S-514, S-515, S-516
+// Spec: IN-4
+// Why: an Esc during conversion stops the conversion; left to the browser, it spends no rung (CR-874).
+/** @purity pure */
+function isEscapeWhileComposing(event: { readonly key: string; readonly isComposing?: boolean }): boolean {
+  return event.key === HOST_ESCAPE && event.isComposing === true
+}
+
+// Spec: IMPS-1517, IMPS-1518, IMPS-1519
 /** @purity pure */
 function pixelsPerUnit(deltaMode: number, pageSize: number): number {
   if (deltaMode === DELTA_IN_LINES) return NOT_STORED_WHEEL_UNITS['S-514']
@@ -115,6 +134,7 @@ function pixelsPerUnit(deltaMode: number, pageSize: number): number {
   return 1
 }
 
+// Spec: IMPS-1517, IMPS-1518
 /** @purity pure */
 function unitsPerNotch(deltaMode: number): number {
   if (deltaMode === DELTA_IN_LINES) return NOT_STORED_WHEEL_UNITS['S-516']
@@ -122,6 +142,7 @@ function unitsPerNotch(deltaMode: number): number {
   return NOT_STORED_WHEEL_UNITS['S-515']
 }
 
+// Spec: IMPS-1515
 /** @purity pure */
 function wheelTurn(
   event: { readonly deltaX: number; readonly deltaY: number; readonly deltaMode: number },
@@ -138,7 +159,7 @@ function wheelTurn(
   }
 }
 
-// see MK-13
+// Spec: MK-13
 /** @purity pure */
 function isSameRun(
   before: PreviousPress,
@@ -151,19 +172,147 @@ function isSameRun(
   return Math.abs(pointer.clientY - before.y) <= DOUBLE_CLICK_WITHIN_PX
 }
 
-// TRAP: a window wheel listener is passive by default, and a passive preventDefault is ignored.
+// Trap: a window wheel listener is passive by default, and a passive preventDefault is ignored.
 const MAY_STOP_DEFAULT: AddEventListenerOptions = { passive: false }
 const NOTHING_TO_STOP: AddEventListenerOptions = { passive: true }
 
-// see IF-2, PI-27
+interface PointerTrackingHands {
+  readonly isWatching: () => boolean
+  readonly isBrowserDefaultStopped: (input: HumanInput) => boolean
+  readonly pointerCaptureHolder: PointerCaptureTarget
+  readonly report: (input: HumanInput) => void
+  readonly deliver: (input: HumanInput, event: { preventDefault(): void }) => void
+}
+
+// Why: the one record the four pointer listeners share; unwatchInput drops it.
+interface PointerTracking {
+  readonly hands: PointerTrackingHands
+  gesture: Gesture | null
+  previousPress: PreviousPress | null
+}
+
+// Why: the caller names the holder; the browser shows the holder's cursor while it holds the pointer (DFC-3854).
+/** @purity non-pure */
+function holdPointer(holder: PointerCaptureTarget, pointerId: number): void {
+  holder.setPointerCapture(pointerId)
+}
+
+/** @purity non-pure */
+function releasePointer(holder: PointerCaptureTarget, pointerId: number): void {
+  if (holder.hasPointerCapture(pointerId)) holder.releasePointerCapture(pointerId)
+}
+
+/** @purity non-pure */
+function endGesture(state: PointerTracking, held: Gesture, pointerId: number): void {
+  state.gesture = null
+  if (held.isHeld) releasePointer(state.hands.pointerCaptureHolder, pointerId)
+}
+
+/** @purity non-pure */
+function countPress(
+  state: PointerTracking,
+  button: PointerButton,
+  pointer: { readonly clientX: number; readonly clientY: number; readonly timeStamp: number },
+): number {
+  const before = state.previousPress
+  const count = before !== null && isSameRun(before, button, pointer) ? before.count + 1 : 1
+  state.previousPress = {
+    button,
+    x: pointer.clientX,
+    y: pointer.clientY,
+    at: pointer.timeStamp,
+    count,
+  }
+  return count
+}
+
+// Why: the attribute the drawn hyperlinks carry (SvgRenderer's HYPERLINK_ATTRIBUTE, the task group panel's names).
+const HYPERLINK_ATTRIBUTE = 'data-grs-hyperlink'
+const HYPERLINK_ICON = 'icon'
+const WHEEL_BUTTON = 1
+
+// Spec: IMPS-2031, HF-21
+// Why: a press on the hyperlink mark is no press on the name label, and Ctrl or the wheel on a task group's
+// name opens as the browser opens; neither is held, so the browser's own link takes the click.
+/** @purity semi-pure-mutable */
+function isPressLeftToTheBrowser(pointer: PointerEvent): boolean {
+  const target = pointer.target as Partial<Element> | null
+  const link = typeof target?.closest === 'function' ? target.closest(`[${HYPERLINK_ATTRIBUTE}]`) : null
+  if (link === null || link === undefined) return false
+  if (link.getAttribute(HYPERLINK_ATTRIBUTE) === HYPERLINK_ICON) return true
+  return pointer.ctrlKey || pointer.metaKey || pointer.button === WHEEL_BUTTON
+}
+
+/** @purity non-pure */
+function onPointerDown(state: PointerTracking, event: Event): void {
+  if (!state.hands.isWatching()) return
+  const pointer = event as PointerEvent
+  if (state.gesture !== null) return
+  if (isPressLeftToTheBrowser(pointer)) return
+  const button = buttonOf(pointer.button)
+  if (button === null) return
+
+  const input = pointerInputOf('down', button, countPress(state, button, pointer), pointer)
+  const isHeld = state.hands.isBrowserDefaultStopped(input)
+  if (isHeld) {
+    pointer.preventDefault()
+    holdPointer(state.hands.pointerCaptureHolder, pointer.pointerId)
+  }
+  state.gesture = { pointerId: pointer.pointerId, button, clickCount: input.clickCount, isHeld }
+  state.hands.report(input)
+}
+
+/** @purity non-pure */
+function onPointerMove(state: PointerTracking, event: Event): void {
+  if (!state.hands.isWatching()) return
+  const pointer = event as PointerEvent
+  const held = state.gesture
+  if (held !== null && held.pointerId !== pointer.pointerId) return
+  const button = held === null ? HOVER_BUTTON : held.button
+  state.hands.deliver(pointerInputOf('move', button, held === null ? HOVER_CLICK_COUNT : held.clickCount, pointer), pointer)
+}
+
+/** @purity non-pure */
+function onPointerUp(state: PointerTracking, event: Event): void {
+  if (!state.hands.isWatching()) return
+  const pointer = event as PointerEvent
+  const held = state.gesture
+  if (held === null || held.pointerId !== pointer.pointerId) return
+  if (buttonOf(pointer.button) !== held.button) return
+
+  const input = pointerInputOf('up', held.button, held.clickCount, pointer)
+  // Trap: cleared before reporting, so the watcher sees a settled gesture.
+  endGesture(state, held, pointer.pointerId)
+  state.hands.deliver(input, pointer)
+}
+
+// Spec: IN-1a
+/** @purity non-pure */
+function onPointerLost(state: PointerTracking, event: Event): void {
+  if (!state.hands.isWatching()) return
+  const pointer = event as PointerEvent
+  const held = state.gesture
+  if (held === null || held.pointerId !== pointer.pointerId) return
+  endGesture(state, held, pointer.pointerId)
+  state.hands.report(pointerInputOf('lost', held.button, held.clickCount, pointer))
+}
+
+/** @purity non-pure */
+function forgetPointerTrackingOnUnwatch(state: PointerTracking): void {
+  const held = state.gesture
+  state.gesture = null
+  state.previousPress = null
+  if (held !== null && held.isHeld) releasePointer(state.hands.pointerCaptureHolder, held.pointerId)
+}
+
+// Spec: IF-2, PI-27
 /** @purity non-pure */
 export function domInputSource(
   host: InputHost,
   isBrowserDefaultStopped: (input: HumanInput) => boolean,
+  pointerCaptureHolder: PointerCaptureTarget,
 ): InputSource {
   let watcher: InputWatcher | null = null
-  let gesture: Gesture | null = null
-  let previousPress: PreviousPress | null = null
 
   /** @purity non-pure */
   function report(input: HumanInput): void {
@@ -171,130 +320,19 @@ export function domInputSource(
     if (receive !== null) receive(input)
   }
 
-  // see MK-10
+  // Spec: MK-10
   /** @purity non-pure */
   function deliver(input: HumanInput, event: { preventDefault(): void }): void {
-    // TRAP: asked before the watcher runs; Esc consumes a level, so later reads a changed screen.
+    // Trap: asked before the watcher runs; Esc consumes a level, so later reads a changed screen.
     if (isBrowserDefaultStopped(input)) event.preventDefault()
     report(input)
   }
 
-  // TRAP: capture on the root; the svg subtree is replaced every draw and loses its capture.
-  /** @purity non-pure */
-  function holdPointer(pointerId: number): void {
-    host.document.documentElement.setPointerCapture(pointerId)
-  }
-
-  /** @purity non-pure */
-  function releasePointer(pointerId: number): void {
-    const root = host.document.documentElement
-    if (root.hasPointerCapture(pointerId)) root.releasePointerCapture(pointerId)
-  }
-
-  /** @purity non-pure */
-  function pressCount(
-    button: PointerButton,
-    pointer: { readonly clientX: number; readonly clientY: number; readonly timeStamp: number },
-  ): number {
-    const before = previousPress
-    const count = before !== null && isSameRun(before, button, pointer) ? before.count + 1 : 1
-    previousPress = {
-      button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      at: pointer.timeStamp,
-      count,
-    }
-    return count
-  }
-
-  /** @purity non-pure */
-  function onPointerDown(event: Event): void {
-    if (watcher === null) return
-    const pointer = event as PointerEvent
-    if (gesture !== null) return
-    const button = buttonOf(pointer.button)
-    if (button === null) return
-
-    const input: PointerInput = {
-      kind: 'pointer',
-      phase: 'down',
-      button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: pressCount(button, pointer),
-    }
-    const isHeld = isBrowserDefaultStopped(input)
-    if (isHeld) {
-      pointer.preventDefault()
-      holdPointer(pointer.pointerId)
-    }
-    gesture = { pointerId: pointer.pointerId, button, clickCount: input.clickCount, isHeld }
-    report(input)
-  }
-
-  /** @purity non-pure */
-  function onPointerMove(event: Event): void {
-    if (watcher === null) return
-    const pointer = event as PointerEvent
-    const held = gesture
-    if (held !== null && held.pointerId !== pointer.pointerId) return
-    deliver(
-      {
-        kind: 'pointer',
-        phase: 'move',
-        button: held === null ? HOVER_BUTTON : held.button,
-        x: pointer.clientX,
-        y: pointer.clientY,
-        modifiers: modifiersOf(pointer),
-        clickCount: held === null ? HOVER_CLICK_COUNT : held.clickCount,
-      },
-      pointer,
-    )
-  }
-
-  /** @purity non-pure */
-  function onPointerUp(event: Event): void {
-    if (watcher === null) return
-    const pointer = event as PointerEvent
-    const held = gesture
-    if (held === null || held.pointerId !== pointer.pointerId) return
-    if (buttonOf(pointer.button) !== held.button) return
-
-    const input: PointerInput = {
-      kind: 'pointer',
-      phase: 'up',
-      button: held.button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: held.clickCount,
-    }
-    // TRAP: cleared before reporting, so the watcher sees a settled gesture.
-    gesture = null
-    if (held.isHeld) releasePointer(pointer.pointerId)
-    deliver(input, pointer)
-  }
-
-  // see IN-1a
-  /** @purity non-pure */
-  function onPointerLost(event: Event): void {
-    if (watcher === null) return
-    const pointer = event as PointerEvent
-    const held = gesture
-    if (held === null || held.pointerId !== pointer.pointerId) return
-    gesture = null
-    if (held.isHeld) releasePointer(pointer.pointerId)
-    report({
-      kind: 'pointer',
-      phase: 'lost',
-      button: held.button,
-      x: pointer.clientX,
-      y: pointer.clientY,
-      modifiers: modifiersOf(pointer),
-      clickCount: held.clickCount,
-    })
+  const isWatching = /** @purity semi-pure-mutable */ (): boolean => watcher !== null
+  const pointerTracking: PointerTracking = {
+    hands: { isWatching, isBrowserDefaultStopped, pointerCaptureHolder, report, deliver },
+    gesture: null,
+    previousPress: null,
   }
 
   /** @purity non-pure */
@@ -319,7 +357,7 @@ export function domInputSource(
   function onKeyDown(event: Event): void {
     if (watcher === null) return
     const key = event as KeyboardEvent
-    if (isHeldEscapeRepeat(key)) return
+    if (isHeldEscapeRepeat(key) || isEscapeWhileComposing(key)) return
     deliver({ kind: 'key', key: keyOf(key), modifiers: modifiersOf(key) }, key)
   }
 
@@ -328,11 +366,11 @@ export function domInputSource(
     (event: Event) => void,
     AddEventListenerOptions,
   ])[] = [
-    ['pointerdown', onPointerDown, MAY_STOP_DEFAULT],
-    ['pointermove', onPointerMove, MAY_STOP_DEFAULT],
-    ['pointerup', onPointerUp, MAY_STOP_DEFAULT],
-    ['pointercancel', onPointerLost, NOTHING_TO_STOP],
-    ['lostpointercapture', onPointerLost, NOTHING_TO_STOP],
+    ['pointerdown', /** @purity non-pure */ (event) => onPointerDown(pointerTracking, event), MAY_STOP_DEFAULT],
+    ['pointermove', /** @purity non-pure */ (event) => onPointerMove(pointerTracking, event), MAY_STOP_DEFAULT],
+    ['pointerup', /** @purity non-pure */ (event) => onPointerUp(pointerTracking, event), MAY_STOP_DEFAULT],
+    ['pointercancel', /** @purity non-pure */ (event) => onPointerLost(pointerTracking, event), NOTHING_TO_STOP],
+    ['lostpointercapture', /** @purity non-pure */ (event) => onPointerLost(pointerTracking, event), NOTHING_TO_STOP],
     ['wheel', onWheel, MAY_STOP_DEFAULT],
     ['keydown', onKeyDown, MAY_STOP_DEFAULT],
   ]
@@ -355,15 +393,11 @@ export function domInputSource(
       for (const [type, listener, options] of listeners) {
         host.removeEventListener(type, listener, options)
       }
-      const held = gesture
-      gesture = null
-      previousPress = null
-      if (held !== null && held.isHeld) releasePointer(held.pointerId)
+      forgetPointerTrackingOnUnwatch(pointerTracking)
     },
   }
 }
 
-// see FR-071, IN-4a
 interface KeyboardLock {
   lock(keyCodes: readonly string[]): Promise<void>
   unlock(): void
@@ -374,8 +408,8 @@ export interface EscapeKeyLock {
   unlock(): void
 }
 
-// see FR-071, IN-4, IN-4a
-// WHY: without the lock the browser takes Esc before the page and leaves full screen ahead of every rung.
+// Spec: FR-071, IN-4, IN-4a, IMPS-816
+// Why: without the lock the browser takes Esc before the page and leaves full screen ahead of every rung.
 // A refusal or an absent Keyboard Lock is not told (FR-071): the browser then leaves full screen as before.
 /** @purity pure */
 export function escapeKeyLockOf(keyboard: unknown): EscapeKeyLock {
@@ -405,7 +439,7 @@ export function escapeKeyLockOf(keyboard: unknown): EscapeKeyLock {
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_WHEEL_UNITS: {
   readonly 'S-514': number
   readonly 'S-515': number

@@ -1,6 +1,6 @@
 // CR-607 wave 4: FR-153 GRS Reset through the frame loop and the drawn panel and confirmation.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -46,23 +46,26 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 const FR_153_PLACE =
-  'その入口は、文書の設定の面（`FR-072`、面を出す入口は同表の `IC-17`）の頭、テーマ色の欄（`FR-041`）の上に置くこと（MUST）'
-const FR_153_NOT_A_FIELD = '⚠️ この入口は面の欄ではない —— 値を持たないので、`FR-072` の「その欄は読むだけ」にも、`FR-041` の「先頭の欄」にも数えない。'
+  '`GRS` は、GRS リセットの入口を、文書設定の面（`FR-072`、面を出す入口は 表 T-109 の `IC-17`）の頭、テーマ色の欄（`FR-041`）の上に置くこと。'
+// Spec: IMPS-984
+const FR_153_NOT_A_FIELD = '`GRS` は、GRS リセットの入口を面の欄に数えないこと —— `FR-072` の「その欄は読むだけ」にも、`FR-041` の「先頭の欄」にも数えない。'
+// Spec: IMPS-985
 const FR_153_LABEL =
-  '入口の行は、面のほかの行と同じく左に名、右に入口を置き、名は `FR-038` の辞書が同行に持つ語（`label`）とすること（MUST）'
-const FR_153_NEVER_FAINT = '⚠️ この入口を薄く描かない（`FR-029`）'
-const FR_153_QUESTION = '問い方は 表 T-037 の `NT-7` に従い、示す文は 表 T-234 の `QN-11` とすること（MUST）'
-const FR_153_ASK_ALWAYS = '⭐ 未保存の編集が無くても問うこと（MUST）'
+  '`GRS` は、GRS リセットの入口の行に、面のほかの行と同じく左に名を、右に入口を置くこと。`GRS` は、入口の行の名を、`FR-038` の辞書が `IC-139` の行に持つ語（`label`）とすること。'
+const FR_153_NEVER_FAINT = '`GRS` は、GRS リセットの入口を薄く描かないこと（`FR-029`）。'
+// Spec: IMPS-986
+const FR_153_QUESTION = '`GRS` は、問い方を 表 T-037 の `NT-7` に従わせること。`GRS` は、示す文を 表 T-234 の `QN-11` とすること。'
+const FR_153_ASK_ALWAYS = '`GRS` は、未保存の編集が無くても問うこと。'
 const FR_153_LINE_BREAKS =
-  '⭐ その文の語に含まれる改行は、`Confirmation`（`_assets/tbl-glossary.md` の `U-55`）の中で、そこで行を改めて示すこと（MUST）'
+  '`GRS` は、`QN-11` の語に含まれる改行を、`Confirmation`（`_assets/tbl-glossary.md` の `U-55`）の中で、改行の所で行を改めて示すこと。'
 const FR_153_ONLY_T_345 =
-  '続けると答えられたときに消すのは、`localStorage` の `GRS` の鍵のうち、表 T-345 が「消す」とするものだけとすること（MUST）'
-const FR_153_NEVER_WHOLE = '⛔ `localStorage` をまるごと消してはならない（MUST NOT）'
-const FR_153_CLEAR_THEN_RELOAD = '⭐ 消してから読み直すこと（MUST）'
-const FR_153_NO_AGENT_API = '⛔ `Agent API` にこの操作を与えてはならない（MUST NOT）'
+  '続けると答えられたとき、`GRS` は、`localStorage` の `GRS` の鍵のうち、表 T-345 が「消す」とするものだけを消すこと。'
+const FR_153_NEVER_WHOLE = '`GRS` は、`localStorage` をまるごと消さないこと'
+const FR_153_CLEAR_THEN_RELOAD = '続けると答えられたとき、`GRS` は、表 T-345 が「消す」とする値を消してから、ページを読み直すこと。'
+const FR_153_NO_AGENT_API = '`GRS` は、`Agent API` に GRS リセットの操作を与えないこと。'
 
 const T_109 = specTable('T-109')
 const T_234 = specTable('T-234')
@@ -94,12 +97,12 @@ const CONFIRMATION = settledName('U-55')
 const PANEL_ROLE = settledName('U-25')
 
 interface Worded {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly label?: Readonly<Record<DisplayLanguage, string>>
   readonly text?: Readonly<Record<DisplayLanguage, string>>
 }
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   readonly icons: readonly Worded[]
   readonly questions: readonly Worded[]
   readonly reasons: readonly Worded[]
@@ -107,13 +110,13 @@ const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'
 }
 
 const labelOf = (language: DisplayLanguage): string => {
-  const held = WORDS.icons.find((one) => one.rowId === IC_139)?.label?.[language]
+  const held = WORDS.icons.find((one) => one.specTableRowId === IC_139)?.label?.[language]
   if (held === undefined) throw new Error(`FR-038's dictionary holds no label for ${IC_139}`)
   return held
 }
 
 const sentenceOf = (language: DisplayLanguage): string => {
-  const held = WORDS.questions.find((one) => one.rowId === QN_11)?.text?.[language]
+  const held = WORDS.questions.find((one) => one.specTableRowId === QN_11)?.text?.[language]
   if (held === undefined) throw new Error(`FR-038's dictionary holds no sentence for ${QN_11}`)
   return held
 }
@@ -205,7 +208,9 @@ const KEYS: Readonly<Record<StoredRow, string>> = (() => {
   const keys: Partial<Record<StoredRow, string>> = {}
   for (const row of ROWS_OF_T_206) {
     const before = probe.held.size
-    writeBrowserStored(row, `value of ${row}`)
+    writeBrowserStored(row, `value of ${row}`, () => {
+      throw new Error(`premise: the recording storage refused ${row}`)
+    })
     keys[row] = [...probe.held.keys()][before] ?? ''
   }
   restoreStorage()
@@ -228,7 +233,7 @@ const STALE_GRS_KEY = `${PREFIX}retiredByAnEarlierVersion`
 const FOREIGN_KEYS: Readonly<Record<string, string>> = { 'another-page.setting': 'kept', theme: 'dark' }
 
 function seededStorage(): RecordingStorage {
-  // WHY: S-99 and S-99b are left out of the seed so the loop's own boot reads
+  // Why: S-99 and S-99b are left out of the seed so the loop's own boot reads
   // cannot move the starting picture.
   const seed: Record<string, string> = { ...FOREIGN_KEYS, [STALE_GRS_KEY]: 'stale' }
   seed[KEYS['S-99a']] = 'value of S-99a'
@@ -241,7 +246,7 @@ const LEFT_AFTER_RESET = [KEYS['S-99c'], ...Object.keys(FOREIGN_KEYS)].sort()
 const MUTATING = /^(setItem|removeItem|clear)\b/
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: 'down' | 'up', x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -256,21 +261,19 @@ const pointer = (phase: 'down' | 'up', x: number, y: number): PointerInput => ({
 const keyOf = (key: string): KeyInput => ({ kind: 'key', key, modifiers: { ...NO_MODIFIERS } })
 const ENTER = keyOf(KEY.enter)
 const ESCAPE = keyOf(KEY.escape)
-// WHY: HumanInput spells a letter key in upper case (exported KEY has y: 'Y' and no n),
+// Why: HumanInput spells a letter key in upper case (exported KEY has y: 'Y' and no n),
 // so the y and n keys of NT-7 arrive as Y and N.
 const KEY_N = 'N'
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Document
 
-const firstTaskUid = (document: Document): number =>
-  Number((document as unknown as { schedule: { tasks: { uid: unknown }[] } }).schedule.tasks[0]?.uid)
+const firstTaskUid = (document: Document): number => Number(document.scheduleData.tasks?.[0]?.uid)
 
-const firstTaskName = (document: Document): string =>
-  String((document as unknown as { schedule: { tasks: { name: unknown }[] } }).schedule.tasks[0]?.name)
+const firstTaskName = (document: Document): string => String(document.scheduleData.tasks?.[0]?.name)
 
-// WHY: widened so the 13th argument pageReload compiles before and after it lands;
+// Why: widened so the 13th argument pageReload compiles before and after it lands;
 // a loop that ignores it never reloads, and the cases report that.
 const startLoop = frameLoop as unknown as (...args: unknown[]) => FrameLoop
 
@@ -356,7 +359,7 @@ async function bench(
   const document = structuredClone(TEMPLATE)
   const uid = firstTaskUid(document)
   const loop = startLoop(
-    { showSvg: () => undefined },
+    { showBeneathPicture: () => undefined },
     document,
     SCREEN,
     wiring,
@@ -450,7 +453,7 @@ const EMPTY_HEADER: AppHeaderItems = {
   language: 'ja',
 }
 
-const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, dividers: [], scrollbars: [] }
+const EMPTY_FRAME: ScreenFrame = { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] }
 
 function drawn(part: Partial<ScreenView>, language: DisplayLanguage): DrawnStage {
   const view = {
@@ -571,12 +574,12 @@ describe('CR-607 -- the manuscript still says what these cases read', () => {
 })
 
 describe(`FR-153 "${FR_153_PLACE}" -- the entry row heads the settings face`, () => {
-  it.each(LANGUAGES)(`"${FR_153_NOT_A_FIELD}" -- IC-139 is no field of the face, and K-60 is still its first field (%s)`, async (language) => {
+  it.each(LANGUAGES)(`"${FR_153_NOT_A_FIELD}" -- IC-139 is no field of the face, and K-60 is still its first field after the document information group (CR-856 FO-18) (%s)`, async (language) => {
     const built = await bench(language)
     await openSettings(built)
     const panel = built.last().propertiesPanel
     expect(panel?.fields.some((one) => one.row === IC_139), 'IC-139 holds no value, so it is not a field').toBe(false)
-    expect(panel?.fields[0]?.row).toBe(K_60)
+    expect(panel?.fields.find((one) => !one.row.startsWith('PF-'))?.row).toBe(K_60)
   })
 
   it.each(LANGUAGES)('the IC-139 entry is drawn once, above the theme color field K-60 (%s)', async (language) => {
@@ -587,8 +590,10 @@ describe(`FR-153 "${FR_153_PLACE}" -- the entry row heads the settings face`, ()
     const order = descendants(panel)
     const entries = order.filter((one) => one.getAttribute('data-icon') === IC_139)
     expect(entries, `no ${IC_139} entry on the settings face: ${whatWasDrawn(panel)}`).toHaveLength(1)
+    // Why: CR-856 puts the document information group (FO-18) between IC-139 and K-60; IC-139 still heads every field.
     const fields = order.filter((one) => one.getAttribute('data-field-row') !== null)
-    expect(fields[0]?.getAttribute('data-field-row'), 'the first field drawn is the theme color field').toBe(K_60)
+    const settingsFields = fields.filter((one) => !(one.getAttribute('data-field-row') ?? '').startsWith('PF-'))
+    expect(settingsFields[0]?.getAttribute('data-field-row'), 'the first settings field drawn is the theme color field').toBe(K_60)
     const entry = entries[0] as FakeElement
     const firstField = fields[0] as FakeElement
     expect(order.indexOf(entry), `${IC_139} must be drawn before (above) the ${K_60} field`).toBeLessThan(
@@ -704,6 +709,7 @@ describe(`FR-153 "${FR_153_ONLY_T_345}" -- going on (Yes, y)`, () => {
     ['the y key', (built) => built.send(keyOf(KEY.y))],
   ]
 
+  // Spec: IMPS-988
   it.each(ways)(`%s: "${FR_153_CLEAR_THEN_RELOAD}" -- the page reloads once, after the keys T-345 clears are gone`, async (_name, answer) => {
     const built = await askedBench('ja')
     await answer(built)
@@ -748,7 +754,7 @@ describe(`FR-153 "${FR_153_ONLY_T_345}" -- going on (Yes, y)`, () => {
 })
 
 describe('table T-027 UN-19 -- the reset stacks no undo step', () => {
-  // WHY: the person's undo key (table T-036 SK-6), not the Agent API's AM-9,
+  // Why: the person's undo key (table T-036 SK-6), not the Agent API's AM-9,
   // which this build answers with notAvailable.
   const undoKey = (): KeyInput => {
     const parts = (rowOf(T_036, 'SK-6').by['割当'] ?? '')
@@ -763,7 +769,7 @@ describe('table T-027 UN-19 -- the reset stacks no undo step', () => {
     return {
       kind: 'key',
       key: last,
-      modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+      modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
     }
   }
 
@@ -797,12 +803,13 @@ describe(`FR-153 "${FR_153_NO_AGENT_API}"`, () => {
     expect(NAMES.filter((name) => /reset|reload|clearStored/i.test(name))).toEqual([])
   })
 
+  // Spec: IMPS-989
   it('the installed Agent API carries no reset: every member is a row of table T-107', async () => {
     const built = await bench('ja')
     const api = installAgentApi({
       ...built.loop.agentApiSeams(),
       writerName: 'cr-607-tester',
-      schemaVersion: (TEMPLATE as unknown as { schemaVersion: string }).schemaVersion,
+      schemaVersion: TEMPLATE.grsJsonVersion,
     } as never)
     const members = Object.keys(api)
     expect(members.filter((name) => /reset|reload|clear/i.test(name))).toEqual([])

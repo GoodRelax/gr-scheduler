@@ -1,6 +1,6 @@
 // CR-782 spec-only tests: placing a comment box (AR-5) selects it, puts the panel up and focuses PR-21.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -26,22 +26,22 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { editDocument, NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import { NO_MODIFIERS, restoreAnimationFrames } from '../unit/cr-646-stage'
-import { april, bandOf, columnLeft, COMMENT_ID, commentDrawn, commentRow, documentWith, frameOf, groupOf, LIMITS } from './cr-777-stage'
+import { april, bandOf, columnLeft, COMMENT_ID, commentDrawn, commentRow, documentWith, frameOf, freePoint, groupOf, LIMITS } from './cr-777-stage'
 import { specTable, unbroken } from './spec-table'
 
 afterEach(restoreAnimationFrames)
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FR-019, AR-5, PR-21
+// Spec: FR-019, AR-5, PR-21, IMPS-829
 const PLACED_IS_SELECTED_AND_FOCUSED =
-  '置いたコメントボックスを選び、プロパティパネルを出して本文の欄（`_assets/tbl-property-items.md` の 表 T-016 の `PR-21`）に焦点を置くこと（MUST）'
+  '作成者がコメントボックスを構えて置いたとき（表 T-023b の `AR-5`）、`GRS` は、置いたコメントボックスを選ぶこと。作成者がコメントボックスを構えて置いたとき、`GRS` は、プロパティパネルを出すこと。作成者がコメントボックスを構えて置いたとき、`GRS` は、本文の欄（`_assets/tbl-property-items.md` の 表 T-016 の `PR-21`）に焦点を置くこと。'
 const BODY_FIELD_ROW = 'PR-21'
 
-// see FR-019, CM-46, S-600
-const PLACED_OFFSET_CLAUSE = 'は、本文のずれを `{ dx: S-600, dy: −S-600 }` とすること（MUST）'
+// Spec: FR-019, CM-46, S-600
+const PLACED_OFFSET_CLAUSE = 'は、本文のずれを `{ dx: S-600, dy: −S-600 }` とすること'
 
-// see T-217, S-600
+// Spec: T-217, S-600
 const S_600 = ((): number => {
   const row = specTable('T-217').rows.find((one) => one.id === 'S-600')
   const found = /[0-9]+/.exec((row?.by['既定'] ?? '').replace(/`/g, ''))
@@ -53,12 +53,12 @@ type Loose = Record<string, unknown>
 
 const FREE_ROW = groupOf(3)
 
-// see AR-5
+// Spec: AR-5
 function pointerAt(phase: PointerPhase, x: number, y: number): PointerInput {
   return { kind: 'pointer', phase, button: 'left', x, y, modifiers: { ...NO_MODIFIERS }, clickCount: 1 }
 }
 
-// WHY: a free point in the band of task group 3, clear of every figure point (the AR-5 snap reach).
+// Why: a free point in the band of task group 3, clear of every figure point (the AR-5 snap reach).
 function freePointOf(loop: FrameLoop): { x: number; y: number } {
   const band = bandOf(loop, FREE_ROW)
   return { x: columnLeft(loop, april(27)) + 0.25 * frameOf(loop).layout.pxPerDay, y: band.y + 0.3 * band.height }
@@ -71,7 +71,7 @@ function armedPressAt(document: Document, loop: FrameLoop, at: { x: number; y: n
     layout: values.layout,
     geometry: values.geometry,
     regions: values.regions,
-    screen: { ...emptyScreenSession.screen, armModeState: { kind: 'armed', child: { kind: 'commentBoxArmed' } } },
+    screen: { ...emptyScreenSession.screen, currentArmModeState: { kind: 'armed', child: { kind: 'commentBoxArmed' } } },
     selection: emptySelection(),
     zoomStep: 3,
     zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
@@ -97,6 +97,7 @@ describe(`FR-019: ${PLACED_IS_SELECTED_AND_FOCUSED}`, () => {
 })
 
 describe(`AR-5: ${PLACED_IS_SELECTED_AND_FOCUSED} -- the press hands the placed box over as created`, () => {
+  // Spec: IMPS-825
   it('a press on empty ground with the comment box armed writes one createCommentBox and names that box as created', () => {
     const document = documentWith([])
     const built = stageFor(document)
@@ -104,7 +105,7 @@ describe(`AR-5: ${PLACED_IS_SELECTED_AND_FOCUSED} -- the press hands the placed 
     const action = answer.action
     if (action === null || action.kind !== 'changeDocument') throw new Error('premise: the press changed the document')
     const writes = action.writes.flat()
-    const placed = writes.filter((one) => one.kind === 'createCommentBox')
+    const placed = writes.filter((one) => one.type === 'createCommentBox')
     expect(placed, 'one comment box is placed').toHaveLength(1)
     const placedId = (placed[0] as unknown as Loose)['commentBoxId']
     expect(placedId).toBe('comment-box-minted-outside')
@@ -112,19 +113,19 @@ describe(`AR-5: ${PLACED_IS_SELECTED_AND_FOCUSED} -- the press hands the placed 
   })
 })
 
-// see SD-3, T-293
-function sessionWith(selectionState: Loose): ScreenSession {
+// Spec: SD-3, T-293
+function sessionWith(currentSelectionState: Loose): ScreenSession {
   const base = emptyScreenSession as unknown as Loose
-  return { ...base, selection: { ...(base['selection'] as Loose), selectionState } } as unknown as ScreenSession
+  return { ...base, selection: { ...(base['selection'] as Loose), currentSelectionState } } as unknown as ScreenSession
 }
 
 function selectionStateOf(session: ScreenSession): Loose {
-  return ((session as unknown as Loose)['selection'] as Loose)['selectionState'] as Loose
+  return ((session as unknown as Loose)['selection'] as Loose)['currentSelectionState'] as Loose
 }
 
 const CREATED = { type: 'createdCommentBoxSelected', createdCommentBoxId: 'box-new' } as unknown as SessionEvent
 
-// see SL-7b
+// Spec: SL-7b
 const OTHER_PICK = { items: [{ kind: 'task', uid: 3 }, { kind: 'commentBox', id: 'box-old' }], isOrdered: true }
 
 describe(`selection region: createdCommentBoxSelected -- ${PLACED_IS_SELECTED_AND_FOCUSED}`, () => {
@@ -148,7 +149,7 @@ describe(`selection region: createdCommentBoxSelected -- ${PLACED_IS_SELECTED_AN
   })
 })
 
-// WHY: this stage is the cr-646 one with the property-field focus seam added; the seam answers true only for a row the panel draws.
+// Why: this stage is the cr-646 one with the property-field focus seam added; the seam answers true only for a row the panel draws.
 interface Bench {
   readonly loop: FrameLoop
   readonly asked: string[]
@@ -185,7 +186,7 @@ function stageFor(document: Document): Bench {
   }
   const drawn = structuredClone(document) as unknown as Loose
   drawn['documentSettings'] = { ...(drawn['documentSettings'] as Loose), zoomX: PX_PER_DAY / 50 }
-  const loop = frameLoop({ showSvg: () => undefined } as never, drawn as unknown as Document, SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, drawn as unknown as Document, SCREEN, wiring)
   drain()
   const send = (input: PointerInput): void => {
     loop.receiveInput(input)
@@ -219,7 +220,7 @@ describe(`FR-019 through the shell: ${PLACED_IS_SELECTED_AND_FOCUSED}`, () => {
   }
 
   it('premise: the press placed one comment box', () => {
-    expect(placed().loop.document().schedule.commentBoxes).toHaveLength(1)
+    expect(placed().loop.document().scheduleData.commentBoxes).toHaveLength(1)
   })
 
   it('the properties panel is up, shows the selection, and draws the body field', () => {
@@ -251,15 +252,16 @@ describe(`FR-019: ${PLACED_OFFSET_CLAUSE}`, () => {
     expect(S_600).toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-828
   it('CM-46 writes bodyOffsetPx as { dx: S-600, dy: -S-600 }', () => {
     const made = editDocument(
       documentWith([]),
-      { kind: 'createCommentBox', commentBoxId: COMMENT_ID, anchor: { date: april(15, '12:00:00'), taskGroupId: FREE_ROW } },
+      { type: 'createCommentBox', commentBoxId: COMMENT_ID, leaderTarget: freePoint(april(15, '12:00:00'), FREE_ROW) as never },
       LIMITS,
       'row',
     )
     if (!made.ok) throw new Error(`premise: accepted, was ${JSON.stringify(made.refusals)}`)
-    const placed = made.document.schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
+    const placed = (made.document.scheduleData.commentBoxes ?? []).find((one) => one.id === COMMENT_ID)
     expect(placed?.bodyOffsetPx).toEqual({ dx: S_600, dy: -S_600 })
   })
 
@@ -268,18 +270,18 @@ describe(`FR-019: ${PLACED_OFFSET_CLAUSE}`, () => {
     built.pressEntry('Command Palette', 'IC-35')
     const at = freePointOf(built.loop)
     built.click(at.x, at.y)
-    expect(built.loop.document().schedule.commentBoxes[0]?.bodyOffsetPx).toEqual({ dx: S_600, dy: -S_600 })
+    expect(built.loop.document().scheduleData.commentBoxes?.[0]?.bodyOffsetPx).toEqual({ dx: S_600, dy: -S_600 })
   })
 })
 
-// see LF-17, FR-019
+// Spec: LF-17, FR-019
 describe('FR-019 with LF-17: right after placing, the tip and the leader stand out at the lower left of the box', () => {
   const placedBox = () => {
     const built = stageFor(documentWith([]))
     built.pressEntry('Command Palette', 'IC-35')
     const at = freePointOf(built.loop)
     built.click(at.x, at.y)
-    const box = commentDrawn(built.loop, built.loop.document().schedule.commentBoxes[0]?.id)
+    const box = commentDrawn(built.loop, built.loop.document().scheduleData.commentBoxes?.[0]?.id)
     if (box === null) throw new Error('premise: the placed box is drawn')
     return box
   }

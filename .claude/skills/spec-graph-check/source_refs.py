@@ -13,7 +13,7 @@ watch those references. JDG-2691 seeds the name allow-list.
 
 WHAT COUNTS AS A REFERENCE. Two kinds, kept apart because they fail apart:
   - STRUCTURED: a field whose whole value names something defined elsewhere
-    -- `column: "AT-156"`, `valuesOf: ["S-69", ...]`, `rowId: "PR-33"`,
+    -- `column: "AT-156"`, `valuesOf: ["S-69", ...]`, `specTableRowId: "PR-33"`,
     `entity: "ColumnFilter"`. The FIELDS table below lists each one, with
     what it points at and, for a row id, the row families it may land in.
     A value that is not an id where an id belongs, that resolves nowhere, or
@@ -34,7 +34,8 @@ is credited to the JSON manuscript that file names in its banner, so `AT-156`
 Markdown file belongs to that Markdown file.
 
 WHAT IS READ. Every .json of _source except the generated ones -- the
-manuscripts AND the hand-written *.schema.json contracts (their prose names
+manuscripts AND the hand-written *.schema.json contracts of
+manuscript-schemas/ (their prose names
 the same keys, settings.schema.json among them).
 
 This module reads and returns; it prints nothing and writes nothing.
@@ -53,11 +54,14 @@ from retired import RETIRED  # noqa: E402
 
 SOURCE_DIR = 'docs/spec/_source'
 ASSETS_DIR = 'docs/spec/_assets'
+# The hand-written manuscript schemas live with the development rules (JDG-3420).
+SCHEMA_DIR = 'docs/development-rules/manuscript-schemas'
 
 ROW_ID = re.compile(r'^[A-Z]{1,3}-[0-9]+[a-z]?$')
 TABLE_ID = re.compile(r'^T-[0-9]+[a-z]?$')
 TOKEN = re.compile(r'(?<![A-Za-z0-9_-])([A-Z]{1,3}-[0-9]+[a-z]?)(?![A-Za-z0-9])')
-SCHEMA_FILE = re.compile(r'^\./([a-z0-9-]+\.schema\.json)$')
+SCHEMA_FILE = re.compile(r'^(?:\./|\.\./\.\./development-rules/manuscript-schemas/)'
+                         r'([a-z0-9-]+\.schema\.json)$')
 
 # The JSON files that are written FROM others, and what from. A reference
 # INSIDE one of these is its generator's, not a manuscript's, so it is not
@@ -71,6 +75,9 @@ GENERATED_JSON = {
 # The edge list this module's references are written into: generated from
 # every manuscript at once, so it refers to nothing itself.
 EDGE_LIST = 'source-relations.json'
+# Why: the list of the part files of the split documents says how the
+# specification is cut into files; it holds no row, table or name to refer to.
+SPLIT_LIST = 'spec-files.json'
 
 # STRUCTURED references: (file, field) -> (what the value points at, the
 # row-id families it may land in, or None for any).
@@ -90,7 +97,7 @@ FIELDS = {
     ('document-commands.json', 'key'): ('row', {'AT', 'S'}),
     ('document-commands.json', 'valuesOf'): ('row', {'S'}),
     ('document-commands.json', 'row'): ('row', {'PA'}),
-    ('display-words.json', 'rowId'): ('row', None),
+    ('display-words.json', 'specTableRowId'): ('row', None),
     ('display-words.json', 'firstRow'): ('row', {'IC'}),
     ('erd.json', 'defaultFrom'): ('row', {'S'}),
     ('erd.json', 'maxItemsFrom'): ('row', {'S'}),
@@ -102,9 +109,11 @@ FIELDS = {
     ('notice-reasons.json', 'manner'): ('row', {'NT'}),
     ('notice-reasons.json', 'table'): ('table', None),
     ('state-machines.json', 'evidence'): ('row', None),
+    ('state-machines.json', 'xEvidence'): ('row', None),
     ('state-machines.json', 'rows'): ('row', None),
-    # a notice reason, or the surface an effect opens (U-56 Open Chooser)
+    # a notice reason, or the surface an effect opens (U-56 Open As Dialog)
     ('state-machines.json', 'effectArgument'): ('row', {'RS', 'U'}),
+    ('state-machines.json', 'xEffectArgument'): ('row', {'RS', 'U'}),
     ('state-machines.json', 'column'): ('row', {'AT'}),
     ('verification.json', 'verifiedBy'): ('row', {'TS'}),
     ('verification.json', 'alsoVerifies'): ('row', None),
@@ -126,19 +135,28 @@ LISTS_OF_RETIRED = {('document-commands.json', 'retired')}
 # entity (property_items_json_to_md.py prints the same default); the two
 # MSPDI custom-field frames carry Task columns.
 COLUMN_ENTITY_DEFAULT = 'Task'
-# A Task's drawing columns live on its one TaskVisual row (keyed `taskUid`),
-# and the property panel shows them as the task's own.
-COLUMN_COMPANIONS = {'Task': ['TaskVisual']}
+# CR-851: the two frames carry the slope columns of Task.grs; the manuscript
+# writes the bare name (tools/generate_mspdi_custom_fields.py, EX-6 alias rule),
+# so the value resolves only under this path and nowhere else.
+COLUMN_PATH_OF_FILE = {'mspdi-custom-fields.json': 'grs.'}
+# A Task's drawing columns live on its TaskStyle (CR-851: Task.grs.style, which
+# replaced the TaskVisual row keyed `taskUid`), and the property panel shows
+# them as the task's own.
+COLUMN_COMPANIONS = {'Task': ['TaskStyle']}
 
 # The entities a command of each union may write (document-commands.json
 # `union`). MEASURED 2026-10-17 on 585b29cc: every `column` of every row
 # lands in its union's set. A command writing another entity's column --
 # CM-26 pointed at AT-27 (Task) instead of AT-53 (TaskGroup) -- is red.
 UNION_ENTITIES = {
-    'ProjectCommand': {'Project'},
-    'TaskCommand': {'Task', 'TaskGroupMember', 'TaskVisual'},
+    # CR-851: setScheduleDataTimeZone writes ScheduleData.scheduleDataTimeZone.
+    'ProjectCommand': {'Project', 'ScheduleData'},
+    # CR-851: TaskGroupMember became Task.grs.taskGroupId and TaskVisual
+    # became Task.grs.style (TaskStyle).
+    'TaskCommand': {'Task', 'TaskStyle'},
     'TaskGroupCommand': {'TaskGroup'},
-    'DependencyCommand': {'Dependency'},
+    # CR-851: a dependency is the successor's PredecessorLink.
+    'DependencyCommand': {'PredecessorLink'},
     'CalendarCommand': {'Calendar', 'Exception', 'Project', 'WeekDay'},
     'ResourceCommand': {'Resource', 'Assignment'},
     'AnnotationCommand': {'CommentBox', 'HighlightBox'},
@@ -165,14 +183,15 @@ def manuscripts(root='.'):
     out = []
     for name in sorted(os.listdir(os.path.join(root, SOURCE_DIR))):
         if (name.endswith('.json') and name not in GENERATED_JSON
-                and name != EDGE_LIST and not name.endswith('.schema.json')):
+                and name not in (EDGE_LIST, SPLIT_LIST)
+                and not name.endswith('.schema.json')):
             out.append(name)
     return out
 
 
 def schemas(root='.'):
     """The hand-written *.schema.json contracts (not the generated one)."""
-    return sorted(n for n in os.listdir(os.path.join(root, SOURCE_DIR))
+    return sorted(n for n in os.listdir(os.path.join(root, SCHEMA_DIR))
                   if n.endswith('.schema.json') and n not in GENERATED_JSON)
 
 
@@ -201,7 +220,49 @@ def generated_markdown(root='.'):
 def spec_prefixes(root='.'):
     """The row-id prefixes the specification registered (owner `spec`)."""
     doc = read_json(SOURCE_DIR + '/row-id-prefixes.json', root)
-    return {p['prefix'] for p in doc['prefixes'] if p['owner'] == 'spec'}
+    return {p['prefix'] for p in doc['prefixes'] if p['xOwner'] == 'spec'}
+
+
+# A column typed by another entity: its `type` names it in a code span
+# (`CommentBoxStyle`), or its schema points at that entity's definition. An
+# array (`PredecessorLink[]`) is not followed: its items have no plain path.
+TYPED_COLUMN = re.compile(r'^`([A-Za-z][A-Za-z0-9]*)`$')
+DEF_REF = re.compile(r'^#/\$defs/([A-Za-z][A-Za-z0-9]*)$')
+
+
+def column_paths(entities):
+    """{entity: every column path of it} for erd.json's entities.
+
+    CR-851: a nested object holds its keys as nested columns, printed in table
+    T-058 under their dotted path; a column typed by another entity holds that
+    entity's columns the same way, so `CommentBox.style.fill.color` resolves
+    through CommentBoxStyle and Paint. A type already on the way is not
+    entered again (no loop).
+    """
+    by_name = {e['name']: e for e in entities}
+
+    def type_of(column):
+        m = TYPED_COLUMN.match(column.get('type') or '')
+        if m is None:
+            ref = (column.get('schema') or {}).get('$ref') or ''
+            m = DEF_REF.match(ref)
+        return m.group(1) if m is not None and m.group(1) in by_name else None
+
+    def walk(columns, prefix, on_the_way):
+        for c in columns:
+            path = prefix + c['name']
+            yield path
+            for name in walk(c.get('columns', []), path + '.', on_the_way):
+                yield name
+            typed = type_of(c)
+            if typed is not None and typed not in on_the_way:
+                for name in walk(by_name[typed].get('columns', []), path + '.',
+                                 on_the_way | {typed}):
+                    yield name
+
+    return {e['name']: set(walk(e.get('columns', []), '',
+                                frozenset([e['name']])))
+            for e in entities}
 
 
 class Definitions(object):
@@ -214,8 +275,8 @@ class Definitions(object):
         erd = read_json(SOURCE_DIR + '/erd.json', root)
         self.entities = {e['name'] for e in erd['entities']}
         self.columns = collections.defaultdict(set)
-        for e in erd['entities']:
-            self.columns[e['name']].update(c['name'] for c in e['columns'])
+        for entity, paths in column_paths(erd['entities']).items():
+            self.columns[entity].update(paths)
         for d in erd['derived']:                    # printed as DV rows
             self.columns[d['entity']].add(d['name'])
         for owner, companions in COLUMN_COMPANIONS.items():
@@ -361,8 +422,9 @@ def _structured(defs, rel, name, doc, path, key, value, kind, families):
                    'ok' if target else 'unresolved')
     if kind == 'column':
         entity = _entity_at(doc, path)
-        ok = value in defs.columns.get(entity, ())
-        return Ref(rel, path, key, '%s.%s' % (entity, value), 'column',
+        column = COLUMN_PATH_OF_FILE.get(name, '') + value
+        ok = column in defs.columns.get(entity, ())
+        return Ref(rel, path, key, '%s.%s' % (entity, column), 'column',
                    SOURCE_DIR + '/erd.json' if ok else None,
                    'ok' if ok else 'unresolved')
     if kind in ('node', 'node?'):
@@ -378,14 +440,16 @@ def _structured(defs, rel, name, doc, path, key, value, kind, families):
 def references(defs, root='.'):
     """Every reference from a _source manuscript or schema, as Ref rows."""
     out = []
+    schema_names = set(schemas(root))
     for name in read_files(root):
-        rel = SOURCE_DIR + '/' + name
+        rel = (SCHEMA_DIR if name in schema_names else SOURCE_DIR) + '/' + name
         doc = read_json(rel, root)
         own = _own_ids(doc)
         if isinstance(doc, dict) and isinstance(doc.get('$schema'), str):
             m = SCHEMA_FILE.match(doc['$schema'])
             if m:
-                target = SOURCE_DIR + '/' + m.group(1)
+                target = (SCHEMA_DIR if m.group(1) in schema_names
+                          else SOURCE_DIR) + '/' + m.group(1)
                 ok = os.path.exists(os.path.join(root, target))
                 out.append(Ref(rel, '/$schema', '$schema', m.group(1),
                                'schema', target if ok else None,

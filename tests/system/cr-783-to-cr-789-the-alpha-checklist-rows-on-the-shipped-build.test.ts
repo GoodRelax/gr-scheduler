@@ -4,12 +4,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { answerConfirmation, enableAgentApi, launch, press, readDocument, settle, VIEWPORT, type Box } from '../use-case/uc-harness'
 
-// WHY: the probes of the checklist were measured at the harness screen; CR-783 keeps the screen of its own steps.
+// Why: the probes of the checklist were measured at the harness screen; CR-783 keeps the screen of its own steps.
 test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
 
 type Point = { x: number; y: number }
 
-// WHY: the app paints in the animation frame the pointer event asks for, so one frame is enough to read it;
+// Why: the app paints in the animation frame the pointer event asks for, so one frame is enough to read it;
 // measured on 487 points of CR-789 section 10, three runs: a second frame changed no reading (DFC-3459).
 /** @purity non-pure */
 async function frame(page: Page): Promise<void> {
@@ -28,7 +28,7 @@ async function boxOf(page: Page, selector: string): Promise<Box | null> {
 
 const middle = (box: Box): Point => ({ x: box.x + box.w / 2, y: box.y + box.h / 2 })
 
-// WHY: a press as a hand makes it; several entries act on pointerdown, which element.click() never sends.
+// Why: a press as a hand makes it; several entries act on pointerdown, which element.click() never sends.
 /** @purity non-pure */
 async function pressAt(page: Page, at: Point): Promise<void> {
   await page.mouse.move(at.x, at.y)
@@ -71,6 +71,7 @@ async function openTaskPanel(page: Page, uid: number): Promise<void> {
   await settle(page)
 }
 
+// Spec: FR-103, T-378
 test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, table T-378)', () => {
   test.use({ viewport: { width: 1454, height: 709 } })
 
@@ -92,31 +93,33 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
           .map((e) => ({ minute: Number((e.getAttribute('data-figure') ?? '').split('-tick-')[1]), x: e.getBoundingClientRect().x }))
           .sort((a, b) => a.minute - b.minute),
       )
-    // WHY: one batch to the zoom 48 presses of IC-13 reach (zoomStep 1.1, S-53), whose waits took 19 s (DFC-3459);
+    // Why: one batch to the zoom 48 presses of IC-13 reach (zoomStep 1.1, S-53), whose waits took 19 s (DFC-3459);
     // the place goes with it, as OP-10 draws the fit while the place is null. The premise below holds the hour tier.
     const fresh = await readDocument(page)
     const place = {
-      kind: 'setScrollPosition',
-      scrollDate: `${String(fresh.schedule.project['creationDate']).slice(0, 10)}T00:00:00`,
-      scrollDateFraction: 0,
-      scrollTaskGroupId: fresh.schedule.taskGroups[0]!['id'],
-      scrollTaskGroupFraction: 0,
+      type: 'fixed',
+      leftEdgeDay: String(fresh.scheduleData.project['creationDate']).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: fresh.scheduleData.taskGroups[0]!['id'],
+      topEdgeTaskGroupOffsetPercent: 0,
     }
-    const zoom = { kind: 'setZoom', zoomX: 1.1 ** 48, zoomY: fresh.documentSettings['zoomY'] }
+    // Why: beta day width is 3.75 px times the alpha zoom (S-75); the vertical zoom is kept as it is.
+    const zoom = { type: 'editDocumentSettings', set: { dayWidthPx: 3.75 * 1.1 ** 48, scrollPosition: place } }
     const zoomed = await page.evaluate((commands) => {
-      const api = (window as unknown as { grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): { ok: boolean } } }).grSchedulerAgentApi
-      return api.applyCommands({ expectedStamp: api.readStamp(), commands }).ok
-    }, [zoom, place])
+      const api = (window as unknown as { grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): { isAccepted: boolean } } }).grSchedulerAgentApi
+      return api.applyCommands({ expectedStamp: api.readStamp(), commands }).isAccepted
+    }, [zoom])
     expect(zoomed, 'premise: the zoom is applied').toBe(true)
     await settle(page)
     const ticks = await hourTicks()
-    expect(ticks[1]!.minute - ticks[0]!.minute, 'premise: the ruler shows the one-hour tier').toBe(60)
+    // Why: the hour tier strides 1, 2 or 3 hours by the label width (IMPS-712); the tier, not the stride, is the premise.
+    expect([60, 120, 180], 'premise: the ruler shows the hour tier').toContain(ticks[1]!.minute - ticks[0]!.minute)
     const perMinute = (ticks[ticks.length - 1]!.x - ticks[0]!.x) / (ticks[ticks.length - 1]!.minute - ticks[0]!.minute)
     const xOf = (minute: number): number => ticks[0]!.x + (minute - ticks[0]!.minute) * perMinute
     const nine = Math.ceil(ticks[0]!.minute / 1440) * 1440 + 1440 + 9 * 60
     const at = (minute: number): string => new Date(minute * 60000).toISOString().slice(0, 19)
     const lastTask = async (): Promise<string> => {
-      const tasks = (await readDocument(page)).schedule.tasks
+      const tasks = (await readDocument(page)).scheduleData.tasks
       const last = tasks[tasks.length - 1]!
       return `${last.start.slice(0, 19)}..${last.finish.slice(0, 19)}`
     }
@@ -129,6 +132,8 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
         await page.keyboard.down('Alt')
         await page.mouse.move(xOf(toMinute) + 0.1, y)
       }
+      // Why: the last move draws in the next frame; read before it, a loaded machine showed an earlier move.
+      await frame(page)
       const tentative = await page.evaluate(() =>
         [...document.querySelectorAll('[data-figure$="-plan"]')].map((e): [number, number] => {
           const r = e.getBoundingClientRect()
@@ -145,7 +150,7 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
     }
 
     const tentative = await make(nine + 10, nine + 160, 200, false)
-    // WHY: CR-850 snaps the hour tier and up to 15 minutes, and Alt selects no unit (SG-4 retired).
+    // Why: CR-850 snaps the hour tier and up to 15 minutes, and Alt selects no unit (SG-4 retired).
     expect(await lastTask(), 'step 1: 9:10 to 11:40 makes 9:15 to 11:45').toBe(`${at(nine + 15)}..${at(nine + 165)}`)
     expect(tentative, 'step 1: the picture while pulling stands where the task is made').toEqual([[Math.round(xOf(nine + 15)), Math.round(xOf(nine + 165))]])
     await make(nine + 10, nine + 160, 260, true)
@@ -175,6 +180,7 @@ test.describe('CR-783: a drag-created task snaps like a grabbed end (FR-103, tab
   })
 })
 
+// Spec: FR-013, PM-1
 test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013, PM-1)', () => {
   test('CR-784 section 4: the arrow on the canvas and in the search status column; a press goes done, interrupted, not started', async ({ page }) => {
     await launch(page)
@@ -190,7 +196,7 @@ test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013,
           })
           .join(',')
       }, uid)
-    const tasks = (await readDocument(page)).schedule.tasks
+    const tasks = (await readDocument(page)).scheduleData.tasks
     const leaves = tasks.filter((one) => one.actualStart && !one.actualFinish && !one.resume && !tasks.some((child) => child.parentTaskUid === one.uid))
     let uid = -1
     for (const one of leaves) {
@@ -202,7 +208,7 @@ test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013,
     expect(uid, 'step 1: an in-progress task with an actual draws the right arrow in its marker circle').toBeGreaterThan(0)
 
     const pressMarker = async (): Promise<void> => {
-      // WHY: the right part of the marker; the dummy's grab area takes the left half (table T-267).
+      // Why: the right part of the marker; the dummy's grab area takes the left half (table T-267).
       const marker = (await boxOf(page, `[data-figure="task-${String(uid)}-marker"]`))!
       await pressAt(page, { x: marker.x + marker.w * 0.8, y: marker.y + marker.h / 2 })
     }
@@ -216,7 +222,7 @@ test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013,
 
     await press(page, 'IC-117')
     const glyph = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll('[data-role="Search Panel"] tr')]
+      const rows = [...document.querySelectorAll('[data-role="Search Window"] tr')]
       const row = rows.find((one) => (one as HTMLElement).innerText.includes('進行中'))
       return row?.querySelector('svg path')?.getAttribute('d') ?? null
     })
@@ -224,6 +230,7 @@ test.describe('CR-784: the in-progress progress marker is drawn as (->) (FR-013,
   })
 })
 
+// Spec: FR-019, ZO-9, SQ-9, SJ-6, PR-48, PR-49
 test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is searched where it stands (FR-019, ZO-9, SQ-9, SJ-6)', () => {
   /** @purity non-pure */
   async function placeCommentBox(page: Page, at: Point, text: string): Promise<void> {
@@ -242,7 +249,7 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     await enableAgentApi(page)
     await placeCommentBox(page, { x: 700, y: 600 }, 'AAAAAAAAAA')
     await placeCommentBox(page, { x: 720, y: 606 }, 'BBBBBBBBBB')
-    const [first, second] = (await readDocument(page)).schedule.commentBoxes
+    const [first, second] = (await readDocument(page)).scheduleData.commentBoxes!
     const a = (await boxOf(page, `[data-figure="comment-${first!.id}"]`))!
     const b = (await boxOf(page, `[data-figure="comment-${second!.id}"]`))!
     const overlap = { x: (Math.max(a.x, b.x) + Math.min(a.x + a.w, b.x + b.w)) / 2, y: (Math.max(a.y, b.y) + Math.min(a.y + a.h, b.y + b.h)) / 2 }
@@ -251,7 +258,7 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     await pressAt(page, { x: a.x + 3, y: a.y + 3 })
     await page.click('[data-role="Properties Panel"] [data-field-row="PR-48"]')
     await settle(page)
-    expect((await readDocument(page)).schedule.commentBoxes.map((one) => one.id), 'PR-48 moves the box to the end of the order').toEqual([second!.id, first!.id])
+    expect((await readDocument(page)).scheduleData.commentBoxes!.map((one) => one.id), 'PR-48 moves the box to the end of the order').toEqual([second!.id, first!.id])
     await pressAt(page, overlap)
     expect(await selectedIds(page), 'the brought box now answers the overlap').toEqual([first!.id])
     await page.keyboard.press('Escape')
@@ -271,7 +278,7 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
       await settle(page)
     }
     await drawHighlight(free!, { x: free!.x + 120, y: free!.y + 60 })
-    const one = (await readDocument(page)).schedule.highlightBoxes[0]!
+    const one = (await readDocument(page)).scheduleData.highlightBoxes![0]!
     const c = (await boxOf(page, `[data-figure="box-${one.id}"]`))!
     const start = await page.evaluate((c) => {
       const isBand = (x: number, y: number): boolean => /-band$/.test(document.elementFromPoint(x, y)?.getAttribute('data-figure') ?? '')
@@ -280,9 +287,9 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     }, c)
     expect(start, 'premise: an empty band right of the first highlight box').not.toBeNull()
     await drawHighlight(start!, { x: c.x + 40, y: c.y + c.h + 30 })
-    const boxes = (await readDocument(page)).schedule.highlightBoxes
+    const boxes = (await readDocument(page)).scheduleData.highlightBoxes ?? []
     expect(boxes, 'premise: two highlight boxes').toHaveLength(2)
-    // WHY: a highlight box answers a press only on its frame and its 8 grab points (GR-14), so its front is read from the paint order.
+    // Why: a highlight box answers a press only on its frame and its 8 grab points (GR-14), so its front is read from the paint order.
     const paintOrder = (): Promise<string[]> =>
       page.evaluate(() => [...document.querySelectorAll('[data-figure^="box-"]')].map((e) => e.getAttribute('data-figure') ?? '').filter((name) => /^box-[0-9a-f-]+$/.test(name)))
     expect(await paintOrder(), 'premise: the later highlight box is painted in front').toEqual([`box-${boxes[0]!.id}`, `box-${boxes[1]!.id}`])
@@ -291,16 +298,16 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     expect(await selectedIds(page), 'premise: a double-click on the frame selects the first highlight box and shows its panel').toEqual([boxes[0]!.id])
     await page.click('[data-role="Properties Panel"] [data-field-row="PR-49"]')
     await settle(page)
-    expect((await readDocument(page)).schedule.highlightBoxes.map((box) => box.id), 'PR-49 moves the box to the end of the order').toEqual([boxes[1]!.id, boxes[0]!.id])
+    expect((await readDocument(page)).scheduleData.highlightBoxes!.map((box) => box.id), 'PR-49 moves the box to the end of the order').toEqual([boxes[1]!.id, boxes[0]!.id])
     expect(await paintOrder(), 'the brought highlight box is painted in front').toEqual([`box-${boxes[1]!.id}`, `box-${boxes[0]!.id}`])
   })
 
   test('CR-786 #3: a tip snapped to a task is searched and jumped to at the date where it stands (SQ-9, SJ-6)', async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
-    // WHY: with the actual hidden the tip snaps to the plan, which a body pull moves alone (PE-1).
+    // Why: with the actual hidden the tip snaps to the plan, which a body pull moves alone (PE-1).
     await press(page, 'IC-9')
-    const tasks = (await readDocument(page)).schedule.tasks
+    const tasks = (await readDocument(page)).scheduleData.tasks
     let target: { uid: number; plan: Box } | null = null
     for (const one of tasks) {
       if (one.milestone || tasks.some((child) => child.parentTaskUid === one.uid)) continue
@@ -317,26 +324,32 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     await placeCommentBox(page, { x: plan.x - 40, y: plan.y - 30 }, 'SNAPME')
     await page.keyboard.press('Escape')
     await settle(page)
-    const id = (await readDocument(page)).schedule.commentBoxes[0]!.id
+    const id = (await readDocument(page)).scheduleData.commentBoxes![0]!.id
     const body = (await boxOf(page, `[data-figure="comment-${id}"]`))!
     await pressAt(page, { x: body.x + 5, y: body.y + 5 })
     const handle = (await boxOf(page, `[data-figure="comment-${id}-handle"]`))!
     await pull(page, middle(handle), { x: plan.x + 2, y: plan.y + 2 })
-    const snapped = (await readDocument(page)).schedule.commentBoxes[0]!
-    expect([snapped.anchorTaskUid, snapped.anchorSnapPoint], 'premise: the tip snapped to the plan corner').toEqual([uid, 'topLeftCorner'])
+    const snapped = (await readDocument(page)).scheduleData.commentBoxes![0]!
+    expect([snapped.leaderTarget?.taskUid, snapped.leaderTarget?.snapPoint], 'premise: the tip snapped to the plan corner').toEqual([uid, 'topLeftCorner'])
+    const startBefore = String((await readDocument(page)).scheduleData.tasks.find((one) => one.uid === uid)!.start)
     await page.keyboard.press('Escape')
     await settle(page)
     const moved = (await boxOf(page, `[data-figure="task-${String(uid)}-plan"]`))!
     await pull(page, middle(moved), { x: middle(moved).x + 80, y: middle(moved).y })
-    const start = (await readDocument(page)).schedule.tasks.find((one) => one.uid === uid)!.start
-    expect(start.slice(0, 10), 'premise: the task moved').not.toBe(plan && snapped.anchorDate.slice(0, 10))
-    expect((await readDocument(page)).schedule.commentBoxes[0]!.anchorDate, 'premise: anchorDate stays where it was written').toBe(snapped.anchorDate)
+    const start = (await readDocument(page)).scheduleData.tasks.find((one) => one.uid === uid)!.start
+    expect(start.slice(0, 10), 'premise: the task moved').not.toBe(plan && startBefore.slice(0, 10))
+    // Why: a snapped beta box holds its target, not a date (MAPPING CommentBox/anchorDate), so the stored target is what stays.
+    expect((await readDocument(page)).scheduleData.commentBoxes![0]!.leaderTarget, 'premise: the leader target stays where it was written').toEqual(snapped.leaderTarget)
 
     await press(page, 'IC-117')
-    await page.click('[data-role="Search Panel"] [data-icon="IC-119"]')
+    await page.click('[data-role="Search Window"] [data-icon="IC-119"]')
     await settle(page)
-    const row = page.locator('[data-role="Search Panel"] tr', { hasText: 'SNAPME' }).first()
-    await expect(row, 'SQ-9: the date column is the date where the tip stands').toContainText(start.slice(0, 10).replaceAll('-', '/'))
+    const row = page.locator('[data-role="Search Window"] tr', { hasText: 'SNAPME' }).first()
+    const joined = async (): Promise<string> => {
+      const at = await row.getAttribute('data-row-at')
+      return page.evaluate((rowAt: string | null) => [...document.querySelectorAll(`[data-role="Search Window"] tr[data-row-at="${rowAt ?? ''}"]`)].map((one) => one.textContent ?? '').join(' '), at)
+    }
+    await expect.poll(joined, { message: 'SQ-9: the date column is the date where the tip stands' }).toContain(start.slice(0, 10).replaceAll('-', '/'))
     await row.click()
     await settle(page)
     const leader = (await boxOf(page, `[data-figure="comment-${id}-leader"]`))!
@@ -345,10 +358,11 @@ test.describe('CR-786: overlapping boxes come to the front, and a snapped tip is
     const area = (await boxOf(page, '[data-role="Schedule Canvas"]'))!
     const panel = (await boxOf(page, '[data-role="Task Group Panel"]'))!
     const areaMiddle = (panel.x + panel.w + area.x + area.w) / 2
-    expect(Math.abs(leader.x - areaMiddle), 'SJ-6: the jump brings the tip date to the middle of the Task Group Area').toBeLessThan(40)
+    expect(Math.abs(leader.x - areaMiddle), 'SJ-6: the jump brings the tip date to the middle of the Task Group Lanes').toBeLessThan(40)
   })
 })
 
+// Spec: FR-052, S-171, S-602, S-603, S-604, K-145
 test.describe('CR-787: the properties panel opens at a width per content (FR-052 S-171, S-602, S-603, S-604, K-145)', () => {
   test('CR-787 section 4: document settings at about 360 px, two-line zone list, task and comment box at about 240 px', async ({ page }) => {
     await launch(page)
@@ -360,8 +374,8 @@ test.describe('CR-787: the properties panel opens at a width per content (FR-052
     expect(shown.sideScrolls, 'step 1: no side scroll bar').toBe(0)
     const text = await page.locator('[data-role="Properties Panel"]').innerText()
     expect(text, 'step 1: the read-only heading').toContain('表示専用/変更不可')
-    expect(text, 'step 3: the left edge row').toContain('日程表の左端の日時')
-    expect(text, 'step 3: the top edge row').toMatch(/日程表の上端のタスクグループ\n.+（上から \d+%）/)
+    expect(text, 'step 3: the left edge row').toContain('タスクグループレーンズの左端の日時')
+    expect(text, 'step 3: the top edge row').toMatch(/タスクグループレーンズの上端のタスクグループ\n.+（上から \d+%）/)
     expect(text, 'step 4: the first task start row').toMatch(/最初のタスクの開始日: \d{4}\/\d{2}\/\d{2}/)
     const label = await page.evaluate(() => {
       const panel = document.querySelector('[data-role="Properties Panel"]')!
@@ -375,14 +389,14 @@ test.describe('CR-787: the properties panel opens at a width per content (FR-052
     await expect(page.locator('[data-two-line-choice="K-145:1"]'), 'step 2: the list shows offset and name on two lines').toContainText('UTC -07:00 MST山岳部標準時（米国・カナダ）')
     await page.locator('[data-two-line-choice="K-145:1"] div').getByText('山岳部標準時（米国・カナダ）', { exact: true }).first().click()
     await settle(page)
-    expect((await readDocument(page)).documentSettings['displayTimeZones'], 'step 2: one press picks and closes').toEqual(['UTC-07:00'])
+    expect((await readDocument(page)).documentSettings['additionalTimeZones'], 'step 2: one press picks and closes').toEqual([{ utcOffset: '-07:00', zoneNameType: 'standard' }])
     expect(await page.locator('[data-two-line-choice="K-145:1"] > div').count(), 'step 2: the list closed').toBe(0)
     await page.locator('[data-two-line-choice="K-145:2"] button').first().click()
     await settle(page)
     await page.mouse.click(800, 500)
     await settle(page)
     expect(await page.locator('[data-two-line-choice="K-145:2"] > div').count(), 'step 2: a press outside closes').toBe(0)
-    expect((await readDocument(page)).documentSettings['displayTimeZones'], 'step 2: a press outside picks nothing').toEqual(['UTC-07:00'])
+    expect((await readDocument(page)).documentSettings['additionalTimeZones'], 'step 2: a press outside picks nothing').toEqual([{ utcOffset: '-07:00', zoneNameType: 'standard' }])
 
     await openTaskPanel(page, 16)
     shown = await panelWidth(page)
@@ -391,7 +405,7 @@ test.describe('CR-787: the properties panel opens at a width per content (FR-052
     expect(Math.abs((await panelWidth(page)).width - 300), 'step 5: the border pulled to about 300 px').toBeLessThanOrEqual(2)
     await openTaskPanel(page, 17)
     expect(Math.abs((await panelWidth(page)).width - 300), 'step 5: another task keeps 300 px').toBeLessThanOrEqual(2)
-    const id = (await readDocument(page)).schedule.commentBoxes[0]!.id
+    const id = (await readDocument(page)).scheduleData.commentBoxes![0]!.id
     const body = (await boxOf(page, `[data-figure="comment-${id}"]`))!
     await page.mouse.dblclick(body.x + body.w / 2, body.y + body.h / 2)
     await settle(page)
@@ -426,21 +440,22 @@ test.describe('CR-787: the properties panel opens at a width per content (FR-052
   }
 })
 
+// Spec: AS-5, AS-13, PR-16, SCN-11, UC-003
 test.describe('CR-788: the assignee field is a checkbox list and the first checked is the primary (AS-5, AS-13)', () => {
   const FIELD = '[data-assignee-field="PR-16"]'
   const LIST = '[data-assignee-list="PR-16"]'
 
   /** @purity non-pure */
   async function namesOf(page: Page, uid: number): Promise<string[]> {
-    const schedule = (await readDocument(page)).schedule as unknown as {
-      resources: Array<{ uid: number; name: string }>
-      assignments: Array<{ taskUid: number; resourceUid: number }>
+    const schedule = (await readDocument(page)).scheduleData as unknown as {
+      resources?: Array<{ uid: number; name: string }>
+      assignments?: Array<{ taskUid: number; resourceUid: number }>
     }
-    const named = new Map(schedule.resources.map((one) => [one.uid, one.name]))
-    return schedule.assignments.filter((one) => one.taskUid === uid).map((one) => named.get(one.resourceUid) ?? '?')
+    const named = new Map((schedule.resources ?? []).map((one) => [one.uid, one.name]))
+    return (schedule.assignments ?? []).filter((one) => one.taskUid === uid).map((one) => named.get(one.resourceUid) ?? '?')
   }
 
-  // WHY: on the 1000-task start-up document a written check is drawn within about one second (measured
+  // Why: on the 1000-task start-up document a written check is drawn within about one second (measured
   // 150 / 500 ms: not yet; 1000 ms: drawn), so each press waits for the document before the next.
   /** @purity non-pure */
   async function pressInList(page: Page, selector: string, uid: number, count: number): Promise<void> {
@@ -451,7 +466,7 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
     await expect.poll(async () => (await namesOf(page, uid)).length, { timeout: 10_000 }).toBe(count)
   }
 
-  test('CR-788 section 5: the list, add, uncheck all, primary first, one undo per person, label double-click, MSPDI round trip', async ({ page }) => {
+  test('SCN-11 CR-788 section 5: the list, add, uncheck all, primary first, one undo per person, label double-click, MSPDI round trip @UC-003.OK', async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
     await press(page, 'IC-79')
@@ -470,7 +485,7 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
     await pressInList(page, `${LIST} [data-assignee-add]`, 16, 2)
     expect(await namesOf(page, 16), 'step 3: the added person is made and seated').toEqual(['Analyst A', 'Zed'])
 
-    // WHY: the filter is emptied in one input event; the typed keys are pressed by the DFC-3100 case below.
+    // Why: the filter is emptied in one input event; the typed keys are pressed by the DFC-3100 case below.
     await page.evaluate((LIST) => {
       const filter = document.querySelector(`${LIST} input[data-assignee-filter]`) as HTMLInputElement
       filter.value = ''
@@ -479,7 +494,7 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
     await settle(page)
     await pressInList(page, `${LIST} [data-icon="IC-126"]`, 16, 0)
     const uidOf = async (name: string): Promise<number> =>
-      ((await readDocument(page)).schedule as unknown as { resources: Array<{ uid: number; name: string }> }).resources.find((one) => one.name === name)!.uid
+      ((await readDocument(page)).scheduleData as unknown as { resources: Array<{ uid: number; name: string }> }).resources.find((one) => one.name === name)!.uid
     await pressInList(page, `${LIST} [data-assignee-person="${String(await uidOf('Writer A'))}"]`, 16, 1)
     await pressInList(page, `${LIST} [data-assignee-person="${String(await uidOf('Analyst B'))}"]`, 16, 2)
     expect(await namesOf(page, 16), 'step 4: the first checked is the primary').toEqual(['Writer A', 'Analyst B'])
@@ -501,13 +516,13 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
     await page.keyboard.press('Escape')
 
     const written = await page.evaluate(() => (window as any).grSchedulerAgentApi.exportMspdi())
-    expect(written.ok, 'premise: MSPDI is written').toBe(true)
+    expect(written.isAccepted, 'premise: MSPDI is written').toBe(true)
     await page.evaluate((text) => {
       ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'roundtrip.xml', text }
     }, written.value as string)
     await press(page, 'IC-1')
     for (let i = 0; i < 3; i += 1) {
-      if ((await page.locator('[data-role="Open Chooser"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open Chooser"]')
+      if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')
       if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')
     }
     await expect(page.locator('[data-role="Opened File Name"]'), 'premise: the written file is open').toHaveText('roundtrip.xml')
@@ -522,27 +537,45 @@ test.describe('CR-788: the assignee field is a checkbox list and the first check
     await settle(page)
     await page.click(`${LIST} input[data-assignee-filter]`)
     const before = (await readDocument(page)).documentSettings
-    const count = (await readDocument(page)).schedule.tasks.length
+    const count = (await readDocument(page)).scheduleData.tasks.length
     await page.keyboard.type('Developer fnpy', { delay: 40 })
     await expect(page.locator(`${LIST} input[data-assignee-filter]`)).toHaveValue('Developer fnpy')
     await page.keyboard.press('Backspace')
     await expect(page.locator(`${LIST} input[data-assignee-filter]`)).toHaveValue('Developer fnp')
-    expect((await readDocument(page)).schedule.tasks, 'Backspace in the filter deletes no task').toHaveLength(count)
+    expect((await readDocument(page)).scheduleData.tasks, 'Backspace in the filter deletes no task').toHaveLength(count)
     expect((await readDocument(page)).documentSettings, 'typing in the filter changes no document setting').toEqual(before)
   })
 })
 
+// Spec: HF-15, S-620
 test.describe('CR-789: a carried task group draws its cues in front and shows the drop as a ringed line (HF-15, S-620)', () => {
   test('CR-789 section 10: the copy is always shown, no control and no frame, the ring follows the depth, a folded parent takes the last child', async ({ page }) => {
+    // Why: the case reads the drawn tree at every carried point (DFC-3459); alone it takes 20-24 s (2026-12-03,
+    // four runs), so the default 30 s ran out under the GT-2 load -- an explicit ceiling, not a retry.
+    test.setTimeout(60_000)
     await launch(page)
     await enableAgentApi(page)
     const rowOf = (id: string): string => `[data-role="Task Group Title Tree"] [data-group-id="${id}"]`
-    const groups = async (): Promise<Array<{ id: string; parentId: string | null; name: string; order: number; treeState: string }>> =>
-      (await readDocument(page)).schedule.taskGroups as unknown as Array<{ id: string; parentId: string | null; name: string; order: number; treeState: string }>
-    const look = (): Promise<{ copy: boolean; controls: number; frames: number; ring: number | null; lineX: number | null }> =>
-      page.evaluate(() => {
+    // Why: beta holds no fold on the parent: a folded task group is one whose children are all hiddenUntilZoomIn (SMJ, MAPPING TaskGroup/treeState).
+    const groups = async (): Promise<Array<{ id: string; parentId: string | null; name: string; order: number; showMode: string }>> => {
+      const held = (await readDocument(page)).scheduleData.taskGroups as unknown as Array<{ id: string; parentTaskGroupId?: string; name?: string; siblingIndex?: number; showMode?: string }>
+      return held.map((one) => ({
+        id: one.id,
+        parentId: one.parentTaskGroupId ?? null,
+        name: one.name ?? '',
+        order: one.siblingIndex ?? 0,
+        showMode: one.showMode ?? 'automatic',
+      }))
+    }
+    const childShowModesOf = (all: Awaited<ReturnType<typeof groups>>, id: string): string[] =>
+      all.filter((one) => one.parentId === id).sort((a, b) => a.order - b.order).map((one) => `${one.name}:${one.showMode}`)
+    const everyChildHidden = (modes: string[]): boolean => modes.length > 0 && modes.every((one) => one.endsWith(':hiddenUntilZoomIn'))
+    // Why: the frame wait and the reading share one call, one round trip a point (GT-2 d14f0f65e ran 60 s out).
+    const look = (afterFrame = false): Promise<{ copy: boolean; controls: number; frames: number; ring: number | null; lineX: number | null }> =>
+      page.evaluate(async (afterFrame) => {
+        if (afterFrame) await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done, 0)))
         const tree = document.querySelector('[data-role="Task Group Title Tree"]')!
-        const controls = [...tree.querySelectorAll('[data-role="Task Group Expander"], [data-role="Task Group Pin"], [data-icon]')].filter(
+        const controls = [...tree.querySelectorAll('[data-role="Task Group Buttons"], [data-role="Pin Button"], [data-icon]')].filter(
           (one) => getComputedStyle(one).visibility === 'visible' && one.getBoundingClientRect().width > 0,
         ).length
         const frames = [...tree.querySelectorAll('[data-group-id]')].filter((one) => {
@@ -550,15 +583,15 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
           return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
         }).length
         const ring = document.querySelector('[data-drop-ring]')
-        const line = document.querySelector('[data-role="Task Group Drop Line"]')
+        const line = document.querySelector('[data-role="Drop Line"]')
         return {
-          copy: document.querySelector('[data-role="Task Group Grab Copy"]') !== null,
+          copy: document.querySelector('[data-role="Drag Copy"]') !== null,
           controls,
           frames,
           ring: ring ? Math.round(ring.getBoundingClientRect().x) : null,
           lineX: line ? Math.round(line.getBoundingClientRect().x) : null,
         }
-      })
+      }, afterFrame)
     const all = await groups()
     const signIn = all.find((one) => one.name === 'Phone Sign In')!
     const gates = all.find((one) => one.name === 'Phase Gates')!
@@ -588,8 +621,7 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
     const missing = { copy: 0, controls: 0, frames: 0 }
     for (let y = start.y + 2; y < 650; y += 3) {
       await page.mouse.move(start.x + 40, y)
-      await frame(page)
-      const seen = await look()
+      const seen = await look(true)
       if (!seen.copy) missing.copy += 1
       if (seen.controls > 0) missing.controls += 1
       if (seen.frames > 0) missing.frames += 1
@@ -601,9 +633,9 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
       const rings = new Set<number>()
       for (const x of [10, 50, 90, 130, 170]) {
         await page.mouse.move(x, y)
-        await frame(page)
-        const ring = (await look()).ring
+        const ring = (await look(true)).ring
         if (ring !== null) rings.add(ring)
+        if (rings.size > 1) break
       }
       followed = rings.size > 1
     }
@@ -613,12 +645,12 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
     await settle(page)
     const hovered = (await boxOf(page, `${rowOf(gates.id)} > span`))!
     await page.mouse.move(hovered.x + 20, hovered.y + hovered.h / 2)
-    await frame(page)
-    expect((await look()).controls, 'step 4: after Esc the controls show again on hover').toBeGreaterThan(0)
+    expect((await look(true)).controls, 'step 4: after Esc the controls show again on hover').toBeGreaterThan(0)
 
     await pressRowEntry(settings.id, 'IC-60')
     await pressRowEntry(signIn.id, 'IC-77')
-    expect((await groups()).find((one) => one.id === signIn.id)!.treeState, 'premise: Phone Sign In is folded').toBe('collapsed')
+    const foldedModes = childShowModesOf(await groups(), signIn.id)
+    expect(everyChildHidden(foldedModes), `premise: Phone Sign In is folded, its children ${foldedModes.join(', ')}`).toBe(true)
     const folded = (await boxOf(page, rowOf(signIn.id)))!
     const grab = await grabOf(gates.id)
     await page.mouse.move(grab.x, grab.y)
@@ -628,11 +660,9 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
       await frame(page)
     }
     await page.mouse.move(20, folded.y + folded.h + 1)
-    await frame(page)
-    const shallow = await look()
+    const shallow = await look(true)
     await page.mouse.move(140, folded.y + folded.h + 1)
-    await frame(page)
-    const deep = await look()
+    const deep = await look(true)
     expect(deep.lineX! > shallow.lineX! && deep.ring! > shallow.ring!, 'step 3: moving right under the folded row draws a deeper line and ring').toBe(true)
     expect(deep.frames, 'step 2: no frame, the pinned row included').toBe(0)
     await page.mouse.up()
@@ -640,6 +670,7 @@ test.describe('CR-789: a carried task group draws its cues in front and shows th
     const after = await groups()
     const children = after.filter((one) => one.parentId === signIn.id).sort((a, b) => a.order - b.order)
     expect(children[children.length - 1]!.id, 'step 3: the carried task group is the last child').toBe(gates.id)
-    expect(after.find((one) => one.id === signIn.id)!.treeState, 'step 3: the parent stays folded').toBe('collapsed')
+    const keptModes = childShowModesOf(after, signIn.id)
+    expect(everyChildHidden(keptModes), `step 3: the parent stays folded (HF-15), its children ${keptModes.join(', ')}`).toBe(true)
   })
 })

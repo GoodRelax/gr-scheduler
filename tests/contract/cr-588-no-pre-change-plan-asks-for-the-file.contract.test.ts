@@ -1,6 +1,6 @@
 // CR-588 contract: IC-4 with no pre-change plan asks for the file (OP-15), and the overlay import turns S-69 on (FR-015).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -17,7 +17,7 @@ import {
   stepCount,
   type HistoryLimits,
 } from '../../src/entity/document-model/edit-history/edit-history'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -52,28 +52,29 @@ import {
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import { importDocument, type ImportRequest } from '../../src/use-case/import-document/import-document'
 import { bare, specTable, unbroken } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const GLOSSARY = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
-const SETTINGS_TABLE = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
+const SETTINGS_TABLE = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
 
 const IC_4_ASKS = '⭐ **重ねる予定が無いときは切り替えず、変更前の予定にするファイルを選ばせる**（表 T-024a の `OP-15`）'
-const OP_15_OPENS_THE_CHOOSER = '**`OP-2` のファイル選択と同じ画面を開き、選んだファイルを重ねる用途で開くこと（MUST）**'
-const OP_15_NO_OP_3 = '**`OP-3` の 3 択は問わず、重ねに定めること（MUST）**'
-const OP_15_NO_OP_4 = '⚠️ `OP-4` の確認は掛けない —— 現在の文書を捨てない。'
-const OP_15_CLOSED_WITHOUT_A_FILE = '⚠️ 選ばずに閉じたときは何も変えない —— `S-69` も書き換えない。'
+const OP_15_OPENS_THE_CHOOSER = '重ねる予定が無い間、`IC-4` が押されたとき、`GRS` は、`OP-2` のファイル選択と同じ画面を開くこと。`GRS` は、選んだファイルを重ねる用途で開くこと'
+const OP_15_NO_OP_3 = '`GRS` は、その扱いを重ねに定めること'
+const OP_15_NO_OP_4 = '`GRS` は、`OP-4` の確認を掛けないこと —— 現在の文書を捨てない。'
+const OP_15_CLOSED_WITHOUT_A_FILE = '人がファイルを選ばずに画面を閉じたとき、`GRS` は、何も変えないこと —— `S-69` も書き換えない。'
 const OP_15_NO_PLAN_MEANS_ZERO =
   '⭐ 「重ねる予定が無い」とは、文書の `BaselineTask`（`_assets/fig-erd-detail.md` の `ET-18`）が 0 件であることとする —— `OP-9` の「一致が 1 つも無いときは枠が空になる」の後もこれに当たる。'
 const OP_15_WITH_A_PLAN_ONLY_TOGGLES = '⚠️ 重ねる予定が在るときの `IC-4` は `S-69` を切り替えるだけであり、本行に当たらない'
 const FR_015_TURNS_S_69_ON =
-  '⭐ 重ねを読み込んだときは、`_assets/tbl-settings.md` の 表 T-202 の `S-69` を真にすること（MUST）'
-const UN_18_ONE_STEP = '| UN-18 | 対象 | 重ねの取り込み（表 T-024a の `OP-9`、`FR-015`）。取り込み 1 回を 1 段とする'
-// WHY: CR-710 names the time-of-day toggle of FR-158 in UN-7 (JDG-1975).
+  '重ねを開いたとき、`GRS` は、`_assets/tbl-settings.md` の 表 T-202 の `S-69` を真にすること。'
+const UN_18_ONE_STEP = '| UN-18 | 対象 | 重ねのインポート（表 T-024a の `OP-9`、`FR-015`）。`GRS` は、重ねのインポートを、インポート 1 回ごとに 1 段とすること。'
+// Why: CR-710 names the time-of-day toggle of FR-158 in UN-7 (JDG-1975).
 const UN_7_TOGGLES_OUTSIDE = '| UN-7 | 対象外 | 表示の切り替え（各トグル。`FR-158` の「時刻を表示する」を含む） |'
-const S_69_ROW = '| S-69 | `isBaselineVisible` | 真偽 | `false` |'
+const S_69_ROW = '| S-69 | `scheduleCanvasElements.isBaselineOutlineVisible` | 真偽 | `false` |'
 
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
 type RawBranch = { readonly to?: string; readonly guard?: readonly RawGuard[]; readonly effect?: string }
@@ -89,7 +90,7 @@ type RawRegion = {
 }
 
 const FLOW_REGION = (
-  JSON.parse(readFileSync(join(SPEC, '_source', 'state-machines.json'), 'utf8')) as { readonly regions: readonly RawRegion[] }
+  readStateMachineView() as { readonly regions: readonly RawRegion[] }
 ).regions.find((r) => r.region === 'fileFlow')
 
 const branchesOf = (cell: RawBranch | readonly RawBranch[] | undefined): readonly RawBranch[] =>
@@ -132,7 +133,7 @@ describe('CR-588 premises -- the clauses these cases quote still stand', () => {
     expect(SETTINGS_TABLE).toContain(S_69_ROW)
   })
 
-  // WHY: SD-1 / SD-3 (CR-767) -- importIncomingDocument is importingDocument's entry, so the
+  // Why: SD-1 / SD-3 (CR-767) -- importIncomingDocument is importingDocument's entry, so the
   // cell entering it no longer repeats it.
   it('the fileFlow manuscript still routes documentFileRead under isBaselineRoute to importingDocument', () => {
     expect(BASELINE_READ_BRANCH?.to).toBe('importingDocument')
@@ -156,7 +157,7 @@ function valuesUnder(value: unknown, key: string, out: unknown[] = []): unknown[
   return out
 }
 
-const S_69_KEY = 'isBaselineVisible'
+const S_69_KEY = 'isBaselineOutlineVisible'
 
 const NESTED = {
   exportCanvas: { width: 1600, height: 900 },
@@ -167,50 +168,64 @@ const NESTED = {
 
 const ROW_ID = 'r-alfa'
 
-const settingsWith = (isBaselineVisible: boolean): DocumentSettings =>
-  ({
-    ...SETTINGS_DEFAULTS,
+const nestedDefaults = (): Record<string, unknown> => {
+  const out: Record<string, unknown> = {}
+  for (const [dotted, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const path = dotted.split('.')
+    let at = out
+    for (const step of path.slice(0, -1)) {
+      if (typeof at[step] !== 'object' || at[step] === null) at[step] = {}
+      at = at[step] as Record<string, unknown>
+    }
+    at[path[path.length - 1] as string] = structuredClone(value)
+  }
+  return out
+}
+
+const settingsWith = (isBaselineVisible: boolean): DocumentSettings => {
+  const defaults = nestedDefaults()
+  return {
+    ...defaults,
     ...NESTED,
-    scrollDate: '2026-01-01',
-    scrollTaskGroupId: ROW_ID,
-    stackDirection: 'down',
-    isBaselineVisible,
-  }) as unknown as DocumentSettings
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-01-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: ROW_ID,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    scheduleCanvasElements: { ...(defaults['scheduleCanvasElements'] as Loose), isBaselineOutlineVisible: isBaselineVisible },
+  } as unknown as DocumentSettings
+}
 
 const ONE_BASELINE_TASK = { uid: 1, name: 'before', start: '2026-01-05T08:00:00', finish: '2026-01-09T17:00:00', milestone: false }
 
-const scheduleWith = (baselineTasks: readonly unknown[]): Schedule =>
+const scheduleWith = (baselineTasks: readonly unknown[]): ScheduleData =>
   ({
-    project: { calendarUid: null, statusDate: null, themeHue: 214, title: null, uidHighWaterMark: 0, outlineBase: 1 },
-    calendars: [],
-    tasks: [],
-    resources: [],
-    assignments: [],
-    taskGroups: [{ id: ROW_ID, parentId: null, label: 'row', order: 0, minHeight: null }],
-    taskGroupMembers: [],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks,
-  }) as unknown as Schedule
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    importedTopTaskOutlineLevel: 1,
+    highestIssuedUid: 0,
+    project: {},
+    taskGroups: [{ id: ROW_ID, name: 'row', siblingIndex: 0 }],
+    ...(baselineTasks.length === 0 ? {} : { baselineTasks }),
+  }) as unknown as ScheduleData
 
 const documentWith = (baselineTasks: readonly unknown[], isBaselineVisible: boolean): Document =>
   ({
-    schemaVersion: '2026-01-01',
-    schedule: scheduleWith(baselineTasks),
+    grsJsonVersion: '2026-01-01T00:00:00Z',
+    scheduleData: scheduleWith(baselineTasks),
     documentSettings: settingsWith(isBaselineVisible),
     documentStamp: {
-      scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-      lastEditedBy: 'test',
-      settingsUpdatedAt: '2026-01-01T00:00:00Z',
+      scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+      lastEditedBy: { type: 'agent', name: 'test' },
+      documentUpdatedAt: '2026-01-01T00:00:00Z',
     },
-    changeLog: [],
   }) as unknown as Document
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointerOf = (phase: PointerInput['phase']): PointerInput => ({
   kind: 'pointer',
@@ -244,18 +259,18 @@ interface PressAnswer {
   readonly openRoutes: readonly unknown[]
 }
 
-// WHY: the seam names the value, not the carrier, so both translator members get the down and the up
+// Why: the seam names the value, not the carrier, so both translator members get the down and the up
 // and any openRoute in what they answer counts.
 function pressIc4(document: Document): PressAnswer {
-  const settings = document.documentSettings
-  const regions = regionsFromScreen(ENV, settings)
-  const layout = layoutFromSchedule(document.schedule, settings, regions)
+  const settings = document.documentSettings as DocumentSettings
+  const regions = regionsFromScreen(ENV, settings, 0)
+  const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const down = pointerOf('down')
   const press: PointerPress = { at: down, hit: null, on: IC_4_PART, pressRow: 'PTD-5' }
   const context: InputContext = {
     document,
     layout,
-    geometry: geometryFromLayout(document.schedule, settings, layout, regions, emptySelection(), null),
+    geometry: geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null),
     regions,
     screen: emptyScreenSession.screen,
     selection: emptySelection(),
@@ -280,8 +295,8 @@ function pressIc4(document: Document): PressAnswer {
   for (const action of answered) {
     const writes = (action as Loose | null)?.['kind'] === 'changeDocument' ? ((action as Loose)['writes'] as unknown[][]).flat() : []
     for (const write of writes as Loose[]) {
-      if (write['setting'] === S_69_KEY) s69Writes.push(write['isVisible'])
-      else if (S_69_KEY in write) s69Writes.push(write[S_69_KEY])
+      const elements = (write['set'] as Loose | undefined)?.['scheduleCanvasElements'] as Loose | undefined
+      if (elements !== undefined && S_69_KEY in elements) s69Writes.push(elements[S_69_KEY])
     }
   }
   return { answered, s69Writes, openRoutes: valuesUnder(answered, 'openRoute') }
@@ -296,6 +311,7 @@ describe('T-109 IC-4 / OP-15 -- with no BaselineTask, IC-4 asks for the file ins
     },
   )
 
+  // Spec: IMPS-1452
   it.each([false, true])(
     'OP-15 「OP-2 のファイル選択と同じ画面を開き、選んだファイルを重ねる用途で開くこと（MUST）」: S-69 %s asks with openRoute baseline',
     (before) => {
@@ -342,8 +358,8 @@ const QN_5 = { manner: 'NT-7', question: 'QN-5', items: [{ name: 'Task A', isSho
 
 const readingWith = (openRoute: string): ScreenSession =>
   withFlow({
-    fileOperationState: { kind: 'readingDocumentFile', openRoute },
-    confirmationState: { kind: 'notAsked' },
+    currentFileOperationState: { kind: 'readingDocumentFile', openRoute },
+    currentConfirmationState: { kind: 'notAsked' },
   })
 
 const FILE_READ: Loose = { type: 'documentFileRead', question: QN_5 }
@@ -354,7 +370,7 @@ const effectsOf = (result: ReturnType<typeof advanceScreenSession>): Loose[] => 
 describe('fileFlow (S-5, OP-15) -- the baseline route asks nothing and imports as the overlay', () => {
   it('OP-15 「OP-2 のファイル選択と同じ画面を開き」: documentOpenAsked(baseline) reads a file on the baseline route', () => {
     const result = step(emptyScreenSession, { type: 'documentOpenAsked', openRoute: 'baseline' })
-    const operation = flowOf(result.state)['fileOperationState'] as Loose
+    const operation = flowOf(result.state)['currentFileOperationState'] as Loose
     expect(kindOf(operation)).toBe('readingDocumentFile')
     expect(operation['openRoute']).toBe('baseline')
     expect(effectsOf(result)).toEqual([{ type: 'readDocumentFile', openRoute: 'baseline' }])
@@ -362,7 +378,7 @@ describe('fileFlow (S-5, OP-15) -- the baseline route asks nothing and imports a
 
   it('OP-15 「OP-3 の 3 択は問わず、重ねに定めること（MUST）」: documentFileRead on the baseline route lands in importingDocument', () => {
     const result = step(readingWith('baseline'), FILE_READ)
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).toBe(BASELINE_READ_BRANCH?.to)
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).toBe(BASELINE_READ_BRANCH?.to)
   })
 
   it('OP-15 「OP-3 の 3 択は問わず」: documentFileRead on the baseline route raises no U-56', () => {
@@ -380,13 +396,13 @@ describe('fileFlow (S-5, OP-15) -- the baseline route asks nothing and imports a
 
   it('OP-15 「OP-4 の確認は掛けない」: documentFileRead on the baseline route asks no question', () => {
     const result = step(readingWith('baseline'), FILE_READ)
-    expect(kindOf(flowOf(result.state)['confirmationState'])).toBe('notAsked')
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).not.toBe('awaitingDiscardAnswer')
+    expect(kindOf(flowOf(result.state)['currentConfirmationState'])).toBe('notAsked')
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).not.toBe('awaitingDiscardAnswer')
   })
 
   it('OP-15 「選ばずに閉じたときは何も変えない —— S-69 も書き換えない」: a baseline read that fails imports nothing', () => {
     const result = step(readingWith('baseline'), { type: 'documentOpenFailed' })
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).toBe('idle')
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).toBe('idle')
     expect(effectsOf(result).filter((e) => e['type'] === 'importIncomingDocument')).toEqual([])
   })
 })
@@ -394,37 +410,37 @@ describe('fileFlow (S-5, OP-15) -- the baseline route asks nothing and imports a
 describe('fileFlow (control) -- the chooser and reopen routes keep OP-3 and OP-4', () => {
   it('OP-3 via U-56: documentFileRead on the chooser route raises U-56 and imports nothing yet', () => {
     const result = step(readingWith('chooser'), FILE_READ)
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).toBe('awaitingOpenChoice')
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).toBe('awaitingOpenChoice')
     expect(effectsOf(result)).toEqual([{ type: 'raiseFlowSurface', surfaceName: 'U-56' }])
   })
 
   it('OP-13 「OP-4 の確認は掛かること（MUST）」: documentFileRead on the reopen route asks QN-5 while an edit is unsaved', () => {
-    const unsaved = withFlow({ ...flowOf(readingWith('reopen')), unsavedEditsState: { kind: 'editsUnsaved' } })
+    const unsaved = withFlow({ ...flowOf(readingWith('reopen')), currentUnsavedEditsState: { kind: 'editsUnsaved' } })
     const result = step(unsaved, FILE_READ)
-    expect(kindOf(flowOf(result.state)['fileOperationState'])).toBe('awaitingDiscardAnswer')
-    expect(kindOf(flowOf(result.state)['confirmationState'])).toBe('questionAsked')
+    expect(kindOf(flowOf(result.state)['currentFileOperationState'])).toBe('awaitingDiscardAnswer')
+    expect(kindOf(flowOf(result.state)['currentConfirmationState'])).toBe('questionAsked')
   })
 })
 
 const TEMPLATE_PATH = join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json')
 
 const START = ((): Document => {
-  const read = documentFromJson(readFileSync(TEMPLATE_PATH, 'utf8'))
+  const read = documentFromJson(readRepoFile(TEMPLATE_PATH, 'utf8'))
   if (!read.ok) throw new Error(`the bundled template is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 })()
 
-const s69Of = (document: Document): unknown => (document.documentSettings as unknown as Loose)[S_69_KEY]
+const s69Of = (document: Document): unknown => document.documentSettings?.scheduleCanvasElements?.[S_69_KEY]
 
 const BASELINE_CALL: ImportCall<'baseline'> = {
   incoming: START,
   format: 'grsJson',
   choice: 'baseline',
-  validationPassed: true,
-  anotherOpenInProgress: false,
-  unsavedEditsDiscardConfirmed: true,
+  isValidationPassed: true,
+  isAnotherOpenInProgress: false,
+  isUnsavedEditsDiscardConfirmed: true,
   merge: null,
-  defaultSettings: START.documentSettings,
+  defaultSettings: START.documentSettings as DocumentSettings,
   importSessionId: 'l1-588-baseline',
 }
 
@@ -433,7 +449,7 @@ const ROOMY_LIMITS: HistoryLimits = {
   maxSteps: NOT_STORED_LIMITS['S-94'],
   maxTotalSizeBytes: STEP_BYTES * (NOT_STORED_LIMITS['S-94'] + 4),
 }
-const CALM = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+const CALM = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 
 function replacedBy(from: HeldDocument, call: ReplacementCall): HeldDocument {
   let held = from
@@ -473,25 +489,26 @@ function heldAfterOverlay(): { before: HeldDocument; after: HeldDocument } {
 
 describe('FR-015 / UN-18 / UN-7 (S-6) -- the overlay import turns S-69 on, in one step that does not rewind it', () => {
   it('premise: the starting document holds no BaselineTask and S-69 at its default false', () => {
-    expect(START.schedule.baselineTasks).toEqual([])
+    expect(START.scheduleData.baselineTasks).toBeUndefined()
     expect(s69Of(START)).toBe(false)
   })
 
-  it('FR-015 「重ねを読み込んだときは … S-69 を真にすること（MUST）」: importDocument(baseline) lands S-69 true', () => {
+  // Spec: IMPS-1451, IMPS-1453
+  it('FR-015 「重ねを開いたときは … S-69 を真にすること（MUST）」: importDocument(baseline) lands S-69 true', () => {
     const request: ImportRequest = { ...BASELINE_CALL, current: START }
     const outcome = importDocument(request)
     if (!outcome.ok) throw new Error(`the overlay was refused: ${JSON.stringify(outcome.refusal)}`)
-    expect(outcome.document.schedule.baselineTasks.length, 'OP-9: the frame holds the matching tasks').toBeGreaterThan(0)
+    expect(outcome.document.scheduleData.baselineTasks?.length, 'OP-9: the frame holds the matching tasks').toBeGreaterThan(0)
     expect(s69Of(outcome.document)).toBe(true)
   })
 
   it('FR-015 「S-69 を真にすること（MUST）」: the RD-3 write path lands S-69 true as well', () => {
     const { after } = heldAfterOverlay()
-    expect(after.document.schedule.baselineTasks.length).toBeGreaterThan(0)
+    expect(after.document.scheduleData.baselineTasks?.length).toBeGreaterThan(0)
     expect(s69Of(after.document)).toBe(true)
   })
 
-  it('UN-18 「取り込み 1 回を 1 段とする」: the overlay import (with its S-69 write) is exactly one step', () => {
+  it('UN-18 「インポート 1 回を 1 段とする」: the overlay import (with its S-69 write) is exactly one step', () => {
     const { before, after } = heldAfterOverlay()
     expect(stepCount(after.history) - stepCount(before.history)).toBe(1)
     const outcome = importDocument({ ...BASELINE_CALL, current: START })
@@ -503,7 +520,7 @@ describe('FR-015 / UN-18 / UN-7 (S-6) -- the overlay import turns S-69 on, in on
     const { after } = heldAfterOverlay()
     const back = replacedBy(after, { row: 'RD-1' })
     expect(stepCount(back.history), 'UN-18: nothing is left to undo').toBe(0)
-    expect(back.document.schedule.baselineTasks, 'UN-18: the one step rewinds the overlay').toEqual([])
+    expect(back.document.scheduleData.baselineTasks, 'UN-18: the one step rewinds the overlay').toBeUndefined()
     expect(s69Of(back.document), 'UN-7: S-69 is not rewound').toBe(true)
   })
 })

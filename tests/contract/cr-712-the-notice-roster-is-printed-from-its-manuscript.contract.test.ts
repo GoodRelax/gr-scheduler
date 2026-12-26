@@ -1,6 +1,6 @@
 // CR-712 wave 1: tables T-233 and T-234 are printed from _source/notice-reasons.json, and so is the roster src/ reads.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -10,11 +10,11 @@ import { NOTICE_MANNER_OF_REASON } from '../../src/use-case/advance-screen-sessi
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-const DESIGN = unbroken(readFileSync(join(SPEC, '05-07-design.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
-const REQUIREMENTS = readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8')
+const REQUIREMENTS = readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8')
 
-const PRINTED = readFileSync(join(SPEC, '_assets', 'tbl-notice-reasons.md'), 'utf8').replace(/\r\n/g, '\n')
+const PRINTED = readRepoFile(join(SPEC, '_assets', 'tbl-notice-reasons.md'), 'utf8').replace(/\r\n/g, '\n')
 
 interface ReasonEntry {
   readonly id: string
@@ -48,17 +48,18 @@ interface NoticeRoster {
 }
 
 const ROSTER = JSON.parse(
-  readFileSync(join(SPEC, '_source', 'notice-reasons.json'), 'utf8'),
+  readRepoFile(join(SPEC, '_source', 'notice-reasons.json'), 'utf8'),
 ) as NoticeRoster
 
+// Spec: IMPS-1355
 const SECTION_6_2_ROSTER_IS_A_MANUSCRIPT =
-  '⭐ 知らせの名簿の原稿は `_source/notice-reasons.json` とし、`_assets/tbl-notice-reasons.md` の 表 T-233・表 T-234 はそこから起こす生成物とする（MUST）。同文書を手で直してはならない（MUST NOT）'
+  '知らせの名簿の原稿は、`_source/notice-reasons.json` とすること。`_assets/tbl-notice-reasons.md` の 表 T-233・表 T-234 は、`_source/notice-reasons.json` から起こす生成物とすること。`_assets/tbl-notice-reasons.md` を手で直さないこと。'
 
-const SECTION_6_2_NO_WORDS = '⭐ 同原稿は、理由と問いの行 ID・場面・作法・出典・表示の仕方を持ち、語を持たない'
+const SECTION_6_2_NO_WORDS = '`_source/notice-reasons.json` は、理由と問いの行 ID・場面・作法・出典・表示の仕方を持つこと。`_source/notice-reasons.json` は、語を持たないこと。'
 
 const FR_076_POINTS_AT_THE_PRINT = '表 T-233 の全行は `_assets/tbl-notice-reasons.md` が持つ'
 
-// see T-233, T-234
+// Spec: T-233, T-234
 function printedRows(caption: string): readonly string[] {
   const lines = PRINTED.split('\n')
   const at = lines.findIndex((line) => line.startsWith(caption))
@@ -76,7 +77,7 @@ const STANDING_IN_ROW = (cells: readonly string[]): string => `| ${cells.join(' 
 const INVARIANT_ROW = /^\| (IV-\d+) \|/
 
 function invariantRows(): readonly string[] {
-  const lines = readFileSync(join(SPEC, '05-07-design.md'), 'utf8').replace(/\r\n/g, '\n').split('\n')
+  const lines = readRepoFile(join(SPEC, '05-07-design.md'), 'utf8').replace(/\r\n/g, '\n').split('\n')
   const at = lines.findIndex((line) => line.startsWith('**表 T-220 —'))
   const out: string[] = []
   for (const line of lines.slice(at + 1)) {
@@ -99,6 +100,7 @@ describe('Chapter 6.2: the notice roster is a manuscript and the two tables are 
     expect(REQUIREMENTS).toContain(FR_076_POINTS_AT_THE_PRINT)
   })
 
+  // Spec: IMPS-1366
   it('the generated document says it is generated and names its manuscript', () => {
     expect(PRINTED).toContain('本書は生成物である')
     expect(PRINTED).toContain('`_source/notice-reasons.json`')

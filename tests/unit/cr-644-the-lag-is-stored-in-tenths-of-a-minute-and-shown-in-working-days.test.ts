@@ -1,4 +1,4 @@
-// CR-644 spec-derived cases: a lag is stored in tenths of a minute and shown and typed in working days.
+// Unit tests: a lag is stored in tenths of a minute and shown and typed in working days.
 
 import { describe, expect, it } from 'vitest'
 
@@ -18,26 +18,26 @@ import {
 import { unbroken } from '../contract/spec-table'
 import { DESIGN, REQUIREMENTS, numberIn, taskGroupDocument, rowOf, taskOf } from './cr-541-stage'
 
-// see FR-009
+// Spec: FR-009
 const FR_009_SHOWN_AND_TYPED =
-  '⭐ プロパティパネルは、時刻を表示しない文書（`FR-158`）では形式 `7` のラグを稼働日で、形式 `5`・`3` のラグを下の段の字面（`3h`・`30m`）で見せ、整数の稼働日で打たせ、時刻を表示する文書では `d` ／ `h` ／ `m` で見せて打たせること（MUST） —— 保存は 0.1 分であり（`_assets/fig-erd-detail.md` の `AT-47`）、1 稼働日（`1d`）を `Project.minutesPerDay` 分（空なら `S-128`）として換算する。'
+  '文書が時刻を表示しない（`FR-158`）間、`GRS` は、プロパティパネルで、形式 `7` のラグを稼働日で、形式 `5`・`3` のラグを `IMPS-361` の字面（`3h`・`30m`）で見せること。'
 const FR_009_WRITTEN =
-  '打たれたラグを書くときは、`linkLag` に打たれた長さの分 × 10 を、`lagFormat` に打った単位の形式を書くこと（MUST） —— `d`（稼働日）は `7`、`h` は `5`、`m` は `3` である（利用者の判断）。'
-const FR_009_CREATED = '依存を作るときも同じく書く'
-const FR_009_UNDERSTOOD = '⭐ `GRS` が解するラグの形式は `lagFormat` が `7`（稼働日）・`5`（時）・`3`（分）のものとする（`AT-48`）。'
+  '打ったラグを書くとき、`GRS` は、`linkLag` に、打った長さの分 × 10 を書くこと。'
+const FR_009_CREATED = '依存を作るとき、`GRS` は、ラグを `IMPS-354` 〜 `IMPS-356` と同じく書くこと。'
+const FR_009_UNDERSTOOD = '`GRS` は、`lagFormat` が `7`（稼働日）・`5`（時）・`3`（分）のラグを解すること（`AT-48`）。'
 const FR_009_LITERAL =
-  'ほかの形式のラグは、MS Project の字面 —— その形式の単位で表した数に、交換相手の XSD の記号を添えたもの（`2ed`・`1w`） —— で見せるだけにし、値と形式は往復でそのまま保つこと（MUST）'
-const FR_009_MINUTES = '長さを決められない形式（百分率・経過の月・空の形式、長さを決める列が空のとき）は、分の字面（`2880m`）で見せる'
-const FR_009_DECIMALS = '見せる数は小数 2 桁までとする'
-// see VC-15, BD-2
+  '`GRS` は、ほかの形式のラグを、MS Project の字面 —— 形式の単位で表した数に、交換相手の XSD の記号を添えたもの（`2ed`・`1w`） —— で見せるだけにすること。'
+const FR_009_MINUTES = '`GRS` は、長さを決められない形式（百分率・経過の月・空の形式、長さを決める列が空のとき）のラグを、分の字面（`2880m`）で見せること。'
+const FR_009_DECIMALS = '`GRS` は、ラグの見せる数を小数 2 桁までにすること。'
+// Spec: VC-15, BD-2
 const VC_15_LAG = '⭐ `linkLag` は稼働時間の分として数え（`FR-009` の換算 —— 形式 `7`・`5`・`3`）、先行の瞬間から文書の暦の稼働時間で進めた瞬間と比べる。'
-const VC_15_NOT_JUDGED = '⛔ `FR-009` が解さない形式で `linkLag` が 0 でない依存を、本行で判じてはならない（MUST NOT）'
-const BD_2_LAG = '⭐ `linkLag` は `VC-15` と同じく稼働時間の分で数え、文書の暦で進める。'
-const BD_2_ZERO = '`FR-009` が解さない形式のラグは 0 として流す'
-// see UF-128
+const VC_15_NOT_JUDGED = '`GRS` は、`VC-15` で、`linkLag` が 0 の依存と、`FR-009` が解する形式（`IMPS-359`）のラグを持つ依存だけを判じること。'
+const BD_2_LAG = '`GRS` は、`linkLag` を `VC-15` と同じく稼働時間の分で数えること。`GRS` は、`linkLag` を文書の暦で進めること。'
+const BD_2_ZERO = '`GRS` は、`FR-009` が解さない形式のラグを 0 として流すこと。'
+// Spec: UF-128
 const UF_128 = '文書の暦で稼働日を判じ、数え、進め、ラグを稼働日へ換算する'
 
-// see S-128, AT-48
+// Spec: S-128, AT-48
 const S_128 = numberIn(rowOf('T-209', 'S-128').by['値'] ?? '')
 const WORKING_DAYS = 7
 const ELAPSED_DAYS = 8
@@ -85,16 +85,21 @@ const TO = 2
 
 const linkOf = (lag: number | null, lagFormat: number | null): Record<string, unknown> => ({
   predecessorUid: FROM,
-  linkType: 1,
-  linkLag: lag,
-  lagFormat,
-  carry: {},
-  carryElements: [],
+  type: 1,
+  ...(lag === null ? {} : { linkLag: lag }),
+  ...(lagFormat === null ? {} : { lagFormat }),
 })
 
+// Why: an empty minutesPerDay is a project without the column.
+const projectWith = (project: Record<string, unknown> | undefined, minutesPerDay: number | null): Record<string, unknown> => {
+  const { minutesPerDay: _held, ...rest } = project ?? {}
+  return minutesPerDay === null ? rest : { ...rest, minutesPerDay }
+}
+
 function lineDocument(lag: number | null, lagFormat: number | null, minutesPerDay: number | null = null): Document {
-  const built = documentOf({ tasks: [panelTaskOf(FROM), panelTaskOf(TO, { dependencies: [linkOf(lag, lagFormat)] })] })
-  return { ...built, schedule: { ...built.schedule, project: { ...built.schedule.project, minutesPerDay } } }
+  const built = documentOf({ tasks: [panelTaskOf(FROM), panelTaskOf(TO, { predecessorLinks: [linkOf(lag, lagFormat)] })] })
+  const project = projectWith(built.scheduleData.project as Record<string, unknown> | undefined, minutesPerDay)
+  return { ...built, scheduleData: { ...built.scheduleData, project } } as Document
 }
 
 const LINE: ItemRef = { kind: 'dependency', successorUid: TO, ordinal: 0 }
@@ -107,10 +112,12 @@ describe(`FR-009 PR-42 -- ${FR_009_SHOWN_AND_TYPED}`, () => {
     expect(field.controls[0]?.text).toBe('2')
   })
 
+  // Spec: IMPS-353
   it('PR-42 converts with Project.minutesPerDay when it is set', () => {
     expect(lagFieldOf(lineDocument(tenthsOfDays(3, 450), WORKING_DAYS, 450)).text).toBe('3')
   })
 
+  // Spec: IMPS-365
   it(`PR-42 ${FR_009_DECIMALS} -- an imported fraction is shown, rounded to two places`, () => {
     expect(lagFieldOf(lineDocument(tenthsOfDays(0.5), WORKING_DAYS)).text).toBe('0.5')
     expect(lagFieldOf(lineDocument(tenthsOfDays(1) / 3, WORKING_DAYS)).text).toBe('0.33')
@@ -127,33 +134,35 @@ describe(`FR-009 PR-42 -- ${FR_009_SHOWN_AND_TYPED}`, () => {
     expect(lagFieldOf(lineDocument(24 * 60 * TENTHS, ELAPSED_DAYS_ESTIMATED)).text).toBe('1ed?')
   })
 
+  // Spec: IMPS-364
   it(`PR-42 ${FR_009_MINUTES}`, () => {
     expect(lagFieldOf(lineDocument(2880 * TENTHS, PERCENT)).text).toBe('2880m')
     expect(lagFieldOf(lineDocument(2880 * TENTHS, null)).text).toBe('2880m')
   })
 
+  // Spec: IMPS-351
   it('CM-38 the typed text is whole working days, handed on as they are', () => {
     const document = lineDocument(0, WORKING_DAYS)
     const control = lagFieldOf(document).controls[0]
     expect(control).toBeDefined()
     const commands = commandsOf(document, { row: 'PR-42', key: control!.key, text: '3' })
     expect(commands).toHaveLength(1)
-    expect(recordOf(commands[0]!)['kind']).toBe('setDependencyLag')
-    expect(recordOf(commands[0]!)['lagWorkingDays']).toBe(3)
+    expect(recordOf(commands[0]!)['type']).toBe('setDependencyLag')
+    expect(recordOf(commands[0]!)['lag']).toEqual({ type: 'workingDays', workingDays: 3 })
   })
 })
 
 function lagOf(result: ReturnType<typeof editDependency>): Readonly<Record<string, unknown>> {
   if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
-  const successor = result.document.schedule.tasks.find((one) => one.uid === TO)
-  const link = successor?.dependencies.find((one) => one.predecessorUid === FROM)
+  const successor = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === TO)
+  const link = successor?.predecessorLinks?.find((one) => one.predecessorUid === FROM)
   if (link === undefined) throw new Error('premise: the link is there')
   return { lag: link.linkLag, lagFormat: link.lagFormat }
 }
 
 describe(`FR-009 CM-38 -- ${FR_009_WRITTEN}`, () => {
   const setLag = (document: Document, lagWorkingDays: number) =>
-    editDependency(document, { kind: 'setDependencyLag', predecessorUid: FROM, successorUid: TO, lagWorkingDays })
+    editDependency(document, { type: 'setDependencyLag', predecessorUid: FROM, successorUid: TO, lag: { type: 'workingDays', workingDays: lagWorkingDays } })
 
   it('CM-38 two typed working days write 2 x S-128 x 10 and lagFormat 7 (minutesPerDay empty)', () => {
     expect(lagOf(setLag(lineDocument(0, null), 2))).toEqual({ lag: tenthsOfDays(2), lagFormat: WORKING_DAYS })
@@ -172,10 +181,11 @@ describe(`FR-009 CM-38 -- ${FR_009_WRITTEN}`, () => {
     expect(setLag(lineDocument(0, WORKING_DAYS), 1.5).ok).toBe(false)
   })
 
+  // Spec: IMPS-358
   it(`CM-36 ${FR_009_CREATED} -- a new link holds S-117 in tenths of a minute with lagFormat 7`, () => {
     const document = documentOf({ tasks: [panelTaskOf(FROM), panelTaskOf(TO)] })
     const result = editDependency(document, {
-      kind: 'createDependency', predecessorUid: FROM, successorUid: TO, predecessorEdge: 'finish', successorEdge: 'start',
+      type: 'createDependency', predecessorUid: FROM, successorUid: TO, predecessorSide: 'finish', successorSide: 'start',
     })
     expect(lagOf(result)).toEqual({ lag: 0, lagFormat: WORKING_DAYS })
   })
@@ -183,6 +193,7 @@ describe(`FR-009 CM-38 -- ${FR_009_WRITTEN}`, () => {
 
 const A = 101
 const B = 102
+const R0 = '64400000-0000-4000-8000-000000000000'
 
 interface Plan {
   readonly statusDate: string
@@ -194,41 +205,40 @@ interface Plan {
   readonly minutesPerDay?: number | null
 }
 
-// WHY: CR-710 reads the time of day (FR-054); an unpadded hour (T8:00:00) is no time and left the link unjudged.
+// Why: the time of day is read (FR-054); an unpadded hour (T8:00:00) is no time and left the link unjudged.
 const day = (date: number, hour: number): string => `2026-04-${String(date).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00`
 
 function planDocument(plan: Plan): Document {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.statusDate = plan.statusDate
-  raw.schedule.project.minutesPerDay = plan.minutesPerDay ?? null
-  raw.schedule.project.uidHighWaterMark = 1000
-  for (const calendar of raw.schedule.calendars) calendar.exceptions = []
+  const raw = taskGroupDocument([{ id: R0, parentId: null }])
+  raw.scheduleData.project = projectWith({ ...raw.scheduleData.project, statusDate: plan.statusDate }, plan.minutesPerDay ?? null)
+  raw.scheduleData.highestIssuedUid = 1000
+  for (const calendar of raw.scheduleData.calendars) delete calendar.exceptions
   const isDone = plan.aActualFinish !== null
-  raw.schedule.tasks = [
+  raw.scheduleData.tasks = [
     taskOf(A, {
       start: day(6, 8),
       finish: plan.aFinish,
-      actualStart: isDone ? day(6, 8) : null,
-      actualFinish: plan.aActualFinish,
+      ...(isDone ? { actualStart: day(6, 8), actualFinish: plan.aActualFinish } : {}),
       percentComplete: isDone ? 100 : 0,
+      grs: { taskGroupId: R0 },
     }),
     taskOf(B, {
       start: plan.bStart,
       finish: day(10, 17),
-      dependencies: [{ ...linkOf(plan.lag, plan.lagFormat), predecessorUid: A }],
+      predecessorLinks: [{ ...linkOf(plan.lag, plan.lagFormat), predecessorUid: A }],
+      grs: { taskGroupId: R0 },
     }),
   ]
-  raw.schedule.taskGroupMembers = [A, B].map((taskUid) => ({ taskUid, taskGroupId: 'r0' }))
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
 
 const contradictionsOn = (document: Document): readonly string[] =>
-  diagnoseDelay(document, workingCalendarOf(document.schedule)).findings
+  diagnoseDelay(document, workingCalendarOf(document.scheduleData)).findings
     .filter((one) => one.row === 'VC-15' && one.uid === B).map((one) => one.row)
 
-// WHY: the status date sits before both tasks, so no omission and no projected delay can arise.
+// Why: the status date sits before both tasks, so no omission and no projected delay can arise.
 const BEFORE = day(3, 17)
 const planned = (bStart: string, lag: number, lagFormat: number, minutesPerDay: number | null = null): Document =>
   planDocument({ statusDate: BEFORE, aFinish: day(7, 17), aActualFinish: null, bStart, lag, lagFormat, minutesPerDay })
@@ -238,7 +248,7 @@ describe(`VC-15 -- ${VC_15_LAG}`, () => {
     expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2), WORKING_DAYS))).toEqual(['VC-15'])
   })
 
-  // WHY: CR-710 advances the lag from A's instant (Tue 7th 17:00) by working minutes: two working days end Thu 9th 17:00,
+  // Why: the lag advances from A's instant (Tue 7th 17:00) by working minutes: two working days end Thu 9th 17:00,
   // so B holds from the next working morning (VC-15).
   it('VC-15 the same link holds when B starts on the 10th, two working days after A ends on the evening of the 7th', () => {
     expect(contradictionsOn(planned(day(10, 8), tenthsOfDays(2), WORKING_DAYS))).toEqual([])
@@ -248,7 +258,7 @@ describe(`VC-15 -- ${VC_15_LAG}`, () => {
     expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2, 450), WORKING_DAYS, 450))).toEqual(['VC-15'])
   })
 
-  // WHY: CR-710 counts the lag in working minutes and no longer rounds it to whole days: 1.5 days end at noon on the 9th.
+  // Why: the lag is counted in working minutes, not rounded to whole days: 1.5 days end at noon on the 9th.
   it('VC-15 one and a half working days after the evening of the 7th end at noon on the 9th: B at 13:00 holds', () => {
     expect(contradictionsOn(planned(day(9, 13), tenthsOfDays(1.5), WORKING_DAYS))).toEqual([])
   })
@@ -267,13 +277,13 @@ const terminalDelayOfB = (lagFormat: number): number | undefined => {
     lag: tenthsOfDays(2),
     lagFormat,
   })
-  return diagnoseDelay(document, workingCalendarOf(document.schedule)).terminalPushOuts
-    // WHY: CR-710 counts the push-out in working minutes (T-314); read back as working days of S-128 minutes.
+  return diagnoseDelay(document, workingCalendarOf(document.scheduleData)).terminalPushOuts
+    // Why: the push-out is counted in working minutes (T-314); read back as working days of S-128 minutes.
     .map((one) => ({ ...one, days: one.terminalDelayMinutes / S_128 })).find((one) => one.uid === B)?.days
 }
 
 describe(`BD-2 -- ${BD_2_LAG}`, () => {
-  // WHY: CR-710 reads instants: A ends Thu 9th 17:00, two working days of lag run Fri and Mon, so B (one day, planned
+  // Why: instants are read: A ends Thu 9th 17:00, two working days of lag run Fri and Mon, so B (one day, planned
   // Fri 10th) runs Tue 14th and ends two working days late (BD-2).
   it('BD-2 A finished on the evening of the 9th and B waits 2 working days after it, so B ends two working days late', () => {
     expect(terminalDelayOfB(WORKING_DAYS)).toBe(2)
@@ -284,9 +294,9 @@ describe(`BD-2 -- ${BD_2_LAG}`, () => {
   })
 })
 
-// see FR-009, TX-3, DFC-2465
+// Spec: FR-009, TX-3
 const FR_009_DAY_DOCUMENT_LITERAL =
-  '時を単位に打たれたラグを日の文書で稼働日の小数（`0.38`）に換えないのは、日の文書の見せ方を今のまま保つからである（利用者の判断）'
+  '時を単位に打ったラグを日の文書で稼働日の小数（`0.38`）に換えないのは、日の文書の見せ方を今のまま保つからである（利用者の判断）'
 const TX_3_LAG = '時刻を表示しないときは整数の稼働日 —— 形式 `5`・`3` のラグは字面で見せる、`FR-009`'
 const MINUTES = 3
 
@@ -297,9 +307,10 @@ describe('DFC-2465 FR-009 PR-42: a document that does not show the time of day s
   })
 
   it('premise: the document does not show the time of day', () => {
-    expect(lineDocument(0, WORKING_DAYS).documentSettings.isTimeOfDayVisible).toBe(false)
+    expect(lineDocument(0, WORKING_DAYS).documentSettings?.isTimeOfDayVisible).toBe(false)
   })
 
+  // Spec: IMPS-350, IMPS-359
   it.each([
     ['30 minutes in lagFormat 3', 30 * TENTHS, MINUTES, '30m'],
     ['90 minutes in lagFormat 3', 90 * TENTHS, MINUTES, '90m'],
@@ -314,10 +325,10 @@ describe('DFC-2465 FR-009 PR-42: a document that does not show the time of day s
   })
 })
 
-// see FR-009, TX-10, DFC-2466
+// Spec: FR-009, TX-10
 const FR_009_FINEST_UNIT =
-  '⭐ 2 つ以上の単位で打たれたとき（`1d 2h`）は、打たれた単位のうち最も細かいものの形式を書くこと（MUST） —— `1d 2h` は `5`、`2h 30m` は `3` である。'
-const FR_009_BARE_NUMBER = '単位の無い整数は稼働日（`7`）と読む。'
+  '2 つ以上の単位で打ったラグを書くとき（`1d 2h`）、`GRS` は、打った単位のうち最も細かいものの形式を書くこと —— `1d 2h` は `5`、`2h 30m` は `3` である。'
+const FR_009_BARE_NUMBER = '`GRS` は、単位の無い整数のラグを稼働日（`7`）と読むこと。'
 
 describe('DFC-2466 FR-009 CM-38: a lag typed in two or more units writes the format of the finest unit typed', () => {
   it('FR-009 still reads as quoted', () => {
@@ -348,6 +359,7 @@ describe('DFC-2466 FR-009 CM-38: a lag typed in two or more units writes the for
     expect(typed(text)).toEqual({ lag, lagFormat })
   })
 
+  // Spec: IMPS-355, IMPS-357
   it.each([
     ['2d', tenthsOfDays(2), WORKING_DAYS],
     ['3h', 3 * 60 * TENTHS, HOURS],

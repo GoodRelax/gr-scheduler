@@ -41,7 +41,7 @@ const T_266_NO_OTHER_ROW = '⛔ どの値も、ほかのタスクグループの
 const T_266_VALUES_LIVE_IN_T_206 =
   '値は `_assets/tbl-settings.md` の 表 T-206 が持ち、単位は画面の px である（マイルストーンの予定の幅だけが比である）。'
 const FR_104_EVERY_TARGET =
-  '`GRS` は、表示をどこまで縮小しても、描いているタスク・マイルストーン・進捗マーカー・依存線のそれぞれを、ポインタで指して操作できるようにすること（MUST）。'
+  '`GRS` は、表示をどこまで縮小しても、描いているタスク・マイルストーン・進捗ステータスマーク・依存線のそれぞれを、ポインターで指して操作できるようにすること（MUST）。'
 const FR_104_OWN_MARGIN = 'そのために、各操作対象に、他の対象に取られない掴み代を持たせること（MUST）。'
 const FR_104_INDEPENDENT =
   '⭐ 掴み代の値を対象ごとに独立させるのは、1 つの対象の掴みやすさを直したときに、ほかの対象の掴みやすさを変えないためである。'
@@ -53,20 +53,20 @@ const T_266_DUMMY_NOT_OUTSIDE = '⛔ 矩形のダミーの掴み代を印の外�
 const T_266_ARROW_DUMMY_SPLIT = '重なりは印の横幅の中央で割ること（MUST）。'
 const T_266_ACTUAL_HALF_CAP = '内側は実績の幅の半分までとすること（MUST）。'
 const T_266_PLAN_INNER_ZERO = '⭐ 予定の端の内側は既定を 0 とする —— 上げると短い予定では本体（`GA-9`）が消える。'
-const T_266_FADE_ONLY_SELECTED = '⚠️ フェードの掴み点（`GA-7` / `GA-8`）は、選んでいるタスクにだけ出る（`FR-075`）。'
+const T_266_FADE_ONLY_SELECTED = '⚠️ スロープハンドル（`GA-7` / `GA-8`）は、選んでいるタスクにだけ出る（`FR-075`）。'
 const T_266_NO_DISPLAY_RATIO =
   '⚠️ 掴み代に表示の倍率の描く比を掛けないこと（MUST NOT） —— 規則は 表 T-252 の `DS-7` が持つ。'
 
 const T_303_MARK_IS_PART_OF_THE_LINE =
-  '⭐ 続きの印はその依存線の一部である —— 押して離せばその依存線を選び（表 T-270 の `PE-12`）、掴み代は `FR-104` の 表 T-266 の `GA-24`、応える順は `FR-105` の 表 T-268 が持つ。'
+  '⭐ 続きマークはその依存線の一部である —— 押して離せばその依存線を選び（表 T-270 の `PE-12`）、掴み代は `FR-104` の 表 T-266 の `GA-24`、応える順は `FR-105` の 表 T-268 が持つ。'
 
-// WHY: the rows the table holds as it stands: CR-555 added GA-24, and the id before it was never
-// WHY: written (CR-431 used it as its example of an id that does not exist).
+// Why: the rows the table holds as it stands: CR-555 added GA-24, and the id before it was never
+// Why: written (CR-431 used it as its example of an id that does not exist).
 const EXPECTED_ROW_IDS = [...Array.from({ length: 22 }, (_one, at) => `GA-${at + 1}`), 'GA-24']
 const EXPECTED_VALUE_COUNT = 42
 
-// WHY: the continuation mark exists only on a line one of whose ends is not visible (table T-303),
-// WHY: which the three shared scenes never draw, so its row is read on a scene of its own.
+// Why: the continuation mark exists only on a line one of whose ends is not visible (table T-303),
+// Why: which the three shared scenes never draw, so its row is read on a scene of its own.
 type SceneKind = ShapeKind | 'elided'
 
 const ELIDED_MARK = 'EL-9'
@@ -82,13 +82,13 @@ const sceneKindOf = (shape: string): ShapeKind => {
   return 'rectangle'
 }
 
-// see S-63
-const RECTANGLE = sceneOf('rectangle', { isProgressMarkerVisible: true })
-const ARROW = sceneOf('arrow', { isProgressMarkerVisible: true })
-const MILESTONE = sceneOf('milestone', { isProgressMarkerVisible: true })
-// WHY: the same three Tasks drawn wider, so the line's successor lies wholly right of the Task Group Area
-// WHY: while its predecessor is still in it -- EL-4, a short line ending in the mark (EL-9).
-const ELIDED = sceneOf('rectangle', { isProgressMarkerVisible: true, zoomX: 16 })
+// Spec: S-63
+const RECTANGLE = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+const ARROW = sceneOf('arrow', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+const MILESTONE = sceneOf('milestone', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+// Why: the same three Tasks drawn wider, so the line's successor lies wholly right of the Task Group Lanes
+// Why: while its predecessor is still in it -- EL-4, a short line ending in the mark (EL-9).
+const ELIDED = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true }, dayWidthPx: 60 })
 
 const sceneFor = (kind: SceneKind): Scene =>
   kind === 'arrow' ? ARROW : kind === 'milestone' ? MILESTONE : kind === 'elided' ? ELIDED : RECTANGLE
@@ -155,6 +155,7 @@ describe('table T-266 -- the manuscript shape the 23 rows and the 42 values make
 })
 
 describe('grabSizesOf -- the 42 values reach the hit test unchanged', () => {
+  // Spec: IMPS-1609
   it.each(grabSettingIds())(`carries %s at the default table T-206 prints: ${T_266_VALUES_LIVE_IN_T_206}`, (settingId) => {
     expect(sizeIn(RECTANGLE.sizes, settingId), `${settingId} is not a key of GrabSizes`).toBeDefined()
     expect(sizeIn(RECTANGLE.sizes, settingId), `${settingId}: ${T_266_VALUES_LIVE_IN_T_206}`).toBeCloseTo(
@@ -163,8 +164,9 @@ describe('grabSizesOf -- the 42 values reach the hit test unchanged', () => {
     )
   })
 
+  // Spec: IMPS-1611
   it(`keeps the display ratio off every one of them: ${T_266_NO_DISPLAY_RATIO}`, () => {
-    const scaled = sceneOf('rectangle', { displayScale: 200 })
+    const scaled = sceneOf('rectangle', { displayScaleRatio: 2 })
     for (const settingId of grabSettingIds()) {
       expect(sizeIn(scaled.sizes, settingId), `${settingId}: ${T_266_NO_DISPLAY_RATIO}`).toBeCloseTo(
         defaultOf(settingId),
@@ -180,6 +182,7 @@ describe(`table T-266 -- every row is reachable with a pointer: ${FR_104_EVERY_T
     expect(lines.some((one) => one.continuation !== null && one.continuation !== undefined)).toBe(true)
   })
 
+  // Spec: IMPS-1608
   it.each(EXPECTED_ROW_IDS)('%s answers somewhere over the shape it belongs to', (id) => {
     const kind = sceneKindOfRow(grabTaskGroup(id))
     expect([...answersOf(kind)].sort(), `${id} (${kind}): ${FR_104_OWN_MARGIN}`).toContain(id)
@@ -197,6 +200,7 @@ describe(`table T-266 -- one value moves one target and one direction: ${FR_104_
     return { owner, kind, scene, changes: changesUnder(scene, PROBES[kind]!, moved) }
   }
 
+  // Spec: IMPS-1610
   it.each(grabSettingIds())(`%s moves no other row of table T-266: ${T_266_NO_OTHER_ROW}`, (settingId) => {
     const { owner, changes } = sweepOf(settingId)
     const strangers = changes.filter((one) => one.before !== owner.id && one.after !== owner.id)
@@ -209,9 +213,9 @@ describe(`table T-266 -- one value moves one target and one direction: ${FR_104_
   const MARKER_CAP = 'マーカーの中心で止めること'
   const INNER = '内側'
 
-  // WHY: only the inner value the clause names, never the row's other two: GA-3's inner reach
-  // WHY: stops at the marker's center, which stands nearer than S-257 ever does, so raising it
-  // WHY: cannot move an answer -- while S-256 and S-258 of the same row still can.
+  // Why: only the inner value the clause names, never the row's other two: GA-3's inner reach
+  // Why: stops at the marker's center, which stands nearer than S-257 ever does, so raising it
+  // Why: cannot move an answer -- while S-256 and S-258 of the same row still can.
   const cappedByTheMarker = (settingId: string): boolean => {
     const across = ownerOf(settingId).across
     if (!across.includes(MARKER_CAP) || !across.includes(INNER)) return false
@@ -220,7 +224,7 @@ describe(`table T-266 -- one value moves one target and one direction: ${FR_104_
   }
 
   const capped = (settingId: string): boolean =>
-    ownerOf(settingId).across.includes('印の幅の半分までとすること') || cappedByTheMarker(settingId)
+    ownerOf(settingId).across.includes('印の幅の半分までにすること') || cappedByTheMarker(settingId)
 
   it.each(grabSettingIds().filter((one) => !capped(one)))(
     `%s reaches the hit test: moving it moves at least one answer`,
@@ -233,10 +237,10 @@ describe(`table T-266 -- one value moves one target and one direction: ${FR_104_
     },
   )
 
-  // WHY: one Task's answers, not the row's: every Task drawn carries the same row of table T-266,
-  // WHY: so a bounding box over all three widens as soon as a neighbor's own grab starts answering.
-  // WHY: one Task's answers, not the row's: every Task drawn carries the same row of table T-266,
-  // WHY: so a bounding box over all three widens as soon as a neighbor's own grab starts answering.
+  // Why: one Task's answers, not the row's: every Task drawn carries the same row of table T-266,
+  // Why: so a bounding box over all three widens as soon as a neighbor's own grab starts answering.
+  // Why: one Task's answers, not the row's: every Task drawn carries the same row of table T-266,
+  // Why: so a bounding box over all three widens as soon as a neighbor's own grab starts answering.
   const answeringPoints = (scene: Scene, probes: readonly Probe[], sizes: GrabSizes, id: string) =>
     probes.filter((at) => {
       const answer = answerAt(scene, at.x, at.y, sizes)
@@ -258,16 +262,16 @@ describe(`table T-266 -- one value moves one target and one direction: ${FR_104_
     return inAcross ? 'across' : 'down'
   }
 
-  // WHY: a row whose down column is the dash has no band at all -- table T-266 gives GA-19 a margin
-  // WHY: measured from the drawn stroke's edge, so on a horizontal run it necessarily reaches down too.
+  // Why: a row whose down column is the dash has no band at all -- table T-266 gives GA-19 a margin
+  // Why: measured from the drawn stroke's edge, so on a horizontal run it necessarily reaches down too.
   const bandless = (settingId: string): boolean => ownerOf(settingId).down.trim() === NO_BAND
 
   const oneWay = grabSettingIds().filter(
     (one) => directionOf(one) !== 'both' && !capped(one) && !bandless(one),
   )
 
-  // WHY: the lines the grab already owned, not the whole grid: a taller band exposes columns that a
-  // WHY: neighboring task group shadowed at every earlier height, and that is reach gained, not reach moved.
+  // Why: the lines the grab already owned, not the whole grid: a taller band exposes columns that a
+  // Why: neighboring task group shadowed at every earlier height, and that is reach gained, not reach moved.
   it.each(oneWay)(`%s moves its target in one direction only: ${T_266_ONE_TARGET_A_ROW}`, (settingId) => {
     const owner = ownerOf(settingId)
     const kind = sceneKindOfRow(owner)
@@ -294,8 +298,8 @@ describe(`table T-266 -- one value moves one target and one direction: ${FR_104_
   })
 })
 
-// WHY: the Task no dependency touches -- a line leaves the predecessor's plan end at that very
-// WHY: height, and off the drawn shape table T-268 puts the line (TY-2) ahead of a plan end (TY-6).
+// Why: the Task no dependency touches -- a line leaves the predecessor's plan end at that very
+// Why: height, and off the drawn shape table T-268 puts the line (TY-2) ahead of a plan end (TY-6).
 describe('GA-1 / GA-2 -- the plan ends of a rectangle', () => {
   const plan = boxOf(planOf(RECTANGLE.unstarted))
   const outerStart = defaultOf('S-250')
@@ -311,6 +315,7 @@ describe('GA-1 / GA-2 -- the plan ends of a rectangle', () => {
     expect(grabAt(RECTANGLE, plan.right + outerFinish + 2, plan.middleY)).not.toBe('GA-2')
   })
 
+  // Spec: IMPS-1619
   it(`keeps the plan ends from eating the body, S-251 and S-254 being 0: ${T_266_PLAN_INNER_ZERO}`, () => {
     expect(defaultOf('S-251'), T_266_PLAN_INNER_ZERO).toBe(0)
     expect(defaultOf('S-254'), T_266_PLAN_INNER_ZERO).toBe(0)
@@ -319,8 +324,8 @@ describe('GA-1 / GA-2 -- the plan ends of a rectangle', () => {
 
   it('a dependency line takes the same point on the Task it leaves, as table T-268 orders', () => {
     const linked = boxOf(planOf(RECTANGLE.started))
-    // WHY: T-222 RP-2 bends the line at x1, S-298 past the exit edge, and drops it there (CR-758),
-    // WHY: so the press stands on that bend, which is still inside the plan end's outer S-253.
+    // Why: T-222 RP-2 bends the line at x1, S-298 past the exit edge, and drops it there (CR-758),
+    // Why: so the press stands on that bend, which is still inside the plan end's outer S-253.
     const x1 = linked.right + stored('S-298') * RATIO
     expect(x1 - linked.right, 'premise: the bend is inside the plan end grab').toBeLessThan(outerFinish)
     expect(grabAt(RECTANGLE, x1, linked.middleY)).toBe('GA-19')
@@ -341,7 +346,7 @@ describe('GA-3 / GA-4 -- the actual ends of a rectangle', () => {
   })
 
   it(`never lets the two ends swap on a short actual: ${T_266_ACTUAL_HALF_CAP}`, () => {
-    const short = sceneOf('rectangle', { zoomX: 0.5 })
+    const short = sceneOf('rectangle', { dayWidthPx: 1.875 })
     const bar = boxOf(actualOf(short.started))
     expect(bar.width, 'premise: the actual is narrower than twice the inner margin').toBeLessThan(
       2 * Math.min(defaultOf('S-257'), defaultOf('S-260')),
@@ -359,12 +364,14 @@ describe('GA-5 / GA-6 -- the dummy of a rectangle that has not started', () => {
     expect(dummies.length, 'the fixture drew no dummy, so this file cannot ask its question').toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-443, IMPS-447, IMPS-1615
   it(`takes the left half as GA-5 and the right half as GA-6: ${T_266_DUMMY_HALVES}`, () => {
     expect(ink, 'no dummy ink').not.toBeNull()
     expect(grabAt(RECTANGLE, ink!.left + ink!.width * 0.25, ink!.middleY), T_266_DUMMY_HALVES).toBe('GA-5')
     expect(grabAt(RECTANGLE, ink!.left + ink!.width * 0.75, ink!.middleY), T_266_DUMMY_HALVES).toBe('GA-6')
   })
 
+  // Spec: IMPS-1616
   it(`holds the dummy on its drawn mark and nothing wider: ${T_266_DUMMY_NOT_OUTSIDE}`, () => {
     expect(ink, 'no dummy ink').not.toBeNull()
     for (const x of [ink!.left - 2, ink!.right + 2]) {
@@ -373,6 +380,7 @@ describe('GA-5 / GA-6 -- the dummy of a rectangle that has not started', () => {
     }
   })
 
+  // Spec: IMPS-1613, IMPS-1614
   it(`keeps the dummy values apart from the actual values, equal by default: ${T_266_DUMMY_OWN_VALUES}`, () => {
     expect(grabTaskGroup('GA-5').settingIds, T_266_DUMMY_OWN_VALUES).toEqual(['S-262', 'S-263', 'S-264'])
     expect(grabTaskGroup('GA-3').settingIds, T_266_DUMMY_OWN_VALUES).toEqual(['S-256', 'S-257', 'S-258'])
@@ -471,11 +479,11 @@ describe('GA-15 / GA-16 / GA-17 -- the three diamonds of a milestone', () => {
     const outer = (plan.width * ratio) / 2
     const inner = actual.width / 2 + defaultOf('S-280')
     expect(outer, 'premise: the S-278 square is wider than the actual square').toBeGreaterThan(inner)
-    // WHY: the left of the diamond -- LP-7 stands the marker at the base diamond's right edge, and
-    // WHY: a marker outside the actual answers before the milestone plan (table T-268, TY-2 over TY-8).
+    // Why: both sides -- LP-7 stands the marker past the outer of the plan and basis diamonds (CR-915), so the marker
+    // Why: (GA-18, TY-2 over TY-8 of table T-268) no longer covers the right of the ring.
     expect(grabAt(MILESTONE, plan.middleX - (inner + outer) / 2, plan.middleY)).toBe('GA-15')
     expect(grabAt(MILESTONE, plan.middleX - outer - 3, plan.middleY)).not.toBe('GA-15')
-    expect(grabAt(MILESTONE, plan.middleX + (inner + outer) / 2, plan.middleY)).toBe('GA-18')
+    expect(grabAt(MILESTONE, plan.middleX + (inner + outer) / 2, plan.middleY)).toBe('GA-15')
   })
 
   it('GA-17 answers on the dummy diamond of a milestone that has not started', () => {
@@ -531,13 +539,13 @@ describe('GA-20 -- the resume icon is grabbed on a box that does not shrink', ()
   })
 
   it('keeps the box when the resume date is undecided, although the icon is drawn smaller', () => {
-    const undecided = sceneOf('rectangle', { isProgressMarkerVisible: true })
+    const undecided = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
     const shown = resumeOf(undecided.started)
     expect(shown, 'no resume icon was drawn').not.toBeNull()
     const box = boxOfRect(shown!.box)
     const marker = markerOf(undecided.started)
     expect(marker, 'no marker was drawn').not.toBeNull()
-    expect(box.width, '箱はそのタスクの進捗マーカーの径であり').toBeCloseTo(marker!.radius * 2, 3)
+    expect(box.width, '箱はそのタスクの進捗ステータスマークの径であり').toBeCloseTo(marker!.radius * 2, 3)
   })
 })
 
@@ -548,6 +556,7 @@ describe('GA-21 / GA-22 -- the dummy of a line-only shape splits at the center o
     expect(dummies.length, 'the fixture drew no dummy on the line-only shape').toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-1617
   it(`takes the left half as GA-21 and the right half as GA-22: ${T_266_ARROW_DUMMY_SPLIT}`, () => {
     const ink = boxOfRect(dummies[0]!.ink)
     expect(grabAt(ARROW, ink.left + ink.width * 0.25, ink.middleY), T_266_ARROW_DUMMY_SPLIT).toBe('GA-21')

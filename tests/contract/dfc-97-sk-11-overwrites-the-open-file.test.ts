@@ -1,75 +1,6 @@
-// Unit tests for the arm of `SK-11` that only a document ALREADY IN A FILE can
-// show: `Ctrl` ＋ `S` writes straight over that file, opens nothing, and asks
-// nothing.
-//
-// Unit under test: UF-48 `frame-loop.ts` of 表 T-075 (`SingleHtmlShell`, CP-25
-// of 表 T-062). It is the unit that holds the current document and drives the
-// save road, so it is the side that HAS an opened file to overwrite.
-//
-// ⚠️ Chapter 9 does not admit Unit as a TEST_LEVEL, so these have no node in
-// the specification. 表 T-218 of Chapter 7 gives them their place: TS-6,
-// tests/unit/.
-//
-// ---------------------------------------------------------------------------
-// ⛔ WHY THIS FILE EXISTS -- THE LEDGER ROW IT STANDS IN FOR
-// ---------------------------------------------------------------------------
-//
-// `docs/development-records/defects.md` DFC-97, from the reader's ruling of
-// 2026-08-27: 「その代わり Ctrl+S で簡単保存してもらう。」 The row was written as
-// a thing to build and then measured to be already built -- 「足す必要が無かった
-// …… `Ctrl` ＋ `S` は 表 T-036 の `SK-11`「保存する」として既に仕様に在る」 -- so
-// what is owed is not code but a case that would fall if the road came apart.
-//
-// ⛔ THE HALF THAT WAS UNCOVERED. tests/unit/uf-50.test.ts holds the KEY (that a
-// host press of `Ctrl` ＋ `S` becomes `SK-11`), the uf-30-31 unit test held
-// the COMMAND until CR-573 deleted it, and tests/unit/uf-47-48-choosers.test.ts and
-// tests/contract/dfc-66-fr-101-a-save-names-the-file-it-wrote.test.ts both drive
-// `SK-11` on a document that has NEVER been in a file -- the arm FR-096 sends to
-// the chooser. Nothing pressed it on a document that HAS one, which is the whole
-// of FR-060 and the only place DI-5's MUST can be read.
-//
-// ---------------------------------------------------------------------------
-// THE ROWS THESE CASES ANSWER TO (rule 03 §3: name the row, do not copy it)
-// ---------------------------------------------------------------------------
-//
-//   表 T-036 `SK-11` 「保存する（`FR-096` の定めにより `GRS JSON` で書く。上書き
-//            先は `FR-060`）」, 割当 `Ctrl+S` -- the key these cases press, read
-//            out of that column rather than typed
-//   `FR-060` 「作成者が開いたファイルを保存するとき、`GRS` は、**同じファイルへ上書
-//            きできるようにすること。**」, with ⭐「**その速い道は 表 T-036 の
-//            `SK-11` である（MUST）** —— **`IC-2` は `FR-096` の選択面を開く**の
-//            で、問わずに上書きする経路は鍵のほうが持つ」
-//   表 T-227 `DI-5` 「開いたファイルへの上書き保存 | **`FR-060` の経路では問わない
-//            こと（MUST）** —— **開いたファイルは、定義によりこの文書のファイルで
-//            ある。** 問うと、プロジェクト名を直しただけで毎回問われる」
-//   `FR-096` 「表 T-036 の `SK-11`（保存する）は、どの形式から開いた文書であっても
-//            `GRS JSON` で書くこと（MUST）」
-//   表 T-024 `IO-2` -- `GRS JSON`, the form those bytes are in
-//   表 T-034 `BT-4`, the bundled template: the one document whose values the
-//            specification has actually decided
-//   表 T-066 `CS-4` -- the file operation crosses frames, so a case has to stand
-//            inside the wait and let it end
-//
-// ---------------------------------------------------------------------------
-// ⛔ WHAT WAS READ OF `src/`: NOT ONE BODY (docs/development-rules/
-// 04-verification.md, section 1). The loop is reached through the declarations
-// tests/contract/dfc-66-fr-101-a-save-names-the-file-it-wrote.test.ts already imports,
-// and the bench below is that file's with one difference that is the whole
-// subject: `readOpenedFileState` answers `writable`, so the document HAS a file.
-// ---------------------------------------------------------------------------
-//
-// ⚠️ WHAT IS DELIBERATELY NOT ASSERTED
-//
-//   1. THE SPELLING OF THE BYTES. `FR-024` owns what a written `GRS JSON`
-//      document contains and tests/unit/uf-37-38.test.ts drives it; all that is
-//      asked here is that what landed on the file reads back as a document, so
-//      that "wrote something" cannot pass for "wrote the document".
-//   2. WHAT THE HEADER SHOWS AFTERWARDS. `FR-101` is
-//      tests/contract/dfc-66-fr-101-a-save-names-the-file-it-wrote.test.ts's.
-//   3. WHETHER THE SAVE REPAINTS. That file's head comment records the gap in
-//      the manuscript, and it is not reopened here.
+// Contract tests: SK-11 on a document already in a file writes over that file, opens nothing and asks nothing.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -99,11 +30,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, type SpecRow, type SpecTable, unbroken } from './spec-table'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-// ---------------------------------------------------------------------------
-// The manuscript, read at read time rather than copied (Chapter 1.9)
-// ---------------------------------------------------------------------------
+/* eslint-disable @typescript-eslint/no-explicit-any -- the bench patches the global requestAnimationFrame and casts the loop's results */
 
 const T_036: SpecTable = specTable('T-036')
 const T_024: SpecTable = specTable('T-024')
@@ -115,31 +42,24 @@ function rowOf(table: SpecTable, id: string): SpecRow {
   return found
 }
 
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
 
-/** `FR-060`'s ⭐ clause -- the reason the KEY and not the icon is pressed here. */
-const THE_FAST_ROAD_MUST = 'その速い道は 表 T-036 の `SK-11` である（MUST）'
+const THE_FAST_ROAD_MUST = '`GRS` は、問わずに上書きする速い道を 表 T-036 の `SK-11` とすること'
 
-/** `FR-096`'s clause that fixes the form those bytes are in. */
 const THE_FORM_MUST =
-  '表 T-036 の `SK-11`（保存する）は、どの形式から開いた文書であっても `GRS JSON` で書くこと（MUST）'
+  '作成者が 表 T-036 の `SK-11`（保存する）で書いたとき、`GRS` は、どの形式から開いた文書も `GRS JSON` で書くこと。'
 
-// see FR-036, T-036
+// Spec: FR-036, T-036
 const assignmentsIn = (cell: string): readonly (readonly string[])[] =>
   cell
     .split('\uff0f')
     .map((one) => [...one.matchAll(/`([^`]+)`/g)].map((span) => span[1] ?? ''))
     .filter((keys) => keys.length > 0)
 
-/**
- * The keystroke 表 T-036 assigns one row, read out of its 割当 column.
- *
- * The column spells each key in its own code span joined by a full-width plus,
- * and a row with two assignments separates them by a full-width slash.
- */
+// Summary: keyOf() builds the first keystroke a T-036 row assigns, its last code span being the key.
 function keyOf(id: string): KeyInput {
   const parts = assignmentsIn(rowOf(T_036, id).by['割当'] ?? '')[0] ?? []
   const last = parts[parts.length - 1]
@@ -149,20 +69,15 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
 
-/** `SK-11` -- 「保存する」. */
 const SK_11 = keyOf('SK-11')
-
-// ---------------------------------------------------------------------------
-// The document. `BT-4` of 表 T-034.
-// ---------------------------------------------------------------------------
 
 const TEMPLATE_PATH = join(
   process.cwd(),
@@ -172,17 +87,14 @@ const TEMPLATE_PATH = join(
   'startup-template.json',
 )
 
+// Spec: BT-4
 function templateDocument(): Document {
-  const read = documentFromJson(readFileSync(TEMPLATE_PATH, 'utf8'))
+  const read = documentFromJson(readRepoFile(TEMPLATE_PATH, 'utf8'))
   if (!read.ok) {
     throw new Error(`the bundled template is not GRS JSON: ${JSON.stringify(read.faults)}`)
   }
   return read.document
 }
-
-// ---------------------------------------------------------------------------
-// The host. `BO-1` of 表 T-077 has settled these by the time a loop exists.
-// ---------------------------------------------------------------------------
 
 const SCREEN: FrameEnvironment = {
   width: 1000,
@@ -191,7 +103,6 @@ const SCREEN: FrameEnvironment = {
   scrollbarThickness: 8,
 }
 
-/** The file this document was opened from, and the one FR-060 writes back to. */
 const OPEN_FILE_NAME = 'plan-of-record.grs.json'
 
 const realRaf = (globalThis as any).requestAnimationFrame
@@ -201,7 +112,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-/** Let every promise the loop is waiting on settle, on both queues (`CS-4`). */
+// Summary: settle() drains the microtask queue and one macrotask turn, so a CS-4 file operation ends.
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 16; turn += 1) await Promise.resolve()
   await new Promise((resolve) => setTimeout(resolve, 0))
@@ -209,26 +120,16 @@ async function settle(): Promise<void> {
 
 interface Bench {
   readonly loop: FrameLoop
-  /** Every overwrite of the opened file the loop asked `IF-3` for, oldest first. */
   readonly overwritten: Uint8Array[]
-  /** Every CHOSEN write -- the chooser road, which FR-060 does not take. */
   readonly chosen: ChosenFileWrite[]
   runFrames(): void
-  /** Every description the loop has put up, oldest first. */
   views(): readonly ScreenView[]
   last(): ScreenView
 }
 
-/**
- * IF-3's far side, with a document that HAS a file.
- *
- * ⭐ THIS IS THE ONE DIFFERENCE FROM THE `DFC-66` BENCH: `readOpenedFileState`
- * answers `writable`, which is the state `FR-060` is about. `writeChosenFile`
- * still works, so a road that took the chooser would land a file and be seen --
- * it is not stubbed out into silence.
- *
- * @purity non-pure
- */
+// Why: writeChosenFile still records, so a road that took the chooser would land
+// a file and be seen rather than stubbed into silence.
+/** @purity non-pure */
 function bench(document: Document): Bench {
   const overwritten: Uint8Array[] = []
   const chosen: ChosenFileWrite[] = []
@@ -269,15 +170,15 @@ function bench(document: Document): Bench {
   }
 
   const wiring: ScreenWiring = { surface, language: 'ja' as DisplayLanguage }
-  const loop = frameLoop({ showSvg: () => {} } as any, document, SCREEN, wiring, store)
+  const loop = frameLoop({ showBeneathPicture: () => {} } as any, document, SCREEN, wiring, store)
 
   return {
     loop,
     overwritten,
     chosen,
     runFrames: () => {
-      // Bounded, so a loop that asks for a frame from inside a frame -- which
-      // `NFR-010` forbids -- ends the case instead of hanging it.
+      // Why: bounded, so a loop that asks for a frame inside a frame, which NFR-010
+      // forbids, ends the case instead of hanging it.
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
       }
@@ -292,7 +193,6 @@ function bench(document: Document): Bench {
   }
 }
 
-/** One press of `SK-11`, waited out across the frames `CS-4` puts it over. */
 async function pressSave(one: Bench): Promise<void> {
   one.loop.receiveInput(SK_11)
   one.runFrames()
@@ -300,20 +200,17 @@ async function pressSave(one: Bench): Promise<void> {
   one.runFrames()
 }
 
-// ===========================================================================
-// The manuscript still says what these cases read
-// ===========================================================================
-
+// Spec: SK-11, FR-060, FR-096, IO-2, DI-5
 describe('the manuscript still says what these cases read', () => {
   it('⭐ 表 T-036 still assigns `Ctrl` ＋ `S` to SK-11, and points it at FR-060', () => {
     expect(SK_11.key).toBe('S')
-    expect(SK_11.modifiers.ctrl, 'table T-036 no longer spells SK-11 with Ctrl').toBe(true)
-    expect(SK_11.modifiers.shift).toBe(false)
-    expect(SK_11.modifiers.alt).toBe(false)
-    // ⚠️ The raw cell, not `bare`: that helper answers the FIRST code span of a
-    // cell, and this claim is about a phrase the cell holds further along.
+    expect(SK_11.modifiers.isCtrlPressed, 'table T-036 no longer spells SK-11 with Ctrl').toBe(true)
+    expect(SK_11.modifiers.isShiftPressed).toBe(false)
+    expect(SK_11.modifiers.isAltPressed).toBe(false)
+    // Why: the raw cell, not bare(): bare() answers the first code span of a cell,
+    // and this phrase sits further along.
     const action = rowOf(T_036, 'SK-11').by['操作'] ?? ''
-    expect(action, '表 T-036 の `SK-11`: 上書き先は `FR-060`').toContain('上書き先は `FR-060`')
+    expect(action, '表 T-036 の `SK-11`: 上書き先は `FR-060`').toContain('`SK-11` で保存したとき、`GRS` は、上書き先を `FR-060` に従わせること。')
   })
 
   it('⭐ FR-060 still calls SK-11 the fast road, and FR-096 still fixes the form', () => {
@@ -324,20 +221,15 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⭐ DI-5 still forbids a question on this road', () => {
     const di5 = rowOf(T_227, 'DI-5').by['規則'] ?? ''
-    expect(di5, '表 T-227 の `DI-5`').toContain('`FR-060` の経路では問わないこと（MUST）')
+    expect(di5, '表 T-227 の `DI-5`').toContain('作成者が `FR-060` の経路で上書き保存するとき、`GRS` は、上書きしてよいかを問わないこと')
   })
 })
 
-// ===========================================================================
-// FR-060 (MUST) -- the key writes over the file the document came from
-// ===========================================================================
-
+// Why: FR-024 owns the spelling of the bytes and FR-101 the header afterwards,
+// so the cases assert neither.
+// Spec: FR-060, SK-11, DI-5, FR-096
 describe('FR-060 -- `Ctrl` ＋ `S` on a document that is already in a file', () => {
   it('⛔ writes over that very file, through the member that names it', async () => {
-    // 「同じファイルへ上書きできるようにすること」, and ⭐「その速い道は 表 T-036 の
-    // `SK-11` である（MUST）」.
-    // GOES RED IF: the press takes the chooser road, or takes no road at all --
-    // both leave `overwritten` empty.
     const one = bench(templateDocument())
     await pressSave(one)
 
@@ -345,10 +237,8 @@ describe('FR-060 -- `Ctrl` ＋ `S` on a document that is already in a file', () 
   })
 
   it('⛔ opens no chooser to do it -- that road is `IC-2`, not the key', async () => {
-    // 「⭐ **`IC-2` は `FR-096` の選択面を開く**ので、問わずに上書きする経路は鍵の
-    // ほうが持つ」. ⭐ The store below WOULD have taken a chosen write and
-    // recorded it, so an empty roster is the claim and not a stub.
-    // GOES RED IF: the key is wired to the same road the export icon takes.
+    // Why: the store would record a chosen write, so the empty roster is the claim
+    // and not a stub.
     const one = bench(templateDocument())
     await pressSave(one)
 
@@ -357,11 +247,8 @@ describe('FR-060 -- `Ctrl` ＋ `S` on a document that is already in a file', () 
   })
 
   it('⛔ DI-5 (MUST): asks nothing, on any frame of the press', async () => {
-    // 「**`FR-060` の経路では問わないこと（MUST）** —— **開いたファイルは、定義に
-    // よりこの文書のファイルである。** 問うと、プロジェクト名を直しただけで毎回問
-    // われる」. ⭐ EVERY description is read, not only the last: a question that
-    // went up and came down again inside the wait would still have been asked.
-    // GOES RED IF: the overwrite is sent through DI-4's confirmation.
+    // Why: every description is read, not only the last, so a DI-4 question that
+    // went up and came down inside the wait still counts as asked.
     const one = bench(templateDocument())
     await pressSave(one)
 
@@ -372,11 +259,8 @@ describe('FR-060 -- `Ctrl` ＋ `S` on a document that is already in a file', () 
   })
 
   it('⛔ FR-096 (MUST): what lands on that file is GRS JSON, the whole document', async () => {
-    // 「どの形式から開いた文書であっても `GRS JSON` で書くこと（MUST）」, and
-    // 表 T-024 の `IO-2` is that form. ⭐ Read back through the codec rather than
-    // matched against a string, so "wrote something" cannot pass for "wrote the
-    // document".
-    // GOES RED IF: the bytes are MSPDI, a picture, or an empty file.
+    // Why: read back through the codec rather than matched against a string, so
+    // "wrote something" cannot pass for "wrote the document".
     const one = bench(templateDocument())
     await pressSave(one)
 
@@ -387,11 +271,8 @@ describe('FR-060 -- `Ctrl` ＋ `S` on a document that is already in a file', () 
   })
 
   it('⛔ DFC-66 lives on the other side of this: a second press writes again', async () => {
-    // `FR-060`'s RATIONALE: 「往復が同じファイルで閉じないと、どれが最新かを人が管
-    // 理することになる。」 A road that overwrites once and then falls back to the
-    // chooser -- or to nothing -- does not close the round trip.
-    // GOES RED IF: the second press writes no bytes, or writes them somewhere
-    // else.
+    // Why: a road that overwrites once and then falls back to the chooser, or to
+    // nothing, does not close the round trip on the same file.
     const one = bench(templateDocument())
     await pressSave(one)
     await pressSave(one)

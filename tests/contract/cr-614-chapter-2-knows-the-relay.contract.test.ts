@@ -1,7 +1,7 @@
 // CR-614 spec-only tests: chapter 2 knows the local MCP relay -- SEAM-B (relay side), SEAM-C, and the rows of tables T-007 / T-008.
 
 import { createHash, randomBytes } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { connect, type Socket } from 'node:net'
 import { networkInterfaces } from 'node:os'
 import { join } from 'node:path'
@@ -16,6 +16,7 @@ import {
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import { specTable } from './spec-table'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -74,7 +75,7 @@ const refusalReasonOf = (value: unknown): unknown =>
 
 const isPageNotConnected = (result: Json): boolean => refusalReasonOf(result['structuredContent']) === 'pageNotConnected'
 
-// see UF-188, PI-17
+// Spec: UF-188, PI-17
 class RelayedPage {
   private frames = Buffer.alloc(0)
 
@@ -215,10 +216,10 @@ const nonLoopbackIpv4 = (): string[] => {
 }
 
 const MEMBERS: readonly string[] = specTable('T-107').rows.map((row) => (row.cells[1] ?? '').replace(/`/g, ''))
-const PROPERTIES = new Set(['agentApiVersion', 'schemaVersion'])
+const PROPERTIES = new Set(['pageAgentApiVersion', 'schemaVersion'])
 
 const A_STAMP = 'stamp-614'
-// WHY: the specification names no reason value for a malformed applyCommands, so
+// Why: the specification names no reason value for a malformed applyCommands, so
 // this value is the test's own; only its equality across the two roads is held.
 const MALFORMED_REASON = 'malformedRequest'
 
@@ -234,7 +235,7 @@ interface ValidatingApi {
   readonly applyDirectly: (request: unknown) => unknown
 }
 
-// see AG-5, AG-9a
+// Spec: AG-5, AG-9a
 const validatingApi = (): ValidatingApi => {
   const applied: unknown[][] = []
   const applyCommands = (...args: unknown[]): unknown =>
@@ -267,10 +268,10 @@ const theRelay = (): McpRelay => {
 async function connectPage(api: AgentApi): Promise<RelayedPage> {
   const page = await openPage(theRelay().port, api)
   const pageUrl = theRelay().pageUrl
-  page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: pageUrl.slice(pageUrl.indexOf('#') + 1) } })
+  page.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: pageUrl.slice(pageUrl.indexOf('#') + 1), ...RELAY_PAGE_VERSIONS } })
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    if (!isPageNotConnected(await client.callTool('agentApiVersion'))) return page
+    if (!isPageNotConnected(await client.callTool('pageAgentApiVersion'))) return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
   }
@@ -306,7 +307,7 @@ describe('SEAM-B relay side: the relay is reached through 127.0.0.1 only (CN-6, 
     const port = theRelay().port
     const addresses = nonLoopbackIpv4()
     if (addresses.length === 0) {
-      // WHY: with no such address the refusal cannot be shown; hold the bind address instead of passing silently.
+      // Why: with no such address the refusal cannot be shown; hold the bind address instead of passing silently.
       const own = await probe('127.0.0.1', port)
       expect(own.peer, 'this machine has no non-loopback IPv4 address; held instead: the listener answers as 127.0.0.1').toBe(
         '127.0.0.1',
@@ -325,7 +326,7 @@ describe('SEAM-B relay side: the relay is reached through 127.0.0.1 only (CN-6, 
     expect(new URL(theRelay().pageUrl).hostname).toBe('127.0.0.1')
     expect(new URL(theRelay().pageUrl).port).toBe(String(port))
     expect(own.peer, own.how).toBe('127.0.0.1')
-    // WHY: a wildcard bind would also answer on another loopback address; 127.0.0.1 alone does not.
+    // Why: a wildcard bind would also answer on another loopback address; 127.0.0.1 alone does not.
     expect(sibling.reached, `127.0.0.2: ${sibling.how}`).toBe(false)
   })
 })
@@ -414,7 +415,7 @@ describe('SEAM-A / SEAM-B page side are held by tests/nfr/nfr-004-single-file.te
     expect(route('CHN-14').slice(0, 2)).toEqual(['DEV-1', 'DEV-6'])
     expect(route('CHN-14')[ROUTE_METHOD], `CHN-14 method: "${QUOTE.sameAsAbove}" (CHN-13's)`).toBe(QUOTE.sameAsAbove)
 
-    const lines = readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').split('\n')
+    const lines = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').split('\n')
     const caption = lines.findIndex((line) => line.startsWith(QUOTE.t008Caption))
     expect(caption, 'T-008 caption found').toBeGreaterThanOrEqual(0)
     const note = lines.slice(caption + 1).find((line) => line.startsWith('>')) ?? ''

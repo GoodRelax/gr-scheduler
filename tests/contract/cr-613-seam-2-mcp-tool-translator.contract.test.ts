@@ -1,6 +1,6 @@
 // CR-613 spec-only tests: SEAM-2, McpToolTranslator (PI-40, UF-186) against table T-107, AG-12 (2) (4) (5) and AG-9a.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,7 +16,7 @@ import {
 import { englishOf, manuscriptMembers } from './cr-796-manuscript-english'
 import { specTable } from './spec-table'
 
-// WHY: read raw rather than through specTable, which drops each `<br>`;
+// Why: read raw rather than through specTable, which drops each `<br>`;
 // SEAM-2 turns each one into a newline in the description.
 interface T107Row {
   readonly id: string
@@ -33,8 +33,8 @@ const NAME_COLUMN = 2
 const ARGUMENT_COLUMN = 4
 const DESCRIPTION_COLUMN = 6
 
-// see T-107, AG-12
-// WHY: the argument cell writes one argument per line as `name`: type, and the keys only the MCP tool takes
+// Spec: T-107, AG-12
+// Why: the argument cell writes one argument per line as `name`: type, and the keys only the MCP tool takes
 // open with the label the table prints for them -- the Japanese is the table's own word.
 const ARGUMENT_LINE = /^`([A-Za-z_$][\w$]*)`:/
 const TOOL_ONLY_LINE = /^\u26a0\ufe0f MCP \u3060\u3051\u306e\u9375 `([A-Za-z_$][\w$]*)`:/
@@ -49,7 +49,7 @@ const rawCells = (line: string): string[] =>
   line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim())
 
 const T_107: readonly T107Row[] = (() => {
-  const lines = readFileSync(AGENT_API_MEMBERS, 'utf8').split(/\r?\n/)
+  const lines = readRepoFile(AGENT_API_MEMBERS, 'utf8').split(/\r?\n/)
   const at = lines.findIndex((line) => line.startsWith('**') && line.includes('T-107'))
   if (at < 0) throw new Error('table T-107 is not in tbl-agent-api-members.md')
   const rows: T107Row[] = []
@@ -75,12 +75,12 @@ const T_107: readonly T107Row[] = (() => {
   return rows
 })()
 
-// see T-107
+// Spec: T-107
 const PARAM_KEYS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
   T_107.map((row) => [row.name, row.paramKeys]),
 )
 
-// see AG-12
+// Spec: AG-12
 const TOOL_ONLY_KEYS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
   T_107.filter((row) => row.toolOnlyKeys.length > 0).map((row) => [row.name, row.toolOnlyKeys]),
 )
@@ -96,10 +96,11 @@ const texts = (result: McpToolResult): string[] =>
 
 const A_STAMP = 'stamp-7'
 const A_REFUSAL = {
-  target: 'applyCommands',
+  refusedBy: 'page',
+  member: 'applyCommands',
   reason: 'RS-61',
   stamp: A_STAMP,
-  refusals: [{ target: 'task:3', reason: 'IV-2' }],
+  commandRefusals: [{ target: 'task:3', reason: 'IV-2' }],
 }
 
 describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))', () => {
@@ -110,32 +111,32 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
     expect(T_107.map((row) => row.name)).toEqual(shared.map((row) => (row.cells[1] ?? '').replace(/`/g, '')))
   })
 
-  // see AM-3, AM-25
+  // Spec: AM-3, AM-25
   it('the argument column of T-107 names the fourteen members with arguments and the MCP-only keys of the export rows and watchChanges', () => {
     expect(Object.entries(PARAM_KEYS).filter(([, keys]) => keys.length > 0)).toEqual([
-      ['readSchema', ['which', 'defs', 'full']],
-      ['readDocument', ['includeCarry', 'taskUids', 'parts']],
-      ['readSearchRows', ['word', 'filters', 'offset', 'limit']],
-      ['readTableRows', ['table', 'word', 'filters', 'offset', 'limit']],
-      ['readDelayDiagnostics', ['parts', 'limit']],
+      ['readSchema', ['part', 'defs', 'returnsWholeSchema', 'requestedGrsJsonVersion']],
+      ['readDocument', ['includesPassthrough', 'taskUids', 'parts']],
+      ['readSearchRows', ['word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
+      ['readTableRows', ['table', 'word', 'followsScreenFiltersAndSort', 'offset', 'limit']],
+      ['readDelayDiagnosis', ['parts', 'limit']],
       ['applyCommands', ['request']],
       ['importDocument', ['source']],
-      ['issueDelayFixes', ['expectedStamp', 'fixKeys']],
+      ['applyFixProposals', ['expectedStamp', 'fixProposalKeys']],
       ['undoEdit', ['expectedStamp']],
       ['redoEdit', ['expectedStamp']],
       ['focusTask', ['taskUid']],
       ['showOnlyTasks', ['taskUids']],
-      ['closeWindow', ['which']],
+      ['closeWindow', ['tableWindow']],
       ['watchChanges', ['receive']],
     ])
     expect(TOOL_ONLY_KEYS).toEqual({
-      exportJson: ['fileName', 'overwrite'],
-      exportMspdi: ['fileName', 'overwrite'],
-      exportSvg: ['fileName', 'overwrite'],
-      exportPng: ['fileName', 'overwrite'],
-      exportEmbeddedHtml: ['fileName', 'overwrite'],
-      exportFixLogTsv: ['fileName', 'overwrite'],
-      watchChanges: ['waitMs'],
+      exportJson: ['fileName', 'canOverwrite'],
+      exportMspdi: ['fileName', 'canOverwrite'],
+      exportSvg: ['fileName', 'canOverwrite'],
+      exportPng: ['fileName', 'canOverwrite'],
+      exportEmbeddedHtml: ['fileName', 'canOverwrite'],
+      exportFixLogTsv: ['fileName', 'canOverwrite'],
+      watchChanges: ['waitMilliseconds'],
     })
   })
 
@@ -144,7 +145,6 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
   })
 
   it('design 3.1: each description is the English of the row\'s description cell, printed from the manuscript (each line a newline)', () => {
-    // see CR-796
     const got = mcpToolList().map((tool) => ({ name: tool.name, description: tool.description }))
     expect(got).toEqual(manuscriptMembers().map((row) => ({ name: row.name, description: englishOf(row.carries) })))
   })
@@ -160,12 +160,12 @@ describe('SEAM-2 mcpToolList: the tools are table T-107, row for row (AG-12 (4))
 
   it('AG-12 (5): watchChanges takes exactly waitMs, a number', () => {
     const properties = toolNamed('watchChanges').inputSchema.properties
-    expect(Object.keys(properties)).toEqual(['waitMs'])
-    expect(properties['waitMs']).toMatchObject({ type: 'number' })
+    expect(Object.keys(properties)).toEqual(['waitMilliseconds'])
+    expect(properties['waitMilliseconds']).toMatchObject({ type: 'number' })
   })
 
   it('design 3.1: the two properties and the members without a parameter take an empty object', () => {
-    for (const name of ['agentApiVersion', 'schemaVersion', 'readStamp', 'requestOpenFile']) {
+    for (const name of ['pageAgentApiVersion', 'newestKnownGrsJsonVersion', 'readStamp', 'requestOpenFile']) {
       expect(toolNamed(name).inputSchema.properties, name).toEqual({})
     }
   })
@@ -212,7 +212,7 @@ describe('SEAM-2 relayedCallOf: a tool call becomes the call the page answers', 
 
 describe('SEAM-2 mcpToolResultOf: the page\'s answer becomes the tool\'s answer', () => {
   it('design 3.1: an object result is the text of its JSON and the structured value itself', () => {
-    const result = { ok: true, stamp: A_STAMP, value: { title: 'x' } }
+    const result = { isAccepted: true, stamp: A_STAMP, value: { title: 'x' } }
     const got = mcpToolResultOf('readStamp', { result })
     expect(got.content).toEqual([{ type: 'text', text: JSON.stringify(result) }])
     expect(got.structuredContent).toEqual(result)
@@ -229,7 +229,7 @@ describe('SEAM-2 mcpToolResultOf: the page\'s answer becomes the tool\'s answer'
   })
 
   it('AG-9a: a refusal of applyCommands stays a value -- not an MCP error, same target, reason and stamp', () => {
-    const result = { ok: false, refusal: A_REFUSAL }
+    const result = { isAccepted: false, refusal: A_REFUSAL }
     const got = mcpToolResultOf('applyCommands', { result })
     expect(got.isError ?? false).toBe(false)
     expect(got.structuredContent).toEqual(result)
@@ -237,7 +237,7 @@ describe('SEAM-2 mcpToolResultOf: the page\'s answer becomes the tool\'s answer'
   })
 
   it('AG-9a: a refusal with ok:false (e.g. exportPng failing, AG-8) stays a value too', () => {
-    const result = { ok: false, refusal: A_REFUSAL }
+    const result = { isAccepted: false, refusal: A_REFUSAL }
     const got = mcpToolResultOf('exportPng', { result })
     expect(got.isError ?? false).toBe(false)
     expect(got.structuredContent).toEqual(result)
@@ -245,7 +245,7 @@ describe('SEAM-2 mcpToolResultOf: the page\'s answer becomes the tool\'s answer'
 
   it('design 3.1: exportPng\'s base64 value is returned as an MCP image', () => {
     const base64 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3]).toString('base64')
-    const got = mcpToolResultOf('exportPng', { result: { ok: true, value: base64 } })
+    const got = mcpToolResultOf('exportPng', { result: { isAccepted: true, value: base64 } })
     expect(got.content).toEqual([{ type: 'image', data: base64, mimeType: 'image/png' }])
     expect(got.isError ?? false).toBe(false)
   })
@@ -263,17 +263,16 @@ describe('SEAM-2 pageNotConnectedResult (AG-12 (2), design 5)', () => {
     const got = pageNotConnectedResult(PAGE_URL)
     expect(got.isError ?? false).toBe(false)
     expect(got.structuredContent).toEqual({
-      ok: false,
+      isAccepted: false,
       refusal: {
-        target: 'relay',
+        refusedBy: 'relay',
+        member: '',
         reason: 'pageNotConnected',
-        stamp: null,
-        refusals: [],
-        what: expect.any(String),
+        message: expect.any(String),
         pageUrl: PAGE_URL,
       },
     })
-    const what = (got.structuredContent?.['refusal'] as { what: string }).what
+    const what = (got.structuredContent?.['refusal'] as { message: string }).message
     expect(what.trim().length).toBeGreaterThan(0)
   })
 

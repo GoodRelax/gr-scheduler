@@ -1,23 +1,26 @@
 // CR-828 on the shipped build: the help's browser functions block shows the dictionary sentence under its rows, in ja and en, within one screen.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 const ROOT = process.cwd()
-const REQUIREMENTS = unbroken(readFileSync(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
+const REQUIREMENTS = unbroken(readRepoFile(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
 
 const FR_036_BROWSER_NOTE =
-  '⭐ 本表の行の塊は、行の下に 1 文を添え、ブラウザが保存の前に出す確認にサイトの名が出ても、`GRS` は手元のファイルを書き換えるだけでどこへも送らないことを告げること（MUST） —— 利用者が、その確認を GRS がサーバーへ送る印と読ませないために、ヘルプに 1 文を足すと定めた。'
-const FR_036_NOTE_WORDS = '文の語は `FR-038` の辞書（`_source/display-words.json`）が、ブラウザの機能の塊の名を鍵にして持つ。'
+  '`GRS` は、表 T-255 の行の塊の行の下に、ブラウザーが保存の前に出す確認にサイトの名が出ても、`GRS` は手元のファイルを書き換えるだけでどこへも送らないことを告げる 1 文を添えること。'
+// Spec: IMPS-1149
+const FR_036_NOTE_WORDS = '`FR-038` の辞書（`_source/display-words.json`）は、1 文の語を、ブラウザーの機能の塊の名を鍵にして持つ。'
 const FR_036_ONE_SCREEN =
-  'ない環境の両方で、ヘルプの言語が日本語でも英語でも、開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を 1 画面に収め、縦にも横にもスクロールを要さないこと（MUST）'
+  '`MC-11` の環境の両方で、ヘルプの言語が日本語でも英語でも、開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を、縦にも横にもスクロールを要さずに 1 画面に収めること'
 
-const WORDS = JSON.parse(readFileSync(join(ROOT, 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly helpBlockNotes: readonly { readonly block: string; readonly text: Readonly<Record<string, string>> }[]
 }
 const NOTE = WORDS.helpBlockNotes.find((one) => one.block === 'browser')?.text ?? {}
@@ -32,13 +35,13 @@ const HELP = `[data-role="${nameOf('U-30')}"]`
 const HELP_ENTRY = `[data-role="${nameOf('U-31')}"] [data-icon="${rowOf(T_109, 'IC-22').id}"]`
 const HELP_LANGUAGE_ENTRY = `${HELP} [data-icon="${rowOf(T_109, 'IC-128').id}"]`
 
-// see FR-036, MC-6
+// Spec: FR-036, MC-6
 const SCREENS: readonly (readonly [string, { width: number; height: number }])[] = [
   ['1280 x 627', { width: 1280, height: 627 }],
   ['MC-6', screenOf(rowOf(specTable('T-025'), 'MC-6'))],
 ]
 
-// WHY: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
+// Why: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
 const EDGE = 1.5
 
 interface NoteReading {
@@ -63,8 +66,8 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-// see FR-036, T-255
-/** @purity semi-pure-b */
+// Spec: FR-036, T-255
+/** @purity semi-pure-mutable */
 async function readNote(page: Page, sentence: Readonly<Record<string, string>>): Promise<NoteReading> {
   return page.evaluate(
     ({ help, rows, words }) => {
@@ -98,7 +101,7 @@ async function readNote(page: Page, sentence: Readonly<Record<string, string>>):
   )
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function isShown(page: Page): Promise<boolean> {
   return page.evaluate((wanted: string) => {
     const box = document.querySelector(wanted)?.getBoundingClientRect()
@@ -116,12 +119,10 @@ async function readBothLanguages(size: { width: number; height: number }): Promi
     await readSettledDrawnSvg(page)
     await page.click(HELP_ENTRY, { timeout: 8_000 })
     await expect.poll(() => isShown(page)).toBe(true)
-    await page.waitForTimeout(400)
-    const first = await readNote(page, NOTE)
+    const first = await settledReading(page, () => readNote(page, NOTE))
     await page.click(HELP_LANGUAGE_ENTRY, { timeout: 8_000 })
     await expect.poll(async () => (await readNote(page, NOTE)).language).not.toBe(first.language)
-    await page.waitForTimeout(400)
-    return [first, await readNote(page, NOTE)]
+    return [first, await settledReading(page, () => readNote(page, NOTE))]
   } finally {
     await context.close()
   }

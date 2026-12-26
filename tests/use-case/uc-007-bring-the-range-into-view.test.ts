@@ -1,8 +1,9 @@
 // Use-case test for UC-007 (bring the wanted range into view), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { VIEWPORT, bandAt, dayAxis, enableAgentApi, launch, openByDrop, press, pressRowControl, readDocument, readSample, taskGroupSelector, settle } from './uc-harness'
+import { VIEWPORT, bandAt, dayAxis, enableAgentApi, launch, nextPaint, openByDrop, press, pressRowControl, readDocument, readSample, taskGroupSelector, settle } from './uc-harness'
 
+// Spec: UC-007
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const ERP = 'sample-large-erp-program.ja.xml'
@@ -14,7 +15,7 @@ const wheel = async (page: Page, dy: number, times: number, modifier?: 'Control'
     if (modifier) await page.keyboard.down(modifier)
     await page.mouse.wheel(0, dy)
     if (modifier) await page.keyboard.up(modifier)
-    await page.waitForTimeout(120)
+    await nextPaint(page)
   }
   await settle(page)
 }
@@ -36,36 +37,37 @@ const firstMonthTick = (page: Page): Promise<string> =>
   })
 
 const isAncestorOrSelf = (groups: Array<Record<string, any>>, ancestor: string, id: string | null): boolean => {
-  for (let at = id; at; at = groups.find((g) => g.id === at)?.parentId ?? null) if (at === ancestor) return true
+  for (let at = id; at; at = groups.find((g) => g.id === at)?.parentTaskGroupId ?? null) if (at === ancestor) return true
   return false
 }
 
-test('UC-007 bring the wanted range into view (MK-1 MK-2 MK-4 MK-7, FR-016, FR-017 S-83..S-85, FR-018 T-005a, FR-098, PTD-1 PTD-5)', async ({ page }) => {
+// Spec: SCN-26, SCN-27, SCN-28, UC-007, MK-1, MK-2, MK-4, MK-7, FR-016, FR-017, S-83, S-85, FR-018, T-005a, FR-098, PTD-1, PTD-5
+test('SCN-26 SCN-27 SCN-28 UC-007 bring the wanted range into view (MK-1 MK-2 MK-4 MK-7, FR-016, FR-017 S-83..S-85, FR-018 T-005a, FR-098, PTD-1 PTD-5) @UC-007.OK', async ({ page }) => {
   test.setTimeout(120000)
   await launch(page)
   await enableAgentApi(page)
   await openByDrop(page, ERP, readSample(ERP))
   await press(page, 'IC-7')
-  const groups = (await readDocument(page)).schedule.taskGroups
+  const groups = (await readDocument(page)).scheduleData.taskGroups
 
-  let before = { day: 0, row: '' as string | null, zoomX: 0 }
-  await test.step('UC-007 step 1: put the pointer on the target and zoom with Ctrl and the wheel (MK-2)', async () => {
+  let before = { day: 0, row: '' as string | null, dayWidthPx: 0 }
+  await test.step('SCN-26 UC-007.OK: put the pointer on the target and zoom with Ctrl and the wheel (MK-2)', async () => {
     const axis = await dayAxis(page)
-    before = { day: axis.dayOf(POINTER.x), row: await bandAt(page, POINTER.y), zoomX: (await readDocument(page)).documentSettings.zoomX }
+    before = { day: axis.dayOf(POINTER.x), row: await bandAt(page, POINTER.y), dayWidthPx: (await readDocument(page)).documentSettings.dayWidthPx }
     expect(before.row).not.toBeNull()
     await wheel(page, -200, 1, 'Control')
   })
 
-  await test.step('UC-007 step 2: the date and the task group under the pointer stay put while the zoom changes (FR-016)', async () => {
+  await test.step('SCN-26 UC-007.OK: the date and the task group under the pointer stay put while the zoom changes (FR-016)', async () => {
     const doc = await readDocument(page)
-    expect(doc.documentSettings.zoomX).not.toBe(before.zoomX)
+    expect(doc.documentSettings.dayWidthPx).not.toBe(before.dayWidthPx)
     const axis = await dayAxis(page)
     expect(Math.abs(axis.dayOf(POINTER.x) - before.day)).toBeLessThanOrEqual(1)
     expect(isAncestorOrSelf(groups, before.row!, await bandAt(page, POINTER.y))).toBe(true)
   })
 
-  await test.step('UC-007 step 3: the ruler tier follows the width of one day over the font ratio (FR-017, S-8, S-83, S-84, S-85)', async () => {
-    // WHY: the font floor (S-8) and the tier thresholds (T-205) are constants of the tool, not of the file.
+  await test.step('SCN-26 UC-007.OK: the ruler tier follows the width of one day over the font ratio (FR-017, S-8, S-83, S-84, S-85)', async () => {
+    // Why: the font floor (S-8) and the tier thresholds (T-205) are constants of the tool, not of the file.
     const settings = SETTINGS_CONSTANTS
     const seen = new Set<string>()
     for (let i = 0; i < 4; i++) {
@@ -83,7 +85,7 @@ test('UC-007 bring the wanted range into view (MK-1 MK-2 MK-4 MK-7, FR-016, FR-0
     expect(seen.has('day')).toBe(true)
   })
 
-  await test.step('UC-007 step 4: the task groups drawn follow the group LOD, and every task on a drawn task group is drawn (FR-018, T-005a)', async () => {
+  await test.step('SCN-26 UC-007.OK: the task groups drawn follow the group LOD, and every task on a drawn task group is drawn (FR-018, T-005a)', async () => {
     await press(page, 'IC-10')
     const shallow = await deepestDrawnTaskGroup(page)
     await wheel(page, -200, 8, 'Alt')
@@ -101,8 +103,7 @@ test('UC-007 bring the wanted range into view (MK-1 MK-2 MK-4 MK-7, FR-016, FR-0
     expect(drawnTaskGroups.length).toBeGreaterThan(0)
     const dayOf = (iso: string) => Math.round(Date.parse(iso.slice(0, 10) + 'T00:00:00Z') / 86400000)
     let checked = 0
-    for (const member of doc.schedule.taskGroupMembers.filter((m) => drawnTaskGroups.includes(m.taskGroupId))) {
-      const task = doc.schedule.tasks.find((t) => t.uid === member.taskUid)!
+    for (const task of doc.scheduleData.tasks.filter((t) => drawnTaskGroups.includes(t.grs.taskGroupId))) {
       if (dayOf(task.finish) < seenFrom || dayOf(task.start) > seenTo) continue
       await expect(page.locator('[data-figure="task-' + task.uid + '-plan"]')).toHaveCount(1)
       checked++
@@ -112,7 +113,7 @@ test('UC-007 bring the wanted range into view (MK-1 MK-2 MK-4 MK-7, FR-016, FR-0
     expect(await deepestDrawnTaskGroup(page)).toBeLessThanOrEqual(deep)
   })
 
-  await test.step('UC-007 step 5: Ctrl drag and middle-button drag move the view one to one (MK-7, PTD-1)', async () => {
+  await test.step('SCN-26 UC-007.OK: Ctrl drag and middle-button drag move the view one to one (MK-7, PTD-1)', async () => {
     const tick = await firstMonthTick(page)
     const x0 = (await tickX(page, tick))!
     await page.keyboard.down('Control')
@@ -131,9 +132,9 @@ test('UC-007 bring the wanted range into view (MK-1 MK-2 MK-4 MK-7, FR-016, FR-0
     expect(Math.abs((await tickX(page, tick))! - (x0 + 40))).toBeLessThanOrEqual(1)
   })
 
-  await test.step('UC-007 step 6: a pinned task group stays drawn while scrolling down (FR-098, IC-60)', async () => {
+  await test.step('SCN-26 UC-007.OK: a pinned task group stays drawn while scrolling down (FR-098, IC-60)', async () => {
     await press(page, 'IC-10')
-    const target = groups.find((g) => g.parentId === null)!.id
+    const target = groups.find((g) => g.parentTaskGroupId === undefined)!.id
     await pressRowControl(page, target, 'IC-60')
     expect((await readDocument(page)).documentSettings.pinnedTaskGroupIds).toContain(target)
     await wheel(page, 400, 10)
@@ -145,14 +146,14 @@ test('UC-007 bring the wanted range into view (MK-1 MK-2 MK-4 MK-7, FR-016, FR-0
     expect(box.y + box.height).toBeLessThanOrEqual(VIEWPORT.height)
   })
 
-  await test.step('UC-007 extension 1a: the wheel without a modifier scrolls and does not zoom (MK-1)', async () => {
+  await test.step('SCN-27 UC-007.OK: the wheel without a modifier scrolls and does not zoom (MK-1)', async () => {
     const zoom = (await readDocument(page)).documentSettings
     await wheel(page, -300, 2)
     const now = (await readDocument(page)).documentSettings
-    expect([now.zoomX, now.zoomY]).toEqual([zoom.zoomX, zoom.zoomY])
+    expect([now.dayWidthPx, now.verticalZoom]).toEqual([zoom.dayWidthPx, zoom.verticalZoom])
   })
 
-  await test.step('UC-007 extension 5a: a plain drag on empty ground starts a range selection and does not pan (PTD-5, ZO-6)', async () => {
+  await test.step('SCN-28 UC-007.OK: a plain drag on empty ground starts a range selection and does not pan (PTD-5, ZO-6)', async () => {
     const tick = await firstMonthTick(page)
     const x0 = (await tickX(page, tick))!
     await page.mouse.move(1500, 1040)

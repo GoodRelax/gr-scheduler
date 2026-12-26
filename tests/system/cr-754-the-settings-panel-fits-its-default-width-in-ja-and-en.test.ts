@@ -1,43 +1,45 @@
 // CR-754 on the shipped build: the settings face fits S-171 in ja and en, closes from its own row, and cuts no date or item name (DFC-2516..2520, DFC-2525).
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { chromium, expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledShape } from './after-paint'
 import { CLEARING_UP_MS, readSettledDrawnSvg, screenOf, taskBodyPoint } from './live-app'
 import { rowOf } from './sws-case'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const SETTINGS_BOOK = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const SETTINGS_BOOK = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
 
-// see FR-006, FR-072, S-171
-const FR_006_FITS_AT_DEFAULT = '⭐ 中身ごとの既定の幅（`FR-052`）では横に送らずに収まる —— 横に送るのは、人が既定より狭めたときだけである。'
-const FR_006_SCROLL_NOT_SHRINK = 'パネルを横に送って見せ、選びを縮めない。'
-const FR_006_EMPTY_IS_AS_WIDE = '`S-590` を掛けた幅とすること（MUST）。⭐ 値が空でも同じ幅とすること（MUST）'
+// Spec: FR-006, FR-072, S-171
+const FR_006_FITS_AT_DEFAULT = 'パネルが中身ごとの既定の幅（`FR-052`）である間、`GRS` は、選びを、パネルを横に送らなくても見える幅に収めること。'
+const FR_006_SCROLL_NOT_SHRINK = '`GRS` は、パネルを横に送って選びを見せること。パネルを `S-248` まで狭めて選びが値の欄に入らないとき、`GRS` は、選びを縮めないこと。'
+const FR_006_EMPTY_IS_AS_WIDE = '`GRS` は、値が空の日付の欄にも、`IMPS-44`・`IMPS-45` の幅を割ること。'
 const FR_006_BREAK_AT_MARKS =
-  '⭐ 項目名が項目名の欄の 1 行に収まらないときは、`FR-038` の辞書がその語に持つ折り目でだけ折り、折った行の長さがなるべくそろう折り目を選ぶこと（MUST）'
-const FR_006_LONG_PIECE = '⛔ 1 つの区切りが項目名の欄より長いときに限り、その区切りの中で折ってよい'
-const FR_006_OTHER_DATE_FIELDS = '⭐ 本段の日付と日時の要る幅は、`GRS` が描くほかの日付の欄にも当てること（MUST）'
+  '項目名が項目名の欄の 1 行に収まらないとき、`GRS` は、`FR-038` の辞書が語に持つ折り目でだけ項目名を折ること（折り目を持たない語は `IMPS-38`、1 つの区切りが欄より長いときは `IMPS-39` を除く）。 | FR-006 |\n| IMPS-37 | 折り目の選び方 | 項目名が項目名の欄の 1 行に収まらないとき、`GRS` は、欄に収まる最も少ない行の数のうちで、折った行のうち最も長い行が最も短くなる折り目を選ぶこと。'
+const FR_006_LONG_PIECE = '1 つの区切りが項目名の欄より長いときに限り、`GRS` は、区切りの中で項目名を折ってもよい。'
+const FR_006_OTHER_DATE_FIELDS = '`GRS` は、`IMPS-44`・`IMPS-45` の日付と日時の要る幅を、`GRS` が描くほかの日付の欄 —— 休日の設定の例外日（`FR-088` の 表 T-344 の `WC-4`）・検索ウィンドウの日付の絞り込み（`FR-151` の 表 T-330 の `SV-7`）・遅延診断の直す案の日付の候補（`FR-133` の 表 T-374 の `FM-8`） —— にも当てること。'
 const FR_072_CLOSE_ROW =
-  '⭐ パネルの先頭に、閉じる入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-52`）だけの行を置き、閉じる入口をその行の右端に置くこと（MUST）'
-const T_369_FOLDABLE = '見出しを押すとその組を畳め、初めはどの組も開いている。'
+  '`GRS` は、プロパティパネルが文書設定と選択物のどちらを出していても、パネルの先頭に、閉じる入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-52`）だけの行を置くこと（表 T-369 の行の上）。 | FR-072 |\n| IMPS-91 | 閉じる入口の置き場 | `GRS` は、閉じる入口を、閉じる入口だけの行の右端に置くこと。'
+const T_369_FOLDABLE = '組の見出しを押したとき、`GRS` は、見出しの組を折りたたむこと。 | FR-072 |\n| IMPS-110 | 組の初めの状態 | `GRS` は、初めはどの組も開いて出すこと。'
 const S_171_RULE = '横にはみ出さず、どの項目名も 2 行以内に収まる最も小さい幅とする'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
-// see T-025
+// Spec: T-025
 const REFERENCE_CHANNEL = 'msedge'
 
-// see U-25, U-24
+// Spec: U-25, U-24
 const roleOf = (id: string): string => `[data-role="${bare(specTable('T-103').rows.find((one) => one.id === id)?.by['確定名（英）'] ?? '')}"]`
 const PROPERTIES_PANEL = roleOf('U-25')
 const PANEL_DIVIDER = roleOf('U-24')
 
-// see S-171, S-248
+// Spec: S-171, S-248
 const settingPx = (id: string): number => {
   const found = /(\d+(?:\.\d+)?)/.exec(bare(specTable('T-206').rows.find((one) => one.id === id)?.by['既定'] ?? ''))
   if (found === null) throw new Error(`table T-206 row ${id} states no number`)
@@ -51,25 +53,24 @@ const CLOSE = 'IC-52'
 const SHOW_TIME_OF_DAY = 'K-146'
 const SEARCH = 'IC-117'
 
-// see T-331
+// Spec: T-331
 const START_COLUMN = 'SQ-3'
 const LOCALES = [
   { language: 'ja', locale: 'ja-JP' },
   { language: 'en', locale: 'en-US' },
 ] as const
 
-const SETTLE_MS = 700
 const SUBPIXEL = 0.5
 
-// WHY: the panel's own box leaves out the one-pixel Panel Divider line that the stated width counts.
+// Why: the panel's own box leaves out the one-pixel Panel Divider line that the stated width counts.
 const PANEL_EDGE_PX = 1.5
 
-// WHY: at S-171 every ja name fits one line; a width between S-171 and S-248 makes some names take exactly two.
+// Why: at S-171 every ja name fits one line; a width between S-171 and S-248 makes some names take exactly two.
 const NARROWED_PX = 360
 
 let browser: Browser | null = null
 
-// WHY: Playwright hides scrollbars by default; S-171 was measured with the vertical scrollbar drawn, so it is drawn here too.
+// Why: Playwright hides scrollbars by default; S-171 was measured with the vertical scrollbar drawn, so it is drawn here too.
 test.beforeAll(async () => {
   if (!existsSync(SHIPPED_BUILD)) throw new Error('build the shipped app first (dist/index.html)')
   browser = await chromium.launch({ channel: REFERENCE_CHANNEL, ignoreDefaultArgs: ['--hide-scrollbars'] })
@@ -89,7 +90,7 @@ async function pressIcon(page: Page, icon: string): Promise<void> {
   expect(at, `premise: ${icon} is on the screen`).not.toBeNull()
   if (at === null) return
   await page.mouse.click(at.x, at.y)
-  await page.waitForTimeout(SETTLE_MS)
+  await settledShape(page)
 }
 
 /** @purity non-pure */
@@ -119,7 +120,7 @@ interface Fit {
   readonly groundFont: number
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readFit(page: Page): Promise<Fit> {
   return page.evaluate(
     ({ panel, close }: { panel: string; close: string }) => {
@@ -160,7 +161,7 @@ interface EntryReading {
 const DATE_ENTRIES = 'input[type="date"], input[type="datetime-local"]'
 const CHOICE_ENTRIES = 'select[data-field-row]'
 
-// WHY: what the host draws in full is read off a twin of the field let to take its own width (CR-754 section 12, step 3).
+// Why: what the host draws in full is read off a twin of the field let to take its own width (CR-754 section 12, step 3).
 /** @purity non-pure */
 async function readEntries(page: Page, selector: string, within: string = PROPERTIES_PANEL): Promise<readonly EntryReading[]> {
   return page.evaluate(
@@ -205,7 +206,7 @@ interface NameReading {
   readonly column: number
 }
 
-// WHY: a line starts where a character's top moves down; the pieces are the text between break opportunities (WBR) or, unmarked, the words.
+// Why: a line starts where a character's top moves down; the pieces are the text between break opportunities (WBR) or, unmarked, the words.
 /** @purity non-pure */
 async function readNames(page: Page): Promise<readonly NameReading[]> {
   return page.evaluate((panel: string) => {
@@ -272,7 +273,7 @@ async function readNames(page: Page): Promise<readonly NameReading[]> {
 const boundariesOf = (pieces: readonly string[]): readonly number[] =>
   pieces.reduce<number[]>((ends, piece) => [...ends, (ends[ends.length - 1] ?? 0) + piece.length], []).slice(0, -1)
 
-// WHY: the narrowest longest line any one break between pieces could give a two-line name.
+// Why: the narrowest longest line any one break between pieces could give a two-line name.
 /** @purity pure */
 function bestLongerLine(reading: NameReading): number {
   const total = reading.pieceWidths.reduce((sum, one) => sum + one, 0)
@@ -306,10 +307,10 @@ async function narrowTo(page: Page, width: number | null): Promise<void> {
   if (at === null) return
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
-  // WHY: the divider stands on the panel's left edge, so the panel ends as wide as the screen right of the release.
+  // Why: the divider stands on the panel's left edge, so the panel ends as wide as the screen right of the release.
   await page.mouse.move(width === null ? SCREEN.width - 2 : SCREEN.width - width, at.y, { steps: 16 })
   await page.mouse.up()
-  await page.waitForTimeout(SETTLE_MS)
+  await settledShape(page, PROPERTIES_PANEL)
 }
 
 test('CR-754 the manuscript this file is driven by still reads this way', () => {
@@ -322,6 +323,7 @@ test('CR-754 the manuscript this file is driven by still reads this way', () => 
 
 for (const { language, locale } of LOCALES) {
   test.describe(`${language}: the settings face at its default width`, () => {
+    // Spec: IMPS-68, IMPS-70
     test(`S-171: ${FR_006_FITS_AT_DEFAULT}`, async () => {
       test.setTimeout(120_000)
       const opened = await openSettings(locale)
@@ -392,6 +394,7 @@ for (const { language, locale } of LOCALES) {
       }
     })
 
+    // Spec: IMPS-67
     test(`FR-006 narrowed to S-248: ${FR_006_SCROLL_NOT_SHRINK}`, async () => {
       test.setTimeout(120_000)
       const opened = await openSettings(locale)
@@ -425,8 +428,7 @@ test(`T-369: ${T_369_FOLDABLE}`, async () => {
     expect(first.every((one) => one)).toBe(true)
     await opened.page.evaluate(() => (document.querySelector('details[data-read-only-group] > summary') as HTMLElement).scrollIntoView())
     await opened.page.locator('details[data-read-only-group] > summary').first().click()
-    await opened.page.waitForTimeout(SETTLE_MS)
-    expect(await states()).toEqual([false, true, true, true, true, true])
+    await expect.poll(states).toEqual([false, true, true, true, true, true])
   } finally {
     await opened.close()
   }
@@ -438,14 +440,14 @@ test('DFC-2525: with the time shown, a Task panel closes from its own row and cu
   try {
     const page = opened.page
     await page.locator(`${PROPERTIES_PANEL} input[type="checkbox"][data-field-row="${SHOW_TIME_OF_DAY}"]`).click()
-    await page.waitForTimeout(SETTLE_MS)
+    await settledShape(page)
     await readSettledDrawnSvg(page)
     const at = await taskBodyPoint(page)
     expect(at, 'premise: a Task body can be double-clicked').not.toBeNull()
     if (at === null) return
     await page.mouse.dblclick(at.x, at.y)
     await page.waitForSelector(`${PROPERTIES_PANEL}[data-showing="selection"]`)
-    await page.waitForTimeout(SETTLE_MS)
+    await settledShape(page, PROPERTIES_PANEL)
     const fit = await readFit(page)
     expect(fit.firstIsWayOut).toBe(true)
     expect(fit.wayOutIcons).toEqual([CLOSE])
@@ -458,7 +460,7 @@ test('DFC-2525: with the time shown, a Task panel closes from its own row and cu
   }
 })
 
-// see FR-151, SV-7, IC-117, IC-122
+// Spec: FR-151, SV-7, IC-117, IC-122
 test(`SV-7: the start date filter of the search panel cuts neither empty bound -- ${FR_006_OTHER_DATE_FIELDS}`, async () => {
   test.setTimeout(120_000)
   const opened = await openSettings('ja-JP')
@@ -472,7 +474,7 @@ test(`SV-7: the start date filter of the search panel cuts neither empty bound -
     expect(at, `premise: the ${START_COLUMN} heading carries IC-122`).not.toBeNull()
     if (at === null) return
     await page.mouse.click(at.x, at.y)
-    await page.waitForTimeout(SETTLE_MS)
+    await settledShape(page)
     const bounds = await readEntries(page, DATE_ENTRIES, `div[data-search-filter-column="${START_COLUMN}"]`)
     expect(bounds.length, 'premise: since and until are drawn as host date inputs').toBe(2)
     for (const one of bounds) expect(one.drawn, `${START_COLUMN} ${one.type} "${one.value}"`).toBeGreaterThanOrEqual(one.needed - SUBPIXEL)

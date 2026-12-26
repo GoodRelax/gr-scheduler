@@ -29,12 +29,12 @@ function rowOf(table: string, id: string) {
 
 const rowText = (table: string, id: string): string => unbroken(rowOf(table, id).cells.join(' '))
 
-const EZ_2_ASSIGNMENT = '説明の後ろに、その行の割当も出すこと（MUST）'
-const EZ_2_SIZE = '字の大きさは 表 T-206 の `S-204` が定める係数で決めること（MUST）'
-const EZ_6_WHOLE_NAME = '**名前は打ち切らずに全文を出すこと（MUST）**'
-const IN_3_TAKES_NO_POINTER = '⭐ ツールチップはポインタを受け取らず、下へ通すこと（MUST）（`FR-152` の 表 T-337 の `UZ-2`）'
-const UZ_2_PASSES_THE_PRESS = '押下を受けず、下へ通すこと（MUST）—— 説明は短く、押すものを持たないので、覆った入口から押す手を奪ってはならない'
-const IN_3_THE_OLD_CLAUSE = 'ポインタを乗せられること'
+const EZ_2_ASSIGNMENT = '`GRS` は、説明の後ろに、その行の割当も出すこと'
+const EZ_2_SIZE = '`GRS` は、説明の字の大きさを 表 T-206 の `S-204` が定める係数で決めること'
+const EZ_6_WHOLE_NAME = '`GRS` は、説明に名前の全文を出すこと'
+const IN_3_TAKES_NO_POINTER = '`GRS` は、ツールチップに当たったポインターを、ツールチップの下へ通すこと（`FR-152` の 表 T-337 の `UZ-2`）'
+const UZ_2_PASSES_THE_PRESS = '`GRS` は、`Tooltip` に押下を受けさせず、押下を下へ通すこと。説明は短く、押すものを持たないので、覆った入口から押す手を奪わない'
+const IN_3_THE_OLD_CLAUSE = 'ポインターを乗せられること'
 
 const TOOLTIP = bare(rowOf('T-103', 'U-53').by['確定名（英）'] ?? '')
 const S_204 = Number.parseFloat(bare(rowOf('T-206', 'S-204').by['既定'] ?? ''))
@@ -54,7 +54,7 @@ const TASK_TIP: Tooltip = {
 function viewWith(tooltips: readonly Tooltip[]): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
@@ -82,7 +82,7 @@ function drawn(tooltips: readonly Tooltip[]): Stage {
 
 const tipsOf = (built: Stage): FakeElement[] => oneByRole(built.root(), TOOLTIP).children
 
-// WHY: pointer-events inherits, so the value a node takes is the nearest declaration up the tree.
+// Why: pointer-events inherits, so the value a node takes is the nearest declaration up the tree.
 /** @purity pure */
 function pointerEventsReaching(element: FakeElement): string {
   for (let at: FakeElement | null = element; at !== null; at = at.parentNode) {
@@ -92,6 +92,7 @@ function pointerEventsReaching(element: FakeElement): string {
   return 'auto'
 }
 
+// Spec: EZ-2, EZ-6, IN-3, T-040
 describe('CR-439 Tooltip -- the clauses still stand', () => {
   it('EZ-2, EZ-6 and IN-3 still say what these cases test', () => {
     expect(rowText('T-040', 'EZ-2')).toContain(EZ_2_ASSIGNMENT)
@@ -104,6 +105,7 @@ describe('CR-439 Tooltip -- the clauses still stand', () => {
   })
 })
 
+// Spec: U-53, EZ-2, S-204, EZ-6, IN-3, UZ-2
 describe('the Tooltip (U-53)', () => {
   it('EZ-2 説明の後ろに、その行の割当も出すこと -- the description first, then the assignment', () => {
     const built = drawn([ICON_TIP])
@@ -131,7 +133,7 @@ describe('the Tooltip (U-53)', () => {
     expect(style.get('text-overflow')).not.toBe('ellipsis')
   })
 
-  it('IN-3 / UZ-2 ツールチップはポインタを受け取らず、下へ通すこと -- the tip takes no pointer, and nothing inside it takes one back', () => {
+  it('IN-3 / UZ-2 ツールチップはポインターを受け取らず、下へ通すこと -- the tip takes no pointer, and nothing inside it takes one back', () => {
     for (const tip of [ICON_TIP, TASK_TIP]) {
       const built = drawn([tip])
       const box = tipsOf(built)[0] as FakeElement

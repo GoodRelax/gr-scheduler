@@ -15,27 +15,27 @@ import {
   type ShellBench,
 } from '../unit/cr-541-stage'
 
-// see FR-016
+// Spec: FR-016
 const FR_016_FIRST_BAND_THAT_FILLS =
-  '⭐ 縦軸（`zoomY`）の上限は、いちばん高いタスクグループの帯の高さが、初めて `Task Group Area` の高さ以上になった倍率とし、その倍率を 表 T-253 の手順で探すこと（MUST）'
-// see T-253, BC-3, FR-042, CR-689
-const BC_3_FIRST_ALREADY = '最初の倍率で既に達していれば、帯の側の上限はその倍率とし、`BC-4` と `BC-5` を行わない。'
-const FR_042_NOT_ZOOM_Y = '⛔ 縦のズーム（同書の 表 T-203 の `S-76`）で縮めてはならない（MUST NOT）'
-// see FR-016
-const FR_016_POINTER_HOLDS = 'ズームはポインタ位置を中心とし、カーソル下の日付とタスクグループが動かないこと（MUST）。'
-// see FR-016
+  '`GRS` は、縦軸（`zoomY`）の帯の側の上限を、いちばん高いタスクグループの帯の高さが初めて `Task Group Lanes` の高さ以上になった倍率にすること（表 T-253 の手順が調べるどの倍率も含まないほど狭い区間は見落としてよい）。'
+// Spec: T-253, BC-3, FR-042
+const BC_3_FIRST_ALREADY = '最初の倍率で既に達しているとき、`GRS` は、帯の側の上限を最初の倍率とすること。最初の倍率で既に達しているとき、`GRS` は、`BC-4` と `BC-5` を行わないこと。'
+const FR_042_NOT_ZOOM_Y = '`GRS` は、最小の高さを縦のズーム（`_assets/tbl-settings.md` の 表 T-203 の `S-76`）で縮めないこと。'
+// Spec: FR-016
+const FR_016_POINTER_HOLDS = '`GRS` は、ポインター位置を中心にズームすること。`GRS` は、ズームでカーソル下の日付とタスクグループを動かさないこと。'
+// Spec: FR-016
 const FR_016_NO_POINTER_USES_THE_MIDDLE =
-  'ポインタを伴わない経路（画面上のボタン・ショートカット・`Agent API`）では、`Task Group Area` の中心をズームの中心とすること（MUST）'
+  'ポインターを伴わない経路（画面上のボタン・ショートカット・`Agent API`）でズームするとき、`GRS` は、`Task Group Lanes` の中心をズームの中心とすること'
 
 const PERCENT = 100
 
-const START_ZOOM_Y = 0.05
+const START_ZOOM_Y = 1
 const PRESS_LIMIT = 200
 const MIN_HEIGHT_ABOVE_THE_FLOOR = 600
 const MIN_HEIGHTS_BELOW_THE_FLOOR = [2000, 6000] as const
 const TASK_GROUP_COUNT = 12
 const POINTER_SHARE = 0.3
-// WHY: a millionth of a day is float noise from the anchor round trip,
+// Why: a millionth of a day is float noise from the anchor round trip,
 // while a day axis started off regions.taskGroupArea.x moves the held day by whole px.
 const DAY_DIGITS = 6
 
@@ -61,31 +61,30 @@ const flooredTaskGroupBench = (minHeight: number): ShellBench => {
       { id: 'task-group-1', parentId: null },
       { id: 'task-group-2', parentId: null },
     ],
-    { zoomY: START_ZOOM_Y },
+    { verticalZoom: { ratio: START_ZOOM_Y } },
   )
-  document.schedule.taskGroups[0].minHeightPx = minHeight
+  document.scheduleData.taskGroups[0].minHeightPx = minHeight
   return keep(shell(document))
 }
 
-const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings.zoomY)
+const zoomYOf = (built: ShellBench): number => Number(built.loop.document().documentSettings?.verticalZoom?.ratio)
 
 const verticalZoomToItsEnd = (built: ShellBench): number => {
   let previous = Number.NaN
   for (let press = 0; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
     previous = zoomYOf(built)
-    built.send(keyOf('+', { alt: true }))
+    built.send(keyOf('+', { isAltPressed: true }))
   }
   return zoomYOf(built)
 }
 
-// WHY: DS-13 scales the floored task group by the display scale alone (CR-689), so its band is one number at every zoomY.
+// Why: DS-13 scales the floored task group by the display scale alone (CR-689), so its band is one number at every zoomY.
 const STACKED_TASKS = 24
 
 const stackedTaskGroupBench = (): ShellBench => {
-  const tasks = Array.from({ length: STACKED_TASKS }, (_unused, index) => taskOf(index + 1))
-  const members = tasks.map((_unused, index) => ({ taskUid: index + 1, taskGroupId: 'task-group-1' }))
+  const tasks = Array.from({ length: STACKED_TASKS }, (_unused, index) => taskOf(index + 1, { grs: { taskGroupId: 'task-group-1' } }))
   const rows = [{ id: 'task-group-1', parentId: null }]
-  return keep(shell(taskGroupDocument(rows, { zoomY: START_ZOOM_Y }, { tasks, taskGroupMembers: members, taskVisuals: [] })))
+  return keep(shell(taskGroupDocument(rows, { verticalZoom: { ratio: START_ZOOM_Y } }, { tasks })))
 }
 
 const tallestBandOf = (built: ShellBench): number => Math.max(...frameOf(built).layout.taskGroups.map((taskGroup) => taskGroup.height))
@@ -94,7 +93,7 @@ const bandsUpToTheEnd = (built: ShellBench): number[] => {
   const bands = [tallestBandOf(built)]
   for (let press = 0, previous = Number.NaN; press < PRESS_LIMIT && zoomYOf(built) !== previous; press++) {
     previous = zoomYOf(built)
-    built.send(keyOf('+', { alt: true }))
+    built.send(keyOf('+', { isAltPressed: true }))
     if (zoomYOf(built) !== previous) bands.push(tallestBandOf(built))
   }
   return bands
@@ -103,7 +102,7 @@ const bandsUpToTheEnd = (built: ShellBench): number[] => {
 const ceilingCase = (minHeight: number) => {
   const built = flooredTaskGroupBench(minHeight)
   const height = frameOf(built).regions.taskGroupArea.height
-  const scale = Number(built.loop.document().documentSettings.displayScale) / PERCENT
+  const scale = Number(built.loop.document().documentSettings?.displayScaleRatio)
   const floorBand = minHeight * scale
   const reached = verticalZoomToItsEnd(built)
   const floored = frameOf(built).layout.taskGroups.find((taskGroup) => taskGroup.taskGroupId === 'task-group-1')?.height ?? Number.NaN
@@ -116,19 +115,19 @@ describe('DFC-699 / FR-016 -- the manuscript still holds the rules these cases p
   })
 })
 
-describe('DFC-699 / FR-016, T-253, DS-13 -- the vertical zoom stops where the tallest band first fills the Task Group Area', () => {
-  it(`${FR_042_NOT_ZOOM_Y} -- a task group floor (AT-59) short of the Task Group Area never sets the ceiling: the zoom passes where the old zoomY-scaled floor stopped it`, () => {
+describe('DFC-699 / FR-016, T-253, DS-13 -- the vertical zoom stops where the tallest band first fills the Task Group Lanes', () => {
+  it(`${FR_042_NOT_ZOOM_Y} -- a task group floor (AT-59) short of the Task Group Lanes never sets the ceiling: the zoom passes where the old zoomY-scaled floor stopped it`, () => {
     const { floorBand, reached, floored, height } = ceilingCase(MIN_HEIGHT_ABOVE_THE_FLOOR)
-    expect(floorBand, 'premise: the floor alone is short of the Task Group Area').toBeLessThan(height)
+    expect(floorBand, 'premise: the floor alone is short of the Task Group Lanes').toBeLessThan(height)
     expect(floored, 'DS-13: the floored band is the floor, whatever zoomY is').toBeCloseTo(floorBand, 6)
     expect(reached, 'the ceiling lies above the zoomY a zoomY-scaled floor would fill at').toBeGreaterThan(height / floorBand)
   })
 
   it.each(MIN_HEIGHTS_BELOW_THE_FLOOR)(
-    `${BC_3_FIRST_ALREADY} -- a task group floor (AT-59) %d that fills the Task Group Area at every zoomY: the vertical zoom does not rise`,
+    `${BC_3_FIRST_ALREADY} -- a task group floor (AT-59) %d that fills the Task Group Lanes at every zoomY: the vertical zoom does not rise`,
     (minHeight) => {
       const { floorBand, reached, floored, height } = ceilingCase(minHeight)
-      expect(floorBand, 'premise: the floor alone fills the Task Group Area').toBeGreaterThanOrEqual(height)
+      expect(floorBand, 'premise: the floor alone fills the Task Group Lanes').toBeGreaterThanOrEqual(height)
       expect(floored, 'BC-2: the band has reached').toBeGreaterThanOrEqual(height)
       expect(reached, 'the band-side ceiling is the first candidate, so pressing in never raises zoomY').toBeLessThanOrEqual(START_ZOOM_Y)
     },
@@ -136,13 +135,14 @@ describe('DFC-699 / FR-016, T-253, DS-13 -- the vertical zoom stops where the ta
 })
 
 describe('DFC-699 / FR-016, T-253 -- task groups with no floor: the band ceiling follows zoomY', () => {
-  it(`${FR_016_FIRST_BAND_THAT_FILLS} -- the zoom stops at the first band that fills the Task Group Area, not past it`, () => {
+  // Spec: IMPS-1466
+  it(`${FR_016_FIRST_BAND_THAT_FILLS} -- the zoom stops at the first band that fills the Task Group Lanes, not past it`, () => {
     const built = stackedTaskGroupBench()
     const height = frameOf(built).regions.taskGroupArea.height
     const bands = bandsUpToTheEnd(built)
-    expect(built.loop.document().schedule.taskGroups[0]?.minHeightPx, 'premise: the task group has no floor').toBeNull()
-    expect(bands[0], 'premise: the band starts short of the Task Group Area').toBeLessThan(height)
-    expect(bands[bands.length - 1], 'the last zoom fills the Task Group Area').toBeGreaterThanOrEqual(height - 1)
+    expect(built.loop.document().scheduleData.taskGroups?.[0]?.minHeightPx, 'premise: the task group has no floor').toBeUndefined()
+    expect(bands[0], 'premise: the band starts short of the Task Group Lanes').toBeLessThan(height)
+    expect(bands[bands.length - 1], 'the last zoom fills the Task Group Lanes').toBeGreaterThanOrEqual(height - 1)
     expect(bands[bands.length - 2], 'the zoom before it did not').toBeLessThan(height)
   })
 })
@@ -158,7 +158,7 @@ const shiftWheelIn = (x: number, y: number): HumanInput => ({
   kind: 'wheel',
   x,
   y,
-  modifiers: { ...NO_MODS, shift: true },
+  modifiers: { ...NO_MODS, isShiftPressed: true },
   notches: -1,
   scrollPx: { x: 0, y: 0 },
 })
@@ -168,12 +168,21 @@ const timeAxisBench = (): ShellBench =>
     shell(
       taskGroupDocument(
         Array.from({ length: TASK_GROUP_COUNT }, (_unused, index) => ({ id: `task-group-${index + 1}`, parentId: null })),
-        { scrollDateFraction: POINTER_SHARE },
+        {
+          scrollPosition: {
+            type: 'fixed',
+            leftEdgeDay: '2026-04-01',
+            leftEdgeDayOffsetPercent: POINTER_SHARE * PERCENT,
+            topEdgeTaskGroupId: 'task-group-1',
+            topEdgeTaskGroupOffsetPercent: 0,
+          },
+        },
       ),
     ),
   )
 
 describe('DFC-699 / FR-016, MK-3, SK-16 -- a time-axis zoom leaves the day at its center where it was', () => {
+  // Spec: IMPS-1589
   it(`MK-3 at a pointer left of the middle -- ${FR_016_POINTER_HOLDS}`, () => {
     const built = timeAxisBench()
     const before = frameOf(built)
@@ -187,13 +196,13 @@ describe('DFC-699 / FR-016, MK-3, SK-16 -- a time-axis zoom leaves the day at it
     expect(daySerialAt(after, x)).toBeCloseTo(held, DAY_DIGITS)
   })
 
-  it(`SK-16 at the Task Group Area middle -- ${FR_016_NO_POINTER_USES_THE_MIDDLE}`, () => {
+  it(`SK-16 at the Task Group Lanes middle -- ${FR_016_NO_POINTER_USES_THE_MIDDLE}`, () => {
     const built = timeAxisBench()
     const before = frameOf(built)
     const area = before.regions.taskGroupArea
     const middle = area.x + area.width / 2
     const held = daySerialAt(before, middle)
-    built.send(keyOf('+', { shift: true }))
+    built.send(keyOf('+', { isShiftPressed: true }))
     const after = frameOf(built)
     expect(after.layout.pxPerDay, 'premise: SK-16 zoomed the time axis').toBeGreaterThan(before.layout.pxPerDay)
     expect(daySerialAt(after, after.regions.taskGroupArea.x + after.regions.taskGroupArea.width / 2)).toBeCloseTo(held, DAY_DIGITS)

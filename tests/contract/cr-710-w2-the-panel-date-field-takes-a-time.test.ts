@@ -9,10 +9,10 @@ import { editDocument, type DocumentCommand } from '../../src/use-case/edit-docu
 import type { SettingsLimits } from '../../src/use-case/edit-document/edit-document-settings'
 import { REQUIREMENTS, commandsOf, documentOf, fieldOf, panelOf, recordOf, taskItem, taskOf } from './cr-606-stage'
 
-// see FR-158, TX-3
-const TX_3_ROW = '| TX-3 | プロパティパネルの日時の欄（`FR-006` の 表 T-016 の `PR-3` ほか）と、文書の設定の面の基準日の欄（`FR-072` の 表 T-369 の `FO-8`、`FR-046`） | 日付の欄 | 日付と時刻の欄 |'
+// Spec: FR-158, TX-3
+const TX_3_ROW = '| TX-3 | プロパティパネルの日時の欄（`FR-006` の 表 T-016 の `PR-3` ほか）と、文書設定の面の基準日の欄（`FR-072` の 表 T-369 の `FO-8`、`FR-046`） | 日付の欄 | 日付と時刻の欄 |'
 const FR_158_STATEMENT =
-  '作成者が文書の設定の面で「時刻を表示する」（`_assets/tbl-settings.md` の 表 T-202 の `S-576`）を切り替えたとき、`GRS` は、日時を見せるすべての所を 表 T-375 の形で見せること。'
+  '作成者が文書設定の面で「時刻を表示する」（`_assets/tbl-settings.md` の 表 T-202 の `S-576`）を切り替えたとき、`GRS` は、日時を見せるすべての所を 表 T-375 の形で見せること。'
 
 describe('the rows these cases are built from still read as quoted', () => {
   it('FR-158 and table T-375 TX-3', () => {
@@ -39,7 +39,7 @@ const documentWith = (shows: boolean): Document => {
   return { ...base, documentSettings: { ...base.documentSettings, isTimeOfDayVisible: shows } } as unknown as Document
 }
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 const controlOf = (document: Document, uid: number, row: string): PropertyControl => {
   const field = fieldOf(panelOf(document, taskItem(uid)), row)
@@ -49,7 +49,7 @@ const controlOf = (document: Document, uid: number, row: string): PropertyContro
 
 const isDateTime = (control: PropertyControl): boolean => (control as { isDateTime?: unknown }).isDateTime === true
 
-// see T-016
+// Spec: T-016
 const DATE_ROWS = ['PR-3', 'PR-47', 'PR-4', 'PR-10'] as const
 
 describe('TX-3: the date fields of the panel', () => {
@@ -85,22 +85,24 @@ describe('TX-3, FR-054: a typed yyyy-mm-ddThh:mm writes that instant', () => {
     const control = controlOf(document, uid, row)
     return commandsOf(document, { row, key: control.key, text })
   }
+  const setOf = (command: DocumentCommand): Readonly<Record<string, unknown>> =>
+    (recordOf(command)['set'] ?? {}) as Readonly<Record<string, unknown>>
 
   it('PR-3 writes the typed start with its minutes and seconds 00', () => {
     const document = documentWith(true)
     const commands = commitOn(document, TASK, 'PR-3', '2026-04-07T10:30')
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanDates'])
+    expect(commands.map((one) => recordOf(one)['type'])).toEqual(['editTask'])
     const command = recordOf(commands[0] as DocumentCommand)
     expect(command['taskUid']).toBe(TASK)
-    expect(instantOf(String(command['start']))).toBe(instantOf('2026-04-07T10:30:00'))
-    expect(String(command['start'])).toBe('2026-04-07T10:30:00')
+    const set = setOf(commands[0] as DocumentCommand)
+    expect(instantOf(String(set['start']))).toBe(instantOf('2026-04-07T10:30:00'))
+    expect(String(set['start'])).toBe('2026-04-07T10:30:00')
   })
 
   it('PR-47 writes the typed finish with its minutes', () => {
     const document = documentWith(true)
     const commands = commitOn(document, TASK, 'PR-47', '2026-04-14T12:15')
-    const command = recordOf(commands[0] as DocumentCommand)
-    expect(String(command['finish'])).toBe('2026-04-14T12:15:00')
+    expect(String(setOf(commands[0] as DocumentCommand)['finish'])).toBe('2026-04-14T12:15:00')
   })
 
   it('the command is accepted and the task then holds that instant', () => {
@@ -109,16 +111,16 @@ describe('TX-3, FR-054: a typed yyyy-mm-ddThh:mm writes that instant', () => {
     const result = editDocument(document, command, LIMITS, 'row')
     expect(result.ok, JSON.stringify(result)).toBe(true)
     if (!result.ok) return
-    const task = result.document.schedule.tasks.find((one) => one.uid === TASK)
+    const task = (result.document.scheduleData.tasks ?? []).find((one) => one.uid === TASK)
     expect(task?.start).toBe('2026-04-07T10:30:00')
   })
 
   it('the one input of a milestone writes the typed instant to start and to finish', () => {
     const document = documentWith(true)
     const commands = commitOn(document, MILESTONE, 'PR-35', '2026-04-24T15:45')
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setTaskPlanDates'])
-    const command = recordOf(commands[0] as DocumentCommand)
-    expect(String(command['start'])).toBe('2026-04-24T15:45:00')
-    expect(String(command['finish'])).toBe('2026-04-24T15:45:00')
+    expect(commands.map((one) => recordOf(one)['type'])).toEqual(['editTask'])
+    const set = setOf(commands[0] as DocumentCommand)
+    expect(String(set['start'])).toBe('2026-04-24T15:45:00')
+    expect(String(set['finish'])).toBe('2026-04-24T15:45:00')
   })
 })

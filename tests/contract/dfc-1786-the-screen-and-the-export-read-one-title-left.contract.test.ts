@@ -1,6 +1,6 @@
-// DFC-1786: BR-2 / EP-1 -- the header the application builds from a document puts the Document Title at one left, and the screen and the export both read it.
+// DFC-1786: BR-2 / EP-1 -- the header the application builds from a document puts the Project Title at one left, and the screen and the export both read it.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -24,13 +24,13 @@ import { settingDefaultOf } from '../fixtures/setting-default'
 import { bare, specTable, unbroken } from './spec-table'
 import { templateDocument } from './w3-t3-frame-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
-const BR_2_TITLE_LEFT = '`Document Title` の左端は、席の右に `BR-7` の縦線とその両脇の隔たりを置いた右とすること（MUST）'
-const BR_2_NO_MEASURING = '⛔ 字の実寸を測って題を置いてはならない（MUST NOT）'
-const EP_1_ONE_ROW = '字の大きさと左の余白は、画面と書き出しが同じ 1 つの行を読むこと（MUST）'
-const EP_1_NO_EXPORT_CONSTANT = '⛔ **書き出し専用の定数を持ってはならない（MUST NOT）**'
+// Why: each constant is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
+const BR_2_TITLE_LEFT = '`GRS` は、`Project Title` の左端を、席の右に `BR-7` の縦線と縦線の両脇の隔たりを置いた右にすること'
+const BR_2_NO_MEASURING = '`GRS` は、字の実寸を測って `Project Title` を置かないこと。'
+const EP_1_ONE_ROW = '`GRS` は、`Project Title` の字の大きさと左の余白を、画面とエクスポートで同じ 1 つの行から読むこと'
+const EP_1_NO_EXPORT_CONSTANT = '`GRS` は、エクスポート専用の定数を持たないこと'
 
 describe('DFC-1786 the manuscript these cases are driven by', () => {
   it('BR-2 and EP-1 still say it', () => {
@@ -53,7 +53,7 @@ const setting = (id: string): number => {
   return value
 }
 
-// see BR-2
+// Spec: BR-2
 const TITLE_LEFT = (3 * setting('S-226') + setting('S-490') * setting('S-462')) * setting('S-235') + setting('S-492')
 const SEAT = setting('S-490') * setting('S-462') * setting('S-235')
 
@@ -87,21 +87,21 @@ const SETTINGS = ((): DocumentSettings => {
   const heads = new Set(Object.keys(SETTINGS_DEFAULTS).map((key) => key.split('.')[0] as string))
   const built: Record<string, unknown> = {}
   for (const head of heads) built[head] = settingDefaultOf(head)
-  built['displayScale'] = DEFAULT_DISPLAY_SCALE
+  built['displayScaleRatio'] = DEFAULT_DISPLAY_SCALE
   return built as unknown as DocumentSettings
 })()
 
-// WHY: the items are built the way the application builds them from a document, not written out by hand.
+// Why: the items are built the way the application builds them from a document, not written out by hand.
 function builtItems(): AppHeaderItems {
   const document = templateDocument()
-  const schedule = { ...document.schedule, project: { ...document.schedule.project, title: TITLE } }
+  const schedule = { ...document.scheduleData, project: { ...document.scheduleData.project, title: TITLE } }
   return appHeaderItemsFromDocument(schedule, SETTINGS, SESSION, READINGS)
 }
 
 const px = (value: string | undefined): number => Number((value ?? '').replace('px', ''))
 
-// see BR-2, BR-7
-// WHY: the left of the title strip is the header padding, the seat, the divider and the two gaps beside it, as the header lays them out.
+// Spec: BR-2, BR-7
+// Why: the left of the title strip is the header padding, the seat, the divider and the two gaps beside it, as the header lays them out.
 function titleLeftOnTheScreen(items: AppHeaderItems): number {
   const built = stage()
   const header = built.host.createElement('div') as unknown as FakeElement
@@ -125,7 +125,7 @@ function titleLeftOnTheScreen(items: AppHeaderItems): number {
 function titleLeftInTheExport(items: AppHeaderItems): number {
   const view = {
     language: 'en',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
     appHeaderItems: items,
     taskGroupPanel: { pinnedTitles: [], titles: [] } as unknown as TaskGroupPanel,
     propertiesPanel: null,
@@ -137,7 +137,7 @@ function titleLeftInTheExport(items: AppHeaderItems): number {
   } as unknown as ScreenView
   const scene: ExportScene = {
     svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
-    regions: regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 37, scrollbarThickness: 8, propertyPanelWidth: 0 }, SETTINGS),
+    regions: regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 37, scrollbarThickness: 8, propertyPanelWidth: 0 }, SETTINGS, 0),
     screenView: view,
     settings: SETTINGS,
     themePreference: 'light',
@@ -146,9 +146,9 @@ function titleLeftInTheExport(items: AppHeaderItems): number {
   const answer = exportSvg(scene)
   if (!answer.ok) throw new Error('exportSvg refused the fixture')
   const tag = new RegExp(`<text\\b([^>]*)>${TITLE}</text>`).exec(answer.svg)?.[1]
-  if (tag === undefined) throw new Error('EP-1: the export draws no Document Title')
+  if (tag === undefined) throw new Error('EP-1: the export draws no Project Title')
   const x = Number(/\sx="([^"]*)"/.exec(tag)?.[1])
-  // WHY: the picture is scaled to the export canvas width; the screen's pixels are recovered by the same ratio.
+  // Why: the picture is scaled to the export canvas width; the screen's pixels are recovered by the same ratio.
   const widthOfPicture = Number(/viewBox="0 0 ([\d.]+)/.exec(answer.svg)?.[1])
   const ratio = widthOfPicture / (scene.regions.scheduleCanvas.x + scene.regions.scheduleCanvas.width)
   return x / ratio - scene.regions.appHeader.x

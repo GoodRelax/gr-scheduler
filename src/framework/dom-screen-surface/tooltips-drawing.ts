@@ -1,11 +1,13 @@
-// DomScreenSurface -- the tooltips, placed under what they point at.
+// File: DomScreenSurface: the tooltips, placed under what they point at.
 // @unit      UF-112  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type {
-  Tooltip,
-  TooltipAnchor,
+import {
+  UI_PART_NAMES,
+  type ScreenPart,
+  type Tooltip,
+  type TooltipAnchor,
 } from '../../adapter/screen-renderer/screen-renderer'
 import {
   NOT_STORED_HELP_SIZES,
@@ -36,8 +38,8 @@ const PART_STYLE = 'display:inline-block;white-space:pre;'
 
 const columnsOf = new WeakMap<Element, readonly (readonly HTMLElement[])[]>()
 
-// see EZ-2, IN-7
-// WHY: border-box, so the cap holds the padding and the border too; content-box let a capped tip end past S-339 (DFC-1476).
+// Spec: EZ-2, IN-7
+// Why: border-box, so the cap holds the padding and the border too; content-box let a capped tip end past S-339 (DFC-1476).
 /** @purity pure */
 function tooltipStyle(): string {
   return (
@@ -46,7 +48,7 @@ function tooltipStyle(): string {
   )
 }
 
-// see IN-3, EZ-2
+// Spec: IN-3, EZ-2, UZ-2
 /** @purity non-pure */
 export function tooltipElement(
   host: Document,
@@ -79,7 +81,7 @@ export function tooltipElement(
   return drawn
 }
 
-// see EZ-6, IN-7
+// Spec: EZ-6, IN-7
 /** @purity non-pure */
 function appendTextLines(host: Document, drawn: HTMLElement, text: string): void {
   const lines = text.split(LINE_BREAK)
@@ -96,7 +98,7 @@ function appendTextLines(host: Document, drawn: HTMLElement, text: string): void
   }
 }
 
-// see TL-14, S-621, S-622
+// Spec: TL-14, S-621, S-622
 /** @purity pure */
 function noteStyle(): string {
   return (
@@ -105,8 +107,8 @@ function noteStyle(): string {
   )
 }
 
-// see TL-13
-// WHY: one box per line, so every reader (innerText too) keeps a line whole; the label boxes are widened to one width after layout.
+// Spec: TL-13
+// Why: one box per line, so every reader (innerText too) keeps a line whole; the label boxes are widened to one width after layout.
 /** @purity non-pure */
 function appendTooltipRows(
   host: Document,
@@ -129,7 +131,7 @@ function appendTooltipRows(
   return columns
 }
 
-// see TL-13
+// Spec: TL-13
 /** @purity non-pure */
 function valueOf(host: Document, row: { readonly value: string; readonly parts?: readonly string[] }, columns: HTMLElement[][]): HTMLElement {
   const value = made(host, 'span', '')
@@ -137,7 +139,7 @@ function valueOf(host: Document, row: { readonly value: string; readonly parts?:
     value.textContent = row.value
     return value
   }
-  row.parts.forEach((part, at) => {
+  row.parts.forEach(/** @purity non-pure */ (part, at) => {
     const cell = made(host, 'span', PART_STYLE)
     cell.textContent = part
     value.append(cell)
@@ -148,11 +150,11 @@ function valueOf(host: Document, row: { readonly value: string; readonly parts?:
   return value
 }
 
-// WHY: measured, not guessed from a character count: in a proportional face only the widest label's own width lines the colons up.
+// Why: measured, not guessed from a character count: in a proportional face only the widest label's own width lines the colons up.
 /** @purity non-pure */
 function alignLabels(drawn: Element): void {
   const columns = columnsOf.get(drawn) ?? []
-  columns.forEach((cells, at) => {
+  columns.forEach(/** @purity non-pure */ (cells, at) => {
     if (cells.length === 0) return
     const widest = Math.max(...cells.map((cell) => cell.getBoundingClientRect().width))
     const style = at === 0 ? LABEL_STYLE : PART_STYLE
@@ -170,8 +172,8 @@ function pointTipStyle(left: number, top: number, ink: string): string {
   return tooltipStyle() + `${ink}left:${left}px;top:${top}px;`
 }
 
-// see IN-7, S-460
-// WHY: one placing for every tip at the pointer's point (EZ-6, DC-3, CU-3); S-460 is never scaled.
+// Spec: IN-7, S-460
+// Why: one placing for every tip at the pointer's point (EZ-6, DC-3, CU-3); S-460 is never scaled.
 /** @purity pure */
 export function pointTipPlace(point: Point, size: Size, room: Size): { readonly left: number; readonly top: number } {
   const offset = NOT_STORED_HELP_SIZES['S-460']
@@ -184,8 +186,41 @@ export function pointTipPlace(point: Point, size: Size, room: Size): { readonly 
   return { left, top: isTurnedUp ? above : below }
 }
 
-// see EZ-2, IN-7
-// WHY: measured once, when shown: the surface places again only for a changed set, never for a resize (IN-7, JDG-728).
+type Box = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
+
+// Spec: EZ-6, DC-3, IN-7
+// Why: right below the DC-3 readout, never over it (CR-870); turned back as IN-7 turns a point tip.
+/** @purity pure */
+export function belowReadoutPlace(readout: Box, size: Size, room: Size): { readonly left: number; readonly top: number } {
+  const margin = NOT_STORED_HELP_SIZES['S-339']
+  const rightTurned = readout.left + size.width > room.width - margin ? readout.right - size.width : readout.left
+  const left = Math.max(margin, rightTurned)
+  const below = readout.bottom
+  const above = readout.top - size.height
+  const isTurnedUp = below + size.height > room.height - margin && above >= margin
+  return { left, top: isTurnedUp ? above : below }
+}
+
+/** @purity non-pure */
+function placePointTipsBelowReadout(layer: HTMLElement, readoutLayer: HTMLElement): void {
+  const readout = readoutLayer.firstElementChild
+  if (readout === null) return
+  const tips = Array.from(layer.children).filter((drawn) => pointOf.has(drawn))
+  if (tips.length === 0) return
+  const room = layer.getBoundingClientRect()
+  const shown = readout.getBoundingClientRect()
+  const box = { left: shown.left - room.left, top: shown.top - room.top, right: shown.right - room.left, bottom: shown.bottom - room.top }
+  for (const drawn of tips) {
+    const point = pointOf.get(drawn)
+    if (point === undefined) continue
+    const placed = belowReadoutPlace(box, drawn.getBoundingClientRect(), room)
+    const style = pointTipStyle(placed.left, placed.top, point.ink)
+    if (drawn.getAttribute('style') !== style) drawn.setAttribute('style', style)
+  }
+}
+
+// Spec: EZ-2, IN-7
+// Why: measured once, when shown: the surface places again only for a changed set, never for a resize (IN-7, JDG-728).
 /** @purity non-pure */
 export function keepTooltipsInside(layer: HTMLElement): void {
   const tooltips = Array.from(layer.children)
@@ -212,7 +247,7 @@ export function keepTooltipsInside(layer: HTMLElement): void {
 
 /** @purity non-pure */
 export function tooltipAnchorTable(root: HTMLElement) {
-  // WHY: one map per part, not one for the screen: a single map keeps detached nodes of rebuilt
+  // Why: one map per part, not one for the screen: a single map keeps detached nodes of rebuilt
   // parts, which measure to nothing and put a tooltip in the top-left corner.
   const anchorsByPart = new Map<string, Map<string, HTMLElement>>()
 
@@ -224,13 +259,14 @@ export function tooltipAnchorTable(root: HTMLElement) {
     return held
   }
 
-  /** @purity semi-pure-b */
+  /** @purity semi-pure-mutable */
   function anchorFor(key: string, anchor: TooltipAnchor): HTMLElement | undefined {
     for (const held of anchorsByPart.values()) {
       const found = held.get(key)
       if (found !== undefined) return found
     }
     if (anchor.kind !== 'icon' || anchor.taskGroupId !== undefined) return undefined
+    if (anchor.hyperlinkFigure !== undefined) return hyperlinkMarkOf(root.ownerDocument, anchor.hyperlinkFigure)
     return root.querySelector<HTMLElement>(`[data-icon="${anchor.icon}"]`) ?? undefined
   }
 
@@ -239,11 +275,23 @@ export function tooltipAnchorTable(root: HTMLElement) {
 
 const shownPointTipOf = new WeakMap<Element, string>()
 
-// see DC-3, CU-3, IN-7
-// WHY: placed after it is in the layer, since only then does it have a size to turn back by.
-// TRAP: the layer carries no data-role, so readScreenPartAt never answers it and a press reaches the chart.
+// Spec: DC-3, CU-3, IN-7, EZ-6
 /** @purity non-pure */
 export function showPointTip(
+  host: Document,
+  layer: HTMLElement,
+  tip: { readonly lines: readonly string[]; readonly at: Point } | undefined,
+  tipsLayer?: HTMLElement,
+): void {
+  drawPointTip(host, layer, tip)
+  if (tipsLayer !== undefined) placePointTipsBelowReadout(tipsLayer, layer)
+}
+
+// Spec: DC-3, CU-3, IN-7
+// Why: placed after it is in the layer, since only then does it have a size to turn back by.
+// Trap: the layer carries no data-role, so readScreenPartAt never answers it and a press reaches the chart.
+/** @purity non-pure */
+function drawPointTip(
   host: Document,
   layer: HTMLElement,
   tip: { readonly lines: readonly string[]; readonly at: Point } | undefined,
@@ -273,4 +321,30 @@ function readoutStyle(x: number, y: number): string {
     `${STYLE.tooltip}font-size:${size};` +
     `pointer-events:none;white-space:nowrap;max-width:none;left:${x}px;top:${y}px;`
   )
+}
+
+// Spec: IMPS-2031, EZ-2
+// Why: the mark SvgRenderer draws on the Schedule Canvas, which lies outside the surface's own tree.
+const HYPERLINK_MARK = '[data-grs-hyperlink="icon"]'
+const HYPERLINK_ICON = 'IC-171'
+
+/** @purity semi-pure-mutable */
+function hyperlinkMarkOf(host: Document, figure: string): HTMLElement | undefined {
+  for (const mark of host.querySelectorAll<HTMLElement>(HYPERLINK_MARK)) {
+    if (mark.getAttribute('data-figure') === figure) return mark
+  }
+  return undefined
+}
+
+// Spec: IMPS-2031, EZ-2, U-32
+// Why: answered as the icon IC-171 on the Schedule Canvas, so EZ-2 shows its hint as for every other icon;
+// the figure key tells one task's or comment box's mark from another's.
+/** @purity semi-pure-mutable */
+export function hyperlinkMarkPartOf(first: Element | null): ScreenPart | null {
+  const figure = first?.closest(HYPERLINK_MARK)?.getAttribute('data-figure') ?? null
+  if (figure === null) return null
+  return {
+    part: UI_PART_NAMES['U-32'], entry: HYPERLINK_ICON, format: null, taskGroupId: null, resourceUid: null,
+    dividerPanel: null, noticeDismissKey: null, hyperlinkFigure: figure,
+  }
 }

@@ -1,6 +1,6 @@
 // W3 tester 3: T-023d -- while a schedule shape, a highlight box or the Status Line is held, nothing reaches the document.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,26 +13,26 @@ import { exportStage, restoreAnimationFrames, type ExportStage } from './w3-t3-f
 afterEach(restoreAnimationFrames)
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'),
 )
 
 const CLAUSE_NO_WRITE_WHILE_HELD =
-  '⛔ 日程の形（`GR-23`）・`GR-14`・`GR-16` を掴んでいるあいだ値を文書へ書いてはならない（MUST NOT）'
+  '日程の形（`GR-23`）・`GR-14`・`GR-16` を掴んでいる間、`GRS` は、値を文書へ書かないこと（`FR-031`）。'
 
 const HIGHLIGHT = 'highlight-one'
-// WHY: two whole weeks, so a moved plan lands on the same weekdays it left.
+// Why: two whole weeks, so a moved plan lands on the same weekdays it left.
 const MOVE_DAYS = 14
 
-// WHY: a long plan, so the body center stands clear of the progress marker and dummy that answer first (T-266).
+// Why: a long plan, so the body center stands clear of the progress marker and dummy that answer first (T-266).
 const DOCUMENT = ((): Document => {
   const built = documentOf({
     tasks: [taskOf(1, { start: '2026-04-06T08:00:00', finish: '2026-06-26T17:00:00' })],
-    highlightBoxes: [highlightBoxOf(HIGHLIGHT, { startDate: '2026-07-06T08:00:00', endDate: '2026-07-24T17:00:00' })],
+    highlightBoxes: [highlightBoxOf(HIGHLIGHT, { firstDay: '2026-07-06', lastDay: '2026-07-24' })],
   })
-  return { ...built, schedule: { ...built.schedule, project: { ...built.schedule.project, statusDate: '2026-08-05T17:00:00' } } }
+  return { ...built, scheduleData: { ...built.scheduleData, project: { ...built.scheduleData.project, statusDate: '2026-08-05T17:00:00' } } }
 })()
 
-const scheduleText = (stage: ExportStage): string => JSON.stringify(stage.loop.document().schedule)
+const scheduleText = (stage: ExportStage): string => JSON.stringify(stage.loop.document().scheduleData)
 
 interface Grab {
   readonly name: string
@@ -72,6 +72,7 @@ describe('W3-T3 -- the manuscript still says what these cases read', () => {
   })
 })
 
+// Spec: T-023d
 describe('T-023d -- a held grab draws, and writes only on release', () => {
   it.each(GRABS)(`"${CLAUSE_NO_WRITE_WHILE_HELD}" -- %s`, async (grab) => {
     const stage = exportStage(DOCUMENT)
@@ -89,7 +90,7 @@ describe('T-023d -- a held grab draws, and writes only on release', () => {
       button: 'left',
       x: from.x + movePx,
       y: from.y,
-      modifiers: { ctrl: false, shift: false, alt: false, meta: false },
+      modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
       clickCount: 1,
     })
     expect(scheduleText(stage), 'premise: the release wrote the move').not.toBe(before)

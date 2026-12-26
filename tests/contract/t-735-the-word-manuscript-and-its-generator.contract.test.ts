@@ -1,0 +1,93 @@
+// Table T-735 (FR-038): the word manuscript holds words only, the roster is raised from the requirements, and the words reach one src file.
+
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { copyTree, type TreeCopy } from './t-735-tree-copy'
+
+// Why: IDs no table holds, built at run time so check 44 does not count them as references.
+const UNKNOWN_IC = ['IC', '999'].join('-')
+const UNKNOWN_QN = ['QN', '999'].join('-')
+const WORDS_SOURCE = join('docs', 'spec', '_source', 'display-words.json')
+const NOTICE_SOURCE = join('docs', 'spec', '_source', 'notice-reasons.json')
+const GLOSSARY_TABLES = join('docs', 'spec', '_assets', 'tbl-glossary.md')
+const WORDS_GENERATOR = join('tools', 'generate_display_words.py')
+
+const MANUSCRIPT = JSON.parse(readFileSync(join(process.cwd(), WORDS_SOURCE), 'utf8')) as Record<string, unknown>
+
+let copy: TreeCopy | null = null
+beforeAll(() => {
+  copy = copyTree()
+}, 120_000)
+afterAll(() => copy?.remove())
+
+const tree = (): TreeCopy => {
+  if (copy === null) throw new Error('the tree copy was not made')
+  return copy
+}
+
+/** @purity pure */
+function holdsAWord(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(holdsAWord)
+  if (value === null || typeof value !== 'object') return false
+  const keys = Object.keys(value)
+  return keys.includes('ja') || keys.includes('en') || Object.values(value).some(holdsAWord)
+}
+
+/** @purity semi-pure-mutable */
+function filesUnder(directory: string): string[] {
+  return readdirSync(directory).flatMap((name) => {
+    const path = join(directory, name)
+    return statSync(path).isDirectory() ? filesUnder(path) : [path]
+  })
+}
+
+describe('T-735 -- the manuscript holds words and no roster', () => {
+  // Spec: IMPS-1352
+  it('IMPS-1352: every entry of the manuscript carries a word, and the generator raises the roster from the tables -- a T-109 row the manuscript lacks stops it', () => {
+    for (const [section, entries] of Object.entries(MANUSCRIPT)) {
+      if (section === '$comment' || !Array.isArray(entries)) continue
+      const bare = entries.filter((one) => !holdsAWord(one))
+      expect(bare, `section ${section}: an entry without a word is a roster line`).toEqual([])
+    }
+    expect(tree().check(WORDS_GENERATOR).status, 'premise: the untouched copy passes').toBe(0)
+    const tables = tree().read(GLOSSARY_TABLES)
+    const row = tables.split('\n').find((line) => line.startsWith('| IC-14 |'))
+    expect(row, 'premise: table T-109 holds IC-14').toBeDefined()
+    tree().write(GLOSSARY_TABLES, tables.replace(`${row}\n`, `${row}\n${(row ?? '').replace('| IC-14 |', `| ${UNKNOWN_IC} |`)}\n`))
+    const run = tree().check(WORDS_GENERATOR)
+    tree().write(GLOSSARY_TABLES, tables)
+    expect(run.status).not.toBe(0)
+    expect(run.said).toContain(UNKNOWN_IC)
+  }, 120_000)
+})
+
+describe('T-735 -- where the words go', () => {
+  // Spec: IMPS-1354
+  it('IMPS-1354: the reason words of the manuscript reach exactly one file of src', () => {
+    const reasons = (MANUSCRIPT['reasons'] as { text: { en: string } }[]).map((one) => one.text.en).filter((one) => one.length > 24)
+    expect(reasons.length, 'premise: long enough words to look for').toBeGreaterThan(10)
+    const src = join(process.cwd(), 'src')
+    const carrying = filesUnder(src).filter((path) => {
+      const text = readFileSync(path, 'utf8')
+      return reasons.filter((word) => text.includes(JSON.stringify(word).slice(1, -1))).length > reasons.length / 2
+    })
+    expect(carrying.map((path) => relative(src, path).replace(/\\/g, '/'))).toEqual(['adapter/screen-renderer/display-words.json'])
+  })
+
+  // Spec: IMPS-1356
+  it('IMPS-1356: the generator raises the reason and question roster from notice-reasons.json -- a question added there and not to the words stops it', () => {
+    const notices = tree().read(NOTICE_SOURCE)
+    const parsed = JSON.parse(notices) as { questions: { id: string }[] }
+    const fallback = parsed.questions.find((one) => one.id === 'QN-8')
+    expect(fallback, 'premise: QN-8 is in the manuscript').toBeDefined()
+    parsed.questions.push({ ...(fallback as { id: string }), id: UNKNOWN_QN })
+    tree().write(NOTICE_SOURCE, JSON.stringify(parsed, null, 2))
+    const run = tree().check(WORDS_GENERATOR)
+    tree().write(NOTICE_SOURCE, notices)
+    expect(run.status).not.toBe(0)
+    expect(run.said).toContain(UNKNOWN_QN)
+  }, 120_000)
+})

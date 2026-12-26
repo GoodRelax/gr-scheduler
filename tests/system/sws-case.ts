@@ -17,7 +17,7 @@ export interface SwsRegistry {
   declared(): readonly SwsCase[]
 }
 
-// WHY: not one module-level array -- Playwright may run two spec files in one
+// Why: not one module-level array -- Playwright may run two spec files in one
 // worker, and a shared array would let one file's check see the other's.
 /** @purity non-pure */
 export function swsRegistry(): SwsRegistry {
@@ -28,14 +28,14 @@ export function swsRegistry(): SwsRegistry {
       cases.push(one)
       return `${one.sws} [${one.covers.join(' ')}] GIVEN ${one.given} WHEN ${one.when} THEN ${one.then}`
     },
-    /** @purity semi-pure-b */
+    /** @purity semi-pure-mutable */
     declared(): readonly SwsCase[] {
       return [...cases]
     },
   }
 }
 
-// WHY: guards the declarations, not the product -- TW-2 (Chapter 9) has no
+// Why: guards the declarations, not the product -- TW-2 (Chapter 9) has no
 // other reader that would catch an empty GIVEN or an unknown row ID.
 /** @purity non-pure */
 export function expectDeclarationsUsable(
@@ -71,9 +71,10 @@ export function rowOf(table: SpecTable, id: string): SpecRow {
   return row
 }
 
-// WHY: read by position, not heading -- headings are Japanese and rule 03
+// Why: read by position, not heading -- headings are Japanese and rule 03
 // section 5 keeps this tree ASCII; a caller needing another column guards it.
+// Why: a trailing `traces` column (ASCII heading) names parents, not content, so it is skipped.
 /** @purity pure */
 export function lastCellOf(row: SpecRow): string {
-  return row.cells[row.cells.length - 1] ?? ''
+  return row.cells[row.cells.length - ('traces' in row.by ? 2 : 1)] ?? ''
 }

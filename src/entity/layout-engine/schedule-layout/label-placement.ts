@@ -1,4 +1,4 @@
-// ScheduleLayout -- where the labels go: the reference, the name, the marker and the assignee (FR-109).
+// File: ScheduleLayout: where the labels go: the reference, the name, the marker and the assignee (FR-109).
 // @unit      UF-140  (docs/spec/05-07-design.md, table T-075)
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
@@ -6,9 +6,8 @@
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 import { planActualState, type Task } from '../../document-model/schedule/schedule'
 import { dummyInkWidthOf, type ShapeKind } from './schedule-layout'
-import { actualPlacementOf, isLaidBelow, planHeightOf } from './shape-cross-sections'
+import { actualPlacementOf, isThinLineShape, planHeightOf } from './shape-cross-sections'
 
-// see RF-1, RF-3
 export interface LabelReference {
   readonly x: number
   readonly width: number
@@ -16,24 +15,23 @@ export interface LabelReference {
   readonly nameFloor: number
 }
 
-// see LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, LP-7, LP-8
 export interface LabelLayout {
-  readonly fits: boolean
+  readonly isFitting: boolean
   readonly markerLeft: number | null
   readonly nameX: number
 }
 
-// see XS-10, GA-20
+// Spec: XS-10, GA-20
 /** @purity pure */
 export function hasUndecidedResume(task: Task, shapeKind: ShapeKind): boolean {
   return (
     shapeKind !== 'milestone' &&
-    task.resume === null &&
+    task.resume === undefined &&
     planActualState(task) === 'suspendedResumeUnknown'
   )
 }
 
-// see RF-1, RF-3
+// Spec: RF-1, RF-3, IMPS-1680, IMPS-1722, IMPS-1723, IMPS-1736, IMPS-1677
 /** @purity pure */
 export function labelReferenceOf(
   shapeKind: ShapeKind,
@@ -56,7 +54,7 @@ export function labelReferenceOf(
   return { ...band, fitWidth: band.width, nameFloor: band.x }
 }
 
-// see RF-1, DM-1, DM-3, DM-12, FR-158
+// Spec: RF-1, DM-1, DM-3, DM-12, FR-158, DM-2
 /** @purity pure */
 export function dummyBandOf(
   shapeKind: ShapeKind,
@@ -69,7 +67,7 @@ export function dummyBandOf(
     : { x: plan.x, width: dummyInkWidthOf(markerDiameter, axis) }
 }
 
-// see LP-2, LP-4, GA-20
+// Spec: LP-2, LP-4, GA-20, IMPS-1735
 /** @purity pure */
 export function outwardStartOf(
   referenceEnd: number,
@@ -77,66 +75,74 @@ export function outwardStartOf(
   shapeKind: ShapeKind,
   markerDiameter: number,
 ): number {
-  if (isLaidBelow(shapeKind) || !hasUndecidedResume(task, shapeKind)) return referenceEnd
+  if (isThinLineShape(shapeKind) || !hasUndecidedResume(task, shapeKind)) return referenceEnd
   return referenceEnd + markerDiameter + NOT_STORED_SIZES['S-286']
 }
 
-// see LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, LP-7, LP-8, S-584
+// Why: planDiamondRight is the drawn plan diamond's right end, or null when none is drawn; only a milestone reads it (LP-7).
+// Spec: LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, LP-7, LP-8, S-584, IMPS-1951, IMPS-487, IMPS-1679, IMPS-1683, IMPS-1711, IMPS-1712, IMPS-1718, IMPS-1720, IMPS-1721, IMPS-1723, IMPS-1724, IMPS-1737, IMPS-1920, IMPS-1686, IMPS-1727, IMPS-1734, IMPS-1925
 /** @purity pure */
 export function labelLayoutOf(
   shapeKind: ShapeKind,
   reference: LabelReference,
   textWidth: number,
   markerDiameter: number,
-  marksShown: boolean,
+  hasShownMarks: boolean,
   outwardStart: number,
   settings: DrawnSettings,
+  planDiamondRight: number | null = null,
 ): LabelLayout {
   const edgeGap = settings.progressMarkerEdgeGap
   if (shapeKind === 'milestone') {
-    const markerLeft = marksShown ? reference.x + reference.width + edgeGap : null
+    const outerRight = Math.max(reference.x + reference.width, planDiamondRight ?? Number.NEGATIVE_INFINITY)
+    const markerLeft = hasShownMarks ? outerRight + edgeGap : null
     const nameX = markerLeft === null
       ? reference.x + reference.width * settings.milestoneNameStartOfWidth
       : markerLeft + markerDiameter + settings.milestoneNameMarkerGap
-    return { fits: true, markerLeft, nameX }
+    return { isFitting: true, markerLeft, nameX }
   }
-  const lead = marksShown ? edgeGap + markerDiameter + settings.labelGap : settings.labelPad
-  if (isLaidBelow(shapeKind)) {
+  const lead = hasShownMarks ? edgeGap + markerDiameter + settings.labelGap : settings.labelPad
+  if (isThinLineShape(shapeKind)) {
     return {
-      fits: true,
-      markerLeft: marksShown ? reference.x + edgeGap : null,
+      isFitting: true,
+      markerLeft: hasShownMarks ? reference.x + edgeGap : null,
       nameX: Math.max(reference.x + lead, reference.nameFloor),
     }
   }
   const fits = lead + textWidth + NOT_STORED_SIZES['S-260'] <= reference.fitWidth
-  const outward = marksShown ? outwardStart : reference.x + reference.width
+  const outward = hasShownMarks ? outwardStart : reference.x + reference.width
   const from = fits ? reference.x : outward
   return {
-    fits,
-    markerLeft: marksShown ? from + edgeGap : null,
+    isFitting: fits,
+    markerLeft: hasShownMarks ? from + edgeGap : null,
     nameX: Math.max(from + lead, fits ? reference.nameFloor : from + lead),
   }
 }
 
-// see FR-109, OC-2
+// Spec: FR-109, OC-2, IMPS-1715, IMPS-1716, IMPS-1717
 /** @purity pure */
 export function assigneeAnchorOf(
   shapeKind: ShapeKind,
   reference: LabelReference,
   drawnStartX: number,
-  settings: DrawnSettings,
+  planDiamondLeft: number | null,
 ): number {
-  if (shapeKind === 'milestone') {
-    return reference.x + reference.width * settings.milestoneNameStartOfWidth
-  }
-  return isLaidBelow(shapeKind) ? reference.x : drawnStartX
+  if (shapeKind === 'milestone') return planDiamondLeft === null ? reference.x : Math.min(planDiamondLeft, reference.x)
+  return isThinLineShape(shapeKind) ? reference.x : drawnStartX
+}
+
+// Spec: IMPS-2106, IMPS-1725, S-34
+// Why: the halo is drawn under the glyphs (paint-order=stroke), so half its width shows past the last glyph.
+/** @purity pure */
+export function assigneeHaloReachOf(fontSize: number, settings: DrawnSettings): number {
+  return (fontSize * settings.labelHaloOfFont) / 2
 }
 
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 export const NOT_STORED_SIZES: {
   readonly 'S-250': number
   readonly 'S-251': number

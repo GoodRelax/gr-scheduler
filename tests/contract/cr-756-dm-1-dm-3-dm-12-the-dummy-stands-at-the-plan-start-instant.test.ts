@@ -27,26 +27,26 @@ import {
 afterEach(restoreAnimationFrames)
 
 const DM_1_THE_INSTANT =
-  '**ダミーを描く位置は、予定の開始日とすること（MUST）。**⭐ 時刻を表示しているとき（`FR-158`）は、予定の開始の瞬間とすること（MUST）'
+  '時刻を表示している間（`FR-158`）、`GRS` は、ダミーを予定の開始の瞬間の位置に描くこと（予定バーの左端と同じ読み —— `05-07-design.md` の 表 T-069 の `RV-6`、日付だけの字は `FR-054` の 表 T-350 の開始の側）。'
 const DM_1_NOT_ROUNDED_TO_MIDNIGHT =
-  '予定バーの左端と同じ読み（`05-07-design.md` の 表 T-069 の `RV-6`、日付だけの字は `FR-054` の 表 T-350 の開始の側）であり、⛔ その日の始まり（0:00）へ丸めてはならない（MUST NOT）'
+  '時刻を表示している間（`FR-158`）、`GRS` は、ダミーを予定の開始の瞬間の位置に描くこと'
 const DM_1_NOT_THE_NEXT_WORKING_DAY =
-  '⛔ その日の始まり（0:00）へ丸めてはならない（MUST NOT）。⛔ **翌稼働日へずらしてはならない（MUST NOT）'
+  '`GRS` は、ダミーを予定の開始日の位置に描くこと。'
 const DM_3_THE_LARGER_OF_TWO =
-  '⭐ 時刻を表示しているとき（`FR-158`）は、同書の 表 T-206 の `S-585` の時間が時間軸で占める幅（暦の上の経過時間 —— 1 日の幅 × `S-585` ÷ 1440）と、上の幅（以下、印の幅）の大きい方とすること（MUST）'
+  '時刻を表示している間（`FR-158`）、`GRS` は、ダミーを描く幅を、`_assets/tbl-settings.md` の 表 T-206 の `S-585` の時間が時間軸で占める幅（暦の上の経過時間 —— 1 日の幅 × `S-585` ÷ 1440）と、1 文目の幅（径 × `S-247` と `S-180` の小さい方 —— 以下、印の幅）の大きい方とすること。'
 const DM_3_S_180_DOES_NOT_CUT =
-  '目盛が日の段にあって 1 時間が印の幅より狭いあいだも、印は見え、掴める。⛔ `S-180` で `S-585` の幅を切ってはならない（MUST NOT）'
+  '`GRS` は、`S-585` の幅を `S-180` で切らないこと。'
 const DM_3_THE_LEFT_EDGE =
-  '`S-180` は印の幅の上限であり、拡大すれば印は 1 時間ぶん太る（利用者の判断）。左端は `DM-1` の位置に揃えること（MUST）'
+  '`GRS` は、ダミーを描く幅の左端を `DM-1` の位置に揃えること。'
 const DM_3_NOT_CUT_BY_A_DAY =
-  '左端は `DM-1` の位置に揃えること（MUST）。⛔ 1 日ぶんの幅で印の幅を切ってはならない（MUST NOT）'
+  '`GRS` は、印の幅を 1 日ぶんの幅で切らないこと。'
 const DM_12_THE_MILESTONE_INSTANT =
-  '⭐ 時刻を表示しているとき（`FR-158`）は、形状を問わず予定の開始の瞬間に立つ（`DM-1`） —— マイルストーンのダミーは予定の図形の中心と同じ瞬間である（`05-07-design.md` の 表 T-069 の `RV-6`）。'
-const DM_12_NOT_THE_HOUR_WIDTH = '大きさは `DM-9` のままとし、`DM-3` の 1 時間の幅を当てない。'
+  '時刻を表示している間（`FR-158`）、`GRS` は、形状を問わずダミーを予定の開始の瞬間に立てること（`DM-1`）。時刻を表示している間（`FR-158`）、`GRS` は、マイルストーンのダミーを予定の図形の中心と同じ瞬間に立てること（`05-07-design.md` の 表 T-069 の `RV-6`）。'
+const DM_12_NOT_THE_HOUR_WIDTH = '時刻を表示している間（`FR-158`）、`GRS` は、マイルストーンのダミーの大きさを `DM-9` のままとすること。'
 
 const dmCell = (id: string): string => specTable('T-240').rows.find((one) => one.id === id)?.by['規則'] ?? ''
 
-// WHY: day, hour, half-hour grid and far past S-180: the four arms of DM-3 (T-378 SG-1, then SG-2 from the hour tier up -- CR-850 folded SG-3 into SG-2).
+// Why: day, hour, half-hour grid and far past S-180: the four arms of DM-3 (T-378 SG-1, then SG-2 from the hour tier up -- CR-850 folded SG-3 into SG-2).
 const DAY_TIER = 100
 const HOUR_TIER = 400
 const HALF_HOUR_TIER = 1200
@@ -54,7 +54,7 @@ const FAR_ZOOM = 2400
 
 const hourWidth = (pxPerDay: number): number => (pxPerDay * S_585_MINUTES) / MINUTES_PER_DAY
 
-// see DM-3
+// Spec: DM-3
 const markWidthAt = (pxPerDay: number): number => inkOf(stageOf({ isTimeOfDayVisible: false, pxPerDay }), TIMED_UID).width
 
 describe('CR-756 -- the manuscript still says what these cases press', () => {
@@ -77,7 +77,7 @@ describe('CR-756 -- the manuscript still says what these cases press', () => {
     expect(S_585_MINUTES).toBe(60)
     const tierOf = (pxPerDay: number): number => {
       const one = stageOf({ isTimeOfDayVisible: true, pxPerDay })
-      return snapMinutesOf(pxPerDayOf(one), one.loop.document().documentSettings)
+      return snapMinutesOf(pxPerDayOf(one), one.loop.document().documentSettings ?? {})
     }
     expect(tierOf(DAY_TIER)).toBe(MINUTES_PER_DAY)
     expect(tierOf(HOUR_TIER)).toBe(15)
@@ -183,7 +183,8 @@ describe(`T-240 DM-12: ${DM_12_THE_MILESTONE_INSTANT}`, () => {
 describe('JDG-27 / RF-1: the progress marker stands right of the drawn mark, as it does with time hidden', () => {
   it.each([HOUR_TIER, DAY_TIER])('at %s px/day the gap from the mark to the marker is the same shown or hidden', (pxPerDay) => {
     const gapOf = (isTimeOfDayVisible: boolean): number => {
-      const one = stageOf({ isTimeOfDayVisible, pxPerDay })
+      // Why: a day of room left of the plan start, so the marker stands where the geometry put it, not pulled (IMPS-2034).
+      const one = stageOf({ isTimeOfDayVisible, pxPerDay, scrollDate: '2026-04-05' })
       const ink = inkOf(one, TIMED_UID)
       const marker = markerBoxOf(drawnTask(one.loop, TIMED_UID))
       if (marker === null) throw new Error('premise: the marker is drawn (S-63)')

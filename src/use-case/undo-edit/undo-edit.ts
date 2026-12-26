@@ -1,4 +1,4 @@
-// UndoEdit: one step back through the edit history.
+// File: UndoEdit: one step back through the edit history.
 // @unit      UF-20  (docs/spec/05-07-design.md, table T-075)
 // @component UndoEdit, layer UseCase (table T-062)
 // @purity    pure
@@ -10,8 +10,7 @@ import { previousStep, type EditHistory } from '../../entity/document-model/edit
 export interface ChangeStep {
   readonly document: Document
   readonly commands: readonly string[]
-  // see AG-10, ED-2
-  // WHY: optional so a step built before AM-9 still reads; a step naming no writer is nobody's own (AM-9, AM-10).
+  // Why: optional so a step built before AM-9 still reads; a step naming no writer is nobody's own (AM-9, AM-10).
   readonly editedBy?: string
 }
 
@@ -31,14 +30,22 @@ export type UndoOutcome =
       readonly commands: readonly string[]
     }
 
-// see FR-031, PI-11
+// Spec: FR-031, PI-11, PI-12
+// Why: undo and redo are one step through the history, back or forward; the step left behind keeps the document
+// it leaves, so the next move restores it. Null when there is no step that way.
+/** @purity pure */
+export function takeHistoryStep(
+  held: HeldDocument,
+  move: typeof previousStep,
+): { readonly next: HeldDocument; readonly commands: readonly string[] } | null {
+  const moved = move(held.history, (step) => ({ ...step, document: held.document }))
+  if (moved.step === null) return null
+  return { next: { document: moved.step.document, history: moved.history }, commands: moved.step.commands }
+}
+
+// Spec: FR-031, PI-11
 /** @purity pure */
 export function undoEdit(held: HeldDocument): UndoOutcome {
-  const moved = previousStep(held.history, (step) => ({ ...step, document: held.document }))
-  if (moved.step === null) return { undone: false, next: held }
-  return {
-    undone: true,
-    next: { document: moved.step.document, history: moved.history },
-    commands: moved.step.commands,
-  }
+  const stepped = takeHistoryStep(held, previousStep)
+  return stepped === null ? { undone: false, next: held } : { undone: true, ...stepped }
 }

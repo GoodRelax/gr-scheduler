@@ -9,12 +9,12 @@ import type { DisplayLanguage, PropertyField } from '../../src/adapter/screen-re
 import { FakeElement, type FakeNode } from '../fixtures/fake-browser'
 import { BREAK_MARK, drawnPanel, LANGUAGES, MARKED_WORDS, REQUIREMENTS, settingsPanel, withoutMarks, type Loose } from './cr-754-stage'
 
-// see FR-006, FR-038
+// Spec: FR-006, FR-038
 const FR_006_BREAK_AT_MARKS =
-  '⭐ 項目名が項目名の欄の 1 行に収まらないときは、`FR-038` の辞書がその語に持つ折り目でだけ折り、折った行の長さがなるべくそろう折り目を選ぶこと（MUST）'
-const FR_006_UNMARKED = '折り目を持たない語は、空白で折る（英語の語）。'
-const FR_038_MARK_NEVER_SHOWN = '印は語の一部ではなく、語を出すどの所（パレット・ヘルプ・ツールチップ・`Agent API`）にも出してはならない（MUST NOT）'
-const FR_038_GENERATOR = '生成器が印を外した語と、印で切った区切りの並びを出す。'
+  '項目名が項目名の欄の 1 行に収まらないとき、`GRS` は、`FR-038` の辞書が語に持つ折り目でだけ項目名を折ること（折り目を持たない語は `IMPS-38`、1 つの区切りが欄より長いときは `IMPS-39` を除く）。'
+const FR_006_UNMARKED = '`GRS` は、折り目を持たない語（英語の語）を空白で折ること。'
+const FR_038_MARK_NEVER_SHOWN = '`GRS` は、パネルの項目名に使う語の中の印 `|`（2 行に折ってよい位置）を、語を出すどの所（パレット・ヘルプ・ツールチップ・`Agent API`）にも出さないこと。'
+const FR_038_GENERATOR = '`GRS` は、語の生成器に、`FR-381` の印を外した語と、印で切った区切りの並びを出させること。'
 
 const GENERATED_WORDS = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
@@ -31,7 +31,7 @@ interface MarkedWord {
   readonly marked: string
 }
 
-// WHY: every dictionary word a panel item name is taken from, wherever a mark was written into it.
+// Why: every dictionary word a panel item name is taken from, wherever a mark was written into it.
 const MARKED: readonly MarkedWord[] = Object.entries(MARKED_WORDS).flatMap(([section, entries]) =>
   Array.isArray(entries)
     ? (entries as readonly Loose[]).flatMap((entry) =>
@@ -39,7 +39,7 @@ const MARKED: readonly MarkedWord[] = Object.entries(MARKED_WORDS).flatMap(([sec
           LANGUAGES.filter((language) => typeof entry[field]?.[language] === 'string' && (entry[field][language] as string).includes(BREAK_MARK)).map(
             (language) => ({
               section,
-              key: String(entry['rowId'] ?? entry['part'] ?? entry['name']),
+              key: String(entry['specTableRowId'] ?? entry['part'] ?? entry['name']),
               field,
               language,
               marked: entry[field][language] as string,
@@ -53,7 +53,7 @@ const MARKED: readonly MarkedWord[] = Object.entries(MARKED_WORDS).flatMap(([sec
 /** @purity pure */
 function generatedEntry(word: MarkedWord): Loose {
   const found = (GENERATED_WORDS[word.section] as readonly Loose[] | undefined)?.find(
-    (one) => String(one['rowId'] ?? one['part'] ?? one['name']) === word.key,
+    (one) => String(one['specTableRowId'] ?? one['part'] ?? one['name']) === word.key,
   )
   if (found === undefined) throw new Error(`the generated dictionary has no ${word.section} ${word.key}`)
   return found
@@ -73,7 +73,7 @@ const isElement = (node: FakeNode): node is FakeElement => node instanceof FakeE
 /** @purity pure */
 const textOf = (node: FakeNode): string => (isElement(node) ? node.textContent : node.data)
 
-// WHY: the name is the field row's first child; its pieces are read in order, a WBR element standing for a break.
+// Why: the name is the field row's first child; its pieces are read in order, a WBR element standing for a break.
 /** @purity pure */
 function drawnPieces(row: FakeElement): readonly string[] {
   const name = row.children[0]
@@ -99,6 +99,7 @@ describe('CR-754 premise -- the clauses these cases press still stand', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
+  // Spec: IMPS-1193
   it('the dictionary marks some panel item names, and no mark leaves an empty piece', () => {
     expect(MARKED.length).toBeGreaterThan(0)
     for (const word of MARKED) expect(word.marked.split(BREAK_MARK).every((piece) => piece !== ''), word.marked).toBe(true)
@@ -111,6 +112,7 @@ describe(`FR-038 -- ${FR_038_MARK_NEVER_SHOWN}`, () => {
     expect(marked).toEqual([])
   })
 
+  // Spec: IMPS-1194
   it.each(MARKED.map((word) => [`${word.section} ${word.key} ${word.language}`, word] as const))(
     `${FR_038_GENERATOR} -- %s`,
     (_name, word) => {
@@ -139,6 +141,7 @@ describe(`FR-006 -- ${FR_006_BREAK_AT_MARKS}`, () => {
     for (const field of fields) expect(field.nameBreakSegments, field.name).toEqual(byName.get(field.name))
   })
 
+  // Spec: IMPS-36
   it('the settings face (ja): each marked name is drawn as its pieces with a break opportunity between them and none inside', () => {
     const fields = SETTINGS_FIELDS('ja')
     const drawn = drawnPanel(settingsPanel({ language: 'ja' }))
@@ -151,7 +154,7 @@ describe(`FR-006 -- ${FR_006_BREAK_AT_MARKS}`, () => {
     }
   })
 
-  it('premise: a marked piece holds a space (K-138 "段 0 の"), so the case above can catch a break inside a piece', () => {
+  it('premise: a marked piece holds a space, so the case above can catch a break inside a piece', () => {
     const pieces = SETTINGS_FIELDS('ja').flatMap((one) => one.nameBreakSegments ?? [])
     expect(pieces.some((one) => one.includes(SPACE))).toBe(true)
   })

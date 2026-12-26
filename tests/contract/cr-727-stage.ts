@@ -1,6 +1,6 @@
 // CR-727 spec-only stage: the screen regions, an empty document and the readings screenViewFromRegions needs (copied from the CR-620 contract test).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import {
@@ -8,7 +8,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -23,7 +23,7 @@ import { unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-export const specText = (...parts: readonly string[]): string => unbroken(readFileSync(join(SPEC, ...parts), 'utf8'))
+export const specText = (...parts: readonly string[]): string => unbroken(readRepoFile(join(SPEC, ...parts), 'utf8'))
 
 export function rowLine(text: string, id: string): string {
   const found = text.split('\n').find((line) => line.startsWith(`| ${id} |`))
@@ -32,28 +32,30 @@ export function rowLine(text: string, id: string): string {
 }
 
 type Words = Readonly<Record<string, string>>
-type Section = readonly { readonly part?: string; readonly rowId?: string; readonly text?: Words; readonly hint?: Words }[]
+type Section = readonly { readonly part?: string; readonly specTableRowId?: string; readonly text?: Words; readonly hint?: Words }[]
 
-export const MANUSCRIPT_WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as Record<
+export const MANUSCRIPT_WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as Record<
   string,
   Section
 >
 export const GENERATED_WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
 ) as Record<string, Section>
 
 export const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en'] as DisplayLanguage[]
 
 const rect = (x: number, y: number, width: number, height: number): ScreenRect => ({ x, y, width, height })
 
-export const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: 400 } as unknown as DocumentSettings
+const TITLE_WIDTH = 400
+
+export const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: TITLE_WIDTH } as unknown as DocumentSettings
 
 export const REGIONS: ScreenRegions = (() => {
   const width = 1920
   const height = 1080
   const headerHeight = 56
   const rulerHeightPx = 48
-  const titleWidth = SETTINGS.taskGroupPanelWidthPx
+  const titleWidth = TITLE_WIDTH
   const propertiesWidth = 300
   const padding = SETTINGS_CONSTANTS.canvasPadding
   const barThickness = 8
@@ -71,19 +73,10 @@ export const REGIONS: ScreenRegions = (() => {
 })()
 
 export const SCHEDULE = {
-  project: { title: 'a document', themeHue: 214, uidHighWaterMark: 0, minutesPerDay: null },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  scheduleDataTimeZone: { utcOffset: '+09:00' },
+  highestIssuedUid: 0,
+  project: { title: 'a document' },
+} as unknown as ScheduleData
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,

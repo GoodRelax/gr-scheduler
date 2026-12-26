@@ -1,4 +1,4 @@
-// Public entry of DocumentCodec: binds the codecs and picks the decoder for a file.
+// File: DocumentCodec: Public entry of DocumentCodec: binds the codecs and picks the decoder for a file.
 // @unit      UF-34   (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
@@ -9,8 +9,8 @@ import { withoutLeadingByteOrderMark } from './mspdi-codec'
 
 export type { AppShell, AppShellReading, AppShellSource } from './app-shell-source'
 
-export { documentFromJson, jsonFromDocument } from './json-codec'
-export type { FormatVersionReading, JsonDecoding, JsonFault } from './json-codec'
+export { documentFromJson, jsonFromDocument, oldestReadableGrsJsonVersionOf } from './json-codec'
+export type { FormatVersionReading, JsonDecoding, JsonFault, JsonRefusalReason, WrittenVersions } from './json-codec'
 export { commandShapeFaults } from './grs-json-schema'
 
 export { documentFromMspdi, mspdiFromDocument } from './mspdi-codec'
@@ -37,7 +37,7 @@ export type FormatReading =
       readonly firstCharacter: string | null
     }
 
-// TRAP: not trimStart() or \s: both eat U+FEFF and undo the drop-the-mark-first order.
+// Trap: not trimStart() or \s: both eat U+FEFF and undo the drop-the-mark-first order.
 const BLANK_CHARACTERS: ReadonlySet<string> = new Set([' ', '\t', '\n', '\r'])
 
 interface ReadableFormat {
@@ -46,11 +46,11 @@ interface ReadableFormat {
   readonly firstCharacter: string
 }
 
-// see T-024, OP-1
-// TRAP: a row table T-024 lets in with no decoder named here stops this module from loading, never silently.
+// Spec: T-024, OP-1
+// Trap: a row table T-024 lets in with no decoder named here stops this module from loading, never silently.
 /** @purity pure */
-function formatOfReadableRow(rowId: string): ExchangeFormat {
-  switch (rowId) {
+function formatOfReadableRow(specTableRowId: string): ExchangeFormat {
+  switch (specTableRowId) {
     case 'IO-2':
       return 'grsJson'
     case 'IO-1':
@@ -58,19 +58,19 @@ function formatOfReadableRow(rowId: string): ExchangeFormat {
     case 'IO-7':
       return 'singleHtml'
   }
-  throw new Error(`table T-024 row ${rowId} comes in, and DocumentCodec has no decoder for it`)
+  throw new Error(`table T-024 row ${specTableRowId} comes in, and DocumentCodec has no decoder for it`)
 }
 
-const READABLE_FORMATS: readonly ReadableFormat[] = exchangeFormats.formats.flatMap((row) => {
+const READABLE_FORMATS: readonly ReadableFormat[] = exchangeFormats.formats.flatMap(/** @purity pure */ (row) => {
   const { extension, firstCharacter } = row
   if (extension === null || firstCharacter === null) return []
-  return [{ format: formatOfReadableRow(row.rowId), extension, firstCharacter }]
+  return [{ format: formatOfReadableRow(row.specTableRowId), extension, firstCharacter }]
 })
 
-// see T-024
+// Spec: T-024
 /** @purity pure */
-export function extensionOfFormat(rowId: string): string {
-  return exchangeFormats.formats.find((one) => one.rowId === rowId)?.extension ?? ''
+export function extensionOfFormat(specTableRowId: string): string {
+  return exchangeFormats.formats.find((one) => one.specTableRowId === specTableRowId)?.extension ?? ''
 }
 
 /** @purity pure */
@@ -81,11 +81,12 @@ function firstNonBlankCharacter(text: string): string | null {
   return null
 }
 
-// STOP: spec does not decide whether the extension comparison ignores case. Looked in OP-12, T-024, FR-096 (PND-458)
+// Spec: OP-12
+// Why: table T-024 spells its extensions in lower case, so the name's extension is lowered before the lookup.
 /** @purity pure */
 function extensionOf(fileName: string): string {
   const dot = fileName.lastIndexOf('.')
-  return dot < 0 ? '' : fileName.slice(dot)
+  return dot < 0 ? '' : fileName.slice(dot).toLowerCase()
 }
 
 /** @purity pure */
@@ -99,8 +100,8 @@ function mismatchOf(
   return 'both'
 }
 
-// see OP-12, T-024
-// WHY: the row is chosen by the pair; two readable rows share their first character, so one column names no row.
+// Spec: OP-12, T-024
+// Why: the row is chosen by the pair; two readable rows share their first character, so one column names no row.
 /** @purity pure */
 export function formatFromFile(fileName: string, text: string): FormatReading {
   const extension = extensionOf(fileName)

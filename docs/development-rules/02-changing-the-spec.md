@@ -107,6 +107,42 @@
 
 ---
 
+## 2.6 ⛔ 名前を改めるときの手順（改名）
+
+⭐ **手順の原本は [07](07-review-standards.md) の付録 A.2「改名の手順」である。** 本節はそれを GRS の置き場で当てる。名前の選び方（意味に照らした適切さだけで選び、改名の手間を理由に不適切な名前を残さない）も同じ節が持つ。
+⭐ 名前は第 1 級の識別子なので、改名は概念の正体を変える。⚠️ 改名の手間の多くは、名前が行き渡った所の直し漏れから生じる。
+
+```
+1. 改名の前に、古い名前ですべてのファイルを検索し、当たった所を数えて変更要求に書く
+     検索する形: 用語集の key と label、コードの識別子の形（camelCase・PascalCase・
+     snake_case・kebab-case）、画面の語（display-words.json の ja と en）
+     ⭐ 数は CR の 2 節の予測になる（2 節「数の予測は当たる」）
+2. 用語集に改名の履歴を残す
+     用語集の JSON の renames[] に from・version・reason・basis を書く（basis は CR・RVF・OPQ の ID）
+     ⚠️ 用語集の JSON（CR-857 の terms[]）が入るまでは、変更要求の改名の表に同じ 4 つを書き、
+        CR-857 が renames[] へ移す
+     ⛔ 古い名前を別の用語に使い回さない。avoid に重ねて書かない
+3. 外に出す名前（GRS JSON のキー、Agent API と MCP のツール名、文書の命令）の改名は
+   非互換の変更である（07 の R2「互換性とバージョン」）
+     形式の版を上げる（規則 10）。古い名前の扱いを仕様のデータスキーマの節か API の節に書く
+     ⭐ β の前は古い名前を読み替えない —— 扱いは「エラーで知らせる」と書く（まだ利用者の文書が無い）
+     ⛔ GRS JSON のキーの改名は持ち主に出す（JDG-3807）
+   ⭐ 画面の語の改名は、原稿 display-words.json の値の変更だけである（規則 03 の 1 節、JDG-3836・3837）
+     コードは行 ID で引くので直さない。形式の版も上げない。仕様の文と試験が語をそのまま引く所は、1 と 5 の検索で直す
+4. 内部の名前（変数・関数・内部の型）の改名は、すべての場所を直し、古い名前を読む仕組みを作らない
+5. 改名の後に、1 と同じ形で古い名前を検索する。当たってよいのは次の所だけである
+     用語集の renames[]、古い名前の扱い（仕様・コード・テスト）、変更の記録 ——
+     仕様の変更履歴、変更要求、レビューの報告（RVF）、ADR、未決の問い、
+     GRS の記録（docs/development-records/ の台帳と裁定、studies/、docs/review/）
+     ⛔ ほかに 1 件でも当たれば、改名は済んでいない
+```
+
+⛔ **持ち主の ★ の語（GQA の回答欄に書かれた名）を当てる子セッションは、当てる前に検査 32 を走らせる（`JDG-4641`）。** 当てる子セッションは、★ の語を第 5 節の表記の表に照らし、食い違えばその字のまま当てずに、どちらの裁定を採るかを同じ GQA か次の GQA で持ち主に問う。`tools/apply_glossary_renames.py record` は、検査 32 と同じ表記の表を当てる前に読み、「止める」綴りを書く新しい名を拒む。⚠️ 2026-11-25 の BGQA11 では、子セッションが持ち主の ★「配下を折り畳み」を字のまま当て、`JDG-1860` の「折りたたむ」と食い違う札が 2 週間あまり画面に出ていた（`JDG-4641`）
+
+⭐ 道（ファイルやフォルダーの名）の改名は、`path-renames.txt` の行で記録する（上の 2.5 の後の注、`JDG-2945`）。
+
+---
+
 ## 3. ⛔ 穴に当たったときの作法
 
 ⛔ **その場で値を決めない。** ⭐ **ただし「止まる」は「丸投げ」ではない。**
@@ -194,7 +230,7 @@ Error: table T-016 holds PR-21, and nothing says which entity holds its value
   |---|---|---|
   | 設定値 | `docs/spec/_source/settings.json` | `tbl-settings.md` |
   | 表示語 | `docs/spec/_source/display-words.json` | —— |
-  | プロパティ項目 | `docs/spec/_source/property-items.json`（＋ `property-items.schema.json` の enum）。読む側は `properties-panel.ts` の 1 つだけ | `src/adapter/screen-renderer/property-items.json` |
+  | プロパティ項目 | `docs/spec/_source/property-items.json`（＋ `docs/development-rules/manuscript-schemas/property-items.schema.json` の enum）。読む側は `properties-panel.ts` の 1 つだけ | `src/adapter/screen-renderer/property-items.json` |
   | コンポーネントの辺 | `docs/spec/_source/components.json` | 部品図 |
   | MSPDI の子の並び順 | `tools/generate_mspdi_child_order.py` が XSD から作る（`JDG-251`） | `mspdi-child-order.json`（`sourceXsdSha256` と `bodySha256` が見張る） |
 - ⚠️ **`docs/review/duplication-baseline.txt` の 表 T-023d まわりの 3 群は、撤回の記録を逐語で残した意図した重複である。⛔ 畳むな**
@@ -231,10 +267,13 @@ Error: table T-016 holds PR-21, and nothing says which entity holds its value
 | 書く | 書かない | 裁定 | 検査 32 | 注 |
 |---|---|---|---|---|
 | ウィンドウ | ウインドウ | `JDG-1857`（`CR-725`） | 止める | 小書きの「ィ」。⛔ 利用者の逐語（rulings.md）と、台帳・変更要求・レビューの記録の中の「ウインドウ」は履歴であり、直さない |
-| フィルタ | フィルター | `JDG-1850`（`CR-724`。止めたのは `CR-721`） | 止める | 末尾の長音なし。⚠️ 書く綴りが書かない綴りの頭であっても「フィルター」は赤になる —— 検査 32 が頭の一致で見逃すのは、書く綴りが長いとき（「ヘッダー」の中の「ヘッダ」）だけである |
-| 新しく書く語は、末尾の長音を付けない（旧 JIS の原則） | 末尾に長音を付けた新しい語 | `JDG-1850` | 止めない | 綴りの集まりが閉じていないので、機械は綴りで止められない。今ある「ブラウザ」「ポインタ」はそのまま |
+| フィルター | フィルタ | `JDG-3375`（`CR-855`。`JDG-1850` を覆した） | 止めない | 長音は伸ばす形（`JDG-3375` の a）。⚠️ 止めないのは、凍結した契約の原稿（`agent-api-members.json`・`document-commands.json`、`JDG-3807`）の説明の文がまだ「フィルタ」と書くからである —— 持ち主が直してから「止める」にする（BGQA の問 24） |
+| ポインター | ポインタ | `JDG-3375`（`CR-855`） | 止めない | 同じ。「ポインター」の中の「ポインタ」は赤にならない |
+| ブラウザー | ブラウザ | `JDG-3375`（`CR-855`） | 止めない | 同じ |
+| 新しく書く語は、末尾の長音を付ける | 末尾の長音を落とした新しい語 | `JDG-3375`（`CR-855`。`JDG-1850` の旧 JIS の原則を覆した） | 止めない | 綴りの集まりが閉じていないので、機械は綴りで止められない |
 | マーカー | マーカ | `JDG-1855`（止めたのは `CR-721`） | 止める | 長音の原則の例外 —— 今ある語を保つ。「マーカー」の中の「マーカ」は赤にならない |
 | ヘッダー | ヘッダ | `JDG-1855`（調整役が選んだ。止めたのは `CR-721`） | 止める | 長音の原則の例外。「ヘッダー」の中の「ヘッダ」は赤にならない |
+| 折りたたむ | 折り畳 | `JDG-1860`（`CR-726`）・`JDG-4641` | 止める | 仮名で書く。名詞の形も 折りたたみ（配下を折りたたみ）。漢字の「折畳」は仕様に現れない。⚠️ 「畳む」だけの行は置かない —— 折りたたみでない「畳む」（記号に畳む・1 つに畳んだ・大文字と小文字を畳む・倍率を畳む・年月の畳み方・担当の名前を畳んだラベル・命令へ畳んだ）が残る（`CR-726` の X-2）。折りたたみの意味の「畳む」は、`JDG-4641` の PR が仕様から消した。⛔ 利用者の逐語（rulings.md）と、台帳・変更要求・レビューの記録、用語集の改名の記録（`renames[].from`）の中の「折り畳」は履歴であり、直さない |
 | 取り込み | 取込 | `JDG-1863`（`CR-726`） | 止める | 送り仮名を付ける本則（公用文）。複合語も 取り込み元・取り込み前・取り込みの連番。⛔ 利用者の逐語（rulings.md）と、台帳・変更要求・レビューの記録の中の「取込」は履歴であり、直さない |
 | color | colour | `JDG-1921`（`CR-730`） | 止める | アメリカ式。Colour・COLOUR・colours・recolour も止まる（大文字と小文字を区別しない）。⛔ 利用者の逐語（rulings.md）と、台帳・変更要求・レビューの記録・`studies/` の中の colour は履歴であり、直さない。⛔ MSPDI の名と他人の名は範囲の外 |
 | 新しく書く英語はアメリカ式 | イギリス式の綴り | `JDG-1921`・`JDG-1925`（`CR-730`） | 止めない | 綴りの集まりが閉じていないので、機械は下の家族ごとの行で止める。⛔ 履歴・見本の文書（`sample-schedule/`）・他人の名（MCP の notifications/cancelled、MITRE）は直さない。dialogue はアメリカ英語でも正しい |
@@ -274,7 +313,7 @@ Error: table T-016 holds PR-21, and nothing says which entity holds its value
 | judgment | judgement | `JDG-1925`（`CR-730`） | 止める | |
 | spelled | spelt | `JDG-1925`（`CR-730`） | 止める | |
 | program | programme | `JDG-1925`（`CR-730`） | 止めない | ⚠️ アメリカ英語の programmer・programmed が programme を含むので、部分の一致では止められない |
-| 画面で何かを指す名前の en は Title Case | 名前の en の、頭が小文字の語 | `JDG-1862`（`CR-726`） | 止める（Title Case） | 名前の欄: `icons.label`・`properties.label`・`properties.milestoneLabel`・`paletteGroups.name`・`surfaces.heading`・`helpHeadings.text`・`exportFormats.name`・`arms.text`・`searchColumns.text`・`delayReportColumns.text`・`resourceListColumns.text`・`openChooser.text`・`confirmation.text`・`noticeDismiss.text`・`delayReportMarkdown/documentName.text`・`delayReportMarkdown/madeAt.text`・`delayReportSummary/statusDate.text`・`fitSpanField/currentName.text`・`fitSpanField/copyCurrent.text`・`rowMinHeightField/enable.text`・`rowMinHeightField/currentName.text`・`taskGroupPanelWidthField/currentName.text`・`searchPanel/scheduleFilterOff.text`。小さい語（a・an・the・and・or・of・to・in・on・at・by・as・for・from・with・per・via）は頭と末尾以外で小文字（Path from Top・Week Starts On）。⚠️ 文と値（説明・理由・知らせ・問い・状態の語・選べる値）は Sentence case のまま。⛔ 範囲は辞書の en の値だけ —— 画面に出ない設定の項目名の en（識別子そのもの。画面に出る行は語にする —— `JDG-2241`・`CR-770`。選ぶ箱の名 `K-142`・`K-143`・`K-146` は Sentence case）・MSPDI の要素名・GRS JSON の欄の名・設定の鍵・用語集の確定名・コードの識別子は変えない |
+| 画面で何かを指す名前の en は Title Case | 名前の en の、頭が小文字の語 | `JDG-1862`（`CR-726`） | 止める（Title Case） | 名前の欄: `icons.label`・`properties.label`・`properties.milestoneLabel`・`paletteGroups.name`・`surfaces.heading`・`helpHeadings.text`・`exportFormats.name`・`arms.text`・`searchColumns.text`・`delayReportColumns.text`・`resourceListColumns.text`・`openChooser.text`・`confirmation.text`・`noticeDismiss.text`・`delayReportMarkdown/documentName.text`・`delayReportMarkdown/madeAt.text`・`delayReportSummary/statusDate.text`・`fitSpanField/currentName.text`・`fitSpanField/copyCurrent.text`・`rowMinHeightField/enable.text`・`rowMinHeightField/currentName.text`・`taskGroupPanelWidthField/currentName.text`・`searchPanel/scheduleFilterOff.text`。小さい語（a・an・the・and・or・of・to・in・on・at・by・as・for・from・with・per・via）は頭と末尾以外で小文字（Filtered by Checks Bar・Week Starts On）。⚠️ 文と値（説明・理由・知らせ・問い・状態の語・選べる値）は Sentence case のまま。⛔ 範囲は辞書の en の値だけ —— 画面に出ない設定の項目名の en（識別子そのもの。画面に出る行は語にする —— `JDG-2241`・`CR-770`。選ぶ箱の名 `K-142`・`K-143`・`K-146` は Sentence case）・MSPDI の要素名・GRS JSON の欄の名・設定の鍵・用語集の確定名・コードの識別子は変えない |
 
 ⛔ **行を「止める」にするのは、その綴りを仕様・辞書・手引きで 0 件にしてからである。** 先に止めると、検査 32 が今ある行で赤になる。
-⚠️ **この表は仕様の表記規約（1.9）には書かない**（`CR-724` の X-7）。仕様が定めるのは製品であり、書き手の作法はここに置く。
+⚠️ **この表は仕様の表記規約（1.12）には書かない**（`CR-724` の X-7）。仕様が定めるのは製品であり、書き手の作法はここに置く。

@@ -13,7 +13,11 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-const THEME: ScreenTheme = { preference: 'light', hue: Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? '')) }
+const THEME_HUE_NAME = bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/'/g, '')
+const THEME_HUE = Number(
+  bare(specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === THEME_HUE_NAME)?.by['色相'] ?? ''),
+)
+const THEME: ScreenTheme = { preference: 'light', hue: THEME_HUE }
 const HEADER_PX = 37
 const FIELD_WIDTH_EM = 8
 const NAME_TASK_GROUP = 'PR-1'
@@ -48,7 +52,7 @@ const PANEL = {
 
 const VIEW = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -67,7 +71,7 @@ const VIEW = {
   tooltips: [],
 } as unknown as ScreenView
 
-// WHY: the shared fake host has no activeElement, and a host that cannot say where the focus
+// Why: the shared fake host has no activeElement, and a host that cannot say where the focus
 // is reads as focused; this stage lends one so the false answer can be reached at all.
 function wired(): { built: Stage; focusField: (row: string) => boolean } {
   const built = stage({ [ROLE.appHeader]: HEADER_PX })
@@ -103,6 +107,7 @@ function controlOf(built: Stage, row: string): FakeElement {
   return found
 }
 
+// Spec: IF-9, IN-5b, MK-13, IN-5a
 describe('DFC-751 / IF-9, IN-5b, MK-13 -- the focus request answers retry or done', () => {
   it('IF-9, MK-13: a drawn field the focus enters answers true, with the focus on that field', () => {
     const { built, focusField } = wired()
@@ -114,11 +119,11 @@ describe('DFC-751 / IF-9, IN-5b, MK-13 -- the focus request answers retry or don
     const { built, focusField } = wired()
     const control = controlOf(built, NAME_TASK_GROUP)
     const lands = control.focus.bind(control)
-    // STEP: the host refuses the focus on this frame
+    // Step: the host refuses the focus on this frame
     control.focus = (): void => {}
     expect(focusField(NAME_TASK_GROUP)).toBe(false)
     expect(built.world.activeElement).toBeNull()
-    // STEP: the next frame asks again and the host lets the focus in
+    // Step: the next frame asks again and the host lets the focus in
     control.focus = lands
     expect(focusField(NAME_TASK_GROUP)).toBe(true)
   })

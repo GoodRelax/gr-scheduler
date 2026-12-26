@@ -30,10 +30,10 @@ THE LAYOUT IS FR-036'S OWN:
     Every entry carries the row id of its column, and the count of those rows
     must equal S-202 (MUST);
   - CR-635 (MUST NOT): the rows of table T-109 whose surfaces are only
-    `Search Panel`, `Delay Diagnostics Report`, `Properties Panel`,
-    `Resource List`, `Holiday Settings`, `Open Chooser` or
-    `Difference Review` (with or without `Help Modal`; CR-665 added the
-    last two), and IC-52, IC-53 and IC-75, are left off the help -- the
+    `Search Window`, `Delay Diagnosis Report`, `Properties Panel`,
+    `Resource List`, `Holiday Settings`, `Open As Dialog` or
+    `Difference Review` (with or without `Help Window`; CR-665 added the
+    last two), and IC-52, IC-53, IC-75 and IC-171 (CR-849), are left off the help -- the
     icons any other tool already teaches. CR-637 (MUST): an assignment
     whose entrance item is left off sits in `basics` instead (SK-8, whose
     entrance is IC-52);
@@ -133,13 +133,13 @@ BLOCKS = (BASICS, BROWSER, TASK_GROUP_PANEL, APP_HEADER, COMMAND_PALETTE,
 # with theirs where they are built. The heading's word is keyed by the block.
 SURFACE_BLOCKS = (TASK_GROUP_PANEL, APP_HEADER, COMMAND_PALETTE, PALETTE_CONTINUED)
 # CR-635 (FR-036, MUST NOT): a row of table T-109 whose surfaces are only these
-# (Help Modal beside them or not) is left off the help, and so are the three
-# rows named on their own. CR-665 added Open Chooser and Difference Review:
+# (Help Window beside them or not) is left off the help, and so are the three
+# rows named on their own. CR-665 added Open As Dialog and Difference Review:
 # the user dropped the open detail to fit the help on one screen (JDG-1391).
-LEFT_OUT_SURFACES = ('Search Panel', 'Delay Diagnostics Report', 'Properties Panel',
+LEFT_OUT_SURFACES = ('Search Window', 'Delay Diagnosis Report', 'Properties Panel',
                      'Resource List', 'Holiday Settings',
-                     'Open Chooser', 'Difference Review')
-LEFT_OUT_ROWS = ('IC-52', 'IC-53', 'IC-75')
+                     'Open As Dialog', 'Difference Review')
+LEFT_OUT_ROWS = ('IC-52', 'IC-53', 'IC-75', 'IC-171')
 
 # FR-036 names these by id: shown, and the rest of table T-023 split into the
 # rows with an entrance and the rows it keeps off the help. A row of that table
@@ -157,14 +157,14 @@ UNLISTED_ASSIGNMENTS = ('MK-1', 'MK-6', 'MK-8', 'MK-11', 'MK-13',
                         'MK-9', 'MK-9a', 'MK-10', 'MK-12',
                         'MK-17')
 
-# The screen order of the Task Group Panel. HF-10 of table T-051 orders all five
-# head entrances on one line (collapse all, open one level, open all, add,
-# delete all); HF-1 reads the 2 x 2 grid of a
+# The screen order of the Task Group Panel. HF-10 of table T-051 orders all seven
+# head entrances on one line (collapse all, open one level, open all, collapse
+# all one level, expand all one level, add, delete all -- CR-913); HF-1 reads the 2 x 2 grid of a
 # task group column first (hide, open one level, collapse below, open below), HF-4
 # puts delete over add after it and the pin outermost. The rows are the
 # entrances table T-109 describes in those words. The set is checked against
 # the table every run, so a row added there stops the run instead of vanishing.
-TASK_GROUP_PANEL_ORDER = ('IC-78', 'IC-92', 'IC-74', 'IC-93', 'IC-106',
+TASK_GROUP_PANEL_ORDER = ('IC-78', 'IC-92', 'IC-74', 'IC-173', 'IC-172', 'IC-93', 'IC-106',
                          'IC-59', 'IC-90', 'IC-77', 'IC-58', 'IC-82', 'IC-91',
                          'IC-60')
 
@@ -177,9 +177,9 @@ HELP_COLUMN_COUNT = 'S-202'
 NOTED_ROWS = ('IC-54',)
 LEGEND_ROW = 'IC-102'
 # CR-574: FR-036 (MUST) keeps the rows of table T-109 whose surface is the
-# Help Modal alone off the columns -- the legend and the title row's own
+# Help Window alone off the columns -- the legend and the title row's own
 # entrances stand in front of the reader already.
-HELP_MODAL = 'Help Modal'
+HELP_MODAL = 'Help Window'
 
 BANNER = (
     'GENERATED from %s and the icon roster by %s -- do not edit by hand. '
@@ -260,7 +260,7 @@ def entrances_of(row):
 
 
 def settings_number(row_id):
-    """@purity semi-pure-b"""
+    """@purity semi-pure-mutable"""
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     found = []
 
@@ -280,7 +280,7 @@ def settings_number(row_id):
 
 
 def always_shown_glyph_count():
-    """@purity semi-pure-b"""
+    """@purity semi-pure-mutable"""
     return settings_number(ALWAYS_SHOWN_GLYPHS)
 
 
@@ -295,6 +295,7 @@ def chords_of(keys):
                for one in keys.split(ASSIGNMENT_SEPARATOR))
 
 
+# Spec: IMPS-1151
 def block_of(written, moved):
     """The block one step of a table T-256 cell names.
 
@@ -323,6 +324,7 @@ def block_of(written, moved):
     return None
 
 
+# Spec: HC-1, HC-2, HC-3, HC-4, IMPS-1150
 def column_layout():
     """([(column row id, [block, ...]), ...] in table T-256's order, moved group).
 
@@ -365,18 +367,19 @@ def item(block, segment, table, row, keys=None, press=None, glyphs=None,
     }
 
 
+# Spec: IMPS-1140, IMPS-1141, IMPS-1143, IMPS-1144, IMPS-1147, IMPS-1152, IMPS-1155
 def build():
     """The roster, as it is written out.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     icons = json.load(io.open(ROSTER, encoding='utf-8'))['icons']
-    by_id = dict((icon['rowId'], icon) for icon in icons)
+    by_id = dict((icon['specTableRowId'], icon) for icon in icons)
     layout, moved_group = column_layout()
 
     def left_out(icon):
         rest = [one for one in icon['surfaces'] if one != HELP_MODAL]
-        return (icon['rowId'] in LEFT_OUT_ROWS or
+        return (icon['specTableRowId'] in LEFT_OUT_ROWS or
                 (len(rest) > 0 and all(one in LEFT_OUT_SURFACES for one in rest)))
 
     # CR-637 (FR-036, MUST): an assignment whose entrance item is left off the
@@ -453,7 +456,7 @@ def build():
         found = [one for one in icon['surfaces'] if one in BLOCKS]
         return found[0] if found else None
 
-    on = lambda surface: [i['rowId'] for i in icons if home(i) == surface]
+    on = lambda surface: [i['specTableRowId'] for i in icons if home(i) == surface]
 
     panel_task_groups = on(TASK_GROUP_PANEL)
     if sorted(panel_task_groups) != sorted(TASK_GROUP_PANEL_ORDER):
@@ -478,8 +481,8 @@ def build():
         if found:
             found[0][2].append(icon)
         else:
-            groups.append((icon['group'], icon['rowId'], [icon]))
-    milestones = [i['rowId'] for i in palette_rows if i['arms'] == MILESTONE_ARM]
+            groups.append((icon['group'], icon['specTableRowId'], [icon]))
+    milestones = [i['specTableRowId'] for i in palette_rows if i['arms'] == MILESTONE_ARM]
     shown = always_shown_glyph_count()
     if len(milestones) < shown:
         stop('table %s arms %s on %d row(s), fewer than %s says are always shown'
@@ -491,13 +494,13 @@ def build():
     if moved_group not in [cell for cell, _first, _members in groups]:
         stop('table %s moves the palette group %r, which no row of table %s '
              'holds' % (COLUMN_TABLE, moved_group, ICON_TABLE))
-    palette = [icon_item(COMMAND_PALETTE, band[0]['rowId'], i['rowId']) for i in band]
+    palette = [icon_item(COMMAND_PALETTE, band[0]['specTableRowId'], i['specTableRowId']) for i in band]
     continued = []
     for cell, first, members in groups:
         block = PALETTE_CONTINUED if cell == moved_group else COMMAND_PALETTE
         into = continued if cell == moved_group else palette
         for icon in members:
-            rid = icon['rowId']
+            rid = icon['specTableRowId']
             if rid == MILESTONE_LIST_ROW:
                 continue
             if rid in milestones:
@@ -522,13 +525,13 @@ def build():
 
     # The one merged item stands for every row armed with AR-3 (FR-036).
     carried = set([LEGEND_ROW] + milestones)
-    carried.update(i['rowId'] for i in icons if i['surfaces'] == [HELP_MODAL])
-    carried.update(i['rowId'] for i in icons if left_out(i))
+    carried.update(i['specTableRowId'] for i in icons if i['surfaces'] == [HELP_MODAL])
+    carried.update(i['specTableRowId'] for i in icons if left_out(i))
     for one in entries:
         if one['table'] == ICON_TABLE:
             carried.add(one['row'])
             carried.update(one['glyphs'])
-    missing = [i['rowId'] for i in icons if i['rowId'] not in carried]
+    missing = [i['specTableRowId'] for i in icons if i['specTableRowId'] not in carried]
     if missing:
         stop('no help item carries %s of table %s; FR-036 lists every row'
              % (', '.join(missing), ICON_TABLE))

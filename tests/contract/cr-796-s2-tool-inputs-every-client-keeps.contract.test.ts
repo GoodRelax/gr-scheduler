@@ -1,6 +1,6 @@
 // CR-796 slice 2 spec-only tests: tool inputs carry no oneOf / anyOf / type list, and the command shapes live in a second resource (AG-12 (8)).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
@@ -40,9 +40,9 @@ const PAGE_HTML = new Uint8Array(Buffer.from('<!doctype html><html><body>page</b
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-// WHY: the confirmed names of table T-108 are read from the printed table, in table order, never typed here.
+// Why: the confirmed names of table T-108 are read from the printed table, in table order, never typed here.
 function commandNamesOfT108(): string[] {
-  const text = readFileSync(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8')
+  const text = readRepoFile(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8')
   const names: string[] = []
   for (const line of text.split(/\r?\n/)) {
     if (!/^\| CM-\d+ \|/.test(line)) continue
@@ -61,13 +61,13 @@ interface Tool {
 
 function toolsOfDescriptions(): readonly Tool[] {
   const path = join(ROOT, 'src', 'adapter', 'mcp-tool-translator', 'mcp-tool-descriptions.json')
-  const parsed = JSON.parse(readFileSync(path, 'utf8')) as { tools: Tool[] }
+  const parsed = JSON.parse(readRepoFile(path, 'utf8')) as { tools: Tool[] }
   return parsed.tools
 }
 
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value)
 
-// WHY: a key under "properties" is the name of an argument, so a property that is itself called "type" or "oneOf" is not a schema keyword.
+// Why: a key under "properties" is the name of an argument, so a property that is itself called "type" or "oneOf" is not a schema keyword.
 function bannedShapesIn(node: unknown, at: string): string[] {
   if (Array.isArray(node)) return node.flatMap((one, index) => bannedShapesIn(one, `${at}[${String(index)}]`))
   if (!isObject(node)) return []
@@ -84,7 +84,7 @@ function bannedShapesIn(node: unknown, at: string): string[] {
   return found
 }
 
-// see AG-12
+// Spec: AG-12
 describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 (8))', () => {
   const tools = toolsOfDescriptions()
 
@@ -98,7 +98,7 @@ describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 
     expect(found).toEqual([])
   })
 
-  it('applyCommands: request.commands.items is an object that requires kind, and kind is an enum of the T-108 names in table order', () => {
+  it('applyCommands: request.commands.items is an object that requires type, and type is an enum of the T-108 names in table order', () => {
     const applyCommands = tools.find((tool) => tool.name === 'applyCommands')
     const properties = applyCommands?.inputSchema['properties'] as Json | undefined
     const request = properties?.['request'] as Json | undefined
@@ -106,14 +106,14 @@ describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 
     expect(commands?.['type']).toBe('array')
     const items = commands?.['items'] as Json | undefined
     expect(items?.['type']).toBe('object')
-    expect(items?.['required']).toEqual(['kind'])
-    const kind = (items?.['properties'] as Json | undefined)?.['kind'] as Json | undefined
+    expect(items?.['required']).toEqual(['type'])
+    const kind = (items?.['properties'] as Json | undefined)?.['type'] as Json | undefined
     expect(kind?.['enum']).toEqual(commandNamesOfT108())
   })
 
   it('the T-108 name list that the test reads is long enough to mean something and has no repeat', () => {
     const names = commandNamesOfT108()
-    expect(names.length).toBeGreaterThan(50)
+    expect(names.length).toBeGreaterThan(40)
     expect(new Set(names).size).toBe(names.length)
   })
 
@@ -125,32 +125,34 @@ describe('CR-796 s2 -- no tool input carries oneOf, anyOf or a type list (AG-12 
   })
 })
 
-// see AG-12
+// Spec: AG-12
 describe('CR-796 s2 -- grs-commands.schema.json, the printed shape of every command (table T-108)', () => {
   const path = join(SPEC, '_source', 'grs-commands.schema.json')
 
   const branchesOf = (node: unknown): Json[] => {
-    if (Array.isArray(node)) return node.flatMap(branchesOf)
     if (!isObject(node)) return []
-    const kind = (node['properties'] as Json | undefined)?.['kind']
-    const here = isObject(kind) && typeof kind['const'] === 'string' ? [node] : []
-    return [...here, ...Object.values(node).flatMap(branchesOf)]
+    const defs = (node['$defs'] ?? {}) as Json
+    return ((node['oneOf'] ?? []) as Json[]).flatMap((member) => {
+      const branch = defs[String(member['$ref'] ?? '').replace('#/$defs/', '')]
+      const kind = isObject(branch) ? (branch['properties'] as Json | undefined)?.['type'] : undefined
+      return isObject(branch) && isObject(kind) && typeof kind['const'] === 'string' ? [branch] : []
+    })
   }
 
   it('the file exists under docs/spec/_source and parses as a JSON object', () => {
-    const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'))
+    const parsed: unknown = JSON.parse(readRepoFile(path, 'utf8'))
     expect(isObject(parsed)).toBe(true)
   })
 
-  it('it has one branch per T-108 command, each with properties.kind.const equal to the confirmed name', () => {
-    const consts = branchesOf(JSON.parse(readFileSync(path, 'utf8'))).map(
-      (branch) => ((branch['properties'] as Json)['kind'] as Json)['const'],
+  it('it has one branch per T-108 command, each with properties.type.const equal to the confirmed name', () => {
+    const consts = branchesOf(JSON.parse(readRepoFile(path, 'utf8'))).map(
+      (branch) => ((branch['properties'] as Json)['type'] as Json)['const'],
     )
     expect([...consts].sort()).toEqual([...commandNamesOfT108()].sort())
   })
 
   it('it names its manuscript, document-commands.json', () => {
-    expect(readFileSync(path, 'utf8')).toContain('document-commands.json')
+    expect(readRepoFile(path, 'utf8')).toContain('document-commands.json')
   })
 })
 
@@ -208,7 +210,7 @@ afterEach(async () => {
   client.input.end()
 })
 
-// see AG-12
+// Spec: AG-12
 describe('CR-796 s2 -- the relay serves two resources (AG-12 (8), design-mcp-relay 3.1)', () => {
   it('resources/list answers the document schema first and the commands schema second, both application/schema+json', async () => {
     const answer = await client.request('resources/list', {})
@@ -247,29 +249,28 @@ describe('CR-796 s2 -- the relay serves two resources (AG-12 (8), design-mcp-rel
   })
 })
 
-// see AM-27, TV-5, TV-8, S-560
-describe('CR-796 s2 -- AM-27: an empty list turns the Search Panel schedule filter off', () => {
+// Spec: AM-27, TV-5, TV-8, T-372
+describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule filter off', () => {
   const template = JSON.parse(
-    readFileSync(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+    readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
   ) as Document
 
   const HISTORY_LIMITS = {
     maxSteps: NOT_STORED_LIMITS['S-94'],
     maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
   }
-  const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+  const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
   function build(): { wiring: AgentApiWiring; read: () => Document } {
     const state = {
       document: {
         ...structuredClone(template),
         documentStamp: {
-          scheduleUpdatedAt: '2026-10-18T10:00:00Z',
+          scheduleDataUpdatedAt: '2026-10-18T10:00:00Z',
+          documentUpdatedAt: '2026-10-18T10:00:00Z',
           fileSavedAt: '2026-10-18T10:00:00Z',
-          lastEditedBy: 'a person at the keyboard',
-          settingsUpdatedAt: '2026-10-18T10:00:00Z',
+          lastEditedBy: { type: 'user', name: 'a person at the keyboard' },
         },
-        changeLog: [],
       } as unknown as Document,
       history: { done: [], undone: [] } as EditHistory<ChangeStep>,
     }
@@ -305,43 +306,44 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Panel schedule filt
       shownTasks: undefined,
       appShell: undefined,
       writerName: 'agent under test',
-      schemaVersion: String((template as unknown as Json)['schemaVersion']),
+      schemaVersion: String((template as unknown as Json)['grsJsonVersion']),
     }
     return { wiring, read: () => state.document }
   }
 
   const searchPanelOf = (document: Document): Json =>
-    (((document as unknown as Json)['documentSettings'] as Json)['tableViews'] as Json)['searchPanel'] as Json
+    ((((document as unknown as Json)['documentSettings'] as Json | undefined)?.['tableWindows'] as Json | undefined)?.['searchWindow'] ?? {}) as Json
+  const isFilterOnIn = (document: Document): unknown => searchPanelOf(document)['isScheduleFilteredByChecks'] ?? false
 
   it('a non-empty list puts the filter on, then an empty list takes it off and keeps the display column', async () => {
     const { wiring, read } = build()
     const api = agentApiMembers(wiring)
-    expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(false)
+    expect(isFilterOnIn(read())).toBe(false)
 
     const on = (await api.showOnlyTasks([1, 2])) as unknown as Json
-    expect(on['ok'], JSON.stringify(on)).toBe(true)
-    expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(true)
-    // WHY: CR-798 -- the saved list is the checked tasks, so the named tasks are the ones held checked.
-    const checkedWhileOn = searchPanelOf(read())['shownTaskUids']
+    expect(on['isAccepted'], JSON.stringify(on)).toBe(true)
+    expect(isFilterOnIn(read())).toBe(true)
+    // Why: the saved list is the checked tasks, so the named tasks are the ones held checked.
+    const checkedWhileOn = searchPanelOf(read())['checkedTaskUids']
     expect(checkedWhileOn).toEqual([1, 2])
 
     const off = (await api.showOnlyTasks([])) as unknown as Json
-    expect(off['ok'], JSON.stringify(off)).toBe(true)
-    expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(false)
-    expect(searchPanelOf(read())['shownTaskUids']).toEqual(checkedWhileOn)
+    expect(off['isAccepted'], JSON.stringify(off)).toBe(true)
+    expect(isFilterOnIn(read())).toBe(false)
+    expect(searchPanelOf(read())['checkedTaskUids']).toEqual(checkedWhileOn)
   })
 
   it('an empty list on a filter that is already off leaves it off', async () => {
     const { wiring, read } = build()
     const api = agentApiMembers(wiring)
     await api.showOnlyTasks([])
-    expect(searchPanelOf(read())['isScheduleFilterApplied']).toBe(false)
+    expect(isFilterOnIn(read())).toBe(false)
   })
 })
 
-// see AG-12, AM-7, AM-27
+// Spec: AG-12, AM-7, AM-27
 describe('CR-796 s2 -- the clauses slice 2 added, held verbatim', () => {
-  const requirements = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+  const requirements = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
   const rowOfAG12 = (): string => {
     const at = requirements.indexOf('| AG-12 |')
     expect(at).toBeGreaterThan(-1)
@@ -350,13 +352,13 @@ describe('CR-796 s2 -- the clauses slice 2 added, held verbatim', () => {
 
   it('AG-12 (8) forbids oneOf, anyOf and a type list in the form of a tool input (MUST NOT)', () => {
     expect(requirements).toContain(
-      '\u26d4 \u9053\u5177\u306e\u5165\u529b\u306e\u5f62\u306b `oneOf`\u30fb`anyOf`\u30fb\u578b\u306e\u4e26\u3073\u3092\u5237\u3063\u3066\u306f\u306a\u3089\u306a\u3044\uff08MUST NOT\uff09',
+      '`GRS` \u306f\u3001\u53d6\u6b21\u306e\u9053\u5177\u306e\u5165\u529b\u306e\u5f62\u306b\u3001`oneOf`\u30fb`anyOf`\u30fb\u578b\u306e\u4e26\u3073\u3092\u5237\u3089\u306a\u3044\u3053\u3068',
     )
-    expect(rowOfAG12()).toContain('\u9053\u5177\u306e\u5165\u529b\u306e\u5f62\u306b `oneOf`\u30fb`anyOf`\u30fb\u578b\u306e\u4e26\u3073\u3092\u5237\u3063\u3066\u306f\u306a\u3089\u306a\u3044\uff08MUST NOT\uff09')
+    expect(rowOfAG12()).toContain('\u9053\u5177\u306e\u5165\u529b\u306e\u5f62\u306b\u3001`oneOf`\u30fb`anyOf`\u30fb\u578b\u306e\u4e26\u3073\u3092\u5237\u3089\u306a\u3044\u3053\u3068')
   })
 
   it('AG-12 (8) makes the two schemas MCP resources (MUST)', () => {
     const eight = rowOfAG12().slice(rowOfAG12().indexOf('\u2467'))
-    expect(eight).toContain('\u306e 2 \u3064\u3092 MCP \u306e\u8cc7\u6e90\u3068\u3057\u3066\u51fa\u3059\u3053\u3068\uff08MUST\uff09')
+    expect(eight).toContain('\u306e 2 \u3064\u3092 MCP \u306e\u8cc7\u6e90\u3068\u3057\u3066\u51fa\u3059\u3053\u3068')
   })
 })

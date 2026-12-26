@@ -1,4 +1,4 @@
-// DomScreenSurface -- the surfaces opened on top (IN-4), one kind of surface at a time.
+// File: DomScreenSurface: the surfaces opened on top (IN-4), one kind of surface at a time.
 // @unit      UF-109  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
@@ -18,6 +18,7 @@ import {
   NOT_STORED_EXPORT_CHOOSER_SIZES,
   NOT_STORED_HELP_SIZES,
   NOT_STORED_ICON_SIZES,
+  ORIGIN_MATCH_NOTE_ATTRIBUTE,
   PAINT,
   REPORT_REASON_ATTRIBUTE,
   SEPARATE_NOTE_ATTRIBUTE,
@@ -25,7 +26,6 @@ import {
   anchorKey,
   anchoredEntry,
   appendAssignment,
-  boxStyle,
   chromeScaledPx,
   entranceOuterHeightPx,
   entryStyle,
@@ -34,20 +34,31 @@ import {
   part,
 } from './dom-screen-surface'
 import { drawLanguageReading, spelledFileSize } from './app-header-drawing'
-import { confirmationAnswerElement, keepFromInput, linkElement, nextStepElement } from './notices-drawing'
-import { windowPartAt, windowPartOf, windowTitleRowElement, type PlacedWindow, type PointAsked } from './window-frame-drawing'
+import {
+  confirmationAnswerElement,
+  dismissButtonElement,
+  headMarkedLineElement,
+  keepFromInput,
+  type HeadMarked,
+  linkElement,
+} from './notices-drawing'
+import {
+  placedWindowBoxStyle,
+  windowPartAt,
+  windowPartOf,
+  windowTitleRowElement,
+  type PlacedWindow,
+  type PointAsked,
+} from './window-frame-drawing'
 import { paletteGroupRuleStyle } from './command-palette-drawing'
 import type { TextEntryControl } from './field-editing'
-import { holidaySettingsBodyElements, holidaySettingsFrameStyle, isHolidaySettingsModal } from './holiday-settings-drawing'
 
 const CLOSE_SURFACE_ENTRY = 'IC-52'
 const HELP_LANGUAGE_ENTRY = 'IC-128'
-const HELP_SURFACE = 'Help Modal'
-const HOLIDAY_SETTINGS_SURFACE = 'Holiday Settings'
+const HELP_SURFACE = 'Help Window'
 
 const MODAL_BORDER_PX = 1
 
-// see FR-036
 const BASICS_BLOCK = 'basics'
 
 const HELP_LINK_ATTRIBUTE = 'data-help-link'
@@ -58,17 +69,16 @@ const DOWNLOAD_LINK_KEY = 'download'
 
 const ABOUT_LINK_KEY = 'about'
 
-// see FR-036, IC-20
 const AGENT_API_LINK_KEY = 'agentApi'
 
-// STOP: spec does not decide how parts with no T-103 or T-109 row are marked for read-back. Looked in W-4, IF-9
-// @provisional PND-474
+// Provisional: OPQ-8
 const WATERMARK_UNLOCK_ENTRY_ATTRIBUTE = 'data-watermark-unlock'
+const RELAY_ADDRESS_ENTRY_ATTRIBUTE = 'data-relay-address'
 
-// see FR-036, T-256, S-457, S-458
-// TRAP: a height bound here (flex:1 with min-height:0, or column-fill over a bounded box) sends a
+// Spec: IMPS-1153, IMPS-1168, IMPS-1169, IMPS-1170, IMPS-1171, IMPS-1172
+// Trap: a height bound here (flex:1 with min-height:0, or column-fill over a bounded box) sends a
 // block that does not fit into a column added to the right, and the help scrolls sideways.
-// WHY: the floor is the opened column width where that is under S-458, so the opened help never scrolls sideways.
+// Why: the floor is the opened column width where that is under S-458, so the opened help never scrolls sideways.
 /** @purity pure */
 function helpColumnsStyle(openedBodyWidthPx: number): string {
   const count = NOT_STORED_HELP_SIZES['S-202']
@@ -86,7 +96,7 @@ function helpColumnStyle(): string {
   return `${STYLE.helpColumn}display:flex;flex-direction:column;row-gap:${NOT_STORED_HELP_SIZES['S-457']}em;`
 }
 
-// see FR-036, S-437, S-457
+// Spec: IMPS-1153
 /** @purity pure */
 function helpBlockFrameStyle(): string {
   return (
@@ -95,7 +105,7 @@ function helpBlockFrameStyle(): string {
   )
 }
 
-// see FR-036, WB-1, S-201
+// Spec: FR-036, WB-1, S-201, IMPS-1167
 /** @purity pure */
 function defaultHelpBox(belowAppHeader: ScreenRect): ScreenRect {
   const share = NOT_STORED_HELP_SIZES['S-201']
@@ -109,8 +119,8 @@ function defaultHelpBox(belowAppHeader: ScreenRect): ScreenRect {
   }
 }
 
-// see FR-036, T-335, WB-1, WB-3, S-455, FR-069
-// WHY: only the drawn box reaches down; the place WB-8 and WB-9 grab from stays, so folding restores it.
+// Spec: FR-036, T-335, WB-1, WB-3, S-455, FR-069, IMPS-1092, IMPS-1093, IMPS-1161, IMPS-1167
+// Why: only the drawn box reaches down; the place WB-8 and WB-9 grab from stays, so folding restores it.
 /** @purity pure */
 function helpPlacedOf(modal: HelpModal, isFullTextOpen = false): PlacedWindow {
   const range = modal.area.belowAppHeader
@@ -125,21 +135,16 @@ function reachingRangeBottom(box: ScreenRect, range: ScreenRect): ScreenRect {
   return { ...box, height: Math.max(box.height, range.y + range.height - box.y) }
 }
 
-// see FR-036, T-335
+// Spec: IMPS-1160, IMPS-1166, IMPS-1181
 /** @purity pure */
 function helpWindowStyle(placed: PlacedWindow): string {
   const frame =
     `${STYLE.modal}display:flex;flex-direction:column;overflow:hidden;padding:0;` +
     `transform:none;max-width:none;max-height:none;font-size:${NOT_STORED_HELP_SIZES['S-203']}em;`
-  if (placed.shown !== 'minimized') return frame + boxStyle(placed.box)
-  // WHY: WB-2 shrinks the title row to its content, so only the restore box's bottom-right corner is placed.
-  const { range, place } = placed
-  const right = range.x + range.width - (place.x + place.width)
-  const bottom = range.y + range.height - (place.y + place.height)
-  return frame + `left:auto;top:auto;right:${right}px;bottom:${bottom}px;width:max-content;height:auto;`
+  return frame + placedWindowBoxStyle(placed)
 }
 
-// see FR-036, WB-1
+// Spec: FR-036, WB-1
 /** @purity pure */
 function openedHelpBodyWidthPx(modal: HelpModal, gutterPx: number): number {
   return defaultHelpBox(modal.area.belowAppHeader).width - MODAL_BORDER_PX * 2 - gutterPx
@@ -151,8 +156,8 @@ interface HelpColumnsDrawn {
   readonly fullText: HTMLElement
 }
 
-// see FR-036, S-458
-// WHY: the gutter is measured once the help is in the page; the host is never asked (LY-5), and a host with no layout keeps 0.
+// Spec: IMPS-1171
+// Why: the gutter is measured once the help is in the page; the host is never asked (LY-5), and a host with no layout keeps 0.
 /** @purity non-pure */
 function fitHelpColumnFloor(drawn: HelpColumnsDrawn | null, modal: HelpModal): void {
   if (drawn === null) return
@@ -161,7 +166,7 @@ function fitHelpColumnFloor(drawn: HelpColumnsDrawn | null, modal: HelpModal): v
   drawn.columns.setAttribute('style', helpColumnsStyle(openedHelpBodyWidthPx(modal, gutterPx)))
 }
 
-// see FR-036, S-437, S-457, CR-621
+// Spec: IMPS-1160, IMPS-1169
 /** @purity pure */
 function helpBodyStyle(): string {
   return (
@@ -173,8 +178,8 @@ function helpBodyStyle(): string {
 
 const HELP_GLYPH_GAP_EM = 0.5
 
-// see FR-036, S-436
-// WHY: margin-left:auto, not only the growing explanation, so an assignment sent to the next line stays right.
+// Spec: IMPS-1176
+// Why: margin-left:auto, not only the growing explanation, so an assignment sent to the next line stays right.
 /** @purity pure */
 function helpItemStyles(glyphCount: number): {
   readonly row: string
@@ -191,8 +196,8 @@ function helpItemStyles(glyphCount: number): {
   }
 }
 
-// see FR-036, IC-102
-// WHY: no data-icon, so the pointer never reads the legend as an entrance to press.
+// Spec: IMPS-1158
+// Why: no data-icon, so the pointer never reads the legend as an entrance to press.
 /** @purity non-pure */
 function helpLegendElement(host: Document, item: CommandItem): HTMLElement {
   const legend = made(host, 'span', STYLE.helpLegend)
@@ -205,7 +210,7 @@ function helpLegendElement(host: Document, item: CommandItem): HTMLElement {
   return legend
 }
 
-// see FR-036
+// Spec: IMPS-1148, IMPS-1173, IMPS-1175
 /** @purity non-pure */
 function helpItemElement(
   host: Document,
@@ -229,7 +234,7 @@ function helpItemElement(
   }
   row.append(glyph)
 
-  // WHY: the adapter joins the keys and the press in the help's language, as the tooltip does (EZ-2).
+  // Why: the adapter joins the keys and the press in the help's language, as the tooltip does (EZ-2).
   const written = line.assignment ?? ''
   const text = made(host, 'span', written === '' ? STYLE.helpText : styles.text)
   text.textContent = line.text
@@ -252,14 +257,14 @@ type HelpLink = HelpModal['aboutLink']
 
 type HelpTopLinks = Pick<HelpModal, 'downloadLink' | 'aboutLink'>
 
-// see FR-036, S-503
+// Spec: IMPS-1146
 /** @purity non-pure */
 function helpLinkAnchor(host: Document, link: HelpLink): HTMLElement {
   return linkElement(host, link.address, link.words, STYLE.helpLink)
 }
 
-// see FR-036, IC-20, S-350
-// WHY: the link follows the item's name after one space; it takes no parentheses, its look marks it apart.
+// Spec: IMPS-1157
+// Why: the link follows the item's name after one space; it takes no parentheses, its look marks it apart.
 /** @purity non-pure */
 function helpItemLinkElement(host: Document, link: HelpLink): HTMLElement {
   const anchor = helpLinkAnchor(host, link)
@@ -267,15 +272,15 @@ function helpItemLinkElement(host: Document, link: HelpLink): HTMLElement {
   return anchor
 }
 
-// see FR-036, S-350, S-583
-// WHY: the two links stand in the basics block's column just above its frame, one per line, download first.
+// Spec: IMPS-1145
+// Why: the two links stand in the basics block's column just above its frame, one per line, download first.
 /** @purity non-pure */
 function helpTopLinkElements(host: Document, links: HelpTopLinks): readonly HTMLElement[] {
   const lines: [string, HelpLink][] = [
     [DOWNLOAD_LINK_KEY, links.downloadLink],
     [ABOUT_LINK_KEY, links.aboutLink],
   ]
-  return lines.map(([key, link]) => {
+  return lines.map(/** @purity non-pure */ ([key, link]) => {
     const line = made(host, 'div', '')
     line.setAttribute(HELP_LINK_ATTRIBUTE, key)
     line.append(helpLinkAnchor(host, link))
@@ -283,8 +288,8 @@ function helpTopLinkElements(host: Document, links: HelpTopLinks): readonly HTML
   })
 }
 
-// see FR-036, FR-053, T-256
-// WHY: each entry names its column (table T-256), so a block is placed, never flowed.
+// Spec: IMPS-1142, IMPS-1154, IMPS-1168, IMPS-1827, IMPS-1828
+// Why: each entry names its column (table T-256), so a block is placed, never flowed.
 /** @purity non-pure */
 function helpColumnsElement(
   host: Document,
@@ -319,7 +324,7 @@ function helpColumnsElement(
       blockName = name
       segment = lineSegment
     } else if (lineSegment !== segment) {
-      // WHY: a heading is no group, so the first group under it takes no line (CR-665: one group, no line).
+      // Why: a heading is no group, so the first group under it takes no line (CR-665: one group, no line).
       if (segment !== null) block.append(made(host, 'div', paletteGroupRuleStyle()))
       segment = lineSegment
     }
@@ -337,7 +342,7 @@ function helpColumnsElement(
   return columns
 }
 
-// see FR-036, T-255
+// Spec: IMPS-1149
 /** @purity non-pure */
 function helpBlockNoteElement(host: Document, note: HelpModal['blockNotes'][number]): HTMLElement {
   const line = made(host, 'div', STYLE.helpBlockNote)
@@ -349,10 +354,11 @@ function helpBlockNoteElement(host: Document, note: HelpModal['blockNotes'][numb
 interface DrawnModal {
   readonly element: HTMLElement
   readonly watermarkUnlockEntry: TextEntryControl | null
+  readonly relayAddressEntry: TextEntryControl | null
   readonly helpColumns: HelpColumnsDrawn | null
 }
 
-// see FR-036, WB-7, GR-24
+// Spec: FR-036, WB-7, GR-24, HN-7, IMPS-1158, IMPS-1159
 /** @purity non-pure */
 function helpTitleRow(host: Document, modal: HelpModal, anchors: Map<string, HTMLElement>): HTMLElement {
   const titled = headingRowCommands(modal).filter((item) => item.icon !== modal.legend)
@@ -369,20 +375,21 @@ function isCloseOnlyTitled(modal: OpenModal): modal is ExportChooser | OpenChoos
   return 'formats' in modal || 'choices' in modal
 }
 
+// Spec: IMPS-1044
 /** @purity non-pure */
 function closeOnlyTitleTaskGroup(host: Document, modal: ExportChooser | OpenChooser, anchors: Map<string, HTMLElement>): HTMLElement {
   return windowTitleRowElement(host, modal.heading, { before: [], titled: closeEntriesOf(modal) }, anchors, modal.surface)
 }
 
-// see WB-10, FR-096, OP-16
-// WHY: content sets the size, so a format's words are never wrapped by a share of the window (FR-096).
+// Spec: WB-10, FR-096, OP-16, IMPS-1164, IMPS-1043
+// Why: content sets the size, so a format's words are never wrapped by a share of the window (FR-096).
 /** @purity pure */
 function closeOnlyTitledFrameStyle(modal: ExportChooser | OpenChooser): string {
   const cap = 'formats' in modal ? 'max-width:none;' : ''
   return `${STYLE.modal}display:flex;flex-direction:column;overflow:hidden;padding:0;width:max-content;${cap}`
 }
 
-// see FR-029, RR-6
+// Spec: FR-029, RR-6
 /** @purity non-pure */
 function modalTitleRow(
   host: Document,
@@ -395,7 +402,7 @@ function modalTitleRow(
   const heading = made(host, 'h2', STYLE.heading)
   heading.textContent = modal.heading
   header.append(heading)
-  const isCloseAtTheRightEnd = 'resources' in modal || modal.surface === HOLIDAY_SETTINGS_SURFACE
+  const isCloseAtTheRightEnd = 'resources' in modal
   for (const item of headingRowCommands(modal)) {
     const entry = anchoredEntry(host, item, anchors)
     if (isCloseAtTheRightEnd && item.icon === CLOSE_SURFACE_ENTRY) pushToTheRightEnd(entry)
@@ -404,8 +411,8 @@ function modalTitleRow(
   return header
 }
 
-// see FR-036, RR-6
-// WHY: the close entrance last, so it stands at the right end of the heading row on every surface.
+// Spec: FR-036, RR-6, IMPS-1159
+// Why: the close entrance last, so it stands at the right end of the heading row on every surface.
 /** @purity pure */
 function headingRowCommands(modal: OpenModal): readonly CommandItem[] {
   return [...modal.commands.filter((item) => item.icon !== CLOSE_SURFACE_ENTRY), ...closeEntriesOf(modal)]
@@ -416,12 +423,13 @@ function closeEntriesOf(modal: OpenModal): readonly CommandItem[] {
   return modal.commands.filter((item) => item.icon === CLOSE_SURFACE_ENTRY)
 }
 
-// see RR-6
+// Spec: RR-6
 /** @purity non-pure */
 function pushToTheRightEnd(entry: HTMLElement): void {
   entry.setAttribute('style', `${entry.getAttribute('style') ?? ''}margin-left:auto;`)
 }
 
+// Spec: IMPS-1185, IMPS-901, WM-7
 /** @purity non-pure */
 export function modalElement(
   host: Document,
@@ -440,6 +448,7 @@ export function modalElement(
   const header = modalTitleRow(host, modal, anchors)
   const body: HTMLElement[] = []
   let watermarkUnlockEntry: TextEntryControl | null = null
+  let relayAddressEntry: TextEntryControl | null = null
   let helpColumns: HelpColumnsDrawn | null = null
 
   if ('entries' in modal) {
@@ -450,84 +459,149 @@ export function modalElement(
   }
 
   if ('formats' in modal) body.push(...exportChooserBodyElements(host, modal))
-
-  if (isHolidaySettingsModal(modal)) body.push(...holidaySettingsBodyElements(host, modal, anchors))
-
-  if ('candidates' in modal) {
-    for (const candidate of modal.candidates) {
-      const line = made(host, 'div', STYLE.field)
-      line.setAttribute('data-uid', String(candidate.currentUid))
-      line.setAttribute('data-incoming-uid', String(candidate.incomingUid))
-      const uid = made(host, 'span', STYLE.fieldName)
-      uid.textContent =
-        candidate.currentUid === candidate.incomingUid
-          ? String(candidate.currentUid)
-          : `${candidate.currentUid} / ${candidate.incomingUid}`
-      const current = made(host, 'span', 'margin-right:0.5em;')
-      current.setAttribute('data-side', 'current')
-      current.setAttribute('data-unnamed', String(candidate.currentName === null))
-      current.textContent = candidate.currentName ?? ''
-      const incoming = made(host, 'span', 'margin-right:0.5em;')
-      incoming.setAttribute('data-side', 'incoming')
-      incoming.setAttribute('data-unnamed', String(candidate.incomingName === null))
-      incoming.textContent = candidate.incomingName ?? ''
-      line.append(uid, current, incoming)
-      body.push(line)
-    }
-    body.push(...separateNoteElements(host, modal.separateNote))
-  }
-
-  if ('unreadColumns' in modal) {
-    if (modal.unreadText !== '') {
-      const said = made(host, 'div', '')
-      said.textContent = modal.unreadText
-      body.push(said)
-    }
-    if (modal.unreadNextStep !== '') {
-      body.push(nextStepElement(host, modal.unreadNextStep, modal.unreadNextStepLink))
-    }
-    for (const column of modal.unreadColumns) {
-      const line = made(host, 'div', STYLE.field)
-      line.setAttribute('data-unread-column', column)
-      const name = made(host, 'span', STYLE.fieldName)
-      name.textContent = column
-      line.append(name)
-      body.push(line)
-    }
-  }
-
+  if ('candidates' in modal) body.push(...mergeCandidateElements(host, modal))
+  if ('unreadColumns' in modal) body.push(...unreadColumnElements(host, modal))
   if ('droppedTaskNames' in modal) body.push(...importReportElements(host, modal))
-
   if ('choices' in modal) body.push(...openChooserRows(host, modal, anchors))
 
   if ('question' in modal) {
-    const question = made(host, 'div', '')
-    question.textContent = modal.question
+    const asked = watermarkUnlockElements(host, modal)
+    watermarkUnlockEntry = asked.watermarkUnlockEntry
+    body.push(...asked.elements)
+  }
 
-    // WHY: type=password, not a painted mask, which would leave the characters in the DOM.
-    const answerEntry = host.createElement('input')
-    answerEntry.setAttribute('type', 'password')
-    answerEntry.setAttribute('style', STYLE.watermarkUnlockEntry)
-    answerEntry.setAttribute('aria-label', modal.question)
-    answerEntry.setAttribute(WATERMARK_UNLOCK_ENTRY_ATTRIBUTE, 'true')
-    watermarkUnlockEntry = answerEntry
-
-    const answers = made(host, 'div', STYLE.confirmationAnswers)
-    for (const answer of modal.answers) {
-      answers.append(confirmationAnswerElement(host, answer))
-    }
-    body.push(question, answerEntry, answers)
+  if ('addressHint' in modal) {
+    const asked = relayConnectionElements(host, modal)
+    relayAddressEntry = asked.relayAddressEntry
+    body.push(...asked.elements)
   }
 
   drawn.replaceChildren(header, ...(isCloseOnlyTitled(modal) ? [closeOnlyTitledBody(host, body)] : body))
-  return { element: drawn, watermarkUnlockEntry, helpColumns }
+  return { element: drawn, watermarkUnlockEntry, relayAddressEntry, helpColumns }
 }
 
-// see FR-088, RR-1, RR-2
+type DifferenceReview = Extract<OpenModal, { readonly surface: 'Difference Review' }>
+
+// Spec: IMPS-901
+/** @purity non-pure */
+function mergeCandidateElements(host: Document, modal: DifferenceReview): HTMLElement[] {
+  const lines: HTMLElement[] = []
+  for (const candidate of modal.candidates) {
+    const line = made(host, 'div', STYLE.field)
+    line.setAttribute('data-uid', String(candidate.currentUid))
+    line.setAttribute('data-incoming-uid', String(candidate.incomingUid))
+    const uid = made(host, 'span', STYLE.fieldName)
+    uid.textContent =
+      candidate.currentUid === candidate.incomingUid
+        ? String(candidate.currentUid)
+        : `${candidate.currentUid} / ${candidate.incomingUid}`
+    const current = made(host, 'span', 'margin-right:0.5em;')
+    current.setAttribute('data-side', 'current')
+    current.setAttribute('data-unnamed', String(candidate.currentName === null))
+    current.textContent = candidate.currentName ?? ''
+    const incoming = made(host, 'span', 'margin-right:0.5em;')
+    incoming.setAttribute('data-side', 'incoming')
+    incoming.setAttribute('data-unnamed', String(candidate.incomingName === null))
+    incoming.textContent = candidate.incomingName ?? ''
+    line.append(uid, current, incoming)
+    lines.push(line, ...originMatchNoteElements(host, candidate.originMatchNote ?? ''))
+  }
+  lines.push(...separateNoteElements(host, modal.separateNote))
+  return lines
+}
+
+// Spec: FR-382, IMPS-2014
+// Why: a heading with nothing under it is not drawn.
+/** @purity non-pure */
+function unreadColumnElements(host: Document, modal: DifferenceReview): HTMLElement[] {
+  const broken = modal.brokenSpots
+  if (broken === null) return columnLines(host, modal.unreadColumns)
+  const lines = reasonLines(host, broken.text, broken.nextStep, [])
+  if (modal.unreadColumns.length > 0) lines.push(headingLine(host, broken.columnsHeading), ...columnLines(host, modal.unreadColumns))
+  if (broken.leftOutTaskNames.length > 0) {
+    lines.push(headingLine(host, broken.tasksHeading), ...reasonLines(host, '', '', broken.leftOutTaskNames).slice(1))
+  }
+  return lines
+}
+
+/** @purity non-pure */
+function headingLine(host: Document, text: string): HTMLElement {
+  const line = made(host, 'div', STYLE.fieldName)
+  line.setAttribute('data-broken-spots-heading', 'true')
+  line.textContent = text
+  return line
+}
+
+/** @purity non-pure */
+function columnLines(host: Document, columns: readonly string[]): HTMLElement[] {
+  const lines: HTMLElement[] = []
+  for (const column of columns) {
+    const line = made(host, 'div', STYLE.field)
+    line.setAttribute('data-unread-column', column)
+    const name = made(host, 'span', STYLE.fieldName)
+    name.textContent = column
+    line.append(name)
+    lines.push(line)
+  }
+  return lines
+}
+
+// Spec: WM-7, IMPS-2104
+/** @purity non-pure */
+function watermarkUnlockElements(
+  host: Document,
+  modal: Extract<OpenModal, { readonly surface: 'Watermark Unlock' }>,
+): { readonly elements: readonly HTMLElement[]; readonly watermarkUnlockEntry: TextEntryControl } {
+  const question = headMarkedLineElement(host, modal, modal.question)
+
+  // Why: type=password, not a painted mask, which would leave the characters in the DOM.
+  const answerEntry = host.createElement('input')
+  answerEntry.setAttribute('type', 'password')
+  answerEntry.setAttribute('style', STYLE.watermarkUnlockEntry)
+  answerEntry.setAttribute('aria-label', modal.question)
+  answerEntry.setAttribute(WATERMARK_UNLOCK_ENTRY_ATTRIBUTE, 'true')
+
+  const answers = confirmationAnswersElement(host, modal.answers)
+  return { elements: [question, answerEntry, answers], watermarkUnlockEntry: answerEntry }
+}
+
+// Spec: AG-14
+/** @purity non-pure */
+function relayConnectionElements(
+  host: Document,
+  modal: Extract<OpenModal, { readonly surface: 'GRS Relay Connection Dialog' }>,
+): { readonly elements: readonly HTMLElement[]; readonly relayAddressEntry: TextEntryControl } {
+  const label = made(host, 'div', '')
+  label.textContent = modal.addressLabel
+
+  // Why: type=text, not password: the person checks the pasted address by eye (AG-14 (2)).
+  const addressEntry = host.createElement('input')
+  addressEntry.setAttribute('type', 'text')
+  addressEntry.setAttribute('style', STYLE.watermarkUnlockEntry)
+  addressEntry.setAttribute('aria-label', modal.addressLabel)
+  addressEntry.setAttribute('spellcheck', 'false')
+  addressEntry.setAttribute('autocomplete', 'off')
+  addressEntry.setAttribute(RELAY_ADDRESS_ENTRY_ATTRIBUTE, 'true')
+  addressEntry.value = modal.address
+
+  const hint = made(host, 'div', '')
+  hint.textContent = modal.addressHint
+
+  const answers = confirmationAnswersElement(host, modal.answers)
+  return { elements: [label, addressEntry, hint, answers], relayAddressEntry: addressEntry }
+}
+
+// Why: the answers are read off OpenModal, so no type outside table T-064 crosses the folder (check 26b).
+/** @purity non-pure */
+function confirmationAnswersElement(host: Document, answers: Extract<OpenModal, { readonly surface: 'Watermark Unlock' }>['answers']): HTMLElement {
+  const row = made(host, 'div', STYLE.confirmationAnswers)
+  for (const answer of answers) row.append(confirmationAnswerElement(host, answer))
+  return row
+}
+
 /** @purity pure */
 function modalFrameStyle(modal: OpenModal): string {
   if ('entries' in modal) return helpWindowStyle(helpPlacedOf(modal))
-  if (modal.surface === HOLIDAY_SETTINGS_SURFACE) return holidaySettingsFrameStyle()
   return isCloseOnlyTitled(modal) ? closeOnlyTitledFrameStyle(modal) : STYLE.modal
 }
 
@@ -538,26 +612,43 @@ function closeOnlyTitledBody(host: Document, body: readonly HTMLElement[]): HTML
   return box
 }
 
-// see FR-069, FR-036, S-437, S-149, S-457
+// Spec: IMPS-1087
+// Why: the rule goes on the top row under the body: the version line when the page stamps one, else the row of three.
 /** @purity pure */
-function helpLegalStyle(): string {
+function helpLegalStyle(isRuled: boolean): string {
   const gap = NOT_STORED_HELP_SIZES['S-457']
-  return (
-    `${STYLE.helpLegal}border-top:${NOT_STORED_HELP_SIZES['S-437']}px solid ${PAINT.rule};margin-top:${gap}em;padding-top:${gap}em;` +
-    'display:flow-root;'
-  )
+  const rule = isRuled
+    ? `border-top:${NOT_STORED_HELP_SIZES['S-437']}px solid ${PAINT.rule};margin-top:${gap}em;padding-top:${gap}em;`
+    : ''
+  return `${STYLE.helpLegal}${rule}display:flow-root;`
 }
 
-// WHY: floats, so the folded text's summary shares their line (JDG-1391) and the opened text spans the box.
+// Why: floats, so the folded text's summary shares their line (JDG-1391) and the opened text spans the box.
 /** @purity pure */
 function helpLegalLeadStyle(): string {
   return `float:left;margin-right:${NOT_STORED_HELP_SIZES['S-436']}em;`
 }
 
-// see FR-069, FR-036, S-459
+// Spec: IMPS-2011
+// Why: the two values float as the row of three does, so both lines keep the same gap between their parts.
 /** @purity non-pure */
-function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: HTMLElement; readonly fullText: HTMLElement } {
-  const legal = made(host, 'div', helpLegalStyle())
+function helpVersionLines(host: Document, modal: HelpModal): readonly HTMLElement[] {
+  const values = [modal.helpLegal.buildVersion ?? '', modal.helpLegal.schemaVersion ?? '']
+  if (values[0] === '') return []
+  const line = made(host, 'div', helpLegalStyle(true))
+  for (const value of values.filter((one) => one !== '')) {
+    const part = made(host, 'div', helpLegalLeadStyle())
+    part.textContent = value
+    line.append(part)
+  }
+  return [line]
+}
+
+// Spec: IMPS-1085, IMPS-1086, IMPS-1088, IMPS-1091, IMPS-1089, IMPS-2011
+/** @purity non-pure */
+function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: readonly HTMLElement[]; readonly fullText: HTMLElement } {
+  const versions = helpVersionLines(host, modal)
+  const legal = made(host, 'div', helpLegalStyle(versions.length === 0))
   const copyright = made(host, 'div', helpLegalLeadStyle())
   copyright.append(linkElement(host, NOT_STORED_HELP_SIZES['S-459'], modal.copyrightNotice, STYLE.helpLink))
   const licensedUnder = made(host, 'div', helpLegalLeadStyle())
@@ -573,34 +664,33 @@ function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: H
     fullText.append(line)
   }
   legal.append(copyright, licensedUnder, fullText)
-  return { legal, fullText }
+  return { legal: [...versions, legal], fullText }
 }
 
-// see FR-036, FR-069, T-335
+// Spec: IMPS-1086
 /** @purity non-pure */
 function helpBodyElement(host: Document, modal: HelpModal): HelpColumnsDrawn {
   const body = made(host, 'div', helpBodyStyle())
   const columns = helpColumnsElement(host, modal.entries, openedHelpBodyWidthPx(modal, 0), modal, modal.blockNotes)
   const { legal, fullText } = helpLegalElement(host, modal)
-  body.append(columns, legal)
+  body.append(columns, ...legal)
   return { body, columns, fullText }
 }
 
-// see FR-096, S-517, OP-16
+// Spec: FR-096, S-517, OP-16, IMPS-1040, IMPS-1041, IMPS-1042
 /** @purity pure */
 function formatChoicesStyle(): string {
   return `${STYLE.formatChoices}row-gap:${NOT_STORED_EXPORT_CHOOSER_SIZES['S-517']}em;`
 }
 
-// see FR-096
+// Spec: IMPS-1038
 /** @purity non-pure */
 function exportFormatChoicesElement(host: Document, modal: ExportChooser): HTMLElement {
   const choices = made(host, 'div', formatChoicesStyle())
   for (const format of modal.formats) {
     const choice = made(host, 'button', entryStyle())
     choice.setAttribute('type', 'button')
-    // STOP: spec does not decide how a format choice is marked for read-back. Looked in W-4, IF-9, T-024
-    // @provisional PND-474
+    // Provisional: OPQ-8
     choice.setAttribute('data-format', format.row)
     const shown = `${format.name} ${format.extension}`
     choice.setAttribute('aria-label', shown)
@@ -610,7 +700,7 @@ function exportFormatChoicesElement(host: Document, modal: ExportChooser): HTMLE
   return choices
 }
 
-// see FR-096, IX-12
+// Spec: FR-096, IX-12, IMPS-1046
 /** @purity non-pure */
 function exportChooserBodyElements(host: Document, modal: ExportChooser): readonly HTMLElement[] {
   const choices = exportFormatChoicesElement(host, modal)
@@ -620,7 +710,7 @@ function exportChooserBodyElements(host: Document, modal: ExportChooser): readon
   return [choices, line]
 }
 
-// see OP-16, AM-8, HS-3
+// Spec: OP-16, AM-8, HS-3, IMPS-1121
 /** @purity non-pure */
 function openChooserRows(host: Document, modal: OpenChooser, anchors: Map<string, HTMLElement>): readonly HTMLElement[] {
   const rows: HTMLElement[] = []
@@ -636,7 +726,7 @@ function openChooserRows(host: Document, modal: OpenChooser, anchors: Map<string
     rows.push(title)
   }
   for (const choice of modal.choices) rows.push(openChooserLine(host, anchoredEntry(host, choice.entry, anchors), choice.hint))
-  // WHY: a second IC-52, not anchored, so the tooltip and the anchor stay with the heading row's (OP-16, FR-029).
+  // Why: a second IC-52, not anchored, so the tooltip and the anchor stay with the heading row's (OP-16, FR-029).
   const cancel = made(host, 'button', entryStyle())
   cancel.setAttribute('type', 'button')
   cancel.setAttribute('data-icon', CLOSE_SURFACE_ENTRY)
@@ -657,13 +747,21 @@ function openChooserLine(host: Document, entry: HTMLElement, words: string): HTM
 
 type ImportReport = Extract<OpenModal, { readonly droppedTaskNames: readonly (string | null)[] }>
 
+// Spec: IMPS-2104
+// Why: a reason's line on the Import Report carries its mark; the broken spots heading of U-61 is no reason and has none.
 /** @purity non-pure */
-function reasonLines(host: Document, text: string, nextStep: string, taskNames: readonly (string | null)[]): HTMLElement[] {
-  const said = made(host, 'div', '')
-  said.textContent = text
+function reasonLines(
+  host: Document,
+  text: string,
+  nextStep: string,
+  taskNames: readonly (string | null)[],
+  marked: HeadMarked | null = null,
+): HTMLElement[] {
+  const said = marked === null ? made(host, 'div', '') : headMarkedLineElement(host, marked, text)
+  if (marked === null) said.textContent = text
   const lines: HTMLElement[] = [said]
   if (nextStep !== '') {
-    const step = made(host, 'div', STYLE.noticeNextStep)
+    const step = made(host, 'div', STYLE.reportNextStep)
     step.textContent = nextStep
     lines.push(step)
   }
@@ -676,24 +774,34 @@ function reasonLines(host: Document, text: string, nextStep: string, taskNames: 
   return lines
 }
 
-// see MG-10, U-61
+// Spec: MG-3, U-61
+/** @purity non-pure */
+function originMatchNoteElements(host: Document, note: string): HTMLElement[] {
+  if (note === '') return []
+  const said = made(host, 'div', STYLE.reportNextStep)
+  said.setAttribute(ORIGIN_MATCH_NOTE_ATTRIBUTE, 'true')
+  said.textContent = note
+  return [said]
+}
+
+// Spec: MG-10, U-61
 /** @purity non-pure */
 function separateNoteElements(host: Document, note: string): HTMLElement[] {
   if (note === '') return []
-  const said = made(host, 'div', STYLE.noticeNextStep)
+  const said = made(host, 'div', STYLE.reportNextStep)
   said.setAttribute(SEPARATE_NOTE_ATTRIBUTE, 'true')
   said.textContent = note
   return [said]
 }
 
-// see U-62, FR-076
+// Spec: IMPS-1133, IMPS-2104
 /** @purity non-pure */
 function reportLineElements(host: Document, line: ImportReport['reportLines'][number]): HTMLElement[] {
-  if (line.count === null) return reasonLines(host, line.text, line.nextStep, line.names)
+  if (line.count === null) return reasonLines(host, line.text, line.nextStep, line.names, line)
   const row = made(host, 'div', STYLE.reportCountLine)
   row.setAttribute(REPORT_REASON_ATTRIBUTE, line.reason)
-  const parts = [line.text, String(line.count), line.nextStep].filter((part) => part !== '')
-  row.replaceChildren(...parts.map((part) => {
+  const parts = [String(line.count), line.nextStep].filter((part) => part !== '')
+  row.replaceChildren(headMarkedLineElement(host, line, line.text), ...parts.map(/** @purity non-pure */ (part) => {
     const span = made(host, 'span', '')
     span.textContent = part
     return span
@@ -701,32 +809,28 @@ function reportLineElements(host: Document, line: ImportReport['reportLines'][nu
   return [row]
 }
 
-// see U-62, FR-023, FR-076, MG-14
-// WHY: RS-50 stays when the reading reported nothing, as before the count lines.
+// Spec: U-62, FR-023, FR-076, MG-14
+// Why: RS-50 stays when the reading reported nothing, as before the count lines.
 /** @purity non-pure */
 function importReportElements(host: Document, modal: ImportReport): readonly HTMLElement[] {
   const lines: HTMLElement[] = modal.reportLines.length === 0
-    ? reasonLines(host, modal.text, modal.nextStep, [])
+    ? reasonLines(host, modal.text, modal.nextStep, [], modal)
     : modal.reportLines.flatMap((one) => reportLineElements(host, one))
   const names = made(host, 'div', STYLE.confirmationNames)
   names.replaceChildren(...lines)
 
-  const dismiss = made(host, 'button', entryStyle() + STYLE.noticeDismiss)
-  dismiss.setAttribute('type', 'button')
-  dismiss.setAttribute(IMPORT_REPORT_DISMISS_ATTRIBUTE, 'true')
-  dismiss.textContent = modal.dismissText
+  const dismiss = dismissButtonElement(host, modal.dismissText, IMPORT_REPORT_DISMISS_ATTRIBUTE, 'true')
   const wayOut = made(host, 'div', STYLE.confirmationAnswers)
   wayOut.replaceChildren(dismiss)
   return [names, wayOut]
 }
 
-// see FR-036, T-335, IF-9, S-455
+// Spec: FR-036, T-335, IF-9, S-455
 /** @purity non-pure */
 export function helpWindowPainter(host: Document, helpLayer: HTMLElement) {
   let placed: PlacedWindow | null = null
   let drawn: HTMLElement | null = null
   let shownHelp: HelpModal | null = null
-  // see FR-069, WB-6
   let isFullTextOpen = false
 
   /** @purity non-pure */
@@ -735,16 +839,17 @@ export function helpWindowPainter(host: Document, helpLayer: HTMLElement) {
     if (drawn !== null && placed !== null) drawn.setAttribute('style', helpWindowStyle(placed))
   }
 
-  // TRAP: a rebuilt body (language, restore) draws the fold shut; carry the open state across.
+  // Trap: a rebuilt body (language, restore) draws the fold shut; carry the open state across.
   /** @purity non-pure */
   function followFullText(fullText: HTMLElement): void {
     if (isFullTextOpen) fullText.setAttribute('open', '')
-    fullText.addEventListener('toggle', () => {
+    fullText.addEventListener('toggle', /** @purity non-pure */ () => {
       isFullTextOpen = fullText.hasAttribute('open')
       restyle()
     })
   }
 
+  // Spec: IMPS-1094
   /** @purity non-pure */
   function draw(help: OpenModal | null, isContentChanged: boolean, anchors: () => Map<string, HTMLElement>): void {
     shownHelp = help !== null && 'entries' in help ? help : null

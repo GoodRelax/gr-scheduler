@@ -1,6 +1,6 @@
 // CR-748 (re-pointed by CR-785): FR-036 puts the about link, the lower of two, above the frame of the basics block, in the help language.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -13,12 +13,12 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 import { oneByRole, selfAndDescendants, surfaceOf, whatWasDrawn, wire, type FakeElement } from '../fixtures/fake-browser'
 
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const RULE_OPENING = String.fromCodePoint(0x2b50, 0x20, 0x30d8, 0x30eb, 0x30d7, 0x306f, 0x3001, 0x57fa, 0x672c, 0x64cd, 0x4f5c, 0x306e, 0x584a, 0xff08, 0x8f9e, 0x66f8, 0x306e, 0x898b, 0x51fa, 0x3057, 0x306e, 0x20, 0x60, 0x62, 0x61, 0x73, 0x69, 0x63, 0x73, 0x60, 0xff09, 0x306e, 0x67a0, 0x306e, 0x3059, 0x3050, 0x4e0a, 0x306b)
+const RULE_OPENING = String.fromCodePoint(0x60, 0x47, 0x52, 0x53, 0x60, 0x20, 0x306f, 0x3001, 0x30d8, 0x30eb, 0x30d7, 0x306e, 0x57fa, 0x672c, 0x64cd, 0x4f5c, 0x306e, 0x584a, 0xff08, 0x8f9e, 0x66f8, 0x306e, 0x898b, 0x51fa, 0x3057, 0x306e, 0x20, 0x60, 0x62, 0x61, 0x73, 0x69, 0x63, 0x73, 0x60, 0xff09, 0x306e, 0x67a0, 0x306e, 0x3059, 0x3050, 0x4e0a, 0x306b)
 
 const WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as { readonly helpLinks?: readonly { readonly link: string; readonly text: Record<string, string> }[] }
 
 const ABOUT_ENTRIES = (WORDS.helpLinks ?? []).filter((one) => one.link === 'about')
@@ -39,6 +39,7 @@ const addressFor = (language: DisplayLanguage): string => `${BASE_ADDRESS}?lang=
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
+// Spec: FR-036, S-583
 describe('CR-748 -- the premises read from the specification', () => {
   it('FR-036 still carries the paragraph that places the link above the basics block', () => {
     expect(REQUIREMENTS).toContain(RULE_OPENING)
@@ -67,7 +68,7 @@ function sessionWith(helpLanguage: DisplayLanguage, screenLanguage: DisplayLangu
   }
   return {
     ...root,
-    screen: { ...root.screen, helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
+    screen: { ...root.screen, currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
   } as unknown as ScreenSession
 }
 
@@ -81,7 +82,7 @@ const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 
 const EMPTY_VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -107,7 +108,7 @@ function drawnHelp(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguag
     language: screenLanguage,
     helpModal: helpModal(helpLanguage, screenLanguage),
   })
-  return oneByRole(built.root(), 'Help Modal')
+  return oneByRole(built.root(), 'Help Window')
 }
 
 const withAttribute = (root: FakeElement, name: string, value: string): FakeElement[] =>
@@ -153,6 +154,7 @@ const previousElementOf = (element: FakeElement): FakeElement | null => {
 }
 
 
+// Spec: FR-036, S-583
 describe('FR-036 (MUST) -- the help carries the about link, in the help language', () => {
   it.each(LANGUAGES)('%s: the words are the dictionary words for that language', (language) => {
     expect(helpModal(language).aboutLink.words).toBe(wordsFor(language))
@@ -183,6 +185,7 @@ describe('FR-036 (MUST) -- the help carries the about link, in the help language
 })
 
 
+// Spec: FR-036
 describe('FR-036 (MUST) -- the about line is drawn right above the frame of the basics block', () => {
   it.each(LANGUAGES)('%s: exactly one [data-help-link="about"] is drawn', (language) => {
     const help = drawnHelp(language)

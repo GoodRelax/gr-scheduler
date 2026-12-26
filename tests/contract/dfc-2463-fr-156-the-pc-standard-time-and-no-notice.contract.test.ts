@@ -4,7 +4,12 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { TIME_ZONE_ROWS, standardTimeZoneKeyForSystem } from '../../src/entity/document-model/schedule/time-zone'
+import {
+  TIME_ZONE_ROWS,
+  standardTimeZoneKeyForSystem,
+  standardTimeZoneKeyOf,
+  utcOffsetOfKey,
+} from '../../src/entity/document-model/schedule/time-zone'
 import { readSystemStandardTimeZone } from '../../src/framework/single-html-shell/frame-loop'
 import {
   OPEN_CHOOSER,
@@ -18,13 +23,14 @@ import {
 } from './cr-610-file-flow-stage'
 import { bare, specTable } from './spec-table'
 
-// see FR-156, BK-4
+// Spec: FR-156, BK-4
 const FR_156_PC_STANDARD =
-  '⭐ MSPDI を置き換えて開いた文書と、新しく作った文書（表 T-342 の `BK-4`）の日程データのタイムゾーンは、その PC の標準時の行とすること（MUST） —— 夏時間の季節に開いても標準時とする（例 太平洋時間の PC は 8 月でも `UTC-08:00`）（利用者の判断）。'
+  '`GRS` は、MSPDI を置き換えて開いた文書と、新しく作った文書（表 T-342 の `BK-4`）のスケジュールデータのタイムゾーンを、その PC の標準時の行とすること —— 夏時間の季節に開いても標準時とする（例 太平洋時間の PC は 8 月でも `UTC-08:00`）（利用者の判断）。'
+// Spec: IMPS-745
 const FR_156_PC_FOLD =
-  '表 T-376 の標準時の行に同じ差が無いときは、差が最も近い標準時の行（同じ近さなら本表の上の行）へ寄せる（例 UTC+05:45 は `ZN-57` の `UTC+05:30`）。'
-const FR_156_MERGE_KEEPS = 'MSPDI を合流・重ねで読むときは、今の文書の日程データのタイムゾーンを変えない。'
-const FR_156_NOT_TOLD = '⛔ 寄せたことも決めたことも告げない（利用者の判断）'
+  '表 T-376 の標準時の行に同じ差が無いときは、差が最も近い標準時の行（同じ近さなら 表 T-376 の上の行）へ寄せる（例 UTC+05:45 は `ZN-57` の `UTC+05:30`）。'
+const FR_156_MERGE_KEEPS = 'MSPDI を合流・重ねで読むとき、`GRS` は、今の文書のスケジュールデータのタイムゾーンを変えないこと。'
+const FR_156_NOT_TOLD = '`GRS` は、スケジュールデータのタイムゾーンを寄せたことも決めたことも告げないこと（利用者の判断）'
 
 const T_376 = specTable('T-376')
 const keyOfRow = (id: string): string => bare(T_376.rows.find((one) => one.id === id)?.by['鍵'] ?? '')
@@ -62,35 +68,37 @@ describe('DFC-2463 (b) FR-156: standardTimeZoneKeyForSystem takes the smaller of
   })
 })
 
-// WHY: a zone of the table other than this PC's, so a change to the PC's region shows.
+// Why: a zone of the table other than this PC's, so a change to the PC's region shows.
 const PC_REGION = readSystemStandardTimeZone()
 const OTHER_REGION = TIME_ZONE_ROWS.filter((one) => !one.isDaylight).map((one) => one.key).find((one) => one !== PC_REGION) as string
 
 function heldIn(region: string): Document {
-  const draft = JSON.parse(jsonFromDocument(here())) as { schedule: { project: Record<string, unknown> } }
-  draft.schedule.project['scheduleDataTimeZone'] = region
+  const draft = JSON.parse(jsonFromDocument(here())) as { scheduleData: Record<string, unknown> }
+  draft.scheduleData['scheduleDataTimeZone'] = { utcOffset: utcOffsetOfKey(region) }
   const read = documentFromJson(JSON.stringify(draft))
   if (!read.ok) throw new Error(`premise: the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 }
 
 const NAMESPACE = 'http://schemas.microsoft.com/project/2007'
-const BENCH_PROJECT = here().schedule.project
-// WHY: the name (PF-1) and the start (PF-8) of the bench, so a merge meets no MG-4 question the shell cannot ask yet (PND-423).
+const BENCH_PROJECT = here().scheduleData.project
+// Why: the name (PF-1) and the start (PF-8) of the bench, so a merge meets no MG-4 question the shell cannot ask yet (PND-423).
 const MSPDI = [
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
   `<Project xmlns="${NAMESPACE}">`,
   '<SaveVersion>12</SaveVersion>',
-  `<Name>${BENCH_PROJECT.name ?? ''}</Name>`,
-  `<StartDate>${BENCH_PROJECT.startDate ?? ''}</StartDate>`,
+  `<Name>${BENCH_PROJECT?.name ?? ''}</Name>`,
+  `<StartDate>${BENCH_PROJECT?.startDate ?? ''}</StartDate>`,
   '<MinutesPerDay>480</MinutesPerDay>',
+  // Why: the open path judges every row of table T-220 (FR-023), and IV-7 asks for one calendar.
+  '<Calendars><Calendar><UID>1</UID><Name>Standard</Name><IsBaseCalendar>1</IsBaseCalendar><WeekDays><WeekDay><DayType>1</DayType><DayWorking>0</DayWorking></WeekDay><WeekDay><DayType>2</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>3</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>4</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>5</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>6</DayType><DayWorking>1</DayWorking></WeekDay><WeekDay><DayType>7</DayType><DayWorking>0</DayWorking></WeekDay></WeekDays></Calendar></Calendars>',
   '<Tasks><Task><UID>51</UID><ID>1</ID><Name>From the file</Name><OutlineNumber>1</OutlineNumber><OutlineLevel>1</OutlineLevel>' +
     '<Start>2026-04-06T08:00:00</Start><Finish>2026-04-07T17:00:00</Finish><Duration>PT16H0M0S</Duration><DurationFormat>7</DurationFormat>' +
     '<Milestone>0</Milestone><Summary>0</Summary></Task></Tasks>',
   '</Project>',
 ].join('\n')
 
-const zoneOf = (built: ShellStage): string => built.loop.document().schedule.project.scheduleDataTimeZone
+const zoneOf = (built: ShellStage): string => standardTimeZoneKeyOf(built.loop.document().scheduleData.scheduleDataTimeZone.utcOffset)
 
 async function openMspdiBy(built: ShellStage, entry: string): Promise<void> {
   await built.open(built.file('incoming.xml', UTF8.encode(MSPDI)))
@@ -108,7 +116,7 @@ describe('DFC-2463 (a) FR-156: where the PC standard time is set, and that nothi
   it('an MSPDI opened to replace the document (IC-71) takes the PC standard time and tells nothing', async () => {
     const built = await shellStage({ document: heldIn(OTHER_REGION) })
     await openMspdiBy(built, 'IC-71')
-    expect(built.loop.document().schedule.tasks.some((one) => one.uid === 51), 'precondition: the file replaced the document').toBe(true)
+    expect((built.loop.document().scheduleData.tasks ?? []).some((one) => one.uid === 51), 'precondition: the file replaced the document').toBe(true)
     expect(zoneOf(built)).toBe(PC_REGION)
     expect(built.last().notices).toEqual([])
   })
@@ -117,7 +125,7 @@ describe('DFC-2463 (a) FR-156: where the PC standard time is set, and that nothi
     const built = await shellStage({ document: heldIn(OTHER_REGION) })
     await built.press(surfaceOfEntrance('IC-98'), 'IC-98')
     if (built.last().confirmation?.question === 'QN-5') await built.answer('proceed')
-    expect(built.loop.document().schedule.tasks.some((one) => one.uid === 1), 'precondition: IC-98 replaced the document').toBe(false)
+    expect((built.loop.document().scheduleData.tasks ?? []).some((one) => one.uid === 1), 'precondition: IC-98 replaced the document').toBe(false)
     expect(zoneOf(built)).toBe(PC_REGION)
     expect(built.last().notices).toEqual([])
   })
@@ -125,7 +133,7 @@ describe('DFC-2463 (a) FR-156: where the PC standard time is set, and that nothi
   it('an MSPDI merged into the document (IC-72) keeps the zone of the document', async () => {
     const built = await shellStage({ document: heldIn(OTHER_REGION) })
     await openMspdiBy(built, 'IC-72')
-    expect(built.loop.document().schedule.tasks.length, 'precondition: the merge added the task of the file').toBeGreaterThan(1)
+    expect((built.loop.document().scheduleData.tasks ?? []).length, 'precondition: the merge added the task of the file').toBeGreaterThan(1)
     expect(zoneOf(built)).toBe(OTHER_REGION)
   })
 

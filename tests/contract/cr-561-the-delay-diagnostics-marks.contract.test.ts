@@ -1,20 +1,23 @@
 // CR-561 spec-only tests: the DG-1 / DG-2 / DG-3 progress marks of table T-315, chosen and drawn.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import {
+  isCanvasElementVisible,
+  type DocumentSettings,
+} from '../../src/entity/document-model/document-settings/document-settings'
 import { dayOf } from '../../src/entity/document-model/schedule/calendar-day'
-import { workingCalendarOf, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { workingCalendarOf, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   geometryFromLayout,
   type GeometryInputs,
-  type ScheduleGeometry,
+  type DrawnGeometry,
   type TaskGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { taskGeometryOf } from '../../src/entity/layout-engine/schedule-geometry/task-figures'
@@ -27,7 +30,7 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 import { taskGroupDocument, SCREEN, taskOf } from '../unit/cr-541-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const verticalIn = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -58,7 +61,7 @@ const settingIdOf = (cell: string): string => {
 
 type Theme = 'light' | 'dark'
 const THEME_COLUMN: Record<Theme, string> = { light: '明るいテーマ', dark: '暗いテーマ' }
-// WHY: CR-616 made S-386 / S-388 / S-390 cells point at S-327; the color is the one that row holds.
+// Why: CR-616 made S-386 / S-388 / S-390 cells point at S-327; the color is the one that row holds.
 const colorOf = (id: string, theme: Theme): string => {
   const cell = cellOf('T-236', id, THEME_COLUMN[theme])
   const same = /(S-\d+[a-z]?)`?\s*に同じ/.exec(cell)
@@ -86,15 +89,15 @@ const S_395 = ((): string => {
   return found[1] as string
 })()
 
-const FR_133_HIGHEST = '診断を出しているあいだ、`GRS` は、各 `Task` の進捗マーカーを 表 T-315 の状態のうち優先順の最も高いもので描くこと。'
-const FR_133_OTHERS = 'どの状態にも当たらない `Task` は 表 T-021 の記号のままとする。'
-const FR_133_SHAPE = '状態の区別を色だけに頼ってはならない（MUST NOT） —— 表 T-315 の記号の形でも分けること。'
-const FR_133_SIZES = '色と記号の寸法は `_assets/tbl-settings.md` の `S-385` 〜 `S-396`（表 T-236 ・ 表 T-206）に従うこと（MUST）。'
-const T_315_DG_4 = '`DG-4` は 表 T-021 の `PM-4` の黄そのものであり、本表は優先順の中に置くだけで、条件も色も変えない。'
-const T_315_ONLY_SHOWN = '`DG-1` 〜 `DG-3` は診断を出しているあいだだけ描く。'
+const FR_133_HIGHEST = '診断を出している間、`GRS` は、各 `Task` の進捗ステータスマークを 表 T-315 の状態のうち優先順の最も高いもので描くこと。'
+const FR_133_OTHERS = '診断を出している間、`GRS` は、表 T-315 のどの状態にも当たらない `Task` を 表 T-021 の記号のまま描くこと。'
+const FR_133_SHAPE = '`GRS` は、表 T-315 の状態を記号の形でも分けること。'
+const FR_133_SIZES = '`GRS` は、色と記号の寸法を `_assets/tbl-settings.md` の `S-385` 〜 `S-396`（表 T-236 ・ 表 T-206）に従わせること。'
+const T_315_DG_4 = '`GRS` は、`DG-4` を 表 T-021 の `PM-4` の黄そのものとすること。`GRS` は、表 T-315 の優先順の中に `DG-4` を置くこと。`GRS` は、`DG-4` のために `PM-4` の条件も色も変えないこと。'
+const T_315_ONLY_SHOWN = '`GRS` は、`DG-1` 〜 `DG-3` を、診断を出している間だけ描くこと。'
 const FR_013_PAINT =
-  '遅延診断を出しているあいだ、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の状態のマーカーは、同表が指す地と記号の色で塗ること（MUST）'
-const FR_013_NOT_FADED = '同表の状態のマーカーも、未着手のタスクで薄くしない'
+  '遅延診断を出している間、`GRS` は、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の状態のマーカーを、表 T-315 が指す地と記号の色で塗ること。'
+const FR_013_NOT_FADED = '`GRS` は、表 T-315 の状態のマーカーを、未着手のタスクで薄くしないこと。'
 
 const LATE = 1
 const GOING = 2
@@ -102,52 +105,59 @@ const LATER = 3
 const LATE_TOO = 4
 
 interface Stage {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
 }
 
 const STAGE: Stage = (() => {
-  const rows = [1, 2, 3, 4].map((uid) => ({ id: `g${uid}`, parentId: null }))
-  const raw = taskGroupDocument(rows, { isProgressMarkerVisible: true, themePreference: 'light' })
-  raw.schedule.project.statusDate = '2026-05-08T17:00:00'
-  raw.schedule.tasks = [
-    taskOf(LATE, { name: 'Late', start: '2026-04-06T08:00:00', finish: '2026-04-24T17:00:00' }),
+  const groupOf = (uid: number): string => `00000000-0000-4000-8000-${String(uid).padStart(12, '0')}`
+  const rows = [1, 2, 3, 4].map((uid) => ({ id: groupOf(uid), parentId: null }))
+  const raw = taskGroupDocument(rows, { scheduleCanvasElements: { isProgressStatusMarkVisible: true }, themePreference: 'light' })
+  raw.scheduleData.project.statusDate = '2026-05-08T17:00:00'
+  raw.scheduleData.tasks = [
+    taskOf(LATE, { name: 'Late', start: '2026-04-06T08:00:00', finish: '2026-04-24T17:00:00', grs: { taskGroupId: groupOf(LATE) } }),
     taskOf(GOING, {
       name: 'Going',
       start: '2026-04-27T08:00:00',
       finish: '2026-05-29T17:00:00',
       actualStart: '2026-04-27T08:00:00',
       percentComplete: 40,
+      grs: { taskGroupId: groupOf(GOING) },
     }),
-    taskOf(LATER, { name: 'Later', start: '2026-06-01T08:00:00', finish: '2026-06-19T17:00:00' }),
-    taskOf(LATE_TOO, { name: 'Late too', start: '2026-04-13T08:00:00', finish: '2026-04-30T17:00:00' }),
+    taskOf(LATER, { name: 'Later', start: '2026-06-01T08:00:00', finish: '2026-06-19T17:00:00', grs: { taskGroupId: groupOf(LATER) } }),
+    taskOf(LATE_TOO, {
+      name: 'Late too',
+      start: '2026-04-13T08:00:00',
+      finish: '2026-04-30T17:00:00',
+      grs: { taskGroupId: groupOf(LATE_TOO) },
+    }),
   ]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the stage does not decode: ${JSON.stringify(decoded.faults)}`)
-  const schedule = decoded.document.schedule
-  const settings = decoded.document.documentSettings
-  const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings)
+  const schedule = decoded.document.scheduleData
+  const settings = decoded.document.documentSettings ?? {}
+  const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return { schedule, settings, regions, layout, geometry }
 })()
 
-type Diagnostics = { readonly shown: boolean; readonly symbolByUid: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> }
+type Diagnostics = { readonly isShown: boolean; readonly symbolByUid: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> }
 
-// WHY: taskGeometryOf is the one exported reader of GeometryInputs, the seam that carries delayDiagnostics.
+// Why: taskGeometryOf is the one exported reader of GeometryInputs, the seam that carries delayDiagnostics.
 function inputsOf(diagnostics: Diagnostics | undefined): GeometryInputs {
   const drawn = drawnSettingsOf(STAGE.settings)
   const base = {
     settings: drawn,
     layout: STAGE.layout,
     within: workingCalendarOf(STAGE.schedule),
-    taskByUid: new Map(STAGE.schedule.tasks.map((task) => [task.uid, task])),
-    statusDate: dayOf(STAGE.schedule.project.statusDate),
-    isPlanVisible: drawn.isPlanVisible,
-    isActualVisible: drawn.isActualVisible,
+    taskByUid: new Map((STAGE.schedule.tasks ?? []).map((task) => [task.uid, task])),
+    statusDate: dayOf(STAGE.schedule.project?.statusDate),
+    isPlanVisible: isCanvasElementVisible(STAGE.settings, 'isPlanBarVisible'),
+    isActualVisible: isCanvasElementVisible(STAGE.settings, 'isActualBarVisible'),
     selectedTaskUids: new Set<number>(),
     selectedLinks: new Set<string>(),
     dummyEndByFrom: new Map(),
@@ -156,7 +166,7 @@ function inputsOf(diagnostics: Diagnostics | undefined): GeometryInputs {
 }
 
 function taskFigureOf(uid: number, diagnostics: Diagnostics | undefined): TaskGeometry {
-  const task = STAGE.schedule.tasks.find((one) => one.uid === uid)
+  const task = (STAGE.schedule.tasks ?? []).find((one) => one.uid === uid)
   const placed = STAGE.layout.placements.find((one) => one.taskUid === uid)
   if (task === undefined || placed === undefined) throw new Error(`the stage placed no task ${uid}`)
   return taskGeometryOf(inputsOf(diagnostics), task, placed)
@@ -170,13 +180,13 @@ const todayOf = (uid: number): TaskGeometry => {
 
 const MAP = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>()
 const shownWith = (uid: number, symbol: 'DG-1' | 'DG-2' | 'DG-3'): Diagnostics => ({
-  shown: true,
+  isShown: true,
   symbolByUid: new Map([...MAP, [uid, symbol]]),
 })
 
 function pictureOf(uid: number, diagnostics: Diagnostics | undefined, theme: Theme): string {
   const swapped = taskFigureOf(uid, diagnostics)
-  const geometry: ScheduleGeometry = {
+  const geometry: DrawnGeometry = {
     ...STAGE.geometry,
     tasks: STAGE.geometry.tasks.map((one) => (one.taskUid === uid ? swapped : one)),
   }
@@ -451,7 +461,7 @@ describe('CR-561 -- the clauses these cases quote are still in the specification
     expect(todayOf(LATE_TOO).marker?.symbol).toBe('PM-4')
     expect(todayOf(LATER).marker?.symbol).toBe('PM-1a')
     expect(todayOf(GOING).marker?.symbol).not.toBe('PM-4')
-    // WHY: the hand-built inputs must match the ones geometryFromLayout builds, or each case reads another stage.
+    // Why: the hand-built inputs must match the ones geometryFromLayout builds, or each case reads another stage.
     for (const uid of [LATE, GOING, LATER, LATE_TOO]) {
       expect(taskFigureOf(uid, undefined).marker, `task ${uid}`).toEqual(todayOf(uid).marker)
     }
@@ -468,15 +478,16 @@ describe('FR-133 / T-315 -- the mark takes the DG state while the diagnostics ar
   }
 
   it(`DG-1 .. DG-3: ${FR_133_HIGHEST.slice(0, 40)}... -- geometryFromLayout carries the input to every Task`, () => {
-    const shown: Diagnostics = { shown: true, symbolByUid: new Map([[LATE, 'DG-1'], [GOING, 'DG-2'], [LATER, 'DG-3']]) }
+    const shown: Diagnostics = { isShown: true, symbolByUid: new Map([[LATE, 'DG-1'], [GOING, 'DG-2'], [LATER, 'DG-3']]) }
     const whole = geometryFromLayout(STAGE.schedule, STAGE.settings, STAGE.layout, STAGE.regions, emptySelection(), null, shown)
     const symbolOf = (uid: number) => whole.tasks.find((one) => one.taskUid === uid)?.marker?.symbol
     expect([symbolOf(LATE), symbolOf(GOING), symbolOf(LATER), symbolOf(LATE_TOO)]).toEqual(['DG-1', 'DG-2', 'DG-3', 'PM-4'])
   })
 
+  // Spec: IMPS-624
   it(`${T_315_ONLY_SHOWN} -- shown false keeps the mark of today (control)`, () => {
     for (const uid of [LATE, GOING, LATER]) {
-      const hidden: Diagnostics = { shown: false, symbolByUid: shownWith(uid, 'DG-2').symbolByUid }
+      const hidden: Diagnostics = { isShown: false, symbolByUid: shownWith(uid, 'DG-2').symbolByUid }
       expect(taskFigureOf(uid, hidden).marker, `task ${uid}`).toEqual(todayOf(uid).marker)
     }
   })
@@ -485,13 +496,14 @@ describe('FR-133 / T-315 -- the mark takes the DG state while the diagnostics ar
     for (const uid of [LATE, GOING, LATER]) expect(taskFigureOf(uid, undefined).marker, `task ${uid}`).toEqual(todayOf(uid).marker)
   })
 
+  // Spec: IMPS-604
   it(`${FR_133_OTHERS} -- shown, but the Task is not in the map (control)`, () => {
-    const others: Diagnostics = { shown: true, symbolByUid: new Map([[LATE_TOO, 'DG-1']]) }
+    const others: Diagnostics = { isShown: true, symbolByUid: new Map([[LATE_TOO, 'DG-1']]) }
     for (const uid of [LATE, GOING, LATER]) expect(taskFigureOf(uid, others).marker, `task ${uid}`).toEqual(todayOf(uid).marker)
   })
 
   it(`DG-4: ${T_315_DG_4} -- a late Task outside the map stays PM-4 while shown`, () => {
-    const shown: Diagnostics = { shown: true, symbolByUid: new Map([[LATE, 'DG-2'], [GOING, 'DG-3']]) }
+    const shown: Diagnostics = { isShown: true, symbolByUid: new Map([[LATE, 'DG-2'], [GOING, 'DG-3']]) }
     expect(taskFigureOf(LATE_TOO, shown).marker?.symbol).toBe('PM-4')
     expect(taskFigureOf(LATE_TOO, shown).marker).toEqual(todayOf(LATE_TOO).marker)
   })
@@ -500,6 +512,7 @@ describe('FR-133 / T-315 -- the mark takes the DG state while the diagnostics ar
 describe('FR-013 / T-315 -- the ground and the ink of each DG mark, both themes', () => {
   for (const theme of ['light', 'dark'] as const) {
     for (const row of ['DG-1', 'DG-2', 'DG-3'] as const) {
+      // Spec: IMPS-505
       it(`${row} (${theme}): 同表が指す地 -- the ground is ${groundIdOf(row)}`, () => {
         const read = readingOf(LATE, shownWith(LATE, row), theme, groundIdOf(row), inkIdOf(row))
         expect(read.grounds.length, `the drawn mark: ${read.mark}`).toBeGreaterThanOrEqual(1)
@@ -513,8 +526,9 @@ describe('FR-013 / T-315 -- the ground and the ink of each DG mark, both themes'
       })
     }
 
+    // Spec: IMPS-623
     it(`DG-4 (${theme}): ${T_315_DG_4.slice(0, 30)}... -- PM-4 keeps S-326 while shown, and no DG ground (control)`, () => {
-      const shown: Diagnostics = { shown: true, symbolByUid: new Map([[LATE, 'DG-2']]) }
+      const shown: Diagnostics = { isShown: true, symbolByUid: new Map([[LATE, 'DG-2']]) }
       const read = readingOf(LATE_TOO, shown, theme, groundIdOf('DG-4'), inkIdOf('DG-4'))
       expect(groundIdOf('DG-4'), 'premise: T-315 names S-326 for DG-4').toBe('S-326')
       expect(read.grounds.length, read.mark).toBeGreaterThanOrEqual(1)
@@ -525,7 +539,7 @@ describe('FR-013 / T-315 -- the ground and the ink of each DG mark, both themes'
     })
 
     it(`${T_315_ONLY_SHOWN} (${theme}) -- shown false draws the ground of today, no DG ground (control)`, () => {
-      const hidden: Diagnostics = { shown: false, symbolByUid: new Map([[LATE, 'DG-1']]) }
+      const hidden: Diagnostics = { isShown: false, symbolByUid: new Map([[LATE, 'DG-1']]) }
       const read = readingOf(LATE, hidden, theme, 'S-326', 'S-327')
       expect(read.grounds.length, read.mark).toBeGreaterThanOrEqual(1)
       for (const row of ['DG-1', 'DG-2', 'DG-3'] as const) {
@@ -549,7 +563,7 @@ describe('FR-133 / T-315 -- the shape of each symbol', () => {
   })
 
   it('DG-1: `?` の鉤（S-392 ・ S-393）と縦の線の下端（S-394） -- the hook top and the stem bottom', () => {
-    // WHY: counted from the top of the mark, whose diameter is the unit; the hook top is its center less its radius.
+    // Why: counted from the top of the mark, whose diameter is the unit; the hook top is its center less its radius.
     const read = readingOf(LATE, shownWith(LATE, 'DG-1'), 'light', 'S-389', 'S-390')
     const diameter = 2 * read.radius
     const top = read.center.y - read.radius
@@ -565,6 +579,7 @@ describe('FR-133 / T-315 -- the shape of each symbol', () => {
     for (const one of read.strokes) expect(attr(one.tag, 'stroke-width')).toBeCloseTo(delayBarWidth('light'), 1)
   })
 
+  // Spec: IMPS-614
   it('DG-2: 炎（S-395 ・ S-396） -- the flame is S-395 scaled to S-396 x the diameter, filled with S-388', () => {
     const read = readingOf(LATE, shownWith(LATE, 'DG-2'), 'light', 'S-387', 'S-388')
     const ink = colorOf('S-388', 'light')
@@ -612,6 +627,7 @@ describe('FR-133 / T-315 -- the shape of each symbol', () => {
     }
   })
 
+  // Spec: IMPS-606
   it(`${FR_133_SHAPE.slice(0, 20)}... -- no two of DG-1 .. DG-3 and PM-4 draw the same ink shapes (control)`, () => {
     const signature = (row: DgRow, uid: number, diagnostics: Diagnostics | undefined): string => {
       const read = readingOf(uid, diagnostics, 'light', groundIdOf(row), inkIdOf(row))
@@ -638,6 +654,7 @@ describe('FR-013 -- a DG mark on a Task not yet started is not faded', () => {
   })
 
   for (const row of ['DG-1', 'DG-2', 'DG-3'] as const) {
+    // Spec: IMPS-506
     it(`${row}: ${FR_013_NOT_FADED}`, () => {
       const read = readingOf(LATER, shownWith(LATER, row), 'light', groundIdOf(row), inkIdOf(row))
       expect(read.grounds.length, `premise: the ${row} ground is drawn: ${read.mark}`).toBeGreaterThanOrEqual(1)

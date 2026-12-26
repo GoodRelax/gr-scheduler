@@ -25,7 +25,9 @@ WHAT IT FINDS, per element.
   mixed   (OKPN) a string pattern whose top-level alternatives mix bare words
           (palette names, keywords) with a format (a class or a quantifier).
   spaced  (OKPN) an enum member holding a space or a separator, i.e. two
-          values in one member ("UTC-08:00 DST").
+          values in one member ("UTC-08:00 DST"). A member that is one JSON
+          Pointer (RFC 6901: "/name", "/grs/startSlopeCalendarDays") names one
+          data element; its '/' joins the steps of one path, so it is one value.
   null    (Null Trap) the type, an enum or an alternative takes null.
 
 THE BASELINE. data-element-kinds-baseline.txt lists what the tree held when
@@ -66,6 +68,7 @@ BASELINE_HEADER = (
 )
 SEPARATORS = '/;, '
 BARE_WORD = re.compile(r'^[A-Za-z][A-Za-z0-9_-]*$')
+JSON_POINTER = re.compile(r'^(?:/[A-Za-z][A-Za-z0-9_]*)+$')
 
 
 def say(message):
@@ -154,6 +157,13 @@ def takes_null(definition):
     return False
 
 
+def is_spaced(member):
+    """Whether one enum member holds two values; a JSON Pointer is one value."""
+    if JSON_POINTER.match(member):
+        return False
+    return any(s in member for s in SEPARATORS)
+
+
 def patterns_of(definition):
     """Every string pattern and enum of one definition, its alternatives and items."""
     patterns, members = [], []
@@ -186,7 +196,7 @@ def findings_of(schema, file_name):
                 patterns, members = patterns_of(definition)
                 for pattern in patterns:
                     kinds |= kinds_of_pattern(pattern)
-                if any(any(s in m for s in SEPARATORS) for m in members):
+                if any(is_spaced(m) for m in members):
                     kinds.add('spaced')
                 if takes_null(definition):
                     kinds.add('null')
@@ -225,6 +235,8 @@ def self_test():
         'note': {'type': ['string', 'null']},
         'shape': {'enum': ['bar', 'milestone', None]},
         'plain': {'type': 'string', 'enum': ['bar', 'milestone']},
+        'clear': {'type': 'array', 'items': {'enum': ['/name', '/grs/startSlopeCalendarDays']}},
+        'spacedPath': {'enum': ['/name', '/start date']},
     }}
     got = findings_of(schema, 'x.json')
     want = [
@@ -232,6 +244,7 @@ def self_test():
         ('null', 'x.json#/properties/note'),
         ('null', 'x.json#/properties/shape'),
         ('packed', 'x.json#/properties/packedColor'),
+        ('spaced', 'x.json#/properties/spacedPath'),
         ('spaced', 'x.json#/properties/zone'),
     ]
     if got != want:
@@ -242,7 +255,8 @@ def self_test():
         say('FAIL     check 90 self-test: baseline comparison is wrong')
         return 1
     say('OK       check 90 self-test: packed, mixed, spaced and null found; '
-        'the date-time and the plain enum pass; the baseline comparison works')
+        'the date-time, the plain enum and the JSON Pointer enum pass; '
+        'the baseline comparison works')
     return 0
 
 

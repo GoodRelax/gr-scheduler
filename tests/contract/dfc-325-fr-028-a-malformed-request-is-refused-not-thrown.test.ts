@@ -1,7 +1,7 @@
 // `FR-028`'s STATEMENT (docs/spec/01-04-requirements.md):
 
 import { emptyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -11,7 +11,7 @@ import {
   type AgentApi,
   type AgentApiWiring,
   type AgentSnapshot,
-  type AgentWriteOutcome,
+  type WriteOutcome,
 } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
@@ -27,34 +27,35 @@ import { specTable, unbroken } from './spec-table'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 
 
+// Spec: IMPS-1057
 const FR_028_NEVER_THROWS =
-  'TEMENT**: `Agent API` が有効化されているとき、`GRS` は、人が UI で行える編集・確認・出力と同じことを関数の呼び出しで行えるようにし、受理したか否かを値で返すこと。例外を投げてはならない（MUST NOT）'
+  '呼び手が `Agent API` の関数を呼んだとき、`GRS` は、受理したか否かを値で返すこと。`GRS` は、`Agent API` の呼び出しで例外を投げないこと。'
 
 const AG_9A_WHAT_A_REFUSAL_CARRIES =
-  'ードのダイアログを出さずに値で返せること |\n| AG-8 | 画像化に失敗したときも、呼び出した側が**失敗を値で受け取れること** |\n| AG-9a | **拒否の値には、拒否された対象・理由の区分・現在の刻印を含めること（MUST）'
+  'ードのダイアログを出さずに値で返せるようにすること。 | FR-064 |\n| AG-8 | もし `Agent API` の画像化に失敗した場合、`GRS` は、失敗を値で呼び出した側に返すこと。 | FR-064 |\n| AG-9a | `GRS` は、拒否の値に、拒否された対象・理由の区分・現在の刻印を含めること。'
 
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
 
-const AGENT_API_MEMBERS = unbroken(readFileSync(
+const AGENT_API_MEMBERS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'),
   'utf8',
 ))
 
 
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
 ) as Document
 
 const STARTING_STAMP = {
-  scheduleUpdatedAt: '2026-08-19T10:00:00Z',
-  lastEditedBy: 'a person at the keyboard',
-  settingsUpdatedAt: '2026-08-19T10:00:00Z',
+  scheduleDataUpdatedAt: '2026-08-19T10:00:00Z',
+  lastEditedBy: { type: 'user', name: 'a person at the keyboard' },
+  documentUpdatedAt: '2026-08-19T10:00:00Z',
 } as const
 
 const NAME_BEFORE = 'the name it started with'
@@ -63,7 +64,6 @@ const startingDocument = (): Document =>
   ({
     ...structuredClone(TEMPLATE),
     documentStamp: { ...STARTING_STAMP },
-    changeLog: [],
   }) as unknown as Document
 
 const HISTORY_LIMITS = {
@@ -74,7 +74,7 @@ const HISTORY_LIMITS = {
 const SETTINGS_LIMITS: SettingsLimits = {
   zoomMin: 0.02,
   zoomMax: 64,
-  taskGroupAreaWidthWithoutPanels: 982,
+  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
 }
 
 const READ_AT = '2026-08-20T08:30:00Z'
@@ -94,7 +94,7 @@ function bench(): Bench {
       const start = startingDocument()
       return {
         ...start,
-        schedule: { ...start.schedule, project: { ...start.schedule.project, title: NAME_BEFORE } },
+        scheduleData: { ...start.scheduleData, project: { ...start.scheduleData.project, title: NAME_BEFORE } },
       } as unknown as Document
     })(),
     history: { done: [], undone: [] } as EditHistory<ChangeStep>,
@@ -133,12 +133,12 @@ function bench(): Bench {
     shownTasks: undefined,
     appShell: undefined,
     writerName: `agent under test ${benchCount}`,
-    schemaVersion: TEMPLATE['schemaVersion'] as string,
+    schemaVersion: TEMPLATE['grsJsonVersion'] as string,
   }
 
   return {
     api: installAgentApi(wiring),
-    titleNow: () => state.document.schedule.project.title,
+    titleNow: () => state.document.scheduleData.project?.title ?? null,
     stampNow: () => state.document.documentStamp,
   }
 }
@@ -151,12 +151,12 @@ const MALFORMED: ReadonlyArray<{ readonly what: string; readonly request: unknow
   { what: 'commands without an expectedStamp', request: { commands: [] } },
   {
     what: 'a non-empty bundle without an expectedStamp',
-    request: { commands: [{ kind: 'setProjectTitle', title: 'written by a malformed call' }] },
+    request: { commands: [{ type: 'editProject', set: { title: 'written by a malformed call' } }] },
   },
   { what: 'an expectedStamp without commands', request: { expectedStamp: { ...STARTING_STAMP } } },
   { what: 'an expectedStamp that is not an object', request: { expectedStamp: 'not a stamp', commands: [] } },
   { what: 'an expectedStamp missing one of AT-127..AT-129', request: {
-    expectedStamp: { scheduleUpdatedAt: STARTING_STAMP.scheduleUpdatedAt },
+    expectedStamp: { scheduleDataUpdatedAt: STARTING_STAMP.scheduleDataUpdatedAt },
     commands: [],
   } },
   {
@@ -169,35 +169,35 @@ const MALFORMED: ReadonlyArray<{ readonly what: string; readonly request: unknow
   },
   {
     what: 'a command naming no row of table T-108',
-    request: { expectedStamp: { ...STARTING_STAMP }, commands: [{ kind: 'no such row' }] },
+    request: { expectedStamp: { ...STARTING_STAMP }, commands: [{ type: 'no such row' }] },
   },
   {
     what: 'a command of a real row whose field is spelled wrong',
     request: {
       expectedStamp: { ...STARTING_STAMP },
-      commands: [{ kind: 'setStatusDate', date: '2026-08-21T00:00:00' }],
+      commands: [{ type: 'editProject', set: { date: '2026-08-21T00:00:00' } }],
     },
   },
   {
     what: 'a command of a real row with every field missing',
-    request: { expectedStamp: { ...STARTING_STAMP }, commands: [{ kind: 'createTask' }] },
+    request: { expectedStamp: { ...STARTING_STAMP }, commands: [{ type: 'createTask' }] },
   },
   {
     what: 'a command that is a string',
-    request: { expectedStamp: { ...STARTING_STAMP }, commands: ['setProjectTitle'] },
+    request: { expectedStamp: { ...STARTING_STAMP }, commands: ['editProject'] },
   },
   { what: 'a string where a request belongs', request: 'apply my commands please' },
   { what: 'a list where a request belongs', request: [] },
 ]
 
-const applying = (api: AgentApi, request: unknown): AgentWriteOutcome =>
+const applying = (api: AgentApi, request: unknown): WriteOutcome =>
   api.applyCommands(request as never)
 
 
 describe('DFC-325 -- the manuscript these cases are driven by', () => {
   it('still forbids the Agent API to throw, without qualifying it', () => {
     expect(REQUIREMENTS).toContain(FR_028_NEVER_THROWS)
-    expect(FR_028_NEVER_THROWS).toContain('受理したか否かを値で返すこと。例外を投げてはならない（MUST NOT）')
+    expect(FR_028_NEVER_THROWS).toContain('受理したか否かを値で返すこと。`GRS` は、`Agent API` の呼び出しで例外を投げないこと。')
   })
 
   it('still requires a refusal to carry the target, the category and the stamp', () => {
@@ -220,28 +220,28 @@ describe('FR-028 / AM-7 -- the well-formed shape still works', () => {
     expect(it_.titleNow()).toBe(NAME_BEFORE)
     const answer = applying(it_.api, {
       expectedStamp: it_.stampNow(),
-      commands: [{ kind: 'setProjectTitle', title: 'a name the agent chose' }],
+      commands: [{ type: 'editProject', set: { title: 'a name the agent chose' } }],
     })
-    expect(answer.ok, JSON.stringify(answer)).toBe(true)
+    expect(answer.isAccepted, JSON.stringify(answer)).toBe(true)
     expect(it_.titleNow()).toBe('a name the agent chose')
   })
 
   it('accepts an empty bundle whose expectedStamp matches', () => {
     const it_ = bench()
     const answer = applying(it_.api, { expectedStamp: it_.stampNow(), commands: [] })
-    expect(answer.ok, JSON.stringify(answer)).toBe(true)
+    expect(answer.isAccepted, JSON.stringify(answer)).toBe(true)
   })
 
   it('answers accepted with the stamp a caller holds for its next AG-2 check', () => {
     const it_ = bench()
     const answer = applying(it_.api, {
       expectedStamp: it_.stampNow(),
-      commands: [{ kind: 'setProjectTitle', title: 'another name' }],
+      commands: [{ type: 'editProject', set: { title: 'another name' } }],
     })
-    expect(answer.ok).toBe(true)
-    if (answer.ok) {
+    expect(answer.isAccepted).toBe(true)
+    if (answer.isAccepted) {
       expect(answer.stamp).toEqual(it_.stampNow())
-      expect(answer.stamp.scheduleUpdatedAt).not.toBe(STARTING_STAMP.scheduleUpdatedAt)
+      expect(answer.stamp.scheduleDataUpdatedAt).not.toBe(STARTING_STAMP.scheduleDataUpdatedAt)
     }
   })
 })
@@ -256,7 +256,7 @@ describe('FR-028 (MUST NOT) -- a malformed request is refused, never thrown', ()
   it.each(MALFORMED)('answers a REFUSAL for $what', ({ request }) => {
     const it_ = bench()
     const answer = applying(it_.api, request)
-    expect(answer.ok, JSON.stringify(answer)).toBe(false)
+    expect(answer.isAccepted, JSON.stringify(answer)).toBe(false)
   })
 
   it.each(MALFORMED)('leaves the document untouched for $what', ({ request }) => {
@@ -274,17 +274,17 @@ describe('T-035 AG-9a (MUST) -- what every refusal carries', () => {
   it.each(MALFORMED)('names the target that was refused, for $what', ({ request }) => {
     const it_ = bench()
     const answer = applying(it_.api, request)
-    expect(answer.ok).toBe(false)
-    if (answer.ok) return
-    expect(typeof answer.refusal.target).toBe('string')
-    expect(answer.refusal.target.length).toBeGreaterThan(0)
+    expect(answer.isAccepted).toBe(false)
+    if (answer.isAccepted) return
+    expect(typeof answer.refusal.member).toBe('string')
+    expect(answer.refusal.member.length).toBeGreaterThan(0)
   })
 
   it.each(MALFORMED)('carries a category for the reason, for $what', ({ request }) => {
     const it_ = bench()
     const answer = applying(it_.api, request)
-    expect(answer.ok).toBe(false)
-    if (answer.ok) return
+    expect(answer.isAccepted).toBe(false)
+    if (answer.isAccepted) return
     expect(typeof answer.refusal.reason).toBe('string')
     expect(answer.refusal.reason.length).toBeGreaterThan(0)
   })
@@ -292,26 +292,26 @@ describe('T-035 AG-9a (MUST) -- what every refusal carries', () => {
   it.each(MALFORMED)('carries the CURRENT stamp, all three values, for $what', ({ request }) => {
     const it_ = bench()
     const answer = applying(it_.api, request)
-    expect(answer.ok).toBe(false)
-    if (answer.ok) return
+    expect(answer.isAccepted).toBe(false)
+    if (answer.isAccepted) return
     expect(answer.refusal.stamp).toEqual(it_.stampNow())
-    expect(Object.keys(answer.refusal.stamp).sort()).toEqual([
+    expect(Object.keys(answer.refusal.stamp ?? {}).sort()).toEqual([
+      'documentUpdatedAt',
       'lastEditedBy',
-      'scheduleUpdatedAt',
-      'settingsUpdatedAt',
+      'scheduleDataUpdatedAt',
     ])
   })
 
   it('the stamp a refusal carries is good enough to retry with', () => {
     const it_ = bench()
     const refused = applying(it_.api, { commands: [] })
-    expect(refused.ok).toBe(false)
-    if (refused.ok) return
+    expect(refused.isAccepted).toBe(false)
+    if (refused.isAccepted) return
     const retried = applying(it_.api, {
       expectedStamp: refused.refusal.stamp,
-      commands: [{ kind: 'setProjectTitle', title: 'the retry landed' }],
+      commands: [{ type: 'editProject', set: { title: 'the retry landed' } }],
     })
-    expect(retried.ok, JSON.stringify(retried)).toBe(true)
+    expect(retried.isAccepted, JSON.stringify(retried)).toBe(true)
     expect(it_.titleNow()).toBe('the retry landed')
   })
 })

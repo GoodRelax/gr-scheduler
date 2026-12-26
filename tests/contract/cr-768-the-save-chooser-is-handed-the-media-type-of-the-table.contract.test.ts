@@ -11,17 +11,18 @@ import { windowStage } from './cr-731-window-stage'
 import { extensionOf, fileRows, mediaTypeOf, offeredRows, requirementText } from './cr-768-table-t-024'
 import { specTable } from './spec-table'
 
-const FR_096_NAME_ENDS_WITH = '書き出した先の名前が、選んだ行の拡張子で終わることを保証すること（MUST）'
+// Spec: IMPS-1036
+const FR_096_NAME_ENDS_WITH = '`GRS` は、エクスポートした先の名前が、選んだ行の拡張子で終わることを保証すること。'
 const FR_096_MEDIA_TYPE_FROM_TABLE =
-  '表 T-024 の「保存の選択面に渡す媒体の型」の欄の値で伝えること（MUST）'
-const RW_7_HANDS_THE_MEDIA_TYPE = '保存の選択面には同じ行の媒体の型を渡す'
+  '宿主に「選んだ行の拡張子の形式である」ことを伝える手立てがある場合、`GRS` は、表 T-024 の「保存の選択面に渡す媒体の型」の欄の値で伝えること。'
+const RW_7_HANDS_THE_MEDIA_TYPE = '`GRS` は、保存の選択面に、表 T-024 の `IO-8` の行の媒体の型を渡すこと（`FR-096` の拡張子と媒体の型の定めと同じ）。'
 
 const PLAIN_SHELL =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
   '<title>GRS</title></head><body><div id="app"></div>' +
   '<script type="module">boot()</script></body></html>\n'
 
-// WHY: IC-2 on IO-4 rasterizes the picture; the bytes are not what these cases read.
+// Why: IC-2 on IO-4 rasterizes the picture; the bytes are not what these cases read.
 const rasterizer: Rasterizer = { rasterizePng: async () => ({ ok: true, pngBytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47]) }) }
 
 const typesHandedFor = (row: string): unknown => [{ accept: { [mediaTypeOf(row)]: [extensionOf(row)] } }]
@@ -36,6 +37,7 @@ describe('CR-768 -- the manuscript these cases read', () => {
 })
 
 describe(`FR-096 "${FR_096_MEDIA_TYPE_FROM_TABLE}" -- the store hands the chooser what the row says`, () => {
+  // Spec: IMPS-1037, IMPS-881
   it.each(fileRows().map((one) => [one.id, one.extension ?? ''] as const))(
     '%s (%s): one type, keyed by the media type of the row, naming the extension of the row',
     async (row, extension) => {
@@ -46,7 +48,7 @@ describe(`FR-096 "${FR_096_MEDIA_TYPE_FROM_TABLE}" -- the store hands the choose
         bytes: UTF8.encode('x'),
         suggestedFileName: `plan${extension}`,
         extension,
-        shouldBecomeOpenedFile: false,
+        isBecomingOpenedFile: false,
         askToWriteOver: () => Promise.resolve(true),
       }
       await store.writeChosenFile(write)
@@ -65,7 +67,7 @@ describe(`FR-096 "${FR_096_MEDIA_TYPE_FROM_TABLE}" -- the store hands the choose
       bytes: UTF8.encode('x'),
       suggestedFileName: 'plan.zzz',
       extension: '.zzz',
-      shouldBecomeOpenedFile: false,
+      isBecomingOpenedFile: false,
       askToWriteOver: () => Promise.resolve(true),
     })
     expect(fileRows().map((one) => one.extension)).not.toContain('.zzz')

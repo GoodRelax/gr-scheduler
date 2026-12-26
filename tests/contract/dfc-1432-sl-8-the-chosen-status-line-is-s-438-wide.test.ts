@@ -21,6 +21,7 @@ const statusLineWidth = (chosen: boolean): number => {
   return Number(lines[0]!['stroke-width'])
 }
 
+// Spec: S-333, S-438, S-178, SL-8, CU-1
 describe('DFC-1432: the width of the Status Line follows S-333 and S-438, never S-333 times S-178 (SL-8, CU-1)', () => {
   it('SL-8 an unchosen Status Line is drawn S-333 wide', () => {
     expect(statusLineWidth(false)).toBeCloseTo(S_333, 6)

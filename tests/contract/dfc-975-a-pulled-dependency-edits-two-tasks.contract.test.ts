@@ -13,23 +13,22 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from './spec-table'
 
 const edited = vi.hoisted(() => ({ taskCounts: [] as number[] }))
 
-// WHY: NFR-002 is about how much one move edits, which no picture shows;
+// Why: NFR-002 is about how much one move edits, which no picture shows;
 // the createDependency edits are counted where they are made.
 vi.mock('../../src/use-case/edit-document/edit-document', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../src/use-case/edit-document/edit-document')>()
   return {
     ...real,
     editDocument: (...given: Parameters<typeof real.editDocument>) => {
-      if (given[1].kind === 'createDependency') edited.taskCounts.push(given[0].schedule.tasks.length)
+      if (given[1].type === 'createDependency') edited.taskCounts.push(given[0].scheduleData.tasks?.length ?? 0)
       return real.editDocument(...given)
     },
   }
@@ -39,80 +38,79 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
-// see PTD-3, FR-009
+// Spec: PTD-3, FR-009
 const PAIR = 2
 const OTHER_TASKS = 12
 const UID_A = 1
 const UID_B = 2
 const PX_PER_DAY = 20
 const DAYS_RIGHT_OF_B = 4
-// see AT-46
+// Spec: AT-46
 const FINISH_TO_START = 1
-
-const task = (uid: number, start: string, finish: string, dependencies: readonly unknown[] = []): Task =>
-  ({
-    uid, parentTaskUid: null, wbsOrder: uid, name: `T${uid}`, start, finish, milestone: false, deadline: null,
-    notes: null, calendarUid: null, actualStart: null, stop: null, actualFinish: null, resume: null,
-    resumeValid: null, percentComplete: 0, fadeInDays: null, fadeOutDays: null, dependencies, carry: {},
-    carryElements: [],
-  }) as unknown as Task
 
 const rowIdOf = (uid: number): string => `task-group-${uid}`
 
-// WHY: the other Tasks sit below A and B and hold a dependency of their own,
+// Why: each Task sits in a task group of its own; a Task with no predecessor holds no predecessorLinks key.
+const task = (uid: number, start: string, finish: string, predecessorLinks: Task['predecessorLinks'] = []): Task => ({
+  uid,
+  name: `T${uid}`,
+  start,
+  finish,
+  milestone: false,
+  percentComplete: 0,
+  siblingIndex: uid - 1,
+  grs: { style: blankTaskStyle(false), taskGroupId: rowIdOf(uid) },
+  ...(predecessorLinks.length === 0 ? {} : { predecessorLinks }),
+})
+
+// Why: the other Tasks sit below A and B and hold a dependency of their own,
 // so a whole-document edit would carry more than the pair and more than one line.
 const fixtureDocument = (): Document => {
   const template = structuredClone(TEMPLATE)
   const others = Array.from({ length: OTHER_TASKS }, (_one, at) => UID_B + 1 + at)
   const firstOther = others[0] as number
   const tasks = [
-    task(UID_A, '2026-04-06', '2026-04-10'),
-    task(UID_B, '2026-04-20', '2026-04-24'),
+    task(UID_A, '2026-04-06T00:00:00', '2026-04-10T00:00:00'),
+    task(UID_B, '2026-04-20T00:00:00', '2026-04-24T00:00:00'),
     ...others.map((uid) =>
-      task(uid, '2026-04-06', '2026-04-10', uid === firstOther + 1 ? [{ predecessorUid: firstOther, linkType: FINISH_TO_START, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }] : []),
+      task(uid, '2026-04-06T00:00:00', '2026-04-10T00:00:00', uid === firstOther + 1 ? [{ predecessorUid: firstOther, type: FINISH_TO_START }] : []),
     ),
   ]
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: tasks.map((one, order) => ({
-        id: rowIdOf(one.uid), parentId: null, name: `task group ${order}`, derivedFromTaskUid: null, order,
-        treeState: 'auto', color: null, minHeightPx: null,
-      })),
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one.uid, taskGroupId: rowIdOf(one.uid) })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: template.documentStamp,
     documentSettings: {
       ...template.documentSettings,
-      zoomX: PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      isDependencyVisible: true,
-      isProgressLineVisible: false,
+      dayWidthPx: PX_PER_DAY,
+      scheduleCanvasElements: {
+        ...template.documentSettings.scheduleCanvasElements,
+        isDependencyLineVisible: true,
+        isProgressLineVisible: false,
+      },
     },
-    documentStamp: template.documentStamp,
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks,
+      taskGroups: tasks.map((one, order) => ({ id: rowIdOf(one.uid), name: `task group ${order}`, siblingIndex: order })),
+    },
   } as unknown as Document
 }
 
-// see AR-4, T-109
+// Spec: AR-4, T-109
 const DEPENDENCY_ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-4'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-4'))
   if (found === undefined) throw new Error('table T-109 has no entry whose arming is AR-4')
   return found.id
 })()
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const PALETTE_BOX: ScreenRect = { x: 8, y: SCREEN.height - 56, width: 120, height: 48 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 
 afterEach(() => {
@@ -152,7 +150,7 @@ const stage = (): Stage => {
           } as ScreenPart)
         : null,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(), SCREEN, { surface, language: 'en' })
   drain()
   return {
     loop,
@@ -174,7 +172,7 @@ const planBox = (loop: FrameLoop, uid: number): ScreenRect => {
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
 }
 
-// see FR-009
+// Spec: FR-009
 const finishHalf = (box: ScreenRect): Point => ({ x: box.x + box.width * 0.75, y: box.y + box.height / 2 })
 const startHalf = (box: ScreenRect): Point => ({ x: box.x + box.width * 0.25, y: box.y + box.height / 2 })
 
@@ -190,7 +188,7 @@ describe('DFC-975 / NFR-002, FR-009, PTD-3 -- a pulled dependency line is drawn 
     arm(built)
     const b = planBox(built.loop, UID_B)
     const overNothing = { x: b.x + b.width + DAYS_RIGHT_OF_B * PX_PER_DAY, y: finishHalf(planBox(built.loop, UID_A)).y }
-    // STEP: press A's finish half, then move over nothing and over B's start half
+    // Step: press A's finish half, then move over nothing and over B's start half
     built.send(pointer('down', finishHalf(planBox(built.loop, UID_A))))
     edited.taskCounts.length = 0
     built.send(pointer('move', overNothing))
@@ -201,6 +199,6 @@ describe('DFC-975 / NFR-002, FR-009, PTD-3 -- a pulled dependency line is drawn 
   })
 
   it('premise: the document behind the draft holds more Tasks than the pair', () => {
-    expect(stage().loop.document().schedule.tasks.length).toBeGreaterThan(PAIR)
+    expect(stage().loop.document().scheduleData.tasks?.length).toBeGreaterThan(PAIR)
   })
 })

@@ -10,7 +10,16 @@
 #
 # then add up the ranges in the headings (1-4 is four, 5-10 is six, and so
 # on). A heading may carry several numbers because one script answers them.
-# The ranges today are 1 + 4 + 8 + 4 + 73. (Recounted 2026-10-24 at checks 91-93
+# The ranges today are 1 + 4 + 8 + 4 + 85. (Recounted 2026-12-26 at check 106
+# (the word IDs of display-words.json, BGQA87 question 3): 84 + 1. Recounted 2026-12-26 at checks 103-105
+# (rule 07's master upstream, role-only names, pure Framework units; the layer and
+# name audit of 2026-12-25): 81 + 3. Recounted 2026-12-12 at check 102
+# (the GQA ID on line 1 of an owner GQA): 80 + 1. Recounted 2026-12-06 at check 101
+# (inline script and style hashes against the page's Content-Security-Policy): 79 + 1. Recounted 2026-11-27 at check 99
+# (the part files of the split documents, plan B9): 78 + 1. Recounted 2026-11-25 at check 98
+# (screen words in code, JDG-3836): 77 + 1. Recounted 2026-11-24 at checks 95-97
+# (the test record of JDG-3827, @purity coverage of R7, the R1b gap counts): 74 + 3. Recounted 2026-11-08 at check 94
+# (the retired purity values, CR-859): 73 + 1. Recounted 2026-10-24 at checks 91-93
 # (old rule-07 numbers, rule 07 against its master, the lockfile and OSS;
 # JDG-3251..3253): 70 + 3. Recounted 2026-10-24 at check 90
 # (data elements, JDG-3226): 69 + 1 -- 89 is held by another branch. Recounted 2026-10-22 at checks 87-88
@@ -230,7 +239,7 @@
 #          them would make the check green by construction
 #   57     check-decision-tables.py : a decision table with a gap or an
 #          overlap once 「—」 and 「（問わない）」 are expanded. The rule is the
-#          MUST at the end of section 1.9. ⛔ The condition columns and each
+#          MUST at the end of section 1.12. ⛔ The condition columns and each
 #          column's DOMAIN live in the script, with the source of each domain
 #          in a comment beside it, and a cell holding a value outside its
 #          declared domain is itself a failure -- that is what stops the
@@ -306,7 +315,7 @@
 #          keep the old numbers as history and are excluded BY NAME, with
 #          their reasons printed on every run
 #   64     check-purity-honesty.py (+ purity-calls.mjs) : a function tagged
-#          `@purity pure` / `semi-pure-a` that calls a `semi-pure-b` /
+#          `@purity pure` / `semi-pure-immutable` that calls a `semi-pure-mutable` /
 #          `non-pure` function, touches `document` / `window` / `Date.now` /
 #          `Math.random`, or awaits (CR-573 section 5). The tag is what
 #          excuses it from a unit test (rule 04 table UO, UO-1), so a lying
@@ -358,9 +367,9 @@
 #   75     check-guide-grs-json.py : the hand-written guide
 #          docs/guides/schedule-to-grs-json/ still yields a document the
 #          GRS JSON schema accepts -- grs-skeleton.json and each prompt's
-#          worked example validate, and a prompt names no TaskVisual /
-#          Project / TaskGroup key the schema lacks and leaves out no key
-#          TaskVisual / TaskGroup require. Nothing generates the guide, so
+#          worked example validate against the frozen beta schema (CR-851),
+#          and a prompt names no key the schema lacks and leaves out no key
+#          Task / Task.grs / TaskGroup require. Nothing generates the guide, so
 #          gen:check never saw it drift (DFC-1790). No baseline: 0
 #   76     check-grs-json-ledger.py : the format version is an RFC 3339 UTC
 #          instant, the change ledger docs/spec/_source/grs-json-changes.json
@@ -401,7 +410,7 @@
 #          section 7 -- names, globs, words and order. JDG-2419. Baseline 0
 #   83     check-source-references.py : a reference between the JSON
 #          files of docs/spec/_source (a pointing field such as `column`,
-#          `rowId`, `valuesOf`, `entity`, or an id in any string, bare or
+#          `specTableRowId`, `valuesOf`, `entity`, or an id in any string, bare or
 #          in a code span) that resolves nowhere, a pointing field whose
 #          value is no id or lands in a family the field does not allow, a
 #          command column on an entity its command does not write, a
@@ -415,9 +424,11 @@
 #          key against its screen word -- and is not on the allow-list
 #          (source-names-allow.txt, reasons required; JDG-2691 seeds it), or
 #          a stale allow-list line. JDG-2692. Baseline 0
-#   85     tools/artifact_versions.mjs check : an input of grs-relay.mcpb or
-#          of the server-sync demo zip changed after the line holding its
-#          version (tools/artifact-versions.json) last moved. CR-820. Baseline 0
+#   85     tools/artifact_versions.mjs check : an input of the GRS HTML,
+#          grs-relay.mcpb or the server-sync demo zip changed after the line
+#          holding its version (tools/artifact-versions.json) last moved, or
+#          dist/index.html carries another build version than grsAppBuiltAt.
+#          CR-820, DFC-3737. Baseline 0
 #   86     tools/check_versions.mjs : package.json, package-lock.json or the
 #          README version lines do not name the newest release note, a release
 #          note is misnamed or lacks its pair, or the version rule is stated
@@ -451,6 +462,48 @@
 #          package.json declares, a locked package is not build-only, or src/
 #          imports a package (it would be bundled, and FR-069's empty attribution
 #          list would be false). R8 of 07. JDG-3253. Baseline 0
+#   94     check-retired-purity-values.py : a tracked file outside the named
+#          records holds one of the two purity values CR-859 retired. The
+#          tags are read by purity-calls.mjs only in the new spelling, so an
+#          old tag would hide its function from check 64. The records keep the
+#          old values as history (BGQA question 8 = a, JDG-3593) and are
+#          excluded BY NAME, printed on every run -- the check 63 form.
+#          Baseline 0
+#   95     tools/gate/test-record.mjs --check : a test record of JDG-3827
+#          under docs/development-records/test-records/ keeps its shape and
+#          holds no absolute path and no account name (the repository is
+#          public)
+#   96     check-purity-coverage.mjs : a function of src/ with no @purity
+#          tag, a tag value outside the four, or two tags on one function
+#          (R7 of the review standard). Ratchet: purity-coverage-baseline.txt
+#   97     check-trace-gaps.py : the four traceability gap counts of R1b
+#          over the StrictDoc chain and the traces rows. Ratchet:
+#          trace-gaps-baseline.txt
+#   98     check-screen-words-in-code.mjs : hand-written src/ reads the
+#          glossary, or spells a display-word label as a string literal
+#          (rule 03 section 1, JDG-3836). Ratchet:
+#          screen-words-in-code-baseline.txt
+#   102    tools/gqa_id_check.py : an owner GQA that still holds an open
+#          question carries BGQA<N> on line 1, N equal to the number in
+#          its file name (owner 2026-12-12)
+#   103    check-review-standards-upstream.py : A NOTICE, NEVER A FAILURE --
+#          rule 07's master in gr-sw-maker has a version other than the copy
+#          check 92 reads. Reads GitHub (5 s) or a gr-sw-maker checkout beside
+#          this repository; prints SKIP when neither answers
+#   104    check-role-only-names.py : a layer or component of table T-062, or
+#          a folder, file or type of src/, holds a role word (Manager,
+#          Service, Handler, Engine ...; rule 07 R2 Naming) and is not on
+#          role-only-names-roster.txt with its reason, or a roster line
+#          names what is gone. Roster 3 on e2f13ed7
+#   105    check-framework-pure-units.py : a Framework unit is marked pure
+#          (table T-075 or its head comment; rule 07 R2 CA and SoC, table
+#          T-060 LY-3) and is not on framework-pure-units-roster.txt, or a
+#          roster line names a unit no longer pure. Roster 4 on e2f13ed7,
+#          shrink only
+#   106    check-display-word-ids.py : a row of display-words.json whose word
+#          ID (its row ID, or the group name and its key) cannot be read, or
+#          two rows of one group with the same ID (rule 07 NDD word ID,
+#          BGQA87 question 3)
 #
 # Green does NOT prove the specification is sound: defects of meaning have
 # appeared while all of these were green. They stop broken references, not
@@ -507,6 +560,9 @@ section "41  the traps that are cheaper to catch before the edit"
 # ignore gates. ⚠️ With no arguments it reads what git reports as changed, so
 # on a clean tree it passes having examined nothing. That is correct: it is
 # the early guard, not the authority. check.sh below stays the authority.
+# ⭐ 2026-11-24 (study 82, B2): trap 1b catches an open-question mark
+# (`Provisional:` / `Unimplemented:` / `(provisional:` / `(undecided:`) that
+# names a PND id; the mark names an OPQ row (checks 25 and 55 hold it later).
 PYTHONIOENCODING=utf-8 python tools/precheck.py || failed
 
 echo ""
@@ -524,8 +580,19 @@ strictdoc export docs/spec --formats=json --output-dir "$SD" \
 }
 
 echo "-- 1. node counts"
-jq -c '[.DOCUMENTS[] | recurse(.NODES[]?) | ._NODE_TYPE]
-       | group_by(.) | map({(.[0]): length}) | add' "$J"
+# Why: a later part of a split document (tools/spec_files.py) is a DOCUMENT
+# of its own that repeats the SECTION headings it continues and holds the
+# marker line as a TEXT; those nodes are counted once, as in the whole file.
+jq -c --slurpfile sf docs/spec/_source/spec-files.json '
+  def chain: ., (.NODES[0]? // empty | chain);
+  def counts: group_by(.) | map({(.[0]): length}) | add;
+  ($sf[0].marker | split("{first}")[0]) as $marker
+  | ([.DOCUMENTS[] | recurse(.NODES[]?) | ._NODE_TYPE] | counts) as $all
+  | ([.DOCUMENTS[] | [chain] as $c
+      | ($c | map(._NODE_TYPE == "TEXT"
+                  and ((.STATEMENT // "") | startswith($marker))) | index(true)) as $k
+      | select($k != null) | $c[0:$k + 1][] | ._NODE_TYPE] | counts // {}) as $repeated
+  | $all | with_entries(.value -= ($repeated[.key] // 0))' "$J"
 
 echo "-- 2. parentless nodes (expect none)"
 out=$(jq -r '.DOCUMENTS[] | recurse(.NODES[]?)
@@ -538,7 +605,7 @@ echo "-- 3. ORIGIN vs Relations mismatch (expect none)"
 out=$(jq -r '.DOCUMENTS[] | recurse(.NODES[]?)
   | select(._NODE_TYPE=="FUNC_REQ" or ._NODE_TYPE=="NON_FUNC_REQ") | . as $n
   | [($n.ORIGIN // "") | scan("(?:UC|GL)-[0-9]+")] | unique as $o
-  | [($n.RELATIONS // [])[] | select(.TYPE=="Parent") | .VALUE] | unique as $r
+  | [($n.RELATIONS // [])[] | select(.TYPE=="Parent") | .VALUE | select(test("^(UC|GL)-"))] | unique as $r
   | (($o - $r) + ($r - $o)) as $m
   | select(($m|length)>0) | "ORIGIN-MISMATCH " + $n.UID' "$J")
 [ -n "$out" ] && { echo "$out"; failed; } || echo "   none"
@@ -598,6 +665,18 @@ PYTHONIOENCODING=utf-8 python tools/ledger_metrics.py --check || failed
 
 echo ""
 section "25  provisional marks match the pending-decision list"
+# ⭐ 2026-11-24 (study 82, B2): the open questions of the NDD review standard
+# (appendix A.3) are held too, as rule 06 sections 3 and 6 write them, while
+# B7 moves the open PND rows: a | OPQ-n | row of docs/spec has eight cells
+# with a class A-I in the seventh, every Provisional / Unimplemented comment
+# and every (provisional / undecided: OPQ-n) mark of the specification names
+# a row, every row is named by a mark, a D-I row carries no Provisional
+# (except a row moved from a D-H STOP, printed on every run), an A-C row no
+# Unimplemented, and a PND row moved to OPQ-n (its state cell) points at a
+# row and keeps no @provisional mark. MEASURED by breaking it with probe
+# files: a 2-cell row, a mark with no row, a spec mark with no row, rows with
+# no mark, a bad class, Unimplemented on A, Provisional on E each reported;
+# Provisional on an F row a PND row moved to was printed and passed.
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-pending-decisions.py || failed
 
 echo ""
@@ -805,8 +884,18 @@ section "55  src/ and tests/ comments hold to ruling 17 and JDG-62: ASCII, the a
 # `// STEP:` allowed, 3 per test) and for the tree density; no 10% cap yet.
 # Red when a number rises; lower the line in the commit that lowers it.
 # `--list [tests]` names the files, `--file <path>` the lines.
+# ⭐ 2026-11-24 (study 82, B2): the R3 kinds of the NDD review standard pass
+# beside the old forms while B6 renames the heads -- Why: / Spec: / Summary:
+# / Temporary: (with Until:) / Unimplemented: OPQ-n / Provisional: OPQ-n
+# (the OPQ row must exist in docs/spec) / Section: / Consistency: / Trap: /
+# Step:. `--new-only` prints what the old forms still leave (on 3027a1eff:
+# src 4985 lines in 179 files, tests 34614 lines in 750 files); it gates
+# nothing.
 # The self-test runs first: it breaks a test file held in memory on purpose
 # and is red unless every break goes red and the clean file stays green.
+# MEASURED 2026-11-24: 6 breaks -- one Japanese line, a 4th STEP, a STEP
+# outside a test, a Temporary with no Until:, a Provisional naming a missing
+# OPQ, a two-sentence Summary with no Temporary -- each go red.
 PYTHONIOENCODING=utf-8 python "$HERE/check-comment-rules.py" --self-test || failed
 PYTHONIOENCODING=utf-8 python "$HERE/check-comment-rules.py" || failed
 
@@ -951,7 +1040,7 @@ section "63  the SM- / EV- / TN- prefixes, followed by a number, are gone"
 PYTHONIOENCODING=utf-8 python "$HERE/check-sm-ev-tn-prefix-gone.py" "$REPO" || failed
 
 echo ""
-section "64  a function tagged pure / semi-pure-a does what its tag says"
+section "64  a function tagged pure / semi-pure-immutable does what its tag says"
 # ⛔ CR-573 section 5 (JDG-635 / JDG-636): table UO's row UO-1 excuses a pure
 # function from a unit test, so the tag has to be true. MEASURED 2026-09-26 on
 # the CR-573 working tree: 1392 tagged functions, 1 lies -- builtMerge
@@ -1081,9 +1170,10 @@ section "75  the schedule-to-grs-json guide still yields a document the schema a
 # hand-written for app users who only download files, so no generator and no
 # gen:check stands behind it. It does NOT read what the prose says about
 # values (color forms, ranges), nor whether ja and en agree; the in-app
-# prompt is gen:check's. --self-test feeds a skeleton without sourceFormat
-# and a prompt naming lineWeight and omitting editPermission, and is red unless
-# all three are reported and a clean pair reports none.
+# prompt is gen:check's. --self-test feeds a skeleton without
+# scheduleData.scheduleDataTimeZone and a prompt naming the alpha key
+# lineWeight and omitting grs, and is red unless all three are reported and a
+# clean pair reports none. (CR-851: the guide is on the beta shape.)
 PYTHONIOENCODING=utf-8 python "$HERE/check-guide-grs-json.py" --self-test || failed
 PYTHONIOENCODING=utf-8 python "$HERE/check-guide-grs-json.py" || failed
 
@@ -1266,9 +1356,182 @@ section "93  the lockfile pins package.json, and no installed package ships"
 # R8 "dependencies and OSS" of 07, the part checks 27 and 86 do not hold
 # (JDG-3253). MEASURED 2026-10-24: 119 locked packages, all build-only; 1132
 # import specifiers in 185 src files, none a package. Known vulnerabilities
-# are not looked at -- npm audit needs the network.
+# are not looked at here -- npm audit needs the network, so rule 10 (2.1,
+# step 2a) runs it by hand before each publish (BGQA87 question 5).
 PYTHONIOENCODING=utf-8 python "$HERE/check-dependencies-and-oss.py" --self-test || failed
 PYTHONIOENCODING=utf-8 python "$HERE/check-dependencies-and-oss.py" || failed
+
+echo ""
+section "94  the two retired purity values stay out of the living tree"
+# CR-859 renamed them to semi-pure-immutable / semi-pure-mutable with the
+# readers in the same change (BGQA3 question 23, JDG-3591). MEASURED
+# 2026-11-08 on the CR-859 working tree: 0 sites; before the rename the
+# same pattern found 758 lines in 163 files of the scanned area.
+# MEASURED by breaking it: one old tag put back into a src file reports 1.
+PYTHONIOENCODING=utf-8 python "$HERE/check-retired-purity-values.py" "$REPO" || failed
+
+echo ""
+section "95  every test record keeps its shape, with no absolute path and no account name"
+# JDG-3827: each GT-2 commits one summary (the sha, and per test file the
+# passed / failed / skipped counts) to docs/development-records/test-records/;
+# run-gate.mjs writes it through tools/gate/test-record.mjs, and the full tool
+# reports stay in the gitignored scratch/test-reports/. The repository is
+# public, so a record holding a drive letter, a home folder or this machine's
+# account name goes red. The self-test runs first, so a check that can no
+# longer go red goes red itself.
+# MEASURED by breaking it (--self-test, 2026-11-24): an absolute path in a
+# row, the account name in a row, and a file name that disagrees with the
+# title each report red; the clean record is green.
+node tools/gate/test-record.mjs --self-test >/dev/null || { echo "FAIL the self-test of test-record.mjs"; failed; }
+node tools/gate/test-record.mjs --check || failed
+# The same gate keeps a load log beside its reports (DFC-3863): load-recorder.mjs computes each
+# 30 s line, flags OneDrive.exe appearing midway and picks the lines around a red. Its self-test
+# (15 planted cases, no Windows counter read) runs here so the record and its load log stay true.
+node tools/gate/load-recorder.mjs --self-test >/dev/null || { echo "FAIL the self-test of load-recorder.mjs"; failed; }
+
+echo ""
+section "96  every function of src/ carries exactly one @purity tag of the four values"
+# R7 of the review standard: tag coverage of product code is 100%. Check 64
+# reads what a tag claims and check 94 the retired values; this one counts
+# the functions with no tag. A RATCHET of four terms (untagged-named,
+# untagged-anonymous, bad-value, two-tags) in purity-coverage-baseline.txt.
+# MEASURED 2026-11-24 on e90fc8c65: 86 named block-bodied functions untagged
+# in 31 files (study 82 counted the same 86), and 220 block-bodied anonymous
+# callbacks, held apart until team T answers T7 (whether R7's "anonymous
+# functions" exempts them). MEASURED by breaking it (--self-test): a bare
+# named function, a bare block-bodied callback, the value n/a and two tags on
+# one function each report 1 in their own term; a generated function reports 0.
+node "$HERE/check-purity-coverage.mjs" --self-test >/dev/null || { echo "FAIL the self-test of check-purity-coverage.mjs"; failed; }
+node "$HERE/check-purity-coverage.mjs" || failed
+
+echo ""
+section "97  the traceability gap counts of R1b do not grow"
+# R1b of the review standard asks four gap counts to be 0: a chain node with
+# no parent, an item above the requirements with no child, a leaf requirement
+# with no implementation or no test, and a node below the requirements with
+# no implementation or no test. Read over the StrictDoc export of sections
+# 1-4 (GOAL / USE_CASE / FUNC_REQ / NON_FUNC_REQ / SW_SPEC) and the rows of
+# any docs/spec table with a traces column; src/ builds an ID by a see or
+# Spec: comment, tests/ tests it by naming it anywhere. A RATCHET in
+# trace-gaps-baseline.txt. MEASURED 2026-11-24 on 9994f6d0c: 0, 0, 29, 8 --
+# the 29 and 8 fall as stage B8 links the implementation tables. Since stage
+# B13 (2026-11-28) it reads the verification method list (a table with a
+# verification method and a verifier column; leaf requirements only), the
+# MAY/SHOULD requirements the 1.10 Limitations section names, and leaves the
+# retired rows out. MEASURED by breaking it (--self-test): a requirement
+# whose parent is missing, a goal with no child, an unbuilt leaf and an
+# unbuilt implementation specification each land in their term.
+PYTHONIOENCODING=utf-8 python "$HERE/check-trace-gaps.py" --self-test >/dev/null || { echo "FAIL the self-test of check-trace-gaps.py"; failed; }
+PYTHONIOENCODING=utf-8 python "$HERE/check-trace-gaps.py" || failed
+
+echo ""
+section "98  src/ looks a screen word up by its row ID, never by a glossary key or by the word"
+# Rule 03 section 1 (JDG-3836, JDG-3837): renaming a screen word is a data
+# change only. Hand-written src/ may not read glossary.json (its key changes
+# on every rename), and may not spell a label of display-words.json as a
+# string literal. A bare literal equal to a glossary key is not counted: 1563
+# of them in src/ are field names and identifiers. Labels shaped like an
+# identifier (the settings rows) or holding no letter (+) are not words.
+# Literals an outside standard or platform names (MSPDI elements, DOM key
+# names) are exempt BY NAME in screen-words-in-code-exempt.txt, printed on
+# every run; an exemption matching nothing is red. MEASURED 2026-11-25:
+# glossary-lookup 0, word-literal 7 ("Resource List" x5, "Command Palette"
+# x2), held as a ratchet in screen-words-in-code-baseline.txt. MEASURED by
+# breaking it (--self-test): an English label, a Japanese label written as an
+# escape, and a glossary import with an index each go red; an
+# identifier-shaped label, "+" and a generated region stay green.
+node "$HERE/check-screen-words-in-code.mjs" --self-test >/dev/null || { echo "FAIL the self-test of check-screen-words-in-code.mjs"; failed; }
+node "$HERE/check-screen-words-in-code.mjs" || failed
+
+echo ""
+section "99  the part files of a split document join back into that document"
+# Plan B9 split 01-04-requirements.md and 05-07-design.md into part files;
+# docs/spec/_source/spec-files.json names the parts and where each is cut.
+# Every reader asks for a whole document by its old name and gets the part
+# bodies joined (tools/spec_files.py), so a part whose StrictDoc header,
+# repeated headings or marker line was edited by hand, or a part that went
+# missing, would hand every check above a document that is not the one the
+# manifest implies. MEASURED 2026-11-27: 2 documents, 21 part files, 0
+# problems. MEASURED by breaking it, in a scratch copy: a part's UID line
+# changed, and a part file removed, each go red naming the file.
+PYTHONIOENCODING=utf-8 python tools/spec_files.py --check || failed
+
+echo ""
+section "100 no hand-written src file grows past 1,000 lines"
+# JDG-695 (owner, 2026-09-26): a hand-written src file over 1,000 lines MUST
+# be split, and a check stops any file from crossing 1,000 again. CR-578 took
+# frame-loop.ts from 4,495 hand lines to 769; the 18 files still over the
+# limit are held at their count in file-size-baseline.txt (a ratchet like
+# checks 60 and 96: growth or a new crossing is red, a shrink asks for the
+# line to be lowered). Generated regions are left out. MEASURED 2026-12-03:
+# 219 tracked src files, 18 over the limit.
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-file-size.py --self-test || failed
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-file-size.py || failed
+
+echo ""
+section "101 each inline script and style of a shipped page matches its Content-Security-Policy hash"
+# GT-2 #48: a letter changed in docs/about/index.html's language table left the
+# script's sha256 out of the policy, the browser blocked the script, and
+# ?lang=en stayed Japanese. Reads the tracked docs/ and dist/ pages with a
+# policy meta tag; names the page, the element, its line and the right hash.
+# After editing a page's script or style, `check-csp-hashes.py --fix` re-hashes.
+# MEASURED 2026-12-06: 4 pages with a policy, 0 problems. MEASURED by breaking
+# it: one space added inside docs/about/index.html's first <script> went red
+# naming the page, line 10 and the new hash; --fix returned it to green.
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-csp-hashes.py --self-test || failed
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-csp-hashes.py || failed
+
+echo ""
+section "102 an owner GQA with an open question carries its BGQA<N> ID on line 1"
+# Owner 2026-12-12: a GQA sent without its ID cannot be named in the reply
+# (BGQA<N>U). While a question other than the free notes stays open, line 1
+# must read BGQA<N>, N equal to the number in goodrelax-qa-b<N>-*.md; a
+# placeholder such as BGQAxx and two files with one number are red too.
+# Reads the files in the working tree. MEASURED 2026-12-12: 27 tracked GQAs
+# in owner-qa/ (git ls-files docs/development-records/owner-qa | grep -c
+# "goodrelax-qa-.*[.]md"), 0 findings. MEASURED by breaking it (--self-test): a missing ID,
+# a wrong number, an open heading and a placeholder go red; an answered sheet
+# and open free notes stay green.
+PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --self-test || failed
+PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --all || failed
+
+echo ""
+section "103 rule 07's master in gr-sw-maker has no version newer than the copy of check 92"
+# A NOTICE, NEVER A FAILURE: the master is in another repository, and a cloud
+# thread, CI or an offline PC may not reach it. Prints OK, NOTICE or SKIP and
+# exits 0 (the run itself never passes --strict). GRS_NO_NETWORK=1 leaves the
+# network out. Found by hand 2026-12-25 (audit table 1.3, row 1): the copy sat at
+# 20261123T131438Z for eleven days after 20261213T150146Z was published.
+PYTHONIOENCODING=utf-8 python "$HERE/check-review-standards-upstream.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-review-standards-upstream.py" || failed
+
+echo ""
+section "104 no layer, component, folder, file or type is named by a role word alone"
+# Rule 07 R2 Naming, the table by layer (audit N-4, 2026-12-25). MEASURED
+# 2026-12-26 on e2f13ed7: 3 names hold a role word -- the layer layoutEngine,
+# its folder layout-engine and the type TextEntrySurfaceHandlers -- all held
+# on role-only-names-roster.txt with a reason.
+PYTHONIOENCODING=utf-8 python "$HERE/check-role-only-names.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-role-only-names.py" || failed
+
+echo ""
+section "105 no Framework unit is marked pure"
+# Rule 07 R2 CA and SoC, table T-060 LY-3 and LY-5, ADR-001 (audit A-2, A-3,
+# A-4, A-6, 2026-12-25). MEASURED 2026-12-26 on e2f13ed7: 4 Framework units
+# marked pure (UF-243, UF-225, UF-226, UF-245), all on
+# framework-pure-units-roster.txt; 570 top-level pure functions in
+# src/framework, printed and not held.
+PYTHONIOENCODING=utf-8 python "$HERE/check-framework-pure-units.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-framework-pure-units.py" || failed
+
+echo ""
+section "106 every screen word has one word ID, and no two words of a group share one"
+# Rule 07 NDD "word ID" (MUST). The owner ruled (BGQA87 question 3 = a,
+# 2026-12-26) that a row without a row ID is named by its group and its key
+# ("delayFixes.suggestedDate"). MEASURED 2026-12-26: 893 words in 65 groups,
+# 629 by row ID and 264 by group and key, no shared ID.
+PYTHONIOENCODING=utf-8 python "$HERE/check-display-word-ids.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-display-word-ids.py" || failed
 
 echo ""
 section "NOT COVERED  what this run did not look at"
@@ -1293,8 +1556,11 @@ echo "     python .claude/skills/spec-graph-check/list-asserted-claims.py"
 echo ""
 echo "   Check 92 compares rule 07 with a COPY of its gr-sw-maker master, so a"
 echo "   change to the master is not seen until somebody refreshes the copy"
-echo "   (09-tools.md, check 92 row). Check 93 does not ask whether a locked"
-echo "   package has a known vulnerability: npm audit needs the network."
+echo "   (09-tools.md, check 92 row). Check 103 only tells that the master moved,"
+echo "   and says SKIP when it cannot reach the master. Check 105 does not see a"
+echo "   rule inside a non-pure Framework unit. Check 93 does not ask whether a locked"
+echo "   package has a known vulnerability: npm audit needs the network, so it"
+echo "   is run by hand before each publish (10-versions.md, 2.1, step 2a)."
 
 # ⛔ A WARNING, NEVER A FAILURE -- `fail` is untouched on purpose. The tree
 # below appears because somebody OPENED the specification, and a gate that goes

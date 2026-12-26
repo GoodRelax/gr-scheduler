@@ -1,6 +1,6 @@
 // CR-764 spec-only contract over the shell: a press on a diagnosis marker opens the report at its row, and IC-107 with the report closed runs the diagnosis again.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,43 +16,43 @@ import { windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
 const RW_19_STEPS_IN_ORDER =
-  '遅延診断レポートの窓が開いているあいだ（最小化（`IC-129`）を含む —— `RW-1`）、日程表で `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いた進捗マーカー（表 T-266 の `GA-18`）を押して離したとき、そのタスクの行に下の ④ のいまの行の印が付いていなければ、状態を巡らせず（表 T-270 の `PE-8`・`PE-10` の例外）、次をこの順に行うこと（MUST）'
-const RW_19_FIRST = '① 最小化していれば戻し（`IC-129`）、手前に出す'
-const RW_19_SECOND = '② 診断結果の表（`RW-11` の `IC-154`）を出していなければ出す'
+  '遅延診断レポートの窓が開いている間（最小化（`IC-129`）を含む —— `RW-1`）、いまの行の印（④）が付いていない行のタスクの、`Task Group Lanes` で `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離したとき、`GRS` は、次をこの順に行うこと'
+const RW_19_FIRST = '① 最小化しているときは戻し（`IC-129`）、手前に出す'
+const RW_19_SECOND = '② 診断結果の表（`RW-11` の `IC-154`）を出していないときは出す'
 const RW_19_FOURTH = '④ 行を表の中に送り、`RW-14` と同じいまの行の印を付ける。'
-const RW_19_DG_4_CYCLES = '⭐ `DG-4`（`!`）と、どの状態でもないマーカーは今どおり巡る'
-const RW_19_PULL = '⚠️ 引く操作（`PE-8` の「引く」の欄）は変えない。'
-const RW_19_ONE_MARK = '⚠️ いまの行の印は表に 1 つで、次に別のタスクのマーカーで ① 〜 ④ を行うまで残る —— 巡らせる押下は印を動かさない。'
-const RW_19_MARK_GONE = '診断を作り直してその行が無くなれば消える。'
-const RW_19_FIXES_STILL = '⚠️ 修正案の表とそのいまの行（`RW-14`）は動かさない（利用者が定めた）。'
-const RW_19_SELECTED = '⚠️ 押したタスクは今どおり選ぶ（`FR-107`）。'
-const RW_19_VIEW_STILL = '日程表の見る位置は動かさない'
-const RW_1_REOPENED = '窓だけを閉じたあとは、日程表のマーカーを押しても開かない（`RW-19`）—— 開き直すのは下の `IC-107` であり、開くのは閉じたときの位置と大きさである。'
-const RW_1_IC_107 = '`IC-107` を押せば診断をやり直して開く（`FR-130`）'
+const RW_19_DG_4_CYCLES = '`GRS` は、`DG-4`（`!`）と、どの状態でもないマーカーを、今どおり巡らせること。'
+const RW_19_PULL = '`GRS` は、引く操作（`PE-8` の「引く」の欄）を変えないこと。'
+const RW_19_ONE_MARK = '`GRS` は、いまの行の印を、次に別のタスクのマーカーで ① 〜 ④ を行うまで残すこと。'
+const RW_19_MARK_GONE = '`GRS` が診断を作り直して印の付いた行が無くなったとき、`GRS` は、いまの行の印を消すこと。'
+const RW_19_FIXES_STILL = '`GRS` は、`RW-19` の押下で、修正案の表と修正案の表のいまの行（`RW-14`）を動かさないこと。'
+const RW_19_SELECTED = '`GRS` は、押したタスクを今どおり選ぶこと（`FR-107`）。'
+const RW_19_VIEW_STILL = '`GRS` は、`RW-19` の押下で `Schedule Canvas` の見る位置を動かさないこと。'
+const RW_1_REOPENED = '窓だけを閉じている間、`Task Group Lanes` のマーカーを押したとき、`GRS` は、窓を開かないこと（`RW-19`）。'
+const RW_1_IC_107 = '窓だけを閉じている間、`IC-107` を押したとき、`GRS` は、診断をやり直して窓を開くこと（`FR-130`）。'
 const PE_8_EXCEPTION =
-  '⚠️ 遅延診断レポートの窓が開いているあいだ、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いたマーカーは、そのタスクの行にいまの行の印が付いていなければ巡らせない —— `FR-134` の 表 T-346 の `RW-19` に従う'
-const PE_10_EXCEPTION = '⚠️ 遅延診断レポートの窓が開いているあいだの例外は `PE-8` と同じ（`RW-19`）'
-// WHY: CR-781 rewrote this sentence of FR-130: an open window (minimized included) is closed alone like IC-52, and the marks stay.
+  '遅延診断レポートの窓が開いている間、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いたマーカーを押したとき、`GRS` は、マーカーのタスクの行にいまの行の印が付いていなければ巡らせないこと（`FR-134` の 表 T-346 の `RW-19` に従う）。'
+const PE_10_EXCEPTION = '遅延診断レポートの窓が開いている間、`GRS` は、`PE-10` にも `PE-8` と同じ例外を当てること（`RW-19`）。'
+// Why: CR-781 rewrote this sentence of FR-130: an open window (minimized included) is closed alone like IC-52, and the marks stay.
 const FR_130_THE_SAME_ENTRY =
-  '診断を出しているあいだに同じ入口を押したら、遅延診断レポートの窓（`FR-134` の 表 T-346 の `RW-1`）が開いていれば（最小化を含む）、窓の `IC-52` と同じく窓だけを閉じ、窓だけを閉じていれば（`IC-52`）いまの文書で診断をやり直し、その結果をマーカーと一覧に出して窓を開くこと（MUST）'
+  '診断を出していて、遅延診断レポートの窓（`FR-134` の 表 T-346 の `RW-1`）が開いている間（最小化を含む）、`IC-107` を押したとき、`GRS` は、窓の `IC-52` と同じく窓だけを閉じること。'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 type Words = { readonly ja: string; readonly en: string }
-type IconWords = { readonly rowId: string; readonly hint?: Words }
-const SPEC_WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as { readonly icons: readonly IconWords[] }
+type IconWords = { readonly specTableRowId: string; readonly hint?: Words }
+const SPEC_WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as { readonly icons: readonly IconWords[] }
 const SHIPPED_WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json'), 'utf8'),
 ) as { readonly icons: readonly IconWords[] }
 
 const cellOf = (table: string, id: string, heading: string): string =>
   unbroken(specTable(table).rows.find((one) => one.id === id)?.by[heading] ?? '')
 
-// see T-315
-// WHY: SELF depends on itself (DG-1), LATE is not started after its start (DG-2), PARENT is its ancestor (DG-3),
-// WHY: WAITING waits on the late SLOW (DG-4) and PLAIN has no state; the premise case checks each.
-// WHY: BEHIND follows AHEAD; begun first, it makes AHEAD a predecessor still open (VO-3, DG-1) until undone.
-// WHY: SELF starts before the status date and AHEAD is begun; a task not begun that starts after it is never drawn with DG-1 or DG-2 (FR-133).
+// Spec: T-315
+// Why: SELF depends on itself (DG-1), LATE is not started after its start (DG-2), PARENT is its ancestor (DG-3),
+// Why: WAITING waits on the late SLOW (DG-4) and PLAIN has no state; the premise case checks each.
+// Why: BEHIND follows AHEAD; begun first, it makes AHEAD a predecessor still open (VO-3, DG-1) until undone.
+// Why: SELF starts before the status date and AHEAD is begun; a task not begun that starts after it is never drawn with DG-1 or DG-2 (FR-133).
 const SELF = 40
 const PARENT = 20
 const LATE = 21
@@ -69,7 +69,7 @@ const span = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   ...extra,
 })
 
-// WHY: the canvas starts before April, so every marker stands on the chart and clear of the report window below it.
+// Why: the canvas starts before April, so every marker stands on the chart and clear of the report window below it.
 function seeded(): Document {
   const made = documentOf(
     [
@@ -84,7 +84,13 @@ function seeded(): Document {
     ],
     { statusDate: '2027-04-21T00:00:00' },
   )
-  return { ...made, documentSettings: { ...made.documentSettings, scrollDate: '2027-03-29T00:00:00' } } as Document
+  const place = made.documentSettings?.scrollPosition
+  const top =
+    place?.type === 'fixed'
+      ? { topEdgeTaskGroupId: place.topEdgeTaskGroupId, topEdgeTaskGroupOffsetPercent: place.topEdgeTaskGroupOffsetPercent }
+      : { topEdgeTaskGroupId: made.scheduleData.taskGroups?.[0]?.id ?? '', topEdgeTaskGroupOffsetPercent: 0 }
+  const scrollPosition = { type: 'fixed', leftEdgeDay: '2027-03-29', leftEdgeDayOffsetPercent: 0, ...top } as const
+  return { ...made, documentSettings: { ...made.documentSettings, scrollPosition } } as Document
 }
 
 const staged = async (): Promise<WindowStage> => windowStage(seeded())
@@ -128,7 +134,7 @@ async function drag(stage: WindowStage, from: readonly [number, number], to: rea
 }
 
 const taskOf = (stage: WindowStage, uid: number): Task => {
-  const found = stage.loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (stage.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`Task ${String(uid)} left the document`)
   return found
 }
@@ -160,14 +166,18 @@ const selectedUids = (stage: WindowStage): readonly number[] =>
 const searchPanelOf = (stage: WindowStage): unknown =>
   (stage.last() as unknown as ScreenView & { searchPanel?: unknown }).searchPanel ?? null
 
+// Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the line in the fixed-column pane stands for the row.
 const rowsIn = (container: FakeElement): FakeElement[] => {
   const head = new Set(selfAndDescendants(container).filter((one) => one.tagName === 'THEAD').flatMap((one) => selfAndDescendants(one)))
-  return selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one))
+  const fixed = new Set(selfAndDescendants(container).filter((one) => one.getAttribute('data-table-pane') === 'fixedRows').flatMap((one) => selfAndDescendants(one)))
+  return selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one) && fixed.has(one))
 }
-// see RW-11
+// Why: the mark is drawn on the cells (IMPS-2060); the first cell of the fixed pane carries its top, bottom and left.
+const markOf = (line: FakeElement | undefined): string => /box-shadow:[^;]*;/.exec((line?.children[0] as FakeElement | undefined)?.getAttribute('style') ?? '')?.[0] ?? ''
+// Spec: RW-11
 const chosenTab = (stage: WindowStage): string | null =>
   ((needReport(stage) as unknown as { tabEntries?: readonly { icon: string; isChosen: boolean }[] }).tabEntries ?? []).find((one) => one.isChosen)?.icon ?? null
-// see RW-14
+// Spec: RW-14
 const counterOf = (stage: WindowStage): string => JSON.stringify((needReport(stage) as unknown as { walkCounter?: unknown }).walkCounter ?? null)
 
 describe('CR-764 -- the clauses this file is driven by', () => {
@@ -175,12 +185,14 @@ describe('CR-764 -- the clauses this file is driven by', () => {
     const rw19 = cellOf('T-346', 'RW-19', '定め')
     for (const clause of [
       RW_19_STEPS_IN_ORDER,
+      '`RW-19` の ① 〜 ④ を行うとき、`GRS` は、状態を巡らせないこと（表 T-270 の `PE-8`・`PE-10` の例外）。',
       RW_19_FIRST,
       RW_19_SECOND,
       RW_19_FOURTH,
       RW_19_DG_4_CYCLES,
       RW_19_PULL,
       RW_19_ONE_MARK,
+      '`GRS` は、巡らせる押下でいまの行の印を動かさないこと。',
       RW_19_MARK_GONE,
       RW_19_FIXES_STILL,
       RW_19_SELECTED,
@@ -241,10 +253,10 @@ describe(`RW-19 / PE-8 / PE-10 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     const stage = await diagnosed()
     await stage.press('IC-155')
     await stage.press('IC-160')
-    const fixLine = rowsIn(stage.window()!).find((one) => (one.getAttribute('style') ?? '') !== '')
+    const fixLine = rowsIn(stage.window()!).find((one) => markOf(one) !== '')
     expect(fixLine, 'premise: RW-14 marks a current row of the fix table').toBeDefined()
     await pressMarker(stage, LATE)
-    const marked = rowsIn(stage.window()!).filter((one) => (one.getAttribute('style') ?? '') === (fixLine?.getAttribute('style') ?? ''))
+    const marked = rowsIn(stage.window()!).filter((one) => markOf(one) === markOf(fixLine))
     expect(marked, 'exactly one row of the diagnosis table carries that mark').toHaveLength(1)
     expect(marked[0]?.textContent ?? '').toContain('Late child')
   })
@@ -303,7 +315,7 @@ describe(`RW-19 / PE-8 / PE-10 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     expect(currentUids(stage)).toEqual([LATE])
   })
 
-  // WHY: CR-797 -- the diagnosis is made again only on IC-168 and IC-107 (FR-130), so a row leaves the table, and its mark goes with it, only then.
+  // Spec: IC-168, IC-107, FR-130
   it(`${RW_19_MARK_GONE} -- the rebuild is IC-168`, async () => {
     const stage = await diagnosed()
     expect(reportUids(stage), 'premise: AHEAD has no row').not.toContain(AHEAD)
@@ -360,8 +372,8 @@ describe(`RW-19 ① -- ${RW_19_FIRST}`, () => {
   it('a window behind another is brought to the front', async () => {
     const stage = await diagnosed()
     await stage.press('IC-117')
-    expect(searchPanelOf(stage), 'premise: the Search Panel is open').not.toBeNull()
-    expect(needReport(stage).isInFront, 'premise: the Search Panel opened later stands in front').toBe(false)
+    expect(searchPanelOf(stage), 'premise: the Search Window is open').not.toBeNull()
+    expect(needReport(stage).isInFront, 'premise: the Search Window opened later stands in front').toBe(false)
     await pressMarker(stage, PARENT)
     expect(needReport(stage).isInFront).toBe(true)
   })
@@ -419,11 +431,11 @@ describe(`FR-130 -- ${FR_130_THE_SAME_ENTRY}`, () => {
   })
 
   it('the IC-107 hint says the same in both languages, and the shipped dictionary carries it', () => {
-    const spec = SPEC_WORDS.icons.find((one) => one.rowId === 'IC-107')?.hint
-    const shipped = SHIPPED_WORDS.icons.find((one) => one.rowId === 'IC-107')?.hint
-    // WHY: CR-781 reworded the hint of IC-107 (display-words.json): an open report is closed alone.
+    const spec = SPEC_WORDS.icons.find((one) => one.specTableRowId === 'IC-107')?.hint
+    const shipped = SHIPPED_WORDS.icons.find((one) => one.specTableRowId === 'IC-107')?.hint
+    // Why: CR-781 reworded the hint of IC-107 (display-words.json): an open report is closed alone.
     expect(spec?.ja).toBe('遅延診断を行う。レポートを閉じていれば診断をやり直して開き、開いていればレポートだけを閉じる')
-    expect(spec?.en).toBe('Run the Delay Diagnostics; runs them again and opens the report if it is closed, or closes only the report while it is open')
+    expect(spec?.en).toBe('Run the Delay Diagnosis; while the report is closed, runs the diagnosis again and opens the report, and while the report is open, closes only the report')
     expect(shipped).toEqual(spec)
   })
 })

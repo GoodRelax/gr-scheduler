@@ -18,8 +18,9 @@ a machine's name without `StateMachine`, in PascalCase (JDG-286, R4.4):
                             a carried value is a field typed through the
                             hand-written <Stem>StateCarried
   <Stem>                    the root: its carried values and one field per
-                            machine, named <noun>State (armModeStateMachine
-                            -> armModeState)
+                            machine, named current<Noun>State
+                            (armModeStateMachine -> currentArmModeState: the
+                            state the machine is in now, rule 07 R4)
   <Stem>Event               one member per event (`type` = the event key),
                             carried values typed through <Stem>EventCarried
   <Stem>EffectName          every effect name the tables use (`never` when
@@ -36,7 +37,13 @@ a machine's name without `StateMachine`, in PascalCase (JDG-286, R4.4):
                             one cell (state x event); printed only with it
   <STEM>_INITIAL_CHILDREN   the kind entered below a composite state (not
                             printed for a region that nests no composite)
-  <STEM>_INITIAL_AXES       the initial value of every machine
+  <machine name>            one const per machine under the manuscript's own
+                            name (armModeStateMachine): the machine's
+                            definition in code, holding its initial state
+                            (rule 07 R4: the JSON `name` is the code
+                            definition's name)
+  <STEM>_INITIAL_AXES       the initial value of every machine, read off those
+                            consts
   <STEM>_TRANSITIONS        printed only for a unit TRANSITIONS_READ names
                             (JDG-139, below);
                             every branch of the region's tables (table T-280
@@ -238,7 +245,7 @@ class Printer(object):
         return '{ %s }' % ', '.join(fields)
 
     def initial_children(self):
-        # WHY: a region whose states nest no composite (`notices`) would get an
+        # Why: a region whose states nest no composite (`notices`) would get an
         # empty table nobody reads, and noUnusedLocals refuses an unread constant.
         # A composite with no initial child (`armed`, entered only by naming a
         # child) has no initial value to print.
@@ -256,9 +263,12 @@ class Printer(object):
         return lines + ['}', '']
 
     def initial_axes(self):
-        lines = ['const %s_INITIAL_AXES: %sAxes = {' % (self.upper, self.stem)]
-        lines += ['  %s: %s,' % (m.holder(), self.initial_of(m, None))
-                  for m in self.region.machines]
+        lines = []
+        for m in self.region.machines:
+            lines += ['const %s: { readonly initial: %s } = {' % (m.name, self.union_name(m, None)),
+                      '  initial: %s,' % self.initial_of(m, None), '}', '']
+        lines += ['const %s_INITIAL_AXES: %sAxes = {' % (self.upper, self.stem)]
+        lines += ['  %s: %s.initial,' % (m.holder(), m.name) for m in self.region.machines]
         return lines + ['}', '']
 
     # --- events, effects, transitions -----------------------------------------
@@ -284,7 +294,7 @@ class Printer(object):
                     yield machine.state_id(key), event, branch, machine.state_id(branch['to'])
 
     def effect_names(self):
-        # WHY: entry and exit effects (SD-1) are named where the cells that run them stand.
+        # Why: entry and exit effects (SD-1) are named where the cells that run them stand.
         names = []
         for effect in self.region.effect_order():
             if effect not in names:
@@ -350,7 +360,7 @@ class Printer(object):
                  '// Rebuild: npm run gen (tools/generate_state_machine_types.py).',
                  '']
         lines += self.keys()
-        # WHY: SD-5 -- a documentData region's state type is an erd.json
+        # Why: SD-5 -- a documentData region's state type is an erd.json
         # column, and it has no unsaved root to hold or initialize.
         saved = self.region.holds_document_data
         if not saved:

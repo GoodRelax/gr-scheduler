@@ -1,6 +1,6 @@
 // DFC-587: the entrances the surface draws on the title rows of the help and the Properties Panel.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,8 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task, TaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   emptySelection,
   selectionWith,
@@ -62,15 +63,17 @@ const HELP_SURFACE = bare(onlyRowOf(LEGEND_ROW)[H_SURFACE] ?? '')
 const PANEL_SURFACE = 'Properties Panel'
 const PANEL_TASK_GROUPS = taskGroupsPlacedOn(PANEL_SURFACE)
 
-const THEME_HUE = Number(bare(specTable('T-216').rows.find((row) => row.id === 'S-73')?.by[H_DEFAULT] ?? ''))
+// Why: S-73 holds the name of the theme hue (table T-202); the readings carry the angle GRS gives that name.
+const THEME_HUE_NAME = bare(specTable('T-202').rows.find((row) => row.id === 'S-73')?.by[H_DEFAULT] ?? '').replace(/'/g, '')
+const THEME_HUE = themeHueDegreesOf({ themeHue: THEME_HUE_NAME as NonNullable<DocumentSettings['themeHue']> })
 const THEME: ScreenTheme = { preference: 'light', hue: THEME_HUE }
 
 const WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
-) as { readonly icons: readonly { readonly rowId: string; readonly label: Record<DisplayLanguage, string> }[] }
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+) as { readonly icons: readonly { readonly specTableRowId: string; readonly label: Record<DisplayLanguage, string> }[] }
 
 const legendWord = (language: DisplayLanguage): string =>
-  WORDS.icons.find((one) => one.rowId === LEGEND_ROW)?.label[language] ?? ''
+  WORDS.icons.find((one) => one.specTableRowId === LEGEND_ROW)?.label[language] ?? ''
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
@@ -103,7 +106,7 @@ const helpShown = (language: DisplayLanguage, window: HelpWindow): ScreenSession
       ...emptyScreenSession.screen,
       screenLanguage: language,
       helpLanguage: language,
-      helpDisplayState: { kind: 'shown', child: { kind: window } },
+      currentHelpDisplayState: { kind: 'shown', child: { kind: window } },
     },
   }) as unknown as ScreenSession
 
@@ -111,7 +114,7 @@ const rootShowing = (showing: 'selection' | 'documentSettings'): ScreenSession =
   ...emptyScreenSession,
   screen: {
     ...emptyScreenSession.screen,
-    propertiesPanelContentState:
+    currentPropertiesPanelContentState:
       showing === 'selection'
         ? { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } }
         : { kind: 'documentSettingsDisplayed' },
@@ -120,39 +123,23 @@ const rootShowing = (showing: 'selection' | 'documentSettings'): ScreenSession =
 
 const THE_TASK = 1
 
+const THE_TASK_GROUP = '58700000-0000-4000-8000-000000000001'
+
 const ONE_TASK = {
-  project: {
-    id: null, name: null, title: null, subject: null, category: null, company: null,
-    manager: null, author: null, creationDate: null, revision: null,
-    startDate: null, statusDate: null, minutesPerDay: null, minutesPerWeek: null,
-    daysPerMonth: null, weekStartDay: null, calendarUid: null, themeHue: THEME_HUE,
-    uidHighWaterMark: THE_TASK, importSequence: 0, carry: {}, carryElements: [],
-  },
-  calendars: [],
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: THE_TASK,
+  project: {},
   tasks: [
     {
-      uid: THE_TASK, parentTaskUid: null, wbsOrder: null, name: 'a task', start: null, finish: null,
-      milestone: null, deadline: null, notes: null, calendarUid: null, actualStart: null,
-      actualDuration: null, actualFinish: null, resume: null, resumeValid: null,
-      percentComplete: null, fadeInDays: null, fadeOutDays: null, dependencies: [],
-      carry: {}, carryElements: [],
-    } as unknown as Task,
+      uid: THE_TASK,
+      name: 'a task',
+      start: '2026-04-06T08:00:00',
+      finish: '2026-04-10T17:00:00',
+      grs: { style: blankTaskStyle(false), taskGroupId: THE_TASK_GROUP },
+    } as Task,
   ],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [
-    {
-      taskUid: THE_TASK, shapeKind: null,
-      milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null,
-    } as unknown as TaskVisual,
-  ],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [{ id: THE_TASK_GROUP, name: 'a task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+} as ScheduleData
 
 const nested = (flat: Readonly<Record<string, unknown>>): DocumentSettings => {
   const out: Record<string, unknown> = {}
@@ -174,7 +161,7 @@ const HOLDING_THE_TASK: Selection = selectionWith(emptySelection(), { kind: 'tas
 
 const EMPTY_VIEW: ScreenView = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null, openedFileName: null, fileSavedAt: null, fileSavedByteLength: null,
     fileNeverSavedText: '', commands: [], language: 'ja',
@@ -234,7 +221,7 @@ function drawnPanel(showing: 'selection' | 'documentSettings'): FakeElement {
 
 describe('DFC-587 premises read from the manuscript', () => {
   it('T-109 places the legend on the help and at least the close entrance on the panel', () => {
-    expect(HELP_SURFACE).toBe('Help Modal')
+    expect(HELP_SURFACE).toBe('Help Window')
     for (const row of [CLOSE_ROW, HELP_LANGUAGE_ROW, MINIMIZE_ROW, MAXIMIZE_ROW, RESTORE_ROW]) {
       expect(taskGroupsPlacedOn(HELP_SURFACE), row).toContain(row)
     }
@@ -275,7 +262,7 @@ describe('DFC-587 help title row: the entrances drawn on it', () => {
   })
 })
 
-// WHY: IC-123 .. IC-126 head the open assignee list (AS-5, CR-788), IC-139 the settings face only (FR-153);
+// Why: IC-123 .. IC-126 head the open assignee list (AS-5, CR-788), IC-139 the settings face only (FR-153);
 // IC-162 is a word entrance in its own field there (FO-16, DFC-2517), no icon on either face.
 const NOT_ON_THE_FACE: Readonly<Record<'selection' | 'documentSettings', readonly string[]>> = {
   selection: ['IC-123', 'IC-124', 'IC-125', 'IC-126', 'IC-139', 'IC-162'],
@@ -296,6 +283,7 @@ describe('DFC-587 Properties Panel: the entrances drawn on it', () => {
     }
   })
 
+  // Spec: IMPS-1120
   it('FR-029 (MUST NOT): 同じ機能の入口を画面上の 2 か所に置いてはならない（MUST NOT）', () => {
     for (const showing of ['selection', 'documentSettings'] as const) {
       const panel = drawnPanel(showing)

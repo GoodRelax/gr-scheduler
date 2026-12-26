@@ -1,6 +1,6 @@
 // CR-408: the property panel boundary is held by GR-22 and counts from the drawn width; text fields wrap inside the panel.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -15,6 +15,7 @@ import type {
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle, DEFAULT_CALENDAR_VALUES } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { domScreenSurface, type ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
@@ -30,20 +31,20 @@ import {
 } from '../fixtures/fake-browser'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const CLAUSES: readonly (readonly [string, string])[] = [
-  ['FR-052 (MUST) -- the property panel counts from the width drawn at the press', '境界を押した時点に描かれていた幅から、ポインタが動いたぶんだけ変えること（MUST）'],
-  ['FR-052 (MUST NOT) -- the width is written nowhere (CR-572)', '⛔ プロパティパネルの幅を、文書にもブラウザの保管庫にも書いてはならない（MUST NOT）'],
-  ['FR-052 (MUST) -- the held boundary is drawn where the pointer names', '境界を掴んでいるあいだ、その時点のポインタ位置が決める 2 つの幅で画面を描いて示すこと（MUST）'],
-  ['FR-052 (MUST NOT) -- no pair leaving Task Group Area at 0 or less', 'これが 0 以下になる組を受け付けてはならない（MUST NOT）'],
-  ['T-023d (MUST) -- a higher row wins', '上の行ほど優先すること（MUST）'],
-  ['T-023d GR-22 (MUST NOT) -- no part of the band misses the band', '⛔ 帯の幅のうち、押しても帯に届かない所を残してはならない（MUST NOT）'],
-  ['FR-006 (MUST) -- text and multiline fit inside the panel', '⭐ ただし 表 T-016 の `入力の型` が `文字` と `複数行` の操作子には、上の「要る幅より狭い幅を割ってはならない」を当てず、パネルの幅の中に収めること（MUST）'],
-  ['FR-006 (MUST NOT) -- they do not run out to the right', '⛔ その操作子をパネルの右へはみ出させてはならない（MUST NOT）'],
-  ['FR-006 (MUST) -- a long value wraps and the field grows down', '⭐ 幅に入り切らない値は欄の中で折り返し、欄を縦に伸ばすこと（MUST）'],
-  ['FR-006 (MUST NOT) -- wrapping adds no line break to the value', '⛔ 折り返しは見せ方であり、値に改行を足してはならない（MUST NOT）'],
-  ['FR-006 (MUST NOT) -- the close entrance lies on no field', '⛔ パネルの閉じる入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-52`）を、どの欄にも重ねてはならない（MUST NOT）'],
+  ['FR-052 (MUST) -- the property panel counts from the width drawn at the press', '境界を掴んでいる間、`GRS` は、プロパティパネルの幅を、境界を押した時点に描いていた幅から、ポインターが動いたぶんだけ変えること。'],
+  ['FR-052 (MUST NOT) -- the width is written nowhere (CR-572)', '`GRS` は、プロパティパネルの幅を、文書にもブラウザーの保管庫にも書かないこと。'],
+  ['FR-052 (MUST) -- the held boundary is drawn where the pointer names', '境界を掴んでいる間、`GRS` は、境界を掴んでいる時点のポインター位置が決める 2 つの幅で画面を描くこと —— タスクグループパネルの幅は `IMPS-1785` の式で求め、床を下回る幅は次の文と `IMPS-1794` が止める。'],
+  ['FR-052 (MUST NOT) -- no pair leaving Task Group Lanes at 0 or less', '`GRS` は、`Task Group Lanes` の幅が 0 以下になる幅の組を受け付けないこと。'],
+  ['T-023d (MUST) -- a higher row wins', '`GRS` は、表 T-023d で先に並ぶ `GR` の行ほど優先すること。'],
+  ['T-023d GR-22 (MUST NOT) -- no part of the band misses the band', '`GRS` は、帯の幅のうち、押しても帯に届かない所を残さないこと。'],
+  ['FR-006 (MUST) -- text and multiline fit inside the panel', '`GRS` は、表 T-016 の `入力の型` が `文字` と `複数行` の入力欄に `IMPS-41` を当てないこと。`GRS` は、`文字` と `複数行` の入力欄をパネルの幅の中に収めること。'],
+  ['FR-006 (MUST NOT) -- they do not run out to the right', '`GRS` は、`文字` と `複数行` の入力欄をパネルの右へはみ出させないこと。'],
+  ['FR-006 (MUST) -- a long value wraps and the field grows down', '`GRS` は、`文字` と `複数行` の欄の幅に入り切らない値を欄の中で折り返し、欄を縦に伸ばすこと。'],
+  ['FR-006 (MUST NOT) -- wrapping adds no line break to the value', '`GRS` は、欄の中の折り返しで値に改行を足さないこと。'],
+  ['FR-006 (MUST NOT) -- the close entrance lies on no field', '`GRS` は、パネルの閉じる入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-52`）を、どの欄にも重ねないこと。'],
 ]
 
 describe('CR-408 -- the manuscript these cases are driven by', () => {
@@ -65,7 +66,7 @@ const settingOf = (id: string): number => {
 }
 
 const S_134 = settingOf('S-134')
-// WHY: CR-787 -- a Task opens the panel at S-602 (FR-052: the default width of the kind shown).
+// Spec: S-602, FR-052
 const S_602 = settingOf('S-602')
 const S_248 = settingOf('S-248')
 const S_193 = settingOf('S-193')
@@ -94,7 +95,7 @@ describe('CR-408 -- the premises read from the manuscript', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, unknown>
 
 const ROW_ID = '11111111-1111-4111-8111-111111111111'
@@ -103,40 +104,36 @@ const TASK_UID = 1
 function oneTaskDocument(): Document {
   const template = structuredClone(TEMPLATE) as {
     $schema: unknown
-    schemaVersion: unknown
-    schedule: Record<string, unknown>
+    grsJsonVersion: unknown
+    scheduleData: Record<string, unknown>
     documentSettings: Record<string, unknown>
     documentStamp: unknown
   }
+  const { resources: _resources, assignments: _assignments, ...scheduleData } = template.scheduleData
+  const { statusDate: _statusDate, ...project } = scheduleData['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      ...template.schedule,
-      project: { ...(template.schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: template.documentStamp,
+    documentSettings: template.documentSettings,
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 100,
+      project,
       tasks: [
         {
-          uid: TASK_UID, parentTaskUid: null, wbsOrder: 1, name: 'Held', start: '2026-04-06', finish: '2026-04-20',
-          milestone: false, deadline: null, notes: null, calendarUid: null, actualStart: null, stop: null,
-          actualFinish: null, resume: null, resumeValid: null, percentComplete: 0, fadeInDays: null,
-          fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
+          uid: TASK_UID,
+          name: 'Held',
+          start: `2026-04-06T${DEFAULT_CALENDAR_VALUES['S-482']}`,
+          finish: `2026-04-20T${DEFAULT_CALENDAR_VALUES['S-483']}`,
+          milestone: false,
+          percentComplete: 0,
+          siblingIndex: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: ROW_ID, parentId: null, name: 'Alpha', derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, style: { color: { type: 'theme' } } }],
     },
-    documentSettings: template.documentSettings,
-    documentStamp: template.documentStamp,
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -151,7 +148,7 @@ afterEach(() => {
 })
 
 const pointer = (phase: PointerInput['phase'], x: number, y: number, clickCount = 1): PointerInput => ({
-  kind: 'pointer', phase, button: 'left', x, y, modifiers: { ctrl: false, shift: false, alt: false, meta: false }, clickCount,
+  kind: 'pointer', phase, button: 'left', x, y, modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }, clickCount,
 })
 
 interface LoopStage {
@@ -184,7 +181,7 @@ function loopStage(): LoopStage {
       } as unknown as ScreenPart
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0], oneTaskDocument(), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0], oneTaskDocument(), SCREEN, { surface, language: 'en' })
   drain()
   return {
     loop,
@@ -202,13 +199,12 @@ const frameOf = (loop: FrameLoop) => {
   return values
 }
 
-// WHY: CR-572 -- the width is a screen value, so the document never carries one.
 const isWidthStored = (loop: FrameLoop): boolean =>
   Object.prototype.hasOwnProperty.call(loop.document().documentSettings, 'propertyPanelWidth')
 
 const drawnWidth = (loop: FrameLoop): number => frameOf(loop).regions.propertiesPanel.width
 
-// see MK-13, FR-072
+// Spec: MK-13, FR-072
 function withThePanelOpen(): LoopStage {
   const built = loopStage()
   const task = frameOf(built.loop).geometry.tasks.find((one) => one.taskUid === TASK_UID)
@@ -286,7 +282,8 @@ describe('FR-052 (MUST / MUST NOT) -- the property panel width counts from the w
     expect(drawnWidth(built.loop)).toBeGreaterThanOrEqual(0)
   })
 
-  it('a pull left past the Task Group Area never leaves the Task Group Area at 0 or less', () => {
+  // Spec: IMPS-1782
+  it('a pull left past the Task Group Lanes never leaves the Task Group Lanes at 0 or less', () => {
     const built = withThePanelOpen()
     drag(built, -SCREEN.width)
     expect(frameOf(built.loop).regions.taskGroupArea.width).toBeGreaterThan(0)
@@ -318,7 +315,7 @@ function containerOf(element: FakeElement): ScreenRect {
   return { x: 0, y: 0, width: WINDOW.width, height: WINDOW.height }
 }
 
-// WHY: a browser places these parts from the inline left/top/right/bottom/width/height the surface writes;
+// Why: a browser places these parts from the inline left/top/right/bottom/width/height the surface writes;
 // a part written some other way takes the union of what it holds, as a plain box does.
 function boxOf(element: FakeElement): ScreenRect | null {
   const style = styleMap(element)
@@ -424,6 +421,7 @@ const viewWith = (propertiesPanel: PropertiesPanel | null): ScreenView => ({
   language: 'en',
   frame: {
     isFullScreen: false,
+    taskGroupPanel: rect(0, 40, 200, 740),
     dividers: [
       { panel: 'taskGroupPanel', band: rect(200 - S_134 / 2, 40, S_134, 740), line: rect(200, 40, 1, 740) },
       { panel: 'propertiesPanel', band: rect(LINE_X - S_134 / 2, 40, S_134, 740), line: rect(LINE_X, 40, 1, 740) },
@@ -445,7 +443,7 @@ const viewWith = (propertiesPanel: PropertiesPanel | null): ScreenView => ({
 
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 
-// WHY: a browser element answers parentElement, and the shared fake does not; the walk from a hit point needs it.
+// Why: a browser element answers parentElement, and the shared fake does not; the walk from a hit point needs it.
 if (!('parentElement' in FakeElement.prototype)) {
   Object.defineProperty(FakeElement.prototype, 'parentElement', {
     get(this: FakeElement): FakeElement | null {
@@ -468,7 +466,7 @@ function drawnSurface(view: ScreenView): Stage {
 const OFFSETS = Array.from({ length: S_134 }, (_unused, index) => index - S_134 / 2)
 
 describe('T-023d GR-22 (MUST NOT) -- every point of the band answers the band, whatever lies under it', () => {
-  it.each(OFFSETS)('the property panel boundary %ipx from the line, at mid Task Group Area height', (offset) => {
+  it.each(OFFSETS)('the property panel boundary %ipx from the line, at mid Task Group Lanes height', (offset) => {
     const built = drawnSurface(viewWith(panelWith(10, 10)))
     const y = TASK_GROUP_AREA_TOP + TASK_GROUP_AREA_HEIGHT / 2
     const answer = surfaceOf(built).readScreenPartAt(LINE_X + offset, y)
@@ -512,6 +510,7 @@ function controlOf(built: Stage, fieldName: string): { control: FakeElement; row
 const minWidthOf = (element: FakeElement): string => (styleMap(element).get('min-width') ?? '').trim()
 
 describe('FR-006 (MUST / MUST NOT) -- text and multiline fields stay inside the panel and wrap', () => {
+  // Spec: IMPS-56
   it.each([
     ['PR-1', 'NameLabelToken'],
     ['PR-2', 'NotesLabelToken'],
@@ -521,12 +520,14 @@ describe('FR-006 (MUST / MUST NOT) -- text and multiline fields stay inside the 
     expect(minWidthOf(wide), `${whatWasDrawn(wide)} against ${whatWasDrawn(narrow)}`).toBe(minWidthOf(narrow))
   })
 
+  // Spec: IMPS-57
   it('PR-1 (text): the control can wrap -- it is not a one-line input', () => {
     const { control } = controlOf(drawnSurface(viewWith(panelWith(80, 80))), 'NameLabelToken')
     expect(control.tagName === 'TEXTAREA' || control.hasAttribute('contenteditable'), whatWasDrawn(control)).toBe(true)
     expect((styleMap(control).get('white-space') ?? '').trim()).not.toBe('nowrap')
   })
 
+  // Spec: IMPS-58
   it('PR-2 (multiline): at least S-193 lines are shown, and no fixed height holds a long value to them', () => {
     const { control } = controlOf(drawnSurface(viewWith(panelWith(80, 80))), 'NotesLabelToken')
     const rows = Number(control.getAttribute('rows') ?? '0')
@@ -535,6 +536,7 @@ describe('FR-006 (MUST / MUST NOT) -- text and multiline fields stay inside the 
     expect(/^[\d.]+(px|em|rem)$/.test((styleMap(control).get('height') ?? '').trim()), whatWasDrawn(control)).toBe(false)
   })
 
+  // Spec: IMPS-59
   it.each([
     ['PR-1', 'NameLabelToken', LONG_NAME],
     ['PR-2', 'NotesLabelToken', LONG_NOTES],
@@ -549,6 +551,7 @@ describe('FR-006 (MUST / MUST NOT) -- text and multiline fields stay inside the 
 })
 
 describe('FR-006 (MUST NOT) -- the close entrance IC-52 lies on no field', () => {
+  // Spec: IMPS-60
   it('IC-52 is drawn on the panel, apart from every field control', () => {
     const built = drawnSurface(viewWith(panelWith(80, 80)))
     const close = selfAndDescendants(built.root()).filter((one) => one.getAttribute('data-icon') === 'IC-52')
@@ -559,7 +562,7 @@ describe('FR-006 (MUST NOT) -- the close entrance IC-52 lies on no field', () =>
     }
   })
 
-  // WHY: browser only: geometric overlap (FR-006); the MUST NOT forbids boxes overlapping on the screen,
+  // Why: browser only: geometric overlap (FR-006); the MUST NOT forbids boxes overlapping on the screen,
   // and which DOM row holds the entrance decides nothing about that without layout.
   it.skip('browser only: geometric overlap (FR-006) -- the IC-52 box intersects no field box, also with a long name', () => {})
 })

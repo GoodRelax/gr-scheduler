@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith } from '../../src/entity/document-model/selection/selection'
 import {
   grabSizesOf,
@@ -30,7 +31,7 @@ const numberOf = (table: string, id: string, column: string): number => {
   return Number(found[0])
 }
 
-// see T-201, T-206, T-236
+// Spec: T-201, T-206, T-236
 const T201 = (id: string): number => {
   const named = /^`?(S-\d+[a-z]?)`?$/.exec(cellOf('T-201', id, '既定値').trim())
   return named === null ? numberOf('T-201', id, '既定値') : T201(named[1] as string)
@@ -39,10 +40,10 @@ const T206 = (id: string): number => numberOf('T-206', id, '既定')
 const LIGHT = (id: string): string => cellOf('T-236', id, '明るいテーマ')
 const DARK = (id: string): string => cellOf('T-236', id, '暗いテーマ')
 
-// see FR-039, T-252
-const ratioAt = (displayScale: number): number => (T206('S-236') * displayScale) / 100
+// Spec: FR-039, T-252
+const ratioAt = (displayScaleRatio: number): number => T206('S-236') * displayScaleRatio
 
-const R = ratioAt(100)
+const R = ratioAt(1)
 const LEAD_OUT = T201('S-298') * R
 const LEAD_IN = T201('S-299') * R
 const ARROW_LENGTH = T201('S-19') * R
@@ -54,12 +55,12 @@ const DOT = T206('S-362') * R
 const DOT_MARGIN = T206('S-363')
 
 const SL_3_WHOLLY = '矩形に完全に囲まれた対象だけを取ること'
-const T_303_MARK_IS_PART_OF_THE_LINE = '⭐ 続きの印はその依存線の一部である'
-const EL_20_NOT_SEEN = 'その端は見えていない端とすること（MUST）。'
-const EL_20_STAND = '経路を引くために立つ所は `EL-2` と同じとする —— 描かれている最も近い祖先のタスクグループの帯の下端であり'
+const T_303_MARK_IS_PART_OF_THE_LINE = '⭐ 続きマークはその依存線の一部である'
+const EL_20_NOT_SEEN = 'のために描いていないとき（`FR-018` の 表 T-329 の `TD-1` ／ `TD-2` ／ `TD-3`）、端を見えていない端とすること。'
+const EL_20_STAND = '`GRS` は、経路を引くために、`EL-20` の端を、`EL-2` と同じ所 —— 描いている最も近い祖先のタスクグループの帯の下端 —— に立たせること'
 
 const EPS = 1e-6
-// WHY: the SVG prints two decimals.
+// Why: the SVG prints two decimals.
 const SVG_EPS = 0.006
 
 type Loose = Record<string, unknown>
@@ -79,7 +80,7 @@ interface Continuation {
   readonly farUid: number
 }
 
-// see FR-009, T-303
+// Spec: FR-009, T-303
 interface Line {
   readonly predecessorUid: number
   readonly successorUid: number
@@ -122,44 +123,31 @@ const FAR = 400
 
 type Link = number | readonly [number, number]
 
-// WHY: an end is written at the day's close (WT-2, WT-4); a date alone or 00:00 is read by FR-054 as the day before (RV-1, RV-6).
+// Why: an end is written at the day's close (WT-2, WT-4); a date alone or 00:00 is read by FR-054 as the day before (RV-1, RV-6).
+// The bare start date of the alpha bench is the day's 00:00 (MAPPING R3); a null of the alpha shape is no key (R1).
 const taskOf = (uid: number, start: number, days: number, links: readonly Link[] = [], part: Loose = {}): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
-  start: iso(start),
+  start: `${iso(start)}T00:00:00`,
   finish: `${iso(start + days)}T17:00:00`,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((link) => ({
-    predecessorUid: typeof link === 'number' ? link : link[0],
-    linkType: typeof link === 'number' ? 1 : link[1],
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
+  ...(links.length === 0
+    ? {}
+    : {
+        predecessorLinks: links.map((link) => ({
+          predecessorUid: typeof link === 'number' ? link : link[0],
+          type: typeof link === 'number' ? 1 : link[1],
+        })),
+      }),
   ...part,
 })
 
-type GroupSpec = readonly [string, string | null, string?]
+type GroupSpec = readonly [string, string | null, ('shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn')?]
 
 interface SceneSpec {
   readonly groups: readonly GroupSpec[]
   readonly tasks: readonly (readonly [Loose, string])[]
   readonly settings?: Loose
+  readonly scroll?: { readonly day?: string; readonly taskGroupId?: string; readonly taskGroupOffsetPercent?: number }
   readonly environment?: typeof ENVIRONMENT
   readonly selection?: Selection
 }
@@ -175,30 +163,35 @@ interface Scene {
 }
 
 const sceneOf = (spec: SceneSpec): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: HOME, zoomX: 1, ...spec.settings } as unknown as Settings
-  const regions = regionsFromScreen((spec.environment ?? ENVIRONMENT) as unknown as Environment, settings)
+  const scrollPosition = {
+    type: 'fixed',
+    leftEdgeDay: spec.scroll?.day ?? HOME,
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: spec.scroll?.taskGroupId ?? spec.groups[0]?.[0],
+    topEdgeTaskGroupOffsetPercent: spec.scroll?.taskGroupOffsetPercent ?? 0,
+  }
+  const settings = {
+    ...SETTINGS_DEFAULTS,
+    scrollPosition,
+    dayWidthPx: SETTINGS_DEFAULTS['dayWidthPx'],
+    ...spec.settings,
+  } as unknown as Settings
+  const regions = regionsFromScreen((spec.environment ?? ENVIRONMENT) as unknown as Environment, settings, 0)
   const schedule = {
-    project: { calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
-    tasks: spec.tasks.map(([task]) => task),
-    taskGroups: spec.groups.map(([id, parentId, treeState], order) => ({
-      id,
-      parentId,
-      order,
-      minHeightPx: null,
-      name: id,
-      derivedFromTaskUid: null,
-      treeState: treeState ?? 'auto',
-      editPermission: null,
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    project: {},
+    tasks: spec.tasks.map(([task, taskGroupId]) => ({
+      ...task,
+      grs: { style: blankTaskStyle(task['milestone'] === true), taskGroupId },
     })),
-    taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-    taskVisuals: spec.tasks.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-    taskOrigins: [],
-    baselineTasks: [],
+    taskGroups: spec.groups.map(([id, parentId, showMode], order) => ({
+      id,
+      name: id,
+      ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+      siblingIndex: order,
+      style: { color: { type: 'theme' } },
+      ...(showMode === undefined ? {} : { showMode }),
+    })),
   } as unknown as Schedule
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = spec.selection ?? emptySelection()
@@ -253,7 +246,7 @@ const svgOf = (scene: Scene, picture: 'screen' | 'export' = 'screen', theme: 'li
 
 const sign = (value: number): number => (value > EPS ? 1 : value < -EPS ? -1 : 0)
 
-// WHY: EL-7 reads the direction off the route as walked from the visible end, not off the far end.
+// Why: EL-7 reads the direction off the route as walked from the visible end, not off the far end.
 const routeFrom = (line: Line, end: 'predecessor' | 'successor'): readonly Pt[] =>
   end === 'predecessor' ? line.points : [...line.points].reverse()
 
@@ -270,7 +263,7 @@ interface Expected {
   readonly towards: Pt
 }
 
-// see T-303
+// Spec: T-303
 const bentLine = (line: Line, end: 'predecessor' | 'successor'): Expected => {
   const route = routeFrom(line, end)
   const anchor = route[0]!
@@ -281,7 +274,7 @@ const bentLine = (line: Line, end: 'predecessor' | 'successor'): Expected => {
   return { outward: [anchor, corner, { x: corner.x, y: corner.y + down * TURN }], towards: { x: 0, y: down } }
 }
 
-// see T-303
+// Spec: T-303
 const straightLine = (line: Line, end: 'predecessor' | 'successor'): Expected => {
   const route = routeFrom(line, end)
   const anchor = route[0]!
@@ -289,7 +282,7 @@ const straightLine = (line: Line, end: 'predecessor' | 'successor'): Expected =>
   return { outward: [anchor, { x: anchor.x + across * STRAIGHT, y: anchor.y }], towards: { x: across, y: 0 } }
 }
 
-// see T-303
+// Spec: T-303
 const dotsAfter = (expected: Expected): readonly Pt[] => {
   const tip = expected.outward[expected.outward.length - 1]!
   return [1.5, 3.5, 5.5].map((steps) => ({
@@ -377,7 +370,7 @@ const circlesAt = (svg: string, centers: readonly Pt[]): readonly Element[] =>
       centers.some((center) => near({ x: Number(attrOf(one.attrs, 'cx')), y: Number(attrOf(one.attrs, 'cy')) }, center, SVG_EPS)),
   )
 
-// see FR-098
+// Spec: FR-098
 const cutAtScrollArea = (svg: string, element: Element, scrollAreaY: number): boolean => {
   const tops = clipTopsOf(svg)
   return element.clips.some((id) => Math.abs((tops.get(id) ?? Number.NaN) - scrollAreaY) <= SVG_EPS)
@@ -420,7 +413,7 @@ const successorOnly = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 110, 5, [1]), 'b'],
     ],
-    settings: { scrollDate: iso(100) },
+    scroll: { day: iso(100) },
   })
 
 const predecessorOnlySameTaskGroup = (): Scene =>
@@ -439,7 +432,7 @@ const successorOnlySameTaskGroup = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 110, 5, [1]), 'a'],
     ],
-    settings: { scrollDate: iso(100) },
+    scroll: { day: iso(100) },
   })
 
 const neitherEnd = (): Scene =>
@@ -449,91 +442,91 @@ const neitherEnd = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 1000, 5, [1]), 'a'],
     ],
-    settings: { scrollDate: iso(300) },
+    scroll: { day: iso(300) },
   })
 
-describe('EL-1 -- an end is visible when its plan shape overlaps where its task group is drawn and the Task Group Area across', () => {
-  it('EL-1: an end whose plan shape lies wholly right of the Task Group Area is not visible (EL-4)', () => {
+describe('EL-1 -- an end is visible when its plan shape overlaps where its task group is drawn and the Task Group Lanes across', () => {
+  it('EL-1: an end whose plan shape lies wholly right of the Task Group Lanes is not visible (EL-4)', () => {
     const scene = predecessorOnly()
     const taskGroupArea = scene.regions.taskGroupArea
-    expect(placementOf(scene, 2).x, 'premise: Task 2 starts right of the Task Group Area').toBeGreaterThan(taskGroupArea.x + taskGroupArea.width)
+    expect(placementOf(scene, 2).x, 'premise: Task 2 starts right of the Task Group Lanes').toBeGreaterThan(taskGroupArea.x + taskGroupArea.width)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-4')
   })
 
-  it('EL-1: a shape that only touches the Task Group Area edge (overlap width 0) is not visible (EL-5)', () => {
+  it('EL-1: a shape that only touches the Task Group Lanes edge (overlap width 0) is not visible (EL-5)', () => {
     const scene = sceneOf({
       groups: [['a', null], ['b', null]],
       tasks: [
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 20, 5, [1]), 'b'],
       ],
-      settings: { scrollDate: iso(6) },
+      scroll: { day: iso(6) },
     })
     const shape = placementOf(scene, 1)
-    expect(shape.x + shape.width, 'premise: the plan ends exactly on the Task Group Area left edge').toBeCloseTo(scene.regions.taskGroupArea.x, 9)
+    expect(shape.x + shape.width, 'premise: the plan ends exactly on the Task Group Lanes left edge').toBeCloseTo(scene.regions.taskGroupArea.x, 9)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-5')
   })
 
-  it('EL-1 control: one day further, the same shape overlaps the Task Group Area and the line is drawn whole (EL-3)', () => {
+  it('EL-1 control: one day further, the same shape overlaps the Task Group Lanes and the line is drawn whole (EL-3)', () => {
     const scene = sceneOf({
       groups: [['a', null], ['b', null]],
       tasks: [
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 20, 5, [1]), 'b'],
       ],
-      settings: { scrollDate: iso(5) },
+      scroll: { day: iso(5) },
     })
     const shape = placementOf(scene, 1)
-    expect(shape.x + shape.width, 'premise: the plan reaches into the Task Group Area').toBeGreaterThan(scene.regions.taskGroupArea.x)
+    expect(shape.x + shape.width, 'premise: the plan reaches into the Task Group Lanes').toBeGreaterThan(scene.regions.taskGroupArea.x)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-3')
   })
 
-  it('EL-1 (the name label does not count): a label inside the Task Group Area does not make its end visible (EL-5)', () => {
+  it('EL-1 (the name label does not count): a label inside the Task Group Lanes does not make its end visible (EL-5)', () => {
     const scene = sceneOf({
       groups: [['a', null], ['b', null]],
       tasks: [
         [taskOf(1, 0, 5, [], { name: 'a rather long name that reaches into the chart' }), 'a'],
         [taskOf(2, 20, 5, [1]), 'b'],
       ],
-      settings: { scrollDate: iso(7) },
+      scroll: { day: iso(7) },
     })
     const taskGroupArea = scene.regions.taskGroupArea
     const shape = placementOf(scene, 1)
     const label = scene.geometry.tasks.find((one) => one.taskUid === 1)?.label as Rect | null | undefined
-    expect(shape.x + shape.width, 'premise: the plan ends left of the Task Group Area').toBeLessThan(taskGroupArea.x)
+    expect(shape.x + shape.width, 'premise: the plan ends left of the Task Group Lanes').toBeLessThan(taskGroupArea.x)
     expect(label, 'premise: the name label is drawn').toBeTruthy()
-    expect(label!.x + label!.width, 'premise: the name label reaches into the Task Group Area').toBeGreaterThan(taskGroupArea.x + 1)
+    expect(label!.x + label!.width, 'premise: the name label reaches into the Task Group Lanes').toBeGreaterThan(taskGroupArea.x + 1)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-5')
   })
 
-  it('EL-1: a scrolling task group wholly above the Task Group Area is not visible (EL-5)', () => {
+  it('EL-1: a scrolling task group wholly above the Task Group Lanes is not visible (EL-5)', () => {
     const scene = sceneOf({
       groups: [['a', null], ['b', null], ['c', null]],
       tasks: [
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 10, 5, [1]), 'b'],
       ],
-      settings: { scrollTaskGroupId: 'b' },
+      scroll: { taskGroupId: 'b' },
     })
     const shape = placementOf(scene, 1)
-    expect(shape.y + shape.planHeight, 'premise: the plan band lies above the Task Group Area').toBeLessThanOrEqual(
+    expect(shape.y + shape.planHeight, 'premise: the plan band lies above the Task Group Lanes').toBeLessThanOrEqual(
       scene.regions.taskGroupArea.y,
     )
     expect(lineOf(scene, 1, 2).elision).toBe('EL-5')
   })
 
-  it('EL-1 control: a scrolling task group cut by the Task Group Area top still overlaps it and is visible (EL-3)', () => {
+  it('EL-1 control: a scrolling task group cut by the Task Group Lanes top still overlaps it and is visible (EL-3)', () => {
     const scene = sceneOf({
       groups: [['a', null], ['b', null], ['c', null]],
       tasks: [
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 10, 5, [1]), 'b'],
       ],
-      settings: { scrollTaskGroupId: 'a', scrollTaskGroupFraction: 0.5 },
+      scroll: { taskGroupId: 'a', taskGroupOffsetPercent: 50 },
     })
     const shape = placementOf(scene, 1)
     const top = scene.regions.taskGroupArea.y
-    expect(shape.y < top && shape.y + shape.planHeight > top, 'premise: the Task Group Area top cuts the plan band').toBe(true)
+    expect(shape.y < top && shape.y + shape.planHeight > top, 'premise: the Task Group Lanes top cuts the plan band').toBe(true)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-3')
   })
 
@@ -544,7 +537,8 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
         [taskOf(1, 0, 5), 'P'],
         [taskOf(2, 10, 5, [1]), 'a'],
       ],
-      settings: { pinnedTaskGroupIds: ['P'], scrollTaskGroupId: 'b' },
+      settings: { pinnedTaskGroupIds: ['P'] },
+      scroll: { taskGroupId: 'b' },
     })
     const taskGroupArea = scene.regions.taskGroupArea
     const under = placementOf(scene, 2)
@@ -554,7 +548,7 @@ describe('EL-1 -- an end is visible when its plan shape overlaps where its task 
     expect(
       overlaps(under.y, under.y + under.planHeight, taskGroupArea.y, taskGroupArea.y + taskGroupArea.height) &&
         overlaps(under.x, under.x + under.width, taskGroupArea.x, taskGroupArea.x + taskGroupArea.width),
-      'premise: Task 2 lies inside the Task Group Area rectangle',
+      'premise: Task 2 lies inside the Task Group Lanes rectangle',
     ).toBe(true)
     expect(under.y + under.planHeight, 'premise: Task 2 lies under the band').toBeLessThanOrEqual(scrollTop!)
     expect(lineOf(scene, 1, 2).elision).toBe('EL-4')
@@ -580,23 +574,24 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
     expect(cell.replace(/<br\s*\/?>/g, ''), EL_20_STAND).toContain(EL_20_STAND)
   })
 
-  // WHY: zoomY 0.4 draws depth 2 and hides depth 3; zoomY 1 draws both.
   const DEEP = [['a', null], ['a1', 'a'], ['a11', 'a1'], ['b', null]] as const satisfies readonly GroupSpec[]
-  const deep = (zoomY: number): Scene =>
+  const deep = (automaticallyShownDepth: number | null): Scene =>
     sceneOf({
       groups: DEEP,
       tasks: [
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 20, 5, [1]), 'a11'],
-        // WHY: zero duration, so its width is the S-49 floor rather than its dates.
+        // Why: zero duration, so its width is the S-49 floor rather than its dates.
         [taskOf(3, 10, 0), 'a11'],
         [taskOf(4, 40, 5, [3]), 'b'],
       ],
-      settings: { zoomY },
+      settings: {
+        verticalZoom: automaticallyShownDepth === null ? { ratio: 1 } : { ratio: 1, automaticallyShownDepth },
+      },
     })
 
   it('EL-2: a hidden successor is not visible; the line is EL-4 and its mark leads to that Task', () => {
-    const hidden = deep(0.4)
+    const hidden = deep(2)
     expect(hidden.layout.placements.some((one) => one.taskUid === 2), 'premise: the LOD hides Task 2').toBe(false)
     const line = lineOf(hidden, 1, 2)
     expect(line.elision).toBe('EL-4')
@@ -604,17 +599,18 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
   })
 
   it('EL-2: the hidden entry stands on the foot of the nearest drawn ancestor, where the task group opens across', () => {
-    const hidden = deep(0.4)
-    const open = deep(1)
+    const hidden = deep(2)
+    const open = deep(null)
     const ancestor = rowOf(hidden, 'a1')
     const entry = lineOf(hidden, 1, 2).points.at(-1)!
     expect(entry.y).toBeCloseTo(ancestor.y + ancestor.height, 9)
     expect(entry.x).toBeCloseTo(placementOf(open, 2).x, 9)
   })
 
+  // Spec: IMPS-1880
   it('EL-2: a hidden predecessor exits from the foot of its ancestor at the right side it would open with (S-49 floor)', () => {
-    const hidden = deep(0.4)
-    const open = deep(1)
+    const hidden = deep(2)
+    const open = deep(null)
     const drawn = placementOf(open, 3)
     expect(drawn.width, 'premise: a zero-duration Task is drawn at the S-49 floor').toBeCloseTo(MIN_WIDTH, 9)
     const line = lineOf(hidden, 3, 4)
@@ -632,7 +628,7 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
         [taskOf(1, 0, 5), 's'],
         [taskOf(2, 20, 5, [1]), 'P1'],
       ],
-      settings: { pinnedTaskGroupIds: ['P'], zoomY: 0.2 },
+      settings: { pinnedTaskGroupIds: ['P'], verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },
     })
     expect(rowOf(scene, 'P').isPinned, 'premise: P is pinned').toBe(true)
     expect(scene.layout.taskGroups.some((one) => one.taskGroupId === 'P1'), 'premise: the LOD hides P1').toBe(false)
@@ -649,7 +645,7 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
         [taskOf(1, 0, 5), 's'],
         [taskOf(2, 20, 5, [1]), 'P1'],
       ],
-      settings: { pinnedTaskGroupIds: ['P'], zoomY: 0.2 },
+      settings: { pinnedTaskGroupIds: ['P'], verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },
     })
     expect(scene.layout.taskGroups.some((one) => one.taskGroupId === 'P1'), 'premise: the LOD hides P1').toBe(false)
     expect(scene.layout.scrollAreaY, 'premise: the layout says where the band ends').toBeTypeOf('number')
@@ -658,7 +654,7 @@ describe('EL-2 -- the end of a task group the group LOD does not draw stands at 
 
   it('EL-20 (CR-596, no longer RT-4a): an end under a task group the person folded stands on the foot of the drawn task group, with a mark', () => {
     const scene = sceneOf({
-      groups: [['a', null], ['a1', 'a', 'collapsed'], ['a11', 'a1']],
+      groups: [['a', null], ['a1', 'a'], ['a11', 'a1', 'hiddenUntilZoomIn']],
       tasks: [
         [taskOf(1, 0, 5), 'a'],
         [taskOf(2, 20, 5, [1]), 'a11'],
@@ -689,6 +685,7 @@ describe('EL-3 .. EL-8 -- which part of the route is drawn', () => {
     expect(line.continuation ?? null).toBeNull()
   })
 
+  // Spec: IMPS-384
   it('FR-009 / RT-3: the route itself does not change with what is visible (EL-4 on a narrow screen, EL-3 on a wide one)', () => {
     const narrow = predecessorOnly()
     const wide = sceneOf({
@@ -699,7 +696,7 @@ describe('EL-3 .. EL-8 -- which part of the route is drawn', () => {
       ],
       environment: WIDE,
     })
-    expect(wide.regions.taskGroupArea.x, 'premise: the Task Group Area starts at the same x').toBe(narrow.regions.taskGroupArea.x)
+    expect(wide.regions.taskGroupArea.x, 'premise: the Task Group Lanes starts at the same x').toBe(narrow.regions.taskGroupArea.x)
     expect(lineOf(wide, 1, 2).elision, 'premise: on the wide screen both ends are visible').toBe('EL-3')
     expect(lineOf(narrow, 1, 2).elision).toBe('EL-4')
     expect(show(lineOf(narrow, 1, 2).points)).toBe(show(lineOf(wide, 1, 2).points))
@@ -769,7 +766,7 @@ describe('EL-3 .. EL-8 -- which part of the route is drawn', () => {
     expect(line.head?.length ?? 0).toBeGreaterThan(0)
   })
 
-  it('EL-6: neither end visible draws nothing, even though the route crosses the Task Group Area', () => {
+  it('EL-6: neither end visible draws nothing, even though the route crosses the Task Group Lanes', () => {
     const scene = neitherEnd()
     const line = lineOf(scene, 1, 2)
     const taskGroupArea = scene.regions.taskGroupArea
@@ -817,8 +814,8 @@ describe('EL-9 -- three dots of diameter S-362, spaced by S-362, after a gap of 
   })
 
   it('T-252 DS-3: S-360 and S-362 grow with the display scale', () => {
-    const scale = 200
-    const line = lineOf(predecessorOnly({ displayScale: scale }), 1, 2)
+    const scale = 2
+    const line = lineOf(predecessorOnly({ displayScaleRatio: scale }), 1, 2)
     const ratio = ratioAt(scale)
     const drawn = line.drawnPoints ?? []
     expect(drawn.length, 'premise: a bent short line').toBe(3)
@@ -832,6 +829,7 @@ describe('the drawn picture follows T-303', () => {
   const dependencyInk = LIGHT('S-159')
   const ground = LIGHT('S-146')
 
+  // Spec: IMPS-316
   it('EL-4: the SVG draws the short line, never the whole route, and no arrow head', () => {
     const scene = predecessorOnly()
     const line = lineOf(scene, 1, 2)
@@ -862,6 +860,7 @@ describe('the drawn picture follows T-303', () => {
     for (const dot of dots) expect(attrOf(dot.attrs, 'fill')).toBe(DARK('S-159'))
   })
 
+  // Spec: IMPS-376, IMPS-377
   it('EL-9 (the ground-color halo S-224 lies under the short line, not under the dots)', () => {
     const scene = predecessorOnly()
     const line = lineOf(scene, 1, 2)
@@ -944,6 +943,7 @@ describe('the drawn picture follows T-303', () => {
 })
 
 describe('GA-24 / T-268 -- the mark is grabbed as part of its line', () => {
+  // Spec: IMPS-386
   it('GA-24 / PE-12: a press on a dot answers the dependency line with GA-24', () => {
     const scene = predecessorOnly()
     const dot = lineOf(scene, 1, 2).continuation!.dots[0]!
@@ -969,8 +969,8 @@ describe('GA-24 / T-268 -- the mark is grabbed as part of its line', () => {
     const scene = predecessorOnly()
     const line = lineOf(scene, 1, 2)
     const tip = bentLine(line, 'predecessor').outward[2]!
-    // WHY: T-273 LP-2 now stands Task 1's marker S-584 off its dummy, and its drawn box covers the drawn
-    // WHY: short line, where HT-3 lets the marker answer; so the press is in the line's S-285 band beside it.
+    // Why: T-273 LP-2 now stands Task 1's marker S-584 off its dummy, and its drawn box covers the drawn
+    // Why: short line, where HT-3 lets the marker answer; so the press is in the line's S-285 band beside it.
     const onLine = { x: tip.x + (T201('S-18') * R) / 2 + T206('S-285') / 2, y: tip.y - 1 }
     const marker = scene.geometry.tasks.find((one) => one.taskUid === 1)?.marker ?? null
     if (marker === null) throw new Error('premise: Task 1 draws a marker')
@@ -982,7 +982,7 @@ describe('GA-24 / T-268 -- the mark is grabbed as part of its line', () => {
     expect(isLine(answer, 1, 2)).toBe(true)
   })
 
-  // WHY: Task 4 runs under the dots, so part of the mark sits on a drawn plan body.
+  // Why: Task 4 runs under the dots, so part of the mark sits on a drawn plan body.
   const overBody = (): Scene =>
     sceneOf({
       groups: [['a', null], ['b', null]],
@@ -1021,7 +1021,8 @@ describe('GA-24 / T-268 -- the mark is grabbed as part of its line', () => {
     expect(answer.item?.['taskUid']).toBe(4)
   })
 
-  it('EL-6 / FR-108: a line with nothing drawn cannot be grabbed where its route crosses the Task Group Area', () => {
+  // Spec: NG-3
+  it('EL-6 / FR-108: a line with nothing drawn cannot be grabbed where its route crosses the Task Group Lanes', () => {
     const scene = neitherEnd()
     const line = lineOf(scene, 1, 2)
     const taskGroupArea = scene.regions.taskGroupArea
@@ -1031,7 +1032,7 @@ describe('GA-24 / T-268 -- the mark is grabbed as part of its line', () => {
 })
 
 describe('EL-13 -- marks piled on one place answer for the line whose far end is nearer', () => {
-  // WHY: both successors lie down and right, so both lines leave the same way.
+  // Why: both successors lie down and right, so both lines leave the same way.
   const fan = (nearerFirst: boolean): Scene => {
     const nearer = [taskOf(2, FAR, 5, [1]), 'b'] as const
     const farther = [taskOf(3, FAR + 200, 5, [1]), 'c'] as const
@@ -1073,8 +1074,8 @@ describe('EL-14 -- elided lines are still drawn objects for selection', () => {
     expect(taken(itemsInMarquee(scene.geometry, marquee), 1, 2)).toBe(true)
   })
 
-  // WHY: a margin narrower than the gap before the first dot (S-362), so the rectangle holds the whole
-  // WHY: stroke of the short line and its head but stops short of the mark.
+  // Why: a margin narrower than the gap before the first dot (S-362), so the rectangle holds the whole
+  // Why: stroke of the short line and its head but stops short of the mark.
   const SHORT_OF_THE_MARK = DOT * 0.6
 
   const marqueeRound = (points: readonly Pt[], pad: number): Rect => {

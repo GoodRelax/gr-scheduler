@@ -22,17 +22,19 @@ import {
 } from './cr-721-stage'
 
 const SV_7_GREEN =
-  '⭐ 列のフィルタを掛けている列 —— 値の一覧の印を 1 つでも外した列か、「いつから」か「いつまで」を置いた列 —— の見出しのセルは、`_assets/tbl-settings.md` の 表 T-236 の `S-183` で塗り、語と `IC-122` の絵を `S-146`（地の色）で描くこと（MUST）'
-const SV_7_SORT_ONLY = '並べ替えだけを掛けた列の見出しは塗らない —— 緑は列のフィルタだけの合図である（利用者が定めた）'
-const SV_1_NOTHING = '列のフィルタも並べ替えも掛かっていないあいだは、`IC-153` を効かなくする（`FR-092`）。'
-const IC_153_KEEPS = '⭐ 語・表示の列の値・スケジュールフィルタ（`IC-143`）は変えない。'
+  '`GRS` は、列のフィルターを掛けている列 —— 値の一覧の印を 1 つでも外した列か、「いつから」か「いつまで」を置いた列 —— の見出しのセルを、`_assets/tbl-settings.md` の 表 T-236 の `S-183` で塗ること。`GRS` は、列のフィルターを掛けている列の見出しのセルの語と `IC-122` の絵を、`S-146`（地の色）で描くこと'
+const SV_7_SORT_ONLY = '`GRS` は、並べ替えだけを掛けた列の見出しを塗らないこと —— 緑は列のフィルターだけの合図である（利用者が定めた）'
+const SV_1_NOTHING = '列のフィルターも並べ替えも掛かっていない間、`GRS` は、`IC-153` を効かなくすること（`FR-092`）。'
+const IC_153_KEEPS = '⭐ 語・表示の列の値・日程抽出（`IC-143`）は変えない。'
 
 let browser: Browser | null = null
 
+// Spec: T-236
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-236
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -52,6 +54,7 @@ function rgbOf(hex: string): string {
 const S_183 = { light: rgbOf(bare(cellOf('T-236', 'S-183', '明るいテーマ'))), dark: rgbOf(bare(cellOf('T-236', 'S-183', '暗いテーマ'))) }
 const S_146_LIGHT = rgbOf(bare(cellOf('T-236', 'S-146', '明るいテーマ')))
 
+// Spec: T-330, SV-7, SV-1, T-109, IC-153, S-183, T-236
 test.describe('CR-721 the manuscript these cases are driven by', () => {
   test('T-330 SV-7 and SV-1 and T-109 IC-153 still say it, word for word', () => {
     expect(cellOf('T-330', 'SV-7', '定め')).toContain(SV_7_GREEN)
@@ -78,7 +81,7 @@ async function pressMenuEntry(page: Page, window: string, icon: string): Promise
   await pressSelector(page, `${window} [data-search-filter-menu] [data-icon="${icon}"]`)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function isEntryIdle(page: Page, window: string, icon: string): Promise<boolean> {
   return page.evaluate(
     (asked: { window: string; icon: string }) => {
@@ -90,12 +93,12 @@ async function isEntryIdle(page: Page, window: string, icon: string): Promise<bo
   )
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function wordFieldValue(page: Page): Promise<string> {
   return page.evaluate((window: string) => (document.querySelector(`${window} input[data-search-word]`) as HTMLInputElement | null)?.value ?? '', PANEL)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function rowCount(page: Page, window: string): Promise<number> {
   return page.evaluate((asked: string) => document.querySelectorAll(`${asked} tbody tr`).length, window)
 }
@@ -145,6 +148,7 @@ for (const scheme of ['light', 'dark'] as const) {
   })
 }
 
+// Spec: T-330, SV-7, SQ-3
 test.describe('T-330 SV-7 -- a date bound paints the heading too', () => {
   test.setTimeout(180_000)
 
@@ -164,7 +168,8 @@ test.describe('T-330 SV-7 -- a date bound paints the heading too', () => {
   })
 })
 
-test.describe('T-330 SV-1 / T-109 IC-153 -- Clear Filters on the Search Panel', () => {
+// Spec: T-330, SV-1, T-109, IC-153
+test.describe('T-330 SV-1 / T-109 IC-153 -- Clear Filters on the Search Window', () => {
   test.setTimeout(240_000)
 
   test(`SV-1 「${SV_1_NOTHING}」 -- the entry is idle on a fresh table`, async () => {
@@ -185,13 +190,13 @@ test.describe('T-330 SV-1 / T-109 IC-153 -- Clear Filters on the Search Panel', 
       await settle(page)
       const wordRows = await rowCount(page, PANEL)
       expect(wordRows, 'premise: the word narrows the table').toBeLessThan(all)
-      // STEP: check the Visibility box of the first row
+      // Step: check the Visibility box of the first row
       const firstBox = await boxOf(page, `${PANEL} tbody tr:first-child input[type="checkbox"]`)
       if (firstBox === null) throw new Error('premise: the first row has a Visibility box')
       await pressAt(page, firstBox.x + firstBox.width / 2, firstBox.y + firstBox.height / 2)
       const checkedBefore = await page.evaluate((window: string) => Array.from(document.querySelectorAll<HTMLInputElement>(`${window} tbody input[type="checkbox"]`)).map((one) => one.checked), PANEL)
       expect(checkedBefore.some(Boolean), 'premise: a row is checked').toBe(true)
-      // STEP: drag SQ-11 wider, filter SQ-1, sort SQ-4
+      // Step: drag SQ-11 wider, filter SQ-1, sort SQ-4
       const dragged = await dragBorder(page, PANEL, 'SQ-11', 40)
       await openFilter(page, PANEL, 'SQ-1')
       await uncheckFirstValue(page, PANEL)
@@ -234,6 +239,7 @@ test.describe('T-330 SV-1 / T-109 IC-153 -- Clear Filters on the Search Panel', 
   })
 })
 
+// Spec: T-346, RW-2, IC-153
 test.describe('T-346 RW-2 -- Clear Filters on the report window', () => {
   test.setTimeout(240_000)
 

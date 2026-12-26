@@ -1,6 +1,6 @@
 // Contract test: FR-151 table T-330 SV-7 / SV-8 and table T-331 against filteredSearchRows and columnValuesOf (UF-181).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -8,8 +8,11 @@ import { describe, expect, it } from 'vitest'
 import {
   columnValuesOf,
   filteredSearchRows,
+  storedFilterOf,
+  storedSortOf,
   type ColumnFilter,
   type ColumnSort,
+  type StoredLook,
 } from '../../src/adapter/screen-renderer/search-table-filters'
 import type {
   CommentBoxSearchRow,
@@ -19,7 +22,7 @@ import type {
 } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken, type SpecRow } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 function rowOf(table: string, id: string): SpecRow {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -31,26 +34,26 @@ const cellOf = (table: string, id: string, heading: string): string => unbroken(
 
 const SV_7 = cellOf('T-330', 'SV-7', '定め')
 const SV_7_ITEMS =
-  '値の一覧は、担当名の列では 1 人ずつ、ほかの列ではセルの値ごとに 1 項目、空のセルは「（空白）」の 1 項目。'
-const SV_7_DATES = '日付の列は、値の一覧とフィルタの中の検索欄の代わりに、操作の段（`IC-123`・`IC-124`）の下で「いつから」「いつまで」を宿主の日付の入力で選ばせる。'
-const SV_7_ALL = '列のフィルタどうし、語と列のフィルタは、すべてを満たす行だけを残す。'
-const SV_7_ASSIGNEES = '担当名の列は、担当のうち 1 人でもチェックした値なら残す。'
-const SV_7_BLANK_DATES = '日付の列に「いつから」か「いつまで」を置くと、その日付の空の行は外す。'
+  '`GRS` は、値の一覧の項目を、担当名の列では 1 人ずつ、ほかの列ではセルの値ごとに 1 つ作ること。'
+const SV_7_DATES = '`GRS` は、日付の列のフィルターでは、値の一覧とフィルターの中の検索欄の代わりに、操作の段（`IC-123`・`IC-124`）の下で「いつから」「いつまで」を宿主の日付の入力で選ばせること。'
+const SV_7_ALL = '`GRS` は、列のフィルターどうしと、語と列のフィルターについて、すべてを満たす行だけを残すこと。'
+const SV_7_ASSIGNEES = '`GRS` は、担当名の列のフィルターでは、担当のうち 1 人でもチェックした値の行を残すこと。'
+const SV_7_BLANK_DATES = '日付の列に「いつから」か「いつまで」を置いたとき、`GRS` は、置いた列の日付が空の行を外すこと。'
 
 const SV_8 = cellOf('T-330', 'SV-8', '定め')
-const SV_8_ONE = '並べ替える列は 1 つ。'
+const SV_8_ONE = '`GRS` は、並べ替える列を 1 つにすること。'
 const SV_8_STATES =
-  '状態の列（`SQ-5`）の昇順は 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定、降順はその逆'
-const SV_8_TIES = '同じ値の行は既定の並びを保ち、空の値は向きによらず末尾。'
+  '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+const SV_8_TIES = '`GRS` は、値が同じ行の既定の並びを保つこと。'
 const SV_8_DEFAULT =
-  '既定の並びは、タスクグループの木の上からの並び → `SQ-3`（コメントボックスは `SQ-9`）→ `Task.uid`（コメントボックスは `id`）'
+  '`GRS` は、既定の並びを、タスクグループの木の上からの並び → `SQ-3`（コメントボックスは `SQ-9`）→ `Task.uid`（コメントボックスは `id`）の順で決めること。'
 
 const SQ_6_JOIN = '最上位から順に「 → 」で繋ぐ'
 
-// see T-019a
-// WHY: the fixture spells a state as PlanActualState does; the first case pins each spelling to its row's word.
-// see T-021, SQ-5
-// WHY: CR-760 gives a row the marker of its state (no row of this fixture is late or diagnosed).
+// Spec: T-019a
+// Why: the fixture spells a state as PlanActualState does; the first case pins each spelling to its row's word.
+// Spec: T-021, SQ-5
+// Why: CR-760 gives a row the marker of its state (no row of this fixture is late or diagnosed).
 const MARKER_OF: Readonly<Record<PlanActualState, string>> = {
   notStarted: 'PM-1a',
   inProgress: 'PM-1',
@@ -105,7 +108,7 @@ const P1 = '1. Program'
 const P15 = '1.5 Steering'
 const P2 = '2. Review'
 
-// WHY: the seam hands the rows over in SV-8's default order, so this array order IS the default order.
+// Why: the seam hands the rows over in SV-8's default order, so this array order IS the default order.
 // Uids 2 and 5 share a start day and uids 3 and 6 a blank name, so a tie or a blank that moves is seen.
 const ROWS: SearchRows = {
   taskRows: [
@@ -143,13 +146,24 @@ const between = (column: string, from: string | null, to: string | null): Column
 
 const filtersOf = (...columns: readonly ColumnFilter[]): Filters => columns
 
+const lookOf = (filters: Filters, sort: ColumnSort | null): StoredLook => {
+  const columnFilters = filters.flatMap((one) => {
+    const stored = storedFilterOf(one)
+    return stored === null ? [] : [stored]
+  })
+  return {
+    ...(columnFilters.length === 0 ? {} : { columnFilters }),
+    ...(sort === null ? {} : { columnSort: storedSortOf(sort) }),
+  }
+}
+
 const uidsOf = (rows: SearchRows): readonly number[] => rows.taskRows.map((row) => row.taskUid)
 const idsOf = (rows: SearchRows): readonly string[] => rows.commentBoxRows.map((row) => row.commentBoxId)
 
 const ALL_UIDS = [1, 2, 3, 4, 5, 6]
 const ALL_IDS = ['c-1', 'c-2', 'c-3']
 
-// WHY: SV-7 prints the blank item as a word of the dictionary, so its stored value is found, not typed.
+// Why: SV-7 prints the blank item as a word of the dictionary, so its stored value is found, not typed.
 const blankItemOf = (column: string, nonBlank: readonly string[]): string => {
   const others = columnValuesOf(ROWS, column).filter((value) => !nonBlank.includes(value))
   expect(others, `${column} offers exactly one item besides its non-blank values`).toHaveLength(1)
@@ -157,17 +171,17 @@ const blankItemOf = (column: string, nonBlank: readonly string[]): string => {
 }
 
 const sorted = (column: string, direction: ColumnSort['direction']): SearchRows =>
-  filteredSearchRows(ROWS, NO_FILTERS, { column, direction })
+  filteredSearchRows(ROWS, lookOf(NO_FILTERS, { column, direction }))
 
 describe('FR-151 table T-330 SV-7 / SV-8 -- the search tables filter and sort their rows', () => {
   it('the clauses this file drives are the specification\'s, word for word', () => {
-    expect(REQUIREMENTS).toContain('**表 T-330 — 検索パネルの見せ方と振舞い**')
+    expect(REQUIREMENTS).toContain('**表 T-330 — 検索ウィンドウの見せ方と振舞い**')
     for (const clause of [SV_7_ITEMS, SV_7_DATES, SV_7_ALL, SV_7_ASSIGNEES, SV_7_BLANK_DATES]) expect(SV_7).toContain(clause)
     for (const clause of [SV_8_ONE, SV_8_STATES, SV_8_TIES, SV_8_DEFAULT]) expect(SV_8).toContain(clause)
-    expect(cellOf('T-331', 'SQ-2', 'フィルタ')).toBe('値の一覧（1 人ずつ）')
-    for (const id of ['SQ-3', 'SQ-9']) expect(cellOf('T-331', id, 'フィルタ')).toBe('いつから・いつまで')
-    expect(cellOf('T-331', 'SQ-4', 'フィルタ')).toBe('同上')
-    for (const id of ['SQ-5', 'SQ-6', 'SQ-7', 'SQ-8']) expect(cellOf('T-331', id, 'フィルタ')).toBe('値の一覧')
+    expect(cellOf('T-331', 'SQ-2', 'フィルター')).toBe('値の一覧（1 人ずつ）')
+    for (const id of ['SQ-3', 'SQ-9']) expect(cellOf('T-331', id, 'フィルター')).toBe('いつから・いつまで')
+    expect(cellOf('T-331', 'SQ-4', 'フィルター')).toBe('同上')
+    for (const id of ['SQ-5', 'SQ-6', 'SQ-7', 'SQ-8']) expect(cellOf('T-331', id, 'フィルター')).toBe('値の一覧')
     expect(cellOf('T-331', 'SQ-6', '書き方')).toContain(SQ_6_JOIN)
     for (const [id, [state, word]] of Object.entries(STATE_WORDS)) expect(cellOf('T-019a', id, '状態'), state).toBe(word)
   })
@@ -194,49 +208,49 @@ describe('FR-151 table T-330 SV-7 / SV-8 -- the search tables filter and sort th
 
   it('SV-7: a value filter keeps only the rows whose value is shown, the blank item standing for every blank cell', () => {
     const onlyAlpha = columnValuesOf(ROWS, 'SQ-1').filter((value) => value !== 'Alpha')
-    const kept = filteredSearchRows(ROWS, filtersOf(hiding('SQ-1', onlyAlpha)), null)
+    const kept = filteredSearchRows(ROWS, lookOf(filtersOf(hiding('SQ-1', onlyAlpha)), null))
     expect(uidsOf(kept)).toEqual([1, 5])
     expect(idsOf(kept), 'a task column does not filter the comment box table').toEqual(ALL_IDS)
 
-    const noBlank = filteredSearchRows(ROWS, filtersOf(hiding('SQ-1', [blankItemOf('SQ-1', ['Alpha', 'Beta', 'Gamma'])])), null)
+    const noBlank = filteredSearchRows(ROWS, lookOf(filtersOf(hiding('SQ-1', [blankItemOf('SQ-1', ['Alpha', 'Beta', 'Gamma'])])), null))
     expect(uidsOf(noBlank)).toEqual([1, 2, 4, 5])
 
-    const noSteering = filteredSearchRows(ROWS, filtersOf(hiding('SQ-8', [P15])), null)
+    const noSteering = filteredSearchRows(ROWS, lookOf(filtersOf(hiding('SQ-8', [P15])), null))
     expect(idsOf(noSteering)).toEqual(['c-2'])
     expect(uidsOf(noSteering), 'a comment box column does not filter the task table').toEqual(ALL_UIDS)
   })
 
   it('SV-7: the assignee column keeps a row while any one of its people is shown', () => {
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(hiding('SQ-2', ['Ann'])), null))).toEqual([1, 2, 3, 4, 6])
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(hiding('SQ-2', ['Ann', 'Bob'])), null))).toEqual([2, 3, 6])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(hiding('SQ-2', ['Ann'])), null)))).toEqual([1, 2, 3, 4, 6])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(hiding('SQ-2', ['Ann', 'Bob'])), null)))).toEqual([2, 3, 6])
     const blank = blankItemOf('SQ-2', ['Ann', 'Bob', 'Cid'])
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(hiding('SQ-2', [blank])), null))).toEqual([1, 2, 4, 5])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(hiding('SQ-2', [blank])), null)))).toEqual([1, 2, 4, 5])
   })
 
   it('SV-7: a date filter keeps the rows inside its bounds and, once a bound is set, drops the rows with no date', () => {
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(between('SQ-3', '2026-04-05', '2026-04-18')), null))).toEqual([2, 5, 6])
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(between('SQ-3', '2026-04-12', null)), null))).toEqual([4, 6])
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(between('SQ-3', null, '2026-04-12')), null))).toEqual([1, 2, 5])
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(between('SQ-4', '2026-04-12', null)), null))).toEqual([4, 6])
-    expect(idsOf(filteredSearchRows(ROWS, filtersOf(between('SQ-9', '2026-04-15', null)), null))).toEqual(['c-1'])
-    expect(idsOf(filteredSearchRows(ROWS, filtersOf(between('SQ-9', null, '2026-04-15')), null))).toEqual(['c-2'])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(between('SQ-3', '2026-04-05', '2026-04-18')), null)))).toEqual([2, 5, 6])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(between('SQ-3', '2026-04-12', null)), null)))).toEqual([4, 6])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(between('SQ-3', null, '2026-04-12')), null)))).toEqual([1, 2, 5])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(between('SQ-4', '2026-04-12', null)), null)))).toEqual([4, 6])
+    expect(idsOf(filteredSearchRows(ROWS, lookOf(filtersOf(between('SQ-9', '2026-04-15', null)), null)))).toEqual(['c-1'])
+    expect(idsOf(filteredSearchRows(ROWS, lookOf(filtersOf(between('SQ-9', null, '2026-04-15')), null)))).toEqual(['c-2'])
   })
 
   it('SV-7: with no bound set a date column drops nothing, and with no filter every row stays', () => {
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(between('SQ-3', null, null)), null))).toEqual(ALL_UIDS)
-    expect(uidsOf(filteredSearchRows(ROWS, NO_FILTERS, null))).toEqual(ALL_UIDS)
-    expect(idsOf(filteredSearchRows(ROWS, NO_FILTERS, null))).toEqual(ALL_IDS)
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(between('SQ-3', null, null)), null)))).toEqual(ALL_UIDS)
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(NO_FILTERS, null)))).toEqual(ALL_UIDS)
+    expect(idsOf(filteredSearchRows(ROWS, lookOf(NO_FILTERS, null)))).toEqual(ALL_IDS)
   })
 
   it('SV-7: filters on two columns keep only the rows that satisfy both', () => {
     const onlyAlpha = columnValuesOf(ROWS, 'SQ-1').filter((value) => value !== 'Alpha')
-    expect(uidsOf(filteredSearchRows(ROWS, filtersOf(between('SQ-3', '2026-04-05', null)), null))).toEqual([2, 4, 5, 6])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(filtersOf(between('SQ-3', '2026-04-05', null)), null)))).toEqual([2, 4, 5, 6])
     const both = filtersOf(hiding('SQ-1', onlyAlpha), between('SQ-3', '2026-04-05', null))
-    expect(uidsOf(filteredSearchRows(ROWS, both, null))).toEqual([5])
+    expect(uidsOf(filteredSearchRows(ROWS, lookOf(both, null)))).toEqual([5])
   })
 
   it('SV-8: with no sort the rows keep the default order, filtered or not', () => {
-    const noBeta = filteredSearchRows(ROWS, filtersOf(hiding('SQ-1', ['Beta'])), null)
+    const noBeta = filteredSearchRows(ROWS, lookOf(filtersOf(hiding('SQ-1', ['Beta'])), null))
     expect(uidsOf(noBeta)).toEqual([1, 3, 4, 5, 6])
   })
 
@@ -259,7 +273,7 @@ describe('FR-151 table T-330 SV-7 / SV-8 -- the search tables filter and sort th
 
   it('SV-8: a sort applies after the filters', () => {
     const onlyAlpha = columnValuesOf(ROWS, 'SQ-1').filter((value) => value !== 'Alpha')
-    const rows = filteredSearchRows(ROWS, filtersOf(hiding('SQ-1', onlyAlpha)), { column: 'SQ-3', direction: 'descending' })
+    const rows = filteredSearchRows(ROWS, lookOf(filtersOf(hiding('SQ-1', onlyAlpha)), { column: 'SQ-3', direction: 'descending' }))
     expect(uidsOf(rows)).toEqual([5, 1])
   })
 })

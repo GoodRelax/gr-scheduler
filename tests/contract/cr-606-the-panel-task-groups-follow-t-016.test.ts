@@ -24,28 +24,28 @@ import {
 } from './cr-606-stage'
 import { specTable } from './spec-table'
 
-// see FR-006
-const FR_006_SHOWN_FOR = '⭐ 対象が `Task` の行は、さらに同表の `出す種類` の欄で絞ること（MUST）'
+// Spec: FR-006
+const FR_006_SHOWN_FOR = 'プロパティパネルが `Task.milestone` が偽のタスクを出している間、`GRS` は、表 T-016 の `出す種類` の欄が `task` か `both` の行だけを出すこと。'
 const FR_006_BY_MILESTONE =
-  '`Task.milestone`（`_assets/fig-erd-detail.md` の `AT-30`）が真のタスクには `milestone` か `both` の行だけを、偽のタスクには `task` か `both` の行だけを出す。'
-const FR_006_NOT_BY_SHAPE = '⛔ 絞る鍵を図形の列に取ってはならない（MUST NOT）'
-const FR_006_ONLY_SAME_TARGET = '⛔ いま選ばれているものと同じ「対象」を持つ行だけを出すこと（MUST）。'
+  'プロパティパネルが `Task.milestone`（`_assets/fig-erd-detail.md` の `AT-30`）が真のタスクを出している間、`GRS` は、表 T-016 の `出す種類` の欄が `milestone` か `both` の行だけを出すこと。'
+const FR_006_NOT_BY_SHAPE = '`GRS` は、行を絞る鍵を、図形の列ではなく、名称ラベルの `ND-1` ・ `ND-2` の書き分けの鍵（表 T-251 の下の段）にすること。'
+const FR_006_ONLY_SAME_TARGET = '`GRS` は、いま選んでいるものと等しい「対象」（表 T-016 の `対象` の欄）を持つ行だけを出すこと。'
 const FR_006_PR_1_BY_KIND =
-  '名が何の名かを言う行（同表の `PR-1`）は、`FR-038` の辞書がマイルストーンのときの名も同じ行 ID で持ち、選んでいるものの種類の名で出すこと（MUST）'
+  '`GRS` は、タスクとマイルストーンの両方に出す行のうち名が何の名かを言う行（表 T-016 の `PR-1`）を、`FR-038` の辞書が `PR-1` の行 ID でタスクとマイルストーンの種類ごとに持つ名のうち、選んでいるものの種類の名で出すこと。'
 const FR_006_COLOR_NAME_LEFT =
-  '⭐ 色の行（入力の型が `色` の行）も同じであり、項目名は色の欄の 1 段目の左に置き、色の欄の 2 つの段は値の欄の左端から始めること（MUST）'
+  '`GRS` は、色の行（入力の型が `色` の行）の項目名を、色の欄の 1 段目の左に置くこと（表 T-017b の `CV-9`）。'
 const FR_006_VISUAL_ORDER =
-  '⭐ 見た目の行どうしは、どの対象でも 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べ、1 つの行に色を 1 つだけ持たせること（MUST）'
-// see FR-009
+  '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
+// Spec: FR-009
 const FR_009_ROWS =
-  '依存線を選んだときにプロパティパネルへ出す項目は、表 T-016 の `対象` が `Dependency` の行（種別・ラグ・両端）とすること（MUST）'
-const FR_009_LAG_ONLY = '⭐ 編集できるのはラグだけであり、種別と両端は同表が読み取り専用と記す'
+  '依存線を選んだとき、`GRS` は、プロパティパネルに、表 T-016 の `対象` が `PredecessorLink` の行（種別・ラグ・両端）を出すこと。'
+const FR_009_LAG_ONLY = '`GRS` は、依存線の項目のうち、ラグだけを編集できるようにすること（種別と両端は 表 T-016 が読み取り専用と記す）。'
 const FR_009_ABBREVIATION_AND_ENDS =
-  '⭐ 種別は本要求の 表 T-018 の `名` の欄の略号で、両端はタスクの名と `uid` で示すこと（MUST）'
+  '`GRS` は、プロパティパネルで、依存線の両端をタスクの名と `uid` で示すこと。'
 const T_018_ABBREVIATION =
-  '⭐ 画面に依存の種別を出すときは、本表の `名` の欄の略号（括弧の前の `FS` / `SF` / `FF` / `SS`）で出すこと（MUST）。'
-const T_018_NO_NUMBER = '⛔ 保存した数（`linkType`）をそのまま出してはならない（MUST NOT）'
-// see PR-37, PR-38
+  '`GRS` は、画面に依存の種別を出すとき、表 T-018 の `名` の欄の略号（括弧の前の `FS` / `SF` / `FF` / `SS`）で出すこと。'
+const T_018_NO_NUMBER = '`GRS` は、保存した数（`linkType`）をそのまま画面に出さないこと。'
+// Spec: PR-37, PR-38
 const PR_37_ORDER = '並びは先行の `uid` の昇順。'
 const PR_38_ORDER = '並びは後続の `uid` の昇順。'
 const NONE_IS_EMPTY = '依存が無いときは空の欄とする'
@@ -97,14 +97,14 @@ const KINDS = documentOf({
     taskOf(TASK_DRAWN_AS_MILESTONE, { milestone: false }),
   ],
   visuals: [
-    visualOf(PLAIN, { shapeKind: 'rectangle' }),
-    visualOf(MILESTONE, { shapeKind: 'milestone', milestoneGlyph: 'diamond' }),
-    visualOf(MILESTONE_DRAWN_AS_BAR, { shapeKind: 'rectangle' }),
-    visualOf(TASK_DRAWN_AS_MILESTONE, { shapeKind: 'milestone', milestoneGlyph: 'diamond' }),
+    visualOf(PLAIN, { taskShape: 'rectangle' }),
+    visualOf(MILESTONE, { milestoneShape: 'diamond' }),
+    visualOf(MILESTONE_DRAWN_AS_BAR, { taskShape: 'rectangle' }),
+    visualOf(TASK_DRAWN_AS_MILESTONE, { milestoneShape: 'diamond' }),
   ],
 })
 
-// see FR-006, T-016
+// Spec: FR-006, T-016
 const rowsFor = (kind: 'task' | 'milestone'): readonly string[] =>
   T_016.filter((one) => appliesToOf(one) === 'Task' && (one.shownFor === kind || one.shownFor === 'both')).map(
     (one) => one.id,
@@ -113,14 +113,17 @@ const rowsFor = (kind: 'task' | 'milestone'): readonly string[] =>
 const rowsOf = (panel: PropertiesPanel): readonly string[] => panel.fields.map((one) => one.row)
 
 describe(`FR-006 -- ${FR_006_SHOWN_FOR}`, () => {
+  // Spec: IMPS-1, IMPS-11, IMPS-20, IMPS-22, IMPS-26
   it(`${FR_006_BY_MILESTONE} -- a task (milestone false) gets exactly the task and both rows, in T-016 order`, () => {
     expect(rowsOf(panelOf(KINDS, taskItem(PLAIN)))).toEqual(rowsFor('task'))
   })
 
+  // Spec: IMPS-21
   it(`${FR_006_BY_MILESTONE} -- a milestone (milestone true) gets exactly the milestone and both rows, in T-016 order`, () => {
     expect(rowsOf(panelOf(KINDS, taskItem(MILESTONE)))).toEqual(rowsFor('milestone'))
   })
 
+  // Spec: IMPS-23
   it(`${FR_006_NOT_BY_SHAPE} -- Task.milestone true drawn as a rectangle still gets the milestone rows`, () => {
     expect(rowsOf(panelOf(KINDS, taskItem(MILESTONE_DRAWN_AS_BAR)))).toEqual(rowsFor('milestone'))
   })
@@ -139,6 +142,7 @@ describe(`FR-006 -- ${FR_006_SHOWN_FOR}`, () => {
     for (const id of others) expect(shown, id).not.toContain(id)
   })
 
+  // Spec: IMPS-19, IMPS-24, IMPS-25
   it(`${FR_006_ONLY_SAME_TARGET} -- no row of another target (TaskGroup, boxes, Dependency) reaches a task's panel`, () => {
     const foreign = T_016.filter((one) => appliesToOf(one) !== 'Task').map((one) => one.id)
     for (const uid of [PLAIN, MILESTONE]) {
@@ -147,11 +151,12 @@ describe(`FR-006 -- ${FR_006_SHOWN_FOR}`, () => {
     }
   })
 
+  // Spec: IMPS-120
   it(`${FR_006_VISUAL_ORDER} -- a task ends with outline width, outline color, fill color on both kinds`, () => {
     for (const uid of [PLAIN, MILESTONE]) {
       const shown = rowsOf(panelOf(KINDS, taskItem(uid)))
       const lastThree = shown.slice(-3).map((row) => itemOf(row).columns)
-      expect(lastThree, `task ${uid}`).toEqual([['strokeWidthPx'], ['strokeColor'], ['fillColor']])
+      expect(lastThree, `task ${uid}`).toEqual([['grs.style.stroke.widthPx'], ['grs.style.stroke.color'], ['grs.style.fill.color']])
     }
   })
 })
@@ -161,6 +166,7 @@ describe(`FR-006 -- ${FR_006_PR_1_BY_KIND}`, () => {
     expect(fieldOf(panelOf(KINDS, taskItem(PLAIN)), 'PR-1').name).toBe(propertyLabelOf('PR-1', 'label'))
   })
 
+  // Spec: IMPS-16
   it('a milestone names PR-1 with properties[PR-1].milestoneLabel', () => {
     expect(fieldOf(panelOf(KINDS, taskItem(MILESTONE)), 'PR-1').name).toBe(propertyLabelOf('PR-1', 'milestoneLabel'))
   })
@@ -216,25 +222,22 @@ describe('T-016 -- read-only rows show text only', () => {
 
 const linkOf = (predecessorUid: number, linkType = 1): Record<string, unknown> => ({
   predecessorUid,
-  linkType,
+  type: linkType,
   linkLag: 0,
-  lagFormat: null,
-  carry: {},
-  carryElements: [],
 })
 
-// WHY: task 5's links are held in the order 4, 1, 3 and task 5 precedes task 2 in the array,
+// Why: task 5's links are held in the order 4, 1, 3 and task 5 precedes task 2 in the array,
 // so only the uid order passes.
 const LINKED = documentOf({
   tasks: [
-    taskOf(5, { dependencies: [linkOf(4), linkOf(1), linkOf(3)] }),
+    taskOf(5, { predecessorLinks: [linkOf(4), linkOf(1), linkOf(3)] }),
     taskOf(1),
-    taskOf(2, { dependencies: [linkOf(1)] }),
+    taskOf(2, { predecessorLinks: [linkOf(1)] }),
     taskOf(3),
     taskOf(4),
-    taskOf(6, { milestone: true, ...ONE_DAY, dependencies: [linkOf(2)] }),
+    taskOf(6, { milestone: true, ...ONE_DAY, predecessorLinks: [linkOf(2)] }),
   ],
-  visuals: [visualOf(6, { shapeKind: 'milestone', milestoneGlyph: 'diamond' })],
+  visuals: [visualOf(6, { milestoneShape: 'diamond' })],
 })
 
 const endsOf = (uids: readonly number[]): string => uids.map((uid) => dependencyEndOf(`Task${uid}`, uid)).join('\n')
@@ -280,13 +283,13 @@ const successorOf = (index: number): number => 11 + index
 const LINES = documentOf({
   tasks: [
     taskOf(FROM),
-    ...LINK_TYPES.map(([, linkType], index) => taskOf(successorOf(index), { dependencies: [linkOf(FROM, linkType)] })),
+    ...LINK_TYPES.map(([, linkType], index) => taskOf(successorOf(index), { predecessorLinks: [linkOf(FROM, linkType)] })),
   ],
 })
 
 const dependencyItem = (successorUid: number): ItemRef => ({ kind: 'dependency', successorUid, ordinal: 0 })
 
-const DEPENDENCY_ROWS = T_016.filter((one) => appliesToOf(one) === 'Dependency')
+const DEPENDENCY_ROWS = T_016.filter((one) => appliesToOf(one) === 'PredecessorLink')
 
 describe(`FR-009 -- ${FR_009_ROWS}`, () => {
   it('premise: T-018 has four rows, each with a number and an abbreviation', () => {
@@ -295,28 +298,32 @@ describe(`FR-009 -- ${FR_009_ROWS}`, () => {
       expect(Number.isInteger(number), id).toBe(true)
       expect(abbreviation, id).toMatch(/^[A-Z]{2}$/)
     }
-    expect(DEPENDENCY_ROWS.map((one) => one.columns[0])).toEqual(['linkType', 'linkLag', 'predecessorUid', 'successorUid'])
+    expect(DEPENDENCY_ROWS.map((one) => one.columns[0])).toEqual(['type', 'linkLag', 'predecessorUid', 'successorUid'])
   })
 
+  // Spec: IMPS-366
   it('the panel of a selected line holds exactly T-016\'s Dependency rows, in order', () => {
     expect(rowsOf(panelOf(LINES, dependencyItem(successorOf(0))))).toEqual(DEPENDENCY_ROWS.map((one) => one.id))
   })
 
+  // Spec: IMPS-317, IMPS-318, IMPS-368
   it.each(LINK_TYPES.map(([id, number, abbreviation], index) => [id, number, abbreviation, index] as const))(
     `${T_018_ABBREVIATION} -- %s: linkType %s shows as %s`,
     (_id, number, abbreviation, index) => {
-      const field = fieldOf(panelOf(LINES, dependencyItem(successorOf(index))), rowOfColumn('linkType'))
+      const field = fieldOf(panelOf(LINES, dependencyItem(successorOf(index))), rowOfColumn('type'))
       expect(field.text).toBe(abbreviation)
       expect(field.text, T_018_NO_NUMBER).not.toBe(String(number))
     },
   )
 
+  // Spec: IMPS-369
   it(`${FR_009_ABBREVIATION_AND_ENDS} -- the two ends read as propertyField.dependencyEnd`, () => {
     const panel = panelOf(LINES, dependencyItem(successorOf(1)))
     expect(fieldOf(panel, rowOfColumn('predecessorUid')).text).toBe(dependencyEndOf(`Task${FROM}`, FROM))
     expect(fieldOf(panel, rowOfColumn('successorUid')).text).toBe(dependencyEndOf(`Task${successorOf(1)}`, successorOf(1)))
   })
 
+  // Spec: IMPS-367
   it(`${FR_009_LAG_ONLY} -- only the lag row is editable; type and both ends have no control`, () => {
     const panel = panelOf(LINES, dependencyItem(successorOf(0)))
     for (const item of DEPENDENCY_ROWS) {
@@ -332,13 +339,14 @@ describe(`FR-009 -- ${FR_009_ROWS}`, () => {
     }
   })
 
+  // Spec: IMPS-349
   it('the lag control commits CM-38 setDependencyLag on this line', () => {
     const panel = panelOf(LINES, dependencyItem(successorOf(0)))
     const field = fieldOf(panel, rowOfColumn('linkLag'))
     const control = field.controls[0]
     expect(control).toBeDefined()
     const commands = commandsOf(LINES, { row: field.row, key: control!.key, text: '2' })
-    expect(commands.map((one) => recordOf(one)['kind'])).toEqual(['setDependencyLag'])
+    expect(commands.map((one) => recordOf(one)['type'])).toEqual(['setDependencyLag'])
     expect(recordOf(commands[0]!)['predecessorUid']).toBe(FROM)
     expect(recordOf(commands[0]!)['successorUid']).toBe(successorOf(0))
   })

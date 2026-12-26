@@ -20,24 +20,24 @@ import {
   type Loose,
 } from './cr-754-stage'
 
-// see FR-072, T-369, T-380
-const T_369_AFTER_FO_16 = '本表に行を持たない設定の値は、本要求の読むだけの行として `FO-16` の後に、表 T-380 の組と並びで置くこと（MUST）'
-const T_369_HEADINGS = '⭐ 読むだけの行の前に、`FR-038` の辞書の `readOnlySettings` の `heading` の語の 1 行を置き、組ごとに見出しを置くこと（MUST）'
-const T_369_FOLDABLE = '見出しを押すとその組を畳め、初めはどの組も開いている。'
-const T_369_WORDS = '⭐ 行の名は 表 T-380 の「名の語」、値は同表の「値の見せ方」の字とすること（MUST）'
+// Spec: FR-072, T-369, T-380
+const T_369_AFTER_FO_16 = '`GRS` は、表 T-369 に行を持たない設定の値を、読むだけの行として `FO-16` の後に、表 T-380 の組と並びで置くこと。'
+const T_369_HEADINGS = '`GRS` は、読むだけの行の前に、`FR-038` の辞書の `readOnlySettings` の `heading` の語の 1 行を置くこと。'
+const T_369_FOLDABLE = '組の見出しを押したとき、`GRS` は、見出しの組を折りたたむこと。'
+const T_369_WORDS = '`GRS` は、読むだけの行の名を 表 T-380 の「名の語」とすること。'
 const T_369_NO_RAW =
-  '⛔ 値を保存の字のまま（`true`・`auto`・`0.8666666666666667`・`2026-03-29T00:00:00` など）見せてはならない（MUST NOT）'
-const T_369_NO_CONTROL = '⛔ 読むだけの行に操作子を置いてはならない（MUST NOT）'
-const T_369_FO_12 = '⭐ 数の欄の右に単位の語を置く —— 名からは単位を外し、名は 2 行（`FR-006` の折り方）に収める'
+  '`GRS` は、読むだけの行の値を保存の字のまま（例: `true`・`automatic`・`0.8666666666666667`・`2026-03-29T00:00:00`）見せないこと。'
+const T_369_NO_CONTROL = '`GRS` は、読むだけの行に入力欄を置かないこと。'
+const T_369_FO_12 = '`GRS` は、日数の数の欄の右に単位の語を置くこと。'
 
 const SECTION = 'readOnlySettings'
 const TIME_SHIFT = 'IC-162'
 const DELAY_TOLERANCE = 'K-140'
 
-// see T-380
-// WHY: CR-787 (JDG-2469) -- a row may join two stored keys in one cell segment; partner is the second of them.
+// Spec: T-380
+// Why: CR-787 (JDG-2469) -- a row may join two stored keys in one cell segment; partner is the second of them.
 interface ReadOnlyRow {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly group: string
   readonly section: string | null
   readonly key: string
@@ -48,7 +48,7 @@ interface ReadOnlyRow {
 /** @purity pure */
 const ticked = (cell: string): readonly string[] => [...cell.matchAll(/`([^`]+)`/g)].map((one) => one[1] ?? '')
 
-// WHY: T-380 read row by row; "the same group" and "the same as RN-6" are resolved against the rows above.
+// Why: T-380 read row by row; "the same group" and "the same as RN-6" are resolved against the rows above.
 const T_380: readonly ReadOnlyRow[] = (() => {
   const rows: ReadOnlyRow[] = []
   let group = ''
@@ -61,14 +61,14 @@ const T_380: readonly ReadOnlyRow[] = (() => {
     const keyCell = row.by['行（設定の鍵、上から）'] ?? ''
     const keyTokens = ticked(keyCell)
     const reusedKeys = keyTokens.find((one) => /^RN-\d+$/.test(one))
-    const prefix = keyTokens[0]?.startsWith('tableViews.') === true ? `${keyTokens[0]}.` : ''
-    // WHY: one displayed row per segment of the key cell; a segment of two keys is one row (T-380, RN-3, CR-787).
+    const prefix = keyTokens[0]?.startsWith('tableWindows.') === true ? `${keyTokens[0]}.` : ''
+    // Why: one displayed row per segment of the key cell; a segment of two keys is one row (T-380, RN-3, CR-787).
     const segments: readonly (readonly string[])[] = keyCell
       .split('・')
-      .map((segment) => ticked(segment).filter((one) => !one.startsWith('tableViews.')))
+      .map((segment) => ticked(segment).filter((one) => !one.startsWith('tableWindows.')))
       .filter((segment) => segment.length > 0)
     const own = reusedKeys !== undefined ? (keysOf.get(reusedKeys) ?? []) : segments
-    // WHY: the section name readOnlySettings in the name cell says where the words live; it names no row.
+    // Why: the section name readOnlySettings in the name cell says where the words live; it names no row.
     const nameTokens = ticked(row.by['名の語'] ?? '').filter((one) => one !== 'readOnlySettings')
     const reusedNames = nameTokens.find((one) => /^RN-\d+$/.test(one))
     const names = reusedNames !== undefined ? (namesOf.get(reusedNames) ?? []) : nameTokens
@@ -76,7 +76,7 @@ const T_380: readonly ReadOnlyRow[] = (() => {
     namesOf.set(row.id, names)
     own.forEach((keys, at) =>
       rows.push({
-        rowId: row.id,
+        specTableRowId: row.id,
         group,
         section,
         key: `${prefix}${keys[0] ?? ''}`,
@@ -97,16 +97,77 @@ const word = (part: string, language: DisplayLanguage, fill: Record<string, stri
   Object.entries(fill).reduce((text, [slot, value]) => text.split(`{${slot}}`).join(value), partWord(SECTION, part, language))
 
 /** @purity pure */
-function columnWord(rowId: string, language: DisplayLanguage): string {
+function columnWord(specTableRowId: string, language: DisplayLanguage): string {
   for (const section of ['searchColumns', 'resourceListColumns', 'delayReportColumns']) {
-    const found = (MARKED_WORDS[section] as readonly Loose[]).find((one) => one['rowId'] === rowId)
+    const found = (MARKED_WORDS[section] as readonly Loose[]).find((one) => one['specTableRowId'] === specTableRowId)
     if (found !== undefined) return found['text'][language] as string
   }
-  throw new Error(`no table heading word for column ${rowId}`)
+  throw new Error(`no table heading word for column ${specTableRowId}`)
 }
 
 /** @purity pure */
 const valueAt = (settings: Loose, key: string): unknown => key.split('.').reduce<unknown>((at, part) => (at as Loose | undefined)?.[part], settings)
+
+const BETA_PATH_OF: Readonly<Record<string, string>> = {
+  isPlanVisible: 'scheduleCanvasElements.isPlanBarVisible',
+  isActualVisible: 'scheduleCanvasElements.isActualBarVisible',
+  isProgressMarkerVisible: 'scheduleCanvasElements.isProgressStatusMarkVisible',
+  isDependencyVisible: 'scheduleCanvasElements.isDependencyLineVisible',
+  isProgressLineVisible: 'scheduleCanvasElements.isProgressLineVisible',
+  isBaselineVisible: 'scheduleCanvasElements.isBaselineOutlineVisible',
+  isAssigneeVisible: 'scheduleCanvasElements.isAssigneeLabelVisible',
+  isPercentCompleteVisible: 'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  isPlanDatesVisible: 'scheduleCanvasElements.isPlanDatesVisible',
+  isDateGridLinesVisible: 'scheduleCanvasElements.isDateGridLinesVisible',
+  isGroupGridLinesVisible: 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
+  zoomX: 'dayWidthPx',
+  zoomY: 'verticalZoom.ratio',
+  stackDirection: 'taskPlacementDirection',
+}
+const BETA_TABLE_OF: Readonly<Record<string, string>> = {
+  searchPanel: 'searchWindow',
+  resourceList: 'resourceListWindow',
+  delayDiagnosticsReport: 'delayDiagnosisReportWindow',
+}
+const BETA_TABLE_KEY_OF: Readonly<Record<string, string>> = {
+  isScheduleFilterApplied: 'isScheduleFilteredByChecks',
+  shownTaskUids: 'checkedTaskUids',
+  shownResourceUids: 'checkedResourceUids',
+  isUnassignedShown: 'isUnassignedChecked',
+  sort: 'columnSort',
+}
+const COLUMN_ROW_OF: Readonly<Record<string, string>> = {
+  taskName: 'SQ-1',
+  resourceNames: 'SQ-2',
+  start: 'SQ-3',
+  finish: 'SQ-4',
+  progressStatus: 'SQ-5',
+  taskGroupPath: 'SQ-6',
+  text: 'SQ-7',
+  taskGroupName: 'SQ-8',
+  leaderTargetDay: 'SQ-9',
+  percentComplete: 'SQ-11',
+  actualStart: 'SQ-12',
+  actualFinish: 'SQ-13',
+  taskType: 'SQ-14',
+  resourceName: 'RQ-2',
+  resourceSelectionStatus: 'RQ-3',
+  assignedTaskCount: 'RQ-4',
+  assignedTaskNames: 'RQ-5',
+  diagnosisStatus: 'DT-1',
+}
+
+/** @purity pure */
+function betaPathOf(key: string): string {
+  const [head, table, leaf] = key.split('.')
+  if (head === 'tableViews' && table !== undefined && leaf !== undefined) {
+    return `tableWindows.${BETA_TABLE_OF[table] ?? table}.${BETA_TABLE_KEY_OF[leaf] ?? leaf}`
+  }
+  return BETA_PATH_OF[key] ?? key
+}
+
+/** @purity pure */
+const DAY_WIDTH_PX_AT_ZOOM_ONE = 3.75
 
 /** @purity pure */
 const percentOf = (ratio: number): string => String(Math.round(ratio * 100))
@@ -114,93 +175,110 @@ const percentOf = (ratio: number): string => String(Math.round(ratio * 100))
 /** @purity pure */
 const twoDigits = (n: number): string => String(n).padStart(2, '0')
 
-// see T-380, RN-3
-// WHY: the date of scrollDate and the ratio of the day scrollDateFraction as a time from 0:00, hours two digits.
+// Spec: T-380, RN-3
+// Why: the date of scrollDate and the ratio of the day scrollDateFraction as a time from 0:00, hours two digits.
 /** @purity pure */
 function leftEdgeText(date: string, dayOffset: number): string {
   const minutes = Math.round(dayOffset * 24 * 60)
   return `${date.slice(0, 10).split('-').join('/')} ${twoDigits(Math.floor(minutes / 60))}:${twoDigits(minutes % 60)}`
 }
 
-// see T-380
+// Spec: T-380
 /** @purity pure */
 function expectedValue(key: string, settings: Loose, language: DisplayLanguage): string | RegExp {
-  const value = valueAt(settings, key)
+  const value = valueAt(settings, betaPathOf(key))
   const leaf = key.split('.').pop() ?? key
-  if (leaf === 'isBaselineVisible') return word(value === true ? 'overlaid' : 'notOverlaid', language)
+  if (leaf === 'isBaselineOutlineVisible') return word(value === true ? 'overlaid' : 'notOverlaid', language)
   if (leaf === 'isThemeMonochrome') return word(value === true ? 'monochrome' : 'color', language)
-  if (leaf === 'isScheduleFilterApplied') return word(value === true ? 'filterOn' : 'filterOff', language)
+  if (leaf === 'isScheduleFilteredByChecks') return word(value === true ? 'filterOn' : 'filterOff', language)
+  // Spec: RN-7
+  if (leaf === 'isUnassignedChecked') return word(value === true ? 'shown' : 'hidden', language)
   if (typeof value === 'boolean') return word(value ? 'shown' : 'hidden', language)
-  if (leaf === 'zoomX' || leaf === 'zoomY') return word('percent', language, { n: percentOf(value as number) })
-  // WHY: CR-787 -- RN-3 joins scrollDate with scrollDateFraction, and scrollTaskGroupId with scrollTaskGroupFraction.
-  if (leaf === 'scrollDate') return value === null ? word('notSet', language) : leftEdgeText(String(value), Number(settings['scrollDateFraction']))
-  if (leaf === 'scrollTaskGroupId') {
-    const name = (TEMPLATE.schedule.taskGroups as readonly Loose[]).find((one) => one['id'] === value)?.['name']
-    if (value === null || name === undefined) return word('notSetFromTop', language)
-    const percent = word('percent', language, { n: percentOf(Number(settings['scrollTaskGroupFraction'])) })
+  if (leaf === 'dayWidthPx') return word('percent', language, { n: percentOf((value as number) / DAY_WIDTH_PX_AT_ZOOM_ONE) })
+  if (leaf === 'ratio') return word('percent', language, { n: percentOf(value as number) })
+  const place = settings['scrollPosition'] as Loose | undefined
+  const isPlaced = place?.['type'] === 'fixed'
+  if (leaf === 'leftEdgeDay') {
+    return isPlaced ? leftEdgeText(String(place['leftEdgeDay']), Number(place['leftEdgeDayOffsetPercent']) / 100) : word('notSet', language)
+  }
+  if (leaf === 'topEdgeTaskGroupId') {
+    const id = isPlaced ? place['topEdgeTaskGroupId'] : undefined
+    const name = (TEMPLATE.scheduleData.taskGroups as readonly Loose[]).find((one) => one['id'] === id)?.['name']
+    if (!isPlaced || name === undefined) return word('notSetFromTop', language)
+    const percent = word('percent', language, { n: percentOf(Number(place['topEdgeTaskGroupOffsetPercent']) / 100) })
     return word('groupFromTop', language, { name: String(name), percent })
   }
-  if (leaf === 'levelZeroTreeState') return word(value === 'collapsed' ? 'collapsed' : 'expandedAuto', language)
-  if (leaf === 'rulerFontSizePx' || leaf === 'rulerHeightPx') return word('pixels', language, { n: String(value) })
-  if (leaf === 'stackDirection') return word(value === 'down' ? 'stackDown' : 'stackUp', language)
+  if (leaf === 'taskPlacementDirection') return word(value === 'topToBottom' ? 'stackDown' : 'stackUp', language)
   if (leaf === 'columnFilters') {
-    const count = (value as readonly unknown[]).length
+    const count = ((value ?? []) as readonly unknown[]).length
     if (count === 0) return word('none', language)
     return word(count === 1 ? 'columnCountOne' : 'columnCount', language, { n: String(count) })
   }
   if (Array.isArray(value)) return value.length === 0 ? word('none', language) : word('itemCount', language, { n: String(value.length) })
-  if (leaf === 'sort') {
-    if (value === null) return word('defaultOrder', language)
+  if (leaf === 'columnSort') {
+    if (value === undefined) return word('defaultOrder', language)
     const sort = value as { readonly column: string; readonly direction: string }
-    return word(sort.direction === 'descending' ? 'sortDescending' : 'sortAscending', language, { column: columnWord(sort.column, language) })
+    const column = columnWord(COLUMN_ROW_OF[sort.column] ?? sort.column, language)
+    return word(sort.direction === 'descending' ? 'sortDescending' : 'sortAscending', language, { column })
   }
+  // Spec: RN-3
+  if (value === undefined && /(?:Ids|Uids)$/.test(leaf)) return word('none', language)
   throw new Error(`T-380 states no value form for ${key}`)
 }
 
-const FILTER = { column: 'SQ-5', hiddenValues: ['x'], fromDate: null, toDate: null }
-
-// WHY: every value of T-380 moved off the startup document's, so each value form is pressed at least once off its default.
-const MOVED: Loose = {
-  isPlanVisible: false,
-  isActualVisible: false,
-  isProgressMarkerVisible: false,
-  isDependencyVisible: false,
-  isProgressLineVisible: true,
-  isBaselineVisible: true,
-  isAssigneeVisible: true,
-  isPercentCompleteVisible: true,
-  isPlanDatesVisible: true,
-  zoomX: 1.5,
-  zoomY: 0.75,
-  scrollDate: '2026-03-29T00:00:00',
-  scrollDateFraction: 0.5,
-  scrollTaskGroupId: FIRST_GROUP_ID,
-  scrollTaskGroupFraction: 0.25,
-  pinnedTaskGroupIds: [FIRST_GROUP_ID],
-  levelZeroTreeState: 'collapsed',
-  isDateGridLinesVisible: true,
-  isGroupGridLinesVisible: false,
-  isThemeMonochrome: true,
-  rulerFontSizePx: 18,
-  rulerHeightPx: 60,
-  stackDirection: 'down',
-  tableViews: {
-    searchPanel: { isScheduleFilterApplied: true, shownTaskUids: [1, 2, 3], columnFilters: [FILTER], sort: { column: 'SQ-5', direction: 'descending' } },
-    resourceList: {
-      isScheduleFilterApplied: true,
-      shownResourceUids: [7],
-      isUnassignedShown: true,
-      columnFilters: [
-        { ...FILTER, column: 'RQ-2' },
-        { ...FILTER, column: 'RQ-3' },
-      ],
-      sort: { column: 'RQ-2', direction: 'ascending' },
-    },
-    delayDiagnosticsReport: { isScheduleFilterApplied: false, shownTaskUids: [], columnFilters: [], sort: { column: 'DT-1', direction: 'ascending' } },
-  },
-}
+const FILTER = { type: 'values', column: 'progressStatus', hiddenValues: ['x'], isBlankHidden: false }
 
 const STARTUP = TEMPLATE.documentSettings as unknown as Loose
+
+// Why: every value of T-380 moved off the startup document's, so each value form is pressed at least once off its default.
+// The alpha zoomY 0.75 has no beta ratio (at least 1), so the ratio moves to 1.75 instead.
+const MOVED: Loose = {
+  scheduleCanvasElements: {
+    ...(STARTUP['scheduleCanvasElements'] as Loose),
+    isPlanBarVisible: false,
+    isActualBarVisible: false,
+    isProgressStatusMarkVisible: false,
+    isDependencyLineVisible: false,
+    isProgressLineVisible: true,
+    isBaselineOutlineVisible: true,
+    isAssigneeLabelVisible: true,
+    isPercentCompleteLabelVisible: true,
+    isPlanDatesVisible: true,
+    isDateGridLinesVisible: true,
+    isTaskGroupGridLinesVisible: false,
+  },
+  dayWidthPx: 1.5 * DAY_WIDTH_PX_AT_ZOOM_ONE,
+  verticalZoom: { ratio: 1.75 },
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-03-29',
+    leftEdgeDayOffsetPercent: 50,
+    topEdgeTaskGroupId: FIRST_GROUP_ID,
+    topEdgeTaskGroupOffsetPercent: 25,
+  },
+  pinnedTaskGroupIds: [FIRST_GROUP_ID],
+  isThemeMonochrome: true,
+  taskPlacementDirection: 'topToBottom',
+  tableWindows: {
+    searchWindow: {
+      isScheduleFilteredByChecks: true,
+      checkedTaskUids: [1, 2, 3],
+      columnFilters: [FILTER],
+      columnSort: { column: 'progressStatus', direction: 'descending' },
+    },
+    resourceListWindow: {
+      isScheduleFilteredByChecks: true,
+      checkedResourceUids: [7],
+      isUnassignedChecked: true,
+      columnFilters: [
+        { ...FILTER, column: 'resourceName' },
+        { ...FILTER, column: 'resourceSelectionStatus' },
+      ],
+      columnSort: { column: 'resourceName', direction: 'ascending' },
+    },
+    delayDiagnosisReportWindow: { isScheduleFilteredByChecks: false, columnSort: { column: 'diagnosisStatus', direction: 'ascending' } },
+  },
+}
 const LOOKS: readonly (readonly [string, Loose])[] = [
   ['the startup document', STARTUP],
   ['every value moved', { ...STARTUP, ...MOVED }],
@@ -231,17 +309,17 @@ describe('CR-754 premise -- the clauses and table T-380 these cases read', () =>
       'groupTableViews',
     ])
     expect([...new Set(T_380.map((one) => one.section).filter((one) => one !== null))]).toEqual([
-      'Search Panel',
+      'Search Window',
       'Resource List',
-      'Delay Diagnostics Report',
+      'Delay Diagnosis Report',
     ])
-    expect(T_380.filter((one) => one.rowId === 'RN-8').map((one) => one.key.split('.').pop())).toEqual(
-      T_380.filter((one) => one.rowId === 'RN-6').map((one) => one.key.split('.').pop()),
+    expect(T_380.filter((one) => one.specTableRowId === 'RN-8').map((one) => one.key.split('.').pop())).toEqual(
+      T_380.filter((one) => one.specTableRowId === 'RN-6').map((one) => one.key.split('.').pop()),
     )
   })
 
-  it('JDG-2103: the column filters read "列ごとのフィルタ"', () => {
-    expect(partWord(SECTION, 'columnFilters', 'ja')).toBe('列ごとのフィルタ')
+  it('JDG-2103: the column filters read "列ごとのフィルター"', () => {
+    expect(partWord(SECTION, 'columnFilters', 'ja')).toBe('列ごとのフィルター')
   })
 
   it('JDG-2234 / JDG-2240: the en words are Shown / Hidden, View, Shown Resources, and the eleven true-false rows read as the things', () => {
@@ -252,7 +330,7 @@ describe('CR-754 premise -- the clauses and table T-380 these cases read', () =>
     expect(things).toEqual([
       'Plan',
       'Actual',
-      'Progress Marker',
+      'Progress Status Mark',
       'Dependency Lines',
       'Progress Line',
       'Baseline',
@@ -260,12 +338,13 @@ describe('CR-754 premise -- the clauses and table T-380 these cases read', () =>
       'Percent Complete Label',
       'Planned Dates',
       'Date Grid Lines',
-      'Group Grid Lines',
+      'Task Group Grid Lines',
     ])
   })
 })
 
 describe(`T-369 -- ${T_369_AFTER_FO_16}`, () => {
+  // Spec: IMPS-106
   it.each(LANGUAGES)('%s: the read-only rows come after FO-16 and nothing else does', (language) => {
     const fields = panelOf(language).fields
     const shift = fields.findIndex((one) => one.name === iconLabel(TIME_SHIFT, language))
@@ -275,6 +354,7 @@ describe(`T-369 -- ${T_369_AFTER_FO_16}`, () => {
     expect(fields.slice(firstReadOnly).every((one) => one.readOnlyGroup !== undefined)).toBe(true)
   })
 
+  // Spec: IMPS-111, IMPS-115
   it.each(LANGUAGES)('%s: the rows stand in the groups and the order of T-380, every group and window named by the dictionary', (language) => {
     const drawn = readOnlyFieldsOf(panelOf(language)).map((one) => ({
       group: one.readOnlyGroup?.name,
@@ -303,6 +383,7 @@ describe(`T-369 -- ${T_369_AFTER_FO_16}`, () => {
 })
 
 describe(`T-369 -- ${T_369_WORDS}`, () => {
+  // Spec: IMPS-112
   it.each(LOOKS.flatMap(([name, settings]) => LANGUAGES.map((language) => [name, language, settings] as const)))(
     '%s, %s: every value is shown in the words of T-380',
     (_name, language, settings) => {
@@ -319,6 +400,7 @@ describe(`T-369 -- ${T_369_WORDS}`, () => {
 })
 
 describe(`T-369 -- ${T_369_NO_RAW}`, () => {
+  // Spec: IMPS-113
   it.each(LOOKS.flatMap(([name, settings]) => LANGUAGES.map((language) => [name, language, settings] as const)))(
     '%s, %s: no value is the stored text',
     (_name, language, settings) => {
@@ -332,14 +414,24 @@ describe(`T-369 -- ${T_369_NO_RAW}`, () => {
   )
 
   it('a scroll offset of the day such as 0.8666666666666667 reads as a time on the left edge row (RN-3, CR-787)', () => {
-    const settings = { ...STARTUP, scrollDate: '2026-03-29T00:00:00', scrollDateFraction: 0.8666666666666667 }
+    const settings = {
+      ...STARTUP,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-03-29',
+        leftEdgeDayOffsetPercent: 0.8666666666666667 * 100,
+        topEdgeTaskGroupId: FIRST_GROUP_ID,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+    }
     const field = readOnlyFieldsOf(panelOf('ja', settings)).find((one) => one.name === partWord(SECTION, 'viewLeftEdge', 'ja'))
-    expect(field?.text).toBe(expectedValue('scrollDate', settings, 'ja'))
+    expect(field?.text).toBe(expectedValue('scrollPosition.leftEdgeDay', settings, 'ja'))
     expect(field?.text).toBe('2026/03/29 20:48')
   })
 })
 
 describe(`T-369 -- ${T_369_NO_CONTROL}`, () => {
+  // Spec: IMPS-114
   it.each(LANGUAGES)('%s: no read-only row carries a control or reads as editable', (language) => {
     for (const field of readOnlyFieldsOf(panelOf(language))) {
       expect(field.controls, field.name).toEqual([])
@@ -358,10 +450,12 @@ describe(`T-369 -- ${T_369_NO_CONTROL}`, () => {
 })
 
 describe(`T-369 -- ${T_369_HEADINGS}`, () => {
+  // Spec: IMPS-107
   it.each(LANGUAGES)('%s: the panel carries the heading word of readOnlySettings', (language) => {
     expect(panelOf(language).readOnlyHeading).toBe(partWord(SECTION, 'heading', language))
   })
 
+  // Spec: IMPS-108
   it.each(LANGUAGES)(`%s drawn: the heading line, then each group as an open box headed by its name -- ${T_369_FOLDABLE}`, (language) => {
     const drawn = drawnPanel(panelOf(language))
     const children = drawn.children
@@ -380,13 +474,14 @@ describe(`T-369 -- ${T_369_HEADINGS}`, () => {
     })
   })
 
+  // Spec: IMPS-116, IMPS-117
   it.each(LANGUAGES)('%s drawn: the table views group heads each window with its name and no row carries the window name', (language) => {
     const drawn = drawnPanel(panelOf(language))
     const box = drawn.children.find((one) => one.tagName === 'DETAILS' && one.textContent.startsWith(partWord(SECTION, 'groupTableViews', language)))
     expect(box, 'premise: the table views group is drawn').toBeDefined()
     const headings = selfAndDescendants(box as FakeElement).filter((one) => one.getAttribute('data-read-only-section') !== null)
     expect(headings.map((one) => one.textContent)).toEqual(
-      ['Search Panel', 'Resource List', 'Delay Diagnostics Report'].map((one) => surfaceHeading(one, language)),
+      ['Search Window', 'Resource List', 'Delay Diagnosis Report'].map((one) => surfaceHeading(one, language)),
     )
     const windowNames = headings.map((one) => one.textContent)
     for (const field of readOnlyFieldsOf(panelOf(language)).filter((one) => one.readOnlyGroup?.section !== undefined)) {
@@ -396,6 +491,7 @@ describe(`T-369 -- ${T_369_HEADINGS}`, () => {
 })
 
 describe(`T-369 FO-12 -- ${T_369_FO_12}`, () => {
+  // Spec: IMPS-576
   it.each(LANGUAGES)('%s: the unit is the dictionary word workingDaysUnit, and the name holds no unit', (language) => {
     const field = panelOf(language).fields.find((one) => one.name === settingLabel(DELAY_TOLERANCE, language))
     expect(field, 'premise: FO-12 is a field').toBeDefined()

@@ -1,22 +1,22 @@
-// The values the screen uses that the document does not keep.
+// File: ScreenState: The values the screen uses that the document does not keep.
 // @unit      UF-59   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenState, layer documentModel (table T-062)
 // @purity    pure
 // @publishes table T-064 row PI-36
 
-import type { TableViews } from '../document-settings/document-settings'
 
-// see PV-4, PV-5
+// Why: the actual a step took off a task (cycleTaskProgressStatus.removedActual); an absent key is a column the task did not hold.
 export interface RememberedActual {
-  readonly actualStart: string | null
-  readonly actualFinish: string | null
-  readonly stop: string | null
-  readonly carriedActualDuration: string | null
+  readonly actualStart?: string
+  readonly actualFinish?: string
+  readonly stop?: string
+  readonly passthroughActualDuration?: string
 }
 
-// see T-335, RG-16
-// WHY: the words of escapePressed.rung that RG-16 names: the three table windows (T-353) and the help.
-export type WindowName = keyof TableViews | 'helpModal'
+// Why: the words of escapePressed.rung that RG-16 names: the three table windows (T-353), the help and Holiday Settings.
+// Trap: these are the screen's words (state-machines.json), not the tableWindows keys of the document
+// (searchWindow, delayDiagnosisReportWindow, resourceListWindow); the screen words move when that manuscript does.
+export type WindowName = 'searchPanel' | 'delayDiagnosisReport' | 'resourceList' | 'holidaySettings' | 'helpModal'
 
 export type EscapeTarget =
   | 'notice'
@@ -34,45 +34,48 @@ export type EscapeTarget =
 
 export type DualCursorSide = 'cursorA' | 'cursorB'
 
-// see RG-16, RW-5, RO-6
 export interface WindowStanding {
   readonly isSearchPanelStanding?: boolean
   readonly isHelpStanding?: boolean
   readonly isDelayDiagnosticsReportStanding?: boolean
   readonly isResourceListStanding?: boolean
+  readonly isHolidaySettingsStanding?: boolean
   readonly focusedWindow?: WindowName | null
-  // WHY: RW-5, RO-6 -- the three table windows share UZ-6; the one opened later is in front.
+  // Why: RW-5, RO-6, WC-11 -- the three table windows and Holiday Settings share UZ-6; the one opened later is in front.
   readonly isDelayDiagnosticsReportInFront?: boolean
   readonly isResourceListInFront?: boolean
+  readonly isHolidaySettingsInFront?: boolean
 }
 
-// TRAP: an optional member's level must be reckoned once, by the holder of that value;
+// Trap: an optional member's level must be reckoned once, by the holder of that value;
 // a second caller that cannot see it answers the next level down and spends two levels.
 export interface EscapeContext extends WindowStanding {
   readonly isNoticeStanding?: boolean
   readonly isTextEntryUnsettled: boolean
   readonly isSurfaceOpen: boolean
-  readonly gestureInFlight: boolean
+  readonly isDragInProgress: boolean
   readonly isFocusInPropertiesPanel?: boolean
   readonly isArmed: boolean
   readonly isSelectionStanding?: boolean
-  readonly dualCursorMode: boolean
+  readonly isDualCursorMode: boolean
   readonly isConfirmationStanding?: boolean
   readonly isPropertiesPanelOpen?: boolean
   readonly isTooltipStanding?: boolean
   readonly isFullScreen?: boolean
 }
 
-// see T-337, RW-5, RO-6, UZ-6
-// WHY: each window says only whether it is in front, so one that is not falls behind the other two.
+// Spec: T-337, RW-5, RO-6, UZ-6, WC-11
+// Why: each window says only whether it is in front, so one that is not falls behind the others.
 /** @purity pure */
 function windowsFrontToBack(standing: WindowStanding): readonly WindowName[] {
   const reportAndSearch: readonly WindowName[] =
     standing.isDelayDiagnosticsReportInFront === true
-      ? ['delayDiagnosticsReport', 'searchPanel']
-      : ['searchPanel', 'delayDiagnosticsReport']
-  const sharedLayer: readonly WindowName[] =
+      ? ['delayDiagnosisReport', 'searchPanel']
+      : ['searchPanel', 'delayDiagnosisReport']
+  const tableWindows: readonly WindowName[] =
     standing.isResourceListInFront === true ? ['resourceList', ...reportAndSearch] : [...reportAndSearch, 'resourceList']
+  const sharedLayer: readonly WindowName[] =
+    standing.isHolidaySettingsInFront === true ? ['holidaySettings', ...tableWindows] : [...tableWindows, 'holidaySettings']
   return [...sharedLayer, 'helpModal']
 }
 
@@ -83,15 +86,17 @@ function isWindowStanding(standing: WindowStanding, window: WindowName): boolean
       return standing.isSearchPanelStanding === true
     case 'helpModal':
       return standing.isHelpStanding === true
-    case 'delayDiagnosticsReport':
+    case 'delayDiagnosisReport':
       return standing.isDelayDiagnosticsReportStanding === true
     case 'resourceList':
       return standing.isResourceListStanding === true
+    case 'holidaySettings':
+      return standing.isHolidaySettingsStanding === true
   }
 }
 
-// see IN-4, RG-16, T-337
-// WHY: one Esc closes one window: the focused one first, otherwise the front-most of table T-337.
+// Spec: IN-4, RG-16, T-337
+// Why: one Esc closes one window: the focused one first, otherwise the front-most of table T-337.
 /** @purity pure */
 export function windowClosedByEscape(standing: WindowStanding): WindowName | null {
   const focused = standing.focusedWindow ?? null
@@ -99,23 +104,23 @@ export function windowClosedByEscape(standing: WindowStanding): WindowName | nul
   return windowsFrontToBack(standing).find((window) => isWindowStanding(standing, window)) ?? null
 }
 
-// see IN-4, T-283
+// Spec: IN-4, T-283, SK-8, IMPS-1834, IMPS-1842
 /** @purity pure */
 export function escapeTarget(context: EscapeContext): EscapeTarget | null {
   if (context.isNoticeStanding === true) return 'notice'
   if (context.isTextEntryUnsettled) return 'textEntry'
   if (context.isConfirmationStanding === true) return 'confirmation'
   if (context.isSurfaceOpen) return 'surface'
-  if (context.gestureInFlight) return 'gesture'
-  // WHY: IN-4 -- while the focus is in the properties panel, the panel rung takes this Esc first.
+  if (context.isDragInProgress) return 'gesture'
+  // Why: a focused panel field is nearer to the person than any window, so its rung answers the Esc first (IN-4).
   const window = context.isFocusInPropertiesPanel === true ? null : windowClosedByEscape(context)
   if (window !== null) return window
   if (context.isPropertiesPanelOpen === true) return 'propertiesPanel'
   if (context.isArmed) return 'armed'
   if (context.isSelectionStanding === true) return 'selection'
-  if (context.dualCursorMode) return 'dualCursorMode'
+  if (context.isDualCursorMode) return 'dualCursorMode'
   if (context.isTooltipStanding === true) return 'tooltip'
-  // WHY: IN-4 -- full screen is left only when nothing else is left to cancel.
+  // Why: full screen is the outermost state; leaving it while something nearer stands would cancel the wrong thing (IN-4).
   if (context.isFullScreen === true) return 'fullScreen'
   return null
 }
@@ -124,7 +129,7 @@ export function escapeTarget(context: EscapeContext): EscapeTarget | null {
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-333)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-333, FR-151
+// Spec: T-333, FR-151
 export const NOT_STORED_SEARCH_PANEL_FONT_SIZES: {
   readonly 'S-430': number
   readonly 'S-431': number

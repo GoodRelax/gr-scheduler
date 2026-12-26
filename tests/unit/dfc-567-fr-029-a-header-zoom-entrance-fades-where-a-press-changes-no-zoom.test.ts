@@ -2,24 +2,28 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { join } from 'node:path'
+
 import type { CommandItem } from '../../src/adapter/screen-renderer/screen-renderer'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+import { readRepoFile } from '../spec-files'
 import { numberIn, REQUIREMENTS, rowOf, shell, taskGroupDocument, type ShellBench, type TaskGroupSeed } from './cr-541-stage'
 
 const FR_029_FAINT =
-  'その入口を押しても、いま文書にも画面にも何も変えられないときは、その入口を薄く描くこと（MUST）'
-const FR_029_EVERY_SURFACE = '本規則は `_assets/tbl-glossary.md` の 表 T-109 の全行に当たる —— タスクグループの操作子もパレットもヘッダーも同じである。'
-const FR_016_THE_RANGE = 'ズームの倍率は表 T-203 の `S-75` / `S-76` が持つ範囲へ収めること（MUST）'
+  '`GRS` は、押してもいま文書にも画面にも何も変えられない入口を薄く描くこと。'
+const FR_029_EVERY_SURFACE = '`GRS` は、`IMPS-1108` 〜 `IMPS-1115` の薄さの規則を、`_assets/tbl-glossary.md` の 表 T-109 の全行の入口に当てること（`Task Group Buttons` もパレットもヘッダーも同じである）。'
+const FR_016_THE_RANGE = '`GRS` は、ズームの倍率を表 T-203 の `S-75` / `S-76` が持つ範囲へ収めること。'
 const FR_016_ZOOM_X_CEILING =
-  '⭐ 日付の軸（`zoomX`）の上限は、見えている範囲が `_assets/tbl-settings.md` の 表 T-206 の `S-229` 日を下回らない倍率とすること（MUST） —— `Task Group Area` の幅 ÷（`S-229` × 等倍のときの 1 日の幅）である。'
-const FR_016_DAY_WIDTH_SCALED = 'ここでいう等倍のときの 1 日の幅は、`FR-039` の表示の倍率の描く比を掛けたあとの `S-1` である'
-const FR_016_NO_DEAD_ENTRANCE = '⛔ 上限に達したことを、押しても何も起きない入口で示してはならない（MUST NOT） —— 作法は `FR-029` に従う。'
+  '`GRS` は、日付の軸（`zoomX`）の上限を、見えている範囲が `_assets/tbl-settings.md` の 表 T-206 の `S-229` 日を下回らない倍率 —— `Task Group Lanes` の幅 ÷（`S-229` × 等倍のときの 1 日の幅） —— にすること。'
+const FR_016_DAY_WIDTH_SCALED = '等倍のときの 1 日の幅は、`FR-039` の表示の倍率の描く比を掛けたあとの `S-1` とする。'
+const FR_016_NO_DEAD_ENTRANCE = '`GRS` は、上限に達して押しても何も変えられない入口を、`FR-029` の 表 T-680 の `IMPS-1108` のとおり薄く描くこと。'
 const ZE_1_THE_LOWER_END =
-  '⭐ いまの `zoomY` が次の ① と ② をともに満たすとき、縦軸は縮める側の端にあるとすること（MUST）'
+  '`GRS` は、次の ① と ② をともに満たすとき、縦軸を縮める側の端にあるとすること。'
 const ZE_2_NO_WRITE_AT_THE_END =
-  '端にあるときに縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたら、`zoomY` を書き換えてはならない（MUST NOT）'
+  '縦軸が縮める側の端にある間、縮める入力（表 T-023 の `MK-4` の縮める向き、`_assets/tbl-glossary.md` の 表 T-109 の `IC-14`、表 T-036 の `SK-16c`）を受けたとき、`GRS` は `S-76` と `S-629` を書き換えないこと。'
 const ZE_3_NO_WRITE_AT_THE_CEILING =
-  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）で、本要求の上限で止めた値がいまの `zoomY` と等しいときは、`zoomY` を書き換えてはならない（MUST NOT）'
+  '拡げる入力（`MK-4` の拡げる向き、`IC-15`、`SK-16a`）を受け、いまより深い深さで `FR-018` が描くタスクグループがいまと変わるものが無く、縦軸の上限（`IMPS-1469`）と `S-76` の範囲で止めた値がいまの縦の倍率と等しいとき、`GRS` は、`S-76` と `S-629` を書き換えないこと。'
 const T_262_END_IS_FR_029 = '⚠️ 端で押した `IC-14` / `IC-15` は `FR-029` の「押しても何も変えられない入口」に当たる'
 
 describe('DFC-567 part 3 -- the manuscript these cases are driven by', () => {
@@ -29,7 +33,7 @@ describe('DFC-567 part 3 -- the manuscript these cases are driven by', () => {
     ['FR-016 (MUST) -- a zoom stays in the S-75 / S-76 range', FR_016_THE_RANGE],
     ['FR-016 (MUST) -- the zoomX ceiling keeps S-229 days in view', FR_016_ZOOM_X_CEILING],
     ['FR-016 -- the day width is S-1 after the display scale ratio', FR_016_DAY_WIDTH_SCALED],
-    ['FR-016 (MUST NOT) -- a ceiling is not told by a dead entrance', FR_016_NO_DEAD_ENTRANCE],
+    ['FR-016 (MUST) -- an entrance that changes nothing at the ceiling fades', FR_016_NO_DEAD_ENTRANCE],
     ['T-262 ZE-1 (MUST) -- the lower end of zoomY', ZE_1_THE_LOWER_END],
     ['T-262 ZE-2 (MUST NOT) -- IC-14 at the lower end writes nothing', ZE_2_NO_WRITE_AT_THE_END],
     ['T-262 ZE-3 (MUST NOT) -- IC-15 at the ceiling writes nothing', ZE_3_NO_WRITE_AT_THE_CEILING],
@@ -47,12 +51,9 @@ describe('DFC-567 part 3 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// see T-201, T-206, T-203
+// Spec: T-201, T-206, T-203
 const setting = (table: string, id: string, column: string): number => numberIn(rowOf(table, id).by[column] ?? '')
 const S_1 = setting('T-201', 'S-1', '既定値')
-const S_4 = setting('T-201', 'S-4', '既定値')
-const S_5 = setting('T-201', 'S-5', '既定値')
-const S_6 = setting('T-201', 'S-6', '既定値')
 const S_53 = setting('T-201', 'S-53', '既定値')
 const S_54 = setting('T-201', 'S-54', '既定値')
 const S_229 = setting('T-206', 'S-229', '既定')
@@ -70,7 +71,7 @@ const B = 'cccccccc-0000-4000-8000-000000000002'
 const C = 'cccccccc-0000-4000-8000-000000000003'
 const Z = 'cccccccc-0000-4000-8000-000000000004'
 
-// WHY: depth 3, so FR-018 drops task groups as zoomY lowers and ZE-1 (2) is a real condition here.
+// Why: depth 3, so FR-018 drops task groups as zoomY lowers and ZE-1 (2) is a real condition here.
 const DEEP: readonly TaskGroupSeed[] = [
   { id: A, parentId: null },
   { id: B, parentId: A },
@@ -108,13 +109,32 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
+
 function bench(settings: Record<string, unknown> = {}): ShellBench {
-  const built = shell(taskGroupDocument(DEEP, { zoomX: 1, zoomY: 1, displayScale: DEFAULT_DISPLAY_SCALE, ...settings }))
+  const built = shell(
+    taskGroupDocument(DEEP, {
+      dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE,
+      verticalZoom: { ratio: 1 },
+      displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+      ...settings,
+    }),
+  )
   benches.push(built)
   return built
 }
 
-const zoomOf = (built: ShellBench, axis: Axis): number => built.loop.document().documentSettings[axis] as number
+const BETA_SCHEMA = JSON.parse(readRepoFile(join(process.cwd(), 'studies', '76-grs-json-beta-shape', 'terms', 'grs-json-beta.schema.json'), 'utf8')) as {
+  readonly properties: { readonly documentSettings: { readonly properties: { readonly dayWidthPx: { readonly maximum: number } } } }
+}
+const SCHEMA_ZOOM_X_CEILING = BETA_SCHEMA.properties.documentSettings.properties.dayWidthPx.maximum / DAY_WIDTH_AT_ZOOM_ONE
+
+const zoomXOf = (built: ShellBench): number => (built.loop.document().documentSettings?.dayWidthPx ?? DAY_WIDTH_AT_ZOOM_ONE) / DAY_WIDTH_AT_ZOOM_ONE
+
+const verticalRatioOf = (built: ShellBench): number => built.loop.document().documentSettings?.verticalZoom?.ratio ?? 1
+
+const zoomOf = (built: ShellBench, axis: Axis): number | string =>
+  axis === 'zoomX' ? zoomXOf(built) : JSON.stringify(built.loop.document().documentSettings?.verticalZoom ?? {})
 
 function entranceOf(built: ShellBench, icon: string): CommandItem {
   const found = built.last().appHeaderItems.commands.filter((one) => one.icon === icon)
@@ -128,12 +148,12 @@ const enabledOf = (built: ShellBench): Record<string, boolean> =>
 const press = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 
 interface Step {
-  readonly at: number
+  readonly at: number | string
   readonly wasEnabled: boolean
   readonly changed: boolean
 }
 
-// WHY: the walk records, per press, the drawn state before it and whether the press moved the zoom, so faintness is compared with the effect itself.
+// Why: the walk records, per press, the drawn state before it and whether the press moved the zoom, so faintness is compared with the effect itself.
 function walkToEnd(built: ShellBench, entrance: ZoomEntrance): readonly Step[] {
   const steps: Step[] = []
   for (let turn = 0; turn < 120; turn += 1) {
@@ -155,6 +175,7 @@ describe('DFC-567 part 3 -- FR-029 in between, all four zoom entrances are drawn
 })
 
 describe('DFC-567 part 3 -- FR-029 a zoom entrance is faint exactly when a press changes no zoom', () => {
+  // Spec: IMPS-1109
   it.each(ENTRANCES)('$icon pressed from 1 to its end ($end): every press finds it dark when it moves the zoom, faint when it does not', (entrance) => {
     const built = bench()
     const steps = walkToEnd(built, entrance)
@@ -185,28 +206,30 @@ describe('DFC-567 part 3 -- FR-029 a zoom entrance is faint exactly when a press
 })
 
 describe('DFC-567 part 3 -- the ends the walks stop at are the ends the manuscript names', () => {
+  // Spec: IMPS-1458
   it('IC-12 stops on the S-75 floor S-54 (S-97)', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[0]!)
-    expect(zoomOf(built, 'zoomX'), FR_016_THE_RANGE).toBeCloseTo(S_54, 12)
+    expect(zoomXOf(built), FR_016_THE_RANGE).toBeCloseTo(S_54, 12)
   })
 
-  it('IC-13 stops on the FR-016 zoomX ceiling: Task Group Area width / (S-229 x S-1 x the S-236 ratio at the default display scale)', () => {
+  // Spec: IMPS-1460, IMPS-1461
+  it('IC-13 stops on the FR-016 zoomX ceiling: Task Group Lanes width / (S-229 x S-1 x the S-236 ratio at the default display scale)', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[1]!)
     const width = built.loop.current()?.regions.taskGroupArea.width
     if (width === undefined) throw new Error('the loop has drawn no frame')
-    const ratio = S_236 * (DEFAULT_DISPLAY_SCALE / 100)
-    expect(zoomOf(built, 'zoomX'), FR_016_ZOOM_X_CEILING).toBeCloseTo(width / (S_229 * S_1 * ratio), 6)
+    const ratio = S_236 * DEFAULT_DISPLAY_SCALE
+    expect(zoomXOf(built), FR_016_ZOOM_X_CEILING).toBeCloseTo(Math.min(width / (S_229 * S_1 * ratio), SCHEMA_ZOOM_X_CEILING), 6)
   })
 
-  it('IC-14 stops inside the T-262 ZE-1 lower end: (1) the plan height is on its floor and (2) the task groups drawn are those drawn at S-54', () => {
+  it('IC-14 stops inside the T-262 ZE-1 lower end: (1) the ratio is on its floor 1 at depth 1 and (2) the task groups drawn are those drawn there', () => {
     const built = bench()
     walkToEnd(built, ENTRANCES[2]!)
-    const stopped = zoomOf(built, 'zoomY')
-    expect(S_4 * stopped, 'ZE-1 (1)').toBeLessThanOrEqual(S_6 / S_5)
+    const stopped = verticalRatioOf(built)
+    expect(built.loop.document().documentSettings?.verticalZoom, 'ZE-1 (1)').toEqual({ ratio: 1, automaticallyShownDepth: 1 })
     const drawn = (one: ShellBench): readonly string[] => (one.loop.current()?.layout.taskGroups ?? []).map((group) => group.taskGroupId)
-    expect(drawn(built), 'ZE-1 (2)').toEqual(drawn(bench({ zoomY: S_54 })))
+    expect(drawn(built), 'ZE-1 (2)').toEqual(drawn(bench({ verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } })))
     expect(stopped * S_53, 'premise: one S-53 step up leaves the end').toBeGreaterThan(stopped)
   })
 

@@ -1,6 +1,6 @@
 // DFC-2951 spec-only cases: a comment box placed with the armed press (AR-5) is written with the S-600 offset so its tip and leader stand out at the lower left (FR-019, LF-17), is selected at once with the focus in the PR-21 text field (createdCommentBoxSelected), and shows the PK-8 palm over its body and leader (FR-106).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -23,30 +23,30 @@ import { specTable, unbroken } from './spec-table'
 afterEach(restoreAnimationFrames)
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(SPEC, '05-07-design.md'), 'utf8'))
-const STATE_MACHINES = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-state-machines.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
+const STATE_MACHINES = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-state-machines.md'), 'utf8'))
 
-// see FR-019, CM-46, S-600
+// Spec: FR-019, CM-46, S-600
 const FR_019_PLACED_OFFSET =
-  '置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）は、本文のずれを `{ dx: S-600, dy: −S-600 }` とすること（MUST） —— 本文の箱を線先から右上へずらし、線先と引出し線を箱の左下から外へ出す'
-// see FR-019, LF-17
+  'コメントボックスを置くとき（`_assets/tbl-document-commands.md` の 表 T-108 の `CM-46`）、`GRS` は、本文のずれを `{ dx: S-600, dy: −S-600 }` とすること'
+// Spec: FR-019, LF-17
 const FR_019_ZERO_HAS_NO_LEADER = 'ずれ 0 の箱は線先が本文の箱の左下隅に重なり、引出し線が描かれない'
-// see FR-019, AR-5, PR-21
+// Spec: FR-019, AR-5, PR-21, IMPS-829
 const FR_019_SELECT_AND_FOCUS =
-  '構えて置いたとき（表 T-023b の `AR-5`）は、置いたコメントボックスを選び、プロパティパネルを出して本文の欄（`_assets/tbl-property-items.md` の 表 T-016 の `PR-21`）に焦点を置くこと（MUST）'
-// see LF-17
+  '作成者がコメントボックスを構えて置いたとき（表 T-023b の `AR-5`）、`GRS` は、置いたコメントボックスを選ぶこと。作成者がコメントボックスを構えて置いたとき、`GRS` は、プロパティパネルを出すこと。作成者がコメントボックスを構えて置いたとき、`GRS` は、本文の欄（`_assets/tbl-property-items.md` の 表 T-016 の `PR-21`）に焦点を置くこと'
+// Spec: LF-17
 const LF_17_INSIDE_NO_LEADER = '留めた点が本文の箱の中（縁を含む）に在るときは、引出し線を描かない'
-// see FR-019, AR-5
+// Spec: FR-019, AR-5
 const SM_CREATED_FROM_NOTHING = '→ `objectsSelected`（`selectedObjects` は置いたコメントボックス 1 つ）'
 const SM_CREATED_REPLACES = '→ 自己（`selectedObjects` を置いたコメントボックス 1 つに置き換える）'
-// see FR-106, PK-8
+// Spec: FR-106, PK-8
 const FR_106_PALM =
-  'コメントボックスの本体と引出し線の掴み代（表 T-023d の `GR-14`、`_assets/tbl-settings.md` の 表 T-206 の `S-291`）では、表 T-269 の `PK-8` とすること（MUST）'
+  '`GRS` は、コメントボックスの本体と引出し線の掴み代（表 T-023d の `GR-14`、`_assets/tbl-settings.md` の 表 T-206 の `S-291`）では、表 T-269 の `PK-8` にすること。'
 const FR_106_MOVE =
-  'コメントボックスの線先の掴み代（表 T-023d の `GR-14`、`_assets/tbl-settings.md` の 表 T-206 の `S-292`）では、表 T-269 の `PK-11` とすること（MUST）'
+  '`GRS` は、コメントボックスの線先の掴み代（表 T-023d の `GR-14`、`_assets/tbl-settings.md` の 表 T-206 の `S-292`）では、表 T-269 の `PK-11` にすること。'
 
-// see T-217, S-600
+// Spec: T-217, S-600
 const S_600 = ((): number => {
   const row = specTable('T-217').rows.find((one) => one.id === 'S-600')
   const found = /[0-9]+/.exec((row?.by['既定'] ?? '').replace(/`/g, ''))
@@ -54,7 +54,7 @@ const S_600 = ((): number => {
   return Number(found[0])
 })()
 
-// see T-269, PK-8, PK-11
+// Spec: T-269, PK-8, PK-11
 const PALM = 'grab'
 const MOVE = ((): string => {
   const cell = specTable('T-269').rows.find((one) => one.id === 'PK-11')?.by['形'] ?? ''
@@ -63,15 +63,34 @@ const MOVE = ((): string => {
   return found[1] as string
 })()
 
+// Spec: T-269, PK-19
+const CLOSED_HAND = ((): string => {
+  const cell = specTable('T-269').rows.find((one) => one.id === 'PK-19')?.by['形'] ?? ''
+  const found = /`([a-z-]+)`/.exec(cell)
+  if (found === null) throw new Error('table T-269 PK-19 names no environment shape')
+  return found[1] as string
+})()
+
+// Spec: T-206, S-208
+const S_208 = ((): number => {
+  const row = specTable('T-206').rows.find((one) => one.id === 'S-208')
+  const found = /([0-9]+)px/.exec((row?.cells ?? []).join(' ').replace(/`/g, ''))
+  if (found === null) throw new Error('table T-206 row S-208 holds no px')
+  return Number(found[1])
+})()
+
 const BODY_FIELD = 'PR-21'
-// WHY: task group of Task 3 in the cr-777 document; 27 April is right of every task, so the press snaps to nothing (AR-5).
+// Why: task group of Task 3 in the cr-777 document; 27 April is right of every task, so the press snaps to nothing (AR-5).
 const FREE_GROUP = groupOf(3)
 const FREE_DAY = april(27)
 const PIXEL = 0.5
-// WHY: a stored box on the band of Task 4, right of every task, so its body lies inside the Task Group Area and over no figure.
+// Why: a stored box on the band of Task 4, right of every task, so its body lies inside the Task Group Lanes and over no figure.
 const OLD_TEXT = 'Note of the box pressed before'
 const lowBox = (): Record<string, unknown> =>
-  commentRow({ anchorTaskGroupId: groupOf(4), anchorDate: april(24, '00:00:00'), text: OLD_TEXT })
+  commentRow({
+    leaderTarget: { type: 'freePoint', dateTime: april(24, '00:00:00'), taskGroupId: groupOf(4), taskGroupTopOffsetPercent: 50 },
+    text: OLD_TEXT,
+  })
 
 const freePointOf = (built: { loop: Parameters<typeof frameOf>[0] }): Point => {
   const band = bandOf(built.loop, FREE_GROUP)
@@ -83,7 +102,7 @@ const insideArea = (loop: Parameters<typeof frameOf>[0], rect: { x: number; y: n
   return rect.x >= area.x && rect.y >= area.y && rect.x + rect.width <= area.x + area.width && rect.y + rect.height <= area.y + area.height
 }
 
-// WHY: the stage's key() hands any input to the frame loop and turns the frames; a pointer goes the same road.
+// Why: the stage's key() hands any input to the frame loop and turns the frames; a pointer goes the same road.
 const pointAt = (built: WindowStage, phase: 'down' | 'up', x: number, y: number): Promise<void> =>
   built.key(pointerOf(phase, x, y) as unknown as KeyInput)
 
@@ -92,7 +111,7 @@ async function placedOn(document: Document): Promise<{ built: WindowStage; at: P
   const at = freePointOf(built)
   const area = frameOf(built.loop).regions.taskGroupArea
   if (at.x < area.x || at.x > area.x + area.width || at.y < area.y || at.y > area.y + area.height) {
-    throw new Error(`premise: the free point ${JSON.stringify(at)} is inside the Task Group Area`)
+    throw new Error(`premise: the free point ${JSON.stringify(at)} is inside the Task Group Lanes`)
   }
   await built.press('IC-35')
   await pointAt(built, 'down', at.x, at.y)
@@ -101,7 +120,7 @@ async function placedOn(document: Document): Promise<{ built: WindowStage; at: P
 }
 
 const placedBoxOf = (built: WindowStage): CommentGeometry => {
-  const boxes = built.loop.document().schedule.commentBoxes
+  const boxes = (built.loop.document().scheduleData.commentBoxes ?? [])
   if (boxes.length !== 1) throw new Error(`premise: one comment box placed, found ${boxes.length}`)
   const drawn = commentDrawn(built.loop, boxes[0]!.id)
   if (drawn === null) throw new Error('premise: the placed box is drawn')
@@ -131,7 +150,7 @@ describe('DFC-2951 premise -- the spec still says what these cases check', () =>
 describe('FR-019 / CM-46 / S-600 -- the armed press (AR-5) stores the body offset { dx: S-600, dy: -S-600 }', () => {
   it('the placed box holds bodyOffsetPx = { dx: S-600, dy: -S-600 }, not null and not zero', async () => {
     const { built } = await placedOn(documentWith([]))
-    const stored = built.loop.document().schedule.commentBoxes
+    const stored = (built.loop.document().scheduleData.commentBoxes ?? [])
     expect(stored).toHaveLength(1)
     expect(stored[0]!.bodyOffsetPx).toEqual({ dx: S_600, dy: -S_600 })
   })
@@ -143,6 +162,7 @@ describe('FR-019 / CM-46 / S-600 -- the armed press (AR-5) stores the body offse
     expect(box.anchor.y - (box.body.y + box.body.height)).toBeCloseTo(S_600, 1)
   })
 
+  // Spec: IMPS-850
   it('FR-019 / LF-17: the tip is outside the body, so a leader is drawn from the tip to the bottom-left corner', async () => {
     const { built } = await placedOn(documentWith([]))
     const box = placedBoxOf(built)
@@ -188,14 +208,14 @@ describe(`FR-019 / AR-5: ${FR_019_SELECT_AND_FOCUS}`, () => {
   it('the panel shows the placed box alone, even when another comment box was pressed (selected) before', async () => {
     const built = await windowStage(documentWith([lowBox()]))
     const other = commentDrawn(built.loop)!.body
-    expect(insideArea(built.loop, other), 'premise: the old body lies inside the Task Group Area').toBe(true)
+    expect(insideArea(built.loop, other), 'premise: the old body lies inside the Task Group Lanes').toBe(true)
     await pointAt(built, 'down', other.x + other.width / 2, other.y + other.height / 2)
     await pointAt(built, 'up', other.x + other.width / 2, other.y + other.height / 2)
     const at = freePointOf(built)
     await built.press('IC-35')
     await pointAt(built, 'down', at.x, at.y)
     await pointAt(built, 'up', at.x, at.y)
-    const boxes = built.loop.document().schedule.commentBoxes
+    const boxes = (built.loop.document().scheduleData.commentBoxes ?? [])
     expect(boxes).toHaveLength(2)
     const panel = built.last().propertiesPanel
     expect(panel?.showing).toBe('selection')
@@ -206,15 +226,15 @@ describe(`FR-019 / AR-5: ${FR_019_SELECT_AND_FOCUS}`, () => {
   })
 })
 
-// WHY: the selection region of the session, read as the table of selectionStateMachine prints it.
+// Why: the selection region of the session, read as the table of selectionStateMachine prints it.
 type Loose = Record<string, unknown>
 const CREATED = { type: 'createdCommentBoxSelected', createdCommentBoxId: 'box-new' } as unknown as SessionEvent
-const withSelection = (selectionState: Loose): ScreenSession => {
+const withSelection = (currentSelectionState: Loose): ScreenSession => {
   const base = emptyScreenSession as unknown as Loose
-  return { ...base, selection: { ...(base['selection'] as Loose), selectionState } } as unknown as ScreenSession
+  return { ...base, selection: { ...(base['selection'] as Loose), currentSelectionState } } as unknown as ScreenSession
 }
 const selectionAfter = (session: ScreenSession): Loose =>
-  ((advanceScreenSession(session, CREATED).state as unknown as Loose)['selection'] as Loose)['selectionState'] as Loose
+  ((advanceScreenSession(session, CREATED).state as unknown as Loose)['selection'] as Loose)['currentSelectionState'] as Loose
 
 describe('selectionStateMachine: createdCommentBoxSelected', () => {
   it(`nothingSelected ${SM_CREATED_FROM_NOTHING}`, () => {
@@ -235,7 +255,7 @@ describe('selectionStateMachine: createdCommentBoxSelected', () => {
   })
 })
 
-// see FR-106, T-269
+// Spec: FR-106, T-269
 const lastShape = (built: HoverStage, at: Point): string | null => {
   built.send(pointer('move', at.x, at.y))
   const all = built.shown()
@@ -245,7 +265,7 @@ const hovered = (): { built: HoverStage; box: CommentGeometry } => {
   const built = hoverStage(documentWith([lowBox()]))
   const box = commentDrawn(built.loop, COMMENT_ID)
   if (box === null) throw new Error('premise: the comment box is drawn')
-  if (!insideArea(built.loop, box.body)) throw new Error('premise: the body lies inside the Task Group Area')
+  if (!insideArea(built.loop, box.body)) throw new Error('premise: the body lies inside the Task Group Lanes')
   return { built, box }
 }
 
@@ -272,5 +292,16 @@ describe(`FR-106: ${FR_106_PALM}`, () => {
   it(`control (${FR_106_MOVE}): the tip shows the move shape, not the palm`, () => {
     const { built } = hovered()
     expect(lastShape(built, tipOf(built.loop))).toBe(MOVE)
+  })
+
+  // Spec: IMPS-2023, IMPS-1632, S-208
+  it('pressed on the body, the palm stays within S-208 and turns into the closed hand (PK-19) past it, until the release', () => {
+    const { built, box } = hovered()
+    const at = { x: box.body.x + box.body.width / 2, y: box.body.y + box.body.height / 2 }
+    expect(lastShape(built, at), 'premise: the body rests in the palm').toBe(PALM)
+    built.send(pointer('down', at.x, at.y))
+    expect(lastShape(built, { x: at.x + S_208, y: at.y }), 'S-208 is not yet passed').toBe(PALM)
+    expect(lastShape(built, { x: at.x + S_208 + 1, y: at.y }), 'IMPS-2023').toBe(CLOSED_HAND)
+    expect(lastShape(built, at), 'back near the press point the hand stays closed').toBe(CLOSED_HAND)
   })
 })

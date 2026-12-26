@@ -1,6 +1,6 @@
 // CR-656 spec-only cases: a Shift-only body drag keeps the dates (MK-16, T-270); Ctrl + Shift copies with 0 days (PTD-7, CY-5).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -19,8 +19,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -32,7 +31,7 @@ import { NOT_STORED_ZOOM_BOUNDS, type DocumentCommand } from '../../src/use-case
 import { specTable, unbroken } from '../contract/spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 const flat = (text: string): string => text.replace(/<br\s*\/?>/g, '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '')
 
@@ -44,7 +43,7 @@ const rowOf = (table: string, id: string) => {
 
 const rowText = (table: string, id: string): string => flat(rowOf(table, id).cells.join(' | '))
 
-// WHY: the boundary between a click and a drag is the settings row S-208 of table T-206, never a number held here.
+// Why: the boundary between a click and a drag is the settings row S-208 of table T-206, never a number held here.
 const S_208 = ((): number => {
   const numbers = (rowOf('T-206', 'S-208').by['既定'] ?? '').match(/\d+(?:\.\d+)?/g) ?? []
   if (numbers.length !== 1) throw new Error('S-208 does not hold one number')
@@ -57,60 +56,60 @@ describe('CR-656 -- the rows these cases are driven by', () => {
     expect(text).toContain('タスクの本体の上から始める、`Shift` だけを伴う左ドラッグ')
     expect(text).toContain('表 T-023a の `PTD-3`')
     expect(text).toContain('日付を変えず、タスクグループだけを移す')
-    expect(text).toContain('選択に含まれないタスクから始めれば、そのタスクを選択に足し、選択の全部を移す（表 T-023c の `SL-4`）')
+    expect(text).toContain('選択に含まれないタスクから始めたとき、`GRS` は、始めたタスクを選択に足し、選択の全部を移すこと（表 T-023c の `SL-4`）。')
   })
 
   it('MK-7 / MK-15: Ctrl alone or Ctrl + Shift; with Shift the copy keeps the dates (CY-5)', () => {
     expect(rowText('T-023', 'MK-7')).toContain('`Ctrl` だけか `Ctrl` ＋ `Shift` を伴うドラッグ')
     const mk15 = rowText('T-023', 'MK-15')
     expect(mk15).toContain('`Ctrl` だけか `Ctrl` ＋ `Shift` を伴う左ドラッグ')
-    expect(mk15).toContain('`Shift` を伴えば日付を変えずにコピーする')
+    expect(mk15).toContain('`Shift` を伴うとき、`GRS` は日付を変えずにコピーすること（表 T-308 の `CY-5`）。')
   })
 
-  // WHY: CR-850 retired MK-17, so MK-12 no longer carves the Alt grab drag out of the unassigned combination.
+  // Why: CR-850 retired MK-17, so MK-12 no longer carves the Alt grab drag out of the unassigned combination.
   it('MK-12: only Alt + drag is unassigned, with no MK-17 exception; Ctrl + Shift + drag is assigned (MK-7, MK-15)', () => {
     const row = rowOf('T-023', 'MK-12')
     expect(flat(row.cells[0] ?? '')).toBe('割当の無い修飾キー付きドラッグ（`Alt` ＋ ドラッグ）')
     expect(rowText('T-023', 'MK-12')).toContain('`Ctrl` ＋ `Shift` ＋ ドラッグは割当を持つ（`MK-7` ・ `MK-15`）')
-    expect(rowText('T-023', 'MK-12')).toContain('当たっていれば `PTD-3` によりそのものへの操作になる')
+    expect(rowText('T-023', 'MK-12')).toContain('`GRS` は、`MK-12` の組合せで何が起きるかを表 T-023a の判定順序で決めること。')
   })
 
   it('PTD-7 / PTD-1: Ctrl alone or Ctrl + Shift; the background and unselected things pan even with Shift', () => {
     expect(rowText('T-023a', 'PTD-7')).toContain('`Ctrl` だけか `Ctrl` ＋ `Shift` を伴う左ドラッグで、`Dual Cursor` モード中でなく')
     const ptd1 = rowText('T-023a', 'PTD-1')
     expect(ptd1).toContain('中ボタンドラッグ、または `Ctrl` だけか `Ctrl` ＋ `Shift` を伴う左ドラッグ')
-    expect(ptd1).toContain('背景と、選択に含まれないものの上から始めた `Ctrl` ドラッグは、`Shift` を伴っても本行である')
+    expect(ptd1).toContain('`GRS` は、背景と、選択に含まれないものの上から始めた `Ctrl` ドラッグを、`Shift` を伴っても `PTD-1` とすること。')
   })
 
   it('PTD-3: a Shift-only drag from a task body keeps the dates and changes task groups only', () => {
-    expect(rowText('T-023a', 'PTD-3')).toContain('`Shift` だけを伴ってタスクの本体から引いたときは、日付を変えずにタスクグループだけを移す（表 T-023 の `MK-16`')
+    expect(rowText('T-023a', 'PTD-3')).toContain('`Shift` だけを伴ってタスクの本体から引いたとき、`GRS` は、日付を変えずにタスクグループだけを移すこと（表 T-023 の `MK-16`、効果は `FR-107` の 表 T-270）。')
   })
 
   it('SL-4: a Shift body drag adds the pressed task and moves the whole selection; a click still adds or removes one', () => {
     const text = rowText('T-023c', 'SL-4')
-    expect(text).toContain('クリックなら 1 つずつ増減し')
-    expect(text).toContain('タスクの本体を引けば、押したタスクを選択に足し（含まれていれば選択はそのまま）、選択の全部を動かす（表 T-023 の `MK-16`）')
-    expect(text).toContain('引いたときは増減しない')
-    expect(text).toContain('`Shift` で引いたときは、`SL-7a` のとおり掴んだ 1 つに絞る')
+    expect(text).toContain('`Shift` を併用してクリックしたとき、`GRS` は、選択を 1 つずつ増減すること。')
+    expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、選択の全部を動かすこと（表 T-023 の `MK-16`）。')
+    expect(text).toContain('`Shift` を併用してタスクの本体を引いたとき、`GRS` は、引いている間も離した後も、全部を選んだままとすること（`FR-107` の 表 T-270）。')
+    expect(text).toContain('端・スロープハンドル・進捗ステータスマーク・ダミー・再開マークを `Shift` を併用して引いたとき、`GRS` は、`SL-7a` のとおり選択を掴んだ 1 つに絞ること。')
   })
 
   it('T-270: a Shift-only body drag applies only the vertical part and reads Shift at the press', () => {
     expect(REQUIREMENTS).toContain(
-      '`Shift` だけを伴って本体（`PE-1` ・ `PE-6`）を引いたときは、横の成分を当てず、縦だけを当てること（MUST） —— 選択の全部を、横は 0 日、縦は同じ数のタスクグループぶんだけ動かし、予定も実績も日付を変えない（表 T-023 の `MK-16`）。',
+      '`Shift` だけを伴って本体（`PE-1` ・ `PE-6`）を引いたとき、`GRS` は、横の成分を当てず、縦だけを当てること —— 選択の全部を、横は 0 日、縦は同じ数のタスクグループぶんだけ動かし、予定も実績も日付を変えない（表 T-023 の `MK-16`）。',
     )
-    expect(REQUIREMENTS).toContain('押したタスクが選択に含まれないときは、それを選択に足してから全部を動かすこと（MUST）（表 T-023c の `SL-4`）。')
-    expect(REQUIREMENTS).toContain('`Shift` は押した時点で読み、押しているあいだに押しても離しても変えないこと（MUST）')
+    expect(REQUIREMENTS).toContain('`IMPS-1653` で押したタスクが選択に含まれないとき、`GRS` は、押したタスクを選択に足してから全部を動かすこと（表 T-023c の `SL-4`）。')
+    expect(REQUIREMENTS).toContain('`GRS` は、`Shift` を押した時点で読み、押している間に `Shift` を押しても離しても変えないこと —— `FR-033` の 表 T-308 の `CY-11` と同じ読みである。')
   })
 
   it('CY-1 / CY-2 / CY-5 / CY-7 / CY-11: Ctrl + Shift copies with a 0 shift, unstarted, judged at the press', () => {
     expect(rowText('T-308', 'CY-1')).toContain('`Ctrl` だけか `Ctrl` ＋ `Shift` を伴って押した、選択に含まれるタスク（マイルストーンを含む）の本体')
-    expect(rowText('T-308', 'CY-2')).toContain('表 T-023a の `PTD-1` のパンである')
-    expect(rowText('T-308', 'CY-5')).toContain('`Shift` も伴って押したときは量を 0 とし、コピーの予定をコピー元と同じ日時とすること（MUST）')
-    expect(rowText('T-308', 'CY-7')).toContain('コピーは実績を持たない')
-    expect(rowText('T-308', 'CY-11')).toContain('押した時点の修飾キーで決め、押しているあいだに `Ctrl` や `Shift` を押しても離しても変えないこと（MUST）')
+    expect(rowText('T-308', 'CY-2')).toContain('選択に含まれないものの上から `Ctrl` だけか `Ctrl` ＋ `Shift` を伴って引いたとき、`GRS` は、表 T-023a の `PTD-1` のパンを行うこと。選択に含まれないものの上から `Ctrl` だけか `Ctrl` ＋ `Shift` を伴って引いたとき、`GRS` は、何もコピーしないこと（押したものを選び直してコピーする形も取らない）。')
+    expect(rowText('T-308', 'CY-5')).toContain('`Shift` も伴って押したとき、`GRS` は、量を 0 として、コピーの予定をコピー元と同じ日時にすること。')
+    expect(rowText('T-308', 'CY-7')).toContain('`GRS` は、コピーを、表 T-223 の `DU-1` のとおり、実績を持たない未着手として作ること（貼り付けと同じ）。')
+    expect(rowText('T-308', 'CY-11')).toContain('`GRS` は、押した時点の修飾キーで決めること（押しているあいだに `Ctrl` や `Shift` を押しても離しても変えない）。')
   })
 
-  // WHY: CR-785 moved MK-16 from the rows the help shows to the rows that are known by touching; CR-850 then retired MK-17 from that list.
+  // Why: CR-785 moved MK-16 from the rows the help shows to the rows that are known by touching; CR-850 then retired MK-17 from that list.
   it('FR-036: the help does not list MK-16; it stands among the T-023 rows learned by touching', () => {
     expect(REQUIREMENTS).toContain('表 T-023 の `MK-2` / `MK-5` / `MK-7` と')
     expect(REQUIREMENTS).not.toContain('/ `MK-16` / `MK-17` と')
@@ -122,7 +121,7 @@ describe('CR-656 -- the rows these cases are driven by', () => {
   })
 })
 
-// WHY: six task groups, one task per task group; ROOT is in progress and has a WBS child, so a kept actual is observable.
+// Why: six task groups, one task per task group; ROOT is in progress and has a WBS child, so a kept actual is observable.
 const TASK_GROUP_A = '65600000-0000-4000-8000-00000000000a'
 const TASK_GROUP_B = '65600000-0000-4000-8000-00000000000b'
 const TASK_GROUP_C = '65600000-0000-4000-8000-00000000000c'
@@ -140,48 +139,39 @@ const HALTED = 6
 
 const ACTUAL_DURATION = 'ActualDuration'
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
+const task = (over: Readonly<Record<string, unknown>> & { readonly uid: number }): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
     name: `task ${over.uid}`,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: { [ACTUAL_DURATION]: 'PT16H0M0S' },
-    carryElements: [],
     ...over,
   }) as unknown as Task
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
 const PX_PER_DAY_AT_1X = 20
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   const inProgress = { actualStart: '2026-04-06', stop: '2026-04-07', resumeValid: true, percentComplete: 20 }
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...(template['documentSettings'] as Record<string, unknown>),
+      dayWidthPx: PX_PER_DAY_AT_1X,
+    },
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: projectWithoutStatusDate(schedule['project'] as Record<string, unknown>),
       calendars: schedule['calendars'],
-      tasks: [
+      tasks: placed([
         task({ uid: ROOT, name: 'Root', start: '2026-04-06', finish: '2026-04-17', ...inProgress }),
         task({
           uid: CHILD,
@@ -198,42 +188,47 @@ function fixtureDocument(): Document {
         task({ uid: STONE, name: 'Stone', milestone: true, start: '2026-04-20', finish: '2026-04-20' }),
         task({ uid: PAUSED, name: 'Paused', start: '2026-04-21', finish: '2026-04-24' }),
         task({ uid: HALTED, name: 'Halted', start: '2026-04-21', finish: '2026-04-24' }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: TASK_GROUPS.map((id, order) => ({
+      ]),
+      taskGroups: TASK_GROUPS.map((id, siblingIndex) => ({
         id,
-        parentId: null,
-        name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        name: `task group ${siblingIndex}`,
+        siblingIndex,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [
-        { taskUid: ROOT, taskGroupId: TASK_GROUP_A },
-        { taskUid: PAUSED, taskGroupId: TASK_GROUP_B },
-        { taskUid: CHILD, taskGroupId: TASK_GROUP_C },
-        { taskUid: STONE, taskGroupId: TASK_GROUP_D },
-        { taskUid: OTHER, taskGroupId: TASK_GROUP_E },
-        { taskUid: HALTED, taskGroupId: TASK_GROUP_F },
-      ],
-      taskVisuals: [
-        { taskUid: STONE, shapeKind: 'milestone', milestoneGlyph: 'diamond', fillColor: null, strokeColor: null, strokeWidthPx: null },
-      ],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
+}
+
+const GROUP_OF_TASK: Readonly<Record<number, string>> = {
+  [ROOT]: TASK_GROUP_A,
+  [PAUSED]: TASK_GROUP_B,
+  [CHILD]: TASK_GROUP_C,
+  [STONE]: TASK_GROUP_D,
+  [OTHER]: TASK_GROUP_E,
+  [HALTED]: TASK_GROUP_F,
+}
+
+function placed(tasks: readonly Task[]): readonly Task[] {
+  const ranks = new Map<unknown, number>()
+  return tasks.map((one) => {
+    const parent = (one as unknown as Record<string, unknown>)['parentTaskUid']
+    const rank = ranks.get(parent) ?? 0
+    ranks.set(parent, rank + 1)
+    return {
+      ...one,
+      siblingIndex: rank,
+      grs: {
+        style: blankTaskStyle(one.milestone === true),
+        taskGroupId: GROUP_OF_TASK[one.uid],
+        passthrough: { [ACTUAL_DURATION]: 'PT16H0M0S' },
+      },
+    } as unknown as Task
+  })
+}
+
+function projectWithoutStatusDate(project: Record<string, unknown>): Record<string, unknown> {
+  const { statusDate: _statusDate, ...rest } = project
+  return rest
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -267,7 +262,7 @@ function stage(): Stage {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, () => undefined)
   drain()
   return {
     loop,
@@ -276,15 +271,15 @@ function stage(): Stage {
       drain()
     },
     selection: () => loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection,
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-const CTRL: Partial<InputModifiers> = { ctrl: true }
-const SHIFT: Partial<InputModifiers> = { shift: true }
-const CTRL_SHIFT: Partial<InputModifiers> = { ctrl: true, shift: true }
-const ALT: Partial<InputModifiers> = { alt: true }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+const CTRL: Partial<InputModifiers> = { isCtrlPressed: true }
+const SHIFT: Partial<InputModifiers> = { isShiftPressed: true }
+const CTRL_SHIFT: Partial<InputModifiers> = { isCtrlPressed: true, isShiftPressed: true }
+const ALT: Partial<InputModifiers> = { isAltPressed: true }
 
 const pointer = (
   phase: PointerPhase,
@@ -325,7 +320,7 @@ const planBox = (loop: FrameLoop, uid: number): ScreenRect => {
 
 const hitAt = (loop: FrameLoop, at: Point): Hit | null => itemAtPointer(frameOf(loop).geometry, at.x, at.y, grabSizesOf())
 
-// WHY: the three grabs of a task body -- table T-270 PE-1 / PE-6 through T-266 GA-9 / GA-14 / GA-15.
+// Why: the three grabs of a task body -- table T-270 PE-1 / PE-6 through T-266 GA-9 / GA-14 / GA-15.
 const BODY_GRABS = ['GA-9', 'GA-14', 'GA-15']
 
 const bodyOf = (loop: FrameLoop, uid: number): Point => {
@@ -358,7 +353,7 @@ const drawnTaskGroup = (loop: FrameLoop, taskGroupId: string): TaskGroupPlacemen
 
 const pxPerDay = (loop: FrameLoop): number => frameOf(loop).layout.pxPerDay
 
-// WHY: a travel of whole days across, and from the task group `from` down to the task group `to` (both drawn task groups).
+// Why: a travel of whole days across, and from the task group `from` down to the task group `to` (both drawn task groups).
 const travel = (loop: FrameLoop, days: number, from: string, to: string): Point => ({
   x: days * pxPerDay(loop),
   y: drawnTaskGroup(loop, to).y - drawnTaskGroup(loop, from).y,
@@ -387,7 +382,7 @@ function drag(
 const taskRef = (uid: number) => ({ kind: 'task', uid })
 
 const groupOf = (document: Document, uid: number): string | undefined =>
-  document.schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId
+  (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.grs.taskGroupId
 
 const taskOf = (built: Stage, uid: number): Task => {
   const found = built.tasks().find((one) => one.uid === uid)
@@ -406,14 +401,14 @@ const actualsOf = (one: Task) => ({
   resume: one.resume,
   resumeValid: one.resumeValid,
   percentComplete: one.percentComplete,
-  hasActualDuration: Object.prototype.hasOwnProperty.call(one.carry, ACTUAL_DURATION),
+  hasActualDuration: Object.prototype.hasOwnProperty.call(one.grs.passthrough ?? {}, ACTUAL_DURATION),
 })
 
 const UNSTARTED = {
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
+  actualStart: undefined,
+  stop: undefined,
+  actualFinish: undefined,
+  resume: undefined,
   resumeValid: false,
   percentComplete: 0,
   hasActualDuration: false,
@@ -501,7 +496,13 @@ function release(
   return { writes, selection: selectionFromInput(up, held) }
 }
 
-const kindsOf = (writes: readonly DocumentCommand[]): string[] => writes.map((one) => (one as unknown as { kind: string }).kind)
+const PLAN_DATES = 'editTask set start/finish'
+const kindsOf = (writes: readonly DocumentCommand[]): string[] =>
+  writes.map((one) => {
+    const command = one as unknown as { type: string; set?: Record<string, unknown> }
+    const setsDates = command.set !== undefined && ('start' in command.set || 'finish' in command.set)
+    return command.type === 'editTask' && setsDates ? PLAN_DATES : command.type
+  })
 
 const loose = (one: DocumentCommand): Record<string, unknown> => one as unknown as Record<string, unknown>
 
@@ -515,8 +516,8 @@ describe('MK-16 / T-270: a Shift-only body drag changes task groups and keeps th
   it('MK-16 / T-270: 3 days right and 1 task group down writes no setTaskPlanDates and moves the task to the next task group', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), SHIFT)
-    expect(kindsOf(done.writes)).not.toContain('setTaskPlanDates')
-    const moves = done.writes.filter((one) => loose(one)['kind'] === 'moveTaskToTaskGroup')
+    expect(kindsOf(done.writes)).not.toContain(PLAN_DATES)
+    const moves = done.writes.filter((one) => loose(one)['type'] === 'moveTaskToTaskGroup')
     expect(moves.length, 'MK-16: the task group move is written').toBeGreaterThan(0)
     expect(JSON.stringify(moves)).toContain(TASK_GROUP_B)
   })
@@ -524,13 +525,13 @@ describe('MK-16 / T-270: a Shift-only body drag changes task groups and keeps th
   it('MK-16 / T-270 contrast: the same drag without Shift writes setTaskPlanDates', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), {})
-    expect(kindsOf(done.writes)).toContain('setTaskPlanDates')
+    expect(kindsOf(done.writes)).toContain(PLAN_DATES)
   })
 
   it('MK-16 / SL-4: a Shift drag from an unselected task keeps both selected after the release', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, OTHER), travel(built.loop, -2, TASK_GROUP_E, TASK_GROUP_F), SHIFT)
-    expect(kindsOf(done.writes)).not.toContain('setTaskPlanDates')
+    expect(kindsOf(done.writes)).not.toContain(PLAN_DATES)
     expect(uidsOf(done.selection)).toEqual([ROOT, OTHER])
   })
 })
@@ -570,6 +571,7 @@ describe('MK-16 / T-270 / SL-4: a Shift-only body drag through the shell', () =>
     expect(day(after.start), 'PE-1: the plan moves without Shift').not.toBe(day(before.start))
   })
 
+  // Spec: IMPS-1654
   it('MK-16 / SL-4 / T-270: a Shift drag from an unselected task adds it and moves both to other task groups, dates kept', () => {
     const built = stage()
     selectRoot(built)
@@ -606,6 +608,7 @@ describe('MK-16 / T-270 / SL-4: a Shift-only body drag through the shell', () =>
 })
 
 describe('SL-4 / SL-7a: a Shift drag of an end narrows and resizes, as before', () => {
+  // Spec: IMPS-1652, IMPS-1656
   it('SL-7a: a Shift drag of the plan end of a selected task narrows to it and changes its finish', () => {
     const built = stage()
     selectRootAndOther(built)
@@ -630,16 +633,16 @@ describe('PTD-7 / CY-1 / CY-5 / MK-15: Ctrl + Shift on the selection copies with
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL_SHIFT)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    const landing = loose(done.writes[0] as DocumentCommand)['landing'] as { shiftMinutes: number; taskGroupIdOf: Record<number, string> }
+    const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
     expect(landing.shiftMinutes).toBe(0)
-    expect(landing.taskGroupIdOf[ROOT], 'CY-6: the copy still lands one task group down').toBe(TASK_GROUP_B)
+    expect(landing.taskGroupIdBySourceTaskUid[ROOT], 'CY-6: the copy still lands one task group down').toBe(TASK_GROUP_B)
   })
 
   it('CY-5 contrast: a Ctrl-only drag of the same travel carries a shift of 3 days in minutes', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    const landing = loose(done.writes[0] as DocumentCommand)['landing'] as { shiftMinutes: number }
+    const landing = loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number }
     expect(landing.shiftMinutes).toBe(3 * 1440)
   })
 
@@ -649,7 +652,7 @@ describe('PTD-7 / CY-1 / CY-5 / MK-15: Ctrl + Shift on the selection copies with
     const before = built.tasks()
     drag(built, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL_SHIFT)
     const after = built.tasks()
-    // WHY: the WBS child was not chosen, so T-223 DU-1 does not copy it (CR-706).
+    // Why: the WBS child was not chosen, so T-223 DU-1 does not copy it (CR-706).
     expect(newTasks(before, after).map((one) => one.name).sort()).toEqual(['Root'])
     const rootCopy = copyNamed(before, after, 'Root')
     const source = before.find((one) => one.uid === ROOT) as Task
@@ -704,17 +707,18 @@ describe('MK-12: Alt + drag has no assignment of its own', () => {
 })
 
 describe('CY-11 / T-270: Shift is read at the press', () => {
+  // Spec: IMPS-1655
   it('CY-11 / T-270: pressed with Shift, released without it -- the dates are kept (translator)', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), SHIFT, {})
-    expect(kindsOf(done.writes)).not.toContain('setTaskPlanDates')
+    expect(kindsOf(done.writes)).not.toContain(PLAN_DATES)
     expect(kindsOf(done.writes)).toContain('moveTaskToTaskGroup')
   })
 
   it('CY-11 / T-270: pressed without Shift, released with it -- the dates move (translator)', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), {}, SHIFT)
-    expect(kindsOf(done.writes)).toContain('setTaskPlanDates')
+    expect(kindsOf(done.writes)).toContain(PLAN_DATES)
   })
 
   it('CY-11 / T-270: through the shell, Shift let go while held still keeps the dates', () => {
@@ -739,6 +743,6 @@ describe('CY-11 / T-270: Shift is read at the press', () => {
     const built = stage()
     const done = release(built, PICKED_ROOT, bodyOf(built.loop, ROOT), travel(built.loop, 3, TASK_GROUP_A, TASK_GROUP_B), CTRL_SHIFT, CTRL)
     expect(kindsOf(done.writes)).toEqual(['pasteTasks'])
-    expect((loose(done.writes[0] as DocumentCommand)['landing'] as { shiftMinutes: number }).shiftMinutes).toBe(0)
+    expect((loose(done.writes[0] as DocumentCommand)['placement'] as { shiftMinutes: number }).shiftMinutes).toBe(0)
   })
 })

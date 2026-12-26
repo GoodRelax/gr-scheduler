@@ -1,6 +1,6 @@
 // CR-665 spec-only tests: table T-256 places the help blocks, the palette's align group moves under the Task Group Panel, and the open details leave the help.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -13,23 +13,24 @@ import {
   type ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 import { bare, specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const T_256_SPLIT =
-  '4` は後から足した段である）。⭐ `Command Palette` の入口を 2 つの塊に分け、表 T-109 の `群` が `揃える` の行を、`HC-4` の `Task Group Panel` の塊の下の塊へ移すこと（MUST）'
+  '`GRS` は、`Command Palette` の入口を 2 つの塊に分け、表 T-109 の `群` が `揃える` の行を、`HC-4` の `Task Group Panel` の塊の下の塊へ移すこと。'
+// Spec: IMPS-1151
 const T_256_CONTINUED_HEADING =
-  '段目をタスクグループパネルの下の枠へ移すと定めた。群は名で名指す —— 群の中の行は 表 T-109 の `群` の欄が決めるので、行が群を移っても本表は書き換えない。⭐ 移した塊の見出しは、パレットの続きであることを言う語とすること（MUST）'
+  '⚠️ 表 T-256 は、群を名で名指す。`GRS` は、移した塊の見出しを、パレットの続きであることを言う語とすること'
 const FR_036_LEFT_OFF =
-  's`・`Open Chooser`・`Difference Review` の面だけ（`Help Modal` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75` を、段に載せてはならない（MUST NOT）'
-const T_256_USER_WORDS = '（利用者が「コマンドパレット（続き）」と定めた）'
+  's`・`Open As Dialog`・`Difference Review` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75`・`IC-171` を、段に載せないこと。'
+const T_256_USER_WORDS = '（語は `FR-038` の辞書が持つ、利用者が「コマンドパレット（続き）」と定めた）'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['T-256 (MUST) the align group moves under the Task Group Panel', T_256_SPLIT],
@@ -49,20 +50,20 @@ const T_109 = specTable('T-109')
 
 const surfaceOf = (cell: string): string => cell.replace(/`/g, '').trim()
 
-// see T-109
+// Spec: T-109
 const PALETTE_ALIGN_ROWS: readonly string[] = T_109.rows
   .filter((row) => surfaceOf(row.by['面'] ?? '') === 'Command Palette' && bare(row.by['群'] ?? '') === '揃える')
   .map((row) => row.id)
 
-// see FR-036
-const LEFT_OFF_SURFACES = new Set(['Open Chooser', 'Difference Review'])
+// Spec: FR-036
+const LEFT_OFF_SURFACES = new Set(['Open As Dialog', 'Difference Review'])
 const LEFT_OFF_ROWS: readonly string[] = T_109.rows
   .filter((row) => LEFT_OFF_SURFACES.has(surfaceOf(row.by['面'] ?? '')))
   .map((row) => row.id)
 
 const rect = (x: number, y: number, width: number, height: number): ScreenRect => ({ x, y, width, height })
 
-const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: 400 } as unknown as DocumentSettings
+const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: 400 } as unknown as DocumentSettings & { readonly taskGroupPanelWidthPx: number }
 
 const REGIONS: ScreenRegions = (() => {
   const width = 1280
@@ -83,20 +84,11 @@ const REGIONS: ScreenRegions = (() => {
   }
 })()
 
-const SCHEDULE = {
-  project: { title: 'a document', themeHue: 214, uidHighWaterMark: 0, minutesPerDay: null },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+const SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  project: { title: 'a document' },
+}
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,
@@ -124,8 +116,8 @@ const helpShown = (language: DisplayLanguage): ScreenSession => ({
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    propertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } },
-    helpDisplayState: { kind: 'shown', child: { kind: 'normal' } },
+    currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } },
+    currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } },
   },
 })
 
@@ -207,9 +199,9 @@ describe(`FR-036 (MUST NOT): ${FR_036_LEFT_OFF}`, () => {
     for (const id of ['IC-71', 'IC-72', 'IC-73', 'IC-95', 'IC-96', 'IC-97']) expect(LEFT_OFF_ROWS).toContain(id)
   })
 
-  it.each(LANGUAGES)('%s: no item of the help is an Open Chooser or Difference Review row, nor IC-52 / IC-53 / IC-75', (language) => {
+  it.each(LANGUAGES)('%s: no item of the help is an Open As Dialog or Difference Review row, nor IC-52 / IC-53 / IC-75 / IC-171', (language) => {
     const rows = helpOf(language).entries.map((entry) => entry.row)
-    const banned = [...LEFT_OFF_ROWS, 'IC-52', 'IC-53', 'IC-75']
+    const banned = [...LEFT_OFF_ROWS, 'IC-52', 'IC-53', 'IC-75', 'IC-171']
     expect(rows.filter((row) => banned.includes(row))).toEqual([])
   })
 })

@@ -1,6 +1,6 @@
 // W3 spec-only tester 5: FR-039 -- the drawn Task Group Panel width is the larger of S-79 times the drawn ratio and the floor.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,17 +9,18 @@ import { documentFromJson } from '../../src/adapter/document-codec/document-code
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   displayRatioOf,
+  displayScaleFractionOf,
   regionsFromScreen,
   type ScreenEnvironment,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { bare, specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FR-039
-const FR_039_LARGER_OF_THE_TWO = '⭐ 描くタスクグループパネルの幅は、`S-79` に描く比を掛けた値と、次の床の大きい方とすること（MUST）'
+// Spec: FR-039
+const FR_039_LARGER_OF_THE_TWO = '`GRS` は、描くタスクグループパネルの幅を、`S-79` に描く比を掛けた値と、床（`IMPS-1253`）の大きい方とすること。'
 const FR_039_THE_FLOOR =
-  '床 ＝ `S-37` × 描く比 × 同書の 表 T-211 の `S-125` ＋ タスクグループの掴み代の幅（`S-138` × `S-235`）＋ タスクグループの操作子の 4 列（表 T-051 の `HF-4`）ぶんの入口の外形の幅（`FR-029` が定める外形の幅 × `S-235`）'
+  '`GRS` は、タスクグループパネルの幅の床を、`S-37` × 描く比 × `_assets/tbl-settings.md` の 表 T-211 の `S-125` ＋ タスクグループの掴み代の幅（`S-138` × `S-235`）＋ `Task Group Buttons` の 4 列（表 T-051 の `HF-4`）ぶんの入口の外形の幅（`FR-029` が定める外形の幅 × `S-235`）とすること。'
 const FR_039_THE_OUTER_WIDTH = '53.336 は `S-138` 16 ＋ `S-243` 1 × 2 ＋ `S-237` 1 × 2 ＝ 20px の 4 列に'
 
 /** @purity pure */
@@ -43,31 +44,52 @@ const S_138 = numberIn(cellOf('T-206', 'S-138', '既定'), 'S-138')
 const S_235 = numberIn(cellOf('T-206', 'S-235', '既定'), 'S-235')
 const S_243 = numberIn(cellOf('T-206', 'S-243', '既定'), 'S-243')
 const S_237 = numberIn(cellOf('T-206', 'S-237', '既定'), 'S-237')
+const S_313 = numberIn(cellOf('T-206', 'S-313', '既定'), 'S-313')
+const S_652 = numberIn(cellOf('T-206', 'S-652', '既定'), 'S-652')
+const S_653 = numberIn(cellOf('T-206', 'S-653', '既定'), 'S-653')
 const PANEL_WIDTH_KEY = bare(cellOf('T-203', 'S-79', 'キー'))
 const DISPLAY_SCALE_KEY = bare(cellOf('T-202', 'S-234', 'キー'))
 
-// see HF-4, FR-029
+// Spec: HF-4, FR-029
 const ROW_CONTROL_COLUMNS = 4
 const OUTER_WIDTH = S_138 + S_243 * 2 + S_237 * 2
 
+// Spec: HF-10, IMPS-1253
+const HEAD_RUN_ENTRANCES = 7
+
+// Why: IMPS-1253 draws and estimates the head count at 0.75 of S-138.
+const HEAD_COUNT_FONT_PX = S_138 * 0.75
+
 /** @purity pure */
-function floorAt(ratio: number): number {
-  return S_37 * ratio * S_125 + S_138 * S_235 + ROW_CONTROL_COLUMNS * OUTER_WIDTH * S_235
+function foldedCountWidth(taskGroupCount: number): number {
+  let width = 0
+  for (const character of `\u25be ${taskGroupCount}`) width += HEAD_COUNT_FONT_PX * (character.charCodeAt(0) < 0x100 ? S_652 : S_653)
+  return width
 }
 
-const TEMPLATE_TEXT = readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
+/** @purity pure */
+function floorAt(ratio: number, taskGroupCount: number): number {
+  const rows = S_37 * ratio * S_125 + S_138 * S_235 + ROW_CONTROL_COLUMNS * OUTER_WIDTH * S_235
+  const headRun = HEAD_RUN_ENTRANCES * OUTER_WIDTH * S_235 + S_313 + foldedCountWidth(taskGroupCount)
+  return Math.max(rows, headRun)
+}
+
+const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 
 /** @purity pure */
-function settingsWith(panelWidth: number, displayScale: number): DocumentSettings {
+function settingsWith(panelWidth: number, displayScaleRatio: number): DocumentSettings {
   const read = documentFromJson(TEMPLATE_TEXT)
   if (!read.ok) throw new Error('the bundled template was refused')
-  return { ...read.document.documentSettings, [PANEL_WIDTH_KEY]: panelWidth, [DISPLAY_SCALE_KEY]: displayScale } as DocumentSettings
+  return { ...read.document.documentSettings, [PANEL_WIDTH_KEY]: panelWidth, [DISPLAY_SCALE_KEY]: displayScaleRatio } as DocumentSettings
 }
 
-// WHY: wide enough that the Task Group Area bound of FR-052 never binds.
+const TEMPLATE_READ = documentFromJson(TEMPLATE_TEXT)
+const TEMPLATE_TASK_GROUPS = TEMPLATE_READ.ok ? (TEMPLATE_READ.document.scheduleData.taskGroups ?? []).length : 0
+
+// Why: wide enough that the Task Group Lanes bound of FR-052 never binds.
 const ENV: ScreenEnvironment = { width: 3000, height: 1200, appHeaderHeight: 40, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-// WHY: half a hundredth of a px is float noise, not a different rule.
+// Why: half a hundredth of a px is float noise, not a different rule.
 const CLOSE = 2
 
 describe('W3-T5 -- the manuscript these cases are driven by', () => {
@@ -80,28 +102,28 @@ describe('W3-T5 -- the manuscript these cases are driven by', () => {
   })
 
   it('the keys are read from the settings tables', () => {
-    expect([PANEL_WIDTH_KEY, DISPLAY_SCALE_KEY]).toEqual(['taskGroupPanelWidthPx', 'displayScale'])
+    expect([PANEL_WIDTH_KEY, DISPLAY_SCALE_KEY]).toEqual(['taskGroupPanelWidthPx', 'displayScaleRatio'])
   })
 })
 
 describe(`FR-039 "${FR_039_LARGER_OF_THE_TWO}"`, () => {
-  // WHY: each pair is (stored S-79, display scale); the first two fall under the floor, the last two clear it.
+  // Spec: IMPS-1252
   it.each([
-    [100, 50],
-    [100, 200],
-    [300, 100],
-    [300, 200],
-  ])('S-79 %d at display scale %d draws max(S-79 x ratio, floor)', (panelWidth, displayScale) => {
-    const settings = settingsWith(panelWidth, displayScale)
+    [100, 0.5],
+    [100, 2],
+    [300, 1],
+    [300, 2],
+  ])('S-79 %d at display scale %s draws max(S-79 x ratio, floor)', (panelWidth, displayScaleRatio) => {
+    const settings = settingsWith(panelWidth, displayScaleRatio)
     const ratio = displayRatioOf(settings)
-    const expected = Math.max(panelWidth * ratio, floorAt(ratio))
-    expect(regionsFromScreen(ENV, settings).taskGroupPanel.width, FR_039_LARGER_OF_THE_TWO).toBeCloseTo(expected, CLOSE)
+    const expected = Math.max(panelWidth * displayScaleFractionOf(settings), floorAt(ratio, TEMPLATE_TASK_GROUPS))
+    expect(regionsFromScreen(ENV, settings, TEMPLATE_TASK_GROUPS).taskGroupPanel.width, FR_039_LARGER_OF_THE_TWO).toBeCloseTo(expected, CLOSE)
   })
 
   it('premise: the cases above reach both sides of the floor', () => {
-    const under = settingsWith(100, 50)
-    const over = settingsWith(300, 100)
-    expect(100 * displayRatioOf(under)).toBeLessThan(floorAt(displayRatioOf(under)))
-    expect(300 * displayRatioOf(over)).toBeGreaterThan(floorAt(displayRatioOf(over)))
+    const under = settingsWith(100, 0.5)
+    const over = settingsWith(300, 1)
+    expect(100 * displayRatioOf(under)).toBeLessThan(floorAt(displayRatioOf(under), TEMPLATE_TASK_GROUPS))
+    expect(300 * displayRatioOf(over)).toBeGreaterThan(floorAt(displayRatioOf(over), TEMPLATE_TASK_GROUPS))
   })
 })

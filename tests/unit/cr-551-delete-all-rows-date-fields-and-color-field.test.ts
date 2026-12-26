@@ -1,6 +1,6 @@
 // CR-551 items 13-16: deleting every task group from the head (HF-20, CD-6, QN-10), the date fields and the color rows
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -18,12 +18,13 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { NO_MODS, pointerOf, taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { blankTaskStyle, type Color, type TaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { NO_MODS, pointerOf, taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-  questions: { rowId: string; text: { ja: string } }[]
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+  questions: { specTableRowId: string; text: { ja: string } }[]
   confirmation: { answer: string; text: { ja: string } }[]
   colorNames: { spelling: string; text: { ja: string } }[]
   colorField: { part: string; text: { ja: string } }[]
@@ -44,14 +45,15 @@ const hexIn = (cell: string): string => (/#[0-9a-fA-F]{6}/.exec(cell)?.[0] ?? ''
 const wordOf = (part: string): string => WORDS.colorField.find((one) => one.part === part)?.text.ja ?? ''
 const colorWord = (spelling: string): string => WORDS.colorNames.find((one) => one.spelling === spelling)?.text.ja ?? ''
 
-// see S-335, S-336, S-337, S-338
+// Spec: S-335, S-336, S-337, S-338
 const S_335 = numberOf(verticalIn('T-206', 'S-335').by['既定'] ?? '')
 const S_336 = hexIn(verticalIn('T-236', 'S-336').by['明るいテーマ'] ?? '')
 const S_337 = hexIn(verticalIn('T-236', 'S-337').by['明るいテーマ'] ?? '')
 const S_338 = numberOf(verticalIn('T-206', 'S-338').by['既定'] ?? '')
 
-// see T-294
-const T_294 = specTable('T-294').rows.map((row) => bare(row.cells[1] ?? ''))
+// Spec: T-294
+const PALETTE_NAME_OF: Readonly<Record<string, string>> = { dimgray: 'dimGray', lightgray: 'lightGray' }
+const T_294 = specTable('T-294').rows.map((row) => bare(row.cells[1] ?? '')).map((one) => PALETTE_NAME_OF[one] ?? one)
 const TRANSPARENT = bare(verticalIn('T-294', 'S-324').cells[1] ?? '')
 const BLACK = bare(verticalIn('T-294', 'S-315').cells[1] ?? '')
 const NAMED = T_294.filter((one) => one !== TRANSPARENT)
@@ -96,7 +98,7 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: Parameters<FrameLoop['receiveInput']>[0]): void => {
     loop.receiveInput(input)
@@ -125,7 +127,7 @@ function bench(document: Record<string, unknown>): Bench {
   }
 }
 
-// WHY: the same event raiser tests/unit/property-date-field-delete-empties-the-date.test.ts uses on this fake.
+// Why: the same event raiser tests/unit/property-date-field-delete-empties-the-date.test.ts uses on this fake.
 function raise(built: Stage, node: FakeElement, type: string, extra: Record<string, unknown> = {}): FakeEvent {
   const event = {
     type,
@@ -165,20 +167,49 @@ interface TaskGroupSeed {
   readonly parentId: string | null
 }
 
-function documentWith(rows: readonly TaskGroupSeed[], names: readonly string[], visual: Record<string, unknown> | null = null) {
-  const document = taskGroupDocument(rows, { isProgressMarkerVisible: false })
-  document.schedule.tasks = rows.map((_one, index) =>
-    taskOf(index + 1, { name: names[index] ?? null, start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' }),
+type LookColor = Color | 'none'
+interface Look {
+  readonly fill?: LookColor
+  readonly stroke?: LookColor
+}
+const palette = (name: string): Color => ({ type: 'palette', name }) as Color
+const custom = (light: string | null, dark: string | null = null): Color => ({
+  type: 'custom',
+  ...(light === null ? {} : { light: { hexColor: light } }),
+  ...(dark === null ? {} : { dark: { hexColor: dark } }),
+})
+
+// Why: a part named 'none' is left out; a color replaces the color of the blank part and keeps its other values.
+function styleWith(look: Look | null): TaskStyle {
+  const blank = blankTaskStyle(false)
+  if (look === null) return blank
+  const { fill, stroke, ...rest } = blank
+  const fillPart = look.fill === 'none' ? {} : { fill: look.fill === undefined ? fill : { ...fill, color: look.fill } }
+  const strokePart =
+    look.stroke === 'none' ? {} : { stroke: look.stroke === undefined ? stroke : { widthPx: 1, ...stroke, color: look.stroke } }
+  return { ...rest, ...fillPart, ...strokePart } as TaskStyle
+}
+
+function documentWith(rows: readonly TaskGroupSeed[], names: readonly string[], look: Look | null = null) {
+  const document = taskGroupDocument(rows, {
+    scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
+  })
+  document.scheduleData.tasks = rows.map((one, index) =>
+    taskOf(index + 1, {
+      ...(names[index] === undefined ? {} : { name: names[index] }),
+      start: '2026-04-06T08:00:00',
+      finish: '2026-04-30T17:00:00',
+      grs: { style: index === 0 ? styleWith(look) : blankTaskStyle(false), taskGroupId: one.id },
+    }),
   )
-  if (visual !== null) {
-    document.schedule.taskVisuals = [
-      { taskUid: 1, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null, ...visual },
-    ]
-  }
   return document
 }
 
-// see MK-13
+// Why: the style of task 1, the one the panel shows.
+const styleOfTaskOne = (built: Bench): TaskStyle | undefined =>
+  (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === 1)?.grs.style
+
+// Spec: MK-13
 function panelOnTask(document: Record<string, unknown>): Bench {
   const built = bench(document)
   const placement = built.loop.current()?.layout.placements.find((one) => one.taskUid === 1)
@@ -193,11 +224,12 @@ const inField = (built: Bench, row: string): FakeElement[] =>
   selfAndDescendants(panelRoot(built)).filter((one) => one.getAttribute('data-field-row') === row)
 
 
-const HF_20 = '`HF-10` の操作子の並びに、すべてのタスクグループを消す操作子を 1 つ置くこと（MUST）'
-const CD_6_ONE_TASK_GROUP = 'タスクグループが 0 になるので、本表の後の段により、同じ操作の一部として深さ `L1` のタスクグループが 1 つ作られる（取り消し 1 回で戻る）'
-const E_36_HEAD = '頭が持つ入口が 5 つ、タスクグループが持つ入口が 7 つであることは、この 1 つの違いから出る（MUST）'
+const HF_20 = '`GRS` は、`HF-10` のボタンの並びに、すべてのタスクグループを消すボタンを 1 つ置くこと（タスクグループごとの削除（表 T-109 の `IC-82`）を段 0 で押すもの、入口は 表 T-109 の `IC-106`）。'
+const CD_6_ONE_TASK_GROUP = '`CD-6` —— タスクグループが 0 になるので、表 T-389 の `IMPS-2001` により、同じ操作の一部として深さ `L1` のタスクグループが 1 つできる（「元に戻す」1 回で戻る）。'
+// Spec: IMPS-1987
+const E_36_HEAD = '`GRS` は、頭が持つ入口を 7 つ、タスクグループが持つ入口を 7 つとすること。'
 
-const QN_10 = WORDS.questions.find((one) => one.rowId === 'QN-10')?.text.ja ?? ''
+const QN_10 = WORDS.questions.find((one) => one.specTableRowId === 'QN-10')?.text.ja ?? ''
 const YES = (WORDS.confirmation.find((one) => one.answer === 'proceed')?.text.ja ?? '').slice(0, 1).toUpperCase()
 
 const TASK_GROUPS: readonly TaskGroupSeed[] = [
@@ -207,12 +239,12 @@ const TASK_GROUPS: readonly TaskGroupSeed[] = [
 ]
 const NAMES = ['Alpha', 'Beta', 'Gamma']
 
-// see T-109, HF-10, HF-12, HF-16, HF-17, HF-20
-const HEAD_ENTRANCES = ['IC-74', 'IC-78', 'IC-92', 'IC-93', 'IC-106']
+// Spec: T-109, HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23
+const HEAD_ENTRANCES = ['IC-74', 'IC-78', 'IC-92', 'IC-172', 'IC-173', 'IC-93', 'IC-106']
 const TASK_GROUP_ONLY_ENTRANCES = ['IC-59', 'IC-60']
 
 describe('HF-20 / CD-6 / QN-10 -- the head deletes every task group', () => {
-  it('HF-20 / CD-6 / E-36 still say: すべてのタスクグループを消す操作子 / 深さ L1 のタスクグループが 1 つ作られる / 頭が持つ入口が 5 つ', () => {
+  it('HF-20 / CD-6 / E-36 still say: すべてのタスクグループを消す操作子 / 深さ L1 のタスクグループが 1 つ作られる / 頭が持つ入口が 7 つ', () => {
     expect(REQUIREMENTS).toContain(HF_20)
     expect(REQUIREMENTS).toContain(CD_6_ONE_TASK_GROUP)
     expect(REQUIREMENTS).toContain(E_36_HEAD)
@@ -220,8 +252,8 @@ describe('HF-20 / CD-6 / QN-10 -- the head deletes every task group', () => {
     for (const icon of HEAD_ENTRANCES) expect(bare(verticalIn('T-109', icon).cells[0] ?? '')).toBe('Task Group Panel')
   })
 
-  it('E-36: 頭が持つ入口が 5 つ -- the head carries IC-106 and none of the hide / pin entrances', () => {
-    // see HF-20, E-36, IC-106
+  it('E-36: 頭が持つ入口が 7 つ -- the head carries IC-106 and none of the hide / pin entrances', () => {
+    // Spec: HF-20, HF-22, HF-23, E-36, IC-106, IC-172, IC-173
     const built = bench(documentWith(TASK_GROUPS, NAMES))
     const panel = byRole(built.built.root(), 'Task Group Panel')[0] as FakeElement
     const inRow = (node: FakeElement): boolean => {
@@ -236,74 +268,80 @@ describe('HF-20 / CD-6 / QN-10 -- the head deletes every task group', () => {
   })
 
   it('QN-10 / NT-7: pressing IC-106 asks QN-10 and lists the task names before anything is deleted', () => {
-    // see HF-20, QN-10, NT-7
+    // Spec: HF-20, QN-10, NT-7
     const built = bench(documentWith(TASK_GROUPS, NAMES))
     const before = built.loop.document()
     built.press('Task Group Panel', 'IC-106')
     const asked = built.view().confirmation
-    // WHY: the confirmation carries the T-234 row as its question and the dictionary words as its text.
+    // Why: the confirmation carries the T-234 row as its question and the dictionary words as its text.
     expect(asked?.question).toBe('QN-10')
     expect(asked?.text).toBe(QN_10)
     expect((asked?.items ?? []).map((one) => one.name).sort()).toEqual([...NAMES].sort())
     expect(built.loop.document(), 'nothing is deleted before the answer').toBe(before)
   })
 
+  // Spec: IMPS-233, IMPS-1989
   it('CD-6: 深さ L1 のすべてのタスクグループに CD-2 を当てた和 -- every task group and every task goes, and one L1 task group is made', () => {
-    // see CD-6, CD-2
+    // Spec: CD-6, CD-2
     const built = bench(documentWith(TASK_GROUPS, NAMES))
     built.press('Task Group Panel', 'IC-106')
     built.key(YES)
-    const schedule = built.loop.document().schedule
-    expect(schedule.tasks).toEqual([])
-    expect(schedule.taskGroups.length, CD_6_ONE_TASK_GROUP).toBe(1)
-    expect(schedule.taskGroups[0]?.parentId, 'the made task group is at depth L1').toBeNull()
+    const schedule = built.loop.document().scheduleData
+    expect(schedule.tasks, 'no task is left, so the list is not written (JDG-3309)').toBeUndefined()
+    expect(schedule.taskGroups?.length, CD_6_ONE_TASK_GROUP).toBe(1)
+    expect(schedule.taskGroups?.[0]?.parentTaskGroupId, 'the made task group is at depth L1').toBeUndefined()
     for (const id of TASK_GROUPS.map((one) => one.id)) {
-      expect(schedule.taskGroups.map((one) => one.id)).not.toContain(id)
+      expect((schedule.taskGroups ?? []).map((one) => one.id)).not.toContain(id)
     }
   })
 
   it('CD-6: 取り消し 1 回で戻る -- one undo brings every task group and task back', () => {
-    // see CD-6, SK-6
+    // Spec: CD-6, SK-6
     const built = bench(documentWith(TASK_GROUPS, NAMES))
-    const before = built.loop.document().schedule
+    const before = built.loop.document().scheduleData
     built.press('Task Group Panel', 'IC-106')
     built.key(YES)
-    expect(built.loop.document().schedule.tasks, 'premise: the answer deleted every task').toEqual([])
+    expect(built.loop.document().scheduleData.tasks, 'premise: the answer deleted every task').toBeUndefined()
     built.press('App Header', 'IC-5')
-    const after = built.loop.document().schedule
-    expect(after.tasks.map((one) => one.name)).toEqual(before.tasks.map((one) => one.name))
-    expect(after.taskGroups.map((one) => one.id)).toEqual(before.taskGroups.map((one) => one.id))
+    const after = built.loop.document().scheduleData
+    expect((after.tasks ?? []).map((one) => one.name)).toEqual((before.tasks ?? []).map((one) => one.name))
+    expect((after.taskGroups ?? []).map((one) => one.id)).toEqual((before.taskGroups ?? []).map((one) => one.id))
   })
 })
 
 
-const FR_006_DELETE = '日付の欄（表 T-016 の入力の型が `日付` か `日時` の行）を編集しているあいだに `Delete` か `Backspace` を押したときは、欄の字をすべて消して空にすること（MUST）'
+const FR_006_DELETE = '日付の欄（表 T-016 の入力の型が `日付` か `日時` の行）を編集している間、`Delete` か `Backspace` を押したとき、`GRS` は、日付の欄の字をすべて消して欄を空にすること。'
 const FR_006_EMPTY_COMMIT =
-  '空のまま確定したときは、`start` ／ `finish` の欄なら何も書かずに欄を元の値へ戻し、それ以外の日付の欄なら `null` を書くこと（MUST）'
+  '`start` か `finish` の欄を空のまま確定したとき、`GRS` は、値を書かないこと。`start` か `finish` の欄を空のまま確定したとき、`GRS` は、欄を元の値へ戻すこと。'
 const FR_006_COLOR_LAST =
-  '見た目の行（表 T-016 の入力の型に `色` を含む行と、塗りの透過率・枠線の幅の行）は、同じ対象の行の並びの末尾に置くこと（MUST）'
+  '`GRS` は、見た目の行（表 T-016 の入力の型に `色` を含む行と、塗りの透過率・枠線の幅の行）を、対象ごとの行の並びの末尾に置くこと。'
 const FR_006_WIDTH_AFTER =
-  '見た目の行どうしは、どの対象でも 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べ、1 つの行に色を 1 つだけ持たせること（MUST）'
-// WHY: the columns of the look rows in FR-006's order; TaskGroup.color is the task group band's fill.
-const LOOK_ORDER: readonly string[] = ['strokeWidthPx', 'strokeColor', 'fillColor', 'fillTransparencyPercent', 'textColor']
-const LOOK_ALIAS: Readonly<Record<string, string>> = { color: 'fillColor' }
+  '`GRS` は、どの対象でも、見た目の行を 枠線の幅 → 枠線の色 → 塗りの色 → 塗りの透過率 → 字の色 の順に並べること。'
+// Why: the columns of the look rows in FR-006's order; TaskGroup.color is the task group band's fill.
+const LOOK_ORDER: readonly string[] = ['style.stroke.widthPx', 'style.stroke.color', 'style.fill.color', 'style.fill.opacityPercent', 'style.font.color']
+const LOOK_ALIAS: Readonly<Record<string, string>> = {
+  'style.color': 'style.fill.color',
+  'grs.style.stroke.widthPx': 'style.stroke.widthPx',
+  'grs.style.stroke.color': 'style.stroke.color',
+  'grs.style.fill.color': 'style.fill.color',
+}
 
 const T_016 = specTable('T-016')
 const kindOf = (row: (typeof T_016.rows)[number]): string => row.by['入力の型'] ?? ''
 const subjectOf = (row: (typeof T_016.rows)[number]): string => bare(row.by['対象'] ?? '')
 const columnsOf = (row: (typeof T_016.rows)[number]): readonly string[] => bareAll(row.cells[0] ?? '')
 const shownForOf = (row: (typeof T_016.rows)[number]): string => bare(row.by['出す種類'] ?? '')
-// see FR-006, T-016
-// WHY: the Task outline width row is the Task row whose column is strokeWidthPx.
+// Spec: FR-006, T-016
+// Why: the Task outline width row is the Task row whose column is grs.style.stroke.widthPx.
 const isTaskWidthRow = (row: (typeof T_016.rows)[number]): boolean =>
-  subjectOf(row) === 'Task' && columnsOf(row).length === 1 && columnsOf(row)[0] === 'strokeWidthPx'
+  subjectOf(row) === 'Task' && columnsOf(row).length === 1 && columnsOf(row)[0] === 'grs.style.stroke.widthPx'
 
 function dateEntry(built: Bench, row: string, column: string): FakeElement {
   const entries = inField(built, row).filter((one) => one.tagName === 'INPUT')
   const found = entries.find((one) => (one.getAttribute('data-field-column') ?? column) === column && one.getAttribute('type') === 'date')
   const chosen = found ?? entries[column === 'finish' ? 1 : 0]
   if (chosen === undefined) throw new Error(`the panel drew no date entry for ${row} ${column}`)
-  // WHY: a browser reflects the type attribute onto the property; the shared fake does not.
+  // Why: a browser reflects the type attribute onto the property; the shared fake does not.
   ;(chosen as unknown as { type: string | null }).type = chosen.getAttribute('type')
   return chosen
 }
@@ -326,35 +364,38 @@ describe('FR-006 -- the date fields', () => {
   })
 
   for (const key of ['Delete', 'Backspace']) {
+    // Spec: IMPS-3
     it(`FR-006 E-28: ${key} while editing a date field empties it (欄の字をすべて消して空にする)`, () => {
-      // see FR-006
+      // Spec: FR-006
       const document = documentWith([{ id: 'g1', parentId: null }], ['Alpha'])
-      document.schedule.tasks[0] = { ...document.schedule.tasks[0], deadline: '2026-05-08T17:00:00' }
+      document.scheduleData.tasks[0] = { ...document.scheduleData.tasks[0], deadline: '2026-05-08T17:00:00' }
       const built = panelOnTask(document)
       const entry = pressInDate(built, 'PR-10', 'deadline', key, '2026-05-08')
       expect(entry.value).toBe('')
     })
   }
 
+  // Spec: IMPS-5
   it('FR-006 E-41: それ以外の日付の欄なら null を書く -- deadline is written null', () => {
-    // see FR-006, T-016, PR-10
+    // Spec: FR-006, T-016, PR-10
     const document = documentWith([{ id: 'g1', parentId: null }], ['Alpha'])
-    document.schedule.tasks[0] = { ...document.schedule.tasks[0], deadline: '2026-05-08T17:00:00' }
+    document.scheduleData.tasks[0] = { ...document.scheduleData.tasks[0], deadline: '2026-05-08T17:00:00' }
     const built = panelOnTask(document)
     pressInDate(built, 'PR-10', 'deadline', 'Delete', '2026-05-08')
     built.frame()
-    expect(built.loop.document().schedule.tasks[0]?.deadline).toBeNull()
+    expect(built.loop.document().scheduleData.tasks?.[0]?.deadline, 'an emptied column is left out (JDG-3309)').toBeUndefined()
   })
 
   for (const [column, row] of [['start', 'PR-3'], ['finish', 'PR-47']] as const) {
+    // Spec: IMPS-4
     it(`FR-006 E-41: ${column} の欄 (${row}) なら何も書かずに欄を元の値へ戻す`, () => {
-      // see FR-006, T-016, PR-3, PR-47
+      // Spec: FR-006, T-016, PR-3, PR-47
       const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
-      const before = built.loop.document().schedule.tasks[0]?.[column]
+      const before = built.loop.document().scheduleData.tasks?.[0]?.[column]
       const shownBefore = built.view().propertiesPanel?.fields.find((one) => one.row === row)?.text
       pressInDate(built, row, column, 'Delete', String(before).slice(0, 10))
       built.frame()
-      expect(built.loop.document().schedule.tasks[0]?.[column], '何も書かずに').toBe(before)
+      expect(built.loop.document().scheduleData.tasks?.[0]?.[column], '何も書かずに').toBe(before)
       expect(built.view().propertiesPanel?.fields.find((one) => one.row === row)?.text, '欄を元の値へ戻す').toBe(shownBefore)
     })
   }
@@ -362,7 +403,7 @@ describe('FR-006 -- the date fields', () => {
 
 describe('FR-006 E-28 -- the look rows are last in their object order', () => {
   it('FR-006: 見た目の行は同じ対象の行の並びの末尾、枠線の幅 → 枠線の色 → 塗り → 透過率 → 字の色 -- table T-016 (every object)', () => {
-    // see FR-006, T-016
+    // Spec: FR-006, T-016
     const lookRank = (row: (typeof T_016.rows)[number]): number => {
       const columns = columnsOf(row)
       if (columns.length !== 1) return kindOf(row).includes('色') ? Number.NaN : -1
@@ -383,8 +424,9 @@ describe('FR-006 E-28 -- the look rows are last in their object order', () => {
     }
   })
 
+  // Spec: IMPS-6
   it('FR-006: the panel on a (non-milestone) Task shows the outline width row, then its color rows, last', () => {
-    // STEP: the rows T-016 shows for this kind (FR-006)
+    // Step: the rows T-016 shows for this kind (FR-006)
     const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     const rows = built.view().propertiesPanel?.fields.map((one) => one.row) ?? []
     const taskRows = T_016.rows.filter((row) => subjectOf(row) === 'Task' && ['task', 'both'].includes(shownForOf(row)))
@@ -397,23 +439,25 @@ describe('FR-006 E-28 -- the look rows are last in their object order', () => {
 })
 
 
-const CV_9_TWO_ROWS = '⭐ 欄は見本の 2 段だけとし、項目名は 1 段目の左に置くこと（MUST）（`FR-006`）'
+const CV_9_TWO_ROWS = '`GRS` は、色の欄を見本の 2 段だけとすること（項目名は `FR-006` の `IMPS-33` のとおり 1 段目の左に置く）。'
 const CV_9_ORDER =
-  '⭐ 並べ方は次のとおりとすること（MUST）: ① 1 段目 —— 透明を除く名を同表の行の順に前から `_assets/tbl-settings.md` の 表 T-206 の `S-338` 個並べ、その後ろにテーマに戻す入口を置く。'
-const CV_9_ORDER_SECOND_ROW = '② 2 段目 —— 残りの名を同じ順に並べ、その後ろに透明の入口、カスタムカラーの入口をこの順に置く。'
-const CV_9_NO_WORD = '⭐ 入口はどれも名の見本と同じ寸法の見本とし、語を見本の外に書いてはならない（MUST NOT）'
+  '`GRS` は、色の欄の 1 段目に、透明を除く名を 表 T-294 の行の順に前から `_assets/tbl-settings.md` の 表 T-206 の `S-338` 個並べ、名の後ろにテーマに戻す入口を置くこと。'
+const CV_9_ORDER_SECOND_ROW = '`GRS` は、色の欄の 2 段目に、1 段目に並べなかった名を 表 T-294 の行の順に並べ、名の後ろに透明の入口、カスタムカラーの入口の順に置くこと。'
+const CV_9_NO_WORD = '`GRS` は、色の欄の入口の語を見本の外に書かないこと。'
 const CV_9_TRANSPARENT_WORD =
-  '透明の入口は、塗りの欄（`fillColor` と `TaskGroup.color`）では塗りの無いことを、線の欄（`strokeColor`）では線の無いことを言う語'
+  '`GRS` は、透明の入口のツールチップを、塗りの欄（`fill.color` と `TaskGroup.style.color`）では塗りの無いことを言う語、線の欄（`stroke.color`）では線の無いことを言う語とすること。'
 const CV_9_CHOSEN =
-  '⭐ 欄の値を示す見本を、太い縁で囲むこと（MUST） —— 値が `null` ならテーマに戻す入口、透明なら透明の入口、パレット色ならその名の見本、カスタムカラーならカスタムカラーの入口である。'
+  '`GRS` は、欄の値を示す見本 —— 値が `null` ならテーマに戻す入口、透明なら透明の入口、パレット色なら名の見本、カスタムカラーならカスタムカラーの入口 —— を、太い縁で囲むこと。'
 const CV_9_THEME =
-  'テーマに戻す入口は `CV-5` の「戻す入口」（`FR-007`）であり、押したらその欄の色をテーマ追随（`null`）へ戻すこと（MUST）'
-const CV_9_HOST_INPUT = '閲覧環境の色の入力（`input type=color`）は、カスタムカラーの入口を押したときにだけ出すこと（MUST）'
-const CV_9_EMPTY_SLOT = 'その欄に並べない名と入口（下の 2 つ）の場所は空けたままとし、後ろの名や入口を詰めてはならない（MUST NOT）'
+  'テーマに戻す入口（`CV-5` の「戻す入口」、表 T-383 の `IMPS-135`）を押したとき、`GRS` は、欄の色をテーマ追随（`null`）へ戻すこと（カスタムカラーなら `CV-5` のとおり 2 つの値を両方捨てる）。'
+const CV_9_HOST_INPUT =
+  'カスタムカラーの入口を押したとき、`GRS` は、閲覧環境の色の入力（`input type=color`）の選ぶ窓を、カスタムカラーの入口の押下の続きとして直に開くこと。'
+const CV_9_HOST_UNSEEN = '`GRS` は、閲覧環境の色の入力を、色の欄に見える形で描かないこと。'
+const CV_9_EMPTY_SLOT = '`GRS` は、欄に並べない名と入口（コメントボックスの線の欄と字の欄の透明、タスクグループの色の欄の黒）の場所を空けたままとすること。'
 const CV_9_CUSTOM_VALUE =
-  '⭐ 欄の値がカスタムカラーのときは、カスタムカラーの入口の見本を、`CV-3` で決まった、いま描いている明暗の値で塗り、そのツールチップに値を添えること（MUST）'
+  '欄の値がカスタムカラーのとき、`GRS` は、カスタムカラーの入口の見本を、`CV-3` で決まった、いま描いている明暗の値で塗ること。'
 const CV_9_CHECKER =
-  '透明の入口の見本は市松とする —— 1 辺を 表 T-206 の `S-335` 個のますに割り、ますを 表 T-236 の `S-336` と `S-337` で交互に塗る。'
+  '`GRS` は、透明の入口の見本を、1 辺を 表 T-206 の `S-335` 個のますに割り、ますを 表 T-236 の `S-336` と `S-337` で交互に塗った市松とすること。'
 
 const THEME_GLYPH = wordOf('themeGlyph')
 const CUSTOM_GLYPH = wordOf('customGlyph')
@@ -423,20 +467,20 @@ const NO_LINE_WORD = wordOf('noLine')
 const S_530 = numberOf(verticalIn('T-206', 'S-530').by['既定'] ?? '')
 const S_531 = numberOf(verticalIn('T-206', 'S-531').by['既定'] ?? '')
 
-// see T-016
-// WHY: the Task color rows are found by the column they edit, whatever row id they carry.
+// Spec: T-016
+// Why: the Task color rows are found by the column they edit, whatever row id they carry.
 const taskRowOf = (column: string): string => {
   const found = T_016.rows.find((row) => subjectOf(row) === 'Task' && columnsOf(row).length === 1 && columnsOf(row)[0] === column)
   if (found === undefined) throw new Error(`table T-016 has no Task row for ${column}`)
   return found.id
 }
-const TASK_FILL = taskRowOf('fillColor')
-const TASK_LINE = taskRowOf('strokeColor')
+const TASK_FILL = taskRowOf('grs.style.fill.color')
+const TASK_LINE = taskRowOf('grs.style.stroke.color')
 
 const tipOf = (one: FakeElement): string => one.getAttribute('title') ?? ''
 
-// see CV-9
-// WHY: one grid per color field holds both rows; a cell reads as its name, an entrance, or '' for an empty place.
+// Spec: CV-9
+// Why: one grid per color field holds both rows; a cell reads as its name, an entrance, or '' for an empty place.
 function gridOf(built: Bench, row: string): FakeElement {
   const field = inField(built, row)[0]
   if (field === undefined) throw new Error(`the panel drew no field ${row}`)
@@ -459,7 +503,7 @@ const entranceOf = (built: Bench, row: string, cell: string): FakeElement => {
 const chosenOf = (built: Bench, row: string): string[] =>
   gridOf(built, row).children.filter((one) => one.getAttribute('data-color-chosen') === 'true').map(cellOf)
 
-// WHY: CV-9's two rows, read in order: S-338 names and the theme entrance, then the rest, transparent, custom.
+// Why: CV-9's two rows, read in order: S-338 names and the theme entrance, then the rest, transparent, custom.
 const twoTiers = (): string[] => {
   const first = [...NAMED.slice(0, S_338), 'theme']
   const second = [...NAMED.slice(S_338), TRANSPARENT, 'custom']
@@ -467,7 +511,7 @@ const twoTiers = (): string[] => {
   return [...first, ...Array<string>(width - first.length).fill(''), ...second]
 }
 
-// WHY: the shared fake has no dispatchEvent, so the change a browser would bubble from the pressed
+// Why: the shared fake has no dispatchEvent, so the change a browser would bubble from the pressed
 // entrance is raised here after the click, as the host would deliver it.
 function pressEntry(built: Bench, node: FakeElement): void {
   raise(built.built, node, 'click')
@@ -479,24 +523,27 @@ function taskGroupPanelBox(built: Bench): string {
   if (box === undefined) throw new Error('the task group title is not drawn')
   built.doubleClickAt(box.x + box.width / 2, box.y + box.height / 2, partOn('Task Group Panel', null, 'g1'))
   const fields = built.view().propertiesPanel?.fields ?? []
-  const found = fields.find((one) => one.controls.some((control) => control.key.holder === 'taskGroup' && control.key.column === 'color'))
+  const found = fields.find((one) => one.controls.some((control) => control.key.holder === 'taskGroup' && control.key.column === 'style.color'))
   if (found === undefined) throw new Error('the task group properties panel shows no task group color')
   return found.row
 }
 
 describe('CV-9 -- the color field', () => {
-  it('CV-9 still says: 2 段だけ / 並べ方 / 語を見本の外に書かない / 透明の入口の語 / 太い縁 / テーマ追随へ戻す / 押したときにだけ / 空けたまま / ツールチップに値 / 市松', () => {
+  it('CV-9 still says: 2 段だけ / 並べ方 / 語を見本の外に書かない / 透明の入口の語 / 太い縁 / テーマ追随へ戻す / 押したら窓を直に開く / 入力を見せない / 空けたまま / ツールチップに値 / 市松', () => {
     for (const clause of [
       CV_9_TWO_ROWS,
       CV_9_ORDER,
       CV_9_ORDER_SECOND_ROW,
       CV_9_NO_WORD,
+      '`GRS` は、色の欄の入口をどれも、名の見本と等しい寸法の見本とすること。',
       CV_9_TRANSPARENT_WORD,
       CV_9_CHOSEN,
       CV_9_THEME,
       CV_9_HOST_INPUT,
+      CV_9_HOST_UNSEEN,
       CV_9_EMPTY_SLOT,
       CV_9_CUSTOM_VALUE,
+      '欄の値がカスタムカラーのとき、`GRS` は、カスタムカラーの入口のツールチップに値を添えること。',
       CV_9_CHECKER,
     ]) {
       expect(REQUIREMENTS).toContain(clause)
@@ -505,7 +552,7 @@ describe('CV-9 -- the color field', () => {
   })
 
   it(`${CV_9_ORDER} -- the task fill field is two rows of one grid`, () => {
-    // see CV-9, S-338, T-294
+    // Spec: CV-9, S-338, T-294
     const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     const cells = twoTiers()
     expect((styleMap(gridOf(built, TASK_FILL)).get('grid-template-columns') ?? '').replace(/\s/g, '')).toMatch(
@@ -515,7 +562,7 @@ describe('CV-9 -- the color field', () => {
   })
 
   it(`${CV_9_TWO_ROWS} -- the line holds the name, then the grid; no sides line is drawn`, () => {
-    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { fillColor: '#aabbcc/' }))
+    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { fill: custom('#aabbcc') }))
     const field = inField(built, TASK_FILL)[0] as FakeElement
     const name = built.view().propertiesPanel?.fields.find((one) => one.row === TASK_FILL)?.name ?? ''
     expect(field.children[0]?.textContent, 'the name is the first thing on the line').toBe(name)
@@ -523,8 +570,9 @@ describe('CV-9 -- the color field', () => {
     expect(drawn.filter((one) => one.getAttribute('data-color-sides') !== null || one.getAttribute('data-color-swatch') !== null)).toEqual([])
   })
 
+  // Spec: IMPS-121
   it('CV-9 (2): transparent then custom closes the second row of every color field (task fill, task line, task group color)', () => {
-    // see CV-9, CV-5, FR-007
+    // Spec: CV-9, CV-5, FR-007
     const task = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     for (const row of [TASK_FILL, TASK_LINE]) expect(cellsOf(task, row).slice(-2), row).toEqual([TRANSPARENT, 'custom'])
     const row = bench(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
@@ -532,7 +580,7 @@ describe('CV-9 -- the color field', () => {
   })
 
   it(`${CV_9_NO_WORD} -- ${CV_9_TRANSPARENT_WORD}: no fill on fillColor and TaskGroup.color, no line on strokeColor`, () => {
-    // see CV-9, FR-038, IN-3
+    // Spec: CV-9, FR-038, IN-3
     const task = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     for (const [row, word] of [
       [TASK_FILL, NO_FILL_WORD],
@@ -547,7 +595,7 @@ describe('CV-9 -- the color field', () => {
   })
 
   it('CV-9: the theme entrance carries the glyph T and the themeHint tooltip; the custom one the glyph O', () => {
-    // see CV-9, FR-007, FR-038
+    // Spec: CV-9, FR-007, FR-038
     const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     for (const row of [TASK_FILL, TASK_LINE]) {
       const theme = entranceOf(built, row, 'theme')
@@ -559,12 +607,12 @@ describe('CV-9 -- the color field', () => {
 
   for (const [what, visual, row, chosen] of [
     ['null', null, TASK_FILL, 'theme'],
-    ['a palette name', { strokeColor: 'red' }, TASK_LINE, 'red'],
-    ['transparent', { fillColor: TRANSPARENT }, TASK_FILL, TRANSPARENT],
-    ['a custom color', { fillColor: '#aabbcc/#112233' }, TASK_FILL, 'custom'],
+    ['a palette name', { stroke: palette('red') }, TASK_LINE, 'red'],
+    ['transparent', { fill: 'none' }, TASK_FILL, TRANSPARENT],
+    ['a custom color', { fill: custom('#aabbcc', '#112233') }, TASK_FILL, 'custom'],
   ] as const) {
     it(`${CV_9_CHOSEN} -- a value of ${what} outlines the ${chosen} cell alone (S-530, S-531)`, () => {
-      // see CV-9, S-530, S-531
+      // Spec: CV-9, S-530, S-531
       const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], visual))
       expect(chosenOf(built, row)).toEqual([chosen])
       const cell = entranceOf(built, row, chosen)
@@ -575,32 +623,31 @@ describe('CV-9 -- the color field', () => {
   }
 
   it('CV-9 control: pressing a named swatch in this harness writes that name (CV-1)', () => {
-    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { strokeColor: 'red' }))
+    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { stroke: palette('red') }))
     pressEntry(built, entranceOf(built, TASK_LINE, 'blue'))
     built.frame()
-    expect(built.loop.document().schedule.taskVisuals.find((one) => one.taskUid === 1)?.strokeColor).toBe('blue')
+    expect(styleOfTaskOne(built)?.stroke?.color).toEqual(palette('blue'))
   })
 
   for (const [name, column, row, value] of [
-    ['a custom color', 'fillColor', TASK_FILL, '#aabbcc/#112233'],
-    ['a palette name', 'strokeColor', TASK_LINE, 'red'],
+    ['a custom color', 'fill', TASK_FILL, custom('#aabbcc', '#112233')],
+    ['a palette name', 'stroke', TASK_LINE, palette('red')],
   ] as const) {
     it(`CV-9 / CV-5 E-44: 押したらその欄の色をテーマ追随（null）へ戻す -- ${name} on ${column}, undone in one step`, () => {
-      // see CV-9, CV-5, SK-6
+      // Spec: CV-9, CV-5, SK-6
       const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { [column]: value }))
-      const visual = (): Record<string, unknown> =>
-        (built.loop.document().schedule.taskVisuals.find((one) => one.taskUid === 1) ?? {}) as Record<string, unknown>
-      expect(visual()[column], 'premise: the color is set').toBe(value)
+      const colorNow = (): Color | undefined => styleOfTaskOne(built)?.[column]?.color
+      expect(colorNow(), 'premise: the color is set').toEqual(value)
       pressEntry(built, entranceOf(built, row, 'theme'))
       built.frame()
-      expect(visual()[column] ?? null, CV_9_THEME).toBeNull()
+      expect(colorNow(), CV_9_THEME).toEqual({ type: 'theme' })
       built.press('App Header', 'IC-5')
-      expect(visual()[column], 'one undo brings the color back').toBe(value)
+      expect(colorNow(), 'one undo brings the color back').toEqual(value)
     })
   }
 
   it(`${CV_9_EMPTY_SLOT} -- the task group color field keeps black's place empty and every later cell in its place`, () => {
-    // see CV-9, S-315
+    // Spec: CV-9, S-315
     const built = bench(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     const rowColor = taskGroupPanelBox(built)
     const fields = built.view().propertiesPanel?.fields ?? []
@@ -610,43 +657,71 @@ describe('CV-9 -- the color field', () => {
     expect(cellsOf(built, rowColor), CV_9_EMPTY_SLOT).toEqual(expected)
   })
 
-  it('CV-9 (JDG-397): 閲覧環境の色の入力は、カスタムカラーの入口を押したときにだけ出す', () => {
-    // see CV-9
+  it(`${CV_9_HOST_INPUT} -- one press on [Custom] opens the host window, with no second press on a box`, () => {
+    // Spec: CV-9
     const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     const hostInputs = (): FakeElement[] =>
       inField(built, TASK_FILL).flatMap((field) =>
         selfAndDescendants(field).filter((one) => one.tagName === 'INPUT' && one.getAttribute('type') === 'color'),
       )
     expect(hostInputs(), 'before [Custom] is pressed').toEqual([])
-    raise(built.built, entranceOf(built, TASK_FILL, 'custom'), 'click')
+    const opened: unknown[] = []
+    const proto = Object.getPrototypeOf(entranceOf(built, TASK_FILL, 'custom')) as Record<string, unknown>
+    proto['showPicker'] = function (this: unknown): void {
+      opened.push(this)
+    }
+    try {
+      raise(built.built, entranceOf(built, TASK_FILL, 'custom'), 'click')
+    } finally {
+      delete proto['showPicker']
+    }
     expect(hostInputs().length, 'after [Custom] is pressed').toBeGreaterThan(0)
+    expect(opened, 'the press itself opened the host window of the host input').toEqual([hostInputs()[0]])
+  })
+
+  it(`${CV_9_HOST_UNSEEN} -- the host input takes no room and paints nothing`, () => {
+    // Spec: CV-9
+    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
+    raise(built.built, entranceOf(built, TASK_FILL, 'custom'), 'click')
+    const input = inField(built, TASK_FILL)
+      .flatMap((field) => selfAndDescendants(field))
+      .find((one) => one.tagName === 'INPUT' && one.getAttribute('type') === 'color')
+    if (input === undefined) throw new Error('premise: pressing [Custom] puts the host input in the field')
+    const style = styleMap(input)
+    expect(style.get('opacity')).toBe('0')
+    expect(style.get('position')).toBe('absolute')
+    expect([style.get('width'), style.get('height')]).toEqual(['0', '0'])
+    expect(input.getAttribute('tabindex'), 'the custom entrance, not the unseen input, takes the focus').toBe('-1')
   })
 
   it(`${CV_9_CUSTOM_VALUE} -- the light value, in upper-case hex, painted and named on the custom entrance`, () => {
-    // see CV-9, CV-2, CV-3
-    for (const stored of ['#aabbcc/#112233', '#aabbcc/']) {
-      const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { fillColor: stored }))
-      const custom = entranceOf(built, TASK_FILL, 'custom')
-      expect(tipOf(custom), stored).toBe(wordOf('customValue').replace('{value}', '#AABBCC'))
-      expect((styleMap(custom).get('background') ?? '').toLowerCase(), stored).toContain('#aabbcc')
+    // Spec: CV-9, CV-2, CV-3
+    for (const [what, stored] of [
+      ['#aabbcc/#112233', custom('#aabbcc', '#112233')],
+      ['#aabbcc/', custom('#aabbcc')],
+    ] as const) {
+      const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { fill: stored }))
+      const entrance = entranceOf(built, TASK_FILL, 'custom')
+      expect(tipOf(entrance), what).toBe(wordOf('customValue').replace('{value}', '#AABBCC'))
+      expect((styleMap(entrance).get('background') ?? '').toLowerCase(), what).toContain('#aabbcc')
     }
   })
 
   it('CV-9: a name swatch is named by its word, as a tooltip', () => {
-    // see CV-9, IN-3
-    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { strokeColor: 'red' }))
+    // Spec: CV-9, IN-3
+    const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha'], { stroke: palette('red') }))
     expect(tipOf(entranceOf(built, TASK_LINE, 'red'))).toBe(colorWord('red'))
   })
 
   it(`${CV_9_CHECKER} (S-335 cells a side, S-336 / S-337)`, () => {
-    // see CV-9, S-335, S-336, S-337
+    // Spec: CV-9, S-335, S-336, S-337
     const built = panelOnTask(documentWith([{ id: 'g1', parentId: null }], ['Alpha']))
     const swatch = entranceOf(built, TASK_FILL, TRANSPARENT)
     const background = (styleMap(swatch).get('background') ?? '').toLowerCase()
     expect(background).toMatch(/gradient\(/)
     expect(background).toContain(S_336)
     expect(background).toContain(S_337)
-    // WHY: a conic checker tile holds 2 x 2 cells; cells a side = 2 x side / tile.
+    // Why: a conic checker tile holds 2 x 2 cells; cells a side = 2 x side / tile.
     const side = parseFloat(styleMap(swatch).get('width') ?? '')
     const tile = /\/\s*(?:calc\(([^)]*)\)|([\d.]+[a-z%]*))/.exec(background)
     const tileSize = tile?.[1] !== undefined ? Function(`return (${tile[1].replace(/[a-z%]+/g, '')})`)() as number : parseFloat(tile?.[2] ?? '')

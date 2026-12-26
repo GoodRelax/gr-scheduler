@@ -6,7 +6,7 @@ import { validateDocument } from '../fixtures/grs-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
-import { taskGroupsDocument } from './w3-t1-stage'
+import { rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
 const numberIn = (cell: string): number => Number(cell.replace(/`/g, '').match(/-?\d+(?:\.\d+)?/)?.[0])
 const T206 = (id: string): number => numberIn(unbroken(rowOf(specTable('T-206'), id).by['既定'] ?? ''))
@@ -15,15 +15,15 @@ const S_586 = T206('S-588')
 const S_585_LIGHT = bare(rowOf(specTable('T-236'), 'S-587').by['明るいテーマ'] ?? '')
 
 const SJ_10_RIPPLE =
-  '② 波紋 —— 印を付けた時から、囲みと同じ色・太さ・角の丸みの矩形を、`S-558` の長さのあいだに囲みの所から各辺 `S-559` だけ外へ広げながら、不透明から透明へ消す。'
-const SJ_10_MONO = '⭐ モノクロ（`FR-041`）では、色は表 T-236 のほかの行と同じく灰にし、線を太さ `S-556` の中で 2 本に分ける'
+  '`GRS` は、印を付けた時から、囲みと同じ色・太さ・角の丸みの矩形を、`S-558` の長さのあいだに囲みの所から各辺 `S-559` だけ外へ広げながら、不透明から透明へ消すこと。'
+const SJ_10_MONO = 'モノクロ（`FR-041`）の間、`GRS` は、囲みの色を、表 T-236 のほかの行と同じく灰にすること。モノクロ（`FR-041`）の間、`GRS` は、囲みの線を太さ `S-556` の中で 2 本に分けること'
 const S_586_EDGES = '内の縁は `S-588` − `S-556` の半分（0 を下回れば直角）'
 
-// see S-588
-// WHY: a CSS outline follows the box's border-radius from the line's inner edge, so the box rounds by half a line less.
+// Spec: S-588
+// Why: a CSS outline follows the box's border-radius from the line's inner edge, so the box rounds by half a line less.
 const INNER_EDGE_RADIUS = Math.max(0, S_586 - S_556 / 2)
 
-const RIPPLE = '[data-role="Jump Landing Ripple"]'
+const RIPPLE = '[data-role="Jump Ripple"]'
 const AGENT_API = rowOf(specTable('T-109'), 'IC-20').id
 const TARGET_UID = 25
 const CHANNEL_TOLERANCE = 1
@@ -61,7 +61,7 @@ interface Opened {
   close(): Promise<void>
 }
 
-// WHY: the dev server serves the source under test; the open-file picker stand-in hands over the next document
+// Why: the dev server serves the source under test; the open-file picker stand-in hands over the next document
 // (the shape tests/system/cr-570-tree-state-stage.ts uses on the shipped build).
 /** @purity non-pure */
 async function openWith(settings: Readonly<Record<string, unknown>>): Promise<Opened> {
@@ -87,7 +87,14 @@ async function openWith(settings: Readonly<Record<string, unknown>>): Promise<Op
   await page.goto('/')
   await readSettledDrawnSvg(page)
   expect(await pressEntrance(page, AGENT_API), 'FR-065: the Agent API entrance is on the screen').toBe(true)
-  const text = taskGroupsDocument({ rows: 40, settings: { zoomX: 6, scrollDate: '2026-02-25T00:00:00', ...settings } })
+  const text = taskGroupsDocument({
+    rows: 40,
+    settings: {
+      dayWidthPx: 22.5,
+      scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 },
+      ...settings,
+    },
+  })
   expect(validateDocument(JSON.parse(text)).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-763-ripple.json', text)
   return { page, close: async () => context.close() }
@@ -101,7 +108,7 @@ interface RippleStyle {
   readonly jumpLanding: string
 }
 
-// WHY: the ripple lasts S-557 x S-558 from the landing, so it is read in the same evaluation that asks AM-16 to jump.
+// Why: the ripple lasts S-557 x S-558 from the landing, so it is read in the same evaluation that asks AM-16 to jump.
 /** @purity non-pure */
 async function jumpAndReadRipple(page: Page, uid: number): Promise<RippleStyle | null> {
   return page.evaluate(

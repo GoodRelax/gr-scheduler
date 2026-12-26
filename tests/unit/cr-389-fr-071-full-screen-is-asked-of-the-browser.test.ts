@@ -1,6 +1,6 @@
 // CR-389 / FR-071 / UF-48 / FT-6: full screen is asked of the browser, and S-99f copies what the browser answers.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -22,30 +22,35 @@ import type {
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, bareAll, specTable, unbroken } from '../contract/spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
 const FR_071_FULLSCREEN_API =
-  '全画面表示には、ブラウザの全画面表示の機能（Fullscreen API）を使い、文書全体（`document.documentElement`）を全画面にすること（MUST）'
-const FR_071_NOT_WIDENED_INSIDE = 'アプリの中で描く領域を広げることを、全画面表示に代えてはならない（MUST NOT）'
+  '`GRS` は、ブラウザーの全画面表示の機能（Fullscreen API）を使い、文書全体（`document.documentElement`）を全画面にすること。'
+// Spec: IMPS-813
+const FR_071_NOT_WIDENED_INSIDE = '`GRS` は、アプリの中で描く領域を広げることを、全画面表示に代えないこと。'
 const FR_071_ENTER_OR_LEAVE =
-  '入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-11` と、表 T-036 の `SK-15`）が押されたとき、いまブラウザが全画面でなければ入ることを、全画面なら出ることを、ブラウザに求めること（MUST）'
-const FR_071_JUDGED_BY_ELEMENT = 'いまブラウザが全画面かどうかは、`document.fullscreenElement` の有無で判じること（MUST）'
+  'ブラウザーが全画面でない間、入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-11` と、表 T-036 の `SK-15`）が押されたとき、`GRS` は、全画面表示に入ることをブラウザーに求めること。ブラウザーが全画面である間、入口（`IC-11` と `SK-15`）が押されたとき、`GRS` は、全画面表示を出ることをブラウザーに求めること。'
+// Spec: IMPS-814
+const FR_071_JUDGED_BY_ELEMENT = '`GRS` は、いまブラウザーが全画面かどうかを、`document.fullscreenElement` の有無で判じること。'
 const FR_071_S_99F_ON_CHANGE =
-  '`_assets/tbl-settings.md` の 表 T-206 の `S-99f` は、ブラウザが全画面表示に入ったこと・出たことを告げたとき（`fullscreenchange`）に、`document.fullscreenElement` の有無へ合わせること（MUST）'
-const FR_071_NOT_ON_ASKING = '求めただけで `S-99f` を変えてはならない（MUST NOT）'
+  'ブラウザーが全画面表示に入ったこと・出たことを告げたとき（`fullscreenchange`）、`GRS` は、`_assets/tbl-settings.md` の 表 T-206 の `S-99f` を `document.fullscreenElement` の有無へ合わせること。'
+// Spec: IMPS-815
+const FR_071_NOT_ON_ASKING = '`GRS` は、全画面表示を求めただけで `S-99f` を変えないこと。'
 const FR_071_RS_59 =
-  'ブラウザが求めを拒んだとき、またはブラウザが全画面表示の機能を持たないときは、表 T-233 の `RS-59` を運ぶ通知を出すこと（MUST）'
-const FR_071_F11_DEFAULT = '`SK-15` の `F11` について、ブラウザの既定動作を止めること（MUST）'
+  'もしブラウザーが求めを拒んだ場合、またはブラウザーが全画面表示の機能を持たない場合、`GRS` は、表 T-233 の `RS-59` を運ぶ通知を出すこと。'
+const FR_071_F11_DEFAULT = '`GRS` は、`SK-15` の `F11` について、ブラウザーの既定動作を止めること。'
 const UF_48_INSIDE_THE_CALL =
   '全画面表示の求めは、入口の入力（表 T-078 の `FT-1`）を受けたその呼び出しの中で、フレームを待たずに出すこと（MUST）'
-const IN_4A_REASON = '本ツールが何もしない `Esc` を止めると、ブラウザが `Esc` に持たせた働きを奪う'
+const IN_4A_REASON = '`GRS` が何もしない `Esc` を止めると、ブラウザーが `Esc` に持たせた働きを奪う'
 const IN_4A_BROWSER_LEAVES =
-  '**閲覧環境が Keyboard Lock を持たないか断ったときは、ブラウザが `Esc` をページより先に取って全画面表示を解く**'
+  '**閲覧環境が Keyboard Lock を持たないか断ったときは、ブラウザーが `Esc` をページより先に取って全画面表示を解く**'
+// Spec: IMPS-816
 const FR_071_ESCAPE_LOCKED =
-  '閲覧環境が Keyboard Lock（`navigator.keyboard`）を持つなら `Escape` の鍵をかけることを求め、全画面表示を出たことを受けたら鍵を放すこと（MUST）'
-const FR_071_LOCK_REFUSAL_UNTOLD = '鍵を断られたこと・閲覧環境が持たないことを通知してはならない（MUST NOT）'
+  '閲覧環境が Keyboard Lock（`navigator.keyboard`）を持つ場合、全画面表示に入ることをブラウザーに求める押下の中で、`GRS` は、`Escape` の鍵をかけることを求めること。全画面表示を出たことを受けたとき、`GRS` は、`Escape` の鍵を放すこと。'
+const FR_071_LOCK_REFUSAL_UNTOLD = 'もし鍵を断られた場合、または閲覧環境が Keyboard Lock を持たない場合、`GRS` は、断られたこと・持たないことを通知しないこと。'
 
 const REQUIREMENT_CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-071 (MUST) -- the Fullscreen API on document.documentElement', FR_071_FULLSCREEN_API],
@@ -98,14 +103,14 @@ describe('CR-389 -- the manuscript these cases are driven by', () => {
 const FULL_SCREEN_ENTRY = 'IC-11'
 const REFUSED_REASON = 'RS-59'
 
-// see T-109
+// Spec: T-109
 const APP_HEADER = ((): string => {
   const row = specTable('T-109').rows.find((one) => one.id === FULL_SCREEN_ENTRY)
   if (row === undefined) throw new Error(`table T-109 has no row ${FULL_SCREEN_ENTRY}`)
   return bare(row.by['面'] ?? '')
 })()
 
-// see S-99e, T-109
+// Spec: S-99e, T-109
 const PALETTE_ENTRY_ON_THE_HEADER = ((): string => {
   const found = specTable('T-109').rows.filter(
     (row) => bareAll(row.by['面'] ?? '').includes(APP_HEADER) && (row.by['何の入口か'] ?? '').includes('`S-99e`'),
@@ -120,27 +125,27 @@ interface Words {
 }
 
 interface ReasonWords {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly text: Words
   readonly nextStep?: Words
 }
 
-// see FR-038, T-233
-const reasonWords = (rowId: string): ReasonWords => {
+// Spec: FR-038, T-233
+const reasonWords = (specTableRowId: string): ReasonWords => {
   const raw = JSON.parse(
-    readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+    readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
   ) as { readonly reasons: readonly ReasonWords[] }
-  const found = raw.reasons.find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary manuscript holds no reason ${rowId}`)
+  const found = raw.reasons.find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary manuscript holds no reason ${specTableRowId}`)
   return found
 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Document
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const ANYWHERE = { x: 200, y: 20 }
 
 const key = (which: string): KeyInput => ({ kind: 'key', key: which, modifiers: { ...NO_MODIFIERS } })
@@ -167,8 +172,8 @@ interface BrowserSide {
   readonly exits: Asked[]
 }
 
-// WHY: the host is passed by shape and the loop is called through a widened signature, so this
-// WHY: file compiles against a FrameLoop that does not yet take a twelfth argument.
+// Why: the host is passed by shape and the loop is called through a widened signature, so this
+// Why: file compiles against a FrameLoop that does not yet take a twelfth argument.
 type LoopWithHost = (...args: readonly unknown[]) => FrameLoop
 
 interface Stage {
@@ -188,7 +193,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-// see UF-48, T-078
+// Spec: UF-48, T-078
 function stage(options: { readonly withHost?: boolean; readonly language?: DisplayLanguage } = {}): Stage {
   const waiting: ((time: number) => void)[] = []
   let insideReceiveInput = false
@@ -218,7 +223,7 @@ function stage(options: { readonly withHost?: boolean; readonly language?: Displ
     readScreenPartAt: () => part,
   }
   const loop = (frameLoop as unknown as LoopWithHost)(
-    { showSvg: (svg: string) => void drawn.push(svg) },
+    { showBeneathPicture: shownAsSvg((svg: string) => void drawn.push(svg)) },
     structuredClone(TEMPLATE),
     SCREEN,
     { surface, language: options.language ?? 'ja' },
@@ -289,7 +294,7 @@ const entryOf = (view: ScreenView, icon: string): CommandItem => {
   return found
 }
 
-// see FR-071, IC-11
+// Spec: FR-071, IC-11
 function pressFullScreenEntry(built: Stage): void {
   built.aimAt(FULL_SCREEN_ENTRY)
   built.send(pointer('down'))
@@ -353,6 +358,7 @@ describe(`FR-071 (MUST) -- ${FR_071_ENTER_OR_LEAVE}`, () => {
     expect(built.browser.requests).toHaveLength(0)
   })
 
+  // Spec: IMPS-818
   it(`F11 has its browser default stopped: ${FR_071_F11_DEFAULT}`, () => {
     const built = stage()
     expect(built.loop.isBrowserDefaultStopped(key('F11')), FR_071_F11_DEFAULT).toBe(true)
@@ -436,6 +442,7 @@ describe(`FR-071 (MUST) / FT-6 -- ${FR_071_S_99F_ON_CHANGE}`, () => {
 })
 
 describe(`FR-071 (MUST) -- ${FR_071_RS_59}`, () => {
+  // Spec: IMPS-817
   it('the browser refuses IC-11: one RS-59 notice with its NT-3a words, and S-99f unchanged', async () => {
     const built = stage()
     built.browser.refuses = true

@@ -1,7 +1,5 @@
 // Contract test: table T-290 unsavedEditsStateMachine (figure F-036) against advanceScreenSession.
 
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -14,6 +12,7 @@ import {
 import { emptyFileFlowValues } from '../../src/use-case/advance-screen-session/file-flow-values'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { branchHolds } from './guard-language'
+import { readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
@@ -28,9 +27,9 @@ type RawMachine = {
 type RawEvent = { readonly key: string; readonly carries: readonly { readonly name: string }[] }
 type RawRegion = { readonly region: string; readonly holds?: string; readonly events: readonly RawEvent[]; readonly machines: readonly RawMachine[] }
 
-// see SD-5
+// Spec: SD-5
 const REGIONS = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8')) as {
+  readStateMachineView() as {
     readonly regions: readonly RawRegion[]
   }
 ).regions.filter((r) => r.holds !== 'documentData')
@@ -55,7 +54,7 @@ function flowOf(session: ScreenSession): Loose {
 }
 
 function unsavedOf(session: ScreenSession): Loose {
-  return flowOf(session)['unsavedEditsState'] as Loose
+  return flowOf(session)['currentUnsavedEditsState'] as Loose
 }
 
 function step(session: ScreenSession, event: Loose): ReturnType<typeof advanceScreenSession> {
@@ -71,7 +70,7 @@ function question(row: string): Loose {
 }
 
 const CANDIDATES = [{ currentUid: 1, currentName: 'Task A', incomingUid: 7, incomingName: 'Task A' }]
-// see FR-155
+// Spec: FR-155
 const FIX_BUNDLE: readonly Loose[] = [{ fixRow: 'FA-11', taskUid: 3 }]
 
 const OPERATIONS: readonly Loose[] = [
@@ -100,7 +99,7 @@ const ROOTS: readonly Loose[] = [
 const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   documentOpenAsked: ['chooser', 'drop', 'reopen'].map((openRoute) => ({ openRoute })),
   agentDocumentHanded: [{}],
-  // see FR-155, SX-3
+  // Spec: FR-155, SX-3
   documentFileWriteAsked: [
     { writeForm: { kind: 'save' }, fixBundle: null },
     { writeForm: { kind: 'export', format: 'MF-1' }, fixBundle: null },
@@ -117,6 +116,8 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   documentFileRead: [{ question: question('QN-5') }],
   documentOpenFailed: [{}],
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
+  brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }],
+  brokenSpotsAccepted: [{}],
   documentOpenLanded: [
     { droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
     { droppedTaskNames: ['Task C'], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice: 'replace' },
@@ -151,7 +152,7 @@ function expectedKind(from: string, event: Loose, fields: Loose = {}): string | 
   const cell = MACHINE.transitions[String(event['type'])]?.[from]
   if (cell === undefined) return undefined
   const branches = Array.isArray(cell) ? (cell as readonly RawBranch[]) : [cell as RawBranch]
-  const values = { ...flowOf(emptyScreenSession), ...fields, unsavedEditsState: { kind: from } }
+  const values = { ...flowOf(emptyScreenSession), ...fields, currentUnsavedEditsState: { kind: from } }
   return branches.find((b) => branchHolds({ region: 'fileFlow', values, event }, b))?.to
 }
 
@@ -168,7 +169,7 @@ function contexts(): Context[] {
       for (const [i, root] of ROOTS.entries()) {
         const opName = `${String(op['kind'])}${op['openRoute'] === undefined ? '' : `(${String(op['openRoute'])})`}`
         const cfName = `${String(cf['kind'])}${cf['question'] === undefined ? '' : `(${String((cf['question'] as Loose)['question'])})`}`
-        out.push({ name: `${opName} & ${cfName} & root${i}`, fields: { ...root, fileOperationState: op, confirmationState: cf } })
+        out.push({ name: `${opName} & ${cfName} & root${i}`, fields: { ...root, currentFileOperationState: op, currentConfirmationState: cf } })
       }
     }
   }
@@ -218,20 +219,21 @@ describe('T-290 manuscript: unsavedEditsStateMachine holds the two states and fi
 })
 
 describe('T-290 initial state: the root\'s empty session holds nothingUnsaved', () => {
-  it('emptyScreenSession.fileFlow.unsavedEditsState is nothingUnsaved and carries nothing else', () => {
+  it('emptyScreenSession.fileFlow.currentUnsavedEditsState is nothingUnsaved and carries nothing else', () => {
     expect(unsavedOf(emptyScreenSession)).toEqual({ kind: MACHINE.states.find((s) => s.initial)?.key })
   })
 
   it('emptyFileFlowValues is the value the root session holds', () => {
-    expect(emptyFileFlowValues.unsavedEditsState).toEqual({ kind: 'nothingUnsaved' })
-    expect(flowOf(emptyScreenSession)['unsavedEditsState']).toEqual(emptyFileFlowValues.unsavedEditsState)
+    expect(emptyFileFlowValues.currentUnsavedEditsState).toEqual({ kind: 'nothingUnsaved' })
+    expect(flowOf(emptyScreenSession)['currentUnsavedEditsState']).toEqual(emptyFileFlowValues.currentUnsavedEditsState)
   })
 })
 
 describe('SD-3 (T-290): every unsavedEditsStateMachine state x every fileFlow event, crossed with the other two machines', () => {
+  // Spec: IMPS-981
   it.each(cellCases())('%s', (_, kind, fields, event) => {
     const before = { kind }
-    const session = withFlow({ ...fields, unsavedEditsState: before })
+    const session = withFlow({ ...fields, currentUnsavedEditsState: before })
     const after = unsavedOf(step(session, event).state)
     const want = expectedKind(kind, event, fields)
     if (want === undefined) {
@@ -245,7 +247,7 @@ describe('SD-3 (T-290): every unsavedEditsStateMachine state x every fileFlow ev
 describe('OP-3: the choice is read from the landing, both ways of the guarded pair', () => {
   const landed = (openChoice: string): Loose => ({ type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], reportedCounts: [], openedFileName: null, openChoice })
   const importing = (kind: string): ScreenSession =>
-    withFlow({ fileOperationState: { kind: 'importingDocument' }, unsavedEditsState: { kind } })
+    withFlow({ currentFileOperationState: { kind: 'importingDocument' }, currentUnsavedEditsState: { kind } })
 
   it('どちらになるかを`GRS` が勝手に決めてはならない（MUST NOT）', () => {
     for (const openChoice of ['merge', 'baseline']) {
@@ -282,6 +284,7 @@ describe('FR-100: the machine is what says whether unsaved edits exist', () => {
     ).toEqual(['editsUnsaved', 'editsUnsaved', 'nothingUnsaved', 'editsUnsaved', 'nothingUnsaved', 'editsUnsaved', 'nothingUnsaved'])
   })
 
+  // Spec: IMPS-977
   it('未保存の編集が無いときに出させてはならない（MUST NOT）', () => {
     const quiet = flowEvents().filter((e) => e['type'] !== 'documentEditLanded' && !(e['type'] === 'documentOpenLanded' && e['openChoice'] !== 'replace'))
     for (const event of quiet) {
@@ -310,13 +313,13 @@ describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow mac
   )
 
   it.each(pairs)('%s', (_, kind, fields, event) => {
-    const one = step(withFlow({ ...fields, unsavedEditsState: { kind } }), event)
-    const two = step(withFlow({ ...fields, unsavedEditsState: { kind: other(kind) } }), event)
+    const one = step(withFlow({ ...fields, currentUnsavedEditsState: { kind } }), event)
+    const two = step(withFlow({ ...fields, currentUnsavedEditsState: { kind: other(kind) } }), event)
     const pick = (s: ScreenSession): Loose => {
-      const { unsavedEditsState: _drop, ...rest } = flowOf(s)
+      const { currentUnsavedEditsState: _drop, ...rest } = flowOf(s)
       return rest
     }
-    expect(pick(one.state), 'root, fileOperationState and confirmationState ignore this machine').toEqual(pick(two.state))
+    expect(pick(one.state), 'root, currentFileOperationState and currentConfirmationState ignore this machine').toEqual(pick(two.state))
     expect(one.effects, 'effects ignore this machine').toEqual(two.effects)
   })
 
@@ -324,16 +327,16 @@ describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow mac
     MACHINE.states.flatMap((s) => UNSAVED_ONLY.map((type) => [`${s.key} & ${c.name} x ${type}`, s.key, c.fields, type] as const)),
   )
 
-  it.each(ownCases)('%s: fileOperationState, confirmationState and root stay the same reference; no effect', (_, kind, fields, type) => {
-    const session = withFlow({ ...fields, unsavedEditsState: { kind } })
-    // WHY: documentEditLanded carries isBackToSavedDocument (T-290); false is the reading of a landing that is no undo back.
+  it.each(ownCases)('%s: currentFileOperationState, currentConfirmationState and root stay the same reference; no effect', (_, kind, fields, type) => {
+    const session = withFlow({ ...fields, currentUnsavedEditsState: { kind } })
+    // Why: documentEditLanded carries isBackToSavedDocument (T-290); false is the reading of a landing that is no undo back.
     const event: Loose = type === 'documentEditLanded' ? { type, isBackToSavedDocument: false } : { type }
     const result = step(session, event)
     const before = flowOf(session)
     const after = flowOf(result.state)
-    // see T-290, FR-095
+    // Spec: T-290, FR-095
     const rootMoves = type === 'newDocumentLanded' && before['openedFileName'] !== null
-    for (const key of ['fileOperationState', 'confirmationState', 'openedFileName', 'droppedTaskNames', 'missingTaskNames']) {
+    for (const key of ['currentFileOperationState', 'currentConfirmationState', 'openedFileName', 'droppedTaskNames', 'missingTaskNames']) {
       if (key === 'openedFileName' && type === 'newDocumentLanded') expect(after[key], key).toBeNull()
       else expect(after[key], key).toBe(before[key])
     }
@@ -348,7 +351,7 @@ describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow mac
       ['nothingUnsaved', { type: 'documentFileSaved', openedFileName: null }],
     ]
     for (const [kind, event] of cases) {
-      const session = withFlow({ unsavedEditsState: { kind } })
+      const session = withFlow({ currentUnsavedEditsState: { kind } })
       const result = step(session, event)
       expect(result.state, `${kind} x ${describeEvent(event)}`).toBe(session)
       expect(result.effects).toBe(NO_EFFECTS)
@@ -356,7 +359,7 @@ describe('orthogonality: unsavedEditsStateMachine and the other two fileFlow mac
   })
 })
 
-describe('SS-5: every event of the other regions leaves unsavedEditsState at the same reference', () => {
+describe('SS-5: every event of the other regions leaves currentUnsavedEditsState at the same reference', () => {
   const sample: Record<string, unknown> = {
     surfaceName: 'U-56',
     target: 'surface',
@@ -389,7 +392,7 @@ describe('SS-5: every event of the other regions leaves unsavedEditsState at the
     }),
   )
   it.each(cases)('%s', (_, event) => {
-    const edited = withFlow({ unsavedEditsState: { kind: 'editsUnsaved' } })
+    const edited = withFlow({ currentUnsavedEditsState: { kind: 'editsUnsaved' } })
     expect(unsavedOf(step(edited, event).state)).toBe(unsavedOf(edited))
   })
 })

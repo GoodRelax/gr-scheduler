@@ -21,12 +21,12 @@ import { specTable, unbroken } from './spec-table'
 const opCell = (): string => unbroken(specTable('T-024a').rows.find((one) => one.id === 'OP-17')?.by['規則'] ?? '')
 
 const OP_17_SHOW =
-  'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たら、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと（MUST）'
+  'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たとき、`GRS` は、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと'
 const OP_17_REFUSED =
-  '⚠️ ドロップしても受け付けないあいだ —— ファイルの操作が進行中、または問いが開いている（`OP-8`、`_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/documentOpenAsked` が `RS-27` で断る状態） —— は出してはならない（MUST NOT）'
+  'ドロップしても受け付けない間（ファイルの操作が進行中か、問いが開いている間（`OP-8`、`_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/documentOpenAsked` が `RS-27` で断る状態））、`GRS` は、案内を出さないこと'
 const OP_17_HIDE_ON_DROP =
-  'ドラッグがウィンドウの外へ出たとき、とドロップしたときは消すこと（MUST）'
-const OP_17_NO_JUDGMENT = '⚠️ ドラッグのあいだはファイルの形式を判じない —— 閲覧環境はドラッグのあいだファイルの名前を見せない。'
+  'ドラッグがウィンドウの外へ出たとき、またはファイルがドロップされたとき、`GRS` は、案内を消すこと'
+const OP_17_NO_JUDGMENT = '`GRS` は、ファイルの形式を、ドロップされた後に `OP-12` で判じること —— 閲覧環境はドラッグのあいだファイルの名前を見せない。'
 const T_280_IS_OPEN_ACCEPTED =
   '`isOpenAccepted` は、表 T-290 の `fileOperationStateMachine` が `idle` で、`confirmationStateMachine` が `notAsked` のとき真'
 
@@ -39,10 +39,11 @@ const cueDrawn = (built: ShellStage): number => byRole(built.domRoot(), CUE_ROLE
 async function dragIs(built: ShellStage, isOver: boolean): Promise<void> {
   built.loop.fileDragMoved(isOver)
   await settle()
-  // WHY: any input wakes a frame, and the cue is read from the frame that follows the event.
+  // Why: any input wakes a frame, and the cue is read from the frame that follows the event.
   await built.repaint()
 }
 
+// Spec: OP-17, T-280
 describe('CR-727 the manuscript these cases are driven by', () => {
   it('OP-17 and T-280 still say when the cue is shown and refused, word for word', () => {
     for (const clause of [OP_17_SHOW, OP_17_REFUSED, OP_17_HIDE_ON_DROP, OP_17_NO_JUDGMENT]) {
@@ -51,6 +52,7 @@ describe('CR-727 the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: FR-087, OP-17
 describe(`FR-087 OP-17 -- ${OP_17_SHOW.slice(-60)}`, () => {
   it('with no file operation and no question, a drag over the window shows one cue over the Schedule Canvas', async () => {
     const built = await shellStage({ dom: true })
@@ -94,12 +96,13 @@ describe(`FR-087 OP-17 -- ${OP_17_SHOW.slice(-60)}`, () => {
   })
 })
 
+// Spec: FR-087, OP-17, OP-2, OP-19
 describe(`FR-087 OP-17 -- ${OP_17_HIDE_ON_DROP} -- the drop`, () => {
   it('dropping the file takes the cue down, and the drop opens the GRS JSON without the chooser (OP-2, OP-19)', async () => {
     const built = await shellStage({ dom: true })
     await dragIs(built, true)
     expect(cueViewed(built), 'premise: the cue is up').toBeDefined()
-    // WHY: the shell sends the drag as left and then the drop, in this order, for one drop.
+    // Why: the shell sends the drag as left and then the drop, in this order, for one drop.
     built.loop.fileDragMoved(false)
     await built.drop(built.file('theirs.json', jsonBytes(there())))
     expect(cueViewed(built)).toBeUndefined()
@@ -108,10 +111,11 @@ describe(`FR-087 OP-17 -- ${OP_17_HIDE_ON_DROP} -- the drop`, () => {
   })
 })
 
+// Spec: FR-087, OP-17, T-280, QN-5
 describe(`FR-087 OP-17 -- ${OP_17_REFUSED}`, () => {
   it(`T-280 ${T_280_IS_OPEN_ACCEPTED} -- an open chooser stands (a file operation is in progress): no cue`, async () => {
     const built = await shellStage({ dom: true })
-    // WHY: the file dialog keeps U-56; a dropped GRS JSON skips it (OP-19).
+    // Why: the file dialog keeps U-56; a dropped GRS JSON skips it (OP-19).
     await built.open(built.file('theirs.json', jsonBytes(there())))
     expect(built.last().openModal?.surface, 'premise: the open chooser stands').toBe(OPEN_CHOOSER())
     await dragIs(built, true)
@@ -137,23 +141,22 @@ describe(`FR-087 OP-17 -- ${OP_17_REFUSED}`, () => {
     const api = installAgentApi({
       ...built.loop.agentApiSeams(),
       writerName: 'cr-727-tester',
-      schemaVersion: TEMPLATE.schemaVersion as string,
+      schemaVersion: TEMPLATE.grsJsonVersion as string,
     } as never)
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),
       commands: [
         {
-          kind: 'createTaskGroup',
+          type: 'createTaskGroup',
           id: 'a7270000-0000-4000-8000-000000000001',
-          parentId: HERE_TASK_GROUP,
+          parentTaskGroupId: HERE_TASK_GROUP,
           name: 'From the tester',
-          derivedFromTaskUid: null,
-          order: 99,
+          siblingIndex: 99,
         },
       ] as never,
     })
     await settle()
-    expect(outcome.ok, 'premise: the edit landed').toBe(true)
+    expect(outcome.isAccepted, 'premise: the edit landed').toBe(true)
     expect(built.loop.hasUnsavedEdits(), 'premise: the edit is unsaved').toBe(true)
     await built.press(surfaceOfEntrance('IC-98'), 'IC-98')
     expect(built.last().confirmation?.question, 'premise: a question stands').toBe('QN-5')

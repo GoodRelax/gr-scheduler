@@ -1,6 +1,6 @@
 // CR-606 spec-only stage: one document, the panel it describes, and the commands a field commit makes.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import {
@@ -17,11 +17,12 @@ import type {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith, type ItemRef } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   emptyScreenSession,
   type ScreenSession,
@@ -34,7 +35,7 @@ import { taskGroupDocument, taskOf as seedTaskOf } from '../unit/cr-541-stage'
 import { unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const readSpec = (...parts: string[]): string => readFileSync(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n')
+const readSpec = (...parts: string[]): string => readRepoFile(join(SPEC, ...parts), 'utf8').replace(/\r\n/g, '\n')
 
 export const REQUIREMENTS = unbroken(readSpec('01-04-requirements.md'))
 export const DESIGN = unbroken(readSpec('05-07-design.md'))
@@ -68,17 +69,17 @@ type Words = { readonly ja: string; readonly en: string }
 type Part = { readonly part: string; readonly text: Words }
 
 const DICTIONARY = JSON.parse(readSpec('_source', 'display-words.json')) as {
-  readonly properties: readonly { readonly rowId: string; readonly label: Words; readonly milestoneLabel?: Words }[]
+  readonly properties: readonly { readonly specTableRowId: string; readonly label: Words; readonly milestoneLabel?: Words }[]
   readonly colorField: readonly Part[]
   readonly propertyField: readonly Part[]
 }
 
 export const LANGUAGE = 'ja' as const
 
-export const propertyLabelOf = (rowId: string, which: 'label' | 'milestoneLabel' = 'label'): string => {
-  const entry = DICTIONARY.properties.find((one) => one.rowId === rowId)
+export const propertyLabelOf = (specTableRowId: string, which: 'label' | 'milestoneLabel' = 'label'): string => {
+  const entry = DICTIONARY.properties.find((one) => one.specTableRowId === specTableRowId)
   const words = entry?.[which]
-  if (words === undefined) throw new Error(`display-words properties has no ${which} for ${rowId}`)
+  if (words === undefined) throw new Error(`display-words properties has no ${which} for ${specTableRowId}`)
   return words[LANGUAGE]
 }
 
@@ -110,75 +111,73 @@ export const taskOf = (uid: number, part: Record<string, unknown> = {}): Record<
 
 export const visualOf = (taskUid: number, part: Record<string, unknown> = {}): Record<string, unknown> => ({
   taskUid,
-  shapeKind: null,
-  milestoneGlyph: null,
-  fillColor: null,
-  strokeColor: null,
-  strokeWidthPx: null,
   ...part,
 })
 
 export const personOf = (uid: number, name: string): Record<string, unknown> => ({
   uid,
   name,
-  resourceKind: 1,
+  type: 1,
   isCostResource: false,
-  calendarUid: null,
-  carry: {},
-  carryElements: [],
 })
 
 export const seatOf = (uid: number, taskUid: number, resourceUid: number): Record<string, unknown> => ({
   uid,
   taskUid,
   resourceUid,
-  carry: {},
-  carryElements: [],
 })
 
 export const highlightBoxOf = (id: string, part: Record<string, unknown> = {}): Record<string, unknown> => ({
   id,
-  start: '2026-04-02T08:00:00',
-  finish: '2026-04-20T17:00:00',
-  topTaskGroupId: GROUP_ID,
-  bottomTaskGroupId: GROUP_ID,
-  strokeColor: null,
-  cornerRadiusPx: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 50 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+  },
+  firstDay: '2026-04-02',
+  lastDay: '2026-04-20',
+  firstTaskGroupId: GROUP_ID,
+  lastTaskGroupId: GROUP_ID,
   ...part,
 })
 
 export const commentBoxOf = (id: string, part: Record<string, unknown> = {}): Record<string, unknown> => ({
   id,
-  leaderShapeKind: null,
   text: 'a note',
-  anchorDate: '2026-04-08',
-  anchorTaskGroupId: GROUP_ID,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-04-08T00:00:00', taskGroupId: GROUP_ID, taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
   ...part,
 })
 
+const placedTaskOf = (task: Record<string, unknown>, visuals: readonly Record<string, unknown>[]): Record<string, unknown> => {
+  const grs = (task['grs'] ?? {}) as Record<string, unknown>
+  const visual = visuals.find((one) => one['taskUid'] === task['uid'])
+  const { taskUid: _taskUid, ...look } = visual ?? {}
+  const style = visual === undefined ? grs['style'] : { ...blankTaskStyle(task['milestone'] === true), ...look }
+  return { ...task, grs: { ...grs, taskGroupId: grs['taskGroupId'] ?? GROUP_ID, ...(style === undefined ? {} : { style }) } }
+}
+
+const listed = (key: string, rows: readonly Record<string, unknown>[] | undefined): Record<string, unknown> =>
+  rows === undefined || rows.length === 0 ? {} : { [key]: rows }
+
 export function documentOf(seed: Seed): Document {
+  const tasks = seed.tasks.map((one) => placedTaskOf(one, seed.visuals ?? []))
   const built = taskGroupDocument([{ id: GROUP_ID, parentId: null }], {}, {
-    tasks: seed.tasks,
-    taskGroupMembers: seed.tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: GROUP_ID })),
-    taskVisuals: seed.visuals ?? [],
-    resources: seed.resources ?? [],
-    assignments: seed.assignments ?? [],
-    highlightBoxes: seed.highlightBoxes ?? [],
-    commentBoxes: seed.commentBoxes ?? [],
+    tasks,
+    ...listed('resources', seed.resources),
+    ...listed('assignments', seed.assignments),
+    ...listed('highlightBoxes', seed.highlightBoxes),
+    ...listed('commentBoxes', seed.commentBoxes),
   })
+  if (tasks.length === 0) delete built['scheduleData']['tasks']
   return built as unknown as Document
 }
 
-const readingsOf = (schedule: Schedule, taskGroupIds: readonly string[]): ScreenViewReadings =>
+const readingsOf = (settings: DocumentSettings, taskGroupIds: readonly string[]): ScreenViewReadings =>
   ({
     openedFileName: null,
     fileSavedAt: null,
@@ -190,7 +189,7 @@ const readingsOf = (schedule: Schedule, taskGroupIds: readonly string[]): Screen
     commandPaletteAt: { x: 0, y: 0 },
     iconUnderPointer: null,
     themePreference: 'light',
-    themeHue: schedule.project.themeHue ?? 0,
+    themeHue: themeHueDegreesOf(settings),
     selectedTaskGroupIds: [...taskGroupIds],
     selectedResourceUids: [],
     notices: [],
@@ -207,7 +206,7 @@ const sessionOf = (item: ItemRef | null, taskGroupIds: readonly string[]): Scree
       ...emptyScreenSession.screen,
       screenLanguage: LANGUAGE,
       helpLanguage: LANGUAGE,
-      propertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } },
+      currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: { selection, taskGroupIds: [...taskGroupIds] } },
     },
   } as ScreenSession
 }
@@ -215,11 +214,11 @@ const sessionOf = (item: ItemRef | null, taskGroupIds: readonly string[]): Scree
 export function panelOf(document: Document, item: ItemRef | null, taskGroupIds: readonly string[] = []): PropertiesPanel {
   const selection = item === null ? emptySelection() : selectionWith(emptySelection(), item)
   const panel = propertiesPanelFromSelection(
-    document.schedule,
+    document.scheduleData,
     document.documentSettings as DocumentSettings,
     selection,
     sessionOf(item, taskGroupIds),
-    readingsOf(document.schedule, taskGroupIds),
+    readingsOf(document.documentSettings as DocumentSettings, taskGroupIds),
   )
   if (panel === null) throw new Error('premise: the panel describes the selection')
   return panel
@@ -242,9 +241,9 @@ const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, 
 
 export function contextOf(document: Document): InputContext {
   const settings = document.documentSettings as DocumentSettings
-  const regions = regionsFromScreen(ENV, settings)
-  const layout = layoutFromSchedule(document.schedule, settings, regions)
-  const geometry = geometryFromLayout(document.schedule, settings, layout, regions, emptySelection(), null)
+  const regions = regionsFromScreen(ENV, settings, 0)
+  const layout = layoutFromSchedule(document.scheduleData, settings, regions)
+  const geometry = geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null)
   return {
     document,
     layout,

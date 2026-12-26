@@ -1,6 +1,6 @@
 // CR-631 spec-only cases: the IC-141 toggle and IC-142 arm on the palette, the QN-12 chooser, the pointers and the drawn arrows.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -22,7 +22,8 @@ import {
   selectionOfParentChoice,
   parentTaskHoldOf,
 } from '../../src/framework/single-html-shell/parent-task-hold'
-import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import type { ScreenLink } from '../../src/framework/single-html-shell/screen-session-queries'
+import { advanceScreenSession, emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable, unbroken } from '../contract/spec-table'
 import {
   arrowOf,
@@ -46,7 +47,7 @@ import {
 
 const flat = (text: string): string => text.replace(/<br\s*\/?>/g, '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '')
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 interface DictionaryWord {
   readonly part: string
@@ -54,7 +55,7 @@ interface DictionaryWord {
 }
 
 const WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as { readonly parentTaskChoice: readonly DictionaryWord[] }
 
 const wordOf = (part: string, language: 'ja' | 'en'): string => {
@@ -65,15 +66,15 @@ const wordOf = (part: string, language: 'ja' | 'en'): string => {
 
 const QN_12_TWO = '答えは辞書の `parentTaskChoice` の 2 つの語の択であり、`Yes` / `No` ではない。'
 const QN_12_FIRST = '1 つ目の択は、`AR-7` を構えていれば「親タスクと子タスクの関係を定義するため子タスクを選択」、構えていなければ「タスクを選択」と短くする。'
-const QN_12_NEAR = '面はポインタの近くに立ち、`Esc` か面の外を押せば選ばずに閉じる（`PTL-14`）'
-const WL_POINTER = '⭐ ポインタの形は、`AR-7` を構えているあいだは日程表の描画領域の全体で 表 T-269 の `PK-17` とし、構えずに親タスク表示だけが入のときは実線の矢印の上でだけ `PK-17`、破線の矢印の上で `PK-18` とすること（MUST）。'
-const FR_135_SCREEN_ONLY = '家族の矢印と、`?`・候補の枠と番号は、依存線と同じ重ね順（`FR-110` の 表 T-020 の `ZO-4`）に描き、画面にだけ描くこと（MUST）'
-const FR_135_SELECTED = '選んだ矢印は、依存線と同じく、その太さに 表 T-206 の `S-447` を足した太さで描くこと（MUST）（表 T-023c の `SL-8`）。'
+const QN_12_NEAR = '面はポインターの近くに立ち、`Esc` か面の外を押せば選ばずに閉じる（`PTL-14`）'
+const WL_POINTER = '`AR-7` を構えている間、`GRS` は、ポインターの形を `Schedule Canvas` の全体で 表 T-269 の `PK-17` とすること。'
+const FR_135_SCREEN_ONLY = '`GRS` は、家族の矢印と、`?`・候補の枠と番号を画面にだけ描き、エクスポートする絵（表 T-076）には描かないこと。'
+const FR_135_SELECTED = '`GRS` は、選んだ矢印を、依存線と同じく、矢印の太さに 表 T-206 の `S-447` を足した太さで描くこと（表 T-023c の `SL-8`）。'
 
 describe('CR-631 -- the manuscript these cases are driven by', () => {
   it('T-234 QN-12, T-351 PTL-13 / PTL-14 and the closing pointer rule still say it', () => {
     for (const clause of [QN_12_TWO, QN_12_FIRST, QN_12_NEAR]) expect(flat(rowText('T-234', 'QN-12')), clause).toContain(flat(clause))
-    expect(flat(rowText('T-351', 'PTL-13'))).toContain('混ざった選択を残さず、ポインタの近くに 表 T-234 の `QN-12` の 2 択を出す。')
+    expect(flat(rowText('T-351', 'PTL-13'))).toContain('`GRS` は、ポインターの近くに 表 T-234 の `QN-12` の 2 択を出すこと。')
     expect(flat(rowText('T-351', 'PTL-14'))).toContain('混ざる前の選択に戻す')
     for (const clause of [WL_POINTER, FR_135_SCREEN_ONLY, FR_135_SELECTED]) expect(REQUIREMENTS, clause).toContain(clause)
   })
@@ -106,51 +107,57 @@ const sessionWith = (selection: Selection | null, armed = false, language: 'ja' 
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    // WHY: wave 2 of CR-767 (JDG-2364) holds every arm as a child of the composite `armed`.
-    armModeState: armed ? { kind: 'armed', child: { kind: 'parentTaskArmed' } } : { kind: 'notArmed' },
+    // Why: wave 2 of CR-767 (JDG-2364) holds every arm as a child of the composite `armed`.
+    currentArmModeState: armed ? { kind: 'armed', child: { kind: 'parentTaskArmed' } } : { kind: 'notArmed' },
   } as unknown as ScreenSession['screen'],
   selection: {
     ...emptyScreenSession.selection,
-    selectionState: selection === null ? emptyScreenSession.selection.selectionState : { kind: 'objectsSelected', selectedObjects: selection },
+    currentSelectionState: selection === null ? emptyScreenSession.selection.currentSelectionState : { kind: 'objectsSelected', selectedObjects: selection },
   } as unknown as ScreenSession['selection'],
 })
 
 const SCHEDULE = scheduleOf(FAMILY)
 
+// Why: S-445 and S-484 are machines of T-280 now; the hold reads and moves them through this link.
+const screenLinkOf = (): ScreenLink => {
+  let held = emptyScreenSession
+  return { read: () => held.screen, send: (event) => void (held = advanceScreenSession(held, event).state) }
+}
+
 describe('IC-141 / S-484 / AR-7 -- when the families are drawn', () => {
   it('S-484: a fresh hold reads the links as not shown and draws no family', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(false)
     expect(hold.familiesFor(SCHEDULE, sessionWith(pick(task(C))), { kind: 'task', taskUid: C }, null)).toBeNull()
   })
 
   it('IC-141: the entry toggles the links on and off; another entry does not', () => {
-    const hold = parentTaskHoldOf()
-    expect(hold.isToggledBy('IC-142' as never)).toBe(false)
+    const hold = parentTaskHoldOf(screenLinkOf())
+    expect(hold.toggleIfLinksEntry('IC-142' as never)).toBe(false)
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(false)
-    expect(hold.isToggledBy('IC-141' as never)).toBe(true)
+    expect(hold.toggleIfLinksEntry('IC-141' as never)).toBe(true)
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(true)
-    hold.isToggledBy('IC-141' as never)
+    hold.toggleIfLinksEntry('IC-141' as never)
     expect(hold.readings(sessionWith(null), false).isParentTaskLinksShown).toBe(false)
   })
 
   it('AR-7: armed, the families are drawn though IC-141 is off', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     const families = hold.familiesFor(SCHEDULE, sessionWith(pick(task(C)), true), null, null)
     expect(families?.ownerUids).toEqual([C])
   })
 
   it('FR-135: the owners are the pointed task and the picked tasks', () => {
-    const hold = parentTaskHoldOf()
-    hold.isToggledBy('IC-141' as never)
+    const hold = parentTaskHoldOf(screenLinkOf())
+    hold.toggleIfLinksEntry('IC-141' as never)
     const families = hold.familiesFor(SCHEDULE, sessionWith(pick(task(F))), { kind: 'task', taskUid: C }, null)
     expect([...(families?.ownerUids ?? [])].sort()).toEqual([C, F].sort())
     expect(families?.pointedUid).toBe(C)
   })
 
   it('FR-135: once an arrow is picked, the owner drawn when the picking began stays an owner beside the arrow child', () => {
-    const hold = parentTaskHoldOf()
-    hold.isToggledBy('IC-141' as never)
+    const hold = parentTaskHoldOf(screenLinkOf())
+    hold.toggleIfLinksEntry('IC-141' as never)
     hold.familiesFor(SCHEDULE, sessionWith(null), { kind: 'task', taskUid: P }, null)
     const families = hold.familiesFor(SCHEDULE, sessionWith(pick(link(F))), null, null)
     expect([...(families?.ownerUids ?? [])].sort()).toEqual([P, F].sort())
@@ -168,7 +175,7 @@ describe('PTL-13 / PTL-14 / QN-12 -- a mixed pick asks which kind to keep', () =
   })
 
   it('PTL-13: a mixed pick is not kept -- the selection before it stays and the chooser stands at the pointer', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     const before = pick(task(D))
     const kept = hold.pickedAfter(pick(task(C), link(F)), before, AT)
     expect(itemKinds(kept)).toEqual(itemKinds(before))
@@ -177,7 +184,7 @@ describe('PTL-13 / PTL-14 / QN-12 -- a mixed pick asks which kind to keep', () =
   })
 
   it('PTL-13: a pick of one kind passes through and raises no chooser', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     const picked = pick(task(C), task(F))
     expect(itemKinds(hold.pickedAfter(picked, emptySelection(), AT))).toEqual(itemKinds(picked))
     expect(hold.isChoiceStanding()).toBe(false)
@@ -191,7 +198,7 @@ describe('PTL-13 / PTL-14 / QN-12 -- a mixed pick asks which kind to keep', () =
   })
 
   it('PTL-13: a release on an answer picks that kind and the chooser closes', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     hold.pickedAfter(pick(task(C), link(F)), emptySelection(), AT)
     const step = hold.choiceStepFor(pointerAt('up', AT) as HumanInput, 'links')
     expect(step?.kind).toBe('picked')
@@ -200,7 +207,7 @@ describe('PTL-13 / PTL-14 / QN-12 -- a mixed pick asks which kind to keep', () =
   })
 
   it('PTL-14: Esc closes the chooser without picking', () => {
-    const hold = parentTaskHoldOf()
+    const hold = parentTaskHoldOf(screenLinkOf())
     hold.pickedAfter(pick(task(C), link(F)), emptySelection(), AT)
     expect(hold.choiceStepFor({ kind: 'key', key: KEY.escape, modifiers: MODS } as HumanInput, null)).toEqual({ kind: 'closed' })
     expect(hold.isChoiceStanding()).toBe(false)
@@ -302,6 +309,7 @@ describe('T-269 PK-17 / PK-18 -- the pointer over the arrows', () => {
     expect(String(pointerImageOf('PK-18' as never))).toBe('not-allowed')
   })
 
+  // Spec: IMPS-1427, IMPS-1428
   it('T-351: unarmed, a solid arrow shows PK-17 and a dashed one PK-18', () => {
     const scene = sceneOf({ ownerUids: [P, D] })
     const on = (childUid: number) => {
@@ -314,9 +322,9 @@ describe('T-269 PK-17 / PK-18 -- the pointer over the arrows', () => {
 })
 
 describe('FR-135 -- the arrows as drawn', () => {
-  const themed = (rowId: string): string => `ink-${rowId}`
-  const partsOf = (scene: ReturnType<typeof sceneOf>, drawsOperationState: boolean): readonly string[] =>
-    parentTaskParts(scene.geometry, drawnSettingsOf(scene.settings as unknown as DocumentSettings), themed, drawsOperationState)
+  const themed = (specTableRowId: string): string => `ink-${specTableRowId}`
+  const partsOf = (scene: ReturnType<typeof sceneOf>, isOperationStateDrawn: boolean): readonly string[] =>
+    parentTaskParts(scene.geometry, drawnSettingsOf(scene.settings as unknown as DocumentSettings), themed, isOperationStateDrawn)
   const polylineOf = (parts: readonly string[], childUid: number): string => {
     const found = parts.join('').match(new RegExp(`<polyline[^>]*parent-task-${childUid}"[^>]*/>`))
     if (found === null) throw new Error(`no polyline for child ${childUid} in ${parts.join('')}`)
@@ -324,10 +332,12 @@ describe('FR-135 -- the arrows as drawn', () => {
   }
   const widthOf = (polyline: string): number => Number(polyline.match(/stroke-width="([^"]+)"/)?.[1])
 
+  // Spec: IMPS-1413
   it('FR-135 / T-076: a picture drawn without the operation state carries no arrow, no ? and no candidate', () => {
     expect(partsOf(sceneOf({ ownerUids: [P, D, E] }), false)).toEqual([])
   })
 
+  // Spec: IMPS-1410
   it('FR-135 / S-486 / S-398: on the screen the stated arrow is a solid S-398 line, the derived one dashed by S-486', () => {
     const parts = partsOf(sceneOf({ ownerUids: [P, D] }), true)
     const solid = polylineOf(parts, P)
@@ -339,12 +349,14 @@ describe('FR-135 -- the arrows as drawn', () => {
     expect(numbersIn(dash)).toEqual(numbersIn(cellOf('T-206', 'S-486', '既定')).slice(0, 2))
   })
 
+  // Spec: IMPS-1414
   it('FR-135 / SL-8: a selected arrow is drawn S-447 thicker than an unselected one', () => {
     const parts = partsOf(sceneOf({ ownerUids: [P], selectedLinkChildUids: [F] }, pick(link(F))), true)
     expect(arrowOf(sceneOf({ ownerUids: [P], selectedLinkChildUids: [F] }, pick(link(F))), F).isSelected).toBe(true)
     expect(widthOf(polylineOf(parts, F)) - widthOf(polylineOf(parts, C))).toBeCloseTo(numberIn(cellOf('T-206', 'S-447', '既定')), 3)
   })
 
+  // Spec: IMPS-1416
   it('FR-135 / VO-4 / S-389: an undecided child is marked with ? and its candidates are ringed and numbered in S-389', () => {
     const drawn = partsOf(sceneOf({ ownerUids: [E] }), true).join('')
     expect(drawn).toMatch(/fill="ink-S-389"[^>]*>\?<\/text>/)

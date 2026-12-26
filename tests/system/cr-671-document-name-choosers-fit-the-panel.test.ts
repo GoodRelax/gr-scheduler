@@ -1,34 +1,36 @@
 // CR-671 on the shipped build: FR-006 choosers of document names (PR-15, PR-16) fit the panel, cut with an ellipsis, keep the value.
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { bare, specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, DRAWN_SVG, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_006_FITS =
-  '⭐ 表 T-016 の `入力の型` が `選択` の操作子のうち、候補を文書の中の名から集めるもの（候補がスキーマの選択肢でないもの）にも、上の「要る幅より狭い幅を割ってはならない」を当てず、パネルの幅の中に収めること（MUST）'
-const FR_006_NO_OVERFLOW = '。⛔ その操作子をパネルの右へはみ出させてはならない（MUST NOT）'
-const FR_006_ELLIPSIS = '⭐ 欄の幅に入り切らない名は、欄の中で後ろを省き、省いたことを「…」で示すこと（MUST）'
-const FR_006_VALUE_KEPT = '名を省かずに読むのは、開いた候補の一覧である。⛔ 省くのは見せ方であり、値を変えてはならない（MUST NOT）'
-const FR_006_FLOOR = '⛔ 1 つの操作子に、その値を出すのに要る幅より狭い幅を割ってはならない（MUST NOT）'
+  '`GRS` は、表 T-016 の `入力の型` が `選択` の入力欄のうち、候補を文書の中の名から集めるもの（候補がスキーマの選択肢ではなく文書の中の名であるもの）に `IMPS-41` を当てないこと。`GRS` は、候補を文書の中の名から集める選択の入力欄をパネルの幅の中に収めること'
+const FR_006_NO_OVERFLOW = '`GRS` は、候補を文書の中の名から集める選択の入力欄をパネルの右へはみ出させないこと'
+const FR_006_ELLIPSIS = '`GRS` は、候補を文書の中の名から集める選択の欄の幅に入り切らない名を、欄の中で後ろを省き、省いたことを「…」で示すこと'
+const FR_006_VALUE_KEPT = '`GRS` は、名を省くことで値を変えないこと'
+const FR_006_FLOOR = '`GRS` は、1 つの入力欄に、値を出すのに要る幅（`FR-093` の概算に、入力欄の字の大きさへ `_assets/tbl-settings.md` の 表 T-206 の `S-199` を掛けた幅を足した幅）より狭い幅を割らないこと'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
-// see U-25, U-24
+// Spec: U-25, U-24
 const roleOf = (id: string): string =>
   `[data-role="${bare(specTable('T-103').rows.find((one) => one.id === id)?.by['確定名（英）'] ?? '')}"]`
 const PROPERTIES_PANEL = roleOf('U-25')
 const PANEL_DIVIDER = roleOf('U-24')
 
-// see S-602, S-248
+// Spec: S-602, S-248
 const settingPx = (id: string): number => {
   const found = /(\d+(?:\.\d+)?)/.exec(bare(specTable('T-206').rows.find((one) => one.id === id)?.by['既定'] ?? ''))
   if (found === null) throw new Error(`table T-206 row ${id} states no number`)
@@ -39,19 +41,19 @@ const S_248 = settingPx('S-248')
 
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: { readonly tasks: readonly Loose[]; readonly assignments: readonly Loose[]; readonly resources: readonly Loose[] } }
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: { readonly tasks: readonly Loose[]; readonly assignments: readonly Loose[]; readonly resources: readonly Loose[] } }
 
-// WHY: the first Task of the startup document with both a parent task and an assignee.
+// Why: the first Task of the startup document with both a parent task and an assignee.
 const SUBJECT = ((): { uid: number; parentUid: number; parentName: string; assigneeName: string; assigneeShown: string } => {
-  const { tasks, assignments, resources } = TEMPLATE.schedule
+  const { tasks, assignments, resources } = TEMPLATE.scheduleData
   for (const task of tasks) {
     const parentUid = task['parentTaskUid']
     const assignment = assignments.find((one) => one['taskUid'] === task['uid'])
     if (typeof parentUid !== 'number' || assignment === undefined || task['milestone'] === true) continue
     const parent = tasks.find((one) => one['uid'] === parentUid)
     const person = resources.find((one) => one['uid'] === assignment['resourceUid'])
-    // WHY: AS-5 shows the primary (the first assignment, AS-13) and FR-059's mark when others sit too.
+    // Why: AS-5 shows the primary (the first assignment, AS-13) and FR-059's mark when others sit too.
     const seatedCount = assignments.filter((one) => one['taskUid'] === task['uid']).length
     return {
       uid: task['uid'] as number,
@@ -64,12 +66,11 @@ const SUBJECT = ((): { uid: number; parentUid: number; parentName: string; assig
   throw new Error('premise: the startup document holds a Task with a parent and an assignee')
 })()
 
-const MILESTONE_UIDS = TEMPLATE.schedule.tasks.filter((one) => one['milestone'] === true).map((one) => one['uid'] as number)
+const MILESTONE_UIDS = TEMPLATE.scheduleData.tasks.filter((one) => one['milestone'] === true).map((one) => one['uid'] as number)
 
-const SETTLE_MS = 900
 const SUBPIXEL = 0.5
 
-// WHY: the panel's own box leaves out the one-pixel Panel Divider line that the stated width counts.
+// Why: the panel's own box leaves out the one-pixel Panel Divider line that the stated width counts.
 const PANEL_EDGE_PX = 1.5
 
 let browser: Browser | null = null
@@ -107,11 +108,21 @@ async function openOn(page: Page, uids: readonly number[]): Promise<number> {
   if (at === null) return -1
   await page.mouse.dblclick(at.x, at.y)
   await page.waitForSelector(`${PROPERTIES_PANEL} [data-field-row]`)
-  await page.waitForTimeout(SETTLE_MS)
+  await settledReading(page, () => fieldRowBoxes(page))
   return at.uid
 }
 
-// WHY: the divider nearest the panel's left edge is the one FR-052 lets the author drag; past the floor it stops at S-248.
+/** @purity semi-pure-mutable */
+async function fieldRowBoxes(page: Page): Promise<readonly number[][]> {
+  return page.evaluate((panel: string) => {
+    return [...document.querySelectorAll(`${panel} [data-field-row]`)].map((one) => {
+      const box = one.getBoundingClientRect()
+      return [box.left, box.top, box.width, box.height]
+    })
+  }, PROPERTIES_PANEL)
+}
+
+// Why: the divider nearest the panel's left edge is the one FR-052 lets the author drag; past the floor it stops at S-248.
 /** @purity non-pure */
 async function narrowToTheFloor(page: Page): Promise<void> {
   const at = await page.evaluate(
@@ -135,7 +146,7 @@ async function narrowToTheFloor(page: Page): Promise<void> {
   await page.mouse.down()
   await page.mouse.move(SCREEN.width - 2, at.y, { steps: 16 })
   await page.mouse.up()
-  await page.waitForTimeout(SETTLE_MS)
+  await settledReading(page, () => fieldRowBoxes(page))
 }
 
 interface Chooser {
@@ -156,7 +167,7 @@ interface Reading {
   readonly choosers: readonly Chooser[]
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readPanel(page: Page, rows: readonly string[]): Promise<Reading> {
   return page.evaluate(
     ({ panel, rows }: { panel: string; rows: readonly string[] }) => {
@@ -172,7 +183,7 @@ async function readPanel(page: Page, rows: readonly string[]): Promise<Reading> 
       }
       const choosers: Chooser[] = []
       for (const row of rows) {
-        // WHY: PR-15 is a task reference since CR-676 (PTL-15, kind renamed by JDG-1613); the Task it jumps to is its value.
+        // Why: PR-15 is a task reference since CR-676 (PTL-15, kind renamed by JDG-1613); the Task it jumps to is its value.
         const found = root.querySelectorAll(`select[data-field-row="${row}"], input[data-field-combo][data-field-row="${row}"], [data-field-row="${row}"] select, [data-field-row="${row}"][data-field-kind="taskReference"], [data-assignee-field="${row}"] > button > span:first-child`)
         for (const one of Array.from(found)) {
           const link = one.getAttribute('data-field-kind') === 'taskReference' ? (one as HTMLElement) : null
@@ -209,7 +220,7 @@ test('CR-671 the manuscript this file is driven by: FR-006 still reads this way'
   for (const clause of [FR_006_FITS, FR_006_NO_OVERFLOW, FR_006_ELLIPSIS, FR_006_VALUE_KEPT, FR_006_FLOOR]) {
     expect(REQUIREMENTS, clause).toContain(clause)
   }
-  // WHY: CR-676 made PR-15 a link (table T-351 PTL-15 to PTL-17); PTL-15 cuts its name as FR-006's chooser does.
+  // Why: CR-676 made PR-15 a link (table T-351 PTL-15 to PTL-17); PTL-15 cuts its name as FR-006's chooser does.
   for (const row of ['PR-16', 'PR-17']) {
     expect(bare(specTable('T-016').rows.find((one) => one.id === row)?.by['入力の型'] ?? ''), `${row} is a choice`).toBe('選択')
   }
@@ -224,6 +235,7 @@ const CASES = [
 ] as const
 
 for (const { theme, locale } of CASES) {
+  // Spec: IMPS-62, IMPS-63, IMPS-65
   test(`FR-006 (MUST, MUST NOT), ${theme}, ${locale}: PR-15 and PR-16 stay inside the panel at S-602 and at S-248, cut with an ellipsis, value kept`, async () => {
     test.setTimeout(180_000)
     if (browser === null) throw new Error('the reference browser was not opened')

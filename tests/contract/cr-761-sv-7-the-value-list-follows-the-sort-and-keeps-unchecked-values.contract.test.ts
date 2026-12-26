@@ -1,6 +1,6 @@
 // CR-761 spec-only contract: a column filter's value list follows the sort and is made from the rows the word keeps (SV-7).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -28,7 +28,7 @@ import {
   resourceListAfterFilterChange,
   resourceListFromWindow,
 } from '../../src/adapter/screen-renderer/resource-list'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySearchPanelSession,
   type ScreenSession,
@@ -42,30 +42,30 @@ import { windowStage, type WindowStage } from './cr-731-window-stage'
 import { specTable, unbroken } from './spec-table'
 
 const SV_7_ORDER =
-  '⭐ 値の一覧は、その列で並べ替えている（`SV-8`）ときはその向きに、ほかの列で並べ替えているときと並べ替えていないときは昇順に並べ、比べ方は表の行を並べ替えるときと同じ（`SV-8`）、「（空白）」は向きによらず末尾とすること（MUST）'
-const SV_7_SOURCE = '⭐ 値の一覧は、語で残した行（`SV-4`）の値から作り、列のフィルタは当てないこと（MUST）'
-const SV_7_KEPT = '値のチェックを外しても、その値は一覧に残り、いつでもチェックし直せる。ほかの列のフィルタで表から外れた行の値も一覧に残る'
-const SV_7_BLANK_ITEM = '空のセルは「（空白）」の 1 項目。'
-const SV_8_STATUS = '状態の列（`SQ-5`）の昇順は 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定、降順はその逆'
-const SV_8_VISIBILITY = '表示の列（`SQ-10`）では並べ替えない —— 見出しに `IC-122` を置かない（`SV-7`）。'
-const T_347_STATUS = 'ステータスの欄の昇順は `DT-1` の順、降順はその逆。'
-const T_374_SAME = '⭐ 並べ替え・列のフィルタ・列の幅の変え方・見出し行の縦の固定は 表 T-346 の `RW-9` ・ `RW-10` と同じ作りとする。'
+  'フィルターの列で並べ替えている（`SV-8`）間、`GRS` は、値の一覧を並べ替えの向きに並べること。'
+const SV_7_SOURCE = '`GRS` は、値の一覧を、語で残した行（`SV-4`）の値から作ること。'
+const SV_7_KEPT = '`GRS` は、ほかの列のフィルターで表から外れた行の値も、値の一覧に残すこと。'
+const SV_7_BLANK_ITEM = '`GRS` は、空のセルを、値の一覧の「（空白）」の 1 項目にまとめること。'
+const SV_8_STATUS = '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+const SV_8_VISIBILITY = '`GRS` は、表示の列（`SQ-10`）では並べ替えないこと。'
+const T_347_STATUS = '`GRS` は、ステータスの欄の昇順を `DT-1` の順、降順を `DT-1` の逆の順とすること。'
+const T_374_SAME = '`GRS` は、表 T-374 の表の並べ替え・列のフィルター・列の幅の変え方・見出し行の縦の固定を、表 T-346 の `RW-9` ・ `RW-10` と同じ作りとすること。'
 const HIDDEN_VALUES_BLANK = '空のセルの項目（「（空白）」）は空の文字列。'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const SETTINGS_BOOK = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const SETTINGS_BOOK = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
 
 const cellOf = (table: string, id: string, heading: string): string =>
   unbroken(found(specTable(table).rows.find((one) => one.id === id), `${table} ${id}`).by[heading] ?? '')
 
-// WHY: the dictionary is the spec's own file; a word is read from it, never retyped here.
+// Why: the dictionary is the spec's own file; a word is read from it, never retyped here.
 type Words = Record<DisplayLanguage, string>
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as Record<
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as Record<
   string,
-  readonly { readonly part?: string; readonly rowId?: string; readonly text?: Words }[]
+  readonly { readonly part?: string; readonly specTableRowId?: string; readonly text?: Words }[]
 >
 const wordOf = (group: string, key: string, language: DisplayLanguage = 'ja'): string =>
-  found((WORDS[group] ?? []).find((one) => one.part === key || one.rowId === key)?.text, `the word ${group}/${key}`)[language]
+  found((WORDS[group] ?? []).find((one) => one.part === key || one.specTableRowId === key)?.text, `the word ${group}/${key}`)[language]
 
 const BLANK = wordOf('searchPanel', 'blank')
 
@@ -88,22 +88,32 @@ describe('CR-761 -- the clauses this file is driven by', () => {
 
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 const D = (day: string): string => `${day}T00:00:00`
 
 type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
 
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
-  notStarted: { actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null },
-  inProgress: { actualStart: D('2026-03-30'), stop: null, actualFinish: null, resume: null, resumeValid: null },
-  finished: { actualStart: D('2026-03-30'), stop: null, actualFinish: D('2026-04-08'), resume: null, resumeValid: null },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: null, resumeValid: false },
+  notStarted: {},
+  inProgress: { actualStart: D('2026-03-30') },
+  finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
+  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
+  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
 }
 
-// see T-019a, SV-8
+const THEME = { type: 'theme' }
+const BAR_STYLE: Loose = {
+  taskShape: 'rectangle',
+  fill: { color: THEME, opacityPercent: 100 },
+  stroke: { color: THEME, opacityPercent: 100, widthPx: 1 },
+}
+const named = (name: string): Loose => (name === '' ? {} : { name })
+const groupRow = (id: string, siblingIndex: number, name: string): Loose => ({ id, name, siblingIndex, style: { color: THEME } })
+const resourceRow = (uid: number, name: string): Loose => ({ uid, ...named(name), type: 1, isCostResource: false })
+
+// Spec: T-019a, SV-8
 const STATUS_ASCENDING: readonly string[] = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].map((row) => wordOf('planActualStates', row))
 
 const ANN = 101
@@ -118,7 +128,7 @@ interface TaskSpec {
   readonly resources: readonly number[]
 }
 
-// WHY: three values and a blank per list show a reversal with the blank kept last;
+// Why: three values and a blank per list show a reversal with the blank kept last;
 // the progress values sort differently as text and as numbers.
 const TASKS: readonly TaskSpec[] = [
   { uid: 1, name: 'Delta', state: 'notStarted', percent: 40, resources: [ANN] },
@@ -132,46 +142,31 @@ const G_TWO = 'g-two'
 
 const comment = (id: string, text: string, day: string, group: string): Loose => ({
   id,
-  leaderShapeKind: null,
-  text,
-  anchorDate: D(day),
-  anchorTaskGroupId: group,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  ...(text === '' ? {} : { text }),
+  style: { fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, widthPx: 1 }, font: { color: THEME, sizePx: 10 } },
+  leaderTarget: { type: 'freePoint', dateTime: D(day), taskGroupId: group, taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
+const { statusDate: _templateStatusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
+
 const SEARCH_SCHEDULE = {
-  ...TEMPLATE.schedule,
-  // WHY: the template's status date makes these April tasks late (T-021b); without one SQ-5 lists the five T-019a states.
-  project: { ...(TEMPLATE.schedule.project as object), statusDate: null },
+  ...TEMPLATE.scheduleData,
+  // Why: the template's status date makes these April tasks late (T-021b); without one SQ-5 lists the five T-019a states.
+  project: TEMPLATE_PROJECT,
   tasks: TASKS.map((spec) => ({
-    ...firstOf('tasks'),
     uid: spec.uid,
-    parentTaskUid: null,
-    wbsOrder: spec.uid,
-    name: spec.name,
+    ...named(spec.name),
     start: D(`2026-04-0${spec.uid}`),
     finish: D(`2026-04-1${spec.uid}`),
     milestone: false,
-    percentComplete: spec.percent,
-    dependencies: [],
-    notes: null,
+    ...(spec.percent === null ? {} : { percentComplete: spec.percent }),
+    siblingIndex: spec.uid - 1,
     ...STATE_FIELDS[spec.state],
+    grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),
-  taskGroups: [
-    { ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' },
-    { ...firstOf('taskGroups'), id: G_TWO, parentId: null, order: 1, name: 'Area', derivedFromTaskUid: null, treeState: 'expanded' },
-  ],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: G_ONE })),
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-    { ...firstOf('resources'), uid: CY, name: 'Cy' },
-  ],
+  taskGroups: [groupRow(G_ONE, 0, 'Row'), groupRow(G_TWO, 1, 'Area')],
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob'), resourceRow(CY, 'Cy')],
   assignments: TASKS.flatMap((task) => task.resources.map((resourceUid) => ({ taskUid: task.uid, resourceUid }))).map((one, at) => ({
     ...firstOf('assignments'),
     uid: 3000 + at,
@@ -183,11 +178,9 @@ const SEARCH_SCHEDULE = {
     comment('c-3', 'Note C', '2026-04-04', G_ONE),
     comment('c-4', '', '2026-04-05', G_TWO),
   ],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
+
+const STORED_COLUMN: Readonly<Record<string, string>> = { 'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-11': 'percentComplete' }
 
 interface Pane {
   readonly panel: SearchPanelSession
@@ -200,7 +193,7 @@ const COMMENT_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'comme
 const viewOf = (pane: Pane, language: DisplayLanguage = 'ja'): SearchPanelView =>
   found(searchPanelFromSession(sessionIn(language), pane.panel, pane.view, SEARCH_SCHEDULE, CANVAS), 'a view of a shown panel')
 
-// WHY: IC-122 of an open column closes it (SV-7), so a column is opened from a pane with no filter open.
+// Why: IC-122 of an open column closes it (SV-7), so a column is opened from a pane with no filter open.
 const opened = (column: string, pane: Pane = TASK_PANEL): Pane => {
   const shut: Pane = { ...pane, panel: { ...pane.panel, filters: { ...pane.panel.filters, open: null } } }
   return {
@@ -237,7 +230,7 @@ const sortedBy = (column: string, direction: 'IC-123' | 'IC-124', pane: Pane = T
 const taskUidsOf = (view: SearchPanelView): readonly number[] =>
   view.rows.map((row) => (row.target.kind === 'task' ? row.target.taskUid : -1))
 
-// WHY: the rows of the sorted column in their drawn order, one entry per distinct cell.
+// Why: the rows of the sorted column in their drawn order, one entry per distinct cell.
 function distinctCells(view: { columns: readonly { column: string }[]; rows: readonly { cells: readonly string[] }[] }, column: string): readonly string[] {
   const at = view.columns.findIndex((one) => one.column === column)
   const made: string[] = []
@@ -248,7 +241,7 @@ function distinctCells(view: { columns: readonly { column: string }[]; rows: rea
   return made
 }
 
-describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Panel, tasks table`, () => {
+describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, tasks table`, () => {
   it('with no sort every list is ascending by the SV-8 comparison, the blank last', () => {
     expect(labels(panelItems('SQ-1', TASK_PANEL))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
     expect(labels(panelItems('SQ-11', TASK_PANEL))).toEqual(['7%', '25%', '40%', '100%', BLANK])
@@ -262,7 +255,7 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Panel, tasks table`
     ['SQ-2', ['Cy', 'Bob', 'Ann', BLANK]],
   ] as const)('IC-124 on %s reverses its list and keeps the blank last', (column, expected) => {
     const sorted = sortedBy(column, 'IC-124')
-    expect(sorted.view.sort, 'premise: IC-124 sets a descending sort on the column').toEqual({ column, direction: 'descending' })
+    expect(sorted.view.columnSort, 'premise: IC-124 sets a descending sort on the column').toEqual({ column: STORED_COLUMN[column], direction: 'descending' })
     expect(labels(itemsOf(viewOf(sorted).filterMenu, column))).toEqual(expected)
     expect(labels(panelItems(column, sorted))).toEqual(expected)
   })
@@ -298,18 +291,18 @@ describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Panel, tasks table`
     const byProgress = sortedBy('SQ-11', 'IC-124')
     expect(labels(panelItems('SQ-11', byProgress)), 'premise: reversed while sorted').toEqual(['100%', '40%', '25%', '7%', BLANK])
     const moved = sortedBy('SQ-1', 'IC-124', byProgress)
-    expect(moved.view.sort?.column, 'premise: one sorted column (SV-8)').toBe('SQ-1')
+    expect(moved.view.columnSort?.column, 'premise: one sorted column (SV-8)').toBe(STORED_COLUMN['SQ-1'])
     expect(labels(panelItems('SQ-11', moved))).toEqual(['7%', '25%', '40%', '100%', BLANK])
   })
 
   it('after IC-153 the list is ascending again', () => {
     const cleared = searchPanelWithTableViewsCleared(sortedBy('SQ-1', 'IC-124').panel, sortedBy('SQ-1', 'IC-124').view)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(panelItems('SQ-1', cleared))).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta', BLANK])
   })
 })
 
-describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Panel, comment box table`, () => {
+describe(`SV-7 「${SV_7_ORDER.slice(2, 60)}…」 -- Search Window, comment box table`, () => {
   it('IC-124 on the body reverses its list with the blank last; another sort and IC-153 bring it back ascending', () => {
     const ascending = ['Note A', 'Note B', 'Note C', BLANK]
     expect(labels(panelItems('SQ-7', COMMENT_PANEL))).toEqual(ascending)
@@ -339,7 +332,7 @@ const valueOn = (column: string, label: string, pane: Pane): Pane => {
   return changed(there, { kind: 'value', column: column as never, value: item.value, isShown: true })
 }
 
-describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Panel`, () => {
+describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Window`, () => {
   it.each(VALUE_COLUMNS_OF_TASKS)('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
     const before = panelItems(column, TASK_PANEL)
     const first = found(before[0], `the first value of ${column}`).label
@@ -392,7 +385,11 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Panel`, () => {
 
   it(`ColumnFilter.hiddenValues: 「${HIDDEN_VALUES_BLANK}」 -- the blank item unchecked is held as the empty string`, () => {
     const off = valueOff('SQ-2', BLANK, TASK_PANEL)
-    expect(off.view.columnFilters.find((one) => one.column === 'SQ-2')?.hiddenValues).toEqual([''])
+    expect(off.view.columnFilters?.find((one) => one.column === STORED_COLUMN['SQ-2'])).toEqual({
+      type: 'values',
+      column: STORED_COLUMN['SQ-2'],
+      isBlankHidden: true,
+    })
     expect(taskUidsOf(viewOf(off))).not.toContain(4)
     expect(unchecked(panelItems('SQ-2', off))).toEqual([BLANK])
   })
@@ -412,17 +409,16 @@ describe(`SV-7 「${SV_7_SOURCE.slice(2)}」 -- Search Panel`, () => {
 
 const reportTask = (uid: number, name: string, start: string, extra: Loose = {}): Loose => ({
   uid,
-  name,
+  ...named(name),
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
+  grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   ...extra,
 })
 
-// WHY: one row per DT-1 status; only Delta and Bravo carry an assignee, and task 6 has no name.
+// Why: one row per DT-1 status; only Delta and Bravo carry an assignee, and task 6 has no name.
 const REPORT_SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
@@ -432,16 +428,13 @@ const REPORT_SCHEDULE = {
     reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
     reportTask(6, '', '2026-04-01'),
   ],
-  project: { minutesPerDay: null },
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-  ],
+  project: {},
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob')],
   assignments: [
     { ...firstOf('assignments'), uid: 3001, taskUid: 4, resourceUid: ANN },
     { ...firstOf('assignments'), uid: 3002, taskUid: 2, resourceUid: BOB },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
 
@@ -467,7 +460,7 @@ const REPORT: DelayDiagnosticsReport = {
   lateDays: [],
 } as unknown as DelayDiagnosticsReport
 
-// see DT-1
+// Spec: DT-1
 const REPORT_STATUS_ASCENDING: readonly string[] = ['DG-1', 'DX-3', 'DG-2', 'DG-3', 'DG-4', 'DX-9'].map((row) => wordOf('delayReportStatuses', row))
 
 interface ReportPane {
@@ -516,7 +509,7 @@ const reportUids = (pane: ReportPane): readonly number[] => reportViewOf(pane).r
 const REPORT_NAMES = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', BLANK]
 const REPORT_PROGRESS = ['0%', '7%', '25%', '40%', '100%']
 
-describe('SV-7 order -- Delay Diagnostics Report, the diagnosis table (T-346 preface, T-347)', () => {
+describe('SV-7 order -- Delay Diagnosis Report, the diagnosis table (T-346 preface, T-347)', () => {
   it('with no sort the lists are ascending, the blank last, the status in the DT-1 order', () => {
     expect(labels(reportItems('DT-4'))).toEqual(REPORT_NAMES)
     expect(labels(reportItems('DT-3'))).toEqual(REPORT_PROGRESS)
@@ -530,6 +523,7 @@ describe('SV-7 order -- Delay Diagnostics Report, the diagnosis table (T-346 pre
     expect(labels(reportItems('DT-2', reportSorted('DT-2', 'IC-124')))).toEqual(['Bob', 'Ann', BLANK])
   })
 
+  // Spec: IMPS-642
   it(`「${T_347_STATUS}」 -- the status list follows the DT-1 order both ways`, () => {
     expect(labels(reportItems('DT-1', reportSorted('DT-1', 'IC-123')))).toEqual(REPORT_STATUS_ASCENDING)
     expect(labels(reportItems('DT-1', reportSorted('DT-1', 'IC-124')))).toEqual([...REPORT_STATUS_ASCENDING].reverse())
@@ -552,12 +546,12 @@ describe('SV-7 order -- Delay Diagnostics Report, the diagnosis table (T-346 pre
     const moved = reportSorted('DT-3', 'IC-123', byName)
     expect(labels(reportItems('DT-4', moved))).toEqual(REPORT_NAMES)
     const cleared = reportAfter(byName, 'IC-153', null)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(reportItems('DT-4', cleared))).toEqual(REPORT_NAMES)
   })
 })
 
-describe('SV-7 source -- Delay Diagnostics Report, the diagnosis table', () => {
+describe('SV-7 source -- Delay Diagnosis Report, the diagnosis table', () => {
   it.each(['DT-1', 'DT-3', 'DT-4', 'DT-2'])('%s: the first value unchecked drops its rows, stays listed unchecked, and checks back', (column) => {
     const before = reportItems(column)
     const first = found(before[0], `the first value of ${column}`).label
@@ -617,7 +611,7 @@ describe('SV-7 「空のセルは「（空白）」の 1 項目」 -- the report
 const DEE = 104
 const UNNAMED = 105
 const RESOURCE_TASKS = [1, 2, 3, 4, 5, 6, 7, 8]
-// WHY: the scene of the CR's question Q1, plus one nameless resource for a blank name item.
+// Why: the scene of the CR's question Q1, plus one nameless resource for a blank name item.
 const PAIRS: readonly (readonly [number, number])[] = [
   [1, ANN], [2, ANN], [3, ANN],
   [1, BOB], [2, BOB], [3, BOB], [4, BOB], [5, BOB],
@@ -625,40 +619,21 @@ const PAIRS: readonly (readonly [number, number])[] = [
   [8, UNNAMED],
 ]
 const RESOURCE_SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE.scheduleData,
   tasks: RESOURCE_TASKS.map((uid) => ({
-    ...firstOf('tasks'),
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `Task ${String(uid)}`,
     start: D(`2026-04-0${String(uid)}`),
     finish: D(`2026-04-0${String(uid)}`),
     milestone: false,
     percentComplete: 0,
-    dependencies: [],
-    notes: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    siblingIndex: uid - 1,
+    grs: { style: BAR_STYLE, taskGroupId: G_ONE },
   })),
-  resources: [
-    { ...firstOf('resources'), uid: ANN, name: 'Ann' },
-    { ...firstOf('resources'), uid: BOB, name: 'Bob' },
-    { ...firstOf('resources'), uid: DEE, name: 'Dee' },
-    { ...firstOf('resources'), uid: UNNAMED, name: '' },
-  ],
+  resources: [resourceRow(ANN, 'Ann'), resourceRow(BOB, 'Bob'), resourceRow(DEE, 'Dee'), resourceRow(UNNAMED, '')],
   assignments: PAIRS.map(([taskUid, resourceUid], at) => ({ ...firstOf('assignments'), uid: 3000 + at, taskUid, resourceUid })),
-  taskGroups: [{ ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: RESOURCE_TASKS.map((uid) => ({ taskUid: uid, taskGroupId: G_ONE })),
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [groupRow(G_ONE, 0, 'Row')],
+} as unknown as ScheduleData
 
 const UNASSIGNED = wordOf('resourceList', 'unassigned')
 
@@ -712,7 +687,7 @@ const listNames = (pane: ListPane): readonly string[] => {
 
 const LIST_NAMES_ASCENDING = ['Ann', 'Bob', 'Dee', UNASSIGNED, BLANK]
 
-describe('SV-7 order -- Resource List (FR-099: the Search Panel behaviour, T-370 / T-371)', () => {
+describe('SV-7 order -- Resource List (FR-099: the Search Window behaviour, T-370 / T-371)', () => {
   it('with no sort the lists are ascending, the counts by number (RQ-4), the blank last', () => {
     const names = labels(listItems('RQ-2'))
     expect(names[names.length - 1]).toBe(BLANK)
@@ -743,7 +718,7 @@ describe('SV-7 order -- Resource List (FR-099: the Search Panel behaviour, T-370
     const moved = listSorted('RQ-2', 'IC-124', byCount)
     expect(labels(listItems('RQ-4', moved))).toEqual(['1', '2', '3', '5'])
     const cleared = listAfter(byCount, 'IC-153', null)
-    expect(cleared.view.sort, 'premise: IC-153 drops the sort').toBeNull()
+    expect(cleared.view.columnSort, 'premise: IC-153 drops the sort').toBeUndefined()
     expect(labels(listItems('RQ-4', cleared))).toEqual(['1', '2', '3', '5'])
   })
 })
@@ -769,7 +744,7 @@ describe('SV-7 source -- Resource List, the scene of CR-761 Q1 (answer A)', () =
     expect(labels(listItems('RQ-2', worded))).toEqual(['Ann'])
   })
 
-  // WHY: RQ-5 lists one task per item, and a row keeps while any of its tasks stays checked, so no row need drop there.
+  // Why: RQ-5 lists one task per item, and a row keeps while any of its tasks stays checked, so no row need drop there.
   it.each([
     ['RQ-2', true],
     ['RQ-3', true],
@@ -800,12 +775,12 @@ describe('SV-7 source -- Resource List, the scene of CR-761 Q1 (answer A)', () =
   })
 })
 
-// WHY: the fake browser raises no change event on a host check box, so one value is not unchecked here;
+// Why: the fake browser raises no change event on a host check box, so one value is not unchecked here;
 // the drawn IC-126 / IC-125 buttons stand in, and the system test unchecks one value.
 const fixView = (stage: WindowStage): { columns: readonly { column: string }[]; rows: readonly { cells: readonly string[] }[]; filterMenu: unknown } =>
   found(stage.last().delayDiagnosticsReport, 'the report window view') as never
 
-// WHY: the drawn window swaps a table in place with the DOM's replaceWith, which the fake browser does not carry.
+// Why: the drawn window swaps a table in place with the DOM's replaceWith, which the fake browser does not carry.
 const fakePrototype = FakeElement.prototype as unknown as { replaceWith?: (this: FakeElement, ...nodes: FakeElement[]) => void }
 if (fakePrototype.replaceWith === undefined) {
   fakePrototype.replaceWith = function replaceWith(this: FakeElement, ...nodes: FakeElement[]): void {
@@ -841,7 +816,7 @@ const fixRowsOf = (stage: WindowStage, column: string): readonly string[] => {
   return view.rows.map((row) => row.cells[at] ?? '')
 }
 
-describe('T-374 「⭐ 並べ替え・列のフィルタ…は RW-9・RW-10 と同じ作り」 -- the fix proposals table', () => {
+describe('T-374 「⭐ 並べ替え・列のフィルター…は RW-9・RW-10 と同じ作り」 -- the fix proposals table', () => {
   it('premise: the proposals of the document hold three tasks and a blank before-value', async () => {
     const stage = await proposalsStage()
     expect(fixView(stage).columns.map((one) => one.column)).toContain('FM-5')

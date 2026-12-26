@@ -1,4 +1,4 @@
-// T-028 IN-2, CR-383: pointer shape while armed for a dependency line (AR-4).
+// Unit tests: T-028 IN-2, the pointer shape while armed for a dependency line (AR-4).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -19,7 +19,7 @@ import type {
   ScreenSurface,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task, TaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type {
   BarGeometry,
   Point,
@@ -34,12 +34,11 @@ import {
   type ScreenWiring,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 
-// see IN-2
+// Spec: IN-2
 
 const IN_2_DEPENDENCY_ARROW_MUST =
-  '掴み代の上は既定の矢印（閲覧環境の `default`）とし、何にも当たらない場所は作図の合図とすること（MUST）'
+  '掴み代の上のポインターの形を、表 T-269 の形ではなく既定の矢印（閲覧環境の `default`）とすること —— 構えた依存線は、当たったタスクの左半分か右半分で端を決めるだけで、タスクを動かさない（表 T-023a の `PTD-3`）。依存線を構えている間、`GRS` は、何にも当たらない場所のポインターの形を作図の合図とすること'
 
 const IN_2_ARMED_EMPTY_MUST = '構えているときは作図の合図'
 
@@ -55,14 +54,12 @@ it('T-028 IN-2 -- the manuscript still carries the dependency-arm clause quoted 
   expect(cells, IN_2_ARMED_EMPTY_MUST).toContain(IN_2_ARMED_EMPTY_MUST)
 })
 
-// see AR-4
+// Spec: AR-4
 const DEPENDENCY_ARMING_ENTRY: IconId = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-4'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-4'))
   if (found === undefined) throw new Error('table T-109 has no entry whose 構え is AR-4')
   return found.id
 })()
-
-// see CR-382, CR-383
 
 const TEMPLATE_PATH = join(
   process.cwd(),
@@ -96,66 +93,47 @@ const DUMMY_STONE_DAY = '2026-04-28'
 
 const PX_PER_DAY_AT_1X = 20
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
-  ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+const task = (over: Partial<Task> & { readonly uid: number; readonly taskGroupId: string }): Task => {
+  const { taskGroupId, ...rest } = over
+  return {
+    siblingIndex: over.uid,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
-  }) as unknown as Task
-
-const milestoneVisual = (taskUid: number): TaskVisual =>
-  ({
-    taskUid,
-    shapeKind: 'milestone',
-    milestoneGlyph: 'diamond',
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }) as unknown as TaskVisual
+    ...rest,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
+  } as unknown as Task
+}
 
 const taskGroupOfSchedule = (id: string, order: number) => ({
   id,
-  parentId: null,
   name: `row ${order}`,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: {
+      ...structuredClone(template.documentSettings),
+      dayWidthPx: PX_PER_DAY_AT_1X,
+    },
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
         task({
           uid: BAR_UID,
+          taskGroupId: BAR_TASK_GROUP,
           start: BAR_START,
           finish: BAR_FINISH,
           actualStart: BAR_ACTUAL_START,
@@ -164,47 +142,29 @@ function fixtureDocument(): Document {
         }),
         task({
           uid: STONE_UID,
+          taskGroupId: STONE_TASK_GROUP,
           start: STONE_DAY,
           finish: STONE_DAY,
           milestone: true,
           actualStart: STONE_DAY,
           stop: STONE_DAY,
         }),
-        task({ uid: DUMMY_BAR_UID, start: DUMMY_BAR_START, finish: DUMMY_BAR_FINISH }),
+        task({ uid: DUMMY_BAR_UID, taskGroupId: DUMMY_BAR_TASK_GROUP, start: DUMMY_BAR_START, finish: DUMMY_BAR_FINISH }),
         task({
           uid: DUMMY_STONE_UID,
+          taskGroupId: DUMMY_STONE_TASK_GROUP,
           start: DUMMY_STONE_DAY,
           finish: DUMMY_STONE_DAY,
           milestone: true,
         }),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [
         taskGroupOfSchedule(BAR_TASK_GROUP, 0),
         taskGroupOfSchedule(STONE_TASK_GROUP, 1),
         taskGroupOfSchedule(DUMMY_BAR_TASK_GROUP, 2),
         taskGroupOfSchedule(DUMMY_STONE_TASK_GROUP, 3),
       ],
-      taskGroupMembers: [
-        { taskUid: BAR_UID, taskGroupId: BAR_TASK_GROUP },
-        { taskUid: STONE_UID, taskGroupId: STONE_TASK_GROUP },
-        { taskUid: DUMMY_BAR_UID, taskGroupId: DUMMY_BAR_TASK_GROUP },
-        { taskUid: DUMMY_STONE_UID, taskGroupId: DUMMY_STONE_TASK_GROUP },
-      ],
-      taskVisuals: [milestoneVisual(STONE_UID), milestoneVisual(DUMMY_STONE_UID)],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   return draft as unknown as Document
 }
@@ -224,7 +184,7 @@ const inside = (box: ScreenRect, at: Point): boolean =>
 const realRaf = (globalThis as any).requestAnimationFrame
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   runAnimationFrames(): void
 }
 
@@ -236,7 +196,7 @@ function host(): Host {
     return ++handle
   }
   return {
-    surface: { showSvg: () => undefined },
+    surface: { showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -273,7 +233,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 interface HowPressed {
   readonly button?: PointerButton
@@ -371,7 +331,7 @@ function planEnds(loop: FrameLoop): readonly Point[] {
 
 function actualEnds(loop: FrameLoop): readonly Point[] {
   const box = boxOf(drawnTask(loop, BAR_UID).actual, "the bar Task's actual bar")
-  // WHY: the end probe stands one px inside, where GA-4 grabs, not on the pixel a touching marker takes.
+  // Why: the end probe stands one px inside, where GA-4 grabs, not on the pixel a touching marker takes.
   return [onEndpoint(loop, box.x, midY(box)), onEndpoint(loop, box.x + box.width - 1, midY(box))]
 }
 
@@ -384,13 +344,13 @@ function barBody(loop: FrameLoop): Point {
 const startedMilestone = (loop: FrameLoop): Point =>
   center(boxOf(drawnTask(loop, STONE_UID).plan, "the started milestone's figure"))
 
-// see GA-5, GA-6, GA-17
+// Spec: GA-5, GA-6, GA-17
 function dummyProbe(loop: FrameLoop, taskUid: number, grab: 'GA-5' | 'GA-6' | 'GA-17'): Point {
   const found = drawnTask(loop, taskUid).dummies.find((one) => one.grab === grab)
   if (found === undefined) throw new Error(`Task ${taskUid} drew no ${grab} dummy`)
   const ink = found.ink
   const y = ink.y + ink.height / 2
-  // WHY: T-023d's closing rule gives the dummy only strictly right of the plan start, where its ink begins;
+  // Why: T-023d's closing rule gives the dummy only strictly right of the plan start, where its ink begins;
   // the ink's own left edge is that boundary and belongs to GA-1, so probe inside the left half instead.
   if (grab === 'GA-5') return { x: ink.x + ink.width / 4, y }
   if (grab === 'GA-6') return { x: ink.x + ink.width - 1, y }
@@ -402,7 +362,7 @@ function shapeAt(built: Stage, at: Point): PointerShape | null {
   return built.latest()
 }
 
-// see AR-4
+// Spec: AR-4
 function armDependency(built: Stage): void {
   const at = center(PALETTE_BOX)
   built.send(pointer('down', at))
@@ -510,7 +470,6 @@ describe('T-028 IN-2 -- armed for a dependency line, every named place is the de
   })
 })
 
-// see CR-388
 describe('unarmed control -- T-023d places keep their own shapes, not the arrow', () => {
   it('T-269: answers four different arrows at the four ends, and the task dummies take the actual ends arrows', () => {
     const built = stage()
@@ -524,7 +483,7 @@ describe('unarmed control -- T-023d places keep their own shapes, not the arrow'
   })
 
   it('gives the body its own grab shape, and the milestone and GA-17 the filled circle of PK-5, distinct from resize', () => {
-    // WHY: table T-269's closing rule replaces IN-2's grab sign on a milestone
+    // Why: table T-269's closing rule replaces IN-2's grab sign on a milestone
     // with `PK-5`, so `GA-16` and `GA-17` both take the filled circle.
     const built = stage()
     const grab = shapeAt(built, barBody(built.loop))

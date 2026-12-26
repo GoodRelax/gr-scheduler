@@ -28,22 +28,21 @@ import { specTable, unbroken } from './spec-table'
 
 afterEach(restoreAnimationFrames)
 
-const FR_159_PLACE = '全体日程シフトの欄は、`FR-072` の 表 T-369 の `FO-17` の場所に置く。'
-// WHY: CR-787 renamed the start date to the first task start (JDG-2540).
-const FR_159_SHOWS_START = '欄の上に最初のタスクの開始日（表 T-379 の `WH-1`）を見せること（MUST）'
+const FR_159_PLACE = '`GRS` は、全体日程シフトの欄を、`FR-072` の 表 T-369 の `FO-17` の場所に置くこと。'
+// Why: CR-787 renamed the start date to the first task start (JDG-2540).
+const FR_159_SHOWS_START = '`GRS` は、全体日程シフトの欄の上に最初のタスクの開始日（表 T-379 の `WH-1`）を見せること'
 const FR_159_AGENT = '`Agent API` から `_assets/tbl-document-commands.md` の 表 T-108 の `CM-99` を受けたときは問わない'
 const FR_156_ASKS_ONLY = '確認を取るのは、データを大幅に書き換えるタイムシフト（`FR-157`）と全体日程シフト（`FR-159`）だけである（利用者の判断）'
 const WH_1_DASH = '⛔ 開始を持つ `Task` が 1 つも無いあいだは、欄の上に「—」を見せ、適用のボタンを押せないものとする（`WH-12`）'
 const WH_2_LINE = '欄の上の段（最初のタスクの開始日の次の行）と問いに、辞書の `wholeScheduleShiftField` の `holidayStartLine` の語を出す'
 const WH_2_RANGE = '日付の欄は 表 T-214 の範囲の日だけを受ける（外の日と読めない字は欄を元へ戻し 表 T-233 の `RS-87` を告げる'
-const WH_12_BUTTON = '新しい開始日の日付の欄の右に、語を辞書の `wholeScheduleShiftField` の `apply` の語とするボタンを置き、押されたら下書きの日で問いを出すこと（MUST）'
-const WH_12_DIM = '⭐ 新しい開始日が空のあいだ、開始を持つ `Task` が無いあいだ（`WH-1`）、ずらす稼働日が 0 のあいだ（`WH-9`）は、押せないものとすること（MUST）'
+const WH_12_BUTTON = '`GRS` は、新しい開始日の日付の欄の右に、語を辞書の `wholeScheduleShiftField` の `apply` の語とするボタンを置くこと。作成者が適用のボタンを押したとき（`wholeScheduleShiftEntryPressed`）、`GRS` は、下書きの日で問いを出すこと。'
+const WH_12_DIM = '新しい開始日が空であるか、開始を持つ `Task` が無いか（`WH-1`）、ずらす稼働日が 0 である（`WH-9`）間、`GRS` は、適用のボタンを押せないものとすること。'
 const WH_12_NO_TOOLTIP = 'ツールチップも持たない（利用者の判断）'
-const FO_17_ABOVE_FO_16 = '⭐ `FO-16` の上に置く（利用者の指示）'
-const FR_159_ONE_UNDO = '取り消しを 1 度押せば全部の日付が元へ戻ること（MUST）'
+const FO_17_ABOVE_FO_16 = '`GRS` は、全体日程シフトの欄を `FO-16` の上に置くこと。'
+const FR_159_ONE_UNDO = '`GRS` は、移した結果をまとめて 1 度に書くこと。`GRS` は、「元に戻す」を 1 度押せば全部の日付が元へ戻るようにすること'
 
-// see T-369
-// WHY: CR-755 -- FO-15 is four rows; the last of them stands right above FO-17.
+// Spec: T-369, FO-15, FO-17
 const FACE_ROW_OF_FO_15 = 'K-145:4'
 const FACE_ROW_OF_FO_16 = 'IC-162'
 const LINE_BREAK = '\n'
@@ -100,6 +99,7 @@ describe('FO-17 -- the row on the settings face', () => {
     expect(field.controls.map((one) => one.hint)).toEqual([undefined, undefined])
   })
 
+  // Spec: IMPS-754
   it(`${FO_17_ABOVE_FO_16} -- the row stands after the FO-15 field and before the FO-16 field`, async () => {
     const rows = ((await shiftStage(WORKED())).lastView().propertiesPanel?.fields ?? []).map((one) => one.row)
     expect(rows.indexOf(FO_17)).toBe(rows.indexOf(FACE_ROW_OF_FO_15) + 1)
@@ -112,7 +112,7 @@ describe('FO-17 -- the row on the settings face', () => {
   })
 
   it(`${WH_1_DASH}`, async () => {
-    const empty = documentOf({ tasks: [{ uid: 1, start: null, finish: null }] })
+    const empty = documentOf({ tasks: [] })
     const field = (await settledStage(empty, NEW_START)).shiftField()
     expect(readoutLinesOf(field)[0]).toBe(shiftWord('currentStart', 'ja').replace('{date}', DASH))
     expect(isDim(field, 1), 'Apply cannot be pressed').toBe(true)
@@ -176,6 +176,7 @@ describe('FR-159 / QN-15 -- Apply asks like the Time Shift, and only "proceed" w
     expect((await settledStage(WORKED(), NEW_START)).lastView().confirmation).toBeNull()
   })
 
+  // Spec: IMPS-751
   it.each(['ja', 'en'] as const)('%s: Apply raises QN-15 in the manner NT-7, with its text and the WH-11 lines', async (language) => {
     const stage = await settledStage(WORKED(), NEW_START, language)
     await stage.commit('entry', '')
@@ -203,7 +204,7 @@ describe('FR-159 / QN-15 -- Apply asks like the Time Shift, and only "proceed" w
     expect(stage.lastView().confirmation).toBeNull()
     expect(taskIn(stage.loop.document(), TASK_A)['start']).toBe('2029-03-05T08:00:00')
     expect(taskIn(stage.loop.document(), TASK_A)['finish']).toBe('2029-03-08T17:00:00')
-    expect(stage.loop.document().schedule.calendars).toEqual(WORKED().schedule.calendars)
+    expect(stage.loop.document().scheduleData.calendars).toEqual(WORKED().scheduleData.calendars)
     const field = stage.shiftField()
     expect(field.controls[0]?.text).toBe('')
     expect(readoutLinesOf(field)[0]).toBe(shiftWord('currentStart', 'ja').replace('{date}', '2029/03/05'))
@@ -212,17 +213,18 @@ describe('FR-159 / QN-15 -- Apply asks like the Time Shift, and only "proceed" w
   it('UN-13: one Undo (SK-6) brings every date of the schedule back, and S-518 / S-519 with it', async () => {
     const stage = await moved()
     await stage.press(UNDO)
-    expect(stage.loop.document().schedule).toEqual(WORKED().schedule)
+    expect(stage.loop.document().scheduleData).toEqual(WORKED().scheduleData)
     const settings = stage.loop.document().documentSettings
-    expect([settings.fitSpanStart, settings.fitSpanFinish]).toEqual([WORKED().documentSettings.fitSpanStart, WORKED().documentSettings.fitSpanFinish])
+    expect(settings?.fitDayRange).toEqual(WORKED().documentSettings?.fitDayRange)
   })
 
-  // WHY: DFC-2761 -- FR-159 brings every date back with one undo and WH-7 moves S-77; the shell keeps the moved scrollDate (UN-8 keeps scrolling out of undo).
+  // Spec: FR-159, WH-7, S-77, UN-8
   it.fails(`UN-13 / FR-159: ${FR_159_ONE_UNDO} -- S-77 scrollDate is back too`, async () => {
     const stage = await moved()
-    expect(stage.loop.document().documentSettings.scrollDate, 'premise: CM-99 moved S-77').toBe('2029-03-09T00:00:00')
+    const leftEdgeDayOf = (document: Document): unknown => (document.documentSettings?.scrollPosition as Loose | undefined)?.['leftEdgeDay']
+    expect(leftEdgeDayOf(stage.loop.document()), 'premise: CM-99 moved S-77').toBe('2029-03-09')
     await stage.press(UNDO)
-    expect(stage.loop.document().documentSettings.scrollDate).toBe(WORKED().documentSettings.scrollDate)
+    expect(leftEdgeDayOf(stage.loop.document())).toBe(leftEdgeDayOf(WORKED()))
   })
 })
 
@@ -237,16 +239,16 @@ describe(`FR-159 -- ${FR_159_AGENT}`, () => {
   it('CM-99 from the Agent API is accepted with no question standing', async () => {
     const stage = await shiftStage(WORKED())
     const api = installAgentApi({ ...stage.loop.agentApiSeams(), writerName: 'cr-757-tester', schemaVersion: '1' } as never)
-    const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'shiftScheduleToStartDate', newStartDate: NEW_START }] as never })
-    await stage.press({ kind: 'pointer', phase: 'move', button: 'left', x: 1, y: 1, modifiers: { ctrl: false, shift: false, alt: false, meta: false }, clickCount: 1 } as never)
-    expect(outcome.ok).toBe(true)
+    const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'shiftScheduleToStartDay', newStartDay: NEW_START }] as never })
+    await stage.press({ kind: 'pointer', phase: 'move', button: 'left', x: 1, y: 1, modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }, clickCount: 1 } as never)
+    expect(outcome.isAccepted).toBe(true)
     expect(stage.lastView().confirmation).toBeNull()
     expect(taskIn(stage.loop.document(), TASK_A)['start']).toBe('2029-03-05T08:00:00')
   })
 
   it('the shell knows a CM-99 write when it lands (wholeScheduleShiftLanded follows it)', () => {
     expect(isWholeScheduleShiftWrite([[shiftTo(NEW_START)]])).toBe(true)
-    expect(isWholeScheduleShiftWrite([[{ kind: 'shiftScheduleTimes', minutes: 60 } as never]])).toBe(false)
+    expect(isWholeScheduleShiftWrite([[{ type: 'shiftScheduleByMinutes', minutes: 60 } as never]])).toBe(false)
     expect(isWholeScheduleShiftWrite([])).toBe(false)
   })
 })

@@ -1,6 +1,6 @@
 // CR-426: while a name field is asked for focus, one-character keys are not shortcuts; the ask is retried; the record writes table T-263.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -15,7 +15,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, DEFAULT_CALENDAR_VALUES, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   FOCUS_ON_DOCUMENT_BODY,
@@ -24,26 +24,27 @@ import {
   type FrameLoop,
 } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from '../contract/spec-table'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const IN_5A_NOT_A_SHORTCUT =
-  '本行のキー（単文字キーと `Delete` / `Backspace`）をショートカットとして扱ってはならない（MUST NOT）'
-const IN_5A_DELIVERED = 'そのあいだに押したそれらのキーは、焦点が入った欄への打鍵として届けること（MUST）'
+  'その欄に焦点が入るまでの間に押された本行のキー（単文字キーと `Delete` / `Backspace`）を、ショートカットではなく'
+const IN_5A_DELIVERED = 'を、ショートカットではなく、焦点が入った欄への打鍵として届けること'
 const IN_5B_RETRY =
-  '欄に焦点を置くことを要求が求めたときは、置いたあとにその欄に焦点が入ったことを確かめ、入っていなければ次に描くときに置き直すこと（MUST）'
-const IN_5B_UNTIL = '置き直しは、焦点が入るか、求めが取り下げられる（`IN-5a` の後の段）まで続けること（MUST）'
-const IN_5B_NOT_STOLEN = '⛔ 置き直すために、人が別の欄や入口へ動かした焦点を奪ってはならない（MUST NOT）'
+  '欄に焦点を置くことを要求が求めたとき、`GRS` は、置いたあとにその欄に焦点が入ったことを確かめること。もし焦点がその欄に入っていない場合、`GRS` は、次に描くときに焦点を置き直すこと'
+const IN_5B_UNTIL = '`GRS` は、焦点が入るか、求めが取り下げられる（`IN-5a` の後の段）まで、置き直しを続けること。'
+const IN_5B_NOT_STOLEN = '`GRS` は、置き直すために、人が別の欄や入口へ動かした焦点を奪わないこと'
+// Spec: IMPS-823
 const FR_102_ONLY_THESE =
-  '**記録するのは、操作と、表 T-263 の画面の状態（描かれた絵の形は同表の `IR-4`）だけとする（MUST）。**'
-// WHY: CR-742 section 4.5 moved the drawn picture's shape into T-263 as IR-4; the per-frame clause now stands on its own line.
-const FR_102_EVERY_FRAME = '⭐ 画面の状態は、描いたフレームごとに書くこと（MUST）'
-const IR_1_FOCUS = '| IR-1 | 焦点の位置 | 焦点を持つ要素の種類を書くこと（MUST）'
-const IR_1_NO_CONTENT = 'どれでもなければ文書の本体。⛔ 欄の中身を書いてはならない（MUST NOT）'
+  '`GRS` は、記録するものを、操作と、表 T-263 の画面の状態（描かれた絵の形は 表 T-263 の `IR-4`）だけとすること。'
+// Why: CR-742 section 4.5 moved the drawn picture's shape into T-263 as IR-4; the per-frame clause now stands on its own line.
+const FR_102_EVERY_FRAME = '`GRS` は、画面の状態を、描いたフレームごとに書くこと。'
+const IR_1_FOCUS = '| IR-1 | 焦点の位置 | `GRS` は、焦点を持つ要素の種類を書くこと'
+const IR_1_NO_CONTENT = 'どれでもなければ文書の本体。`GRS` は、欄の中身を書かないこと'
 const IR_2_PANEL =
-  '出しているときの中身が選択物か文書の設定か（`_assets/tbl-settings.md` の 表 T-206 の `S-99h`）を書くこと（MUST）'
-const IR_3_REASON = '| IR-3 | 出ている通知の理由 | 出ている通知ごとに、その理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと（MUST）'
+  '出しているときの中身が選択物か文書設定か（`_assets/tbl-settings.md` の 表 T-206 の `S-99h`）を書くこと'
+const IR_3_REASON = '| IR-3 | 出ている通知の理由 | `GRS` は、出ている通知ごとに、通知の理由の行 ID（表 T-233 の `RS-` の行、または Chapter 6.1 の 表 T-220 の行）を書くこと'
 
 describe('CR-426 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -71,75 +72,50 @@ describe('CR-426 -- the manuscript these cases are driven by', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const SECRET_NAME = 'SecretTaskName77'
 const TASK_UID = 1
 
-const oneTaskDocument = (): Document =>
-  ({
+const oneTaskDocument = (): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
+    documentSettings: {
+      ...structuredClone(TEMPLATE.documentSettings),
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: 'g1',
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
+    },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
       tasks: [
         {
           uid: TASK_UID,
-          parentTaskUid: null,
-          wbsOrder: 1,
           name: SECRET_NAME,
-          start: '2026-04-06',
-          finish: '2026-05-08',
+          start: `2026-04-06T${DEFAULT_CALENDAR_VALUES['S-482']}`,
+          finish: `2026-05-08T${DEFAULT_CALENDAR_VALUES['S-483']}`,
           milestone: false,
-          deadline: null,
-          notes: null,
-          calendarUid: null,
-          actualStart: null,
-          stop: null,
-          actualFinish: null,
-          resume: null,
-          resumeValid: null,
           percentComplete: 0,
-          fadeInDays: null,
-          fadeOutDays: null,
-          dependencies: [],
-          carry: {},
-          carryElements: [],
-        } as unknown as Task,
+          siblingIndex: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
+        } as Task,
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: 'g1',
-          parentId: null,
-          name: 'task group',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', editPermission: null,
-          color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: 'g1' }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: 'g1', name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
     },
-    documentSettings: {
-      ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: '2026-04-01T00:00:00',
-      scrollTaskGroupId: 'g1',
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+  } as unknown as Document
+}
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
@@ -149,7 +125,7 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const key = (which: string): KeyInput => ({ kind: 'key', key: which, modifiers: NO_MODIFIERS })
 const pointer = (phase: PointerPhase, at: Point, clickCount = 1): PointerInput => ({
   kind: 'pointer',
@@ -172,7 +148,7 @@ interface Bench {
   taskCount(): number
 }
 
-// see IN-5b, IF-9
+// Spec: IN-5b, IF-9
 const benchWith = (answers: (asked: number) => boolean): Bench => {
   const waiting: ((time: number) => void)[] = []
   ;(globalThis as Record<string, unknown>)['requestAnimationFrame'] = (callback: (time: number) => void): number =>
@@ -191,7 +167,7 @@ const benchWith = (answers: (asked: number) => boolean): Bench => {
   }
   const asked: string[] = []
   const records: string[] = []
-  // WHY: stands in for the host, as focusPropertyField does: a taken ask moves the focus, a press puts it back.
+  // Why: stands in for the host, as focusPropertyField does: a taken ask moves the focus, a press puts it back.
   let focusAt = FOCUS_ON_DOCUMENT_BODY
   const clipboard: Clipboard = {
     writeClipboardContent: (content: ClipboardContent) => {
@@ -200,7 +176,7 @@ const benchWith = (answers: (asked: number) => boolean): Bench => {
     },
   }
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     oneTaskDocument(),
     SCREEN,
     {
@@ -238,11 +214,11 @@ const benchWith = (answers: (asked: number) => boolean): Bench => {
     },
     last,
     paletteIsUp: () => last().commandPalette !== null,
-    taskCount: () => loop.document().schedule.tasks.length,
+    taskCount: () => (loop.document().scheduleData.tasks ?? []).length,
   }
 }
 
-// see MK-13, T-023d
+// Spec: MK-13, T-023d
 const bodyOfTheBar = (loop: FrameLoop): Point => {
   const drawn = loop.current()?.geometry.tasks.find((one) => one.taskUid === TASK_UID)
   if (drawn === undefined || drawn.plan === null || drawn.plan.form !== 'outline') {
@@ -292,10 +268,10 @@ describe(`T-028 IN-5a (MUST NOT) -- while the name field is asked for focus: ${I
     const before = built.loop.document().documentSettings
     built.send(key('F'))
     const after = built.loop.document().documentSettings
-    expect([after.zoomX, after.zoomY, after.scrollDate], IN_5A_NOT_A_SHORTCUT).toEqual([
-      before.zoomX,
-      before.zoomY,
-      before.scrollDate,
+    expect([after?.dayWidthPx, after?.verticalZoom, after?.scrollPosition], IN_5A_NOT_A_SHORTCUT).toEqual([
+      before?.dayWidthPx,
+      before?.verticalZoom,
+      before?.scrollPosition,
     ])
   })
 
@@ -366,8 +342,8 @@ const pressRecordEntrance = (built: Bench): void => {
 const frameLinesOf = (record: string): readonly string[] =>
   record.split('\n').filter((line) => line.split('\t')[2] === 'frame')
 
-// see T-263, T-016, T-109, S-99h, T-233
-// TRAP: T-263 names what a frame line holds, not how it is spelled; the keys below are frame-loop.ts's.
+// Spec: T-263, T-016, T-109, S-99h, T-233
+// Trap: T-263 names what a frame line holds, not how it is spelled; the keys below are frame-loop.ts's.
 const FOCUS_KINDS: ReadonlySet<string> = new Set([
   ...specTable('T-016').rows.map((one) => one.id),
   ...specTable('T-109').rows.map((one) => one.id),

@@ -1,6 +1,6 @@
-// Unit test: the join between SH-5's marks, milestoneGlyph's spellings, and T-109's palette rows.
+// Unit test: the join between SH-5's marks, milestoneShape's spellings, and T-109's palette rows.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -11,7 +11,7 @@ const T_012 = specTable('T-012')
 const T_109 = specTable('T-109')
 
 const MARK_COLUMN = '表記'
-const T_109_ARM_COLUMN = '構え'
+const T_109_ARM_COLUMN = '構えている図形'
 const T_109_ENTRANCE_COLUMN = '何の入口か'
 const T_109_SURFACE_COLUMN = '面'
 
@@ -32,46 +32,46 @@ const MARKS: readonly string[] = ((): readonly string[] => {
   return (row.by[MARK_COLUMN] ?? '').split(/\s+/u).filter((one) => one.length > 0)
 })()
 
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
 
 const GLYPHS: readonly string[] = ((): readonly string[] => {
   const erd = JSON.parse(
-    readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'erd.json'), 'utf8'),
+    readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'erd.json'), 'utf8'),
   ) as {
     readonly entities: readonly {
       readonly name: string
-      readonly columns: readonly {
+      readonly columns?: readonly {
         readonly name: string
-        readonly json?: { readonly values?: readonly string[] }
+        readonly schema?: { readonly enum?: readonly string[] }
       }[]
     }[]
   }
   for (const entity of erd.entities) {
-    if (entity.name !== 'TaskVisual') continue
-    for (const column of entity.columns) {
-      if (column.name !== 'milestoneGlyph') continue
-      const values = column.json?.values
+    if (entity.name !== 'TaskStyle') continue
+    for (const column of entity.columns ?? []) {
+      if (column.name !== 'milestoneShape') continue
+      const values = column.schema?.enum
       if (values !== undefined) return values
     }
   }
-  throw new Error('_source/erd.json no longer settles `TaskVisual.milestoneGlyph`')
+  throw new Error('_source/erd.json no longer settles `TaskStyle.milestoneShape`')
 })()
 
 const PAIRS = '＝'
 
-// WHY: found by what the note SAYS, not a line number, so a moved note is
+// Why: found by what the note SAYS, not a line number, so a moved note is
 // still found and a deleted note fails here rather than silently.
 const NOTE_PAIRING: ReadonlyMap<string, string> = ((): ReadonlyMap<string, string> => {
   const lines = paragraphsOf(REQUIREMENTS).filter(
-    (one) => one.includes('`SH-5`') && one.includes('milestoneGlyph') && one.includes(PAIRS),
+    (one) => one.includes('`SH-5`') && one.includes('milestoneShape') && one.includes(PAIRS),
   )
   if (lines.length !== 1) {
     throw new Error(
       `01-04-requirements.md holds ${lines.length} paragraphs pairing SH-5's marks to ` +
-        '`milestoneGlyph` spellings, and exactly one must',
+        '`milestoneShape` spellings, and exactly one must',
     )
   }
   const pairs = [...(lines[0] as string).matchAll(/([^\s／—*`]+)\s*＝\s*`([^`]+)`/gu)]
@@ -95,14 +95,14 @@ const marksPrintedBy = (entrance: string): readonly string[] =>
   MARKS.filter((mark) => entrance.includes(mark))
 
 interface RosterIcon {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly arms: string | null
   readonly armsShape?: string | null
 }
 
 const ROSTER: readonly RosterIcon[] = (
   JSON.parse(
-    readFileSync(
+    readRepoFile(
       join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'icon-roster.json'),
       'utf8',
     ),
@@ -110,14 +110,15 @@ const ROSTER: readonly RosterIcon[] = (
 ).icons
 
 const rosterRow = (row: string): RosterIcon => {
-  const found = ROSTER.find((one) => one.rowId === row)
+  const found = ROSTER.find((one) => one.specTableRowId === row)
   if (found === undefined) throw new Error(`icon-roster.json has no row ${row}`)
   return found
 }
 
+// Spec: T-012, T-109
 describe('the manuscripts still say what these cases read', () => {
   it('⭐ was really driven by the manuscripts, and not by a hollow read of them', () => {
-    // TRAP: an empty parse of any of these four lists makes every case below
+    // Trap: an empty parse of any of these four lists makes every case below
     // pass vacuously; these length checks are what stops that (rule 04.2).
     expect(MARKS.length).toBeGreaterThan(1)
     expect(GLYPHS.length).toBeGreaterThan(1)
@@ -126,7 +127,8 @@ describe('the manuscripts still say what these cases read', () => {
   })
 })
 
-describe('the note under 表 T-012 pairs SH-5 to `TaskVisual.milestoneGlyph`', () => {
+// Spec: T-012, SH-5
+describe('the note under 表 T-012 pairs SH-5 to `TaskStyle.milestoneShape`', () => {
   it('pairs every mark SH-5 prints, and no mark it does not', () => {
     expect([...NOTE_PAIRING.keys()].sort()).toEqual([...MARKS].sort())
   })
@@ -140,16 +142,17 @@ describe('the note under 表 T-012 pairs SH-5 to `TaskVisual.milestoneGlyph`', (
   })
 })
 
+// Spec: T-012, T-109
 describe('⛔ the printing order is not what joins the two lists (MUST NOT)', () => {
   it('the by-position pairing the generator makes is the pairing the note states', () => {
-    // WHY: this does not assert an order rule; it only requires the order the
+    // Why: this does not assert an order rule; it only requires the order the
     // lists happen to print in to still agree with the pairing that is the rule.
     const byPosition = new Map(MARKS.map((mark, at) => [mark, GLYPHS[at] as string]))
     expect([...byPosition]).toEqual([...NOTE_PAIRING])
   })
 
   it('the same holds spelling for spelling, which is the direction a reorder breaks', () => {
-    // WHY: the prior case compares whole maps; this one names the mark that
+    // Why: the prior case compares whole maps; this one names the mark that
     // moved, so a failure says which pair drifted.
     MARKS.forEach((mark, at) => {
       expect(NOTE_PAIRING.get(mark), `SH-5's mark #${at + 1}`).toBe(GLYPHS[at])
@@ -157,6 +160,7 @@ describe('⛔ the printing order is not what joins the two lists (MUST NOT)', ()
   })
 })
 
+// Spec: T-109, SH-5, AR-3
 describe('表 T-109 places one palette entrance against each of SH-5\'s marks', () => {
   it('there is one AR-3 entrance per mark, and no mark is left without one', () => {
     expect(MILESTONE_ENTRANCES.length).toBe(MARKS.length)
@@ -176,9 +180,10 @@ describe('表 T-109 places one palette entrance against each of SH-5\'s marks', 
   })
 })
 
+// Spec: AR-3, T-109
 describe('what the generator carried into `src/` is the pairing the note states', () => {
   it('every AR-3 row of 表 T-109 reaches the roster carrying the note\'s own spelling', () => {
-    // WHY: armsShape is what both the screen and the input side read; if it
+    // Why: armsShape is what both the screen and the input side read; if it
     // drifts from the note, an entrance draws one figure and arms another.
     for (const entrance of MILESTONE_ENTRANCES) {
       const mark = marksPrintedBy(entrance.entrance)[0] as string
@@ -193,8 +198,8 @@ describe('what the generator carried into `src/` is the pairing the note states'
   it('no OTHER row of the roster carries one of the fifteen spellings', () => {
     const theFifteen = new Set(MILESTONE_ENTRANCES.map((one) => one.row))
     for (const icon of ROSTER) {
-      if (theFifteen.has(icon.rowId)) continue
-      expect(GLYPHS, `${icon.rowId} arms a milestone glyph`).not.toContain(icon.armsShape ?? null)
+      if (theFifteen.has(icon.specTableRowId)) continue
+      expect(GLYPHS, `${icon.specTableRowId} arms a milestone glyph`).not.toContain(icon.armsShape ?? null)
     }
   })
 })

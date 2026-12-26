@@ -1,6 +1,6 @@
 // CR-610 / CR-611 / CR-612 / CR-619: the shared bench the spec-only file-flow cases drive the shell through.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, expect } from 'vitest'
@@ -35,26 +35,26 @@ import {
 } from '../../src/framework/file-system-access-file-store/file-system-access-file-store'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { surfaceOf, wire, type FakeElement, type Stage as DomStage } from '../fixtures/fake-browser'
-import { pointerOf, taskGroupDocument, SCREEN } from '../unit/cr-541-stage'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
+import { pointerOf, SCREEN } from '../unit/cr-541-stage'
 import { bare, specTable, unbroken, type SpecTable } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
 
 export const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
-export const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
-export const STATE_MACHINES_SOURCE = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8'),
-) as { readonly regions: readonly Record<string, any>[] }
+export const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+export const STATE_MACHINES_SOURCE = readStateMachineView() as { readonly regions: readonly Record<string, any>[] }
 export { SETTINGS_SOURCE, settingNumber, settingRow } from '../fixtures/setting-number'
 export const SPEC_WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as Record<string, any>
-export const TEMPLATE_TEXT = readFileSync(
+export const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
-// WHY: the shell hands the frame loop the bundled empty document for FR-095; the bench hands the same file.
-const EMPTY_DOCUMENT_TEXT = readFileSync(
+// Why: the shell hands the frame loop the bundled empty document for FR-095; the bench hands the same file.
+const EMPTY_DOCUMENT_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'empty-document.json'),
   'utf8',
 )
@@ -65,7 +65,7 @@ export function cellOf(table: SpecTable, id: string, at: number): string {
   return cell
 }
 
-// see T-036
+// Spec: T-036
 export function keyOfRow(id: string): KeyInput {
   const parts = (cellOf(specTable('T-036'), id, 1).split('/')[0] ?? '')
     .replace(/`/g, '')
@@ -80,30 +80,30 @@ export function keyOfRow(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
 
-// see T-103, W-4
+// Spec: T-103, W-4
 export function partName(id: string): string {
   const row = specTable('T-103').rows.find((one) => one.id === id)
   if (row === undefined) throw new Error(`table T-103 has no row ${id}`)
   return bare(row.cells[0] ?? '')
 }
 
-// see T-109
+// Spec: T-109
 export function surfaceOfEntrance(id: string): string {
   return bare(cellOf(specTable('T-109'), id, 0))
 }
 
-// see T-233, FR-038
-export function reasonWords(rowId: string): { text: { ja: string; en: string } } {
-  const found = (SPEC_WORDS['reasons'] as any[]).find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`display-words.json has no reason ${rowId}`)
+// Spec: T-233, FR-038
+export function reasonWords(specTableRowId: string): { text: { ja: string; en: string } } {
+  const found = (SPEC_WORDS['reasons'] as any[]).find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`display-words.json has no reason ${specTableRowId}`)
   return found
 }
 
@@ -113,15 +113,15 @@ export function templateDocument(): Document {
   return read.document
 }
 
-// see FR-095, T-342
+// Spec: FR-095, T-342
 function shippedEmptyDocument(): Document {
   const read = documentFromJson(EMPTY_DOCUMENT_TEXT)
   if (!read.ok) throw new Error(`the bundled empty document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 }
 
-// see IF-8, IO-7, FR-067
-// WHY: stands in for the shell's own AppShellSource, so it names the containers the shell names.
+// Spec: IF-8, IO-7, FR-067
+// Why: stands in for the shell's own AppShellSource, so it names the containers the shell names.
 export function shellAppSource(html: string): AppShellSource {
   return {
     readAppShell: async () => ({
@@ -136,14 +136,33 @@ export function shellAppSource(html: string): AppShellSource {
 }
 
 export function oneTaskGroupDocument(title: string, rowId: string, uid: number): Document {
-  const draft = taskGroupDocument([{ id: rowId, parentId: null }])
-  draft.schedule.project.title = title
-  draft.schedule.tasks[0].uid = uid
-  draft.schedule.tasks[0].wbsOrder = uid
-  draft.schedule.tasks[0].name = `Task ${uid}`
-  draft.schedule.taskGroupMembers[0].taskUid = uid
-  draft.schedule.taskVisuals[0].taskUid = uid
-  draft.documentSettings.scrollTaskGroupId = null
+  const template = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
+  const { statusDate: _statusDate, ...project } = structuredClone(template['scheduleData'].project) as Record<string, unknown>
+  const draft = {
+    '$schema': template['$schema'],
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: structuredClone(template['documentStamp']),
+    documentSettings: structuredClone(template['documentSettings']),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template['scheduleData'].scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: { ...project, title },
+      calendars: structuredClone(template['scheduleData'].calendars),
+      tasks: [
+        {
+          uid,
+          name: `Task ${uid}`,
+          start: '2026-04-06T08:00:00',
+          finish: '2026-04-10T17:00:00',
+          milestone: false,
+          percentComplete: 0,
+          siblingIndex: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: rowId },
+        },
+      ],
+      taskGroups: [{ id: rowId, name: 'row 1', siblingIndex: 0, showMode: 'automatic' }],
+    },
+  }
   const read = documentFromJson(jsonFromDocument((draft) as never))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
@@ -315,6 +334,9 @@ export interface StageOptions {
   readonly appShell?: AppShellSource
   readonly clipboard?: Clipboard
   readonly rasterizer?: Rasterizer
+  // Why: a stand-in for the host's text entries (CR-882 reads the pasted relay address through it).
+  readonly readPastedRelayAddress?: () => string
+  readonly openInNewTab?: (address: string) => void
 }
 
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
@@ -348,10 +370,10 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
   const browser = standInBrowser()
   const store = fileSystemAccessFileStore(browser.environment)
   const loop = frameLoop(
-    { showSvg: () => undefined } as any,
+    { showBeneathPicture: () => undefined } as any,
     options.document ?? here(),
     SCREEN,
-    { surface, language: 'ja' },
+    { surface, language: 'ja', ...(options.readPastedRelayAddress === undefined ? {} : { readPastedRelayAddress: options.readPastedRelayAddress }), ...(options.openInNewTab === undefined ? {} : { openInNewTab: options.openInNewTab }) },
     store,
     undefined,
     options.clipboard,
@@ -439,7 +461,7 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
   return stage
 }
 
-// see FR-060
+// Spec: FR-060
 export async function stageWithTarget(options: StageOptions = {}): Promise<{ built: ShellStage; mine: StandInFile }> {
   const built = await shellStage(options)
   const mine = built.file('mine.json', new Uint8Array(0))
@@ -461,7 +483,7 @@ export async function closeImportReport(built: ShellStage): Promise<void> {
   await built.press(partName('U-62'), null, { isImportReportDismiss: true })
 }
 
-// see IC-72, T-290
+// Spec: IC-72, T-290
 export async function mergeSomething(built: ShellStage): Promise<void> {
   const theirs = built.file('theirs.json', jsonBytes(there()))
   await built.open(theirs)
@@ -473,7 +495,7 @@ export async function mergeSomething(built: ShellStage): Promise<void> {
   built.written.length = 0
 }
 
-// see IC-71, QN-5
+// Spec: IC-71, QN-5
 export async function replaceWith(built: ShellStage, file: StandInFile): Promise<void> {
   await built.open(file)
   expect(built.last().openModal, `precondition: SK-10 raised no U-56 for ${file.name}`).not.toBeNull()
@@ -482,12 +504,12 @@ export async function replaceWith(built: ShellStage, file: StandInFile): Promise
   expect(built.last().openModal, 'precondition: IC-71 did not close U-56').toBeNull()
 }
 
-// see HS-3
+// Spec: HS-3
 export function sizeSpelling(bytes: number): string {
   return `${(Math.floor((bytes + 50) / 100) / 10).toFixed(1)}[kB]`
 }
 
-// see HS-2
+// Spec: HS-2
 export function stampSpelling(iso: string): string {
   const at = new Date(iso)
   const two = (one: number): string => String(one).padStart(2, '0')

@@ -1,6 +1,6 @@
 // CR-758 spec-only cases (written from docs/spec alone): dependency lines clear of the labels and markers, and the landed line answering where it is drawn.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { answersAtPointer, grabSizesOf, pointerWalkOf } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { arrowHeadOf, geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -28,8 +28,8 @@ const rowOf = (table: string, id: string): { readonly cells: readonly string[]; 
 
 const rowText = (table: string, id: string): string => rowOf(table, id).cells.join(' | ')
 
-// WHY: the T-273 notes live outside the table rows, so the clause is read from the requirements text itself.
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+// Why: the T-273 notes live outside the table rows, so the clause is read from the requirements text itself.
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const numberIn = (cell: string): number => {
   const found = /-?\d+(?:\.\d+)?/.exec(cell.replace(/`/g, ''))
@@ -37,37 +37,37 @@ const numberIn = (cell: string): number => {
   return Number(found[0])
 }
 
-// WHY: the column headings are the Japanese words of the manuscript; spelled by code point to keep this file ASCII.
+// Why: the column headings are the Japanese words of the manuscript; spelled by code point to keep this file ASCII.
 const DEFAULT_OF_T201 = String.fromCharCode(0x65e2, 0x5b9a, 0x5024)
 const DEFAULT_OF_T206 = String.fromCharCode(0x65e2, 0x5b9a)
 const BENDS_OF_T222 = String.fromCharCode(0x6298, 0x308c, 0x70b9)
 
-// see T-201
+// Spec: T-201
 const T201 = (id: string): number => {
   const cell = bare(rowOf('T-201', id).by[DEFAULT_OF_T201] ?? '')
   return /^S-\d+[a-z]?$/.test(cell) ? T201(cell) : numberIn(cell)
 }
-// see T-206
+// Spec: T-206
 const T206 = (id: string): number => numberIn(bare(rowOf('T-206', id).by[DEFAULT_OF_T206] ?? ''))
 
-// see T-201
+// Spec: T-201
 const keyOf = (id: string): string => {
   const cell = rowOf('T-201', id).cells.find((one) => /^`[A-Za-z][A-Za-z0-9]*`$/.test(one.trim()))
   if (cell === undefined) throw new Error(`table T-201 row ${id} names no key`)
   return cell.trim().replace(/`/g, '')
 }
 
-// see T-222
+// Spec: T-222
 const bendsOfPattern = (id: string): number => numberIn(rowOf('T-222', id).by[BENDS_OF_T222] ?? '')
 
-// see T-273
+// Spec: T-273
 const lineHolding = (tokens: readonly string[]): string => {
   const found = REQUIREMENTS.split(String.fromCharCode(10)).find((line) => tokens.every((token) => line.includes(token)))
   if (found === undefined) throw new Error(`the requirements hold no line naming ${tokens.join(', ')}`)
   return found
 }
 
-const FITS_NOTE_TOKENS = ['`S-584`', '`S-32`', '`S-31`', '`S-260`', 'MUST'] as const
+const FITS_NOTE_TOKENS = ['`S-584`', '`S-32`', '`S-31`', '`S-260`', '表 T-273 の「入る」とすること'] as const
 
 describe('CR-758 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -78,7 +78,7 @@ describe('CR-758 -- the manuscript these cases are driven by', () => {
     ['T-221 LF-5', 'T-221', 'LF-5', ['`VG-2`', '`x2`']],
     ['T-222 RP-2', 'T-222', 'RP-2', ['`x1`', '`LF-5`', '`x2`', '`RP-4`']],
     ['T-222 RP-3', 'T-222', 'RP-3', ['`RP-2`']],
-    ['T-303 EL-19', 'T-303', 'EL-19', ['`GA-19`', '`GA-24`', '`PE-12`', '`FR-108`', 'MUST']],
+    ['T-303 EL-19', 'T-303', 'EL-19', ['`GA-19`', '`GA-24`', '`PE-12`', '`FR-108`', '描いた経路の全体と後続の入口の矢じりにすること']],
     ['T-303 EL-16', 'T-303', 'EL-16', ['`HT-1`', '`VG-4`', '`EL-19`']],
     ['T-266 GA-19', 'T-266', 'GA-19', ['`S-285`']],
   ] as const)('%s still names the rows these cases read', (_name, table, id, tokens) => {
@@ -218,6 +218,11 @@ interface Scene {
 const FS = 1
 const SF = 2
 
+const NO_OUTSIDE_LABEL: Loose = {
+  'scheduleCanvasElements.isAssigneeLabelVisible': false,
+  'scheduleCanvasElements.isPercentCompleteLabelVisible': false,
+}
+
 const SCREEN = { width: 2400, height: 1400, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
 const BASE_DAY = Date.UTC(2026, 2, 1)
@@ -228,125 +233,56 @@ const EVERY_DAY_WORKED = {
   uid: 1,
   name: 'every day worked',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
-  weekDays: [1, 2, 3, 4, 5, 6, 7].map((ordinal) => ({
-    ordinal,
-    dayType: ordinal,
-    dayWorking: true,
-    workingTimes: [],
-    carry: {},
-    carryElements: [],
-  })),
-  exceptions: [],
+  weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: true })),
 }
 
-const taskOf = (wish: TaskWish): Task =>
-  ({
+const THEME = { type: 'theme' } as const
+
+const styleOf = (wish: TaskWish): Loose => {
+  const shape = wish.shapeKind === 'endpointSpan' ? 'dumbbell' : (wish.shapeKind ?? 'rectangle')
+  return {
+    ...(wish.milestone === true ? { milestoneShape: 'diamond' } : { taskShape: shape }),
+    fill: { color: THEME, opacityPercent: 100 },
+    stroke: { color: THEME, opacityPercent: 100, widthPx: 1 },
+  }
+}
+
+const taskOf = (wish: TaskWish): Task => {
+  const links = (wish.preds ?? []).map(([predecessorUid, linkType]) => ({ predecessorUid, type: linkType }))
+  return {
     uid: wish.uid,
-    parentTaskUid: null,
-    wbsOrder: null,
     name: wish.name ?? `t${wish.uid}`,
     start: dateOf(wish.start, false),
     finish: wish.milestone === true ? dateOf(wish.start, false) : dateOf(wish.finish, true),
-    milestone: wish.milestone === true ? true : null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
+    ...(wish.milestone === true ? { milestone: true } : {}),
     actualStart: dateOf(wish.start, false),
-    stop: null,
     actualFinish: wish.milestone === true ? dateOf(wish.start, false) : dateOf(wish.finish, true),
-    resume: null,
-    resumeValid: null,
     percentComplete: wish.percent ?? 100,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: (wish.preds ?? []).map(([predecessorUid, linkType]) => ({
-      predecessorUid,
-      linkType,
-      linkLag: null,
-      lagFormat: null,
-      carry: {},
-      carryElements: [],
-    })),
-    carry: {},
-    carryElements: [],
-  }) as unknown as Task
+    grs: { style: styleOf(wish), taskGroupId: wish.group },
+    ...(links.length === 0 ? {} : { predecessorLinks: links }),
+  } as unknown as Task
+}
 
-const scheduleOf = (wish: SceneWish): Schedule => {
+const scheduleOf = (wish: SceneWish): ScheduleData => {
   const assigned = wish.tasks.filter((one) => one.assigned !== undefined)
   return {
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    highestIssuedUid: 1000,
+    mspdiImportCount: 0,
     project: {
-      id: null,
-      name: null,
-      title: null,
-      subject: null,
-      category: null,
-      company: null,
-      manager: null,
-      author: null,
-      creationDate: null,
-      revision: null,
       startDate: dateOf(0, false),
-      statusDate: null,
-      minutesPerDay: null,
-      minutesPerWeek: null,
-      daysPerMonth: null,
-      weekStartDay: null,
       calendarUid: EVERY_DAY_WORKED.uid,
-      defaultStartTime: null,
-      defaultFinishTime: null,
-      themeHue: 214,
-      uidHighWaterMark: 1000,
-      importSequence: 0,
-      carry: {},
-      carryElements: [],
     },
     calendars: [EVERY_DAY_WORKED],
     tasks: wish.tasks.map(taskOf),
-    resources: assigned.map((one, index) => ({
-      uid: 500 + index,
-      name: one.assigned,
-      resourceKind: 1,
-      isCostResource: false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
-    })),
-    assignments: assigned.map((one, index) => ({
-      uid: 600 + index,
-      taskUid: one.uid,
-      resourceUid: 500 + index,
-      carry: {},
-      carryElements: [],
-    })),
-    taskGroups: wish.groups.map((id, order) => ({
-      id,
-      parentId: null,
-      name: id,
-      derivedFromTaskUid: null,
-      order,
-      treeState: 'auto',
-      editPermission: null,
-      color: null,
-      minHeightPx: null,
-    })),
-    taskGroupMembers: wish.tasks.map((one) => ({ taskUid: one.uid, taskGroupId: one.group })),
-    taskVisuals: wish.tasks.map((one) => ({
-      taskUid: one.uid,
-      shapeKind: one.shapeKind ?? (one.milestone === true ? 'milestone' : 'rectangle'),
-      milestoneGlyph: null,
-      fillColor: null,
-      strokeColor: null,
-      strokeWidthPx: null,
-    })),
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  } as unknown as Schedule
+    ...(assigned.length === 0
+      ? {}
+      : {
+          resources: assigned.map((one, index) => ({ uid: 500 + index, name: one.assigned, type: 1, isCostResource: false })),
+          assignments: assigned.map((one, index) => ({ uid: 600 + index, taskUid: one.uid, resourceUid: 500 + index })),
+        }),
+    taskGroups: wish.groups.map((id, order) => ({ id, name: id, siblingIndex: order, style: { color: THEME } })),
+  } as unknown as ScheduleData
 }
 
 const settingsOf = (over: Loose = {}): DocumentSettings => {
@@ -365,20 +301,27 @@ const settingsOf = (over: Loose = {}): DocumentSettings => {
   return out as unknown as DocumentSettings
 }
 
+const DAY_WIDTH_PX_PER_ZOOM = 3.75
 const sceneOf = (wish: SceneWish): Scene => {
   const displayScale = wish.displayScale ?? 100
   const settings = settingsOf({
-    zoomX: 8,
-    scrollDate: dateOf(wish.scrollDay ?? -3, false),
-    stackDirection: 'down',
-    isProgressMarkerVisible: true,
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-    displayScale,
+    dayWidthPx: DAY_WIDTH_PX_PER_ZOOM * 8,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: dateOf(wish.scrollDay ?? -3, false).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: wish.groups[0],
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    'scheduleCanvasElements.isProgressStatusMarkVisible': true,
+    'scheduleCanvasElements.isAssigneeLabelVisible': true,
+    'scheduleCanvasElements.isPercentCompleteLabelVisible': true,
+    displayScaleRatio: displayScale / 100,
     ...(wish.settings ?? {}),
   })
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(SCREEN as never, settings)
+  const regions = regionsFromScreen(SCREEN as never, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const lines = (geometry as unknown as { readonly dependencies: readonly Line[] }).dependencies
@@ -386,7 +329,7 @@ const sceneOf = (wish: SceneWish): Scene => {
   const typedLayout = layout as unknown as { readonly placements: readonly Placed[]; readonly taskGroups: readonly GroupPlaced[] }
   return {
     geometry,
-    ratio: displayRatioAt(displayScale),
+    ratio: displayRatioAt(displayScale / 100),
     area: (regions as unknown as { readonly taskGroupArea: Rect }).taskGroupArea,
     lines,
     drawn,
@@ -417,7 +360,7 @@ const sceneOf = (wish: SceneWish): Scene => {
 
 const EPS = 1e-6
 
-// WHY: a route may carry a repeated point or a straight-through point; neither is a bend.
+// Why: a route may carry a repeated point or a straight-through point; neither is a bend.
 const simplified = (points: readonly Pt[]): readonly Pt[] => {
   const unique: Pt[] = []
   for (const one of points) {
@@ -476,7 +419,7 @@ const samplesInTriangle = (tri: readonly Pt[], steps = 60): readonly Pt[] => {
   return out
 }
 
-// WHY: touching is not overlapping; a point exactly on the edge does not count.
+// Why: touching is not overlapping; a point exactly on the edge does not count.
 const insideRect = (p: Pt, r: Rect, pad: number): boolean =>
   p.x > r.x - pad + 1e-4 && p.x < r.x + r.width + pad - 1e-4 && p.y > r.y - pad + 1e-4 && p.y < r.y + r.height + pad - 1e-4
 
@@ -491,7 +434,7 @@ const bottomOfBar = (bar: Bar): number =>
 const topOfBar = (bar: Bar): number =>
   bar.form === 'line' ? Math.min(bar.from!.y, bar.to!.y) : Math.min(...(bar.points ?? []).map((one) => one.y))
 
-// see S-18, VG-4
+// Spec: S-18, VG-4
 const LINE_WIDTH = (ratio: number): number => T201('S-18') * ratio
 
 const LP = (id: string): string => `T-273 ${id} [${rowText('T-273', id)}]`
@@ -500,9 +443,10 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
   const SCALES = [50, 100, 200] as const
   const plainTask = taskOf({ uid: 1, group: 'g', start: 0, finish: 5 })
 
+  // Spec: IMPS-487
   it.each(SCALES)('display scale %i: LP-1 / LP-2 / LP-5 / LP-7 put the marker left S-584 (drawn) off the bar edge', (scale) => {
-    const drawnSettings = drawnSettingsOf(settingsOf({ displayScale: scale }))
-    const ratio = displayRatioAt(scale)
+    const drawnSettings = drawnSettingsOf(settingsOf({ displayScaleRatio: scale / 100 }))
+    const ratio = displayRatioAt(scale / 100)
     const gap = T201('S-584') * ratio
     const diameter = T201('S-22') * ratio
     const labelGap = T201('S-32') * ratio
@@ -512,18 +456,18 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
     const diamond = { x: 100, width: 12, fitWidth: 12, nameFloor: 100 }
 
     const lp1 = labelLayoutOf('rectangle', wide, 40, diameter, true, wide.x + wide.width, drawnSettings)
-    expect(lp1.fits, `premise: ${LP('LP-1')}`).toBe(true)
+    expect(lp1.isFitting, `premise: ${LP('LP-1')}`).toBe(true)
     expect(lp1.markerLeft, LP('LP-1')).toBeCloseTo(wide.x + gap, 6)
     expect(lp1.nameX, LP('LP-1')).toBeCloseTo(wide.x + gap + diameter + labelGap, 6)
 
     const outward = outwardStartOf(narrow.x + narrow.width, plainTask, 'rectangle', diameter)
     expect(outward, 'premise: no resume icon, so the outward start is the basis end').toBeCloseTo(narrow.x + narrow.width, 6)
     const lp2 = labelLayoutOf('rectangle', narrow, 400, diameter, true, outward, drawnSettings)
-    expect(lp2.fits, `premise: ${LP('LP-2')}`).toBe(false)
+    expect(lp2.isFitting, `premise: ${LP('LP-2')}`).toBe(false)
     expect(lp2.markerLeft, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap, 6)
     expect(lp2.nameX, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap + diameter + labelGap, 6)
 
-    for (const shapeKind of ['arrow', 'endpointSpan'] as const) {
+    for (const shapeKind of ['arrow', 'dumbbell'] as const) {
       for (const reference of [wide, narrow]) {
         const lp5 = labelLayoutOf(shapeKind, reference, 400, diameter, true, reference.x + reference.width, drawnSettings)
         expect(lp5.markerLeft, `${shapeKind} width ${reference.width}: ${LP('LP-5')}`).toBeCloseTo(reference.x + gap, 6)
@@ -536,8 +480,8 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
   })
 
   it.each(SCALES)(`display scale %i: the T-273 fits sum includes S-584 (${lineHolding(FITS_NOTE_TOKENS)})`, (scale) => {
-    const drawnSettings = drawnSettingsOf(settingsOf({ displayScale: scale }))
-    const ratio = displayRatioAt(scale)
+    const drawnSettings = drawnSettingsOf(settingsOf({ displayScaleRatio: scale / 100 }))
+    const ratio = displayRatioAt(scale / 100)
     const gap = T201('S-584') * ratio
     const diameter = T201('S-22') * ratio
     const labelGap = T201('S-32') * ratio
@@ -545,7 +489,7 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
     const withoutGap = diameter + labelGap + textWidth + T206('S-260')
     const withGap = gap + withoutGap
     const fitsAt = (width: number): boolean =>
-      labelLayoutOf('rectangle', { x: 100, width, fitWidth: width, nameFloor: 100 }, textWidth, diameter, true, 100 + width, drawnSettings).fits
+      labelLayoutOf('rectangle', { x: 100, width, fitWidth: width, nameFloor: 100 }, textWidth, diameter, true, 100 + width, drawnSettings).isFitting
     expect(fitsAt(withoutGap), 'a name that fit exactly without S-584 no longer fits').toBe(false)
     expect(fitsAt(withGap - gap / 2), 'short of the sum by half of S-584: does not fit').toBe(false)
     expect(fitsAt(withGap + 1e-6), 'the sum with S-584: fits').toBe(true)
@@ -562,7 +506,7 @@ interface RouteShape {
   readonly corridorY: number
 }
 
-// see T-222
+// Spec: T-222
 const fourBendShapeOf = (line: Line, label: string): RouteShape => {
   const route = simplified(line.points)
   expect(route.length, `${label}: four bends`).toBe(6)
@@ -617,6 +561,7 @@ describe('CR-758 case 3 -- T-222 RP-2 / RP-3 route through the corridor with fou
     expect(shape.corridorY, `${RP(pattern)}: the corridor runs between the two lanes (LF-5)`).toBeLessThan(lower.y)
   })
 
+  // Spec: RT-1
   it('T-018 DP-1 / DP-2: every FS and SF route bends 0 or 4 times', () => {
     const layouts: readonly (readonly [string, string, number, number, number, number])[] = [
       ['a', 'b', 0, 5, 12, 18],
@@ -649,6 +594,7 @@ describe('CR-758 case 3 -- T-222 RP-2 / RP-3 route through the corridor with fou
         { uid: 1, group: 'a', start: 0, finish: 5 },
         { uid: 2, group: 'a', start: 20, finish: 25, preds: [[1, FS]] },
       ],
+      settings: NO_OUTSIDE_LABEL,
     })
     expect(sameLane.line(1, 2).pattern, `premise: ${RP('RP-1')}`).toBe('RP-1')
     expect(bendsOf(sameLane.line(1, 2).points), 'T-018 DP-1: RP-1 has no bend').toBe(0)
@@ -705,7 +651,7 @@ describe('CR-758 case 4 -- T-221 LF-5 places the corridor beside the predecessor
     const offsetAdjacent = adjacent.placed(1).y - corridorOf(adjacent)
     const offsetSkip = skip.placed(1).y - corridorOf(skip)
     expect(offsetSkip, `${LF5} -- the lane right above the predecessor, not midway to the successor`).toBeCloseTo(offsetAdjacent, 3)
-    // WHY: LF-5 reads the lane's bottom, its Task's bottom; the group band also holds the trailing VG-2 gap (LF-2).
+    // Why: LF-5 reads the lane's bottom, its Task's bottom; the group band also holds the trailing VG-2 gap (LF-2).
     const skipped = skip.placed(3)
     expect(corridorOf(skip), `${LF5} -- not across the skipped lane`).toBeGreaterThan(skipped.y + skipped.planHeight)
     expect(corridorOf(skip), `${LF5} -- above the predecessor`).toBeLessThan(skip.placed(1).y)
@@ -748,8 +694,8 @@ describe('CR-758 case 4 -- T-221 LF-5 places the corridor beside the predecessor
   })
 })
 
-// WHY: one task per task group, so the route patterns are set by the dates alone (no RP-1 in the sample).
-// WHY: the milestone carries no link: by S-303, S-302 and RF-1 its own label and marker stand where a line meets it.
+// Why: one task per task group, so the route patterns are set by the dates alone (no RP-1 in the sample).
+// Why: the milestone carries no link: by S-303, S-302 and RF-1 its own label and marker stand where a line meets it.
 const SAMPLE_GROUPS = ['g0', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7'] as const
 const SAMPLE_TASKS: readonly TaskWish[] = [
   { uid: 8, group: 'g0', start: 53, finish: 58, name: 'Review', preds: [[6, FS]] },
@@ -762,8 +708,8 @@ const SAMPLE_TASKS: readonly TaskWish[] = [
   { uid: 7, group: 'g7', start: 3, finish: 9, name: 'Training', preds: [[2, FS]] },
 ]
 
-// WHY: half the default zoom keeps every task on screen at display scale 200 (EL-3 throughout).
-const SAMPLE_SETTINGS: Loose = { zoomX: 4 }
+// Why: half the default zoom keeps every task on screen at display scale 200 (EL-3 throughout).
+const SAMPLE_SETTINGS: Loose = { dayWidthPx: DAY_WIDTH_PX_PER_ZOOM * 4 }
 
 interface Overlap {
   readonly line: string
@@ -829,7 +775,9 @@ describe('CR-758 case 5 -- a sample-50-like schedule: lines stay clear of their 
       return basis!
     }
     expect(leftOf(1), LP('LP-2')).toBeCloseTo(rightOfBar(basisOf(1)) + gap, 3)
-    expect(leftOf(5), LP('LP-7')).toBeCloseTo(rightOfBar(basisOf(5)) + gap, 3)
+    const planDiamond = one.task(5).plan ?? one.task(5).milestoneFigure
+    expect(planDiamond, 'premise: task 5 draws its plan diamond').not.toBeNull()
+    expect(leftOf(5), LP('LP-7')).toBeCloseTo(Math.max(rightOfBar(basisOf(5)), rightOfBar(planDiamond!)) + gap, 3)
     if (scale === 100) expect(leftOf(3), LP('LP-1')).toBeCloseTo(leftOfBar(basisOf(3)) + gap, 3)
   })
 })
@@ -838,7 +786,7 @@ type Landed = { readonly predecessorUid: number; readonly successorUid: number }
 
 const FAR = 400
 
-// see EL-5
+// Spec: EL-5
 const offLeft = (): Scene =>
   sceneOf({
     groups: ['a', 'b'],
@@ -859,14 +807,14 @@ const isTheLine = (hit: { readonly item: Loose } | null): boolean =>
 
 const LANDED: Landed = { predecessorUid: 1, successorUid: 2 }
 
-// see EL-19, GA-19
+// Spec: EL-19, GA-19
 const longRunOf = (one: Scene): { readonly y: number; readonly x: number } => {
   const line = one.line(1, 2)
   const shape = fourBendShapeOf(line, RP(line.pattern))
   const seenLeft = Math.max(shape.x1, one.area.x)
   const x = seenLeft + (shape.x2 - seenLeft) / 3
   expect(shape.x2 - x, 'premise: the press is far from the short line').toBeGreaterThan(50)
-  expect(x, 'premise: the press is inside the Task Group Area').toBeGreaterThan(one.area.x + 5)
+  expect(x, 'premise: the press is inside the Task Group Lanes').toBeGreaterThan(one.area.x + 5)
   return { y: shape.corridorY, x }
 }
 
@@ -952,11 +900,11 @@ describe('CR-758 case 9 -- FR-013 / T-266 GA-18: the S-584 gap between the bar e
   const SCALES = [50, 100, 200] as const
   const PLAN_SIDE: readonly string[] = ['GA-2', 'GA-9', 'GA-15']
 
-  // WHY: a T-266 cell cites T-206 grab sizes only, so GA-18 points at FR-013, which names the S-584 gap.
+  // Why: a T-266 cell cites T-206 grab sizes only, so GA-18 points at FR-013, which names the S-584 gap.
   it('T-266 GA-18 points at FR-013, and T-267 HT-3 names S-584', () => {
     expect(rowText('T-266', 'GA-18'), 'T-266 GA-18').toContain('`FR-013`')
     expect(rowText('T-267', 'HT-3'), 'T-267 HT-3').toContain('`S-584`')
-    expect(lineHolding(['`S-584`', 'MUST NOT']).length, 'FR-013').toBeGreaterThan(0)
+    expect(lineHolding(['`S-584`', '予定の本体も予定の終了も掴ませないこと']).length, 'FR-013').toBeGreaterThan(0)
     expect(lineHolding(['`FR-104`', '`GA-18`']).length, 'FR-013 names GA-18 as what answers the gap').toBeGreaterThan(0)
   })
 
@@ -971,6 +919,7 @@ describe('CR-758 case 9 -- FR-013 / T-266 GA-18: the S-584 gap between the bar e
   ] as const
 
   for (const { row, uid, before } of cases) {
+    // Spec: IMPS-488, IMPS-489
     it.each(SCALES)(`T-273 ${row}, display scale %i: a press in the middle of the gap answers the progress marker (GA-18), not the plan (GA-2 / GA-9 / GA-15)`, (scale) => {
       const one = sceneOf({ groups: SAMPLE_GROUPS, tasks: SAMPLE_TASKS, displayScale: scale, settings: SAMPLE_SETTINGS })
       const drawn = one.task(uid)
@@ -980,7 +929,7 @@ describe('CR-758 case 9 -- FR-013 / T-266 GA-18: the S-584 gap between the bar e
       const edge = rightOfBar(basis!)
       const markerLeft = drawn.marker!.center.x - drawn.marker!.radius
       expect(markerLeft - edge, `premise: ${row} stands the marker right of the edge`).toBeGreaterThan(0.5)
-      // WHY: off the exit run of the lines leaving this end -- T-268 orders the line, and HT-3 lifts the marker only on its drawn box.
+      // Why: off the exit run of the lines leaving this end -- T-268 orders the line, and HT-3 lifts the marker only on its drawn box.
       const at = { x: (edge + markerLeft) / 2, y: drawn.marker!.center.y - drawn.marker!.radius * 0.9 }
       const band = LINE_WIDTH(one.ratio) / 2 + T206('S-285')
       for (const line of one.lines) expect(distanceToPath(at, line.drawnPoints), `premise: the press is off line ${line.predecessorUid}->${line.successorUid}`).toBeGreaterThan(band + 0.25)
@@ -1004,9 +953,9 @@ describe('CR-758 case 9 -- FR-013 / T-266 GA-18: the S-584 gap between the bar e
 
 describe('CR-758 clauses held verbatim (EL-19, FR-013, GA-18)', () => {
   const CLAUSES = [
-    ['EL-19', '描いた経路の全体と後続の入口の矢じりとすること（MUST）'],
-    ['FR-013', '基準の端と進捗マーカーのあいだの隙間（表 T-201 の `S-584`）を押したポインタに、予定の本体か予定の終了を掴ませてはならない（MUST NOT）'],
-    ['GA-18', '再開アイコンの右に並ぶときはアイコンの掴む箱の右端）まで延ばすこと（MUST）'],
+    ['EL-19', '`GRS` は、印を付けた線の掴み代（`FR-104` の 表 T-266 の `GA-19`）を、描いた経路の全体と後続の入口の矢じりにすること'],
+    ['FR-013', '`GRS` は、基準の端と進捗ステータスマークのあいだの隙間（表 T-201 の `S-584`）を押したポインターに、予定の本体も予定の終了も掴ませないこと。'],
+    ['GA-18', '`GRS` は、左を、マーカーが離れて立つ端（表 T-273 の「マーカーの位置」の棒の端、再開マークの右に並ぶときはアイコンの掴む箱の右端）まで延ばすこと'],
   ] as const
 
   it.each(CLAUSES)('%s: the clause stands in the requirements as the cases above read it', (_id, clause) => {

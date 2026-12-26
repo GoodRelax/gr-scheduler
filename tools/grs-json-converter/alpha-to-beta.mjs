@@ -41,9 +41,11 @@ class Refusal extends Error {
 /**
  * Converts one alpha document.
  * @param {unknown} alpha the parsed JSON of the alpha file
- * @param {string} betaSchemaVersionUtc the schemaVersionUtc to write: the version of the last x-grsChanges row
- *   of the generated docs/spec/_source/grs-document.schema.json. The module holds no copy of it:
- *   build_converter_page.py copies it into grs-json-versions.json, and the test reads the same file.
+ * @param {string} betaSchemaVersionUtc the schemaVersionUtc to write: the value that recognizes an early beta file
+ *   (JCV-2), the grsJsonVersion of the one x-grsChanges row in the UTC instant form of the generated
+ *   docs/spec/_source/grs-document.schema.json. The module holds no copy of it: build_converter_page.py copies it
+ *   into grs-json-versions.json, and the test reads the same file. Step JCS-2 (early-beta-to-semver.mjs) then
+ *   writes GRS JSON 1.0.0 from the result.
  * @returns {Converted | Refused}
  */
 export function convertAlphaToBeta(alpha, betaSchemaVersionUtc) {
@@ -147,7 +149,7 @@ function text(value, maxLength, where, notes) {
   if (typeof value !== 'string' || value === '') return undefined
   const characters = [...value]
   if (characters.length <= maxLength) return value
-  notes.add(`${where} had ${characters.length} characters, more than the beta allows, and was cut to the first ${maxLength}; the full text was: ${value}`)
+  notes.add(`${where} had ${characters.length} characters, more than GRS JSON 1.0.0 allows, and was cut to the first ${maxLength}; the full text was: ${value}`)
   return characters.slice(0, maxLength).join('')
 }
 
@@ -190,7 +192,7 @@ function dateTime(value, where, side = 'start') {
   if (value === null || value === undefined) return undefined
   const read = alphaDateTimeOf(value)
   if (read !== null) return `${read.day}T${read.time ?? (side === 'finish' ? '23:59:00' : '00:00:00')}`
-  throw new Refusal('unconvertibleValue', `${where} holds the date-time ${JSON.stringify(value)}, which the beta shape cannot hold (it needs YYYY-MM-DDTHH:MM:SS with a four-digit year).`)
+  throw new Refusal('unconvertibleValue', `${where} holds the date-time ${JSON.stringify(value)}, which the GRS JSON 1.0.0 shape cannot hold (the GRS JSON 1.0.0 shape needs YYYY-MM-DDTHH:MM:SS with a four-digit year).`)
 }
 
 /**
@@ -205,7 +207,7 @@ function taskDateTime(value, where, notes, side = 'start') {
   if (value === null || value === undefined) return undefined
   const read = alphaDateTimeOf(value)
   if (read !== null) return `${read.day}T${read.time ?? (side === 'finish' ? '23:59:00' : '00:00:00')}`
-  notes.add(`DATA LOSS: ${where} held ${JSON.stringify(value)}, which is not a date-time; the value was dropped (the alpha GRS dropped the whole task and the tasks under it)`)
+  notes.add(`DATA LOSS: ${where} held ${JSON.stringify(value)}, which is not a date-time; the value was dropped (the alpha GRS dropped the whole task and the tasks under the task)`)
   return undefined
 }
 
@@ -218,7 +220,7 @@ function settingDateTime(value, where, notes) {
   if (value === null || value === undefined) return undefined
   const read = alphaDateTimeOf(value)
   if (read !== null) return `${read.day}T${read.time ?? '00:00:00'}`
-  notes.add(`${where} held ${JSON.stringify(value)}, which the alpha GRS could not read and replaced with its default; it was dropped`)
+  notes.add(`${where} held ${JSON.stringify(value)}, which the alpha GRS could not read and replaced with the default value; the value was dropped`)
   return undefined
 }
 
@@ -226,7 +228,7 @@ function settingDateTime(value, where, notes) {
 function timeOfDay(value, where) {
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' && TIME.test(value)) return value.slice(0, 8)
-  throw new Refusal('unconvertibleValue', `${where} holds the time ${JSON.stringify(value)}, which the beta shape cannot hold (it needs HH:MM:SS).`)
+  throw new Refusal('unconvertibleValue', `${where} holds the time ${JSON.stringify(value)}, which the GRS JSON 1.0.0 shape cannot hold (the GRS JSON 1.0.0 shape needs HH:MM:SS).`)
 }
 
 /**
@@ -243,7 +245,7 @@ function utcInstant(value, where) {
       if (/^\d{4}-/.test(iso)) return `${iso.slice(0, 19)}Z`
     }
   }
-  throw new Refusal('unconvertibleValue', `${where} holds the UTC time ${JSON.stringify(value)}, which the beta shape cannot hold.`)
+  throw new Refusal('unconvertibleValue', `${where} holds the UTC time ${JSON.stringify(value)}, which the GRS JSON 1.0.0 shape cannot hold.`)
 }
 
 /** @param {string} day YYYY-MM-DD @param {number} delta @returns {string} */
@@ -349,7 +351,7 @@ function uuidDerivedFrom(source) {
 function settingZoneOf(value, where, notes) {
   if (value === null || value === undefined) return undefined
   if (typeof value === 'string' && /^UTC[+-]\d{2}:\d{2}( DST)?$/.test(value)) return utcOffsetOf(value)
-  notes.add(`${where} held ${JSON.stringify(value)}, which the alpha GRS could not read and replaced with its default; it was dropped`)
+  notes.add(`${where} held ${JSON.stringify(value)}, which the alpha GRS could not read and replaced with the default value; the value was dropped`)
   return undefined
 }
 
@@ -572,21 +574,21 @@ function importSessionIdDeriver(alpha) {
 
 /** @param {unknown} alpha @returns {Obj} */
 function checkedAlphaDocument(alpha) {
-  if (!isObject(alpha)) throw new Refusal('notAnObject', 'The file is not a GRS JSON document: its top level is not a JSON object.')
+  if (!isObject(alpha)) throw new Refusal('notAnObject', 'The file is not a GRS JSON document: the top level of the file is not a JSON object.')
   if ('schemaVersionUtc' in alpha) {
-    throw new Refusal('notAlphaDocument', 'The file is already a beta GRS JSON document (it has schemaVersionUtc). Open it in GRS as it is.')
+    throw new Refusal('notAlphaDocument', 'The file is not an alpha GRS JSON document: the file has schemaVersionUtc.')
   }
   if (alpha.schemaVersion !== ALPHA_SCHEMA_VERSION) {
     const found = alpha.schemaVersion === undefined ? 'no schemaVersion' : `schemaVersion ${JSON.stringify(alpha.schemaVersion)}`
-    throw new Refusal('notAlphaDocument', `The file is not an alpha GRS JSON document: it has ${found}, and this converter reads only schemaVersion ${ALPHA_SCHEMA_VERSION}.`)
+    throw new Refusal('notAlphaDocument', `The file is not an alpha GRS JSON document: the file has ${found}, and the converter reads only schemaVersion ${ALPHA_SCHEMA_VERSION}.`)
   }
   const schedule = alpha.schedule
   const settings = alpha.documentSettings
   if (!isObject(schedule) || !isObject(settings) || !isObject(schedule.project)) {
-    throw new Refusal('invalidAlphaDocument', 'The file says it is an alpha GRS JSON document but has no schedule, schedule.project or documentSettings object.')
+    throw new Refusal('invalidAlphaDocument', 'The file claims to be an alpha GRS JSON document but has no schedule, schedule.project or documentSettings object.')
   }
   for (const key of ['calendars', 'tasks', 'resources', 'assignments', 'taskGroups', 'taskGroupMembers', 'taskVisuals']) {
-    if (!Array.isArray(schedule[key])) throw new Refusal('invalidAlphaDocument', `The file says it is an alpha GRS JSON document but schedule.${key} is not an array.`)
+    if (!Array.isArray(schedule[key])) throw new Refusal('invalidAlphaDocument', `The file claims to be an alpha GRS JSON document but schedule.${key} is not an array.`)
   }
   return alpha
 }
@@ -633,7 +635,7 @@ function mendImportCounts(schedule, notes) {
   }
   for (const origin of origins) {
     if (!isInteger(origin.lastSeenImportSequence) || origin.lastSeenImportSequence <= project.importSequence) continue
-    notes.add(`A task import origin was last included in an import later than the MSPDI import count (${project.importSequence}); it is written as included in the latest import`, origin.taskUid)
+    notes.add(`A task import origin was last included in an import later than the MSPDI import count (${project.importSequence}); the import origin is written as included in the latest import`, origin.taskUid)
     origin.lastSeenImportSequence = project.importSequence
   }
 }
@@ -689,7 +691,7 @@ function mendIdsThatAreNotUuids(alpha, notes) {
       if (!isObject(row) || typeof row.id !== 'string' || UUID.test(row.id.toLowerCase())) continue
       const fresh = renamed.get(row.id) ?? uuidDerivedFrom(`grs-alpha-to-beta id that is not a UUID\n${key}\n${row.id}`)
       renamed.set(row.id, fresh)
-      notes.add(`A ${what} id was not a UUID; it was replaced by a UUID derived from it, and every reference to it was rewritten`, `${JSON.stringify(row.id)} -> ${fresh}`)
+      notes.add(`A ${what} id was not a UUID; the id was replaced by a UUID derived from the id, and every reference to the id was rewritten`, `${JSON.stringify(row.id)} -> ${fresh}`)
       row.id = fresh
     }
     if (renamed.size === 0) continue
@@ -719,7 +721,7 @@ function mendRepeatedKeys(schedule, issuer, notes) {
         continue
       }
       const fresh = issuer.next(what)
-      notes.add(`A ${what} held a uid that an earlier ${what} already held; it was given a fresh uid, and every reference to the uid still points at the earlier ${what}`, `${row.uid} -> ${fresh}`)
+      notes.add(`A ${what} held a uid that an earlier ${what} already held; the later ${what} was given a fresh uid, and every reference to the uid still points at the earlier ${what}`, `${row.uid} -> ${fresh}`)
       row.uid = fresh
     }
   }
@@ -732,7 +734,7 @@ function mendRepeatedKeys(schedule, issuer, notes) {
         return
       }
       const fresh = uuidDerivedFrom(`grs-alpha-to-beta repeated id\n${key}\n${index}\n${row.id}`)
-      notes.add(`A ${what} held an id that an earlier ${what} already held; it was given a new id, and every reference to the id still points at the earlier ${what}`, `${row.id} -> ${fresh}`)
+      notes.add(`A ${what} held an id that an earlier ${what} already held; the later ${what} was given a new id, and every reference to the id still points at the earlier ${what}`, `${row.id} -> ${fresh}`)
       row.id = fresh
       seen.add(fresh)
     })
@@ -775,13 +777,13 @@ function mendCalendars(schedule, issuer, notes) {
   const project = schedule.project
   if (calendars.length === 0) {
     const uid = builtIn()
-    notes.add(`The document had no calendar; the calendar the alpha GRS counted days by in its place (Monday to Friday working) is written as calendar ${uid}, and the project uses it`)
+    notes.add(`The document had no calendar; the calendar that the alpha GRS counted days by instead (Monday to Friday working) is written as calendar ${uid}, and the project uses calendar ${uid}`)
     project.calendarUid = uid
   } else if (isUid(project.calendarUid) && !held().has(project.calendarUid)) {
     const base = calendars.filter((/** @type {unknown} */ row) => isObject(row) && row.isBaseCalendar === true)
       .reduce((/** @type {Obj | undefined} */ best, /** @type {Obj} */ row) => (best === undefined || (row.ordinal ?? 0) < (best.ordinal ?? 0) ? row : best), undefined)
     const uid = base === undefined ? builtIn() : base.uid
-    notes.add(`project.calendarUid named calendar ${project.calendarUid}, which the document does not hold; it now names calendar ${uid}, the one the alpha GRS counted days by in its place`)
+    notes.add(`project.calendarUid named calendar ${project.calendarUid}, which the document does not hold; project.calendarUid now names calendar ${uid}, the calendar that the alpha GRS counted days by instead`)
     project.calendarUid = uid
   }
   const uids = held()
@@ -810,7 +812,7 @@ function mendTaskGroupTree(schedule, notes) {
   const ids = new Set(groups.map((group) => idKey(group.id)))
   for (const group of groups) {
     if (group.parentId === null || group.parentId === undefined || ids.has(idKey(group.parentId))) continue
-    notes.add('A task group named a parent task group the document does not hold; it stands at the top level, where the alpha GRS drew it', group.id)
+    notes.add('A task group named a parent task group the document does not hold; the task group stands at the top level, where the alpha GRS drew the task group', group.id)
     group.parentId = null
   }
   for (;;) {
@@ -831,7 +833,7 @@ function mendTaskGroupTree(schedule, notes) {
     walk(null)
     const cut = groups.find((group) => !reached.has(idKey(group.id)))
     if (cut === undefined) break
-    notes.add('A loop of task groups (each the parent of the next) was cut: its first task group in the file stands at the top level', cut.id)
+    notes.add('A loop of task groups (each the parent of the next) was cut: the first task group of the loop in the file stands at the top level', cut.id)
     cut.parentId = null
   }
   // IV-5: S-125 allows task groups 5 deep. The alpha GRS drew deeper ones; a group deeper than that moves up to
@@ -847,7 +849,7 @@ function mendTaskGroupTree(schedule, notes) {
     const ancestors = ancestorsOf(group)
     if (ancestors.length < MAX_TASK_GROUP_DEPTH) continue
     const keeper = /** @type {Obj} */ (ancestors[ancestors.length - (MAX_TASK_GROUP_DEPTH - 1)])
-    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels the beta allows; it moved up to level ${MAX_TASK_GROUP_DEPTH}, under its ancestor there`, `${group.id} -> under ${keeper.id}`)
+    notes.add(`A task group was nested deeper than the ${MAX_TASK_GROUP_DEPTH} levels GRS JSON 1.0.0 allows; the task group moved up to level ${MAX_TASK_GROUP_DEPTH}, under the task group's ancestor at level ${MAX_TASK_GROUP_DEPTH}`, `${group.id} -> under ${keeper.id}`)
     group.parentId = keeper.id
   }
 }
@@ -861,7 +863,7 @@ function mendTaskParents(schedule, notes) {
   const uids = new Set(schedule.tasks.filter(isObject).map((/** @type {Obj} */ task) => task.uid))
   for (const task of schedule.tasks) {
     if (!isObject(task) || task.parentTaskUid === null || task.parentTaskUid === undefined || uids.has(task.parentTaskUid)) continue
-    notes.add('A task named a parent task the document does not hold; it stands at the top level of the WBS', `${task.uid} -> ${task.parentTaskUid}`)
+    notes.add('A task named a parent task the document does not hold; the task stands at the top level of the WBS', `${task.uid} -> ${task.parentTaskUid}`)
     task.parentTaskUid = null
   }
 }
@@ -879,7 +881,7 @@ function mendTaskGroupMembers(schedule, notes) {
   if (arrayOf(schedule.taskGroups).filter(isObject).length === 0) {
     const id = uuidDerivedFrom(`grs-alpha-to-beta task group for tasks without one\n${JSON.stringify(tasks.map((/** @type {Obj} */ task) => task.uid))}`)
     schedule.taskGroups = [{ id, parentId: null, name: null, derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null }]
-    notes.add(`The document had no task group (so the alpha GRS drew no task), which the beta needs at least one of; one task group without a name is written, and holds every task, ${id}`)
+    notes.add(`The document had no task group (so the alpha GRS drew no task), which GRS JSON 1.0.0 needs at least one of; one task group without a name is written, and holds every task, ${id}`)
   }
   const groups = arrayOf(schedule.taskGroups).filter(isObject)
   const ids = new Set(groups.map((group) => idKey(group.id)))
@@ -911,7 +913,7 @@ function mendTaskGroupMembers(schedule, notes) {
       }
     }
     const groupId = found ?? top.id
-    notes.add(`A task was in no task group that the alpha GRS could draw (so the alpha GRS did not draw it); it is put in the task group of its nearest parent task, else in the first top-level task group, and is drawn now`, `${task.uid} -> ${groupId}`)
+    notes.add(`A task was in no task group that the alpha GRS could draw (so the alpha GRS did not draw the task); the task is put in the task group of the nearest parent task of the task, else in the first top-level task group, and is drawn now`, `${task.uid} -> ${groupId}`)
     schedule.taskGroupMembers.push({ taskUid: task.uid, taskGroupId: groupId })
   }
 }
@@ -930,7 +932,7 @@ function mendDanglingReferences(schedule, notes) {
     if (!isObject(task) || !Array.isArray(task.dependencies)) continue
     task.dependencies = task.dependencies.filter((/** @type {unknown} */ link) => {
       if (!isObject(link) || !isUid(link.predecessorUid) || taskUids.has(link.predecessorUid)) return true
-      notes.add('DATA LOSS: a dependency on a task the document does not hold was dropped (the alpha GRS drew no line for it); successor <- predecessor', `${task.uid} <- ${link.predecessorUid}`)
+      notes.add('DATA LOSS: a dependency on a task the document does not hold was dropped (the alpha GRS drew no line for the dependency); successor <- predecessor', `${task.uid} <- ${link.predecessorUid}`)
       return false
     })
   }
@@ -946,7 +948,7 @@ function mendDanglingReferences(schedule, notes) {
   }
   for (const group of arrayOf(schedule.taskGroups)) {
     if (!isObject(group) || !isUid(group.derivedFromTaskUid) || taskUids.has(group.derivedFromTaskUid)) continue
-    notes.add('A task group named the task it was derived from, which the document does not hold; the reference was dropped', `${group.id} -> ${group.derivedFromTaskUid}`)
+    notes.add('A task group named the task that the task group was derived from, which the document does not hold; the reference was dropped', `${group.id} -> ${group.derivedFromTaskUid}`)
     group.derivedFromTaskUid = null
   }
 }
@@ -972,10 +974,10 @@ function withUidsInRange(alpha, notes) {
     const map = new Map()
     for (const row of rows) {
       if (isUid(row.uid)) continue
-      if (last >= MAX_UID) throw new Refusal('unconvertibleValue', `The ${what} uid ${JSON.stringify(row.uid)} is outside 1..2147483647, and no free uid is left to give it.`)
+      if (last >= MAX_UID) throw new Refusal('unconvertibleValue', `The ${what} uid ${JSON.stringify(row.uid)} is outside 1..2147483647, and no free uid is left to give the ${what}.`)
       last += 1
       if (!map.has(row.uid)) map.set(row.uid, last)
-      notes.add(`A ${what} uid outside 1..2147483647 was renumbered to a fresh uid above every uid in use, and every reference to it was rewritten`, `${row.uid} -> ${last}`)
+      notes.add(`A ${what} uid outside 1..2147483647 was renumbered to a fresh uid above every uid in use, and every reference to the uid was rewritten`, `${row.uid} -> ${last}`)
       row.uid = last
     }
     return map
@@ -1111,7 +1113,7 @@ function convertTaskGroups(schedule, settings, notes) {
   if (rootState === 'collapsed') notes.add('Level 0 was collapsed: every top-level task group is written with showMode hiddenUntilZoomIn, so the first picture again shows no task group')
   for (const group of alphaGroups) handDown(/** @type {string} */ (uuid(group.id, 'id')), group.treeState)
   for (const group of alphaGroups) {
-    if (group.treeState === 'temporarilyExpanded') notes.add('A temporarily expanded task group is written as a group whose children have showMode shown; the beta has no temporary value', group.id)
+    if (group.treeState === 'temporarilyExpanded') notes.add('A temporarily expanded task group is written as a group whose children have showMode shown; GRS JSON 1.0.0 has no temporary value', group.id)
   }
 
   const taskNames = new Map(arrayOf(schedule.tasks).map((task) => [task.uid, task.name]))
@@ -1151,7 +1153,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
     const derived = text(taskNames.get(group.derivedFromTaskUid), 512, `The name of task group ${id} (the name of task ${group.derivedFromTaskUid})`, notes)
     if (derived !== undefined) {
       name = derived
-      notes.add('A task group without a name of its own is written with the task name that alpha showed for it; the beta does not follow later changes of the task name', id)
+      notes.add('A task group without a stored name is written with the task name that alpha showed for the task group; GRS JSON 1.0.0 does not follow later changes of the task name', id)
     }
   }
   put(out, 'name', name)
@@ -1160,7 +1162,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
   out.siblingIndex = siblingIndex
   let color = colorOf(group.color, notes, `task group ${id}`)
   if (color !== 'transparent' && color.name === 'black') {
-    notes.add('A task group band cannot be black in the beta; the theme color is written', id)
+    notes.add('A task group band cannot be black in GRS JSON 1.0.0; the theme color is written', id)
     color = { type: 'theme' }
   }
   if (color !== 'transparent') out.style = { color }
@@ -1170,7 +1172,7 @@ function convertTaskGroup(group, id, parentId, siblingIndex, handed, taskNames, 
   }
   if (group.derivedFromTaskUid !== null && group.derivedFromTaskUid !== undefined) {
     if (isUid(group.derivedFromTaskUid)) out.representativeTaskUid = group.derivedFromTaskUid
-    else notes.add('A task group named a task uid outside 1..2147483647 as its source; the reference was dropped', id)
+    else notes.add('A task group named a task uid outside 1..2147483647 as the source of the task group; the reference was dropped', id)
   }
   const showMode = group.treeState === 'hidden' ? 'hidden' : handed
   put(out, 'showMode', showMode)
@@ -1315,7 +1317,7 @@ function convertCalendar(row, notes) {
   /** @type {Obj} */
   const extra = {}
   if (unreadDays.length > 0) {
-    notes.add('A week day without a day type is kept whole in its calendar grs.passthrough.WeekDays', row.uid)
+    notes.add('A week day without a day type is kept whole in the grs.passthrough.WeekDays of the calendar', row.uid)
     extra.WeekDays = { WeekDay: unreadDays.map((day) => mspdiElementOf([['DayType', day.dayType], ['DayWorking', mspdiBoolean(day.dayWorking)]], day)) }
   }
   put(out, 'grs', grsOf(passthroughOf(row, notes, `calendar ${row.uid}`, extra)))
@@ -1423,7 +1425,7 @@ function convertTasks(schedule, groups, sessionIdOf, notes) {
       continue
     }
     if (memberOf.has(member.taskUid)) {
-      notes.add('A second task group member row for one task was dropped; the beta puts each task in exactly one task group', member.taskUid)
+      notes.add('A second task group member row for one task was dropped; GRS JSON 1.0.0 puts each task in exactly one task group', member.taskUid)
       continue
     }
     const groupId = /** @type {string} */ (uuid(member.taskGroupId, `The task group of task ${member.taskUid}`))
@@ -1530,10 +1532,10 @@ function plannedDatesOf(tasks, project, notes) {
     }
   }
   if (copied.length > 0) {
-    notes.add(`${copied.length} task(s) had only one of the planned start and finish, which the beta needs both of; the missing end was set to the other end, so the task is drawn with zero length (a milestone at its date). Uids: ${copied.join(', ')}`)
+    notes.add(`${copied.length} task(s) had only one of the planned start and finish, which GRS JSON 1.0.0 needs both of; the missing end was set to the other end, so the task is drawn with zero length (a milestone at the date of the end that the task had). Uids: ${copied.join(', ')}`)
   }
   if (placed.length > 0 && fallback !== undefined) {
-    notes.add(`${placed.length} task(s) had no planned start or finish (alpha drew no plan bar for them), which the beta needs; both were set to ${fallback.source} ${fallback.value}, so the task is drawn there with zero length. Uids: ${placed.join(', ')}`)
+    notes.add(`${placed.length} task(s) had no planned start or finish (alpha drew no plan bar for the tasks), which GRS JSON 1.0.0 needs; both were set to ${fallback.source} ${fallback.value}, so the task is drawn there with zero length. Uids: ${placed.join(', ')}`)
   }
   return out
 }
@@ -1547,7 +1549,7 @@ function planFallbackOf(ends, project, uid) {
   if (startDate !== undefined) return { value: startDate, source: 'the project start date' }
   const dated = ends.flatMap(({ start, finish }) => [start, finish]).filter((one) => one !== undefined).sort()
   if (dated.length > 0) return { value: /** @type {string} */ (dated[0]), source: 'the earliest planned date of any task' }
-  throw new Refusal('unconvertibleValue', `Task ${uid} has no planned start or finish, and the document has no date to put in their place (no project start date and no task with a planned date); the beta shape needs both. Give the task dates or the project a start date in the alpha GRS and convert again.`)
+  throw new Refusal('unconvertibleValue', `Task ${uid} has no planned start or finish, and the document has no date to put in place of the missing dates (no project start date and no task with a planned date); the GRS JSON 1.0.0 shape needs both. Give the task dates or the project a start date in the alpha GRS and convert again.`)
 }
 
 /**
@@ -1571,7 +1573,7 @@ function fitSlopesInPlan(grs, plan, uid, notes) {
   const keptIn = Math.min(fadeIn, Math.max(span, 0))
   if (grs.startSlopeCalendarDays !== undefined) grs.startSlopeCalendarDays = keptIn
   if (grs.finishSlopeCalendarDays !== undefined) grs.finishSlopeCalendarDays = Math.min(fadeOut, Math.max(span, 0) - keptIn)
-  notes.add('The start and finish slopes of a task were longer, together, than its plan in calendar days, and were cut to fit it, as the alpha GRS drew them: the start slope first', uid)
+  notes.add('The start and finish slopes of a task were longer, together, than the plan of the task in calendar days, and were cut to fit the plan, as the alpha GRS drew the slopes: the start slope first', uid)
 }
 
 const RUNNING_HYPERLINK_SCHEMES = ['javascript:', 'vbscript:', 'data:']
@@ -1603,12 +1605,12 @@ function isRunningHyperlinkAddress(address) {
 function convertTask(task, joined, notes) {
   const where = `task ${task.uid}`
   if (joined.groupId === undefined) {
-    throw new Refusal('invalidAlphaDocument', `Task ${task.uid} is in no task group; the beta shape needs one for every task.`)
+    throw new Refusal('invalidAlphaDocument', `Task ${task.uid} is in no task group; the GRS JSON 1.0.0 shape needs one for every task.`)
   }
   const carry = isObject(task.carry) ? task.carry : {}
   const isRunning = typeof carry.HyperlinkAddress === 'string' && isRunningHyperlinkAddress(carry.HyperlinkAddress)
   if (isRunning) {
-    notes.add(`DATA LOSS: ${where} held a hyperlink that starts with javascript:, vbscript: or data: (${JSON.stringify(shownAddress(carry.HyperlinkAddress))}); the address and its title were dropped`)
+    notes.add(`DATA LOSS: ${where} held a hyperlink that starts with javascript:, vbscript: or data: (${JSON.stringify(shownAddress(carry.HyperlinkAddress))}); the address and the hyperlink title were dropped`)
   }
   const hyperlink = !isRunning && typeof carry.Hyperlink === 'string' && carry.Hyperlink !== '' && [...carry.Hyperlink].length <= 512 ? carry.Hyperlink : undefined
   const hyperlinkAddress = !isRunning && typeof carry.HyperlinkAddress === 'string' && carry.HyperlinkAddress !== '' && [...carry.HyperlinkAddress].length <= 512 ? carry.HyperlinkAddress : undefined
@@ -1696,7 +1698,7 @@ function convertLink(link, taskUid, notes) {
   if (isInteger(link.lagFormat) && LAG_FORMATS.has(link.lagFormat)) out.lagFormat = link.lagFormat
   else if (link.lagFormat !== null && link.lagFormat !== undefined) {
     extra.LagFormat = String(link.lagFormat)
-    notes.add('A lag format code that the beta does not list is kept in the link grs.passthrough.LagFormat', taskUid)
+    notes.add('A lag format code that GRS JSON 1.0.0 does not list is kept in the link grs.passthrough.LagFormat', taskUid)
   }
   put(out, 'grs', grsOf(passthroughOf(link, notes, `a dependency of task ${taskUid}`, extra)))
   return { link: out }
@@ -1708,7 +1710,7 @@ function convertTaskStyle(task, visual, notes) {
   const style = {}
   if (task.milestone === true) {
     if (visual.shapeKind !== null && visual.shapeKind !== undefined && visual.shapeKind !== 'milestone') {
-      notes.add('A milestone drawn with a bar shape keeps only its milestone shape (the beta draws a milestone with milestoneShape)', task.uid)
+      notes.add('A milestone drawn with a bar shape keeps only the milestone shape (GRS JSON 1.0.0 draws a milestone with milestoneShape)', task.uid)
     }
     const glyph = typeof visual.milestoneGlyph === 'string' ? visual.milestoneGlyph : 'diamond'
     style.milestoneShape = GLYPHS[glyph] ?? glyph
@@ -1726,7 +1728,7 @@ function convertTaskStyle(task, visual, notes) {
   if (style.fill === undefined && style.stroke === undefined) {
     // IV-9: the beta draws no task with neither fill nor line; the alpha GRS opened and drew it unseen (DFC-4029).
     style.stroke = { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 }
-    notes.add('A task drawn with a transparent fill and a transparent outline (unseen in the alpha GRS) gets the theme outline, since the beta draws no task with neither', task.uid)
+    notes.add('A task drawn with a transparent fill and a transparent outline (unseen in the alpha GRS) gets the theme outline, since GRS JSON 1.0.0 draws no task with neither', task.uid)
   }
   return style
 }
@@ -1738,26 +1740,26 @@ function convertTaskStyle(task, visual, notes) {
 function convertOrigin(origin, taskUid, sessionIdOf, notes) {
   if (origin === undefined) return undefined
   if (!isInteger(origin.sourceUid) || origin.sourceUid < 0 || origin.sourceUid > MAX_UID) {
-    notes.add('DATA LOSS: a task import origin with a source uid outside 0..2147483647 was dropped; importing the same MSPDI file again may add a copy of the task instead of updating it', taskUid)
+    notes.add('DATA LOSS: a task import origin with a source uid outside 0..2147483647 was dropped; importing the same MSPDI file again may add a copy of the task instead of updating the task', taskUid)
     return undefined
   }
   /** @type {Obj} */
   const out = {}
   if (typeof origin.sourceProjectId === 'string' && origin.sourceProjectId !== '') {
     if ([...origin.sourceProjectId].length <= 16) out.sourceProjectUid = origin.sourceProjectId
-    else notes.add('A source project id longer than 16 characters was dropped from a task import origin; the import session id stands in for it', taskUid)
+    else notes.add('A source project id longer than 16 characters was dropped from a task import origin; the import session id stands in for the source project id', taskUid)
   }
   out.sourceTaskUid = origin.sourceUid
   let session = typeof origin.importSessionId === 'string' ? origin.importSessionId.toLowerCase() : ''
   if (!UUID.test(session)) {
     session = sessionIdOf(origin.sourceProjectId)
-    notes.add('A task import origin without an import session UUID got one derived from its source project id and the file (SHA-256, in the UUID version-4 layout); the origins of one source project share it', taskUid)
+    notes.add('A task import origin without an import session UUID got an import session UUID derived from the source project id of the origin and the file (SHA-256, in the UUID version-4 layout); the origins of one source project share the UUID', taskUid)
   }
   out.importSessionId = session
   let lastSeen = origin.lastSeenImportSequence
   if (!isInteger(lastSeen) || lastSeen < 1) {
     lastSeen = 1
-    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value the beta holds; with an MSPDI import count of 2 or more it still reads as left out of the latest import', taskUid)
+    notes.add('A task import origin with a last seen import below 1 is written with 1, the lowest value GRS JSON 1.0.0 holds; with an MSPDI import count of 2 or more the origin still reads as left out of the latest import', taskUid)
   }
   out.mspdiImportCountWhenLastIncluded = lastSeen
   return out
@@ -1832,13 +1834,13 @@ function convertHighlightBoxes(rows, groups, notes) {
     if (style.fill.opacityPercent === 0 && style.stroke === undefined) {
       // IV-9: the beta draws no highlight box with neither a seen fill nor a frame; the alpha GRS drew it unseen (DFC-4029).
       style.stroke = { color: { type: 'theme' }, opacityPercent: 100, widthPx: boxStrokeWidth(row.strokeWidthPx) }
-      notes.add('A highlight box with a transparent fill and a transparent frame (unseen in the alpha GRS) gets the theme frame, since the beta draws no box with neither', id)
+      notes.add('A highlight box with a transparent fill and a transparent frame (unseen in the alpha GRS) gets the theme frame, since GRS JSON 1.0.0 draws no box with neither', id)
     }
     // R6: alpha drew from the day of the earlier end through the whole day of the later end (highlight-box.ts).
     const [firstDay, lastDay] = [dayPartOf(start), dayPartOf(finish)].sort()
     // IV-19: alpha drew between the two task groups in either order; the beta needs the upper one first.
     const [first, last] = (groups.rank.get(top) ?? 0) <= (groups.rank.get(bottom) ?? 0) ? [top, bottom] : [bottom, top]
-    if (first !== top) notes.add('A highlight box whose top task group was below its bottom task group has the two swapped, as the alpha GRS drew it between them', id)
+    if (first !== top) notes.add('A highlight box whose top task group was below the bottom task group of the box has the two task groups swapped, as the alpha GRS drew the box between the two task groups', id)
     out.push({ id, style, firstDay, lastDay, firstTaskGroupId: first, lastTaskGroupId: last })
   }
   return out
@@ -1862,7 +1864,7 @@ function convertCommentBoxes(rows, groups, targets, notes) {
     const target = leaderTargetOf(row, id, groups, targets, notes)
     if (target === undefined) continue
     if (row.leaderShapeKind !== null && row.leaderShapeKind !== undefined) {
-      notes.add('The comment box leader shape kind is gone from the beta and was dropped', id)
+      notes.add('The comment box leader shape kind is gone from GRS JSON 1.0.0 and was dropped', id)
     }
     /** @type {Obj} */
     const box = { id }
@@ -1898,10 +1900,10 @@ function leaderTargetOf(row, id, groups, targets, notes) {
   if (hasTask || highlightBoxId !== undefined) {
     const snapped = snapTargetOf(row, id, highlightBoxId, targets, notes)
     if (snapped !== undefined) {
-      notes.add('A snapped comment box loses its alpha fallback point (anchorDate and anchorTaskGroupId); the beta keeps only the snap target', id)
+      notes.add('A snapped comment box loses the alpha fallback point (anchorDate and anchorTaskGroupId); GRS JSON 1.0.0 keeps only the snap target', id)
       return snapped
     }
-    notes.add('A comment box snapped to a task or a highlight box that the beta document does not hold is written at its alpha fallback point (anchorDate and anchorTaskGroupId), as alpha does when the target is deleted', id)
+    notes.add('A comment box snapped to a task or a highlight box that the GRS JSON 1.0.0 document does not hold is written at the alpha fallback point (anchorDate and anchorTaskGroupId), as alpha does when the target is deleted', id)
   }
   return freePointOf(row, id, groups, notes)
 }
@@ -2017,13 +2019,13 @@ function convertSettings(settings, schedule, scheduleData, groups, notes) {
   out.tableWindows = tableWindowsOf(settings.tableViews, scheduleData, notes)
 
   if (typeof settings.rulerFontSizePx === 'number' && settings.rulerFontSizePx !== 21) {
-    notes.add(`The time ruler font size ${settings.rulerFontSizePx} px was dropped; the beta derives it from the font size preset`)
+    notes.add(`The time ruler font size ${settings.rulerFontSizePx} px was dropped; GRS JSON 1.0.0 derives the font size from the font size preset`)
   }
   if (typeof settings.rulerHeightPx === 'number' && settings.rulerHeightPx !== 69) {
-    notes.add(`The time ruler height ${settings.rulerHeightPx} px was dropped; the beta derives it from the font size preset`)
+    notes.add(`The time ruler height ${settings.rulerHeightPx} px was dropped; GRS JSON 1.0.0 derives the height from the font size preset`)
   }
   if (displayScale !== 100 && (arrayOf(schedule.commentBoxes).length > 0 || arrayOf(schedule.highlightBoxes).length > 0)) {
-    notes.add('Comment box and highlight box sizes now follow the display scale (JDG-3291); at a display scale other than 100 they are drawn larger or smaller than in alpha')
+    notes.add('Comment box and highlight box sizes now follow the display scale (JDG-3291); at a display scale other than 100 GRS draws the boxes larger or smaller than in alpha')
   }
   return out
 }
@@ -2038,12 +2040,12 @@ function fitDayRangeOf(settings, notes) {
   const firstDay = start === undefined ? (finish === undefined ? undefined : dayPartOf(finish)) : dayPartOf(start)
   const lastDay = finish === undefined ? firstDay : dayPartOf(finish)
   if (firstDay === undefined || lastDay === undefined) {
-    notes.add('The fit span was fixed but had no start and no finish; it is written as automatic, as alpha read it')
+    notes.add('The fit span was fixed but had no start and no finish; the fit span is written as automatic, as alpha read the fit span')
     return { type: 'automatic' }
   }
-  if (start === undefined || finish === undefined) notes.add('The fixed fit span had only one of its start and finish; the other end takes the same day, as alpha read it')
+  if (start === undefined || finish === undefined) notes.add('The fixed fit span had only one of a start and a finish; the other end takes the same day, as alpha read the fit span')
   if (lastDay < firstDay) {
-    notes.add('The fixed fit span ended before it started; its last day is pulled to its first day, as alpha read it')
+    notes.add('The fixed fit span ended before the fit span started; the last day is pulled to the first day, as alpha read the fit span')
     return { type: 'fixed', firstDay, lastDay: firstDay }
   }
   return { type: 'fixed', firstDay, lastDay }
@@ -2061,7 +2063,7 @@ function pinnedOf(ids, groups, notes) {
     }
     out.push(lower)
   }
-  if (out.length > 5) notes.add(`${out.length} task groups were pinned; the beta pins at most 5 and keeps the first 5`)
+  if (out.length > 5) notes.add(`${out.length} task groups were pinned; GRS JSON 1.0.0 pins at most 5 and keeps the first 5`)
   return out.slice(0, 5)
 }
 
@@ -2071,7 +2073,7 @@ function scrollPositionOf(settings, groups, notes) {
   const groupId = typeof settings.scrollTaskGroupId === 'string' ? settings.scrollTaskGroupId.toLowerCase() : undefined
   const known = groupId !== undefined && groups.ids.has(groupId)
   if (date === undefined || !known) {
-    if (date !== undefined || groupId !== undefined) notes.add('The scroll position had only one of its day and its task group (or a task group the document does not hold); it is written as automatic')
+    if (date !== undefined || groupId !== undefined) notes.add('The scroll position had only one of a day and a task group (or a task group the document does not hold); the scroll position is written as automatic')
     return { type: 'automatic' }
   }
   // As alpha drew it (time-axis.ts timeAxisOf): the day of scrollDate, its time of day ignored, plus
@@ -2127,7 +2129,7 @@ function tableWindowsOf(views, scheduleData, notes) {
   /** @param {unknown} uids @param {Set<unknown>} known @param {string} what */
   const kept = (uids, known, what) => arrayOf(uids).filter((uid) => {
     if (known.has(uid)) return true
-    notes.add(`A checked ${what} uid that names no ${what} of the beta document was dropped`, String(uid))
+    notes.add(`A checked ${what} uid that names no ${what} of the GRS JSON 1.0.0 document was dropped`, String(uid))
     return false
   })
   /** @param {Obj} view @param {string} window */
@@ -2167,7 +2169,7 @@ function columnFiltersOf(filters, window, notes) {
   for (const filter of arrayOf(filters)) {
     const column = COLUMNS[window][filter.column]
     if (column === undefined) {
-      notes.add(`A column filter on ${filter.column}, which the beta ${window} has no column for, was dropped`)
+      notes.add(`A column filter on ${filter.column}, which the GRS JSON 1.0.0 ${window} has no column for, was dropped`)
       continue
     }
     if (used.has(column)) {
@@ -2191,7 +2193,7 @@ function columnFiltersOf(filters, window, notes) {
     const statusKeys = STATUS_KEYS[column]
     if (statusKeys !== undefined) {
       const known = hidden.filter((value) => statusKeys.includes(value))
-      if (known.length !== hidden.length) notes.add(`Hidden values of the ${column} filter that are screen words, not beta status keys, were dropped; set that filter again in GRS`, window)
+      if (known.length !== hidden.length) notes.add(`Hidden values of the ${column} filter that are screen words, not GRS JSON 1.0.0 status keys, were dropped; set the ${column} filter again in GRS`, window)
       hidden = known
     }
     if (hidden.length === 0 && !isBlankHidden) continue
@@ -2210,7 +2212,7 @@ function columnSortOf(sort, window, notes) {
   if (!isObject(sort)) return undefined
   const column = COLUMNS[window][sort.column]
   if (column === undefined) {
-    notes.add(`A sort on ${sort.column}, which the beta ${window} has no column for, was dropped`)
+    notes.add(`A sort on ${sort.column}, which the GRS JSON 1.0.0 ${window} has no column for, was dropped`)
     return undefined
   }
   return { column, direction: sort.direction === 'descending' ? 'descending' : 'ascending' }

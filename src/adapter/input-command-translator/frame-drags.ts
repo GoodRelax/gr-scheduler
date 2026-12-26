@@ -1,11 +1,11 @@
-// InputCommandTranslator -- drags on the screen frame into position and width writes.
+// File: InputCommandTranslator: drags on the screen frame into position and width writes.
 // @unit      UF-94   (docs/spec/05-07-design.md, table T-075)
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
 import {
-  displayRatioOf,
-  drawnSettingsOf,
+  displayScaleFractionOf,
+  regionsAtDisplayScale,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -24,9 +24,11 @@ import {
   type PointerPress,
   type ScrollbarAxis,
   type TranslatedInput,
+  settingsOf,
+  settingOr,
 } from './input-command-translator'
 
-// see FR-053, GR-19
+// Spec: FR-053, GR-19, IMPS-1802, IMPS-1810
 /** @purity pure */
 export function paletteFollow(input: PointerInput, context: InputContext): TranslatedInput {
   const press = context.pressed
@@ -36,7 +38,7 @@ export function paletteFollow(input: PointerInput, context: InputContext): Trans
   return acted({ kind: 'moveCommandPalette', by: followingTravel(input, press) })
 }
 
-// see GR-21, T-038
+// Spec: GR-21, T-038
 /** @purity pure */
 function scrollGearing(context: InputContext, axis: ScrollbarAxis): number {
   const area = context.regions.taskGroupArea
@@ -65,8 +67,8 @@ function travelInside(offset: number, room: number, travel: number): number {
   return Math.max(-offset, Math.min(room - offset, travel))
 }
 
-// see GR-21, FR-051
-// WHY: the grip is the view's share of the whole held at the press; a view carried past that whole
+// Spec: GR-21, FR-051
+// Why: the grip is the view's share of the whole held at the press; a view carried past that whole
 // has no place on the lane, so the grip stopped at the lane end and left the pointer.
 /** @purity pure */
 function travelInsideHeldWidth(context: InputContext, dx: number): number {
@@ -77,7 +79,7 @@ function travelInsideHeldWidth(context: InputContext, dx: number): number {
   return travelInside(area.x - (contentX0 - whole.fromContentX0), whole.width - area.width, dx)
 }
 
-// see GR-21, FR-051, FR-098
+// Spec: GR-21, FR-051, FR-098
 /** @purity pure */
 function travelInsideHeldHeight(context: InputContext, dy: number): number {
   const area = context.regions.taskGroupArea
@@ -89,18 +91,23 @@ function travelInsideHeldHeight(context: InputContext, dy: number): number {
   return travelInside(scrollTop - (first.y - whole.fromContentY0), whole.height - visible, dy)
 }
 
-// see FR-051, GR-21
+/** @purity pure */
+export function isScrollbarThumbPress(
+  press: PointerPress | null,
+): press is PointerPress & { readonly on: ScreenPart & { readonly scrollbarAxis: ScrollbarAxis } } {
+  return press?.on?.scrollbarAxis !== undefined
+}
+
+// Spec: FR-051, GR-21
 /** @purity pure */
 export function scrollbarFollow(input: PointerInput, context: InputContext): TranslatedInput {
   const press = context.pressed
-  const axis = press?.on?.scrollbarAxis
-  if (press === null || axis === undefined) return UNASSIGNED
-  if (press.followedTo === undefined) return UNASSIGNED
-  const by = scrollbarTravel(context, axis, followingTravel(input, press))
+  if (!isScrollbarThumbPress(press) || press.followedTo === undefined) return UNASSIGNED
+  const by = scrollbarTravel(context, press.on.scrollbarAxis, followingTravel(input, press))
   return panTo(context, by.dx, by.dy)
 }
 
-// see FR-052, CM-67, FR-100, T-290
+// Spec: FR-052, CM-111, FR-100, T-290, IMPS-1800, IMPS-1245, IMPS-1246, IMPS-1247, IMPS-1248, IMPS-1249, IMPS-1250, IMPS-1785, IMPS-1784
 /** @purity pure */
 export function commandFromPanelDivider(
   panel: NonNullable<ScreenPart['dividerPanel']>,
@@ -109,13 +116,13 @@ export function commandFromPanelDivider(
   context: InputContext,
 ): TranslatedInput {
   if (panel !== 'taskGroupPanel') return CONSUMED_ELSEWHERE
-  const settings = context.document.documentSettings
-  const taskGroupPanelWidthPx = taskGroupPanelWidthAfterDrag(settings, release.x - press.at.x)
-  if (taskGroupPanelWidthPx === settings.taskGroupPanelWidthPx) return CONSUMED_ELSEWHERE
-  return changed([{ kind: 'setTaskGroupPanelWidthPx', taskGroupPanelWidthPx }])
+  const settings = settingsOf(context.document)
+  const taskGroupPanelWidthPx = taskGroupPanelWidthAfterDrag(settings, release.x - press.at.x, context)
+  if (taskGroupPanelWidthPx === settingOr(settings, 'taskGroupPanelWidthPx')) return CONSUMED_ELSEWHERE
+  return changed([{ type: 'editDocumentSettings', set: { taskGroupPanelWidthPx } }])
 }
 
-// see FR-052, GR-22, S-171, S-248, T-280
+// Spec: FR-052, GR-22, S-171, S-248, T-280, IMPS-1793, IMPS-1794, IMPS-1795, IMPS-1800
 /** @purity pure */
 export function screenEventFromPanelDivider(
   release: PointerInput,
@@ -129,19 +136,21 @@ export function screenEventFromPanelDivider(
   return { type: 'propertyPanelWidthSettled', propertyPanelWidth }
 }
 
-// see FR-052, FR-039, T-252
 /** @purity pure */
-function taskGroupPanelWidthAfterDrag(settings: DocumentSettings, traveled: number): number {
-  const stored = settings.taskGroupPanelWidthPx
-  const ratio = displayRatioOf(settings)
-  const drawnAtPress = drawnSettingsOf(settings).taskGroupPanelWidthPx
-  const floor = drawnSettingsOf({ ...settings, taskGroupPanelWidthPx: 0 }).taskGroupPanelWidthPx
+function taskGroupPanelWidthAfterDrag(settings: DocumentSettings, traveled: number, context: InputContext): number {
+  const stored = settingOr(settings, 'taskGroupPanelWidthPx')
+  const ratio = displayScaleFractionOf(settings)
+  const drawnWidthOf = (at: DocumentSettings): number =>
+    regionsAtDisplayScale(context.regions, at, settingOr(at, 'displayScaleRatio'), (context.document.scheduleData.taskGroups ?? []).length).taskGroupPanel.width
+  const drawnAtPress = drawnWidthOf(settings)
+  const floor = drawnWidthOf({ ...settings, taskGroupPanelWidthPx: 0 })
   const isWiderThanFloor = drawnAtPress + traveled > floor
   if (!isWiderThanFloor) return Math.min(stored, floor / ratio)
   const drawnTravel = drawnAtPress - stored * ratio + traveled
   return stored + drawnTravel / ratio
 }
 
+// Spec: IMPS-1754
 /** @purity pure */
 export function commandFromScrollbar(
   axis: ScrollbarAxis,

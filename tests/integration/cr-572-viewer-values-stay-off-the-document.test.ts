@@ -1,6 +1,6 @@
 // CR-572: the viewer's screen values stay off the document, and the look the document keeps is saved and undoable.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -20,6 +20,13 @@ import type {
 } from '../../src/adapter/input-command-translator/input-source'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import {
+  displayRatioOf,
+  drawnSettingsOf,
+  rulerFontSizePxOf,
+  rulerHeightPxOf,
+} from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -34,35 +41,37 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { bare, specTable, unbroken, type SpecRow } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_039_STARTS_FROM_THE_BROWSER =
-  '明暗テーマは文書に保存しない —— 起動したときにブラウザが伝える明暗（`prefers-color-scheme`）で描き、読めないときはライトで描くこと（MUST）'
+  '`GRS` が起動したとき、`GRS` は、ブラウザーが伝える明暗（`prefers-color-scheme`）で描くこと。'
 const FR_039_REMEMBERED_NOWHERE =
-  '押した切り替えは、そのページを閉じるまで効き、ファイルにもブラウザの保管庫にも覚えてはならない（MUST NOT）'
-const FR_039_FONT_REACHES_THE_RULER = '文字サイズの変更は目盛にも及ぶこと（MUST）'
-const FR_039_FONT_IS_AN_EDIT = '変更した結果は文書の編集として保存される'
+  '`GRS` は、押した明暗の切り替えを、ファイルにもブラウザーの保管庫にも覚えないこと。'
+const FR_039_FONT_REACHES_THE_RULER = '文字サイズが変わったとき、`GRS` は、タイムルーラーの文字サイズと高さを、変わった文字サイズに追随させること。'
+const FR_039_FONT_IS_AN_EDIT = '文字サイズか表示の倍率が変わったとき、`GRS` は、変わった結果を文書の編集として保存すること。'
 const FR_041_ONLY_TWO_ARE_SAVED =
-  '保存するのは `themeHue` / `isThemeMonochrome` の 2 つだけとし、明暗（`themePreference`）は画面の値とし（`FR-039`）'
-// WHY: CR-787 -- the width starts at the default of the kind shown; the settings face IC-17 shows is S-171.
+  '`GRS` は、色について `themeHue` / `isThemeMonochrome` の 2 つだけを文書に保存すること。'
+// Spec: IC-17, S-171
 const FR_052_STARTS_AT_THE_KIND_DEFAULT =
-  'プロパティパネルの幅は画面の値とし、出している中身の種の既定の幅から始めること（MUST）'
-const FR_052_SETTINGS_FACE_IS_S_171 = '文書の設定の面は `S-171`'
-const FR_052_EVERY_START = '起動のたびに既定の幅から始め、覚えない。'
-const FR_052_WRITES_NOWHERE = 'プロパティパネルの幅を、文書にもブラウザの保管庫にも書いてはならない（MUST NOT）'
+  '`GRS` は、プロパティパネルの幅を、出している中身の種の既定の幅から始めること'
+const FR_052_SETTINGS_FACE_IS_S_171 = '文書設定の面は `S-171`'
+const FR_052_EVERY_START = '`GRS` が起動したとき、`GRS` は、プロパティパネルの幅を既定の幅から始めること。'
+const FR_052_WRITES_NOWHERE = '`GRS` は、プロパティパネルの幅を、文書にもブラウザーの保管庫にも書かないこと。'
 const FR_063_SETTINGS_STAMP_MOVES =
-  'どちらの群であれ動いた刻と、最後に書いた者は、見せ方の群だけを変えたときも更新すること（MUST）'
-const FR_063_SCHEDULE_STAMP_STAYS = '見せ方の群だけを変える更新で、日程データの群の刻を動かしてはならない（MUST NOT）'
+  '`GRS` は、見せ方の群だけを変えた更新でも、どちらの群であれ動いた刻と最後に書いた者を更新すること（例外は `FR-364`）。'
+// Spec: IMPS-1062
+const FR_063_SCHEDULE_STAMP_STAYS = '`GRS` は、スケジュールデータの群を変える更新でだけ、スケジュールデータの群の刻を動かすこと。'
+// Spec: IMPS-1065
 const FR_063_NOT_IN_THE_LOOK =
-  '画面のどの操作も書き換えない値（道具の定数）と、見る人の画面の値（`_assets/tbl-settings.md` の 表 T-206）を見せ方に入れてはならない（MUST NOT）'
+  '`GRS` は、画面のどの操作も書き換えない値（道具の定数）と、見る人の画面の値（`_assets/tbl-settings.md` の 表 T-206）を、見せ方の群に入れないこと。'
 const FR_080_THE_SCREEN_SHRUNK = '`GRS` が占める画面の全体を'
-const FR_041_SCREEN_AND_PICTURE_ALIKE = '画面と書き出した絵とで、同じ行を同じ値で塗ること（MUST）'
-const DC_7_CLEARS = 'モードを出たら、置いた 2 本を消すこと（MUST）'
-const DC_7_TO_NULL = '消したときは `dualCursor` を `null` へ戻すこと（MUST）'
+const FR_041_SCREEN_AND_PICTURE_ALIKE = '`GRS` は、表 T-236 の行のどれも、画面とエクスポートした絵とで等しい値で塗ること。'
+const DC_7_CLEARS = '本モードを出たとき、`GRS` は、置いた 2 本を消すこと'
+const DC_7_TO_NULL = '置いた 2 本を消したとき、`GRS` は、`dualCursor` を `null` へ戻すこと。'
 const DC_6_NOT_IN_THE_DOCUMENT = '2 本の日付は画面の値であり（`_assets/tbl-settings.md` の 表 T-206 の `S-65`）、文書に入らない'
 const T_108_IS_EVERY_COMMAND = '本表は `applyDocumentChange` が受け取る命令の全数である'
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = startupTemplate.grsJsonVersion
 const PREFERS_DARK = '(prefers-color-scheme: dark)'
 const GLOBAL = globalThis as any
 
@@ -88,7 +97,7 @@ function keyOf(id: string): KeyInput {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -107,8 +116,26 @@ const GUIDE_DEFAULT = /'([^']+)'/.exec(rowOf('T-206', 'S-66').by['既定'] ?? ''
 
 /** @purity pure */
 function perScale(id: string): Readonly<Record<string, number>> {
-  const cell = rowOf('T-202', id).by['既定'] ?? ''
+  const cell = rowOf('T-201', id).by['既定値'] ?? ''
   return Object.fromEntries([...cell.matchAll(/([SML]) = (\d+)/g)].map((found) => [found[1], Number(found[2])]))
+}
+
+// Why: the document names the step by its preset (S-70); table T-215 names the same steps S / M / L.
+const STEP_OF_PRESET: Readonly<Record<string, string>> = { small: 'S', medium: 'M', large: 'L' }
+const PRESET_OF_STEP: Readonly<Record<string, string>> = { S: 'small', M: 'medium', L: 'large' }
+
+/** @purity pure */
+function stepOf(settings: Readonly<Record<string, unknown>>): string {
+  const step = STEP_OF_PRESET[String(settings['fontSizePreset'] ?? 'medium')]
+  if (step === undefined) throw new Error(`no step of T-215 for the preset ${String(settings['fontSizePreset'])}`)
+  return step
+}
+
+/** @purity pure */
+function rulerAtScaleOne(settings: Readonly<Record<string, unknown>>): { readonly font: number; readonly height: number } {
+  const drawn = drawnSettingsOf(settings as unknown as DocumentSettings)
+  const ratio = displayRatioOf(drawn)
+  return { font: rulerFontSizePxOf(drawn) / ratio, height: rulerHeightPxOf(drawn) / ratio }
 }
 
 const SCALE_ORDER: readonly string[] = specTable('T-215').rows.map((row) => {
@@ -118,7 +145,7 @@ const SCALE_ORDER: readonly string[] = specTable('T-215').rows.map((row) => {
 })
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerInput['phase'], x: number, y: number): PointerInput => ({
   kind: 'pointer', phase, button: 'left', x, y, modifiers: NO_MODIFIERS, clickCount: 1,
@@ -251,7 +278,7 @@ function bench(document: Document = templateDocument()): Bench {
       return { ok: true, openedFile: { kind: 'writable', fileName: write.suggestedFileName } }
     },
   }
-  const loop = frameLoop({ showSvg: () => undefined } as any, document, SCREEN, { surface, language: 'ja' }, store)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as any, document, SCREEN, { surface, language: 'ja' }, store)
   drain()
   const send = (input: HumanInput): void => {
     loop.receiveInput(input)
@@ -349,7 +376,7 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
     ]) {
       expect(REQUIREMENTS, sentence).toContain(sentence)
     }
-    expect(unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-document-commands.md'), 'utf8'))).toContain(T_108_IS_EVERY_COMMAND)
+    expect(unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-document-commands.md'), 'utf8'))).toContain(T_108_IS_EVERY_COMMAND)
   })
 
   it('the rows the cases press and read are where the tables put them', () => {
@@ -364,6 +391,7 @@ describe('CR-572 -- the manuscript these cases are driven by', () => {
 })
 
 describe('CR-572 item 4 -- light and dark start from the browser (FR-039)', () => {
+  // Spec: IMPS-1205, IMPS-1206
   it.each([
     ['dark', 'dark'],
     ['light', 'light'],
@@ -396,6 +424,7 @@ describe('CR-572 item 4 -- switching light and dark touches nothing the document
     expect(JSON.stringify(built.loop.document())).toBe(document)
   })
 
+  // Spec: IMPS-1208
   it(`FR-039 「${FR_039_REMEMBERED_NOWHERE}」: nothing is written to the browser's storage`, () => {
     const built = bench()
     const before = storage.writes.length
@@ -415,6 +444,7 @@ describe('CR-572 item 4 -- switching light and dark touches nothing the document
     expect(built.loop.themePreference()).toBe(switched)
   })
 
+  // Spec: IMPS-1204, IMPS-145
   it('FR-039: the saved file does not carry it, and after a reload the browser decides again', async () => {
     browserPrefers('light')
     const built = bench()
@@ -435,13 +465,14 @@ describe('CR-572 item 5 -- monochrome stays in the file (FR-041, UN-13)', () => 
     expect(built.loop.hasUnsavedEdits()).toBe(true)
   })
 
+  // Spec: IMPS-947
   it(`FR-063 「${FR_063_SETTINGS_STAMP_MOVES}」 and 「${FR_063_SCHEDULE_STAMP_STAYS}」`, () => {
     const built = bench()
     const before = stampOf(built.loop)
     built.press('IC-100')
     const after = stampOf(built.loop)
-    expect(after['settingsUpdatedAt']).not.toBe(before['settingsUpdatedAt'])
-    expect(after['scheduleUpdatedAt']).toBe(before['scheduleUpdatedAt'])
+    expect(after['documentUpdatedAt']).not.toBe(before['documentUpdatedAt'])
+    expect(after['scheduleDataUpdatedAt']).toBe(before['scheduleDataUpdatedAt'])
   })
 
   it('UN-13: it is an undo step', () => {
@@ -451,11 +482,12 @@ describe('CR-572 item 5 -- monochrome stays in the file (FR-041, UN-13)', () => 
     expect(settingsOf(built.loop)['isThemeMonochrome']).toBe(false)
   })
 
+  // Spec: IMPS-153
   it('WY-1: a saved file reopens monochrome', async () => {
     const built = bench()
     built.press('IC-100')
     const text = await built.save()
-    expect(reopened(text).documentSettings.isThemeMonochrome).toBe(true)
+    expect(reopened(text).documentSettings?.isThemeMonochrome).toBe(true)
     expect(settingsOf(bench(reopened(text)).loop)['isThemeMonochrome']).toBe(true)
   })
 })
@@ -481,6 +513,7 @@ describe('CR-572 item 6 -- the guide cursor and the property panel width are scr
     expect(reloaded.chosen('IC-48')).toBe(false)
   })
 
+  // Spec: IMPS-1792
   it(`FR-052 「${FR_052_STARTS_AT_THE_KIND_DEFAULT}」: a dragged width is not in the saved file, and a reload on the settings face starts at S-171`, async () => {
     const built = bench()
     built.press('IC-17')
@@ -496,6 +529,7 @@ describe('CR-572 item 6 -- the guide cursor and the property panel width are scr
     expect(reloaded.drawnPanelWidth()).toBeCloseTo(S_171, 6)
   })
 
+  // Spec: IMPS-1796
   it(`FR-052 「${FR_052_WRITES_NOWHERE}」: nothing reaches the browser's storage either`, () => {
     const built = bench()
     built.press('IC-17')
@@ -545,48 +579,56 @@ describe('CR-572 item 7 -- the dual cursor dates are never in the file, and leav
 })
 
 describe('CR-572 item 8 -- the font size stays in the file and the ruler follows it (FR-039)', () => {
+  // Spec: IMPS-1209, IMPS-1210
   it(`FR-039 「${FR_039_FONT_REACHES_THE_RULER}」: IC-99 moves fontSizeStep to the next step of T-215, and S-3 / S-2 follow`, () => {
     const built = bench()
-    const from = settingsOf(built.loop)['fontSizeStep'] as string
+    const from = stepOf(settingsOf(built.loop))
     const next = SCALE_ORDER[(SCALE_ORDER.indexOf(from) + 1) % SCALE_ORDER.length] as string
     built.press('IC-99')
     const after = settingsOf(built.loop)
-    expect(after['fontSizeStep']).toBe(next)
-    expect(after['rulerFontSizePx']).toBe(perScale('S-3')[next])
-    expect(after['rulerHeightPx']).toBe(perScale('S-2')[next])
+    expect(after['fontSizePreset']).toBe(PRESET_OF_STEP[next])
+    expect(rulerAtScaleOne(after).font).toBeCloseTo(perScale('S-3')[next] ?? Number.NaN, 9)
+    expect(rulerAtScaleOne(after).height).toBeCloseTo(perScale('S-2')[next] ?? Number.NaN, 9)
   })
 
+  // Spec: IMPS-1203
   it(`FR-039 「${FR_039_FONT_IS_AN_EDIT}」: an unsaved edit, an undo step (UN-13), and in the saved file`, async () => {
     const built = bench()
-    const from = settingsOf(built.loop)['fontSizeStep']
+    const from = settingsOf(built.loop)['fontSizePreset']
     built.press('IC-99')
     expect(built.loop.hasUnsavedEdits()).toBe(true)
     const moved = { ...settingsOf(built.loop) }
     const text = await built.save()
     const written = (JSON.parse(text) as { documentSettings: Record<string, unknown> }).documentSettings
-    expect([written['fontSizeStep'], written['rulerFontSizePx'], written['rulerHeightPx']]).toEqual([moved['fontSizeStep'], moved['rulerFontSizePx'], moved['rulerHeightPx']])
+    // Why: the ruler font and height are not stored (FR-039 works them out from the preset), so the preset alone is written.
+    expect([written['fontSizePreset']]).toEqual([moved['fontSizePreset']])
     built.send(UNDO)
-    expect(settingsOf(built.loop)['fontSizeStep']).toBe(from)
+    expect(settingsOf(built.loop)['fontSizePreset']).toBe(from)
   })
 })
 
-describe('CR-572 item 9 -- the Agent API sends CM-64 and none of the four retired commands (table T-108)', () => {
+// Why: the monochrome switch is written by the edit command of the settings (CM-111, set isThemeMonochrome).
+describe('CR-572 item 9 -- the Agent API sends CM-111 and none of the four retired commands (table T-108)', () => {
   const RETIRED = ['setGuideCursorMode', 'setDualCursor', 'clearDualCursor', 'setThemePreference']
 
   const agentOf = (built: Bench) =>
     installAgentApi({ ...built.loop.agentApiSeams(), writerName: 'cr-572-tester', schemaVersion: BUILT_VERSION } as never)
 
-  it('premise: T-108 names setThemeMonochrome as CM-64 and does not name the four', () => {
+  it('premise: T-108 names editDocumentSettings as CM-111 and does not name the four', () => {
     const names = specTable('T-108').rows.map((row) => bare(row.by['確定名'] ?? ''))
-    expect(bare(rowOf('T-108', 'CM-64').by['確定名'] ?? '')).toBe('setThemeMonochrome')
+    expect(bare(rowOf('T-108', 'CM-111').by['確定名'] ?? '')).toBe('editDocumentSettings')
     expect(RETIRED.filter((name) => names.includes(name))).toEqual([])
   })
 
-  it('CM-64: an Agent can still switch monochrome, and it lands in the document', () => {
+  // Spec: IMPS-152
+  it('CM-111: an Agent can still switch monochrome, and it lands in the document', () => {
     const built = bench()
     const api = agentOf(built)
-    const outcome = api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setThemeMonochrome', isThemeMonochrome: true } as never] })
-    expect(outcome.ok).toBe(true)
+    const outcome = api.applyCommands({
+      expectedStamp: api.readStamp(),
+      commands: [{ type: 'editDocumentSettings', set: { isThemeMonochrome: true } } as never],
+    })
+    expect(outcome.isAccepted).toBe(true)
     expect(settingsOf(built.loop)['isThemeMonochrome']).toBe(true)
   })
 
@@ -596,9 +638,9 @@ describe('CR-572 item 9 -- the Agent API sends CM-64 and none of the four retire
     const document = JSON.stringify(built.loop.document())
     const outcome = api.applyCommands({
       expectedStamp: api.readStamp(),
-      commands: [{ kind, themePreference: 'dark', guideCursorMode: 'crosshair', cursorADate: '2026-03-02', cursorBDate: '2026-03-04' } as never],
+      commands: [{ type: kind, themePreference: 'dark', guideCursorMode: 'crosshair', cursorADate: '2026-03-02', cursorBDate: '2026-03-04' } as never],
     })
-    expect(outcome.ok).toBe(false)
+    expect(outcome.isAccepted).toBe(false)
     expect(JSON.stringify(built.loop.document())).toBe(document)
     expect(keysAnywhere(JSON.stringify(built.loop.document()), VIEWER_KEYS)).toEqual([])
   })

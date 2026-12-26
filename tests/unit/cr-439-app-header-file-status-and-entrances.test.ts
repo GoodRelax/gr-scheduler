@@ -1,6 +1,6 @@
 // Pins what the spec asks of the App Header the DOM surface draws (CR-439).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -39,7 +39,7 @@ if (!Object.getOwnPropertyDescriptor(FakeElement.prototype, 'parentElement')) {
 }
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 function rowOf(table: string, id: string) {
@@ -50,16 +50,16 @@ function rowOf(table: string, id: string) {
 
 const englishName = (id: string): string => bare(rowOf('T-103', id).by['確定名（英）'] ?? '')
 
-const FR_101_NAME_ABOVE = '**名前を時刻の上に置くこと（MUST）**'
-const FR_101_NEVER_SAVED = 'まだ 1 度もファイルへ書いていないときは、時刻の代わりにその旨を示すこと（MUST）'
-const FR_101_LOCAL = '画面に出す時刻は、読む人のローカル時刻とすること（MUST）'
-const FR_101_SIZE = '更新日時の字の大きさは `_assets/tbl-settings.md` の 表 T-206 の `S-210` が定める係数で決めること（MUST）'
-const FR_029_FAINT = 'その入口を押しても、いま文書にも画面にも何も変えられないときは、その入口を薄く描くこと（MUST）'
-const FR_029_S_149 = '薄さは `_assets/tbl-settings.md` の 表 T-236 の `S-149` の色で示すこと（MUST）'
-const FR_029_NOT_DISABLED = '薄く描いた入口を、宿主の意味で無効にしてはならない（MUST NOT）'
+const FR_101_NAME_ABOVE = '`GRS` は、ファイルの名前を時刻の上に置くこと'
+const FR_101_NEVER_SAVED = 'まだ 1 度もファイルへ書いていないとき、`GRS` は、時刻の代わりに、まだ書いていない旨を示すこと'
+const FR_101_LOCAL = '`GRS` は、画面に出す時刻を、読む人のローカル時刻とすること'
+const FR_101_SIZE = '`GRS` は、更新日時の字の大きさを `_assets/tbl-settings.md` の 表 T-206 の `S-210` が定める係数で決めること'
+const FR_029_FAINT = '`GRS` は、押してもいま文書にも画面にも何も変えられない入口を薄く描くこと'
+const FR_029_S_149 = '`GRS` は、入口の薄さを `_assets/tbl-settings.md` の 表 T-236 の `S-149` の色で示すこと'
+const FR_029_NOT_DISABLED = '`GRS` は、薄く描いた入口を、宿主の意味で無効にしないこと'
 const IF_9_ENTRY_OR_FORMAT = '入口と形式は別の表の行であり、一方の上にあるとき他方は `null` である'
 const IF_9_U_27 = 'ヘッダーの文書名の欄は 表 T-103 の `U-27` を名乗る'
-const FR_035 = '作成者が文書名を選んだとき、`GRS` は、その場で編集できるようにすること。'
+const FR_035 = '作成者が文書名を選んだとき、`GRS` は、文書名をその場で編集できるようにすること。'
 
 const APP_HEADER = englishName('U-31')
 const OPENED_FILE_NAME = englishName('U-58')
@@ -69,7 +69,7 @@ const DOCUMENT_TITLE = englishName('U-27')
 const S_210 = Number.parseFloat(bare(rowOf('T-206', 'S-210').by['既定'] ?? ''))
 const S_235 = Number.parseFloat(bare(rowOf('T-206', 'S-235').by['既定'] ?? ''))
 const HS_7_CHROME_FIRST =
-  '宿主の地の文字に `_assets/tbl-settings.md` の 表 T-206 の `S-235` を掛け（`FR-051`）、上段にはさらに同表の `S-449` を、下段には本要求の上の段のとおり `S-210` を掛けること（MUST）'
+  '`GRS` は、2 段の字の大きさを、宿主の地の文字に `_assets/tbl-settings.md` の 表 T-206 の `S-235` を掛け（`FR-051`）、上段にはさらに同表の `S-449` を、下段には本要求の上の段のとおり `S-210` を掛けて決めること。'
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 const S_149_LIGHT = bare(rowOf('T-236', 'S-149').by['明るいテーマ'] ?? '')
   .replace('H', String(THEME.hue))
@@ -103,7 +103,7 @@ function header(over: Partial<AppHeaderItems> = {}): AppHeaderItems {
 function viewWith(items: AppHeaderItems): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: items,
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: null,
@@ -160,6 +160,7 @@ function raise(built: Stage, node: FakeElement, type: string, extra: Record<stri
 
 const pad = (n: number): string => String(n).padStart(2, '0')
 
+// Spec: FR-101, FR-029, IF-9, FR-035
 describe('CR-439 App Header -- the clauses still stand', () => {
   it('FR-101, FR-029, IF-9 and FR-035 still say what these cases test', () => {
     for (const clause of [
@@ -182,6 +183,7 @@ describe('CR-439 App Header -- the clauses still stand', () => {
   })
 })
 
+// Spec: FR-101, S-210
 describe('FR-101 -- the opened file and when it was last written', () => {
   it('FR-101 名前を時刻の上に置くこと（MUST） -- the name comes first, in a column', () => {
     const { built } = drawn()
@@ -228,6 +230,7 @@ describe('FR-101 -- the opened file and when it was last written', () => {
   })
 })
 
+// Spec: FR-029, S-149, IF-9
 describe('FR-029 -- an entrance that can change nothing is drawn faint, not disabled', () => {
   it('FR-029 薄さは S-149 の色で示すこと -- the faint entrance is painted S-149, the live one is not', () => {
     const { built } = drawn()
@@ -255,13 +258,14 @@ describe('FR-029 -- an entrance that can change nothing is drawn faint, not disa
   })
 })
 
-describe('FR-035 / IF-9 -- the Document Title (U-27) is edited in place', () => {
-  it('the Document Title shows the title the description carries', () => {
+// Spec: FR-035, IF-9, U-27
+describe('FR-035 / IF-9 -- the Project Title (U-27) is edited in place', () => {
+  it('the Project Title shows the title the description carries', () => {
     const { built } = drawn()
     expect(oneByRole(built.root(), DOCUMENT_TITLE).textContent).toContain('Plan of the year')
   })
 
-  // WHY: the field stands only after F2 asks for it, so the case opens it the way the shell does.
+  // Why: the field stands only after F2 asks for it, so the case opens it the way the shell does.
   it('IF-9 ヘッダーの文書名の欄は U-27 を名乗る -- once opened, a field named U-27 stands and its settled value names U-27', () => {
     const built = stage({ 'App Header': 37 })
     let focusField: ((row: string) => boolean) | undefined

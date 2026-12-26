@@ -1,6 +1,6 @@
 // CR-646: the documents, the MSPDI text and the frame-loop stage the cr-646-*.test.ts files share.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import type {
@@ -11,9 +11,9 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { dayWidthPxOf, SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -24,26 +24,26 @@ import { unbroken } from '../contract/spec-table'
 
 const ROOT = process.cwd()
 
-export const REQUIREMENTS = unbroken(readFileSync(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-export const DESIGN = unbroken(readFileSync(join(ROOT, 'docs', 'spec', '05-07-design.md'), 'utf8'))
-export const ERD_DETAIL = unbroken(readFileSync(join(ROOT, 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8'))
-export const SCHEMA_TEXT = readFileSync(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')
+export const REQUIREMENTS = unbroken(readRepoFile(join(ROOT, 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+export const DESIGN = unbroken(readRepoFile(join(ROOT, 'docs', 'spec', '05-07-design.md'), 'utf8'))
+export const ERD_DETAIL = unbroken(readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8'))
+export const SCHEMA_TEXT = readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json'), 'utf8')
 export const SCHEMA = JSON.parse(SCHEMA_TEXT) as Record<string, any>
-export const ERD_TEXT = readFileSync(join(ROOT, 'docs', 'spec', '_source', 'erd.json'), 'utf8')
+export const ERD_TEXT = readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'erd.json'), 'utf8')
 export const PUBLISHED_ENTRIES = JSON.parse(
-  readFileSync(join(ROOT, 'docs', 'spec', '_source', 'published-entries.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'published-entries.json'), 'utf8'),
 ) as { rows: { id: string; members: { name?: string }[] }[] }
 export const MANIFEST = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template-manifest.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template-manifest.json'), 'utf8'),
 ) as Record<string, any>
 
-const SETTINGS = JSON.parse(readFileSync(join(ROOT, 'docs', 'spec', '_source', 'settings.json'), 'utf8')) as unknown
+const SETTINGS = JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'settings.json'), 'utf8')) as unknown
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
-// see T-209
+// Spec: T-209
 /** @purity pure */
 export function settingLiteral(id: string): string {
   const seen: unknown[] = [SETTINGS]
@@ -64,7 +64,7 @@ export const S_483 = settingLiteral('S-483')
 export const DAY_START = '00:00:00'
 export const DAY_END = '23:59:00'
 
-export const KNOWN_VERSION = String(MANIFEST['schemaVersion'] ?? TEMPLATE['schemaVersion'])
+export const KNOWN_VERSION = String(MANIFEST['grsJsonVersion'] ?? TEMPLATE['grsJsonVersion'])
 
 /** @purity pure */
 export function timeOf(text: string | null | undefined): string | null {
@@ -104,106 +104,100 @@ export function rowIdOf(index: number): string {
 }
 
 /** @purity pure */
+function withoutNulls(row: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== null))
+}
+
+/** @purity pure */
+function withoutEmpty(row: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(row).filter(([, value]) => value !== null && !(Array.isArray(value) && value.length === 0)),
+  )
+}
+
+/** @purity pure */
 export function taskRow(uid: number, part: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
+  return withoutNulls({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `T${uid}`,
     start: april(6, S_482),
     finish: april(10, S_483),
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...part,
-  }
+  })
 }
 
 /** @purity pure */
-export function visualOf(uid: number, part: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
-    taskUid: uid,
-    shapeKind: null,
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-    ...part,
-  }
+export function visualOf(isMilestone: boolean, part: Record<string, unknown> = {}): Record<string, unknown> {
+  return { ...blankTaskStyle(isMilestone), ...part }
 }
 
 export interface DocumentParts {
   readonly tasks?: readonly Record<string, unknown>[]
-  readonly visuals?: readonly Record<string, unknown>[]
-  readonly members?: readonly Record<string, unknown>[]
   readonly project?: Record<string, unknown>
+  readonly scheduleData?: Record<string, unknown>
   readonly commentBoxes?: readonly Record<string, unknown>[]
   readonly highlightBoxes?: readonly Record<string, unknown>[]
   readonly settings?: Record<string, unknown>
+}
+
+// Why: siblingIndex is the rank among the tasks of the same parent, in array order, when a row gives none.
+/** @purity pure */
+function placedTasks(tasks: readonly Record<string, unknown>[]): Record<string, unknown>[] {
+  const ranks = new Map<unknown, number>()
+  return tasks.map((one, index) => {
+    const parent = one['parentTaskUid']
+    const rank = ranks.get(parent) ?? 0
+    ranks.set(parent, rank + 1)
+    const grs = (one['grs'] ?? {}) as Record<string, unknown>
+    return {
+      siblingIndex: rank,
+      ...one,
+      grs: { style: visualOf(one['milestone'] === true), taskGroupId: rowIdOf(index), ...grs },
+    }
+  })
 }
 
 /** @purity pure */
 export function documentObject(parts: DocumentParts = {}): Record<string, any> {
   const template = structuredClone(TEMPLATE)
   const tasks = parts.tasks ?? []
-  const project: Record<string, unknown> = {
-    ...template.schedule.project,
-    uidHighWaterMark: 100,
-    statusDate: null,
-    sourceFormat: 'grs',
-    defaultStartTime: null,
-    defaultFinishTime: null,
-    ...parts.project,
-  }
-  delete project['lastSaved']
+  const { statusDate: _templateStatusDate, ...templateProject } = template.scheduleData.project
+  const project = withoutNulls({ ...templateProject, ...parts.project })
+  const scrollPosition =
+    tasks.length > 0
+      ? {
+          type: 'fixed',
+          leftEdgeDay: april(1).slice(0, 10),
+          leftEdgeDayOffsetPercent: 0,
+          topEdgeTaskGroupId: rowIdOf(0),
+          topEdgeTaskGroupOffsetPercent: 0,
+        }
+      : { type: 'automatic' }
   return {
-    schemaVersion: KNOWN_VERSION,
-    schedule: {
+    grsJsonVersion: KNOWN_VERSION,
+    documentStamp: template.documentStamp,
+    documentSettings: { ...template.documentSettings, scrollPosition, ...parts.settings },
+    scheduleData: withoutEmpty({
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      ...parts.scheduleData,
       project,
-      calendars: template.schedule.calendars,
-      tasks,
-      resources: [],
-      assignments: [],
+      calendars: template.scheduleData.calendars,
+      tasks: placedTasks(tasks),
       taskGroups: tasks.map((_one, index) => ({
         id: rowIdOf(index),
-        parentId: null,
         name: `task group ${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: parts.members ?? tasks.map((one, index) => ({ taskUid: one['uid'], taskGroupId: rowIdOf(index) })),
-      taskVisuals: parts.visuals ?? tasks.map((one) => visualOf(one['uid'] as number, one['milestone'] === true ? { shapeKind: 'milestone' } : {})),
-      commentBoxes: parts.commentBoxes ?? [],
       highlightBoxes: parts.highlightBoxes ?? [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: {
-      ...template.documentSettings,
-      scrollDate: april(1),
-      scrollTaskGroupId: tasks.length > 0 ? rowIdOf(0) : null,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
-      ...parts.settings,
-    },
-    documentStamp: template.documentStamp,
-    changeLog: [],
+      commentBoxes: parts.commentBoxes ?? [],
+    }),
   }
 }
 
@@ -214,7 +208,7 @@ export function asDocument(parts: DocumentParts = {}): Document {
 
 /** @purity pure */
 export function taskOf(document: Document, uid: number): Task {
-  const found = document.schedule.tasks.find((one) => one.uid === uid)
+  const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -287,7 +281,7 @@ export function restoreAnimationFrames(): void {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = REAL_RAF
 }
 
-export const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+export const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 /** @purity pure */
 export function pointer(phase: PointerPhase, x: number, y: number): PointerInput {
@@ -304,7 +298,7 @@ export interface Stage {
   lastView(): ScreenView | null
 }
 
-// WHY: the day width the cr-430 bench draws at, so 70 days of April and May are on the screen.
+// Why: the day width the cr-430 bench draws at, so 70 days of April and May are on the screen.
 const PX_PER_DAY = 20
 
 /** @purity non-pure */
@@ -334,10 +328,10 @@ export function stage(document: Document, emptyDocument?: Document): Stage {
   const drawn = structuredClone(document) as any
   drawn.documentSettings = {
     ...drawn.documentSettings,
-    zoomX: PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x,
+    dayWidthPx: (PX_PER_DAY / SETTINGS_CONSTANTS.pxPerDayAt1x) * dayWidthPxOf({}),
   }
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     drawn as Document,
     SCREEN,
     wiring,

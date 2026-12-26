@@ -1,30 +1,34 @@
 // CR-832 on the shipped build: opening the full license text stretches the help's bottom edge to the bottom of the Schedule Canvas.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant is cut from the manuscript as it stands; the cases below are driven by them.
+// Why: each constant is cut from the manuscript as it stands; the cases below are driven by them.
 const FR_069_STRETCH =
-  '⭐ 全文と帰属表示を開いたら、表 T-335 の `WB-1` のヘルプの窓の下の縁を、同表の `WB-3` の範囲の下端まで伸ばすこと（MUST）'
+  '作成者がヘルプで全文と帰属表示を開いたとき、`GRS` は、表 T-335 の `WB-1` のヘルプの窓の下の縁を、同表の `WB-3` の範囲の下端まで伸ばすこと'
 const FR_069_SCROLLS_INSIDE = '全文は窓の本文の中でスクロールして読み、スクロールバーは窓の右側に出る'
-const FR_069_FOLD_BACK = '⭐ もう一度押してたたんだら、窓を開く前の大きさに戻すこと（MUST）'
-const FR_069_ONLY_THE_DRAWN_BOX = '伸ばすのは描く箱だけであり、`WB-8`・`WB-9` が決める位置と大きさは変えない'
-const FR_069_MOVE_KEEPS_BOTTOM = '⚠️ 開いているあいだに `WB-8` で動かしても、下の縁は範囲の下端に留まる'
+const FR_069_FOLD_BACK = '作成者が全文と帰属表示を開く入口をもう一度押してたたんだとき、`GRS` は、ヘルプの窓を開く前の大きさに戻すこと。'
+// Spec: IMPS-1093
+const FR_069_ONLY_THE_DRAWN_BOX = '全文と帰属表示を開いて窓の下の縁を伸ばすとき、`GRS` は、`WB-8`・`WB-9` が決める窓の位置と大きさを変えないこと。'
+const FR_069_MOVE_KEEPS_BOTTOM = '全文と帰属表示を開いている間、作成者が `WB-8` で窓を動かしたとき、`GRS` は、窓の下の縁を範囲の下端に留めること。'
 const FR_069_NOT_WB_2 = '⚠️ `WB-2` は本文を描かないので伸ばさず、`WB-3` は既に範囲いっぱいである'
-const FR_069_NOT_SAVED = '⚠️ 開いているかどうかは窓の状態と同じく保存せず、ヘルプを閉じたら捨てる（`WB-6`）'
-const FR_069_FOLDED_AT_OPEN = '⛔ 全文と帰属表示を、ヘルプを開いたときに開いた形で出してはならない（MUST NOT）'
-const FR_069_ENTRANCE_WORD = '折りたたんだ全文を開く入口の語は、`FR-038` の辞書が持つこと（MUST）'
+// Spec: IMPS-1094
+const FR_069_NOT_SAVED = '`GRS` は、全文と帰属表示を開いているかどうかを、窓の状態と同じく保存しないこと。作成者がヘルプを閉じたとき、`GRS` は、全文と帰属表示を開いているかどうかを捨てること（`WB-6`）。'
+const FR_069_FOLDED_AT_OPEN = '人がヘルプを開いたとき、`GRS` は、全文と帰属表示をたたんだ形で出すこと。'
+// Spec: IMPS-1088
+const FR_069_ENTRANCE_WORD = '`GRS` は、ライセンスの名の行の語と、折りたたんだ全文を開く入口の語を、`FR-038` の辞書に持つこと。'
 const WB_2_PLACE = '最小化する前の箱の下の縁に、右の端をそろえて置く'
 const WB_3_RANGE = '`App Header` の下の縁からウィンドウの下の端まで'
-const FR_036_ONE_SCREEN_AT_WB_1 = '開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を 1 画面に収め'
-const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '⭐ 押下は、その点で最も手前に描かれた UI パーツが受けること（MUST）'
+const FR_036_ONE_SCREEN_AT_WB_1 = '開いたときの大きさ（表 T-335 の `WB-1`）で全部の塊とライセンスの行（`FR-069`）を、縦にも横にもスクロールを要さずに 1 画面に収め'
+const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '`GRS` は、押下を、押下の点で最も手前に描いた UI パーツに受けさせること'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const T_103 = specTable('T-103')
@@ -41,25 +45,25 @@ const CLOSE = iconOf('IC-52')
 
 type Language = 'ja' | 'en'
 type Words = Readonly<Record<Language, string>>
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly helpLegal: readonly { readonly part: string; readonly text: Words }[]
 }
-// see FR-069, FR-038
+// Spec: FR-069, FR-038
 const FULL_TEXT_WORD: Words = (() => {
   const found = WORDS.helpLegal.find((one) => one.part === 'fullText')
   if (found === undefined) throw new Error('the dictionary holds no helpLegal word for fullText')
   return found.text
 })()
 
-// WHY: a viewport tall enough that the default help ends well above the bottom; MC-6 is the reference environment.
+// Why: a viewport tall enough that the default help ends well above the bottom; MC-6 is the reference environment.
 const SCREENS: readonly (readonly [string, { width: number; height: number }])[] = [
   ['1600 x 1000', { width: 1600, height: 1000 }],
   ['MC-6', screenOf(rowOf(specTable('T-025'), 'MC-6'))],
 ]
 
-// WHY: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
+// Why: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
 const EDGE = 1.5
-// WHY: the default box (S-201 of the area, centred) ends about 24 px above the bottom at both screens; a stretch must be seen past this.
+// Why: the default box (S-201 of the area, centred) ends about 24 px above the bottom at both screens; a stretch must be seen past this.
 const ROOM = 10
 
 interface Box {
@@ -110,7 +114,7 @@ async function openApp(size: { width: number; height: number }): Promise<{ page:
   }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function boxOf(page: Page, selector: string): Promise<Box | null> {
   return page.evaluate((wanted: string) => {
     const found = document.querySelector(wanted)
@@ -121,15 +125,15 @@ async function boxOf(page: Page, selector: string): Promise<Box | null> {
   }, selector)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function helpBox(page: Page): Promise<Box> {
   const box = await boxOf(page, HELP)
   if (box === null) throw new Error(`${HELP} is not on the screen`)
   return box
 }
 
-// see WB-3, U-32
-/** @purity semi-pure-b */
+// Spec: WB-3, U-32
+/** @purity semi-pure-mutable */
 async function rangeBox(page: Page): Promise<Box> {
   const header = await boxOf(page, HEADER)
   if (header === null) throw new Error(`${HEADER} is not on the screen`)
@@ -137,8 +141,8 @@ async function rangeBox(page: Page): Promise<Box> {
   return { left: 0, top: header.bottom, right: inner.width, bottom: inner.height }
 }
 
-// see T-337
-/** @purity semi-pure-b */
+// Spec: T-337
+/** @purity semi-pure-mutable */
 async function frontPointOf(page: Page, selector: string): Promise<Point | null> {
   return page.evaluate((wanted: string) => {
     const one = document.querySelector(wanted)
@@ -164,21 +168,36 @@ async function press(page: Page, selector: string): Promise<void> {
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
-  await page.waitForTimeout(300)
+  await nextPaint(page)
+}
+
+// Why: the help's box is read once two readings a frame apart agree, so a box still moving is not measured.
+/** @purity non-pure */
+async function helpBoxSettled(page: Page): Promise<void> {
+  let last = ''
+  await expect
+    .poll(async () => {
+      await nextPaint(page)
+      const now = JSON.stringify(await boxOf(page, HELP))
+      const same = now === last
+      last = now
+      return same
+    })
+    .toBe(true)
 }
 
 /** @purity non-pure */
 async function openHelp(page: Page): Promise<Box> {
   await press(page, `${HEADER} [data-icon="${OPEN_HELP}"]`)
   await expect.poll(async () => (await boxOf(page, HELP)) !== null, { message: `${OPEN_HELP} opens ${HELP}` }).toBe(true)
-  await page.waitForTimeout(300)
+  await helpBoxSettled(page)
   return helpBox(page)
 }
 
 const SUMMARY = `${HELP} details > summary`
 
-// see FR-069
-/** @purity semi-pure-b */
+// Spec: FR-069
+/** @purity semi-pure-mutable */
 async function readLegal(page: Page): Promise<{ language: string; summaryText: string; isOpen: boolean } | null> {
   return page.evaluate((help: string) => {
     const modal = document.querySelector(help)
@@ -189,19 +208,19 @@ async function readLegal(page: Page): Promise<{ language: string; summaryText: s
   }, HELP)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function isFullTextOpen(page: Page): Promise<boolean> {
   return (await readLegal(page))?.isOpen ?? false
 }
 
-// see FR-069
-/** @purity semi-pure-b */
+// Spec: FR-069
+/** @purity semi-pure-mutable */
 async function readBodyScroll(page: Page): Promise<BodyScroll> {
   const read = await page.evaluate((help: string) => {
     const modal = document.querySelector(help)
     const details = modal?.querySelector('details')
     if (modal === null || modal === undefined || details === null || details === undefined) return null
-    // WHY: the body is the nearest box around the full text, inside the help, that clips its content.
+    // Why: the body is the nearest box around the full text, inside the help, that clips its content.
     let body: Element | null = details.parentElement
     while (body !== null && body !== modal) {
       const style = getComputedStyle(body)
@@ -215,8 +234,8 @@ async function readBodyScroll(page: Page): Promise<BodyScroll> {
   return read
 }
 
-// see GR-24
-/** @purity semi-pure-b */
+// Spec: GR-24
+/** @purity semi-pure-mutable */
 async function titleBandPoint(page: Page): Promise<Point> {
   const at = await page.evaluate(
     (asked: { help: string; close: string }) => {
@@ -243,21 +262,21 @@ async function dragBy(page: Page, from: Point, by: Point): Promise<void> {
   await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: 4 })
   await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 4 })
   await page.mouse.up()
-  await page.waitForTimeout(300)
+  await helpBoxSettled(page)
 }
 
 /** @purity non-pure */
 async function openFullText(page: Page): Promise<void> {
   await press(page, SUMMARY)
   await expect.poll(() => isFullTextOpen(page), { message: `pressing ${FULL_TEXT_WORD.ja} opens the full text` }).toBe(true)
-  await page.waitForTimeout(300)
+  await helpBoxSettled(page)
 }
 
 /** @purity non-pure */
 async function foldFullText(page: Page): Promise<void> {
   await press(page, SUMMARY)
   await expect.poll(() => isFullTextOpen(page), { message: `pressing ${FULL_TEXT_WORD.ja} again folds the full text` }).toBe(false)
-  await page.waitForTimeout(300)
+  await helpBoxSettled(page)
 }
 
 const expectStretched = (box: Box, before: Box, range: Box, what: string): void => {
@@ -297,6 +316,7 @@ test.describe('CR-832 the manuscript these cases are driven by', () => {
 
 for (const [screenName, size] of SCREENS) {
   test.describe(`CR-832 FR-069 at ${screenName} -- the full text stretches the help down`, () => {
+    // Spec: IMPS-1091, IMPS-1092
     test(`FR-069 (MUST): ${FR_069_STRETCH}; ${FR_069_SCROLLS_INSIDE}; ${FR_069_FOLD_BACK}`, async () => {
       test.setTimeout(180_000)
       const app = await openApp(size)
@@ -312,12 +332,12 @@ for (const [screenName, size] of SCREENS) {
         const folded = await readBodyScroll(page)
         expect(folded.scrollHeight, `${FR_036_ONE_SCREEN_AT_WB_1}: folded, the body does not scroll`).toBeLessThanOrEqual(folded.clientHeight)
 
-        // STEP: (1) press the full-text entrance with the mouse; the bottom reaches the range bottom
+        // Step: (1) press the full-text entrance with the mouse; the bottom reaches the range bottom
         await openFullText(page)
         const stretched = await helpBox(page)
         expectStretched(stretched, opened, range, 'opened')
 
-        // STEP: (2) the body scrolls vertically and nothing scrolls sideways
+        // Step: (2) the body scrolls vertically and nothing scrolls sideways
         const body = await readBodyScroll(page)
         expect(body.scrollHeight, `${FR_069_SCROLLS_INSIDE}: vertical scroll`).toBeGreaterThan(body.clientHeight)
         expect(body.scrollWidth, `${FR_069_SCROLLS_INSIDE}: no horizontal scroll`).toBeLessThanOrEqual(body.clientWidth)
@@ -327,7 +347,7 @@ for (const [screenName, size] of SCREENS) {
         }))
         expect(page_.scrollWidth, 'the page does not scroll sideways').toBeLessThanOrEqual(page_.clientWidth)
 
-        // STEP: (3) press again; the window returns to the box it had before
+        // Step: (3) press again; the window returns to the box it had before
         await foldFullText(page)
         expectSameBox(await helpBox(page), opened, FR_069_FOLD_BACK)
       } finally {
@@ -363,7 +383,7 @@ for (const [screenName, size] of SCREENS) {
         const language = (await readLegal(page))?.language ?? ''
         await press(page, `${HELP} [data-icon="${HELP_LANGUAGE}"]`)
         await expect.poll(async () => (await readLegal(page))?.language ?? '', { message: `${HELP_LANGUAGE} switches the help language` }).not.toBe(language)
-        await page.waitForTimeout(300)
+        await helpBoxSettled(page)
         const after = await readLegal(page)
         if (after === null) throw new Error(`${HELP} lost its full text after ${HELP_LANGUAGE}`)
         expect(after.summaryText, `${FR_069_ENTRANCE_WORD} (${after.language})`).toBe(FULL_TEXT_WORD[after.language as Language])

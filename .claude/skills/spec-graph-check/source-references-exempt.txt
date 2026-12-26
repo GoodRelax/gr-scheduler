@@ -4,5 +4,8 @@
 docs/spec/_source/property-items.json | Task.assignee | PR-16: not a Task column -- the assignee is an Assignment row, its name derived (the item's note says so)
 docs/spec/_source/property-items.json | Task.predecessors | PR-37: read-only, not a document column -- the dependencies whose successor is this Task, one line each
 docs/spec/_source/property-items.json | Task.successors | PR-38: read-only, not a document column -- the dependencies whose predecessor is this Task, one line each
-docs/spec/_source/property-items.json | Dependency.successorUid | PR-44: read-only, not a document column -- the task that nests the dependency (ET-3)
-docs/spec/_source/property-items.schema.json | X-23 | CR-710's own item list ("CR-710 X-23"), not a row of the specification's X table
+docs/spec/_source/property-items.json | PredecessorLink.successorUid | PR-44: read-only, not a document column -- the task that nests the dependency (ET-3)
+docs/development-rules/manuscript-schemas/property-items.schema.json | X-23 | CR-710's own item list ("CR-710 X-23"), not a row of the specification's X table
+docs/spec/_source/grs-json-changes.json | ScheduleDocument.schemaVersionUtc | CR-905 (JDG-4699, JDG-4705): a refused row names the root key an older document carries; 1.0.0 renamed the key to grsJsonVersion, and the append-only ledger keeps the old name
+docs/spec/_source/grs-json-changes.json | ScheduleDocument.buildVersionUtc | CR-905 (JDG-4699, JDG-4705): a refused row names the root key an older document carries; 1.0.0 renamed the key to writerBuiltAt, and the append-only ledger keeps the old name
+docs/spec/_source/grs-json-changes.json | Project.xmlns | CR-915 (EX-19): a converted row names the key an older document carries in Project.grs.passthrough; GRS reads it as #xmlns by EX-19, and #xmlns is a GRS-held key of table T-748, not a column of table T-058

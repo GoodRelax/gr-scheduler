@@ -19,6 +19,7 @@ import { screenEventFromInput } from '../../src/adapter/input-command-translator
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { drawnSettingsOf, rulerFontSizePxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { snapMinutesOf, xFromDay } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -27,10 +28,10 @@ import { advanceScreenSession, emptyScreenSession, type ScreenValues } from '../
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import { bare, specTable } from './spec-table'
 
-// WHY: the TC-6 clause is copied verbatim, so that the check that counts held MUST clauses finds it in this file's bytes.
+// Why: the TC-6 clause is copied verbatim, so that the check that counts held MUST clauses finds it in this file's bytes.
 const TC_6_THE_DRAWN_SPAN_IS_READ_AS_SNAPPED_INSTANTS =
   '⭐ 引いた期間は、押した点を開始、離した点を終了とし（左へ引けば入れ替える）、`FR-103` の 表 T-378 の単位で寄せた瞬間として読むこと（MUST）'
-const TC_10_THE_MILESTONE_AT_THE_SNAPPED_PRESS = '寄せの単位が日より細かいとき（表 T-378 の `SG-2`）は、押した点をその単位で寄せた瞬間に置く'
+const TC_10_THE_MILESTONE_AT_THE_SNAPPED_PRESS = '寄せの単位が日より細かいとき（表 T-378 の `SG-2`）、`GRS` は、押した点を寄せの単位で寄せた瞬間にマイルストーンを置くこと。'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -38,11 +39,11 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-// WHY: the column headings of the spec tables are Japanese; they are written as escapes to keep the logic ASCII.
+// Why: the column headings of the spec tables are Japanese; they are written as escapes to keep the logic ASCII.
 const HEADING_DEFAULT_VALUE = '既定値'
 const HEADING_DEFAULT = '既定'
 const HEADING_VALUE = '値'
-const HEADING_ARM = '構え'
+const HEADING_ARM = '構えている図形'
 const HEADING_WHAT = '何の入口か'
 const HEADING_SURFACE = '面'
 
@@ -52,14 +53,13 @@ const numberOf = (table: string, id: string, heading: string): number => {
   return Number(numbers[0])
 }
 
-// WHY: S-482 / S-483 hold the default start / finish times of T-350, written hh:mm:ss.
+// Why: S-482 / S-483 hold the default start / finish times of T-350, written hh:mm:ss.
 const timeOf = (table: string, id: string): string => {
   const found = /\d{2}:\d{2}:\d{2}/.exec(bare(rowOf(table, id).by[HEADING_VALUE] ?? ''))
   if (found === null) throw new Error(`${id} of table ${table} holds no time`)
   return found[0]
 }
 
-const S_1 = numberOf('T-201', 'S-1', HEADING_DEFAULT_VALUE)
 const S_8 = numberOf('T-201', 'S-8', HEADING_DEFAULT_VALUE)
 const S_577 = numberOf('T-205', 'S-577', HEADING_DEFAULT)
 const S_578 = numberOf('T-205', 'S-578', HEADING_DEFAULT)
@@ -67,8 +67,8 @@ const S_208 = numberOf('T-206', 'S-208', HEADING_DEFAULT)
 const DEFAULT_START_TIME = timeOf('T-209', 'S-482')
 const DEFAULT_FINISH_TIME = timeOf('T-209', 'S-483')
 
-// see T-109, T-023b
-// WHY: the entrance that arms one shape row is read from the table, never named here.
+// Spec: T-109, T-023b
+// Why: the entrance that arms one shape row is read from the table, never named here.
 interface Entrance {
   readonly row: string
   readonly surface: string
@@ -88,8 +88,8 @@ function entranceArming(arm: string, shapeRow: string | null): Entrance {
 const RECTANGLE = entranceArming('AR-2', 'SH-1')
 const MILESTONE = entranceArming('AR-3', null)
 
-const shapeSpelling = (rowId: string): string =>
-  bare(rowOf('T-012', rowId).by[HEADING_VALUE] ?? '').replace(/'/g, '')
+const shapeSpelling = (specTableRowId: string): string =>
+  bare(rowOf('T-012', specTableRowId).by[HEADING_VALUE] ?? '').replace(/'/g, '')
 
 const TASK_GROUP_A = '78300000-0000-4000-8000-00000000000a'
 const TASK_GROUP_B = '78300000-0000-4000-8000-00000000000b'
@@ -98,72 +98,70 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+const DEFAULTS: Record<string, unknown> = (() => {
+  const out: Record<string, any> = {}
+  for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const parts = key.split('.')
+    let at = out
+    for (const part of parts.slice(0, -1)) at = at[part] ??= {}
+    at[parts[parts.length - 1]!] = structuredClone(value)
+  }
+  return out
+})()
 
-// WHY: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels.
-const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
+const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(DEFAULTS as DocumentSettings))
+
+const dayWidthFor = (judged: number): number => (judged * RULER_FONT) / S_8
 
 interface Scene {
   readonly isTimeOfDayVisible: boolean
-  readonly zoomX: number
+  readonly dayWidthPx: number
 }
 
 function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const data = template['scheduleData'] as Record<string, unknown>
+  const settings = template['documentSettings'] as Record<string, unknown>
+  const { statusDate: _statusDate, ...project } = data['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: {
-        ...(schedule['project'] as Record<string, unknown>),
-        startDate: '2026-10-12T08:00:00',
-        statusDate: null,
-        uidHighWaterMark: 100,
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...settings,
+      isTimeOfDayVisible: scene.isTimeOfDayVisible,
+      dayWidthPx: scene.dayWidthPx,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-10-14',
+        leftEdgeDayOffsetPercent: 25,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
       },
-      calendars: schedule['calendars'],
-      tasks: [],
-      resources: [],
-      assignments: [],
+    },
+    scheduleData: {
+      scheduleDataTimeZone: data['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: { ...project, startDate: '2026-10-12T08:00:00' },
+      calendars: data['calendars'],
       taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
         id,
-        parentId: null,
         name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      isTimeOfDayVisible: scene.isTimeOfDayVisible,
-      zoomX: scene.zoomX,
-      scrollDate: '2026-10-14',
-      scrollDateFraction: 0.25,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
-// WHY: SG-2 on the hour tier -- judged between S-577 and S-578.
-const HOUR_TIER: Scene = { isTimeOfDayVisible: true, zoomX: zoomXFor((S_577 + S_578) / 2) }
-// WHY: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling by staying near S-578.
-const HALF_HOUR_TIER: Scene = { isTimeOfDayVisible: true, zoomX: zoomXFor(S_578 * 1.3) }
-// WHY: SG-1 by hiding the time of day.
-const TIME_HIDDEN: Scene = { isTimeOfDayVisible: false, zoomX: HOUR_TIER.zoomX }
-// WHY: SG-1 by a scale under the hour tier while the time of day is shown.
-const BELOW_HOUR_TIER: Scene = { isTimeOfDayVisible: true, zoomX: zoomXFor(S_577 * 0.5) }
+// Why: SG-2 on the hour tier -- judged between S-577 and S-578.
+const HOUR_TIER: Scene = { isTimeOfDayVisible: true, dayWidthPx: dayWidthFor((S_577 + S_578) / 2) }
+// Why: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling by staying near S-578.
+const HALF_HOUR_TIER: Scene = { isTimeOfDayVisible: true, dayWidthPx: dayWidthFor(S_578 * 1.3) }
+// Why: SG-1 by hiding the time of day.
+const TIME_HIDDEN: Scene = { isTimeOfDayVisible: false, dayWidthPx: HOUR_TIER.dayWidthPx }
+// Why: SG-1 by a scale under the hour tier while the time of day is shown.
+const BELOW_HOUR_TIER: Scene = { isTimeOfDayVisible: true, dayWidthPx: dayWidthFor(S_577 * 0.5) }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 
@@ -184,16 +182,16 @@ function loopOf(scene: Scene): FrameLoop {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
   for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
     for (const callback of waiting.splice(0, waiting.length)) callback(turn)
   }
   return loop
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const PLAIN: Partial<InputModifiers> = {}
-const ALT: Partial<InputModifiers> = { alt: true }
+const ALT: Partial<InputModifiers> = { isAltPressed: true }
 
 const pointer = (phase: PointerPhase, at: { x: number; y: number }, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
   kind: 'pointer',
@@ -243,7 +241,7 @@ function contextOf(loop: FrameLoop, screen: ScreenValues): InputContext {
   } as unknown as InputContext
 }
 
-// WHY: the palette entrance is pressed as the shell presses it, so the arm stands as it would for a person.
+// Why: the palette entrance is pressed as the shell presses it, so the arm stands as it would for a person.
 function armedBy(loop: FrameLoop, entrance: Entrance): ScreenValues {
   const at = { x: 40, y: 200 }
   const down = pointer('down', at)
@@ -262,7 +260,7 @@ function armedBy(loop: FrameLoop, entrance: Entrance): ScreenValues {
 const MINUTES_PER_DAY = 1440
 const DAY = { year: 2026, month: 10, day: 14 }
 
-// WHY: an x for a wall-clock minute of 2026-10-14, read off the exported day-to-x map so no pixel is held here.
+// Why: an x for a wall-clock minute of 2026-10-14, read off the exported day-to-x map so no pixel is held here.
 const xAt = (loop: FrameLoop, minuteOfDay: number): number => {
   const values = loop.current()
   if (values === null) throw new Error('the loop has run no frame')
@@ -278,7 +276,8 @@ const groupBY = (loop: FrameLoop): number => {
 }
 
 interface Created {
-  readonly shapeKind: string
+  readonly taskShape?: string
+  readonly milestoneShape?: string
   readonly start: string
   readonly finish: string
   readonly taskGroupId: string
@@ -286,7 +285,7 @@ interface Created {
 
 function creations(action: InputAction | null): readonly Created[] {
   if (action === null || action.kind !== 'changeDocument') return []
-  return action.writes.flat().filter((one) => (one as { kind: string }).kind === 'createTask') as unknown as readonly Created[]
+  return action.writes.flat().filter((one) => one.type === 'createTask') as unknown as readonly Created[]
 }
 
 interface Drag {
@@ -300,7 +299,7 @@ interface Drag {
   readonly released?: Partial<InputModifiers>
 }
 
-// WHY: the release is read through the translator against the press it got, the way the shell runs both.
+// Why: the release is read through the translator against the press it got, the way the shell runs both.
 function createdByDrag(drag: Drag): readonly Created[] {
   const loop = loopOf(drag.scene)
   const armed = armedBy(loop, drag.entrance)
@@ -330,7 +329,7 @@ const spanOf = (made: readonly Created[]): { start: string; finish: string } => 
 }
 
 const settingsOf = (scene: Scene): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, zoomX: scene.zoomX }) as unknown as DocumentSettings
+  ({ ...DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, dayWidthPx: scene.dayWidthPx }) as unknown as DocumentSettings
 
 describe('premise: the scenes sit on the T-378 rows they are named after', () => {
   it.each([
@@ -345,9 +344,9 @@ describe('premise: the scenes sit on the T-378 rows they are named after', () =>
 
   it('the bar shape and the milestone are armed by an entrance the spec names', () => {
     expect(RECTANGLE.surface).toBe('Command Palette')
-    // WHY: wave 2 of CR-767 (JDG-2364) holds the arm as a child of the composite `armed`.
-    expect(armedBy(loopOf(HOUR_TIER), RECTANGLE).armModeState).toMatchObject({ kind: 'armed', child: { kind: 'taskShapeArmed' } })
-    expect(armedBy(loopOf(HOUR_TIER), MILESTONE).armModeState).toMatchObject({ kind: 'armed', child: { kind: 'milestoneShapeArmed' } })
+    // Why: wave 2 of CR-767 (JDG-2364) holds the arm as a child of the composite `armed`.
+    expect(armedBy(loopOf(HOUR_TIER), RECTANGLE).currentArmModeState).toMatchObject({ kind: 'armed', child: { kind: 'taskShapeArmed' } })
+    expect(armedBy(loopOf(HOUR_TIER), MILESTONE).currentArmModeState).toMatchObject({ kind: 'armed', child: { kind: 'milestoneShapeArmed' } })
   })
 })
 
@@ -358,7 +357,7 @@ describe(`FR-001 / T-239 TC-6 -- ${TC_6_THE_DRAWN_SPAN_IS_READ_AS_SNAPPED_INSTAN
     it('a drag from about 9:10 to about 11:40 creates 09:15 to 11:45', () => {
       const made = createdByDrag(bar({ scene: HOUR_TIER, pressMinute: at(9, 10), releaseMinute: at(11, 40) }))
       expect(spanOf(made)).toEqual({ start: '2026-10-14T09:15:00', finish: '2026-10-14T11:45:00' })
-      expect(theOne(made).shapeKind).toBe(shapeSpelling('SH-1'))
+      expect(theOne(made).taskShape).toBe(shapeSpelling('SH-1'))
       expect(theOne(made).taskGroupId, 'the task group pressed in').toBe(TASK_GROUP_B)
     })
   })
@@ -370,7 +369,7 @@ describe(`FR-001 / T-239 TC-6 -- ${TC_6_THE_DRAWN_SPAN_IS_READ_AS_SNAPPED_INSTAN
     })
   })
 
-  // WHY: CR-850 retired SG-4 and the TC-6 words that Alt is read at release; these cases press the opposite -- Alt selects no unit.
+  // Why: CR-850 retired SG-4 and the TC-6 words that Alt is read at release; these cases press the opposite -- Alt selects no unit.
   describe('(c) Alt selects no unit (SG-4 retired)', () => {
     it('pressed without Alt and released with Alt creates the same 09:15 to 11:45', () => {
       const made = createdByDrag(bar({ scene: HOUR_TIER, pressMinute: at(9, 10), releaseMinute: at(11, 40), released: ALT }))
@@ -403,8 +402,8 @@ describe(`FR-001 / T-239 TC-6 -- ${TC_6_THE_DRAWN_SPAN_IS_READ_AS_SNAPPED_INSTAN
   })
 
   describe('(e) two ends that snap to the same instant span one unit in the pulled direction', () => {
-    // WHY: 9:08 and 9:22 both snap to 9:15 in the 15-minute unit (7 minutes off it, 8 off 9:00 and 9:30).
-    // WHY: two ends inside one quarter hour are under S-208 apart at the HOUR_TIER zoom (a click, not a drag),
+    // Why: 9:08 and 9:22 both snap to 9:15 in the 15-minute unit (7 minutes off it, 8 off 9:00 and 9:30).
+    // Why: two ends inside one quarter hour are under S-208 apart at the HOUR_TIER zoom (a click, not a drag),
     // so this SG-2 case is pressed at the half-hour grid tier, which CR-850 put on the same SG-2 unit.
     it('half-hour grid tier, rightward: start to start plus 15 minutes', () => {
       const made = createdByDrag(bar({ scene: HALF_HOUR_TIER, pressMinute: at(9, 8), releaseMinute: at(9, 22) }))
@@ -425,6 +424,7 @@ describe(`FR-001 / T-239 TC-6 -- ${TC_6_THE_DRAWN_SPAN_IS_READ_AS_SNAPPED_INSTAN
   })
 
   describe('(f) a day unit keeps the day reading with the T-350 default times', () => {
+    // Spec: IMPS-946
     it('time hidden: the pressed day starts at the default start, the released day ends at the default finish', () => {
       const made = createdByDrag(bar({ scene: TIME_HIDDEN, pressMinute: at(12, 0), releaseMinute: at(12, 0), releaseDay: 2 }))
       expect(spanOf(made)).toEqual({ start: `2026-10-14T${DEFAULT_START_TIME}`, finish: `2026-10-16T${DEFAULT_FINISH_TIME}` })
@@ -451,7 +451,7 @@ describe('FR-001 / T-239 TC-10 -- a milestone at a finer unit is placed at the s
     expect(rowOf('T-239', 'TC-10').cells.join(' | ').replace(/<br\s*\/?>/g, '')).toContain(TC_10_THE_MILESTONE_AT_THE_SNAPPED_PRESS)
   })
 
-  // WHY: pressed at 9:40 (hour tier) and 9:20 (half-hour grid tier): the nearest quarter hours are 9:45 and 9:15.
+  // Why: pressed at 9:40 (hour tier) and 9:20 (half-hour grid tier): the nearest quarter hours are 9:45 and 9:15.
   it.each([
     ['hour tier (SG-2)', HOUR_TIER, '2026-10-14T09:45:00'],
     ['half-hour grid tier (SG-2)', HALF_HOUR_TIER, '2026-10-14T09:15:00'],

@@ -1,6 +1,7 @@
 // DFC-1780: `Untitled` (FR-035 tab heading, OP-16 step 3) is spelled in one place in src/, published by ScreenRenderer (T-064 PI-37), and read by both.
 
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { readdirSync, statSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,13 +17,14 @@ import {
 } from './cr-610-file-flow-stage'
 import { specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each clause is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
-const FR_035_UNTITLED = '`title` が `null` のときは、タブの見出しを `Untitled` とすること（MUST）'
-const FR_035_NOT_TRANSLATED = '⚠️ **画面の言語で切り替えない**'
+// Why: each clause is cut from the manuscript as check 39 reads it, so the cases cannot drift from the words they test.
+const FR_035_UNTITLED = '`title` が `null` の間、`GRS` は、タブの見出しを `Untitled` にすること。'
+const FR_035_NOT_TRANSLATED = '`GRS` は、`IMPS-313` の見出しを、画面の言語で切り替えないこと。'
 const PI_37_ONE_PLACE = '公開したのは、綴りを `src/` の 2 か所に置かないためである'
 
+// Spec: FR-035, T-064, PI-37
 describe('DFC-1780 the manuscript these cases are driven by', () => {
   it('FR-035 still gives the tab heading Untitled and keeps it out of the screen language', () => {
     expect(REQUIREMENTS).toContain(FR_035_UNTITLED)
@@ -41,12 +43,13 @@ describe('DFC-1780 the manuscript these cases are driven by', () => {
 
 const WORD = 'Untitled'
 
+// Spec: PI-37, FR-035
 describe('R2.21 / PI-37 (MUST): ScreenRenderer publishes the word, and src/ spells it in one place (DFC-1780)', () => {
   it('the ScreenRenderer entry publishes UNTITLED_DOCUMENT_TITLE as the FR-035 word', () => {
     expect((screenRenderer as unknown as Record<string, unknown>)['UNTITLED_DOCUMENT_TITLE']).toBe(WORD)
   })
 
-  // WHY: the ledger counts the spelling as a quoted literal in src/ (two quotes, not a comment or a doc word).
+  // Why: the ledger counts the spelling as a quoted literal in src/ (two quotes, not a comment or a doc word).
   it('the quoted spelling appears once under src/', () => {
     const found: string[] = []
     const walk = (folder: string): void => {
@@ -54,7 +57,7 @@ describe('R2.21 / PI-37 (MUST): ScreenRenderer publishes the word, and src/ spel
         const path = join(folder, name)
         if (statSync(path).isDirectory()) walk(path)
         else if (/\.tsx?$/.test(name)) {
-          for (const [at, line] of readFileSync(path, 'utf8').split('\n').entries()) {
+          for (const [at, line] of readRepoFile(path, 'utf8').split('\n').entries()) {
             if (/^\s*\/\//.test(line)) continue
             if (/(['"`])Untitled\1/.test(line)) found.push(`${path}:${at + 1}`)
           }
@@ -62,16 +65,19 @@ describe('R2.21 / PI-37 (MUST): ScreenRenderer publishes the word, and src/ spel
       }
     }
     walk(join(process.cwd(), 'src'))
-    expect(found, 'one spelling, so the tab heading and the Open Chooser cannot drift apart').toHaveLength(1)
+    expect(found, 'one spelling, so the tab heading and the Open As Dialog cannot drift apart').toHaveLength(1)
   })
 })
 
-describe('OP-16 step 3 (MUST): the Open Chooser shows Untitled for a document with no title, in either screen language (DFC-1780)', () => {
+// Spec: OP-16, FR-035
+describe('OP-16 step 3 (MUST): the Open As Dialog shows Untitled for a document with no title, in either screen language (DFC-1780)', () => {
   async function chooserText(switchLanguage: boolean): Promise<string> {
     const built = await shellStage({ dom: true })
     if (switchLanguage) await built.press(surfaceOfEntrance('IC-21'), 'IC-21')
     const document = there()
-    const untitled = { ...document, schedule: { ...document.schedule, project: { ...document.schedule.project, title: null } } }
+    const { title: _dropped, ...projectWithoutTitle } = document.scheduleData.project as NonNullable<typeof document.scheduleData.project>
+    void _dropped
+    const untitled = { ...document, scheduleData: { ...document.scheduleData, project: projectWithoutTitle } }
     await built.open(built.file('theirs.json', jsonBytes(untitled)))
     expect(built.last().openModal, 'premise: the open raised the chooser').not.toBeNull()
     return oneByRole(built.domRoot(), OPEN_CHOOSER()).textContent

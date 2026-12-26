@@ -1,6 +1,6 @@
 // CR-609 (wave 3): through the shell, IC-17 pressed again while the settings are shown closes the panel and drops EN-4.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,20 +13,22 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { PropertiesPanel, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FR-072
+// Spec: FR-072
 const FR_072_CLOSES_WHILE_SHOWN =
-  '⭐ パネルが文書の設定を出しているあいだに、設定を出す入口をもう一度押したときは、プロパティパネルを閉じること（MUST）'
-const FR_072_EITHER_WAY = '直前の選択物が在っても無くても同じとし、選択物へは戻さない'
+  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、直前の選択物の有無によらず、プロパティパネルを閉じること（`_assets/tbl-state-machines.md` の 表 T-280 の `propertiesPanelContentStateMachine`）。' +
+  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、中身を選択物へ戻さないこと。'
+const FR_072_EITHER_WAY = '`GRS` は、直前の選択物の有無によらず、プロパティパネルを閉じること'
 const FR_072_SETTINGS_AFTER_A_CLOSE =
-  '⭐ 文書の設定を出したままパネルを閉じたあとに、設定を出す入口を押したときは、設定を出すこと（MUST）'
-const FR_072_NOT_THE_SELECTION_AFTER_A_CLOSE = '⛔ 閉じたあとの押しで、中身を直前の選択物へ切り替えてはならない（MUST NOT）'
-const FR_072_THE_PRESSED_STATE = 'いま何を出しているかを、入口の押下状態で示すこと（MUST）。'
-const FR_072_THE_PRESSED_LOOK = 'その押下状態の見せ方は `FR-029` の 表 T-237 の `EN-4` に従うこと（MUST）。'
+  '文書設定を出したままプロパティパネルを閉じたあとに設定を出す入口を押したとき、`GRS` は、文書設定を出すこと（閉じたあとの押しは `IMPS-83` の「再び押した」に数えない）。'
+const FR_072_NOT_THE_SELECTION_AFTER_A_CLOSE = '文書設定を出したままプロパティパネルを閉じたあとに設定を出す入口を押したとき、`GRS` は、中身を直前の選択物へ切り替えないこと。'
+const FR_072_THE_PRESSED_STATE = '`GRS` は、いま何を出しているかを、入口の押下状態で示すこと。'
+const FR_072_THE_PRESSED_LOOK = '`GRS` は、押下状態の見せ方を `FR-029` の 表 T-237 の `EN-4` に従わせること。'
 
 describe('CR-609 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -54,47 +56,41 @@ const settingsEntrance = (): string => {
   return row.id
 }
 
-// see T-109, FR-072
+// Spec: T-109, FR-072
 const IC_17 = settingsEntrance()
 const APP_HEADER = bare(specTable('T-109').rows.find((one) => one.id === IC_17)?.by['面'] ?? '')
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const ROW_ID = '11111111-1111-4111-8111-111111111111'
 const TASK_UID = 1
 
 function oneTaskDocument(): Document {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      ...structuredClone(TEMPLATE.schedule),
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      sourceFormat: TEMPLATE.scheduleData.sourceFormat,
+      importedTopTaskOutlineLevel: TEMPLATE.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: TEMPLATE.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
       tasks: [
         {
-          uid: TASK_UID, parentTaskUid: null, wbsOrder: 1, name: 'Held', start: '2026-04-06', finish: '2026-04-20',
-          milestone: false, deadline: null, notes: null, calendarUid: null, actualStart: null, stop: null,
-          actualFinish: null, resume: null, resumeValid: null, percentComplete: 0, fadeInDays: null,
-          fadeOutDays: null, dependencies: [], carry: {}, carryElements: [],
+          uid: TASK_UID, siblingIndex: 0, name: 'Held', start: '2026-04-06', finish: '2026-04-20',
+          milestone: false, percentComplete: 0,
+          grs: { style: blankTaskStyle(false), taskGroupId: ROW_ID },
         },
       ],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        { id: ROW_ID, parentId: null, name: 'Alpha', derivedFromTaskUid: null, order: 0, treeState: 'auto', editPermission: null, color: null, minHeightPx: null },
-      ],
-      taskGroupMembers: [{ taskUid: TASK_UID, taskGroupId: ROW_ID }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: ROW_ID, name: 'Alpha', siblingIndex: 0, showMode: 'automatic' }],
     },
     documentSettings: structuredClone(TEMPLATE.documentSettings),
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -108,7 +104,7 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerInput['phase'], x: number, y: number, clickCount = 1): PointerInput => ({
   kind: 'pointer', phase, button: 'left', x, y, modifiers: NO_MODIFIERS, clickCount,
@@ -118,7 +114,7 @@ const key = (which: string): KeyInput => ({ kind: 'key', key: which, modifiers: 
 
 interface Bench {
   send(input: HumanInput): void
-  // WHY: returns every description the surface was given during the press, so a case can say
+  // Why: returns every description the surface was given during the press, so a case can say
   // that no frame showed the previous selection on the way to the settings.
   pressIc17(): readonly ScreenView[]
   openBySelectingTheTask(): void
@@ -142,7 +138,7 @@ function bench(): Bench {
     readScreenPartAt: () => aimed,
   }
   const loop = frameLoop(
-    { showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0],
+    { showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0],
     oneTaskDocument(),
     SCREEN,
     { surface, language: 'ja' },
@@ -198,6 +194,7 @@ function expectClosedByTheSecondPress(built: Bench): void {
 }
 
 describe('CR-609 section 8 wave 3 -- IC-17 pressed again while the settings are shown closes the panel', () => {
+  // Spec: IMPS-87
   it('(a) a Task shown by MK-13 just before: IC-17 shows the settings, IC-17 again closes the panel', () => {
     const built = bench()
     built.openBySelectingTheTask()

@@ -16,6 +16,7 @@ const EN_5_FILL = bare(rowOf('T-237', 'EN-5').by['塗りの色'] ?? '')
 const EN_5_CONDITION = rowOf('T-237', 'EN-5').cells[0] ?? ''
 const S_144_ENTRANCE = rowOf('T-206', 'S-144').cells.join(' ')
 
+// Spec: T-237, EN-5, S-183, T-206, S-144, IC-41, T-109
 describe('DFC-724 -- the manuscript these cases are driven by', () => {
   it('T-237 EN-5: an entrance that toggles a shown / hidden thing is filled with S-183 while the thing is shown', () => {
     expect(EN_5_CONDITION).toContain('表示・非表示を切り替えるものを、いま表示している')
@@ -32,6 +33,7 @@ describe('DFC-724 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: EN-5, IC-41
 describe('DFC-724 -- EN-5 on IC-41 (in effect reaches the screen as the entrance being pressed)', () => {
   it('EN-5: while the watermark is shown, IC-41 is in effect', async () => {
     const built = await paletteStage()

@@ -6,11 +6,11 @@ import type { PropertiesPanel } from '../../src/adapter/screen-renderer/screen-r
 import { selfAndDescendants, styleMap, whatWasDrawn, type FakeElement } from '../fixtures/fake-browser'
 import { drawnPanel, iconLabel, REQUIREMENTS, settingLabel, settingsPanel, taskGroupPanel, taskPanel } from './cr-754-stage'
 
-// see FR-072
+// Spec: FR-072
 const FR_072_CLOSE_ROW =
-  '⭐ パネルの先頭に、閉じる入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-52`）だけの行を置き、閉じる入口をその行の右端に置くこと（MUST）'
-const FR_072_NOT_IN_A_FIELD = '⛔ 閉じる入口を、欄の行や、ほかの入口・見本の並びに置いてはならない（MUST NOT）'
-const FR_072_EVERY_FACE = 'パネルが何を出しているか（文書の設定か、選択物か）によらず同じ行とする。'
+  '`GRS` は、閉じる入口を、閉じる入口だけの行の右端に置くこと。'
+const FR_072_NOT_IN_A_FIELD = '`GRS` は、閉じる入口を、欄の行や、ほかの入口・見本の並びに置かないこと。'
+const FR_072_EVERY_FACE = '`GRS` は、プロパティパネルが文書設定と選択物のどちらを出していても、パネルの先頭に、閉じる入口（`_assets/tbl-glossary.md` の 表 T-109 の `IC-52`）だけの行を置くこと（表 T-369 の行の上）。'
 
 const CLOSE = 'IC-52'
 const TIME_SHIFT = 'IC-162'
@@ -51,7 +51,7 @@ const insideFieldRow = (node: FakeElement, panel: FakeElement): boolean => {
   return false
 }
 
-// WHY: FR-072 names the right end, not a technique; any of the ways a flex or block row pushes its one child right counts.
+// Why: FR-072 names the right end, not a technique; any of the ways a flex or block row pushes its one child right counts.
 /** @purity pure */
 function isPushedRight(row: FakeElement, entry: FakeElement): boolean {
   const own = styleMap(row)
@@ -69,11 +69,13 @@ describe('CR-754 premise -- the clauses these cases press still stand', () => {
 })
 
 describe(`FR-072 -- ${FR_072_CLOSE_ROW}`, () => {
+  // Spec: IMPS-89
   it.each(FACES)('$name: the first child of the panel is the way-out row', ({ panel }) => {
     const drawn = drawnPanel(panel())
     expect(firstRowOf(drawn).getAttribute(WAY_OUT), whatWasDrawn(firstRowOf(drawn))).not.toBeNull()
   })
 
+  // Spec: IMPS-90
   it.each(FACES)(`$name: the way-out row holds ${CLOSE} and nothing else`, ({ panel }) => {
     const row = firstRowOf(drawnPanel(panel()))
     expect(iconsIn(row)).toEqual([CLOSE])
@@ -92,6 +94,7 @@ describe(`FR-072 -- ${FR_072_CLOSE_ROW}`, () => {
 })
 
 describe(`FR-072 -- ${FR_072_NOT_IN_A_FIELD}`, () => {
+  // Spec: IMPS-92
   it.each(FACES)(`$name: ${CLOSE} is drawn once, and inside no field row`, ({ panel }) => {
     const drawn = drawnPanel(panel())
     const closes = selfAndDescendants(drawn).filter((one) => one.getAttribute('data-icon') === CLOSE)
@@ -137,9 +140,10 @@ describe(`FR-072 -- ${FR_072_NOT_IN_A_FIELD}`, () => {
     expect(iconsIn(row as FakeElement)).not.toContain(CLOSE)
   })
 
-  it('the document settings: the first field after the way-out row is still the theme color, named by the dictionary', () => {
+  it('the document settings: after the document information group (CR-856 FO-18) the first field is still the theme color, named by the dictionary', () => {
     const panel = settingsPanel()
-    expect(panel.fields[0]?.row).toBe(THEME_COLOR_ROW)
-    expect(panel.fields[0]?.name).toBe(settingLabel(THEME_COLOR_ROW, 'ja'))
+    const first = panel.fields.find((one) => !one.row.startsWith('PF-'))
+    expect(first?.row).toBe(THEME_COLOR_ROW)
+    expect(first?.name).toBe(settingLabel(THEME_COLOR_ROW, 'ja'))
   })
 })

@@ -52,6 +52,7 @@ const placedAt = (element: FakeElement, top: number, left: number): void => {
 const styleNumber = (element: HTMLElement, name: string): number =>
   Number(new RegExp(`(?:^|;)${name}:(-?[\\d.]+)(?:px)?;`).exec(element.getAttribute('style') ?? '')?.[1])
 
+// Spec: IN-3, UF-112
 describe('DFC-1720 -- IN-3 / UF-112: the tip stands under the control the pointer is on', () => {
   for (const icon of TASK_GROUP_CONTROLS) {
     it(`${icon} on the lower task group: the tip's top is that task group's control's bottom, not the top task group's`, () => {

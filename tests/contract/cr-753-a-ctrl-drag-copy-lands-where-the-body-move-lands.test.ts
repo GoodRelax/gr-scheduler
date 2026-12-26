@@ -1,6 +1,6 @@
 // CR-753 spec-only cases: a Ctrl drag copy (PTD-7, CY-5, CY-9) lands where the body move (PE-1) lands, keeping its time.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -17,7 +17,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DERIVED, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
@@ -30,7 +30,7 @@ import { NOT_STORED_ZOOM_BOUNDS, type DocumentCommand } from '../../src/use-case
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 const flat = (text: string): string => text.replace(/<br\s*\/?>/g, '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '')
 
@@ -48,7 +48,7 @@ const numberOf = (table: string, id: string, heading: string): number => {
   return Number(numbers[0])
 }
 
-// WHY: every number below is read from the settings tables, never held here.
+// Why: every number below is read from the settings tables, never held here.
 const S_1 = numberOf('T-201', 'S-1', '既定値')
 const S_8 = numberOf('T-201', 'S-8', '既定値')
 const S_85 = numberOf('T-205', 'S-85', '既定')
@@ -62,54 +62,55 @@ const timeOfRow = (id: string): string => {
   if (found === null) throw new Error(`${id} of table T-209 holds no time`)
   return found[0]
 }
-// WHY: the default times a day snap writes (T-350 WT-1 / WT-2) are read from T-209, never held here.
+// Why: the default times a day snap writes (T-350 WT-1 / WT-2) are read from T-209, never held here.
 const S_482 = timeOfRow('S-482')
 const S_483 = timeOfRow('S-483')
 
+// Spec: CY-5, PE-1, PE-6, T-378, T-308, CY-7, T-223, DU-1, CY-9, PTD-7, T-023a, FR-103, T-350, T-209, S-482, S-483, WT-1, FR-017, S-8
 describe('CR-753 -- the spec sentences these cases are driven by', () => {
   it('CY-5: the amount is counted and snapped as the body move counts it (PE-1 / PE-6, T-378)', () => {
     const text = rowText('T-308', 'CY-5')
-    expect(text).toContain('すべてのコピーの予定を、引いた量だけずらすこと（MUST）')
-    expect(text).toContain('本体を引いて動かすとき（表 T-270 の `PE-1` ・ `PE-6`）と同じとする')
-    expect(text).toContain('押した点の下のタスクの開始で寄せた量を求め、その 1 つの量をすべてのコピーに当てる')
+    expect(text).toContain('`GRS` は、すべてのコピーの予定を、引いた量だけずらすこと。')
+    expect(text).toContain('本体を引いて動かすとき（表 T-270 の `PE-1` ・ `PE-6`）と同じにすること')
+    expect(text).toContain('押した点の下のタスクの開始で寄せた量を求め、求めた 1 つの量をすべてのコピーに当てる')
   })
 
   it('CY-5: with the time shown and a day snap, the copy lands on the day the body move lands on', () => {
     const text = rowText('T-308', 'CY-5')
     expect(text).toContain('離した位置に最も近い日の境')
-    expect(text).toContain('同じ引きは、移しても写しても同じ日に着く')
+    expect(text).toContain('時刻を表示し、寄せの単位が日（表 T-378 の `SG-1`）の間、`GRS` は、押した点の下のタスクの開始が `FR-103` の読み（離した位置に最も近い日の境）で着く日までの日数を、すべてのコピーに当てること。')
   })
 
   it('CY-5: the 15-minute snap shifts by the snapped minutes; the copy keeps its time and length', () => {
     const text = rowText('T-308', 'CY-5')
-    expect(text).toContain('15 分で寄せるとき（`SG-2`）は、寄せた分だけずらすこと（MUST）')
+    expect(text).toContain('15 分で寄せる（`SG-2`）間、`GRS` は、寄せた分だけコピーをずらすこと')
     expect(text).toContain('同じ日の中にも写せる')
-    expect(text).toContain('コピーはコピー元の時刻と長さを保つ')
+    expect(text).toContain('`GRS` は、コピーにコピー元の時刻と長さを保たせること')
     expect(text).toContain('着いた日に既定の時刻（表 T-350）を書かない')
-    expect(text).toContain('`Shift` も伴って押したときは量を 0 とし、コピーの予定をコピー元と同じ日時とすること（MUST）')
+    expect(text).toContain('`Shift` も伴って押したとき、`GRS` は、量を 0 として、コピーの予定をコピー元と同じ日時にすること。')
   })
 
   it('CY-7: a copy has no actual', () => {
-    expect(rowText('T-308', 'CY-7')).toContain('コピーは実績を持たない')
+    expect(rowText('T-308', 'CY-7')).toContain('`GRS` は、コピーを、表 T-223 の `DU-1` のとおり、実績を持たない未着手として作ること（貼り付けと同じ）。')
   })
 
   it('CY-9: a release with amount 0 and 0 task groups copies nothing and keeps the selection', () => {
     const text = rowText('T-308', 'CY-9')
     expect(text).toContain('引いた量（`CY-5`）とタスクグループ数がともに 0 である')
-    expect(text).toContain('いずれも文書に書かず、選択も変えないこと（MUST）')
+    expect(text).toContain('次のいずれかで離したとき、`GRS` は、文書に書かないこと。')
   })
 
   it('PTD-7: the copy is drawn while held where the release puts it, on the same day', () => {
     const text = rowText('T-023a', 'PTD-7')
-    expect(text).toContain('押しているあいだ、コピーを置くことになる所にコピーを描き、コピー元はそのまま描くこと（MUST）')
-    expect(text).toContain('置くことになる所の日数は、離したときと同じ 表 T-308 の `CY-5` の日数である')
+    expect(text).toContain('押している間、`GRS` は、表 T-023d の閉じの規則と同じ作法で、コピーを置くことになる所にコピーを描き、コピー元をそのまま描くこと。')
+    expect(text).toContain('`GRS` は、置くことになる所の日数を、離したときと同じ 表 T-308 の `CY-5` の日数にすること')
     expect(text).toContain('描いた所と離して置かれる所はずれない')
   })
 
   it('FR-103 / T-378: the day of a day snap with the time shown is the nearest day boundary', () => {
-    expect(REQUIREMENTS).toContain('離した位置は、表 T-378 の単位で寄せた瞬間として読むこと（MUST）')
-    expect(REQUIREMENTS).toContain('離した位置に最も近い日の境（`00:00`）を `FR-054` の側で読んだ日とすること（MUST）')
-    expect(REQUIREMENTS).toContain('時刻を表示しないときは、離した位置が落ちる日の列の日とする')
+    expect(REQUIREMENTS).toContain('`GRS` は、離した位置を、表 T-378 の単位で寄せた瞬間として読むこと。')
+    expect(REQUIREMENTS).toContain('寄せた日を、離した位置に最も近い日の境（`00:00`）を `FR-054` の側で読んだ日とすること')
+    expect(REQUIREMENTS).toContain('時刻を表示しない間、`GRS` は、寄せた日を、離した位置が落ちる日の列の日とすること')
     expect(rowText('T-378', 'SG-1')).toContain('目盛が時の段（`FR-017` の 表 T-238 の `TM-5`）に達していない')
     expect(rowText('T-378', 'SG-2')).toContain('時刻を表示し、目盛が時の段にある')
     expect(rowText('T-378', 'SG-2')).toContain('30 分の点線が出る段、`_assets/tbl-settings.md` の 表 T-205 の `S-578` 以上も含む')
@@ -128,7 +129,7 @@ describe('CR-753 -- the spec sentences these cases are driven by', () => {
   })
 })
 
-// WHY: two task groups, one task in the first; 2026-10-12 is a Monday, 10/14 a Wednesday, 10/15 a Thursday.
+// Why: two task groups, one task in the first; 2026-10-12 is a Monday, 10/14 a Wednesday, 10/15 a Thursday.
 
 const TASK_GROUP_A = '75300000-0000-4000-8000-00000000000a'
 const TASK_GROUP_B = '75300000-0000-4000-8000-00000000000b'
@@ -136,131 +137,121 @@ const SOURCE = 1
 const SOURCE_NAME = 'Source'
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+const RULER_FONT = SETTINGS_CONSTANTS.fontSizeStepSizes.M * SETTINGS_DERIVED.rulerFontSizePx.times
 
-// WHY: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels:
+// Why: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels:
 // a zoomX for a wanted judged width is judged * rulerFontSizePx / (S-1 * S-8).
 const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
+
+const DAY_WIDTH_PX_PER_ZOOM = 3.75
+const dayWidthPxOf = (zoomX: number): number => DAY_WIDTH_PX_PER_ZOOM * zoomX
 
 interface Scene {
   readonly start: string
   readonly finish: string
   readonly isTimeOfDayVisible: boolean
-  readonly zoomX: number
-  readonly scrollDate: string
-  readonly scrollDateFraction: number
+  readonly dayWidthPx: number
+  readonly leftEdgeDay: string
+  readonly leftEdgeDayOffsetPercent: number
 }
 
 function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const data = template['scheduleData'] as Record<string, unknown>
+  const theme = { type: 'theme' }
   const source = {
     uid: SOURCE,
-    parentTaskUid: null,
-    wbsOrder: 1,
     name: SOURCE_NAME,
     start: scene.start,
     finish: scene.finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: 0,
+    grs: {
+      style: {
+        taskShape: 'rectangle',
+        fill: { color: theme, opacityPercent: 100 },
+        stroke: { color: theme, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId: TASK_GROUP_A,
+    },
   }
+  const settings = template['documentSettings'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: {
-        ...(schedule['project'] as Record<string, unknown>),
-        startDate: '2026-10-12T08:00:00',
-        statusDate: null,
-        uidHighWaterMark: 100,
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...settings,
+      isTimeOfDayVisible: scene.isTimeOfDayVisible,
+      // Why: the progress marker (GA-18) of an unstarted task would cover the middle of a short body.
+      scheduleCanvasElements: { ...(settings['scheduleCanvasElements'] as Record<string, unknown>), isProgressStatusMarkVisible: false },
+      dayWidthPx: scene.dayWidthPx,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: scene.leftEdgeDay,
+        leftEdgeDayOffsetPercent: scene.leftEdgeDayOffsetPercent,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
       },
-      calendars: schedule['calendars'],
+    },
+    scheduleData: {
+      scheduleDataTimeZone: data['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: {
+        ...(data['project'] as Record<string, unknown>),
+        startDate: '2026-10-12T08:00:00',
+        statusDate: undefined,
+      },
+      calendars: data['calendars'],
       tasks: [source],
-      resources: [],
-      assignments: [],
       taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
         id,
-        parentId: null,
         name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: theme },
       })),
-      taskGroupMembers: [{ taskUid: SOURCE, taskGroupId: TASK_GROUP_A }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      isTimeOfDayVisible: scene.isTimeOfDayVisible,
-      // WHY: the progress marker (GA-18) of an unstarted task would cover the middle of a short body.
-      isProgressMarkerVisible: false,
-      zoomX: scene.zoomX,
-      scrollDate: scene.scrollDate,
-      scrollDateFraction: scene.scrollDateFraction,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
-// WHY: SG-1 with the time shown -- judged between S-85 (day tier) and S-577 (hour tier).
+// Why: SG-1 with the time shown -- judged between S-85 (day tier) and S-577 (hour tier).
 const DAY_SNAP_TIME_SHOWN: Scene = {
   start: '2026-10-14T06:00:00',
   finish: '2026-10-14T10:00:00',
   isTimeOfDayVisible: true,
-  zoomX: zoomXFor((S_85 + S_577) * 0.6),
-  scrollDate: '2026-10-14',
-  scrollDateFraction: 0,
+  dayWidthPx: dayWidthPxOf(zoomXFor((S_85 + S_577) * 0.6)),
+  leftEdgeDay: '2026-10-14',
+  leftEdgeDayOffsetPercent: 0,
 }
 
-// WHY: SG-1 with the time hidden -- the FR-016 day ceiling is area / (S-229 * S-1 * ratio); a third of it is safe.
+// Why: SG-1 with the time hidden -- the FR-016 day ceiling is area / (S-229 * S-1 * ratio); a third of it is safe.
 const DAY_SNAP_TIME_HIDDEN: Scene = {
   start: '2026-10-12T06:00:00',
   finish: '2026-10-12T10:00:00',
   isTimeOfDayVisible: false,
-  zoomX: 1100 / (S_229 * S_1) / 2,
-  scrollDate: '2026-10-11',
-  scrollDateFraction: 0,
+  dayWidthPx: dayWidthPxOf(1100 / (S_229 * S_1) / 2),
+  leftEdgeDay: '2026-10-11',
+  leftEdgeDayOffsetPercent: 0,
 }
 
-// WHY: SG-2 on the hour tier -- judged between S-577 and S-578.
+// Why: SG-2 on the hour tier -- judged between S-577 and S-578.
 const HOUR_TIER: Scene = {
   start: '2026-10-14T09:00:00',
   finish: '2026-10-14T12:00:00',
   isTimeOfDayVisible: true,
-  zoomX: zoomXFor((S_577 + S_578) / 2),
-  scrollDate: '2026-10-14',
-  scrollDateFraction: 0.25,
+  dayWidthPx: dayWidthPxOf(zoomXFor((S_577 + S_578) / 2)),
+  leftEdgeDay: '2026-10-14',
+  leftEdgeDayOffsetPercent: 25,
 }
 
-// WHY: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling S-55 by staying near S-578.
+// Why: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling S-55 by staying near S-578.
 const HALF_HOUR_TIER: Scene = {
   ...HOUR_TIER,
-  zoomX: zoomXFor(S_578 * 1.3),
+  dayWidthPx: dayWidthPxOf(zoomXFor(S_578 * 1.3)),
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -294,7 +285,7 @@ function stage(scene: Scene): Stage {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
   drain()
   return {
     loop,
@@ -303,13 +294,13 @@ function stage(scene: Scene): Stage {
       drain()
     },
     selection: () => loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection,
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-const CTRL: Partial<InputModifiers> = { ctrl: true }
-const CTRL_SHIFT: Partial<InputModifiers> = { ctrl: true, shift: true }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+const CTRL: Partial<InputModifiers> = { isCtrlPressed: true }
+const CTRL_SHIFT: Partial<InputModifiers> = { isCtrlPressed: true, isShiftPressed: true }
 const PLAIN: Partial<InputModifiers> = {}
 
 const pointer = (phase: PointerPhase, at: Point, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
@@ -346,7 +337,7 @@ const planBox = (loop: FrameLoop, uid: number): ScreenRect => {
 
 const hitAt = (loop: FrameLoop, at: Point): Hit | null => itemAtPointer(frameOf(loop).geometry, at.x, at.y, grabSizesOf())
 
-// WHY: the three grabs of a task body -- table T-270 PE-1 / PE-6 through T-266 GA-9 / GA-14 / GA-15.
+// Why: the three grabs of a task body -- table T-270 PE-1 / PE-6 through T-266 GA-9 / GA-14 / GA-15.
 const BODY_GRABS = ['GA-9', 'GA-14', 'GA-15']
 
 const bodyOf = (loop: FrameLoop, uid: number): Point => {
@@ -366,7 +357,7 @@ const groupY = (loop: FrameLoop, taskGroupId: string): number => {
   return found.y
 }
 
-// WHY: a travel of a number of calendar days (fractions allowed) across, and from task group A to `to` down.
+// Why: a travel of a number of calendar days (fractions allowed) across, and from task group A to `to` down.
 const travel = (loop: FrameLoop, days: number, to: string = TASK_GROUP_A): Point => ({
   x: days * pxPerDay(loop),
   y: groupY(loop, to) - groupY(loop, TASK_GROUP_A),
@@ -407,7 +398,7 @@ const theCopy = (before: readonly Task[], after: readonly Task[]): Task => {
 }
 
 const groupOf = (built: Stage, uid: number): string | undefined =>
-  built.loop.document().schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId
+  built.loop.document().scheduleData.tasks?.find((one) => one.uid === uid)?.grs.taskGroupId
 
 const day = (value: string | null): string | null => (value === null ? null : value.slice(0, 10))
 const clock = (value: string | null): string | null => (value === null ? null : value.slice(11, 19))
@@ -475,17 +466,17 @@ function writesOfRelease(scene: Scene, days: number, modifiers: Partial<InputMod
 
 interface Landing {
   readonly shiftMinutes: number
-  readonly taskGroupIdOf: Readonly<Record<number, string>>
+  readonly taskGroupIdBySourceTaskUid: Readonly<Record<number, string>>
 }
 
 const landingOf = (writes: readonly DocumentCommand[]): Landing => {
-  expect(writes.map((one) => (one as unknown as { kind: string }).kind), 'S1: one pasteTasks').toEqual(['pasteTasks'])
-  return (writes[0] as unknown as { landing: Landing }).landing
+  expect(writes.map((one) => one.type), 'S1: one pasteTasks').toEqual(['pasteTasks'])
+  return (writes[0] as unknown as { placement: Landing }).placement
 }
 
-const settingsOf = (scene: Scene): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, zoomX: scene.zoomX }) as unknown as DocumentSettings
+const settingsOf = (scene: Scene): DocumentSettings => ({ isTimeOfDayVisible: scene.isTimeOfDayVisible, dayWidthPx: scene.dayWidthPx })
 
+// Spec: T-378, SG-1
 describe('premise: each scene sits on the T-378 row it is named after', () => {
   it.each([
     ['SG-1 with the time shown', DAY_SNAP_TIME_SHOWN, MINUTES_PER_DAY, 0.2],
@@ -499,6 +490,7 @@ describe('premise: each scene sits on the T-378 row it is named after', () => {
   })
 })
 
+// Spec: CY-5, SG-1, PE-1, CY-7
 describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the copy on the day the body move lands on', () => {
   it('S5: 10/14 06:00 + 14.4 h = 20:24, nearest boundary 10/15 00:00 -- the copy starts on 10/15', () => {
     const { before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 0.6, CTRL)
@@ -519,10 +511,10 @@ describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the co
     const copy = theCopy(before, after)
     expect(groupOf(built, copy.uid), 'CY-6: 0 task groups pulled, the copy sits in the source task group').toBe(TASK_GROUP_A)
     expect({ actualStart: copy.actualStart, stop: copy.stop, actualFinish: copy.actualFinish, resume: copy.resume }).toEqual({
-      actualStart: null,
-      stop: null,
-      actualFinish: null,
-      resume: null,
+      actualStart: undefined,
+      stop: undefined,
+      actualFinish: undefined,
+      resume: undefined,
     })
   })
 
@@ -532,6 +524,7 @@ describe('case 1 -- CY-5 / SG-1, time shown: a Ctrl drag of 0.6 day lands the co
   })
 })
 
+// Spec: CY-9
 describe('case 2 -- CY-9 (2): a Ctrl drag of 0.2 day snaps back to the same day and copies nothing', () => {
   it('S5: 10/14 06:00 + 4.8 h = 10:48, nearest boundary 10/14 00:00 -- no copy, document and selection unchanged', () => {
     const { built, before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 0.2, CTRL)
@@ -539,7 +532,7 @@ describe('case 2 -- CY-9 (2): a Ctrl drag of 0.2 day snaps back to the same day 
     expect(selectedUids(built)).toEqual([SOURCE])
   })
 
-  // WHY: SPEC-READ -- a body move landing on its own day may rewrite the times (FR-103); only the day is pinned.
+  // Why: SPEC-READ -- a body move landing on its own day may rewrite the times (FR-103); only the day is pinned.
   it('S5 contrast: the plain move does not move the body to another day', () => {
     const built = stage(DAY_SNAP_TIME_SHOWN)
     selectSource(built)
@@ -550,10 +543,11 @@ describe('case 2 -- CY-9 (2): a Ctrl drag of 0.2 day snaps back to the same day 
 
   it('S1: the release writes no pasteTasks', () => {
     const writes = writesOfRelease(DAY_SNAP_TIME_SHOWN, 0.2, CTRL)
-    expect(writes.map((one) => (one as unknown as { kind: string }).kind)).not.toContain('pasteTasks')
+    expect(writes.map((one) => one.type)).not.toContain('pasteTasks')
   })
 })
 
+// Spec: PTD-7
 describe('case 3 -- PTD-7: while held at 0.6 day, the copy is drawn on the day the release puts it', () => {
   it('S5: the held copy stands where the released copy stands, one day right of the source', () => {
     const built = stage(DAY_SNAP_TIME_SHOWN)
@@ -570,7 +564,7 @@ describe('case 3 -- PTD-7: while held at 0.6 day, the copy is drawn on the day t
     const held = frameOf(built.loop).geometry.tasks.filter((one) => one.taskUid !== SOURCE)
     expect(held.length, 'PTD-7: one copy is drawn while held').toBe(1)
     const heldBox = boxOf((held[0] as { plan: BarGeometry | null }).plan, 'the held copy')
-    // WHY: with the time shown a bar stands on its instants (RV-1); one day later is one day width to the right.
+    // Why: with the time shown a bar stands on its instants (RV-1); one day later is one day width to the right.
     expect(Math.abs(heldBox.x - (sourceBox.x + pxPerDay(built.loop))), 'the held copy is drawn on 10/15 06:00').toBeLessThan(1)
     expect(Math.abs(planBox(built.loop, SOURCE).x - sourceBox.x), 'the source is drawn where it was').toBeLessThan(1)
     built.send(pointer('up', to, CTRL))
@@ -580,6 +574,7 @@ describe('case 3 -- PTD-7: while held at 0.6 day, the copy is drawn on the day t
   })
 })
 
+// Spec: CY-5, SG-1
 describe('case 4 -- CY-5 / SG-1, time hidden: the copy shifts by the dropped day-column count', () => {
   it('S5: 3 columns right moves the copy from Monday 10/12 to Thursday 10/15', () => {
     const { before, after } = copyThroughShell(DAY_SNAP_TIME_HIDDEN, 3, CTRL)
@@ -588,7 +583,7 @@ describe('case 4 -- CY-5 / SG-1, time hidden: the copy shifts by the dropped day
     expect(day(copy.finish)).toBe('2026-10-15')
   })
 
-  // WHY: SPEC-READ -- the CY-5 sentence that the copy keeps the source time and length is read to hold with the time hidden.
+  // Why: SPEC-READ -- the CY-5 sentence that the copy keeps the source time and length is read to hold with the time hidden.
   it('S5: the copy keeps the source time and length with the time hidden', () => {
     const { before, after } = copyThroughShell(DAY_SNAP_TIME_HIDDEN, 3, CTRL)
     expect(planOf(theCopy(before, after))).toEqual({ start: '2026-10-15T06:00:00', finish: '2026-10-15T10:00:00' })
@@ -599,6 +594,7 @@ describe('case 4 -- CY-5 / SG-1, time hidden: the copy shifts by the dropped day
   })
 })
 
+// Spec: CY-5, CY-9
 describe('case 5 -- CY-5: Ctrl + Shift copies with an amount of 0 whatever the pull', () => {
   it('S5: 0.6 day right and one task group down -- the copy keeps the source date and time, in task group B', () => {
     const { built, before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 0.6, CTRL_SHIFT, TASK_GROUP_B)
@@ -615,10 +611,10 @@ describe('case 5 -- CY-5: Ctrl + Shift copies with an amount of 0 whatever the p
   it('S1: shiftMinutes is 0 and the task group is B', () => {
     const landing = landingOf(writesOfRelease(DAY_SNAP_TIME_SHOWN, 2.6, CTRL_SHIFT, TASK_GROUP_B))
     expect(landing.shiftMinutes).toBe(0)
-    expect(landing.taskGroupIdOf[SOURCE]).toBe(TASK_GROUP_B)
+    expect(landing.taskGroupIdBySourceTaskUid[SOURCE]).toBe(TASK_GROUP_B)
   })
 
-  // WHY: SPEC-READ -- with Shift the CY-5 amount is 0, so a pull across only (0 task groups) is CY-9 (2).
+  // Why: SPEC-READ -- with Shift the CY-5 amount is 0, so a pull across only (0 task groups) is CY-9 (2).
   it('S5: a Ctrl + Shift pull across only (no task group) copies nothing (CY-9 (2))', () => {
     const { built, before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 2.6, CTRL_SHIFT)
     expect(after).toEqual(before)
@@ -626,6 +622,7 @@ describe('case 5 -- CY-5: Ctrl + Shift copies with an amount of 0 whatever the p
   })
 })
 
+// Spec: CY-5, T-350, S-482, S-483
 describe('case 6 -- JDG-2068 / CY-5: a day snap with the time shown keeps the source time and length', () => {
   it('S5: 06:00-10:00 is copied to 10/15 06:00-10:00', () => {
     const { before, after } = copyThroughShell(DAY_SNAP_TIME_SHOWN, 0.6, CTRL)
@@ -640,6 +637,7 @@ describe('case 6 -- JDG-2068 / CY-5: a day snap with the time shown keeps the so
   })
 })
 
+// Spec: CY-5, SG-2
 describe('case 7 -- JDG-2069 / CY-5: the 15-minute snap (SG-2) shifts by the snapped minutes, inside one day', () => {
   it('S5, SG-2: 09:00-12:00 pulled 3 hours right is copied to 12:00-15:00 on the same day', () => {
     const { built, before, after } = copyThroughShell(HOUR_TIER, hours(3), CTRL)

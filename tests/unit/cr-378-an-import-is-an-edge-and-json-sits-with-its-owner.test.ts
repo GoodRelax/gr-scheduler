@@ -1,6 +1,7 @@
 // Tables T-247 and T-248 (CR-378) read against the imports of src/.
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { dirname, join, normalize, relative, sep } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -22,7 +23,7 @@ const LAYER_FOLDERS: readonly string[] = [
   .map((one) => one[1] ?? '')
   .filter((one) => one !== 'src')
 
-// see T-060, LR-4
+// Spec: T-060, LR-4
 const INWARD_RANK: Readonly<Record<string, number>> = {
   'entity/document-model': 0,
   'entity/layout-engine': 1,
@@ -62,7 +63,7 @@ interface Place {
 
 const keyOf = (place: Place): string => `${place.layer}/${place.folder}`
 
-// see EG-1
+// Spec: EG-1
 function placeOf(path: string): Place | null {
   const parts = relative(SRC, path).split(sep)
   for (const layer of LAYER_FOLDERS) {
@@ -86,7 +87,7 @@ const IMPORT = new RegExp(
     `|(?:^|\\n)[ \\t]*import\\s*['"]([^'"]+)['"]`,
   'g',
 )
-// WHY: a second, looser pattern counts what is present, so a reader that
+// Why: a second, looser pattern counts what is present, so a reader that
 // skips a multi-line import shows up as a shortfall instead of a green run.
 const SPECIFIER = /(?<![\w$])from\s*['"]([^'"]+)['"]|(?:^|\n)[ \t]*import\s*['"]([^'"]+)['"]/g
 
@@ -96,7 +97,7 @@ interface Site {
   readonly typeOnly: boolean
 }
 
-// see EG-3
+// Spec: EG-3
 function typeOnlyClause(typeKeyword: string | undefined, clause: string | undefined): boolean {
   if (typeKeyword !== undefined) return true
   if (clause === undefined || !/^\{[^{}]*\}$/.test(clause)) return false
@@ -111,7 +112,7 @@ function typeOnlyClause(typeKeyword: string | undefined, clause: string | undefi
 const SOURCE_FILES = filesUnder(SRC).filter((one) => one.endsWith('.ts'))
 
 const READINGS = SOURCE_FILES.map((file) => {
-  const text = readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, '')
+  const text = readRepoFile(file, 'utf8').replace(/^\s*\/\/.*$/gm, '')
   const sites: Site[] = [...text.matchAll(IMPORT)].map((hit) => ({
     file,
     specifier: hit[3] ?? hit[4] ?? '',
@@ -141,14 +142,14 @@ interface Crossing {
   readonly to: Place
 }
 
-// see EG-2, EG-4
+// Spec: EG-2, EG-4
 const CROSSINGS: readonly Crossing[] = RESOLVED.flatMap((one) =>
   one.from !== null && one.to !== null && keyOf(one.from) !== keyOf(one.to)
     ? [{ site: one.site, from: one.from, to: one.to }]
     : [],
 )
 
-// see EG-2
+// Spec: EG-2
 function edgesOf(crossings: readonly Crossing[]): ReadonlyMap<string, readonly Crossing[]> {
   const edges = new Map<string, Crossing[]>()
   for (const one of crossings) {
@@ -262,7 +263,7 @@ describe('CR-378 table T-248: where a `.json` under src/ sits, read against src/
   it('JF-3: 持ち主と同じ層か、それより外側の層のコンポーネントが中身を要するときは、持ち主の公開エントリが公開する名前（表 T-064）を介して読むこと（MUST）', () => {
     const extensionOfFormat = (documentCodec as Record<string, unknown>)['extensionOfFormat']
     expect(typeof extensionOfFormat, 'DocumentCodec publishes no extensionOfFormat').toBe('function')
-    const answer = extensionOfFormat as (rowId: string) => unknown
+    const answer = extensionOfFormat as (specTableRowId: string) => unknown
     let rowsWithAnExtension = 0
     for (const row of specTable('T-024').rows) {
       const found = /`([^`]+)`/.exec(row.by['拡張子'] ?? '')
@@ -286,7 +287,7 @@ describe('CR-378 table T-248: where a `.json` under src/ sits, read against src/
 describe('CR-378 section 5.3: DEFAULT_TASK_GROUP_NAME is published by ScreenRenderer', () => {
   const manuscriptTaskGroupWord = ((): string => {
     const words = JSON.parse(
-      readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+      readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
     ) as { defaultNames?: readonly { use: string; text: Record<string, string> }[] }
     const found = (words.defaultNames ?? []).find((one) => one.use === 'taskGroup')
     if (found === undefined) throw new Error('the dictionary has no defaultNames entry for `taskGroup`')

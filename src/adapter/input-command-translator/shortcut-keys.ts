@@ -1,12 +1,13 @@
-// InputCommandTranslator -- turns a key press into an operation by table T-036.
+// File: InputCommandTranslator: turns a key press into an operation by table T-036.
 // @unit      UF-90   (docs/spec/05-07-design.md, table T-075)
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { escapeTarget } from '../../entity/document-model/screen-state/screen-state'
+import { escapeTarget, type EscapeContext } from '../../entity/document-model/screen-state/screen-state'
+import { isWindowStandingIn } from '../../use-case/advance-screen-session/advance-screen-session'
 import { taskByUid } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from '../../use-case/edit-document/edit-document'
-import type { KeyInput } from './input-source'
+import type { InputModifiers, KeyInput } from './input-source'
 import {
   CONSUMED_ELSEWHERE,
   KEY,
@@ -14,9 +15,9 @@ import {
   acted,
   changed,
   changedInOrder,
-  escapeContextOf,
   isCombo,
   isSingleCharacterKey,
+  type InputAction,
   type InputContext,
   type TranslatedInput,
 } from './input-command-translator'
@@ -30,20 +31,64 @@ import {
   zoomWrites,
 } from './zoom-and-fit'
 
-// see T-036, IN-5a, IN-4, MK-10, SK-24
+export interface ModifierCombos {
+  readonly isPlain: boolean
+  readonly isCtrlOnly: boolean
+  readonly isShiftOnly: boolean
+  readonly isAltOnly: boolean
+  readonly isCtrlShift: boolean
+}
+
+// Spec: T-036, MK-1, MK-2, MK-3, MK-4, MK-5
+// Why: the key table and the wheel read the same five combos; one reading keeps their names the same.
+/** @purity pure */
+export function modifierCombosOf(modifiers: InputModifiers): ModifierCombos {
+  return {
+    isPlain: isCombo(modifiers, false, false, false),
+    isCtrlOnly: isCombo(modifiers, true, false, false),
+    isShiftOnly: isCombo(modifiers, false, true, false),
+    isAltOnly: isCombo(modifiers, false, false, true),
+    isCtrlShift: isCombo(modifiers, true, true, false),
+  }
+}
+
+/** @purity pure */
+function clipboardOrHistoryActionOfKey(key: string, combos: ModifierCombos): InputAction | null {
+  const { isCtrlOnly: ctrl, isCtrlShift: ctrlShift } = combos
+  if (ctrl && key === KEY.c) return { kind: 'copySelection' }
+  if (ctrl && key === KEY.v) return { kind: 'pasteClipboard' }
+  if (ctrl && key === KEY.z) return { kind: 'undoEdit' }
+  if (ctrl && key === KEY.y) return { kind: 'redoEdit' }
+  if (ctrlShift && key === KEY.z) return { kind: 'redoEdit' }
+  return null
+}
+
+// Spec: T-036, SK-9, SK-10, SK-21
+/** @purity pure */
+function fileOrTitleActionOfKey(key: string, combos: ModifierCombos): InputAction | null {
+  const { isPlain: plain, isCtrlOnly: ctrl } = combos
+  if (plain && key === KEY.f2) {
+    return { kind: 'editInPlace', target: { kind: 'documentTitle' } }
+  }
+  if (ctrl && key === KEY.o) return { kind: 'openDocumentFile' }
+  if (ctrl && key === KEY.s) return { kind: 'saveDocumentFile' }
+  if (ctrl && key === KEY.r) return { kind: 'reopenDocumentFile' }
+  if (plain && key === KEY.n) return { kind: 'startNewDocument' }
+  return null
+}
+
+// Spec: T-036, IN-5a, IN-4, MK-10, SK-24, IMPS-1874, IMPS-1875, IMPS-1876, SK-10, SK-20, SK-21, SK-6, SK-7, SK-9, IMPS-1887, SK-1, SK-1a
 /** @purity pure */
 export function commandFromKey(input: KeyInput, context: InputContext): TranslatedInput {
   const key = input.key
-  const modifiers = input.modifiers
-  const plain = isCombo(modifiers, false, false, false)
-  const ctrl = isCombo(modifiers, true, false, false)
-  const ctrlShift = isCombo(modifiers, true, true, false)
+  const combos = modifierCombosOf(input.modifiers)
+  const { isPlain: plain, isCtrlOnly: ctrl, isShiftOnly: shiftOnly, isCtrlShift: ctrlShift } = combos
+  const isDeleteKey = key === KEY.del || key === KEY.backspace
 
-  // WHY: a field asked for but not yet focused takes its keys too, or the first letter typed
-  // after MK-13 or HF-14 reaches SK-14 or SK-18 instead of the name.
+  // Why: a field asked for but not yet focused takes its keys too, or the first letter typed after MK-13 or HF-14 reaches SK-14 or SK-18 instead of the name.
   if (context.isTextEntryUnsettled || context.isTextFieldFocusWanted === true) {
-    if ((plain || isCombo(modifiers, false, true, false)) && isSingleCharacterKey(key)) return UNASSIGNED
-    if (plain && (key === KEY.del || key === KEY.backspace)) return UNASSIGNED
+    if ((plain || shiftOnly) && isSingleCharacterKey(key)) return UNASSIGNED
+    if (plain && isDeleteKey) return UNASSIGNED
   }
   if (context.isTextEntryUnsettled) {
     if (ctrl && (key === KEY.c || key === KEY.v || key === KEY.a)) return UNASSIGNED
@@ -52,9 +97,9 @@ export function commandFromKey(input: KeyInput, context: InputContext): Translat
   if (plain && key === KEY.enter) {
     if (context.isNoticeStanding === true) return acted({ kind: 'dismissNotice' })
     if (context.isTextEntryUnsettled) return acted({ kind: 'settleTextEntry' })
-    // WHY: same kind as the settle stage; only the shell knows whether its commit settled anything.
+    // Why: same kind as the settle stage; only the shell knows whether its commit settled anything.
     if (context.isPropertiesPanelShowing === true) return acted({ kind: 'settleTextEntry' })
-    // TRAP: with nothing chosen (task groups too) Enter stays unassigned, or tabbed-to controls lose activation.
+    // Trap: with nothing chosen (task groups too) Enter stays unassigned, or tabbed-to controls lose activation.
     return escapeContextOf(context).isSelectionStanding === true ? CONSUMED_ELSEWHERE : UNASSIGNED
   }
 
@@ -67,25 +112,15 @@ export function commandFromKey(input: KeyInput, context: InputContext): Translat
   if (ctrl && key === KEY.a) return CONSUMED_ELSEWHERE
   if (ctrl && key === KEY.f) return CONSUMED_ELSEWHERE
 
-  if (plain && (key === KEY.del || key === KEY.backspace)) {
+  if (plain && isDeleteKey) {
     return changed(deleteCommandsFor(context))
   }
 
-  if (ctrl && key === KEY.c) return acted({ kind: 'copySelection' })
-  if (ctrl && key === KEY.v) return acted({ kind: 'pasteClipboard' })
-  if (ctrl && key === KEY.z) return acted({ kind: 'undoEdit' })
-  if (ctrl && key === KEY.y) return acted({ kind: 'redoEdit' })
-  if (ctrlShift && key === KEY.z) return acted({ kind: 'redoEdit' })
-  if (plain && key === KEY.f2) {
-    return acted({ kind: 'editInPlace', target: { kind: 'documentTitle' } })
-  }
-  if (ctrl && key === KEY.o) return acted({ kind: 'openDocumentFile' })
-  if (ctrl && key === KEY.s) return acted({ kind: 'saveDocumentFile' })
-  if (ctrl && key === KEY.r) return acted({ kind: 'reopenDocumentFile' })
-  if (plain && key === KEY.n) return acted({ kind: 'startNewDocument' })
+  const shellAction = clipboardOrHistoryActionOfKey(key, combos) ?? fileOrTitleActionOfKey(key, combos)
+  if (shellAction !== null) return acted(shellAction)
 
   if (ctrlShift && key === KEY.e) return CONSUMED_ELSEWHERE
-  // WHY: screenEventFromInput sends F1, P and F11 (T-280, PI-18); acting here as well asks twice.
+  // Why: screenEventFromInput sends F1, P and F11 (T-280, PI-18); acting here as well asks twice.
   if (plain && (key === KEY.f1 || key === KEY.p || key === KEY.f11)) return CONSUMED_ELSEWHERE
 
   if (isTimeZoomKey(input)) {
@@ -96,7 +131,7 @@ export function commandFromKey(input: KeyInput, context: InputContext): Translat
     return verticalZoomAnswer(context, keyZoomFactor(context, key === KEY.plus), null, null)
   }
 
-  // TRAP: Ctrl alone with + / - / 0 stays UNASSIGNED; it is the browser's own zoom (T-255).
+  // Trap: Ctrl alone with + / - / 0 stays UNASSIGNED; it is the browser's own zoom (T-255).
   if (isDisplayScaleKey(input)) {
     return displayScaleStep(context, key === KEY.plus ? 1 : -1)
   }
@@ -115,64 +150,100 @@ function isPlusOrMinus(key: string): boolean {
   return key === KEY.plus || key === KEY.minus
 }
 
-// see SK-16, SK-16b
+// Spec: SK-16, SK-16b
 /** @purity pure */
 function isTimeZoomKey(input: KeyInput): boolean {
   return isCombo(input.modifiers, false, true, false) && isPlusOrMinus(input.key)
 }
 
-// see SK-16a, SK-16c
+// Spec: SK-16a, SK-16c
 /** @purity pure */
 function isVerticalZoomKey(input: KeyInput): boolean {
   return isCombo(input.modifiers, false, false, true) && isPlusOrMinus(input.key)
 }
 
-// see SK-22, SK-23, MK-10
+// Spec: SK-22, SK-23, MK-10, IMPS-1876, IMPS-1236
 /** @purity pure */
 function isDisplayScaleKey(input: KeyInput): boolean {
   return isCombo(input.modifiers, true, true, false) && isPlusOrMinus(input.key)
 }
 
-// see EL-17, UN-8, FR-039
+// Spec: EL-17, UN-8, FR-039
 /** @purity pure */
 export function isViewScaleKey(input: KeyInput): boolean {
   return isTimeZoomKey(input) || isVerticalZoomKey(input) || isDisplayScaleKey(input)
 }
 
-// see SK-3, SL-1, FR-046
+// Spec: SK-3, SL-1, FR-046, IMPS-1400, IMPS-1417, IMPS-1419, PTL-11
 /** @purity pure */
 function deleteCommandsFor(context: InputContext): readonly DocumentCommand[] {
-  const schedule = context.document.schedule
+  const schedule = context.document.scheduleData
   const commands: DocumentCommand[] = []
   for (const one of context.selection.items) {
     switch (one.kind) {
       case 'task':
-        commands.push({ kind: 'deleteTask', taskUid: one.uid })
+        commands.push({ type: 'deleteTask', taskUid: one.uid })
         break
       case 'dependency': {
         const successor = taskByUid(schedule, one.successorUid)
-        const edge = successor === null ? undefined : successor.dependencies[one.ordinal]
+        const edge = successor === null ? undefined : successor.predecessorLinks?.[one.ordinal]
         if (edge === undefined) break
         commands.push({
-          kind: 'deleteDependency',
+          type: 'deleteDependency',
           predecessorUid: edge.predecessorUid,
           successorUid: one.successorUid,
         })
         break
       }
       case 'highlightBox':
-        commands.push({ kind: 'deleteHighlightBox', highlightBoxId: one.id })
+        commands.push({ type: 'deleteHighlightBox', highlightBoxId: one.id })
         break
       case 'commentBox':
-        commands.push({ kind: 'deleteCommentBox', commentBoxId: one.id })
+        commands.push({ type: 'deleteCommentBox', commentBoxId: one.id })
         break
       case 'statusLine':
-        commands.push({ kind: 'clearStatusDate' })
+        commands.push({ type: 'editProject', clear: ['/statusDate'] })
         break
       case 'parentTaskLink':
-        commands.push({ kind: 'setTaskParentTask', taskUid: one.childUid, parentTaskUid: null })
+        commands.push({ type: 'editTask', taskUid: one.childUid, clear: ['/parentTaskUid'] })
         break
     }
   }
   return commands
+}
+
+// Spec: IN-4, IN-1, IF-9
+// Why: the focus answer stands the rung (IF-9); a held press gives the Esc to its interruption (IN-1).
+/** @purity pure */
+function isTextEntryRungOf(context: InputContext): boolean {
+  return context.isTextEntryFocused === true && context.pressed === null
+}
+
+// Spec: IN-4
+/** @purity pure */
+export function escapeContextOf(context: InputContext): EscapeContext {
+  const report = context.delayDiagnosticsReport ?? null
+  const resourceList = context.resourceList ?? null
+  const holidaySettings = context.holidaySettings ?? null
+  return {
+    isNoticeStanding: context.isNoticeStanding === true,
+    isTextEntryUnsettled: isTextEntryRungOf(context),
+    isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
+    isDragInProgress: context.pressed !== null,
+    isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
+    isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
+    isDelayDiagnosticsReportStanding: report !== null && report.shown !== 'minimized',
+    focusedWindow: context.focusedWindow ?? null,
+    isDelayDiagnosticsReportInFront: report?.isInFront === true,
+    isResourceListStanding: resourceList !== null && resourceList.shown !== 'minimized',
+    isResourceListInFront: resourceList?.isInFront === true,
+    isHolidaySettingsStanding: holidaySettings !== null && holidaySettings.shown !== 'minimized',
+    isHolidaySettingsInFront: holidaySettings?.isInFront === true,
+    isFocusInPropertiesPanel: context.isFocusInPropertiesPanel === true,
+    isArmed: context.screen.currentArmModeState.kind !== 'notArmed',
+    isPropertiesPanelOpen: context.isPropertiesPanelShowing === true,
+    isSelectionStanding: context.selection.items.length > 0 || (context.chosenTaskGroups?.length ?? 0) > 0,
+    isDualCursorMode: context.dualCursorFollowing !== null,
+    isFullScreen: context.screen.currentFullScreenModeState.kind === 'full',
+  }
 }

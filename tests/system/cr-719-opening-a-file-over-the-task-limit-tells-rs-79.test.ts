@@ -1,6 +1,6 @@
 // CR-719 spec-only system test on the built dist/index.html: opening a GRS JSON of 20001 tasks tells RS-79 and leaves the open document alone (FR-023, FR-076).
 import { expect, test } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { resolve } from 'node:path'
 import { settingNumber } from '../fixtures/setting-number'
 import { VIEWPORT, answerConfirmation, enableAgentApi, icon, launch, notificationText, press, readDocument, settle } from '../use-case/uc-harness'
@@ -8,38 +8,36 @@ import { VIEWPORT, answerConfirmation, enableAgentApi, icon, launch, notificatio
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const SPEC = resolve('docs', 'spec')
-const REQUIREMENTS = readFileSync(resolve(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n')
-const WORDS = JSON.parse(readFileSync(resolve(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-  reasons: { rowId: string; text: { ja: string; en: string }; nextStep: { ja: string; en: string } }[]
+const REQUIREMENTS = readRepoFile(resolve(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n')
+const WORDS = JSON.parse(readRepoFile(resolve(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+  reasons: { specTableRowId: string; text: { ja: string; en: string }; nextStep: { ja: string; en: string } }[]
 }
-const TEMPLATE = JSON.parse(readFileSync(resolve('src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as Record<string, any>
+const TEMPLATE = JSON.parse(readRepoFile(resolve('src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as Record<string, any>
 
 const FR_023_OVER_THE_LIMIT_IS_NOT_TAKEN =
-  '資源の上限（ファイルサイズ・件数・WBS のネストの深さ・解釈しない要素のネストの深さ）を `_assets/tbl-settings.md` の表 T-211 に従って持ち、超えた入力は取り込まず、超えた上限に当たる 表 T-233 の行を通知の仕組みへ運ぶこと（MUST）'
-const FR_023_NO_PARTIAL_APPLY = '部分的に適用してはならない（MUST NOT）'
-const NT_1_SAYS_WHY_IN_WORDS = 'どの項目が、なぜ誤りかを文字で示すこと（MUST）'
+  'もし入力が資源の上限（ファイルサイズ・件数・WBS のネストの深さ・解釈しない要素のネストの深さ）を超える場合、`GRS` は、その入力をインポートしないこと。\n\n**表 T-648 — 資源の上限を超えた入力をインポートしないことの実装仕様**\n\n| 行 ID | 何についてか | 実装仕様 | traces |\n| --- | --- | --- | --- |\n| IMPS-938 | 資源の上限 | `GRS` は、資源の上限を `_assets/tbl-settings.md` の表 T-211 に従って持つこと。 | FR-342 |\n| IMPS-939 | 超えたときの通知 | もし入力が資源の上限を超える場合、`GRS` は、超えた上限に当たる 表 T-233 の行を通知の仕組みへ運ぶこと'
+const FR_023_NO_PARTIAL_APPLY = '`GRS` は、インポートしない入力を部分的に適用しないこと。'
+const NT_1_SAYS_WHY_IN_WORDS = 'もし入力を受け付けない場合、`GRS` は、どの項目が、なぜ誤りかを文字で示すこと'
 
 const LIMIT = settingNumber('S-114')
-const RS_79 = WORDS.reasons.find((one) => one.rowId === 'RS-79')
+const RS_79 = WORDS.reasons.find((one) => one.specTableRowId === 'RS-79')
 
-// see S-114
+// Spec: S-114
 const spelled = (words: string): string => words.replace('{importMaxItems}', String(LIMIT))
 
-// WHY: the shipped template already holds 1000 Tasks on its task groups; clones of its first Task and its first membership bring the count one past the limit.
+// Why: the shipped template already holds 1000 Tasks on its task groups; clones of its first Task and its first membership bring the count one past the limit.
 const oneTaskOverTheLimit = (): string => {
-  const schedule = structuredClone(TEMPLATE['schedule']) as Record<string, any[]> & { project: Record<string, unknown> }
-  const task = schedule['tasks']![0]
-  const member = schedule['taskGroupMembers']![0]
-  const visual = schedule['taskVisuals']![0]
-  let uid = Math.max(...schedule['tasks']!.map((one) => one['uid'] as number))
-  while (schedule['tasks']!.length < LIMIT + 1) {
+  const scheduleData = structuredClone(TEMPLATE['scheduleData']) as Record<string, any> & { tasks: Record<string, unknown>[] }
+  // Why: beta keeps the task group and the style on the task itself (grs.taskGroupId, grs.style), so a clone carries both.
+  const task = scheduleData.tasks[0]!
+  let uid = Math.max(...scheduleData.tasks.map((one) => one['uid'] as number))
+  while (scheduleData.tasks.length < LIMIT + 1) {
     uid += 1
-    schedule['tasks']!.push({ ...structuredClone(task), uid, name: `Extra ${uid}` })
-    schedule['taskGroupMembers']!.push({ ...member, taskUid: uid })
-    schedule['taskVisuals']!.push({ ...structuredClone(visual), taskUid: uid })
+    const { siblingIndex: _siblingIndex, ...clone } = structuredClone(task)
+    scheduleData.tasks.push({ ...clone, uid, name: `Extra ${uid}` })
   }
-  schedule.project['uidHighWaterMark'] = uid
-  return JSON.stringify({ ...TEMPLATE, schedule })
+  scheduleData['highestIssuedUid'] = uid
+  return JSON.stringify({ ...TEMPLATE, scheduleData })
 }
 
 test('the clauses this test is driven by still stand', () => {
@@ -56,8 +54,8 @@ test(`${FR_023_NO_PARTIAL_APPLY}: a GRS JSON of ${LIMIT + 1} tasks opened throug
     ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = { name: 'over-the-limit.json', text: given }
   }, text)
   await press(page, 'IC-1')
-  if (await page.locator('[data-role="Open Chooser"]').count()) {
-    await page.click(icon('IC-71', '[data-role="Open Chooser"]'))
+  if (await page.locator('[data-role="Open As Dialog"]').count()) {
+    await page.click(icon('IC-71', '[data-role="Open As Dialog"]'))
     await settle(page)
   }
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')

@@ -1,6 +1,6 @@
 // DFC-2968 spec-only cases: for a snapped comment box, the search column SQ-9 (T-331) and the jump SJ-6 (T-332) read the date-time where the tip stands now (FR-019), so moving the target task or highlight box changes what they show.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -27,26 +27,26 @@ import { specTable, unbroken } from './spec-table'
 
 afterEach(restoreAnimationFrames)
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FR-019
+// Spec: FR-019
 const FR_019_SHOWN_DATE =
-  '線先が立つ日時は、吸着していれば吸着先のその点の日時（対象を消したときに ① へ書く日時と同じ求め方）、そうでなければ ① の日時（`AT-113`）とする —— 検索の表の `SQ-9` と飛び先（表 T-332 の `SJ-6`）もこれを読む。'
-const FR_019_FOLLOWS = '② の線先は、描くたびに対象の図形から点を求めること（MUST） —— 対象を動かす命令は注記を書かず'
-// see T-331, SQ-9
+  '`GRS` は、線先が立つ日時を、吸着していれば吸着先のその点の日時（対象を消したときに ① へ書く日時と同じ求め方）、吸着していなければ ① の日時（`AT-113`）とすること。'
+const FR_019_FOLLOWS = '`GRS` は、② の線先を、描くたびに対象の図形から点を求めて描くこと'
+// Spec: T-331, SQ-9
 const SQ_9_SOURCE = '線先が立つ日時（`FR-019`） —— 吸着していれば吸着先のその点の日時、そうでなければ `CommentBox.anchorDate`（`AT-113`）'
-// see T-332, SJ-6
+// Spec: T-332, SJ-6
 const SJ_6_DATE = 'コメントボックスは `SQ-9` と同じ線先が立つ日時'
 
 const cellsOf = (table: string, id: string): string =>
   unbroken((specTable(table).rows.find((one) => one.id === id)?.cells ?? []).join(' '))
 
-// WHY: the copy stored at snap time lies a fortnight away from every target, so reading it is told apart at once.
+// Why: the copy stored at snap time lies a fortnight away from every target, so reading it is told apart at once.
 const STALE = april(2, '06:00:00')
 const MS_PER_MINUTE = 60_000
 const MINUTES_PER_DAY = 24 * 60
 const SHIFT_DAYS = 7
-// WHY: two free boxes on known dates give the screen's minute-per-pixel map without assuming how the axis is built.
+// Why: two free boxes on known dates give the screen's minute-per-pixel map without assuming how the axis is built.
 const REF_A = '78600000-0000-4000-8000-0000000000f1'
 const REF_B = '78600000-0000-4000-8000-0000000000f2'
 const REF_A_DATE = april(3, '00:00:00')
@@ -54,42 +54,38 @@ const REF_B_DATE = april(27, '00:00:00')
 
 const minutesOf = (text: string): number => Date.parse(`${text.slice(0, 16)}:00Z`) / MS_PER_MINUTE
 
+const freePoint = (dateTime: string, taskGroupId: string): Record<string, unknown> => ({
+  leaderTarget: { type: 'freePoint', dateTime, taskGroupId, taskGroupTopOffsetPercent: 50 },
+})
+
 const snapped = (tip: Record<string, unknown>, highlight: Record<string, unknown> = {}): Document =>
   documentWith(
     [
-      commentRow({ anchorDate: STALE, ...tip }),
-      commentRow({ id: REF_A, anchorDate: REF_A_DATE, anchorTaskGroupId: groupOf(SECOND_BAR_UID) }),
-      commentRow({ id: REF_B, anchorDate: REF_B_DATE, anchorTaskGroupId: groupOf(SECOND_BAR_UID) }),
+      commentRow({ ...tip }),
+      commentRow({ id: REF_A, ...freePoint(REF_A_DATE, groupOf(SECOND_BAR_UID)) }),
+      commentRow({ id: REF_B, ...freePoint(REF_B_DATE, groupOf(SECOND_BAR_UID)) }),
     ],
     [highlightRow(highlight)],
   )
 
 const toBar = (point: string): Record<string, unknown> => ({
-  anchorTaskGroupId: groupOf(SECOND_BAR_UID),
-  anchorTaskUid: SECOND_BAR_UID,
-  anchorTaskFigure: 'plannedBar',
-  anchorSnapPoint: point,
+  leaderTarget: { type: 'task', taskUid: SECOND_BAR_UID, snapPart: 'planBar', snapPoint: point },
 })
 const toMilestone = (point: string): Record<string, unknown> => ({
-  anchorTaskGroupId: groupOf(MILESTONE_UID),
-  anchorTaskUid: MILESTONE_UID,
-  anchorTaskFigure: 'milestone',
-  anchorSnapPoint: point,
+  leaderTarget: { type: 'task', taskUid: MILESTONE_UID, snapPart: 'milestoneMark', snapPoint: point },
 })
 const toHighlight = (point: string): Record<string, unknown> => ({
-  anchorTaskGroupId: groupOf(MILESTONE_UID),
-  anchorHighlightBoxId: HIGHLIGHT_ID,
-  anchorSnapPoint: point,
+  leaderTarget: { type: 'highlightBox', highlightBoxId: HIGHLIGHT_ID, snapPoint: point },
 })
 
 const searched = (document: Document): string => {
-  const row = searchRowsOf(document.schedule, '').commentBoxRows.find((one) => one.commentBoxId === COMMENT_ID)
+  const row = searchRowsOf(document.scheduleData, '').commentBoxRows.find((one) => one.commentBoxId === COMMENT_ID)
   if (row === undefined) throw new Error('premise: the comment box has a search row')
   if (row.anchorDate === null || row.anchorDate === undefined) throw new Error('premise: the search row has a date')
   return row.anchorDate
 }
 
-// WHY: the minute under the drawn tip, read off the two reference tips; one pixel is the tolerance.
+// Why: the minute under the drawn tip, read off the two reference tips; one pixel is the tolerance.
 const drawnMinutesOf = (document: Document): { minutes: number; minutesPerPx: number } => {
   const { loop } = stage(document)
   const a = tipOf(loop, REF_A).x
@@ -106,29 +102,28 @@ const expectSearchedWhereDrawn = (document: Document): void => {
   )
 }
 
-// WHY: FR-019 defines the snapped date as the one the delete command writes back to the free point (CM-7, CM-53).
+// Why: FR-019 defines the snapped date as the one the delete command writes back to the free point (CM-7, CM-53).
 const freedOf = (document: Document, deletion: Record<string, unknown>): string => {
-  const box = accepted(run(document, deletion)).schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
-  if (box?.anchorDate === null || box?.anchorDate === undefined) throw new Error('premise: the delete wrote a free date')
-  return box.anchorDate
+  const target = accepted(run(document, deletion)).scheduleData.commentBoxes?.find((one) => one.id === COMMENT_ID)?.leaderTarget
+  if (target?.type !== 'freePoint') throw new Error('premise: the delete wrote a free date')
+  return target.dateTime
 }
-const DELETE_BAR = { kind: 'deleteTask', taskUid: SECOND_BAR_UID }
-const DELETE_MILESTONE = { kind: 'deleteTask', taskUid: MILESTONE_UID }
-const DELETE_HIGHLIGHT = { kind: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID }
+const DELETE_BAR = { type: 'deleteTask', taskUid: SECOND_BAR_UID }
+const DELETE_MILESTONE = { type: 'deleteTask', taskUid: MILESTONE_UID }
+const DELETE_HIGHLIGHT = { type: 'deleteHighlightBox', highlightBoxId: HIGHLIGHT_ID }
 
 const tipXOf = (document: Document): number => tipOf(stage(document).loop, COMMENT_ID).x
 
 const movedBar = (document: Document): Document =>
   accepted(
     run(document, {
-      kind: 'setTaskPlanDates',
+      type: 'editTask',
       taskUid: SECOND_BAR_UID,
-      start: april(16 + SHIFT_DAYS, '00:00:00'),
-      finish: april(20 + SHIFT_DAYS, '17:00:00'),
+      set: { start: april(16 + SHIFT_DAYS, '00:00:00'), finish: april(20 + SHIFT_DAYS, '17:00:00') },
     }),
   )
 
-// see SJ-6
+// Spec: SJ-6
 type Reach = Parameters<typeof searchJumpWrites>[3]
 const REACH: Reach = { pxPerDay: 20, leftReachPx: 0, drawnTaskGroups: [], areaWidth: 900, landing: null }
 const jumpOf = (document: Document): unknown => {
@@ -136,9 +131,10 @@ const jumpOf = (document: Document): unknown => {
     string,
     unknown
   > | null
-  return write === null ? null : { scrollDate: write['scrollDate'], scrollDateFraction: write['scrollDateFraction'] }
+  const place = ((write?.['set'] as Record<string, unknown> | undefined)?.['scrollPosition'] ?? null) as Record<string, unknown> | null
+  return place === null ? null : { leftEdgeDay: place['leftEdgeDay'], leftEdgeDayOffsetPercent: place['leftEdgeDayOffsetPercent'] }
 }
-const freeAt = (date: string): Document => snapped({ anchorDate: date, anchorTaskGroupId: groupOf(SECOND_BAR_UID) })
+const freeAt = (date: string): Document => snapped(freePoint(date, groupOf(SECOND_BAR_UID)))
 
 describe('DFC-2968 premise -- the spec still says what these cases check', () => {
   it('FR-019 names the shown date and says SQ-9 and SJ-6 read it', () => {
@@ -176,7 +172,7 @@ describe(`SQ-9 (T-331): ${SQ_9_SOURCE}`, () => {
     expect(minutesOf(searched(document))).toBe(minutesOf(freedOf(document, deletion)))
   })
 
-  // WHY: points standing on 0:00 of a day sit on a column edge, so the drawn pixel names the same minute (a time of day is not drawn at this zoom).
+  // Why: points standing on 0:00 of a day sit on a column edge, so the drawn pixel names the same minute (a time of day is not drawn at this zoom).
   it.each([
     ['planned bar', 'topLeftCorner', toBar],
     ['highlight box', 'topLeftCorner', toHighlight],
@@ -190,8 +186,8 @@ describe(`SQ-9 after the target moved -- ${FR_019_FOLLOWS}`, () => {
   it.each(['topLeftCorner', 'rightMiddle'])('moving the snapped task a week moves the searched date by that week (%s)', (point) => {
     const before = snapped(toBar(point))
     const after = movedBar(before)
-    const box = after.schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
-    expect(box?.anchorDate, 'premise: the move does not rewrite the stored copy').toBe(STALE)
+    const box = after.scheduleData.commentBoxes?.find((one) => one.id === COMMENT_ID)
+    expect(box?.leaderTarget, 'premise: the move does not rewrite the stored copy').toEqual(toBar(point)['leaderTarget'])
     expect(minutesOf(searched(after)) - minutesOf(searched(before))).toBe(SHIFT_DAYS * MINUTES_PER_DAY)
     expect(minutesOf(searched(after))).toBe(minutesOf(freedOf(after, DELETE_BAR)))
     const pxPerMinute = 1 / drawnMinutesOf(before).minutesPerPx
@@ -205,13 +201,13 @@ describe(`SQ-9 after the target moved -- ${FR_019_FOLLOWS}`, () => {
     const before = snapped(toHighlight('rightMiddle'))
     const after = accepted(
       run(before, {
-        kind: 'setHighlightBoxRange',
+        type: 'editHighlightBox',
         highlightBoxId: HIGHLIGHT_ID,
-        range: {
-          start: april(18, '00:00:00'),
-          finish: april(21, '23:59:00'),
-          topTaskGroupId: groupOf(MILESTONE_UID),
-          bottomTaskGroupId: groupOf(SECOND_BAR_UID),
+        set: {
+          firstDay: april(18, '00:00:00').slice(0, 10),
+          lastDay: april(21, '23:59:00').slice(0, 10),
+          firstTaskGroupId: groupOf(MILESTONE_UID),
+          lastTaskGroupId: groupOf(SECOND_BAR_UID),
         },
       }),
     )

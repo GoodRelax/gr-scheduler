@@ -1,6 +1,6 @@
 // see CR-796, AG-12, design-mcp-relay 3.1 (tool list), T-107, T-108
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 function readText(relative: string): string {
-  return readFileSync(resolve(ROOT, relative), 'utf8')
+  return readRepoFile(resolve(ROOT, relative), 'utf8')
 }
 
 function readJson(relative: string): any {
@@ -21,7 +21,7 @@ const ROW_ID = /\b[A-Z]{1,4}-\d+[a-z]?\b/
 const TABLE_ID = /\bT-\d+[a-z]?\b/
 const JAPANESE = /[぀-ヿ一-鿿]/
 
-// WHY: ASCII-only means no CJK, no em dash and no typographic quotes either
+// Why: ASCII-only means no CJK, no em dash and no typographic quotes either
 function isAscii(text: string): boolean {
   return /^[\x00-\x7f]*$/.test(text)
 }
@@ -40,7 +40,7 @@ interface Walked {
   readonly text: string
 }
 
-// WHY: collect every `description` string in the tree, whatever the nesting (properties, items, oneOf)
+// Why: collect every `description` string in the tree, whatever the nesting (properties, items, oneOf)
 function descriptionsIn(node: unknown, path: string, into: Walked[]): void {
   if (Array.isArray(node)) {
     node.forEach((each, index) => descriptionsIn(each, `${path}[${index}]`, into))
@@ -56,7 +56,7 @@ function descriptionsIn(node: unknown, path: string, into: Walked[]): void {
   }
 }
 
-// WHY: collect every string value (and every key) in the tree
+// Why: collect every string value (and every key) in the tree
 function stringsIn(node: unknown, path: string, into: Walked[], skipKey?: string): void {
   if (typeof node === 'string') {
     into.push({ path, text: node })
@@ -86,6 +86,7 @@ const tools: { name: string; description: string; inputSchema: unknown }[] = des
 const memberRows: { name: string; carries: { en: string[] } }[] = members.members.rows
 const commandRows: { name: string; carries: { en: string[] } }[] = commands.rows
 
+// Spec: T-107
 describe('CR-796 slice 3 -- tool descriptions are English and hold no row id', () => {
   it('every spec member has a tool and every tool has a member (T-107)', () => {
     expect(tools.map((each) => each.name).sort()).toEqual(memberRows.map((each) => each.name).sort())
@@ -143,14 +144,14 @@ describe('CR-796 slice 3 -- the spec address is given once, in the initialize in
 })
 
 describe('CR-796 slice 3 -- grs-commands.schema.json reads English', () => {
-  // WHY: each oneOf entry names its command's definition by $ref (CR-806).
+  // Why: each oneOf entry names its command's definition by $ref (CR-806).
   const branches: any[] = commandsSchema.oneOf.map((one: any) => commandsSchema.$defs[one.$ref.replace('#/$defs/', '')])
 
   function kindOf(branch: any): string {
-    return branch.properties.kind.const
+    return branch.properties.type.const
   }
 
-  it('there is one branch per command row, matched by kind', () => {
+  it('there is one branch per command row, matched by type', () => {
     expect(branches.map(kindOf).sort()).toEqual(commandRows.map((each) => each.name).sort())
   })
 
@@ -199,6 +200,6 @@ describe('CR-796 slice 3 -- the printed tables stay Japanese', () => {
   })
 
   it('tbl-document-commands.md still holds its Japanese words', () => {
-    expect(readText('docs/spec/_assets/tbl-document-commands.md')).toContain('文書名を変える')
+    expect(readText('docs/spec/_assets/tbl-document-commands.md')).toContain('文書の基本情報（文書名')
   })
 })

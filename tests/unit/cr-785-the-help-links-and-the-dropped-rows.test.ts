@@ -1,6 +1,6 @@
 // CR-785: the two help links, the IC-20 link in S-503 underlined, and the rows (MK-15, MK-16, MK-17, note *1) the help drops.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -18,7 +18,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type { ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
@@ -41,17 +41,17 @@ type Words = Readonly<Record<string, string>>
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 interface Manuscript {
-  readonly icons: readonly { readonly rowId: string; readonly label: Words; readonly hint: Words }[]
-  readonly helpLinks?: readonly { readonly link: string; readonly rowId?: string; readonly text: Words }[]
-  readonly helpNotes?: readonly { readonly rowId: string; readonly text: Words }[]
+  readonly icons: readonly { readonly specTableRowId: string; readonly label: Words; readonly hint: Words }[]
+  readonly helpLinks?: readonly { readonly link: string; readonly specTableRowId?: string; readonly text: Words }[]
+  readonly helpNotes?: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly helpFootnotes?: unknown
 }
 
 const DICTIONARY = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as Manuscript
 
 const linkWords = (link: string, language: DisplayLanguage): string => {
@@ -60,9 +60,9 @@ const linkWords = (link: string, language: DisplayLanguage): string => {
   return found
 }
 
-const iconWords = (rowId: string): { readonly label: Words; readonly hint: Words } => {
-  const found = DICTIONARY.icons.find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary has no icons ${rowId}`)
+const iconWords = (specTableRowId: string): { readonly label: Words; readonly hint: Words } => {
+  const found = DICTIONARY.icons.find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary has no icons ${specTableRowId}`)
   return found
 }
 
@@ -95,7 +95,7 @@ const REGIONS: ScreenRegions = (() => {
   const height = 1080
   const headerHeight = 56
   const rulerHeightPx = 48
-  const titleWidth = SETTINGS.taskGroupPanelWidthPx
+  const titleWidth = SETTINGS.taskGroupPanelWidthPx as number
   const propertiesWidth = 300
   const padding = SETTINGS_CONSTANTS.canvasPadding
   const barThickness = 8
@@ -125,7 +125,7 @@ const SCHEDULE = {
   highlightBoxes: [],
   taskOrigins: [],
   baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,
@@ -157,11 +157,11 @@ const sessionWith = (
     ...emptyScreenSession.screen,
     screenLanguage,
     helpLanguage,
-    propertiesPanelContentState: {
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
-    ...(isHelpShown ? { helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } } : {}),
+    ...(isHelpShown ? { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } } : {}),
   },
 }) as unknown as ScreenSession
 
@@ -190,7 +190,7 @@ const AREA = { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } }
 
 const EMPTY_VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -225,7 +225,7 @@ function drawnHelp(
   const theme: ScreenTheme = { preference, hue: 214 }
   const built = wire(theme, { 'App Header': 37 })
   surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language: screenLanguage, helpModal: modal })
-  return { built, help: oneByRole(built.root(), 'Help Modal') }
+  return { built, help: oneByRole(built.root(), 'Help Window') }
 }
 
 const withAttribute = (root: FakeElement, name: string, value: string): FakeElement[] =>
@@ -271,7 +271,7 @@ const declared = (element: FakeElement, name: string): string => {
   return typeof property === 'string' ? property : ''
 }
 
-// WHY: color and text-decoration pass down the tree, so the nearest write at or above the anchor is what the reader sees.
+// Why: color and text-decoration pass down the tree, so the nearest write at or above the anchor is what the reader sees.
 function nearestStyle(element: FakeElement, property: string, stop: FakeElement): string {
   for (let at: FakeElement | null = element; at !== null; at = at.parentNode) {
     const written = styleMap(at).get(property)
@@ -297,31 +297,32 @@ function inkOf(built: Stage, anchor: FakeElement, help: FakeElement): string {
   return ''
 }
 
+// Spec: IMPS-1157
 describe('CR-785 -- the premises read from the specification', () => {
   it('FR-036 puts two links, one per line, above the frame of the basics block, and names the dictionary section', () => {
-    expect(REQUIREMENTS).toContain('の枠のすぐ上に、2 つのリンクを 1 行ずつ縦に並べて置くこと（MUST）')
-    expect(REQUIREMENTS).toContain('2 つのリンクの語は `FR-038` の辞書（`helpLinks` の `download` と `about`）が持つこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、ヘルプの基本操作の塊（辞書の見出しの `basics`）の枠のすぐ上に、2 つのリンクを 1 行ずつ縦に並べて置くこと')
+    expect(REQUIREMENTS).toContain('`GRS` は、2 つのリンクの語を `FR-038` の辞書（`helpLinks` の `download` と `about`）から取ること')
   })
 
   it('FR-036 sends the upper link to S-350 and the lower to S-583 plus ?lang=, both in a new tab', () => {
-    expect(REQUIREMENTS).toContain('上のリンクの宛先は `_assets/tbl-settings.md` の 表 T-206 の `S-350`（最新版を入手する頁）')
-    expect(REQUIREMENTS).toContain('下のリンクの宛先は同表の `S-583` の所にヘルプの言語を `?lang=ja` ／ `?lang=en` で付けたもの')
-    expect(REQUIREMENTS).toContain('どちらも押したら閲覧環境の新しいタブで開くこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、上のリンクの宛先を `_assets/tbl-settings.md` の 表 T-206 の `S-350`（最新版を入手する頁）とし')
+    expect(REQUIREMENTS).toContain('下のリンクの宛先を 表 T-206 の `S-583` の所にヘルプの言語を `?lang=ja` ／ `?lang=en` で付けたものとすること')
+    expect(REQUIREMENTS).toContain('利用者が 2 つのリンクのどちらかを押したとき、`GRS` はリンクの宛先を閲覧環境の新しいタブで開くこと')
   })
 
   it('FR-036 draws every help link in S-503 with an underline: the two, the IC-20 one and the FR-069 copyright', () => {
-    expect(REQUIREMENTS).toContain('この 2 つ、`IC-20` の項目に添えるリンク、`FR-069` の著作権表示 —— の字は、`_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で下線を引いて描くこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、ヘルプのリンク（`IMPS-1145` の 2 つ、`IC-20` の項目に添えるリンク、`FR-069` の著作権表示）の字を、`_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で下線を引いて描くこと')
   })
 
   it('FR-036 gives the IC-20 item a link after its name, unparenthesised; only IC-54 keeps parentheses', () => {
-    expect(REQUIREMENTS).toContain('`IC-20` の項目には、名の語の後ろに、最新版を入手する頁（`_assets/tbl-settings.md` の 表 T-206 の `S-350`）へのリンクを添え、押したら閲覧環境の新しいタブで開くこと（MUST）')
-    expect(REQUIREMENTS).toContain('⭐ `IC-54` の項目に添える語は、丸括弧で囲むこと（MUST）')
-    expect(REQUIREMENTS).toContain('`IC-20` に添えるリンクは囲まない')
+    expect(REQUIREMENTS).toContain('`GRS` は、`IC-20` の項目の名の語の後ろに、最新版を入手する頁（`_assets/tbl-settings.md` の 表 T-206 の `S-350`）へのリンクを添えること。利用者が `IC-20` のリンクを押したとき、`GRS` は頁を閲覧環境の新しいタブで開くこと。')
+    expect(REQUIREMENTS).toContain('`GRS` は、`IC-54` の項目に添える語を丸括弧で囲むこと')
+    expect(REQUIREMENTS).toContain('`GRS` は、`IC-20` に添えるリンクを丸括弧で囲まないこと')
   })
 
-  // WHY: CR-850 retired MK-17; FR-036 now names it as a gap of table T-023, still left off the help.
+  // Why: CR-850 retired MK-17; FR-036 now names it as a gap of table T-023, still left off the help.
   it('FR-036 names MK-2 / MK-5 / MK-7 alone of table T-023, puts MK-15 / MK-16 among the rows learned by touching and MK-17 among the gaps', () => {
-    expect(REQUIREMENTS).toContain('表 T-023 の `MK-2` / `MK-5` / `MK-7` と、下の 表 T-255 の行を示すこと（MUST）')
+    expect(REQUIREMENTS).toContain('表 T-023 の `MK-2` / `MK-5` / `MK-7` と、表 T-255 の行を示すこと')
     expect(REQUIREMENTS).toContain('`MK-13` / `MK-15` / `MK-16`）と、内部の取り決め')
     expect(REQUIREMENTS).toContain('欠番（`MK-17`）')
   })
@@ -336,9 +337,9 @@ describe('CR-785 -- the premises read from the specification', () => {
       for (const language of LANGUAGES) expect(linkWords(link, language).trim().length, `${link} ${language}`).toBeGreaterThan(0)
       expect(linkWords(link, 'ja'), link).not.toBe(linkWords(link, 'en'))
     }
-    expect((DICTIONARY.helpLinks ?? []).find((one) => one.link === 'agentApi')?.rowId).toBe('IC-20')
+    expect((DICTIONARY.helpLinks ?? []).find((one) => one.link === 'agentApi')?.specTableRowId).toBe('IC-20')
     expect(DICTIONARY.helpFootnotes).toBeUndefined()
-    expect((DICTIONARY.helpNotes ?? []).map((one) => one.rowId)).toEqual(['IC-54'])
+    expect((DICTIONARY.helpNotes ?? []).map((one) => one.specTableRowId)).toEqual(['IC-54'])
   })
 
   it('S-350 and S-583 are https addresses without a query of their own, and are two different pages', () => {
@@ -416,7 +417,7 @@ describe('FR-036 (MUST) -- the IC-20 item carries a link to S-350 after its name
   })
 
   it.each(LANGUAGES)('%s: the IC-54 item keeps its word in parentheses', (language) => {
-    const word = (DICTIONARY.helpNotes ?? []).find((one) => one.rowId === 'IC-54')?.text[language] ?? ''
+    const word = (DICTIONARY.helpNotes ?? []).find((one) => one.specTableRowId === 'IC-54')?.text[language] ?? ''
     expect(word.startsWith('(') && word.endsWith(')')).toBe(true)
     const text = helpOf(language).entries.find((one) => one.row === 'IC-54')?.text ?? ''
     expect(text.endsWith(word)).toBe(true)
@@ -601,6 +602,7 @@ describe('FR-036 (MUST) -- every help link is drawn in the S-503 colour with an 
   ]
 
   describe.each(LANGUAGES)('%s', (language) => {
+    // Spec: IMPS-1146
     it.each(['light', 'dark'] as const)('%s theme: the ink is the S-503 value of that theme', (preference) => {
       const { built, help } = drawnHelp(language, language, preference)
       for (const [name, anchor] of linksOf(help)) {

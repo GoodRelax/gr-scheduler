@@ -13,6 +13,7 @@ import {
   pageNotConnectedResult,
 } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -204,7 +205,7 @@ class FakePage {
   }
 
   presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   notice(notice: unknown): void {
@@ -238,9 +239,9 @@ class FakePage {
 
 const defaultAnswerer: Answerer = (call) => {
   const method = String(call['method'])
-  if (method === 'agentApiVersion') return { result: '1.0-fake' }
-  if (method === 'watchChanges') return { result: { hasReplacedEarlierWatch: false } }
-  return { result: { ok: true, stamp: 'stamp-1', value: { method, params: call['params'] } } }
+  if (method === 'pageAgentApiVersion') return { result: '1.0-fake' }
+  if (method === 'watchChanges') return { result: { isEarlierWatchReplaced: false } }
+  return { result: { isAccepted: true, stamp: 'stamp-1', value: { method, params: call['params'] } } }
 }
 
 const sockets: Socket[] = []
@@ -377,7 +378,7 @@ async function connectPage(answerer: Answerer = defaultAnswerer): Promise<FakePa
   opened.page.presentKey(keyOf(theRelay().pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('pageAgentApiVersion')
     if (!isPageNotConnected(result)) return opened.page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -417,12 +418,14 @@ afterEach(async () => {
   client.input.end()
 })
 
+// Spec: AG-12
 describe('SEAM-3 start: where the relay listens and what it tells (AG-12 (1) (7), design 4 and 7)', () => {
-  it('design 4 step 1: the page URL is http://127.0.0.1:<port>/#<key>, and it is written to the log', () => {
+  it('design 4 step 1: the page URL is http://127.0.0.1:<port>/#<key>, and the log holds it with the key cut', () => {
     const { port, pageUrl } = theRelay()
     expect(Number.isInteger(port) && port > 0).toBe(true)
     expect(pageUrl.startsWith(`http://127.0.0.1:${String(port)}/#`)).toBe(true)
-    expect(logLines.some((line) => line.includes(pageUrl))).toBe(true)
+    expect(logLines.some((line) => line.includes(`http://127.0.0.1:${String(port)}/#...`))).toBe(true)
+    expect(logLines.some((line) => line.includes(keyOf(pageUrl)))).toBe(false)
   })
 
   it('AG-12 (7): the key is URL-safe and long enough for 128 random bits', () => {
@@ -494,20 +497,31 @@ describe('SEAM-3 HTTP: the relay hands out the page and nothing else (design 3.2
   })
 })
 
+// Spec: AG-12
 describe('SEAM-3 WebSocket: who may connect (AG-12 (3) (7), design 5 and 7, CR-620)', () => {
   it('AG-12 (7): the page\'s own origin upgrades on /', async () => {
     const opened = await handshake(theRelay().port, {})
     expect(opened.status).toBe(101)
   })
 
-  it('AG-12 (7) / CR-620: another Origin, "null", or none at all is refused with 403 and no upgrade', async () => {
+  // Why: CR-882 overturned the refusal of "null" (BGQA43 question 4); the public GRS and a file page are taken too.
+  it('AG-12 (7) / CR-882: the public GRS origin and the "null" origin of a file page upgrade on /', async () => {
+    for (const one of ['https://goodrelax.github.io', 'null']) {
+      const opened = await handshake(theRelay().port, { origin: one })
+      expect(opened.status, one).toBe(101)
+    }
+  })
+
+  it('AG-12 (7) / CR-620: another Origin, or none at all, is refused with 403 and no upgrade', async () => {
     const port = theRelay().port
     for (const one of [
       `http://localhost:${String(port)}`,
       `https://127.0.0.1:${String(port)}`,
       `http://127.0.0.1:${String(port + 1)}`,
       'http://evil.example',
-      'null',
+      'https://example.com',
+      'http://goodrelax.github.io',
+      'https://goodrelax.github.io.evil.example',
       null,
     ]) {
       const opened = await handshake(port, { origin: one })
@@ -576,6 +590,7 @@ describe('SEAM-3 WebSocket: who may connect (AG-12 (3) (7), design 5 and 7, CR-6
   })
 })
 
+// Spec: AG-12
 describe('SEAM-3 MCP over stdio: the protocol messages', () => {
   it('SEAM-3 initialize: echoes the client\'s protocol version, tools and resources capabilities, serverInfo grs-relay', async () => {
     const answer = await client.request('initialize', {
@@ -646,6 +661,7 @@ describe('SEAM-3 MCP over stdio: the protocol messages', () => {
   })
 })
 
+// Spec: AG-5, AG-9a, AG-12, RS-61
 describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)', () => {
   it('design 3.2: the call reaches the page as method + params, and the page\'s result comes back structured', async () => {
     const page = await connectPage()
@@ -654,7 +670,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
     expect(asked).toHaveLength(1)
     expect(asked[0]?.['jsonrpc']).toBe('2.0')
     expect(asked[0]?.['params']).toEqual({ word: 'kick-off' })
-    const expected = { ok: true, stamp: 'stamp-1', value: { method: 'readSearchRows', params: { word: 'kick-off' } } }
+    const expected = { isAccepted: true, stamp: 'stamp-1', value: { method: 'readSearchRows', params: { word: 'kick-off' } } }
     expect(result['structuredContent']).toEqual(expected)
     expect(result['content']).toEqual([{ type: 'text', text: JSON.stringify(expected) }])
     expect(result['isError'] ?? false).toBe(false)
@@ -667,14 +683,14 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
   })
 
   it('AG-9a: a refusal travels unchanged and is not an MCP error', async () => {
-    const refusal = { target: 'applyCommands', reason: 'RS-61', stamp: 'stamp-9', refusals: [{ target: 'task:2' }] }
+    const refusal = { refusedBy: 'page', member: 'applyCommands', reason: 'RS-61', stamp: 'stamp-9', commandRefusals: [{ target: 'task:2' }] }
     await connectPage((call) =>
       call['method'] === 'applyCommands'
-        ? { result: { ok: false, refusal } }
+        ? { result: { isAccepted: false, refusal } }
         : defaultAnswerer(call, undefined as unknown as FakePage),
     )
-    const result = await client.callTool('applyCommands', { request: { stamp: 'stamp-8', commands: [] } })
-    expect(result['structuredContent']).toEqual({ ok: false, refusal })
+    const result = await client.callTool('applyCommands', { request: { expectedStamp: 'stamp-8', commands: [] } })
+    expect(result['structuredContent']).toEqual({ isAccepted: false, refusal })
     expect(result['isError'] ?? false).toBe(false)
   })
 
@@ -682,7 +698,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
     const base64 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]).toString('base64')
     await connectPage((call) =>
       call['method'] === 'exportPng'
-        ? { result: { ok: true, value: base64 } }
+        ? { result: { isAccepted: true, value: base64 } }
         : defaultAnswerer(call, undefined as unknown as FakePage),
     )
     const result = await client.callTool('exportPng')
@@ -734,17 +750,18 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
     await until(() => (held === null ? undefined : held), 'the page to be asked for exportSvg')
     client.send({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: id, reason: 'test' } })
     await sleep(50)
-    page.send({ jsonrpc: '2.0', id: (held as unknown as Json)['id'], result: { ok: true, value: '<svg/>' } })
+    page.send({ jsonrpc: '2.0', id: (held as unknown as Json)['id'], result: { isAccepted: true, value: '<svg/>' } })
     await client.callTool('readStamp')
     expect(client.messages.filter((one) => one?.['id'] === id)).toEqual([])
   })
 })
 
+// Spec: AG-12, AG-6
 describe('SEAM-3 watchChanges: the relay subscribes once and queues (AG-12 (5), AG-6, design 3.3)', () => {
   it('AG-12 (5): the first call subscribes once with empty params; with waitMs and nothing queued it answers an empty list', async () => {
     const page = await connectPage()
     const started = Date.now()
-    const result = await client.callTool('watchChanges', { waitMs: 50 })
+    const result = await client.callTool('watchChanges', { waitMilliseconds: 50 })
     const took = Date.now() - started
     expect(noticesOf(result)).toEqual([])
     expect(took).toBeGreaterThanOrEqual(40)
@@ -763,7 +780,7 @@ describe('SEAM-3 watchChanges: the relay subscribes once and queues (AG-12 (5), 
     page.notice(second)
     await client.callTool('readStamp')
     const started = Date.now()
-    const result = await client.callTool('watchChanges', { waitMs: 1400 }, 1800)
+    const result = await client.callTool('watchChanges', { waitMilliseconds: 1400 }, 1800)
     expect(Date.now() - started).toBeLessThan(1000)
     expect(noticesOf(result)).toEqual([first, second])
     expect(page.callsOf('watchChanges')).toHaveLength(1)
@@ -783,7 +800,7 @@ describe('SEAM-3 watchChanges: the relay subscribes once and queues (AG-12 (5), 
     await client.callTool('watchChanges')
     const late = { kind: 'scheduleChanged', stamp: 'stamp-3' }
     setTimeout(() => page.notice(late), 30)
-    const result = await client.callTool('watchChanges', { waitMs: 400 })
+    const result = await client.callTool('watchChanges', { waitMilliseconds: 400 })
     expect(noticesOf(result)).toEqual([late])
   })
 

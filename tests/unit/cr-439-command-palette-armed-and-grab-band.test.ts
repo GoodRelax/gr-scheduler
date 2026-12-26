@@ -1,6 +1,6 @@
 // Pins what the spec asks of the Command Palette the DOM surface draws (CR-439).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -28,7 +28,7 @@ import {
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 function rowOf(table: string, id: string) {
@@ -37,14 +37,17 @@ function rowOf(table: string, id: string) {
   return found
 }
 
-const FR_053_FAINT = '**ポインタが乗っていないあいだは薄く透明に描くこと。**'
-const FR_053_ARMED = '**いま構えている入口を、構えていない入口と見分けられるように描くこと（MUST）**'
-const FR_053_EN_1 = '見分けさせ方は `FR-029` の 表 T-237 の `EN-1` に従うこと（MUST）'
-const FR_053_NOT_PRESSED = '**押されている形にしてはならない（MUST NOT）**'
+const FR_053_FAINT = 'ポインターがコマンドパレットに乗っていない間、`GRS` は、コマンドパレットを、ポインターが乗っている間より低い不透明度で描くこと。'
+const FR_053_ARMED = '`GRS` は、いま構えている入口を、構えていない入口と見分けられるように描くこと。'
+const FR_053_EN_1 = '`GRS` は、構えている入口の見分けさせ方を、`FR-029` の 表 T-237 の `EN-1` に従わせること。'
+const FR_053_NOT_PRESSED = '`GRS` は、構えている入口を、押されている形に描かないこと'
 const IC_53_NOT_BUTTON = '**ボタンではない**'
-const SC_6 = '**流れない**（画面に対して位置を保つ）'
+const SC_6 = '`GRS` は、浮遊するコマンドパレットを流さず、画面に対して位置を保つこと。'
 
 const COMMAND_PALETTE = bare(rowOf('T-103', 'U-26').by['確定名（英）'] ?? '')
+
+// Spec: S-235
+const PALETTE_SCALE = Number.parseFloat(/\d+(?:\.\d+)?/.exec(bare(rowOf('T-206', 'S-235').by['既定'] ?? ''))?.[0] ?? '')
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 const S_183_LIGHT = bare(rowOf('T-236', 'S-183').by['明るいテーマ'] ?? '').toLowerCase()
 
@@ -69,7 +72,7 @@ const PALETTE: CommandPalette = {
 function viewWith(palette: CommandPalette | null): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
@@ -114,6 +117,7 @@ describe('CR-439 Command Palette -- the clauses still stand', () => {
 })
 
 describe('FR-053 -- the armed entrance', () => {
+  // Spec: IMPS-1805, IMPS-1806
   it('FR-053 / EN-1 -- the armed entrance is filled with S-183, the unarmed one is not', () => {
     const built = drawn()
     const armed = selfAndDescendants(iconEntry(built.root(), 'IC-23')).map((one) => paintedGround(built, one))
@@ -122,6 +126,7 @@ describe('FR-053 -- the armed entrance', () => {
     expect(unarmed).not.toContain(S_183_LIGHT)
   })
 
+  // Spec: IMPS-1807
   it('FR-053 押されている形にしてはならない（MUST NOT） -- the armed entrance does not say it is pressed', () => {
     const built = drawn()
     const armed = iconEntry(built.root(), 'IC-23')
@@ -129,6 +134,7 @@ describe('FR-053 -- the armed entrance', () => {
     expect(armed.getAttribute('data-pressed')).not.toBe('true')
   })
 
+  // Spec: IMPS-1808
   it('the palette carries the words of what is armed', () => {
     const built = drawn()
     expect(oneByRole(built.root(), COMMAND_PALETTE).textContent).toContain('Rectangle armed')
@@ -136,7 +142,8 @@ describe('FR-053 -- the armed entrance', () => {
 })
 
 describe('FR-053 -- the floating palette', () => {
-  it('FR-053 ポインタが乗っていないあいだは薄く透明に描くこと -- a rule fades the palette while the pointer is off it', () => {
+  // Spec: IMPS-1804
+  it('FR-053 ポインターが乗っていないあいだは薄く透明に描くこと -- a rule fades the palette while the pointer is off it', () => {
     const built = drawn()
     const palette = oneByRole(built.root(), COMMAND_PALETTE)
     const inline = styleMap(palette).get('opacity')
@@ -162,7 +169,9 @@ describe('FR-053 -- the floating palette', () => {
     const band = iconEntry(palette, 'IC-53')
     expect(band.tagName).not.toBe('BUTTON')
     expect(band.getAttribute('role')).not.toBe('button')
-    expect(styleMap(band).get('height')).toBe(`${PALETTE.grabBandHeight}px`)
+    // Spec: IMPS-1852
+    // Why: the grip height is drawn through S-235, as the rest of the Command Palette is.
+    expect(styleMap(band).get('height')).toBe(`${PALETTE.grabBandHeight * PALETTE_SCALE}px`)
   })
 
   it('no palette in the description, none on the screen', () => {

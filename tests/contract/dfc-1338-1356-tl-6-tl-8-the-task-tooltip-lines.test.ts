@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { ScreenView, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 
@@ -43,8 +43,7 @@ const WEEKDAYS: Readonly<Record<'ja' | 'en', readonly string[]>> = {
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 }
 
-// see TL-10, TL-11
-// WHY: CR-794 -- the year is always written and the month and day are padded to two digits.
+// Spec: TL-10, TL-11
 const dayText = (iso: string, language: 'ja' | 'en'): string => {
   const [year, month, day] = iso.slice(0, 10).split('-').map(Number) as [number, number, number]
   const weekday = WEEKDAYS[language][new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
@@ -66,13 +65,10 @@ const linesOf = (wish: Wish, language: 'ja' | 'en' = 'ja'): readonly string[] =>
     resources: names.map((name, index) => ({
       uid: 10 + index,
       name,
-      resourceKind: 1,
+      type: 1,
       isCostResource: false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
     })),
-    assignments: names.map((_name, index) => ({ uid: 100 + index, taskUid: 1, resourceUid: 10 + index, carry: {}, carryElements: [] })),
+    assignments: names.map((_name, index) => ({ uid: 100 + index, taskUid: 1, resourceUid: 10 + index })),
   } as unknown as Schedule
   const shown = { frame: { scrollbars: [] } } as unknown as Omit<ScreenView, 'tooltips'>
   const tip = tooltipsFromScreenView(shown, SETTINGS, sessionIn(language), readingsOn(1), schedule).find(
@@ -99,7 +95,7 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
     expect(lines[1]).toBe(`予定: ${dayText('2026-06-01', 'ja')} - ${dayText('2026-06-05', 'ja')}`)
     expect(lines[2]?.startsWith('実績: ')).toBe(true)
     expect(lines[3]?.startsWith('担当: ')).toBe(true)
-    expect(lines[4]?.startsWith('進捗: ')).toBe(true)
+    expect(lines[4]?.startsWith('完了率: ')).toBe(true)
     expect(lines[5]).toBe(`期限: ${dayText('2026-06-09', 'ja')}`)
   })
 
@@ -129,21 +125,21 @@ describe('DFC-1338: a started task tells its actual, its assignees and its perce
   })
 
   it('TL-8 the percent is the whole number and a percent sign, not rounded, then the state word (SQ-5, PS-5)', () => {
-    expect(linesOf({ task: STARTED })).toContain('進捗: 50% (進行中)')
+    expect(linesOf({ task: STARTED })).toContain('完了率: 50% (進行中)')
   })
 
   it('TL-8 a started task at 0 percent still tells 0% (CR-793: with the state word)', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: 0 } })).toContain('進捗: 0% (進行中)')
+    expect(linesOf({ task: { ...STARTED, percentComplete: 0 } })).toContain('完了率: 0% (進行中)')
   })
 
   it('TL-8 an empty percent gives no percent line', () => {
-    expect(linesOf({ task: { ...STARTED, percentComplete: null } }).some((one) => one.startsWith('進捗'))).toBe(false)
+    expect(linesOf({ task: { ...STARTED, percentComplete: undefined } }).some((one) => one.startsWith('完了率'))).toBe(false)
   })
 
   it('TL-6 / TL-8 a task not started tells neither actual nor percent', () => {
-    const lines = linesOf({ task: { ...STARTED, actualStart: null, percentComplete: 30 } })
+    const lines = linesOf({ task: { ...STARTED, actualStart: undefined, percentComplete: 30 } })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
-    expect(lines.some((one) => one.startsWith('進捗'))).toBe(false)
+    expect(lines.some((one) => one.startsWith('完了率'))).toBe(false)
   })
 
   it('TL-11 the weekday word follows the screen language', () => {
@@ -184,7 +180,7 @@ describe('DFC-1356: a milestone tells one day for its plan and one for its actua
   })
 
   it('TL-6 an unstarted milestone has no actual line', () => {
-    const lines = linesOf({ task: { ...MILESTONE, actualStart: null, percentComplete: null } })
+    const lines = linesOf({ task: { ...MILESTONE, actualStart: undefined, percentComplete: undefined } })
     expect(lines.some((one) => one.startsWith('実績'))).toBe(false)
   })
 })

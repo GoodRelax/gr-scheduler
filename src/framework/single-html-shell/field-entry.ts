@@ -1,4 +1,4 @@
-// SingleHtmlShell frame loop -- carries the naming and field-entry region (table T-292) between the surface and the machine.
+// File: SingleHtmlShell frame loop: carries the naming and field-entry region (table T-292) between the surface and the machine.
 // @unit      UF-164  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -11,20 +11,23 @@ import {
   type InputAction,
 } from '../../adapter/input-command-translator/input-command-translator'
 import { timeShiftQuestionItems, wholeScheduleShiftQuestionItems, type FieldEditNotice } from '../../adapter/screen-renderer/screen-renderer'
-import { baseChangeCommandOf, timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
-import { isWorkingTimeSetUnlikeDay, viewRegionOf } from '../../entity/document-model/schedule/schedule'
+import { baseChangeCommandOf, settingsOf, timeShiftPreviewOf, wholeScheduleShiftPreviewOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
+import { isWorkingTimeSetUnlikeDay, scheduleDataZoneKeyOf, viewRegionOf } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
-import {
-  CHOICE_MOVED,
-  CONFIRMATION_MANNER,
-  FIELD_FOCUS_WITHDRAWING_KEYS,
-  FIELD_FOCUS_WITHDRAWN,
-  isSizeSettled,
-  type FrameLoopHands,
-  type FrameValues,
-  type ScreenWiring,
+import type {
+  FrameLoopHands,
+  FrameValues,
+  ScreenWiring,
 } from './frame-loop'
-import { WORKING_TIMES_UNLIKE_DAY_REASON } from './document-file-flow'
+import { isSizeSettled } from './frame-run'
+import {
+  CONFIRMATION_MANNER,
+  WORKING_TIMES_UNLIKE_DAY_REASON,
+} from './outcome-notices-and-questions'
+import { FIELD_FOCUS_WITHDRAWING_KEYS, fieldFocusWantedIn } from './screen-session-queries'
+
+export const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' }
+export const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' }
 
 const TASK_NAME_FIELD_ROW = 'PR-1'
 
@@ -49,20 +52,12 @@ export const FIELD_ROW_OF_IN_PLACE_TARGET: Readonly<Record<InPlaceKind, string>>
   highlightBoxStroke: HIGHLIGHT_BOX_STROKE_FIELD_ROW,
 }
 
-// WHY: counted in frames, not ms: each try needs a drawn frame, and a held control let go lands on
-// the next; 10 bounds the frames asked for, and IN-5b keeps trying on later frames and keys.
+// Why: frames, not ms: each try needs a drawn frame; 10 bounds them, and IN-5b keeps trying on later keys.
 const FIELD_FOCUS_RETRY_FRAMES = 10
 
-
 /** @purity pure */
-function fieldFocusWantedIn(session: ScreenSession): string | null {
-  const edit = session.fieldEntry.fieldEditState
-  return edit.kind === 'fieldFocusWanted' ? edit.fieldRow : null
-}
-
-/** @purity pure */
-function isEditingFieldIn(session: ScreenSession): boolean {
-  return session.fieldEntry.fieldEditState.kind === 'editingField'
+export function isCreatedNameEndedIn(session: ScreenSession): boolean {
+  return session.fieldEntry.currentCreatedTaskNamingState.kind === 'createdNameEnded'
 }
 
 /** @purity pure */
@@ -92,7 +87,7 @@ export type FieldEntryHands = Pick<
 export function fieldFocusRetriesOf(hands: FieldEntryHands) {
   let fieldFocusRetriesLeft = FIELD_FOCUS_RETRY_FRAMES
 
-  // see MK-13, IN-5a, IN-5b, T-292
+  // Spec: MK-13, IN-5a, IN-5b, T-292
   /** @purity non-pure */
   function focusWantedField(focus: ScreenWiring['focusPropertyField']): void {
     const wanted = fieldFocusWantedIn(hands.readSession())
@@ -108,7 +103,7 @@ export function fieldFocusRetriesOf(hands: FieldEntryHands) {
     if (fieldFocusWantedIn(hands.readSession()) !== null) hands.sendToSession(FIELD_FOCUS_WITHDRAWN, hands.readValues())
   }
 
-  // see MK-13, HF-14, FR-035, T-292
+  // Spec: MK-13, HF-14, FR-035, T-292
   /** @purity non-pure */
   function wantFieldFocused(row: string): void {
     fieldFocusRetriesLeft = FIELD_FOCUS_RETRY_FRAMES
@@ -125,8 +120,8 @@ export function fieldFocusRetriesOf(hands: FieldEntryHands) {
 
 export type FieldFocusRetries = ReturnType<typeof fieldFocusRetriesOf>
 
-// see IN-5a, IN-5b, IN-4, IN-6
-// WHY: the owed frame is drawn now, so a letter typed before that frame lands in the field.
+// Spec: IN-5a, IN-5b, IN-4, IN-6
+// Why: the owed frame is drawn now, so a letter typed before that frame lands in the field.
 /** @purity non-pure */
 export function tryWantedFieldBeforeInput(
   hands: FieldEntryHands,
@@ -146,13 +141,13 @@ export function tryWantedFieldBeforeInput(
   else fieldFocusRetries.focusWantedField(hands.screen.focusPropertyField)
 }
 
-// see IN-5a
-/** @purity semi-pure-b */
+// Spec: IN-5a
+/** @purity semi-pure-mutable */
 export function isFieldFocusWanted(hands: FieldEntryHands): boolean {
   return fieldFocusWantedIn(hands.readSession()) !== null && hands.screen?.focusPropertyField !== undefined
 }
 
-// see IF-9, T-292
+// Spec: IF-9, T-292
 /** @purity non-pure */
 export function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues | null): void {
   if (hands.screen === undefined) return
@@ -161,49 +156,40 @@ export function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues
   }
 }
 
-/** @purity non-pure */
-export function isEditingField(hands: FieldEntryHands): boolean {
-  drainFieldEditNotices(hands, hands.readValues())
-  return isEditingFieldIn(hands.readSession())
-}
-
-/** @purity non-pure */
-export function isCreatedNameEnded(hands: FieldEntryHands): boolean {
-  drainFieldEditNotices(hands, hands.readValues())
-  return hands.readSession().fieldEntry.createdTaskNamingState.kind === 'createdNameEnded'
-}
-
-// see IN-5a
+// Spec: IN-5a
 /** @purity non-pure */
 export function noteChoiceMoved(hands: FieldEntryHands, frame: FrameValues | null): void {
   hands.sendToSession(CHOICE_MOVED, frame)
   hands.sendToSession(FIELD_FOCUS_WITHDRAWN, frame)
 }
 
-// see IF-9, FO-14, FO-16, WC-4, WC-8
+// Spec: IF-9, FO-14, FO-16, WC-4, WC-8
 /** @purity non-pure */
 export function spendFieldCommit(hands: FieldEntryHands, frame: FrameValues): boolean {
-  if (hands.screen === undefined) return false
-  const commit = hands.screen.surface.readFieldCommit()
-  if (commit === null) return false
-  const context = hands.collectInputContext(frame)
-  const drafted = screenEventFromFieldCommit(commit, context)
-  if (drafted !== null) hands.sendToSession(drafted, frame)
-  else {
-    const commands = commandFromFieldCommit(commit, context)
-    if (commands.length > 0) hands.writeDocument(commands, frame, true)
+  const surface = hands.screen?.surface
+  if (surface === undefined) return false
+  let isSpent = false
+  for (let commit = surface.readFieldCommit(); commit !== null; commit = surface.readFieldCommit()) {
+    const context = hands.collectInputContext(frame)
+    const drafted = screenEventFromFieldCommit(commit, context)
+    if (drafted !== null) hands.sendToSession(drafted, frame)
+    else {
+      const commands = commandFromFieldCommit(commit, context)
+      if (commands.length > 0) hands.writeDocument(commands, frame, true)
+    }
+    // Trap: spent on the commit, not the commands (SK-19); a URL paste hands its title as a second commit (CHN-9).
+    isSpent = true
   }
-  // TRAP: true on the commit, not the commands; a value naming no task group is still a settled edit (SK-19).
-  return true
+  return isSpent
 }
 
 const TIME_SHIFT_QUESTION = 'QN-14'
 
-// see FR-157, QN-14, BS-3, NT-7, IC-162
-// WHY: the Time Shift alone asks first (FR-157); the answer carries the one write out as a deletion's does.
+// Spec: FR-157, QN-14, BS-3, NT-7, IC-162, IMPS-747
+// Why: the Time Shift alone asks first (FR-157); the answer carries the one write out as a deletion's does.
 /** @purity non-pure */
 export function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' | 'readSession' | 'sendToSession'>, frame: FrameValues, minutes: number): void {
-  const shift: DocumentCommand = { kind: 'shiftScheduleTimes', minutes }
+  const shift: DocumentCommand = { type: 'shiftScheduleByMinutes', minutes }
   const items = timeShiftQuestionItems(timeShiftPreviewOf(hands.readHeld().document, minutes), hands.readSession())
   hands.sendToSession(
     {
@@ -217,18 +203,18 @@ export function askTimeShift(hands: Pick<FieldEntryHands, 'readHeld' | 'readSess
 
 /** @purity pure */
 export function isTimeShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean {
-  return writes.some((bundle) => bundle.some((command) => command.kind === 'shiftScheduleTimes'))
+  return writes.some((bundle) => bundle.some((command) => command.type === 'shiftScheduleByMinutes'))
 }
 
 const WHOLE_SCHEDULE_SHIFT_QUESTION = 'QN-15'
 
-// see FR-159, QN-15, WH-11, WH-12, NT-7
-// WHY: nothing to move (no start, or no working day between) asks nothing, as the dim Apply button does (WH-12).
+// Spec: FR-159, QN-15, WH-11, WH-12, NT-7, IMPS-751, IMPS-752
+// Why: nothing to move (no start, or no working day between) asks nothing, as the dim Apply button does (WH-12).
 /** @purity pure */
-function wholeScheduleShiftQuestionsOf(document: Document, session: ScreenSession, newStartDate: string): readonly SessionEvent[] {
-  const preview = wholeScheduleShiftPreviewOf(document, newStartDate)
+function wholeScheduleShiftQuestionsOf(document: Document, session: ScreenSession, newStartDay: string): readonly SessionEvent[] {
+  const preview = wholeScheduleShiftPreviewOf(document, newStartDay)
   if (preview === null) return []
-  const shift: DocumentCommand = { kind: 'shiftScheduleToStartDate', newStartDate }
+  const shift: DocumentCommand = { type: 'shiftScheduleToStartDay', newStartDay }
   return [
     {
       type: 'changeQuestionRaised',
@@ -238,39 +224,39 @@ function wholeScheduleShiftQuestionsOf(document: Document, session: ScreenSessio
   ]
 }
 
-// see FR-159, QN-15
+// Spec: FR-159, QN-15
 /** @purity non-pure */
 export function askWholeScheduleShift(
   hands: Pick<FieldEntryHands, 'readHeld' | 'readSession' | 'sendToSession'>,
   frame: FrameValues,
-  newStartDate: string,
+  newStartDay: string,
 ): void {
-  wholeScheduleShiftQuestionsOf(hands.readHeld().document, hands.readSession(), newStartDate).forEach((event) => hands.sendToSession(event, frame))
+  wholeScheduleShiftQuestionsOf(hands.readHeld().document, hands.readSession(), newStartDay).forEach((event) => hands.sendToSession(event, frame))
 }
 
 /** @purity pure */
 export function isWholeScheduleShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean {
-  return writes.some((bundle) => bundle.some((command) => command.kind === 'shiftScheduleToStartDate'))
+  return writes.some((bundle) => bundle.some((command) => command.type === 'shiftScheduleToStartDay'))
 }
 
-// see FR-156, FO-14, CM-94, CM-95, UN-13
+// Spec: FR-156, FO-14, CM-94, CM-111, UN-13
 /** @purity pure */
 export function baseChangeCommandsOf(
   draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandOf>[2] },
   document: Document,
 ): readonly DocumentCommand[] {
-  const scheduleDataTimeZone = document.schedule.project.scheduleDataTimeZone
-  const stored = document.documentSettings.viewTimeZone
-  const held = { scheduleDataTimeZone, viewTimeZone: viewRegionOf(scheduleDataTimeZone, stored) === scheduleDataTimeZone ? null : stored }
+  const scheduleDataTimeZone = scheduleDataZoneKeyOf(document.scheduleData)
+  const viewRegion = viewRegionOf(scheduleDataTimeZone, settingsOf(document).viewTimeZone)
+  const held = { scheduleDataTimeZone, viewTimeZone: viewRegion === scheduleDataTimeZone ? null : viewRegion }
   return baseChangeCommandOf(held, draft.chosenRegion, draft.chosenWay)
 }
 
-type CalendarCommand = Extract<DocumentCommand, { readonly kind: 'setCalendar' }>
+type CalendarCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>
 
 type CalendarCommandHands = Pick<FieldEntryHands, 'readHeld' | 'writeDocument' | 'raiseNotice'>
 
-// see FR-088, IC-138, CM-39, RS-89, WC-7
-// WHY: RS-89 only when CM-39 changed the document; a draft equal to the document writes nothing and tells nothing.
+// Spec: FR-088, IC-138, CM-39, RS-89, WC-7, IMPS-732
+// Why: RS-89 only when CM-39 changed the document; a draft equal to the document writes nothing and tells nothing.
 /** @purity non-pure */
 export function issueCalendarCommand(hands: CalendarCommandHands, command: CalendarCommand, frame: FrameValues): void {
   const before = hands.readHeld().document
@@ -282,5 +268,5 @@ export function issueCalendarCommand(hands: CalendarCommandHands, command: Calen
 function tellAppliedSetUnlikeDay(hands: CalendarCommandHands, before: Document, command: CalendarCommand): void {
   const after = hands.readHeld().document
   if (after === before || command.workingTimes === undefined) return
-  if (isWorkingTimeSetUnlikeDay(after.schedule.project, command.workingTimes)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
+  if (isWorkingTimeSetUnlikeDay(after.scheduleData.project ?? {}, command.workingTimes)) hands.raiseNotice(WORKING_TIMES_UNLIKE_DAY_REASON, null)
 }

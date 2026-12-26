@@ -2,11 +2,11 @@
 
 import { expect, test } from '@playwright/test'
 
-import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_DEFAULTS, displayScaleRatioOf, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import { geometryFromLayout, type ScheduleGeometry, type TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { geometryFromLayout, type DrawnGeometry, type TaskGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -32,14 +32,16 @@ const SHORT_NAME = 'A'
 const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 0, scrollbarThickness: 0, propertyPanelWidth: 0 }
 const X_SAMPLES = 300
 const Y_SAMPLES = 12
+const INK_COLUMNS = 8
+const INK_FAMILIES = ['plan', 'actual', 'dummy', 'marker'] as const
 
 const T_266_WHERE = '掴む所'
 
-// see T-266
+// Spec: T-266
 const FAMILY_WORDS: readonly (readonly [string, string])[] = [
-  ['fade', 'フェード'],
-  ['marker', '進捗マーカー'],
-  ['resume', '再開アイコン'],
+  ['fade', 'スロープ'],
+  ['marker', '進捗ステータスマーク'],
+  ['resume', '再開マーク'],
   ['dependency', '依存線'],
   ['dummy', 'ダミー'],
   ['actual', '実績'],
@@ -106,79 +108,73 @@ const nestedDefaults = (): Record<string, unknown> => {
   return out
 }
 
-const settingsOf = (turn: Turn): DocumentSettings =>
-  ({
-    ...nestedDefaults(),
-    scrollDate: '2026-04-01',
-    scrollTaskGroupId: ROW_ID,
-    scrollDateFraction: 0,
-    scrollTaskGroupFraction: 0,
-    stackDirection: 'down',
-    isAssigneeVisible: true,
-    isPercentCompleteVisible: true,
-    isPlanVisible: turn.isPlanVisible,
-    isActualVisible: turn.isActualVisible,
-    isProgressMarkerVisible: turn.isProgressMarkerVisible,
-    zoomX: turn.zoomX,
-  }) as unknown as DocumentSettings
+const settingsOf = (turn: Turn): DocumentSettings => {
+  const defaults = nestedDefaults()
+  return {
+    ...defaults,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-04-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: ROW_ID,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+    scheduleCanvasElements: {
+      ...(defaults['scheduleCanvasElements'] as Record<string, unknown>),
+      isAssigneeLabelVisible: true,
+      isPercentCompleteLabelVisible: true,
+      isPlanBarVisible: turn.isPlanVisible,
+      isActualBarVisible: turn.isActualVisible,
+      isProgressStatusMarkVisible: turn.isProgressMarkerVisible,
+    },
+    dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * turn.zoomX,
+  } as unknown as DocumentSettings
+}
+
+// Why: a milestone takes the milestone shape of its kind; the dummy turn is a rectangle with no actual (absent keys).
+const styleOf = (turn: Turn): Task['grs']['style'] =>
+  turn.shape === 'milestone' ? blankTaskStyle(true) : { ...blankTaskStyle(false), taskShape: turn.shape === 'arrow' ? 'arrow' : 'rectangle' }
 
 const taskOf = (turn: Turn): Task => {
   const milestone = turn.shape === 'milestone'
   const actual =
     turn.shape === 'dummy'
-      ? { actualStart: null, stop: null, resumeValid: null }
+      ? {}
       : turn.actualIsEarly
         ? { actualStart: '2026-04-02T00:00:00', stop: milestone ? '2026-04-02T17:00:00' : '2026-04-12T17:00:00', resumeValid: true }
         : { actualStart: '2026-04-10T00:00:00', stop: milestone ? '2026-04-10T17:00:00' : '2026-04-28T17:00:00', resumeValid: true }
   return {
     uid: TASK_UID,
-    parentTaskUid: null,
-    wbsOrder: 1,
+    siblingIndex: 0,
     name: turn.fits ? SHORT_NAME : LONG_NAME,
     start: PLAN_START,
     finish: milestone ? PLAN_START : PLAN_FINISH,
     milestone,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualFinish: null,
-    resume: null,
     percentComplete: 40,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    grs: { style: styleOf(turn), taskGroupId: ROW_ID },
     ...actual,
   } as unknown as Task
 }
 
-const scheduleOf = (turn: Turn): Schedule =>
+const scheduleOf = (turn: Turn): ScheduleData =>
   ({
-    project: { calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    project: {},
     tasks: [taskOf(turn)],
-    taskGroups: [{ id: ROW_ID, parentId: null, order: 0, minHeightPx: null }],
-    taskGroupMembers: [{ taskGroupId: ROW_ID, taskUid: TASK_UID }],
-    taskVisuals: [{ taskUid: TASK_UID, shapeKind: turn.shape === 'dummy' ? 'rectangle' : turn.shape }],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+    taskGroups: [{ id: ROW_ID, siblingIndex: 0, style: { color: { type: 'theme' } } }],
+  }) as unknown as ScheduleData
 
 interface Scene {
   readonly turn: Turn
   readonly drawn: TaskGeometry | null
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
   readonly taskGroupArea: Box
 }
 
 const sceneOf = (turn: Turn): Scene => {
   const settings = settingsOf(turn)
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const schedule = scheduleOf(turn)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
@@ -241,7 +237,7 @@ const bandOf = (scene: Scene): Box | null => {
   if (parts.length === 0) return null
   const margin = 16
   return {
-    // WHY: from the task group area's own edge: at S-54 with the constant S-1 an early actual is under 1 px wide there.
+    // Why: from the task group area's own edge: at S-54 with the constant S-1 an early actual is under 1 px wide there.
     x0: Math.max(Math.min(...parts.map((one) => one.x0)) - margin, scene.taskGroupArea.x0),
     x1: Math.min(Math.max(...parts.map((one) => one.x1)) + margin, scene.taskGroupArea.x1 - 1),
     y0: Math.max(Math.min(...parts.map((one) => one.y0)) - margin, scene.taskGroupArea.y0 + 1),
@@ -254,11 +250,21 @@ const answeredIn = (scene: Scene): ReadonlySet<string> => {
   const answered = new Set<string>()
   if (band === null || band.x1 <= band.x0 || band.y1 <= band.y0) return answered
   const sizes = sizesOrSeam()
-  // WHY: no 1 px floor on x: S-1 is a constant, and at S-54 a figure can be narrower than 1 px.
+  // Why: no 1 px floor on x: S-1 is a constant, and at S-54 a figure can be narrower than 1 px.
   const stepX = (band.x1 - band.x0) / X_SAMPLES
   const stepY = Math.max((band.y1 - band.y0) / Y_SAMPLES, 1)
+  const columns: number[] = []
+  for (let x = band.x0; x <= band.x1; x += stepX) columns.push(x)
+  // Why: a long name widens the band, so the grid alone can step over an early actual under 1 px wide at S-54.
+  const drawn = scene.drawn
+  for (const box of drawn === null ? [] : INK_FAMILIES.flatMap((family) => inkOf(drawn, family))) {
+    for (let k = 0; k <= INK_COLUMNS; k += 1) {
+      const x = box.x0 + ((box.x1 - box.x0) * k) / INK_COLUMNS
+      if (x >= band.x0 && x <= band.x1) columns.push(x)
+    }
+  }
   for (let y = band.y0; y <= band.y1; y += stepY) {
-    for (let x = band.x0; x <= band.x1; x += stepX) {
+    for (const x of columns) {
       const hit = itemAtPointer(scene.geometry, x, y, sizes)
       if (hit === null) continue
       if (hit.item.kind !== 'task' || hit.item.taskUid !== TASK_UID) continue
@@ -268,7 +274,7 @@ const answeredIn = (scene: Scene): ReadonlySet<string> => {
   return answered
 }
 
-// see FR-108
+// Spec: FR-108
 const allowedIn = (scene: Scene): ReadonlySet<string> => {
   const turn = scene.turn
   const out = new Set<string>()
@@ -282,7 +288,7 @@ const allowedIn = (scene: Scene): ReadonlySet<string> => {
   return out
 }
 
-// see T-266
+// Spec: T-266
 const inkOf = (drawn: TaskGeometry, family: string): readonly Box[] => {
   if (family === 'marker') {
     const box = markerBoxOf(drawn)
@@ -295,16 +301,13 @@ const inkOf = (drawn: TaskGeometry, family: string): readonly Box[] => {
 
 const touches = (a: Box, b: Box): boolean => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1
 
-// see FR-108
-// WHY: the frame clips the scrolling layer to the task group area, so a figure whose
-// WHY: whole ink sits outside that area is not drawn in this frame and carries
-// WHY: no grab area. Reading the display setting alone would ask FR-104 about
-// WHY: a bar the author cannot see -- at the high end of the zoom one day is
-// WHY: over a thousand px wide, and most of the figure is off the right edge.
+// Spec: FR-108
+// Why: the frame clips the scrolling layer to the task group area, so a figure wholly outside it is not drawn and has no
+// grab area; the display setting alone would ask FR-104 about a bar off screen (at the top zoom a day is over 1000 px).
 const showsInFrame = (scene: Scene, family: string): boolean =>
   scene.drawn !== null && inkOf(scene.drawn, family).some((box) => touches(box, scene.taskGroupArea))
 
-// see FR-104, FR-108, FR-018
+// Spec: FR-104, FR-108, FR-018
 const wantedIn = (scene: Scene): readonly string[] => {
   const out: string[] = []
   if (scene.drawn === null) return out
@@ -322,12 +325,13 @@ test('the sweep covers 256 turns of the seven axes CR-430 names', () => {
   )
 })
 
+// Spec: IMPS-1679
 test('FR-109: the name, the assignee and percent, the marker and the resume icon never overlap', () => {
   const broken: string[] = []
   const counted = scenes().map((scene) => labelBoxesOf(scene).length)
   expect(
     Math.max(...counted),
-    'premise: some turn draws more than one of 名称・担当・進捗・進捗マーカー・再開アイコン, or this case asserts nothing',
+    'premise: some turn draws more than one of 名称・担当・進捗・進捗ステータスマーク・再開マーク, or this case asserts nothing',
   ).toBeGreaterThan(1)
   for (const scene of scenes()) {
     const boxes = labelBoxesOf(scene)
@@ -339,9 +343,10 @@ test('FR-109: the name, the assignee and percent, the marker and the resume icon
       }
     }
   }
-  expect(broken, 'FR-109 (MUST): 名称・担当・進捗・進捗マーカー・再開アイコンを互いに重ねず').toEqual([])
+  expect(broken, 'FR-109 (MUST): 名称・担当・進捗・進捗ステータスマーク・再開マークを互いに重ねず').toEqual([])
 })
 
+// Spec: NG-1, NG-2, NG-4, NG-5, NG-9, IMPS-1661, IMPS-1492, IMPS-1612
 test('FR-108: nothing the frame did not draw answers the pointer', () => {
   const broken: string[] = []
   for (const scene of scenes()) {
@@ -371,7 +376,7 @@ test('every family the frame did draw answers somewhere, at both ends of the zoo
     ).not.toHaveLength(0)
     expect((wantedAt.get(zoom) ?? new Set<string>()).size).toBeGreaterThan(1)
   }
-  expect(silent, 'FR-104 (MUST): 描いているそれぞれをポインタで指して操作できるようにすること').toEqual([])
+  expect(silent, 'FR-104 (MUST): 描いているそれぞれをポインターで指して操作できるようにすること').toEqual([])
 })
 
 test('control: a turn that hides everything leaves no grab area allowed', () => {
@@ -391,10 +396,10 @@ test('control: a turn that hides everything leaves no grab area allowed', () => 
   ).toBeGreaterThan(0)
 })
 
-// see FR-018, S-49, S-54
+// Spec: FR-018, S-49, S-54, IMPS-770
 test('FR-018: no turn leaves its Task undrawn, at either end of the zoom', () => {
   const low = scenes().filter((scene) => scene.turn.zoomX === ZOOM_ENDS[0] && scene.turn.shape === 'rectangle')
-  const floor = (drawingDefault('S-49') * sizePx('S-236') * Number(SETTINGS_DEFAULTS['displayScale'])) / 100
+  const floor = drawingDefault('S-49') * sizePx('S-236') * displayScaleRatioOf(SETTINGS_DEFAULTS)
   const widths = low.map((scene) => barBox(scene.drawn?.plan ?? null)).map((box) => (box === null ? Infinity : box.x1 - box.x0))
   const narrowest = Math.min(...widths)
   expect(

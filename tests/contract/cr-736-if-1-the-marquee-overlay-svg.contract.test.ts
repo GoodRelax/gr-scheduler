@@ -1,6 +1,6 @@
 // CR-736 from docs/spec only: IF-1 has two mouths, and the marquee overlay holds ZO-6 and nothing else.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -31,6 +31,7 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { SCREEN as BENCH_SCREEN, day as benchDay, scheduleOf, sceneOf, taskOf } from '../unit/cr-430-cross-section-scene'
 import { specTable, unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const wholeRow = (table: string, id: string): string => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -42,15 +43,16 @@ const IF_1_ONLY_WHILE_NOT_EMPTY = '重ねの要素は、重ねの絵が空でな
 const IF_1_LAST_CHILD = '置くときは Schedule Canvas の宿主の最後の子とし、position:absolute で下の絵と同じ左上に載せること（MUST）'
 const IF_1_ONLY_ON_A_CHANGE = 'SingleHtmlShell（CP-25）は重ねの絵の文字列を覚え（初めは空）、前と違うときだけ重ねの口を呼ぶこと（MUST）'
 
+// Spec: T-065, IF-1, ZO-6, T-075, UF-32, T-064, PI-19
 describe('CR-736 the manuscript these cases are driven by', () => {
   it('T-065 IF-1: two mouths, ZO-6 only in the overlay, same size and clip, in front, a same string is not written again, no pointer', () => {
     const supplies = wholeRow('T-065', 'IF-1')
     expect(supplies).toContain('口は 2 つ')
     expect(supplies).toContain('下の絵と同じ幅・高さ・viewBox')
-    expect(supplies).toContain('Task Group Area の帯')
+    expect(supplies).toContain('Task Group Lanes の帯')
     expect(supplies).toContain('Schedule Canvas の中で下の絵の手前に載せること（MUST）')
     expect(supplies).toContain('重ねの絵に ZO-6 のほかの行を載せてはならない（MUST NOT）')
-    expect(supplies).toContain('渡された文字列が前に載せたものと同じなら画面を書き換えないこと（MUST）')
+    expect(supplies).toContain('渡された断片の文字列が前に載せたものと同じなら、その断片を書き換えないこと（MUST）')
     expect(supplies).toContain('重ねの絵は点を受けない')
     expect(supplies).toContain('IF-9')
   })
@@ -80,6 +82,7 @@ const VIEWER_LIGHT = { themePreference: 'light', guideCursorMode: 'none' } as ne
 const VIEWER_DARK = { themePreference: 'dark', guideCursorMode: 'none' } as never
 const MARQUEE = { x: 300, y: 95, width: 120, height: 40 } as never
 const OTHER_MARQUEE = { x: 120, y: 140, width: 260, height: 90 } as never
+const ZOOM_X_TO_DAY_WIDTH_PX = 3.75
 const TASKS = [
   taskOf({ uid: 1, name: 'Anchor', start: benchDay(2), finish: benchDay(24) }),
   taskOf({ uid: 2, name: 'Second', start: benchDay(8), finish: benchDay(20) }),
@@ -94,7 +97,7 @@ function piecesOf(settings?: Readonly<Record<string, unknown>>): Pieces {
   const wish = { tasks: TASKS, ...(settings === undefined ? {} : { settings }) }
   const scene = sceneOf(wish)
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(BENCH_SCREEN, scene.settings)
+  const regions = regionsFromScreen(BENCH_SCREEN, scene.settings, 0)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)
   return {
@@ -141,6 +144,7 @@ const clipsOf = (svg: string): readonly Clip[] =>
     return { id: one[1] as string, box: ['x', 'y', 'width', 'height'].map(at).join(' ') }
   })
 
+// Spec: IF-1, ZO-6, SL-3, T-020
 describe('IF-1 / ZO-6: the overlay holds ZO-6 and nothing else, and the picture beneath holds no ZO-6', () => {
   it('the overlay of a held marquee carries the layer ZO-6 only (MUST NOT carry any other row)', () => {
     const overlay = piecesOf().overlay(MARQUEE)
@@ -192,12 +196,13 @@ describe('IF-1 / ZO-6: the overlay holds ZO-6 and nothing else, and the picture 
   })
 })
 
+// Spec: IF-1, ZO-6
 describe('IF-1: the overlay has the size, viewBox and clip of the picture beneath for the same input', () => {
   const inputs: readonly (readonly [string, Pieces, never])[] = [
     ['light', piecesOf(), VIEWER_LIGHT],
     ['dark', piecesOf(), VIEWER_DARK],
-    ['zoomed out', piecesOf({ zoomX: 4 }), VIEWER_LIGHT],
-    ['zoomed in', piecesOf({ zoomX: 16 }), VIEWER_LIGHT],
+    ['zoomed out', piecesOf({ dayWidthPx: 4 * ZOOM_X_TO_DAY_WIDTH_PX }), VIEWER_LIGHT],
+    ['zoomed in', piecesOf({ dayWidthPx: 16 * ZOOM_X_TO_DAY_WIDTH_PX }), VIEWER_LIGHT],
   ]
   for (const [name, pieces, viewer] of inputs) {
     it(`${name}: width, height and viewBox are the same`, () => {
@@ -209,7 +214,7 @@ describe('IF-1: the overlay has the size, viewBox and clip of the picture beneat
       expect(overlay, 'table T-065 IF-1: 下の絵と同じ幅・高さ・`viewBox`').toEqual(beneath)
     })
 
-    it(`${name}: the clip is the box the picture beneath clips ZO-6 with (the Task Group Area band, JDG-365)`, () => {
+    it(`${name}: the clip is the box the picture beneath clips ZO-6 with (the Task Group Lanes band, JDG-365)`, () => {
       const beneath = clipsOf(pieces.beneath(viewer))
       const overlay = clipsOf(pieces.overlay(MARQUEE, viewer))
       expect(overlay.length, 'the overlay clips the rectangle').toBeGreaterThan(0)
@@ -239,14 +244,14 @@ describe('IF-1: the overlay has the size, viewBox and clip of the picture beneat
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersion: unknown
-  readonly schedule: { readonly project: object; readonly calendars: unknown }
+  readonly grsJsonVersion: unknown
+  readonly scheduleData: { readonly scheduleDataTimeZone: object; readonly project: Readonly<Record<string, unknown>>; readonly calendars: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Template
 
 const GROUPS = [1, 2, 3, 4, 5, 6].map((n) => `4a000000-0000-4000-8000-00000000000${n}`)
@@ -254,29 +259,23 @@ const ALPHA_UID = 1
 
 const shellDay = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
 
-function shellTask(uid: number, name: string, start: number, finish: number): Task {
+function shellTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name,
     start: shellDay(start),
     finish: shellDay(finish),
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid,
+    grs: {
+      style: {
+        taskShape: 'rectangle',
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId,
+    },
   } as unknown as Task
 }
 
@@ -284,53 +283,44 @@ function shellDocument(): Document {
   const template = structuredClone(TEMPLATE)
   return {
     $schema: template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [shellTask(ALPHA_UID, 'Alpha', 8, 16)],
-      resources: [],
-      assignments: [],
-      taskGroups: GROUPS.map((id, order) => ({
-        id,
-        parentId: null,
-        name: `R${order + 1}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: [{ taskUid: ALPHA_UID, taskGroupId: GROUPS[2] }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: structuredClone(template.documentStamp),
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      stackDirection: 'down',
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: GROUPS[0],
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: (20 / SETTINGS_CONSTANTS.pxPerDayAt1x) * ZOOM_X_TO_DAY_WIDTH_PX,
+      taskPlacementDirection: 'topToBottom',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: GROUPS[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project: Object.fromEntries(Object.entries(structuredClone(template.scheduleData.project)).filter(([key]) => key !== 'statusDate')),
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: [shellTask(ALPHA_UID, 'Alpha', 8, 16, GROUPS[2] as string)],
+      taskGroups: GROUPS.map((id, order) => ({
+        id,
+        name: `R${order + 1}`,
+        siblingIndex: order,
+      })),
+    },
   } as unknown as Document
 }
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 
 interface Call {
-  readonly mouth: 'showSvg' | 'showMarqueeOverlaySvg'
+  readonly mouth: 'showBeneathPicture' | 'showMarqueeOverlaySvg'
   readonly svg: string
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   readonly calls: Call[]
   runAnimationFrames(): void
 }
@@ -348,9 +338,9 @@ function host(): Host {
   }
   return {
     surface: {
-      showSvg: (svg) => {
-        calls.push({ mouth: 'showSvg', svg })
-      },
+      showBeneathPicture: shownAsSvg((svg) => {
+        calls.push({ mouth: 'showBeneathPicture', svg })
+      }),
       showMarqueeOverlaySvg: (svg) => {
         calls.push({ mouth: 'showMarqueeOverlaySvg', svg })
       },
@@ -370,7 +360,7 @@ afterEach(() => {
   else globals.requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -413,7 +403,7 @@ function stage(): Stage {
       loop.receiveInput(input)
       pen.runAnimationFrames()
     },
-    beneathNow: () => last('showSvg'),
+    beneathNow: () => last('showBeneathPicture'),
     overlayNow: () => last('showMarqueeOverlaySvg'),
     mark: () => pen.calls.length,
   }
@@ -461,6 +451,7 @@ function emptyGround(loop: FrameLoop): readonly { x: number; y: number }[] {
   ]
 }
 
+// Spec: IF-1, T-065, ZO-6
 describe('IF-1 on the shell: the marquee reaches the overlay mouth and the picture beneath is left alone', () => {
   it('T-065 IF-1 (a): before any press the overlay shows nothing (the empty string) and holds no ZO-6', () => {
     const built = stage()

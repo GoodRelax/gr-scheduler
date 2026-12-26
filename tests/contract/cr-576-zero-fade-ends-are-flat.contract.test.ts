@@ -1,6 +1,6 @@
 // CR-576 wave 3 assertion 7: chevron ends by fade (null, 0, n), the actual bar, rectangles (FD-4, FD-5, FD-6a).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,13 +9,12 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type {
-  Calendar,
-  Schedule,
-  Task,
-  TaskGroup,
-  TaskGroupMember,
-  TaskVisual,
+import {
+  blankTaskStyle,
+  type Calendar,
+  type ScheduleData,
+  type Task,
+  type TaskGroup,
 } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, type Selection } from '../../src/entity/document-model/selection/selection'
 import {
@@ -30,23 +29,23 @@ import {
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { bare, specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FD-5
+// Spec: FD-5
 const FD_5_PER_END =
-  '矢羽根では、開始側の切り込みの深さを `fadeIn` に、終了側の先端の深さを `fadeOut` に、端ごとに置き換えること（MUST）'
-const FD_5_MUST_NOT = '一方の端のフェード長で、もう一方の端の形を変えてはならない（MUST NOT）'
+  '`GRS` は、矢羽根では、開始側の切り込みの深さを `startSlopeCalendarDays` に、終了側の先端の深さを `finishSlopeCalendarDays` に、端ごとに置き換えること。'
+const FD_5_MUST_NOT = '`GRS` は、一方の端のスロープの日数で、もう一方の端の形を変えないこと。'
 const FD_5_NULL =
-  'フェード長が未設定（`null`）の端は、フェードの無い矢羽根と同じ深さ（`_assets/tbl-settings.md` の 表 T-201 の `S-43` ／ `S-44`）のままとすること（MUST）'
-const FD_5_ZERO = 'フェード長が 0 の端は、平ら（深さ 0）に描くこと（MUST）'
+  '`GRS` は、スロープの日数が未設定（`null`）の矢羽根の端を、スロープの無い矢羽根と同じ深さ（`_assets/tbl-settings.md` の 表 T-201 の `S-43` ／ `S-44`）のまま描くこと。'
+const FD_5_ZERO = '`GRS` は、スロープの日数が 0 の矢羽根の端を、平ら（深さ 0）に描くこと。'
 const FD_5_BOTH_ZERO = '両端とも 0 の矢羽根は、外形が矩形になる'
-// see FD-6a
-const FD_6A_NO_FADE = '実績バーにはフェードを適用しない（MUST NOT）'
-const FD_6A_UNSET = '矢羽根の実績バーは、フェードを未設定として描くこと（MUST）'
+// Spec: FD-6a
+const FD_6A_NO_FADE = '`GRS` は、実績バーにスロープを当てないこと。'
+const FD_6A_UNSET = '`GRS` は、矢羽根の実績バーを、スロープを未設定として描くこと。'
 const FD_6A_NOT_FLAT = '予定の端を 0 にしても実績の端は平らにならない'
-// see FD-4
+// Spec: FD-4
 const FD_4 = '矩形で、どちらも 0 または未設定'
-// see FR-016
+// Spec: FR-016
 const FR_016_HANDLE = '未設定（`null`）の端の掴み点は 0 日の位置に立つ'
 
 const verticalIn = (table: string, id: string) => {
@@ -66,13 +65,13 @@ const settingOf = (id: string, key: string): number => {
   return numberOf(row.by['既定値'] ?? '')
 }
 
-// see S-43, S-44, S-5, LF-6
+// Spec: S-43, S-44, S-5, LF-6
 const S_43 = settingOf('S-43', 'chevronNotchOfHeight')
 const S_44 = settingOf('S-44', 'chevronNotchOfWidth')
 const S_5 = settingOf('S-5', 'actualOfPlan')
 const LF_6 = (() => {
   const cells = verticalIn('T-221', 'LF-6').cells
-  return cells[cells.length - 1] ?? ''
+  return cells[cells.length - 2] ?? ''
 })()
 
 const settingsOf = (over: Readonly<Record<string, unknown>> = {}): DocumentSettings => {
@@ -95,23 +94,14 @@ const EVERY_DAY_WORKED = {
   uid: 1,
   name: 'every day worked',
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
-  weekDays: [1, 2, 3, 4, 5, 6, 7].map((ordinal) => ({
-    ordinal,
-    dayType: ordinal,
-    dayWorking: true,
-    carry: {},
-    carryElements: [],
-  })),
-  exceptions: [],
+  weekDays: [1, 2, 3, 4, 5, 6, 7].map((dayType) => ({ dayType, dayWorking: true })),
 } as unknown as Calendar
+
+const G1 = '00000000-0000-4000-8000-000000000001'
 
 const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:00`
 
-// WHY: IN_DAYS + OUT_DAYS stays inside the span, so FD-6b never trims them.
+// Why: IN_DAYS + OUT_DAYS stays inside the span, so FD-6b never trims them.
 const START = 4
 const FINISH = 24
 const IN_DAYS = 3
@@ -119,60 +109,29 @@ const OUT_DAYS = 5
 
 type Fade = number | null
 
-const taskOf = (fadeInDays: Fade, fadeOutDays: Fade, withActual: boolean): Task =>
+const taskOf = (fadeInDays: Fade, fadeOutDays: Fade, withActual: boolean, shapeKind: string): Task =>
   ({
     uid: 1,
-    parentTaskUid: null,
-    wbsOrder: null,
-    name: null,
     start: day(START),
     finish: day(FINISH),
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: withActual ? day(START) : null,
-    stop: withActual ? day(14) : null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays,
-    fadeOutDays,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    ...(withActual ? { actualStart: day(START), stop: day(14) } : {}),
+    grs: {
+      ...(fadeInDays === null ? {} : { startSlopeCalendarDays: fadeInDays }),
+      ...(fadeOutDays === null ? {} : { finishSlopeCalendarDays: fadeOutDays }),
+      style: { ...blankTaskStyle(false), taskShape: shapeKind },
+      taskGroupId: G1,
+    },
   }) as unknown as Task
 
-const scheduleOf = (one: Task, shapeKind: string): Schedule =>
+const scheduleOf = (one: Task): ScheduleData =>
   ({
-    project: {
-      id: null, name: null, title: null, subject: null, category: null, company: null,
-      manager: null, author: null, creationDate: null, revision: null,
-      startDate: '2026-03-01T00:00:00', statusDate: null, minutesPerDay: null,
-      minutesPerWeek: null, daysPerMonth: null, weekStartDay: null,
-      calendarUid: EVERY_DAY_WORKED.uid, themeHue: 214, uidHighWaterMark: 1000,
-      importSequence: 0, carry: {}, carryElements: [],
-    },
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    highestIssuedUid: 1000,
+    project: { startDate: '2026-03-01T00:00:00', calendarUid: EVERY_DAY_WORKED.uid },
     calendars: [EVERY_DAY_WORKED],
     tasks: [one],
-    resources: [],
-    assignments: [],
-    taskGroups: [
-      {
-        id: 'g1', parentId: null, name: 'g1', derivedFromTaskUid: null, order: 0,
-        treeState: 'auto', color: null, minHeightPx: null,
-      } as unknown as TaskGroup,
-    ],
-    taskGroupMembers: [{ taskUid: 1, taskGroupId: 'g1' }] as unknown as readonly TaskGroupMember[],
-    taskVisuals: [
-      { taskUid: 1, shapeKind, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null } as unknown as TaskVisual,
-    ],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+    taskGroups: [{ id: G1, name: 'g1', siblingIndex: 0 } as unknown as TaskGroup],
+  }) as unknown as ScheduleData
 
 const SCREEN = { width: 1280, height: 800, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const SELECTED: Selection = { items: [{ kind: 'task', uid: 1 }], isOrdered: true }
@@ -183,9 +142,19 @@ interface Drawn {
 }
 
 function drawn(shapeKind: string, fadeIn: Fade, fadeOut: Fade, options: { actual?: boolean; selected?: boolean } = {}): Drawn {
-  const schedule = scheduleOf(taskOf(fadeIn, fadeOut, options.actual === true), shapeKind)
-  const settings = settingsOf({ zoomX: 3, scrollDate: day(1), stackDirection: 'down' })
-  const regions = regionsFromScreen(SCREEN, settings)
+  const schedule = scheduleOf(taskOf(fadeIn, fadeOut, options.actual === true, shapeKind))
+  const settings = settingsOf({
+    dayWidthPx: 3,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-03-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: G1,
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    taskPlacementDirection: 'topToBottom',
+  })
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = options.selected === true ? SELECTED : emptySelection()
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
@@ -207,7 +176,7 @@ interface Ends {
   readonly right: number
 }
 
-// WHY: measured at the middle crossing, not at a middle point, so a flat end reads 0 however it is written.
+// Why: measured at the middle crossing, not at a middle point, so a flat end reads 0 however it is written.
 function endsOf(points: readonly Point[]): Ends {
   const ys = points.map((one) => one.y)
   const top = Math.min(...ys)
@@ -225,7 +194,7 @@ function endsOf(points: readonly Point[]): Ends {
   return { start: Math.min(...crossings) - left, end: Math.max(...crossings) - right, left, right }
 }
 
-// see LF-6
+// Spec: LF-6
 const defaultPlanDepth = (placed: TaskPlacement): number =>
   Math.min(placed.width * S_44, placed.planHeight * S_43)
 
@@ -274,6 +243,7 @@ describe('FD-5 (table T-012a) -- each chevron end on its own: null keeps the def
 })
 
 describe('FD-6a (table T-012a) -- the actual bar of a chevron is drawn as unset', () => {
+  // Spec: IMPS-1888, FR-160
   it.each(CHEVRON_ROWS)('FD-6a: plan fadeIn=%s fadeOut=%s -- the actual keeps the default depth at both ends', (fadeIn, fadeOut) => {
     const { placed, task } = drawn('chevron', fadeIn, fadeOut, { actual: true })
     const ends = endsOf(outlineOf(task.actual, 'actual chevron'))

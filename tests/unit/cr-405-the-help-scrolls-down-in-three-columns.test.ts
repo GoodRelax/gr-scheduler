@@ -1,6 +1,6 @@
-// CR-405, CR-622, CR-635, CR-665: the help lays its framed blocks out in the columns of T-256, lists T-255, and scrolls down.
+// Unit tests: the help lays its framed blocks out in the columns of T-256, lists T-255, and scrolls down.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
@@ -16,6 +16,8 @@ import type {
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { helpModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
 import { keysWords } from '../../src/adapter/screen-renderer/tooltips'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
+import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   emptyScreenSession,
   type ScreenSession,
@@ -34,26 +36,27 @@ import {
 } from '../fixtures/fake-browser'
 import { bare, bareAll, specTable, unbroken, type SpecTable } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
+// Spec: IMPS-1147, IMPS-1153, IMPS-1168, IMPS-1169, IMPS-1170
 const CLAUSES: readonly (readonly [string, string])[] = [
-  ['FR-036 (MUST) -- the help also shows the rows of T-255', '下の 表 T-255 の行を示すこと（MUST）'],
-  ['FR-036 (MUST) -- every block carries a heading (CR-635)', 'どの塊にも見出しを刷ること（MUST）'],
-  ['T-255 (MUST NOT) -- a row whose combination T-036 holds is not listed', '表 T-036 のいずれかの行が同じ組を `割当` に持つ本表の行を、ヘルプに載せてはならない（MUST NOT）'],
-  ['T-255 (MUST NOT) -- no row of T-255 is placed in T-036', '本表の行を 表 T-036 に置いてはならない（MUST NOT）'],
-  ['FR-036 (MUST) -- blocks go to the columns T-256 names', '塊をどの段に、どの順で置くかは 表 T-256 に従うこと（MUST）'],
-  ['T-256 (MUST) -- columns stand left to right in row order', '⭐ 段は本表の行の順に左から並べること（MUST）'],
-  ['FR-036 (MUST) -- as many columns as S-202 and T-256 rows', 'その数と 表 T-256 の行の数を一致させること（MUST）'],
-  ['FR-036 (MUST) -- no flowing into columns', '段へは流し込まずに、表 T-256 が名指す段へ塊を置くこと（MUST）'],
-  ['FR-036 (MUST) -- the body region scrolls down', '⭐ 段が本文の領域に入り切らないときは、本文の領域を縦にスクロールさせること（MUST）'],
-  ['FR-036 (MUST) -- opened at its default size, the body does not scroll sideways', '⭐ 開いたとき（表 T-335 の `WB-1` の既定の大きさ）は、段の並びを本文の領域の幅に収め、横にスクロールさせないこと（MUST）。'],
-  ['FR-036 (MUST NOT) -- a column is not bound to the body region height', '⛔ 段の高さを本文の領域の高さで縛ってはならない（MUST NOT）'],
-  ['FR-036 (MUST) -- every block in a frame of its own (CR-622)', '⭐ 塊を 1 つずつ枠で囲むこと（MUST）'],
-  ['FR-036 (MUST) -- the frame line and every space around it (CR-622)', 'どれも `_assets/tbl-settings.md` の 表 T-206 の `S-457` とし、枠の線は 表 T-236 の `S-149` の色、表 T-206 の `S-437` の太さとすること（MUST）。'],
-  ['FR-036 (MUST) -- group lines stay inside the Command Palette block (CR-622)', '`Command Palette` の塊の中の群の境目は、線で示すこと（MUST）。'],
-  ['FR-036 (MUST NOT) -- the rows the help leaves off (CR-635, CR-665)', '・`Holiday Settings`・`Open Chooser`・`Difference Review` の面だけ（`Help Modal` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75` を、段に載せてはならない（MUST NOT）'],
-  ['FR-036 (MUST) -- the palette group T-256 names moves under the Task Group Panel (CR-665)', '⭐ `Command Palette` の入口を 2 つの塊に分け、表 T-109 の `群` が `揃える` の行を、`HC-4` の `Task Group Panel` の塊の下の塊へ移すこと（MUST）'],
-  ['FR-036 (MUST) -- an assignment whose entrance is left off sits with the ones that have none (CR-637)', '⭐ 入口の項目が段に載らない割当は、上の「入口の項目の割当の場所に置く」に代えて、入口を持たない割当と同じ塊に置くこと（MUST）'],
+  ['FR-036 (MUST) -- the help also shows the rows of T-255', '表 T-023 の `MK-2` / `MK-5` / `MK-7` と、表 T-255 の行を示すこと'],
+  ['FR-036 (MUST) -- every block carries a heading (CR-635)', '`GRS` は、どの塊にも見出しを刷ること'],
+  ['T-255 (MUST NOT) -- a row whose combination T-036 holds is not listed', '`GRS` は、表 T-036 のいずれかの行が同じ組を `割当` に持つ 表 T-255 の行を、ヘルプに載せないこと。'],
+  ['T-255 (MUST NOT) -- no row of T-255 is placed in T-036', '⚠️ 表 T-036 は、表 T-255 の行を持たない。'],
+  ['FR-036 (MUST) -- blocks go to the columns T-256 names', '`GRS` は、塊をどの段に、どの順で置くかを 表 T-256 に従わせること。'],
+  ['T-256 (MUST) -- columns stand left to right in row order', '`GRS` は、段を 表 T-256 の行の順に左から並べること'],
+  ['FR-036 (MUST) -- as many columns as S-202 and T-256 rows', '仕様の書き手は、`S-202` の段の数と 表 T-256 の行の数を一致させる。'],
+  ['FR-036 (MUST) -- no flowing into columns', '`GRS` は、段へ塊を流し込まずに、表 T-256 が名指す段へ塊を置くこと。'],
+  ['FR-036 (MUST) -- the body region scrolls down', '段が本文の領域に入り切らないとき、`GRS` は本文の領域を縦にスクロールさせること。'],
+  ['FR-036 (MUST) -- opened at its default size, the body does not scroll sideways', 'ヘルプを開いたとき（表 T-335 の `WB-1` の既定の大きさ）、`GRS` は段の並びを本文の領域の幅に収め、横にスクロールさせないこと。'],
+  ['FR-036 (MUST NOT) -- a column is not bound to the body region height', '`GRS` は、段の高さを本文の領域の高さで縛らないこと。'],
+  ['FR-036 (MUST) -- every block in a frame of its own (CR-622)', '`GRS` は、塊を 1 つずつ枠で囲むこと。'],
+  ['FR-036 (MUST) -- the frame line and every space around it (CR-622)', 'どれも `_assets/tbl-settings.md` の 表 T-206 の `S-457` とすること。`GRS` は、枠の線を 表 T-236 の `S-149` の色、表 T-206 の `S-437` の太さとすること。'],
+  ['FR-036 (MUST) -- group lines stay inside the Command Palette block (CR-622)', '`GRS` は、`Command Palette` の塊の中の群の境目を線で示すこと。'],
+  ['FR-036 (MUST NOT) -- the rows the help leaves off (CR-635, CR-665)', '・`Holiday Settings`・`Open As Dialog`・`Difference Review` の面だけ（`Help Window` を併せて持つものを含む）である行と、`IC-52`・`IC-53`・`IC-75`・`IC-171` を、段に載せないこと。'],
+  ['FR-036 (MUST) -- the palette group T-256 names moves under the Task Group Panel (CR-665)', '`GRS` は、`Command Palette` の入口を 2 つの塊に分け、表 T-109 の `群` が `揃える` の行を、`HC-4` の `Task Group Panel` の塊の下の塊へ移すこと。'],
+  ['FR-036 (MUST) -- an assignment whose entrance is left off sits with the ones that have none (CR-637)', '`GRS` は、入口の項目が段に載らない割当を、`IMPS-1141` の「入口の項目の割当の場所に置く」に代えて、入口を持たない割当と同じ塊に置くこと。'],
 ]
 
 describe('CR-405 -- the manuscript these cases are driven by', () => {
@@ -84,7 +87,7 @@ const rowOf = (table: SpecTable, id: string) => {
   return found
 }
 
-// see FR-036, T-036, T-255
+// Spec: FR-036, T-036, T-255
 const assignmentsIn = (cell: string): readonly (readonly string[])[] =>
   cell
     .split('\uff0f')
@@ -93,8 +96,8 @@ const assignmentsIn = (cell: string): readonly (readonly string[])[] =>
 
 const combosOf = (cell: string): readonly string[] => assignmentsIn(cell).map((keys) => keys.join('+'))
 
-// see FR-036, T-255
-// WHY: CR-770 -- the screen spells a chord Ctrl+A and joins two with the en word of keyNotation (the help here is en).
+// Spec: FR-036, T-255
+// Why: the screen spells a chord Ctrl+A and joins two with the en word of keyNotation; the help here is en.
 const spelledOnScreen = (cell: string): string | null => keysWords(assignmentsIn(cell), 'en')
 
 const T_036_COMBOS = new Set(T_036.rows.flatMap((row) => combosOf(row.by[H_KEYS] ?? '')))
@@ -112,12 +115,12 @@ const S_458 = Number.parseFloat(bare(rowOf(T_206, 'S-458').by[H_DEFAULT] ?? ''))
 
 const LEFT_OFF_CLAUSE = CLAUSES.find(([name]) => name.includes('leaves off'))?.[1] ?? ''
 const LEFT_OFF_AT = REQUIREMENTS.indexOf(LEFT_OFF_CLAUSE)
-const LEFT_OFF_SENTENCE = REQUIREMENTS.slice(REQUIREMENTS.lastIndexOf('⛔ 表 T-109 のうち', LEFT_OFF_AT), LEFT_OFF_AT + LEFT_OFF_CLAUSE.length)
+const LEFT_OFF_SENTENCE = REQUIREMENTS.slice(REQUIREMENTS.lastIndexOf('`GRS` は、表 T-109 のうち、', LEFT_OFF_AT), LEFT_OFF_AT + LEFT_OFF_CLAUSE.length)
 const LEFT_OFF_NAMES = [...LEFT_OFF_SENTENCE.matchAll(/`([^`]+)`/g)].map((found) => found[1] ?? '')
 const LEFT_OFF_ICONS = LEFT_OFF_NAMES.filter((name) => /^IC-\d+$/.test(name))
 const LEFT_OFF_SURFACES = LEFT_OFF_NAMES.filter((name) => !/^IC-\d+$/.test(name) && name !== H_SURFACE)
 
-// see FR-036
+// Spec: FR-036
 function isLeftOff(row: string): boolean {
   if (LEFT_OFF_ICONS.includes(row)) return true
   return bareAll(rowOf(T_109, row).by[H_SURFACE] ?? '').every((surface) => LEFT_OFF_SURFACES.includes(surface))
@@ -138,13 +141,13 @@ const BASIC_ROWS = new Set([
 const BROWSER = 'browser'
 const BASICS = 'basics'
 const PALETTE = 'Command Palette'
-// see CR-665, T-256
+// Spec: T-256
 const PALETTE_CONTINUED = 'Command Palette (continued)'
-// see CR-665, T-256, T-109
+// Spec: T-256, T-109
 const MOVED_GROUP_IN_CELL = new RegExp(`\`${H_GROUP}\` [^\`]*\`([^\`]+)\``)
 const CONTINUED_WORD = String.fromCodePoint(0x306e, 0x7d9a, 0x304d)
 
-// see T-256
+// Spec: T-256
 function blocksOfColumn(cell: string): readonly string[] {
   return cell.split(ARROW).map((part) => {
     if (part.includes(NO_ENTRANCE_BLOCK)) return BASICS
@@ -159,7 +162,7 @@ const MOVED_GROUP = T_256.rows
   .map((cell) => MOVED_GROUP_IN_CELL.exec(cell)?.[1])
   .find((one) => one !== undefined) ?? ''
 
-// see T-256
+// Spec: T-256
 function blockOfRow(row: string): string | null {
   if (T_255.rows.some((one) => one.id === row)) return BROWSER
   if (BASIC_ROWS.has(row)) return BASICS
@@ -193,10 +196,10 @@ describe('CR-405 -- the premises read from the manuscript', () => {
     expect(moved.length).toBeGreaterThan(0)
   })
 
-  it('FR-036 leaves off IC-52, IC-53, IC-75 and the rows of the surfaces it names, and puts SK-8 with the basics', () => {
-    expect(LEFT_OFF_ICONS).toEqual(['IC-52', 'IC-53', 'IC-75'])
-    expect(LEFT_OFF_SURFACES).toContain('Search Panel')
-    expect(LEFT_OFF_SURFACES).toContain('Open Chooser')
+  it('FR-036 leaves off IC-52, IC-53, IC-75, IC-171 and the rows of the surfaces it names, and puts SK-8 with the basics', () => {
+    expect(LEFT_OFF_ICONS).toEqual(['IC-52', 'IC-53', 'IC-75', 'IC-171'])
+    expect(LEFT_OFF_SURFACES).toContain('Search Window')
+    expect(LEFT_OFF_SURFACES).toContain('Open As Dialog')
     expect(LEFT_OFF_SURFACES).toContain('Difference Review')
     expect(LEFT_OFF_SURFACES).not.toContain('Task Group Panel')
     expect(BASIC_ROWS.has('SK-8')).toBe(true)
@@ -218,6 +221,7 @@ describe('CR-405 -- the premises read from the manuscript', () => {
     for (const combo of combosOf(rowOf(T_255, 'BF-1').by[H_KEYS] ?? '')) expect(T_036_COMBOS.has(combo)).toBe(false)
   })
 
+  // Spec: IMPS-1178
   it('FR-036: 表 T-036 と 表 T-255 の `割当` の欄は、キーを 1 つずつコードの印で囲み、＋ で繋ぐ形（例: `Ctrl` ＋ `Shift` ＋ `0`）にそろえること（MUST）', () => {
     const misspelt: string[] = []
     for (const row of [...T_036.rows, ...T_255.rows]) {
@@ -241,20 +245,22 @@ describe('CR-405 -- the premises read from the manuscript', () => {
   })
 })
 
-const THEME_HUE = Number(bare(rowOf(specTable('T-216'), 'S-73').by[H_DEFAULT] ?? ''))
+// Why: S-73 holds the name of the theme hue (table T-202); the theme carries the angle GRS gives that name.
+const THEME_HUE_NAME = bare(rowOf(specTable('T-202'), 'S-73').by[H_DEFAULT] ?? '').replace(/'/g, '')
+const THEME_HUE = themeHueDegreesOf({ themeHue: THEME_HUE_NAME as NonNullable<DocumentSettings['themeHue']> })
 
 const rootOf = (language: DisplayLanguage): ScreenSession => ({
   ...emptyScreenSession,
   screen: { ...emptyScreenSession.screen, screenLanguage: language, helpLanguage: language },
 })
 
-const HELP_SURFACE = 'Help Modal'
+const HELP_SURFACE = 'Help Window'
 
 function helpModal(language: DisplayLanguage): HelpModal {
   const root = rootOf(language)
   const opened = {
     ...root,
-    screen: { ...root.screen, helpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
+    screen: { ...root.screen, currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
   } as unknown as ScreenSession
   const modal = helpModalFromSession(opened, { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
   if (modal === null) throw new Error('the help is open but nothing describes it')
@@ -277,7 +283,7 @@ const THEME: ScreenTheme = { preference: 'light', hue: THEME_HUE }
 
 const EMPTY_VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null, openedFileName: null, fileSavedAt: null, fileSavedByteLength: null,
     fileNeverSavedText: '', commands: [], language: 'en',
@@ -319,7 +325,7 @@ interface Columns {
   readonly blocksByColumn: readonly (readonly string[])[]
 }
 
-// see FR-036, T-256
+// Spec: FR-036, T-256
 function columnsOf(help: FakeElement): Columns {
   const items = itemNodesOf(help).filter((one) => blockOfRow(one.getAttribute('data-row') ?? '') !== null)
   if (items.length === 0) throw new Error(`the help draws no item carrying data-row: ${whatWasDrawn(help)}`)
@@ -343,6 +349,7 @@ describe('FR-036 + T-256 (MUST) -- the roster the help is described from', () =>
     entries = entriesOf(helpModal('en'))
   })
 
+  // Spec: IMPS-1150
   it('lists the blocks in the order T-256 names them, column by column', () => {
     const sequence: string[] = []
     for (const entry of entries) {
@@ -376,6 +383,7 @@ describe('FR-036 + T-256 (MUST) -- the roster the help is described from', () =>
     }
   })
 
+  // Spec: IMPS-1148
   it('carries BF-1 with the keys of its T-255 cell, spelled Ctrl+A and joined by the keyNotation word, and no glyph', () => {
     const entry = entries.find((one) => rowIdOf(one) === 'BF-1')
     expect(entry, 'BF-1 is not in the help').toBeDefined()
@@ -385,6 +393,7 @@ describe('FR-036 + T-256 (MUST) -- the roster the help is described from', () =>
     expect(entry?.['icon'] ?? null).toBeNull()
   })
 
+  // Spec: IMPS-1142
   it('carries one heading ahead of every block, in the order T-256 names the blocks, and no other', () => {
     const headings = entries.filter((one) => one['kind'] === 'heading')
     expect(headings.map(rowIdOf)).toEqual([...BLOCK_ORDER])
@@ -404,12 +413,12 @@ describe('FR-036 + T-256 (MUST) -- the roster the help is described from', () =>
 
   it('FR-038 holds a heading word for every block, and words for BF-1, in both languages', () => {
     const words = JSON.parse(
-      readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+      readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
     ) as Record<string, unknown>
-    const texts: { rowId?: string; block?: string; text?: Record<string, string> }[] = Object.values(words)
+    const texts: { specTableRowId?: string; block?: string; text?: Record<string, string> }[] = Object.values(words)
       .filter((one): one is unknown[] => Array.isArray(one))
-      .flat() as { rowId?: string; block?: string; text?: Record<string, string> }[]
-    const bf1 = texts.filter((one) => one.rowId === 'BF-1')
+      .flat() as { specTableRowId?: string; block?: string; text?: Record<string, string> }[]
+    const bf1 = texts.filter((one) => one.specTableRowId === 'BF-1')
     expect(bf1, 'no dictionary entry for BF-1').toHaveLength(1)
     expect(bf1[0]?.text?.['ja'] ?? '').not.toBe('')
     expect(bf1[0]?.text?.['en'] ?? '').not.toBe('')
@@ -464,7 +473,7 @@ const S_149_LIGHT = bare(rowOf(specTable('T-236'), 'S-149').by[String.fromCodePo
 const isRuleLine = (one: FakeElement): boolean =>
   one.children.length === 0 && (one.textContent ?? '') === '' && styleMap(one).has('height') && styleMap(one).has('background')
 
-// see FR-036, S-437, S-457
+// Spec: FR-036, S-437, S-457
 function frameOf(help: FakeElement, block: string): FakeElement | null {
   const { container } = columnsOf(help)
   const items = itemNodesOf(help).filter((one) => blockOfRow(one.getAttribute('data-row') ?? '') === block)
@@ -490,6 +499,7 @@ describe('FR-036 (MUST) -- every block stands in a frame of its own (CR-622)', (
     }
   })
 
+  // Spec: IMPS-1827, IMPS-1154
   it('draws the group lines inside the Command Palette frame only, and no line between two frames', () => {
     const help = drawnHelp()
     for (const block of BLOCK_ORDER) {
@@ -530,7 +540,8 @@ describe('FR-036 (MUST / MUST NOT) -- the help box scrolls down, and not sideway
     expect(chain.some((one) => scrollsOn(one, 'y')), chain.map(whatWasDrawn).join('\n').slice(0, 800)).toBe(true)
   })
 
-  // WHY: CR-621 E-14 lets the body scroll sideways once narrowed; the floor keeps the opened help from doing so.
+  // Why: E-14 lets the body scroll sideways once narrowed; the floor keeps the opened help from doing so.
+  // Spec: IMPS-1171
   it('the body scrolls on both axes, and each column floors at min(S-458 em, the opened column width)', () => {
     const help = drawnHelp()
     const { container } = columnsOf(help)
@@ -553,7 +564,7 @@ describe('FR-036 (MUST / MUST NOT) -- the help box scrolls down, and not sideway
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Document
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 800, appHeaderHeight: 56, scrollbarThickness: 8 }
@@ -574,13 +585,13 @@ function idleLoop() {
     readFieldCommit: () => null,
     readScreenPartAt: () => null,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as unknown as Parameters<typeof frameLoop>[0], structuredClone(TEMPLATE), SCREEN, { surface, language: 'en' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as unknown as Parameters<typeof frameLoop>[0], structuredClone(TEMPLATE), SCREEN, { surface, language: 'en' })
   for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) for (const run of waiting.splice(0)) run(turn)
   return loop
 }
 
 const ctrlKey = (key: string): HumanInput =>
-  ({ kind: 'key', key, modifiers: { ctrl: true, shift: false, alt: false, meta: false } }) satisfies KeyInput
+  ({ kind: 'key', key, modifiers: { isCtrlPressed: true, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } }) satisfies KeyInput
 
 describe('T-255 + T-023 MK-10 (MUST NOT) -- the browser zoom keys stay the browser`s', () => {
   it.each(['+', '-'])('Ctrl + %s is not stopped', (key) => {

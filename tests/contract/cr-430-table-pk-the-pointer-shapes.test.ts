@@ -1,18 +1,19 @@
 // CR-430: table T-269 (PK-1..PK-10) -- the pointer shape each grab area shows, and the seam S7 that names it.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { specTable, unbroken } from './spec-table'
-import { grabAreaTaskGroups, pointAnswering, pointerRowFor, scanGrabAreas, sizePx, specRow } from '../unit/cr-430-bench'
+import { grabAreaTaskGroups, pointAnswering, pointerRowFor, scanGrabAreas, sizePx, specRow, stripAround } from '../unit/cr-430-bench'
 import {
   BAR_UID,
   april,
   benchDocument,
   frameOf,
+  planBox,
   pointer,
   restoreAnimationFrames,
   stage,
@@ -20,24 +21,24 @@ import {
   type Stage,
 } from '../unit/cr-430-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const FR_106_HOLDS_WHILE_PRESSED = '押しているあいだは、掴んだときの形を保つこと（MUST）。'
+const FR_106_HOLDS_WHILE_PRESSED = '押している間、`GRS` は、掴んだときの形を保つこと。'
 const FR_106_MARKER_IS_A_FINGER =
-  '⭐ 押す役と引く役を兼ねる進捗マーカー（表 T-270 の `PE-8`）は、押す役の形（指）とすること（MUST）。'
+  '`GRS` は、押す役と引く役を兼ねる進捗ステータスマーク（表 T-270 の `PE-8`）の形を、押す役の形（指）にすること。'
 const T_269_ONE_EDGE_WIDTH =
-  '⭐ 縁の太さは形によらず 表 T-206 の `S-297` の 1 つとすること（MUST） —— 縁は形を地から切り離すためのものであり、形ごとに変える理由が無い。'
-const T_269_WHITE_IS_PLAN = '⭐ 白 ＝ 予定、黒 ＝ 実績とダミー、の約束を、箱の矢印と円で揃えること（MUST）。'
+  '`GRS` は、ポインターの縁の太さを、形によらず 表 T-206 の `S-297` の 1 つにすること。'
+const T_269_WHITE_IS_PLAN = '`GRS` は、白 ＝ 予定、黒 ＝ 実績とダミー、の約束を、箱の矢印と円で揃えること。'
 const T_269_NO_DISPLAY_SCALE =
-  '⛔ ポインタの画像に表示の倍率を掛けてはならない（MUST NOT） —— 画像は画面の点であり、日程の寸法ではない。'
+  '`GRS` は、ポインターの画像に表示の倍率を掛けないこと。'
 const T_269_FALLBACKS =
-  '⭐ 画像のポインタを描けない環境では、動く向きを示す環境の形に替えること（MUST） —— 端の箱の矢印・フェードの三角・マイルストーンの実績とダミーの ●・再開の折れ矢印は `ew-resize`、マイルストーンの予定の ○ は `move`（横にも縦にも動く）、依存線の線の矢印は `pointer`（押して選ぶだけ）、親タスクと子タスクをつなぐ形は `pointer`（押して選び、引いて結ぶ）とする。'
-const T_269_ARMED_WINS = '⚠️ 依存線の道具を構えているあいだは、本表の形を当てないこと（MUST NOT）'
+  'もし画像のポインターを描けない環境である場合、`GRS` は、動く向きを示す環境の形に替えること —— 端の箱の矢印・スロープの三角・マイルストーンの実績とダミーの ●・再開の折れ矢印は `ew-resize`、マイルストーンの予定の ○ は `move`（横にも縦にも動く）、依存線の線の矢印は `pointer`（押して選ぶだけ）、親タスクと子タスクをつなぐ形は `pointer`（押して選び、引いて結ぶ）とする。'
+const T_269_ARMED_WINS = '依存線の道具を構えている間、`GRS` は表 T-269 の形を当てないこと。'
 const T_269_TWO_HEADINGS =
   '幅の広い箱型の矢印（← ／ →）'
 const T_269_CORNER_MEANS =
   '⭐ 縁の角とは、縁の線と線が出会う継ぎ目の描き方である —— 丸めは継ぎ目を丸く、角張りは継ぎ目を尖らせる。'
-const T_269_MILESTONE_SIGN = '⭐ マイルストーンの上の「掴めることの合図」（同じく `IN-2`）は、`PK-5` に置き換わる。'
+const T_269_MILESTONE_SIGN = '`GRS` は、マイルストーンの上の「掴めることの合図」（表 T-028 の `IN-2`）を `PK-5` に置き換えること。'
 
 const T_269 = specTable('T-269')
 const NAME = '名前'
@@ -58,9 +59,9 @@ const IMAGE_ROWS = PK_ROWS.filter((row) => !ENVIRONMENT_ROWS.includes(row))
 
 const INK_BY_WORD: Readonly<Record<string, string>> = { '白': '#ffffff', '黒': '#000000' }
 
-// see T-269
-// WHY: PK-1 and PK-5 hold the plan (white) and the actual and dummy (black) in one cell, split by
-// WHY: the closing white/black rule; the seam is asked for each with its ink argument.
+// Spec: T-269
+// Why: PK-1 and PK-5 hold the plan (white) and the actual and dummy (black) in one cell, split by
+// Why: the closing white/black rule; the seam is asked for each with its ink argument.
 type Ink = 'hollow' | 'filled'
 
 interface Variant {
@@ -103,11 +104,11 @@ const sizeNumbersOf = (row: string): readonly number[] => {
   return (cell.replace(/`/g, '').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number)
 }
 
-// see T-269
+// Spec: T-269
 const IMAGE_VARIANTS = IMAGE_ROWS.flatMap(variantsOf)
 
-// WHY: the circle's two fills carry their sign (hollow / filled) in the ink cell, and the fallback
-// WHY: clause tells the two apart by that sign alone.
+// Why: the circle's two fills carry their sign (hollow / filled) in the ink cell, and the fallback
+// Why: clause tells the two apart by that sign alone.
 const signsOf = (variant: Variant): readonly string[] => [...variant.words].filter((one) => one === '○' || one === '●')
 
 const FALLBACK_BY_VARIANT = ((): Readonly<Record<string, string>> => {
@@ -116,9 +117,10 @@ const FALLBACK_BY_VARIANT = ((): Readonly<Record<string, string>> => {
     const words = found[1] ?? ''
     const keyword = found[2] ?? ''
     for (const variant of IMAGE_VARIANTS) {
-      // WHY: any part of the name, not the first: a row keyed on its leading word alone would miss.
+      // Why: any part of the name, not the first: a row keyed on its leading word alone would miss.
+      // A bracketed qualifier after the name (as in PK-3) is a part of its own, so the name before it still matches.
       const parts = cellOf(variant.row, NAME)
-        .split(/[\s／]+/)
+        .split(/[\s／（）]+/)
         .filter((one) => one !== '')
       const signs = signsOf(variant)
       const named = signs.length > 0 ? signs.some((one) => words.includes(one)) : parts.some((one) => words.includes(one))
@@ -136,8 +138,8 @@ interface Cursor {
   readonly fallback: string
 }
 
-// WHY: the seam does not spell its return type, so a string and an object that
-// WHY: carries one both read here; what is asserted is the cursor it states.
+// Why: the seam does not spell its return type, so a string and an object that
+// Why: carries one both read here; what is asserted is the cursor it states.
 const cursorTextOf = (value: unknown): string | null => {
   if (typeof value === 'string') return value
   if (value === null || typeof value !== 'object') return null
@@ -186,8 +188,8 @@ const sidesOf = (svg: string): readonly number[] => {
   return [Number(attributeOf(root, 'width') ?? Number.NaN), Number(attributeOf(root, 'height') ?? Number.NaN)]
 }
 
-// WHY: an image authored on a grid of its own renders its stroke at the grid's scale, so the
-// WHY: attribute is read back through that scale -- S-297 is a width on the screen, not in the grid.
+// Why: an image authored on a grid of its own renders its stroke at the grid's scale, so the
+// Why: attribute is read back through that scale -- S-297 is a width on the screen, not in the grid.
 const drawnScaleOf = (svg: string): number => {
   const root = /<svg\b[^>]*>/.exec(svg)?.[0] ?? ''
   const box = (attributeOf(root, 'viewBox') ?? '').trim().split(/[\s,]+/).map(Number)
@@ -228,12 +230,14 @@ const hover = (one: Stage, place: Point): string | null => {
 
 const planEndPoint = (one: Stage): Point => {
   const frame = frameOf(one.loop)
-  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, frame.taskGroupArea), 'GA-2')
+  const end = planBox(one.loop, BAR_UID).x1
+  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, stripAround(frame.taskGroupArea, end, end)), 'GA-2')
 }
 
 const planStartPoint = (one: Stage): Point => {
   const frame = frameOf(one.loop)
-  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, frame.taskGroupArea), 'GA-1')
+  const start = planBox(one.loop, BAR_UID).x0
+  return pointAnswering(scanGrabAreas(frame.geometry, BAR_UID, stripAround(frame.taskGroupArea, start, start)), 'GA-1')
 }
 
 describe('CR-430 -- the manuscript these cases are driven by', () => {
@@ -250,7 +254,7 @@ describe('CR-430 -- the manuscript these cases are driven by', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  // WHY: table T-269 grows (PK-11..PK-15 came with CR-558), so the cases read its rows, not a count.
+  // Why: table T-269 grows (PK-11..PK-15 came with CR-558), so the cases read its rows, not a count.
   it('table T-269 holds PK-1, PK-3, PK-4, PK-5, PK-7, PK-8, PK-9, PK-10 in that order, each row ID once', () => {
     expect(new Set(PK_ROWS).size, 'a row ID of table T-269 repeats').toBe(PK_ROWS.length)
     const eight = ['PK-1', 'PK-3', 'PK-4', 'PK-5', 'PK-7', 'PK-8', 'PK-9', 'PK-10']
@@ -320,6 +324,7 @@ describe('table T-269 -- the image each row draws', () => {
     if (inks.stroke !== null) expect(strokes, `${labelOf(variant)}: ${variant.words}`).toEqual(new Set([inks.stroke]))
   })
 
+  // Spec: IMPS-1640
   it.each(VARIANT_CASES)(`$label: one edge width for every shape: ${T_269_ONE_EDGE_WIDTH}`, async ({ variant }) => {
     const cursor = await imageOfVariant(variant)
     expect(cursor, labelOf(variant)).not.toBeNull()
@@ -358,6 +363,7 @@ describe('table T-269 -- the image each row draws', () => {
     },
   )
 
+  // Spec: IMPS-1643
   it.each(VARIANT_CASES)(`$label: the environment shape it falls back to: ${T_269_FALLBACKS}`, async ({ variant }) => {
     const wanted = FALLBACK_BY_VARIANT[labelOf(variant)]
     expect(wanted, `${labelOf(variant)}: the closing clause of table T-269 names no fallback`).toBeDefined()
@@ -392,6 +398,7 @@ describe('table T-269 -- the image each row draws', () => {
 })
 
 describe('table T-266 -- the pointer row each grab area shows', () => {
+  // Spec: IMPS-1629, IMPS-1630, IMPS-1645
   it.each(grabAreaTaskGroups())('%s shows the table T-269 row that table T-266 names', async (grabArea) => {
     const pointerRowOf = await seamOf('pointerRowOf')
     const hit = { item: { kind: 'task', taskUid: BAR_UID }, grab: grabArea }
@@ -410,13 +417,14 @@ describe('table T-266 -- the pointer row each grab area shows', () => {
       'PK-5',
       'PK-5',
     ])
-    // WHY: the plan circle is hollow and the actual and dummy circles filled -- T-266 says which by its sign.
-    expect(specRow('T-266', 'GA-15').by['ポインタ（表 T-269）'], T_269_WHITE_IS_PLAN).toContain('○')
+    // Why: the plan circle is hollow and the actual and dummy circles filled -- T-266 says which by its sign.
+    expect(specRow('T-266', 'GA-15').by['ポインター（表 T-269）'], T_269_WHITE_IS_PLAN).toContain('○')
     for (const id of ['GA-16', 'GA-17']) {
-      expect(specRow('T-266', id).by['ポインタ（表 T-269）'], `${id}: ${T_269_WHITE_IS_PLAN}`).toContain('●')
+      expect(specRow('T-266', id).by['ポインター（表 T-269）'], `${id}: ${T_269_WHITE_IS_PLAN}`).toContain('●')
     }
   })
 
+  // Spec: IMPS-1644
   it(`${T_269_ARMED_WINS}`, async () => {
     const pointerRowOf = await seamOf('pointerRowOf')
     const hit = { item: { kind: 'task', taskUid: BAR_UID }, grab: 'GA-2' }
@@ -424,11 +432,7 @@ describe('table T-266 -- the pointer row each grab area shows', () => {
   })
 })
 
-// WHY: DFC-1024 -- the default timeout reds these cases on a loaded machine though they pass
-// alone; an explicit ceiling, not a retry (JDG-642).
-const LOADED_MACHINE_TIMEOUT_MS = 60_000
-
-describe('FR-106 -- what the product writes under the pointer', { timeout: LOADED_MACHINE_TIMEOUT_MS }, () => {
+describe('FR-106 -- what the product writes under the pointer', () => {
   it('the image a hover over GA-2 writes is the PK row table T-266 names, facing the way it names', async () => {
     const one = built()
     const atEnd = cursorOf(hover(one, planEndPoint(one)))
@@ -444,6 +448,7 @@ describe('FR-106 -- what the product writes under the pointer', { timeout: LOADE
     expect(atEnd!.svg, T_269_TWO_HEADINGS).not.toBe(atStart!.svg)
   })
 
+  // Spec: IMPS-1642
   it(`${T_269_NO_DISPLAY_SCALE}`, () => {
     const shapes = [50, 200].map((displayScale) => {
       const one = stage(benchDocument({ displayScale }))
@@ -454,6 +459,7 @@ describe('FR-106 -- what the product writes under the pointer', { timeout: LOADE
     expect(sidesOf(shapes[1]!.svg), T_269_NO_DISPLAY_SCALE).toEqual(sidesOf(shapes[0]!.svg))
   })
 
+  // Spec: IMPS-1628
   it(`${FR_106_HOLDS_WHILE_PRESSED}`, () => {
     const one = built()
     const place = planEndPoint(one)

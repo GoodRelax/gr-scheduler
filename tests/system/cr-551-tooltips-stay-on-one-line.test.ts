@@ -1,6 +1,6 @@
-// CR-551 item 8 (IN-7 of table T-028): every icon tooltip stays on one line and inside the window, swept live.
+// System tests: every icon tooltip stays on one line and inside the window (IN-7), swept live.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
@@ -8,12 +8,12 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const IN_7_ONE_LINE = 'ツールチップは、説明の各行を折り返さずに 1 行で出すこと（MUST）。'
-const IN_7_ONLY_WIDER = '行が上限より広いときだけ、その行を折り返すこと（MUST）'
+const IN_7_ONE_LINE = '`GRS` は、ツールチップの説明の各行を、折り返さずに 1 行で出すこと。'
+const IN_7_ONLY_WIDER = '行が上限より広いとき、`GRS` は、その行を折り返すこと'
 const IN_7_CAP =
-  '説明の幅は中身の幅とし、その上限を閲覧環境の窓の幅から両側に `_assets/tbl-settings.md` の 表 T-206 の `S-339` を引いた幅とすること（MUST）。'
+  '`GRS` は、説明の幅を中身の幅とすること。`GRS` は、説明の幅の上限を、閲覧環境の窓の幅から両側に `_assets/tbl-settings.md` の 表 T-206 の `S-339` を引いた幅とすること。'
 
 const numberOf = (cell: string): number => {
   const found = /-?\d+(?:\.\d+)?/.exec(bare(cell).replace(/`/g, ''))
@@ -22,23 +22,23 @@ const numberOf = (cell: string): number => {
   return value
 }
 
-// see S-124, T-212
+// Spec: S-124, T-212
 const S_124_MS = numberOf(specTable('T-212').rows.find((row) => row.id === 'S-124')?.by['値'] ?? '')
-// see S-339, T-206
+// Spec: S-339, T-206
 const S_339_PX = numberOf(specTable('T-206').rows.find((row) => row.id === 'S-339')?.by['既定'] ?? '')
 
-// see FR-038, EZ-2
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  icons: { rowId: string; hint?: { ja: string; en: string } }[]
+// Spec: FR-038, EZ-2
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  icons: { specTableRowId: string; hint?: { ja: string; en: string } }[]
 }
-const HINTED: readonly string[] = WORDS.icons.filter((one) => one.hint !== undefined).map((one) => one.rowId)
+const HINTED: readonly string[] = WORDS.icons.filter((one) => one.hint !== undefined).map((one) => one.specTableRowId)
 
-// WHY: 800 x 600 -- a narrow window, where the App Header runs out of room, long descriptions meet the cap and
+// Why: 800 x 600 -- a narrow window, where the App Header runs out of room, long descriptions meet the cap and
 // the entrances on the right (the help entrance IC-22 among them) must turn their descriptions back.
 const NARROW = { width: 800, height: 600 }
-// WHY: 1280 x 800 -- a common laptop window between the two ends.
+// Why: 1280 x 800 -- a common laptop window between the two ends.
 const MEDIUM = { width: 1280, height: 800 }
-// WHY: the reference screen of table T-025 (MC-6), where nothing is cramped.
+// Why: the reference screen of table T-025 (MC-6), where nothing is cramped.
 const WIDE = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 
 const WIDTHS: readonly { readonly name: string; readonly size: { width: number; height: number } }[] = [
@@ -47,16 +47,18 @@ const WIDTHS: readonly { readonly name: string; readonly size: { width: number; 
   { name: 'wide', size: WIDE },
 ]
 
-// see U-53
+// Spec: U-53
 const TOOLTIP_LAYER = `[data-role="${bare(specTable('T-103').rows.find((row) => row.id === 'U-53')?.cells[0] ?? '')}"]`
 
-// WHY: the hover has to outlast S-124 and the frame that follows it; this is the allowance past it.
-const SHOW_ALLOWANCE_MS = 1_500
+// Why: this case judges the box (IN-7), not when it comes; EZ-2's wait is measured on the page's clock by
+// Why: cr-576. A wall-clock deadline of S-124 + 1.5 s missed a box that came late under load: 6 of 15 loaded
+// Why: runs, a different icon each time, every one shown within 5 s more (DFC-3863, 2026-12-04).
+const SHOWN_DEADLINE_MS = 15_000
 
 interface Measured {
   readonly icon: string
   readonly box: { left: number; right: number; top: number; bottom: number }
-  // WHY: the cap of IN-7 holds the box's padding and border too (DFC-1476), so a line has this much less room.
+  // Why: the cap of IN-7 holds the box's padding and border too (DFC-1476), so a line has this much less room.
   readonly sides: number
   readonly lines: readonly { readonly text: string; readonly lineBoxes: number; readonly naturalWidth: number }[]
 }
@@ -72,7 +74,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function visibleHintedIcons(page: Page): Promise<string[]> {
   return page.evaluate((hinted: readonly string[]) => {
     const found: string[] = []
@@ -92,7 +94,7 @@ async function visibleHintedIcons(page: Page): Promise<string[]> {
   }, HINTED)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readTooltip(page: Page, icon: string): Promise<Measured | null> {
   return page.evaluate(
     ({ layerSelector, icon }: { layerSelector: string; icon: string }) => {
@@ -135,11 +137,20 @@ async function readTooltip(page: Page, icon: string): Promise<Measured | null> {
   )
 }
 
+/** @purity semi-pure-mutable */
+async function shownTips(page: Page): Promise<number> {
+  return page.evaluate(
+    (layerSelector: string) =>
+      Array.from(document.querySelector(layerSelector)?.children ?? []).filter((one) => (one.textContent ?? '').trim() !== '').length,
+    TOOLTIP_LAYER,
+  )
+}
+
 /** @purity non-pure */
 async function hoverAndRead(page: Page, icon: string): Promise<Measured | null> {
-  // WHY: leave to a spot that carries no icon first, so the previous description is gone.
+  // Why: leave to a spot that carries no icon first, so the previous description is gone.
   await page.mouse.move(2, (await page.evaluate(() => window.innerHeight)) - 2)
-  await page.waitForTimeout(200)
+  await expect.poll(() => shownTips(page), { message: 'the previous description left with the pointer' }).toBe(0)
   const at = await page.evaluate((wanted: string) => {
     const entry = document.querySelector(`[data-icon="${wanted}"]`)
     if (entry === null) return null
@@ -148,14 +159,14 @@ async function hoverAndRead(page: Page, icon: string): Promise<Measured | null> 
   }, icon)
   if (at === null) return null
   await page.mouse.move(at.x, at.y)
-  await page.waitForTimeout(S_124_MS)
-  const deadline = Date.now() + SHOW_ALLOWANCE_MS
-  while (Date.now() < deadline) {
-    const read = await readTooltip(page, icon)
-    if (read !== null) return read
-    await page.waitForTimeout(100)
-  }
-  return null
+  const shown = await expect
+    .poll(() => shownTips(page), { timeout: SHOWN_DEADLINE_MS })
+    .toBeGreaterThan(0)
+    .then(
+      () => true,
+      () => false,
+    )
+  return shown ? readTooltip(page, icon) : null
 }
 
 test('IN-7 still says: 折り返さずに 1 行 / 上限より広いときだけ折り返す / 窓の幅から両側に S-339 を引いた幅', () => {
@@ -171,7 +182,7 @@ for (const width of WIDTHS) {
   test(`IN-7 (${width.name}, ${width.size.width} x ${width.size.height}): every icon tooltip is one line a line and stays S-339 inside the window`, async ({
     baseURL,
   }) => {
-    // see IN-7, S-339, S-124, EZ-2
+    // Spec: IN-7, S-339, S-124, EZ-2
     test.setTimeout(600_000)
     if (baseURL === undefined) throw new Error('playwright.config.ts declares no baseURL for the running application')
     if (browser === null) throw new Error('the reference browser was not opened')
@@ -198,7 +209,7 @@ for (const width of WIDTHS) {
           continue
         }
         for (const line of read.lines) {
-          // see IN-7, DFC-1476, DFC-2414
+          // Spec: IN-7
           const room = cap - read.sides
           if (line.lineBoxes > 1 && line.naturalWidth <= room) {
             problems.push(
@@ -206,18 +217,18 @@ for (const width of WIDTHS) {
             )
           }
         }
-        // see IN-7, S-339
+        // Spec: IN-7, S-339
         if (read.box.left < S_339_PX - 0.5) problems.push(`${icon}: left ${read.box.left.toFixed(1)} < S-339 ${S_339_PX}`)
         if (read.box.right > innerWidth - S_339_PX + 0.5) {
           problems.push(`${icon}: right ${read.box.right.toFixed(1)} > window ${innerWidth} - S-339 ${S_339_PX}`)
         }
-        // WHY: IN-7 keeps S-339 on the two sides; above and below, the box must at least be inside the window.
+        // Why: IN-7 keeps S-339 on the two sides; above and below, the box must at least be inside the window.
         if (read.box.top < -0.5 || read.box.bottom > innerHeight + 0.5) {
           problems.push(`${icon}: top ${read.box.top.toFixed(1)} / bottom ${read.box.bottom.toFixed(1)} leave the window height ${innerHeight}`)
         }
       }
       test.info().annotations.push({ type: 'no tooltip seen', description: silent.join(' ') || '(none)' })
-      expect(silent, `EZ-2: hovering past S-124 (${S_124_MS} ms) showed no description`).toEqual([])
+      expect(silent, `EZ-2: resting past S-124 (${S_124_MS} ms) showed no description within ${SHOWN_DEADLINE_MS} ms`).toEqual([])
       expect(problems).toEqual([])
     } finally {
       await context.close()

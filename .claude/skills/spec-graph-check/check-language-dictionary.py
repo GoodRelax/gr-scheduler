@@ -39,76 +39,72 @@ MANUSCRIPT = 'SINGLE SOURCE OF TRUTH'
 
 # path -> (how many bare Japanese strings are expected, why it is not prose)
 EXEMPT = {
+    'glossary.json': {
+        '/terms[]/renames[]/from': (
+            97, 'a NAME, not prose: a rename of a Japanese label keeps the former '
+                'label as written, and xLanguage ja says its language (NDD '
+                'review standard A.2 step 2). 29 on 2026-11-25: the BGQA11 '
+                'renames (JDG-3901, JDG-3903) applied by '
+                'tools/apply_glossary_renames.py. 33 on 2026-11-27: BGQA11 '
+                'round 2 renamed four Japanese labels again (JDG-3904..3906). '
+                '45 on 2026-11-27: CR-855 recorded the former names of 11 '
+                'Japanese labels the dictionary already carried (study 83) and '
+                'of the IO-7 label (JDG-3353). '
+                '58 on 2026-11-28: on top of the 45, BGQA9 renamed thirteen Japanese labels of '
+                'panel fields and table columns (JDG-3838, JDG-3839). '
+                '61 on 2026-11-29: BGQA11 questions 5 and 6 renamed three '
+                'Japanese labels of report columns (JDG-4112, JDG-4113). '
+                '71 on 2026-11-29: BGQA9 round 7 renamed ten more Japanese '
+                'labels (JDG-3913, JDG-3914, JDG-3916). '
+                '80 on 2026-12-06: BGQA12 renamed nine more Japanese labels '
+                '(JDG-4280..4288, JDG-4518..4524). '
+                '91 on 2026-12-06: BGQA32 recorded the former specification '
+                'names of fourteen pointer shapes it renamed (JDG-4547, JDG-4548, '
+                'JDG-4550, JDG-4552; the PR 36 review added the two circles '
+                'and the Default Arrow). '
+                '96 on 2026-12-13: JDG-4641 (BGQA57 question 4) recorded the former label '
+                '配下を折り畳み of the two Collapse Below buttons (IC-77, IC-78), '
+                'now spelled 配下を折りたたみ after JDG-1860. '
+                '97 on 2026-12-26: JDG-4768 (BGQA84 question 5-3) recorded the former '
+                'label インポート報告ダイアログ of the Import Report Dialog (U-62); '
+                'the owner allowed the raise (BGQA90, JDG-4796). '
+                'Each later Japanese label rename raises the count by one.'),
+    },
     'erd.json': {
         '/entities[]/columns[]/type': (
-            145, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
+            144, 'a CLASSIFICATION, not prose: 「文字列（16 字以下）」 is a type '
                  'and a range, and the Japanese wording of it is a display '
                  'decision. Wrapping it would fix the wording in the '
                  'manuscript. CR-176 left it for the change that decides how '
-                 'the classification is spelled.'),
-        '/entities[]/columns[]/nullable': (
-            160, 'the same: 9 distinct values of which 108 are 可 / 否 / '
-                 '否（空可）. A classification plus a note, not prose.'
-                 '⭐ 125->126 / 138->139 on 2026-09-06: '
-                 'Project.outlineBase (AT-139) is one more 整数 / 否. '
-                 '⭐ 126->127 / 139->140 on 2026-09-11: '
-                 'documentStamp.fileSavedAt (AT-140) is one more '
-                 '文字列（`ISO 8601`・UTC・秒） / 可 -- both values already '
-                 'sat in the file, so the count rose and the '
-                 'distinct set did not. '
-                 '⭐ 127->128 / 140->141 on 2026-09-17: '
-                 'TaskGroup.isKeptOpen (AT-142, CR-404) is one more '
-                 'column whose type and nullable values already sat in the '
-                 'file. '
-                 '⭐ 128->129 / 141->142 on 2026-09-20: '
-                 'Project.sourceFormat (AT-143, CR-429) is one more '
-                 'column; raised with leave from the user (JDG-270). '
-                 '⭐ 129->130 / 142->143 on 2026-09-22: '
-                 'TaskGroup.editPermission (CR-433) is one more column whose '
-                 'values already sat in the file; raised with leave from '
-                 'the user (JDG-300, triage Q1), who also allowed a CR that '
-                 'only adds a column to raise these by one in the same '
-                 'commit. '
-                 '⭐ 130->128 / 143->141 on 2026-09-24: CR-551 dropped '
-                 'Task.nameAnchor (AT-98) and Task.nameAlign (AT-99); '
-                 'lowered with leave from the user (JDG-404). '
-                 '⭐ 128->126 / 141->139 on 2026-09-26: CR-570 folds '
-                 'TaskGroup.isCollapsed, isHidden and isKeptOpen (AT-56, '
-                 'AT-57, AT-142) into one treeState column (AT-153); a '
-                 'lowering, written by the coordinator (JDG-520). '
-                 '⭐ 126->134 / 139->147 on 2026-09-26: wave W3 of '
-                 'cr-organize -- CR-558 and CR-559 add eight columns to '
-                 'HighlightBox and CommentBox (AT-145..AT-152), each one '
-                 'more type and nullable token of the same classification; '
-                 'raised with leave from the user (JDG-745). '
-                 '⭐ 134->135 / 147->148 on 2026-10-04: CR-651 adds '
-                 'Project.parentTaskProgressToleranceDays (AT-156), one more '
-                 '整数 / 否 whose values already sat in the file; a CR '
-                 'that only adds a column raises these by one (JDG-300). '
-                 '⭐ 135->139 / 148->154 on 2026-10-11: CR-710 adds '
-                 'Project.scheduleDataTimeZone, WeekDay.workingTimes, '
-                 'Exception.workingTimes and the WorkingTime entity '
-                 '(AT-157..AT-162); raised with leave from the user '
-                 '(JDG-1976). '
-                 '⭐ 139->144 / 154->159 on 2026-10-16: CR-777 adds the five '
-                 'CommentBox anchor columns (AT-163..AT-167); raised for now '
-                 'with leave from the user (JDG-2416). '
-                 '⭐ 144->145 / 159->160 on 2026-10-19: CR-809 adds '
-                 'CommentBox.textSizePx (AT-168), one more 整数（px） / 可 '
-                 'of the same classification as strokeWidthPx; a CR that only '
-                 'adds a column raises these by one (JDG-300).'),
+                 'the classification is spelled. '
+                 '⭐ 145->144 on 2026-11-27: CR-851 reshaped erd.json to the '
+                 'beta (columns moved into nested `columns`, shared types '
+                 'became entities); a lowering. The `nullable` exemption '
+                 'went with it: CR-851 replaced the column by the boolean '
+                 '`required`, so it holds no string (its history is in git).'),
+        '/entities[]/columns[]/columns[]/type': (
+            15, 'the same CLASSIFICATION as /entities[]/columns[]/type, one '
+                'level down: the type and range cells of the nested columns '
+                'the frozen beta schema added (scheduleDataTimeZone, '
+                'lastMspdiImport, passthrough*, Task.grs, '
+                'CommentBox.bodyOffsetPx, ChangeLogEntry.changedBy, '
+                'CommentBoxStyle.font). Owner JDG-4123 (2026-11-28).'),
         '/container/boxes[]/rows[][]': (
-            7, 'the TYPE TOKEN cell of a plain attribute row -- the same '
+            8, 'the TYPE TOKEN cell of a plain attribute row -- the same '
                'classification the type column holds. The comment cell of the '
                'same row IS prose and is a dictionary, which is why this count '
-               'is 7 and not 12.'),
+               'is not 12. '
+               '⭐ 7->8 on 2026-11-28 (owner JDG-4123): CR-851 added one '
+               'more type token for a beta nested object column.'),
         '/container/boxes[]/entity_rows[][]': (
-            12, 'the type token cell again. The comment cell of an entity row '
-                'holds an entity NAME, which belongs to no language.'),
+            9, 'the type token cell again. The comment cell of an entity row '
+               'holds an entity NAME, which belongs to no language. '
+               '⭐ 12->9 on 2026-11-27: CR-851 left nine entity rows in the '
+               'scheduleData box; a lowering.'),
     },
     'property-items.json': {
         '/items[]/inputKinds[]': (
-            45, 'a CLASSIFICATION, not prose: the seven tokens 文字 / 複数行 / '
+            51, 'a CLASSIFICATION, not prose: the seven tokens 文字 / 複数行 / '
                 '日付 / 数値 / 真偽 / 選択 / 色 that table T-016 has always '
                 'printed in its 入力の型 column, one per GRS JSON column. The '
                 'schema of this manuscript states them as an enum, which is '
@@ -153,7 +149,26 @@ EXEMPT = {
                 'from the user (JDG-2532). '
                 '⭐ 44 -> 45 on 2026-10-19: CR-809 adds PR-50 (the '
                 'comment box text size), one more 数値 token, with its column '
-                '(JDG-300).'),
+                '(JDG-300). '
+                '⭐ 45 -> 51 on 2026-12-07: CR-849 adds PR-51..PR-56 (the '
+                'hyperlink address and title of a task, a comment box and a '
+                'task group), six more 文字 tokens of the same closed enum; '
+                'raised with leave from the user (JDG-4580).'),
+    },
+    'spec-files.json': {
+        '/documents[]/parts[]/startsAt': (
+            19, 'a QUOTATION, not prose: each value is a heading line of the '
+                'specification, matched byte for byte where the part is cut '
+                '(plan B9, 2026-11-27); it moves only with that heading.'),
+        '/documents[]/parts[]/title': (
+            19, 'the StrictDoc title of a part file, written into its header '
+                'by tools/spec_files.py; it follows the title of the first '
+                'part, which the Markdown file holds in one language as every '
+                'document of docs/spec does (plan B9, 2026-11-27).'),
+        '/marker': (
+            1, 'a FIXED LINE, not prose: tools/spec_files.py finds the end of '
+               'a part header by this exact line, so a second language would '
+               'be a second marker (plan B9, 2026-11-27).'),
     },
 }
 

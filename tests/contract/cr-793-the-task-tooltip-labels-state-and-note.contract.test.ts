@@ -1,6 +1,6 @@
 // CR-793 (table T-348 TL-8 / TL-9 / TL-12 / TL-13 / TL-14, SQ-5, S-439 / S-621 / S-622): the task tooltip's state, note and two columns.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { diagnoseDelay, workingCalendarOf, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { diagnoseDelay, workingCalendarOf, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -24,30 +24,30 @@ import { unbroken } from './spec-table'
 type Language = 'ja' | 'en'
 const LANGUAGES = ['ja', 'en'] as const
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const TL_8_FORM = '進捗の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと（MUST）'
-const TL_8_SAME_AS_SQ_5 = '⭐ 状態の語は、検索パネルの 表 T-331 の `SQ-5` と同じ判定で選んだ状態の語とすること（MUST）'
-const TL_8_NO_NEW_WORD = '⛔ 状態のために新しい語を辞書に持ってはならない（MUST NOT）'
-const TL_9_FORM = '期限の語、`:`、半角空白 1 つ、`deadline` の日（`TL-10`）の順に書くこと（MUST）'
-const TL_12_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと（MUST）'
+const TL_8_FORM = '`GRS` は、完了率の語、`:`、半角空白 1 つ、`percentComplete`、半角空白 1 つ、`(`、状態の語、`)` の順に書くこと'
+const TL_8_SAME_AS_SQ_5 = '`GRS` は、状態の語を、検索ウィンドウの 表 T-331 の `SQ-5` と同じ判定で選んだ状態の語とすること'
+const TL_8_NO_NEW_WORD = '`GRS` は、状態の語を、`SQ-5` と同じ辞書の語から取ること'
+const TL_9_FORM = '`GRS` は、期限の語、`:`、半角空白 1 つ、`deadline` の日（`TL-10`）の順に書くこと'
+const TL_12_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと'
 const TL_13_TWO_COLUMNS =
-  '語と `:` で始まる行（`TL-1` が挙げる）を、ラベル（語と `:`）の列と値（`:` の後ろの半角空白より後ろ）の列の 2 列に置き、ラベルは列の右に寄せ、値は列の左から書くこと（MUST）'
-const TL_13_ALL_LANGUAGES = '⭐ 揃え方は言語によらず 1 つとすること（MUST）'
-const TL_13_NO_PADDING = '⛔ 空白を詰めて揃えてはならない（MUST NOT）'
-const TL_14_BODY = '`notes`（`_assets/fig-erd-detail.md` の `AT-32`）の本文を、語も `:` も付けずに書くこと（MUST）'
+  '`GRS` は、語と `:` で始まる行（`TL-1` が挙げる）を、ラベル（語と `:`）の列と値（`:` の後ろの半角空白より後ろ）の列の 2 列に置くこと。`GRS` は、ラベルを列の右に寄せること。`GRS` は、値を列の左から書くこと'
+const TL_13_ALL_LANGUAGES = '`GRS` は、揃え方を言語によらず 1 つとすること'
+const TL_13_NO_PADDING = '`GRS` は、空白を詰めて揃えないこと'
+const TL_14_BODY = '`GRS` は、`notes`（`_assets/fig-erd-detail.md` の `AT-32`）の本文を、語も `:` も付けずに書くこと'
 const TL_14_CLAMP =
-  '⭐ 幅は `_assets/tbl-settings.md` の 表 T-206 の `S-621` で折り返し、画面に並ぶ行が `S-622` を超えるときは `S-622` 行で止め、最後の行の末尾を `…` で切ること（MUST）'
-const TL_14_NO_LINE = '`notes` が `null`、空、または空白と改行だけのときは行を出さない'
-const TL_1_NOTE_UNDER_PROGRESS = '`TL-8` の完了率・`TL-14` の備考・`TL-9` の期限を、この順に 1 行ずつ出すこと（MUST）'
+  '`GRS` は、備考を `_assets/tbl-settings.md` の 表 T-206 の `S-621` の幅で折り返すこと。画面に並ぶ行が `S-622` を超えるとき、`GRS` は、`S-622` 行で止め、最後の行の末尾を `…` で切ること'
+const TL_14_NO_LINE = '`notes` が `null`、空、または空白と改行だけのとき、`GRS` は、備考の行を出さないこと'
+const TL_1_NOTE_UNDER_PROGRESS = '`TL-8` の完了率・`TL-14` の備考・`TL-9` の期限を、この順に 1 行ずつ出すこと'
 
 interface Worded {
-  readonly rowId?: string
+  readonly specTableRowId?: string
   readonly part?: string
   readonly text?: Readonly<Record<Language, string>>
   readonly label?: Readonly<Record<Language, string>>
 }
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly delayReportColumns: readonly Worded[]
   readonly delayReportStatuses: readonly Worded[]
   readonly planActualStates: readonly Worded[]
@@ -55,18 +55,18 @@ const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_sour
   readonly propertyField: readonly Worded[]
 }
 
-const wordIn = (list: readonly Worded[], key: { rowId?: string; part?: string }, language: Language): string => {
-  const found = list.find((one) => (key.rowId !== undefined ? one.rowId === key.rowId : one.part === key.part))
+const wordIn = (list: readonly Worded[], key: { specTableRowId?: string; part?: string }, language: Language): string => {
+  const found = list.find((one) => (key.specTableRowId !== undefined ? one.specTableRowId === key.specTableRowId : one.part === key.part))
   const word = found?.text?.[language] ?? found?.label?.[language]
-  if (word === undefined) throw new Error(`the dictionary has no ${key.rowId ?? key.part}`)
+  if (word === undefined) throw new Error(`the dictionary has no ${key.specTableRowId ?? key.part}`)
   return word
 }
 
-// see DT-3, PR-10
-const PROGRESS_WORD = (language: Language): string => wordIn(WORDS.delayReportColumns, { rowId: 'DT-3' }, language)
-const STATE_WORD = (rowId: string, language: Language): string =>
-  wordIn(rowId.startsWith('PS-') ? WORDS.planActualStates : WORDS.delayReportStatuses, { rowId }, language)
-const DEADLINE_WORD = (language: Language): string => wordIn(WORDS.properties, { rowId: 'PR-10' }, language)
+// Spec: DT-3, PR-10
+const PROGRESS_WORD = (language: Language): string => wordIn(WORDS.delayReportColumns, { specTableRowId: 'DT-3' }, language)
+const STATE_WORD = (specTableRowId: string, language: Language): string =>
+  wordIn(specTableRowId.startsWith('PS-') ? WORDS.planActualStates : WORDS.delayReportStatuses, { specTableRowId }, language)
+const DEADLINE_WORD = (language: Language): string => wordIn(WORDS.properties, { specTableRowId: 'PR-10' }, language)
 const DAYS_UNIT = (language: Language): string => wordIn(WORDS.propertyField, { part: 'workingDaysUnit' }, language)
 
 interface SettingsRow {
@@ -83,7 +83,7 @@ const rowOfSettings = (id: string): SettingsRow => {
       Object.values(node).forEach(walk)
     }
   }
-  walk(JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8')))
+  walk(JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8')))
   const [first] = found
   if (first === undefined) throw new Error(`settings.json has no row ${id}`)
   return first
@@ -135,7 +135,7 @@ interface Wish {
 const BASE_TASK = { uid: THE_UID, name: 'a named task', start: day(2), finish: day(8) }
 const IN_PROGRESS = { actualStart: day(2), percentComplete: 50 }
 
-const scheduleFor = (wish: Wish): Schedule => {
+const scheduleFor = (wish: Wish): ScheduleData => {
   const task = taskOf({ ...BASE_TASK, ...wish.task })
   const base = scheduleOf({ tasks: [task], statusDate: wish.statusDate ?? null })
   const names = wish.assignees ?? []
@@ -144,20 +144,15 @@ const scheduleFor = (wish: Wish): Schedule => {
     resources: names.map((name, index) => ({
       uid: 10 + index,
       name,
-      resourceKind: 1,
+      type: 1,
       isCostResource: false,
-      calendarUid: null,
-      carry: {},
-      carryElements: [],
     })),
     assignments: names.map((_name, index) => ({
       uid: 100 + index,
       taskUid: THE_UID,
       resourceUid: 10 + index,
-      carry: {},
-      carryElements: [],
     })),
-  } as unknown as Schedule
+  } as unknown as ScheduleData
 }
 
 const tipOf = (wish: Wish, language: Language): Tooltip => {
@@ -178,10 +173,10 @@ const linesOf = (wish: Wish, language: Language): readonly string[] => tipOf(wis
 const progressLineOf = (wish: Wish, language: Language): string | undefined =>
   linesOf(wish, language).find((one) => one.startsWith(`${PROGRESS_WORD(language)}: `))
 
-// see DX-10
+// Spec: DX-10
 const lateDaysOf = (wish: Wish): number | undefined => {
   const schedule = scheduleFor(wish)
-  return diagnoseDelay({ schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === THE_UID)?.days
+  return diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === THE_UID)?.days
 }
 
 
@@ -294,16 +289,16 @@ describe('CR-793 TL-8 -- the progress line ends with the SQ-5 state word in pare
     })
 
     it(`TL-8: the progress line is still absent for a task not started or without a percent (${language})`, () => {
-      expect(progressLineOf({ task: { actualStart: null, percentComplete: 30 } }, language)).toBeUndefined()
-      expect(progressLineOf({ task: { actualStart: day(2), percentComplete: null } }, language)).toBeUndefined()
+      expect(progressLineOf({ task: { percentComplete: 30 } }, language)).toBeUndefined()
+      expect(progressLineOf({ task: { actualStart: day(2) } }, language)).toBeUndefined()
     })
   }
 
-  it('TL-8 e.g. 進捗: 30% (ボトルネック) / Progress: 30% (Bottleneck)', () => {
+  it('TL-8 e.g. 完了率: 30% (ボトルネック) / % Complete: 30% (Bottleneck)', () => {
     const diagnosed = new Map<number, 'DG-1' | 'DG-2' | 'DG-3'>([[THE_UID, 'DG-2']])
     const task = { actualStart: day(2), percentComplete: 30 }
-    expect(progressLineOf({ task, diagnosed }, 'ja')).toBe('進捗: 30% (ボトルネック)')
-    expect(progressLineOf({ task, diagnosed }, 'en')).toBe('Progress: 30% (Bottleneck)')
+    expect(progressLineOf({ task, diagnosed }, 'ja')).toBe('完了率: 30% (ボトルネック)')
+    expect(progressLineOf({ task, diagnosed }, 'en')).toBe('% Complete: 30% (Bottleneck)')
   })
 })
 
@@ -317,7 +312,7 @@ describe('CR-793 TL-9 -- the deadline line inside the task tip is labelled', () 
   }
 
   it('TL-9: with no deadline there is no deadline line', () => {
-    const lines = linesOf({ task: { ...IN_PROGRESS, deadline: null } }, 'ja')
+    const lines = linesOf({ task: { ...IN_PROGRESS } }, 'ja')
     expect(lines.some((one) => one.startsWith(`${DEADLINE_WORD('ja')}`))).toBe(false)
   })
 })
@@ -337,10 +332,10 @@ describe('CR-793 TL-12 -- the late line is the DG-4 word, the days and the worki
     })
   }
 
-  it('TL-12 e.g. 遅れ: N 稼働日 / Late: N working days', () => {
+  it('TL-12 e.g. 遅れ: N 稼働日 / Delayed: N working days', () => {
     const days = lateDaysOf(LATE) ?? 0
     expect(linesOf(LATE, 'ja').at(-1)).toBe(`遅れ: ${days} 稼働日`)
-    expect(linesOf(LATE, 'en').at(-1)).toBe(`Late: ${days} working days`)
+    expect(linesOf(LATE, 'en').at(-1)).toBe(`Delayed: ${days} working days`)
   })
 })
 
@@ -373,8 +368,8 @@ describe('CR-793 TL-14 -- the note line', () => {
     expect(cr.indexOf('two')).toBe(cr.indexOf('one') + 1)
   })
 
-  it.each([[null], [''], ['   '], ['\r\n \n']])('TL-14 「%j」: a null, empty or blank note gives no line at all', (notes) => {
-    const without = linesOf({ task: { ...IN_PROGRESS, notes: null } }, 'ja')
+  it.each([[undefined], [''], ['   '], ['\r\n \n']])('TL-14 「%j」: an absent, empty or blank note gives no line at all', (notes) => {
+    const without = linesOf({ task: { ...IN_PROGRESS } }, 'ja')
     const lines = linesOf({ task: { ...IN_PROGRESS, notes } }, 'ja')
     expect(lines, 'the tip is the tip without notes, no empty line left').toEqual(without)
     expect(lines.every((one) => one.trim() !== '')).toBe(true)
@@ -382,7 +377,7 @@ describe('CR-793 TL-14 -- the note line', () => {
 
   it('TL-14: with no progress line (not started) the note stands after the assignee line and before the deadline', () => {
     const lines = linesOf(
-      { task: { actualStart: null, percentComplete: null, notes: 'a note', deadline: day(20) }, assignees: ['Ada'] },
+      { task: { notes: 'a note', deadline: day(20) }, assignees: ['Ada'] },
       'en',
     )
     expect(lines.some((one) => one.startsWith(`${PROGRESS_WORD('en')}: `))).toBe(false)
@@ -429,7 +424,7 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
       expect(find(`${PROGRESS_WORD(language)}:`)).toBe(`50% (${STATE_WORD('DG-4', language)})`)
       expect(find(`${DEADLINE_WORD(language)}:`)).toBe(language === 'ja' ? '2026/03/20 (金)' : '2026/03/20 (Fri)')
       expect(find(`${STATE_WORD('DG-4', language)}:`)).toBe(`${lateDaysOf(FULL)} ${DAYS_UNIT(language)}`)
-      expect(find(`${wordIn(WORDS.delayReportColumns, { rowId: 'DT-2' }, language)}:`)).toBe('Ada, Bob')
+      expect(find(`${wordIn(WORDS.delayReportColumns, { specTableRowId: 'DT-2' }, language)}:`)).toBe('Ada, Bob')
     })
 
     it(`rows: text is the rows joined, one line each, labelled ones as "word: value" (${language})`, () => {
@@ -446,10 +441,10 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
       'Plan:',
       'Actual:',
       'Assignee:',
-      'Progress:',
+      '% Complete:',
       'note',
       'Deadline:',
-      'Late:',
+      'Delayed:',
     ])
   })
 })
@@ -457,12 +452,12 @@ describe('CR-793 TL-13 -- Tooltip.rows: the labelled lines as label and value, t
 describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels aligned', () => {
   const EN: Tooltip = {
     anchor: { kind: 'task', taskUid: THE_UID },
-    text: 'a named task\nPlan: 3/1 (Sun) - 3/3 (Tue)\nAssignee: Ada\nProgress: 50% (In progress)\nshort note',
+    text: 'a named task\nPlan: 3/1 (Sun) - 3/3 (Tue)\nAssignee: Ada\n% Complete: 50% (In progress)\nshort note',
     rows: [
       { kind: 'whole', text: 'a named task' },
       { kind: 'labeled', label: 'Plan:', value: '3/1 (Sun) - 3/3 (Tue)' },
       { kind: 'labeled', label: 'Assignee:', value: 'Ada' },
-      { kind: 'labeled', label: 'Progress:', value: '50% (In progress)' },
+      { kind: 'labeled', label: '% Complete:', value: '50% (In progress)' },
       { kind: 'note', text: 'short note' },
     ],
     assignment: null,
@@ -509,8 +504,8 @@ describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels alig
     const root = tooltipElement(built.host, EN, () => undefined) as unknown as FakeElement
     const layer = built.host.createElement('div') as unknown as FakeElement
     layer.append(root)
-    const widths: Record<string, number> = { 'Plan:': 40, 'Assignee:': 72, 'Progress:': 64 }
-    const labels = ['Plan:', 'Assignee:', 'Progress:'].map((word) => cellWith(root, word))
+    const widths: Record<string, number> = { 'Plan:': 40, 'Assignee:': 72, '% Complete:': 64 }
+    const labels = ['Plan:', 'Assignee:', '% Complete:'].map((word) => cellWith(root, word))
     labels.forEach((label, at) => {
       const width = Object.values(widths)[at] as number
       ;(label as unknown as { getBoundingClientRect: () => unknown }).getBoundingClientRect = () => ({

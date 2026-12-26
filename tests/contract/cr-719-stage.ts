@@ -1,6 +1,6 @@
 // CR-719: the shared bench the spec-only cr-719-*.test.ts files drive the import check, the frame loop and the file flow through.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { expect } from 'vitest'
@@ -10,17 +10,16 @@ import type { HumanInput, InputModifiers } from '../../src/adapter/input-command
 import type { DisplayLanguage, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskVisual, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameEnvironment, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { validateImportedDocument, type ImportCandidate, type ImportVerdict } from '../../src/use-case/validate-imported-document/validate-imported-document'
 import { specTable, unbroken, type SpecRow } from './spec-table'
-import { taskGroupDocument, taskOf as jsonTaskOf } from '../unit/cr-541-stage'
 
-export const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+export const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 export const DISPLAY_WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
-) as { reasons: { rowId: string; text: { ja: string; en: string }; nextStep?: { ja: string; en: string } }[] }
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+) as { reasons: { specTableRowId: string; text: { ja: string; en: string }; nextStep?: { ja: string; en: string } }[] }
 
 /** @purity pure */
 export function rowOf(table: string, id: string): SpecRow {
@@ -30,13 +29,13 @@ export function rowOf(table: string, id: string): SpecRow {
 }
 
 /** @purity pure */
-export function wordsOf(rowId: string): { ja: string; en: string; nextStepJa: string; nextStepEn: string } {
-  const found = DISPLAY_WORDS.reasons.find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no row ${rowId}`)
+export function wordsOf(specTableRowId: string): { ja: string; en: string; nextStepJa: string; nextStepEn: string } {
+  const found = DISPLAY_WORDS.reasons.find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no row ${specTableRowId}`)
   return { ja: found.text.ja, en: found.text.en, nextStepJa: found.nextStep?.ja ?? '', nextStepEn: found.nextStep?.en ?? '' }
 }
 
-// see FR-076
+// Spec: FR-076
 /** @purity pure */
 export function filled(words: string): string {
   return words.replace(/\{(\w+)\}/g, (_whole, name: string) => {
@@ -46,7 +45,7 @@ export function filled(words: string): string {
   })
 }
 
-// see S-113, S-114, S-115
+// Spec: S-113, S-114, S-115
 export const LIMITS = {
   bytes: Number(SETTINGS_CONSTANTS['importMaxBytes']),
   items: Number(SETTINGS_CONSTANTS['importMaxItems']),
@@ -54,85 +53,41 @@ export const LIMITS = {
 }
 export const BYTES_PER_MEGABYTE = 1024 * 1024
 
-export const taskOf = (part: Partial<Task> & { readonly uid: number }): Task => ({
-  parentTaskUid: null,
-  wbsOrder: null,
-  name: null,
-  start: null,
-  finish: null,
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
-  ...part,
-})
+export const taskOf = (part: Partial<Task> & { readonly uid: number }): Task =>
+  ({
+    grs: { style: blankTaskStyle(part.milestone === true), taskGroupId: GROUP },
+    ...part,
+  }) as Task
 
 const projectOf = (): Project => ({
-  id: null,
-  name: null,
   title: 'A',
-  subject: null,
-  category: null,
-  company: null,
-  manager: null,
-  author: null,
-  creationDate: null,
-  revision: null,
-  startDate: null,
-  statusDate: null,
-  minutesPerDay: null,
-  minutesPerWeek: null,
-  daysPerMonth: null,
-  weekStartDay: null,
-  calendarUid: null,
-  defaultStartTime: null,
-  defaultFinishTime: null,
-  themeHue: 214,
-  parentTaskProgressToleranceDays: 1,
-  uidHighWaterMark: 0,
-  importSequence: 0,
-  outlineBase: 1,
-  sourceFormat: 'grs',
-  scheduleDataTimeZone: 'UTC+00:00',
-  carry: {},
-  carryElements: [],
 })
 
 export const documentOf = (tasks: readonly Task[]): Document =>
   ({
-    schemaVersion: '1',
-    schedule: {
+    grsJsonVersion: '2026-11-29T06:07:34Z',
+    scheduleData: {
+      scheduleDataTimeZone: { utcOffset: '+00:00' },
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: 1,
+      mspdiImportCount: 0,
+      highestIssuedUid: 0,
       project: projectOf(),
-      calendars: [],
+      // Why: the open path judges every row of table T-220 (FR-023), so the document holds the one calendar IV-7 asks for.
+      calendars: [{ uid: 1 }],
       tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [],
-      taskGroupMembers: [],
-      taskVisuals: tasks.map((one) => blankTaskVisual(one.uid)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      taskGroups: [{ id: GROUP, siblingIndex: 0 }],
     },
-    documentSettings: {},
-    documentStamp: { scheduleUpdatedAt: '2026-08-17T00:00:00Z', lastEditedBy: 'user', settingsUpdatedAt: '2026-08-17T00:00:00Z' },
-    changeLog: [],
+    documentSettings: { themeHue: 'blue', delayDiagnosisSettings: { parentTaskProgressToleranceWorkingDays: 1 } },
+    documentStamp: {
+      scheduleDataUpdatedAt: '2026-08-17T00:00:00Z',
+      documentUpdatedAt: '2026-08-17T00:00:00Z',
+      lastEditedBy: { type: 'user' },
+    },
   }) as unknown as Document
 
 export const goodTask = (uid: number, part: Partial<Task> = {}): Task =>
-  taskOf({ uid, name: `t${uid}`, start: '2026-01-05', finish: '2026-01-09', ...part })
+  taskOf({ uid, name: `t${uid}`, start: '2026-01-05T08:00:00', finish: '2026-01-09T17:00:00', ...part })
 
 export const verdictOf = (
   tasks: readonly Task[],
@@ -146,20 +101,43 @@ export const refusalsOf = (verdict: ImportVerdict): readonly { rule: string; not
 export const rulesOf = (verdict: ImportVerdict): readonly string[] => refusalsOf(verdict).map((one) => one.rule)
 
 export const chainOfDepth = (depth: number): readonly Task[] =>
-  Array.from({ length: depth }, (_, index) => goodTask(index + 1, { parentTaskUid: index === 0 ? null : index }))
+  Array.from({ length: depth }, (_, index) => goodTask(index + 1, index === 0 ? {} : { parentTaskUid: index }))
 
-const GROUP = 'task-group-1'
+const GROUP = '11111111-0000-4000-8000-000000000001'
+
+const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 
 export function grsJsonOf(count: number, shape: (task: Record<string, unknown>, index: number) => void = () => undefined): string {
-  const draft = taskGroupDocument([{ id: GROUP, parentId: null }])
-  draft.schedule.project.uidHighWaterMark = count
-  draft.schedule.tasks = Array.from({ length: count }, (_, index) => {
-    const task = jsonTaskOf(index + 1, { name: `T${index + 1}` })
+  const template = JSON.parse(TEMPLATE_TEXT) as Record<string, any>
+  const { statusDate: _statusDate, ...project } = structuredClone(template['scheduleData'].project) as Record<string, unknown>
+  const tasks = Array.from({ length: count }, (_, index) => {
+    const task: Record<string, unknown> = {
+      uid: index + 1,
+      name: `T${index + 1}`,
+      start: '2026-04-06T08:00:00',
+      finish: '2026-04-10T17:00:00',
+      milestone: false,
+      percentComplete: 0,
+      siblingIndex: index,
+      grs: { style: blankTaskStyle(false), taskGroupId: GROUP },
+    }
     shape(task, index)
     return task
   })
-  draft.schedule.taskGroupMembers = draft.schedule.tasks.map((one: Record<string, unknown>) => ({ taskUid: one['uid'], taskGroupId: GROUP }))
-  draft.schedule.taskVisuals = draft.schedule.tasks.map((one: Record<string, unknown>) => blankTaskVisual(one['uid'] as number))
+  const draft = {
+    '$schema': template['$schema'],
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: structuredClone(template['documentStamp']),
+    documentSettings: structuredClone(template['documentSettings']),
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template['scheduleData'].scheduleDataTimeZone),
+      highestIssuedUid: count,
+      project,
+      calendars: structuredClone(template['scheduleData'].calendars),
+      ...(count === 0 ? {} : { tasks }),
+      taskGroups: [{ id: GROUP, name: 'row 1', siblingIndex: 0, showMode: 'automatic' }],
+    },
+  }
   return JSON.stringify(draft)
 }
 
@@ -170,17 +148,17 @@ export function assertReadable(text: string): void {
 
 export const TEMPLATE_PATH = join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json')
 
-// see BT-4
+// Spec: BT-4
 export function templateDocument(): Document {
-  const read = documentFromJson(readFileSync(TEMPLATE_PATH, 'utf8'))
+  const read = documentFromJson(readRepoFile(TEMPLATE_PATH, 'utf8'))
   if (!read.ok) throw new Error(`the bundled template is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
 }
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
-// WHY: any happening spends a settled value; a pointer move decides nothing else.
+// Why: any happening spends a settled value; a pointer move decides nothing else.
 const SPENDING_HAPPENING: HumanInput = {
   kind: 'pointer',
   phase: 'move',
@@ -218,7 +196,7 @@ export function settleLoop(document: Document): SettleLoop {
     readScreenPartAt: () => null as ScreenPart | null,
   }
   const wiring: ScreenWiring = { surface, language: 'ja' as DisplayLanguage }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, wiring)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, wiring)
   const runFrames = (): void => {
     for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
       for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -238,7 +216,7 @@ export function settleLoop(document: Document): SettleLoop {
 }
 
 export function firstTask(document: Document): Task {
-  const task = document.schedule.tasks[0]
+  const task = document.scheduleData.tasks?.[0]
   if (task === undefined) throw new Error('the bundled template holds no Task')
   return task
 }

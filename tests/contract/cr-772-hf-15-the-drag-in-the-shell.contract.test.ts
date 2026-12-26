@@ -18,14 +18,14 @@ afterEach(() => {
 })
 
 const rootsOf = (built: Shell): readonly string[] =>
-  (built.loop.document().schedule.taskGroups as unknown as { id: string; parentId: string | null; order: number }[])
-    .filter((one) => one.parentId === null)
-    .sort((a, b) => a.order - b.order)
+  ((built.loop.document().scheduleData.taskGroups ?? []) as unknown as { id: string; parentTaskGroupId?: string; siblingIndex?: number }[])
+    .filter((one) => one.parentTaskGroupId === undefined)
+    .sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
     .map((one) => one.id)
 
 const scrollOf = (built: Shell): unknown => {
-  const settings = built.loop.document().documentSettings
-  return { id: settings.scrollTaskGroupId, offset: settings.scrollTaskGroupFraction }
+  const place = built.loop.document().documentSettings?.scrollPosition
+  return place?.type === 'fixed' ? { id: place.topEdgeTaskGroupId, offset: place.topEdgeTaskGroupOffsetPercent } : { id: undefined, offset: undefined }
 }
 
 const firstShown = (built: Shell): string | undefined => built.lastView().taskGroupPanel?.titles[0]?.taskGroupId
@@ -50,7 +50,7 @@ describe('HF-15 -- one drag writes once, and one undo takes it back', () => {
     const moved = rootsOf(built)
     expect(moved.indexOf(idOf(2))).toBe(5)
     expect(moved).not.toEqual(ORIGINAL)
-    built.send(key('Z', { ctrl: true }))
+    built.send(key('Z', { isCtrlPressed: true }))
     expect(rootsOf(built)).toEqual(ORIGINAL)
   })
 
@@ -64,6 +64,7 @@ describe('HF-15 -- one drag writes once, and one undo takes it back', () => {
     expect(built.loop.hasUnsavedEdits()).toBe(false)
   })
 
+  // Spec: IMPS-1955
   it('a release before the travel passes S-208 only chooses the task group', () => {
     const built = shell()
     const at = built.press(idOf(2))

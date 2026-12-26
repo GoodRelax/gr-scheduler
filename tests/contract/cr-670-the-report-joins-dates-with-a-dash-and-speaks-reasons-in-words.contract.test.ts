@@ -1,6 +1,6 @@
 // CR-670 spec-only cases: DT-5 / DT-6 date joins, DT-7 words (aspects, walls over DX-6), DX-10 late days, RW-4 glyph slots.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,7 +12,7 @@ import {
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
 import {
   NO_ROW_CHECKED,
@@ -61,7 +61,7 @@ type Language = 'ja' | 'en'
 const LANGUAGES: readonly Language[] = ['ja', 'en']
 
 const DICTIONARY = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf-8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf-8'),
 ) as Record<string, readonly Entry[]>
 
 const wordIn = (section: string, keyField: string, key: string): Word => {
@@ -70,18 +70,18 @@ const wordIn = (section: string, keyField: string, key: string): Word => {
   return found.text
 }
 
-// see T-310, T-311
+// Spec: T-310, T-311
 const ASPECT_ROWS = [...specTable('T-310').rows, ...specTable('T-311').rows].map((one) => one.id).filter((id) => id !== 'VS-6')
-// see T-316
+// Spec: T-316
 const WALL_ROWS = specTable('T-316').rows.map((one) => one.id)
 
 const ROW_ID = /\b(?:VC|VS|VO|DW|DG|DL|DX|DT)-\d+\b/
 
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = NO_ROW_CHECKED
 
 const sessionIn = (language: Language) => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 
-const viewOf = (report: DelayDiagnosticsReport, schedule: Schedule, language: Language) => {
+const viewOf = (report: DelayDiagnosticsReport, schedule: ScheduleData, language: Language) => {
   const view = delayDiagnosticsReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, report, schedule, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 0,
@@ -112,22 +112,22 @@ const EMPTY_REPORT: DelayDiagnosticsReport = {
   lateDays: [],
 }
 
+const TASK_GROUP = '5c000000-0000-4000-8000-000000000670'
+
 const plainTask = (uid: number, name: string, extra: Record<string, unknown> = {}) => ({
   uid,
   name,
   start: '2027-05-03T08:00:00',
   finish: '2027-05-07T17:00:00',
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
+  grs: { style: scheduleEntry.blankTaskStyle(extra['milestone'] === true), taskGroupId: TASK_GROUP },
 })
 
-const scheduleOf = (tasks: readonly Record<string, unknown>[]): Schedule =>
-  ({ tasks, resources: [], assignments: [] }) as unknown as Schedule
+const scheduleOf = (tasks: readonly Record<string, unknown>[]): ScheduleData => ({ tasks }) as unknown as ScheduleData
 
-// see DT-5, DT-6
+// Spec: DT-5, DT-6
 const slash = (iso: string): string => iso.slice(0, 10).replace(/-/g, '/')
 
 describe(`CR-670 DT-5 / DT-6 "${DT_5_JOIN}"`, () => {
@@ -166,12 +166,12 @@ describe(`CR-670 DT-7 "${DT_7_ASPECT}"`, () => {
   it('the dictionary holds one aspect word per T-310 / T-311 row but VS-6, and one wall word per T-316 row', () => {
     expect(ASPECT_ROWS.length, 'premise: the tables have rows').toBeGreaterThan(0)
     for (const row of ASPECT_ROWS) {
-      const word = wordIn('delayReportAspects', 'rowId', row)
+      const word = wordIn('delayReportAspects', 'specTableRowId', row)
       expect(word.ja.trim(), `${row} ja`).not.toBe('')
       expect(word.en.trim(), `${row} en`).not.toBe('')
     }
-    expect(DICTIONARY['delayReportAspects']?.some((one) => one['rowId'] === 'VS-6'), 'VS-6 speaks its own told words').toBe(false)
-    for (const row of WALL_ROWS) expect(wordIn('delayReportWalls', 'rowId', row).ja.trim(), row).not.toBe('')
+    expect(DICTIONARY['delayReportAspects']?.some((one) => one['specTableRowId'] === 'VS-6'), 'VS-6 speaks its own told words').toBe(false)
+    for (const row of WALL_ROWS) expect(wordIn('delayReportWalls', 'specTableRowId', row).ja.trim(), row).not.toBe('')
   })
 
   const tasks = ASPECT_ROWS.map((row, index) => plainTask(100 + index, `Task ${row}`))
@@ -195,7 +195,7 @@ describe(`CR-670 DT-7 "${DT_7_ASPECT}"`, () => {
       const view = viewOf(report, scheduleOf(tasks), language)
       ASPECT_ROWS.forEach((row, index) => {
         const cell = cellFor(view, 100 + index, 'DT-7')
-        expect(cell, `${row}`).toContain(wordIn('delayReportAspects', 'rowId', row)[language])
+        expect(cell, `${row}`).toContain(wordIn('delayReportAspects', 'specTableRowId', row)[language])
         expect(cell, `${row} prints no row id`).not.toMatch(ROW_ID)
       })
     })
@@ -207,31 +207,28 @@ const day = (month: number, date: number, hour: number): string =>
 const S = (month: number, date: number): string => day(month, date, 8)
 const F = (month: number, date: number): string => day(month, date, 17)
 
-// see AT-46
+// Spec: AT-46
 const FS = 1
 
 const after = (uid: number): Record<string, unknown> => ({
   predecessorUid: uid,
-  linkType: FS,
+  type: FS,
   linkLag: 0,
   lagFormat: 7,
-  carry: {},
-  carryElements: [],
 })
 
 function flatDocument(statusDate: string, tasks: readonly Record<string, unknown>[]): Document {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = tasks
-  raw.schedule.taskGroupMembers = tasks.map((task) => ({ taskUid: task['uid'], taskGroupId: 'r0' }))
+  const raw = taskGroupDocument([{ id: TASK_GROUP, parentId: null }])
+  raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as object), taskGroupId: TASK_GROUP } }))
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
 
 const diagnose = (document: Document): DelayDiagnosticsReport =>
-  scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.schedule))
+  scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 
 const STATUS = F(5, 21)
 const CAUSE = 401
@@ -239,11 +236,11 @@ const NEXT = 402
 const LAST = 403
 const CAUSE_NAME = 'Cause with a finish and no start'
 
-// WHY: CAUSE carries a T-310 contradiction (an actual finish with no actual start); NEXT and LAST hang below it by FS.
+// Why: CAUSE carries a T-310 contradiction (an actual finish with no actual start); NEXT and LAST hang below it by FS.
 const WALLED = flatDocument(STATUS, [
   taskOf(CAUSE, { name: CAUSE_NAME, start: S(5, 3), finish: F(5, 7), actualFinish: F(5, 7), percentComplete: 100 }),
-  taskOf(NEXT, { name: 'Next', start: S(5, 10), finish: F(5, 14), dependencies: [after(CAUSE)] }),
-  taskOf(LAST, { name: 'Last', start: S(5, 17), finish: F(5, 20), dependencies: [after(NEXT)] }),
+  taskOf(NEXT, { name: 'Next', start: S(5, 10), finish: F(5, 14), predecessorLinks: [after(CAUSE)] }),
+  taskOf(LAST, { name: 'Last', start: S(5, 17), finish: F(5, 20), predecessorLinks: [after(NEXT)] }),
 ])
 
 describe(`CR-670 DX-6 / DT-7 "${DT_7_WALL}"`, () => {
@@ -258,8 +255,8 @@ describe(`CR-670 DX-6 / DT-7 "${DT_7_WALL}"`, () => {
 
   for (const language of LANGUAGES) {
     it(`${language}: every row the wall stopped prints the wall word and the cause's name`, () => {
-      const view = viewOf(report, WALLED.schedule, language)
-      const wallWord = wordIn('delayReportWalls', 'rowId', 'DW-1')[language]
+      const view = viewOf(report, WALLED.scheduleData, language)
+      const wallWord = wordIn('delayReportWalls', 'specTableRowId', 'DW-1')[language]
       for (const uid of [CAUSE, NEXT, LAST]) {
         const cell = cellFor(view, uid, 'DT-7')
         expect(cell, `Task ${uid}`).toContain(wallWord)
@@ -274,7 +271,7 @@ const EARLY = 501
 const LATER = 502
 const DAYS_BETWEEN = 5
 
-// WHY: two unstarted Tasks past their start (DL-2), one working week apart, nothing linking them.
+// Why: two unstarted Tasks past their start (DL-2), one working week apart, nothing linking them.
 const LATE = flatDocument(STATUS, [
   taskOf(EARLY, { name: 'Early', start: S(5, 3), finish: F(5, 28) }),
   taskOf(LATER, { name: 'Later', start: S(5, 10), finish: F(5, 28) }),
@@ -300,7 +297,7 @@ describe(`CR-670 DX-10 "${DX_10_DAYS}"`, () => {
         markerStates: [{ uid: EARLY, row: 'DG-4' }],
         lateDays: [{ uid: EARLY, row: 'DL-2', days: 7 }],
       }
-      const view = viewOf(handed, LATE.schedule, language)
+      const view = viewOf(handed, LATE.scheduleData, language)
       const pattern = (DICTIONARY['delayReportReasons']?.find((one) => one['part'] === 'late')?.text as Word)[language]
       expect(cellFor(view, EARLY, 'DT-7')).toBe(pattern.replace('{days}', '7'))
     })

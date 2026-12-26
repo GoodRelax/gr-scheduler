@@ -1,7 +1,7 @@
-// Assembles the exported picture of the screen and declares the Rasterizer seam.
+// File: ImageExporter: Assembles the exported picture of the screen and declares the Rasterizer seam.
 // @unit      UF-39   (docs/spec/05-07-design.md, table T-075)
 // @component ImageExporter, layer Adapter (table T-062)
-// @purity    semi-pure-b
+// @purity    semi-pure-mutable
 // @publishes table T-064 row PI-21
 
 import {
@@ -15,7 +15,7 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { taskGroupTitleFontPxOf, type AppHeaderItems, type TaskGroupTitle, type ScreenView } from '../screen-renderer/screen-renderer'
-import { bandBaselineYOf, colorOf, type ViewerValues } from '../svg-renderer/svg-renderer'
+import { bandBaselineYOf, colorOf, escaped, rounded, type ViewerValues } from '../svg-renderer/svg-renderer'
 import type { Rastering, Rasterizer } from './rasterizer'
 
 export type {
@@ -57,45 +57,30 @@ function isDarkIn(scene: ExportScene): boolean {
   return scene.themePreference === 'dark'
 }
 
-// see EP-1, EP-3
+// Spec: EP-1, EP-3
 /** @purity pure */
 function chromeGround(scene: ExportScene): string {
-  return colorOf('S-150', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome)
+  return colorOf('S-150', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome === true)
 }
 
 /** @purity pure */
 function pictureGround(scene: ExportScene): string {
-  return colorOf('S-146', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome)
+  return colorOf('S-146', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome === true)
 }
 
-// see EP-1, EP-3
+// Spec: EP-1, EP-3
 /** @purity pure */
 function chromeInk(scene: ExportScene): string {
-  return colorOf('S-147', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome)
+  return colorOf('S-147', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome === true)
 }
 
-// TRAP: must not collide with an id inside the received picture it clips.
+// Trap: must not collide with an id inside the received picture it clips.
 const FIT_CLIP_ID = 'grs-export-fit'
 
-// TRAP: rounds as svg-renderer.ts does; change both together.
-/** @purity pure */
-function rounded(value: number): string {
-  return (Math.round(value * 100) / 100).toString()
-}
-
-// TRAP: never round a ratio; the far edge of a wide screen moves by pixels.
+// Trap: never round a ratio; the far edge of a wide screen moves by pixels.
 /** @purity pure */
 function ratioText(ratio: number): string {
   return ratio.toString()
-}
-
-/** @purity pure */
-function escaped(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
 }
 
 /** @purity pure */
@@ -116,6 +101,7 @@ function rectSvg(rect: ScreenRect, fill: string): string {
   )
 }
 
+// Spec: IMPS-1215
 /** @purity pure */
 function textSvg(
   x: number, y: number, fontSizePx: number, text: string, ink: string, weight: number | null = null,
@@ -128,7 +114,7 @@ function textSvg(
   )
 }
 
-// see EP-1, BR-2, BR-6, BR-7
+// Spec: EP-1, BR-2, BR-6, BR-7, IMPS-1220
 /** @purity pure */
 function appHeaderSvg(
   band: ScreenRect,
@@ -139,7 +125,6 @@ function appHeaderSvg(
   const ground = rectSvg(scaledRect(band, ratio), chromeGround(scene))
   const documentTitle = items.documentTitle
   if (documentTitle === null || documentTitle === '') return ground
-  // see FR-051, EP-1
   const titlePx = NOT_STORED_DOCUMENT_TITLE_SIZES['S-225'] * NOT_STORED_CHROME_SCALE['S-235']
   const x = (band.x + (items.documentTitleLeftPx ?? 0)) * ratio
   const y = bandBaselineYOf(band, titlePx) * ratio
@@ -147,7 +132,7 @@ function appHeaderSvg(
   return ground + textSvg(x, y, titlePx * ratio, documentTitle, chromeInk(scene), weight)
 }
 
-// see EP-3
+// Spec: EP-3, EP-4, HF-21
 /** @purity pure */
 function taskGroupTitleSvg(
   title: TaskGroupTitle,
@@ -155,45 +140,47 @@ function taskGroupTitleSvg(
   settings: DrawnSettings,
   ink: string,
   ratio: number,
+  linkInk: string | null = null,
 ): string {
   if (title.label === null || title.label === '') return ''
   const fontSizePx = taskGroupTitleFontPxOf(title.depth, settings)
   const x = (panel.x + title.indentPx) * ratio
   const y = (title.box.y + fontSizePx) * ratio
-  return textSvg(x, y, fontSizePx * ratio, title.label, ink)
+  if (title.hyperlink === undefined || linkInk === null) return textSvg(x, y, fontSizePx * ratio, title.label, ink)
+  return textSvg(x, y, fontSizePx * ratio, title.label, linkInk).replace('<text ', '<text text-decoration="underline" ')
 }
 
-// see EP-2, EP-3, FR-017, FR-156
-// WHY: the zone abbreviation of each ruler clock row, as the screen prints it over the panel (text-anchor end).
+// Spec: EP-2, EP-3, FR-017, FR-156, IMPS-715
+// Why: the zone abbreviation of each ruler clock row, as the screen prints it over the panel (text-anchor end).
 /** @purity pure */
 function rulerAbbreviationsSvg(view: ScreenView, ink: string, ratio: number): string {
   return (view.taskGroupPanel.rulerAbbreviations ?? [])
-    .map((one) => {
+    .map(/** @purity pure */ (one) => {
       const x = (one.box.x + one.box.width) * ratio
       return textSvg(x, one.baseline * ratio, one.fontPx * ratio, one.text, ink).replace('<text ', '<text text-anchor="end" ')
     })
     .join('')
 }
 
-// see EP-3, FR-042
+// Spec: EP-3, FR-042
 /** @purity pure */
 function groupGridLinesSvg(view: ScreenView, scene: ExportScene, ratio: number): string {
-  const ink = colorOf('S-165', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome)
+  const ink = colorOf('S-165', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome === true)
   return (view.taskGroupPanel.groupGridLines ?? [])
     .map((line) => rectSvg(scaledRect(line, ratio), ink))
     .join('')
 }
 
-// see EP-9
+// Spec: EP-9
 /** @purity pure */
 function dividerLinesSvg(view: ScreenView, scene: ExportScene, ratio: number): string {
-  const ink = colorOf('S-149', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome)
+  const ink = colorOf('S-149', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome === true)
   return view.frame.dividers
     .map((divider) => rectSvg(scaledRect(divider.line, ratio), ink))
     .join('')
 }
 
-// see FR-025, FR-080, IX-10, IX-11, EP-24
+// Spec: FR-025, FR-080, IX-10, IX-11, EP-24, TX-9, IMPS-961, IX-1, IX-5, IX-9, IMPS-801, EP-10, EP-13, EP-15, EP-16, EP-17, EP-18, EP-19, EP-20, EP-21, EP-22, EP-23, IMPS-948, IMPS-956, IMPS-957, IMPS-959, IX-2
 /** @purity pure */
 export function exportSvg(scene: ExportScene): SvgExport {
   const { regions, screenView, settings } = scene
@@ -201,7 +188,7 @@ export function exportSvg(scene: ExportScene): SvgExport {
   const canvas = SETTINGS_CONSTANTS.exportCanvas
   const ratio = canvas.width / screenWidth
   const screenHeight = Math.max(1, regions.scheduleCanvas.y + regions.scheduleCanvas.height)
-  // TRAP: ceil the 0.01-rounded height; a raw ceil turns float noise into one more pixel row.
+  // Trap: ceil the 0.01-rounded height; a raw ceil turns float noise into one more pixel row.
   const grownHeight = Math.ceil(Number(rounded(screenHeight * ratio)))
   const height = Math.max(canvas.height, grownHeight)
   if (height > SETTINGS_CONSTANTS.exportCanvasHeightCap) {
@@ -211,14 +198,13 @@ export function exportSvg(scene: ExportScene): SvgExport {
   const titles = screenView.taskGroupPanel.titles
   const panel = regions.taskGroupPanel
   const pinned = screenView.taskGroupPanel.pinnedTitles
-  // see FR-039, T-252
   const drawn = drawnSettingsOf(settings)
   const ink = chromeInk(scene)
+  const linkInk = colorOf('S-503', scene.themeHue, isDarkIn(scene), scene.settings.isThemeMonochrome === true)
   const drawnHere =
     appHeaderSvg(regions.appHeader, screenView.appHeaderItems, scene, ratio) +
     rectSvg(scaledRect(panel, ratio), chromeGround(scene)) +
-    pinned.map((title) => taskGroupTitleSvg(title, panel, drawn, ink, ratio)).join('') +
-    titles.map((title) => taskGroupTitleSvg(title, panel, drawn, ink, ratio)).join('') +
+    [...pinned, ...titles].map((title) => taskGroupTitleSvg(title, panel, drawn, ink, ratio, linkInk)).join('') +
     groupGridLinesSvg(screenView, scene, ratio) +
     rulerAbbreviationsSvg(screenView, ink, ratio) +
     dividerLinesSvg(screenView, scene, ratio)
@@ -239,15 +225,15 @@ export function exportSvg(scene: ExportScene): SvgExport {
   return { ok: true, svg, heightPx: height }
 }
 
-// see FR-025, FR-028
-/** @purity semi-pure-b */
+// Spec: FR-025, FR-028
+/** @purity semi-pure-mutable */
 export async function exportPng(
   rasterizer: Rasterizer,
   scene: ExportScene,
 ): Promise<ImageExport> {
   const picture = exportSvg(scene)
   if (!picture.ok) return picture
-  // TRAP: paint at the picture's own height, not the export canvas setting's.
+  // Trap: paint at the picture's own height, not the export canvas setting's.
   const sizePx = {
     widthPx: SETTINGS_CONSTANTS.exportCanvas.width,
     heightPx: picture.heightPx,
@@ -255,7 +241,7 @@ export async function exportPng(
   try {
     return { ...picture, png: await rasterizer.rasterizePng(picture.svg, sizePx) }
   } catch {
-    // WHY: a rejection's reason cannot be read without its message; report the least claim.
+    // Why: a rejection's reason cannot be read without its message; report the least claim.
     return {
       ...picture,
       png: {
@@ -270,7 +256,7 @@ export async function exportPng(
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_DOCUMENT_TITLE_SIZES: {
   readonly 'S-225': number
   readonly 'S-226': number
@@ -291,14 +277,14 @@ const NOT_STORED_DOCUMENT_TITLE_SIZES: {
   'S-492': 1,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_CHROME_SCALE: {
   readonly 'S-235': number
 } = {
   'S-235': 0.6667,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_TYPEFACES: {
   readonly 'S-246': string
 } = {

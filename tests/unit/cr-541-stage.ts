@@ -1,6 +1,6 @@
 // CR-541: the shared bench the cr-541-*.test.ts files drive the shell and the use cases through.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import type {
@@ -13,21 +13,21 @@ import type {
   ScreenSurface,
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { blankTaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
 export const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
-export const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+export const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
 export const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 export const DISPLAY_WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as Record<string, any>
 
 export function rowOf(table: string, id: string) {
@@ -43,7 +43,7 @@ export const numberIn = (cell: string): number => {
   return value
 }
 
-export const NO_MODS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+export const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 export const keyOf = (key: string, mods: Partial<InputModifiers> = {}): HumanInput => ({
   kind: 'key',
   key,
@@ -67,33 +67,22 @@ export const pointerOf = (
 export interface TaskGroupSeed {
   readonly id: string
   readonly parentId: string | null
-  readonly treeState?: 'auto' | 'collapsed' | 'expanded' | 'temporarilyExpanded' | 'hidden'
+  readonly showMode?: 'shown' | 'hidden' | 'automatic' | 'hiddenUntilZoomIn'
 }
 
+// Why: a part may carry a partial grs (a taskGroupId alone, say); the default style of the task's kind fills the rest.
 export function taskOf(uid: number, part: Record<string, unknown> = {}): Record<string, unknown> {
+  const grs = (part['grs'] ?? {}) as Record<string, unknown>
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `Task${uid}`,
     start: '2026-04-06T08:00:00',
     finish: '2026-04-10T17:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
     ...part,
+    grs: { style: blankTaskStyle(part['milestone'] === true), ...grs },
   }
 }
 
@@ -102,45 +91,47 @@ export function taskGroupDocument(
   settings: Record<string, unknown> = {},
   schedule: Record<string, unknown> = {},
 ): Record<string, any> {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  const top = rows[0]
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: rows.map((_one, index) => taskOf(index + 1)),
-      resources: [],
-      assignments: [],
-      taskGroups: rows.map((one, index) => ({
-        id: one.id,
-        parentId: one.parentId,
-        name: `row ${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: one.treeState ?? 'auto',
-        editPermission: null,
-        color: null,
-        minHeightPx: null,
-      })),
-      taskGroupMembers: rows.map((one, index) => ({ taskUid: index + 1, taskGroupId: one.id })),
-      taskVisuals: rows.map((_one, index) => blankTaskVisual(index + 1)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-      ...schedule,
-    },
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: '2026-04-01T00:00:00',
-      scrollTaskGroupId: rows[0]?.id ?? null,
-      scrollTaskGroupFraction: 0,
-      zoomY: 1,
-      levelZeroTreeState: 'auto',
+      verticalZoom: { ratio: 1 },
+      scrollPosition:
+        top === undefined
+          ? { type: 'automatic' }
+          : {
+              type: 'fixed',
+              leftEdgeDay: '2026-04-01',
+              leftEdgeDayOffsetPercent: 0,
+              topEdgeTaskGroupId: top.id,
+              topEdgeTaskGroupOffsetPercent: 0,
+            },
       ...settings,
     },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      ...(rows.length === 0 ? {} : { tasks: rows.map((one, index) => taskOf(index + 1, { grs: { taskGroupId: one.id } })) }),
+      ...(rows.length === 0
+        ? {}
+        : {
+            taskGroups: rows.map((one, index) => ({
+              id: one.id,
+              name: `row ${index + 1}`,
+              ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
+              siblingIndex: index,
+              style: { color: { type: 'theme' } },
+              ...(one.showMode === undefined ? {} : { showMode: one.showMode }),
+            })),
+          }),
+      ...schedule,
+    },
   }
 }
 
@@ -175,8 +166,8 @@ export function shell(
   }
   const views: ScreenView[] = []
   let part: ScreenPart | null = null
-  // see IF-9, T-292, T-016
-  // WHY: an unsettled text entry is told to the shell as a begin notice (CR-500
+  // Spec: IF-9, T-292, T-016
+  // Why: an unsettled text entry is told to the shell as a begin notice (CR-500
   // wave B), kept as `editingField`; PR-1 is the row the name field names.
   const pendingEdits: FieldEditNotice[] =
     options.unsettledText === true ? [{ kind: 'began', row: 'PR-1' }] : []
@@ -188,7 +179,7 @@ export function shell(
     readFieldEditNotices: () => pendingEdits.splice(0, pendingEdits.length),
     readScreenPartAt: () => part,
   } as ScreenSurface
-  const loop = frameLoop({ showSvg: () => undefined, showMarqueeOverlaySvg: () => undefined } as never, document as never, SCREEN, {
+  const loop = frameLoop({ showBeneathPicture: () => undefined, showMarqueeOverlaySvg: () => undefined } as never, document as never, SCREEN, {
     surface,
     language: 'ja',
   })
@@ -228,7 +219,7 @@ export function shell(
     },
     last,
     notices: () => last().notices.map((one: any) => one.text),
-    groups: () => (loop.document().schedule as any).taskGroups,
+    groups: () => (loop.document().scheduleData as any).taskGroups,
     restore: () => {
       if (realRaf === undefined) delete (globalThis as any).requestAnimationFrame
       else (globalThis as any).requestAnimationFrame = realRaf

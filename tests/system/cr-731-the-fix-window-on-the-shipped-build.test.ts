@@ -1,7 +1,7 @@
 // CR-731 on the shipped build: the boxes, the choice and the date of the proposal, pressed as a person presses them (RW-16, FA-1, FA-24, UN-21).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { specTable, unbroken } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
@@ -16,14 +16,14 @@ const FOOTER = '[data-role="Delay Fix Footer"]'
 const RW_12_COUNT = '「修正件数 : n 件」（チェックの入った行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）'
 
 const FIX_COUNT = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
     readonly delayFixes: readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[]
   }
 ).delayFixes.find((one) => one.part === 'fixCount')?.text
 
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// WHY: the strip holds IC-166 and the other entries right after the count, so the count is read in its dictionary words, not as a bare digit.
+// Why: the strip holds IC-166 and the other entries right after the count, so the count is read in its dictionary words, not as a bare digit.
 /** @purity pure */
 function saysCount(strip: string, n: number): boolean {
   if (FIX_COUNT === undefined) throw new Error('the dictionary has no delayFixes fixCount')
@@ -50,13 +50,13 @@ interface Dated {
   readonly actualStart?: string
 }
 
-const link = (predecessorUid: number, linkType = 1): unknown => ({ predecessorUid, linkType, linkLag: null, lagFormat: null, carry: {}, carryElements: [] })
+const link = (predecessorUid: number, linkType = 1): unknown => ({ predecessorUid, type: linkType })
 
 /** @purity pure */
 function documentWith(rows: number, parentTaskOf: Record<number, number>, dates: Record<number, Dated>, links: Record<number, readonly unknown[]>, statusDate: string): string {
-  const base = JSON.parse(taskGroupsDocument({ rows, parentTaskOf })) as { schedule: { project: { statusDate: string | null }; tasks: Record<string, unknown>[] } }
-  base.schedule.project.statusDate = statusDate
-  for (const task of base.schedule.tasks) {
+  const base = JSON.parse(taskGroupsDocument({ rows, parentTaskOf })) as { scheduleData: { project: { statusDate?: string }; tasks: Record<string, unknown>[] } }
+  base.scheduleData.project.statusDate = statusDate
+  for (const task of base.scheduleData.tasks) {
     const uid = task['uid'] as number
     const given = dates[uid]
     if (given === undefined) continue
@@ -66,7 +66,8 @@ function documentWith(rows: number, parentTaskOf: Record<number, number>, dates:
       task['actualStart'] = `${given.actualStart}T08:00:00`
       task['percentComplete'] = 30
     }
-    task['dependencies'] = links[uid] ?? []
+    const predecessorLinks = links[uid] ?? []
+    if (predecessorLinks.length > 0) task['predecessorLinks'] = predecessorLinks
   }
   return JSON.stringify(base)
 }
@@ -117,7 +118,7 @@ async function proposalsOver(text: string): Promise<Stage> {
   return opened
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function checkedCount(page: Page): Promise<{ checked: boolean; disabled: boolean }[]> {
   return page.evaluate((selector: string) => {
     const boxes = Array.from(document.querySelectorAll(`${selector} input[type="checkbox"]:not([data-search-shown-all])`)) as HTMLInputElement[]
@@ -125,7 +126,7 @@ async function checkedCount(page: Page): Promise<{ checked: boolean; disabled: b
   }, PROPOSALS)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function footerText(page: Page): Promise<string> {
   return page.evaluate((selector: string) => document.querySelector(selector)?.textContent ?? '', FOOTER)
 }
@@ -135,10 +136,10 @@ async function writtenCount(page: Page): Promise<number> {
   return page.evaluate(() => ((window as unknown as Record<string, { written: string[] }>)['grsCr570'] as { written: string[] }).written.length)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function dependencyCount(page: Page): Promise<number> {
   const document = await readDocumentOf(page)
-  return (document.schedule.tasks as { dependencies: unknown[] }[]).reduce((sum, one) => sum + one.dependencies.length, 0)
+  return (document.scheduleData.tasks as { predecessorLinks?: unknown[] }[]).reduce((sum, one) => sum + (one.predecessorLinks?.length ?? 0), 0)
 }
 
 test.describe('item 2 -- RW-16: the chain row follows the box of the row it follows', () => {
@@ -214,20 +215,21 @@ test.describe('item 5 -- FA-24: a suggested date waits for the box, and one undo
   test('the box is empty at first; checked, IC-157 puts 2027-05-28 on the predecessor; one undo empties it again', async () => {
     const { page, close } = await proposalsOver(STARTED_SUCCESSOR())
     try {
-      // WHY: FM-8 -- the row of a suggested date is the one holding a date field; the choice rows (FA-23) sort before it.
-      const boxes = page.locator(`${PROPOSALS} tr:has(input[type="date"]) input[type="checkbox"]:not([data-search-shown-all])`)
+      // Spec: FM-8, FA-23
+      const dated = await page.evaluate((selector: string) => [...document.querySelectorAll(`${selector} tr:has(input[type="date"])`)].map((one) => one.getAttribute('data-row-at')), PROPOSALS)
+      const boxes = page.locator(dated.map((at) => `${PROPOSALS} tr[data-row-at="${at ?? ''}"] input[type="checkbox"]:not([data-search-shown-all])`).join(', '))
       expect((await checkedCount(page)).some((one) => one.checked), 'no suggested date is checked at first').toBe(false)
       await boxes.first().click()
       await settle(page)
       expect(await pressEntrance(page, OVERWRITE_AND_FIX)).toBe(true)
       await settle(page)
       const mended = await readDocumentOf(page)
-      const task = (mended.schedule.tasks as { uid: number; actualFinish: string | null }[]).find((one) => one.uid === 1)
+      const task = (mended.scheduleData.tasks as { uid: number; actualFinish?: string }[]).find((one) => one.uid === 1)
       expect(task?.actualFinish?.slice(0, 10)).toBe('2027-05-28')
       await page.keyboard.press(keyOf('SK-6'))
       await settle(page)
       const undone = await readDocumentOf(page)
-      expect((undone.schedule.tasks as { uid: number; actualFinish: string | null }[]).find((one) => one.uid === 1)?.actualFinish).toBeNull()
+      expect((undone.scheduleData.tasks as { uid: number; actualFinish?: string }[]).find((one) => one.uid === 1)?.actualFinish).toBeUndefined()
     } finally {
       await close()
     }

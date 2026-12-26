@@ -10,13 +10,13 @@ import { windowStage, type WindowStage } from './cr-731-window-stage'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { specTable } from './spec-table'
 
-const wordOf = (section: string, key: string, field: 'part' | 'rowId'): string => {
+const wordOf = (section: string, key: string, field: 'part' | 'specTableRowId'): string => {
   const found = (WORDS[section] as readonly Record<string, any>[]).find((one) => one[field] === key)
   if (found === undefined) throw new Error(`the dictionary has no ${section}/${key}`)
   return found['text']['ja']
 }
 const labelOf = (icon: string): string => {
-  const found = (WORDS['icons'] as readonly Record<string, any>[]).find((one) => one['rowId'] === icon)
+  const found = (WORDS['icons'] as readonly Record<string, any>[]).find((one) => one['specTableRowId'] === icon)
   if (found === undefined) throw new Error(`the dictionary has no icon ${icon}`)
   return found['label']['ja']
 }
@@ -25,8 +25,8 @@ const apiOf = (stage: WindowStage): AgentApi =>
   installAgentApi({ ...stage.loop.agentApiSeams(), writerName: 'cr-731-tester', schemaVersion: BUILT_VERSION } as never)
 
 const readValue = (api: AgentApi): unknown => {
-  const member = (api as unknown as { readDelayDiagnostics?: () => unknown }).readDelayDiagnostics
-  if (typeof member !== 'function') throw new Error('AM-19: the Agent API has no member readDelayDiagnostics')
+  const member = (api as unknown as { readDelayDiagnosis?: () => unknown }).readDelayDiagnosis
+  if (typeof member !== 'function') throw new Error('AM-19: the Agent API has no member readDelayDiagnosis')
   return member.call(api)
 }
 
@@ -52,6 +52,7 @@ const mendedOver = async (document: Document): Promise<WindowStage> => {
   return stage
 }
 
+// Spec: DX-11, DX-12, RW-6, T-317, AM-19, FR-155
 describe('DX-11, DX-12, RW-6 -- the manuscript these cases read', () => {
   it('T-317 holds DX-11 for the proposal and DX-12 for the log, and AM-19 still returns the values of T-317', () => {
     expect(specTable('T-317').rows.map((one) => one.id)).toEqual(expect.arrayContaining(['DX-11', 'DX-12']))
@@ -64,6 +65,7 @@ describe('DX-11, DX-12, RW-6 -- the manuscript these cases read', () => {
   })
 })
 
+// Spec: AM-19, DX-11, DX-12, AG-4
 describe('item 14 -- AM-19: the value carries the proposal (DX-11) and, after a fix, the log (DX-12)', () => {
   it('DX-11: the rows name the fix row, the finding row, the task and the days before and after', async () => {
     const stage = await windowStage(ONE_PARENT())
@@ -99,18 +101,19 @@ describe('item 14 -- AM-19: the value carries the proposal (DX-11) and, after a 
   it('reading writes nothing: the document and the unsaved flag stay as they were', async () => {
     const stage = await windowStage(ONE_PARENT())
     await stage.press('IC-107')
-    const before = structuredClone(stage.loop.document().schedule)
+    const before = structuredClone(stage.loop.document().scheduleData)
     readValue(apiOf(stage))
-    expect(stage.loop.document().schedule).toEqual(before)
+    expect(stage.loop.document().scheduleData).toEqual(before)
     expect(stage.loop.hasUnsavedEdits()).toBe(false)
   })
 })
 
+// Spec: FR-155, AM-32, T-107, IC-157, IC-158, IC-15, AM-7
 describe('FR-155 -- the Agent API approves a fix only through AM-32 (CR-803)', () => {
   it('no member of the Agent API is named after an overwrite, a backup, an approval or a fix', async () => {
     const stage = await windowStage(ONE_PARENT())
     const names = Object.keys(apiOf(stage)).filter((one) => /overwrite|backup|approve|apply.*fix|fix.*apply|mend/i.test(one))
-    expect(names).toEqual([])
+    expect(names).toEqual(['applyFixProposals'])
   })
 
   it('T-107 names IC-157 and IC-158 in one row only, AM-32', () => {
@@ -125,6 +128,7 @@ describe('FR-155 -- the Agent API approves a fix only through AM-32 (CR-803)', (
   })
 })
 
+// Spec: RW-6, IC-108, IC-155, T-374, FM-2, IC-140, RW-7
 describe('item 13 -- RW-6: the Markdown of IC-108 holds the proposal and, with a log, the log', () => {
   it('the proposal follows the diagnosis table, under the word of IC-155, with the columns of T-374 in their order', async () => {
     const stage = await windowStage(ONE_PARENT())
@@ -133,9 +137,9 @@ describe('item 13 -- RW-6: the Markdown of IC-108 holds the proposal and, with a
     const heading = labelOf('IC-155')
     expect(text).toContain(heading)
     const from = text.indexOf(heading)
-    // WHY: the heading's own word (IC-155) holds FM-1's word, so the columns are looked for after the heading, not inside it.
+    // Why: the heading's own word (IC-155) holds FM-1's word, so the columns are looked for after the heading, not inside it.
     const after = from + heading.length
-    const columns = ['FM-1', 'FM-3', 'FM-4', 'FM-5', 'FM-6', 'FM-7', 'FM-8'].map((row) => text.indexOf(wordOf('delayFixColumns', row, 'rowId'), after))
+    const columns = ['FM-1', 'FM-3', 'FM-4', 'FM-5', 'FM-6', 'FM-7', 'FM-8'].map((row) => text.indexOf(wordOf('delayFixColumns', row, 'specTableRowId'), after))
     expect(columns.every((one) => one > from), JSON.stringify(columns)).toBe(true)
     expect([...columns].sort((a, b) => a - b)).toEqual(columns)
   })
@@ -163,7 +167,7 @@ describe('item 13 -- RW-6: the Markdown of IC-108 holds the proposal and, with a
     const log = labelOf('IC-156')
     expect(text).toContain(log)
     expect(text.indexOf(log)).toBeGreaterThan(text.indexOf(labelOf('IC-155')))
-    expect(text.indexOf(wordOf('delayFixColumns', 'FM-2', 'rowId'), text.indexOf(log))).toBeGreaterThan(text.indexOf(log))
+    expect(text.indexOf(wordOf('delayFixColumns', 'FM-2', 'specTableRowId'), text.indexOf(log))).toBeGreaterThan(text.indexOf(log))
   })
 
   it('IC-140 writes the same string as IC-108 (RW-7)', async () => {

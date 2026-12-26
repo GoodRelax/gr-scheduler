@@ -3,19 +3,19 @@
 import { describe, expect, it } from 'vitest'
 
 import { ACTUAL_AGAINST_LINK, FS_SUCCESSOR_STARTED, MIXED, NOT_STARTED_AFTER_START, ONE_PARENT } from './cr-731-documents'
-import { FOOTER_ROLE, LOG_ROLE, PROPOSALS_ROLE, isInert, undoKey } from './cr-731-shell'
+import { FOOTER_ROLE, LOG_ROLE, PROPOSALS_ROLE, isInert, joinedRowsOf, undoKey, type JoinedRow } from './cr-731-shell'
 import { SETTINGS_BOOK, WORDS, dayTextIn, proposed, REQUIREMENTS, cellOf } from './cr-731-stage'
 import { windowStage, type WindowStage } from './cr-731-window-stage'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { selfAndDescendants, type FakeElement } from '../fixtures/fake-browser'
 
-const wordOf = (section: string, key: string, field: 'part' | 'rowId'): string => {
+const wordOf = (section: string, key: string, field: 'part' | 'specTableRowId'): string => {
   const found = (WORDS[section] as readonly Record<string, any>[]).find((one) => one[field] === key)
   if (found === undefined) throw new Error(`the dictionary has no ${section}/${key}`)
   return found['text']['ja']
 }
 const fixWord = (part: string): string => wordOf('delayFixes', part, 'part')
-const columnWord = (row: string): string => wordOf('delayFixColumns', row, 'rowId')
+const columnWord = (row: string): string => wordOf('delayFixColumns', row, 'specTableRowId')
 const filled = (text: string, values: Record<string, number>): string =>
   Object.entries(values).reduce((made, [key, value]) => made.replace(`{${key}}`, String(value)), text)
 
@@ -34,9 +34,9 @@ const needEntryOf = (stage: WindowStage, icon: string): FakeElement => {
   return found
 }
 
-const rowsIn = (container: FakeElement): FakeElement[] => {
+const rowsIn = (container: FakeElement): readonly JoinedRow[] => {
   const head = new Set(selfAndDescendants(container).filter((one) => one.tagName === 'THEAD').flatMap((one) => selfAndDescendants(one)))
-  return selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one))
+  return joinedRowsOf(selfAndDescendants(container).filter((one) => one.tagName === 'TR' && !head.has(one)))
 }
 
 const selectedUids = (stage: WindowStage): number[] =>
@@ -70,6 +70,7 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
     }
   })
 
+  // Spec: IMPS-643
   it('the table draws one row for each row of the proposal', async () => {
     for (const make of [ONE_PARENT, MIXED]) {
       const document = make()
@@ -79,6 +80,7 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
     }
   })
 
+  // Spec: IMPS-681
   it('the headings are the words of FM-1, FM-3, FM-4, FM-5, FM-6, FM-7 and FM-8, in that order', async () => {
     const stage = await opened(ONE_PARENT())
     await stage.press('IC-155')
@@ -99,6 +101,7 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
     expect(text).toContain('Task 1')
   })
 
+  // Spec: IMPS-678
   it('a suggested date row says Suggested beside the day (FA-24), and a choice row says to choose', async () => {
     const stage = await opened(FS_SUCCESSOR_STARTED())
     await stage.press('IC-155')
@@ -108,6 +111,7 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
     expect(text).toContain(fixWord('choosePlaceholder'))
   })
 
+  // Spec: IMPS-665
   it('a row to mend by hand says to click the name, and draws no box to check', async () => {
     const stage = await opened(ACTUAL_AGAINST_LINK())
     await stage.press('IC-155')
@@ -123,7 +127,7 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
     const first = stage.copied[0]
     expect(first?.kind).toBe('document')
     const text = first?.kind === 'document' ? first.text : ''
-    const heading = (WORDS['icons'] as readonly Record<string, any>[]).find((one) => one['rowId'] === 'IC-155')?.['label']?.['ja'] as string
+    const heading = (WORDS['icons'] as readonly Record<string, any>[]).find((one) => one['specTableRowId'] === 'IC-155')?.['label']?.['ja'] as string
     expect(text).toContain(heading)
     expect(text.indexOf(heading)).toBeGreaterThan(text.indexOf('2027'))
     expect(text).toContain('2027/05/21')
@@ -132,6 +136,7 @@ describe('RW-11 -- three tables, one at a time, the diagnosis first', () => {
 })
 
 describe('RW-12 -- the strip under the proposals', () => {
+  // Spec: IMPS-662
   it('stands under the proposals only, holds IC-157 and IC-158, and says how many rows will be mended', async () => {
     const stage = await opened(ONE_PARENT())
     expect(stage.inside(FOOTER_ROLE)).toBeNull()
@@ -228,15 +233,15 @@ describe('item 12 -- RW-14: previous and next walk the rows a person mends, and 
   })
 })
 
-// WHY: CR-798 TV-2 -- every row starts unchecked and IC-143 stays idle while no row is checked (TV-5), so a case that turns the
+// Why: CR-798 TV-2 -- every row starts unchecked and IC-143 stays idle while no row is checked (TV-5), so a case that turns the
 // filter on first checks the rows of the report table in the document it opens.
 const withReportChecked = (document: Document, taskUids: readonly number[]): Document => ({
   ...document,
   documentSettings: {
     ...document.documentSettings,
-    tableViews: {
-      ...document.documentSettings.tableViews,
-      delayDiagnosticsReport: { ...document.documentSettings.tableViews.delayDiagnosticsReport, shownTaskUids: taskUids },
+    tableWindows: {
+      ...document.documentSettings?.tableWindows,
+      delayDiagnosisReportWindow: { ...document.documentSettings?.tableWindows?.delayDiagnosisReportWindow, checkedTaskUids: taskUids },
     },
   },
 })
@@ -245,7 +250,7 @@ describe('item 17 -- RW-2: IC-143 stands on the diagnosis table only, and the fi
   const planDrawn = (stage: WindowStage, uid: number): boolean => stage.svg().includes(`data-figure="task-${String(uid)}-plan"`)
 
   it('the manuscript says IC-143 is placed only with the diagnosis table', () => {
-    expect(REQUIREMENTS).toContain('`IC-143` は診断結果の表を出しているときだけ置く')
+    expect(REQUIREMENTS).toContain('`GRS` は、`IC-143` を診断結果の表を出しているときだけ置くこと（`SV-1` がタスクの表を出しているときだけ置くのと同じ）。')
   })
 
   it('IC-143 is there on the diagnosis table, gone on the proposals, back on the diagnosis again', async () => {

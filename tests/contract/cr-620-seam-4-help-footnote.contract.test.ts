@@ -1,6 +1,6 @@
 // CR-620 seam 4, re-pointed by CR-785: the IC-20 item of the help carries a link to S-350 (FR-036, FR-038, FR-073), through screenViewFromRegions (PI-37).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,7 +12,7 @@ import {
   SETTINGS_CONSTANTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -30,26 +30,26 @@ type Words = Readonly<Record<string, string>>
 
 interface Manuscript {
   readonly helpFootnotes?: unknown
-  readonly helpNotes?: readonly { readonly rowId: string; readonly text: Words }[]
-  readonly helpLinks?: readonly { readonly link: string; readonly rowId?: string; readonly text: Words }[]
-  readonly icons?: readonly { readonly rowId: string; readonly label: Words }[]
+  readonly helpNotes?: readonly { readonly specTableRowId: string; readonly text: Words }[]
+  readonly helpLinks?: readonly { readonly link: string; readonly specTableRowId?: string; readonly text: Words }[]
+  readonly icons?: readonly { readonly specTableRowId: string; readonly label: Words }[]
 }
 
 const MANUSCRIPT = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as Manuscript
 
 const AGENT_API_LINKS = (MANUSCRIPT.helpLinks ?? []).filter((one) => one.link === 'agentApi')
 
-const nameOf = (rowId: string, language: DisplayLanguage): string => {
-  const found = (MANUSCRIPT.icons ?? []).find((one) => one.rowId === rowId)?.label[language]
-  if (found === undefined) throw new Error(`the dictionary has no icons ${rowId} in ${language}`)
+const nameOf = (specTableRowId: string, language: DisplayLanguage): string => {
+  const found = (MANUSCRIPT.icons ?? []).find((one) => one.specTableRowId === specTableRowId)?.label[language]
+  if (found === undefined) throw new Error(`the dictionary has no icons ${specTableRowId} in ${language}`)
   return found
 }
 
-const helpNoteOf = (rowId: string, language: DisplayLanguage): string => {
-  const found = (MANUSCRIPT.helpNotes ?? []).find((one) => one.rowId === rowId)?.text[language]
-  if (found === undefined) throw new Error(`the dictionary has no helpNotes ${rowId} in ${language}`)
+const helpNoteOf = (specTableRowId: string, language: DisplayLanguage): string => {
+  const found = (MANUSCRIPT.helpNotes ?? []).find((one) => one.specTableRowId === specTableRowId)?.text[language]
+  if (found === undefined) throw new Error(`the dictionary has no helpNotes ${specTableRowId} in ${language}`)
   return found
 }
 
@@ -57,7 +57,9 @@ const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en'] as DisplayLanguage[]
 
 const rect = (x: number, y: number, width: number, height: number): ScreenRect => ({ x, y, width, height })
 
-const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: 400 } as unknown as DocumentSettings
+const SETTINGS = { ...SETTINGS_DEFAULTS, taskGroupPanelWidthPx: 400 } as unknown as DocumentSettings & {
+  readonly taskGroupPanelWidthPx: number
+}
 
 const REGIONS: ScreenRegions = (() => {
   const width = 1920
@@ -82,19 +84,10 @@ const REGIONS: ScreenRegions = (() => {
 })()
 
 const SCHEDULE = {
-  project: { title: 'a document', themeHue: 214, uidHighWaterMark: 0, minutesPerDay: null },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  project: { title: 'a document' },
+} as unknown as ScheduleData
 
 const READINGS: ScreenViewReadings = {
   openedFileName: null,
@@ -122,11 +115,11 @@ const helpShown = (screenLanguage: DisplayLanguage, helpLanguage: DisplayLanguag
     ...emptyScreenSession.screen,
     screenLanguage,
     helpLanguage,
-    propertiesPanelContentState: {
+    currentPropertiesPanelContentState: {
       kind: 'selectionDisplayed',
       subject: { selection: emptySelection(), taskGroupIds: [] },
     },
-    helpDisplayState: { kind: 'shown', child: { kind: 'normal' } },
+    currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } },
   },
 })
 
@@ -147,13 +140,13 @@ const helpOf = (helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage =
 describe('SEAM-4 the IC-20 item carries a link to the latest-version page (FR-036, FR-038, FR-073, S-350, CR-785)', () => {
   it('FR-038: the dictionary holds the agentApi link for IC-20 in both languages, and note *1 is gone', () => {
     expect(AGENT_API_LINKS).toHaveLength(1)
-    expect(AGENT_API_LINKS[0]?.rowId).toBe('IC-20')
+    expect(AGENT_API_LINKS[0]?.specTableRowId).toBe('IC-20')
     for (const language of LANGUAGES) {
       expect((AGENT_API_LINKS[0]?.text[language] ?? '').length, language).toBeGreaterThan(0)
       expect(AGENT_API_LINKS[0]?.text[language]?.includes(DOWNLOAD_URL_SEAT), language).toBe(false)
     }
     expect(MANUSCRIPT.helpFootnotes).toBeUndefined()
-    expect((MANUSCRIPT.helpNotes ?? []).map((one) => one.rowId)).toEqual(['IC-54'])
+    expect((MANUSCRIPT.helpNotes ?? []).map((one) => one.specTableRowId)).toEqual(['IC-54'])
   })
 
   it('FR-036: the help has no footnotes member any more', () => {
@@ -180,6 +173,7 @@ describe('SEAM-4 the IC-20 item carries a link to the latest-version page (FR-03
     }
   })
 
+  // Spec: FR-380
   it('FR-038: the link follows the help language, not the screen language', () => {
     const entry = helpOf('en' as DisplayLanguage, 'ja' as DisplayLanguage).entries.find((one) => one.row === 'IC-20')
     expect(entry?.link?.words).toBe(AGENT_API_LINKS[0]?.text['en'])

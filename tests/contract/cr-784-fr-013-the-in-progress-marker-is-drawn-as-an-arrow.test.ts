@@ -1,6 +1,6 @@
 // CR-784: table T-021 row PM-1 -- the in-progress progress marker is drawn `(->)`, not an empty disc.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -8,17 +8,17 @@ import { describe, expect, it } from 'vitest'
 import { markerGlyphSvg, NOT_STORED_DELAY_MARK_SIZES } from '../../src/adapter/svg-renderer/svg-renderer'
 import { specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_013_ARROW_SHAPE =
-  '⭐ 進行中の記号 `(→)`（表 T-021 の `PM-1`）は、中断の記号 `( − )` と同じ長さと太さの横棒に、' +
-  'その右端から左上と左下へ 1 本ずつ引く矢じりの線を足した形とすること（MUST）。'
+  '`GRS` は、進行中の記号 `(→)`（表 T-021 の `PM-1`）を、中断の記号 `( − )` と同じ長さと太さの横棒に、' +
+  '横棒の右端から左上と左下へ 1 本ずつ引く矢じりの線を足した形として描くこと。'
 const FR_013_ARROW_HEAD =
-  '矢じりの各線は、横棒の右端から、左へも上（下）へも横棒の半分の長さに 表 T-206 の `S-601` を掛けた量だけ離れた点まで引き、' +
-  '太さは横棒と同じとすること（MUST）'
+  '`GRS` は、進行中の記号の矢じりの各線を、横棒の右端から、左へも上（下）へも横棒の半分の長さに 表 T-206 の `S-601` を掛けた量だけ離れた点まで、' +
+  '横棒と同じ太さで引くこと。'
 const FR_013_BAR =
-  '⭐ 中断の記号 `( − )`（表 T-021 の `PM-3`）は、円の中心を通る水平の横棒 1 本とし、半分の長さを円の半径に 表 T-206 の `S-341` を掛けた値、' +
-  '太さを `S-24` に同表の `S-328` を掛けた値とすること（MUST）'
+  '`GRS` は、中断の記号 `( − )`（表 T-021 の `PM-3`）を、円の中心を通る水平の横棒 1 本とし、半分の長さを円の半径に 表 T-206 の `S-341` を掛けた値、' +
+  '太さを `S-24` に 表 T-206 の `S-328` を掛けた値として描くこと。'
 
 const TOLERANCE = 0.01
 const near = (a: number, b: number): boolean => Math.abs(a - b) <= TOLERANCE
@@ -86,7 +86,7 @@ const pointsOf = (list: string): Pt[] => {
 }
 
 const glyphOf = (symbol: 'PM-1' | 'PM-3'): Glyph => {
-  const markup = markerGlyphSvg(symbol, (rowId) => `var(--${rowId})`)
+  const markup = markerGlyphSvg(symbol, (specTableRowId) => `var(--${specTableRowId})`)
   const tags = markup.match(/<(?:circle|line|path|polyline)\b[^>]*>/g) ?? []
   const disc = tags.find((tag) => tag.startsWith('<circle') && attrOf(tag, 'stroke-width') !== undefined)
   if (disc === undefined) throw new Error(`no disc circle in ${markup}`)
@@ -172,6 +172,7 @@ describe('CR-784: the PM-1 glyph is a bar with two arrowhead strokes (FR-013, S-
     expect(near(found!.a.y, g.cy) && near(found!.b.y, g.cy)).toBe(true)
   })
 
+  // Spec: IMPS-501
   it('has an upper head stroke from the right end to (tip - h, cy - h), h = half x S-601', () => {
     expect(g.segments.some((seg) => hasEnds(seg, tip, { x: tip.x - reach, y: g.cy - reach }))).toBe(true)
   })
@@ -201,6 +202,7 @@ describe('CR-784: the PM-3 glyph is the same bar without the heads', () => {
     expect(near(pause.segments[0]!.width, bar.width)).toBe(true)
   })
 
+  // Spec: IMPS-500
   it('differs from the arrow only by the head strokes', () => {
     const base = barOf(arrow)!
     const other = barOf(pause)!
@@ -228,7 +230,7 @@ describe('CR-784: the generated S-601 is the settings.json default', () => {
       }
       return undefined
     }
-    const json: unknown = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8'))
+    const json: unknown = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8'))
     const row = find(json)
     expect(row).toBeDefined()
     expect(Number(row!.default!.num)).toBe(0.5)

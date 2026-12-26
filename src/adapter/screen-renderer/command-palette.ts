@@ -1,4 +1,4 @@
-// Builds the Command Palette description for one frame.
+// File: ScreenRenderer: Builds the Command Palette description for one frame.
 // @unit      UF-65   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -6,7 +6,7 @@
 // (table T-109). Do not edit by hand; npm run gen.
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import {
   armedOf,
@@ -21,7 +21,7 @@ import type {
   PaletteGroup,
   ScreenViewReadings,
 } from './screen-renderer'
-import { displayLanguageOf } from './screen-renderer'
+import { displayLanguageOf, isCanvasElementShown, type CanvasElementKey } from './screen-renderer'
 import { isScheduleFilterAppliedIn } from './table-window'
 import iconRoster from './icon-roster.json'
 import { iconLabel } from './tooltips'
@@ -29,7 +29,7 @@ import displayWords from './display-words.json'
 
 type IconRosterRow = (typeof iconRoster.icons)[number]
 
-const COMMAND_PALETTE = 'Command Palette'
+const COMMAND_PALETTE = iconRoster.uiPartNames['U-26']
 
 const ALIGN_REQUIREMENT = 'FR-034'
 
@@ -49,9 +49,8 @@ const GROUP_NAMES_BY_FIRST_ROW = new Map(
   displayWords.paletteGroups.map((entry) => [entry.firstRow, entry]),
 )
 
-const ARM_WORDS_BY_ROW = new Map(displayWords.arms.map((entry) => [entry.rowId, entry]))
+const ARM_WORDS_BY_ROW = new Map(displayWords.arms.map((entry) => [entry.specTableRowId, entry]))
 
-// see FR-036, FR-038
 /** @purity pure */
 function groupName(groupCell: string, firstRow: string, language: DisplayLanguage): string {
   const word = GROUP_NAMES_BY_FIRST_ROW.get(firstRow)?.name[language]
@@ -59,7 +58,7 @@ function groupName(groupCell: string, firstRow: string, language: DisplayLanguag
   return word === '' ? groupCell : word
 }
 
-// see FR-029, FR-034
+// Spec: IMPS-1108, IMPS-1109
 /** @purity pure */
 function isEntryUsable(
   row: IconRosterRow,
@@ -69,7 +68,7 @@ function isEntryUsable(
   if (!row.authority.includes(ALIGN_REQUIREMENT)) return true
   return (
     selection.isOrdered &&
-    // TRAP: count only drawn Tasks; Selection is not pruned when a fold or hiding takes one out.
+    // Trap: count only drawn Tasks; Selection is not pruned when a fold or hiding takes one out.
     selection.items.filter(
       (item) => item.kind === 'task' && (drawnTasks === null || drawnTasks.has(item.uid)),
     ).length >= 2
@@ -78,24 +77,24 @@ function isEntryUsable(
 
 /** @purity pure */
 function drawnTaskUids(
-  schedule: Schedule | undefined,
+  schedule: ScheduleData | undefined,
   readings: ScreenViewReadings,
 ): ReadonlySet<number> | null {
   if (schedule === undefined) return null
   const drawnTaskGroupIds = new Set(readings.taskGroupBoxes.map((placed) => placed.taskGroupId))
   const uids = new Set<number>()
-  for (const member of schedule.taskGroupMembers) {
-    if (drawnTaskGroupIds.has(member.taskGroupId)) uids.add(member.taskUid)
+  for (const task of schedule.tasks ?? []) {
+    if (drawnTaskGroupIds.has(task.grs.taskGroupId)) uids.add(task.uid)
   }
   return uids
 }
 
-// see FR-049, T-109
+// Spec: IMPS-865
 /** @purity pure */
 function isSettingsToggleOn(row: IconRosterRow, settings: DocumentSettings): boolean {
-  if (!Object.prototype.hasOwnProperty.call(VISIBLE_ELEMENT_BY_ENTRY, row.rowId)) return false
-  const key: keyof DocumentSettings | undefined = VISIBLE_ELEMENT_BY_ENTRY[row.rowId]
-  return key !== undefined && settings[key] === true
+  if (!Object.prototype.hasOwnProperty.call(VISIBLE_ELEMENT_BY_ENTRY, row.specTableRowId)) return false
+  const key: CanvasElementKey | undefined = VISIBLE_ELEMENT_BY_ENTRY[row.specTableRowId]
+  return key !== undefined && isCanvasElementShown(settings, key)
 }
 
 const DUAL_CURSOR_ROW: IconId = 'IC-45'
@@ -108,10 +107,8 @@ const WATERMARK_ROW: IconId = 'IC-41'
 
 const RESOURCE_LIST_ROW: IconId = 'IC-62'
 
-// see T-280, U-56, U-61
 const FLOW_SURFACES_AWAITING_ANSWER: ReadonlySet<string> = new Set(['U-56', 'U-61'])
 
-// see FR-029, T-237
 interface EntranceFacts {
   readonly settings: DocumentSettings
   readonly guideCursorMode: ScreenValues['guideCursorMode']
@@ -123,65 +120,64 @@ interface EntranceFacts {
   readonly isResourceListFiltered: boolean
 }
 
-// see FR-048, T-237, DC-9
+// Spec: FR-048, T-237, DC-9
 /** @purity pure */
 function isExclusiveChoiceChosen(row: IconRosterRow, facts: EntranceFacts): boolean {
-  if (row.rowId === DUAL_CURSOR_ROW) return facts.isDualCursorOn
-  if (!Object.prototype.hasOwnProperty.call(GUIDE_CURSOR_MODE_BY_ENTRY, row.rowId)) return false
-  const mode: ScreenValues['guideCursorMode'] | undefined = GUIDE_CURSOR_MODE_BY_ENTRY[row.rowId]
+  if (row.specTableRowId === DUAL_CURSOR_ROW) return facts.isDualCursorOn
+  if (!Object.prototype.hasOwnProperty.call(GUIDE_CURSOR_MODE_BY_ENTRY, row.specTableRowId)) return false
+  const mode: ScreenValues['guideCursorMode'] | undefined = GUIDE_CURSOR_MODE_BY_ENTRY[row.specTableRowId]
   return mode !== undefined && facts.guideCursorMode === mode
 }
 
-// see FR-046, FR-049, T-237
-// WHY: EN-7, EN-5 and EN-2 paint alike (S-183), so the drawn line and the shown watermark ride on isPressed.
+// Spec: IMPS-539, EN-2, EN-5, EN-7
+// Why: EN-7, EN-5 and EN-2 paint alike (S-183), so the drawn line and the shown watermark ride on isPressed.
 /** @purity pure */
 function isEntryOn(row: IconRosterRow, facts: EntranceFacts): boolean {
-  if (row.rowId === STATUS_DATE_ROW) return facts.isStatusDateDrawn
-  if (row.rowId === PARENT_TASK_LINKS_TASK_GROUP) return facts.isParentTaskLinksShown
-  if (row.rowId === WATERMARK_ROW) return facts.isWatermarkShown
+  if (row.specTableRowId === STATUS_DATE_ROW) return facts.isStatusDateDrawn
+  if (row.specTableRowId === PARENT_TASK_LINKS_TASK_GROUP) return facts.isParentTaskLinksShown
+  if (row.specTableRowId === WATERMARK_ROW) return facts.isWatermarkShown
   return isSettingsToggleOn(row, facts.settings)
 }
 
-// see FR-046, FR-048
 /** @purity pure */
 function entranceFactsOf(
   settings: DocumentSettings,
   session: ScreenSession,
-  schedule: Schedule | undefined,
+  schedule: ScheduleData | undefined,
   readings: ScreenViewReadings,
 ): EntranceFacts {
   return {
     settings,
     guideCursorMode: session.screen.guideCursorMode,
-    isDualCursorOn: session.screen.dualCursorModeState.kind !== 'off',
-    isStatusDateDrawn: (schedule?.project.statusDate ?? null) !== null,
+    isDualCursorOn: session.screen.currentDualCursorModeState.kind !== 'off',
+    isStatusDateDrawn: schedule?.project?.statusDate !== undefined,
     isParentTaskLinksShown: readings.isParentTaskLinksShown === true,
-    isWatermarkShown: session.screen.watermarkDisplayState.kind === 'shown',
-    isFlowAwaitingAnswer: isFlowSurfaceOpen(session.screen.openSurfaceState),
-    isResourceListFiltered: isScheduleFilterAppliedIn(settings, 'resourceList'),
+    isWatermarkShown: session.screen.currentWatermarkDisplayState.kind === 'shown',
+    isFlowAwaitingAnswer: isFlowSurfaceOpen(session.screen.currentOpenSurfaceState),
+    isResourceListFiltered: isScheduleFilterAppliedIn(settings, 'resourceListWindow'),
   }
 }
 
 /** @purity pure */
-function isFlowSurfaceOpen(open: ScreenValues['openSurfaceState']): boolean {
+function isFlowSurfaceOpen(open: ScreenValues['currentOpenSurfaceState']): boolean {
   return open.kind === 'open' && FLOW_SURFACES_AWAITING_ANSWER.has(open.surfaceName)
 }
 
-// see FR-029, T-280, RS-27, IC-41
-// WHY: T-280 refuses a surface entry over U-56 / U-61 with RS-27; IC-41 opens one only while shown.
+// Spec: IMPS-1108
+// Why: T-280 refuses a surface entry over U-56 / U-61 with RS-27; IC-41 opens one only while shown.
 /** @purity pure */
 function isSurfaceEntryRefused(row: IconRosterRow, facts: EntranceFacts): boolean {
   if (!facts.isFlowAwaitingAnswer) return false
-  return row.rowId === WATERMARK_ROW && facts.isWatermarkShown
+  return row.specTableRowId === WATERMARK_ROW && facts.isWatermarkShown
 }
 
-// see TV-12, EN-8, IC-62
+// Spec: TV-12, EN-8, IC-62
 /** @purity pure */
 function scheduleFilterMarkOf(row: IconRosterRow, facts: EntranceFacts): Pick<CommandItem, 'isScheduleFilterApplied'> {
-  return row.rowId === RESOURCE_LIST_ROW && facts.isResourceListFiltered ? { isScheduleFilterApplied: true } : {}
+  return row.specTableRowId === RESOURCE_LIST_ROW && facts.isResourceListFiltered ? { isScheduleFilterApplied: true } : {}
 }
 
-// see FR-049, FR-053, FR-102
+// Spec: IMPS-1805, IMPS-820
 /** @purity pure */
 function commandItemFor(
   row: IconRosterRow,
@@ -193,12 +189,12 @@ function commandItemFor(
   facts: EntranceFacts,
 ): CommandItem {
   return {
-    icon: row.rowId,
+    icon: row.specTableRowId,
     isEnabled: isEntryUsable(row, selection, drawnTasks) && !isSurfaceEntryRefused(row, facts),
-    isPressed: (row.rowId === INTERACTION_RECORD_ROW && isRecording) || isEntryOn(row, facts),
+    isPressed: (row.specTableRowId === INTERACTION_RECORD_ROW && isRecording) || isEntryOn(row, facts),
     isArmed: row.arms === armed.row && row.armsShape === armed.shape,
     isChosen: isExclusiveChoiceChosen(row, facts),
-    label: iconLabel(row.rowId, language),
+    label: iconLabel(row.specTableRowId, language),
     ...scheduleFilterMarkOf(row, facts),
   }
 }
@@ -206,15 +202,16 @@ function commandItemFor(
 /** @purity pure */
 function isMilestoneGlyphEntry(row: IconRosterRow): boolean {
   if (!row.authority.includes(MILESTONE_GLYPH_REQUIREMENT)) return false
-  return !MILESTONE_LIST_CONTROL_TASK_GROUPS.includes(row.rowId)
+  return !MILESTONE_LIST_CONTROL_TASK_GROUPS.includes(row.specTableRowId)
 }
 
+// Spec: IMPS-1829
 /** @purity pure */
 function isFoldedMilestoneGlyph(met: number): boolean {
   return met > NOT_STORED_COMMAND_PALETTE_SIZES['S-216']
 }
 
-// see T-109, FR-053
+// Spec: IMPS-1829, IMPS-1830, IMPS-268, IMPS-1213
 /** @purity pure */
 function paletteGroups(
   selection: Selection,
@@ -235,17 +232,17 @@ function paletteGroups(
 
   for (const row of iconRoster.icons) {
     if (!row.surfaces.includes(COMMAND_PALETTE)) continue
-    if (NOT_BUTTON_ROWS.includes(row.rowId)) continue
+    if (NOT_BUTTON_ROWS.includes(row.specTableRowId)) continue
 
     const cell = row.group
     if (cell === null) continue
 
-    // TRAP: a folded row must still open its group; the group's word is keyed by its first row.
+    // Trap: a folded row must still open its group; the group's word is keyed by its first row.
     const opened = groups.find((group) => group.cell === cell)
-    const group = opened ?? { cell, firstRow: row.rowId, commands: [] }
+    const group = opened ?? { cell, firstRow: row.specTableRowId, commands: [] }
     if (opened === undefined) groups.push(group)
 
-    // TRAP: count every glyph row, folded or not, or an entry folds after the list opens and closes.
+    // Trap: count every glyph row, folded or not, or an entry folds after the list opens and closes.
     if (isMilestoneGlyphEntry(row)) {
       milestoneGlyphsMet += 1
       if (isFoldedMilestoneGlyph(milestoneGlyphsMet) && !isMilestoneListOpen) continue
@@ -268,9 +265,8 @@ interface ArmedEntry {
   readonly shape: string | null
 }
 
-// see T-023b
 /** @purity pure */
-function armedEntry(armMode: ScreenSession['screen']['armModeState']): ArmedEntry {
+function armedEntry(armMode: ScreenSession['screen']['currentArmModeState']): ArmedEntry {
   const armed = armedOf(armMode)
   if (armed === null) return { row: 'AR-1', shape: null }
   switch (armed.kind) {
@@ -289,12 +285,11 @@ function armedEntry(armMode: ScreenSession['screen']['armModeState']): ArmedEntr
   }
 }
 
-// see FR-038, FR-053
-// STOP: spec does not decide what an arm with no word says. Looked in T-023b, FR-038
-// @provisional PND-221
+// Spec: IMPS-1495, IMPS-1496, IMPS-1808
+// Provisional: OPQ-4
 /** @purity pure */
 function armedWord(
-  armed: ScreenSession['screen']['armModeState'],
+  armed: ScreenSession['screen']['currentArmModeState'],
   language: DisplayLanguage,
 ): string {
   const word = ARM_WORDS_BY_ROW.get(armedEntry(armed).row)?.text[language]
@@ -303,10 +298,10 @@ function armedWord(
 }
 
 /** @purity pure */
-function bandTaskGroupOf(rowId: IconId): IconRosterRow {
-  const row = iconRoster.icons.find((one) => one.rowId === rowId)
+function bandTaskGroupOf(specTableRowId: IconId): IconRosterRow {
+  const row = iconRoster.icons.find((one) => one.specTableRowId === specTableRowId)
   if (row === undefined) {
-    throw new Error(`table T-109 no longer holds ${rowId}, which FR-053 requires`)
+    throw new Error(`table T-109 no longer holds ${specTableRowId}, which FR-053 requires`)
   }
   return row
 }
@@ -316,32 +311,31 @@ function isRecordingInteractions(readings: ScreenViewReadings): boolean {
   return readings.isRecordingInteractions === true
 }
 
-// see FR-053, S-99e
+// Spec: FR-053, S-99e, IMPS-1808, IMPS-1823, IMPS-1838, IMPS-1841
 /** @purity pure */
 export function commandPaletteFromSession(
   session: ScreenSession,
   settings: DocumentSettings,
   selection: Selection,
   readings: ScreenViewReadings,
-  schedule?: Schedule,
+  schedule?: ScheduleData,
 ): CommandPalette | null {
-  const palette = session.screen.paletteDisplayState
+  const palette = session.screen.currentPaletteDisplayState
   if (palette.kind === 'hidden') return null
 
   const drawnTasks = drawnTaskUids(schedule, readings)
   const language = displayLanguageOf(session)
-  const armed = session.screen.armModeState
+  const armed = session.screen.currentArmModeState
   const isMinimized = palette.child.kind === 'minimized'
   const facts = entranceFactsOf(settings, session, schedule, readings)
   const isRecording = isRecordingInteractions(readings)
-  const bandItem = (rowId: IconId): CommandItem =>
-    commandItemFor(bandTaskGroupOf(rowId), selection, drawnTasks, language, armedEntry(armed), isRecording, facts)
+  const bandItem = (specTableRowId: IconId): CommandItem =>
+    commandItemFor(bandTaskGroupOf(specTableRowId), selection, drawnTasks, language, armedEntry(armed), isRecording, facts)
 
   return {
     at: readings.commandPaletteAt,
     grabBandHeight: NOT_STORED_COMMAND_PALETTE_SIZES['S-135a'],
     minimize: bandItem(MINIMIZE_ROW),
-    // see FR-053, FR-102, S-206
     bandRecord: isMinimized && isRecording ? bandItem(INTERACTION_RECORD_ROW) : null,
     isMinimized,
     groups: isMinimized
@@ -350,7 +344,7 @@ export function commandPaletteFromSession(
           selection,
           drawnTasks,
           language,
-          session.screen.milestoneListDisplayState.kind === 'open',
+          session.screen.currentMilestoneListDisplayState.kind === 'open',
           armedEntry(armed),
           isRecording,
           facts,
@@ -364,7 +358,7 @@ export function commandPaletteFromSession(
 //   docs/spec/_source/settings.json (table T-206)
 //   docs/spec/_assets/tbl-glossary.md (table T-109)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_COMMAND_PALETTE_SIZES: {
   readonly 'S-135a': number
   readonly 'S-216': number
@@ -373,22 +367,22 @@ const NOT_STORED_COMMAND_PALETTE_SIZES: {
   'S-216': 3,
 }
 
-// see T-109, FR-049
-const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'isBaselineVisible' | 'isPlanVisible' | 'isActualVisible' | 'isProgressLineVisible' | 'isProgressMarkerVisible' | 'isDateGridLinesVisible' | 'isGroupGridLinesVisible' | 'isAssigneeVisible' | 'isPercentCompleteVisible' | 'isDependencyVisible' | 'isPlanDatesVisible'>> = {
-  'IC-4': 'isBaselineVisible',
-  'IC-8': 'isPlanVisible',
-  'IC-9': 'isActualVisible',
-  'IC-39': 'isProgressLineVisible',
-  'IC-40': 'isProgressMarkerVisible',
-  'IC-42': 'isDateGridLinesVisible',
-  'IC-43': 'isGroupGridLinesVisible',
-  'IC-79': 'isAssigneeVisible',
-  'IC-80': 'isPercentCompleteVisible',
-  'IC-81': 'isDependencyVisible',
-  'IC-103': 'isPlanDatesVisible',
+// Spec: T-109, FR-049
+const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
+  'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
+  'IC-8': 'scheduleCanvasElements.isPlanBarVisible',
+  'IC-9': 'scheduleCanvasElements.isActualBarVisible',
+  'IC-39': 'scheduleCanvasElements.isProgressLineVisible',
+  'IC-40': 'scheduleCanvasElements.isProgressStatusMarkVisible',
+  'IC-42': 'scheduleCanvasElements.isDateGridLinesVisible',
+  'IC-43': 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
+  'IC-79': 'scheduleCanvasElements.isAssigneeLabelVisible',
+  'IC-80': 'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'IC-81': 'scheduleCanvasElements.isDependencyLineVisible',
+  'IC-103': 'scheduleCanvasElements.isPlanDatesVisible',
 }
 
-// see T-109, FR-048
+// Spec: T-109, FR-048
 const GUIDE_CURSOR_MODE_BY_ENTRY: Readonly<Record<string, 'crosshair' | 'single-vertical'>> = {
   'IC-47': 'crosshair',
   'IC-48': 'single-vertical',

@@ -1,6 +1,6 @@
 // FR-002 / T-273 (CR-430, JDG-195): where the drawn glyphs of a name start, with no second S-31.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -24,20 +24,20 @@ import {
   type Scene,
 } from '../unit/cr-430-cross-section-scene'
 
-// see S-584
+// Spec: S-584
 const EDGE_GAP = stored('S-584') * RATIO
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_002_WRITE_START_IS_T_273 =
-  '⭐ 字を書き出す位置は `FR-109` の 表 T-273 が持つ（`_assets/tbl-settings.md` の 表 T-201 の `S-31` ／ `S-32` ／ `S-301` のいずれか 1 つを、基準の端か進捗マーカーの右端に足した位置）。'
+  '⭐ 字を書き始める位置は `FR-109` の 表 T-273 が持つ（`S-31` ／ `S-32` ／ `S-301` のいずれか 1 つを、基準の端か進捗ステータスマークの右端に足した位置）。'
 const FR_002_NOT_TWICE =
-  '⛔ その値を 2 回数えてはならない（MUST NOT） —— 同表が与えるのは基準の端から**字そのもの**までの長さであり、箱の内側の余白ではない。'
+  '`GRS` は、`FR-109` の 表 T-273 が与える長さ（`_assets/tbl-settings.md` の 表 T-201 の `S-31` ／ `S-32` ／ `S-301` のいずれか 1 つ）を 2 回数えないこと。'
 
-const NAME_FROM = '名前の書き出し'
+const NAME_FROM = '名前の書き始め'
 const says = (row: string): string => `T-273 ${row} ${NAME_FROM}: ${cellOf('T-273', row, NAME_FROM)}; ${FR_002_NOT_TWICE}`
 
-// WHY: the SVG writes coordinates rounded, so allow half of the last written place.
+// Why: the SVG writes coordinates rounded, so allow half of the last written place.
 const glyphXOf = (scene: Scene): { readonly x: number; readonly slack: number } => {
   const svg = scene.svg()
   const figure = svg.indexOf('data-figure="task-1-label"')
@@ -77,14 +77,14 @@ const SHORT = 'ab'
 const LONG = 'a name that is far too long to stand inside a narrow bar'
 const WIDE_ACTUAL = { actualStart: day(2), actualFinish: day(26), percentComplete: 60 }
 const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5), percentComplete: 20 }
-const NO_MARKER = { isProgressMarkerVisible: false }
+const NO_MARKER = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 
-// see S-63
+// Spec: S-63
 const rectangle = (over: Record<string, unknown>, settings: Record<string, unknown> = {}, name = SHORT): Scene =>
   sceneOf({
     tasks: [taskOf({ name, start: day(2), finish: day(28), ...over })],
-    shapeKind: 'rectangle',
-    settings: { isProgressMarkerVisible: true, ...settings },
+    taskShape: 'rectangle',
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 const milestone = (settings: Record<string, unknown> = {}): Scene =>
@@ -100,8 +100,7 @@ const milestone = (settings: Record<string, unknown> = {}): Scene =>
         percentComplete: 100,
       }),
     ],
-    shapeKind: 'milestone',
-    settings: { isProgressMarkerVisible: true, ...settings },
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 describe('FR-002 -- the manuscript these cases are driven by', () => {
@@ -125,6 +124,7 @@ describe('T-273 -- the drawn glyphs start where the table puts the name, and S-3
     expectGlyphAt(scene, markerRightOf(scene) + LABEL_GAP, 'LP-2')
   })
 
+  // Spec: IMPS-1920
   it('LP-3: no marker, inside, the glyphs start at the basis start + S-31 (MUST)', () => {
     const scene = rectangle(WIDE_ACTUAL, NO_MARKER)
     expect(scene.taskOf(1).marker, 'premise: no marker').toBeNull()

@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { installAgentApi, type AgentApiWiring } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -161,7 +162,7 @@ class FakePage {
   }
 
   presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   callsOf(method: string): Json[] {
@@ -254,7 +255,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('pageAgentApiVersion')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -284,6 +285,7 @@ async function readResource(client: StdioClient, uri: string): Promise<string> {
   return contents[0]?.['text'] as string
 }
 
+// Spec: AM-30
 describe('AM-30 readSchema: the relay answers it itself, with the text of the matching resource', () => {
   it('tools/list holds readSchema', async () => {
     const { client } = await startRelay()
@@ -298,7 +300,7 @@ describe('AM-30 readSchema: the relay answers it itself, with the text of the ma
     ['commands', COMMANDS_URI, COMMANDS_SCHEMA],
   ])('which %s returns the same text as resources/read, with no page connected', async (which, uri, text) => {
     const { client } = await startRelay()
-    const result = await client.callTool('readSchema', { which, full: true })
+    const result = await client.callTool('readSchema', { part: which, returnsWholeSchema: true })
     expect(result['isError']).not.toBe(true)
     const content = result['content'] as Json[]
     expect(content).toHaveLength(1)
@@ -310,12 +312,12 @@ describe('AM-30 readSchema: the relay answers it itself, with the text of the ma
   it('still answers when a page is connected, and never asks the page', async () => {
     const started = await startRelay()
     const page = await connectPage(started, () => ({ result: '1.0-fake' }))
-    const result = await started.client.callTool('readSchema', { which: 'document', full: true })
+    const result = await started.client.callTool('readSchema', { part: 'document', returnsWholeSchema: true })
     expect((result['content'] as Json[])[0]?.['text']).toBe(DOCUMENT_SCHEMA)
     expect(page.callsOf('readSchema')).toHaveLength(0)
   })
 
-  it.each([[{ which: 'other' }], [{}], [{ which: 7 }], [{ which: 'toString' }]])(
+  it.each([[{ part: 'other' }], [{}], [{ part: 7 }], [{ part: 'toString' }]])(
     'a bad which %j is a refusal value with the reason malformedRequest',
     async (args) => {
       const { client } = await startRelay()
@@ -336,6 +338,7 @@ describe('AM-30 readSchema: the relay answers it itself, with the text of the ma
   })
 })
 
+// Spec: AV-21
 describe('AV-21: savedTo and backedUpTo are absolute places inside the save folder', () => {
   async function savingSetup(): Promise<{ started: Started; folder: string }> {
     const base = mkdtempSync(join(tmpdir(), 'grs-cr799-'))
@@ -344,8 +347,8 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
     mkdirSync(folder)
     const started = await startRelay({ saveFolder: folder })
     await connectPage(started, (call) => {
-      if (String(call['method']) === 'agentApiVersion') return { result: '1.0-fake' }
-      return { result: { ok: true, value: '{"first":1}' } }
+      if (String(call['method']) === 'pageAgentApiVersion') return { result: '1.0-fake' }
+      return { result: { isAccepted: true, value: '{"first":1}' } }
     })
     return { started, folder }
   }
@@ -353,20 +356,20 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
   it('a first save answers an absolute savedTo under the real place of the save folder, and backedUpTo null', async () => {
     const { started, folder } = await savingSetup()
     const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'plan.json' }))
-    expect(saved['ok']).toBe(true)
-    const savedTo = saved['savedTo'] as string
+    expect(saved['isAccepted']).toBe(true)
+    const savedTo = saved['savedFilePath'] as string
     expect(isAbsolute(savedTo)).toBe(true)
     expect(savedTo.startsWith(realpathSync(folder) + sep)).toBe(true)
     expect(savedTo.endsWith(`${sep}plan.json`)).toBe(true)
-    expect(saved['backedUpTo']).toBeNull()
+    expect(saved['backupFilePath']).toBeNull()
   })
 
   it('an overwrite answers an absolute backedUpTo under the save folder', async () => {
     const { started, folder } = await savingSetup()
     writeFileSync(join(folder, 'plan.json'), 'old')
-    const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'plan.json', overwrite: true }))
-    expect(saved['ok']).toBe(true)
-    const backedUpTo = saved['backedUpTo'] as string
+    const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'plan.json', canOverwrite: true }))
+    expect(saved['isAccepted']).toBe(true)
+    const backedUpTo = saved['backupFilePath'] as string
     expect(isAbsolute(backedUpTo)).toBe(true)
     expect(backedUpTo.startsWith(realpathSync(folder) + sep)).toBe(true)
     expect(backedUpTo.endsWith('.bak')).toBe(true)
@@ -375,7 +378,7 @@ describe('AV-21: savedTo and backedUpTo are absolute places inside the save fold
   it('a file in a sub-folder is named with its whole absolute place', async () => {
     const { started, folder } = await savingSetup()
     const saved = structuredOf(await started.client.callTool('exportJson', { fileName: 'sub/plan.json' }))
-    const savedTo = saved['savedTo'] as string
+    const savedTo = saved['savedFilePath'] as string
     expect(isAbsolute(savedTo)).toBe(true)
     expect(savedTo.startsWith(realpathSync(folder) + sep)).toBe(true)
   })

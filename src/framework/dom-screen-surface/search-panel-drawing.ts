@@ -1,18 +1,15 @@
-// DomScreenSurface -- the three table windows (Search Panel, Delay Diagnostics Report, Resource List): title row, word field, table and the report's fix rows.
+// File: DomScreenSurface: the three table windows (Search Window, Delay Diagnosis Report, Resource List): title row, word field, table and the report's fix rows.
 // @unit      UF-182  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
 import {
   UNASSIGNED_ROW_KEY,
-  dateEntryWidthOf,
-  isFilterValueListed,
   statusGlyphSvg,
   windowBoxOf,
   windowNormalBoxOf,
   type CommandItem,
   type ScreenPart,
-  type ScreenView,
   type SearchFilterChange,
   type SearchPanelView,
   type VisibilityKey,
@@ -34,18 +31,48 @@ import {
   part,
 } from './dom-screen-surface'
 import {
+  windowFocusOf,
   windowPartAt,
   windowPartOf,
   windowTitleRowElement,
   type PlacedWindow,
   type PointAsked,
 } from './window-frame-drawing'
+import { CELL_RULE_PX, rowPxGuessOf, rowWindowOf, rowsShownAtOpen, type RowsShown } from './table-row-window'
+import {
+  ENTRY_ICON_ATTRIBUTE,
+  FILTER_ENTRY,
+  SEARCH_FILTER_BOUND_ATTRIBUTE,
+  SEARCH_FILTER_COLUMN_ATTRIBUTE,
+  SEARCH_FILTER_SEARCH_ATTRIBUTE,
+  SEARCH_FILTER_VALUE_ATTRIBUTE,
+  filterColumnAbove,
+  filterLinesKeeper,
+  filterMenuPlacedAfterDraw,
+  filterSearchKeeper,
+  searchFilterMenuElement,
+  withPressedWindowFilter,
+  type FilterMenuPlace,
+} from './table-filter-menu-drawing'
+import { FIELD_ROW_ATTRIBUTE } from './field-editing'
+import {
+  DELAY_FIX_KEY_ATTRIBUTE,
+  DELAY_FIX_PART_ATTRIBUTE,
+  FIX_CHECK_COLUMN,
+  fixControlOf,
+  fixPickOf,
+  refuseTick,
+  unchosenListOfTick,
+  type FixCell,
+  type ReportView,
+} from './delay-fix-cells-drawing'
+
+export { searchFilterMenuElement }
 
 type SearchColumnView = SearchPanelView['columns'][number]
 
 type SearchRowView = SearchPanelView['rows'][number]
 
-// see SJ-1, SQ-10, DT-8, RQ-1, RQ-3
 export interface DrawnRow {
   readonly cells: readonly string[]
   readonly glyph?: SearchRowView['glyph']
@@ -57,9 +84,6 @@ export interface DrawnRow {
   readonly isCurrent?: boolean
 }
 
-// WHY: read off the published report view, so no further name leaves ScreenRenderer (T-064).
-type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']>
-type FixCell = NonNullable<Extract<ReportView['rows'][number], { readonly status: null }>['fix']>
 type FixFooter = NonNullable<ReportView['fixFooter']>
 
 interface EntryPlace {
@@ -68,11 +92,6 @@ interface EntryPlace {
   readonly role: string
 }
 
-type SearchFilterMenuView = NonNullable<SearchPanelView['filterMenu']>
-
-type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number]
-
-// see T-330, T-346, T-370, RW-3, RW-4, RO-3
 export type TableWindowView = Omit<SearchPanelView, 'table' | 'rows'> & {
   readonly rows: readonly DrawnRow[]
   readonly chosenAt?: number
@@ -87,17 +106,15 @@ export type TableWindowView = Omit<SearchPanelView, 'table' | 'rows'> & {
   readonly rowRevealed?: { readonly at: number; readonly count: number } | null
 }
 
-// see T-337, RW-5, SQ-10, DT-8, RQ-1
 export interface TableWindowIdentity {
   readonly window: WindowName
   readonly role: string
   readonly visibilityColumn: string
 }
 
-// see SV-6, SV-17, SV-18, RW-9, SQ-5, DT-1
 export type DrawnTable = Pick<TableWindowView, 'columns' | 'rows' | 'jumpAt' | 'glyphAt' | 'showAt' | 'showHeading' | 'chosenAt' | 'fixTable'>
 
-const SEARCH_PANEL_ROLE = 'Search Panel'
+const SEARCH_PANEL_ROLE = 'Search Window'
 
 const SEARCH_PANEL_IDENTITY: TableWindowIdentity = { window: 'searchPanel', role: SEARCH_PANEL_ROLE, visibilityColumn: 'SQ-10' }
 
@@ -109,88 +126,49 @@ const SUMMARY_ITEM_STYLE = 'white-space:nowrap;'
 
 export const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word'
 
-// see SV-2, IF-9
 export const SEARCH_WORD_ROW = 'SV-2'
-
-const FIELD_ROW_ATTRIBUTE = 'data-field-row'
-
-// see SV-7, IN-5a
-export const SEARCH_FILTER_ROW = 'SV-7'
-
-export const SEARCH_FILTER_COLUMN_ATTRIBUTE = 'data-search-filter-column'
-
-export const SEARCH_FILTER_VALUE_ATTRIBUTE = 'data-search-filter-value'
-
-export const SEARCH_FILTER_BOUND_ATTRIBUTE = 'data-search-filter-bound'
-
-export const SEARCH_FILTER_SEARCH_ATTRIBUTE = 'data-search-filter-search'
-
-const FILTER_LABEL_ATTRIBUTE = 'data-search-filter-label'
-
-const FILTER_LIST_ATTRIBUTE = 'data-search-filter-list'
 
 export const SEARCH_JUMP_TASK_ATTRIBUTE = 'data-search-task'
 
 export const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box'
 
-// see RW-13
 const SEARCH_JUMP_RELATED_ATTRIBUTE = 'data-search-related'
 
 const SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE = 'data-search-open-field'
 
-// see RW-16, FM-1, FM-8
-const DELAY_FIX_KEY_ATTRIBUTE = 'data-delay-fix-key'
-
-const DELAY_FIX_PART_ATTRIBUTE = 'data-delay-fix-part'
-
 const TABLE_BOX_ATTRIBUTE = 'data-table-box'
 
-// see RW-11, RW-12, T-374
 const FIX_TABLE_ROLES = { proposals: 'Delay Fix Proposals', log: 'Delay Fix Log' } as const
 
 const DELAY_FIX_FOOTER_ROLE = 'Delay Fix Footer'
 
 const DELAY_FIX_NOTICE_ROLE = 'Delay Fix Notice'
 
-// WHY: the entries line wraps between items as RW-4's summary does; the RW-17 notice takes its own line under it (RW-12).
+// Why: the entries line wraps between items as RW-4's summary does; the RW-17 notice takes its own line under it (RW-12).
 const FIX_FOOTER_STYLE = 'flex:none;display:flex;flex-direction:column;row-gap:0.25em;padding:0.25em 0.5em;'
 
 const FIX_FOOTER_LINE_STYLE = 'display:flex;flex-wrap:wrap;align-items:center;column-gap:0.5em;row-gap:0.25em;'
 
 const FIX_LINE_STYLE = 'flex:none;display:flex;align-items:center;column-gap:0.5em;padding:0.25em 0.5em;'
 
-const FIX_CHECK_COLUMN = 'FM-1'
-
-const FIX_AFTER_COLUMN = 'FM-8'
-
 const UID_JOIN = ','
 
-// see T-374, S-481, S-478
 const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES } = {
   'FM-4': 'S-481',
   'FM-5': 'S-478',
 }
 
-const ENTRY_ICON_ATTRIBUTE = 'data-icon'
-
 const COLUMN_ATTRIBUTE = 'data-column'
-
-const FILTER_MENU_ATTRIBUTE = 'data-search-filter-menu'
 
 const VISIBILITY_KEY_ATTRIBUTE = 'data-visibility-key'
 
 const SHOWN_ALL_ATTRIBUTE = 'data-search-shown-all'
 
-// see SQ-10, DT-8, RQ-1, S-496
 const VISIBILITY_COLUMNS: readonly string[] = ['SQ-10', 'DT-8', 'RQ-1']
 
 const NO_BORDER_ATTRIBUTE = 'data-no-border'
 
-const FILTER_ENTRY = 'IC-122'
-
-const LISTED_ENTRIES: readonly string[] = ['IC-125', 'IC-126']
-
-// TRAP: PAINT is read at a call, never at load; dom-screen-surface.ts imports this file, so it is not set yet then.
+// Trap: PAINT is read at a call, never at load; dom-screen-surface.ts imports this file, so it is not set yet then.
 /** @purity pure */
 export function windowStyle(): string {
   return (
@@ -210,65 +188,65 @@ const HEADING_WORD_STYLE = 'flex:1 1 auto;min-width:0;overflow:hidden;text-overf
 
 const HEADING_LINE_STYLE = 'display:flex;align-items:center;'
 
-// see SV-7
-/** @purity pure */
-function filterMenuStyle(): string {
-  return (
-    'position:absolute;z-index:4;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;' +
-    `background:${PAINT.ground};border:1px solid ${PAINT.rule};box-shadow:0 0.25em 0.75em ${PAINT.shadow};`
-  )
-}
-
-const FILTER_LINE_STYLE = 'display:flex;align-items:center;white-space:nowrap;'
-
-const FILTER_CONTROLS_STYLE = 'flex:none;display:flex;flex-direction:column;'
-
-const FILTER_LIST_STYLE = 'flex:1 1 auto;min-height:0;overflow:auto;'
-
-const FILTER_SEARCH_STYLE = 'box-sizing:border-box;width:100%;'
-
-const FILTER_BOUND_WORD_STYLE = 'margin-right:0.25em;'
-
 const GLYPH_STYLE = 'display:inline-block;width:1em;height:1em;vertical-align:-0.125em;margin-right:0.25em;'
 
-// see SV-17, S-425
 const CELL_PADDING_EM = 0.25
-
-const CELL_RULE_PX = 1
 
 /** @purity pure */
 function cellStyle(): string {
   return `border:${CELL_RULE_PX}px solid ${PAINT.rule};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 ${CELL_PADDING_EM}em;`
 }
 
-// see SV-6
-// WHY: front to back; unstacked sticky cells paint in tree order, so a fixed body cell would cover the header.
-const TABLE_CELL_STACK = ['fixedHeaderCell', 'headerCell', 'fixedBodyCell'] as const
-
+// Spec: IMPS-2060
+// Why: no cell is fixed by the host; the panes are (tablePaneStyle), so a scroll re-places no single cell.
 /** @purity pure */
-function stackStyle(cell: (typeof TABLE_CELL_STACK)[number]): string {
-  return `z-index:${TABLE_CELL_STACK.length - TABLE_CELL_STACK.indexOf(cell)};`
-}
-
-// TRAP: left:0 until pinFixedColumns measures the drawn columns; a guessed width is no row's value (S-425).
-/** @purity pure */
-function fixedColumnStyle(): string {
-  return `position:sticky;left:0;background:${PAINT.ground};`
-}
-
-/** @purity pure */
-function headerCellStyle(isFixed: boolean, isBordered: boolean): string {
-  const fixed = isFixed ? fixedColumnStyle() : ''
-  const stack = stackStyle(isFixed ? 'fixedHeaderCell' : 'headerCell')
+function headerCellStyle(isBordered: boolean): string {
   const clear = isBordered ? `padding-right:calc(${CELL_PADDING_EM}em + ${NOT_STORED_SEARCH_PANEL_SIZES['S-465']}px);` : ''
-  return `${cellStyle()}${fixed}${clear}font-weight:normal;position:sticky;top:0;background:${PAINT.panel};${stack}cursor:pointer;`
+  return `${cellStyle()}${clear}font-weight:normal;background:${PAINT.panel};cursor:pointer;`
+}
+
+const TABLE_PANE_ATTRIBUTE = 'data-table-pane'
+
+const ROW_AT_ATTRIBUTE = 'data-row-at'
+
+// Spec: IMPS-2060
+// Why: the corner is the fixed-column part of the heading pane, so it stays at the top and at the left.
+const TABLE_PANES = {
+  heading: 'heading',
+  corner: 'corner',
+  headingRest: 'headingRest',
+  rows: 'rows',
+  fixedRows: 'fixedRows',
+  restRows: 'restRows',
+} as const
+
+type TablePane = (typeof TABLE_PANES)[keyof typeof TABLE_PANES]
+
+// Spec: IMPS-2060, SV-6, RO-7, RW-10
+// Why: the heading pane stands over the rows pane and the fixed-column panes over the rest, front to back.
+/** @purity pure */
+function tablePaneStyle(pane: TablePane, widthPx: number, heightPx: number): string {
+  switch (pane) {
+    case 'heading':
+      return `position:sticky;top:0;z-index:2;display:flex;width:max-content;background:${PAINT.panel};`
+    case 'corner':
+      return `position:sticky;left:0;z-index:1;flex:none;width:${widthPx}px;background:${PAINT.panel};`
+    case 'headingRest':
+      return `flex:none;width:${widthPx}px;`
+    case 'rows':
+      return `position:relative;display:flex;width:max-content;height:${heightPx}px;`
+    case 'fixedRows':
+      return `position:sticky;left:0;z-index:1;flex:none;width:${widthPx}px;height:100%;background:${PAINT.ground};`
+    case 'restRows':
+      return `position:relative;flex:none;width:${widthPx}px;height:100%;`
+  }
 }
 
 const FIXED_COLUMN_ATTRIBUTE = 'data-fixed-column'
 
 const FILTERED_ATTRIBUTE = 'data-filtered-column'
 
-// see SQ-1, DT-4, SJ-1, S-503
+// Spec: SQ-1, DT-4, SJ-1, S-503
 /** @purity pure */
 function jumpCellStyle(): string {
   return `cursor:pointer;color:${PAINT.link};text-decoration:underline;`
@@ -276,13 +254,12 @@ function jumpCellStyle(): string {
 
 type SearchJumpCell = NonNullable<ScreenPart['searchJumpTarget']>
 
-// see SV-18, RW-9, S-425
 export interface ColumnSizing {
   readonly floor: number
   readonly measured: ReadonlyMap<string, number>
 }
 
-// see S-425, SV-18, IC-122, SV-7, S-465
+// Spec: S-425, SV-18, IC-122, SV-7, S-465, IMPS-690
 /** @purity pure */
 export function measuredWidthFloor(fontPx: number): number {
   return Math.ceil(entranceOuterWidthPx() + CELL_PADDING_EM * 2 * fontPx + NOT_STORED_SEARCH_PANEL_SIZES['S-465'] + CELL_RULE_PX)
@@ -293,6 +270,7 @@ export function unmeasuredSizing(fontPx: number): ColumnSizing {
   return { floor: measuredWidthFloor(fontPx), measured: new Map() }
 }
 
+// Spec: IMPS-687
 /** @purity pure */
 function tableRowWidthPx(column: SearchColumnView): number {
   const row = SEARCH_COLUMN_WIDTH_ROWS[column.column] ?? FIX_COLUMN_WIDTH_ROWS[column.column]
@@ -300,8 +278,8 @@ function tableRowWidthPx(column: SearchColumnView): number {
   return NOT_STORED_SEARCH_PANEL_SIZES[row]
 }
 
-// see SV-18, RW-9, S-425, S-496
-// WHY: the Visibility column keeps its fixed S-496 and has no border to pull, so the floor is not laid on it.
+// Spec: SV-18, RW-9, S-425, S-496
+// Why: the Visibility column keeps its fixed S-496 and has no border to pull, so the floor is not laid on it.
 /** @purity pure */
 export function columnWidthPx(column: SearchColumnView, sizing: ColumnSizing): number {
   if (VISIBILITY_COLUMNS.includes(column.column)) return column.width ?? tableRowWidthPx(column)
@@ -313,13 +291,14 @@ const MEASURE_BOX_STYLE = 'position:fixed;left:0;top:0;width:max-content;visibil
 
 const MEASURE_TABLE_STYLE = 'border-collapse:collapse;table-layout:auto;'
 
-// see SV-18, RW-9, SV-17
+// Spec: SV-18, RW-9, SV-17, IMPS-2063
+// Why: one line for each different text; equal texts lay out equally wide, so the set of texts is what counts.
 /** @purity non-pure */
 function measureTableElement(host: Document, column: SearchColumnView, hasGlyph: boolean, fontPx: number): HTMLElement {
   const table = made(host, 'table', MEASURE_TABLE_STYLE + `font-size:${fontPx}px;`)
   const head = made(host, 'tr', '')
   head.replaceChildren(headerCellElement(host, column, null, unmeasuredSizing(fontPx)))
-  const lines = (column.widthSamples ?? []).map((text) => {
+  const lines = [...new Set(column.widthSamples ?? [])].map(/** @purity non-pure */ (text) => {
     const line = made(host, 'tr', '')
     const cell = made(host, 'td', cellStyle())
     if (hasGlyph) cell.replaceChildren(glyphElement(host, null), text)
@@ -331,8 +310,8 @@ function measureTableElement(host: Document, column: SearchColumnView, hasGlyph:
   return table
 }
 
-// see SV-18, RW-9
-// TRAP: a host with no layout reads 0; such a width is dropped, and the column falls back to the floor.
+// Spec: SV-18, RW-9
+// Trap: a host with no layout reads 0; such a width is dropped, and the column falls back to the floor.
 /** @purity non-pure */
 function measureDefaultColumnWidths(host: Document, layer: Element, table: DrawnTable, fontPx: number): ReadonlyMap<string, number> {
   const measured = table.columns.flatMap((column, at) => (column.widthSamples === null ? [] : [{ column, at }]))
@@ -341,7 +320,7 @@ function measureDefaultColumnWidths(host: Document, layer: Element, table: Drawn
   const sheets = measured.map(({ column, at }) => measureTableElement(host, column, at === table.glyphAt, fontPx))
   box.replaceChildren(...sheets)
   layer.append(box)
-  const widths = measured.flatMap(({ column }, at) => {
+  const widths = measured.flatMap(/** @purity semi-pure-mutable */ ({ column }, at) => {
     const heading = sheets[at]?.querySelector('th') ?? null
     const width = heading === null || typeof heading.getBoundingClientRect !== 'function' ? 0 : heading.getBoundingClientRect().width
     return width > 0 ? [[column.column, Math.ceil(width)] as const] : []
@@ -350,8 +329,8 @@ function measureDefaultColumnWidths(host: Document, layer: Element, table: Drawn
   return new Map(widths)
 }
 
-// see SQ-5, DT-1, RW-4, FR-133
-// TRAP: innerHTML only for statusGlyphSvg's markup, which carries numbers and row ids, never a document's text.
+// Spec: SQ-5, DT-1, RW-4, FR-133
+// Trap: innerHTML only for statusGlyphSvg's markup, which carries numbers and row ids, never a document's text.
 /** @purity non-pure */
 function glyphElement(host: Document, glyph: SearchRowView['glyph']): HTMLElement {
   const box = made(host, 'span', GLYPH_STYLE)
@@ -362,7 +341,7 @@ function glyphElement(host: Document, glyph: SearchRowView['glyph']): HTMLElemen
 
 type SizeRatio = { readonly width: number; readonly height: number }
 
-// see SV-9, SV-12, SV-13
+// Spec: SV-9, SV-12, SV-13
 /** @purity pure */
 export function searchPanelBoxOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect {
   return windowBoxOf(view.shown, searchPanelPlaceOf(view, defaultRatio), view.canvas, entranceOuterHeightPx())
@@ -376,8 +355,8 @@ function searchPanelPlaceOf(view: TableWindowView, defaultRatio: SizeRatio): Scr
   return windowNormalBoxOf(view, defaultBox, canvas)
 }
 
-// see SJ-1
-/** @purity semi-pure-b */
+// Spec: SJ-1
+/** @purity semi-pure-mutable */
 function searchJumpFrom(start: Element, layer: Element): SearchJumpCell | null {
   for (let node: Element | null = start; node !== null && node !== layer; node = node.parentElement) {
     const task = node.getAttribute(SEARCH_JUMP_TASK_ATTRIBUTE)
@@ -388,7 +367,7 @@ function searchJumpFrom(start: Element, layer: Element): SearchJumpCell | null {
   return null
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function fixLandingFrom(node: Element): { readonly relatedTaskUids?: readonly number[]; readonly openField?: string } {
   const related = node.getAttribute(SEARCH_JUMP_RELATED_ATTRIBUTE)
   const field = node.getAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE)
@@ -398,8 +377,8 @@ function fixLandingFrom(node: Element): { readonly relatedTaskUids?: readonly nu
   }
 }
 
-// see SV-16, T-333
-// TRAP: a step is a key's place in sizes; sizes not written in table T-333's order pick the wrong size.
+// Spec: SV-16, T-333
+// Trap: a step is a key's place in sizes; sizes not written in table T-333's order pick the wrong size.
 /** @purity pure */
 export function searchPanelFontPxOf(textSizeStep: number, sizes: { readonly [row: string]: number }): number {
   const fontPx = Object.values(sizes)[textSizeStep]
@@ -407,7 +386,7 @@ export function searchPanelFontPxOf(textSizeStep: number, sizes: { readonly [row
   return fontPx
 }
 
-// see SV-2, SV-16
+// Spec: SV-2, SV-16
 /** @purity non-pure */
 export function wordFieldElement(host: Document, word: string, fontPx: number): HTMLElement {
   const field = made(host, 'input', WORD_FIELD_STYLE + `font-size:${fontPx}px;`) as HTMLInputElement
@@ -418,7 +397,7 @@ export function wordFieldElement(host: Document, word: string, fontPx: number): 
   return field
 }
 
-// see SV-7, S-183, S-146
+// Spec: SV-7, S-183, S-146
 /** @purity pure */
 function filteredHeadingStyle(): string {
   return `background:${PAINT.filteredHeading};color:${PAINT.ground};`
@@ -429,7 +408,7 @@ function filteredEntryStyle(): string {
   return `background:transparent;color:${PAINT.ground};border-color:${PAINT.ground};`
 }
 
-// see SV-7, SV-18, FR-106
+// Spec: SV-7, SV-18, FR-106, IMPS-1635, IMPS-1636
 /** @purity non-pure */
 function headerCellElement(
   host: Document,
@@ -438,7 +417,7 @@ function headerCellElement(
   sizing: ColumnSizing,
 ): HTMLElement {
   const isBordered = showHeading === null
-  const cell = made(host, 'th', headerCellStyle(column.isFixed, isBordered) + (column.isFiltered ? filteredHeadingStyle() : ''))
+  const cell = made(host, 'th', headerCellStyle(isBordered) + (column.isFiltered ? filteredHeadingStyle() : ''))
   cell.setAttribute(COLUMN_ATTRIBUTE, column.column)
   cell.setAttribute('data-width', String(columnWidthPx(column, sizing)))
   if (column.isFixed) cell.setAttribute(FIXED_COLUMN_ATTRIBUTE, 'true')
@@ -456,14 +435,14 @@ function headerCellElement(
   }
   const heading = made(host, 'span', HEADING_WORD_STYLE)
   heading.textContent = column.heading
-  // WHY: FM-1 keeps its word beside the box and its border, so the column name stays readable (T-374).
+  // Why: FM-1 keeps its word beside the box and its border, so the column name stays readable (T-374).
   line.replaceChildren(...(showHeading === null ? [heading, filter] : [shownBoxElement(host, showHeading), heading]))
   cell.replaceChildren(line)
   return cell
 }
 
-// see SQ-10
-// WHY: checked while any row of the table is checked, listed or not (JDG-2826); never half.
+// Spec: SQ-10
+// Why: checked while any row of the table is checked, listed or not (JDG-2826); never half.
 /** @purity non-pure */
 function shownBoxElement(host: Document, showHeading: SearchPanelView['showHeading'] | undefined): HTMLInputElement {
   const box = made(host, 'input', 'margin:0;flex:none;') as HTMLInputElement
@@ -473,7 +452,7 @@ function shownBoxElement(host: Document, showHeading: SearchPanelView['showHeadi
   return box
 }
 
-// see SQ-10, DT-8, RQ-1
+// Spec: SQ-10, DT-8, RQ-1
 /** @purity non-pure */
 function shownRowBox(host: Document, key: VisibilityKey, isShown: boolean): HTMLInputElement {
   const box = made(host, 'input', 'margin:0;') as HTMLInputElement
@@ -484,117 +463,7 @@ function shownRowBox(host: Document, key: VisibilityKey, isShown: boolean): HTML
   return box
 }
 
-/** @purity non-pure */
-function filterControl(host: Document, type: string, fontPx: number): HTMLInputElement {
-  const control = made(host, 'input', `font-size:${fontPx}px;`) as HTMLInputElement
-  control.setAttribute('type', type)
-  control.setAttribute(FIELD_ROW_ATTRIBUTE, SEARCH_FILTER_ROW)
-  return control
-}
-
-// see SV-7
-/** @purity non-pure */
-function filterValueLine(host: Document, shown: SearchFilterValueView, fontPx: number): HTMLElement {
-  const line = made(host, 'label', FILTER_LINE_STYLE + `font-size:${fontPx}px;`)
-  line.setAttribute(FILTER_LABEL_ATTRIBUTE, shown.label)
-  const mark = filterControl(host, 'checkbox', fontPx)
-  mark.setAttribute(SEARCH_FILTER_VALUE_ATTRIBUTE, shown.value)
-  mark.checked = shown.isShown
-  if (shown.isShown) mark.setAttribute('checked', '')
-  const label = made(host, 'span', '')
-  label.textContent = shown.label
-  line.replaceChildren(mark, label)
-  return line
-}
-
-// see SV-7
-// WHY: one line per bound, the word on its left, so which input starts the range reads at a glance.
-/** @purity non-pure */
-function filterDateFields(host: Document, menu: Extract<SearchFilterMenuView, { kind: 'dates' }>, fontPx: number): HTMLElement {
-  const lines = made(host, 'div', '')
-  const bounds = [
-    ['since', menu.from, menu.fromWord],
-    ['until', menu.to, menu.toWord],
-  ] as const
-  lines.replaceChildren(
-    ...bounds.map(([bound, day, word]) => {
-      const line = made(host, 'label', FILTER_LINE_STYLE + `font-size:${fontPx}px;`)
-      const label = made(host, 'span', FILTER_BOUND_WORD_STYLE)
-      label.textContent = word
-      const field = filterControl(host, 'date', fontPx)
-      field.style.minWidth = `${dateEntryWidthOf(false)}em`
-      field.setAttribute(SEARCH_FILTER_BOUND_ATTRIBUTE, bound)
-      field.value = day ?? ''
-      line.replaceChildren(label, field)
-      return line
-    }),
-  )
-  return lines
-}
-
-// see SV-7
-/** @purity non-pure */
-export function searchFilterMenuElement(
-  host: Document,
-  menu: SearchFilterMenuView,
-  fontPx: number,
-  anchors: Map<string, HTMLElement>,
-): HTMLElement {
-  const box = made(host, 'div', filterMenuStyle())
-  box.setAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE, menu.column)
-  box.setAttribute(FILTER_MENU_ATTRIBUTE, 'true')
-  const entries = made(host, 'div', FILTER_LINE_STYLE)
-  entries.replaceChildren(...menu.entries.map((item: CommandItem) => anchoredEntry(host, item, anchors)))
-  const controls = made(host, 'div', FILTER_CONTROLS_STYLE)
-  const list = made(host, 'div', FILTER_LIST_STYLE)
-  list.setAttribute(FILTER_LIST_ATTRIBUTE, 'true')
-  if (menu.kind === 'dates') {
-    controls.replaceChildren(entries)
-    list.replaceChildren(filterDateFields(host, menu, fontPx))
-  } else {
-    controls.replaceChildren(filterSearchField(host, menu.searchHint, fontPx), entries)
-    list.replaceChildren(...menu.values.map((shown) => filterValueLine(host, shown, fontPx)))
-  }
-  box.replaceChildren(controls, list)
-  return box
-}
-
-// see SV-7
-/** @purity non-pure */
-function filterSearchField(host: Document, hint: string, fontPx: number): HTMLElement {
-  const field = made(host, 'input', FILTER_SEARCH_STYLE + `font-size:${fontPx}px;`) as HTMLInputElement
-  field.setAttribute('type', 'search')
-  field.setAttribute('placeholder', hint)
-  field.setAttribute(SEARCH_FILTER_SEARCH_ATTRIBUTE, 'true')
-  field.setAttribute(FIELD_ROW_ATTRIBUTE, SEARCH_FILTER_ROW)
-  return field
-}
-
-// see SV-7
-/** @purity non-pure */
-function narrowFilterList(layer: Element, typed: string): void {
-  for (const line of layer.querySelectorAll<HTMLElement>(`[${FILTER_LABEL_ATTRIBUTE}]`)) {
-    line.style.display = isFilterValueListed(line.getAttribute(FILTER_LABEL_ATTRIBUTE) ?? '', typed) ? '' : 'none'
-  }
-}
-
-// see SV-7, IF-9, IC-125, IC-126
-/** @purity semi-pure-b */
-function listedFilterValues(layer: Element): readonly string[] | null {
-  const field = layer.querySelector<HTMLInputElement>(`[${SEARCH_FILTER_SEARCH_ATTRIBUTE}]`)
-  if (field === null || field.value === '') return null
-  const marks = [...layer.querySelectorAll<HTMLInputElement>(`[${SEARCH_FILTER_VALUE_ATTRIBUTE}]`)]
-  return marks.filter((mark) => mark.parentElement?.style.display !== 'none').map((mark) => mark.getAttribute(SEARCH_FILTER_VALUE_ATTRIBUTE) ?? '')
-}
-
-// see SV-7, IF-9
-/** @purity semi-pure-b */
-function withListedValues(answer: ScreenPart, layer: Element): ScreenPart {
-  if (answer.entry === null || !LISTED_ENTRIES.includes(answer.entry)) return answer
-  return { ...answer, searchFilterListed: listedFilterValues(layer) }
-}
-
-// see SJ-1, RW-13
+// Spec: SJ-1, RW-13
 /** @purity non-pure */
 function markJumpCell(cell: HTMLElement, target: Extract<NonNullable<DrawnRow['target']>, { readonly kind: 'task' }>): void {
   cell.setAttribute(SEARCH_JUMP_TASK_ATTRIBUTE, String(target.taskUid))
@@ -602,83 +471,48 @@ function markJumpCell(cell: HTMLElement, target: Extract<NonNullable<DrawnRow['t
   if (typeof target.openField === 'string') cell.setAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE, target.openField)
 }
 
+// Spec: SJ-1, SV-17, SQ-1, SQ-5, DT-1, DT-4, IMPS-2059, IMPS-2060
+// Why: a row is two lines, one per pane; once read, both take the taller one's height, so they stand level.
 /** @purity non-pure */
-function fixInput(host: Document, tag: string, fix: FixCell, fixPart: string): HTMLInputElement {
-  const control = made(host, tag, 'margin:0;max-width:100%;font:inherit;') as HTMLInputElement
-  control.setAttribute(DELAY_FIX_KEY_ATTRIBUTE, fix.key)
-  control.setAttribute(DELAY_FIX_PART_ATTRIBUTE, fixPart)
-  return control
-}
-
-/** @purity non-pure */
-function fixCheckElement(host: Document, fix: FixCell): HTMLElement | null {
-  if (fix.check === 'none') return null
-  const box = fixInput(host, 'input', fix, 'check')
-  box.setAttribute('type', 'checkbox')
-  box.checked = fix.check === 'on' || fix.check === 'held'
-  box.disabled = fix.check === 'disabled' || fix.check === 'held'
-  return box
-}
-
-// see FM-8, T-373
-/** @purity non-pure */
-function fixAfterElement(host: Document, fix: FixCell): HTMLElement | null {
-  if (fix.choices !== null) {
-    const list = fixInput(host, 'select', fix, 'choice')
-    const blank = host.createElement('option')
-    blank.setAttribute('value', '')
-    blank.textContent = fix.blankChoice
-    const options = fix.choices.map((choice) => {
-      const option = host.createElement('option')
-      option.setAttribute('value', choice.key)
-      option.textContent = choice.label
-      if (choice.isChosen) option.setAttribute('selected', '')
-      return option
-    })
-    list.replaceChildren(blank, ...options)
-    return list
-  }
-  if (fix.date === null) return null
-  const field = fixInput(host, 'input', fix, 'date')
-  field.setAttribute('type', 'date')
-  field.style.minWidth = `${dateEntryWidthOf(false)}em`
-  field.value = fix.date.slice(0, 10)
-  if (fix.dateNote === null || fix.dateNote === '') return field
-  const held = made(host, 'span', 'white-space:nowrap;')
-  held.replaceChildren(field, ` ${fix.dateNote}`)
-  return held
-}
-
-// see FM-1, FM-8, RW-16
-/** @purity non-pure */
-function fixControlOf(host: Document, fix: DrawnRow['fix'], column: string | undefined): HTMLElement | null {
-  if (fix === null || fix === undefined) return null
-  if (column === FIX_CHECK_COLUMN) return fixCheckElement(host, fix)
-  return column === FIX_AFTER_COLUMN ? fixAfterElement(host, fix) : null
-}
-
-// see SJ-1, SV-17, SQ-1, SQ-5, DT-1, DT-4
-/** @purity non-pure */
-function bodyRowElement(host: Document, row: DrawnRow, columns: readonly SearchColumnView[], places: DrawnPlaces): HTMLElement {
+function bodyRowElement(host: Document, row: DrawnRow, places: DrawnPlaces, line: RowLine): HTMLElement {
   const isCurrent = row.fix?.isCurrent === true || row.isCurrent === true
-  const line = made(host, 'tr', isCurrent ? `outline:2px solid ${PAINT.pinned};outline-offset:-2px;` : '')
+  const drawn = made(host, 'tr', '')
+  // Why: written as a property, as rowsPlaced writes it, so a row drawn anew and a row placed read the same.
+  if (line.heightPx > 0) drawn.style.height = `${line.heightPx}px`
   const key = visibilityKeyOfRow(row)
-  if (typeof row.key === 'number') line.setAttribute('data-uid', String(row.key))
-  row.cells.forEach((text, at) => {
+  drawn.setAttribute(ROW_AT_ATTRIBUTE, String(line.at))
+  if (typeof row.key === 'number') drawn.setAttribute('data-uid', String(row.key))
+  for (let at = line.from; at < line.to; at += 1) {
+    const text = row.cells[at] ?? ''
     const isJump = at === places.jumpAt && row.target !== undefined
-    const isFixed = columns[at]?.isFixed === true
-    const fixed = isFixed ? fixedColumnStyle() + stackStyle('fixedBodyCell') : ''
-    const cell = made(host, 'td', cellStyle() + fixed + (isJump ? jumpCellStyle() : ''))
-    fillBodyCell(host, cell, { row, text, at, key, column: columns[at]?.column }, places)
-    if (isFixed) cell.setAttribute(FIXED_COLUMN_ATTRIBUTE, 'true')
+    const cell = made(host, 'td', cellStyle() + (isJump ? jumpCellStyle() : '') + (isCurrent ? currentRowFrameOf(at, line.columns.length) : ''))
+    fillBodyCell(host, cell, { row, text, at, key, column: line.columns[at]?.column }, places)
+    if (line.columns[at]?.isFixed === true) cell.setAttribute(FIXED_COLUMN_ATTRIBUTE, 'true')
     if (isJump && row.target?.kind === 'task') markJumpCell(cell, row.target)
     if (isJump && row.target?.kind === 'commentBox') cell.setAttribute(SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE, row.target.commentBoxId)
-    line.append(cell)
-  })
-  return line
+    drawn.append(cell)
+  }
+  return drawn
 }
 
-// WHY: a fix row's own control wins over the Visibility box, so FM-1 shows the fix check (SQ-10, FM-1, FM-8).
+interface RowLine {
+  readonly at: number
+  readonly from: number
+  readonly to: number
+  readonly heightPx: number
+  readonly columns: readonly SearchColumnView[]
+}
+
+// Spec: RW-14, RW-19
+// Why: the frame is drawn on the cells, so no frame line stands where the two panes meet.
+/** @purity pure */
+function currentRowFrameOf(at: number, count: number): string {
+  const ink = PAINT.pinned
+  const sides = [`inset 0 2px 0 ${ink}`, `inset 0 -2px 0 ${ink}`, ...(at === 0 ? [`inset 2px 0 0 ${ink}`] : []), ...(at === count - 1 ? [`inset -2px 0 0 ${ink}`] : [])]
+  return `box-shadow:${sides.join(',')};`
+}
+
+// Why: a fix row's own control wins over the Visibility box, so FM-1 shows the fix check (SQ-10, FM-1, FM-8).
 /** @purity non-pure */
 function fillBodyCell(
   host: Document,
@@ -708,36 +542,151 @@ function visibilityKeyOfRow(row: DrawnRow): VisibilityKey | null {
   return row.target?.kind === 'task' ? row.target.taskUid : null
 }
 
-// see RQ-3, RO-5, IC-67, IC-68
+// Spec: RQ-3, RO-5, IC-67, IC-68
 /** @purity non-pure */
 function chosenEntryOf(host: Document, entry: CommandItem | null | undefined): readonly HTMLElement[] {
   return entry === null || entry === undefined ? [] : [commandEntry(host, entry)]
 }
 
-// see SV-6, SV-16, SV-17, SV-18, T-331
-/** @purity non-pure */
-export function searchTableElement(host: Document, view: DrawnTable, fontPx: number, sizing: ColumnSizing = unmeasuredSizing(fontPx)): HTMLElement {
-  const box = view.fixTable === undefined || view.fixTable === null ? made(host, 'div', TABLE_BOX_STYLE) : part(host, 'div', FIX_TABLE_ROLES[view.fixTable], TABLE_BOX_STYLE)
-  box.setAttribute(TABLE_BOX_ATTRIBUTE, 'true')
+interface TableShape {
+  readonly widths: readonly number[]
+  readonly fixedCount: number
+  readonly places: DrawnPlaces
+}
+
+// Spec: SV-6, RO-7, RW-10, SV-18
+/** @purity pure */
+function tableShapeOf(view: DrawnTable, sizing: ColumnSizing): TableShape {
   const widths = view.columns.map((column) => columnWidthPx(column, sizing))
-  const width = widths.reduce((sum, one) => sum + one, 0)
-  const table = made(host, 'table', TABLE_STYLE + `width:${width}px;font-size:${fontPx}px;`)
+  const fixedCount = view.columns.findIndex((column) => !column.isFixed)
+  const places = { jumpAt: view.jumpAt ?? 0, glyphAt: view.glyphAt ?? null, showAt: view.showAt ?? null, chosenAt: view.chosenAt ?? null }
+  return { widths, fixedCount: fixedCount < 0 ? view.columns.length : fixedCount, places }
+}
+
+/** @purity pure */
+function widthOf(widths: readonly number[]): number {
+  return widths.reduce((sum, one) => sum + one, 0)
+}
+
+// Spec: IMPS-2060
+// Why: the fixed columns and the rest, each pane with its own table; a side with no column draws no pane.
+/** @purity pure */
+function paneSpansOf(shape: TableShape, count: number): readonly { readonly isFixed: boolean; readonly from: number; readonly to: number }[] {
+  return [
+    { isFixed: true, from: 0, to: shape.fixedCount },
+    { isFixed: false, from: shape.fixedCount, to: count },
+  ].filter((one) => one.to > one.from)
+}
+
+// Spec: SV-17, SV-18
+/** @purity non-pure */
+function paneTableElement(host: Document, widths: readonly number[], fontPx: number, place: string): HTMLElement {
+  const table = made(host, 'table', TABLE_STYLE + `width:${widthOf(widths)}px;font-size:${fontPx}px;${place}`)
   const columns = made(host, 'colgroup', '')
   columns.replaceChildren(...widths.map((one) => made(host, 'col', `width:${one}px;`)))
-  const head = made(host, 'thead', '')
-  const headings = made(host, 'tr', '')
-  const showAt = view.showAt ?? null
-  headings.replaceChildren(...view.columns.map((column, at) => headerCellElement(host, column, at === showAt ? (view.showHeading ?? 'empty') : null, sizing)))
-  head.append(headings)
-  const body = made(host, 'tbody', '')
-  const places = { jumpAt: view.jumpAt ?? 0, glyphAt: view.glyphAt ?? null, showAt, chosenAt: view.chosenAt ?? null }
-  body.replaceChildren(...view.rows.map((row) => bodyRowElement(host, row, view.columns, places)))
-  table.replaceChildren(columns, head, body)
-  box.append(table)
+  table.append(columns)
+  return table
+}
+
+/** @purity pure */
+function bodyTablePlace(topPx: number): string {
+  return `position:absolute;left:0;top:${topPx}px;`
+}
+
+// Spec: IMPS-2059
+/** @purity non-pure */
+function bodyLinesWritten(host: Document, body: Element, view: DrawnTable, shape: TableShape, span: { readonly from: number; readonly to: number }, shown: RowsShown): void {
+  const lines: HTMLElement[] = []
+  for (let at = shown.first; at < shown.last; at += 1) {
+    const row = view.rows[at]
+    if (row !== undefined) lines.push(bodyRowElement(host, row, shape.places, { at, ...span, heightPx: shown.heights[at - shown.first] ?? 0, columns: view.columns }))
+  }
+  body.replaceChildren(...lines)
+}
+
+// Spec: SV-6, SV-16, SV-17, SV-18, T-331, IMPS-2059, IMPS-2060
+// Why: the rows pane keeps the height of every row, drawn or not, so the scrollbar measures the whole table.
+/** @purity non-pure */
+export function searchTableElement(
+  host: Document,
+  view: DrawnTable,
+  fontPx: number,
+  sizing: ColumnSizing = unmeasuredSizing(fontPx),
+  shown: RowsShown = rowsShownAtOpen(view.rows.length, Number.POSITIVE_INFINITY, rowPxGuessOf(fontPx)),
+): HTMLElement {
+  const box = view.fixTable === undefined || view.fixTable === null ? made(host, 'div', TABLE_BOX_STYLE) : part(host, 'div', FIX_TABLE_ROLES[view.fixTable], TABLE_BOX_STYLE)
+  box.setAttribute(TABLE_BOX_ATTRIBUTE, 'true')
+  const shape = tableShapeOf(view, sizing)
+  const spans = paneSpansOf(shape, view.columns.length)
+  const heading = tablePane(host, TABLE_PANES.heading, 0, 0)
+  heading.replaceChildren(...spans.map(/** @purity non-pure */ (span) => {
+    const widths = shape.widths.slice(span.from, span.to)
+    const pane = tablePane(host, span.isFixed ? TABLE_PANES.corner : TABLE_PANES.headingRest, widthOf(widths), 0)
+    const table = paneTableElement(host, widths, fontPx, 'height:100%;')
+    const head = made(host, 'thead', '')
+    const headings = made(host, 'tr', '')
+    headings.replaceChildren(...view.columns.slice(span.from, span.to).map(/** @purity non-pure */ (column, at) =>
+      headerCellElement(host, column, at + span.from === shape.places.showAt ? (view.showHeading ?? 'empty') : null, sizing)))
+    head.append(headings)
+    table.append(head)
+    pane.append(table)
+    return pane
+  }))
+  const rows = tablePane(host, TABLE_PANES.rows, 0, shown.wholePx)
+  rows.replaceChildren(...spans.map(/** @purity non-pure */ (span) => {
+    const widths = shape.widths.slice(span.from, span.to)
+    const pane = tablePane(host, span.isFixed ? TABLE_PANES.fixedRows : TABLE_PANES.restRows, widthOf(widths), 0)
+    const table = paneTableElement(host, widths, fontPx, bodyTablePlace(shown.topPx))
+    const body = made(host, 'tbody', '')
+    bodyLinesWritten(host, body, view, shape, span, shown)
+    table.append(body)
+    pane.append(table)
+    return pane
+  }))
+  box.replaceChildren(heading, rows)
   return box
 }
 
-// see RW-4
+/** @purity non-pure */
+function tablePane(host: Document, pane: TablePane, widthPx: number, heightPx: number): HTMLElement {
+  const drawn = made(host, 'div', tablePaneStyle(pane, widthPx, heightPx))
+  drawn.setAttribute(TABLE_PANE_ATTRIBUTE, pane)
+  return drawn
+}
+
+// Spec: IMPS-2059, IMPS-2060
+// Why: the scroll and the read heights move only the drawn rows and their place; the heading and the box stay.
+/** @purity non-pure */
+function rowsRewritten(host: Document, box: Element, view: DrawnTable, sizing: ColumnSizing, shown: RowsShown): void {
+  const shape = tableShapeOf(view, sizing)
+  const rows = rowsPanePlaced(box, shown)
+  for (const span of rows === null ? [] : paneSpansOf(shape, view.columns.length)) {
+    const pane = rows?.querySelector(`[${TABLE_PANE_ATTRIBUTE}="${span.isFixed ? TABLE_PANES.fixedRows : TABLE_PANES.restRows}"]`)
+    const body = pane?.querySelector('tbody') ?? null
+    if (body !== null) bodyLinesWritten(host, body, view, shape, span, shown)
+  }
+}
+
+// Spec: IMPS-2059
+/** @purity non-pure */
+function rowsPanePlaced(box: Element, shown: RowsShown): HTMLElement | null {
+  const rows = box.querySelector<HTMLElement>(`[${TABLE_PANE_ATTRIBUTE}="${TABLE_PANES.rows}"]`)
+  if (rows === null) return null
+  rows.style.height = `${shown.wholePx}px`
+  for (const table of rows.querySelectorAll<HTMLElement>('table')) table.style.top = `${shown.topPx}px`
+  return rows
+}
+
+// Spec: IMPS-2059
+/** @purity non-pure */
+function rowsPlaced(box: Element, shown: RowsShown): void {
+  for (const line of rowsPanePlaced(box, shown)?.querySelectorAll<HTMLElement>('tbody tr') ?? []) {
+    const readPx = shown.heights[Number(line.getAttribute(ROW_AT_ATTRIBUTE)) - shown.first] ?? 0
+    if (readPx > 0 && line.style.height !== `${readPx}px`) line.style.height = `${readPx}px`
+  }
+}
+
+// Spec: RW-4
 /** @purity non-pure */
 function summaryItemElement(host: Document, one: NonNullable<TableWindowView['summary']>[number]): HTMLElement {
   const item = made(host, 'span', SUMMARY_ITEM_STYLE)
@@ -746,7 +695,7 @@ function summaryItemElement(host: Document, one: NonNullable<TableWindowView['su
   return item
 }
 
-// see RW-3, RW-4, RO-3
+// Spec: RW-3, RW-4, RO-3
 /** @purity non-pure */
 function aboveTableElements(host: Document, view: TableWindowView, fontPx: number, anchors: Map<string, HTMLElement>, role: string): readonly HTMLElement[] {
   const tools = (view.toolEntries ?? []).map((item) => toolEntry(host, item, { fontPx, anchors, role }))
@@ -761,8 +710,8 @@ function aboveTableElements(host: Document, view: TableWindowView, fontPx: numbe
   return [line, ...tabs, summary]
 }
 
-// see RW-11, RW-12, IC-154, IC-155, IC-156, IC-157, IC-158, IC-166
-// WHY: these entries carry words (the count, RW-11), so the word is drawn beside the picture, from its left (RW-12).
+// Spec: RW-11, RW-12, IC-154, IC-155, IC-156, IC-157, IC-158, IC-166
+// Why: these entries carry words (the count, RW-11), so the word is drawn beside the picture, from its left (RW-12).
 /** @purity non-pure */
 function wordedEntry(host: Document, item: CommandItem, anchors: Map<string, HTMLElement>, role: string, count?: number): HTMLElement {
   const entry = anchoredEntry(host, item, anchors, role)
@@ -771,7 +720,7 @@ function wordedEntry(host: Document, item: CommandItem, anchors: Map<string, HTM
   return entry
 }
 
-// see RW-3, IC-168, S-429, S-623
+// Spec: RW-3, IC-168, S-429, S-623
 /** @purity non-pure */
 function toolEntry(host: Document, item: CommandItem, at: EntryPlace): HTMLElement {
   if (item.isLabelShown !== true) return anchoredEntry(host, item, at.anchors, at.role)
@@ -781,7 +730,7 @@ function toolEntry(host: Document, item: CommandItem, at: EntryPlace): HTMLEleme
   return entry
 }
 
-// see RW-11
+// Spec: RW-11
 /** @purity non-pure */
 function fixTabsElements(host: Document, view: TableWindowView, at: EntryPlace): readonly HTMLElement[] {
   if (view.tabEntries === undefined) return []
@@ -790,7 +739,7 @@ function fixTabsElements(host: Document, view: TableWindowView, at: EntryPlace):
   return [tabs]
 }
 
-// see RW-14, IC-159, IC-160
+// Spec: RW-14, IC-159, IC-160
 /** @purity non-pure */
 function walkElements(host: Document, view: TableWindowView, anchors: Map<string, HTMLElement>, role: string): readonly HTMLElement[] {
   if (view.walkEntries === undefined) return []
@@ -799,7 +748,7 @@ function walkElements(host: Document, view: TableWindowView, anchors: Map<string
   return [...view.walkEntries.map((item) => anchoredEntry(host, item, anchors, role)), counter]
 }
 
-// see RW-12, RW-17, IC-166, IC-157, IC-158
+// Spec: RW-12, RW-17, IC-166, IC-157, IC-158
 /** @purity non-pure */
 function fixFooterElements(host: Document, footer: FixFooter | null | undefined, at: EntryPlace): readonly HTMLElement[] {
   if (footer === undefined || footer === null) return []
@@ -818,12 +767,12 @@ function fixFooterElements(host: Document, footer: FixFooter | null | undefined,
   return [band]
 }
 
-// see U-64, U-66, FR-134, FR-151, T-330, T-346
+// Spec: U-64, U-66, FR-134, FR-151, T-330, T-346
 /** @purity non-pure */
 export function searchPanelElement(
   host: Document,
   view: TableWindowView,
-  placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizing },
+  placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizing; readonly rows?: RowsShown },
   anchors: Map<string, HTMLElement>,
   role: string = SEARCH_PANEL_ROLE,
 ): HTMLElement {
@@ -834,98 +783,72 @@ export function searchPanelElement(
     panel.replaceChildren(title)
     return panel
   }
-  const menu = view.filterMenu === null ? [] : [searchFilterMenuElement(host, view.filterMenu, placed.fontPx, anchors)]
-  // TRAP: redrawInPlace finds the table by its data-table-box mark; the fix footer (RW-12) stands under it.
-  const table = searchTableElement(host, view, placed.fontPx, placed.sizing ?? unmeasuredSizing(placed.fontPx))
+  const menu = view.filterMenu === null ? [] : [searchFilterMenuElement(host, view.filterMenu, placed.fontPx, anchors, placed.box.height)]
+  // Trap: redrawInPlace finds the table by its data-table-box mark; the fix footer (RW-12) stands under it.
+  const rows = placed.rows ?? rowsShownAtOpen(view.rows.length, placed.box.height, rowPxGuessOf(placed.fontPx))
+  const table = searchTableElement(host, view, placed.fontPx, placed.sizing ?? unmeasuredSizing(placed.fontPx), rows)
   const footer = fixFooterElements(host, view.fixFooter, { fontPx: placed.fontPx, anchors, role })
   panel.replaceChildren(title, ...aboveTableElements(host, view, placed.fontPx, anchors, role), ...menu, table, ...footer)
   return panel
 }
 
-// see SV-7
-// WHY: under the pressed heading cell, at least its width, pushed back inside the visible table box (JDG-1096 Q16).
-/** @purity non-pure */
-function placeFilterMenu(window: HTMLElement): void {
-  const menu = window.querySelector<HTMLElement>(`[${FILTER_MENU_ATTRIBUTE}]`)
-  const tableBox = tableBoxIn(window)
-  const column = menu?.getAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE) ?? null
-  const cell = column === null ? null : window.querySelector(`thead th[${COLUMN_ATTRIBUTE}="${column}"]`)
-  if (menu === null || tableBox === null || cell === null || typeof cell.getBoundingClientRect !== 'function') return
-  const frame = window.getBoundingClientRect()
-  const shown = tableBox.getBoundingClientRect()
-  const heading = cell.getBoundingClientRect()
-  menu.style.minWidth = `${heading.width}px`
-  menu.style.maxHeight = `${Math.max(0, shown.bottom - heading.bottom)}px`
-  const right = Math.min(heading.left + menu.getBoundingClientRect().width, shown.right)
-  const left = Math.max(shown.left, right - menu.getBoundingClientRect().width)
-  menu.style.left = `${left - frame.left}px`
-  menu.style.top = `${heading.bottom - frame.top}px`
-}
-
-// see SV-6
-/** @purity non-pure */
-export function pinFixedColumns(tableBox: Element): void {
-  let reached = 0
-  const lefts = [...tableBox.querySelectorAll('thead th')].map((cell) => {
-    const left = reached
-    reached += Number(cell.getAttribute('data-width'))
-    return cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) ? `${left}px` : null
-  })
-  for (const line of tableBox.querySelectorAll('tr')) {
-    lefts.forEach((left, at) => {
-      const cell = line.children[at] as HTMLElement | undefined
-      if (left !== null && cell !== undefined && cell.style.left !== left) cell.style.left = left
-    })
-  }
-}
-
-// see RW-12
-/** @purity semi-pure-b */
-function tableBoxIn(window: Element): Element | null {
+// Spec: RW-12
+/** @purity semi-pure-mutable */
+export function tableBoxIn(window: Element): Element | null {
   return window.querySelector(`[${TABLE_BOX_ATTRIBUTE}]`) ?? window.lastElementChild
 }
 
-// see SV-2
+// Spec: SV-7, IMPS-2061
+// Why: read off the drawn window before the redraw writes; the new table box opens scrolled to its start, so a cell
+// that scrolls with the rest stands where it stood plus how far the old box was scrolled.
+/** @purity semi-pure-mutable */
+export function filterMenuPlaceIn(window: Element | null, column: string): FilterMenuPlace | null {
+  const tableBox = window === null ? null : tableBoxIn(window)
+  const cell = window?.querySelector(`thead th[${COLUMN_ATTRIBUTE}="${column}"]`) ?? null
+  if (window === null || tableBox === null || cell === null || typeof cell.getBoundingClientRect !== 'function') return null
+  const frame = window.getBoundingClientRect()
+  const shown = tableBox.getBoundingClientRect()
+  const heading = cell.getBoundingClientRect()
+  const scrolled = cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE) ? 0 : ((tableBox as Partial<HTMLElement>).scrollLeft ?? 0)
+  return {
+    frameLeft: frame.left,
+    frameTop: frame.top,
+    shownLeft: shown.left,
+    shownRight: shown.right,
+    shownBottom: shown.bottom,
+    headingLeft: heading.left + scrolled,
+    headingBottom: heading.bottom,
+    headingWidth: heading.width,
+  }
+}
+
+// Spec: SV-2
 /** @purity non-pure */
 export function focusSearchWordIn(panel: HTMLElement): boolean {
   const field = panel.querySelector<HTMLInputElement>(`[${SEARCH_WORD_FIELD_ATTRIBUTE}]`)
   if (field === null) return false
-  field.focus()
+  // Why: no scroll into view: a scroll asks the host to lay the window out at once (IMPS-2061).
+  field.focus({ preventScroll: true })
   field.select()
   return true
 }
 
-// see RW-19, RW-10
-// WHY: under the heading row, which stays on top of the scrolled rows.
-/** @purity non-pure */
-function rowScrolledIntoView(window: Element | null, at: number): void {
-  const box = window === null ? null : (tableBoxIn(window) as HTMLElement | null)
-  const line = box?.querySelectorAll('tbody tr')[at]
-  if (box == null || line === undefined) return
-  const shown = box.getBoundingClientRect()
-  const row = line.getBoundingClientRect()
-  const top = shown.top + box.clientTop + (box.querySelector('thead')?.getBoundingClientRect().height ?? 0)
-  const bottom = shown.top + box.clientTop + box.clientHeight
-  if (row.top < top) box.scrollTop -= top - row.top
-  else if (row.bottom > bottom) box.scrollTop += row.bottom - bottom
-}
-
 type PanelDraw = (panel: TableWindowView | null | undefined, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>) => void
 
-// see RW-19
+// Spec: RW-19
 /** @purity non-pure */
-function drawnWithRowRevealed(layer: HTMLElement, draw: PanelDraw): PanelDraw {
+function drawnWithRowRevealed(draw: PanelDraw, reveal: (at: number) => void): PanelDraw {
   let revealedCount: number | null = null
-  return (panel, isChanged, anchorsOf) => {
+  return /** @purity non-pure */ (panel, isChanged, anchorsOf) => {
     draw(panel, isChanged, anchorsOf)
     const revealed = panel?.rowRevealed ?? null
     if (revealed === null || revealed.count === revealedCount || panel?.shown === 'minimized') return
     revealedCount = revealed.count
-    rowScrolledIntoView(layer.firstElementChild, revealed.at)
+    reveal(revealed.at)
   }
 }
 
-// see SV-9, SV-12, SV-13
+// Spec: SV-9, SV-12, SV-13
 /** @purity pure */
 function panelPlacedOf(panel: TableWindowView, window: WindowName): PlacedWindow {
   const ratio = { width: NOT_STORED_SEARCH_PANEL_SIZES['S-421'], height: NOT_STORED_SEARCH_PANEL_SIZES['S-422'] }
@@ -933,8 +856,8 @@ function panelPlacedOf(panel: TableWindowView, window: WindowName): PlacedWindow
   return { window, shown: panel.shown, place, box: searchPanelBoxOf(panel, ratio), range: panel.canvas }
 }
 
-// see SV-18
-/** @purity semi-pure-b */
+// Spec: SV-18
+/** @purity semi-pure-mutable */
 function shownRightOf(tableBox: Element): number {
   const shown = tableBox.getBoundingClientRect()
   const inner = tableBox as Partial<HTMLElement>
@@ -942,9 +865,9 @@ function shownRightOf(tableBox: Element): number {
   return Math.min(shown.right, shown.left + (inner.clientLeft ?? 0) + inner.clientWidth)
 }
 
-// see GR-28, SV-18, RW-9
-// WHY: on the heading row only, within S-465 of a column's right border; an entrance and GR-24 / GR-25 answer first.
-/** @purity semi-pure-b */
+// Spec: GR-28, SV-18, RW-9, IMPS-689
+// Why: on the heading row only, within S-465 of a column's right border; an entrance and GR-24 / GR-25 answer first.
+/** @purity semi-pure-mutable */
 function columnBorderAt(window: Element, placed: PlacedWindow, asked: PointAsked, widthFloor: number): NonNullable<ScreenPart['windowGrab']> | null {
   const head = window.querySelector('thead')
   const tableBox = tableBoxIn(window)
@@ -965,8 +888,8 @@ function columnBorderAt(window: Element, placed: PlacedWindow, asked: PointAsked
   return null
 }
 
-// see SV-7, IF-9
-/** @purity semi-pure-b */
+// Spec: SV-7, IF-9
+/** @purity semi-pure-mutable */
 function headingColumnOf(start: Element, window: Element): string | null {
   for (let node: Element | null = start; node !== null && node !== window; node = node.parentElement) {
     if (node.tagName === 'TH') return node.getAttribute(COLUMN_ATTRIBUTE)
@@ -974,9 +897,9 @@ function headingColumnOf(start: Element, window: Element): string | null {
   return null
 }
 
-// see IF-9, GR-24, GR-25, GR-28, SJ-1, SV-7, T-023d
-// WHY: the heading word of a column answers as that column's IC-122 (SV-7), below the border band.
-/** @purity semi-pure-b */
+// Spec: IF-9, GR-24, GR-25, GR-28, SJ-1, SV-7, T-023d
+// Why: the heading word of a column answers as that column's IC-122 (SV-7), below the border band.
+/** @purity semi-pure-mutable */
 function tableWindowPartAt(
   window: Element | null,
   placed: PlacedWindow | null,
@@ -996,73 +919,60 @@ function tableWindowPartAt(
   return { ...answer, searchJumpTarget: searchJumpFrom(first, window) }
 }
 
-// see SV-5, SV-10, SV-11, SV-18
+// Spec: SV-5, SV-10, SV-11, SV-18, IMPS-2062
+// Why: the same rows in the same order keep the drawn table (widths alone are written); other rows build it again.
 /** @purity non-pure */
 function redrawInPlace(
   host: Document,
   drawnPanel: HTMLElement,
   panel: DrawnTable,
   box: ScreenRect,
-  table: { readonly fontPx: number; readonly sizing: ColumnSizing; readonly isKept: boolean },
+  table: { readonly fontPx: number; readonly sizing: ColumnSizing; readonly isKept: boolean; readonly rows: TableRowsKeeper },
 ): void {
   drawnPanel.setAttribute('style', boxStyle(box) + windowStyle())
   const drawnTable = tableBoxIn(drawnPanel)
   if (drawnTable === null) return
   if (table.isKept) {
-    columnWidthsRewrittenInPlace(drawnTable, panel.columns.map((column) => columnWidthPx(column, table.sizing)), table.fontPx)
+    columnWidthsRewrittenInPlace(drawnTable, panel.columns.map((column) => columnWidthPx(column, table.sizing)))
+    table.rows.keepSizing(table.sizing)
     return
   }
-  const redrawn = searchTableElement(host, panel, table.fontPx, table.sizing)
+  const shown = table.rows.shownFor(panel, table.fontPx, box.height)
+  const redrawn = searchTableElement(host, panel, table.fontPx, table.sizing, shown)
   drawnTable.replaceWith(redrawn)
-  pinFixedColumns(redrawn)
+  table.rows.hold(redrawn, { table: panel, fontPx: table.fontPx, sizing: table.sizing, shown })
 }
 
-// see SV-18, SV-6, MC-8
-// WHY: a width moves no row; the fixed lefts move only when a fixed column stands right of a changed one.
+// Spec: SV-18, SV-6, MC-8, IMPS-2060
+// Why: a width moves no row; each pane takes the widths of its own columns, and the heading cells keep theirs.
 /** @purity non-pure */
-function columnWidthsRewrittenInPlace(tableBox: Element, widths: readonly number[], fontPx: number): void {
+function columnWidthsRewrittenInPlace(tableBox: Element, widths: readonly number[]): void {
   const headings = [...tableBox.querySelectorAll('thead th')]
   const changed = widths.flatMap((width, at) => (Number(headings[at]?.getAttribute('data-width')) === width ? [] : [at]))
-  const table = tableBox.querySelector('table')
-  if (changed.length === 0 || table === null || headings.length !== widths.length) return
-  const columns = tableBox.querySelectorAll('col')
-  for (const at of changed) {
-    columns[at]?.setAttribute('style', `width:${widths[at]}px;`)
-    headings[at]?.setAttribute('data-width', String(widths[at]))
+  if (changed.length === 0 || headings.length !== widths.length) return
+  for (const at of changed) headings[at]?.setAttribute('data-width', String(widths[at]))
+  const fixedCount = headings.filter((cell) => cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE)).length
+  for (const pane of tableBox.querySelectorAll<HTMLElement>(`[${TABLE_PANE_ATTRIBUTE}]`)) {
+    const name = pane.getAttribute(TABLE_PANE_ATTRIBUTE)
+    if (name === TABLE_PANES.heading || name === TABLE_PANES.rows) continue
+    const isFixed = name === TABLE_PANES.corner || name === TABLE_PANES.fixedRows
+    const own = isFixed ? widths.slice(0, fixedCount) : widths.slice(fixedCount)
+    const table = pane.querySelector<HTMLElement>('table')
+    pane.style.width = `${widthOf(own)}px`
+    if (table === null) continue
+    table.style.width = `${widthOf(own)}px`
+    const columns = table.querySelectorAll('col')
+    own.forEach(/** @purity non-pure */ (width, at) => columns[at]?.setAttribute('style', `width:${width}px;`))
   }
-  table.setAttribute('style', TABLE_STYLE + `width:${widths.reduce((sum, one) => sum + one, 0)}px;font-size:${fontPx}px;`)
-  const firstChanged = changed[0] ?? widths.length
-  if (headings.some((cell, at) => at > firstChanged && cell.hasAttribute(FIXED_COLUMN_ATTRIBUTE))) pinFixedColumns(tableBox)
 }
 
-// WHY: the heading's IC-122 and the drawn filter both name their column; wantsEntry tells them apart (SV-7).
-/** @purity semi-pure-b */
-function filterColumnAbove(start: Element | null, layer: Element, wantsEntry: boolean): string | null {
-  for (let node: Element | null = start; node !== null && node !== layer; node = node.parentElement) {
-    const column = node.getAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE)
-    const isEntry = node.getAttribute(ENTRY_ICON_ATTRIBUTE) === FILTER_ENTRY
-    if (column !== null && isEntry === wantsEntry) return column
-  }
-  return null
-}
-
-// see IF-9, SV-7, IC-122, IC-125, IC-126
-/** @purity semi-pure-b */
-function withPressedWindowFilter(answer: ScreenPart | null, first: Element | null, layer: Element): ScreenPart | null {
-  if (answer === null || first === null || !layer.contains(first)) return answer
-  const column = filterColumnAbove(first, layer, true)
-  const listed = withListedValues(answer, layer)
-  const inMenu = filterColumnAbove(first, layer, false) === null ? listed : { ...listed, isInFilterMenu: true }
-  return column === null ? inMenu : { ...inMenu, searchFilterColumn: column }
-}
-
-// see SV-7, IF-9
-/** @purity semi-pure-b */
-function filterChangeOf(control: HTMLInputElement | null, layer: Element, visibilityColumn: string): SearchFilterChange | null {
+// Spec: SV-7, IF-9
+/** @purity semi-pure-mutable */
+function filterChangeOf(control: HTMLInputElement | null, layer: Element, visibilityColumn: string, listedOf: () => ListedRows | null): SearchFilterChange | null {
   if (control === null || typeof control.getAttribute !== 'function') return null
   const pick = fixPickOf(control)
   if (pick !== null) return pick
-  const shown = shownChangeOf(control, layer, visibilityColumn)
+  const shown = shownChangeOf(control, layer, visibilityColumn, listedOf)
   if (shown !== null) return shown
   const column = filterColumnAbove(control.parentElement, layer, false)
   if (column === null) return null
@@ -1073,76 +983,66 @@ function filterChangeOf(control: HTMLInputElement | null, layer: Element, visibi
   return { kind: 'bound', column, bound, day: control.value === '' ? null : control.value }
 }
 
-// see RW-16, FM-1, FM-8
-/** @purity semi-pure-b */
-function fixPickOf(control: HTMLInputElement): SearchFilterChange | null {
-  const key = control.getAttribute(DELAY_FIX_KEY_ATTRIBUTE)
-  const fixPart = control.getAttribute(DELAY_FIX_PART_ATTRIBUTE)
-  if (key === null || (fixPart !== 'check' && fixPart !== 'choice' && fixPart !== 'date')) return null
-  const value = fixPart === 'check' ? (control.checked ? '\u2713' : '') : control.value
-  return { kind: 'fixPick', column: fixPart === 'check' ? FIX_CHECK_COLUMN : FIX_AFTER_COLUMN, key, part: fixPart, value }
-}
-
-// see FM-1, FM-8
-// TRAP: the host flipped the box before this listener, so a refused tick is put back; showPicker may be absent or throw.
-/** @purity non-pure */
-function isUnchosenTickRefused(control: HTMLInputElement | null, layer: Element): boolean {
-  if (control === null || typeof control.getAttribute !== 'function' || control.getAttribute(DELAY_FIX_PART_ATTRIBUTE) !== 'check') return false
-  const key = control.getAttribute(DELAY_FIX_KEY_ATTRIBUTE)
-  const list = [...layer.querySelectorAll<HTMLSelectElement>(`[${DELAY_FIX_KEY_ATTRIBUTE}]`)]
-    .find((one) => one.getAttribute(DELAY_FIX_KEY_ATTRIBUTE) === key && one.getAttribute(DELAY_FIX_PART_ATTRIBUTE) === 'choice')
-  if (list === undefined || isChoiceMade(list)) return false
-  control.checked = false
-  list.focus()
-  try {
-    ;(list as { showPicker?: () => void }).showPicker?.()
-  } catch {
-    return true
-  }
-  return true
-}
-
-/** @purity semi-pure-b */
-function isChoiceMade(list: HTMLSelectElement): boolean {
-  if (typeof list.value === 'string' && list.value !== '') return true
-  return [...list.querySelectorAll('option')].some((one) => one.getAttribute('selected') !== null && one.getAttribute('value') !== '')
-}
-
 /** @purity pure */
 function visibilityKeyFrom(written: string): VisibilityKey {
   return written === UNASSIGNED_ROW_KEY ? UNASSIGNED_ROW_KEY : Number(written)
 }
 
-// see SQ-10, DT-8, RQ-1, TV-2
-// WHY: the heading's box names every listed row, so a check leaves the rows not listed; its clear takes every row (SQ-10).
-/** @purity semi-pure-b */
-function shownChangeOf(control: HTMLInputElement, layer: Element, column: string): SearchFilterChange | null {
+// Spec: SQ-10, DT-8, RQ-1, TV-2, IMPS-2059
+// Why: the heading's box names every listed row, so a check leaves the rows not listed; its clear takes every row (SQ-10).
+// The listed rows come from the drawn table's rows, drawn or not; the boxes in the window are only the drawn ones.
+/** @purity semi-pure-mutable */
+function shownChangeOf(control: HTMLInputElement, layer: Element, column: string, listedOf: () => ListedRows | null): SearchFilterChange | null {
   const one = control.getAttribute(VISIBILITY_KEY_ATTRIBUTE)
   if (one !== null) return { kind: 'shown', column, keys: [visibilityKeyFrom(one)], isShown: control.checked }
   if (control.getAttribute(SHOWN_ALL_ATTRIBUTE) === null) return null
-  const listed = [...layer.querySelectorAll(`[${VISIBILITY_KEY_ATTRIBUTE}]`)].map((box) => visibilityKeyFrom(box.getAttribute(VISIBILITY_KEY_ATTRIBUTE) ?? ''))
-  const fixKeys = [...layer.querySelectorAll(`[${DELAY_FIX_PART_ATTRIBUTE}="check"]`)].map((box) => box.getAttribute(DELAY_FIX_KEY_ATTRIBUTE) ?? '')
+  const known = listedOf()
+  const listed = known?.keys ?? [...layer.querySelectorAll(`[${VISIBILITY_KEY_ATTRIBUTE}]`)].map((box) => visibilityKeyFrom(box.getAttribute(VISIBILITY_KEY_ATTRIBUTE) ?? ''))
+  const fixKeys = known?.fixKeys ?? [...layer.querySelectorAll(`[${DELAY_FIX_PART_ATTRIBUTE}="check"]`)].map((box) => box.getAttribute(DELAY_FIX_KEY_ATTRIBUTE) ?? '')
   return { kind: 'shown', column, keys: listed, isShown: control.checked, isHeading: true, fixKeys }
 }
 
-// WHY: input, the one event T-078 lets this layer hear; a check mark or a whole date is settled (IF-9, SV-7).
+interface ListedRows {
+  readonly keys: readonly VisibilityKey[]
+  readonly fixKeys: readonly string[]
+}
+
+// Spec: SQ-10, DT-8, RQ-1, FM-1, IMPS-2059
+// Why: the rows that would carry a Visibility box or a fix check if every row were drawn (fillBodyCell's choice).
+/** @purity pure */
+function listedRowsOf(table: DrawnTable): ListedRows {
+  const showAt = table.showAt ?? null
+  const hasCheck = table.columns.some((column) => column.column === FIX_CHECK_COLUMN)
+  const unfixed = showAt === null ? [] : table.rows.filter((row) => (row.fix ?? null) === null)
+  const keys = unfixed.flatMap((row) => visibilityKeyOfRow(row) ?? [])
+  const fixKeys = hasCheck ? table.rows.flatMap((row) => (row.fix === null || row.fix === undefined || row.fix.check === 'none' ? [] : [row.fix.key])) : []
+  return { keys, fixKeys }
+}
+
+// Why: input, the one event T-078 lets this layer hear; a check mark or a whole date is settled (IF-9, SV-7).
 /** @purity non-pure */
-export function filterChangeWatch(layer: HTMLElement, onChanged: () => void, visibilityColumn: string): { readonly read: () => readonly SearchFilterChange[] } {
+export function filterChangeWatch(
+  layer: HTMLElement,
+  onChanged: () => void,
+  visibilityColumn: string,
+  listedOf: () => ListedRows | null = () => null,
+): { readonly takeFilterChanges: () => readonly SearchFilterChange[] } {
   let changes: readonly SearchFilterChange[] = []
-  layer.addEventListener('input', (event: Event) => {
-    if (isUnchosenTickRefused(event.target as HTMLInputElement | null, layer)) return
-    const change = filterChangeOf(event.target as HTMLInputElement | null, layer, visibilityColumn)
+  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
+    const unchosen = unchosenListOfTick(event.target as HTMLInputElement | null, layer)
+    if (unchosen !== null) return refuseTick(event.target as HTMLInputElement, unchosen)
+    const change = filterChangeOf(event.target as HTMLInputElement | null, layer, visibilityColumn, listedOf)
     if (change === null) return
     changes = [...changes, change]
     onChanged()
   })
-  /** @purity semi-pure-b */
-  const read = (): readonly SearchFilterChange[] => {
+  /** @purity non-pure */
+  const takeFilterChanges = (): readonly SearchFilterChange[] => {
     const taken = changes
     changes = []
     return taken
   }
-  return { read }
+  return { takeFilterChanges }
 }
 
 const FOCUS_MARKS: readonly string[] = [
@@ -1156,59 +1056,11 @@ const FOCUS_MARKS: readonly string[] = [
   DELAY_FIX_PART_ATTRIBUTE,
 ]
 
-type FocusMark = readonly (readonly [string, string | null])[]
+const WINDOW_FOCUS = windowFocusOf(FOCUS_MARKS, SEARCH_WORD_FIELD_ATTRIBUTE)
 
-// see IN-4, SV-14
-/** @purity semi-pure-b */
-function focusMarkIn(host: Document, layer: Element): FocusMark | null {
-  const active = (host as Partial<Document>).activeElement ?? null
-  if (active === null || !isInside(layer, active)) return null
-  return FOCUS_MARKS.map((name) => [name, active.getAttribute(name)] as const)
-}
-
-// WHY: a redraw drops the focused control; focus goes back inside, so IN-4 still reads the panel (JDG-633).
+// Spec: SV-2, SV-5, IF-9
 /** @purity non-pure */
-function focusKeptIn(host: Document, layer: Element, mark: FocusMark | null): void {
-  if (mark === null || isInside(layer, (host as Partial<Document>).activeElement ?? null)) return
-  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
-  const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
-  const target = twin ?? layer.querySelector<HTMLElement>(`[${SEARCH_WORD_FIELD_ATTRIBUTE}]`)
-  target?.focus()
-}
-
-// see IN-4, SV-14
-/** @purity non-pure */
-function drawnKeepingFocus(host: Document, layer: Element, drawIt: () => void): void {
-  const mark = (layer.firstElementChild ?? null) === null ? null : focusMarkIn(host, layer)
-  drawIt()
-  focusKeptIn(host, layer, mark)
-}
-
-// see SV-7, IF-9
-/** @purity non-pure */
-function filterSearchKeeper(layer: HTMLElement): (menu: TableWindowView['filterMenu']) => void {
-  let held: { readonly column: string; readonly text: string } | null = null
-  layer.addEventListener('input', (event: Event) => {
-    const field = event.target as HTMLInputElement | null
-    if (field === null || typeof field.getAttribute !== 'function' || field.getAttribute(SEARCH_FILTER_SEARCH_ATTRIBUTE) === null) return
-    const column = layer.querySelector(`[${FILTER_MENU_ATTRIBUTE}]`)?.getAttribute(SEARCH_FILTER_COLUMN_ATTRIBUTE) ?? null
-    held = column === null ? null : { column, text: field.value }
-    narrowFilterList(layer, field.value)
-  })
-  return (menu) => {
-    if (menu === null || menu.kind !== 'values' || held?.column !== menu.column) {
-      held = null
-      return
-    }
-    const field = layer.querySelector<HTMLInputElement>(`[${SEARCH_FILTER_SEARCH_ATTRIBUTE}]`)
-    if (field !== null) field.value = held.text
-    narrowFilterList(layer, held.text)
-  }
-}
-
-// see SV-2, SV-5, IF-9
-/** @purity non-pure */
-export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly read: () => string | null } {
+export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { readonly takeTypedWord: () => string | null } {
   let typed: string | null = null
   let isComposing = false
   /** @purity non-pure */
@@ -1217,57 +1069,129 @@ export function typedWordWatch(layer: HTMLElement, onWordTyped: () => void): { r
     if (field === null || typeof field.getAttribute !== 'function' || field.getAttribute(SEARCH_WORD_FIELD_ATTRIBUTE) === null) return null
     return field
   }
-  // WHY: a letter still being converted is not yet a word; sending it redraws the field and drops the composition (DFC-3302).
-  layer.addEventListener('compositionstart', (event: Event) => {
+  // Why: a letter still being converted is not yet a word; sending it redraws the field and drops the composition (DFC-3302).
+  layer.addEventListener('compositionstart', /** @purity non-pure */ (event: Event) => {
     if (wordFieldOf(event) !== null) isComposing = true
   })
-  layer.addEventListener('compositionend', (event: Event) => {
+  layer.addEventListener('compositionend', /** @purity non-pure */ (event: Event) => {
     const field = wordFieldOf(event)
     if (field === null) return
     isComposing = false
     typed = field.value
     onWordTyped()
   })
-  layer.addEventListener('input', (event: Event) => {
+  layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
     const field = wordFieldOf(event)
     if (field === null) return
     if (isComposing || (event as { readonly isComposing?: unknown }).isComposing === true) return
     typed = field.value
     onWordTyped()
   })
-  /** @purity semi-pure-b */
-  const read = (): string | null => {
+  /** @purity non-pure */
+  const takeTypedWord = (): string | null => {
     const word = typed
     typed = null
     return word
   }
-  return { read }
+  return { takeTypedWord }
 }
 
-// see SV-7, SV-18
+// Spec: SV-7, SV-18
 /** @purity pure */
 export function tableKeyOf(table: DrawnTable, fontPx: number, filterMenu: unknown): string {
   return JSON.stringify([table.rows, table.columns.map((column) => ({ ...column, width: null })), fontPx, filterMenu])
 }
 
-// see SV-6, SV-7, SV-9
-// TRAP: the typed filter word goes back before the filter is placed; it narrows the list the placing measures.
+// Spec: SV-6, SV-7, SV-9, IMPS-2061
+// Trap: the typed filter word goes back before the filter is placed; it narrows the list the placing measures.
 /** @purity non-pure */
 function placeDrawnPanel(
   layer: HTMLElement,
   drawn: HTMLElement,
   panel: TableWindowView,
   keepFilterSearch: (menu: TableWindowView['filterMenu']) => void,
+  menuPlace: FilterMenuPlace | null,
 ): void {
   layer.replaceChildren(drawn)
-  const tableBox = tableBoxIn(drawn)
-  if (panel.shown !== 'minimized' && tableBox !== null) pinFixedColumns(tableBox)
   keepFilterSearch(panel.filterMenu)
-  placeFilterMenu(drawn)
+  filterMenuPlacedAfterDraw(drawn, panel.filterMenu, menuPlace, filterMenuPlaceIn)
 }
 
-// see SV-18, RW-9, S-425
-// WHY: measured on opening, on a step (IC-127) or a language change, never per frame (JDG-1810).
+interface HeldTable {
+  readonly table: DrawnTable
+  readonly fontPx: number
+  readonly sizing: ColumnSizing
+  readonly shown: RowsShown
+}
+
+type TableRowsKeeper = ReturnType<typeof tableRowsKeeper>
+
+// Spec: IMPS-2059, IMPS-2061
+/** @purity semi-pure-mutable */
+function tableRowsReadIn(drawnBox: HTMLElement): ReadonlyMap<number, number> {
+  const read = new Map<number, number>()
+  for (const line of drawnBox.querySelectorAll<HTMLElement>('tbody tr')) {
+    const at = Number(line.getAttribute(ROW_AT_ATTRIBUTE))
+    read.set(at, Math.max(read.get(at) ?? 0, Math.ceil(line.getBoundingClientRect().height)))
+  }
+  return read
+}
+
+// Spec: IMPS-2059, IMPS-2055, RW-19
+// Why: a scroll tells the shell, so the part under a still pointer is read again at the next paint.
+/** @purity non-pure */
+function tableRowsKeeper(host: Document, onRowsMoved: () => void) {
+  let rowPxFor = ''
+  let box: HTMLElement | null = null
+  let held: HeldTable | null = null
+  const lines = rowWindowOf({
+    /** @purity non-pure */
+    write: (shown, isKept) => {
+      if (box !== null && isKept) rowsPlaced(box, shown)
+      else if (box !== null && held !== null) rowsRewritten(host, box, held.table, held.sizing, shown)
+    },
+    keepsRows: true,
+    rowsReadIn: tableRowsReadIn,
+    /** @purity non-pure */
+    abovePxIn: (drawnBox) => drawnBox.querySelector(`[${TABLE_PANE_ATTRIBUTE}="${TABLE_PANES.heading}"]`)?.getBoundingClientRect().height ?? 0,
+    unreadViewPx: null,
+    onMoved: onRowsMoved,
+  })
+  return {
+    // Spec: IMPS-2059
+    // Why: a new box opens at its top; until the first read, the window's box stands for the view.
+    /** @purity non-pure */
+    shownFor(table: DrawnTable, fontPx: number, boxHeightPx: number): RowsShown {
+      const key = `${fontPx}|${table.fixTable ?? ''}`
+      const guessPx = key === rowPxFor ? null : rowPxGuessOf(fontPx)
+      rowPxFor = key
+      return lines.openShown(table.rows.length, boxHeightPx, guessPx)
+    },
+    /** @purity non-pure */
+    hold(drawnBox: HTMLElement, table: HeldTable): void {
+      box = drawnBox
+      held = table
+      lines.hold(drawnBox, table.table.rows.length, table.shown)
+    },
+    /** @purity non-pure */
+    keepSizing(sizing: ColumnSizing): void {
+      if (held !== null) held = { ...held, sizing }
+    },
+    reveal: lines.reveal,
+    /** @purity semi-pure-mutable */
+    listed: (): ListedRows | null => (held === null ? null : listedRowsOf(held.table)),
+    /** @purity non-pure */
+    forget(): void {
+      box = null
+      held = null
+      rowPxFor = ''
+      lines.forget()
+    },
+  }
+}
+
+// Spec: SV-18, RW-9, S-425
+// Why: measured on opening, on a step (IC-127) or a language change, never per frame (JDG-1810).
 /** @purity non-pure */
 function tableSizingKeeper(host: Document, layer: Element) {
   let measuredFor = ''
@@ -1284,7 +1208,7 @@ function tableSizingKeeper(host: Document, layer: Element) {
       floorDrawn = measuredWidthFloor(fontPx)
       return { floor: floorDrawn, measured: measured ?? new Map() }
     },
-    /** @purity semi-pure-b */
+    /** @purity semi-pure-mutable */
     floorDrawn: (): number => floorDrawn,
     /** @purity non-pure */
     forget(): void {
@@ -1293,60 +1217,79 @@ function tableSizingKeeper(host: Document, layer: Element) {
   }
 }
 
-// see FR-151, SV-5, SV-9, SV-16, SV-18, IF-9
-// TRAP: the table alone when nothing else moved; a rebuilt word field loses the caret and the typed word.
+interface PanelKeepers {
+  readonly rows: TableRowsKeeper
+  readonly filterLines: ReturnType<typeof filterLinesKeeper>
+  readonly keepFilterSearch: ReturnType<typeof filterSearchKeeper>
+  readonly anchors: Map<string, HTMLElement>
+  readonly role: string
+}
+
+// Spec: IMPS-2059, IMPS-2061
+// Why: the filter's place is read from the window still drawn, before any write (IMPS-2061).
 /** @purity non-pure */
-export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_PANEL_IDENTITY) {
+function drawnAnew(host: Document, layer: HTMLElement, panel: TableWindowView, placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing: ColumnSizing }, keepers: PanelKeepers): void {
+  const menuPlace = panel.filterMenu === null ? null : filterMenuPlaceIn(layer.firstElementChild as HTMLElement | null, panel.filterMenu.column)
+  const shown = keepers.rows.shownFor(panel, placed.fontPx, placed.box.height)
+  const drawn = searchPanelElement(host, panel, { ...placed, rows: shown }, keepers.anchors, keepers.role)
+  keepers.filterLines.hold(drawn, panel.filterMenu, placed.fontPx)
+  placeDrawnPanel(layer, drawn, panel, keepers.keepFilterSearch, menuPlace)
+  const tableBox = panel.shown === 'minimized' ? null : drawn.querySelector<HTMLElement>(`[${TABLE_BOX_ATTRIBUTE}]`)
+  if (tableBox === null) keepers.rows.forget()
+  else keepers.rows.hold(tableBox, { table: panel, fontPx: placed.fontPx, sizing: placed.sizing, shown })
+}
+
+// Spec: FR-151, SV-5, SV-9, SV-16, SV-18, IF-9
+// Trap: the table alone when nothing else moved; a rebuilt word field loses the caret and the typed word.
+/** @purity non-pure */
+export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_PANEL_IDENTITY, onRowsMoved: () => void = () => undefined) {
   let frameDrawn = ''
   let tableDrawn = ''
   let placed: PlacedWindow | null = null
+  const rows = tableRowsKeeper(host, onRowsMoved)
+  const filterLines = filterLinesKeeper(host)
   const typedWord = typedWordWatch(layer, onWordTyped)
-  const filterChanges = filterChangeWatch(layer, onWordTyped, identity.visibilityColumn)
-  const keepFilterSearch = filterSearchKeeper(layer)
+  const filterChanges = filterChangeWatch(layer, onWordTyped, identity.visibilityColumn, () => rows.listed())
+  const keepFilterSearch = filterSearchKeeper(layer, filterLines.narrow)
+  const textEntry = WINDOW_FOCUS.textEntryKeeper(host, layer)
   const sizes = tableSizingKeeper(host, layer)
 
   /** @purity non-pure */
-  const draw: PanelDraw = (panel, isChanged, anchorsOf) => {
-    if (isChanged) drawnKeepingFocus(host, layer, () => drawPanel(panel, anchorsOf))
-  }
+  const draw: PanelDraw = (panel, isChanged, anchorsOf) => void (isChanged && WINDOW_FOCUS.drawnKeepingFocus(host, layer, () => drawPanel(panel, anchorsOf)))
 
   /** @purity non-pure */
   function drawPanel(panel: TableWindowView | null | undefined, anchorsOf: () => Map<string, HTMLElement>): void {
     placed = panel === null || panel === undefined ? null : panelPlacedOf(panel, identity.window)
     if (panel === null || panel === undefined || placed === null) {
       frameDrawn = ''
-      sizes.forget()
+      for (const keeper of [sizes, rows, filterLines]) keeper.forget()
       layer.replaceChildren()
       return
     }
     const fontPx = searchPanelFontPxOf(panel.textSizeStep, NOT_STORED_SEARCH_PANEL_FONT_SIZES)
     const sizing = sizes.sizingOf(panel, fontPx)
-    // WHY: not the word: only typing changes it, and the typed field already holds it.
+    // Why: not the word: only typing changes it, and the typed field already holds it.
     const frameKey = JSON.stringify({ ...panel, rows: [], columns: [], at: null, size: null, canvas: null, word: null, rowRevealed: null })
     const tableKey = tableKeyOf(panel, fontPx, [...sizing.measured])
     const drawnPanel = layer.firstElementChild as HTMLElement | null
     const isTableKept = tableKey === tableDrawn
     tableDrawn = tableKey
     if (frameKey === frameDrawn && panel.shown !== 'minimized' && drawnPanel !== null) {
-      redrawInPlace(host, drawnPanel, panel, placed.box, { fontPx, sizing, isKept: isTableKept })
+      redrawInPlace(host, drawnPanel, panel, placed.box, { fontPx, sizing, isKept: isTableKept, rows })
       return
     }
     frameDrawn = frameKey
-    const drawn = searchPanelElement(host, panel, { box: placed.box, fontPx, sizing }, anchorsOf(), identity.role)
-    placeDrawnPanel(layer, drawn, panel, keepFilterSearch)
+    drawnAnew(host, layer, panel, { box: placed.box, fontPx, sizing }, { rows, filterLines, keepFilterSearch, anchors: anchorsOf(), role: identity.role })
   }
 
   return {
-    draw: drawnWithRowRevealed(layer, draw),
-    readWord: typedWord.read,
-    readFilterChanges: filterChanges.read,
+    draw: drawnWithRowRevealed(draw, rows.reveal),
+    takeWord: typedWord.takeTypedWord,
+    takeFilterChanges: filterChanges.takeFilterChanges,
     answerAt: (asked: PointAsked): ScreenPart | null =>
-      withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer),
+      withPressedWindowFilter(tableWindowPartAt(layer.firstElementChild, placed, asked, identity.role, sizes.floorDrawn()), asked.first, layer, filterLines.listed),
     focusWord: (): boolean => focusSearchWordIn(layer),
+    noteTextEntryFocus: textEntry.noteTextEntryFocus,
+    takeBackTextEntry: textEntry.takeBackTextEntry,
   }
-}
-
-/** @purity semi-pure-b */
-function isInside(layer: Element, node: Element | null): boolean {
-  return node !== null && layer.contains(node)
 }

@@ -1,6 +1,6 @@
-// Contract test: FR-151 tables T-330, T-331 and T-333 against the Search Panel view and its drawing.
+// Contract test: FR-151 tables T-330, T-331 and T-333 against the Search Window view and its drawing.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ import {
   nextSearchPanelTextSizeStep,
   searchPanelFromSession,
 } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   focusSearchWordIn,
@@ -47,44 +47,44 @@ function rowOf(table: string, id: string): SpecRow {
 const cellOf = (table: string, id: string, heading: string): string => unbroken(rowOf(table, id).by[heading] ?? '')
 
 const SV_1_ORDER =
-  '左から、面の名（`FR-038` の辞書）・タスクの表の入口 `IC-118`・コメントボックスの表の入口 `IC-119`・列のフィルタと並べ替えを戻す入口 `IC-153`・スケジュールフィルタの入口 `IC-143`（表 T-353 —— タスクの表を出しているときだけ置き、スケジュールフィルタを掛けているあいだは 表 T-237 の `EN-8` で描く（表 T-353 の `TV-12`））。'
+  '`GRS` は、検索ウィンドウのタイトルバーに、左から、面の名（`FR-038` の辞書）・タスクの表の入口 `IC-118`・コメントボックスの表の入口 `IC-119`・列のフィルターと並べ替えを戻す入口 `IC-153`・日程抽出の入口 `IC-143`（表 T-353 —— `IC-143` の色は 表 T-353 の `TV-12`）を置くこと。'
 const SV_1_RIGHT =
-  '右端に、左から `IC-127`（字の大きさ）・`IC-129`（最小化）・`IC-130`（最大化 —— 最大化しているあいだは同じ場所に `IC-131`）・`IC-52`（閉じる）。'
-const SV_1_TITLE_FONT = 'タイトルバーの面の名の字は `SV-16` の段に従う —— 入口の図形は段に従わない。'
-const SV_1_GRAB = 'タイトルバーは掴んで動かす帯である（表 T-023d の `GR-24`）'
-const SV_2_FIELD = 'タイトルバーの下に 1 行。'
-const SV_2_REFOCUS = '`SK-24` か `IC-117` を押したとき、パネルが出ていれば、パネルを前に出し（`FR-036` の 表 T-335 の `WB-11`）、焦点をここへ戻し、打ってある語をすべて選ぶこと（MUST）'
-const SV_3_ONE = '表は一度に 1 つだけ出す。'
-const SV_3_DEFAULT = '既定はタスクの表。'
-const SV_3_CHOSEN = '出している表の入口は 表 T-237 の `EN-6`（排他の選択のうち選ばれているもの）で示す'
-const SV_6_FIXED = '横は、タスクの表は `SQ-1` まで（表 T-331 の並びで 表示・ステータス・進捗・タスク種別・タスク の 5 列）、コメントボックスの表は `SQ-7` までを左に固定し'
+  '`GRS` は、タイトルバーの右端に、左から `IC-127`（字の大きさ）・`IC-129`（最小化）・`IC-130`（最大化）・`IC-52`（閉じる）を置くこと。'
+const SV_1_TITLE_FONT = '`GRS` は、タイトルバーの面の名の字を `SV-16` の段に従わせること。'
+const SV_1_GRAB = '`GRS` は、タイトルバーを、掴んで動かす帯（表 T-023d の `GR-24`）とすること。'
+const SV_2_FIELD = '`GRS` は、入力欄をタイトルバーの下に 1 行で置くこと。'
+const SV_2_REFOCUS = '検索ウィンドウが出ている間、 `SK-24` か `IC-117` を押したとき、`GRS` は、焦点を入力欄へ戻すこと。'
+const SV_3_ONE = '`GRS` は、検索ウィンドウに表を一度に 1 つだけ出すこと。'
+const SV_3_DEFAULT = '`GRS` は、既定でタスクの表を出すこと。'
+const SV_3_CHOSEN = '`GRS` は、出している表の入口を 表 T-237 の `EN-6`（排他の選択のうち選んでいるもの）で示すこと。'
+const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・完了率・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
 const SV_9_SIZE =
-  '幅は `Schedule Canvas`（`U-32`）の幅に `_assets/tbl-settings.md` の 表 T-206 の `S-421` を、高さはその高さに `S-422` を掛けた大きさ。'
-const SV_9_CORNER = '左下の角を `Schedule Canvas` の左下に合わせる。'
-const SV_12_ONLY_TITLE = '`FR-036` の 表 T-335 の `WB-2`・`WB-5`（入口は `IC-129`）'
+  '`GRS` は、検索ウィンドウの既定の幅を、`Schedule Canvas`（`U-32`）の幅に `_assets/tbl-settings.md` の 表 T-206 の `S-421` を掛けた幅にすること。'
+const SV_9_CORNER = '`GRS` は、検索ウィンドウの左下の角を `Schedule Canvas` の左下に合わせること。'
+const SV_12_ONLY_TITLE = '`GRS` は、検索ウィンドウの最小化を `FR-036` の 表 T-335 の `WB-2`・`WB-5` に従わせること（入口は `IC-129`）。'
 const SV_12_BOTTOM = 'タイトルバーを中身の幅に縮め、最小化する前の箱の下の縁に、右の端をそろえて置く（元の箱の右下の角）'
-const SV_13_FILL = '範囲は `Schedule Canvas` いっぱい。'
+const SV_13_FILL = '`GRS` は、検索ウィンドウを最大化する範囲を `Schedule Canvas` いっぱいにすること。'
 const SV_13_LABEL = '最大化の入口は、`WB-3` のあいだだけ `IC-131` に替えて同じ場所に描く（`IC-67`・`IC-68` と同じ組み）'
-const SV_16_PX = '表・入力欄・タイトルバーの面の名の字は、`S-429` が選ぶ `_assets/tbl-settings.md` の 表 T-333 の段の px。'
+const SV_16_PX = '`GRS` は、表・入力欄・タイトルバーの面の名の字を、`S-429` が選ぶ `_assets/tbl-settings.md` の 表 T-333 の段の px で描くこと。'
 const SV_16_CYCLE =
-  '`IC-127` を押すたびに表 T-333 の並びの次の段へ移り、末尾の段の次は先頭の段へ戻る（`IC-99` と同じ巡り方）。'
-const SV_16_RULE = '罫線は表 T-257 の `RR-5` と同じく、すべての欄のあいだに画面の 1px で引く。'
-const SV_17_ELLIPSIS = 'セルの字は折り返さず、入らない分を省略記号で切る。'
+  ' `IC-127` を押したとき、`GRS` は、字の段を 表 T-333 の並びの次の段へ移すこと。'
+const SV_16_RULE = '`GRS` は、罫線を、表 T-257 の `RR-5` と同じく、すべての欄のあいだに画面の 1px で引くこと。'
+const SV_17_ELLIPSIS = '`GRS` は、セルの字を折り返さずに、入らない分を省略記号で切ること。'
 const IC_127_CYCLE = '押すたびに `tbl-settings.md` の 表 T-333 の並びの次の段へ移り、末尾の次は先頭へ戻る'
 const T_333_ORDER = '⭐ 段の並びは本表の上からの順であり、`IC-127` はこの順に巡る。'
 const S_442_DEFAULT = '出していない'
 
-const SETTINGS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
+const SETTINGS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
 
 type Words = Record<DisplayLanguage, string>
 const WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as {
   readonly surfaces: readonly { readonly name: string; readonly heading: Words }[]
-  readonly icons: readonly { readonly rowId: string; readonly label: Words }[]
-  readonly searchColumns: readonly { readonly rowId: string; readonly text: Words }[]
+  readonly icons: readonly { readonly specTableRowId: string; readonly label: Words }[]
+  readonly searchColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
-  readonly planActualStates: readonly { readonly rowId: string; readonly text: Words }[]
+  readonly planActualStates: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 
 function found<T>(value: T | undefined, what: string): T {
@@ -93,42 +93,42 @@ function found<T>(value: T | undefined, what: string): T {
 }
 
 const panelNameOf = (language: DisplayLanguage): string =>
-  found(WORDS.surfaces.find((one) => one.name === 'Search Panel'), 'Search Panel heading').heading[language]
+  found(WORDS.surfaces.find((one) => one.name === 'Search Window'), 'Search Window heading').heading[language]
 const iconLabelOf = (icon: string, language: DisplayLanguage): string =>
-  found(WORDS.icons.find((one) => one.rowId === icon), `label for ${icon}`).label[language]
+  found(WORDS.icons.find((one) => one.specTableRowId === icon), `label for ${icon}`).label[language]
 const columnWordOf = (column: string, language: DisplayLanguage): string =>
-  found(WORDS.searchColumns.find((one) => one.rowId === column), `heading for ${column}`).text[language]
+  found(WORDS.searchColumns.find((one) => one.specTableRowId === column), `heading for ${column}`).text[language]
 const panelWordOf = (part: string, language: DisplayLanguage): string =>
   found(WORDS.searchPanel.find((one) => one.part === part), `search panel word ${part}`).text[language]
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
-// see T-331
+// Spec: T-331
 const TASK_COLUMNS = specTable('T-331').rows.filter((row) => row.by['表'] === 'タスク').map((row) => row.id)
 const COMMENT_COLUMNS = specTable('T-331')
   .rows.filter((row) => row.by['表'] === 'コメントボックス')
   .map((row) => row.id)
 
-// see T-333
+// Spec: T-333
 const T_333 = specTable('T-333').rows.map((row) => ({ id: row.id, px: Number(bare(row.by['値'] ?? '')) }))
 const T_333_SIZES: Readonly<Record<string, number>> = Object.fromEntries(T_333.map((row) => [row.id, row.px]))
 
-// see T-206, T-333
+// Spec: T-206, T-333
 const S_429_ROW = bare(rowOf('T-206', 'S-429').by['既定'] ?? '')
 const S_429_STEP = T_333.findIndex((row) => row.id === S_429_ROW)
 
-// see T-206
+// Spec: T-206
 const ratioOf = (id: string): number => Number.parseFloat(rowOf('T-206', id).by['既定'] ?? '')
 const DEFAULT_RATIO = { width: ratioOf('S-421'), height: ratioOf('S-422') }
 
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
-const TOP = 'task-group-top'
-const INNER = 'task-group-inner'
+const TOP = '00000000-0000-4000-8000-0000000000a1'
+const INNER = '00000000-0000-4000-8000-0000000000a2'
 const TOP_NAME = 'Program'
 const INNER_NAME = 'Steering'
 const NAMED_UID = 101
@@ -138,48 +138,49 @@ const FIRST_ASSIGNEE = 'Aki Yamashita'
 const SECOND_ASSIGNEE = 'Naoko Ito'
 const COMMENT_LINES = ['first line', 'second line'] as const
 
-const task = (uid: number, name: string, start: string, finish: string): Loose => ({
-  ...firstOf('tasks'),
+const {
+  parentTaskUid: _parentTaskUid,
+  actualStart: _actualStart,
+  stop: _stop,
+  actualFinish: _actualFinish,
+  resume: _resume,
+  resumeValid: _resumeValid,
+  percentComplete: _percentComplete,
+  predecessorLinks: _predecessorLinks,
+  ...TEMPLATE_TASK
+} = firstOf('tasks')
+
+const task = (uid: number, name: string, start: string, finish: string, taskGroupId: string): Loose => ({
+  ...TEMPLATE_TASK,
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid,
   name,
   start,
   finish,
   milestone: false,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  dependencies: [],
+  grs: { ...(TEMPLATE_TASK['grs'] as Loose), taskGroupId },
 })
 
+const { showMode: _showMode, representativeTaskUid: _representative, ...TEMPLATE_GROUP } = firstOf('taskGroups')
 const row = (id: string, parentId: string | null, label: string): Loose => ({
-  ...firstOf('taskGroups'),
+  ...TEMPLATE_GROUP,
   id,
-  parentId,
-  order: 0,
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId, showMode: 'shown' }),
+  siblingIndex: 0,
   name: label,
-  derivedFromTaskUid: null,
-  treeState: 'expanded',
 })
 
-// WHY: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make these tasks
+// Why: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make these tasks
 // late, so the fixture has no status date and SQ-5 writes a T-019a state (the CR-760 file holds the late ones).
+const { statusDate: _statusDate, ...PROJECT } = TEMPLATE.scheduleData['project'] as Loose
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
-  project: { ...(TEMPLATE.schedule['project'] as Loose), statusDate: null },
+  ...TEMPLATE.scheduleData,
+  project: PROJECT,
   tasks: [
-    task(NAMED_UID, NAMED, '2026-01-01T00:00:00', '2026-01-09T00:00:00'),
-    task(NAMELESS_UID, '', '2026-02-01T00:00:00', '2026-02-03T00:00:00'),
+    task(NAMED_UID, NAMED, '2026-01-01T00:00:00', '2026-01-09T00:00:00', INNER),
+    task(NAMELESS_UID, '', '2026-02-01T00:00:00', '2026-02-03T00:00:00', TOP),
   ],
   taskGroups: [row(TOP, null, TOP_NAME), row(INNER, TOP, INNER_NAME)],
-  taskGroupMembers: [
-    { taskUid: NAMED_UID, taskGroupId: INNER },
-    { taskUid: NAMELESS_UID, taskGroupId: TOP },
-  ],
   resources: [
     { ...firstOf('resources'), uid: 301, name: FIRST_ASSIGNEE },
     { ...firstOf('resources'), uid: 302, name: SECOND_ASSIGNEE },
@@ -190,24 +191,20 @@ const SCHEDULE = {
   ],
   commentBoxes: [
     {
-      id: 'c-1',
-      leaderShapeKind: null,
+      id: '00000000-0000-4000-8000-0000000000c1',
       text: COMMENT_LINES.join('\n'),
-      anchorDate: '2026-05-02T00:00:00',
-      anchorTaskGroupId: INNER,
-      bodyOffsetPx: null,
-      strokeColor: null,
-      strokeWidthPx: null,
-      fillColor: null,
-      fillTransparencyPercent: null,
-      textColor: null,
+      style: {
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, widthPx: 1 },
+        font: { color: { type: 'theme' }, sizePx: 10 },
+      },
+      leaderTarget: { type: 'freePoint', dateTime: '2026-05-02T00:00:00', taskGroupId: INNER, taskGroupTopOffsetPercent: 50 },
+      bodyOffsetPx: { dx: 0, dy: 0 },
     },
   ],
-  taskVisuals: [],
   highlightBoxes: [],
-  taskOrigins: [],
   baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -222,7 +219,7 @@ function sessionIn(language: DisplayLanguage, ...events: readonly string[]): Scr
   } as unknown as ScreenSession
 }
 
-const EMPTY_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const EMPTY_VIEW: TableView = NO_ROW_CHECKED
 
 function viewOf(session: ScreenSession, panel: Partial<SearchPanelSession> = {}): SearchPanelView {
   const view = searchPanelFromSession(session, { ...emptySearchPanelSession, ...panel }, EMPTY_VIEW, SCHEDULE, CANVAS)
@@ -230,7 +227,7 @@ function viewOf(session: ScreenSession, panel: Partial<SearchPanelSession> = {})
   return view
 }
 
-// WHY: the seam names no member for the entries, so every object with an icon is collected.
+// Why: the seam names no member for the entries, so every object with an icon is collected.
 function entriesOf(value: unknown): readonly { readonly icon: string; readonly [key: string]: unknown }[] {
   if (value === null || typeof value !== 'object') return []
   const own =
@@ -268,6 +265,17 @@ const byTag = (root: FakeElement, tag: string): FakeElement[] =>
 
 const textOf = (node: FakeElement): string => node.textContent.trim()
 
+// Why: CR-892 (IMPS-2060) draws each body row as one line in the fixed-column pane and one in the rest; a row's cells
+// are its lines with the same data-row-at, in the panes' order, which is the order of the columns.
+const bodyRowsOf = (root: FakeElement): readonly (readonly FakeElement[])[] => {
+  const rows = new Map<string, FakeElement[]>()
+  for (const line of byTag(root, 'TR').filter((one) => one.getAttribute('data-row-at') !== null)) {
+    const at = line.getAttribute('data-row-at') ?? ''
+    rows.set(at, [...(rows.get(at) ?? []), ...byTag(line, 'TD')])
+  }
+  return [...rows.values()]
+}
+
 const namesOf = (node: FakeElement): readonly string[] => [textOf(node), ...node.attributes.values()]
 
 function nodesInOrder(root: FakeElement): readonly FakeNode[] {
@@ -279,7 +287,7 @@ function nodesInOrder(root: FakeElement): readonly FakeNode[] {
   return out
 }
 
-// WHY: a browser gives a field its own font size unless told to inherit, so a field
+// Why: a browser gives a field its own font size unless told to inherit, so a field
 // that declares none does not take its parent's.
 function fontSizeOf(node: FakeElement): string {
   const style = styleMap(node)
@@ -291,7 +299,7 @@ function fontSizeOf(node: FakeElement): string {
 }
 
 function titleRowOf(panel: FakeElement): FakeElement {
-  // WHY: the nearest element holding both ends of the SV-1 row is the row itself.
+  // Why: the nearest element holding both ends of the SV-1 row is the row itself.
   const first = found(
     selfAndDescendants(panel).find((one) => one.getAttribute('data-icon') === 'IC-118'),
     'drawn IC-118',
@@ -328,7 +336,7 @@ describe('FR-151 tables T-330 / T-331 / T-333 -- the clauses these cases are dri
     expect(cellOf('T-335', 'WB-2', '置き場と大きさ')).toContain(SV_12_BOTTOM)
     expect(say('SV-13')).toContain(SV_13_FILL)
     expect(cellOf('T-335', 'WB-4', '描くもの')).toContain(SV_13_LABEL)
-    for (const clause of [SV_16_PX, SV_16_CYCLE, SV_16_RULE]) expect(say('SV-16')).toContain(clause)
+    for (const clause of [SV_16_PX, SV_16_CYCLE, '字の段が末尾の段の間、 `IC-127` を押したとき、`GRS` は、字の段を先頭の段へ戻すこと（`IC-99` と同じ巡り方）。', SV_16_RULE]) expect(say('SV-16')).toContain(clause)
     expect(say('SV-17')).toContain(SV_17_ELLIPSIS)
   })
 
@@ -431,6 +439,7 @@ describe(`T-330 SV-9 -- ${SV_9_SIZE} ${SV_9_CORNER}`, () => {
 })
 
 describe(`T-330 SV-1 -- ${SV_1_ORDER}`, () => {
+  // Spec: IMPS-1857
   it.each(LANGUAGES)('%s: the name, then IC-118, IC-119, IC-153 and IC-143, then IC-127, IC-129, IC-130 and IC-52', (language) => {
     const { panel } = drawn(viewOf(sessionIn(language)))
     const title = titleRowOf(panel)
@@ -511,9 +520,10 @@ describe(`T-330 SV-2 -- ${SV_2_REFOCUS}`, () => {
 })
 
 describe(`T-330 SV-3 -- ${SV_3_ONE} / table T-331 -- the column headings`, () => {
+  // Spec: IMPS-1858, IMPS-1870
   it.each(LANGUAGES)('%s: the tasks table shows SQ-1..SQ-6 in order, headed by the dictionary words', (language) => {
     const { panel } = drawn(viewOf(sessionIn(language)))
-    // WHY: SQ-10's heading cell is its box and IC-122; at the S-496 width SV-18 cuts the word first, so it rides as the title.
+    // Why: SQ-10's heading cell is its box and IC-122; at the S-496 width SV-18 cuts the word first, so it rides as the title.
     const cells = byTag(panel, 'TH')
     expect(cells.map(textOf)).toEqual(TASK_COLUMNS.map((column) => (column === 'SQ-10' ? '' : columnWordOf(column, language))))
     const show = cells[TASK_COLUMNS.indexOf('SQ-10')]
@@ -530,14 +540,14 @@ describe(`T-330 SV-3 -- ${SV_3_ONE} / table T-331 -- the column headings`, () =>
 describe('table T-331 -- the way each column writes its value (書き方)', () => {
   const taskCells = (language: DisplayLanguage, uid: number): readonly string[] => {
     const { panel } = drawn(viewOf(sessionIn(language)))
-    const rows = byTag(panel, 'TR').filter((one) => byTag(one, 'TD').length > 0)
+    const rows = bodyRowsOf(panel)
     const want = uid === NAMED_UID ? NAMED : panelWordOf('noName', language)
     const nameAt = TASK_COLUMNS.indexOf('SQ-1')
     const hit = found(
-      rows.find((one) => textOf(byTag(one, 'TD')[nameAt] as FakeElement) === want),
+      rows.find((one) => textOf(one[nameAt] as FakeElement) === want),
       `a drawn row for task ${uid}`,
     )
-    const cells = byTag(hit, 'TD').map(textOf)
+    const cells = hit.map(textOf)
     return ['SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-5', 'SQ-6'].map((column) => cells[TASK_COLUMNS.indexOf(column)] ?? '')
   }
 
@@ -570,20 +580,29 @@ describe('table T-331 -- the way each column writes its value (書き方)', () =
 
   it('SQ-7 turns each line break into one space; SQ-8 is the task group name; SQ-9 the date with its year', () => {
     const { panel } = drawn(viewOf(sessionIn('ja'), { table: 'commentBoxes' }))
-    const rows = byTag(panel, 'TR').filter((one) => byTag(one, 'TD').length > 0)
+    const rows = bodyRowsOf(panel)
     expect(rows).toHaveLength(1)
-    expect(byTag(rows[0] as FakeElement, 'TD').map(textOf)).toEqual([COMMENT_LINES.join(' '), INNER_NAME, '2026/05/02'])
+    expect((rows[0] ?? []).map(textOf)).toEqual([COMMENT_LINES.join(' '), INNER_NAME, '2026/05/02'])
   })
 })
 
 describe(`T-330 SV-6 -- ${SV_6_FIXED}`, () => {
+  // Spec: IMPS-2060
+  // Why: a cell is held at the left by its fixed-column pane (sticky at left 0); no cell is sticky itself.
   const stuckLeft = (cell: FakeElement): boolean => {
-    const style = styleMap(cell)
-    return style.get('position') === 'sticky' && (style.get('left') ?? '') !== ''
+    expect(styleMap(cell).get('position') ?? '', textOf(cell)).not.toBe('sticky')
+    for (let at: FakeElement | null = cell.parentNode; at !== null; at = at.parentNode) {
+      const pane = at.getAttribute('data-table-pane')
+      if (pane === null) continue
+      const style = styleMap(at)
+      if (pane !== 'corner' && pane !== 'fixedRows') return false
+      return style.get('position') === 'sticky' && /^0(px)?$/.test(style.get('left') ?? '')
+    }
+    return false
   }
 
   const stuckInEveryTaskGroup = (panel: FakeElement): readonly (readonly boolean[])[] =>
-    byTag(panel, 'TR').map((line) => [...byTag(line, 'TH'), ...byTag(line, 'TD')].map(stuckLeft))
+    [byTag(panel, 'TH'), ...bodyRowsOf(panel)].map((line) => line.map(stuckLeft))
 
   it('the tasks table holds the columns up to SQ-1 (SQ-5, SQ-11, SQ-1) at the left, and no other column, in every row', () => {
     const { panel } = drawn(viewOf(sessionIn('ja')))

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { exportSvg, type ExportScene } from '../../src/adapter/image-exporter/image-exporter'
 import { taskGroupPanelFromSchedule } from '../../src/adapter/screen-renderer/task-group-panel'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   TaskGroupTitle,
   TaskGroupPanel,
@@ -19,11 +20,13 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
-import type {
-  ScreenRect,
-  ScreenRegions,
+import {
+  drawnSettingsOf,
+  rulerHeightPxOf,
+  type ScreenRect,
+  type ScreenRegions,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { specTable } from './spec-table'
 import { taskGroupNameFont, taskGroupNameFontPx } from '../fixtures/task-group-name-font'
@@ -57,36 +60,40 @@ const settingOf = (table: string, id: string): number =>
 const S_140 = settingOf('T-206', 'S-140')
 const S_138 = settingOf('T-206', 'S-138')
 const S_218 = settingOf('T-206', 'S-218')
-const THEME_HUE = settingOf('T-216', 'S-73')
+const S_652 = settingOf('T-206', 'S-652')
+// Why: S-73 holds the name of the theme hue (table T-202); the readings carry the angle GRS gives that name.
+const THEME_HUE_NAME = (rowOf('T-202', 'S-73').by[DEFAULT_COLUMN] ?? '').replace(/[`']/g, '')
+const THEME_HUE = themeHueDegreesOf({ themeHue: THEME_HUE_NAME as NonNullable<DocumentSettings['themeHue']> })
 
 
 const settingsOf = (part: Record<string, unknown>): DocumentSettings =>
   ({ ...SETTINGS_DEFAULTS, ...part }) as unknown as DocumentSettings
 
 const PANEL = settingsOf({
-  displayScale: DEFAULT_DISPLAY_SCALE,
-  taskGroupPanelWidthPx: 400, // see S-79
-  pinnedTaskGroupIds: [], // see S-126
+  displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+  taskGroupPanelWidthPx: 400, // Spec: S-79
+  pinnedTaskGroupIds: [], // Spec: S-126
 })
 
-// WHY: S-30, S-36, S-37, S-38 and S-125 are constants now; a document cannot carry them.
+// Why: S-30, S-36, S-37, S-38 and S-125 are constants now; a document cannot carry them.
 const keyOf = (settings: DocumentSettings, key: string): number =>
   (Object.hasOwn(SETTINGS_CONSTANTS, key) ? SETTINGS_CONSTANTS : settings)[key as never] as number
 
-// see FR-039, T-252
+// Spec: FR-039, T-252
 const drawnPanelOf = (settings: DocumentSettings): number =>
   Math.max(
-    keyOf(settings, 'taskGroupPanelWidthPx') * DEFAULT_DISPLAY_RATIO,
+    keyOf(settings, 'taskGroupPanelWidthPx') * DEFAULT_DISPLAY_SCALE,
     keyOf(settings, 'taskGroupTitleIndent') * DEFAULT_DISPLAY_RATIO * keyOf(settings, 'maxGroupDepth') +
       S_138 * S_235 +
       26 * S_235 * 4,
   )
 
-// see FR-093, FR-039
-const drawnPerCharacterOf = (settings: DocumentSettings, depth: number): number =>
-  taskGroupNameFontPx(depth) * keyOf(settings, 'labelCoef') * DEFAULT_DISPLAY_RATIO
+// Spec: FR-093, FR-039, IMPS-1967, S-652
+// Why: the panel estimates a half-width character by S-652, not by labelCoef (S-30), since CR-911.
+const drawnPerCharacterOf = (depth: number): number =>
+  taskGroupNameFontPx(depth) * S_652 * DEFAULT_DISPLAY_RATIO
 
-// see FR-029, T-252
+// Spec: FR-029, T-252
 const DRAWN_GRAB_STRIP = S_138 * S_235 + S_218
 
 const ROOT: ScreenSession = {
@@ -116,30 +123,16 @@ const READINGS: ScreenViewReadings = {
 
 const groupOf = (part: Record<string, unknown>): TaskGroup =>
   ({
-    parentId: null,
-    name: null,
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
+    siblingIndex: 0,
     ...part,
   }) as unknown as TaskGroup
 
-const scheduleOf = (groups: readonly TaskGroup[]): Schedule =>
-  ({
-    project: { title: null, themeHue: THEME_HUE, uidHighWaterMark: 0 },
-    calendars: [],
-    tasks: [],
-    resources: [],
-    assignments: [],
-    taskGroups: groups,
-    taskGroupMembers: [],
-    taskVisuals: [],
-    commentBoxes: [],
-    highlightBoxes: [],
-    taskOrigins: [],
-    baselineTasks: [],
-  }) as unknown as Schedule
+const scheduleOf = (groups: readonly TaskGroup[]): ScheduleData => ({
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  project: {},
+  taskGroups: groups,
+})
 
 const boxAt = (index: number): ScreenRect => ({ x: 0, y: index * 24, width: 400, height: 24 })
 
@@ -151,7 +144,7 @@ const titlesOfChain = (
 ): readonly TaskGroupTitle[] => {
   const ids = Array.from({ length: depth }, (_unused, index) => `g${index + 1}`)
   const groups = ids.map((id, index) =>
-    groupOf({ id, parentId: index === 0 ? null : `g${index}`, name: label, order: index }),
+    groupOf({ id, ...(index === 0 ? {} : { parentTaskGroupId: `g${index}` }), name: label, siblingIndex: index }),
   )
   const panel: TaskGroupPanel = taskGroupPanelFromSchedule(
     scheduleOf(groups),
@@ -211,10 +204,11 @@ describe('DFC-49 / FR-085 -- the task group panel works the indent out once', ()
     )
   })
 
+  // Spec: IMPS-1964, IMPS-1967, IMPS-1970
   it.each(DEPTHS)(
     'cuts a depth %i name at the room `indentPx`, `S-140`, `S-138` and `S-218` leave',
     (depth) => {
-      const perCharacter = drawnPerCharacterOf(PANEL, depth)
+      const perCharacter = drawnPerCharacterOf(depth)
       const room =
         drawnPanelOf(PANEL) -
         deepestTitle(depth, 'a task group', PANEL).indentPx -
@@ -251,12 +245,21 @@ const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unk
 
 const EXPORT_SETTINGS = nestedFrom(SETTINGS_DEFAULTS) as unknown as DocumentSettings
 
+// Why: the panel width has a default (S-79), so the defaults always hold it.
+const EXPORT_PANEL_WIDTH: number = ((): number => {
+  const width = EXPORT_SETTINGS['taskGroupPanelWidthPx']
+  if (width === undefined) throw new Error('premise: the defaults hold no taskGroupPanelWidthPx (S-79)')
+  return width
+})()
+
+const EXPORT_RULER_HEIGHT = rulerHeightPxOf(drawnSettingsOf(EXPORT_SETTINGS))
+
 const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
   const taskGroupAreaWidth =
-    EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - EXPORT_SETTINGS.taskGroupPanelWidthPx
+    EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - EXPORT_PANEL_WIDTH
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
     scheduleCanvas: {
@@ -268,14 +271,14 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
     taskGroupPanel: {
       x: 0,
       y: EXPORT_SCREEN.appHeaderHeight,
-      width: EXPORT_SETTINGS.taskGroupPanelWidthPx,
+      width: EXPORT_PANEL_WIDTH,
       height: canvasHeight,
     },
     timeRuler: {
-      x: EXPORT_SETTINGS.taskGroupPanelWidthPx,
+      x: EXPORT_PANEL_WIDTH,
       y: EXPORT_SCREEN.appHeaderHeight,
       width: taskGroupAreaWidth,
-      height: EXPORT_SETTINGS.rulerHeightPx,
+      height: EXPORT_RULER_HEIGHT,
     },
     propertiesPanel: {
       x: EXPORT_SCREEN.width,
@@ -284,10 +287,10 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
       height: canvasHeight,
     },
     taskGroupArea: {
-      x: EXPORT_SETTINGS.taskGroupPanelWidthPx,
-      y: EXPORT_SCREEN.appHeaderHeight + EXPORT_SETTINGS.rulerHeightPx,
+      x: EXPORT_PANEL_WIDTH,
+      y: EXPORT_SCREEN.appHeaderHeight + EXPORT_RULER_HEIGHT,
       width: taskGroupAreaWidth,
-      height: canvasHeight - EXPORT_SETTINGS.rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding,
+      height: canvasHeight - EXPORT_RULER_HEIGHT - SETTINGS_CONSTANTS.canvasPadding,
     },
   }
 })()
@@ -297,7 +300,7 @@ const PICTURE_TASK_GROUP_NAME = 'a row that reaches the picture'
 const sceneIndentedBy = (indentPx: number): ExportScene => {
   const view: ScreenView = {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: 'a document on its way to a picture',
       openedFileName: null,
@@ -318,7 +321,7 @@ const sceneIndentedBy = (indentPx: number): ExportScene => {
           box: {
             x: 0,
             y: 120,
-            width: EXPORT_SETTINGS.taskGroupPanelWidthPx,
+            width: EXPORT_PANEL_WIDTH,
             height: 60,
           },
           label: PICTURE_TASK_GROUP_NAME,

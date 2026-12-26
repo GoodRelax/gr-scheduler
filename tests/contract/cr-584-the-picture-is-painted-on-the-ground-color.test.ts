@@ -1,6 +1,6 @@
 // Pins CR-584 section 8 at its seams: the ruler tiers S-83 / S-84 (FR-017, T-205) and the exported picture (IX-10, EP-1).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -18,17 +18,17 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { rulerTierOf, type RulerTier } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import type { RulerTier } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   regionsFromScreen,
   type ScreenEnvironment,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { specTable } from './spec-table'
-import { DEFAULT_DISPLAY_RATIO, DEFAULT_DISPLAY_SCALE, S_235 } from '../fixtures/display-scale'
+import { DEFAULT_DISPLAY_SCALE, S_235 } from '../fixtures/display-scale'
 import { settingDefaultOf } from '../fixtures/setting-default'
 
 const MANUSCRIPT: unknown = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8'),
 )
 
 interface ManuscriptRow {
@@ -37,7 +37,7 @@ interface ManuscriptRow {
   readonly light?: { readonly color?: string }
 }
 
-// see T-201, T-204, T-205, T-206, T-236
+// Spec: T-201, T-204, T-205, T-206, T-236
 const manuscriptRowOf = (id: string): ManuscriptRow => {
   const found: ManuscriptRow[] = []
   const walk = (one: unknown): void => {
@@ -60,30 +60,34 @@ const manuscriptNumberOf = (id: string): number => {
   return value
 }
 
-// see S-8
+// Spec: S-8
 const S_8 = manuscriptNumberOf('S-8')
-// see S-30
+// Spec: S-30
 const S_30 = manuscriptNumberOf('S-30')
-// see S-33
+// Spec: S-33
 const S_33 = manuscriptNumberOf('S-33')
-// see S-83
+// Spec: S-83
 const S_83 = manuscriptNumberOf('S-83')
-// see S-84
+// Spec: S-84
 const S_84 = manuscriptNumberOf('S-84')
-// see S-135
+// Spec: S-135
 const S_135 = manuscriptNumberOf('S-135')
-// see S-225
+// Spec: S-225
 const S_225 = manuscriptNumberOf('S-225')
-// see S-73
-const THEME_HUE = Number(settingDefaultOf('themeHue') ?? NaN)
-// see S-81
+// Spec: S-73, T-305
+const THEME_HUE = Number(
+  specTable('T-305')
+    .rows.find((row) => (row.by['名'] ?? '').replace(/[`']/g, '') === settingDefaultOf('themeHue'))
+    ?.by['色相']?.replace(/`/g, '') ?? NaN,
+)
+// Spec: S-81
 const [S_81_WIDTH, S_81_HEIGHT] = (manuscriptRowOf('S-81').default?.pair ?? []).map(Number) as [number, number]
 
-// see FR-093
+// Spec: FR-093
 const labelUnitsOf = (label: string): number =>
   [...label].reduce((sum, one) => sum + ((one.codePointAt(0) ?? 0) > 0xff ? 2 : 1), 0)
 
-// see FR-093, T-205
+// Spec: FR-093, T-205
 const widestLabelWidthOf = (labels: readonly string[]): number =>
   Math.max(...labels.map(labelUnitsOf)) * S_8 * S_30 + S_135
 
@@ -104,7 +108,7 @@ const TIER_OF_ROW: Readonly<Record<string, RulerTier>> = {
   'TM-2': 'yearMonth',
   'TM-3': 'yearMonthWeek',
   'TM-4': 'yearMonthDayWeekday',
-  // WHY: CR-710 added the hour tier TM-5, printed only while time of day is shown (FR-158).
+  // Why: CR-710 added the hour tier TM-5, printed only while time of day is shown (FR-158).
   'TM-5': 'dayHour',
 }
 
@@ -112,16 +116,12 @@ const SETTINGS = ((): DocumentSettings => {
   const heads = new Set(Object.keys(SETTINGS_DEFAULTS).map((key) => key.split('.')[0] as string))
   const built: Record<string, unknown> = {}
   for (const head of heads) built[head] = settingDefaultOf(head)
-  built['displayScale'] = DEFAULT_DISPLAY_SCALE
+  built['displayScaleRatio'] = DEFAULT_DISPLAY_SCALE
   return built as unknown as DocumentSettings
 })()
 
-// see FR-017, DS-1
-const AT_A_12PX_RULER: DocumentSettings = { ...SETTINGS, rulerFontSizePx: S_8 / DEFAULT_DISPLAY_RATIO }
-
-const JUST_UNDER = 1 - 1e-9
-
 describe('FR-017 with table T-205 -- S-83 and S-84 are the edges where the label fits (CR-584 T1, T2)', () => {
+  // Spec: IMPS-705
   it('the manuscript values reach the built constants (rule 04 section 2: change one value, a test goes red)', () => {
     expect(SETTINGS_CONSTANTS.rulerTierPxPerDayMonth, 'S-83 (MUST) "the thresholds are fixed values"').toBe(S_83)
     expect(SETTINGS_CONSTANTS.rulerTierPxPerDayWeek, 'S-84 (MUST) "the thresholds are fixed values"').toBe(S_84)
@@ -134,31 +134,6 @@ describe('FR-017 with table T-205 -- S-83 and S-84 are the edges where the label
     )
   })
 
-  it('at a 12px ruler, exactly S-83 px/day is the month tier TM-2 and just under it is the year tier TM-1', () => {
-    expect(
-      AT_A_12PX_RULER.rulerFontSizePx * DEFAULT_DISPLAY_RATIO,
-      'FR-017: the effective font size is the drawn rulerFontSizePx (DS-1), here S-8',
-    ).toBeCloseTo(S_8, 12)
-    expect(
-      rulerTierOf(S_83, AT_A_12PX_RULER),
-      'FR-017 (MUST) "pxPerDay / (effective font size / S-8) >= threshold": S-83 itself opens TM-2',
-    ).toBe(TIER_OF_ROW['TM-2'])
-    expect(
-      rulerTierOf(S_83 * JUST_UNDER, AT_A_12PX_RULER),
-      'FR-017 (MUST) "a label that does not fit one tick puts the tier one coarser": under S-83 is TM-1',
-    ).toBe(TIER_OF_ROW['TM-1'])
-  })
-
-  it('at a 12px ruler, exactly S-84 px/day is the week tier TM-3 and just under it is the month tier TM-2', () => {
-    expect(
-      rulerTierOf(S_84, AT_A_12PX_RULER),
-      'FR-017 (MUST) "pxPerDay / (effective font size / S-8) >= threshold": S-84 itself opens TM-3',
-    ).toBe(TIER_OF_ROW['TM-3'])
-    expect(
-      rulerTierOf(S_84 * JUST_UNDER, AT_A_12PX_RULER),
-      'FR-017 (MUST) "a label that does not fit one tick puts the tier one coarser": under S-84 is TM-2',
-    ).toBe(TIER_OF_ROW['TM-2'])
-  })
 
   it('S-83 is the width of the widest month label plus S-135 over the shortest month, not over the average one', () => {
     const label = widestLabelWidthOf(MONTHS)
@@ -190,7 +165,7 @@ const TITLE = 'Plan of record'
 
 const VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
   appHeaderItems: {
     documentTitle: TITLE,
     openedFileName: null,
@@ -226,7 +201,7 @@ const sceneOn = (screen: Screen, themePreference: ExportScene['themePreference']
   }
   return {
     svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
-    regions: regionsFromScreen(env, SETTINGS),
+    regions: regionsFromScreen(env, SETTINGS, 0),
     screenView: VIEW,
     settings: SETTINGS,
     themePreference,
@@ -247,7 +222,7 @@ interface Tag {
 const attrsOf = (source: string): Record<string, string> =>
   Object.fromEntries([...source.matchAll(/([A-Za-z_:][-A-Za-z0-9_:.]*)="([^"]*)"/g)].map((hit) => [hit[1], hit[2]]))
 
-// see IX-10
+// Spec: IX-10
 const firstDrawnInsideTheClip = (svg: string): Tag => {
   const clipId = /<clipPath\b[^>]*\sid="([^"]+)"/.exec(svg)?.[1]
   if (clipId === undefined) throw new Error('the export has no fit clip')
@@ -306,13 +281,13 @@ const TITLED: readonly Screen[] = [
   { width: 2560, height: 1440, appHeaderHeight: 48, why: 'a wider screen and band, ratio under 1' },
 ]
 
-describe('T-076 EP-1 -- the exported Document Title baseline sits S-225 x S-235 x S-33 below the band center (CR-584 T6)', () => {
+describe('T-076 EP-1 -- the exported Project Title baseline sits S-225 x S-235 x S-33 below the band center (CR-584 T6)', () => {
   it.each(TITLED)('$width x $height with a $appHeaderHeight px band ($why)', (screen) => {
     const scene = sceneOn(screen, 'light')
     const ratio = S_81_WIDTH / screen.width
     const band = scene.regions.appHeader
     const text = /<text\b((?:[^<>"]|"[^"]*")*)>([^<]*)<\/text>/.exec(pictureOrThrow(exportSvg(scene)).svg)
-    expect(text?.[2], 'EP-1 (MUST) "draw the band and the Document Title"').toBe(TITLE)
+    expect(text?.[2], 'EP-1 (MUST) "draw the band and the Project Title"').toBe(TITLE)
     const baseline = Number(attrsOf(text?.[1] ?? '')['y'])
     const wanted = (band.y + band.height / 2 + S_225 * S_235 * S_33) * ratio
 

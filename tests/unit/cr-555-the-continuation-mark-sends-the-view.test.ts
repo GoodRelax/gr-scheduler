@@ -1,6 +1,6 @@
 // CR-555, CR-596: a click on the continuation mark sends the view to the far end (T-303 EL-10 .. EL-12).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,14 +12,14 @@ import {
   type TranslatedInput,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { commandFromGrab } from '../../src/adapter/input-command-translator/item-grab'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { bare, specTable } from '../contract/spec-table'
+import { specTable } from '../contract/spec-table'
 
 const cellOf = (table: string, id: string, column: string): string => {
   const row = specTable(table).rows.find((one) => one.id === id)
@@ -35,12 +35,6 @@ const numberIn = (cell: string): number => {
   return Number(found[0])
 }
 
-const commandKindOf = (commandRow: string): string => {
-  const named = bare(cellOf('T-108', commandRow, '確定名'))
-  if (named === '') throw new Error(`table T-108 row ${commandRow} names no command`)
-  return named
-}
-
 const EL_10 = cellOf('T-303', 'EL-10', '規則')
 const EL_11 = cellOf('T-303', 'EL-11', '規則')
 const EL_12 = cellOf('T-303', 'EL-12', '規則')
@@ -51,41 +45,36 @@ const UN_8 = specTable('T-027').rows.find((one) => one.id === 'UN-8')?.cells.joi
 function cellColumnOfMk13(): string {
   const row = specTable('T-023').rows.find((one) => one.id === 'MK-13')
   if (row === undefined) throw new Error('table T-023 has no row MK-13')
-  const column = Object.keys(row.by).find((key) => (row.by[key] ?? '').includes('依存線の続きの印'))
-  if (column === undefined) throw new Error('table T-023 MK-13 no longer names 依存線の続きの印')
+  const column = Object.keys(row.by).find((key) => (row.by[key] ?? '').includes('依存線の続きマーク'))
+  if (column === undefined) throw new Error('table T-023 MK-13 no longer names 依存線の続きマーク')
   return column
 }
 
 const EL_10_DEPTH =
-  '印の先の端が `EL-2` の端のときは、縦の倍率を、その端のタスクグループの深さを描く最小の倍率（`FR-018` のしきい値、表 T-205 の `S-87` ／ `S-88`）にすること（MUST）。'
-const EL_10_ZOOM_X = '横の倍率は変えない。'
-const EL_10_UN_8 = '⚠️ 取り消しの対象ではない（表 T-027 の `UN-8`）'
+  '印の先の端が `EL-2` の端である続きマークを押して離したとき、`GRS` は、自動で出す深さ（`_assets/tbl-settings.md` の 表 T-203 の `S-629`）を、先の端のタスクグループの深さ（いまの深さより浅ければいまの深さ）にすること。印の先の端が `EL-2` の端である続きマークを押して離したとき、`GRS` は、縦の倍率（表 T-203 の `S-76`）を変えないこと。'
+const EL_10_ZOOM_X = '続きマークを押して離したとき、`GRS` は、横の倍率を変えないこと。'
+const EL_10_UN_8 = '`GRS` は、`EL-10` の深さの変更を、「元に戻す」の対象にしないこと（表 T-027 の `UN-8`）。'
 const EL_11_SEND =
-  '印の先の端の予定の形が `Task Group Area` の横の範囲に入っていないときは、倍率を変えずに、その形の横の中点が `Task Group Area` の横の中点に来るよう、表示位置を横に送ること（MUST） —— 基準日線を出す操作（`FR-046`）と同じ送り方である。'
-const EL_11_STAY = '入っているときは横に送らない'
+  '印の先の端の予定の形が `Task Group Lanes` の横の範囲に入っていない続きマークを押して離したとき、`GRS` は、倍率を変えずに、予定の形の横の中点が `Task Group Lanes` の横の中点に来るよう、表示位置を横に送ること。'
+const EL_11_STAY = '印の先の端の予定の形が `Task Group Lanes` の横の範囲に入っている続きマークを押して離したとき、`GRS` は、表示位置を横に送らないこと。'
 const EL_12_SEND =
-  '印の先の端が `EL-1` の縦の範囲（そのタスクグループを描く場所）に入っていないとき、または `EL-10` で縦の倍率を変えたとき、`EL-21` でタスクグループを展開したときは、その端のタスクグループが帯の下の残りの上端に来るよう、表示位置を縦に送ること（MUST） —— `_assets/tbl-settings.md` の 表 T-203 の `S-78` をそのタスクグループに、`S-176` を 0 にする（`Agent API` の `focusTask`、`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-16` と同じ置き方）。'
-const EL_12_STAY = '入っているときは縦に送らない。'
-const EL_12_PINNED = '⚠️ ピン止めしたタスクグループの端は、いつも縦の範囲に入っている'
+  '続きマークを押して離し、印の先の端が `EL-1` の縦の範囲（端のタスクグループを描く場所）に入っていないか、`EL-10` で自動で出す深さを変えたか、`EL-21` でタスクグループを展開したとき、`GRS` は、端のタスクグループが帯の下の残りの上端に来るよう、表示位置を縦に送ること —— `_assets/tbl-settings.md` の 表 T-203 の `S-78` を端のタスクグループに、`S-176` を 0 にする（`Agent API` の `focusTask`、`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-16` と同じ置き方）'
+const EL_12_STAY = '続きマークを押して離し、印の先の端が `EL-1` の縦の範囲に入っており、`EL-10` で自動で出す深さを変えず、`EL-21` でタスクグループを展開しなかったとき、`GRS` は、表示位置を縦に送らないこと。'
+const EL_12_PINNED = 'ピン止めしたタスクグループの端は、いつも縦の範囲に入っている'
 const MK_13_MARK =
-  '依存線の続きの印 ＝ 宛先を持たない —— 送るのは 1 回の押して離すであり（表 T-270 の `PE-12`）'
+  '`GRS` は、依存線の続きマークのダブルクリックに宛先を持たせないこと。'
 const PE_12_MARK_SENDS =
-  '続きの印では選ばず、選択を空にしたうえで `FR-009` の 表 T-303 の `EL-10` 〜 `EL-12` に従って印の先へ送り'
+  '続きマークを押して離したとき、`GRS` は、選択を空にすること —— 選べば、印が消えても選んだ線の太さと両端の囲み（表 T-023c の `SL-8`）が残り、印を消す操作（`EL-17`）で元に戻らない。続きマークを押して離したとき、`GRS` は、`FR-009` の 表 T-303 の `EL-10` 〜 `EL-12` に従って印の先へ送ること'
 const FR_018_DEPTH_ONE = '`FR-018` は深さ 1 を倍率で落とさない'
 
-const REQUIREMENTS = readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
-
-const S_87 = numberIn(cellOf('T-205', 'S-87', '既定'))
-const S_88 = numberIn(cellOf('T-205', 'S-88', '既定'))
-// see FR-018, T-205
-const thresholdOf = (depth: number): number => S_87 * S_88 ** (depth - 2)
+const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
 
 const S_53 = numberIn(cellOf('T-201', 'S-53', '既定値'))
 const S_54 = numberIn(cellOf('T-201', 'S-54', '既定値'))
 const S_55 = numberIn(cellOf('T-201', 'S-55', '既定値'))
 
-const SET_ZOOM = commandKindOf('CM-65')
-const SET_SCROLL = commandKindOf('CM-66')
+const SET_ZOOM = 'zoom'
+const SET_SCROLL = 'scroll'
 
 type Loose = Record<string, unknown>
 type Settings = Parameters<typeof layoutFromSchedule>[1]
@@ -122,7 +111,7 @@ interface Line {
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
@@ -131,32 +120,10 @@ const FAR = 400
 
 const taskOf = (uid: number, start: number, days: number, links: readonly number[] = []): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
   start: iso(start),
   finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: links.map((predecessorUid) => ({
-    predecessorUid,
-    linkType: 1,
-    linkLag: null,
-    lagFormat: null,
-    carry: {},
-    carryElements: [],
-  })),
-  carry: {},
+  ...(links.length === 0 ? {} : { predecessorLinks: links.map((predecessorUid) => ({ predecessorUid, type: 1 })) }),
 })
 
 type GroupSpec = readonly [string, string | null]
@@ -178,43 +145,55 @@ interface Scene {
 
 const scheduleOf = (spec: SceneSpec): Schedule =>
   ({
-    project: { ...structuredClone(TEMPLATE.schedule.project), calendarUid: null, statusDate: null, title: null, themeHue: 214 },
-    calendars: [],
-    resources: [],
-    assignments: [],
-    highlightBoxes: [],
-    commentBoxes: [],
-    tasks: spec.tasks.map(([task]) => task),
-    taskGroups: spec.groups.map(([id, parentId], order) => ({
-      id,
-      parentId,
-      order,
-      minHeightPx: null,
-      name: id,
-      derivedFromTaskUid: null,
-      treeState: 'auto',
-      editPermission: null,
-      color: null,
+    scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+    project: projectWithout(['calendarUid', 'statusDate', 'title']),
+    tasks: spec.tasks.map(([task, taskGroupId], siblingIndex) => ({
+      ...task,
+      siblingIndex,
+      grs: { style: blankTaskStyle(false), taskGroupId },
     })),
-    taskGroupMembers: spec.tasks.map(([task, taskGroupId]) => ({ taskGroupId, taskUid: task['uid'] })),
-    taskVisuals: spec.tasks.map(([task]) => ({ taskUid: task['uid'], shapeKind: 'rectangle' })),
-    taskOrigins: [],
-    baselineTasks: [],
+    taskGroups: spec.groups.map(([id, parentId], siblingIndex) => ({
+      id,
+      ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+      siblingIndex,
+      name: id,
+      showMode: 'automatic',
+    })),
   }) as unknown as Schedule
 
+const projectWithout = (keys: readonly string[]): Loose =>
+  Object.fromEntries(Object.entries(structuredClone(TEMPLATE.scheduleData.project) as Loose).filter(([key]) => !keys.includes(key)))
+
+const placeAt = (leftEdgeDay: string, topEdgeTaskGroupId: string): Loose => ({
+  type: 'fixed',
+  leftEdgeDay,
+  leftEdgeDayOffsetPercent: 0,
+  topEdgeTaskGroupId,
+  topEdgeTaskGroupOffsetPercent: 0,
+})
+
+const firstUnpinnedOf = (spec: SceneSpec): string => {
+  const pinned = (spec.settings?.['pinnedTaskGroupIds'] ?? []) as readonly string[]
+  return spec.groups.map(([id]) => id).find((id) => !pinned.includes(id)) ?? spec.groups[0]![0]
+}
+
 const sceneOf = (spec: SceneSpec, override: Loose = {}): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, scrollDate: HOME, zoomX: 1, ...spec.settings, ...override }
-  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings)
+  const settings: Loose = {
+    ...structuredClone(TEMPLATE.documentSettings),
+    scrollPosition: placeAt(HOME, firstUnpinnedOf(spec)),
+    ...spec.settings,
+    ...override,
+  }
+  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings, 0)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule, settings as unknown as Settings, regions)
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, emptySelection(), null)
   const document = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule,
-    documentSettings: settings,
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
     documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
+    documentSettings: settings,
+    scheduleData: schedule,
   }
   const context = {
     document,
@@ -261,7 +240,7 @@ const markOf = (scene: Scene, predecessorUid: number, successorUid: number): Pt 
   return dots[1]!
 }
 
-// WHY: the same day written with a time of day is the same view; only the day and its offset place it.
+// Why: the same day written with a time of day is the same view; only the day and its offset place it.
 const dayOf = (value: unknown): unknown => (typeof value === 'string' ? value.slice(0, 10) : value)
 
 const within = (low: number, high: number, from: number, to: number): boolean => low >= from && high <= to
@@ -273,11 +252,11 @@ const pointer = (phase: 'down' | 'up', at: Pt, clickCount: number): PointerInput
     button: 'left',
     x: at.x,
     y: at.y,
-    modifiers: { ctrl: false, shift: false, alt: false, meta: false },
+    modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false },
     clickCount,
   }) as unknown as PointerInput
 
-// WHY: a second click is read with the double-click reading (the TRAP on PointerPress.hit).
+// Why: a second click is read with the double-click reading (the TRAP on PointerPress.hit).
 const clickOn = (scene: Scene, at: Pt, clickCount: number): { readonly press: PointerPress; readonly out: TranslatedInput } => {
   const hit = itemAtPointer(scene.context.geometry, at.x, at.y, grabSizesOf(), clickCount >= 2 ? 'doubleClick' : 'press')
   const press = { at: pointer('down', at, clickCount), hit, on: null, pressRow: 'PTD-3' } as unknown as PointerPress
@@ -293,19 +272,42 @@ const writesOf = (out: TranslatedInput): readonly Loose[] => {
   return (action.writes ?? []).flat()
 }
 
-const onlyOf = (writes: readonly Loose[], kind: string): Loose | undefined => {
-  const found = writes.filter((one) => one['kind'] === kind)
-  expect(found.length, `at most one ${kind} is written`).toBeLessThanOrEqual(1)
-  return found[0]
+const kindOf = (write: Loose): unknown => {
+  if (write['type'] !== 'editDocumentSettings') return write['type']
+  const set = (write['set'] ?? {}) as Loose
+  if ('scrollPosition' in set) return SET_SCROLL
+  if ('dayWidthPx' in set || 'verticalZoom' in set) return SET_ZOOM
+  return write['type']
 }
 
-// WHY: the settings the view would hold after the writes, laid out again to see where the far end lands.
+const onlyOf = (writes: readonly Loose[], kind: string): Loose | undefined => {
+  const found = writes.filter((one) => kindOf(one) === kind)
+  expect(found.length, `at most one ${kind} is written`).toBeLessThanOrEqual(1)
+  const set = found[0]?.['set'] as Loose | undefined
+  return set === undefined ? undefined : viewOf(set)
+}
+
+const viewOf = (settings: Loose): Loose => {
+  const zoom = (settings['verticalZoom'] ?? {}) as Loose
+  const place = (settings['scrollPosition'] ?? {}) as Loose
+  const fixed = place['type'] === 'fixed'
+  return {
+    zoomX: settings['dayWidthPx'],
+    zoomY: zoom['ratio'],
+    shownDepth: zoom['automaticallyShownDepth'],
+    scrollDate: fixed ? place['leftEdgeDay'] : null,
+    scrollDateFraction: fixed ? (place['leftEdgeDayOffsetPercent'] as number) / 100 : 0,
+    scrollTaskGroupId: fixed ? place['topEdgeTaskGroupId'] : null,
+    scrollTaskGroupFraction: fixed ? (place['topEdgeTaskGroupOffsetPercent'] as number) / 100 : 0,
+  }
+}
+
+const heldOf = (scene: Scene): Loose => viewOf(scene.settings)
+
+// Why: the settings the view would hold after the writes, laid out again to see where the far end lands.
 const sceneAfter = (scene: Scene, writes: readonly Loose[]): Scene => {
   const next: Loose = {}
-  for (const write of writes) {
-    const { kind: _kind, ...fields } = write
-    Object.assign(next, fields)
-  }
+  for (const write of writes) Object.assign(next, (write['set'] ?? {}) as Loose)
   return sceneOf(scene.spec, { ...scene.settings, ...next })
 }
 
@@ -319,7 +321,7 @@ interface Row {
 const rowsOf = (scene: Scene): readonly Row[] =>
   (scene.context.layout as unknown as { readonly taskGroups: readonly Row[] }).taskGroups
 
-// WHY: the task group the view is drawn from -- the one crossing the top of the scroll area (under the pinned band),
+// Why: the task group the view is drawn from -- the one crossing the top of the scroll area (under the pinned band),
 // with the fraction of it scrolled past (S-176, 0 or more and under 1 per OP-10a).
 const topTaskGroupOf = (scene: Scene): { readonly taskGroupId: string; readonly offset: number } | undefined => {
   const band = (scene.context.layout as unknown as { readonly pinnedBandHeight?: number }).pinnedBandHeight ?? 0
@@ -344,7 +346,7 @@ const offLeft = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 110, 5, [1]), 'b'],
     ],
-    settings: { scrollDate: iso(100) },
+    settings: { scrollPosition: placeAt(iso(100), 'a') },
   })
 
 const FILLERS = Array.from({ length: 60 }, (_one, at) => `f${at}`)
@@ -358,7 +360,7 @@ const below = (): Scene =>
     ],
   })
 
-// WHY: Task 2 stands clear of the mark across: its shape, hidden under the band, would otherwise lie under the dots.
+// Why: Task 2 stands clear of the mark across: its shape, hidden under the band, would otherwise lie under the dots.
 const underTheBand = (): Scene =>
   sceneOf({
     groups: [['P', null], ['a', null], ['b', null], ['c', null]],
@@ -366,7 +368,7 @@ const underTheBand = (): Scene =>
       [taskOf(1, 0, 5), 'P'],
       [taskOf(2, 40, 5, [1]), 'a'],
     ],
-    settings: { pinnedTaskGroupIds: ['P'], scrollTaskGroupId: 'b' },
+    settings: { pinnedTaskGroupIds: ['P'], scrollPosition: placeAt(HOME, 'b') },
   })
 
 const DEEP_DEPTH = 3
@@ -377,7 +379,7 @@ const deep = (): Scene =>
       [taskOf(1, 0, 5), 'a'],
       [taskOf(2, 20, 5, [1]), 'a11'],
     ],
-    settings: { zoomY: 0.4 },
+    settings: { verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } },
   })
 
 const pinnedOffRight = (): Scene =>
@@ -390,6 +392,7 @@ const pinnedOffRight = (): Scene =>
     settings: { pinnedTaskGroupIds: ['P'] },
   })
 
+// Spec: T-303, EL-10, EL-12, T-023, MK-13, T-270, PE-12, T-027, UN-8, FR-018
 describe('CR-555 -- the manuscript these cases are driven by', () => {
   it('T-303 EL-10 .. EL-12 still hold the words these cases quote', () => {
     for (const [cell, clause] of [
@@ -409,7 +412,7 @@ describe('CR-555 -- the manuscript these cases are driven by', () => {
   it('T-023 MK-13 gives the mark no destination; T-270 PE-12 sends on one press and release', () => {
     const flat = MK_13.replace(/<br\s*\/?>/g, '')
     expect(flat).toContain(MK_13_MARK)
-    expect(PE_12, 'T-270 PE-12 is the dependency line, mark included').toContain('続きの印を含む')
+    expect(PE_12, 'T-270 PE-12 is the dependency line, mark included').toContain('続きマークを含む')
     expect(PE_12.replace(/<br\s*\/?>/g, '')).toContain(PE_12_MARK_SENDS)
   })
 
@@ -423,19 +426,20 @@ describe('CR-555 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: EL-11
 describe(`EL-11 -- ${EL_11_SEND}`, () => {
   for (const [name, make, far, pair] of [
     ['(i) successor off to the right', offRight, 2, [1, 2]],
     ["(i') predecessor off to the left", offLeft, 1, [1, 2]],
   ] as const) {
-    it(`${name}: the far end's plan midpoint is sent to the Task Group Area midpoint, zoom untouched`, () => {
+    it(`${name}: the far end's plan midpoint is sent to the Task Group Lanes midpoint, zoom untouched`, () => {
       const scene = make()
       const line = lineOf(scene, pair[0], pair[1])
       expect(line.continuation?.farUid, 'premise: the mark leads to the far end').toBe(far)
       const before = placementOf(scene, far)!
       expect(
         before.x + before.width <= scene.taskGroupArea.x || before.x >= scene.taskGroupArea.x + scene.taskGroupArea.width,
-        'premise: the far end lies wholly outside the Task Group Area across',
+        'premise: the far end lies wholly outside the Task Group Lanes across',
       ).toBe(true)
       const { press, out } = clickOnce(scene, markOf(scene, pair[0], pair[1]))
       expect(press.hit?.grab, 'premise: the press lands on GA-24').toBe('GA-24')
@@ -450,7 +454,7 @@ describe(`EL-11 -- ${EL_11_SEND}`, () => {
       expect(mid, EL_11_SEND).toBeCloseTo(after.taskGroupArea.x + after.taskGroupArea.width / 2, 2)
     })
 
-    // WHY: the scene stores no task group (S-78 null), so "not sent down" is read off the picture, not off the stored
+    // Why: the scene stores no task group (S-78 null), so "not sent down" is read off the picture, not off the stored
     // value: the write names the task group and offset already at the top of the scroll area, and every task group stays put.
     it(`${name}: the far end's task group is inside the vertical range, so the view is not sent down (${EL_12_STAY})`, () => {
       const scene = make()
@@ -475,7 +479,7 @@ describe(`EL-11 -- ${EL_11_SEND}`, () => {
   it(`(iv) pinned far end off to the right: sent across only -- ${EL_12_PINNED}`, () => {
     const scene = pinnedOffRight()
     expect(lineOf(scene, 1, 2).continuation?.farUid, 'premise: the mark leads to Task 2').toBe(2)
-    // WHY: FR-098 cuts the mark of a scrolling end at the top of the area below the band, so only a dot left
+    // Why: FR-098 cuts the mark of a scrolling end at the top of the area below the band, so only a dot left
     // below that top is drawn and pressed (DFC-1222); the middle dot of this mark stands in the band.
     const scrollTop = (scene.context as unknown as { readonly layout: { readonly scrollAreaY: number } }).layout.scrollAreaY
     const drawnDot = lineOf(scene, 1, 2).continuation?.dots.find((one) => one.y >= scrollTop)
@@ -483,13 +487,14 @@ describe(`EL-11 -- ${EL_11_SEND}`, () => {
     const writes = writesOf(clickOnce(scene, drawnDot!).out)
     const scroll = onlyOf(writes, SET_SCROLL)
     expect(scroll, EL_11_SEND).toBeDefined()
-    expect(scroll!['scrollTaskGroupId'], EL_12_PINNED).toBe(scene.settings['scrollTaskGroupId'])
-    expect(scroll!['scrollTaskGroupFraction'], EL_12_PINNED).toBe(scene.settings['scrollTaskGroupFraction'])
+    expect(scroll!['scrollTaskGroupId'], EL_12_PINNED).toBe(heldOf(scene)['scrollTaskGroupId'])
+    expect(scroll!['scrollTaskGroupFraction'], EL_12_PINNED).toBe(heldOf(scene)['scrollTaskGroupFraction'])
     const moved = placementOf(sceneAfter(scene, writes), 2)!
     expect(moved.x + moved.width / 2, EL_11_SEND).toBeCloseTo(scene.taskGroupArea.x + scene.taskGroupArea.width / 2, 2)
   })
 })
 
+// Spec: EL-12, S-78, S-176
 describe(`EL-12 -- ${EL_12_SEND}`, () => {
   for (const [name, make, row] of [
     ['(ii) successor task group below the scroll area', below, 'z'],
@@ -508,21 +513,22 @@ describe(`EL-12 -- ${EL_12_SEND}`, () => {
       expect(scroll!['scrollTaskGroupFraction'], `${EL_12_SEND} (S-176)`).toBe(0)
     })
 
-    it(`${name}: the far end is inside the Task Group Area across, so the view is not sent across (${EL_11_STAY})`, () => {
+    it(`${name}: the far end is inside the Task Group Lanes across, so the view is not sent across (${EL_11_STAY})`, () => {
       const scene = make()
       const far = placementOf(scene, 2)!
       expect(
         within(far.x, far.x + far.width, scene.taskGroupArea.x, scene.taskGroupArea.x + scene.taskGroupArea.width),
-        'premise: Task 2 lies inside the Task Group Area across',
+        'premise: Task 2 lies inside the Task Group Lanes across',
       ).toBe(true)
       const scroll = onlyOf(writesOf(clickOnce(scene, markOf(scene, 1, 2)).out), SET_SCROLL)
       expect(scroll, 'premise: EL-12 sent the view down').toBeDefined()
-      expect(dayOf(scroll!['scrollDate']), EL_11_STAY).toBe(dayOf(scene.settings['scrollDate']))
-      expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(scene.settings['scrollDateFraction'])
+      expect(dayOf(scroll!['scrollDate']), EL_11_STAY).toBe(dayOf(heldOf(scene)['scrollDate']))
+      expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(heldOf(scene)['scrollDateFraction'])
     })
   }
 })
 
+// Spec: EL-10, EL-2
 describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
   it('(iii) premise: the group LOD does not draw the successor, and its line carries a mark to it (EL-2)', () => {
     const scene = deep()
@@ -530,14 +536,15 @@ describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
     expect(lineOf(scene, 1, 2).continuation?.farUid).toBe(2)
   })
 
-  it(`(iii) zoomY becomes the threshold of depth ${DEEP_DEPTH}, zoomX stays (${EL_10_ZOOM_X})`, () => {
+  it(`(iii) the shown depth becomes ${DEEP_DEPTH} and the ratio stays, zoomX stays (${EL_10_ZOOM_X})`, () => {
     const scene = deep()
     const { press, out } = clickOnce(scene, markOf(scene, 1, 2))
     expect(press.hit?.grab, 'premise: the press lands on GA-24').toBe('GA-24')
     const zoom = onlyOf(writesOf(out), SET_ZOOM)
     expect(zoom, EL_10_DEPTH).toBeDefined()
-    expect(zoom!['zoomY'] as number, EL_10_DEPTH).toBeCloseTo(thresholdOf(DEEP_DEPTH), 12)
-    expect(zoom!['zoomX'], EL_10_ZOOM_X).toBe(scene.settings['zoomX'])
+    expect(zoom!['shownDepth'], EL_10_DEPTH).toBe(DEEP_DEPTH)
+    expect(zoom!['zoomY'], EL_10_DEPTH).toBe(heldOf(scene)['zoomY'])
+    expect(zoom!['zoomX'], EL_10_ZOOM_X).toBe(heldOf(scene)['zoomX'])
   })
 
   it('(iii) at the zoom written, the far end is drawn -- the threshold is reached, not approached', () => {
@@ -555,32 +562,33 @@ describe(`EL-10 -- ${EL_10_DEPTH}`, () => {
     expect(scroll!['scrollTaskGroupFraction'], `${EL_12_SEND} (S-176)`).toBe(0)
   })
 
-  it(`(iii) the far end stands inside the Task Group Area across by its dates, so the view is not sent across (${EL_11_STAY})`, () => {
+  it(`(iii) the far end stands inside the Task Group Lanes across by its dates, so the view is not sent across (${EL_11_STAY})`, () => {
     const scene = deep()
     const scroll = onlyOf(writesOf(clickOnce(scene, markOf(scene, 1, 2)).out), SET_SCROLL)
     expect(scroll, 'premise: EL-12 sent the view down').toBeDefined()
-    expect(dayOf(scroll!['scrollDate']), EL_11_STAY).toBe(dayOf(scene.settings['scrollDate']))
-    expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(scene.settings['scrollDateFraction'])
+    expect(dayOf(scroll!['scrollDate']), EL_11_STAY).toBe(dayOf(heldOf(scene)['scrollDate']))
+    expect(scroll!['scrollDateFraction'], EL_11_STAY).toBe(heldOf(scene)['scrollDateFraction'])
   })
 })
 
+// Spec: UN-8, PE-12
 describe(`UN-8 / PE-12 -- the click writes the view only (${EL_10_UN_8})`, () => {
   it.each([
     ['(i)', offRight],
     ['(ii)', below],
     ['(iii)', deep],
-  ] as const)('%s writes nothing but CM-65 / CM-66', (_name, make) => {
+  ] as const)('%s writes nothing but CM-111', (_name, make) => {
     const scene = make()
     const writes = writesOf(clickOnce(scene, markOf(scene, 1, 2)).out)
     expect(writes.length, MK_13_MARK).toBeGreaterThan(0)
-    expect(writes.map((one) => one['kind']).filter((kind) => kind !== SET_ZOOM && kind !== SET_SCROLL), EL_10_UN_8).toEqual([])
+    expect(writes.map(kindOf).filter((kind) => kind !== SET_ZOOM && kind !== SET_SCROLL), EL_10_UN_8).toEqual([])
   })
 
   it(`the first press and release on the mark already sends -- no second press: ${PE_12_MARK_SENDS}`, () => {
     const scene = offRight()
     const { press, out } = clickOn(scene, markOf(scene, 1, 2), 1)
     expect(press.hit?.grab, 'premise: the first press lands on GA-24').toBe('GA-24')
-    const kinds = writesOf(out).map((one) => one['kind'])
+    const kinds = writesOf(out).map(kindOf)
     expect(kinds, `${MK_13_MARK} / ${PE_12_MARK_SENDS}`).toContain(SET_SCROLL)
   })
 })

@@ -1,4 +1,4 @@
-// Fills the App Header's entries: whether each can be used and whether it is on.
+// File: ScreenRenderer: Fills the App Header's entries: whether each can be used and whether it is on.
 // @unit      UF-62   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -6,9 +6,10 @@
 
 import {
   DISPLAY_SCALE_STEPS,
+  SETTINGS_CONSTANTS,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
   AppHeaderItems,
@@ -17,7 +18,7 @@ import type {
   IconId,
   ScreenViewReadings,
 } from './screen-renderer'
-import { displayLanguageOf } from './screen-renderer'
+import { displayLanguageOf, isCanvasElementShown, settingDefaultOf } from './screen-renderer'
 import { isScheduleFilterAppliedIn } from './table-window'
 import iconRoster from './icon-roster.json'
 import { iconLabel } from './tooltips'
@@ -28,7 +29,6 @@ const FILE_STATUS_BY_STATE = new Map(
   displayWords.fileStatus.map((entry) => [entry.state, entry]),
 )
 
-// see BR-1
 const BRANDING_LOGO = displayWords.branding.find((entry) => entry.part === 'logo')
 
 const APP_HEADER = 'App Header'
@@ -64,7 +64,7 @@ const ZOOM_END_BY_ENTRY: Readonly<Record<string, keyof ZoomEntranceEnds>> = {
   'IC-15': 'isVerticalInAtEnd',
 }
 
-// see FR-029, IC-12, IC-13, IC-14, IC-15, ZE-1, ZE-3
+// Spec: FR-029, IC-12, IC-13, IC-14, IC-15, ZE-1, ZE-3
 /** @purity pure */
 function zoomEntryStateOf(icon: IconId, readings: ScreenViewReadings): CommandState | null {
   const end = ZOOM_END_BY_ENTRY[icon]
@@ -72,10 +72,10 @@ function zoomEntryStateOf(icon: IconId, readings: ScreenViewReadings): CommandSt
   return { isEnabled: readings.zoomEntranceEnds?.[end] !== true, isPressed: false }
 }
 
-// see FR-072, T-280
+// Spec: IMPS-87, IMPS-88, IMPS-103
 /** @purity pure */
 function isShowingSettings(session: ScreenSession): boolean {
-  return session.screen.propertiesPanelContentState.kind === 'documentSettingsDisplayed'
+  return session.screen.currentPropertiesPanelContentState.kind === 'documentSettingsDisplayed'
 }
 
 const FILE_FLOW_ASKING_STATES: ReadonlySet<string> = new Set(['awaitingOpenChoice', 'awaitingDiscardAnswer', 'awaitingMergeMapping'])
@@ -83,29 +83,30 @@ const FILE_FLOW_ASKING_STATES: ReadonlySet<string> = new Set(['awaitingOpenChoic
 /** @purity pure */
 function isFileFlowAskingTheAuthor(session: ScreenSession): boolean {
   const flow = session.fileFlow
-  return FILE_FLOW_ASKING_STATES.has(flow.fileOperationState.kind) || flow.confirmationState.kind === 'questionAsked'
+  return FILE_FLOW_ASKING_STATES.has(flow.currentFileOperationState.kind) || flow.currentConfirmationState.kind === 'questionAsked'
 }
 
 const FLOW_SURFACE_AWAITING_STATES: ReadonlySet<string> = new Set(['awaitingOpenChoice', 'awaitingMergeMapping'])
 
-// see FR-029, OP-8, CS-4, T-280, RS-27
+// Spec: FR-029, OP-8, CS-4, T-280, RS-27
 /** @purity pure */
 function fileEntryStateOf(icon: IconId, session: ScreenSession): CommandState | null {
   if (icon === OPEN_DOCUMENT_ENTRY) return { isEnabled: !isFileFlowAskingTheAuthor(session), isPressed: false }
   if (icon !== EXPORT_CHOOSER_ENTRY) return null
-  return { isEnabled: !FLOW_SURFACE_AWAITING_STATES.has(session.fileFlow.fileOperationState.kind), isPressed: false }
+  return { isEnabled: !FLOW_SURFACE_AWAITING_STATES.has(session.fileFlow.currentFileOperationState.kind), isPressed: false }
 }
 
-// see FR-029, FR-039
+// Spec: IMPS-1108, IMPS-1235
 /** @purity pure */
 function displayScaleStateOf(icon: IconId, settings: DocumentSettings): CommandState | null {
   const lowest = DISPLAY_SCALE_STEPS[0]
   const highest = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]
   const end = icon === DISPLAY_SCALE_DOWN_ENTRY ? lowest : icon === DISPLAY_SCALE_UP_ENTRY ? highest : null
-  return end === null ? null : { isEnabled: settings.displayScale !== end, isPressed: false }
+  const shownScale = settings.displayScaleRatio ?? settingDefaultOf<number>('displayScaleRatio')
+  return end === null ? null : { isEnabled: shownScale !== end, isPressed: false }
 }
 
-// see FR-029, T-109, OP-8, CS-4
+// Spec: FR-029, T-109, OP-8, CS-4, EN-4, IMPS-1068
 /** @purity pure */
 function commandStateOf(
   icon: IconId,
@@ -115,30 +116,30 @@ function commandStateOf(
 ): CommandState {
   if (Object.prototype.hasOwnProperty.call(VISIBLE_ELEMENT_BY_ENTRY, icon)) {
     const key = VISIBLE_ELEMENT_BY_ENTRY[icon]
-    if (key !== undefined) return { isEnabled: true, isPressed: settings[key] }
+    if (key !== undefined) return { isEnabled: true, isPressed: isCanvasElementShown(settings, key) }
   }
   const scaleOrFileState =
     displayScaleStateOf(icon, settings) ?? fileEntryStateOf(icon, session) ?? zoomEntryStateOf(icon, readings)
   if (scaleOrFileState !== null) return scaleOrFileState
   switch (icon) {
     case COMMAND_PALETTE_ENTRY:
-      return { isEnabled: true, isPressed: session.screen.paletteDisplayState.kind === 'shown' }
+      return { isEnabled: true, isPressed: session.screen.currentPaletteDisplayState.kind === 'shown' }
 
     case UNDO_ENTRY:
-      // WHY: !== false, not === true, so an absent answer leaves the entry usable.
+      // Why: !== false, not === true, so an absent answer leaves the entry usable.
       return { isEnabled: readings.canUndo !== false, isPressed: false }
 
     case REDO_ENTRY:
       return { isEnabled: readings.canRedo !== false, isPressed: false }
 
     case FULL_SCREEN_ENTRY:
-      return { isEnabled: true, isPressed: session.screen.fullScreenModeState.kind === 'full' }
+      return { isEnabled: true, isPressed: session.screen.currentFullScreenModeState.kind === 'full' }
 
     case DOCUMENT_SETTINGS_ENTRY:
       return { isEnabled: true, isPressed: isShowingSettings(session) }
 
     case AGENT_API_ENTRY:
-      return { isEnabled: true, isPressed: readings.isAgentApiEnabled }
+      return { isEnabled: true, isPressed: agentApiLinkOf(session, readings) === 'linked' }
 
     case DELAY_DIAGNOSTICS_ENTRY:
       return { isEnabled: true, isPressed: readings.isDelayDiagnosticsReportOpen === true }
@@ -146,6 +147,13 @@ function commandStateOf(
     default:
       return USABLE_AND_OFF
   }
+}
+
+// Spec: AG-12, IMPS-1068, EN-9, T-296
+/** @purity pure */
+function agentApiLinkOf(session: ScreenSession, readings: ScreenViewReadings): NonNullable<CommandItem['agentApiLink']> {
+  if (!readings.isAgentApiEnabled) return 'off'
+  return session.agentApi.currentAgentApiRelayLinkState.kind === 'admitted' ? 'linked' : 'unlinked'
 }
 
 /** @purity pure */
@@ -164,21 +172,22 @@ function commandItemFor(
     isChosen: false,
     label: iconLabel(icon, displayLanguageOf(session)),
     ...scheduleFilterMarkOf(icon, settings),
+    ...(icon === AGENT_API_ENTRY ? { agentApiLink: agentApiLinkOf(session, readings) } : {}),
   }
 }
 
-// see TV-12, EN-8, IC-117, IC-107, S-560, S-564
+// Spec: TV-12, EN-8, IC-117, IC-107, S-635, S-636, T-372
 /** @purity pure */
 function scheduleFilterMarkOf(icon: IconId, settings: DocumentSettings): Pick<CommandItem, 'isScheduleFilterApplied'> {
-  const isSearchFiltered = icon === SEARCH_ENTRY && isScheduleFilterAppliedIn(settings, 'searchPanel')
-  const isReportFiltered = icon === DELAY_DIAGNOSTICS_ENTRY && isScheduleFilterAppliedIn(settings, 'delayDiagnosticsReport')
+  const isSearchFiltered = icon === SEARCH_ENTRY && isScheduleFilterAppliedIn(settings, 'searchWindow')
+  const isReportFiltered = icon === DELAY_DIAGNOSTICS_ENTRY && isScheduleFilterAppliedIn(settings, 'delayDiagnosisReportWindow')
   return isSearchFiltered || isReportFiltered ? { isScheduleFilterApplied: true } : {}
 }
 
-// see T-109, BR-5
+// Spec: T-109, BR-5
 /** @purity pure */
 function inGroupBlocks<Row extends { readonly group: string | null }>(rows: readonly Row[]): readonly Row[] {
-  // WHY: a row with no group is a block of its own, so it keeps its place.
+  // Why: a row with no group is a block of its own, so it keeps its place.
   const blocks = new Map<string | Row, Row[]>()
   for (const row of rows) {
     const key = row.group ?? row
@@ -189,6 +198,7 @@ function inGroupBlocks<Row extends { readonly group: string | null }>(rows: read
   return [...blocks.values()].flat()
 }
 
+// Spec: IMPS-1231, IMPS-151
 /** @purity pure */
 function headerCommands(
   settings: DocumentSettings,
@@ -196,7 +206,7 @@ function headerCommands(
   readings: ScreenViewReadings,
 ): readonly CommandItem[] {
   return inGroupBlocks(iconRoster.icons.filter((row) => row.surfaces.includes(APP_HEADER)))
-    .map((row) => commandItemFor(row.rowId, settings, session, readings))
+    .map((row) => commandItemFor(row.specTableRowId, settings, session, readings))
 }
 
 const DIVIDER_SIDES = 2
@@ -206,7 +216,7 @@ export interface BrandingPlace {
   readonly documentTitleLeftPx: number
 }
 
-// see BR-2, BR-7, EP-1, FR-051
+// Spec: BR-2, BR-7, EP-1, FR-051, IMPS-1779
 /** @purity pure */
 export function brandingPlaceOf(): BrandingPlace {
   const chrome = NOT_STORED_CHROME_SCALE['S-235']
@@ -215,10 +225,10 @@ export function brandingPlaceOf(): BrandingPlace {
   return { brandingSeatPx, documentTitleLeftPx: insetsPx + brandingSeatPx + NOT_STORED_DOCUMENT_TITLE_SIZES['S-492'] }
 }
 
-// see U-31, FR-101, FR-038
+// Spec: U-31, FR-101, FR-038, IMPS-1758
 /** @purity pure */
 export function appHeaderItemsFromDocument(
-  schedule: Schedule,
+  schedule: ScheduleData,
   settings: DocumentSettings,
   session: ScreenSession,
   readings: ScreenViewReadings,
@@ -226,7 +236,8 @@ export function appHeaderItemsFromDocument(
   return {
     brandingText: BRANDING_LOGO?.text[displayLanguageOf(session)] ?? NO_WORDS,
     ...brandingPlaceOf(),
-    documentTitle: schedule.project.title,
+    appHeaderMaxHeightPx: SETTINGS_CONSTANTS.appHeaderMaxHeight,
+    documentTitle: schedule.project?.title ?? null,
 
     openedFileName: readings.openedFileName,
     fileSavedAt: readings.fileSavedAt,
@@ -244,8 +255,8 @@ const SCALE_ECHO_BY_END = new Map(displayWords.scaleEcho.map((entry) => [entry.e
 
 const PERCENT_SIGN = '%'
 
-// see FR-039, SE-2, FR-038
-// WHY: the number and the percent sign are no words (CR-411 decision 4); only the end word
+// Spec: FR-039, SE-2, FR-038, IMPS-1244
+// Why: the number and the percent sign are no words (CR-411 decision 4); only the end word
 // comes from the dictionary.
 /** @purity pure */
 export function displayScaleMessageText(
@@ -261,15 +272,15 @@ const JSON_FENCE_OPEN = '```json\n'
 
 const JSON_FENCE_CLOSE = '\n```'
 
-// see FR-068, FR-027, FR-038
+// Spec: FR-068, FR-027, FR-038, IMPS-1078, IMPS-1079, IMPS-1076, IMPS-1077
 /** @purity pure */
-export function imageToJsonPromptText(language: DisplayLanguage, schemaVersion: string): string {
-  const versionLine = `schemaVersion: ${schemaVersion}`
+export function imageToJsonPromptText(language: DisplayLanguage, grsJsonVersion: string): string {
+  const versionLine = `grsJsonVersion: ${grsJsonVersion}`
   const emptyDocument = JSON_FENCE_OPEN + imageToJsonPrompt.emptyDocument + JSON_FENCE_CLOSE
   return [imageToJsonPrompt[language], versionLine, emptyDocument].join('\n\n') + '\n'
 }
 
-// see FR-068, IO-10
+// Spec: FR-068, IO-10, IMPS-1080
 /** @purity pure */
 export function imageToJsonSchemaFile(): { readonly fileName: string; readonly text: string } {
   return { fileName: imageToJsonPrompt.schemaFileName, text: imageToJsonPrompt.schema + '\n' }
@@ -280,7 +291,7 @@ export function imageToJsonSchemaFile(): { readonly fileName: string; readonly t
 //   docs/spec/_assets/tbl-glossary.md (table T-109)
 //   docs/spec/_source/settings.json (tables T-202 and T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_DOCUMENT_TITLE_SIZES: {
   readonly 'S-225': number
   readonly 'S-226': number
@@ -301,25 +312,25 @@ const NOT_STORED_DOCUMENT_TITLE_SIZES: {
   'S-492': 1,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_CHROME_SCALE: {
   readonly 'S-235': number
 } = {
   'S-235': 0.6667,
 }
 
-// see T-109, FR-049
-const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'isBaselineVisible' | 'isPlanVisible' | 'isActualVisible' | 'isProgressLineVisible' | 'isProgressMarkerVisible' | 'isDateGridLinesVisible' | 'isGroupGridLinesVisible' | 'isAssigneeVisible' | 'isPercentCompleteVisible' | 'isDependencyVisible' | 'isPlanDatesVisible'>> = {
-  'IC-4': 'isBaselineVisible',
-  'IC-8': 'isPlanVisible',
-  'IC-9': 'isActualVisible',
-  'IC-39': 'isProgressLineVisible',
-  'IC-40': 'isProgressMarkerVisible',
-  'IC-42': 'isDateGridLinesVisible',
-  'IC-43': 'isGroupGridLinesVisible',
-  'IC-79': 'isAssigneeVisible',
-  'IC-80': 'isPercentCompleteVisible',
-  'IC-81': 'isDependencyVisible',
-  'IC-103': 'isPlanDatesVisible',
+// Spec: T-109, FR-049
+const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
+  'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
+  'IC-8': 'scheduleCanvasElements.isPlanBarVisible',
+  'IC-9': 'scheduleCanvasElements.isActualBarVisible',
+  'IC-39': 'scheduleCanvasElements.isProgressLineVisible',
+  'IC-40': 'scheduleCanvasElements.isProgressStatusMarkVisible',
+  'IC-42': 'scheduleCanvasElements.isDateGridLinesVisible',
+  'IC-43': 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
+  'IC-79': 'scheduleCanvasElements.isAssigneeLabelVisible',
+  'IC-80': 'scheduleCanvasElements.isPercentCompleteLabelVisible',
+  'IC-81': 'scheduleCanvasElements.isDependencyLineVisible',
+  'IC-103': 'scheduleCanvasElements.isPlanDatesVisible',
 }
 // </generated>

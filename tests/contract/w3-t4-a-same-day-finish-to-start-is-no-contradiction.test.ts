@@ -8,21 +8,21 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { REQUIREMENTS } from './cr-610-file-flow-stage'
 
-const VC_15_NOT_ND_3 = '⛔ `ND-3` の「終了日はその日を含む」を、FS の 1 日の差に数えてはならない（MUST NOT）'
+const VC_15_NOT_ND_3 = '`GRS` は、`ND-3` の「終了日はその日を含む」を、FS の 1 日の差に数えないこと。'
 const VC_15_SAME_DAY = '同じ瞬間は反せず、1 分でも前なら反する'
 const VC_15_FS = 'FS: 後続の `start` ≥ 先行の `finish` ＋ `linkLag`'
 
-// see AT-46
+// Spec: AT-46
 const FS = 1
 
 type Diagnose = (document: Document, calendar: unknown) => unknown
 
-// see PI-1, AM-19
+// Spec: PI-1, AM-19
 /** @purity pure */
 function findingRowsOf(document: Document): readonly string[] {
   const seam = (scheduleEntry as unknown as { diagnoseDelay?: Diagnose }).diagnoseDelay
   if (typeof seam !== 'function') throw new Error('the Schedule entry publishes no diagnoseDelay')
-  const report = seam(document, scheduleEntry.workingCalendarOf(document.schedule))
+  const report = seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
   const rows: string[] = []
   const seen = new Set<unknown>()
   const visit = (node: unknown): void => {
@@ -38,21 +38,28 @@ function findingRowsOf(document: Document): readonly string[] {
 
 const PREDECESSOR = 1
 const SUCCESSOR = 2
+const GROUP_ONE = '00000000-0000-4000-8000-000000000001'
+const GROUP_TWO = '00000000-0000-4000-8000-000000000002'
 
-// see VC-15
-// WHY: the predecessor runs 6 to 8 April and the successor is linked to it Finish-to-Start with lag 0.
+// Spec: VC-15
+// Why: the predecessor runs 6 to 8 April and the successor is linked to it Finish-to-Start with lag 0.
 /** @purity pure */
 function linkedDocument(successorStart: string, successorFinish: string): Document {
   const draft = taskGroupDocument([
-    { id: 'g1', parentId: null },
-    { id: 'g2', parentId: null },
+    { id: GROUP_ONE, parentId: null },
+    { id: GROUP_TWO, parentId: null },
   ])
-  draft['schedule'].project.statusDate = '2026-04-01T08:00:00'
-  draft['schedule'].tasks[0] = taskOf(PREDECESSOR, { start: '2026-04-06T08:00:00', finish: '2026-04-08T17:00:00' })
-  draft['schedule'].tasks[1] = taskOf(SUCCESSOR, {
+  draft['scheduleData'].project.statusDate = '2026-04-01T08:00:00'
+  draft['scheduleData'].tasks[0] = taskOf(PREDECESSOR, {
+    start: '2026-04-06T08:00:00',
+    finish: '2026-04-08T17:00:00',
+    grs: { taskGroupId: GROUP_ONE },
+  })
+  draft['scheduleData'].tasks[1] = taskOf(SUCCESSOR, {
     start: successorStart,
     finish: successorFinish,
-    dependencies: [{ predecessorUid: PREDECESSOR, linkType: FS, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }],
+    grs: { taskGroupId: GROUP_TWO },
+    predecessorLinks: [{ predecessorUid: PREDECESSOR, type: FS, linkLag: 0, lagFormat: 7 }],
   })
   const read = documentFromJson(JSON.stringify(draft))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
@@ -65,7 +72,7 @@ describe('VC-15 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// WHY: CR-710 compares instants in every document (FR-054, CR-710 section 11 question 9): the same instant holds, the same day earlier breaks.
+// Why: CR-710 compares instants in every document (FR-054, CR-710 section 11 question 9): the same instant holds, the same day earlier breaks.
 describe(`VC-15 -- ${VC_15_NOT_ND_3}`, () => {
   it('a successor that starts at the moment its predecessor finishes, on that day, is not a contradiction', () => {
     const rows = findingRowsOf(linkedDocument('2026-04-08T17:00:00', '2026-04-10T17:00:00'))

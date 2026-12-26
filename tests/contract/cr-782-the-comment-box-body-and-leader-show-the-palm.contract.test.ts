@@ -1,6 +1,6 @@
 // CR-782 spec-only tests: table T-269 PK-8 on the comment box body and leader, PK-11 on its anchor (FR-106).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,13 +13,13 @@ import { unbroken } from './spec-table'
 
 afterEach(restoreAnimationFrames)
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FR-106, T-269, PK-8, PK-11
+// Spec: FR-106, T-269, PK-8, PK-11
 const BODY_AND_LEADER_ARE_THE_PALM =
-  '（表 T-023d の `GR-14`、`_assets/tbl-settings.md` の 表 T-206 の `S-291`）では、表 T-269 の `PK-8` とすること（MUST）'
+  '`GRS` は、コメントボックスの本体と引出し線の掴み代（表 T-023d の `GR-14`、`_assets/tbl-settings.md` の 表 T-206 の `S-291`）では、表 T-269 の `PK-8` にすること。'
 const ANCHOR_IS_THE_MOVE_SHAPE =
-  '（表 T-023d の `GR-14`、`_assets/tbl-settings.md` の 表 T-206 の `S-292`）では、表 T-269 の `PK-11` とすること'
+  '`GRS` は、コメントボックスの線先の掴み代（表 T-023d の `GR-14`、`_assets/tbl-settings.md` の 表 T-206 の `S-292`）では、表 T-269 の `PK-11` にすること。'
 
 type Hit = NonNullable<Parameters<typeof pointerRowOf>[0]>
 
@@ -39,6 +39,7 @@ describe('FR-106: the clauses stand verbatim in the requirements', () => {
 })
 
 describe(`GR-14 comment box: ${BODY_AND_LEADER_ARE_THE_PALM}`, () => {
+  // Spec: IMPS-1632
   it('the body shows PK-8', () => {
     expect(pointerRowOf(hitOf({ kind: 'body' }), false)).toBe('PK-8')
   })
@@ -53,6 +54,7 @@ describe(`GR-14 comment box: ${BODY_AND_LEADER_ARE_THE_PALM}`, () => {
 })
 
 describe(`GR-14 comment box: ${ANCHOR_IS_THE_MOVE_SHAPE}`, () => {
+  // Spec: IMPS-1631
   it('the anchor shows PK-11', () => {
     expect(pointerRowOf(hitOf({ kind: 'anchor' }), false)).toBe('PK-11')
   })

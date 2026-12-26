@@ -6,18 +6,18 @@ import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { ERP_SAMPLE, REQUIREMENTS, openDocument, openStage, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const FR_053_OVER_THE_HEADER = '⚠️ `App Header` の上へは運べる —— パレットはヘッダーより手前に描く（表 T-337）。'
-const FR_053_FOLLOWS_THE_POINTER = '**掴み帯を握っているあいだ、パレットをポインタに追従させること（MUST）**'
-const FR_053_NEVER_OUT_OF_THE_WINDOW = '⛔ 掴み帯を閲覧環境の窓の外へ出してはならない（MUST NOT）。'
+const FR_053_OVER_THE_HEADER = '`GRS` は、パレットを `App Header` の上へ運べるようにすること。'
+const FR_053_FOLLOWS_THE_POINTER = 'グリップを握っている間、`GRS` はパレットをポインターに追従させること。'
+const FR_053_NEVER_OUT_OF_THE_WINDOW = '`GRS` は、グリップを閲覧環境の窓の外へ出さないこと。'
 const FR_053_WHAT_STAYS_IN =
-  '帯の上端と下端が窓の中に在り、帯の右端の `IC-53` と `IC-75` が窓の中に在ること（MUST） —— 追従しているあいだも、離して角が決まるときも、窓の大きさが変わったときも同じである。'
+  '`GRS` は、追従しているあいだも、離して角が決まるときも、窓の大きさが変わったときも、帯の上端と下端と、帯の右端の `IC-53` と `IC-75` を窓の中に置くこと。'
 const FR_053_MINIMIZED_SHOWS_THE_BAND_ONLY =
-  '⛔ 最小化しているあいだに出すのは掴み帯だけとし、ほかは何も出さないこと（MUST） —— 帯には掴めることを示す 表 T-109 の `IC-53` と、最小化の入口（同表の `IC-75`）が載ったままである。'
-const FR_152_FOLLOW_T_337 = '前後は `FR-152` の 表 T-337 に従うこと。'
-const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '⭐ 押下は、その点で最も手前に描かれた UI パーツが受けること（MUST）。'
-const T_337_NO_PART_STOPS_PRESSES_OUTSIDE = '⛔ UI パーツは、自分の外の押下を止めてはならない（MUST NOT）'
+  'パレットを最小化している間、`GRS` は、グリップだけを出すこと（`S-206` の間の記録の入口は次の文が足す）。'
+const FR_152_FOLLOW_T_337 = '`GRS` は、コマンドパレットの前後を、`FR-152` の 表 T-337 に従わせること。'
+const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '`GRS` は、押下を、押下の点で最も手前に描いた UI パーツに受けさせること。'
+const T_337_NO_PART_STOPS_PRESSES_OUTSIDE = '`GRS` は、UI パーツに、UI パーツの外の押下を止めさせないこと'
 const IN_3_A_PRESS_DROPS_THE_TRIGGER =
-  '⭐ 入口を押したら、その入口の説明の引き金は外れたものとすること（MUST） —— 押した入口が開いた UI パーツの上に、押す前の説明が残る。'
+  '人が入口を押したとき、`GRS` は、その入口の説明の引き金を外れたものとすること —— 押した入口が開いた UI パーツの上に、押す前の説明が残る。'
 const IC_75_SAME_ENTRANCE_RESTORES = '**同じ入口で戻す**'
 
 const CLAUSES: readonly string[] = [
@@ -48,7 +48,7 @@ const OPEN_HELP = rowOf(T_109, 'IC-22').id
 const PALETTE_NAME = bare(rowOf(T_103, 'U-26').by['確定名（英）'] ?? '')
 const NO_ARM = new Set(['', '—', '-'])
 const ARMING_IN_THE_PALETTE: readonly string[] = T_109.rows
-  .filter((row) => bareAll(row.by['面'] ?? '').includes(PALETTE_NAME) && !NO_ARM.has((row.by['構え'] ?? '').trim()))
+  .filter((row) => bareAll(row.by['面'] ?? '').includes(PALETTE_NAME) && !NO_ARM.has((row.by['構えている図形'] ?? '').trim()))
   .map((row) => row.id)
 
 const numberOf = (cell: string): number => {
@@ -58,18 +58,21 @@ const numberOf = (cell: string): number => {
   return value
 }
 
-// see S-124
+// Spec: S-124
 const S_124_MS = numberOf(rowOf(specTable('T-212'), 'S-124').by['値'] ?? '')
 
-// WHY: the two window sizes CR-575 section 9 names for the check on the shipped build.
+// Why: the two window sizes CR-575 section 9 names for the check on the shipped build.
 const TALL = { width: 1600, height: 1000 }
 const LOW = { width: 1600, height: 600 }
 
-// WHY: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
+// Why: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
 const SUBPIXEL = 0.5
 
-// WHY: past S-124 the description still needs a frame or two to be drawn and read back.
+// Why: past S-124 the description still needs a frame or two to be drawn and read back.
 const SHOW_ALLOWANCE_MS = 1_500
+// Why: a premise that the box comes waits for the box itself; S-124 + 1.5 s of wall clock missed boxes
+// Why: that came late on a loaded run (the cr-551 tooltip sweep, DFC-3863). The wait's timing is cr-576's, on the page's clock.
+const SHOWN_DEADLINE_MS = 15_000
 
 interface Rect {
   readonly left: number
@@ -116,7 +119,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-// see OP-3
+// Spec: OP-3
 async function openTheSample(size: { width: number; height: number }): Promise<Stage> {
   if (browser === null) throw new Error('the reference browser was not opened')
   const stage = await openStage(browser)
@@ -134,7 +137,7 @@ async function rectOf(page: Page, selector: string): Promise<Rect | null> {
   }, selector)
 }
 
-// see GR-19, FR-053
+// Spec: GR-19, FR-053
 async function readBand(page: Page): Promise<Band> {
   const read = await page.evaluate(
     ({ palette, grabMark, minimize }: { palette: string; grabMark: string; minimize: string }) => {
@@ -163,7 +166,7 @@ async function readBand(page: Page): Promise<Band> {
   return read
 }
 
-// see T-337
+// Spec: T-337
 async function frontIsInside(page: Page, point: Point, selector: string): Promise<boolean> {
   return page.evaluate(
     ({ at, wanted }: { at: { x: number; y: number }; wanted: string }) => {
@@ -196,7 +199,7 @@ async function pressAt(page: Page, point: Point): Promise<void> {
   await settle(page)
 }
 
-// see FR-053
+// Spec: FR-053
 async function carry(page: Page, from: Point, to: Point): Promise<void> {
   const steps = 12
   await page.mouse.move(from.x, from.y)
@@ -233,6 +236,7 @@ test('CR-575 -- FR-053, FR-152, T-337 and IN-3 still say what these cases press,
 })
 
 test.describe('CR-575 item 2 -- the band is carried over the App Header and stays the front there (FR-053, T-337 UZ-5 over UZ-8)', () => {
+  // Spec: IMPS-1816
   test('FR-053 / T-337: over the header the band center shows the palette, and the band carries it back', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -252,6 +256,7 @@ test.describe('CR-575 item 2 -- the band is carried over the App Header and stay
     }
   })
 
+  // Spec: IMPS-1836
   test('FR-053 / IC-75: over the header IC-75 minimizes to the band alone, and the same entrance restores it in place', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -282,6 +287,7 @@ test.describe('CR-575 item 2 -- the band is carried over the App Header and stay
 })
 
 test.describe('CR-575 item 3 -- the palette over the open help is in front and armable (T-337 UZ-5 over UZ-7, JDG-661)', () => {
+  // Spec: IMPS-1750, IMPS-1803
   test('T-337: with the help open, an entrance of the palette carried over the help is the front and arms', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -312,7 +318,7 @@ test.describe('CR-575 item 3 -- the palette over the open help is in front and a
       expect(await frontIsInside(page, centerOf((await readBand(page)).band), PALETTE), T_337_THE_FRONT_ONE_TAKES_THE_PRESS).toBe(true)
 
       await pressAt(page, target)
-      // WHY: data-armed is the mark the use-case tests read an armed entrance by; no row names one.
+      // Why: data-armed is the mark the use-case tests read an armed entrance by; no row names one.
       expect(await isArmed(page, arming), `${T_337_THE_FRONT_ONE_TAKES_THE_PRESS} (${arming})`).toBe(true)
       expect(await rectOf(page, HELP), T_337_NO_PART_STOPS_PRESSES_OUTSIDE).not.toBeNull()
     } finally {
@@ -329,6 +335,7 @@ test.describe('CR-575 item 4 -- the band never leaves the window (FR-053, JDG-66
     expect(insideWindow(read.minimize, read.window), `${FR_053_WHAT_STAYS_IN} ${when}: ${MINIMIZE} ${said(read.minimize)}`).toBe(true)
   }
 
+  // Spec: IMPS-1813
   test('FR-053: thrown past the top and the right edge, the band stays in while held and after release', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -352,6 +359,7 @@ test.describe('CR-575 item 4 -- the band never leaves the window (FR-053, JDG-66
     }
   })
 
+  // Spec: IMPS-1814
   test('FR-053: left at the bottom right corner, the band and its two marks stay in when the window shrinks', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -384,14 +392,15 @@ test.describe('CR-575 item 5 -- pressing an entrance drops its description (IN-3
       const at = centerOf(entrance)
       await page.mouse.move(at.x, at.y)
       await expect
-        .poll(() => tooltipText(page), { timeout: S_124_MS + SHOW_ALLOWANCE_MS, message: `premise: resting on ${OPEN_HELP} shows its description` })
+        .poll(() => tooltipText(page), { timeout: SHOWN_DEADLINE_MS, message: `premise: resting on ${OPEN_HELP} shows its description` })
         .not.toBe('')
 
-      // STEP: press without moving the pointer, so only the press can drop the trigger
+      // Step: press without moving the pointer, so only the press can drop the trigger
       await page.mouse.down()
       await page.mouse.up()
       await expect.poll(() => rectOf(page, HELP), { timeout: SHOW_ALLOWANCE_MS, message: `${OPEN_HELP} opens ${HELP}` }).not.toBeNull()
       await expect.poll(() => tooltipText(page), { timeout: SHOW_ALLOWANCE_MS, message: IN_3_A_PRESS_DROPS_THE_TRIGGER }).toBe('')
+      // Why: IN-3 -- elapsed time is what this case tests: a whole S-124 wait after the press still shows nothing.
       await page.waitForTimeout(S_124_MS + SHOW_ALLOWANCE_MS)
       expect(await tooltipText(page), IN_3_A_PRESS_DROPS_THE_TRIGGER).toBe('')
     } finally {

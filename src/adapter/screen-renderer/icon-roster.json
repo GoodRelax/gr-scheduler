@@ -1,16 +1,16 @@
 {
- "$comment": "GENERATED -- do not edit by hand. Generated from docs/spec/_assets/tbl-glossary.md, table T-109 (the whole of the icons, FR-029). Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is tools/generate_icon_roster.py. An icon is carried by its row id alone: table T-109 deliberately has no English column and no shape column, and the shapes are figure F-019. The `columns` map names SIX of the seven columns of that table; the settings-row column is not carried here, because tools/generate_entity_types.py prints it into src/. `armsShape` is a seventh field and no column of it -- it is derived from table T-012 of docs/spec/01-04-requirements.md and from docs/spec/_source/erd.json, and it exists because the arm column names a KIND of arm that stands against several entries at once.",
+ "$comment": "GENERATED -- do not edit by hand. Generated from docs/spec/_assets/tbl-glossary.md, table T-109 (the whole of the icons, FR-029). Rebuild: npm run gen -- npm run gen:check fails on drift. The generator is tools/generate_icon_roster.py. An icon is carried by its row id alone: table T-109 deliberately has no English column and no shape column, and the shapes are figure F-019. The `columns` map names SIX of the seven columns of that table; the settings-row column is not carried here, because tools/generate_entity_types.py prints it into src/. `armsShape` is a seventh field and no column of it -- it is derived from table T-012 of docs/spec/01-04-requirements.md and from docs/spec/_source/erd.json, and it exists because the arm column names a KIND of arm that stands against several entries at once. `uiPartNames` maps each row id of table T-103 that names exactly one UI part to that name, so src/ looks a UI part name up by its row id and never spells it (rule 03 section 1).",
  "columns": {
-  "rowId": "行 ID",
+  "specTableRowId": "行 ID",
   "surfaces": "面",
   "group": "群",
   "entryTo": "何の入口か",
   "authority": "正",
-  "arms": "構え"
+  "arms": "構えている図形"
  },
  "icons": [
   {
-   "rowId": "IC-7",
+   "specTableRowId": "IC-7",
    "surfaces": [
     "App Header"
    ],
@@ -21,7 +21,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-98",
+   "specTableRowId": "IC-98",
    "surfaces": [
     "App Header"
    ],
@@ -32,7 +32,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-1",
+   "specTableRowId": "IC-1",
    "surfaces": [
     "App Header"
    ],
@@ -43,18 +43,18 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-2",
+   "specTableRowId": "IC-2",
    "surfaces": [
     "App Header"
    ],
    "group": "文書",
-   "entryTo": "書き出す形式を選ぶ",
+   "entryTo": "エクスポートフォーマットを選ぶ",
    "authority": "`FR-096`（表 T-036 の `SK-12`）",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-3",
+   "specTableRowId": "IC-3",
    "surfaces": [
     "App Header"
    ],
@@ -65,7 +65,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-4",
+   "specTableRowId": "IC-4",
    "surfaces": [
     "App Header"
    ],
@@ -76,7 +76,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-8",
+   "specTableRowId": "IC-8",
    "surfaces": [
     "App Header"
    ],
@@ -87,7 +87,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-9",
+   "specTableRowId": "IC-9",
    "surfaces": [
     "App Header"
    ],
@@ -98,7 +98,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-10",
+   "specTableRowId": "IC-10",
    "surfaces": [
     "App Header"
    ],
@@ -109,7 +109,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-104",
+   "specTableRowId": "IC-104",
    "surfaces": [
     "App Header"
    ],
@@ -120,7 +120,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-105",
+   "specTableRowId": "IC-105",
    "surfaces": [
     "App Header"
    ],
@@ -131,7 +131,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-11",
+   "specTableRowId": "IC-11",
    "surfaces": [
     "App Header"
    ],
@@ -142,7 +142,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-12",
+   "specTableRowId": "IC-12",
    "surfaces": [
     "App Header"
    ],
@@ -153,7 +153,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-13",
+   "specTableRowId": "IC-13",
    "surfaces": [
     "App Header"
    ],
@@ -164,7 +164,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-14",
+   "specTableRowId": "IC-14",
    "surfaces": [
     "App Header"
    ],
@@ -175,7 +175,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-15",
+   "specTableRowId": "IC-15",
    "surfaces": [
     "App Header"
    ],
@@ -186,18 +186,18 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-100",
+   "specTableRowId": "IC-100",
    "surfaces": [
     "App Header"
    ],
    "group": "表示",
    "entryTo": "モノクロで描く・色に戻す（`S-74`）。<br>⚠️ **明暗テーマ（`IC-16`）とは別の値である** —— 理由は `FR-041` が持つ。<br>⛔ **`FR-049` の切り替えではない** —— `S-74` は 表 T-203 の行であり、同要求が見るのは 表 T-202 の真偽の行である。<br>⭐ 本行は明暗テーマの入口（`IC-16`）の左に並べる（`FR-041`）",
-   "authority": "`FR-041`（表 T-108 の `CM-64`）",
+   "authority": "`FR-041`（表 T-108 の `CM-111`）",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-16",
+   "specTableRowId": "IC-16",
    "surfaces": [
     "App Header"
    ],
@@ -208,40 +208,40 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-5",
+   "specTableRowId": "IC-5",
    "surfaces": [
     "App Header"
    ],
    "group": "履歴",
-   "entryTo": "編集を取り消す",
+   "entryTo": "編集を元に戻す",
    "authority": "`FR-031`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-6",
+   "specTableRowId": "IC-6",
    "surfaces": [
     "App Header"
    ],
    "group": "履歴",
-   "entryTo": "取り消した編集をやり直す",
+   "entryTo": "元に戻した編集をやり直す",
    "authority": "`FR-031`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-117",
+   "specTableRowId": "IC-117",
    "surfaces": [
     "App Header"
    ],
    "group": "調べる",
-   "entryTo": "検索パネルを出す（`S-442`）。<br>出ていれば前に出し（`FR-036` の 表 T-335 の `WB-11`）、入力欄へ焦点を戻す",
+   "entryTo": "検索ウィンドウを出す（`S-442`）。<br>出ていれば前に出し（`FR-036` の 表 T-335 の `WB-11`）、入力欄へ焦点を戻す",
    "authority": "`FR-151`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-107",
+   "specTableRowId": "IC-107",
    "surfaces": [
     "App Header"
    ],
@@ -252,7 +252,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-115",
+   "specTableRowId": "IC-115",
    "surfaces": [
     "App Header"
    ],
@@ -263,7 +263,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-20",
+   "specTableRowId": "IC-20",
    "surfaces": [
     "App Header"
    ],
@@ -274,7 +274,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-17",
+   "specTableRowId": "IC-17",
    "surfaces": [
     "App Header"
    ],
@@ -285,7 +285,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-21",
+   "specTableRowId": "IC-21",
    "surfaces": [
     "App Header"
    ],
@@ -296,7 +296,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-22",
+   "specTableRowId": "IC-22",
    "surfaces": [
     "App Header"
    ],
@@ -307,7 +307,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-23",
+   "specTableRowId": "IC-23",
    "surfaces": [
     "Command Palette"
    ],
@@ -318,7 +318,7 @@
    "armsShape": "rectangle"
   },
   {
-   "rowId": "IC-24",
+   "specTableRowId": "IC-24",
    "surfaces": [
     "Command Palette"
    ],
@@ -329,7 +329,7 @@
    "armsShape": "chevron"
   },
   {
-   "rowId": "IC-25",
+   "specTableRowId": "IC-25",
    "surfaces": [
     "Command Palette"
    ],
@@ -340,7 +340,7 @@
    "armsShape": "arrow"
   },
   {
-   "rowId": "IC-26",
+   "specTableRowId": "IC-26",
    "surfaces": [
     "Command Palette"
    ],
@@ -348,10 +348,10 @@
    "entryTo": "端点スパンを構える（`SH-4`）",
    "authority": "`FR-083`",
    "arms": "AR-2",
-   "armsShape": "endpointSpan"
+   "armsShape": "dumbbell"
   },
   {
-   "rowId": "IC-27",
+   "specTableRowId": "IC-27",
    "surfaces": [
     "Command Palette"
    ],
@@ -362,7 +362,7 @@
    "armsShape": "circle"
   },
   {
-   "rowId": "IC-28",
+   "specTableRowId": "IC-28",
    "surfaces": [
     "Command Palette"
    ],
@@ -373,7 +373,7 @@
    "armsShape": "hexagon"
   },
   {
-   "rowId": "IC-29",
+   "specTableRowId": "IC-29",
    "surfaces": [
     "Command Palette"
    ],
@@ -384,7 +384,7 @@
    "armsShape": "pentagon"
   },
   {
-   "rowId": "IC-30",
+   "specTableRowId": "IC-30",
    "surfaces": [
     "Command Palette"
    ],
@@ -395,7 +395,7 @@
    "armsShape": "diamond"
   },
   {
-   "rowId": "IC-31",
+   "specTableRowId": "IC-31",
    "surfaces": [
     "Command Palette"
    ],
@@ -406,7 +406,7 @@
    "armsShape": "square"
   },
   {
-   "rowId": "IC-32",
+   "specTableRowId": "IC-32",
    "surfaces": [
     "Command Palette"
    ],
@@ -417,7 +417,7 @@
    "armsShape": "star"
   },
   {
-   "rowId": "IC-33",
+   "specTableRowId": "IC-33",
    "surfaces": [
     "Command Palette"
    ],
@@ -428,7 +428,7 @@
    "armsShape": "triangleUp"
   },
   {
-   "rowId": "IC-34",
+   "specTableRowId": "IC-34",
    "surfaces": [
     "Command Palette"
    ],
@@ -439,7 +439,7 @@
    "armsShape": "triangleDown"
   },
   {
-   "rowId": "IC-83",
+   "specTableRowId": "IC-83",
    "surfaces": [
     "Command Palette"
    ],
@@ -450,7 +450,7 @@
    "armsShape": "file"
   },
   {
-   "rowId": "IC-84",
+   "specTableRowId": "IC-84",
    "surfaces": [
     "Command Palette"
    ],
@@ -461,7 +461,7 @@
    "armsShape": "box"
   },
   {
-   "rowId": "IC-85",
+   "specTableRowId": "IC-85",
    "surfaces": [
     "Command Palette"
    ],
@@ -472,7 +472,7 @@
    "armsShape": "floppyDisk"
   },
   {
-   "rowId": "IC-86",
+   "specTableRowId": "IC-86",
    "surfaces": [
     "Command Palette"
    ],
@@ -483,7 +483,7 @@
    "armsShape": "cylinder"
   },
   {
-   "rowId": "IC-87",
+   "specTableRowId": "IC-87",
    "surfaces": [
     "Command Palette"
    ],
@@ -491,10 +491,10 @@
    "entryTo": "同・会議の人",
    "authority": "`FR-078`",
    "arms": "AR-3",
-   "armsShape": "person"
+   "armsShape": "meetingPeople"
   },
   {
-   "rowId": "IC-88",
+   "specTableRowId": "IC-88",
    "surfaces": [
     "Command Palette"
    ],
@@ -502,10 +502,10 @@
    "entryTo": "同・嬉しい顔",
    "authority": "`FR-078`",
    "arms": "AR-3",
-   "armsShape": "smile"
+   "armsShape": "smilingFace"
   },
   {
-   "rowId": "IC-89",
+   "specTableRowId": "IC-89",
    "surfaces": [
     "Command Palette"
    ],
@@ -516,7 +516,7 @@
    "armsShape": "beerMug"
   },
   {
-   "rowId": "IC-61",
+   "specTableRowId": "IC-61",
    "surfaces": [
     "Command Palette"
    ],
@@ -527,7 +527,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-35",
+   "specTableRowId": "IC-35",
    "surfaces": [
     "Command Palette"
    ],
@@ -538,7 +538,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-36",
+   "specTableRowId": "IC-36",
    "surfaces": [
     "Command Palette"
    ],
@@ -549,7 +549,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-37",
+   "specTableRowId": "IC-37",
    "surfaces": [
     "Command Palette"
    ],
@@ -560,7 +560,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-38",
+   "specTableRowId": "IC-38",
    "surfaces": [
     "Command Palette"
    ],
@@ -571,7 +571,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-39",
+   "specTableRowId": "IC-39",
    "surfaces": [
     "Command Palette"
    ],
@@ -582,18 +582,18 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-40",
+   "specTableRowId": "IC-40",
    "surfaces": [
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "進捗マーカーを表示する・非表示にする",
+   "entryTo": "進捗ステータスマークを表示する・非表示にする",
    "authority": "`FR-049`（`FR-013`）",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-41",
+   "specTableRowId": "IC-41",
    "surfaces": [
     "Command Palette"
    ],
@@ -604,7 +604,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-42",
+   "specTableRowId": "IC-42",
    "surfaces": [
     "Command Palette"
    ],
@@ -615,7 +615,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-43",
+   "specTableRowId": "IC-43",
    "surfaces": [
     "Command Palette"
    ],
@@ -626,7 +626,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-79",
+   "specTableRowId": "IC-79",
    "surfaces": [
     "Command Palette"
    ],
@@ -637,7 +637,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-80",
+   "specTableRowId": "IC-80",
    "surfaces": [
     "Command Palette"
    ],
@@ -648,7 +648,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-81",
+   "specTableRowId": "IC-81",
    "surfaces": [
     "Command Palette"
    ],
@@ -659,7 +659,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-141",
+   "specTableRowId": "IC-141",
    "surfaces": [
     "Command Palette"
    ],
@@ -670,40 +670,40 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-142",
+   "specTableRowId": "IC-142",
    "surfaces": [
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "親タスクを結ぶ構えに入る（表 T-023b の `AR-7`）。<br>⭐ 親タスク表示（`IC-141`）のすぐ右に並べる —— 親タスクと子タスクを見る入口の右隣に、親タスクと子タスクを結ぶ入口を探せる。<br>⚠️ 群は `表示` であるが、押せば構える（`構え` の欄） —— 場所のために群を選ぶ先例は `IC-61` と `IC-103` の注が持つ",
+   "entryTo": "親タスクを結ぶ構えに入る（表 T-023b の `AR-7`）。<br>⭐ 親タスク表示（`IC-141`）のすぐ右に並べる —— 親タスクと子タスクを見る入口の右隣に、親タスクと子タスクを結ぶ入口を探せる。<br>⚠️ 群は `表示` であるが、押せば構える（`構えている図形` の欄） —— 場所のために群を選ぶ先例は `IC-61` と `IC-103` の注が持つ",
    "authority": "`FR-135`",
    "arms": "AR-7",
    "armsShape": null
   },
   {
-   "rowId": "IC-99",
+   "specTableRowId": "IC-99",
    "surfaces": [
     "Command Palette"
    ],
    "group": "表示",
    "entryTo": "文字サイズの段を変える（`S-70`。<br>3 値排他）。<br>⭐ **押すたびに 表 T-215 が刷る並びの次の段へ移り、末尾の次は先頭へ戻る** —— `FR-029` が同じ機能の入口を 2 か所に置くことを禁じているので、入口は 1 つであり、1 つの入口が 3 段すべてに届くには巡るほかない。<br>⚠️ **段の並びは 表 T-215 のものであって、本行が定めるものではない**",
-   "authority": "`FR-039`（表 T-108 の `CM-62`）",
+   "authority": "`FR-039`（表 T-108 の `CM-111`）",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-101",
+   "specTableRowId": "IC-101",
    "surfaces": [
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "積む向きを選ぶ（`S-58`。<br>2 値排他）。<br>⭐ **押すたびにもう一方の向きへ移る** —— `IC-16`（`S-72`）と同じ形であり、値が 2 つしか無いので巡りは往復になる",
-   "authority": "`FR-003`（表 T-108 の `CM-56`）",
+   "entryTo": "タスク配置方向を選ぶ（`S-58`。<br>2 値排他）。<br>⭐ **押すたびにもう一方の向きへ移る** —— `IC-16`（`S-72`）と同じ形であり、値が 2 つしか無いので巡りは往復になる",
+   "authority": "`FR-003`（表 T-108 の `CM-111`）",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-103",
+   "specTableRowId": "IC-103",
    "surfaces": [
     "Command Palette"
    ],
@@ -714,7 +714,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-44",
+   "specTableRowId": "IC-44",
    "surfaces": [
     "Command Palette"
    ],
@@ -725,7 +725,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-47",
+   "specTableRowId": "IC-47",
    "surfaces": [
     "Command Palette"
    ],
@@ -736,7 +736,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-48",
+   "specTableRowId": "IC-48",
    "surfaces": [
     "Command Palette"
    ],
@@ -747,7 +747,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-45",
+   "specTableRowId": "IC-45",
    "surfaces": [
     "Command Palette"
    ],
@@ -758,7 +758,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-50",
+   "specTableRowId": "IC-50",
    "surfaces": [
     "Command Palette"
    ],
@@ -769,25 +769,25 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-52",
+   "specTableRowId": "IC-52",
    "surfaces": [
-    "Help Modal",
+    "Help Window",
     "Resource List",
-    "Export Chooser",
-    "Open Chooser",
+    "Save As Dialog",
+    "Open As Dialog",
     "Properties Panel",
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Holiday Settings"
    ],
    "group": null,
-   "entryTo": "開いている面とプロパティパネルとウィンドウ（`FR-036` の 表 T-335 —— ヘルプ・検索パネル・遅延診断レポートの窓・担当リストのウィンドウ）を閉じる",
+   "entryTo": "開いている面とプロパティパネルとウィンドウ（`FR-036` の 表 T-335 —— ヘルプ・検索ウィンドウ・遅延診断レポートの窓・担当リストのウィンドウ）を閉じる",
    "authority": "表 T-028 の `IN-4`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-53",
+   "specTableRowId": "IC-53",
    "surfaces": [
     "Command Palette"
    ],
@@ -798,31 +798,31 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-75",
+   "specTableRowId": "IC-75",
    "surfaces": [
     "Command Palette"
    ],
    "group": null,
-   "entryTo": "掴み帯の右端で、パレットを最小化し、**同じ入口で戻す**（`S-200`）。<br>⭐ **`IC-53` の右に並ぶ**（`FR-053`）",
+   "entryTo": "グリップの右端で、パレットを最小化し、**同じ入口で戻す**（`S-200`）。<br>⭐ **`IC-53` の右に並ぶ**（`FR-053`）",
    "authority": "`FR-053`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-54",
+   "specTableRowId": "IC-54",
    "surfaces": [
     "Command Palette"
    ],
-   "group": "構え",
+   "group": "構えている図形",
    "entryTo": "いま構えている図形を示す。<br>**ボタンではない**",
    "authority": "表 T-023b",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-102",
+   "specTableRowId": "IC-102",
    "surfaces": [
-    "Help Modal"
+    "Help Window"
    ],
    "group": null,
    "entryTo": "マウスのホイールを示す。<br>**ボタンではない** —— ヘルプの凡例に置き、割当の語の中のホイールをこの図形で示す",
@@ -831,9 +831,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-128",
+   "specTableRowId": "IC-128",
    "surfaces": [
-    "Help Modal"
+    "Help Window"
    ],
    "group": null,
    "entryTo": "ヘルプの言語を選ぶ（`S-434`）。<br>⭐ 図形は `IC-21` と同じである",
@@ -842,7 +842,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-58",
+   "specTableRowId": "IC-58",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -853,18 +853,18 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-59",
+   "specTableRowId": "IC-59",
    "surfaces": [
     "Task Group Panel"
    ],
    "group": null,
-   "entryTo": "このタスクグループを隠す",
+   "entryTo": "このタスクグループを親に格納する",
    "authority": "表 T-051 の `HF-3`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-77",
+   "specTableRowId": "IC-77",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -875,7 +875,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-90",
+   "specTableRowId": "IC-90",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -886,7 +886,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-91",
+   "specTableRowId": "IC-91",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -897,7 +897,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-60",
+   "specTableRowId": "IC-60",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -908,7 +908,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-82",
+   "specTableRowId": "IC-82",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -919,7 +919,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-106",
+   "specTableRowId": "IC-106",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -930,9 +930,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-118",
+   "specTableRowId": "IC-118",
    "surfaces": [
-    "Search Panel"
+    "Search Window"
    ],
    "group": null,
    "entryTo": "タスクとマイルストーンの表を出す",
@@ -941,9 +941,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-119",
+   "specTableRowId": "IC-119",
    "surfaces": [
-    "Search Panel"
+    "Search Window"
    ],
    "group": null,
    "entryTo": "コメントボックスの表を出す",
@@ -952,37 +952,37 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-153",
+   "specTableRowId": "IC-153",
    "surfaces": [
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List"
    ],
    "group": null,
-   "entryTo": "その表のすべての列のフィルタをクリアし、並びを既定の並び（`FR-151` の 表 T-330 の `SV-8`）へ戻す。<br>⭐ 語・表示の列の値・スケジュールフィルタ（`IC-143`）は変えない。<br>戻すものが無いあいだは効かない",
+   "entryTo": "その表のすべての列のフィルターをクリアし、並びを既定の並び（`FR-151` の 表 T-330 の `SV-8`）へ戻す。<br>⭐ 語・表示の列の値・日程抽出（`IC-143`）は変えない。<br>戻すものが無いあいだは効かない",
    "authority": "`FR-151` の 表 T-330 の `SV-1`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-143",
+   "specTableRowId": "IC-143",
    "surfaces": [
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List"
    ],
    "group": null,
-   "entryTo": "その表のスケジュールフィルタを掛け、同じ入口で解除する（`_assets/tbl-settings.md` の 表 T-203 の `S-560`・`S-564`・`S-568`）。<br>⭐ 検索パネルではタスクの表を出しているときだけ置く。<br>掛けていないあいだ、チェックの入った行が 1 つも無いときは効かない（`FR-151` の 表 T-353 の `TV-5`）。<br>掛けているあいだは赤（同表の `TV-12`）",
+   "entryTo": "その表で日程抽出し、同じ入口で解除する（`_assets/tbl-settings.md` の 表 T-203 の `S-635`・`S-636`・`S-637` の `isScheduleFilteredByChecks`）。<br>⭐ 検索ウィンドウではタスクの表を出しているときだけ置く。<br>掛けていないあいだ、チェックの入った行が 1 つも無いときは効かない（`FR-151` の 表 T-353 の `TV-5`）。<br>掛けているあいだは赤（同表の `TV-12`）",
    "authority": "`FR-151` の 表 T-353",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-129",
+   "specTableRowId": "IC-129",
    "surfaces": [
-    "Help Modal",
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Help Window",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List"
    ],
    "group": null,
@@ -992,11 +992,11 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-130",
+   "specTableRowId": "IC-130",
    "surfaces": [
-    "Help Modal",
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Help Window",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List"
    ],
    "group": null,
@@ -1006,11 +1006,11 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-131",
+   "specTableRowId": "IC-131",
    "surfaces": [
-    "Help Modal",
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Help Window",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List"
    ],
    "group": null,
@@ -1020,23 +1020,23 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-122",
+   "specTableRowId": "IC-122",
    "surfaces": [
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List"
    ],
    "group": null,
-   "entryTo": "列のフィルタと並べ替えを開く（列の見出しごとに 1 つ）。<br>⭐ [表示] の列と、修正案の表の `FM-1` には置かない（`FR-151` の 表 T-330 の `SV-7`、`FR-134` の 表 T-374 の `FM-1`）",
+   "entryTo": "列のフィルターと並べ替えを開く（列の見出しごとに 1 つ）。<br>⭐ [表示] の列と、修正案の表の `FM-1` には置かない（`FR-151` の 表 T-330 の `SV-7`、`FR-134` の 表 T-374 の `FM-1`）",
    "authority": "`FR-151`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-123",
+   "specTableRowId": "IC-123",
    "surfaces": [
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List",
     "Properties Panel"
    ],
@@ -1047,10 +1047,10 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-124",
+   "specTableRowId": "IC-124",
    "surfaces": [
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List",
     "Properties Panel"
    ],
@@ -1061,10 +1061,10 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-125",
+   "specTableRowId": "IC-125",
    "surfaces": [
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List",
     "Properties Panel"
    ],
@@ -1075,10 +1075,10 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-126",
+   "specTableRowId": "IC-126",
    "surfaces": [
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List",
     "Properties Panel"
    ],
@@ -1089,44 +1089,44 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-127",
+   "specTableRowId": "IC-127",
    "surfaces": [
-    "Search Panel",
-    "Delay Diagnostics Report",
+    "Search Window",
+    "Delay Diagnosis Report",
     "Resource List"
    ],
    "group": null,
-   "entryTo": "表・入力欄・タイトルバーの面の名の字の大きさの段（`S-429`、3 値排他）を変え、3 つの表のウィンドウ（検索パネル・遅延診断レポート・担当リスト）はその 1 つの段を共に使うので、どのウィンドウで押しても 3 つの字が変わる。<br>⭐ 押すたびに `tbl-settings.md` の 表 T-333 の並びの次の段へ移り、末尾の次は先頭へ戻る（`IC-99` と同じ巡り方）",
+   "entryTo": "表・入力欄・タイトルバーの面の名の字の大きさの段（`S-429`、3 値排他）を変え、3 つの表のウィンドウ（検索ウィンドウ・遅延診断レポート・担当リスト）はその 1 つの段を共に使うので、どのウィンドウで押しても 3 つの字が変わる。<br>⭐ 押すたびに `tbl-settings.md` の 表 T-333 の並びの次の段へ移り、末尾の次は先頭へ戻る（`IC-99` と同じ巡り方）",
    "authority": "`FR-151` の 表 T-330 の `SV-16`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-168",
+   "specTableRowId": "IC-168",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
-   "entryTo": "窓を開いたまま、いまの文書で遅延診断をやり直し、日程表の印と窓の中身を作り直す（`FR-130`）。<br>語を添えた入口で、語は 表 T-206 の `S-623` の太さで描く。<br>`RW-11` のどの表でも在る",
+   "entryTo": "窓を開いたまま、いまの文書で遅延診断をやり直し、タスクグループレーンズの印と窓の中身を作り直す（`FR-130`）。<br>語を添えた入口で、語は 表 T-206 の `S-623` の太さで描く。<br>`RW-11` のどの表でも在る",
    "authority": "表 T-346 の `RW-1` ・ `RW-3`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-140",
+   "specTableRowId": "IC-140",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
-   "entryTo": "`.md` のファイルに書き出す（札は `.md`）。<br>中身は `IC-108` のコピーと同じ文字列、置き場と名は 表 T-346 の `RW-7`",
+   "entryTo": "`.md` のファイルにエクスポートする（ボタンの名は `.md`）。<br>中身は `IC-108` のコピーと同じ文字列、置き場と名は 表 T-346 の `RW-7`",
    "authority": "`FR-134`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-108",
+   "specTableRowId": "IC-108",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
    "entryTo": "まとめと表を Markdown の文字列にしてクリップボードへ置く（表 T-346 の `RW-6`）",
@@ -1135,9 +1135,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-154",
+   "specTableRowId": "IC-154",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
    "entryTo": "遅延診断レポートの窓に、まとめと 表 T-347 の診断結果の表を出す（`FR-155`）",
@@ -1146,9 +1146,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-155",
+   "specTableRowId": "IC-155",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
    "entryTo": "修正案を、チェック・修正前・修正後を並べた 表 T-374 の表で出す（`FR-155`）",
@@ -1157,9 +1157,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-156",
+   "specTableRowId": "IC-156",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
    "entryTo": "直した行の記録の表（表 T-374）を出す —— 記録が 1 行以上あるときだけ置く",
@@ -1168,20 +1168,20 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-157",
+   "specTableRowId": "IC-157",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
-   "entryTo": "いまのファイルへ上書きして保存し、書けたらチェックの入った直しを 1 つの束で発行する",
+   "entryTo": "いまのファイルへ上書きして保存し、書けたらチェックの入った直しを 1 つのバッチで発行する",
    "authority": "`FR-155` ・ 表 T-346 の `RW-12`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-158",
+   "specTableRowId": "IC-158",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
    "entryTo": "修正する前の文書をバックアップとして別名で保存し、書けたら `IC-157` と同じく発行する",
@@ -1190,31 +1190,31 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-166",
+   "specTableRowId": "IC-166",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
-   "entryTo": "修正案の表の、修正のしかたが機械の行と、択が 1 つの選ぶの行に、まとめてチェックを入れる",
+   "entryTo": "修正案の表の、修正方法が機械の行と、択が 1 つの選ぶの行に、まとめてチェックを入れる",
    "authority": "表 T-346 の `RW-18`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-169",
+   "specTableRowId": "IC-169",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
-   "entryTo": "修正の記録の表を `.tsv` のファイルに書き出す。<br>置き場・名・中身は 表 T-346 の `RW-20`",
+   "entryTo": "修正の記録の表を `.tsv` のファイルにエクスポートする。<br>置き場・名・中身は 表 T-346 の `RW-20`",
    "authority": "`FR-155` ・ 表 T-346 の `RW-20`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-159",
+   "specTableRowId": "IC-159",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
    "entryTo": "人が修正する指摘のうち、いまの行の 1 つ前へ移って飛ぶ",
@@ -1223,9 +1223,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-160",
+   "specTableRowId": "IC-160",
    "surfaces": [
-    "Delay Diagnostics Report"
+    "Delay Diagnosis Report"
    ],
    "group": null,
    "entryTo": "人が修正する指摘のうち、いまの行の次へ移って飛ぶ",
@@ -1234,7 +1234,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-62",
+   "specTableRowId": "IC-62",
    "surfaces": [
     "Command Palette"
    ],
@@ -1245,7 +1245,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-132",
+   "specTableRowId": "IC-132",
    "surfaces": [
     "Command Palette"
    ],
@@ -1256,7 +1256,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-63",
+   "specTableRowId": "IC-63",
    "surfaces": [
     "Resource List"
    ],
@@ -1267,7 +1267,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-64",
+   "specTableRowId": "IC-64",
    "surfaces": [
     "Resource List"
    ],
@@ -1278,7 +1278,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-65",
+   "specTableRowId": "IC-65",
    "surfaces": [
     "Resource List"
    ],
@@ -1289,7 +1289,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-66",
+   "specTableRowId": "IC-66",
    "surfaces": [
     "Resource List"
    ],
@@ -1300,7 +1300,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-67",
+   "specTableRowId": "IC-67",
    "surfaces": [
     "Resource List"
    ],
@@ -1311,7 +1311,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-68",
+   "specTableRowId": "IC-68",
    "surfaces": [
     "Resource List"
    ],
@@ -1322,7 +1322,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-133",
+   "specTableRowId": "IC-133",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1333,7 +1333,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-134",
+   "specTableRowId": "IC-134",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1344,7 +1344,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-163",
+   "specTableRowId": "IC-163",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1355,7 +1355,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-164",
+   "specTableRowId": "IC-164",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1366,7 +1366,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-165",
+   "specTableRowId": "IC-165",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1377,7 +1377,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-135",
+   "specTableRowId": "IC-135",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1388,7 +1388,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-136",
+   "specTableRowId": "IC-136",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1399,7 +1399,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-137",
+   "specTableRowId": "IC-137",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1410,7 +1410,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-138",
+   "specTableRowId": "IC-138",
    "surfaces": [
     "Holiday Settings"
    ],
@@ -1421,9 +1421,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-71",
+   "specTableRowId": "IC-71",
    "surfaces": [
-    "Open Chooser"
+    "Open As Dialog"
    ],
    "group": null,
    "entryTo": "読んだ内容で現在の文書を置き換える",
@@ -1432,9 +1432,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-72",
+   "specTableRowId": "IC-72",
    "surfaces": [
-    "Open Chooser"
+    "Open As Dialog"
    ],
    "group": null,
    "entryTo": "読んだ内容を現在の文書へ合流させる",
@@ -1443,9 +1443,9 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-73",
+   "specTableRowId": "IC-73",
    "surfaces": [
-    "Open Chooser"
+    "Open As Dialog"
    ],
    "group": null,
    "entryTo": "読んだ内容を変更前の予定として重ねる",
@@ -1454,7 +1454,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-74",
+   "specTableRowId": "IC-74",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -1465,7 +1465,7 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-78",
+   "specTableRowId": "IC-78",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -1476,18 +1476,40 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-92",
+   "specTableRowId": "IC-92",
    "surfaces": [
     "Task Group Panel"
    ],
    "group": null,
-   "entryTo": "最も浅い段を 1 階層だけ展開する",
+   "entryTo": "最上位のタスクグループを展開する",
    "authority": "表 T-051 の `HF-16`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-93",
+   "specTableRowId": "IC-172",
+   "surfaces": [
+    "Task Group Panel"
+   ],
+   "group": null,
+   "entryTo": "すべてのタスクグループを 1 階層展開する（枝ごとに、いま描いているいちばん深い所の 1 つ下まで）",
+   "authority": "表 T-051 の `HF-22`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
+   "specTableRowId": "IC-173",
+   "surfaces": [
+    "Task Group Panel"
+   ],
+   "group": null,
+   "entryTo": "すべてのタスクグループを 1 階層折りたたむ（枝ごとに、いま描いているいちばん深い段を隠す）",
+   "authority": "表 T-051 の `HF-23`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
+   "specTableRowId": "IC-93",
    "surfaces": [
     "Task Group Panel"
    ],
@@ -1498,29 +1520,29 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-76",
+   "specTableRowId": "IC-76",
    "surfaces": [
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "操作と描画の記録を始め、**同じ入口で止める**（`S-206`）。<br>止めたとき記録はクリップボードへ渡る（表 T-008 の `CHN-9`）。<br>⭐ パレットを最小化しているあいだも、記録していれば掴み帯に押下状態で載る（`FR-053`）",
+   "entryTo": "操作と描画の記録を始め、**同じ入口で止める**（`S-206`）。<br>止めたとき記録はクリップボードへ渡る（表 T-008 の `CHN-9`）。<br>⭐ パレットを最小化しているあいだも、記録していればグリップに押下状態で載る（`FR-053`）",
    "authority": "`FR-102`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-95",
+   "specTableRowId": "IC-95",
    "surfaces": [
     "Difference Review"
    ],
    "group": null,
-   "entryTo": "重複しているタスクを、開いたファイルの値で取り込む（表 T-032a の `MM-1`）",
+   "entryTo": "重複しているタスクを、開いたファイルの値でインポートする（表 T-032a の `MM-1`）",
    "authority": "`FR-022`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-96",
+   "specTableRowId": "IC-96",
    "surfaces": [
     "Difference Review"
    ],
@@ -1531,29 +1553,52 @@
    "armsShape": null
   },
   {
-   "rowId": "IC-97",
+   "specTableRowId": "IC-97",
    "surfaces": [
     "Difference Review"
    ],
    "group": null,
-   "entryTo": "取り込みをやめ、取り込み前の状態へ戻す（表 T-032a の `MM-4`）",
+   "entryTo": "インポートをやめ、インポート前の状態へ戻す（表 T-032a の `MM-4`）。<br>⭐ 版が同じ文書の壊れた所を問うとき（`FR-382`）も、同じ入口でインポートをやめる",
    "authority": "`FR-022`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-139",
+   "specTableRowId": "IC-170",
+   "surfaces": [
+    "Difference Review"
+   ],
+   "group": null,
+   "entryTo": "版が同じ文書の壊れた所を捨てて、残りを開く（`FR-382`）。<br>⭐ 壊れた所を問うときだけ置き、合流で問うときは置かない —— そのときの面の入口は、この入口と `IC-97` の 2 つである（表 T-660 の `IMPS-2020`）",
+   "authority": "`FR-382`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
+   "specTableRowId": "IC-171",
+   "surfaces": [
+    "Schedule Canvas",
+    "Comment Box"
+   ],
+   "group": null,
+   "entryTo": "ハイパーリンクの所（`hyperlinkAddress`）を閲覧環境の新しいタブで開く。<br>図形は外部リンクの印（四角から右上へ出る矢印）。<br>置き場はタスクとマイルストーンの名称ラベルの右肩の上（`FR-109` の 表 T-444 の `IMPS-2030`）と、コメントボックスの本文の箱の右肩の上（`FR-097` の 表 T-663 の `IMPS-2032`）。<br>⭐ `hyperlinkAddress` を持つものにだけ描く —— 押したときの振舞いは `IMPS-2031` が持つ",
+   "authority": "`FR-109`",
+   "arms": null,
+   "armsShape": null
+  },
+  {
+   "specTableRowId": "IC-139",
    "surfaces": [
     "Properties Panel"
    ],
    "group": null,
-   "entryTo": "`GRS` がこのブラウザに持つ値を消し、ページを読み直す（GRS リセット）。<br>⭐ 置き場は文書の設定の面（`IC-17`）の頭、テーマ色の欄の上 —— 規則は `FR-153` が持つ。<br>消すものと残すものは同要求の 表 T-345 が持ち、問い方は 表 T-037 の `NT-7` が持つ（示す文は 表 T-234 の `QN-11`）",
+   "entryTo": "`GRS` がこのブラウザーに持つ値を消し、ページを読み直す（GRS リセット）。<br>⭐ 置き場は文書設定の面（`IC-17`）の頭、テーマ色の欄の上 —— 規則は `FR-153` が持つ。<br>消すものと残すものは同要求の 表 T-345 が持ち、問い方は 表 T-037 の `NT-7` が持つ（示す文は 表 T-234 の `QN-11`）",
    "authority": "`FR-153`",
    "arms": null,
    "armsShape": null
   },
   {
-   "rowId": "IC-162",
+   "specTableRowId": "IC-162",
    "surfaces": [
     "Properties Panel"
    ],
@@ -1563,5 +1608,70 @@
    "arms": null,
    "armsShape": null
   }
- ]
+ ],
+ "uiPartNames": {
+  "U-1": "Task Groups",
+  "U-2": "Task Bars",
+  "U-3": "Plan Bar",
+  "U-4": "Actual Bar",
+  "U-5": "Progress Status Mark",
+  "U-6": "Resume Mark",
+  "U-7": "Name Label",
+  "U-8": "Assignee Label",
+  "U-9": "Progress Line",
+  "U-10": "Cursor",
+  "U-11": "Status Line",
+  "U-12": "Dual Cursor",
+  "U-13": "Guide Cursor",
+  "U-14": "Comment Box",
+  "U-15": "Highlight Boxes",
+  "U-15a": "Annotations",
+  "U-16": "Dependency Line",
+  "U-17": "Date Grid Lines",
+  "U-18": "Task Group Grid Lines",
+  "U-19": "Time Ruler",
+  "U-20": "Watermark",
+  "U-21": "Scrollbars",
+  "U-22": "Task Group Panel",
+  "U-23": "Task Group Title Tree",
+  "U-24": "Panel Divider",
+  "U-25": "Properties Panel",
+  "U-26": "Command Palette",
+  "U-27": "Project Title",
+  "U-30": "Help Window",
+  "U-31": "App Header",
+  "U-32": "Schedule Canvas",
+  "U-36": "Agent API",
+  "U-37": "WatermarkUnlockPassword",
+  "U-38": "Armed Shape",
+  "U-39": "Selection",
+  "U-40": "Marquee",
+  "U-41": "Percent Complete Label",
+  "U-42": "Pointer",
+  "U-45": "GoodRelax Scheduler",
+  "U-46": "Pinned Task Group",
+  "U-47": "Task Group Buttons",
+  "U-48": "Pin Button",
+  "U-49": "Resource List",
+  "U-50": "Task Group Lanes",
+  "U-52": "Actual Dummy",
+  "U-51": "ScreenState",
+  "U-53": "Tooltip",
+  "U-54": "Save As Dialog",
+  "U-55": "Confirmation",
+  "U-56": "Open As Dialog",
+  "U-58": "Opened File Name",
+  "U-59": "File Saved At",
+  "U-60": "Watermark Unlock",
+  "U-61": "Difference Review",
+  "U-62": "Import Report",
+  "U-57": "Notification Area",
+  "U-63": "Deadline Mark",
+  "U-64": "Search Window",
+  "U-65": "Holiday Settings",
+  "U-66": "Delay Diagnosis Report",
+  "U-67": "Filtered by Checks Bar",
+  "U-68": "Drop Cue",
+  "U-69": "GRS Relay Connection Dialog"
+ }
 }

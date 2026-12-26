@@ -1,11 +1,11 @@
-// Puts the application and one document into a single .html file, and reads the document back out.
+// File: DocumentCodec: Puts the application and one document into a single .html file, and reads the document back out.
 // @unit      UF-37   (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
-// @purity    semi-pure-b
+// @purity    semi-pure-mutable
 
 import type { Document } from '../../entity/document-model/document/document'
 import type { AppShellSource } from './app-shell-source'
-import { documentFromJson, jsonFromDocument, type JsonDecoding } from './json-codec'
+import { documentFromJson, jsonFromDocument, type JsonDecoding, type WrittenVersions } from './json-codec'
 
 export type EmbeddedHtmlFaultReason =
   | 'appShellUnavailable'
@@ -46,11 +46,13 @@ function isUsableElementId(elementId: string): boolean {
   return elementId !== '' && !BREAKING_ELEMENT_ID_CHARACTER.test(elementId)
 }
 
+// Spec: IMPS-1070
 /** @purity pure */
-function embeddedJson(document: Document): string {
-  return jsonFromDocument(document).replaceAll('<', '\\u003c')
+function embeddedJson(document: Document, versions: WrittenVersions | undefined): string {
+  return jsonFromDocument(document, versions).replaceAll('<', '\\u003c')
 }
 
+// Spec: IMPS-1070
 /** @purity pure */
 function containerHtml(elementId: string, json: string): string {
   return `<script type="${CONTAINER_TYPE}" id="${elementId}">${json}</script>`
@@ -93,7 +95,7 @@ function containerSpans(html: string, elementId: string): readonly ElementSpan[]
   return spans
 }
 
-// WHY: not at the top of <head>: that pushes <meta charset> past the first 1024 bytes a browser reads.
+// Why: not at the top of <head>: that pushes <meta charset> past the first 1024 bytes a browser reads.
 /** @purity pure */
 function indexOfInsertion(html: string): number {
   const lower = html.toLowerCase()
@@ -126,7 +128,7 @@ function htmlWithContainer(html: string, elementId: string, json: string): Embed
   return { ok: true, html: `${html.slice(0, only.begin)}${container}${html.slice(only.end)}` }
 }
 
-// see FR-067
+// Spec: IMPS-1073
 /** @purity pure */
 function htmlWithout(html: string, elementIds: readonly string[]): string {
   let left = html
@@ -140,8 +142,8 @@ function htmlWithout(html: string, elementIds: readonly string[]): string {
   return left
 }
 
-// see IO-7, FR-067, PI-20
-// WHY: the ids are tried in the order given and the first one found decides, so the read order is the caller's.
+// Spec: IO-7, FR-067, PI-20, IMPS-1075, IMPS-1071
+// Why: the ids are tried in the order given and the first one found decides, so the read order is the caller's.
 /** @purity pure */
 export function documentFromEmbeddedHtml(
   html: string,
@@ -158,11 +160,12 @@ export function documentFromEmbeddedHtml(
   return { ok: false, reason: 'entryCountNotOne', entryCount: 0 }
 }
 
-// see IO-7, FR-067
-/** @purity semi-pure-b */
+// Spec: IO-7, FR-067, IMPS-1073
+/** @purity semi-pure-mutable */
 export async function exportEmbeddedHtml(
   source: AppShellSource,
   document: Document,
+  versions?: WrittenVersions,
 ): Promise<EmbeddedHtmlExport> {
   const reading = await source.readAppShell()
   if (!reading.ok) return { ok: false, fault: fault('appShellUnavailable', reading.what) }
@@ -178,5 +181,5 @@ export async function exportEmbeddedHtml(
     }
   }
 
-  return htmlWithContainer(htmlWithout(html, omittedElementIds), embeddedDocumentElementId, embeddedJson(document))
+  return htmlWithContainer(htmlWithout(html, omittedElementIds), embeddedDocumentElementId, embeddedJson(document, versions))
 }

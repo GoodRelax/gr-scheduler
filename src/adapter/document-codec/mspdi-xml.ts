@@ -1,4 +1,4 @@
-// DocumentCodec, MSPDI half -- converts between XML text and the element tree.
+// File: DocumentCodec, MSPDI half: converts between XML text and the element tree.
 // @unit      UF-153  (docs/spec/05-07-design.md, table T-075)
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
@@ -8,9 +8,14 @@ export interface MspdiFault {
   readonly what: string
 }
 
+// Spec: IMPS-2022, MR-4
+// Why: notConformingToSchema is a file not closed as XML or with a root that is not Project, told by RS-96;
+// strayProjectSummary refuses a row of a readable file (MR-4), which has no row of its own in table T-233.
+export type MspdiRefusalReason = 'notConformingToSchema' | 'strayProjectSummary'
+
 export interface XmlElement {
   readonly name: string
-  // TRAP: meaningful only when children is empty; whitespace between child elements is layout.
+  // Trap: meaningful only when children is empty; whitespace between child elements is layout.
   readonly text: string
   readonly children: readonly XmlElement[]
 }
@@ -21,7 +26,7 @@ interface OpenElement {
   readonly children: XmlElement[]
 }
 
-// WHY: rootNamespace is the URI the root's own start tag binds to the root's prefix; null when it binds none (EX-15).
+// Why: rootNamespace is the URI the root's own start tag binds to the root's prefix; null when it binds none (EX-15).
 type XmlReading =
   | { readonly ok: true; readonly root: XmlElement; readonly rootNamespace: string | null }
   | { readonly ok: false; readonly fault: MspdiFault }
@@ -71,8 +76,8 @@ function decodedText(raw: string): string | null {
   return out
 }
 
-// WHY: an explicit stack, since nothing bounds nesting before validation and recursion would overflow.
-// see FR-023
+// Why: an explicit stack, since nothing bounds nesting before validation and recursion would overflow.
+// Spec: FR-023, IMPS-929, MR-2
 /** @purity pure */
 export function readXml(text: string): XmlReading {
   const stack: OpenElement[] = []
@@ -106,33 +111,11 @@ export function readXml(text: string): XmlReading {
     }
     foundAt = open
 
-    if (text.startsWith('<!--', foundAt)) {
-      const end = text.indexOf('-->', foundAt + 4)
-      if (end < 0) return { ok: false, fault: mspdiFault(where(), 'an unterminated comment') }
-      foundAt = end + 3
-      continue
-    }
-    if (text.startsWith('<![CDATA[', foundAt)) {
-      const end = text.indexOf(']]>', foundAt + 9)
-      if (end < 0) return { ok: false, fault: mspdiFault(where(), 'an unterminated CDATA section') }
-      const frame = stack[stack.length - 1]
-      if (frame === undefined) {
-        return { ok: false, fault: mspdiFault('', 'a CDATA section outside the root element') }
-      }
-      frame.texts.push(text.slice(foundAt + 9, end))
-      foundAt = end + 3
-      continue
-    }
-    if (text.startsWith('<!DOCTYPE', foundAt)) {
-      return {
-        ok: false,
-        fault: mspdiFault('', 'a DOCTYPE declaration (FR-023 disables external entities, MUST)'),
-      }
-    }
-    if (text.startsWith('<?', foundAt)) {
-      const end = text.indexOf('?>', foundAt + 2)
-      if (end < 0) return { ok: false, fault: mspdiFault(where(), 'an unterminated processing instruction') }
-      foundAt = end + 2
+    const skipped = readNonElementMarkup(text, foundAt, stack)
+    if (skipped !== null) {
+      if (!skipped.ok) return { ok: false, fault: skipped.fault }
+      if (skipped.cdata !== null) stack[stack.length - 1]?.texts.push(skipped.cdata)
+      foundAt = skipped.after
       continue
     }
     let built: XmlElement | null = null
@@ -162,6 +145,41 @@ export function readXml(text: string): XmlReading {
   return { ok: true, root, rootNamespace }
 }
 
+type MarkupReading =
+  | { readonly ok: true; readonly after: number; readonly cdata: string | null }
+  | { readonly ok: false; readonly fault: MspdiFault }
+
+// Why: a comment, a CDATA section, a DOCTYPE or a processing instruction builds no element; null for a tag.
+// Spec: FR-023
+/** @purity pure */
+function readNonElementMarkup(text: string, from: number, stack: readonly OpenElement[]): MarkupReading | null {
+  if (text.startsWith('<!--', from)) {
+    const end = text.indexOf('-->', from + 4)
+    if (end < 0) return { ok: false, fault: mspdiFault(pathOf(stack, stack.length), 'an unterminated comment') }
+    return { ok: true, after: end + 3, cdata: null }
+  }
+  if (text.startsWith('<![CDATA[', from)) {
+    const end = text.indexOf(']]>', from + 9)
+    if (end < 0) return { ok: false, fault: mspdiFault(pathOf(stack, stack.length), 'an unterminated CDATA section') }
+    if (stack[stack.length - 1] === undefined) {
+      return { ok: false, fault: mspdiFault('', 'a CDATA section outside the root element') }
+    }
+    return { ok: true, after: end + 3, cdata: text.slice(from + 9, end) }
+  }
+  if (text.startsWith('<!DOCTYPE', from)) {
+    return {
+      ok: false,
+      fault: mspdiFault('', 'a DOCTYPE declaration (FR-023 disables external entities, MUST)'),
+    }
+  }
+  if (text.startsWith('<?', from)) {
+    const end = text.indexOf('?>', from + 2)
+    if (end < 0) return { ok: false, fault: mspdiFault(pathOf(stack, stack.length), 'an unterminated processing instruction') }
+    return { ok: true, after: end + 2, cdata: null }
+  }
+  return null
+}
+
 /** @purity pure */
 function pathOf(stack: readonly OpenElement[], depth: number): string {
   return depth <= 0 ? '' : '/' + stack.slice(0, depth).map((frame) => frame.name).join('/')
@@ -171,7 +189,7 @@ type EndTagReading =
   | { readonly ok: true; readonly built: XmlElement; readonly after: number }
   | { readonly ok: false; readonly fault: MspdiFault }
 
-// WHY: reads the end tag against the open element on top without popping it; the caller pops.
+// Why: reads the end tag against the open element on top without popping it; the caller pops.
 /** @purity pure */
 function readEndTag(text: string, from: number, stack: readonly OpenElement[]): EndTagReading {
   const end = text.indexOf('>', from + 2)
@@ -194,7 +212,7 @@ type StartTagReading =
       readonly name: string
       readonly isEmpty: boolean
       readonly after: number
-      // WHY: only the declarations on this tag, which is all the root has (EX-15).
+      // Why: only the declarations on this tag, which is all the root has (EX-15).
       readonly namespace: string | null
     }
   | { readonly ok: false; readonly fault: MspdiFault }
@@ -233,7 +251,7 @@ function readStartTag(text: string, from: number, path: string): StartTagReading
   }
 }
 
-// WHY: only namespace declarations are read; any other attribute is refused, since the XSD declares no
+// Why: only namespace declarations are read; any other attribute is refused, since the XSD declares no
 // attribute and carry has no room for one; it would vanish on write.
 /** @purity pure */
 function readAttribute(text: string, from: number, path: string, element: string): AttributeReading {
@@ -291,12 +309,48 @@ function escapedText(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-// see CN-5
+// Why: a parser turns raw tab and line breaks in an attribute into spaces, so they are written as references.
 /** @purity pure */
-export function writtenXml(root: XmlElement, namespace: string): string {
+function escapedAttribute(value: string): string {
+  return escapedText(value).replace(/"/g, '&quot;').replace(/\t/g, '&#9;').replace(/\n/g, '&#10;').replace(/\r/g, '&#13;')
+}
+
+// Spec: EX-20
+// Why: the XML 1.0 Char production; with the u flag a lone surrogate is one code point outside it, a pair one inside.
+const NOT_XML_CHARS = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu
+
+/** @purity pure */
+function xmlCharsOf(value: string): string {
+  return value.replace(NOT_XML_CHARS, '')
+}
+
+export interface WrittenXml {
+  readonly text: string
+  readonly strippedAt: readonly string[]
+}
+
+// Why: a name repeated among its siblings carries its 1-based place, as the import notices write it; one pass per parent.
+/** @purity pure */
+function childStepsOf(children: readonly XmlElement[]): readonly string[] {
+  const counts = new Map<string, number>()
+  for (const child of children) counts.set(child.name, (counts.get(child.name) ?? 0) + 1)
+  const seen = new Map<string, number>()
+  return children.map(/** @purity semi-pure-mutable */ (child) => {
+    const place = (seen.get(child.name) ?? 0) + 1
+    seen.set(child.name, place)
+    return (counts.get(child.name) ?? 0) < 2 ? child.name : `${child.name}[${place}]`
+  })
+}
+
+// Spec: CN-5, EX-20
+// Why: a char XML cannot hold is left out of the file and its field reported by path, so the file always parses.
+/** @purity pure */
+export function writtenXml(root: XmlElement, namespace: string): WrittenXml {
   const parts: string[] = ['<?xml version="1.0" encoding="UTF-8"?>\n']
-  type Step = { readonly element: XmlElement; readonly depth: number; readonly isClose: boolean }
-  const steps: Step[] = [{ element: root, depth: 0, isClose: false }]
+  const rootNamespace = xmlCharsOf(namespace)
+  const strippedAt: string[] = rootNamespace === namespace ? [] : [`/${root.name}/@xmlns`]
+  type Step = { readonly element: XmlElement; readonly depth: number; readonly isClose: boolean; readonly path: string }
+  const steps: Step[] = [{ element: root, depth: 0, isClose: false, path: `/${root.name}` }]
   while (steps.length > 0) {
     const step = steps.pop()
     if (step === undefined) break
@@ -305,19 +359,24 @@ export function writtenXml(root: XmlElement, namespace: string): string {
       parts.push(`${pad}</${step.element.name}>\n`)
       continue
     }
-    const attributes = step.depth === 0 ? ` xmlns="${escapedText(namespace)}"` : ''
+    const attributes = step.depth === 0 ? ` xmlns="${escapedAttribute(rootNamespace)}"` : ''
     if (step.element.children.length === 0) {
+      const text = xmlCharsOf(step.element.text)
+      if (text !== step.element.text) strippedAt.push(step.path)
       parts.push(`${pad}<${step.element.name}${attributes}>`)
-      parts.push(escapedText(step.element.text))
+      parts.push(escapedText(text))
       parts.push(`</${step.element.name}>\n`)
       continue
     }
     parts.push(`${pad}<${step.element.name}${attributes}>\n`)
-    steps.push({ element: step.element, depth: step.depth, isClose: true })
-    for (let index = step.element.children.length - 1; index >= 0; index -= 1) {
-      const child = step.element.children[index]
-      if (child !== undefined) steps.push({ element: child, depth: step.depth + 1, isClose: false })
+    steps.push({ ...step, isClose: true })
+    const children = step.element.children
+    const childSteps = childStepsOf(children)
+    for (let index = children.length - 1; index >= 0; index -= 1) {
+      const child = children[index]
+      if (child === undefined) continue
+      steps.push({ element: child, depth: step.depth + 1, isClose: false, path: `${step.path}/${childSteps[index] ?? child.name}` })
     }
   }
-  return parts.join('')
+  return { text: parts.join(''), strippedAt }
 }

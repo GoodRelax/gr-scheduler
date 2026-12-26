@@ -1,22 +1,25 @@
-// CR-740 from docs/spec only: T-071 CA-1 (3) holds the picture beneath while what it reads is the same, and never holds the export picture.
+// CR-740 from docs/spec only: T-071a CE-5 (IMPS-2082) holds the picture beneath while what it reads is the same, and never holds the export picture.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
+import { beneathPictureFromSchedule, svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { partNameOf, pointer, restoreAnimationFrame, stage, wholeRow, type Point, type Stage } from './cr-740-stage'
 
 vi.mock('../../src/adapter/svg-renderer/svg-renderer', async (importOriginal) => {
   const real = await importOriginal<typeof import('../../src/adapter/svg-renderer/svg-renderer')>()
-  return { ...real, svgFromSchedule: vi.fn(real.svgFromSchedule) }
+  return { ...real, svgFromSchedule: vi.fn(real.svgFromSchedule), beneathPictureFromSchedule: vi.fn(real.beneathPictureFromSchedule) }
 })
 
 const built = vi.mocked(svgFromSchedule)
+// Why: the screen's picture beneath is built as pieces (IF-1, IMPS-2054); the export stays one string (FR-080).
+const builtAsPieces = vi.mocked(beneathPictureFromSchedule)
 
 const PICTURE_ARGUMENT = 6
 
 /** @purity non-pure */
 function picturesBuilt(picture: 'screen' | 'export'): number {
-  return built.mock.calls.filter((one) => one[PICTURE_ARGUMENT] === picture).length
+  const asPieces = builtAsPieces.mock.calls.filter((one) => one[0][PICTURE_ARGUMENT] === picture).length
+  return built.mock.calls.filter((one) => one[PICTURE_ARGUMENT] === picture).length + asPieces
 }
 
 /** @purity non-pure */
@@ -26,36 +29,39 @@ function screenBuildsDuring(run: () => void): number {
   return picturesBuilt('screen') - before
 }
 
-const CA_1 = wholeRow('T-071', 'CA-1')
-const CA_1_KEY = '鍵は下の絵が読むものであり、どれかが変わったフレームで組み直す'
+// Why: CR-902 moved the old CA-1 (3) into the ledger row CE-5 and its rules into IMPS-2082; both are read, as the one cell was.
+const CA_1 = `${wholeRow('T-071a', 'CE-5')} ${wholeRow('T-743', 'IMPS-2082')}`
+const CA_1_KEY = '下の絵の断片の覚え（05-07-design.md の 表 T-071a の CE-5）の鍵を、下の絵が読むもの（本行の終わりの「読むもの」）とし、どれかが変わったフレームで断片の全部を組み直すこと'
 const CA_1_NOT_THE_POINTER = '指の位置そのものを鍵に入れてはならない（MUST NOT）'
 const CA_1_KEY_IS_ALL = '鍵に入れたものだけが絵に効くこと（MUST）'
-const CA_1_NO_EXPORT = '書き出し（FR-080）の絵は覚えない'
+const CA_1_NO_EXPORT = 'GRS は、エクスポート（FR-080）の絵を、下の絵の断片の覚えに入れないこと'
 
 beforeEach(() => {
   built.mockClear()
+  builtAsPieces.mockClear()
 })
 
 afterEach(restoreAnimationFrame)
 
+// Spec: T-071, CA-2, CA-4, CA-1, CE-5, IMPS-2082
 describe('CR-740 the manuscript these cases are driven by', () => {
   it.each([
     CA_1_KEY,
     CA_1_NOT_THE_POINTER,
     CA_1_KEY_IS_ALL,
     CA_1_NO_EXPORT,
-    '下の絵の SVG 文字列（表 T-065 の IF-1）',
-    'ガイドカーソルの点・指が中にある実績のダミー・指が掴み代に載った進捗マーカー',
-    '2 連カーソルの追従',
+    '下の絵の断片の文字列（表 T-065 の IF-1、NFR-002 の 表 T-743 の IMPS-2054）',
+    'ガイドカーソルの点・指が中にある実績ダミー・指が掴み代に載った進捗ステータスマーク',
+    'デュアルカーソルの追従',
     '透かし',
     'テーマ',
-  ])('T-071 CA-1 (3) holds %s', (clause) => {
+  ])('T-071a CE-5 and IMPS-2082 hold %s', (clause) => {
     expect(CA_1).toContain(clause)
   })
 
-  it('T-071 CA-2 and CA-4 count the three carry-overs of CA-1 that their own key renews', () => {
-    expect(wholeRow('T-071', 'CA-2')).toContain('CA-1 の後段の 3 つはフレームの先頭で作り直さない')
-    expect(wholeRow('T-071', 'CA-4')).toContain('CA-1 の後段の 3 つは、本行の外である')
+  it('T-071 CA-2 and CA-4 name the caches of T-071a that their own key renews', () => {
+    expect(wholeRow('T-071', 'CA-2')).toContain('自分の鍵で失効する CE-2〜CE-23 と CE-27 はフレームの先頭で作り直さない')
+    expect(wholeRow('T-071', 'CA-4')).toContain('自分の鍵で失効する CE-2〜CE-27 は、本行の外である')
   })
 })
 
@@ -67,6 +73,7 @@ function settledOn(at: Point): Stage {
   return one
 }
 
+// Spec: T-071, CA-1, SL-3
 describe(`T-071 CA-1 (3) -- the pointer moving over empty ground reads nothing new: ${CA_1_NOT_THE_POINTER}`, () => {
   it('SL-3: while a range selection is held and dragged over ground, svgFromSchedule is not called from the second frame on', () => {
     const one = stage()
@@ -97,6 +104,7 @@ describe(`T-071 CA-1 (3) -- the pointer moving over empty ground reads nothing n
   })
 })
 
+// Spec: T-071, CA-1, FR-048, IC-47, FR-043, FR-013, T-023d, GA-18, FR-082, IC-45, T-029a, DC-1, FR-020, IC-41, S-144, FR-039, IC-16
 describe(`T-071 CA-1 (3) -- ${CA_1_KEY}; ${CA_1_KEY_IS_ALL}`, () => {
   it('FR-048 IC-47: with the guide cursor on, each pointer move builds the picture again and moves the cursor', () => {
     const one = stage()
@@ -156,7 +164,7 @@ describe(`T-071 CA-1 (3) -- ${CA_1_KEY}; ${CA_1_KEY_IS_ALL}`, () => {
     const hiding = picturesBuilt('screen')
     one.press('IC-41')
     one.pressOn({ part: partNameOf('U-60'), confirmationAnswer: 'proceed' })
-    // WHY: the U-60 answer is checked by an asynchronous digest; under load one timer turn is not enough.
+    // Why: the U-60 answer is checked by an asynchronous digest; under load one timer turn is not enough.
     await vi.waitFor(() => {
       one.drain()
       expect(picturesBuilt('screen') - hiding, 'the watermark is now hidden').toBeGreaterThan(0)
@@ -176,6 +184,7 @@ describe(`T-071 CA-1 (3) -- ${CA_1_KEY}; ${CA_1_KEY_IS_ALL}`, () => {
   })
 })
 
+// Spec: T-071, CA-1, FR-080
 describe(`T-071 CA-1 (3) -- ${CA_1_NO_EXPORT}`, () => {
   it('FR-080: the export draws its own picture with svgFromSchedule, every time, and it is not the held screen string', () => {
     const one = stage()

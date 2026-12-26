@@ -1,6 +1,6 @@
 // Unit test: FR-025 forbids a PNG export scale and drops a retired settings key on reading.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -29,21 +29,22 @@ import type {
   ScreenRect,
   ScreenRegions,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { rulerHeightPxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { specTable, unbroken } from '../contract/spec-table'
+import { bare, specTable, unbroken } from '../contract/spec-table'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any -- the fixtures reach into decoded shapes the types close */
 
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
 
 const FR_025_NO_SCALE =
-  '出力サイズは表 T-204 の `S-81` に固定し、書き出しのたびに選ばせてはならない（MUST NOT）。 ⛔ **倍率を持ってはならない（MUST NOT）'
+  '`GRS` は、出力サイズを表 T-204 の `S-81` に固定すること。`GRS` は、出力サイズをエクスポートのたびに選ばせないこと。`GRS` は、出力の倍率を持たないこと'
 
 const FR_025_DROP_RETIRED_KEY =
-  '⛔ 保存済みの文書がその鍵を持っていても、読むときに捨て、書き戻してはならない（MUST NOT）'
+  '保存済みの文書がその鍵を持っているとき、`GRS` は、読むときにその鍵を捨てること —— 表 T-024a の `OP-6` が知らない鍵をそう扱い、退役した鍵はその日から知らない鍵である。`GRS` は、捨てた鍵を書き戻さないこと。'
 
 describe('FR-025 -- the manuscript this file is driven by', () => {
   it('still forbids a scale, and still asks a retired key be dropped on reading', () => {
@@ -52,18 +53,18 @@ describe('FR-025 -- the manuscript this file is driven by', () => {
   })
 })
 
-// WHY: built from code points, not a literal, so the file stays ASCII per
+// Why: built from code points, not a literal, so the file stays ASCII per
 // rule 03 section 5 -- the two-character heading would vanish from a diff.
 const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 
-// WHY: read from the manuscript rather than typed, so this value cannot go
+// Why: read from the manuscript rather than typed, so this value cannot go
 // stale against the specification (rule 03.1).
 const THEME_HUE = ((): number => {
-  const row = specTable('T-216').rows.find((one) => one.id === 'S-73')
-  if (row === undefined) throw new Error('table T-216 has no row S-73')
-  const found = /-?\d+(?:\.\d+)?/.exec((row.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))
-  const value = Number(found?.[0] ?? '')
-  if (!Number.isFinite(value)) throw new Error('table T-216 row S-73 states no number')
+  const name = bare(specTable('T-202').rows.find((one) => one.id === 'S-73')?.by[DEFAULT_COLUMN] ?? '')
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['\u540d'] ?? '') === name)?.by['\u8272\u76f8']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  const value = Number(bare(angle))
+  if (!Number.isFinite(value)) throw new Error('table T-305 states no number for the S-73 default')
   return value
 })()
 
@@ -114,6 +115,8 @@ const regionsOf = (
   screen: MeasuredScreen = SCREEN,
   settings: DocumentSettings = SETTINGS,
 ): ScreenRegions => {
+  const rulerHeightPx = rulerHeightPxOf(settings as never)
+  const taskGroupPanelWidthPx = settings.taskGroupPanelWidthPx ?? 0
   const header: ScreenRect = { x: 0, y: 0, width: screen.width, height: screen.appHeaderHeight }
   const canvas: ScreenRect = {
     x: 0,
@@ -124,20 +127,20 @@ const regionsOf = (
   const taskGroupAreaWidth =
     canvas.width -
     SETTINGS_CONSTANTS.canvasPadding -
-    settings.taskGroupPanelWidthPx -
+    taskGroupPanelWidthPx -
     PROPERTIES_PANEL_WIDTH -
     screen.scrollbarThickness
   const taskGroupAreaHeight =
-    canvas.height - settings.rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
+    canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
   return {
     appHeader: header,
     scheduleCanvas: canvas,
-    taskGroupPanel: { x: canvas.x, y: canvas.y, width: settings.taskGroupPanelWidthPx, height: canvas.height },
+    taskGroupPanel: { x: canvas.x, y: canvas.y, width: taskGroupPanelWidthPx, height: canvas.height },
     timeRuler: {
-      x: canvas.x + settings.taskGroupPanelWidthPx,
+      x: canvas.x + taskGroupPanelWidthPx,
       y: canvas.y,
       width: taskGroupAreaWidth,
-      height: settings.rulerHeightPx,
+      height: rulerHeightPx,
     },
     propertiesPanel: {
       x: canvas.x + canvas.width - PROPERTIES_PANEL_WIDTH,
@@ -146,8 +149,8 @@ const regionsOf = (
       height: canvas.height,
     },
     taskGroupArea: {
-      x: canvas.x + settings.taskGroupPanelWidthPx,
-      y: canvas.y + settings.rulerHeightPx,
+      x: canvas.x + taskGroupPanelWidthPx,
+      y: canvas.y + rulerHeightPx,
       width: taskGroupAreaWidth,
       height: taskGroupAreaHeight,
     },
@@ -161,7 +164,7 @@ const PICTURE =
 
 const VIEW: ScreenView = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] } as ScreenFrame,
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as ScreenFrame,
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -220,13 +223,13 @@ const fitOrThrow = (answer: ImageExport): PictureAndPng => {
 
 describe('FR-025 (MUST NOT) -- exportPng carries no scale', () => {
   it('⛔ the published signature takes no third "scale" argument', () => {
-    // WHY: a function forbidden a scale has no parameter for one to travel on,
+    // Why: a function forbidden a scale has no parameter for one to travel on,
     // so a length check at the type level proves the whole clause.
     expect(exportPng).toHaveLength(2)
   })
 
   it('⭐⭐ a settings group carrying the RETIRED key (exportPngScale) paints the same size as one without it', async () => {
-    // WHY: a settings value built outside the read path can still carry the
+    // Why: a settings value built outside the read path can still carry the
     // field at runtime, and the picture must not read it even then.
     const withRetiredKey = { ...SETTINGS, exportPngScale: 1 } as unknown as DocumentSettings
     const withADifferentValue = { ...SETTINGS, exportPngScale: 8 } as unknown as DocumentSettings
@@ -259,7 +262,7 @@ describe('FR-025 (MUST NOT) -- exportPng carries no scale', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
@@ -285,9 +288,10 @@ describe('FR-025 IX-3 (MUST NOT) -- the retired exportPngScale key is dropped on
       'exportPngScale' in (decoded.document.documentSettings as unknown as Record<string, unknown>),
       'IX-3 (MUST NOT): reading kept a retired key',
     ).toBe(false)
-    expect(decoded.unreadColumns, 'IX-3: the drop is not told').toEqual([])
+    expect('unreadColumns' in decoded, 'IX-3: the drop is not told').toBe(false)
   })
 
+  // Spec: IMPS-961
   it('⭐⭐ a document read with the key writes without it, and reads back without it', () => {
     const decoded = documentFromJson(JSON.stringify(documentWithRetiredKey(5)))
     expect(decoded.ok).toBe(true)

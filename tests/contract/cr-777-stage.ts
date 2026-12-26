@@ -12,7 +12,7 @@ import {
 import type { FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { boxOfBar, type Box } from '../unit/cr-430-bench'
 import { dayUnder } from '../unit/cr-430-stage'
-import { april, asDocument, rowIdOf, stage, taskRow, visualOf, type Stage } from '../unit/cr-646-stage'
+import { april, asDocument, rowIdOf, stage, taskRow, type Stage } from '../unit/cr-646-stage'
 
 export { april, rowIdOf, stage, type Stage }
 
@@ -25,7 +25,7 @@ export const COMMENT_ID = '77700000-0000-4000-8000-000000000001'
 export const OTHER_COMMENT_ID = '77700000-0000-4000-8000-000000000002'
 export const HIGHLIGHT_ID = '77700000-0000-4000-8000-0000000000a1'
 
-// see AT-167
+// Spec: AT-167
 export const SNAP_ORDER = [
   'topLeftCorner',
   'topMiddle',
@@ -37,7 +37,7 @@ export const SNAP_ORDER = [
   'leftMiddle',
 ] as const
 
-export const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+export const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 /** @purity pure */
 export function groupOf(uid: number): string {
@@ -60,25 +60,25 @@ export function tasksOf(): readonly Record<string, unknown>[] {
   ]
 }
 
+const THEME = { type: 'theme' } as const
+
+/** @purity pure */
+export function freePoint(dateTime: string, taskGroupId: string, taskGroupTopOffsetPercent = 50): Record<string, unknown> {
+  return { type: 'freePoint', dateTime, taskGroupId, taskGroupTopOffsetPercent }
+}
+
 /** @purity pure */
 export function commentRow(part: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id: COMMENT_ID,
-    leaderShapeKind: 'polyline',
     text: 'Note',
-    anchorDate: april(15, '12:00:00'),
-    anchorTaskGroupId: groupOf(FREE_UID),
-    anchorBandFraction: null,
-    anchorTaskUid: null,
-    anchorTaskFigure: null,
-    anchorHighlightBoxId: null,
-    anchorSnapPoint: null,
+    style: {
+      fill: { color: THEME, opacityPercent: 100 },
+      stroke: { color: THEME, widthPx: 1 },
+      font: { color: THEME, sizePx: 10 },
+    },
+    leaderTarget: freePoint(april(15, '12:00:00'), groupOf(FREE_UID)),
     bodyOffsetPx: { dx: 60, dy: -60 },
-    strokeColor: null,
-    strokeWidthPx: null,
-    fillColor: null,
-    fillTransparencyPercent: null,
-    textColor: null,
     ...part,
   }
 }
@@ -87,15 +87,11 @@ export function commentRow(part: Record<string, unknown> = {}): Record<string, u
 export function highlightRow(part: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id: HIGHLIGHT_ID,
-    start: april(8, '00:00:00'),
-    finish: april(11, '23:59:00'),
-    topTaskGroupId: groupOf(MILESTONE_UID),
-    bottomTaskGroupId: groupOf(SECOND_BAR_UID),
-    strokeColor: null,
-    cornerRadiusPx: null,
-    strokeWidthPx: null,
-    fillColor: null,
-    fillTransparencyPercent: null,
+    style: { fill: { color: THEME, opacityPercent: 50 }, stroke: { color: THEME, widthPx: 1 } },
+    firstDay: april(8).slice(0, 10),
+    lastDay: april(11).slice(0, 10),
+    firstTaskGroupId: groupOf(MILESTONE_UID),
+    lastTaskGroupId: groupOf(SECOND_BAR_UID),
     ...part,
   }
 }
@@ -106,10 +102,8 @@ export function documentWith(
   highlightBoxes: readonly Record<string, unknown>[] = [],
   settings: Record<string, unknown> = {},
 ): Document {
-  const tasks = tasksOf()
   return asDocument({
-    tasks,
-    visuals: tasks.map((one) => visualOf(one['uid'] as number, one['milestone'] === true ? { shapeKind: 'milestone' } : {})),
+    tasks: tasksOf(),
     commentBoxes,
     highlightBoxes,
     settings,
@@ -130,9 +124,15 @@ export function commentDrawn(loop: FrameLoop, id: string = COMMENT_ID): CommentG
 
 /** @purity pure */
 export function commentStored(loop: FrameLoop, id: string = COMMENT_ID): CommentBox {
-  const found = loop.document().schedule.commentBoxes.find((one) => one.id === id)
+  const found = (loop.document().scheduleData.commentBoxes ?? []).find((one) => one.id === id)
   if (found === undefined) throw new Error(`the document has no comment box ${id}`)
   return structuredClone(found)
+}
+
+// Why: the leader target read as a loose row, so a key its type does not hold reads undefined (ET-22 is a union).
+/** @purity pure */
+export function leaderOf(box: Pick<CommentBox, 'leaderTarget'>): Readonly<Record<string, unknown>> {
+  return box.leaderTarget as unknown as Readonly<Record<string, unknown>>
 }
 
 /** @purity pure */
@@ -160,7 +160,7 @@ export function boxOfTask(loop: FrameLoop, uid: number, figure: 'plan' | 'actual
   return boxOfBar(drawn[figure], `Task ${uid} ${figure}`)
 }
 
-// see LF-15
+// Spec: LF-15
 /** @purity pure */
 export function eightPointsOf(box: Box, isMilestone: boolean): readonly Point[] {
   const cx = (box.x0 + box.x1) / 2
@@ -184,12 +184,12 @@ export function eightPointsOf(box: Box, isMilestone: boolean): readonly Point[] 
 export function snapsOfFigure(
   loop: FrameLoop,
   uid: number,
-  figure: 'plannedBar' | 'actualBar' | 'milestone',
+  figure: 'planBar' | 'actualBar' | 'milestoneMark',
 ): readonly AnchorSnap[] {
   return snapsOf(loop).filter((one) => one.target.kind === 'task' && one.target.taskUid === uid && one.target.taskFigure === figure)
 }
 
-// WHY: the left edge of a day's column, found by bisection on the day the axis reads, so no column width is assumed.
+// Why: the left edge of a day's column, found by bisection on the day the axis reads, so no column width is assumed.
 /** @purity pure */
 export function columnLeft(loop: FrameLoop, isoDay: string): number {
   const { regions, layout } = frameOf(loop)
@@ -220,7 +220,7 @@ export function tipOf(loop: FrameLoop, id: string = COMMENT_ID): Point {
 
 /** @purity pure */
 export function taskOfDocument(document: Document, uid: number): Task {
-  const found = document.schedule.tasks.find((one) => one.uid === uid)
+  const found = (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }

@@ -1,30 +1,37 @@
 // CR-667 on the shipped build: EP-9 draws the Panel Divider as thick as the Group Grid Lines and in S-149, not in S-165.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Why: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const EP_9_S_149 =
-  ' | 操作子としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しと日程の境目が読めない。`Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと（MUST）'
+  ' | 操作の入口としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しと日程の境目が読めない。`GRS` は、境界に、`Task Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 const T_236 = specTable('T-236')
 const DIVIDER = `[data-role="${bare(rowOf(specTable('T-103'), 'U-24').by['確定名（英）'] ?? '')}"]`
 
-// WHY: the hue of the document the shipped build opens with, which every hue-following row of T-236 takes as H.
-const THEME_HUE = (
-  JSON.parse(readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
-    readonly schedule: { readonly project: { readonly themeHue: number } }
-  }
-).schedule.project.themeHue
+// Why: the hue of the document the shipped build opens with, which every hue-following row of T-236 takes as H.
+// Spec: S-73, T-305 (the template names its hue; T-305 alone gives the angle)
+const THEME_HUE = ((): number => {
+  const name = (
+    JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')) as {
+      readonly documentSettings: { readonly themeHue: string }
+    }
+  ).documentSettings.themeHue
+  const angle = specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === name)?.by['色相']
+  if (angle === undefined) throw new Error(`table T-305 has no hue named ${name}`)
+  return Number(bare(angle))
+})()
 
 type Theme = 'light' | 'dark'
 const COLUMN: Readonly<Record<Theme, string>> = { light: '明るいテーマ', dark: '暗いテーマ' }
@@ -51,8 +58,8 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-// see EP-9, U-24, U-18
-/** @purity semi-pure-b */
+// Spec: EP-9, U-24, U-18
+/** @purity semi-pure-mutable */
 async function readDivider(page: Page, theme: Theme): Promise<DividerReading> {
   return page.evaluate(
     (asked: { divider: string; s149: string; s165: string }) => {

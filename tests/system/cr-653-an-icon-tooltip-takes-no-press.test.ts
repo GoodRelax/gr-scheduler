@@ -1,6 +1,6 @@
 // CR-653 section 9 on the shipped build: an icon description takes no press, and moving onto it puts it away.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
@@ -11,7 +11,7 @@ import {
   REQUIREMENTS,
   TASK_GROUP_HIDE,
   TASK_GROUP_OPEN_ONE_LEVEL,
-  SHALLOW_ZOOM,
+  SHALLOW_VERTICAL_ZOOM,
   documentOf,
   drawnRowIds,
   isTaskGroupEntranceArmed,
@@ -19,15 +19,17 @@ import {
   openStage,
   readTree,
   settle,
-  stateOf,
+  showModeOf,
+  taskGroupIdOf,
   type Stage,
 } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const IN_3_TAKES_NO_POINTER = '⭐ ツールチップはポインタを受け取らず、下へ通すこと（MUST）（`FR-152` の 表 T-337 の `UZ-2`）'
-const UZ_2_PASSES_THE_PRESS = '押下を受けず、下へ通すこと（MUST）—— 説明は短く、押すものを持たないので、覆った入口から押す手を奪ってはならない'
-const EZ_2_LEAVING = 'ポインタがそのアイコンの外へ出たら、説明を消し、次に入った対象で待ちを数え直すこと（MUST）'
-const EZ_2_THE_BOX_IS_OUTSIDE = '説明の箱の上へ動いたことも、アイコンの外へ出たことに数える（説明はポインタを受け取らない —— `IN-3`）。'
+const IN_3_TAKES_NO_POINTER = '`GRS` は、ツールチップに当たったポインターを、ツールチップの下へ通すこと（`FR-152` の 表 T-337 の `UZ-2`）'
+const UZ_2_PASSES_THE_PRESS = '`GRS` は、`Tooltip` に押下を受けさせず、押下を下へ通すこと。説明は短く、押すものを持たないので、覆った入口から押す手を奪わない'
+const EZ_2_LEAVING =
+  'ポインターがそのアイコンの外へ出たとき、`GRS` は、説明を消すこと —— 説明の箱の上へ動いたことも、アイコンの外へ出たことに数える（説明はポインターを受け取らない —— `IN-3`）。ポインターがそのアイコンの外へ出たとき、`GRS` は、次に入った対象で待ちを数え直すこと。'
+const EZ_2_THE_BOX_IS_OUTSIDE = '説明の箱の上へ動いたことも、アイコンの外へ出たことに数える（説明はポインターを受け取らない —— `IN-3`）。'
 const GR_19_NO_PRESS_IN_FRONT = '押下を受けないもの（`UZ-1`・`UZ-2`）'
 
 const CLAUSES: readonly string[] = [
@@ -42,12 +44,12 @@ const T_103 = specTable('T-103')
 const T_109 = specTable('T-109')
 const partOf = (id: string): string => `[data-role="${bare(rowOf(T_103, id).by['確定名（英）'] ?? '')}"]`
 
-// see U-26, U-53
+// Spec: U-26, U-53
 const PALETTE = partOf('U-26')
 const TOOLTIP = partOf('U-53')
 const PALETTE_NAME = bare(rowOf(T_103, 'U-26').by['確定名（英）'] ?? '')
 
-// see T-109
+// Spec: T-109
 const PLACE_A_RECTANGLE = rowOf(T_109, 'IC-23').id
 const ARM_A_DEPENDENCY = rowOf(T_109, 'IC-61').id
 const NO_ARM = new Set(['', '—', '-'])
@@ -59,20 +61,23 @@ const numberOf = (cell: string): number => {
   return value
 }
 
-// see S-124
+// Spec: S-124
 const S_124_MS = numberOf(rowOf(specTable('T-212'), 'S-124').by['値'] ?? '')
 
-// see FR-038, EZ-2
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly icons: readonly { readonly rowId: string; readonly hint?: { readonly ja: string; readonly en: string } }[]
+// Spec: FR-038, EZ-2
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  readonly icons: readonly { readonly specTableRowId: string; readonly hint?: { readonly ja: string; readonly en: string } }[]
 }
 const HINTS: ReadonlyMap<string, readonly string[]> = new Map(
-  WORDS.icons.flatMap((one) => (one.hint === undefined ? [] : [[one.rowId, [one.hint.ja, one.hint.en]] as const])),
+  WORDS.icons.flatMap((one) => (one.hint === undefined ? [] : [[one.specTableRowId, [one.hint.ja, one.hint.en]] as const])),
 )
 
-// WHY: past a wait the box still needs a frame or two to be drawn and read back (as CR-576's cases allow).
+// Why: past a wait the box still needs a frame or two to be drawn and read back (as CR-576's cases allow).
 const SHOW_ALLOWANCE_MS = 1_500
-// WHY: a point this far inside an edge is inside the box whatever fraction the layout lands on.
+// Why: a premise that the box comes waits for the box itself; S-124 + 1.5 s of wall clock missed boxes
+// Why: that came late on a loaded run (the cr-551 tooltip sweep, DFC-3863). The wait's timing is cr-576's, on the page's clock.
+const SHOWN_DEADLINE_MS = 15_000
+// Why: a point this far inside an edge is inside the box whatever fraction the layout lands on.
 const INSET_PX = 2
 
 interface Rect {
@@ -107,7 +112,7 @@ function isHintOf(icon: string, text: string): boolean {
   return (HINTS.get(icon) ?? []).some((hint) => hint !== '' && text.includes(hint))
 }
 
-// WHY: the point of the overlap nearest the column of the hinted icon, so the move from it is straight down where it can be.
+// Why: the point of the overlap nearest the column of the hinted icon, so the move from it is straight down where it can be.
 /** @purity pure */
 function pointOfOverlap(box: Rect, covered: Rect, column: number): Point | null {
   const left = Math.max(box.left, covered.left) + INSET_PX
@@ -118,7 +123,7 @@ function pointOfOverlap(box: Rect, covered: Rect, column: number): Point | null 
   return { x: Math.min(Math.max(column, left), right), y: (top + bottom) / 2 }
 }
 
-// see EZ-2
+// Spec: EZ-2
 /** @purity pure */
 function pointOfTheBoxOutside(box: Rect, icon: Rect): Point | null {
   const x = Math.min(Math.max(centerOf(icon).x, box.left + INSET_PX), box.right - INSET_PX)
@@ -139,7 +144,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function shownNow(page: Page): Promise<{ text: string; rect: Rect | null }> {
   return page.evaluate((tooltip: string) => {
     const layer = document.querySelector(tooltip)
@@ -153,7 +158,7 @@ async function shownNow(page: Page): Promise<{ text: string; rect: Rect | null }
   }, TOOLTIP)
 }
 
-// WHY: every change of the shown text stamped by the page itself, so the first change after a move is not lost between polls.
+// Why: every change of the shown text stamped by the page itself, so the first change after a move is not lost between polls.
 /** @purity non-pure */
 async function installRecorder(page: Page): Promise<void> {
   await page.evaluate((tooltip: string) => {
@@ -179,7 +184,7 @@ async function installRecorder(page: Page): Promise<void> {
   }, TOOLTIP)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function changesSince(page: Page, since: number): Promise<readonly { at: number; text: string }[]> {
   return page.evaluate((from: number) => {
     const log = (window as unknown as Record<string, { at: number; text: string }[]>)['grsCr653']
@@ -188,8 +193,8 @@ async function changesSince(page: Page, since: number): Promise<readonly { at: n
   }, since)
 }
 
-// see T-337, GR-19
-/** @purity semi-pure-b */
+// Spec: T-337, GR-19
+/** @purity semi-pure-mutable */
 async function frontAt(page: Page, at: Point): Promise<Front> {
   return page.evaluate(
     ({ point, tooltip }: { point: { x: number; y: number }; tooltip: string }) => {
@@ -208,7 +213,7 @@ async function frontAt(page: Page, at: Point): Promise<Front> {
   )
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function rectIn(page: Page, scope: string, icon: string): Promise<Rect> {
   const found = await page.evaluate(
     ({ within, wanted }: { within: string; wanted: string }) => {
@@ -221,7 +226,7 @@ async function rectIn(page: Page, scope: string, icon: string): Promise<Rect> {
   return found
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function isArmed(page: Page, icon: string): Promise<boolean> {
   return page.evaluate((wanted: string) => document.querySelector(`[data-icon="${wanted}"]`)?.getAttribute('data-armed') === 'true', icon)
 }
@@ -231,7 +236,7 @@ async function restUntilHinted(page: Page, icon: string, at: Point): Promise<{ t
   await page.mouse.move(at.x, at.y, { steps: 4 })
   await expect
     .poll(async () => isHintOf(icon, (await shownNow(page)).text), {
-      timeout: S_124_MS + SHOW_ALLOWANCE_MS,
+      timeout: SHOWN_DEADLINE_MS,
       message: `premise: resting on ${icon} shows its description`,
     })
     .toBe(true)
@@ -257,19 +262,19 @@ async function openTheSample(): Promise<Stage> {
   return stage
 }
 
-// WHY: at the shallow zoom T1's children are not drawn, so IC-90 has something to bring back and a press on it shows.
+// Why: at the shallow zoom T1's children are not drawn, so IC-90 has something to bring back and a press on it shows.
 /** @purity non-pure */
 async function openTheShallowTree(): Promise<Stage> {
   if (browser === null) throw new Error('the reference browser was not opened')
   const stage = await openStage(browser)
-  await openDocument(stage.page, 'arranged.json', documentOf({ zoomY: SHALLOW_ZOOM }))
-  expect((await readTree(stage.page)).zoomY, 'premise: the file zoom is kept').toBe(SHALLOW_ZOOM)
+  await openDocument(stage.page, 'arranged.json', documentOf({ verticalZoom: SHALLOW_VERTICAL_ZOOM }))
+  expect((await readTree(stage.page)).verticalZoom, 'premise: the file zoom is kept').toEqual(SHALLOW_VERTICAL_ZOOM)
   return stage
 }
 
 test('CR-653 -- IN-3, UZ-2, EZ-2 and GR-19 still say what these cases press, word for word', () => {
   for (const clause of CLAUSES) expect(REQUIREMENTS, clause).toContain(clause)
-  expect(REQUIREMENTS, 'IN-3 no longer asks a description to be hoverable').not.toContain('ポインタを乗せられること')
+  expect(REQUIREMENTS, 'IN-3 no longer asks a description to be hoverable').not.toContain('ポインターを乗せられること')
   expect(S_124_MS, 'premise: S-124 reads as a wait').toBeGreaterThan(0)
   for (const icon of [TASK_GROUP_HIDE, TASK_GROUP_OPEN_ONE_LEVEL, PLACE_A_RECTANGLE]) {
     expect(HINTS.has(icon), `premise: the dictionary gives ${icon} a description`).toBe(true)
@@ -277,7 +282,7 @@ test('CR-653 -- IN-3, UZ-2, EZ-2 and GR-19 still say what these cases press, wor
   for (const icon of [PLACE_A_RECTANGLE, ARM_A_DEPENDENCY]) {
     const row = rowOf(T_109, icon)
     expect(bareAll(row.by['面'] ?? ''), `premise: ${icon} sits on the ${PALETTE_NAME}`).toContain(PALETTE_NAME)
-    expect(NO_ARM.has((row.by['構え'] ?? '').trim()), `premise: ${icon} arms something`).toBe(false)
+    expect(NO_ARM.has((row.by['構えている図形'] ?? '').trim()), `premise: ${icon} arms something`).toBe(false)
   }
 })
 
@@ -290,7 +295,7 @@ test.describe('CR-653 (a) -- the description of a task group control covers the 
       const row = 'T1'
       expect(await drawnRowIds(page), 'premise: the children of T1 are not drawn yet').not.toContain('T1a')
       expect(await isTaskGroupEntranceArmed(page, row, TASK_GROUP_OPEN_ONE_LEVEL), `premise: ${TASK_GROUP_OPEN_ONE_LEVEL} has a level to open`).toBe(true)
-      const scope = `[data-group-id="${row}"]`
+      const scope = `[data-group-id="${taskGroupIdOf(row)}"]`
       const hide = await rectIn(page, scope, TASK_GROUP_HIDE)
       const below = await rectIn(page, scope, TASK_GROUP_OPEN_ONE_LEVEL)
 
@@ -306,10 +311,10 @@ test.describe('CR-653 (a) -- the description of a task group control covers the 
       expect(front.inTooltip, `${IN_3_TAKES_NO_POINTER} -- the box is the front at ${JSON.stringify(at)}`).toBe(false)
       expect(front.entrance, UZ_2_PASSES_THE_PRESS).toBe(TASK_GROUP_OPEN_ONE_LEVEL)
 
-      // STEP: straight down from the hinted control onto the covered one, and press at once
+      // Step: straight down from the hinted control onto the covered one, and press at once
       await pressHere(page, at)
       expect(await drawnRowIds(page), `${UZ_2_PASSES_THE_PRESS} -- ${TASK_GROUP_OPEN_ONE_LEVEL} did not open a level`).toContain('T1a')
-      expect(stateOf(await readTree(page), row), `${UZ_2_PASSES_THE_PRESS} -- the press went to ${TASK_GROUP_HIDE}`).not.toBe('hidden')
+      expect(showModeOf(await readTree(page), row), `${UZ_2_PASSES_THE_PRESS} -- the press went to ${TASK_GROUP_HIDE}`).not.toBe('hidden')
     } finally {
       await stage.close()
     }

@@ -14,8 +14,8 @@ import * as clause from './cr-772-clauses'
 import { REQUIREMENTS, S_213, S_599, boxesOf, documentOf, landingAt, under } from './cr-772-stage'
 
 const S_215 = numberIn(rowOf('T-206', 'S-215').by['既定'] ?? '')
-const DROP_LINE_ROLE = 'Task Group Drop Line'
-const GRAB_COPY_ROLE = 'Task Group Grab Copy'
+const DROP_LINE_ROLE = 'Drop Line'
+const GRAB_COPY_ROLE = 'Drag Copy'
 const POINTER = { x: 250, y: 180 }
 
 describe('CR-772 -- the manuscript these cases are driven by', () => {
@@ -59,7 +59,7 @@ function panelFor(heldId: string | null, landing: Landing): TaskGroupPanel {
     ...READINGS,
     taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
   } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
 const heldIdsOf = (panel: TaskGroupPanel): readonly string[] =>
@@ -67,6 +67,7 @@ const heldIdsOf = (panel: TaskGroupPanel): readonly string[] =>
 
 const NAME_OF_A2 = 'row 5'
 
+// Spec: HF-15
 describe('HF-15 -- the panel describes the drop while a task group is carried', () => {
   const landing = landingAt('A2', 1, under('B1'))
 
@@ -107,7 +108,7 @@ const px = (style: string, property: string): number => {
   return Number(found[1])
 }
 
-// WHY: the rows and the cue layer side by side, so a case can look for a line or a copy in either.
+// Why: the rows and the cue layer side by side, so a case can look for a line or a copy in either.
 function treeOf(panel: TaskGroupPanel): { readonly children: FakeElement[] } {
   const built = stage()
   const tree = built.host.createElement('div') as unknown as FakeElement
@@ -125,6 +126,7 @@ const rowOf2 = (tree: { readonly children: FakeElement[] }, id: string): FakeEle
 }
 const styleOf = (element: FakeElement): string => element.getAttribute('style') ?? ''
 
+// Spec: HF-15, S-213, S-215, S-599
 describe('HF-15 -- the drop is drawn: line, ground, copy', () => {
   const landing = landingAt('B', 2, under('A2a'))
   const panel = panelFor('B', landing)

@@ -33,7 +33,7 @@ const S_210 = settingNumber('S-210')
 const LOWER_LINE = /^(\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}) {2}(\d+\.\d\[kB\])$/
 const OPENED_STAMP = '2026-05-04T03:02:01Z'
 const TO_THE_TABLE =
-  '名前と時刻の 2 段の並べ方、時刻と大きさの綴り、字の大きさ、`App Header` の高さとの関係は、表 T-341 に従うこと（MUST）'
+  '`GRS` は、名前と時刻の 2 段の並べ方、時刻と大きさの綴り、字の大きさ、`App Header` の高さとの関係を、表 T-341 に従わせること'
 
 const lowerText = (built: ShellStage): string => oneByRole(built.domRoot(), SAVED_AT).textContent
 const upperText = (built: ShellStage): string => oneByRole(built.domRoot(), NAME).textContent
@@ -66,9 +66,10 @@ function factorUpTo(node: FakeElement, top: FakeElement): number | null {
   return factor
 }
 
-const openedWithStamp = (stamp: string | null): unknown => {
+const openedWithStamp = (stamp: string | undefined): unknown => {
   const document = JSON.parse(JSON.stringify(there())) as Record<string, any>
-  document['documentStamp']['fileSavedAt'] = stamp
+  if (stamp === undefined) delete document['documentStamp']['fileSavedAt']
+  else document['documentStamp']['fileSavedAt'] = stamp
   return document
 }
 
@@ -100,6 +101,7 @@ describe('HS-1 / HS-2 / HS-3 / HS-4 -- after one save', () => {
     expect(all.indexOf(oneByRole(built.domRoot(), NAME))).toBeLessThan(all.indexOf(oneByRole(built.domRoot(), SAVED_AT)))
   })
 
+  // Spec: IMPS-997
   it('HS-1: the lower line is the time, two spaces, then the size', async () => {
     const { built } = await savedOnce()
     expect(lowerText(built), 'HS-1 / HS-2 / HS-3: the lower line is not `yyyy/mm/dd hh:mm:ss  n.n[kB]`').toMatch(
@@ -130,6 +132,7 @@ describe('HS-1 / HS-2 / HS-3 / HS-4 -- after one save', () => {
 })
 
 describe('HS-5 -- nothing written yet', () => {
+  // Spec: IMPS-991
   it('HS-5: the lower line holds the never-saved words alone and no size', async () => {
     const built = await shellStage({ dom: true })
     await built.repaint()
@@ -160,7 +163,7 @@ describe('HS-6 -- after a replace-open, before any write to that file', () => {
 
   it('HS-6 -> HS-5: an opened document whose AT-140 is empty shows the never-saved words and no size', async () => {
     const built = await shellStage({ dom: true })
-    await replaceWith(built, built.file('theirs.json', jsonBytes(openedWithStamp(null))))
+    await replaceWith(built, built.file('theirs.json', jsonBytes(openedWithStamp(undefined))))
     await built.repaint()
     expect(built.last().appHeaderItems.openedFileName).toBe('theirs.json')
     expect(built.last().appHeaderItems.fileSavedAt).toBeNull()
@@ -182,6 +185,7 @@ describe('HS-6 -- after a replace-open, before any write to that file', () => {
 })
 
 describe('HS-7 -- the size of the two lines', () => {
+  // Spec: IMPS-1776
   it('HS-7: the upper line is the host ground times S-235 times S-449', async () => {
     const { built } = await savedOnce()
     const factor = factorUpTo(oneByRole(built.domRoot(), NAME), built.dom?.mount as FakeElement)

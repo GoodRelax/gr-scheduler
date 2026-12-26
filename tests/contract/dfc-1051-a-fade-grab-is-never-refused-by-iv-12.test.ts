@@ -1,6 +1,6 @@
 // DFC-1051 spec-only tests: FD-6 note -- the number of days a fade grab point (GA-7 / GA-8) lets one pull is a number IV-12 accepts.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -22,25 +22,29 @@ import {
 } from '../unit/cr-430-stage'
 import { unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FD_6_SAME_COUNT =
-  '⛔ 本表の「期間」は暦日で数えること（MUST）。'
+  '`GRS` は、表 T-012a の「期間」を、稼働日ではなく暦日で数えること。'
 const FD_6_IV_12_AGREES =
-  '⚠️ **表 T-220 の `IV-12` も同じ数え方に従うこと（MUST）** —— 一方が暦日、他方が稼働日だと、`FR-016` の掴み点が許した日数を不変条件が拒む'
+  '`GRS` は、表 T-220 の `IV-12` の期間も、`FD-6` と同じ暦日で数えること。'
 
 afterEach(restoreAnimationFrames)
 
-// WHY: a task from Mon 6 April to Mon 16 April, so the span is ten calendar days (eleven when both end days are counted);
+// Why: a task from Mon 6 April to Mon 16 April, so the span is ten calendar days (eleven when both end days are counted);
 // the other end already holds four days, so a pull of the first end past six days is more than the task can hold.
 const SPAN_DAYS_AT_MOST = 11
 const KEPT_END_DAYS = 4
 
 const documentWith = (fadeInDays: number, fadeOutDays: number): ReturnType<typeof benchDocument> => {
   const document = benchDocument({ isProgressMarkerVisible: true })
-  const faded = document.schedule.tasks.find((one) => one.uid === FADED_UID) as Task
-  Object.assign(faded, { start: april(6), finish: april(16), fadeInDays, fadeOutDays })
+  const faded = (document.scheduleData.tasks ?? []).find((one) => one.uid === FADED_UID) as Task
+  Object.assign(faded, {
+    start: april(6),
+    finish: april(16),
+    grs: { ...faded.grs, startSlopeCalendarDays: fadeInDays, finishSlopeCalendarDays: fadeOutDays },
+  })
   return document
 }
 
@@ -51,7 +55,7 @@ const handleAt = (one: Stage, grabArea: string): Point => {
 
 const fadesOf = (one: Stage): { fadeIn: number; fadeOut: number } => {
   const task = taskIn(one.loop, FADED_UID)
-  return { fadeIn: task.fadeInDays ?? 0, fadeOut: task.fadeOutDays ?? 0 }
+  return { fadeIn: task.grs?.startSlopeCalendarDays ?? 0, fadeOut: task.grs?.finishSlopeCalendarDays ?? 0 }
 }
 
 function selectedTask(document: ReturnType<typeof benchDocument>): Stage {
@@ -68,6 +72,7 @@ describe('FD-6 -- the manuscript these cases are driven by', () => {
 })
 
 describe(`FD-6 -- ${FD_6_IV_12_AGREES.slice(-40)}`, () => {
+  // Spec: IMPS-1586
   it('pulling the fade-in point (GA-7) as far as it goes lands, and the two fades together still fit the span', () => {
     const one = selectedTask(documentWith(1, KEPT_END_DAYS))
     expect(fadesOf(one), 'premise: the document starts in range').toEqual({ fadeIn: 1, fadeOut: KEPT_END_DAYS })

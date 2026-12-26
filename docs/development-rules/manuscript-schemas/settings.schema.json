@@ -1,0 +1,821 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/GoodRelax/gr-scheduler/docs/development-rules/manuscript-schemas/settings.schema.json",
+ "$comment": [
+  "HAND-WRITTEN CONTRACT -- EDIT THIS FILE.",
+  "Validates _source/settings.json, which is the single source of truth. Same role as docs/development-rules/manuscript-schemas/erd.schema.json."
+ ],
+ "title": "The settings manuscript",
+ "description": "The manuscript Chapter 6.2 names for the presentation group. docs/spec/_assets/tbl-settings.md is printed from it and is a generated artifact. The manuscript belongs to no language: every cell that holds Japanese is a language dictionary so that the ja/en split is data entry rather than a second copy of 1533 rows.",
+ "type": "object",
+ "required": [
+  "weekdays",
+  "blocks"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "$comment": {
+   "description": "Notes for whoever edits this manuscript. JSON carries no comments, so the role declaration goes here -- one line per note, the same shape erd.json uses. Not rendered.",
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "weekdays": {
+   "description": "The seven day names, INDEXED 0 = Sunday to 6 = Saturday. A cell that states weekdays holds the numbers; the generator prints the names from here, so the value and the word cannot drift apart and a later edition fills in one roster rather than editing every row.",
+   "type": "object",
+   "required": [
+    "short",
+    "long",
+    "separator",
+    "none"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "$comment": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "short": {
+     "$ref": "#/$defs/dayNames"
+    },
+    "long": {
+     "$ref": "#/$defs/dayNames"
+    },
+    "separator": {
+     "description": "Printed between the names of a list. ⚠️ It belongs to a language: this was first written as a plain string on the reasoning that a mark is a mark, and check 23 refused it -- 「・」 is Japanese punctuation, and an English edition joins with a comma.",
+     "type": "object",
+     "required": [
+      "ja"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "ja": {
+       "type": "string",
+       "minLength": 1
+      },
+      "en": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "none": {
+     "description": "Printed when the list is empty, as the document words it.",
+     "type": "object",
+     "required": [
+      "ja"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "ja": {
+       "type": "string",
+       "minLength": 1
+      },
+      "en": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   }
+  },
+  "documentSettings": {
+   "description": "CR-851: the stored keys of documentSettings, in the order GRS writes them (JDG-3715). Each entry of `keys` is the id of a row that carries `schema`; a dotted key nests under the row of its parent, listed before it. erd_json_to_schema.py prints the object from these rows alone -- no table decides by its membership what is stored.",
+   "type": "object",
+   "required": [
+    "title",
+    "description",
+    "keys"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "$comment": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The title the schema prints on documentSettings."
+    },
+    "description": {
+     "type": "object",
+     "required": [
+      "en"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "en": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "description": "The description the schema prints on documentSettings, in English."
+    },
+    "keys": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "pattern": "^S-[0-9]+[a-z]?$"
+     }
+    }
+   }
+  },
+  "blocks": {
+   "type": "array",
+   "minItems": 1,
+   "comment": "Dispatched on `kind` rather than oneOf: a failing oneOf reports only that the block matched nothing, printing the whole table back at whoever edited it. if/then names the field that is actually wrong.",
+   "items": {
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "prose",
+       "table",
+       "shape"
+      ]
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "prose"
+        }
+       },
+       "required": [
+        "kind"
+       ]
+      },
+      "then": {
+       "$ref": "#/$defs/prose"
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "table"
+        }
+       },
+       "required": [
+        "kind"
+       ]
+      },
+      "then": {
+       "$ref": "#/$defs/table"
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "shape"
+        }
+       },
+       "required": [
+        "kind"
+       ]
+      },
+      "then": {
+       "$ref": "#/$defs/shape"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "$defs": {
+  "dayNames": {
+   "description": "Seven names, Sunday first. ⚠️ Exactly seven, so an index can never miss.",
+   "type": "object",
+   "required": [
+    "ja"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "ja": {
+     "type": "array",
+     "minItems": 7,
+     "maxItems": 7,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "en": {
+     "type": "array",
+     "minItems": 7,
+     "maxItems": 7,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "cell": {
+   "description": "One printed cell, in one of three forms: a plain string when it is printed verbatim and is the same in every language (an expression naming another key, a dash, an empty cell); a language dictionary when it holds prose; a machine value when the cell IS a value the code generators read.",
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "object",
+     "required": [
+      "ja"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "ja": {
+       "type": "string"
+      },
+      "en": {
+       "type": "string"
+      },
+      "index": {
+       "description": "This default is another key indexed by a second one: [table, byKey] means the value of `table` at the value of `byKey`. S-3 follows fontSizeStep this way (FR-039), and stating it keeps the number in one place instead of two that can disagree.",
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "from": {
+       "description": "This default is computed from the named key.",
+       "type": "string",
+       "minLength": 1
+      },
+      "times": {
+       "description": "What `from` is multiplied by.",
+       "type": "number"
+      },
+      "plus": {
+       "description": "What is added after multiplying.",
+       "type": "number"
+      },
+      "plusFrom": {
+       "description": "What is added after multiplying, named as another key instead of written as a number. S-2 adds three rows' worth of rulerLabelPad this way. A literal here would be the padding written a second time.",
+       "type": "string",
+       "minLength": 1
+      },
+      "plusTimes": {
+       "description": "What `plusFrom` is multiplied by before it is added. Defaults to 1.",
+       "type": "number"
+      }
+     }
+    },
+    {
+     "$ref": "#/$defs/machine"
+    }
+   ]
+  },
+  "machine": {
+   "description": "A value the generators read. The printed decoration is kept as flags so the document still prints byte for byte.",
+   "type": "object",
+   "additionalProperties": false,
+   "oneOf": [
+    {
+     "required": [
+      "num"
+     ]
+    },
+    {
+     "required": [
+      "lit"
+     ]
+    },
+    {
+     "required": [
+      "pair"
+     ]
+    },
+    {
+     "required": [
+      "days",
+      "encoding",
+      "form"
+     ]
+    },
+    {
+     "required": [
+      "color"
+     ]
+    },
+    {
+     "required": [
+      "sameAs"
+     ]
+    },
+    {
+     "required": [
+      "spans"
+     ]
+    }
+   ],
+   "properties": {
+    "pair": {
+     "description": "Two numbers printed as one cell: 30 x 20px. Table T-206 gives several sizes as width by height, and a cell holding both as one string is not a value a generator can read. The separator the document prints is the generator's, not a language's.",
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+     }
+    },
+    "days": {
+     "description": "Weekdays as NUMBERS. The day names are printed from the manuscript's roster, so a cell that states weekdays never holds the words -- holding both would let them disagree. An empty list prints the roster's word for none.",
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+     }
+    },
+    "encoding": {
+     "description": "Which of the exchange format's two weekday numberings this cell uses. ⛔ It has two, and they differ by one: WeekDay/DayType counts 1 = Sunday to 7 = Saturday (0 marks an exception day), while Project/WeekStartDay counts 0 = Sunday to 6 = Saturday. AT-73 and AT-17 state both. A cell must say which, or Monday is 1 in one row and 2 in the next with nothing to tell them apart.",
+     "enum": [
+      "dayType",
+      "weekStartDay"
+     ]
+    },
+    "form": {
+     "description": "Which roster the names come from: the one-character form (used in a list) or the full one.",
+     "enum": [
+      "short",
+      "long"
+     ]
+    },
+    "prefix": {
+     "description": "A phrase printed BEFORE the value, held per language. It exists so that a cell like S-90's can carry its number as a value instead of burying it in a sentence -- and the number is not written a second time inside the phrase.",
+     "type": "object",
+     "required": [
+      "ja"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "ja": {
+       "type": "string",
+       "minLength": 1
+      },
+      "en": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "num": {
+     "description": "The number AS WRITTEN, not a JSON number: 0.80 and 1.0 would come back as 0.8 and 1.0 and stop matching the document. The author's precision is part of the value.",
+     "type": "string",
+     "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "lit": {
+     "description": "A literal the specification writes as itself. A bare word is allowed because table T-206 prints one (S-99a's `user`, the name the watermark starts from); it is still a value the code reads, not prose. A time of day (HH:MM:SS, the xsd:time form) is allowed because table T-209 states the default start and finish times (S-482, S-483). A version of three numbers (MAJOR.MINOR.PATCH with no leading zero, the FR-073 form of IMPS-1012) is allowed because table T-206 states the version that began official use (S-541).",
+     "type": "string",
+     "pattern": "^(?:'[^']*'|true|false|null|\\[\\]|[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{2}:[0-9]{2}:[0-9]{2}|(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)|[A-Za-z][A-Za-z0-9]*)$"
+    },
+    "code": {
+     "description": "Printed inside backticks.",
+     "const": true
+    },
+    "suffix": {
+     "description": "A unit printed after the value.",
+     "type": "string"
+    },
+    "mark": {
+     "description": "🔎 = the default has no recorded origin and may be chosen again. ⛔ = not stored in the document.",
+     "enum": [
+      "🔎",
+      "⛔"
+     ]
+    },
+    "quote": {
+     "description": "The literal is a STRING. The generators quote it; the document prints it bare, because the specification writes a date as 1970-01-01 and not as '1970-01-01'. Without this flag lit would have to carry the quotes and the printed document would grow a pair it never had.",
+     "const": true
+    },
+    "sep": {
+     "description": "The separator a pair is printed with, when it is not width by height. S-104's dash pattern is written 2,2, and printing it with the default separator would rewrite the document.",
+     "type": "string"
+    },
+    "parts": {
+     "description": "What the two numbers of a pair are CALLED. The stored key holds an object, so a generator needs the names to reach the halves; without them the pair prints but never arrives in the code.",
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "exclusive": {
+     "type": "boolean",
+     "description": "The bound is OPEN: the value itself is not allowed. Written on a `min` or a `max` only. ⭐ This replaced writing `1 − ε`, which named a quantity the specification never gave a value to -- what those rows meant was 'below 1', not a particular number."
+    },
+    "color": {
+     "description": "A color, in one of the two forms table T-236 uses: a hex triple, or an hsl() whose hue is either a number or the letter H. ⛔ H means the row FOLLOWS themeHue (S-73) and the letter is substituted when the color is solved -- writing 214 here would copy S-73's value into every row whose hue column says it follows, and rule 03 forbids copying a value the specification already holds once. A row whose hue column says it does not follow states a number instead.",
+     "type": "string",
+     "pattern": "^(?:#[0-9a-f]{6}|hsl\\((?:H|[0-9]{1,3}) [0-9]{1,3}% [0-9]{1,3}%\\)|rgba\\(0,0,0,0\\.[0-9]{1,2}\\))$"
+    },
+    "sameAs": {
+     "description": "This cell IS another row's cell. ⛔ The value is not restated: rule 03 forbids copying a value the specification already holds once, and a copy would let the two drift. The printed cell names the row it follows.",
+     "type": "string",
+     "pattern": "^S-[0-9]+[a-z]?$"
+    },
+    "spans": {
+     "description": "Time spans of one day, each a start and an end in the xsd:time form (HH:MM:SS), in the order a day runs. Table T-209 states the default working times this way (S-580, CR-710): a list of spans is a value the generators read, and a sentence holding the four times is not.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "string",
+       "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+      }
+     }
+    }
+   }
+  },
+  "prose": {
+   "description": "Everything that is not a numbered settings table, verbatim: section headings, the notes between tables, and the ruler derivation table, which carries no row IDs.",
+   "type": "object",
+   "required": [
+    "kind",
+    "lines"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "const": "prose"
+    },
+    "lines": {
+     "type": "array",
+     "description": "One printed line each, in order. ⚠️ A line that carries Japanese is PRINTED PROSE, so Chapter 6.2 requires it to be a language dictionary; a line that carries none -- a blank line, `**Type**: SECTION`, a table rule -- belongs to no language and stays a plain string. The pattern on the plain form is what enforces the split: it admits no character in the Japanese ranges, so prose cannot be left bare.",
+     "items": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "ja"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "ja": {
+          "type": "string",
+          "minLength": 1
+         },
+         "en": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       },
+       {
+        "type": "string",
+        "pattern": "^[^\\u3040-\\u30ff\\u4e00-\\u9fff\\uff00-\\uffef]*$"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "shape": {
+   "description": "CR-723: the shapes a stored settings value takes when it holds fields (a column filter, a sort), printed as one numbered table. ⭐ A shape is held ONCE here and every schema that takes it names it with $ref #/$defs/NAME; erd_json_to_schema.py turns each shape into one $defs entry, so three tables that share a shape do not hold three copies of it. Its rows carry no row ID: a field is named by its shape and its name (`ColumnFilter.column`), the way an erd.json column is.",
+   "type": "object",
+   "required": [
+    "kind",
+    "id",
+    "caption",
+    "columns",
+    "separator",
+    "blank_before_header",
+    "fields"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "const": "shape"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^T-[0-9]+[a-z]?$"
+    },
+    "caption": {
+     "$ref": "#/$defs/cell"
+    },
+    "columns": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "object",
+      "required": [
+       "field",
+       "ja"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "field": {
+        "enum": [
+         "shape",
+         "name",
+         "type",
+         "note"
+        ]
+       },
+       "ja": {
+        "type": "string"
+       },
+       "en": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "separator": {
+     "type": "string",
+     "pattern": "^\\|"
+    },
+    "blank_before_header": {
+     "type": "string"
+    },
+    "shapes": {
+     "description": "CR-851: each shape's own JSON Schema keywords besides its properties and required list (type, additionalProperties, the variant rules), by shape name.",
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "schema"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "fields": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "shape",
+       "name",
+       "type",
+       "note",
+       "required",
+       "schema"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "shape": {
+        "description": "The shape's name in backquotes, as printed.",
+        "type": "string",
+        "pattern": "^`[A-Z][A-Za-z]*`$"
+       },
+       "name": {
+        "description": "The field's name in backquotes, as printed.",
+        "type": "string",
+        "pattern": "^`[a-z][A-Za-z]*`$"
+       },
+       "type": {
+        "$ref": "#/$defs/cell"
+       },
+       "note": {
+        "$ref": "#/$defs/cell"
+       },
+       "schemaNote": {
+        "type": "object",
+        "required": [
+         "en"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "en": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "description": "The description the schema prints on this field, in English (Chapter 6.2)."
+       },
+       "required": {
+        "type": "boolean",
+        "description": "CR-851: whether the key must be written inside the object that holds it. An optional key is omitted when it has no value; GRS JSON never writes null or []."
+       },
+       "schema": {
+        "type": "object",
+        "description": "The value schema of the field, as plain JSON Schema without its description."
+       }
+      }
+     }
+    }
+   }
+  },
+  "table": {
+   "type": "object",
+   "required": [
+    "kind",
+    "id",
+    "caption",
+    "columns",
+    "separator",
+    "blank_before_header",
+    "rows"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "const": "table"
+    },
+    "id": {
+     "type": "string",
+     "pattern": "^T-[0-9]+[a-z]?$"
+    },
+    "caption": {
+     "$ref": "#/$defs/cell"
+    },
+    "columns": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "object",
+      "required": [
+       "field",
+       "ja"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "field": {
+        "description": "The English name the cells of this column are keyed by. 値 is one field even though table T-206 uses that column for what the value IS while the T-211 shape uses it for the value itself; telling those apart is a promotion, not a rename. light / dark / hue belong to table T-236 alone: a color is ONE decision with two renderings, so the pair is one ROW with two cells rather than two tables whose rows could silently drift apart, and hue says whether the row follows themeHue (S-73) or is fixed. lightFill .. darkBand belong to table T-294 alone, for the same reason: one palette color is one ROW holding its four drawn forms in both themes.",
+        "enum": [
+         "id",
+         "group",
+         "key",
+         "name",
+         "unit",
+         "type",
+         "default",
+         "value",
+         "min",
+         "max",
+         "note",
+         "light",
+         "dark",
+         "hue",
+         "lightFill",
+         "lightOutline",
+         "lightActual",
+         "lightBand",
+         "darkFill",
+         "darkOutline",
+         "darkActual",
+         "darkBand"
+        ]
+       },
+       "ja": {
+        "type": "string"
+       },
+       "en": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "separator": {
+     "description": "The alignment row, verbatim: the columns are not all aligned the same way and the printed document has to come back byte for byte.",
+     "type": "string",
+     "pattern": "^\\|"
+    },
+    "blank_before_header": {
+     "type": "string"
+    },
+    "rows": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^S-[0-9]+[a-z]?$"
+       },
+       "group": {
+        "$ref": "#/$defs/cell"
+       },
+       "key": {
+        "$ref": "#/$defs/cell"
+       },
+       "name": {
+        "$ref": "#/$defs/cell"
+       },
+       "unit": {
+        "$ref": "#/$defs/cell"
+       },
+       "type": {
+        "$ref": "#/$defs/cell"
+       },
+       "default": {
+        "$ref": "#/$defs/cell"
+       },
+       "value": {
+        "$ref": "#/$defs/cell"
+       },
+       "min": {
+        "$ref": "#/$defs/cell"
+       },
+       "max": {
+        "$ref": "#/$defs/cell"
+       },
+       "note": {
+        "$ref": "#/$defs/cell"
+       },
+       "light": {
+        "$ref": "#/$defs/cell"
+       },
+       "dark": {
+        "$ref": "#/$defs/cell"
+       },
+       "hue": {
+        "$ref": "#/$defs/cell"
+       },
+       "lightFill": {
+        "$ref": "#/$defs/cell"
+       },
+       "lightOutline": {
+        "$ref": "#/$defs/cell"
+       },
+       "lightActual": {
+        "$ref": "#/$defs/cell"
+       },
+       "lightBand": {
+        "$ref": "#/$defs/cell"
+       },
+       "darkFill": {
+        "$ref": "#/$defs/cell"
+       },
+       "darkOutline": {
+        "$ref": "#/$defs/cell"
+       },
+       "darkActual": {
+        "$ref": "#/$defs/cell"
+       },
+       "darkBand": {
+        "$ref": "#/$defs/cell"
+       },
+       "json": {
+        "description": "The machine type in the alpha mini-language, kept only for the rows that are not documentSettings keys and that tools/generate_entity_types.py still reads. erd_json_to_schema.py reads `schema` instead (CR-851).",
+        "type": "object"
+       },
+       "schemaNote": {
+        "description": "The description the GRS JSON schema prints on this documentSettings key, in the same shape and under the same rule as erd.json's column schemaNote: a summary and the reason only, English, no specification ID (Chapter 6.2). Absent on most rows, on purpose.",
+        "type": "object",
+        "required": [
+         "en"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "en": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       },
+       "required": {
+        "type": "boolean",
+        "description": "CR-851: whether the key must be written inside the object that holds it. An optional key is omitted when it has no value; GRS JSON never writes null or []."
+       },
+       "schema": {
+        "type": "object",
+        "description": "CR-851: the value schema of this documentSettings key, as plain JSON Schema without its description (that is schemaNote), its default (the default cell) and the bounds its bound cells state (erd_json_to_schema.py fills them from the cells and stops when the two disagree). An object key whose keys are rows of their own holds only its own keywords (type, additionalProperties, variant rules). `enumFrom` names table T-376 as the source of an enum."
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

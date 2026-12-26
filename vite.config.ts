@@ -39,6 +39,7 @@ import { defineConfig, type Plugin } from 'vite'
 //     as an inline `<style>` by this plugin needs the same permission.
 //     ⛔ Never grant it to scripts: an injected `<script>` would then run, and
 //     the hash below would be decoration.
+// Spec: SWS-8, NFR-004
 function inlineBuiltAssetsIntoHtml(): Plugin {
   return {
     name: 'grs-inline-built-assets-into-html',
@@ -71,6 +72,7 @@ function inlineBuiltAssetsIntoHtml(): Plugin {
         // that text only after the parser has turned every CR and CRLF in it
         // into a bare LF. Hash exactly that, or the policy refuses the one
         // script in the file and the page comes up blank.
+        // Spec: PO-4, IMPS-1333
         const scriptSourceHashOf = (scriptText: string): string => {
           const asTheParserSeesIt = scriptText.replace(/\r\n?/g, '\n')
           return `'sha256-${createHash('sha256').update(asTheParserSeesIt, 'utf8').digest('base64')}'`
@@ -142,6 +144,7 @@ function inlineBuiltAssetsIntoHtml(): Plugin {
           // ⚠️ `base-uri` and `form-action` are listed there because
           // `default-src` does NOT reach them: without the first, an injected
           // base URL redirects every relative reference in the document.
+          // Spec: PO-1, PO-2, PO-3, PO-5, PO-6, PO-7, IMPS-1332
           const policy = [
             `default-src 'none'`,
             `img-src data:`,
@@ -149,8 +152,9 @@ function inlineBuiltAssetsIntoHtml(): Plugin {
             `script-src ${scriptSources}`,
             `base-uri 'none'`,
             `form-action 'none'`,
-            // The page a relay serves opens a WebSocket back to that same origin (PO-7).
-            `connect-src 'self'`,
+            // The page a relay serves opens a WebSocket back to that same origin; a public or local page opens one
+            // to the relay address the person pasted in the GRS Relay Connection Dialog (PO-7, AG-14).
+            `connect-src 'self' ws://127.0.0.1:*`,
           ].join('; ')
 
           // ⚠️ Emitted as the FIRST thing in the head, and only now that the
@@ -222,6 +226,30 @@ function startupTemplateContainer(): Plugin {
   }
 }
 
+// The GRS HTML carries its build version (docs/development-rules/10-versions.md
+// section 2, the grsApp row): tools/artifact-versions.json holds it as
+// grsAppBuiltAt, and the build writes it into the head, so a copy of the .html
+// leads back to the commit that moved it. ⛔ The build asks git nothing: the
+// same commit has to build the same bytes (CR-820).
+const ARTIFACT_VERSIONS_FILE = fileURLToPath(new URL('./tools/artifact-versions.json', import.meta.url))
+const BUILT_AT_SHAPE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+const CHARSET_META = /<meta charset="utf-8"\s*\/?>/i
+
+function buildVersionMeta(): Plugin {
+  return {
+    name: 'grs-built-at-meta',
+    transformIndexHtml(html) {
+      const versions = JSON.parse(readFileSync(ARTIFACT_VERSIONS_FILE, 'utf8')) as { readonly grsAppBuiltAt?: unknown }
+      const builtAt = versions.grsAppBuiltAt
+      if (typeof builtAt !== 'string' || !BUILT_AT_SHAPE.test(builtAt)) {
+        throw new Error('tools/artifact-versions.json holds no grsAppBuiltAt of the form YYYY-MM-DDTHH:MM:SSZ')
+      }
+      if (!CHARSET_META.test(html)) throw new Error('index.html has no <meta charset="utf-8"> to put the build version after')
+      return html.replace(CHARSET_META, (tag) => `${tag}<meta name="grs-built-at" content="${builtAt}">`)
+    },
+  }
+}
+
 // ⚠️ The dev server takes its port from the PORT environment variable when one
 // is set, because the tooling that launches it assigns a free port that way and
 // then looks for the server THERE. Vite does not read PORT on its own, so
@@ -235,7 +263,7 @@ const assignedPort = Number(process.env.PORT)
 const hasAssignedPort = Number.isInteger(assignedPort) && assignedPort > 0
 
 export default defineConfig({
-  plugins: [startupTemplateContainer(), inlineBuiltAssetsIntoHtml()],
+  plugins: [buildVersionMeta(), startupTemplateContainer(), inlineBuiltAssetsIntoHtml()],
   server: {
     port: hasAssignedPort ? assignedPort : 5173,
     strictPort: hasAssignedPort,

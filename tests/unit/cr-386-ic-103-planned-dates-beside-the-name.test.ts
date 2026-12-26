@@ -1,6 +1,6 @@
 // CR-386 / FR-002 / DFC-605: planned dates written after the name label, switched by IC-103.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -19,7 +19,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -27,21 +27,22 @@ import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/fram
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 const FR_002_NAME_SPACE_DATES =
-  '`_assets/tbl-settings.md` の 表 T-202 の `S-232` が真のとき、名称ラベルの文字は、打ち切った後の名前に半角空白 1 つを続け、その後に 表 T-251 の予定日の文字を続けたものとすること（MUST）'
+  '`_assets/tbl-settings.md` の 表 T-202 の `S-232` が真のとき、`GRS` は、名称ラベルの文字を、打ち切った後の名前に半角空白 1 つを続け、その後に 表 T-251 の予定日の文字を続けたものとすること。'
 const FR_002_T_273_MEASURES_THE_DATES =
-  '`FR-109` の 表 T-273 が「入る」を判ずるラベルは、予定日の文字を含めたこの文字とすること（MUST）'
-const FR_002_DATES_NOT_TRUNCATED = '予定日の文字を打ち切ってはならず、`S-35` の長さに数えてもならない（MUST NOT）'
-const FR_002_EMPTY_NAME = '名前が空のときは、半角空白を置かず、予定日の文字から書くこと（MUST）'
-const FR_002_NOT_FROM_THE_VIEW = '予定日の文字を、表示している範囲・基準日・実行日から決めてはならない（MUST NOT）'
+  '`GRS` は、`FR-109` の 表 T-273 が「入る」を判ずるラベルを、予定日の文字を含めた `IMPS-1995` の文字とすること'
+const FR_002_DATES_NOT_TRUNCATED = '`GRS` は、打ち切りを名前の部分だけに当てること —— 打ち切りの記号は名前の末尾に立つ印であり、日付を途中で切ると別の日に読める。`GRS` は、予定日の文字を `S-35` の長さに数えないこと。'
+const FR_002_EMPTY_NAME = '`S-232` が真で名前が空のとき、`GRS` は、名称ラベルの文字を予定日の文字だけにすること。'
+const FR_002_NOT_FROM_THE_VIEW = '`GRS` は、予定日の文字を、表示している範囲・基準日・実行日から決めないこと'
 const FR_002_ONLY_S_232 =
-  '予定の表示（表 T-202 の `S-227`）を隠していても、予定日の文字を添えるかどうかは `S-232` だけで決めること（MUST）'
-const FR_002_FINISH_NOT_SHIFTED = '予定の終了日は `finish` の日そのものとし、翌日にずらしてはならない（MUST NOT）'
+  '`GRS` は、予定日の文字を添えるかどうかを `S-232` だけで決めること（予定の表示、表 T-202 の `S-227` を隠しているときも同じ）'
+const FR_002_FINISH_NOT_SHIFTED = '`GRS` は、開始日を `start` の日にし、終了日を `finish` の日そのもの（利用者が見る最後の日であり、`finish` の日を含む）にすること。'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-002 (MUST) -- name, one half-width space, then the T-251 dates', FR_002_NAME_SPACE_DATES],
@@ -67,14 +68,15 @@ describe('CR-386 -- the manuscript these cases are driven by', () => {
   })
 })
 
-const PLAN_DATES_KEY = 'isPlanDatesVisible'
-const PLAN_VISIBLE_KEY = 'isPlanVisible'
+const PLAN_DATES_KEY = 'scheduleCanvasElements.isPlanDatesVisible'
+const PLAN_VISIBLE_KEY = 'scheduleCanvasElements.isPlanBarVisible'
+const DEPENDENCY_KEY = 'scheduleCanvasElements.isDependencyLineVisible'
 const DATES_ENTRY = 'IC-103'
 const STATUS_DATE_ENTRY = 'IC-44'
 
-// see ND-2
+// Spec: ND-2
 const TASK_DATES_JOINER = ' - '
-// see FR-002
+// Spec: FR-002
 const NAME_DATES_JOINER = ' '
 
 interface Dated {
@@ -85,22 +87,22 @@ interface Dated {
 
 const yearOf = (day: string): number => Number(day.slice(0, 4))
 
-// see ND-4, ND-5
-const dayText = (day: string, withYear: boolean): string => {
+// Spec: ND-4, ND-5
+const dayText = (day: string, isYearShown: boolean): string => {
   const [year, month, date] = day.split('-').map(Number)
   const monthDay = `${month}/${date}`
-  return withYear ? `${String(Number(year)).padStart(4, '0')}/${monthDay}` : monthDay
+  return isYearShown ? `${String(Number(year)).padStart(4, '0')}/${monthDay}` : monthDay
 }
 
-// see ND-5
+// Spec: ND-5
 const spansYears = (all: readonly Dated[]): boolean =>
   new Set(all.flatMap((one) => [yearOf(one.start), yearOf(one.finish)])).size > 1
 
-// see ND-1, ND-2, ND-3
+// Spec: ND-1, ND-2, ND-3
 const datesText = (one: Dated, all: readonly Dated[]): string => {
-  const withYear = spansYears(all)
-  if (one.milestone) return dayText(one.start, withYear)
-  return dayText(one.start, withYear) + TASK_DATES_JOINER + dayText(one.finish, withYear)
+  const isYearShown = spansYears(all)
+  if (one.milestone) return dayText(one.start, isYearShown)
+  return dayText(one.start, isYearShown) + TASK_DATES_JOINER + dayText(one.finish, isYearShown)
 }
 
 const labelText = (name: string, one: Dated, all: readonly Dated[]): string =>
@@ -123,7 +125,7 @@ describe('the derivation above, read against table T-251 by hand', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const PX_PER_DAY_AT_1X = 20
@@ -138,92 +140,76 @@ const ALPHA: Planned = { uid: 1, name: 'Alpha', start: '2026-04-06', finish: '20
 const BETA: Planned = { uid: 2, name: 'Beta', start: '2026-04-13', finish: '2026-04-13', milestone: false }
 const GAMMA: Planned = { uid: 3, name: 'Gamma', start: '2026-04-15', finish: '2026-04-15', milestone: true }
 const NAMELESS: Planned = { uid: 4, name: '', start: '2026-04-20', finish: '2026-04-22', milestone: false }
-// WHY: eight letters, not ten: CR-412's S-7 0.90 widens the name, and ten no longer fit inside the three days.
-const NARROW: Planned = { uid: 5, name: 'abcdefgh', start: '2026-04-27', finish: '2026-04-29', milestone: false, actual: true }
+// Why: six letters: CR-412's S-7 0.90 and CR-909's S-30 0.62 widen the name, and eight no longer fit inside the three days.
+const NARROW: Planned = { uid: 5, name: 'abcdef', start: '2026-04-27', finish: '2026-04-29', milestone: false, actual: true }
 const NEXT_YEAR: Planned = { uid: 6, name: 'Later', start: '2027-01-05', finish: '2027-01-06', milestone: false }
 
 const SAME_YEAR: readonly Planned[] = [ALPHA, BETA, GAMMA, NAMELESS, NARROW]
 
-// WHY: an end is written at the day's close (WT-2, WT-4); a date alone or 00:00 is read by FR-054 as the day before (RV-1, RV-6).
+// Why: an end is written at the day's close (WT-2, WT-4); a date alone or 00:00 is read by FR-054 as the day before (RV-1, RV-6).
 const endOf = (date: string): string => `${date}T17:00:00`
+
+const atDayStart = (date: string): string => `${date}T00:00:00`
+
+const rowIdOf = (uid: number): string => `0000000${uid}-0000-4000-8000-00000000000${uid}`
 
 const task = (one: Planned): Task =>
   ({
     uid: one.uid,
-    parentTaskUid: null,
-    wbsOrder: one.uid,
-    name: one.name === '' ? null : one.name,
-    start: one.start,
+    ...(one.name === '' ? {} : { name: one.name }),
+    start: atDayStart(one.start),
     finish: endOf(one.finish),
     milestone: one.milestone,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: one.actual === true ? one.start : null,
-    stop: one.actual === true ? endOf(one.finish) : null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    ...(one.actual === true ? { actualStart: atDayStart(one.start), stop: endOf(one.finish) } : {}),
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: one.uid - 1,
+    grs: { style: blankTaskStyle(one.milestone), taskGroupId: rowIdOf(one.uid) },
   }) as unknown as Task
 
-const rowIdOf = (uid: number): string => `0000000${uid}-0000-4000-8000-00000000000${uid}`
+// Summary: nested() expands dotted keys (scheduleCanvasElements.isPlanDatesVisible) into the nested DocumentSettings shape.
+const nested = (flat: Readonly<Record<string, unknown>>, into: Record<string, unknown> = {}): Record<string, unknown> => {
+  const out: Record<string, unknown> = { ...into }
+  for (const [key, value] of Object.entries(flat)) {
+    const dot = key.indexOf('.')
+    if (dot < 0) {
+      out[key] = value
+      continue
+    }
+    const head = key.slice(0, dot)
+    out[head] = { ...((out[head] as Record<string, unknown> | undefined) ?? {}), [key.slice(dot + 1)]: value }
+  }
+  return out
+}
+
+const DAY_WIDTH = (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x)
 
 function fixtureDocument(planned: readonly Planned[], settings: Readonly<Record<string, unknown>>): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: template.documentStamp,
+    documentSettings: nested({ dayWidthPx: DAY_WIDTH, ...settings }, template.documentSettings),
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
       tasks: planned.map(task),
-      resources: [],
-      assignments: [],
       taskGroups: planned.map((one, order) => ({
         id: rowIdOf(one.uid),
-        parentId: null,
         name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto', color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: planned.map((one) => ({ taskUid: one.uid, taskGroupId: rowIdOf(one.uid) })),
-      taskVisuals: planned
-        .filter((one) => one.milestone)
-        .map((one) => ({
-          taskUid: one.uid,
-          shapeKind: 'milestone',
-          milestoneGlyph: 'diamond',
-          fillColor: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-        })),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-    documentSettings: {
-      ...template.documentSettings,
-      ...settings,
-      zoomX: (PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x) * ((settings['zoomX'] as number | undefined) ?? 1),
-    },
-    documentStamp: template.documentStamp,
-    changeLog: [],
   } as unknown as Document
 }
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const PALETTE_BOX: ScreenRect = { x: 8, y: SCREEN.height - 56, width: 120, height: 48 }
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const inside = (box: ScreenRect, at: Point): boolean =>
   at.x >= box.x && at.x < box.x + box.width && at.y >= box.y && at.y < box.y + box.height
@@ -293,7 +279,7 @@ function stage(
         : null,
   }
   const loop = frameLoop(
-    { showSvg: (svg: string) => void pictures.push(svg) } as any,
+    { showBeneathPicture: shownAsSvg((svg: string) => void pictures.push(svg)) } as any,
     fixtureDocument(planned, settings),
     SCREEN,
     { surface, language: 'en' },
@@ -314,7 +300,7 @@ function stage(
 }
 
 const settingOf = (loop: FrameLoop, key: string): unknown =>
-  (loop.document().documentSettings as unknown as Record<string, unknown>)[key]
+  key.split('.').reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], loop.document().documentSettings)
 
 const pressDatesEntry = (built: Stage): void => {
   const at = { x: PALETTE_BOX.x + PALETTE_BOX.width / 2, y: PALETTE_BOX.y + PALETTE_BOX.height / 2 }
@@ -332,14 +318,14 @@ describe('T-109 IC-103 -- placed at the head of its group, left of IC-44', () =>
   })
 
   it('the palette the renderer describes puts IC-103 immediately left of IC-44 in one group', () => {
-    const settings = { ...SETTINGS_DEFAULTS } as unknown as DocumentSettings
+    const settings = nested(SETTINGS_DEFAULTS) as unknown as DocumentSettings
     const root: ScreenSession = {
       ...emptyScreenSession,
       screen: {
         ...emptyScreenSession.screen,
         screenLanguage: 'ja',
         helpLanguage: 'ja',
-        milestoneListDisplayState: { kind: 'open' },
+        currentMilestoneListDisplayState: { kind: 'open' },
       },
     }
     const readings: ScreenViewReadings = {
@@ -377,9 +363,9 @@ describe('the bench -- a palette toggle that already exists is switched by the s
       (one) => (one.by['切り替える設定値'] ?? '') === '`S-62`' && (one.by['面'] ?? '').includes('Command Palette'),
     )
     expect(row, 'table T-109 has a palette entry for S-62').toBeDefined()
-    const built = stage(SAME_YEAR, { isDependencyVisible: false }, row?.id ?? '')
+    const built = stage(SAME_YEAR, { [DEPENDENCY_KEY]: false }, row?.id ?? '')
     pressDatesEntry(built)
-    expect(settingOf(built.loop, 'isDependencyVisible'), `${row?.id} pressed once`).toBe(true)
+    expect(settingOf(built.loop, DEPENDENCY_KEY), `${row?.id} pressed once`).toBe(true)
   })
 })
 
@@ -443,15 +429,20 @@ describe(`FR-002 (MUST) -- ${FR_002_T_273_MEASURES_THE_DATES}`, () => {
   const placementOf = (built: Stage) =>
     built.loop.current()?.layout.placements.find((one) => one.taskUid === NARROW.uid)?.labelPlacement
 
-  // see FR-039, OP-10
-  // WHY: a view held by the document, not the FR-055 fit -- since S-332 the fit spreads these four weeks
-  // over the Task Group Area, and at that zoom the name and its dates fit inside the three days together.
+  // Spec: FR-039, OP-10
+  // Why: a view held by the document, not the FR-055 fit -- since S-332 the fit spreads these four weeks
+  // over the Task Group Lanes, and at that zoom the name and its dates fit inside the three days together.
   const AT_THE_DEFAULT_STEP = {
-    displayScale: DEFAULT_DISPLAY_SCALE,
-    zoomX: 2,
-    zoomY: 1,
-    scrollDate: '2026-04-01',
-    scrollTaskGroupId: rowIdOf(ALPHA.uid),
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
+    dayWidthPx: DAY_WIDTH * 2,
+    verticalZoom: { ratio: 1 },
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-04-01',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: rowIdOf(ALPHA.uid),
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
   }
 
   it('a name that fits inside its shape alone goes outside once the dates are added', () => {

@@ -1,6 +1,6 @@
-// CR-721 spec-only stage: one small document, the Search Panel session over it, and the report window over a fixed report.
+// CR-721 spec-only stage: one small document, the Search Window session over it, and the report window over a fixed report.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import type { DisplayLanguage, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -18,7 +18,7 @@ import {
   type DelayDiagnosticsReportView,
   type DelayDiagnosticsReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   advanceScreenSession,
@@ -37,9 +37,9 @@ export type { DelayDiagnosticsReportWindow, SearchPanelSession, SearchPanelView,
 type Loose = Record<string, unknown>
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 const D = (day: string): string => `${day}T00:00:00`
 
 export function found<T>(value: T | undefined | null, what: string): T {
@@ -47,7 +47,7 @@ export function found<T>(value: T | undefined | null, what: string): T {
   return value
 }
 
-// WHY: two nameless-free tasks on one task group; the states differ so a state filter has something to drop.
+// Why: two nameless-free tasks on one task group; the states differ so a state filter has something to drop.
 const TASKS: readonly { readonly uid: number; readonly name: string; readonly start: string; readonly actualStart: string | null }[] = [
   { uid: 1, name: 'Alpha', start: '2026-04-01', actualStart: D('2026-04-01') },
   { uid: 2, name: 'Bravo', start: '2026-04-02', actualStart: null },
@@ -55,50 +55,65 @@ const TASKS: readonly { readonly uid: number; readonly name: string; readonly st
 ]
 const G_ONE = 'g-one'
 
+const {
+  resources: _resources,
+  assignments: _assignments,
+  highlightBoxes: _highlightBoxes,
+  baselineTasks: _baselineTasks,
+  passthroughTasks: _passthroughTasks,
+  passthroughResources: _passthroughResources,
+  passthroughAssignments: _passthroughAssignments,
+  ...TEMPLATE_REST
+} = TEMPLATE.scheduleData
+const {
+  parentTaskUid: _parentTaskUid,
+  predecessorLinks: _predecessorLinks,
+  notes: _notes,
+  deadline: _deadline,
+  percentComplete: _percentComplete,
+  actualStart: _actualStart,
+  stop: _stop,
+  actualFinish: _actualFinish,
+  resume: _resume,
+  resumeValid: _resumeValid,
+  ...FIRST_TASK
+} = firstOf('tasks')
+const {
+  parentTaskGroupId: _parentTaskGroupId,
+  representativeTaskUid: _representativeTaskUid,
+  showMode: _showMode,
+  ...FIRST_TASK_GROUP
+} = firstOf('taskGroups')
+const THEME_COLOR = { type: 'theme' } as const
+
 export const SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE_REST,
   tasks: TASKS.map((spec) => ({
-    ...firstOf('tasks'),
+    ...FIRST_TASK,
     uid: spec.uid,
-    parentTaskUid: null,
-    wbsOrder: spec.uid,
+    siblingIndex: spec.uid,
     name: spec.name,
     start: D(spec.start),
     finish: D(spec.start),
     milestone: false,
-    percentComplete: null,
-    dependencies: [],
-    notes: null,
-    actualStart: spec.actualStart,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    ...(spec.actualStart === null ? {} : { actualStart: spec.actualStart }),
+    grs: { ...(FIRST_TASK['grs'] as Loose), taskGroupId: G_ONE },
   })),
-  taskGroups: [{ ...firstOf('taskGroups'), id: G_ONE, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: G_ONE })),
-  resources: [],
-  assignments: [],
+  taskGroups: [{ ...FIRST_TASK_GROUP, id: G_ONE, siblingIndex: 0, name: 'Row' }],
   commentBoxes: [
     {
       id: 'c-1',
-      leaderShapeKind: null,
       text: 'First note',
-      anchorDate: D('2026-04-02'),
-      anchorTaskGroupId: G_ONE,
-      bodyOffsetPx: null,
-      strokeColor: null,
-      strokeWidthPx: null,
-      fillColor: null,
-      fillTransparencyPercent: null,
-      textColor: null,
+      style: {
+        fill: { color: THEME_COLOR, opacityPercent: 100 },
+        stroke: { color: THEME_COLOR, opacityPercent: 100, widthPx: 1 },
+        font: { color: THEME_COLOR, sizePx: 10 },
+      },
+      leaderTarget: { type: 'freePoint', dateTime: D('2026-04-02'), taskGroupId: G_ONE, taskGroupTopOffsetPercent: 50 },
+      bodyOffsetPx: { dx: 0, dy: 0 },
     },
   ],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 export const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -110,9 +125,9 @@ export function sessionIn(language: DisplayLanguage): ScreenSession {
   return { ...shown, screen: { ...shown.screen, screenLanguage: language, helpLanguage: language } } as unknown as ScreenSession
 }
 
-// WHY: CR-723 -- the table view (Visibility column, Schedule Filter, column filters, sort) is the document's, the panel
-// holds only the screen's own values, so a case carries both together as one pane and threads it through the steps.
-export const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+// Why: a case carries the table view and the panel together as one pane
+// and threads it through the steps.
+export const NO_VIEW: TableView = NO_ROW_CHECKED
 
 export interface Pane {
   readonly panel: SearchPanelSession
@@ -150,7 +165,7 @@ export function valuesOf(pane: Pane, language: DisplayLanguage = 'ja'): ValuesMe
   return menu
 }
 
-// WHY: opens the column, takes one value off by the label it is shown with, and leaves the filter open.
+// Why: opens the column, takes one value off by the label it is shown with, and leaves the filter open.
 export function withValueOff(column: string, label: string, pane: Pane = TASK_PANEL, language: DisplayLanguage = 'ja'): Pane {
   const there = opened(column, pane, language)
   const value = found(valuesOf(there, language).values.find((one) => one.label === label), `an item labeled ${label} in ${column}`).value
@@ -160,21 +175,21 @@ export function withValueOff(column: string, label: string, pane: Pane = TASK_PA
 export const columnOf = (view: SearchPanelView, column: string): SearchPanelView['columns'][number] =>
   found(view.columns.find((one) => one.column === column), `the heading of ${column}`)
 
-// WHY: the dictionary is the spec's own file; a word is read from it, never retyped here.
+// Why: the dictionary is the spec's own file; a word is read from it, never retyped here.
 type Words = Record<DisplayLanguage, string>
-export const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly icons: readonly { readonly rowId: string; readonly label: Words }[]
-  readonly searchColumns: readonly { readonly rowId: string; readonly text: Words }[]
+export const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  readonly icons: readonly { readonly specTableRowId: string; readonly label: Words }[]
+  readonly searchColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
-  readonly planActualStates: readonly { readonly rowId: string; readonly text: Words }[]
-  readonly delayReportStatuses: readonly { readonly rowId: string; readonly text: Words }[]
+  readonly planActualStates: readonly { readonly specTableRowId: string; readonly text: Words }[]
+  readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 export const panelWordOf = (part: string, language: DisplayLanguage): string =>
   found(WORDS.searchPanel.find((one) => one.part === part), `search panel word ${part}`).text[language]
 export const columnWordOf = (row: string, language: DisplayLanguage): string =>
-  found(WORDS.searchColumns.find((one) => one.rowId === row), `column word ${row}`).text[language]
+  found(WORDS.searchColumns.find((one) => one.specTableRowId === row), `column word ${row}`).text[language]
 export const iconWordOf = (row: string, language: DisplayLanguage): string =>
-  found(WORDS.icons.find((one) => one.rowId === row), `icon word ${row}`).label[language]
+  found(WORDS.icons.find((one) => one.specTableRowId === row), `icon word ${row}`).label[language]
 
 const reportTask = (uid: number, name: string, start: string, extra: Loose = {}): Loose => ({
   uid,
@@ -182,8 +197,6 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
 })
@@ -194,13 +207,11 @@ export const REPORT_SCHEDULE = {
     reportTask(2, 'Bravo', '2026-01-05', { percentComplete: 40, actualStart: '2026-01-05T08:00:00' }),
     reportTask(3, 'Charlie', '2026-02-02'),
   ],
-  // WHY: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
-  project: { minutesPerDay: null },
-  resources: [],
-  assignments: [],
-} as unknown as Schedule
+  // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
+  project: {},
+} as unknown as ScheduleData
 
-// WHY: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
+// Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
 
 export const REPORT: DelayDiagnosticsReport = {
@@ -224,7 +235,7 @@ export const REPORT: DelayDiagnosticsReport = {
 
 const REPORT_SESSION = { screen: { screenLanguage: 'ja' } } as unknown as ScreenSession
 
-// WHY: the report window (screen only) and the report table's view (the document's), carried together as the panel is.
+// Why: the report window (screen only) and the report table's view (the document's), carried together as the panel is.
 export interface ReportPane {
   readonly window: DelayDiagnosticsReportWindow
   readonly view: TableView

@@ -42,11 +42,14 @@ Case row, so deleting a row cannot silence the check.
 NOTE ON NON-ASCII: the patterns hold Japanese text because the
 specification is written in Japanese; those code points are data.
 """
-import io
 import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                '..', '..', '..', 'tools'))
+import spec_files  # noqa: E402
 
 ARGS = [a for a in sys.argv[1:] if a != '--self-test']
 ROOT = ARGS[0] if ARGS else '.'
@@ -100,10 +103,9 @@ def row_id(line):
 
 
 def read(rel):
-    path = os.path.join(ROOT, rel)
-    if not os.path.exists(path):
+    if not spec_files.spec_file_exists(rel, ROOT):
         return []
-    return io.open(path, encoding='utf-8').read().splitlines()
+    return spec_files.read_spec_file(rel, ROOT).splitlines()
 
 
 def paragraphs_by_line(lines):
@@ -243,7 +245,7 @@ def spec_markdown():
     found = []
     for here, dirs, names in os.walk(os.path.join(ROOT, 'docs', 'spec')):
         dirs[:] = [d for d in dirs if d not in ('output', '__pycache__')]
-        for name in sorted(names):
+        for name in spec_files.listed_names(here, sorted(names), ROOT):
             if name.endswith('.md'):
                 found.append(os.path.relpath(os.path.join(here, name), ROOT)
                              .replace(os.sep, '/'))
@@ -279,9 +281,12 @@ ONE_WORD = re.compile(r'^[^\s|、。・（）()「」`*]+$')
 MUST_GATE = ('ウィンドウ', 'ウインドウ')
 # CR-721 gated three more rows the coordinator decided (JDG-1850, JDG-1855),
 # and CR-726 the user's 取り込み (JDG-1863); the self-test is red when one of
-# them stops being gated.
-ALSO_GATED = (('フィルタ', 'フィルター'), ('マーカー', 'マーカ'), ('ヘッダー', 'ヘッダ'),
-              ('取り込み', '取込'), ('color', 'colour'))
+# them stops being gated. JDG-4641 gated 折り畳 -> 折りたたむ (JDG-1860).
+# CR-855 took the フィルタ row out: JDG-3375 ruled the long vowel (フィルター),
+# and the row stays ungated while the frozen contract manuscripts still write フィルタ (JDG-3807, BGQA question 24).
+ALSO_GATED = (('マーカー', 'マーカ'), ('ヘッダー', 'ヘッダ'),
+              ('取り込み', '取込'), ('color', 'colour'),
+              ('折りたたむ', '折り畳'))
 # JDG-1921 (CR-730): American spelling everywhere. A row whose banned spelling
 # is all ASCII is matched in every case, so the one row for the lower-case
 # word also stops the capitalized and the upper-case word (E-09). Only A-Z is
@@ -352,7 +357,7 @@ def spelling_targets():
     for top in (('docs', 'spec'), ('docs', 'guides')):
         for here, dirs, names in os.walk(os.path.join(ROOT, *top)):
             dirs[:] = [d for d in dirs if d not in ('output', '__pycache__')]
-            for name in sorted(names):
+            for name in spec_files.listed_names(here, sorted(names), ROOT):
                 if name.endswith(('.md', '.json')):
                     found.append(os.path.relpath(os.path.join(here, name),
                                                  ROOT).replace(os.sep, '/'))
@@ -372,6 +377,13 @@ def without_history_paths(line):
     return HISTORY_PATH.sub(lambda m: ' ' * len(m.group(0)), line)
 
 
+# A former name in the glossary's rename record (renames[].from) is history:
+# the record must keep the name as it was written, so the line that holds it
+# is not matched (JDG-4641: the old label 配下を折り畳み stays in renames[]).
+GLOSSARY_SOURCE = 'docs/spec/_source/glossary.json'
+FORMER_NAME = re.compile(r'^\s*"from": ')
+
+
 def scan_spellings(pairs, files):
     """files: [(rel, lines)] -> [(rel, lineno, written, banned)]."""
     hits = []
@@ -380,6 +392,8 @@ def scan_spellings(pairs, files):
             continue
         for rel, lines in files:
             for i, line in enumerate(lines, 1):
+                if rel == GLOSSARY_SOURCE and FORMER_NAME.match(line):
+                    continue
                 for _ in misspelt_at(without_history_paths(line), written, banned):
                     hits.append((rel, i, written, banned))
     return hits
@@ -487,6 +501,13 @@ def self_test():
         english, [('h.md', ['see `studies/43-theme-colour-solve/`',
                             'see `change-request/CR-683-the-theme-colours-are-solved-per-hue.md`',
                             'see `docs/colour.md`', 'the colour of `studies/x/`'])])]
+    # JDG-4641: a former name in the glossary's renames[] is green; the same
+    # spelling on any other line of the glossary, or in another file, is red.
+    fold = gated_spellings(['## 5. 表記の表', '| 折りたたむ | 折り畳 | JDG | 止める | |'])
+    former_hits = [(rel, i) for rel, i, _, _ in scan_spellings(fold, [
+        (GLOSSARY_SOURCE, ['     "from": "配下を折り畳み",', '    "ja": "配下を折り畳み"',
+                           '    "ja": "配下を折りたたみ"']),
+        ('f.json', ['     "from": "配下を折り畳み",'])])]
     real = gated_spellings(read(NOTATION_RULES))
     # JDG-1862: an in-memory Title Case row over an in-memory dictionary.
     tc_rule = title_case_rule([
@@ -523,6 +544,9 @@ def self_test():
         ('a backticked change-request/ or studies/ path is green; '
          'colour in another path or in prose is red: exactly 2 hits (CR-730 X-1)',
          sorted(history_hits) == [('h.md', 3), ('h.md', 4)]),
+        ('a renames[].from line of the glossary is green; the label line and a '
+         '"from" line of another file are red: exactly 2 hits (JDG-4641)',
+         sorted(former_hits) == [(GLOSSARY_SOURCE, 2), ('f.json', 1)]),
         ('the real table still gates %s -> %s' % (MUST_GATE[1], MUST_GATE[0]),
          MUST_GATE in real),
         ('the in-memory Title Case row is read with its 3 selectors and 4 small words',
@@ -538,7 +562,7 @@ def self_test():
          real_tc is not None and len(real_tc[0]) >= MIN_SELECTORS and len(real_tc[1]) > 0),
     ) + tuple(
         ('the real table gates %s -> %s (CR-721 / CR-726 / CR-730, JDG-1850 / JDG-1855 / '
-         'JDG-1863 / JDG-1921)' % (b, w),
+         'JDG-1863 / JDG-1921 / JDG-1860)' % (b, w),
          (w, b) in real) for w, b in ALSO_GATED)
     bad = [name for name, ok in checks if not ok]
     for name, ok in checks:

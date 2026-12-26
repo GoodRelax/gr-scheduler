@@ -83,6 +83,21 @@ import { configDefaults, defineConfig } from 'vitest/config'
 // it is about 486 s, they peak at 1.9-2.2 s, and the wall time moves 110 s ->
 // 120 s. The cases themselves run as fast as on 67c291388, so no src change
 // slowed them; the run starved them.
+//
+// ---------------------------------------------------------------------------
+// A CASE HAS 15 S, NOT VITEST'S 5 S (DFC-3863)
+// ---------------------------------------------------------------------------
+//
+// MEASURED 2026-12-04 from the reports of the 32 GT-2 runs of 2026-11-28..12-03
+// (scratch/test-reports/*/vitest.json). In a quiet run the slowest case without a
+// timeout of its own takes about 3.0 s (uf-47-48, t-726, cr-410, dfc-2960). In 7
+// of the 32 runs other work loaded the machine and at least two cases passed
+// 4.9 s; in the worst (2026-12-02 22:51) 27 did, uf-47-48 took 9.4 s, and the run
+// stopped on STACK_TRACE_ERROR (GT-2 #26: cr-856-b x5 and dfc-2980). The same file
+// run alone swings with the other seats' work: dfc-2980's slowest case took under 1.0 s
+// on a quiet machine and 3.7 s while another seat ran vitest; cr-856-b's took 6.1 s.
+// 15 s is 5x the quiet peak, so a loaded run passes and a case that hangs still stops.
+const CASE_TIMEOUT_MS = 15_000
 const here = dirname(fileURLToPath(import.meta.url))
 const mspdi = JSON.parse(readFileSync(join(here, 'tests', 'fixtures', 'mspdi-xsd.json'), 'utf8')) as {
   readonly schemas: readonly string[]
@@ -94,6 +109,7 @@ const skippedWithoutTheSchema = schemaIsAbsent ? mspdi.readers : []
 export default defineConfig({
   test: {
     maxWorkers: '50%',
+    testTimeout: CASE_TIMEOUT_MS,
     environment: 'node',
     include: [
       'tests/contract/**/*.test.ts',

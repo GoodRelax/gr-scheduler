@@ -32,22 +32,24 @@ import {
   type Loose,
 } from './cr-755-stage'
 
-// see FR-156
+// Spec: FR-156
 const FR_156_FIXED_OFFSET =
-  'タイムゾーンは、1 つの固定の UTC の差と 1 つの略称で決まるものとし、値は 表 T-376 の鍵とすること（MUST）'
-const FR_156_NO_SEASON = '⛔ 夏時間を季節で自動に切り替えてはならない（MUST NOT）'
+  '`GRS` は、タイムゾーンを 1 つの固定の UTC の差と 1 つの略称で決まるものとすること（利用者の判断）。`GRS` は、タイムゾーンの値を 表 T-376 の鍵とすること（利用者の判断）'
+const FR_156_NO_SEASON = '`GRS` は、夏時間を季節で自動に切り替えないこと'
 const FR_156_STANDARD_BASE =
-  '日程データのタイムゾーン（`AT-157`）と見せる基準（`S-574`）は、表 T-376 の種が標準時の行だけから選ばせ、表示するタイムゾーン（`S-575`）はすべての行から選ばせること（MUST）'
+  '`GRS` は、スケジュールデータのタイムゾーン（`AT-157`）と見せる基準（`S-574`）を 表 T-376 の種が標準時の行だけから選ばせること（利用者の判断）。`GRS` は、表示するタイムゾーン（`S-575`）を 表 T-376 のすべての行から選ばせること（利用者の判断）'
 const FR_156_REFUSE =
-  '⛔ 日程データのタイムゾーンが 表 T-376 の種が標準時の行の鍵でない `GRS JSON` は開かず、表 T-233 の `RS-25` で拒むこと（MUST）'
+  'もしスケジュールデータのタイムゾーンが 表 T-376 の種が標準時の行の鍵でない `GRS JSON` を開こうとした場合、`GRS` は、開こうとした `GRS JSON` を表 T-233 の `RS-25` で拒むこと（利用者の判断）。'
 const FR_156_VIEW_RESET =
-  '見せる基準（`S-574`）が標準時の行の鍵でないとき、表示するタイムゾーン（`S-575`）に 表 T-376 の鍵でない値があるときは、文書を拒まず、そのキーを既定へ戻す'
-// WHY: CR-787 (JDG-2463) -- the name is two lines, zoneHead over the place; hours take two digits.
+  'もし見せる基準（`S-574`）が標準時の行の鍵でないか、表示するタイムゾーン（`S-575`）に 表 T-376 の鍵でない値がある場合、`GRS` は、鍵でない値を持つキーを既定へ戻すこと（`FR-087` の 表 T-024a の `OP-6`）。もし見せる基準（`S-574`）が標準時の行の鍵でないか、表示するタイムゾーン（`S-575`）に 表 T-376 の鍵でない値がある場合も、`GRS` は、文書を拒まないこと。'
+// Why: CR-787 (JDG-2463) -- the name is two lines, zoneHead over the place; hours take two digits.
 const FR_156_NAME =
-  '見せる名は 2 行とし、1 行目は 表 T-376 の UTC の差と略称を `FR-038` の辞書の `timeZoneField` の `zoneHead` の形でつないだもの、2 行目は同じ辞書の `timeZones` が行ごとに持つ地名とすること（MUST）'
+  '`GRS` は、タイムゾーンの見せる名を 2 行とし、1 行目を 表 T-376 の UTC の差と略称を `FR-038` の辞書の `timeZoneField` の `zoneHead` の形でつないだもの、2 行目を同じ辞書の `timeZones` が行ごとに持つ地名とすること（利用者の判断）'
 const FR_156_NAME_EXAMPLES = '例「UTC +09:00 JST」／「東京」、「UTC -07:00 MST」／「Mountain Standard Time (US, Canada)」'
 const FR_156_OFFSET_FORM = '差は時も分も 2 桁とし、0 は `±00:00` と書く'
+// Spec: IMPS-739
 const FR_156_NO_ABBREVIATION = '略称を持たない行は、1 行目の略称の部を詰める（例「UTC -12:00」／「日付変更線の西」）。'
+// Spec: IMPS-745
 const FR_156_PC_STANDARD = 'PC の標準時は、その PC の今年の 1 月 1 日と 7 月 1 日の UTC の差の小さいほうとする。'
 const T_376_UTC = '±0:00 の標準時の略称は UTC とする（利用者の判断）。'
 const T_376_KNOWN = '広く知られた地域の略称を持つ時差の行は、その略称とする（例 AST・ADT・CET・MSK）（利用者の判断）。'
@@ -73,7 +75,7 @@ describe('CR-755 -- the manuscript these cases are built from still reads as quo
   })
 })
 
-// see T-376
+// Spec: T-376
 describe(`T-376 -- ${FR_156_FIXED_OFFSET}`, () => {
   it('39 rows ZN-29..ZN-67: 27 standard time and 12 daylight time, every key distinct', () => {
     expect(T_376_ROWS.map((row) => row.id)).toEqual(Array.from({ length: 39 }, (_, i) => `ZN-${String(i + 29)}`))
@@ -127,11 +129,12 @@ describe(`T-376 -- ${FR_156_FIXED_OFFSET}`, () => {
     }
   })
 
+  // Spec: ZN-30, ZN-31, ZN-32, ZN-34, ZN-36, ZN-37, ZN-38, ZN-39, ZN-40, ZN-41, ZN-42, ZN-43, ZN-44, ZN-45, ZN-46, ZN-48, ZN-49, ZN-50, ZN-51, ZN-52, ZN-53, ZN-54, ZN-55, ZN-56, ZN-58, ZN-59, ZN-60, ZN-63, ZN-64, ZN-65, ZN-66
   it('the roster the code holds is the table: row ID, key, offset, kind and abbreviation, in table order', () => {
-    expect(TIME_ZONE_ROWS.map((row) => [row.rowId, row.key, row.offsetMinutes, row.isDaylight, row.abbreviation])).toEqual(
+    expect(TIME_ZONE_ROWS.map((row) => [row.specTableRowId, row.key, row.offsetMinutes, row.isDaylight, row.abbreviation])).toEqual(
       T_376_ROWS.map((row) => [row.id, row.key, row.offsetMinutes, row.isDaylight, row.abbreviation]),
     )
-    for (const row of T_376_ROWS) expect(timeZoneRowOf(row.key)?.rowId, row.key).toBe(row.id)
+    for (const row of T_376_ROWS) expect(timeZoneRowOf(row.key)?.specTableRowId, row.key).toBe(row.id)
   })
 
   it(`${FR_156_STANDARD_BASE} -- isTimeZoneKey takes every key; isStandardTimeZoneKey only the standard ones`, () => {
@@ -149,13 +152,14 @@ describe(`T-376 -- ${FR_156_FIXED_OFFSET}`, () => {
   })
 })
 
-// see FR-156
+// Spec: FR-156
 describe(`FR-156 -- ${FR_156_NO_SEASON}`, () => {
   const MS_PER_MINUTE = 60000
   const instants = [Date.UTC(2026, 0, 15, 12, 0), Date.UTC(2026, 3, 1, 15, 0), Date.UTC(2026, 7, 15, 12, 0), Date.UTC(2026, 10, 2, 9, 0)].map(
     (ms) => ms / MS_PER_MINUTE,
   )
 
+  // Spec: IMPS-736
   it('the PDT row reads UTC-7 in January as in August, and the PST row reads UTC-8 in August as in January', () => {
     const pdt = zoneClockOf('UTC-07:00 DST')
     const pst = zoneClockOf('UTC-08:00')
@@ -173,7 +177,7 @@ describe(`FR-156 -- ${FR_156_NO_SEASON}`, () => {
   })
 })
 
-// see FR-156, FR-038, T-376
+// Spec: FR-156, FR-038, T-376
 describe(`FR-156 -- ${FR_156_NAME}`, () => {
   it.each([
     ['UTC+09:00', 'ja', 'UTC +09:00 JST', '東京'],
@@ -210,7 +214,7 @@ describe(`FR-156 -- ${FR_156_NAME}`, () => {
   })
 
   it('the dictionary holds one place for every T-376 row, in table order, and no other', () => {
-    const rowIds = (WORDS['timeZones'] as readonly Loose[]).map((one) => one['rowId'])
+    const rowIds = (WORDS['timeZones'] as readonly Loose[]).map((one) => one['specTableRowId'])
     expect(rowIds).toEqual(T_376_ROWS.map((row) => row.id))
   })
 
@@ -223,7 +227,7 @@ describe(`FR-156 -- ${FR_156_NAME}`, () => {
   })
 })
 
-// see FR-156, BK-4
+// Spec: FR-156, BK-4
 describe(`FR-156 -- ${FR_156_PC_STANDARD}`, () => {
   const savedZone = process.env['TZ']
 
@@ -232,7 +236,7 @@ describe(`FR-156 -- ${FR_156_PC_STANDARD}`, () => {
     else process.env['TZ'] = savedZone
   })
 
-  // WHY: subtracting from 0 turns the -0 of a zero offset into 0.
+  // Why: subtracting from 0 turns the -0 of a zero offset into 0.
   const offsetOn = (month: number): number => 0 - new Date(new Date().getFullYear(), month, 1, 12).getTimezoneOffset()
 
   it('the reading on this PC is the standard row of the smaller of its January 1 and July 1 offsets', () => {
@@ -257,22 +261,35 @@ describe(`FR-156 -- ${FR_156_PC_STANDARD}`, () => {
 type Json = Record<string, any>
 
 const FIXTURE_TEXT = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'measuring-document.json'), 'utf8')
-const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['schemaVersion'] as string
+const KNOWN_VERSION = (JSON.parse(FIXTURE_TEXT) as Json)['grsJsonVersion'] as string
 
-function withValues(zone: unknown, view: unknown, display: unknown): Json {
+const DAYLIGHT_SUFFIX = ' DST'
+const offsetOfKey = (key: string): string => key.replace(/^UTC/, '').replace(new RegExp(`${DAYLIGHT_SUFFIX}$`), '')
+const isDaylightKey = (key: string): boolean => key.endsWith(DAYLIGHT_SUFFIX)
+const clockOfKey = (key: string): Json => ({ utcOffset: offsetOfKey(key), zoneNameType: isDaylightKey(key) ? 'daylight' : 'standard' })
+const baseOfKey = (key: string): Json => (isDaylightKey(key) ? clockOfKey(key) : { utcOffset: offsetOfKey(key) })
+
+function withValues(zone: string, view: string | null, display: readonly string[]): Json {
   const json = JSON.parse(FIXTURE_TEXT) as Json
-  json['schedule']['project']['scheduleDataTimeZone'] = zone
-  json['documentSettings']['viewTimeZone'] = view
-  json['documentSettings']['displayTimeZones'] = display
+  json['scheduleData']['scheduleDataTimeZone'] = baseOfKey(zone)
+  json['documentSettings']['viewTimeZone'] = view === null ? { type: 'sameAsScheduleData' } : { type: 'fixed', ...baseOfKey(view) }
+  if (display.length === 0) delete json['documentSettings']['additionalTimeZones']
+  else json['documentSettings']['additionalTimeZones'] = display.map(clockOfKey)
   return json
 }
 
 const OUTSIDE = ['Asia/Tokyo', 'UTC', 'JST', 'UTC+9:00', 'UTC+09:00 dst', 'UTC+14:00']
 
-// see FR-156, T-376, S-574, S-575
+// Spec: FR-156, T-376, S-574, S-575
 describe(`the GRS JSON schema -- ${FR_156_STANDARD_BASE}`, () => {
-  const project = (SCHEMA['$defs'] as Json)['Project']['properties']['scheduleDataTimeZone'] as Json
   const settings = SCHEMA['properties']['documentSettings']['properties'] as Json
+  const defs = SCHEMA['$defs'] as Json
+  const refOf = (node: Json): Json => defs[String(node['$ref']).replace('#/$defs/', '')] as Json
+  const dataZone = SCHEMA['properties']['scheduleData']['properties']['scheduleDataTimeZone'] as Json
+  const clockOffsets = (type: 'standard' | 'daylight'): unknown =>
+    (settings['additionalTimeZones']['items']['allOf'] as readonly Json[]).find((one) => one['if']['properties']['zoneNameType']['const'] === type)?.[
+      'then'
+    ]['properties']['utcOffset']['enum']
 
   it('premise: the fixture with a standard base, a standard view base and both kinds of display key is valid', () => {
     const result = validateDocument(withValues('UTC-08:00', 'UTC+09:00', ['UTC-07:00 DST', 'UTC+09:00']))
@@ -281,15 +298,18 @@ describe(`the GRS JSON schema -- ${FR_156_STANDARD_BASE}`, () => {
   })
 
   it('scheduleDataTimeZone and viewTimeZone enumerate the 27 standard keys; displayTimeZones items the 39 keys', () => {
-    expect(project['enum']).toEqual(STANDARD_KEYS)
-    expect((settings['viewTimeZone']['enum'] as unknown[]).filter((one) => one !== null)).toEqual(STANDARD_KEYS)
-    expect(settings['displayTimeZones']['items']['enum']).toEqual(ALL_KEYS)
+    expect(refOf(dataZone['properties']['utcOffset'])['enum']).toEqual(STANDARD_KEYS.map(offsetOfKey))
+    expect(refOf(settings['viewTimeZone']['properties']['utcOffset'])['enum']).toEqual(STANDARD_KEYS.map(offsetOfKey))
+    expect(clockOffsets('standard')).toEqual(ALL_KEYS.filter((key) => !isDaylightKey(key)).map(offsetOfKey))
+    expect(clockOffsets('daylight')).toEqual(ALL_KEYS.filter(isDaylightKey).map(offsetOfKey))
   })
 
-  it('the descriptions tell a schema-only writer: a standard-time key, no daylight saving by season, " DST" read all year', () => {
-    expect(String(project['description'])).toContain('standard-time key')
-    expect(String(project['description'])).toContain('Daylight saving is never applied by season')
-    expect(String(settings['displayTimeZones']['description'])).toContain('" DST"')
+  it('the descriptions tell a schema-only writer: a standard-time offset, no daylight saving by season, a clock offset read all year', () => {
+    expect(refOf(dataZone['properties']['utcOffset'])['description']).toBe('GRS uses the offset all year and never adds daylight saving time.')
+    expect(refOf(settings['viewTimeZone']['properties']['utcOffset'])['description']).toBe('GRS uses the offset all year and never adds daylight saving time.')
+    expect(settings['additionalTimeZones']['items']['properties']['utcOffset']['description']).toBe(
+      'The offset already includes any daylight saving time, and GRS uses the offset all year.',
+    )
   })
 
   it.each(STANDARD_KEYS.map((key) => [key]))('%s is valid as the schedule data zone and as the view base', (key) => {
@@ -309,7 +329,7 @@ describe(`the GRS JSON schema -- ${FR_156_STANDARD_BASE}`, () => {
   })
 })
 
-// see FR-156, RS-25, OP-6
+// Spec: FR-156, RS-25, OP-6
 describe(`the reader -- ${FR_156_REFUSE}`, () => {
   it.each([...DAYLIGHT_KEYS, ...OUTSIDE].map((value) => [value]))('a schedule data zone of %s is refused with RS-25', (value) => {
     const read = documentFromJson(JSON.stringify(withValues(value, null, [])), KNOWN_VERSION)
@@ -320,6 +340,6 @@ describe(`the reader -- ${FR_156_REFUSE}`, () => {
   it(`${FR_156_VIEW_RESET} -- a daylight view base opens (it is not refused)`, () => {
     const read = documentFromJson(JSON.stringify(withValues('UTC-08:00', 'UTC-07:00 DST', ['UTC-07:00 DST'])), KNOWN_VERSION)
     expect(read.ok).toBe(true)
-    if (read.ok) expect(read.document.documentSettings.displayTimeZones).toEqual(['UTC-07:00 DST'])
+    if (read.ok) expect(read.document.documentSettings?.additionalTimeZones).toEqual([clockOfKey('UTC-07:00 DST')])
   })
 })

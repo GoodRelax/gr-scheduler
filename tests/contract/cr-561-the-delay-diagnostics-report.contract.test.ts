@@ -1,5 +1,5 @@
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -10,45 +10,53 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import { bare, specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const FR_130_NO_STATUS = '基準日（`Project.statusDate`）が `null` のときは診断を行わず、そのことを告げること（MUST）。'
-const FR_130_NO_WRITE = '⛔ 診断は文書を変えてはならない（MUST NOT） —— タスク・依存・実績・`S-63` を書かない。'
-const FR_130_NOT_KEPT = '導いた親タスクと子タスクの関係（`FR-135`）とマイルストーンの先行・達成（`FR-136`）も保存しない。'
+const FR_130_NO_STATUS = 'もし基準日（`Project.statusDate`）が `null` の場合、`GRS` は、診断を行わないこと。'
+const FR_130_NO_WRITE = '`GRS` は、診断で文書を変えないこと —— タスク・依存・実績・`S-63` を書かない。'
+const FR_130_NOT_KEPT = '`GRS` は、診断で導いた親タスクと子タスクの関係（`FR-135`）とマイルストーンの先行・達成（`FR-136`）を保存しないこと。'
 const FR_131_ONE_EACH =
-  '`GRS` は、開いている文書モデルを、矛盾（表 T-310）・疑義（表 T-311）・記載漏れ（表 T-312）の観点ですべて調べ、当たった 1 件ごとに指摘を 1 つ作ること。'
+  '`GRS` は、表 T-310 〜 表 T-312 の観点に当たった 1 件ごとに、指摘を 1 つ作ること。'
 const FR_132_BOTTLENECK =
-  '`GRS` は、表 T-313 の 4 つの段をこの順に行い、表 T-314 の量をタスクごとに求め、押し出し日数（`DQ-4`）を稼働日へ切り上げた数が `S-397` 以上で完了していない `Task` をボトルネックとすること。'
+  '`GRS` は、押し出し日数（`DQ-4`）を稼働日へ切り上げた数が `S-397` 以上で完了していない `Task` をボトルネックとすること。'
 const FR_132_WORKING_DAYS =
-  '量はすべて文書の暦の稼働時間の分で数え（表 T-314）、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空なら `S-128`）を 1 日として稼働日へ切り上げること（MUST、暦は `FR-054`）'
-const FR_132_NOT_DONE = '⛔ 完了（表 T-019a の `PS-2`）したタスクをボトルネックとしてはならない（MUST NOT）。'
+  '`GRS` は、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空のときは `S-128`）を 1 日として稼働日へ切り上げること。'
+const FR_132_NOT_DONE = '`GRS` は、完了（表 T-019a の `PS-2`）したタスクをボトルネックとしないこと。'
 const FR_132_DX_9 =
-  '押し出し日数を同じく切り上げた数が `S-397` 以上の完了したタスクは、レポートの 表 T-317 の `DX-9` に確定した押し出しとして出すこと（MUST）。'
+  '`GRS` は、押し出し日数を `IMPS-592` と同じく切り上げた数が `S-397` 以上の完了したタスクを、レポートの 表 T-317 の `DX-9` に確定した押し出しとして出すこと。'
 const FR_133_PATH_MARK =
-  'ボトルネック経路の印（`DG-3`）は、ボトルネックの祖先タスク（`parentTaskUid` を遡る縦の道、`FR-135` で導いた親タスクを含む）にだけ付けること（MUST）。'
-const FR_133_NOT_DOWNSTREAM = '⛔ 依存の下流に付けてはならない（MUST NOT）。'
-const FR_135_DERIVE = '`Task.parentTaskUid` が `null` の `Task` について、`GRS` は、表 T-318 の規則で親を導き、診断の中でだけ使うこと。'
-const FR_135_NOT_WRITTEN = '⛔ 導いた親タスクを文書へ書いてはならない（MUST NOT）。'
-const FR_135_NOT_NARROWER = '⛔ 候補が 2 つ以上のとき、狭いほうを親と決めてはならない（MUST NOT）。'
-const FR_135_VO_4 = '導けなかった `Task` を、進捗妥当性検査の指摘（表 T-312 の `VO-4`）として出すこと（MUST）。'
-const FR_136_DW_3 = '先行を 1 つも持たないマイルストーンは、行の先頭のマイルストーン（起点 —— 表 T-316 の `DW-3` の原因の欄）を除き、`DW-3` とすること（MUST）。'
+  '`GRS` は、ボトルネック経路の印（`DG-3`）を、ボトルネックの祖先タスク（`parentTaskUid` を遡る縦の道、`FR-135` で導いた親タスクを含む）にだけ付けること。'
+const FR_133_NOT_DOWNSTREAM = '`GRS` は、ボトルネック経路の印を依存の下流に付けないこと。'
+const FR_135_DERIVE = '`Task.parentTaskUid` が `null` の `Task` について、`GRS` は、表 T-318 の規則で親を導くこと。'
+const FR_135_NOT_WRITTEN = '`GRS` は、導いた親タスクを文書へ書かないこと。'
+const FR_135_NOT_NARROWER = 'もし候補が 2 つ以上の場合、`GRS` は、狭いほうを親と決めないこと。'
+const FR_135_VO_4 = '`GRS` は、親を導けなかった `Task` を、進捗妥当性検査の指摘（表 T-312 の `VO-4`）として出すこと。'
+// Spec: IMPS-1433
+const FR_136_DW_3 = '`GRS` は、先行を 1 つも持たないマイルストーンのうち、行の先頭のマイルストーン（起点 —— 表 T-316 の `DW-3` の原因の欄）でないものを、`DW-3` とすること。'
+// Spec: IMPS-1435
 const FR_136_NO_WRITE =
-  '⛔ 診断がマイルストーンの `actualFinish` を書いてはならない（MUST NOT）。'
+  '`GRS` は、診断でマイルストーンの `actualFinish` を書かないこと。'
+// Spec: IMPS-1437
 const FR_136_VO_5 =
-  '導いた達成が成り立ち、手の `actualFinish` が無いマイルストーンは、表 T-312 の `VO-5` として、完了にする提案（達成日の候補 ＝ `MP-4` の日）をレポートに出すこと（MUST）。'
+  '`GRS` は、導いた達成が成り立ち、手の `actualFinish` が無いマイルストーンについて、表 T-312 の `VO-5` として、完了にする提案（達成日の候補 ＝ `MP-4` の日）をレポートに出すこと。'
 
 const CLAUSES = [
   FR_130_NO_STATUS,
+  'もし基準日（`Project.statusDate`）が `null` の場合、`GRS` は、診断を行わなかったことを告げること。',
   FR_130_NO_WRITE,
   FR_130_NOT_KEPT,
   FR_131_ONE_EACH,
+  '`GRS` は、開いている文書モデルを、矛盾（表 T-310）・疑義（表 T-311）・記載漏れ（表 T-312）の観点ですべて調べること。',
   FR_132_BOTTLENECK,
+  '`GRS` は、表 T-313 の 4 つの段を `BD-1` から `BD-4` の順に行うこと。',
   FR_132_WORKING_DAYS,
+  '`GRS` は、量をすべて文書の暦の稼働時間の分で数えること（表 T-314、暦は `FR-054`）。',
   FR_132_NOT_DONE,
   FR_132_DX_9,
   FR_133_PATH_MARK,
   FR_133_NOT_DOWNSTREAM,
   FR_135_DERIVE,
+  '`GRS` は、導いた親を診断の中でだけ使うこと。',
   FR_135_NOT_WRITTEN,
   FR_135_NOT_NARROWER,
   FR_135_VO_4,
@@ -72,7 +80,7 @@ const numberIn = (cell: string): number => {
   return value
 }
 
-// see S-397
+// Spec: S-397
 const S_397 = numberIn(cellOf('T-206', 'S-397', '既定'))
 
 type Report = unknown
@@ -83,7 +91,7 @@ function diagnose(document: Document): Report {
   if (typeof seam !== 'function') {
     throw new Error('S-1: the Schedule entry (schedule.ts) publishes no diagnoseDelay')
   }
-  return seam(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 type Loose = Record<string, unknown>
@@ -137,7 +145,7 @@ const owns = (record: Loose, uid: number): boolean => Object.values(flat(record)
 
 const DG = /^DG-[1-4]$/
 
-// see T-317, DX-8
+// Spec: T-317, DX-8
 function marksOf(report: Report, uids: readonly number[]): ReadonlyMap<number, string> {
   const marks = new Map<number, string>()
   const known = new Set(uids)
@@ -165,22 +173,22 @@ function marksOf(report: Report, uids: readonly number[]): ReadonlyMap<number, s
   return marks
 }
 
-function heldBy(report: Report, rowId: string): readonly unknown[] {
+function heldBy(report: Report, specTableRowId: string): readonly unknown[] {
   const out: unknown[] = []
   for (const { node } of everything(report)) {
     if (node instanceof Map) {
-      if (node.has(rowId)) out.push(node.get(rowId))
+      if (node.has(specTableRowId)) out.push(node.get(specTableRowId))
     } else if (isPlain(node)) {
-      if (Object.values(node).includes(rowId)) out.push(node)
-      if (Object.hasOwn(node, rowId)) out.push(node[rowId])
+      if (Object.values(node).includes(specTableRowId)) out.push(node)
+      if (Object.hasOwn(node, specTableRowId)) out.push(node[specTableRowId])
     }
   }
   return out
 }
 
-// see T-317, DX-3, DX-6
-const namesTask = (report: Report, rowId: string, uid: number): unknown[] =>
-  heldBy(report, rowId).flatMap((part) => {
+// Spec: T-317, DX-3, DX-6
+const namesTask = (report: Report, specTableRowId: string, uid: number): unknown[] =>
+  heldBy(report, specTableRowId).flatMap((part) => {
     if (Array.isArray(part)) return part.filter((one) => holdsNumber(one, uid))
     return holdsNumber(part, uid) ? [part] : []
   })
@@ -191,7 +199,7 @@ interface Pushed {
   readonly container: unknown
 }
 
-// see T-317, DX-4, DX-9
+// Spec: T-317, DX-4, DX-9
 function pushedOf(report: Report, uid: number): readonly Pushed[] {
   return everything(report)
     .filter((one) => one.container !== null && isPlain(one.node))
@@ -213,11 +221,9 @@ const FS = 1
 const SS = 3
 const after = (uid: number, linkType = FS): Loose => ({
   predecessorUid: uid,
-  linkType,
+  type: linkType,
   linkLag: 0,
   lagFormat: 7,
-  carry: {},
-  carryElements: [],
 })
 
 interface Row {
@@ -226,32 +232,39 @@ interface Row {
   readonly tasks: readonly Loose[]
 }
 
+const uuidOfRow = (id: string): string =>
+  `00000000-0000-4000-8000-${[...id].map((one) => one.charCodeAt(0).toString(16)).join('').padStart(12, '0')}`
+
 function documentOf(statusDate: string | null, rows: readonly Row[], keepsWrittenPercent = false): Document {
-  const raw = taskGroupDocument(rows.map((row) => ({ id: row.id, parentId: row.parentId })))
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = rows.flatMap((row) => row.tasks)
-  raw.schedule.taskGroupMembers = rows.flatMap((row) =>
-    row.tasks.map((task) => ({ taskUid: task['uid'], taskGroupId: row.id })),
+  const raw = taskGroupDocument(
+    rows.map((row) => ({ id: uuidOfRow(row.id), parentId: row.parentId === null ? null : uuidOfRow(row.parentId) })),
+  )
+  if (statusDate === null) delete raw.scheduleData.project.statusDate
+  else raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = rows.flatMap((row) =>
+    row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as Loose), taskGroupId: uuidOfRow(row.id) } })),
   )
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   if (!keepsWrittenPercent) return decoded.document
-  // WHY: a GRS JSON read recounts percentComplete (FR-012); VC-5 stands on a value an MSPDI import keeps (FR-021).
-  const written = new Map(raw.schedule.tasks.map((task: Loose) => [task['uid'], task['percentComplete']]))
-  const tasks = decoded.document.schedule.tasks.map((task) => ({
+  // Why: a GRS JSON read recounts percentComplete (FR-012); VC-5 stands on a value an MSPDI import keeps (FR-021).
+  const written = new Map(raw.scheduleData.tasks.map((task: Loose) => [task['uid'], task['percentComplete']]))
+  const tasks = (decoded.document.scheduleData.tasks ?? []).map((task) => ({
     ...task,
-    percentComplete: (written.get(task.uid) as number | null | undefined) ?? task.percentComplete,
+    ...(((written.get(task.uid) as number | undefined) ?? task.percentComplete) === undefined
+      ? {}
+      : { percentComplete: (written.get(task.uid) as number | undefined) ?? task.percentComplete }),
   }))
-  return { ...decoded.document, schedule: { ...decoded.document.schedule, tasks } }
+  return { ...decoded.document, scheduleData: { ...decoded.document.scheduleData, tasks } }
 }
 
 const STATUS = F(15)
 
-// WHY: CR-710 counts the T-314 quantities in working minutes; one working day here is S-128 = 480 minutes.
+// Why: CR-710 counts the T-314 quantities in working minutes; one working day here is S-128 = 480 minutes.
 const DAY = 480
 
-// WHY: B, B2 start the morning after their predecessor ends (VC-15 by instants, CR-710). A counts 1 actual day
+// Why: B, B2 start the morning after their predecessor ends (VC-15 by instants, CR-710). A counts 1 actual day
 // (FR-011), so BD-1 ends it the 17th, 7 late, all reaching B's end; B2 keeps min(2, 4) and hands A2 min(2, 2) = 2.
 const P = 100
 const A = 101
@@ -270,7 +283,7 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
       parentId: 'r0',
       tasks: [
         taskOf(A, { name: 'Design', parentTaskUid: P, start: S(6), finish: F(8), actualStart: S(6), percentComplete: 40 }),
-        taskOf(B, { name: 'Build', parentTaskUid: P, start: S(9), finish: F(13), dependencies: [after(A)] }),
+        taskOf(B, { name: 'Build', parentTaskUid: P, start: S(9), finish: F(13), predecessorLinks: [after(A)] }),
       ],
     },
     {
@@ -293,7 +306,7 @@ const CHAIN_TASK_GROUPS = (statusDate: string | null): Document =>
           finish: F(13),
           actualStart: S(13),
           percentComplete: 30,
-          dependencies: [after(A2)],
+          predecessorLinks: [after(A2)],
         }),
       ],
     },
@@ -312,8 +325,8 @@ const TRUST = (statusDate: string | null): Document =>
       parentId: 'r0',
       tasks: [
         taskOf(C, { name: 'Contract', parentTaskUid: R, start: S(6), finish: F(8), percentComplete: 50 }),
-        taskOf(D, { name: 'Delivery', parentTaskUid: R, start: S(9), finish: F(10), dependencies: [after(C)] }),
-        taskOf(E, { name: 'Acceptance', parentTaskUid: R, start: S(13), finish: F(14), dependencies: [after(D)] }),
+        taskOf(D, { name: 'Delivery', parentTaskUid: R, start: S(9), finish: F(10), predecessorLinks: [after(C)] }),
+        taskOf(E, { name: 'Acceptance', parentTaskUid: R, start: S(13), finish: F(14), predecessorLinks: [after(D)] }),
         taskOf(FF, {
           name: 'Fitting',
           parentTaskUid: R,
@@ -336,7 +349,7 @@ const DOUBT = documentOf(STATUS, [
     id: 'r1',
     parentId: 'r0',
     tasks: [
-      taskOf(L, { name: 'Listing', parentTaskUid: K, start: S(6), finish: F(10), dependencies: [after(K, SS)] }),
+      taskOf(L, { name: 'Listing', parentTaskUid: K, start: S(6), finish: F(10), predecessorLinks: [after(K, SS)] }),
       taskOf(M, { name: 'Mockup', parentTaskUid: K, start: S(6), finish: F(8) }),
     ],
   },
@@ -356,8 +369,8 @@ const DERIVED = documentOf(STATUS, [
   {
     id: 'r1b',
     parentId: 'r0',
-    // WHY: Z starts the morning after Y's finish (VC-15 by instants, CR-710), so Y's 7 days (BD-1, CR-633) reach Z's end whole.
-    tasks: [taskOf(Z, { name: 'Zoning', parentTaskUid: W, start: S(9), finish: F(13), dependencies: [after(Y)] })],
+    // Why: Z starts the morning after Y's finish (VC-15 by instants, CR-710), so Y's 7 days (BD-1, CR-633) reach Z's end whole.
+    tasks: [taskOf(Z, { name: 'Zoning', parentTaskUid: W, start: S(9), finish: F(13), predecessorLinks: [after(Y)] })],
   },
   {
     id: 'r2',
@@ -401,7 +414,7 @@ const LONE_MILESTONE = documentOf(STATUS, [
     id: 'r1',
     parentId: 'r0',
     tasks: [
-      // WHY: T4 starts on its row before M0, so M0 does not head its row and is no origin (DW-3, CR-810).
+      // Why: T4 starts on its row before M0, so M0 does not head its row and is no origin (DW-3, CR-810).
       taskOf(M0, { name: 'Gate zero', parentTaskUid: W4, milestone: true, start: S(7), finish: S(7) }),
       taskOf(T4, { name: 'Tooling', parentTaskUid: W4, start: S(6), finish: F(10) }),
     ],
@@ -470,7 +483,7 @@ const markOf = (report: Report, uid: number): string | undefined => marksOf(repo
 const PAINTED = ['DG-1', 'DG-2', 'DG-3']
 
 const taskIn = (document: Document, uid: number): Loose => {
-  const found = (document.schedule.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
+  const found = (document.scheduleData.tasks as unknown as readonly Loose[]).find((one) => one['uid'] === uid)
   if (found === undefined) throw new Error(`no task ${uid}`)
   return found
 }
@@ -480,12 +493,12 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  // WHY: CR-731 added DX-11 (the fix proposals) and DX-12 (the fix log) after DX-10; the cases here read DX-1 .. DX-10,
+  // Why: CR-731 added DX-11 (the fix proposals) and DX-12 (the fix log) after DX-10; the cases here read DX-1 .. DX-10,
   // and the cr-731 cases read the two new rows.
   it('T-313 BD-1 .. BD-4, T-314 DQ-1 .. DQ-4 and T-317 DX-1 .. DX-10 are still the rows read here, DX-11 and DX-12 after them', () => {
     expect(specTable('T-313').rows.map((row) => row.id)).toEqual(['BD-1', 'BD-2', 'BD-3', 'BD-4'])
     expect(specTable('T-314').rows.map((row) => bare(row.by['英（コード）'] ?? ''))).toEqual([
-      'projectedFinish',
+      'estimatedFinish',
       'inheritedDelayMinutes',
       'selfDelayMinutes',
       'pushOutMinutes',
@@ -504,24 +517,25 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
       'DX-11',
       'DX-12',
     ])
-    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('着手済みで未完了は 基準日 ＋ 残り とし')
+    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけ文書の暦の稼働時間を進めた瞬間）とすること。')
     expect(cellOf('T-314', 'DQ-3', '定義')).toContain('max(0, `DQ-1` − (最早開始 ＋ 計画期間))')
     expect(cellOf('T-316', 'DW-1', '紫（表 T-315 の `DG-1`）を付けるタスク')).toBe('原因の `Task` と、その依存の下流すべて')
-    expect(cellOf('T-316', 'DW-2', '紫（表 T-315 の `DG-1`）を付けるタスク')).toContain('候補が 0 なら原因だけ')
+    expect(cellOf('T-316', 'DW-2', '紫（表 T-315 の `DG-1`）を付けるタスク')).toContain('候補が 0 のときは原因だけ')
     expect(cellOf('T-318', 'IP-1', '規則')).toContain('（親の `start` ≤ 子の `start` かつ 子の `finish` ≤ 親の `finish`）')
-    expect(cellOf('T-319', 'MP-4', '規則')).toContain('達成日 ＝ 先行の最も遅い `actualFinish`')
+    expect(cellOf('T-319', 'MP-4', '規則')).toContain('もし先行が全部完了（`PS-2`）の場合、`GRS` は、達成とし、達成日を先行の最も遅い `actualFinish` とすること。')
     expect(S_397).toBe(1)
   })
 
   it('every schedule below decodes (the fixtures, not the seam)', () => {
     for (const one of [CHAIN_TASK_GROUPS(STATUS), TRUST(STATUS), DOUBT, DERIVED, TWO_CANDIDATES, NO_CANDIDATE]) {
-      expect(one.schedule.tasks.length).toBeGreaterThan(0)
+      expect((one.scheduleData.tasks ?? []).length).toBeGreaterThan(0)
     }
-    for (const one of [LONE_MILESTONE, ACHIEVED, EARLY_GATE]) expect(one.schedule.tasks.length).toBeGreaterThan(0)
+    for (const one of [LONE_MILESTONE, ACHIEVED, EARLY_GATE]) expect((one.scheduleData.tasks ?? []).length).toBeGreaterThan(0)
   })
 })
 
 describe(`FR-130 -- ${FR_130_NO_STATUS}`, () => {
+  // Spec: IMPS-547
   it('with no status date the report is returned, and nothing in it is a diagnosis (DX-1)', () => {
     const report = diagnose(TRUST(null))
     expect(report).toBeDefined()
@@ -537,7 +551,7 @@ describe(`FR-130 -- ${FR_130_NO_STATUS}`, () => {
 
   it('DX-2: the report carries the status date it diagnosed at', () => {
     const document = CHAIN_TASK_GROUPS(STATUS)
-    const statusDate = document.schedule.project.statusDate
+    const statusDate = document.scheduleData.project?.statusDate
     expect(leavesOf(diagnose(document))).toContainEqual(statusDate)
   })
 })
@@ -564,14 +578,15 @@ describe(`FR-130 -- ${FR_130_NO_WRITE}`, () => {
     expect(diagnose(document)).toEqual(diagnose(document))
   })
 
-  it(`${FR_135_NOT_WRITTEN} -- Y keeps parentTaskUid null`, () => {
+  // Spec: IMPS-693
+  it(`${FR_135_NOT_WRITTEN} -- Y keeps parentTaskUid absent`, () => {
     diagnose(DERIVED)
-    expect(taskIn(DERIVED, Y)['parentTaskUid']).toBeNull()
+    expect(taskIn(DERIVED, Y)['parentTaskUid']).toBeUndefined()
   })
 
-  it(`${FR_136_NO_WRITE} -- M1 keeps actualFinish null`, () => {
+  it(`${FR_136_NO_WRITE} -- M1 keeps actualFinish absent`, () => {
     diagnose(ACHIEVED)
-    expect(taskIn(ACHIEVED, M1)['actualFinish']).toBeNull()
+    expect(taskIn(ACHIEVED, M1)['actualFinish']).toBeUndefined()
   })
 })
 
@@ -586,6 +601,7 @@ describe(`FR-132 -- ${FR_132_BOTTLENECK}`, () => {
     expect(PAINTED).not.toContain(markOf(report(), B))
   })
 
+  // Spec: IMPS-590, IMPS-591
   it(`${FR_132_WORKING_DAYS} -- A: DQ-2 0, DQ-3 7, DQ-4 7 (T-313 BD-1, T-314, CR-633)`, () => {
     const entry = onePushed(report(), A)
     expect(entry.values['inheritedDelayMinutes']).toBe(0)
@@ -614,10 +630,12 @@ describe(`FR-132 -- ${FR_132_BOTTLENECK}`, () => {
 describe(`FR-132 -- ${FR_132_NOT_DONE}`, () => {
   const report = (): Report => diagnose(CHAIN_TASK_GROUPS(STATUS))
 
+  // Spec: IMPS-600, IMPS-565
   it('A2 is done (PS-2): DX-8 does not hold DG-2 for it', () => {
     expect(markOf(report(), A2)).not.toBe('DG-2')
   })
 
+  // Spec: IMPS-601
   it(`${FR_132_DX_9} -- A2 pushed B2's end by 2 working days`, () => {
     const entry = onePushed(report(), A2)
     expect(entry.values['selfDelayMinutes']).toBe(2 * DAY)
@@ -643,6 +661,7 @@ describe(`FR-131 -- ${FR_131_ONE_EACH}`, () => {
     expect(found.some((one) => holdsNumber(one, 50))).toBe(true)
   })
 
+  // Spec: IMPS-599
   it('DW-1 (T-316): C and its dependency downstream D and E are DG-1; F, apart and done, is not', () => {
     const one = report()
     expect(markOf(one, C)).toBe('DG-1')
@@ -668,6 +687,7 @@ describe(`FR-131 -- ${FR_131_ONE_EACH}`, () => {
     expect(namesTask(diagnose(CHAIN_TASK_GROUPS(STATUS)), 'VO-2', A).length).toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-582
   it('a doubt and a VO-1 omission do not paint: DG-1 takes T-310, VO-3, VO-5 and T-316 only (T-315), so L and M are not DG-1', () => {
     const one = diagnose(DOUBT)
     expect(markOf(one, L)).not.toBe('DG-1')
@@ -687,10 +707,12 @@ describe(`FR-135 -- ${FR_135_DERIVE}`, () => {
     expect(onePushed(report(), Y).values['pushOutMinutes']).toBe(7 * DAY)
   })
 
+  // Spec: IMPS-607
   it(`${FR_133_PATH_MARK} -- X, the derived parent, is DG-3`, () => {
     expect(markOf(report(), X)).toBe('DG-3')
   })
 
+  // Spec: IMPS-608
   it(`${FR_133_NOT_DOWNSTREAM} -- Z, downstream of Y, is not DG-3`, () => {
     expect(markOf(report(), Z)).not.toBe('DG-3')
   })
@@ -705,26 +727,29 @@ describe(`FR-135 -- ${FR_135_DERIVE}`, () => {
 })
 
 describe(`FR-135 -- ${FR_135_VO_4}`, () => {
+  // Spec: IMPS-694
   it(`${FR_135_NOT_NARROWER} -- Y2 has two candidates (X1, X2): VO-4 names it`, () => {
     expect(namesTask(diagnose(TWO_CANDIDATES), 'VO-4', Y2).length).toBeGreaterThan(0)
   })
 
-  it('DW-2: Y2 and both candidates X1, X2 are DG-1, and a DW-2 wall names Y2', () => {
+  it('DW-2: none of Y2 and its candidates X1, X2 is DG-1, and a DW-2 wall names Y2', () => {
     const one = diagnose(TWO_CANDIDATES)
-    expect(markOf(one, Y2)).toBe('DG-1')
-    expect(markOf(one, X1)).toBe('DG-1')
-    expect(markOf(one, X2)).toBe('DG-1')
+    expect(markOf(one, Y2)).not.toBe('DG-1')
+    expect(markOf(one, X1)).not.toBe('DG-1')
+    expect(markOf(one, X2)).not.toBe('DG-1')
     expect(namesTask(one, 'DW-2', Y2).length).toBeGreaterThan(0)
   })
 
+  // Spec: IMPS-699
   it('IP-1 (not by start alone): X3 starts before Y3 but ends before it -- no candidate, VO-4 names Y3', () => {
     expect(namesTask(diagnose(NO_CANDIDATE), 'VO-4', Y3).length).toBeGreaterThan(0)
   })
 
-  it('DW-2 with no candidate: only the cause Y3 is DG-1, not X3', () => {
+  it('DW-2 with no candidate: neither the cause Y3 nor X3 is DG-1, and a DW-2 wall names Y3', () => {
     const one = diagnose(NO_CANDIDATE)
-    expect(markOf(one, Y3)).toBe('DG-1')
+    expect(markOf(one, Y3)).not.toBe('DG-1')
     expect(markOf(one, X3)).not.toBe('DG-1')
+    expect(namesTask(one, 'DW-2', Y3).length).toBeGreaterThan(0)
   })
 })
 
@@ -743,6 +768,7 @@ describe(`FR-136 -- ${FR_136_DW_3}`, () => {
 })
 
 describe(`FR-136 -- ${FR_136_VO_5}`, () => {
+  // Spec: IMPS-1429
   it('VO-5 names M1 and proposes the latest actualFinish of its predecessors, T2\'s (MP-4)', () => {
     const found = namesTask(diagnose(ACHIEVED), 'VO-5', M1)
     expect(found.length).toBeGreaterThan(0)

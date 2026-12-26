@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bare } from './spec-table'
 import { DISPLAY_WORDS, keyOf, REQUIREMENTS, taskGroupDocument, rowOf, shell, taskOf, type ShellBench } from '../unit/cr-541-stage'
 
-// WHY: RS-27 shows nothing, so the raise is only visible on the seam the shell sends every event through (notices/noticeRaised, T-290).
+// Why: RS-27 shows nothing, so the raise is only visible on the seam the shell sends every event through (notices/noticeRaised, T-290).
 const seen = vi.hoisted(() => ({ raised: [] as string[] }))
 
 vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', async (importOriginal) => {
@@ -20,12 +20,13 @@ vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', asyn
 })
 
 const SEVERAL_TASK_GROUPS_ARE_REFUSED =
-  '⛔ 貼り付け先としてタスクグループが 2 つ以上選ばれているときは、貼り付けを受け付けず、行えない理由を `FR-029` のとおり通知の仕組みへ運ぶこと（MUST） —— どのタスクグループの子とするかが決まらない。'
-const THE_REASON_IS_RS_27 = '⚠️ この場面に当たる 表 T-233 の行は無いので、運ぶ理由は同要求の落ち先の `RS-27` である。'
-const A_REASON_IS_A_T_233_ROW = '⭐ 通知が運ぶ理由は 表 T-233 の行とすること（MUST）'
+  'もし貼り付け先の選択にタスクグループが 2 つ以上ある場合、`GRS` は、貼り付けを受け付けないこと。'
+const THE_REASON_IS_RS_27 = 'もし貼り付け先の選択にタスクグループが 2 つ以上ある場合、`GRS` は、行えない理由を、`FR-029` のとおり、`FR-029` の落ち先の `RS-27` として通知の仕組みへ運ぶこと。'
+const A_REASON_IS_A_T_233_ROW = '`GRS` は、通知が運ぶ理由を 表 T-233 の行とすること。'
+// Spec: IMPS-1132
 const A_HIDDEN_REASON_STANDS_NO_CARD =
-  '「出さない」の理由は、上げられても通知の欄に 1 枚を立てない —— 行は理由として残り、`Agent API` の拒否の値（表 T-035 の `AG-9a`）はその行を運ぶ。'
-const SAME_TASK_GROUP = '**複製した `Task` は、複製元と同じタスクグループに載せること（MUST）'
+  '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
+const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
 
 describe('FR-033 / FR-076 -- the clauses this file is driven by still stand', () => {
   it.each([SEVERAL_TASK_GROUPS_ARE_REFUSED, THE_REASON_IS_RS_27, A_REASON_IS_A_T_233_ROW, A_HIDDEN_REASON_STANDS_NO_CARD, SAME_TASK_GROUP])('%s', (clause) => {
@@ -33,18 +34,18 @@ describe('FR-033 / FR-076 -- the clauses this file is driven by still stand', ()
   })
 })
 
-const COPY = keyOf('C', { ctrl: true })
-const PASTE = keyOf('V', { ctrl: true })
+const COPY = keyOf('C', { isCtrlPressed: true })
+const PASTE = keyOf('V', { isCtrlPressed: true })
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
 
 /** @purity pure */
-function wordsOf(rowId: string): { readonly ja: string; readonly en: string } {
-  const found = (DISPLAY_WORDS.reasons as { rowId: string; text: { ja: string; en: string } }[]).find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no ${rowId}`)
+function wordsOf(specTableRowId: string): { readonly ja: string; readonly en: string } {
+  const found = (DISPLAY_WORDS.reasons as { specTableRowId: string; text: { ja: string; en: string } }[]).find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no ${specTableRowId}`)
   return found.text
 }
 
-// WHY: one Task per task group, all at the WBS top, so the paste has nothing to infer a parent from.
+// Why: one Task per task group, all at the WBS top, so the paste has nothing to infer a parent from.
 /** @purity pure */
 function threeTaskGroups(): Record<string, any> {
   const document = taskGroupDocument([
@@ -52,7 +53,7 @@ function threeTaskGroups(): Record<string, any> {
     { id: 'task-group-2', parentId: null },
     { id: 'task-group-3', parentId: null },
   ])
-  document.schedule.tasks = [1, 2, 3].map((uid) => taskOf(uid, { name: `T${uid}` }))
+  document.scheduleData.tasks = [1, 2, 3].map((uid) => taskOf(uid, { name: `T${uid}`, grs: { taskGroupId: `task-group-${uid}` } }))
   return document
 }
 
@@ -63,7 +64,7 @@ afterEach(() => {
 })
 
 /** @purity non-pure */
-function pickTaskGroup(bench: ShellBench, taskGroupId: string, modifier: 'ctrl' | 'shift' | 'meta' | null): void {
+function pickTaskGroup(bench: ShellBench, taskGroupId: string, modifier: 'isCtrlPressed' | 'isShiftPressed' | 'isMetaPressed' | null): void {
   bench.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as never)
   bench.click(60, 120, modifier === null ? {} : { [modifier]: true })
   bench.aim(null)
@@ -82,10 +83,10 @@ function copiedTask(bench: ShellBench, uid: number): void {
   bench.send(COPY)
 }
 
-// WHY: no row names the modifier that adds a task group to the chosen task groups, so each is tried on a fresh shell until two task groups stand chosen.
+// Why: no row names the modifier that adds a task group to the chosen task groups, so each is tried on a fresh shell until two task groups stand chosen.
 /** @purity non-pure */
 function copiedThenTaskGroupsChosen(rows: readonly string[]): ShellBench {
-  for (const modifier of ['ctrl', 'shift', 'meta'] as const) {
+  for (const modifier of ['isCtrlPressed', 'isShiftPressed', 'isMetaPressed'] as const) {
     const bench = shell(threeTaskGroups())
     benches.push(bench)
     copiedTask(bench, 1)
@@ -108,6 +109,7 @@ describe('FR-033 -- a paste while two task groups are chosen is refused, carries
     expect(bench.loop.hasUnsavedEdits(), 'the paste adds no unsaved edit').toBe(unsavedBefore)
   })
 
+  // Spec: IMPS-303
   it(`${THE_REASON_IS_RS_27} -- RS-27 is carried`, () => {
     const bench = copiedThenTaskGroupsChosen(['task-group-2', 'task-group-3'])
     bench.send(PASTE)
@@ -130,9 +132,9 @@ describe('FR-033 -- a paste while two task groups are chosen is refused, carries
 describe('controls -- one task group chosen, the paste goes through and raises no RS-27', () => {
   it(`${SAME_TASK_GROUP} -- one chosen task group`, () => {
     const bench = copiedThenTaskGroupsChosen(['task-group-2'])
-    const before = (bench.loop.document() as any).schedule.tasks.length
+    const before = (bench.loop.document() as any).scheduleData.tasks.length
     bench.send(PASTE)
-    expect((bench.loop.document() as any).schedule.tasks.length, 'one copy was made').toBe(before + 1)
+    expect((bench.loop.document() as any).scheduleData.tasks.length, 'one copy was made').toBe(before + 1)
     expect(seen.raised).not.toContain('RS-27')
     expect(bench.notices()).toEqual([])
   })

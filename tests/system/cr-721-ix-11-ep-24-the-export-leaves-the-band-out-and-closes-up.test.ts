@@ -1,21 +1,21 @@
 // CR-721 on the shipped build: the exported picture of a schedule filtered to the checked tasks holds no band words and starts where the unfiltered picture starts (T-241 IX-11, T-076 EP-24).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { unbroken } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { BAND, ENTER, PANEL, boxOf, pressAt, pressSelector, settle, withSearch } from './cr-721-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const IX_11_NO_BAND_WORDS =
-  '⛔ 絵にスケジュールフィルタの帯（`_assets/tbl-glossary.md` の `U-67`）の語を書き込んではならない（MUST NOT）'
+  '`GRS` は、絵にチェックで日程抽出バー（`_assets/tbl-glossary.md` の `U-67`）の語を書き込まないこと'
 const IX_11_CLOSE_UP =
-  '⭐ 帯の高さも絵に残さず、帯が無いときと同じ位置から日程表を組むこと（MUST）'
+  '`GRS` は、帯が無いときと同じ位置から `Schedule Canvas` を組むこと'
 const EP_24_CLOSE_UP = '帯が無いときと同じ位置から組む'
 
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly searchPanel: readonly { readonly part: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
 const wordsOf = (part: string): readonly string[] => {
@@ -23,7 +23,7 @@ const wordsOf = (part: string): readonly string[] => {
   if (held === undefined) throw new Error(`the dictionary holds no ${part}`)
   return [held.ja, held.en]
 }
-// WHY: the band line holds {tables}, {total} and {shown} (TV-11); the fixed parts around the braces are what a picture would carry.
+// Why: the band line holds {tables}, {total} and {shown} (TV-11); the fixed parts around the braces are what a picture would carry.
 const BAND_WORDS = [...wordsOf('scheduleFilterBar').flatMap((text) => text.split(/\{[^}]*\}/).map((part) => part.trim())), ...wordsOf('scheduleFilterOff')].filter(
   (text) => text.length >= 4,
 )
@@ -39,6 +39,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
+// Spec: T-241, IX-11, T-076, EP-24
 test.describe('CR-721 the manuscript these cases are driven by', () => {
   test('T-241 IX-11 and T-076 EP-24 still say it, word for word', () => {
     expect(REQUIREMENTS).toContain(IX_11_NO_BAND_WORDS)
@@ -48,16 +49,16 @@ test.describe('CR-721 the manuscript these cases are driven by', () => {
   })
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function exportedSvg(page: Page): Promise<string> {
   return page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): { ok: boolean; value?: string; svg?: string } } }).grSchedulerAgentApi
+    const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): { isAccepted: boolean; value?: string; svg?: string } } }).grSchedulerAgentApi
     const made = api.exportSvg() as unknown as Record<string, unknown>
     return String(made['value'] ?? made['svg'] ?? made['text'] ?? '')
   })
 }
 
-// WHY: the ground of the ruler is the topmost thing of the picture; its y says where the schedule starts.
+// Why: the ground of the ruler is the topmost thing of the picture; its y says where the schedule starts.
 /** @purity pure */
 function rulerTop(svg: string): string {
   const tag = /<[^>]*data-figure="ruler-ground"[^>]*>/.exec(svg)?.[0]
@@ -65,6 +66,7 @@ function rulerTop(svg: string): string {
   return `${/\sy="([^"]*)"/.exec(tag)?.[1] ?? ''}|${/\sheight="([^"]*)"/.exec(tag)?.[1] ?? ''}|${/transform="([^"]*)"/.exec(tag)?.[1] ?? ''}`
 }
 
+// Spec: T-241, IX-11, T-076, EP-24
 test.describe('T-241 IX-11 / T-076 EP-24 -- the band is a screen thing', () => {
   test.setTimeout(240_000)
 
@@ -75,7 +77,7 @@ test.describe('T-241 IX-11 / T-076 EP-24 -- the band is a screen thing', () => {
       const page = stage.page
       const unfiltered = await exportedSvg(page)
       expect(unfiltered.length, 'premise: the picture is made').toBeGreaterThan(0)
-      // STEP: check the first row's Visibility box, then press IC-143
+      // Step: check the first row's Visibility box, then press IC-143
       const firstBox = await boxOf(page, `${PANEL} tbody tr:first-child input[type="checkbox"]`)
       if (firstBox === null) throw new Error('premise: the first row has a Visibility box')
       await pressAt(page, firstBox.x + firstBox.width / 2, firstBox.y + firstBox.height / 2)

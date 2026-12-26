@@ -16,7 +16,7 @@ import {
   type CarryBench,
   type PageBox,
 } from './dfc-2960-carry-bench'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import type { Document } from '../../src/entity/document-model/document/document'
 
@@ -27,34 +27,37 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const SETTINGS = readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8')
+const SETTINGS = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8')
 
-const HF_15_LINE = '① 選んだ隙間に、選んだ段の字下げの位置からパネルの右端まで、差し込み線を引く。'
-const HF_15_ON_BOUNDARY = '⭐ **差し込み線は、選んだ隙間の境目（上下 2 つのタスクグループのあいだ）に立てること（MUST）** —— ⛔ ポインタの高さに付いて行かせてはならない（MUST NOT）'
-const HF_15_RING = '⭐ **差し込み線の左端に丸を立てること（MUST）** —— 丸の中心は線の左端（選んだ段の字下げの位置）とし、ポインタを左右に動かして段が変われば線とともに動く。'
-const HF_15_RING_SHAPE = '⭐ 丸は中の抜けた輪とし、外径は 表 T-206 の `S-620`、輪の太さは線と同じ `S-213`、中はパネルの地（表 T-236 の `S-150`）とすること（MUST）。'
-const HF_15_FOLDED = '⭐ 折りたたまれたタスクグループの中へ落とすときも、その行の真下の隙間に、1 段深い字下げから線を引いて示す。'
-const HF_15_NO_FRAME = '⛔ **落ち先を示すために、タスクグループを枠で囲んではならない（MUST NOT）**'
-const HF_15_COLOR = '線と丸の色は 表 T-236 の `S-151`、太さは 表 T-206 の `S-213` とすること（MUST）。'
-const HF_15_GROUND = '② 掴んでいるタスクグループとその配下には地を敷くこと（MUST）。'
-const HF_15_GROUND_COLOR = '色は 表 T-236 の `S-151`、濃さは 表 T-206 の `S-215` とすること（MUST）'
-const HF_15_GAP_RULE = '隙間は、行の高さの中点がポインタより上にある行の数で決まる'
-const HF_15_DEPTH_RULE = '⭐ 隙間に置ける段は、下限を下のタスクグループの段（無ければ 1）、上限を上のタスクグループの段 ＋ 1（無ければ 1）とすること（MUST）。'
-const HF_15_FOLDED_GAP = '⭐ **折りたたまれたタスクグループの真下の隙間では、その段 ＋ 1 を選べること（MUST）**'
+const HF_15_LINE = 'タスクグループを握っている間、`GRS` は、選んだ隙間に、選んだ段の字下げの位置からパネルの右端まで、差し込み線を引くこと。'
+const HF_15_ON_BOUNDARY = '`GRS` は、差し込み線を、選んだ隙間の境目（上下 2 つのタスクグループのあいだ）に立てること。'
+const HF_15_NOT_POINTER = '`GRS` は、差し込み線をポインターの高さに付いて行かせないこと。'
+const HF_15_RING = '`GRS` は、差し込み線の左端に丸を立てること。'
+const HF_15_RING_CENTER = '`GRS` は、丸の中心を線の左端（選んだ段の字下げの位置）に置くこと。'
+const HF_15_RING_MOVES = '段が変わったとき、`GRS` は、丸を線とともに動かすこと。'
+const HF_15_RING_SHAPE = '`GRS` は、丸を中の抜けた輪とし、外径を 表 T-206 の `S-620`、輪の太さを線と同じ `S-213`、中をパネルの地（表 T-236 の `S-150`）とすること。'
+const HF_15_FOLDED = '折りたたまれたタスクグループの中へ落とす間、`GRS` は、折りたたまれたタスクグループの行の真下の隙間に、1 段深い字下げから線を引いて示すこと。'
+const HF_15_NO_FRAME = '`GRS` は、落ち先を示すために、タスクグループを枠で囲まないこと。'
+const HF_15_COLOR = '`GRS` は、差し込み線と丸の色を 表 T-236 の `S-151`、太さを 表 T-206 の `S-213` とすること。'
+const HF_15_GROUND = 'タスクグループを握っている間、`GRS` は、掴んでいるタスクグループと配下に地を敷くこと。'
+const HF_15_GROUND_COLOR = '`GRS` は、掴んでいるタスクグループと配下に敷く地の色を 表 T-236 の `S-151`、濃さを 表 T-206 の `S-215` とすること。'
+const HF_15_GAP_RULE = '`GRS` は、隙間を、行の高さの中点がポインターより上にある行の数で決めること（行の高さは `FR-042` でタスクグループごとに違う）。'
+const HF_15_DEPTH_RULE = '`GRS` は、隙間に置ける段を、下限を下のタスクグループの段（無ければ 1）、上限を上のタスクグループの段 ＋ 1（無ければ 1）とすること。'
+const HF_15_FOLDED_GAP = '`GRS` は、折りたたまれたタスクグループの真下の隙間では、折りたたまれたタスクグループの段 ＋ 1 を選べるようにすること。'
 const S_213_ROW = '| S-213 | タスクグループパネルに引く帯と線の太さ（表 T-051 の `HF-18` の帯と、`HF-15` の差し込み線と丸の輪） | 3px 🔎 |'
 const S_620_ROW = '| S-620 | タスクグループを運ぶあいだ、差し込み線の左端に立てる丸の外径（表 T-051 の `HF-15`） | 12px 🔎 |'
 
-// WHY: the cr-772 tree; drawn order A(1), A1(2), A1x(3), Ah(2), A2(2), A2a(3), B(1), B1(2), C(1, folded), D(1), E(1), E1(2), E2(3), E3(4).
+// Why: the cr-772 tree; drawn order A(1), A1(2), A1x(3), Ah(2), A2(2), A2a(3), B(1), B1(2), C(1, folded), D(1), E(1), E1(2), E2(3), E3(4).
 const DEPTH_OF: Readonly<Record<string, number>> = { A: 1, A1: 2, A1x: 3, Ah: 2, A2: 2, A2a: 3, B: 1, B1: 2, C: 1, D: 1, E: 1, E1: 2, E2: 3, E3: 4 }
-// WHY: the held task group and every one under it (HF-15 part 2), for the two task groups these cases hold.
+// Why: the held task group and every one under it (HF-15 part 2), for the two task groups these cases hold.
 const CARRIED_WITH: Readonly<Record<string, readonly string[]>> = { D: ['D'], E1: ['E1', 'E2', 'E3'] }
-// WHY: a drawn row standing at each depth, to read where that depth's indent starts.
+// Why: a drawn row standing at each depth, to read where that depth's indent starts.
 const ROW_AT_DEPTH: Readonly<Record<number, string>> = { 1: 'A', 2: 'A1', 3: 'A1x', 4: 'E3' }
 
 interface Carry {
   readonly bench: CarryBench
   readonly press: { readonly x: number; readonly y: number }
-  // WHY: put the pointer at a height inside the gap under `upperId` (between its middle and the next counted row's middle), `steps` indents right of the press.
+  // Why: put the pointer at a height inside the gap under `upperId` (between its middle and the next counted row's middle), `steps` indents right of the press.
   readonly at: (upperId: string, lowerId: string, steps: number, part?: number) => void
 }
 
@@ -83,7 +86,7 @@ const px = (value: string | undefined): number => {
   return found === null ? ((value ?? '').trim() === '0' ? 0 : NaN) : Number(found[1])
 }
 
-// WHY: where a row's indent ends and its content (grab strip, then name: FR-085) starts.
+// Why: where a row's indent ends and its content (grab strip, then name: FR-085) starts.
 function indentStartOf(bench: CarryBench, id: string): number {
   const row = bench.row(id)
   const style = styleMap(row)
@@ -107,7 +110,7 @@ function lineOf(bench: CarryBench): FakeElement {
   return line
 }
 
-// WHY: every round, bordered part drawn beside the line (in the line or in the layer holding it).
+// Why: every round, bordered part drawn beside the line (in the line or in the layer holding it).
 function ringsOf(bench: CarryBench): FakeElement[] {
   const holder = lineOf(bench).parentNode as FakeElement
   return selfAndDescendants(holder).filter((one) => {
@@ -119,7 +122,7 @@ function ringsOf(bench: CarryBench): FakeElement[] {
   })
 }
 
-// WHY: every var(--x) written in a value, replaced by what the unit's root declares for it.
+// Why: every var(--x) written in a value, replaced by what the unit's root declares for it.
 function expand(bench: CarryBench, written: string): string {
   const rootStyle = styleMap(bench.root())
   return written.replace(/var\((--[\w-]+)\)/g, (_all, name: string) => rootStyle.get(name.toLowerCase()) ?? `(no ${name})`).replace(/\s+/g, '').toLowerCase()
@@ -135,11 +138,15 @@ function framesOf(bench: CarryBench, element: FakeElement): string {
     .join(';')
 }
 
+// Spec: T-206, S-213, S-620
 describe('DFC-2961 -- the manuscript these cases are driven by', () => {
   it.each([
     HF_15_LINE,
     HF_15_ON_BOUNDARY,
+    HF_15_NOT_POINTER,
     HF_15_RING,
+    HF_15_RING_CENTER,
+    HF_15_RING_MOVES,
     HF_15_RING_SHAPE,
     HF_15_FOLDED,
     HF_15_NO_FRAME,
@@ -163,6 +170,7 @@ describe('DFC-2961 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: HF-15, S-213, S-151
 describe('HF-15 ① -- the line stands on the boundary of the gap, not at the pointer height', () => {
   it.each([0.1, 0.5, 0.95])('stands on the A1 | A1x boundary with the pointer at %s of the way between their middles', (part) => {
     const { bench, at } = carry('D')
@@ -188,7 +196,7 @@ describe('HF-15 ① -- the line stands on the boundary of the gap, not at the po
     const element = lineOf(bench)
     const line = page(bench, element)
     expect(line.height).toBeCloseTo(S_213, 6)
-    // WHY: the gap A1 | A1x admits depth 3 only (lower bound A1x = 3, upper bound A1 + 1 = 3).
+    // Why: the gap A1 | A1x admits depth 3 only (lower bound A1x = 3, upper bound A1 + 1 = 3).
     expect(line.left).toBeCloseTo(indentStartOf(bench, ROW_AT_DEPTH[3] as string), 6)
     const panelRow = page(bench, bench.row('A'))
     expect(line.left + line.width).toBeCloseTo(panelRow.left + panelRow.width, 6)
@@ -196,6 +204,7 @@ describe('HF-15 ① -- the line stands on the boundary of the gap, not at the po
   })
 })
 
+// Spec: HF-15, S-620, S-213, S-151, S-150, S-37
 describe('HF-15 ① -- the ring at the left end of the line', () => {
   it('draws exactly one ring, S-620 across, S-213 thick, solid S-151, hollow with the panel ground S-150', () => {
     const { bench, at } = carry('D')
@@ -221,12 +230,12 @@ describe('HF-15 ① -- the ring at the left end of the line', () => {
     const ring = ringsOf(bench)[0] as FakeElement
     const box = page(bench, ring)
     const size = outerSizeOf(ring)
-    // WHY: the page box starts at the border edge whichever box-sizing is used; the outer size already includes the border.
+    // Why: the page box starts at the border edge whichever box-sizing is used; the outer size already includes the border.
     expect(box.left + size.width / 2).toBeCloseTo(line.left, 6)
     expect(box.top + size.height / 2).toBeCloseTo(line.top + line.height / 2, 6)
   })
 
-  // WHY: the gap B1 | C admits depths 1 to 3 (lower bound C = 1, upper bound B1 + 1 = 3); D is pressed at depth 1, so steps move the depth from 1 and stop silently at the ends.
+  // Why: the gap B1 | C admits depths 1 to 3 (lower bound C = 1, upper bound B1 + 1 = 3); D is pressed at depth 1, so steps move the depth from 1 and stop silently at the ends.
   it.each([
     [-1, 1],
     [0, 1],
@@ -256,10 +265,11 @@ describe('HF-15 ① -- the ring at the left end of the line', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 ① -- a folded task group takes a line one level deeper under its row', () => {
   it('draws the line under the folded C at the indent of depth 2, with its ring', () => {
     const { bench, at } = carry('E1')
-    // WHY: E1 is pressed at depth 2; the gap C | D admits 1 to 2 (lower bound D = 1, folded C + 1 = 2).
+    // Why: E1 is pressed at depth 2; the gap C | D admits 1 to 2 (lower bound D = 1, folded C + 1 = 2).
     at('C', 'D', 0)
     expect(DEPTH_OF['C']).toBe(1)
     const line = page(bench, lineOf(bench))
@@ -277,8 +287,9 @@ describe('HF-15 ① -- a folded task group takes a line one level deeper under i
   })
 })
 
+// Spec: HF-15, S-151
 describe('HF-15 -- no task group is framed to show the drop', () => {
-  // WHY: each landing makes a different task group the parent: none (depth 1), B (depth 2), B1 (depth 3), the folded C (depth 2 under C).
+  // Why: each landing makes a different task group the parent: none (depth 1), B (depth 2), B1 (depth 3), the folded C (depth 2 under C).
   const LANDINGS: readonly [string, string, string, string, number][] = [
     ['no parent', 'D', 'B1', 'C', -1],
     ['the parent B', 'D', 'B1', 'C', 1],
@@ -311,6 +322,7 @@ describe('HF-15 -- no task group is framed to show the drop', () => {
   })
 })
 
+// Spec: HF-15, S-151, S-215
 describe('HF-15 ② ③ -- at a boundary the held ground and the name copy stay', () => {
   it('keeps the S-151 ground at S-215 on the held task group and every one under it, and the copy with its name', () => {
     const { bench, at } = carry('E1')
@@ -328,7 +340,7 @@ describe('HF-15 ② ③ -- at a boundary the held ground and the name copy stay'
     }
     const copy = bench.copy()
     expect(copy).not.toBeNull()
-    const name = (bench.built.loop.document().schedule.taskGroups as unknown as { id: string; name: string }[]).find((g) => g.id === 'E1')?.name ?? ''
+    const name = (bench.built.loop.document().scheduleData.taskGroups as unknown as { id: string; name: string }[]).find((g) => g.id === 'E1')?.name ?? ''
     expect((copy as FakeElement).textContent).toContain(name)
   })
 })

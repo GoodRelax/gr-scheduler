@@ -1,6 +1,6 @@
 // DFC-2030 spec-only cases: a task body drag moves the highlight and comment boxes the Selection holds (T-270, SL-1, SL-7, CY-4, FR-031).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,15 +13,15 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { TaskGroupPlacement } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const rowText = (table: string, id: string): string => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -29,18 +29,19 @@ const rowText = (table: string, id: string): string => {
   return unbroken(found.cells.join(' | '))
 }
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const T_270_WHOLE =
-  'それまでの選択は置き換える（表 T-023c の `SL-2`）。⭐ 選択に含まれるものの本体を引けば、選択の全部が動くこと（MUST）'
-const T_270_KEPT = '—— 横は同じ日数、縦は同じ数のタスクグループぶんである。離した後も全部が選ばれたままとすること（MUST）'
+  '選択に含まれるものの本体を引いたとき、`GRS` は、選択の全部を、横は同じ日数、縦は同じ数のタスクグループぶん動かすこと。'
+const T_270_KEPT = '`GRS` は、離した後も全部を選んだままにすること。'
 const T_270_STOP =
-  'タスクグループの数は画面に描いたタスクグループで数え、最初のタスクグループより上か最後のタスクグループより下へ出るものがあれば、全体をそこで止めること（MUST）'
+  '`IMPS-1648` で動かす選択に、最初のタスクグループより上か最後のタスクグループより下へ出るものがあれば、`GRS` は全体をそこで止めること。'
 const T_270_SHIFT =
-  '⭐ `Shift` だけを伴って本体（`PE-1` ・ `PE-6`）を引いたときは、横の成分を当てず、縦だけを当てること（MUST）'
-const SL_7 = '| SL-7 | まとめて動かす | 選択に含まれる対象の本体をドラッグしたとき、選択されている全部を動かすこと（MUST）'
-const SL_1_TARGETS = 'タスク・依存線・ハイライトボックス・コメントボックス・基準日線。'
-const CY_4_TASKS_ONLY = 'これらが選択に混ざっていても、コピーするのはタスクだけである'
+  '`Shift` だけを伴って本体（`PE-1` ・ `PE-6`）を引いたとき、`GRS` は、横の成分を当てず、縦だけを当てること —— 選択の全部を、横は 0 日、縦は同じ数のタスクグループぶんだけ動かし、予定も実績も日付を変えない（表 T-023 の `MK-16`）。'
+const SL_7 = '| SL-7 | まとめて動かす | 選択に含まれる対象の本体をドラッグしたとき、`GRS` は、選択している全部を動かすこと。'
+const SL_1_TARGETS = '`GRS` は、選択の対象を、タスク・依存線・ハイライトボックス・コメントボックス・基準日線とすること。'
+const CY_4_TASKS_ONLY = '`GRS` は、ハイライトボックス・コメントボックス（`FR-033` の「注記を複製しない」）、選んだ依存線そのもの（部分木の外へ出る依存はコピーしない）、基準日線（1 本しかない —— 表 T-023c の `SL-1`）を、選択に混ざっていてもコピーしないこと。'
 
+// Spec: T-270, SL-1, SL-7, CY-4
 describe('DFC-2030 -- the clauses these cases are driven by', () => {
   it('T-270, SL-1, SL-7 and CY-4 still read this way', () => {
     for (const clause of [T_270_WHOLE, T_270_KEPT, T_270_STOP, T_270_SHIFT, SL_7]) expect(REQUIREMENTS, clause).toContain(clause)
@@ -54,8 +55,8 @@ const rowId = (index: number): string => TASK_GROUPS[index] as string
 
 const SEL = 1
 const OUT = 2
-const HIGHLIGHT_ID = 'dfc-2030-highlight'
-const COMMENT_ID = 'dfc-2030-comment'
+const HIGHLIGHT_ID = '20300000-0000-4000-8000-0000000000a1'
+const COMMENT_ID = '20300000-0000-4000-8000-0000000000a2'
 
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
 
@@ -65,32 +66,19 @@ afterEach(() => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const task = (uid: number, name: string, start: string, finish: string): Task =>
+const task = (uid: number, name: string, start: string, finish: string, taskGroupId: string): Task =>
   ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
+    grs: { style: blankTaskStyle(false), taskGroupId },
   }) as unknown as Task
 
 interface Layout {
@@ -98,74 +86,62 @@ interface Layout {
   readonly commentTaskGroup: number
 }
 
-// WHY: SEL on task group 1 and OUT on task group 4 start on a Monday; OUT runs long so the opening Fit (OP-10) keeps the boxes in view.
+// Why: SEL on task group 1 and OUT on task group 4 start on a Monday; OUT runs long so the opening Fit (OP-10) keeps the boxes in view.
 function fixtureDocument(at: Layout): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const { project, tasks: _tasks, resources: _resources, assignments: _assignments, taskGroups: _taskGroups, ...scheduleData } =
+    template['scheduleData'] as Record<string, unknown>
+  const { statusDate: _statusDate, ...undated } = project as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
-      calendars: schedule['calendars'],
-      tasks: [task(SEL, 'Selected', '2026-04-06T08:00:00', '2026-04-10T17:00:00'),
-        task(OUT, 'Outside', '2026-04-06T08:00:00', '2026-06-26T17:00:00'),
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...(template['documentSettings'] as Record<string, unknown>),
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
+    },
+    scheduleData: {
+      ...scheduleData,
+      highestIssuedUid: 100,
+      project: undated,
+      tasks: [task(SEL, 'Selected', '2026-04-06T08:00:00', '2026-04-10T17:00:00', rowId(1)),
+        task(OUT, 'Outside', '2026-04-06T08:00:00', '2026-06-26T17:00:00', rowId(4)),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: TASK_GROUPS.map((id, order) => ({
         id,
-        parentId: null,
         name: `row ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [
-        { taskUid: SEL, taskGroupId: rowId(1) },
-        { taskUid: OUT, taskGroupId: rowId(4) },
-      ],
-      taskVisuals: [],
-      commentBoxes: [
-        {
-          id: COMMENT_ID,
-          leaderShapeKind: null,
-          text: 'a note',
-          anchorDate: '2026-05-04',
-          anchorTaskGroupId: rowId(at.commentTaskGroup),
-          bodyOffsetPx: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-          fillColor: null,
-          fillTransparencyPercent: null,
-          textColor: null,
-        },
-      ],
       highlightBoxes: [
         {
           id: HIGHLIGHT_ID,
-          start: '2026-04-20T08:00:00',
-          finish: '2026-04-24T17:00:00',
-          topTaskGroupId: rowId(at.highlightTaskGroups[0]),
-          bottomTaskGroupId: rowId(at.highlightTaskGroups[1]),
-          strokeColor: null,
-          cornerRadiusPx: null,
-          strokeWidthPx: null,
-          fillColor: null,
-          fillTransparencyPercent: null,
+          style: { fill: { color: { type: 'theme' }, opacityPercent: 50 }, stroke: { color: { type: 'theme' }, widthPx: 1 } },
+          firstDay: '2026-04-20',
+          lastDay: '2026-04-24',
+          firstTaskGroupId: rowId(at.highlightTaskGroups[0]),
+          lastTaskGroupId: rowId(at.highlightTaskGroups[1]),
         },
       ],
-      taskOrigins: [],
-      baselineTasks: [],
+      commentBoxes: [
+        {
+          id: COMMENT_ID,
+          text: 'a note',
+          style: {
+            fill: { color: { type: 'theme' }, opacityPercent: 100 },
+            stroke: { color: { type: 'theme' }, widthPx: 1 },
+            font: { color: { type: 'theme' }, sizePx: 10 },
+          },
+          leaderTarget: {
+            type: 'freePoint',
+            dateTime: '2026-05-04T00:00:00',
+            taskGroupId: rowId(at.commentTaskGroup),
+            taskGroupTopOffsetPercent: 50,
+          },
+          bodyOffsetPx: { dx: 0, dy: 0 },
+        },
+      ],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -191,7 +167,7 @@ function bench(at: Layout): Bench {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(at), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(at), SCREEN, wiring, undefined, () => undefined)
   drain()
   return {
     loop,
@@ -202,7 +178,7 @@ function bench(at: Layout): Bench {
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, at: Point, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
   kind: 'pointer',
@@ -237,7 +213,7 @@ function bodyOf(loop: FrameLoop, uid: number): Point {
   return at
 }
 
-// WHY: the place a box answers a press is the unit's own answer, so it is found by asking, not computed here.
+// Why: the place a box answers a press is the unit's own answer, so it is found by asking, not computed here.
 function pointOnBox(loop: FrameLoop, kind: 'highlightBox' | 'commentBox'): Point {
   const area = frameOf(loop).regions.taskGroupArea
   for (let y = area.y + 1; y < area.y + area.height; y += 2) {
@@ -274,7 +250,7 @@ function drag(built: Bench, from: Point, by: Point, modifiers: Partial<InputModi
   built.send(pointer('up', to, modifiers))
 }
 
-const undo = (built: Bench): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, ctrl: true } })
+const undo = (built: Bench): void => built.send({ kind: 'key', key: 'Z', modifiers: { ...NO_MODIFIERS, isCtrlPressed: true } })
 
 interface Seen {
   readonly selStart: string
@@ -290,30 +266,33 @@ interface Seen {
 const day = (value: string | null | undefined): string => (value ?? '').slice(0, 10)
 
 function seen(built: Bench): Seen {
-  const schedule = built.loop.document().schedule
-  const rowOf = (uid: number): number =>
-    TASK_GROUPS.indexOf(schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId ?? '')
+  const schedule = built.loop.document().scheduleData
+  const tasks = schedule.tasks ?? []
+  const highlightBoxes = schedule.highlightBoxes ?? []
+  const commentBoxes = schedule.commentBoxes ?? []
+  const rowOf = (uid: number): number => TASK_GROUPS.indexOf(tasks.find((one) => one.uid === uid)?.grs.taskGroupId ?? '')
   const taskOf = (uid: number): Task => {
-    const found = schedule.tasks.find((one) => one.uid === uid)
+    const found = tasks.find((one) => one.uid === uid)
     if (found === undefined) throw new Error(`no Task ${uid}`)
     return found
   }
-  const box = schedule.highlightBoxes.find((one) => one.id === HIGHLIGHT_ID)
-  const note = schedule.commentBoxes.find((one) => one.id === COMMENT_ID)
+  const box = highlightBoxes.find((one) => one.id === HIGHLIGHT_ID)
+  const note = commentBoxes.find((one) => one.id === COMMENT_ID)
+  const tip = note?.leaderTarget.type === 'freePoint' ? note.leaderTarget : null
   return {
     selStart: day(taskOf(SEL).start),
     selTaskGroup: rowOf(SEL),
     outStart: day(taskOf(OUT).start),
     outTaskGroup: rowOf(OUT),
     highlight: {
-      start: day(box?.start),
-      end: day(box?.finish),
-      top: TASK_GROUPS.indexOf(box?.topTaskGroupId ?? ''),
-      bottom: TASK_GROUPS.indexOf(box?.bottomTaskGroupId ?? ''),
+      start: day(box?.firstDay),
+      end: day(box?.lastDay),
+      top: TASK_GROUPS.indexOf(box?.firstTaskGroupId ?? ''),
+      bottom: TASK_GROUPS.indexOf(box?.lastTaskGroupId ?? ''),
     },
-    comment: { date: day(note?.anchorDate), row: TASK_GROUPS.indexOf(note?.anchorTaskGroupId ?? '') },
-    taskCount: schedule.tasks.length,
-    boxCount: schedule.highlightBoxes.length + schedule.commentBoxes.length,
+    comment: { date: day(tip?.dateTime), row: TASK_GROUPS.indexOf(tip?.taskGroupId ?? '') },
+    taskCount: tasks.length,
+    boxCount: highlightBoxes.length + commentBoxes.length,
   }
 }
 
@@ -331,12 +310,12 @@ const WHOLE = [`commentBox:${COMMENT_ID}`, `highlightBox:${HIGHLIGHT_ID}`, `task
 
 function selectAll(built: Bench): void {
   click(built, bodyOf(built.loop, SEL))
-  click(built, pointOnBox(built.loop, 'highlightBox'), { shift: true })
-  click(built, pointOnBox(built.loop, 'commentBox'), { shift: true })
+  click(built, pointOnBox(built.loop, 'highlightBox'), { isShiftPressed: true })
+  click(built, pointOnBox(built.loop, 'commentBox'), { isShiftPressed: true })
   expect(selectedOf(built), 'premise: SL-4 builds a Selection of the task and both boxes').toEqual(WHOLE)
 }
 
-// WHY: a whole week, so every moved end stays on a working day and no CR-668 question stops the release.
+// Why: a whole week, so every moved end stays on a working day and no CR-668 question stops the release.
 const WEEK = 7
 
 const SPREAD: Layout = { highlightTaskGroups: [0, 1], commentTaskGroup: 2 }
@@ -347,6 +326,7 @@ const shifted = (date: string, days: number): string => {
   return at.toISOString().slice(0, 10)
 }
 
+// Spec: T-270, FR-031, CY-4
 describe(`DFC-2030 T-270 "${T_270_WHOLE}"`, () => {
   it('a plain body drag moves the task, the highlight box and the comment box (by its anchor) by the same days and task groups', () => {
     const built = bench(SPREAD)
@@ -380,7 +360,7 @@ describe(`DFC-2030 T-270 "${T_270_WHOLE}"`, () => {
     const built = bench(SPREAD)
     const before = seen(built)
     selectAll(built)
-    drag(built, bodyOf(built.loop, SEL), travel(built.loop, WEEK, 1), { shift: true })
+    drag(built, bodyOf(built.loop, SEL), travel(built.loop, WEEK, 1), { isShiftPressed: true })
     const after = seen(built)
     expect(after.selStart).toBe(before.selStart)
     expect(after.selTaskGroup).toBe(before.selTaskGroup + 1)
@@ -408,7 +388,7 @@ describe(`DFC-2030 T-270 "${T_270_WHOLE}"`, () => {
     const built = bench(SPREAD)
     const before = seen(built)
     selectAll(built)
-    drag(built, bodyOf(built.loop, SEL), travel(built.loop, WEEK, 1), { ctrl: true, shift: true })
+    drag(built, bodyOf(built.loop, SEL), travel(built.loop, WEEK, 1), { isCtrlPressed: true, isShiftPressed: true })
     const after = seen(built)
     expect(after.taskCount, 'one copy of the task').toBe(before.taskCount + 1)
     expect(after.boxCount, 'no box is copied').toBe(before.boxCount)

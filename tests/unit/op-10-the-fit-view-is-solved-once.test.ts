@@ -1,19 +1,20 @@
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { frameLoop, type FrameEnvironment } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable } from '../contract/spec-table'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { validateDocument } from '../fixtures/grs-document'
 
 type Loose = Record<string, any>
 
-const REQUIREMENTS = readFileSync(
+const REQUIREMENTS = readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 )
-const DESIGN = readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8')
+const DESIGN = readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8')
 
 const sectionOf = (uid: string): string => {
   const start = REQUIREMENTS.indexOf(`**UID**: ${uid}`)
@@ -23,22 +24,22 @@ const sectionOf = (uid: string): string => {
 }
 
 const OP_10_IS_THE_FIT =
-  '| OP-10 | **表示位置が `null`、または指すタスクグループが存在しないとき**<br>⭐ 表示位置は `scrollDate`（`S-77`）と `scrollTaskGroupId`（`S-78`）の組であり、どちらか一方でも `null` なら、表示位置が `null` であるとすること（MUST） —— 片方だけでは場所を指せない（日だけでは上端のタスクグループが、タスクグループだけでは左端の日が決まらない） | `FR-055` の全体表示が選ぶ倍率と表示位置にすること（MUST）。'
+  '| OP-10 | **表示位置の `type`（`_assets/tbl-settings.md` の 表 T-203 の `S-631`）が `\'automatic\'`、または指すタスクグループが存在しないとき**<br>⭐ 表示位置は `leftEdgeDay`（`S-77`）と `topEdgeTaskGroupId`（`S-78`）の組である。<br>`type` が `\'fixed\'` のとき、`GRS` は、表示位置に `leftEdgeDay` と `topEdgeTaskGroupId` の両方を持たせること。<br>`type` が `\'automatic\'` のとき、`GRS` は、表示位置に `leftEdgeDay` も `topEdgeTaskGroupId` も持たせないこと —— 片方だけでは場所を指せない（日だけでは上端のタスクグループが、タスクグループだけでは左端の日が決まらない） | 表示位置の `type` が `\'automatic\'` のとき、または指すタスクグループが存在しないとき、`GRS` は、`FR-055` の全体表示が選ぶ倍率と表示位置にすること。'
 const OP_10_NOT_EVERY_FRAME =
-  '⛔ **本行を毎フレームやり直してはならない（MUST NOT）** —— **本行は結果を定めるものであって、頻度を定めるものではない。'
+  '`GRS` は、本行を毎フレームやり直さないこと —— 本行は結果を定めるものであって、頻度を定めるものではない。'
 const OP_10_A_PERSON_CHOOSES =
-  '⛔ **人が倍率か表示位置を選んだときは、それを表示位置とすること（MUST）**—— 選んだ時点で「人がまだ場所を決めていない」ではなくなるので、本行の条件は成り立たなくなり、全体表示はやり直されない。'
+  '人が倍率か表示位置を選んだとき、`GRS` は、それを表示位置とすること —— 選んだ時点で「人がまだ場所を決めていない」ではなくなるので、本行の条件は成り立たなくなり、全体表示はやり直されない。'
 const OP_10_MEASURED =
   '⚠️ 実測（出荷ビルドで `IC-12` / `IC-13` / `IC-15` / `IC-10` を押した）: 毎フレームやり直すと、人が書いた倍率が次のフレームで上書きされ、4 つとも絵を 1 度も動かさない。'
-const OP_10_ANOTHER_DOCUMENT = '⚠️ **別の文書を開いた時点でこの除外は解けること（MUST）**'
+const OP_10_ANOTHER_DOCUMENT = '別の文書を開いたとき、`GRS` は、この除外を解くこと'
 const OP_10_NOT_UNDO_REDO_MERGE =
-  '⭐ **取り消し・やり直し・合流では解けない** —— 表 T-230 の 履歴 の欄が「別の文書になったか」を既に答えており、`FR-065` の判定と同じ列を使う'
+  '「元に戻す」・やり直し・合流が行われたとき、`GRS` は、`BT-4` の除外を保つこと —— 表 T-230 の 履歴 の欄が「別の文書になったか」を既に答えており、`FR-065` の判定と同じ列を使う'
 const FR_080_SAME_AS_THE_SCREEN =
-  '表示の切り替え・表示の倍率（`FR-039` の `S-234`）・ズームの段階・LOD による増減の結果を、書き出しでも同じにすること。'
+  '表示の切り替え・表示の倍率（`FR-039` の `S-234`）・ズームの段階・詳細度による増減の結果を、エクスポートでも同じにすること。'
 const FR_091_CLOSES_THE_PANEL =
-  '⭐ 作った直後の名称を `Enter` で確定したときは、同じ 1 回の押下でプロパティパネルを閉じ、その選択を解除すること（MUST）'
+  '作った直後の名称を `Enter` で確定したとき、`GRS` は、同じ 1 回の押下でプロパティパネルを閉じること。'
 const FR_052_JUDGES_ON_THE_TASK_GROUP_AREA =
-  '判定は `Task Group Area` の幅が 0 より大きいことをもって行うこと（MUST）'
+  '`GRS` は、幅の判定を、`Task Group Lanes` の幅が 0 より大きいことをもって行うこと。'
 const BO_3_READS_THE_ZOOM_AND_THE_VIEW_PLACE = '| BO-3 | 3 | 見せ方の群から倍率と表示位置を読む。'
 
 const NOTHING_OF_THE_VIEW_PLACE = [
@@ -51,8 +52,7 @@ const NOTHING_OF_THE_VIEW_PLACE = [
   'FR-055',
 ] as const
 
-// see CR-690, T-368, T-369
-// WHY: the settings face's two tables name the fields the face lists (FR-055's span, the display
+// Why: the settings face's two tables name the fields the face lists (FR-055's span, the display
 // scale of FR-039), not the view place or the zoom; cut them, and the display scale's own name.
 const SETTINGS_FACE_TABLES = ['**表 T-368', '**表 T-369'] as const
 const DISPLAY_SCALE_NAME = '表示の倍率'
@@ -80,7 +80,7 @@ const numberIn = (cell: string): number => {
   if (!Number.isFinite(value)) throw new Error(`no number in ${JSON.stringify(cell)}`)
   return value
 }
-// see S-53
+// Spec: S-53
 const ZOOM_STEP = numberIn(rowOf('T-201', 'S-53').by['既定値'] ?? '')
 
 const FIT = 'IC-10'
@@ -90,14 +90,14 @@ const WIDEN_THE_VERTICAL_AXIS = 'IC-15'
 
 const RECTANGLE = ((): string => {
   const found = specTable('T-109').rows.filter(
-    (one) => bare(one.by['構え'] ?? '') === 'AR-2' && bare(one.by['何の入口か'] ?? '') === 'SH-1',
+    (one) => bare(one.by['構えている図形'] ?? '') === 'AR-2' && bare(one.by['何の入口か'] ?? '') === 'SH-1',
   )
   if (found.length !== 1) throw new Error(`table T-109 arms SH-1 from ${found.length} entrances`)
   return (found[0] as unknown as Loose).id as string
 })()
 
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
@@ -110,7 +110,7 @@ const SCREEN: FrameEnvironment = {
   scrollbarThickness: 8,
 }
 
-// WHY: CR-787 -- drawing a task shows that Task, and a Task opens the panel at S-602 (FR-052).
+// Why: drawing a task shows that Task, and a Task opens the panel at S-602 (FR-052).
 const PANEL_WIDTH_WHEN_OPENED = numberIn(rowOf('T-206', 'S-602').by[DEFAULT_COLUMN] ?? '')
 
 const NARROWER: FrameEnvironment = { ...SCREEN, width: SCREEN.width - PANEL_WIDTH_WHEN_OPENED }
@@ -132,37 +132,28 @@ const LAST_DAY_OF_A_LONGER_DOCUMENT = '2027-09-30T17:00:00'
 function documentWithNoViewPlace(lastFinish: string | null = null): Loose {
   const task = (uid: number, start: string, finish: string): Loose => ({
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name: `Task${uid}`,
     start,
     finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
+    grs: { style: blankTaskStyle(false), taskGroupId: (GROUPS[uid - 1] as { readonly id: string }).id },
   })
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project) as Loose
   return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(TEMPLATE.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
+    documentSettings: {
+      ...structuredClone(TEMPLATE.documentSettings),
+      scrollPosition: { type: 'automatic' },
+    },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
       tasks: SPANS.map((span, index) =>
         task(
           index + 1,
@@ -170,35 +161,13 @@ function documentWithNoViewPlace(lastFinish: string | null = null): Loose {
           index === SPANS.length - 1 && lastFinish !== null ? lastFinish : (span[1] as string),
         ),
       ),
-      resources: [],
-      assignments: [],
       taskGroups: GROUPS.map((one, index) => ({
         id: one.id,
-        parentId: one.parentId,
+        ...(one.parentId === null ? {} : { parentTaskGroupId: one.parentId }),
         name: `G${index + 1}`,
-        derivedFromTaskUid: null,
-        order: index,
-        treeState: 'auto', editPermission: null,
-        color: null,
-        minHeightPx: null,
+        siblingIndex: index,
       })),
-      taskGroupMembers: GROUPS.map((one, index) => ({
-        taskUid: index + 1,
-        taskGroupId: one.id,
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(TEMPLATE.documentSettings),
-      scrollDate: null,
-      scrollTaskGroupId: null,
-    },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
   }
 }
 
@@ -228,9 +197,9 @@ function pump(): Pump {
   }
 }
 
-const SVG: Loose = { showSvg: () => undefined }
+const SVG: Loose = { showBeneathPicture: () => undefined }
 
-const NO_MODIFIERS = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const pointer = (phase: string, x: number, y: number): Loose => ({
   kind: 'pointer',
   phase,
@@ -255,12 +224,12 @@ interface Picture {
 }
 
 interface ViewPlace {
-  readonly zoomX: number
-  readonly zoomY: number
-  readonly scrollDate: string | null
-  readonly scrollTaskGroupId: string | null
-  readonly scrollDateFraction: number
-  readonly scrollTaskGroupFraction: number
+  readonly dayWidthPx: number
+  readonly verticalZoomRatio: number
+  readonly leftEdgeDay: string | null
+  readonly topEdgeTaskGroupId: string | null
+  readonly leftEdgeDayOffsetPercent: number
+  readonly topEdgeTaskGroupOffsetPercent: number
 }
 
 interface Bench {
@@ -282,12 +251,12 @@ const dayTextOf = (day: Loose | null): string =>
   day === null ? 'no day' : `${String(day.year)}-${String(day.month)}-${String(day.day)}`
 
 const viewPlaceOf = (settings: Loose): ViewPlace => ({
-  zoomX: settings.zoomX as number,
-  zoomY: settings.zoomY as number,
-  scrollDate: (settings.scrollDate ?? null) as string | null,
-  scrollTaskGroupId: (settings.scrollTaskGroupId ?? null) as string | null,
-  scrollDateFraction: settings.scrollDateFraction as number,
-  scrollTaskGroupFraction: settings.scrollTaskGroupFraction as number,
+  dayWidthPx: settings.dayWidthPx as number,
+  verticalZoomRatio: settings.verticalZoom?.ratio as number,
+  leftEdgeDay: (settings.scrollPosition?.leftEdgeDay ?? null) as string | null,
+  topEdgeTaskGroupId: (settings.scrollPosition?.topEdgeTaskGroupId ?? null) as string | null,
+  leftEdgeDayOffsetPercent: settings.scrollPosition?.leftEdgeDayOffsetPercent as number,
+  topEdgeTaskGroupOffsetPercent: settings.scrollPosition?.topEdgeTaskGroupOffsetPercent as number,
 })
 
 function bench(document: Loose, env: FrameEnvironment = SCREEN, pen: Pump = pump()): Bench {
@@ -343,7 +312,7 @@ function bench(document: Loose, env: FrameEnvironment = SCREEN, pen: Pump = pump
       return viewPlaceOf(scene.settings as Loose)
     },
     panelIsShown: () => ((views[views.length - 1] as Loose)?.propertiesPanel ?? null) !== null,
-    taskCount: () => ((loop.document() as Loose).schedule as Loose).tasks.length as number,
+    taskCount: () => ((loop.document() as Loose).scheduleData as Loose).tasks.length as number,
     press: (entrance) => press(entrance, 300, 20),
     drawATask: () => {
       press(RECTANGLE, 700, 20)
@@ -351,8 +320,8 @@ function bench(document: Loose, env: FrameEnvironment = SCREEN, pen: Pump = pump
       send(pointer('move', 640, 300))
       send(pointer('up', 640, 300))
     },
-    undo: () => send(key('Z', { ctrl: true })),
-    redo: () => send(key('Y', { ctrl: true })),
+    undo: () => send(key('Z', { isCtrlPressed: true })),
+    redo: () => send(key('Y', { isCtrlPressed: true })),
     oneMoreFrame: () => send(pointer('move', 700, 400)),
     resizeTo: (next) => {
       loop.resize(next)
@@ -398,7 +367,7 @@ describe('表 T-024a の OP-10 -- 本ファイルを動かす条文', () => {
     expect(DESIGN).toContain(BO_3_READS_THE_ZOOM_AND_THE_VIEW_PLACE)
   })
 
-  it('FR-091 はパネルを開かせ、FR-052 は Task Group Area の幅で判定する -- どちらも表示位置と倍率について何も言わない', () => {
+  it('FR-091 はパネルを開かせ、FR-052 は Task Group Lanes の幅で判定する -- どちらも表示位置と倍率について何も言わない', () => {
     expect(REQUIREMENTS).toContain(FR_091_CLOSES_THE_PANEL)
     expect(REQUIREMENTS).toContain(FR_052_JUDGES_ON_THE_TASK_GROUP_AREA)
     for (const uid of ['FR-091', 'FR-072', 'FR-052']) {
@@ -408,12 +377,12 @@ describe('表 T-024a の OP-10 -- 本ファイルを動かす条文', () => {
     }
   })
 
-  it('FR-080 は、書き出す絵を画面と同じ倍率で描くと定めている', () => {
+  it('FR-080 は、エクスポートする絵を画面と同じ倍率で描くと定めている', () => {
     expect(REQUIREMENTS).toContain(FR_080_SAME_AS_THE_SCREEN)
   })
 
   it('パネルの幅は画面の値であり、タスクを出したときの既定の幅を 表 T-206 の S-602 が持つ（FR-052）', () => {
-    expect(REQUIREMENTS).toContain('⭐ プロパティパネルの幅は画面の値とし、出している中身の種の既定の幅から始めること（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、プロパティパネルの幅を、出している中身の種の既定の幅から始めること')
     expect(String(rowOf('T-206', 'S-602').by['値'] ?? '')).toContain(
       'タスク（マイルストーンを含む）を出したプロパティパネルの既定の幅',
     )
@@ -423,13 +392,12 @@ describe('表 T-024a の OP-10 -- 本ファイルを動かす条文', () => {
   it('本ファイルが読ませる文書は docs/spec のスキーマで妥当であり、表示位置を持たない', () => {
     const document = documentWithNoViewPlace()
     expect(validateDocument(document as never).errors).toEqual([])
-    expect((document.documentSettings as Loose).scrollDate).toBeNull()
-    expect((document.documentSettings as Loose).scrollTaskGroupId).toBeNull()
+    expect((document.documentSettings as Loose).scrollPosition).toEqual({ type: 'automatic' })
   })
 })
 
 describe('OP-10 の答えは 1 度だけ求める -- 求め直す出来事が来るまで', () => {
-  it('前提: 同じ文書でも Task Group Area が狭ければ全体表示は別の答えを出す', () => {
+  it('前提: 同じ文書でも Task Group Lanes が狭ければ全体表示は別の答えを出す', () => {
     const pen = pump()
     const wide = bench(documentWithNoViewPlace(), SCREEN, pen)
     const narrow = bench(documentWithNoViewPlace(), NARROWER, pen)
@@ -439,7 +407,7 @@ describe('OP-10 の答えは 1 度だけ求める -- 求め直す出来事が来
     expect(narrow.picture().pxPerDay).not.toBe(wide.picture().pxPerDay)
   })
 
-  it('タスクを描いてパネルが開き Task Group Area が狭まっても、描く日の幅も最初の日も動かない', () => {
+  it('タスクを描いてパネルが開き Task Group Lanes が狭まっても、描く日の幅も最初の日も動かない', () => {
     const pen = pump()
     const built = bench(documentWithNoViewPlace(), SCREEN, pen)
     const before = built.picture()
@@ -471,10 +439,10 @@ describe('OP-10 の答えは 1 度だけ求める -- 求め直す出来事が来
 
   it('答えを持つあいだ、文書の表示位置は `null` のままである', () => {
     const built = bench(documentWithNoViewPlace())
-    expect(built.storedViewPlace().scrollDate).toBeNull()
+    expect(built.storedViewPlace().leftEdgeDay).toBeNull()
     built.drawATask()
-    expect(built.storedViewPlace().scrollDate).toBeNull()
-    expect(built.storedViewPlace().scrollTaskGroupId).toBeNull()
+    expect(built.storedViewPlace().leftEdgeDay).toBeNull()
+    expect(built.storedViewPlace().topEdgeTaskGroupId).toBeNull()
   })
 })
 
@@ -518,7 +486,7 @@ describe('OP-10 の答えを取り直す出来事', () => {
       built.press(entrance)
       const chosen = built.picture()
       expect(chosen.pxPerDay, `${entrance} を押しても絵が動かない`).not.toBe(before.pxPerDay)
-      expect(built.storedViewPlace().scrollDate).not.toBeNull()
+      expect(built.storedViewPlace().leftEdgeDay).not.toBeNull()
       built.oneMoreFrame()
       expect(built.picture().pxPerDay, `${entrance} の次のフレームが上書きした`).toBe(
         chosen.pxPerDay,
@@ -527,35 +495,35 @@ describe('OP-10 の答えを取り直す出来事', () => {
     }
   })
 
-  // WHY: the fit may land inside the shrinking end (ZE-1), where ZE-6 writes more than one S-53
+  // Why: the fit may land inside the shrinking end (ZE-1), where ZE-6 writes more than one S-53
   // step; OP-10 and FR-055 fix the zoom stepped from, so one step is the floor of what is written.
   it('人が縦軸の倍率を選んだとき -- 全体表示の倍率から S-53 で刻んだ値が文書へ着き、次のフレームがそれを上書きしない', () => {
     const built = bench(documentWithNoViewPlace())
-    const fitted = built.exportedViewPlace().zoomY
+    const fitted = built.exportedViewPlace().verticalZoomRatio
     built.press(WIDEN_THE_VERTICAL_AXIS)
     const chosen = built.storedViewPlace()
-    expect(chosen.zoomY, 'FR-055 / OP-10 / ZE-6: the step is taken from the zoom the fit chose').toBeGreaterThanOrEqual(
+    expect(chosen.verticalZoomRatio, 'FR-055 / OP-10 / ZE-6: the step is taken from the zoom the fit chose').toBeGreaterThanOrEqual(
       fitted * ZOOM_STEP * (1 - Number.EPSILON),
     )
-    expect(chosen.scrollDate, 'OP-10: the choice becomes the place').not.toBeNull()
+    expect(chosen.leftEdgeDay, 'OP-10: the choice becomes the place').not.toBeNull()
     built.oneMoreFrame()
-    expect(built.storedViewPlace().zoomY).toBe(chosen.zoomY)
+    expect(built.storedViewPlace().verticalZoomRatio).toBe(chosen.verticalZoomRatio)
   })
 
   it('人が全体表示を押したとき -- 選ばれた表示位置が文書へ着き、次のフレームが消さない', () => {
     const built = bench(documentWithNoViewPlace())
-    expect(built.storedViewPlace().scrollDate).toBeNull()
+    expect(built.storedViewPlace().leftEdgeDay).toBeNull()
     built.press(FIT)
     const chosen = built.storedViewPlace()
-    expect(chosen.scrollDate).not.toBeNull()
-    expect(chosen.scrollTaskGroupId).not.toBeNull()
+    expect(chosen.leftEdgeDay).not.toBeNull()
+    expect(chosen.topEdgeTaskGroupId).not.toBeNull()
     built.oneMoreFrame()
     expect(built.storedViewPlace()).toEqual(chosen)
   })
 })
 
-describe('FR-080 -- 書き出す絵は、画面が立っている答えで描く', () => {
-  it('パネルが開いて Task Group Area が狭まっても、書き出す絵の倍率と表示位置は画面の答えのままである', () => {
+describe('FR-080 -- エクスポートする絵は、画面が立っている答えで描く', () => {
+  it('パネルが開いて Task Group Lanes が狭まっても、エクスポートする絵の倍率と表示位置は画面の答えのままである', () => {
     const pen = pump()
     const built = bench(documentWithNoViewPlace(), SCREEN, pen)
     const onTheScreen = built.picture()
@@ -570,13 +538,13 @@ describe('FR-080 -- 書き出す絵は、画面が立っている答えで描く
     expect(built.picture().pxPerDay).not.toBe(narrowAnswer.pxPerDay)
   })
 
-  it('書き出す絵は OP-10 の答えの 6 つの値を持つ -- 文書が持つ `null` ではない', () => {
+  it('エクスポートする絵は OP-10 の答えの 6 つの値を持つ -- 文書が持つ `null` ではない', () => {
     const built = bench(documentWithNoViewPlace())
     const exported = built.exportedViewPlace()
-    expect(exported.scrollDate).not.toBeNull()
-    expect(exported.scrollTaskGroupId).not.toBeNull()
-    expect(exported.zoomX).not.toBe(built.storedViewPlace().zoomX)
-    expect(Number.isFinite(exported.scrollDateFraction)).toBe(true)
-    expect(Number.isFinite(exported.scrollTaskGroupFraction)).toBe(true)
+    expect(exported.leftEdgeDay).not.toBeNull()
+    expect(exported.topEdgeTaskGroupId).not.toBeNull()
+    expect(exported.dayWidthPx).not.toBe(built.storedViewPlace().dayWidthPx)
+    expect(Number.isFinite(exported.leftEdgeDayOffsetPercent)).toBe(true)
+    expect(Number.isFinite(exported.topEdgeTaskGroupOffsetPercent)).toBe(true)
   })
 })

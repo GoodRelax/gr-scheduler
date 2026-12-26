@@ -91,11 +91,12 @@ const onlyIn = (picture: string, other: string): readonly Element[] => {
   return shapesOf(picture).filter((one) => !there.includes(settledText(one)))
 }
 
+// Spec: ZO-2, T-020, ZO-1
 describe(`${says('ZO-2')} (PND-209)`, () => {
   it('T-020 ZO-2: the dummy of a Task with no actual is inside the ZO-2 group, not ZO-1', () => {
     const scene = sceneOf({
       tasks: [taskOf({ uid: 1, name: 'Solo', start: day(2), finish: day(6) })],
-      shapeKind: 'rectangle',
+      taskShape: 'rectangle',
     })
     const dummies = scene.taskOf(1).dummies
     expect(
@@ -132,25 +133,30 @@ describe(`${says('ZO-2')} (PND-209)`, () => {
 
 const HIGHLIGHT_BOX = {
   id: 'h1',
-  start: '2026-03-05',
-  finish: '2026-03-20',
-  topTaskGroupId: 'g1',
-  bottomTaskGroupId: 'g1',
-  strokeColor: null,
-  cornerRadiusPx: null,
-  // WHY: unfilled, as CM-52 places a box (S-370); a null fill paints the theme in ZO-14 (CR-606, FR-019).
-  fillColor: 'transparent',
+  firstDay: '2026-03-05',
+  lastDay: '2026-03-20',
+  firstTaskGroupId: 'g1',
+  lastTaskGroupId: 'g1',
+  style: {
+    // Why: unfilled, as CM-52 places a box (S-370); a theme fill paints the theme in ZO-14 (CR-606, FR-019).
+    fill: { color: { type: 'theme' }, opacityPercent: 0 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+  },
 }
 
 const COMMENT_BOX = {
   id: 'c1',
-  leaderShapeKind: 'calloutBox',
   text: 'a note',
-  anchorDate: '2026-03-10',
-  anchorTaskGroupId: 'g1',
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: '2026-03-10', taskGroupId: 'g1', taskGroupTopOffsetPercent: 50 },
   bodyOffsetPx: { dx: 40, dy: -30 },
 }
 
+// Spec: ZO-8, ZO-9, T-020
 describe(`${says('ZO-8')} / ${says('ZO-9')} (PND-238)`, () => {
   const anchorTask = () => taskOf({ uid: 1, name: 'Anchor', start: day(2), finish: day(24) })
 
@@ -193,6 +199,7 @@ describe(`${says('ZO-8')} / ${says('ZO-9')} (PND-238)`, () => {
   })
 })
 
+// Spec: ZO-8, T-029, CU-2, T-020, ZO-3, ZO-5
 describe(`${says('ZO-8')} (PND-312, table T-029 CU-2)`, () => {
   it('T-020 ZO-8: the dual cursor pair is inside ZO-8, below ZO-3 and ZO-5', () => {
     const inProgress = () =>
@@ -227,8 +234,9 @@ describe(`${says('ZO-8')} (PND-312, table T-029 CU-2)`, () => {
   })
 })
 
+// Spec: ZO-6, T-023c, SL-3, T-065, IF-1, T-020
 describe(`${says('ZO-6')} (PND-363, table T-023c SL-3)`, () => {
-  // WHY: table T-065 IF-1 moved ZO-6 to the marquee overlay, laid in front of the picture beneath (CR-736).
+  // Why: table T-065 IF-1 moved ZO-6 to the marquee overlay, laid in front of the picture beneath (CR-736).
   it('T-020 ZO-6: the held range-selection rectangle is inside ZO-6, in the overlay after the picture beneath', () => {
     const scene = sceneOf({
       tasks: [taskOf({ uid: 1, name: 'Anchor', start: day(2), finish: day(24) })],

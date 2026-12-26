@@ -1,17 +1,17 @@
 {
- "$schema": "./agent-api-members.schema.json",
+ "$schema": "../../development-rules/manuscript-schemas/agent-api-members.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "The members of the Agent API and how each is called (CR-765, JDG-2160): table T-107 (the 27 members: group, confirmed name, kind and purity, arguments, return value, what it carries, source) and table T-400 (the value types the arguments and return values name that table T-064 has no row for).",
   "Generated FROM this file: _assets/tbl-agent-api-members.md (agent_api_members_json_to_md.py); the generated regions of src/adapter/agent-api-endpoint/agent-api-members.ts (AgentApi, the value types, AGENT_API_VERSION), src/adapter/agent-api-endpoint/relayed-call.ts (RelayedParams, MEMBER_PARAMETERS) and src/framework/mcp-relay-server/mcp-relay-server.ts (the MCP-only key of AM-17) (tools/generate_agent_api.py); and src/adapter/mcp-tool-translator/mcp-tool-descriptions.json, the MCP tool names, descriptions and input shapes (tools/generate_mcp_tool_descriptions.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
-  "Validated by _source/agent-api-members.schema.json. agent_api_members_json_to_md.py also refuses a row id or a name written twice, a type naming an identifier that is neither a row of the value table, a name of `externalTypes` nor a built-in, a line that is empty or holds a line-break tag, and a parenthesis or bold run that does not close on its line.",
+  "Validated by docs/development-rules/manuscript-schemas/agent-api-members.schema.json. agent_api_members_json_to_md.py also refuses a row id or a name written twice, a type naming an identifier that is neither a row of the value table, a name of `externalTypes` nor a built-in, a line that is empty or holds a line-break tag, and a parenthesis or bold run that does not close on its line.",
   "TYPES ARE TYPESCRIPT. `type` and `returns` are written as the code spells them; the printed tables show a union `A | B` as its alternatives joined by a word (a table cell cannot hold a bar), and the MCP input shape is derived from the type by the rule of design-mcp-relay.md section 3.1 (string, number, a list of numbers or null, an object).",
   "Rows are in the order the tables print them and the code declares them, which is not the numeric order. ONE STRING IS ONE PRINTED LINE.",
   "The rules about the Agent API are NOT here -- table T-035 (AG-n) and the requirements the `source` cells name hold them."
  ],
- "version": "2026-10-19T01:15:00Z",
- "kinds": {
+ "version": "1.1.0",
+ "memberTypes": {
   "property": {
    "ja": "プロパティ"
   },
@@ -31,16 +31,19 @@
   },
   "text": {
    "en": [
+    "Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GRS Relay, and isPageConnected, which says whether a GRS page holds a connection to GRS Relay now.",
     "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
-    "Start with agentApiVersion. If a tool answers with the reason pageNotConnected, ask the person to open the address it gives (all of it, the part after # included), open a document there, and press the Agent API button in the page header. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. That address changes each time the relay starts.",
-    "Before you write, read the notes (readSchema with which 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
-    "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with full true; they are large, so read them only when the parts are not enough.",
-    "Read in small pieces: readSearchRows returns one page of the Search Panel as the person sees it (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnostics Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
-    "readDelayDiagnostics only computes: it changes nothing on the screen. To run the Delay Diagnostics on the screen as the person does, call runDelayDiagnostics; to apply its fix proposals as the screen's Fix does, call issueDelayFixes. Say which you did: reading the values is not running them on the screen.",
-    "A refusal is a value, not an error: it names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
+    "Then read pageAgentApiVersion. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 1 minute after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
+    "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
+    "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.",
+    "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees the Search Window (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
+    "readDelayDiagnosis only computes: readDelayDiagnosis changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply the fix proposals of the diagnosis as the screen's Fix does, call applyFixProposals. Say which you did: readDelayDiagnosis reads the values and does not run the Delay Diagnosis on the screen.",
+    "A refusal is a value, not an error: the refusal names the reason and carries the current stamp, never the document. Read again what you need, then retry.",
     "While the person is dragging, typing in place or answering a question, writes are refused; try again shortly.",
-    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing overwrite true, unless they told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks it in their own file window.",
-    "The descriptions here use no row ids of the GRS specification; the specification itself is at https://goodrelax.github.io/gr-scheduler/spec-html/"
+    "Before you move a task that has an actual start (actualStart) or an actual finish (actualFinish), ask the person how to move the plan and how to move the actual, unless the person already said so in this conversation. For the plan, offer the start only, the finish only, both, or neither; for the actual, offer the start only, the finish only (actualFinish on a Finished task, stop on a task in progress or suspended), both, or neither. Ask once for all the tasks with an actual date in one request. Move the plan with editTask and the actual with setTaskProgressStatus, keeping the progress status, in one applyCommands batch; setTaskProgressStatus needs every actual date the progress status holds (actualStart, stop or actualFinish, and resume), the unchanged dates included. shiftScheduleByMinutes and shiftScheduleToStartDay move the actual dates and the status date together with the plan, so a shift of the whole schedule needs no question.",
+    "To save, pass fileName to an export tool: the relay writes into the save folder the person chose in the relay's settings. If the file exists you may be refused with fileExists: ask the person before passing canOverwrite true, unless the person told you not to ask in this conversation. A request to save again under the same name is not permission to replace the file: ask once even then. The old file is kept as .bak. To open a file, call requestOpenFile: the person picks the file in the person's own file window.",
+    "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
+    "The descriptions here use no row ids of the GRS specification; the GRS specification is at https://goodrelax.github.io/gr-scheduler/spec-html/"
    ]
   }
  },
@@ -54,18 +57,20 @@
   },
   "text": {
    "en": [
-    "GRS JSON notes: the points that are easy to get wrong. The schema descriptions say the same at more length; when they differ, the schema wins.",
-    "Times. Every date-time is a wall clock in project.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, with no Z and no offset; GRS never converts one.",
-    "A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too, for example the start of the working day for a start and its end for a finish.",
-    "project.statusDate is an instant like the other date-times: when the document shows time of day the status line and the progress line stand at its time of day, otherwise at its day.",
-    "Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when it is null.",
-    "Dependencies. A dependency sits in the dependencies list of the later task and names the earlier task by predecessorUid.",
-    "linkType is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
+    "GRS JSON notes: the points that are easy to get wrong. The schema descriptions say the same at more length; when the notes and the schema descriptions differ, the schema wins.",
+    "Times. Every date-time is a wall clock in scheduleData.scheduleDataTimeZone (for example UTC+09:00), written YYYY-MM-DDTHH:MM:SS to the minute, with no Z and no offset; GRS never converts one.",
+    "A date alone (YYYY-MM-DD) is not a date-time: always write the time of day too. For example, with the default working hours (08:00 to 17:00), a task that starts on 2026-12-07 has the start 2026-12-07T08:00:00, and a task that finishes on 2026-12-11 has the finish 2026-12-11T17:00:00.",
+    "project.statusDate is a date-time like the other date-times. When the document shows the time of day, GRS draws the status line and the progress line at the time the status date holds; when the document shows days only, GRS draws both lines at the day the status date holds.",
+    "Lengths. Durations and lags count working minutes of the document calendar; one working day is project.minutesPerDay minutes, 480 when project.minutesPerDay is absent.",
+    "Dependencies. A dependency sits in the predecessorLinks list of the later task and names the earlier task by predecessorUid.",
+    "PredecessorLink.type is a number: 0 finish-to-finish, 1 finish-to-start, 2 start-to-finish, 3 start-to-start.",
     "linkLag is in tenths of a minute whatever lagFormat says: one working day of lag is project.minutesPerDay x 10.",
     "Progress. percentComplete follows from the dates: to record progress write actualStart and actualFinish, or stop while the task is unfinished.",
-    "New uids. Tasks, resources, assignments and calendars share one counter: a new uid is project.uidHighWaterMark plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name it.",
-    "Milestones. Task.milestone is the fact; TaskVisual.shapeKind only draws it and must agree with it.",
-    "Comment boxes. CommentBox.fontSizePx is the text size of one comment box, 8 to 24 px; null draws 10 px. Change it with setCommentBoxFontSizePx.",
+    "New uids. Tasks, resources, assignments and calendars share one counter: a new uid is scheduleData.highestIssuedUid plus 1, and uids are never reused. In one applyCommands batch each create takes the next number, so a later command of the same batch can name the new uid.",
+    "Milestones. Task.milestone is the fact; the task style draws the milestone: a milestone has milestoneShape, any other task has taskShape.",
+    "Absent values. A value that is not there is a property left out, never null; to remove an optional property, name the property in the clear list of an edit command.",
+    "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
+    "Comment boxes. The text size of one comment box is the comment box's style.font.sizePx, 8 to 24 px. Change the text size with editCommentBox and set /style/font/sizePx.",
     "Writing. Send applyCommands with the stamp you last read as expectedStamp; the whole batch is applied or refused as one, and a refusal is a value that names the reason."
    ]
   }
@@ -81,9 +86,9 @@
   "pageNotConnected": {
    "en": [
     "No GRS page is connected to the relay.",
-    "If the page was connected a moment ago, it is reconnecting by itself (it tries for about 15 s while the relay keeps running): call readStamp again after that, and ask the person only if it still answers pageNotConnected.",
+    "If the page was connected a moment ago, the page reconnects automatically and retries for up to 1 minute while the relay keeps running: call readStamp again after 15 s, and ask the person only if readStamp still answers pageNotConnected after 1 minute.",
     "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
-    "Then they open the document in that page (a document open in another tab or window does not count) and press the Agent API button in the page header."
+    "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
    ]
   },
   "relayTimedOut": {
@@ -91,10 +96,33 @@
     "{member} did not answer within {seconds} s.",
     "Ask the person whether a question or a window is open on the GRS page."
    ]
+  },
+  "browserNotOpened": {
+   "en": [
+    "GRS Relay could not open {pageUrl} in the default browser of the person's computer.",
+    "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
+    "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
+   ]
+  }
+ },
+ "relayNoteTexts": {
+  "lead": {
+   "ja": [
+    "取次が道具の答えに 1 度だけ添える注の文である（表 T-035 の `AG-12` の ②、`_assets/design-mcp-relay.md` の 3.1、CR-916）。",
+    "読むのは AI なので英語で書き、1 つの文字列を 1 文として空白で繋ぐ。",
+    "波括弧の名（`{time}`・`{address}`）は、取次がその時の値で埋める —— `{address}` は鍵を除いたアドレスである。",
+    "文は持ち主が BGQA84 の問 1 で選んだ a のままである。"
+   ]
+  },
+  "pageReconnected": {
+   "en": [
+    "The GRS page reconnected to GRS Relay at {time}.",
+    "Tell the person: \"GRS reconnected to {address}.\""
+   ]
   }
  },
  "externalTypes": {
-  "Document": {
+  "ScheduleDocument": {
    "ja": "表 T-064 の `PI-34`"
   },
   "DocumentStamp": {
@@ -109,29 +137,17 @@
   "DocumentCommand": {
    "ja": "表 T-064 の `PI-8`、表 T-108"
   },
-  "Refusal": {
-   "ja": "表 T-064 の `PI-9`"
-  },
   "DelayDiagnosticsReport": {
    "ja": "表 T-064 の `PI-1`、表 T-317"
   },
-  "DelayFixRow": {
+  "FixProposalRow": {
    "ja": "表 T-064 の `PI-1`"
   },
-  "DelayFixLogRow": {
+  "FixLogRow": {
    "ja": "表 T-064 の `PI-1`"
   },
-  "InvariantRow": {
-   "ja": "表 T-064 の `PI-9`"
-  },
-  "CodecRefusalReason": {
-   "ja": "表 T-233"
-  },
-  "VisibilityTable": {
-   "ja": "`FR-151` の 表 T-353"
-  },
-  "WatcherMark": {
-   "ja": "表 T-035 の `AG-6`"
+  "TableWindowName": {
+   "ja": "表 T-064 の `PI-9`、`FR-151` の 表 T-353"
   }
  },
  "members": {
@@ -155,10 +171,10 @@
   },
   "before": {
    "ja": [
-    "**`Agent API` は 1 つの面に 27 のメンバをフラットに並べる。**",
+    "**`Agent API` は 1 つの面に 30 のメンバをフラットに並べる。**",
     "用途別に分けない理由は Chapter 5.2 が持つ（`R2.5`）。",
     "いまの版は `{version}` である（`AM-1` が返す値）。",
-    "版は、文書の形式の版（`FR-073`）と同じ書式の日時である —— 呼び方が変われば、版はそれまでのどの版よりも新しい時刻になる（表 T-035 の `AG-1`）。",
+    "版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。",
     "版の決め方と上げ方は `docs/development-rules/10-versions.md` の表が持つ。",
     "⭐ **呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない。",
     "境界値は Chapter 6.1 が持つ。"
@@ -170,19 +186,19 @@
     "group": {
      "ja": "版"
     },
-    "name": "agentApiVersion",
-    "kind": "property",
-    "purity": "semi-pure-a",
+    "name": "pageAgentApiVersion",
+    "memberType": "property",
+    "purity": "semi-pure-immutable",
     "arguments": [],
     "returns": "string",
     "carries": {
      "ja": [
-      "`Agent API` の版 —— `schemaVersion` と同じ書式の日時の文字列（`YYYY-MM-DDTHH:MM:SSZ`）。",
-      "呼ぶ側が最初に読む"
+      "このページの `Agent API` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `1.0.0`）。",
+      "呼ぶ側が `readPageUrl`（`AM-36`）の次に読む"
      ],
      "en": [
-      "The Agent API version, a UTC date-time string in the form YYYY-MM-DDTHH:MM:SSZ.",
-      "Read it first."
+      "The Agent API version of this page, a semver MAJOR.MINOR.PATCH (for example 1.0.0).",
+      "Read pageAgentApiVersion right after readPageUrl."
      ]
     },
     "source": {
@@ -194,19 +210,20 @@
     "group": {
      "ja": "版"
     },
-    "name": "schemaVersion",
-    "kind": "property",
-    "purity": "semi-pure-a",
+    "name": "newestKnownGrsJsonVersion",
+    "memberType": "property",
+    "purity": "semi-pure-immutable",
     "arguments": [],
     "returns": "string",
     "carries": {
      "ja": [
-      "この版の `GRS` が読み書きする文書の形式の版。",
-      "いま開いている文書が持つ値は `AM-3` で読む"
+      "このページの `GRS` が知る最新の `GRS JSON` の版 —— semver の `MAJOR.MINOR.PATCH`（例 `1.0.0`）。",
+      "この版の `GRS` が書く文書の形式の版でもある。",
+      "いま開いている文書が持つ版（`grsJsonVersion`）は `AM-3` で読む"
      ],
      "en": [
-      "The version of the GRS JSON format this GRS reads and writes.",
-      "The open document carries its own value, which readDocument returns."
+      "The newest GRS JSON version the GRS of this page knows, a semver MAJOR.MINOR.PATCH (for example 1.0.0); the GRS of this page writes documents in this version.",
+      "The open document carries the document's own version, grsJsonVersion, which readDocument returns."
      ]
     },
     "source": {
@@ -214,16 +231,79 @@
     }
    },
    {
+    "id": "AM-36",
+    "group": {
+     "ja": "読む"
+    },
+    "name": "readPageUrl",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
+    "arguments": [],
+    "returns": "PageConnection",
+    "carries": {
+     "ja": [
+      "取次が自分で、ページのアドレスと、いまページが繋がっているかを返す（CR-846）。",
+      "`pageUrl` は、人が開くと取次にページが繋がるアドレスの全部（`#` の後ろの鍵まで）であり、`isPageConnected` は、いまページが取次に繋がっているかである。",
+      "取次は、`isRelayUpdateRecommended`・`isPageUpdateRecommended` をいつも返し、版で断った後だけ `connectionRefusalReason` を返す（表 T-035 の `AG-12` の ⑦、BGQA75 の問 4）—— `isRelayUpdateRecommended` か `relayAgentApiVersionTooOld` を読んだ AI は、新しい GRS Relay のダウンロードと再インストールを人に勧め、`isPageUpdateRecommended` か `pageAgentApiVersionTooOld` を読んだ AI は、文書を保存してから `pageUrl` を開き、文書を開き直すよう人に勧める。",
+      "ページは `AM-36` を持たない（表 T-035 の `AG-12` の ④）—— 取次が中に持つものだけで答えるので、ページが繋がる前にも答え、拒否 `pageNotConnected` を返さない。"
+     ],
+     "en": [
+      "Returns the address (URL) of the GRS page that GRS Relay serves, and whether a GRS page holds a connection to GRS Relay now.",
+      "Call readPageUrl when the person asks for the address and before any work starts. If isPageConnected is false, open pageUrl with openPageInBrowser, or ask the person to open pageUrl in a browser (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header, so that the GRS page can connect to GRS Relay.",
+      "readPageUrl also returns isRelayUpdateRecommended and isPageUpdateRecommended, and returns connectionRefusalReason only after GRS Relay refuses a GRS page because of an Agent API version. If isRelayUpdateRecommended is true or connectionRefusalReason is relayAgentApiVersionTooOld, GRS Relay is older than the version that the GRS page recommends or needs: ask the person to download the latest GRS Relay from the download page and reinstall GRS Relay. If isPageUpdateRecommended is true or connectionRefusalReason is pageAgentApiVersionTooOld, the GRS page is older than the version that GRS Relay recommends or needs: ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
+      "readPageUrl answers even before a GRS page connects. pageUrl changes each time GRS Relay starts."
+     ]
+    },
+    "source": {
+     "ja": "表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1"
+    },
+    "answeredBy": "relay"
+   },
+   {
+    "id": "AM-37",
+    "group": {
+     "ja": "ページを開く"
+    },
+    "name": "openPageInBrowser",
+    "memberType": "method",
+    "purity": "non-pure",
+    "arguments": [],
+    "returns": "PageOpeningOutcome",
+    "carries": {
+     "ja": [
+      "取次が自分で、人の PC の既定のブラウザーで、`AM-36` が返すのと同じアドレスの全部（`pageUrl`）を開き、`pageUrl`・`isPageConnected`・`isRelayUpdateRecommended`・`isPageUpdateRecommended` と、版で断った後は `connectionRefusalReason` を返す（CR-880）。",
+      "いまページが取次に繋がっているとき、取次は何も開かずに、`isPageConnected` を真として返す —— 取次は 2 つ目のページを断る（表 T-035 の `AG-12` の ③）。",
+      "開いたページは、人がそのページで `IC-20` を押して `Agent API` を有効にするまで、取次に繋がらない —— 開いた直後の `isPageConnected` は偽である。",
+      "人が `IC-20` を押すまでの間にもう一度呼ばれると、取次はもう 1 つタブを開く —— 説明は、AI に 1 回だけ呼ばせ、待つ間は `AM-36` を呼ばせる。",
+      "取次は、受けた答えに `AM-36` と同じ `isRelayUpdateRecommended`・`isPageUpdateRecommended`・`connectionRefusalReason` を載せ、AI が人に勧めることも `AM-36` と同じである。",
+      "ページは `AM-37` を持たない（表 T-035 の `AG-12` の ④）。"
+     ],
+     "en": [
+      "Opens pageUrl, the whole address (URL) of the GRS page that GRS Relay serves, in the default browser of the person's computer, and returns pageUrl, isPageConnected, isRelayUpdateRecommended, isPageUpdateRecommended and, after a refusal, connectionRefusalReason.",
+      "Call openPageInBrowser once instead of asking the person to copy pageUrl into a browser. openPageInBrowser takes no argument: GRS Relay opens only pageUrl.",
+      "If a GRS page already holds a connection to GRS Relay, GRS Relay opens nothing and answers isPageConnected true: GRS Relay accepts one GRS page at a time.",
+      "Right after the browser opens the GRS page, isPageConnected is false: the GRS page connects to GRS Relay only after the person opens a document in the GRS page and presses the Agent API button in the page header. Ask the person to do the two steps.",
+      "The accepted answer also carries isRelayUpdateRecommended, isPageUpdateRecommended and connectionRefusalReason, as readPageUrl returns the three keys. Ask the person to update GRS Relay or to open pageUrl, as the readPageUrl description says.",
+      "While you wait for the person, call readPageUrl to see isPageConnected. Do not call openPageInBrowser again: each call opens one more browser tab until the GRS page connects.",
+      "If GRS Relay cannot start the default browser, the answer is a refusal with the reason browserNotOpened and pageUrl: ask the person to open pageUrl in a browser, the whole address, the part after # included."
+     ]
+    },
+    "source": {
+     "ja": "表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1・7"
+    },
+    "answeredBy": "relay"
+   },
+   {
     "id": "AM-30",
     "group": {
      "ja": "読む"
     },
     "name": "readSchema",
-    "kind": "method",
-    "purity": "semi-pure-a",
+    "memberType": "method",
+    "purity": "semi-pure-immutable",
     "arguments": [
      {
-      "name": "which",
+      "name": "part",
       "type": "'document' | 'commands' | 'notes'",
       "meaning": {
        "ja": "読むもの —— `document` は `GRS JSON` の文書のスキーマ、`commands` は `applyCommands` の命令のスキーマ、`notes` は書く前に読む短い注意（下の「スキーマの注意」）",
@@ -235,15 +315,23 @@
       "type": "readonly string[]",
       "meaning": {
        "ja": "返す定義の名（スキーマの `$defs` の名、例 `Task`・`Dependency`）—— 渡せばその定義だけを返す",
-       "en": "Names of definitions to return, as named in the schema's $defs (for example Task, Dependency); only those are returned"
+       "en": "Names of definitions to return, as named in the schema's $defs (for example Task, Dependency); readSchema returns only the named definitions"
       }
      },
      {
-      "name": "full",
+      "name": "returnsWholeSchema",
       "type": "boolean",
       "meaning": {
        "ja": "真ならスキーマの本文の全部を返す（資源と同じ本文） —— `defs` より先に効く",
-       "en": "true returns the whole schema text, the same as the resource; it wins over defs"
+       "en": "true returns the whole schema text, the same as the resource; returnsWholeSchema wins over defs"
+      }
+     },
+     {
+      "name": "requestedGrsJsonVersion",
+      "type": "string",
+      "meaning": {
+       "ja": "任意 —— AI が編集するファイルの `grsJsonVersion`（semver、例 `1.0.0`）—— 取次は、メジャーが自分のスキーマより大きければ `grsJsonVersionTooNew` で、小さければ `grsJsonVersionTooOld` で拒み、マイナーかパッチだけが大きければスキーマに注を添えて返す（JDG-4703）",
+       "en": "Optional: the grsJsonVersion of the file you edit, a semver MAJOR.MINOR.PATCH (for example 1.0.0). A greater major than the schema of GRS Relay is refused with grsJsonVersionTooNew and a smaller major with grsJsonVersionTooOld; a newer minor or patch returns the schema with a note"
       }
      }
     ],
@@ -251,17 +339,19 @@
     "carries": {
      "ja": [
       "取次が中に持つスキーマを部分ごとに返す（CR-802）。",
-      "`defs` も `full` も無ければ目次を返す —— 一番上の鍵と、`$defs` の名を 1 つに 1 行の説明で、文書のスキーマの版（`schemaVersion`）と共に。",
+      "`defs` も `full` も無ければ目次を返す —— 一番上の鍵と、`$defs` の名を 1 つに 1 行の説明で、スキーマの `GRS JSON` の版（答えの頭の `grsJsonVersion`）と共に。",
+      "`requestedGrsJsonVersion` を渡せば、取次はそのメジャーを自分のスキーマのメジャーと比べてから答える（表 T-035 の `AG-12` の ④、JDG-4703）。",
       "`defs` を渡せばその定義だけを、それが `$ref` で指すほかの定義の名と共に返し、`full` が真なら本文の全部（資源 `grs-document.schema.json`・`grs-commands.schema.json` と同じ本文）を返す。",
       "`which` が `notes` なら、書く前に読む短い注意を返す。",
       "ページはこのメンバを持たない（表 T-035 の `AG-12` の ④）—— 取次が中に持つものだけで答えるので、ページが繋がる前にも答える。"
      ],
      "en": [
       "Returns a JSON Schema the relay carries, in parts.",
-      "With neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the document schema version (schemaVersion).",
-      "With defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.",
-      "With which 'notes' it returns the short notes to read before writing.",
-      "It works even before a page is connected; the schemas are those of the page the relay serves."
+      "With neither defs nor returnsWholeSchema readSchema returns a table of contents: the top-level keys and every definition name with one line about the definition, and the GRS JSON version of the schema (grsJsonVersion).",
+      "Pass requestedGrsJsonVersion, the grsJsonVersion of the file you edit: a greater major than the schema is refused with grsJsonVersionTooNew, a smaller major with grsJsonVersionTooOld and the converter page (converterUrl), and a newer minor or patch returns the schema with a note.",
+      "With defs readSchema returns only the named definitions, with the names of the other definitions the named definitions refer to; with returnsWholeSchema true readSchema returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json.",
+      "With part 'notes' readSchema returns the short notes to read before writing.",
+      "readSchema works even before a page is connected; the schemas are the schemas of the page the relay serves."
      ]
     },
     "source": {
@@ -275,11 +365,11 @@
      "ja": "読む"
     },
     "name": "readDocument",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [
      {
-      "name": "includeCarry",
+      "name": "includesPassthrough",
       "type": "boolean",
       "meaning": {
        "ja": "MSPDI の持ち越しの欄（`carry`・`carryElements`）を含めるか —— 省けば `false`",
@@ -298,26 +388,26 @@
       "name": "parts",
       "type": "readonly string[]",
       "meaning": {
-       "ja": "残す部分の名 —— 日程データの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLog` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803）",
+       "ja": "残す部分の名 —— スケジュールデータの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLog` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803）",
        "en": "Names of the parts to keep: keys of schedule (tasks, calendars, resources, assignments, taskGroups, taskGroupMembers, taskVisuals and the rest) and documentSettings, changeLog; an empty list keeps everything. project and documentStamp are always kept; a part left out is absent from the answer"
       }
      }
     ],
-    "returns": "Document",
+    "returns": "ScheduleDocument",
     "carries": {
      "ja": [
       "文書の凍結された複製。",
       "ルートの 3 群すべてを含む。",
-      "⭐ 既定では MSPDI の持ち越しの欄（`carry`・`carryElements`）を除き、`includeCarry` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
+      "⭐ 既定では MSPDI の持ち越しの欄（`carry`・`carryElements`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
       "GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。",
       "`taskUids` が空でなければ、タスクに属する 6 つの群（`tasks`・`assignments`・`taskVisuals`・`taskGroupMembers`・`taskOrigins`・`baselineTasks`）をそのタスクだけにする。",
       "タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・暦・担当は付いてこない（利用者 2026-10-19）"
      ],
      "en": [
-      "A frozen copy of the document with its three root groups.",
-      "By default the MSPDI pass-through fields (carry, carryElements) are left out; pass includeCarry true to keep them.",
-      "A non-empty taskUids keeps only those tasks in the six task-owned groups: tasks, assignments, taskVisuals, taskGroupMembers, taskOrigins and baselineTasks.",
-      "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with it."
+      "A frozen copy of the document with the three root groups of the document.",
+      "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.",
+      "A non-empty taskUids keeps only the listed tasks in the six task-owned groups: tasks, assignments, taskVisuals, taskGroupMembers, taskOrigins and baselineTasks.",
+      "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with the task group list."
      ]
     },
     "source": {
@@ -330,8 +420,8 @@
      "ja": "読む"
     },
     "name": "readStamp",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
     "returns": "DocumentStamp",
     "carries": {
@@ -341,7 +431,7 @@
      ],
      "en": [
       "The document stamp, for optimistic locking.",
-      "Hand it back as expectedStamp when you write."
+      "Hand the stamp back as expectedStamp when you write."
      ]
     },
     "source": {
@@ -354,8 +444,8 @@
      "ja": "読む"
     },
     "name": "readSelection",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
     "returns": "Selection",
     "carries": {
@@ -364,7 +454,7 @@
       "選んだ順序を保つ"
      ],
      "en": [
-      "What the person has selected now, in the order it was selected."
+      "What the person has selected now, in the order the person selected the items."
      ]
     },
     "source": {
@@ -377,23 +467,23 @@
      "ja": "読む"
     },
     "name": "readSearchRows",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [
      {
       "name": "word",
       "type": "string",
       "meaning": {
        "ja": "探す語 —— タスクの行はタスク名か担当の名に、コメントボックスの行は本文に、この語を含むものを返す（大文字と小文字、全角と半角を区別しない） —— 空なら絞らない（全体の目次として読める）",
-       "en": "The word to look for: a task row is kept when its task name or an assignee name holds the word, a comment box row when its text does; upper and lower case and full and half width are not told apart. An empty word narrows nothing, so the answer is the whole outline"
+       "en": "The word to look for: a task row is kept when the task name or an assignee name holds the word, a comment box row when the comment box text holds the word; upper and lower case and full and half width are not told apart. An empty word narrows nothing, so the answer is the whole outline"
       }
      },
      {
-      "name": "filters",
-      "type": "'asShown' | 'none'",
+      "name": "followsScreenFiltersAndSort",
+      "type": "boolean",
       "meaning": {
-       "ja": "`asShown`（省けばこれ）は人が検索パネルのタスクの表に掛けている列のフィルタと並べ替えを当て、`none` は当てない",
-       "en": "'asShown' (the default) applies the column filters and sort the person has set on the Search Panel task table; 'none' applies neither"
+       "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルターと並べ替えに従い、偽なら従わない",
+       "en": "true (the default) follows the column filters and sort the person has set on that table; false follows neither"
       }
      },
      {
@@ -413,28 +503,28 @@
       }
      }
     ],
-    "returns": "AgentSearchPage",
+    "returns": "SearchWindowPage",
     "carries": {
      "ja": [
       "語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。",
       "パネルの入力欄は読みも変えもしない。",
-      "⭐ `filters` が `asShown` なら、人が検索パネルのタスクの表に掛けている列のフィルタと並べ替え（`_assets/tbl-settings.md` の `S-562`・`S-563`）をタスクの行に当てる —— 人が見ている表と同じ行が同じ順で返る。",
-      "AI が列のフィルタと並べ替えを変えるのは `applyCommands` の `setTableView`（表 T-108 の `CM-92`）であり、人の画面の表も同じに変わる。",
+      "⭐ `followsScreenFiltersAndSort` が真なら、人が検索ウィンドウのタスクの表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-635`）をタスクの行に当てる —— 人が見ている表と同じ行が同じ順で返る。",
+      "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
       "タスクの行は `offset` から `limit` まで返す —— 上限 100 は、空の語の 1 行が約 445 字（1,000 行で 418,200 字を測った）なので約 4.5 万字に収める値である。",
       "答えはタスクの表の列の一覧（列の行 ID・画面の名・値の種類）と全部の行数と次の `offset` を持つ（`AV-16`）。",
       "⭐ ステータス（`SQ-5`）は、遅延診断を出していないときの値（`PM-4` か 表 T-019a の状態）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
       "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
-      "`taskTotal` は語と列のフィルタが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
+      "`taskRowCount` は語と列のフィルターが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
       "予定の列は `SQ-3`・`SQ-4`（行の `plannedStart`・`plannedFinish` —— マイルストーンの `plannedFinish` は `start`）、実績の列は `SQ-11`・`SQ-12`・`SQ-13`（行の `percentComplete`・`actualStart`・`actualFinish`）である。",
-      "正確な遅延の解析には遅延診断（`readDelayDiagnostics`、`AM-19`）が要る"
+      "正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る"
      ],
      "en": [
-      "Takes one word and returns the rows of the Search Panel: the task table, one page at a time, and the comment-box table.",
+      "Takes one word and returns the rows of the Search Window: the task table, one page at a time, and the comment-box table.",
       "The panel's own search field is neither read nor changed. An empty word narrows nothing, so the task rows are the whole outline.",
-      "With filters 'asShown' (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change them as the person would, send setTableView through applyCommands; the person's table changes too.",
-      "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (id, on-screen names, value kind), the total task row count (taskTotal) and the next offset. taskTotal counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
-      "Plan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is its start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
-      "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnostics."
+      "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change the filters and sort as the person would, send editTableWindow through applyCommands; the person's table changes too.",
+      "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (key, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
+      "Plan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is the milestone's start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
+      "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
      ]
     },
     "source": {
@@ -447,31 +537,31 @@
      "ja": "読む"
     },
     "name": "readTableRows",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [
      {
       "name": "table",
-      "type": "'delayDiagnosticsReport' | 'resourceList' | 'delayFixProposals' | 'delayFixLog'",
+      "type": "'delayDiagnosisReport' | 'resourceList' | 'fixProposals' | 'fixLog'",
       "meaning": {
-       "ja": "読む表 —— 遅延診断レポートの表・担当リストの表・修正案の表・修正の記録の表（表 T-374、CR-814） —— 修正案と修正の記録の表は列のフィルタと並べ替えを文書に持たない（`FR-155`）ので、`filters` は効かない",
-       "en": "The table to read: the Delay Diagnostics Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so filters changes nothing for them"
+       "ja": "読む表 —— 遅延診断レポートの表・担当リストの表・修正案の表・修正の記録の表（表 T-374、CR-814） —— 修正案と修正の記録の表は列のフィルターと並べ替えを文書に持たない（`FR-155`）ので、`followsScreenFiltersAndSort` は効かない",
+       "en": "The table to read: the Delay Diagnosis Report table, the Resource List table, the fix proposals table or the fix log table. The two fix tables keep no column filter or sort in the document, so followsScreenFiltersAndSort changes nothing for the two fix tables"
       }
      },
      {
       "name": "word",
       "type": "string",
       "meaning": {
-       "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 状態の列（信頼できない など）で絞るには、その列のフィルタを `setTableView` で掛けて `filters` を `asShown` で読む（CR-803）",
-       "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (Unreliable and the like), set that column's filter with setTableView through applyCommands, then read with filters 'asShown'"
+       "ja": "表の入力欄と同じ読み方で行を絞る語 —— 空なら絞らない —— 状態の列（信頼できない など）で絞るには、その列のフィルターを `editTableWindow` で掛けて `followsScreenFiltersAndSort` を真で読む（CR-803）",
+       "en": "Narrows the rows the way the table's search field does; an empty word narrows nothing. To narrow by a status column (for example Unreliable), set the status column's filter with editTableWindow through applyCommands, then read with followsScreenFiltersAndSort true"
       }
      },
      {
-      "name": "filters",
-      "type": "'asShown' | 'none'",
+      "name": "followsScreenFiltersAndSort",
+      "type": "boolean",
       "meaning": {
-       "ja": "`asShown`（省けばこれ）は人がその表に掛けている列のフィルタと並べ替えを当て、`none` は当てない",
-       "en": "'asShown' (the default) applies the column filters and sort the person has set on that table; 'none' applies neither"
+       "ja": "真（省けばこれ）なら、人がその表に掛けている列のフィルターと並べ替えに従い、偽なら従わない",
+       "en": "true (the default) follows the column filters and sort the person has set on that table; false follows neither"
       }
      },
      {
@@ -491,25 +581,25 @@
       }
      }
     ],
-    "returns": "AgentTableRows",
+    "returns": "TableRowsOutcome",
     "carries": {
      "ja": [
       "遅延診断レポートの表（`FR-134` の 表 T-347）か担当リストの表（`FR-099` の 表 T-371）の行を、ページに分けて返す。",
-      "⭐ `filters` が `asShown` なら、人がその表に掛けている列のフィルタと並べ替え（`_assets/tbl-settings.md` の `S-566`・`S-567`・`S-571`・`S-572`）を当てる —— 人が見ている表と同じ行が同じ順で返る。",
+      "⭐ `followsScreenFiltersAndSort` が真なら、人がその表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-636`・`S-637`）を当てる —— 人が見ている表と同じ行が同じ順で返る。",
       "表の入力欄は読みも変えもしない。",
       "遅延診断レポートの表は、`AM-19` と同じ診断をその時に行って作る —— 画面の値も文書も書かない。",
       "1 回に返す行は `limit` まで（上限 100）で、答えは列の一覧と全部の行数と次の `offset` を持つ（`AV-18`）。",
-      "AI が列のフィルタと並べ替えを変えるのは `applyCommands` の `setTableView`（表 T-108 の `CM-92`）であり、人の画面の表も同じに変わる。",
+      "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
       "⚠️ 検索パネルの表は `readSearchRows`（`AM-25`）が読む —— 1 つの表を読む道は 1 つである。",
-      "修正案と修正の記録の表は、`readDelayDiagnostics` の `fixProposals`・`fixLog` と同じ行を、窓が出すとおりの列でページに分けて返す（CR-814）"
+      "修正案と修正の記録の表は、`readDelayDiagnosis` の `fixProposals`・`fixLog` と同じ行を、窓が出すとおりの列でページに分けて返す（CR-814）"
      ],
      "en": [
-      "Returns the rows of the Delay Diagnostics Report table or the Resource List table, one page at a time, with every cell as the person sees it.",
-      "With filters 'asShown' (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed.",
-      "The Delay Diagnostics Report table is built from a fresh diagnosis, as readDelayDiagnostics does; nothing on the screen or in the document changes.",
+      "Returns the rows of the Delay Diagnosis Report table or the Resource List table, one page at a time, with every cell as the person sees the cell.",
+      "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed.",
+      "The Delay Diagnosis Report table is built from a fresh diagnosis, as readDelayDiagnosis does; nothing on the screen or in the document changes.",
       "Up to limit rows (at most 100) are returned from offset; the answer lists the columns, the total row count and the next offset.",
-      "To change a table's column filters or sort as the person would, send setTableView through applyCommands. The Search Panel is read with readSearchRows.",
-      "The fix proposals and fix log tables list the same rows readDelayDiagnostics returns in fixProposals and fixLog, as the report window shows them, a page at a time."
+      "To change a table's column filters or sort as the person would, send editTableWindow through applyCommands. The Search Window is read with readSearchRows.",
+      "The fix proposals and fix log tables list the same rows readDelayDiagnosis returns in fixProposals and fixLog, as the report window shows the rows, a page at a time."
      ]
     },
     "source": {
@@ -521,14 +611,14 @@
     "group": {
      "ja": "読む"
     },
-    "name": "readShownTasks",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "name": "readDrawnTasks",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
-    "returns": "AgentShownTasks",
+    "returns": "DrawnTasks",
     "carries": {
      "ja": [
-      "いま日程表に描いているタスクの `uid` の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積 —— スケジュールフィルタを掛けた表が 1 つも無ければ `null`）と、スケジュールフィルタを掛けている表の名（`searchPanel`・`delayDiagnosticsReport`・`resourceList`）の並びを返す。",
+      "いまスケジュールキャンバスに描いているタスクの `uid` の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積 —— 日程抽出している表が 1 つも無ければ `null`）と、日程抽出している表の名（`searchPanel`・`delayDiagnosisReport`・`resourceList`）の並びを返す。",
       "返すだけで、画面も文書も書かない"
      ],
      "en": [
@@ -545,9 +635,9 @@
     "group": {
      "ja": "読む"
     },
-    "name": "readDelayDiagnostics",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "name": "readDelayDiagnosis",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [
      {
       "name": "parts",
@@ -555,7 +645,23 @@
       "meaning": {
        "ja": "残す部分の名（`findings`・`bottlenecks`・`terminalPushOuts`・`walls`・`markerStates`・`fixProposals`・`fixLog` ほか）—— 空なら全部、`outcome`・`statusDate`・`unreliableCount` はいつも残す（CR-803）",
        "en": "Names of the parts to keep (findings, bottlenecks, terminalPushOuts, walls, markerStates, settledPushOuts, derivedParentTasks, lateDays, fixProposals, fixLog); an empty list keeps everything. outcome, statusDate and unreliableCount are always kept"
-      }
+      },
+      "xProvisional": [
+       {
+        "provisionalRow": "PN-8",
+        "basis": "JDG-4396",
+        "alphaName": "outcome",
+        "provisionalName": "isDiagnosed",
+        "note": "final, not applied yet; a part name in meaning; the field of DelayDiagnosticsReport becomes a boolean"
+       },
+       {
+        "provisionalRow": "PN-10",
+        "basis": "JDG-4398",
+        "alphaName": "markerStates",
+        "provisionalName": "diagnosisMarks",
+        "note": "final, not applied yet; a part name in meaning; inside, row becomes taskUid and diagnosisMark"
+       }
+      ]
      },
      {
       "name": "limit",
@@ -566,7 +672,7 @@
       }
      }
     ],
-    "returns": "AgentDelayDiagnostics",
+    "returns": "DelayDiagnosisReport",
     "carries": {
      "ja": [
       "遅延診断のレポート（`FR-134` の 表 T-317）を凍結した値で返す。",
@@ -577,19 +683,29 @@
       "`terminalPushOuts` は末端のタスクごとに、`terminalDelayMinutes`（見込みの終了が予定の終了より遅れる分）と `givenTo`（その遅れを生んだタスクと分）を持つ。",
       "日に直すには文書の `Project.minutesPerDay`（空なら既定の値 —— 文書のスキーマの説明が持つ）で割る —— 画面は押し出しを切り上げた日で出す。",
       "`walls` は診断が止まった所の並びであり、原因のタスク 1 つに 1 つ置く —— `row` は種類（`DW-1` 値が矛盾するタスク、`DW-2` 親を導けないタスク、`DW-3` 依存線の無いマイルストーン）、`causeUid` は原因のタスク、`stoppedUids` は診断しなかったタスク（原因が先頭）である。",
-      "同じ種類の壁は `causeUid` で見分ける —— 依存線が輪になったタスクのように、`stoppedUids` が同じ並びになることがある。",
-      "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても壁にしない（表 T-316 の `DW-3`、CR-817）"
+      "同じ種類の壁は `causeUid` で見分ける —— 依存線が循環したタスクのように、`stoppedUids` が同じ並びになることがある。",
+      "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても壁にしない（表 T-316 の `DW-3`、CR-817）。",
+      "`lateDays` は基準日に対して遅れた `Task` を 1 つに 1 つ並べる —— `uid`、`days`（遅れの稼働日）、`row`（末尾の数が場合を言う: 1 進行中のまま予定の終了を過ぎた、2 未着手のまま予定の開始を過ぎた、3 中断のまま再開予定を過ぎた —— 表 T-021b の `DL-1` 〜 `DL-3`、CR-879）。",
+      "`markerStates` は `Task` ごとの診断の印であり、`row` の末尾の数が印を言う（1 信用できない・要修正、2 ボトルネック、3 ボトルネック経路、4 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`、CR-879）。",
+      "`findings` の `kind` は矛盾・疑義・記載漏れを言い、`row` は観点の行 ID である —— 人は `row` を見ないので、人に `row` を見せない（CR-879）。",
+      "`lateDays`・`markerStates`・`walls`・`givenTo`・`path` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` や `row` だけを見せない（CR-879）。",
+      "長い並びの一部だけを人に見せるときは、並びの全部の件数を言う（CR-879）"
      ],
      "en": [
-      "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log.",
+      "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected).",
       "Changes neither the screen nor the document.",
-      "This is the only exact delay analysis.",
-      "All amounts are working minutes. inheritedDelayMinutes is how far predecessors push the task's start; selfDelayMinutes is how far its projected finish runs past its start plus its planned length (0 for a parent task); pushOutMinutes is the part of the delay of end tasks (milestones and tasks with no successor) this task causes, summed over the terminalsReached end tasks it reaches.",
-      "terminalPushOuts holds, for each end task, terminalDelayMinutes (its projected finish past its planned finish) and givenTo (the tasks that caused it, with their minutes).",
-      "To turn minutes into days, divide by the document's project.minutesPerDay (when it is null, the value its description in the document schema gives); the screen shows a push-out rounded up to whole days.",
-      "walls lists where the diagnosis stopped, one wall per cause task: row is its kind, told by the number it ends in (1 a task whose own values contradict each other, 2 a task whose parent cannot be inferred, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first.",
-      "A milestone that heads its own task group (no task of that task group starts on an earlier day) is the schedule's origin: it needs no predecessor and is no wall.",
-      "Two walls of the same kind differ by causeUid; their stoppedUids can be the same list, as for tasks whose dependencies form a loop."
+      "readDelayDiagnosis is the only exact delay analysis.",
+      "All amounts are working minutes. inheritedDelayMinutes is how far predecessors push the task's start; selfDelayMinutes is how far the task's projected finish runs past the task's start plus the task's planned length (0 for a parent task); pushOutMinutes is the part of the delay of end tasks (milestones and tasks with no successor) the task causes, summed over the terminalsReached end tasks the task reaches.",
+      "terminalPushOuts holds, for each end task, terminalDelayMinutes (the end task's projected finish past the end task's planned finish) and givenTo (the tasks that caused the delay, with the minutes of each task).",
+      "To turn minutes into days, divide by the document's project.minutesPerDay (when project.minutesPerDay is null, the value the description of project.minutesPerDay in the document schema gives); the screen shows a push-out rounded up to whole days.",
+      "walls lists where the diagnosis stopped, one wall per cause task: row is the kind of the wall, told by the number row ends in (1 a task whose own values contradict each other, 2 a task whose parent cannot be inferred, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first.",
+      "A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no wall.",
+      "Two walls of the same kind differ by causeUid; the stoppedUids of the two walls can be the same list, as for tasks whose dependencies form a loop.",
+      "lateDays lists every task that is Delayed against the status date, one entry per task: uid, days (the working days of the delay) and row; the number at the end of row tells the case (1 In progress past the planned finish, 2 Not started past the planned start, 3 suspended past the planned resume date).",
+      "markerStates gives the diagnosis mark of each task; the number at the end of row tells the mark (1 Unreliable, fix needed; 2 Bottleneck; 3 Bottleneck path; 4 Delayed).",
+      "In findings, kind says contradiction, suspicion or omission, and row names the viewpoint; the person never sees row, so do not show row to the person.",
+      "lateDays, markerStates, walls, givenTo and path name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid or a row alone.",
+      "When you show only part of a long list, say how many entries the whole list holds."
      ]
     },
     "source": {
@@ -602,19 +718,19 @@
      "ja": "書く"
     },
     "name": "applyCommands",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
       "name": "request",
-      "type": "AgentWriteRequest",
+      "type": "WriteRequest",
       "meaning": {
-       "ja": "照合する刻印と命令の束",
+       "ja": "照合する刻印と命令のバッチ",
        "en": "The stamp you last read (expectedStamp) and the batch of commands"
       }
      }
     ],
-    "returns": "AgentWriteOutcome",
+    "returns": "WriteOutcome",
     "carries": {
      "ja": [
       "一括の書き込み。",
@@ -637,27 +753,27 @@
      "ja": "書く"
     },
     "name": "importDocument",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
       "name": "source",
-      "type": "AgentImportSource",
+      "type": "ImportSource",
       "meaning": {
-       "ja": "取り込む文書",
-       "en": "The document to import: the document itself, { document }, or { text } holding GRS JSON"
+       "ja": "インポートする文書",
+       "en": "The document to import: the document object, { document }, or { text } holding GRS JSON"
       }
      }
     ],
-    "returns": "Promise<AgentImportOutcome>",
+    "returns": "Promise<ImportOutcome>",
     "carries": {
      "ja": [
-      "取り込みと合流。",
-      "⭐ 人に合流の 3 択（`OP-3`、`U-61`）を出したときは、答えを待たずに `AgentImportOutcome`（`AV-15`）の「人に問うたとき」を返す —— 人が選んだ後の書き込みは人の書き込みとして刻印に残り、`watchChanges` が知らせる（表 T-035 の `AG-12` の ⑥）。"
+      "インポートと合流。",
+      "⭐ 人に合流の 3 択（`OP-3`、`U-61`）を出したときは、答えを待たずに `ImportOutcome`（`AV-15`）の「人に問うたとき」を返す —— 人が選んだ後の書き込みは人の書き込みとして刻印に残り、`watchChanges` が知らせる（表 T-035 の `AG-12` の ⑥）。"
      ],
      "en": [
       "Imports a document into the open one.",
-      "When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome; the person's choice is then written as their own edit, so watchChanges reports it."
+      "When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome; the person's choice is then written as the person's own edit, so watchChanges reports the choice."
      ]
     },
     "source": {
@@ -670,22 +786,22 @@
      "ja": "書く"
     },
     "name": "requestOpenFile",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [],
-    "returns": "AgentImportOutcome",
+    "returns": "ImportOutcome",
     "carries": {
      "ja": [
-      "人にファイルを開いてもらう —— 問い `QN-17`（`NT-7`）を出し、答えを待たずに `AgentImportOutcome`（`AV-15`）の「人に問うたとき」を返す（表 T-035 の `AG-12` の ⑥）。",
-      "人が続けるを押すと `IC-1` と同じ道（`FR-087`、`OP-3`）でファイルを選ぶ窓が開く —— ファイルを選ぶのは人である。",
+      "人にファイルを開いてもらう —— 問い `QN-17`（`NT-7`）を出し、答えを待たずに `ImportOutcome`（`AV-15`）の「人に問うたとき」を返す（表 T-035 の `AG-12` の ⑥）。",
+      "人が続けるを押すと `IC-1` と同じ道（`FR-087`、`OP-3`）でファイルを選ぶダイアログが開く —— ファイルを選ぶのは人である。",
       "開いた後の書き込みは人の書き込みとして `watchChanges` が知らせる。",
       "人がファイルを選ぶと、ページは開き方を人に問う（`OP-3` —— ボタンは `Replace`・`Merge`・`Overlay as Baseline`、`IC-71` 〜 `IC-73`） —— AI はその問いが出ることを人に告げる。",
       "開き終えたかは `watchChanges` で待つ（か `readStamp` の刻印が変わるまで読む） —— どの文書が開いたかは `readDocument` の `project.title`（画面の文書名）で確かめる。"
      ],
      "en": [
       "Asks the person to open a file: the page shows a question and the call returns at once.",
-      "If the person goes on, their own file window opens and they pick the file; the document they open reaches you through watchChanges as their edit.",
-      "After the person picks a file, the page asks them how to open it, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect that question.",
+      "If the person goes on, the person's own file window opens and the person picks the file; the document the person opens reaches you through watchChanges as the person's edit.",
+      "After the person picks a file, the page asks the person how to open the file, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect the question.",
       "To know when the file is in, call watchChanges (or call readStamp until the stamp changes); then read project.title with readDocument to see which document is open."
      ]
     },
@@ -698,8 +814,8 @@
     "group": {
      "ja": "書く"
     },
-    "name": "issueDelayFixes",
-    "kind": "method",
+    "name": "applyFixProposals",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
@@ -711,29 +827,27 @@
       }
      },
      {
-      "name": "fixKeys",
+      "name": "fixProposalKeys",
       "type": "readonly string[]",
       "meaning": {
-       "ja": "当てる修正案の行の `key`（`readDelayDiagnostics` の `fixProposals`）—— 空なら画面の「推奨をすべて採用」（`IC-166`）と同じ行",
-       "en": "Keys of the fix proposal rows to issue, as readDelayDiagnostics lists them in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks them"
+       "ja": "当てる修正案の行の `key`（`readDelayDiagnosis` の `fixProposals`）—— 空なら画面の「推奨をすべて採用」（`IC-166`）と同じ行",
+       "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists the keys in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks the recommended rows"
       }
      }
     ],
-    "returns": "AgentWriteOutcome",
+    "returns": "WriteOutcome",
     "carries": {
      "ja": [
-      "遅延診断の修正案を、画面の修正（`FR-155`）と同じく 1 つの束として当てる —— 束は 1 つの取り消しの段（`UN-21`）であり、1 つでも断られれば何も当てない。",
+      "遅延診断の修正案を、画面の修正（`FR-155`）と同じく 1 つのバッチとして当てる —— バッチは 1 つの「元に戻す」の段（`UN-21`）であり、1 つでも断られれば何も当てない。",
       "当てた行は修正ログ（`DX-12`）に残り、修正案の表から外れる。",
-      "⚠️ 画面と違い、先に保存しない（利用者の裁定、CR-803） —— 段は呼んだ書き手のものなので `undoEdit` で戻せ、保存は書き出しの道具の `fileName` でする。",
-      "当てても診断は作り直さない —— 作り直すのは `runDelayDiagnostics`",
-      "推奨の行には、親タスクの無いタスクグループから親タスクを作る行（表 T-373 の `FA-25`）も入る —— 作ったタスクは答えの `createdUids` に載る（CR-817）"
+      "⚠️ 画面と違い、先に保存しない（利用者の裁定、CR-803） —— 段は呼んだ書き手のものなので `undoEdit` で戻せ、保存はエクスポートの道具の `fileName` でする。",
+      "当てても診断は作り直さない —— 作り直すのは `runDelayDiagnosis`"
      ],
      "en": [
-      "Issues fix proposals of the Delay Diagnostics as one bundle, as the screen's Fix does: the bundle is one undo step, and if any row is refused nothing is applied.",
-      "Issued rows are recorded in the fix log (fixLog of readDelayDiagnostics) and leave the proposals table.",
-      "Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName.",
-      "Issuing does not run the diagnosis again; call runDelayDiagnostics for that.",
-      "A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made."
+      "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied.",
+      "Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.",
+      "Unlike the screen, applyFixProposals does not save first: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.",
+      "Issuing does not run the diagnosis again; call runDelayDiagnosis to run the diagnosis again."
      ]
     },
     "source": {
@@ -746,7 +860,7 @@
      "ja": "履歴"
     },
     "name": "undoEdit",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
@@ -758,18 +872,18 @@
       }
      }
     ],
-    "returns": "AgentWriteOutcome",
+    "returns": "WriteOutcome",
     "carries": {
      "ja": [
       "履歴を 1 段戻す（`05-07-design.md` の 表 T-230 の `RD-1`）。",
       "`expectedStamp` が今の刻印と違えば `staleStamp` で拒む（`AG-2`）。",
-      "⭐ 戻す段を書いたのが呼んだ書き手（表 T-229 の `ED-2`）でなければ `notOwnStep` で拒む —— AI が人の編集を黙って戻さない。",
+      "⭐ 戻す段を書いたのが呼んだ書き手（表 T-229 の `ED-2`）でなければ `notOwnEdit` で拒む —— AI が人の編集を黙って戻さない。",
       "`focusTask`（`AM-16`）がタスクグループを展開したときは、それが呼んだ書き手の 1 段になる —— タスクを作ってから `focusTask` を呼んだ後は、1 回目の `undoEdit` が展開を戻し、2 回目が作成を戻す。"
      ],
      "en": [
-      "Undoes the newest step of the edit history, but only a step you wrote yourself; a step the person wrote is refused with notOwnStep.",
+      "Undoes the newest step of the edit history, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit.",
       "Hand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp.",
-      "A focusTask that expanded a task group wrote a step of its own: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation."
+      "A focusTask that expanded a task group wrote a separate step: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation."
      ]
     },
     "source": {
@@ -782,7 +896,7 @@
      "ja": "履歴"
     },
     "name": "redoEdit",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
@@ -794,15 +908,15 @@
       }
      }
     ],
-    "returns": "AgentWriteOutcome",
+    "returns": "WriteOutcome",
     "carries": {
      "ja": [
       "履歴を 1 段進める（`05-07-design.md` の 表 T-230 の `RD-2`）。",
       "`expectedStamp` が今の刻印と違えば `staleStamp` で拒む（`AG-2`）。",
-      "⭐ 進める段を書いたのが呼んだ書き手（表 T-229 の `ED-2`）でなければ `notOwnStep` で拒む —— AI が人の編集を黙って戻さない。"
+      "⭐ 進める段を書いたのが呼んだ書き手（表 T-229 の `ED-2`）でなければ `notOwnEdit` で拒む —— AI が人の編集を黙って戻さない。"
      ],
      "en": [
-      "Redoes the step undone last, but only a step you wrote yourself; a step the person wrote is refused with notOwnStep.",
+      "Redoes the step undone last, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit.",
       "Hand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp."
      ]
     },
@@ -816,10 +930,10 @@
      "ja": "出す"
     },
     "name": "exportJson",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
-    "returns": "AgentExport<string>",
+    "returns": "ExportOutcome<string>",
     "carries": {
      "ja": [
       "`GRS JSON` を値で返す",
@@ -827,7 +941,7 @@
      ],
      "en": [
       "Returns the document as GRS JSON text.",
-      "Pass fileName (ending in .json) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .json) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -838,16 +952,16 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `AgentSavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -858,10 +972,10 @@
      "ja": "出す"
     },
     "name": "exportMspdi",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
-    "returns": "AgentExport<string>",
+    "returns": "ExportOutcome<string>",
     "carries": {
      "ja": [
       "交換形式を値で返す",
@@ -869,7 +983,7 @@
      ],
      "en": [
       "Returns the document as Microsoft Project XML (MSPDI).",
-      "Pass fileName (ending in .xml) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .xml) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -880,16 +994,16 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `AgentSavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -900,18 +1014,18 @@
      "ja": "出す"
     },
     "name": "exportSvg",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
-    "returns": "AgentExport<string>",
+    "returns": "ExportOutcome<string>",
     "carries": {
      "ja": [
-      "書き出す絵（`FR-080`、文書が全体表示時の期間を固定しているときは 表 T-241 の `IX-12`）を値で返す",
+      "エクスポートする絵（`FR-080`、文書が全体表示時の期間を固定しているときは 表 T-241 の `IX-12`）を値で返す",
       "⭐ MCP だけの鍵 `fileName`（拡張子 `.svg`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
-      "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses that span.",
-      "Pass fileName (ending in .svg) to have the relay save it in the person's save folder instead."
+      "Returns the exported picture as SVG text; when the document fixes the span of the fit view, the picture uses the fixed span.",
+      "Pass fileName (ending in .svg) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -922,16 +1036,16 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `AgentSavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -942,10 +1056,10 @@
      "ja": "出す"
     },
     "name": "exportPng",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
-    "returns": "Promise<AgentExport<Uint8Array>>",
+    "returns": "Promise<ExportOutcome<Uint8Array>>",
     "carries": {
      "ja": [
       "画像を値で返す。",
@@ -954,7 +1068,7 @@
      ],
      "en": [
       "Returns the exported picture as a PNG image; a failure is a value too.",
-      "Pass fileName (ending in .png) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .png) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -965,16 +1079,16 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `AgentSavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -985,10 +1099,10 @@
      "ja": "出す"
     },
     "name": "exportEmbeddedHtml",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
-    "returns": "Promise<AgentExport<string>>",
+    "returns": "Promise<ExportOutcome<string>>",
     "carries": {
      "ja": [
       "本体と文書を合わせた 1 つの `.html` を値で返す",
@@ -996,7 +1110,7 @@
      ],
      "en": [
       "Returns one .html file that holds GRS and the document together.",
-      "Pass fileName (ending in .html) to have the relay save it in the person's save folder instead."
+      "Pass fileName (ending in .html) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -1007,16 +1121,16 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `AgentSavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -1027,18 +1141,18 @@
      "ja": "出す"
     },
     "name": "exportFixLogTsv",
-    "kind": "method",
-    "purity": "semi-pure-b",
+    "memberType": "method",
+    "purity": "semi-pure-mutable",
     "arguments": [],
-    "returns": "AgentExport<string>",
+    "returns": "ExportOutcome<string>",
     "carries": {
      "ja": [
-      "遅延診断の修正の記録（表 T-374）を `.tsv` の文字列で返す —— 人の「.tsv で保存」（`IC-169`、`RW-20`）と同じ列と書き方で、記録の全部の行を表の順に（窓の語と列のフィルタは読まない、CR-814）",
+      "遅延診断の修正の記録（表 T-374）を `.tsv` の文字列で返す —— 人の「.tsv で保存」（`IC-169`、`RW-20`）と同じ列と書き方で、記録の全部の行を表の順に（窓の語と列のフィルターは読まない、CR-814）",
       "⭐ MCP だけの鍵 `fileName`（拡張子 `.tsv`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
-      "Returns the fix log of the Delay Diagnostics as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order.",
-      "Pass fileName (ending in .tsv) to have the relay save it in the person's save folder instead."
+      "Returns the fix log of the Delay Diagnosis as tab-separated text, with the same columns and form as the person's Save As .tsv: every row of the log in the table's order.",
+      "Pass fileName (ending in .tsv) to have the relay save the export in the person's save folder instead."
      ]
     },
     "source": {
@@ -1049,16 +1163,16 @@
       "name": "fileName",
       "type": "string",
       "meaning": {
-       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `AgentSavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
-       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where it saved and how many bytes, not with the value"
+       "ja": "保存するファイルの名 —— 取次の設定の保存先のフォルダからの相対の所で、渡せば取次がファイルに書き、値の代わりに `SavedFile`（`AV-21`）を返す（表 T-035 の `AG-12` の ⑨）",
+       "en": "The file to save to, relative to the save folder the person set in the relay's settings. When given, the relay writes the file and answers with where the relay saved the file and how many bytes the file holds, not with the value"
       }
      },
      {
-      "name": "overwrite",
+      "name": "canOverwrite",
       "type": "boolean",
       "meaning": {
        "ja": "既にあるファイルを上書きするか —— 取次の設定「上書きの前に確認する」が入っているあいだは `true` が無ければ `fileExists` で拒むので、人に問うてから渡す（上書きの前の中身は `.bak` に 1 世代残る）",
-       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless this is true; ask the person first, unless they told you not to ask in this conversation. The old file is kept as <name>.bak"
+       "en": "Whether to replace a file that exists. While the relay's 'confirm before overwrite' setting is on, an existing file is refused with fileExists unless canOverwrite is true; ask the person first, unless the person told you not to ask in this conversation. The old file is kept as <name>.bak"
       }
      }
     ]
@@ -1069,7 +1183,7 @@
      "ja": "見せる"
     },
     "name": "focusTask",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
@@ -1081,16 +1195,16 @@
       }
      }
     ],
-    "returns": "AgentFocusOutcome",
+    "returns": "FocusOutcome",
     "carries": {
      "ja": [
       "指定したタスクが載るタスクグループと祖先を展開し、見える位置へ表示を寄せる",
-      "⚠️ 書き込みである —— タスクを見せるために表示を変える（畳んだタスクグループを展開する・表のスケジュールフィルタが隠すタスクを表示にする）ときは、その変更が呼んだ書き手の履歴の 1 段になる（`FR-031`）。",
+      "⚠️ 書き込みである —— タスクを見せるために表示を変える（折りたたんだタスクグループを展開する・表の日程抽出が隠すタスクを表示にする）ときは、その変更が呼んだ書き手の履歴の 1 段になる（`FR-031`）。",
       "寄せるだけなら段を足さない（表示の位置は履歴に残らない）。"
      ],
      "en": [
-      "Expands the task groups and ancestors the task sits in and scrolls it into view.",
-      "This is a write: when the task can only be shown by changing what is shown (expanding a collapsed task group, or showing a task a table's schedule filter hides), that change is a step of its own in the edit history, written by you. Scrolling alone adds no step."
+      "Expands the task groups and ancestors the task sits in and scrolls the task into view.",
+      "focusTask is a write: when the task can only be shown by changing what is shown (expanding a collapsed task group, or showing a task a table's schedule filter hides), the change is a separate step in the edit history, written by you. Scrolling alone adds no step."
      ]
     },
     "source": {
@@ -1103,7 +1217,7 @@
      "ja": "見せる"
     },
     "name": "showOnlyTasks",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
@@ -1115,22 +1229,22 @@
       }
      }
     ],
-    "returns": "AgentWriteOutcome",
+    "returns": "WriteOutcome",
     "carries": {
      "ja": [
-      "`uid` の並びを受けて、検索の表の表示の列を、並びのタスクを「表示」・ほかのすべてを「非表示」に置き換え、検索の表のスケジュールフィルタを掛ける。",
-      "空の並びを受けたら検索の表のスケジュールフィルタを解除する（表示の列の値は残す）。",
+      "`uid` の並びを受けて、検索の表の表示の列を、並びのタスクを「表示」・ほかのすべてを「非表示」に置き換え、検索の表で日程抽出する。",
+      "空の並びを受けたら検索の表の日程抽出を解除する（表示の列の値は残す）。",
       "解除を `null` にしないのは、道具の入力に型の並びを刷らないためである（表 T-035 の `AG-12` の ⑧）。",
-      "検索パネルが出ていなければ最小化で出してから掛ける —— スケジュールフィルタはウィンドウと一緒に生きる（`TV-8`）。",
+      "検索パネルが出ていなければ最小化で出してから日程抽出する —— 日程抽出はウィンドウと一緒に生きる（`TV-8`）。",
       "掛けたら帯（`U-67`）が出る —— 人の画面に何が起きたかが残る。",
-      "展開は `TV-6` のとおり —— 検索の表のスケジュールフィルタを掛けているあいだに「非表示」から「表示」になった行のタスクだけを展開する。",
-      "⚠️ 遅延診断レポートの表と担当リストの表のスケジュールフィルタには触れない。",
-      "出す命令は `setTableView`（表 T-108 の `CM-92`）1 つであり、未保存の編集（`FR-100`）で取り消しの 1 段である（`FR-031` の 表 T-027 の `UN-20`）"
+      "展開は `TV-6` のとおり —— 検索の表で日程抽出しているあいだに「非表示」から「表示」になった行のタスクだけを展開する。",
+      "⚠️ 遅延診断レポートの表と担当リストの表の日程抽出には触れない。",
+      "出す命令は `editTableWindow`（表 T-108 の `CM-112`）1 つであり、未保存の編集（`FR-100`）で「元に戻す」の 1 段である（`FR-031` の 表 T-027 の `UN-20`）"
      ],
      "en": [
-      "Shows only the listed tasks: rewrites the visibility column of the Search Panel task table and turns on that table's schedule filter, as the person can.",
+      "Shows only the listed tasks: rewrites the visibility column of the Search Window task table and turns on the schedule filter of the Search Window task table, as the person can.",
       "An empty list turns the filter off and keeps the visibility values.",
-      "Opens the Search Panel minimized if it is not shown, and the page shows its band so the person sees what happened. The Delay Diagnostics Report and Resource List filters are not touched."
+      "Opens the Search Window minimized if the Search Window is not shown, and the page shows the Search Window band so the person sees what happened. The Delay Diagnosis Report and Resource List filters are not touched."
      ]
     },
     "source": {
@@ -1142,23 +1256,23 @@
     "group": {
      "ja": "見せる"
     },
-    "name": "runDelayDiagnostics",
-    "kind": "method",
+    "name": "runDelayDiagnosis",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [],
-    "returns": "AgentWriteOutcome",
+    "returns": "WriteOutcome",
     "carries": {
      "ja": [
-      "画面で遅延診断を実行する —— 人が炎（`IC-107`）を押したのと同じく、診断し、遅延診断レポートの窓を開き、進捗マーカーに診断の印を出す（`FR-130`）。",
+      "画面で遅延診断を実行する —— 人が炎（`IC-107`）を押したのと同じく、診断し、遅延診断レポートの窓を開き、進捗マークに診断の印を出す（`FR-130`）。",
       "窓が開いていれば【再診断】（`IC-168`）と同じく作り直す。",
-      "文書は変えない（`FR-130` の MUST NOT）ので刻印は変わらず、取り消しの段も積まない。",
-      "診断の値を読むのは `readDelayDiagnostics`（`AM-19`）であり、こちらは画面に出すだけである（CR-803）"
+      "文書は変えない（`FR-130` の MUST NOT）ので刻印は変わらず、「元に戻す」の段も積まない。",
+      "診断の値を読むのは `readDelayDiagnosis`（`AM-19`）であり、こちらは画面に出すだけである（CR-803）"
      ],
      "en": [
-      "Runs the Delay Diagnostics on the screen, as the person's flame button does: it diagnoses, opens the Delay Diagnostics Report window and shows the diagnosis marks on the progress markers.",
-      "When the window is already open it runs the diagnosis again, as its Re-diagnose button does.",
-      "It changes no document, so the stamp stays and no undo step is added.",
-      "readDelayDiagnostics reads the values; this tool only shows them on the screen."
+      "Runs the Delay Diagnosis on the screen, as the person's flame button does: runDelayDiagnosis diagnoses, opens the Delay Diagnosis Report window and shows the diagnosis marks on the progress markers.",
+      "When the window is already open, runDelayDiagnosis runs the diagnosis again, as the Re-diagnose button of the window does.",
+      "runDelayDiagnosis changes no document, so the stamp stays and no undo step is added.",
+      "readDelayDiagnosis reads the values; runDelayDiagnosis only shows the values on the screen."
      ]
     },
     "source": {
@@ -1171,34 +1285,66 @@
      "ja": "見せる"
     },
     "name": "closeWindow",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
-      "name": "which",
-      "type": "'delayDiagnosticsReport' | 'propertiesPanel'",
+      "name": "tableWindow",
+      "type": "TableWindowName",
       "meaning": {
-       "ja": "閉じるもの —— 遅延診断レポートの窓か、プロパティパネル",
-       "en": "What to close: the Delay Diagnostics Report window or the Properties Panel"
-      }
+       "ja": "閉じる窓 —— 遅延診断レポートのウィンドウ（`delayDiagnosisReportWindow`）",
+       "en": "The window to close: the Delay Diagnosis Report window (delayDiagnosisReportWindow)"
+      },
+      "xProvisional": [
+       {
+        "provisionalRow": "PN-12",
+        "basis": "JDG-4476",
+        "alphaName": "part",
+        "provisionalName": "tableWindow",
+        "note": "final, not applied yet; list name window; type TableWindowName; propertiesPanel moves to the new member closePropertiesPanel"
+       }
+      ]
      }
     ],
-    "returns": "AgentWriteOutcome",
+    "returns": "WriteOutcome",
     "carries": {
      "ja": [
-      "遅延診断レポートの窓かプロパティパネルを閉じる —— 人がその閉じる入口（`IC-52`）を押したのと同じである（CR-803）。",
-      "レポートの窓は窓だけを閉じ、進捗マーカーの診断の印は残す（`RW-1`）。",
-      "プロパティパネルは、その閉じる入口と同じく閉じる（`FR-072`）。",
+      "遅延診断レポートのウィンドウを閉じる —— 人がその閉じる入口（`IC-52`）を押したのと同じである（CR-803）。",
+      "窓だけを閉じ、進捗マークの診断の印は残す（`RW-1`）。",
       "閉じていれば何もしない —— 文書は変えない"
      ],
      "en": [
-      "Closes the Delay Diagnostics Report window or the Properties Panel, as its close button does.",
-      "The report window closes alone and the diagnosis marks stay on the progress markers; the Properties Panel closes as its close button closes it.",
-      "When it is already closed nothing happens. It changes no document."
+      "Closes the Delay Diagnosis Report window, as the close button of the window does.",
+      "The window closes alone and the diagnosis marks stay on the progress markers.",
+      "When the Delay Diagnosis Report window is already closed, nothing happens. closeWindow changes no document."
      ]
     },
     "source": {
-     "ja": "表 T-346 の `RW-1` ／ `FR-072` ／ 表 T-109 の `IC-52`"
+     "ja": "表 T-346 の `RW-1` ／ 表 T-109 の `IC-52`"
+    }
+   },
+   {
+    "id": "AM-35",
+    "group": {
+     "ja": "見せる"
+    },
+    "name": "closePropertiesPanel",
+    "memberType": "method",
+    "purity": "non-pure",
+    "arguments": [],
+    "returns": "WriteOutcome",
+    "carries": {
+     "ja": [
+      "プロパティパネルを閉じる —— 人がその閉じる入口を押したのと同じである（`FR-072`）。",
+      "閉じていれば何もしない —— 文書は変えない"
+     ],
+     "en": [
+      "Closes the Properties Panel, as the close button of the panel does.",
+      "When the Properties Panel is already closed, nothing happens. closePropertiesPanel changes no document."
+     ]
+    },
+    "source": {
+     "ja": "`FR-072`"
     }
    },
    {
@@ -1207,29 +1353,29 @@
      "ja": "待つ"
     },
     "name": "watchChanges",
-    "kind": "method",
+    "memberType": "method",
     "purity": "non-pure",
     "arguments": [
      {
       "name": "receive",
-      "type": "AgentChangeReceiver",
+      "type": "ChangeReceiver",
       "meaning": {
        "ja": "変更を受け取る手",
-       "en": "Receives the notices; the MCP tool takes waitMs instead"
+       "en": "Receives the notices; the MCP tool takes waitMilliseconds instead"
       }
      }
     ],
     "mcpOnlyKeys": [
      {
-      "name": "waitMs",
+      "name": "waitMilliseconds",
       "type": "number",
       "meaning": {
        "ja": "待つ長さ（ミリ秒） —— 切れたら「まだ無い」を値で返す（`AG-12` の ⑤） —— 取次の締め切り（`_assets/design-mcp-relay.md` の 5）より短い 40,000 で頭打ちにする",
-       "en": "How long to wait, in milliseconds; when it runs out you get 'nothing yet'. Capped at 40000, below the relay's 45-second deadline"
+       "en": "How long to wait, in milliseconds; when the wait runs out you get 'nothing yet'. Capped at 40000, below the relay's 45-second deadline"
       }
      }
     ],
-    "returns": "AgentWatch",
+    "returns": "WatchOutcome",
     "carries": {
      "ja": [
       "自分以外が確定した変更を待つ"
@@ -1248,7 +1394,7 @@
     [
      "⚠️ **見せ方の群を読む面も、書く面も置かない。**",
      "見せ方の群は文書の一部であり（表 T-052 の `DR-1` / `DR-3`）、**読むのは `AM-3`、書くのは `AM-7` である。**",
-     "別の面を立てると、同じものへの道が 2 本になる（1.9）。"
+     "別の面を立てると、同じものへの道が 2 本になる（1.12）。"
     ],
     [
      "⚠️ **クリップボードと `localStorage` は本表に無い。**",
@@ -1282,21 +1428,21 @@
   "rows": [
    {
     "id": "AV-1",
-    "name": "AgentWriteRequest",
+    "name": "WriteRequest",
     "shape": "interface",
     "fields": [
      {
       "name": "expectedStamp",
       "type": "DocumentStamp",
       "meaning": {
-       "ja": "呼ぶ側が最後に読んだ刻印 —— 今の刻印と 1 つでも違えば束ごと拒む（`AG-2`）"
+       "ja": "呼ぶ側が最後に読んだ刻印 —— 今の刻印と 1 つでも違えばバッチごと拒む（`AG-2`）"
       }
      },
      {
       "name": "commands",
       "type": "readonly DocumentCommand[]",
       "meaning": {
-       "ja": "命令の束 —— 束の単位で原子的に適用する（`AG-3`）"
+       "ja": "命令のバッチ —— バッチの単位で原子的に適用する（`AG-3`）"
       }
      }
     ],
@@ -1306,7 +1452,7 @@
    },
    {
     "id": "AV-2",
-    "name": "AgentWriteOutcome",
+    "name": "WriteOutcome",
     "shape": "union",
     "variants": [
      {
@@ -1315,7 +1461,7 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "true",
         "meaning": {
          "ja": "受理した"
@@ -1329,10 +1475,10 @@
         }
        },
        {
-        "name": "hasUpdatedSchedule",
+        "name": "isScheduleDataUpdated",
         "type": "boolean",
         "meaning": {
-         "ja": "日程データの群を動かしたか（動かせば日程データの群の刻が進む —— `FR-063`）"
+         "ja": "スケジュールデータの群を動かしたか（動かせばスケジュールデータの群の刻が進む —— `FR-063`）"
         }
        },
        {
@@ -1350,7 +1496,7 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "false",
         "meaning": {
          "ja": "拒んだ"
@@ -1358,7 +1504,7 @@
        },
        {
         "name": "refusal",
-        "type": "AgentRefusal",
+        "type": "Refusal",
         "meaning": {
          "ja": "拒否の値"
         }
@@ -1372,43 +1518,180 @@
    },
    {
     "id": "AV-3",
-    "name": "AgentRefusal",
+    "name": "Refusal",
     "shape": "interface",
     "fields": [
      {
-      "name": "target",
+      "name": "refusedBy",
+      "type": "'page' | 'relay'",
+      "meaning": {
+       "ja": "拒んだ側 —— ページか取次か"
+      }
+     },
+     {
+      "name": "member",
       "type": "string",
       "meaning": {
-       "ja": "拒まれた対象（メンバの行 ID か、拒んだ規則の在りか）"
+       "ja": "拒まれた呼び出しのメンバ（道具）の名（例 `applyCommands`）"
       }
      },
      {
       "name": "reason",
-      "type": "AgentRefusalReason",
+      "type": "RefusalReason",
       "meaning": {
        "ja": "理由の区分"
-      }
-     },
-     {
-      "name": "stamp",
-      "type": "DocumentStamp",
-      "meaning": {
-       "ja": "今の刻印 —— 刻印が食い違って拒んだとき（`staleStamp`）も文書は返さず、呼ぶ側が要るものを読み直す（`AG-2`）"
-      }
-     },
-     {
-      "name": "refusals",
-      "type": "readonly Refusal[]",
-      "meaning": {
-       "ja": "拒まれた命令ごとの拒否（`AG-3`）"
       }
      },
      {
       "name": "message",
       "type": "string",
       "meaning": {
-       "ja": "人が読む説明"
+       "ja": "人が読む英語の説明 —— 仕様の行 ID を含めない"
       }
+     },
+     {
+      "name": "stamp",
+      "type": "DocumentStamp",
+      "meaning": {
+       "ja": "今の刻印 —— `refusedBy` が `page` のときだけ持ち、刻印が食い違って拒んだとき（`staleStamp`）も文書は返さず、呼ぶ側が要るものを読み直す（`AG-2`）"
+      },
+      "optional": true
+     },
+     {
+      "name": "commandRefusals",
+      "type": "readonly CommandRefusal[]",
+      "meaning": {
+       "ja": "拒まれた命令ごとの拒否 —— `reason` が `commandRefused` のときだけ持つ（`AG-3`）"
+      },
+      "optional": true
+     },
+     {
+      "name": "documentFaults",
+      "type": "readonly { readonly jsonPointer: string; readonly reason: RefusalReason; readonly message: string }[]",
+      "meaning": {
+       "ja": "インポートした文書の欠陥ごとの拒否 —— `reason` が `schemaViolation`・`documentInvalid` のときと、`grsJsonVersionTooNew` で読めなかった項目があるとき（メジャーが同じで新しい文書、`FR-360`）だけ持ち、1 つの欠陥は `jsonPointer`（文書の中の誤りの所、JSON Pointer）・`reason`・`message` を持つ —— メジャーが大きくて中身を見ずに拒んだときは持たない"
+      },
+      "optional": true
+     },
+     {
+      "name": "pageUrl",
+      "type": "string",
+      "meaning": {
+       "ja": "人が開くページの所（`pageNotConnected` と `browserNotOpened` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "waitedSeconds",
+      "type": "number",
+      "meaning": {
+       "ja": "待った秒数（`relayTimedOut` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "fileName",
+      "type": "string",
+      "meaning": {
+       "ja": "渡された `fileName`（`badFileName` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "existingFilePath",
+      "type": "string",
+      "meaning": {
+       "ja": "既にあるファイルの所（`fileExists` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "saveFolder",
+      "type": "string",
+      "meaning": {
+       "ja": "保存先のフォルダ（`saveFolderUnavailable` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "sentName",
+      "type": "string",
+      "meaning": {
+       "ja": "送られた退いた名（`retiredName` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "replacementName",
+      "type": "string",
+      "meaning": {
+       "ja": "代わりの名 —— 代わりが無ければ持たない（`retiredName` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "converterUrl",
+      "type": "string",
+      "meaning": {
+       "ja": "古い形式の文書を、この造りが読む形式に変換するページの URL（`grsJsonVersionTooOld` のとき、`S-638`）"
+      },
+      "optional": true
+     },
+     {
+      "name": "newestKnownGrsJsonVersion",
+      "type": "string",
+      "meaning": {
+       "ja": "この造りが知る最新の `GRS JSON` の版（semver、`grsJsonVersionTooNew` のとき） —— `AM-2` と同じ値"
+      },
+      "optional": true
+     },
+     {
+      "name": "oldestReadableGrsJsonVersion",
+      "type": "string",
+      "meaning": {
+       "ja": "この造りが読む最も古い `GRS JSON` の版（semver、`grsJsonVersionTooOld` のとき） —— `newestKnownGrsJsonVersion` のメジャーに `.0.0` を付けた版"
+      },
+      "optional": true
+     },
+     {
+      "name": "missingTaskUids",
+      "type": "readonly number[]",
+      "meaning": {
+       "ja": "無かったタスクの `uid`（`notFound` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "cause",
+      "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser'",
+      "meaning": {
+       "ja": "インポートが着かなかった訳（`importNotApplied` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "jsonPointer",
+      "type": "string",
+      "meaning": {
+       "ja": "呼び方の中の誤りの所（JSON Pointer、`malformedRequest` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "min",
+      "type": "number",
+      "meaning": {
+       "ja": "範囲の下限（範囲の外で拒んだとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "max",
+      "type": "number",
+      "meaning": {
+       "ja": "範囲の上限（範囲の外か上限で拒んだとき）"
+      },
+      "optional": true
      }
     ],
     "source": {
@@ -1417,44 +1700,44 @@
    },
    {
     "id": "AV-4",
-    "name": "AgentRefusalReason",
+    "name": "RefusalReason",
     "shape": "union",
     "lead": {
-     "ja": "次のどれか 1 つ —— ⛔ 1 つの値へ潰さない（`AG-9a`）"
+     "ja": "次のどれか 1 つ —— ⛔ 1 つの値へ潰さない（`AG-9a`） —— 理由の名は 1 つの名前空間で、拒否・命令ごとの拒否・文書の欠陥が同じ名を使い、呼ぶ側は知らない理由を失敗として扱う"
     },
     "variants": [
      {
       "type": "'staleStamp'",
       "meaning": {
-       "ja": "渡した刻印が今の刻印と違う（`AG-2`）"
+       "ja": "渡した刻印が今の刻印と 1 つでも違う（`AG-2`）"
       }
      },
      {
-      "type": "'notOwnStep'",
+      "type": "'notOwnEdit'",
       "meaning": {
        "ja": "戻す段・進める段を書いたのが呼んだ書き手でない（`AM-9`・`AM-10`）"
       }
      },
      {
-      "type": "'gestureInFlight'",
+      "type": "'dragInProgress'",
       "meaning": {
-       "ja": "人の操作が途中である"
+       "ja": "人が文書を変えるドラッグの途中である"
       }
      },
      {
-      "type": "'editingInPlace'",
+      "type": "'inPlaceEditInProgress'",
       "meaning": {
-       "ja": "人がその場で編集している途中である"
+       "ja": "人がその場の入力を確定していない"
       }
      },
      {
-      "type": "'questionAsked'",
+      "type": "'questionInProgress'",
       "meaning": {
-       "ja": "人に問いを出している途中である"
+       "ja": "人に確認の問いを出している"
       }
      },
      {
-      "type": "'deliveringNotices'",
+      "type": "'noticeDeliveryInProgress'",
       "meaning": {
        "ja": "変更の知らせを配っている途中である（Chapter 5.5）"
       }
@@ -1462,25 +1745,25 @@
      {
       "type": "'commandRefused'",
       "meaning": {
-       "ja": "束の命令のどれかが拒まれた（`AG-3`）"
+       "ja": "バッチの命令のどれかが拒まれ、バッチごと当てなかった（`AG-3`）"
       }
      },
      {
-      "type": "'unknownTask'",
+      "type": "'notFound'",
       "meaning": {
-       "ja": "指した `uid` のタスクが無い"
+       "ja": "名指した `uid` のタスクが無い"
       }
      },
      {
       "type": "'notDrawnYet'",
       "meaning": {
-       "ja": "まだ 1 度も描いていない"
+       "ja": "ページがまだ 1 度も描いていない"
       }
      },
      {
-      "type": "'tooTall'",
+      "type": "'imageTooTall'",
       "meaning": {
-       "ja": "絵が書き出せる高さに収まらない（`FR-025`）"
+       "ja": "絵がエクスポートできる高さに収まらない（`FR-025`）"
       }
      },
      {
@@ -1496,7 +1779,7 @@
       }
      },
      {
-      "type": "'notAvailable'",
+      "type": "'notImplemented'",
       "meaning": {
        "ja": "このページの結線に、そのメンバが使うコンポーネントが無い"
       }
@@ -1504,29 +1787,323 @@
      {
       "type": "'malformedRequest'",
       "meaning": {
-       "ja": "呼び方の形が違う（`FR-028`）"
+       "ja": "呼び方・命令の形がスキーマに合わない（`FR-028`）"
       }
      },
      {
-      "type": "CodecRefusalReason",
+      "type": "'historyEmpty'",
       "meaning": {
-       "ja": "取り込みの読みが拒んだ理由（表 T-233 の行 ID）"
+       "ja": "戻す（進める）段が履歴に無い"
       }
      },
      {
-      "type": "InvariantRow",
+      "type": "'fixProposalsEmpty'",
       "meaning": {
-       "ja": "取り込みの検証（`FR-023`）が拒んだ不変条件（Chapter 6.1 の 表 T-220 の行 ID）"
+       "ja": "当てる修正案が 1 つも無い"
+      }
+     },
+     {
+      "type": "'importNotApplied'",
+      "meaning": {
+       "ja": "インポートが着かなかった（人が取り消した・開く途中だった・検証を通らなかった）"
+      }
+     },
+     {
+      "type": "'schemaViolation'",
+      "meaning": {
+       "ja": "渡した GRS JSON がスキーマに合わない"
+      }
+     },
+     {
+      "type": "'grsJsonVersionTooNew'",
+      "meaning": {
+       "ja": "`GRS JSON` の版のメジャーがこの造りの知る最新の版のメジャーより大きいか、メジャーが同じで新しく、読めなかった項目がある"
+      }
+     },
+     {
+      "type": "'grsJsonVersionTooOld'",
+      "meaning": {
+       "ja": "`GRS JSON` の版のメジャーがこの造りの読む最も古い版のメジャーより小さいか、文書が `grsJsonVersion` を持たない"
+      }
+     },
+     {
+      "type": "'documentInvalid'",
+      "meaning": {
+       "ja": "インポートの検証（`FR-023`）が文書を拒んだ"
+      }
+     },
+     {
+      "type": "'retiredName'",
+      "meaning": {
+       "ja": "退いた名（メンバ・引数・命令の名）が送られた"
+      }
+     },
+     {
+      "type": "'pageNotConnected'",
+      "meaning": {
+       "ja": "取次に GRS のページが繋がっていない（取次だけ）"
+      }
+     },
+     {
+      "type": "'relayTimedOut'",
+      "meaning": {
+       "ja": "ページが締め切りまでに答えなかった（取次だけ）"
+      }
+     },
+     {
+      "type": "'browserNotOpened'",
+      "meaning": {
+       "ja": "取次が人の PC の既定のブラウザーを起動できなかった（取次だけ）"
+      }
+     },
+     {
+      "type": "'badFileName'",
+      "meaning": {
+       "ja": "`fileName` が保存先のフォルダの中の相対のファイル名でない（取次だけ）"
+      }
+     },
+     {
+      "type": "'fileExists'",
+      "meaning": {
+       "ja": "そのファイルが既にあり、`canOverwrite` が真でない（取次だけ）"
+      }
+     },
+     {
+      "type": "'saveFolderUnavailable'",
+      "meaning": {
+       "ja": "保存先のフォルダを作れない・読めない・書けない（取次だけ）"
+      }
+     },
+     {
+      "type": "'relayAgentApiVersionTooOld'",
+      "meaning": {
+       "ja": "取次の `Agent API` の版がページの求める最低の版に届かないので、取次が閉じる符号 4000 でページを断った（取次だけが返す `AV-23`・`AV-24` の `connectionRefusalReason` の値で、拒否の理由ではない —— 表 T-035 の `AG-12` の ⑦、BGQA75 の問 4）"
+      }
+     },
+     {
+      "type": "'pageAgentApiVersionTooOld'",
+      "meaning": {
+       "ja": "ページの `Agent API` の版が取次の求める最低の版に届かないか、最初の文の形が CR-905 より前の形なので、取次がページを断った（取次だけが返す `AV-23`・`AV-24` の `connectionRefusalReason` の値で、拒否の理由ではない —— 同上）"
+      }
+     },
+     {
+      "type": "'duplicateKey'",
+      "meaning": {
+       "ja": "（文書の欠陥）主キーの値が同じ配列の中で重複する"
+      }
+     },
+     {
+      "type": "'danglingReference'",
+      "meaning": {
+       "ja": "（文書の欠陥）外部キーが指す行が文書に無い"
+      }
+     },
+     {
+      "type": "'taskParentCycle'",
+      "meaning": {
+       "ja": "（文書の欠陥）タスクの親子が循環している"
+      }
+     },
+     {
+      "type": "'taskGroupTreeTooDeep'",
+      "meaning": {
+       "ja": "（文書の欠陥）タスクグループの入れ子が深さの上限を超える"
+      }
+     },
+     {
+      "type": "'noCalendar'",
+      "meaning": {
+       "ja": "（文書の欠陥）暦が 1 つも無い"
+      }
+     },
+     {
+      "type": "'fillAndStrokeBothInvisible'",
+      "meaning": {
+       "ja": "（文書の欠陥）塗りと線が同時に見えない"
+      }
+     },
+     {
+      "type": "'finishBeforeStart'",
+      "meaning": {
+       "ja": "（文書の欠陥）タスクの予定か実績の終わりが始まりより前"
+      }
+     },
+     {
+      "type": "'lastDayBeforeFirstDay'",
+      "meaning": {
+       "ja": "（文書の欠陥）最後の日が最初の日より前（ハイライトボックス・全体表示の期間）"
+      }
+     },
+     {
+      "type": "'slopeWithoutFinish'",
+      "meaning": {
+       "ja": "（文書の欠陥）傾斜を持つタスクが終わりを持たない"
+      }
+     },
+     {
+      "type": "'slopeLongerThanTask'",
+      "meaning": {
+       "ja": "（文書の欠陥）傾斜の和が期間（暦日）を超える"
+      }
+     },
+     {
+      "type": "'unusableDate'",
+      "meaning": {
+       "ja": "（文書の欠陥）日付・日時が読めない、または受け入れる日の外"
+      }
+     },
+     {
+      "type": "'importOriginCountAhead'",
+      "meaning": {
+       "ja": "（文書の欠陥）インポートの元の数えが文書の MSPDI のインポートの数を超える"
+      }
+     },
+     {
+      "type": "'outOfRange'",
+      "meaning": {
+       "ja": "（文書の欠陥）設定の値が、別の設定の値を名指す下限・上限を満たさない"
+      }
+     },
+     {
+      "type": "'calendarWithoutWorkingDay'",
+      "meaning": {
+       "ja": "（文書の欠陥）文書の暦が稼働する曜日を持たない"
+      }
+     },
+     {
+      "type": "'taskGroupParentCycle'",
+      "meaning": {
+       "ja": "（文書の欠陥）タスクグループの親子が循環している"
+      }
+     },
+     {
+      "type": "'lastTaskGroupBeforeFirst'",
+      "meaning": {
+       "ja": "（文書の欠陥）ハイライトボックスの最後のタスクグループが最初のタスクグループより上"
+      }
+     },
+     {
+      "type": "'noTaskGroup'",
+      "meaning": {
+       "ja": "（文書の欠陥）タスクグループが 1 つも無い"
+      }
+     },
+     {
+      "type": "'milestoneShapeMismatch'",
+      "meaning": {
+       "ja": "（文書の欠陥）形のプロパティが `milestone` に合わない"
+      }
+     },
+     {
+      "type": "'invalidWorkingTimes'",
+      "meaning": {
+       "ja": "（文書の欠陥）1 日の時間帯の本数・順・重なりが規則に合わない"
+      }
+     },
+     {
+      "type": "'fileTooLarge'",
+      "meaning": {
+       "ja": "（文書の欠陥）インポートするファイルが大きさの上限を超える"
+      }
+     },
+     {
+      "type": "'tooManyTasks'",
+      "meaning": {
+       "ja": "（文書の欠陥）インポートするタスクの数が上限を超える"
+      }
+     },
+     {
+      "type": "'taskTreeTooDeep'",
+      "meaning": {
+       "ja": "（文書の欠陥）インポートするタスクの木の深さが上限を超える"
+      }
+     },
+     {
+      "type": "'taskWithoutDates'",
+      "meaning": {
+       "ja": "（文書の欠陥）タスクに予定の始まりか終わりが無い"
+      }
+     },
+     {
+      "type": "'notFound'",
+      "meaning": {
+       "ja": "（命令）名指した行（タスク・タスクグループ・箱・担当・割当・線）が無い"
+      }
+     },
+     {
+      "type": "'alreadyExists'",
+      "meaning": {
+       "ja": "（命令）作ろうとした線・割当が既にある"
+      }
+     },
+     {
+      "type": "'hyperlinkSchemeNotAllowed'",
+      "meaning": {
+       "ja": "（命令）リンクの宛先が `javascript:`・`vbscript:`・`data:` で始まる"
+      }
+     },
+     {
+      "type": "'siblingListMismatch'",
+      "meaning": {
+       "ja": "（命令）並べ直す一覧が兄弟をちょうど 1 度ずつ名指さない"
+      }
+     },
+     {
+      "type": "'pinLimitReached'",
+      "meaning": {
+       "ja": "（命令）ピン止めの数が上限"
+      }
+     },
+     {
+      "type": "'uidLimitReached'",
+      "meaning": {
+       "ja": "（命令）`uid` が上限に届いた文書に、新しい物を足そうとした"
+      }
+     },
+     {
+      "type": "'newTaskGroupIdMissing'",
+      "meaning": {
+       "ja": "（命令）コピーの新しい id が対応に無い"
+      }
+     },
+     {
+      "type": "'selfDependency'",
+      "meaning": {
+       "ja": "（命令）依存の両端が同じタスク"
+      }
+     },
+     {
+      "type": "'alreadyStarted'",
+      "meaning": {
+       "ja": "（命令）実績を始めようとしたタスクが既に始まっている"
+      }
+     },
+     {
+      "type": "'unknownCommand'",
+      "meaning": {
+       "ja": "（命令）どの命令でもない `type`"
+      }
+     },
+     {
+      "type": "'notImplemented'",
+      "meaning": {
+       "ja": "（命令）まだ作っていないプロパティ（`allowedEditorGroupName`）を書こうとした"
+      }
+     },
+     {
+      "type": "'fieldSetAndCleared'",
+      "meaning": {
+       "ja": "（命令）同じプロパティを `set` と `clear` の両方に書いた"
       }
      }
     ],
     "source": {
-     "ja": "表 T-035 の `AG-9a` ／ `FR-028` ／ 表 T-233 ／ 表 T-220"
+     "ja": "表 T-035 の `AG-9a` ／ `FR-028`"
     }
    },
    {
     "id": "AV-5",
-    "name": "AgentExport",
+    "name": "ExportOutcome",
     "typeParameters": [
      "TValue"
     ],
@@ -1534,21 +2111,21 @@
     "variants": [
      {
       "label": {
-       "ja": "書き出せたとき"
+       "ja": "エクスポートできたとき"
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "true",
         "meaning": {
-         "ja": "書き出せた"
+         "ja": "エクスポートできた"
         }
        },
        {
         "name": "value",
         "type": "TValue",
         "meaning": {
-         "ja": "書き出した値"
+         "ja": "エクスポートした値"
         }
        }
       ]
@@ -1559,7 +2136,7 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "false",
         "meaning": {
          "ja": "拒んだ"
@@ -1567,7 +2144,7 @@
        },
        {
         "name": "refusal",
-        "type": "AgentRefusal",
+        "type": "Refusal",
         "meaning": {
          "ja": "拒否の値"
         }
@@ -1581,7 +2158,7 @@
    },
    {
     "id": "AV-6",
-    "name": "AgentFocusOutcome",
+    "name": "FocusOutcome",
     "shape": "union",
     "variants": [
      {
@@ -1590,7 +2167,7 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "true",
         "meaning": {
          "ja": "受理した"
@@ -1604,10 +2181,10 @@
         }
        },
        {
-        "name": "hasUpdatedSchedule",
+        "name": "isScheduleDataUpdated",
         "type": "boolean",
         "meaning": {
-         "ja": "日程データの群を動かしたか"
+         "ja": "スケジュールデータの群を動かしたか"
         }
        },
        {
@@ -1625,7 +2202,7 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "false",
         "meaning": {
          "ja": "拒んだ"
@@ -1633,7 +2210,7 @@
        },
        {
         "name": "refusal",
-        "type": "AgentRefusal",
+        "type": "Refusal",
         "meaning": {
          "ja": "拒否の値"
         }
@@ -1647,14 +2224,14 @@
    },
    {
     "id": "AV-7",
-    "name": "AgentImportSource",
+    "name": "ImportSource",
     "shape": "union",
     "lead": {
      "ja": "次の 3 つの形のどれか —— どの形も同じ読み方で読み、同じものを拒む"
     },
     "variants": [
      {
-      "type": "Document",
+      "type": "ScheduleDocument",
       "meaning": {
        "ja": "文書そのもの"
       }
@@ -1666,7 +2243,7 @@
       "fields": [
        {
         "name": "document",
-        "type": "Document",
+        "type": "ScheduleDocument",
         "meaning": {
          "ja": "文書"
         }
@@ -1694,21 +2271,22 @@
    },
    {
     "id": "AV-8",
-    "name": "AgentShownTasks",
+    "name": "DrawnTasks",
     "shape": "interface",
     "fields": [
      {
       "name": "drawnTaskUids",
-      "type": "readonly number[] | null",
+      "type": "readonly number[]",
       "meaning": {
-       "ja": "いま日程表に描いているタスクの `uid` の並び —— スケジュールフィルタを掛けた表が 1 つも無ければ `null`（`TV-1`）"
-      }
+       "ja": "絵に描いているタスクの `uid` —— 表が日程を絞っているときだけ持ち、空でも書く"
+      },
+      "optional": true
      },
      {
-      "name": "filteringTables",
-      "type": "readonly VisibilityTable[]",
+      "name": "filteringTableWindows",
+      "type": "readonly TableWindowName[]",
       "meaning": {
-       "ja": "スケジュールフィルタを掛けている表の名の並び"
+       "ja": "日程を絞っている表のウィンドウ —— 空でもいつも書く"
       }
      }
     ],
@@ -1718,7 +2296,7 @@
    },
    {
     "id": "AV-9",
-    "name": "AgentDelayDiagnostics",
+    "name": "DelayDiagnosisReport",
     "shape": "interface",
     "extends": "DelayDiagnosticsReport",
     "lead": {
@@ -1727,26 +2305,49 @@
     "fields": [
      {
       "name": "fixProposals",
-      "type": "readonly DelayFixRow[]",
+      "type": "readonly FixProposalRow[]",
       "meaning": {
        "ja": "修正案の行（`DX-11`）"
       }
      },
      {
       "name": "fixLog",
-      "type": "readonly DelayFixLogRow[]",
+      "type": "readonly FixLogRow[]",
       "meaning": {
-       "ja": "修正の記録の行（`DX-12`）"
+       "ja": "修正の記録の行（`DX-12`） —— `fixedBy` は、その行を当てた書き手（人か AI か、AI が名乗った名）"
       }
      }
     ],
     "source": {
      "ja": "`AM-19` ／ `FR-134` の 表 T-317"
-    }
+    },
+    "xProvisional": [
+     {
+      "provisionalRow": "PN-8",
+      "basis": "JDG-4396",
+      "alphaName": "outcome",
+      "provisionalName": "isDiagnosed",
+      "note": "final, not applied yet; a field of the type it extends (declared in src); becomes a boolean"
+     },
+     {
+      "provisionalRow": "PN-9",
+      "basis": "JDG-4397",
+      "alphaName": "terminalsReached",
+      "provisionalName": "reachedEndTaskCount",
+      "note": "final, not applied yet; a field of the bottleneck rows of the type it extends (declared in src)"
+     },
+     {
+      "provisionalRow": "PN-10",
+      "basis": "JDG-4398",
+      "alphaName": "markerStates",
+      "provisionalName": "diagnosisMarks",
+      "note": "final, not applied yet; a field of the type it extends (declared in src); inside, row becomes taskUid and diagnosisMark"
+     }
+    ]
    },
    {
     "id": "AV-10",
-    "name": "AgentChangeReceiver",
+    "name": "ChangeReceiver",
     "shape": "function",
     "lead": {
      "ja": "知らせを 1 つずつ受け取る手（何も返さない）"
@@ -1767,11 +2368,11 @@
    },
    {
     "id": "AV-11",
-    "name": "AgentWatch",
+    "name": "WatchOutcome",
     "shape": "interface",
     "fields": [
      {
-      "name": "hasReplacedEarlierWatch",
+      "name": "isEarlierWatchReplaced",
       "type": "boolean",
       "meaning": {
        "ja": "先に購読していた手を置き換えたか"
@@ -1783,7 +2384,7 @@
       "meaning": {
        "ja": "購読をやめ、やめた購読があったかを返す"
       },
-      "kind": "method",
+      "memberType": "method",
       "purity": "non-pure"
      }
     ],
@@ -1810,13 +2411,6 @@
       "meaning": {
        "ja": "今の刻印 —— 文書は持たず、呼ぶ側が要るものを読み直す（`AG-6`）"
       }
-     },
-     {
-      "name": "mark",
-      "type": "WatcherMark",
-      "meaning": {
-       "ja": "どこまで受け取ったかの印（日程データの群の刻）"
-      }
      }
     ],
     "source": {
@@ -1825,16 +2419,16 @@
    },
    {
     "id": "AV-15",
-    "name": "AgentImportOutcome",
+    "name": "ImportOutcome",
     "shape": "union",
     "variants": [
      {
       "label": {
-       "ja": "取り込みが着いたとき"
+       "ja": "インポートが着いたとき"
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "true",
         "meaning": {
          "ja": "受理した"
@@ -1848,10 +2442,10 @@
         }
        },
        {
-        "name": "hasUpdatedSchedule",
+        "name": "isScheduleDataUpdated",
         "type": "boolean",
         "meaning": {
-         "ja": "日程データの群を動かしたか（`FR-063`）"
+         "ja": "スケジュールデータの群を動かしたか（`FR-063`）"
         }
        }
       ]
@@ -1862,17 +2456,17 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "true",
         "meaning": {
          "ja": "問いを出した —— まだ書いていない"
         }
        },
        {
-        "name": "asked",
+        "name": "pendingQuestion",
         "type": "string",
         "meaning": {
-         "ja": "人に出した問いの在りか（`U-61` か `QN-17`）"
+         "ja": "人に出した問いの名（変わらない英語の名 —— 合流の 3 択 `U-61` か、ファイルを開く問い `QN-17`）"
         }
        },
        {
@@ -1890,7 +2484,7 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "false",
         "meaning": {
          "ja": "拒んだ"
@@ -1898,7 +2492,7 @@
        },
        {
         "name": "refusal",
-        "type": "AgentRefusal",
+        "type": "Refusal",
         "meaning": {
          "ja": "拒否の値"
         }
@@ -1912,7 +2506,7 @@
    },
    {
     "id": "AV-16",
-    "name": "AgentSearchPage",
+    "name": "SearchWindowPage",
     "shape": "interface",
     "fields": [
      {
@@ -1931,13 +2525,13 @@
      },
      {
       "name": "columns",
-      "type": "readonly AgentTableColumn[]",
+      "type": "readonly TableColumn[]",
       "meaning": {
        "ja": "タスクの表の列の一覧（`AV-17`）"
       }
      },
      {
-      "name": "taskTotal",
+      "name": "taskRowCount",
       "type": "number",
       "meaning": {
        "ja": "絞った後のタスクの行の数 —— マイルストーンと親タスクも 1 行に数える"
@@ -1964,11 +2558,11 @@
    },
    {
     "id": "AV-17",
-    "name": "AgentTableColumn",
+    "name": "TableColumn",
     "shape": "interface",
     "fields": [
      {
-      "name": "id",
+      "name": "key",
       "type": "string",
       "meaning": {
        "ja": "列の行 ID（表 T-331 の `SQ-1` など）"
@@ -1989,10 +2583,10 @@
       }
      },
      {
-      "name": "kind",
+      "name": "valueType",
       "type": "'text' | 'date'",
       "meaning": {
-       "ja": "値の種類 —— 語か日付か（列のフィルタの形が違う）"
+       "ja": "値の種類 —— 語か日付か（列のフィルターの形が違う）"
       }
      }
     ],
@@ -2002,7 +2596,7 @@
    },
    {
     "id": "AV-18",
-    "name": "AgentTableRows",
+    "name": "TableRowsOutcome",
     "shape": "union",
     "source": {
      "ja": "`AM-28`"
@@ -2014,7 +2608,7 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "true",
         "meaning": {
          "ja": "読めた"
@@ -2029,20 +2623,20 @@
        },
        {
         "name": "columns",
-        "type": "readonly AgentTableColumn[]",
+        "type": "readonly TableColumn[]",
         "meaning": {
          "ja": "その表の列の一覧（`AV-17`）"
         }
        },
        {
         "name": "rows",
-        "type": "readonly AgentTableRow[]",
+        "type": "readonly TableRow[]",
         "meaning": {
          "ja": "行のうち、`offset` から `limit` まで（`AV-19`）"
         }
        },
        {
-        "name": "total",
+        "name": "rowCount",
         "type": "number",
         "meaning": {
          "ja": "絞った後の行の数"
@@ -2070,7 +2664,7 @@
       },
       "fields": [
        {
-        "name": "ok",
+        "name": "isAccepted",
         "type": "false",
         "meaning": {
          "ja": "拒んだ —— 知らない表の名（`malformedRequest`）"
@@ -2078,7 +2672,7 @@
        },
        {
         "name": "refusal",
-        "type": "AgentRefusal",
+        "type": "Refusal",
         "meaning": {
          "ja": "拒否の値"
         }
@@ -2089,7 +2683,7 @@
    },
    {
     "id": "AV-19",
-    "name": "AgentTableRow",
+    "name": "TableRow",
     "shape": "interface",
     "fields": [
      {
@@ -2101,7 +2695,7 @@
      },
      {
       "name": "cells",
-      "type": "readonly AgentTableCell[]",
+      "type": "readonly TableCell[]",
       "meaning": {
        "ja": "列ごとの画面の値（`AV-20`）"
       }
@@ -2113,7 +2707,7 @@
    },
    {
     "id": "AV-20",
-    "name": "AgentTableCell",
+    "name": "TableCell",
     "shape": "interface",
     "fields": [
      {
@@ -2137,18 +2731,18 @@
    },
    {
     "id": "AV-21",
-    "name": "AgentSavedFile",
+    "name": "SavedFile",
     "shape": "interface",
     "fields": [
      {
-      "name": "ok",
+      "name": "isAccepted",
       "type": "true",
       "meaning": {
        "ja": "書いた"
       }
      },
      {
-      "name": "savedTo",
+      "name": "savedFilePath",
       "type": "string",
       "meaning": {
        "ja": "書いたファイルの絶対の所（保存先のフォルダの下）"
@@ -2162,7 +2756,7 @@
       }
      },
      {
-      "name": "backedUpTo",
+      "name": "backupFilePath",
       "type": "string | null",
       "meaning": {
        "ja": "上書きの前の中身を移した `.bak` の絶対の所（保存先のフォルダの下） —— 上書きでなければ `null`"
@@ -2171,6 +2765,212 @@
     ],
     "source": {
      "ja": "⚠️ 取次だけが返す（MCP だけの鍵 `fileName` の答え） ／ 表 T-035 の `AG-12` の ⑨ ／ `_assets/design-mcp-relay.md` の 5"
+    }
+   },
+   {
+    "id": "AV-22",
+    "name": "CommandRefusal",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "commandIndex",
+      "type": "number",
+      "meaning": {
+       "ja": "バッチの中の命令の位置（0 から）"
+      }
+     },
+     {
+      "name": "commandType",
+      "type": "string",
+      "meaning": {
+       "ja": "拒まれた命令の名（命令の `type`）"
+      }
+     },
+     {
+      "name": "jsonPointer",
+      "type": "string",
+      "meaning": {
+       "ja": "命令の中の誤りの所（JSON Pointer、例 `/set/finish`）"
+      },
+      "optional": true
+     },
+     {
+      "name": "reason",
+      "type": "RefusalReason",
+      "meaning": {
+       "ja": "拒まれた理由"
+      }
+     },
+     {
+      "name": "message",
+      "type": "string",
+      "meaning": {
+       "ja": "人が読む英語の説明 —— 仕様の行 ID を含めない"
+      }
+     },
+     {
+      "name": "sentName",
+      "type": "string",
+      "meaning": {
+       "ja": "送られた退いた名（`retiredName` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "replacementName",
+      "type": "string",
+      "meaning": {
+       "ja": "代わりの名 —— 代わりが無ければ持たない（`retiredName` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "min",
+      "type": "number",
+      "meaning": {
+       "ja": "範囲の下限（`outOfRange` のとき）"
+      },
+      "optional": true
+     },
+     {
+      "name": "max",
+      "type": "number",
+      "meaning": {
+       "ja": "範囲の上限（`outOfRange`・`taskGroupTreeTooDeep`・`pinLimitReached` のとき）"
+      },
+      "optional": true
+     }
+    ],
+    "source": {
+     "ja": "表 T-035 の `AG-3` ／ 表 T-108"
+    }
+   },
+   {
+    "id": "AV-23",
+    "name": "PageConnection",
+    "shape": "interface",
+    "fields": [
+     {
+      "name": "pageUrl",
+      "type": "string",
+      "meaning": {
+       "ja": "人が開くと取次にページが繋がるアドレスの全部 —— `http://127.0.0.1:` に始まり、`#` の後ろの鍵まで含み、取次が起動するたびに変わる"
+      }
+     },
+     {
+      "name": "isPageConnected",
+      "type": "boolean",
+      "meaning": {
+       "ja": "いまページが取次に繋がっているか —— 繋がっていれば `true`"
+      }
+     },
+     {
+      "name": "isRelayUpdateRecommended",
+      "type": "boolean",
+      "meaning": {
+       "ja": "取次が最後にページを受け入れたとき、取次の `Agent API` の版がページの勧める版に届かなかったか —— 届かなければ `true` で、ページが繋がっていない間は `false`（表 T-035 の `AG-12` の ⑦、BGQA75 の問 4）"
+      }
+     },
+     {
+      "name": "isPageUpdateRecommended",
+      "type": "boolean",
+      "meaning": {
+       "ja": "取次が最後にページを受け入れたとき、ページの `Agent API` の版が取次の勧める版に届かなかったか —— 届かなければ `true` で、ページが繋がっていない間は `false`（同上）"
+      }
+     },
+     {
+      "name": "connectionRefusalReason",
+      "type": "'relayAgentApiVersionTooOld' | 'pageAgentApiVersionTooOld'",
+      "meaning": {
+       "ja": "ページが繋がっていない間に取次が接続を版で断り、その後にページを受け入れていないときだけ持つ —— 取次が古くて断ったとき `relayAgentApiVersionTooOld`、ページが古くて断ったとき（CR-905 より前のページを閉じる符号 4000 で断ったときも）`pageAgentApiVersionTooOld`（同上）"
+      },
+      "optional": true
+     }
+    ],
+    "source": {
+     "ja": "⚠️ 取次だけが返す ／ `AM-36` ／ 表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1"
+    }
+   },
+   {
+    "id": "AV-24",
+    "name": "PageOpeningOutcome",
+    "shape": "union",
+    "variants": [
+     {
+      "label": {
+       "ja": "開いたとき、または既にページが繋がっていて開かなかったとき"
+      },
+      "fields": [
+       {
+        "name": "isAccepted",
+        "type": "true",
+        "meaning": {
+         "ja": "受けた"
+        }
+       },
+       {
+        "name": "pageUrl",
+        "type": "string",
+        "meaning": {
+         "ja": "開いたアドレスの全部 —— 表 T-400 の `AV-23` の `pageUrl` と同じ値"
+        }
+       },
+       {
+        "name": "isPageConnected",
+        "type": "boolean",
+        "meaning": {
+         "ja": "いまページが取次に繋がっているか —— 真なら取次は何も開いておらず、開いた直後は偽である"
+        }
+       },
+       {
+        "name": "isRelayUpdateRecommended",
+        "type": "boolean",
+        "meaning": {
+         "ja": "取次が最後にページを受け入れたとき、取次の `Agent API` の版がページの勧める版に届かなかったか —— 届かなければ `true` で、ページが繋がっていない間は `false`（表 T-035 の `AG-12` の ⑦、BGQA75 の問 4）"
+        }
+       },
+       {
+        "name": "isPageUpdateRecommended",
+        "type": "boolean",
+        "meaning": {
+         "ja": "取次が最後にページを受け入れたとき、ページの `Agent API` の版が取次の勧める版に届かなかったか —— 届かなければ `true` で、ページが繋がっていない間は `false`（同上）"
+        }
+       },
+       {
+        "name": "connectionRefusalReason",
+        "type": "'relayAgentApiVersionTooOld' | 'pageAgentApiVersionTooOld'",
+        "meaning": {
+         "ja": "ページが繋がっていない間に取次が接続を版で断り、その後にページを受け入れていないときだけ持つ —— 取次が古くて断ったとき `relayAgentApiVersionTooOld`、ページが古くて断ったとき（CR-905 より前のページを閉じる符号 4000 で断ったときも）`pageAgentApiVersionTooOld`（同上）"
+        },
+        "optional": true
+       }
+      ]
+     },
+     {
+      "label": {
+       "ja": "拒んだとき"
+      },
+      "fields": [
+       {
+        "name": "isAccepted",
+        "type": "false",
+        "meaning": {
+         "ja": "拒んだ —— 取次が既定のブラウザーを起動できなかった（`browserNotOpened`）"
+        }
+       },
+       {
+        "name": "refusal",
+        "type": "Refusal",
+        "meaning": {
+         "ja": "拒否の値 —— 開くアドレスの全部を `pageUrl` に持つ"
+        }
+       }
+      ]
+     }
+    ],
+    "source": {
+     "ja": "⚠️ 取次だけが返す ／ `AM-37` ／ 表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1・5"
     }
    }
   ]

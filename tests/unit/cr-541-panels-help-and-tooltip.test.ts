@@ -1,6 +1,6 @@
 // CR-541: what the screen shows in the properties panel, the help and the tooltip.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,7 +16,7 @@ import {
   emptyScreenSession,
   type ScreenSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionWith } from '../../src/entity/document-model/selection/selection'
 import {
   NOT_STORED_HELP_SIZES,
@@ -34,24 +34,27 @@ import {
 } from '../fixtures/fake-browser'
 import { REQUIREMENTS, taskGroupDocument, rowOf, taskOf } from './cr-541-stage'
 
-const Q07 = '⭐ パネルが文書の設定を出しているあいだ、その欄は読むだけとすること（MUST）'
-const Q08 = 'だけとすること（MUST）。⛔ 編集できると示してはならない（MUST NOT）'
-const Q08A = '⭐ ただし、別の要求がその入口を本面の欄として置いたときは、その欄だけは、その要求に従って選ばせること（MUST） —— `FR-041` のテーマ色の欄がこれである。'
-// WHY: CR-690 -- the order of the face's fields moved to table T-369, and no placing requirement names another field.
-const Q08B = '⭐ 本面の欄の並びと欄の名は 表 T-369 に従うこと（MUST）'
+const Q07 = 'プロパティパネルが文書設定を出している間、`GRS` は、`IMPS-100` の欄を除き、文書設定の欄を読むだけの欄とすること。'
+const Q08 = 'プロパティパネルが文書設定を出している間、`GRS` は、`IMPS-100` の欄を除き、文書設定の欄を編集できると示さないこと。'
+const Q08A = '別の要求が設定を変える入口を文書設定の面の欄として置いたとき、`GRS` は、別の要求が置いた欄を、置いた要求が定めるとおりに選ばせること（例: `FR-041` のテーマ色の欄）。'
+// Spec: T-369
+const Q08B = '`GRS` は、文書設定の面の欄の並びと欄の名を 表 T-369 に従わせること。'
+// Why: CR-856 (FO-18, IMPS-2009, IMPS-2010) -- the document information group heads the face; PF-1..PF-8 are editable, PF-9 is read only.
+const DOCUMENT_INFO_EDITABLE = ['PF-1', 'PF-2', 'PF-3', 'PF-4', 'PF-5', 'PF-6', 'PF-7', 'PF-8']
 const THEME_HUE_FIELD = 'K-60'
-// WHY: table T-369 places under K-60 the fields FO-3 to FO-16 name; FR-156, FR-157 and FR-158 placed the last four.
-// WHY: CR-755 (FO-15) -- the display time zones are four rows, the setting's row and its number.
+// Why: table T-369 places under K-60 the fields FO-3 to FO-16 name; FR-156, FR-157 and FR-158 placed the last four.
+// Why: CR-755 (FO-15) -- the display time zones are four rows, the setting's row and its number.
 const LATER_PLACED_FIELDS = ['K-125', 'K-85', 'K-143', 'K-71', 'IC-44', 'K-142', 'K-141', 'K-140', 'K-146', 'K-144', 'K-145:1', 'K-145:2', 'K-145:3', 'K-145:4', 'FO-17', 'IC-162']
-// WHY: FO-11's read-out holds the copy entrance (FX-7), a control on a field that is itself read only.
+// Why: FO-11's read-out holds the copy entrance (FX-7), a control on a field that is itself read only.
 const SHOWN_SPAN_FIELD = 'FX-6'
-const Q17 = '⭐ 画面に依存の種別を出すときは、本表の `名` の欄の略号（括弧の前の `FS` / `SF` / `FF` / `SS`）で出すこと（MUST）'
-const Q18 = '（MUST）。⛔ 保存した数（`linkType`）をそのまま出してはならない（MUST NOT）'
-const Q34 = '⛔ タイトルバーを本文のスクロールの中に置いてはならない（MUST NOT）'
-const Q38 = '説明をポインタの点に出すこと（MUST）'
-const IN_3_TAKES_NO_POINTER = '⭐ ツールチップはポインタを受け取らず、下へ通すこと（MUST）'
+const Q17 = '`GRS` は、画面に依存の種別を出すとき、表 T-018 の `名` の欄の略号（括弧の前の `FS` / `SF` / `FF` / `SS`）で出すこと。'
+const Q18 = '`GRS` は、保存した数（`linkType`）をそのまま画面に出さないこと。'
+// Spec: IMPS-1160
+const Q34 = '`GRS` は、タイトルバーを本文のスクロールの中に置かないこと。'
+const Q38 = '`EZ-6`（タスクの説明）の説明をポインターの点に出すこと'
+const IN_3_TAKES_NO_POINTER = '`GRS` は、ツールチップに当たったポインターを、ツールチップの下へ通すこと'
 const IN_7_BELOW =
-  '左上の隅を、ポインタの点と同じ横の位置で、点から `_assets/tbl-settings.md` の 表 T-206 の `S-460` だけ下に置く'
+  '左上の隅を、ポインターの点と同じ横の位置で、点から `_assets/tbl-settings.md` の 表 T-206 の `S-460` だけ下に置く'
 
 describe('CR-541 -- the clauses still stand in the manuscript', () => {
   it.each([Q07, Q08, Q08A, Q08B, Q17, Q18, Q34, Q38, IN_3_TAKES_NO_POINTER, IN_7_BELOW])('%s', (clause) => {
@@ -89,7 +92,7 @@ const sessionShowing = (showing: 'selection' | 'documentSettings'): ScreenSessio
     ...emptyScreenSession.screen,
     screenLanguage: 'ja',
     helpLanguage: 'ja',
-    propertiesPanelContentState:
+    currentPropertiesPanelContentState:
       showing === 'documentSettings'
         ? { kind: 'documentSettingsDisplayed' }
         : { kind: 'selectionDisplayed', subject: { selection: emptySelection(), taskGroupIds: [] } },
@@ -101,22 +104,23 @@ const KINDS = specTable('T-018').rows.map((one) => ({
   abbreviation: (bare(one.by['名'] ?? one.cells[2] ?? '').split('（')[0] ?? '').trim(),
 }))
 
-// see T-016, IR-1
-// WHY: a field carries its T-016 row id; the dependency kind is the Dependency row of linkType.
+// Spec: T-016, IR-1
+// Why: a field carries its T-016 row id; the dependency kind is the PredecessorLink row of type.
 const LINK_TYPE_SEAT =
   specTable('T-016').rows.find(
-    (one) => bare(one.by['対象'] ?? '') === 'Dependency' && (one.by['列（`GRS JSON`）'] ?? '').trim() === '`linkType`',
-  )?.id ?? 'no T-016 row for Dependency.linkType'
-const ERD_DETAIL = readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8')
+    (one) => bare(one.by['対象'] ?? '') === 'PredecessorLink' && (one.by['列（`GRS JSON`）'] ?? '').trim() === '`type`',
+  )?.id ?? 'no T-016 row for PredecessorLink.type'
+const ERD_DETAIL = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8')
 
 const dependencyDocument = (linkType: number) =>
   taskGroupDocument([{ id: 'task-group-1', parentId: null }, { id: 'task-group-2', parentId: null }], {}, {
     tasks: [
-      taskOf(1),
+      taskOf(1, { grs: { taskGroupId: 'task-group-1' } }),
       taskOf(2, {
         start: '2026-04-13T08:00:00',
         finish: '2026-04-17T17:00:00',
-        dependencies: [{ predecessorUid: 1, linkType, linkLag: null, lagFormat: null, carry: {}, carryElements: [] }],
+        predecessorLinks: [{ predecessorUid: 1, type: linkType }],
+        grs: { taskGroupId: 'task-group-2' },
       }),
     ],
   })
@@ -125,7 +129,7 @@ describe('FR-072 -- the document settings are read only in the panel, but for th
   const panel = () => {
     const document = taskGroupDocument([{ id: 'task-group-1', parentId: null }])
     return propertiesPanelFromSelection(
-      document.schedule as unknown as Schedule,
+      document.scheduleData as unknown as ScheduleData,
       document.documentSettings as never,
       emptySelection(),
       sessionShowing('documentSettings'),
@@ -139,15 +143,15 @@ describe('FR-072 -- the document settings are read only in the panel, but for th
     expect(described!.fields.length, 'premise: it shows some settings').toBeGreaterThan(0)
     const editable = described!.fields.filter((one) => one.isEditable).map((one) => one.row)
     expect(editable, 'no field is editable but the fields table T-369 places')
-      .toEqual([THEME_HUE_FIELD, ...LATER_PLACED_FIELDS])
+      .toEqual([...DOCUMENT_INFO_EDITABLE, THEME_HUE_FIELD, ...LATER_PLACED_FIELDS])
   })
 
   it(Q08, () => {
     const described = panel()
     const withControls = described!.fields.filter((one) => one.controls.length > 0).map((one) => one.row)
-    // WHY: FX-6 (the shown span and its copy entrance) stands after K-141 (FO-11), before K-140 (FO-12).
+    // Why: FX-6 (the shown span and its copy entrance) stands after K-141 (FO-11), before K-140 (FO-12).
     const afterShownSpan = LATER_PLACED_FIELDS.indexOf('K-140')
-    const placedWithControls = [THEME_HUE_FIELD, ...LATER_PLACED_FIELDS.slice(0, afterShownSpan), SHOWN_SPAN_FIELD, ...LATER_PLACED_FIELDS.slice(afterShownSpan)]
+    const placedWithControls = [...DOCUMENT_INFO_EDITABLE, THEME_HUE_FIELD, ...LATER_PLACED_FIELDS.slice(0, afterShownSpan), SHOWN_SPAN_FIELD, ...LATER_PLACED_FIELDS.slice(afterShownSpan)]
     expect(withControls, 'no field offers a control to change it but the fields table T-369 places')
       .toEqual(placedWithControls)
   })
@@ -157,14 +161,14 @@ describe('FR-072 -- the document settings are read only in the panel, but for th
     const hue = described!.fields.find((one) => one.row === THEME_HUE_FIELD)
     expect(hue?.isEditable, 'the excepted field is the one FR-041 places').toBe(true)
     expect(hue?.controls.map((one) => one.key), 'and it writes the theme hue').toEqual([
-      { holder: 'project', column: 'themeHue' },
+      { holder: 'documentSettings', column: 'themeHue' },
     ])
   })
 })
 
 describe('T-018 -- a dependency kind on the screen', () => {
-  it('premise: AT-46 is Dependency.linkType', () => {
-    expect(ERD_DETAIL).toContain('| AT-46 | `Dependency` | `linkType` |')
+  it('premise: AT-46 is PredecessorLink.type', () => {
+    expect(ERD_DETAIL).toContain('| AT-46 | `PredecessorLink` | `type` |')
   })
 
   it('premise: table T-018 gives the four abbreviations', () => {
@@ -175,7 +179,7 @@ describe('T-018 -- a dependency kind on the screen', () => {
   it.each(KINDS.map((one) => [one.abbreviation, one.linkType] as const))(`${Q17} -- %s (linkType %s)`, (abbreviation, linkType) => {
     const document = dependencyDocument(linkType)
     const described = propertiesPanelFromSelection(
-      document.schedule as unknown as Schedule,
+      document.scheduleData as unknown as ScheduleData,
       document.documentSettings as never,
       selectionWith(emptySelection(), { kind: 'dependency', successorUid: 2, ordinal: 0 }),
       sessionShowing('selection'),
@@ -188,7 +192,7 @@ describe('T-018 -- a dependency kind on the screen', () => {
   it.each(KINDS.map((one) => [one.abbreviation, one.linkType] as const))(`${Q18} -- %s (linkType %s)`, (_abbreviation, linkType) => {
     const document = dependencyDocument(linkType)
     const described = propertiesPanelFromSelection(
-      document.schedule as unknown as Schedule,
+      document.scheduleData as unknown as ScheduleData,
       document.documentSettings as never,
       selectionWith(emptySelection(), { kind: 'dependency', successorUid: 2, ordinal: 0 }),
       sessionShowing('selection'),
@@ -205,7 +209,7 @@ const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 function viewWith(part: Partial<ScreenView>): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: { documentTitle: null, openedFileName: null, fileSavedAt: null, fileSavedByteLength: null, fileNeverSavedText: '', commands: [], language: 'ja' },
     taskGroupPanel: { pinnedTitles: [], titles: [] },
     propertiesPanel: null,
@@ -221,7 +225,7 @@ function viewWith(part: Partial<ScreenView>): ScreenView {
 describe('FR-036 -- the help title row stands outside what scrolls', () => {
   it(Q34, () => {
     const HELP_MODAL = bareAll(rowOf('T-103', 'U-30').by['確定名（英）'] ?? '').find((one) => one.startsWith('Help')) ?? ''
-    expect(HELP_MODAL).toBe('Help Modal')
+    expect(HELP_MODAL).toBe('Help Window')
     const HELP: OpenModal = {
       surface: HELP_MODAL,
       heading: 'Help heading',
@@ -234,7 +238,7 @@ describe('FR-036 -- the help title row stands outside what scrolls', () => {
       copyrightNotice: 'Copyright notice',
       attributions: ['An attribution'],
       helpLegal: { licensedUnder: 'LicensedUnderHere', fullText: 'FullTextHere' },
-      // WHY: CR-828 made blockNotes a required member of the Help Modal view; these cases do not read the notes.
+      // Why: CR-828 made blockNotes a required member of the Help Window view; these cases do not read the notes.
       blockNotes: [],
       area: { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } },
       downloadLink: { words: '', address: '' },
@@ -268,7 +272,7 @@ describe('IN-3 / EZ-6 -- a task tooltip', () => {
       assignment: null,
       at: { x: 200, y: 150 },
     }
-    // WHY: a window the tip fits in below and to the right, so IN-7 leaves it at its first place.
+    // Why: a window the tip fits in below and to the right, so IN-7 leaves it at its first place.
     const built = stage({ 'App Header': 37, [TOOLTIP]: 700 })
     built.world.widthsByRole.set(TOOLTIP, 1000)
     domScreenSurface(wiringOf(built, THEME)).showScreenView(viewWith({ tooltips: [tip] }))

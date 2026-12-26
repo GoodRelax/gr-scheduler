@@ -1,15 +1,16 @@
 // DFC-1280, DFC-1410: table T-280 / T-283 / T-290 name the Esc words, the close targets and the confirmation questions the screen sends.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { specTable } from './spec-table'
 
-const TABLES = readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8')
+const TABLES = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8')
 const lineOf = (needle: string): string => TABLES.split('\n').find((line) => line.startsWith(needle)) ?? ''
 
+// Spec: T-283
 describe('DFC-1280 -- the words of an Esc rung and of a close target are named', () => {
   it('surfaceCloseAsked carries a target, and its three words are surface, panel and helpModal', () => {
     const line = lineOf('| `screen/surfaceCloseAsked`')
@@ -21,10 +22,11 @@ describe('DFC-1280 -- the words of an Esc rung and of a close target are named',
     expect(lineOf('| `screen/escapePressed`')).toContain('`rung`')
     const rungs = TABLES.split('\n').filter((line) => line.startsWith('| RG-'))
     const named = rungs.join('\n')
-    for (const word of ['searchPanel', 'helpModal', 'delayDiagnosticsReport', 'resourceList']) expect(named, word).toContain(word)
+    for (const word of ['searchPanel', 'helpModal', 'delayDiagnosisReport', 'resourceList']) expect(named, word).toContain(word)
   })
 })
 
+// Spec: QN-10, IC-106, HF-20, QN-1, QN-2, QN-3, T-234
 describe('DFC-1410 -- every question a change can raise is named by the confirmation square', () => {
   const raised = lineOf('| `fileFlow/changeQuestionRaised`')
 

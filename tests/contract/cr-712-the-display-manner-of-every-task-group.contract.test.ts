@@ -1,6 +1,6 @@
 // CR-712 wave 2 spec-only cases: the display column of tables T-233 / T-234 decides how each reason and question shows.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -11,9 +11,9 @@ import { QUESTION_DISPLAY_OF_ROW } from '../../src/use-case/advance-screen-sessi
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
-const PUBLISHED = readFileSync(join(SPEC, '_assets', 'tbl-published-entries.md'), 'utf8')
+const PUBLISHED = readRepoFile(join(SPEC, '_assets', 'tbl-published-entries.md'), 'utf8')
 
 type ReasonDisplay = 'show' | 'hide' | 'autoDismiss' | 'report'
 
@@ -45,28 +45,29 @@ interface NoticeRoster {
   }
 }
 
-const ROSTER = JSON.parse(readFileSync(join(SPEC, '_source', 'notice-reasons.json'), 'utf8')) as NoticeRoster
+const ROSTER = JSON.parse(readRepoFile(join(SPEC, '_source', 'notice-reasons.json'), 'utf8')) as NoticeRoster
 
 interface WordEntry {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly text: { readonly ja: string; readonly en: string }
   readonly nextStep?: { readonly ja: string; readonly en: string }
 }
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   readonly reasons: readonly WordEntry[]
   readonly invariants: readonly WordEntry[]
 }
 
-// WHY: each constant ends exactly at its marker, cut from section 4 of CR-712 as check 39 reads it.
-const FR_076_THE_COLUMN_HOLDS_IT = '理由ごとに画面へどう出すかは、表 T-233 の「表示の仕方」の欄が持つ（MUST）'
+// Why: each constant ends exactly at its marker, cut from section 4 of CR-712 as check 39 reads it.
+const FR_076_THE_COLUMN_HOLDS_IT = '`GRS` は、理由ごとに画面へどう出すかを、表 T-233 の「表示の仕方」の欄に従わせること'
+// Spec: IMPS-1132
 const FR_076_HIDE_IS_CARRIED =
-  '「出さない」の理由は、上げられても通知の欄に 1 枚を立てない —— 行は理由として残り、`Agent API` の拒否の値（表 T-035 の `AG-9a`）はその行を運ぶ。'
-const FR_076_NOT_DECIDED_AGAIN = '要求の本文に「告げる」と書かれていても、出すかどうかを本文で決め直してはならない（MUST NOT）'
-const FR_076_A_NEW_ROW_HAS_WORDS = '相乗り（表 T-233 のまとめ方の欄の「語は …」）を持たない行を足すときは、辞書の原稿にも項を足すこと（MUST）'
-const FR_076_A_RIDING_ROW_HAS_NONE = '相乗りする行の項を辞書に持ってはならない（MUST NOT）'
+  '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
+const FR_076_NOT_DECIDED_AGAIN = '⚠️ 要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さない'
+const FR_076_A_NEW_ROW_HAS_WORDS = '⚠️ 表 T-233 に相乗り（表 T-233 のまとめ方の欄の「語は …」）を持たない行を足す者は、`FR-038` の辞書の原稿にも項を足す'
+const FR_076_A_RIDING_ROW_HAS_NONE = '⚠️ `FR-038` の辞書は、相乗りする行の項を持たない'
 
-// WHY: the rows by display, copied from CR-712 section 3.2, so a row moved in the manuscript alone goes red.
+// Why: the rows by display, copied from CR-712 section 3.2, so a row moved in the manuscript alone goes red.
 const HIDDEN = [
   'RS-19', 'RS-22', 'RS-27', 'RS-28', 'RS-29', 'RS-30', 'RS-31', 'RS-32', 'RS-34',
   'RS-40', 'RS-44', 'RS-46', 'RS-49', 'RS-53', 'RS-55', 'RS-62', 'RS-74',
@@ -74,9 +75,10 @@ const HIDDEN = [
 const TIMED = [
   'RS-23', 'RS-33', 'RS-54', 'RS-56', 'RS-58', 'RS-59', 'RS-61', 'RS-63', 'RS-65', 'RS-66', 'RS-68',
   'RS-70', 'RS-69', 'RS-77',
-  'RS-84', 'RS-85', 'RS-86', 'RS-87', 'RS-88',
+  'RS-84', 'RS-85', 'RS-86', 'RS-87', 'RS-88', 'RS-92', 'RS-95', 'RS-98',
+  'RS-108',
 ] as const
-// WHY: CR-858 made RS-14 a refusal shown at once (OP-11, JDG-3584), so it left the reported rows.
+// Why: CR-858 made RS-14 a refusal shown at once (OP-11, JDG-3584), so it left the reported rows.
 const REPORTED = ['RS-16', 'RS-50', 'RS-51', 'RS-52', 'RS-60', 'RS-71', 'RS-72', 'RS-73'] as const
 const RIDING: Readonly<Record<string, string>> = {
   'RS-7': 'RS-6',
@@ -86,7 +88,7 @@ const RIDING: Readonly<Record<string, string>> = {
   'RS-42': 'RS-15',
 }
 
-// see T-233
+// Spec: T-233
 /** @purity pure */
 function wantedDisplayOf(id: string): ReasonDisplay {
   if ((HIDDEN as readonly string[]).includes(id)) return 'hide'
@@ -95,7 +97,7 @@ function wantedDisplayOf(id: string): ReasonDisplay {
   return 'show'
 }
 
-// see T-233
+// Spec: T-233
 const PRINTED_DISPLAY: Readonly<Record<ReasonDisplay, string>> = {
   show: '出す',
   hide: '出さない',
@@ -103,7 +105,7 @@ const PRINTED_DISPLAY: Readonly<Record<ReasonDisplay, string>> = {
   report: '`U-62` に並べる',
 }
 
-// see T-234
+// Spec: T-234
 const PRINTED_ASKING: Readonly<Record<QuestionDisplay, string>> = {
   ask: '問う',
   askOnlyWithUnsavedEdits: '保存していない編集があるときだけ問う',
@@ -118,9 +120,9 @@ function reasonRow(id: string): ReasonEntry {
 
 const INVARIANT_ROW = /^\| (IV-\d+) \|/
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function invariantRows(): readonly string[] {
-  const lines = readFileSync(join(SPEC, '05-07-design.md'), 'utf8').replace(/\r\n/g, '\n').split('\n')
+  const lines = readRepoFile(join(SPEC, '05-07-design.md'), 'utf8').replace(/\r\n/g, '\n').split('\n')
   const at = lines.findIndex((line) => line.startsWith('**表 T-220 —'))
   const out: string[] = []
   for (const line of lines.slice(at + 1)) {
@@ -142,13 +144,20 @@ describe('FR-076: the display column is the one place that decides', () => {
 })
 
 describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
-  // WHY: CR-755 retired the MSPDI time zone notice (an autoDismiss row): 85 -> 84; CR-772 retired four hidden rows: -> 80.
-  // WHY: CR-796 slice 1 added RS-90 (show): -> 81, show 36. CR-858 moved RS-14 from report to show: show 37, report 8.
-  it('the manuscript holds 81 reasons: show 37 (5 riding), autoDismiss 19, hide 17, report 8', () => {
+  // Why: CR-755 retired the MSPDI time zone notice (an autoDismiss row): 85 -> 84; CR-772 retired four hidden rows: -> 80.
+  // Why: CR-796 slice 1 added RS-90 (show): -> 81, show 36. CR-858 moved RS-14 from report to show: show 37, report 8.
+  // Why: DFC-3740 added RS-92 (autoDismiss), a refused browser store: -> 83, autoDismiss 20.
+  // Why: DFC-3844 added RS-95 (autoDismiss), a batch of children with one that would form a loop: -> 84, autoDismiss 21.
+  // Why: CR-865 retired the show row for the unread columns of a newer document, which FR-360 now refuses: -> 83, show 37.
+  // Why: CR-870 added RS-96 (show, NT-1), an MSPDI that does not conform to the schema: -> 84, show 38. CR-849 added RS-97 (show) and RS-98 (autoDismiss), hyperlinks: -> 86, show 39, autoDismiss 22.
+  // Why: CR-882 added RS-99 and RS-100 (show), the GRS Relay Connection Dialog: -> 88, show 41.
+  // Why: CR-905 wave 3 added RS-102 and RS-103 (show), the two update recommendations: -> 90, show 43. CR-915 added RS-104 and RS-105 (show): -> 92, show 45.
+  // Why: CR-915 (PR 169 final review M-1) added RS-108 (autoDismiss), characters and keys XML does not allow left out of an MSPDI export: -> 93, autoDismiss 23. CR-916 added RS-106 and RS-107 (show): -> 95, show 47.
+  it('the manuscript holds 95 reasons: show 47 (5 riding), autoDismiss 23, hide 17, report 8', () => {
     const count = (display: ReasonDisplay): number => ROSTER.reasons.filter((one) => one.display === display).length
-    expect(ROSTER.reasons).toHaveLength(81)
-    expect(count('show')).toBe(37)
-    expect(count('autoDismiss')).toBe(19)
+    expect(ROSTER.reasons).toHaveLength(95)
+    expect(count('show')).toBe(47)
+    expect(count('autoDismiss')).toBe(23)
     expect(count('hide')).toBe(17)
     expect(count('report')).toBe(8)
     expect(ROSTER.reasons.filter((one) => one.wordsOf !== undefined)).toHaveLength(5)
@@ -176,7 +185,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
 
   it('RS-77 is the new EX-3 row: NT-5, autoDismiss, sourced from EX-3', () => {
     const row = reasonRow('RS-77')
-    expect(row.scene.ja).toContain('工数を持つ文書を `MSPDI` へ書き出し、工数を書き換えなかった')
+    expect(row.scene.ja).toContain('工数を持つ文書を `MSPDI` へエクスポートし、工数を書き換えなかった')
     expect(row.manner).toBe('NT-5')
     expect(row.source.ja).toBe('表 T-033 の `EX-3`')
     expect(row.display).toBe('autoDismiss')
@@ -191,7 +200,7 @@ describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   it('table T-033 EX-3 names RS-77, once after the export', () => {
     const ex3 = specTable('T-033').rows.find((one) => one.id === 'EX-3')
     expect(ex3, 'table T-033 has EX-3').toBeDefined()
-    expect((ex3?.cells ?? []).join(' ')).toContain('（表 T-233 の `RS-77`、書き出しの後に 1 回）')
+    expect((ex3?.cells ?? []).join(' ')).toContain('相手側での更新が要ることを、エクスポートの後に 1 回通知すること（表 T-233 の `RS-77`）')
   })
 
   it('a refusal of the import check rides as the manuscript says: T-220, NT-1, show, IV-17 on RS-21', () => {
@@ -233,16 +242,16 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
     expect({ ...NOTICE_DISPLAY_OF_REASON }).toEqual(wanted)
   })
 
-  it('QUESTION_DISPLAY_OF_ROW gives every T-234 row its column: ask 13, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796)', () => {
+  it('QUESTION_DISPLAY_OF_ROW gives every T-234 row its column: ask 16, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796, QN-18 by CR-882, QN-19 by CR-905, QN-20 by CR-915)', () => {
     const wanted: Record<string, QuestionDisplay> = {}
     for (const one of ROSTER.questions) wanted[one.id] = one.display
     expect({ ...QUESTION_DISPLAY_OF_ROW }).toEqual(wanted)
-    expect(ROSTER.questions).toHaveLength(14)
-    expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(13)
+    expect(ROSTER.questions).toHaveLength(17)
+    expect(ROSTER.questions.filter((one) => one.display === 'ask')).toHaveLength(16)
     expect(QUESTION_DISPLAY_OF_ROW['QN-5']).toBe('askOnlyWithUnsavedEdits')
   })
 
-  // WHY: the applied PI-39 lists NOTICE_DISPLAY_OF_REASON only; QUESTION_DISPLAY_OF_ROW is read inside the use case (file-flow-values.ts), not by the shell.
+  // Why: the applied PI-39 lists NOTICE_DISPLAY_OF_REASON only; QUESTION_DISPLAY_OF_ROW is read inside the use case (file-flow-values.ts), not by the shell.
   it('PI-39 publishes NOTICE_DISPLAY_OF_REASON', () => {
     const pi39 = PUBLISHED.split('\n').find((line) => line.startsWith('| PI-39 |')) ?? ''
     expect(pi39).toContain('`NOTICE_DISPLAY_OF_REASON`')
@@ -250,28 +259,30 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
 })
 
 describe(`the dictionary follows the riding -- ${FR_076_A_RIDING_ROW_HAS_NONE}`, () => {
-  it('a riding row has no entry in reasons, and every other row of T-233 has one (76)', () => {
-    const entries = WORDS.reasons.map((one) => one.rowId)
+  // Why: CR-870 added RS-96 with words of its own: 78 -> 79. CR-849 added RS-97 and RS-98: -> 81. CR-882 added RS-99 and RS-100: -> 83.
+  // Why: CR-905 wave 3 added RS-102 and RS-103: -> 85. CR-915 added RS-104 and RS-105: -> 87, and RS-108: -> 88. CR-916 added RS-106 and RS-107: -> 90.
+  it('a riding row has no entry in reasons, and every other row of T-233 has one (90)', () => {
+    const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const rider of Object.keys(RIDING)) expect(entries, `${rider} rides and has no words of its own`).not.toContain(rider)
     const owners = ROSTER.reasons.filter((one) => one.wordsOf === undefined).map((one) => one.id)
     expect([...entries].sort()).toEqual([...owners].sort())
-    expect(entries).toHaveLength(76)
+    expect(entries).toHaveLength(90)
   })
 
   it('a hidden row keeps its words (JDG-1759)', () => {
-    const entries = WORDS.reasons.map((one) => one.rowId)
+    const entries = WORDS.reasons.map((one) => one.specTableRowId)
     for (const id of HIDDEN) expect(entries, `${id} keeps its words`).toContain(id)
   })
 
   it('invariants holds 22 rows with words in both languages, and IV-17 rides on RS-21', () => {
-    const entries = WORDS.invariants.map((one) => one.rowId)
+    const entries = WORDS.invariants.map((one) => one.specTableRowId)
     expect(entries).not.toContain('IV-17')
     expect(entries).toHaveLength(22)
     for (const one of WORDS.invariants) {
-      expect(one.text.ja, `${one.rowId} text ja`).not.toBe('')
-      expect(one.text.en, `${one.rowId} text en`).not.toBe('')
-      expect(one.nextStep?.ja ?? '', `${one.rowId} nextStep ja`).not.toBe('')
-      expect(one.nextStep?.en ?? '', `${one.rowId} nextStep en`).not.toBe('')
+      expect(one.text.ja, `${one.specTableRowId} text ja`).not.toBe('')
+      expect(one.text.en, `${one.specTableRowId} text en`).not.toBe('')
+      expect(one.nextStep?.ja ?? '', `${one.specTableRowId} nextStep ja`).not.toBe('')
+      expect(one.nextStep?.en ?? '', `${one.specTableRowId} nextStep en`).not.toBe('')
     }
   })
 })

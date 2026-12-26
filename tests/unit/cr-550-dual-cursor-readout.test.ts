@@ -1,6 +1,6 @@
-// CR-550: the Dual Cursor readout beside the pointer (DC-3) and EZ-6 standing down in the mode.
+// CR-550: the Dual Cursor readout beside the pointer (DC-3); CR-870: EZ-6 shown in the mode, below the readout.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import { calendarSpanOf, type Schedule, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, calendarSpanOf, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
@@ -38,35 +38,36 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { unbroken } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const DC_3_THREE_LINES = '本モードにいるあいだ、ポインタのそばに 3 行を小さく示すこと（MUST）'
+const DC_3_THREE_LINES = '本モードにいる間、`GRS` は、ポインターのそばに 3 行を示すこと'
 const DC_3_BY_DATE =
-  '⭐ 左と右は、カーソル A（`cursorADate`）とカーソル B（`cursorBDate`）の別ではなく、日付の順で名づけること（MUST）'
-const DC_3_FOLLOWING = '⭐ 追従している側の日付は、その線がいま立っている日とすること（MUST）'
-const DC_3_DATE = '日付は、表 T-029 の `CU-3` の日付の札と同じ書き方で書くこと（MUST）'
+  '`GRS` は、左と右を、カーソル A（`cursorADate`）とカーソル B（`cursorBDate`）の別ではなく、日付の順で名づけること'
+const DC_3_FOLLOWING = '`GRS` は、追従している側の日付を、追従している線がいま立っている日とすること'
+const DC_3_DATE = '`GRS` は、日付を、表 T-029 の `CU-3` の日付のラベルと同じ書き方で書くこと'
 const DC_3_SPAN =
-  '⭐ 間隔は、2 つの日付のうち早いほうを E、遅いほうを L として、年・か月・日の数 y・m・d と暦日の数 n を 1 行に書くこと（MUST）'
-const DC_3_ZEROS = '⭐ y・m・d は、0 のときも省かずに 3 つとも書くこと（MUST）'
-const DC_3_ONE_DAY = 'n が 1 のときは `(1 day)` と書くこと（MUST）'
+  '`GRS` は、間隔を、2 つの日付のうち早いほうを E、遅いほうを L として、年・か月・日の数 y・m・d と暦日の数 n で 1 行に書くこと'
+const DC_3_ZEROS = '`GRS` は、y・m・d を、0 のときも含めて 3 つとも書くこと'
+const DC_3_ONE_DAY = 'n が 1 のとき、`GRS` は、`(1 day)` と書くこと'
 const DC_3_UNDECIDED =
-  '日付が 1 つしか決まっていないときは、決まっている日付を左の行に示し、右の行と間隔の行を `—` で示すこと（MUST）'
+  '日付が 1 つしか決まっていないとき、`GRS` は、決まっている日付を左の行に示すこと。日付が 1 つしか決まっていないとき、`GRS` は、右の行と間隔の行を `—` で示すこと'
 const DC_3_PLACE =
-  '⭐ 置き方は、表 T-028 の `IN-7` の後段（ポインタの点に出す説明）に従い、ポインタを受け取らせないこと（MUST）'
+  '`GRS` は、3 行の置き方を、表 T-028 の `IN-7` の後段（ポインターの点に出す説明）に従わせること —— `IN-3` が `FR-092` の `EZ-6` の説明に定める例外と同じ置き方であり、3 行が画面の外で切れない。`GRS` は、3 行にポインターを受け取らせないこと'
 const IN_7_BELOW =
-  '左上の隅を、ポインタの点と同じ横の位置で、点から `_assets/tbl-settings.md` の 表 T-206 の `S-460` だけ下に置く'
+  '左上の隅を、ポインターの点と同じ横の位置で、点から `_assets/tbl-settings.md` の 表 T-206 の `S-460` だけ下に置く'
 const IN_7_RIGHT =
-  '右端が窓の右端から `S-339` の内側に収まらないときは、右端をポインタの点の横の位置に揃え、ポインタの左へ返すこと（MUST）'
+  '右端が窓の右端から `S-339` の内側に収まらないとき、`GRS` は、右端をポインターの点の横の位置に揃えて、説明をポインターの左へ返すこと'
 const IN_7_LEFT =
-  'それでも左端が窓の左端から `S-339` の内側に収まらないときは、左端を窓の左端から `S-339` の位置に置くこと（MUST）'
+  '左へ返しても左端が窓の左端から `S-339` の内側に収まらないとき、`GRS` は、左端を窓の左端から `S-339` の位置に置くこと'
 const IN_7_BOTTOM =
-  '下端が窓の下端から `S-339` の内側に収まらないときに限り、下端を点から `S-460` だけ上に揃え、ポインタの上へ返すこと（MUST）'
+  '下端が窓の下端から `S-339` の内側に収まらないとき、`GRS` は、下端を点から `S-460` だけ上に揃えて、説明をポインターの上へ返すこと —— 説明は常にマウスカーソルの下に出し、下に収まらないときだけ上へ返す'
 const IN_7_NOT_ABOVE =
-  '上へ返しても上端が窓の上端から `S-339` の内側に収まらないときは、返さずに下に置くこと（MUST）'
-const DC_3_NO_EZ_6 = '⛔ 本モードにいるあいだ、`EZ-6` の説明を出してはならない（MUST NOT）'
-const DC_3_NOT_EXPORTED = '⛔ 書き出し（表 T-076）に出してはならない（MUST NOT）'
-const EZ_6_NOT_IN_MODE =
-  '⛔ `Dual Cursor` のモード（表 T-029a の `DC-1` から `DC-4` のあいだ）にいるあいだは、出してはならない（MUST NOT）'
+  '上へ返しても上端が窓の上端から `S-339` の内側に収まらないとき、`GRS` は、説明を返さずに下に置くこと'
+// Why: CR-870 (BGQA21 Q7 = a) turned these two from "not shown" to "shown", and placed the tip below the readout.
+const DC_3_EZ_6_SHOWN = '本モードにいる間も、`GRS` は、`EZ-6` の説明を出すこと'
+const DC_3_NOT_EXPORTED = '`GRS` は、3 行をエクスポート（表 T-076）に出さないこと'
+const EZ_6_IN_MODE =
+  '`Dual Cursor` のモード（表 T-029a の `DC-1` から `DC-4` のあいだ）にいる間も、`GRS` は、本行の説明を出すこと'
 
 const CLAUSES = [
   DC_3_THREE_LINES,
@@ -83,9 +84,9 @@ const CLAUSES = [
   IN_7_LEFT,
   IN_7_BOTTOM,
   IN_7_NOT_ABOVE,
-  DC_3_NO_EZ_6,
+  DC_3_EZ_6_SHOWN,
   DC_3_NOT_EXPORTED,
-  EZ_6_NOT_IN_MODE,
+  EZ_6_IN_MODE,
 ]
 
 describe('CR-550 -- the clauses still stand in the manuscript', () => {
@@ -98,7 +99,7 @@ const LEFT_WORD = '左: '
 const RIGHT_WORD = '右: '
 const SPAN_WORD = '間隔: '
 const UNDECIDED = '—'
-// WHY: the CU-3 form, written out from the manuscript's examples (2026/04/01 is a Wednesday).
+// Why: the CU-3 form, written out from the manuscript's examples (2026/04/01 is a Wednesday).
 const APRIL_2026: Readonly<Record<number, string>> = {
   1: '2026/04/01 (水)',
   2: '2026/04/02 (木)',
@@ -123,83 +124,49 @@ const nested = (flat: Readonly<Record<string, unknown>>): Record<string, unknown
 }
 
 const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
-  nested({ ...SETTINGS_DEFAULTS, scrollDate: '2026-03-25', scrollTaskGroupId: 'g1', ...part }) as unknown as DocumentSettings
+  nested({
+    ...SETTINGS_DEFAULTS,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: '2026-03-25',
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: 'g1',
+      topEdgeTaskGroupOffsetPercent: 0,
+    },
+    ...part,
+  }) as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const TASK = {
+const TASK: Task = {
   uid: 1,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: 'alpha',
   start: '2026-04-01T08:00:00',
   finish: '2026-04-08T17:00:00',
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualDuration: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
-} as unknown as Task
+  grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
+}
 
-const SCHEDULE = {
-  project: {
-    title: 'A',
-    calendarUid: null,
-    statusDate: null,
-    startDate: null,
-    themeHue: 214,
-    uidHighWaterMark: 100,
-    importSequence: 0,
-    revision: 1,
-    carry: {},
-    carryElements: [],
-  },
-  calendars: [],
+const SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 100,
+  mspdiImportCount: 0,
+  project: { title: 'A', revision: 1 },
   tasks: [TASK],
-  resources: [],
-  assignments: [],
-  taskGroups: [
-    {
-      id: 'g1',
-      parentId: null,
-      name: 'task group',
-      derivedFromTaskUid: null,
-      order: 0,
-      treeState: 'auto', color: null,
-      minHeightPx: null,
-    },
-  ],
-  taskGroupMembers: [{ taskUid: 1, taskGroupId: 'g1' }],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [{ id: 'g1', name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+}
 
 type Mode = 'off' | 'placingCursorA' | 'placingCursorB'
 
 type Placed = { readonly cursorADate: string; readonly cursorBDate: string } | null
 
-// WHY: DC-1 holds the two dates in the screen values (CR-572), no longer in the document.
+// Why: DC-1 holds the two dates in the screen values (CR-572), no longer in the document.
 const sessionIn = (mode: Mode, placed: Placed = null, language: 'ja' | 'en' = 'ja'): ScreenSession => ({
   ...emptyScreenSession,
   screen: {
     ...emptyScreenSession.screen,
     screenLanguage: language,
     helpLanguage: language,
-    dualCursorModeState: mode === 'off' ? { kind: 'off' } : { kind: 'on', child: { kind: mode } },
+    currentDualCursorModeState: mode === 'off' ? { kind: 'off' } : { kind: 'on', child: { kind: mode } },
     dualCursor: mode === 'off' ? null : placed,
   },
 })
@@ -228,7 +195,7 @@ const readingsAt = (pointer: { x: number; y: number } | null, part: Record<strin
 
 const stageOf = (stored: Placed) => {
   const settings = settingsOf()
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, settings, regions)
   const axis = timeAxisOf(settings, regions)
   const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2
@@ -244,6 +211,7 @@ const stageOf = (stored: Placed) => {
 
 const STORED = { cursorADate: '2026-04-01T00:00:00', cursorBDate: '2026-04-15T00:00:00' }
 
+// Spec: DC-3
 describe('DC-3 -- the readout', () => {
   it(DC_3_THREE_LINES, () => {
     const stage = stageOf(STORED)
@@ -398,6 +366,7 @@ const drawnReadout = (at: { x: number; y: number }, room: { width: number; heigh
 const OFFSET = NOT_STORED_HELP_SIZES['S-460']
 const MARGIN = NOT_STORED_HELP_SIZES['S-339']
 
+// Spec: DC-3, IN-7
 describe('DC-3 / IN-7 -- where the readout stands', () => {
   it(`${DC_3_PLACE} / ${IN_7_BELOW}`, () => {
     const { style, left, top } = drawnReadout({ x: 100, y: 120 }, { width: 1000, height: 700 })
@@ -434,7 +403,7 @@ const taskTooltips = (mode: Mode): number => {
   const settings = stage.settings
   const readings = readingsAt(
     { x: stage.pointOn(2026, 4, 3).x, y: stage.middleY },
-    // WHY: EZ-6, S-439 -- the task wait is its own value, not S-124 (CR-576)
+    // Why: EZ-6, S-439 -- the task wait is its own value, not S-124 (CR-576)
     {
       pointerRestedMs: SETTINGS_CONSTANTS.taskHintDelayMs,
       hintTargetDwellMs: SETTINGS_CONSTANTS.taskHintDelayMs,
@@ -447,18 +416,20 @@ const taskTooltips = (mode: Mode): number => {
   ).length
 }
 
-describe('EZ-6 -- not while the Dual Cursor mode stands', () => {
-  it(DC_3_NO_EZ_6, () => {
+// Spec: EZ-6, DC-3
+describe('EZ-6 -- shown while the Dual Cursor mode stands (CR-870)', () => {
+  it(DC_3_EZ_6_SHOWN, () => {
     expect(taskTooltips('off'), 'premise: out of the mode the task tooltip is due').toBe(1)
-    expect(taskTooltips('placingCursorA')).toBe(0)
+    expect(taskTooltips('placingCursorA'), 'placing cursor A: the task tooltip is still due').toBe(1)
   })
 
-  it(EZ_6_NOT_IN_MODE, () => {
+  it(EZ_6_IN_MODE, () => {
     expect(taskTooltips('off'), 'premise').toBe(1)
-    expect(taskTooltips('placingCursorB')).toBe(0)
+    expect(taskTooltips('placingCursorB'), 'placing cursor B: the task tooltip is still due').toBe(1)
   })
 })
 
+// Spec: DC-3
 describe('DC-3 -- the export', () => {
   it(DC_3_NOT_EXPORTED, () => {
     const stage = stageOf(STORED)

@@ -1,6 +1,6 @@
 // CR-781 / CR-797 spec-only contract over the shell: IC-107 with the report window open (minimized included) closes the window alone; with it closed it runs the diagnosis again and opens it; IC-40 ends the diagnosis (the End Diagnostics entry is retired); IC-168 re-runs it with the window kept open.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -14,34 +14,35 @@ import { windowStage, type WindowStage } from './cr-760-stage'
 import { specTable, unbroken } from './spec-table'
 
 const FR_130_OPEN_CLOSES_ONLY_THE_WINDOW =
-  '診断を出しているあいだに同じ入口を押したら、遅延診断レポートの窓（`FR-134` の 表 T-346 の `RW-1`）が開いていれば（最小化を含む）、窓の `IC-52` と同じく窓だけを閉じ、窓だけを閉じていれば（`IC-52`）いまの文書で診断をやり直し、その結果をマーカーと一覧に出して窓を開くこと（MUST）'
-const FR_130_MARKS_STAY = '⭐ 窓が開いているときの押下は窓の `IC-52` と同じに働き、診断の印は残る'
-const FR_130_ENDED_BY = '診断の表示を終えるのは、`IC-40`（`FR-049`）を押したときである（`RW-1`）'
-const FR_130_RERUN_BY_IC_168 = '窓の `IC-168`（`RW-3`）を押したら、窓を開いたまま、いまの文書で診断をやり直し、その結果をマーカーと一覧に出すこと（MUST）'
-const RW_1_OPEN_PRESS = '窓が開いているあいだ（最小化（`IC-129`）を含む）に `IC-107` を押したときは、`IC-52` と同じく窓だけを閉じる（`FR-130`）'
-const RW_1_PRESSED_LOOK = '`IC-107` の押されている見た目（表 T-237 の `EN-2`）は、窓が開いていること'
-const RW_1_UNPRESSED_WITH_MARKS = '窓だけを閉じて印が残っているあいだは押されていない見た目である'
-const RW_1_ENDING = '診断の表示を終える入口は、進捗マーカーの表示の切替 `IC-40`（`FR-049`）である —— 終えると窓が閉じ、診断の印が消え、修正の記録を捨てる（`RW-16`）'
-const RW_1_IC_168 = '窓の `IC-168`（`RW-3`）は、窓を開いたまま診断をやり直す（`FR-130`）—— 位置・大きさ・語・フィルタ・並べ替え・修正の記録を保つ（`RW-8`・`RW-16`）'
-const RW_3_HEAD = '左から、`IC-168`（再診断 —— 語の入口、語は `_assets/tbl-settings.md` の 表 T-206 の `S-623` の太さ、`RW-1`）・`IC-140`（`[.md]`）・`IC-108`（クリップボードへコピーする）・入力欄。'
-const RW_3_EVERY_TABLE = '`IC-168` は 3 つの表（`RW-11`）のどれを出しているときも置く。'
+  '診断を出していて、遅延診断レポートの窓（`FR-134` の 表 T-346 の `RW-1`）が開いている間（最小化を含む）、`IC-107` を押したとき、`GRS` は、窓の `IC-52` と同じく窓だけを閉じること。'
+const FR_130_MARKS_STAY = '`IMPS-553` —— ⭐ 窓が開いているときの押下は窓の `IC-52` と同じに働き、印は診断した時のまま残り、文書が変わってもやり直さない（`IMPS-556`、利用者が定めた）。'
+const FR_130_ENDED_BY = '`GRS` は、`IC-40`（`FR-049`）を押したときにだけ、診断の表示を終えること（`RW-1`）。'
+const FR_130_RERUN_BY_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま、いまの文書で診断をやり直すこと。窓の `IC-168` を押したとき、`GRS` は、やり直した結果をマーカーと一覧に出すこと。'
+const RW_1_OPEN_PRESS = '窓が開いている間（最小化（`IC-129`）を含む）、`IC-107` を押したとき、`GRS` は、`IC-52` と同じく窓だけを閉じること（`FR-130`）。'
+const RW_1_PRESSED_LOOK = '窓が開いている間（`_assets/tbl-settings.md` の 表 T-206 の `S-451`）、`GRS` は、`IC-107` を押されている見た目（表 T-237 の `EN-2`）で描くこと。'
+const RW_1_UNPRESSED_WITH_MARKS = '窓だけを閉じている間、`GRS` は、`IC-107` を押されていない見た目で描くこと。'
+const RW_1_ENDING = '`GRS` は、診断の表示を終える入口を、進捗ステータスマークの表示の切替 `IC-40`（`FR-049`）とすること。'
+const RW_1_IC_168 = '窓の `IC-168`（`RW-3`）を押したとき、`GRS` は、窓を開いたまま診断をやり直すこと（`FR-130`）。'
+const RW_1_IC_168_KEEPS = '窓の `IC-168` を押したとき、`GRS` は、位置・大きさ・語・フィルター・並べ替え・修正の記録を保つこと（`RW-8`・`RW-16`）。'
+const RW_3_HEAD = '`GRS` は、タイトルバーの下の 1 行に、左から、`IC-168`（再診断 —— 語の入口、語は `_assets/tbl-settings.md` の 表 T-206 の `S-623` の太さ、`RW-1`）・`IC-140`（`[.md]`）・`IC-108`（クリップボードへコピーする）・入力欄を置くこと。'
+const RW_3_EVERY_TABLE = '`GRS` は、`IC-168` を 3 つの表（`RW-11`）のどれを出しているときも置くこと。'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 const cellOf = (table: string, id: string, heading: string): string =>
   unbroken(specTable(table).rows.find((one) => one.id === id)?.by[heading] ?? '')
 
 type Language = 'ja' | 'en'
 const RE_WORD = (language: Language): string => {
-  const found = (WORDS['icons'] as readonly Record<string, any>[]).find((one) => one['rowId'] === 'IC-168')
+  const found = (WORDS['icons'] as readonly Record<string, any>[]).find((one) => one['specTableRowId'] === 'IC-168')
   const word = found?.['label']?.[language]
   if (typeof word !== 'string' || word === '') throw new Error(`the dictionary has no word for IC-168 in ${language}`)
   return word
 }
 
-// see T-315
-// WHY: SELF depends on itself (DG-1); LATE is not started after its start (DG-2); PARENT is its ancestor (DG-3); PLAIN has no state.
-// WHY: SELF starts before the status date; a task not begun that starts after it is never drawn with DG-1 or DG-2 (FR-133).
+// Spec: T-315
+// Why: SELF depends on itself (DG-1); LATE is not started after its start (DG-2); PARENT is its ancestor (DG-3); PLAIN has no state.
+// Why: SELF starts before the status date; a task not begun that starts after it is never drawn with DG-1 or DG-2 (FR-133).
 const SELF = 40
 const PARENT = 20
 const LATE = 21
@@ -54,7 +55,7 @@ const span = (uid: number, from: string, to: string, extra: Partial<TaskSpec> = 
   ...extra,
 })
 
-// WHY: the canvas starts before April, so every marker stands on the chart and clear of the report window below it.
+// Why: the canvas starts before April, so every marker stands on the chart and clear of the report window below it.
 function seeded(): Document {
   const made = documentOf(
     [
@@ -70,7 +71,7 @@ function seeded(): Document {
 
 const staged = async (language: Language = 'ja'): Promise<WindowStage> => {
   const stage = await windowStage(seeded())
-  // WHY: IC-21 chooses the screen language (FR-038); the stage starts in Japanese.
+  // Why: IC-21 chooses the screen language (FR-038); the stage starts in Japanese.
   if (language === 'en') await stage.press('IC-21')
   return stage
 }
@@ -86,13 +87,13 @@ const needReport = (stage: WindowStage): ReportSeen => {
   return found
 }
 
-// WHY: a mark of the diagnosis is a DG- marker on the chart (FR-133, T-315).
+// Why: a mark of the diagnosis is a DG- marker on the chart (FR-133, T-315).
 const isDiagnosisDrawn = (stage: WindowStage): boolean =>
   (stage.loop.current()?.geometry.tasks ?? []).some((one) => /^DG-/.test(String(one.marker?.symbol ?? '')))
 const symbolsOf = (stage: WindowStage, uids: readonly number[]): readonly string[] =>
   uids.map((uid) => String(stage.loop.current()?.geometry.tasks.find((one) => one.taskUid === uid)?.marker?.symbol ?? ''))
 
-// WHY: the header entry looks pressed in the described screen and in the drawn DOM alike (EN-2).
+// Why: the header entry looks pressed in the described screen and in the drawn DOM alike (EN-2).
 const isPressedInView = (stage: WindowStage): boolean | undefined =>
   (stage.last() as unknown as { appHeaderItems: { commands: readonly { icon: string; isPressed: boolean }[] } }).appHeaderItems.commands.find(
     (one) => one.icon === 'IC-107',
@@ -124,7 +125,7 @@ describe('CR-781 -- the clauses this file is driven by', () => {
     expect(REQUIREMENTS).toContain(FR_130_ENDED_BY)
     expect(REQUIREMENTS).toContain(FR_130_RERUN_BY_IC_168)
     const rw1 = cellOf('T-346', 'RW-1', '定め')
-    for (const clause of [RW_1_OPEN_PRESS, RW_1_PRESSED_LOOK, RW_1_UNPRESSED_WITH_MARKS, RW_1_ENDING, RW_1_IC_168]) expect(rw1, clause).toContain(clause)
+    for (const clause of [RW_1_OPEN_PRESS, RW_1_PRESSED_LOOK, RW_1_UNPRESSED_WITH_MARKS, RW_1_ENDING, RW_1_IC_168, RW_1_IC_168_KEEPS]) expect(rw1, clause).toContain(clause)
     const rw3 = cellOf('T-346', 'RW-3', '定め')
     expect(rw3).toContain(RW_3_HEAD)
     expect(rw3).toContain(RW_3_EVERY_TABLE)
@@ -139,6 +140,7 @@ describe('CR-781 -- the clauses this file is driven by', () => {
 })
 
 describe(`FR-130 / RW-1 / IC-107 -- ${RW_1_OPEN_PRESS}`, () => {
+  // Spec: IMPS-545
   it('with the window never opened, a press runs the diagnosis, draws the marks and opens the window; IC-107 looks pressed', async () => {
     const stage = await staged()
     await stage.press('IC-107')
@@ -148,6 +150,7 @@ describe(`FR-130 / RW-1 / IC-107 -- ${RW_1_OPEN_PRESS}`, () => {
     expectPressed(stage, true, 'IC-107 while the window is open')
   })
 
+  // Spec: IMPS-551
   it('with the window open, a press closes the window alone: the marks stay and IC-107 is not pressed (RW-1)', async () => {
     const stage = await staged()
     await stage.press('IC-107')
@@ -186,6 +189,7 @@ describe(`FR-130 / RW-1 / IC-107 -- ${RW_1_OPEN_PRESS}`, () => {
     expectPressed(stage, true, 'IC-107 after the press that opened the window')
   })
 
+  // Spec: IMPS-552
   it('the result is the one of the document as it is now: a change made while the window was closed shows in the marks (FR-130)', async () => {
     const stage = await staged()
     await stage.press('IC-107')
@@ -193,7 +197,7 @@ describe(`FR-130 / RW-1 / IC-107 -- ${RW_1_OPEN_PRESS}`, () => {
     const before = taskCountOfDocument(stage)
     await pressMarker(stage, PLAIN)
     await pressMarker(stage, PLAIN)
-    expect(JSON.stringify(stage.loop.document().schedule.tasks), 'premise: the marker presses changed the document').not.toBe(before)
+    expect(JSON.stringify(stage.loop.document().scheduleData.tasks), 'premise: the marker presses changed the document').not.toBe(before)
     await stage.press('IC-107')
     const fresh = await windowStage(stage.loop.document())
     await fresh.press('IC-107')
@@ -246,6 +250,7 @@ describe(`RW-1 / IC-40 -- ${RW_1_ENDING}`, () => {
     expect(icons.slice(0, 3)).toEqual(['IC-168', 'IC-140', 'IC-108'])
   })
 
+  // Spec: IMPS-554
   it('pressing IC-40 ends the diagnosis: the window is gone, the marks are gone, IC-107 is not pressed', async () => {
     const stage = await staged()
     await stage.press('IC-107')
@@ -390,5 +395,5 @@ describe(`RW-3 -- ${RW_3_HEAD} ${RW_3_EVERY_TABLE}`, () => {
 })
 
 function taskCountOfDocument(stage: WindowStage): string {
-  return JSON.stringify(stage.loop.document().schedule.tasks)
+  return JSON.stringify(stage.loop.document().scheduleData.tasks)
 }

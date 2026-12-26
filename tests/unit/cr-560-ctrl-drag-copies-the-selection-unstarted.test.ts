@@ -1,6 +1,6 @@
 // CR-560: a Ctrl-only drag begun on a selected Task's body copies the selection; every copy is unstarted.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -19,7 +19,7 @@ import {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
@@ -39,8 +39,8 @@ import {
 import { specTable, unbroken } from '../contract/spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const DOCUMENT_COMMANDS = readFileSync(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8')
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const DOCUMENT_COMMANDS = readRepoFile(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8')
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -65,7 +65,7 @@ const keyOf = (id: string): KeyInput => {
   return {
     kind: 'key',
     key: last,
-    modifiers: { ctrl: named('Ctrl'), shift: named('Shift'), alt: named('Alt'), meta: named('Cmd') },
+    modifiers: { isCtrlPressed: named('Ctrl'), isShiftPressed: named('Shift'), isAltPressed: named('Alt'), isMetaPressed: named('Cmd') },
   }
 }
 
@@ -75,7 +75,7 @@ const PASTE = keyOf('SK-5')
 const ESC = keyOf('SK-8')
 
 const ARMING_ENTRY = ((): string => {
-  const found = specTable('T-109').rows.find((one) => (one.by['構え'] ?? '').includes('AR-2'))
+  const found = specTable('T-109').rows.find((one) => (one.by['構えている図形'] ?? '').includes('AR-2'))
   if (found === undefined) throw new Error('table T-109 has no entry whose arming is AR-2')
   return found.id
 })()
@@ -101,13 +101,13 @@ describe('CR-560 premises: the clauses read this way', () => {
 
   it('T-223 DU-1: a copy is made unstarted on every road', () => {
     const du1 = cellsOf('T-223', 'DU-1')
-    expect(du1).toContain('実績は複製してはならない（MUST NOT）')
-    expect(du1).toContain('`resumeValid` は `false`')
+    expect(du1).toContain('`GRS` は、実績を複製しないこと。')
+    expect(du1).toContain('`resumeValid` を `false`')
     expect(du1).toContain('`ActualDuration`')
-    expect(du1).toContain('`percentComplete` は 0 とする')
-    expect(du1).toContain('`CM-28` は `DU-2` から本行へ連鎖する')
+    expect(du1).toContain('`percentComplete` を 0 にすること')
+    expect(du1).toContain('`CM-28` は `DU-2` から `DU-1` へ連鎖する')
     expect(du1).toContain('`Ctrl` ドラッグ（表 T-308）')
-    expect(du1).toContain('マイルストーンも同じである')
+    expect(du1).toContain('`Task`（マイルストーンを含む）をコピーするすべての道に当てること')
   })
 
   it('T-269 PK-16 is the copy shape and IN-2 gives it to the held copy drag, crosshair to arming', () => {
@@ -122,10 +122,10 @@ describe('CR-560 premises: the clauses read this way', () => {
     expect(line).toContain('`pasteTasks`')
     expect(line).toContain('`Ctrl` ドラッグのコピーは載せ方も運ぶ（`FR-033` の 表 T-308 の `CY-5` ・ `CY-6`）')
     expect(line).toContain('`shiftMinutes`: `integer` —— コピーをずらす量（分、符号付き')
-    expect(line).toContain('`taskGroupIdOf`: `integer` から `string` への対応')
+    expect(line).toContain('`taskGroupIdBySourceTaskUid`: `integer` から `string` への対応')
   })
 
-  // WHY: CR-785 moved MK-15 from the rows the help shows to the rows that are known by touching; CR-850 then retired MK-17 from that list.
+  // Why: CR-785 moved MK-15 from the rows the help shows to the rows that are known by touching; CR-850 then retired MK-17 from that list.
   it('FR-036: the help does not list MK-15; it stands among the T-023 rows learned by touching', () => {
     expect(REQUIREMENTS).toContain('表 T-023 の `MK-2` / `MK-5` / `MK-7` と')
     expect(REQUIREMENTS).not.toContain('表 T-023 の `MK-2` / `MK-5` / `MK-7` / `MK-15`')
@@ -155,48 +155,39 @@ const HALTED = 6
 
 const ACTUAL_DURATION = 'ActualDuration'
 
-const task = (over: Partial<Task> & { readonly uid: number }): Task =>
+const task = (over: Readonly<Record<string, unknown>> & { readonly uid: number }): Task =>
   ({
-    parentTaskUid: null,
-    wbsOrder: over.uid,
     name: `task ${over.uid}`,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: { [ACTUAL_DURATION]: 'PT16H0M0S' },
-    carryElements: [],
     ...over,
   }) as unknown as Task
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
 const PX_PER_DAY_AT_1X = 20
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const schedule = template['scheduleData'] as Record<string, unknown>
   const inProgress = { actualStart: '2026-04-06', stop: '2026-04-07', resumeValid: true, percentComplete: 20 }
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: { ...(schedule['project'] as Record<string, unknown>), uidHighWaterMark: 100, statusDate: null },
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...(template['documentSettings'] as Record<string, unknown>),
+      dayWidthPx: PX_PER_DAY_AT_1X,
+    },
+    scheduleData: {
+      scheduleDataTimeZone: schedule['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 100,
+      project: projectWithoutStatusDate(schedule['project'] as Record<string, unknown>),
       calendars: schedule['calendars'],
-      tasks: [
+      tasks: placed([
         task({ uid: ROOT, name: 'Root', start: '2026-04-06', finish: '2026-04-17', ...inProgress }),
         task({
           uid: CHILD,
@@ -242,50 +233,47 @@ function fixtureDocument(): Document {
           resumeValid: false,
           percentComplete: 50,
         }),
-      ],
-      resources: [],
-      assignments: [],
-      taskGroups: TASK_GROUPS.map((id, order) => ({
+      ]),
+      taskGroups: TASK_GROUPS.map((id, siblingIndex) => ({
         id,
-        parentId: null,
-        name: `row ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        name: `row ${siblingIndex}`,
+        siblingIndex,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [
-        { taskUid: ROOT, taskGroupId: TASK_GROUP_A },
-        { taskUid: PAUSED, taskGroupId: TASK_GROUP_B },
-        { taskUid: CHILD, taskGroupId: TASK_GROUP_C },
-        { taskUid: STONE, taskGroupId: TASK_GROUP_D },
-        { taskUid: OTHER, taskGroupId: TASK_GROUP_E },
-        { taskUid: HALTED, taskGroupId: TASK_GROUP_F },
-      ],
-      taskVisuals: [
-        {
-          taskUid: STONE,
-          shapeKind: 'milestone',
-          milestoneGlyph: 'diamond',
-          fillColor: null,
-          strokeColor: null,
-          strokeWidthPx: null,
-        },
-      ],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
+}
+
+const GROUP_OF_TASK: Readonly<Record<number, string>> = {
+  [ROOT]: TASK_GROUP_A,
+  [PAUSED]: TASK_GROUP_B,
+  [CHILD]: TASK_GROUP_C,
+  [STONE]: TASK_GROUP_D,
+  [OTHER]: TASK_GROUP_E,
+  [HALTED]: TASK_GROUP_F,
+}
+
+function placed(tasks: readonly Task[]): readonly Task[] {
+  const ranks = new Map<unknown, number>()
+  return tasks.map((one) => {
+    const parent = (one as unknown as Record<string, unknown>)['parentTaskUid']
+    const rank = ranks.get(parent) ?? 0
+    ranks.set(parent, rank + 1)
+    return {
+      ...one,
+      siblingIndex: rank,
+      grs: {
+        style: blankTaskStyle(one.milestone === true),
+        taskGroupId: GROUP_OF_TASK[one.uid],
+        passthrough: { [ACTUAL_DURATION]: 'PT16H0M0S' },
+      },
+    } as unknown as Task
+  })
+}
+
+function projectWithoutStatusDate(project: Record<string, unknown>): Record<string, unknown> {
+  const { statusDate: _statusDate, ...rest } = project
+  return rest
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -337,7 +325,7 @@ function stage(): Stage {
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
   const shown: (PointerShape | null)[] = []
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, (one) => {
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(), SCREEN, wiring, undefined, (one) => {
     shown.push(one)
   })
   drain()
@@ -349,13 +337,13 @@ function stage(): Stage {
     },
     shape: () => (shown.length === 0 ? null : (shown[shown.length - 1] as PointerShape | null)),
     selection: () => loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection,
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-const CTRL: Partial<InputModifiers> = { ctrl: true }
-const SHIFT: Partial<InputModifiers> = { shift: true }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+const CTRL: Partial<InputModifiers> = { isCtrlPressed: true }
+const SHIFT: Partial<InputModifiers> = { isShiftPressed: true }
 
 const pointer = (
   phase: PointerPhase,
@@ -441,7 +429,7 @@ function drag(built: Stage, from: Point, by: Point, modifiers: Partial<InputModi
 const taskRef = (uid: number) => ({ kind: 'task', uid })
 
 const groupOf = (document: Document, uid: number): string | undefined =>
-  document.schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId
+  (document.scheduleData.tasks ?? []).find((one) => one.uid === uid)?.grs.taskGroupId
 
 const byName = (tasks: readonly Task[], name: string): readonly Task[] => tasks.filter((one) => one.name === name)
 
@@ -459,10 +447,10 @@ const copyNamed = (before: readonly Task[], after: readonly Task[], name: string
 const day = (value: string | null): string | null => (value === null ? null : value.slice(0, 10))
 
 const UNSTARTED = {
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
+  actualStart: undefined,
+  stop: undefined,
+  actualFinish: undefined,
+  resume: undefined,
   resumeValid: false,
   percentComplete: 0,
   hasActualDuration: false,
@@ -475,7 +463,7 @@ const actualsOf = (one: Task) => ({
   resume: one.resume,
   resumeValid: one.resumeValid,
   percentComplete: one.percentComplete,
-  hasActualDuration: Object.prototype.hasOwnProperty.call(one.carry, ACTUAL_DURATION),
+  hasActualDuration: Object.prototype.hasOwnProperty.call(one.grs.passthrough ?? {}, ACTUAL_DURATION),
 })
 
 const selectRoot = (built: Stage): void => {
@@ -483,7 +471,7 @@ const selectRoot = (built: Stage): void => {
   expect(built.selection().items, 'SL-2: a click on the body picks the Task').toEqual([taskRef(ROOT)])
 }
 
-// WHY: DU-1 copies only the chosen Tasks (CR-706), so a case about the child's copy chooses the child too.
+// Why: DU-1 copies only the chosen Tasks (CR-706), so a case about the child's copy chooses the child too.
 const selectRootAndChild = (built: Stage): void => {
   selectRoot(built)
   click(built, bodyOf(built.loop, CHILD), SHIFT)
@@ -503,7 +491,7 @@ describe('CR-560 fixture premises', () => {
 const LIMITS: SettingsLimits = {
   zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
   zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-  taskGroupAreaWidthWithoutPanels: 982,
+  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
 }
 
 const PICKED_ROOT: Selection = { items: [{ kind: 'task', uid: ROOT }], isOrdered: true } as unknown as Selection
@@ -543,6 +531,7 @@ function pressAt(built: Stage, context: InputContext, at: Point, modifiers: Part
 }
 
 describe('T-023a PTD-7 / T-308 CY-1, CY-2: which press starts a copy (pressedRowOf)', () => {
+  // Spec: IMPS-1489
   it('a Ctrl-only left press on a selected Task body is PTD-7', () => {
     const built = stage()
     const context = contextOf(built, PICKED_ROOT)
@@ -577,8 +566,8 @@ describe('T-023a PTD-7 / T-308 CY-1, CY-2: which press starts a copy (pressedRow
     const built = stage()
     const context = contextOf(built, PICKED_ROOT)
     const body = bodyOf(built.loop, ROOT)
-    expect(pressAt(built, context, body, { ctrl: true, shift: true }).pressRow).toBe('PTD-7')
-    expect(pressAt(built, context, body, { ctrl: true, alt: true }).pressRow).not.toBe('PTD-7')
+    expect(pressAt(built, context, body, { isCtrlPressed: true, isShiftPressed: true }).pressRow).toBe('PTD-7')
+    expect(pressAt(built, context, body, { isCtrlPressed: true, isAltPressed: true }).pressRow).not.toBe('PTD-7')
   })
 
   it('PTD-7 asks for a left drag: the middle button on the selected body pans', () => {
@@ -589,6 +578,7 @@ describe('T-023a PTD-7 / T-308 CY-1, CY-2: which press starts a copy (pressedRow
 })
 
 describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFromInput + editDocument)', () => {
+  // Spec: IMPS-305
   it('writes one CM-8 carrying the selection, the day shift and the task groups, and picks the copies', () => {
     const built = stage()
     const context = contextOf(built, PICKED_ROOT)
@@ -604,12 +594,16 @@ describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFro
     expect(action?.kind).toBe('changeDocument')
     const writes = action.writes.flat()
     expect(writes).toHaveLength(1)
-    const paste = writes[0] as unknown as { kind: string; sourceUids: number[]; landing: { shiftMinutes: number; taskGroupIdOf: Record<number, string> } }
-    expect(paste.kind).toBe('pasteTasks')
-    expect(paste.sourceUids).toEqual([ROOT])
-    expect(paste.landing.shiftMinutes).toBe(3 * 1440)
-    expect(paste.landing.taskGroupIdOf[ROOT]).toBe(TASK_GROUP_B)
-    const copyUid = pastedUidsOf(built.loop.document().schedule, [ROOT]).get(ROOT)
+    const paste = writes[0] as unknown as {
+      type: string
+      sourceTaskUids: number[]
+      placement: { shiftMinutes: number; taskGroupIdBySourceTaskUid: Record<number, string> }
+    }
+    expect(paste.type).toBe('pasteTasks')
+    expect(paste.sourceTaskUids).toEqual([ROOT])
+    expect(paste.placement.shiftMinutes).toBe(3 * 1440)
+    expect(paste.placement.taskGroupIdBySourceTaskUid[ROOT]).toBe(TASK_GROUP_B)
+    const copyUid = pastedUidsOf(built.loop.document().scheduleData, [ROOT]).get(ROOT)
     expect(copyUid).toBeDefined()
     expect((action.picked as unknown as { items: unknown[] }).items).toEqual([taskRef(copyUid as number)])
 
@@ -618,15 +612,15 @@ describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFro
     expect(result.ok).toBe(true)
     if (!result.ok) return
     const after = result.document
-    const rootCopy = copyNamed(before.schedule.tasks, after.schedule.tasks, 'Root')
+    const rootCopy = copyNamed(before.scheduleData.tasks ?? [], after.scheduleData.tasks ?? [], 'Root')
     expect(rootCopy.uid).toBe(copyUid)
     expect(groupOf(after, rootCopy.uid), 'CY-6: the copy stands one drawn task group down').toBe(TASK_GROUP_B)
     expect(
-      newTasks(before.schedule.tasks, after.schedule.tasks).map((one) => one.name),
+      newTasks(before.scheduleData.tasks ?? [], after.scheduleData.tasks ?? []).map((one) => one.name),
       'CY-3: the WBS descendant that was not chosen is not copied (DU-1)',
     ).toEqual(['Root'])
     expect(day(rootCopy.start)).toBe('2026-04-09')
-    expect(after.schedule.tasks.filter((one) => before.schedule.tasks.some((old) => old.uid === one.uid))).toEqual(before.schedule.tasks)
+    expect((after.scheduleData.tasks ?? []).filter((one) => (before.scheduleData.tasks ?? []).some((old) => old.uid === one.uid))).toEqual(before.scheduleData.tasks ?? [])
   })
 
   it('CY-6: a copy that would leave the last task group stops the whole there', () => {
@@ -641,8 +635,8 @@ describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFro
     const result = editDocument(before, writes[0] as DocumentCommand, LIMITS, 'Task group')
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    const rootCopy = copyNamed(before.schedule.tasks, result.document.schedule.tasks, 'Root')
-    const childCopy = copyNamed(before.schedule.tasks, result.document.schedule.tasks, 'Child')
+    const rootCopy = copyNamed(before.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], 'Root')
+    const childCopy = copyNamed(before.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], 'Child')
     expect(groupOf(result.document, childCopy.uid), 'the descendant stops on the last task group').toBe(TASK_GROUP_F)
     expect(groupOf(result.document, rootCopy.uid), 'and the root stops the same task groups short').toBe(TASK_GROUP_D)
     expect(childCopy.parentTaskUid, 'DU-1: a chosen child is copied under its chosen parent`s copy').toBe(rootCopy.uid)
@@ -650,6 +644,7 @@ describe('T-308 CY-3, CY-5, CY-6, CY-8: the release of a PTD-7 press (commandFro
 })
 
 describe('T-308 through the shell: a Ctrl drag on the selection copies it', () => {
+  // Spec: IMPS-304
   it('CY-5, CY-6: a drag 3 days right and 1 task group down stands the copies there and leaves the source', () => {
     const moved = stage()
     selectRoot(moved)
@@ -739,10 +734,10 @@ describe('T-308 through the shell: a Ctrl drag on the selection copies it', () =
 
 describe('T-308 CY-6 through the shell: a copy drag that moves in steps counts the task groups drawn at the press', () => {
   it('premise: CY-6 counts task groups on the task groups drawn on screen; PTD-7 draws the copy while held', () => {
-    expect(cellsOf('T-308', 'CY-6')).toContain('すべてのコピーを、引いたタスクグループ数だけ移したタスクグループに載せること（MUST）')
-    expect(cellsOf('T-308', 'CY-6')).toContain('タスクグループ数は画面に描いたタスクグループで数え')
-    expect(cellsOf('T-023a', 'PTD-7')).toContain('押しているあいだ、コピーを置くことになる所にコピーを描き、コピー元はそのまま描くこと（MUST）')
-    expect(cellsOf('T-023a', 'PTD-7')).toContain('追従は絵であって編集ではない')
+    expect(cellsOf('T-308', 'CY-6')).toContain('`GRS` は、すべてのコピーを、引いたタスクグループ数だけ移したタスクグループに載せること。')
+    expect(cellsOf('T-308', 'CY-6')).toContain('`GRS` は、`CY-6` のタスクグループ数を、画面に描いたタスクグループで数えること')
+    expect(cellsOf('T-023a', 'PTD-7')).toContain('押している間、`GRS` は、表 T-023d の閉じの規則と同じ作法で、コピーを置くことになる所にコピーを描き、コピー元をそのまま描くこと。')
+    expect(cellsOf('T-023a', 'PTD-7')).toContain('押している間、`GRS` は値を文書へ書かないこと（`FR-031`）。')
   })
 
   it('3 days right and half a task group down, then on to one task group down: the copy lands in the next task group, as one move puts it', () => {
@@ -857,17 +852,17 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
   }
 
   it('the fixture holds every started state and a milestone (T-019a)', () => {
-    const tasks = fixtureDocument().schedule.tasks
-    for (const name of STATES) expect(byName(tasks, name)[0]?.actualStart, name).not.toBeNull()
+    const tasks = fixtureDocument().scheduleData.tasks ?? []
+    for (const name of STATES) expect(byName(tasks, name)[0]?.actualStart, name).toBeDefined()
     expect(byName(tasks, 'Stone')[0]?.milestone).toBe(true)
   })
 
   it('CM-8 paste (SK-5)', () => {
     const document = fixtureDocument()
-    const result = editDocument(document, { kind: 'pasteTasks', sourceUids: [ROOT, CHILD, STONE, PAUSED, HALTED] } as DocumentCommand, LIMITS, 'Task group')
+    const result = editDocument(document, { type: 'pasteTasks', sourceTaskUids: [ROOT, CHILD, STONE, PAUSED, HALTED] } as DocumentCommand, LIMITS, 'Task group')
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expectUnstarted(document.schedule.tasks, result.document.schedule.tasks, STATES)
+    expectUnstarted(document.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], STATES)
   })
 
   it('CM-8 paste through the shell (SK-4 then SK-5)', () => {
@@ -884,15 +879,15 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
       const document = fixtureDocument()
       const result = editDocument(
         document,
-        { kind: 'pasteTaskGroupSubtree', sourceTaskGroupId: row, parentId: null, newTaskGroupIds: { [row]: 'task-group-copy' } } as DocumentCommand,
+        { type: 'pasteTaskGroupSubtree', sourceTaskGroupId: row, newTaskGroupIdBySourceTaskGroupId: { [row]: 'task-group-copy' } } as DocumentCommand,
         LIMITS,
         'Task group',
       )
-      expect(result.ok ? 'ok' : JSON.stringify(result.refusals), `task group ${row}`).toBe('ok')
+      expect(result.ok ? 'isAccepted' : JSON.stringify(result.refusals), `task group ${row}`).toBe('isAccepted')
       if (!result.ok) continue
-      const copies = newTasks(document.schedule.tasks, result.document.schedule.tasks)
+      const copies = newTasks(document.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [])
       expect(copies.length, `task group ${row} copied a Task`).toBeGreaterThan(0)
-      expectUnstarted(document.schedule.tasks, result.document.schedule.tasks, copies.map((one) => one.name ?? ''))
+      expectUnstarted(document.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], copies.map((one) => one.name ?? ''))
     }
   })
 
@@ -901,16 +896,16 @@ describe('T-223 DU-1: every road makes an unstarted copy and leaves the source',
     const result = editDocument(
       document,
       {
-        kind: 'pasteTasks',
-        sourceUids: [ROOT, CHILD, STONE, PAUSED, HALTED],
-        landing: { shiftMinutes: 3 * 1440, taskGroupIdOf: { [ROOT]: TASK_GROUP_B, [CHILD]: TASK_GROUP_D, [STONE]: TASK_GROUP_E, [PAUSED]: TASK_GROUP_C, [HALTED]: TASK_GROUP_F } },
+        type: 'pasteTasks',
+        sourceTaskUids: [ROOT, CHILD, STONE, PAUSED, HALTED],
+        placement: { shiftMinutes: 3 * 1440, taskGroupIdBySourceTaskUid: { [ROOT]: TASK_GROUP_B, [CHILD]: TASK_GROUP_D, [STONE]: TASK_GROUP_E, [PAUSED]: TASK_GROUP_C, [HALTED]: TASK_GROUP_F } },
       } as DocumentCommand,
       LIMITS,
       'Task group',
     )
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expectUnstarted(document.schedule.tasks, result.document.schedule.tasks, STATES)
+    expectUnstarted(document.scheduleData.tasks ?? [], result.document.scheduleData.tasks ?? [], STATES)
   })
 
   it('the Ctrl drag through the shell', () => {

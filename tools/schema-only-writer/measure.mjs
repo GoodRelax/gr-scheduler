@@ -8,7 +8,7 @@
 //   1. schemaViolations -- validate.py beside this file (jsonschema, draft 2020-12)
 //   2. the shipped page (default dist/index.html of this checkout): the header
 //      "Open" (IC-1) answered by a stubbed showOpenFilePicker, then "replace"
-//      (IC-71) on the Open Chooser -> refused / notices / console errors /
+//      (IC-71) on the Open As Dialog -> refused / notices / console errors /
 //      page exceptions
 //   3. the Agent API (IC-20) readDocument(): every task's percentComplete,
 //      start, finish, actualStart, actualFinish, stop compared with the file
@@ -34,8 +34,8 @@ const OPEN_ENTRANCE = 'IC-1'
 const REPLACE_ENTRANCE = 'IC-71'
 const AGENT_API_ENTRANCE = 'IC-20'
 const AGENT_API_GLOBAL = 'grSchedulerAgentApi'
-const DOCUMENT_TITLE = '[data-role="Document Title"]'
-const OPEN_CHOOSER = '[data-role="Open Chooser"]'
+const DOCUMENT_TITLE = '[data-role="Project Title"]'
+const OPEN_CHOOSER = '[data-role="Open As Dialog"]'
 const PROCEED = '[data-role="Confirmation"] [data-confirmation-answer="proceed"]'
 const SCHEDULE_CANVAS = '[data-role="Schedule Canvas"]'
 
@@ -154,7 +154,7 @@ async function readInApp(app, file, text) {
   steps.push(`${OPEN_ENTRANCE} pressed: ${await press(OPEN_ENTRANCE)}`)
   const chooser = await quietly(async () =>
     (await page().$(OPEN_CHOOSER)) !== null || (await readNotices()).length > noticesBefore.length,
-  'Open Chooser or a notice')
+  'Open As Dialog or a notice')
   const chooserShown = (await page().$(OPEN_CHOOSER)) !== null
   steps.push(`${OPEN_CHOOSER} shown: ${chooserShown}${chooser === null ? ' (timed out)' : ''}`)
   if (chooserShown) {
@@ -176,8 +176,8 @@ async function readInApp(app, file, text) {
     readBack = await page().evaluate(({ global, fields }) => {
       const doc = window[global].readDocument()
       return {
-        title: doc?.schedule?.project?.title ?? null,
-        tasks: (doc?.schedule?.tasks ?? []).map((task) =>
+        title: doc?.scheduleData?.project?.title ?? null,
+        tasks: (doc?.scheduleData?.tasks ?? []).map((task) =>
           Object.fromEntries([['uid', task.uid], ['name', task.name ?? null], ...fields.map((f) => [f, task[f] ?? null])])),
       }
     }, { global: AGENT_API_GLOBAL, fields: COMPARED_FIELDS })
@@ -231,8 +231,8 @@ async function measure(schema, app, file, outDir) {
     : { count: 1, messages: [`not JSON: ${parseError}`], formatsUnchecked: [] }
 
   const seen = await readInApp(app, file, text)
-  const fileTitle = parsed?.schedule?.project?.title ?? null
-  const fileTasks = Array.isArray(parsed?.schedule?.tasks) ? parsed.schedule.tasks : []
+  const fileTitle = parsed?.scheduleData?.project?.title ?? null
+  const fileTasks = Array.isArray(parsed?.scheduleData?.tasks) ? parsed.scheduleData.tasks : []
   // Refused: the document GRS holds is not this file. The title in the header
   // and the title the Agent API reads back must both be the file's (a null
   // title shows as empty), and so must the tasks by uid and name -- a writer

@@ -1,43 +1,15 @@
-// Contract test: IF-1 `SvgSurface` -- the seam between SvgRenderer (Adapter,
-// CP-19) and DomSvgSurface (Framework, CP-26).
-//
-// Table T-218 row TS-5: a contract test belongs to neither side of a seam. The
-// side that declares `SvgSurface` is `pure` and cannot be run against a screen;
-// the side that implements it holds no picture of its own. Only the seam
-// between them can be asked whether the string one built is the string the
-// other showed, so that question is asked here, once, from the table.
-//
-// Driven by a fixed copy of table T-065 row IF-1 (Chapter 1.9). The copy
-// is transcribed rather than parsed: `seams.contract.test.ts` already walks all
-// nine rows structurally, and this file is about the one row's behavior, so a
-// failure here names IF-1 and nothing else.
-//
-// The specification this file is held to:
-//   T-065 IF-1   `SvgSurface`, declared by SvgRenderer, implemented by
-//                DomSvgSurface, supplying "put the finished SVG string on the
-//                screen"
-//   Chapter 5.3  the declaration sits in its own file; the public entry
-//                re-exports it (MUST); nothing outside a folder reads any file
-//                in it but the public entry (MUST NOT)
-//   T-061 LR-6   `Entity` and `UseCase` must not touch a type the browser
-//                supplies -- which is why what crosses this seam is a value
-//   T-060 LY-5   only `Framework` holds a current value
-//   T-077 BO-1 / BO-5, NFR-011  nothing is drawn before the first frame is due
-//   T-078        the whole of what makes a frame run (MUST NOT run on anything
-//                else)
-//
-// ⚠️ The environment is `node` (vitest.config.ts). The host is a bare object
-// carrying the one member this seam touches, so the test never needs a DOM.
+// Contract tests: the IF-1 SvgSurface seam puts the picture beneath, as keyed pieces and a shift, on the screen.
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { BeneathPicture, PicturePiece, PictureShift } from '../../src/adapter/svg-renderer/svg-renderer'
 import { domSvgSurface } from '../../src/framework/dom-svg-surface/dom-svg-surface'
+import { FakeElement } from './fake-element'
+import { specTable, unbroken } from './spec-table'
 
-/**
- * Fixed data copied from table T-065, row IF-1, plus the two folders Chapter
- * 5.3 draws for the components it names.
- */
+// Why: IF-1 is transcribed, not parsed: seams.contract.test.ts already walks
+// every row, so a failure here names IF-1 alone.
 const IF_1 = {
   id: 'IF-1',
   seam: 'SvgSurface',
@@ -45,7 +17,7 @@ const IF_1 = {
   declaredIn: join('src', 'adapter', 'svg-renderer'),
   implementedBy: 'DomSvgSurface',
   implementedIn: join('src', 'framework', 'dom-svg-surface'),
-  supplies: '作った SVG 文字列を画面に載せる',
+  supplies: '作った SVG を画面に載せる',
 } as const
 
 const DECLARATION = join(IF_1.declaredIn, 'svg-surface.ts')
@@ -57,60 +29,72 @@ const read = (path: string): string => {
   return readFileSync(path, 'utf8')
 }
 
-/** Drops comments, so a scan reads what the file declares and not what it says. */
+// Summary: code() blanks the comments of a source, so a scan reads only what it declares.
 const code = (source: string): string =>
   source.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/.*$/gm, '$1')
 
-/** Every module specifier the file imports from. */
 const importsOf = (source: string): string[] =>
   [...code(source).matchAll(/from\s+'([^']+)'/g)].map((m) => m[1] as string)
 
-/**
- * A host with the one member IF-1 needs, and a record of every write to it.
- * ⚠️ Not a DOM node: the seam is supposed to need nothing more than this.
- */
-const bareHost = (): {
-  host: Element
-  writes: readonly string[]
-  content: () => string
-} => {
-  const writes: string[] = []
-  let content = ''
-  const host = {
-    get innerHTML(): string {
-      return content
+const IF_1_TEXT = unbroken(specTable('T-065').rows.find((row) => row.id === 'IF-1')?.cells.join(' ') ?? '').replace(/`/g, '')
+
+const NO_SHIFT: PictureShift = { x: 0, y: 0 }
+const HEAD = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" viewBox="0 0 100 50">'
+
+const piece = (key: string, space: PicturePiece['space'], svg: string, layer = 'ZO-1', clip: PicturePiece['clip'] = 'lanes'): PicturePiece =>
+  ({ key, layer, space, clip, svg })
+
+const PIECES: readonly PicturePiece[] = [
+  piece('defs|ground', 'screen', '<clipPath id="ground"><rect x="0" y="0" width="100" height="50"/></clipPath>', 'defs', 'none'),
+  piece('ZO-7|watermark', 'screen', '<rect id="still-ground"/>', 'ZO-7'),
+  piece('ZO-1|pinned', 'band', '<rect id="pinned-bar"/>'),
+  piece('ZO-1|scrolling', 'document', '<rect id="scrolling-bar"/>', 'ZO-1', 'belowBand'),
+  piece('ruler|tick', 'band', '<line id="tick"/>', 'ruler', 'none'),
+]
+
+// Summary: pictureOf() makes the picture a renderer would hand IF-1, from pieces only.
+const pictureOf = (pieces: readonly PicturePiece[], head = HEAD): BeneathPicture =>
+  ({ head, groundClipId: 'ground', scrollClipId: 'below-band', pieces } as unknown as BeneathPicture)
+
+// Summary: mounted() is a host with no browser that counts how often its whole content is written.
+const mounted = (): { readonly host: FakeElement; readonly writes: () => number } => {
+  let writes = 0
+  const host = new FakeElement('div')
+  const setter = Object.getOwnPropertyDescriptor(FakeElement.prototype, 'innerHTML')
+  Object.defineProperty(host, 'innerHTML', {
+    get: () => setter?.get?.call(host) as string,
+    set: (html: string) => {
+      writes += 1
+      setter?.set?.call(host, html)
     },
-    set innerHTML(value: string) {
-      writes.push(value)
-      content = value
-    },
-  }
-  return { host: host as unknown as Element, writes, content: () => content }
+  })
+  return { host, writes: () => writes }
 }
 
-const A_PICTURE = '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
-const ANOTHER_PICTURE = '<svg viewBox="0 0 20 20"><rect width="20" height="20"/></svg>'
+const surfaceOn = (host: FakeElement): ReturnType<typeof domSvgSurface> => domSvgSurface(host as unknown as Element)
 
+const all = (node: FakeElement): FakeElement[] => [node, ...node.children.flatMap(all)]
+const byId = (host: FakeElement, id: string): FakeElement => {
+  const found = all(host).find((one) => one.getAttribute('id') === id)
+  if (found === undefined) throw new Error(`nothing shown has the id ${id}`)
+  return found
+}
+const holderOf = (host: FakeElement, id: string): FakeElement => byId(host, id).parent as FakeElement
+const shownIds = (host: FakeElement): string[] => all(host).flatMap((one) => one.getAttribute('id') ?? [])
+
+// Spec: IF-1, T-065
 describe(`${IF_1.id} ${IF_1.seam} -- the seam reaches across the layer boundary`, () => {
   it(`is declared in a file of its own inside ${IF_1.declaredBy}`, () => {
-    // Chapter 5.3 (MUST): the declaration lives in the declaring component's
-    // folder under the stem of the interface name.
     expect(code(read(DECLARATION))).toMatch(/export interface SvgSurface\b/)
   })
 
   it(`leaves through the public entry of ${IF_1.declaredBy} (Chapter 5.3, MUST)`, () => {
-    // "公開エントリは、そのインターフェースを再び公開すること（MUST）" --
-    // otherwise the implementing layer would have to read a file that is not
-    // the public entry, which the same section forbids.
     expect(code(read(DECLARING_ENTRY))).toMatch(
       /export type \{[^}]*\bSvgSurface\b[^}]*\} from '\.\/svg-surface'/,
     )
   })
 
   it(`${IF_1.implementedBy} takes it from that entry and reads no other file of the folder`, () => {
-    // The half of the MUST that the re-export exists to serve: Chapter 5.3's
-    // MUST NOT is broken by the reader, not by the writer, so it is the
-    // implementing unit that has to be looked at.
     const reaching = importsOf(read(IMPLEMENTING_ENTRY)).filter((p) =>
       p.includes('adapter/svg-renderer'),
     )
@@ -123,101 +107,128 @@ describe(`${IF_1.id} ${IF_1.seam} -- the seam reaches across the layer boundary`
   })
 })
 
+// Spec: IF-1, CP-19, CP-26, IMPS-2053, IMPS-2054
 describe(`${IF_1.id} ${IF_1.seam} -- ${IF_1.supplies}`, () => {
-  it('puts the string it is given on the host', () => {
-    const { host, writes, content } = bareHost()
-    domSvgSurface(host).showSvg(A_PICTURE)
-    expect(content()).toBe(A_PICTURE)
-    expect(writes).toEqual([A_PICTURE])
+  it.each([
+    '下の絵は、鍵を持つ断片の並び',
+    '実装は、帯の座標の断片に横の数だけを当て、画面の座標の断片に当てないこと（MUST）',
+    '実装は、平行移動を切り抜きの内側に当てること（MUST）',
+    '実装は、並びから消えた断片を画面から外し、並びに加わった断片を、この順を保つ位置に置くこと（MUST）',
+    '実装は、渡された断片の文字列が前に載せたものと同じなら、その断片を書き換えないこと（MUST）',
+    '前に載せた断片があるとき、実装は、宿主の中身を下の絵の全体で入れ直してはならない（MUST NOT）',
+    '平行移動の量だけが変わったとき、実装は、断片に触れず、平行移動だけを当てること（MUST）',
+  ])('T-065 IF-1 holds %s', (clause) => {
+    expect(IF_1_TEXT).toContain(clause)
   })
 
-  it('shows the whole picture, replacing the one before it', () => {
-    // The declaration takes a whole picture rather than a patch, so the second
-    // one is what the host carries afterwards -- not the two joined.
-    const { host, content } = bareHost()
-    const surface = domSvgSurface(host)
-    surface.showSvg(A_PICTURE)
-    surface.showSvg(ANOTHER_PICTURE)
-    expect(content()).toBe(ANOTHER_PICTURE)
+  it('puts every piece on the host, in the order it is given, under one picture', () => {
+    const { host } = mounted()
+    surfaceOn(host).showBeneathPicture(pictureOf(PIECES), NO_SHIFT)
+    expect(host.childElementCount).toBe(1)
+    expect(host.firstElementChild?.tagName).toBe('svg')
+    expect(shownIds(host)).toEqual(['ground', 'still-ground', 'pinned-bar', 'scrolling-bar', 'tick'])
   })
 
+  it('moves a document piece by the whole shift, a band piece across only, and a screen piece not at all', () => {
+    const { host } = mounted()
+    surfaceOn(host).showBeneathPicture(pictureOf(PIECES), { x: -12.346, y: 30 })
+    expect(holderOf(host, 'scrolling-bar').getAttribute('transform')).toBe('translate(-12.35 30)')
+    expect(holderOf(host, 'pinned-bar').getAttribute('transform')).toBe('translate(-12.35 0)')
+    expect(holderOf(host, 'tick').getAttribute('transform')).toBe('translate(-12.35 0)')
+    expect(holderOf(host, 'still-ground').getAttribute('transform')).toBeNull()
+  })
+
+  it('cuts in screen space and moves inside the cut: the cut holds no transform', () => {
+    const { host } = mounted()
+    surfaceOn(host).showBeneathPicture(pictureOf(PIECES), { x: 5, y: 5 })
+    const moved = holderOf(host, 'scrolling-bar')
+    const belowBand = moved.parent as FakeElement
+    expect(belowBand.getAttribute('clip-path')).toBe('url(#below-band)')
+    expect(belowBand.getAttribute('transform')).toBeNull()
+    const lanes = (belowBand.parent as FakeElement).parent as FakeElement
+    expect(lanes.getAttribute('clip-path')).toBe('url(#ground)')
+    expect(lanes.getAttribute('transform')).toBeNull()
+  })
+
+  it('a shift alone touches no piece and writes the host no more', () => {
+    const { host, writes } = mounted()
+    const surface = surfaceOn(host)
+    surface.showBeneathPicture(pictureOf(PIECES), NO_SHIFT)
+    const before = all(host).filter((one) => one.getAttribute('id') !== null)
+    surface.showBeneathPicture(pictureOf(PIECES), { x: 40, y: -20 })
+    expect(all(host).filter((one) => one.getAttribute('id') !== null)).toEqual(before)
+    for (const [at, node] of all(host).filter((one) => one.getAttribute('id') !== null).entries()) expect(node).toBe(before[at])
+    expect(writes()).toBe(1)
+  })
+
+  it('keeps a piece whose string is unchanged, drops a piece that left and puts a new one in its place in the order', () => {
+    const { host, writes } = mounted()
+    const surface = surfaceOn(host)
+    surface.showBeneathPicture(pictureOf(PIECES), NO_SHIFT)
+    const kept = byId(host, 'pinned-bar')
+    const next = [...PIECES.filter((one) => one.key !== 'ZO-1|scrolling'), piece('ZO-1|later', 'band', '<rect id="later-bar"/>')]
+    next.splice(3, 0, next.pop() as PicturePiece)
+    surface.showBeneathPicture(pictureOf(next), NO_SHIFT)
+    expect(shownIds(host)).toEqual(['ground', 'still-ground', 'pinned-bar', 'later-bar', 'tick'])
+    expect(byId(host, 'pinned-bar')).toBe(kept)
+    expect(writes()).toBe(1)
+  })
+
+  it('a piece whose string changed under the same key is put anew', () => {
+    const { host } = mounted()
+    const surface = surfaceOn(host)
+    surface.showBeneathPicture(pictureOf(PIECES), NO_SHIFT)
+    const changed = PIECES.map((one) => (one.key === 'ZO-1|pinned' ? { ...one, svg: '<rect id="pinned-bar" fill="red"/>' } : one))
+    surface.showBeneathPicture(pictureOf(changed), NO_SHIFT)
+    expect(byId(host, 'pinned-bar').getAttribute('fill')).toBe('red')
+  })
+
+  it('a new size changes the picture root and keeps the pieces', () => {
+    const { host, writes } = mounted()
+    const surface = surfaceOn(host)
+    surface.showBeneathPicture(pictureOf(PIECES), NO_SHIFT)
+    const kept = byId(host, 'scrolling-bar')
+    surface.showBeneathPicture(pictureOf(PIECES, HEAD.replace(/100/g, '120')), NO_SHIFT)
+    expect(host.firstElementChild?.getAttribute('width')).toBe('120')
+    expect(byId(host, 'scrolling-bar')).toBe(kept)
+    expect(writes()).toBe(1)
+  })
+
+  // Spec: BO-1, BO-5, NFR-011, T-078
   it('touches nothing until it is told to show something', () => {
-    // T-077 BO-1: nothing is drawn until the sizes are settled, and BO-5 is
-    // what puts the first picture out (NFR-011). Wiring the surface up is not
-    // a trigger of table T-078, so wiring it must not paint.
-    const { host, writes, content } = bareHost()
-    domSvgSurface(host)
-    expect(writes).toEqual([])
-    expect(content()).toBe('')
+    const { host, writes } = mounted()
+    surfaceOn(host)
+    expect(writes()).toBe(0)
+    expect(host.childElementCount).toBe(0)
   })
 
-  it('needs no member of the host but the one it writes into', () => {
-    // LY-5 puts the current value in `Framework`, so the surface may remember
-    // what it showed -- but it may not need the host to be a real DOM node for
-    // that. The bare host above is the whole of what this seam requires.
-    const { host } = bareHost()
-    expect(() => domSvgSurface(host).showSvg(A_PICTURE)).not.toThrow()
+  it('remembers per surface, not across surfaces', () => {
+    // Why: a module-level cache would leave a second host blank, which NFR-011 forbids for its first picture.
+    const first = mounted()
+    const second = mounted()
+    surfaceOn(first.host).showBeneathPicture(pictureOf(PIECES), NO_SHIFT)
+    surfaceOn(second.host).showBeneathPicture(pictureOf(PIECES), NO_SHIFT)
+    expect(shownIds(second.host)).toEqual(shownIds(first.host))
   })
 })
 
+// Spec: LR-6
 describe(`${IF_1.id} ${IF_1.seam} -- only a value crosses it (LR-6)`, () => {
-  it('declares a string parameter and no browser type', () => {
+  it('declares the pieces and the shift as values and no browser type', () => {
     const declaration = code(read(DECLARATION))
-    expect(declaration).toMatch(/showSvg\s*\(\s*\w+\s*:\s*string\s*\)\s*:\s*void/)
-    expect(importsOf(read(DECLARATION))).toEqual([])
-    // LR-6 keeps browser types out of `Entity` and `UseCase`; the declaration
-    // is what those layers would see through SvgRenderer's public entry, so it
-    // is the file that has to name none of them.
+    expect(declaration).toMatch(/showBeneathPicture\s*\(\s*picture\s*:\s*BeneathPicture\s*,\s*shift\s*:\s*PictureShift\s*\)\s*:\s*void/)
+    expect(importsOf(read(DECLARATION))).toEqual(['./beneath-picture-pieces'])
+    // Why: Entity and UseCase see only this declaration through SvgRenderer's entry,
+    // so it is the file that must name no browser type.
     const browserTypes =
       /\b(Element|Node|HTMLElement|SVGElement|SVGSVGElement|DocumentFragment|Window|window|document)\b/
     expect(declaration).not.toMatch(browserTypes)
   })
 
-  it('hands the host the very string it was given, unwrapped', () => {
-    const { host, content } = bareHost()
-    domSvgSurface(host).showSvg(A_PICTURE)
-    expect(typeof content()).toBe('string')
-    expect(content()).toBe(A_PICTURE)
-  })
-
-  // WHY: table T-065 IF-1 has two seams since CR-736 -- the picture beneath and the marquee overlay.
   it('gives back nothing but the members the seam declares', () => {
-    const { host } = bareHost()
-    const surface = domSvgSurface(host)
-    expect(Object.keys(surface)).toEqual(['showSvg', 'showMarqueeOverlaySvg'])
-    expect(typeof surface.showSvg).toBe('function')
-    expect(surface.showSvg(A_PICTURE)).toBeUndefined()
-  })
-})
-
-describe(`${IF_1.id} ${IF_1.seam} -- showing the same picture twice`, () => {
-  // see IF-1
-  it('does not write the host again: 実装は、渡された文字列が前に載せたものと同じなら画面を書き換えないこと（MUST）', () => {
-    const { host, writes, content } = bareHost()
-    const surface = domSvgSurface(host)
-    surface.showSvg(A_PICTURE)
-    surface.showSvg(A_PICTURE)
-    expect(writes).toEqual([A_PICTURE])
-    expect(content()).toBe(A_PICTURE)
-  })
-
-  it('writes again as soon as the picture differs', () => {
-    const { host, writes } = bareHost()
-    const surface = domSvgSurface(host)
-    surface.showSvg(A_PICTURE)
-    surface.showSvg(A_PICTURE)
-    surface.showSvg(ANOTHER_PICTURE)
-    expect(writes).toEqual([A_PICTURE, ANOTHER_PICTURE])
-  })
-
-  it('remembers per surface, not across surfaces', () => {
-    // Two surfaces over two hosts: the second must still paint. ⚠️ Held here
-    // because a module-level cache would make a second host start out blank,
-    // which NFR-011 forbids for the first picture.
-    const first = bareHost()
-    const second = bareHost()
-    domSvgSurface(first.host).showSvg(A_PICTURE)
-    domSvgSurface(second.host).showSvg(A_PICTURE)
-    expect(second.writes).toEqual([A_PICTURE])
+    const { host } = mounted()
+    const surface = surfaceOn(host)
+    expect(Object.keys(surface)).toEqual(['showBeneathPicture', 'showMarqueeOverlaySvg'])
+    expect(surface.showBeneathPicture(pictureOf(PIECES), NO_SHIFT)).toBeUndefined()
   })
 })

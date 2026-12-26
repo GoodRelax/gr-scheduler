@@ -1,6 +1,6 @@
 // CR-660 spec-only contract: the two table windows lead with status, progress and task, and the column filter searches and closes like a spreadsheet (FR-151 T-330 / T-331, FR-134 T-346 / T-347, T-206).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -19,7 +19,11 @@ import {
   type DelayDiagnosticsReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import { isFilterValueListed } from '../../src/adapter/screen-renderer/table-window'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import {
+  blankTaskStyle,
+  type DelayDiagnosticsReport,
+  type ScheduleData,
+} from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   columnWidthPx,
@@ -41,35 +45,35 @@ import {
 import { selfAndDescendants, stage, type FakeElement } from '../fixtures/fake-browser'
 import { specTable, unbroken, type SpecRow } from './spec-table'
 
-// WHY: The clauses this file is driven by (quoted from docs/spec, so a changed sentence reddens case 1)
+// Why: The clauses this file is driven by (quoted from docs/spec, so a changed sentence reddens case 1)
 
-const T_331_ORDER = '列は、表ごとに本表の行の順に左から並べる'
-const T_347_ORDER = '欄は本表の行の順に左から並べる'
-const SV_6_FIXED = '横は、タスクの表は `SQ-1` まで（表 T-331 の並びで 表示・ステータス・進捗・タスク種別・タスク の 5 列）、コメントボックスの表は `SQ-7` までを左に固定し'
-const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・進捗・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
-const FR_134_COLUMNS = '窓には、上から、まとめ・タスクの表を置き、表の欄は 表 T-347 に従うこと（MUST）'
-const SV_7_CONTROLS_FIRST = '⭐ 中身は、上から操作の段と値の一覧である。'
+const T_331_ORDER = '`GRS` は、検索の表の列を、表ごとに 表 T-331 の行の順に左から並べること（タスクの表では 表示・進捗ステータス・完了率・タスク種別・タスク・担当名・予定開始・予定終了・実績開始・実績終了・タスクグループ階層 の順）。'
+const T_347_ORDER = '`GRS` は、表 T-347 の欄を 表 T-347 の行の順に左から並べること —— 表示・ステータス・完了率・タスク種別・タスク・担当・予定開始〜終了・実績開始〜終了・終了見込み・理由。'
+const SV_6_FIXED = '`GRS` は、横の向きで、タスクの表では `SQ-1` まで（表 T-331 の並びで 表示・進捗ステータス・完了率・タスク種別・タスク の 5 列）、コメントボックスの表では `SQ-7` までを左に固定すること（表 T-257 の `RR-4` と同じ形）。'
+const RW_10_FIXED = '横は `DT-8`・`DT-1`・`DT-3`・`DT-9`・`DT-4`（表示・ステータス・完了率・タスク種別・タスク —— 表 T-347 の並びで左の 5 列）を左に固定し'
+const FR_134_COLUMNS = '`GRS` は、窓の表の欄を 表 T-347 に従わせること。'
+const SV_7_CONTROLS_FIRST = '`GRS` は、フィルターの中身を、上から操作の段と値の一覧の順に置くこと。'
 const SV_7_CONTROLS =
-  '操作の段は、フィルタの中の検索欄と、`IC-125`（すべてチェック）・`IC-126`（チェックをすべて外す）・`IC-123`（昇順）・`IC-124`（降順）の行である。'
-const SV_7_CONTROLS_STAY = '操作の段をフィルタの一番上に置き、値の一覧を縦に送っても動かさないこと（MUST）'
+  '`GRS` は、操作の段に、フィルターの中の検索欄と、`IC-125`（すべてチェック）・`IC-126`（チェックをすべて外す）・`IC-123`（昇順）・`IC-124`（降順）の行を置くこと。'
+const SV_7_CONTROLS_STAY = '`GRS` は、操作の段を、値の一覧を縦に送ってもフィルターの一番上に固定すること。'
 const SV_7_NARROW =
-  '⭐ フィルタの中の検索欄は、打つたびに、一覧に出す項目を、項目の語が打った語を含むものだけにする —— 比べ方は `SV-4` と同じ。'
-const SV_7_MARKS_KEPT = '⛔ 打った語で、値ごとのチェックを変えてはならない（MUST NOT）'
-const SV_7_LISTED_ONLY = '`IC-125`・`IC-126` は、一覧にいま出ている項目のチェックだけを変え、検索で一覧に出ていない項目のチェックは変えない。'
+  'フィルターの中の検索欄に打ったとき、`GRS` は、一覧に出す項目を、項目の語が打った語を含むものだけにすること。'
+const SV_7_MARKS_KEPT = '`GRS` は、フィルターの中の検索欄に打った語で、値ごとのチェックを変えないこと。'
+const SV_7_LISTED_ONLY = '`IC-125` か `IC-126` を押したとき、`GRS` は、一覧にいま出ている項目のチェックだけを変えること（検索で一覧に出ていない項目のチェックは変えない）。'
 const SV_7_DATES =
-  '日付の列は、値の一覧とフィルタの中の検索欄の代わりに、操作の段（`IC-123`・`IC-124`）の下で「いつから」「いつまで」を宿主の日付の入力で選ばせる。'
-const SV_7_HEADING_WORD = '見出しのセルの語を押したときも、`IC-122` を押したものとして同じに答えること（MUST）'
-const SV_7_CLOSE = '⭐ 開いているフィルタは、同じ列の `IC-122` をもう一度押すか、`Esc`（`SV-14`）か、フィルタの箱の外を押すと閉じる。'
+  '`GRS` は、日付の列のフィルターでは、値の一覧とフィルターの中の検索欄の代わりに、操作の段（`IC-123`・`IC-124`）の下で「いつから」「いつまで」を宿主の日付の入力で選ばせること。'
+const SV_7_HEADING_WORD = '見出しのセルのうち、列の境目の掴み代（表 T-023d の `GR-28`）の帯の外の、見出しの語と、語と `IC-122` の間と左右と上下の詰めを押したとき、`GRS` は、`IC-122` を押したものとして同じに答えること。'
+const SV_7_CLOSE = 'フィルターが開いている間、開いているフィルターの列の `IC-122` をもう一度押したとき・`Esc`（`SV-14`）を押したとき・フィルターの箱の外を押したとき、`GRS` は、フィルターを閉じること。'
 const SV_18_ROWS =
-  '既定は列ごとに `_assets/tbl-settings.md` の 表 T-206 の行が持つ —— `SQ-1` 〜 `SQ-9` は `S-466` 〜 `S-474`、`SQ-11` 〜 `SQ-13` は `S-500` 〜 `S-502`（どちらもこの順）、`SQ-14` は `S-595`。'
-const RW_9_ROWS = '既定は `_assets/tbl-settings.md` の 表 T-206 の `S-475` 〜 `S-481`（`DT-1` 〜 `DT-7` の順）と `S-596`（`DT-9`）とする。'
+  '`GRS` は、列ごとの既定の幅を、`_assets/tbl-settings.md` の 表 T-206 の行に従わせること —— `SQ-1` 〜 `SQ-9` は `S-466` 〜 `S-474`、`SQ-11` 〜 `SQ-13` は `S-500` 〜 `S-502`（どちらも並べた順）、`SQ-14` は `S-595`。'
+const RW_9_ROWS = '`GRS` は、列の既定の幅を `_assets/tbl-settings.md` の 表 T-206 の `S-475` 〜 `S-481`（`DT-1` 〜 `DT-7` の順）と `S-596`（`DT-9`）とすること。'
 const SQ_5_GLYPHS =
   '未着手は `PM-1a`、進行中は `PM-1`、完了は `PM-2`、中断の 2 つは `PM-3`、遅れは `PM-4`、信用できない・要修正は `DG-1`、ボトルネックは `DG-2` の炎、ボトルネック経路は `DG-3`。'
 const SQ_5_DG_WINS = '値が 表 T-315 の `DG-1` 〜 `DG-3` か 表 T-021 の `PM-4` ならその行'
 const DT_1_GLYPHS = '`DG-1` は `?`、`DG-2` は炎、`DG-3` は `!!`、`DG-4` は 表 T-021 の `PM-4` の `!`'
 const DT_1_NO_GLYPH = '疑義・記載漏れと確定はマーカーを持たないので絵を描かず、絵の幅だけ空けて語の頭をそろえる。'
 const RW_4_GLYPHS = '`DT-1` の窓の絵と同じ —— 疑義・記載漏れと確定は絵の幅だけ空ける'
-const SQ_1_LINK = '字を `_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で描き、下線を引く'
+const SQ_1_LINK = '`GRS` は、`SQ-1` の字を `_assets/tbl-settings.md` の 表 T-236 の `S-503` の色で描くこと。'
 const SQ_11_WRITTEN = '整数の百分率（例: 40%）。'
 const SQ_12_EMPTY = '未着手なら空'
 const SQ_13_EMPTY = '完了していなければ空'
@@ -87,20 +91,20 @@ function found<T>(value: T | undefined | null, what: string): T {
   return value
 }
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 type Words = Record<DisplayLanguage, string>
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
-  readonly searchColumns: readonly { readonly rowId: string; readonly text: Words }[]
-  readonly delayReportColumns: readonly { readonly rowId: string; readonly text: Words }[]
+  readonly searchColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
+  readonly delayReportColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 
 const TASK_COLUMNS = specTable('T-331').rows.filter((row) => row.by['表'] === 'タスク').map((row) => row.id)
 const COMMENT_COLUMNS = specTable('T-331').rows.filter((row) => row.by['表'] === 'コメントボックス').map((row) => row.id)
 const REPORT_COLUMNS = specTable('T-347').rows.map((row) => row.id)
 
-// see SV-18, RW-9
+// Spec: SV-18, RW-9
 const WIDTH_ROW: Readonly<Record<string, string>> = {
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`SQ-${n}`, `S-${465 + n}`])),
   ...Object.fromEntries([11, 12, 13].map((n) => [`SQ-${n}`, `S-${489 + n}`])),
@@ -110,6 +114,9 @@ const WIDTH_ROW: Readonly<Record<string, string>> = {
   'SQ-10': 'S-496',
   'DT-8': 'S-496',
 }
+
+// Why: RW-9 gives DT-10 no default width setting and always measures it, so unmeasured it reads the S-425 floor.
+const MEASURED_WITHOUT_ROW: ReadonlySet<string> = new Set(['DT-10'])
 
 const FONT_PX = 16
 
@@ -126,22 +133,21 @@ function settingPx(row: string): number {
 
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: Loose }
 const D = (day: string): string => `${day}T00:00:00`
 
 type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
 
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
-  notStarted: { actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null },
-  inProgress: { actualStart: D('2026-03-30'), stop: null, actualFinish: null, resume: null, resumeValid: null },
-  finished: { actualStart: D('2026-03-30'), stop: null, actualFinish: D('2026-04-08'), resume: null, resumeValid: null },
-  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: D('2026-05-01'), resumeValid: true },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: null, resumeValid: false },
+  notStarted: {},
+  inProgress: { actualStart: D('2026-03-30') },
+  finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
+  resumePlanned: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resume: D('2026-05-01'), resumeValid: true },
+  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
 }
 
-// see SQ-5
+// Spec: SQ-5
 const STATE_GLYPH: Readonly<Record<State, string>> = {
   notStarted: 'PM-1a',
   inProgress: 'PM-1',
@@ -166,35 +172,27 @@ const TASKS: readonly TaskSpec[] = [
 ]
 const G_TASK_GROUP = 'g-task-group'
 
-// WHY: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make most of these
+// Why: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make most of these
 // April tasks late, so the fixture has none and every row shows its T-019a state (the CR-760 file holds the late ones).
+const { statusDate: _noStatusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
-  project: { ...(TEMPLATE.schedule['project'] as Loose), statusDate: null },
+  ...TEMPLATE.scheduleData,
+  project: TEMPLATE_PROJECT,
   tasks: TASKS.map((spec) => ({
-    ...firstOf('tasks'),
     uid: spec.uid,
-    parentTaskUid: null,
-    wbsOrder: spec.uid,
+    siblingIndex: spec.uid,
     name: spec.name,
     start: D(`2026-04-0${spec.uid}`),
     finish: D(`2026-04-1${spec.uid}`),
     milestone: false,
-    percentComplete: spec.percent,
-    dependencies: [],
-    notes: null,
+    ...(spec.percent === null ? {} : { percentComplete: spec.percent }),
     ...STATE_FIELDS[spec.state],
+    grs: { style: blankTaskStyle(false), taskGroupId: G_TASK_GROUP },
   })),
-  taskGroups: [{ ...firstOf('taskGroups'), id: G_TASK_GROUP, parentId: null, order: 0, name: 'Row', derivedFromTaskUid: null, treeState: 'expanded' }],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: G_TASK_GROUP })),
-  resources: [],
-  assignments: [],
-  commentBoxes: [],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  taskGroups: [{ id: G_TASK_GROUP, siblingIndex: 0, name: 'Row', style: { color: { type: 'theme' } }, showMode: 'automatic' }],
+  resources: undefined,
+  assignments: undefined,
+} as unknown as ScheduleData
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -203,9 +201,9 @@ const step = (session: ScreenSession, type: string): ScreenSession =>
 
 const SHOWN = step(emptyScreenSession, 'searchEntryPressed')
 const JA = { ...SHOWN, screen: { ...SHOWN.screen, screenLanguage: 'ja', helpLanguage: 'ja' } } as unknown as ScreenSession
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+const NO_VIEW: TableView = NO_ROW_CHECKED
 
-// WHY: CR-723 split the panel (screen only) from the table's view (the document's); a pane carries both.
+// Why: CR-723 split the panel (screen only) from the table's view (the document's); a pane carries both.
 interface Pane {
   readonly panel: SearchPanelSession
   readonly view: TableView
@@ -214,7 +212,7 @@ interface Pane {
 const TASK_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'tasks' }, view: NO_VIEW }
 const COMMENT_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'commentBoxes' }, view: NO_VIEW }
 
-// WHY: CR-760 -- SQ-5 takes each task's diagnosed T-315 row (DG-1 .. DG-3), not only the bottlenecks; a bottleneck is DG-2.
+// Spec: SQ-5, DG-1, DG-2, DG-3, T-315
 const viewOf = (pane: Pane, bottlenecks?: ReadonlySet<number>): SearchPanelView =>
   found(
     searchPanelFromSession(
@@ -249,7 +247,7 @@ function valuesOf(pane: Pane): ValuesMenu {
 const shownMarks = (menu: ValuesMenu): Readonly<Record<string, boolean>> =>
   Object.fromEntries(menu.values.map((one) => [one.label, one.isShown]))
 
-// WHY: the surface lists the values whose label the typed word matches (SV-7, IF-9); this is that list.
+// Why: the surface lists the values whose label the typed word matches (SV-7, IF-9); this is that list.
 const listedFor = (menu: ValuesMenu, typed: string): readonly string[] =>
   menu.values.filter((one) => isFilterValueListed(one.label, typed)).map((one) => one.value)
 
@@ -267,10 +265,9 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
+  grs: { style: blankTaskStyle(false), taskGroupId: G_TASK_GROUP },
 })
 
 const REPORT_SCHEDULE = {
@@ -282,13 +279,11 @@ const REPORT_SCHEDULE = {
     reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
     reportTask(6, 'Foxtrot', '2026-04-01'),
   ],
-  // WHY: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
-  project: { minutesPerDay: null },
-  resources: [],
-  assignments: [],
-} as unknown as Schedule
+  // Why: CR-710 shows the T-314 quantities through 1d = Project.minutesPerDay (empty, so S-128 = 480 minutes, TX-8).
+  project: {},
+} as unknown as ScheduleData
 
-// WHY: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
+// Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
 
 const REPORT: DelayDiagnosticsReport = {
@@ -313,7 +308,7 @@ const REPORT: DelayDiagnosticsReport = {
   lateDays: [],
 } as unknown as DelayDiagnosticsReport
 
-// see DT-1
+// Spec: DT-1
 const REPORT_GLYPH: Readonly<Record<number, string | null>> = { 1: 'DG-1', 6: null, 2: 'DG-2', 3: 'DG-3', 4: 'PM-4', 5: null }
 
 const REPORT_SESSION = { screen: { screenLanguage: 'ja' } } as unknown as ScreenSession
@@ -397,7 +392,7 @@ describe('CR-660 -- the clauses this file is driven by', () => {
   it('premise: the two tables hold the rows the CR-660 cases walk', () => {
     expect(TASK_COLUMNS).toEqual(['SQ-10', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-6'])
     expect(COMMENT_COLUMNS).toEqual(['SQ-7', 'SQ-8', 'SQ-9'])
-    expect(REPORT_COLUMNS).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4', 'DT-2', 'DT-5', 'DT-6', 'DT-7'])
+    expect(REPORT_COLUMNS).toEqual(['DT-8', 'DT-1', 'DT-3', 'DT-9', 'DT-4', 'DT-2', 'DT-5', 'DT-6', 'DT-10', 'DT-7'])
   })
 })
 
@@ -416,12 +411,12 @@ describe('T-331 / T-347 -- the row order of each table is its column order (area
 
   it('T-331 / T-347: each heading is the dictionary word of its column', () => {
     for (const column of viewOf(TASK_PANEL).columns) {
-      const word = found(WORDS.searchColumns.find((one) => one.rowId === column.column), `the word of ${column.column}`)
+      const word = found(WORDS.searchColumns.find((one) => one.specTableRowId === column.column), `the word of ${column.column}`)
       expect(column.heading, column.column).toBe(word.text.ja)
       expect(column.heading, `${column.column} heading cell of T-331`).toBe(cellOf('T-331', column.column, '列の見出し（辞書）'))
     }
     for (const column of reportViewOf(OPENED_REPORT).columns) {
-      const word = found(WORDS.delayReportColumns.find((one) => one.rowId === column.column), `the word of ${column.column}`)
+      const word = found(WORDS.delayReportColumns.find((one) => one.specTableRowId === column.column), `the word of ${column.column}`)
       expect(column.heading, column.column).toBe(word.text.ja)
       expect(column.heading, `${column.column} heading cell of T-347`).toBe(cellOf('T-347', column.column, '欄の見出し（辞書）'))
     }
@@ -546,6 +541,7 @@ describe('T-330 SV-7 -- the open filter closes on its own entrance pressed again
     expect(viewOf(opened('SQ-1', opened('SQ-5'))).filterMenu?.column).toBe('SQ-1')
   })
 
+  // Spec: IMPS-626
   it('SV-7 / T-346: IC-122 of the same column closes the report filter too', () => {
     const open = reportAfter(OPENED_REPORT, 'IC-122', 'DT-3')
     expect(reportViewOf(open).filterMenu?.column).toBe('DT-3')
@@ -618,17 +614,27 @@ describe('T-330 SV-18 / T-346 RW-9 -- the default width of a column is its T-206
 
   it('RW-9: each report column starts at its T-206 width; a measured one unmeasured reads the S-425 floor', () => {
     for (const column of reportViewOf(OPENED_REPORT).columns) {
-      expect(columnWidthPx(column, SIZING), `${column.column} -> ${WIDTH_ROW[column.column]}`).toBe(settingPx(found(WIDTH_ROW[column.column], column.column)))
+      const expected = MEASURED_WITHOUT_ROW.has(column.column) ? SIZING.floor : settingPx(found(WIDTH_ROW[column.column], column.column))
+      expect(columnWidthPx(column, SIZING), `${column.column} -> ${WIDTH_ROW[column.column]}`).toBe(expected)
     }
   })
 
-  it('SV-18: the drawn tasks table gives each column its T-206 width and the table their sum', () => {
+  // Spec: SV-18, IMPS-2060
+  it('SV-18: the drawn tasks table gives each column its T-206 width, in the heading and in the rows, and each pane the sum of its own', () => {
     const all = selfAndDescendants(drawnPanel(TASK_PANEL))
     const widths = TASK_COLUMNS.map((column) => settingPx(found(WIDTH_ROW[column], column)))
-    const cols = all.filter((one) => one.tagName === 'COL').map((one) => (one.getAttribute('style') ?? '').replace(/\s+/g, ''))
-    expect(cols).toEqual(widths.map((one) => `width:${one}px;`))
-    expect((all.find((one) => one.tagName === 'TABLE')?.getAttribute('style') ?? '').replace(/\s+/g, '')).toContain(
-      `width:${widths.reduce((sum, one) => sum + one, 0)}px`,
-    )
+    const fixedCount = all.filter((one) => one.tagName === 'TH' && one.getAttribute('data-fixed-column') === 'true').length
+    const sum = (some: readonly number[]): number => some.reduce((total, one) => total + one, 0)
+    const panes = ['corner', 'headingRest', 'fixedRows', 'restRows']
+    const paneTable = (pane: string): FakeElement | undefined =>
+      all.find((one) => one.getAttribute('data-table-pane') === pane)?.childNodes.find((one): one is FakeElement => (one as FakeElement).tagName === 'TABLE')
+    for (const pane of panes) {
+      const own = pane === 'corner' || pane === 'fixedRows' ? widths.slice(0, fixedCount) : widths.slice(fixedCount)
+      const table = paneTable(pane)
+      const cols = selfAndDescendants(table as FakeElement).filter((one) => one.tagName === 'COL').map((one) => (one.getAttribute('style') ?? '').replace(/\s+/g, ''))
+      expect(cols, pane).toEqual(own.map((one) => `width:${one}px;`))
+      expect((table?.getAttribute('style') ?? '').replace(/\s+/g, ''), pane).toContain(`width:${sum(own)}px`)
+    }
+    expect(fixedCount, 'premise: the tasks table fixes columns on the left (SV-6)').toBeGreaterThan(0)
   })
 })

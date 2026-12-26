@@ -1,6 +1,6 @@
 // CR-576 section 8 claims 5 (contract half) and 6a: the dismissed hint comes back only on a new hint target, and the icon and task waits are two keys.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -11,7 +11,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   advanceScreenSession,
   emptyScreenSession,
@@ -19,26 +19,27 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { bare, specTable, unbroken } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const SETTINGS_TABLES = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
-const MACHINE_TABLES = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const SETTINGS_TABLES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
+const MACHINE_TABLES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
 
-const EZ_2_WAIT = 'ポインタがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったら、そのアイコンの説明を出すこと（MUST）。'
-const EZ_2_FROM_ENTERING = '⭐ 待ちは、ポインタがそのアイコンに入った時から数えること（MUST）。'
+const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
+const EZ_2_FROM_ENTERING = '`GRS` は、待ちを、ポインターがそのアイコンに入った時から数えること。'
 const EZ_6_WAIT =
-  '日程の上でポインタが `_assets/tbl-settings.md` の `S-439` のあいだ止まったら、そこに当たったものの説明を、表 T-348 の行で出すこと（MUST）。'
-const EZ_6_TWO_VALUES = '⚠️ 待ち時間は `S-439` とし、`EZ-2` の待ち（`S-124`）とは別の値として持つこと（MUST）'
-const EZ_6_FROM_THE_STOP = '⚠️ 待ちを数え始めるのは、`EZ-2` と違い、ポインタが止まった時である'
+  '日程の上でポインターが `_assets/tbl-settings.md` の `S-439` のあいだ止まったとき、`GRS` は、そこに当たったものの説明を、表 T-348 の行で出すこと。'
+const EZ_6_TWO_VALUES = '`GRS` は、待ち時間を、`EZ-2` の待ち（`S-124`）とは別の値の `S-439` として持つこと'
+const EZ_6_FROM_THE_STOP = '⚠️ 待ちを数え始めるのは、`EZ-2` と違い、ポインターが止まった時である'
 const S_439_APART = '⚠️ **`S-124` とは別の値である** —— 片方を選び直しても、もう片方は動かない（`EZ-6`）。'
 const S_124_ICON_ONLY = '⚠️ **アイコンの説明だけの待ちである** —— タスクの説明（`EZ-6`）の待ちは `S-439` が持つ。'
-const IN_3_CAN_BE_PUT_AWAY = '**消せること** —— ポインタもフォーカスも動かさずに消す手立てがあること。'
+const IN_3_CAN_BE_PUT_AWAY = '`GRS` は、ツールチップを、ポインターもフォーカスも動かさずに消せるようにすること（**消せること**）。'
 const MACHINE_ROW_ESCAPE = "| `screen/escapePressed` | → `dismissed` [`isRungTooltip`（`event.rung == 'tooltip'`）]それ以外 → — | — |"
 const MACHINE_ROW_TARGET = '| `screen/hintTargetChanged` | — | → `allowed` |'
 const MACHINE_UNLISTED = '表に無い出来事は `tooltipDisplayStateMachine` を変えない（同じ参照）。'
 const EVENT_ROW_TARGET = '| `screen/hintTargetChanged` | 入力: `EZ-2` ・ `EZ-6` ・ `FR-037` ・ `IN-3` | — | `tooltipDisplayStateMachine` |'
 
-// see T-212
+// Spec: T-212
 const T_212 = specTable('T-212')
 
 /** @purity pure */
@@ -53,14 +54,14 @@ function rowOfT212(id: string): { key: string; ms: number } {
 const ICON_WAIT = rowOfT212('S-124')
 const TASK_WAIT = rowOfT212('S-439')
 
-// see SD-5
+// Spec: SD-5
 type Machine = {
   readonly name: string
   readonly states: readonly { readonly key: string; readonly initial: boolean }[]
   readonly transitions: Readonly<Record<string, Readonly<Record<string, { readonly to: string; readonly guard?: unknown }>>>>
 }
 const TOOLTIP_MACHINE: Machine | undefined = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8')) as {
+  readStateMachineView() as {
     readonly regions: readonly { readonly machines: readonly Machine[] }[]
   }
 ).regions
@@ -69,7 +70,7 @@ const TOOLTIP_MACHINE: Machine | undefined = (
 
 const sessionWith = (kind: 'allowed' | 'dismissed'): ScreenSession => ({
   ...emptyScreenSession,
-  screen: { ...emptyScreenSession.screen, screenLanguage: 'ja', helpLanguage: 'ja', tooltipDisplayState: { kind } },
+  screen: { ...emptyScreenSession.screen, screenLanguage: 'ja', helpLanguage: 'ja', currentTooltipDisplayState: { kind } },
 })
 
 describe('CR-576 -- the manuscript these cases are driven by', () => {
@@ -106,7 +107,7 @@ describe('CR-576 claim 6a -- S-124 and S-439 are two rows with two keys, and the
   })
 })
 
-// WHY: claim 6a as behavior -- the generated constants are replaced for one import of the tooltip queries.
+// Why: claim 6a as behavior -- the generated constants are replaced for one import of the tooltip queries.
 
 const ICON: IconId = 'IC-7'
 
@@ -114,7 +115,7 @@ const COMMAND: CommandItem = { icon: ICON, isEnabled: true, isPressed: false, is
 
 const VIEW: Omit<ScreenView, 'tooltips'> = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -134,31 +135,14 @@ const VIEW: Omit<ScreenView, 'tooltips'> = {
 
 const TASK = {
   uid: 1,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: 'alpha',
   start: '2026-04-01T08:00:00',
   finish: '2026-04-08T17:00:00',
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualDuration: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  grs: { style: { taskShape: 'rectangle' }, taskGroupId: '00000000-0000-4000-8000-000000000001' },
 } as unknown as Task
 
-// WHY: the hint holder names the Task by uid, so the schedule the tooltips read must hold it.
-const SCHEDULE = { tasks: [TASK], resources: [], assignments: [], baselineTasks: [] } as unknown as Schedule
+// Why: the hint holder names the Task by uid, so the schedule the tooltips read must hold it.
+const SCHEDULE = { tasks: [TASK], resources: [], assignments: [], baselineTasks: [] } as unknown as ScheduleData
 
 const nested = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
@@ -196,7 +180,7 @@ const READINGS: ScreenViewReadings = {
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
 }
 
-// WHY: a pointer that entered the target and stopped at once has rested as long as it has dwelt.
+// Why: a pointer that entered the target and stopped at once has rested as long as it has dwelt.
 const onTheIcon = (ms: number): ScreenViewReadings => ({ ...READINGS, iconUnderPointer: ICON, pointerRestedMs: ms, hintTargetDwellMs: ms })
 const onTheTask = (ms: number): ScreenViewReadings =>
   ({ ...READINGS, hintHolderUnderPointer: { kind: 'task', taskUid: TASK.uid }, pointerRestedMs: ms, hintTargetDwellMs: ms }) as unknown as ScreenViewReadings
@@ -269,13 +253,13 @@ describe('CR-576 claim 5 (contract) -- a dismissed hint comes back only on scree
 
   it('the step: hintTargetChanged takes dismissed to allowed', () => {
     const after = advanceScreenSession(sessionWith('dismissed'), { type: 'hintTargetChanged' } as SessionEvent)
-    expect(after.state.screen.tooltipDisplayState).toEqual({ kind: 'allowed' })
+    expect(after.state.screen.currentTooltipDisplayState).toEqual({ kind: 'allowed' })
   })
 
   it(`the step: hintTargetChanged leaves allowed as it is -- ${MACHINE_UNLISTED}`, () => {
     const before = sessionWith('allowed')
     const after = advanceScreenSession(before, { type: 'hintTargetChanged' } as SessionEvent)
-    expect(after.state.screen.tooltipDisplayState).toBe(before.screen.tooltipDisplayState)
+    expect(after.state.screen.currentTooltipDisplayState).toBe(before.screen.currentTooltipDisplayState)
   })
 
   it('the query: while dismissed, a pointer still on the same icon past any wait raises no icon hint', async () => {

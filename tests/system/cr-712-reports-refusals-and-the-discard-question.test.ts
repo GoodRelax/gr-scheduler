@@ -1,7 +1,8 @@
 // CR-712 wave 2 spec-only cases on the shipped build: report rows in U-62, the U-61 note, import refusals by T-220 row, QN-5 and RS-27.
 
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { unbroken } from '../contract/spec-table'
@@ -12,57 +13,58 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 interface Words {
   readonly ja: string
   readonly en: string
 }
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-  readonly reasons: readonly { readonly rowId: string; readonly text: Words; readonly nextStep?: Words }[]
-  readonly invariants: readonly { readonly rowId: string; readonly text: Words }[]
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+  readonly reasons: readonly { readonly specTableRowId: string; readonly text: Words; readonly nextStep?: Words }[]
+  readonly invariants: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly differenceReview?: readonly { readonly part: string; readonly text: Words }[]
 }
 
+// Spec: IMPS-1133
 const FR_076_REPORT_ROWS_GO_TO_U_62 =
-  '表示の仕方が「`U-62` に並べる」の理由は、1 回の読込（開く・開き直す・合流させる・重ねる、起動時に渡された文書を読む 表 T-024a の `OP-14` を含む）の中で上がったら、通知の欄に立てず、読込が着地したときに `_assets/tbl-glossary.md` の `U-62` に 1 行として並べること（MUST）'
+  '表示の仕方が「`U-62` に並べる」の理由が 1 回のインポート（開く・開き直す・合流させる・重ねる、起動時に渡された文書を読む 表 T-024a の `OP-14` を含む）の中で上がったとき、`GRS` は理由を通知の欄に立てないこと。インポートが着地したとき、`GRS` はインポートの中で上がった「`U-62` に並べる」の理由を `_assets/tbl-glossary.md` の `U-62` に 1 行として並べること。'
 const MG_10_ALWAYS_ON_U_61 =
-  '「別のものとして取り込む」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、そのタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと（MUST）'
+  '`GRS` は、「別のものとしてインポートする」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、別のものとしてインポートするタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと'
 const T_233_REFUSAL_CARRIES_THE_ROW =
-  '取り込みの検証が拒んだとき、`NT-1` の通知が運ぶ理由は、拒んだ 表 T-220 の行の行 ID とすること（MUST）'
-const FR_095_ASK_ONLY_WITH_EDITS = '捨てる前に、保存していない編集があるときは、表 T-024a の `OP-4` と同じ確認を求めること（MUST）'
+  'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
+const FR_095_ASK_ONLY_WITH_EDITS = '保存していない編集がある間、作成者が新しく始めることを選んだとき、`GRS` は、開いている文書を捨てる前に、表 T-024a の `OP-4` と同じ確認を求めること。'
 const NT_7_DROPPED_AS_RS_27 =
-  '画面からの書き込み（取り消し・やり直しを含む）は 表 T-233 の `RS-27` として捨て（同行は出さない —— 問いが画面に立っているので、受けなかったことは見える）、`Agent API` の書き込みは 表 T-035 の `AG-9` のとおり拒むこと（MUST）'
+  '問いが立っている間、`GRS` は、画面からの書き込み（「元に戻す」・やり直しを含む）を 表 T-233 の `RS-27` として捨てること —— 同行は出さない行であり、問いが画面に立っているので、受けなかったことは見える。問いが立っている間、`GRS` は、`Agent API` の書き込みを 表 T-035 の `AG-9` のとおり拒むこと'
 
 const NOTIFICATION_AREA = '[data-role="Notification Area"]'
 const IMPORT_REPORT = '[data-role="Import Report"]'
 const DIFFERENCE_REVIEW = '[data-role="Difference Review"]'
-const OPEN_CHOOSER = '[data-role="Open Chooser"]'
+const OPEN_CHOOSER = '[data-role="Open As Dialog"]'
 const CONFIRMATION = '[data-role="Confirmation"]'
 const EMBEDDED = /(<script[^>]*id="embedded-document"[^>]*>)([\s\S]*?)(<\/script>)/
 
-const SCHEMA = JSON.parse(readFileSync(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
-  readonly properties: { readonly documentSettings: { readonly properties: { readonly zoomX: { readonly maximum: number } } } }
+const SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-document.schema.json'), 'utf8')) as {
+  readonly properties: { readonly documentSettings: { readonly properties: { readonly dayWidthPx: { readonly maximum: number } } } }
 }
 
-// WHY: above the schema maximum of documentSettings.zoomX (S-55, raised by CR-710), so the reader brings it back in range (RS-51).
-const OUT_OF_RANGE_ZOOM = SCHEMA.properties.documentSettings.properties.zoomX.maximum * 2
+// Why: above the schema maximum of documentSettings.dayWidthPx (S-75), so the reader brings it back in range (RS-51).
+const OUT_OF_RANGE_ZOOM = SCHEMA.properties.documentSettings.properties.dayWidthPx.maximum * 2
 
 /** @purity pure */
-function reasonWords(rowId: string): readonly string[] {
-  const found = WORDS.reasons.find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no ${rowId}`)
+function reasonWords(specTableRowId: string): readonly string[] {
+  const found = WORDS.reasons.find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no ${specTableRowId}`)
   return [found.text.ja, found.text.en]
 }
 
 /** @purity pure */
-function nextStepWords(rowId: string): readonly string[] {
-  const found = WORDS.reasons.find((one) => one.rowId === rowId)?.nextStep
+function nextStepWords(specTableRowId: string): readonly string[] {
+  const found = WORDS.reasons.find((one) => one.specTableRowId === specTableRowId)?.nextStep
   return found === undefined ? [] : [found.ja, found.en]
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function textOf(page: Page, selector: string): Promise<string> {
   return page.evaluate(
     (wanted: string) => Array.from(document.querySelectorAll(wanted)).map((one) => one.textContent ?? '').join(' | '),
@@ -77,22 +79,23 @@ function saysAny(said: string, words: readonly string[]): boolean {
 
 /** @purity non-pure */
 async function waitForWords(page: Page, selector: string, words: readonly string[]): Promise<boolean> {
-  const deadline = Date.now() + 5_000
-  while (Date.now() < deadline) {
-    if (saysAny(await textOf(page, selector), words)) return true
-    await page.waitForTimeout(150)
-  }
-  return false
+  return expect
+    .poll(async () => saysAny(await textOf(page, selector), words), { timeout: 5_000 })
+    .toBe(true)
+    .then(
+      () => true,
+      () => false,
+    )
 }
 
 /** @purity pure */
 function clampedDocument(): string {
   const built = JSON.parse(taskGroupsDocument({ rows: 2 })) as { documentSettings: Record<string, unknown> }
-  built.documentSettings['zoomX'] = OUT_OF_RANGE_ZOOM
+  built.documentSettings['dayWidthPx'] = OUT_OF_RANGE_ZOOM
   return JSON.stringify(built)
 }
 
-// see OP-2
+// Spec: OP-2
 /** @purity non-pure */
 async function dropOnly(page: Page, name: string, text: string): Promise<void> {
   await page.evaluate(
@@ -107,12 +110,12 @@ async function dropOnly(page: Page, name: string, text: string): Promise<void> {
   await settle(page)
 }
 
-// see IC-2, IO-7, FR-067
+// Spec: IC-2, IO-7, FR-067
 /** @purity non-pure */
 async function writeOutHtml(page: Page): Promise<string> {
   const before = (await savedFiles(page)).length
   await press(page, 'IC-2')
-  await page.click('[data-role="Export Chooser"] [data-format="IO-7"]')
+  await page.click('[data-role="Save As Dialog"] [data-format="IO-7"]')
   await expect.poll(async () => (await savedFiles(page)).length).toBe(before + 1)
   return (await savedFiles(page))[before]!.text
 }
@@ -120,17 +123,17 @@ async function writeOutHtml(page: Page): Promise<string> {
 /** @purity non-pure */
 async function editOneTask(page: Page): Promise<void> {
   await enableAgentApi(page)
-  const uid = (await readDocument(page)).schedule.tasks[0]?.['uid'] as number | undefined
+  const uid = (await readDocument(page)).scheduleData.tasks[0]?.['uid'] as number | undefined
   expect(uid, 'premise: the opened document has a task to rename').toBeDefined()
   const accepted = await page.evaluate((taskUid: number) => {
     const api = (window as any).grSchedulerAgentApi
-    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTaskName', taskUid: taskUid, name: 'Changed here' }] }).ok
+    return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: taskUid, set: { name: 'Changed here' } }] }).isAccepted
   }, uid!)
   expect(accepted, 'premise: the rename was accepted').toBe(true)
   await settle(page)
 }
 
-// WHY: a mouse press at the icon, not page.click, which would wait out a standing question that covers the header.
+// Why: a mouse press at the icon, not page.click, which would wait out a standing question that covers the header.
 /** @purity non-pure */
 async function pressThrough(page: Page, id: string): Promise<void> {
   const at = await page.evaluate((wanted: string) => {
@@ -176,7 +179,7 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
     const found = EMBEDDED.exec(written)
     expect(found, 'premise: the written .html embeds its document').not.toBeNull()
     const embedded = JSON.parse(found![2]!) as { documentSettings: Record<string, unknown> }
-    embedded.documentSettings['zoomX'] = OUT_OF_RANGE_ZOOM
+    embedded.documentSettings['dayWidthPx'] = OUT_OF_RANGE_ZOOM
     const handed = written.replace(EMBEDDED, `$1${JSON.stringify(embedded).replace(/</g, '\\u003c')}$3`)
     const path = test.info().outputPath('cr-712-handed.html')
     writeFileSync(path, handed)
@@ -185,6 +188,34 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
     await settle(page)
     expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-51')), 'RS-51 is a line of U-62 at start-up').toBe(true)
     expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not in the start-up notice').toBe(false)
+  })
+
+  // Spec: FR-012, RS-52, JDG-1196
+  test('a document handed at start-up whose percent complete disagrees with its dates reports RS-52 with the count in U-62 (DFC-1816)', async ({ page }) => {
+    await launch(page)
+    const written = await writeOutHtml(page)
+    const found = EMBEDDED.exec(written)
+    expect(found, 'premise: the written .html embeds its document').not.toBeNull()
+    const embedded = JSON.parse(found![2]!) as { scheduleData: { tasks: Array<Record<string, unknown>> } }
+    const tasks = embedded.scheduleData.tasks
+    const parents = new Set(tasks.map((one) => one['parentTaskUid']))
+    // Why: an unstarted leaf Task recounts to 0 (FR-012), so the 70 written here moves on reading.
+    const unstarted = tasks.filter((one) => !('actualStart' in one) && one['milestone'] !== true && !parents.has(one['uid'])).slice(0, 2)
+    expect(unstarted, 'premise: the written document has two unstarted leaf tasks').toHaveLength(2)
+    for (const one of unstarted) one['percentComplete'] = 70
+    const handed = written.replace(EMBEDDED, `$1${JSON.stringify(embedded).replace(/</g, '\\u003c')}$3`)
+    const path = test.info().outputPath('dfc-1816-handed.html')
+    writeFileSync(path, handed)
+    await page.goto(pathToFileURL(path).href)
+    await page.waitForSelector('[data-role="Schedule Canvas"]')
+    await settle(page)
+    expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-52')), 'RS-52 is a line of U-62 at start-up').toBe(true)
+    const parts = await page.evaluate(
+      (wanted: string) => Array.from(document.querySelectorAll(`${wanted} span`)).map((one) => one.textContent ?? ''),
+      `${IMPORT_REPORT} [data-report-reason="RS-52"]`,
+    )
+    expect(parts, 'the line carries the number of Tasks whose value moved').toContain('2')
+    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-52')), 'RS-52 is not in the start-up notice').toBe(false)
   })
 })
 
@@ -199,10 +230,10 @@ test.describe(`MG-10 (MUST): ${MG_10_ALWAYS_ON_U_61}`, () => {
     await openByDrop(page, 'cr-712-current.json', taskGroupsDocument({ rows: 3 }))
     const renamed = await page.evaluate(() => {
       const api = (window as any).grSchedulerAgentApi
-      return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setTaskName', taskUid: 2, name: 'Changed here' }] }).ok
+      return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: 2, set: { name: 'Changed here' } }] }).isAccepted
     })
     expect(renamed, 'premise: task 2 differs from the incoming file').toBe(true)
-    // WHY: a dropped GRS JSON opens as a replace (OP-19), so the merge opens through IC-1.
+    // Why: a dropped GRS JSON opens as a replace (OP-19), so the merge opens through IC-1.
     await openThroughIc1(page, 'cr-712-incoming.json', taskGroupsDocument({ rows: 3 }), 'IC-72')
     await expect(page.locator(DIFFERENCE_REVIEW), 'premise: the Difference Review asks about task 2').toHaveCount(1)
     expect(saysAny(await textOf(page, DIFFERENCE_REVIEW), [note!.ja, note!.en]), MG_10_ALWAYS_ON_U_61).toBe(true)
@@ -212,8 +243,9 @@ test.describe(`MG-10 (MUST): ${MG_10_ALWAYS_ON_U_61}`, () => {
 test.describe(`T-233 closing (MUST): ${T_233_REFUSAL_CARRIES_THE_ROW}`, () => {
   test.setTimeout(120_000)
 
+  // Spec: IMPS-931
   test('a file whose tasks form a parent loop is refused with the IV-4 words, not with RS-10', async ({ page }) => {
-    const iv4 = WORDS.invariants.find((one) => one.rowId === 'IV-4')?.text
+    const iv4 = WORDS.invariants.find((one) => one.specTableRowId === 'IV-4')?.text
     expect(iv4?.en ?? '', 'the dictionary words IV-4').not.toBe('')
     await launch(page)
     await dropOnly(page, 'cr-712-loop.json', taskGroupsDocument({ rows: 2, parentTaskOf: { 1: 2, 2: 1 } }))
@@ -234,7 +266,8 @@ test.describe(`FR-095 (MUST): ${FR_095_ASK_ONLY_WITH_EDITS}`, () => {
     await enableAgentApi(page)
     await press(page, 'IC-98')
     await expect(page.locator(CONFIRMATION), 'no question stands').toHaveCount(0)
-    expect((await readDocument(page)).schedule.tasks, 'the empty document of table T-342').toEqual([])
+    // Why: beta writes no empty array (JDG-3616), so the empty document holds no tasks key.
+    expect((await readDocument(page)).scheduleData.tasks ?? [], 'the empty document of table T-342').toEqual([])
   })
 
   test('with an unsaved edit, IC-98 asks QN-5 first', async ({ page }) => {

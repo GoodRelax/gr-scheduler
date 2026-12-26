@@ -1,6 +1,6 @@
 // CR-764 spec-only contract: what the report window does with the row of a pressed diagnosis marker (RW-19 steps 2 to 4).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -20,20 +20,22 @@ import {
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import { delayDiagnosticsReportShowingRow } from '../../src/adapter/screen-renderer/screen-renderer'
 import { isWorkingFilter } from '../../src/adapter/screen-renderer/table-window'
-import type { DelayDiagnosticsReport, Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { shownFiltersOf } from '../../src/adapter/screen-renderer/search-table-filters'
+import type { TaskTableWindow } from '../../src/entity/document-model/document-settings/document-settings'
+import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenSession, TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { CANVAS, NO_VIEW, found } from './cr-721-stage'
 import { specTable, unbroken } from './spec-table'
 
 const RW_19_STEPS_IN_ORDER =
-  '遅延診断レポートの窓が開いているあいだ（最小化（`IC-129`）を含む —— `RW-1`）、日程表で `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いた進捗マーカー（表 T-266 の `GA-18`）を押して離したとき、そのタスクの行に下の ④ のいまの行の印が付いていなければ、状態を巡らせず（表 T-270 の `PE-8`・`PE-10` の例外）、次をこの順に行うこと（MUST）'
-const RW_19_SECOND = '② 診断結果の表（`RW-11` の `IC-154`）を出していなければ出す'
+  '遅延診断レポートの窓が開いている間（最小化（`IC-129`）を含む —— `RW-1`）、いまの行の印（④）が付いていない行のタスクの、`Task Group Lanes` で `FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` で描いた進捗ステータスマーク（表 T-266 の `GA-18`）を押して離したとき、`GRS` は、次をこの順に行うこと'
+const RW_19_SECOND = '② 診断結果の表（`RW-11` の `IC-154`）を出していないときは出す'
 const RW_19_THIRD =
-  '③ そのタスクの行が語（`RW-3`）か列のフィルタ（`FR-151` の 表 T-330 の `SV-7`）で隠れていれば、その行を隠している条件だけを外す —— 語が行に合わなければ語を空にし、行の値を外している列のフィルタではその値にチェックを入れ直し、行の日付を範囲の外に置く日付の列（`DT-5`・`DT-6`）のフィルタではその列の範囲を外す。'
-const RW_19_OTHERS_KEPT = 'ほかの列のフィルタと並べ替えは変えない'
+  '③ 押したタスクの行が語（`RW-3`）か列のフィルター（`FR-151` の 表 T-330 の `SV-7`）で隠れているときは、行を隠している条件だけを外す —— 語が行に合わないときは語を空にし、行の値を外している列のフィルターでは行の値にチェックを入れ直し、行の日付を範囲の外に置く日付の列（`DT-5`・`DT-6`）のフィルターでは列の範囲を外す。'
+const RW_19_OTHERS_KEPT = 'ほかの列のフィルターと並べ替えは変えない'
 const RW_19_FOURTH = '④ 行を表の中に送り、`RW-14` と同じいまの行の印を付ける。'
-const RW_19_ONE_MARK = '⚠️ いまの行の印は表に 1 つで、次に別のタスクのマーカーで ① 〜 ④ を行うまで残る —— 巡らせる押下は印を動かさない。'
-const RW_19_FIXES_STILL = '⚠️ 修正案の表とそのいまの行（`RW-14`）は動かさない（利用者が定めた）。'
+const RW_19_ONE_MARK = '`GRS` は、いまの行の印を表に 1 つだけ付けること。'
+const RW_19_FIXES_STILL = '`GRS` は、`RW-19` の押下で、修正案の表と修正案の表のいまの行（`RW-14`）を動かさないこと。'
 const T_347_ONE_ROW = '1 つの `Task` は 1 行で、上の順で先に当たるものを出す'
 
 type Loose = Record<string, unknown>
@@ -43,13 +45,13 @@ interface PublishedEntry {
 }
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const PUBLISHED = JSON.parse(readFileSync(join(SPEC, '_source', 'published-entries.json'), 'utf8')) as unknown
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const PUBLISHED = JSON.parse(readRepoFile(join(SPEC, '_source', 'published-entries.json'), 'utf8')) as unknown
 
 const cellOf = (table: string, id: string, heading: string): string =>
   unbroken(found(specTable(table).rows.find((one) => one.id === id), `${table} ${id}`).by[heading] ?? '')
 
-// WHY: the published-entries book is a tree of modules; the entry is found by its name wherever it sits.
+// Why: the published-entries book is a tree of modules; the entry is found by its name wherever it sits.
 function publishedNoteOf(name: string): string {
   const seen: PublishedEntry[] = []
   const walk = (node: unknown): void => {
@@ -65,9 +67,9 @@ function publishedNoteOf(name: string): string {
 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
 const ANN = 101
 const BOB = 102
@@ -78,13 +80,11 @@ const reportTask = (uid: number, name: string, start: string, extra: Loose = {})
   start: `${start}T08:00:00`,
   finish: `${start}T17:00:00`,
   milestone: false,
-  actualStart: null,
-  actualFinish: null,
   percentComplete: 0,
   ...extra,
 })
 
-// WHY: one row per status of T-347's DT-1, with names, progress values and starting days that tell them apart.
+// Why: one row per status of T-347's DT-1, with names, progress values and starting days that tell them apart.
 const SCHEDULE = {
   tasks: [
     reportTask(1, 'Alpha', '2026-03-02'),
@@ -93,7 +93,8 @@ const SCHEDULE = {
     reportTask(4, 'Delta', '2026-01-01', { percentComplete: 7 }),
     reportTask(5, 'Echo', '2026-01-01', { actualStart: '2026-01-01T08:00:00', actualFinish: '2026-01-09T17:00:00', percentComplete: 100 }),
   ],
-  project: { minutesPerDay: null },
+  scheduleDataTimeZone: TEMPLATE.scheduleData['scheduleDataTimeZone'],
+  project: {},
   resources: [
     { ...firstOf('resources'), uid: ANN, name: 'Ann' },
     { ...firstOf('resources'), uid: BOB, name: 'Bob' },
@@ -102,7 +103,7 @@ const SCHEDULE = {
     { ...firstOf('assignments'), uid: 3001, taskUid: 3, resourceUid: ANN },
     { ...firstOf('assignments'), uid: 3002, taskUid: 2, resourceUid: BOB },
   ],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
 
@@ -188,16 +189,40 @@ const uidsOf = (pane: Pane): readonly number[] =>
   viewOf(pane).rows.map((row) => ('target' in row && row.target.kind === 'task' ? row.target.taskUid : -1))
 const currentOf = (pane: Pane): readonly number[] =>
   viewOf(pane).rows.flatMap((row) => ('isCurrent' in row && row.isCurrent === true && row.target.kind === 'task' ? [row.target.taskUid] : []))
-// see RW-11
+// Spec: RW-11
 const chosenTabOf = (pane: Pane): string | null => (viewOf(pane).tabEntries ?? []).find((one) => one.isChosen)?.icon ?? null
-const workingColumns = (view: TableView): readonly string[] => view.columnFilters.filter(isWorkingFilter).map((one) => one.column)
-const filterOn = (view: TableView, column: string): TableView['columnFilters'][number] | undefined =>
-  view.columnFilters.find((one) => one.column === column && isWorkingFilter(one))
+const STORED_COLUMN_OF: Readonly<Record<string, string>> = {
+  'DT-1': 'diagnosisStatus',
+  'DT-2': 'resourceNames',
+  'DT-3': 'percentComplete',
+  'DT-4': 'taskName',
+  'DT-5': 'planDates',
+  'DT-6': 'actualDates',
+  'DT-7': 'diagnosisReason',
+  'DT-9': 'taskType',
+}
+type StoredFilter = NonNullable<TableView['columnFilters']>[number]
+const isWorkingStored = (one: StoredFilter): boolean =>
+  shownFiltersOf([one], Object.keys(STORED_COLUMN_OF)).some((shown) => isWorkingFilter(shown))
+const workingColumns = (view: TableView): readonly string[] => (view.columnFilters ?? []).filter(isWorkingStored).map((one) => one.column)
+const filterOn = (view: TableView, column: string): StoredFilter | undefined =>
+  (view.columnFilters ?? []).find((one) => one.column === (STORED_COLUMN_OF[column] ?? column) && isWorkingStored(one))
 
 describe('CR-764 -- the clauses this file is driven by', () => {
   it('T-346 RW-19, T-347 and the published entries still read this way', () => {
     const rw19 = cellOf('T-346', 'RW-19', '定め')
-    for (const clause of [RW_19_STEPS_IN_ORDER, RW_19_SECOND, RW_19_THIRD, RW_19_OTHERS_KEPT, RW_19_FOURTH, RW_19_ONE_MARK, RW_19_FIXES_STILL]) {
+    for (const clause of [
+      RW_19_STEPS_IN_ORDER,
+      '`RW-19` の ① 〜 ④ を行うとき、`GRS` は、状態を巡らせないこと（表 T-270 の `PE-8`・`PE-10` の例外）。',
+      RW_19_SECOND,
+      RW_19_THIRD,
+      RW_19_OTHERS_KEPT,
+      RW_19_FOURTH,
+      RW_19_ONE_MARK,
+      '`GRS` は、いまの行の印を、次に別のタスクのマーカーで ① 〜 ④ を行うまで残すこと。',
+      '`GRS` は、巡らせる押下でいまの行の印を動かさないこと。',
+      RW_19_FIXES_STILL,
+    ]) {
       expect(rw19, clause).toContain(clause)
     }
     expect(REQUIREMENTS).toContain(T_347_ONE_ROW)
@@ -279,22 +304,21 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     const hidden = valuesOff(valuesOff(sorted, 'DT-3', ['40%']), 'DT-4', ['Charlie'])
     expect(uidsOf(hidden)).not.toContain(3)
     const marked = shown(hidden, 3)
-    expect(marked.view.sort).toEqual(hidden.view.sort)
+    expect(marked.view.columnSort).toEqual(hidden.view.columnSort)
     expect(filterOn(marked.view, 'DT-3')).toEqual(filterOn(hidden.view, 'DT-3'))
     expect(filterOn(marked.view, 'DT-4'), 'the only value it took off is back, so nothing is left to filter').toBeUndefined()
     expect(uidsOf(marked)).toContain(3)
     expect(uidsOf(marked), 'Bravo stays hidden by the progress filter').not.toContain(2)
   })
 
-  // WHY: CR-798 -- the Visibility column (DT-8) holds no value list and no column filter, so an unchecked row never hides a row from the list
-  // and the jump neither checks nor unchecks it (the checks are the Schedule Filter's, SJ-0).
+  // Spec: DT-8, SJ-0
   it('③ the Visibility column (DT-8) hides no row: an unchecked row stays in the list and the jump leaves the checks as they were', () => {
-    const checkedOne: Pane = { ...OPENED, view: { ...OPENED.view, visibility: { ...OPENED.view.visibility, shownTaskUids: [1] } } }
+    const checkedOne: Pane = { ...OPENED, view: { ...OPENED.view, checkedTaskUids: [1] } }
     expect(uidsOf(checkedOne), 'Task 3 is unchecked and still listed').toContain(3)
     const marked = shown(checkedOne, 3)
     expect(uidsOf(marked)).toContain(3)
     expect(filterOn(marked.view, 'DT-8')).toBeUndefined()
-    expect(marked.view.visibility.shownTaskUids).toEqual([1])
+    expect((marked.view as TaskTableWindow).checkedTaskUids).toEqual([1])
   })
 
   it('③ a multi-person column: a row still shown through another of its values keeps the filter as it is', () => {
@@ -333,7 +357,7 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
     expect(uidsOf(marked)).toContain(3)
     expect(currentOf(marked)).toEqual([3])
     expect(itemsOf(marked, 'DT-3').filter((one) => !one.isShown).map((one) => one.label)).toEqual(['7%'])
-    expect(workingColumns(marked.view)).not.toContain('DT-5')
+    expect(workingColumns(marked.view)).not.toContain(STORED_COLUMN_OF['DT-5'])
   })
 
   it(`the published note: ${'表に行が無ければ `null`。'}`, () => {
@@ -342,7 +366,7 @@ describe(`RW-19 -- ${RW_19_STEPS_IN_ORDER}`, () => {
 })
 
 describe('PI-18 diagnosisRowAskedOf -- the published note: only a released press on a diagnosis marker answers', () => {
-  const PRESS_AT = { kind: 'pointer', phase: 'down', button: 'left', x: 200, y: 120, modifiers: { ctrl: false, shift: false, alt: false, meta: false }, clickCount: 1 }
+  const PRESS_AT = { kind: 'pointer', phase: 'down', button: 'left', x: 200, y: 120, modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }, clickCount: 1 }
   const release = (dx = 0): HumanInput => ({ ...PRESS_AT, phase: 'up', x: PRESS_AT.x + dx }) as unknown as HumanInput
   const OPEN_REPORT = { shown: 'normal', isInFront: true, markedRowTaskUid: null }
   const contextOf = (taskUid: number, marked: readonly number[], grab = 'GA-18', report: unknown = undefined): InputContext =>
@@ -350,7 +374,7 @@ describe('PI-18 diagnosisRowAskedOf -- the published note: only a released press
       pressed: { at: PRESS_AT, hit: { grab, item: { kind: 'task', taskUid } }, on: null, pressRow: 'PTD-3' },
       dualCursorFollowing: null,
       selection: { items: [] },
-      screen: { armModeState: null },
+      screen: { currentArmModeState: null },
       diagnosisMarkedTaskUids: new Set(marked),
       delayDiagnosticsReport: report,
     }) as unknown as InputContext

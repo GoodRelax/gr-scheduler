@@ -1,4 +1,4 @@
-// CR-858 spec-only contract: a dropped GRS JSON or single .html opens as a replace without the Open Chooser (U-56); OP-4 still asks QN-5 (T-024a OP-19, OP-2, OP-3, OP-4).
+// CR-858 spec-only contract: a dropped GRS JSON or single .html opens as a replace without the Open As Dialog (U-56); OP-4 still asks QN-5 (T-024a OP-19, OP-2, OP-3, OP-4).
 
 import { describe, expect, it } from 'vitest'
 
@@ -25,10 +25,10 @@ import { unbroken } from './spec-table'
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 const OP_19_MUST =
-  '人がファイルを 1 つウィンドウへドロップしたとき、`GRS` は、`Open Chooser`（`_assets/tbl-glossary.md` の `U-56`）を出さずに、`OP-3` の 3 択を置き換えに定めて開くこと（MUST）'
-const OP_19_OP_4 = '`OP-4` の確認は掛かること（MUST）'
+  '人がファイルを 1 つウィンドウへドロップしたとき、`GRS` は、`Open As Dialog`（`_assets/tbl-glossary.md` の `U-56`）を出さずに、`OP-3` の 3 択を置き換えに定めて開くこと'
+const OP_19_OP_4 = '`GRS` は、ドロップで開くときも `OP-4` の確認を掛けること。'
 const OP_11_MUST =
-  '人が 2 つ以上のファイルを同時にウィンドウへドロップしたとき、`GRS` は、どのファイルも開かずに断り、現在の文書を変えないこと（MUST）'
+  'もし人が 2 つ以上のファイルを同時にウィンドウへドロップした場合、`GRS` は、どのファイルも開かずに断ること —— どれを開くかを `GRS` が決めない（利用者が「エラー」と定めた）。その場合、`GRS` は、現在の文書を変えないこと。'
 
 const PLAIN_SHELL =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
@@ -36,7 +36,7 @@ const PLAIN_SHELL =
   '<script type="module">boot()</script></body></html>\n'
 
 const titleOf = (built: ShellStage): unknown =>
-  (built.loop.document() as unknown as { schedule: { project: { title: unknown } } }).schedule.project.title
+  (built.loop.document() as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
 async function htmlOf(document: Document): Promise<string> {
   const made = await exportEmbeddedHtml(shellAppSource(PLAIN_SHELL), document)
@@ -48,26 +48,26 @@ async function makeUnsaved(built: ShellStage): Promise<void> {
   const api = installAgentApi({
     ...built.loop.agentApiSeams(),
     writerName: 'cr-858-tester',
-    schemaVersion: TEMPLATE.schemaVersion as string,
+    schemaVersion: TEMPLATE.grsJsonVersion as string,
   } as never)
   const outcome = api.applyCommands({
     expectedStamp: api.readStamp(),
     commands: [
       {
-        kind: 'createTaskGroup',
+        type: 'createTaskGroup',
         id: 'a8580000-0000-4000-8000-000000000001',
-        parentId: HERE_TASK_GROUP,
+        parentTaskGroupId: HERE_TASK_GROUP,
         name: 'From the tester',
-        derivedFromTaskUid: null,
-        order: 99,
+        siblingIndex: 99,
       },
     ] as never,
   })
   await settle()
-  expect(outcome.ok, 'premise: the edit landed').toBe(true)
+  expect(outcome.isAccepted, 'premise: the edit landed').toBe(true)
   expect(built.loop.hasUnsavedEdits(), 'premise: the edit is unsaved').toBe(true)
 }
 
+// Spec: OP-19, OP-4
 describe('CR-858 the manuscript these cases are driven by', () => {
   it('Given the requirements When OP-19 is read Then its MUST sentence and its OP-4 MUST sentence stand word for word', () => {
     expect(REQUIREMENTS).toContain(unbroken(OP_19_MUST))
@@ -76,6 +76,7 @@ describe('CR-858 the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: OP-19, U-56, QN-5
 describe('OP-19 -- a dropped GRS JSON or single .html opens as a replace without U-56', () => {
   it('Given nothing unsaved When a GRS JSON is dropped Then no U-56, no QN-5, and the document is the dropped one', async () => {
     const built = await shellStage()
@@ -118,6 +119,7 @@ describe('OP-19 -- a dropped GRS JSON or single .html opens as a replace without
   })
 })
 
+// Spec: OP-19, U-56
 describe('OP-19 -- every dropped format replaces; the file dialog still asks the 3 choices', () => {
   it('Given an MSPDI XML When it is dropped Then no U-56 and the document is the dropped one', async () => {
     const built = await shellStage()

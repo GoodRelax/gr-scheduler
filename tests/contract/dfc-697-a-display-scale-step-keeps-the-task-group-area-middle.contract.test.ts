@@ -1,4 +1,4 @@
-// Guard cases for DFC-697: a display scale step holds the date and the task group at the Task Group Area middle.
+// Guard cases for DFC-697: a display scale step holds the date and the task group at the Task Group Lanes middle.
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -7,15 +7,15 @@ import { serialOf } from '../../src/entity/layout-engine/schedule-layout/time-ax
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
 import { keyOf, REQUIREMENTS, taskGroupDocument, shell, type TaskGroupSeed, type ShellBench } from '../unit/cr-541-stage'
 
-// see FR-039
+// Spec: FR-039
 const FR_039_HOLD_THE_MIDDLE =
-  '⭐ 表示の倍率を変えたとき、`Task Group Area` の横の中点が指す日付と、縦の中点が指すタスクグループを動かさないこと（MUST）'
+  '表示の倍率が変わったとき、`GRS` は、`Task Group Lanes` の横の中点が指す日付と、縦の中点が指すタスクグループを動かさないこと。'
 
 const TASK_GROUP_COUNT = 60
 const SEATED_TASK_GROUP = 'task-group-20'
 const SEATED_TASK_GROUP_PART = 0.3
 const SEATED_DAY_PART = 0.25
-// WHY: a millionth of a day or of a task group is float noise from the anchor round trip,
+// Why: a millionth of a day or of a task group is float noise from the anchor round trip,
 // while every mutation the traps name moves the middle by whole px.
 const DIGITS = 6
 
@@ -27,13 +27,17 @@ afterEach(() => {
 const rows = (): TaskGroupSeed[] =>
   Array.from({ length: TASK_GROUP_COUNT }, (_unused, index) => ({ id: `task-group-${index + 1}`, parentId: null }))
 
-const bench = (displayScale: number): ShellBench => {
+const bench = (displayScaleRatio: number): ShellBench => {
   const built = shell(
     taskGroupDocument(rows(), {
-      displayScale,
-      scrollTaskGroupId: SEATED_TASK_GROUP,
-      scrollTaskGroupFraction: SEATED_TASK_GROUP_PART,
-      scrollDateFraction: SEATED_DAY_PART,
+      displayScaleRatio,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: SEATED_DAY_PART * 100,
+        topEdgeTaskGroupId: SEATED_TASK_GROUP,
+        topEdgeTaskGroupOffsetPercent: SEATED_TASK_GROUP_PART * 100,
+      },
     }),
   )
   benches.push(built)
@@ -73,8 +77,8 @@ const middleOf = (frame: FrameValues) => {
   }
 }
 
-const SK_22 = keyOf('+', { ctrl: true, shift: true })
-const SK_23 = keyOf('-', { ctrl: true, shift: true })
+const SK_22 = keyOf('+', { isCtrlPressed: true, isShiftPressed: true })
+const SK_23 = keyOf('-', { isCtrlPressed: true, isShiftPressed: true })
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 
@@ -84,21 +88,24 @@ describe('DFC-697 / FR-039 -- the manuscript still holds the rule these cases pr
   })
 })
 
-describe('DFC-697 / FR-039, DS-1, DS-9, S-234 -- the middle of the Task Group Area holds its date and its task group', () => {
+describe('DFC-697 / FR-039, DS-1, DS-9, S-234 -- the middle of the Task Group Lanes holds its date and its task group', () => {
+  // Spec: IMPS-1255
   it.each([
-    ['SK-22 from the default step', DEFAULT_DISPLAY_SCALE, SK_22],
-    ['SK-23 from the default step', DEFAULT_DISPLAY_SCALE, SK_23],
-    ['SK-22 from the lowest step', LOWEST, SK_22],
-    ['SK-23 from the highest step', HIGHEST, SK_23],
-  ] as const)('%s', (_name, start, press) => {
+    ['SK-22 from the default step', DEFAULT_DISPLAY_SCALE, SK_22, true],
+    ['SK-23 from the default step', DEFAULT_DISPLAY_SCALE, SK_23, true],
+    // Why: at the lowest step the panel stands on the head run's floor (IMPS-1253, CR-916), so its width holds.
+    ['SK-22 from the lowest step', LOWEST, SK_22, false],
+    ['SK-23 from the highest step', HIGHEST, SK_23, true],
+  ] as const)('%s', (_name, start, press, isPanelWidthMoved) => {
     const built = bench(start)
     const before = frameOf(built)
     const held = middleOf(before)
     built.send(press)
     const after = frameOf(built)
-    expect(built.loop.document().documentSettings.displayScale, 'premise: the press moved the step').not.toBe(start)
-    expect(after.regions.taskGroupArea.width, 'premise: DS-9 moved the Task Group Area width').not.toBe(before.regions.taskGroupArea.width)
-    expect(after.regions.taskGroupArea.y, 'premise: DS-1 moved the Task Group Area top').not.toBe(before.regions.taskGroupArea.y)
+    expect(built.loop.document().documentSettings?.displayScaleRatio, 'premise: the press moved the step').not.toBe(start)
+    const widthMoved = after.regions.taskGroupArea.width !== before.regions.taskGroupArea.width
+    expect(widthMoved, 'premise: DS-9 moved the Task Group Lanes width unless the floor holds the panel').toBe(isPanelWidthMoved)
+    expect(after.regions.taskGroupArea.y, 'premise: DS-1 moved the Task Group Lanes top').not.toBe(before.regions.taskGroupArea.y)
     const landed = middleOf(after)
     expect(landed.day, `${FR_039_HOLD_THE_MIDDLE} -- the date`).toBeCloseTo(held.day, DIGITS)
     expect(landed.row.taskGroupId, `${FR_039_HOLD_THE_MIDDLE} -- the task group`).toBe(held.row.taskGroupId)

@@ -23,26 +23,26 @@ import {
 afterEach(restoreAnimationFrames)
 
 const FR_043_THE_TIMED_VALUES =
-  '時刻を表示しているとき（`FR-158`）の値は 表 T-245 の `GO-6`・`GO-7` の時刻の段が持つ。⛔ **離した日を稼働日へ寄せてはならない（MUST NOT）'
+  '時刻を表示しているとき（`FR-158`）の値は 表 T-245 の `GO-6`・`GO-7` の時刻の段が持つ。'
 const FR_043_THE_OTHER_END =
-  '開始点を掴んだときは終了点をその既定の日で、終了点を掴んだときは開始点を予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）で確定させること（MUST）'
+  'ダミーの終了点を掴んだとき、`GRS` は、開始点を予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）で確定させること（値は 表 T-245 の `GO-6` / `GO-7`）。'
 const GO_6_S_585_WORKING_MINUTES =
-  '⭐ 時刻を表示しているとき（`FR-158`）、実績の最後の日に代えて、実績の終わりを `actualStart` から `_assets/tbl-settings.md` の 表 T-206 の `S-585` の稼働時間を進めた瞬間とすること（MUST）'
-const GO_6_THE_FLOOR = 'それが `FR-011` の床（そのとき効いている 表 T-378 の寄せの単位）より短いとき（目盛が日の段、`SG-1`）は床とする'
+  '時刻を表示している間（`FR-158`）、`GRS` は、実績の最後の日に代えて、実績の終わりを `actualStart` から `_assets/tbl-settings.md` の 表 T-206 の `S-585` の稼働時間を進めた瞬間とすること。'
+const GO_6_THE_FLOOR = '`S-585` の稼働時間を進めた瞬間が `FR-011` の床（そのとき効いている 表 T-378 の寄せの単位）より短いとき（目盛が日の段、`SG-1`）、`GRS` は実績の終わりを床とすること。'
 const GO_7_THE_PLAN_START_INSTANT = '`actualStart` ＝ 予定の開始日（時刻を表示しているとき（`FR-158`）は予定の開始の瞬間 —— 表 T-240 の `DM-1` であり、日の既定の開始時刻へ丸めない）'
 const GO_8_THE_SAME_DAY = '`actualStart` ＝ 離した所、実績の最後の日 ＝ 同じ日（`S-130`）'
 const GO_9_RIGHT_OF_THE_DUMMY =
-  '未着手のダミーの右に立つときは、`actualStart` ＝ 予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）、実績の最後の日 ＝ 離した所そのもの。'
+  '進捗ステータスマークが未着手のダミーの右に立つとき、`GRS` は、`actualStart` ＝ 予定の開始日（時刻を表示しているときは予定の開始の瞬間 —— 表 T-240 の `DM-1`）、実績の最後の日 ＝ 離した所そのもの、と置くこと。'
 const GO_9_LEFT_OF_THE_PLAN_START =
-  '⚠️ 予定の開始より左で離したときは、予定の開始に表 T-240 の `DM-2` の長さの実績を置く（時刻を表示しているときは `GO-6` の時刻の段と同じ長さ）'
+  '予定の開始より左で離したとき、`GRS` は、予定の開始に 表 T-240 の `DM-2` の長さの実績を置くこと（時刻を表示しているときは `GO-6` の時刻の段と同じ長さ）。'
 const PV_1_NOT_ROUNDED =
-  '⭐ 時刻を表示しているとき（`FR-158`）、`actualStart` は `start` の瞬間（日付だけの字は 表 T-350 の開始の側 —— `FR-054`）とし、⛔ 日の既定の開始時刻へ丸めてはならない（MUST NOT）'
+  '時刻を表示している間（`FR-158`）、もし覚えている実績が無い場合、`GRS` は、`actualStart` を `start` の瞬間（日付だけの字は 表 T-350 の開始の側 —— `FR-054`）とすること。'
 const PV_1_THE_STOP =
-  '`stop` は、表 T-245 の `GO-6` の時刻の段と同じく、`actualStart` から `_assets/tbl-settings.md` の 表 T-206 の `S-585` の稼働時間を進めた瞬間とする（`FR-011` の床より短ければ床）。'
+  '時刻を表示している間（`FR-158`）、もし覚えている実績が無い場合、`GRS` は、`stop` を、表 T-245 の `GO-6` の時刻の段と同じく、`actualStart` から `_assets/tbl-settings.md` の 表 T-206 の `S-585` の稼働時間を進めた瞬間（`FR-011` の床より短いときは床）とすること。'
 const FR_103_THE_NEAREST_DAY_EDGE =
-  '⭐ 寄せの単位が日のとき、その日は、時刻を表示しているとき（`FR-158`）は、離した位置に最も近い日の境（`00:00`）を `FR-054` の側で読んだ日とすること（MUST）'
+  '時刻を表示している間（`FR-158`）、寄せの単位が日のとき、`GRS` は、寄せた日を、離した位置に最も近い日の境（`00:00`）を `FR-054` の側で読んだ日とすること —— 開始の側は境で始まる日、終了の側は境で終わる日である。'
 const FR_011_THE_EARLIEST_INSTANT =
-  '⭐ 同じ稼働時間に当たる瞬間が 2 つ以上あるとき（時間帯の終わりと、次の時間帯の始まり）は、最も早い瞬間に置くこと（MUST）'
+  '`IMPS-420` で `stop` を置くとき、もし同じ稼働時間に当たる瞬間が 2 つ以上ある場合（時間帯の終わりと、次の時間帯の始まり）、`GRS` は、最も早い瞬間に置くこと —— 08:00 から 240 分は 12:00、480 分は同じ日の 17:00 であり、13:00 や次の稼働日の 08:00 ではない。'
 
 const cellOf = (table: string, id: string, heading: string): string =>
   specTable(table).rows.find((one) => one.id === id)?.by[heading] ?? ''
@@ -61,7 +61,7 @@ const written = (task: Task): { readonly actualStart: string | null; readonly la
 const taskAfter = (document: Document, command: TaskCommand, uid: number): Task => {
   const result = editTask(document, command, 'fixture default task group name')
   if (!result.ok) throw new Error(`the command was refused: ${JSON.stringify(result.refusals)}`)
-  const found = result.document.schedule.tasks.find((one) => one.uid === uid)
+  const found = result.document.scheduleData.tasks?.find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`Task ${String(uid)} left the document`)
   return found
 }
@@ -75,7 +75,7 @@ const begun = (
 ): Task =>
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
-    { kind: 'beginTaskActual', taskUid: uid, grabbed, released: { start: released, finish: released }, snapMinutes },
+    { type: 'beginTaskActual', taskUid: uid, grabbedPoint: grabbed, releasedPlace: { start: released, finish: released }, snapMinutes },
     uid,
   )
 
@@ -83,8 +83,8 @@ const pressed = (isTimeOfDayVisible: boolean, snapMinutes: number | undefined, u
   taskAfter(
     documentOf({ isTimeOfDayVisible, pxPerDay: HOUR_TIER }),
     snapMinutes === undefined
-      ? { kind: 'cycleTaskPlanActualState', taskUid: uid, remembered: null }
-      : { kind: 'cycleTaskPlanActualState', taskUid: uid, remembered: null, snapMinutes },
+      ? { type: 'cycleTaskProgressStatus', taskUid: uid }
+      : { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes },
     uid,
   )
 
@@ -128,6 +128,7 @@ describe(`T-245 GO-6 (beginTaskActual, GA-5): ${GO_6_S_585_WORKING_MINUTES}`, ()
     expect(task.resumeValid, '⭐ 片端だけが決まった状態を作らないこと（MUST）').toBe(true)
   })
 
+  // Spec: IMPS-401
   it(`time shown on the day unit (SG-1): ${GO_6_THE_FLOOR}`, () => {
     const task = begun(true, 'barDummyStart', '2026-04-07T08:00:00', DAY_UNIT)
     expect(written(task), GO_6_THE_FLOOR).toEqual({ actualStart: '2026-04-07T08:00', last: '2026-04-07T17:00' })
@@ -186,7 +187,7 @@ const dragFrom = (one: Stage, from: { readonly x: number; readonly y: number }, 
   one.send(pointer('up', toX, from.y))
 }
 
-// see FR-104, GA-5, GA-6
+// Spec: FR-104, GA-5, GA-6
 const halfOf = (one: Stage, uid: number, side: 'left' | 'right'): { readonly x: number; readonly y: number } => {
   const ink = inkOf(one, uid)
   const quarter = ink.width / 4
@@ -223,6 +224,7 @@ describe('the screen: a dummy released or pressed with time of day shown (DFC-25
     })
   })
 
+  // Spec: IMPS-1602
   it(`day tier with time shown, GA-5 released at 03:00 on 04-07: ${FR_103_THE_NEAREST_DAY_EDGE}`, () => {
     const one = stageOf({ isTimeOfDayVisible: true, pxPerDay: DAY_TIER })
     dragFrom(one, halfOf(one, TIMED_UID, 'left'), xOfInstant(one, '2026-04-07T03:00:00'))

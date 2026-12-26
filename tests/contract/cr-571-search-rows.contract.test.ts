@@ -1,6 +1,6 @@
 // Contract test: FR-151 table T-330 SV-4 / SV-8 and table T-331 against searchRowsOf, isSearchWordFound and taskGroupNameOf (PI-1).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -10,13 +10,13 @@ import {
   taskGroupNameOf,
   searchRowsOf,
   type CommentBoxSearchRow,
-  type Schedule,
+  type ScheduleData,
   type TaskSearchRow,
 } from '../../src/entity/document-model/schedule/schedule'
 import { isSearchWordFound } from '../../src/entity/document-model/schedule/schedule-search'
 import { specTable, unbroken, type SpecRow } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 function rowOf(table: string, id: string): SpecRow {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -27,30 +27,32 @@ function rowOf(table: string, id: string): SpecRow {
 const cellOf = (table: string, id: string, heading: string): string => unbroken(rowOf(table, id).by[heading] ?? '')
 
 const FR_151_STATEMENT =
-  '作成者が語を打ったとき、`GRS` は、名前・担当名・コメントボックスの本文にその語を含むタスクとコメントボックスを検索パネル（`_assets/tbl-glossary.md` の `U-64`）の表に並べ'
+  '作成者が語を打ったとき、`GRS` は、名前・担当名・コメントボックスの本文に打った語を含むタスクとコメントボックスを検索ウィンドウ（`_assets/tbl-glossary.md` の `U-64`）の表に並べること。'
 const FR_151_NOT_NOTES_NOR_TASK_GROUP_NAMES =
-  '⛔ 探すものに `Task.notes`（`_assets/fig-erd-detail.md` の `AT-32`）とタスクグループ名（`AT-53`）を含めてはならない（MUST NOT） —— タスクグループ名は 表 T-331 の `SQ-6` のフィルタで届く。'
+  '`GRS` は、語を比べる相手に `Task.notes`（`_assets/fig-erd-detail.md` の `AT-32`）とタスクグループ名（`AT-53`）を含めないこと。'
 
 const SV_4 = cellOf('T-330', 'SV-4', '定め')
 const SV_4_WHERE =
-  '語が、タスクの表では名前（`SQ-1`）か担当名のどれか 1 つ（`SQ-2`）、コメントボックスの表では本文（`SQ-7`）の一部と一致する行を載せる。'
-const SV_4_FOLD = '比べる前に両方を `NFKC` で正規化し、大文字と小文字を畳む —— 全角と半角、大文字と小文字を区別しない。'
+  '`GRS` は、タスクの表では名前（`SQ-1`）か担当名のどれか 1 つ（`SQ-2`）の一部と語が一致する行を、コメントボックスの表では本文（`SQ-7`）の一部と語が一致する行を載せること。'
+const SV_4_FOLD = '`GRS` は、語と相手を比べる前に、語と相手の両方を `NFKC` で正規化すること（全角と半角を区別しない）。'
+const SV_4_FOLD_CASE = '`GRS` は、語と相手を比べる前に、語と相手の両方の大文字と小文字を畳むこと（大文字と小文字を区別しない）。'
 const SV_4_KANA =
-  'ひらがなとカタカナは区別する（例: 語「ｐｍ」は「PM レビュー」に当たり、語「れびゅー」は「レビュー」に当たらない）。'
-const SV_4_EMPTY_WORD = '語が空のときはすべての行を載せる。'
-const SV_4_EMPTY_NAME = '名前が空のタスクも表に載るが、名前の側では空でない語に当たらない'
+  '`GRS` は、ひらがなとカタカナを区別して比べること（例: 語「ｐｍ」は「PM レビュー」に当たり、語「れびゅー」は「レビュー」に当たらない）。'
+const SV_4_EMPTY_WORD = '語が空の間、`GRS` は、すべての行を載せること。'
+const SV_4_EMPTY_NAME = '`GRS` は、名前が空のタスクを、名前が空であることを理由に表から外さないこと。'
+const SV_4_EMPTY_NAME_NO_HIT = '`GRS` は、名前が空のタスクを、名前の側では空の語にだけ当てること。'
 
 const SV_8 = cellOf('T-330', 'SV-8', '定め')
 const SV_8_DEFAULT_ORDER =
-  '既定の並びは、タスクグループの木の上からの並び → `SQ-3`（コメントボックスは `SQ-9`）→ `Task.uid`（コメントボックスは `id`）'
+  '`GRS` は、既定の並びを、タスクグループの木の上からの並び → `SQ-3`（コメントボックスは `SQ-9`）→ `Task.uid`（コメントボックスは `id`）の順で決めること。'
 
-const SQ_1_NO_NAME_WORD = 'この語は `SV-4` の一致に使わない'
+const SQ_1_NO_NAME_WORD = '`GRS` は、語「（名前なし）」を `SV-4` の一致に使わないこと。'
 const SQ_2_ORDER = '割当の並びのまま'
 const SQ_4_MILESTONE = 'マイルストーン（`AT-30`）は `AT-28` と同じ日'
 const SQ_6_TOP_FIRST = '最上位から順に'
 
-// see T-331
-// WHY: the seam (CR-571 section 5) gives each column of table T-331 one field; this copy
+// Spec: T-331
+// Why: the seam (CR-571 section 5) gives each column of table T-331 one field; this copy
 // is checked against the table below, so a row added to T-331 fails here first.
 const T_331_FIELDS: Readonly<Record<string, { readonly table: 'タスク' | 'コメントボックス'; readonly field: string }>> = {
   'SQ-5': { table: 'タスク', field: 'progressMarker' },
@@ -68,52 +70,59 @@ const T_331_FIELDS: Readonly<Record<string, { readonly table: 'タスク' | 'コ
   'SQ-9': { table: 'コメントボックス', field: 'anchorDate' },
 }
 
-// WHY: every task and every comment box sits on a task group: SV-8 does not say where a hit with
+// Why: every task and every comment box sits on a task group: SV-8 does not say where a hit with
 // no task group goes, so this file never makes one.
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Record<string, unknown> }
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: Record<string, unknown> }
 type Loose = Record<string, unknown>
-const templateTasks = TEMPLATE.schedule['tasks'] as readonly Loose[]
-const templateGroups = TEMPLATE.schedule['taskGroups'] as readonly Loose[]
-const templateResources = TEMPLATE.schedule['resources'] as readonly Loose[]
-const templateAssignments = TEMPLATE.schedule['assignments'] as readonly Loose[]
+const templateTasks = TEMPLATE.scheduleData['tasks'] as readonly Loose[]
+const templateGroups = TEMPLATE.scheduleData['taskGroups'] as readonly Loose[]
+const templateResources = TEMPLATE.scheduleData['resources'] as readonly Loose[]
+const templateAssignments = TEMPLATE.scheduleData['assignments'] as readonly Loose[]
 
-const R1 = 'task-group-1'
-const R11 = 'task-group-1-1'
-const R12 = 'task-group-1-2'
-const R2 = 'task-group-2'
+const R1 = '00000000-0000-4000-8000-000000000010'
+const R11 = '00000000-0000-4000-8000-000000000011'
+const R12 = '00000000-0000-4000-8000-000000000012'
+const R2 = '00000000-0000-4000-8000-000000000020'
 
+const { name: _groupName, showMode: _showMode, representativeTaskUid: _representative, ...TEMPLATE_GROUP } = templateGroups[0] as Loose
 const group = (id: string, parentId: string | null, order: number, label: string | null, derivedFromTaskUid: number | null): Loose => ({
-  ...(templateGroups[0] as Loose),
+  ...TEMPLATE_GROUP,
   id,
-  parentId,
-  order,
-  name: label,
-  derivedFromTaskUid,
-  treeState: 'auto',
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+  siblingIndex: order,
+  ...(label === null ? {} : { name: label }),
+  ...(derivedFromTaskUid === null ? {} : { representativeTaskUid: derivedFromTaskUid }),
 })
 
-const task = (uid: number, name: string | null, start: string, finish: string, extra: Loose = {}): Loose => ({
-  ...(templateTasks[0] as Loose),
-  uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
-  name,
-  start,
-  finish,
-  milestone: false,
-  notes: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  dependencies: [],
-  ...extra,
-})
+const {
+  parentTaskUid: _parentTaskUid,
+  notes: _notes,
+  actualStart: _actualStart,
+  stop: _stop,
+  actualFinish: _actualFinish,
+  resume: _resume,
+  resumeValid: _resumeValid,
+  percentComplete: _percentComplete,
+  predecessorLinks: _predecessorLinks,
+  ...TEMPLATE_TASK
+} = templateTasks[0] as Loose
+
+const task = (uid: number, name: string | null, start: string, finish: string, extra: Loose = {}): Loose => {
+  const { name: _name, ...base } = TEMPLATE_TASK
+  return {
+    ...base,
+    uid,
+    siblingIndex: uid,
+    ...(name === null ? {} : { name }),
+    start,
+    finish,
+    milestone: false,
+    ...extra,
+  }
+}
 
 const resource = (uid: number, name: string): Loose => ({ ...(templateResources[0] as Loose), uid, name })
 const assignment = (uid: number, taskUid: number, resourceUid: number): Loose => ({
@@ -125,29 +134,42 @@ const assignment = (uid: number, taskUid: number, resourceUid: number): Loose =>
 
 const commentBox = (id: string, text: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
   id,
-  leaderShapeKind: null,
   text,
-  anchorDate,
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    ...(anchorDate === null ? {} : { dateTime: anchorDate }),
+    taskGroupId: anchorTaskGroupId,
+    taskGroupTopOffsetPercent: 50,
+  },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
 const D = (day: string): string => `${day}T00:00:00`
 
-// WHY: R12 comes before R11 in the array but after it by AT-55 order, so array order cannot pass for tree order.
+// Why: R12 comes before R11 in the array but after it by AT-55 order, so array order cannot pass for tree order.
 const GROUPS = [
   group(R1, null, 0, '1. Program', null),
-  group(R12, R1, 1, null, 203),
+  group(R12, R1, 1, 'Design', 203),
   group(R11, R1, 0, '1.5 Steering', null),
   group(R2, null, 1, '2. Review Delivery', null),
 ]
 
-const TASKS = [
+const MEMBERS: Readonly<Record<number, string>> = {
+  201: R11,
+  202: R2,
+  203: R12,
+  204: R2,
+  205: R1,
+  206: R1,
+  207: R11,
+}
+
+const TASKS: readonly Loose[] = [
   task(201, 'PM レビュー', D('2026-05-01'), D('2026-05-10'), { actualStart: D('2026-05-01') }),
   task(202, null, D('2026-04-01'), D('2026-04-03')),
   task(203, 'Design', D('2026-04-01'), D('2026-04-20')),
@@ -155,19 +177,9 @@ const TASKS = [
   task(205, 'Budget', D('2026-04-10'), D('2026-04-12'), { notes: 'PM review of the steering budget' }),
   task(206, 'Scope', D('2026-04-05'), D('2026-04-06'), { actualStart: D('2026-04-05'), actualFinish: D('2026-04-06') }),
   task(207, 'Charter', D('2026-05-01'), D('2026-05-02')),
-]
+].map((one: Loose) => ({ ...one, grs: { ...(one['grs'] as Loose), taskGroupId: MEMBERS[one['uid'] as number] } }))
 
-const MEMBERS = [
-  { taskUid: 201, taskGroupId: R11 },
-  { taskUid: 202, taskGroupId: R2 },
-  { taskUid: 203, taskGroupId: R12 },
-  { taskUid: 204, taskGroupId: R2 },
-  { taskUid: 205, taskGroupId: R1 },
-  { taskUid: 206, taskGroupId: R1 },
-  { taskUid: 207, taskGroupId: R11 },
-]
-
-// WHY: resource 302 is assigned before 301, the reverse of both uid and reading order, so
+// Why: resource 302 is assigned before 301, the reverse of both uid and reading order, so
 // SQ-2's assignment order is the only rule that gives it.
 const RESOURCES = [resource(301, '山下 亜紀'), resource(302, '伊藤 直子'), resource(303, 'PMO 佐藤')]
 const ASSIGNMENTS = [assignment(402, 201, 302), assignment(401, 201, 301), assignment(403, 203, 303)]
@@ -180,18 +192,15 @@ const COMMENT_BOXES = [
 ]
 
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
+  ...TEMPLATE.scheduleData,
   tasks: TASKS,
   taskGroups: GROUPS,
-  taskGroupMembers: MEMBERS,
   resources: RESOURCES,
   assignments: ASSIGNMENTS,
   commentBoxes: COMMENT_BOXES,
-  taskVisuals: [],
   highlightBoxes: [],
-  taskOrigins: [],
   baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const uidsOf = (rows: readonly TaskSearchRow[]): readonly number[] => rows.map((row) => Number(row.taskUid))
 const idsOf = (rows: readonly CommentBoxSearchRow[]): readonly string[] => rows.map((row) => String(row.commentBoxId))
@@ -209,7 +218,7 @@ describe('FR-151 -- the clauses these cases are driven by', () => {
   })
 
   it('table T-330 SV-4 and SV-8 still read this way', () => {
-    for (const clause of [SV_4_WHERE, SV_4_FOLD, SV_4_KANA, SV_4_EMPTY_WORD, SV_4_EMPTY_NAME]) expect(SV_4).toContain(clause)
+    for (const clause of [SV_4_WHERE, SV_4_FOLD, SV_4_FOLD_CASE, SV_4_KANA, SV_4_EMPTY_WORD, SV_4_EMPTY_NAME, SV_4_EMPTY_NAME_NO_HIT]) expect(SV_4).toContain(clause)
     expect(SV_8).toContain(SV_8_DEFAULT_ORDER)
   })
 
@@ -230,9 +239,9 @@ describe('FR-151 -- the clauses these cases are driven by', () => {
 describe(`T-330 SV-4 -- ${SV_4_EMPTY_WORD} / T-330 SV-8 -- ${SV_8_DEFAULT_ORDER}`, () => {
   it('the empty word lists every task and every comment box, in the default order', () => {
     const rows = searchRowsOf(SCHEDULE, '')
-    // STEP: tree order R1, R11, R12, R2; inside a task group SQ-3, then Task.uid
+    // Step: tree order R1, R11, R12, R2; inside a task group SQ-3, then Task.uid
     expect(uidsOf(rows.taskRows)).toEqual([206, 205, 201, 207, 203, 202, 204])
-    // STEP: tree order R1, R11, R2; inside a task group SQ-9, then id
+    // Step: tree order R1, R11, R2; inside a task group SQ-9, then id
     expect(idsOf(rows.commentBoxRows)).toEqual(['c-3', 'c-4', 'c-1', 'c-2'])
   })
 
@@ -264,8 +273,9 @@ describe(`T-330 SV-4 -- ${SV_4_WHERE}`, () => {
     expect(rows.taskRows).toEqual([])
   })
 
+  // Spec: IMPS-1860
   it(FR_151_NOT_NOTES_NOR_TASK_GROUP_NAMES, () => {
-    // STEP: 205's notes say "steering budget" and "review"; R11 is "1.5 Steering", R2 "2. Review Delivery"
+    // Step: 205's notes say "steering budget" and "review"; R11 is "1.5 Steering", R2 "2. Review Delivery"
     expect(uidsOf(searchRowsOf(SCHEDULE, 'steering').taskRows)).toEqual([])
     expect(idsOf(searchRowsOf(SCHEDULE, 'steering').commentBoxRows)).toEqual([])
     expect(uidsOf(searchRowsOf(SCHEDULE, 'review').taskRows)).toEqual([])
@@ -275,7 +285,7 @@ describe(`T-330 SV-4 -- ${SV_4_WHERE}`, () => {
 
 describe(`T-330 SV-4 -- ${SV_4_FOLD}`, () => {
   it(`${SV_4_KANA} -- through searchRowsOf`, () => {
-    // STEP: the example of the row itself, and the comment boxes that say PM
+    // Step: the example of the row itself, and the comment boxes that say PM
     expect(uidsOf(searchRowsOf(SCHEDULE, 'ｐｍ').taskRows)).toEqual([201, 203])
     expect(idsOf(searchRowsOf(SCHEDULE, 'ｐｍ').commentBoxRows)).toEqual(['c-3', 'c-1'])
     expect(uidsOf(searchRowsOf(SCHEDULE, 'れびゅー').taskRows)).toEqual([])
@@ -347,8 +357,8 @@ describe('T-331 -- the value column of each row, on one task and one comment box
     expect(taskRowOf(202).rowPath).toEqual(['2. Review Delivery'])
   })
 
-  it('SQ-6 reads a derived task group name the way AT-53 / AT-54 give it (the one taskGroupNameOf of PI-1)', () => {
-    // STEP: R12 has no label and takes its name from task 203 (AT-54, FR-004 TC-12)
+  it('SQ-6 reads the STORED task group name the way AT-53 gives it (the one taskGroupNameOf of PI-1)', () => {
+    // Step: R12 holds the name copied from task 203 when it was named (JDG-3303, JDG-3313)
     expect(taskGroupNameOf(SCHEDULE, R12)).toBe('Design')
     expect(taskGroupNameOf(SCHEDULE, R11)).toBe('1.5 Steering')
     expect(taskRowOf(203).rowPath).toEqual(['1. Program', 'Design'])

@@ -7,14 +7,14 @@ import { REQUIREMENTS, pressEntrance } from './cr-570-tree-state-stage'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { rowOf } from './sws-case'
 
-const SV_18_FOLLOW = '握っているあいだ、列の幅をポインタに追従させること（MUST）'
-const SV_18_ABORT = '幅が決まるのは離した時点、中断では元の幅へ戻す'
-const SV_18_OTHERS = 'その境目の左の列の幅を変える —— ほかの列の幅は変えず、右の列はその分だけ動く。'
-const SV_18_FLOOR = '幅の下限は `S-425` —— 見出しのセルに `IC-122` の箱と、セルの左右の詰めと罫が入る幅を、そのときの段で測った値である'
-const SV_18_RIGHT_EDGE = '境目を、表を出している領域の右の縁より右へ引いてはならない（MUST NOT）'
-const SV_18_SCROLLBAR = '⭐ 領域の右の縁は、縦のスクロールバーが出ているときはその左の縁とし、スクロールバーは領域に入れない'
-const SV_18_UNDER_SCROLLBAR = 'スクロールバーの下の境目は見えず、そこを押せばスクロールバーが答える'
-const RW_9_SAME = '`SV-18` と同じとし、列は 表 T-347 の列とする。'
+const SV_18_FOLLOW = '境目を握っている間、`GRS` は、列の幅をポインターに追従させること'
+const SV_18_ABORT = '境目を離したとき、`GRS` は、列の幅を決めること。境目を引くのを中断したとき、`GRS` は、列の幅を元の幅へ戻すこと'
+const SV_18_OTHERS = '見出し行の列の右の境目（表 T-023d の `GR-28`）を握って左右へ引いたとき、`GRS` は、境目の左の列の幅だけを変えること（ほかの列の幅は変えない）。見出し行の列の右の境目を握って左右へ引いたとき、`GRS` は、境目より右の列を、変えた幅の分だけ動かすこと。'
+const SV_18_FLOOR = '`GRS` は、列の幅の下限を `S-425` —— 見出しのセルに `IC-122` の箱と、セルの左右の詰めと罫が入る幅を、測るときの段で測った値 —— にすること'
+const SV_18_RIGHT_EDGE = '`GRS` は、境目を、表を出している領域の右の縁より右へ引かせないこと'
+const SV_18_SCROLLBAR = '縦のスクロールバーが出ている間、`GRS` は、領域の右の縁をスクロールバーの左の縁とすること（スクロールバーを領域に入れない）'
+const SV_18_UNDER_SCROLLBAR = 'スクロールバーの下の境目は見えず、スクロールバーの下を押せばスクロールバーが答える'
+const RW_9_SAME = '`GRS` は、列の幅を `SV-18` と同じとし、列を 表 T-347 の列とすること。'
 const RO_9_SAME = '表 T-371 の 5 列に `RW-9` を当てる'
 const MC_8_FLOATING = '浮くウィンドウ（`FR-036` の 表 T-335）の中の掴み（表 T-023d の `GR-24`・`GR-25`・`GR-28`）を引くあいだも含む'
 
@@ -32,9 +32,9 @@ const RULE_PX = 1
 
 const STEP_PX = 5
 const STEPS = 20
-// WHY: a drawn width is a layout number; one px covers subpixel rounding of the cell box.
+// Why: a drawn width is a layout number; one px covers subpixel rounding of the cell box.
 const TOLERANCE = 1
-// WHY: the floor is measured by the app at the current type step, and this file rebuilds it from SV-7's parts (cr-721 used 2 too).
+// Why: the floor is measured by the app at the current type step, and this file rebuilds it from SV-7's parts (cr-721 used 2 too).
 const FLOOR_TOLERANCE = 2
 
 interface Window {
@@ -53,14 +53,14 @@ async function withResourceList(browser: Browser): Promise<Stage> {
 }
 
 const WINDOWS: readonly Window[] = [
-  { name: 'Search Panel', selector: PANEL, open: (browser) => withSearch(browser) },
-  { name: 'Delay Diagnostics Report', selector: REPORT, open: (browser) => withReport(browser) },
+  { name: 'Search Window', selector: PANEL, open: (browser) => withSearch(browser) },
+  { name: 'Delay Diagnosis Report', selector: REPORT, open: (browser) => withReport(browser) },
   { name: 'Resource List', selector: RESOURCE_LIST, open: withResourceList },
 ]
 
 let browser: Browser | null = null
 
-// WHY: Chromium hides scrollbars under automation by default, and SV-18's ceiling is the scrollbar's left edge, so it must be drawn.
+// Why: Chromium hides scrollbars under automation by default, and SV-18's ceiling is the scrollbar's left edge, so it must be drawn.
 // The channel is the one tests/system/live-app.ts names for T-025 MC-5.
 test.beforeAll(async () => {
   browser = await chromium.launch({ channel: 'msedge', ignoreDefaultArgs: ['--hide-scrollbars'] })
@@ -79,9 +79,10 @@ const need = (): Browser => {
 test.describe('CR-762 the manuscript these cases are driven by', () => {
   test('T-330 SV-18 still says follow, abort, floor, the right edge and the scrollbar, word for word', () => {
     const say = cellOf('T-330', 'SV-18', '定め')
-    for (const clause of [SV_18_FOLLOW, SV_18_ABORT, SV_18_OTHERS, SV_18_FLOOR, SV_18_RIGHT_EDGE, SV_18_SCROLLBAR, SV_18_UNDER_SCROLLBAR]) {
+    for (const clause of [SV_18_FOLLOW, SV_18_ABORT, SV_18_OTHERS, SV_18_FLOOR, SV_18_RIGHT_EDGE, SV_18_SCROLLBAR]) {
       expect(say).toContain(clause)
     }
+    expect(REQUIREMENTS).toContain(SV_18_UNDER_SCROLLBAR)
   })
   test('RW-9 and RO-9 still take SV-18 over, and MC-8 still counts a GR-28 pull', () => {
     expect(REQUIREMENTS).toContain(RW_9_SAME)
@@ -121,8 +122,8 @@ interface Reading {
   readonly headings: readonly Heading[]
 }
 
-// WHY: read inside a requestAnimationFrame callback -- the first frame after the input was delivered (SV-18 follow).
-/** @purity semi-pure-b */
+// Why: read inside a requestAnimationFrame callback -- the first frame after the input was delivered (SV-18 follow).
+/** @purity semi-pure-mutable */
 async function readFrame(page: Page, window: string, nextFrame: boolean): Promise<Reading> {
   return page.evaluate(
     (asked: { window: string; filter: string; nextFrame: boolean }) => {
@@ -181,7 +182,7 @@ const headingOf = (reading: Reading, column: string): Heading => {
   return found
 }
 
-// see SV-18, SV-7, S-425
+// Spec: SV-18, SV-7, S-425
 const floorOf = (heading: Heading): number => heading.markWidth + 2 * PAD_EM * heading.fontPx + BAND + RULE_PX
 
 const clamp = (value: number, low: number, high: number): number => Math.min(Math.max(value, low), high)
@@ -196,7 +197,7 @@ interface Pull {
   readonly lastExpected: number
 }
 
-// see SV-18, GR-28
+// Spec: SV-18, GR-28
 /** @purity non-pure */
 async function pull(page: Page, window: string, column: string, step: number): Promise<Pull> {
   const before = await readFrame(page, window, false)
@@ -229,8 +230,8 @@ async function pull(page: Page, window: string, column: string, step: number): P
   return { column, start, floor, ceiling, misses, last, lastExpected }
 }
 
-// WHY: the first bordered column whose border lies inside the area, clear of the window edge (GR-25 answers there).
-/** @purity semi-pure-b */
+// Why: the first bordered column whose border lies inside the area, clear of the window edge (GR-25 answers there).
+/** @purity semi-pure-mutable */
 async function firstBorderedColumn(page: Page, window: string): Promise<string> {
   const reading = await readFrame(page, window, false)
   const found = reading.headings.find(
@@ -297,7 +298,7 @@ test.describe(`T-330 SV-18 「${SV_18_FOLLOW}」 -- the width follows on the nex
 test.describe(`T-330 SV-18 「${SV_18_SCROLLBAR}」`, () => {
   test.setTimeout(240_000)
 
-  test(`Search Panel: the last fixed column pulled far right never draws its border right of the scrollbar's left edge (${SV_18_RIGHT_EDGE})`, async () => {
+  test(`Search Window: the last fixed column pulled far right never draws its border right of the scrollbar's left edge (${SV_18_RIGHT_EDGE})`, async () => {
     const stage = await withSearch(need())
     try {
       const page = stage.page
@@ -332,7 +333,7 @@ test.describe(`T-330 SV-18 「${SV_18_SCROLLBAR}」`, () => {
     }
   })
 
-  test(`Search Panel: a press and drag on the scrollbar over a column border changes no width (${SV_18_UNDER_SCROLLBAR})`, async () => {
+  test(`Search Window: a press and drag on the scrollbar over a column border changes no width (${SV_18_UNDER_SCROLLBAR})`, async () => {
     const stage = await withSearch(need())
     try {
       const page = stage.page
@@ -340,7 +341,7 @@ test.describe(`T-330 SV-18 「${SV_18_SCROLLBAR}」`, () => {
       expect(opened.area.scrollbar, 'premise: the vertical scrollbar is drawn (--hide-scrollbars is off)').toBeGreaterThan(0)
       const strip = { from: opened.area.right, to: opened.area.right + opened.area.scrollbar }
       const target = (strip.from + strip.to) / 2
-      // WHY: at scrollLeft 0 a scrolled column's border moves left by exactly the scroll amount.
+      // Why: at scrollLeft 0 a scrolled column's border moves left by exactly the scroll amount.
       const candidate = opened.headings.find((one) => {
         if (one.fixed || one.noBorder) return false
         const by = one.right - target

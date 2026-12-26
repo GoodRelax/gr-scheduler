@@ -1,11 +1,11 @@
 {
- "$schema": "./property-items.schema.json",
+ "$schema": "../../development-rules/manuscript-schemas/property-items.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "Table T-016: every property item the panel draws, its GRS JSON columns, its input kinds, and the prose the specification prints beside it. The array's order IS the print order FR-006 (MUST) requires.",
   "Generated FROM this file: _assets/tbl-property-items.md (property_items_json_to_md.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
-  "Validated by _source/property-items.schema.json.",
+  "Validated by docs/development-rules/manuscript-schemas/property-items.schema.json.",
   "NO DISPLAY NAME LIVES HERE. FR-038 (MUST NOT) keeps every word the screen prints in one dictionary per language, so a shown name is display-words.json's `properties` section, keyed by the same PR row id. What this file carries is the COLUMN -- the name in the file.",
   "NO CANDIDATE, BOUND OR DATE-NESS EITHER. grs-document.schema.json and DATE_COLUMNS already hold those, and the note under table T-016 (MUST NOT) forbids a second copy."
  ],
@@ -37,7 +37,7 @@
    "isReadOnly": true,
    "shownFor": "both",
    "note": {
-    "ja": "**読み取り専用。** 文書の中で一意・不変の番号（`_assets/fig-erd-detail.md` の `AT-24`）。表示するだけであり、書き出しの順で変わる `Task/ID`（`DV-4`）ではない"
+    "ja": "**読み取り専用。** 文書の中で一意・不変の番号（`_assets/fig-erd-detail.md` の `AT-24`）。表示するだけであり、エクスポートの順で変わる `Task/ID`（`DV-4`）ではない"
    },
    "mspdi": {
     "ja": "`Task/UID`"
@@ -103,7 +103,7 @@
    "oneInput": true,
    "shownFor": "milestone",
    "note": {
-    "ja": "マイルストーンの**予定**の日。1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-11`） —— MSPDI のマイルストーンは開始と終了が同じ日である。空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ"
+    "ja": "マイルストーンの**予定**の日。1 つの入力で `start` と `finish` へ同じ日を書く（表 T-108 の `CM-105`） —— MSPDI のマイルストーンは開始と終了が同じ日である。空のまま確定したときの扱いは `FR-006` の `start` ／ `finish` の欄と同じ"
    },
    "mspdi": {
     "ja": "`Task/Start` `Task/Finish`（同じ日）"
@@ -243,7 +243,7 @@
   {
    "id": "PR-17",
    "columns": [
-    "milestoneGlyph"
+    "grs.style.milestoneShape"
    ],
    "inputKinds": [
     "選択"
@@ -259,8 +259,8 @@
   {
    "id": "PR-14",
    "columns": [
-    "fadeInDays",
-    "fadeOutDays"
+    "grs.startSlopeCalendarDays",
+    "grs.finishSlopeCalendarDays"
    ],
    "inputKinds": [
     "数値",
@@ -301,7 +301,7 @@
    "isReadOnly": true,
    "shownFor": "both",
    "note": {
-    "ja": "**読み取り専用。** 文書の列ではない —— この `Task` を後続に持つ依存（`Dependency`）の先行タスクを、1 本につき 1 行で示す。並びは先行の `uid` の昇順。依存が無いときは空の欄とする。⭐ 1 行は、先行タスクの名をリンクで出し（押したら 表 T-351 の `PTL-16` と同じく、そのタスクへ `FR-151` の 表 T-332 の飛び方で飛び、選ぶ）、種別が FS（表 T-018 の `DP-1`）でないときだけその右に種別の略号の札を、ラグ（`AT-47`）が 0 でないときだけその右にラグを置く。札のツールチップ（表 T-028 の `IN-3`）は種別の向きを言う語とし、略号は 表 T-018 から、語は `FR-038` の辞書から取る。⭐ FS だけを使う文書では、名だけが並ぶ —— 種別の札を毎行に出すと、まれな種別が埋もれる。⚠️ 依存のパネル（`PR-43`・`PR-44`）の名と `uid` の形とは別である"
+    "ja": "**読み取り専用。** 文書の列ではない —— この `Task` を後続に持つ依存（`Dependency`）の先行タスクを、1 本につき 1 行で示す。並びは先行の `uid` の昇順。依存が無いときは空の欄とする。⭐ 1 行は、先行タスクの名をリンクで出し（押したら 表 T-351 の `PTL-16` と同じく、そのタスクへ `FR-151` の 表 T-332 の飛び方で飛び、選ぶ）、種別が FS（表 T-018 の `DP-1`）でないときだけその右に種別の略号のラベルを、ラグ（`AT-47`）が 0 でないときだけその右にラグを置く。ラベルのツールチップ（表 T-028 の `IN-3`）は種別の向きを言う語とし、略号は 表 T-018 から、語は `FR-038` の辞書から取る。⭐ FS だけを使う文書では、名だけが並ぶ —— 種別のラベルを毎行に出すと、まれな種別が埋もれる。⚠️ 依存のパネル（`PR-43`・`PR-44`）の名と `uid` の形とは別である"
    },
    "mspdi": {
     "ja": "`Task/PredecessorLink/PredecessorUID`"
@@ -318,7 +318,7 @@
    "isReadOnly": true,
    "shownFor": "both",
    "note": {
-    "ja": "**読み取り専用。** 文書の列ではない —— この `Task` を先行に持つ依存の後続タスクを、1 本につき 1 行で示す。並びは後続の `uid` の昇順。依存が無いときは空の欄とする。⭐ 1 行は、後続タスクの名をリンクで出し（押したら 表 T-351 の `PTL-16` と同じく、そのタスクへ `FR-151` の 表 T-332 の飛び方で飛び、選ぶ）、種別が FS（表 T-018 の `DP-1`）でないときだけその右に種別の略号の札を、ラグ（`AT-47`）が 0 でないときだけその右にラグを置く。札のツールチップ（表 T-028 の `IN-3`）は種別の向きを言う語とし、略号は 表 T-018 から、語は `FR-038` の辞書から取る。⭐ FS だけを使う文書では、名だけが並ぶ —— 種別の札を毎行に出すと、まれな種別が埋もれる。⚠️ 依存のパネル（`PR-43`・`PR-44`）の名と `uid` の形とは別である"
+    "ja": "**読み取り専用。** 文書の列ではない —— この `Task` を先行に持つ依存の後続タスクを、1 本につき 1 行で示す。並びは後続の `uid` の昇順。依存が無いときは空の欄とする。⭐ 1 行は、後続タスクの名をリンクで出し（押したら 表 T-351 の `PTL-16` と同じく、そのタスクへ `FR-151` の 表 T-332 の飛び方で飛び、選ぶ）、種別が FS（表 T-018 の `DP-1`）でないときだけその右に種別の略号のラベルを、ラグ（`AT-47`）が 0 でないときだけその右にラグを置く。ラベルのツールチップ（表 T-028 の `IN-3`）は種別の向きを言う語とし、略号は 表 T-018 から、語は `FR-038` の辞書から取る。⭐ FS だけを使う文書では、名だけが並ぶ —— 種別のラベルを毎行に出すと、まれな種別が埋もれる。⚠️ 依存のパネル（`PR-43`・`PR-44`）の名と `uid` の形とは別である"
    },
    "mspdi": {
     "ja": "無い（後続のタスクの `PredecessorLink` から導く）"
@@ -341,9 +341,41 @@
    }
   },
   {
+   "id": "PR-51",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "shownFor": "both",
+   "note": {
+    "ja": "ハイパーリンクの URL（`fig-erd-detail.md` の `AT-207`）。空にして確定するとプロパティを除く。`javascript:`・`vbscript:`・`data:` で始まる値は確定を断る（Chapter 6.1 の 表 T-220 の `IV-25`）。⭐ 人がこの欄に貼ったときは、その 1 回の貼り付けの中身だけを読み、HTML に `<a href>` があれば、最初の `<a href>` の URL をこの欄に、その文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。HTML が無ければ貼った文字だけをこの欄に入れる（表 T-008 の `CHN-9`）。持つタスクとマイルストーンは名称ラベルの右肩の上にハイパーリンクのアイコンを描く（`FR-109` の 表 T-444 の `IMPS-2030`）"
+   },
+   "mspdi": {
+    "ja": "`Task/HyperlinkAddress`"
+   }
+  },
+  {
+   "id": "PR-52",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "shownFor": "both",
+   "note": {
+    "ja": "ハイパーリンクのタイトル（`fig-erd-detail.md` の `AT-206`）。ハイパーリンクの URL ではない。空にして確定するとプロパティを除く"
+   },
+   "mspdi": {
+    "ja": "`Task/Hyperlink`"
+   }
+  },
+  {
    "id": "PR-40",
    "columns": [
-    "strokeWidthPx"
+    "grs.style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -359,7 +391,7 @@
   {
    "id": "PR-39",
    "columns": [
-    "strokeColor"
+    "grs.style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -375,7 +407,7 @@
   {
    "id": "PR-12",
    "columns": [
-    "fillColor"
+    "grs.style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -423,14 +455,46 @@
   {
    "id": "PR-33",
    "columns": [
-    "editPermission"
+    "allowedEditorGroupName"
    ],
    "inputKinds": [
     "文字"
    ],
    "appliesTo": "TaskGroup",
    "note": {
-    "ja": "タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。空の欄は `null` ＝ 誰でも編集できる。⭐ **人だけが入れ・消せる項目である** —— `editPermission` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。規則は `FR-111` の 表 T-275 の `GP-1` が持つ"
+    "ja": "タスクグループを編集できるグループの名乗り（`fig-erd-detail.md` の `AT-144`）。空の欄は `null` ＝ 誰でも編集できる。⭐ **人だけが入れ・消せる項目である** —— `allowedEditorGroupName` が `null` でないタスクグループでも編集でき、`Agent API` からは書けない。規則は `FR-111` の 表 T-275 の `GP-1` が持つ"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
+   "id": "PR-55",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "appliesTo": "TaskGroup",
+   "note": {
+    "ja": "ハイパーリンクの URL（`fig-erd-detail.md` の `AT-214`）。空にして確定するとプロパティを除く。`javascript:`・`vbscript:`・`data:` で始まる値は確定を断る（Chapter 6.1 の 表 T-220 の `IV-25`）。⭐ 人がこの欄に貼ったときは、その 1 回の貼り付けの中身だけを読み、HTML に `<a href>` があれば、最初の `<a href>` の URL をこの欄に、その文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。HTML が無ければ貼った文字だけをこの欄に入れる（表 T-008 の `CHN-9`）。持つタスクグループの名前は青い字に下線で描く（表 T-051 の `HF-21`）"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
+   "id": "PR-56",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "appliesTo": "TaskGroup",
+   "note": {
+    "ja": "ハイパーリンクのタイトル（`fig-erd-detail.md` の `AT-215`）。ハイパーリンクの URL ではない。空にして確定するとプロパティを除く"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -439,7 +503,7 @@
   {
    "id": "PR-19",
    "columns": [
-    "color"
+    "style.color"
    ],
    "inputKinds": [
     "色"
@@ -471,7 +535,7 @@
   {
    "id": "PR-50",
    "columns": [
-    "fontSizePx"
+    "style.font.sizePx"
    ],
    "inputKinds": [
     "数値"
@@ -479,6 +543,38 @@
    "appliesTo": "CommentBox",
    "note": {
     "ja": "本文の字の大きさ（フォントサイズ、px）。⭐ 列が `null` の箱は、既定の値（`_assets/tbl-settings.md` の表 T-217 の `S-624`）を欄に出す —— 作成者は、何も置いていない箱が何 px で描かれているかを欄で読める。欄を空にして確定すると `null` に戻る。範囲は同じ行。本文の欄のすぐ下に置く（`FR-006`）"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
+   "id": "PR-53",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "appliesTo": "CommentBox",
+   "note": {
+    "ja": "ハイパーリンクの URL（`fig-erd-detail.md` の `AT-221`）。空にして確定するとプロパティを除く。`javascript:`・`vbscript:`・`data:` で始まる値は確定を断る（Chapter 6.1 の 表 T-220 の `IV-25`）。⭐ 人がこの欄に貼ったときは、その 1 回の貼り付けの中身だけを読み、HTML に `<a href>` があれば、最初の `<a href>` の URL をこの欄に、その文字（ページ名）を同じ実体の `hyperlink` の欄に入れる —— `hyperlink` の欄に既に字があるときは題を上書きしない。HTML が無ければ貼った文字だけをこの欄に入れる（表 T-008 の `CHN-9`）。持つ箱は本文の箱の右肩の上にハイパーリンクのアイコンを描く（`FR-097` の 表 T-663 の `IMPS-2032`）"
+   },
+   "mspdi": {
+    "ja": "無い（`GRS JSON` のみ）"
+   }
+  },
+  {
+   "id": "PR-54",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "appliesTo": "CommentBox",
+   "note": {
+    "ja": "ハイパーリンクのタイトル（`fig-erd-detail.md` の `AT-222`）。ハイパーリンクの URL ではない。空にして確定するとプロパティを除く"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -494,7 +590,7 @@
    ],
    "appliesTo": "CommentBox",
    "note": {
-    "ja": "[最前面に配置] —— 押すと、そのコメントボックスをコメントボックスの並びの最後へ移し（`CM-100`）、ほかのコメントボックスより前に描く（表 T-020 の `ZO-9`）。列は書き換えない。⭐ 本文の欄とフォントサイズの欄（`PR-50`）のすぐ下に置く —— 重ねて隠れた箱を選んで本文を打つ流れの、すぐ手の届く所である"
+    "ja": "[最前面に配置] —— 押すと、そのコメントボックスをコメントボックスの並びの最後へ移し（`CM-100`）、ほかのコメントボックスより前に描く（表 T-020 の `ZO-9`）。列は書き換えない。⭐ 本文の欄・フォントサイズの欄（`PR-50`）・ハイパーリンクの 2 つの欄（`PR-53`・`PR-54`）のすぐ下に置く —— 中身の欄の後で見た目の欄の先頭であり、重ねて隠れた箱を選んで本文を打つ流れの、すぐ手の届く所である（BGQA34 の問 10）"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -503,7 +599,7 @@
   {
    "id": "PR-26",
    "columns": [
-    "strokeWidthPx"
+    "style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -519,7 +615,7 @@
   {
    "id": "PR-28",
    "columns": [
-    "strokeColor"
+    "style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -535,7 +631,7 @@
   {
    "id": "PR-45",
    "columns": [
-    "fillColor"
+    "style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -551,14 +647,14 @@
   {
    "id": "PR-27",
    "columns": [
-    "fillTransparencyPercent"
+    "style.fill.opacityPercent"
    ],
    "inputKinds": [
     "数値"
    ],
    "appliesTo": "CommentBox",
    "note": {
-    "ja": "本文の箱の塗りの透過率。0 は不透明、100 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-375`"
+    "ja": "本文の箱の塗りの不透明度。100 は不透明、0 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-375`"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -567,7 +663,7 @@
   {
    "id": "PR-46",
    "columns": [
-    "textColor"
+    "style.font.color"
    ],
    "inputKinds": [
     "色"
@@ -599,7 +695,7 @@
   {
    "id": "PR-23",
    "columns": [
-    "strokeWidthPx"
+    "style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -615,14 +711,14 @@
   {
    "id": "PR-22",
    "columns": [
-    "strokeColor"
+    "style.stroke.color"
    ],
    "inputKinds": [
     "色"
    ],
    "appliesTo": "HighlightBox",
    "note": {
-    "ja": "ハイライトボックスの枠の色（`CM-55`）。`null` ＝ 注記の色 `S-312`（テーマ色に従わない —— 色の欄の語は既定の色）。透明（線なし）も取るが、塗りと同時には取らない（`FR-019`、表 T-017b の `CV-9`）"
+    "ja": "ハイライトボックスの枠の色（`CM-110`）。`null` ＝ 注記の色 `S-312`（テーマ色に従わない —— 色の欄の語は既定の色）。透明（線なし）も取るが、塗りと同時には取らない（`FR-019`、表 T-017b の `CV-9`）"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -631,7 +727,7 @@
   {
    "id": "PR-25",
    "columns": [
-    "fillColor"
+    "style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -647,14 +743,14 @@
   {
    "id": "PR-24",
    "columns": [
-    "fillTransparencyPercent"
+    "style.fill.opacityPercent"
    ],
    "inputKinds": [
     "数値"
    ],
    "appliesTo": "HighlightBox",
    "note": {
-    "ja": "塗りの透過率。0 は不透明、100 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371`"
+    "ja": "塗りの不透明度。100 は不透明、0 は透明。既定と範囲は `_assets/tbl-settings.md` の表 T-217 の `S-371`"
    },
    "mspdi": {
     "ja": "無い（`GRS JSON` のみ）"
@@ -663,13 +759,13 @@
   {
    "id": "PR-41",
    "columns": [
-    "linkType"
+    "type"
    ],
    "inputKinds": [
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "note": {
     "ja": "**読み取り専用。** 依存の種別（`_assets/fig-erd-detail.md` の `AT-46`）。`FR-009` の 表 T-018 の `名` の欄の略号で示し、保存した数を出さない。種別を変える命令は無い（表 T-108 の `CM-36` 〜 `CM-38`）"
    },
@@ -685,7 +781,7 @@
    "inputKinds": [
     "数値"
    ],
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "note": {
     "ja": "ラグ（`_assets/fig-erd-detail.md` の `AT-47`）。見せて打たせる単位は `_assets/tbl-settings.md` の 表 T-213 の `S-118` であり、保存した 0.1 分との換算と、稼働日でない形式の見せ方は `FR-009` が持つ。依存線の行のうち編集できるのは本行だけである（`FR-009`、表 T-108 の `CM-38`）"
    },
@@ -702,7 +798,7 @@
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "note": {
     "ja": "**読み取り専用。** 先行タスク（`_assets/fig-erd-detail.md` の `AT-45`）。`FR-038` の辞書の形（名と `uid`）で示す"
    },
@@ -719,7 +815,7 @@
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "note": {
     "ja": "**読み取り専用。** 文書の列ではない —— 依存を入れ子で持つ後続タスク（`_assets/fig-erd-detail.md` の `ET-3`）。`FR-038` の辞書の形（名と `uid`）で示す"
    },

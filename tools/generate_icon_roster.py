@@ -4,6 +4,16 @@
     python tools/generate_icon_roster.py
     python tools/generate_icon_roster.py --check
 
+⭐ WHERE THE TABLE IS READ (CR-857 step 2). Table T-109 is printed into
+docs/spec/_assets/tbl-glossary.md from manuscripts, and this script reads
+those manuscripts, not the printed file: the rows from
+docs/spec/_source/icons.json, the column headings and the prose above the
+caption from docs/spec/_source/glossary-tables.json, and the surface names of
+table T-103 from docs/spec/_source/glossary.json -- all through
+docs/spec/_source/glossary_json_to_md.py (`icon_table`), so the roster and the
+printed table come from one reading. ⚠️ The banner of the roster still names
+the printed table: it is a line of src/, and the switch changed no byte there.
+
 Table T-109 is the whole of the icons (FR-029). UF-62 needs the rows whose
 surface column reads `App Header`, and UF-65 needs the rows whose surface reads
 `Command Palette` together with the group each one sits in -- and neither may
@@ -40,16 +50,20 @@ import os
 import re
 import sys
 
+import spec_files
 import spec_tables
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-GLOSSARY = os.path.join(ROOT, 'docs', 'spec', '_assets', 'tbl-glossary.md')
+sys.path.insert(0, os.path.join(ROOT, 'docs', 'spec', '_source'))
+import glossary_json_to_md  # noqa: E402  (the printer of table T-109)
 REQUIREMENTS = os.path.join(ROOT, 'docs', 'spec', '01-04-requirements.md')
 ERD = os.path.join(ROOT, 'docs', 'spec', '_source', 'erd.json')
 OUT = os.path.join(ROOT, 'src', 'adapter', 'screen-renderer', 'icon-roster.json')
 
 REL_GLOSSARY = 'docs/spec/_assets/tbl-glossary.md'
+REL_ICONS = 'docs/spec/_source/icons.json'
+REL_LAYOUT = 'docs/spec/_source/glossary-tables.json'
 REL_REQUIREMENTS = 'docs/spec/01-04-requirements.md'
 REL_ERD = 'docs/spec/_source/erd.json'
 REL_OUT = 'src/adapter/screen-renderer/icon-roster.json'
@@ -60,7 +74,7 @@ SURFACE_TABLE = 'T-103'
 SHAPE_TABLE = 'T-012'
 
 # The two rows of table T-023b that stand against MORE THAN ONE entrance, and
-# the columns of `TaskVisual` whose spellings tell those entrances apart.
+# the columns of `TaskStyle` (a task's `grs.style`) whose spellings tell those entrances apart.
 # ⛔ AR-4, AR-5 and AR-6 are absent on purpose: each stands against exactly one
 # row of table T-109, so there is nothing to tell apart and `armsShape` is null.
 # ⭐ SH-5 is named because its cell is where the eight milestone marks are
@@ -68,18 +82,11 @@ SHAPE_TABLE = 'T-012'
 # itself, so no row id of theirs is written down.
 TASK_SHAPE_ARM = 'AR-2'
 MILESTONE_SHAPE_ARM = 'AR-3'
-SHAPE_ENTITY = 'TaskVisual'
-SHAPE_COLUMN = 'shapeKind'
-GLYPH_COLUMN = 'milestoneGlyph'
+SHAPE_ENTITY = 'TaskStyle'
+SHAPE_COLUMN = 'taskShape'
+GLYPH_COLUMN = 'milestoneShape'
 MILESTONE_SHAPE_ROW = 'SH-5'
 
-# ⭐ The two tables are found by the shape of their row ids rather than by
-# their captions, which keeps the needles ASCII. The caption is then checked
-# to name the table, so a renumbered or moved table fails loudly instead of
-# being read as the wrong one.
-ICON_ROW = re.compile(r'^\| (IC-\d+[a-z]?) \|')
-SURFACE_ROW = re.compile(r'^\| (U-\d+[a-z]?) \|')
-SHAPE_ROW = re.compile(r'^\| (SH-\d+[a-z]?) \|')
 CODE_SPAN = re.compile(r'`([^`]+)`')
 
 # ⚠️ The one Japanese needle in this script, and rule 03 section 5 allows it
@@ -93,7 +100,7 @@ STATED_COUNT = re.compile(r'(\d+)\s*行ある')
 # order. ⭐ Their Japanese headings travel with the artifact (see `columns`
 # below), read from the table rather than typed out, so no key here has to
 # explain itself in a second language.
-FIELDS = ('rowId', 'surfaces', 'group', 'entryTo', 'authority', 'arms')
+FIELDS = ('specTableRowId', 'surfaces', 'group', 'entryTo', 'authority', 'arms')
 
 # ⭐ THE SEVENTH COLUMN, AND THE ROSTER DOES NOT CARRY IT (CR-589). It names,
 # for the entries of FR-049 and FR-048 only, the settings row the entry
@@ -138,6 +145,11 @@ ARMS_SHAPE_FIELD = 'armsShape'
 # tools/generate_unit_tree.py turns the same dash into a purity of 'n/a'.
 EM_DASH = u'—'
 
+# The map from a row id of table T-103 to the one UI part name it settles.
+# src/ reads a UI part name through it (rule 03 section 1, JDG-3836): a rename
+# of a UI part is then a change of the manuscript only.
+UI_PART_NAMES_FIELD = 'uiPartNames'
+
 BANNER = (
     'GENERATED -- do not edit by hand. Generated from %s, table %s (the whole '
     'of the icons, FR-029). Rebuild: npm run gen -- npm run gen:check fails on '
@@ -148,9 +160,13 @@ BANNER = (
     'tools/generate_entity_types.py prints it into src/. '
     '`%s` is a seventh field and no column of it -- it is derived from table '
     '%s of %s and from %s, and it exists because the arm column names a KIND '
-    'of arm that stands against several entries at once.'
+    'of arm that stands against several entries at once. '
+    '`%s` maps each row id of table %s that names exactly one UI part to that '
+    'name, so src/ looks a UI part name up by its row id and never spells it '
+    '(rule 03 section 1).'
     % (REL_GLOSSARY, ICON_TABLE, REL_SELF, ICON_TABLE, ARMS_SHAPE_FIELD,
-       SHAPE_TABLE, REL_REQUIREMENTS, REL_ERD))
+       SHAPE_TABLE, REL_REQUIREMENTS, REL_ERD, UI_PART_NAMES_FIELD,
+       SURFACE_TABLE))
 
 
 def code_spans(cell):
@@ -166,32 +182,27 @@ def read_lines(path):
     sentence stating a table height sits in the PROSE above the caption,
     which is not part of any table.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
-    return io.open(path, encoding='utf-8').read().splitlines()
+    return spec_files.read_spec_file(path).splitlines()
 
 
-def stated_row_count(lines, caption):
-    """The height table T-109 claims for itself, from the prose above it."""
+def stated_row_count(section):
+    """The height table T-109 claims for itself, from the prose lines of its
+    section above the caption (glossary-tables.json)."""
     # @purity pure
-    start = caption
-    while start > 0 and not lines[start].startswith('## '):
-        start -= 1
-    found = STATED_COUNT.findall('\n'.join(lines[start:caption]))
+    found = STATED_COUNT.findall('\n'.join(section))
     if len(found) != 1:
         sys.exit('generate_icon_roster: the prose above table %s in %s states a '
                  'row count %d time(s), and exactly one sentence must'
-                 % (ICON_TABLE, REL_GLOSSARY, len(found)))
+                 % (ICON_TABLE, REL_LAYOUT, len(found)))
     return int(found[0])
 
 
-def settled_surfaces(lines):
-    """Every UI part name table T-103 settles."""
+def settled_surfaces(names):
+    """Every UI part name table T-103 settles, as glossary_json_to_md.py
+    prints it from glossary.json."""
     # @purity pure
-    rows = [row.cells for row in spec_tables.read(REL_GLOSSARY, SURFACE_TABLE)]
-    names = set()
-    for row in rows:
-        names.update(code_spans(row[1]))
     if not names:
         sys.exit('generate_icon_roster: table %s settles no name, so no surface '
                  'of table %s can be checked' % (SURFACE_TABLE, ICON_TABLE))
@@ -215,7 +226,7 @@ def icon_of(row, surfaces):
                  '%s does not settle, and the manuscript forbids a new surface '
                  'name' % (row_id, ', '.join(unsettled), SURFACE_TABLE))
     return {
-        'rowId': row_id,
+        'specTableRowId': row_id,
         'surfaces': names,
         'group': None if group == EM_DASH else group,
         'entryTo': row[3],
@@ -226,7 +237,7 @@ def icon_of(row, surfaces):
 
 def settled_spellings(entity, column):
     """The spellings _source/erd.json settles for one column, in its order."""
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     erd = json.load(io.open(ERD, encoding='utf-8'))
     for entry in erd.get('entities', []):
         if entry.get('name') != entity:
@@ -234,7 +245,7 @@ def settled_spellings(entity, column):
         for cell in entry.get('columns', []):
             if cell.get('name') != column:
                 continue
-            values = cell.get('json', {}).get('values')
+            values = cell.get('schema', {}).get('enum')
             if not values:
                 sys.exit('generate_icon_roster: %s.%s of %s settles no list of '
                          'values' % (entity, column, REL_ERD))
@@ -247,16 +258,22 @@ def shape_rows(lines):
     """The rows of table T-012, by row ID, with their spelling resolved.
 
     ⭐ The spelling is the table's own 値 column, which writes it as a quoted
-    `code` span. ⛔ It is checked against `TaskVisual.shapeKind` rather than
-    trusted: the manuscript states the five in two places, and a roster built
+    `code` span. ⛔ It is checked against `TaskStyle.taskShape` rather than
+    trusted: the manuscript states the four in two places, and a roster built
     on the half that had drifted would arm a shape the model cannot hold.
+    ⭐ SH-5, the milestone, has no `taskShape` spelling in the beta GRS JSON (a
+    milestone takes `milestoneShape` instead), so its value cell is the em dash
+    and only its marks are read (see `glyph_by_mark`).
     """
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     rows = [row.cells
             for row in spec_tables.read(REL_REQUIREMENTS, SHAPE_TABLE)]
     settled = settled_spellings(SHAPE_ENTITY, SHAPE_COLUMN)
     found = {}
     for row in rows:
+        if row[0] == MILESTONE_SHAPE_ROW:
+            found[row[0]] = (row[1], None)
+            continue
         spelled = [name.strip("'") for name in code_spans(row[2])]
         if len(spelled) != 1:
             sys.exit('generate_icon_roster: %s of table %s writes its value as '
@@ -268,10 +285,11 @@ def shape_rows(lines):
                      % (row[0], SHAPE_TABLE, spelled[0], REL_ERD, SHAPE_ENTITY,
                         SHAPE_COLUMN))
         found[row[0]] = (row[1], spelled[0])
-    if len(found) != len(settled):
-        sys.exit('generate_icon_roster: table %s holds %d row(s) and %s settles '
-                 '%d spelling(s) for %s.%s'
-                 % (SHAPE_TABLE, len(found), REL_ERD, len(settled),
+    bars = len(found) - (1 if MILESTONE_SHAPE_ROW in found else 0)
+    if bars != len(settled):
+        sys.exit('generate_icon_roster: table %s holds %d bar row(s) and %s '
+                 'settles %d spelling(s) for %s.%s'
+                 % (SHAPE_TABLE, bars, REL_ERD, len(settled),
                     SHAPE_ENTITY, SHAPE_COLUMN))
     return found
 
@@ -288,7 +306,7 @@ def glyph_by_mark(shapes):
     marks are matched against table T-109 one by one below rather than being
     assumed to stand in the table's own order too.
     """
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     if MILESTONE_SHAPE_ROW not in shapes:
         sys.exit('generate_icon_roster: table %s has no row %s, so the marks of '
                  'the milestone shapes cannot be read'
@@ -316,12 +334,12 @@ def fill_arms_shape(icons, lines):
     once, and FR-053 (MUST) asks for THE armed entrance to be told from the ones
     that are not.
     ⭐ WHERE EACH HALF COMES FROM. An AR-2 entry names its row of table T-012 in
-    the entry column, and that row settles the `shapeKind` spelling; an AR-3
+    the entry column, and that row settles the `taskShape` spelling; an AR-3
     entry prints one of the eight marks SH-5 lists, and `glyph_by_mark` says how
-    a mark reaches a `milestoneGlyph` spelling. ⛔ Nothing is minted here: both
+    a mark reaches a `milestoneShape` spelling. ⛔ Nothing is minted here: both
     ends of both joins stand in the manuscript.
     """
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     shapes = shape_rows(lines)
     glyphs = glyph_by_mark(shapes)
     armed = []
@@ -331,7 +349,7 @@ def fill_arms_shape(icons, lines):
             if len(named) != 1:
                 sys.exit('generate_icon_roster: %s arms %s and names %d row(s) '
                          'of table %s in its entry column, and exactly one row '
-                         'must be named' % (icon['rowId'], TASK_SHAPE_ARM,
+                         'must be named' % (icon['specTableRowId'], TASK_SHAPE_ARM,
                                             len(named), SHAPE_TABLE))
             icon[ARMS_SHAPE_FIELD] = shapes[named[0]][1]
         elif icon['arms'] == MILESTONE_SHAPE_ARM:
@@ -339,7 +357,7 @@ def fill_arms_shape(icons, lines):
             if len(marked) != 1:
                 sys.exit('generate_icon_roster: %s arms %s and prints %d of the '
                          'marks %s lists, and exactly one mark must be printed'
-                         % (icon['rowId'], MILESTONE_SHAPE_ARM, len(marked),
+                         % (icon['specTableRowId'], MILESTONE_SHAPE_ARM, len(marked),
                             MILESTONE_SHAPE_ROW))
             icon[ARMS_SHAPE_FIELD] = glyphs[marked[0]]
             armed.append(icon[ARMS_SHAPE_FIELD])
@@ -362,21 +380,19 @@ def fill_arms_shape(icons, lines):
 
 def build():
     """The roster, as it is written out."""
-    # @purity semi-pure-b
-    lines = read_lines(GLOSSARY)
-    surfaces = settled_surfaces(lines)
-    table = spec_tables.read(REL_GLOSSARY, ICON_TABLE)
-    switch = switch_column(table)
-    rows = [without(row.cells, switch) for row in table]
-    headings = without(table.headings, switch)
-    # the caption line is 1-based; the list below it is 0-based
-    wanted = stated_row_count(lines, table.caption_line - 1)
+    # @purity semi-pure-mutable
+    all_headings, all_rows, section, names = glossary_json_to_md.icon_table()
+    surfaces = settled_surfaces(names)
+    switch = switch_column(all_headings)
+    rows = [without(cells, switch) for cells in all_rows]
+    headings = without(all_headings, switch)
+    wanted = stated_row_count(section)
     if len(rows) != wanted:
-        sys.exit('generate_icon_roster: table %s holds %d row(s), and the '
-                 'sentence above it in %s says %d'
-                 % (ICON_TABLE, len(rows), REL_GLOSSARY, wanted))
+        sys.exit('generate_icon_roster: %s holds %d row(s) of table %s, and the '
+                 'sentence above the table in %s says %d'
+                 % (REL_ICONS, len(rows), ICON_TABLE, REL_LAYOUT, wanted))
     icons = [icon_of(row, surfaces) for row in rows]
-    seen = sorted(set(icon['rowId'] for icon in icons))
+    seen = sorted(set(icon['specTableRowId'] for icon in icons))
     if len(seen) != len(icons):
         sys.exit('generate_icon_roster: table %s uses %d row id(s) for %d row(s)'
                  % (ICON_TABLE, len(seen), len(icons)))
@@ -388,13 +404,35 @@ def build():
         '$comment': BANNER,
         'columns': dict(zip(FIELDS, headings)),
         'icons': icons,
+        UI_PART_NAMES_FIELD: ui_part_names(),
     }
 
 
-def switch_column(table):
+def ui_part_names():
+    """{row id of table T-103: its name}, for every row that prints one name.
+
+    A row printing two names (`Palette Groups` / `Palette Commands`) names two
+    parts under one id, so no single name stands for the id and the row is
+    left out."""
+    # @purity semi-pure-mutable
+    doc = json.load(io.open(glossary_json_to_md.SRC, encoding='utf-8'))
+    layout = json.load(io.open(glossary_json_to_md.LAYOUT, encoding='utf-8'))
+    by_key = dict((t['key'], t) for t in doc['terms'])
+    names = {}
+    for row_id, cell in glossary_json_to_md.surface_names(layout, by_key).items():
+        spans = code_spans(cell)
+        if len(spans) == 1 and cell == '`%s`' % spans[0]:
+            names[row_id] = spans[0]
+    if not names:
+        sys.exit('generate_icon_roster: table %s settles no UI part name'
+                 % SURFACE_TABLE)
+    return names
+
+
+def switch_column(table_headings):
     """Where the settings-row column stands; refuse any other header shape."""
     # @purity pure
-    headings = list(table.headings)
+    headings = list(table_headings)
     if (len(headings) != len(FIELDS) + 1
             or headings.count(SWITCH_HEADING) != 1
             or headings.index(SWITCH_HEADING) != SWITCH_AFTER + 1):
@@ -413,7 +451,7 @@ def without(cells, index):
 
 def settings_rows():
     """Every row of _source/settings.json by id, with the table it stands in."""
-    # @purity semi-pure-b
+    # @purity semi-pure-mutable
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     found = {}
     for block in doc['blocks']:
@@ -434,14 +472,13 @@ def entry_switches():
     rewrite the same row (or write the same value) -- FR-029 (MUST NOT) keeps
     one entrance per function.
     """
-    # @purity semi-pure-b
-    table = spec_tables.read(REL_GLOSSARY, ICON_TABLE)
-    switch = switch_column(table)
+    # @purity semi-pure-mutable
+    table_headings, table_rows, _section, _names = glossary_json_to_md.icon_table()
+    switch = switch_column(table_headings)
     rows = settings_rows()
     out = []
     seen = {}
-    for row in table:
-        cells = row.cells
+    for cells in table_rows:
         entry, authority, cell = cells[0], cells[4], cells[switch]
         flips = authority.startswith('`%s`' % FLIP_REQUIREMENT)
         chooses = authority.startswith('`%s`' % CHOOSE_REQUIREMENT)

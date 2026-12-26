@@ -5,21 +5,22 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { elementCounts, pointer, REQUIREMENTS, restoreAnimationFrame, stage, wholeRow } from './cr-740-stage'
 
 const IR_4 = wholeRow('T-263', 'IR-4')
-const IR_4_COUNTS = '下の絵と重ねの絵（05-07-design.md の 表 T-065 の IF-1）をつないだ SVG の文字列について、字数と、要素の名ごとの数を、フレームごとに書くこと（MUST）'
+const IR_4_COUNTS = 'GRS は、下の絵と重ねの絵（05-07-design.md の 表 T-065 の IF-1）をつないだ SVG の文字列について、字数と、要素の名ごとの数を、フレームごとに書くこと'
 const IR_4_THE_RECTANGLE_STAYS = '範囲選択のあいだも、重ねに出した矩形が記録から消えない'
-const IR_4_NOT_THE_STRING = '文字列そのものを書いてはならない（MUST NOT）'
+const IR_4_NOT_THE_STRING = 'GRS は、SVG の文字列そのものを書かないこと'
 const RECORD_ENTRANCE = 'IC-76'
 
 afterEach(restoreAnimationFrame)
 
+// Spec: T-263, IR-4, FR-102
 describe('CR-740 the manuscript these cases are driven by', () => {
   it.each([IR_4_COUNTS, IR_4_THE_RECTANGLE_STAYS, IR_4_NOT_THE_STRING])('T-263 IR-4 holds %s', (clause) => {
     expect(IR_4).toContain(clause)
   })
 
   it('FR-102 points at IR-4 for the shape of the drawn picture, and records a frame line for every frame drawn', () => {
-    expect(REQUIREMENTS).toContain('記録するのは、操作と、表 T-263 の画面の状態（描かれた絵の形は同表の `IR-4`）だけとする（MUST）')
-    expect(REQUIREMENTS).toContain('画面の状態は、描いたフレームごとに書くこと（MUST）')
+    expect(REQUIREMENTS).toContain('`GRS` は、記録するものを、操作と、表 T-263 の画面の状態（描かれた絵の形は 表 T-263 の `IR-4`）だけとすること')
+    expect(REQUIREMENTS).toContain('`GRS` は、画面の状態を、描いたフレームごとに書くこと')
   })
 })
 
@@ -91,6 +92,7 @@ function recordedRangeSelection(): Recorded {
   return { record, beneath, overlays, beneathAfterRelease }
 }
 
+// Spec: T-263, IR-4, ZO-6
 describe(`T-263 IR-4 -- ${IR_4_COUNTS}`, () => {
   it(`${IR_4_THE_RECTANGLE_STAYS}: every rectangle drawn while held has a frame line counting the picture beneath joined with it`, () => {
     const { record, beneath, overlays } = recordedRangeSelection()
@@ -128,6 +130,7 @@ describe(`T-263 IR-4 -- ${IR_4_COUNTS}`, () => {
   })
 })
 
+// Spec: T-263, IR-4
 describe(`T-263 IR-4 -- every element name of the joined string is counted (要素の名ごとの数)`, () => {
   it('a held frame line and the frame line after release each count every element name their picture holds', () => {
     const { record, beneath, overlays, beneathAfterRelease } = recordedRangeSelection()
@@ -140,6 +143,7 @@ describe(`T-263 IR-4 -- every element name of the joined string is counted (要�
   })
 })
 
+// Spec: T-263, IR-4, FR-102
 describe(`T-263 IR-4 / FR-102 -- ${IR_4_NOT_THE_STRING}`, () => {
   it('the record holds no piece of either picture string', () => {
     const { record, beneath, overlays } = recordedRangeSelection()

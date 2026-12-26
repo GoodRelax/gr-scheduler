@@ -2,7 +2,7 @@
  "$comment": "GENERATED from docs/spec/_source/property-items.json by tools/generate_property_items.py -- do not edit by hand. Rebuild: npm run gen  |  npm run gen:check fails on drift. The shown name is NOT here: FR-038 keeps it in display-words.json under the same row id.",
  "items": [
   {
-   "rowId": "PR-1",
+   "specTableRowId": "PR-1",
    "columns": [
     "name"
    ],
@@ -15,7 +15,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-34",
+   "specTableRowId": "PR-34",
    "columns": [
     "uid"
    ],
@@ -28,7 +28,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-16",
+   "specTableRowId": "PR-16",
    "columns": [
     "assignee"
    ],
@@ -41,7 +41,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-3",
+   "specTableRowId": "PR-3",
    "columns": [
     "start"
    ],
@@ -54,7 +54,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-47",
+   "specTableRowId": "PR-47",
    "columns": [
     "finish"
    ],
@@ -67,7 +67,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-35",
+   "specTableRowId": "PR-35",
    "columns": [
     "start",
     "finish"
@@ -81,7 +81,7 @@
    "oneInput": true
   },
   {
-   "rowId": "PR-4",
+   "specTableRowId": "PR-4",
    "columns": [
     "actualStart"
    ],
@@ -94,7 +94,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-6",
+   "specTableRowId": "PR-6",
    "columns": [
     "actualFinish"
    ],
@@ -107,7 +107,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-36",
+   "specTableRowId": "PR-36",
    "columns": [
     "actualStart",
     "actualFinish"
@@ -121,7 +121,7 @@
    "oneInput": true
   },
   {
-   "rowId": "PR-5",
+   "specTableRowId": "PR-5",
    "columns": [
     "actualDuration"
    ],
@@ -134,7 +134,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-9",
+   "specTableRowId": "PR-9",
    "columns": [
     "percentComplete"
    ],
@@ -147,7 +147,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-7",
+   "specTableRowId": "PR-7",
    "columns": [
     "resume"
    ],
@@ -160,7 +160,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-8",
+   "specTableRowId": "PR-8",
    "columns": [
     "resumeValid"
    ],
@@ -173,7 +173,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-10",
+   "specTableRowId": "PR-10",
    "columns": [
     "deadline"
    ],
@@ -186,9 +186,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-17",
+   "specTableRowId": "PR-17",
    "columns": [
-    "milestoneGlyph"
+    "grs.style.milestoneShape"
    ],
    "inputKinds": [
     "選択"
@@ -199,10 +199,10 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-14",
+   "specTableRowId": "PR-14",
    "columns": [
-    "fadeInDays",
-    "fadeOutDays"
+    "grs.startSlopeCalendarDays",
+    "grs.finishSlopeCalendarDays"
    ],
    "inputKinds": [
     "数値",
@@ -214,7 +214,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-15",
+   "specTableRowId": "PR-15",
    "columns": [
     "parentTaskUid"
    ],
@@ -227,7 +227,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-37",
+   "specTableRowId": "PR-37",
    "columns": [
     "predecessors"
    ],
@@ -240,7 +240,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-38",
+   "specTableRowId": "PR-38",
    "columns": [
     "successors"
    ],
@@ -253,7 +253,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-2",
+   "specTableRowId": "PR-2",
    "columns": [
     "notes"
    ],
@@ -266,9 +266,35 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-40",
+   "specTableRowId": "PR-51",
    "columns": [
-    "strokeWidthPx"
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "Task",
+   "shownFor": "both",
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-52",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "Task",
+   "shownFor": "both",
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-40",
+   "columns": [
+    "grs.style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -279,9 +305,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-39",
+   "specTableRowId": "PR-39",
    "columns": [
-    "strokeColor"
+    "grs.style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -292,9 +318,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-12",
+   "specTableRowId": "PR-12",
    "columns": [
-    "fillColor"
+    "grs.style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -305,7 +331,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-18",
+   "specTableRowId": "PR-18",
    "columns": [
     "name"
    ],
@@ -318,7 +344,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-20",
+   "specTableRowId": "PR-20",
    "columns": [
     "minHeightPx"
    ],
@@ -331,9 +357,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-33",
+   "specTableRowId": "PR-33",
    "columns": [
-    "editPermission"
+    "allowedEditorGroupName"
    ],
    "inputKinds": [
     "文字"
@@ -344,9 +370,35 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-19",
+   "specTableRowId": "PR-55",
    "columns": [
-    "color"
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "TaskGroup",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-56",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "TaskGroup",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-19",
+   "columns": [
+    "style.color"
    ],
    "inputKinds": [
     "色"
@@ -357,7 +409,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-21",
+   "specTableRowId": "PR-21",
    "columns": [
     "text"
    ],
@@ -370,9 +422,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-50",
+   "specTableRowId": "PR-50",
    "columns": [
-    "fontSizePx"
+    "style.font.sizePx"
    ],
    "inputKinds": [
     "数値"
@@ -383,7 +435,33 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-48",
+   "specTableRowId": "PR-53",
+   "columns": [
+    "hyperlinkAddress"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "CommentBox",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-54",
+   "columns": [
+    "hyperlink"
+   ],
+   "inputKinds": [
+    "文字"
+   ],
+   "isReadOnly": false,
+   "appliesTo": "CommentBox",
+   "shownFor": null,
+   "oneInput": false
+  },
+  {
+   "specTableRowId": "PR-48",
    "columns": [
     "id"
    ],
@@ -396,9 +474,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-26",
+   "specTableRowId": "PR-26",
    "columns": [
-    "strokeWidthPx"
+    "style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -409,9 +487,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-28",
+   "specTableRowId": "PR-28",
    "columns": [
-    "strokeColor"
+    "style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -422,9 +500,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-45",
+   "specTableRowId": "PR-45",
    "columns": [
-    "fillColor"
+    "style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -435,9 +513,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-27",
+   "specTableRowId": "PR-27",
    "columns": [
-    "fillTransparencyPercent"
+    "style.fill.opacityPercent"
    ],
    "inputKinds": [
     "数値"
@@ -448,9 +526,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-46",
+   "specTableRowId": "PR-46",
    "columns": [
-    "textColor"
+    "style.font.color"
    ],
    "inputKinds": [
     "色"
@@ -461,7 +539,7 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-49",
+   "specTableRowId": "PR-49",
    "columns": [
     "id"
    ],
@@ -474,9 +552,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-23",
+   "specTableRowId": "PR-23",
    "columns": [
-    "strokeWidthPx"
+    "style.stroke.widthPx"
    ],
    "inputKinds": [
     "数値"
@@ -487,9 +565,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-22",
+   "specTableRowId": "PR-22",
    "columns": [
-    "strokeColor"
+    "style.stroke.color"
    ],
    "inputKinds": [
     "色"
@@ -500,9 +578,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-25",
+   "specTableRowId": "PR-25",
    "columns": [
-    "fillColor"
+    "style.fill.color"
    ],
    "inputKinds": [
     "色"
@@ -513,9 +591,9 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-24",
+   "specTableRowId": "PR-24",
    "columns": [
-    "fillTransparencyPercent"
+    "style.fill.opacityPercent"
    ],
    "inputKinds": [
     "数値"
@@ -526,20 +604,20 @@
    "oneInput": false
   },
   {
-   "rowId": "PR-41",
+   "specTableRowId": "PR-41",
    "columns": [
-    "linkType"
+    "type"
    ],
    "inputKinds": [
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "shownFor": null,
    "oneInput": false
   },
   {
-   "rowId": "PR-42",
+   "specTableRowId": "PR-42",
    "columns": [
     "linkLag"
    ],
@@ -547,12 +625,12 @@
     "数値"
    ],
    "isReadOnly": false,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "shownFor": null,
    "oneInput": false
   },
   {
-   "rowId": "PR-43",
+   "specTableRowId": "PR-43",
    "columns": [
     "predecessorUid"
    ],
@@ -560,12 +638,12 @@
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "shownFor": null,
    "oneInput": false
   },
   {
-   "rowId": "PR-44",
+   "specTableRowId": "PR-44",
    "columns": [
     "successorUid"
    ],
@@ -573,7 +651,7 @@
     "文字"
    ],
    "isReadOnly": true,
-   "appliesTo": "Dependency",
+   "appliesTo": "PredecessorLink",
    "shownFor": null,
    "oneInput": false
   }

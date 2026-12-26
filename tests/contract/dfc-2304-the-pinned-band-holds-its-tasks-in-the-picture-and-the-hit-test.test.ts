@@ -1,18 +1,18 @@
 // DFC-2304 spec-only cases: FR-098 -- the tasks of a pinned task group are drawn once, in the pinned band, and stay there while the schedule scrolls vertically; the tasks of the scrolling task groups are cut at the band's lower edge and never drawn over the band; a press on a task bar in the band picks that task (T-023c SL-2), and the drawing and the hit test agree on which tasks are in the band (T-064 PI-6).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { SETTINGS_DEFAULTS, dayWidthPxOf } from '../../src/entity/document-model/document-settings/document-settings'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import {
   geometryFromLayout,
-  type ScheduleGeometry,
+  type DrawnGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   layoutFromSchedule,
@@ -22,17 +22,18 @@ import {
 import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { SCREEN, day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 
-const REQUIREMENTS = readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
+const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
 
-const FR_098_LIFT = 'ピン止めしたタスクグループは、スクロールする領域から抜いて画面の上端へ固定すること（MUST）'
-const FR_098_ONCE = '同じタスクグループを本来の縦位置にも描いてはならない（MUST NOT）'
-const FR_098_NOT_UNDER = 'スクロールするタスクグループを帯の下へ潜らせてはならない（MUST NOT）'
+// Spec: IMPS-780
+const FR_098_LIFT = '`GRS` は、ピン止めしたタスクグループを、スクロールする領域から抜いて画面の上端へ固定すること。'
+const FR_098_ONCE = '`GRS` は、ピン止めしたタスクグループを本来の縦位置にも描かないこと'
+const FR_098_NOT_UNDER = '`GRS` は、スクロールするタスクグループを残りの領域に並べること'
 const FR_098_EVERY_FIGURE =
-  'タスクグループの地だけでなく、そのタスクグループのバー・ラベル・進捗マーカー・依存線を含めて、帯が占める場所へ 1 つも描いてはならない（MUST NOT）'
+  '`GRS` は、スクロールするタスクグループのために描くもの（地のほか、バー・ラベル・進捗ステータスマーク・依存線を含むすべて）を、帯が占める場所へ 1 つも描かないこと'
 const FR_098_CUT_AT = '切る先は残りの領域の上端であり'
-const FR_098_SCROLL_IS_NO_REASON = '縦にスクロールしたことは理由にならない（MUST NOT）'
-const EL_1_UNDER_IS_NOT_SEEN = '帯の下へ潜ったタスクグループの端は見えていない —— そのタスクグループを帯の中に描いてはならないからである'
-const SL_2_CLICK = '| SL-2 | 1 つ選ぶ | 対象をクリックする。'
+const FR_098_SCROLL_IS_NO_REASON = '`Schedule Canvas` を縦にスクロールしたとき、`GRS` は、ピン止めしたタスクグループを画面に表示し続けること。'
+const EL_1_UNDER_IS_NOT_SEEN = '`GRS` は、帯の下へ潜ったタスクグループの端を、見えていない端とすること。'
+const SL_2_CLICK = '| SL-2 | 1 つ選ぶ | 対象をクリックしたとき、`GRS` は、直前の選択をクリックした対象に置き換えること。'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-098 lift into the band', FR_098_LIFT],
@@ -45,7 +46,7 @@ const CLAUSES: readonly (readonly [string, string])[] = [
   ['T-023c SL-2 a click picks', SL_2_CLICK],
 ]
 
-// WHY: four task groups of one task each, at four different days so no two bars share an x; the third is pinned,
+// Why: four task groups of one task each, at four different days so no two bars share an x; the third is pinned,
 // so it is lifted out of the middle of the tree (FR-098 / LF-14).
 const GROUPS = ['g1', 'g2', 'g3', 'g4'] as const
 const PINNED_GROUP = 'g3'
@@ -61,16 +62,13 @@ const UIDS = [1, 2, 3, 4] as const
 
 const group = (id: string, order: number): unknown => ({
   id,
-  parentId: null,
   name: id,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto',
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
+  showMode: 'automatic',
 })
 
-// WHY: S-78 / S-176 are the vertical scroll; three places of it -- nothing under the band, g1 wholly under it,
+// Why: S-78 / S-176 are the vertical scroll; three places of it -- nothing under the band, g1 wholly under it,
 // and g1 half under it so its bar straddles the band's lower edge.
 interface ScrollState {
   readonly name: string
@@ -85,11 +83,11 @@ const SCROLLS: readonly ScrollState[] = [
 const [AT_G1, AT_G2, HALF_G1] = SCROLLS as [ScrollState, ScrollState, ScrollState]
 
 interface Scene {
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: Parameters<typeof layoutFromSchedule>[1]
   readonly regions: ScreenRegions
   readonly layout: ScheduleLayout
-  readonly geometry: ScheduleGeometry
+  readonly geometry: DrawnGeometry
 }
 
 const sceneAt = (scroll: ScrollState): Scene => {
@@ -97,24 +95,28 @@ const sceneAt = (scroll: ScrollState): Scene => {
   const schedule = {
     ...base,
     taskGroups: GROUPS.map((id, order) => group(id, order)),
-    taskGroupMembers: UIDS.map((uid) => ({ taskUid: uid, taskGroupId: GROUPS[uid - 1] })),
-  } as unknown as Schedule
+    tasks: (base.tasks ?? []).map((one) => ({ ...one, grs: { ...one.grs, taskGroupId: GROUPS[one.uid - 1] } })),
+  } as unknown as ScheduleData
   const settings = {
     ...SETTINGS_DEFAULTS,
-    zoomX: 8,
-    scrollDate: day(1),
-    stackDirection: 'down',
+    dayWidthPx: 8 * dayWidthPxOf({}),
+    taskPlacementDirection: 'topToBottom',
     pinnedTaskGroupIds: [PINNED_GROUP],
-    scrollTaskGroupId: scroll.scrollTaskGroupId,
-    scrollTaskGroupFraction: scroll.scrollTaskGroupFraction,
+    scrollPosition: {
+      type: 'fixed',
+      leftEdgeDay: day(1).slice(0, 10),
+      leftEdgeDayOffsetPercent: 0,
+      topEdgeTaskGroupId: scroll.scrollTaskGroupId,
+      topEdgeTaskGroupOffsetPercent: scroll.scrollTaskGroupFraction * 100,
+    },
   } as unknown as Parameters<typeof layoutFromSchedule>[1]
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return { schedule, settings, regions, layout, geometry }
 }
 
-const svgOf = (scene: Scene, geometry: ScheduleGeometry = scene.geometry): string =>
+const svgOf = (scene: Scene, geometry: DrawnGeometry = scene.geometry): string =>
   svgFromSchedule(scene.schedule, scene.settings as never, scene.layout, geometry, scene.regions, emptySelection(), 'screen', {
     themePreference: 'light',
     guideCursorMode: 'none',
@@ -150,7 +152,7 @@ const rectOf = (tag: string): Rect => ({
   height: Number(attr(tag, 'height')),
 })
 
-// WHY: walks the SVG tags once, keeping the clip-path ids every open element carries, so each figure knows the
+// Why: walks the SVG tags once, keeping the clip-path ids every open element carries, so each figure knows the
 // clips it is drawn under; also reads each clipPath's rectangle and every rect that names its figure.
 const pictureOf = (svg: string): Picture => {
   const figures: Figure[] = []
@@ -183,23 +185,23 @@ const pictureOf = (svg: string): Picture => {
 const figuresOfTask = (picture: Picture, uid: number): readonly Figure[] =>
   picture.figures.filter((one) => one.key.startsWith(`task-${uid}-`))
 
-const bandOf = (geometry: ScheduleGeometry): NonNullable<ScheduleGeometry['pinnedBand']> => {
+const bandOf = (geometry: DrawnGeometry): NonNullable<DrawnGeometry['pinnedBand']> => {
   if (geometry.pinnedBand === undefined) throw new Error('the geometry carries no pinned band')
   return geometry.pinnedBand
 }
 
-// WHY: a clip is "the band cut" when its rectangle begins at the band's lower edge -- the top of the rest (FR-098).
+// Why: a clip is "the band cut" when its rectangle begins at the band's lower edge -- the top of the rest (FR-098).
 const isCutAtBand = (picture: Picture, clipId: string, scrollTop: number): boolean => {
   const rect = picture.clipRects.get(clipId)
   return rect !== undefined && Math.abs(rect.y - scrollTop) <= 0.01
 }
 
-// WHY: true when the task's figures are drawn free of the band cut -- that is, drawn in the band.
+// Why: true when the task's figures are drawn free of the band cut -- that is, drawn in the band.
 const drawnInBand = (picture: Picture, uid: number, scrollTop: number): boolean => {
   const figures = figuresOfTask(picture, uid)
   if (figures.length === 0) throw new Error(`task ${uid} has no figure in the picture`)
   const cut = figures.map((one) => one.clips.some((clip) => isCutAtBand(picture, clip, scrollTop)))
-  // WHY: one task's figures all go one way; a split would itself break FR-098 (bar in the band, label under it).
+  // Why: one task's figures all go one way; a split would itself break FR-098 (bar in the band, label under it).
   expect(new Set(cut).size, `task ${uid}: some figures are cut at the band edge and some are not`).toBe(1)
   return cut[0] === false
 }
@@ -217,12 +219,12 @@ const barOf = (scene: Scene, uid: number): Bar => {
   return found as unknown as Bar
 }
 
-const pickedAt = (geometry: ScheduleGeometry, x: number, y: number): number | null => {
+const pickedAt = (geometry: DrawnGeometry, x: number, y: number): number | null => {
   const hit = itemAtPointer(geometry, x, y, grabSizesOf())
   return hit !== null && hit.item.kind === 'task' ? hit.item.taskUid : null
 }
 
-// WHY: the middle of the part of the bar above the band's lower edge; null when no part of it is there.
+// Why: the middle of the part of the bar above the band's lower edge; null when no part of it is there.
 const pointInBandOn = (bar: Bar, scrollTop: number): { x: number; y: number } | null => {
   const top = bar.y
   const bottom = Math.min(bar.y + bar.planHeight, scrollTop)
@@ -244,6 +246,7 @@ describe('DFC-2304 -- the manuscript these cases are driven by', () => {
 })
 
 describe('DFC-2304: the pinned band holds its tasks in the picture and in the hit test (FR-098, PI-6)', () => {
+  // Spec: IMPS-790
   it('FR-098 premise: in every scroll state the band holds the pinned task, g1 is under it at g2 and straddles it halfway into g1', () => {
     for (const { scroll, scene } of SCENES) {
       const band = bandOf(scene.geometry)
@@ -261,7 +264,8 @@ describe('DFC-2304: the pinned band holds its tasks in the picture and in the hi
     expect(free.y).toBeGreaterThanOrEqual(bandOf(sceneOf(AT_G1).geometry).scrollTop)
   })
 
-  it('FR-098 the pinned task stays at the top of the Task Group Area while the schedule scrolls vertically, and the others move', () => {
+  // Spec: IMPS-783
+  it('FR-098 the pinned task stays at the top of the Task Group Lanes while the schedule scrolls vertically, and the others move', () => {
     const [first, ...rest] = SCENES
     if (first === undefined) throw new Error('no scene')
     const pinnedAt = barOf(first.scene, PINNED_UID)
@@ -289,7 +293,8 @@ describe('DFC-2304: the pinned band holds its tasks in the picture and in the hi
     }
   })
 
-  it('FR-098 every figure of a scrolling task -- bar, label, marker -- is cut at the band edge, and the cut is the top of the rest down to the foot of the Task Group Area', () => {
+  // Spec: IMPS-785
+  it('FR-098 every figure of a scrolling task -- bar, label, marker -- is cut at the band edge, and the cut is the top of the rest down to the foot of the Task Group Lanes', () => {
     for (const { scroll, scene } of SCENES) {
       const picture = pictureOf(svgOf(scene))
       const scrollTop = bandOf(scene.geometry).scrollTop
@@ -355,11 +360,11 @@ describe('DFC-2304: the pinned band holds its tasks in the picture and in the hi
   })
 
   it('PI-6 / FR-098 one geometry, one answer: whatever band the geometry carries, the picture and the hit test read the same set', () => {
-    // WHY: the geometry is the one place the band is judged (PI-6); handing both readers a geometry whose band also
+    // Why: the geometry is the one place the band is judged (PI-6); handing both readers a geometry whose band also
     // holds task 1 must move the drawing and the press together -- two judgements would part here.
     const scene = sceneOf(AT_G2)
     const band = bandOf(scene.geometry)
-    const widened: ScheduleGeometry = {
+    const widened: DrawnGeometry = {
       ...scene.geometry,
       pinnedBand: { scrollTop: band.scrollTop, pinnedTaskUids: new Set([...band.pinnedTaskUids, UNDER_UID]) },
     }

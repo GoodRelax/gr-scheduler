@@ -1,6 +1,6 @@
 // CR-796 slice 1, page side: a call that waits on a person returns at once (AG-12 (2) (6), AM-8, AM-17, AV-15, RS-90).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,7 +15,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
-import { openAgentApiRelayLink } from '../../src/framework/single-html-shell/agent-api-relay-link'
+import { openRelayLinkThroughSession } from './relay-link-harness'
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { specTable, unbroken } from './spec-table'
@@ -23,21 +23,20 @@ import { specTable, unbroken } from './spec-table'
 type Json = Record<string, unknown>
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Document
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const startingDocument = (): Document =>
   ({
     ...structuredClone(TEMPLATE),
     documentStamp: {
-      scheduleUpdatedAt: '2026-10-18T10:00:00Z',
+      scheduleDataUpdatedAt: '2026-10-18T10:00:00Z',
+      documentUpdatedAt: '2026-10-18T10:00:00Z',
       fileSavedAt: '2026-10-18T10:00:00Z',
-      lastEditedBy: 'a person at the keyboard',
-      settingsUpdatedAt: '2026-10-18T10:00:00Z',
+      lastEditedBy: { type: 'user', name: 'a person at the keyboard' },
     },
-    changeLog: [],
   }) as unknown as Document
 
 const HISTORY_LIMITS = {
@@ -45,7 +44,7 @@ const HISTORY_LIMITS = {
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
 }
 
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
 type TakeIn = AgentApiWiring['takeInDocument']
 
@@ -86,16 +85,17 @@ function wiringWith(takeInDocument: TakeIn): AgentApiWiring {
     shownTasks: undefined,
     appShell: undefined,
     writerName: 'agent under test',
-    schemaVersion: String((TEMPLATE as unknown as Json)['schemaVersion']),
+    schemaVersion: String((TEMPLATE as unknown as Json)['grsJsonVersion']),
   }
 }
 
-// WHY: the third parameter is the new seam; typed loosely so the file compiles before and after the change.
+// Why: the third parameter is the new seam; typed loosely so the file compiles before and after the change.
 type Asking = (incoming: unknown, reading: unknown, onAsked: (asked: 'U-61') => void) => Promise<unknown>
 const road = (body: Asking): TakeIn => body as unknown as TakeIn
 
 describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road asks a person (AV-15)', () => {
-  it('AM-8: a road that asks and has not settled -> { ok: true, asked: "U-61", stamp } without waiting for the road', async () => {
+  // Spec: IMPS-904, IMPS-905
+  it('AM-8: a road that asks and has not settled -> { isAccepted: true, pendingQuestion: "U-61", stamp } without waiting for the road', async () => {
     let finish: (landing: unknown) => void = () => undefined
     const api = agentApiMembers(
       wiringWith(
@@ -114,7 +114,7 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
       new Promise<'waited'>((resolve) => setTimeout(() => resolve('waited'), 500)),
     ])
     expect(outcome).not.toBe('waited')
-    expect(outcome).toEqual({ ok: true, asked: 'U-61', stamp: stampBefore })
+    expect(outcome).toEqual({ isAccepted: true, pendingQuestion: 'U-61', stamp: stampBefore })
     finish(true)
   })
 
@@ -133,9 +133,9 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
       api.importDocument(startingDocument()),
       new Promise((resolve) => setTimeout(() => resolve({ waited: true }), 500)),
     ])) as Json
-    expect(outcome['ok']).toBe(true)
+    expect(outcome['isAccepted']).toBe(true)
     expect(outcome).not.toHaveProperty('refusal')
-    expect(outcome).not.toHaveProperty('hasUpdatedSchedule')
+    expect(outcome).not.toHaveProperty('isScheduleDataUpdated')
   })
 
   it('AM-8: the road settling after it asked changes nothing already answered, and does not throw', async () => {
@@ -157,23 +157,23 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
     ])
     finish(true)
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(outcome).toMatchObject({ ok: true, asked: 'U-61' })
+    expect(outcome).toMatchObject({ isAccepted: true, pendingQuestion: 'U-61' })
   })
 
-  it('AM-8: a road that settles without asking -> the old AgentWriteOutcome, no "asked"', async () => {
+  it('AM-8: a road that settles without asking -> the old WriteOutcome, no "pendingQuestion"', async () => {
     const api = agentApiMembers(wiringWith(road(async () => true)))
     const outcome = (await api.importDocument(startingDocument())) as unknown as Json
-    expect(outcome['ok']).toBe(true)
-    expect(outcome).not.toHaveProperty('asked')
-    expect(outcome).toHaveProperty('hasUpdatedSchedule')
+    expect(outcome['isAccepted']).toBe(true)
+    expect(outcome).not.toHaveProperty('pendingQuestion')
+    expect(outcome).toHaveProperty('isScheduleDataUpdated')
   })
 
-  it('AM-8: a road that settles with a refusal without asking -> { ok: false, refusal }, no "asked"', async () => {
+  it('AM-8: a road that settles with a refusal without asking -> { isAccepted: false, refusal }, no "pendingQuestion"', async () => {
     const landing = { landed: false, refusals: [] }
     const api = agentApiMembers(wiringWith(road(async () => landing)))
     const outcome = (await api.importDocument(startingDocument())) as unknown as Json
-    expect(outcome).not.toHaveProperty('asked')
-    expect(outcome['ok']).toBe(false)
+    expect(outcome).not.toHaveProperty('pendingQuestion')
+    expect(outcome['isAccepted']).toBe(false)
     expect(outcome).toHaveProperty('refusal')
   })
 
@@ -198,11 +198,11 @@ describe('CR-796 relayTimedOutResult(member, deadlineMs): the pure answer for a 
   const textOf = (result: unknown): string =>
     ((result as { content: { type: string; text: string }[] }).content[0] as { text: string }).text
 
-  it('design 5: it is a value (not an MCP error) whose refusal has target "relay" and reason "relayTimedOut"', () => {
+  it('design 5: it is a value (not an MCP error) whose refusal has refusedBy "relay" and reason "relayTimedOut"', () => {
     const result = relayTimedOutResult('importDocument', 45000)
     expect(result).not.toHaveProperty('isError', true)
-    expect(structuredOf(result)['ok']).toBe(false)
-    expect(refusalOf(result)['target']).toBe('relay')
+    expect(structuredOf(result)['isAccepted']).toBe(false)
+    expect(refusalOf(result)['refusedBy']).toBe('relay')
     expect(refusalOf(result)['reason']).toBe('relayTimedOut')
   })
 
@@ -227,7 +227,7 @@ describe('CR-796 relayTimedOutResult(member, deadlineMs): the pure answer for a 
 })
 
 describe('CR-796 / CR-808 openAgentApiRelayLink(api, place, openSocket, onLost): RS-90 only when no reconnect connects (AG-12 (2))', () => {
-  // WHY: CR-808 -- a drop is first answered by up to four reconnect tries (1 s, 2 s, 4 s, 8 s), so time must be ours.
+  // Why: a drop is first answered by up to four reconnect tries (1 s, 2 s, 4 s, 8 s), so time must be ours.
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -258,7 +258,7 @@ describe('CR-796 / CR-808 openAgentApiRelayLink(api, place, openSocket, onLost):
       this.sent.push(JSON.parse(data) as Json)
     }
 
-    // WHY: a real socket answers close() with a close event; the link must not take that for a drop of the relay.
+    // Why: a real socket answers close() with a close event; the link must not take that for a drop of the relay.
     close(): void {
       this.closeCalls += 1
       this.emit('close')
@@ -271,9 +271,9 @@ describe('CR-796 / CR-808 openAgentApiRelayLink(api, place, openSocket, onLost):
     }
   }
 
-  // WHY: a retry socket that never opens and closes is a try that did not connect (design 5).
+  // Why: a retry socket that never opens and closes is a try that did not connect (design 5).
   const failAllTries = (sockets: FakeSocket[]): void => {
-    for (const delayMs of [1000, 2000, 4000, 8000]) {
+    for (const delayMs of [15_000, 15_000, 15_000, 15_000]) {
       vi.advanceTimersByTime(delayMs)
       sockets[sockets.length - 1]?.emit('close', { code: 1006 })
     }
@@ -282,14 +282,15 @@ describe('CR-796 / CR-808 openAgentApiRelayLink(api, place, openSocket, onLost):
   const openLink = (): { link: { close(): void } | null; socket: FakeSocket; sockets: FakeSocket[]; lost: number[] } => {
     const sockets: FakeSocket[] = []
     const lost: number[] = []
-    const open = openAgentApiRelayLink as unknown as (
+    const open = openRelayLinkThroughSession as unknown as (
       api: unknown,
       place: { hash: string; host: string },
       openSocket: (address: string) => unknown,
       onLost: () => void,
     ) => { close(): void } | null
+    // Why: the link reads the page's two versions off the Agent API when the socket opens (CR-882).
     const link = open(
-      {},
+      () => ({}),
       { hash: '#a-key', host: '127.0.0.1:54690' },
       () => {
         const made = new FakeSocket()
@@ -356,21 +357,21 @@ describe('CR-796 spec text: RS-90 and AG-12 (6)', () => {
   })
 
   it('AM-8 and AV-15: the member table gives importDocument the AV-15 outcome', () => {
-    const table = readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
+    const table = readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-agent-api-members.md'), 'utf8')
     const lineOf = (id: string): string => table.split(/\r?\n/).find((line) => line.startsWith(`| ${id} |`)) ?? ''
     expect(lineOf('AM-8')).toContain('AV-15')
-    expect(lineOf('AV-15')).toContain('AgentImportOutcome')
+    expect(lineOf('AV-15')).toContain('ImportOutcome')
   })
 })
 
-// see AG-12
+// Spec: AG-12
 describe('AG-12 (2) (6) -- the clauses slice 1 added, held verbatim', () => {
-  const requirements = readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
+  const requirements = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
   const clauses = [
-    'どの試みも繋がらなかったときだけ 表 T-233 の `RS-90` を告げること（MUST）',
-    '問いを出したら答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと（MUST）',
-    '人が答えた後の書き込みは人の書き込みとして刻印に残し（`FR-063`）、本表の `AG-6` の監視で呼んだ側へ届けること（MUST）',
-    '取次は、ページが答えない呼び出しに、AI のアプリの要求の時間切れより短い締め切り（`_assets/design-mcp-relay.md` の 5）で拒否を値で返すこと（MUST）',
+    'もしどの試みも繋がらなかった場合、`GRS` は、表 T-233 の `RS-90` を告げること。<br>繋ぎ直せたとき、`GRS` は、`RS-90` を告げないこと。',
+    '問いを出したとき、`GRS` は、答えを待たずに値（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「人に問うたとき」）で返すこと',
+    '人が答えたとき、`GRS` は、答えた後の書き込みを人の書き込みとして刻印に残すこと（`FR-063`）。<br>人が答えたとき、`GRS` は、答えた後の書き込みを、本表の `AG-6` の監視で呼んだ側へ届けること。',
+    'もしページが呼び出しに答えない場合、`GRS` は、取次で、AI のアプリの要求の時間切れより短い締め切り（`_assets/design-mcp-relay.md` の 5）で拒否を値で返すこと。',
   ]
   it.each(clauses)('the specification says: %s', (clause) => {
     expect(requirements).toContain(clause)

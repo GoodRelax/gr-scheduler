@@ -1,4 +1,4 @@
-// DomScreenSurface -- the frame every window of table T-335 shares: its title row, and the title band and edge grabs.
+// File: DomScreenSurface: the frame every window of table T-335 shares: its title row, the title band and edge grabs, its focus, and the readers the shell holds.
 // @unit      UF-191  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
@@ -9,7 +9,7 @@ import {
   type ScreenPart,
   type WindowShown,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { WindowName } from '../../adapter/screen-renderer/screen-renderer'
+import type { SearchFilterChange, WindowName } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   NOT_STORED_HELP_SIZES,
@@ -17,6 +17,7 @@ import {
   SCREEN_Z_ORDER,
   SCREEN_Z_ORDER_ATTRIBUTE,
   anchoredEntry,
+  boxStyle,
   entranceOuterHeightPx,
   made,
 } from './dom-screen-surface'
@@ -29,7 +30,6 @@ const TITLE_GAP_STYLE = 'flex:1;'
 
 type WindowGrab = NonNullable<ScreenPart['windowGrab']>
 
-// see WB-1, WB-3
 export interface PlacedWindow {
   readonly window: WindowName
   readonly shown: WindowShown
@@ -45,12 +45,23 @@ export interface PointAsked {
   readonly walked: ScreenPart | null
 }
 
+// Spec: WB-1, WB-2, WB-3
+// Why: WB-2 shrinks the title row to its content, so only the restore box's bottom-right corner is placed.
+/** @purity pure */
+export function placedWindowBoxStyle(placed: PlacedWindow): string {
+  if (placed.shown !== 'minimized') return boxStyle(placed.box)
+  const { range, place } = placed
+  const right = range.x + range.width - (place.x + place.width)
+  const bottom = range.y + range.height - (place.y + place.height)
+  return `left:auto;top:auto;right:${right}px;bottom:${bottom}px;width:max-content;height:auto;`
+}
+
 /** @purity pure */
 function titleRowStyle(): string {
   return `display:flex;align-items:center;flex:none;background:${PAINT.panel};height:${entranceOuterHeightPx()}px;`
 }
 
-// see WB-7, SV-1, SV-16, GR-24
+// Spec: WB-7, SV-1, SV-16, GR-24
 /** @purity non-pure */
 export function windowTitleRowElement(
   host: Document,
@@ -70,21 +81,21 @@ export function windowTitleRowElement(
   return row
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function zCarrierOf(node: Element): Element | null {
   let carrier: Element | null = node
   while (carrier !== null && carrier.getAttribute(SCREEN_Z_ORDER_ATTRIBUTE) === null) carrier = carrier.parentElement
   return carrier
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function zOrderAt(node: Element): number {
   return SCREEN_Z_ORDER.indexOf(zCarrierOf(node)?.getAttribute(SCREEN_Z_ORDER_ATTRIBUTE) ?? '')
 }
 
-// see T-337, UZ-6, WB-11
-// WHY: windows sharing one row of T-337 stand in tree order, so the later layer is the one in front.
-/** @purity semi-pure-b */
+// Spec: T-337, UZ-6, WB-11
+// Why: windows sharing one row of T-337 stand in tree order, so the later layer is the one in front.
+/** @purity semi-pure-mutable */
 function isInFrontOf(node: Element, window: Element): boolean {
   const front = zOrderAt(node)
   const own = zOrderAt(window)
@@ -95,7 +106,7 @@ function isInFrontOf(node: Element, window: Element): boolean {
   return (ownCarrier.compareDocumentPosition(carrier) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function isOnTitleBand(start: Element, window: Element): boolean {
   for (let node: Element | null = start; node !== null && node !== window; node = node.parentElement) {
     if (node.getAttribute(WINDOW_GRAB_ATTRIBUTE) !== null) return true
@@ -103,9 +114,9 @@ function isOnTitleBand(start: Element, window: Element): boolean {
   return false
 }
 
-// see IF-9, GR-24, GR-25, WB-8, WB-9
-// WHY: only a normal window has an edge (GR-25), and it answers before the title band (GR-24).
-/** @purity semi-pure-b */
+// Spec: IF-9, GR-24, GR-25, WB-8, WB-9, IMPS-1639
+// Why: only a normal window has an edge (GR-25), and it answers before the title band (GR-24).
+/** @purity semi-pure-mutable */
 function windowGrabAt(window: Element, placed: PlacedWindow, asked: PointAsked): WindowGrab | null {
   const { x, y, first } = asked
   if (placed.shown === 'maximized') return null
@@ -117,9 +128,9 @@ function windowGrabAt(window: Element, placed: PlacedWindow, asked: PointAsked):
   return null
 }
 
-// see IF-9, GR-24, GR-25, T-023d
-// WHY: an entrance, and anything drawn in front of the window, answers alone; GR-24 is where no entrance sits.
-/** @purity semi-pure-b */
+// Spec: IF-9, GR-24, GR-25, T-023d
+// Why: an entrance, and anything drawn in front of the window, answers alone; GR-24 is where no entrance sits.
+/** @purity semi-pure-mutable */
 export function windowPartAt(
   window: Element | null,
   placed: PlacedWindow | null,
@@ -139,4 +150,193 @@ export function windowPartAt(
 /** @purity pure */
 export function windowPartOf(part: string): ScreenPart {
   return { part, entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }
+}
+
+type FocusMark = readonly (readonly [string, string | null])[]
+
+// Why: the window itself holds the focus after an Esc has left its text field (IN-4, CR-874).
+const WINDOW_FOCUS_MARK: FocusMark = [['window', 'true']]
+
+const TEXT_ENTRY_TYPES: ReadonlySet<string> = new Set(['', 'text', 'search'])
+
+/** @purity semi-pure-mutable */
+function isInside(layer: Element, node: Element | null): boolean {
+  return node !== null && layer.contains(node)
+}
+
+/** @purity pure */
+function isSameFocusMark(one: FocusMark, other: FocusMark | null): boolean {
+  return other !== null && one.length === other.length && one.every(([name, value], at) => other[at]?.[0] === name && other[at]?.[1] === value)
+}
+
+// Spec: IN-4
+// Why: the window root takes the focus without a ring; it is no control, only the holder of the field (CR-874).
+/** @purity non-pure */
+function focusWindowRoot(layer: Element): void {
+  const root = layer.firstElementChild as HTMLElement | null
+  if (root === null || typeof root.focus !== 'function') return
+  root.tabIndex = -1
+  root.style.outline = 'none'
+  root.focus({ preventScroll: true })
+}
+
+// Spec: IN-4, IF-9
+/** @purity semi-pure-mutable */
+function textEntryIn(host: Document, layer: Element): HTMLInputElement | HTMLTextAreaElement | null {
+  const active = (host as Partial<Document>).activeElement ?? null
+  if (active === null || !isInside(layer, active) || typeof active.getAttribute !== 'function') return null
+  if (active.tagName === 'TEXTAREA') return active as HTMLTextAreaElement
+  if (active.tagName !== 'INPUT') return null
+  return TEXT_ENTRY_TYPES.has((active.getAttribute('type') ?? '').toLowerCase()) ? (active as HTMLInputElement) : null
+}
+
+/** @purity semi-pure-mutable */
+function focusMarkAmong(host: Document, layer: Element, marks: readonly string[]): FocusMark | null {
+  const active = (host as Partial<Document>).activeElement ?? null
+  if (active === null || !isInside(layer, active)) return null
+  if (active === layer.firstElementChild) return WINDOW_FOCUS_MARK
+  return marks.map((name) => [name, active.getAttribute(name)] as const)
+}
+
+/** @purity non-pure */
+function focusTwinAmong(layer: Element, mark: FocusMark, wordFieldAttribute: string): void {
+  if (mark === WINDOW_FOCUS_MARK) return focusWindowRoot(layer)
+  const controls = [...layer.querySelectorAll<HTMLElement>('input, button, select')]
+  const twin = controls.find((node) => mark.every(([name, value]) => node.getAttribute(name) === value))
+  const target = twin ?? layer.querySelector<HTMLElement>(`[${wordFieldAttribute}]`)
+  target?.focus({ preventScroll: true })
+}
+
+// Spec: IN-4, SV-14
+/** @purity pure */
+export function windowFocusOf(marks: readonly string[], wordFieldAttribute: string) {
+  /** @purity semi-pure-mutable */
+  const focusMarkIn = (host: Document, layer: Element): FocusMark | null => focusMarkAmong(host, layer, marks)
+  /** @purity non-pure */
+  const focusTwinIn = (layer: Element, mark: FocusMark): void => focusTwinAmong(layer, mark, wordFieldAttribute)
+  return {
+    // Why: a redraw drops the focused control; focus goes back inside, so IN-4 still reads the panel (JDG-633).
+    /** @purity non-pure */
+    drawnKeepingFocus(host: Document, layer: Element, drawIt: () => void): void {
+      const mark = (layer.firstElementChild ?? null) === null ? null : focusMarkIn(host, layer)
+      drawIt()
+      if (mark === null || isInside(layer, (host as Partial<Document>).activeElement ?? null)) return
+      focusTwinIn(layer, mark)
+    },
+
+    // Spec: IN-4, IF-9, SV-2, SV-7
+    // Trap: no focus listener (T-078); the shell asks on every input before the key lands, so the first ask after
+    // the focus came in reads the value the IN-4 field rung takes the field back to (CR-874).
+    /** @purity non-pure */
+    textEntryKeeper(host: Document, layer: HTMLElement) {
+      let held: { readonly mark: FocusMark; readonly value: string } | null = null
+      return {
+        /** @purity non-pure */
+        noteTextEntryFocus(): boolean {
+          const field = textEntryIn(host, layer)
+          const mark = field === null ? null : focusMarkIn(host, layer)
+          if (field === null || mark === null) held = null
+          else if (held === null || !isSameFocusMark(held.mark, mark)) held = { mark, value: field.value }
+          return field !== null
+        },
+        /** @purity non-pure */
+        takeBackTextEntry(): boolean {
+          const field = textEntryIn(host, layer)
+          if (field === null) return false
+          const before = held !== null && isSameFocusMark(held.mark, focusMarkIn(host, layer)) ? held.value : field.value
+          held = null
+          if (field.value !== before) {
+            field.value = before
+            // Why: the watchers hear the taken-back word as typed, so the table is built again for it (SV-5).
+            field.dispatchEvent(new Event('input', { bubbles: true }))
+          }
+          focusWindowRoot(layer)
+          return true
+        },
+      }
+    },
+  }
+}
+
+export type PaintRead = () => (() => void) | void
+
+const paintReadsOf = new WeakMap<object, PaintRead[]>()
+
+// Spec: IMPS-2055, IMPS-2061
+// Why: the next paint runs every read, then the writes they return; a host with none runs both at once.
+/** @purity non-pure */
+export function atNextPaint(read: PaintRead): void {
+  const raf = globalThis.requestAnimationFrame
+  if (typeof raf !== 'function') return void read()?.()
+  const asked = paintReadsOf.get(raf)
+  if (asked !== undefined) return void asked.push(read)
+  const reads = [read]
+  paintReadsOf.set(raf, reads)
+  raf(/** @purity non-pure */ () => {
+    paintReadsOf.delete(raf)
+    for (const write of reads.map((one) => one())) write?.()
+  })
+}
+
+type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
+
+export interface WindowReaders {
+  readonly readFocusedWindow: () => WindowName | null
+  readonly isFocusInPropertiesPanel: () => boolean
+  readonly takeFilterChanges: () => readonly SearchFilterChange[]
+  readonly takeReportInput: () => TableWindowTyped
+  readonly takeResourceListInput: () => TableWindowTyped
+  // Spec: IN-4, IF-9
+  // Why: asked on every input; it also notes a window field's value the first time the focus is found in it.
+  readonly noteTextEntryFocus: () => boolean
+  readonly takeBackTextEntry: () => boolean
+  readonly readPastedRelayAddress: () => string
+  readonly atNextPaint: (read: PaintRead) => void
+}
+
+interface TableWindowInput {
+  readonly takeWord: () => string | null
+  readonly takeFilterChanges: () => readonly SearchFilterChange[]
+  readonly noteTextEntryFocus: () => boolean
+  readonly takeBackTextEntry: () => boolean
+}
+
+/** @purity pure */
+export function windowReadersOf(
+  host: Document,
+  windows: Partial<Readonly<Record<WindowName, Element>>>,
+  propertiesPanel: Element,
+  painters: {
+    readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput
+    readonly fields: Pick<TableWindowInput, 'takeBackTextEntry'> & { readonly isTextEntryFocused: () => boolean; readonly readPastedRelayAddress: () => string }
+  },
+): WindowReaders {
+  /** @purity semi-pure-mutable */
+  const focused = (): Element | null => (host as Partial<Document>).activeElement ?? null
+  /** @purity semi-pure-mutable */
+  const readFocusedWindow = (): WindowName | null => {
+    const at = focused()
+    const held = Object.entries(windows).find(([, layer]) => at !== null && layer.contains(at))
+    return held === undefined ? null : (held[0] as WindowName)
+  }
+  /** @purity semi-pure-mutable */
+  const isFocusInPropertiesPanel = (): boolean => {
+    const at = focused()
+    return at !== null && propertiesPanel.contains(at)
+  }
+  /** @purity non-pure */
+  const takeReportInput = (): TableWindowTyped => ({ word: painters.report.takeWord(), changes: painters.report.takeFilterChanges() })
+  /** @purity non-pure */
+  const takeResourceListInput = (): TableWindowTyped => ({ word: painters.resourceList.takeWord(), changes: painters.resourceList.takeFilterChanges() })
+  const tableWindows = [painters.search, painters.report, painters.resourceList]
+  // Trap: every window notes, not only the first focused one; a window the focus has left forgets its value.
+  /** @purity non-pure */
+  const noteTextEntryFocus = (): boolean =>
+    tableWindows.map((one) => one.noteTextEntryFocus()).includes(true) || painters.fields.isTextEntryFocused()
+  /** @purity non-pure */
+  const takeBackTextEntry = (): boolean => tableWindows.some((one) => one.takeBackTextEntry()) || painters.fields.takeBackTextEntry()
+  return {
+    readFocusedWindow, isFocusInPropertiesPanel, takeFilterChanges: painters.search.takeFilterChanges, takeReportInput, takeResourceListInput,
+    noteTextEntryFocus, takeBackTextEntry, readPastedRelayAddress: painters.fields.readPastedRelayAddress, atNextPaint,
+  }
 }

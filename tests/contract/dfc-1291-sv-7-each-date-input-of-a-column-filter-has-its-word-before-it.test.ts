@@ -1,13 +1,13 @@
 // DFC-1291 spec-only cases: T-330 SV-7 -- the two date inputs of a column filter each carry the dictionary word ("from" / "until") as a label to their left.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
 import type { DisplayLanguage } from '../../src/adapter/screen-renderer/screen-renderer'
 import { searchPanelFromSession, searchPanelWithFilterOpened } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
 import {
@@ -21,15 +21,15 @@ import {
 import { FakeText, selfAndDescendants, stage, type FakeElement, type FakeNode } from '../fixtures/fake-browser'
 import { specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see SV-7
+// Spec: SV-7
 const SV_7_LABELS =
-  '2 つの日付の入力には、それぞれの左に、`FR-038` の辞書が持つ語「いつから」「いつまで」を札として置くこと（MUST）'
+  '`GRS` は、2 つの日付の入力の左に 1 つずつ、`FR-038` の辞書が持つ語「いつから」「いつまで」をラベルとして置くこと。'
 
 type Words = Record<DisplayLanguage, string>
 const WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as { readonly searchPanel: readonly { readonly part: string; readonly text: Words }[] }
 
 const wordOf = (part: string, language: DisplayLanguage): string => {
@@ -38,15 +38,15 @@ const wordOf = (part: string, language: DisplayLanguage): string => {
   return found.text[language]
 }
 
-// WHY: the task table's date columns and the comment box table's, as table T-331 lists them.
+// Why: the task table's date columns and the comment box table's, as table T-331 lists them.
 const DATE_COLUMNS = specTable('T-331')
-  .rows.filter((row) => (row.by['フィルタ'] ?? '').includes('いつから'))
+  .rows.filter((row) => (row.by['フィルター'] ?? '').includes('いつから'))
   .map((row) => [row.id, row.by['表'] === 'コメントボックス' ? 'commentBoxes' : 'tasks'] as const)
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: unknown }
-const SCHEDULE = TEMPLATE.schedule as Schedule
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: unknown }
+const SCHEDULE = TEMPLATE.scheduleData as Schedule
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
 const step = (session: ScreenSession, type: string): ScreenSession =>
@@ -59,9 +59,9 @@ function sessionIn(language: DisplayLanguage): ScreenSession {
 
 function drawnFilter(column: string, table: 'tasks' | 'commentBoxes', language: DisplayLanguage): FakeElement {
   const session = sessionIn(language)
-  const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table }, { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }, column)
+  const panel = searchPanelWithFilterOpened(session, { ...emptySearchPanelSession, table }, { ...NO_ROW_CHECKED }, column)
   if (panel === null) throw new Error(`premise: IC-122 on ${column} opens its filter`)
-  const view = searchPanelFromSession(session, panel, { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }, SCHEDULE, CANVAS)
+  const view = searchPanelFromSession(session, panel, { ...NO_ROW_CHECKED }, SCHEDULE, CANVAS)
   if (view === null) throw new Error('premise: the shown panel has a view')
   const built = stage()
   const box = searchPanelBoxOf(view, { width: 0.5, height: 0.5 })
@@ -75,7 +75,7 @@ function drawnFilter(column: string, table: 'tasks' | 'commentBoxes', language: 
 
 type Piece = { readonly kind: 'text'; readonly text: string } | { readonly kind: 'date'; readonly bound: string }
 
-// WHY: the left of an input is what comes before it in reading order, so the filter is flattened in document order.
+// Why: the left of an input is what comes before it in reading order, so the filter is flattened in document order.
 function piecesOf(node: FakeNode, into: Piece[] = []): Piece[] {
   if (node instanceof FakeText) {
     if (node.data.trim() !== '') into.push({ kind: 'text', text: node.data.trim() })

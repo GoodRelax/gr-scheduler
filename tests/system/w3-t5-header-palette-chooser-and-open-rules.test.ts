@@ -1,36 +1,36 @@
 // W3 spec-only tester 5: HF-10, FR-096, FR-053, FR-095, OP-10 and table T-109 measured on the running application.
 
-// WHY: positions, widths and what is printed are decided by layout in a real browser; every expected value is read from docs/spec.
+// Why: positions, widths and what is printed are decided by layout in a real browser; every expected value is read from docs/spec.
 
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { bare, bareAll, specTable, unbroken } from '../contract/spec-table'
 import { answerConfirmation, icon, press, settle } from '../use-case/uc-harness'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const GLOSSARY = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 
-// see HF-10
+// Spec: HF-10
 const HF_10_COUNT_PLACE =
-  '⭐ `HF-12` の折りたたみ込んだタスクグループの数は、並びのいちばん左の操作子（すべて折りたたむ）のすぐ左に置き、数の右端をその操作子の外形の左端に接すること（MUST）'
-// see FR-096
-const FR_096_ONE_COLUMN = '⭐ 選択面は、形式を上の順で上から下へ 1 段に 1 つずつ並べること（MUST）'
-const FR_096_SAME_SIZE = '⭐ 形式のボタンは、幅も高さもすべて揃えること（MUST）'
+  '`GRS` は、`HF-12` の折りたたみ込んだタスクグループの数を、頭の並びのいちばん左のボタン（すべて折りたたむ）のすぐ左に置き、数の右端をボタンの外形の左端に接すること。'
+// Spec: FR-096
+const FR_096_ONE_COLUMN = '`GRS` は、エクスポートの選択面に、形式を 表 T-664 の `IMPS-1039` の順で、上から下へ 1 段に 1 つずつ並べること。'
+const FR_096_SAME_SIZE = '`GRS` は、形式のボタンの幅と高さをすべて揃えること。'
 const FR_096_WIDTH_FROM_THE_ROW =
-  '⭐ 選択面の幅は、縦に並べた形式と見出しの段が決めること（MUST） —— 閲覧環境の窓の幅の割合で抑えてはならない（MUST NOT）'
-// see FR-053
+  '`GRS` は、選択面の幅を、縦に並べた形式と見出しの段から決めること。'
+// Spec: FR-053, IMPS-1838
 const FR_053_RECORDING_ON_THE_BAND =
-  '⭐ ただし操作と描画を記録しているあいだ（表 T-206 の `S-206`）は、記録の入口（表 T-109 の `IC-76`）も押下状態のまま帯の `IC-53` の左に載せること（MUST）'
-// see FR-095
+  'パレットを最小化し、操作と描画を記録している間（表 T-206 の `S-206`）、`GRS` は、記録の入口（表 T-109 の `IC-76`）も、押下状態のままグリップの `IC-53` の左に載せること。'
+// Spec: FR-095
 const FR_095_BOTH_TIERS_BACK =
-  '⭐ 新しく始めた後は、`FR-101` のファイルの状態を 2 段ともまだ書いていない側へ戻すこと（MUST）'
-// see OP-10
+  '新しく始めた後、`GRS` は、`FR-101` のファイルの状態を 2 段ともまだ書いていない側へ戻すこと'
+// Spec: OP-10
 const OP_10_EITHER_NULL =
-  '⭐ 表示位置は `scrollDate`（`S-77`）と `scrollTaskGroupId`（`S-78`）の組であり、どちらか一方でも `null` なら、表示位置が `null` であるとすること（MUST）'
-// see T-109
+  '⭐ 表示位置は `leftEdgeDay`（`S-77`）と `topEdgeTaskGroupId`（`S-78`）の組である。`type` が `\'fixed\'` のとき、`GRS` は、表示位置に `leftEdgeDay` と `topEdgeTaskGroupId` の両方を持たせること。`type` が `\'automatic\'` のとき、`GRS` は、表示位置に `leftEdgeDay` も `topEdgeTaskGroupId` も持たせないこと'
+// Spec: T-109
 const T_109_BLOCKS =
   '同じ面で同じ `群` の行を 1 つの塊に寄せ、塊どうしは塊の最初の行が本表に現れる順に、塊の中は本表の行の順に並べること（MUST）'
 const T_109_GROUP_NOT_PRINTED = '⛔ 本表の `群` の欄は、この塊を決めるためだけに在る。画面に刷ってはならない（MUST NOT）'
@@ -38,17 +38,17 @@ const T_109_GROUP_NOT_PRINTED = '⛔ 本表の `群` の欄は、この塊を決
 const VIEWPORT = { width: 1920, height: 1080 }
 test.use({ viewport: VIEWPORT, locale: 'ja-JP' })
 
-// WHY: half a pixel either way is subpixel layout, not a different place.
+// Why: half a pixel either way is subpixel layout, not a different place.
 const SUBPIXEL = 0.5
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   fileStatus: { state: string; text: { ja: string; en: string } }[]
 }
 const NEVER_SAVED_JA = WORDS.fileStatus.find((one) => one.state === 'neverSaved')?.text.ja ?? ''
 
-const TEMPLATE_TEXT = readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
+const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 
-// see S-75, S-77, S-78
+// Spec: S-75, S-77, S-78
 const settingKey = (id: string): string => {
   const row = specTable('T-203').rows.find((one) => one.id === id)
   const key = bare(row?.by['キー'] ?? '')
@@ -58,8 +58,9 @@ const settingKey = (id: string): string => {
 const ZOOM_X = settingKey('S-75')
 const SCROLL_DATE = settingKey('S-77')
 const SCROLL_GROUP = settingKey('S-78')
+const leafOf = (key: string): string => key.slice(key.lastIndexOf('.') + 1)
 
-// WHY: a headless browser has no file picker; this stands in for the host and hands over the next file (window.__w3Next).
+// Why: a headless browser has no file picker; this stands in for the host and hands over the next file (window.__w3Next).
 const HOST_STUB = `(() => {
   window.__w3Next = null
   const handleOf = (name, text) => ({
@@ -99,12 +100,20 @@ async function openByDrop(page: Page, name: string, text: string): Promise<void>
       const transfer = new DataTransfer()
       transfer.items.add(new File([text], name))
       const target = document.querySelector('[data-role="Schedule Canvas"]') as Element
+      ;(window as unknown as { __grsDropChanged: boolean }).__grsDropChanged = false
+      new MutationObserver((_records, observer) => {
+        ;(window as unknown as { __grsDropChanged: boolean }).__grsDropChanged = true
+        observer.disconnect()
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true })
       for (const type of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer }))
     },
     { name, text },
   )
-  // WHY: a dropped GRS JSON opens as a replace without U-56 (OP-19).
-  await page.waitForTimeout(200)
+  // Why: a dropped GRS JSON opens as a replace without U-56 (OP-19), so the wait is for the page to change;
+  // what did not change is left to the case's own assertion.
+  await page
+    .waitForFunction(() => (window as unknown as { __grsDropChanged: boolean }).__grsDropChanged, undefined, { timeout: 2_000 })
+    .catch(() => undefined)
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
@@ -118,7 +127,7 @@ interface Rect {
   readonly height: number
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function rectOf(page: Page, selector: string): Promise<Rect | null> {
   return page.evaluate((selector) => {
     const element = document.querySelector(selector)
@@ -135,7 +144,7 @@ function documentWith(edit: (root: Record<string, any>) => void): string {
   return JSON.stringify(root)
 }
 
-// see T-109
+// Spec: T-109
 interface IconRow {
   readonly id: string
   readonly surfaces: readonly string[]
@@ -158,7 +167,7 @@ function expectedOrderOn(surface: string): readonly string[] {
   return blocks.flatMap((group) => rows.filter((row) => row.group === group).map((row) => row.id))
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function drawnOrderOn(page: Page, role: string): Promise<readonly string[]> {
   return page.evaluate((role) => {
     const root = document.querySelector(`[data-role="${role}"]`)
@@ -195,18 +204,19 @@ test(`HF-10: "${HF_10_COUNT_PLACE}"`, async ({ page }) => {
   expect(count?.left ?? 0, 'the number stands to the left, outside the row of controls').toBeLessThan(control?.left ?? 0)
 })
 
+// Spec: IMPS-1040, IMPS-1041
 test(`FR-096: "${FR_096_ONE_COLUMN}" / "${FR_096_SAME_SIZE}" / "${FR_096_WIDTH_FROM_THE_ROW}"`, async ({ page }) => {
   await launch(page)
   const measure = async (): Promise<{ chooser: Rect; buttons: Rect[] }> => {
     await press(page, 'IC-2')
-    const chooser = await rectOf(page, '[data-role="Export Chooser"]')
+    const chooser = await rectOf(page, '[data-role="Save As Dialog"]')
     const buttons = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-role="Export Chooser"] [data-format]')].map((element) => {
+      [...document.querySelectorAll('[data-role="Save As Dialog"] [data-format]')].map((element) => {
         const r = element.getBoundingClientRect()
         return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }
       }),
     )
-    if (chooser === null) throw new Error('the Export Chooser did not open')
+    if (chooser === null) throw new Error('the Save As Dialog did not open')
     await page.keyboard.press('Escape')
     await settle(page)
     return { chooser, buttons }
@@ -222,7 +232,7 @@ test(`FR-096: "${FR_096_ONE_COLUMN}" / "${FR_096_SAME_SIZE}" / "${FR_096_WIDTH_F
     if (above !== undefined) expect(button.top, `${FR_096_ONE_COLUMN} -- format ${index} stands below format ${index - 1}`).toBeGreaterThanOrEqual(above.bottom - SUBPIXEL)
   }
 
-  // WHY: a window 1.5 times the chooser; a width held to half the window or less would wrap or shrink the buttons here.
+  // Why: a window 1.5 times the chooser; a width held to half the window or less would wrap or shrink the buttons here.
   await page.setViewportSize({ width: Math.floor(wide.chooser.width * 1.5), height: VIEWPORT.height })
   await settle(page)
   const narrow = await measure()
@@ -283,8 +293,8 @@ test(`FR-095: "${FR_095_BOTH_TIERS_BACK}"`, async ({ page }) => {
 
 test(`OP-10: "${OP_10_EITHER_NULL}"`, async ({ page }) => {
   await launch(page)
-  const firstRow = (JSON.parse(TEMPLATE_TEXT) as { schedule: { taskGroups: { id: string }[] } }).schedule.taskGroups[0]?.id ?? ''
-  // WHY: OP-10 rules the picture drawn at open; the fit entrance (IC-10, FR-055) draws the picture it would choose.
+  const firstRow = (JSON.parse(TEMPLATE_TEXT) as { scheduleData: { taskGroups: { id: string }[] } }).scheduleData.taskGroups[0]?.id ?? ''
+  // Why: OP-10 rules the picture drawn at open; the fit entrance (IC-10, FR-055) draws the picture it would choose.
   const pictureOf = async (): Promise<Readonly<Record<string, readonly number[]>>> =>
     page.evaluate(() => {
       const boxes: Record<string, number[]> = {}
@@ -299,16 +309,19 @@ test(`OP-10: "${OP_10_EITHER_NULL}"`, async ({ page }) => {
     if (shared.length < 5) return [`only ${shared.length} figures drawn in both pictures`]
     return shared.filter((key) => JSON.stringify(a[key]) !== JSON.stringify(b[key]))
   }
-  // WHY: a zoom no fit would choose, so a kept place is told apart from a fitted one.
-  const ODD_ZOOM = 0.37
+  // Why: a zoom no fit would choose, so a kept place is told apart from a fitted one.
+  const ODD_ZOOM = 0.37 * 3.75
   const openedPicture = async (date: string | null, group: string | null) => {
     await openByDrop(
       page,
       'w3-t5-view.json',
       documentWith((root) => {
         root['documentSettings'][ZOOM_X] = ODD_ZOOM
-        root['documentSettings'][SCROLL_DATE] = date
-        root['documentSettings'][SCROLL_GROUP] = group
+        // Why: beta holds no half place; one null half is written as automatic, as the alpha-to-beta converter writes it (MAPPING scrollDate).
+        root['documentSettings']['scrollPosition'] =
+          date !== null && group !== null
+            ? { type: 'fixed', [leafOf(SCROLL_DATE)]: date, leftEdgeDayOffsetPercent: 0, [leafOf(SCROLL_GROUP)]: group, topEdgeTaskGroupOffsetPercent: 0 }
+            : { type: 'automatic' }
       }),
     )
     const atOpen = await pictureOf()

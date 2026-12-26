@@ -6,9 +6,12 @@ import type { Document } from '../../src/entity/document-model/document/document
 import type { DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { REQUIREMENTS, taskOf } from './cr-541-stage'
 import {
+  A0,
   F,
   NOT_DUE,
   NOT_DUE_PARENT,
+  R0,
+  R1,
   ROOT_CAUSE,
   S,
   SUSPENDED_CHILD,
@@ -24,17 +27,19 @@ import {
   vcFindingsOf,
 } from './cr-826-stage'
 
+// Spec: DG-1, DG-2
 describe('CR-826 -- the sentences these cases are driven by', () => {
   it.each([
-    '⛔ 予定の開始（`start`）の日が基準日より後で、まだ着手していない（`actualStart` が無い）`Task` に、`DG-1`（`?`）と `DG-2`（炎）を描いてはならない（MUST NOT） —— そのタスクは、残る状態のうち優先順の最も高いもの（`DG-3`、無ければ 表 T-021 の記号）で描く。',
-    'マイルストーンも同じく予定の日（`start`）で比べる。',
-    '日の比べ方は 表 T-312 の `VO-1` と同じとする（`FR-054`）。',
-    '着手済みの `Task` は、開始が基準日より後でも今のまま描く。',
-    '⛔ 外すのは日程表の印だけとし、診断の結果を変えてはならない（MUST NOT）',
-    '⭐ `VO-1`・`VO-2` の「基準日より前」は日で比べること（MUST、`FR-054`） —— 予定が基準日の当日に落ちる行は、まだ記載漏れと読まない（利用者の判断）。',
-    '⭐ 本表の条件は診断の結果であり、日程表に描くかは `FR-133` の STATEMENT が決める',
-    '⚠️ 日程表に描く印ではない —— 予定の開始が基準日より後で未着手の `Task` も、本行は 表 T-315 の行を持つ',
-    '⚠️ 紫を日程表に描くかは `FR-133` が決める —— 予定の開始が基準日より後で未着手の `Task` は、本表の範囲に数えるが、日程表に紫を描かない。',
+    '`GRS` は、予定の開始（`start`）の日が基準日より後で、まだ着手していない（`actualStart` が無い）`Task` に、`DG-1`（`?`）と `DG-2`（炎）を描かないこと。',
+    '`GRS` は、`IMPS-615` の `Task` を、残る状態のうち優先順の最も高いもの（`DG-3`、`DG-3` が無いときは 表 T-021 の記号）で描くこと。',
+    '`GRS` は、`IMPS-615` のマイルストーンも、予定の日（`start`）で比べること。',
+    '`GRS` は、`IMPS-615` の日の比べ方を 表 T-312 の `VO-1` と同じとすること（`FR-054`）。',
+    '`GRS` は、着手済みの `Task` を、開始が基準日より後でも今のまま描くこと。',
+    '`GRS` は、`IMPS-615` で `Task Group Lanes` の印だけを外すこと。`GRS` は、`IMPS-615` で診断の結果を変えないこと。',
+    '`GRS` は、表 T-312 の `VO-1`・`VO-2` の「基準日より前」を日で比べること（`FR-054`）。',
+    '⭐ 表 T-315 の条件は診断の結果であり、`Task Group Lanes` に描くかは `FR-133` の `IMPS-615` が決める',
+    '⚠️ `Task Group Lanes` に描く印ではない —— 予定の開始が基準日より後で未着手の `Task` も、本行は 表 T-315 の行を持つ',
+    '⚠️ 紫を `Task Group Lanes` に描くかは `FR-133` が決める —— 予定の開始が基準日より後で未着手の `Task` は、表 T-316 の範囲に数えるが、`Task Group Lanes` に紫を描かない（表 T-425 の `IMPS-615`）。',
   ])('the requirements still say: %s', (sentence) => {
     expect(REQUIREMENTS).toContain(sentence)
   })
@@ -50,12 +55,12 @@ const MILESTONE_DAY: ReadonlyMap<number, string> = new Map([
   [MILESTONE_SAME, F(5, 21)],
 ])
 
-// WHY: one milestone per document (MP-1 and MP-3 read every task group of the same depth); the long task starts first,
+// Why: one milestone per document (MP-1 and MP-3 read every task group of the same depth); the long task starts first,
 // so the milestone does not head its row, and finishes 06-30, so it is no predecessor: DW-3.
 const dw3Document = (milestone: number): Document =>
   documentOf([
     {
-      id: 'r0',
+      id: R0,
       parentId: null,
       tasks: [
         taskOf(LONG, { name: 'Long', start: S(5, 3), finish: F(6, 30) }),
@@ -64,6 +69,7 @@ const dw3Document = (milestone: number): Document =>
     },
   ])
 
+// Spec: FR-133, DW-3, DG-1, DX-8
 describe('CR-826 FR-133 / DW-3 -- a milestone with no predecessor', () => {
   it('the premise: each milestone is a DW-3 wall and DG-1 in DX-8', () => {
     for (const uid of [MILESTONE_LATE, MILESTONE_EARLY, MILESTONE_SAME]) {
@@ -97,22 +103,23 @@ const CHILD = 301
 const LATE = 310
 const ABSORBER = 311
 
-// WHY: CHILD is enclosed by PARENT one task group above (IP-1), runs past its plan with no successor (DG-2, PARENT DG-3);
+// Why: CHILD is enclosed by PARENT one task group above (IP-1), runs past its plan with no successor (DG-2, PARENT DG-3);
 // LATE is late (PM-4) but ABSORBER, starting 06-28, takes the delay, so no push: DG-4.
 const dueDocument = (): Document =>
   documentOf([
-    { id: 'r0', parentId: null, tasks: [taskOf(PARENT, { name: 'Parent', start: S(5, 3), finish: F(6, 30) })] },
-    { id: 'r1', parentId: 'r0', tasks: [taskOf(CHILD, { name: 'Child', start: S(5, 3), finish: F(5, 14) })] },
+    { id: R0, parentId: null, tasks: [taskOf(PARENT, { name: 'Parent', start: S(5, 3), finish: F(6, 30) })] },
+    { id: R1, parentId: R0, tasks: [taskOf(CHILD, { name: 'Child', start: S(5, 3), finish: F(5, 14) })] },
     {
-      id: 'a0',
+      id: A0,
       parentId: null,
       tasks: [
         taskOf(LATE, { name: 'Late', start: S(5, 3), finish: F(5, 7) }),
-        taskOf(ABSORBER, { name: 'Absorber', start: S(6, 28), finish: F(6, 30), dependencies: [after(LATE)] }),
+        taskOf(ABSORBER, { name: 'Absorber', start: S(6, 28), finish: F(6, 30), predecessorLinks: [after(LATE)] }),
       ],
     },
   ])
 
+// Spec: T-315, DG-2, DG-3, DG-4, DX-8, DW-1, DW-3
 describe('CR-826 T-315 -- DG-2, DG-3 on due tasks are kept; DG-4 is never a drawn diagnosis row', () => {
   it('the premise: DX-8 has DG-2 for the child, DG-3 for the parent and DG-4 for the late task', () => {
     const report = diagnose(dueDocument())
@@ -150,6 +157,7 @@ describe('CR-826 T-315 -- DG-2, DG-3 on due tasks are kept; DG-4 is never a draw
   })
 })
 
+// Spec: FR-133, DG-1, DG-3, DG-2, DX-8
 describe('CR-826 FR-133 -- a not-due DG-1 parent of a bottleneck is drawn with DG-3', () => {
   it('the premise without the cause: the child is DG-2 and the not-due parent is DG-3', () => {
     const report = diagnose(parentDocument(false))

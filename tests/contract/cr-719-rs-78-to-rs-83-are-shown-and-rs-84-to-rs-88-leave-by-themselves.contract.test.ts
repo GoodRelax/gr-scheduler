@@ -11,11 +11,12 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { REQUIREMENTS, rowOf } from './cr-719-stage'
 
-const FR_076_THE_COLUMN_HOLDS_IT = '理由ごとに画面へどう出すかは、表 T-233 の「表示の仕方」の欄が持つ（MUST）'
-const FR_076_NOT_DECIDED_AGAIN = '要求の本文に「告げる」と書かれていても、出すかどうかを本文で決め直してはならない（MUST NOT）'
-const NT_2_ONLY_TIMED_ROWS = '時間で消すのは、表 T-233 の表示の仕方が「時間で消す」の理由の通知だけとする（MUST）'
+const FR_076_THE_COLUMN_HOLDS_IT = '`GRS` は、理由ごとに画面へどう出すかを、表 T-233 の「表示の仕方」の欄に従わせること。'
+// Spec: IMPS-1132
+const FR_076_NOT_DECIDED_AGAIN = '⚠️ 要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さない。'
+const NT_2_ONLY_TIMED_ROWS = '`GRS` は、時間で消す通知を、表 T-233 の表示の仕方が「時間で消す」の理由の通知だけとすること'
 const NT_2_GONE_AFTER_S_542 =
-  'その通知は、立ってから `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経ったら、人の操作を待たずに消すこと（MUST）'
+  'その通知が立ってから `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経ったとき、`GRS` は、人の操作を待たずにその通知を消すこと'
 
 const SHOWN = ['RS-78', 'RS-79', 'RS-80', 'RS-81', 'RS-82', 'RS-83'] as const
 const TIMED = ['RS-84', 'RS-85', 'RS-86', 'RS-87', 'RS-88'] as const
@@ -45,13 +46,13 @@ describe(`NOTICE_DISPLAY_OF_REASON -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
 
 /** @purity pure */
 function standing(session: ScreenSession): readonly string[] {
-  const shown = session.notices.noticeDisplayState
+  const shown = session.notices.currentNoticeDisplayState
   return shown.kind === 'shown' ? shown.standing.map((one) => one.reason) : []
 }
 
 /** @purity pure */
 function raisedThenElapsed(reason: string): { readonly raised: readonly string[]; readonly later: readonly string[] } {
-  const raised: SessionEvent = { type: 'noticeRaised', reason, affectedCount: null }
+  const raised: SessionEvent = { type: 'noticeRaised', reason, affectedCount: null, callerName: null }
   const elapsed = { type: 'noticeTimeElapsed', reason } as unknown as SessionEvent
   const first = advanceScreenSession(emptyScreenSession, raised).state
   return { raised: standing(first), later: standing(advanceScreenSession(first, elapsed).state) }

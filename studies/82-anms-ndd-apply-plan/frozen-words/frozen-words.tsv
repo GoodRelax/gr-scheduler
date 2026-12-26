@@ -1,0 +1,76 @@
+file	json_path	former	current	ruling	count	rev
+docs/spec/_source/grs-document.schema.json	/description	Delay Diagnostics	Delay Diagnosis	JDG-3512	2	b79521454
+docs/spec/_source/grs-document.schema.json	/description	date (a date-time value)	date-time	JDG-3495	1	b79521454
+docs/spec/_source/grs-document.schema.json	/properties/documentSettings/properties/delayDiagnosisSettings/properties/parentTaskProgressToleranceWorkingDays/description	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	b79521454
+docs/spec/_source/grs-document.schema.json	/properties/documentSettings/properties/tableWindows/description	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	b79521454
+docs/spec/_source/grs-document.schema.json	/properties/scheduleData/properties/taskGroups/description	chart	(not used)	JDG-3357	1	b79521454
+docs/spec/_source/grs-document.schema.json	/properties/scheduleData/properties/baselineTasks/description	date (a date-time value)	date-time	JDG-3495	1	b79521454
+docs/spec/_source/grs-document.schema.json	/properties/scheduleData/properties/commentBoxes/description	Comment Boxes	Comment Box	JDG-3375	1	b79521454
+docs/spec/_source/grs-document.schema.json	/$defs/Project/properties/uid/description	Comment Boxes	Comment Box	JDG-3375	1	b79521454
+docs/spec/_source/grs-document.schema.json	/$defs/Project/properties/statusDate/description	Delay Diagnostics	Delay Diagnosis	JDG-3512	2	b79521454
+docs/spec/_source/grs-document.schema.json	/$defs/Task/description	date (a date-time value)	date-time	JDG-3495	2	b79521454
+docs/spec/_source/grs-document.schema.json	/$defs/Task/properties/resumeValid/description	date (a date-time value)	date-time	JDG-3495	2	b79521454
+docs/spec/_source/grs-document.schema.json	/$defs/ColumnFilter/properties/hiddenValues/description	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	b79521454
+docs/spec/_source/grs-commands.schema.json	/$defs/editProject/properties/set/properties/statusDate/description	Delay Diagnostics	Delay Diagnosis	JDG-3512	2	b79521454
+docs/spec/_source/grs-commands.schema.json	/$defs/setTaskProgressStatus/description	date (a date-time value)	date-time	JDG-3495	1	b79521454
+docs/spec/_source/grs-commands.schema.json	/$defs/editDocumentSettings/properties/set/properties/delayDiagnosisSettings/properties/parentTaskProgressToleranceWorkingDays/description	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	b79521454
+docs/spec/_source/erd.json	/entities/0/description/en/10	date (a date-time value)	date-time	JDG-3495	1	b79521454
+docs/spec/_source/erd.json	/entities/0/description/en/11	Delay Diagnostics	Delay Diagnosis	JDG-3512	2	b79521454
+docs/spec/_source/erd.json	/entities/1/columns/15/schemaNote/en	chart	(not used)	JDG-3357	1	b79521454
+docs/spec/_source/erd.json	/entities/1/columns/16/meaning/ja	写し	コピー	JDG-3369	1	b79521454
+docs/spec/_source/erd.json	/entities/1/columns/16/schemaNote/en	date (a date-time value)	date-time	JDG-3495	1	b79521454
+docs/spec/_source/erd.json	/entities/1/columns/18/schemaNote/en	Comment Boxes	Comment Box	JDG-3375	1	b79521454
+docs/spec/_source/erd.json	/entities/2/columns/0/schemaNote/en	Comment Boxes	Comment Box	JDG-3375	1	b79521454
+docs/spec/_source/erd.json	/entities/2/columns/18/schemaNote/en	Delay Diagnostics	Delay Diagnosis	JDG-3512	2	b79521454
+docs/spec/_source/erd.json	/entities/7/description/en	date (a date-time value)	date-time	JDG-3495	2	b79521454
+docs/spec/_source/erd.json	/entities/7/columns/6/schemaNote/en	date (a date-time value)	date-time	JDG-3495	2	b79521454
+docs/spec/_source/erd.json	/entities/9/columns/3/meaning/ja	写し	コピー	JDG-3369	1	b79521454
+docs/spec/_source/settings.json	/blocks/2/lines/1/ja	写し	コピー	JDG-3369	1	b79521454
+docs/spec/_source/settings.json	/blocks/3/rows/27/schemaNote/en	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	b79521454
+docs/spec/_source/settings.json	/blocks/5/rows/15/schemaNote/en	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	b79521454
+docs/spec/_source/settings.json	/blocks/8/fields/2/schemaNote/en	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	b79521454
+docs/spec/_source/settings.json	/blocks/8/fields/8/note/ja	日程表	(not used)	JDG-3357	1	b79521454
+docs/spec/_source/settings.json	/blocks/8/fields/12/note/ja	日程表	(not used)	JDG-3357	2	b79521454
+docs/spec/_source/settings.json	/blocks/16/rows/212/note/ja	写し	コピー	JDG-3369	1	b79521454
+docs/spec/_source/agent-api-members.json	/mcpInstructions/text/en/4	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/mcpInstructions/text/en/4	Search Panel	Search Window	JDG-3356	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/mcpInstructions/text/en/5	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/3/arguments/2/meaning/ja	日程データ	スケジュールデータ	JDG-3358	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/6/arguments/1/meaning/ja	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/6/arguments/1/meaning/en	Search Panel	Search Window	JDG-3356	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/6/carries/ja/2	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/6/carries/ja/3	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/6/carries/ja/8	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/6/carries/en/0	Search Panel	Search Window	JDG-3356	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/arguments/0/meaning/ja	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/arguments/0/meaning/en	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/arguments/1/meaning/ja	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/arguments/2/meaning/ja	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/carries/ja/1	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/carries/ja/5	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/carries/en/0	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/carries/en/2	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/7/carries/en/4	Search Panel	Search Window	JDG-3356	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/8/carries/ja/0	日程表	(not used)	JDG-3357	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/13/carries/en/0	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/21/carries/ja/0	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/21/carries/en/0	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/23/carries/en/0	Search Panel	Search Window	JDG-3356	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/23/carries/en/2	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/23/carries/en/2	Search Panel	Search Window	JDG-3356	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/24/carries/ja/0	進捗マーカー	進捗マーク	JDG-3372	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/24/carries/en/0	Delay Diagnostics	Delay Diagnosis	JDG-3512	2	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/25/arguments/0/meaning/en	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/25/carries/ja/1	進捗マーカー	進捗マーク	JDG-3372	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/members/rows/25/carries/en/0	Delay Diagnostics	Delay Diagnosis	JDG-3512	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/values/rows/1/variants/0/fields/2/meaning/ja	日程データ	スケジュールデータ	JDG-3358	2	a889d81ab
+docs/spec/_source/agent-api-members.json	/values/rows/5/variants/0/fields/2/meaning/ja	日程データ	スケジュールデータ	JDG-3358	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/values/rows/7/fields/0/meaning/ja	日程表	(not used)	JDG-3357	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/values/rows/11/fields/2/meaning/ja	日程データ	スケジュールデータ	JDG-3358	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/values/rows/12/variants/0/fields/2/meaning/ja	日程データ	スケジュールデータ	JDG-3358	1	a889d81ab
+docs/spec/_source/agent-api-members.json	/values/rows/14/fields/3/meaning/ja	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/document-commands.json	/shapes/9/fields/1/meaning/ja	フィルタ	フィルター	JDG-3375	1	a889d81ab
+docs/spec/_source/document-commands.json	/rows/6/carries/ja/0	日程データ	スケジュールデータ	JDG-3358	1	a889d81ab
+docs/spec/_source/document-commands.json	/rows/30/values/1/meaning/ja	写し	コピー	JDG-3369	1	a889d81ab
+docs/spec/_source/document-commands.json	/rows/30/values/2/meaning/ja	写し	コピー	JDG-3369	1	a889d81ab
+docs/spec/_source/document-commands.json	/rows/86/carries/ja/0	フィルタ	フィルター	JDG-3375	1	a889d81ab

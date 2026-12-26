@@ -6,18 +6,22 @@ import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { REQUIREMENTS, keyOf, openStage, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const SK_24_DOES = '検索パネルを出し、入力欄に焦点を置く（`FR-151`）'
+const SK_24_DOES = '検索ウィンドウを出し、入力欄に焦点を置く（`FR-151`）'
 const MK_10_CTRL_F =
-  '⚠️ `Ctrl+F` は 表 T-036 の `SK-24` に割り当てたので、止める側である —— `GRS` の画面ではブラウザのページ内検索は使えず、代わりに検索パネル（`FR-151`）が日程の中を探す。'
-const SV_2_FOCUS = 'パネルを開いたとき、焦点をここへ置くこと（MUST）。'
-const SV_2_AGAIN = '`SK-24` か `IC-117` を押したとき、パネルが出ていれば、パネルを前に出し（`FR-036` の 表 T-335 の `WB-11`）、焦点をここへ戻し、打ってある語をすべて選ぶこと（MUST）'
+  '`GRS` は、表 T-036 の `SK-24` に割り当てた `Ctrl+F` のブラウザーの既定動作も止めること。'
+const SV_2_FOCUS = '検索ウィンドウを開いたとき、`GRS` は、焦点を入力欄へ置くこと。'
+const SV_2_AGAIN = '検索ウィンドウが出ている間、 `SK-24` か `IC-117` を押したとき、`GRS` は、検索ウィンドウを前に出すこと（`FR-036` の 表 T-335 の `WB-11`）。検索ウィンドウが出ている間、 `SK-24` か `IC-117` を押したとき、`GRS` は、焦点を入力欄へ戻すこと。検索ウィンドウが出ている間、 `SK-24` か `IC-117` を押したとき、`GRS` は、入力欄に打ってある語をすべて選ぶこと'
 const SV_14_ESC =
-  '`IC-52`、または `Esc`（表 T-028 の `IN-4` の「開いているウィンドウ」の段 —— 焦点がパネルの外にあっても段に立ち、最小化しているあいだは立たない）。'
+  '`IC-52` を押したとき、`GRS` は、検索ウィンドウを閉じること。`Esc` が 表 T-028 の `IN-4` の「開いているウィンドウ」の段で検索ウィンドウに当たり、列のフィルターが開いていないとき、`GRS` は、検索ウィンドウを閉じること。焦点が検索ウィンドウの外にある間も、`GRS` は、検索ウィンドウを `IN-4` の「開いているウィンドウ」の段に立てること。検索ウィンドウを最小化している間、`GRS` は、検索ウィンドウを `IN-4` の「開いているウィンドウ」の段に立てないこと。'
 const IN_4_RUNG =
-  '消費する階層は 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ'
+  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ'
 const IN_5A_FIELD =
-  '⭐ 検索パネルの入力欄（`FR-151` の 表 T-330 の `SV-2`・`SV-7`）はこの状態に数えず、キーの行き先で判じる —— 焦点がこれらの欄にある間、本行のキー（単文字キー・`Delete` / `Backspace`・下の `SK-4` / `SK-5` / `SK-2`）は欄への打鍵としてブラウザへ渡し、既定動作を止めず、ショートカットとしても扱わない。'
+  '`GRS` は、検索ウィンドウの入力欄（`FR-151` の 表 T-330 の `SV-2`・`SV-7`）への打鍵を、この状態に数えず、キーの行き先で判じること。焦点がこれらの欄にある間、`GRS` は、本行のキー（単文字キー・`Delete` / `Backspace`・下の `SK-4` / `SK-5` / `SK-2`）を、既定動作を止めずに、欄への打鍵としてブラウザーへ渡すこと。焦点がこれらの欄にある間、`GRS` は、本行のキーをショートカットとして扱わないこと。'
+const IN_4_FOCUS_RUNG = '焦点が文字入力を受ける欄の中にある間、`GRS` は、本段を立てること'
+const IN_4_LEAVE =
+  '`Esc` でその場の編集を取り消したとき、`GRS` は、外した焦点を、その欄を持つ入れ物（プロパティパネル・面・ウィンドウ）に置くこと'
 const EP_23_NOT_DRAWN = '探して飛ぶためのウィンドウであり、日程ではない。'
+// Spec: EP-17, EP-18, EP-19, EP-20, EP-21
 const EP_23_NO_ROOM = '⚠️ **場所は空けない** —— `EP-15` に同じ'
 
 const T_103 = specTable('T-103')
@@ -44,13 +48,13 @@ async function stage(): Promise<Stage> {
   return openStage(browser)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function isPanelShown(page: Page): Promise<boolean> {
   return (await page.$(SEARCH_PANEL)) !== null
 }
 
-// WHY: SV-2's field is the one text entry inside the panel that holds focus after SK-24.
-/** @purity semi-pure-b */
+// Why: SV-2's field is the one text entry inside the panel that holds focus after SK-24.
+/** @purity semi-pure-mutable */
 async function focusedField(page: Page): Promise<{ readonly inPanel: boolean; readonly value: string; readonly selected: string }> {
   return page.evaluate((panel: string) => {
     const active = document.activeElement as HTMLInputElement | null
@@ -64,13 +68,22 @@ async function focusedField(page: Page): Promise<{ readonly inPanel: boolean; re
   }, SEARCH_PANEL)
 }
 
-/** @purity semi-pure-b */
+// Why: IN-4 stands the field rung on whether the focus is in a text entry, wherever that entry is.
+/** @purity semi-pure-mutable */
+async function isTextEntryFocused(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const active = document.activeElement
+    return active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement
+  })
+}
+
+/** @purity semi-pure-mutable */
 async function exportedSvg(page: Page): Promise<string> {
   return page.evaluate(async () => {
     const api = (window as unknown as { grSchedulerAgentApi?: { exportSvg(): unknown } }).grSchedulerAgentApi
     if (api === undefined) throw new Error('FR-065: the Agent API is not installed')
-    const answer = (await api.exportSvg()) as { ok: boolean; value?: unknown }
-    if (!answer.ok) throw new Error('AM-13 refused')
+    const answer = (await api.exportSvg()) as { isAccepted: boolean; value?: unknown }
+    if (!answer.isAccepted) throw new Error('AM-13 refused')
     return String(answer.value)
   })
 }
@@ -84,9 +97,11 @@ test.describe('CR-571 -- the clauses these cases are driven by', () => {
     expect(cellOf('T-330', 'SV-2', '定め')).toContain(SV_2_AGAIN)
     expect(cellOf('T-330', 'SV-14', '定め')).toContain(SV_14_ESC)
     expect(REQUIREMENTS).toContain(IN_4_RUNG)
+    expect(REQUIREMENTS).toContain(IN_4_FOCUS_RUNG)
+    expect(REQUIREMENTS).toContain(IN_4_LEAVE)
     expect(REQUIREMENTS).toContain(IN_5A_FIELD)
     const ep23 = unbroken(rowOf(specTable('T-076'), 'EP-23').cells.join(' '))
-    expect(ep23).toContain('`Search Panel`（`U-64`）')
+    expect(ep23).toContain('`Search Window`（`U-64`）')
     expect(ep23).toContain('描かない')
     expect(ep23).toContain(EP_23_NOT_DRAWN)
     expect(ep23).toContain(EP_23_NO_ROOM)
@@ -121,7 +136,7 @@ test.describe(`SK-24 -- ${SK_24_DOES}`, () => {
     }
   })
 
-  // WHY: Ctrl+F is none of the keys IN-5a hands to the field, so it stays SK-24 while typing.
+  // Why: Ctrl+F is none of the keys IN-5a hands to the field, so it stays SK-24 while typing.
   test(`pressed again with the panel out, returns the focus and selects the word -- ${SV_2_AGAIN}`, async () => {
     const one = await stage()
     try {
@@ -160,12 +175,36 @@ test.describe(`IN-5a -- ${IN_5A_FIELD}`, () => {
 })
 
 test.describe(`IN-4 / SV-14 -- ${SV_14_ESC}`, () => {
-  test('Esc with the focus in the panel closes the panel', async () => {
+  test('Esc with the focus out of the field closes the panel', async () => {
     const one = await stage()
     try {
       await one.page.keyboard.press(SK_24_KEY)
       await settle(one.page)
       expect(await isPanelShown(one.page)).toBe(true)
+      await one.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+      await settle(one.page)
+      expect(await isTextEntryFocused(one.page), 'premise: the focus is out of the field').toBe(false)
+      await one.page.keyboard.press('Escape')
+      await settle(one.page)
+      expect(await isPanelShown(one.page)).toBe(false)
+    } finally {
+      await one.close()
+    }
+  })
+})
+
+test.describe(`IN-4 -- ${IN_4_FOCUS_RUNG} ${IN_4_LEAVE}`, () => {
+  test('Esc with the focus in the field leaves the field and keeps the panel; the next Esc closes it', async () => {
+    const one = await stage()
+    try {
+      await one.page.keyboard.press(SK_24_KEY)
+      await settle(one.page)
+      expect((await focusedField(one.page)).inPanel, 'premise: SV-2 put the focus in the field').toBe(true)
+      await one.page.keyboard.press('Escape')
+      await settle(one.page)
+      expect(await isPanelShown(one.page)).toBe(true)
+      expect(await isTextEntryFocused(one.page)).toBe(false)
+      expect(await one.page.evaluate((panel: string) => document.querySelector(panel)?.contains(document.activeElement) === true, SEARCH_PANEL)).toBe(true)
       await one.page.keyboard.press('Escape')
       await settle(one.page)
       expect(await isPanelShown(one.page)).toBe(false)

@@ -6,7 +6,10 @@
 
 READS   docs/spec/_source/agent-api-members.json (table T-107, the 27 members
         with their arguments and return values, and table T-400, the value
-        types they hand over -- CR-765, JDG-2160).
+        types they hand over -- CR-765, JDG-2160), and
+        docs/spec/_source/agent-api-revisions.json (the revision ledger of
+        AG-1, one element per Agent API version -- CR-905, JDG-4691, JDG-4705),
+        validated by its manuscript schema.
 WRITES  one region per unit, the one that opens
         `// <generated -- do not edit by hand>` followed by the line naming
         agent-api-members.json, up to its `// </generated>`:
@@ -20,7 +23,13 @@ WRITES  one region per unit, the one that opens
               any);
           src/framework/mcp-relay-server/mcp-relay-server.ts
               the member whose MCP tool takes a key only the relay reads, and
-              that key (AG-12 (5)).
+              that key (AG-12 (5)), and the two lower bounds GRS Relay holds
+              (minimumPageAgentApiVersion, recommendedPageAgentApiVersion,
+              AG-12 (7));
+          src/framework/single-html-shell/agent-api-relay-link.ts
+              the two lower bounds the page hands GRS Relay in its first
+              message (minimumRelayAgentApiVersion,
+              recommendedRelayAgentApiVersion, AG-12 (7)).
 
 ⭐ WHY. The argument names used to be four hand copies in src/ and in none of
 the specification (DFC-2641). The MCP tools' input shapes, the fourth copy,
@@ -47,10 +56,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 REL_SOURCE = 'docs/spec/_source/agent-api-members.json'
+REL_REVISIONS = 'docs/spec/_source/agent-api-revisions.json'
+REL_REVISIONS_SCHEMA = 'docs/development-rules/manuscript-schemas/agent-api-revisions.schema.json'
 REL_SELF = 'tools/generate_agent_api.py'
 REL_MEMBERS = 'src/adapter/agent-api-endpoint/agent-api-members.ts'
 REL_RELAYED = 'src/adapter/agent-api-endpoint/relayed-call.ts'
 REL_RELAY_SERVER = 'src/framework/mcp-relay-server/mcp-relay-server.ts'
+REL_RELAY_LINK = 'src/framework/single-html-shell/agent-api-relay-link.ts'
 
 OPEN = '// <generated -- do not edit by hand>'
 CLOSE = '// </generated>'
@@ -92,11 +104,84 @@ def stop(message):
 
 
 def load():
-    """The manuscript, as JSON.
+    """The manuscript, as JSON, with the revision ledger's four lower bounds under 'lowerBounds'.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
-    return json.load(io.open(path_of(REL_SOURCE), encoding='utf-8'))
+    doc = json.load(io.open(path_of(REL_SOURCE), encoding='utf-8'))
+    revisions = json.load(io.open(path_of(REL_REVISIONS), encoding='utf-8'))
+    schema = json.load(io.open(path_of(REL_REVISIONS_SCHEMA), encoding='utf-8'))
+    try:
+        import jsonschema
+    except ImportError:
+        stop('jsonschema is needed to validate %s (pip install jsonschema)' % REL_REVISIONS)
+    problems = sorted(jsonschema.Draft202012Validator(schema).iter_errors(revisions), key=str)
+    if problems:
+        stop('%s does not match %s: %s' % (REL_REVISIONS, REL_REVISIONS_SCHEMA, problems[0].message))
+    doc['lowerBounds'] = lower_bounds(revisions['revisions'], doc['version'])
+    return doc
+
+
+# The Agent API version restarted at 1.0.0 (JDG-4698); a bound no row raises is 1.0.0 (CR-905 12.3).
+FIRST_AGENT_API_VERSION = '1.0.0'
+
+
+def semver_of(text):
+    """'1.10.0' -> (1, 10, 0); the manuscript schema has checked the form (IMPS-1012).
+
+    @purity pure
+    """
+    return tuple(int(part) for part in text.split('.'))
+
+
+def newest_version_with(rows, key, actions):
+    """The newest agentApiVersion whose `key` is one of `actions`, or None.
+
+    @purity pure
+    """
+    found = [row['agentApiVersion'] for row in rows if row.get(key) in actions]
+    return found[-1] if found else None
+
+
+def lower_bounds(rows, own_version):
+    """The four lower bounds of AG-12 (7), from the ledger rows up to the own version (CR-905 12.3).
+
+    Stops when the first row is not 1.0.0, when the rows are not in ascending order, when the last row is not the
+    own version, when a row that raises the major does not refuse in both
+    directions, or when a bound is newer than the own version -- GRS Relay would
+    then refuse the page it serves itself.
+
+    @purity non-pure
+    """
+    if rows[0]['agentApiVersion'] != FIRST_AGENT_API_VERSION:
+        stop('%s: the first row must be %s, the bound when no row refuses or recommends'
+             % (REL_REVISIONS, FIRST_AGENT_API_VERSION))
+    versions = [semver_of(row['agentApiVersion']) for row in rows]
+    if any(later <= earlier for earlier, later in zip(versions, versions[1:])):
+        stop('%s: the agentApiVersion of the rows must rise strictly, oldest first' % REL_REVISIONS)
+    if rows[-1]['agentApiVersion'] != own_version:
+        stop('%s: the last row is %s, but agent-api-members.json holds the version %s'
+             % (REL_REVISIONS, rows[-1]['agentApiVersion'], own_version))
+    for earlier, later, row in zip(versions, versions[1:], rows[1:]):
+        if later[0] > earlier[0] and (row.get('whenRelayIsOlder') != 'refuse' or row.get('whenPageIsOlder') != 'refuse'):
+            stop('%s: the row %s raises the major, which breaks the calls, so it refuses in both directions'
+                 % (REL_REVISIONS, row['agentApiVersion']))
+    held = [row for row in rows if semver_of(row['agentApiVersion']) <= semver_of(own_version)]
+    first = FIRST_AGENT_API_VERSION
+    minimum_relay = newest_version_with(held, 'whenRelayIsOlder', ('refuse',)) or first
+    minimum_page = newest_version_with(held, 'whenPageIsOlder', ('refuse',)) or first
+    bounds = {
+        'minimumRelayAgentApiVersion': minimum_relay,
+        'recommendedRelayAgentApiVersion':
+            newest_version_with(held, 'whenRelayIsOlder', ('refuse', 'recommendUpdate')) or minimum_relay,
+        'minimumPageAgentApiVersion': minimum_page,
+        'recommendedPageAgentApiVersion':
+            newest_version_with(held, 'whenPageIsOlder', ('refuse', 'recommendUpdate')) or minimum_page,
+    }
+    for name, bound in bounds.items():
+        if semver_of(bound) > semver_of(own_version):
+            stop('%s: %s %s is newer than the own version %s' % (REL_REVISIONS, name, bound, own_version))
+    return bounds
 
 
 def string_literals(type_text):
@@ -182,15 +267,23 @@ def mcp_input_schema(member):
 
 def field_lines(one, indent):
     """@purity pure"""
-    if one.get('kind') == 'method':
+    if one.get('memberType') == 'method':
         return ['%s/** @purity %s */' % (indent, one['purity']),
                 '%s%s(): %s' % (indent, one['name'], one['type'])]
-    return ['%sreadonly %s: %s' % (indent, one['name'], one['type'])]
+    return ['%sreadonly %s: %s' % (indent, field_name(one), one['type'])]
+
+
+def field_name(one):
+    """A field's name, with `?` when it may be absent (CR-851: absent, never null).
+
+    @purity pure
+    """
+    return one['name'] + ('?' if one.get('optional') else '')
 
 
 def inline_object(fields):
     """@purity pure"""
-    return '{ %s }' % '; '.join('readonly %s: %s' % (one['name'], one['type'])
+    return '{ %s }' % '; '.join('readonly %s: %s' % (field_name(one), one['type'])
                                 for one in fields)
 
 
@@ -201,7 +294,7 @@ def value_declaration(row):
     """
     params = row.get('typeParameters')
     name = row['name'] + ('<%s>' % ', '.join(params) if params else '')
-    out = ['// see %s' % row['id']]
+    out = ['// Spec: %s' % row['id']]
     if row['shape'] == 'interface':
         base = (' extends %s' % row['extends']) if 'extends' in row else ''
         out.append('export interface %s%s {' % (name, base))
@@ -222,7 +315,7 @@ def value_declaration(row):
                 out.append(shown)
                 continue
             out.append('  | {')
-            out += ['      readonly %s: %s' % (field['name'], field['type'])
+            out += ['      readonly %s: %s' % (field_name(field), field['type'])
                     for field in one['fields']]
             out.append('    }')
     return out
@@ -239,8 +332,8 @@ def held_fields(rows):
         "'%s'" % one['name'] for one in row['fields'])) for row in rows]
     return [
         '',
-        '// see %s' % ', '.join(row['id'] for row in rows),
-        '// WHY: declared by their own components; their field names are held against table T-400 here.',
+        '// Spec: %s' % ', '.join(row['id'] for row in rows),
+        '// Why: declared by their own components; their field names are held against table T-400 here.',
         'type SameFieldNames<TValue, TNames extends PropertyKey> = [keyof TValue] extends [TNames]',
         '  ? ([TNames] extends [keyof TValue] ? true : false)',
         '  : false',
@@ -253,7 +346,7 @@ def held_fields(rows):
 
 def member_signature(member):
     """@purity pure"""
-    if member['kind'] == 'property':
+    if member['memberType'] == 'property':
         return ['  readonly %s: %s' % (member['name'], member['returns'])]
     args = ', '.join('%s: %s' % (one['name'], one['type']) for one in member['arguments'])
     return ['  /** @purity %s */' % member['purity'],
@@ -271,7 +364,7 @@ def page_members(doc):
 
 def agent_api_interface(doc):
     """@purity pure"""
-    out = ['// see %s' % doc['members']['table']['id'], 'export interface AgentApi {']
+    out = ['// Spec: %s' % doc['members']['table']['id'], 'export interface AgentApi {']
     group = None
     for member in page_members(doc):
         if group is not None and member['group']['ja'] != group:
@@ -294,7 +387,7 @@ def members_region(doc):
         out += value_declaration(row) + ['']
     out += agent_api_interface(doc)
     out += held_fields(elsewhere)
-    out += ['', '// see AM-1, AG-1', "const AGENT_API_VERSION = '%s'" % doc['version']]
+    out += ['', '// Spec: AM-1, AG-1', "const AGENT_API_VERSION = '%s'" % doc['version']]
     return ('tables %s and %s' % (doc['members']['table']['id'], doc['values']['table']['id']),
             out)
 
@@ -304,10 +397,10 @@ def relayed_region(doc):
 
     @purity pure
     """
-    out = ['// see %s, AG-12' % doc['members']['table']['id'], 'export interface RelayedParams {']
+    out = ['// Spec: %s, AG-12' % doc['members']['table']['id'], 'export interface RelayedParams {']
     for member in page_members(doc):
         if 'mcpOnlyKeys' in member:
-            out.append('  // WHY: the relay reads %s itself; the page %s.'
+            out.append('  // Why: the relay reads %s itself; the page %s.'
                        % (', '.join(one['name'] for one in member['mcpOnlyKeys']),
                           'only subscribes' if member['arguments'] else 'takes no argument'))
             out.append('  %s: {}' % member['name'])
@@ -315,7 +408,7 @@ def relayed_region(doc):
         params = '; '.join('%s: %s' % (one['name'], one['type']) for one in member['arguments'])
         out.append('  %s: %s' % (member['name'], '{ %s }' % params if params else '{}'))
     out.append('}')
-    out += ['', '// WHY: only members with arguments, in their argument order.', 'const MEMBER_PARAMETERS = {']
+    out += ['', '// Why: only members with arguments, in their argument order.', 'const MEMBER_PARAMETERS = {']
     for member in page_members(doc):
         if member['arguments'] and 'mcpOnlyKeys' not in member:
             out.append('  %s: [%s],' % (member['name'], ', '.join(
@@ -325,12 +418,24 @@ def relayed_region(doc):
     return ('table %s' % doc['members']['table']['id'], out)
 
 
-def relay_server_region(doc):
-    """The region of mcp-relay-server.ts: the one member that waits (AG-12 (5))
-    and the export members that save (AG-12 (9)), with the extension each writes.
+def constant_name(member_name):
+    """readPageUrl -> READ_PAGE_URL.
 
     @purity pure
     """
+    return re.sub(r'(?<!^)(?=[A-Z])', '_', member_name).upper()
+
+
+def relay_server_region(doc):
+    """The region of mcp-relay-server.ts: the members the relay answers itself (AG-12 (4)),
+    the one member that waits (AG-12 (5)) and the export members that save (AG-12 (9)),
+    with the extension each writes.
+
+    @purity pure
+    """
+    answered = [member for member in doc['members']['rows'] if member.get('answeredBy') == 'relay']
+    if not answered:
+        stop('the relay answers at least one member itself (AG-12 (4)); the manuscript marks none answeredBy relay')
     keyed = [member for member in doc['members']['rows'] if 'mcpOnlyKeys' in member]
     waiting = [member for member in keyed if len(member['mcpOnlyKeys']) == 1]
     saving = [member for member in keyed if len(member['mcpOnlyKeys']) != 1]
@@ -349,22 +454,46 @@ def relay_server_region(doc):
         extensions.append((one['name'], found[0]))
     member = waiting[0]
     saving_ids = ', '.join(one['id'] for one in saving)
-    return ('table %s, the MCP-only keys of %s and %s'
-            % (doc['members']['table']['id'], member['id'], saving_ids), [
-        '// see %s, AG-12' % member['id'],
+    answered_ids = ', '.join(one['id'] for one in answered)
+    return ('table %s, the members %s the relay answers, the MCP-only keys of %s and %s'
+            % (doc['members']['table']['id'], answered_ids, member['id'], saving_ids), [
+        '// Spec: %s, AG-12' % answered_ids,
+        "// Why: the relay answers the members named below from what it carries, so the members work before a page is connected (AG-12 (4)).",
+    ] + ["const %s = '%s'" % (constant_name(one['name']), one['name']) for one in answered] + [
+        '// Spec: %s, AG-12' % member['id'],
         "const WATCH_CHANGES = '%s'" % member['name'],
         "const WAIT_MS_KEY = '%s'" % member['mcpOnlyKeys'][0]['name'],
-        '// see %s, AG-12' % saving_ids,
+        '// Spec: %s, AG-12' % saving_ids,
         "const FILE_NAME_KEY = '%s'" % save_keys[0][0],
         "const OVERWRITE_KEY = '%s'" % save_keys[0][1],
         'const SAVED_EXTENSION_OF: Readonly<Record<string, string>> = {',
-    ] + ["  %s: '%s'," % one for one in extensions] + ['}'])
+    ] + ["  %s: '%s'," % one for one in extensions] + ['}'] + [
+        '// Spec: AM-1, AG-1, AG-12',
+        "// Why: the relay compares its own version with the page's lower bounds, and the page's version with the two below (AG-12 (7)).",
+        "const AGENT_API_VERSION = '%s'" % doc['version'],
+        "const MINIMUM_PAGE_AGENT_API_VERSION = '%s'" % doc['lowerBounds']['minimumPageAgentApiVersion'],
+        "const RECOMMENDED_PAGE_AGENT_API_VERSION = '%s'" % doc['lowerBounds']['recommendedPageAgentApiVersion'],
+    ])
+
+
+def relay_link_region(doc):
+    """The region of agent-api-relay-link.ts: the two lower bounds the page hands GRS Relay (AG-12 (7)).
+
+    @purity pure
+    """
+    bounds = doc['lowerBounds']
+    return ('the revision ledger %s, the lower bounds of AG-12 (7) the page holds' % REL_REVISIONS.split('/')[-1], [
+        '// Spec: AG-1, AG-12',
+        "const MINIMUM_RELAY_AGENT_API_VERSION = '%s'" % bounds['minimumRelayAgentApiVersion'],
+        "const RECOMMENDED_RELAY_AGENT_API_VERSION = '%s'" % bounds['recommendedRelayAgentApiVersion'],
+    ])
 
 
 UNITS = [
     (REL_MEMBERS, members_region),
     (REL_RELAYED, relayed_region),
     (REL_RELAY_SERVER, relay_server_region),
+    (REL_RELAY_LINK, relay_link_region),
 ]
 
 

@@ -1,4 +1,4 @@
-// Builds the Search Panel description for one frame: title row, word field and the shown table.
+// File: ScreenRenderer: Builds the Search Window description for one frame: title row, word field and the shown table.
 // @unit      UF-180  (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -9,7 +9,7 @@ import {
   searchRowsOf,
   type CalendarDay,
   type CommentBoxSearchRow,
-  type Schedule,
+  type ScheduleData,
   type SearchRows,
   type Task,
   type TaskSearchRow,
@@ -34,6 +34,7 @@ import {
   columnValuesOf,
   filteredSearchRows,
   isDateSearchColumn,
+  searchSortIn,
   percentText,
   searchBodyTextOf,
   searchTaskStateOf,
@@ -67,6 +68,7 @@ import {
   windowTitleEntriesOf,
   wordOf,
   scheduleFilterReadinessOf,
+  shownRowKeysOf,
   type ScheduleFilterReadiness,
   type EntryRefusal,
   type MarkGlyph,
@@ -79,7 +81,7 @@ import {
 export { windowTitleEntriesOf }
 export type { EntryRefusal, SearchColumnView, SearchFilterChange, SearchFilterMenuView, SearchFilterValueView } from './table-window'
 
-const SEARCH_PANEL = 'Search Panel'
+const SEARCH_PANEL = 'Search Window'
 
 const TASKS_TABLE_ENTRY: IconId = 'IC-118'
 const COMMENT_BOXES_TABLE_ENTRY: IconId = 'IC-119'
@@ -87,7 +89,7 @@ const TEXT_SIZE_ENTRY: IconId = 'IC-127'
 
 type SearchTable = SearchPanelSession['table']
 
-type SearchColumn = (typeof displayWords.searchColumns)[number]['rowId']
+type SearchColumn = (typeof displayWords.searchColumns)[number]['specTableRowId']
 
 type PlanActualState = TaskSearchRow['planActualState']
 
@@ -97,7 +99,6 @@ const VISIBILITY_COLUMN: SearchColumn = 'SQ-10'
 
 const TASK_TYPE_COLUMN: SearchColumn = 'SQ-14'
 
-// see SV-18
 const MEASURED_COLUMNS: ReadonlySet<SearchColumn> = new Set(['SQ-5', 'SQ-11', 'SQ-14', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-9'])
 
 const NOTHING_FOUND: SearchRows = { taskRows: [], commentBoxRows: [] }
@@ -107,14 +108,12 @@ const TABLE_COLUMNS: { readonly [T in SearchTable]: readonly SearchColumn[] } = 
   commentBoxes: COMMENT_BOX_SEARCH_COLUMNS,
 }
 
-// see SJ-1, SV-6
-// WHY: the jump column is also the last fixed one: SV-6 fixes each table up to the cell SJ-1 jumps from.
+// Why: the jump column is also the last fixed one: SV-6 fixes each table up to the cell SJ-1 jumps from.
 const JUMP_COLUMN: { readonly [T in SearchTable]: SearchColumn } = {
   tasks: 'SQ-1',
   commentBoxes: 'SQ-7',
 }
 
-// see SQ-5, T-021, T-315
 const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
   notStarted: 'PM-1a',
   inProgress: 'PM-1',
@@ -127,11 +126,9 @@ const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
   'DG-3': 'DG-3',
 }
 
-// see SQ-5, T-315
 const MARKER_WORD_ROWS: { readonly [S in SearchTaskState]?: string } = { 'DG-1': 'DG-1', 'DG-2': 'DG-2', 'DG-3': 'DG-3', 'PM-4': 'DG-4' }
 
-// see T-019a
-// TRAP: the PS rows top down, which is the order of their words; a state out of that order shows another's words.
+// Trap: the PS rows top down, which is the order of their words; a state out of that order shows another's words.
 const STATES_IN_TABLE_ORDER: readonly PlanActualState[] = [
   'notStarted',
   'finished',
@@ -142,7 +139,7 @@ const STATES_IN_TABLE_ORDER: readonly PlanActualState[] = [
 
 const SEARCH_TASK_STATES = Object.keys(STATE_GLYPHS) as readonly SearchTaskState[]
 
-const COLUMN_WORDS = new Map(displayWords.searchColumns.map((entry) => [entry.rowId, entry]))
+const COLUMN_WORDS = new Map(displayWords.searchColumns.map((entry) => [entry.specTableRowId, entry]))
 const STATE_WORDS = new Map<SearchTaskState | undefined, (typeof displayWords.planActualStates)[number]>(
   displayWords.planActualStates.map((entry, at) => [STATES_IN_TABLE_ORDER[at], entry]),
 )
@@ -152,7 +149,6 @@ const PANEL_HEADING = displayWords.surfaces.find((entry) => entry.name === SEARC
 
 export type SearchPanelShown = WindowShown
 
-// see SJ-1, SQ-5, DT-1
 export interface SearchRowView {
   readonly cells: readonly string[]
   readonly glyph: MarkGlyph | null
@@ -181,7 +177,6 @@ export interface SearchPanelView {
   readonly columns: readonly SearchColumnView[]
   readonly filterMenu: SearchFilterMenuView | null
   readonly rows: readonly SearchRowView[]
-  // see SJ-1, SQ-5
   readonly jumpAt?: number
   readonly glyphAt?: number | null
   readonly showAt?: number | null
@@ -189,16 +184,16 @@ export interface SearchPanelView {
   readonly entryRefusals?: readonly EntryRefusal[]
 }
 
-// see SQ-5, T-019a, T-315
+// Spec: SQ-5, T-019a, T-315
 /** @purity pure */
 function stateWordOf(state: SearchTaskState, language: DisplayLanguage): string {
   const markerRow = MARKER_WORD_ROWS[state]
-  if (markerRow !== undefined) return wordOf(displayWords.delayReportStatuses.find((entry) => entry.rowId === markerRow)?.text, language)
+  if (markerRow !== undefined) return wordOf(displayWords.delayReportStatuses.find((entry) => entry.specTableRowId === markerRow)?.text, language)
   return wordOf(STATE_WORDS.get(state)?.text, language)
 }
 
-// see TL-8, SQ-5
-// WHY: the task tooltip's progress line names the state in the Status column's words, so the two never differ on one task.
+// Spec: TL-8, SQ-5, IMPS-622
+// Why: the task tooltip's progress line names the state in the Status column's words, so the two never differ on one task.
 /** @purity pure */
 export function taskStateWordOf(
   task: Task,
@@ -210,19 +205,19 @@ export function taskStateWordOf(
   return stateWordOf(searchTaskStateOf({ progressMarker, planActualState: planActualState(task) }), language)
 }
 
-// see SQ-14, DT-9, FM-9
+// Spec: SQ-14, DT-9, FM-9
 /** @purity pure */
 export function taskTypeWordOf(taskType: string, language: DisplayLanguage): string {
   return wordOf(TASK_TYPE_WORDS.get(taskType), language)
 }
 
-// see SV-18, SQ-14, DT-9
+// Spec: SV-18, SQ-14, DT-9
 /** @purity pure */
 export function taskTypeWordsIn(language: DisplayLanguage): readonly string[] {
   return TASK_TYPES_ASCENDING.map((taskType) => taskTypeWordOf(taskType, language))
 }
 
-// see T-331, TX-4
+// Spec: T-331, TX-4, IMPS-1870, IMPS-1872
 /** @purity pure */
 function taskCells(row: TaskSearchRow, language: DisplayLanguage, times: ShownDateTimes): readonly string[] {
   const name = row.name === '' ? wordOf(PANEL_WORDS.get('noName')?.text, language) : row.name
@@ -242,13 +237,13 @@ function taskCells(row: TaskSearchRow, language: DisplayLanguage, times: ShownDa
   return TASK_SEARCH_COLUMNS.map((column) => cells[column] ?? BLANK_SEARCH_VALUE)
 }
 
-// see SQ-7, SQ-8, SQ-9, SV-17
+// Spec: SQ-7, SQ-8, SQ-9, SV-17
 /** @purity pure */
 function commentBoxCells(row: CommentBoxSearchRow): readonly string[] {
   return [searchBodyTextOf(row.text), row.taskGroupName, dateText(row.anchorDate)]
 }
 
-// see SV-4, SV-7, SV-8, SJ-1
+// Spec: SV-4, SV-7, SV-8, SJ-1, IMPS-1871
 /** @purity pure */
 function rowsOf(found: SearchRows, panel: SearchPanelSession, view: TableView, language: DisplayLanguage,
                 times: ShownDateTimes): readonly SearchRowView[] {
@@ -268,13 +263,13 @@ function rowsOf(found: SearchRows, panel: SearchPanelSession, view: TableView, l
   }))
 }
 
-// see SQ-10, TV-2, S-561
+// Spec: SQ-10, TV-2, S-635, T-372
 /** @purity pure */
 function shownTasksOf(view: TableView): ReadonlySet<number> {
-  return new Set(view.visibility.shownTaskUids)
+  return new Set(shownRowKeysOf('searchWindow', view))
 }
 
-// see SV-7, SQ-5, T-331
+// Spec: SV-7, SQ-5, T-331
 /** @purity pure */
 function valueLabelOf(column: SearchColumn, value: string, language: DisplayLanguage): string {
   if (value === BLANK_SEARCH_VALUE) return wordOf(PANEL_WORDS.get('blank')?.text, language)
@@ -284,7 +279,7 @@ function valueLabelOf(column: SearchColumn, value: string, language: DisplayLang
   return stateWordOf(value as SearchTaskState, language)
 }
 
-// see SV-18, SQ-5
+// Spec: SV-18, SQ-5
 /** @purity pure */
 function widthSamplesIn(all: SearchRows, panel: SearchPanelSession, language: DisplayLanguage,
                         times: ShownDateTimes): (column: SearchColumn) => readonly string[] | null {
@@ -292,7 +287,7 @@ function widthSamplesIn(all: SearchRows, panel: SearchPanelSession, language: Di
     ? all.taskRows.map((row) => taskCells(row, language, times))
     : all.commentBoxRows.map(commentBoxCells)
   const columns = TABLE_COLUMNS[panel.table]
-  return (column) => {
+  return /** @purity semi-pure-immutable */ (column) => {
     if (!MEASURED_COLUMNS.has(column)) return null
     if (column === STATUS_COLUMN) return SEARCH_TASK_STATES.map((state) => stateWordOf(state, language))
     if (column === TASK_TYPE_COLUMN) return taskTypeWordsIn(language)
@@ -301,7 +296,7 @@ function widthSamplesIn(all: SearchRows, panel: SearchPanelSession, language: Di
   }
 }
 
-// see SV-6, SV-7, SV-18, T-331
+// Spec: SV-6, SV-7, SV-18, T-331, IMPS-1858
 /** @purity pure */
 function searchTableOf(
   session: ScreenSession,
@@ -319,7 +314,7 @@ function searchTableOf(
     fixedCount: columns.indexOf(JUMP_COLUMN[panel.table]) + 1,
     headingOf: (column) => wordOf(COLUMN_WORDS.get(column)?.text, language),
     isDateColumn: isDateSearchColumn,
-    valuesOf: (column) => columnValuesOf(found(), column, view.sort),
+    valuesOf: (column) => columnValuesOf(found(), column, searchSortIn(view)),
     labelOf: (column, value) => valueLabelOf(column, value, language),
     ...(all === undefined ? {} : { widthSamplesOf: widthSamplesIn(all, panel, language, times) }),
   }
@@ -327,30 +322,30 @@ function searchTableOf(
 
 /** @purity pure */
 function shownIn(session: ScreenSession): SearchPanelShown | null {
-  const display = session.screen.searchPanelDisplayState
+  const display = session.screen.currentSearchPanelDisplayState
   return display.kind === 'hidden' ? null : display.child.kind
 }
 
-// see TV-5, SQ-10, JDG-2820
-// WHY: one checked task is enough to apply, every row checked included (JDG-2825).
+// Spec: TV-5, SQ-10
+// Why: one checked task is enough to apply, every row checked included (JDG-2825).
 /** @purity pure */
-function searchFilterReadinessOf(view: TableView, schedule: Schedule): ScheduleFilterReadiness {
-  return scheduleFilterReadinessOf('searchPanel', view.visibility, () => taskUidSetOf(schedule))
+function searchFilterReadinessOf(view: TableView, schedule: ScheduleData): ScheduleFilterReadiness {
+  return scheduleFilterReadinessOf('searchWindow', view, () => taskUidSetOf(schedule))
 }
 
 /** @purity pure */
-function taskUidSetOf(schedule: Schedule): ReadonlySet<number> {
-  return new Set(schedule.tasks.map((task) => task.uid))
+function taskUidSetOf(schedule: ScheduleData): ReadonlySet<number> {
+  return new Set((schedule.tasks ?? []).map((task) => task.uid))
 }
 
-// see FR-151, T-330, S-442, SQ-5, S-560, TX-4
-// WHY: view is the search table's view the document holds (tableViewOf), the panel the screen-only values.
+// Spec: FR-151, T-330, S-442, SQ-5, S-635, TX-4, IMPS-1857, IMPS-1868, IMPS-1869, IMPS-1861
+// Why: view is the search table's view the document holds (tableViewOf), the panel the screen-only values.
 /** @purity pure */
 export function searchPanelFromSession(
   session: ScreenSession,
   panel: SearchPanelSession,
   view: TableView,
-  schedule: Schedule,
+  schedule: ScheduleData,
   canvas: ScreenRect,
   diagnosed?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>,
   times = DATES_ONLY,
@@ -362,10 +357,10 @@ export function searchPanelFromSession(
   const all = found === null || panel.word === '' ? found : searchRowsOf(schedule, '', diagnosed)
   const table = searchTableOf(session, panel, view, () => found ?? NOTHING_FOUND, all ?? undefined, times)
   const open = openFilterIn(panel, shown, table)
-  const kept = found === null ? null : filteredSearchRows(found, view.columnFilters, view.sort)
+  const kept = found === null ? null : filteredSearchRows(found, view)
   const rows = kept === null ? [] : rowsOf(kept, panel, view, language, times)
   const readiness = searchFilterReadinessOf(view, schedule)
-  const scheduleFilter = scheduleFilterEntryOf(view.visibility, readiness, language)
+  const scheduleFilter = scheduleFilterEntryOf(view, readiness, language)
   return {
     heading: wordOf(PANEL_HEADING, language),
     shown,
@@ -392,28 +387,28 @@ export function searchPanelFromSession(
   }
 }
 
-// see IC-127, SV-16
+// Spec: IC-127, SV-16
 /** @purity pure */
 export function nextSearchPanelTextSizeStep(step: number): number {
   return (step + 1) % SEARCH_PANEL_TEXT_SIZE_ROWS.length
 }
 
-// see SV-18, GR-28
+// Spec: SV-18, GR-28
 /** @purity pure */
 export function searchPanelWithColumnWidth(panel: SearchPanelSession, column: SearchColumn, width: number): SearchPanelSession {
   return tableWithColumnWidth(panel, column, width)
 }
 
-// see SV-7, SV-8, T-109, SQ-5, UN-20
-// WHY: every entry this answers changes the search table's view, so it answers the view after it
-// (written by the shell with setTableView, CM-92); null is an entry it does not answer.
+// Spec: SV-7, SV-8, T-109, SQ-5, UN-20
+// Why: every entry this answers changes the search table's view, so it answers the view after it
+// (written by the shell with editTableWindow, CM-112); null is an entry it does not answer.
 /** @purity pure */
 export function searchPanelAfterFilterEntry(
   session: ScreenSession,
   panel: SearchPanelSession,
   view: TableView,
   entry: IconId,
-  schedule: Schedule,
+  schedule: ScheduleData,
   diagnosed?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>,
   listed?: readonly string[] | null,
 ): TableView | null {
@@ -423,7 +418,7 @@ export function searchPanelAfterFilterEntry(
   return tableAfterFilterEntry(panel, view, shownIn(session), entry, table, listed)
 }
 
-// see SV-7, IC-122
+// Spec: SV-7, IC-122
 /** @purity pure */
 export function searchPanelWithFilterOpened(
   session: ScreenSession,
@@ -434,7 +429,7 @@ export function searchPanelWithFilterOpened(
   return tableWithFilterOpened(panel, shownIn(session), column, searchTableOf(session, panel, view, () => NOTHING_FOUND))
 }
 
-// see SV-7, TV-2, UN-20
+// Spec: SV-7, TV-2, UN-20
 /** @purity pure */
 export function searchPanelAfterFilterChange(
   session: ScreenSession,
@@ -442,18 +437,18 @@ export function searchPanelAfterFilterChange(
   view: TableView,
   change: SearchFilterChange,
 ): TableView | null {
-  if (change.kind === 'shown') return tableAfterShownChange('searchPanel', view, change)
+  if (change.kind === 'shown') return tableAfterShownChange('searchWindow', view, change)
   return tableAfterFilterChange(panel, view, shownIn(session), change, searchTableOf(session, panel, view, () => NOTHING_FOUND))
 }
 
-// see SV-14, IN-4
+// Spec: SV-14, IN-4
 /** @purity pure */
 export function searchPanelWithFilterClosed(session: ScreenSession, panel: SearchPanelSession, view: TableView): SearchPanelSession | null {
   return tableWithFilterClosed(panel, shownIn(session), searchTableOf(session, panel, view, () => NOTHING_FOUND))
 }
 
-// see SV-1, IC-153, UN-20
-// WHY: the open filter shuts with the clear; the view after it is written with setTableView (CM-92).
+// Spec: SV-1, IC-153, UN-20
+// Why: the open filter shuts with the clear; the view after it is written with editTableWindow (CM-112).
 /** @purity pure */
 export function searchPanelWithTableViewsCleared(
   panel: SearchPanelSession,

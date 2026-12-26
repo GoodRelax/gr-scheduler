@@ -1,4 +1,4 @@
-// What the three table windows share: column views, the one open filter, its menu, the Visibility column and the Schedule Filter (T-330, T-346, T-370, T-353).
+// File: ScreenRenderer: What the three table windows share: column views, the one open filter, its menu, the Visibility column and the Schedule Filter (T-330, T-346, T-370, T-353).
 // @unit      UF-193  (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -12,7 +12,7 @@ import {
   type CalendarDay,
   type DateTimeSide,
   type InstantOnSide,
-  type Schedule,
+  type ScheduleData,
 } from '../../entity/document-model/schedule/schedule'
 import { clockTextOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import { markerGlyphSvg } from '../svg-renderer/svg-renderer'
@@ -25,34 +25,45 @@ import {
   type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { HIDE_VALUE, SHOW_VALUE, type ColumnFilter, type ColumnSort, type SearchColumn } from './search-table-filters'
+import {
+  HIDE_VALUE,
+  SHOW_VALUE,
+  storedColumnOf,
+  shownFiltersOf,
+  storedFilterOf,
+  storedSortOf,
+  type ColumnFilter,
+  type ColumnSort,
+  type SearchColumn,
+} from './search-table-filters'
 import displayWords from './display-words.json'
 import iconRoster from './icon-roster.json'
 import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
 import type { WindowShown } from './window-box'
+import { iconLabel } from './tooltips'
 
 export type TableWindowSession = Omit<SearchPanelSession, 'table' | 'textSizeStep'>
 
-// WHY: held by the shell and never saved (FR-134, FR-099 MUST NOT); the text size is the search panel's (S-429).
+// Why: held by the shell and never saved (FR-134, FR-099 MUST NOT); the text size is the search panel's (S-429).
 export interface TableWindowState {
   readonly shown: WindowShown
   readonly panel: TableWindowSession
   readonly isInFront: boolean
 }
 
-// WHY: the word is the window's; the column filters, sort and Visibility column are the document's view (FR-151).
+// Why: the word is the window's; the column filters, sort and Visibility column are the document's view (FR-151).
 export interface TableLook {
   readonly word: string
   readonly view: TableView
 }
 
-// WHY: { window: null } is a close; the view is the same reference unless the entry changed it.
+// Why: { window: null } is a close; the view is the same reference unless the entry changed it.
 export interface WindowStep {
   readonly window: TableWindowState | null
   readonly view: TableView
 }
 
-// WHY: the (Unassigned) row has no Resource.uid, so its key is a word no uid can equal.
+// Why: the (Unassigned) row has no Resource.uid, so its key is a word no uid can equal.
 export const UNASSIGNED_ROW_KEY = 'unassigned'
 
 export type VisibilityKey = number | typeof UNASSIGNED_ROW_KEY
@@ -76,38 +87,33 @@ const SORT_DIRECTIONS: { readonly [entry: IconId]: ColumnSort['direction'] } = {
 
 const DATE_SEPARATOR = '/'
 
-// see SQ-3
 const DATE_PART_DIGITS: readonly number[] = [4, 2, 2]
 
-const ICON_WORDS = new Map(displayWords.icons.map((entry) => [entry.rowId, entry]))
-
 const FILTER_SEARCH_HINT = displayWords.searchPanel.find((entry) => entry.part === 'filterSearch')?.text
-// WHY: VISIBILITY_TABLES is in the order T-109 lists the surfaces of IC-143 in, the order the band names them (TV-11).
-const TABLE_SURFACES: readonly string[] = iconRoster.icons.find((row) => row.rowId === SCHEDULE_FILTER_ENTRY)?.surfaces ?? []
+// Why: VISIBILITY_TABLES is in the order T-109 lists the surfaces of IC-143 in, the order the band names them (TV-11).
+const TABLE_SURFACES: readonly string[] = iconRoster.icons.find((row) => row.specTableRowId === SCHEDULE_FILTER_ENTRY)?.surfaces ?? []
 
 const SURFACE_HEADINGS = new Map(displayWords.surfaces.map((entry) => [entry.name, entry.heading]))
 const PANEL_WORDS = new Map(displayWords.searchPanel.map((entry) => [entry.part, entry.text]))
 
-// see SV-7
 const DATE_FROM_WORD = displayWords.searchPanel.find((entry) => entry.part === 'dateFrom')?.text
 const DATE_TO_WORD = displayWords.searchPanel.find((entry) => entry.part === 'dateTo')?.text
 
 export type MarkGlyph = Parameters<typeof markerGlyphSvg>[0]
 
-// see FR-133, T-236, T-021, T-315
 export const MARK_COLOR_ROWS: readonly string[] = [
   'S-161', 'S-162', 'S-326', 'S-327', 'S-385', 'S-386', 'S-387', 'S-388', 'S-389', 'S-390',
 ]
 
 /** @purity pure */
-export function markColorVariableOf(rowId: string): string {
-  return `--gr-mark-${rowId}`
+export function markColorVariableOf(specTableRowId: string): string {
+  return `--gr-mark-${specTableRowId}`
 }
 
-// see SQ-5, DT-1, RW-4, FR-133
+// Spec: SQ-5, DT-1, RW-4, FR-133
 /** @purity pure */
 export function statusGlyphSvg(symbol: MarkGlyph): string {
-  return markerGlyphSvg(symbol, (rowId) => `var(${markColorVariableOf(rowId)})`)
+  return markerGlyphSvg(symbol, (specTableRowId) => `var(${markColorVariableOf(specTableRowId)})`)
 }
 
 /** @purity pure */
@@ -115,8 +121,7 @@ export function isFilterValueListed(label: string, typed: string): boolean {
   return isSearchWordFound(label, typed)
 }
 
-// see SV-7, SV-18
-// WHY: width null is the default: T-206's row, or measured by the surface when widthSamples is not null.
+// Why: width null is the default: T-206's row, or measured by the surface when widthSamples is not null.
 export interface SearchColumnView {
   readonly column: SearchColumn
   readonly heading: string
@@ -133,7 +138,6 @@ export interface SearchFilterValueView {
   readonly isShown: boolean
 }
 
-// see SV-7
 export type SearchFilterMenuView =
   | {
       readonly kind: 'values'
@@ -152,7 +156,7 @@ export type SearchFilterMenuView =
       readonly entries: readonly CommandItem[]
     }
 
-// WHY: each change names its column, so a change the host raised for a filter no longer open is dropped.
+// Why: each change names its column, so a change the host raised for a filter no longer open is dropped.
 export type SearchFilterChange =
   | { readonly kind: 'value'; readonly column: SearchColumn; readonly value: string; readonly isShown: boolean }
   | {
@@ -181,7 +185,6 @@ export interface EntryRefusal {
   readonly reason: string
 }
 
-// see SV-6, SV-7, T-331, T-347
 export interface WindowTable {
   readonly columns: readonly SearchColumn[]
   readonly fixedCount: number
@@ -200,7 +203,7 @@ export function wordOf(held: { readonly [L in DisplayLanguage]: string } | undef
 
 /** @purity pure */
 export function entryOf(icon: IconId, language: DisplayLanguage, isChosen = false, label?: string): CommandItem {
-  const word = label ?? wordOf(ICON_WORDS.get(icon)?.label, language)
+  const word = label ?? iconLabel(icon, language)
   return { icon, isEnabled: true, isPressed: false, isArmed: false, isChosen, label: word }
 }
 
@@ -210,8 +213,8 @@ export function windowTitleEntriesOf(shown: WindowShown, language: DisplayLangua
   return [entryOf(MINIMIZE_ENTRY, language), entryOf(maximize, language), entryOf(CLOSE_ENTRY, language)]
 }
 
-// see WB-2, WB-3, WB-5, IC-52
-// WHY: null is a close; undefined is an entry of no title row, which the window leaves to others.
+// Spec: WB-2, WB-3, WB-5, IC-52
+// Why: null is a close; undefined is an entry of no title row, which the window leaves to others.
 /** @purity pure */
 export function windowShownAfterEntry(shown: WindowShown, entry: IconId): WindowShown | null | undefined {
   if (entry === MINIMIZE_ENTRY) return shown === 'minimized' ? 'normal' : 'minimized'
@@ -231,13 +234,12 @@ function dayText(day: CalendarDay): string {
 }
 
 /** @purity pure */
-export function dateText(stored: string | null): string {
-  const day = dayOf(stored)
+export function dateText(stored: string | null | undefined): string {
+  const day = dayOf(stored ?? null)
   return day === null ? '' : dayText(day)
 }
 
-// see TX-4, TX-7, FR-054, FR-156, S-574, S-576
-// WHY: a table cell reads a Task's date-time on its side (WT-5 for a milestone's start) and shows it in the view base.
+// Why: a table cell reads a Task's date-time on its side (WT-5 for a milestone's start) and shows it in the view base.
 export interface ShownDateTimes {
   readonly isTimeOfDayVisible: boolean
   readonly instantOf: InstantOnSide
@@ -246,11 +248,11 @@ export interface ShownDateTimes {
 
 export const DATES_ONLY: ShownDateTimes = { isTimeOfDayVisible: false, instantOf: () => null, startSideOf: () => 'start' }
 
-// see TX-4, TX-7, FR-156
+// Spec: TX-4, TX-7, FR-156
 /** @purity pure */
-export function shownDateTimesOf(schedule: Schedule, settings: Pick<DocumentSettings, 'isTimeOfDayVisible' | 'viewTimeZone'>): ShownDateTimes {
-  if (!settings.isTimeOfDayVisible) return DATES_ONLY
-  const milestones = new Set(schedule.tasks.filter((task) => task.milestone === true).map((task) => task.uid))
+export function shownDateTimesOf(schedule: ScheduleData, settings: Pick<DocumentSettings, 'isTimeOfDayVisible' | 'viewTimeZone'>): ShownDateTimes {
+  if (settings.isTimeOfDayVisible !== true) return DATES_ONLY
+  const milestones = new Set((schedule.tasks ?? []).filter((task) => task.milestone === true).map((task) => task.uid))
   return {
     isTimeOfDayVisible: true,
     instantOf: shownInstantReader(schedule, settings.viewTimeZone),
@@ -259,46 +261,92 @@ export function shownDateTimesOf(schedule: Schedule, settings: Pick<DocumentSett
 }
 
 /** @purity pure */
-export function dateTimeText(stored: string | null, times: ShownDateTimes, side: DateTimeSide): string {
+export function dateTimeText(stored: string | null | undefined, times: ShownDateTimes, side: DateTimeSide): string {
   const date = dateText(stored)
-  const instant = times.isTimeOfDayVisible && date !== '' ? times.instantOf(stored, side) : null
+  const instant = times.isTimeOfDayVisible && date !== '' ? times.instantOf(stored ?? null, side) : null
   return instant === null ? date : `${dayText(dayOfInstant(instant))} ${clockTextOf(instant)}`
 }
 
 /** @purity pure */
 export function isScheduleFilterAppliedIn(settings: DocumentSettings, table: VisibilityTable): boolean {
-  return tableViewOf(settings, table).visibility.isScheduleFilterApplied
+  return isFilteredByChecksIn(tableViewOf(settings, table))
 }
 
-type HeldTableViews = DocumentSettings['tableViews']
-
-// see OP-18, T-372, JF-1
-const COLUMNS_OF_TABLE: { readonly [T in VisibilityTable]: ReadonlySet<string> } = {
-  searchPanel: new Set(displayWords.searchColumns.map((entry) => entry.rowId)),
-  delayDiagnosticsReport: new Set(displayWords.delayReportColumns.map((entry) => entry.rowId)),
-  resourceList: new Set(displayWords.resourceListColumns.map((entry) => entry.rowId)),
+// Spec: TV-2, TV-8, T-372
+interface CheckFields {
+  readonly isScheduleFilteredByChecks?: boolean
+  readonly isUnassignedChecked?: boolean
+  readonly checkedTaskUids?: readonly number[]
+  readonly checkedResourceUids?: readonly number[]
 }
 
 /** @purity pure */
-function heldViewOnColumns<V extends HeldTableViews[VisibilityTable]>(held: V, columns: ReadonlySet<string>): V {
-  const columnFilters = held.columnFilters.filter((one) => columns.has(one.column) && !CHECK_COLUMNS.has(one.column))
-  const sort = held.sort !== null && (!columns.has(held.sort.column) || CHECK_COLUMNS.has(held.sort.column)) ? null : held.sort
-  if (columnFilters.length === held.columnFilters.length && sort === held.sort) return held
-  return { ...held, columnFilters, sort }
+function checksOf(view: TableVisibility): CheckFields {
+  return view
 }
 
-const CHECK_COLUMNS: ReadonlySet<string> = new Set(['SQ-10', 'DT-8', 'RQ-1'])
+/** @purity pure */
+export function isFilteredByChecksIn(view: TableVisibility): boolean {
+  return checksOf(view).isScheduleFilteredByChecks === true
+}
 
-// see OP-18, T-372, S-562, S-566, S-571, JDG-2811
-// WHY: a column filter or sort on a column its table does not hold, or on the Visibility column, is dropped silently, never refused; the same views back when none goes.
+/** @purity pure */
+function isUnassignedCheckedIn(view: TableVisibility): boolean {
+  return checksOf(view).isUnassignedChecked === true
+}
+
+// Spec: JDG-3309
+/** @purity pure */
+function withKey<V extends TableView>(view: V, key: string, value: unknown): V {
+  const next: Record<string, unknown> = { ...view }
+  if (value === undefined || value === false || (Array.isArray(value) && value.length === 0)) delete next[key]
+  else next[key] = value
+  return next as V
+}
+
+type HeldTableViews = NonNullable<DocumentSettings['tableWindows']>
+
+type HeldWindowName = keyof HeldTableViews
+
+type HeldTableWindow = NonNullable<HeldTableViews[HeldWindowName]>
+
+const COLUMNS_OF_TABLE: { readonly [T in HeldWindowName]: ReadonlySet<string> } = {
+  searchWindow: new Set([
+    'progressStatus', 'percentComplete', 'taskType', 'taskName', 'resourceNames', 'start', 'finish',
+    'actualStart', 'actualFinish', 'taskGroupPath', 'text', 'taskGroupName', 'leaderTargetDay',
+  ]),
+  delayDiagnosisReportWindow: new Set([
+    'diagnosisStatus', 'resourceNames', 'percentComplete', 'taskName', 'planDates', 'actualDates', 'estimatedFinish', 'diagnosisReason', 'taskType',
+  ]),
+  resourceListWindow: new Set(['resourceName', 'resourceSelectionStatus', 'assignedTaskCount', 'assignedTaskNames']),
+}
+
+/** @purity pure */
+function heldViewOnColumns<V extends HeldTableWindow>(held: V | undefined, columns: ReadonlySet<string>): V | undefined {
+  if (held === undefined) return held
+  const filters = held.columnFilters ?? []
+  const columnFilters = filters.filter((one) => columns.has(one.column))
+  const sort = held.columnSort
+  const isSortKept = sort === undefined || columns.has(sort.column)
+  if (columnFilters.length === filters.length && isSortKept) return held
+  const next: Record<string, unknown> = { ...held, columnFilters }
+  if (columnFilters.length === 0) delete next['columnFilters']
+  if (!isSortKept) delete next['columnSort']
+  return next as V
+}
+
+// Spec: OP-18, T-372, S-635, S-636, S-637
+// Why: a column filter or sort on a column its table does not hold is dropped silently, never refused; the same views back when none goes.
 /** @purity pure */
 export function tableViewsOnTheirColumns(views: HeldTableViews): HeldTableViews {
   const kept = {
-    searchPanel: heldViewOnColumns(views.searchPanel, COLUMNS_OF_TABLE.searchPanel),
-    delayDiagnosticsReport: heldViewOnColumns(views.delayDiagnosticsReport, COLUMNS_OF_TABLE.delayDiagnosticsReport),
-    resourceList: heldViewOnColumns(views.resourceList, COLUMNS_OF_TABLE.resourceList),
+    searchWindow: heldViewOnColumns(views.searchWindow, COLUMNS_OF_TABLE.searchWindow),
+    delayDiagnosisReportWindow: heldViewOnColumns(views.delayDiagnosisReportWindow, COLUMNS_OF_TABLE.delayDiagnosisReportWindow),
+    resourceListWindow: heldViewOnColumns(views.resourceListWindow, COLUMNS_OF_TABLE.resourceListWindow),
   }
-  return VISIBILITY_TABLES.every((table) => kept[table] === views[table]) ? views : kept
+  const names = Object.keys(COLUMNS_OF_TABLE) as HeldWindowName[]
+  if (names.every((name) => kept[name] === views[name])) return views
+  return Object.fromEntries(Object.entries(kept).filter(([, held]) => held !== undefined)) as HeldTableViews
 }
 
 /** @purity pure */
@@ -308,7 +356,7 @@ export function tableColumnsOf(
   table: WindowTable,
   language: DisplayLanguage,
 ): readonly SearchColumnView[] {
-  const filtered = new Set(view.columnFilters.filter(isWorkingFilter).map((one) => one.column))
+  const filtered = new Set(shownFiltersOf(view.columnFilters, table.columns).filter(isWorkingFilter).map((one) => one.column))
   return table.columns.map((column, at) => ({
     column,
     heading: table.headingOf(column),
@@ -320,7 +368,7 @@ export function tableColumnsOf(
   }))
 }
 
-// WHY: a sort alone is not a filter, so it paints no heading (JDG-1807).
+// Why: a sort alone is not a filter, so it paints no heading (JDG-1807).
 /** @purity pure */
 export function isWorkingFilter(filter: ColumnFilter): boolean {
   return filter.hiddenValues.length > 0 || filter.fromDate !== null || filter.toDate !== null
@@ -328,21 +376,21 @@ export function isWorkingFilter(filter: ColumnFilter): boolean {
 
 /** @purity pure */
 function hasColumnViews(view: TableView): boolean {
-  return view.columnFilters.some(isWorkingFilter) || view.sort !== null
+  return (view.columnFilters ?? []).length > 0 || view.columnSort !== undefined
 }
 
-// see SV-1, RW-2, IC-153, FR-092
+// Spec: SV-1, RW-2, IC-153, FR-092
 /** @purity pure */
 export function clearEntryOf(view: TableView, language: DisplayLanguage): CommandItem {
   return { ...entryOf(CLEAR_ENTRY, language), isEnabled: hasColumnViews(view) }
 }
 
-// see SV-1, RW-2, IC-153, UN-20
-// WHY: the Visibility column and the Schedule Filter stay; IC-153 clears the column filters and the sort only.
+// Spec: SV-1, RW-2, IC-153, UN-20
+// Why: the Visibility column and the Schedule Filter stay; IC-153 clears the column filters and the sort only.
 /** @purity pure */
 export function tableWithViewsCleared(view: TableView): TableView {
   if (!hasColumnViews(view)) return view
-  return { ...view, columnFilters: [], sort: null }
+  return withKey(withKey(view, 'columnFilters', undefined), 'columnSort', undefined)
 }
 
 /** @purity pure */
@@ -355,7 +403,7 @@ export function isClearEntry(entry: IconId): boolean {
   return entry === CLEAR_ENTRY
 }
 
-// see SV-7, SV-14
+// Spec: SV-7, SV-14
 /** @purity pure */
 export function openFilterIn(panel: TableWindowSession, shown: WindowShown | null, table: WindowTable): SearchColumn | null {
   const open = panel.filters.open
@@ -364,12 +412,12 @@ export function openFilterIn(panel: TableWindowSession, shown: WindowShown | nul
 }
 
 /** @purity pure */
-function columnFilterOf(view: TableView, column: SearchColumn): ColumnFilter {
-  const held = view.columnFilters.find((one) => one.column === column)
+function columnFilterOf(view: TableView, column: SearchColumn, table: WindowTable): ColumnFilter {
+  const held = shownFiltersOf(view.columnFilters, table.columns).find((one) => one.column === column)
   return held ?? { column, hiddenValues: [], fromDate: null, toDate: null }
 }
 
-// see SV-7
+// Spec: SV-7
 /** @purity pure */
 export function tableFilterMenuOf(
   view: TableView,
@@ -377,7 +425,7 @@ export function tableFilterMenuOf(
   table: WindowTable,
   language: DisplayLanguage,
 ): SearchFilterMenuView {
-  const filter = columnFilterOf(view, column)
+  const filter = columnFilterOf(view, column, table)
   const sorts = [entryOf(SORT_ASCENDING_ENTRY, language), entryOf(SORT_DESCENDING_ENTRY, language)]
   if (table.isDateColumn(column)) {
     const words = { fromWord: wordOf(DATE_FROM_WORD, language), toWord: wordOf(DATE_TO_WORD, language) }
@@ -399,15 +447,28 @@ export function tableWithColumnWidth<P extends TableWindowSession>(panel: P, col
   return { ...panel, columnWidths: { ...panel.columnWidths, [column]: width } }
 }
 
-// see SV-7
-// WHY: a filter that hides nothing and bounds nothing is dropped, so the held filters list only working ones.
+// Spec: SV-7
+// Why: a filter that hides nothing and bounds nothing is dropped, so the held filters list only working ones.
 /** @purity pure */
 function withColumnFilter(view: TableView, filter: ColumnFilter): TableView {
-  const others = view.columnFilters.filter((one) => one.column !== filter.column)
-  return { ...view, columnFilters: isWorkingFilter(filter) ? [...others, filter] : others }
+  const others = (view.columnFilters ?? []).filter((one) => one.column !== storedColumnOf(filter.column))
+  const stored = isWorkingFilter(filter) ? storedFilterOf(filter) : null
+  return withKey(view, 'columnFilters', stored === null ? others : [...others, stored])
 }
 
-// see SV-7, SV-8, T-109, UN-20
+// Spec: SV-7, JDG-3309
+/** @purity pure */
+export function withShownFilters(view: TableView, filters: readonly ColumnFilter[]): TableView {
+  return withKey(view, 'columnFilters', filters.flatMap((one) => storedFilterOf(one) ?? []))
+}
+
+// Spec: SV-8
+/** @purity pure */
+export function withColumnSort(view: TableView, sort: ColumnSort | null): TableView {
+  return withKey(view, 'columnSort', sort === null ? undefined : storedSortOf(sort))
+}
+
+// Spec: SV-7, SV-8, T-109, UN-20
 /** @purity pure */
 export function tableAfterFilterEntry(
   panel: TableWindowSession,
@@ -420,10 +481,9 @@ export function tableAfterFilterEntry(
   const column = openFilterIn(panel, shown, table)
   if (column === null) return null
   const direction = SORT_DIRECTIONS[entry]
-  if (direction !== undefined) return { ...view, sort: { column, direction } }
+  if (direction !== undefined) return withColumnSort(view, { column, direction })
   if (table.isDateColumn(column)) return null
-  const filter = columnFilterOf(view, column)
-  // see SV-7
+  const filter = columnFilterOf(view, column, table)
   const reached = listed === undefined || listed === null ? null : new Set(listed)
   const untouched = reached === null ? [] : filter.hiddenValues.filter((value) => !reached.has(value))
   if (entry === SHOW_ALL_ENTRY) return withColumnFilter(view, { ...filter, hiddenValues: untouched })
@@ -431,7 +491,7 @@ export function tableAfterFilterEntry(
   return withColumnFilter(view, { ...filter, hiddenValues: [...untouched, ...(reached ?? table.valuesOf(column))] })
 }
 
-// see SV-7, IC-122
+// Spec: SV-7, IC-122
 /** @purity pure */
 export function tableWithFilterOpened<P extends TableWindowSession>(
   panel: P,
@@ -444,13 +504,13 @@ export function tableWithFilterOpened<P extends TableWindowSession>(
   return { ...panel, filters: { ...panel.filters, open } }
 }
 
-// see SV-7
+// Spec: SV-7
 /** @purity pure */
 function boundDayOf(day: string | null): string | null {
   return day === null || dayOf(day) === null ? null : day.trim()
 }
 
-// see SV-7, UN-20
+// Spec: SV-7, UN-20
 /** @purity pure */
 export function tableAfterFilterChange(
   panel: TableWindowSession,
@@ -462,7 +522,7 @@ export function tableAfterFilterChange(
   const column = openFilterIn(panel, shown, table)
   if (change.kind === 'shown' || change.kind === 'fixPick' || column === null || column !== change.column) return null
   if (table.checkColumn === column) return null
-  const filter = columnFilterOf(view, column)
+  const filter = columnFilterOf(view, column, table)
   if (change.kind === 'bound') {
     if (!table.isDateColumn(column)) return null
     const day = boundDayOf(change.day)
@@ -479,25 +539,26 @@ export function tableWithFilterClosed<P extends TableWindowSession>(panel: P, sh
   return { ...panel, filters: { ...panel.filters, open: null } }
 }
 
-// see TV-2, JDG-2724, JDG-2810
-// WHY: the resource list holds Resource.uid rows and the other tables Task.uid rows; each list holds the checked rows.
+// Spec: TV-2
+// Why: the resource list holds Resource.uid rows and the other tables Task.uid rows; each list holds the checked rows.
 /** @purity pure */
-function shownRowKeysOf(table: VisibilityTable, visibility: TableVisibility): readonly number[] {
-  return table === 'resourceList' ? visibility.shownResourceUids : visibility.shownTaskUids
+export function shownRowKeysOf(table: VisibilityTable, visibility: TableVisibility): readonly number[] {
+  const checks = checksOf(visibility)
+  return (table === 'resourceListWindow' ? checks.checkedResourceUids : checks.checkedTaskUids) ?? []
 }
 
 /** @purity pure */
 function withShownRowKeys(table: VisibilityTable, visibility: TableVisibility, keys: readonly number[]): TableVisibility {
-  return table === 'resourceList' ? { ...visibility, shownResourceUids: keys } : { ...visibility, shownTaskUids: keys }
+  return withKey(visibility, table === 'resourceListWindow' ? 'checkedResourceUids' : 'checkedTaskUids', keys)
 }
 
 /** @purity pure */
 export function isRowShown(table: VisibilityTable, visibility: TableVisibility, key: VisibilityKey): boolean {
-  if (key === UNASSIGNED_ROW_KEY) return visibility.isUnassignedShown
+  if (key === UNASSIGNED_ROW_KEY) return isUnassignedCheckedIn(visibility)
   return shownRowKeysOf(table, visibility).includes(key)
 }
 
-// WHY: null for a value of another column, so a caller keeps its own label.
+// Why: null for a value of another column, so a caller keeps its own label.
 /** @purity pure */
 export function visibilityLabelOf(value: string, language: DisplayLanguage): string | null {
   if (value === SHOW_VALUE) return wordOf(PANEL_WORDS.get('showValue'), language)
@@ -505,8 +566,8 @@ export function visibilityLabelOf(value: string, language: DisplayLanguage): str
   return null
 }
 
-// see TV-2, UN-20
-// WHY: the same view back when no row changes, so the shell writes nothing.
+// Spec: TV-2, UN-20
+// Why: the same view back when no row changes, so the shell writes nothing.
 /** @purity pure */
 export function tableAfterVisibilityChange(
   table: VisibilityTable,
@@ -514,39 +575,37 @@ export function tableAfterVisibilityChange(
   keys: readonly VisibilityKey[],
   isShown: boolean,
 ): TableView {
-  const held = view.visibility
-  const shown = shownRowKeysOf(table, held)
+  const shown = shownRowKeysOf(table, view)
   const named = new Set(keys.filter((key): key is number => key !== UNASSIGNED_ROW_KEY))
   const kept = shown.filter((key) => !named.has(key))
   const added = isShown ? [...named].filter((key) => !shown.includes(key)) : []
-  const isUnassignedShown = keys.includes(UNASSIGNED_ROW_KEY) ? isShown : held.isUnassignedShown
-  const isSame = (isShown ? added.length === 0 : kept.length === shown.length) && isUnassignedShown === held.isUnassignedShown
+  const wasUnassignedShown = isUnassignedCheckedIn(view)
+  const isUnassignedShown = keys.includes(UNASSIGNED_ROW_KEY) ? isShown : wasUnassignedShown
+  const isSame = (isShown ? added.length === 0 : kept.length === shown.length) && isUnassignedShown === wasUnassignedShown
   if (isSame) return view
-  return { ...view, visibility: { ...withShownRowKeys(table, held, isShown ? [...shown, ...added] : kept), isUnassignedShown } }
+  return withKey(withShownRowKeys(table, view, isShown ? [...shown, ...added] : kept), 'isUnassignedChecked', isUnassignedShown)
 }
 
-// see SQ-10, TV-6, UN-20, JDG-2824
-// WHY: the heading's clear takes every row of the table, the rows out of view included; any other change names its rows.
+// Spec: SQ-10, TV-6, UN-20
+// Why: the heading's clear takes every row of the table, the rows out of view included; any other change names its rows.
 /** @purity pure */
 export function tableAfterShownChange(table: VisibilityTable, view: TableView, change: Extract<SearchFilterChange, { readonly kind: 'shown' }>): TableView {
   if (change.isHeading !== true || change.isShown) return tableAfterVisibilityChange(table, view, change.keys, change.isShown)
-  const held = view.visibility
-  if (shownRowKeysOf(table, held).length === 0 && !held.isUnassignedShown) return view
-  return { ...view, visibility: { ...withShownRowKeys(table, held, []), isUnassignedShown: false } }
+  if (shownRowKeysOf(table, view).length === 0 && !isUnassignedCheckedIn(view)) return view
+  return withKey(withShownRowKeys(table, view, []), 'isUnassignedChecked', false)
 }
 
 /** @purity pure */
 export function tableWithScheduleFilterToggled(view: TableView): TableView {
-  return { ...view, visibility: { ...view.visibility, isScheduleFilterApplied: !view.visibility.isScheduleFilterApplied } }
+  return withKey(view, 'isScheduleFilteredByChecks', !isFilteredByChecksIn(view))
 }
 
-// see TV-8, UN-20
+// Spec: TV-8, UN-20
 /** @purity pure */
 export function tableWithScheduleFilterOff(view: TableView): TableView {
-  return view.visibility.isScheduleFilterApplied ? tableWithScheduleFilterToggled(view) : view
+  return isFilteredByChecksIn(view) ? tableWithScheduleFilterToggled(view) : view
 }
 
-// see TV-5, FR-092, JDG-2820, JDG-2825
 export type ScheduleFilterReadiness = 'ready' | 'nothingChecked'
 
 /** @purity pure */
@@ -555,15 +614,15 @@ export function scheduleFilterReadinessOf(
   visibility: TableVisibility,
   rowKeysOf: () => ReadonlySet<number>,
 ): ScheduleFilterReadiness {
-  if (visibility.isUnassignedShown) return 'ready'
+  if (isUnassignedCheckedIn(visibility)) return 'ready'
   const rowKeys = rowKeysOf()
   return shownRowKeysOf(table, visibility).some((key) => rowKeys.has(key)) ? 'ready' : 'nothingChecked'
 }
 
-// see TV-5, TV-12, IC-143, EN-8, FR-092
+// Spec: TV-5, TV-12, IC-143, EN-8, FR-092, IMPS-1862
 /** @purity pure */
 export function scheduleFilterEntryOf(visibility: TableVisibility, readiness: ScheduleFilterReadiness, language: DisplayLanguage): CommandItem {
-  const isScheduleFilterApplied = visibility.isScheduleFilterApplied
+  const isScheduleFilterApplied = isFilteredByChecksIn(visibility)
   const entry = entryOf(SCHEDULE_FILTER_ENTRY, language)
   const isEnabled = isScheduleFilterApplied || readiness === 'ready'
   return { ...entry, isEnabled, isPressed: isScheduleFilterApplied, isScheduleFilterApplied: isScheduleFilterApplied }
@@ -578,7 +637,7 @@ export function scheduleFilterRefusalsOf(entry: CommandItem, readiness: Schedule
 /** @purity pure */
 export function tableWithScheduleFilterPressed(view: TableView, entry: IconId, readiness: () => ScheduleFilterReadiness): TableView | null {
   if (entry !== SCHEDULE_FILTER_ENTRY) return null
-  if (!view.visibility.isScheduleFilterApplied && readiness() !== 'ready') return null
+  if (!isFilteredByChecksIn(view) && readiness() !== 'ready') return null
   return tableWithScheduleFilterToggled(view)
 }
 
@@ -589,29 +648,29 @@ function tableNamesOf(tables: readonly VisibilityTable[], language: DisplayLangu
   return named.map((table) => wordOf(SURFACE_HEADINGS.get(TABLE_SURFACES[VISIBILITY_TABLES.indexOf(table)] ?? ''), language)).join(separator)
 }
 
-// WHY: tables are those whose Schedule Filter is on; drawnCount is the tasks the product draws (TV-1).
+// Why: tables are those whose Schedule Filter is on; drawnCount is the tasks the product draws (TV-1).
 /** @purity pure */
 export function scheduleFilterBarOf(
   tables: readonly VisibilityTable[],
-  schedule: Schedule,
+  schedule: ScheduleData,
   drawnCount: number,
   language: DisplayLanguage,
 ): ScheduleFilterBarView | null {
   if (tables.length === 0) return null
   const text = wordOf(PANEL_WORDS.get('scheduleFilterBar'), language)
     .replace('{tables}', tableNamesOf(tables, language))
-    .replace('{total}', String(schedule.tasks.length))
+    .replace('{total}', String((schedule.tasks ?? []).length))
     .replace('{shown}', String(drawnCount))
   return { text, scheduleFilterOffLabel: wordOf(PANEL_WORDS.get('scheduleFilterOff'), language) }
 }
 
-// WHY: checked while any row of the table is checked, listed or not; the eye reads it too (SQ-10, JDG-2826).
+// Why: checked while any row of the table is checked, listed or not; the eye reads it too (SQ-10, JDG-2826).
 /** @purity pure */
 export function visibilityHeadingOf(readiness: ScheduleFilterReadiness): 'checked' | 'empty' {
   return readiness === 'ready' ? 'checked' : 'empty'
 }
 
-// see RW-9, RO-9, SV-18, GR-28
+// Spec: RW-9, RO-9, SV-18, GR-28
 /** @purity pure */
 export function windowWithColumnWidth(window: TableWindowState, column: SearchColumn, width: number): TableWindowState {
   const panel = tableWithColumnWidth(window.panel, column, width)
@@ -632,8 +691,8 @@ export function windowColumnsViewOf(
   }
 }
 
-// see T-346, T-370, SV-7, SV-8, WB-2, WB-3, IC-153, IC-143, TV-8
-// WHY: null is an entry the window does not answer; a menu lists the values of the table with no column filter.
+// Spec: T-346, T-370, SV-7, SV-8, WB-2, WB-3, IC-153, IC-143, TV-8, IMPS-626, IMPS-627
+// Why: null is an entry the window does not answer; a menu lists the values of the table with no column filter.
 /** @purity pure */
 export function windowAfterEntry(
   window: TableWindowState,

@@ -22,6 +22,7 @@ function elementWith(attributes: Readonly<Record<string, string>>): Element {
   return { getAttribute: (name: string) => attributes[name] ?? null } as unknown as Element
 }
 
+// Spec: PTL-16, SJ-1
 describe('PTL-16 / SJ-1: the parent link is answered as a task jump', () => {
   it('a press on the link names the parent Task as the jump target', () => {
     const answer = withPropertyLinkJump(PANEL_ANSWER, elementWith({ [LINK_TASK_ATTRIBUTE]: '7' }))

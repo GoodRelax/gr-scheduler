@@ -1,10 +1,15 @@
-// SingleHtmlShell frame loop -- the watermark unlock gate: the answer's SHA-256 against the stored or default digest.
+// File: SingleHtmlShell frame loop: the watermark unlock gate: the answer's SHA-256 against the stored or default digest.
 // @unit      UF-166  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
 import { readBrowserStored } from './browser-stored-values'
-import { openSurfaceNameIn, WATERMARK_UNLOCK_ROW, type FrameLoopHands } from './frame-loop'
+import { isWatermarkUnlockMatched } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
+import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { FrameLoopHands } from './frame-loop'
+import { openSurfaceNameIn } from './screen-session-queries'
+
+export const WATERMARK_UNLOCK_ROW = 'U-60'
 
 const HEX_DIGIT_BITS = 4
 const HEX_DIGIT_MASK = 0xf
@@ -17,8 +22,8 @@ function hexOfByte(value: number): string {
   return high + low
 }
 
-// see FR-020, S-101
-/** @purity semi-pure-b */
+// Spec: WM-6
+/** @purity semi-pure-mutable */
 async function sha256HexOf(text: string): Promise<string | null> {
   const digester = globalThis.crypto?.subtle
   if (digester === undefined) return null
@@ -32,17 +37,12 @@ async function sha256HexOf(text: string): Promise<string | null> {
   }
 }
 
-// see FR-020, FR-086, S-99c, S-101
-/** @purity semi-pure-b */
-function watermarkUnlockDigest(): string {
-  const set = readBrowserStored('S-99c')
-  // TRAP: an empty stored digest must count as unset, or the empty password opens the gate.
-  return set === null || set === '' ? WATERMARK_UNLOCK_DIGEST['S-101'] : set
-}
+export type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask' | 'raiseNotice'>
 
-export type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask'>
+// Why: a host that cannot digest has no row of table T-233 of its own, so it falls to RS-15, never RS-41 (DFC-559).
+export const WATERMARK_DIGEST_UNAVAILABLE_REASON: NoticeReason = 'RS-15'
 
-// see FR-020, U-60
+// Spec: FR-020, U-60
 /** @purity non-pure */
 export function answerWatermarkUnlock(hands: WatermarkUnlockHands, isProceeding: boolean): boolean {
   if (openSurfaceNameIn(hands.readSession()) !== WATERMARK_UNLOCK_ROW) return false
@@ -51,12 +51,16 @@ export function answerWatermarkUnlock(hands: WatermarkUnlockHands, isProceeding:
   return true
 }
 
-// see FR-020, RS-41
+// Spec: FR-020, RS-41, RS-15, IMPS-869, IMPS-1126, WM-8
 /** @purity non-pure */
 export async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: string): Promise<void> {
   const given = await sha256HexOf(answer)
-  // DEVIATION: spec says a reason with no row is RS-15 (T-233); here no SHA-256 reads as RS-41 (DFC-559)
-  if (given === null || given !== watermarkUnlockDigest()) {
+  // Trap: the surface stays open as on a mismatch; only the reason differs, and only while U-60 is still open.
+  if (given === null) {
+    if (openSurfaceNameIn(hands.readSession()) === WATERMARK_UNLOCK_ROW) hands.raiseNotice(WATERMARK_DIGEST_UNAVAILABLE_REASON, null)
+    return
+  }
+  if (!isWatermarkUnlockMatched(given, readBrowserStored('S-99c'), WATERMARK_UNLOCK_DIGEST['S-101'])) {
     hands.sendToSession({ type: 'watermarkUnlockMismatched' }, null)
     return
   }
@@ -68,7 +72,7 @@ export async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: 
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-207)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-207, FR-020
+// Spec: T-207, FR-020
 export const WATERMARK_UNLOCK_DIGEST: {
   readonly 'S-101': string
 } = {

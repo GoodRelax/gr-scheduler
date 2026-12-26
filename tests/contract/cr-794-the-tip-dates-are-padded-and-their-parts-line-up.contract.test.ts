@@ -1,6 +1,6 @@
 // CR-794 (table T-348 TL-10 / TL-13, TX-2): the task tip writes yyyy/mm/dd and lines up each part of its days.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,7 +12,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
@@ -22,16 +22,16 @@ import { unbroken } from './spec-table'
 type Language = 'ja' | 'en'
 type Labeled = Extract<TooltipRow, { kind: 'labeled' }>
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const TL_10_PADDED = '年（西暦の 4 桁）、`/`、月、`/`、日 の順とし、月と日は 2 桁に 0 で埋めること（MUST）'
+const TL_10_PADDED = '`GRS` は、1 つの日を、年（西暦の 4 桁）、`/`、月、`/`、日 の順に書くこと。`GRS` は、月と日を、0 で埋めた 2 桁の数字で書くこと'
 const TL_10_NOT_THE_NAME_LABEL = '⚠️ 名称ラベルの日（表 T-251 の `ND-4`・`ND-5`）とは違う形である'
 const TX_2_FORM = '時も 2 桁に 0 で埋める（例: `2026/06/03 (月) 09:00`）'
 const TL_13_PARTS =
-  '⭐ 日を書く行（`TL-5`・`TL-6`・`TL-9`）の値は、さらに部分（始めの日・その曜日・その時刻・`-`・終わりの日・その曜日・その時刻）ごとに列に置き、同じ部分は行をまたいで同じ位置から書くこと（MUST）'
+  '`GRS` は、日を書く行（`TL-5`・`TL-6`・`TL-9`）の値を、さらに部分（始めの日・その曜日・その時刻・`-`・終わりの日・その曜日・その時刻）ごとに列に置くこと。`GRS` は、同じ部分を、行をまたいで同じ位置から書くこと'
 
 const SETTINGS = SETTINGS_DEFAULTS as unknown as DocumentSettings
-const TIME_SHOWN = { ...SETTINGS_DEFAULTS, isTimeOfDayVisible: true, viewTimeZone: null } as unknown as DocumentSettings
+const TIME_SHOWN = { ...SETTINGS_DEFAULTS, isTimeOfDayVisible: true, viewTimeZone: { type: 'sameAsScheduleData' } } as unknown as DocumentSettings
 const THE_UID = 3
 
 type Weekday = 'Thu' | 'Fri' | 'Sat'
@@ -39,7 +39,7 @@ const WEEKDAY: Readonly<Record<Language, Readonly<Record<Weekday, string>>>> = {
   ja: { Thu: '木', Fri: '金', Sat: '土' },
   en: { Thu: 'Thu', Fri: 'Fri', Sat: 'Sat' },
 }
-// WHY: 2026-04-23 and 2026-07-16 are Thursdays, 2026-04-24 and 2026-05-01 Fridays, 2026-04-25 a Saturday.
+// Why: 2026-04-23 and 2026-07-16 are Thursdays, 2026-04-24 and 2026-05-01 Fridays, 2026-04-25 a Saturday.
 const dayName = (language: Language, name: Weekday): string => ` (${WEEKDAY[language][name]})`
 
 const sessionIn = (language: Language): ScreenSession => ({
@@ -70,7 +70,7 @@ const readings = {
 
 const tipOf = (task: Readonly<Record<string, unknown>>, language: Language, settings: DocumentSettings = SETTINGS): Tooltip => {
   const shown = { frame: { scrollbars: [] } } as unknown as Omit<ScreenView, 'tooltips'>
-  const schedule: Schedule = scheduleOf({ tasks: [taskOf({ uid: THE_UID, name: 'a named task', ...task })] })
+  const schedule: ScheduleData = scheduleOf({ tasks: [taskOf({ uid: THE_UID, name: 'a named task', ...task })] })
   const tip = tooltipsFromScreenView(shown, settings, sessionIn(language), readings, schedule).find(
     (one) => one.anchor.kind === 'task',
   )
@@ -93,6 +93,7 @@ describe('CR-794 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: TL-10, TL-9, TX-2
 describe('CR-794 TL-10 -- the tip day is yyyy/mm/dd with the year always written', () => {
   for (const language of ['ja', 'en'] as const) {
     const plan = language === 'ja' ? '予定:' : 'Plan:'
@@ -130,6 +131,7 @@ describe('CR-794 TL-10 -- the tip day is yyyy/mm/dd with the year always written
   })
 })
 
+// Spec: TL-13
 describe('CR-794 TL-13 -- Tooltip.rows parts: their join is the value, the value is the text line', () => {
   const FULL = {
     ...RANGE,
@@ -197,6 +199,7 @@ describe('CR-794 TL-13 -- Tooltip.rows parts: their join is the value, the value
   })
 })
 
+// Spec: TL-13
 describe('CR-794 TL-13 -- tooltipElement and keepTooltipsInside line the same part up across lines', () => {
   const WITH_ACTUAL = {
     ...RANGE_WITH_TIME,

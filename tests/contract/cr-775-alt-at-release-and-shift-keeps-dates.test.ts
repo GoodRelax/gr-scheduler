@@ -19,6 +19,7 @@ import type { ScreenPart, ScreenSurface } from '../../src/adapter/screen-rendere
 import { colorOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
+import { drawnSettingsOf, rulerFontSizePxOf } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Selection } from '../../src/entity/document-model/selection/selection'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
@@ -36,7 +37,7 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-// WHY: the column headings of the settings tables are Japanese; they are written as escapes to keep this file ASCII.
+// Why: the column headings of the settings tables are Japanese; they are written as escapes to keep this file ASCII.
 const HEADING_DEFAULT_VALUE = '既定値'
 const HEADING_DEFAULT = '既定'
 
@@ -46,14 +47,13 @@ const numberOf = (table: string, id: string, heading: string): number => {
   return Number(numbers[0])
 }
 
-// WHY: every number below is read from the settings tables, never held here.
-const S_1 = numberOf('T-201', 'S-1', HEADING_DEFAULT_VALUE)
+// Why: every number below is read from the settings tables, never held here.
 const S_8 = numberOf('T-201', 'S-8', HEADING_DEFAULT_VALUE)
 const S_577 = numberOf('T-205', 'S-577', HEADING_DEFAULT)
 const S_578 = numberOf('T-205', 'S-578', HEADING_DEFAULT)
 const S_208 = numberOf('T-206', 'S-208', HEADING_DEFAULT)
 
-// WHY: two task groups, one task in the first; 2026-10-12 is a Monday, 10/14 a Wednesday, 10/15 a Thursday.
+// Why: two task groups, one task in the first; 2026-10-12 is a Monday, 10/14 a Wednesday, 10/15 a Thursday.
 
 const TASK_GROUP_A = '75300000-0000-4000-8000-00000000000a'
 const TASK_GROUP_B = '75300000-0000-4000-8000-00000000000b'
@@ -64,108 +64,100 @@ const TEMPLATE = JSON.parse(
   readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, Record<string, unknown>>
 
-const RULER_FONT = SETTINGS_DEFAULTS['rulerFontSizePx'] as number
+const DEFAULTS: Record<string, unknown> = (() => {
+  const out: Record<string, any> = {}
+  for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
+    const parts = key.split('.')
+    let at = out
+    for (const part of parts.slice(0, -1)) at = at[part] ??= {}
+    at[parts[parts.length - 1]!] = structuredClone(value)
+  }
+  return out
+})()
 
-// WHY: FR-017 judges pxPerDay / (rulerFontSizePx * ratio / S-8) and pxPerDay = S-1 * ratio * zoomX, so the ratio cancels:
-// a zoomX for a wanted judged width is judged * rulerFontSizePx / (S-1 * S-8).
-const zoomXFor = (judged: number): number => (judged * RULER_FONT) / (S_1 * S_8)
+const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(DEFAULTS as DocumentSettings))
+
+const dayWidthFor = (judged: number): number => (judged * RULER_FONT) / S_8
 
 interface Scene {
   readonly start: string
   readonly finish: string
   readonly isTimeOfDayVisible: boolean
-  readonly zoomX: number
-  readonly scrollDate: string
-  readonly scrollDateFraction: number
+  readonly dayWidthPx: number
+  readonly leftEdgeDay: string
+  readonly leftEdgeDayOffsetPercent: number
 }
 
 function fixtureDocument(scene: Scene): Document {
   const template = structuredClone(TEMPLATE)
-  const schedule = template['schedule'] as Record<string, unknown>
+  const data = template['scheduleData'] as Record<string, unknown>
+  const settings = template['documentSettings'] as Record<string, unknown>
   const source = {
     uid: SOURCE,
-    parentTaskUid: null,
-    wbsOrder: 1,
     name: SOURCE_NAME,
     start: scene.start,
     finish: scene.finish,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: 0,
+    grs: {
+      style: {
+        taskShape: 'rectangle',
+        fill: { color: { type: 'theme' }, opacityPercent: 100 },
+        stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+      },
+      taskGroupId: TASK_GROUP_A,
+    },
   }
+  const { statusDate: _statusDate, ...project } = data['project'] as Record<string, unknown>
   return {
     '$schema': template['$schema'],
-    schemaVersion: template['schemaVersion'],
-    schedule: {
-      project: {
-        ...(schedule['project'] as Record<string, unknown>),
-        startDate: '2026-10-12T08:00:00',
-        statusDate: null,
-        uidHighWaterMark: 100,
+    grsJsonVersion: template['grsJsonVersion'],
+    documentStamp: template['documentStamp'],
+    documentSettings: {
+      ...settings,
+      isTimeOfDayVisible: scene.isTimeOfDayVisible,
+      // Why: the progress marker (GA-18) of an unstarted task would cover the middle of a short body.
+      scheduleCanvasElements: { ...(settings['scheduleCanvasElements'] as Record<string, unknown>), isProgressStatusMarkVisible: false },
+      dayWidthPx: scene.dayWidthPx,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: scene.leftEdgeDay,
+        leftEdgeDayOffsetPercent: scene.leftEdgeDayOffsetPercent,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
       },
-      calendars: schedule['calendars'],
+    },
+    scheduleData: {
+      scheduleDataTimeZone: data['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project: { ...project, startDate: '2026-10-12T08:00:00' },
+      calendars: data['calendars'],
       tasks: [source],
-      resources: [],
-      assignments: [],
       taskGroups: [TASK_GROUP_A, TASK_GROUP_B].map((id, order) => ({
         id,
-        parentId: null,
         name: `task group ${order}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [{ taskUid: SOURCE, taskGroupId: TASK_GROUP_A }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...(template['documentSettings'] as Record<string, unknown>),
-      isTimeOfDayVisible: scene.isTimeOfDayVisible,
-      // WHY: the progress marker (GA-18) of an unstarted task would cover the middle of a short body.
-      isProgressMarkerVisible: false,
-      zoomX: scene.zoomX,
-      scrollDate: scene.scrollDate,
-      scrollDateFraction: scene.scrollDateFraction,
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollTaskGroupFraction: 0,
-    },
-    documentStamp: template['documentStamp'],
-    changeLog: [],
   } as unknown as Document
 }
 
-// WHY: SG-2 on the hour tier -- judged between S-577 and S-578.
+// Why: SG-2 on the hour tier -- judged between S-577 and S-578.
 const HOUR_TIER: Scene = {
   start: '2026-10-14T09:00:00',
   finish: '2026-10-14T12:00:00',
   isTimeOfDayVisible: true,
-  zoomX: zoomXFor((S_577 + S_578) / 2),
-  scrollDate: '2026-10-14',
-  scrollDateFraction: 0.25,
+  dayWidthPx: dayWidthFor((S_577 + S_578) / 2),
+  leftEdgeDay: '2026-10-14',
+  leftEdgeDayOffsetPercent: 25,
 }
 
-// WHY: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling S-55 by staying near S-578.
+// Why: SG-2 on the half-hour grid tier (CR-850 folded SG-3 into SG-2) -- judged over S-578, kept under the FR-016 zoomX ceiling S-55 by staying near S-578.
 const HALF_HOUR_TIER: Scene = {
   ...HOUR_TIER,
-  zoomX: zoomXFor(S_578 * 1.3),
+  dayWidthPx: dayWidthFor(S_578 * 1.3),
 }
 
 const SCREEN: FrameEnvironment = { width: 1400, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
@@ -199,7 +191,7 @@ function stage(scene: Scene): Stage {
     readScreenPartAt: (): ScreenPart | null => null,
   }
   const wiring: ScreenWiring = { surface, language: 'en' }
-  const loop = frameLoop({ showSvg: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, fixtureDocument(scene), SCREEN, wiring, undefined, () => undefined)
   drain()
   return {
     loop,
@@ -208,12 +200,12 @@ function stage(scene: Scene): Stage {
       drain()
     },
     selection: () => loop.agentApiSeams().source.readSnapshot().selection as unknown as Selection,
-    tasks: () => loop.document().schedule.tasks,
+    tasks: () => loop.document().scheduleData.tasks ?? [],
   }
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
-const CTRL_SHIFT: Partial<InputModifiers> = { ctrl: true, shift: true }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
+const CTRL_SHIFT: Partial<InputModifiers> = { isCtrlPressed: true, isShiftPressed: true }
 const PLAIN: Partial<InputModifiers> = {}
 
 const pointer = (phase: PointerPhase, at: Point, modifiers: Partial<InputModifiers> = {}): PointerInput => ({
@@ -250,7 +242,7 @@ const planBox = (loop: FrameLoop, uid: number): ScreenRect => {
 
 const hitAt = (loop: FrameLoop, at: Point): Hit | null => itemAtPointer(frameOf(loop).geometry, at.x, at.y, grabSizesOf())
 
-// WHY: the three grabs of a task body -- table T-270 PE-1 / PE-6 through T-266 GA-9 / GA-14 / GA-15.
+// Why: the three grabs of a task body -- table T-270 PE-1 / PE-6 through T-266 GA-9 / GA-14 / GA-15.
 const BODY_GRABS = ['GA-9', 'GA-14', 'GA-15']
 
 const bodyOf = (loop: FrameLoop, uid: number): Point => {
@@ -270,7 +262,7 @@ const groupY = (loop: FrameLoop, taskGroupId: string): number => {
   return found.y
 }
 
-// WHY: a travel of a number of calendar days (fractions allowed) across, and from task group A to `to` down.
+// Why: a travel of a number of calendar days (fractions allowed) across, and from task group A to `to` down.
 const travel = (loop: FrameLoop, days: number, to: string = TASK_GROUP_A): Point => ({
   x: days * pxPerDay(loop),
   y: groupY(loop, to) - groupY(loop, TASK_GROUP_A),
@@ -302,7 +294,7 @@ const theCopy = (before: readonly Task[], after: readonly Task[]): Task => {
 }
 
 const groupOf = (built: Stage, uid: number): string | undefined =>
-  built.loop.document().schedule.taskGroupMembers.find((one) => one.taskUid === uid)?.taskGroupId
+  (built.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)?.grs.taskGroupId
 
 const planOf = (one: Task) => ({ start: one.start, finish: one.finish })
 
@@ -341,12 +333,12 @@ function contextOf(built: Stage): InputContext {
   } as unknown as InputContext
 }
 
-const CTRL_SHIFT_ALT: Partial<InputModifiers> = { ctrl: true, shift: true, alt: true }
-const SHIFT: Partial<InputModifiers> = { shift: true }
-const ALT: Partial<InputModifiers> = { alt: true }
-const SHIFT_ALT: Partial<InputModifiers> = { shift: true, alt: true }
+const CTRL_SHIFT_ALT: Partial<InputModifiers> = { isCtrlPressed: true, isShiftPressed: true, isAltPressed: true }
+const SHIFT: Partial<InputModifiers> = { isShiftPressed: true }
+const ALT: Partial<InputModifiers> = { isAltPressed: true }
+const SHIFT_ALT: Partial<InputModifiers> = { isShiftPressed: true, isAltPressed: true }
 
-// WHY: the intermediate move carries the release-time keys by default, as a hand holding the key does.
+// Why: the intermediate move carries the release-time keys by default, as a hand holding the key does.
 function dragWith(
   built: Stage,
   from: Point,
@@ -363,9 +355,9 @@ function dragWith(
 }
 
 const hasKind = (writes: readonly DocumentCommand[], kind: string): boolean =>
-  writes.some((one) => (one as unknown as { kind: string }).kind === kind)
+  writes.some((one) => one.type === kind)
 
-// WHY: the release is read through the translator with the press row the press gets -- no premise on which row that is.
+// Why: the release is read through the translator with the press row the press gets -- no premise on which row that is.
 function writesOfDrag(
   scene: Scene,
   days: number,
@@ -389,11 +381,12 @@ function writesOfDrag(
 }
 
 const settingsOf = (scene: Scene): DocumentSettings =>
-  ({ ...SETTINGS_DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, zoomX: scene.zoomX }) as unknown as DocumentSettings
+  ({ ...DEFAULTS, isTimeOfDayVisible: scene.isTimeOfDayVisible, dayWidthPx: scene.dayWidthPx }) as unknown as DocumentSettings
 
-// WHY: a pull of 2 h 20 min ends off a quarter hour: the 15-minute snap (11:15) differs from the raw pull (11:20).
+// Why: a pull of 2 h 20 min ends off a quarter hour: the 15-minute snap (11:15) differs from the raw pull (11:20).
 const PULL_DAYS = hours(2 + 20 / 60)
 
+// Spec: T-378, SG-2
 describe('premise: the scenes sit on the T-378 rows they are named after', () => {
   it.each([
     ['SG-2 on the hour tier', HOUR_TIER, 15],
@@ -409,7 +402,8 @@ const T_378_SG_4_RETIRED = '（欠番 —— CR-850 で消した —— `Alt` �
 const T_023_MK_17_RETIRED = '（欠番 —— CR-850 で消した —— `Alt` ＋ 掴み代のドラッグは寄せの単位を選ばず、`MK-12` の割当の無い組合せであり、利用者が `Alt` の 1 分は要らないと定めた）'
 const QUARTER_HOUR_LANDING = { start: '2026-10-14T11:15:00', finish: '2026-10-14T14:15:00' }
 
-// WHY: CR-850 deleted "Alt (SG-4) is read at release"; these cases press the opposite -- Alt at press or release changes nothing.
+// Why: CR-850 deleted "Alt (SG-4) is read at release"; these cases press the opposite -- Alt at press or release changes nothing.
+// Spec: FR-103, T-378, SG-4, MK-17
 describe(`FR-103 / T-378 SG-4 -- ${T_378_SG_4_RETIRED} -- Alt selects no snap unit, at press or at release`, () => {
   it('the retired rows still read as quoted', () => {
     expect(rowOf('T-378', 'SG-4').by['とき']).toBe(T_378_SG_4_RETIRED)
@@ -441,6 +435,7 @@ describe(`FR-103 / T-378 SG-4 -- ${T_378_SG_4_RETIRED} -- Alt selects no snap un
   })
 })
 
+// Spec: FR-107, MK-16
 describe('FR-107 / MK-16 -- a Shift-only body drag keeps the dates whatever the snap unit', () => {
   const RELEASES: readonly [string, Partial<InputModifiers>][] = [
     ['Shift held', SHIFT],
@@ -481,6 +476,7 @@ describe('FR-107 / MK-16 -- a Shift-only body drag keeps the dates whatever the 
   })
 })
 
+// Spec: CY-5, CY-11, MK-15, CY-9
 describe('CY-5 / CY-11 / MK-15 -- a Ctrl+Shift copy keeps the dates; Alt at release does not change that', () => {
   it.each([
     ['Ctrl+Shift', CTRL_SHIFT],
@@ -498,9 +494,9 @@ describe('CY-5 / CY-11 / MK-15 -- a Ctrl+Shift copy keeps the dates; Alt at rele
 
   it('CY-5 -- the Alt-at-release copy writes one pasteTasks with an amount of 0', () => {
     const writes = writesOfDrag(HOUR_TIER, PULL_DAYS, TASK_GROUP_B, CTRL_SHIFT, CTRL_SHIFT_ALT)
-    const pastes = writes.filter((one) => (one as unknown as { kind: string }).kind === 'pasteTasks')
+    const pastes = writes.filter((one) => one.type === 'pasteTasks')
     expect(pastes.length).toBe(1)
-    expect((pastes[0] as unknown as { landing: { shiftMinutes: number } }).landing.shiftMinutes).toBe(0)
+    expect((pastes[0] as unknown as { placement: { shiftMinutes: number } }).placement.shiftMinutes).toBe(0)
   })
 
   it('CY-11 -- Alt held at the release only (no task group change) copies nothing, as CY-9 says for amount 0', () => {
@@ -512,6 +508,7 @@ describe('CY-5 / CY-11 / MK-15 -- a Ctrl+Shift copy keeps the dates; Alt at rele
   })
 })
 
+// Spec: MK-15, MK-12, CY-11
 describe('MK-15 / MK-12 -- a press with Ctrl+Shift+Alt on a selected task body does not copy', () => {
   it.each([
     ['across and one task group down', PULL_DAYS, TASK_GROUP_B],
@@ -535,7 +532,7 @@ describe('MK-15 / MK-12 -- a press with Ctrl+Shift+Alt on a selected task body d
   })
 })
 
-// WHY: WCAG 2.1 contrast of two colors rounded to 8-bit sRGB (CF-6); the cells are #rrggbb or hsl(H S% L%).
+// Why: WCAG 2.1 contrast of two colors rounded to 8-bit sRGB (CF-6); the cells are #rrggbb or hsl(H S% L%).
 function rgbOf(cell: string): readonly [number, number, number] {
   const hex = /^#([0-9a-f]{6})$/i.exec(cell.trim())
   if (hex !== null) {
@@ -568,6 +565,7 @@ function contrastOf(first: string, second: string): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
+// Spec: NFR-007, T-236, S-587, S-155, T-366
 describe('NFR-007 / T-236 S-587 -- the dark pointed-at mark holds 3:1 on the planned bar fill S-155', () => {
   it('S-587 -- dark theme, theme hue 60, not monochrome: ratio >= 3 (T-366 solves S-155 first)', () => {
     const fill = colorOf('S-155', 60, true, false)

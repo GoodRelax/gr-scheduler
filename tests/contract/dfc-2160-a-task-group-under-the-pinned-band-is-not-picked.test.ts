@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { dependencyEndAtPointer, itemsInMarquee } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -31,36 +31,36 @@ const GROUP_OF: Readonly<Record<number, string>> = {
   [SHOWN_UID]: SHOWN_GROUP,
 }
 
-// WHY: the view's top is the third task group, so the second task group lies wholly above it -- under the pinned band.
+// Why: the view's top is the third task group, so the second task group lies wholly above it -- under the pinned band.
 const SCROLLED = {
-  zoomX: 8,
-  scrollDate: day(1),
-  stackDirection: 'down',
+  dayWidthPx: 30,
+  taskPlacementDirection: 'topToBottom',
   pinnedTaskGroupIds: [PINNED_GROUP],
-  scrollTaskGroupId: SHOWN_GROUP,
-  scrollTaskGroupFraction: 0,
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: day(1).slice(0, 10),
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: SHOWN_GROUP,
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
 }
 
 const group = (id: string, order: number): unknown => ({
   id,
-  parentId: null,
   name: id,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto',
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 const build = () => {
   const base = scheduleOf({ tasks: TASKS })
   const schedule = {
     ...base,
+    tasks: (base.tasks ?? []).map((one) => ({ ...one, grs: { ...one.grs, taskGroupId: GROUP_OF[one.uid] } })),
     taskGroups: [group(PINNED_GROUP, 0), group(HIDDEN_GROUP, 1), group(SHOWN_GROUP, 2)],
-    taskGroupMembers: TASKS.map((one) => ({ taskUid: (one as unknown as { uid: number }).uid, taskGroupId: GROUP_OF[(one as unknown as { uid: number }).uid] })),
-  } as unknown as Schedule
+  } as unknown as ScheduleData
   const settings = { ...SETTINGS_DEFAULTS, ...SCROLLED } as unknown as Parameters<typeof layoutFromSchedule>[1]
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return { regions, layout, geometry }
@@ -79,6 +79,7 @@ const placement = (uid: number): { readonly x: number; readonly y: number; reado
   return found as unknown as { readonly x: number; readonly y: number; readonly width: number; readonly planHeight: number }
 }
 
+// Spec: FR-098, EL-1, SL-3
 describe('DFC-2160: what the pinned band shows is all a pick in it can reach (FR-098, EL-1, SL-3)', () => {
   it('FR-098 premise: the hidden task group lies above the foot of the pinned band', () => {
     expect(bandBottom).toBeDefined()

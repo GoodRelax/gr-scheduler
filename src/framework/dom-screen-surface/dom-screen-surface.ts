@@ -1,4 +1,4 @@
-// DomScreenSurface -- public entry of this folder.
+// File: DomScreenSurface: public entry of this folder.
 // @unit      UF-71   (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
@@ -15,18 +15,20 @@ import {
   type ScreenPart,
   type ScreenSurface,
   type ScreenView,
-  type SearchFilterChange,
   type TooltipAnchor,
 } from '../../adapter/screen-renderer/screen-renderer'
-import type { WindowName } from '../../adapter/screen-renderer/screen-renderer'
+import { UI_PART_NAMES, type WindowName } from '../../adapter/screen-renderer/screen-renderer'
+import { windowReadersOf, type WindowReaders } from './window-frame-drawing'
+
+export type { WindowReaders } from './window-frame-drawing'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import iconGlyphs from './icon-glyphs.json'
-import { fillScreenFrame, horizontalScrollbar, panelEdge } from './screen-frame-drawing'
-import { appHeaderStyle, fillAppHeader } from './app-header-drawing'
+import { fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, startupAppHeaderHeightPx, watchAppHeaderHeight } from './screen-frame-drawing'
+import { appHeaderStyle, headerCommandsCss, markSurfaceStanding } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
-import { PALETTE_GRAB_BAND_ENTRY, paletteElement } from './command-palette-drawing'
+import { fillCommandPalette, paletteBandWatch, type PaletteOpeningJudge } from './command-palette-drawing'
 import { fieldEditingOf } from './field-editing'
-import { keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
+import { hyperlinkMarkPartOf, keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
 import {
   fillPropertiesPanel,
   fitPanelFields,
@@ -43,41 +45,38 @@ import {
   fillTaskGroupGrabCues,
   fillTaskGroupTitleTree,
   foldedTaskGroupCountElement,
+  headEntriesInRunOrder,
   headEntryElements,
-  headFoldedTaskGroupCountRight,
+  headFoldedTaskGroupCountPlace,
   markFoldedTaskGroupCount,
   markHeadEntries,
-  taskGroupControlsHeightReporter,
-  taskGroupControlsMeasureKey,
+  taskGroupControlsHeightWatch, watchTaskGroupLinkDrags,
   taskGroupGrabCuesOf,
   taskGroupRowsOf,
   taskGroupsTopPx,
 } from './task-group-panel-drawing'
 import { helpWindowPainter, modalElement } from './open-modals-drawing'
-import { HOLIDAY_SETTINGS_TARGET_ATTRIBUTE, isHolidaySettingsModal, replaceKeepingListScroll } from './holiday-settings-drawing'
+import { HOLIDAY_SETTINGS_TARGET_ATTRIBUTE, holidaySettingsWindowPainter } from './holiday-settings-drawing'
 import { SEARCH_WORD_ROW, searchPanelPainter, type TableWindowIdentity, type TableWindowView } from './search-panel-drawing'
 import { WINDOW_GRAB_ATTRIBUTE, type PointAsked } from './window-frame-drawing'
 
 const UNIT_ROW = 'UF-71'
 
-// see T-337
-const HELP_MODAL_SURFACE = 'Help Modal'
+const HELP_MODAL_SURFACE = 'Help Window'
 
-const SEARCH_PANEL_SURFACE = 'Search Panel'
+const SEARCH_PANEL_SURFACE = 'Search Window'
 
-// see U-66, RW-5, DT-8
-const REPORT_IDENTITY: TableWindowIdentity = { window: 'delayDiagnosticsReport', role: 'Delay Diagnostics Report', visibilityColumn: 'DT-8' }
+const REPORT_IDENTITY: TableWindowIdentity = { window: 'delayDiagnosisReport', role: 'Delay Diagnosis Report', visibilityColumn: 'DT-8' }
 
-// see U-49, RO-6, RQ-1
-const RESOURCE_LIST_IDENTITY: TableWindowIdentity = { window: 'resourceList', role: 'Resource List', visibilityColumn: 'RQ-1' }
+const RESOURCE_LIST_IDENTITY: TableWindowIdentity = { window: 'resourceList', role: UI_PART_NAMES['U-49'], visibilityColumn: 'RQ-1' }
 
 export const ROLE = {
   appHeader: 'App Header',
   branding: 'Branding',
   brandingDivider: 'Branding Divider',
   titleAndFileStrip: 'Title And File Strip',
-  documentTitleGround: 'Document Title Ground',
-  documentTitle: 'Document Title',
+  documentTitleGround: 'Project Title Ground',
+  documentTitle: 'Project Title',
   fileStatus: 'File Status',
   openedFileName: 'Opened File Name',
   fileSavedAt: 'File Saved At',
@@ -87,19 +86,19 @@ export const ROLE = {
   taskGroupPanel: 'Task Group Panel',
   taskGroupTitleTree: 'Task Group Title Tree',
   pinnedTaskGroup: 'Pinned Task Group',
-  taskGroupExpander: 'Task Group Expander',
-  taskGroupPin: 'Task Group Pin',
+  taskGroupExpander: 'Task Group Buttons',
+  taskGroupPin: 'Pin Button',
   propertiesPanel: 'Properties Panel',
-  commandPalette: 'Command Palette',
+  commandPalette: UI_PART_NAMES['U-26'],
   paletteGroups: 'Palette Groups',
   paletteCommands: 'Palette Commands',
   notices: 'Notification Area',
   confirmation: 'Confirmation',
   tooltips: 'Tooltip',
   dropCue: 'Drop Cue',
-  taskGroupDropLine: 'Task Group Drop Line',
-  taskGroupGrabCopy: 'Task Group Grab Copy',
-  taskGroupGrabCues: 'Task Group Grab Cues',
+  taskGroupDropLine: 'Drop Line',
+  taskGroupGrabCopy: 'Drag Copy',
+  taskGroupGrabCues: 'Interaction Cues',
 } as const
 
 export const HOST_ENTER = 'Enter'
@@ -114,44 +113,35 @@ export const REPORT_REASON_ATTRIBUTE = 'data-report-reason'
 
 export const SEPARATE_NOTE_ATTRIBUTE = 'data-separate-note'
 
+export const ORIGIN_MATCH_NOTE_ATTRIBUTE = 'data-origin-match-note'
+
 export const NOTICE_BOX_ATTRIBUTE = 'data-notice-box'
 
 export const NOTICE_BOX_REASON_SEPARATOR = ' '
 
-const SURFACE_FIELD_SELECTOR = '[data-field-row]'
-
-/** @purity semi-pure-b */
-function surfaceFieldPlaceOf(layer: Element, focused: Element | null): number {
-  return focused === null ? -1 : [...layer.querySelectorAll(SURFACE_FIELD_SELECTOR)].indexOf(focused)
-}
-
-/** @purity non-pure */
-function focusSurfaceFieldAt(layer: Element, place: number): void {
-  if (place < 0) return
-  const field = layer.querySelectorAll(SURFACE_FIELD_SELECTOR)[place] as Partial<HTMLElement> | undefined
-  if (typeof field?.focus === 'function') field.focus()
-}
-
-// see IF-9, WC-2, WC-4, WC-8
-/** @purity semi-pure-b */
+// Spec: IF-9, WC-2, WC-4, WC-8
+/** @purity semi-pure-mutable */
 function holidaySettingsTargetOf(first: Element | null): Pick<ScreenPart, 'holidaySettingsTarget'> {
   const target = first?.closest(`[${HOLIDAY_SETTINGS_TARGET_ATTRIBUTE}]`)?.getAttribute(HOLIDAY_SETTINGS_TARGET_ATTRIBUTE)
   return target === undefined || target === null ? {} : { holidaySettingsTarget: target }
 }
 
-// see NT-2, IF-9
-/** @purity semi-pure-b */
+// Spec: NT-2, IF-9
+/** @purity semi-pure-mutable */
 function noticeBoxOf(first: Element | null): Pick<ScreenPart, 'noticeBoxReasons'> {
   const box = first?.closest(`[${NOTICE_BOX_ATTRIBUTE}]`)?.getAttribute(NOTICE_BOX_ATTRIBUTE)
   return box === undefined || box === null ? {} : { noticeBoxReasons: box.split(NOTICE_BOX_REASON_SEPARATOR) }
 }
 
-// WHY: members that share a row stay apart; each follows its own rule and may be recolored alone.
+// Why: members that share a row stay apart; each follows its own rule and may be recolored alone.
 const PAINT_ROW = {
   ground: 'S-146',
   ink: 'S-147',
   quiet: 'S-148',
   rule: 'S-149',
+  noticeGround: 'S-641',
+  noticeRule: 'S-642',
+  noticeQuiet: 'S-643',
   panel: 'S-150',
   grabStrip: 'S-231',
   shadow: 'S-170',
@@ -186,6 +176,9 @@ export const PAINT = {
   ink: painted('ink'),
   quiet: painted('quiet'),
   rule: painted('rule'),
+  noticeGround: painted('noticeGround'),
+  noticeRule: painted('noticeRule'),
+  noticeQuiet: painted('noticeQuiet'),
   panel: painted('panel'),
   grabStrip: painted('grabStrip'),
   shadow: painted('shadow'),
@@ -212,33 +205,32 @@ export const PAINT = {
 
 /** @purity pure */
 export function stateGround(paint: string, depthTaskGroup: 'S-214' | 'S-215'): string {
-  // WHY: color-mix, not opacity, which would fade the task group's name and controls with the ground.
+  // Why: color-mix, not opacity, which would fade the task group's name and controls with the ground.
   return `color-mix(in srgb, ${paint} ${NOT_STORED_STATE_GROUND_PERCENTS[depthTaskGroup]}%, transparent)`
 }
 
-// see FR-029, FR-051, FR-053
+// Spec: FR-029, FR-051, FR-053, IMPS-1105, DS-6, IMPS-1775, IMPS-1776, IMPS-1851, IMPS-1852
 /** @purity pure */
 export function chromeScaledPx(px: number): number {
   return px * NOT_STORED_CHROME_SCALE['S-235']
 }
 
-// see FR-029, S-243
-// TRAP: S-243 on the Task Group Panel and S-141 on every other surface; the box and frame line never differ.
+// Trap: S-243 on the Task Group Panel and S-141 on every other surface; the box and frame line never differ.
 type EntranceGapTaskGroup = 'S-141' | 'S-243'
 
-// see FR-029
+// Spec: FR-029, IMPS-1103, IMPS-1106
 /** @purity pure */
 export function entranceGapPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number {
   return chromeScaledPx(NOT_STORED_ICON_SIZES[gapTaskGroup])
 }
 
-// see FR-029
+// Spec: FR-029, IMPS-1104
 /** @purity pure */
 export function entranceBorderPx(): number {
   return chromeScaledPx(NOT_STORED_ICON_SIZES['S-237'])
 }
 
-// see FR-029
+// Spec: FR-029, IMPS-1104
 /** @purity pure */
 export function entranceOuterWidthPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number {
   return chromeScaledPx(
@@ -247,7 +239,7 @@ export function entranceOuterWidthPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141
   )
 }
 
-// see FR-029, LF-16, HF-19
+// Spec: FR-029, LF-16, HF-19
 /** @purity pure */
 export function entranceOuterHeightPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number {
   return chromeScaledPx(
@@ -255,7 +247,7 @@ export function entranceOuterHeightPx(gapTaskGroup: EntranceGapTaskGroup = 'S-14
   )
 }
 
-// see FR-029
+// Spec: IMPS-1103
 /** @purity pure */
 function entryGlyphRoom(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string {
   return (
@@ -269,20 +261,20 @@ function entryGlyphRoom(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string {
 
 const GLYPH_TOKEN = /\{(IC-\d+[a-z]?)\}/
 
-// see FR-036, EZ-2
-// TRAP: the dictionary embeds a glyph as {IC-nn}; printing the token as text shows the row id.
+// Spec: FR-036, EZ-2, IMPS-1180
+// Trap: the dictionary embeds a glyph as {IC-nn}; printing the token as text shows the row id.
 /** @purity non-pure */
 export function appendAssignment(
   host: Document,
   target: HTMLElement,
   written: string,
-  wrapsWords: boolean,
+  isWordWrapped: boolean,
 ): void {
   const pieces = written.split(GLYPH_TOKEN)
-  pieces.forEach((piece, at) => {
+  pieces.forEach(/** @purity non-pure */ (piece, at) => {
     if (at % 2 === 0) {
       if (piece === '') return
-      if (!wrapsWords) {
+      if (!isWordWrapped) {
         target.append(piece)
         return
       }
@@ -307,6 +299,7 @@ export function entryStyle(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string
   )
 }
 
+// Spec: IMPS-1110
 /** @purity pure */
 export function entryFaintStyle(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): string {
   return (
@@ -317,7 +310,6 @@ export function entryFaintStyle(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): s
   )
 }
 
-// see FR-029, T-237, EN-8
 const ENTRANCE_STATE_FILL = [
   ['EN-8', PAINT.scheduleFilter, PAINT.scheduleFilterGlyph],
   ['EN-1', PAINT.armed, PAINT.ground],
@@ -325,15 +317,16 @@ const ENTRANCE_STATE_FILL = [
   ['EN-3', PAINT.pinned, PAINT.ground],
   ['EN-4', PAINT.pressed, PAINT.ground],
   ['EN-6', PAINT.pressed, PAINT.ground],
+  ['EN-9', PAINT.pressed, PAINT.ground],
 ] as const
 
 type EntranceStateRow = (typeof ENTRANCE_STATE_FILL)[number][0]
 
-// see FR-029, T-237
+// Spec: FR-029, T-237, EN-1, EN-2, EN-3, EN-4, EN-5, EN-7, EN-9, IMPS-1118, IMPS-1119, IMPS-88
 /** @purity pure */
 export function entranceStateFill(standing: readonly EntranceStateRow[]): string {
-  for (const [rowId, color, glyph] of ENTRANCE_STATE_FILL) {
-    if (standing.includes(rowId)) return `background:${color};color:${glyph};`
+  for (const [specTableRowId, color, glyph] of ENTRANCE_STATE_FILL) {
+    if (standing.includes(specTableRowId)) return `background:${color};color:${glyph};`
   }
   return ''
 }
@@ -346,6 +339,7 @@ const STOPPING_BOX =
 
 const APP_HEADER_BLOCK_PADDING = '0.375em'
 
+// Spec: IMPS-1221, IMPS-1222
 export const STYLE = {
   root:
     'position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;' +
@@ -354,7 +348,7 @@ export const STYLE = {
     'position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;' +
     `font:inherit;color:${PAINT.ink};`,
   layer: 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;',
-  // TRAP: isolate the Task Group Title Tree, so a hovered task group's raise stays inside it; unisolated it
+  // Trap: isolate the Task Group Title Tree, so a hovered task group's raise stays inside it; unisolated it
   // lifts the task group over every later layer, the divider band and the modals included.
   treeIsolation: 'isolation:isolate;',
   appHeader:
@@ -362,16 +356,13 @@ export const STYLE = {
     `align-items:center;padding:${APP_HEADER_BLOCK_PADDING} 0.75em;line-height:1.5;` +
     `overflow:hidden;white-space:nowrap;background:${PAINT.ground};color:${PAINT.ink};` +
     `border-bottom:1px solid ${PAINT.rule};pointer-events:auto;`,
-  // see FR-039, S-529
-  // TRAP: every text here stays at S-529's normal weight, the h2 heading included; the bold are S-245 (OC-1 labels),
-  // S-463 (the Document Title, documentTitleStyle in app-header-drawing.ts) and NT-7's answer initial.
+  // Trap: every text here stays at S-529's normal weight, the h2 heading included; the bold are S-245 (OC-1 labels),
+  // S-463 (the Project Title, documentTitleStyle in app-header-drawing.ts) and NT-7's answer initial.
   documentTitle: 'min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.2;',
   brandingSeat: 'display:inline-flex;align-items:center;flex-shrink:0;',
-  brandingDivider:
-    `flex-shrink:0;align-self:stretch;margin-block:-${APP_HEADER_BLOCK_PADDING};background:${PAINT.brandingDivider};`,
-  // WHY: x-only clip lets file lines hang into the padding the title's border-block grounds; contain:inline-size: name adds no width.
-  titleAndFileStrip:
-    'display:flex;align-items:center;flex:1 1 0;min-width:0;align-self:stretch;overflow-x:clip;overflow-y:visible;',
+  brandingDivider: `flex-shrink:0;align-self:stretch;margin-block:-${APP_HEADER_BLOCK_PADDING};background:${PAINT.brandingDivider};`,
+  // Why: x-only clip lets file lines hang into the padding the title's border-block grounds; contain:inline-size: name adds no width.
+  titleAndFileStrip: 'display:flex;align-items:center;flex:1 1 0;align-self:stretch;overflow-x:clip;overflow-y:visible;',
   documentTitleGround:
     'position:relative;z-index:1;display:flex;align-items:center;flex:0 1 auto;min-width:0;' +
     `background:${PAINT.ground};border-block:${APP_HEADER_BLOCK_PADDING} solid ${PAINT.ground};` +
@@ -382,13 +373,13 @@ export const STYLE = {
   documentTitleEntry:
     'box-sizing:border-box;width:100%;min-width:0;font:inherit;color:inherit;' +
     'background:transparent;border:0;padding:0;margin:0;',
-  // WHY: height 0, its lines hanging evenly about the header's middle, so the box never sets the header's height.
+  // Why: height 0, its lines hanging evenly about the header's middle, so the box never sets the header's height.
   fileStatus:
     `flex:1 0 auto;color:${PAINT.quiet};display:flex;height:0;` +
     `flex-direction:column;justify-content:center;align-items:flex-end;line-height:1.2;`,
   openedFileName: 'align-self:stretch;contain:inline-size;display:flex;justify-content:flex-end;',
   fileSavedAt: 'flex-shrink:0;white-space:pre;',
-  headerCommands: 'display:flex;align-items:center;gap:0.25em;',
+  headerCommands: 'display:flex;align-items:center;gap:0.25em;flex:0 1 auto;overflow-x:auto;overflow-y:hidden;',
   languageCode:
     'display:inline-block;vertical-align:middle;margin-left:0.25em;' +
     'font-size:0.8em;line-height:1;pointer-events:none;',
@@ -399,15 +390,14 @@ export const STYLE = {
   scrollbarThumb: `position:absolute;background:${PAINT.quiet};border-radius:0.25em;`,
   taskGroupPanel: `position:absolute;background:${PAINT.panel};`,
   panelCornerEntry: 'position:absolute;top:0;right:0;pointer-events:auto;',
-  // see HF-19
-  // WHY: clip across only; the controls' lattice may hang below a task group shorter than it.
+  // Why: clip across only; the controls' lattice may hang below a task group shorter than it.
   taskGroupTitle:
     'box-sizing:border-box;display:flex;align-items:flex-start;' +
     'overflow-x:clip;overflow-y:visible;white-space:nowrap;' +
     `background:${PAINT.panel};color:${PAINT.ink};` +
     'pointer-events:auto;',
   taskGroupLabel: 'flex:1;overflow:hidden;',
-  // TRAP: in the flex flow each control would take room from the name, so the browser's
+  // Trap: in the flex flow each control would take room from the name, so the browser's
   // ellipsis cuts it while isLabelTruncated stays false and no tooltip is raised (FR-085).
   taskGroupControl:
     `position:absolute;font:inherit;background:transparent;color:${PAINT.ink};` +
@@ -420,8 +410,7 @@ export const STYLE = {
   heading: 'font-weight:normal;margin:0 0 0.5em 0;',
   field: 'display:flex;gap:0.5em;line-height:1.6;',
   fieldName: `color:${PAINT.quiet};min-width:9em;`,
-  // see FR-053, GR-19, JDG-660
-  // WHY: the band stays clamped in frame-loop.ts (paletteCornerInWindow); a palette wider or
+  // Why: the band stays clamped in command-palette-place.ts (paletteCornerInWindow); a palette wider or
   // taller than the window is otherwise left alone, since content decides its size (S-135a note).
   commandPalette:
     `box-sizing:border-box;background:${PAINT.panel};color:${PAINT.ink};` +
@@ -435,7 +424,7 @@ export const STYLE = {
     'cursor:pointer;pointer-events:auto;',
   paletteContents: 'padding:0.5em;',
   paletteGroup: '',
-  // WHY: start keeps auto columns from stretching to a wider sibling group (FR-053, S-488).
+  // Why: start keeps auto columns from stretching to a wider sibling group (FR-053, S-488).
   paletteCommands: 'display:grid;justify-content:start;gap:0.25em;',
   armedText: `color:${PAINT.ink};`,
   modal: STOPPING_BOX,
@@ -454,16 +443,20 @@ export const STYLE = {
   helpLegalText: 'white-space:pre-wrap;margin:0.5em 0 0;',
   helpLink: `color:${PAINT.link};text-decoration:underline;`,
   formatChoices: 'display:grid;grid-template-columns:max-content;grid-auto-rows:1fr;',
-  // TRAP: `left:50%` with a transform, or a `max-width`, shrinks or wraps the telling (NT-9).
+  // Trap: `left:50%` with a transform, or a `max-width`, shrinks or wraps the telling (NT-9).
   notices:
     'position:absolute;left:0;right:0;pointer-events:none;' +
     'display:flex;flex-direction:column;align-items:center;',
+  // Spec: NT-10, S-641, S-642, S-643
   notice:
-    `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.ground};` +
-    `color:${PAINT.ink};border:1px solid ${PAINT.rule};pointer-events:auto;` +
+    `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.noticeGround};` +
+    `color:${PAINT.ink};border:1px solid ${PAINT.noticeRule};pointer-events:auto;` +
     'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;',
   noticeDismiss: 'flex:none;',
-  noticeNextStep: `color:${PAINT.quiet};`,
+  // Why: a next step may hold numbered steps on their own lines (RS-100); pre-line draws the line breaks.
+  noticeNextStep: `color:${PAINT.noticeQuiet};white-space:pre-line;`,
+  // Why: Import Report and Difference Review are not notification boxes, so NT-10 leaves their text on S-148.
+  reportNextStep: `color:${PAINT.quiet};`,
   noticeLink: `color:${PAINT.ink};text-decoration:underline;`,
   confirmation: STOPPING_BOX + 'display:flex;flex-direction:column;overflow:hidden;',
   confirmationHeader:
@@ -481,7 +474,7 @@ export const STYLE = {
   watermarkUnlockEntry:
     `display:block;box-sizing:border-box;width:100%;margin:0.5em 0;font:inherit;` +
     `background:${PAINT.ground};color:${PAINT.ink};border:1px solid ${PAINT.rule};`,
-  // TRAP: none, or the box takes the press meant for the entrance under it (IN-3, UZ-2).
+  // Trap: none, or the box takes the press meant for the entrance under it (IN-3, UZ-2).
   tooltip:
     'position:absolute;width:max-content;white-space:normal;' +
     `padding:0.25em 0.5em;background:${PAINT.ground};` +
@@ -489,7 +482,7 @@ export const STYLE = {
   hidden: 'display:none;position:absolute;',
 } as const
 
-// see FR-029
+// Spec: IMPS-1102
 /** @purity pure */
 function glyphStyle(): string {
   const side = chromeScaledPx(NOT_STORED_ICON_SIZES['S-138'])
@@ -499,54 +492,51 @@ function glyphStyle(): string {
   )
 }
 
-// see FR-041
 export interface ScreenTheme {
   readonly preference: 'light' | 'dark'
   readonly hue: number
-  // see S-74
-  // WHY: optional, so a theme read before monochrome reached the screen still paints in color.
-  readonly monochrome?: boolean
+  // Why: optional, so a theme read before monochrome reached the screen still paints in color.
+  readonly isMonochrome?: boolean
 }
 
-// see FR-041, S-74, CF-1
-// TRAP: every H, not the first (DFC-754); and the one graying of SvgRenderer, so screen and export agree.
-// WHY: a row the schedule picture also paints takes the picture's solved value (T-366), never its own cell.
+// Spec: FR-041, S-74, CF-1, IMPS-138, IMPS-168, IMPS-169
+// Trap: every H, not the first (DFC-754); and the one graying of SvgRenderer, so screen and export agree.
+// Why: a row the schedule picture also paints takes the picture's solved value (T-366), never its own cell.
 /** @purity pure */
-function hued(rowId: string, written: string, followsHue: boolean, theme: ScreenTheme): string {
-  if (isScheduleColorRow(rowId)) {
-    return colorOf(rowId, theme.hue, theme.preference === 'dark', theme.monochrome === true)
+function hued(specTableRowId: string, written: string, isFollowingHue: boolean, theme: ScreenTheme): string {
+  if (isScheduleColorRow(specTableRowId)) {
+    return colorOf(specTableRowId, theme.hue, theme.preference === 'dark', theme.isMonochrome === true)
   }
-  const colored = followsHue ? written.replace(/\bH\b/g, String(theme.hue)) : written
-  return theme.monochrome === true ? achromatic(colored) : colored
+  const colored = isFollowingHue ? written.replace(/\bH\b/g, String(theme.hue)) : written
+  return theme.isMonochrome === true ? achromatic(colored) : colored
 }
 
-// see FR-041
+// Spec: FR-041, IMPS-137, IMPS-150
 /** @purity pure */
 export function themeStyle(theme: ScreenTheme): string {
   let written = `color-scheme:${theme.preference};`
-  for (const [name, rowId] of Object.entries(PAINT_ROW)) {
-    const row = SCREEN_COLORS[rowId]
+  for (const [name, specTableRowId] of Object.entries(PAINT_ROW)) {
+    const row = SCREEN_COLORS[specTableRowId]
     if (row === undefined) continue
     const chosen = theme.preference === 'dark' ? row.dark : row.light
-    written += `--gr-${name}:${hued(rowId, chosen, row.followsHue, theme)};`
+    written += `--gr-${name}:${hued(specTableRowId, chosen, row.isFollowingHue, theme)};`
   }
-  // see FR-133, SQ-5, DT-1
-  for (const rowId of MARK_COLOR_ROWS) {
-    const row = SCREEN_COLORS[rowId]
+  for (const specTableRowId of MARK_COLOR_ROWS) {
+    const row = SCREEN_COLORS[specTableRowId]
     if (row === undefined) continue
     const chosen = theme.preference === 'dark' ? row.dark : row.light
-    written += `${markColorVariableOf(rowId)}:${hued(rowId, chosen, row.followsHue, theme)};`
+    written += `${markColorVariableOf(specTableRowId)}:${hued(specTableRowId, chosen, row.isFollowingHue, theme)};`
   }
   return written
 }
 
-// see FR-039, S-246
+// Spec: IMPS-1215, IMPS-1216
 /** @purity pure */
-function typefaceStyle(): string {
+export function typefaceStyle(): string {
   return `font-family:${NOT_STORED_TYPEFACES['S-246']};`
 }
 
-// see FR-041
+// Spec: FR-041, IMPS-148, IMPS-149, IMPS-150
 /** @purity pure */
 export function pageGroundStyle(theme: ScreenTheme): string {
   const ground = SCREEN_COLORS[PAINT_ROW.ground]
@@ -556,29 +546,28 @@ export function pageGroundStyle(theme: ScreenTheme): string {
   const chosen = theme.preference === 'dark' ? ground.dark : ground.light
   return (
     `color-scheme:${theme.preference};` +
-    `background:${hued(PAINT_ROW.ground, chosen, ground.followsHue, theme)};`
+    `background:${hued(PAINT_ROW.ground, chosen, ground.isFollowingHue, theme)};`
   )
 }
 
 export const TASK_GROUP_GRAB_STRIP_MARK = 'data-task-group-grab'
 
-// TRAP: here, not in the drawing file (HF-15): the hover sheet reads it at load, where the import cycle sees undefined.
+// Trap: here, not in the drawing file (HF-15): the hover sheet reads it at load, where the import cycle sees undefined.
 export const TASK_GROUP_CARRIED_MARK = 'data-task-group-carried'
 
 export const SCROLLBAR_AXIS_ATTRIBUTE = 'data-axis'
 
 export const SCREEN_Z_ORDER_ATTRIBUTE = 'data-uz'
 
-// see T-337
-// WHY: front to back, exactly the table's row ids; z-index comes only from a row's place here (R2.7).
+// Why: front to back, exactly the table's row ids; z-index comes only from a row's place here (R2.7).
 export const SCREEN_Z_ORDER: readonly string[] = [
   'UZ-1',
   'UZ-2',
   'UZ-3',
   'UZ-4',
   'UZ-5',
-  'UZ-6',
   'UZ-13',
+  'UZ-6',
   'UZ-7',
   'UZ-8',
   'UZ-10',
@@ -586,24 +575,23 @@ export const SCREEN_Z_ORDER: readonly string[] = [
   'UZ-12',
 ]
 
-// see T-337
+// Spec: IMPS-1749, IMPS-1752, UZ-10, UZ-11, UZ-13, UZ-2, UZ-3, UZ-4, UZ-5, UZ-7, UZ-8, IMPS-1162, IMPS-1803
 /** @purity pure */
-function zIndexOf(rowId: string): number {
-  const at = SCREEN_Z_ORDER.indexOf(rowId)
-  if (at < 0) throw new Error(`table T-337 has no row ${rowId}`)
+function zIndexOf(specTableRowId: string): number {
+  const at = SCREEN_Z_ORDER.indexOf(specTableRowId)
+  if (at < 0) throw new Error(`table T-337 has no row ${specTableRowId}`)
   return SCREEN_Z_ORDER.length - at
 }
 
-// see T-337
 /** @purity pure */
-function zIndexStyle(rowId: string): string {
-  return `z-index:${zIndexOf(rowId)};`
+function zIndexStyle(specTableRowId: string): string {
+  return `z-index:${zIndexOf(specTableRowId)};`
 }
 
 /** @purity non-pure */
-function markZOrder(element: HTMLElement, rowId: string): void {
-  element.setAttribute(SCREEN_Z_ORDER_ATTRIBUTE, rowId)
-  element.style.zIndex = String(zIndexOf(rowId))
+function markZOrder(element: HTMLElement, specTableRowId: string): void {
+  element.setAttribute(SCREEN_Z_ORDER_ATTRIBUTE, specTableRowId)
+  element.style.zIndex = String(zIndexOf(specTableRowId))
 }
 
 const TASK_GROUP_TREE_NOT_CARRIED = `[data-unit="${UNIT_ROW}"] [${TASK_GROUP_CARRIED_MARK}="false"]`
@@ -621,8 +609,7 @@ const TASK_GROUP_CONTROL_SHOWN_CSS =
   `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-icon="${ADD_CHILD_ROW_ENTRY}"],` +
   `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-icon="${DELETE_ROW_ENTRY}"]` +
   '{visibility:visible;}' +
-  // see HF-6, HF-19
-  // WHY: task groups paint in tree order, so a later task group covers a hanging group and takes its pointer.
+  // Why: task groups paint in tree order, so a later task group covers a hanging group and takes its pointer.
   `${TASK_GROUP_TREE_NOT_CARRIED} > [data-group-id]:hover` +
   '{z-index:1;}'
 
@@ -632,21 +619,29 @@ const PALETTE_FAINT_CSS =
   `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.commandPalette}"]:not(:hover)` +
   `{opacity:${PALETTE_FAINTNESS};}`
 
-// see FR-029
+// Why: marks an entrance whose ground is a state fill other than EN-1 / EN-2 (EN-6, EN-8), so the hover keeps that fill.
+export const STATE_FILLED_ATTRIBUTE = 'data-state-filled'
+
+// Spec: IMPS-1117, IMPS-1118, EN-6, EN-8
 /** @purity pure */
 function entranceHoverGroundCss(): string {
   return (
-    // TRAP: `[data-icon]` without `button` tints the whole grab band, since IC-75 sits inside it.
+    // Trap: `[data-icon]` without `button` tints the whole grab band, since IC-75 sits inside it.
     `[data-unit="${UNIT_ROW}"] button[data-icon]:not([aria-disabled="true"])` +
-    ':not([data-armed="true"]):not([data-pressed="true"]):not([data-pinned="true"])' +
-    // WHY: `!important` because entrance grounds are inline declarations, which outrank any rule.
-    `:hover{background:${stateGround(PAINT.hoveredEntrance, 'S-214')} !important;}`
+    `:not([data-armed="true"]):not([data-pressed="true"]):not([data-pinned="true"]):not([${STATE_FILLED_ATTRIBUTE}])` +
+    // Why: `!important` because entrance grounds are inline declarations, which outrank any rule.
+    `:hover{background:${stateGround(PAINT.hoveredEntrance, 'S-214')} !important;}` +
+    // Trap: replacing a state fill with the faint hover ground leaves the S-146 glyph on a near-white ground (DFC-4033).
+    `[data-unit="${UNIT_ROW}"] button[data-armed="true"]:not([aria-disabled="true"]):hover,` +
+    `[data-unit="${UNIT_ROW}"] button[${STATE_FILLED_ATTRIBUTE}]:not([aria-disabled="true"]):hover` +
+    `{box-shadow:inset 0 0 0 100vmax ${stateGround(PAINT.hoveredEntrance, 'S-214')};}`
   )
 }
 
+// Spec: IMPS-1804, IMPS-1847
 /** @purity pure */
 function hoverCss(): string {
-  return TASK_GROUP_CONTROL_SHOWN_CSS + PALETTE_FAINT_CSS + entranceHoverGroundCss() + POINTER_SHAPE_CSS
+  return TASK_GROUP_CONTROL_SHOWN_CSS + PALETTE_FAINT_CSS + entranceHoverGroundCss() + POINTER_SHAPE_CSS + headerCommandsCss(ROLE.headerCommands)
 }
 
 const POINTER_SHAPE_ATTRIBUTE = 'data-pointer-shape-shown'
@@ -660,8 +655,8 @@ export function showPointerShapeOver(mount: HTMLElement, spelling: string): stri
   return spelling
 }
 
-// see FR-051, HF-19
-// WHY: a hanging group may cross canvasPadding but not the horizontal Scrollbars band; no band
+// Spec: FR-051, HF-19
+// Why: a hanging group may cross canvasPadding but not the horizontal Scrollbars band; no band
 // lies under the Task Group Panel, so the tree stops where the chart's band starts.
 /** @purity non-pure */
 function markFrame(root: HTMLElement, taskGroupTitleTree: HTMLElement, grabCueLayer: HTMLElement, frame: ScreenFrame): void {
@@ -674,7 +669,7 @@ function markFrame(root: HTMLElement, taskGroupTitleTree: HTMLElement, grabCueLa
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
-const GLYPH_BY_ROW = new Map(iconGlyphs.glyphs.map((one) => [one.rowId, one.elements]))
+const GLYPH_BY_ROW = new Map(iconGlyphs.glyphs.map((one) => [one.specTableRowId, one.elements]))
 
 /** @purity pure */
 export function boxStyle(box: ScreenRect): string {
@@ -684,20 +679,20 @@ export function boxStyle(box: ScreenRect): string {
   )
 }
 
-// see IN-3, EZ-6, DFC-1287, DFC-1720
+// Spec: IN-3, EZ-6
 /** @purity pure */
 export function anchorKey(anchor: TooltipAnchor): string {
   if (anchor.kind === 'icon') {
-    return [anchor.kind, anchor.surface, anchor.icon, anchor.taskGroupId].filter((one) => one !== undefined).join(' ')
+    return [anchor.kind, anchor.surface, anchor.icon, anchor.taskGroupId, anchor.hyperlinkFigure].filter((one) => one !== undefined).join(' ')
   }
   if (anchor.kind === 'taskGroupTitle') return `taskGroupTitle ${anchor.taskGroupId}`
   if (anchor.kind === 'scrollbar') return `scrollbar ${anchor.axis}`
   return `${anchor.kind} ${anchor.taskUid}`
 }
 
-// see GR-24, WB-10, IF-9
-// WHY: the range keeps the band inside the browser window; the body may hang below it (WB-10).
-/** @purity semi-pure-b */
+// Spec: GR-24, WB-10, IF-9, IMPS-1164
+// Why: the range keeps the band inside the browser window; the body may hang below it (WB-10).
+/** @purity semi-pure-mutable */
 function closeOnlyTitledGrabOf(modalLayer: Element, first: Element | null, walked: ScreenPart | null): ScreenPart | null {
   const band = first?.closest(`[${WINDOW_GRAB_ATTRIBUTE}]`) ?? null
   const modal = modalLayer.firstElementChild
@@ -729,8 +724,7 @@ function described(part: unknown): string {
   return JSON.stringify(part) ?? ''
 }
 
-// see FR-053, CR-575, DFC-2314
-// WHY: a pan or a zoom moves only the scroll thumbs, which never move the palette, so its band is not measured again.
+// Why: a pan or a zoom moves only the scroll thumbs, which never move the palette, so its band is not measured again.
 /** @purity pure */
 function frameKeysOf(frame: ScreenView['frame']): { readonly frame: string; readonly framePlace: string } {
   const tracks = frame.scrollbars.map((one) => ({ axis: one.axis, track: one.track }))
@@ -766,7 +760,7 @@ function shapeNode(host: Document, tag: string): Element {
   return host.createElementNS(SVG_NAMESPACE, tag)
 }
 
-// see FR-029, F-019
+// Spec: FR-029, F-019, IMPS-1101
 /** @purity non-pure */
 export function fillEntry(
   host: Document,
@@ -775,7 +769,7 @@ export function fillEntry(
   aroundTheShape = '',
 ): void {
   const drawn = GLYPH_BY_ROW.get(icon)
-  // WHY: IconId is a bare string, and an entry with no body collapses to zero height.
+  // Why: IconId is a bare string, and an entry with no body collapses to zero height.
   if (drawn === undefined) {
     entry.replaceChildren(icon)
     return
@@ -795,28 +789,46 @@ export function fillEntry(
   entry.replaceChildren(shape)
 }
 
-// see FR-029, T-109, T-237
+// Spec: FR-029, T-109, T-237, EN-1, EN-9, IMPS-1108, IMPS-1111, IMPS-1116, IMPS-1119, IMPS-1805, IMPS-1806, IMPS-1807
 /** @purity non-pure */
 export function commandEntry(host: Document, item: CommandItem): HTMLElement {
   const base = item.isEnabled ? entryStyle() : entryFaintStyle()
   const standing: EntranceStateRow[] = []
   if (item.isEnabled && item.isScheduleFilterApplied === true) standing.push('EN-8')
   if (item.isEnabled && item.isArmed) standing.push('EN-1')
-  if (item.isEnabled && item.isPressed) standing.push('EN-2')
+  if (item.isEnabled && item.isPressed) standing.push(item.agentApiLink === 'linked' ? 'EN-9' : 'EN-2')
   if (item.isEnabled && item.isChosen) standing.push('EN-6')
   const entry = made(host, 'button', base + entranceStateFill(standing))
+  if (standing.includes('EN-6') || standing.includes('EN-8')) entry.setAttribute(STATE_FILLED_ATTRIBUTE, 'true')
   entry.setAttribute('type', 'button')
   entry.setAttribute('data-icon', item.icon)
   entry.setAttribute('data-enabled', String(item.isEnabled))
   entry.setAttribute('data-pressed', String(item.isPressed))
-  // WHY: on every entry, so an unarmed entry is told from one the description never reached.
+  // Why: on every entry, so an unarmed entry is told from one the description never reached.
   entry.setAttribute('data-armed', String(item.isArmed))
   if (!item.isEnabled) entry.setAttribute('aria-disabled', 'true')
-  // WHY: only when on: aria-pressed=false on every entry would announce each as a toggle.
+  // Why: only when on: aria-pressed=false on every entry would announce each as a toggle.
   if (item.isPressed) entry.setAttribute('aria-pressed', 'true')
   entry.setAttribute('aria-label', item.label === '' ? item.icon : item.label)
   fillEntry(host, entry, item.icon)
   return entry
+}
+
+// Spec: IMPS-1068, IMPS-1105, AG-12, S-647, S-153
+/** @purity non-pure */
+export function markAgentApiLink(host: Document, entry: HTMLElement, link: NonNullable<CommandItem['agentApiLink']>): void {
+  // Why: on but unlinked tells false, as off does; the dot alone shows it (BGQA65 a).
+  const pressed = link === 'linked' ? 'true' : 'false'
+  entry.setAttribute('aria-pressed', pressed)
+  entry.setAttribute('data-pressed', pressed)
+  if (link !== 'unlinked') return
+  const across = chromeScaledPx(NOT_STORED_AGENT_API_DOT_SIZES['S-647'])
+  const at = `position:absolute;top:${-entranceBorderPx()}px;right:${-entranceBorderPx()}px;width:${across}px;height:${across}px;`
+  const dot = made(host, 'span', `${at}border-radius:50%;background:${PAINT.caution};pointer-events:none;`)
+  dot.setAttribute('data-agent-api-unlinked-dot', 'true')
+  dot.setAttribute('aria-hidden', 'true')
+  entry.style.position = 'relative'
+  entry.append(dot)
 }
 
 /** @purity non-pure */
@@ -832,8 +844,8 @@ export function anchoredEntry(
   return entry
 }
 
-// see IN-3, DFC-1287
-// WHY: the renderer names the help's and the search panel's surface; a plain key would catch other parts.
+// Spec: IN-3
+// Why: the renderer names the help's and the search panel's surface; a plain key would catch other parts.
 /** @purity non-pure */
 function keyedBySurfaceOnly(anchors: Map<string, HTMLElement>, surface: string): void {
   for (const [key, entry] of [...anchors]) {
@@ -858,67 +870,25 @@ function drawnKeyedBySurface(
 export interface ScreenSurfaceWiring {
   readonly host: Document
   readonly mount: Element
-  readonly readClockMs: () => number
   readonly onAppHeaderHeightMeasured: (heightPx: number) => void
+  readonly appHeaderMaxHeightPx?: number
   readonly onTaskGroupControlsHeightMeasured?: (heightPx: number) => void
-  // see FR-053, JDG-660
   readonly onCommandPaletteBandMeasured?: (bandPx: { readonly width: number; readonly height: number }) => void
+  readonly judgePaletteOpening?: PaletteOpeningJudge
   readonly holdFocusPropertyField?: (focus: (row: string) => boolean) => void
   readonly holdReadWatermarkUnlockAnswer?: (read: () => string) => void
-  // see SV-5, SV-14, RG-15
   readonly onSearchWordTyped?: () => void
-  // see SV-7, RG-16, IF-9
-  // WHY: on the wiring, not the seam: the focus and the settled filter changes are no member IF-9 lists.
+  // Spec: IMPS-2055, IMPS-2059
+  readonly onTableRowsMoved?: () => void
+  readonly isPressDraggedPast?: (at: { readonly x: number; readonly y: number }) => boolean
+  // Why: on the wiring, not the seam: the focus and the settled filter changes are no member IF-9 lists.
   readonly holdWindowReaders?: (readers: WindowReaders) => void
   readonly readTheme: () => ScreenTheme
 }
 
-type TableWindowTyped = { readonly word: string | null; readonly changes: readonly SearchFilterChange[] }
-
-export interface WindowReaders {
-  readonly readFocusedWindow: () => WindowName | null
-  readonly isFocusInPropertiesPanel: () => boolean
-  readonly readFilterChanges: () => readonly SearchFilterChange[]
-  readonly readReportInput: () => TableWindowTyped
-  readonly readResourceListInput: () => TableWindowTyped
-}
-
-interface TableWindowInput {
-  readonly readWord: () => string | null
-  readonly readFilterChanges: () => readonly SearchFilterChange[]
-}
-
-// see RG-16, IF-9
-/** @purity pure */
-function windowReadersOf(
-  host: Document,
-  windows: Partial<Readonly<Record<WindowName, Element>>>,
-  propertiesPanel: Element,
-  painters: { readonly search: TableWindowInput; readonly report: TableWindowInput; readonly resourceList: TableWindowInput },
-): WindowReaders {
-  /** @purity semi-pure-b */
-  const focused = (): Element | null => (host as Partial<Document>).activeElement ?? null
-  /** @purity semi-pure-b */
-  const readFocusedWindow = (): WindowName | null => {
-    const at = focused()
-    const held = Object.entries(windows).find(([, layer]) => at !== null && layer.contains(at))
-    return held === undefined ? null : (held[0] as WindowName)
-  }
-  /** @purity semi-pure-b */
-  const isFocusInPropertiesPanel = (): boolean => {
-    const at = focused()
-    return at !== null && propertiesPanel.contains(at)
-  }
-  /** @purity semi-pure-b */
-  const readReportInput = (): TableWindowTyped => ({ word: painters.report.readWord(), changes: painters.report.readFilterChanges() })
-  /** @purity semi-pure-b */
-  const readResourceListInput = (): TableWindowTyped => ({ word: painters.resourceList.readWord(), changes: painters.resourceList.readFilterChanges() })
-  return { readFocusedWindow, isFocusInPropertiesPanel, readFilterChanges: painters.search.readFilterChanges, readReportInput, readResourceListInput }
-}
-
-// see T-337
-// WHY: stacking comes from each element's z-index (markZOrder), not the order of the tree.
+// Why: stacking comes from each element's z-index (markZOrder), not the order of the tree.
 /** @purity non-pure */
+// Spec: IMPS-1751, IMPS-1753
 function screenLayersOf(host: Document) {
   const hoverSheet = host.createElement('style')
   hoverSheet.textContent = hoverCss()
@@ -934,9 +904,10 @@ function screenLayersOf(host: Document) {
     searchPanelLayer: made(host, 'div', STYLE.layer),
     resourceListLayer: made(host, 'div', STYLE.layer),
     reportLayer: made(host, 'div', STYLE.layer),
+    holidaySettingsLayer: made(host, 'div', STYLE.layer),
     scheduleFilterBarLayer: made(host, 'div', STYLE.layer),
     appHeader: part(host, 'div', ROLE.appHeader, appHeaderStyle()),
-    // WHY: (T-337) every open surface but Help, which JDG-666 gives its own layer (helpLayer, UZ-7).
+    // Why: (T-337) every open surface but Help, which JDG-666 gives its own layer (helpLayer, UZ-7).
     modalLayer: made(host, 'div', STYLE.layer),
     helpLayer: made(host, 'div', STYLE.layer),
     noticeLayer: part(host, 'div', ROLE.notices, STYLE.layer),
@@ -951,6 +922,7 @@ function screenLayersOf(host: Document) {
     [layers.searchPanelLayer, 'UZ-6'],
     [layers.resourceListLayer, 'UZ-6'],
     [layers.reportLayer, 'UZ-6'],
+    [layers.holidaySettingsLayer, 'UZ-6'],
     [layers.modalLayer, 'UZ-13'],
     [layers.helpLayer, 'UZ-7'],
     [layers.appHeader, 'UZ-8'],
@@ -966,16 +938,62 @@ function screenLayersOf(host: Document) {
   return layers
 }
 
-export const SCHEDULE_FILTER_BAR_ROLE = 'Schedule Filter Bar'
+export const SCHEDULE_FILTER_BAR_ROLE = 'Filtered by Checks Bar'
 
 const SCHEDULE_FILTER_ENTRY = 'IC-143'
 
-// see TV-11, U-67, S-497, S-498
-// WHY: in the band the shell takes off the Schedule Canvas (TV-11); a filter stands only while its window is out.
+// Spec: TV-11, U-32
+// Why: the Schedule Canvas range the regions laid out, read off the table windows that carry it; undefined while
+// no table window is out, and then no filter stands either.
+/** @purity pure */
+function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
+  return (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+}
+
+// Spec: TV-11, U-32, U-67
+// Why: under the band, the Schedule Canvas starts at the band's lower edge, so the panels start there too;
+// placed at the header's lower edge, the band covers the panels' top edge and the head controls (DFC-3853).
+/** @purity pure */
+function scheduleCanvasTopPx(view: ScreenView, headerTopPx: number): number {
+  const canvas = tableWindowCanvasOf(view)
+  if ((view.scheduleFilterBar ?? null) === null || canvas === undefined) return headerTopPx
+  return canvas.y
+}
+
+// Spec: TV-11, U-32, S-533, T-368
+// Why: the Task Group Panel takes the frame's own rectangle, not its divider: a fixed width lays none (DFC-3857);
+// the properties panel starts where the Schedule Canvas starts (scheduleCanvasTopPx), below the band while it stands.
+/** @purity non-pure */
+function placePanels(view: ScreenView, panels: { readonly taskGroupPanel: HTMLElement; readonly propertiesPanel: HTMLElement }, top: number): void {
+  const { taskGroupPanel, propertiesPanel } = panels
+  const titleBox = view.frame.taskGroupPanel
+  taskGroupPanel.setAttribute(
+    'style',
+    (titleBox.width <= 0
+      ? STYLE.hidden
+      : STYLE.taskGroupPanel +
+          `left:${titleBox.x}px;top:${titleBox.y}px;width:${titleBox.width}px;bottom:0;`) + zIndexStyle('UZ-11'),
+  )
+  if (view.propertiesPanel === null) {
+    propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))
+    return
+  }
+  const propertiesEdge = panelEdge(view.frame, 'propertiesPanel')
+  const place =
+    propertiesEdge === null
+      ? `right:0;top:${top}px;bottom:0;width:max-content;`
+      : `left:${propertiesEdge.x}px;top:${top}px;right:0;bottom:0;`
+  propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
+  // Why: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
+  fitPanelFields(propertiesPanel)
+}
+
+// Spec: TV-11, U-67, S-497, S-498
+// Why: in the band the shell takes off the Schedule Canvas (TV-11); a filter stands only while its window is out.
 /** @purity non-pure */
 function scheduleFilterBarElements(host: Document, view: ScreenView): readonly HTMLElement[] {
   const bar = view.scheduleFilterBar ?? null
-  const canvas = (view.searchPanel ?? view.delayDiagnosticsReport ?? view.resourceList)?.canvas
+  const canvas = tableWindowCanvasOf(view)
   if (bar === null || canvas === undefined) return []
   const height = NOT_STORED_SCHEDULE_FILTER_BAR_SIZES['S-497']
   const band = made(host, 'div',
@@ -994,7 +1012,17 @@ function scheduleFilterBarElements(host: Document, view: ScreenView): readonly H
   return [band]
 }
 
-// see RO-3, T-370, T-371
+/** @purity pure */
+function toolWindowKeysOf(view: ScreenView): Readonly<Record<string, string>> {
+  return {
+    searchPanel: described(view.searchPanel),
+    delayDiagnosticsReport: described(view.delayDiagnosticsReport ?? null),
+    resourceList: described(view.resourceList ?? null),
+    holidaySettings: described(view.holidaySettings ?? null),
+  }
+}
+
+// Spec: RO-3, T-370, T-371
 /** @purity pure */
 function resourceListDrawnOf(view: NonNullable<ScreenView['resourceList']> | null): TableWindowView | null {
   return view === null ? null : { ...view, toolEntries: view.choiceEntries, jumpAt: NO_JUMP_COLUMN }
@@ -1002,53 +1030,108 @@ function resourceListDrawnOf(view: NonNullable<ScreenView['resourceList']> | nul
 
 const NO_JUMP_COLUMN = -1
 
-type TableWindowPainter = ReturnType<typeof searchPanelPainter>
+interface ToolWindowPainter {
+  readonly answerAt: (asked: PointAsked) => ScreenPart | null
+}
 
-// see WB-11, UZ-6, T-337
-// TRAP: never move the front window itself; a moved node drops the focus its search box took from the press.
+// Spec: WB-11, UZ-6, WC-11
+// Why: the place in toolWindowsInOrder's list; the search panel carries no flag, so it is in front when another window is out and none is.
+/** @purity pure */
+function frontToolWindowOf(view: ScreenView): number | null {
+  if (view.holidaySettings?.isInFront === true) return 3
+  if (view.resourceList?.isInFront === true) return 1
+  if (view.delayDiagnosticsReport?.isInFront === true) return 2
+  const isOtherOut = (view.delayDiagnosticsReport ?? view.resourceList ?? view.holidaySettings ?? null) !== null
+  return isOtherOut && view.searchPanel !== null && view.searchPanel !== undefined ? 0 : null
+}
+
+// Spec: WB-11, UZ-6, T-337
+// Trap: never move the front window itself; a moved node drops the focus its search box took from the press.
 /** @purity non-pure */
-function tableWindowsInOrder(...windows: readonly (readonly [HTMLElement, TableWindowPainter])[]) {
+function toolWindowsInOrder(...windows: readonly (readonly [HTMLElement, ToolWindowPainter])[]) {
   let order = windows
   return {
     /** @purity non-pure */
     order(view: ScreenView): void {
-      const isOtherOut = (view.delayDiagnosticsReport ?? view.resourceList ?? null) !== null
-      const isSearchPanelFront = isOtherOut && view.searchPanel !== null && view.searchPanel !== undefined
-      const front = view.resourceList?.isInFront === true ? 1 : view.delayDiagnosticsReport?.isInFront === true ? 2 : isSearchPanelFront ? 0 : null
+      const front = frontToolWindowOf(view)
       const wanted = front === null ? undefined : windows[front]
       if (wanted === undefined || order[order.length - 1] === wanted) return
       order.slice(order.indexOf(wanted) + 1).forEach(([layer]) => layer.parentNode?.insertBefore(layer, wanted[0]))
       order = [...order.filter((one) => one !== wanted), wanted]
     },
-    /** @purity semi-pure-b */
+    /** @purity semi-pure-mutable */
     answerAt: (asked: PointAsked): ScreenPart | null =>
       order.reduce<ScreenPart | null>((walked, [, painter]) => painter.answerAt({ ...asked, walked }), asked.walked),
   }
 }
 
-// see IF-9, PI-38
+// Why: innermost carrier per key, outermost data-role for the part (T-109), but U-27 for MK-13.
+/** @purity semi-pure-mutable */
+function readScreenPartAttributes(first: Element | null, root: Element) {
+  let node = first
+  let entry: string | null = null, format: string | null = null, group: string | null = null
+  let uid: string | null = null, panel: string | null = null, part: string | null = null
+  let dismissKey: string | null = null, answer: string | null = null, axis: string | null = null
+  let onImportReportDismiss = false, onGrabStrip = false
+  while (node !== null && node !== root) {
+    entry = entry ?? node.getAttribute('data-icon')
+    format = format ?? node.getAttribute('data-format')
+    group = group ?? node.getAttribute('data-group-id')
+    uid = uid ?? node.getAttribute('data-uid')
+    panel = panel ?? node.getAttribute('data-panel')
+    dismissKey = dismissKey ?? node.getAttribute(NOTICE_DISMISS_KEY_ATTRIBUTE)
+    answer = answer ?? node.getAttribute(CONFIRMATION_ANSWER_ATTRIBUTE)
+    if (node.getAttribute(TASK_GROUP_GRAB_STRIP_MARK) !== null) onGrabStrip = true
+    axis = axis ?? node.getAttribute(SCROLLBAR_AXIS_ATTRIBUTE)
+    if (node.getAttribute(IMPORT_REPORT_DISMISS_ATTRIBUTE) !== null) onImportReportDismiss = true
+    part = outerPartOf(part, node.getAttribute('data-role'))
+    node = node.parentElement
+  }
+  return { isRootReached: node === root, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss }
+}
+
+/** @purity pure */
+function screenViewKeysOf(
+  view: ScreenView, surfaceModal: ScreenView['openModal'], helpModal: ScreenView['openModal'], propertiesPanel: string,
+): Record<string, string> {
+  return {
+    ...frameKeysOf(view.frame),
+    appHeaderItems: described(view.appHeaderItems),
+    taskGroupPanel: described(taskGroupRowsOf(view.taskGroupPanel)),
+    taskGroupGrabCues: described(taskGroupGrabCuesOf(view.taskGroupPanel)),
+    propertiesPanel,
+    commandPalette: described(view.commandPalette),
+    openModal: described(surfaceModal),
+    openModalAt: described(view.openModalAt),
+    ...helpKeysOf(helpModal),
+    notices: described(view.notices),
+    confirmation: described(view.confirmation),
+    ...toolWindowKeysOf(view),
+    scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosticsReport?.canvas, view.resourceList?.canvas]),
+    tooltips: described(view.tooltips),
+  }
+}
+
+// Spec: IF-9, PI-38
 /** @purity non-pure */
 export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
-  const { host, readClockMs, onAppHeaderHeightMeasured, readTheme } = wiring
+  const { host, onAppHeaderHeightMeasured, readTheme } = wiring
 
   const root = made(host, 'div', STYLE.root + typefaceStyle() + themeStyle(readTheme()))
   root.setAttribute('data-unit', UNIT_ROW)
   const layers = screenLayersOf(host)
   const { frameLayer, taskGroupPanel, taskGroupTitleTree, propertiesPanel, dividerBandLayer, paletteLayer, searchPanelLayer } = layers
-  const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer } = layers
+  const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
 
-  const { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, addTopTaskGroup, deleteEveryTaskGroup } =
-    headEntryElements(host)
-  const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountRight())
-  // see HF-10
-  // WHY: the order they are added is the Tab order, so it follows the drawn run from left to right.
-  const head = [collapseEveryTaskGroup, openLevelZero, openEveryTaskGroup, addTopTaskGroup, deleteEveryTaskGroup]
+  const headEntries = headEntryElements(host)
+  const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountPlace())
+  const head = headEntriesInRunOrder(headEntries)
   taskGroupPanel.append(...head, headFoldedTaskGroups)
+  const panels = { taskGroupPanel, propertiesPanel }
 
   root.append(...Object.values(layers))
   wiring.mount.append(root)
 
-  // see T-337, SE-5
   const scaleMessageLayer = made(host, 'div', SCALE_MESSAGE_STYLE.layer)
   const readoutLayer = made(host, 'div', STYLE.layer)
   const dropCueLayer = made(host, 'div', STYLE.layer)
@@ -1059,110 +1142,67 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   markZOrder(jumpRippleLayer, 'UZ-12')
   root.append(jumpRippleLayer, dropCueLayer, scaleMessageLayer, readoutLayer)
 
-  // STOP: spec does not decide whether a wheel over a confirmation is left to the host. Looked in MK-1, MK-10, NT-7 (PND-380)
   let lastKeys: Readonly<Record<string, string>> = {}
-  let langShown = ''
+  let langShown = '' // Spec: CE-27
   let headerHeightPx: number | null = null
-  let paletteBandPx = { width: 0, height: 0 }
-  let paletteElementDrawn: HTMLElement | null = null
-  let paletteBandDrawn: HTMLElement | null = null
+  let headerPlacedPx: number | null = null
   const { anchorsOf, anchorFor } = tooltipAnchorTable(root)
 
-  // see FR-051
   /** @purity non-pure */
-  function reportHeaderHeight(): boolean {
-    const measured = appHeader.getBoundingClientRect().height
-    if (measured === headerHeightPx) return false
-    headerHeightPx = measured
-    onAppHeaderHeightMeasured(measured)
-    return true
+  function settleHeaderHeight(heightPx: number): void {
+    if (heightPx === headerHeightPx) return
+    headerHeightPx = heightPx
+    onAppHeaderHeightMeasured(heightPx)
   }
 
   /** @purity non-pure */
   function headerTopPx(): number {
     return headerHeightPx ?? 0
   }
-  // see FR-053, JDG-660
-  // WHY: measured on a palette or frame change only, not per frame; the drawn rectangles are the
-  // truth, since content decides the palette's width (S-135a note).
-  /** @purity non-pure */
-  function reportPaletteBand(): void {
-    // TRAP: from the palette's corner, not the band's own box; the palette's border sits above it.
-    const corner = paletteElementDrawn?.getBoundingClientRect()
-    const band = paletteBandDrawn?.getBoundingClientRect()
-    const width = corner === undefined || band === undefined ? 0 : band.right - corner.left
-    const height = corner === undefined || band === undefined ? 0 : band.bottom - corner.top
-    if (width === paletteBandPx.width && height === paletteBandPx.height) return
-    paletteBandPx = { width, height }
-    wiring.onCommandPaletteBandMeasured?.(paletteBandPx)
-  }
-
-  const reportRowControlsHeight = taskGroupControlsHeightReporter(taskGroupTitleTree, readClockMs, wiring)
+  // Why: the drawn boxes are the truth, since content decides the palette's width (S-135a note).
+  const rewatchPaletteBand = paletteBandWatch((bandPx) => wiring.onCommandPaletteBandMeasured?.(bandPx), paletteLayer, wiring.judgePaletteOpening)
+  const rewatchTaskGroupControls = taskGroupControlsHeightWatch(taskGroupTitleTree, wiring)
+  watchTaskGroupLinkDrags(wiring)
 
   const help = helpWindowPainter(host, helpLayer)
 
-  const searchPanel = searchPanelPainter(host, searchPanelLayer, () => wiring.onSearchWordTyped?.())
+  const searchPanel = searchPanelPainter(host, searchPanelLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
+  const report = searchPanelPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
 
-  const report = searchPanelPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY)
+  const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())
 
-  const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY)
+  // Why: read through closures, since fieldEditing is made after the painters.
+  const holidaySettings = holidaySettingsWindowPainter(host, holidaySettingsLayer, {
+    isFieldHeld: () => fieldEditing.isFieldHeld(),
+    isHeldTextUntouched: () => fieldEditing.isHeldTextUntouched(),
+    watchSurfaceFields: (drawn) => fieldEditing.watchSurfaceFields(drawn),
+  })
 
-  const tableWindows = tableWindowsInOrder(
+  const tableWindows = toolWindowsInOrder(
     [searchPanelLayer, searchPanel],
     [resourceListLayer, resourceList],
     [reportLayer, report],
+    [holidaySettingsLayer, holidaySettings],
   )
 
+  // Why: a window that declines to redraw for a held field keeps its last key (drawnKeys), so it is drawn next frame.
   /** @purity non-pure */
-  function drawTableWindows(view: ScreenView, changed: (name: string) => boolean): void {
+  function drawTableWindows(view: ScreenView, changed: (name: string) => boolean, drawnKeys: Record<string, string>): void {
     const searchAnchors = (): Map<string, HTMLElement> => anchorsOf('searchPanel')
     drawnKeyedBySurface(searchAnchors, SEARCH_PANEL_SURFACE, (anchors) => searchPanel.draw(view.searchPanel, changed('searchPanel'), anchors))
     report.draw(view.delayDiagnosticsReport, changed('delayDiagnosticsReport'), () => anchorsOf('delayDiagnosticsReport'))
     resourceList.draw(resourceListDrawnOf(view.resourceList ?? null), changed('resourceList'), () => anchorsOf('resourceList'))
+    const isHolidayDrawn = holidaySettings.draw(view.holidaySettings ?? null, changed('holidaySettings'), () => anchorsOf('holidaySettings'))
+    if (!isHolidayDrawn) drawnKeys.holidaySettings = lastKeys.holidaySettings ?? ''
     if (changed('scheduleFilterBar')) layers.scheduleFilterBarLayer.replaceChildren(...scheduleFilterBarElements(host, view))
     tableWindows.order(view)
   }
 
   /** @purity non-pure */
-  function placePanels(view: ScreenView): void {
-    const titleEdge = panelEdge(view.frame, 'taskGroupPanel')
-    taskGroupPanel.setAttribute(
-      'style',
-      (titleEdge === null
-        ? STYLE.hidden
-        : STYLE.taskGroupPanel +
-            `left:0;top:${headerTopPx()}px;width:${titleEdge.x}px;bottom:0;`) + zIndexStyle('UZ-11'),
-    )
-    if (view.propertiesPanel === null) {
-      propertiesPanel.setAttribute('style', STYLE.hidden + zIndexStyle('UZ-11'))
-      return
-    }
-    const propertiesEdge = panelEdge(view.frame, 'propertiesPanel')
-    const place =
-      propertiesEdge === null
-        ? `right:0;top:${headerTopPx()}px;bottom:0;width:max-content;`
-        : `left:${propertiesEdge.x + propertiesEdge.width}px;` +
-          `top:${headerTopPx()}px;right:0;bottom:0;`
-    propertiesPanel.setAttribute('style', propertiesPanelStyle() + place + zIndexStyle('UZ-11'))
-    // WHY: a new panel width re-wraps the text fields and re-sizes the date entries, so each is fitted again (FR-006).
-    fitPanelFields(propertiesPanel)
-  }
-
-  // TRAP: a held field of the surface is not redrawn, or the typed letters and the caret are lost (as the panel's).
-  // WHY: an untouched Holiday Settings field is redrawn and refocused, so WC-10 shows after a Tab (IN-6).
-  /** @purity non-pure */
-  function redrawOpenModal(surfaceModal: ScreenView['openModal']): boolean {
-    const focused = fieldEditing.isFieldHeld() ? ((host as Partial<Document>).activeElement ?? null) : null
-    const isHeldHere = focused !== null && modalLayer.contains(focused)
-    const isRefocused = isHeldHere && surfaceModal !== null && isHolidaySettingsModal(surfaceModal) && fieldEditing.isHeldTextUntouched()
-    if (surfaceModal !== null && isHeldHere && !isRefocused) return false
-    const place = isRefocused ? surfaceFieldPlaceOf(modalLayer, focused) : -1
+  function redrawOpenModal(surfaceModal: ScreenView['openModal']): void {
     const drawnModal = surfaceModal === null ? null : modalElement(host, surfaceModal, anchorsOf('openModal'))
-    replaceKeepingListScroll(modalLayer, drawnModal === null ? [] : [drawnModal.element])
-    focusSurfaceFieldAt(modalLayer, place)
+    modalLayer.replaceChildren(...(drawnModal === null ? [] : [drawnModal.element]))
     fieldEditing.holdWatermarkUnlock(drawnModal)
-    if (drawnModal !== null && surfaceModal !== null && isHolidaySettingsModal(surfaceModal)) fieldEditing.watchSurfaceFields(drawnModal.element)
-    return true
   }
 
   /** @purity non-pure */
@@ -1175,34 +1215,18 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     if (isChanged) fillTaskGroupGrabCues(host, layers.taskGroupGrabCueLayer, taskGroupTitleTree, panel)
   }
 
-  // see IF-9
   /** @purity non-pure */
   function showScreenView(view: ScreenView): void {
     fieldEditing.holdNoticeShowing(view.notices.length > 0)
-    // WHY: (T-337, JDG-666) Help has its own layer, also when it arrives as the open surface.
+    // Why: (T-337, JDG-666) Help has its own layer, also when it arrives as the open surface.
     const isHelpOpenModal = view.openModal !== null && view.openModal.surface === HELP_MODAL_SURFACE
     const surfaceModal = isHelpOpenModal ? null : view.openModal
     const helpModal = view.helpModal ?? (isHelpOpenModal ? view.openModal : null)
-    const keys: Record<string, string> = {
-      ...frameKeysOf(view.frame),
-      appHeaderItems: described(view.appHeaderItems),
-      taskGroupPanel: described(taskGroupRowsOf(view.taskGroupPanel)),
-      taskGroupGrabCues: described(taskGroupGrabCuesOf(view.taskGroupPanel)),
-      propertiesPanel: fieldEditing.panelKeyAfterCommits(propertiesPanelKeyOf(view.propertiesPanel)),
-      commandPalette: described(view.commandPalette),
-      openModal: described(surfaceModal),
-      openModalAt: described(view.openModalAt),
-      ...helpKeysOf(helpModal),
-      notices: described(view.notices),
-      confirmation: described(view.confirmation),
-      searchPanel: described(view.searchPanel),
-      delayDiagnosticsReport: described(view.delayDiagnosticsReport ?? null),
-      resourceList: described(view.resourceList ?? null),
-      scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosticsReport?.canvas, view.resourceList?.canvas]),
-      tooltips: described(view.tooltips),
-    }
+    markSurfaceStanding(appHeader, view.openModal !== null || helpModal !== null || view.confirmation !== null)
+    const propertiesPanelKey = fieldEditing.panelKeyAfterCommits(propertiesPanelKeyOf(view.propertiesPanel))
+    const keys = screenViewKeysOf(view, surfaceModal, helpModal, propertiesPanelKey)
     const changed = (name: string): boolean => keys[name] !== lastKeys[name]
-    // TRAP: record what was drawn, not keys: a part that declined to redraw would see no change
+    // Trap: record what was drawn, not keys: a part that declined to redraw would see no change
     // next frame and keep the old description after its control is let go.
     const drawnKeys: Record<string, string> = { ...keys }
 
@@ -1211,16 +1235,16 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       root.setAttribute('lang', view.language)
     }
 
-    let isHeaderMoved = false
+    const isHeaderMoved = headerHeightPx !== headerPlacedPx
+    headerPlacedPx = headerHeightPx
     if (changed('appHeaderItems')) {
       if (fieldEditing.isDocumentTitleOpen()) {
         drawnKeys.appHeaderItems = lastKeys.appHeaderItems ?? ''
       } else {
         fieldEditing.holdDocumentTitle(
-          fillAppHeader(host, appHeader, view.appHeaderItems, anchorsOf('appHeaderItems')),
+          fillCappedAppHeader(host, appHeader, view.appHeaderItems, anchorsOf('appHeaderItems')),
           view.appHeaderItems.documentTitle ?? '',
         )
-        isHeaderMoved = reportHeaderHeight()
       }
     }
     if (changed('frame')) {
@@ -1230,25 +1254,22 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     drawTaskGroupGrabCues(view.taskGroupPanel, changed('taskGroupGrabCues'))
     if (changed('taskGroupPanel')) {
       fillTaskGroupTitleTree(host, taskGroupTitleTree, view.taskGroupPanel, anchorsOf('taskGroupPanel'))
-      reportRowControlsHeight(taskGroupControlsMeasureKey(view, readTheme(), headerTopPx()))
+      rewatchTaskGroupControls()
       const taskGroupsTop = taskGroupsTopPx(view.taskGroupPanel)
       for (const corner of head) {
         if (taskGroupsTop === null) corner.removeAttribute('data-corner-band')
-        else corner.setAttribute('data-corner-band', String(taskGroupsTop - headerTopPx()))
+        else corner.setAttribute('data-corner-band', String(taskGroupsTop - scheduleCanvasTopPx(view, headerTopPx())))
       }
-      markHeadEntries(
-        { openEveryTaskGroup, collapseEveryTaskGroup, openLevelZero, addTopTaskGroup, deleteEveryTaskGroup },
-        view.taskGroupPanel,
-      )
+      markHeadEntries(headEntries, view.taskGroupPanel)
       markFoldedTaskGroupCount(
         headFoldedTaskGroups,
         view.taskGroupPanel.foldedTaskGroupCount ?? 0,
-        headFoldedTaskGroupCountRight(),
+        headFoldedTaskGroupCountPlace(),
       )
     }
     if (changed('propertiesPanel') && view.propertiesPanel !== null) {
       markPropertiesPanel(propertiesPanel, view.propertiesPanel)
-      // TRAP: a held control: no redraw (loses the caret), no anchorsOf (empties the map).
+      // Trap: a held control: no redraw (loses the caret), no anchorsOf (empties the map).
       if (fieldEditing.isFieldHeld()) {
         drawnKeys.propertiesPanel = lastKeys.propertiesPanel ?? ''
       } else {
@@ -1263,17 +1284,13 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
     if (view.propertiesPanel !== null) rewritePanelReadouts(propertiesPanel, view.propertiesPanel)
     if (changed('commandPalette')) {
-      const palette = view.commandPalette
       const anchors = anchorsOf('commandPalette')
-      paletteElementDrawn = palette === null ? null : paletteElement(host, palette, anchors)
-      paletteBandDrawn =
-        palette === null ? null : (anchors.get(anchorKey({ kind: 'icon', icon: PALETTE_GRAB_BAND_ENTRY })) ?? null)
-      paletteLayer.replaceChildren(...(paletteElementDrawn === null ? [] : [paletteElementDrawn]))
+      rewatchPaletteBand(fillCommandPalette(host, paletteLayer, view.commandPalette, anchors), anchors, view.commandPalette?.isMinimized)
     }
-    if (changed('openModal') && !redrawOpenModal(surfaceModal)) drawnKeys.openModal = lastKeys.openModal ?? ''
+    if (changed('openModal')) redrawOpenModal(surfaceModal)
     placeOpenModal(modalLayer, view, changed)
     if (changed('helpModal') || changed('helpPlace')) drawHelp(helpModal, changed('helpModal'))
-    drawTableWindows(view, changed)
+    drawTableWindows(view, changed, drawnKeys)
     if (changed('notices')) {
       noticeLayer.replaceChildren(...view.notices.map((one) => noticeElement(host, one)))
     }
@@ -1284,8 +1301,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       )
     }
 
-    if (changed('framePlace') || changed('commandPalette')) reportPaletteBand()
-    if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view)
+    if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view, panels, scheduleCanvasTopPx(view, headerTopPx()))
     if (isHeaderMoved || changed('notices')) {
       noticeLayer.setAttribute('style', STYLE.notices + `top:${headerTopPx()}px;` + zIndexStyle('UZ-4'))
     }
@@ -1296,61 +1312,25 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
 
     lastKeys = drawnKeys
-    showUnpressableWords(host, scaleMessageLayer, readoutLayer, view)
+    showUnpressableWords(host, scaleMessageLayer, { readout: readoutLayer, tips: tooltipLayer }, view)
     showDropCue(host, dropCueLayer, view.dropCue)
-    showJumpRipple(host, jumpRippleLayer, view.jumpRipple, readTheme().monochrome === true)
-    // TRAP: shown synchronously, never inside a frame callback: a first paint that waits for one leaves a white screen until an input arrives.
+    showJumpRipple(host, jumpRippleLayer, view.jumpRipple, readTheme().isMonochrome === true)
+    // Trap: shown synchronously, never inside a frame callback: a first paint that waits for one leaves a white screen until an input arrives.
     root.setAttribute('style', STYLE.rootShown + typefaceStyle() + themeStyle(readTheme()))
   }
 
   const fieldEditing = fieldEditingOf(host, propertiesPanel)
 
-  // see IF-9, GR-20, GR-21
-  /** @purity semi-pure-b */
+  // Spec: IF-9, GR-20, GR-21, IMPS-1750
+  /** @purity semi-pure-mutable */
   function readScreenPartAt(x: number, y: number): ScreenPart | null {
     const ask = (host as Partial<Document>).elementFromPoint
     if (typeof ask !== 'function') return null
 
     const first: Element | null = ask.call(host, x, y)
-    let node = first
-    let entry: string | null = null
-    let format: string | null = null
-    let group: string | null = null
-    let uid: string | null = null
-    let panel: string | null = null
-    let part: string | null = null
-    let dismissKey: string | null = null
-    let answer: string | null = null
-    let onImportReportDismiss = false
-    let onGrabStrip = false
-    let axis: string | null = null
-    // WHY: innermost carrier per key, outermost data-role for the part (T-109), but U-27 for MK-13.
-    while (node !== null && node !== root) {
-      const icon = node.getAttribute('data-icon')
-      if (icon !== null && entry === null) entry = icon
-      const chosen = node.getAttribute('data-format')
-      if (chosen !== null && format === null) format = chosen
-      const taskGroupId = node.getAttribute('data-group-id')
-      if (taskGroupId !== null && group === null) group = taskGroupId
-      const resource = node.getAttribute('data-uid')
-      if (resource !== null && uid === null) uid = resource
-      const resized = node.getAttribute('data-panel')
-      if (resized !== null && panel === null) panel = resized
-      const told = node.getAttribute(NOTICE_DISMISS_KEY_ATTRIBUTE)
-      if (told !== null && dismissKey === null) dismissKey = told
-      const given = node.getAttribute(CONFIRMATION_ANSWER_ATTRIBUTE)
-      if (given !== null && answer === null) answer = given
-      if (node.getAttribute(TASK_GROUP_GRAB_STRIP_MARK) !== null) onGrabStrip = true
-      const lane = node.getAttribute(SCROLLBAR_AXIS_ATTRIBUTE)
-      if (lane !== null && axis === null) axis = lane
-      if (node.getAttribute(IMPORT_REPORT_DISMISS_ATTRIBUTE) !== null) {
-        onImportReportDismiss = true
-      }
-      const role = node.getAttribute('data-role')
-      part = outerPartOf(part, role)
-      node = node.parentElement
-    }
-    if (node !== root || part === null) return windowsAnswerAt({ x, y, first, walked: null })
+    const { isRootReached, part, entry, format, group, uid, panel, dismissKey, answer, onGrabStrip, axis, onImportReportDismiss } =
+      readScreenPartAttributes(first, root)
+    if (!isRootReached || part === null) return windowsAnswerAt({ x, y, first, walked: hyperlinkMarkPartOf(first) })
     return windowsAnswerAt({ x, y, first, walked: closeOnlyTitledGrabOf(modalLayer, first, {
       part: part === ROLE.taskGroupTitleTree ? ROLE.taskGroupPanel : part,
       entry,
@@ -1367,39 +1347,43 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }) })
   }
 
-  /** @purity semi-pure-b */
+  /** @purity semi-pure-mutable */
   const windowsAnswerAt = (asked: PointAsked): ScreenPart | null => {
     const answered = tableWindows.answerAt(asked)
     return withPropertyLinkJump(help.answerAt({ ...asked, walked: answered }), asked.first)
   }
 
-  // TRAP: onAppHeaderHeightMeasured fires here, before this factory returns: the callback may not reach for the surface, and BO-1's regions must wait for it.
-  reportHeaderHeight()
+  // Trap: onAppHeaderHeightMeasured fires here, before this factory returns: the callback may not reach for the surface, and BO-1's regions must wait for it.
+  settleHeaderHeight(startupAppHeaderHeightPx(host, appHeader, wiring.appHeaderMaxHeightPx))
+  watchAppHeaderHeight(appHeader, settleHeaderHeight)
 
-  // see SV-2
   wiring.holdFocusPropertyField?.((row) =>
     row === SEARCH_WORD_ROW ? searchPanel.focusWord() : fieldEditing.focusPropertyField(row),
   )
 
   wiring.holdReadWatermarkUnlockAnswer?.(fieldEditing.readWatermarkUnlockAnswer)
-  const windowLayers = { searchPanel: searchPanelLayer, delayDiagnosticsReport: reportLayer, resourceList: resourceListLayer, helpModal: helpLayer }
-  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchPanel, report, resourceList }))
+  // Spec: IN-4, RG-16
+  // Why: keyed by WindowName, so the focused window the Esc rung closes first is a name screen-state knows.
+  const windowLayers: Readonly<Record<WindowName, Element>> = {
+    searchPanel: searchPanelLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
+    holidaySettings: holidaySettingsLayer, helpModal: helpLayer,
+  }
+  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchPanel, report, resourceList, fields: fieldEditing }))
 
-  // WHY: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
+  // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
   return {
     showScreenView,
     readFieldCommit: fieldEditing.readFieldCommit,
     readScreenPartAt,
     readFieldEditNotices: fieldEditing.readFieldEditNotices,
-    readSearchWord: searchPanel.readWord,
+    takeSearchWord: searchPanel.takeWord,
   }
 }
 
-// see SE-2
 const SCALE_MESSAGE_MARK = 'data-scale-message'
 
-// see FR-039, SE-4, SE-5
-// TRAP: no data-role and pointer-events:none, so readScreenPartAt never answers it and a
+// Spec: FR-039, SE-4, SE-5
+// Trap: no data-role and pointer-events:none, so readScreenPartAt never answers it and a
 // press lands on what lies under it; one element, rewritten in place, never stacked (SE-4).
 /** @purity non-pure */
 function showScaleMessage(host: Document, layer: HTMLElement, text: string | undefined): void {
@@ -1418,20 +1402,20 @@ function showScaleMessage(host: Document, layer: HTMLElement, text: string | und
   layer.append(box)
 }
 
-// see SE-5, DC-3, CU-3, DC-9
+// Spec: SE-5, DC-3, CU-3, DC-9, EZ-6
 /** @purity non-pure */
 function showUnpressableWords(
   host: Document,
   scaleMessageLayer: HTMLElement,
-  readoutLayer: HTMLElement,
+  pointLayers: { readonly readout: HTMLElement; readonly tips: HTMLElement },
   view: ScreenView,
 ): void {
   showScaleMessage(host, scaleMessageLayer, view.scaleMessage)
   const label = view.guideCursorLabel
-  showPointTip(host, readoutLayer, view.dualCursorReadout ?? (label === undefined ? undefined : { lines: [label.text], at: label.at }))
+  showPointTip(host, pointLayers.readout, view.dualCursorReadout ?? (label === undefined ? undefined : { lines: [label.text], at: label.at }), pointLayers.tips)
 }
 
-// see OP-17, U-68, S-214, S-553
+// Spec: OP-17, U-68, S-214, S-553
 /** @purity pure */
 function dropCueStyle(area: ScreenRect): string {
   return (
@@ -1443,13 +1427,12 @@ function dropCueStyle(area: ScreenRect): string {
   )
 }
 
-// see OP-17, U-57
 const DROP_CUE_WORDS_STYLE =
   `padding:0.5em 0.75em;background:${PAINT.ground};color:${PAINT.ink};` +
   `border:1px solid ${PAINT.rule};pointer-events:none;`
 
-// see OP-17, U-68, UZ-1
-// TRAP: pointer-events:none on every part, so a drop still lands on the window (OP-2) and no press is taken.
+// Spec: OP-17, U-68, UZ-1
+// Trap: pointer-events:none on every part, so a drop still lands on the window (OP-2) and no press is taken.
 /** @purity non-pure */
 function showDropCue(host: Document, layer: HTMLElement, cue: ScreenView['dropCue']): void {
   if (cue === undefined) {
@@ -1463,13 +1446,13 @@ function showDropCue(host: Document, layer: HTMLElement, cue: ScreenView['dropCu
   if (words.textContent !== cue.text) words.textContent = cue.text
 }
 
-const JUMP_RIPPLE_ROLE = 'Jump Landing Ripple'
+const JUMP_RIPPLE_ROLE = 'Jump Ripple'
 
 const LANDING_ATTRIBUTE = 'data-landing'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
-// see SJ-10, U-50
+// Spec: SJ-10, U-50
 /** @purity pure */
 function rippleClipStyle(within: ScreenRect): string {
   return (
@@ -1478,8 +1461,8 @@ function rippleClipStyle(within: ScreenRect): string {
   )
 }
 
-// see SJ-10, S-556, S-588, FR-041
-// WHY: an outline from the ring's inner edge (corner S-588 less half a line), so the offset alone spreads it;
+// Spec: SJ-10, S-556, S-588, FR-041
+// Why: an outline from the ring's inner edge (corner S-588 less half a line), so the offset alone spreads it;
 // in monochrome a double outline of S-556's width is the ring's two lines, the outer and inner thirds.
 /** @purity pure */
 function rippleStyle(ripple: NonNullable<ScreenView['jumpRipple']>, isMonochrome: boolean): string {
@@ -1493,8 +1476,8 @@ function rippleStyle(ripple: NonNullable<ScreenView['jumpRipple']>, isMonochrome
   )
 }
 
-// see SJ-10, S-557, S-558, S-559
-// TRAP: the host animates it and it is dropped when done: no frame is asked, and the SVG rebuilt each frame never restarts it.
+// Spec: SJ-10, S-557, S-558, S-559
+// Trap: the host animates it and it is dropped when done: no frame is asked, and the SVG rebuilt each frame never restarts it.
 /** @purity non-pure */
 function startJumpRipple(
   host: Document, layer: HTMLElement, ripple: NonNullable<ScreenView['jumpRipple']>, isMonochrome: boolean,
@@ -1511,7 +1494,7 @@ function startJumpRipple(
   run.onfinish = () => clip.remove()
 }
 
-// see SJ-10, EL-17, UZ-12
+// Spec: SJ-10, EL-17, UZ-12
 /** @purity non-pure */
 function showJumpRipple(host: Document, layer: HTMLElement, ripple: ScreenView['jumpRipple'], isMonochrome: boolean): void {
   if (ripple === undefined) {
@@ -1534,8 +1517,7 @@ function showJumpRipple(host: Document, layer: HTMLElement, ripple: ScreenView['
   if (ring !== null && ring.getAttribute('style') !== ringStyle) ring.setAttribute('style', ringStyle)
 }
 
-// see FR-039, SE-5
-// WHY: T-260 leaves the place and the look open; this follows CR-411 question 3's recommendation,
+// Why: T-260 leaves the place and the look open; this follows CR-411 question 3's recommendation,
 // an upper-middle box that takes no press.
 const SCALE_MESSAGE_STYLE = {
   layer:
@@ -1551,7 +1533,7 @@ const SCALE_MESSAGE_STYLE = {
 // Single source of truth:
 //   docs/spec/_source/settings.json (tables T-206 and T-236)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 export const NOT_STORED_ICON_SIZES: {
   readonly 'S-138': number
   readonly 'S-141': number
@@ -1564,42 +1546,49 @@ export const NOT_STORED_ICON_SIZES: {
   'S-243': 1,
 }
 
-// see T-206
+// Spec: T-206
+const NOT_STORED_AGENT_API_DOT_SIZES: {
+  readonly 'S-647': number
+} = {
+  'S-647': 6,
+}
+
+// Spec: T-206
 export const NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES: {
   readonly 'S-218': number
 } = {
   'S-218': 4,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_TASK_GROUP_BAND_SIZES: {
   readonly 'S-213': number
 } = {
   'S-213': 3,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES: {
   readonly 'S-599': number
 } = {
   'S-599': 8,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_TASK_GROUP_DROP_RING_SIZES: {
   readonly 'S-620': number
 } = {
   'S-620': 12,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_TASK_GROUP_CONTROL_EDGE_SIZES: {
   readonly 'S-313': number
 } = {
   'S-313': 4,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_STATE_GROUND_PERCENTS: {
   readonly 'S-214': number
   readonly 'S-215': number
@@ -1608,7 +1597,7 @@ const NOT_STORED_STATE_GROUND_PERCENTS: {
   'S-215': 12,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_HELP_SIZES: {
   readonly 'S-201': number
   readonly 'S-202': number
@@ -1649,7 +1638,7 @@ export const NOT_STORED_HELP_SIZES: {
   'S-622': 10,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_HOLIDAY_SETTINGS_LIST_SIZES: {
   readonly 'S-240': number
   readonly 'S-241': number
@@ -1658,7 +1647,7 @@ export const NOT_STORED_HOLIDAY_SETTINGS_LIST_SIZES: {
   'S-241': 1,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_WHEEL_UNITS: {
   readonly 'S-514': number
   readonly 'S-515': number
@@ -1669,21 +1658,21 @@ export const NOT_STORED_WHEEL_UNITS: {
   'S-516': 3,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_EXPORT_CHOOSER_SIZES: {
   readonly 'S-517': number
 } = {
   'S-517': 1.75,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_DROP_CUE_SIZES: {
   readonly 'S-553': number
 } = {
   'S-553': 3,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_JUMP_LANDING_RIPPLE: {
   readonly 'S-557': number
   readonly 'S-558': number
@@ -1696,7 +1685,7 @@ const NOT_STORED_JUMP_LANDING_RIPPLE: {
   'S-588': 2,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_SEARCH_PANEL_SIZES: {
   readonly 'S-421': number
   readonly 'S-422': number
@@ -1729,14 +1718,14 @@ export const NOT_STORED_SEARCH_PANEL_SIZES: {
   'S-552': 380,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_RE_DIAGNOSE_WEIGHT: {
   readonly 'S-623': number
 } = {
   'S-623': 700,
 }
 
-// see SV-18, RW-9, T-206
+// Spec: SV-18, RW-9, T-206
 export const SEARCH_COLUMN_WIDTH_ROWS: {
   readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES
 } = {
@@ -1755,7 +1744,7 @@ export const SEARCH_COLUMN_WIDTH_ROWS: {
   'RQ-5': 'S-552',
 }
 
-// see T-333, FR-151
+// Spec: T-333, FR-151
 export const NOT_STORED_SEARCH_PANEL_FONT_SIZES: {
   readonly 'S-430': number
   readonly 'S-431': number
@@ -1766,7 +1755,7 @@ export const NOT_STORED_SEARCH_PANEL_FONT_SIZES: {
   'S-432': 12,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_SCHEDULE_FILTER_BAR_SIZES: {
   readonly 'S-497': number
   readonly 'S-498': number
@@ -1775,28 +1764,28 @@ const NOT_STORED_SCHEDULE_FILTER_BAR_SIZES: {
   'S-498': 12,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_PALETTE_GROUP_RULE_SIZES: {
   readonly 'S-143': readonly [number, number]
 } = {
   'S-143': [1, 6],
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_PALETTE_ROW_CAP: {
   readonly 'S-488': number
 } = {
   'S-488': 11,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_ARMED_LABEL_SIZES: {
   readonly 'S-489': number
 } = {
   'S-489': 12,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_PROPERTY_FIELD_SIZES: {
   readonly 'S-186': number
   readonly 'S-187': number
@@ -1814,6 +1803,7 @@ export const NOT_STORED_PROPERTY_FIELD_SIZES: {
   readonly 'S-530': number
   readonly 'S-531': number
   readonly 'S-607': number
+  readonly 'S-189a': number
 } = {
   'S-186': 17,
   'S-187': 16,
@@ -1831,16 +1821,17 @@ export const NOT_STORED_PROPERTY_FIELD_SIZES: {
   'S-530': 2,
   'S-531': 1,
   'S-607': 8,
+  'S-189a': 33,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_CONFIRMATION_RULE_SIZES: {
   readonly 'S-242': number
 } = {
   'S-242': 1,
 }
 
-// see T-206
+// Spec: T-206
 export const NOT_STORED_DOCUMENT_TITLE_SIZES: {
   readonly 'S-225': number
   readonly 'S-226': number
@@ -1861,59 +1852,62 @@ export const NOT_STORED_DOCUMENT_TITLE_SIZES: {
   'S-492': 1,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_CHROME_SCALE: {
   readonly 'S-235': number
 } = {
   'S-235': 0.6667,
 }
 
-// see T-206
+// Spec: T-206
 const NOT_STORED_TYPEFACES: {
   readonly 'S-246': string
 } = {
   'S-246': '"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic", sans-serif',
 }
 
-// see T-236, S-73
+// Spec: T-236, S-73
 export const SCREEN_COLORS: {
-  readonly [rowId: string]: {
+  readonly [specTableRowId: string]: {
     readonly light: string
     readonly dark: string
-    readonly followsHue: boolean
+    readonly isFollowingHue: boolean
   }
 } = {
-  'S-146': { light: '#ffffff', dark: 'hsl(H 12% 9%)', followsHue: true },
-  'S-147': { light: '#16181d', dark: '#e8eaee', followsHue: false },
-  'S-148': { light: '#5b6068', dark: '#9aa1ab', followsHue: false },
-  'S-149': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', followsHue: true },
-  'S-150': { light: 'hsl(H 20% 97%)', dark: 'hsl(H 14% 13%)', followsHue: true },
-  'S-231': { light: 'hsl(H 14% 82%)', dark: 'hsl(H 12% 28%)', followsHue: true },
-  'S-151': { light: 'hsl(H 59% 32%)', dark: 'hsl(H 62% 68%)', followsHue: true },
-  'S-152': { light: '#1f7a3d', dark: '#6fc98d', followsHue: false },
-  'S-183': { light: '#1f7a3d', dark: '#6fc98d', followsHue: false },
-  'S-153': { light: '#a8600f', dark: '#e0a353', followsHue: false },
-  'S-154': { light: '#a02b2b', dark: '#e07a7a', followsHue: false },
-  'S-170': { light: 'rgba(0,0,0,0.28)', dark: 'rgba(0,0,0,0.6)', followsHue: false },
-  'S-336': { light: '#ffffff', dark: '#ffffff', followsHue: false },
-  'S-337': { light: '#c0c0c0', dark: '#c0c0c0', followsHue: false },
-  'S-464': { light: '#5b6068', dark: '#9aa1ab', followsHue: false },
-  'S-493': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', followsHue: true },
-  'S-165': { light: 'hsl(H 34% 88%)', dark: 'hsl(H 16% 28%)', followsHue: true },
-  'S-503': { light: '#214b82', dark: '#7ba7e0', followsHue: false },
-  'S-161': { light: '#16181d', dark: '#e8eaee', followsHue: false },
-  'S-162': { light: '#ffffff', dark: 'hsl(H 12% 9%)', followsHue: true },
-  'S-326': { light: '#ffd400', dark: '#e6c229', followsHue: false },
-  'S-327': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-385': { light: '#feda76', dark: '#e6d947', followsHue: false },
-  'S-386': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-387': { light: '#ff8f8f', dark: '#f34949', followsHue: false },
-  'S-388': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-389': { light: '#9673d3', dark: '#b697ed', followsHue: false },
-  'S-390': { light: '#16181d', dark: '#16181d', followsHue: false },
-  'S-543': { light: '#a02b2b', dark: '#e07a7a', followsHue: false },
-  'S-544': { light: '#ffffff', dark: '#ffffff', followsHue: false },
-  'S-573': { light: '#07695a', dark: '#4fd1b5', followsHue: false },
-  'S-587': { light: '#b31959', dark: '#f283b1', followsHue: false },
+  'S-146': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
+  'S-147': { light: '#16181d', dark: '#e8eaee', isFollowingHue: false },
+  'S-148': { light: '#5b6068', dark: '#9aa1ab', isFollowingHue: false },
+  'S-149': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', isFollowingHue: true },
+  'S-150': { light: 'hsl(H 20% 97%)', dark: 'hsl(H 14% 13%)', isFollowingHue: true },
+  'S-231': { light: 'hsl(H 14% 82%)', dark: 'hsl(H 12% 28%)', isFollowingHue: true },
+  'S-151': { light: 'hsl(H 59% 32%)', dark: 'hsl(H 62% 68%)', isFollowingHue: true },
+  'S-152': { light: '#1f7a3d', dark: '#6fc98d', isFollowingHue: false },
+  'S-183': { light: '#1f7a3d', dark: '#6fc98d', isFollowingHue: false },
+  'S-153': { light: '#a8600f', dark: '#e0a353', isFollowingHue: false },
+  'S-154': { light: '#a02b2b', dark: '#e07a7a', isFollowingHue: false },
+  'S-170': { light: 'rgba(0,0,0,0.28)', dark: 'rgba(0,0,0,0.6)', isFollowingHue: false },
+  'S-336': { light: '#ffffff', dark: '#ffffff', isFollowingHue: false },
+  'S-337': { light: '#c0c0c0', dark: '#c0c0c0', isFollowingHue: false },
+  'S-464': { light: '#5b6068', dark: '#9aa1ab', isFollowingHue: false },
+  'S-493': { light: 'hsl(H 14% 87%)', dark: 'hsl(H 12% 23%)', isFollowingHue: true },
+  'S-165': { light: 'hsl(H 34% 88%)', dark: 'hsl(H 16% 28%)', isFollowingHue: true },
+  'S-503': { light: '#214b82', dark: '#7ba7e0', isFollowingHue: false },
+  'S-161': { light: '#16181d', dark: '#e8eaee', isFollowingHue: false },
+  'S-162': { light: '#ffffff', dark: 'hsl(H 12% 9%)', isFollowingHue: true },
+  'S-326': { light: '#ffd400', dark: '#e6c229', isFollowingHue: false },
+  'S-327': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-385': { light: '#feda76', dark: '#e6d947', isFollowingHue: false },
+  'S-386': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-387': { light: '#ff8f8f', dark: '#f34949', isFollowingHue: false },
+  'S-388': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-389': { light: '#9673d3', dark: '#b697ed', isFollowingHue: false },
+  'S-390': { light: '#16181d', dark: '#16181d', isFollowingHue: false },
+  'S-543': { light: '#a02b2b', dark: '#e07a7a', isFollowingHue: false },
+  'S-544': { light: '#ffffff', dark: '#ffffff', isFollowingHue: false },
+  'S-573': { light: '#07695a', dark: '#4fd1b5', isFollowingHue: false },
+  'S-587': { light: '#b31959', dark: '#f283b1', isFollowingHue: false },
+  'S-641': { light: '#fff8c5', dark: '#4a3b00', isFollowingHue: false },
+  'S-642': { light: '#d4a72c', dark: '#8a6d00', isFollowingHue: false },
+  'S-643': { light: '#5b6068', dark: '#d9c98a', isFollowingHue: false },
 }
 // </generated>

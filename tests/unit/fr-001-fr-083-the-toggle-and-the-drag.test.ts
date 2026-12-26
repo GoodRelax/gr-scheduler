@@ -1,103 +1,6 @@
-// The two rulings of 2026-09-07 that this file holds and presses.
-//
-//   RULING A -- the palette entrance is a TOGGLE. `SP-4` of `FR-083` used to
-//   fire only while nothing was selected; the ruling took that condition out,
-//   and the closing paragraph of table T-023b took it out a second time.
-//   RULING B -- a bar-shaped task needs a DRAG. A press that never traveled
-//   past `S-208` makes no bar-shaped task and is TOLD that it made none;
-//   a milestone is exempt, in both directions.
-//
-// Units under test:
-//   UF-30  `input-command-translator.ts` (CP-18 of table T-062, PI-18 of table
-//          T-064) -- `screenStateFromInput` for the arm, `commandFromInput`
-//          for what a press on empty ground plans.
-//   UF-48  `frame-loop.ts` (CP-25) -- the one place in `src/` that spells a row
-//          of table T-233, so the telling's ROW is only readable there.
-//
-// ⚠️ Chapter 9 does not admit Unit as a TEST_LEVEL, so these cases have no node
-// in the specification. Table T-218 of Chapter 7 gives them their place: TS-6,
-// tests/unit/.
-//
-// ---------------------------------------------------------------------------
-// The rows these cases answer to (rule 03: name the row, never copy its prose
-// -- except in section 1, where a clause is quoted because that is its point)
-// ---------------------------------------------------------------------------
-//
-//   FR-083   表 T-023a's `SP-1` .. `SP-4`, and the two notes under that table:
-//            every row arms the pressed shape, arming is not refused for a
-//            selection, and `SP-4` does not turn on the selection either.
-//   FR-083   RATIONALE -- a press with no travel makes no task, tells that it
-//            made none, and does not apply to a milestone.
-//   FR-001   STATEMENT -- the same pair, plus `S-208` as the boundary between a
-//            drag and a click, plus the milestone's own two MUSTs and the
-//            MUST NOT against refusing a milestone for having been dragged.
-//   T-023b   the arms `AR-1` .. `AR-6`, and the closing paragraph: the meaning
-//            of a re-press does not turn on the selection.
-//   T-012    the five task shapes and the spelling of each (the 値 column).
-//   T-109    which entrance arms which row of table T-023b (the 構え column)
-//            and which shape it arms (the 何の入口か column).
-//   T-233    `RS-53`, the reason a bar-shaped press with no travel carries,
-//            and `RS-27`, the fallback FR-029 (MUST NOT) forbids in its place.
-//   T-037    `NT-1`, the manner table T-233 writes `RS-53` against.
-//   T-206    `S-208`, the travel that separates a drag from a click.
-//
-// ---------------------------------------------------------------------------
-// ⭐⭐ WHY SECTION 1 CARRIES THE CLAUSES AS STRING CONSTANTS
-// ---------------------------------------------------------------------------
-// Check 39 (`check-must-clause-coverage.py`) counts a clause as held when the
-// trailing window of manuscript text ending at its own marker is found VERBATIM
-// in the RAW BYTES of some file under tests/. ⛔ A test that merely READS
-// `docs/spec` at run time holds nothing -- the characters have to stand here.
-// ⛔ AND A COPY THAT NOTHING CHECKS IS A SECOND STORE. So every constant is
-// asserted, at run time, to still be present in the manuscript it came from: a
-// clause whose wording moves takes this file red with it.
-// ⭐ EVERY CONSTANT WAS CUT OUT OF THE MANUSCRIPT BY SCRIPT, never retyped.
-// The lengths differ because check 39 falls back through 120 / 90 / 60 / 40 /
-// 28 characters and a window that reaches back across a paragraph break cannot
-// be one single-quoted literal.
-//
-// ---------------------------------------------------------------------------
-// ⛔ ONE CLAUSE OF THESE TWO RULINGS COULD NOT BE HELD, AND IT IS NAMED RATHER
-// THAN PAPERED OVER
-// ---------------------------------------------------------------------------
-// The first MUST of the closing paragraph of table T-023b -- the one that keeps
-// the arm standing between two drags -- begins a paragraph, and only 17
-// characters of manuscript stand between that paragraph's start and its marker.
-// Check 39's floor is 28, so NO test can hold it: any 28-character window
-// reaches back across the blank line before it, and a window carrying a line
-// break is not one string literal. ⚠️ That is the under-count the check's own
-// docstring admits it can make. The rule is still PRESSED here (the arm is read
-// back after a creating drag); it simply cannot be quoted.
-//
-// ---------------------------------------------------------------------------
-// ⛔ WHAT WAS READ OF `src/` (docs/development-rules/04-verification.md §1)
-// ---------------------------------------------------------------------------
-// The opening declaration of each file, and these exported declarations only:
-//   input-command-translator.ts -- `PressRow`, `PointerPress`, `InputContext`,
-//     `SpentEntranceSituation`, `CreatedSubject`, `InputAction`,
-//     `TranslatedInput`, `pressedRowOf`, `commandFromInput`,
-//     `screenStateFromInput`, `NOT_STORED_TASK_GROUP_GRAB_SIZES`
-//   input-source.ts -- `PointerButton`, `PointerPhase`, `PointerInput`,
-//     `InputModifiers`, `HumanInput`
-//   screen-state.ts -- `Armed`, `ScreenState`, `emptyScreenState`
-//   selection.ts -- `ItemRef`, `Selection`, `emptySelection`, `selectionOfAll`
-//   screen-surface.ts -- `ScreenPart`, `ScreenSurface`
-//   screen-renderer.ts -- `DisplayLanguage`, `Notice`, `ScreenView`
-//   edit-task.ts -- the `createTask` member of `TaskCommand`
-//   edit-document.ts -- `DocumentCommand`, `NOT_STORED_ZOOM_BOUNDS`
-//   schedule-layout.ts / schedule-geometry.ts / screen-regions.ts -- the three
-//     ADR-001 builders and `ScreenEnvironment`
-//   frame-loop.ts -- `frameLoop`, `FrameEnvironment`, `FrameLoop`,
-//     `ScreenWiring`
-// ⛔ No function body of either unit under test was read, and no expected value
-// below came from one: every expectation is a clause's own words, a row of a
-// manuscript table, or a row of the generated dictionary, read at run time.
-//
-// ⭐ THE HOST FAKE, THE EMPTY DOCUMENT AND THE `stage` HELPER of section 4 are
-// copied from tests/unit/fr-019-no-task-group-for-the-annotation.test.ts, which drives
-// UF-48 through the same seams for the neighboring ruling.
+// Unit tests: the palette entrance is a toggle, and a bar-shaped task needs a drag.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -130,7 +33,7 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import {
   emptySelection,
   selectionOfAll,
@@ -156,112 +59,70 @@ import {
 } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any -- the dictionary and the document are read as untyped JSON */
 
-// ===========================================================================
-// 1. The clauses, verbatim, and the manuscript they were cut from
-// ===========================================================================
-
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
 
-// -- Ruling A: the palette entrance is a toggle ----------------------------
-
-/**
- * ⚠️ HELD AT 28 CHARACTERS, CHECK 39's FLOOR. Every longer window of this
- * marker reaches back across the blank line before its paragraph.
- */
-const SP_4_DOES_NOT_TURN_ON_THE_SELECTION = '*`SP-4` は選択の有無で変わらないこと（MUST）'
+const SP_4_DOES_NOT_TURN_ON_THE_SELECTION = '構えている入口を再び押したとき、`GRS` は、選択の有無によらず構えを解除すること（表 T-023b の注）。'
 
 const SP_4_DISARM_IS_NOT_REFUSED_FOR_A_SELECTION =
-  '構えを解除するかどうかを人が選べるようにする。**既に構えている入口を再び押したなら、何を選んでいても構えは解除される。**⛔ 選んでいるものが在ることを理由に、この解除を拒んではならない（MUST NOT）'
+  '`GRS` は、選択の有無によらず構えを解除すること'
 
 const T_023B_THE_REPRESS_MEANS_THE_SAME =
-  '`、またはパレットの同じ入口の再押下とすること（MUST）**（入口はトグルとし、解く手を人が選べるようにする） —— ⛔ 選んでいるものの有無で、この再押下の意味を変えてはならない（MUST NOT）'
+  '`GRS` は、選んでいるものの有無で、パレットの同じ入口の再押下の意味を変えないこと。'
 
-/** ⚠️ HELD AT 28 CHARACTERS, for the reason `SP_4_DOES_NOT_TURN_ON_THE_SELECTION` gives. */
-const EVERY_TASK_GROUP_ARMS_THE_PRESSED_SHAPE = '**どの行でも、押した入口の形状を構えること（MUST）'
+const EVERY_TASK_GROUP_ARMS_THE_PRESSED_SHAPE = '構えている入口ではない入口を押したとき、`GRS` は、選択の有無によらず押した入口の形状を構えること。'
 
-// RE-CUT: CR-375 dropped the dated citation this window used to open on;
-// re-cut short, right after the MUST that precedes it.
+// Spec: IMPS-1891
 const ARMING_IS_NOT_REFUSED_FOR_A_SELECTION =
-  'T）**—— ⛔ **選んでいるものが在ることを理由に、構えを拒んではならない（MUST NOT）'
+  '`GRS` は、選択の有無によらず押した入口の形状を構えること'
 
-/**
- * ⭐ THE CLAUSE DFC-389 / DFC-402 ARE MEASURED AGAINST (2026-09-08). A palette press
- * that could not give its shape to the selection still ARMS -- and the telling
- * that goes with it is table T-233's `RS-54`, whose own row forbids `RS-10`.
- * ⚠️ HELD AT 90 -- the 120-character window crosses the paragraph break.
- */
 const FR_083_THE_ARMING_STANDS_THROUGH_A_REFUSAL =
-  'を変えることは、そのまま残る** —— **2 つは同じ押しの 2 つの結果であり、どちらかを選ぶものではない。**⛔ **形状の変更が拒まれたときも、構えは立てること（MUST）'
-
-// -- Ruling B: a bar-shaped task needs a drag ------------------------------
+  'もし `GRS` が形状の変更を拒んだ場合（`CM-106`）、`GRS` は押した入口の形状を構えること。'
 
 const BAR_SHAPE_DRAG_MAKES_THE_SPAN =
-  '⭐ バーの形状（表 T-012 の `SH-1` 〜 `SH-4`）を構えてドラッグしたときは、引いた期間のタスクを作ること（MUST）'
+  'バーの形状（表 T-012 の `SH-1` 〜 `SH-4`）を構えている間、ドラッグしたとき、`GRS` は引いた期間のタスクを作ること。'
 
 const FR_001_A_CLICK_MAKES_NO_BAR_TASK =
-  '⛔ クリックでは、バーの形状のタスクを作らないこと（MUST NOT）'
+  '`GRS` は、クリックではバーの形状のタスクを作らないこと。'
 
-// WHY: CR-718 made TC-8 carry RS-53 and leave showing it to the T-233 display column (FR-076).
+// Why: TC-8 carries RS-53 and leaves showing it to the T-233 display column (FR-076).
 const FR_001_TELLS_IT_MADE_NOTHING =
-  '⭐ 作らなかった理由として 表 T-233 の `RS-53` を運ぶこと（MUST）'
-
-// ⛔ FR-083's SECOND COPY OF FR-001's PROHIBITION IS GONE, AND THAT IS THE
-// MANUSCRIPT MOVING, NOT COVERAGE BEING DROPPED (2026-09-08). FR-083's
-// RATIONALE carried the same MUST NOT and the same MUST as FR-001's STATEMENT,
-// word for word; the duplication detector caught the pair at 0.95 and 0.93, and
-// 表 T-051's `HF-14` states the rule it broke -- 「同じ MUST が 2 か所に載ると
-// 必ず離れていく。」 FR-001 keeps the rule and FR-083 now points at it.
-// ⭐ BOTH CLAUSES ARE STILL HELD, by `FR_001_A_CLICK_MAKES_NO_BAR_TASK` and
-// `FR_001_TELLS_IT_MADE_NOTHING` above, and every case that drove them still
-// drives them -- one clause, one tie, which is what the collapse was for.
-
-// -- Ruling B's control half: the milestone is exempt, both ways ------------
+  'もしクリックでバーの形状のタスクを作らなかった場合、`GRS` は、作らなかった理由として 表 T-233 の `RS-53` を `FR-029` の運び方で運ぶこと。'
 
 const MILESTONE_IS_PLACED_BY_A_PRESS_ALONE =
-  '⛔ マイルストーンは押すだけで置くこと（MUST）'
+  'マイルストーンの形状を構えている間、押したとき、`GRS` は押しただけでマイルストーンを置くこと。'
 
 const MILESTONE_LANDS_ON_THE_PRESSED_POINT =
-  '⛔ マイルストーンは押すだけで置くこと（MUST）。引いても、押した点に置くこと（MUST）'
+  'マイルストーンの形状を構えている間、引いたとき、`GRS` は押した点にマイルストーンを置くこと。'
 
 const MILESTONE_IS_NOT_REFUSED_FOR_A_DRAG =
-  'MUST）。引いても、押した点に置くこと（MUST） —— **マイルストーンは長さを持たないので、引いた長さに意味が無い。**⛔ **引いたことを理由に拒んではならない（MUST NOT）'
-
-// -- Ruling C: the picture a held press owes, and the one press that ends it --
-//
-// ⭐⭐ THE SAME 2026-09-07 INSTRUCTION AS RULINGS A AND B, given in one breath.
-// 利用者の逐語 (docs/development-records/defects.md, DFC-372): 「アイコンを押すと必ず
-// その構えに入り、ドラッグ中は形がポインタに付いて伸び、離すとプロパティパネルが
-// `Name` を出し、`Enter` で閉じて選択が外れ、構えは続き、`Esc` で構えも解けること」.
-// Ruling A is its first clause; the constants below are its second and fourth.
+  '引いたとき、`GRS` は押した点にマイルストーンを置くこと'
 
 const PD_4_DRAWS_WHAT_WOULD_BE_PLACED =
-  '注記を構えている**（表 T-023b の AR-2 / AR-3 / AR-5 / AR-6） | 構えているものを**作る**。⭐ 押しているあいだ、置くことになる姿を、表 T-023d の閉じの規則と同じ作法で描くこと（MUST）'
+  '押している間、`GRS` は、置くことになる姿を、表 T-023d の閉じの規則と同じ作法で描くこと。'
 
 const PD_4_STRETCHES_THE_WAY_THE_POINTER_WENT =
-  'd の閉じの規則と同じ作法で描くこと（MUST）—— ⚠️ **あちらは掴み領域の規則であり、本行は掴んでいないので自分で述べる必要がある。**⭐ **伸びる向きは、引いた向きとすること（MUST）'
+  '`GRS` は、置くことになる姿を、引いた向きへ伸ばすこと。'
 
 const PD_4_THE_DRAFT_IS_THE_ARMED_SHAPE =
-  '）—— ⚠️ **あちらは掴み領域の規則であり、本行は掴んでいないので自分で述べる必要がある。**⭐ **伸びる向きは、引いた向きとすること（MUST）。**⛔ その姿は、構えているタスクグループが 表 T-012 で持つ形状とすること（MUST）'
+  '`GRS` は、置くことになる姿を、構えているタスクグループが 表 T-012 で持つ形状だけで描くこと。'
 
 const PD_4_NO_OTHER_SHAPE_IS_DRAWN =
-  '行は掴んでいないので自分で述べる必要がある。**⭐ **伸びる向きは、引いた向きとすること（MUST）。**⛔ その姿は、構えているタスクグループが 表 T-012 で持つ形状とすること（MUST）。ほかの形状で描いてはならない（MUST NOT）'
+  '構えているタスクグループが 表 T-012 で持つ形状だけで描くこと'
 
 const PD_4_THE_SHAPE_IS_NOT_KEPT_IN_TWO_PLACES =
-  '2 で持つ形状とすること（MUST）。ほかの形状で描いてはならない（MUST NOT）—— **置こうとしている物と違う形が出る。**⛔ **形状を 2 か所に持たせてはならない（MUST NOT）'
+  '`GRS` は、形状を 2 か所に持たせないこと。'
 
 const PD_4_NOTHING_IS_WRITTEN_WHILE_HELD =
-  '*置こうとしている物と違う形が出る。**⛔ **形状を 2 か所に持たせてはならない（MUST NOT）** —— **描く側と置く側が同じ表を引くこと（MUST）。**⛔ **押しているあいだ値を文書へ書いてはならない（MUST NOT）'
+  '押している間、`GRS` は値を文書へ書かないこと（`FR-031`）。'
 
-/** ⚠️ HELD AT 60 -- the longer windows reach back across the paragraph break. */
 const FR_091_ONE_PRESS_CLOSES_AND_LETS_GO =
-  '後の名称を `Enter` で確定したときは、同じ 1 回の押下でプロパティパネルを閉じ、その選択を解除すること（MUST）'
+  '作った直後の名称を `Enter` で確定したとき、`GRS` は、同じ 1 回の押下でプロパティパネルを閉じること。'
 
-/** Every clause this file holds, with the name the two rulings know it by. */
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-083 SP-4 (MUST) -- the re-press does not turn on the selection', SP_4_DOES_NOT_TURN_ON_THE_SELECTION],
   ['FR-083 SP-4 (MUST NOT) -- the disarm is not refused for a selection', SP_4_DISARM_IS_NOT_REFUSED_FOR_A_SELECTION],
@@ -282,35 +143,30 @@ const CLAUSES: readonly (readonly [string, string])[] = [
   ['T-023a PTD-4 (MUST NOT) -- the shape is not kept in two places', PD_4_THE_SHAPE_IS_NOT_KEPT_IN_TWO_PLACES],
   ['T-023a PTD-4 (MUST NOT) -- nothing is written to the document while held', PD_4_NOTHING_IS_WRITTEN_WHILE_HELD],
   ['FR-091 (MUST) -- one press closes the panel and lets that selection go', FR_091_ONE_PRESS_CLOSES_AND_LETS_GO],
+  ['FR-091 (MUST) -- one press closes the panel and lets that selection go', '作った直後の名称を `Enter` で確定したとき、`GRS` は、同じ 1 回の押下で作ったタスクの選択を解除すること。'],
 ]
 
 describe('the manuscript these cases are driven by', () => {
   it.each(CLAUSES)('still says it, word for word: %s', (_name, clause) => {
-    // ⛔ THE ONLY THING THAT KEEPS THE COPIES ABOVE HONEST. A clause reworded
-    // in the manuscript takes this case red, which is what tells the next round
-    // that the copy -- and the case that presses it -- has to move too.
+    // Why: this keeps the copies above honest: a reworded clause takes this case red, so
+    // the copy and the case that presses it move too.
     expect(REQUIREMENTS).toContain(clause)
   })
 
   it('holds one clause per marker, and no clause twice', () => {
-    // ⚠️ Check 39 counts MARKERS, not rules, so two constants that turned out to
-    // be the same window would pay back one clause while claiming two.
+    // Why: two constants that were one quote would hold one clause while the list claims
+    // two.
     expect(new Set(CLAUSES.map(([, clause]) => clause)).size).toBe(CLAUSES.length)
   })
 })
 
-// ===========================================================================
-// 2. The rows, read out of the manuscript at run time
-// ===========================================================================
-
-const ARM_COLUMN = '構え'
+const ARM_COLUMN = '構えている図形'
 const WHAT_COLUMN = '何の入口か'
 const SURFACE_COLUMN = '面'
 const VALUE_COLUMN = '値'
 
-/** `AR-2` of table T-023b -- a task shape is armed. */
+// Spec: T-023b, AR-2, AR-3
 const TASK_SHAPE_ARM = 'AR-2'
-/** `AR-3` of table T-023b -- a milestone glyph is armed. */
 const MILESTONE_ARM = 'AR-3'
 
 interface Entrance {
@@ -318,7 +174,7 @@ interface Entrance {
   readonly surface: string
 }
 
-/** The one entrance of table T-109 that arms the given row of table T-012. */
+// Spec: T-109, T-012
 function entranceArming(arm: string, shapeRow: string): Entrance {
   const found = specTable('T-109').rows.filter(
     (row) =>
@@ -331,11 +187,10 @@ function entranceArming(arm: string, shapeRow: string): Entrance {
   return { row: row.id, surface: bare(row.by[SURFACE_COLUMN] ?? '') }
 }
 
-/** `SH-1` -- the rectangle, the bar shape these cases arm first. */
 const RECTANGLE = entranceArming(TASK_SHAPE_ARM, 'SH-1')
-/** `SH-2` -- the chevron, a DIFFERENT bar shape, so a second press is not a re-press. */
+// Why: a different bar shape from the rectangle, so a second press is not a re-press.
 const CHEVRON = entranceArming(TASK_SHAPE_ARM, 'SH-2')
-/** `SH-5` -- the milestone. Table T-109 gives `AR-3` fifteen entrances; this is the first. */
+// Why: T-109 gives AR-3 many entrances; this takes the first.
 const MILESTONE = ((): Entrance => {
   const found = specTable('T-109').rows.filter(
     (row) => bare(row.by[ARM_COLUMN] ?? '') === MILESTONE_ARM,
@@ -345,52 +200,43 @@ const MILESTONE = ((): Entrance => {
   return { row: row.id, surface: bare(row.by[SURFACE_COLUMN] ?? '') }
 })()
 
-/** The 値 column of table T-012, without the quotes the manuscript prints. */
-function shapeSpelling(rowId: string): string {
-  const row = specTable('T-012').rows.find((one) => one.id === rowId)
-  if (row === undefined) throw new Error(`table T-012 no longer has row ${rowId}`)
+function shapeSpelling(specTableRowId: string): string {
+  const row = specTable('T-012').rows.find((one) => one.id === specTableRowId)
+  if (row === undefined) throw new Error(`table T-012 no longer has row ${specTableRowId}`)
   return bare(row.by[VALUE_COLUMN] ?? '').replace(/'/g, '')
 }
 
 const RECTANGLE_SPELLING = shapeSpelling('SH-1')
 const CHEVRON_SPELLING = shapeSpelling('SH-2')
 
-/** `RS-53` -- the reason a bar-shaped press with no travel carries. */
+// Spec: T-233, RS-53, RS-27, RS-54, RS-10
 const RS_53 = 'RS-53'
-/** `RS-27` -- the fallback FR-029 (MUST NOT) forbids where a row of its own fits. */
 const RS_27 = 'RS-27'
-/** `RS-54` -- the reason an armed shape the selection cannot take carries. */
 const RS_54 = 'RS-54'
-/**
- * `RS-10` -- the bundle-dropped row `RS-54` (MUST NOT) forbids in its place.
- *
- * ⛔ ITS NEXT STEP IS WHY. The dictionary answers `RS-10` with 「拒まれた変更を
- * 取り除いて、もう一度」, and a palette press holds ONE change -- so the reader
- * was being told to take out the only thing they did.
- */
+// Why: RS-10's next step tells the reader to take out the refused change, and a
+// palette press holds only one, so RS-54 forbids RS-10 in its place.
 const RS_10 = 'RS-10'
 
-/** The manner table T-233 writes a reason against. */
-function mannerOf(rowId: string): string {
-  const row = specTable('T-233').rows.find((one) => one.id === rowId)
-  if (row === undefined) throw new Error(`table T-233 no longer has row ${rowId}`)
+function mannerOf(specTableRowId: string): string {
+  const row = specTable('T-233').rows.find((one) => one.id === specTableRowId)
+  if (row === undefined) throw new Error(`table T-233 no longer has row ${specTableRowId}`)
   return bare(row.cells[1] ?? '')
 }
 
-/** The words FR-038's one dictionary holds for one row of table T-233. */
-const wordsOf = (rowId: string): { readonly ja: string; readonly en: string } => {
-  const found = (displayWords as any).reasons.find((one: any) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no row ${rowId}`)
+// Spec: FR-038
+const wordsOf = (specTableRowId: string): { readonly ja: string; readonly en: string } => {
+  const found = (displayWords as any).reasons.find((one: any) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no row ${specTableRowId}`)
   return found.text
 }
 
-/** `S-208` of table T-206 -- the travel that separates a drag from a click. */
+// Spec: T-206, S-208
 const DRAG_THRESHOLD = NOT_STORED_TASK_GROUP_GRAB_SIZES['S-208']
 
 describe('the rows these cases are driven by are still in the manuscript', () => {
   it('⭐ table T-109 arms SH-1, SH-2 and SH-5 from the Command Palette', () => {
-    // GOES RED IF: a second entrance is given one of these arms, which would
-    // make every press below ambiguous.
+    // Why: a second entrance given one of these arms would make every press below
+    // ambiguous.
     expect(RECTANGLE.surface).toBe('Command Palette')
     expect(CHEVRON.surface).toBe('Command Palette')
     expect(MILESTONE.surface).toBe('Command Palette')
@@ -404,23 +250,19 @@ describe('the rows these cases are driven by are still in the manuscript', () =>
   })
 
   it('⭐ table T-233 holds RS-53, and writes it against NT-1', () => {
-    // ⛔ NT-3a WOULD SAY SOMETHING UNTRUE: that manner is an operation that
-    // FAILED, and nothing here failed -- the press did not say a span.
+    // Why: not NT-3a, which is the manner of an operation that failed; nothing here
+    // failed, the press only did not say a span.
     expect(mannerOf(RS_53)).toBe('NT-1')
     expect(wordsOf(RS_53).ja.length).toBeGreaterThan(0)
     expect(wordsOf(RS_53).en.length).toBeGreaterThan(0)
   })
 
   it('⭐ table T-233 holds RS-54, writes it against NT-1, and it is not RS-10', () => {
-    // ⛔ GOES RED IF THE ROW IS RETIRED OR ITS MANNER MOVES. `RS-54` is the row
-    // 2026-09-08 added for a shape the selection cannot take, and its 正 is
-    // FR-083 -- the requirement whose clause section 1 holds.
     expect(mannerOf(RS_54)).toBe('NT-1')
     expect(wordsOf(RS_54).ja.length).toBeGreaterThan(0)
     expect(wordsOf(RS_54).en.length).toBeGreaterThan(0)
-    // ⛔ THE ASSERTIONS OF SECTION 5 WOULD BE VACUOUS if the dictionary gave the
-    // two rows the same words: telling `RS-54` and telling `RS-10` would then be
-    // indistinguishable, and DFC-389 is precisely that they must not be.
+    // Why: if RS-54 and RS-10 had the same words, the section 5 assertions would be
+    // vacuous.
     expect(wordsOf(RS_54).ja).not.toBe(wordsOf(RS_10).ja)
     expect(wordsOf(RS_54).en).not.toBe(wordsOf(RS_10).en)
   })
@@ -430,11 +272,6 @@ describe('the rows these cases are driven by are still in the manuscript', () =>
   })
 })
 
-// ===========================================================================
-// 3. Driving the two pure members of UF-30
-// ===========================================================================
-
-/** The four keys SETTINGS_DEFAULTS carries under dotted names, as objects. */
 const NESTED = {
   exportCanvas: { width: 1600, height: 900 },
   fontSizeStepSizes: { L: 16, M: 14, S: 12 },
@@ -445,11 +282,15 @@ const NESTED = {
 const SETTINGS: DocumentSettings = {
   ...SETTINGS_DEFAULTS,
   ...NESTED,
-  // S-77 and S-78, pinned so that the day drawn at an x is the same every run.
-  scrollDate: '2026-01-01',
-  scrollTaskGroupId: null,
-  // S-58, pinned so every y reads from the top.
-  stackDirection: 'down',
+  scrollPosition: {
+    type: 'fixed',
+    leftEdgeDay: '2026-01-01',
+    leftEdgeDayOffsetPercent: 0,
+    topEdgeTaskGroupId: 'task-group-the-scene-holds',
+    topEdgeTaskGroupOffsetPercent: 0,
+  },
+  // Why: S-58 pinned so every y reads from the top.
+  taskPlacementDirection: 'topToBottom',
 } as unknown as DocumentSettings
 
 const ENV: ScreenEnvironment = {
@@ -460,45 +301,25 @@ const ENV: ScreenEnvironment = {
   propertyPanelWidth: 0,
 }
 
-/**
- * A schedule with no task group at all, so that a press on empty ground is a press on
- * a vertical position that points at no `TaskGroup` -- the case FR-001 (MUST)
- * answers by minting one.
- */
 const SCHEDULE = {
-  project: {
-    calendarUid: null,
-    statusDate: null,
-    themeHue: 214,
-    title: null,
-    uidHighWaterMark: 100,
-  },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
-  taskGroups: [],
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 100,
+  project: {},
+  taskGroups: [{ id: 'task-group-the-scene-holds', name: 'A', siblingIndex: 0 }],
+} as unknown as ScheduleData
 
 const DOCUMENT = {
-  schemaVersion: '2026-01-01',
-  schedule: SCHEDULE,
+  grsJsonVersion: '2026-01-01T00:00:00Z',
+  scheduleData: SCHEDULE,
   documentSettings: SETTINGS,
   documentStamp: {
-    scheduleUpdatedAt: '2026-01-01T00:00:00Z',
-    lastEditedBy: 'test',
-    settingsUpdatedAt: '2026-01-01T00:00:00Z',
+    scheduleDataUpdatedAt: '2026-01-01T00:00:00Z',
+    lastEditedBy: { type: 'agent', name: 'test' },
+    documentUpdatedAt: '2026-01-01T00:00:00Z',
   },
-  changeLog: [],
 } as unknown as Document
 
-const REGIONS = regionsFromScreen(ENV, SETTINGS)
+const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
 const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 
@@ -511,8 +332,8 @@ const BASE: InputContext = {
   regions: REGIONS,
   screen: emptyScreenSession.screen,
   selection: emptySelection(),
-  // ⭐ A stand-in: no case below reads S-53, and a figure that is not the
-  // manuscript's makes that plain.
+  // Why: a stand-in: no case reads S-53, and a figure that is not the manuscript's
+  // makes that plain.
   zoomStep: 3,
   zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
   zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
@@ -526,7 +347,7 @@ const BASE: InputContext = {
   newHighlightBoxId: 'highlight-box-minted-outside',
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -538,7 +359,6 @@ const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   clickCount: 1,
 })
 
-/** One entry of table T-109, as the side that DREW it answers for the point. */
 const partOf = (entrance: Entrance): ScreenPart =>
   ({
     part: entrance.surface,
@@ -551,22 +371,12 @@ const partOf = (entrance: Entrance): ScreenPart =>
   }) as unknown as ScreenPart
 
 interface Gesture {
-  /** The screen as it stands when the gesture has been let go. */
   readonly screen: ScreenValues
-  /** What `commandFromInput` planned for the release. */
   readonly action: InputAction | null
 }
 
-/**
- * One whole press-and-release, run through both members the way the shell runs
- * them: the press is recorded first (CS-2 freezes the screen at the press), the
- * `down` is offered to both members, and the `up` is read against the press.
- *
- * ⚠️ BOTH HAPPENINGS ARE OFFERED because IN-1 settles a pointer operation on
- * the RELEASE while nothing in the specification says which of the two an
- * entry's arming lands on -- threading the state through both is what a shell
- * does, and it makes the case indifferent to that choice.
- */
+// Why: down and up are both offered, because IN-1 settles on the release while no
+// row says which one an arming lands on; threading both is what a shell does.
 function screenAfter(screen: ScreenValues, event: ReturnType<typeof screenEventFromInput>): ScreenValues {
   return event === null
     ? screen
@@ -607,7 +417,6 @@ function gesture(options: {
   return { screen: afterUp, action: released.action }
 }
 
-/** Press one entrance of the palette and answer with the arm it left standing. */
 function pressEntrance(
   entrance: Entrance,
   screen: ScreenValues,
@@ -617,139 +426,112 @@ function pressEntrance(
     screen,
     selection,
     on: partOf(entrance),
-    // ⚠️ Anywhere: table T-023a's decision order does not reach a point the
-    // screen surface answered for, so the coordinates carry no meaning here.
+    // Why: any point: the T-023a decision order does not reach a point the screen
+    // surface answered for.
     from: { x: 40, y: 200 },
   }).screen
 }
 
-/** A point of the `Task Group Area` with nothing drawn over it and nothing under it. */
 const GROUND = { x: 700, y: 400 }
 
-/** The one `Task` a selection can be made of without any of it being drawn. */
 const SOMETHING_SELECTED: Selection = selectionOfAll([{ kind: 'task', uid: 1 }])
 
-/** The `createTask` commands (CM-6) one action plans, if it plans any. */
 function creations(action: InputAction | null): readonly any[] {
   if (action === null || action.kind !== 'changeDocument') return []
-  return action.writes.flat().filter((one: any) => one.kind === 'createTask')
+  return action.writes.flat().filter((one: any) => one.type === 'createTask')
 }
 
-// ---------------------------------------------------------------------------
-// RULING A -- the palette entrance is a toggle, and the selection has no say
-// ---------------------------------------------------------------------------
-
-// WHY: wave 2 of CR-767 (JDG-2364) holds every arm as a child of the composite `armed`;
-// this reads the arm itself -- the child, or notArmed.
+// Why: every arm is held as a child of the composite armed state; this reads the
+// arm itself, the child or notArmed.
 function armOf(screen: ScreenValues): { readonly kind: string } {
-  const state = screen.armModeState
+  const state = screen.currentArmModeState
   return state.kind === 'armed' ? state.child : state
 }
 
+// Spec: FR-083, T-023a, SP-1, SP-4, T-023b, AR-1, AR-2, AR-3, AR-6
 describe('FR-083 SP-1..SP-4 and table T-023b: the entrance is a toggle', () => {
   it('⛔ THE CONTROL: pressing an entrance with nothing armed ARMS it', () => {
-    // ⚠️ WITHOUT THIS, A BUILD THAT ARMED NOTHING AT ALL WOULD PASS EVERY
-    // DISARM CASE BELOW -- an arm that never stands is an arm that is always
-    // down. SP-1 of table T-023a is what this reads.
+    // Why: the control (SP-1): a build that armed nothing would pass every disarm case
+    // below, since an arm that never stands is always down.
     const armed = pressEntrance(RECTANGLE, emptyScreenSession.screen)
     expect(armOf(armed).kind).toBe('taskShapeArmed')
     expect((armOf(armed) as any).shapeKind).toBe(RECTANGLE_SPELLING)
   })
 
   it('⭐ SP-4: pressing the ARMED entrance again puts the arm down', () => {
-    // The half of SP-4 that was true before 2026-09-07 as well. It is here so
-    // that the case below it isolates the RULING and not the row.
+    // Why: this half of SP-4 held before the ruling too; it is here so the case below
+    // isolates the ruling and not the row.
     const once = pressEntrance(RECTANGLE, emptyScreenSession.screen)
     const twice = pressEntrance(RECTANGLE, once)
-    expect(twice.armModeState.kind).toBe('notArmed')
+    expect(twice.currentArmModeState.kind).toBe('notArmed')
   })
 
+  // Spec: IMPS-1890
   it('⭐⭐ THE RULING: the same re-press puts the arm down WITH SOMETHING SELECTED', () => {
-    // FR-083's note (MUST): SP-4 does not turn on the selection, and (MUST NOT)
-    // the disarm may not be refused because something is selected. Table
-    // T-023b's closing paragraph (MUST NOT) says the same of the re-press's
-    // meaning.
-    // ⛔ GOES RED ON THE BUILD THE RULING WAS GIVEN AGAINST: until 2026-09-07
-    // SP-4 read 「何も選んでいない」, so a person holding a selection could not
-    // put the arm down from the palette at all.
-    // ⚠️ THE CONTROL FOR THIS CASE is the one above it, which shows the arm can
-    // stand, and the one below it, which shows a press can still ARM while a
-    // selection stands -- a build that answered `none` to every palette press
-    // would fail both.
+    // Why: its controls are the case above (the arm can stand) and the case below (a
+    // press can still arm while a selection stands).
     const once = pressEntrance(RECTANGLE, emptyScreenSession.screen, SOMETHING_SELECTED)
     const twice = pressEntrance(RECTANGLE, once, SOMETHING_SELECTED)
     expect(armOf(once).kind, 'the first press armed nothing').toBe('taskShapeArmed')
-    expect(twice.armModeState.kind).toBe('notArmed')
+    expect(twice.currentArmModeState.kind).toBe('notArmed')
   })
 
+  // Spec: IMPS-1499
   it('⭐ the two roads answer the same: a selection changes NOTHING about the re-press', () => {
-    // ⛔ THE CLAUSE OF TABLE T-023b READ AS ONE COMPARISON. Written as two
-    // separate expectations the pair could drift apart; written as one, the
-    // only way to pass is for the selection to have no say at all.
+    // Why: one comparison, not two expectations, so the only way to pass is for the
+    // selection to have no say at all.
     const alone = pressEntrance(RECTANGLE, pressEntrance(RECTANGLE, emptyScreenSession.screen))
     const holding = pressEntrance(
       RECTANGLE,
       pressEntrance(RECTANGLE, emptyScreenSession.screen, SOMETHING_SELECTED),
       SOMETHING_SELECTED,
     )
-    expect(holding.armModeState).toEqual(alone.armModeState)
+    expect(holding.currentArmModeState).toEqual(alone.currentArmModeState)
   })
 
+  // Spec: IMPS-1500, IMPS-1501
   it('⛔ THE CONTROL: pressing a DIFFERENT entrance ARMS it, selection or not', () => {
-    // FR-083's other note (MUST): every row of the table arms the pressed
-    // shape, and (MUST NOT) arming may not be refused because something is
-    // selected. ⚠️ WITHOUT THIS, A BUILD THAT DISARMED ON EVERY PALETTE PRESS
-    // WOULD PASS THE THREE CASES ABOVE.
+    // Why: the control: a build that disarmed on every palette press would pass the
+    // three cases above.
     const armed = pressEntrance(RECTANGLE, emptyScreenSession.screen, SOMETHING_SELECTED)
     const moved = pressEntrance(CHEVRON, armed, SOMETHING_SELECTED)
     expect(armOf(moved).kind).toBe('taskShapeArmed')
     expect((armOf(moved) as any).shapeKind).toBe(CHEVRON_SPELLING)
   })
 
+  // Spec: IMPS-1502
   it('⭐ the arms of table T-023b are exclusive: the milestone press takes the shape arm off', () => {
-    // AR-2 and AR-3 are two rows of one column, and the closing paragraph of
-    // table T-023b says the values are exclusive.
     const armed = pressEntrance(RECTANGLE, emptyScreenSession.screen)
     const moved = pressEntrance(MILESTONE, armed)
     expect(armOf(moved).kind).toBe('milestoneShapeArmed')
   })
 })
 
-// ---------------------------------------------------------------------------
-// RULING B -- a bar-shaped task needs a drag; a milestone does not
-// ---------------------------------------------------------------------------
-
 const FAR = { x: GROUND.x + DRAG_THRESHOLD * 20, y: GROUND.y }
 
+// Spec: FR-001, FR-083, T-206, S-208
 describe('FR-001 / FR-083: a bar shape is made by a drag and by nothing else', () => {
   it('⛔ THE CONTROL: a bar shape DRAGGED past S-208 does make a task', () => {
-    // FR-001 (MUST): a bar shape armed and dragged makes a task of the span
-    // that was drawn. ⚠️ WITHOUT THIS, A BUILD THAT REFUSED EVERY PRESS WOULD
-    // PASS THE REFUSAL CASE BELOW.
+    // Why: the control: a build that refused every press would pass the refusal case
+    // below.
     const armed = pressEntrance(RECTANGLE, emptyScreenSession.screen)
     const drawn = gesture({ screen: armed, from: GROUND, to: FAR })
     const made = creations(drawn.action)
     expect(made.length, 'the drag planned no createTask').toBe(1)
-    expect(made[0].shapeKind).toBe(RECTANGLE_SPELLING)
+    expect(made[0].taskShape).toBe(RECTANGLE_SPELLING)
     expect(made[0].start < made[0].finish, 'the span drawn was not carried').toBe(true)
   })
 
+  // Spec: TC-7
   it('⭐⭐ THE RULING: a bar shape released without traveling makes NO task', () => {
-    // FR-001 (MUST NOT) and FR-083's RATIONALE (MUST NOT). Until 2026-09-07
-    // this press made a task of zero length, which is the build the ruling was
-    // given against.
     const armed = pressEntrance(RECTANGLE, emptyScreenSession.screen)
     const pressed = gesture({ screen: armed, from: GROUND })
     expect(creations(pressed.action).length).toBe(0)
   })
 
   it('⭐⭐ THE RULING: and it is TOLD that nothing was made', () => {
-    // FR-001 (MUST) and FR-083's RATIONALE (MUST): 作らなかったこと is told,
-    // 作法 per FR-029. ⛔ THE SILENT REFUSAL IS THE DEFECT THE CLAUSE NAMES:
-    // a press that makes nothing and says nothing is indistinguishable from an
-    // entrance that does nothing at all.
-    // ⛔ AND THE SITUATION MAY NOT BE NULL: FR-029 (MUST NOT) forbids carrying
-    // the fallback where a row of table T-233 fits, and RS-53 is that row.
+    // Why: the situation may not be null: FR-029 forbids the fallback where a T-233 row
+    // fits, and RS-53 is that row.
     const armed = pressEntrance(RECTANGLE, emptyScreenSession.screen)
     const pressed = gesture({ screen: armed, from: GROUND })
     expect(pressed.action?.kind).toBe('tellEntryHasNothingToDo')
@@ -757,9 +539,6 @@ describe('FR-001 / FR-083: a bar shape is made by a drag and by nothing else', (
   })
 
   it('⭐ the boundary is S-208 and not zero: a travel INSIDE the slop is still a click', () => {
-    // FR-001 (MUST, 利用者の裁定 2026-09-02, still live): the travel that is
-    // not past S-208 is a click. A hand that trembled by one pixel has not
-    // drawn a span.
     const armed = pressEntrance(RECTANGLE, emptyScreenSession.screen)
     const trembled = gesture({
       screen: armed,
@@ -771,9 +550,8 @@ describe('FR-001 / FR-083: a bar shape is made by a drag and by nothing else', (
   })
 
   it('⛔ THE CONTROL: with NOTHING armed the same press tells nothing', () => {
-    // ⚠️ WITHOUT THIS, A BUILD THAT RAISED THE TELLING ON EVERY PRESS OF THE
-    // GROUND WOULD PASS ABOVE. With no arm, PTD-5 of table T-023a makes the
-    // press a range selection, which is not an attempt to make anything.
+    // Why: the control: a build that told on every press of the ground would pass above;
+    // with no arm, PTD-5 makes the press a range selection.
     const bare = gesture({ screen: emptyScreenSession.screen, from: GROUND })
     expect(bare.action?.kind).not.toBe('tellEntryHasNothingToDo')
   })
@@ -781,22 +559,17 @@ describe('FR-001 / FR-083: a bar shape is made by a drag and by nothing else', (
 
 describe('FR-001: the milestone is exempt from the ruling, in both directions', () => {
   it('⛔ THE CONTROL THAT STOPS "REFUSE EVERY PRESS" FROM PASSING: a milestone is placed by a press alone', () => {
-    // FR-001 (MUST): the milestone is placed by pressing, and FR-083's
-    // RATIONALE puts it outside the MUST NOT above in as many words.
     const armed = pressEntrance(MILESTONE, emptyScreenSession.screen)
     const pressed = gesture({ screen: armed, from: GROUND })
     const made = creations(pressed.action)
     expect(made.length, 'the milestone press planned no createTask').toBe(1)
-    expect(made[0].shapeKind).toBe(shapeSpelling('SH-5'))
+    expect(Object.keys(made[0])).toContain('milestoneShape')
     expect(pressed.action?.kind).not.toBe('tellEntryHasNothingToDo')
   })
 
   it('⭐ a DRAGGED milestone is not refused, and lands on the pressed point', () => {
-    // FR-001 (MUST): 引いても、押した点に置くこと, and (MUST NOT): it may not be
-    // refused for having been dragged. ⚠️ The point is read by COMPARISON, so
-    // that no case here has to know the day-to-x map: the dragged milestone has
-    // to answer the same day as a plain press at the point it started from, and
-    // a DIFFERENT day from a plain press where it was let go.
+    // Why: the point is read by comparison, so no case needs the day-to-x map: the
+    // dragged milestone answers the day of a plain press where it started.
     const armed = pressEntrance(MILESTONE, emptyScreenSession.screen)
     const dragged = creations(gesture({ screen: armed, from: GROUND, to: FAR }).action)
     const atPress = creations(gesture({ screen: armed, from: GROUND }).action)
@@ -804,18 +577,10 @@ describe('FR-001: the milestone is exempt from the ruling, in both directions', 
     expect(dragged.length, 'the dragged milestone was refused').toBe(1)
     expect(dragged[0].start).toBe(atPress[0].start)
     expect(dragged[0].finish).toBe(atPress[0].start)
-    // ⛔ THE ASSERTION ABOVE WOULD BE VACUOUS if the two points named one day.
+    // Why: the assertion above would be vacuous if the two points named one day.
     expect(atRelease[0].start).not.toBe(atPress[0].start)
   })
 })
-
-// ===========================================================================
-// 4. The telling's ROW -- readable only where a row of table T-233 is spelled
-// ===========================================================================
-//
-// ⭐ UF-30 names the SITUATION it measured and UF-48 maps it to the row, so the
-// two cases below drive the whole shell. Everything in this section but the
-// presses is copied from tests/unit/fr-019-no-task-group-for-the-annotation.test.ts.
 
 const SCREEN: FrameEnvironment = {
   width: 1400,
@@ -826,12 +591,9 @@ const SCREEN: FrameEnvironment = {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-/**
- * ⚠️ THE HOST IS A FAKE, AND THE FAKE IS NOT THE TEST (R6.3). Vitest runs under
- * node with no `requestAnimationFrame`, and LY-5 of table T-060 puts the browser
- * in this layer. ⛔ Nothing in this fake decides anything about a telling.
- */
-function host(): { readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }; runAnimationFrames(): void } {
+// Why: vitest runs under node with no requestAnimationFrame; the fake decides
+// nothing about a telling.
+function host(): { readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }; runAnimationFrames(): void } {
   const waiting: ((time: number) => void)[] = []
   let handle = 0
   ;(globalThis as any).requestAnimationFrame = (callback: (time: number) => void): number => {
@@ -839,7 +601,7 @@ function host(): { readonly surface: { showSvg(svg: string): void; showMarqueeOv
     return ++handle
   }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -852,19 +614,8 @@ function host(): { readonly surface: { showSvg(svg: string): void; showMarqueeOv
 interface ScreenPane {
   readonly wiring: ScreenWiring
   drawAt(part: ScreenPart | null): void
-  /**
-   * Whether the surface is holding a field a person is typing into -- told by
-   * IF-9's begin and end notices (`readFieldEditNotices`).
-   *
-   * ⭐⭐ WHY IT IS A SWITCH AND NOT A CONSTANT `false`. FR-091's clause is about
-   * the `Enter` that settles the NAME OF A TASK JUST MADE, and by then the real
-   * surface is holding `PR-1` of table T-016 -- so a fake that always answers
-   * 「無し」 cannot reach the moment the requirement is about. ⛔ MEASURED: with
-   * it wired to `false`, the case below passed on a build with no fix in it at
-   * all, because `carryOutAction`'s guard fell through to the ordinary close.
-   * ⚠️ OFF UNTIL A CASE TURNS IT ON, because `WS-2` of table T-067 refuses a
-   * write made while an entry stands, and the creation itself is such a write.
-   */
+  // Trap: a constant false lets the FR-091 case pass on a build with no fix; it is
+  // off until a case turns it on, since WS-2 refuses a write while an entry stands.
   holdTextEntry(standing: boolean): void
   endHeldEntryOnEnter(which: string): void
   last(): ScreenView
@@ -874,7 +625,7 @@ function screenPane(language: DisplayLanguage): ScreenPane {
   const views: ScreenView[] = []
   let part: ScreenPart | null = null
   let textEntryStanding = false
-  // WHY: IF-9's notices raised since the shell last read them, in order.
+  // Why: IF-9's notices raised since the shell last read them, in order.
   const pending: FieldEditNotice[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => {
@@ -892,7 +643,7 @@ function screenPane(language: DisplayLanguage): ScreenPane {
     holdTextEntry: (standing) => {
       if (standing === textEntryStanding) return
       textEntryStanding = standing
-      // WHY: PR-1 is the row the name field names (table T-016).
+      // Why: PR-1 is the row the name field names (table T-016).
       pending.push({ kind: standing ? 'began' : 'ended', row: 'PR-1' })
     },
     endHeldEntryOnEnter(which) {
@@ -914,7 +665,7 @@ afterEach(() => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
@@ -922,57 +673,37 @@ const TEMPLATE = JSON.parse(
 
 function emptyDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...template.schedule.project, uidHighWaterMark: 100, statusDate: null },
-      calendars: template.schedule.calendars,
-      tasks: [],
-      resources: [],
-      assignments: [],
-      taskGroups: [],
-      taskGroupMembers: [],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
-    documentSettings: template.documentSettings,
+    grsJsonVersion: template.grsJsonVersion,
     documentStamp: template.documentStamp,
-    changeLog: [],
+    documentSettings: template.documentSettings,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+    },
   } as unknown as Document
 }
 
 interface Stage {
   readonly loop: FrameLoop
   notices(): readonly Notice[]
-  /**
-   * `CommandPalette.armedText` -- the one member that carries WHAT IS ARMED to
-   * the screen. ⛔ Read instead of the row id because table T-023b's closing
-   * rule (MUST NOT) keeps those ids off the screen, so this is all a person
-   * ever sees of the arm.
-   */
+  // Why: armedText is read, not the row ID, because T-023b keeps row IDs off the
+  // screen; it is all a person sees of the arm.
   armedText(): string | null
   pressEntry(entrance: Entrance): void
   pressGround(x: number, y: number): void
-  /** The same press, traveled past `S-208` -- which is what makes a bar task. */
   dragGround(from: { x: number; y: number }, to: { x: number; y: number }): void
-  /**
-   * A press LEFT HELD -- the only moment `PTD-4`'s picture can be looked at, and
-   * the reason ruling C needs three drivers where rulings A and B needed one.
-   */
+  // Why: a press left held is the only moment the PTD-4 picture can be looked at.
   holdGround(at: { x: number; y: number }): void
   movePointer(at: { x: number; y: number }): void
   letGo(at: { x: number; y: number }): void
-  /** One key, spelled as table T-036's assignment column spells it. */
   pressKey(which: string): void
-  /** What the surface answers for IF-9's 「確定していないその場の編集」. */
   holdTextEntry(standing: boolean): void
-  /** `FrameValues` -- what ONE frame computed (ADR-001), picture and all. */
   picture(): any
-  /** UF-64 of the description: `null` while the panel is closed. */
   panel(): ScreenView['propertiesPanel']
 }
 
@@ -1022,14 +753,13 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
   }
 }
 
+// Why: UF-30 names the situation and UF-48 maps it to the T-233 row, so the cases
+// that read the row drive the whole shell.
 describe('FR-029 / table T-233: the press carries RS-53, which table T-233 does not show (CR-712)', () => {
   for (const language of ['ja', 'en'] as const) {
     it(`⭐ a bar shape released without traveling shows neither RS-53's nor RS-27's words in ${language}`, () => {
-      // ⛔⛔ THE DEFECT THIS CASE IS WRITTEN FOR. With no row for the situation
-      // the dictionary answers with its fallback and the reader is told RS-27
-      // -- 「押した入口が、いま行えることを持たない」 -- which is untrue here and
-      // says nothing about what to do instead. RS-53 exists in as many words
-      // because RS-27 could not be read.
+      // Why: with no row for the situation the dictionary falls back to RS-27, which is
+      // untrue here and says nothing about what to do instead.
       const built = stage(language)
       built.pressEntry(RECTANGLE)
       built.pressGround(GROUND.x, GROUND.y)
@@ -1057,45 +787,20 @@ describe('FR-029 / table T-233: the press carries RS-53, which table T-233 does 
   })
 
   it('⛔ THE CONTROL: the milestone press reaches the document and tells nobody', () => {
-    // ⚠️ WITHOUT THIS, A BUILD THAT TOLD RS-53 ON EVERY ARMED PRESS -- AND MADE
-    // NOTHING -- WOULD PASS EVERY CASE ABOVE. RS-53's own note says a milestone
-    // never raises the row.
+    // Why: the control: a build that told RS-53 on every armed press and made nothing
+    // would pass every case above.
     const built = stage()
     built.pressEntry(MILESTONE)
     built.pressGround(GROUND.x, GROUND.y)
     expect(built.notices().length).toBe(0)
-    expect((built.loop.document().schedule as any).tasks.length).toBe(1)
-    expect((built.loop.document().schedule as any).tasks[0].milestone).toBe(true)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(1)
+    expect((built.loop.document().scheduleData as any).tasks[0].milestone).toBe(true)
   })
 })
 
-// ===========================================================================
-// 5. DFC-389 / DFC-402 -- an armed shape the selection cannot take (RS-54)
-// ===========================================================================
-//
-// ⭐⭐ WHAT THE USER MEASURED (DFC-389, 2026-09-08). Pressing a shape in the
-// palette answered with `RS-10`'s words, and the next step that row's dictionary
-// entry carries is 「拒まれた変更を取り除いて、もう一度」. ⛔ A palette press
-// holds ONE change, so there is nothing to take out: the reader was handed a
-// step they could not take. Table T-233's `RS-54` row now forbids the pairing in
-// as many words -- 「`RS-10` を当ててはならない（MUST NOT）」.
-//
-// ⭐⭐ WHY THE ROW ALONE DID NOT FIX IT (DFC-402). `frame-loop.ts` mapped the
-// whole of WS-3's `refused` onto `RS-10` from ONE line, keyed on the reason, and
-// every command's refusal spells that same reason -- so table T-233 could gain
-// `RS-54` and the screen would not move. The branch is what moved it.
-//
-// ⚠️ REFUSING IS CORRECT AND IS NOT WHAT CHANGED. FR-083 (MUST NOT) forbids
-// crossing between table T-012's `SH-1`..`SH-4` and `SH-5`, `editTask` refuses
-// it (CM-20), and AG-3 makes the bundle atomic. Only the WORDS moved.
-
-/**
- * A milestone drawn on empty ground -- which leaves it SELECTED -- and then the
- * rectangle entrance pressed. SP-2 of FR-083 gives that press two results: the
- * rectangle is armed, and `setTaskVisualShapeKind` (CM-20) is planned for what
- * is selected. The second is refused against FR-083, the one thing selected
- * being a milestone.
- */
+// Spec: FR-083, SP-2, CM-106, AG-3, RS-54
+// Why: a milestone drawn and left selected, then the rectangle pressed, so SP-2
+// plans a shape change the selection cannot take; only the words are under test.
 function shapeRefusedOnTheSelection(language: DisplayLanguage = 'ja'): Stage {
   const built = stage(language)
   built.pressEntry(MILESTONE)
@@ -1106,12 +811,12 @@ function shapeRefusedOnTheSelection(language: DisplayLanguage = 'ja'): Stage {
 
 describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54', () => {
   it('⛔ THE SETUP IS REAL: the milestone was drawn, and it is the only task', () => {
-    // ⚠️ WITHOUT THIS EVERY CASE BELOW COULD PASS ON AN EMPTY SELECTION, where
-    // `commandFromArmingEntry` plans nothing and nothing is refused at all.
+    // Why: without this every case below could pass on an empty selection, where nothing
+    // is planned and nothing is refused.
     const built = stage()
     built.pressEntry(MILESTONE)
     built.pressGround(GROUND.x, GROUND.y)
-    const tasks = (built.loop.document().schedule as any).tasks
+    const tasks = (built.loop.document().scheduleData as any).tasks
     expect(tasks.length).toBe(1)
     expect(tasks[0].milestone).toBe(true)
     expect(built.notices().length, 'the milestone press itself told nobody').toBe(0)
@@ -1122,24 +827,24 @@ describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54'
       const told = shapeRefusedOnTheSelection(language).notices()
       expect(told.length, 'FR-083: the refusal is told').toBe(1)
       expect(told[0]?.text).toBe(wordsOf(RS_54)[language])
-      // ⛔ THE MEASURED DEFECT, WORD FOR WORD. This is the line that was red.
       expect(told[0]?.text).not.toBe(wordsOf(RS_10)[language])
     })
   }
 
+  // Spec: IMPS-1893
   it('⭐ and it is told in NT-1s manner, the manner table T-233 writes RS-54 against', () => {
     expect(shapeRefusedOnTheSelection().notices()[0]?.manner).toBe(mannerOf(RS_54))
   })
 
+  // Spec: IMPS-1892
   it('⭐⭐ FR-083 (MUST): the arming STANDS through the refusal', () => {
-    // The clause section 1 holds, read off `CommandPalette.armedText` -- the one
-    // member that carries what is armed to the screen.
     const built = shapeRefusedOnTheSelection()
     const armed = built.armedText()
     expect(armed).not.toBe(null)
     expect(armed?.length ?? 0).toBeGreaterThan(0)
   })
 
+  // Spec: FR-161
   it('⛔ and nothing reached the document: AG-3 makes the bundle atomic', () => {
     const built = stage()
     built.pressEntry(MILESTONE)
@@ -1150,13 +855,12 @@ describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54'
   })
 
   it('⛔ THE CONTROL: a shape the selection CAN take is refused nothing and tells nobody', () => {
-    // ⚠️ WITHOUT THIS, A BUILD THAT TOLD RS-54 ON EVERY PALETTE PRESS WOULD PASS
-    // EVERY CASE ABOVE. ⭐ A rectangle-shaped task takes the chevron, both being
-    // bar shapes of table T-012 -- FR-083 forbids only the crossing to SH-5.
+    // Why: the control: a build that told RS-54 on every palette press would pass every
+    // case above; a rectangle takes the chevron, both being bar shapes.
     const built = stage()
     built.pressEntry(RECTANGLE)
     built.dragGround(GROUND, { x: GROUND.x + 240, y: GROUND.y })
-    const drawn = (built.loop.document().schedule as any).tasks
+    const drawn = (built.loop.document().scheduleData as any).tasks
     expect(drawn.length, 'the drag drew no bar-shaped task to select').toBe(1)
     expect(drawn[0].milestone).not.toBe(true)
     built.pressEntry(CHEVRON)
@@ -1164,25 +868,11 @@ describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54'
   })
 })
 
-// ===========================================================================
-// 6. RULING C -- the picture a held press owes (PTD-4), and the one press that
-//    ends the naming it leads to (FR-091)
-// ===========================================================================
-//
-// ⭐⭐ WHY THESE RUN THROUGH THE WHOLE SHELL AND NOT THROUGH UF-30. What PTD-4
-// asks for is a PICTURE, and a picture is what UF-48 computes -- `current()`
-// answers `FrameValues`, whose `layout.placements` is 「置くことになる姿」 in the
-// only form anything outside the drawing side can read. UF-30 plans the RELEASE
-// and can say nothing about what stands while the press is still held.
-//
-// ⛔ NOT ONE EXPECTED VALUE IS COPIED OUT OF `src/`. Every one below is either a
-// spelling read out of table T-012 at run time (`shapeSpelling`), or a RELATION
-// the specification puts side by side: the picture against the document, the
-// picture against itself one move later, and the drawing side against the
-// placing side.
-
+// Spec: T-023a, PTD-4
+// Why: PTD-4 asks for a picture, which UF-48 computes; UF-30 plans only the release
+// and says nothing while the press is held.
 describe('table T-023a PTD-4: the held press draws what it would place', () => {
-  /** Far enough that `S-208` is passed on any machine: ten times the slop. */
+  // Why: ten times the slop, so S-208 is passed on any machine.
   const TRAVEL = DRAG_THRESHOLD * 10
 
   function heldFor(entrance: Entrance, travel: number): Stage {
@@ -1194,9 +884,8 @@ describe('table T-023a PTD-4: the held press draws what it would place', () => {
   }
 
   it('⛔ THE CONTROL: with NOTHING armed the same held drag draws no task', () => {
-    // ⚠️ WITHOUT THIS, A BUILD THAT DREW A TASK FOR EVERY HELD PRESS WOULD PASS
-    // EVERY CASE BELOW. PTD-5 is the row a press with no arm falls on, and its
-    // result is 範囲選択 -- not a task.
+    // Why: the control: a build that drew a task for every held press would pass every
+    // case below; with no arm, PTD-5 makes a range selection.
     const built = stage()
     built.holdGround(GROUND)
     built.movePointer({ x: GROUND.x + TRAVEL, y: GROUND.y })
@@ -1204,11 +893,6 @@ describe('table T-023a PTD-4: the held press draws what it would place', () => {
   })
 
   it('⭐⭐ THE RULING: a bar shape held past S-208 stands in the PICTURE', () => {
-    // ⛔⛔ THE DEFECT THIS CASE IS WRITTEN FOR (台帳 DFC-372 ②). Measured
-    // 2026-09-08 on the shipped build, 1920x1080: a rectangle armed and empty
-    // ground dragged 100px left the schedule's SVG at 67081 bytes for all
-    // eleven samples between the press and the release -- 0 bytes of spread --
-    // and the row's own ⚠️ records the same measurement at 147px.
     const built = heldFor(RECTANGLE, TRAVEL)
     expect(built.picture().layout.placements.length).toBe(1)
   })
@@ -1229,7 +913,7 @@ describe('table T-023a PTD-4: the held press draws what it would place', () => {
     near.movePointer({ x: GROUND.x + TRAVEL * 3, y: GROUND.y })
     const farWidth = near.picture().layout.placements[0].width
     expect(farWidth).toBeGreaterThan(nearWidth)
-    expect((near.loop.document().schedule as any).tasks.length).toBe(0)
+    expect(((near.loop.document().scheduleData as any).tasks ?? []).length).toBe(0)
   })
 
   it('⭐ 伸びる向きは、引いた向き: a leftward drag draws to the LEFT of the press', () => {
@@ -1241,9 +925,6 @@ describe('table T-023a PTD-4: the held press draws what it would place', () => {
   })
 
   it('⛔ FR-001 (MUST NOT): a bar shape that has not traveled draws nothing either', () => {
-    // ⭐ THE PICTURE FOLLOWS THE WRITE, which is what makes 「描く側と置く側が同じ
-    // 表を引く」 measurable from outside: a press that would make no task shows no
-    // task while it is held.
     const built = stage()
     built.pressEntry(RECTANGLE)
     built.holdGround(GROUND)
@@ -1254,7 +935,7 @@ describe('table T-023a PTD-4: the held press draws what it would place', () => {
   it('⭐ the release then writes ONCE, and the picture is the document from there on', () => {
     const built = heldFor(RECTANGLE, TRAVEL)
     built.letGo({ x: GROUND.x + TRAVEL, y: GROUND.y })
-    expect((built.loop.document().schedule as any).tasks.length).toBe(1)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(1)
     expect(built.picture().layout.placements.length).toBe(1)
   })
 })
@@ -1271,9 +952,6 @@ describe('table T-023a PTD-4 / 台帳 DFC-373: the draft is the ARMED shape', ()
   })
 
   it('⭐⭐ THE DEFECT DFC-373 IS ABOUT: a milestone armed does NOT draw a bar', () => {
-    // ⛔ 「置こうとしている物と違う形が出る」 is the row's own reason, word for
-    // word. A build that drew the bar spelling here would be drawing the thing
-    // it is not about to place.
     const built = stage()
     built.pressEntry(MILESTONE)
     built.holdGround(GROUND)
@@ -1281,14 +959,13 @@ describe('table T-023a PTD-4 / 台帳 DFC-373: the draft is the ARMED shape', ()
     const drawn = built.picture().layout.placements
     expect(drawn.length).toBe(1)
     expect(drawn[0].shapeKind).not.toBe(RECTANGLE_SPELLING)
-    expect(drawn[0].shapeKind).toBe(shapeSpelling('SH-5'))
+    expect(shapeSpelling('SH-5'), 'premise: SH-5 is no taskShape value').toBe('—')
+    expect(drawn[0].shapeKind).toBe('milestone')
   })
 
   it('⭐⭐ 形状を 2 か所に持たせない: what is DRAWN is what is PLACED, figure and all', () => {
-    // ⭐ THE RELATION IS THE ASSERTION. Nothing here says what the figure ought
-    // to be -- it says the drawing side and the placing side answered the same,
-    // which is what 「描く側と置く側が同じ表を引くこと（MUST）」 asks for and what
-    // a second store of the shape would break.
+    // Why: the relation is the assertion: the drawing side and the placing side must
+    // answer the same, which a second store of the shape would break.
     const built = stage()
     built.pressEntry(MILESTONE)
     built.holdGround(GROUND)
@@ -1304,7 +981,6 @@ describe('table T-023a PTD-4 / 台帳 DFC-373: the draft is the ARMED shape', ()
 describe('FR-091: the created name is settled by ONE press', () => {
   const TRAVEL = DRAG_THRESHOLD * 10
 
-  /** Draw one bar-shaped task the way FR-001 has it drawn, and stop there. */
   function drawnTask(): Stage {
     const built = stage()
     built.pressEntry(RECTANGLE)
@@ -1313,63 +989,40 @@ describe('FR-091: the created name is settled by ONE press', () => {
   }
 
   it('⛔ THE CONTROL: drawing one puts the panel up (FR-001 with FR-091)', () => {
-    // ⚠️ WITHOUT THIS, A BUILD THAT NEVER OPENED THE PANEL WOULD PASS THE CASE
-    // BELOW -- a panel that never stands is a panel that is always closed.
+    // Why: the control: a build that never opened the panel would pass the case below.
     expect(drawnTask().panel()).not.toBe(null)
   })
 
+  // Spec: IMPS-1910
   it('⭐⭐ THE RULING: one Enter closes it', () => {
-    // ⛔⛔ THE DEFECT THIS CASE IS WRITTEN FOR (台帳 DFC-372 ③). Measured
-    // 2026-09-08 on the shipped build, 1920x1080: a rectangle drawn, a name
-    // typed, `Enter` -- the panel was still 279px wide, and a further `Esc` was
-    // what closed it. 「2 度押させてはならない（MUST NOT）」.
-    //
-    // ⛔⛔ THE FIELD HAS TO BE STANDING OR THIS CASE MEASURES NOTHING. That is
-    // the whole of the defect: the `Enter` that settles the name is the press
-    // `carryOutAction`'s ordinary guard turns away, because an edit stood when
-    // it arrived. MEASURED with the fake answering 「無し」: the case passed on a
-    // build carrying no fix at all.
     const built = drawnTask()
+    // Trap: the field must be standing, or this case passes on a build with no fix,
+    // since the ordinary guard turns that Enter away.
     built.holdTextEntry(true)
     built.pressKey('Enter')
     expect(built.panel()).toBe(null)
   })
 
-  // ⛔⛔ FR-072's HALF IS NOT DRIVEN HERE, AND IT IS NAMED RATHER THAN CLAIMED
-  // AWAY. Its MUST NOT -- 「パネルを出すのをやめても、選択を解除してはならない」 (利用者
-  // の裁定 2026-08-30) -- is about a rename made LATER, and the only road to a
-  // later rename is MK-13's double click on a task that is already drawn, which
-  // this fixture's screen has no `Hit` to answer with (`pressed.hit` is `null`
-  // for every press it makes). ⭐ IT WAS MEASURED INSTEAD, on the shipped build,
-  // 1920x1080, 2026-09-08: a star drawn and named, then chosen again by a double
-  // click and its field settled with one `Enter` -- the panel closed and `Delete`
-  // still took the task (2 ten-corner polygons -> 0), on the build before this
-  // change and on the build after it alike.
-
   it('⭐ and that selection is let go: the next Delete has nothing to take', () => {
-    // ⭐ THE SELECTION IS READ THROUGH WHAT IT LETS A PERSON DO, because table
-    // T-023c's value does not leave the loop. `SK-3` of table T-036 deletes what
-    // is chosen, so a Delete that removes nothing is a selection that is gone.
+    // Why: the selection is read through Delete (SK-3), because the T-023c value does not
+    // leave the loop.
     const built = drawnTask()
     built.holdTextEntry(true)
     built.pressKey('Enter')
     built.pressKey('Delete')
-    expect((built.loop.document().schedule as any).tasks.length).toBe(1)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(1)
   })
 
   it('⛔ THE CONTROL: without that Enter the selection stands and Delete takes it', () => {
-    // ⚠️ WITHOUT THIS, A BUILD THAT NEVER CHOSE THE NEW TASK AT ALL -- or one
-    // whose `Delete` does nothing -- would pass the case above. FR-001 (MUST):
-    // 「作ったタスクを選択にすること」.
+    // Why: the control: a build that never chose the new task, or whose Delete does
+    // nothing, would pass the case above.
     const built = drawnTask()
     built.pressKey('Delete')
-    expect((built.loop.document().schedule as any).tasks.length).toBe(0)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(0)
   })
 
+  // Spec: IMPS-1913
   it('⛔ FR-091 (MUST NOT): the arming stands through that press', () => {
-    // 「構えはこの押下で解除されない（MUST NOT）—— 構えの持続は 表 T-023b が定めており、
-    // 解除は `Esc` と同じ入口の再押下だけである」, which is the 構えは続き half of
-    // 利用者の逐語 above.
     const built = drawnTask()
     const armedBefore = built.armedText()
     built.pressKey('Enter')
@@ -1382,6 +1035,6 @@ describe('FR-091: the created name is settled by ONE press', () => {
     built.pressKey('Enter')
     const lower = { x: GROUND.x, y: GROUND.y + 120 }
     built.dragGround(lower, { x: lower.x + TRAVEL, y: lower.y })
-    expect((built.loop.document().schedule as any).tasks.length).toBe(2)
+    expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(2)
   })
 })

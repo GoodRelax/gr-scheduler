@@ -1,6 +1,6 @@
 // DFC-1013 spec-only cases: FR-047 / T-348 TL-12 / T-038 OC-8 -- the days a Task is late are told only in the EZ-6 tip, as one line "<DG-4 word>: <days> <workingDaysUnit word>" (CR-793), counted as DX-10 counts them; the picture holds no such days.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -8,37 +8,38 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { ScreenView, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { diagnoseDelay, workingCalendarOf, type Schedule } from '../../src/entity/document-model/schedule/schedule'
+import { diagnoseDelay, workingCalendarOf, type ScheduleData as Schedule } from '../../src/entity/document-model/schedule/schedule'
 import { frameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
 import { SCREEN } from '../unit/cr-541-stage'
 import { unbroken } from './spec-table'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 type Language = 'ja' | 'en'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const FR_047_ONLY_IN_THE_TIP = '⛔ 遅れの日数を日程表に描いてはならない（MUST NOT）'
-const TL_12_NO_NEW_WORD = '⛔ 遅れの行のために新しい語を辞書に持ってはならない（MUST NOT）'
-// WHY: CR-793 -- the late line is the DG-4 word, a colon, the days and the working-days word.
-const TL_12_THE_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと（MUST）'
-const TL_12_SAME_COUNT = '日数は、遅延診断の `DX-10` と同じ数え方で求めること（MUST）'
-const TL_12_NO_STATUS_DATE = '基準日が置かれていないとき（`FR-046`）と、遅れていないときは行を出さない'
-const OC_8_NOT_COUNTED = '**算入してはならない（MUST NOT）**'
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const FR_047_ONLY_IN_THE_TIP = '`GRS` は、遅れの日数を `Task Group Lanes` に描かないこと。'
+const TL_12_NO_NEW_WORD = '`GRS` は、遅れの語を、遅延診断レポートの遅れの状態の語（表 T-315 の `DG-4`、`FR-038` の辞書の `delayReportStatuses`）とすること'
+// Spec: DG-4
+const TL_12_THE_FORM = '遅れの語、`:`、半角空白 1 つ、日数、半角空白 1 つ、稼働日の語 の順に、1 行で書くこと'
+const TL_12_SAME_COUNT = '`GRS` は、日数を、遅延診断の `DX-10` と同じ数え方で求めること'
+const TL_12_NO_STATUS_DATE = '基準日が置かれていないとき（`FR-046`）と、`Task` が遅れていないとき、`GRS` は、遅れの行を出さないこと'
+const OC_8_NOT_COUNTED = '`GRS` は、遅れの日数を算入しないこと。'
 
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly delayReportReasons: readonly { readonly part: string; readonly text: Record<Language, string> }[]
-  readonly delayReportStatuses: readonly { readonly rowId: string; readonly text: Record<Language, string> }[]
+  readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: Record<Language, string> }[]
   readonly propertyField: readonly { readonly part: string; readonly text: Record<Language, string> }[]
 }
-// see DG-4
+// Spec: DG-4
 const lateSentence = (days: number, language: Language): string => {
-  const late = WORDS.delayReportStatuses.find((one) => one.rowId === 'DG-4')?.text[language]
+  const late = WORDS.delayReportStatuses.find((one) => one.specTableRowId === 'DG-4')?.text[language]
   const unit = WORDS.propertyField.find((one) => one.part === 'workingDaysUnit')?.text[language]
   if (late === undefined || unit === undefined) throw new Error('the dictionary holds no DG-4 word or workingDaysUnit')
   return `${late}: ${days} ${unit}`
 }
-// WHY: the pre-CR-793 sentence of the delay report; the tip no longer tells it.
+// Why: the pre-CR-793 sentence of the delay report; the tip no longer tells it.
 const reportSentence = (days: number, language: Language): string => {
   const found = WORDS.delayReportReasons.find((one) => one.part === 'late')
   if (found === undefined) throw new Error('the dictionary holds no late sentence of the delay report')
@@ -70,9 +71,9 @@ const tasks = () => [
 
 const scheduleWith = (statusDate: string | null): Schedule => scheduleOf({ tasks: tasks(), statusDate })
 
-// see DX-10
+// Spec: DX-10
 const diagnosedDaysOf = (schedule: Schedule, uid: number): number | undefined =>
-  diagnoseDelay({ schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === uid)?.days
+  diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === uid)?.days
 
 const sessionIn = (language: Language): ScreenSession => ({
   ...emptyScreenSession,
@@ -101,7 +102,7 @@ const readingsOn = (taskUid: number): ScreenViewReadings =>
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   }) as unknown as ScreenViewReadings
 
-// see EZ-6, TL-12
+// Spec: EZ-6, TL-12
 function tipLinesOf(schedule: Schedule, uid: number, language: Language): readonly string[] {
   const shown = { frame: { scrollbars: [] } } as unknown as Omit<ScreenView, 'tooltips'>
   const tip = tooltipsFromScreenView(shown, SETTINGS, sessionIn(language), readingsOn(uid), schedule).find(
@@ -132,6 +133,7 @@ describe('DFC-1013 -- TL-12 the tip of a late Task', () => {
     expect(diagnosedDaysOf(schedule, FINISHED)).toBeUndefined()
   })
 
+  // Spec: IMPS-541
   it.each([
     [NOT_STARTED_LATE, 'ja'],
     [NOT_STARTED_LATE, 'en'],
@@ -153,11 +155,11 @@ describe('DFC-1013 -- TL-12 the tip of a late Task', () => {
     expect(lines[lines.length - 1], 'TL-1: the late line comes after the deadline line, last').toBe(lateSentence(days, 'ja'))
   })
 
-  it('the late line reads like 遅れ: N 稼働日 / Late: N working days', () => {
+  it('the late line reads like 遅れ: N 稼働日 / Delayed: N working days', () => {
     const schedule = scheduleWith(STATUS_DATE)
     const days = diagnosedDaysOf(schedule, IN_PROGRESS_LATE) ?? 0
     expect(lateSentence(days, 'ja')).toBe(`遅れ: ${days} 稼働日`)
-    expect(lateSentence(days, 'en')).toBe(`Late: ${days} working days`)
+    expect(lateSentence(days, 'en')).toBe(`Delayed: ${days} working days`)
   })
 
   it('a Task that is not late has no late line', () => {
@@ -168,6 +170,7 @@ describe('DFC-1013 -- TL-12 the tip of a late Task', () => {
     }
   })
 
+  // Spec: IMPS-544
   it('with no status date the tip has no late line', () => {
     const schedule = scheduleWith(null)
     for (const uid of [NOT_STARTED_LATE, IN_PROGRESS_LATE]) {
@@ -184,6 +187,7 @@ afterEach(() => {
 })
 
 describe('DFC-1013 -- FR-047 (MUST NOT) the picture holds no days of delay', () => {
+  // Spec: IMPS-542, IMPS-1748
   it('the drawn schedule carries the late sentence of no late Task, in either language', () => {
     const waiting: ((time: number) => void)[] = []
     ;(globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = (callback: (time: number) => void): number => {
@@ -198,10 +202,10 @@ describe('DFC-1013 -- FR-047 (MUST NOT) the picture holds no days of delay', () 
       readScreenPartAt: () => null,
     }
     const document = {
-      ...JSON.parse(readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')),
+      ...JSON.parse(readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')),
     } as Record<string, unknown>
-    const withTasks = { ...document, schedule: { ...(document['schedule'] as object), ...schedule } }
-    frameLoop({ showSvg: (svg: string) => pictures.push(svg) } as never, withTasks as never, SCREEN, {
+    const withTasks = { ...document, scheduleData: { ...(document['scheduleData'] as object), ...schedule } }
+    frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => pictures.push(svg)) } as never, withTasks as never, SCREEN, {
       surface: surface as never,
       language: 'ja',
     })

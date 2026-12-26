@@ -1,6 +1,6 @@
 // Pins what the spec asks of the Task Group Panel the DOM surface draws (CR-439).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -30,7 +30,7 @@ import {
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 function rowOf(table: string, id: string) {
@@ -43,26 +43,26 @@ const rowText = (table: string, id: string): string => unbroken(rowOf(table, id)
 const englishName = (id: string): string => bare(rowOf('T-103', id).by['確定名（英）'] ?? '')
 
 const HF_10_ORDER =
-  '頭の並びは、左から すべて折りたたむ・1 階層展開する・すべて展開する・足す・すべて消すの順に、1 行に並べること（MUST）'
+  '`GRS` は、頭の並びを、左から すべて折りたたむ・1 階層展開する・すべて展開する・すべてを 1 階層折りたたむ・すべてを 1 階層展開する・足す・すべて消すの順に、1 行に並べること。'
 const HF_10_NOT_TWO_TIERS =
-  '2 段に積まないのは、パネルの頭の高さが 2 段に足りない倍率で、下の段の操作子が隠れて押せなくなるからである。'
+  '2 段に積まないのは、パネルの頭の高さが 2 段に足りない倍率で、下の段のボタンが隠れて押せなくなるからである。'
 const HF_20_LAST = '並びの最後、`HF-17`（最も浅い段へ足す）の右隣である。'
-const HF_12_COUNT = 'そのときは、頭にいまいくつのタスクグループを折りたたみ込んでいるかを示すこと（MUST）'
-const HF_18_COUNT = '配下に折りたたみ込んでいるタスクグループがあるとき、そのタスクグループの数をタスクグループに示すこと（MUST）'
-const HF_2_FAINT = '押しても何も変わらないときだけ、`FR-029` に従って薄く描くこと（MUST）'
-const HF_2_ARMED = '押したタスクグループの配下に `FR-018` の 表 T-329 で描かれていないタスクグループが 1 つでもあるときである'
-const HF_6_KEEP_PLACE = '描かないあいだも、確保する場所を変えてはならない（MUST NOT）'
-const HF_6_PIN = 'ピン止めしているタスクグループの `IC-60` だけは、ポインタが乗っていなくても描くこと（MUST）'
-const HF_15_MARK = '印は縦に並べた 2 本の三点リーダ（`⋮⋮` U+22EE を 2 つ）とすること（MUST）'
-const FR_098_ONCE = '同じタスクグループを本来の縦位置にも描いてはならない（MUST NOT）'
-const FR_029_NOT_DISABLED = '薄く描いた入口を、宿主の意味で無効にしてはならない（MUST NOT）'
+const HF_12_COUNT = '描かれるタスクグループが 0 になったとき、`GRS` は、頭にいまいくつのタスクグループを折りたたみ込んでいるかを示すこと。'
+const HF_18_COUNT = '配下に折りたたみ込んでいるタスクグループがあるとき、`GRS` は、折りたたみ込んでいるタスクグループの数をタスクグループに示すこと。'
+const HF_2_FAINT = '`GRS` は、`Expand Below Button` を、押しても何も変わらないときだけ `FR-029` に従って薄く描くこと。'
+const HF_2_ARMED = '押したタスクグループの配下に、折りたたまれているタスクグループ（`IMPS-1979`）が 1 つでもあるとき、`GRS` は、`Expand Below Button` の押しが何かを変えると判ずること'
+const HF_6_KEEP_PLACE = '`GRS` は、ボタンを描かないあいだも、確保する場所を変えないこと（規則と理由は `FR-085` が持つ）。'
+const HF_6_PIN = 'タスクグループをピン止めしている間、`GRS` は、ピン止めしているタスクグループの `IC-60` を、ポインターが乗っていなくても描くこと（`HF-6` の唯一の例外）。'
+const HF_15_MARK = '`GRS` は、掴み代の印を、縦に並べた 2 本の三点リーダ（`⋮⋮` U+22EE を 2 つ）とすること。'
+const FR_098_ONCE = '`GRS` は、ピン止めしたタスクグループを本来の縦位置にも描かないこと'
+const FR_029_NOT_DISABLED = '`GRS` は、薄く描いた入口を、宿主の意味で無効にしないこと。'
 
 const TASK_GROUP_PANEL = englishName('U-22')
 const TASK_GROUP_EXPANDER = englishName('U-47')
 const TASK_GROUP_PIN = englishName('U-48')
 
-// see T-109, HF-20
-// WHY: IC-106 shares its authority column (FR-032) with IC-82; only its entrance column names HF-20.
+// Spec: T-109, HF-20
+// Why: IC-106 shares its authority column (FR-032) with IC-82; only its entrance column names HF-20.
 function iconFor(hfRow: string): string {
   const onPanel = specTable('T-109').rows.filter((one) => (one.by['面'] ?? '').includes('Task Group Panel'))
   const byAuthority = onPanel.filter((one) => (one.by['正'] ?? '').includes(`\`${hfRow}\``))
@@ -76,7 +76,7 @@ function iconFor(hfRow: string): string {
   return (found[0] as { id: string }).id
 }
 
-const HEAD_RULES = ['HF-12', 'HF-16', 'HF-10', 'HF-17', 'HF-20'] as const
+const HEAD_RULES = ['HF-12', 'HF-16', 'HF-10', 'HF-23', 'HF-22', 'HF-17', 'HF-20'] as const
 
 const headEntrances = (built: Stage, icons: readonly string[]): FakeElement[] =>
   descendants(oneByRole(built.root(), TASK_GROUP_PANEL)).filter((one) =>
@@ -113,7 +113,7 @@ function title(taskGroupId: string, top: number, over: Partial<TaskGroupTitle> =
 function viewWith(panel: TaskGroupPanel): ScreenView {
   return {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
@@ -166,7 +166,7 @@ describe('CR-439 Task Group Panel -- the clauses still stand', () => {
 })
 
 describe('the head of the panel (HF-10, HF-12)', () => {
-  it('HF-10 左から すべて折りたたむ・1 階層展開する・すべて展開する・足す・すべて消すの順 -- the five head entrances stand in that order', () => {
+  it('HF-10 左から すべて折りたたむ・1 階層展開する・すべて展開する・すべてを 1 階層折りたたむ・すべてを 1 階層展開する・足す・すべて消すの順 -- the seven head entrances stand in that order', () => {
     const built = drawn({ pinnedTitles: [], titles: [PLAIN] })
     const wanted = HEAD_RULES.map(iconFor)
     const head = headEntrances(built, wanted)
@@ -184,7 +184,7 @@ describe('the head of the panel (HF-10, HF-12)', () => {
   it.each([
     ['with a task group drawn', [PLAIN]],
     ['with no task group drawn', []],
-  ] as const)('HF-10 1 行に並べること -- the five head entrances share one top, %s', (_name, titles) => {
+  ] as const)('HF-10 1 行に並べること -- the seven head entrances share one top, %s', (_name, titles) => {
     const built = drawn({ pinnedTitles: [], titles: [...titles], foldedTaskGroupCount: 3 })
     const head = headEntrances(built, HEAD_RULES.map(iconFor))
     expect(head, `premise: ${HF_10_ORDER}`).toHaveLength(HEAD_RULES.length)
@@ -207,7 +207,7 @@ describe('each task group (HF-18, HF-2, HF-6, HF-15, FR-098)', () => {
     expect(row?.textContent ?? '').toMatch(/(^|\D)4(\D|$)/)
   })
 
-  it('HF-2 薄く描くこと / FR-029 -- the open-all control of a task group with no undrawn descendant (table T-329) is faint, yet not host-disabled', () => {
+  it('HF-2 薄く描くこと / FR-029 -- the open-all control of a task group with no descendant collapsed (IMPS-1979) is faint, yet not host-disabled', () => {
     const built = drawn({ pinnedTitles: [], titles: [PLAIN, title('g-live', 100)] })
     const openAll = iconFor('HF-2')
     const faint = iconEntry(taskGroupNode(built, 'g-plain')[0] as FakeElement, openAll)
@@ -224,7 +224,8 @@ describe('each task group (HF-18, HF-2, HF-6, HF-15, FR-098)', () => {
     for (const one of controls) expect(styleMap(one).get('display')).not.toBe('none')
   })
 
-  it('HF-6 ピン止めしているタスクグループの IC-60 だけは、ポインタが乗っていなくても描くこと', () => {
+  // Spec: FR-306
+  it('HF-6 ピン止めしているタスクグループの IC-60 だけは、ポインターが乗っていなくても描くこと', () => {
     const built = drawn({ pinnedTitles: [PINNED], titles: [PLAIN] })
     const pinOf = (taskGroupId: string): FakeElement =>
       byRole(taskGroupNode(built, taskGroupId)[0] as FakeElement, TASK_GROUP_PIN)[0] as FakeElement

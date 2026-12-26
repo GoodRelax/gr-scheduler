@@ -1,6 +1,6 @@
 // CR-411: every press that changes the display scale shows its percentage for S-244, as a message that is not a notice (table T-260).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -20,23 +20,23 @@ import { selfAndDescendants, stage as fakeBrowser, wiringOf, type FakeElement } 
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 const FR_039_A_MESSAGE_EVERY_PRESS =
-  '⭐ 表示の倍率を変える入口と割当が押されるたびに、いまの倍率を示すメッセージを 表 T-260 に従って出すこと（MUST）'
-const SE_1_EVERY_PRESS = '`IC-104` / `IC-105` と 表 T-036 の `SK-22` / `SK-23` が押されるたびに出すこと（MUST）'
+  '表示の倍率を変える入口か割当を押したとき、`GRS` は、押すたびに、いまの倍率を示すメッセージを 表 T-260 に従って出すこと。'
+const SE_1_EVERY_PRESS = '`IC-104` / `IC-105` と 表 T-036 の `SK-22` / `SK-23` が押されたとき、`GRS` は、押されるたびにメッセージを出すこと'
 const SE_1_EVEN_UNCHANGED =
-  '押しても倍率が変わらなかったとき（いちばん大きい段で上げる側、いちばん小さい段で下げる側）も出すこと（MUST）'
-const SE_2_THE_PERCENTAGE = '押したあとの `S-234` の値に `%` を付けて示すこと（MUST）'
+  '押しても倍率が変わらなかったとき（いちばん大きい段で上げる側、いちばん小さい段で下げる側）も、`GRS` は、メッセージを出すこと'
+const SE_2_THE_PERCENTAGE = '`GRS` は、押したあとの `S-234` の値に `%` を付けて示すこと'
 const SE_2_THE_END_WORD =
-  '⭐ 押したあとの倍率がいちばん大きい段のときは最大であることを示す語を、いちばん小さい段のときは最小であることを示す語を、数の後に添えること（MUST）'
+  '押したあとの倍率がいちばん大きい段のとき、`GRS` は、最大であることを示す語を数の後に添えること。押したあとの倍率がいちばん小さい段のとき、`GRS` は、最小であることを示す語を数の後に添えること'
 const SE_3_IT_GOES_BY_ITSELF =
-  '出した時点から `_assets/tbl-settings.md` の 表 T-206 の `S-244` が経ったら、人の操作を待たずに消すこと（MUST）'
+  '出した時点から `_assets/tbl-settings.md` の 表 T-206 の `S-244` が経ったとき、`GRS` は、人の操作を待たずにメッセージを消すこと'
 const SE_4_REWRITE_AND_RESTART =
-  '出ているあいだに次の押しがあったときは、2 つ目を出さず、出ているメッセージの中身を押したあとの値に書き換え、`S-244` をその時点から数え直すこと（MUST）'
-const SE_4_NEVER_STACKED = '⛔ メッセージを積んではならない（MUST NOT）'
-const SE_5_NOT_A_NOTICE = '⛔ `FR-076` の通知として扱ってはならない（MUST NOT）'
+  'メッセージが出ている間に次の押しがあったとき、`GRS` は、出ているメッセージの中身を押したあとの値に書き換えること。メッセージが出ている間に次の押しがあったとき、`GRS` は、`S-244` をその時点から数え直すこと。'
+const SE_4_NEVER_STACKED = '`GRS` は、メッセージを積まないこと（2 つ目を出さない）'
+const SE_5_NOT_A_NOTICE = '`GRS` は、本表のメッセージを `FR-076` の通知として扱わないこと'
 
 describe('CR-411 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -54,7 +54,7 @@ describe('CR-411 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// see T-206
+// Spec: T-206
 const S_244 = (() => {
   const row = specTable('T-206').rows.find((one) => one.id === 'S-244')
   if (row === undefined) throw new Error('table T-206 has no row S-244')
@@ -70,7 +70,7 @@ describe('S-244 -- the time the message stays', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
@@ -102,17 +102,17 @@ interface Bench {
 }
 
 const MODS = (part: Partial<InputModifiers> = {}): InputModifiers => ({
-  ctrl: false,
-  shift: false,
-  alt: false,
-  meta: false,
+  isCtrlPressed: false,
+  isShiftPressed: false,
+  isAltPressed: false,
+  isMetaPressed: false,
   ...part,
 })
 const key = (sign: string, part: Partial<InputModifiers> = {}): KeyInput => ({ kind: 'key', key: sign, modifiers: MODS(part) })
-const CTRL_SHIFT = { ctrl: true, shift: true }
+const CTRL_SHIFT = { isCtrlPressed: true, isShiftPressed: true }
 const SK_22 = key('+', CTRL_SHIFT)
 const SK_23 = key('-', CTRL_SHIFT)
-// WHY: JDG-301 took Ctrl + Shift + 0 out of table T-036, so it is no longer assigned.
+// Why: JDG-301 took Ctrl + Shift + 0 out of table T-036, so it is no longer assigned.
 const CTRL_SHIFT_ZERO = key('0', CTRL_SHIFT)
 
 const pointer = (phase: 'down' | 'up'): PointerInput => ({
@@ -130,7 +130,7 @@ const isShown = (one: FakeElement): boolean =>
   !/display\s*:\s*none/.test(one.getAttribute('style') ?? '') &&
   one.textContent.trim() !== ''
 
-const bench = (displayScale: number): Bench => {
+const bench = (displayScaleRatio: number): Bench => {
   const waiting: ((time: number) => void)[] = []
   ;(globalThis as Record<string, unknown>)['requestAnimationFrame'] = (callback: (time: number) => void): number =>
     waiting.push(callback)
@@ -140,7 +140,7 @@ const bench = (displayScale: number): Bench => {
     }
   }
   const browser = fakeBrowser({ 'App Header': 37 })
-  const real = domScreenSurface({ ...wiringOf(browser, THEME), readClockMs: () => Date.now() })
+  const real = domScreenSurface(wiringOf(browser, THEME))
   const views: ScreenView[] = []
   let part: ScreenPart | null = null
   const surface: ScreenSurface = {
@@ -153,10 +153,9 @@ const bench = (displayScale: number): Bench => {
   }
   const document = {
     ...structuredClone(TEMPLATE),
-    documentSettings: { ...TEMPLATE.documentSettings, displayScale },
-    changeLog: [],
+    documentSettings: { ...TEMPLATE.documentSettings, displayScaleRatio },
   } as unknown as Document
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   drain()
   return {
     loop,
@@ -180,15 +179,17 @@ const bench = (displayScale: number): Bench => {
         .filter((one) => one.getAttribute('data-scale-message') !== null && isShown(one))
         .map((one) => one.textContent.trim()),
     notices: () => views[views.length - 1]?.notices.length ?? 0,
-    scale: () => loop.document().documentSettings.displayScale as number,
+    scale: () => loop.document().documentSettings?.displayScaleRatio as number,
   }
 }
 
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const stepAfter = (scale: number, by: number): number => DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.indexOf(scale) + by]!
+const percentOf = (ratio: number): number => Math.round(ratio * 100)
 
 describe('SE-1 / SE-2 (MUST) -- one message with the value after the press', () => {
+  // Spec: IMPS-1234, IMPS-1244
   it.each([
     ['IC-105', 1],
     ['IC-104', -1],
@@ -197,7 +198,7 @@ describe('SE-1 / SE-2 (MUST) -- one message with the value after the press', () 
     expect(built.messages(), 'premise: no message before a press').toEqual([])
     built.pressEntrance(icon)
     expect(built.scale(), 'premise: the entrance moved the scale').toBe(stepAfter(DEFAULT_DISPLAY_SCALE, by))
-    expect(built.messages(), `${SE_1_EVERY_PRESS} -- ${SE_2_THE_PERCENTAGE}`).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, by)}%`])
+    expect(built.messages(), `${SE_1_EVERY_PRESS} -- ${SE_2_THE_PERCENTAGE}`).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, by))}%`])
   })
 
   it.each([
@@ -206,7 +207,7 @@ describe('SE-1 / SE-2 (MUST) -- one message with the value after the press', () 
   ] as const)('shows it for %s', (_name, input, by) => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
     built.press(input)
-    expect(built.messages(), `${SE_1_EVERY_PRESS} -- ${SE_2_THE_PERCENTAGE}`).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, by)}%`])
+    expect(built.messages(), `${SE_1_EVERY_PRESS} -- ${SE_2_THE_PERCENTAGE}`).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, by))}%`])
   })
 
   it('shows nothing for Ctrl + Shift + 0, which JDG-301 took out of table T-036', () => {
@@ -227,7 +228,7 @@ describe('SE-1 / SE-2 (MUST) -- at an end the press changes nothing, and the mes
     expect(built.scale()).toBe(HIGHEST)
     const shown = built.messages()
     expect(shown, SE_1_EVEN_UNCHANGED).toHaveLength(1)
-    expect(shown[0]!.startsWith(`${HIGHEST}%`), `${SE_2_THE_END_WORD} -- ${shown[0]}`).toBe(true)
+    expect(shown[0]!.startsWith(`${percentOf(HIGHEST)}%`), `${SE_2_THE_END_WORD} -- ${shown[0]}`).toBe(true)
     expect(shown[0], SE_2_THE_END_WORD).toContain('最大')
   })
 
@@ -241,14 +242,14 @@ describe('SE-1 / SE-2 (MUST) -- at an end the press changes nothing, and the mes
     expect(built.scale()).toBe(LOWEST)
     const shown = built.messages()
     expect(shown, SE_1_EVEN_UNCHANGED).toHaveLength(1)
-    expect(shown[0]!.startsWith(`${LOWEST}%`), `${SE_2_THE_END_WORD} -- ${shown[0]}`).toBe(true)
+    expect(shown[0]!.startsWith(`${percentOf(LOWEST)}%`), `${SE_2_THE_END_WORD} -- ${shown[0]}`).toBe(true)
     expect(shown[0], SE_2_THE_END_WORD).toContain('最小')
   })
 
   it('adds no end word to a press that did change the scale', () => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
     built.press(SK_22)
-    expect(built.messages()).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, 1)}%`])
+    expect(built.messages()).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
   })
 })
 
@@ -273,9 +274,9 @@ describe('SE-4 (MUST) -- a press while it stands rewrites it and restarts S-244'
     built.wait(half)
     built.pressEntrance('IC-105')
     const last = stepAfter(DEFAULT_DISPLAY_SCALE, 3)
-    expect(built.messages(), `${SE_4_NEVER_STACKED} -- ${SE_4_REWRITE_AND_RESTART}`).toEqual([`${last}%`])
+    expect(built.messages(), `${SE_4_NEVER_STACKED} -- ${SE_4_REWRITE_AND_RESTART}`).toEqual([`${percentOf(last)}%`])
     built.wait(S_244 - 1)
-    expect(built.messages(), SE_4_REWRITE_AND_RESTART).toEqual([`${last}%`])
+    expect(built.messages(), SE_4_REWRITE_AND_RESTART).toEqual([`${percentOf(last)}%`])
     built.wait(1)
     expect(built.messages(), SE_3_IT_GOES_BY_ITSELF).toEqual([])
   })
@@ -294,7 +295,7 @@ describe('SE-5 (MUST NOT) -- the message is not a notice', () => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
     built.press(SK_22)
     built.press(key(sign))
-    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, 1)}%`])
+    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
   })
 
   it('lets Esc dismiss a standing notice and leaves the message', () => {
@@ -305,6 +306,6 @@ describe('SE-5 (MUST NOT) -- the message is not a notice', () => {
     built.press(SK_22)
     built.press(key('Esc'))
     expect(built.notices(), 'Esc takes the notice (SK-19 / IN-4)').toBe(0)
-    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${stepAfter(DEFAULT_DISPLAY_SCALE, 1)}%`])
+    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
   })
 })

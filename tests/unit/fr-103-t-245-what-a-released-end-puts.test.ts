@@ -1,6 +1,6 @@
 // FR-103 and table T-245 (CR-374): what the four date-moving grabs of T-023d put, and leave standing, on release.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -18,6 +18,7 @@ import {
   dayOf,
   isWorkingDay,
   textOfDay,
+  blankTaskStyle,
   workingCalendarOf,
   type CalendarDay,
   type Task,
@@ -39,30 +40,30 @@ import { specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
 
 const FR_103_STATEMENT =
-  '`FR-104` の 表 T-266 の掴み代を掴んで離したとき、`GRS` は、**表 T-245 に従って**値を置き、同表が据え置くとする値を変えないこと。'
+  '`FR-104` の 表 T-266 の掴み代を掴んで離したとき、`GRS` は表 T-245 に従って値を置くこと。'
 
 const FR_103_REFUSALS =
-  '拒むときの規則は既存の条項が持つ —— `finish` が `start` より前になる置き方は `FR-012` の MUST NOT と `05-07-design.md` の 表 T-220 の `IV-10` が、フェードの日数の和が期間を超える置き方は同表の `IV-12` が、受け入れる日付の範囲を外れる置き方は同表の `IV-14` が拒む。'
+  '拒むときの規則は既存の条項が持つ —— `finish` が `start` より前になる置き方は `FR-012` の MUST NOT と `05-07-design.md` の 表 T-220 の `IV-10` が、スロープの日数の和が期間を超える置き方は 表 T-220 の `IV-12` が、受け入れる日付の範囲を外れる置き方は 表 T-220 の `IV-14` が拒む。'
 
-const FR_012_NOT_BEFORE = '⚠️ `finish` が `start` より前の入力を受け付けてはならない（MUST NOT）'
+const FR_012_NOT_BEFORE = '`GRS` は、`finish` が `start` より前の入力を受け付けないこと。'
 
-const FR_012_NO_ROUNDING = '丸めて `finish` = `start` にしてはならない（MUST NOT）'
+const FR_012_NO_ROUNDING = '`GRS` は、`finish` が `start` より前の入力を丸めて `finish` = `start` にしないこと。'
 
-const FR_103_IV_21 = '実績の長さ（`FR-011` が日付から数える）が 0 を下回る置き方は、同表の `IV-21` が拒む。'
+const FR_103_IV_21 = '実績の長さ（`FR-011` が日付から数える）が 0 を下回る置き方は、表 T-220 の `IV-21` が拒む。'
 
 const FR_011_FLOOR =
-  '⭐ 着手しているタスクの実績の最後の日を、床の日より前に置かないこと（MUST）'
+  '`GRS` は、着手しているタスクの実績の最後の日を、床の日より前に置かないこと'
 
-const FR_011_NOT_ZERO = '掴んで 0 稼働日まで縮められるようにしてはならない（MUST NOT）'
+const FR_011_NOT_ZERO = '`GRS` は、実績を掴んで 0 稼働日まで縮められるようにしないこと。'
 
-const GO_3_REST_DAY = '離した所が非稼働日であっても、その日を最後の日とすること（MUST）'
+const GO_3_REST_DAY = '離した所が非稼働日であっても、`GRS` は離した日を最後の日とすること。'
 
-const GO_4_LAST_DAY = '持っているほうの最後の日（`actualFinish` または `stop`）も、置き直した `actualStart` と同じ日とする'
+const GO_4_LAST_DAY = '`GRS` は、持っているほうの最後の日（`actualFinish` または `stop`）も、置き直した `actualStart` と同じ日にすること。'
 
 const T_245 = specTable('T-245')
 
@@ -78,7 +79,7 @@ const PUTS = '置く値'
 const KEEPS = '据え置く値'
 
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
@@ -93,7 +94,7 @@ const MILESTONE_UID = 2
 const FADED_UID = 3
 
 const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
-// WHY: an end is written at the day's close (WT-2, WT-4); at 00:00 FR-054 reads it as the day before (RV-1, RV-6).
+// Why: an end is written at the day's close (WT-2, WT-4); at 00:00 FR-054 reads it as the day before (RV-1, RV-6).
 const endOfDay = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T17:00:00`
 
 const dayPart = (value: string | null | undefined): string => {
@@ -108,41 +109,24 @@ const S_91 = settingNumber('S-257')
 
 const PX_PER_DAY_AT_1X = 20
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(
+  over: Partial<Omit<Task, 'grs'>> & { readonly uid: number; readonly grs?: Partial<Task['grs']> },
+): Task {
+  const { grs, ...rest } = over
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
+    siblingIndex: over.uid,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-    ...over,
+    ...rest,
+    grs: { style: blankTaskStyle(over.milestone === true), ...grs },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
 })
 
 function documentWith(
@@ -153,39 +137,30 @@ function documentWith(
   const template = structuredClone(TEMPLATE) as any
   return {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
-      },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks,
-      resources: [],
-      assignments: [],
+    grsJsonVersion: template.grsJsonVersion,
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      sourceFormat: 'grs',
+      importedTopTaskOutlineLevel: template.scheduleData.importedTopTaskOutlineLevel,
+      mspdiImportCount: template.scheduleData.mspdiImportCount,
+      highestIssuedUid: 100,
+      project: (({ statusDate: _statusDate, ...rest }) => rest)(structuredClone(template.scheduleData.project)),
+      calendars: structuredClone(template.scheduleData.calendars),
+      tasks: tasks.map((one, index) => ({ ...one, grs: { ...one.grs, taskGroupId: rows[index] } })),
       taskGroups: rows.map((id, index) => group(id, index, String.fromCharCode(65 + index))),
-      taskGroupMembers: tasks.map((one, index) => ({
-        taskUid: one.uid,
-        taskGroupId: rows[index],
-      })),
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
     documentSettings: {
       ...structuredClone(template.documentSettings),
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate,
-      scrollTaskGroupId: rows[0],
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
+      dayWidthPx: PX_PER_DAY_AT_1X,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: scrollDate.slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: rows[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
     },
     documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
@@ -217,8 +192,7 @@ const aprilDocument = (): Document =>
         name: 'Gamma',
         start: day(6),
         finish: endOfDay(24),
-        fadeInDays: 5,
-        fadeOutDays: 5,
+        grs: { startSlopeCalendarDays: 5, finishSlopeCalendarDays: 5 },
       }),
     ],
     [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C],
@@ -240,7 +214,7 @@ const edgeDocument = (): Document =>
     '2149-12-01T00:00:00',
   )
 
-const CALENDAR = workingCalendarOf(aprilDocument().schedule)
+const CALENDAR = workingCalendarOf(aprilDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -253,7 +227,7 @@ const nextCalendarDay = (text: string): string => {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
 }
 
-// see FR-011
+// Spec: FR-011
 const actualLengthOf = (one: Task): number => {
   const start = dayPart(one.actualStart)
   const last = dayPart(one.actualFinish ?? one.stop)
@@ -273,7 +247,7 @@ const SCREEN: FrameEnvironment = {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-function host(): { readonly surface: { showSvg(svg: string): void }; runAnimationFrames(): void } {
+function host(): { readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }; runAnimationFrames(): void } {
   const waiting: ((time: number) => void)[] = []
   let handle = 0
   ;(globalThis as any).requestAnimationFrame = (callback: (time: number) => void): number => {
@@ -281,7 +255,7 @@ function host(): { readonly surface: { showSvg(svg: string): void }; runAnimatio
     return ++handle
   }
   return {
-    surface: { showSvg: () => undefined },
+    surface: { showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -305,7 +279,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -340,7 +314,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const taskOf = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -385,26 +359,26 @@ const dayUnder = (loop: FrameLoop, x: number): string => {
   return dayPart(textOfDay(found))
 }
 
-// see IN-1
+// Spec: IN-1
 function grab(built: Stage, at: Point, releaseX: number): void {
   built.send(pointer('down', at.x, at.y))
   built.send(pointer('move', releaseX, at.y))
   built.send(pointer('up', releaseX, at.y))
 }
 
-// see GA-1
+// Spec: GA-1
 const planStartPress = (loop: FrameLoop, uid: number): Point => {
   const plan = planBox(loop, uid)
   return { x: plan.x0 - S_90 / 2, y: midY(plan) }
 }
 
-// see GA-2
+// Spec: GA-2
 const planEndPress = (loop: FrameLoop, uid: number): Point => {
   const plan = planBox(loop, uid)
   return { x: plan.x1 + S_90 / 2, y: midY(plan) }
 }
 
-// see GA-4
+// Spec: GA-4
 const actualEndPress = (loop: FrameLoop, uid: number): Point => {
   const actual = actualBox(loop, uid)
   return { x: actual.x1 - S_91 / 2, y: midY(actual) }
@@ -439,8 +413,8 @@ describe('FR-103 -- the manuscript this file is driven by', () => {
 
   it('table T-220 still holds IV-10, IV-12 and IV-14 as the refusals FR-103 points at', () => {
     expect(DESIGN).toContain('| IV-10 | `start` と `finish` がともに非 `null` の `Task` で、`finish` が `start` より前でないこと |')
-    expect(DESIGN).toContain('| IV-12 | `fadeInDays` と `fadeOutDays` の和が、その `Task` の期間を超えないこと。')
-    // WHY: CR-710 reads date-time columns as instants (IV-14, FR-054).
+    expect(DESIGN).toContain('| IV-12 | `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと。')
+    // Why: CR-710 reads date-time columns as instants (IV-14, FR-054).
     expect(DESIGN).toContain('| IV-14 | 日付と日時の列が、日時として読め（時刻は 1 分の単位）、受け入れる日付の範囲に収まること。')
   })
 })
@@ -469,6 +443,7 @@ describe('the fixtures these cases stand on', () => {
 })
 
 describe('table T-245 GO-1 -- the plan start', () => {
+  // Spec: IMPS-1599
   it('GO-1: `start` ＝ 離した日, and `finish` stands', () => {
     const built = stage(aprilDocument())
     const before = structuredClone(taskOf(built.loop, PLAIN_UID))
@@ -530,7 +505,7 @@ describe('table T-245 GO-2 -- the plan end', () => {
     expect(taskOf(built.loop, FADED_UID).start).toBe(before.start)
   })
 
-  it('IV-12: `fadeInDays` と `fadeOutDays` の和が、その `Task` の期間を超えないこと -- a finish released inside the fades lands nothing', () => {
+  it('IV-12: `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと -- a finish released inside the fades lands nothing', () => {
     const built = stage(aprilDocument())
     const before = structuredClone(taskOf(built.loop, FADED_UID))
     const releaseX = columnFrom(built.loop, planBox(built.loop, FADED_UID).x1, -12)
@@ -543,8 +518,8 @@ describe('table T-245 GO-2 -- the plan end', () => {
     const after = taskOf(built.loop, FADED_UID)
     expect(after.finish, 'IV-12 refuses the finish').toBe(before.finish)
     expect(after.start).toBe(before.start)
-    expect(after.fadeInDays).toBe(before.fadeInDays)
-    expect(after.fadeOutDays).toBe(before.fadeOutDays)
+    expect(after.grs.startSlopeCalendarDays).toBe(before.grs.startSlopeCalendarDays)
+    expect(after.grs.finishSlopeCalendarDays).toBe(before.grs.finishSlopeCalendarDays)
   })
 
   it('GO-2 near the last accepted day, inside table T-214: `finish` ＝ 離した日そのもの', () => {
@@ -572,7 +547,7 @@ describe('table T-245 GO-2 -- the plan end', () => {
   })
 })
 
-// see GO-3
+// Spec: GO-3
 function actualEndReleasedAt(k: number): { readonly released: string; readonly after: Task; readonly before: Task } {
   const built = stage(aprilDocument())
   const before = structuredClone(taskOf(built.loop, PLAIN_UID))
@@ -636,7 +611,7 @@ describe('table T-245 GO-3 -- the actual end', () => {
 
   it('GO-3: `actualFinish` を持たないときは `stop` に置き, `actualFinish` stays empty', () => {
     const { after } = actualEndReleasedAt(5)
-    expect(after.actualFinish).toBeNull()
+    expect(after.actualFinish).toBeUndefined()
   })
 })
 

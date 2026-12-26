@@ -1,6 +1,6 @@
 // CR-427: the four end points show T-269 arrow images of S-249 px with a center hotspot, falling back to ew-resize.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,12 +13,12 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import type { BarGeometry, Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { frameLoop, type FrameEnvironment, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   FADED_UID,
   FRESH_MILESTONE_UID,
@@ -30,16 +30,16 @@ import {
   stage,
 } from './cr-430-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: one row since CR-441 -- the plan's white and the actual's black are the two fills of PK-1.
+// Why: one row since CR-441 -- the plan's white and the actual's black are the two fills of PK-1.
 const PK_1_SQUARE =
-  '| PK-1 | 箱の矢印 | 幅の広い箱型の矢印（← ／ →） | 予定は 白 ／ 黒、実績とダミーは 黒 ／ 白（本表の結びの約束） | 丸め | 一辺 `S-249` | 中心 |'
+  '| PK-1 | 箱の矢印 | 幅の広い箱型の矢印（← ／ →） | 予定は 白 ／ 黒、実績とダミーは 黒 ／ 白（`IMPS-1641` の約束） | 丸め | 一辺 `S-249` | 中心 |'
 const FR_106_COLORS =
-  '⭐ 白 ＝ 予定、黒 ＝ 実績とダミー、の約束を、箱の矢印と円で揃えること（MUST）。'
+  '`GRS` は、白 ＝ 予定、黒 ＝ 実績とダミー、の約束を、箱の矢印と円で揃えること。'
 const FR_106_FALLBACK =
-  '⭐ 画像のポインタを描けない環境では、動く向きを示す環境の形に替えること（MUST）'
-const FR_106_NO_DISPLAY_SCALE = '⛔ ポインタの画像に表示の倍率を掛けてはならない（MUST NOT）'
+  'もし画像のポインターを描けない環境である場合、`GRS` は、動く向きを示す環境の形に替えること'
+const FR_106_NO_DISPLAY_SCALE = '`GRS` は、ポインターの画像に表示の倍率を掛けないこと。'
 
 describe('CR-427 -- the manuscript these cases are driven by', () => {
   it.each([PK_1_SQUARE, FR_106_COLORS, FR_106_FALLBACK, FR_106_NO_DISPLAY_SCALE])(
@@ -63,7 +63,7 @@ describe('table T-206 S-249', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
 const BAR_UID = 1
@@ -71,68 +71,44 @@ const BAR_UID = 1
 const barTask = (): Task =>
   ({
     uid: BAR_UID,
-    parentTaskUid: null,
-    wbsOrder: 1,
-    name: null,
-    start: '2026-04-06',
-    finish: '2026-04-24',
+    siblingIndex: 0,
+    start: '2026-04-06T00:00:00',
+    finish: '2026-04-24T00:00:00',
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: '2026-04-08',
-    stop: '2026-04-14',
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
+    actualStart: '2026-04-08T00:00:00',
+    stop: '2026-04-14T00:00:00',
     percentComplete: 40,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
-  }) as unknown as Task
+    grs: { style: blankTaskStyle(false), taskGroupId: 'g1' },
+  }) as Task
 
-const documentAt = (displayScale: number): Document =>
-  ({
+const documentAt = (displayScaleRatio: number): Document => {
+  const { statusDate: _statusDate, ...project } = structuredClone(TEMPLATE.scheduleData.project)
+  return {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(TEMPLATE.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(TEMPLATE.schedule.calendars),
-      tasks: [barTask()],
-      resources: [],
-      assignments: [],
-      taskGroups: [
-        {
-          id: 'g1',
-          parentId: null,
-          name: 'task group',
-          derivedFromTaskUid: null,
-          order: 0,
-          treeState: 'auto', editPermission: null,
-          color: null,
-          minHeightPx: null,
-        },
-      ],
-      taskGroupMembers: [{ taskUid: BAR_UID, taskGroupId: 'g1' }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    },
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    documentStamp: structuredClone(TEMPLATE.documentStamp),
     documentSettings: {
       ...structuredClone(TEMPLATE.documentSettings),
-      displayScale,
-      scrollDate: '2026-04-01T00:00:00',
-      scrollTaskGroupId: 'g1',
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
+      displayScaleRatio,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: 'g1',
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: (SETTINGS_DEFAULTS['dayWidthPx'] as number) * (20 / SETTINGS_CONSTANTS.pxPerDayAt1x),
     },
-    documentStamp: structuredClone(TEMPLATE.documentStamp),
-    changeLog: [],
-  }) as unknown as Document
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(TEMPLATE.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(TEMPLATE.scheduleData.calendars),
+      tasks: [barTask()],
+      taskGroups: [{ id: 'g1', name: 'task group', siblingIndex: 0, style: { color: { type: 'theme' } } }],
+    },
+  } as unknown as Document
+}
 
 const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 const realRaf = (globalThis as Record<string, unknown>)['requestAnimationFrame']
@@ -142,7 +118,7 @@ afterEach(() => {
   else (globalThis as Record<string, unknown>)['requestAnimationFrame'] = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, at: Point): PointerInput => ({
   kind: 'pointer',
@@ -176,7 +152,7 @@ const benchAt = (displayScale: number): Bench => {
   }
   const shown: unknown[] = []
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     documentAt(displayScale),
     SCREEN,
     { surface, language: 'en' },
@@ -197,7 +173,7 @@ const benchAt = (displayScale: number): Bench => {
   }
 }
 
-// see T-023d, GA-1, GA-2, GA-3, GA-4
+// Spec: T-023d, GA-1, GA-2, GA-3, GA-4
 const endsOf = (loop: FrameLoop): Readonly<Record<'GA-1' | 'GA-2' | 'GA-3' | 'GA-4', Point>> => {
   const drawn = loop.current()?.geometry.tasks.find((one) => one.taskUid === BAR_UID)
   if (drawn === undefined) throw new Error('the bar Task is not drawn')
@@ -225,7 +201,7 @@ interface Cursor {
   readonly fallback: string
 }
 
-// see PK-1, T-269
+// Spec: PK-1, T-269
 const cursorOf = (written: string | null): Cursor | null => {
   if (written === null) return null
   const found = /^url\((['"]?)(data:image\/svg\+xml[^)]*?)\1\)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*,\s*([\w-]+)\s*$/.exec(
@@ -265,8 +241,8 @@ const pairsOf = (text: string): Point[] => {
   return out
 }
 
-// see PK-1
-// WHY: H and V carry one number each, so reading a path as bare number pairs misplaces every later point.
+// Spec: PK-1
+// Why: H and V carry one number each, so reading a path as bare number pairs misplaces every later point.
 const pathPointsOf = (d: string): Point[] => {
   const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []
   const out: Point[] = []
@@ -312,8 +288,8 @@ const pathPointsOf = (d: string): Point[] => {
   return out
 }
 
-// see PK-1
-// WHY: a right arrow may be the left one mirrored by a transform, which moves every point it draws.
+// Spec: PK-1
+// Why: a right arrow may be the left one mirrored by a transform, which moves every point it draws.
 const transformOf = (text: string): readonly [number, number, number, number, number, number] => {
   let m: [number, number, number, number, number, number] = [1, 0, 0, 1, 0, 0]
   for (const found of text.matchAll(/(matrix|translate|scale)\s*\(([^)]*)\)/g)) {
@@ -336,7 +312,7 @@ const transformOf = (text: string): readonly [number, number, number, number, nu
   return m
 }
 
-// see PK-1
+// Spec: PK-1
 const shapeOf = (svg: string): Shape => {
   const root = /<svg\b[^>]*>/.exec(svg)?.[0] ?? ''
   const width = Number(attributeOf(root, 'width') ?? Number.NaN)
@@ -352,7 +328,7 @@ const shapeOf = (svg: string): Shape => {
     const matrix = transformOf(attributeOf(tag, 'transform') ?? '')
     return own.map((one) => ({ x: matrix[0] * one.x + matrix[2] * one.y + matrix[4], y: matrix[1] * one.x + matrix[3] * one.y + matrix[5] }))
   })
-  // WHY: the path is drawn in viewBox units, which need not be the image's px side.
+  // Why: the path is drawn in viewBox units, which need not be the image's px side.
   const box = (attributeOf(root, 'viewBox') ?? '').trim().split(/[\s,]+/).map(Number)
   const [gridWidth, gridHeight] = box.length === 4 ? [box[2]!, box[3]!] : [width, height]
   const center = gridWidth / 2
@@ -421,17 +397,17 @@ describe(`FR-106 (MUST NOT) -- ${FR_106_NO_DISPLAY_SCALE}`, () => {
 })
 
 describe('CR-427 section 9 -- what the change request leaves open', () => {
-  // WHY: DFC-3447 -- PND-445 (JDG-300) asked for the host default where IN-2 named no shape; table T-266 now names
-  // WHY: PK-3 for GA-7 / GA-8 and PK-5 for GA-15 .. GA-17, so the case follows the manuscript as it stands.
+  // Spec: IN-2, T-266
+  // Why: PK-3 for GA-7 / GA-8 and PK-5 for GA-15 .. GA-17, so the case follows the manuscript as it stands.
   it('GA-7 / GA-8 / GA-15 / GA-16 / GA-17: milestone figures and the fade corners show the T-269 shape table T-266 names (PK-3, PK-5) with their fallbacks, not the host default (CR-427 questions 1 and 2, DFC-3447)', () => {
-    const T_269_PK_5_ON_MILESTONES = '⭐ マイルストーンの上の「掴めることの合図」（同じく `IN-2`）は、`PK-5` に置き換わる。'
+    const T_269_PK_5_ON_MILESTONES = '`GRS` は、マイルストーンの上の「掴めることの合図」（表 T-028 の `IN-2`）を `PK-5` に置き換えること。'
     const T_269_FALLBACKS =
-      '端の箱の矢印・フェードの三角・マイルストーンの実績とダミーの ●・再開の折れ矢印は `ew-resize`、マイルストーンの予定の ○ は `move`（横にも縦にも動く）'
-    const T_269_PK_3 = '| PK-3 | 三角 入 ／ 出 | 直角三角形。入は左上へ、出は右下へ広がる | 白 ／ 黒 | 丸め | `S-294` | 直角の頂点 |'
+      '端の箱の矢印・スロープの三角・マイルストーンの実績とダミーの ●・再開の折れ矢印は `ew-resize`、マイルストーンの予定の ○ は `move`（横にも縦にも動く）'
+    const T_269_PK_3 = '| PK-3 | スロープの三角（開始 ／ 終了） | 直角三角形。開始の三角は左上へ、終了の三角は右下へ広がる | 白 ／ 黒 | 丸め | `S-294` | 直角の頂点 |'
     const T_269_PK_5 = '| PK-5 | 円 | 円 | 予定は ○（白 ／ 黒）、実績とダミーは ●（黒 ／ 白）（同上） | — | 径は `S-295`（○ と ● で別の値） | 中心 |'
     for (const clause of [T_269_PK_5_ON_MILESTONES, T_269_FALLBACKS, T_269_PK_3, T_269_PK_5]) expect(REQUIREMENTS).toContain(clause)
-    const pointerCell = (id: string): string => (specTable('T-266').rows.find((one) => one.id === id)?.by['ポインタ（表 T-269）'] ?? '').trim()
-    expect(['GA-7', 'GA-8', 'GA-15', 'GA-16', 'GA-17'].map(pointerCell)).toEqual(['三角 入（`PK-3`）', '三角 出（`PK-3`）', '円 ○（`PK-5`）', '円 ●（`PK-5`）', '円 ●（`PK-5`）'])
+    const pointerCell = (id: string): string => (specTable('T-266').rows.find((one) => one.id === id)?.by['ポインター（表 T-269）'] ?? '').trim()
+    expect(['GA-7', 'GA-8', 'GA-15', 'GA-16', 'GA-17'].map(pointerCell)).toEqual(['開始のスロープの三角（`PK-3`）', '終了のスロープの三角（`PK-3`）', '円 ○（`PK-5`）', '円 ●（`PK-5`）', '円 ●（`PK-5`）'])
     const settingCell = (id: string): readonly number[] =>
       (bare(specTable('T-206').rows.find((one) => one.id === id)?.by['既定'] ?? '').match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
     const [triangleWidth, triangleHeight] = settingCell('S-294')
@@ -460,7 +436,7 @@ describe('CR-427 section 9 -- what the change request leaves open', () => {
       'GA-7': null,
       'GA-8': null,
     }
-    // WHY: FR-075 draws the fade grab points only on the selected Task.
+    // Why: FR-075 draws the fade grab points only on the selected Task.
     pressAndRelease(built, middleOf(drawnTask(built.loop, FADED_UID).plan, 'the faded plan'))
     const handles = [...drawnTask(built.loop, FADED_UID).fadeHandles].sort((a, b) => a.y - b.y)
     expect(handles, 'premise (FR-075): the selected faded Task draws its two grab points').toHaveLength(2)
@@ -485,7 +461,7 @@ describe('CR-427 section 9 -- what the change request leaves open', () => {
     circle('GA-16', filledDiameter!, '#000000', '#ffffff', 'ew-resize')
     circle('GA-17', filledDiameter!, '#000000', '#ffffff', 'ew-resize')
 
-    // WHY: PK-3 holds the right angle as the hotspot; in spreads up-left from it, out spreads down-right.
+    // Why: PK-3 holds the right angle as the hotspot; in spreads up-left from it, out spreads down-right.
     const triangle = (row: 'GA-7' | 'GA-8', isIn: boolean): void => {
       const cursor = cursorOf(written[row])
       expect(cursor, `${row}: an image, not the host default -- ${T_269_PK_3} (written ${String(written[row])})`).not.toBeNull()

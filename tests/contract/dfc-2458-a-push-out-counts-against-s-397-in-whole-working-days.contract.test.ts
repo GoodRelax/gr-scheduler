@@ -1,6 +1,6 @@
 // DFC-2458 (spec-only): FR-132 counts the push-out in working minutes and rounds it up to working days only to compare it with S-397.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,13 +12,13 @@ import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
-// see FR-132, S-397, T-314
+// Spec: FR-132, S-397, T-314
 const FR_132_COMPARED = '押し出し日数（`DQ-4`）を稼働日へ切り上げた数が `S-397` 以上で完了していない `Task` をボトルネックとすること'
 const FR_132_IN_MINUTES =
-  '量はすべて文書の暦の稼働時間の分で数え（表 T-314）、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空なら `S-128`）を 1 日として稼働日へ切り上げること（MUST、暦は `FR-054`） —— 1 分でも終端を押したものを 1 日として数え、表 T-375 の `TX-8` が見せる日数と揃える。'
-const FR_132_SETTLED = '押し出し日数を同じく切り上げた数が `S-397` 以上の完了したタスクは、レポートの 表 T-317 の `DX-9` に確定した押し出しとして出すこと（MUST）'
+  '`GRS` は、`S-397` と比べるときだけ、`Project.minutesPerDay` 分（空のときは `S-128`）を 1 日として稼働日へ切り上げること。'
+const FR_132_SETTLED = '`GRS` は、押し出し日数を `IMPS-592` と同じく切り上げた数が `S-397` 以上の完了したタスクを、レポートの 表 T-317 の `DX-9` に確定した押し出しとして出すこと。'
 const S_397_NOTE = '比べるのは `DQ-4`（稼働時間の分）を稼働日へ切り上げた数である（`FR-132`） —— 30 分の押し出しも 1 稼働日として数える'
 
 describe('the clauses and the row these cases are built from still read as quoted', () => {
@@ -34,34 +34,34 @@ describe('the clauses and the row these cases are built from still read as quote
   })
 })
 
-// WHY: May 2027 has Monday the 3rd and Monday the 10th; the bundled calendar works Monday to Friday, 08:00-12:00 and 13:00-17:00.
+// Why: May 2027 has Monday the 3rd and Monday the 10th; the bundled calendar works Monday to Friday, 08:00-12:00 and 13:00-17:00.
 const may = (date: number, hhmm: string): string => `2027-05-${String(date).padStart(2, '0')}T${hhmm}:00`
 const UID = 300
+const ROW_ID = '24580000-0000-4000-8000-000000000000'
 
 function documentOf(statusDate: string, task: Record<string, unknown>): Document {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.statusDate = statusDate
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = [task]
-  raw.schedule.taskGroupMembers = [{ taskUid: UID, taskGroupId: 'r0' }]
+  const raw = taskGroupDocument([{ id: ROW_ID, parentId: null }])
+  raw.scheduleData.project.statusDate = statusDate
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = [{ ...task, grs: { ...(task['grs'] as Record<string, unknown>), taskGroupId: ROW_ID } }]
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`premise: the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
 
-// WHY: planned Mon 08:00 to Fri 17:00 (2400 min), worked to Thu 17:00 (1920), so 480 remain and BD-1 ends 480
+// Why: planned Mon 08:00 to Fri 17:00 (2400 min), worked to Thu 17:00 (1920), so 480 remain and BD-1 ends 480
 // working minutes after the status date: the push-out is the working minutes from Friday 08:00 to the status date.
 const startedOpen = (statusDate: string): Document =>
   documentOf(statusDate, taskOf(UID, { start: may(3, '08:00'), finish: may(7, '17:00'), actualStart: may(3, '08:00'), stop: may(6, '17:00'), percentComplete: 80 }))
 
-// WHY: finished at actualFinish; the push-out is the working minutes from the planned finish to it.
+// Why: finished at actualFinish; the push-out is the working minutes from the planned finish to it.
 const finishedAt = (actualFinish: string): Document =>
   documentOf(may(10, '17:00'), taskOf(UID, { start: may(3, '08:00'), finish: may(7, '17:00'), actualStart: may(3, '08:00'), actualFinish, percentComplete: 100 }))
 
 const diagnose = (document: Document, threshold?: number): DelayDiagnosticsReport =>
   threshold === undefined
-    ? diagnoseDelay(document, workingCalendarOf(document.schedule))
-    : diagnoseDelay(document, workingCalendarOf(document.schedule), threshold)
+    ? diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+    : diagnoseDelay(document, workingCalendarOf(document.scheduleData), threshold)
 
 const pushOutOf = (report: DelayDiagnosticsReport): number | undefined =>
   [...report.bottlenecks, ...report.settledPushOuts].find((one) => one.uid === UID)?.pushOutMinutes

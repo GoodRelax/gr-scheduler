@@ -1,6 +1,6 @@
 // CR-763 spec-only cases: the jump landing ring of T-332 SJ-10 (1), its ZO-8 layer, its monochrome double line and RW-13.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -35,34 +35,34 @@ const numberIn = (cell: string): number => {
 
 const flat = (text: string): string => text.replace(/<br\s*\/?>/g, '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '')
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const SETTINGS_MD = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
-const PUBLISHED = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const SETTINGS_MD = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-settings.md'), 'utf8'))
+const PUBLISHED = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-published-entries.md'), 'utf8'))
 
 const SJ_10_RING =
-  '① 囲み —— 予定の形（タスクは描いた予定の図形で実績を含めず、コメントボックスは箱）の外接矩形から、線の内側の縁まで `_assets/tbl-settings.md` の `S-555` だけ空けて、表 T-236 の `S-587` の色で描く、太さ `S-556`、角の丸み `S-588` の実線の矩形。'
-const SJ_10_TOUCHES = '⭐ 既定の `S-555`（0）では囲みの線は形に接し'
-const SJ_10_ABOVE_RING = '選択の枠と掴み点は囲みより手前の層（`FR-110` の 表 T-020 の `ZO-10`）に描くので、囲みに隠れない。'
+  '`GRS` は、囲みを、予定の形（タスクは描いた予定の図形で実績を含めず、コメントボックスは箱）の外接矩形から線の内側の縁まで `_assets/tbl-settings.md` の `S-555` だけ空けて、表 T-236 の `S-587` の色、太さ `S-556`、角の丸み `S-588` の実線の矩形で描くこと。'
+const SJ_10_TOUCHES = '既定の `S-555`（0）では囲みの線は形に接し'
+const SJ_10_ABOVE_RING = '`GRS` は、選択の枠（表 T-023c の `SL-8`）とスロープハンドル（`FR-075`）を、囲みより手前の層（`FR-110` の 表 T-020 の `ZO-10`）に描くこと'
 const SJ_10_NO_MARKER =
-  '⛔ 進捗マーカー（表 T-273 の「マーカーの位置」）・担当と進捗の札・名称ラベルを囲んではならない（MUST NOT）'
-const SJ_10_NO_HUE = '⭐ 色をテーマの色相に追随させないのは、追随すると実績バー（`S-157`）と同じ色相・ほぼ同じ明度になり、囲みが実績に溶けるからである'
+  '`GRS` は、進捗ステータスマーク（表 T-273 の「マーカーの位置」）・担当と進捗のラベル・名称ラベルを囲みで囲まないこと。'
+const SJ_10_NO_HUE = '`GRS` は、囲みの色をテーマの色相に追随させないこと。'
 const SJ_10_MONO =
-  '⭐ モノクロ（`FR-041`）では、色は表 T-236 のほかの行と同じく灰にし、線を太さ `S-556` の中で 2 本に分ける（3 等分の外と内を描き、中を空ける —— 既定の 3px なら 1px の線 ＋ 1px の隙間 ＋ 1px の線）'
+  'モノクロ（`FR-041`）の間、`GRS` は、囲みの線を太さ `S-556` の中で 2 本に分けること（3 等分の外と内を描き、中を空ける —— 既定の 3px なら 1px の線 ＋ 1px の隙間 ＋ 1px の線）。'
 const SJ_10_RIPPLE =
-  '② 波紋 —— 印を付けた時から、囲みと同じ色・太さ・角の丸みの矩形を、`S-558` の長さのあいだに囲みの所から各辺 `S-559` だけ外へ広げながら、不透明から透明へ消す。'
-const SJ_10_Z = '日程表の前後（`FR-110` の 表 T-020）では `ZO-8` に在る —— 進捗マーカーと札より奥である。'
+  '`GRS` は、印を付けた時から、囲みと同じ色・太さ・角の丸みの矩形を、`S-558` の長さのあいだに囲みの所から各辺 `S-559` だけ外へ広げながら、不透明から透明へ消すこと。'
+const SJ_10_Z = '`GRS` は、囲みと波紋を、`Task Group Lanes` の前後（`FR-110` の 表 T-020）の `ZO-8` に描くこと（進捗ステータスマークとラベルより奥）。'
 const ZO_8_RING = '飛んだ先の印の囲み（`FR-151` の 表 T-332 の `SJ-10`、関係するタスクの囲み `RW-13` も）'
-const ZO_8_WHY = '⭐ 飛んだ先の囲みを進捗マーカー（`ZO-3`）と札（`ZO-5`）より奥に置くのは、形のすぐ外に立つマーカーと札を囲みの線が横切らないためである'
-const ZO_10_FRAME = '選択の枠・フェードの掴み点（選んでいるタスクにだけ出す。'
+const ZO_8_WHY = '飛んだ先の囲みを進捗ステータスマーク（`ZO-3`）とラベル（`ZO-5`）より奥に置くのは、形のすぐ外に立つマーカーとラベルを囲みの線が横切らないためである'
+const ZO_10_FRAME = '選択の枠・スロープハンドル（選んでいるタスクにだけ出す。'
 const S_555_INNER = '⭐ 線の中心ではなく内側の縁までを測る —— 線は形の外 `S-555` 〜 `S-555` ＋ `S-556` に在る'
 const S_586_MIDDLE = '飛んだ先の囲みの角の丸み —— 線の中心で測る半径。'
 const S_586_EDGES = '線の外の縁の半径は `S-588` ＋ `S-556` の半分、内の縁は `S-588` − `S-556` の半分（0 を下回れば直角）'
 const S_585_WHAT = '飛んだ先の囲みと波紋の色。'
 const S_585_NO_THEME = '⛔ テーマ色に追随させない'
 const RW_13_RING =
-  '`SJ-10` の ① の囲みと同じ形の印を `_assets/tbl-settings.md` の 表 T-236 の `S-573` の色で描く —— 波紋は出さない。'
-const RW_13_UNDRAWN = '描かれていないタスク（スケジュールフィルタの 表 T-353 の `TV-3` を含む）の印は描かない'
-const FR_041_EVERY_ROW = '同書の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）'
+  '`SJ-10` の ① の囲みと同じ形の印を `_assets/tbl-settings.md` の 表 T-236 の `S-573` の色で描くこと。'
+const RW_13_UNDRAWN = '`GRS` は、描かれていないタスク（日程抽出の 表 T-353 の `TV-3` を含む）の印を描かないこと。'
+const FR_041_EVERY_ROW = '`_assets/tbl-settings.md` の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）'
 const T_294_KEEP_LIGHTNESS = 'モノクロは、その値を HSL の明度を保ったまま彩度 0 にして測った'
 const PI_19_RING = '飛んだ先の印の囲みの箱と線の太さと角の丸み（表 T-332 の `SJ-10`、`S-555` ・ `S-556` ・ `S-588`）。'
 
@@ -151,10 +151,10 @@ function rgbOf(text: string): Rgb {
 const sameRgb = (left: Rgb, right: Rgb): boolean => left.every((value, at) => Math.abs(value - (right[at] ?? Number.NaN)) <= CHANNEL_TOLERANCE)
 const isGray = (rgb: Rgb): boolean => Math.abs(rgb[0] - rgb[1]) <= CHANNEL_TOLERANCE && Math.abs(rgb[1] - rgb[2]) <= CHANNEL_TOLERANCE
 const lightnessOf = (rgb: Rgb): number => ((Math.max(...rgb) + Math.min(...rgb)) / 2 / CHANNEL_MAX) * PERCENT
-// see T-294
+// Spec: T-294
 const grayOf = (rgb: Rgb): Rgb => rgbOfHsl(0, 0, lightnessOf(rgb))
 
-// see S-587, S-573, S-151
+// Spec: S-587, S-573, S-151
 const t236 = (id: string, theme: Theme): string => bare(cellOf('T-236', id, theme === 'light' ? LIGHT : DARK))
 const S_585 = (theme: Theme): Rgb => rgbOf(t236('S-587', theme))
 const S_573 = (theme: Theme): Rgb => rgbOf(t236('S-573', theme))
@@ -163,48 +163,42 @@ const S_151 = (theme: Theme, hue: number): Rgb => rgbOf(t236('S-151', theme).rep
 type Loose = Record<string, any>
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
+
+const GROUP_IDS = Array.from({ length: 8 }, (_, at) => `g${String(at)}`)
+const TARGET = 4
 
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const iso = (day: number): string => new Date(Date.UTC(2026, 1, 2) + day * 86400000).toISOString().slice(0, 10)
 const HOME = iso(-7)
 const HALF_PIXEL = 0.5
 
+const at0 = (day: string): string => `${day}T00:00:00`
+
+const UNCHOSEN_STYLE: Loose = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+}
+
 const taskOf = (uid: number, start: number, days: number, extra: Loose = {}): Loose => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: null,
   name: `t${uid}`,
-  start: iso(start),
-  finish: iso(start + days),
-  milestone: null,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  stop: null,
-  actualFinish: null,
-  resume: null,
-  resumeValid: null,
-  percentComplete: null,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
+  start: at0(iso(start)),
+  finish: at0(iso(start + days)),
   ...extra,
+  grs: { style: UNCHOSEN_STYLE, taskGroupId: GROUP_IDS[uid - 1] },
 })
 
-const GROUP_IDS = Array.from({ length: 8 }, (_, at) => `g${String(at)}`)
-const TARGET = 4
 const RELATED = [3, 5] as const
 
-// WHY: task 4 is finished (actual = plan), so it carries the PM-2 done marker; its name is long, so the name and the
+// Why: task 4 is finished (actual = plan), so it carries the PM-2 done marker; its name is long, so the name and the
 // marker do not fit inside a two-day bar and stand right of it (T-273 LP-2); an assignee with a percent hangs left (OC-2).
 const FINISHED: Loose = {
   name: 'A finished task whose name is far too long to fit inside its bar',
-  actualStart: iso(30),
-  actualFinish: iso(32),
+  actualStart: at0(iso(30)),
+  actualFinish: at0(iso(32)),
   percentComplete: 100,
 }
 
@@ -214,36 +208,20 @@ interface SceneSpec {
   readonly commentBoxes?: readonly Loose[]
 }
 
-const scheduleOf = (spec: SceneSpec): Loose => ({
-  project: {
-    ...structuredClone(TEMPLATE['schedule'].project),
-    calendarUid: null,
-    statusDate: null,
-    title: null,
-    themeHue: spec.hue ?? 214,
-  },
-  calendars: [],
-  resources: [{ ...(TEMPLATE['schedule'].resources[0] as Loose), uid: 1001, name: 'Analyst A' }],
-  assignments: [{ ...(TEMPLATE['schedule'].assignments[0] as Loose), uid: 2001, taskUid: TARGET, resourceUid: 1001 }],
-  highlightBoxes: [],
-  commentBoxes: spec.commentBoxes ?? [],
-  tasks: GROUP_IDS.map((_, at) => (at + 1 === TARGET ? taskOf(TARGET, 30, 2, FINISHED) : taskOf(at + 1, 20 + at * 3, 5))),
-  taskGroups: GROUP_IDS.map((id, order) => ({
-    id,
-    parentId: null,
-    order,
-    minHeightPx: null,
-    name: id,
-    derivedFromTaskUid: null,
-    treeState: 'auto',
-    editPermission: null,
-    color: null,
-  })),
-  taskGroupMembers: GROUP_IDS.map((taskGroupId, at) => ({ taskGroupId, taskUid: at + 1 })),
-  taskVisuals: GROUP_IDS.map((_, at) => ({ taskUid: at + 1, shapeKind: 'rectangle' })),
-  taskOrigins: [],
-  baselineTasks: [],
-})
+const HUE_NAME_OF: Readonly<Record<number, string>> = { 214: 'blue', 6: 'red', 140: 'green', 330: 'redPurple' }
+
+const scheduleOf = (spec: SceneSpec): Loose => {
+  const { calendarUid: _calendar, statusDate: _status, title: _title, ...project } = structuredClone(TEMPLATE['scheduleData'].project) as Loose
+  return {
+    scheduleDataTimeZone: structuredClone(TEMPLATE['scheduleData'].scheduleDataTimeZone),
+    project,
+    resources: [{ ...(TEMPLATE['scheduleData'].resources[0] as Loose), uid: 1001, name: 'Analyst A' }],
+    assignments: [{ ...(TEMPLATE['scheduleData'].assignments[0] as Loose), uid: 2001, taskUid: TARGET, resourceUid: 1001 }],
+    ...(spec.commentBoxes === undefined || spec.commentBoxes.length === 0 ? {} : { commentBoxes: spec.commentBoxes }),
+    tasks: GROUP_IDS.map((_, at) => (at + 1 === TARGET ? taskOf(TARGET, 30, 2, FINISHED) : taskOf(at + 1, 20 + at * 3, 5))),
+    taskGroups: GROUP_IDS.map((id, order) => ({ id, name: id, siblingIndex: order, style: { color: { type: 'theme' } } })),
+  }
+}
 
 interface Rect {
   readonly x: number
@@ -262,18 +240,39 @@ interface Scene {
 }
 
 const BASE_SETTINGS: Loose = {
-  scrollDate: HOME,
-  zoomX: 1,
-  isProgressMarkerVisible: true,
-  isAssigneeVisible: true,
-  isPercentCompleteVisible: true,
-  isActualVisible: true,
-  isPlanVisible: true,
+  scrollPosition: { type: 'fixed', leftEdgeDay: HOME, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: 'g0', topEdgeTaskGroupOffsetPercent: 0 },
+  dayWidthPx: 3.75,
+  scheduleCanvasElements: {
+    isProgressStatusMarkVisible: true,
+    isAssigneeLabelVisible: true,
+    isPercentCompleteLabelVisible: true,
+    isActualBarVisible: true,
+    isPlanBarVisible: true,
+  },
 }
 
+const nestedOf = (dotted: Readonly<Record<string, unknown>>): Loose => {
+  const out: Loose = {}
+  for (const [key, value] of Object.entries(dotted)) {
+    const steps = key.split('.')
+    let at = out
+    for (const step of steps.slice(0, -1)) at = (at[step] ??= {}) as Loose
+    at[steps[steps.length - 1] as string] = value
+  }
+  return out
+}
+
+const isPlain = (value: unknown): value is Loose => value !== null && typeof value === 'object' && !Array.isArray(value)
+const merged = (...parts: readonly Loose[]): Loose =>
+  parts.reduce<Loose>((out, part) => {
+    const next: Loose = { ...out }
+    for (const [key, value] of Object.entries(part)) next[key] = isPlain(value) && isPlain(out[key]) ? merged(out[key], value) : value
+    return next
+  }, {})
+
 const sceneOf = (spec: SceneSpec = {}, selection: Selection = emptySelection()): Scene => {
-  const settings = { ...SETTINGS_DEFAULTS, ...BASE_SETTINGS, ...spec.settings }
-  const regions = regionsFromScreen(ENVIRONMENT as never, settings as never)
+  const settings = merged(nestedOf(SETTINGS_DEFAULTS), BASE_SETTINGS, { themeHue: HUE_NAME_OF[spec.hue ?? 214] }, spec.settings ?? {})
+  const regions = regionsFromScreen(ENVIRONMENT as never, settings as never, 0)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule as never, settings as never, regions)
   const geometry = geometryFromLayout(schedule as never, settings as never, layout, regions, selection, null)
@@ -301,7 +300,7 @@ const svgOf = (scene: Scene, landing: Loose, theme: Theme = 'light', picture: 's
     scene.regions as never,
     scene.selection,
     picture,
-    { themePreference: theme, guideCursorMode: 'none', landingMarkDisplayState: landing } as never,
+    { themePreference: theme, guideCursorMode: 'none', currentLandingMarkDisplayState: landing } as never,
   )
 
 interface Element {
@@ -334,7 +333,7 @@ const elementsOf = (svg: string): readonly Element[] => {
 }
 
 const RING = 'Jump Landing Ring'
-const RELATED_RING = 'Jump Landing Related Ring'
+const RELATED_RING = 'Jump Related Ring'
 const byRole = (svg: string, role: string): readonly Element[] => elementsOf(svg).filter((one) => attrOf(one.attrs, 'data-role') === role)
 
 interface Drawn {
@@ -361,15 +360,15 @@ const drawnOf = (one: Element): Drawn => ({
   fill: (attrOf(one.attrs, 'fill') ?? '').toLowerCase(),
 })
 
-// see SJ-10
-// WHY: the ring counts from the plan shape's bounding box with the actual left out -- the laid-out plan figure.
+// Spec: SJ-10
+// Why: the ring counts from the plan shape's bounding box with the actual left out -- the laid-out plan figure.
 const planBoxOf = (scene: Scene, uid: number): Rect => {
   const placed = (scene.layout['placements'] as Loose[]).find((one) => one['taskUid'] === uid)
   if (placed === undefined) throw new Error(`the layout drew no task ${String(uid)}`)
   return { x: placed['x'], y: placed['y'], width: placed['width'], height: placed['planHeight'] }
 }
 
-// WHY: a stroked SVG rect names its line's middle, so the middle stands `offset` outside the box on every side.
+// Why: a stroked SVG rect names its line's middle, so the middle stands `offset` outside the box on every side.
 const grown = (box: Rect, offset: number): Rect => ({
   x: box.x - offset,
   y: box.y - offset,
@@ -386,18 +385,16 @@ const expectRect = (drawn: Drawn, wanted: Rect, what: string): void => {
 
 const isFrame = (drawn: Drawn): boolean => drawn.fill === 'none' || drawn.fill === 'transparent'
 
-const commentBoxOf = (id: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
+const commentBoxOf = (id: string, taskGroupId: string, anchorDay: string): Loose => ({
   id,
-  leaderShapeKind: null,
   text: id,
-  anchorDate,
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: { type: 'freePoint', dateTime: at0(anchorDay), taskGroupId, taskGroupTopOffsetPercent: 50 },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
 const WITH_BOX: SceneSpec = { commentBoxes: [commentBoxOf('box-dated', 'g6', iso(40))] }
@@ -409,10 +406,10 @@ const boxBodyOf = (scene: Scene, id: string): Rect => {
 }
 
 const THEMES = ['light', 'dark'] as const
-const HUES = [214, 0, 120, 335] as const
+const HUES = [214, 6, 140, 330] as const
 const MONO: SceneSpec = { settings: { isThemeMonochrome: true } }
 
-// WHY: monochrome splits the S-556 band in thirds; a third's middle stands 1/6 and 5/6 of the band out from its inner edge.
+// Why: monochrome splits the S-556 band in thirds; a third's middle stands 1/6 and 5/6 of the band out from its inner edge.
 const OUTER_THIRD = (5 / 6) * S_556
 const INNER_THIRD = (1 / 6) * S_556
 const OUTER_THIRD_RADIUS = S_586 + S_556 / 3
@@ -564,7 +561,7 @@ describe(`T-332 SJ-10 -- ${SJ_10_NO_MARKER}`, () => {
 
 describe(`T-332 SJ-10 -- ${SJ_10_MONO}`, () => {
   for (const theme of THEMES) {
-    it.each([[214], [120]])(`${theme}, theme hue %i: two grey lines in the outer and inner thirds of the S-556 band`, (hue) => {
+    it.each([[214], [140]])(`${theme}, theme hue %i: two grey lines in the outer and inner thirds of the S-556 band`, (hue) => {
       const scene = sceneOf({ ...MONO, hue })
       const plan = planBoxOf(scene, TARGET)
       const rings = byRole(svgOf(scene, landedOn(TASK(TARGET)), theme), RING).map(drawnOf)

@@ -1,27 +1,28 @@
 // Test-side bodies of the named functions of guardLanguage (state-machines.json), written from the specification.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 export type GuardFunction = (...args: readonly unknown[]) => unknown
 
 const ROSTER = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'notice-reasons.json'), 'utf8')) as {
+  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'notice-reasons.json'), 'utf8')) as {
     readonly reasons: readonly { readonly id: string; readonly display: string; readonly wordsOf?: string }[]
   }
 ).reasons
 
-// see FR-076, NT-2, T-233
+// Spec: FR-076, NT-2, T-233
 export function noticeDisplay(reason: unknown): string | null {
   return ROSTER.find((row) => row.id === reason)?.display ?? null
 }
 
-// see NT-3, T-233
-export function wordsRow(reason: unknown): unknown {
+// Spec: NT-3, T-233
+// Why: the row whose words a reason borrows, or the reason itself.
+function wordsRow(reason: unknown): unknown {
   return ROSTER.find((row) => row.id === reason)?.wordsOf ?? reason
 }
 
-// see NT-8, NT-2
+// Spec: NT-8, NT-2
 export function reasonsOf(standing: unknown): readonly unknown[] {
   if (standing === null) return []
   if (!Array.isArray(standing)) throw new Error(`reasonsOf: ${JSON.stringify(standing)} is not a list of notices`)
@@ -32,9 +33,17 @@ export function reasonsOf(standing: unknown): readonly unknown[] {
   })
 }
 
-// see NT-3
-export function wordsRowsOf(standing: unknown): readonly unknown[] {
-  return reasonsOf(standing).map(wordsRow)
+// Spec: NT-3, FR-076, AG-12
+// Why: the pair of the words row and the caller name, which only RS-106 and RS-107 carry.
+export function standingKey(reason: unknown, callerName: unknown): string {
+  return JSON.stringify([wordsRow(reason), callerName ?? null])
+}
+
+// Spec: NT-3, AG-12
+// Why: one standingKey per standing card; null reads as empty.
+export function standingKeysOf(standing: unknown): readonly string[] {
+  if (standing === null) return []
+  return reasonsOf(standing).map((reason, at) => standingKey(reason, ((standing as readonly Record<string, unknown>[])[at] ?? {})['callerName']))
 }
 
 const MINUTES_PER_DAY = 1440
@@ -49,8 +58,8 @@ function minutesOf(text: unknown, isEnd: boolean): number | null {
   return isEnd && minutes === 0 ? MINUTES_PER_DAY : minutes
 }
 
-// see WC-10, WC-8, IV-24, IV-17
-// WHY: the time ranges and the weekdays of WC-10 are read here; an exception-day draft is refused
+// Spec: WC-10, WC-8, IV-24, IV-17
+// Why: the time ranges and the weekdays of WC-10 are read here; an exception-day draft is refused
 // loudly rather than half-read, so a scene must keep its exceptions empty.
 export function calendarDraftRefusals(draft: unknown): readonly string[] {
   if (draft === null) return []
@@ -78,9 +87,21 @@ export function calendarDraftRefusals(draft: unknown): readonly string[] {
   return refusals
 }
 
+// Spec: AG-12
+// Why: design-mcp-relay.md section 5 waits 1 s, 2 s, 4 s and 8 s before the retries, at most 4 of them;
+// triesMade counts the retries already started, so the list is read at that index and runs out after 4.
+const RELAY_RETRY_DELAYS_MS: readonly number[] = [1000, 2000, 4000, 8000]
+
+export function relayRetryDelayAfter(triesMade: unknown): number | null {
+  if (typeof triesMade !== 'number' || !Number.isInteger(triesMade) || triesMade < 0) {
+    throw new Error(`relayRetryDelayAfter: ${JSON.stringify(triesMade)} is not a count of tries`)
+  }
+  return RELAY_RETRY_DELAYS_MS[triesMade] ?? null
+}
+
 export type TreeRow = { readonly id: string; readonly parentId: string | null }
 
-// see HR-3, HR-1a, SJ-2, HR-7, TD-6, S-418
+// Spec: HR-3, HR-1a, SJ-2, HR-7, TD-6
 export function treeFunctions(
   rows: readonly TreeRow[],
   settings: Readonly<Record<string, unknown>>,
@@ -106,8 +127,9 @@ export function treeFunctions(
 
 export const GUARD_FUNCTIONS: Readonly<Record<string, GuardFunction>> = {
   noticeDisplay,
-  wordsRow,
   reasonsOf,
-  wordsRowsOf,
+  standingKey,
+  standingKeysOf,
   calendarDraftRefusals,
+  relayRetryDelayAfter,
 }

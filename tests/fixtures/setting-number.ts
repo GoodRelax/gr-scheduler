@@ -1,13 +1,13 @@
 // The number a row of table T-206 states, from the manuscript, and the rows a generated constant was printed with.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 export const SETTINGS_SOURCE = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'settings.json'), 'utf8'),
 ) as Record<string, unknown>
 
-// see T-206
+// Spec: T-206
 export function settingRow(id: string): Record<string, any> {
   let found: Record<string, any> | undefined
   const walk = (node: unknown): void => {
@@ -28,7 +28,7 @@ export function settingRow(id: string): Record<string, any> {
   return found
 }
 
-// see T-206
+// Spec: T-206
 export function settingNumber(id: string): number {
   const row = settingRow(id)
   const value = Number(row['default']?.['num'] ?? row['value']?.['num'])
@@ -39,12 +39,12 @@ export function settingNumber(id: string): number {
 const GENERATED_REGION = /\/\/ <generated -- do not edit by hand>([\s\S]*?)\/\/ <\/generated>/g
 const ROW_VALUE = /^\s*'(S-\d+[a-z]?)': (\[[^\]]*\]|-?[\d.]+),?$/
 
-// WHY: JDG-139 stage 2 -- a test checking the generator reads the printed text, so no constant stays exported for tests.
+// Why: JDG-139 stage 2 -- a test checking the generator reads the printed text, so no constant stays exported for tests.
 export function generatedConstantOf(
   file: string,
   name: string,
 ): Record<string, number | readonly number[]> {
-  const text = readFileSync(join(process.cwd(), ...file.split('/')), 'utf8').replace(/\r\n/g, '\n')
+  const text = readRepoFile(join(process.cwd(), ...file.split('/')), 'utf8').replace(/\r\n/g, '\n')
   for (const [, region] of text.matchAll(GENERATED_REGION)) {
     const lines = (region ?? '').split('\n')
     const head = lines.findIndex((line) => new RegExp(`^(export )?const ${name}: \\{$`).test(line))

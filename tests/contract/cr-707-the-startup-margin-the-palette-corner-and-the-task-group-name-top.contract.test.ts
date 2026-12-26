@@ -1,6 +1,6 @@
 // CR-707: the startup margin (OP-10, S-534), the palette's default corner (S-535) and the task group name's top (FR-085).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -18,17 +18,17 @@ import { settingNumber } from '../fixtures/setting-number'
 import { specTable } from './spec-table'
 
 const OP_10_MARGIN =
-  'その最初の日の左端は、`Task Group Area` の左端から `_assets/tbl-settings.md` の 表 T-206 の `S-534` だけ右に置くこと（MUST）'
+  '`GRS` は、その最初の日の左端を、`Task Group Lanes` の左端から `_assets/tbl-settings.md` の 表 T-206 の `S-534` だけ右に置くこと'
 const OP_10_WRITTEN =
-  '書く文書の `scrollDate`（`S-77`）と `S-177` に `Task Group Area` の左端が指す日とその日の中の位置を、`scrollTaskGroupId`（`S-78`）に描いているタスクグループの木の先頭のタスクグループを、`S-176` に `0` を書くこと（MUST）'
-const FR_053_CORNER = '既定の角は `_assets/tbl-settings.md` の 表 T-206 の `S-535` に従うこと（MUST）'
-const FR_085_TOP = 'タスクグループ名は、タスクグループパネルのそのタスクグループの箱の上端に寄せて置くこと（MUST）'
+  '`GRS` は、書く文書の表示位置の `type` に `\'fixed\'` を、`leftEdgeDay`（`S-77`）と `leftEdgeDayOffsetPercent`（`S-177`）に `Task Group Lanes` の左端が指す日とその日の中の位置を、`topEdgeTaskGroupId`（`S-78`）に描いているタスクグループの木の先頭のタスクグループを、`topEdgeTaskGroupOffsetPercent`（`S-176`）に `0` を書くこと'
+const FR_053_CORNER = '`GRS` は、既定の角を、`_assets/tbl-settings.md` の 表 T-206 の `S-535` に従わせること。'
+const FR_085_TOP = '`GRS` は、タスクグループ名を、タスクグループパネルのタスクグループの箱の上端に寄せて置くこと（タスクグループが名前の 1 行より高いときも同じ）。'
 
-const REQUIREMENTS = readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
+const REQUIREMENTS = readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8')
 
 const STARTUP_MARGIN_PX = settingNumber('S-134') / 2 + settingNumber('S-268') / 2
 
-const TEMPLATE_TEXT = readFileSync(
+const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
@@ -40,9 +40,9 @@ function template(): Document {
 }
 
 function firstDayCovered(document: Document): string {
-  const days = document.schedule.tasks
+  const days = (document.scheduleData.tasks ?? [])
     .flatMap((one) => [one.start, one.actualStart])
-    .filter((one): one is string => one !== null)
+    .filter((one): one is string => one !== undefined)
     .sort()
   const first = days[0]
   if (first === undefined) throw new Error('the startup template holds no dated Task')
@@ -72,7 +72,7 @@ interface Bench {
   view(): ScreenView
 }
 
-function bench(document: Document, fromTemplate: boolean): Bench {
+function bench(document: Document, isFromTemplate: boolean): Bench {
   const waiting: ((time: number) => void)[] = []
   GLOBAL['requestAnimationFrame'] = (callback: (time: number) => void): number => waiting.push(callback)
   const drain = (): void => {
@@ -91,14 +91,14 @@ function bench(document: Document, fromTemplate: boolean): Bench {
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop(
-    { showSvg: () => undefined } as never,
+    { showBeneathPicture: () => undefined } as never,
     document,
     SCREEN,
     { surface, language: 'ja' },
     undefined,
     undefined,
     undefined,
-    fromTemplate,
+    isFromTemplate,
   )
   drain()
   return {
@@ -111,6 +111,14 @@ function bench(document: Document, fromTemplate: boolean): Bench {
       return last
     },
   }
+}
+
+type FixedPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { type: 'fixed' }>
+
+function placeOf(settings: DocumentSettings): FixedPlace {
+  const place = settings.scrollPosition
+  if (place?.type !== 'fixed') throw new Error(`the settings hold no fixed place: ${JSON.stringify(place)}`)
+  return place
 }
 
 function drawnNow(loop: FrameLoop) {
@@ -134,7 +142,7 @@ describe('CR-707 -- the clauses this file holds are the manuscript\'s', () => {
 })
 
 describe(`表 T-024a OP-10 -- ${OP_10_MARGIN}`, () => {
-  it('a boot from the startup template draws the first day covered S-534 right of the Task Group Area\'s left edge', () => {
+  it('a boot from the startup template draws the first day covered S-534 right of the Task Group Lanes\'s left edge', () => {
     const document = template()
     const { loop } = bench(document, true)
     const now = drawnNow(loop)
@@ -145,26 +153,28 @@ describe(`表 T-024a OP-10 -- ${OP_10_MARGIN}`, () => {
 
   it('the same document opened as a file (no BT-4) is not given the margin by this clause', () => {
     const document = template()
-    const fromTemplate = drawnNow(bench(document, true).loop)
+    const isFromTemplate = drawnNow(bench(document, true).loop)
     const opened = drawnNow(bench(document, false).loop)
-    expect(opened.layout.pxPerDay === fromTemplate.layout.pxPerDay && opened.layout.originX === fromTemplate.layout.originX).toBe(false)
+    expect(opened.layout.pxPerDay === isFromTemplate.layout.pxPerDay && opened.layout.originX === isFromTemplate.layout.originX).toBe(false)
   })
 })
 
 describe(`表 T-024a OP-10 -- ${OP_10_WRITTEN}`, () => {
-  it('the written copy reopens on the same picture: its place names the day and fraction at the Task Group Area\'s left edge', () => {
+  // Spec: IMPS-954, IMPS-955
+  it('the written copy reopens on the same picture: its place names the day and fraction at the Task Group Lanes\'s left edge', () => {
     const document = template()
     const regions = drawnNow(bench(document, true).loop).regions
     const shell = heldViewPlaceOf({ readEnvironment: () => SCREEN }, true)
-    const drawn = shell.viewSettingsOnce(document, document.documentSettings, regions).settings
-    const written = shell.documentToWrite(document).documentSettings as DocumentSettings
+    const drawn = placeOf(shell.viewSettingsOnce(document, document.documentSettings ?? {}, regions).settings)
+    const writtenSettings = shell.documentToWrite(document).documentSettings as DocumentSettings
+    const written = placeOf(writtenSettings)
 
-    expect(written.scrollDate).toBe(drawn.scrollDate)
-    expect(written.scrollDateFraction).toBe(drawn.scrollDateFraction)
-    expect(written.scrollTaskGroupFraction).toBe(0)
-    expect(written.scrollTaskGroupId).toBe(drawn.scrollTaskGroupId)
+    expect(written.leftEdgeDay).toBe(drawn.leftEdgeDay)
+    expect(written.leftEdgeDayOffsetPercent).toBe(drawn.leftEdgeDayOffsetPercent)
+    expect(written.topEdgeTaskGroupOffsetPercent).toBe(0)
+    expect(written.topEdgeTaskGroupId).toBe(drawn.topEdgeTaskGroupId)
 
-    const axis = timeAxisOf(written, regions)
+    const axis = timeAxisOf(writtenSettings, regions)
     const atMargin = dateAtX(axis, regions.taskGroupArea.x + STARTUP_MARGIN_PX)
     expect(atMargin).toEqual(dayOf(firstDayCovered(document)))
     expect(dateAtX(axis, regions.taskGroupArea.x)).not.toEqual(dayOf(firstDayCovered(document)))
@@ -172,12 +182,13 @@ describe(`表 T-024a OP-10 -- ${OP_10_WRITTEN}`, () => {
 
   it('the open document keeps its null place', () => {
     const document = template()
-    expect(document.documentSettings.scrollDate).toBeNull()
+    expect(document.documentSettings?.scrollPosition).toBeUndefined()
   })
 })
 
 describe(`FR-053 -- ${FR_053_CORNER}`, () => {
-  it('an undragged palette stands with its band\'s right end on the Task Group Area\'s right edge and its top on the Task Group Area\'s top', () => {
+  // Spec: IMPS-1818, IMPS-1819
+  it('an undragged palette stands with its band\'s right end on the Task Group Lanes\'s right edge and its top on the Task Group Lanes\'s top', () => {
     const { loop, view } = bench(template(), true)
     const area = drawnNow(loop).regions.taskGroupArea
     const palette = view().commandPalette
@@ -197,6 +208,7 @@ describe(`FR-053 -- ${FR_053_CORNER}`, () => {
 })
 
 describe(`FR-085 -- ${FR_085_TOP}`, () => {
+  // Spec: IMPS-1971
   it('every drawn task group heading starts its line at the top of its box and sets nothing down', () => {
     const { built } = bench(template(), true)
     const rows = selfAndDescendants(built.root()).filter(

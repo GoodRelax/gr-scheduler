@@ -1,6 +1,6 @@
 // CR-710 wave 1 (spec-only): FR-011 and FR-012 count working minutes between instants; DV-8 counts them without the edge rule.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -37,21 +37,21 @@ import {
   type CalendarParts,
 } from './cr-710-w1-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FR-011
+// Spec: FR-011
 const FR_011_CLAUSES = [
-  '実績の長さは、`actualStart` から実績の終わり（完了なら `actualFinish`、それ以外は `stop`）の瞬間までの、文書の暦（`FR-054`）の稼働時間の合計（分）とすること（MUST）。',
-  '間にある非稼働日を数えてはならない（MUST NOT）',
+  '`GRS` は、実績の長さを、`actualStart` から実績の終わり（完了したタスクでは `actualFinish`、完了していないタスクでは `stop`）の瞬間までの、文書の暦（`FR-054`）の稼働時間の合計（分）にすること（非稼働日にある端の数え方は `IMPS-413` が持つ）。',
+  '`GRS` は、間にある非稼働日を、実績の長さに数えないこと。',
   '例: 月〜金が稼働日で時間帯が 08:00〜12:00・13:00〜17:00 の暦で、金 08:00 〜 土 17:00 は 960 分（2d）、土 08:00 〜 土 17:00 は 480 分（1d）、同じ日の 10:00 〜 12:00 は 120 分（2h）、同じ日の 08:00 〜 17:00 は 480 分（1d）である。',
-  '終わりが `actualStart` より前のときの長さは、終わりから `actualStart` までの稼働時間の合計に負の符号を付けたものとする。',
-  '`actualStart` から `ActualDuration` の分だけ稼働時間を進めた瞬間を `stop` に置くこと（MUST） —— 0 なら `actualStart`、負なら `actualStart` から同じ分だけ戻った瞬間である',
+  '`GRS` は、終わりが `actualStart` より前のときの長さを、終わりから `actualStart` までの稼働時間の合計に負の符号を付けたものにすること。',
+  '`GRS` は、`actualStart` から `ActualDuration` の分だけ稼働時間を進めた瞬間を `stop` に置くこと —— 0 のときは `actualStart`、負のときは `actualStart` から同じ分だけ戻った瞬間である',
 ]
 
-// see FR-012
+// Spec: FR-012
 const FR_012_CLAUSES = [
-  '予定の期間は、`start` から `finish` までを、`FR-011` が実績の長さを数える規則で数えた稼働時間（分）とすること（MUST）',
-  'マイルストーンの予定の期間は 0 とする',
+  '`GRS` は、予定の期間を、`start` から `finish` までを `FR-011` が実績の長さを数える規則で数えた稼働時間（分）とすること。',
+  '`GRS` は、マイルストーンの予定の期間を 0 とすること',
 ]
 
 describe('the clauses these cases are built from still read as quoted', () => {
@@ -92,6 +92,7 @@ describe.each(STANDARD)('FR-011: actualMinutesOf over Monday to Friday, 08:00-12
     expect(actualMinutesOf(within, at(from), at(to))).toBe(minutes)
   })
 
+  // Spec: IMPS-415
   it('counts a finish earlier than the start as the negative of the count from the finish to the start', () => {
     const start = at(jan(JAN_SATURDAY, '17:00'))
     const end = at(jan(JAN_FRIDAY, '08:00'))
@@ -122,6 +123,7 @@ describe('FR-011: other spans of a day, and exception days', () => {
     expect(actualMinutesOf(within, at(jan(JAN_MONDAY, '20:00')), at(jan(JAN_TUESDAY, '00:00')))).toBe(120)
   })
 
+  // Spec: IMPS-414
   it('does not count a holiday between the ends, but counts it when it holds an end', () => {
     const within = workingCalendarOver({ working: MONDAY_TO_FRIDAY, exceptions: [exceptionOf(1, JAN_THURSDAY, JAN_THURSDAY, false)] })
     expect(actualMinutesOf(within, at(jan(JAN_WEDNESDAY, '08:00')), at(jan(JAN_NEXT_FRIDAY, '17:00')))).toBe(960)

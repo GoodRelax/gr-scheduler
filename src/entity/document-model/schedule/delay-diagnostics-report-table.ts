@@ -1,41 +1,31 @@
-// Schedule -- the rows of the Delay Diagnostics Report tables (T-347, T-374), and the report as one Markdown string (RW-6).
+// File: Schedule: the rows of the Delay Diagnosis Report tables (T-347, T-374), and the report as one Markdown string (RW-6).
 // @unit      UF-192  (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
 import { dayOf, isSameDay } from './calendar-day'
-import type {
-  AnalysisWall,
-  DelayDiagnosticsReport,
-  DelayFinding,
-  DelayMarkerRow,
-  DelayQuantities,
-} from './delay-diagnostics'
 import {
-  DELAY_FIX_KINDS,
-  type DelayFixChoice,
-  type DelayFixLink,
-  type DelayFixLogRow,
-  type DelayFixRow,
-  type DelayFixKind,
-  type DelayFixValue,
-} from './delay-fixes'
-import type { Schedule, Task } from './schedule-entities'
+  estimatedFinishesOf,
+  type AnalysisWall,
+  type DelayDiagnosticsReport,
+  type DelayFinding,
+  type DelayMarkerRow,
+  type DelayQuantities,
+} from './delay-diagnostics'
+import { DELAY_FIX_KINDS, type FixLogRow, type FixLogWriter, type FixProposalRow } from './delay-fixes'
+import type { DelayFixChoice, DelayFixKind, DelayFixLink, DelayFixValue } from './delay-fix-methods'
+import type { ScheduleData, Task } from './schedule-entities'
 import { assigneeNamesByTaskUid, compareInstants, plannedFinishOf, plannedStartInstantsOf } from './schedule-search'
 
-// see DT-1
 export type DelayReportStatus = DelayMarkerRow | 'doubtful' | 'settled'
 
-// see DT-1
 export const DELAY_REPORT_STATUSES: readonly DelayReportStatus[] = ['DG-1', 'doubtful', 'DG-2', 'DG-3', 'DG-4', 'settled']
 
-// see DT-7, DX-6
 export interface DelayReportWall {
   readonly row: AnalysisWall['row']
   readonly causeName: string
 }
 
-// see DT-7
 export type DelayReportReason =
   | { readonly kind: 'unreliable'; readonly findings: readonly DelayFinding[]; readonly walls: readonly DelayReportWall[] }
   | { readonly kind: 'bottleneck'; readonly quantities: DelayQuantities | null }
@@ -43,7 +33,6 @@ export type DelayReportReason =
   | { readonly kind: 'late'; readonly days: number | null }
   | { readonly kind: 'settled'; readonly quantities: DelayQuantities | null }
 
-// see T-347
 export interface DelayReportRow {
   readonly taskUid: number
   readonly status: DelayReportStatus
@@ -54,7 +43,8 @@ export interface DelayReportRow {
   readonly plannedFinish: string | null
   readonly actualStart: string | null
   readonly actualFinish: string | null
-  // see DT-9
+  // Why: DQ-1 as a data-wall text on the finish side; null for a Task the analysis gave no estimate (DT-10).
+  readonly estimatedFinish: string | null
   readonly milestone: boolean
   readonly reason: DelayReportReason
 }
@@ -64,13 +54,11 @@ export interface DelayReportTextRow {
   readonly cells: readonly string[]
 }
 
-// see RW-6
 export interface DelayReportFilter {
   readonly word: string
   readonly columns: readonly { readonly heading: string; readonly condition: string }[]
 }
 
-// see RW-6, T-315
 export interface DelayReportWords {
   readonly heading: string
   readonly documentName: string
@@ -81,10 +69,10 @@ export interface DelayReportWords {
   readonly statuses: Readonly<Record<DelayReportStatus, { readonly symbol: string; readonly word: string }>>
 }
 
-// see RW-4, RW-6
+// Why: statusDateLine is null for a run that did not diagnose, and that line is left out (RW-6, CR-870).
 export interface DelayReportDates {
   readonly documentName: string
-  readonly statusDateLine: string
+  readonly statusDateLine: string | null
   readonly madeAt: string
   readonly summaryLine: string
 }
@@ -107,7 +95,7 @@ function earlierStatus(held: DelayReportStatus | undefined, status: DelayReportS
   return held === undefined || statusRank(status) < statusRank(held) ? status : held
 }
 
-// see DT-1, DX-3, DX-8, DX-9
+// Spec: DT-1, DX-3, DX-8, DX-9, IMPS-631, IMPS-638
 /** @purity pure */
 function delayReportStatusesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, DelayReportStatus> {
   const statuses = new Map<number, DelayReportStatus>()
@@ -118,7 +106,7 @@ function delayReportStatusesOf(report: DelayDiagnosticsReport): ReadonlyMap<numb
   return statuses
 }
 
-// see DT-7, DX-4
+// Spec: DT-7, DX-4, DX-6
 /** @purity pure */
 function reasonOf(report: DelayDiagnosticsReport, uid: number, status: DelayReportStatus, taskNames: ReadonlyMap<number, string>): DelayReportReason {
   switch (status) {
@@ -144,37 +132,40 @@ function reasonOf(report: DelayDiagnosticsReport, uid: number, status: DelayRepo
   }
 }
 
+interface RowFacts {
+  readonly assignees: readonly string[]
+  readonly tasks: ReadonlyMap<number, string>
+  readonly estimatedFinishes: ReadonlyMap<number, string>
+}
+
 /** @purity pure */
-function rowOf(
-  task: Task,
-  status: DelayReportStatus,
-  report: DelayDiagnosticsReport,
-  names: { readonly assignees: readonly string[]; readonly tasks: ReadonlyMap<number, string> },
-): DelayReportRow {
+function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosticsReport, facts: RowFacts): DelayReportRow {
   return {
     taskUid: task.uid,
     status,
     name: task.name ?? '',
-    assigneeNames: names.assignees,
-    percentComplete: task.percentComplete,
+    assigneeNames: facts.assignees,
+    percentComplete: task.percentComplete ?? null,
     plannedStart: task.start,
     plannedFinish: plannedFinishOf(task),
-    actualStart: task.actualStart,
-    actualFinish: task.actualFinish,
+    actualStart: task.actualStart ?? null,
+    actualFinish: task.actualFinish ?? null,
+    estimatedFinish: facts.estimatedFinishes.get(task.uid) ?? null,
     milestone: task.milestone === true,
-    reason: reasonOf(report, task.uid, status, names.tasks),
+    reason: reasonOf(report, task.uid, status, facts.tasks),
   }
 }
 
-// see FR-134, T-347
+// Spec: FR-134, T-347, DT-2, IMPS-638, IMPS-640, TV-10
 /** @purity pure */
-export function delayDiagnosticsReportRows(report: DelayDiagnosticsReport, schedule: Schedule): readonly DelayReportRow[] {
+export function delayDiagnosticsReportRows(report: DelayDiagnosticsReport, schedule: ScheduleData): readonly DelayReportRow[] {
   const statuses = delayReportStatusesOf(report)
   const assignees = assigneeNamesByTaskUid(schedule)
-  const tasks = new Map(schedule.tasks.map((task) => [task.uid, task.name ?? '']))
-  const rows = schedule.tasks.flatMap((task) => {
+  const tasks = new Map((schedule.tasks ?? []).map((task) => [task.uid, task.name ?? '']))
+  const estimatedFinishes = estimatedFinishesOf(report)
+  const rows = (schedule.tasks ?? []).flatMap(/** @purity pure */ (task) => {
     const status = statuses.get(task.uid)
-    return status === undefined ? [] : [rowOf(task, status, report, { assignees: assignees.get(task.uid) ?? [], tasks })]
+    return status === undefined ? [] : [rowOf(task, status, report, { assignees: assignees.get(task.uid) ?? [], tasks, estimatedFinishes })]
   })
   const startAt = plannedStartInstantsOf(schedule)
   const startOf = (row: DelayReportRow): number | null => startAt.get(row.taskUid) ?? null
@@ -183,7 +174,7 @@ export function delayDiagnosticsReportRows(report: DelayDiagnosticsReport, sched
   )
 }
 
-// see RW-6
+// Spec: RW-6
 /** @purity pure */
 function markdownCell(text: string): string {
   return text.replace(MARKDOWN_LINE_BREAKS, ' ').replace(/\|/g, '\\|')
@@ -218,8 +209,8 @@ function tableLines(rows: readonly DelayReportTextRow[], words: DelayReportWords
   ]
 }
 
-// see FR-134, FR-155, RW-4, RW-6, IC-108, IC-140
-// WHY: the one string IC-108 copies and IC-140 writes, so the two never differ (CR-617 decision 5).
+// Spec: FR-134, FR-155, RW-4, RW-6, IC-108, IC-140, IMPS-633, IMPS-634
+// Why: the one string IC-108 copies and IC-140 writes, so the two never differ (CR-617 decision 5).
 /** @purity pure */
 export function delayDiagnosticsReportMarkdown(
   rows: readonly DelayReportTextRow[],
@@ -232,7 +223,7 @@ export function delayDiagnosticsReportMarkdown(
     `# ${words.heading}`,
     '',
     labeled(words.documentName, dates.documentName),
-    labeled('', dates.statusDateLine),
+    ...(dates.statusDateLine === null ? [] : [labeled('', dates.statusDateLine)]),
     labeled(words.madeAt, dates.madeAt),
     labeled(words.filter, filterText(filter, words.none)),
     '',
@@ -256,7 +247,6 @@ const LINKS_JOIN = ', '
 
 const MINUTE_OF_TEXT = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/
 
-// see T-374, FM-4, FM-7, FM-8
 export interface DelayFixWords {
   readonly empty: string
   readonly suggested: string
@@ -269,12 +259,11 @@ export interface DelayFixWords {
   readonly columnOf: (column: string) => string
   readonly choiceOf: (choice: DelayFixChoice) => string
   readonly taskNameOf: (taskUid: number) => string
-  // see FM-9
   readonly taskTypeWordOf: (taskUid: number) => string
   readonly linkTypeOf: (linkType: number) => string
+  readonly fixedByOf: (writer: FixLogWriter) => string
 }
 
-// see RW-6, T-374
 export interface DelayFixMarkdownSection {
   readonly heading: string
   readonly filter: DelayReportFilter
@@ -282,14 +271,12 @@ export interface DelayFixMarkdownSection {
   readonly rows: readonly (readonly string[])[]
 }
 
-// see RW-6
-// WHY: log is null while the log holds no row, so no log section is written then.
+// Why: log is null while the log holds no row, so no log section is written then.
 export interface DelayFixMarkdown {
   readonly proposals: DelayFixMarkdownSection
   readonly log: DelayFixMarkdownSection | null
 }
 
-// see T-374
 /** @purity pure */
 function tableOfColumn(column: string): DelayFixTable | 'both' | null {
   switch (column) {
@@ -297,6 +284,7 @@ function tableOfColumn(column: string): DelayFixTable | 'both' | null {
     case 'FM-3':
       return 'proposals'
     case 'FM-2':
+    case 'FM-10':
       return 'log'
     case 'FM-4':
     case 'FM-9':
@@ -310,11 +298,11 @@ function tableOfColumn(column: string): DelayFixTable | 'both' | null {
   }
 }
 
-// see T-374
-// WHY: the caller hands the dictionary's column roster (delayFixColumns), so the order lives in one generated place.
+// Spec: T-374, IMPS-681
+// Why: the caller hands the dictionary's column roster (delayFixColumns), so the order lives in one generated place.
 /** @purity pure */
 export function delayFixColumnsOf(table: DelayFixTable, columns: readonly string[]): readonly string[] {
-  return columns.filter((column) => {
+  return columns.filter(/** @purity pure */ (column) => {
     const held = tableOfColumn(column)
     return held === table || held === 'both'
   })
@@ -325,11 +313,11 @@ function fixKindRank(fixKind: DelayFixKind): number {
   return DELAY_FIX_KINDS.indexOf(fixKind)
 }
 
-// see T-374, T-373
+// Spec: T-374, T-373, IMPS-682
 /** @purity pure */
-export function compareDelayFixRows(schedule: Schedule): (a: DelayFixRow, b: DelayFixRow) => number {
+export function compareDelayFixRows(schedule: ScheduleData): (a: FixProposalRow, b: FixProposalRow) => number {
   const startOf = plannedStartInstantsOf(schedule)
-  const layerOf = (row: DelayFixRow): number => row.layer ?? Number.POSITIVE_INFINITY
+  const layerOf = (row: FixProposalRow): number => row.layer ?? Number.POSITIVE_INFINITY
   return (a, b) =>
     fixKindRank(a.fixKind) - fixKindRank(b.fixKind) ||
     layerOf(a) - layerOf(b) ||
@@ -339,20 +327,21 @@ export function compareDelayFixRows(schedule: Schedule): (a: DelayFixRow, b: Del
     a.applyOrder - b.applyOrder
 }
 
-// see T-374
-// WHY: a chain row stays right under the row that raised it, whatever order the person sorts by.
+// Spec: T-374, IMPS-645, IMPS-674, IMPS-683, IMPS-684
+// Why: a chain row stays right under the row that raised it, whatever order the person sorts by.
 /** @purity pure */
 export function delayFixRowsInOrder(
-  rows: readonly DelayFixRow[],
-  compare: (a: DelayFixRow, b: DelayFixRow) => number,
-): readonly DelayFixRow[] {
+  rows: readonly FixProposalRow[],
+  compare: (a: FixProposalRow, b: FixProposalRow) => number,
+): readonly FixProposalRow[] {
   const keys = new Set(rows.map((row) => row.key))
-  const chainsOf = new Map<string, DelayFixRow[]>()
+  const chainsOf = new Map<string, FixProposalRow[]>()
   for (const row of rows) {
     if (row.causedBy !== null && keys.has(row.causedBy)) chainsOf.set(row.causedBy, [...(chainsOf.get(row.causedBy) ?? []), row])
   }
-  const ordered: DelayFixRow[] = []
-  const place = (row: DelayFixRow): void => {
+  const ordered: FixProposalRow[] = []
+  /** @purity pure */
+  const place = (row: FixProposalRow): void => {
     ordered.push(row)
     for (const chain of [...(chainsOf.get(row.key) ?? [])].sort(compare)) place(chain)
   }
@@ -360,15 +349,15 @@ export function delayFixRowsInOrder(
   return ordered
 }
 
-// see T-374, DX-11
+// Spec: T-374, DX-11
 /** @purity pure */
-export function delayFixProposalRows(rows: readonly DelayFixRow[], schedule: Schedule): readonly DelayFixRow[] {
+export function delayFixProposalRows(rows: readonly FixProposalRow[], schedule: ScheduleData): readonly FixProposalRow[] {
   return delayFixRowsInOrder(rows, compareDelayFixRows(schedule))
 }
 
-// see T-374, DX-12
+// Spec: T-374, DX-12, IMPS-685
 /** @purity pure */
-export function delayFixLogRowsInOrder(rows: readonly DelayFixLogRow[]): readonly DelayFixLogRow[] {
+export function delayFixLogRowsInOrder(rows: readonly FixLogRow[]): readonly FixLogRow[] {
   return [...rows].sort((a, b) => b.fixedAt.localeCompare(a.fixedAt) || a.order - b.order)
 }
 
@@ -385,7 +374,7 @@ function linkText(link: DelayFixLink, words: DelayFixWords): string {
   return `${ends} (${words.linkTypeOf(link.linkType)})`
 }
 
-// see FM-7
+// Spec: FM-7
 /** @purity pure */
 export function delayFixValueText(value: DelayFixValue, words: DelayFixWords): string {
   switch (value.kind) {
@@ -402,9 +391,9 @@ export function delayFixValueText(value: DelayFixValue, words: DelayFixWords): s
   }
 }
 
-// see FM-8
+// Spec: FM-8, IMPS-670, IMPS-678
 /** @purity pure */
-function proposalAfterText(row: DelayFixRow, words: DelayFixWords): string {
+function proposalAfterText(row: FixProposalRow, words: DelayFixWords): string {
   const after = row.after === null ? '' : delayFixValueText(row.after, words)
   if (row.refusal === 'readOnly') return words.readOnlyReason
   switch (row.fixKind) {
@@ -433,9 +422,8 @@ function minuteText(fixedAt: string): string {
   return hit === null ? fixedAt : `${hit[1]}/${hit[2]}/${hit[3]} ${hit[4]}:${hit[5]}`
 }
 
-// see T-374
 /** @purity pure */
-function sharedCellOf(column: string, row: DelayFixRow | DelayFixLogRow, isCascade: boolean, words: DelayFixWords): string {
+function sharedCellOf(column: string, row: FixProposalRow | FixLogRow, isCascade: boolean, words: DelayFixWords): string {
   switch (column) {
     case 'FM-4':
       return findingCellText(row.findingRow, row.taskUid, isCascade, words)
@@ -452,9 +440,8 @@ function sharedCellOf(column: string, row: DelayFixRow | DelayFixLogRow, isCasca
   }
 }
 
-// see T-374
 /** @purity pure */
-function proposalCellOf(column: string, row: DelayFixRow, words: DelayFixWords): string {
+function proposalCellOf(column: string, row: FixProposalRow, words: DelayFixWords): string {
   switch (column) {
     case 'FM-1':
       return row.checked ? CHECK_MARK : ''
@@ -467,12 +454,13 @@ function proposalCellOf(column: string, row: DelayFixRow, words: DelayFixWords):
   }
 }
 
-// see T-374
 /** @purity pure */
-function logCellOf(column: string, row: DelayFixLogRow, words: DelayFixWords): string {
+function logCellOf(column: string, row: FixLogRow, words: DelayFixWords): string {
   switch (column) {
     case 'FM-2':
       return minuteText(row.fixedAt)
+    case 'FM-10':
+      return words.fixedByOf(row.fixedBy)
     case 'FM-8':
       return delayFixValueText(row.after, words)
     default:
@@ -480,15 +468,15 @@ function logCellOf(column: string, row: DelayFixLogRow, words: DelayFixWords): s
   }
 }
 
-// see T-374, RW-6
+// Spec: T-374, RW-6
 /** @purity pure */
-export function delayFixProposalCells(row: DelayFixRow, words: DelayFixWords, columns: readonly string[]): readonly string[] {
+export function delayFixProposalCells(row: FixProposalRow, words: DelayFixWords, columns: readonly string[]): readonly string[] {
   return delayFixColumnsOf('proposals', columns).map((column) => proposalCellOf(column, row, words))
 }
 
-// see T-374, RW-6
+// Spec: T-374, RW-6
 /** @purity pure */
-export function delayFixLogCells(row: DelayFixLogRow, words: DelayFixWords, columns: readonly string[]): readonly string[] {
+export function delayFixLogCells(row: FixLogRow, words: DelayFixWords, columns: readonly string[]): readonly string[] {
   return delayFixColumnsOf('log', columns).map((column) => logCellOf(column, row, words))
 }
 
@@ -498,7 +486,7 @@ function plainTableLines(columns: readonly string[], rows: readonly (readonly st
   return [line(columns), line(columns.map(() => '---')), ...rows.map(line)]
 }
 
-// see RW-6
+// Spec: RW-6
 /** @purity pure */
 function fixSectionLines(section: DelayFixMarkdownSection, words: DelayReportWords): readonly string[] {
   return [
@@ -521,15 +509,15 @@ const TSV_CELL_BREAK = /\r\n|[\t\r\n]/g
 
 const TSV_CELL_BREAK_WORD = ' '
 
-// see RW-20, IO-9
-// WHY: a tab or a line break inside a cell would split it, so each one becomes one space (RW-20).
+// Spec: RW-20, IO-9, IMPS-653
+// Why: a tab or a line break inside a cell would split it, so each one becomes one space (RW-20).
 /** @purity pure */
 export function delayFixLogTsv(headings: readonly string[], rows: readonly (readonly string[])[]): string {
   const line = (cells: readonly string[]): string => cells.map((cell) => cell.replace(TSV_CELL_BREAK, TSV_CELL_BREAK_WORD)).join(TSV_CELL_JOIN)
   return TSV_BYTE_ORDER_MARK + [headings, ...rows].map(line).join(TSV_LINE_JOIN)
 }
 
-// see RW-6
+// Spec: RW-6
 /** @purity pure */
 function fixMarkdownLines(fixes: DelayFixMarkdown | undefined, words: DelayReportWords): readonly string[] {
   if (fixes === undefined) return []

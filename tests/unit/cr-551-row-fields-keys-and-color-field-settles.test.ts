@@ -1,6 +1,6 @@
-// CR-551 follow-ups: the task group fields carry their T-016 IDs (IR-1), and the custom color input settles (CV-9).
+// Unit tests: the task group fields carry their T-016 IDs, and the custom color input settles.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -18,10 +18,11 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { pointerOf, taskGroupDocument, taskOf, SCREEN } from './cr-541-stage'
+import { pointerOf, taskGroupDocument, taskOf, SCREEN, TEMPLATE } from './cr-541-stage'
+import { shownAsSvg } from '../beneath-picture-svg'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
 const verticalIn = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -29,7 +30,7 @@ const verticalIn = (table: string, id: string) => {
   return found
 }
 
-// see T-016
+// Spec: T-016
 const T_016 = specTable('T-016')
 const t016RowOf = (subject: string, column: string): string => {
   const found = T_016.rows.find(
@@ -39,14 +40,16 @@ const t016RowOf = (subject: string, column: string): string => {
   return found.id
 }
 
-// see T-294
+// Spec: T-294
 const TRANSPARENT = bare(verticalIn('T-294', 'S-324').cells[1] ?? '')
 const BLUE = bare(verticalIn('T-294', 'S-319').cells[1] ?? '')
 
 
 const IR_1 =
   '欄なら 表 T-016 の行 ID、入口なら `_assets/tbl-glossary.md` の 表 T-109 の行 ID、プロパティパネルのタスクグループ名の欄なら `_assets/fig-erd-detail.md` の `AT-53`、どれでもなければ文書の本体。'
-const CV_9_HOST_INPUT = '閲覧環境の色の入力（`input type=color`）は、カスタムカラーの入口を押したときにだけ出すこと（MUST）'
+const CV_9_HOST_INPUT =
+  'カスタムカラーの入口を押したとき、`GRS` は、閲覧環境の色の入力（`input type=color`）の選ぶ窓を、カスタムカラーの入口の押下の続きとして直に開くこと。'
+const CV_9_HOST_UNSEEN = '`GRS` は、閲覧環境の色の入力を、色の欄に見える形で描かないこと。'
 
 const GLOBAL = globalThis as unknown as Record<string, unknown>
 const realRaf = GLOBAL['requestAnimationFrame']
@@ -69,7 +72,7 @@ interface Bench {
   svg(): string
 }
 
-// WHY: settle() lets time pass and runs only the frames the page itself asked for, with no further input.
+// Why: settle() lets time pass and runs only the frames the page itself asked for, with no further input.
 function bench(document: Record<string, unknown>): Bench {
   const waiting: ((time: number) => void)[] = []
   GLOBAL['requestAnimationFrame'] = (callback: (time: number) => void): number => waiting.push(callback)
@@ -90,7 +93,7 @@ function bench(document: Record<string, unknown>): Bench {
     readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
-  const loop = frameLoop({ showSvg: (svg: string) => svgs.push(svg) } as never, document as never, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, { surface, language: 'ja' })
   drain()
   const send = (input: Parameters<FrameLoop['receiveInput']>[0]): void => {
     loop.receiveInput(input)
@@ -110,7 +113,7 @@ function bench(document: Record<string, unknown>): Bench {
     pressOnPanel: () => {
       aimed = partOn(PROPERTIES_PANEL, null)
       send(pointerOf('down', SCREEN.width - 40, 200))
-      // WHY: the release is heard before the next frame, and the click it causes lands before that frame too.
+      // Why: the release is heard before the next frame, and the click it causes lands before that frame too.
       loop.receiveInput(pointerOf('up', SCREEN.width - 40, 200))
       aimed = null
     },
@@ -126,7 +129,7 @@ function bench(document: Record<string, unknown>): Bench {
   }
 }
 
-// WHY: the same event raiser tests/unit/property-date-field-delete-empties-the-date.test.ts uses on this fake.
+// Summary: raise() hands one fake event to every listener of its type on the node and each ancestor, innermost first.
 function raise(built: Stage, node: FakeElement, type: string, extra: Record<string, unknown> = {}): FakeEvent {
   const event = {
     type,
@@ -160,7 +163,7 @@ function raise(built: Stage, node: FakeElement, type: string, extra: Record<stri
   return event
 }
 
-// WHY: the shared fake has no dispatchEvent; what the page dispatches on a node is routed through raise().
+// Why: the shared fake has no dispatchEvent; what the page dispatches on a node is routed through raise().
 function routeDispatch(built: Bench, node: FakeElement): void {
   ;(node as unknown as { dispatchEvent: (event: Event) => boolean }).dispatchEvent = (event) => {
     raise(built.built, node, event.type)
@@ -168,7 +171,7 @@ function routeDispatch(built: Bench, node: FakeElement): void {
   }
 }
 
-// WHY: a pointer press reaches the shell as pointer input and the page as click, before the next frame.
+// Why: a pointer press reaches the shell as pointer input and the page as click, before the next frame.
 function pointerPress(built: Bench, node: FakeElement): void {
   routeDispatch(built, node)
   built.pressOnPanel()
@@ -176,20 +179,24 @@ function pointerPress(built: Bench, node: FakeElement): void {
   built.drain()
 }
 
-function documentWith(visual: Record<string, unknown> | null = null) {
-  const document = taskGroupDocument([{ id: 'g1', parentId: null }], { isProgressMarkerVisible: false })
-  document.schedule.tasks = [taskOf(1, { name: 'Alpha', start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00' })]
-  if (visual !== null) {
-    document.schedule.taskVisuals = [
-      { taskUid: 1, shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null, ...visual },
-    ]
+function documentWith(style: Record<string, unknown> | null = null) {
+  const document = taskGroupDocument([{ id: 'g1', parentId: null }], {
+    scheduleCanvasElements: { ...TEMPLATE.documentSettings.scheduleCanvasElements, isProgressStatusMarkVisible: false },
+  })
+  const task = taskOf(1, { name: 'Alpha', start: '2026-04-06T08:00:00', finish: '2026-04-30T17:00:00', grs: { taskGroupId: 'g1' } })
+  if (style !== null) {
+    const grs = task['grs'] as { style: Record<string, unknown> }
+    grs.style = { ...grs.style, ...style }
   }
+  document.scheduleData.tasks = [task]
   return document
 }
 
-// see MK-13
-function panelOnTask(visual: Record<string, unknown> | null = null): Bench {
-  const built = bench(documentWith(visual))
+const RED_LINE = { stroke: { color: { type: 'palette', name: 'red' }, opacityPercent: 100, widthPx: 1 } }
+
+// Spec: MK-13
+function panelOnTask(style: Record<string, unknown> | null = null): Bench {
+  const built = bench(documentWith(style))
   const placement = built.loop.current()?.layout.placements.find((one) => one.taskUid === 1)
   if (placement === undefined) throw new Error('the task is not drawn')
   built.doubleClickAt(placement.x + placement.width / 2, placement.y + placement.height / 2)
@@ -198,7 +205,7 @@ function panelOnTask(visual: Record<string, unknown> | null = null): Bench {
 }
 
 const PROPERTIES_PANEL = bare(verticalIn('T-103', 'U-25').by['確定名（英）'] ?? '')
-const LINE_ROW = t016RowOf('Task', 'strokeColor')
+const LINE_ROW = t016RowOf('Task', 'grs.style.stroke.color')
 
 const fieldNodes = (built: Bench, row: string): FakeElement[] =>
   selfAndDescendants(byRole(built.built.root(), PROPERTIES_PANEL)[0] as FakeElement).filter(
@@ -212,8 +219,8 @@ const linePalette = (built: Bench): FakeElement => {
   if (grids[0] === undefined) throw new Error('the line color field lays out no palette')
   return grids[0]
 }
-// see CV-9, CR-689
-// WHY: every entrance is a cell of the one grid of two rows, beside the names.
+// Spec: CV-9
+// Why: every entrance is a cell of the one grid of two rows, beside the names.
 const cellWith = (grid: FakeElement, attribute: string, value: string | null = null): FakeElement => {
   const found = grid.children.find((one) =>
     value === null ? one.getAttribute(attribute) !== null : one.getAttribute(attribute) === value,
@@ -238,7 +245,7 @@ describe('IR-1 -- the task group fields carry their T-016 row IDs', () => {
   })
 
   it('IR-1: the task group color field is the T-016 color row, the height value field the T-016 height row (its check MH-2 of T-338), the name field AT-53', () => {
-    // see IR-1, T-016, AT-53, MH-2
+    // Spec: IR-1, T-016, AT-53, MH-2
     const built = bench(documentWith())
     const box = built.view().taskGroupPanel.titles[0]?.box
     if (box === undefined) throw new Error('the task group title is not drawn')
@@ -250,19 +257,20 @@ describe('IR-1 -- the task group fields carry their T-016 row IDs', () => {
           (control) => control.key.holder === 'taskGroup' && control.key.column === column && (kind === null || control.kind === kind),
         ),
       )?.row
-    expect(rowOf('color')).toBe(t016RowOf('TaskGroup', 'color'))
+    expect(rowOf('style.color')).toBe(t016RowOf('TaskGroup', 'style.color'))
     expect(rowOf('minHeightPx', 'number')).toBe(t016RowOf('TaskGroup', 'minHeightPx'))
     expect(rowOf('minHeightPx', 'boolean')).toBe('MH-2')
     expect(rowOf('name')).toBe('AT-53')
-    for (const row of [t016RowOf('TaskGroup', 'color'), t016RowOf('TaskGroup', 'minHeightPx'), 'AT-53']) {
+    for (const row of [t016RowOf('TaskGroup', 'style.color'), t016RowOf('TaskGroup', 'minHeightPx'), 'AT-53']) {
       expect(fieldNodes(built, row).length, `the drawn field carries ${row}`).toBeGreaterThan(0)
     }
   })
 })
 
 describe('CV-9 / JDG-397 -- the custom color input', () => {
-  it('CV-9 still says: 押したときにだけ出す', () => {
+  it('CV-9 still says: 押したら窓を直に開く / 入力を見せない', () => {
     expect(REQUIREMENTS).toContain(CV_9_HOST_INPUT)
+    expect(REQUIREMENTS).toContain(CV_9_HOST_UNSEEN)
   })
 
   for (const [name, press] of [
@@ -271,8 +279,8 @@ describe('CV-9 / JDG-397 -- the custom color input', () => {
     [BLUE, (grid: FakeElement) => swatchOf(grid, BLUE)],
   ] as const) {
     it(`CV-9: pressing ${name} while the Custom input is open removes the host input`, async () => {
-      // see CV-9
-      const built = panelOnTask({ strokeColor: 'red' })
+      // Spec: CV-9
+      const built = panelOnTask(RED_LINE)
       openCustom(built)
       pointerPress(built, press(linePalette(built)))
       await built.settle()
@@ -281,8 +289,8 @@ describe('CV-9 / JDG-397 -- the custom color input', () => {
   }
 
   it('CV-9: opening the Custom input does not change the size of the swatches', () => {
-    // see CV-9
-    const built = panelOnTask({ strokeColor: 'red' })
+    // Spec: CV-9
+    const built = panelOnTask(RED_LINE)
     const sizes = (): string[] =>
       linePalette(built).children.map((one) => `${styleMap(one).get('width') ?? ''}x${styleMap(one).get('height') ?? ''}`)
     const before = sizes()

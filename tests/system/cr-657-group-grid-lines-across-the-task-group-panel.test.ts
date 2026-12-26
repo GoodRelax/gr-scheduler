@@ -51,8 +51,8 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-// see FR-042, U-18, U-22
-/** @purity semi-pure-b */
+// Spec: FR-042, U-18, U-22
+/** @purity semi-pure-mutable */
 async function measure(page: Page): Promise<Measured> {
   return page.evaluate((drawn: string) => {
     const rows = Array.from(document.querySelectorAll('[data-role="Task Group Title Tree"] [data-group-id]'))
@@ -129,6 +129,7 @@ function expectSameLineOnBothSides(measured: Measured): void {
   expect(measured.panelLines.length, 'no panel line stands where the schedule side has none').toBe(visible.length)
 }
 
+// Spec: IMPS-180, IMPS-182, IMPS-184
 test('FR-042: while S-68 is true the panel carries, at each task group boundary, the schedule side\'s line', async () => {
   test.setTimeout(180_000)
   const opened = await openTheApp()
@@ -139,18 +140,19 @@ test('FR-042: while S-68 is true the panel carries, at each task group boundary,
   }
 })
 
+// Spec: IMPS-185
 test('S-68 through IC-43: switched off, neither side has the lines; switched back, both have them again', async () => {
   test.setTimeout(180_000)
   const opened = await openTheApp()
   try {
     const before = await measure(opened.page)
     expect(before.scheduleRules.length, 'the opened document shows the lines').toBeGreaterThan(0)
-    // STEP: IC-43 sets S-68 false.
+    // Step: IC-43 sets S-68 false.
     await pressToggle(opened.page)
     const off = await measure(opened.page)
     expect(off.scheduleRules, 'the schedule side draws no task-group-boundary line').toEqual([])
     expect(off.panelLines, 'the panel draws no task-group-boundary line').toEqual([])
-    // STEP: IC-43 again sets S-68 true.
+    // Step: IC-43 again sets S-68 true.
     await pressToggle(opened.page)
     expectSameLineOnBothSides(await measure(opened.page))
   } finally {

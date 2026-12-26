@@ -23,6 +23,11 @@ import {
   emptyScreenSession,
   type ScreenSession,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { NOTICE_DISPLAY_OF_REASON } from '../../src/use-case/advance-screen-session/notice-values'
+import {
+  NOTICE_REASON_OF_SPENT_ENTRANCE,
+  noticeReasonOfRefusals,
+} from '../../src/framework/single-html-shell/outcome-notices-and-questions'
 import {
   arrowOf,
   barOf,
@@ -53,16 +58,16 @@ const flat = (text: string): string => text.replace(/<br\s*\/?>/g, '').replace(/
 
 describe('CR-631 -- the rows of table T-351 these cases are driven by', () => {
   it.each([
-    ['PTL-1', '構える。'],
-    ['PTL-2', '構えを解除する。'],
-    ['PTL-4', '取るのはバーと実線の矢印であり、破線の矢印は黙って除く'],
+    ['PTL-1', '`GRS` は、構えること。'],
+    ['PTL-2', '`GRS` は、構えを解除すること。'],
+    ['PTL-4', '`GRS` は、範囲選択でバーと実線の矢印を取り、破線の矢印を黙って除くこと。'],
     ['PTL-5', 'S の `Task` すべての親を、離した先のバーの `Task` にする'],
     ['PTL-6', '選択を引き始めたバー 1 つに替えてから、`PTL-5` と同じく結ぶ'],
     ['PTL-7', '何もしない'],
     ['PTL-8', '表 T-233 の `RS-69` を `NT-1` の通知として告げ'],
-    ['PTL-10', '矢印を選ぶ（`SL-1`）'],
+    ['PTL-10', '`GRS` は、矢印を選ぶこと（`SL-1`）。'],
     ['PTL-11', '選んだ矢印の子の `parentTaskUid` を `null` にする'],
-    ['PTL-12', '選ばずに、表 T-233 の `RS-70` を告げる'],
+    ['PTL-12', '`GRS` は、表 T-233 の `RS-70` を告げること（作法は `PTL-8` と同じ）。`GRS` は、破線の矢印を選ばないこと。'],
   ] as const)('T-351 %s still says it', (id, clause) => {
     expect(flat(rowText('T-351', id)), clause).toContain(flat(clause))
   })
@@ -70,13 +75,13 @@ describe('CR-631 -- the rows of table T-351 these cases are driven by', () => {
   it('T-023b AR-7, T-023a PTD-5 and T-023c SL-1 / SL-4 still say it', () => {
     expect(flat(rowText('T-023b', 'AR-7'))).toContain('**親タスクを結ぶ**'.replace(/\*\*/g, ''))
     expect(flat(rowText('T-023a', 'PTD-5'))).toContain('親タスクを構えている（AR-7）')
-    expect(flat(rowText('T-023c', 'SL-1'))).toContain('破線の矢印（表 T-318 で導いた親タスク）を選んではならない（MUST NOT）')
-    expect(flat(rowText('T-023c', 'SL-4'))).toContain('動かさない `Ctrl` ＋クリックも `Shift` と同じく 1 つずつ増減する')
-    expect(cellOf('T-109', 'IC-142', '構え')).toContain('AR-7')
+    expect(flat(rowText('T-023c', 'SL-1'))).toContain('`GRS` は、矢印のうち実線の矢印（明記の親タスク）だけを選択の対象とすること（破線の矢印は 表 T-318 で導いた親タスク）。')
+    expect(flat(rowText('T-023c', 'SL-4'))).toContain('親タスクと子タスクを選ぶとき（実線の矢印のクリックと、表 T-023b の `AR-7` を構えているときのバーのクリック）に限り、`GRS` は、動かさない `Ctrl` ＋クリックでも `Shift` と同じく選択を 1 つずつ増減すること。')
+    expect(cellOf('T-109', 'IC-142', '構えている図形')).toContain('AR-7')
   })
 })
 
-// WHY: the owners whose families draw every arrow these cases press: P's (P -> G, C -> P, F -> P) and D's (D -> Q).
+// Why: the owners whose families draw every arrow these cases press: P's (P -> G, C -> P, F -> P) and D's (D -> Q).
 const DRAWN = { ownerUids: [P, D] }
 
 const link = (childUid: number) => ({ kind: 'parentTaskLink', childUid }) as const
@@ -120,6 +125,7 @@ describe('PTL-10 / PTL-12 / FR-135 -- the arrow as a thing to press', () => {
     expect(hit?.grab).toBe('PTL-10')
   })
 
+  // Spec: IMPS-1415
   it('FR-135: where a bar answers, the arrow does not -- the start of the arrow on the child bar is the bar', () => {
     const scene = sceneOf(DRAWN)
     const start = arrowOf(scene, P).points[0]!
@@ -144,14 +150,14 @@ describe('PTL-10 / PTL-12 / FR-135 -- the arrow as a thing to press', () => {
 
   it('PTL-10 / SL-4: Shift adds a second arrow to the picked one', () => {
     const scene = sceneOf({ ...DRAWN, selectedLinkChildUids: [F] }, pick(link(F)))
-    const done = gesture(scene, midOfArrow(scene, P), midOfArrow(scene, P), { shift: true })
+    const done = gesture(scene, midOfArrow(scene, P), midOfArrow(scene, P), { isShiftPressed: true })
     expect(kindsOf(done.selection)).toEqual([`parentTaskLink ${F}`, `parentTaskLink ${P}`].sort())
   })
 
   it('SL-4: an unmoved Ctrl click on a solid arrow adds it as Shift does, and does not pan', () => {
     const scene = sceneOf({ ...DRAWN, selectedLinkChildUids: [F] }, pick(link(F)))
     const at = midOfArrow(scene, P)
-    const done = gesture(scene, at, at, { ctrl: true })
+    const done = gesture(scene, at, at, { isCtrlPressed: true })
     expect(isParentPickingCtrlClick(done.press, at, scene.context)).toBe(true)
     expect(kindsOf(done.selection)).toEqual([`parentTaskLink ${F}`, `parentTaskLink ${P}`].sort())
     expect(writeGroupsOf(done.out), 'no PTD-1 pan writes').toEqual([])
@@ -195,27 +201,32 @@ describe('PTL-11 -- Delete on picked arrows unlinks their children', () => {
 
   it('PTL-11 / SK-3: Delete writes setTaskParentTask with parentUid null for the picked arrow child', () => {
     const groups = unlinkBy(KEY.del, pick(link(P)))
-    expect(groups.flat()).toEqual([{ kind: 'setTaskParentTask', taskUid: P, parentTaskUid: null }])
+    expect(groups.flat()).toEqual([{ type: 'editTask', taskUid: P, clear: ['/parentTaskUid'] }])
   })
 
   it('PTL-11 / SK-3: Backspace does the same', () => {
     const groups = unlinkBy(KEY.backspace, pick(link(F)))
-    expect(groups.flat()).toEqual([{ kind: 'setTaskParentTask', taskUid: F, parentTaskUid: null }])
+    expect(groups.flat()).toEqual([{ type: 'editTask', taskUid: F, clear: ['/parentTaskUid'] }])
   })
 
   it('PTL-11 / FR-135: two picked arrows are unlinked in one call (one writes entry)', () => {
     const groups = unlinkBy(KEY.del, pick(link(P), link(F)))
     expect(groups.length).toBe(1)
     expect([...groups[0]!].sort((a, b) => Number(a['uid']) - Number(b['uid']))).toEqual([
-      { kind: 'setTaskParentTask', taskUid: P, parentTaskUid: null },
-      { kind: 'setTaskParentTask', taskUid: F, parentTaskUid: null },
+      { type: 'editTask', taskUid: P, clear: ['/parentTaskUid'] },
+      { type: 'editTask', taskUid: F, clear: ['/parentTaskUid'] },
     ])
   })
 
+  const withoutParent = (one: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => {
+    const { parentTaskUid: _parent, ...rest } = one
+    return rest
+  }
+
   it('PTL-11 / IP-2: an unlinked child that derives a parent keeps a dashed arrow', () => {
-    const tasks = FAMILY.tasks.map(([one, row]) => [one['uid'] === P ? { ...one, parentTaskUid: null } : one, row] as const)
+    const tasks = FAMILY.tasks.map(([one, row]) => [one['uid'] === P ? withoutParent(one) : one, row] as const)
     const spec = { groups: FAMILY.groups, tasks }
-    const resolutions = parentTaskResolutionsOf({ schedule: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
+    const resolutions = parentTaskResolutionsOf({ scheduleData: scheduleOf(spec) } as unknown as Parameters<typeof parentTaskResolutionsOf>[0])
     expect(resolutions.get(P)).toEqual({ kind: 'derived', parentUid: G })
     const arrow = arrowOf(sceneOf({ ownerUids: [P] }, emptySelection(), false, spec), P)
     expect(arrow.isStated).toBe(false)
@@ -231,31 +242,35 @@ describe('PTL-1 / PTL-2 / AR-7 -- arming the parent link', () => {
     expect(armedByEntry('IC-142')).toEqual({ kind: 'parentTaskArmed' })
   })
 
+  // Spec: IMPS-1423
   it('PTL-1: pressing IC-142 arms, and the selection stays', () => {
     const before = emptyScreenSession
     const after = pressed(before)
-    expect(after.screen.armModeState).toEqual({ kind: 'armed', child: { kind: 'parentTaskArmed' } })
+    expect(after.screen.currentArmModeState).toEqual({ kind: 'armed', child: { kind: 'parentTaskArmed' } })
     expect(after.selection).toEqual(before.selection)
   })
 
   it('PTL-2: pressing IC-142 again disarms', () => {
-    expect(pressed(pressed(emptyScreenSession)).screen.armModeState.kind).toBe('notArmed')
+    expect(pressed(pressed(emptyScreenSession)).screen.currentArmModeState.kind).toBe('notArmed')
   })
 
+  // Spec: IMPS-1498
   it('PTL-2: Esc disarms', () => {
     const armed = pressed(emptyScreenSession)
     const after = advanceScreenSession(armed, { type: 'escapePressed', rung: 'armed' } as never).state
-    expect(after.screen.armModeState.kind).toBe('notArmed')
+    expect(after.screen.currentArmModeState.kind).toBe('notArmed')
     expect(after.selection).toEqual(armed.selection)
   })
 })
 
 describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', () => {
+  // Spec: IMPS-1490
   it('PTD-3 / AR-7: armed, a press on a bar is PTD-3, not a T-023d grab row', () => {
     const scene = sceneOf(DRAWN, emptySelection(), true)
     expect(pressedRowOf(pressOf(scene, centerOf(barOf(scene, C))), scene.context)).toBe('PTD-3')
   })
 
+  // Spec: IMPS-1424
   it('PTL-3: armed, a still release on a bar selects it and writes nothing', () => {
     const scene = sceneOf(DRAWN, pick(task(F)), true)
     const done = gesture(scene, centerOf(barOf(scene, C)))
@@ -266,11 +281,12 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
   it('PTL-3 / SL-4: armed, an unmoved Ctrl click on a bar adds it as Shift does', () => {
     const scene = sceneOf(DRAWN, pick(task(F)), true)
     const at = centerOf(barOf(scene, C))
-    const done = gesture(scene, at, at, { ctrl: true })
+    const done = gesture(scene, at, at, { isCtrlPressed: true })
     expect(isParentPickingCtrlClick(done.press, at, scene.context)).toBe(true)
     expect(kindsOf(done.selection)).toEqual([`task ${C}`, `task ${F}`].sort())
   })
 
+  // Spec: IMPS-1402, IMPS-1417, IMPS-1419
   it('PTL-5: a drag from a bar in S to another bar links every task of S in one writes entry; the selection stays', () => {
     const selection = pick(task(C), task(F))
     const scene = sceneOf(DRAWN, selection, true)
@@ -278,8 +294,8 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
     const groups = writeGroupsOf(done.out)
     expect(groups.length, 'FR-135: one call').toBe(1)
     expect([...groups[0]!].sort((a, b) => Number(a['uid']) - Number(b['uid']))).toEqual([
-      { kind: 'setTaskParentTask', taskUid: C, parentTaskUid: Q },
-      { kind: 'setTaskParentTask', taskUid: F, parentTaskUid: Q },
+      { type: 'editTask', taskUid: C, set: { parentTaskUid: Q } },
+      { type: 'editTask', taskUid: F, set: { parentTaskUid: Q } },
     ])
     expect(kindsOf(done.selection)).toEqual([`task ${C}`, `task ${F}`].sort())
   })
@@ -287,7 +303,7 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
   it('PTL-6: a drag from a bar outside S replaces the selection with that bar and links it alone', () => {
     const scene = sceneOf(DRAWN, pick(task(F)), true)
     const done = gesture(scene, centerOf(barOf(scene, C)), centerOf(barOf(scene, Q)))
-    expect(writeGroupsOf(done.out).flat()).toEqual([{ kind: 'setTaskParentTask', taskUid: C, parentTaskUid: Q }])
+    expect(writeGroupsOf(done.out).flat()).toEqual([{ type: 'editTask', taskUid: C, set: { parentTaskUid: Q } }])
     expect(kindsOf(done.selection)).toEqual([`task ${C}`])
   })
 
@@ -303,5 +319,25 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
     const done = gesture(scene, centerOf(barOf(scene, C)), centerOf(barOf(scene, M)))
     expect(actionOf(done.out)).toEqual({ kind: 'tellEntryHasNothingToDo', situation: 'milestoneCannotBeAParent' })
     expect(writeGroupsOf(done.out)).toEqual([])
+  })
+
+  // Spec: IMPS-1421, IMPS-1422, RS-95
+  it('IMPS-1422 / RS-95: a batch with a child that would hang under its own child writes nothing and tells RS-95', () => {
+    const scene = sceneOf(DRAWN, pick(task(P), task(C)), true)
+    const done = gesture(scene, centerOf(barOf(scene, C)), centerOf(barOf(scene, F)))
+    expect(actionOf(done.out)).toEqual({ kind: 'tellEntryHasNothingToDo', situation: 'childInBatchWouldFormALoop' })
+    expect(NOTICE_REASON_OF_SPENT_ENTRANCE.childInBatchWouldFormALoop).toBe('RS-95')
+    expect(NOTICE_DISPLAY_OF_REASON['RS-95']).toBe('autoDismiss')
+    expect(writeGroupsOf(done.out)).toEqual([])
+  })
+
+  // Spec: IMPS-1422, RS-55
+  it('IMPS-1422 / RS-55: one child dragged under its own child goes on to CM-105, whose HM-4 refusal shows no notice', () => {
+    const scene = sceneOf(DRAWN, pick(task(P)), true)
+    const done = gesture(scene, centerOf(barOf(scene, P)), centerOf(barOf(scene, F)))
+    expect(writeGroupsOf(done.out).flat()).toEqual([{ type: 'editTask', taskUid: P, set: { parentTaskUid: F } }])
+    const refusal = { command: 'CM-105', rule: 'HM-4', reasonCategory: 'taskParentCycle' }
+    expect(noticeReasonOfRefusals([refusal] as never)).toBe('RS-55')
+    expect(NOTICE_DISPLAY_OF_REASON['RS-55']).toBe('hide')
   })
 })

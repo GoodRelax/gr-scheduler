@@ -1,4 +1,4 @@
-// SingleHtmlShell frame loop -- draws the pointer shape of table T-269 for the grab area under the pointer.
+// File: SingleHtmlShell frame loop: draws the pointer shape of table T-269 for the grab area under the pointer.
 // @unit      UF-157  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -6,11 +6,12 @@
 import type { itemAtPointer } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { PointerPress } from '../../adapter/input-command-translator/input-command-translator'
+import { hasDraggedPastThreshold, type PointerPress } from '../../adapter/input-command-translator/input-command-translator'
 import type { ScreenPart } from '../../adapter/screen-renderer/screen-renderer'
-import { dualCursorFollowingIn, type FrameLoopHands, type FrameValues } from './frame-loop'
+import type { FrameLoopHands, FrameValues } from './frame-loop'
+import type { WindowGrab } from './tool-windows-hold'
+import { dualCursorFollowingIn } from './screen-session-queries'
 
-// see T-269
 type PointerFallback = 'ew-resize' | 'move' | 'pointer' | 'grab'
 
 type DrawnPointer = `url(data:image/svg+xml,${string}) ${number} ${number}, ${PointerFallback}`
@@ -37,7 +38,6 @@ export type Grabbed = NonNullable<ReturnType<typeof itemAtPointer>>
 
 export type GrabbedArea = Grabbed['grab']
 
-// see T-269
 export type PointerRow =
   | 'PK-1'
   | 'PK-3'
@@ -55,20 +55,18 @@ export type PointerRow =
   | 'PK-16'
   | 'PK-17'
   | 'PK-18'
+  | 'PK-19'
 
-// see T-266, T-269
 export type PointerFacing = 'start' | 'end'
 
 type PointerGrabArea = GrabbedArea
 
-// see T-269
 interface PointerOfGrab {
   readonly row: PointerRow
   readonly facing: PointerFacing
   readonly ink?: PointerInk
 }
 
-// see T-266, T-269
 const POINTER_BY_GRAB: Readonly<Record<PointerGrabArea, PointerOfGrab | null>> = {
   'GA-1': { row: 'PK-1', facing: 'start' },
   'GA-2': { row: 'PK-1', facing: 'end' },
@@ -100,13 +98,12 @@ const POINTER_BY_GRAB: Readonly<Record<PointerGrabArea, PointerOfGrab | null>> =
   'PTL-10': { row: 'PK-17', facing: 'start' },
 }
 
-// WHY: read by row ID: the map above is exhaustive over the grab rows, and a row outside it has none.
+// Why: read by row ID: the map above is exhaustive over the grab rows, and a row outside it has none.
 const POINTER_BY_ROW_ID: Readonly<Record<string, PointerOfGrab | null | undefined>> =
   POINTER_BY_GRAB
 
 type PointerInk = 'hollow' | 'filled'
 
-// see T-269
 const POINTER_INKS: Readonly<
   Record<PointerInk, { readonly fill: string; readonly outline: string }>
 > = {
@@ -114,13 +111,13 @@ const POINTER_INKS: Readonly<
   filled: { fill: '#000000', outline: '#ffffff' },
 }
 
-// WHY: square shapes are drawn on one grid and stretched to their row's side, so a changed side keeps the drawing.
+// Why: square shapes are drawn on one grid and stretched to their row's side, so a changed side keeps the drawing.
 const POINTER_GRID = 24
 
-// WHY: the head's point and the shaft's far end sit inside the grid by more than the outline's half width.
+// Why: the head's point and the shaft's far end sit inside the grid by more than the outline's half width.
 const BOX_ARROW_START_PATH = 'M2 12 L11 3 V8 H22 V16 H11 V21 Z'
 
-// WHY: a thin shaft and a head 6 units across (PK-4), traced as one outline so the edge runs all the way round.
+// Why: a thin shaft and a head 6 units across (PK-4), traced as one outline so the edge runs all the way round.
 const LINE_ARROW_END_PATH = 'M2 11 H13 V9 L22 12 L13 15 V13 H2 Z'
 
 const RESUME_ARROW_PATH = 'M2 3 H6 V10 H15 V6 L22 12 L15 18 V14 H6 V21 H2 Z'
@@ -145,32 +142,32 @@ function pointerCursor(
   return `url(data:image/svg+xml,${encoded}) ${hotspotX} ${hotspotY}, ${fallback}`
 }
 
-// see T-269
+// Spec: IMPS-1640, IMPS-1642
 /** @purity pure */
 function squarePointer(
   side: number,
   path: string,
   ink: PointerInk,
   join: 'round' | 'miter',
-  mirrored: boolean,
+  isMirrored: boolean,
   hotspot: { readonly x: number; readonly y: number },
   fallback: PointerFallback,
 ): DrawnPointer {
   const { fill, outline } = POINTER_INKS[ink]
-  // WHY: S-297 is in the image's own pixels, so the grid's units carry it back up by the stretch's ratio.
+  // Why: S-297 is in the image's own pixels, so the grid's units carry it back up by the stretch's ratio.
   const edge = (NOT_STORED_END_POINTER_SIZES['S-297'] * POINTER_GRID) / side
-  const mirror = mirrored ? ` transform='matrix(-1 0 0 1 ${POINTER_GRID} 0)'` : ''
+  const mirror = isMirrored ? ` transform='matrix(-1 0 0 1 ${POINTER_GRID} 0)'` : ''
   const picture =
     `<svg xmlns='http://www.w3.org/2000/svg' width='${side}' height='${side}' ` +
     `viewBox='0 0 ${POINTER_GRID} ${POINTER_GRID}'>` +
     `<path d='${path}'${mirror} fill='${fill}' stroke='${outline}' ` +
     `stroke-width='${edge}' stroke-linejoin='${join}'/></svg>`
-  const across = (mirrored ? POINTER_GRID - hotspot.x : hotspot.x) * (side / POINTER_GRID)
+  const across = (isMirrored ? POINTER_GRID - hotspot.x : hotspot.x) * (side / POINTER_GRID)
   const down = hotspot.y * (side / POINTER_GRID)
   return pointerCursor(picture, across, down, fallback)
 }
 
-// see PK-1
+// Spec: IMPS-1629
 /** @purity pure */
 function boxArrowPointer(ink: PointerInk, facing: PointerFacing): DrawnPointer {
   const side = NOT_STORED_END_POINTER_SIZES['S-249']
@@ -186,7 +183,7 @@ function boxArrowPointer(ink: PointerInk, facing: PointerFacing): DrawnPointer {
   )
 }
 
-// see PK-4
+// Spec: IMPS-1629
 /** @purity pure */
 function lineArrowPointer(): DrawnPointer {
   const side = NOT_STORED_END_POINTER_SIZES['S-249']
@@ -202,7 +199,7 @@ function lineArrowPointer(): DrawnPointer {
   )
 }
 
-// see PK-9
+// Spec: IMPS-1629
 /** @purity pure */
 function resumeArrowPointer(): DrawnPointer {
   return squarePointer(
@@ -216,7 +213,6 @@ function resumeArrowPointer(): DrawnPointer {
   )
 }
 
-// see PK-17, FR-135
 /** @purity pure */
 function parentLinkPointer(): DrawnPointer {
   const side = NOT_STORED_END_POINTER_SIZES['S-249']
@@ -224,8 +220,8 @@ function parentLinkPointer(): DrawnPointer {
   return squarePointer(side, PARENT_LINK_PATH, 'hollow', 'round', false, { x: middle, y: middle }, 'pointer')
 }
 
-// see PK-3
-// WHY: the triangle is set in by half the outline, so the edge stands inside S-294, not past it.
+// Spec: IMPS-1629
+// Why: the triangle is set in by half the outline, so the edge stands inside S-294, not past it.
 /** @purity pure */
 function fadeTrianglePointer(facing: PointerFacing): DrawnPointer {
   const [across, down] = NOT_STORED_END_POINTER_SIZES['S-294']
@@ -246,8 +242,8 @@ function fadeTrianglePointer(facing: PointerFacing): DrawnPointer {
   return pointerCursor(picture, corner.x, corner.y, 'ew-resize')
 }
 
-// see PK-5
-// WHY: S-295 is the circle across, outline and all, so the radius gives the outline back its half.
+// Spec: IMPS-1629, IMPS-1643
+// Why: S-295 is the circle across, outline and all, so the radius gives the outline back its half.
 /** @purity pure */
 function discPointer(ink: PointerInk, fallback: PointerFallback): DrawnPointer {
   const [hollowAcross, filledAcross] = NOT_STORED_END_POINTER_SIZES['S-295']
@@ -263,7 +259,6 @@ function discPointer(ink: PointerInk, fallback: PointerFallback): DrawnPointer {
   return pointerCursor(picture, middle, middle, fallback)
 }
 
-// see T-269
 const NATIVE_POINTER_BY_ROW: Readonly<Record<Exclude<PointerRow, 'PK-1' | 'PK-3' | 'PK-4' | 'PK-5' | 'PK-9' | 'PK-17'>, PointerShape>> = {
   'PK-7': 'pointer',
   'PK-8': 'grab',
@@ -275,9 +270,10 @@ const NATIVE_POINTER_BY_ROW: Readonly<Record<Exclude<PointerRow, 'PK-1' | 'PK-3'
   'PK-15': 'nesw-resize',
   'PK-16': 'copy',
   'PK-18': 'not-allowed',
+  'PK-19': 'grabbing',
 }
 
-// see T-269
+// Spec: T-269, IMPS-1629, IMPS-1643
 /** @purity pure */
 export function pointerImageOf(
   row: PointerRow,
@@ -302,10 +298,30 @@ export function pointerImageOf(
   }
 }
 
+const WINDOW_GRAB_POINTERS: { readonly [R in Exclude<WindowGrab['region'], 'titleBand'>]: PointerRow } = {
+  left: 'PK-12',
+  right: 'PK-12',
+  top: 'PK-13',
+  bottom: 'PK-13',
+  topLeft: 'PK-14',
+  bottomRight: 'PK-14',
+  topRight: 'PK-15',
+  bottomLeft: 'PK-15',
+  columnBorder: 'PK-10',
+}
+
+// Spec: IMPS-1634, IMPS-1638
+// Why: the title band keeps the host's pointer (CR-621 decision 11); an edge or a border names its row.
+/** @purity pure */
+export function windowGrabPointerOf(on: ScreenPart | null): PointerShape | null {
+  const region = on?.windowGrab?.region
+  return region === undefined || region === 'titleBand' ? null : pointerImageOf(WINDOW_GRAB_POINTERS[region])
+}
+
 type HighlightBoxPart = NonNullable<Grabbed['boxPart']>
 
-// see HB-8, HB-9, HB-10, HB-11, HB-12, FR-106
-// WHY: GR-14 names one grab row for the whole box, so the row of table T-269 is read off the part the press found.
+// Spec: HB-8, HB-9, HB-10, HB-11, HB-12, FR-106, IMPS-1637
+// Why: GR-14 names one grab row for the whole box, so the row of table T-269 is read off the part the press found.
 /** @purity pure */
 function highlightBoxPointerRowOf(part: HighlightBoxPart | undefined): PointerRow | null {
   if (part === undefined) return 'PK-11'
@@ -321,29 +337,35 @@ function highlightBoxPointerRowOf(part: HighlightBoxPart | undefined): PointerRo
   }
 }
 
-// see IN-2, FR-106
+// Spec: IN-2, FR-106, IMPS-1629, IMPS-1630, IMPS-1631, IMPS-1632, IMPS-1633, IMPS-1644, IMPS-1645, IMPS-1427, IMPS-1428, IMPS-2072
 /** @purity pure */
-export function pointerRowOf(hit: Grabbed | null, armed: boolean): PointerRow | null {
-  if (armed || hit === null) return null
+export function pointerRowOf(hit: Grabbed | null, isArmed: boolean): PointerRow | null {
+  if (isArmed || hit === null) return null
+  if (hit.isPulled === true) return 'PK-7'
   if (hit.grab === 'GR-14' && hit.item.kind === 'highlightBox') return highlightBoxPointerRowOf(hit.boxPart)
   if (hit.grab === 'GR-14' && hit.item.kind === 'commentBox') return hit.boxPart?.kind === 'anchor' ? 'PK-11' : 'PK-8'
   if (hit.grab === 'PTL-10') return hit.item.kind === 'parentTaskLink' && !hit.item.isStated ? 'PK-18' : 'PK-17'
   return POINTER_BY_ROW_ID[hit.grab]?.row ?? null
 }
 
-// see T-266
+// Spec: IMPS-1629
 /** @purity pure */
 function pointerFacingOf(hit: Grabbed): PointerFacing {
   return POINTER_BY_ROW_ID[hit.grab]?.facing ?? 'start'
 }
 
-// see T-266, T-269
+// Spec: IMPS-1629, IMPS-1641
 /** @purity pure */
 function pointerInkOf(hit: Grabbed): PointerInk {
   return POINTER_BY_ROW_ID[hit.grab]?.ink ?? 'hollow'
 }
 
 export type PointerShapeHands = Pick<FrameLoopHands, 'readPressed' | 'readSession'>
+
+// Spec: IMPS-2023, PK-8, PK-19
+// Why: both are environment shapes, one spelling per row, so a held palm is told by its shape alone.
+const PALM_POINTER = pointerImageOf('PK-8')
+const CLOSED_HAND_POINTER = pointerImageOf('PK-19')
 
 /** @purity non-pure */
 export function pressedPointerShapeOf(hands: PointerShapeHands) {
@@ -352,8 +374,9 @@ export function pressedPointerShapeOf(hands: PointerShapeHands) {
     readonly shape: PointerShape | null
   } | null = null
 
-  // see FR-106
-  // WHY: keyed on the press's own point and read off what it grabbed, so every rebuild keeps the shape.
+  // Spec: IMPS-1628, IMPS-2023, IMPS-1258, IMPS-1270
+  // Why: keyed on the press's own point and read off what it grabbed, so every rebuild keeps the shape;
+  // a palm press turns into the closed hand once dragged past S-208 and keeps it until the release.
   /** @purity non-pure */
   function pointerShapeAt(
     frame: FrameValues,
@@ -371,6 +394,9 @@ export function pressedPointerShapeOf(hands: PointerShapeHands) {
       const { at } = pressed
       pointerShapeOfPress = { at, shape: pointerShapeUnder(hands, frame, at, pressed.on, pressed.hit) }
     }
+    if (pointerShapeOfPress.shape === PALM_POINTER && hasDraggedPastThreshold(pressed, { x, y })) {
+      pointerShapeOfPress = { at: pointerShapeOfPress.at, shape: CLOSED_HAND_POINTER }
+    }
     return pointerShapeOfPress.shape
   }
 
@@ -379,8 +405,8 @@ export function pressedPointerShapeOf(hands: PointerShapeHands) {
 
 export type PressedPointerShape = ReturnType<typeof pressedPointerShapeOf>
 
-// see IN-2
-/** @purity semi-pure-b */
+// Spec: IN-2, AR-4, IMPS-1426, PK-19
+/** @purity semi-pure-mutable */
 function pointerShapeUnder(
   hands: PointerShapeHands,
   frame: FrameValues,
@@ -390,19 +416,18 @@ function pointerShapeUnder(
 ): PointerShape | null {
   const pressed = hands.readPressed()
   const session = hands.readSession()
-  if (pressed !== null && pressed.pressRow === 'PTD-1') return 'grabbing'
+  if (pressed !== null && pressed.pressRow === 'PTD-1') return CLOSED_HAND_POINTER
   if (pressed !== null && pressed.pressRow === 'PTD-7') return pointerImageOf('PK-16')
   if (on !== null) return null
   if (regionAtPointer(frame.regions, point.x, point.y) !== 'taskGroupArea') return null
   if (dualCursorFollowingIn(session) !== null) return null
-  const armed = armedOf(session.screen.armModeState)
+  const armed = armedOf(session.screen.currentArmModeState)
   if (armed?.kind === 'parentTaskArmed') return pointerImageOf('PK-17')
   const isArmedDependency = armed?.kind === 'dependencyArmed'
   const row = pointerRowOf(hit, isArmedDependency)
   if (row !== null && hit !== null) return pointerImageOf(row, pointerFacingOf(hit), pointerInkOf(hit))
   if (isArmedDependency) {
-    // see IN-2, AR-4, PTD-3
-    // WHY: over a grab area the plain arrow stays, as nothing an armed dependency hits may promise a move.
+    // Why: over a grab area the plain arrow stays, as nothing an armed dependency hits may promise a move.
     if (hit !== null) return 'default'
     return 'crosshair'
   }
@@ -415,7 +440,7 @@ function pointerShapeUnder(
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_END_POINTER_SIZES: {
   readonly 'S-249': number
   readonly 'S-294': readonly [number, number]

@@ -1,6 +1,6 @@
 // CR-609 (wave 3): table T-280, the settings entry pressed while the settings are shown hides the panel; the selection stays.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,19 +12,21 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { unbroken } from './spec-table'
+import { readStateMachineView } from './state-machine-manuscript'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see FR-072
+// Spec: FR-072
 const FR_072_CLOSES_WHILE_SHOWN =
-  '⭐ パネルが文書の設定を出しているあいだに、設定を出す入口をもう一度押したときは、プロパティパネルを閉じること（MUST）'
-const FR_072_EITHER_WAY = '直前の選択物が在っても無くても同じとし、選択物へは戻さない'
-const FR_072_OPENING_KEEPS_THE_SELECTION = '設定を開いても選択を解除しないこと。'
-const FR_072_CLOSING_KEEPS_THE_SELECTION = '⛔ **パネルを出すのをやめても、選択を解除してはならない（MUST NOT）**'
+  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、直前の選択物の有無によらず、プロパティパネルを閉じること（`_assets/tbl-state-machines.md` の 表 T-280 の `propertiesPanelContentStateMachine`）。' +
+  'プロパティパネルが文書設定を出している間、設定を出す入口を再び押したとき、`GRS` は、中身を選択物へ戻さないこと。'
+const FR_072_EITHER_WAY = '直前の選択物の有無によらず、プロパティパネルを閉じること'
+const FR_072_OPENING_KEEPS_THE_SELECTION = '文書設定を開いたとき、`GRS` は、選択を解除しないこと。'
+const FR_072_CLOSING_KEEPS_THE_SELECTION = 'プロパティパネルを出すのをやめたとき、`GRS` は、選択を解除しないこと。'
 const FR_072_SETTINGS_AFTER_A_CLOSE =
-  '⭐ 文書の設定を出したままパネルを閉じたあとに、設定を出す入口を押したときは、設定を出すこと（MUST）'
-const FR_072_A_CLOSE_IS_NOT_AGAIN = '閉じたあとの押しは、上の「もう一度」に数えない。'
-const FR_072_NOT_THE_SELECTION_AFTER_A_CLOSE = '⛔ 閉じたあとの押しで、中身を直前の選択物へ切り替えてはならない（MUST NOT）'
+  '文書設定を出したままプロパティパネルを閉じたあとに設定を出す入口を押したとき、`GRS` は、文書設定を出すこと（閉じたあとの押しは `IMPS-83` の「再び押した」に数えない）。'
+const FR_072_A_CLOSE_IS_NOT_AGAIN = '閉じたあとの押しは `IMPS-83` の「再び押した」に数えない'
+const FR_072_NOT_THE_SELECTION_AFTER_A_CLOSE = '文書設定を出したままプロパティパネルを閉じたあとに設定を出す入口を押したとき、`GRS` は、中身を直前の選択物へ切り替えないこと。'
 
 describe('CR-609 -- FR-072 still says it, word for word', () => {
   it.each([
@@ -53,11 +55,9 @@ type RawRegion = {
   readonly machines: readonly RawMachine[]
 }
 
-// WHY: the manuscript is the single source of table T-280 (Chapter 1.9: the cases are fixed
+// Why: the manuscript is the single source of table T-280 (Chapter 1.12: the cases are fixed
 // data copied from the table, here read from it).
-const MANUSCRIPT = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8'),
-) as { readonly regions: readonly RawRegion[] }
+const MANUSCRIPT = readStateMachineView() as { readonly regions: readonly RawRegion[] }
 
 const SCREEN_REGION = MANUSCRIPT.regions.find((one) => one.region === 'screen')
 if (SCREEN_REGION === undefined) throw new Error('state-machines.json has no region "screen"')
@@ -73,7 +73,7 @@ const MACHINE: RawMachine = FOUND_MACHINE
 const ROW = MACHINE.transitions[EVENT]
 if (ROW === undefined) throw new Error(`table T-280 ${MACHINE_NAME} has no row for ${EVENT}`)
 
-// see T-280
+// Spec: T-280
 function cellOf(from: string): RawCell {
   const cell = ROW?.[from]
   if (cell === undefined) throw new Error(`table T-280 has no cell ${from} x ${EVENT}`)
@@ -90,6 +90,7 @@ function carriesOf(state: string): readonly string[] {
 const HIDDEN = 'hidden'
 const SELECTION_DISPLAYED = 'selectionDisplayed'
 const SETTINGS_DISPLAYED = 'documentSettingsDisplayed'
+const SETTINGS_LEFT = 'documentSettingsLeft'
 
 describe('CR-609 -- the premises read from table T-280', () => {
   it('the settingsEntryPressed row has the three cells E-03 leaves, and none of them has a guard or an effect', () => {
@@ -113,26 +114,33 @@ describe('CR-609 -- the premises read from table T-280', () => {
     expect(carriesOf(SELECTION_DISPLAYED)).toEqual(['subject'])
   })
 
-  // see FR-156, FR-157, FR-159
-  it('the event carries nothing; besides this machine only the three settings drafts take it; no root cell takes it', () => {
+  // Spec: FR-156, FR-157, FR-159
+  // Why: DFC-3742 (rule 07 R4): one event moves one machine; the drafts move on documentSettingsLeft, which
+  // the exit of documentSettingsDisplayed raises, no longer on this event under a guard.
+  it('the event carries nothing; only this machine takes it; the three settings drafts take the event the settings exit raises; no root cell takes it', () => {
     expect(REGION.events.find((one) => one.key === EVENT)?.carries).toEqual([])
     const takers = REGION.machines.filter((one) => EVENT in one.transitions).map((one) => one.name)
-    expect(takers).toEqual([MACHINE_NAME, 'baseTimeZoneDraftStateMachine', 'timeShiftDraftStateMachine', 'wholeScheduleShiftDraftStateMachine'])
-    for (const draft of REGION.machines.filter((one) => one.name !== MACHINE_NAME && EVENT in one.transitions)) {
-      const cells = Object.values(draft.transitions[EVENT] ?? {}) as readonly { readonly guard?: readonly { readonly name: string }[] }[]
-      expect(cells.map((cell) => cell.guard?.map((one) => one.name)), draft.name).toEqual([['isLeavingDocumentSettings']])
+    expect(takers).toEqual([MACHINE_NAME])
+    const exit = (MACHINE.states.find((one) => one.key === SETTINGS_DISPLAYED) as { readonly exit?: { readonly raises?: string } } | undefined)?.exit
+    expect(exit?.raises, `${SETTINGS_DISPLAYED} exit`).toBe(SETTINGS_LEFT)
+    const leftTakers = REGION.machines.filter((one) => SETTINGS_LEFT in one.transitions).map((one) => one.name)
+    expect(leftTakers).toEqual(['baseTimeZoneDraftStateMachine', 'timeShiftDraftStateMachine', 'wholeScheduleShiftDraftStateMachine'])
+    for (const draft of REGION.machines.filter((one) => SETTINGS_LEFT in one.transitions)) {
+      const cells = Object.values(draft.transitions[SETTINGS_LEFT] ?? {}) as readonly { readonly guard?: readonly unknown[] }[]
+      expect(cells.map((cell) => cell.guard), draft.name).toEqual([undefined])
     }
     expect(Object.keys(REGION.root.transitions)).not.toContain(EVENT)
+    expect(Object.keys(REGION.root.transitions)).not.toContain(SETTINGS_LEFT)
   })
 })
 
-// see T-280, T-293, FR-072
+// Spec: T-280, T-293, FR-072
 const TASK_1 = { kind: 'task', uid: 1 } as const
 const CHOICE = { selection: { items: [TASK_1], isOrdered: false }, taskGroupIds: [] as readonly string[] }
 
 type Loose = Record<string, unknown>
 
-// WHY: a state that carries nothing is its kind alone (R4.4), so the value a cell lands on is
+// Why: a state that carries nothing is its kind alone (R4.4), so the value a cell lands on is
 // built from the table's state row, never from the code.
 function panelValue(state: string): Loose {
   if (state === SELECTION_DISPLAYED) return { kind: state, subject: CHOICE }
@@ -144,12 +152,12 @@ function sessionWith(panelState: string, isSomethingSelected: boolean): ScreenSe
   const selection = isSomethingSelected
     ? {
         ...emptyScreenSession.selection,
-        selectionState: { kind: 'objectsSelected', selectedObjects: { items: [TASK_1], isOrdered: false } },
+        currentSelectionState: { kind: 'objectsSelected', selectedObjects: { items: [TASK_1], isOrdered: false } },
       }
     : emptyScreenSession.selection
   return {
     ...emptyScreenSession,
-    screen: { ...emptyScreenSession.screen, propertiesPanelContentState: panelValue(panelState) },
+    screen: { ...emptyScreenSession.screen, currentPropertiesPanelContentState: panelValue(panelState) },
     selection,
   } as unknown as ScreenSession
 }
@@ -157,7 +165,7 @@ function sessionWith(panelState: string, isSomethingSelected: boolean): ScreenSe
 const PRESS = { type: EVENT } as unknown as SessionEvent
 
 function panelOf(session: ScreenSession): Loose {
-  return (session.screen as unknown as Loose)['propertiesPanelContentState'] as Loose
+  return (session.screen as unknown as Loose)['currentPropertiesPanelContentState'] as Loose
 }
 
 function press(session: ScreenSession): ScreenSession {
@@ -175,6 +183,7 @@ const CELLS: readonly (readonly [string, boolean])[] = [
 ]
 
 describe('CR-609 -- each cell of the settingsEntryPressed row, against advanceScreenSession', () => {
+  // Spec: IMPS-82
   it.each(CELLS)('%s x settingsEntryPressed, something selected: %s', (from, isSomethingSelected) => {
     const before = sessionWith(from, isSomethingSelected)
     const after = press(before)
@@ -186,13 +195,14 @@ describe('CR-609 -- each cell of the settingsEntryPressed row, against advanceSc
     )
     const screenBefore = before.screen as unknown as Loose
     const screenAfter = after.screen as unknown as Loose
-    for (const key of Object.keys(screenBefore).filter((one) => one !== 'propertiesPanelContentState')) {
+    for (const key of Object.keys(screenBefore).filter((one) => one !== 'currentPropertiesPanelContentState')) {
       expect(screenAfter[key], `no other cell of table T-280 takes ${EVENT}: ${key} is kept`).toBe(screenBefore[key])
     }
   })
 })
 
 describe('CR-609 section 8 wave 3 -- pressing the settings entry again while the settings are shown', () => {
+  // Spec: IMPS-97
   it('(a) after a selection was shown: the first press shows the settings, the second hides the panel, and the selection stays', () => {
     const start = sessionWith(SELECTION_DISPLAYED, true)
     const shown = press(start)
@@ -211,6 +221,7 @@ describe('CR-609 section 8 wave 3 -- pressing the settings entry again while the
     expect(closed.selection, FR_072_CLOSING_KEEPS_THE_SELECTION).toBe(start.selection)
   })
 
+  // Spec: IMPS-84
   it('(c) opened from a closed panel while a selection stays: one press shows the settings, the next hides the panel, the selection stays', () => {
     const start = sessionWith(HIDDEN, true)
     const shown = press(start)
@@ -220,6 +231,7 @@ describe('CR-609 section 8 wave 3 -- pressing the settings entry again while the
     expect(closed.selection, FR_072_CLOSING_KEEPS_THE_SELECTION).toBe(start.selection)
   })
 
+  // Spec: IMPS-85
   it('a press after the closing press shows the settings again, not the selection shown before', () => {
     const start = sessionWith(SELECTION_DISPLAYED, true)
     const closed = press(press(start))

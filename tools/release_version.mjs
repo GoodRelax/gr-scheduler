@@ -32,7 +32,7 @@ export function releaseNoteOf(fileName) {
   return { stage: found[1], compact: found[2], isJapanese: found[3] !== undefined, tag: `${found[1]}-${found[2]}` }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 export function releaseNotesIn(root = ROOT) {
   return readdirSync(join(root, RELEASE_NOTES)).map((name) => ({ name, note: releaseNoteOf(name) }))
 }
@@ -71,7 +71,7 @@ function main() {
   }
   const pkg = readFileSync(join(ROOT, 'package.json'), 'utf8')
   const lock = readFileSync(join(ROOT, 'package-lock.json'), 'utf8')
-  // WHY: package.json has one version line at its top; the lock has its own and packages[""]'s, the first two.
+  // Why: package.json has one version line at its top; the lock has its own and packages[""]'s, the first two.
   const nextPkg = withVersion(pkg, compact, 1)
   const nextLock = withVersion(lock, compact, 2)
   const parsedLock = JSON.parse(nextLock)

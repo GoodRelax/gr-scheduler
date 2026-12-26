@@ -19,19 +19,19 @@ function cellOf(table: string, id: string, heading: string): string {
   return unbroken(cell)
 }
 
-// see S-487, FR-131
-const TOLERANCE_KEY = 'parentTaskProgressToleranceDays'
+// Spec: S-487, FR-131
+const TOLERANCE_KEY = 'parentTaskProgressToleranceWorkingDays'
 
-// WHY: May 2027 has no exception in the bundled calendar, which works Monday to Friday; 2027-05-21 is a Friday.
+// Why: May 2027 has no exception in the bundled calendar, which works Monday to Friday; 2027-05-21 is a Friday.
 const day = (month: number, date: number, hour: number): string =>
   `2027-${String(month).padStart(2, '0')}-${String(date).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00`
 const S = (month: number, date: number): string => day(month, date, 8)
 const F = (month: number, date: number): string => day(month, date, 17)
 const STATUS = F(5, 21)
 
-// see AT-46
+// Spec: AT-46
 const FS = 1
-const after = (uid: number): Loose => ({ predecessorUid: uid, linkType: FS, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] })
+const after = (uid: number): Loose => ({ predecessorUid: uid, type: FS, linkLag: 0, lagFormat: 7 })
 
 interface Row {
   readonly id: string
@@ -40,18 +40,21 @@ interface Row {
 }
 
 function documentOf(rows: readonly Row[], tolerance: number): Document {
-  const raw = taskGroupDocument(rows.map((row) => ({ id: row.id, parentId: row.parentId })))
-  raw.schedule.project.statusDate = STATUS
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.project[TOLERANCE_KEY] = tolerance
-  raw.schedule.tasks = rows.flatMap((row) => row.tasks)
-  raw.schedule.taskGroupMembers = rows.flatMap((row) => row.tasks.map((task) => ({ taskUid: task['uid'], taskGroupId: row.id })))
+  const idOf = (label: string): string => `71600000-0000-4000-8000-${String(rows.findIndex((row) => row.id === label)).padStart(12, '0')}`
+  const raw = taskGroupDocument(rows.map((row) => ({ id: idOf(row.id), parentId: row.parentId === null ? null : idOf(row.parentId) })))
+  raw.scheduleData.project.statusDate = STATUS
+  raw.scheduleData.highestIssuedUid = 1000
+  // Spec: S-487
+  raw.documentSettings.delayDiagnosisSettings = { [TOLERANCE_KEY]: tolerance }
+  raw.scheduleData.tasks = rows.flatMap((row) =>
+    row.tasks.map((task) => ({ ...task, grs: { ...(task['grs'] as object), taskGroupId: idOf(row.id) } })),
+  )
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
 
-// WHY: one task per task group; every child task group sits under its parent's task group; `alone` tasks sit in task groups of their own.
+// Why: one task per task group; every child task group sits under its parent's task group; `alone` tasks sit in task groups of their own.
 const familyOf = (parent: Loose, children: readonly Loose[], alone: readonly Loose[] = []): readonly Row[] => [
   { id: 'r0', parentId: null, tasks: [parent] },
   ...children.map((child, index) => ({ id: `r${index + 1}`, parentId: 'r0', tasks: [child] })),
@@ -59,7 +62,7 @@ const familyOf = (parent: Loose, children: readonly Loose[], alone: readonly Loo
 ]
 
 function diagnose(document: Document): DelayDiagnosticsReport {
-  return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.schedule))
+  return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
@@ -77,7 +80,7 @@ const C2 = 402
 const SUCCESSOR_ONE = 410
 const SUCCESSOR_TWO = 411
 
-// WHY: G's point is 05-06 and the leaves' points are 05-12 and 05-19, so 4 working days (Thu, Fri, Mon, Tue) lie outside.
+// Why: G's point is 05-06 and the leaves' points are 05-12 and 05-19, so 4 working days (Thu, Fri, Mon, Tue) lie outside.
 // Each leaf runs past its plan with nothing after it, so each is DG-2 and G, without VS-6, is DG-3.
 const LEFT_DAYS = 4
 const bottleneckBelow = (tolerance: number): Document =>
@@ -89,7 +92,7 @@ const bottleneckBelow = (tolerance: number): Document =>
     tolerance,
   )
 
-// WHY: the same left-of-its-work parent, but its planned end 05-14 is past (DL-1), so G is late (DG-4) without VS-6.
+// Why: the same left-of-its-work parent, but its planned end 05-14 is past (DL-1), so G is late (DG-4) without VS-6.
 // Each leaf is followed by a task that starts on 06-30, so the delay is absorbed and no leaf pushes a terminal (DQ-4 is 0): no bottleneck.
 const lateParent = (tolerance: number): Document =>
   documentOf(
@@ -100,8 +103,8 @@ const lateParent = (tolerance: number): Document =>
         inProgress(C2, 'Second leaf', S(5, 10), F(5, 14), F(5, 12), { parentTaskUid: G }),
       ],
       [
-        taskOf(SUCCESSOR_ONE, { name: 'After one', start: S(6, 30), finish: F(7, 2), dependencies: [after(C1)] }),
-        taskOf(SUCCESSOR_TWO, { name: 'After two', start: S(6, 30), finish: F(7, 2), dependencies: [after(C2)] }),
+        taskOf(SUCCESSOR_ONE, { name: 'After one', start: S(6, 30), finish: F(7, 2), predecessorLinks: [after(C1)] }),
+        taskOf(SUCCESSOR_TWO, { name: 'After two', start: S(6, 30), finish: F(7, 2), predecessorLinks: [after(C2)] }),
       ],
     ),
     tolerance,
@@ -131,12 +134,12 @@ describe('CR-716 -- the sentences these cases are driven by', () => {
   })
 
   it.each([
-    '表 T-311 の `VS-6` が許す日数は、文書の `Project.parentTaskProgressToleranceDays`（`_assets/tbl-settings.md` の 表 T-216 の `S-487`）とすること（MUST）。',
-    '各 `Task` の進捗マーカーを 表 T-315 の状態のうち優先順の最も高いもので描くこと。',
+    '`GRS` は、表 T-311 の `VS-6` が許す日数を、文書の `documentSettings.delayDiagnosisSettings.parentTaskProgressToleranceWorkingDays`（`_assets/tbl-settings.md` の 表 T-202 の `S-487`）とすること。',
+    '各 `Task` の進捗ステータスマークを 表 T-315 の状態のうち優先順の最も高いもので描くこと。',
     '紫を最上位に置くのは、信用できない数字の上に出た赤や `!!` は誤りでありうるからである。',
     '親の進み具合の点が配下の点から外れる疑義（表 T-311 の `VS-6`）も紫に入れる',
     '疑義と記載漏れは、表 T-315 が `DG-1` とするもの（表 T-311 の `VS-6`、表 T-312 の `VO-3` の先行と `VO-5`）のほかはマーカーを塗らない',
-    '⛔ `GRS` は断定しない。マーカーを塗らない —— ただし `VS-6` の親は 表 T-315 の `DG-1` とする（理由はその行）。',
+    '`GRS` は、疑義（表 T-311）のうち `VS-6` の親だけを 表 T-315 の `DG-1` とすること。`GRS` は、`VS-6` のほかの疑義でマーカーを塗らないこと。',
   ])('the requirements still say: %s', (sentence) => {
     expect(REQUIREMENTS).toContain(sentence)
   })
@@ -206,7 +209,7 @@ describe('CR-716 S-487 -- widening the tolerance until VS-6 disappears removes t
 })
 
 describe('CR-716 T-311 -- the other rows of T-311 do not make DG-1', () => {
-  // WHY: P ends on 05-10 by actual and the successor T started on 05-07, so the dates break the link's direction (VS-4); P is finished, so VS-3 and VO-3 stay quiet.
+  // Why: P ends on 05-10 by actual and the successor T started on 05-07, so the dates break the link's direction (VS-4); P is finished, so VS-3 and VO-3 stay quiet.
   const VS_4 = (): Document =>
     documentOf(
       [
@@ -215,18 +218,18 @@ describe('CR-716 T-311 -- the other rows of T-311 do not make DG-1', () => {
           parentId: null,
           tasks: [
             taskOf(300, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 10), percentComplete: 100 }),
-            inProgress(301, 'Early start', S(5, 10), F(5, 14), F(5, 11), { actualStart: S(5, 7), dependencies: [after(300)] }),
+            inProgress(301, 'Early start', S(5, 10), F(5, 14), F(5, 11), { actualStart: S(5, 7), predecessorLinks: [after(300)] }),
           ],
         },
       ],
       DEFAULT_TOLERANCE,
     )
 
-  // WHY: the actual start 05-24 is after the status date 05-21 (VS-5).
+  // Why: the actual start 05-24 is after the status date 05-21 (VS-5).
   const VS_5 = (): Document =>
     documentOf([{ id: 'r0', parentId: null, tasks: [inProgress(310, 'Started ahead', S(5, 24), F(5, 28), F(5, 25))] }], DEFAULT_TOLERANCE)
 
-  // WHY: the predecessor has not started and the FS successor has (VS-3); the finding stands on the successor.
+  // Why: the predecessor has not started and the FS successor has (VS-3); the finding stands on the successor.
   const VS_3 = (): Document =>
     documentOf(
       [
@@ -235,13 +238,14 @@ describe('CR-716 T-311 -- the other rows of T-311 do not make DG-1', () => {
           parentId: null,
           tasks: [
             taskOf(320, { name: 'Not started', start: S(5, 3), finish: F(5, 7) }),
-            inProgress(321, 'Started', S(5, 10), F(5, 14), F(5, 11), { dependencies: [after(320)] }),
+            inProgress(321, 'Started', S(5, 10), F(5, 14), F(5, 11), { predecessorLinks: [after(320)] }),
           ],
         },
       ],
       DEFAULT_TOLERANCE,
     )
 
+  // Spec: IMPS-579
   it.each([
     ['VS-4', VS_4, 301],
     ['VS-5', VS_5, 310],
@@ -258,13 +262,13 @@ describe('CR-716 T-311 -- the other rows of T-311 do not make DG-1', () => {
     ['VS-3', VS_3, 321],
   ] as const)('DT-1 %s: the task is told as doubtful, not as DG-1', (_row, make, uid) => {
     const document = make()
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.schedule)
+    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     expect(rows.find((one) => one.taskUid === uid)?.status).toBe('doubtful')
   })
 })
 
 describe('CR-716 DX-7 -- the count not analyzed equals the number of DG-1 tasks', () => {
-  // WHY: a finished predecessor 330 and a milestone 331 with no actualFinish: every predecessor is done, so VO-5 stands and the milestone is DG-1 as well.
+  // Why: a finished predecessor 330 and a milestone 331 with no actualFinish: every predecessor is done, so VO-5 stands and the milestone is DG-1 as well.
   const withMilestone = (tolerance: number): Document =>
     documentOf(
       familyOf(
@@ -274,10 +278,10 @@ describe('CR-716 DX-7 -- the count not analyzed equals the number of DG-1 tasks'
           inProgress(C2, 'Second leaf', S(5, 10), F(5, 14), F(5, 12), { parentTaskUid: G }),
         ],
         [
-          taskOf(SUCCESSOR_ONE, { name: 'After one', start: S(6, 30), finish: F(7, 2), dependencies: [after(C1)] }),
-          taskOf(SUCCESSOR_TWO, { name: 'After two', start: S(6, 30), finish: F(7, 2), dependencies: [after(C2)] }),
+          taskOf(SUCCESSOR_ONE, { name: 'After one', start: S(6, 30), finish: F(7, 2), predecessorLinks: [after(C1)] }),
+          taskOf(SUCCESSOR_TWO, { name: 'After two', start: S(6, 30), finish: F(7, 2), predecessorLinks: [after(C2)] }),
           taskOf(330, { name: 'Done', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), actualFinish: F(5, 7), percentComplete: 100 }),
-          taskOf(331, { name: 'Gate', milestone: true, start: S(5, 10), finish: S(5, 10), dependencies: [after(330)] }),
+          taskOf(331, { name: 'Gate', milestone: true, start: S(5, 10), finish: S(5, 10), predecessorLinks: [after(330)] }),
         ],
       ),
       tolerance,
@@ -302,7 +306,7 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
     ['late parent', lateParent],
   ] as const)('%s: the parent is a DG-1 row (not doubtful) whose reason carries the VS-6 finding', (_name, make) => {
     const document = make(DEFAULT_TOLERANCE)
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.schedule)
+    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     const row = rows.find((one) => one.taskUid === G)
     expect(row?.status).toBe('DG-1')
     expect(row?.reason.kind).toBe('unreliable')
@@ -312,21 +316,21 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
 
   it('the leaves are listed on their own statuses, not as DG-1', () => {
     const document = bottleneckBelow(DEFAULT_TOLERANCE)
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.schedule)
+    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     expect(rows.filter((one) => one.status === 'DG-1').map((one) => one.taskUid)).toEqual([G])
     expect(rows.find((one) => one.taskUid === C1)?.status).toBe('DG-2')
   })
 
   it('the tolerance widened: the parent is a DG-3 row and no row carries VS-6', () => {
     const document = bottleneckBelow(WIDE_TOLERANCE)
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.schedule)
+    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     expect(rows.find((one) => one.taskUid === G)?.status).toBe('DG-3')
     expect(rows.filter((one) => one.status === 'DG-1')).toEqual([])
   })
 
   it('the report counts the row once: DT-1 gives a task one row, and the VS-6 parent is not also listed doubtful', () => {
     const document = bottleneckBelow(DEFAULT_TOLERANCE)
-    const rows = delayDiagnosticsReportRows(diagnose(document), document.schedule)
+    const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     expect(rows.filter((one) => one.taskUid === G)).toHaveLength(1)
   })
 })

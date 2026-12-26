@@ -1,6 +1,6 @@
 // DFC-2260 spec-only cases: FR-029 / T-280 -- while U-56 or U-61 awaits its answer, the palette entrances that would only be refused with RS-27 (IC-62, and IC-41 while the watermark shows) are drawn faint; pressing one tells RS-27 and changes no surface.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,10 +16,10 @@ import {
 import { unbroken } from './spec-table'
 import { jsonBytes, paletteStage, surfaceOfEntrance, there, type PaletteStage } from './wp-p1-palette-stage'
 
-const MACHINES = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
+const MACHINES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
 
 const FR_029_FAINT =
-  'その入口を押しても、いま文書にも画面にも何も変えられないときは、その入口を薄く描くこと（MUST）'
+  '`GRS` は、押してもいま文書にも画面にも何も変えられない入口を薄く描くこと。'
 const REFUSES_ANOTHER = '開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ'
 
 const ROSTER_ENTRANCE = 'IC-62'
@@ -42,8 +42,8 @@ async function withOpenChooser(): Promise<PaletteStage> {
 
 async function withDifferenceReview(): Promise<PaletteStage> {
   const built = await paletteStage()
-  const renamed = oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1) as unknown as { schedule: { tasks: { name: string }[] } }
-  const first = renamed.schedule.tasks[0]
+  const renamed = oneTaskGroupDocument('Here', HERE_TASK_GROUP, 1) as unknown as { scheduleData: { tasks: { name: string }[] } }
+  const first = renamed.scheduleData.tasks[0]
   if (first === undefined) throw new Error('the bench document holds no Task')
   first.name = 'Renamed by the import'
   await built.open(built.file('same.json', jsonBytes(renamed)))
@@ -52,6 +52,7 @@ async function withDifferenceReview(): Promise<PaletteStage> {
   return built
 }
 
+// Spec: FR-029, T-280, U-56, U-61
 describe('DFC-2260 -- the manuscript these cases are driven by', () => {
   it('FR-029 still states the faint rule, and T-280 still refuses another surface while U-56 / U-61 awaits', () => {
     expect(REQUIREMENTS).toContain(FR_029_FAINT)
@@ -60,6 +61,7 @@ describe('DFC-2260 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: FR-029, IC-62, IC-41, U-56, RO-1, U-61, U-54, IC-95
 describe('DFC-2260 -- FR-029 the palette entrances beside a surface that awaits an answer', () => {
   it('control: with no surface standing, IC-62 and IC-41 are not faint', async () => {
     const built = await paletteStage()
@@ -105,6 +107,7 @@ describe('DFC-2260 -- FR-029 the palette entrances beside a surface that awaits 
   })
 })
 
+// Spec: T-280, IC-62, U-56, RO-1, IC-41, RS-27
 describe('DFC-2260 -- T-280 pressing a faint entrance', () => {
   it('IC-62 while U-56 awaits: it is no surface entry (CR-722 RO-1), so nothing is told and U-56 stays', async () => {
     const built = await withOpenChooser()

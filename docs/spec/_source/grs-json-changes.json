@@ -1,12 +1,39 @@
 {
- "$schema": "./grs-json-changes.schema.json",
+ "$schema": "../../development-rules/manuscript-schemas/grs-json-changes.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "The change ledger of the GRS JSON format (FR-073, Chapter 6.2 of 05-07-design.md): one element per changed column, oldest first, appended only -- an earlier element is never rewritten.",
-  "EMPTY UNTIL OFFICIAL USE IS DECLARED: while S-541 of table T-206 is null, nothing may be added here; a format change before then refuses an older document instead (FR-073). Check 76 holds both directions.",
+  "WRITTEN FROM CR-851 ON (JDG-3262 overturns in part the 'empty until official use' rule of JDG-1677; JDG-3765): CR-851 writes ONE element -- GRS refuses an alpha document as a whole (kind refused) and points to the converter page. From beta on, every CR that changes the shape adds one element per changed key. While S-541 of table T-206 is null, an element may only come from a ruling check 76 lists (RULED_BEFORE_DECLARATION); a format change otherwise refuses an older document (FR-073). CR-905 adds the two elements of 1.0.0 (JDG-4699, names by JDG-4705): a document that holds the root keys schemaVersionUtc and buildVersionUtc, the names before 1.0.0, is refused and pointed to the converter page, not renamed.",
+  "THE NEWEST VERSION IS THE VERSION OF THE LAST ELEMENT (one place, CR-905): tools/generate_startup_template.py takes SCHEMA_VERSION from the last element, and check 76 reads it here. The elements before 1.0.0 carry a UTC instant (the CR-851 element, the version of the pre-release beta, which the converter recognizes); from 1.0.0 on an element carries a semver version (IMPS-1012). The two forms do not compare by value, so the order is the order of the elements.",
   "Generated FROM this file: the root annotation x-grsChanges of docs/spec/_source/grs-document.schema.json (docs/spec/_source/erd_json_to_schema.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
-  "Validated by _source/grs-json-changes.schema.json (check 76)."
+  "Validated by docs/development-rules/manuscript-schemas/grs-json-changes.schema.json (check 76)."
  ],
- "changes": []
+ "changes": [
+  {
+   "grsJsonVersion": "2026-11-29T06:07:34Z",
+   "kind": "refused",
+   "entity": "ScheduleDocument",
+   "column": "schemaVersionUtc"
+  },
+  {
+   "grsJsonVersion": "1.0.0",
+   "kind": "refused",
+   "entity": "ScheduleDocument",
+   "column": "schemaVersionUtc"
+  },
+  {
+   "grsJsonVersion": "1.0.0",
+   "kind": "refused",
+   "entity": "ScheduleDocument",
+   "column": "buildVersionUtc"
+  },
+  {
+   "grsJsonVersion": "1.1.0",
+   "kind": "converted",
+   "entity": "Project",
+   "column": "xmlns",
+   "rule": "EX-19"
+  }
+ ]
 }

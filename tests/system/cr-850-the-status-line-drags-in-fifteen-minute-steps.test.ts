@@ -2,35 +2,37 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable, unbroken } from '../contract/spec-table'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { validateDocument } from '../fixtures/grs-document'
 import { BASE_SCREEN, openDocument, pressEntrance } from './cr-570-tree-state-stage'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
 import { rowOf } from './sws-case'
-import { taskGroupsDocument } from './w3-t1-stage'
+import { rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_046_DRAG =
-  '⭐ 離した位置は、`FR-103` の 表 T-378 の単位で寄せて読むこと（MUST）'
+  '基準日線を離したとき、`GRS` は、離した位置を `FR-103` の 表 T-378 の単位で寄せて読むこと。'
 const FR_046_AT_INSTANT =
-  '⭐ 時刻を表示しているとき（`FR-158`）は、基準日線を `statusDate` の瞬間の位置に引くこと（MUST）'
+  '時刻を表示している間（`FR-158`）、`GRS` は、基準日線を `statusDate` の瞬間の位置に引くこと。'
 
 const AGENT_API = rowOf(specTable('T-109'), 'IC-20').id
 const STATUS_LINE = '[data-figure="status-line"]'
 const SNAP_MINUTES = 15
-// WHY: zoomX 100 is well over S-577 (hour tier) and S-578 (half-hour grid); the drawn px per minute is measured, not assumed.
+// Why: zoom 100 (dayWidthPx 375) is well over S-577 (hour tier) and S-578 (half-hour grid); the drawn px per minute is measured, not assumed.
 const HOUR_TIER_ZOOM = 100
 const START_STATUS = '2026-02-25T12:00:00'
 const PINNED_NOW = new Date('2026-02-25T09:00:00')
 
 let browser: Browser | null = null
 
+// Spec: T-109
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-109
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -69,20 +71,20 @@ async function openAtHourTier(): Promise<Opened> {
   const built = JSON.parse(
     taskGroupsDocument({
       rows: 2,
-      settings: { zoomX: HOUR_TIER_ZOOM, scrollDate: '2026-02-25T06:00:00', isTimeOfDayVisible: true },
+      settings: { dayWidthPx: HOUR_TIER_ZOOM * 3.75, scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 }, isTimeOfDayVisible: true },
     }),
   )
-  built.schedule.project.statusDate = START_STATUS
+  built.scheduleData.project.statusDate = START_STATUS
   expect(validateDocument(built).errors, 'the fixture is a document the schema accepts').toEqual([])
   await openDocument(page, 'cr-850-status-line.json', JSON.stringify(built))
   return { page, close: async () => context.close() }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readStatusDate(page: Page): Promise<string> {
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): any } }).grSchedulerAgentApi
-    return String(api.readDocument().schedule.project.statusDate)
+    return String(api.readDocument().scheduleData.project.statusDate)
   })
 }
 
@@ -91,12 +93,12 @@ async function setStatusDate(page: Page, statusDate: string): Promise<void> {
   await page.evaluate((asked: string) => {
     const api = (window as unknown as { grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): unknown } })
       .grSchedulerAgentApi
-    api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ kind: 'setStatusDate', statusDate: asked }] })
+    api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editProject', set: { statusDate: asked } }] })
   }, statusDate)
   await readSettledDrawnSvg(page)
 }
 
-// WHY: the line stands at the statusDate instant (FR-046), so two set instants an hour apart give the px of one minute.
+// Why: the line stands at the statusDate instant (FR-046), so two set instants an hour apart give the px of one minute.
 /** @purity non-pure */
 async function pxPerMinute(page: Page): Promise<number> {
   await setStatusDate(page, '2026-02-25T11:00:00')
@@ -106,7 +108,7 @@ async function pxPerMinute(page: Page): Promise<number> {
   return (right.x - left.x) / 60
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function lineCentre(page: Page): Promise<{ x: number; y: number }> {
   const line = page.locator(STATUS_LINE)
   await expect(line).toHaveCount(1)
@@ -133,6 +135,7 @@ const minutesOf = (text: string): number => {
   return Number(hh) * 60 + Number(mm)
 }
 
+// Spec: T-109
 test.describe('CR-850 the manuscript these cases are driven by', () => {
   for (const clause of [FR_046_DRAG, FR_046_AT_INSTANT]) {
     test(`01-04 still says: ${clause.slice(-40)}`, () => {
@@ -141,6 +144,7 @@ test.describe('CR-850 the manuscript these cases are driven by', () => {
   }
 })
 
+// Spec: FR-046
 test.describe(`CR-850 FR-046 -- ${FR_046_DRAG}`, () => {
   test.setTimeout(180_000)
 
@@ -153,14 +157,14 @@ test.describe(`CR-850 FR-046 -- ${FR_046_DRAG}`, () => {
         expect(await readStatusDate(page)).toBe(START_STATUS)
         expect(perMinute * SNAP_MINUTES, 'premise: a quarter hour is wider than 3 px').toBeGreaterThan(3)
         const before = await lineCentre(page)
-        // STEP: pull right by 4.4 quarter hours: it lands 4 quarters (one hour) later.
+        // Step: pull right by 4.4 quarter hours: it lands 4 quarters (one hour) later.
         await dragLineBy(page, 4.4 * SNAP_MINUTES * perMinute, withAlt)
         const first = await readStatusDate(page)
         expect(minutesOf(first) % SNAP_MINUTES, `${first} sits on a quarter hour`).toBe(0)
         expect(minutesOf(first) - minutesOf(START_STATUS), `${first} is one hour later`).toBe(60)
         const after = await lineCentre(page)
         expect(Math.abs(after.x - before.x - 60 * perMinute), FR_046_AT_INSTANT).toBeLessThan(1)
-        // STEP: pull left by 1.7 quarter hours: it lands 2 quarters earlier.
+        // Step: pull left by 1.7 quarter hours: it lands 2 quarters earlier.
         await dragLineBy(page, -1.7 * SNAP_MINUTES * perMinute, withAlt)
         const second = await readStatusDate(page)
         expect(minutesOf(second) - minutesOf(first), `${second} is 30 minutes before ${first}`).toBe(-30)

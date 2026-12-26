@@ -24,17 +24,17 @@ afterEach(() => {
   else GLOBAL['requestAnimationFrame'] = realRaf
 })
 
-const HF_15_IN_FRONT = '⭐ **差し込み線と名前の写しは、パネルの行と操作子より前に描くこと（MUST）** —— ポインタの下の行が前に来ると、写しと線がその行の下に隠れたり出たりして、ちらつく。'
-const HF_15_NO_REDRAW = '⛔ **運んでいるあいだ、ポインタが動いただけでパネルの行を描き直してはならない（MUST NOT）** —— 描き直すのは差し込み線と写しだけとする。'
-const HF_15_FOLLOW = '③ 掴み代の印とタスクグループ名の写しを、ポインタから 表 T-206 の `S-599` だけ右と下へずらして付いて行かせること（MUST）'
-const HF_15_NO_CONTROLS = '⭐ **運んでいるあいだ、どの行にも操作子（`HF-6`）とその地を描かないこと（MUST）** —— 運ぶ最中に操作子は押せず、描くと行を渡るたびに点いたり消えたりする。'
-const HF_15_BACK = '離すか `Esc` でやめれば、`HF-6` のとおりに戻る。'
-const HF_6_TAIL = '⛔ **タスクグループを運んでいるあいだ（`HF-15`）は、ポインタが乗っていても操作子とその地を描かないこと（MUST）** —— 規則と理由は `HF-15` が持つ。'
-const HF_6_HEAD = '**操作子は、そのタスクグループ名か、そのタスクグループのために描いた操作子の群（下の段が地を敷く範囲）にポインタが乗っているあいだだけ描くこと（MUST）**'
+const HF_15_IN_FRONT = '`GRS` は、差し込み線と名前のコピーを、パネルの行とボタンより前に描くこと。'
+const HF_15_NO_REDRAW = 'タスクグループを運んでいる間、`GRS` は、ポインターが動いただけでパネルの行を描き直さないこと。タスクグループを運んでいる間、`GRS` は、差し込み線とコピーだけを描き直すこと。'
+const HF_15_FOLLOW = 'タスクグループを握っている間、`GRS` は、掴み代の印とタスクグループ名のコピーを、ポインターから 表 T-206 の `S-599` だけ右と下へずらして付いて行かせること。'
+const HF_15_NO_CONTROLS = 'タスクグループを運んでいる間、`GRS` は、どの行にも `Task Group Buttons`（`HF-6`）とボタンの地を描かないこと。'
+const HF_15_BACK = '離すか `Esc` でやめたとき、`GRS` は、`Task Group Buttons` を `HF-6` のとおりに戻すこと。'
+const HF_6_TAIL = 'タスクグループを運んでいる間（`HF-15`）、`GRS` は、ポインターが乗っていてもボタンと地を描かないこと（規則と理由は `HF-15` が持つ）。'
+const HF_6_HEAD = '`GRS` は、`Task Group Buttons` を、タスクグループ名か、タスクグループのために描いたボタンの群（地を敷く範囲）にポインターが乗っているあいだだけ描くこと。'
 
-// WHY: the held task group B (with B1 under it) in the cr-772 tree; drawn order A, A1, A1x, Ah, A2, A2a, B, B1, C (folded), D, E, E1, E2, E3.
+// Why: the held task group B (with B1 under it) in the cr-772 tree; drawn order A, A1, A1x, Ah, A2, A2a, B, B1, C (folded), D, E, E1, E2, E3.
 const HELD = 'B'
-// WHY: rows the route crosses, top to bottom and back; every point stays clear of the S-597 edge band.
+// Why: rows the route crosses, top to bottom and back; every point stays clear of the S-597 edge band.
 const ROUTE_ROWS = ['A1x', 'Ah', 'A2', 'A2a', 'C', 'D', 'E', 'E1', 'E2', 'D', 'C', 'A2a', 'A2', 'Ah']
 
 function startCarry(): { bench: CarryBench; route: { x: number; y: number }[] } {
@@ -44,13 +44,13 @@ function startCarry(): { bench: CarryBench; route: { x: number; y: number }[] } 
   const route: { x: number; y: number }[] = []
   ROUTE_ROWS.forEach((id, index) => {
     const box = bench.layoutBox(id)
-    // WHY: three heights per row (upper half, middle, lower half) and a sideways drift of whole and half indents, so gap and depth both change.
+    // Why: three heights per row (upper half, middle, lower half) and a sideways drift of whole and half indents, so gap and depth both change.
     for (const part of [0.25, 0.5, 0.8]) route.push({ x: at.x + 30 + (index % 4) * 7 + part * 4, y: box.y + box.height * part })
   })
   return { bench, route }
 }
 
-// WHY: the page offset between the frame loop's coordinates and the drawn tree, read from the held row itself.
+// Why: the page offset between the frame loop's coordinates and the drawn tree, read from the held row itself.
 function offsetOf(bench: CarryBench, id: string): { x: number; y: number } {
   const page = pageBoxOf(bench.row(id), bench.root())
   const layout = bench.layoutBox(id)
@@ -65,12 +65,14 @@ function rowUnder(bench: CarryBench, x: number, y: number, offset: { x: number; 
   return null
 }
 
+// Spec: HF-15, HF-6
 describe('DFC-2960 -- the manuscript these cases are driven by', () => {
   it.each([HF_15_IN_FRONT, HF_15_NO_REDRAW, HF_15_FOLLOW, HF_15_NO_CONTROLS, HF_15_BACK, HF_6_TAIL, HF_6_HEAD])('HF-15 / HF-6 still say it: %s', (text) => {
     expect(REQUIREMENTS).toContain(text)
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- premise: the stacking reader sees the flicker the row reports', () => {
   it('reads a copy drawn among the rows as behind the hovered row once a :hover rule lifts that row, and in front of it otherwise', () => {
     const built = stage()
@@ -96,6 +98,10 @@ describe('HF-15 -- premise: the stacking reader sees the flicker the row reports
   })
 })
 
+// Why: a whole-route frame sweep takes about 3 s alone (warm) and 7.6 s in a cold full run (measured 2026-11-28, CR-855), so the 5 s default is too tight; an explicit ceiling, not a retry.
+const WHOLE_ROUTE_SWEEP_TIMEOUT_MS = 20_000
+
+// Spec: HF-15
 describe('HF-15 -- the line and the copy are drawn in front of the rows and their controls', () => {
   it('paints the copy and the line over every drawn row and every part of it, with the row under the pointer hovered, on every frame of the route', () => {
     const { bench, route } = startCarry()
@@ -121,9 +127,10 @@ describe('HF-15 -- the line and the copy are drawn in front of the rows and thei
       checkedFrames += 1
     }
     expect(checkedFrames).toBe(route.length)
-  })
+  }, WHOLE_ROUTE_SWEEP_TIMEOUT_MS)
 })
 
+// Spec: HF-15, S-599
 describe('HF-15 -- the copy follows the pointer by S-599 to the right and down', () => {
   it('places the copy S-599 right of and below the pointer on every frame', () => {
     const { bench, route } = startCarry()
@@ -139,6 +146,7 @@ describe('HF-15 -- the copy follows the pointer by S-599 to the right and down',
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- a pointer move does not rebuild the rows', () => {
   it('keeps every element under the title tree, and what it states, through the whole route while the line moves gap and depth', () => {
     const { bench, route } = startCarry()
@@ -158,11 +166,12 @@ describe('HF-15 -- a pointer move does not rebuild the rows', () => {
       const line = bench.line()
       if (line !== null) lines.add(serialize(line))
     }
-    // WHY: premise -- the route really moved the drop between gaps and depths, so the rows stayed through landing changes too.
+    // Why: premise -- the route really moved the drop between gaps and depths, so the rows stayed through landing changes too.
     expect(lines.size).toBeGreaterThan(4)
   })
 })
 
+// Spec: HF-15, HF-6
 describe('HF-15 / HF-6 -- no row shows its controls or their ground while carrying', () => {
   const shownIn = (row: FakeElement, bench: CarryBench, hover: ReadonlySet<FakeElement>): FakeElement[] => {
     const rules = bench.rules()

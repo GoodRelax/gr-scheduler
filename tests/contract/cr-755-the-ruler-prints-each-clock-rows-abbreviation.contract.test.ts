@@ -8,11 +8,11 @@ import { rulerAbbreviationsOf } from '../../src/adapter/screen-renderer/task-gro
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_CONSTANTS,
-  SETTINGS_DEFAULTS,
+  SETTINGS_DERIVED,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { instantOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
@@ -21,25 +21,27 @@ import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-e
 import { fillTaskGroupTitleTree } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { tooltipAnchorTable } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { descendants, stage as browserStage, type FakeElement } from '../fixtures/fake-browser'
-import { RATIO, SCREEN, notStored, rowOf, scheduleOf, stored, taskOf } from '../unit/cr-430-cross-section-scene'
+import { S_236 } from '../fixtures/display-scale'
+import { SCREEN, notStored, rowOf, scheduleOf, stored, taskOf } from '../unit/cr-430-cross-section-scene'
 import { REQUIREMENTS, expectedAbbreviationOf } from './cr-755-stage'
 import { documentOf, restoreAnimationFrames, shiftStage } from './cr-757-stage'
 import { bare } from './spec-table'
 
 afterEach(restoreAnimationFrames)
 
-// see FR-017
+// Spec: FR-017
 const FR_017_ZONE_ROWS =
-  '表示するタイムゾーン（`FR-156`）は、時刻を表示しているあいだ、目盛の帯の下に 1 つにつき 1 段を足して刷ること（MUST）'
+  '時刻を表示している間、`GRS` は、表示するタイムゾーン（`FR-156`）1 つにつき 1 段を目盛の帯の下に足して刷ること'
 const FR_017_ABBREVIATION =
-  '時刻を表示しているあいだ、見せる基準の時の行（表 T-238 の `TM-5` の 2 行目、目盛が時の段のときだけ）と、表示するタイムゾーンの各段について、その段の左の、タスクグループパネルの上の空欄に、そのタイムゾーンの略称（`FR-156` の 表 T-376 の行が持つ 1 つ）を右寄せで刷ること（MUST）'
+  '時刻を表示している間、`GRS` は、見せる基準の時の行（表 T-238 の `TM-5` の 2 行目、目盛が時の段のときだけ）と、表示するタイムゾーンの各段について、段の左の、タスクグループパネルの上の空欄に、段を読むタイムゾーンの略称（`FR-156` の 表 T-376 の行が持つ 1 つ）を右寄せで刷ること'
+// Spec: IMPS-715
 const FR_017_FIXED = '略称は行ごとに決まっていて、見えている日や季節で変わらない（利用者の判断）。'
 const FR_017_NO_ABBREVIATION =
   '略称を持たない行は、`FR-038` の辞書の `timeZoneField` の `offsetName` の形で、その行の UTC の差を刷る（分が 0 なら時だけ）。'
 const FR_017_FONT_AND_EDGE =
   '字は目盛のラベルと同じ大きさと色とし、右端はタスクグループパネルの右端から `_assets/tbl-settings.md` の 表 T-206 の `S-313` 内側とする。'
 const FR_017_BELOW_HEAD = '略称を刷る段は 2 段目より下なので重ならない。'
-const FR_017_PICTURE = '書き出す絵（`FR-025`）にも刷る（表 T-076 の `EP-2`・`EP-3`）。'
+const FR_017_PICTURE = 'エクスポートする絵（`FR-025`）にも刷る（表 T-076 の `EP-2`・`EP-3`）。'
 
 describe('FR-017 -- the manuscript these cases are built from still reads as quoted', () => {
   it.each([FR_017_ZONE_ROWS, FR_017_ABBREVIATION, FR_017_FIXED, FR_017_NO_ABBREVIATION, FR_017_FONT_AND_EDGE, FR_017_BELOW_HEAD, FR_017_PICTURE])(
@@ -50,22 +52,31 @@ describe('FR-017 -- the manuscript these cases are built from still reads as quo
   )
 })
 
-// see S-8, S-577, S-578, T-205
-const PX_SCALE = ((SETTINGS_DEFAULTS['rulerFontSizePx'] as number) * RATIO) / stored('S-8')
+// Spec: S-8, S-577, S-578, T-205
+const RULER_FONT_SIZE_PX = SETTINGS_CONSTANTS.fontSizeStepSizes.M * SETTINGS_DERIVED.rulerFontSizePx.times
+const PX_SCALE = (RULER_FONT_SIZE_PX * S_236) / stored('S-8')
 const thresholdOf = (id: string): number => Number(bare(rowOf('T-205', id).by['既定'] ?? ''))
 const S_577 = thresholdOf('S-577')
 const S_578 = thresholdOf('S-578')
-// WHY: inside the day tier, and wide inside the hour tier where every hour carries its number.
+// Why: inside the day tier, and wide inside the hour tier where every hour carries its number.
 const DAY_TIER = S_577 / 2
 const HOUR_TIER = S_578 * 1.25
-// see S-313
+// Spec: S-313
 const S_313 = notStored('S-313')
 
 const WEEKDAY_WORDS = ['日', '月', '火', '水', '木', '金', '土']
 
+type ShownZone = NonNullable<DocumentSettings['additionalTimeZones']>[number]
+const JST: ShownZone = { utcOffset: '+09:00', zoneNameType: 'standard' }
+const PDT: ShownZone = { utcOffset: '-07:00', zoneNameType: 'daylight' }
+const MST: ShownZone = { utcOffset: '-07:00', zoneNameType: 'standard' }
+const MDT: ShownZone = { utcOffset: '-06:00', zoneNameType: 'daylight' }
+const UTC_MINUS_12: ShownZone = { utcOffset: '-12:00', zoneNameType: 'standard' }
+const viewZoneOf = (utcOffset: string | null): Loose => (utcOffset === null ? { type: 'sameAsScheduleData' } : { type: 'fixed', utcOffset })
+
 interface Scene {
   readonly regions: ScreenRegions
-  readonly schedule: Schedule
+  readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly layout: ScheduleLayout
   readonly svg: string
@@ -76,27 +87,24 @@ interface SceneWish {
   readonly shows?: boolean
   readonly data?: string
   readonly view?: string | null
-  readonly display?: readonly string[]
+  readonly display?: readonly ShownZone[]
   readonly day?: string
 }
 
 function sceneOf(wish: SceneWish): Scene {
   const day = wish.day ?? '2026-01-05'
+  const display = wish.display ?? []
   const settings = {
-    ...SETTINGS_DEFAULTS,
-    zoomX: (wish.width * PX_SCALE) / (SETTINGS_CONSTANTS.pxPerDayAt1x * RATIO),
-    scrollDate: `${day}T00:00:00`,
-    stackDirection: 'down',
+    dayWidthPx: wish.width * PX_SCALE,
+    scrollPosition: { type: 'fixed', leftEdgeDay: day, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: 'g1', topEdgeTaskGroupOffsetPercent: 0 },
+    taskPlacementDirection: 'topToBottom',
     isTimeOfDayVisible: wish.shows ?? true,
-    viewTimeZone: wish.view ?? null,
-    displayTimeZones: wish.display ?? [],
+    viewTimeZone: viewZoneOf(wish.view ?? null),
+    ...(display.length === 0 ? {} : { additionalTimeZones: display }),
   } as unknown as DocumentSettings
-  const base = scheduleOf({ tasks: [taskOf({ uid: 1, name: 'a', start: `${day}T08:00:00`, finish: `${day}T17:00:00` })] }) as unknown as Record<
-    string,
-    any
-  >
-  const schedule = { ...base, project: { ...base['project'], scheduleDataTimeZone: wish.data ?? 'UTC-08:00' } } as unknown as Schedule
-  const regions = regionsFromScreen(SCREEN, settings)
+  const base = scheduleOf({ tasks: [taskOf({ uid: 1, name: 'a', start: `${day}T08:00:00`, finish: `${day}T17:00:00` })] })
+  const schedule: ScheduleData = { ...base, scheduleDataTimeZone: { utcOffset: (wish.data ?? '-08:00') as ScheduleData['scheduleDataTimeZone']['utcOffset'] } }
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const svg = svgFromSchedule(schedule, settings, layout, geometry, regions, emptySelection(), 'screen', {
@@ -115,10 +123,10 @@ const elementOf = (svg: string, figure: string): string | null =>
 const attrOf = (element: string, name: string): string | null => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(element)?.[1] ?? null
 const NEAR = 0.01
 
-// see FR-017, FR-156, TM-5, S-574, S-575
+// Spec: FR-017, FR-156, TM-5, S-574, S-575
 describe(`FR-017 -- ${FR_017_ABBREVIATION}`, () => {
   it('at the hour tier: the view base hour row prints the base abbreviation, then each display zone row its own, top to bottom', () => {
-    const scene = sceneOf({ width: HOUR_TIER, display: ['UTC+09:00', 'UTC-07:00 DST'] })
+    const scene = sceneOf({ width: HOUR_TIER, display: [JST, PDT] })
     expect(scene.layout.tier, 'premise: the hour tier').toBe('dayHour')
     expect(textsOf(scene)).toEqual(['PST', 'JST', 'PDT'])
     const tops = abbreviationsOf(scene).map((one) => one.box.y)
@@ -126,29 +134,29 @@ describe(`FR-017 -- ${FR_017_ABBREVIATION}`, () => {
   })
 
   it('off the hour tier: only the display zone rows print, the base prints nothing', () => {
-    const scene = sceneOf({ width: DAY_TIER, display: ['UTC+09:00', 'UTC-07:00 DST'] })
+    const scene = sceneOf({ width: DAY_TIER, display: [JST, PDT] })
     expect(scene.layout.tier, 'premise: not the hour tier').not.toBe('dayHour')
     expect(textsOf(scene)).toEqual(['JST', 'PDT'])
   })
 
   it('the base row reads the view base (S-574) when one is set, not the schedule data zone', () => {
-    expect(textsOf(sceneOf({ width: HOUR_TIER, view: 'UTC+09:00' }))).toEqual(['JST'])
-    expect(textsOf(sceneOf({ width: HOUR_TIER, data: 'UTC+05:30' }))).toEqual(['IST'])
+    expect(textsOf(sceneOf({ width: HOUR_TIER, view: '+09:00' }))).toEqual(['JST'])
+    expect(textsOf(sceneOf({ width: HOUR_TIER, data: '+05:30' }))).toEqual(['IST'])
   })
 
   it('while time of day is not shown nothing is printed, display zones or not', () => {
-    expect(abbreviationsOf(sceneOf({ width: HOUR_TIER, shows: false, display: ['UTC+09:00'] }))).toEqual([])
-    expect(abbreviationsOf(sceneOf({ width: DAY_TIER, shows: false, display: ['UTC+09:00'] }))).toEqual([])
+    expect(abbreviationsOf(sceneOf({ width: HOUR_TIER, shows: false, display: [JST] }))).toEqual([])
+    expect(abbreviationsOf(sceneOf({ width: DAY_TIER, shows: false, display: [JST] }))).toEqual([])
   })
 
   it(`${FR_017_NO_ABBREVIATION} -- UTC-12:00 prints UTC-12, in both languages`, () => {
-    const scene = sceneOf({ width: DAY_TIER, display: ['UTC-12:00'] })
+    const scene = sceneOf({ width: DAY_TIER, display: [UTC_MINUS_12] })
     expect(abbreviationsOf(scene, 'ja').map((one) => one.text)).toEqual([expectedAbbreviationOf('UTC-12:00', 'ja')])
     expect(abbreviationsOf(scene, 'en').map((one) => one.text)).toEqual(['UTC-12'])
   })
 })
 
-// see FR-017, FR-156
+// Spec: FR-017, FR-156
 describe(`FR-017 -- ${FR_017_FIXED}`, () => {
   it.each([
     ['January', '2026-01-05'],
@@ -156,7 +164,7 @@ describe(`FR-017 -- ${FR_017_FIXED}`, () => {
     ['August', '2026-08-03'],
     ['November', '2026-11-02'],
   ])('in %s the rows print PST, JST, PDT, MST and MDT', (_month, day) => {
-    const scene = sceneOf({ width: HOUR_TIER, day, display: ['UTC+09:00', 'UTC-07:00 DST', 'UTC-07:00', 'UTC-06:00 DST'] })
+    const scene = sceneOf({ width: HOUR_TIER, day, display: [JST, PDT, MST, MDT] })
     expect(textsOf(scene)).toEqual(['PST', 'JST', 'PDT', 'MST', 'MDT'])
   })
 
@@ -164,7 +172,7 @@ describe(`FR-017 -- ${FR_017_FIXED}`, () => {
     ['January', '2026-01-05'],
     ['August', '2026-08-03'],
   ])('in %s the PDT row numbers the hour of a data-zone 08:00 PST (16:00 UTC) as 9: UTC-7 all year', (_month, day) => {
-    const scene = sceneOf({ width: HOUR_TIER, day, display: ['UTC-07:00 DST'] })
+    const scene = sceneOf({ width: HOUR_TIER, day, display: [PDT] })
     const x = xOfInstant(scene.layout, instantOf(`${day}T08:00:00`) as number)
     const labels = [...scene.svg.matchAll(/<text [^>]*data-figure="ruler-zone-0-label-[^"]*"[^>]*>([^<]*)<\/text>/g)]
     const at = labels.find((one) => Math.abs(Number(attrOf(one[0], 'x')) - x) < NEAR)
@@ -172,9 +180,9 @@ describe(`FR-017 -- ${FR_017_FIXED}`, () => {
   })
 })
 
-// see FR-017, S-313, T-206
+// Spec: FR-017, S-313, T-206
 describe(`FR-017 -- ${FR_017_FONT_AND_EDGE}`, () => {
-  const scene = sceneOf({ width: HOUR_TIER, display: ['UTC+09:00', 'UTC-07:00 DST'] })
+  const scene = sceneOf({ width: HOUR_TIER, display: [JST, PDT] })
   const panel = scene.regions.taskGroupPanel
   const shown = abbreviationsOf(scene)
 
@@ -210,7 +218,7 @@ describe(`FR-017 -- ${FR_017_FONT_AND_EDGE}`, () => {
   })
 })
 
-// see FR-017, U-22
+// Spec: FR-017, U-22
 describe('FR-017 -- the DOM prints each abbreviation right-aligned in its box', () => {
   const ABBREVIATIONS: readonly RulerAbbreviation[] = [
     { text: 'PST', box: { x: 0, y: 30, width: 296, height: 23 }, baseline: 48, fontPx: 21 },
@@ -239,36 +247,36 @@ describe('FR-017 -- the DOM prints each abbreviation right-aligned in its box', 
 
 type Loose = Record<string, unknown>
 
-function withClocks(document: Document, settings: Loose, data = 'UTC-08:00'): Document {
+function withClocks(document: Document, settings: Loose, data = '-08:00'): Document {
   return {
     ...document,
-    schedule: { ...document.schedule, project: { ...document.schedule.project, scheduleDataTimeZone: data } },
+    scheduleData: { ...document.scheduleData, scheduleDataTimeZone: { utcOffset: data } },
     documentSettings: { ...document.documentSettings, ...settings },
   } as unknown as Document
 }
 
 const BENCH = (): Document => documentOf({ tasks: [{ uid: 1, name: 'Kickoff', start: '2028-04-03T08:00:00', finish: '2028-04-03T17:00:00' }] })
 
-// see FR-017, EP-2, EP-3, FR-025
+// Spec: FR-017, EP-2, EP-3, FR-025
 describe(`FR-017 -- the screen view and the exported picture: ${FR_017_PICTURE}`, () => {
   it('the screen view carries no abbreviations while time of day is hidden', async () => {
-    const built = await shiftStage(withClocks(BENCH(), { isTimeOfDayVisible: false, displayTimeZones: ['UTC+09:00'] }))
+    const built = await shiftStage(withClocks(BENCH(), { isTimeOfDayVisible: false, additionalTimeZones: [JST] }))
     expect(built.lastView().taskGroupPanel.rulerAbbreviations).toBeUndefined()
   })
 
   it('the screen view carries the display zone abbreviations while time of day is shown', async () => {
-    const built = await shiftStage(withClocks(BENCH(), { isTimeOfDayVisible: true, displayTimeZones: ['UTC+09:00', 'UTC-07:00 DST'] }))
+    const built = await shiftStage(withClocks(BENCH(), { isTimeOfDayVisible: true, additionalTimeZones: [JST, PDT] }))
     const texts = (built.lastView().taskGroupPanel.rulerAbbreviations ?? []).map((one) => one.text)
     expect(texts.slice(-2)).toEqual(['JST', 'PDT'])
   })
 
   it('the exported SVG prints each abbreviation right-anchored at its box', async () => {
-    const built = await shiftStage(withClocks(BENCH(), { isTimeOfDayVisible: true, displayTimeZones: ['UTC+09:00', 'UTC-07:00 DST'] }))
+    const built = await shiftStage(withClocks(BENCH(), { isTimeOfDayVisible: true, additionalTimeZones: [JST, PDT] }))
     const view = built.lastView()
-    const settings = { ...SETTINGS_DEFAULTS, isTimeOfDayVisible: true } as unknown as DocumentSettings
+    const settings = { isTimeOfDayVisible: true } as DocumentSettings
     const picture = exportSvg({
       svg: '',
-      regions: regionsFromScreen(SCREEN, settings),
+      regions: regionsFromScreen(SCREEN, settings, 0),
       screenView: view,
       settings,
       themePreference: 'light',

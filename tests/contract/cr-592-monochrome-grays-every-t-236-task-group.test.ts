@@ -1,6 +1,6 @@
 // CR-592 spec-only tests: monochrome grays every row of table T-236, hue column "o" and "-" alike.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -10,19 +10,19 @@ import { themeStyle, type ScreenTheme } from '../../src/framework/dom-screen-sur
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
-const SETTINGS_MD = unbroken(readFileSync(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const SETTINGS_MD = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-settings.md'), 'utf8'))
 
 const CLAUSE_EVERY_TASK_GROUP =
-  '⭐ モノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っているあいだは、同書の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）、日程の図の中にも画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、無彩色にして描くこと（MUST）'
+  'モノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、`_assets/tbl-settings.md` の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）、日程の図の中にも画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、例外を置かずに無彩色にして描くこと。'
 const CLAUSE_ANY_HUE_COLUMN =
-  '⚠️ 本段落は、色相の欄を問わず 表 T-236 のすべての行を灰にする —— 色相の欄が決めるのはテーマ色に追随するかだけである。'
-const CLAUSE_SAME_VALUE = '⭐ 画面と書き出した絵とで、同じ行を同じ値で塗ること（MUST）'
+  '⚠️ `IMPS-168` は、色相の欄を問わず 表 T-236 のすべての行を灰にする —— 色相の欄が決めるのはテーマ色に追随するかだけである（`IMPS-138`）。'
+const CLAUSE_SAME_VALUE = '`GRS` は、表 T-236 の行のどれも、画面とエクスポートした絵とで等しい値で塗ること。'
 const CLAUSE_FOLLOW_T236 =
-  '画面の色は `_assets/tbl-settings.md` の 表 T-236 に従うこと（MUST） —— 同表の色相の欄が、その行がテーマ色に追随するかどうかを持つ。'
+  '`GRS` は、画面の色を `_assets/tbl-settings.md` の 表 T-236 に従わせること。'
 const CLAUSE_COLOR_ONLY =
   '⚠️ 色だけで分けていたもの（良・注意・不良の `S-152` 〜 `S-154`、依存線 `S-159` と基準日線 `S-163`、カーソル `S-195` と強調 `S-151`）は、モノクロでは明度と形でしか分からない'
-// WHY: no MUST states how the gray is chosen; table T-294's preamble is the one sentence that
+// Why: no MUST states how the gray is chosen; table T-294's preamble is the one sentence that
 // names the method the specification measures monochrome by.
 const CLAUSE_KEEP_LIGHTNESS = 'モノクロは、その値を HSL の明度を保ったまま彩度 0 にして測った'
 const CLAUSE_GONE = '本段落が灰にするのは、色相の欄が ○ の行だけである'
@@ -38,13 +38,13 @@ const WHEEL = 12
 const HUE_FOLLOWS = '○'
 const HUE_FIXED = '—'
 
-// see T-216
+// Spec: T-216
 const S_73_DEFAULT = Number(bare(specTable('T-216').rows.find((one) => one.id === 'S-73')?.by['既定'] ?? ''))
 
-// WHY: several hues, so a graying that lets the theme hue leak into a "-" row is caught.
+// Why: several hues, so a graying that lets the theme hue leak into a "-" row is caught.
 const HUES = [S_73_DEFAULT, 0, 60, 140, 285]
 
-// WHY: the DOM surface keeps its name->row pairing (PAINT_ROW) private; only the pairing is
+// Why: the DOM surface keeps its name->row pairing (PAINT_ROW) private; only the pairing is
 // copied to tie a --gr-<name> custom property to its T-236 row, never a color.
 const NAME_TO_TASK_GROUP: Readonly<Record<string, string>> = {
   ground: 'S-146',
@@ -67,7 +67,7 @@ const NAME_TO_TASK_GROUP: Readonly<Record<string, string>> = {
   jumpLanding: 'S-587',
 }
 
-// see T-236
+// Spec: T-236
 
 const T236 = specTable('T-236')
 
@@ -75,7 +75,7 @@ interface T236Row {
   readonly id: string
   readonly light: string
   readonly dark: string
-  readonly followsHue: boolean
+  readonly isFollowingHue: boolean
 }
 
 function t236(id: string): T236Row {
@@ -90,11 +90,11 @@ function t236(id: string): T236Row {
     id,
     light: resolve(row.by['明るいテーマ'] ?? '', '明るいテーマ'),
     dark: resolve(row.by['暗いテーマ'] ?? '', '暗いテーマ'),
-    followsHue: (row.by['色相追随'] ?? '').trim() === HUE_FOLLOWS,
+    isFollowingHue: (row.by['色相追随'] ?? '').trim() === HUE_FOLLOWS,
   }
 }
 
-// WHY: a row whose two cells both name another row (S-162, S-169, S-311) carries that row's value.
+// Why: a row whose two cells both name another row (S-162, S-169, S-311) carries that row's value.
 function inheritedRowOf(id: string): string | null {
   const row = T236.rows.find((one) => one.id === id)
   const light = bare(row?.by['明るいテーマ'] ?? '')
@@ -106,10 +106,10 @@ const FIXED_ROWS = T236.rows.filter((row) => (row.by['色相追随'] ?? '').trim
 
 const writtenOf = (row: T236Row, preference: Preference, hue: number): string => {
   const cell = preference === 'dark' ? row.dark : row.light
-  return row.followsHue ? cell.replace(/\bH\b/g, String(hue)) : cell
+  return row.isFollowingHue ? cell.replace(/\bH\b/g, String(hue)) : cell
 }
 
-// WHY: T-236 spells colors as #rrggbb, hsl(), rgb() and rgba(), so all four are read.
+// Why: T-236 spells colors as #rrggbb, hsl(), rgb() and rgba(), so all four are read.
 
 type Rgb = readonly [number, number, number]
 
@@ -170,19 +170,19 @@ const isGray = (paint: Paint): boolean =>
 const lightnessOf = (paint: Paint): number =>
   ((Math.max(...paint.rgb) + Math.min(...paint.rgb)) / 2 / CHANNEL_MAX) * PERCENT
 
-// see T-294
+// Spec: T-294
 const grayOf = (colored: Paint): Paint => ({ rgb: rgbOfHsl(0, 0, lightnessOf(colored)), alpha: colored.alpha })
 
-// see FR-041
+// Spec: FR-041
 
 const squash = (name: string): string => name.replace(/-/g, '').toLowerCase()
 
-// see CF-2
-// WHY: since CR-683 table T-366 moves these rows' lightness per hue, so their color is not the T-236 cell.
+// Spec: CF-2
+// Why: since CR-683 table T-366 moves these rows' lightness per hue, so their color is not the T-236 cell.
 const T366_SHIFTED_ROWS: readonly string[] = ['S-151', 'S-155', 'S-156', 'S-157']
 
 const ROW_OF_PROPERTY: ReadonlyMap<string, string> = new Map(
-  Object.entries(NAME_TO_TASK_GROUP).map(([name, rowId]) => [squash(name), rowId]),
+  Object.entries(NAME_TO_TASK_GROUP).map(([name, specTableRowId]) => [squash(name), specTableRowId]),
 )
 
 function customProperties(style: string): ReadonlyMap<string, string> {
@@ -196,7 +196,7 @@ function customProperties(style: string): ReadonlyMap<string, string> {
 const theme = (preference: Preference, hue: number, monochrome: boolean): ScreenTheme => ({
   preference,
   hue,
-  monochrome,
+  isMonochrome: monochrome,
 })
 
 function propertyOf(of: ScreenTheme, name: string): string {
@@ -205,10 +205,10 @@ function propertyOf(of: ScreenTheme, name: string): string {
   return value
 }
 
-// WHY: a row the picture does not draw has no export color; colorOf refuses it.
-function exportColorOf(rowId: string, hue: number, preference: Preference, monochrome: boolean): string | null {
+// Why: a row the picture does not draw has no export color; colorOf refuses it.
+function exportColorOf(specTableRowId: string, hue: number, preference: Preference, monochrome: boolean): string | null {
   try {
-    return colorOf(rowId, hue, preference === 'dark', monochrome)
+    return colorOf(specTableRowId, hue, preference === 'dark', monochrome)
   } catch {
     return null
   }
@@ -273,12 +273,12 @@ describe(`CR-592 (2) FR-041 "${CLAUSE_EVERY_TASK_GROUP}" / T-294 "${CLAUSE_KEEP_
     for (const hue of HUES) {
       it(`${preference}, hue ${hue}: every "-" row's --gr-<name> is achromatic with its T-236 lightness`, () => {
         for (const name of FIXED_NAMES) {
-          const rowId = NAME_TO_TASK_GROUP[name] ?? ''
+          const specTableRowId = NAME_TO_TASK_GROUP[name] ?? ''
           const written = propertyOf(theme(preference, hue, true), name)
-          const drawn = mustPaint(written, `--gr-${name} (${rowId})`)
-          const colored = mustPaint(writtenOf(t236(rowId), preference, hue), `T-236 ${rowId}`)
-          expect(isGray(drawn), `${name} (${rowId}) is not gray: ${written}`).toBe(true)
-          expect(samePaint(drawn, grayOf(colored)), `${name} (${rowId}): ${written}`).toBe(true)
+          const drawn = mustPaint(written, `--gr-${name} (${specTableRowId})`)
+          const colored = mustPaint(writtenOf(t236(specTableRowId), preference, hue), `T-236 ${specTableRowId}`)
+          expect(isGray(drawn), `${name} (${specTableRowId}) is not gray: ${written}`).toBe(true)
+          expect(samePaint(drawn, grayOf(colored)), `${name} (${specTableRowId}): ${written}`).toBe(true)
         }
       })
 
@@ -289,11 +289,11 @@ describe(`CR-592 (2) FR-041 "${CLAUSE_EVERY_TASK_GROUP}" / T-294 "${CLAUSE_KEEP_
         expect(on.size).toBeGreaterThanOrEqual(new Set(Object.keys(NAME_TO_TASK_GROUP).map(squash)).size)
         for (const [name, written] of on) {
           const drawn = mustPaint(written, `--gr-${name}`)
-          // WHY: a T-366 row's color is moved per hue (CF-2); monochrome keeps the T-236 lightness (T-294, CR-693).
-          const rowId = ROW_OF_PROPERTY.get(name)
-          const shifted = rowId !== undefined && T366_SHIFTED_ROWS.includes(rowId)
+          // Why: a T-366 row's color is moved per hue (CF-2); monochrome keeps the T-236 lightness (T-294, CR-693).
+          const specTableRowId = ROW_OF_PROPERTY.get(name)
+          const shifted = specTableRowId !== undefined && T366_SHIFTED_ROWS.includes(specTableRowId)
           const colored = shifted
-            ? mustPaint(writtenOf(t236(rowId), preference, hue), `T-236 ${rowId}`)
+            ? mustPaint(writtenOf(t236(specTableRowId), preference, hue), `T-236 ${specTableRowId}`)
             : mustPaint(off.get(name) ?? '', `--gr-${name} (color)`)
           expect(isGray(drawn), `--gr-${name} is not gray: ${written}`).toBe(true)
           expect(samePaint(drawn, grayOf(colored)), `--gr-${name}: ${written} vs ${off.get(name)}`).toBe(true)
@@ -319,10 +319,10 @@ describe(`CR-592 (3) FR-041 "${CLAUSE_ANY_HUE_COLUMN}" / "${CLAUSE_FOLLOW_T236}"
           expect(off, `${id} moved with the theme hue`).toBe(exportColorOf(id, S_73_DEFAULT, preference, false))
         }
         for (const name of FIXED_NAMES) {
-          const rowId = NAME_TO_TASK_GROUP[name] ?? ''
+          const specTableRowId = NAME_TO_TASK_GROUP[name] ?? ''
           const written = propertyOf(theme(preference, hue, false), name)
-          const wanted = writtenOf(t236(rowId), preference, hue)
-          expect(samePaint(mustPaint(written, name), mustPaint(wanted, rowId)), `${name} (${rowId}): ${written} vs ${wanted}`).toBe(true)
+          const wanted = writtenOf(t236(specTableRowId), preference, hue)
+          expect(samePaint(mustPaint(written, name), mustPaint(wanted, specTableRowId)), `${name} (${specTableRowId}): ${written} vs ${wanted}`).toBe(true)
         }
       })
 
@@ -352,9 +352,9 @@ describe(`CR-592 (4) FR-041 "${CLAUSE_SAME_VALUE}" -- "-" rows too`, () => {
       for (const monochrome of [true, false]) {
         it(`${preference}, hue ${hue}, monochrome ${monochrome}: --gr-<name> equals the export's color for the same "-" row`, () => {
           for (const name of both) {
-            const rowId = NAME_TO_TASK_GROUP[name] ?? ''
-            expect(propertyOf(theme(preference, hue, monochrome), name), `${name} (${rowId})`).toBe(
-              exportColorOf(rowId, hue, preference, monochrome),
+            const specTableRowId = NAME_TO_TASK_GROUP[name] ?? ''
+            expect(propertyOf(theme(preference, hue, monochrome), name), `${name} (${specTableRowId})`).toBe(
+              exportColorOf(specTableRowId, hue, preference, monochrome),
             )
           }
         })

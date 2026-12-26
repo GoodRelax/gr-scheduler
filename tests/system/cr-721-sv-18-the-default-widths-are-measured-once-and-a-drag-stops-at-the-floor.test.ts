@@ -2,7 +2,7 @@
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { specTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint } from './live-app'
 import {
   APP_HEADER,
   PANEL,
@@ -21,27 +21,29 @@ import {
 } from './cr-721-stage'
 
 const SV_18_MEASURED =
-  '⭐ 中身の字の幅が決まる列（ステータス・進捗・タスク種別・日付 —— `SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定は、そのときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切られない最小の幅とすること（MUST）'
-const RW_9_MEASURED = '中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`）の既定は、`SV-18` と同じ規則で測る'
-const SV_18_WHEN = '測るのは、窓を開いたとき・`IC-127` で段を変えたとき・表示の言語を変えたときだけとし、ほかの時には測り直さない'
-const SV_18_DRAGGED = '引いて変えた列は測り直さず、変えた幅を保つ。'
-const SV_18_FOLLOW = '握っているあいだ、列の幅をポインタに追従させること（MUST）'
-const SV_18_ABORT = '幅が決まるのは離した時点、中断では元の幅へ戻す'
-const SV_18_FLOOR = '幅の下限は `S-425` —— 見出しのセルに `IC-122` の箱と、セルの左右の詰めと罫が入る幅を、そのときの段で測った値である'
+  '`GRS` は、中身の字の幅が決まる列（進捗ステータス・完了率・タスク種別・日付 —— `SQ-5`・`SQ-11`・`SQ-14`・`SQ-3`・`SQ-4`・`SQ-12`・`SQ-13`・`SQ-9`）の既定の幅を、幅を測るときの言語（`FR-038`）と字の段（`SV-16`）で、見出し（語と `IC-122`）も値も省略記号で切らない最小の幅にすること'
+const RW_9_MEASURED = '`GRS` は、中身の字の幅が決まる列（`DT-1`・`DT-3`・`DT-9`・`DT-5`・`DT-6`・`DT-10`）の既定の幅を、`SV-18` と同じ規則で測ること'
+const SV_18_WHEN = '`GRS` は、中身の字の幅が決まる列の既定の幅を、窓を開いたとき・`IC-127` で段を変えたとき・表示の言語を変えたときだけ測ること（ほかの時には測り直さない）'
+const SV_18_DRAGGED = '`GRS` は、引いて変えた列の幅を、測り直さずに保つこと。'
+const SV_18_FOLLOW = '境目を握っている間、`GRS` は、列の幅をポインターに追従させること'
+const SV_18_ABORT = '境目を離したとき、`GRS` は、列の幅を決めること。境目を引くのを中断したとき、`GRS` は、列の幅を元の幅へ戻すこと'
+const SV_18_FLOOR = '`GRS` は、列の幅の下限を `S-425` —— 見出しのセルに `IC-122` の箱と、セルの左右の詰めと罫が入る幅を、測るときの段で測った値 —— にすること'
 const SV_18_RIGHT_EDGE =
-  '境目を、表を出している領域の右の縁より右へ引いてはならない（MUST NOT）'
-const SV_18_NOT_BY_STEP = '幅は画面の px であり、字の段（`S-429`）と表示の倍率（`S-234`）で変えない。'
-const SV_18_VISIBILITY = '⭐ [表示] の列（`SQ-10`）は例外で、幅は `S-496` の固定の値とし、右の境目（`GR-28`）を持たない'
-const S_425_ABOUT = '利用者が「フィルタマークの幅」と定めた（9px の段で約 29px）'
-// WHY: CR-737 stands IC-122 clear of the border's grab band by S-465 (T-206) on top of the 0.25em padding (T-330 SV-7).
+  '`GRS` は、境目を、表を出している領域の右の縁より右へ引かせないこと'
+const SV_18_NOT_BY_STEP = '`GRS` は、列の幅を、字の段（`S-429`）と表示の倍率（`S-234`）で変えない画面の px で持つこと。'
+const SV_18_VISIBILITY = '`GRS` は、[表示] の列（`SQ-10`）の幅を、既定の幅の例外として `S-496` の固定の値にすること。`GRS` は、[表示] の列に右の境目（`GR-28`）を置かないこと'
+const S_425_ABOUT = '利用者が「フィルターマークの幅」と定めた（9px の段で約 29px）'
+// Why: CR-737 stands IC-122 clear of the border's grab band by S-465 (T-206) on top of the 0.25em padding (T-330 SV-7).
 const S_465_CLEARANCE_PX = 6
 
 let browser: Browser | null = null
 
+// Spec: T-331, T-347
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-331, T-347
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -53,11 +55,12 @@ const need = (): Browser => {
 }
 
 const idsIn = (clause: string): readonly string[] => [...clause.matchAll(/`([A-Z]+-\d+)`/g)].map((one) => one[1] ?? '')
-// WHY: the measured columns are the ones the clause names, kept to the columns this window's table holds.
+// Why: the measured columns are the ones the clause names, kept to the columns this window's table holds.
 const MEASURED = idsIn(SV_18_MEASURED).filter((id) => specTable('T-331').rows.some((row) => row.id === id && row.by['表'] === 'タスク'))
 const MEASURED_REPORT = idsIn(RW_9_MEASURED).filter((id) => specTable('T-347').rows.some((row) => row.id === id))
 const TOLERANCE = 1
 
+// Spec: T-330, SV-18, T-346, RW-9, T-206, S-425
 test.describe('CR-721 the manuscript these cases are driven by', () => {
   test('T-330 SV-18, T-346 RW-9 and T-206 S-425 still say it, word for word', () => {
     const say = cellOf('T-330', 'SV-18', '定め')
@@ -70,7 +73,7 @@ test.describe('CR-721 the manuscript these cases are driven by', () => {
   })
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function fontPxOf(page: Page, window: string): Promise<number> {
   return page.evaluate((asked: string) => Number.parseFloat(getComputedStyle(document.querySelector(`${asked} thead th`) as Element).fontSize), window)
 }
@@ -79,6 +82,7 @@ const unchanged = (before: Readonly<Record<string, number>>, after: Readonly<Rec
   for (const column of columns) expect(Math.abs((after[column] ?? 0) - (before[column] ?? 0)), column).toBeLessThanOrEqual(TOLERANCE)
 }
 
+// Spec: T-330, SV-18, RW-9
 test.describe('T-330 SV-18 -- 測るのは、窓を開いたとき・段を変えたとき・言語を変えたときだけ', () => {
   test.setTimeout(240_000)
 
@@ -163,6 +167,7 @@ test.describe('T-330 SV-18 -- 測るのは、窓を開いたとき・段を変�
   })
 })
 
+// Spec: T-330, SV-18, T-206, S-425
 test.describe('T-330 SV-18 / T-206 S-425 -- the floor and the right edge', () => {
   test.setTimeout(240_000)
 
@@ -212,7 +217,7 @@ test.describe('T-330 SV-18 / T-206 S-425 -- the floor and the right edge', () =>
       await page.mouse.move(from.x, from.y)
       await page.mouse.down()
       await page.mouse.move(from.x + 50, from.y, { steps: 5 })
-      await page.waitForTimeout(200)
+      await nextPaint(page)
       expect(Math.abs(((await widthsOf(page, PANEL))['SQ-1'] ?? 0) - start - 50), 'premise: the width follows').toBeLessThanOrEqual(TOLERANCE)
       await page.keyboard.press('Escape')
       await page.mouse.up()
@@ -238,6 +243,7 @@ test.describe('T-330 SV-18 / T-206 S-425 -- the floor and the right edge', () =>
   })
 })
 
+// Spec: T-330, SV-18, T-206, S-496
 test.describe('T-330 SV-18 / T-206 S-496 -- the Visibility column has no border to pull', () => {
   test.setTimeout(180_000)
 

@@ -19,6 +19,7 @@ import type {
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
+  blankTaskStyle,
   compareDays,
   dayOf,
   isWorkingDay,
@@ -61,7 +62,7 @@ const GO_5_LAST_DAY_STANDS = '実績の最後の日（`actualFinish` または `
 
 const GO_5_NO_LENGTH_COLUMN = '長さは `FR-011` が日付から数え直す'
 
-const GO_4_LAST_DAY = '持っているほうの最後の日（`actualFinish` または `stop`）も、置き直した `actualStart` と同じ日とする'
+const GO_4_LAST_DAY = '`GRS` は、持っているほうの最後の日（`actualFinish` または `stop`）も、置き直した `actualStart` と同じ日にすること'
 
 const TEMPLATE_PATH = join(
   process.cwd(),
@@ -79,11 +80,11 @@ const PLAIN_UID = 1
 const MILESTONE_UID = 2
 
 const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
-// WHY: a finish side at 17:00 (T-350), so the instant reading of FR-054 keeps the day whole (CR-710).
+// Why: a finish side at 17:00 (T-350), so the instant reading of FR-054 keeps the day whole (CR-710).
 const dayEnd = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T17:00:00`
 
-const dayPart = (value: string | null): string => {
-  if (value === null) throw new Error('the column this case reads holds nothing')
+const dayPart = (value: string | null | undefined): string => {
+  if (value === null || value === undefined) throw new Error('the column this case reads holds nothing')
   return value.slice(0, 10)
 }
 
@@ -103,55 +104,47 @@ const MILESTONE_ACTUAL_DURATION = ((): number => {
 
 const PX_PER_DAY_AT_1X = 20 / DEFAULT_DISPLAY_RATIO
 
-function task(over: Partial<Task> & { readonly uid: number }): Task {
+function task(over: Partial<Task> & { readonly uid: number }, taskGroupId: string): Task {
   return {
-    parentTaskUid: null,
-    wbsOrder: over.uid,
-    name: null,
-    start: null,
-    finish: null,
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: over.uid,
     ...over,
+    grs: { style: blankTaskStyle(over.milestone === true), taskGroupId },
   } as unknown as Task
 }
 
 const group = (id: string, order: number, label: string): unknown => ({
   id,
-  parentId: null,
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState: 'auto', editPermission: null,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
 })
 
 function fixtureDocument(): Document {
   const template = structuredClone(TEMPLATE) as any
+  const project = structuredClone(template.scheduleData.project)
+  delete project.statusDate
   const draft = {
     '$schema': template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: {
-        ...structuredClone(template.schedule.project),
-        uidHighWaterMark: 100,
-        statusDate: null,
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: structuredClone(template.documentStamp),
+    documentSettings: {
+      ...structuredClone(template.documentSettings),
+      // Why: S-1 is a constant (CR-572); the stored day width (S-75) carries the day width this fixture draws at.
+      dayWidthPx: PX_PER_DAY_AT_1X,
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: day(1).slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_A,
+        topEdgeTaskGroupOffsetPercent: 0,
       },
-      calendars: structuredClone(template.schedule.calendars),
+    },
+    scheduleData: {
+      scheduleDataTimeZone: structuredClone(template.scheduleData.scheduleDataTimeZone),
+      highestIssuedUid: 100,
+      project,
+      calendars: structuredClone(template.scheduleData.calendars),
       tasks: [
         task({
           uid: PLAIN_UID,
@@ -162,7 +155,7 @@ function fixtureDocument(): Document {
           stop: PLAIN_LAST_DAY,
           resumeValid: true,
           percentComplete: 25,
-        }),
+        }, TASK_GROUP_A),
         task({
           uid: MILESTONE_UID,
           name: 'Beta',
@@ -172,37 +165,15 @@ function fixtureDocument(): Document {
           actualStart: MILESTONE_ACTUAL_START,
           stop: MILESTONE_ACTUAL_START,
           resumeValid: true,
-        }),
+        }, TASK_GROUP_B),
       ],
-      resources: [],
-      assignments: [],
       taskGroups: [group(TASK_GROUP_A, 0, 'A'), group(TASK_GROUP_B, 1, 'B')],
-      taskGroupMembers: [
-        { taskUid: PLAIN_UID, taskGroupId: TASK_GROUP_A },
-        { taskUid: MILESTONE_UID, taskGroupId: TASK_GROUP_B },
-      ],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      // WHY: S-1 is a constant (CR-572); the stored zoomX (S-75) carries the day width this fixture draws at.
-      zoomX: PX_PER_DAY_AT_1X / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      scrollDate: day(1),
-      scrollTaskGroupId: TASK_GROUP_A,
-      scrollDateFraction: 0,
-      scrollTaskGroupFraction: 0,
-    },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   }
   return draft as unknown as Document
 }
 
-const CALENDAR = workingCalendarOf(fixtureDocument().schedule)
+const CALENDAR = workingCalendarOf(fixtureDocument().scheduleData)
 
 const dayValue = (text: string): CalendarDay => {
   const value = dayOf(text)
@@ -215,10 +186,10 @@ const nextCalendarDay = (text: string): string => {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
 }
 
-// see FR-011, T-019
+// Spec: FR-011, T-019
 const lastDayOf = (one: Task): string => dayPart(one.actualFinish ?? one.stop)
 
-// see FR-011
+// Spec: FR-011
 const lengthOf = (one: Task): number => {
   const start = dayPart(one.actualStart)
   const last = lastDayOf(one)
@@ -229,8 +200,8 @@ const lengthOf = (one: Task): number => {
   return count
 }
 
-// see FR-012
-// WHY: the plan is counted by FR-011's rule, both end days included (CR-667).
+// Spec: FR-012
+// Why: the plan is counted by FR-011's rule, both end days included (CR-667).
 const planSpanOf = (one: Task): number => {
   const start = dayPart(one.start)
   const finish = dayPart(one.finish)
@@ -251,7 +222,7 @@ const SCREEN: FrameEnvironment = {
 const realRaf = (globalThis as any).requestAnimationFrame
 
 function host(): {
-  readonly surface: { showSvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void }
   runAnimationFrames(): void
 } {
   const waiting: ((time: number) => void)[] = []
@@ -261,7 +232,7 @@ function host(): {
     return ++handle
   }
   return {
-    surface: { showSvg: () => undefined },
+    surface: { showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -287,7 +258,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (
   phase: PointerPhase,
@@ -327,7 +298,7 @@ const frameOf = (loop: FrameLoop) => {
 }
 
 const taskOf = (loop: FrameLoop, uid: number): Task => {
-  const found = loop.document().schedule.tasks.find((one) => one.uid === uid)
+  const found = (loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
   if (found === undefined) throw new Error(`the document has no Task ${uid}`)
   return found
 }
@@ -373,7 +344,7 @@ const dayUnder = (loop: FrameLoop, x: number): string => {
   return dayPart(textOfDay(found))
 }
 
-// WHY: the release lands 0.4 day inside a column, away from the edge where a rounding either way changes the day.
+// Why: the release lands 0.4 day inside a column, away from the edge where a rounding either way changes the day.
 function dragBy(built: Stage, at: Point, days: number): void {
   const width = pxPerDay(built.loop)
   const to = at.x + days * width + 0.4 * width
@@ -389,7 +360,7 @@ describe('表 T-245 -- the rows this file is driven by', () => {
   })
 
   it('GO-5 still forbids moving the actual bar bodily (MUST NOT)', () => {
-    expect(GO_5_PUTS).toContain('実績を平行移動させてはならない（MUST NOT）')
+    expect(GO_5_PUTS).toContain('`GRS` は、実績の開始を掴んで離したとき、実績を平行移動させないこと')
   })
 
   it('GO-5 still holds no length column of its own', () => {
@@ -440,8 +411,8 @@ describe('the fixture these cases stand on', () => {
   it('starts the plain Task at 進行中 (PA-2), with its last day in stop', () => {
     const built = stage()
     const before = taskOf(built.loop, PLAIN_UID)
-    expect(before.actualFinish).toBeNull()
-    expect(before.resume).toBeNull()
+    expect(before.actualFinish).toBeUndefined()
+    expect(before.resume).toBeUndefined()
     expect(lastDayOf(before)).toBe('2026-04-14')
   })
 

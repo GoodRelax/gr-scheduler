@@ -23,6 +23,7 @@ const rectOf = (attributes: Readonly<Record<string, string>>): Rect => ({
 
 const TOLERANCE = 0.02
 
+// Spec: SL-8, T-240
 describe('DFC-947: the frame goes round the figures that are drawn, the dummy among them (SL-8, T-240)', () => {
   it('SL-8 premise: with the plan shown a chosen task is framed', () => {
     expect(framesOf({}).frames).toHaveLength(1)

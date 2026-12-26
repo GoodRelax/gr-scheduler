@@ -1,6 +1,6 @@
 // CR-657: the group grid lines (U-18) are drawn across the Task Group Panel (U-22) too.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -13,17 +13,18 @@ import type {
   ScreenView,
   ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { colorOf, GROUP_GRID_LINE_WIDTH_PX } from '../../src/adapter/svg-renderer/svg-renderer'
+import { colorOf, GROUP_GRID_LINE_WIDTH_PX, themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { Schedule, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData, TaskGroup } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
-import type {
-  ScreenRect,
-  ScreenRegions,
+import {
+  rulerHeightPxOf,
+  type ScreenRect,
+  type ScreenRegions,
 } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   emptyScreenSession,
@@ -33,22 +34,25 @@ import { DEFAULT_DISPLAY_SCALE } from '../fixtures/display-scale'
 import { specTable, unbroken } from './spec-table'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
 
 const FR_042_PANEL_CARRIES_THE_LINE =
-  ' —— 1 つのタスクグループ ＝ 1 対象がマルチバーの中核なので、境界が見えないとどこまでが 1 つのタスクグループか読めない。⭐ **境界の線は、日程の側（`Task Group Area`、`U-50`）だけでなく、タスクグループパネル（`U-22`）のタスクグループの境にも引くこと（MUST）'
+  '`GRS` は、境界の線を、日程の側（`Task Group Lanes`、`U-50`）に加えて、タスクグループパネル（`U-22`）のタスクグループの境にも引くこと。'
 
 const FR_042_LEFT_TO_RIGHT_AND_UNBROKEN =
-  '18`）と同じ線であり、同じ線とは太さ・色・縦の位置が同じであるということである。線はタスクグループパネルの左端から右端まで引き、日程の側の線と切れ目なく続けること（MUST）'
+  '`GRS` は、タスクグループパネルの境界の線を、タスクグループパネルの左端から右端まで引くこと。'
+const FR_042_UNBROKEN = '`GRS` は、タスクグループパネルの境界の線を、日程の側の線と切れ目なく続けること。'
 
+// Spec: IMPS-789
 const FR_098_PINNED_BAND_SIDE = '⭐ タスクグループ見出しの側の境目も同じ線で示す —— タスクグループパネルにも線を引く規則は `FR-042` が持つ。'
-const EP_3_EXPORT_SIDE = '⭐ タスクグループの境のグループ罫線（`U-18`）も画面のとおり描く'
+const EP_3_EXPORT_SIDE = '`GRS` は、タスクグループの境のグループ罫線（`U-18`）も画面のとおり描くこと'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-042 (MUST) -- the Task Group Panel carries the line at each task group boundary', FR_042_PANEL_CARRIES_THE_LINE],
   ['FR-042 (MUST) -- left edge to right edge, unbroken into the schedule side', FR_042_LEFT_TO_RIGHT_AND_UNBROKEN],
+  ['FR-042 (MUST) -- left edge to right edge, unbroken into the schedule side', FR_042_UNBROKEN],
   ['FR-098 -- the pinned band boundary on the task group title side', FR_098_PINNED_BAND_SIDE],
   ['T-076 EP-3 -- the export draws the task-group-boundary lines too', EP_3_EXPORT_SIDE],
 ]
@@ -63,10 +67,10 @@ describe('CR-657 -- the manuscript these cases are driven by', () => {
 const DEFAULT_COLUMN = String.fromCharCode(0x65e2, 0x5b9a)
 
 const THEME_HUE = ((): number => {
-  const row = specTable('T-216').rows.find((one) => one.id === 'S-73')
-  const value = Number(/-?\d+(?:\.\d+)?/.exec((row?.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))?.[0])
-  if (!Number.isFinite(value)) throw new Error('table T-216 row S-73 states no hue')
-  return value
+  const row = specTable('T-202').rows.find((one) => one.id === 'S-73')
+  const name = /'([A-Za-z]+)'/.exec((row?.by[DEFAULT_COLUMN] ?? '').replace(/`/g, ''))?.[1]
+  if (name === undefined) throw new Error('table T-202 row S-73 states no hue')
+  return themeHueDegreesOf({ themeHue: name as NonNullable<DocumentSettings['themeHue']> })
 })()
 
 const ROOT: ScreenSession = {
@@ -97,31 +101,19 @@ const READINGS: ScreenViewReadings = {
 const groupOf = (id: string, order: number): TaskGroup =>
   ({
     id,
-    parentId: null,
     name: `row ${id}`,
-    derivedFromTaskUid: null,
-    order,
-    treeState: 'auto',
-    color: null,
-    minHeightPx: null,
-  }) as unknown as TaskGroup
+    siblingIndex: order,
+    showMode: 'automatic',
+  }) as TaskGroup
 
 const IDS = ['g1', 'g2', 'g3'] as const
 
-const SCHEDULE: Schedule = {
-  project: { title: null, themeHue: THEME_HUE, uidHighWaterMark: 0 },
-  calendars: [],
-  tasks: [],
-  resources: [],
-  assignments: [],
+const SCHEDULE: ScheduleData = {
+  scheduleDataTimeZone: { utcOffset: '+00:00' },
+  highestIssuedUid: 0,
+  project: {},
   taskGroups: IDS.map((id, order) => groupOf(id, order)),
-  taskGroupMembers: [],
-  taskVisuals: [],
-  commentBoxes: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+}
 
 const PANEL_WIDTH = 400
 
@@ -131,12 +123,15 @@ const BOXES: Readonly<Record<string, ScreenRect>> = {
   g3: { x: 0, y: 180, width: PANEL_WIDTH, height: 24 },
 }
 
-const settingsOf = (part: Record<string, unknown>): DocumentSettings =>
+const settingsOf = (isTaskGroupGridLinesVisible: boolean, part: Record<string, unknown> = {}): DocumentSettings =>
   ({
-    ...SETTINGS_DEFAULTS,
-    displayScale: DEFAULT_DISPLAY_SCALE,
+    ...nestedFrom(SETTINGS_DEFAULTS),
+    displayScaleRatio: DEFAULT_DISPLAY_SCALE,
     taskGroupPanelWidthPx: PANEL_WIDTH,
-    pinnedTaskGroupIds: [],
+    scheduleCanvasElements: {
+      ...(nestedFrom(SETTINGS_DEFAULTS)['scheduleCanvasElements'] as object),
+      isTaskGroupGridLinesVisible,
+    },
     ...part,
   }) as unknown as DocumentSettings
 
@@ -157,8 +152,9 @@ const lineAtBottomOf = (panel: TaskGroupPanel, box: ScreenRect): ScreenRect | un
 
 
 describe('FR-042 (MUST) -- 「タスクグループパネル（`U-22`）のタスクグループの境にも引くこと」', () => {
-  const panel = panelOf(settingsOf({ isGroupGridLinesVisible: true }))
+  const panel = panelOf(settingsOf(true))
 
+  // Spec: IMPS-181
   it('draws one line at the bottom boundary of every task group the panel draws', () => {
     const titles = titlesOf(panel)
     expect(titles.map((one) => one.taskGroupId).sort()).toEqual([...IDS])
@@ -176,6 +172,7 @@ describe('FR-042 (MUST) -- 「タスクグループパネル（`U-22`）のタ�
     }
   })
 
+  // Spec: IMPS-183
   it('draws it from the panel task group\'s left edge to its right edge', () => {
     for (const title of titlesOf(panel)) {
       const line = lineAtBottomOf(panel, title.box) as ScreenRect
@@ -190,7 +187,7 @@ describe('FR-042 (MUST) -- 「タスクグループパネル（`U-22`）のタ�
 
 describe('T-202 S-68 false -- the panel carries no line', () => {
   it('draws no task-group-boundary line when isGroupGridLinesVisible is false', () => {
-    const panel = panelOf(settingsOf({ isGroupGridLinesVisible: false }))
+    const panel = panelOf(settingsOf(false))
     expect(titlesOf(panel).length, 'the task groups themselves are still drawn').toBe(IDS.length)
     expect(linesOf(panel)).toEqual([])
   })
@@ -200,7 +197,7 @@ describe('T-202 S-68 false -- the panel carries no line', () => {
 
 describe('FR-098 -- 「タスクグループ見出しの側の境目も同じ線で示す」', () => {
   it('draws the line under the last pinned task group, so the band boundary is shown on the panel side', () => {
-    const panel = panelOf(settingsOf({ isGroupGridLinesVisible: true, pinnedTaskGroupIds: ['g1', 'g2'] }))
+    const panel = panelOf(settingsOf(true, { pinnedTaskGroupIds: ['g1', 'g2'] }))
     const pinned = panel.pinnedTitles.map((one) => one.taskGroupId)
     expect(pinned, 'the fixture pins g1 and g2').toEqual(['g1', 'g2'])
     const lastPinned = panel.pinnedTitles[panel.pinnedTitles.length - 1] as TaskGroupTitle
@@ -215,14 +212,14 @@ describe('FR-098 -- 「タスクグループ見出しの側の境目も同じ線
   })
 
   it('draws no line at the pinned band boundary either when S-68 is false', () => {
-    const panel = panelOf(settingsOf({ isGroupGridLinesVisible: false, pinnedTaskGroupIds: ['g1', 'g2'] }))
+    const panel = panelOf(settingsOf(false, { pinnedTaskGroupIds: ['g1', 'g2'] }))
     expect(panel.pinnedTitles.length).toBe(2)
     expect(linesOf(panel)).toEqual([])
   })
 })
 
 
-const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unknown> => {
+function nestedFrom(flat: Readonly<Record<string, unknown>>): Record<string, unknown> {
   const built: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(flat)) {
     const dot = key.indexOf('.')
@@ -239,21 +236,14 @@ const nestedFrom = (flat: Readonly<Record<string, unknown>>): Record<string, unk
   return built
 }
 
-// WHY: a screen narrower than exportCanvas makes the ratio not 1, so an unscaled line cannot pass.
+// Why: a screen narrower than exportCanvas makes the ratio not 1, so an unscaled line cannot pass.
 const EXPORT_SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
 
-const exportSettingsOf = (visible: boolean): DocumentSettings =>
-  ({
-    ...nestedFrom(SETTINGS_DEFAULTS),
-    displayScale: DEFAULT_DISPLAY_SCALE,
-    taskGroupPanelWidthPx: PANEL_WIDTH,
-    pinnedTaskGroupIds: [],
-    isGroupGridLinesVisible: visible,
-  }) as unknown as DocumentSettings
+const exportSettingsOf = (visible: boolean): DocumentSettings => settingsOf(visible)
 
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
-  const rulerHeightPx = (SETTINGS_DEFAULTS as unknown as { rulerHeightPx: number }).rulerHeightPx
+  const rulerHeightPx = rulerHeightPxOf({ ...SETTINGS_CONSTANTS, ...exportSettingsOf(true) })
   const taskGroupAreaWidth = EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - PANEL_WIDTH
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
@@ -275,7 +265,7 @@ const RATIO = SETTINGS_CONSTANTS.exportCanvas.width / EXPORT_SCREEN.width
 const sceneOf = (settings: DocumentSettings, panel: TaskGroupPanel): ExportScene => {
   const view: ScreenView = {
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: null,
       openedFileName: null,
@@ -333,7 +323,7 @@ const pictureOf = (scene: ExportScene): string => {
   return answer.svg
 }
 
-// see T-041
+// Spec: T-041
 const ROUNDING = 0.5
 
 describe('T-076 EP-3 -- 「タスクグループの境のグループ罫線（`U-18`）も画面のとおり描く」', () => {
@@ -342,7 +332,7 @@ describe('T-076 EP-3 -- 「タスクグループの境のグループ罫線（`U
     const settings = exportSettingsOf(true)
     const panel = panelOf(settings)
     expect(linesOf(panel).length, 'the screen carries the lines this case scales').toBe(IDS.length)
-    const ink = colorOf('S-165', THEME_HUE, false, settings.isThemeMonochrome)
+    const ink = colorOf('S-165', THEME_HUE, false, settings.isThemeMonochrome ?? false)
     const rects = rectsOf(pictureOf(sceneOf(settings, panel)))
     for (const line of linesOf(panel)) {
       const want = { x: line.x * RATIO, y: line.y * RATIO, width: line.width * RATIO, height: line.height * RATIO }
@@ -360,7 +350,7 @@ describe('T-076 EP-3 -- 「タスクグループの境のグループ罫線（`U
 
   it('draws no panel-side line into the picture when S-68 is false', () => {
     const settings = exportSettingsOf(false)
-    const ink = colorOf('S-165', THEME_HUE, false, settings.isThemeMonochrome)
+    const ink = colorOf('S-165', THEME_HUE, false, settings.isThemeMonochrome ?? false)
     const rects = rectsOf(pictureOf(sceneOf(settings, panelOf(settings))))
     const thin = rects.filter(
       (one) => one.fill === ink && Math.abs(one.height - GROUP_GRID_LINE_WIDTH_PX * RATIO) < ROUNDING,

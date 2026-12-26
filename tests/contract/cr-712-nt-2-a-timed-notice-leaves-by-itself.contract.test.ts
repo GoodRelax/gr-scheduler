@@ -1,6 +1,6 @@
 // CR-712 wave 2 spec-only cases: NT-2 timed notices, S-542, and the notices machine of table T-286.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,23 +12,24 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { readStateMachineView } from './state-machine-manuscript'
 
 const ROOT = process.cwd()
 const SPEC = join(ROOT, 'docs', 'spec')
 
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
-const DESIGN = unbroken(readFileSync(join(SPEC, '05-07-design.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
-const CLOCK_WAKES = readFileSync(join(ROOT, 'src', 'framework', 'single-html-shell', 'frame-clock-wakes.ts'), 'utf8')
+const CLOCK_WAKES = readRepoFile(join(ROOT, 'src', 'framework', 'single-html-shell', 'frame-clock-wakes.ts'), 'utf8')
 
-const NT_2_READ_BEFORE_IT_GOES = '読み終える前に消えないようにするか、止める・延ばす・無効にする手段を持つこと（MUST）'
-const NT_2_ONLY_TIMED_ROWS = '時間で消すのは、表 T-233 の表示の仕方が「時間で消す」の理由の通知だけとする（MUST）'
+const NT_2_READ_BEFORE_IT_GOES = '`GRS` は、時間で消える通知を読み終える前に消えない形にするか、その通知を止める・延ばす・無効にする手段を持つこと'
+const NT_2_ONLY_TIMED_ROWS = '`GRS` は、時間で消す通知を、表 T-233 の表示の仕方が「時間で消す」の理由の通知だけとすること'
 const NT_2_GONE_AFTER_S_542 =
-  'その通知は、立ってから `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経ったら、人の操作を待たずに消すこと（MUST）'
-const NT_2_NOT_COUNTED_UNDER_THE_POINTER = 'ポインタがその通知の箱の上にある間は数えないこと（MUST）'
-const NT_2_COUNTED_AGAIN_AFTER_LEAVING = '箱から離れたら `S-542` を始めから数え直すこと（MUST）'
-const NT_2_COUNTED_AGAIN_WHEN_BUNDLED = '同じ理由が上がって `NT-3` で束ねたときも、始めから数え直すこと（MUST）'
+  'その通知が立ってから `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経ったとき、`GRS` は、人の操作を待たずにその通知を消すこと'
+const NT_2_NOT_COUNTED_UNDER_THE_POINTER = 'ポインターがその通知ボックスの上にある間、`GRS` は、`S-542` の経過を数えないこと'
+const NT_2_COUNTED_AGAIN_AFTER_LEAVING = 'ポインターが箱から離れたとき、`GRS` は、`S-542` を始めから数え直すこと'
+const NT_2_COUNTED_AGAIN_WHEN_BUNDLED = '同じ理由が上がって `NT-3` で束ねたとき、`GRS` は、`S-542` を始めから数え直すこと'
 const NT_2_OK_STILL_DISMISSES = '`NT-8` の消し方（`OK`・`Enter`・`Esc`）はそのまま当たる —— 先に人が消してよい。'
 const NT_2_THE_REPORT_IS_NOT_A_NOTICE =
   '`U-62` に並べる理由（表 T-233 の表示の仕方）は通知ではないので、本行に当たらない —— `U-62` は `OK` で閉じるまで立つ'
@@ -60,7 +61,7 @@ interface Region {
   }[]
 }
 
-const MACHINES = JSON.parse(readFileSync(join(SPEC, '_source', 'state-machines.json'), 'utf8')) as {
+const MACHINES = readStateMachineView() as {
   readonly regions: readonly Region[]
 }
 
@@ -78,7 +79,7 @@ function guardNamesOf(cell: Branch | readonly Branch[] | undefined): readonly st
   return branches.flatMap((one) => (one.guard ?? []).flatMap((guard) => (guard.name === undefined ? [] : [guard.name])))
 }
 
-// see T-206, S-542
+// Spec: T-206, S-542
 /** @purity pure */
 function s542Ms(): number {
   const row = specTable('T-206').rows.find((one) => one.id === 'S-542')
@@ -95,10 +96,10 @@ function stepped(session: ScreenSession, events: readonly SessionEvent[]): Scree
 
 /** @purity pure */
 function raised(reason: string): SessionEvent {
-  return { type: 'noticeRaised', reason, affectedCount: null }
+  return { type: 'noticeRaised', reason, affectedCount: null, callerName: null }
 }
 
-// WHY: the event is new in CR-712 and the generated union may not hold it yet; the cast keeps a missing name a red case, not a compile stop.
+// Why: the event is new in CR-712 and the generated union may not hold it yet; the cast keeps a missing name a red case, not a compile stop.
 /** @purity pure */
 function elapsed(reason: string): SessionEvent {
   return { type: 'noticeTimeElapsed', reason } as unknown as SessionEvent
@@ -106,7 +107,7 @@ function elapsed(reason: string): SessionEvent {
 
 /** @purity pure */
 function standingReasons(session: ScreenSession): readonly string[] {
-  const shown = session.notices.noticeDisplayState
+  const shown = session.notices.currentNoticeDisplayState
   return shown.kind === 'shown' ? shown.standing.map((one) => one.reason) : []
 }
 
@@ -160,7 +161,7 @@ describe('table T-286 manuscript carries the elapsed deadline and the hidden rea
 describe('a hidden reason stands no card (the T-233 display column, FR-076)', () => {
   it('RS-27 raised on an empty area leaves it hidden', () => {
     const after = stepped(emptyScreenSession, [raised('RS-27')])
-    expect(after.notices.noticeDisplayState.kind).toBe('hidden')
+    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
   })
 
   it.each(['RS-44', 'RS-46', 'RS-55', 'RS-62', 'RS-74'])('%s raised over a standing card changes nothing', (reason) => {
@@ -177,7 +178,7 @@ describe('a hidden reason stands no card (the T-233 display column, FR-076)', ()
 describe(`a timed card leaves on its deadline -- ${NT_2_GONE_AFTER_S_542}`, () => {
   it('the only standing card, RS-65, goes when its time has elapsed', () => {
     const after = stepped(emptyScreenSession, [raised('RS-65'), elapsed('RS-65')])
-    expect(after.notices.noticeDisplayState.kind).toBe('hidden')
+    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
   })
 
   it('with another card standing, only the timed one goes', () => {
@@ -187,7 +188,7 @@ describe(`a timed card leaves on its deadline -- ${NT_2_GONE_AFTER_S_542}`, () =
 
   it('RS-77, the new timed row, goes the same way', () => {
     const after = stepped(emptyScreenSession, [raised('RS-77'), elapsed('RS-77')])
-    expect(after.notices.noticeDisplayState.kind).toBe('hidden')
+    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
   })
 
   it(`a shown card is not a timed card and stays -- ${NT_2_ONLY_TIMED_ROWS}`, () => {

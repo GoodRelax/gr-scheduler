@@ -1,31 +1,37 @@
-// ScheduleLayout -- each shape's vertical cross-section at the vertical zoom (table T-271).
+// File: ScheduleLayout: each shape's vertical cross-section at the vertical zoom (table T-271).
 // @unit      UF-137  (docs/spec/05-07-design.md, table T-075)
 // @component ScheduleLayout, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DocumentSettings, DrawnSettings } from '../../document-model/document-settings/document-settings'
-import { displayRatioOf, drawnSettingsOf } from '../screen-regions/screen-regions'
+import {
+  SETTINGS_CONSTANTS,
+  verticalZoomRatioOf,
+  type DocumentSettings,
+  type DrawnSettings,
+} from '../../document-model/document-settings/document-settings'
+import type { Stroke } from '../../document-model/schedule/schedule'
+import { displayRatioOf, displayScaleFractionOf, drawnSettingsOf } from '../screen-regions/screen-regions'
 import { NOT_STORED_LABEL_SIZES, type ShapeKind } from './schedule-layout'
 
-// see XS-5, XS-6
+// Spec: XS-5, XS-6
 /** @purity pure */
 export function thinEndHalfHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
   return (shapeKind === 'arrow' ? settings.thinArrowHeadHeight : settings.spanDotSize) / 2
 }
 
-// see T-012, XS-5, XS-6
+// Spec: T-012, XS-5, XS-6, IMPS-1681, IMPS-1684, IMPS-1697, IMPS-1700
 /** @purity pure */
 export function shapeHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
-  if (!isLaidBelow(shapeKind)) return planHeightOf(shapeKind, settings)
+  if (!isThinLineShape(shapeKind)) return planHeightOf(shapeKind, settings)
   const stroke = settings.thinStrokeWidth
   return stroke + settings.actualGap + stroke / 2 + thinEndHalfHeightOf(shapeKind, settings)
 }
 
-// see OC-10, XS-4
-// TRAP: the tier is the font size, never S-233; that ratio moves every stacked task group.
+// Spec: OC-10, XS-4, IMPS-1697, IMPS-1704, IMPS-1705, IMPS-1706
+// Trap: the tier is the font size, never S-233; that ratio moves every stacked task group.
 /** @purity pure */
 export function labelLiftOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
-  if (!isLaidBelow(shapeKind)) return 0
+  if (!isThinLineShape(shapeKind)) return 0
   return (
     labelFontSize(shapeKind, settings) +
     NOT_STORED_LABEL_SIZES['S-196'] * displayRatioOf(settings)
@@ -37,38 +43,49 @@ function reservedHeight(shapeKind: ShapeKind, settings: DrawnSettings): number {
   return labelLiftOf(shapeKind, settings) + shapeHeightOf(shapeKind, settings)
 }
 
-// see AT-104, CL-2, VG-5, S-39
-// WHY: a task's own outline width takes the display ratio S-39 takes (FR-039); null draws S-39 itself.
+// Spec: AT-104, CL-2, VG-5
+// Why: the stored width is CSS px at ratio 1 (JDG-3277), so it takes the display scale alone; no stroke draws no line.
 /** @purity pure */
-export function outlineWidthOf(strokeWidthPx: number | null | undefined, settings: DrawnSettings): number {
-  if (strokeWidthPx === null || strokeWidthPx === undefined) return settings.planStroke
-  return strokeWidthPx * displayRatioOf(settings)
+export function outlineWidthOf(stroke: Pick<Stroke, 'widthPx'> | undefined, settings: DrawnSettings): number {
+  return stroke === undefined ? 0 : stroke.widthPx * displayScaleFractionOf(settings)
 }
 
-// see VG-5
+// Spec: BL-3, VG-5, S-39
+// Why: S-39 is the width of a plan outline that names none; like AT-104 it is CSS px at ratio 1 (JDG-3277), so it
+// takes the display scale alone, never the drawn planStroke (which carries S-236 too).
+/** @purity pure */
+export function unnamedOutlineWidthOf(settings: DrawnSettings): number {
+  return outlineWidthOf({ widthPx: SETTINGS_CONSTANTS.planStroke }, settings)
+}
+
+// Spec: VG-5, IMPS-1703
 /** @purity pure */
 export function drawnEdgeOverhangOf(shapeKind: ShapeKind, outlineWidth: number): number {
-  return isLaidBelow(shapeKind) ? 0 : outlineWidth / 2
+  return isThinLineShape(shapeKind) ? 0 : outlineWidth / 2
 }
 
+// Spec: VG-5, LF-2, LF-3, S-39
+// Why: a lane with no outline named (an empty lane, the rectangle floor) is laid at the S-39 width (unnamedOutlineWidthOf).
 /** @purity pure */
 export function drawnExtentOf(
   shapeKind: ShapeKind,
   settings: DrawnSettings,
-  outlineWidth: number = settings.planStroke,
+  outlineWidth: number = unnamedOutlineWidthOf(settings),
 ): number {
   return reservedHeight(shapeKind, settings) + drawnEdgeOverhangOf(shapeKind, outlineWidth) * 2
 }
 
+// Spec: T-012, IMPS-1687
 /** @purity pure */
-export function isLaidBelow(shapeKind: ShapeKind): boolean {
-  return shapeKind === 'arrow' || shapeKind === 'endpointSpan'
+export function isThinLineShape(shapeKind: ShapeKind): boolean {
+  return shapeKind === 'arrow' || shapeKind === 'dumbbell'
 }
 
+// Spec: IMPS-398
 /** @purity pure */
 export function actualPlacementOf(shapeKind: ShapeKind): 'inside' | 'below' | 'sideways' {
   if (shapeKind === 'milestone') return 'sideways'
-  return isLaidBelow(shapeKind) ? 'below' : 'inside'
+  return isThinLineShape(shapeKind) ? 'below' : 'inside'
 }
 
 /** @purity pure */
@@ -81,7 +98,7 @@ export function actualReachOf(
   return actual.x + (planHeightOf(shapeKind, settings) * settings.actualOfPlan) / 2
 }
 
-// TRAP: the one spelling of this floor; a second can land an ulp off the zoom the fit lands on.
+// Trap: the one spelling of this floor; a second can land an ulp off the zoom the fit lands on.
 /** @purity pure */
 function planHeightFloor(settings: DrawnSettings): number {
   return settings.actualMin / settings.actualOfPlan
@@ -92,30 +109,30 @@ export function zoomYAtPlanHeightFloor(settings: DrawnSettings): number {
   return planHeightFloor(settings) / settings.basePlanHeight
 }
 
-// see FR-094
+// Spec: FR-094, IMPS-1898, DS-8
 /** @purity pure */
 export function planHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
   const ratio = settings.shapeHeightOf[shapeKind]
-  return Math.max(planHeightFloor(settings), settings.basePlanHeight * settings.zoomY) * ratio
+  return Math.max(planHeightFloor(settings), settings.basePlanHeight * verticalZoomRatioOf(settings)) * ratio
 }
 
-// see FR-094
+// Spec: FR-094, IMPS-1897, IMPS-1900, FR-162
 /** @purity pure */
 export function markerDiameterOf(shapeKind: ShapeKind, nameFontSize: number,
                                  settings: DrawnSettings): number {
-  return isLaidBelow(shapeKind) ? nameFontSize : settings.markerSize
+  return isThinLineShape(shapeKind) ? nameFontSize : settings.markerSize
 }
 
-// see FR-077, FR-094
+// Spec: FR-077, FR-094, IMPS-1899, IMPS-800, IMPS-802
 /** @purity pure */
 export function labelFontSize(shapeKind: ShapeKind, settings: DrawnSettings): number {
   const actual = planHeightOf(shapeKind, settings) * settings.actualOfPlan
-  const scale = isLaidBelow(shapeKind) ? settings.thinFontScale : 1
+  const scale = isThinLineShape(shapeKind) ? settings.thinFontScale : 1
   return Math.max(settings.fontMin, actual * settings.fontOfActual * scale)
 }
 
-// see FR-016, FR-077, FR-094, PI-5, T-252, DS-1
-// WHY: the largest of three: below either floor the name does not grow, so the floor's release answers.
+// Spec: FR-016, FR-077, FR-094, PI-5, T-252, DS-1, IMPS-1470, IMPS-1471, IMPS-1473, IMPS-1472, IMPS-800
+// Why: the largest of three: below either floor the name does not grow, so the floor's release answers.
 /** @purity pure */
 export function zoomYAtRectangleLabelFont(fontPx: number, storedSettings: DocumentSettings): number {
   const settings = drawnSettingsOf(storedSettings)

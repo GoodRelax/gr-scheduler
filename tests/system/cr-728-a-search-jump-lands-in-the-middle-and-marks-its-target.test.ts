@@ -6,7 +6,7 @@ import { validateDocument } from '../fixtures/grs-document'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { ERP_SAMPLE, HEAD_FOLD_EVERY_TASK_GROUP, keyOf, openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
-import { readDocumentOf, taskGroupsDocument } from './w3-t1-stage'
+import { readDocumentOf, rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
 const numberIn = (cell: string): number => Number(cell.replace(/`/g, '').match(/-?\d+(?:\.\d+)?/)?.[0])
 const T206 = (id: string): number => numberIn(unbroken(rowOf(specTable('T-206'), id).by['既定'] ?? ''))
@@ -24,7 +24,7 @@ const REPORT = roleOf('U-66')
 const OPEN_SEARCH = keyOf('SK-24')
 const DIAGNOSE = rowOf(specTable('T-109'), 'IC-107').id
 const RING = '[data-role="Jump Landing Ring"]'
-const RIPPLE = '[data-role="Jump Landing Ripple"]'
+const RIPPLE = '[data-role="Jump Ripple"]'
 const WITHIN_A_PIXEL = 1
 const TO_SEARCH_NAME = 'Task 25'
 
@@ -44,15 +44,22 @@ interface Spot {
   readonly y: number
 }
 
-// WHY: task 30 hangs under task 25 and depends on task 18; task 35 depends on task 30. Forty one-task rows put task 25 mid-list.
+// Why: task 30 hangs under task 25 and depends on task 18; task 35 depends on task 30. Forty one-task rows put task 25 mid-list.
 /** @purity pure */
 function documentText(): string {
   const base = JSON.parse(
-    taskGroupsDocument({ rows: 40, parentTaskOf: { 30: 25 }, settings: { zoomX: 6, scrollDate: '2026-02-25T00:00:00' } }),
-  ) as { schedule: { tasks: { dependencies: unknown[] }[] } }
-  const link = (predecessorUid: number): unknown => ({ predecessorUid, linkType: 1, linkLag: null, lagFormat: null, carry: {}, carryElements: [] })
-  base.schedule.tasks[29]!.dependencies = [link(18)]
-  base.schedule.tasks[34]!.dependencies = [link(30)]
+    taskGroupsDocument({
+      rows: 40,
+      parentTaskOf: { 30: 25 },
+      settings: {
+        dayWidthPx: 22.5,
+        scrollPosition: { type: 'fixed', leftEdgeDay: '2026-02-25', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: rowIdOf(0), topEdgeTaskGroupOffsetPercent: 0 },
+      },
+    }),
+  ) as { scheduleData: { tasks: { predecessorLinks?: unknown[] }[] } }
+  const link = (predecessorUid: number): unknown => ({ predecessorUid, type: 1 })
+  base.scheduleData.tasks[29]!.predecessorLinks = [link(18)]
+  base.scheduleData.tasks[34]!.predecessorLinks = [link(30)]
   expect(validateDocument(base).errors, 'the fixture is a document the schema accepts').toEqual([])
   return JSON.stringify(base)
 }
@@ -80,7 +87,7 @@ async function openSearch(page: Page, word: string): Promise<void> {
   await settle(page)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function centerOf(page: Page, selector: string): Promise<Spot> {
   const found = await page.evaluate((wanted: string) => {
     const box = document.querySelector(wanted)?.getBoundingClientRect()
@@ -90,7 +97,7 @@ async function centerOf(page: Page, selector: string): Promise<Spot> {
   return found
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function barCenter(page: Page, uid: number): Promise<Spot> {
   const at = await page.evaluate((wanted: number) => {
     const r = document.querySelector(`[data-figure="task-${String(wanted)}-plan"]`)?.getBoundingClientRect()
@@ -100,7 +107,7 @@ async function barCenter(page: Page, uid: number): Promise<Spot> {
   return at
 }
 
-// WHY: the press and the ripple's start are one happening; the ripple lasts S-557 x S-558, so it is looked for
+// Why: the press and the ripple's start are one happening; the ripple lasts S-557 x S-558, so it is looked for
 // right after the release, before any settling wait.
 /** @purity non-pure */
 async function pressAndSeeRipple(page: Page, at: Spot): Promise<number> {
@@ -113,6 +120,26 @@ async function pressAndSeeRipple(page: Page, at: Spot): Promise<number> {
   return page.locator(RIPPLE).count()
 }
 
+// Why: the ripple's life is read on the page's own clock; a wall-clock wait in the test stretched past
+// S-557 x S-558 on a loaded run and found it gone (DFC-3863).
+/** @purity non-pure */
+async function watchRippleLife(page: Page): Promise<void> {
+  await page.evaluate((selector: string) => {
+    const life: { born: number | null; gone: number | null } = { born: null, gone: null }
+    ;(window as unknown as Record<string, unknown>)['grsRippleLife'] = life
+    new MutationObserver(() => {
+      const isShown = document.querySelector(selector) !== null
+      if (isShown && life.born === null) life.born = performance.now()
+      if (!isShown && life.born !== null && life.gone === null) life.gone = performance.now()
+    }).observe(document, { childList: true, subtree: true })
+  }, RIPPLE)
+}
+
+/** @purity semi-pure-mutable */
+async function rippleLife(page: Page): Promise<{ born: number | null; gone: number | null }> {
+  return page.evaluate(() => (window as unknown as Record<string, { born: number | null; gone: number | null }>)['grsRippleLife'] ?? { born: null, gone: null })
+}
+
 interface Reading {
   readonly ring: { readonly x: number; readonly y: number; readonly right: number; readonly bottom: number; readonly strokeWidth: number } | null
   readonly ringCount: number
@@ -123,9 +150,9 @@ interface Reading {
   readonly areaHeight: number
 }
 
-// WHY: the Task Group Area is read off the drawing -- the ruler ground spans its width and ends at its top, and the
+// Why: the Task Group Lanes is read off the drawing -- the ruler ground spans its width and ends at its top, and the
 // ground clip spans its height.
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readingOf(page: Page, uid: number): Promise<Reading> {
   return page.evaluate(
     (asked: { uid: number; ring: string }) => {
@@ -160,7 +187,7 @@ interface Landing {
   readonly isWide?: boolean
 }
 
-// see SJ-5, SJ-6, SJ-10
+// Spec: SJ-5, SJ-6, SJ-10
 /** @purity non-pure */
 async function expectLanded(page: Page, uid: number, shape: Landing = {}): Promise<void> {
   const read = await readingOf(page, uid)
@@ -191,21 +218,24 @@ async function expectLandedOnTheChosen(page: Page): Promise<void> {
   expect(uid, 'the target is a chosen task').toBeDefined()
   const read = await readingOf(page, uid!)
   expect(read.plan, 'the target is drawn').not.toBeNull()
-  const settings = (await readDocumentOf(page)).documentSettings as { scrollTaskGroupId: string | null; scrollTaskGroupFraction: number }
-  const groups = (await readDocumentOf(page)).schedule.taskGroups as { id: string; parentId: string | null; order: number }[]
-  const first = groups.filter((one) => one.parentId === null).sort((a, b) => a.order - b.order)[0]
+  const scroll = (await readDocumentOf(page)).documentSettings.scrollPosition as { topEdgeTaskGroupId?: string; topEdgeTaskGroupOffsetPercent?: number } | undefined
+  const groups = (await readDocumentOf(page)).scheduleData.taskGroups as { id: string; parentTaskGroupId?: string; siblingIndex?: number; showMode?: string }[]
+  // Why: SJ-5 stops at the first DRAWN task group; a hidden root and all below it are not drawn (TD-1, AT-153), as after HF-12 (SMJ t11).
+  const isDrawnRoot = (one: { parentTaskGroupId?: string; showMode?: string }): boolean =>
+    one.parentTaskGroupId === undefined && one.showMode !== 'hidden' && one.showMode !== 'hiddenUntilZoomIn'
+  const first = groups.filter(isDrawnRoot).sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))[0]
   await expectLanded(page, uid!, {
     isWide: read.plan!.right - read.plan!.x > read.areaWidth - 2 * S_428,
-    isFirstRows: settings.scrollTaskGroupFraction === 0 && settings.scrollTaskGroupId === (first?.id ?? null),
+    isFirstRows: scroll?.topEdgeTaskGroupOffsetPercent === 0 && scroll.topEdgeTaskGroupId === first?.id,
   })
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function ringCount(page: Page): Promise<number> {
   return page.locator(RING).count()
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function selectionText(page: Page): Promise<string> {
   return page.evaluate(() => JSON.stringify((window as unknown as { grSchedulerAgentApi: { readSelection(): unknown } }).grSchedulerAgentApi.readSelection()))
 }
@@ -243,13 +273,13 @@ async function jumpFromSearch(page: Page): Promise<number> {
     const box = name.getBoundingClientRect()
     return { uid: Number(uid), x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 }
   }, SEARCH_PANEL)
-  if (target === null) throw new Error('the Search Panel draws no SQ-1 cell in row 0')
+  if (target === null) throw new Error('the Search Window draws no SQ-1 cell in row 0')
   expect(await pressAndSeeRipple(page, { x: target.x, y: target.y }), 'SJ-10 ②: a ripple starts').toBeGreaterThan(0)
   await settle(page)
   return target.uid
 }
 
-test.describe('CR-728 -- SJ-1: a press on a name in the Search Panel', () => {
+test.describe('CR-728 -- SJ-1: a press on a name in the Search Window', () => {
   test.setTimeout(180_000)
 
   test('lands the task in the middle across and S-554 down, marks it with the ring, and the ripple ends while the ring stays', async () => {
@@ -259,8 +289,7 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Panel', () => {
       expect(uid, 'premise: the table lists the task asked for').toBe(25)
       await expectLanded(opened.page, uid)
       expect(await selectionText(opened.page), 'SJ-4: the target is chosen').toMatch(/\b25\b/)
-      await opened.page.waitForTimeout(S_558 * 2 + 1500)
-      expect(await opened.page.locator(RIPPLE).count(), 'SJ-10 ②: the ripple is gone once S-557 runs are done').toBe(0)
+      await expect(opened.page.locator(RIPPLE), 'SJ-10 ②: the ripple is gone once S-557 runs are done').toHaveCount(0, { timeout: S_558 * 2 + 1500 })
       expect(await ringCount(opened.page), 'SJ-10: the ring stays after the ripple').toBe(1)
     } finally {
       await opened.close()
@@ -273,10 +302,15 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Panel', () => {
       await openSearch(opened.page, TO_SEARCH_NAME)
       expect(await opened.page.locator(RIPPLE).count(), 'no ripple before the press').toBe(0)
       const spot = await centerOf(opened.page, `${SEARCH_PANEL} tbody tr [data-search-task]`)
+      await watchRippleLife(opened.page)
       const seen = await pressAndSeeRipple(opened.page, spot)
       expect(seen, 'a ripple at the start').toBe(1)
-      await opened.page.waitForTimeout(S_558 * 1.3)
-      expect(await opened.page.locator(RIPPLE).count(), 'S-557 runs: still going after the first S-558').toBe(1)
+      await expect(opened.page.locator(RIPPLE), 'the ripple ends').toHaveCount(0, { timeout: S_558 * 2 + 10_000 })
+      const life = await rippleLife(opened.page)
+      expect(life.born, 'premise: the page saw the ripple come').not.toBeNull()
+      expect(life.gone, 'premise: the page saw the ripple go').not.toBeNull()
+      // Spec: SJ-10, S-558
+      expect((life.gone ?? 0) - (life.born ?? 0), 'S-557 runs: still going after the first S-558').toBeGreaterThan(S_558 * 1.3)
     } finally {
       await opened.close()
     }
@@ -290,6 +324,7 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Panel', () => {
       const spot = await centerOf(opened.page, `${SEARCH_PANEL} tbody tr [data-search-task]`)
       await pressAt(opened.page, spot)
       for (const wait of [30, 200, 400, 800]) {
+        // Why: SJ-10 -- elapsed time is what this case tests: no ripple at any moment of the jump.
         await opened.page.waitForTimeout(wait)
         expect(await opened.page.locator(RIPPLE).count(), `no ripple ${String(wait)} ms on`).toBe(0)
       }
@@ -359,10 +394,10 @@ test.describe('CR-728 -- SJ-9: the Agent API focusTask', () => {
       await focusTask(opened.page, 25)
       await expectLanded(opened.page, 25)
       const exported = await opened.page.evaluate(async () => {
-        const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): Promise<{ ok: boolean; value: unknown }>; exportJson(): Promise<{ ok: boolean; value: unknown }> } }).grSchedulerAgentApi
+        const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): Promise<{ isAccepted: boolean; value: unknown }>; exportJson(): Promise<{ isAccepted: boolean; value: unknown }> } }).grSchedulerAgentApi
         return { svg: await api.exportSvg(), json: await api.exportJson() }
       })
-      expect(exported.svg.ok && exported.json.ok, 'AM-13 and AM-11 answer').toBe(true)
+      expect(exported.svg.isAccepted && exported.json.isAccepted, 'AM-13 and AM-11 answer').toBe(true)
       expect(String(exported.svg.value), 'SJ-10: the exported picture holds no ring').not.toContain('Jump Landing')
       expect(String(exported.json.value), 'SJ-10: the saved JSON holds no trace').not.toMatch(/landed|landing|Jump Landing/i)
       expect(Object.keys((await readDocumentOf(opened.page)).documentSettings).sort().join(',')).not.toMatch(/landed|landing/i)
@@ -375,7 +410,7 @@ test.describe('CR-728 -- SJ-9: the Agent API focusTask', () => {
 test.describe('CR-728 -- the other entrances that press and jump', () => {
   test.setTimeout(240_000)
 
-  // WHY: a double click on the bar opens the Properties Panel on that task; the press clears the old mark (EL-17).
+  // Why: a double click on the bar opens the Properties Panel on that task; the press clears the old mark (EL-17).
   /** @purity non-pure */
   async function openPanelOn(page: Page, uid: number): Promise<void> {
     await focusTask(page, uid)
@@ -440,7 +475,7 @@ test.describe('CR-728 -- the other entrances that press and jump', () => {
     }
   })
 
-  test('FR-134: a name in the Delay Diagnostics Report lands that task and marks it', async () => {
+  test('FR-134: a name in the Delay Diagnosis Report lands that task and marks it', async () => {
     if (browser === null) throw new Error('no browser')
     const opened = await openStage(browser)
     try {

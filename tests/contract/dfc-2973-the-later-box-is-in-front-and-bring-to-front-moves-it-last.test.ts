@@ -1,6 +1,6 @@
 // DFC-2973 spec-only cases: boxes of one kind are drawn later-in-document-order in front and the front-most answers a press first (FR-019, T-020 ZO-9 / ZO-14); the PR-48 / PR-49 entrances run CM-100 / CM-101, which move the box to the end of its order, and one undo restores it.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { PropertyControl, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { grabSizesOf, itemAtPointer, type Item } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import type { ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { restoreAnimationFrames } from '../unit/cr-646-stage'
 import { commandsOf } from './cr-606-stage'
 import { windowStage } from './cr-731-window-stage'
@@ -31,15 +31,15 @@ import { exportStage, type ExportStage } from './w3-t3-frame-stage'
 afterEach(restoreAnimationFrames)
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
-// see T-020, ZO-9, ZO-14
+// Spec: T-020, ZO-9, ZO-14
 const ZO_9_ORDER = 'コメントボックスどうしの前後は `FR-019` が持つ（文書の並びで後のものほど前）'
 const ZO_14_ORDER = 'ハイライトボックスどうしの前後は、塗りも枠（`ZO-8`）も `FR-019` が持つ（文書の並びで後のものほど前）'
-// see T-016, PR-48, PR-49
+// Spec: T-016, PR-48, PR-49
 const PR_48_CELL = '押すと、そのコメントボックスをコメントボックスの並びの最後へ移し（`CM-100`）、ほかのコメントボックスより前に描く'
 const PR_49_CELL = '押すと、そのハイライトボックスをハイライトボックスの並びの最後へ移し（`CM-101`）、ほかのハイライトボックスより前に描く'
-// see T-108, CM-100, CM-101
+// Spec: T-108, CM-100, CM-101
 const CM_100_CELL = 'コメントボックスを、コメントボックスの並びの最後（最前面）へ移す'
 const CM_101_CELL = 'ハイライトボックスを、ハイライトボックスの並びの最後（最前面）へ移す'
 
@@ -60,35 +60,43 @@ const H1 = '29730000-0000-4000-8000-0000000000a1'
 const H2 = '29730000-0000-4000-8000-0000000000a2'
 const H3 = '29730000-0000-4000-8000-0000000000a3'
 
-// WHY: right of every task on the band of Task 4, so no task figure shares a press on the bodies.
+// Why: right of every task on the band of Task 4, so no task figure shares a press on the bodies.
 const FREE_DATE = april(24, '00:00:00')
 const OFFSET = { dx: 60, dy: -60 }
-// WHY: each later body starts this far right of the earlier, less than a body width, so the bodies overlap in part.
+// Why: each later body starts this far right of the earlier, less than a body width, so the bodies overlap in part.
 const STEP_PX = 12
 
 const comment = (id: string, index = 0): Record<string, unknown> =>
-  commentRow({ id, text: `Box ${id.slice(-1)}`, anchorDate: FREE_DATE, anchorTaskGroupId: groupOf(SECOND_BAR_UID), bodyOffsetPx: { dx: OFFSET.dx + index * STEP_PX, dy: OFFSET.dy } })
-// WHY: on the milestone band before the milestone (13 April), so no task figure shares the frame lines.
+  commentRow({
+    id,
+    text: `Box ${id.slice(-1)}`,
+    leaderTarget: { type: 'freePoint', dateTime: FREE_DATE, taskGroupId: groupOf(SECOND_BAR_UID), taskGroupTopOffsetPercent: 50 },
+    bodyOffsetPx: { dx: OFFSET.dx + index * STEP_PX, dy: OFFSET.dy },
+  })
+// Why: on the milestone band before the milestone (13 April), so no task figure shares the frame lines.
 const highlight = (id: string, fillColor: string | null = null): Record<string, unknown> =>
   highlightRow({
     id,
-    start: april(2, '00:00:00'),
-    finish: april(5, '23:59:00'),
-    topTaskGroupId: groupOf(MILESTONE_UID),
-    bottomTaskGroupId: groupOf(MILESTONE_UID),
-    fillColor,
+    firstDay: april(2, '00:00:00').slice(0, 10),
+    lastDay: april(5, '23:59:00').slice(0, 10),
+    firstTaskGroupId: groupOf(MILESTONE_UID),
+    lastTaskGroupId: groupOf(MILESTONE_UID),
+    style: {
+      fill: { color: fillColor === null ? { type: 'theme' } : { type: 'palette', name: fillColor }, opacityPercent: 50 },
+      stroke: { color: { type: 'theme' }, widthPx: 1 },
+    },
   })
 
-const commentIds = (document: Document): readonly string[] => document.schedule.commentBoxes.map((one) => one.id)
-const highlightIds = (document: Document): readonly string[] => document.schedule.highlightBoxes.map((one) => one.id)
+const commentIds = (document: Document): readonly string[] => (document.scheduleData.commentBoxes ?? []).map((one) => one.id)
+const highlightIds = (document: Document): readonly string[] => (document.scheduleData.highlightBoxes ?? []).map((one) => one.id)
 
-const hitAt = (geometry: ScheduleGeometry, x: number, y: number): Item | null => itemAtPointer(geometry, x, y, grabSizesOf())?.item ?? null
+const hitAt = (geometry: DrawnGeometry, x: number, y: number): Item | null => itemAtPointer(geometry, x, y, grabSizesOf())?.item ?? null
 
-// WHY: the painted order of the picture: an element written later in the SVG is painted over the earlier.
+// Why: the painted order of the picture: an element written later in the SVG is painted over the earlier.
 const figureIndexes = (svg: string, prefix: string): readonly number[] =>
   [...svg.matchAll(/data-figure="([^"]+)"/g)].filter((one) => (one[1] ?? '').startsWith(prefix)).map((one) => one.index ?? -1)
 
-// WHY: the ZO-9 group alone, so the selection cues ZO-10 paints over every box are not read as the box.
+// Why: the ZO-9 group alone, so the selection cues ZO-10 paints over every box are not read as the box.
 const zoGroupOf = (svg: string, row: string): string => {
   const from = svg.indexOf(`data-zo="${row}"`)
   if (from < 0) throw new Error(`premise: the picture has a ${row} group`)
@@ -152,8 +160,8 @@ describe(`FR-019 / ZO-14 / ZO-8 paint order -- ${ZO_14_ORDER}`, () => {
 })
 
 describe(`FR-019 hit order -- ${FR_019_ORDER}`, () => {
-  const geometryOf = (document: Document): ScheduleGeometry => frameOf(stage(document).loop).geometry
-  const bodyOf = (geometry: ScheduleGeometry, id: string) => {
+  const geometryOf = (document: Document): DrawnGeometry => frameOf(stage(document).loop).geometry
+  const bodyOf = (geometry: DrawnGeometry, id: string) => {
     const found = geometry.commentBoxes.find((one) => one.id === id)
     if (found === undefined) throw new Error(`premise: comment box ${id} is drawn`)
     return found.body
@@ -200,11 +208,11 @@ describe(`CM-100 / CM-101 (T-108) -- ${FR_019_FRONT}`, () => {
   ])(`${CM_100} on %s moves only that box to the end, keeps the others in order, and rewrites no column`, (id, expected) => {
     const held = bench(start())
     const before = structuredClone(held.document())
-    const outcome = held.write([{ kind: CM_100, commentBoxId: id } as never])
+    const outcome = held.write([{ type: CM_100, commentBoxId: id } as never])
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
     expect(commentIds(held.document())).toEqual(expected)
-    for (const box of before.schedule.commentBoxes) {
-      expect(held.document().schedule.commentBoxes.find((one) => one.id === box.id)).toEqual(box)
+    for (const box of before.scheduleData.commentBoxes ?? []) {
+      expect(held.document().scheduleData.commentBoxes?.find((one) => one.id === box.id)).toEqual(box)
     }
     expect(highlightIds(held.document()), 'the other kind keeps its order').toEqual([H1, H2, H3])
   })
@@ -215,18 +223,18 @@ describe(`CM-100 / CM-101 (T-108) -- ${FR_019_FRONT}`, () => {
   ])(`${CM_101} on %s moves only that box to the end, keeps the others in order, and rewrites no column`, (id, expected) => {
     const held = bench(start())
     const before = structuredClone(held.document())
-    const outcome = held.write([{ kind: CM_101, highlightBoxId: id } as never])
+    const outcome = held.write([{ type: CM_101, highlightBoxId: id } as never])
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true)
     expect(highlightIds(held.document())).toEqual(expected)
-    for (const box of before.schedule.highlightBoxes) {
-      expect(held.document().schedule.highlightBoxes.find((one) => one.id === box.id)).toEqual(box)
+    for (const box of before.scheduleData.highlightBoxes ?? []) {
+      expect(held.document().scheduleData.highlightBoxes?.find((one) => one.id === box.id)).toEqual(box)
     }
     expect(commentIds(held.document()), 'the other kind keeps its order').toEqual([A, B, C])
   })
 
   it.each([
-    [CM_100, { kind: CM_100, commentBoxId: A }, commentIds, [A, B, C]],
-    [CM_101, { kind: CM_101, highlightBoxId: H1 }, highlightIds, [H1, H2, H3]],
+    [CM_100, { type: CM_100, commentBoxId: A }, commentIds, [A, B, C]],
+    [CM_101, { type: CM_101, highlightBoxId: H1 }, highlightIds, [H1, H2, H3]],
   ] as const)('%s leaves one undo step, and one undo (FR-031) restores the order', (_name, command, idsOf, original) => {
     const held = bench(start())
     const depth = held.depth()
@@ -236,8 +244,8 @@ describe(`CM-100 / CM-101 (T-108) -- ${FR_019_FRONT}`, () => {
   })
 
   it.each([
-    [CM_100, { kind: CM_100, commentBoxId: C }, commentIds, [A, B, C]],
-    [CM_101, { kind: CM_101, highlightBoxId: H3 }, highlightIds, [H1, H2, H3]],
+    [CM_100, { type: CM_100, commentBoxId: C }, commentIds, [A, B, C]],
+    [CM_101, { type: CM_101, highlightBoxId: H3 }, highlightIds, [H1, H2, H3]],
   ] as const)(`%s on the box already last changes nothing and leaves no undo step (${FR_031_NO_STEP})`, (_name, command, idsOf, original) => {
     const held = bench(start())
     const depth = held.depth()
@@ -247,7 +255,7 @@ describe(`CM-100 / CM-101 (T-108) -- ${FR_019_FRONT}`, () => {
   })
 })
 
-// see PR-48, PR-49
+// Spec: PR-48, PR-49
 const pressControlOf = (field: PropertyField): PropertyControl => {
   const found = field.controls.filter((one) => one.press !== undefined)
   if (found.length !== 1) throw new Error(`expected one press entrance in ${field.row}, got ${found.length}`)
@@ -259,16 +267,16 @@ describe(`PR-48 / PR-49 (T-016) -- ${PR_48_CELL}`, () => {
 
   it(`pressing PR-48 of the selected back comment box makes ${CM_100} for it`, () => {
     const field = fieldOf(panelOf(start(), { kind: 'commentBox', id: A }, 'en'), 'PR-48')
-    expect(commandsOf(start(), pressOf(field, pressControlOf(field)))).toEqual([{ kind: CM_100, commentBoxId: A }])
+    expect(commandsOf(start(), pressOf(field, pressControlOf(field)))).toEqual([{ type: CM_100, commentBoxId: A }])
   })
 
   it(`pressing PR-49 of the selected back highlight box makes ${CM_101} for it`, () => {
     const field = fieldOf(panelOf(start(), { kind: 'highlightBox', id: H1 }, 'en'), 'PR-49')
-    expect(commandsOf(start(), pressOf(field, pressControlOf(field)))).toEqual([{ kind: CM_101, highlightBoxId: H1 }])
+    expect(commandsOf(start(), pressOf(field, pressControlOf(field)))).toEqual([{ type: CM_101, highlightBoxId: H1 }])
   })
 })
 
-// WHY: the whole road a person takes: place a box over a stored one, press the stored one, press its button, undo.
+// Why: the whole road a person takes: place a box over a stored one, press the stored one, press its button, undo.
 describe('FR-019 through the frame loop: PR-48 brings a covered comment box to the front, and one undo puts it back', () => {
   const BACK_TEXT = 'Covered box'
 

@@ -1,6 +1,6 @@
 // CR-796 spec-only reader: the English (`en`) of the manuscripts the MCP descriptions are printed from (design-mcp-relay.md 3.1).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 const SOURCE = join(process.cwd(), 'docs', 'spec', '_source')
@@ -29,7 +29,7 @@ interface ManuscriptCommand {
   readonly carries: Cell
 }
 
-// WHY: the generator joins the lines of an `en` cell with newlines after trimming each line and the whole.
+// Why: the generator joins the lines of an `en` cell with newlines after trimming each line and the whole.
 export const englishOf = (cell: Cell): string => {
   const lines = typeof cell.en === 'string' ? [cell.en] : [...(cell.en ?? [])]
   return lines.map((line) => line.trim()).join('\n').trim()
@@ -38,7 +38,7 @@ export const englishOf = (cell: Cell): string => {
 export const englishLinesOf = (cell: Cell): string[] =>
   (typeof cell.en === 'string' ? [cell.en] : [...(cell.en ?? [])]).map((line) => line.trim())
 
-const read = <T>(file: string): T => JSON.parse(readFileSync(join(SOURCE, file), 'utf8')) as T
+const read = <T>(file: string): T => JSON.parse(readRepoFile(join(SOURCE, file), 'utf8')) as T
 
 export const manuscriptMembers = (): readonly ManuscriptMember[] =>
   read<{ members: { rows: ManuscriptMember[] } }>('agent-api-members.json').members.rows
@@ -49,7 +49,7 @@ export const manuscriptMember = (name: string): ManuscriptMember => {
   return found
 }
 
-// WHY: a key of an MCP tool is an argument or, for a member with MCP-only keys, one of those (AG-12 (5)).
+// Why: a key of an MCP tool is an argument or, for a member with MCP-only keys, one of those (AG-12 (5)).
 export const keyMeaningEnglish = (member: string, key: string): string => {
   const row = manuscriptMember(member)
   const found = [...row.arguments, ...(row.mcpOnlyKeys ?? [])].find((one) => one.name === key)

@@ -1,22 +1,25 @@
 // CR-666 on the shipped build: entering full screen locks Escape in the same press, leaving unlocks, a refusal is silent, a held Esc spends no rung.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, unbroken } from '../contract/spec-table'
+import { settledReading } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Spec: IMPS-816
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_071_LOCK =
-  '全画面表示に入ることをブラウザに求める押下の中で、閲覧環境が Keyboard Lock（`navigator.keyboard`）を持つなら `Escape` の鍵をかけることを求め、全画面表示を出たことを受けたら鍵を放すこと（MUST）'
+  '閲覧環境が Keyboard Lock（`navigator.keyboard`）を持つ場合、全画面表示に入ることをブラウザーに求める押下の中で、`GRS` は、`Escape` の鍵をかけることを求めること。全画面表示を出たことを受けたとき、`GRS` は、`Escape` の鍵を放すこと。'
 const FR_071_SILENT =
-  'ら鍵を放すこと（MUST） —— 鍵が無いと、ブラウザが `Esc` をページより先に取り、表 T-028 の `IN-4` の段より先に全画面表示を解く。⛔ 鍵を断られたこと・閲覧環境が持たないことを通知してはならない（MUST NOT）'
+  'もし鍵を断られた場合、または閲覧環境が Keyboard Lock を持たない場合、`GRS` は、断られたこと・持たないことを通知しないこと。'
 const IN_4_HELD_ESC =
-  '示の段は、全画面表示を出ることをブラウザに求める（`FR-071` の入口の押下と同じ求め）。⛔ 押しっぱなしの `Esc` の繰り返し（`KeyboardEvent.repeat` が真の押下）で段を消費してはならない（MUST NOT）'
+  '`Esc` が全画面表示の段に当たったとき、`GRS` は、全画面表示を出ることをブラウザーに求めること（`FR-071` の入口の押下と同じ求め）。`GRS` は、押しっぱなしの `Esc` の繰り返し（`KeyboardEvent.repeat` が真の押下）で段を消費しないこと'
 
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
@@ -25,11 +28,10 @@ const T_103 = specTable('T-103')
 const FULL_SCREEN_ENTRY = `[data-icon="${rowOf(T_109, 'IC-11').id}"]`
 const HELP_ENTRY = `[data-icon="${rowOf(T_109, 'IC-22').id}"]`
 const HELP = `[data-role="${(rowOf(T_103, 'U-30').by['確定名（英）'] ?? '').replace(/`/g, '')}"]`
-const SETTLE_MS = 600
 
-// see FR-071
-// WHY: headless Chromium has neither a window to fill nor Keyboard Lock, so these stand in for both and
-// WHY: log every ask with the press it came in; a press is open from its capture listener to the next task.
+// Spec: FR-071
+// Why: headless Chromium has neither a window to fill nor Keyboard Lock, so these stand in for both and
+// Why: log every ask with the press it came in; a press is open from its capture listener to the next task.
 const STAND_IN_BROWSER = `
   const state = { requests: 0, exits: 0, element: null, keyboard: 'grants', press: 0, inPress: null, log: [], keys: [] }
   window.__grsCr666 = state
@@ -128,7 +130,7 @@ async function openTheApp(keyboard: 'grants' | 'refuses' | 'absent'): Promise<{ 
   }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function look(page: Page): Promise<Seen> {
   return page.evaluate((help: string) => {
     const state = (window as unknown as { __grsCr666: Record<string, unknown> }).__grsCr666
@@ -146,11 +148,16 @@ async function look(page: Page): Promise<Seen> {
   }, HELP)
 }
 
+// Why: the stand-in answers on a timer, so the state is read once it holds across a paint.
+/** @purity non-pure */
+async function settledLook(page: Page): Promise<Seen> {
+  return settledReading(page, () => look(page))
+}
+
 /** @purity non-pure */
 async function pressEntry(page: Page, selector: string): Promise<Seen> {
   await page.click(selector, { timeout: 8_000 })
-  await page.waitForTimeout(SETTLE_MS)
-  return look(page)
+  return settledLook(page)
 }
 
 /** @purity non-pure */
@@ -160,8 +167,7 @@ async function leaveByTheBrowser(page: Page): Promise<Seen> {
     state.element = null
     document.dispatchEvent(new Event('fullscreenchange'))
   })
-  await page.waitForTimeout(SETTLE_MS)
-  return look(page)
+  return settledLook(page)
 }
 
 const asked = (seen: Seen, what: string): readonly Logged[] => seen.log.filter((one) => one.what === what)
@@ -244,23 +250,20 @@ test(`IN-4 (MUST NOT): ${IN_4_HELD_ESC}`, async () => {
     expect((await pressEntry(page, HELP_ENTRY)).isHelpShown, 'premise: the help is open').toBe(true)
 
     await page.keyboard.down('Escape')
-    await page.waitForTimeout(SETTLE_MS)
-    const first = await look(page)
+    const first = await settledLook(page)
     expect(first.isHelpShown, 'the first Esc closes the open window').toBe(false)
     expect(first).toMatchObject({ isFullScreen: true, exits: 0 })
 
     await page.keyboard.down('Escape')
     await page.keyboard.down('Escape')
-    await page.waitForTimeout(SETTLE_MS)
-    const held = await look(page)
+    const held = await settledLook(page)
     const escapes = held.keys.filter((one) => one.key === 'Escape')
     expect(escapes.map((one) => one.repeat), 'premise: the browser saw one press and two repeats').toEqual([false, true, true])
     expect(held, 'the repeats spend no rung: full screen stays').toMatchObject({ isFullScreen: true, exits: 0 })
 
     await page.keyboard.up('Escape')
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(SETTLE_MS)
-    expect(await look(page), 'a fresh Esc spends the last rung, full screen').toMatchObject({ isFullScreen: false, exits: 1 })
+    expect(await settledLook(page), 'a fresh Esc spends the last rung, full screen').toMatchObject({ isFullScreen: false, exits: 1 })
   } finally {
     await opened.close()
   }

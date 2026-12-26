@@ -1,6 +1,6 @@
 // FR-021: an imported file's outline base comes back unchanged on a plain round trip.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -16,7 +16,7 @@ import { specTable, unbroken } from '../contract/spec-table'
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 
-const REQUIREMENTS = unbroken(readFileSync(
+const REQUIREMENTS = unbroken(readRepoFile(
   join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
   'utf8',
 ))
@@ -24,13 +24,14 @@ const REQUIREMENTS = unbroken(readFileSync(
 const FR_021 = ((): string => {
   const at = REQUIREMENTS.indexOf('**UID**: FR-021')
   if (at < 0) throw new Error('FR-021 is not in 01-04-requirements.md')
-  const end = REQUIREMENTS.indexOf('**ORIGIN**', at)
+  const end = REQUIREMENTS.indexOf('**Relations**', at)
   return REQUIREMENTS.slice(at, end < 0 ? at + 4000 : end)
 })()
 
-const THE_CLAUSE = '⛔ **段の起点は、取り込んだファイルのものを保つこと（MUST）**'
+const THE_CLAUSE = '`GRS` は、段の起点を、インポートしたファイルのものに保つこと。'
 
-const WHERE_THE_BASE_LIVES = '起点は 表 T-058 の `Project.outlineBase` が持ち、既定は 1 とする'
+// Spec: IMPS-873
+const WHERE_THE_BASE_LIVES = '`GRS` は、段の起点を 表 T-058 の `Project.outlineBase` に持つこと。`GRS` は、`Project.outlineBase` の既定を 1 とすること。'
 
 const T_058 = specTable('T-058')
 const T_059 = specTable('T-059')
@@ -191,7 +192,7 @@ const BASE_ZERO_ROWS: readonly Row[] = [
 
 
 const TEMPLATE = JSON.parse(
-  readFileSync(
+  readRepoFile(
     join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
     'utf8',
   ),
@@ -214,7 +215,7 @@ function imported(text: string): Document {
 const roundTripped = (text: string): string => mspdiFromDocument(imported(text), LAST_SAVED_AT).text
 
 const baseOf = (document: Document): unknown =>
-  (document as any).schedule.project.outlineBase as unknown
+  (document as any).scheduleData.importedTopTaskOutlineLevel as unknown
 
 
 describe('FR-021 -- the manuscript this file is driven by', () => {
@@ -224,7 +225,7 @@ describe('FR-021 -- the manuscript this file is driven by', () => {
 
   it('still puts the base in one place, with 1 for its default', () => {
     expect(FR_021).toContain(WHERE_THE_BASE_LIVES)
-    const row = columnRow('Project', 'outlineBase')
+    const row = columnRow('ScheduleData', 'importedTopTaskOutlineLevel')
     expect(row.id).toBe('AT-139')
     expect(row.cells.join(' ')).toContain('Consume')
     expect(row.cells.join(' ')).toContain('`1`')
@@ -253,10 +254,10 @@ describe('FR-021 -- the manuscript this file is driven by', () => {
 
   it('still reads the project summary task out of the count, so the MS Project shape starts at 1', () => {
     expect(FR_021).toContain(
-      '⭐ **プロジェクトの要約タスクは `Task` にせず、原形のまま持ち回る** —— 読み方は 表 T-265 の `MR-4`、書き戻し方は 表 T-033 の `EX-5` が持つ。',
+      '`GRS` は、プロジェクトの要約タスクを `Task` にせず、原形のまま持ち回ること（読み方は 表 T-265 の `MR-4`、書き戻し方は 表 T-033 の `EX-5` が持つ）。',
     )
-    expect(FR_021).toContain('⇒ 要約タスクを起点に数えないので、測った 7 つはどれも起点が 1 になる。')
-    expect(columnRow('Project', 'outlineBase').cells.join(' ')).toContain(
+    expect(FR_021).toContain('⇒ 要約タスクを起点に数えないので（`IMPS-874`）、測った 7 つはどれも起点が 1 になる。')
+    expect(columnRow('ScheduleData', 'importedTopTaskOutlineLevel').cells.join(' ')).toContain(
       'プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`',
     )
   })
@@ -313,7 +314,7 @@ describe('FR-021 (MUST) -- the outline base of the file that came in is kept', (
   it('is not a vacuous case: rounding the base to 1 does shift the four columns', () => {
     const honest = imported(fileOf(BASE_ZERO_ROWS))
     const rounded = structuredClone(honest) as any
-    rounded.schedule.project.outlineBase = 1
+    rounded.scheduleData.importedTopTaskOutlineLevel = 1
 
     const before = tasksOf(fileOf(BASE_ZERO_ROWS))
     const damaged = tasksOf(mspdiFromDocument(rounded as Document, LAST_SAVED_AT).text)

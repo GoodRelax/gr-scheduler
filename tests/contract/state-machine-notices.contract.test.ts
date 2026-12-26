@@ -1,7 +1,5 @@
 // Contract test: table T-250 SD-3 -- the notices manuscript (T-286) against advanceScreenSession.
 
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -13,6 +11,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { termHolds } from './guard-language'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Carried = { readonly name: string }
 type SmRow = {
@@ -39,7 +38,7 @@ type Region = {
   readonly transitions: readonly TnRow[]
 }
 type Loose = Record<string, unknown>
-type Notice = { readonly reason: string; readonly affectedCount: number | null }
+type Notice = { readonly reason: string; readonly affectedCount: number | null; readonly callerName?: string }
 type RawGuard = { readonly name: string; readonly not?: boolean } | { readonly in: string }
 type RawBranch = {
   readonly to?: string
@@ -79,7 +78,7 @@ function tnRow(raw: RawRegion, state: string, event: string, branch: RawBranch, 
   }
 }
 
-// WHY: the manuscript holds one table per machine (JDG-286); this reads it back into the state,
+// Why: the manuscript holds one table per machine (JDG-286); this reads it back into the state,
 // event and transition rows the oracle walks. An `in` guard term joins the source conjunction.
 function regionOf(raw: RawRegion): Region {
   const states: SmRow[] = [{ id: raw.region, key: raw.region, parent: null, initial: true, carries: raw.root.carries }]
@@ -106,7 +105,7 @@ function regionOf(raw: RawRegion): Region {
 }
 
 const REGIONS = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8')) as {
+  readStateMachineView() as {
     readonly regions: readonly RawRegion[]
   }
 ).regions.map(regionOf)
@@ -127,8 +126,8 @@ function leavesOf(region: Region): SmRow[] {
 function axisAndPath(key: string): { axis: string; path: string[] } {
   const [machine, ...path] = key.split('.')
   if (machine === undefined) throw new Error(`state key ${key} has no machine`)
-  // WHY: the machine is named `...StateMachine` and the value holding its current state `...State` (R4.4).
-  return { axis: machine.replace(/Machine$/, ''), path }
+  // Why: the machine is named `...StateMachine` and the value holding its current state `current...State` (R4.4).
+  return { axis: currentStateFieldOf(machine), path }
 }
 
 function regionsOf(session: ScreenSession): Loose {
@@ -147,7 +146,7 @@ function step(session: ScreenSession, event: Loose): ReturnType<typeof advanceSc
   return advanceScreenSession(session, event as unknown as SessionEvent)
 }
 
-// see NT-3, T-233
+// Spec: NT-3, T-233
 const OLDEST: Notice = { reason: 'RS-41', affectedCount: 3 }
 const NEWEST: Notice = { reason: 'RS-35', affectedCount: null }
 const ABSENT_REASON = 'RS-9'
@@ -167,7 +166,7 @@ const ON_SCREEN_VARIANTS: Record<string, readonly { label: string; value: Loose 
 function valuesOf(sm: SmRow): readonly { label: string; value: Loose }[] {
   const { axis, path } = axisAndPath(sm.key)
   const kind = path[0] as string
-  if (axis === 'noticeDisplayState') return ON_SCREEN_VARIANTS[kind] ?? []
+  if (axis === 'currentNoticeDisplayState') return ON_SCREEN_VARIANTS[kind] ?? []
   return [{ label: kind, value: { kind } }]
 }
 
@@ -175,7 +174,7 @@ function withNotices(axes: Loose): ScreenSession {
   return { ...regionsOf(emptyScreenSession), notices: { ...noticesOf(emptyScreenSession), ...axes } } as unknown as ScreenSession
 }
 
-// see SS-6, T-286
+// Spec: SS-6, T-286
 function orthogonalSessions(): { name: string; session: ScreenSession }[] {
   const byAxis = new Map<string, { name: string; axes: Loose }[]>()
   for (const sm of leavesOf(NOTICES)) {
@@ -195,16 +194,22 @@ function orthogonalSessions(): { name: string; session: ScreenSession }[] {
 
 const NOTICE_EVENT_VARIANTS: Record<string, readonly Loose[]> = {
   noticeRaised: [
-    { reason: OLDEST.reason, affectedCount: 2 },
-    { reason: OLDEST.reason, affectedCount: null },
-    { reason: ABSENT_REASON, affectedCount: 4 },
-    { reason: ABSENT_REASON, affectedCount: null },
-    { reason: 'RS-6', affectedCount: null },
-    { reason: HIDDEN_REASON, affectedCount: null },
+    { reason: OLDEST.reason, affectedCount: 2, callerName: null },
+    { reason: OLDEST.reason, affectedCount: null, callerName: null },
+    { reason: ABSENT_REASON, affectedCount: 4, callerName: null },
+    { reason: ABSENT_REASON, affectedCount: null, callerName: null },
+    { reason: 'RS-6', affectedCount: null, callerName: null },
+    { reason: HIDDEN_REASON, affectedCount: null, callerName: null },
+    // Why: RS-106 and RS-107 carry the caller name the card keeps (AG-12, CR-916).
+    { reason: 'RS-106', affectedCount: null, callerName: 'claude-ai' },
   ],
   noticeTimeElapsed: [{ reason: TIMED.reason }, { reason: OLDEST.reason }, { reason: ABSENT_REASON }],
   newestNoticeDismissAsked: [{}],
-  noticeDismissPressed: [{ reason: OLDEST.reason }, { reason: NEWEST.reason }, { reason: ABSENT_REASON }],
+  noticeDismissPressed: [
+    { reason: OLDEST.reason, callerName: null },
+    { reason: NEWEST.reason, callerName: null },
+    { reason: ABSENT_REASON, callerName: null },
+  ],
   documentReplaced: [{}],
   changeDelivered: [{ silentWatchers: 0 }, { silentWatchers: 2 }],
 }
@@ -225,7 +230,7 @@ function describeEvent(event: Loose): string {
 }
 
 function standingOf(notices: Loose): readonly Notice[] {
-  const onScreen = notices['noticeDisplayState'] as Loose
+  const onScreen = notices['currentNoticeDisplayState'] as Loose
   return onScreen['kind'] === 'shown' ? (onScreen['standing'] as readonly Notice[]) : []
 }
 
@@ -244,15 +249,17 @@ function firingRows(notices: Loose, event: Loose): TnRow[] {
   )
 }
 
-// WHY: T-286 notes carry what a self cell does to the list; NT-3 says the bundled one
+// Why: T-286 notes carry what a self cell does to the list; NT-3 says the bundled one
 // becomes the newest and its count grows, NT-8 says the newest goes first.
 function expectedStanding(row: TnRow, before: readonly Notice[], event: Loose): readonly Notice[] | undefined {
   const reason = event['reason'] as string
+  const callerName = (event['callerName'] ?? null) as string | null
+  const raised: Notice = { reason, affectedCount: event['affectedCount'] as number | null, ...(callerName === null ? {} : { callerName }) }
   switch (row.id) {
     case 'noticeDisplayStateMachine.hidden x notices/noticeRaised [not isHiddenReason]':
-      return [{ reason, affectedCount: event['affectedCount'] as number | null }]
+      return [raised]
     case 'noticeDisplayStateMachine.shown x notices/noticeRaised [not isHiddenReason & not isSameReasonStanding]':
-      return [...before, { reason, affectedCount: event['affectedCount'] as number | null }]
+      return [...before, raised]
     case 'noticeDisplayStateMachine.shown x notices/noticeRaised [isHiddenReason]':
       return before
     case 'noticeDisplayStateMachine.shown x notices/noticeTimeElapsed [isTimedCard & not isOnlyOneStanding]':
@@ -260,13 +267,13 @@ function expectedStanding(row: TnRow, before: readonly Notice[], event: Loose): 
     case 'noticeDisplayStateMachine.shown x notices/newestNoticeDismissAsked [not isOnlyOneStanding]':
       return before.slice(0, -1)
     case 'noticeDisplayStateMachine.shown x notices/noticeDismissPressed [isLeavingSome]':
-      return before.filter((n) => n.reason !== reason)
+      return before.filter((n) => n.reason !== reason || (n.callerName ?? null) !== callerName)
     default:
       return undefined
   }
 }
 
-// see SD-3, SF-3, SS-5
+// Spec: SD-3, SF-3, SS-5
 function expectNoticeStep(session: ScreenSession, event: Loose): void {
   const before = noticesOf(session)
   const rows = firingRows(before, event)
@@ -326,15 +333,15 @@ describe('SD-3 (T-286): every notices kind (both machines crossed) x every notic
 })
 
 describe('isSameReasonStanding (NT-3): a notice with a reason already standing is bundled into that one', () => {
-  const session = withNotices({ noticeDisplayState: { kind: 'shown', standing: [OLDEST, NEWEST] } })
+  const session = withNotices({ currentNoticeDisplayState: { kind: 'shown', standing: [OLDEST, NEWEST] } })
 
   it('isSameReasonStanding: the bundled notice becomes the newest, and no second notice for the reason is stacked', () => {
-    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2 }).state))
+    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2, callerName: null }).state))
     expect(after.map((n) => n.reason)).toEqual([NEWEST.reason, OLDEST.reason])
   })
 
   it('isSameReasonStanding: with both counts given, the count grows by the raised count', () => {
-    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2 }).state))
+    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2, callerName: null }).state))
     expect(after.at(-1)?.affectedCount).toBe(5)
   })
 
@@ -343,7 +350,7 @@ describe('isSameReasonStanding (NT-3): a notice with a reason already standing i
     ['standing null, raised 4', NEWEST.reason, 4, null],
     ['standing null, raised null', NEWEST.reason, null, null],
   ] as const)('isSameReasonStanding: the count grows (%s)', (_, reason, raised, standingCount) => {
-    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason, affectedCount: raised }).state))
+    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason, affectedCount: raised, callerName: null }).state))
     const bundled = after.at(-1)
     expect(bundled?.reason).toBe(reason)
     expect(bundled?.affectedCount).toBeGreaterThan(standingCount ?? 0)
@@ -351,7 +358,7 @@ describe('isSameReasonStanding (NT-3): a notice with a reason already standing i
 
   it('not isSameReasonStanding (NT-3 MUST NOT): the count of standing notices has no ceiling', () => {
     let s = withNotices({})
-    for (let i = 1; i <= 50; i += 1) s = step(s, { type: 'noticeRaised', reason: `RS-${100 + i}`, affectedCount: null }).state
+    for (let i = 1; i <= 50; i += 1) s = step(s, { type: 'noticeRaised', reason: `RS-${100 + i}`, affectedCount: null, callerName: null }).state
     expect(standingOf(noticesOf(s))).toHaveLength(50)
   })
 })
@@ -373,8 +380,8 @@ describe('SS-5: screen events leave the notices region at the same reference', (
     rememberedActual: null,
   }
   const standingSession = withNotices({
-    noticeDisplayState: { kind: 'shown', standing: [OLDEST] },
-    changeDeliveryState: { kind: 'delivering' },
+    currentNoticeDisplayState: { kind: 'shown', standing: [OLDEST] },
+    currentChangeDeliveryState: { kind: 'delivering' },
   })
   const cases = SCREEN.events.map((ev) => {
     const event: Loose = { type: ev.key }

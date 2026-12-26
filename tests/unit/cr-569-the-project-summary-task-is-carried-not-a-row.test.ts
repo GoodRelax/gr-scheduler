@@ -1,6 +1,6 @@
 // Spec-only cases for CR-569: the project summary task is carried, not a task group
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -18,27 +18,27 @@ import { validateDocument } from '../fixtures/grs-document'
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
 const READ_AS_SUMMARY =
-  '`UID` が 0 で `OutlineLevel` が 0 の `Task` は、プロジェクトの要約タスクとして読むこと（MUST）'
-const NOT_A_TASK = '文書の全体を束ねる行である。⛔ `Task` にしてはならない（MUST NOT）'
-const CARRIED_AS_IS = '⭐ 原形のまま 表 T-053 の `DF-3` の置き場へ置くこと（MUST）'
-const CHILDREN_ARE_ROOTS = '⭐ その直下のタスクは、親を持たない `Task` として読むこと（MUST）'
+  '`GRS` は、`UID` が 0 で `OutlineLevel` が 0 の `Task` を、プロジェクトの要約タスクとして読むこと'
+const NOT_A_TASK = '文書の全体を束ねる行である。`GRS` は、プロジェクトの要約タスクを `Task` にしないこと'
+const CARRIED_AS_IS = '`GRS` は、プロジェクトの要約タスクを、原形のまま 表 T-053 の `DF-3` の置き場へ置くこと'
+const CHILDREN_ARE_ROOTS = '`GRS` は、プロジェクトの要約タスクの直下のタスクを、親を持たない `Task` として読むこと'
 const REFERENCES_CARRIED =
-  '⭐ 要約タスクを指す割当（`Assignment/TaskUID` が要約タスクの `UID`）と依存（`PredecessorLink/PredecessorUID` が要約タスクの `UID`）も、割当や依存にせず原形のまま控えること（MUST）'
+  '`GRS` は、要約タスクを指す割当（`Assignment/TaskUID` が要約タスクの `UID`）と依存（`PredecessorLink/PredecessorUID` が要約タスクの `UID`）も、割当や依存としてではなく原形のまま控えること'
 const NOT_WRITTEN_FOR_GRS =
-  '⛔ 取り込まずに作った文書に、要約タスクを作って書き足してはならない（MUST NOT）'
+  '`GRS` は、インポートせずに作った文書に、要約タスクを書き足さないこと'
 const EX_5_BACK_AS_IT_CAME =
-  '含まれるとき、タスクとして画面に出さず、書き出しでは**元の位置と形のまま戻すこと** —— 要約タスクの名前と日付も、取り込んだときの値のまま戻す。'
+  '含まれるとき、`GRS` は、中身のない行と要約タスクをタスクとして画面に出さないこと。エクスポートするとき、`GRS` は、インポートした中身のない行と要約タスクを**元の位置と形のまま戻すこと** —— 要約タスクの名前と日付も、インポートしたときの値のまま戻す。'
 const MR_4_ORDER_NOTE =
-  '⚠️ 後続がほかの依存も持つとき、控えた依存は書き出しでそれらより前に並ぶ'
+  '⚠️ 後続がほかの依存も持つとき、控えた依存はエクスポートでそれらより前に並ぶ'
 const MR_4_TWO_KEYS = '⚠️ `UID` と `OutlineLevel` の 2 つで見分ける'
 const AT_139_NOT_COUNTED = 'プロジェクトの要約タスクは数えない —— 表 T-265 の `MR-4`'
 const FR_058_SENTENCE =
-  '⭐ プロジェクトの要約タスクは `Task` にならないので（表 T-265 の `MR-4`）、タスクグループも作らない —— その直下のタスクは親を持たない `Task` になり、自分のタスクグループを持って最上位に並ぶ。'
+  '⭐ プロジェクトの要約タスクは `Task` にならない（表 T-265 の `MR-4`）—— 要約タスクの直下のタスクは親を持たない `Task` になり、`IMPS-913` のとおり自分のタスクグループを持って最上位に並ぶ。'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const ERD_DETAIL = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const ERD_DETAIL = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'fig-erd-detail.md'), 'utf8'))
 
-const TEMPLATE_TEXT = readFileSync(
+const TEMPLATE_TEXT = readRepoFile(
   join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'),
   'utf8',
 )
@@ -158,42 +158,40 @@ function taskBlocks(text: string): readonly string[] {
   return blocksNamed(tasks, 'Task')
 }
 
-interface CarryLike {
-  readonly name: string
-  readonly fields: Readonly<Record<string, string>>
-  readonly children: readonly CarryLike[]
+type Mspdi = Readonly<Record<string, unknown>>
+
+const asList = (value: unknown): readonly Mspdi[] =>
+  value === undefined ? [] : Array.isArray(value) ? (value as Mspdi[]) : [value as Mspdi]
+
+function passthroughOf(document: Document, list: 'passthroughTasks' | 'passthroughAssignments'): readonly Mspdi[] {
+  const rows = ((document.scheduleData as unknown as Record<string, unknown>)[list] ?? []) as readonly { mspdiElement: Mspdi }[]
+  return rows.map((each) => each.mspdiElement)
 }
 
-function everyCarried(elements: readonly CarryLike[]): readonly CarryLike[] {
-  return elements.flatMap((each) => [each, ...everyCarried(each.children)])
-}
-
-function carriedNamed(elements: readonly CarryLike[], name: string, field: string, value: string): readonly CarryLike[] {
-  return everyCarried(elements).filter(
-    (each) =>
-      each.name === name &&
-      (each.fields[field] === value ||
-        each.children.some((child) => child.name === field && Object.values(child.fields).includes(value))),
-  )
+function holding(elements: readonly Mspdi[], field: string, value: string): readonly Mspdi[] {
+  return elements.filter((each) => {
+    const held = each[field]
+    return held === value || (typeof held === 'object' && held !== null && Object.values(held).includes(value))
+  })
 }
 
 function topTaskGroups(document: Document) {
-  return document.schedule.taskGroups
-    .filter((each) => each.parentId === null)
+  return (document.scheduleData.taskGroups ?? [])
+    .filter((each) => each.parentTaskGroupId === undefined)
     .slice()
-    .sort((a, b) => a.order - b.order)
+    .sort((a, b) => (a.siblingIndex ?? 0) - (b.siblingIndex ?? 0))
 }
 
 function danglingReferences(document: Document): readonly string[] {
-  const uids = new Set(document.schedule.tasks.map((each) => each.uid))
+  const uids = new Set((document.scheduleData.tasks ?? []).map((each) => each.uid))
   const found: string[] = []
-  for (const assignment of document.schedule.assignments) {
-    // WHY: AT-93 may be empty; an assignment on no task points nowhere, so it cannot dangle.
-    if (assignment.taskUid === null) continue
+  for (const assignment of document.scheduleData.assignments ?? []) {
+    // Why: AT-93 may be empty; an assignment on no task points nowhere, so it cannot dangle.
+    if (assignment.taskUid === undefined) continue
     if (!uids.has(assignment.taskUid)) found.push(`assignment ${assignment.uid} -> task ${assignment.taskUid}`)
   }
-  for (const task of document.schedule.tasks) {
-    for (const link of task.dependencies) {
+  for (const task of document.scheduleData.tasks ?? []) {
+    for (const link of task.predecessorLinks ?? []) {
       if (!uids.has(link.predecessorUid)) found.push(`task ${task.uid} <- task ${link.predecessorUid}`)
     }
   }
@@ -219,18 +217,19 @@ describe('CR-569 -- MR-4 on an MS Project file built in the test', () => {
   const document = accepted(MS_PROJECT_FILE)
 
   it(READ_AS_SUMMARY, () => {
-    const carried = carriedNamed(document.schedule.project.carryElements, 'Task', 'UID', '0')
+    const carried = holding(passthroughOf(document, 'passthroughTasks'), 'UID', '0')
     expect(carried, 'the project summary task is held once').toHaveLength(1)
   })
 
+  // Spec: IMPS-914
   it(NOT_A_TASK, () => {
-    expect(document.schedule.tasks.map((each) => each.uid).sort((a, b) => a - b)).toEqual([1, 2, 3, 4])
-    expect(document.schedule.taskGroups.some((each) => each.derivedFromTaskUid === 0)).toBe(false)
-    expect(document.schedule.taskGroupMembers.some((each) => each.taskUid === 0)).toBe(false)
+    expect((document.scheduleData.tasks ?? []).map((each) => each.uid).sort((a, b) => a - b)).toEqual([1, 2, 3, 4])
+    expect((document.scheduleData.taskGroups ?? []).some((each) => each.representativeTaskUid === 0)).toBe(false)
+    expect((document.scheduleData.tasks ?? []).some((each) => each.uid === 0 && each.grs.taskGroupId !== undefined)).toBe(false)
   })
 
   it(CARRIED_AS_IS, () => {
-    const [carried] = carriedNamed(document.schedule.project.carryElements, 'Task', 'UID', '0')
+    const [carried] = holding(passthroughOf(document, 'passthroughTasks'), 'UID', '0')
     expect(carried).toBeDefined()
     const text = JSON.stringify(carried)
     for (const value of [SUMMARY_NAME, SUMMARY_START, SUMMARY_FINISH]) expect(text, value).toContain(value)
@@ -238,20 +237,20 @@ describe('CR-569 -- MR-4 on an MS Project file built in the test', () => {
 
   it(CHILDREN_ARE_ROOTS, () => {
     for (const uid of [1, 4]) {
-      expect(document.schedule.tasks.find((each) => each.uid === uid)?.parentTaskUid, `task ${uid}`).toBeNull()
+      expect((document.scheduleData.tasks ?? []).find((each) => each.uid === uid)?.parentTaskUid, `task ${uid}`).toBeUndefined()
     }
     for (const uid of [2, 3]) {
-      expect(document.schedule.tasks.find((each) => each.uid === uid)?.parentTaskUid, `task ${uid}`).toBe(1)
+      expect((document.scheduleData.tasks ?? []).find((each) => each.uid === uid)?.parentTaskUid, `task ${uid}`).toBe(1)
     }
-    expect(topTaskGroups(document).map((each) => each.derivedFromTaskUid), 'FR-058: each is a top task group').toEqual([1, 4])
+    expect(topTaskGroups(document).map((each) => each.representativeTaskUid), 'FR-058: each is a top task group').toEqual([1, 4])
   })
 
   it(REFERENCES_CARRIED, () => {
-    expect(document.schedule.assignments.map((each) => each.taskUid)).toEqual([2])
-    expect(carriedNamed(document.schedule.project.carryElements, 'Assignment', 'TaskUID', '0')).toHaveLength(1)
-    const successor = document.schedule.tasks.find((each) => each.uid === 3)
-    expect(successor?.dependencies.map((each) => each.predecessorUid)).toEqual([2])
-    expect(carriedNamed(successor?.carryElements ?? [], 'PredecessorLink', 'PredecessorUID', '0')).toHaveLength(1)
+    expect((document.scheduleData.assignments ?? []).map((each) => each.taskUid)).toEqual([2])
+    expect(holding(passthroughOf(document, 'passthroughAssignments'), 'TaskUID', '0')).toHaveLength(1)
+    const successor = (document.scheduleData.tasks ?? []).find((each) => each.uid === 3)
+    expect(successor?.predecessorLinks?.map((each) => each.predecessorUid)).toEqual([2])
+    expect(holding(asList(successor?.grs.passthrough?.['PredecessorLink']), 'PredecessorUID', '0')).toHaveLength(1)
   })
 
   it('leaves no assignment or dependency pointing at a Task the document lacks (IV-2)', () => {
@@ -260,14 +259,16 @@ describe('CR-569 -- MR-4 on an MS Project file built in the test', () => {
   })
 
   it('counts the outline base from the file`s own tasks, not the summary task (AT-139)', () => {
-    expect(document.schedule.project.outlineBase).toBe(1)
+    expect(document.scheduleData.importedTopTaskOutlineLevel).toBe(1)
   })
 
-  it(`${MR_4_TWO_KEYS}: a UID 0 task at OutlineLevel 1 is still a Task`, () => {
+  it(`${MR_4_TWO_KEYS}: a UID 0 task at OutlineLevel 1 is refused, naming its Task element`, () => {
     const text = PROJECT_LIBRE_FILE.replace('<UID>4</UID>', '<UID>0</UID>')
-    const read = accepted(text)
-    expect(read.schedule.tasks.some((each) => each.uid === 0)).toBe(true)
-    expect(read.schedule.tasks).toHaveLength(4)
+    expect(text).not.toBe(PROJECT_LIBRE_FILE)
+    const read = documentFromMspdi(text, CURRENT)
+    expect(read.ok).toBe(false)
+    if (read.ok) return
+    expect(read.faults.map((each) => each.at)).toContain('/Project/Tasks/Task[4]')
   })
 })
 
@@ -297,7 +298,7 @@ describe('CR-569 -- EX-5 and JDG-582 on the way back out', () => {
 
   it('keeps the summary task`s name and dates when a task has moved (EX-5)', () => {
     const moved = structuredClone(document) as any
-    const task = moved.schedule.tasks.find((each: { uid: number }) => each.uid === 4)
+    const task = (moved.scheduleData.tasks ?? []).find((each: { uid: number }) => each.uid === 4)
     task.start = '2026-05-04T08:00:00'
     task.finish = '2026-05-08T17:00:00'
     const summary = taskBlocks(written(moved as Document))[0] ?? ''
@@ -309,9 +310,9 @@ describe('CR-569 -- EX-5 and JDG-582 on the way back out', () => {
 
   it('reads its own output back to the same tasks, task groups and carried summary', () => {
     const again = accepted(out)
-    expect(again.schedule.tasks.map((each) => each.uid)).toEqual(document.schedule.tasks.map((each) => each.uid))
-    expect(topTaskGroups(again).map((each) => each.derivedFromTaskUid)).toEqual([1, 4])
-    expect(carriedNamed(again.schedule.project.carryElements, 'Task', 'UID', '0')).toHaveLength(1)
+    expect((again.scheduleData.tasks ?? []).map((each) => each.uid)).toEqual((document.scheduleData.tasks ?? []).map((each) => each.uid))
+    expect(topTaskGroups(again).map((each) => each.representativeTaskUid)).toEqual([1, 4])
+    expect(holding(passthroughOf(again, 'passthroughTasks'), 'UID', '0')).toHaveLength(1)
   })
 })
 
@@ -333,13 +334,13 @@ describe(`CR-569 -- JDG-581: ${NOT_WRITTEN_FOR_GRS}`, () => {
 })
 
 describe('CR-569 -- JDG-580 on sample-schedule/sample-large-erp-program.ja.xml', () => {
-  const text = readFileSync(join(process.cwd(), 'sample-schedule', 'sample-large-erp-program.ja.xml'), 'utf8')
+  const text = readRepoFile(join(process.cwd(), 'sample-schedule', 'sample-large-erp-program.ja.xml'), 'utf8')
   const document = accepted(text)
 
   it('opens with 12 top task groups, the first of them 1. プログラム管理', () => {
     const taskGroups = topTaskGroups(document)
     expect(taskGroups).toHaveLength(12)
-    const names = taskGroups.map((taskGroup) => document.schedule.tasks.find((each) => each.uid === taskGroup.derivedFromTaskUid)?.name)
+    const names = taskGroups.map((taskGroup) => (document.scheduleData.tasks ?? []).find((each) => each.uid === taskGroup.representativeTaskUid)?.name)
     expect(names[0]).toBe('1. プログラム管理')
     const levelOne = taskBlocks(text)
       .filter((each) => fieldOf(each, 'OutlineLevel') === '1')
@@ -348,8 +349,8 @@ describe('CR-569 -- JDG-580 on sample-schedule/sample-large-erp-program.ja.xml',
   })
 
   it('carries the project summary task and writes it back first, unchanged', () => {
-    expect(document.schedule.tasks.some((each) => each.uid === 0)).toBe(false)
-    expect(carriedNamed(document.schedule.project.carryElements, 'Task', 'UID', '0')).toHaveLength(1)
+    expect((document.scheduleData.tasks ?? []).some((each) => each.uid === 0)).toBe(false)
+    expect(holding(passthroughOf(document, 'passthroughTasks'), 'UID', '0')).toHaveLength(1)
     const before = taskBlocks(text)[0]
     const after = taskBlocks(written(document))[0]
     expect(before === undefined ? null : fieldOf(before, 'UID')).toBe('0')

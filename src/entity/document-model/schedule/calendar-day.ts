@@ -1,4 +1,4 @@
-// Schedule -- the calendar day and the instant: their text form, their order and their numbers.
+// File: Schedule: the calendar day and the instant: their text form, their order and their numbers.
 // @unit      UF-170  (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
@@ -9,13 +9,16 @@ export interface CalendarDay {
   readonly day: number
 }
 
-// TRAP: the day is the lexical date part; converting through a time zone moves it by one on some machines.
+// Spec: AT-28, AT-29
+export type StoredText = string | null | undefined
+
+// Trap: the day is the lexical date part; converting through a time zone moves it by one on some machines.
 const DATE_HEAD = /^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/
 
-// see FR-054, EX-2
+// Spec: FR-054, EX-2
 /** @purity pure */
-export function dayOf(text: string | null): CalendarDay | null {
-  if (text === null) return null
+export function dayOf(text: StoredText): CalendarDay | null {
+  if (text === null || text === undefined) return null
   const hit = DATE_HEAD.exec(text.trim())
   if (hit === null) return null
   const [year, month, day] = [Number(hit[1]), Number(hit[2]), Number(hit[3])]
@@ -35,6 +38,7 @@ const TIME_TAIL = /^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})
 
 const DATE_TIME_SPLIT = /^\d{4}-\d{2}-\d{2}(?:[T ](.*))?$/
 
+// Spec: IMPS-765
 /** @purity pure */
 function minuteOfTimeText(text: string): number | null {
   const hit = TIME_TAIL.exec(text)
@@ -44,9 +48,9 @@ function minuteOfTimeText(text: string): number | null {
   return hour * MINUTES_PER_HOUR + minute
 }
 
-// see FR-054, IV-14
+// Spec: FR-054, IV-14, IMPS-764, IMPS-766
 /** @purity pure */
-export function instantOf(text: string | null): number | null {
+export function instantOf(text: StoredText): number | null {
   const read = dayWithTimeOf(dayOf(text), text)
   return read === null ? null : serial(read.day) * MINUTES_PER_CALENDAR_DAY + (read.minute ?? 0)
 }
@@ -57,8 +61,8 @@ interface DayWithTime {
 }
 
 /** @purity pure */
-function dayWithTimeOf(day: CalendarDay | null, text: string | null): DayWithTime | null {
-  if (day === null || text === null) return null
+function dayWithTimeOf(day: CalendarDay | null, text: StoredText): DayWithTime | null {
+  if (day === null || text === null || text === undefined) return null
   const tail = DATE_TIME_SPLIT.exec(text.trim())?.[1]
   if (tail === undefined) return { day, minute: undefined }
   const minute = minuteOfTimeText(tail)
@@ -75,24 +79,25 @@ export function dayOfInstant(instant: number): CalendarDay {
   return dayFromSerial(Math.floor(instant / MINUTES_PER_CALENDAR_DAY))
 }
 
-// WHY: an end at 00:00 closes the day before; parsed once, as the layout reads it for every Task (DFC-2471).
+// Why: an end at 00:00 closes the day before; parsed once, as the layout reads it for every Task (DFC-2471).
 /** @purity pure */
-export function finishSideDayOf(text: string | null): CalendarDay | null {
+export function finishSideDayOf(text: StoredText): CalendarDay | null {
   return finishSideDayFrom(dayOf(text), text)
 }
 
-// WHY: a reader that already holds dayOf(text) passes it, so the date part is not parsed twice (DFC-2471).
+// Spec: IMPS-766, IMPS-767
+// Why: a reader that already holds dayOf(text) passes it, so the date part is not parsed twice (DFC-2471).
 /** @purity pure */
-export function finishSideDayFrom(day: CalendarDay | null, text: string | null): CalendarDay | null {
+export function finishSideDayFrom(day: CalendarDay | null, text: StoredText): CalendarDay | null {
   const read = dayWithTimeOf(day, text)
   if (read === null || read.minute === undefined) return read?.day ?? null
   return dayFromSerial(serial(read.day) - (read.minute > 0 ? 0 : 1))
 }
 
-// see RV-1, RV-6, BL-2, FR-054, FR-158
+// Spec: RV-1, RV-6, BL-2, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721
 /** @purity pure */
-export function edgeInstantOf(text: string | null, side: 'start' | 'finish', instantAt: () => number | null,
-                              isTimeOfDayVisible: boolean, dayAt: (text: string | null) => CalendarDay | null): number | null {
+export function edgeInstantOf(text: StoredText, side: 'start' | 'finish', instantAt: () => number | null,
+                              isTimeOfDayVisible: boolean, dayAt: (text: StoredText) => CalendarDay | null): number | null {
   if (isTimeOfDayVisible) return instantAt()
   if (side === 'start') {
     const day = dayAt(text)
@@ -110,24 +115,22 @@ export function textOfInstant(instant: number): string {
   return textOfDayAt(day, `${pad(Math.floor(minute / MINUTES_PER_HOUR))}:${pad(minute % MINUTES_PER_HOUR)}:00`)
 }
 
-// see WT-6
 export const DAY_START_TIME = '00:00:00'
-// see WT-7
 export const DAY_END_TIME = '23:59:00'
 
 /** @purity pure */
-function dateTextOf(day: CalendarDay): string {
+export function dateTextOf(day: CalendarDay): string {
   const pad = (n: number, width: number): string => String(n).padStart(width, '0')
   return `${pad(day.year, 4)}-${pad(day.month, 2)}-${pad(day.day, 2)}`
 }
 
-// see EX-7, UF-170
+// Spec: EX-7, UF-170, IMPS-946
 /** @purity pure */
 export function textOfDayAt(day: CalendarDay, time: string): string {
   return `${dateTextOf(day)}T${time}`
 }
 
-// TRAP: this is the day's KEY, read back by dayOf and used as a Map key on per-frame paths;
+// Trap: this is the day's KEY, read back by dayOf and used as a Map key on per-frame paths;
 // a writer that stores a column picks a side (textOfDayStart, textOfStartSide, ...) instead.
 /** @purity pure */
 export function textOfDay(day: CalendarDay): string {
@@ -152,16 +155,16 @@ export function compareDays(a: CalendarDay, b: CalendarDay): number {
 }
 
 /** @purity pure */
-export function isSameDay(left: string | null, right: string | null): boolean {
+export function isSameDay(left: StoredText, right: StoredText): boolean {
   const leftDay = dayOf(left)
   const rightDay = dayOf(right)
-  if (leftDay === null || rightDay === null) return left === right
+  if (leftDay === null || rightDay === null) return (left ?? null) === (right ?? null)
   return compareDays(leftDay, rightDay) === 0
 }
 
 const LAST_YEAR_DATE_UTC_SHIFTS = 99
 
-// WHY: Date.UTC reads the years 0 to 99 as 1900 to 1999, so a typed 0075 would come back as 1975
+// Why: Date.UTC reads the years 0 to 99 as 1900 to 1999, so a typed 0075 would come back as 1975
 // and pass the accepted range (T-214); setUTCFullYear takes the year as written.
 /** @purity pure */
 function utcMillisecondsOf(year: number, monthIndex: number, day: number): number {
@@ -172,9 +175,11 @@ function utcMillisecondsOf(year: number, monthIndex: number, day: number): numbe
   return at.getTime()
 }
 
+const MILLISECONDS_PER_UTC_DAY = 86_400_000
+
 /** @purity pure */
 export function serial(day: CalendarDay): number {
-  return utcMillisecondsOf(day.year, day.month - 1, day.day) / 86400000
+  return utcMillisecondsOf(day.year, day.month - 1, day.day) / MILLISECONDS_PER_UTC_DAY
 }
 
 /** @purity pure */
@@ -226,6 +231,11 @@ export function calendarSpanOf(a: CalendarDay, b: CalendarDay): CalendarSpan {
 
 /** @purity pure */
 export function dayFromSerial(value: number): CalendarDay {
-  const at = new Date(value * 86400000)
+  const at = new Date(Date.UTC(1970, 0, 1 + value))
   return { year: at.getUTCFullYear(), month: at.getUTCMonth() + 1, day: at.getUTCDate() }
+}
+
+/** @purity pure */
+export function utcWeekdayIndexOfSerial(value: number): number {
+  return new Date(Date.UTC(1970, 0, 1 + value)).getUTCDay()
 }

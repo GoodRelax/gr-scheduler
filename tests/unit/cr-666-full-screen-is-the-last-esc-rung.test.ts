@@ -1,6 +1,6 @@
 // CR-666 / IN-4 / IN-4a / FR-071 / T-283 RG-17: full screen is the last Esc rung, a held Esc consumes no rung, Escape is locked.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -21,22 +21,23 @@ import type { ScreenTheme } from '../../src/framework/dom-screen-surface/dom-scr
 import { wire, type FakeElement } from '../fixtures/fake-browser'
 import { specTable, unbroken } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const IN_4_ORDER =
-  '消費する階層は 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること（MUST）'
+  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const IN_4_FULL_SCREEN_LAST =
   '⭐ **全画面表示を最後に置くのは、利用者が「もう何もキャンセルできない状態になってから」全画面表示を出ると定めたからである**'
 const IN_4_FULL_SCREEN_RUNG_ASKS =
-  '全画面表示の段は、全画面表示を出ることをブラウザに求める（`FR-071` の入口の押下と同じ求め）。'
+  '`Esc` が全画面表示の段に当たったとき、`GRS` は、全画面表示を出ることをブラウザーに求めること（`FR-071` の入口の押下と同じ求め）。'
 const IN_4_NO_REPEAT =
-  '⛔ 押しっぱなしの `Esc` の繰り返し（`KeyboardEvent.repeat` が真の押下）で段を消費してはならない（MUST NOT）'
-const IN_4A_PASS_ON = '**消費する対象が 1 つも無いときは、必ずブラウザへ渡すこと（MUST）**'
+  '`GRS` は、押しっぱなしの `Esc` の繰り返し（`KeyboardEvent.repeat` が真の押下）で段を消費しないこと'
+const IN_4A_PASS_ON = '消費する対象が 1 つも無いとき、`GRS` は、`Esc` を必ずブラウザーへ渡すこと'
 const IN_4A_FULL_SCREEN_ALWAYS_STANDS =
   '⚠️ 全画面表示のあいだは、`IN-4` の全画面表示の段がいつも立つので、本行の「渡す」は起きない。'
+// Spec: IMPS-816
 const FR_071_ESCAPE_LOCKED =
-  '閲覧環境が Keyboard Lock（`navigator.keyboard`）を持つなら `Escape` の鍵をかけることを求め、全画面表示を出たことを受けたら鍵を放すこと（MUST）'
-const FR_071_LOCK_REFUSAL_UNTOLD = '鍵を断られたこと・閲覧環境が持たないことを通知してはならない（MUST NOT）'
+  '閲覧環境が Keyboard Lock（`navigator.keyboard`）を持つ場合、全画面表示に入ることをブラウザーに求める押下の中で、`GRS` は、`Escape` の鍵をかけることを求めること。全画面表示を出たことを受けたとき、`GRS` は、`Escape` の鍵を放すこと。'
+const FR_071_LOCK_REFUSAL_UNTOLD = 'もし鍵を断られた場合、または閲覧環境が Keyboard Lock を持たない場合、`GRS` は、断られたこと・持たないことを通知しないこと。'
 const FR_071_LAST_RUNG = '`Esc` で全画面表示を出るのは、アプリの `Esc` の階層の最後の段である（表 T-028 の `IN-4`）。'
 
 const MANUSCRIPT_CLAUSES: readonly (readonly [string, string])[] = [
@@ -71,22 +72,23 @@ describe('CR-666 -- the manuscript these cases are driven by', () => {
   })
 })
 
-type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isFocusInPropertiesPanel'>
+type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
 
 const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
   isTextEntryUnsettled: false,
   isConfirmationStanding: false,
   isSurfaceOpen: false,
-  gestureInFlight: false,
+  isDragInProgress: false,
   isSearchPanelStanding: false,
   isHelpStanding: false,
   isDelayDiagnosticsReportStanding: false,
   isResourceListStanding: false,
+  isHolidaySettingsStanding: false,
   isPropertiesPanelOpen: false,
   isArmed: false,
   isSelectionStanding: false,
-  dualCursorMode: false,
+  isDualCursorMode: false,
   isTooltipStanding: false,
   isFullScreen: false,
 }
@@ -97,20 +99,20 @@ const on = (...flags: readonly Flag[]): EscapeContext => {
   return context as unknown as EscapeContext
 }
 
-// see IN-4
+// Spec: IN-4
 const RUNGS_ABOVE_FULL_SCREEN: readonly (readonly [string, Flag, EscapeTarget])[] = [
   ['a standing notice', 'isNoticeStanding', 'notice'],
   ['an unsettled text entry', 'isTextEntryUnsettled', 'textEntry'],
   ['a standing confirmation', 'isConfirmationStanding', 'confirmation'],
   ['an open surface', 'isSurfaceOpen', 'surface'],
-  ['a gesture in flight', 'gestureInFlight', 'gesture'],
+  ['a gesture in flight', 'isDragInProgress', 'gesture'],
   ['the search panel', 'isSearchPanelStanding', 'searchPanel'],
   ['the help modal', 'isHelpStanding', 'helpModal'],
-  ['the delay diagnostics report', 'isDelayDiagnosticsReportStanding', 'delayDiagnosticsReport'],
+  ['the delay diagnostics report', 'isDelayDiagnosticsReportStanding', 'delayDiagnosisReport'],
   ['the properties panel', 'isPropertiesPanelOpen', 'propertiesPanel'],
   ['an armed tool', 'isArmed', 'armed'],
   ['a selection', 'isSelectionStanding', 'selection'],
-  ['Dual Cursor mode', 'dualCursorMode', 'dualCursorMode'],
+  ['Dual Cursor mode', 'isDualCursorMode', 'dualCursorMode'],
   ['a standing tooltip', 'isTooltipStanding', 'tooltip'],
 ]
 
@@ -146,7 +148,7 @@ interface Registration {
   readonly listener: EventListenerOrEventListenerObject
 }
 
-function fakeHost(): { host: InputHost; send(type: string, event: object): void } {
+function fakeHost(): { host: InputHost; captureHolder: PointerCaptureTarget; send(type: string, event: object): void } {
   const registered: Registration[] = []
   const capture: PointerCaptureTarget = {
     setPointerCapture(): void {},
@@ -163,10 +165,10 @@ function fakeHost(): { host: InputHost; send(type: string, event: object): void 
     },
     innerWidth: 1280,
     innerHeight: 800,
-    document: { documentElement: capture },
   }
   return {
     host,
+    captureHolder: capture,
     send(type, event): void {
       for (const one of [...registered].filter((each) => each.type === type)) {
         if (typeof one.listener === 'function') one.listener(event as unknown as Event)
@@ -194,7 +196,7 @@ function escapeEvent(target: FakeElement, repeat: boolean): object {
 function escHarness(): { heardKeys(): string[]; press(repeat: boolean): void } {
   const fake = fakeHost()
   const heard: HumanInput[] = []
-  const source = domInputSource(fake.host, () => true)
+  const source = domInputSource(fake.host, () => true, fake.captureHolder)
   source.watchInput((input) => heard.push(input))
   const target = wire({ preference: 'light', hue: 214 } as ScreenTheme).root()
   return {

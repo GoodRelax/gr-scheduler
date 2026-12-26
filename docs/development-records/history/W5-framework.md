@@ -1138,12 +1138,16 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-105 | `task-group-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-106 | `properties-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-107 | `field-editing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-247 | `color-field-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-108 | `command-palette-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-109 | `open-modals-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-205 | `holiday-settings-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-743` の `src` の波の体 D） |
 | UF-110 | `notices-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-112 | `tooltips-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-182 | `search-panel-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-253 | `table-row-window.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
+| UF-250 | `table-filter-menu-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
+| UF-251 | `delay-fix-cells-drawing.ts` | 内部 | non-pure |  | 🔧 実装済（`DFC-4047` —— `search-panel-drawing.ts` から割った） |
 | UF-191 | `window-frame-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 
 ### `dom-svg-surface` —— DomSvgSurface（PI-26）
@@ -1163,6 +1167,9 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | ユニット | ファイル | 種別 | 純粋性 | 公開 | 段 |
 | --- | --- | --- | --- | --- | --- |
 | UF-187 | `mcp-relay-server.ts` | **公開エントリ** | non-pure | PI-41 | 🧪 試験済 |
+| UF-244 | `default-browser.ts` | 内部 | non-pure |  | 🧪 試験済 |
+| UF-245 | `page-admission.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-257 | `web-socket-link.ts` | 内部 | non-pure |  | 🔧 実装済 |
 
 ### `single-html-shell` —— SingleHtmlShell（PI-25）
 
@@ -1178,6 +1185,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-163 | `frame-clock-wakes.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-164 | `field-entry.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-165 | `document-file-flow.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-243 | `document-intake.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-166 | `watermark-unlock.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-167 | `task-group-band-ceiling-cache.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-168 | `copy-and-paste.ts` | 内部 | non-pure |  | 🔧 実装済 |
@@ -1187,6 +1195,25 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-200 | `resource-list-window.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-722` の波 2） |
 | UF-197 | `parent-task-hold.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-198 | `shown-tasks-hold.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-223 | `page-log.ts` | 内部 | non-pure |  | 🔧 実装済 |
+| UF-224 | `clock-readers.ts` | 内部 | semi-pure-mutable |  | 🔧 実装済（`CR-578` の波 W1） |
+| UF-225 | `outcome-notices-and-questions.ts` | 内部 | pure |  | 🔧 実装済（`CR-578` の波 W1） |
+| UF-226 | `screen-session-queries.ts` | 内部 | pure |  | 🔧 実装済（`CR-578` の波 W1） |
+| UF-227 | `tool-windows-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
+| UF-228 | `search-hit-jump.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
+| UF-229 | `task-group-grab-scroll.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
+| UF-230 | `drawn-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W2） |
+| UF-231 | `command-palette-place.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
+| UF-232 | `pointer-press-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
+| UF-233 | `delay-diagnostics-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W3） |
+| UF-234 | `under-pointer-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W4） |
+| UF-235 | `input-reception.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W5） |
+| UF-236 | `input-context-collection.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W6） |
+| UF-237 | `action-carry-out.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W7） |
+| UF-238 | `shell-answers-on-entry-release.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W7） |
+| UF-239 | `document-write-gate.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W8） |
+| UF-240 | `frame-run.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9a） |
+| UF-241 | `export-scene.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9b） |
 | UF-206 | `beneath-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-740`） |
 
 ---

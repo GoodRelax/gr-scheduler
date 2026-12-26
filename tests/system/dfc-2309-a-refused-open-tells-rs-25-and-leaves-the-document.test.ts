@@ -1,35 +1,36 @@
 // DFC-2309 / DFC-1261 / DFC-656 spec-only system test on the built dist/index.html: a file that IC-1 opens and the reader refuses as RS-25 is told by NT-1 (FR-076, table T-233) and the open document does not change (FR-023).
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { resolve } from 'node:path'
 import { VIEWPORT, answerConfirmation, enableAgentApi, icon, launch, notificationText, press, readDocument, settle } from '../use-case/uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const SPEC = resolve('docs', 'spec')
-const REQUIREMENTS = readFileSync(resolve(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n')
-const REASONS_TABLE = readFileSync(resolve(SPEC, '_assets', 'tbl-notice-reasons.md'), 'utf8').replace(/\r\n/g, '\n')
-const WORDS = JSON.parse(readFileSync(resolve(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-  reasons: { rowId: string; text: { ja: string; en: string }; nextStep: { ja: string; en: string } }[]
+const REQUIREMENTS = readRepoFile(resolve(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n')
+const REASONS_TABLE = readRepoFile(resolve(SPEC, '_assets', 'tbl-notice-reasons.md'), 'utf8').replace(/\r\n/g, '\n')
+const WORDS = JSON.parse(readRepoFile(resolve(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+  reasons: { specTableRowId: string; text: { ja: string; en: string }; nextStep: { ja: string; en: string } }[]
 }
 
-const NT_1_SAYS_WHY_IN_WORDS = 'どの項目が、なぜ誤りかを文字で示すこと（MUST）'
+const NT_1_SAYS_WHY_IN_WORDS = 'もし入力を受け付けない場合、`GRS` は、どの項目が、なぜ誤りかを文字で示すこと。'
 const NT_1_ROW = '| NT-1 | 入力を受け付けないとき |'
-const FR_023_NO_PARTIAL_APPLY = '部分的に適用してはならない（MUST NOT）'
+const FR_023_NO_PARTIAL_APPLY = '`GRS` は、インポートしない入力を部分的に適用しないこと。'
 const RS_25_IS_SHOWN_BY_NT_1 = /^\| RS-25 \|[^|]*\| `NT-1` \| 出す \|/m
 
-const RS_25 = WORDS.reasons.find((one) => one.rowId === 'RS-25')
-const RS_11 = WORDS.reasons.find((one) => one.rowId === 'RS-11')
+const RS_25 = WORDS.reasons.find((one) => one.specTableRowId === 'RS-25')
+const RS_11 = WORDS.reasons.find((one) => one.specTableRowId === 'RS-11')
 
-// WHY: a conforming GRS JSON has a schema address, a version and a schedule; none of these has any of them.
+// Why: the off-shape JSON carries the known grsJsonVersion only; without it the open says RS-91, not RS-25 (CR-905).
+const KNOWN_VERSION = String((JSON.parse(readRepoFile(resolve('src', 'framework', 'single-html-shell', 'startup-template-manifest.json'), 'utf8')) as Record<string, unknown>)['grsJsonVersion'])
 const BROKEN_JSON = '{"x":'
-const OFF_SHAPE_JSON = '{"x":1}'
-// WHY: the open route reads the single document container of a .html; its id is the one the shipped page uses for an embedded document.
+const OFF_SHAPE_JSON = JSON.stringify({ grsJsonVersion: KNOWN_VERSION, x: 1 })
+// Why: the open route reads the single document container of a .html; its id is the one the shipped page uses for an embedded document.
 const htmlHoldingOffShapeContent = (): string =>
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>GRS</title></head><body><div id="app"></div>' +
   `<script type="application/json" id="embedded-document">${OFF_SHAPE_JSON}</script></body></html>\n`
 
-// WHY: the headless stand-in for the file picker hands over the next file; IC-1 then reads it as a person's open would.
+// Why: the headless stand-in for the file picker hands over the next file; IC-1 then reads it as a person's open would.
 const openThroughIc1 = async (page: Page, name: string, text: string): Promise<void> => {
   await page.evaluate(
     (given: { name: string; text: string }) => {
@@ -38,8 +39,8 @@ const openThroughIc1 = async (page: Page, name: string, text: string): Promise<v
     { name, text },
   )
   await press(page, 'IC-1')
-  if (await page.locator('[data-role="Open Chooser"]').count()) {
-    await page.click(icon('IC-71', '[data-role="Open Chooser"]'))
+  if (await page.locator('[data-role="Open As Dialog"]').count()) {
+    await page.click(icon('IC-71', '[data-role="Open As Dialog"]'))
     await settle(page)
   }
   if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
@@ -65,7 +66,8 @@ const REFUSED_SCENES: { scene: string; name: string; text: () => string }[] = [
 ]
 
 for (const { scene, name, text } of REFUSED_SCENES) {
-  test(`${NT_1_SAYS_WHY_IN_WORDS}: opening ${scene} through IC-1 tells RS-25 with its next step and the open document does not change`, async ({ page }) => {
+  // Spec: IMPS-933
+  test(`SCN-38 ${NT_1_SAYS_WHY_IN_WORDS}: opening ${scene} through IC-1 tells RS-25 with its next step and the open document does not change @UC-010.RJ1`, async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
     const before = JSON.stringify(await readDocument(page))

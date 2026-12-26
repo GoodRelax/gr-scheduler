@@ -1,7 +1,5 @@
 // Contract test: table T-250 SD-3 -- the selection manuscript (T-293) against advanceScreenSession.
 
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -13,6 +11,7 @@ import {
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import { branchHolds } from './guard-language'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type RawGuard = { readonly name?: string; readonly not?: boolean; readonly in?: string }
@@ -33,9 +32,9 @@ type RawRegion = {
   readonly root: { readonly carries: readonly { readonly name: string }[]; readonly transitions: Readonly<Record<string, RawCell>> }
 }
 
-// see SD-5
+// Spec: SD-5
 const REGIONS = (
-  JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'state-machines.json'), 'utf8')) as {
+  readStateMachineView() as {
     readonly regions: readonly RawRegion[]
   }
 ).regions.filter((r) => r.holds !== 'documentData')
@@ -50,9 +49,9 @@ const SELECTION = regionNamed('selection')
 const OTHER_REGIONS = REGIONS.map((r) => r.region).filter((name) => name !== SELECTION.region)
 const SELECTION_MACHINE = SELECTION.machines[0] as RawMachine
 
-// see T-293
+// Spec: T-293
 function fieldOf(machineName: string): string {
-  return machineName.replace(/Machine$/, '')
+  return currentStateFieldOf(machineName)
 }
 
 function branchesOf(cell: RawCell | undefined): readonly RawBranch[] {
@@ -89,7 +88,7 @@ function withSelection(fields: Loose, screen: Loose = {}): ScreenSession {
   } as unknown as ScreenSession
 }
 
-// see SL-7b, T-023c
+// Spec: SL-7b, T-023c
 const PICKED = { items: [{ kind: 'task', uid: 3 }, { kind: 'commentBox', id: 'box1' }], isOrdered: true }
 const OTHER_PICK = { items: [{ kind: 'dependency', successorUid: 4, ordinal: 1 }], isOrdered: false }
 const NOTHING = { items: [], isOrdered: false }
@@ -111,7 +110,7 @@ const ROOT_VALUES: readonly Loose[] = [
 
 const RUNGS = ['notice', 'textEntry', 'confirmation', 'surface', 'gesture', 'propertiesPanel', 'armed', 'selection', 'dualCursorMode', 'tooltip']
 
-// WHY: the same-reference variants (PICKED, TASK_GROUPS, RESOURCES, COPIED) are what SF-3 is
+// Why: the same-reference variants (PICKED, TASK_GROUPS, RESOURCES, COPIED) are what SF-3 is
 // about; a value equal in content but a fresh object is not asserted either way.
 const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   objectsPicked: [{ pickedObjects: PICKED }, { pickedObjects: OTHER_PICK }, { pickedObjects: NOTHING }],
@@ -119,7 +118,7 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   selectionEscapePressed: RUNGS.map((rung) => ({ rung })),
   selectionSettleKeyPressed: [{}],
   selectionCleared: [{}],
-  // WHY: the same landing prunes the chosen task groups (FR-085), so each variant carries what remains.
+  // Why: the same landing prunes the chosen task groups (FR-085), so each variant carries what remains.
   selectionPruned: [
     { remainingObjects: PICKED, chosenTaskGroups: TASK_GROUPS },
     { remainingObjects: OTHER_PICK, chosenTaskGroups: ['group2'] },
@@ -153,7 +152,7 @@ function crossedSessions(): { name: string; session: ScreenSession }[] {
     (SELECTION_VALUES[s.key] ?? []).flatMap((carried) =>
       ROOT_VALUES.map((root, i) => ({
         name: `${s.key}${describeCarried(carried)} & root${i}`,
-        session: withSelection({ ...root, selectionState: { kind: s.key, ...carried } }),
+        session: withSelection({ ...root, currentSelectionState: { kind: s.key, ...carried } }),
       })),
     ),
   )
@@ -167,7 +166,7 @@ function pick(cell: RawCell | undefined, values: Loose, event: Loose): RawBranch
   return branchesOf(cell).find((b) => branchHolds({ region: 'selection', values, event }, b))
 }
 
-// WHY: the T-293 notes say what each cell writes; a created task is selected alone (FR-091),
+// Why: the T-293 notes say what each cell writes; a created task is selected alone (FR-091),
 // and its order flag is not decided by SL-7b for one item, so only the items are held.
 function expectedSelected(event: Loose): { items: unknown; ordered?: unknown; same?: unknown } {
   switch (event['type']) {
@@ -196,12 +195,17 @@ function expectedRoot(event: Loose, before: Loose): Loose {
       return { ...kept, chosenResources: event['chosenResources'] }
     case 'copyTaken':
       return { ...kept, copiedForPaste: event['copiedForPaste'] }
-    // see IN-4, SK-19, FR-085
+    // Spec: IN-4, SK-19, FR-085
     case 'selectionEscapePressed':
     case 'selectionSettleKeyPressed':
       return { ...kept, chosenTaskGroups: [] }
     case 'selectionPruned':
       return { ...kept, chosenTaskGroups: event['chosenTaskGroups'] }
+    // Spec: FR-085, IMPS-2044
+    case 'objectsPicked':
+    case 'createdTaskSelected':
+    case 'createdCommentBoxSelected':
+      return { ...kept, chosenTaskGroups: [] }
     default:
       throw new Error(`root cell for ${String(event['type'])} has no oracle`)
   }
@@ -211,7 +215,7 @@ function sameValue(a: unknown, b: unknown): boolean {
   return a === b || JSON.stringify(a) === JSON.stringify(b)
 }
 
-// see SD-3, SF-3, SS-5
+// Spec: SD-3, SF-3, SS-5
 function expectSelectionStep(session: ScreenSession, event: Loose): void {
   const before = selectionOf(session)
   const field = fieldOf(SELECTION_MACHINE.name)
@@ -236,7 +240,7 @@ function expectSelectionStep(session: ScreenSession, event: Loose): void {
   }
 
   if (!machineChanges) {
-    expect(after[field], 'no written cell: selectionState is kept').toBe(now)
+    expect(after[field], 'no written cell: currentSelectionState is kept').toBe(now)
   } else {
     const value = after[field] as Loose
     expect(kindOf(value), `selection lands on ${String(branch?.to)}`).toBe(branch?.to)
@@ -249,7 +253,7 @@ function expectSelectionStep(session: ScreenSession, event: Loose): void {
 }
 
 describe('T-293 initial kinds: emptyScreenSession holds nothing selected and empty root values', () => {
-  it('selectionState starts in its initial state', () => {
+  it('currentSelectionState starts in its initial state', () => {
     expect(kindOf(selectionOf(emptyScreenSession)[fieldOf(SELECTION_MACHINE.name)])).toBe(
       SELECTION_MACHINE.states.find((s) => s.initial)?.key,
     )
@@ -309,7 +313,7 @@ const SAMPLE: Record<string, unknown> = {
 
 describe('SS-5: every event of the other regions leaves the selection region at the same reference', () => {
   const busy = withSelection({
-    selectionState: { kind: 'objectsSelected', selectedObjects: PICKED },
+    currentSelectionState: { kind: 'objectsSelected', selectedObjects: PICKED },
     chosenTaskGroups: TASK_GROUPS,
     chosenResources: RESOURCES,
     copiedForPaste: COPIED,
@@ -326,8 +330,7 @@ describe('SS-5: every event of the other regions leaves the selection region at 
   })
 })
 
-// see SP-1, SP-2, SP-3, SP-4, JDG-289
-// WHY: wave 2 of CR-767 (JDG-2364) holds every arm as a child of the composite `armed`.
+// Spec: SP-1, SP-2, SP-3, SP-4
 const ARM_VALUES: readonly Loose[] = [
   { kind: 'notArmed' },
   { kind: 'armed', child: { kind: 'taskShapeArmed', shapeKind: 'SH-1' } },
@@ -337,7 +340,6 @@ const ARM_VALUES: readonly Loose[] = [
   { kind: 'armed', child: { kind: 'highlightBoxArmed' } },
 ]
 
-// WHY: the arm a value holds is notArmed or the child of armed.
 function armKindOf(arm: Loose): string {
   return arm['child'] === undefined ? kindOf(arm) : kindOf(arm['child'])
 }
@@ -355,7 +357,7 @@ describe('JDG-289: the selection is orthogonal to armModeStateMachine (6 x 2)', 
   const combos = ARM_VALUES.flatMap((arm) =>
     SELECTION_MACHINE.states.map((s) => ({
       name: `${armKindOf(arm)} & ${s.key}`,
-      session: withSelection({ selectionState: { kind: s.key, ...(SELECTION_VALUES[s.key]?.[0] ?? {}) } }, { armModeState: arm }),
+      session: withSelection({ currentSelectionState: { kind: s.key, ...(SELECTION_VALUES[s.key]?.[0] ?? {}) } }, { currentArmModeState: arm }),
     })),
   )
   const armEvents = [...ARM_VALUES.slice(1).map((a) => armEvent(armKindOf(a))), { type: 'escapePressed', rung: 'armed' }]
@@ -370,7 +372,7 @@ describe('JDG-289: the selection is orthogonal to armModeStateMachine (6 x 2)', 
   it.each(combos.flatMap((c) => selectionEvents().map((e) => [`${c.name} x ${String(e['type'])}${describeCarried(e)}`, c.session, e] as const)))(
     'a selection event leaves the arm: %s',
     (_, session, event) => {
-      expect(screenOf(step(session, event).state)['armModeState']).toBe(screenOf(session)['armModeState'])
+      expect(screenOf(step(session, event).state)['currentArmModeState']).toBe(screenOf(session)['currentArmModeState'])
     },
   )
 })
@@ -378,12 +380,12 @@ describe('JDG-289: the selection is orthogonal to armModeStateMachine (6 x 2)', 
 describe('IN-4: with an arm and a selection both held, Esc clears the arm first and the selection second', () => {
   const both = ARM_VALUES.slice(1).map((arm) => [
     armKindOf(arm),
-    withSelection({ selectionState: { kind: 'objectsSelected', selectedObjects: PICKED } }, { armModeState: arm }),
+    withSelection({ currentSelectionState: { kind: 'objectsSelected', selectedObjects: PICKED } }, { currentArmModeState: arm }),
   ] as const)
 
   it.each(both)('%s & objectsSelected: the armed rung clears the arm and keeps the selection', (_, session) => {
     const first = step(session, { type: 'escapePressed', rung: 'armed' })
-    expect(kindOf(screenOf(first.state)['armModeState'])).toBe('notArmed')
+    expect(kindOf(screenOf(first.state)['currentArmModeState'])).toBe('notArmed')
     expect(selectionOf(first.state)).toBe(selectionOf(session))
     const ignored = step(session, { type: 'selectionEscapePressed', rung: 'armed' })
     expect(ignored.state).toBe(session)
@@ -392,9 +394,9 @@ describe('IN-4: with an arm and a selection both held, Esc clears the arm first 
   it.each(both)('%s & objectsSelected: the selection rung comes next, clears the selection and keeps the arm', (_, session) => {
     const disarmed = step(session, { type: 'escapePressed', rung: 'armed' }).state
     const second = step(disarmed, { type: 'selectionEscapePressed', rung: 'selection' })
-    expect(kindOf(selectionOf(second.state)['selectionState'])).toBe('nothingSelected')
-    expect(screenOf(second.state)['armModeState']).toBe(screenOf(disarmed)['armModeState'])
+    expect(kindOf(selectionOf(second.state)['currentSelectionState'])).toBe('nothingSelected')
+    expect(screenOf(second.state)['currentArmModeState']).toBe(screenOf(disarmed)['currentArmModeState'])
     const direct = step(session, { type: 'selectionEscapePressed', rung: 'selection' })
-    expect(screenOf(direct.state)['armModeState']).toBe(screenOf(session)['armModeState'])
+    expect(screenOf(direct.state)['currentArmModeState']).toBe(screenOf(session)['currentArmModeState'])
   })
 })

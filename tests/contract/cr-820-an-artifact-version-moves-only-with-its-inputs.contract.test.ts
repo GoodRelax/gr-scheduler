@@ -1,15 +1,18 @@
 // CR-820 spec-only tests (design-mcp-relay section 6): an artifact version moves only with its inputs.
 
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-// WHY: each test runs git and the tools in a copy outside the tree; under the GT-2 load one took over 5 s (JDG-3116).
-const TOOL_RUN_TIMEOUT_MS = 20_000
+// Why: each test runs git and the tools in a copy outside the tree, many processes a case (JDG-3116 set 20 s). MEASURED 2026-12-04
+// Why: (DFC-3863): alone the slowest case takes 5-7 s (cr-820 and dfc-3737, two runs each); in GT-2 #34 run 4
+// Why: (192a944ed, about 30% CPU) the same cases took 18-23 s and two hit 20 s. 60 s is 3x that, and a hang still stops.
+const TOOL_RUN_TIMEOUT_MS = 60_000
 vi.setConfig({ testTimeout: TOOL_RUN_TIMEOUT_MS })
 
 interface Version {
@@ -28,7 +31,7 @@ const RELAY_VERSION_TOOL = join(TOOLS, 'relay_version.mjs')
 const VERSIONS_FILE = join('tools', 'artifact-versions.json')
 const BUILT_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
-// WHY: the build tools are plain .mjs files with no type declarations; they are loaded by path and typed here.
+// Why: the build tools are plain .mjs files with no type declarations; they are loaded by path and typed here.
 async function relayVersion(): Promise<RelayVersionTool> {
   return (await import(pathToFileURL(RELAY_VERSION_TOOL).href)) as RelayVersionTool
 }
@@ -93,9 +96,9 @@ function tool(root: string, args: string[]): { status: number | null; output: st
   return { status: done.status, output: `${done.stdout}${done.stderr}` }
 }
 
-const read = (root: string, path: string): string => readFileSync(join(root, path), 'utf8')
+const read = (root: string, path: string): string => readRepoFile(join(root, path), 'utf8')
 
-// WHY: a first commit holds inputs and a version together, so the starting state is the one a bump leaves behind.
+// Why: a first commit holds inputs and a version together, so the starting state is the one a bump leaves behind.
 function repoWithBumpedVersions(): string {
   const root = temporaryRoot()
   git(root, ['init', '-q'])
@@ -108,6 +111,7 @@ function repoWithBumpedVersions(): string {
   return root
 }
 
+// Spec: AG-12, FR-150
 describe('CR-820 relay_version reads the file, never git', () => {
   it('buildVersion(root) is the file time and its semver, in a folder that is not a git repository', async () => {
     const root = temporaryRoot()
@@ -159,13 +163,13 @@ describe('CR-820 relay_version reads the file, never git', () => {
     const printed = JSON.parse(done.stdout) as Version
     const { buildVersion } = await relayVersion()
     expect(printed).toEqual(buildVersion())
-    const file = JSON.parse(readFileSync(join(process.cwd(), VERSIONS_FILE), 'utf8')) as { grsRelayBuiltAt: string }
+    const file = JSON.parse(readRepoFile(join(process.cwd(), VERSIONS_FILE), 'utf8')) as { grsRelayBuiltAt: string }
     expect(printed.builtAt).toBe(file.grsRelayBuiltAt)
     expect(printed.builtAt).toMatch(BUILT_AT)
   })
 
   it('the repository file lists the relay inputs and the demo inputs the specification names', () => {
-    const file = JSON.parse(readFileSync(join(process.cwd(), VERSIONS_FILE), 'utf8')) as {
+    const file = JSON.parse(readRepoFile(join(process.cwd(), VERSIONS_FILE), 'utf8')) as {
       grsRelayInputs: string[]
       serverSyncDemoBuiltAt: string
       serverSyncDemoInputs: string[]

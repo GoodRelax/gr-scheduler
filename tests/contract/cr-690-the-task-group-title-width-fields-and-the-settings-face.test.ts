@@ -1,11 +1,12 @@
 // CR-690 spec-only cases: the task group panel width fields (table T-368), the settings face order (table T-369).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { commandFromFieldCommit } from '../../src/adapter/input-command-translator/input-command-translator'
+import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type {
   DisplayLanguage,
   FieldCommit,
@@ -21,43 +22,44 @@ import { exportStage, restoreAnimationFrames, type ExportStage } from './w3-t3-f
 afterEach(restoreAnimationFrames)
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
 
 type Words = readonly { readonly part: string; readonly text: Record<DisplayLanguage, string> }[]
 
 const withoutBreakMarks = (_key: string, value: unknown): unknown => (typeof value === 'string' ? value.replace(/\|/g, '') : value)
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8'), withoutBreakMarks) as {
-  readonly settings: readonly { readonly rowId: string; readonly label: Record<DisplayLanguage, string> }[]
-  readonly icons: readonly { readonly rowId: string; readonly label: Record<DisplayLanguage, string> }[]
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8'), withoutBreakMarks) as {
+  readonly settings: readonly { readonly specTableRowId: string; readonly label: Record<DisplayLanguage, string> }[]
+  readonly icons: readonly { readonly specTableRowId: string; readonly label: Record<DisplayLanguage, string> }[]
   readonly taskGroupPanelWidthField: Words
   readonly fitSpanField: Words
   readonly wholeScheduleShiftField: Words
+  readonly documentInfoItems: readonly { readonly specTableRowId: string; readonly text: Record<DisplayLanguage, string> }[]
 }
 
 const WF_1 =
-  '入口の形は `FR-055` の 表 T-367 の `FX-4` と同じ 1 つのチェックボックスとし、名の語は 表 T-104 の `K-143`、発行する命令は 表 T-108 の `CM-91` とすること（MUST）'
-const WF_2_NAME = '名を辞書が 表 T-104 の `K-71` に持つ語とし、数の入力の右に辞書の `taskGroupPanelWidthField` の `unit` の語を置くこと（MUST）'
+  '`GRS` は、幅を固定する入口の形を、`FR-055` の 表 T-367 の `FX-4` と同じ 1 つのチェックボックスにすること。'
+const WF_2_NAME = '`GRS` は、幅の欄の名を、辞書が 表 T-104 の `K-71` に持つ語にすること。'
 const WF_2_VALUE =
-  '入力に示す値は `_assets/tbl-settings.md` の 表 T-203 の `S-79`（表示の倍率を掛ける前の px）を px の整数へ四捨五入した値とし、整数を打たせ、確定した値で 表 T-108 の `CM-67` を 1 回発行すること（MUST）'
+  '`GRS` は、幅の欄の入力に、`_assets/tbl-settings.md` の 表 T-203 の `S-79`（表示の倍率を掛ける前の px）を px の整数へ四捨五入した値を示すこと。'
 const WF_2_UNFIXED =
-  '⭐ 入力は固定しているあいだ（同表の `S-533` が真）だけ書けるものとし、固定していないあいだは値を示したまま書けないと示すこと（MUST）'
-const WF_2_REFUSE = '⭐ `S-79` の下限より小さい値と整数でない値は拒み、命令を出さずに入力を保存している値へ戻すこと（MUST）'
+  '幅を固定していない間、`GRS` は、幅の欄の入力に値を示したまま、書けないと示すこと。'
+const WF_2_REFUSE = 'もし `S-79` の下限より小さい値か整数でない値を確定した場合、`GRS` は、命令を出さずに、入力を保存している値へ戻すこと。'
 const WF_3_VALUE =
-  '読むだけの値とし、名は辞書の `taskGroupPanelWidthField` の `currentName` の語、値は同節の `currentValue` の語とし、その数はいま描いているタスクグループパネルの幅（`FR-039` の 表 T-252 の後の段の、`S-79` に描く比を掛けた値と床の大きい方）を px の整数へ四捨五入した値とすること（MUST）'
-const WF_3_FOLLOW = '⭐ 表示の倍率・幅・タスクグループの段が変わったら、次に描く絵で書き換えること（MUST）'
-const WF_3_NOT_INPUT = '（表 T-338 の `MH-4` と同じ）。⛔ 入力の形で描いてはならない（MUST NOT）'
-const WF_4_NO_BAND = '⭐ 幅を固定しているあいだ、タスクグループパネルの側の境界に 表 T-023d の `GR-22` の掴み帯を敷かないこと（MUST）'
+  '`GRS` は、現在の幅の値を、辞書の `taskGroupPanelWidthField` の `currentValue` の語とし、`currentValue` の語の数を、いま描いているタスクグループパネルの幅（`FR-039` の 表 T-252 の後の段の、`S-79` に描く比を掛けた値と床の大きい方）を px の整数へ四捨五入した値にすること。'
+const WF_3_FOLLOW = '表示の倍率・幅・タスクグループの段が変わったとき、`GRS` は、現在の幅を次に描く絵で書き換えること（表 T-338 の `MH-4` と同じ）。'
+const WF_3_NOT_INPUT = '`GRS` は、現在の幅を、入力の形で描かないこと。'
+const WF_4_NO_BAND = '幅を固定している間、`GRS` は、タスクグループパネルの側の境界に、表 T-023d の `GR-22` のグリップを敷かないこと。'
 const WF_4_SCALE =
-  '⭐ 表示の倍率を変えたときは、固定していても `S-79` を書き換えず、描く幅は 表 T-252 の `DS-9` のまま描く比に従うこと（MUST）'
+  '表示の倍率を変えたとき、`GRS` は、幅を固定していても、`S-79` を書き換えないこと。'
 const FR_052_T_368 =
-  '⭐ 文書の設定の面に置くタスクグループパネルの幅の欄と、幅を固定しているあいだの境界は、本要求の 表 T-368 に従うこと（MUST）'
-const FR_052_HIDDEN = '⭐ プロパティパネルを出していないあいだ（`S-99h`）、その境界に掴み帯を敷かないこと（MUST）'
-const FR_072_ORDER = '⭐ 本面の欄の並びと欄の名は 表 T-369 に従うこと（MUST）'
-const FR_072_NO_ANCHOR = '⛔ 欄を置く要求が、ほかの欄を錨にして置き場を言ってはならない（MUST NOT）'
+  '`GRS` は、タスクグループパネルの幅の欄と、幅を固定しているあいだの境界を、表 T-368 に従わせること。'
+const FR_052_HIDDEN = 'プロパティパネルを出していない間（`S-99h`）、`GRS` は、プロパティパネルの境界にグリップを敷かないこと。'
+const FR_072_ORDER = '`GRS` は、文書設定の面の欄の並びと欄の名を 表 T-369 に従わせること。'
+const FR_072_NO_ANCHOR = '⚠️ 本書は、欄を置く要求に、ほかの欄を錨にして置き場を言わせない'
 const FR_041_RING =
-  '⭐ 文書の `themeHue` と等しい行の見本を、`_assets/tbl-settings.md` の 表 T-206 の `S-530` の太さの縁で、`S-531` だけ隔てて囲むこと（MUST）'
+  '`GRS` は、文書の `themeHue` と等しい行の見本を、`_assets/tbl-settings.md` の 表 T-206 の `S-530` の太さの縁で、`S-531` だけ隔てて囲むこと。'
 const FR_131_FIELD =
-  '`FR-072` の 表 T-369 の `FO-12` の場所に置き、0 以上の整数（稼働日）を打たせ、確定した値で 表 T-108 の `CM-87` を 1 回発行すること（MUST）'
+  '`GRS` は、許す日数の欄を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の、`FR-072` の 表 T-369 の `FO-12` の場所に置くこと。'
 
 const CLAUSES = [
   WF_1,
@@ -85,7 +87,7 @@ interface SettingRow {
 }
 
 const SETTING_ROWS: readonly SettingRow[] = (
-  JSON.parse(readFileSync(join(SPEC, '_source', 'settings.json'), 'utf8')) as { blocks: { rows?: SettingRow[] }[] }
+  JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'), 'utf8')) as { blocks: { rows?: SettingRow[] }[] }
 ).blocks.flatMap((block) => block.rows ?? [])
 
 function setting(id: string): number {
@@ -95,19 +97,20 @@ function setting(id: string): number {
   return value
 }
 
-// see S-79
+// Spec: S-79
 const S_79_FLOOR = setting('S-37') * setting('S-125')
 
-// see T-206
+// Spec: T-206
 const sizeOf = (id: string): number => Number.parseFloat(bare(specTable('T-206').rows.find((one) => one.id === id)?.by['既定'] ?? ''))
 const S_530 = sizeOf('S-530')
 const S_531 = sizeOf('S-531')
 
-// see T-108
+// Spec: T-108
 const commandNameOf = (id: string): string => bare(specTable('T-108').rows.find((one) => one.id === id)?.by['確定名'] ?? '')
-const CM_67 = commandNameOf('CM-67')
-const CM_87 = commandNameOf('CM-87')
-const CM_91 = commandNameOf('CM-91')
+const CM_111 = commandNameOf('CM-111')
+const CM_67 = `${CM_111} /taskGroupPanelWidthPx`
+const CM_87 = `${CM_111} /delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays`
+const CM_91 = `${CM_111} /isTaskGroupPanelWidthFixed`
 
 const K_60 = 'K-60'
 const K_71 = 'K-71'
@@ -118,10 +121,10 @@ const WF_3 = 'WF-3'
 
 const partWordOf = (words: Words, part: string, language: DisplayLanguage): string =>
   words.find((one) => one.part === part)?.text[language] ?? `(no dictionary word for ${part})`
-const settingsWordOf = (rowId: string, language: DisplayLanguage): string =>
-  WORDS.settings.find((one) => one.rowId === rowId)?.label[language] ?? `(no dictionary word for ${rowId})`
-const iconWordOf = (rowId: string, language: DisplayLanguage): string =>
-  WORDS.icons.find((one) => one.rowId === rowId)?.label[language] ?? `(no dictionary word for ${rowId})`
+const settingsWordOf = (specTableRowId: string, language: DisplayLanguage): string =>
+  WORDS.settings.find((one) => one.specTableRowId === specTableRowId)?.label[language] ?? `(no dictionary word for ${specTableRowId})`
+const iconWordOf = (specTableRowId: string, language: DisplayLanguage): string =>
+  WORDS.icons.find((one) => one.specTableRowId === specTableRowId)?.label[language] ?? `(no dictionary word for ${specTableRowId})`
 
 const DOCUMENT = documentOf({ tasks: [taskOf(1), taskOf(2, { start: '2026-05-04T08:00:00', finish: '2026-05-15T17:00:00' })] })
 
@@ -150,7 +153,21 @@ async function commitOn(stage: ExportStage, commit: FieldCommit): Promise<void> 
   await stage.pointAt(1, 1)
 }
 
-const kindsOf = (commands: readonly unknown[]): string[] => commands.map((one) => String((one as { kind?: unknown }).kind))
+const setPointersOf = (value: unknown, at: string): readonly string[] =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? Object.entries(value).flatMap(([key, inner]) => setPointersOf(inner, `${at}/${key}`))
+    : [at]
+
+const kindsOf = (commands: readonly unknown[]): string[] =>
+  commands.map((one) => {
+    const command = one as { readonly type?: unknown; readonly set?: object }
+    if (command.type !== CM_111 || command.set === undefined) return String(command.type)
+    return [CM_111, ...setPointersOf(command.set, '')].join(' ')
+  })
+
+const settingsOf = (stage: ExportStage) => stage.loop.document().documentSettings ?? {}
+
+const SCALE_150 = '1.5'
 
 const dividersOf = (stage: ExportStage): string[] => stage.lastView().frame.dividers.map((one) => one.panel)
 
@@ -183,6 +200,7 @@ describe('FR-052 T-368 WF-1 / WF-2 -- the fix check and the width input', () => 
     expect(kindsOf(commandFromFieldCommit(fix, contextOf(DOCUMENT)))).toEqual([CM_91])
   })
 
+  // Spec: IMPS-1797
   it.each(['ja', 'en'] as const)(`${WF_2_NAME} -- %s`, async (language) => {
     const field = fieldOf((await settingsStage(DOCUMENT, language)).lastView(), K_71)
     expect([field.name, field.unit]).toEqual([settingsWordOf(K_71, language), partWordOf(WORDS.taskGroupPanelWidthField, 'unit', language)])
@@ -195,7 +213,7 @@ describe('FR-052 T-368 WF-1 / WF-2 -- the fix check and the width input', () => 
     const commit = commitOf(K_71, 'taskGroupPanelWidthPx', '260')
     expect(kindsOf(commandFromFieldCommit(commit, contextOf(withWidth(250.6, true))))).toEqual([CM_67])
     await commitOn(stage, commit)
-    expect(stage.loop.document().documentSettings.taskGroupPanelWidthPx).toBe(260)
+    expect(settingsOf(stage).taskGroupPanelWidthPx).toBe(260)
   })
 
   it(`${WF_2_UNFIXED} -- unfixed it shows the value and cannot be written; fixed it can`, async () => {
@@ -210,7 +228,7 @@ describe('FR-052 T-368 WF-1 / WF-2 -- the fix check and the width input', () => 
     expect(commandFromFieldCommit(commit, contextOf(withWidth(300, true)))).toEqual([])
     const stage = await settingsStage(withWidth(300, true))
     await commitOn(stage, commit)
-    expect(stage.loop.document().documentSettings.taskGroupPanelWidthPx).toBe(300)
+    expect(settingsOf(stage).taskGroupPanelWidthPx).toBe(300)
     expect(fieldOf(stage.lastView(), K_71).controls[0]?.text).toBe('300')
   })
 
@@ -232,7 +250,7 @@ describe('FR-052 T-368 WF-3 -- the drawn width read-out', () => {
   it(`${WF_3_FOLLOW} -- a display scale and a width change rewrite it on the next picture`, async () => {
     const stage = await settingsStage(withWidth(300, true))
     const before = fieldOf(stage.lastView(), WF_3).readout
-    await commitOn(stage, commitOf(K_125, 'displayScale', '150'))
+    await commitOn(stage, commitOf(K_125, 'displayScale', SCALE_150))
     const scaled = fieldOf(stage.lastView(), WF_3).readout
     expect(scaled).not.toBe(before)
     expect(scaled).toBe(readoutOf(drawnWidthOf(stage)))
@@ -243,11 +261,13 @@ describe('FR-052 T-368 WF-3 -- the drawn width read-out', () => {
 })
 
 describe('FR-052 T-368 WF-4 -- the boundary while the width is fixed', () => {
+  // Spec: IMPS-1798
   it(`${FR_052_T_368} / ${WF_4_NO_BAND} -- no task group title band; the properties panel keeps its band`, async () => {
     expect(dividersOf(await settingsStage(withWidth(300, false)))).toEqual(['taskGroupPanel', 'propertiesPanel'])
     expect(dividersOf(await settingsStage(withWidth(300, true)))).toEqual(['propertiesPanel'])
   })
 
+  // Spec: IMPS-1799
   it(FR_052_HIDDEN, () => {
     const stage = exportStage(withWidth(300, false))
     expect(stage.lastView().propertiesPanel, 'premise: the properties panel is not shown').toBeNull()
@@ -256,21 +276,21 @@ describe('FR-052 T-368 WF-4 -- the boundary while the width is fixed', () => {
 
   it(`${WF_4_SCALE} -- S-79 stays, and the drawn width is the one the unfixed width draws`, async () => {
     const fixed = await settingsStage(withWidth(300, true))
-    await commitOn(fixed, commitOf(K_125, 'displayScale', '150'))
+    await commitOn(fixed, commitOf(K_125, 'displayScale', SCALE_150))
     const unfixed = await settingsStage(withWidth(300, false))
-    await commitOn(unfixed, commitOf(K_125, 'displayScale', '150'))
-    expect(fixed.loop.document().documentSettings.taskGroupPanelWidthPx).toBe(300)
+    await commitOn(unfixed, commitOf(K_125, 'displayScale', SCALE_150))
+    expect(settingsOf(fixed).taskGroupPanelWidthPx).toBe(300)
     expect(drawnWidthOf(fixed)).toBe(drawnWidthOf(unfixed))
   })
 })
 
-// see T-369
+// Spec: T-369
 const nameCellIdOf = (cell: string): string | null => /(?:K|IC)-\d+/.exec(cell)?.[0] ?? null
 const ruleRowOf = (cell: string): string => /(?:WF|FX)-\d+/.exec(cell)?.[0] ?? ''
 const FACE_ROWS = specTable('T-369').rows.filter((row) => row.id !== 'FO-1')
 
-// see FO-17, FR-159
-// WHY: the Shift Whole Schedule row is named by its dictionary section and keyed by its own T-369 row (CR-757).
+// Spec: FO-17, FR-159
+// Why: the Shift Whole Schedule row is named by its dictionary section and keyed by its own T-369 row (CR-757).
 const WHOLE_SCHEDULE_SHIFT_SECTION = 'wholeScheduleShiftField'
 const isWholeScheduleShiftRow = (row: (typeof FACE_ROWS)[number]): boolean => (row.by['名の語'] ?? '').includes(WHOLE_SCHEDULE_SHIFT_SECTION)
 
@@ -286,8 +306,7 @@ const faceNameOf = (row: (typeof FACE_ROWS)[number], language: DisplayLanguage):
   return partWordOf(words, 'currentName', language)
 }
 
-// see FO-15, K-145
-// WHY: CR-755 -- the display time zones are four rows, each the setting's row and name with its number 1 to 4.
+// Spec: FO-15, K-145
 const NUMBERED_ROWS: Readonly<Record<string, number>> = { 'K-145': 4 }
 const numberedOf = (row: string, name: string): readonly { readonly row: string; readonly name: string }[] => {
   const count = NUMBERED_ROWS[row]
@@ -295,10 +314,16 @@ const numberedOf = (row: string, name: string): readonly { readonly row: string;
   return Array.from({ length: count }, (_, at) => ({ row: `${row}:${at + 1}`, name: `${name} ${at + 1}` }))
 }
 
+// Spec: FO-18, IMPS-2009, T-224
+const DOCUMENT_INFO_ROW = 'FO-18'
+const documentInfoRowsOf = (language: DisplayLanguage): readonly { readonly row: string; readonly name: string }[] =>
+  WORDS.documentInfoItems.map((one) => ({ row: one.specTableRowId, name: one.text[language] }))
+
 describe('FR-072 T-369 -- the order and the names of the settings face', () => {
+  // Spec: IMPS-101, IMPS-104
   it.each(['ja', 'en'] as const)(`${FR_072_ORDER} -- %s`, async (language) => {
     const fields = (await settingsStage(DOCUMENT, language)).lastView().propertiesPanel?.fields ?? []
-    const rows = FACE_ROWS.flatMap((row) => numberedOf(faceRowOf(row), faceNameOf(row, language)))
+    const rows = FACE_ROWS.flatMap((row) => (row.id === DOCUMENT_INFO_ROW ? documentInfoRowsOf(language) : numberedOf(faceRowOf(row), faceNameOf(row, language))))
     const placed = fields.slice(0, rows.length)
     expect(placed.map((one) => one.row)).toEqual(rows.map((one) => one.row))
     expect(placed.map((one) => one.name)).toEqual(rows.map((one) => one.name))
@@ -313,13 +338,15 @@ describe('FR-072 T-369 -- the order and the names of the settings face', () => {
     expect(/の欄の(下|上)に置|先頭の欄とすること/.test(REQUIREMENTS)).toBe(false)
   })
 
+  // Spec: IMPS-574
   it(`${FR_131_FIELD} -- a whole number of working days settles as one ${CM_87}`, async () => {
     const field = fieldOf((await settingsStage(DOCUMENT)).lastView(), K_140)
     expect(field.controls.map((one) => one.kind)).toEqual(['number'])
-    const commit = commitOf(K_140, 'parentTaskProgressToleranceDays', '3', 'project')
+    const commit = commitOf(K_140, 'parentTaskProgressToleranceWorkingDays', '3')
     const commands = commandFromFieldCommit(commit, contextOf(DOCUMENT))
     expect(kindsOf(commands)).toEqual([CM_87])
-    expect(Object.values(commands[0] as unknown as Record<string, unknown>)).toContain(3)
+    const set = (commands[0] as unknown as { readonly set?: { readonly delayDiagnosisSettings?: Record<string, unknown> } }).set
+    expect(Object.values(set?.delayDiagnosisSettings ?? {})).toContain(3)
   })
 
   it(`${FR_131_FIELD} -- T-369 FO-12: not on the panel of a chosen task`, () => {
@@ -330,7 +357,7 @@ describe('FR-072 T-369 -- the order and the names of the settings face', () => {
   })
 })
 
-// see U-25
+// Spec: U-25
 const U_25 = bare(specTable('T-103').rows.find((one) => one.id === 'U-25')?.by['確定名（英）'] ?? '')
 
 const HEADER_HEIGHT = { 'App Header': 37 }
@@ -349,11 +376,12 @@ function hueButtonsOf(view: ScreenView, hue: number): FakeElement[] {
 }
 
 describe('FR-041 -- the chosen theme hue swatch is ringed', () => {
+  // Spec: IMPS-163
   it(`${FR_041_RING} -- the swatch equal to themeHue alone carries the S-530 outline at S-531`, async () => {
     const stage = await settingsStage(DOCUMENT)
-    const hue = stage.loop.document().schedule.project.themeHue
+    const hue = settingsOf(stage).themeHue ?? 'blue'
     const choiceValues = fieldOf(stage.lastView(), K_60).controls[0]?.choiceValues ?? []
-    const buttons = hueButtonsOf(stage.lastView(), hue)
+    const buttons = hueButtonsOf(stage.lastView(), themeHueDegreesOf({ themeHue: hue }))
     expect(buttons).toHaveLength(choiceValues.length)
     const ringed = buttons.map((one) => (styleMap(one).get('outline') ?? '') !== '')
     expect(ringed).toEqual(choiceValues.map((value) => value === String(hue)))

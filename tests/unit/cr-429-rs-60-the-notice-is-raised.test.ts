@@ -49,15 +49,15 @@ function mannerOfRs60(): string {
 }
 
 interface ReasonEntry {
-  readonly rowId: string
+  readonly specTableRowId: string
   readonly text: { readonly ja: string; readonly en: string }
 }
 
-function reasonWordsOf(rowId: string): ReasonEntry {
+function reasonWordsOf(specTableRowId: string): ReasonEntry {
   const path = join(process.cwd(), 'src', 'adapter', 'screen-renderer', 'display-words.json')
   const raw = JSON.parse(readFileSync(path, 'utf8')) as { reasons: ReasonEntry[] }
-  const found = raw.reasons.find((each) => each.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no row ${rowId}`)
+  const found = raw.reasons.find((each) => each.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no row ${specTableRowId}`)
   return found
 }
 
@@ -105,10 +105,10 @@ function keyOf(id: string): KeyInput {
     kind: 'key',
     key: last,
     modifiers: {
-      ctrl: named('Ctrl'),
-      shift: named('Shift'),
-      alt: named('Alt'),
-      meta: named('Cmd'),
+      isCtrlPressed: named('Ctrl'),
+      isShiftPressed: named('Shift'),
+      isAltPressed: named('Alt'),
+      isMetaPressed: named('Cmd'),
     } satisfies InputModifiers,
   }
 }
@@ -125,7 +125,7 @@ const SCREEN: FrameEnvironment = {
 }
 
 interface Host {
-  readonly surface: { showSvg(svg: string): void; showMarqueeOverlaySvg(svg: string): void }
+  readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }
   runAnimationFrames(): void
 }
 
@@ -139,7 +139,7 @@ function host(): Host {
       return waiting.length
     }
   return {
-    surface: { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    surface: { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     runAnimationFrames: () => {
       for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
         for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -219,7 +219,7 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 function pointer(phase: PointerPhase, x: number, y: number): PointerInput {
   return { kind: 'pointer', phase, button: 'left', x, y, modifiers: NO_MODIFIERS, clickCount: 1 }
@@ -307,11 +307,12 @@ function rs60LineIn(view: unknown): { readonly count: number | null; readonly te
   return report?.reportLines?.find((one) => one.reason === RS_60)
 }
 
+// Spec: RS-60, T-233, MR-3, NT-5, T-265
 describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI import repeats a leaf', () => {
   it('MR-3: table T-265 still takes the first of a repeated leaf and tells RS-60', () => {
     const cells = rowOf(T_265, 'MR-3').cells.join(' | ')
     expect(cells).toContain(
-      '値だけを持つ子（葉）が同じ親の下に同じ名前で 2 つ以上あるときは、最初のものを採り、表 T-233 の `RS-60` で告げること（MUST）。',
+      'もし値だけを持つ子（葉）が同じ親の下に同じ名前で 2 つ以上ある場合、`GRS` は、最初の葉を採ること。もし同じ親の下に同じ名前の葉が 2 つ以上ある場合、`GRS` は、表 T-233 の `RS-60` で告げること',
     )
   })
 
@@ -323,7 +324,7 @@ describe('RS-60 (T-233, MR-3, NT-5): the app raises the notice when an MSPDI imp
   it('RS-60: an MSPDI Task with one repeated Name leaf raises the notice with count 1', async () => {
     const { loop, screen } = await replacedWithMspdi(ONE_REPEAT_TEXT)
 
-    const task = loop.document().schedule.tasks.find((each) => each.uid === 2)
+    const task = (loop.document().scheduleData.tasks ?? []).find((each) => each.uid === 2)
     expect(task?.name).toBe('Piers')
 
     expect(rs60NoticeIn(screen.last().notices), 'CR-712: RS-60 is an Import Report line').toBeUndefined()

@@ -9,9 +9,10 @@ import { specTable } from './spec-table'
 import { paletteStage, surfaceOfEntrance, type PaletteStage } from './wp-p1-palette-stage'
 
 const FR_029_FAINT =
-  'その入口を押しても、いま文書にも画面にも何も変えられないときは、その入口を薄く描くこと（MUST）'
-const FR_029_ONLY_WHEN_PRESSED = '押されたときに限り、行えない理由を通知の仕組みへ運ぶこと（MUST）'
-const FR_029_FALLBACK = 'どの入口にも当たる行が無いときの落ち先が `RS-27` である'
+  '`GRS` は、押してもいま文書にも画面にも何も変えられない入口を薄く描くこと。'
+const FR_029_ONLY_WHEN_PRESSED = '利用者が薄く描いた入口を押したときに限り、`GRS` は行えない理由を通知の仕組みへ運ぶこと（例外は `IMPS-1114`）。'
+// Spec: IMPS-1113
+const FR_029_FALLBACK = 'もし押された入口の場面に当たる行が 表 T-233 に無い場合、`GRS` は落ち先の `RS-27`（出さない）を運ぶこと。'
 
 const ROSTER_ENTRANCE = 'IC-62'
 const SELECT_ALL = 'IC-63'
@@ -31,7 +32,7 @@ const adaAndBob = () =>
     assignments: [seatOf(21, 1, ADA)],
   })
 
-// WHY: CR-722 RO-1 -- the Resource List is a window (ScreenView.resourceList); IC-63 .. IC-66 stand in its row of choice entries (RO-3).
+// Why: CR-722 RO-1 -- the Resource List is a window (ScreenView.resourceList); IC-63 .. IC-66 stand in its row of choice entries (RO-3).
 const rosterOf = (view: ScreenView): ResourceListView => {
   const window = view.resourceList ?? null
   if (window === null) throw new Error('the Resource List is not standing')
@@ -90,6 +91,7 @@ describe('DFC-567 -- FR-029 a roster whose choice already is what the entrance w
     expect(entranceOf(built, CLEAR_ALL)?.isEnabled).toBe(false)
   })
 
+  // Spec: IMPS-270
   it('control: a pressable IC-63 chooses everybody and tells nothing', async () => {
     const built = await rosterWith(adaAndBob())
     await built.press(ROSTER, SELECT_ALL)
@@ -106,6 +108,7 @@ describe('DFC-567 -- FR-029 a roster whose choice already is what the entrance w
     expect([...chosenUids(built)].sort()).toEqual([ADA, BOB])
   })
 
+  // Spec: IMPS-273
   it('only the unreferenced person chosen: IC-65 is faint and a press carries RS-27 unseen', async () => {
     const built = await rosterWith(adaAndBob())
     await built.press(ROSTER, SELECT_UNREFERENCED)
@@ -116,6 +119,7 @@ describe('DFC-567 -- FR-029 a roster whose choice already is what the entrance w
     expect(chosenUids(built)).toEqual([BOB])
   })
 
+  // Spec: IMPS-271
   it('control: with a choice standing IC-64 is pressable, clears it and tells nothing', async () => {
     const built = await rosterWith(adaAndBob())
     await built.press(ROSTER, SELECT_ALL)

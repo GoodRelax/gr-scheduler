@@ -1,7 +1,7 @@
 // CR-722 on the shipped build: the Resource List window, each eye IC-143, the product drawn, the red (TV-12), the bar (TV-11), closing (TV-8), the jump (SJ-0) and AM-26 / AM-27.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { validateDocument } from '../fixtures/grs-document'
@@ -9,18 +9,19 @@ import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './l
 import { keyOf, openDocument, openStage, pressEntrance, saveDocument, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const TV_12_RED =
-  'スケジュールフィルタを掛けている表の `IC-143` と、その表を開く起動アイコン（検索パネルは `IC-117`、遅延診断レポートは `IC-107`、担当リストはコマンドパレットの `IC-62`）を、`FR-029` の 表 T-237 の `EN-8` で描くこと（MUST）'
-const TV_12_NOT_RED = '⛔ スケジュールフィルタを掛けていない表の入口を赤くしてはならない（MUST NOT）'
-const FR_099_NOT_SAVED = '⛔ ウィンドウの状態（出ているか・位置・大きさ・語・列の幅・選択）を文書に保存してはならない（MUST NOT）'
-const FR_099_SAVED = '⚠️ 保存する側の値は `FR-151` が持つ —— 担当リストの表は 表 T-203 の `S-568` 〜 `S-572`。'
-const EN_8_ROW = 'その入口の表のスケジュールフィルタを掛けている（`FR-151` の 表 T-353 の `TV-12` —— その表の `IC-143` と起動アイコン）'
-const EN_TOP_WINS = '⛔ **1 つの入口に 2 行が同時に当たるときは、上の行が勝つこと（MUST）**'
-const SJ_0_ONLY_THAT_ROW = 'スケジュールフィルタを掛けていてそのタスクを「表示」としない検索の表とレポートの表で、そのタスクの行だけを「表示」にし（チェックを入れ）、担当リストの表がそのタスクを「表示」としないときは担当リストの表のスケジュールフィルタを解除してから、`SJ-2` 以降を行う。'
-const SJ_0_KEEPS_HIDE = '担当の行の表示の列の値は変えない —— その担当のほかのタスクまで戻さない（利用者が定めた）。'
-const TV_8_CLOSE = 'その表のウィンドウを閉じる（検索パネルは 表 T-330 の `SV-14`、遅延診断レポートの窓は 表 T-346 の `RW-1`、担当リストのウィンドウは 表 T-370 の `RO-1`）。'
+  '`GRS` は、日程抽出している表の `IC-143` と、表を開く起動アイコン（検索ウィンドウは `IC-117`、遅延診断レポートは `IC-107`、担当リストはコマンドパレットの `IC-62`）を、`FR-029` の 表 T-237 の `EN-8` で描くこと。'
+const TV_12_NOT_RED = '`GRS` は、日程抽出していない表の入口を赤くしないこと。'
+const FR_099_NOT_SAVED = '`GRS` は、担当リストのウィンドウの状態（出ているか・位置・大きさ・語・列の幅・選択）を文書に保存しないこと'
+const FR_099_SAVED = '`IMPS-282` —— 保存する側の値は `FR-151` が持つ。担当リストの表の値は 表 T-203 の `S-637` である。'
+const EN_8_ROW = 'その入口の表で日程抽出している（`FR-151` の 表 T-353 の `TV-12` —— その表の `IC-143` と起動アイコン）'
+// Spec: IMPS-1119
+const EN_TOP_WINS = '1 つの入口に 表 T-237 の行が 2 つ同時に当たるとき、`GRS` は 表 T-237 で上に並ぶ行を勝たせること。'
+const SJ_0_ONLY_THAT_ROW = '`GRS` は、日程抽出していて飛ぶ先のタスクを「表示」としない検索の表とレポートの表で、飛ぶ先のタスクの行だけを「表示」にすること（チェックを入れる）。担当リストの表が飛ぶ先のタスクを「表示」としない間、描いていないタスクへ飛ぶとき、`GRS` は、担当リストの表の日程抽出を解除すること。`GRS` は、`SJ-0` の「表示」と解除を、`SJ-2` 以降より先に行うこと。'
+const SJ_0_KEEPS_HIDE = '描いていないタスクへ飛ぶとき、`GRS` は、担当の行の表示の列の値を変えないこと。'
+const TV_8_CLOSE = '表の `IC-143` をもう一度押したとき・表のウィンドウを閉じたとき（検索ウィンドウは 表 T-330 の `SV-14`、遅延診断レポートの窓は 表 T-346 の `RW-1`、担当リストのウィンドウは 表 T-370 の `RO-1`）、`GRS` は、表の日程抽出を解除すること。'
 
 const CLAUSES = [TV_12_RED, TV_12_NOT_RED, FR_099_NOT_SAVED, FR_099_SAVED, EN_TOP_WINS, SJ_0_ONLY_THAT_ROW, SJ_0_KEEPS_HIDE, TV_8_CLOSE]
 
@@ -52,7 +53,7 @@ const CLOSE = ICON('IC-52')
 const SELECT_ALL = ICON('IC-63')
 const OPEN_SEARCH = keyOf('SK-24')
 
-// see S-543, S-544
+// Spec: S-543, S-544
 const colorOf = (id: string, theme: '明るいテーマ' | '暗いテーマ'): string => {
   const hex = /#([0-9a-f]{6})/i.exec(rowOf(specTable('T-236'), id).by[theme] ?? '')?.[1] ?? ''
   const at = (from: number): number => parseInt(hex.slice(from, from + 2), 16)
@@ -63,23 +64,24 @@ const RED_DARK = colorOf('S-543', '暗いテーマ')
 const GLYPH_DARK = colorOf('S-544', '暗いテーマ')
 
 type Words = Record<'ja' | 'en', string>
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as Record<
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as Record<
   string,
-  readonly { readonly part?: string; readonly rowId?: string; readonly name?: string; readonly text?: Words; readonly heading?: Words }[]
+  readonly { readonly part?: string; readonly specTableRowId?: string; readonly name?: string; readonly text?: Words; readonly heading?: Words }[]
 >
 const wordOf = (group: string, key: string): Words => {
-  const found = (WORDS[group] ?? []).find((one) => one.part === key || one.rowId === key || one.name === key)
+  const found = (WORDS[group] ?? []).find((one) => one.part === key || one.specTableRowId === key || one.name === key)
   const words = found?.text ?? found?.heading
   if (words === undefined) throw new Error(`the dictionary has no ${group}/${key}`)
   return words
 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { $schema: string; schemaVersion: string; schedule: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { $schema: string; grsJsonVersion: string; scheduleData: Record<string, any>; documentSettings: Record<string, unknown>; documentStamp: unknown }
 
-const day = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T00:00:00`
-const CLEAR_OF_THE_PALETTE = '2025-12-20T00:00:00'
+// Why: beta reads T00:00:00 as the end of the day before (JDG-3342), so a day runs from its 08:00 to its 17:00.
+const day = (dayOfMonth: number, time = '08:00:00'): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T${time}`
+const CLEAR_OF_THE_PALETTE = '2025-12-20'
 const TASK_GROUP = '5c000000-0000-4000-8000-000000007220'
 const ALPHA = 1
 const BRAVO = 2
@@ -90,36 +92,25 @@ const ALL = [ALPHA, BRAVO, CHARLIE, DELTA, ECHO]
 const NAMES: Readonly<Record<number, string>> = { [ALPHA]: 'Alpha', [BRAVO]: 'Bravo', [CHARLIE]: 'Charlie', [DELTA]: 'Delta', [ECHO]: 'Echo' }
 const SATO = 'Sato Hanako'
 const TANAKA = 'Tanaka Jiro'
+const THEME = { type: 'theme' }
 
 const taskRow = (uid: number, from: number, to: number): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
   name: NAMES[uid],
   start: day(from),
-  finish: day(to),
+  finish: day(to, '17:00:00'),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
+  siblingIndex: uid - 1,
+  grs: {
+    style: { taskShape: 'rectangle', fill: { color: THEME, opacityPercent: 100 }, stroke: { color: THEME, opacityPercent: 100, widthPx: 1 } },
+    taskGroupId: TASK_GROUP,
+  },
 })
 
-// WHY: Sato carries Alpha and Charlie, Tanaka Bravo and Delta, and Echo has nobody (the (Unassigned) row holds one task).
+// Why: Sato carries Alpha and Charlie, Tanaka Bravo and Delta, and Echo has nobody (the (Unassigned) row holds one task).
 /** @purity pure */
 function fixture(): string {
-  const group = TEMPLATE.schedule['taskGroups'][0] as Record<string, unknown>
-  const resource = TEMPLATE.schedule['resources'][0] as Record<string, unknown>
   const tasks = [taskRow(ALPHA, 5, 9), taskRow(BRAVO, 6, 8), taskRow(CHARLIE, 12, 14), taskRow(DELTA, 13, 16), taskRow(ECHO, 15, 17)]
   const pairs = [
     [ALPHA, 2001],
@@ -129,27 +120,27 @@ function fixture(): string {
   ]
   const built = {
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE.schemaVersion,
-    schedule: {
-      ...TEMPLATE.schedule,
-      project: { ...TEMPLATE.schedule['project'], statusDate: '2026-01-20T17:00:00', uidHighWaterMark: 3000 },
+    grsJsonVersion: TEMPLATE.grsJsonVersion,
+    documentStamp: TEMPLATE.documentStamp,
+    documentSettings: {
+      ...TEMPLATE.documentSettings,
+      dayWidthPx: 22.5,
+      scrollPosition: { type: 'fixed', leftEdgeDay: CLEAR_OF_THE_PALETTE, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: TASK_GROUP, topEdgeTaskGroupOffsetPercent: 0 },
+    },
+    scheduleData: {
+      scheduleDataTimeZone: TEMPLATE.scheduleData['scheduleDataTimeZone'],
+      sourceFormat: 'grs',
+      highestIssuedUid: 3000,
+      project: { ...TEMPLATE.scheduleData['project'], statusDate: '2026-01-20T17:00:00' },
+      calendars: TEMPLATE.scheduleData['calendars'],
       tasks,
       resources: [
-        { ...resource, uid: 2001, name: SATO },
-        { ...resource, uid: 2002, name: TANAKA },
+        { uid: 2001, name: SATO, type: 1, isCostResource: false },
+        { uid: 2002, name: TANAKA, type: 1, isCostResource: false },
       ],
-      assignments: pairs.map(([taskUid, resourceUid], at) => ({ uid: 2101 + at, taskUid, resourceUid, carry: {}, carryElements: [] })),
-      taskGroups: [{ ...group, id: TASK_GROUP, parentId: null, name: 'Row', order: 0, treeState: 'expanded', minHeightPx: null }],
-      taskGroupMembers: tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: TASK_GROUP })),
-      taskVisuals: tasks.map((one) => ({ taskUid: one['uid'], shapeKind: null, milestoneGlyph: null, fillColor: null, strokeColor: null, strokeWidthPx: null })),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
+      assignments: pairs.map(([taskUid, resourceUid], at) => ({ uid: 2101 + at, taskUid, resourceUid })),
+      taskGroups: [{ id: TASK_GROUP, name: 'Row', siblingIndex: 0, style: { color: THEME } }],
     },
-    documentSettings: { ...TEMPLATE.documentSettings, zoomX: 6, scrollDate: CLEAR_OF_THE_PALETTE, scrollDateFraction: 0, scrollTaskGroupId: TASK_GROUP, scrollTaskGroupFraction: 0 },
-    documentStamp: TEMPLATE.documentStamp,
-    changeLog: [],
   }
   const checked = validateDocument(built)
   expect(checked.errors, 'the fixture is a document the schema accepts').toEqual([])
@@ -161,17 +152,19 @@ interface Shown {
   readonly filteringTables: readonly string[]
 }
 
-// see AM-26
-/** @purity semi-pure-b */
+// Spec: AM-26
+/** @purity semi-pure-mutable */
 async function readShown(page: Page): Promise<Shown> {
   const shown = await page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { readShownTasks(): Shown } }).grSchedulerAgentApi
-    return api.readShownTasks()
+    const api = (window as unknown as { grSchedulerAgentApi: { readDrawnTasks(): { drawnTaskUids?: readonly number[]; filteringTableWindows: readonly string[] } } }).grSchedulerAgentApi
+    // Why: beta AV-8 omits drawnTaskUids while no table narrows and names the table windows (T-353).
+    const drawn = api.readDrawnTasks()
+    return { drawnTaskUids: drawn.drawnTaskUids ?? null, filteringTables: drawn.filteringTableWindows }
   })
   return { drawnTaskUids: shown.drawnTaskUids === null ? null : [...shown.drawnTaskUids].sort((a, b) => a - b), filteringTables: [...shown.filteringTables] }
 }
 
-// see AM-27
+// Spec: AM-27
 /** @purity non-pure */
 async function showOnly(page: Page, taskUids: readonly number[] | null): Promise<void> {
   await page.evaluate((asked: readonly number[] | null) => {
@@ -181,7 +174,7 @@ async function showOnly(page: Page, taskUids: readonly number[] | null): Promise
   await settle(page)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function drawnTaskUids(page: Page): Promise<number[]> {
   const keys = await page.evaluate(() => Array.from(document.querySelectorAll('[data-figure^="task-"]')).map((one) => one.getAttribute('data-figure') ?? ''))
   return [...new Set(keys.map((key) => Number(/^task-(\d+)-/.exec(key)?.[1] ?? NaN)).filter((uid) => Number.isInteger(uid)))].sort((a, b) => a - b)
@@ -200,13 +193,13 @@ async function press(page: Page, selector: string): Promise<void> {
   await settle(page)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function textOf(page: Page, selector: string): Promise<string | null> {
   return page.evaluate((wanted: string) => document.querySelector(wanted)?.textContent ?? null, selector)
 }
 
-// WHY: the spec says the box is filled and the glyph drawn, not which element carries which; every color in the entrance is read.
-/** @purity semi-pure-b */
+// Why: the spec says the box is filled and the glyph drawn, not which element carries which; every color in the entrance is read.
+/** @purity semi-pure-mutable */
 async function paintsOf(page: Page, selector: string): Promise<{ readonly fills: readonly string[]; readonly inks: readonly string[] }> {
   return page.evaluate((wanted: string) => {
     const top = document.querySelector(wanted)
@@ -220,7 +213,7 @@ async function paintsOf(page: Page, selector: string): Promise<{ readonly fills:
 
 const isRed = async (page: Page, selector: string, red: string = RED_LIGHT): Promise<boolean> => (await paintsOf(page, selector)).fills.includes(red)
 
-// WHY: every row starts unchecked (TV-2, CR-798); the word narrows the list (SV-4), the heading box then checks every listed row (SQ-10).
+// Why: every row starts unchecked (TV-2, CR-798); the word narrows the list (SV-4), the heading box then checks every listed row (SQ-10).
 /** @purity non-pure */
 async function checkListedIn(page: Page, window: string, word: string): Promise<void> {
   await press(page, `${window} input`)
@@ -234,7 +227,7 @@ async function checkListedIn(page: Page, window: string, word: string): Promise<
   await settle(page)
 }
 
-// WHY: once any row is checked the heading box clears every row (SQ-10, CR-801), so a second word is checked row by row.
+// Why: once any row is checked the heading box clears every row (SQ-10, CR-801), so a second word is checked row by row.
 /** @purity non-pure */
 async function checkRowIn(page: Page, window: string, word: string): Promise<void> {
   await press(page, `${window} input`)
@@ -260,13 +253,16 @@ async function openResourceList(page: Page): Promise<void> {
   await expect(page.locator(RESOURCE_LIST)).toBeVisible()
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function columnTexts(page: Page, window: string, column: string): Promise<string[]> {
   return page.evaluate(
     (asked: { window: string; column: string }) => {
       const headings = Array.from(document.querySelectorAll(`${asked.window} thead th`)).map((one) => one.getAttribute('data-column'))
       const at = headings.indexOf(asked.column)
-      return Array.from(document.querySelectorAll(`${asked.window} tbody tr`)).map((row) => (row.children[at]?.textContent ?? '').trim())
+      const lines = Array.from(document.querySelectorAll(`${asked.window} tbody tr`))
+      const rows = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))].map((rowAt) =>
+        lines.filter((one) => one.getAttribute('data-row-at') === rowAt).flatMap((one) => Array.from(one.children)))
+      return rows.map((row) => (row[at]?.textContent ?? '').trim())
     },
     { window, column },
   )
@@ -307,6 +303,7 @@ const sentencesOf = (names: readonly string[], total: number, shown: number): re
 test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () => {
   test.setTimeout(180_000)
 
+  // Spec: IMPS-268
   test('FR-099 (MUST): IC-62 opens the Resource List as a table window with the T-371 columns and the (Unassigned) row last', async () => {
     const stage = await opened()
     try {
@@ -324,7 +321,11 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       expect((await columnTexts(page, RESOURCE_LIST, 'RQ-5'))[2], 'RQ-5 of (Unassigned) is Echo').toContain(NAMES[ECHO])
       await press(page, `${RESOURCE_LIST} [data-icon="${SELECT_ALL}"]`)
       const marks = await page.evaluate(
-        (window: string) => Array.from(document.querySelectorAll(`${window} tbody tr`)).map((row) => row.querySelectorAll('[data-icon="IC-67"], [data-icon="IC-68"]').length),
+        (window: string) => {
+          const lines = Array.from(document.querySelectorAll(`${window} tbody tr`))
+          const rowsAt = [...new Set(lines.map((one) => one.getAttribute('data-row-at')))]
+          return rowsAt.map((rowAt) => lines.filter((one) => one.getAttribute('data-row-at') === rowAt).reduce((sum, one) => sum + one.querySelectorAll('[data-icon="IC-67"], [data-icon="IC-68"]').length, 0))
+        },
         RESOURCE_LIST,
       )
       expect(marks, 'RO-5: the (Unassigned) row has an empty RQ-3 and IC-63 does not choose it').toEqual([1, 1, 0])
@@ -341,12 +342,12 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       await openResourceList(page)
       await checkListedIn(page, RESOURCE_LIST, TANAKA)
       await press(page, `${RESOURCE_LIST} [data-icon="${EYE}"]`)
-      expect((await readShown(page)).filteringTables, 'premise: the eye is on').toEqual(['resourceList'])
+      expect((await readShown(page)).filteringTables, 'premise: the eye is on').toEqual(['resourceListWindow'])
       const during = JSON.parse(await saveDocument(page)) as Record<string, unknown>
-      expect(during['schedule']).toEqual(before['schedule'])
+      expect(during['scheduleData']).toEqual(before['scheduleData'])
       const settingsOf = (saved: Record<string, unknown>): Record<string, unknown> => saved['documentSettings'] as Record<string, unknown>
-      expect(settingsOf(during)['tableViews']).toMatchObject({ resourceList: { isScheduleFilterApplied: true, shownResourceUids: [2002] } })
-      expect({ ...settingsOf(during), tableViews: null }, 'S-546: nothing else of the window is saved').toEqual({ ...settingsOf(before), tableViews: null })
+      expect(settingsOf(during)['tableWindows']).toMatchObject({ resourceListWindow: { isScheduleFilteredByChecks: true, checkedResourceUids: [2002] } })
+      expect({ ...settingsOf(during), tableWindows: null }, 'S-546: nothing else of the window is saved').toEqual({ ...settingsOf(before), tableWindows: null })
       expect(JSON.stringify(during)).not.toMatch(/Resource List|hiddenKeys|"visibility"/i)
     } finally {
       await stage.close()
@@ -361,7 +362,7 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       expect(await isRed(page, `[data-icon="${OPEN_SEARCH_ICON}"]`), 'not red before the eye').toBe(false)
       await checkListedIn(page, PANEL, SATO)
       await press(page, `${PANEL} [data-icon="${EYE}"]`)
-      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, CHARLIE], filteringTables: ['searchPanel'] })
+      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, CHARLIE], filteringTables: ['searchWindow'] })
       expect(await drawnTaskUids(page)).toEqual([ALPHA, CHARLIE])
       expect(await isRed(page, `${PANEL} [data-icon="${EYE}"]`), 'EN-8 on the eye').toBe(true)
       expect(await isRed(page, `[data-icon="${OPEN_SEARCH_ICON}"]`), 'EN-8 above EN-5 on IC-117').toBe(true)
@@ -380,7 +381,7 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       await openResourceList(page)
       await checkListedIn(page, RESOURCE_LIST, SATO)
       await press(page, `${RESOURCE_LIST} [data-icon="${EYE}"]`)
-      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, CHARLIE], filteringTables: ['resourceList'] })
+      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, CHARLIE], filteringTables: ['resourceListWindow'] })
       expect(await isRed(page, `[data-icon="${OPEN_RESOURCE_LIST}"]`, RED_DARK), 'EN-8 on IC-62').toBe(true)
       expect((await paintsOf(page, `${RESOURCE_LIST} [data-icon="${EYE}"]`)).inks, 'S-544: the glyph is drawn in white').toContain(GLYPH_DARK)
       expect(await isRed(page, `[data-icon="${OPEN_SEARCH_ICON}"]`, RED_DARK), TV_12_NOT_RED).toBe(false)
@@ -400,13 +401,13 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       await checkRowIn(page, PANEL, NAMES[ECHO] ?? '')
       await press(page, `${PANEL} [data-icon="${EYE}"]`)
       const one = (await textOf(page, BAND)) ?? ''
-      expect(sentencesOf(['Search Panel'], ALL.length, 2).some((sentence) => one.includes(sentence)), `the bar reads ${one}`).toBe(true)
+      expect(sentencesOf(['Search Window'], ALL.length, 2).some((sentence) => one.includes(sentence)), `the bar reads ${one}`).toBe(true)
       await openResourceList(page)
       await checkListedIn(page, RESOURCE_LIST, TANAKA)
       await press(page, `${RESOURCE_LIST} [data-icon="${EYE}"]`)
-      expect(await readShown(page)).toEqual({ drawnTaskUids: [DELTA], filteringTables: ['searchPanel', 'resourceList'] })
+      expect(await readShown(page)).toEqual({ drawnTaskUids: [DELTA], filteringTables: ['searchWindow', 'resourceListWindow'] })
       const two = (await textOf(page, BAND)) ?? ''
-      expect(sentencesOf(['Search Panel', 'Resource List'], ALL.length, 1).some((sentence) => two.includes(sentence)), `the bar reads ${two}`).toBe(true)
+      expect(sentencesOf(['Search Window', 'Resource List'], ALL.length, 1).some((sentence) => two.includes(sentence)), `the bar reads ${two}`).toBe(true)
       const off = wordOf('searchPanel', 'scheduleFilterOff')
       await page.locator(BAND).getByText(new RegExp(`^(${off.ja}|${off.en})$`)).click()
       await settle(page)
@@ -431,7 +432,7 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       await press(page, `${RESOURCE_LIST} [data-icon="${EYE}"]`)
       expect((await readShown(page)).drawnTaskUids).toEqual([ALPHA, CHARLIE])
       await press(page, `${RESOURCE_LIST} [data-icon="${MINIMIZE}"]`)
-      expect((await readShown(page)).filteringTables, 'SV-12: minimizing keeps the eye').toEqual(['resourceList'])
+      expect((await readShown(page)).filteringTables, 'SV-12: minimizing keeps the eye').toEqual(['resourceListWindow'])
       expect(await textOf(page, BAND)).not.toBeNull()
       await openResourceList(page)
       await press(page, `${RESOURCE_LIST} [data-icon="${CLOSE}"]`)
@@ -456,7 +457,7 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       await press(page, `${PANEL} [data-icon="${EYE}"]`)
       expect((await readShown(page)).drawnTaskUids).toEqual([ALPHA, CHARLIE, ECHO])
       await press(page, `${PANEL} [data-search-task="${String(BRAVO)}"]`)
-      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, BRAVO, CHARLIE, ECHO], filteringTables: ['searchPanel'] })
+      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, BRAVO, CHARLIE, ECHO], filteringTables: ['searchWindow'] })
       expect(await drawnTaskUids(page)).toContain(BRAVO)
       expect(await drawnTaskUids(page), 'Delta stays unchecked').not.toContain(DELTA)
     } finally {
@@ -476,7 +477,7 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       await press(page, `${PANEL} [data-search-task="${String(BRAVO)}"]`)
       expect(await readShown(page), 'the Resource List eye is off, so nothing narrows').toEqual({ drawnTaskUids: null, filteringTables: [] })
       expect(await drawnTaskUids(page)).toContain(BRAVO)
-      // WHY: RO-6 puts the Resource List where SV-9 puts the search panel, and the later one stands in front; close the panel to reach the eye.
+      // Why: RO-6 puts the Resource List where SV-9 puts the search panel, and the later one stands in front; close the panel to reach the eye.
       await press(page, `${PANEL} [data-icon="${ICON('IC-52')}"]`)
       await press(page, `${RESOURCE_LIST} [data-icon="${EYE}"]`)
       expect((await readShown(page)).drawnTaskUids, 'Tanaka is still unchecked: Bravo and Delta go again').toEqual([ALPHA, CHARLIE])
@@ -485,13 +486,13 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
     }
   })
 
-  test('AM-26 / AM-27: showOnlyTasks puts the search table on with those tasks; readShownTasks reads the product and the tables', async () => {
+  test('AM-26 / AM-27: showOnlyTasks puts the search table on with those tasks; readDrawnTasks reads the product and the tables', async () => {
     const stage = await opened()
     try {
       const { page } = stage
       expect(await readShown(page)).toEqual({ drawnTaskUids: null, filteringTables: [] })
       await showOnly(page, [ALPHA, CHARLIE])
-      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, CHARLIE], filteringTables: ['searchPanel'] })
+      expect(await readShown(page)).toEqual({ drawnTaskUids: [ALPHA, CHARLIE], filteringTables: ['searchWindow'] })
       expect(await drawnTaskUids(page)).toEqual([ALPHA, CHARLIE])
       expect(await textOf(page, BAND)).not.toBeNull()
       expect(await isRed(page, `[data-icon="${OPEN_SEARCH_ICON}"]`), 'TV-12 on IC-117').toBe(true)

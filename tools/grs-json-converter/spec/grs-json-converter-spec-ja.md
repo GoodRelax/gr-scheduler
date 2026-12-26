@@ -1,15 +1,15 @@
 # GRS JSON バージョンコンバーター —— 仕様書
 
-- 版: 0.1（2026-12-04）
+- 版: 0.2（2026-12-20。0.1 は 2026-12-04）
 - 書き手: GRS JSON バージョンコンバーターの見本と仕様の子セッション（計画 C3）
-- 拠り所: オーナーの指示（2026-12-03）と BGQA18 の答え（2026-12-04、`docs/development-records/rulings.md` の `JDG-4330`〜`JDG-4336`）。見本は `studies/85-grs-json-converter-page/sample.html`
+- 拠り所: オーナーの指示（2026-12-03）と BGQA18 の答え（2026-12-04、`docs/development-records/rulings.md` の `JDG-4330`〜`JDG-4336`）。0.2 は `CR-906`（`change-request/CR-906-the-converter-takes-alpha-and-pre-release-beta-files-and-writes-grs-json-1-0-0.md`）と BGQA76 の答え（2026-12-20、`docs/development-records/owner-qa/goodrelax-qa-b76-converter-version-names.md`）。見本は `studies/85-grs-json-converter-page/sample.html`
 - 読む人: 実装の子セッション（計画 C4）と試験の子セッション（計画 C5）。**この 2 つの子セッションは本書だけを読んで作り、試す。** 見本は構成の参考で、本書と食い違うときは本書が勝つ
 
 ⭐ 本書は GRS 本体の仕様書（`docs/spec/`）と分けてある（オーナーの指示「変換スクリプトの仕様書はGRS本体の仕様書と分ける」）。GRS 本体の検査も行 ID の登録簿も本書を読まない。本書の行 ID は本書の中だけで意味を持つ。
 
 ## 0. 目的と範囲
 
-GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを開く。β 版の GRS は α 版の GRS が保存したファイルを開かず、変換へ案内する。コンバーターは、GRS JSON のファイルを新しい版の形に変える道具で、次の 2 つの入口を持つ。
+GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを開く。β の GRS は α と先行 β の GRS が保存したファイルを開かず、変換へ案内する。コンバーターは、GRS JSON のファイルを新しい版の形に変える道具で、次の 2 つの入口を持つ。
 
 | 入口 | 使う人 | 節 |
 |---|---|---|
@@ -37,7 +37,8 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 
 | ファイル | 役目 | 今 |
 |---|---|---|
-| `tools/grs-json-converter/alpha-to-beta.mjs` | 段 `JCS-1` の変換。純粋な関数 `convertAlphaToBeta(alpha, betaSchemaVersionUtc)` | ある |
+| `tools/grs-json-converter/alpha-to-beta.mjs` | 段 `JCS-1` の変換。純粋な関数 `convertAlphaToBeta(alpha, betaSchemaVersionUtc)`。第 2 引数は `JCV-2` の判じる値（先行 β の時刻） | ある |
+| `tools/grs-json-converter/early-beta-to-semver.mjs` | 段 `JCS-2` の変換（`JCR-29`）。純粋な関数 `convertEarlyBetaToSemver(earlyBeta, earlyBetaSchemaVersionUtc, grsJsonVersion)`。第 2 引数は `JCV-2` の判じる値、第 3 引数は書く `grsJsonVersion`（`JCV-3` の判じる値） | ある（`CR-906` で足した） |
 | `tools/grs-json-converter/MAPPING.md` | 段 `JCS-1` のキーごとの対応 | ある |
 | `tools/grs-json-converter/grs-json-versions.json` | 表 1 の機械が読む写し（`JCR-3`） | ある |
 | `tools/grs-json-converter/grs-json-versions.mjs` | 版を判じ（`JCR-4`）、段をつないで変換する（`JCR-6`）。ページとコマンドが共に使う | ある |
@@ -54,8 +55,8 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 |---|---|
 | GRS JSON | GRS が保存し開く、スケジュールの文書の JSON ファイル |
 | 版 | GRS JSON の形の世代。表 1 の 1 行 |
-| 版の名 | 版を指す英小文字の短い名（`alpha`、`beta`）。出力のファイル名（`JCR-8`）とコマンドの `--to`（`JCB-1`）に使う |
-| 判じるキー・値 | 文書の一番上のキーと、その値。版を見分ける（`JCR-4`） |
+| 版の名 | 版を指す短い名。英小文字の名（`alpha`、`beta`）か、semver の版（`1.0.0`）。出力のファイル名（`JCR-8`）とコマンドの `--to`（`JCB-1`）に使う |
+| 判じるキー・値 | 文書の一番上のキーと、その値。版を見分ける（`JCR-4`）。`grsJsonVersion` の行は、同じメジャーの新しい値も判じる（`JCR-28`） |
 | 段 | 隣り合う 2 つの版の間の変換（表 2 の 1 行） |
 | 変換の注 | 段が出す英語の文の並び。意味を変えた値や、新しい版に置き場の無い値を知らせる |
 
@@ -66,16 +67,19 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 | ID | 版の名 | 画面の名（英） | 画面の名（日） | 判じるキー | 判じる値 |
 |---|---|---|---|---|---|
 | `JCV-1` | `alpha` | alpha | α 版 | `schemaVersion` | `2026-10-19T00:35:37Z`（`alpha-to-beta.mjs` の `ALPHA_SCHEMA_VERSION`） |
-| `JCV-2` | `beta` | beta | β 版 | `schemaVersionUtc` | `docs/spec/_source/grs-document.schema.json` の `x-grsChanges` の最後の行の `version`（2026-12-04 現在 `2026-11-29T06:07:34Z`） |
+| `JCV-2` | `beta` | early beta | 先行 β 版 | `schemaVersionUtc` | 刷ったスキーマ `docs/spec/_source/grs-document.schema.json` の `x-grsChanges` の行のうち、`grsJsonVersion` が UTC の時刻の形（`YYYY-MM-DDTHH:MM:SSZ`）である唯一の行の値（2026-12-20 現在 `2026-11-29T06:07:34Z`。`CR-905` の 1.3 節） |
+| `JCV-3` | `1.0.0` | GRS JSON 1.0.0 | GRS JSON 1.0.0 | `grsJsonVersion` | 同じ `x-grsChanges` の行のうち、`grsJsonVersion` が semver（`MAJOR.MINOR.PATCH`）である最初の行の値（`1.0.0`） |
 
 - `JCR-2` 表 1 の行の順が版の新旧である。下の行ほど新しい。最後の行を「最新の版」と呼ぶ。
-- `JCR-3` 表 1 は `grs-json-versions.json` に写し、ページとコマンドはその写しだけを読む。写しは `build_converter_page.py` が書き、`JCV-2` の判じる値はそのとき `grs-document.schema.json` から読む。⛔ 判じる値を手で書き写さない。`x-grsChanges` が空のときは、写しを書かずに理由を出して止まる。
+- `JCR-3` 表 1 は `grs-json-versions.json` に写し、ページとコマンドはその写しだけを読む。写しは `build_converter_page.py` が書く。写しのキーは今のまま（`id`・`name`・`label`・`key`・`value`）とする。`JCV-2` と `JCV-3` の判じる値は、写しを書くときに刷ったスキーマの `x-grsChanges` から読む。⛔ 判じる値を手で書き写さない。<br>もし `x-grsChanges` に、`grsJsonVersion` が UTC の時刻の形である行がちょうど 1 つでない場合、`build_converter_page.py` は、写しを書かずに理由を出して止まること。<br>もし `x-grsChanges` に、`grsJsonVersion` が semver である行が無い場合、`build_converter_page.py` は、写しを書かずに理由を出して止まること。<br>もし `grsJsonVersion` が semver である最初の行と最後の行のメジャーが違う場合、`build_converter_page.py` は、写しを書かずに、「メジャーを上げた版の行と段を表 1・表 2 に足す」旨の理由を出して止まること（`CR-906` の 0 節 ③ の 4）。
 - `JCR-4` 版は次の順で判じる。
   1. 文書が JSON のオブジェクトでなければ「GRS JSON でない」（`JCW-22`）。
   2. 表 1 を新しい行から順に見て、判じるキーの値が判じる値と等しい最初の行が、その文書の版である。
-  3. どの行にも当たらず、文書が `schemaVersionUtc` か `schemaVersion` を持つなら「知らない版」（`JCW-21`。持つキーとその値を語に入れる。両方あれば `schemaVersionUtc`）。
-  4. どちらのキーも持たなければ「GRS JSON でない」（`JCW-22`）。
-- `JCR-5` 版を足すときは、表 1 に行を、表 2 に段を 1 つずつ足す。ページとコマンドのほかの所は変えない。
+  3. どの行にも当たらなければ、`JCR-28` を当てる。
+  4. `JCR-28` にも当たらず、文書が `grsJsonVersion`・`schemaVersionUtc`・`schemaVersion` のどれかを持つなら「知らない版」（`JCW-21`。持つキーとキーの値を語に入れる。2 つ以上あれば、`grsJsonVersion`・`schemaVersionUtc`・`schemaVersion` の並びで前のキー）。
+  5. どのキーも持たなければ「GRS JSON でない」（`JCW-22`）。
+- `JCR-28` 同じメジャーの新しい版 —— 文書の `grsJsonVersion` が semver で、判じるキーが `grsJsonVersion` の行と同じメジャーで、`grsJsonVersion` の行の判じる値より新しいとき、変換器は、文書の版を `grsJsonVersion` の行の版とすること。<br>変換器は、版の大小を `CR-905` の `IMPS-1012` の比べ方（メジャー・マイナー・パッチの順に整数として比べる）で決めること。<br>変換器は、版を文字列の大小で比べないこと。<br>semver の書式（`IMPS-1012`）に合わない `grsJsonVersion`（`1.0`・`01.0.0`・`1.0.0-beta`・時刻の形）は、`JCR-28` に当たらず、`JCR-4` の手順 4 の「知らない版」とする（`CR-906` の 0 節 ③ の 9）。
+- `JCR-5` 版を足すときは、表 1 に行を、表 2 に段を 1 つずつ足す。ページとコマンドのほかの所は変えない。⭐ semver の版は、メジャーを上げたときだけ行を足す。マイナーとパッチは行を足さない（`JCR-28`）。
 
 ## 3. 変換の段
 
@@ -84,18 +88,22 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 | ID | 元の版 | 先の版 | 変換 | 決まり |
 |---|---|---|---|---|
 | `JCS-1` | `JCV-1` | `JCV-2` | `alpha-to-beta.mjs` の `convertAlphaToBeta(alpha, betaSchemaVersionUtc)`。第 2 引数は `JCV-2` の判じる値 | `MAPPING.md` |
+| `JCS-2` | `JCV-2` | `JCV-3` | `JCR-29` | `JCR-29` |
+
+- `JCR-29` 先行 β → `1.0.0` —— 段 `JCS-2` は、文書のルートの `schemaVersionUtc` を、同じ位置のキー `grsJsonVersion` に替えること。<br>段 `JCS-2` は、`grsJsonVersion` の値を `JCV-3` の判じる値（`1.0.0`）にすること。<br>段 `JCS-2` は、ルートの `buildVersionUtc` を消し、`writerBuiltAt` を書かないこと（`CR-906` の 0 節 ③ の 3）。<br>段 `JCS-2` は、ほかのキーの名・値・並びを変えないこと。<br>段 `JCS-2` は、変換の注を出さないこと。<br>もし文書のルートの `schemaVersionUtc` が `JCV-2` の判じる値でない場合、段 `JCS-2` は、英語の理由「The file is not an early beta GRS JSON file: schemaVersionUtc is not {JCV-2 の値}.」 で断ること（`JCR-6` が段の前に版を判じるので、通常は起きない。`JCS-1` の `notAlphaDocument` と同じ守り）。
+- ⭐ `JCS-2` の「ほかのキーを変えない」の根拠は、`CR-905` の頭の「凍結を開ける範囲」（ファイルの根の 2 つのキーの名とキーの説明に限る）。`1.0.0` のスキーマで別のキーが変わっていたら、`JCS-2` の範囲を広げずに Designer に戻す。
 
 - `JCR-6` 元の版から先の版へは、表 2 の段を古い順に 1 つずつ当てる。1 つの段が断れば、そこで止めて変換全体を断る（断った段の英語の理由を出す）。変換の注は段の順につないで 1 つの並びにする。
-- `JCR-7` 先の版には、元の版より新しい版だけを選べる（`JDG-4335`）。元の版が最新の版なら変換はしない（`JCW-20`、`JCB` の `skipped`）。
+- `JCR-7` 変換器は、先の版に、元の版より新しく、かつ判じるキーが `grsJsonVersion` の版だけを選ばせること（`JDG-4335`、`CR-906` の 0 節 ③ の 1）。<br>もし元の版が最新の版である場合、変換器は、変換せずに `JCW-20` を出すこと（コマンドは `skipped`）。
 - `JCR-1` ページとコマンドは、同じ入力ファイルと同じ先の版から、バイト単位で同じ出力を作る。
 - `JCR-8` 出力のファイル名は「元の名から末尾の `.json` を除いたもの」＋「`.`」＋「先の版の名」＋「`.json`」である（`JDG-4334`）。末尾の `.json` は大文字小文字を問わず除く。末尾が `.json` でなければ元の名をそのまま使う。例:
 
   | 元の名 | 先の版 | 出力の名 |
   |---|---|---|
-  | `plan.json` | `beta` | `plan.beta.json` |
-  | `Plan.JSON` | `beta` | `Plan.beta.json` |
-  | `plan.alpha.json` | `beta` | `plan.alpha.beta.json` |
-  | `plan` | `beta` | `plan.beta.json` |
+  | `plan.json` | `1.0.0` | `plan.1.0.0.json` |
+  | `Plan.JSON` | `1.0.0` | `Plan.1.0.0.json` |
+  | `plan.beta.json` | `1.0.0` | `plan.beta.1.0.0.json`（今の変換のページが書いた先行 β の文書） |
+  | `plan` | `1.0.0` | `plan.1.0.0.json` |
 
 - `JCR-9` 出力の中身は、変換した文書を `JSON.stringify(doc, null, 2)` で書き、最後に改行 1 つ（`\n`）を付けたもの。文字コードは UTF-8、BOM を付けない。
 - `JCR-10` 入力の先頭の BOM（U+FEFF）は読む前に外す。入力ファイルは決して書き換えない。
@@ -116,13 +124,14 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 | `JCP-2` | 見出しと目的 | 見出し `JCW-2`、目的の 2 段落 `JCW-3`・`JCW-4` |
 | `JCP-3` | アップロードしない旨 | 盾の印と `JCW-5`。目立つ枠に置く |
 | `JCP-4` | 手順 1: ファイルを落とす | 見出し `JCW-6`。落とし場所（`JCW-7`）と、ファイルを選ぶボタン（`JCW-8`、`.json` を選ばせる） |
-| `JCP-5` | 手順 2: 版を確かめ、先の版を選ぶ | 見出し `JCW-9`。ファイルを読む前は `JCW-10`。読んだ後は、ファイル名（札 `JCW-11`）、ファイルの版（札 `JCW-12`、値 `JCW-15`）、先の版の選択（札 `JCW-13`、選択肢は `JCR-7` の版、各々 `JCW-15` の形、既定は最新の版）。変換できないときは、その理由の語（`JCW-20`〜`JCW-24`） |
+| `JCP-5` | 手順 2: 版を確かめ、先の版を選ぶ | 見出し `JCW-9`。ファイルを読む前は `JCW-10`。読んだ後は、ファイル名（札 `JCW-11`）、ファイルの版（札 `JCW-12`、値 `JCW-15` か `JCW-18`）、先の版の選択（札 `JCW-13`、選択肢は `JCR-7` の版、各々 `JCW-15` か `JCW-18` の形、既定は最新の版）。変換できないときは、その理由の語（`JCW-20`〜`JCW-24`） |
 | `JCP-6` | 手順 3: ダウンロード | 見出し `JCW-14`。ボタン `JCW-16`。その下に出力のファイル名（札 `JCW-17`、値 `JCR-8`）。押した後に結果の語（`JCW-25` か `JCW-26`）と変換の注（`JCR-19`） |
 | `JCP-7` | 詳しく知りたいとき | 見出し `JCW-30`、`JCW-31`。GitHub の変換スクリプトのフォルダの README.md（`https://github.com/GoodRelax/gr-scheduler/blob/main/tools/grs-json-converter/README.md`）と、フォルダ（`https://github.com/GoodRelax/gr-scheduler/tree/main/tools/grs-json-converter`）へのリンク |
-| `JCP-8` | PC でまとめて変換する | 見出し `JCW-32`、`JCW-33`。手順 3 つ（`JCW-34`〜`JCW-36`）と、コマンドの例 `node tools/grs-json-converter/grs-json-convert.mjs --to beta --out converted old-files`、その説明 `JCW-37`、`JCW-38` |
+| `JCP-8` | PC でまとめて変換する | 見出し `JCW-32`、`JCW-33`。手順 3 つ（`JCW-34`〜`JCW-36`）と、コマンドの例 `node tools/grs-json-converter/grs-json-convert.mjs --to 1.0.0 --out converted old-files`、その説明 `JCW-37`、`JCW-38` |
 | `JCP-9` | 末尾 | `JCW-39` |
 
 - `JCR-16` 言語は英語と日本語。右上のタブで切り替え、選んだ言語をブラウザに覚える（`localStorage` の鍵 `grs-converter-lang`。覚えられなくてもページは使える）。開いたときの言語は、URL の `?lang=en` か `?lang=ja` があればそれ、無ければ覚えた言語、それも無ければ英語。切り替えると、表 4 のすべての語（手順 2・3 の、ファイルを読んだ後に出る語を含む）がその言語になる。ページの題（`<title>`）も `JCW-2` に替わる。
+- `JCP-5` のファイルの版と先の版の値は、判じるキーが `grsJsonVersion` の版なら `JCW-18`（ファイルの版ではファイルの `grsJsonVersion` の値を、先の版の選択肢では表 1 の判じる値を差し込む）、ほかの版なら `JCW-15` とする。⭐ 表 1 の `JCV-3` の画面の名（「GRS JSON 1.0.0」）は、`JCW-18` を使うのでページには出ない。写しの `label` を空にしない（`checkVersionTable` が空を拒む）ために持つ。
 - `JCR-17` 手順 2・3 は、変換できるファイルを読むまで押せない見た目にし、ダウンロードのボタンは押せない。
 - `JCR-18` ダウンロードのボタンを押すと、`JCR-6` で変換し、通れば `JCR-8` の名・`JCR-9` の中身のファイルをダウンロードさせて `JCW-25` を出す。断られれば何もダウンロードさせず、`JCW-26` に段の英語の理由をつないで出す。先の版を選び直すと、前の結果の語と注は消える。
 - `JCR-19` 変換の注は英語のまま並べる。1 件以上あれば、件数を入れた見出し `JCW-27` の、開け閉めできる並びにする（初めは閉じる）。0 件なら `JCW-28` を 1 行出す。
@@ -135,10 +144,10 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 | `JCW-1` | GRS JSON Version Converter | GRS JSON バージョンコンバーター |
 | `JCW-2` | GRS JSON Version Converter | GRS JSON バージョンコンバーター |
 | `JCW-3` | Converts a GRS JSON file of GoodRelax Scheduler (GRS) into the format of another version. | GoodRelax Scheduler（GRS）の GRS JSON のファイルを、別の版の形式に変換します。 |
-| `JCW-4` | A GRS opens only the GRS JSON version it was made for. The beta GRS does not open a file saved by the alpha GRS: convert the file here to the beta version first, then open it in the beta GRS. | GRS は、自分の版の GRS JSON だけを開きます。β 版の GRS は、α 版の GRS が保存したファイルを開けません。ここで β 版に変換してから、β 版の GRS で開いてください。 |
-| `JCW-5` | **Your file is not uploaded.** The conversion runs only inside this browser. The page sends nothing to any server, and the file stays on your PC. | **ファイルはサーバーにアップロードしません。**変換はすべてこのブラウザの中で行います。ページはどのサーバーにも何も送らず、ファイルはあなたの PC から出ません。 |
+| `JCW-4` | A GRS opens only a GRS JSON file in a format that the GRS can read. The current GRS does not open a file saved by the alpha GRS or by the early beta GRS: convert the file to GRS JSON 1.0.0 on the converter page first, and then open the converted file in the GRS. | GRS は、GRS が読める形式の GRS JSON のファイルだけを開きます。今の GRS は、α 版と先行 β 版の GRS が保存したファイルを開けません。変換ページで GRS JSON 1.0.0 に変換してから、変換したファイルを GRS で開いてください。 |
+| `JCW-5` | **Your file is not uploaded.** The conversion runs only inside your browser. The page sends nothing to any server, and the file stays on your PC. | **ファイルはサーバーにアップロードしません。**変換はすべてあなたのブラウザの中で行います。ページはどのサーバーにも何も送らず、ファイルはあなたの PC から出ません。 |
 | `JCW-6` | Drop your GRS JSON file | GRS JSON のファイルをドロップする |
-| `JCW-7` | Drop a GRS JSON file (.json) here, or pick it with the button. | GRS JSON のファイル（.json）をここにドロップするか、ボタンで選んでください。 |
+| `JCW-7` | Drop a GRS JSON file (.json) here, or pick the file with the button. | GRS JSON のファイル（.json）をここにドロップするか、ボタンで選んでください。 |
 | `JCW-8` | Pick a file | ファイルを選ぶ |
 | `JCW-9` | Check the version and choose the target | 版を確かめて、変換先の版を選ぶ |
 | `JCW-10` | The versions appear here when you drop a file. | ファイルをドロップすると、ここに版が出ます。 |
@@ -149,25 +158,26 @@ GRS（GoodRelax Scheduler）は、自分が作られた版の GRS JSON だけを
 | `JCW-15` | {画面の名（英）} ({判じるキー} {判じる値}) | {画面の名（日）}（{判じるキー} {判じる値}） |
 | `JCW-16` | Convert and download | 変換してダウンロード |
 | `JCW-17` | File name: | ファイル名: |
-| `JCW-20` | This file is already the newest version. It needs no conversion: open it in the GRS as it is. | このファイルはもう最新の版です。変換は要りません。そのまま GRS で開いてください。 |
-| `JCW-21` | This page does not know this version ({キー} {値}). It may be newer than this page: use the newest converter page. | このページはこの版を知りません（{キー} {値}）。このページより新しい版かもしれません。最新の変換ページを使ってください。 |
-| `JCW-22` | This file is not a GRS JSON file: it has neither schemaVersion nor schemaVersionUtc. | このファイルは GRS JSON ではありません（schemaVersion も schemaVersionUtc もありません）。 |
-| `JCW-23` | This file is not JSON: {ブラウザの英語の理由} | このファイルは JSON ではありません: {ブラウザの英語の理由} |
-| `JCW-24` | This file could not be read. | このファイルを読めませんでした。 |
+| `JCW-18` | GRS JSON {ファイルの grsJsonVersion の値} | GRS JSON {ファイルの grsJsonVersion の値} |
+| `JCW-20` | The file is already the newest version. The file needs no conversion: open the file in the GRS unchanged. | ファイルはもう最新の版です。変換は要りません。そのまま GRS で開いてください。 |
+| `JCW-21` | The converter page does not know the version of the file ({キー} {値}). The version may be newer than the converter page: use the newest converter page. | 変換ページはファイルの版を知りません（{キー} {値}）。変換ページより新しい版かもしれません。最新の変換ページを使ってください。 |
+| `JCW-22` | The file is not a GRS JSON file: the file has none of grsJsonVersion, schemaVersionUtc, or schemaVersion. | ファイルは GRS JSON ではありません（grsJsonVersion も schemaVersionUtc も schemaVersion もありません）。 |
+| `JCW-23` | The file is not JSON: {ブラウザの英語の理由} | ファイルは JSON ではありません: {ブラウザの英語の理由} |
+| `JCW-24` | The file could not be read. | ファイルを読めませんでした。 |
 | `JCW-25` | Converted and downloaded. Open the downloaded file in the GRS. | 変換してダウンロードしました。ダウンロードしたファイルを GRS で開いてください。 |
 | `JCW-26` | The file could not be converted. The reason (in English): {理由} | 変換できませんでした。理由（英語）: {理由} |
 | `JCW-27` | What the conversion changed ({件数}, in English) | 変換で変えたこと（{件数} 件、英語） |
 | `JCW-28` | The conversion changed nothing beyond the format. | 形式のほかに変えたことはありません。 |
 | `JCW-30` | Details | 詳しく知りたいとき |
-| `JCW-31` | The conversion scripts, the rules of each conversion and how to report a problem are in the converter folder of the GoodRelax Scheduler repository on GitHub. Read README.md there first. | 変換スクリプト、変換ごとの決まり、不具合の知らせ方は、GitHub の GoodRelax Scheduler のリポジトリの、変換スクリプトのフォルダにあります。まずそこの README.md を読んでください。 |
+| `JCW-31` | The conversion scripts, the rules of each conversion and how to report a problem are in the converter folder of the GoodRelax Scheduler repository on GitHub. Read README.md in the converter folder first. | 変換スクリプト、変換ごとの決まり、不具合の知らせ方は、GitHub の GoodRelax Scheduler のリポジトリの、変換スクリプトのフォルダにあります。まず変換スクリプトのフォルダの README.md を読んでください。 |
 | `JCW-32` | Convert many files at once on your PC | たくさんのファイルを PC でまとめて変換する |
-| `JCW-33` | If you have many files, you can run the same conversion on your own PC for a whole folder. It also works without this page and without a network. | ファイルが多いときは、同じ変換をあなたの PC で、フォルダごとまとめて実行できます。このページもネットワークも要りません。 |
+| `JCW-33` | If you have many files, you can run the same conversion on your own PC for a whole folder. The PC conversion works without the converter page and without a network. | ファイルが多いときは、同じ変換をあなたの PC で、フォルダごとまとめて実行できます。変換ページもネットワークも要りません。 |
 | `JCW-34` | Install Node.js (version 20 or later). | Node.js（版 20 以上）をインストールします。 |
 | `JCW-35` | On the GitHub page of the repository, press **Code** and then **Download ZIP**, and unpack the ZIP. You need no git. | GitHub のリポジトリのページで **Code** → **Download ZIP** を押し、ZIP を展開します。git は要りません。 |
 | `JCW-36` | Open a terminal in the unpacked folder and run: | 展開したフォルダでターミナルを開き、次を実行します: |
-| `JCW-37` | Every .json in old-files is converted to the beta version and written into converted. The original files are not changed. | old-files の中のすべての .json を β 版に変換し、converted に書きます。元のファイルは変えません。 |
+| `JCW-37` | The command converts every .json in old-files to GRS JSON 1.0.0 and writes the converted files into converted. The command does not change the original files. | コマンドは、old-files の中のすべての .json を GRS JSON 1.0.0 に変換し、converted に書きます。コマンドは元のファイルを変えません。 |
 | `JCW-38` | The options and the messages are described in the README.md of the converter folder. | オプションとメッセージの説明は、変換スクリプトのフォルダの README.md にあります。 |
-| `JCW-39` | GRS JSON Version Converter. This page works offline: you can also save it and open it from your PC. | GRS JSON バージョンコンバーター。このページは通信しません。保存して PC から開いても使えます。 |
+| `JCW-39` | GRS JSON Version Converter. The converter page works offline: you can also save the converter page and open the saved page from your PC. | GRS JSON バージョンコンバーター。変換ページは通信しません。保存して PC から開いても使えます。 |
 
 `JCW-34` の「Node.js」は `https://nodejs.org/` へのリンク、`JCW-31` の「README.md」は `JCP-7` の README.md へのリンクにする。`JCW-26` の理由と変換の注は、段が出した英語をそのまま入れる。段が断らずに例外で止まったときの理由は `The converter stopped on an unexpected value: {例外の文}` とする。
 
@@ -187,15 +197,17 @@ node tools/grs-json-converter/grs-json-convert.mjs --help
 
 | ID | 書き方 | 意味 |
 |---|---|---|
-| `JCB-1` | `--to <版の名>` | 先の版。表 1 の版の名のどれか。省けば最新の版。表 1 に無い名は使い方の誤り |
+| `JCB-1` | `--to <版の名>` | 先の版。表 1 の、判じるキーが `grsJsonVersion` の版の名のどれか。省けば最新の版。表 1 に無い名と、変換先でない版の名（`JCR-31`）は使い方の誤り |
 | `JCB-2` | `--out <フォルダ>` | 出力を書くフォルダ。必ず要る。無ければ作る |
 | `JCB-3` | `--overwrite` | 出力の名のファイルが既にあれば置き換える。無ければ、既にあるファイルは置き換えず、その入力を `failed` にする |
 | `JCB-4` | `<入力>...` | 1 つ以上のファイルかフォルダ。フォルダなら、その直下の名が `.json` で終わる（大文字小文字を問わない）ファイル（下のフォルダには入らない）。入力の順に、フォルダの中は名の順に処理する。同じファイルが 2 度出たら 1 度だけ処理する |
 | `JCB-5` | `--help` | 使い方を出して終了コード 0 で終わる。ほかのオプションは見ない |
 
-- `JCR-24` 使い方の誤り（`--out` が無い、入力が無い、知らないオプション、`--to` の名が表 1 に無い、入力の道が無い）は、どのファイルも書く前に見つけ、理由と使い方を標準エラーに出して終了コード 2 で終わる。
+- `JCR-24` 使い方の誤り（`--out` が無い、入力が無い、知らないオプション、`--to` の名が表 1 に無い、`--to` の名が表 1 にあるが変換先でない版の名（`alpha`・`beta`）、入力の道が無い）は、どのファイルも書く前に見つけ、理由と使い方を標準エラーに出して終了コード 2 で終わる。
+- `JCR-31` もし `--to` の名が表 1 にあり、変換先でない版の名である場合、コマンドは、どのファイルも書かずに、標準エラーに `--to {名}: the converter only reads {名} files and writes no {名} files. Use --to {最新の版の名}.` と使い方を出し、終了コード 2 で終わること（例 `--to beta: the converter only reads beta files and writes no beta files. Use --to 1.0.0.`）。
 - `JCR-25` 入力ごとに、版を判じ（`JCR-4`）、`JCR-6`・`JCR-7` で変換し、`--out` の中に `JCR-8` の名・`JCR-9` の中身で書く。次のときはその入力を `failed` にして書かず、次の入力へ進む: JSON でない・読めない・GRS JSON でない・知らない版・先の版より新しい版（古い版へは変換しない）・段が断った・出力の名が既にあり `--overwrite` が無い・同じ実行の中で別の入力が同じ出力の名を使った・出力の道が入力のどれかと同じ・書けない。
 - `JCR-26` 入力が既に先の版なら、書かずに `skipped` にする。
+- `JCR-30` 入力の版が `JCR-28` で `JCV-3` の版と見た文書であるとき、コマンドは、`skipped` の行の版の名に、文書の `grsJsonVersion` の値を書くこと（例 `skipped   plan.json: already 1.1.0`）。
 - `JCR-27` 入力ごとに標準出力へ 1 行出す。変換した入力には、その下に変換の注を 1 件 1 行で、行頭に空白 4 つを付けて出す。最後に集計を 1 行出す。
 
   ```

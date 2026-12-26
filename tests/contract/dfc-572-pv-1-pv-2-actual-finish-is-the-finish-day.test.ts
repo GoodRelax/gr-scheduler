@@ -1,6 +1,6 @@
 // DFC-572: PV-1 and PV-2 write actualFinish as the last actual day, not the right end (FR-011).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -14,11 +14,11 @@ import {
 import {
   DEFAULT_CALENDAR_VALUES,
   dayOf,
+  blankTaskStyle,
   planActualState,
-  type Schedule,
+  type ScheduleData,
   type Task,
   type TaskGroup,
-  type TaskVisual,
 } from '../../src/entity/document-model/schedule/schedule'
 import { editTask, type EditResult } from '../../src/use-case/edit-document/edit-document'
 import { specTable, unbroken } from './spec-table'
@@ -26,35 +26,35 @@ import { specTable, unbroken } from './spec-table'
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
 const REQUIREMENTS = unbroken(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'),
 )
 
-// WHY: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
+// Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
 const FR_011_SAME_DAY_IS_ONE_DAY =
-  '⭐ 実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、その実績は 480 分（1d）である（下の段の数え方、既定の時間帯の暦）。'
+  '実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、`GRS` は、実績を 480 分（1d）とすること（`IMPS-412` の数え方、既定の時間帯の暦）。'
 
 const FR_011_RIGHT_END_IS_A_POSITION =
-  '0 日としてはならない（MUST NOT） —— ⭐ **本要求の「実績バーの右端」は位置であって終了日ではない** —— 実績の最後の日の翌暦日の列の左端であり、実績の終了日は最後の日そのものである。'
+  '`GRS` は、実績の終了日を、実績の最後の日そのものにすること（実績バーの右端は位置であって終了日ではなく、`GRS` は右端を終了日と読まない）。'
 
 const FR_011_DO_NOT_READ_RIGHT_END_AS_FINISH =
-  '⚠️ **「右端」を終了日と読んではならない（MUST NOT）** —— そう読むと「開始日 ＝ 終了日 ⟺ 長さ 0」になり、同じ日の実績に長さを与える下の数え方に反する。'
+  '`IMPS-408` —— 「右端」を終了日と読むと「開始日 ＝ 終了日 ⟺ 長さ 0」になり、同じ日の実績に長さを与える `IMPS-412` の数え方に反する。'
 
 const FR_011_MILESTONE =
-  '⚠️ マイルストーンにはこの読みを当てない —— 長さを持たない点なので（`S-130`、表 T-012 の `SH-5`）、実績の終了日は `actualStart` と同じ日である。'
+  '`GRS` は、マイルストーンの実績の終了日を、`actualStart` と同じ日にすること（`IMPS-407`・`IMPS-408` の読みをマイルストーンに当てない）。'
 
 const PV_1_ACTUAL_FINISH =
-  '`stop` ＝ `FR-011` の床の日（`actualStart` の後に来る稼働日を `_assets/tbl-settings.md` の 表 T-201 の `S-129` − 1 個数えた日）を置くこと（MUST）'
+  'もし覚えている実績が無い場合、`GRS` は、`actualStart` ＝ `start`、`stop` ＝ `FR-011` の床の日（`actualStart` の後に来る稼働日を `_assets/tbl-settings.md` の 表 T-201 の `S-129` − 1 個数えた日）を置くこと。'
 
-const PV_1_OWN_READING = '⭐ 覚えている実績とは、`PV-4` で外して `ScreenState` が持っている実績のことである'
+const PV_1_OWN_READING = '覚えている実績とは、`PV-4` で外して `ScreenState` が持っている実績のことである。'
 
 const PV_2_CELL =
-  '`actualFinish` ＝ `stop`、`stop` ＝ 空（`FR-011`。2 つを 1 回の置き換えで行うこと（MUST） —— 間に「最後の日を持たない実績」を見せない。`actualFinish` は実績の最後の日そのものであり、実績バーの右端の位置ではない）、**`resumeValid` ＝ `false`**。**左端も右端も動かさない**'
+  '`GRS` は、`actualFinish` ＝ `stop`、`stop` ＝ 空 を置くこと（`FR-011`）。`actualFinish` は実績の最後の日そのものであり、実績バーの右端の位置ではない。`GRS` は、`PV-2` の 2 つの置き換えを 1 回の置き換えで行うこと。`GRS` は、`resumeValid` を `false` にすること。`GRS` は、実績の左端も右端も動かさないこと。'
 
 const T_021A = specTable('T-021a')
 
-const cellOfRow = (rowId: string): string => {
-  const row = T_021A.rows.find((one) => one.id === rowId)
-  if (row === undefined) throw new Error(`table T-021a has no row ${rowId}`)
+const cellOfRow = (specTableRowId: string): string => {
+  const row = T_021A.rows.find((one) => one.id === specTableRowId)
+  if (row === undefined) throw new Error(`table T-021a has no row ${specTableRowId}`)
   const cell = row.by['置く値']
   if (cell === undefined) throw new Error(`table T-021a has no column; it has ${Object.keys(row.by).join(', ')}`)
   return cell
@@ -74,10 +74,10 @@ const dayAfter = (iso: string): string => {
   return next.toISOString().slice(0, 10)
 }
 
-// see FR-011, RV-1
+// Spec: FR-011, RV-1
 const rightEndOf = (lastDay: string): string => dayAfter(lastDay)
 
-// see FR-011
+// Spec: FR-011
 const lengthOf = (start: string, last: string): number => {
   let count = 0
   for (let at = start; at <= last; at = dayAfter(at)) {
@@ -88,17 +88,17 @@ const lengthOf = (start: string, last: string): number => {
 
 const ymd = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}`
 
-// see EX-7
+// Spec: EX-7
 const stored = (iso: string): string => `${iso}T00:00:00`
 
-// WHY: stop is on the finish side of T-350; the project leaves defaultFinishTime empty, so S-483 stands.
+// Why: stop is on the finish side of T-350; the project leaves defaultFinishTime empty, so S-483 stands.
 const finishSide = (iso: string): string => `${iso}T${DEFAULT_CALENDAR_VALUES['S-483']}`
 
-// WHY: PV-1 / PV-5 write actualStart as a column of their own, so it takes the T-350 start side (WT-3), S-482 here.
+// Why: PV-1 / PV-5 write actualStart as a column of their own, so it takes the T-350 start side (WT-3), S-482 here.
 const startSide = (iso: string): string => `${iso}T${DEFAULT_CALENDAR_VALUES['S-482']}`
 
-const dayPart = (value: string | null): string => {
-  if (value === null) throw new Error('the column this case reads holds nothing')
+const dayPart = (value: string | undefined): string => {
+  if (value === undefined) throw new Error('the column this case reads holds nothing')
   return value.slice(0, 10)
 }
 
@@ -118,89 +118,39 @@ const settingsOf = (): DocumentSettings => {
   return out as unknown as DocumentSettings
 }
 
+// Why: the one task stands in task group g1 with the default style of its kind (a milestone or a bar).
 const taskOf = (part: Record<string, unknown>): Task =>
   ({
     uid: 1,
-    parentTaskUid: null,
-    wbsOrder: null,
     name: 'Design',
-    start: null,
-    finish: null,
-    milestone: null,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    stop: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
-    percentComplete: null,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
     ...part,
+    grs: { style: blankTaskStyle(part['milestone'] === true), taskGroupId: 'g1' },
   }) as unknown as Task
 
-const visualOf = (shapeKind: string): TaskVisual =>
-  ({
-    taskUid: 1,
-    shapeKind,
-    milestoneGlyph: null,
-    fillColor: null,
-    strokeColor: null,
-    strokeWidthPx: null,
-  }) as unknown as TaskVisual
+const groupOf = (): TaskGroup => ({
+  id: 'g1',
+  name: 'task group',
+  siblingIndex: 0,
+  style: { color: { type: 'theme' } },
+})
 
-const groupOf = (): TaskGroup =>
-  ({
-    id: 'g1',
-    parentId: null,
-    name: 'task group',
-    derivedFromTaskUid: null,
-    order: 0,
-    treeState: 'auto', color: null,
-    minHeightPx: null,
-  }) as unknown as TaskGroup
-
-const documentWith = (task: Task, shapeKind: string): Document =>
-  ({
-    schemaVersion: '1',
-    schedule: {
-      project: {
-        title: 'DFC-572',
-        calendarUid: null,
-        statusDate: null,
-        startDate: null,
-        themeHue: 214,
-        uidHighWaterMark: 10,
-        importSequence: 0,
-        revision: 1,
-        carry: {},
-        carryElements: [],
-      },
-      calendars: [],
-      tasks: [task],
-      resources: [],
-      assignments: [],
-      taskGroups: [groupOf()],
-      taskGroupMembers: [{ taskUid: 1, taskGroupId: 'g1' }],
-      taskVisuals: [visualOf(shapeKind)],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
-    } as unknown as Schedule,
-    documentSettings: settingsOf(),
-    documentStamp: {
-      scheduleUpdatedAt: '2026-09-14T00:00:00Z',
-      lastEditedBy: 'user',
-      settingsUpdatedAt: '2026-09-14T00:00:00Z',
-    },
-    changeLog: [],
-  }) as unknown as Document
+const documentWith = (task: Task): Document => ({
+  grsJsonVersion: '2026-11-29T06:07:34Z',
+  documentStamp: {
+    scheduleDataUpdatedAt: '2026-09-14T00:00:00Z',
+    documentUpdatedAt: '2026-09-14T00:00:00Z',
+    lastEditedBy: { type: 'user' },
+  },
+  documentSettings: settingsOf(),
+  scheduleData: {
+    scheduleDataTimeZone: { utcOffset: '+00:00' },
+    mspdiImportCount: 0,
+    highestIssuedUid: 10,
+    project: { title: 'DFC-572', revision: 1 },
+    tasks: [task],
+    taskGroups: [groupOf()],
+  } as ScheduleData,
+})
 
 const accepted = (result: EditResult): Document => {
   expect(result.ok).toBe(true)
@@ -209,8 +159,8 @@ const accepted = (result: EditResult): Document => {
 }
 
 const pressed = (document: Document): Task => {
-  const next = accepted(editTask(document, { kind: 'cycleTaskPlanActualState', taskUid: 1, remembered: null }, DEFAULT_TASK_GROUP_NAME_FIXTURE))
-  const found = next.schedule.tasks.find((one) => one.uid === 1)
+  const next = accepted(editTask(document, { type: 'cycleTaskProgressStatus', taskUid: 1 }, DEFAULT_TASK_GROUP_NAME_FIXTURE))
+  const found = (next.scheduleData.tasks ?? []).find((one) => one.uid === 1)
   if (found === undefined) throw new Error('Task 1 left the document')
   return found
 }
@@ -251,21 +201,22 @@ describe('DFC-572 premises: the clauses and the calendar still read this way', (
 })
 
 describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor day', () => {
-  // WHY: CR-430 lengthened the cycle, so `PV-1` writes its floor day to `stop`
+  // Why: CR-430 lengthened the cycle, so `PV-1` writes its floor day to `stop`
   // and not `actualFinish`; the day is the actual's last, not the bar's end.
+  // Spec: IMPS-452, IMPS-433
   it('⭐ 実績の開始と終わりが同じ日の 08:00 〜 17:00 であるとき、その実績は 480 分（1d）である -- PV-1 on a Monday writes stop = actualStart', () => {
-    const task = pressed(documentWith(taskOf({ start: stored(ymd(5)), finish: stored(ymd(9)) }), 'rectangle'))
+    const task = pressed(documentWith(taskOf({ start: stored(ymd(5)), finish: stored(ymd(9)) })))
     expect(task.actualStart).toBe(startSide(ymd(5)))
-    expect(task.actualFinish, 'PV-1: actualFinish stays empty until PV-2').toBeNull()
+    expect(task.actualFinish, 'PV-1: actualFinish stays empty until PV-2').toBeUndefined()
     expect(task.stop, 'PV-1 floor day').toBe(finishSide(ymd(5)))
-    // WHY: the two ends sit on different sides of T-350, so FR-054 compares the day parts.
+    // Why: the two ends sit on different sides of T-350, so FR-054 compares the day parts.
     expect(dayOf(task.stop), 'FR-011 last day of a 1-day actual is its start').toEqual(dayOf(task.actualStart))
     expect(task.stop, 'MUST NOT: the right end').not.toBe(stored(rightEndOf(ymd(5))))
     expect(planActualState(task)).toBe('inProgress')
   })
 
   it('PV-1 on a Friday still stops that Friday, not on the Saturday right end nor the next worked day', () => {
-    const task = pressed(documentWith(taskOf({ start: stored(ymd(9)), finish: stored(ymd(23)) }), 'rectangle'))
+    const task = pressed(documentWith(taskOf({ start: stored(ymd(9)), finish: stored(ymd(23)) })))
     expect(task.actualStart).toBe(startSide(ymd(9)))
     expect(task.stop, 'PV-1 floor day').toBe(finishSide(ymd(9)))
     expect(rightEndOf(ymd(9))).toBe(ymd(10))
@@ -273,11 +224,12 @@ describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor
     expect(task.stop, 'MUST NOT: the right end (Saturday)').not.toBe(stored(ymd(10)))
   })
 
+  // Spec: IMPS-409
   it('⚠️ マイルストーンにはこの読みを当てない —— 長さを持たない点なので（`S-130`、表 T-012 の `SH-5`）、実績の終了日は `actualStart` と同じ日である。 -- PV-1 on a milestone', () => {
     const task = pressed(
-      documentWith(taskOf({ name: 'Ship', start: stored(ymd(9)), finish: stored(ymd(9)), milestone: true }), 'milestone'),
+      documentWith(taskOf({ name: 'Ship', start: stored(ymd(9)), finish: stored(ymd(9)), milestone: true })),
     )
-    expect(task.stop, 'PV-1: stop stays empty').toBeNull()
+    expect(task.stop, 'PV-1: stop stays empty').toBeUndefined()
     expect(task.actualStart, 'T-350 WT-5: a milestone start side takes the finish time').toBe(finishSide(ymd(9)))
     expect(task.actualFinish, 'FR-011: a milestone finishes on its actualStart').toBe(task.actualStart)
     expect(planActualState(task)).toBe('finished')
@@ -287,9 +239,7 @@ describe('DFC-572 table T-021a PV-1: not started -> in progress writes the floor
 describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actualFinish', () => {
   const inProgress = (start: string, last: string): Document =>
     documentWith(
-      taskOf({ start: stored(ymd(5)), finish: stored(ymd(23)), actualStart: stored(start), stop: stored(last), resumeValid: true }),
-      'rectangle',
-    )
+      taskOf({ start: stored(ymd(5)), finish: stored(ymd(23)), actualStart: stored(start), stop: stored(last), resumeValid: true }))
 
   it('PV-2 within one week: three worked days from Monday finish on Wednesday, not on the Thursday right end', () => {
     const task = pressed(inProgress(ymd(5), ymd(7)))
@@ -297,7 +247,7 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
     expect(lengthOf(ymd(5), dayPart(task.actualFinish))).toBe(3)
     expect(task.actualFinish, 'MUST NOT: the right end').not.toBe(stored(rightEndOf(ymd(7))))
     expect(task.actualStart).toBe(stored(ymd(5)))
-    expect(task.stop, 'PV-2: stop = empty').toBeNull()
+    expect(task.stop, 'PV-2: stop = empty').toBeUndefined()
     expect(task.resumeValid).toBe(false)
     expect(planActualState(task)).toBe('finished')
   })
@@ -309,7 +259,7 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
     expect(task.actualFinish, 'PV-2: actualFinish = stop').toBe(stored(ymd(12)))
     expect(task.actualFinish, 'MUST NOT: the right end').not.toBe(stored(ymd(13)))
     expect(task.actualStart).toBe(stored(ymd(8)))
-    expect(task.stop, 'PV-2: stop = empty').toBeNull()
+    expect(task.stop, 'PV-2: stop = empty').toBeUndefined()
   })
 
   it('PV-2 on a one-day actual standing on a Friday finishes that Friday, not on the Saturday right end', () => {
@@ -324,7 +274,7 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
     expect(task.actualFinish, 'PV-2: actualFinish = stop, even on a rest day').toBe(stored(ymd(10)))
     expect(task.actualFinish, 'not the worked day before').not.toBe(stored(ymd(9)))
     expect(task.actualFinish, 'not the worked day after').not.toBe(stored(ymd(12)))
-    expect(task.stop).toBeNull()
+    expect(task.stop).toBeUndefined()
   })
 
   it('PV-5 on a milestone carrying an actual takes it back to not started', () => {
@@ -338,14 +288,12 @@ describe('DFC-572 table T-021a PV-2: in progress -> finished moves stop to actua
           actualStart: stored(ymd(9)),
           stop: stored(ymd(9)),
           resumeValid: true,
-        }),
-        'milestone',
-      ),
+        })),
     )
-    // WHY: CR-430 gives a milestone two states, one of them carrying an actual,
+    // Why: CR-430 gives a milestone two states, one of them carrying an actual,
     // so this press takes the actual off and `ScreenState` alone remembers it.
-    expect(task.actualFinish, 'PV-5: the actual comes off').toBeNull()
-    expect(task.actualStart, 'PV-5: the actual comes off').toBeNull()
-    expect(task.stop, 'PV-5: the actual comes off').toBeNull()
+    expect(task.actualFinish, 'PV-5: the actual comes off').toBeUndefined()
+    expect(task.actualStart, 'PV-5: the actual comes off').toBeUndefined()
+    expect(task.stop, 'PV-5: the actual comes off').toBeUndefined()
   })
 })

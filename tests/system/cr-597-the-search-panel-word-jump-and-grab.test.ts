@@ -1,10 +1,10 @@
-// CR-597 on the shipped build: the Search Panel's typed word (SV-5), row jump (SJ-1..SJ-4) and heading grab (GR-24, SV-10, SV-11).
+// CR-597 on the shipped build: the Search Window's typed word (SV-5), row jump (SJ-1..SJ-4) and heading grab (GR-24, SV-10, SV-11).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint } from './live-app'
 import {
   ERP_SAMPLE,
   HEAD_FOLD_EVERY_TASK_GROUP,
@@ -20,38 +20,37 @@ import {
 } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const DESIGN = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
-const STATE_MACHINES = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
+const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-design.md'), 'utf8'))
+const STATE_MACHINES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '_assets', 'tbl-state-machines.md'), 'utf8'))
 
 const IF_9_WORD =
-  '上の MUST NOT の例外は、検索パネル（`U-64`）の入力欄（`FR-151` の 表 T-330 の `SV-2`）の 1 つだけとする —— 面は、この欄の語が変わるたびに、打ちかけの語をそのまま返すこと（MUST）'
+  '確定していない中身を返さない MUST NOT の例外は、検索ウィンドウ（`U-64`）の入力欄（`FR-151` の 表 T-330 の `SV-2`）の 1 つだけとする —— 面は、この欄の語が変わるたびに、打ちかけの語をそのまま返すこと（MUST）'
 const IF_9_POINT =
-  '⭐ ウィンドウ（`01-04-requirements.md` の `FR-036` の 表 T-335 —— ヘルプ・検索パネル・遅延診断レポートの窓）の上の点には、上の UI パーツと入口の答えに加えて下の 2 つ目を、検索パネルの上の点には 1 つ目も答えること（MUST）'
+  '⭐ ウィンドウ（`01-04-requirements.md` の `FR-036` の 表 T-335 —— ヘルプ・検索ウィンドウ・遅延診断レポートの窓）の上の点には、上の UI パーツと入口の答えに加えて下の 2 つ目を、検索ウィンドウの上の点には 1 つ目も答えること（MUST）'
 const IF_9_OTHER_CELLS = 'ほかのセルの上では、この答えを `null` とする —— `SJ-1` のとおり、ほかのセルは飛ばない。'
 const IF_9_ENTRY_ONLY = '入口の上では入口だけを答える —— `GR-24` は入口の載っていない所である'
-const SV_5_EACH = '語を 1 文字打つたびに表を作り直す。'
-const SV_5_NO_ENTER = '`Enter` を要しない。'
-const SV_5_ENTER = '焦点がパネルの中にあるときの `Enter` は、`SK-19` を当てずにブラウザへ渡す'
-const SJ_1_WHERE = 'タスクの表は `SQ-1` のセル、コメントボックスの表は `SQ-7` のセル。'
-const SJ_1_OTHERS = 'ほかのセルは飛ばない'
+const SV_5_EACH = '語を 1 文字打ったとき、`GRS` は、表を作り直すこと。'
+const SV_5_NO_ENTER = '`GRS` は、表を作り直すのに `Enter` を要しないこと。'
+const SV_5_ENTER = '焦点が検索ウィンドウの中にある間、 `Enter` を押したとき、`GRS` は、`SK-19` を当てないこと。焦点が検索ウィンドウの中にある間、 `Enter` を押したとき、`GRS` は、`Enter` をブラウザーへ渡すこと。'
+const SJ_1_WHERE = '`GRS` は、飛ぶ入口を、タスクの表では `SQ-1` のセル、コメントボックスの表では `SQ-7` のセルにすること。'
+const SJ_1_OTHERS = ' `SJ-1` のほかのセルを押したとき、`GRS` は、飛ばないこと。'
 const SJ_2_OPEN =
-  '飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）と、その祖先のすべての `treeState` を `expanded` にする'
-const SJ_2_LEVEL_ZERO = '段 0 が折りたたまれていれば展開する。'
-const SJ_2_ONE_STEP = '値が変われば未保存の編集（`FR-100`）であり、取り消しの 1 段である。'
-const SJ_2_NO_STEP = '1 つも変わらなければ段を積まない'
-const SJ_4_CHOOSE = '飛ぶ先のタスクかコメントボックスを選ぶ（表 T-023c の `SL-1`）。'
+  '`GRS` は、飛ぶ先のタスクグループ（タスクは `AT-61`、コメントボックスは `AT-114`）の `showMode` を `shown` にすること。`GRS` は、飛ぶ先のタスクグループの祖先のうち `showMode` が `hidden` か `hiddenUntilZoomIn` のものを `automatic` にすること'
+const SJ_2_ONE_STEP = '`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を未保存の編集（`FR-100`）とすること。`SJ-2` で `showMode` の値が変わったとき、`GRS` は、値の変更を「元に戻す」の 1 段とすること。'
+const SJ_2_NO_STEP = '`GRS` は、`SJ-2` の書き込みのうち `showMode` の値を 1 つも変えないものを、「元に戻す」の段に積まないこと'
+const SJ_4_CHOOSE = '`GRS` は、飛ぶ先のタスクかコメントボックスを選ぶこと（表 T-023c の `SL-1`）。'
 const SJ_4_PANEL_KEPT =
-  '飛ぶことを理由に、プロパティパネル（`_assets/tbl-settings.md` の `S-99h`）を出したり閉じたりしてはならない（MUST NOT）'
-const SV_10_WB_8 = '`FR-036` の 表 T-335 の `WB-8` に従う（掴む帯は `GR-24`）。'
-const SV_10_FOLLOW = 'タイトルバーの帯（表 T-023d の `GR-24`）を握っているあいだ、ウィンドウをポインタに追従させること（MUST）。'
+  '`GRS` は、表 T-346 の `RW-13` のほかでは、飛ぶことを理由に、プロパティパネル（`_assets/tbl-settings.md` の `S-99h`）を出したり閉じたりしないこと'
+const SV_10_WB_8 = '`GRS` は、検索ウィンドウを `FR-036` の 表 T-335 の `WB-8` に従って動かすこと（掴む帯は `GR-24`）。'
+const SV_10_FOLLOW = '利用者がタイトルバーの帯（表 T-023d の `GR-24`）を握っている間、`GRS` は、ウィンドウをポインターに追従させること。'
 const SV_10_SETTLE = '位置が決まるのは離した時点、中断では元の位置へ戻す（表 T-028 の `IN-1`）。'
-const SV_11_INSIDE = 'ウィンドウを、ウィンドウごとの範囲（`WB-3` と同じ）の外へ出してはならない（MUST NOT）'
-const SV_11_EDGE = '縁と角（表 T-023d の `GR-25`）を握っているあいだ、ウィンドウの大きさをポインタに追従させること（MUST）。'
-const GR_24_WHERE = 'タイトルバーの、入口の載っていない所（検索パネルでは 表 T-330 の `SV-1` のタイトルバー）。'
+const SV_11_INSIDE = '`GRS` は、ウィンドウを、ウィンドウごとの範囲（`WB-3` と同じ）の中に留めること'
+const SV_11_EDGE = '利用者が縁と角（表 T-023d の `GR-25`）のどれかを握っている間、`GRS` は、ウィンドウの大きさをポインターに追従させること。'
+const GR_24_WHERE = 'タイトルバーの、入口の載っていない所（検索ウィンドウでは 表 T-330 の `SV-1` のタイトルバー）。'
 const GR_25_WHERE = '縁の内側と外側に、同じ `_assets/tbl-settings.md` の `S-426` の幅ずつ敷く'
 const RG_16_ROW = '| RG-16 | `Esc` | 開いているウィンドウ |'
 const AM_25_SAME_ROWS = '語を 1 つ受け、検索パネルの 2 つの表と同じ行を返す。'
-const IN_1_ESC = '中断は `Esc` で行い'
+const IN_1_ESC = '`GRS` は、ポインター操作を中断する手段を `Esc` とすること。'
 const U_32_NOT_THE_BOX =
   '⛔ `Schedule Canvas` の範囲を、`data-role` に `Schedule Canvas` を持つ要素の箱から読んではならない（MUST NOT）'
 
@@ -111,39 +110,32 @@ async function openErpSample(page: Page): Promise<void> {
   await openDocument(page, 'sample-large-erp-program.ja.xml', ERP_SAMPLE)
 }
 
-// WHY: no sample holds a comment box, so one is added to the exported sample and the result reopened.
+// Why: no sample holds a comment box, so one is added to the exported sample and the result reopened.
 /** @purity non-pure */
 async function openErpSampleWithCommentBox(page: Page): Promise<number> {
   await openErpSample(page)
   const uid = await firstTaskUid(page, TASK_WORD)
   const text = await page.evaluate(
     async (asked: { id: string; word: string; uid: number }) => {
-      const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): Promise<{ ok: boolean; value: string }> } })
+      const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): { isAccepted: boolean; value?: string } } })
         .grSchedulerAgentApi
-      const exported = await api.exportJson()
-      if (!exported.ok) throw new Error('AM-11 refused')
+      const exported = api.exportJson()
+      if (!exported.isAccepted || exported.value === undefined) throw new Error('AM-11 refused')
       const held = JSON.parse(exported.value) as {
-        schedule: { commentBoxes: unknown[]; taskGroupMembers: { taskUid: number; taskGroupId: string }[] }
+        scheduleData: { commentBoxes?: unknown[]; tasks: { uid: number; grs: { taskGroupId: string } }[] }
       }
-      const row = held.schedule.taskGroupMembers.find((one) => one.taskUid === asked.uid)?.taskGroupId ?? null
-      held.schedule.commentBoxes.push({
-        id: asked.id,
-        leaderShapeKind: null,
-        text: asked.word,
-        anchorDate: '2026-06-01',
-        anchorTaskGroupId: row,
-        anchorBandFraction: null,
-        anchorTaskUid: null,
-        anchorTaskFigure: null,
-        anchorHighlightBoxId: null,
-        anchorSnapPoint: null,
-        bodyOffsetPx: null,
-        strokeColor: null,
-        strokeWidthPx: null,
-        fillColor: null,
-        fillTransparencyPercent: null,
-        textColor: null,
-      })
+      const row = held.scheduleData.tasks.find((one) => one.uid === asked.uid)?.grs.taskGroupId
+      if (row === undefined) throw new Error(`task ${String(asked.uid)} stands on no task group`)
+      held.scheduleData.commentBoxes = [
+        ...(held.scheduleData.commentBoxes ?? []),
+        {
+          id: asked.id,
+          text: asked.word,
+          style: { fill: { color: { type: 'theme' }, opacityPercent: 100 }, font: { color: { type: 'theme' }, sizePx: 10 } },
+          leaderTarget: { type: 'freePoint', dateTime: '2026-06-01T00:00:00', taskGroupId: row, taskGroupTopOffsetPercent: 50 },
+          bodyOffsetPx: { dx: 0, dy: 0 },
+        },
+      ]
       return JSON.stringify(held)
     },
     { id: COMMENT_BOX_ID, word: COMMENT_BOX_WORD, uid },
@@ -152,7 +144,7 @@ async function openErpSampleWithCommentBox(page: Page): Promise<number> {
   return uid
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function firstTaskUid(page: Page, word: string): Promise<number> {
   const rows = await searchRows(page, word)
   const first = rows.tasks[0]
@@ -160,7 +152,7 @@ async function firstTaskUid(page: Page, word: string): Promise<number> {
   return first
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function searchRows(page: Page, word: string): Promise<{ readonly tasks: number[]; readonly boxes: string[] }> {
   return page.evaluate((asked: string) => {
     const api = (window as unknown as { grSchedulerAgentApi: { readSearchRows(word: string): unknown } }).grSchedulerAgentApi
@@ -172,12 +164,12 @@ async function searchRows(page: Page, word: string): Promise<{ readonly tasks: n
   }, word)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function groupOfTask(page: Page, uid: number): Promise<string> {
   const found = await page.evaluate((asked: number) => {
     const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): unknown } }).grSchedulerAgentApi
-    const held = api.readDocument() as { schedule: { taskGroupMembers: { taskUid: number; taskGroupId: string }[] } }
-    return held.schedule.taskGroupMembers.find((one) => one.taskUid === asked)?.taskGroupId ?? null
+    const held = api.readDocument() as { scheduleData: { tasks: { uid: number; grs: { taskGroupId: string } }[] } }
+    return held.scheduleData.tasks.find((one) => one.uid === asked)?.grs.taskGroupId ?? null
   }, uid)
   if (found === null) throw new Error(`task ${String(uid)} stands on no task group`)
   return found
@@ -195,12 +187,22 @@ function taskGroupAndAncestors(reading: TreeReading, id: string): readonly strin
   return chain
 }
 
+// Spec: SJ-2
 /** @purity pure */
-function statesOf(reading: TreeReading): string {
-  return JSON.stringify({ levelZero: reading.levelZero, rows: reading.rows.map((row) => [row.id, row.treeState]) })
+function expectRevealed(reading: TreeReading, id: string): void {
+  const [target, ...ancestors] = taskGroupAndAncestors(reading, id)
+  expect(reading.rows.find((r) => r.id === target)?.showMode, `SJ-2: task group ${target ?? ''} after the jump`).toBe('shown')
+  for (const above of ancestors) {
+    expect(['shown', 'automatic'], `SJ-2: ancestor ${above} after the jump`).toContain(reading.rows.find((r) => r.id === above)?.showMode)
+  }
 }
 
-/** @purity semi-pure-b */
+/** @purity pure */
+function statesOf(reading: TreeReading): string {
+  return JSON.stringify(reading.rows.map((row) => [row.id, row.showMode]))
+}
+
+/** @purity semi-pure-mutable */
 async function selection(page: Page): Promise<string> {
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi: { readSelection(): unknown } }).grSchedulerAgentApi
@@ -208,7 +210,7 @@ async function selection(page: Page): Promise<string> {
   })
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function boxOf(page: Page, selector: string): Promise<Box | null> {
   return page.evaluate((wanted: string) => {
     const box = document.querySelector(wanted)?.getBoundingClientRect()
@@ -218,9 +220,9 @@ async function boxOf(page: Page, selector: string): Promise<Box | null> {
   }, selector)
 }
 
-// WHY: the range starts at the App Header's lower edge; the element with the role spans the window.
-// see U-32
-/** @purity semi-pure-b */
+// Why: the range starts at the App Header's lower edge; the element with the role spans the window.
+// Spec: U-32
+/** @purity semi-pure-mutable */
 async function scheduleCanvasRange(page: Page): Promise<Box> {
   const header = await boxOf(page, APP_HEADER)
   const view = page.viewportSize()
@@ -229,14 +231,14 @@ async function scheduleCanvasRange(page: Page): Promise<Box> {
   return { x: 0, y: header.bottom, right: view.width, bottom: view.height, width: view.width, height }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function panelBox(page: Page): Promise<Box> {
   const box = await boxOf(page, SEARCH_PANEL)
-  if (box === null) throw new Error('the Search Panel is not on the screen')
+  if (box === null) throw new Error('the Search Window is not on the screen')
   return box
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function drawnTaskUids(page: Page): Promise<number[]> {
   return page.evaluate(
     (panel: string) =>
@@ -248,27 +250,28 @@ async function drawnTaskUids(page: Page): Promise<number[]> {
   )
 }
 
-// WHY: the column a cell stands in is read from the heading above it, which the view marks per SQ row.
-/** @purity semi-pure-b */
+// Why: the column a cell stands in is read from the heading above it, which the view marks per SQ row.
+/** @purity semi-pure-mutable */
 async function cellCenter(page: Page, column: string, rowIndex: number): Promise<Spot> {
   const found = await page.evaluate(
     (asked: { panel: string; column: string; row: number }) => {
       const panel = document.querySelector(asked.panel)
       const heads = Array.from(panel?.querySelectorAll('thead th') ?? [])
       const index = heads.findIndex((one) => one.getAttribute('data-column') === asked.column)
-      const cell = panel?.querySelectorAll('tbody tr')[asked.row]?.children[index]
+      const lines = Array.from(panel?.querySelectorAll(`tbody tr[data-row-at="${String(asked.row)}"]`) ?? [])
+      const cell = lines.flatMap((one) => Array.from(one.children))[index]
       if (index < 0 || cell === undefined) return null
       const box = cell.getBoundingClientRect()
       return { x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 }
     },
     { panel: SEARCH_PANEL, column, row: rowIndex },
   )
-  if (found === null) throw new Error(`the Search Panel draws no ${column} cell in row ${String(rowIndex)}`)
+  if (found === null) throw new Error(`the Search Window draws no ${column} cell in row ${String(rowIndex)}`)
   return found
 }
 
-// WHY: the heading row is the band above the SV-2 field; a point on no entrance is GR-24's.
-/** @purity semi-pure-b */
+// Why: the heading row is the band above the SV-2 field; a point on no entrance is GR-24's.
+/** @purity semi-pure-mutable */
 async function headingBandSpot(page: Page): Promise<Spot> {
   const found = await page.evaluate(
     (asked: { panel: string; field: string }) => {
@@ -316,7 +319,7 @@ async function grabAndHold(page: Page, from: Spot, dx: number, dy: number): Prom
   await page.mouse.down()
   await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 4 })
   await page.mouse.move(from.x + dx, from.y + dy, { steps: 4 })
-  await page.waitForTimeout(300)
+  await nextPaint(page)
 }
 
 test.describe('CR-597 -- the clauses these cases are driven by', () => {
@@ -332,7 +335,7 @@ test.describe('CR-597 -- the clauses these cases are driven by', () => {
     expect(cellOf('T-335', 'WB-8', '置き場と大きさ')).toContain(SV_11_INSIDE)
     expect(cellOf('T-332', 'SJ-1', '定め')).toBe(`${SJ_1_WHERE}${SJ_1_OTHERS}`)
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_OPEN)
-    expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_LEVEL_ZERO)
+    // Why: retired by JDG-3664 (CR-851): level 0 holds no show value, so SJ-2 lost its level-zero sentence.
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_ONE_STEP)
     expect(cellOf('T-332', 'SJ-2', '定め')).toContain(SJ_2_NO_STEP)
     expect(cellOf('T-332', 'SJ-4', '定め')).toContain(SJ_4_CHOOSE)
@@ -411,13 +414,13 @@ test.describe(`SV-5 -- ${SV_5_EACH}${SV_5_NO_ENTER}`, () => {
       const accepted = await one.page.evaluate((asked: number) => {
         const api = (
           window as unknown as {
-            grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): { ok: boolean } }
+            grSchedulerAgentApi: { readStamp(): unknown; applyCommands(request: unknown): { isAccepted: boolean } }
           }
         ).grSchedulerAgentApi
         return api.applyCommands({
           expectedStamp: api.readStamp(),
-          commands: [{ kind: 'setTaskName', taskUid: asked, name: 'Renamed while the search word is typed' }],
-        }).ok
+          commands: [{ type: 'editTask', taskUid: asked, set: { name: 'Renamed while the search word is typed' } }],
+        }).isAccepted
       }, uid)
       expect(accepted).toBe(true)
     } finally {
@@ -437,15 +440,11 @@ test.describe(`SJ-1 -- ${SJ_1_WHERE}${SJ_1_OTHERS}`, () => {
       if (uid === undefined) throw new Error(`the task table holds no row for ${TASK_WORD}`)
       const row = await groupOfTask(one.page, uid)
       const folded = await readTree(one.page)
-      expect(taskGroupAndAncestors(folded, row).map((id) => folded.rows.find((r) => r.id === id)?.treeState)).not.toContain('expanded')
+      expect(folded.rows.find((r) => r.id === row)?.showMode, 'premise: the target task group is not shown').not.toBe('shown')
 
       await pressAt(one.page, await cellCenter(one.page, 'SQ-1', 0))
 
-      const opened = await readTree(one.page)
-      for (const id of taskGroupAndAncestors(opened, row)) {
-        expect(opened.rows.find((r) => r.id === id)?.treeState, `task group ${id} after the jump`).toBe('expanded')
-      }
-      expect(opened.levelZero, SJ_2_LEVEL_ZERO).not.toBe('collapsed')
+      await expectRevealed(await readTree(one.page), row)
       expect(JSON.parse(await selection(one.page))).toMatchObject({ items: [{ kind: 'task', uid }] })
       expect((await boxOf(one.page, PROPERTIES_PANEL))?.width ?? 0, SJ_4_PANEL_KEPT).toBe(0)
     } finally {
@@ -503,10 +502,7 @@ test.describe(`SJ-1 -- ${SJ_1_WHERE}${SJ_1_OTHERS}`, () => {
 
       await pressAt(one.page, await cellCenter(one.page, 'SQ-7', 0))
 
-      const opened = await readTree(one.page)
-      for (const id of taskGroupAndAncestors(opened, row)) {
-        expect(opened.rows.find((r) => r.id === id)?.treeState, `task group ${id} after the jump`).toBe('expanded')
-      }
+      await expectRevealed(await readTree(one.page), row)
       const chosen = JSON.parse(await selection(one.page)) as { items: unknown[] }
       expect(chosen.items).toHaveLength(1)
       expect(JSON.stringify(chosen.items[0])).toContain(COMMENT_BOX_ID)
@@ -542,7 +538,7 @@ test.describe(`SV-10 -- ${SV_10_FOLLOW}`, () => {
     try {
       await one.page.keyboard.press(OPEN_SEARCH)
       await settle(one.page)
-      // WHY: IN-4 puts the focused panel's rung before the drag's, so the focus is taken out of the panel first.
+      // Why: IN-4 puts the focused panel's rung before the drag's, so the focus is taken out of the panel first.
       await one.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
       const start = await panelBox(one.page)
       await grabAndHold(one.page, await headingBandSpot(one.page), Math.round(start.width / 10), -Math.round(start.height / 3))
@@ -617,11 +613,15 @@ test.describe(`SV-10 -- ${SV_10_FOLLOW}`, () => {
 })
 
 test.describe(`RG-16 -- ${RG_16_ROW}`, () => {
-  test('Esc with the focus in the panel closes it', async () => {
+  test('Esc with the focus in the panel closes it, after the first Esc has left the typed field (IN-4, CR-874)', async () => {
     const one = await stage()
     try {
       await openSearch(one.page, TASK_WORD)
       expect(await boxOf(one.page, SEARCH_PANEL)).not.toBeNull()
+      await one.page.keyboard.press('Escape')
+      await settle(one.page)
+      expect(await boxOf(one.page, SEARCH_PANEL), 'the first Esc leaves the field and keeps the panel').not.toBeNull()
+      expect(await one.page.evaluate((panel: string) => document.querySelector(panel)?.contains(document.activeElement) === true, SEARCH_PANEL), 'the focus stays in the panel').toBe(true)
       await one.page.keyboard.press('Escape')
       await settle(one.page)
       expect(await boxOf(one.page, SEARCH_PANEL)).toBeNull()

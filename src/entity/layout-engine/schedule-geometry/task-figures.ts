@@ -1,23 +1,26 @@
-// ScheduleGeometry -- the figures of one task: its shapes, label boxes, marker, resume icon, dummies and fade handles (FR-043).
+// File: ScheduleGeometry: the figures of one task: its shapes, label boxes, marker, resume icon, dummies and fade handles (FR-043).
 // @unit      UF-144  (docs/spec/05-07-design.md, table T-075)
 // @component ScheduleGeometry, layer layoutEngine (table T-062)
 // @purity    pure
 
-import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
+import { isCanvasElementVisible, isTimeOfDayVisibleOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   dayOf,
-  lastDayForLength,
   planActualState,
   progressMarkerOf,
   textOfDay,
+  workingDayWalkerOf,
   type CalendarDay,
   type Task,
+  type WorkingDayWalker,
 } from '../../document-model/schedule/schedule'
 import {
+  DEFAULT_MILESTONE_GLYPH,
   NOT_STORED_LABEL_SIZES,
   assigneeAnchorOf,
   deadlineHeadHalfWidthOf,
   dummyBandOf,
+  isThinLineShape,
   labelLayoutOf,
   labelReferenceOf,
   markerDiameterOf,
@@ -38,6 +41,7 @@ import {
   type DeadlineGeometry,
   type DummyGeometry,
   type GeometryInputs,
+  type LabelPull,
   type MarkerGeometry,
   type MilestoneLayer,
   type MilestoneLayerRole,
@@ -48,7 +52,7 @@ import {
   type TaskGeometry,
 } from './schedule-geometry'
 
-// see T-012a
+// Spec: FD-1, FD-2, FD-3, IMPS-1909
 /** @purity pure */
 function fadedOutline(x0: number, x1: number, top: number, height: number,
                       fadeIn: number, fadeOut: number): Path {
@@ -61,7 +65,7 @@ function fadedOutline(x0: number, x1: number, top: number, height: number,
   ]
 }
 
-// see GA-7, GA-8, FD-4, FD-5
+// Spec: GA-7, GA-8, FD-4, FD-5
 /** @purity pure */
 function fadeHandlePoints(placed: TaskPlacement, planTop: number): readonly Point[] {
   return [
@@ -70,13 +74,13 @@ function fadeHandlePoints(placed: TaskPlacement, planTop: number): readonly Poin
   ]
 }
 
-// see LF-6
+// Spec: LF-6
 /** @purity pure */
 function chevronNotch(width: number, height: number, settings: DrawnSettings): number {
   return Math.min(width * settings.chevronNotchOfWidth, height * settings.chevronNotchOfHeight)
 }
 
-// see SH-2, FD-5
+// Spec: SH-2, FD-5
 /** @purity pure */
 function chevronOutline(x0: number, x1: number, top: number, height: number,
                         startNotch: number, endTip: number): Path {
@@ -97,17 +101,16 @@ interface FadeEnds {
   readonly fadeOut: number | null
 }
 
-// see FD-6a
 const UNSET_FADE: FadeEnds = { fadeIn: null, fadeOut: null }
 
-// see FD-5, LF-6
-// TRAP: each end from its own fade; one fade must never reshape the other end (FD-5 MUST NOT).
+// Spec: FD-5, LF-6
+// Trap: each end from its own fade; one fade must never reshape the other end (FD-5 MUST NOT).
 /** @purity pure */
 function chevronBarOf(placed: TaskPlacement, x0: number, x1: number, top: number, height: number,
                       fade: FadeEnds, isActual: boolean, settings: DrawnSettings): BarGeometry {
   const planNotch = chevronNotch(placed.width, placed.planHeight, settings)
   const unfaded = isActual ? planNotch * settings.actualOfPlan : planNotch
-  // TRAP: null, never 0, takes the plain depth: a 0 end is drawn flat (FD-5).
+  // Trap: null, never 0, takes the plain depth: a 0 end is drawn flat (FD-5).
   const startNotch = fade.fadeIn ?? unfaded
   const endTip = fade.fadeOut ?? unfaded
   return { form: 'outline', points: chevronOutline(x0, x1, top, height, startNotch, endTip) }
@@ -140,8 +143,7 @@ interface ShapeSource {
   readonly rule?: string
 }
 
-// see LF-18
-// WHY: flattened only for the hit and the boxes; fine enough that a pointer never finds a corner.
+// Why: flattened only for the hit and the boxes; fine enough that a pointer never finds a corner.
 const CURVE_STEPS_PER_TURN = 48
 
 const PATH_ARITY: Readonly<Record<string, number>> = { M: 2, L: 2, H: 1, V: 1, Q: 4, A: 7, Z: 0 }
@@ -209,7 +211,7 @@ function sampled(steps: number, pointAt: (fraction: number) => Point): Point[] {
 
 /** @purity pure */
 function quadraticPoints(from: Point, curve: { readonly control: Point; readonly to: Point }): Point[] {
-  return sampled(CURVE_STEPS_PER_TURN / 4, (t) => {
+  return sampled(CURVE_STEPS_PER_TURN / 4, /** @purity pure */ (t) => {
     const u = 1 - t
     return point(
       u * u * from.x + 2 * u * t * curve.control.x + t * t * curve.to.x,
@@ -230,7 +232,7 @@ interface ArcFrame {
   readonly swept: number
 }
 
-// WHY: the endpoint-to-center conversion of the SVG arc, so the hit outline follows the drawn curve.
+// Why: the endpoint-to-center conversion of the SVG arc, so the hit outline follows the drawn curve.
 /** @purity pure */
 function arcFrameOf(from: Point, arc: ArcSegment): ArcFrame {
   const turn = (arc.rotation * Math.PI) / 180
@@ -271,7 +273,7 @@ function arcPoints(from: Point, arc: ArcSegment): Point[] {
   return sampled(steps, (fraction) => onArc(frame, fraction))
 }
 
-// TRAP: a half arc bulges once its ends are rounded to the drawn grid (the radius lands under half the chord); quarters never do.
+// Trap: a half arc bulges once its ends are rounded to the drawn grid (the radius lands under half the chord); quarters never do.
 /** @purity pure */
 function quarterArcs(from: Point, arc: ArcSegment): readonly ArcSegment[] {
   const frame = arcFrameOf(from, arc)
@@ -311,16 +313,16 @@ function ringsOf(segments: readonly PathSegment[]): Point[][] {
 }
 
 /** @purity pure */
-function oriented(ring: readonly Point[], positive: boolean): Point[] {
+function oriented(ring: readonly Point[], isPositive: boolean): Point[] {
   let twiceArea = 0
   for (let index = 0, back = ring.length - 1; index < ring.length; back = index, index += 1) {
     twiceArea += ring[back]!.x * ring[index]!.y - ring[index]!.x * ring[back]!.y
   }
-  return twiceArea > 0 === positive ? [...ring] : [...ring].reverse()
+  return twiceArea > 0 === isPositive ? [...ring] : [...ring].reverse()
 }
 
-// see LF-18, HT-1
-// TRAP: each later ring is reached from the first ring's start and walked back, so the bridges cancel under non-zero.
+// Spec: LF-18, HT-1
+// Trap: each later ring is reached from the first ring's start and walked back, so the bridges cancel under non-zero.
 /** @purity pure */
 function joinedRings(rings: readonly (readonly Point[])[]): Path {
   const first = rings[0]
@@ -330,13 +332,13 @@ function joinedRings(rings: readonly (readonly Point[])[]): Path {
   return out
 }
 
-// WHY: bodies stay apart, each painted over the one behind it; a run of lines or dots is one element.
+// Why: bodies stay apart, each painted over the one behind it; a run of lines or dots is one element.
 /** @purity pure */
 function mergedLayers(layers: readonly MilestoneLayer[]): readonly MilestoneLayer[] {
   const out: MilestoneLayer[] = []
   for (const layer of layers) {
     const last = out[out.length - 1]
-    if (last !== undefined && layer.role !== 'body' && last.role === layer.role && last.evenOdd === layer.evenOdd) {
+    if (last !== undefined && layer.role !== 'body' && last.role === layer.role && last.isEvenOddFill === layer.isEvenOddFill) {
       out[out.length - 1] = { ...last, segments: [...last.segments, ...layer.segments] }
     } else {
       out.push(layer)
@@ -345,8 +347,7 @@ function mergedLayers(layers: readonly MilestoneLayer[]): readonly MilestoneLaye
   return out
 }
 
-// see LF-18, F-044, DFC-1227
-// WHY: keyed over the generated union, so a role figure F-044 adds or drops stops the build here.
+// Why: keyed over the generated union, so a role figure F-044 adds or drops stops the build here.
 const LAYER_ROLES: Readonly<Record<MilestoneLayerRole, true>> = { body: true, inner: true, dot: true, shade: true }
 
 /** @purity pure */
@@ -354,17 +355,17 @@ function isLayerRole(role: string): role is MilestoneLayerRole {
   return Object.hasOwn(LAYER_ROLES, role)
 }
 
-// see LF-18, F-044
-// TRAP: an even-odd body keeps its first ring and turns the others into holes; a nested island would be lost.
+// Spec: LF-18, F-044
+// Trap: an even-odd body keeps its first ring and turns the others into holes; a nested island would be lost.
 /** @purity pure */
 function unitShapeOf(source: readonly ShapeSource[]): UnitShape {
-  const layers = mergedLayers(source.map((one) => {
+  const layers = mergedLayers(source.map(/** @purity pure */ (one) => {
     if (!isLayerRole(one.role)) throw new Error(`milestone-shapes.json: unknown role "${one.role}"`)
-    return { role: one.role, evenOdd: one.rule === 'evenodd', segments: pathSegmentsOf(one.d) }
+    return { role: one.role, isEvenOddFill: one.rule === 'evenodd', segments: pathSegmentsOf(one.d) }
   }))
   const rings = layers
     .filter((layer) => layer.role === 'body')
-    .flatMap((layer) => ringsOf(layer.segments).map((ring, index) => oriented(ring, !layer.evenOdd || index === 0)))
+    .flatMap((layer) => ringsOf(layer.segments).map((ring, index) => oriented(ring, !layer.isEvenOddFill || index === 0)))
   return { layers, outline: joinedRings(rings) }
 }
 
@@ -372,8 +373,8 @@ const UNIT_SHAPES: ReadonlyMap<string, UnitShape> = new Map(
   milestoneShapes.shapes.map((shape) => [shape.glyph, unitShapeOf(shape.layers)]),
 )
 
-// see LF-10, S-48
-// WHY: the star alone is built here, not read from F-044: S-48 is a document setting, and F-044 draws its default.
+// Spec: LF-10, S-48
+// Why: the star alone is built here, not read from F-044: S-48 is a document setting, and F-044 draws its default.
 /** @purity pure */
 function starShapeOf(innerOfOuter: number): UnitShape {
   const origin = point(0, 0)
@@ -385,7 +386,7 @@ function starShapeOf(innerOfOuter: number): UnitShape {
   const ring = corners.map((one) => point(one.x, one.y - lift))
   const segments: PathSegment[] = ring.map((one, index) => ({ command: index === 0 ? 'M' : 'L', to: one }))
   segments.push({ command: 'Z' })
-  return { layers: [{ role: 'body', evenOdd: false, segments }], outline: ring }
+  return { layers: [{ role: 'body', isEvenOddFill: false, segments }], outline: ring }
 }
 
 /** @purity pure */
@@ -417,7 +418,7 @@ function placedSegment(segment: PathSegment, center: Point, half: number): PathS
   }
 }
 
-// see LF-10, LF-18, DM-4
+// Spec: LF-10, LF-18, DM-4, IMPS-1323, IMPS-1881, FR-079
 /** @purity pure */
 function milestoneBarOf(center: Point, side: number, glyph: MilestoneGlyph,
                         starInnerOfOuter: number): BarGeometry {
@@ -428,26 +429,26 @@ function milestoneBarOf(center: Point, side: number, glyph: MilestoneGlyph,
     points: unit.outline.map((one) => placedPoint(one, center, half)),
     layers: unit.layers.map((layer) => ({
       role: layer.role,
-      evenOdd: layer.evenOdd,
+      isEvenOddFill: layer.isEvenOddFill,
       segments: layer.segments.map((segment) => placedSegment(segment, center, half)),
     })),
   }
 }
 
-// see XS-5, XS-6
-// TRAP: repeats lineBar's XS-5 head height and XS-5 dot size; change both together.
+// Spec: XS-5, XS-6
+// Trap: repeats lineBar's XS-5 head height and XS-5 dot size; change both together.
 /** @purity pure */
-function lineEndHalfHeight(kind: 'arrow' | 'endpointSpan', settings: DrawnSettings): number {
+function lineEndHalfHeight(kind: 'arrow' | 'dumbbell', settings: DrawnSettings): number {
   return (kind === 'arrow' ? settings.thinArrowHeadHeight : settings.spanDotSize) / 2
 }
 
-// see LF-7, LF-8, XS-5
+// Spec: LF-7, LF-8, XS-5, IMPS-1688, IMPS-1699, IMPS-1698
 /** @purity pure */
 function lineBar(kind: ShapeKind, x0: number, x1: number, middle: number,
                  settings: DrawnSettings): BarGeometry {
   const stroke = settings.thinStrokeWidth
   if (kind === 'arrow') {
-    // TRAP: the head's length is capped by the span, its height never is: XS-5 holds the tiers still.
+    // Trap: the head's length is capped by the span, its height never is: XS-5 holds the tiers still.
     const length = Math.min(settings.thinArrowHeadLength, (x1 - x0) * settings.arrowHeadOfSpan)
     const half = lineEndHalfHeight('arrow', settings)
     return {
@@ -463,7 +464,7 @@ function lineBar(kind: ShapeKind, x0: number, x1: number, middle: number,
       dots: [],
     }
   }
-  const radius = lineEndHalfHeight('endpointSpan', settings)
+  const radius = lineEndHalfHeight('dumbbell', settings)
   return {
     form: 'line',
     from: point(x0, middle),
@@ -474,8 +475,8 @@ function lineBar(kind: ShapeKind, x0: number, x1: number, middle: number,
   }
 }
 
-// see FR-109
-// WHY: a head or an end dot says "it ended here"; a suspended Task's actual line stops flat on the stop day.
+// Spec: IMPS-1701
+// Why: a head or an end dot says "it ended here"; a suspended Task's actual line stops flat on the stop day.
 /** @purity pure */
 function stoppedWhileSuspended(task: Task, bar: BarGeometry): BarGeometry {
   const state = planActualState(task)
@@ -484,14 +485,8 @@ function stoppedWhileSuspended(task: Task, bar: BarGeometry): BarGeometry {
   return { ...bar, to: end, head: null, dots: bar.dots.slice(0, -1) }
 }
 
-// see T-012
-/** @purity pure */
-export function isThinShape(shapeKind: ShapeKind): boolean {
-  return shapeKind === 'arrow' || shapeKind === 'endpointSpan'
-}
-
-// see XS-4, XS-5, XS-6, XS-7
-// TRAP: shape-cross-sections.ts reserves the same three tiers (shapeHeightOf, labelLiftOf); change them together.
+// Spec: XS-4, XS-5, XS-6, XS-7, IMPS-1681, IMPS-1684, IMPS-1694, IMPS-1696
+// Trap: shape-cross-sections.ts reserves the same three tiers (shapeHeightOf, labelLiftOf); change them together.
 /** @purity pure */
 export function thinTierMiddle(placed: TaskPlacement, settings: DrawnSettings,
                         isActual: boolean): number {
@@ -500,6 +495,7 @@ export function thinTierMiddle(placed: TaskPlacement, settings: DrawnSettings,
   return isActual ? planMiddle + stroke + settings.actualGap : planMiddle
 }
 
+// Spec: IMPS-1879, DM-8, FR-160
 /** @purity pure */
 function barOf(inputs: GeometryInputs, placed: TaskPlacement, x0: number, x1: number,
                top: number, height: number, isActual: boolean): BarGeometry {
@@ -509,30 +505,50 @@ function barOf(inputs: GeometryInputs, placed: TaskPlacement, x0: number, x1: nu
     return milestoneBarOf(point((x0 + x1) / 2, top + height / 2), height, placed.milestoneGlyph,
                           settings.starInnerOfOuter)
   }
-  if (kind === 'arrow' || kind === 'endpointSpan') {
-    // TRAP: the tier, never top + height / 2: XS-5 and XS-6 stack the two lines by their own edges.
+  if (kind === 'arrow' || kind === 'dumbbell') {
+    // Trap: the tier, never top + height / 2: XS-5 and XS-6 stack the two lines by their own edges.
     return lineBar(kind, x0, x1, thinTierMiddle(placed, settings, isActual), settings)
   }
-  // TRAP: read the plan's fades off the placement, never clamp again: LC-6 judged the fit with these numbers.
+  // Trap: read the plan's fades off the placement, never clamp again: LC-6 judged the fit with these numbers.
   const fade: FadeEnds = isActual
     ? UNSET_FADE
     : {
-        fadeIn: placed.fadeInUnset ? null : placed.fadeInPx,
-        fadeOut: placed.fadeOutUnset ? null : placed.fadeOutPx,
+        fadeIn: placed.isFadeInUnset ? null : placed.fadeInPx,
+        fadeOut: placed.isFadeOutUnset ? null : placed.fadeOutPx,
       }
   if (kind === 'chevron') return chevronBarOf(placed, x0, x1, top, height, fade, isActual, settings)
   return { form: 'outline', points: fadedOutline(x0, x1, top, height, fade.fadeIn ?? 0, fade.fadeOut ?? 0) }
 }
 
-// see FR-133, T-315
+// Spec: BL-2, T-012, LF-6, LF-7, LF-10
+// Why: the current Task's shape without its fades: a fade is the current Task's own data (FR-075), never the pre-change plan's.
+// Trap: a point in time or a span follows the pre-change milestone flag; when the current shape is of the other kind, take that kind's default (SH-1, AT-101).
+/** @purity pure */
+export function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top: number, height: number,
+                              isPointInTime: boolean, settings: DrawnSettings): BarGeometry {
+  const isMilestoneShape = placed.shapeKind === 'milestone'
+  if (isPointInTime) {
+    const glyph = isMilestoneShape ? placed.milestoneGlyph : DEFAULT_MILESTONE_GLYPH
+    return milestoneBarOf(point(x0, top + height / 2), height, glyph, settings.starInnerOfOuter)
+  }
+  const kind = isMilestoneShape ? 'rectangle' : placed.shapeKind
+  if (kind === 'arrow' || kind === 'dumbbell') return lineBar(kind, x0, x1, top + height / 2, settings)
+  if (kind === 'chevron') {
+    const notch = chevronNotch(x1 - x0, height, settings)
+    return { form: 'outline', points: chevronOutline(x0, x1, top, height, notch, notch) }
+  }
+  return { form: 'outline', points: fadedOutline(x0, x1, top, height, 0, 0) }
+}
+
+// Spec: IMPS-604, IMPS-624, IMPS-609
 /** @purity pure */
 function diagnosedSymbolOf(inputs: GeometryInputs, taskUid: number): 'DG-1' | 'DG-2' | 'DG-3' | undefined {
   const diagnostics = inputs.delayDiagnostics
-  if (diagnostics === undefined || !diagnostics.shown) return undefined
+  if (diagnostics === undefined || !diagnostics.isShown) return undefined
   return diagnostics.symbolByUid.get(taskUid)
 }
 
-// see RF-1, RF-3
+// Spec: IMPS-1710
 /** @purity pure */
 function drawnReferenceOf(inputs: GeometryInputs, placed: TaskPlacement): LabelReference {
   const settings = inputs.settings
@@ -546,39 +562,41 @@ function drawnReferenceOf(inputs: GeometryInputs, placed: TaskPlacement): LabelR
   return labelReferenceOf(placed.shapeKind, plan, fade, band, settings)
 }
 
-// see LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, LP-7, LP-8
+// Why: with no floor, T-273 gives the lead and the marker from the end it sets the name by (IMPS-2035).
 /** @purity pure */
 function drawnLabelLayoutOf(inputs: GeometryInputs, task: Task,
-                            placed: TaskPlacement): LabelLayout {
+                            placed: TaskPlacement, isFloored = true): LabelLayout {
   const settings = inputs.settings
   const reference = drawnReferenceOf(inputs, placed)
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
   return labelLayoutOf(
     placed.shapeKind,
-    reference,
+    isFloored ? reference : { ...reference, nameFloor: Number.NEGATIVE_INFINITY },
     placed.labelTextWidth,
     diameter,
-    settings.isProgressMarkerVisible,
+    isCanvasElementVisible(settings, 'isProgressStatusMarkVisible'),
     outwardStartOf(reference.x + reference.width, task, placed.shapeKind, diameter),
     settings,
+    // Why: a hidden plan diamond is not drawn, so it is not weighed (LP-7 reads "drawn" as IMPS-1716 does).
+    inputs.isPlanVisible ? placed.x + placed.width : null,
   )
 }
 
-// see XS-3, XS-4
+// Spec: XS-3, XS-4
 /** @purity pure */
 function labelTierMiddleOf(placed: TaskPlacement, settings: DrawnSettings): number {
-  if (placed.shapeKind !== 'arrow' && placed.shapeKind !== 'endpointSpan') {
+  if (placed.shapeKind !== 'arrow' && placed.shapeKind !== 'dumbbell') {
     return placed.y + placed.planHeight / 2
   }
   return labelTopOf(settings, placed, placed.labelFontSize) + placed.labelFontSize / 2
 }
 
-// see LF-11, XS-3, XS-4
+// Spec: LF-11, XS-3, XS-4, NG-4, IMPS-487
 /** @purity pure */
 function markerOf(inputs: GeometryInputs, task: Task,
                   placed: TaskPlacement): MarkerGeometry | null {
   const settings = inputs.settings
-  if (!settings.isProgressMarkerVisible) return null
+  if (!isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')) return null
   const markerLeft = drawnLabelLayoutOf(inputs, task, placed).markerLeft
   if (markerLeft === null) return null
   const radius = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings) / 2
@@ -586,24 +604,24 @@ function markerOf(inputs: GeometryInputs, task: Task,
     symbol: progressMarkerOf(task, inputs.statusDate, diagnosedSymbolOf(inputs, task.uid)),
     center: point(markerLeft + radius, labelTierMiddleOf(placed, settings)),
     radius,
-    // see GA-18, FR-013, S-584
-    // WHY: the x of the edge the marker stands off (T-273); optional, so a hand-built geometry may omit it.
+    // Why: the x of the edge the marker stands off (T-273); optional, so a hand-built geometry may omit it.
     standsOffX: markerLeft - settings.progressMarkerEdgeGap,
   }
 }
 
-// see DA-1, DA-2, DA-3, DA-4, DA-5
-// TRAP: gate on no toggle, unlike markerOf: hiding the plan or the markers must not hide the deadline (DA-1).
+// Spec: DA-1, DA-2, DA-3, DA-4, DA-5
+// Trap: gate on no toggle, unlike markerOf: hiding the plan or the markers must not hide the deadline (DA-1).
 /** @purity pure */
 function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeometry | null {
   const x = placed.deadlineX
   if (x === null) return null
   const d = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const top = labelTierMiddleOf(placed, settings) - d / 2
-  const tipY = top + d
-  const headY = tipY - d * NOT_STORED_DEADLINE_MARK_SIZES['S-366']
+  const m = d * NOT_STORED_DEADLINE_MARK_SIZES['S-644']
+  const top = isThinLineShape(placed.shapeKind) ? labelTierMiddleOf(placed, settings) - d / 2 : placed.y
+  const tipY = top + m
+  const headY = tipY - m * NOT_STORED_DEADLINE_MARK_SIZES['S-366']
   const head = deadlineHeadHalfWidthOf(d)
-  const shaft = (d * NOT_STORED_DEADLINE_MARK_SIZES['S-367']) / 2
+  const shaft = (m * NOT_STORED_DEADLINE_MARK_SIZES['S-367']) / 2
   return {
     outline: [
       point(x - shaft, top),
@@ -614,11 +632,12 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
       point(x + shaft, headY),
       point(x + shaft, top),
     ],
-    haloWidth: d * settings.labelHaloOfFont,
+    // Trap: never labelHaloOfFont (S-34): the mark's edge has its own ratio (DA-3, BGQA60).
+    haloWidth: m * NOT_STORED_DEADLINE_MARK_SIZES['S-645'],
   }
 }
 
-// see LF-13, XS-10, XS-12, S-25
+// Spec: LF-13, XS-10, XS-12, S-25, IMPS-1897, IMPS-1901, OR-2, IMPS-1689, IMPS-1702, IMPS-1729, IMPS-1730, IMPS-458
 /** @purity pure */
 function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                   settings: DrawnSettings): ResumeGeometry {
@@ -629,13 +648,13 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleInvalid)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
   const x = resumeDay === null ? stopX : xFromDay(inputs.layout, resumeDay)
-  const middle = isThinShape(placed.shapeKind)
+  const middle = isThinLineShape(placed.shapeKind)
     ? thinTierMiddle(placed, settings, true)
     : labelTierMiddleOf(placed, settings)
   const arm = side * settings.resumeArmOfMarker
   const head = side * settings.resumeHeadOfMarker
   return {
-    // TRAP: the stem follows `side`, not the diameter; an undecided resume shrinks the
+    // Trap: the stem follows `side`, not the diameter; an undecided resume shrinks the
     // whole drawn icon by S-25, while GA-20 keeps `box` below at the marker's diameter.
     arm: [point(x, middle + side / 2), point(x, middle), point(x + arm, middle)],
     head: [
@@ -650,31 +669,49 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   }
 }
 
-// see DM-3, FR-158
+// Spec: DM-3, FR-158
 /** @purity pure */
 function dummyAxisOf(inputs: GeometryInputs): { readonly pxPerDay: number; readonly isTimeOfDayVisible: boolean } {
-  return { pxPerDay: inputs.layout.pxPerDay, isTimeOfDayVisible: inputs.settings.isTimeOfDayVisible }
+  return { pxPerDay: inputs.layout.pxPerDay, isTimeOfDayVisible: isTimeOfDayVisibleOf(inputs.settings) }
 }
 
-// TRAP: keyed by textOfDay, since two equal CalendarDay records are not one Map key.
+// Spec: IMPS-446
+// Why: the last day the writer puts (edit-task.ts), not the half-open end: a one-day dummy ends on its own day (JDG-15).
+/** @purity pure */
+function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, walker: WorkingDayWalker, from: CalendarDay): CalendarDay {
+  return walker.lastDayForLength(from, inputs.settings.actualInitialDuration)
+}
+
+// Spec: IMPS-446, DM-2, IMPS-2081
+// Why: the last day of every dummy dummiesOf reaches, made once before the first Task is drawn (RVF-46); the test is
+// dummiesOf's own, so no Task meets a walk it did not meet before.
+// Trap: keyed by textOfDay, since two equal CalendarDay records are not one Map key.
+/** @purity pure */
+export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>): ReadonlyMap<string, CalendarDay> {
+  const ends = new Map<string, CalendarDay>()
+  if (!inputs.isActualVisible || isTimeOfDayVisibleOf(inputs.settings)) return ends
+  const walker = workingDayWalkerOf(inputs.within)
+  for (const placed of inputs.layout.placements) {
+    if (placed.actualX !== null || placed.actualPlacement === 'sideways') continue
+    const from = dayOf(inputs.taskByUid.get(placed.taskUid)?.start)
+    if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, walker, from))
+  }
+  return ends
+}
+
+// Spec: IMPS-446
 /** @purity pure */
 function dummyEndOf(inputs: GeometryInputs, from: CalendarDay): CalendarDay {
-  const key = textOfDay(from)
-  const held = inputs.dummyEndByFrom.get(key)
-  if (held !== undefined) return held
-  // WHY: the last day the writer puts (edit-task.ts), not the half-open end: a one-day dummy ends on its own day (JDG-15).
-  const made = lastDayForLength(inputs.within, from, inputs.settings.actualInitialDuration)
-  inputs.dummyEndByFrom.set(key, made)
-  return made
+  return inputs.dummyEndByFrom.get(textOfDay(from)) ?? dummyLastDayOf(inputs, workingDayWalkerOf(inputs.within), from)
 }
 
-// see FR-043, T-240
+// Spec: DM-14, DM-2, DM-7, IMPS-435, IMPS-442, IMPS-444, IMPS-445, T-240, NG-2, IMPS-430, IMPS-1708, DM-9
 /** @purity pure */
 function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                    actualHeight: number): readonly DummyGeometry[] {
-  // TRAP: empties only what is drawn and grabbed; the room stays in the layout's dummyReach (DM-14, FR-049).
+  // Trap: empties only what is drawn and grabbed; the room stays in the layout's dummyReach (DM-14, FR-049).
   if (!inputs.isActualVisible || placed.actualX !== null) return []
-  // WHY: the plan start itself, not the working day after it: the mark stands where the actual would start (DM-1).
+  // Why: the plan start itself, not the working day after it: the mark stands where the actual would start (DM-1).
   const from = dayOf(task.start)
   if (from === null) return []
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, inputs.settings)
@@ -683,7 +720,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   const planMiddle = placed.y + placed.planHeight / 2
 
   if (placed.actualPlacement === 'sideways') {
-    // WHY: the same box and barOf call as a same-day actual milestone in taskGeometryOf (DM-12, FR-043).
+    // Why: the same box and barOf call as a same-day actual milestone in taskGeometryOf (DM-12, FR-043).
     const side = actualHeight
     const ink: ScreenRect = {
       x: fromX - side / 2,
@@ -696,36 +733,35 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   }
 
   const width = drawn.width
-  const thin = isThinShape(placed.shapeKind)
+  const thin = isThinLineShape(placed.shapeKind)
   const band = thin ? inputs.settings.thinStrokeWidth : actualHeight
-  // TRAP: the band follows actualPlacement (LF-9); the plan's mid-line would put an SH-3 / SH-4 dummy on the plan line.
+  // Trap: the band follows actualPlacement (LF-9); the plan's mid-line would put an SH-3 / SH-4 dummy on the plan line.
   const middle = thin
     ? thinTierMiddle(placed, inputs.settings, true)
     : planMiddle
   const top = middle - band / 2
-  // TRAP: every dummy of one Task shares this ink; item-hit-area.ts reads the first one only.
+  // Trap: every dummy of one Task shares this ink; item-hit-area.ts reads the first one only.
   const ink: ScreenRect = { x: fromX, y: top, width, height: band }
-  // WHY: one barOf call shared by both dummies: the mark is a one-day actual's shape (DM-2, DM-4).
+  // Why: one barOf call shared by both dummies: the mark is a one-day actual's shape (DM-2, DM-4).
   const figure = barOf(inputs, placed, fromX, fromX + width, top, band, true)
-  // WHY: with time of day shown the dummy's actual ends where the mark does (DM-2, JDG-2108); without, on its last day.
-  const endX = inputs.settings.isTimeOfDayVisible ? fromX + width : xFromDay(inputs.layout, dummyEndOf(inputs, from))
+  // Why: with time of day shown the dummy's actual ends where the mark does (DM-2, JDG-2108); without, on its last day.
+  const endX = isTimeOfDayVisibleOf(inputs.settings) ? fromX + width : xFromDay(inputs.layout, dummyEndOf(inputs, from))
   return [
     { grab: thin ? 'GA-21' : 'GA-5', at: point(fromX, middle), ink, figure },
     { grab: thin ? 'GA-22' : 'GA-6', at: point(endX, middle), ink, figure },
   ]
 }
 
-// see T-012, OC-10, XS-4
+// Spec: T-012, OC-10, XS-4, DS-3, IMPS-1681, IMPS-1695, IMPS-1883, IMPS-1884, IMPS-1885
 /** @purity pure */
 function labelTopOf(settings: DrawnSettings, placed: TaskPlacement, height: number): number {
-  if (!isThinShape(placed.shapeKind)) return placed.y + (placed.height - height) / 2
-  // see DS-3
+  if (!isThinLineShape(placed.shapeKind)) return placed.y + (placed.height - height) / 2
   const lift = NOT_STORED_LABEL_SIZES['S-196'] * displayRatioOf(settings)
   return placed.y - lift - height
 }
 
-// see GR-10, LC-6, LP-1, LP-3
-// TRAP: use placed.labelFontSize, never a fresh formula: LC-5 measured with it, and FR-094's floors disagree.
+// Spec: GR-10, LC-6, LP-1, LP-3
+// Trap: use placed.labelFontSize, never a fresh formula: LC-5 measured with it, and FR-094's floors disagree.
 /** @purity pure */
 function labelBoxOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): ScreenRect | null {
   if (placed.label === '') return null
@@ -738,7 +774,7 @@ function labelBoxOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): 
   }
 }
 
-// see OC-2, FR-090, XS-3, XS-4, XS-8, SH-5, F-024
+// Spec: OC-2, FR-090, XS-3, XS-4, XS-8, SH-5, F-024, IMPS-1714, IMPS-1715, IMPS-1716, IMPS-1718, IMPS-926, IMPS-927, IMPS-924, S-227, IMPS-2106
 /** @purity pure */
 function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): ScreenRect | null {
   if (placed.outsideLabel === '') return null
@@ -748,20 +784,81 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
   const drawnStart = inputs.isActualVisible && placed.actualX !== null
     ? Math.min(placed.x, placed.actualX)
     : placed.x
+  // Why: a hidden plan diamond is not drawn, so it is not weighed (IMPS-1716 reads "drawn" as IMPS-1715 does).
   const anchor = assigneeAnchorOf(
     placed.shapeKind,
     drawnReferenceOf(inputs, placed),
     drawnStart,
-    settings,
+    inputs.isPlanVisible ? placed.x : null,
   )
   return {
-    x: anchor - settings.assigneeLabelGap - width,
+    x: anchor - settings.assigneeLabelGap - (height * settings.labelHaloOfFont) / 2 - width,
     y: labelTierMiddleOf(placed, settings) - height / 2,
     width,
     height,
   }
 }
 
+// Spec: IMPS-2034, IMPS-2037, IMPS-1709
+/** @purity pure */
+function drawnShapeEndOf(inputs: GeometryInputs, placed: TaskPlacement, dummies: readonly DummyGeometry[],
+                         reference: LabelReference): number {
+  const ends: number[] = []
+  for (const { ink } of dummies) ends.push(ink.x + ink.width)
+  if (inputs.isPlanVisible) ends.push(placed.x + placed.width)
+  if (inputs.isActualVisible && placed.actualX !== null) {
+    const side = placed.planHeight * inputs.settings.actualOfPlan
+    ends.push(placed.actualPlacement === 'sideways' ? placed.actualX + side / 2 : placed.actualX + placed.actualWidth)
+  }
+  return ends.length === 0 ? reference.x + reference.width : Math.max(...ends)
+}
+
+// Spec: IMPS-2034, IMPS-2035, IMPS-2042, IMPS-2043, LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, XS-3, XS-4, S-646
+/** @purity pure */
+function labelPullOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
+                     assigneeLabel: ScreenRect | null, dummies: readonly DummyGeometry[]): LabelPull | null {
+  // Why: a milestone is a point, gone with its label once outside (IMPS-2042).
+  if (placed.shapeKind === 'milestone') return null
+  const unfloored = drawnLabelLayoutOf(inputs, task, placed, false)
+  const { settings } = inputs
+  const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
+  const reference = drawnReferenceOf(inputs, placed)
+  const isInside = isThinLineShape(placed.shapeKind) || unfloored.isFitting
+  const anchor = isInside ? reference.x : reference.x + reference.width
+  const markWidth = diameter * NOT_STORED_PULLED_NAME_MARK_SIZES['S-646']
+  return {
+    anchor,
+    referenceStart: reference.x,
+    drawnEnd: drawnShapeEndOf(inputs, placed, dummies, reference),
+    nameFloor: isInside ? reference.nameFloor : Number.NEGATIVE_INFINITY,
+    lead: unfloored.nameX - anchor,
+    markerOffset: unfloored.markerLeft === null ? null : unfloored.markerLeft - anchor,
+    assigneeLeft: assigneeLabel === null ? null : assigneeLabel.x,
+    assigneeRoom: assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGap + (placed.labelFontSize * settings.labelHaloOfFont) / 2,
+    // Trap: the mark and S-32 count while the mark is not drawn too, or the label jumps where it appears (IMPS-2034).
+    offset: settings.labelPad + markWidth + settings.labelGap,
+    mark: { inset: settings.labelPad, width: markWidth, height: diameter, middleY: labelTierMiddleOf(placed, settings) },
+  }
+}
+
+// Spec: LF-9, NG-2, IMPS-398, XS-2, XS-9
+/** @purity pure */
+function actualBarOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, actualHeight: number): BarGeometry | null {
+  if (!inputs.isActualVisible || placed.actualX === null) return null
+  const planTop = placed.y
+  const x0 = placed.actualX
+  if (placed.actualPlacement === 'sideways') {
+    const side = placed.planHeight * inputs.settings.actualOfPlan
+    const top = planTop + (placed.planHeight - side) / 2
+    return barOf(inputs, placed, x0 - side / 2, x0 + side / 2, top, side, true)
+  }
+  const top = placed.actualPlacement === 'inside'
+    ? planTop + (placed.planHeight - actualHeight) / 2
+    : planTop + placed.planHeight + inputs.settings.actualGap
+  return stoppedWhileSuspended(task, barOf(inputs, placed, x0, x0 + placed.actualWidth, top, actualHeight, true))
+}
+
+// Spec: LF-9, SWS-4, NG-1, NG-2, NG-5, NG-9, IMPS-398, IMPS-1661, IMPS-1674, IMPS-1709, IMPS-1728, IMPS-1731, IMPS-1738, XS-1, XS-2, XS-9, IMPS-1620, IMPS-456, IMPS-866, IMPS-1888
 /** @purity pure */
 export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): TaskGeometry {
   const settings = inputs.settings
@@ -772,23 +869,11 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
     ? barOf(inputs, placed, placed.x, placed.x + placed.width, planTop, placed.planHeight, false)
     : null
 
-  let actual: BarGeometry | null = null
-  if (inputs.isActualVisible && placed.actualX !== null) {
-    const x0 = placed.actualX
-    if (placed.actualPlacement === 'sideways') {
-      const side = placed.planHeight * settings.actualOfPlan
-      const top = planTop + (placed.planHeight - side) / 2
-      actual = barOf(inputs, placed, x0 - side / 2, x0 + side / 2, top, side, true)
-    } else {
-      const top = placed.actualPlacement === 'inside'
-        ? planTop + (placed.planHeight - actualHeight) / 2
-        : planTop + placed.planHeight + settings.actualGap
-      actual = stoppedWhileSuspended(task, barOf(inputs, placed, x0, x0 + placed.actualWidth, top, actualHeight, true))
-    }
-  }
+  const actual = actualBarOf(inputs, task, placed, actualHeight)
 
   const dummies = dummiesOf(inputs, task, placed, actualHeight)
   const marker = markerOf(inputs, task, placed)
+  const assigneeLabel = outsideLabelBoxOf(inputs, placed)
   const state = planActualState(task)
   const suspended = state === 'suspendedResumePlanned' || state === 'suspendedResumeUnknown'
 
@@ -801,24 +886,25 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
       placed.shapeKind === 'milestone'
         ? barOf(inputs, placed, placed.x, placed.x + placed.width, planTop, placed.planHeight, true)
         : null,
-    planEndsStandOnOneDay: placed.planEndsStandOnOneDay,
-    guides: guidesOf(inputs, task, placed, actualHeight),
+    isPlanOnOneDay: placed.isPlanOnOneDay,
+    guides: guidesOf(inputs, task, placed, actualHeight, actual),
     marker,
-    // WHY: follows the state, not the symbol: a late suspended Task shows PM-4 and is still suspended.
+    // Why: follows the state, not the symbol: a late suspended Task shows PM-4 and is still suspended.
     resume:
       marker !== null && suspended && inputs.isActualVisible && placed.shapeKind !== 'milestone'
         ? resumeOf(inputs, task, placed, settings)
         : null,
     dummies,
-    // TRAP: gate on the selection here, not only when drawing: itemAtPointer asks GA-7 / GA-8 of every Task
+    // Trap: gate on the selection here, not only when drawing: itemAtPointer asks GA-7 / GA-8 of every Task
     // before GA-1 / GA-2, so handles on an unselected Task swallow a neighbor's plan-bar end.
     fadeHandles:
       placed.actualPlacement === 'inside' && inputs.selectedTaskUids.has(placed.taskUid)
         ? fadeHandlePoints(placed, planTop)
         : [],
     label: labelBoxOf(inputs, task, placed),
-    assigneeLabel: outsideLabelBoxOf(inputs, placed),
+    assigneeLabel,
     deadline: deadlineOf(placed, settings),
+    labelPull: labelPullOf(inputs, task, placed, assigneeLabel, dummies),
   }
 }
 
@@ -826,14 +912,25 @@ export function taskGeometryOf(inputs: GeometryInputs, task: Task, placed: TaskP
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
-// see T-206
+// Spec: T-206
 const NOT_STORED_DEADLINE_MARK_SIZES: {
   readonly 'S-365': number
   readonly 'S-366': number
   readonly 'S-367': number
+  readonly 'S-644': number
+  readonly 'S-645': number
 } = {
   'S-365': 0.75,
   'S-366': 0.5,
   'S-367': 0.25,
+  'S-644': 0.5,
+  'S-645': 0.2,
+}
+
+// Spec: T-206
+const NOT_STORED_PULLED_NAME_MARK_SIZES: {
+  readonly 'S-646': number
+} = {
+  'S-646': 0.5,
 }
 // </generated>

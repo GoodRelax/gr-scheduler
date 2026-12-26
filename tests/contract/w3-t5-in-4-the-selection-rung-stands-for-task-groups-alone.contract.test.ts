@@ -1,6 +1,6 @@
 // W3 spec-only tester 5: the IN-4 selection rung stands for chosen task groups alone (FR-085) and clears both selections (T-283 RG-6, T-293).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -20,15 +20,15 @@ import startupTemplate from '../../src/framework/single-html-shell/startup-templ
 import { contextOf } from './cr-606-stage'
 import { specTable, unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// see IN-4
+// Spec: IN-4
 const IN_4_BOTH_SELECTIONS =
-  '⭐ 段「選択」は、表 T-023c の対象を選んでいるときにも、タスクグループパネルのタスクグループだけを選んでいるとき（`FR-085`）にも立ち、両方の選択を解除すること（MUST）'
+  '表 T-023c の対象を選んでいるときにも、タスクグループパネルのタスクグループだけを選んでいるとき（`FR-085`）にも、`GRS` は、段「選択」を立てること。`Esc` が段「選択」に当たったとき、`GRS` は、両方の選択を解除すること'
 
 type Loose = Record<string, unknown>
 
-const BUILT_VERSION: string = (startupTemplate as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION: string = startupTemplate.grsJsonVersion
 
 /** @purity pure */
 function templateDocument(): Document {
@@ -38,8 +38,8 @@ function templateDocument(): Document {
 }
 
 const DOCUMENT = templateDocument()
-const ROW_IDS = DOCUMENT.schedule.taskGroups.slice(0, 2).map((one) => one.id)
-const FIRST_TASK = { kind: 'task', uid: DOCUMENT.schedule.tasks[0]?.uid ?? 0 } as const
+const ROW_IDS = (DOCUMENT.scheduleData.taskGroups ?? []).slice(0, 2).map((one) => one.id)
+const FIRST_TASK = { kind: 'task', uid: DOCUMENT.scheduleData.tasks?.[0]?.uid ?? 0 } as const
 
 /** @purity pure */
 function selectionRegionOf(session: ScreenSession): Loose {
@@ -54,7 +54,7 @@ function sessionWith(selection: Loose): ScreenSession {
 
 /** @purity pure */
 function escapeOn(session: ScreenSession): ScreenSession {
-  // WHY: the event carries the rung the caller has just found (T-293 selection/selectionEscapePressed).
+  // Why: the event carries the rung the caller has just found (T-293 selection/selectionEscapePressed).
   return advanceScreenSession(session, { type: 'selectionEscapePressed', rung: 'selection' } as unknown as SessionEvent).state
 }
 
@@ -98,8 +98,8 @@ describe(`IN-4 "${IN_4_BOTH_SELECTIONS}" -- the rung stands`, () => {
 
 describe(`IN-4 "${IN_4_BOTH_SELECTIONS}" -- the rung clears both`, () => {
   it('objects and task groups chosen together: one Esc on the 選択 rung clears the objects and the task groups', () => {
-    const after = selectionRegionOf(escapeOn(sessionWith({ selectionState: { kind: 'objectsSelected', selectedObjects: OBJECTS }, chosenTaskGroups: ROW_IDS })))
-    expect((after['selectionState'] as Loose)['kind'], IN_4_BOTH_SELECTIONS).toBe('nothingSelected')
+    const after = selectionRegionOf(escapeOn(sessionWith({ currentSelectionState: { kind: 'objectsSelected', selectedObjects: OBJECTS }, chosenTaskGroups: ROW_IDS })))
+    expect((after['currentSelectionState'] as Loose)['kind'], IN_4_BOTH_SELECTIONS).toBe('nothingSelected')
     expect(after['chosenTaskGroups'], IN_4_BOTH_SELECTIONS).toEqual([])
   })
 

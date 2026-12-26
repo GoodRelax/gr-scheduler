@@ -1,6 +1,6 @@
-// CR-740 spec-only stage: one shell with its surfaces swapped, a press on any T-109 entrance, and the empty ground of T-071 CA-1 (3).
+// CR-740 spec-only stage: one shell with its surfaces swapped, a press on any T-109 entrance, and the empty ground of T-071a CE-5 (IMPS-2082).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import type { Clipboard, ClipboardContent } from '../../src/adapter/clipboard-gateway/clipboard'
@@ -12,9 +12,9 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type { ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { SvgSurface } from '../../src/adapter/svg-renderer/svg-renderer'
+import { joinedSvgOf } from '../beneath-picture-svg'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
-import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
+import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
   frameLoop,
   type FrameEnvironment,
@@ -24,8 +24,8 @@ import {
 import { bare, specTable, unbroken } from './spec-table'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-export const DESIGN = unbroken(readFileSync(join(SPEC, '05-07-design.md'), 'utf8'))
-export const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+export const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
+export const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 export function wholeRow(table: string, id: string): string {
   const found = specTable(table).rows.find((one) => one.id === id)
   if (found === undefined) throw new Error(`table ${table} has no row ${id}`)
@@ -39,94 +39,74 @@ export function surfaceOfEntrance(entry: string): string {
 
 interface Template {
   readonly $schema: unknown
-  readonly schemaVersion: unknown
-  readonly schedule: { readonly project: object; readonly calendars: unknown }
+  readonly grsJsonVersion: unknown
+  readonly scheduleData: { readonly scheduleDataTimeZone: unknown; readonly project: object; readonly calendars: unknown }
   readonly documentSettings: object
   readonly documentStamp: unknown
 }
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Template
 
 export const GROUPS = [1, 2, 3, 4, 5, 6].map((n) => `4a000000-0000-4000-8000-00000000000${n}`)
 export const ALPHA_UID = 1
 
-const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
+const day = (d: number, time: string): string => `2026-04-${String(d).padStart(2, '0')}T${time}`
 
-// WHY: no actual start, so the task is not started -- FR-043 draws its Actual Operation Dummy and
-// T-023d GA-18 puts its progress marker outside the end grab, the two figures CA-1 (3) names.
-function notStartedTask(uid: number, name: string, start: number, finish: number): Task {
+// Why: no actual start, so the task is not started -- FR-043 draws its Actual Dummy and
+// T-023d GA-18 puts its progress marker outside the end grab, the two figures CE-5 names.
+function notStartedTask(uid: number, name: string, start: number, finish: number, taskGroupId: string): Task {
   return {
     uid,
-    parentTaskUid: null,
-    wbsOrder: uid,
     name,
-    start: day(start),
-    finish: day(finish),
+    start: day(start, '08:00:00'),
+    finish: day(finish, '17:00:00'),
     milestone: false,
-    deadline: null,
-    notes: null,
-    calendarUid: null,
-    actualStart: null,
-    actualDuration: null,
-    actualFinish: null,
-    resume: null,
-    resumeValid: null,
     percentComplete: 0,
-    fadeInDays: null,
-    fadeOutDays: null,
-    dependencies: [],
-    carry: {},
-    carryElements: [],
+    siblingIndex: uid - 1,
+    grs: { style: blankTaskStyle(false), taskGroupId },
   } as unknown as Task
 }
 
 export function stageDocument(): Document {
   const template = structuredClone(TEMPLATE)
+  const { statusDate: _statusDate, ...project } = template.scheduleData.project as Record<string, unknown>
   return {
     $schema: template['$schema'],
-    schemaVersion: template.schemaVersion,
-    schedule: {
-      project: { ...structuredClone(template.schedule.project), uidHighWaterMark: 100, statusDate: null },
-      calendars: structuredClone(template.schedule.calendars),
-      tasks: [notStartedTask(ALPHA_UID, 'Alpha', 8, 16)],
-      resources: [],
-      assignments: [],
+    grsJsonVersion: template.grsJsonVersion,
+    documentStamp: template.documentStamp,
+    documentSettings: {
+      ...template.documentSettings,
+      dayWidthPx: 20,
+      taskPlacementDirection: 'topToBottom',
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: '2026-04-01',
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: GROUPS[0],
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+    },
+    scheduleData: {
+      scheduleDataTimeZone: template.scheduleData.scheduleDataTimeZone,
+      highestIssuedUid: 100,
+      project,
+      calendars: template.scheduleData.calendars,
+      tasks: [notStartedTask(ALPHA_UID, 'Alpha', 8, 16, GROUPS[2] as string)],
       taskGroups: GROUPS.map((id, order) => ({
         id,
-        parentId: null,
         name: `R${order + 1}`,
-        derivedFromTaskUid: null,
-        order,
-        treeState: 'auto',
-        color: null,
-        minHeightPx: null,
+        siblingIndex: order,
+        style: { color: { type: 'theme' } },
       })),
-      taskGroupMembers: [{ taskUid: ALPHA_UID, taskGroupId: GROUPS[2] }],
-      taskVisuals: [],
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: {
-      ...structuredClone(template.documentSettings),
-      zoomX: 20 / SETTINGS_CONSTANTS.pxPerDayAt1x,
-      stackDirection: 'down',
-      scrollDate: '2026-04-01',
-      scrollDateFraction: 0,
-      scrollTaskGroupId: GROUPS[0],
-      scrollTaskGroupFraction: 0,
-    },
-    documentStamp: structuredClone(template.documentStamp),
-    changeLog: [],
   } as unknown as Document
 }
 
 export const SCREEN: FrameEnvironment = { width: 1200, height: 700, appHeaderHeight: 0, scrollbarThickness: 0 }
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 export const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
   kind: 'pointer',
@@ -144,7 +124,7 @@ export interface Point {
 }
 
 export interface SurfaceCall {
-  readonly mouth: 'showSvg' | 'showMarqueeOverlaySvg'
+  readonly mouth: 'showBeneathPicture' | 'showMarqueeOverlaySvg'
   readonly svg: string
 }
 
@@ -159,14 +139,14 @@ export interface StageOptions {
   readonly surface?: SvgSurface
 }
 
-// see S-100, T-207
+// Spec: S-100, T-207
 /** @purity pure */
 export function watermarkUnlockAnswer(): string {
   const row = specTable('T-207').rows.find((one) => one.id === 'S-100')
   return (row?.by['値'] ?? '').replace(/[`*]/g, '').trim()
 }
 
-// see T-103
+// Spec: T-103
 /** @purity pure */
 export function partNameOf(uid: string): string {
   const found = specTable('T-103').rows.find((one) => one.id === uid)
@@ -211,9 +191,9 @@ export function stage(options: StageOptions = {}): Stage {
   const records: string[] = []
   const inner = options.surface
   const surface: SvgSurface = {
-    showSvg: (svg) => {
-      calls.push({ mouth: 'showSvg', svg })
-      inner?.showSvg(svg)
+    showBeneathPicture: (picture, shift) => {
+      calls.push({ mouth: 'showBeneathPicture', svg: joinedSvgOf(picture) })
+      inner?.showBeneathPicture(picture, shift)
     },
     showMarqueeOverlaySvg: (svg) => {
       calls.push({ mouth: 'showMarqueeOverlaySvg', svg })
@@ -289,11 +269,11 @@ export function stage(options: StageOptions = {}): Stage {
       aimed = null
     },
     drain,
-    beneathNow: () => last('showSvg'),
+    beneathNow: () => last('showBeneathPicture'),
     overlayNow: () => last('showMarqueeOverlaySvg'),
     framesRun: () => ran,
-    // WHY: left of Alpha's plan bar, in bands that hold no task -- nothing the picture reads from the
-    // pointer (CA-1 (3)) is under any of these points.
+    // Why: left of Alpha's plan bar, in bands that hold no task -- nothing the picture reads from the
+    // pointer (IMPS-2082) is under any of these points.
     ground: () => {
       const plan = alpha().plan
       const left = Math.min(...(plan.form === 'outline' ? plan.points : [plan.from, plan.to]).map((one: Point) => one.x))

@@ -13,6 +13,7 @@ import {
   april,
   asDocument,
   restoreAnimationFrames,
+  rowIdOf,
   stage,
   taskOf,
   taskRow,
@@ -28,21 +29,25 @@ const FADED = 3
 
 const FADE_DAYS = 3
 
-// see T-206
-// WHY: the press / pull boundary is the settings row S-208, never a number held here.
+// Spec: T-206
+// Why: the press / pull boundary is the settings row S-208, never a number held here.
 const S_208 = sizePx('S-208')
 
 const TASKS = [
   taskRow(BAR),
   taskRow(ARROW),
-  taskRow(FADED, { finish: april(20, '17:00:00'), fadeInDays: FADE_DAYS, fadeOutDays: FADE_DAYS }),
+  taskRow(FADED, {
+    finish: april(20, '17:00:00'),
+    grs: { style: visualOf(false), taskGroupId: rowIdOf(2), startSlopeCalendarDays: FADE_DAYS, finishSlopeCalendarDays: FADE_DAYS },
+  }),
 ]
 
 /** @purity pure */
 function endsDocument(): Document {
   return asDocument({
-    tasks: TASKS,
-    visuals: TASKS.map((one) => visualOf(one['uid'] as number, one['uid'] === ARROW ? { shapeKind: 'arrow' } : {})),
+    tasks: TASKS.map((one, index) =>
+      one['uid'] === ARROW ? { ...one, grs: { style: visualOf(false, { taskShape: 'arrow' }), taskGroupId: rowIdOf(index) } } : one,
+    ),
   })
 }
 
@@ -56,9 +61,9 @@ function taskRef(uid: number): { kind: string; uid: number } {
   return { kind: 'task', uid }
 }
 
-// see T-266, T-267, T-268
-// WHY: every point where the grab area answers, not only the middle one, so a case can
-// WHY: press the part of an end grab that lies in the neighbouring day column.
+// Spec: T-266, T-267, T-268
+// Why: every point where the grab area answers, not only the middle one, so a case can
+// Why: press the part of an end grab that lies in the neighbouring day column.
 /** @purity pure */
 function pointsAnswering(built: Stage, uid: number, grabArea: string): readonly Point[] {
   const frame = frameOf(built.loop)
@@ -91,7 +96,7 @@ function middlemost(all: readonly Point[]): Point {
   return best
 }
 
-// WHY: S-208 is the largest move that is still a press -- "does not exceed" includes it.
+// Why: S-208 is the largest move that is still a press -- "does not exceed" includes it.
 const PRESS_OFFSETS: readonly { readonly dx: number; readonly dy: number }[] = [
   { dx: 0, dy: 0 },
   { dx: -S_208 / 2, dy: 0 },
@@ -121,13 +126,18 @@ const END_CASES: readonly EndCase[] = [
 
 /** @purity pure */
 function tasksOf(built: Stage): readonly Task[] {
-  return built.loop.document().schedule.tasks
+  return built.loop.document().scheduleData.tasks ?? []
+}
+
+/** @purity pure */
+function fadesOf(task: Task): readonly [number | undefined, number | undefined] {
+  return [task.grs.startSlopeCalendarDays, task.grs.finishSlopeCalendarDays]
 }
 
 describe('DFC-3479 -- the rows these cases are driven by', () => {
   it('T-270: the press / pull boundary is S-208 on every row, horizontally or vertically', () => {
     expect(REQUIREMENTS).toContain(
-      '⭐ 押して離す（動かさない）と引くを分ける距離は、本表のすべての行で `_assets/tbl-settings.md` の 表 T-206 の `S-208` とすること（MUST） —— 押した点から横か縦のどちらかへ `S-208` を超えて離せば引く、どちらも超えなければ押して離すである。',
+      '`GRS` は、押して離す（動かさない）と引くを分ける距離を、表 T-270 のすべての行で `_assets/tbl-settings.md` の 表 T-206 の `S-208` にすること —— 押した点から横か縦のどちらかへ `S-208` を超えて離せば引く、どちらも超えなければ押して離すである。',
     )
     expect(S_208, 'T-206 S-208 is 6px').toBe(6)
   })
@@ -135,9 +145,9 @@ describe('DFC-3479 -- the rows these cases are driven by', () => {
   it('T-270 PE-3 / PE-11: a press and release selects; a horizontal pull sets the end or the fade days', () => {
     expect(specRow('T-270', 'PE-3').by['押して離す（動かさない）']).toBe('選ぶ')
     expect(specRow('T-270', 'PE-3').by['横に引く']).toContain('その端を離した所にする')
-    expect(specRow('T-270', 'PE-11').by['掴んだもの']).toBe('フェードの掴み点')
+    expect(specRow('T-270', 'PE-11').by['掴んだもの']).toBe('スロープハンドル')
     expect(specRow('T-270', 'PE-11').by['押して離す（動かさない）']).toBe('選ぶ')
-    expect(specRow('T-270', 'PE-11').by['横に引く']).toBe('入 ／ 出の日数を変える')
+    expect(specRow('T-270', 'PE-11').by['横に引く']).toBe('開始 ／ 終了のスロープの日数を変える')
   })
 
   it('T-245 GO-1 / GO-2: the start grabs GA-1 / GA-10 and the finish grabs GA-2 / GA-11 set that end to the released place', () => {
@@ -204,7 +214,7 @@ describe('DFC-3479 b: a press and release on a fade grab point changes no fade v
         built.drag(from.x, from.y, from.x + offset.dx, from.y + offset.dy)
         const where = `pressed at (${String(from.x)}, ${String(from.y)}), released ${String(offset.dx)}, ${String(offset.dy)} away`
         const task = taskOf(built.loop.document(), FADED)
-        expect([task.fadeInDays, task.fadeOutDays], `${where}: the fade days stay`).toEqual([FADE_DAYS, FADE_DAYS])
+        expect(fadesOf(task), `${where}: the fade days stay`).toEqual([FADE_DAYS, FADE_DAYS])
         expect(tasksOf(built), `${where}: nothing is written`).toEqual(before)
         expect(selectedItems(built), `${where}: the task stays selected`).toEqual([taskRef(FADED)])
       }
@@ -234,6 +244,7 @@ describe('DFC-3479 c: a pull farther than S-208 still moves the end and still ch
     })
   }
 
+  // Spec: IMPS-1903
   it('GA-7: a pull of two days changes fadeInDays and keeps fadeOutDays', () => {
     const built = stage(endsDocument())
     const box = planBox(built.loop, FADED)
@@ -241,8 +252,8 @@ describe('DFC-3479 c: a pull farther than S-208 still moves the end and still ch
     const from = middlemost(pointsAnswering(built, FADED, 'GA-7'))
     built.drag(from.x, from.y, from.x + 2 * frameOf(built.loop).pxPerDay, from.y)
     const task = taskOf(built.loop.document(), FADED)
-    expect(task.fadeInDays).not.toBe(FADE_DAYS)
-    expect(task.fadeOutDays).toBe(FADE_DAYS)
+    expect(fadesOf(task)[0]).not.toBe(FADE_DAYS)
+    expect(fadesOf(task)[1]).toBe(FADE_DAYS)
   })
 
   it('GA-8: a pull of two days changes fadeOutDays and keeps fadeInDays', () => {
@@ -252,7 +263,7 @@ describe('DFC-3479 c: a pull farther than S-208 still moves the end and still ch
     const from = middlemost(pointsAnswering(built, FADED, 'GA-8'))
     built.drag(from.x, from.y, from.x - 2 * frameOf(built.loop).pxPerDay, from.y)
     const task = taskOf(built.loop.document(), FADED)
-    expect(task.fadeOutDays).not.toBe(FADE_DAYS)
-    expect(task.fadeInDays).toBe(FADE_DAYS)
+    expect(fadesOf(task)[1]).not.toBe(FADE_DAYS)
+    expect(fadesOf(task)[0]).toBe(FADE_DAYS)
   })
 })

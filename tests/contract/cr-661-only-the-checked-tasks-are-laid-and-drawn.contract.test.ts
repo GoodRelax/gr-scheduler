@@ -1,6 +1,6 @@
 // CR-661 spec-only tests: the shown set decides the lanes (FR-003), the task groups (TD-8), what is laid (TV-3) and the unseen ends (EL-20, FR-135).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -8,9 +8,9 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
-import { blankTaskVisual } from '../../src/entity/document-model/schedule/schedule'
+import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
-import { geometryFromLayout, type ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import { geometryFromLayout, type DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import type { ParentTaskFamilies } from '../../src/entity/layout-engine/schedule-geometry/parent-task-arrows'
 import { drawnGroups } from '../../src/entity/layout-engine/schedule-layout/drawn-task-groups'
 import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -18,19 +18,20 @@ import { regionsFromScreen, type ScreenEnvironment } from '../../src/entity/layo
 
 import { unbroken } from './spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
-const FR_003_LANES = 'スケジュールフィルタ（`FR-151` の 表 T-353）を掛けているあいだは、描くタスクだけで段を割り当てること（MUST）'
-const TD_8_KEEPS_TREE_STATE = '⛔ この条件のために `treeState` を書き換えてはならない（MUST NOT）'
-const TD_8_ANCESTORS = '⭐ 祖先は、子孫に描くタスクがあるので見出しとして描かれる。'
-const TV_3_NOT_FAINT = '「描かれていないタスク」）。⛔ 薄く描いてはならない（MUST NOT）'
+// Spec: IMPS-1941
+// Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+const FR_003_LANES = '日程抽出（`FR-151` の 表 T-353）している間、`GRS` は、描くタスクだけで段を割り当てること。'
+const TD_8_KEEPS_TREE_STATE = '`GRS` は、本行の条件のために `showMode` を書き換えないこと'
+const TD_8_ANCESTORS = '⭐ 祖先は、配下に描くタスクがあるので見出しとして描かれる。'
+const TV_3_NOT_FAINT = '`GRS` は、積に入らないタスクを薄く描かないこと。'
 const EL_20_FILTERED_END =
-  '⭐ 端の `Task` がスケジュールフィルタ（`FR-151` の 表 T-353 の `TV-3`）で描かれないときも、その端は見えていない端とすること（MUST）'
-const EL_20_TASK_GROUP_DRAWN = '載るタスクグループが描かれていても同じである'
-const EL_20_NOT_DROPPED = '⛔ 立つ所が無いとして線を落としてはならない（MUST NOT）'
+  '`GRS` は、端の `Task` を日程抽出（`FR-151` の 表 T-353 の `TV-3`）で描かないときも、載るタスクグループを描いていても、端を見えていない端とすること。'
+const EL_20_TASK_GROUP_DRAWN = '載るタスクグループを描いていても、端を見えていない端とすること'
+const EL_20_NOT_DROPPED = '`GRS` は、立つ所が無いとして線を落とさないこと。'
 const FR_135_FILTERED_END =
-  '家族の矢印の片方の端のタスクがスケジュールフィルタ（`FR-151` の 表 T-353 の `TV-3`）で描かれないときは、依存線の見えていない端（表 T-303 の `EL-20`）と同じく、見えている側に短い線と続きの印を描くこと（MUST）'
+  'もし家族の矢印の片方の端のタスクが日程抽出（`FR-151` の 表 T-353 の `TV-3`）で描かれない場合、`GRS` は、依存線の見えていない端（表 T-303 の `EL-20`）と同じく、見えている側に短い線と続きマークを描くこと。'
 const FR_135_ONE_MANNER = '同じ「見えない端」の作法を 2 種の線で分けない。'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
@@ -52,10 +53,10 @@ describe('CR-661 the manuscript these cases are driven by', () => {
 })
 
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
 ) as Record<string, any>
 
-// WHY: January 2026; Alpha and Bravo overlap in task group C so the task group stacks two lanes, Charlie sits alone in task group Q.
+// Why: January 2026; Alpha and Bravo overlap in task group C so the task group stacks two lanes, Charlie sits alone in task group Q.
 const day = (dayOfMonth: number): string => `2026-01-${String(dayOfMonth).padStart(2, '0')}T00:00:00`
 
 const TASK_GROUP_P = '5c000000-0000-4000-8000-000000006610'
@@ -65,94 +66,89 @@ const ALPHA = 1
 const BRAVO = 2
 const CHARLIE = 3
 
-const taskRow = (uid: number, name: string, from: number, to: number, part: Record<string, unknown> = {}): Record<string, unknown> => ({
+const taskRow = (
+  uid: number,
+  name: string,
+  from: number,
+  to: number,
+  taskGroupId: string,
+  part: Record<string, unknown> = {},
+): Record<string, unknown> => ({
   uid,
-  parentTaskUid: null,
-  wbsOrder: uid,
+  siblingIndex: uid,
   name,
   start: day(from),
   finish: day(to),
   milestone: false,
-  deadline: null,
-  notes: null,
-  calendarUid: null,
-  actualStart: null,
-  actualFinish: null,
-  stop: null,
-  resume: null,
-  resumeValid: null,
   percentComplete: 0,
-  fadeInDays: null,
-  fadeOutDays: null,
-  dependencies: [],
-  carry: {},
-  carryElements: [],
   ...part,
+  grs: { style: blankTaskStyle(false), taskGroupId },
 })
 
-const taskGroup = (id: string, parentId: string | null, label: string, order: number, treeState: string): Record<string, unknown> => ({
+const taskGroup = (id: string, parentId: string | null, label: string, order: number, showMode: string): Record<string, unknown> => ({
   id,
-  parentId,
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
   name: label,
-  derivedFromTaskUid: null,
-  order,
-  treeState,
-  color: null,
-  minHeightPx: null,
+  siblingIndex: order,
+  showMode,
 })
 
-const FS = { predecessorUid: ALPHA, linkType: 1, linkLag: 0, lagFormat: 7, carry: {}, carryElements: [] }
+const FS = { predecessorUid: ALPHA, type: 1, linkLag: 0, lagFormat: 7 }
 
-function readDocument(parentState: string): Document {
+function readDocument(childShowMode: string): Document {
   const tasks = [
-    taskRow(ALPHA, 'Alpha', 5, 9),
-    taskRow(BRAVO, 'Bravo', 6, 8, { parentTaskUid: ALPHA }),
-    taskRow(CHARLIE, 'Charlie', 12, 14, { dependencies: [FS] }),
+    taskRow(ALPHA, 'Alpha', 5, 9, TASK_GROUP_C),
+    taskRow(BRAVO, 'Bravo', 6, 8, TASK_GROUP_C, { parentTaskUid: ALPHA }),
+    taskRow(CHARLIE, 'Charlie', 12, 14, TASK_GROUP_Q, { predecessorLinks: [FS] }),
   ]
+  const { statusDate: _noStatusDate, ...project } = TEMPLATE['scheduleData']['project']
   const text = JSON.stringify({
     '$schema': TEMPLATE['$schema'],
-    schemaVersion: TEMPLATE['schemaVersion'],
-    schedule: {
-      project: { ...TEMPLATE['schedule']['project'], uidHighWaterMark: 100, statusDate: null },
-      calendars: TEMPLATE['schedule']['calendars'],
+    grsJsonVersion: TEMPLATE['grsJsonVersion'],
+    scheduleData: {
+      scheduleDataTimeZone: TEMPLATE['scheduleData']['scheduleDataTimeZone'],
+      highestIssuedUid: 100,
+      project,
+      calendars: TEMPLATE['scheduleData']['calendars'],
       tasks,
-      resources: [],
-      assignments: [],
-      taskGroups: [taskGroup(TASK_GROUP_P, null, 'P', 0, parentState), taskGroup(TASK_GROUP_C, TASK_GROUP_P, 'C', 1, 'auto'), taskGroup(TASK_GROUP_Q, null, 'Q', 2, 'auto')],
-      taskGroupMembers: [
-        { taskUid: ALPHA, taskGroupId: TASK_GROUP_C },
-        { taskUid: BRAVO, taskGroupId: TASK_GROUP_C },
-        { taskUid: CHARLIE, taskGroupId: TASK_GROUP_Q },
+      taskGroups: [
+        taskGroup(TASK_GROUP_P, null, 'P', 0, 'automatic'),
+        taskGroup(TASK_GROUP_C, TASK_GROUP_P, 'C', 1, childShowMode),
+        taskGroup(TASK_GROUP_Q, null, 'Q', 2, 'automatic'),
       ],
-      taskVisuals: tasks.map((one) => blankTaskVisual(one['uid'] as number)),
-      commentBoxes: [],
-      highlightBoxes: [],
-      taskOrigins: [],
-      baselineTasks: [],
     },
-    documentSettings: { ...TEMPLATE['documentSettings'], scrollDate: day(1), scrollDateFraction: 0, zoomX: 6 },
+    documentSettings: {
+      ...TEMPLATE['documentSettings'],
+      scrollPosition: {
+        type: 'fixed',
+        leftEdgeDay: day(1).slice(0, 10),
+        leftEdgeDayOffsetPercent: 0,
+        topEdgeTaskGroupId: TASK_GROUP_P,
+        topEdgeTaskGroupOffsetPercent: 0,
+      },
+      dayWidthPx: 6,
+    },
     documentStamp: TEMPLATE['documentStamp'],
-    changeLog: [],
   })
-  const read = documentFromJson(text, TEMPLATE['schemaVersion'] as string)
+  const read = documentFromJson(text, TEMPLATE['grsJsonVersion'] as string)
   if (!read.ok) throw new Error(`the fixture was refused: ${JSON.stringify(read.faults).slice(0, 400)}`)
   return read.document
 }
 
-const OPEN = readDocument('expanded')
-const FOLDED = readDocument('collapsed')
+const OPEN = readDocument('shown')
+const FOLDED = readDocument('hiddenUntilZoomIn')
 
 const ENV: ScreenEnvironment = { width: 1600, height: 900, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
-const settingsOf = (document: Document): DocumentSettings => document.documentSettings
+const settingsOf = (document: Document): DocumentSettings => document.documentSettings ?? {}
 
 const layoutOf = (document: Document, shown: readonly number[] | null): ScheduleLayout => {
   const settings = settingsOf(document)
-  const regions = regionsFromScreen(ENV, settings)
-  return layoutFromSchedule(document.schedule, settings, regions, undefined, undefined, shown === null ? null : new Set(shown))
+  const regions = regionsFromScreen(ENV, settings, 0)
+  return layoutFromSchedule(document.scheduleData, settings, regions, undefined, undefined, shown === null ? null : new Set(shown))
 }
 
-// WHY: Bravo states Alpha as its parent task; the family is drawn for Bravo as its owner (FR-135).
+// Why: Bravo states Alpha as its parent task; the family is drawn for Bravo as its owner (FR-135).
 const FAMILIES: ParentTaskFamilies = {
   resolutions: new Map([[BRAVO, { kind: 'stated', parentUid: ALPHA }]]),
   ownerUids: [BRAVO],
@@ -160,11 +156,11 @@ const FAMILIES: ParentTaskFamilies = {
   selectedLinkChildUids: new Set(),
 }
 
-const geometryOf = (document: Document, shown: readonly number[] | null): ScheduleGeometry => {
+const geometryOf = (document: Document, shown: readonly number[] | null): DrawnGeometry => {
   const settings = settingsOf(document)
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutOf(document, shown)
-  return geometryFromLayout(document.schedule, settings, layout, regions, emptySelection(), null, undefined, FAMILIES)
+  return geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null, undefined, FAMILIES)
 }
 
 const rowOf = (layout: ScheduleLayout, id: string) => layout.taskGroups.find((one) => one.taskGroupId === id)
@@ -174,6 +170,7 @@ describe(`FR-003 (MUST): ${FR_003_LANES}`, () => {
     expect(rowOf(layoutOf(OPEN, null), TASK_GROUP_C)?.stackCount).toBe(2)
   })
 
+  // Spec: ST-9
   it('with only Alpha checked, task group C stacks one lane and its height follows that count', () => {
     const whole = rowOf(layoutOf(OPEN, null), TASK_GROUP_C)
     const narrowed = rowOf(layoutOf(OPEN, [ALPHA, CHARLIE]), TASK_GROUP_C)
@@ -190,7 +187,7 @@ describe(`FR-003 (MUST): ${FR_003_LANES}`, () => {
 describe(`TD-8 (MUST NOT): ${TD_8_KEEPS_TREE_STATE}`, () => {
   it('a task group with no checked task at or below it is not drawn; the ancestor of a checked task is', () => {
     const ids = (shown: readonly number[]): string[] =>
-      drawnGroups(OPEN.schedule, OPEN.documentSettings, new Set(shown)).map((one) => one.id)
+      drawnGroups(OPEN.scheduleData, new Set(shown)).map((one) => one.id)
     expect(ids([CHARLIE])).toEqual([TASK_GROUP_Q])
     expect(ids([BRAVO])).toEqual([TASK_GROUP_P, TASK_GROUP_C])
   })
@@ -200,14 +197,14 @@ describe(`TD-8 (MUST NOT): ${TD_8_KEEPS_TREE_STATE}`, () => {
     layoutOf(OPEN, [CHARLIE])
     geometryOf(OPEN, [CHARLIE])
     expect(JSON.stringify(OPEN)).toBe(before)
-    expect(OPEN.schedule.taskGroups.map((one) => one.treeState)).toEqual(['expanded', 'auto', 'auto'])
+    expect(OPEN.scheduleData.taskGroups?.map((one) => one.showMode)).toEqual(['automatic', 'shown', 'automatic'])
   })
 
   it('a folded ancestor is not opened by the narrowing itself: the other rows of T-329 still apply', () => {
-    const ids = drawnGroups(FOLDED.schedule, FOLDED.documentSettings, new Set([ALPHA])).map((one) => one.id)
+    const ids = drawnGroups(FOLDED.scheduleData, new Set([ALPHA])).map((one) => one.id)
     expect(ids).toContain(TASK_GROUP_P)
     expect(ids).not.toContain(TASK_GROUP_C)
-    expect(FOLDED.schedule.taskGroups[0]?.treeState).toBe('collapsed')
+    expect(FOLDED.scheduleData.taskGroups?.[1]?.showMode).toBe('hiddenUntilZoomIn')
   })
 })
 
@@ -220,14 +217,14 @@ describe(`TV-3 (MUST NOT): ${TV_3_NOT_FAINT}`, () => {
 })
 
 describe(`EL-20 (MUST): ${EL_20_FILTERED_END}`, () => {
-  const linkOf = (geometry: ScheduleGeometry) =>
+  const linkOf = (geometry: DrawnGeometry) =>
     geometry.dependencies.find((one) => one.predecessorUid === ALPHA && one.successorUid === CHARLIE)
 
   it('both ends checked: the line runs end to end with no continuation mark', () => {
     expect(linkOf(geometryOf(OPEN, [ALPHA, CHARLIE]))?.continuation ?? null).toBeNull()
   })
 
-  // WHY: task group Q is left undrawn by TD-8 and has no drawn ancestor, so the end stands per EL-20's earlier rule.
+  // Why: task group Q is left undrawn by TD-8 and has no drawn ancestor, so the end stands per EL-20's earlier rule.
   it(`Charlie unchecked and task group Q undrawn: ${EL_20_NOT_DROPPED}`, () => {
     const link = linkOf(geometryOf(OPEN, [ALPHA]))
     expect(link?.continuation?.farUid).toBe(CHARLIE)
@@ -244,12 +241,13 @@ describe(`EL-20 (MUST): ${EL_20_FILTERED_END}`, () => {
 })
 
 describe(`FR-135 (MUST): ${FR_135_FILTERED_END}`, () => {
-  const arrowOf = (geometry: ScheduleGeometry) => geometry.parentTasks?.arrows.find((one) => one.childUid === BRAVO)
+  const arrowOf = (geometry: DrawnGeometry) => geometry.parentTasks?.arrows.find((one) => one.childUid === BRAVO)
 
   it('both ends drawn: the family arrow carries no continuation mark', () => {
     expect(arrowOf(geometryOf(OPEN, null))?.continuationDots ?? []).toEqual([])
   })
 
+  // Spec: IMPS-1408
   it.each([
     ['the parent Alpha is unchecked (the child Bravo is seen)', [BRAVO, CHARLIE]],
     ['the child Bravo is unchecked (the parent Alpha is seen)', [ALPHA, CHARLIE]],

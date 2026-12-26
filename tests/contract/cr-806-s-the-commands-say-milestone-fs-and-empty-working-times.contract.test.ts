@@ -1,6 +1,6 @@
 // CR-806 spec-only cases: CM-36 says a milestone end makes the line FS (FR-009); CM-39 refuses empty working times (IV-24, S-580, S-582)
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -11,20 +11,20 @@ import type { SettingsLimits } from '../../src/use-case/edit-document/edit-docum
 import { BEFORE_ALL, FINISH_OF, START_OF, documentOf, taskIn, type TaskSpec } from './cr-731-stage'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
 
-// see T-018, DP-1, DP-4
+// Spec: T-018, DP-1, DP-4
 const FS = 1
 const SS = 3
 
 type Loose = Record<string, any>
 
-const SCHEMA = JSON.parse(readFileSync(join(SPEC, '_source', 'grs-commands.schema.json'), 'utf8')) as Loose
-const SETTINGS = JSON.parse(readFileSync(join(SPEC, '_source', 'settings.json'), 'utf8')) as unknown
+const SCHEMA = JSON.parse(readRepoFile(join(SPEC, '_source', 'grs-commands.schema.json'), 'utf8')) as Loose
+const SETTINGS = JSON.parse(readRepoFile(join(SPEC, '_source', 'settings.json'), 'utf8')) as unknown
 
-// WHY: the schema may keep each branch inline under oneOf or under $defs keyed by the command name.
+// Why: the schema may keep each branch inline under oneOf or under $defs keyed by the command name.
 function branchOf(name: string): Loose {
-  const inline = (SCHEMA['oneOf'] as readonly Loose[] | undefined)?.find((one) => one['properties']?.['kind']?.['const'] === name)
+  const inline = (SCHEMA['oneOf'] as readonly Loose[] | undefined)?.find((one) => one['properties']?.['type']?.['const'] === name)
   if (inline !== undefined) return inline
   const defined = SCHEMA['$defs']?.[name] as Loose | undefined
   if (defined !== undefined) return defined
@@ -33,7 +33,7 @@ function branchOf(name: string): Loose {
 
 const descriptionOf = (name: string): string => String(branchOf(name)['description'] ?? '')
 
-// WHY: the settings book nests rows at an unknown depth; find the object whose id is the row id.
+// Why: the settings book nests rows at an unknown depth; find the object whose id is the row id.
 function findRow(node: unknown, id: string): Loose | null {
   if (node === null || typeof node !== 'object') return null
   if (!Array.isArray(node) && (node as Loose)['id'] === id) return node as Loose
@@ -55,14 +55,14 @@ function dependencyDocument(firstIsMilestone: boolean, secondIsMilestone: boolea
   return documentOf([span(1, { milestone: firstIsMilestone }), span(2, { milestone: secondIsMilestone })], { statusDate: BEFORE_ALL })
 }
 
-function linkTypeAfter(document: Document, predecessorEdge: 'start' | 'finish', successorEdge: 'start' | 'finish'): unknown {
-  const command = { kind: 'createDependency', predecessorUid: 1, successorUid: 2, predecessorEdge, successorEdge } as unknown as DocumentCommand
+function linkTypeAfter(document: Document, predecessorSide: 'start' | 'finish', successorSide: 'start' | 'finish'): unknown {
+  const command = { type: 'createDependency', predecessorUid: 1, successorUid: 2, predecessorSide, successorSide } as unknown as DocumentCommand
   const result = editDocument(document, command, LIMITS, 'row')
   if (!result.ok) throw new Error(`CM-36 was refused: ${JSON.stringify(result.refusals)}`)
-  const lines = taskIn(result.document, 2)['dependencies'] as readonly Loose[]
+  const lines = taskIn(result.document, 2)['predecessorLinks'] as readonly Loose[]
   const one = lines.find((line) => line['predecessorUid'] === 1)
   if (one === undefined) throw new Error('no dependency was made')
-  return one['linkType']
+  return one['type']
 }
 
 describe('CR-806 CM-36: the createDependency text says a milestone end makes the line FS', () => {
@@ -74,7 +74,7 @@ describe('CR-806 CM-36: the createDependency text says a milestone end makes the
   })
 
   it('FR-009 table T-018 numbers FS as 1 and SS as 3', () => {
-    const table = readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8')
+    const table = readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8')
     expect(table).toMatch(/\| DP-1 \| 1 \| FS/)
     expect(table).toMatch(/\| DP-4 \| 3 \| SS/)
   })
@@ -93,7 +93,7 @@ describe('CR-806 CM-36: the createDependency text says a milestone end makes the
 })
 
 describe('CR-806 CM-39: the setCalendar text refuses an empty workingTimes and names the default spans', () => {
-  const text = descriptionOf('setCalendar')
+  const text = descriptionOf('replaceCalendarRules')
   const row580 = findRow(SETTINGS, 'S-580')
   const spans = (row580?.['value']?.['spans'] ?? []) as readonly (readonly string[])[]
   const printed = spans.map((pair) => `${pair[0]}-${pair[1]}`)
@@ -123,7 +123,7 @@ describe('CR-806 CM-39: the setCalendar text refuses an empty workingTimes and n
 describe('CR-806 CM-39 / IV-24: behaviour of setCalendar through editDocument', () => {
   const document = (): Document => documentOf([span(1)], { statusDate: BEFORE_ALL })
   const setCalendar = (workingTimes: readonly unknown[]) =>
-    editDocument(document(), { kind: 'setCalendar', workingTimes } as unknown as DocumentCommand, LIMITS, 'row')
+    editDocument(document(), { type: 'replaceCalendarRules', workingTimes } as unknown as DocumentCommand, LIMITS, 'row')
 
   it('refuses an empty workingTimes and names IV-24', () => {
     const result = setCalendar([])
@@ -133,7 +133,7 @@ describe('CR-806 CM-39 / IV-24: behaviour of setCalendar through editDocument', 
 
   it('accepts the two S-580 spans', () => {
     const spans = (findRow(SETTINGS, 'S-580')?.['value']?.['spans'] ?? []) as readonly (readonly string[])[]
-    const result = setCalendar(spans.map((pair, ordinal) => ({ ordinal, fromTime: pair[0], toTime: pair[1] })))
+    const result = setCalendar(spans.map((pair) => ({ fromTime: pair[0], toTime: pair[1] })))
     if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.refusals)}`)
     expect(result.ok).toBe(true)
   })

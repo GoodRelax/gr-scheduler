@@ -9,25 +9,26 @@ import {
   SETTINGS_DEFAULTS,
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
-import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
+import { rulerHeightPxOf, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { RATIO, stored } from '../unit/cr-430-cross-section-scene'
 
 const SETTINGS = SETTINGS_DEFAULTS as unknown as DocumentSettings
 const SCREEN = { width: 1000, height: 800, appHeaderHeight: 56 } as const
-const PANEL_WIDTH = SETTINGS.taskGroupPanelWidthPx
+const PANEL_WIDTH = SETTINGS.taskGroupPanelWidthPx as number
+const RULER_HEIGHT = rulerHeightPxOf(SETTINGS as never)
 const CANVAS_HEIGHT = SCREEN.height - SCREEN.appHeaderHeight
 
 const REGIONS: ScreenRegions = {
   appHeader: { x: 0, y: 0, width: SCREEN.width, height: SCREEN.appHeaderHeight },
   scheduleCanvas: { x: 0, y: SCREEN.appHeaderHeight, width: SCREEN.width, height: CANVAS_HEIGHT },
   taskGroupPanel: { x: 0, y: SCREEN.appHeaderHeight, width: PANEL_WIDTH, height: CANVAS_HEIGHT },
-  timeRuler: { x: PANEL_WIDTH, y: SCREEN.appHeaderHeight, width: SCREEN.width - PANEL_WIDTH, height: SETTINGS.rulerHeightPx },
+  timeRuler: { x: PANEL_WIDTH, y: SCREEN.appHeaderHeight, width: SCREEN.width - PANEL_WIDTH, height: RULER_HEIGHT },
   propertiesPanel: { x: SCREEN.width, y: SCREEN.appHeaderHeight, width: 0, height: CANVAS_HEIGHT },
   taskGroupArea: {
     x: PANEL_WIDTH,
-    y: SCREEN.appHeaderHeight + SETTINGS.rulerHeightPx,
+    y: SCREEN.appHeaderHeight + RULER_HEIGHT,
     width: SCREEN.width - PANEL_WIDTH,
-    height: CANVAS_HEIGHT - SETTINGS.rulerHeightPx,
+    height: CANVAS_HEIGHT - RULER_HEIGHT,
   },
 }
 
@@ -40,14 +41,14 @@ interface Placed {
   readonly name: string
 }
 
-// see T-201, FR-039
-// WHY: EP-3 names the font by the table: S-36, times S-38 at depth 1, times the drawn ratio of FR-039.
+// Spec: T-201, FR-039
+// Why: EP-3 names the font by the table: S-36, times S-38 at depth 1, times the drawn ratio of FR-039.
 const fontOf = (depth: number): number => stored('S-36') * (depth === 1 ? stored('S-38') : 1) * RATIO
 
 const viewOf = (rows: readonly Placed[]): ScreenView =>
   ({
     language: 'ja',
-    frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+    frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
     appHeaderItems: {
       documentTitle: 'a document',
       openedFileName: null,

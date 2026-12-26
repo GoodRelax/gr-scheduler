@@ -28,9 +28,9 @@ import {
   type MoveCommand,
 } from './cr-774-stage'
 
-// WHY: the write path the Agent API (AM-7, AG-5) and the UI both drive: one planDocumentChange call per batch.
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutPanels: 982 }
-const CALM: WriteMoment = { gestureInFlight: false, editingInPlace: false, questionAsked: false, deliveringNotices: false }
+// Why: the write path the Agent API (AM-7, AG-5) and the UI both drive: one planDocumentChange call per batch.
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 
 interface Held {
@@ -43,6 +43,7 @@ const fresh = (): Held => ({ document: documentOf(), history: { done: [], undone
 function batch(held: Held, commands: readonly MoveCommand[]): ReturnType<typeof planDocumentChange> {
   return planDocumentChange({
     defaultTaskGroupName: 'Row',
+    newTaskGroupId: '00000000-0000-4000-8000-0000000000f1',
     document: held.document,
     expectedStamp: held.document.documentStamp,
     commands: commands as unknown as readonly DocumentCommand[],
@@ -56,17 +57,21 @@ function batch(held: Held, commands: readonly MoveCommand[]): ReturnType<typeof 
 }
 
 const move = (taskGroupId: string, parentId: string | null, order: number): MoveCommand => ({
-  kind: 'moveTaskGroup',
+  type: 'moveTaskGroup',
   taskGroupId,
-  parentId,
-  order,
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+  siblingIndex: order,
 })
 
-// WHY: S > S1 > S2 > S3 > S4 is five deep. Put under P (as the last child, after P1) it sits one level lower, so S4 would be at depth 6.
+const membersOf = (document: Document): readonly (readonly [number, string])[] =>
+  (document.scheduleData.tasks ?? []).map((task) => [task.uid, task.grs.taskGroupId] as const)
+
+// Why: S > S1 > S2 > S3 > S4 is five deep. Put under P (as the last child, after P1) it sits one level lower, so S4 would be at depth 6.
 const MOVE_S_UNDER_P = move('S', 'P', 1)
-// WHY: lifting S4 to be the second child of S2 makes the subtree four deep before the move and five deep after it.
+// Why: lifting S4 to be the second child of S2 makes the subtree four deep before the move and five deep after it.
 const LIFT_S4_TO_S2 = move('S4', 'S2', 1)
 
+// Spec: S-125
 describe('premise -- the fixture is five deep and the cap is S-125', () => {
   it('the deepest group of the fixture is exactly at the cap, and the move below would pass it', () => {
     expect(deepestIn(groupsOf())).toBe(S_125)
@@ -77,6 +82,7 @@ describe('premise -- the fixture is five deep and the cap is S-125', () => {
   })
 })
 
+// Spec: HM-3a, AG-3, AG-5, AG-9a, T-233
 describe('HM-3a / AG-3 / AG-5 -- the cap is measured at each command of a batch, at the moment it lands', () => {
   it('[move past the cap, then lift back within it] is refused as a whole, with the HM-3a refusal on the way', () => {
     const held = fresh()
@@ -126,12 +132,13 @@ describe('HM-3a / AG-3 / AG-5 -- the cap is measured at each command of a batch,
   it.todo('the HM-3a refusal carries a row id of its own -- the spec names no reason value for it (AG-9a lists only invariant rows and T-233 rows)')
 })
 
-// WHY: the held group H (five deep, two leaves under H3) let go at depth 2 under P, one indent right of P1: H4a and H4b land at depth 6.
+// Why: the held group H (five deep, two leaves under H3) let go at depth 2 under P, one indent right of P1: H4a and H4b land at depth 6.
 const releasedBundle = (): readonly MoveCommand[] => {
   const result = releaseAt('H', 1, under('P1'))
   return bundlesOf(result)[0] ?? []
 }
 
+// Spec: QN-16, HF-15
 describe('QN-16 / HF-15 -- the Yes batch lifts first and moves last, so every command is within the cap when it lands', () => {
   it('the release is one bundle asked as QN-16: the lifts of the too-deep groups first, the held group move last', () => {
     expect(landingAt('H', 1, under('P1'))?.isPastDepthCap).toBe(true)
@@ -142,9 +149,9 @@ describe('QN-16 / HF-15 -- the Yes batch lifts first and moves last, so every co
     const bundle = releasedBundle()
     expect(bundle.length).toBeGreaterThan(1)
     const last = bundle[bundle.length - 1]
-    expect(last).toMatchObject({ kind: 'moveTaskGroup', taskGroupId: 'H', parentId: 'P' })
+    expect(last).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'H', parentTaskGroupId: 'P' })
     const lifts = bundle.slice(0, -1)
-    expect(lifts.map((one) => [one.kind, one.taskGroupId])).toEqual([
+    expect(lifts.map((one) => [one.type, one.taskGroupId])).toEqual([
       ['moveTaskGroup', 'H4a'],
       ['moveTaskGroup', 'H4b'],
     ])
@@ -179,6 +186,7 @@ describe('QN-16 / HF-15 -- the Yes batch lifts first and moves last, so every co
   })
 })
 
+// Spec: QN-16, HF-15, HM-3, CM-73
 describe('QN-16 / HF-15 -- the Yes batch applied as one batch', () => {
   it('moves the held group under the landing parent and brings every too-deep group to the cap', () => {
     const plan = batch(fresh(), releasedBundle())
@@ -196,30 +204,30 @@ describe('QN-16 / HF-15 -- the Yes batch applied as one batch', () => {
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     const after = groupsOf(plan.document)
-    // WHY: H is at depth 2, so H1 is 3, H2 is 4 (cap - 1) and H3 is 5 (the cap).
+    // Why: H is at depth 2, so H1 is 3, H2 is 4 (cap - 1) and H3 is 5 (the cap).
     expect(childrenIn(after, 'H2'), 'H3 first, then the first lifted group, then the second').toEqual(['H3', 'H4a', 'H4b'])
   })
 
   it('a Task stays on the task group that carries it, lifted or not (HM-3)', () => {
     const held = fresh()
-    const before = structuredClone(held.document.schedule.taskGroupMembers)
+    const before = structuredClone(membersOf(held.document))
     const plan = batch(held, releasedBundle())
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
-    expect(plan.document.schedule.taskGroupMembers).toEqual(before)
+    expect(membersOf(plan.document)).toEqual(before)
   })
 
   it('one batch is one undo step, and that one undo restores the document before the batch', () => {
     const held = fresh()
-    const before = structuredClone(held.document.schedule.taskGroups)
+    const before = structuredClone(held.document.scheduleData.taskGroups)
     const plan = batch(held, releasedBundle())
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
     expect(plan.history.done.length - held.history.done.length, 'the history gains exactly one step').toBe(1)
-    expect(plan.document.schedule.taskGroups).not.toEqual(before)
+    expect(plan.document.scheduleData.taskGroups).not.toEqual(before)
     const outcome = undoEdit({ document: plan.document, history: plan.history })
     expect(outcome.undone).toBe(true)
-    expect(outcome.next.document.schedule.taskGroups).toEqual(before)
+    expect(outcome.next.document.scheduleData.taskGroups).toEqual(before)
     expect(outcome.next.history.done).toHaveLength(0)
   })
 

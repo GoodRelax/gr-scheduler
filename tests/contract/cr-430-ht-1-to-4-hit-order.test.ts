@@ -40,9 +40,9 @@ const HT_2_VERTICAL_DISTANCE = '距離は、押した点から描いた形の端
 const HT_2_LINE_IS_NOT_A_TASK = '⚠️ 依存線はタスクではないので、本手順では落ちない'
 const HT_3_TYPE_ORDER = '表 T-268 に従うこと（MUST）。'
 const HT_3_MARKER_EXCEPTION =
-  '⭐ ただし進捗マーカーと再開アイコンの描いた箱の上では、実績の端の次にそれらが応え、ほかの種別（フェードの掴み点・依存線・予定の端・マイルストーンの予定・本体）はその後へ回ること（MUST）'
+  '⭐ ただし進捗ステータスマークと再開マークの描いた箱の上では、実績の端の次にそれらが応え、ほかの種別（スロープハンドル・依存線・予定の端・マイルストーンの予定・本体）はその後へ回ること（MUST）'
 const HT_3_MARKER_LEFT_HALF =
-  '⚠️ 実績の開始に立つマーカーの左半分は、表 T-268 で実績の端がマーカーより先に在るので、実績の開始が応える'
+  '実績の開始を応えさせること —— 実績の開始が応えるのは、表 T-268 がマーカーより実績の端を先に並べるからである'
 const HT_4_NEAREST_CENTER = '掴み代の中心までの直線の距離が近いほうが応えること（MUST）。'
 const HT_4_TIE_GOES_LATER = '距離が同じときは、日付の遅いほう（終了の側）が応えること（MUST）。'
 const HT_4_NOT_PAINT_ORDER = '⛔ 描く前後を根拠にしてはならない（MUST NOT）'
@@ -51,10 +51,10 @@ const EXPECTED_STEPS = ['HT-1', 'HT-2', 'HT-3', 'HT-4']
 
 const SECOND_TASK_START = isoPlus(PLAN_START, 2)
 
-// see S-63
-const STACKED = stackedScene('rectangle', { isProgressMarkerVisible: true })
-const STACKED_ARROW = stackedScene('arrow', { isProgressMarkerVisible: true })
-const ROWS = sceneOf('rectangle', { isProgressMarkerVisible: true })
+// Spec: S-63
+const STACKED = stackedScene('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+const STACKED_ARROW = stackedScene('arrow', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
+const ROWS = sceneOf('rectangle', { scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
 
 const gridOver = (bar: unknown, step = 2): readonly { x: number; y: number }[] => {
   const box = boxOf(bar)
@@ -80,6 +80,7 @@ describe('table T-267 -- the four steps the manuscript writes', () => {
 })
 
 describe(`HT-1 -- on a drawn shape only that Task answers: ${HT_1_OWN_TASK_ONLY}`, () => {
+  // Spec: IMPS-1621
   it('gives every point of a drawn plan bar to the Task that drew it', () => {
     const strangers = gridOver((STACKED.started as unknown as { plan: unknown }).plan)
       .map((at) => ({ at, seen: answerAt(STACKED, at.x, at.y) }))
@@ -95,8 +96,8 @@ describe(`HT-1 -- on a drawn shape only that Task answers: ${HT_1_OWN_TASK_ONLY}
     expect(strangers.slice(0, 5), HT_1_NO_NEIGHBOR).toEqual([])
   })
 
-  // WHY: shape by shape decides what counts as ON a shape, never who wins there -- table T-266 gives
-  // WHY: the actual no body of its own, so its middle falls to the plan body (TY-9) of the same Task.
+  // Why: shape by shape decides what counts as ON a shape, never who wins there -- table T-266 gives
+  // Why: the actual no body of its own, so its middle falls to the plan body (TY-9) of the same Task.
   it(`reads the plan, the actual and the dummy as separate shapes: ${HT_1_SHAPE_BY_SHAPE}`, () => {
     const plan = boxOf((STACKED.started as unknown as { plan: unknown }).plan)
     const actual = boxOf(actualOf(STACKED.started))
@@ -119,7 +120,7 @@ describe(`HT-1 -- on a drawn shape only that Task answers: ${HT_1_OWN_TASK_ONLY}
   it(`treats the space between the two lines of a line-only shape as outside a shape: ${HT_1_GAPS_ARE_OUTSIDE}`, () => {
     const plan = boxOf((STACKED_ARROW.started as unknown as { plan: unknown }).plan)
     const actual = boxOf(actualOf(STACKED_ARROW.started))
-    // WHY: the gap is below the plan line's drawn band and above the actual's, where both lines run (RV-6 moved the
+    // Why: the gap is below the plan line's drawn band and above the actual's, where both lines run (RV-6 moved the
     // plan middle off the old probe, which sat on the resume icon by chance).
     const between = (plan.bottom + actual.top) / 2
     expect(grabAt(STACKED_ARROW, actual.middleX, between), HT_1_GAPS_ARE_OUTSIDE).not.toBe('GA-14')
@@ -150,8 +151,8 @@ describe(`HT-2 -- outside the shapes the vertically nearer Task keeps the point:
       'S-255',
       defaultOf('S-255') + 40,
     )
-    // WHY: the two plan starts must share a column, or only one Task's GA-1 covers the point and
-    // WHY: this step never runs -- the fixture's second Task starts two days after the first.
+    // Why: the two plan starts must share a column, or only one Task's GA-1 covers the point and
+    // Why: this step never runs -- the fixture's second Task starts two days after the first.
     const together = stackedScene('rectangle', {}, { start: SECOND_TASK_START, actualStart: SECOND_TASK_START })
     const first = boxOf((together.started as unknown as { plan: unknown }).plan)
     const second = boxOf((together.unstarted as unknown as { plan: unknown }).plan)
@@ -168,13 +169,13 @@ describe(`HT-2 -- outside the shapes the vertically nearer Task keeps the point:
 })
 
 describe(`HT-3 -- within one step the type order of table T-268 decides: ${HT_3_TYPE_ORDER}`, () => {
-  // WHY: a one-day actual, so table T-273's LP-2 stands the marker just right of the base's end --
-  // WHY: on the default actual the label fits, the marker stands at its start and TY-7 applies instead.
+  // Why: a one-day actual, so table T-273's LP-2 stands the marker just right of the base's end --
+  // Why: on the default actual the label fits, the marker stands at its start and TY-7 applies instead.
   it(`gives the drawn marker box to the marker, ahead of the plan end: ${HT_3_MARKER_EXCEPTION}`, () => {
     const ROWS = sceneOf(
       'rectangle',
-      { isProgressMarkerVisible: true },
-      { stop: PLAN_START, resume: null, resumeValid: null },
+      { scheduleCanvasElements: { isProgressStatusMarkVisible: true } },
+      { stop: PLAN_START, resume: undefined, resumeValid: undefined },
     )
     const marker = markerOf(ROWS.started)
     const plan = boxOf((ROWS.started as unknown as { plan: unknown }).plan)
@@ -184,7 +185,7 @@ describe(`HT-3 -- within one step the type order of table T-268 decides: ${HT_3_
   })
 
   it(`still gives the left half of a marker on the actual start to the actual: ${HT_3_MARKER_LEFT_HALF}`, () => {
-    const notStartedYet = sceneOf('rectangle', { zoomX: 8, isProgressMarkerVisible: true })
+    const notStartedYet = sceneOf('rectangle', { dayWidthPx: 3.75 * 8, scheduleCanvasElements: { isProgressStatusMarkVisible: true } })
     const marker = markerOf(notStartedYet.started)
     const actual = boxOf(actualOf(notStartedYet.started))
     expect(marker, 'premise: a marker is drawn').not.toBeNull()
@@ -198,6 +199,7 @@ describe(`HT-3 -- within one step the type order of table T-268 decides: ${HT_3_
     )
   })
 
+  // Spec: IMPS-1626
   it(`puts the fade grab point ahead of the plan end where the two overlap: ${HT_3_TYPE_ORDER}`, () => {
     const points = [...fadeHandlesOf(ROWS.started)].sort((a, b) => a.y - b.y)
     expect(points, 'premise: the selected Task has its two fade points').toHaveLength(2)
@@ -225,12 +227,14 @@ describe(`HT-4 -- among grabs of one type the nearer center answers: ${HT_4_NEAR
     expect(grabAt(ROWS, ink.middleX, ink.middleY), HT_4_TIE_GOES_LATER).toBe('GA-6')
   })
 
+  // Spec: IMPS-1742
   it(`does not read the painting order, which FR-110 decides: ${HT_4_NOT_PAINT_ORDER}`, () => {
     expect(cellOf('T-267', 'HT-4', '規則'), HT_4_NOT_PAINT_ORDER).toContain('FR-110')
   })
 })
 
 describe(`the steps stop as soon as one decides: ${T_267_STOPS_EARLY}`, () => {
+  // Spec: IMPS-1625
   it('HT-1 settles a point on a drawn shape although HT-2 would prefer the nearer neighbor', () => {
     const tall = sizesWith(STACKED.sizes, 'S-255', defaultOf('S-255') + 60)
     const own = boxOf((STACKED.unstarted as unknown as { plan: unknown }).plan)

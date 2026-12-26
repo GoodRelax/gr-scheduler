@@ -31,31 +31,31 @@ import {
 } from '../unit/cr-429-mspdi-schema'
 
 const EX_11_PINNED =
-  '`GRS` が作ったタスクと、日付を編集したタスクには、`ConstraintType` に `2`（この日に開始、`mspdi_pj12.xsd:1996`）を、`ConstraintDate` に書き出した `Start` と同じ値（開始の側の時刻を含む、表 T-350）を書くこと（MUST）'
+  '`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintType` に、`2`（この日に開始、`mspdi_pj12.xsd:1996`）を書くこと —— 日付は人が決める（表 T-002 の `SO-10`）。`GRS` は、`GRS` が作ったタスクと日付を編集したタスクの `ConstraintDate` に、エクスポートした `Start` と同じ値（開始の側の時刻を含む、表 T-350）を書くこと'
 
-const EX_11_NOT_UNEDITED = '⛔ 編集していないタスクには書いてはならない（MUST NOT、`EX-2`）。'
+const EX_11_NOT_UNEDITED = '`GRS` は、編集していないタスクに `ConstraintType` と `ConstraintDate` を書かないこと（`EX-2`）。'
 
 const EX_11_GRS_EVERY_TASK = '`grs` の文書では全タスクに書く。'
 
 const EX_11_MSPDI_ON_EDIT =
-  'MSPDI から読んだ文書では書き出しで足さず、日付を編集したとき・タスクを足したときに、そのタスクの持ち回りの `ConstraintType` ／ `ConstraintDate` ／ `Duration` を置き換える'
+  'MSPDI から読んだ文書をエクスポートするとき、`GRS` は、`ConstraintType` ／ `ConstraintDate` を書き足さないこと。MSPDI から読んだ文書で日付を編集したとき、またはタスクを足したとき、`GRS` は、編集したタスクまたは足したタスクの持ち回りの `ConstraintType` ／ `ConstraintDate` ／ `Duration` を置き換えること'
 
-const EX_12_DURATION = '日付を編集したタスクでは、`Duration` を `DV-8` のとおり作り直すこと（MUST）。'
+const EX_12_DURATION = '`GRS` は、日付を編集したタスクの `Duration` を `DV-8` のとおり作り直すこと。'
 
 const EX_12_MANUAL =
-  '`ManualStart` / `ManualFinish` / `ManualDuration` を持っていれば、新しい日付から、取り込んだときと同じ綴り（`EX-4`）で作り直すこと（MUST）—— `ManualStart` ／ `ManualFinish` は、書き出した `Start` ／ `Finish` と同じ日時を表す。'
+  '日付を編集したタスクが `ManualStart` / `ManualFinish` / `ManualDuration` を持つとき、`GRS` は、持っている列を、新しい日付から、インポートしたときと同じ綴り（`EX-4`）で作り直すこと —— `ManualStart` ／ `ManualFinish` は、エクスポートした `Start` ／ `Finish` と同じ日時を表す。'
 
-const EX_12_NO_SLACK = '余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）は書いてはならない（MUST NOT）'
+const EX_12_NO_SLACK = '`GRS` は、日付を編集したタスクに余裕日数（`FreeSlack` / `TotalSlack` / `StartSlack` / `FinishSlack`）を書かないこと'
 
-const EX_12_GRS_TASKS = '`GRS` が作ったタスクにも `Duration` を `DV-8` のとおり書くこと（MUST）'
+const EX_12_GRS_TASKS = '`GRS` は、`GRS` が作ったタスクにも `Duration` を `DV-8` のとおり書くこと'
 
 const EX_12_PASTED =
-  '貼り付けで足したコピーは、日付を編集したタスクと同じに扱うこと（MUST）—— 部分木の外へ出ていた依存はコピーに含まれない（`FR-033`）ので、元の余裕日数はコピーについての事実ではない。'
+  '`GRS` は、貼り付けで足したコピーを、日付を編集したタスクと同じに扱うこと —— 部分木の外へ出ていた依存はコピーに含まれない（`FR-033`）ので、元の余裕日数はコピーについての事実ではない。'
 
 const SO_10_PEOPLE_DECIDE = '日付は人が決める'
 
-// WHY: CR-649 (JDG-1222) rewrote DV-8 to count both end days; the clause still makes Duration from the dates.
-// WHY: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
+// Why: CR-649 (JDG-1222) rewrote DV-8 to count both end days; the clause still makes Duration from the dates.
+// Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
 const DV_8_FROM_DATES = '`start` から `finish` までの、文書の暦の稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）'
 
 const START_ON = '2'
@@ -85,21 +85,21 @@ function readPj12(): Document {
 }
 
 function firstTaskGroupId(document: Document): string {
-  const group = document.schedule.taskGroups[0]
+  const group = document.scheduleData.taskGroups?.[0]
   if (group === undefined) throw new Error('the document has no task group to draw into')
   return group.id
 }
 
 function created(document: Document, from: number, to: number): { readonly document: Document; readonly uid: number } {
-  const before = new Set(document.schedule.tasks.map((each) => each.uid))
+  const before = new Set((document.scheduleData.tasks ?? []).map((each) => each.uid))
   const after = edited(document, {
-    kind: 'createTask',
-    shapeKind: 'rectangle',
+    type: 'createTask',
+    taskShape: 'rectangle',
     start: day(from),
     finish: day(to),
     taskGroupId: firstTaskGroupId(document),
   })
-  const added = after.schedule.tasks.find((each) => !before.has(each.uid))
+  const added = (after.scheduleData.tasks ?? []).find((each) => !before.has(each.uid))
   if (added === undefined) throw new Error('createTask added no task')
   return { document: after, uid: added.uid }
 }
@@ -119,6 +119,7 @@ function serialized(node: XmlNode): string {
   return `<${node.name}>${node.children.map(serialized).join('')}</${node.name}>`
 }
 
+// Spec: EX-11, EX-12, SO-10, DV-8, T-033
 describe('the rows these cases answer to', () => {
   it('EX-11, EX-12, SO-10, DV-8: the clauses are still where the cases found them', () => {
     const ex11 = rowText('T-033', 'EX-11')
@@ -144,6 +145,7 @@ describe('the rows these cases answer to', () => {
   })
 })
 
+// Spec: EX-11, EX-12, EX-9
 describe('EX-11 and EX-12 -- a document GRS made (sourceFormat grs)', () => {
   it('EX-11: every task goes out with ConstraintType 2 and ConstraintDate on its own Start', () => {
     const tasks = tasksOf(writtenText(currentDocument()))
@@ -172,9 +174,10 @@ function writtenTaskOf(document: Document, uid: number): XmlNode {
   return taskNode(parseXml(writtenText(document)), uid)
 }
 
+// Spec: EX-11, EX-12, EX-2, EX-1
 describe('EX-11 and EX-12 -- a document read from MSPDI, one task given new dates', () => {
   const move = (document: Document): Document =>
-    edited(document, { kind: 'setTaskPlanDates', taskUid: 2, start: day(7), finish: day(14) })
+    edited(document, { type: 'editTask', taskUid: 2, set: { start: day(7), finish: day(14) } })
 
   it('EX-11: the moved task goes out with ConstraintType 2 and ConstraintDate on its new Start', () => {
     const task = writtenTaskOf(move(readPj12()), 2)
@@ -207,7 +210,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task given new date
   })
 
   it('EX-11: renaming a task is not setting its dates -- its constraint goes back as it came', () => {
-    const renamed = edited(readPj12(), { kind: 'setTaskName', taskUid: 2, name: 'Piers, renamed' })
+    const renamed = edited(readPj12(), { type: 'editTask', taskUid: 2, set: { name: 'Piers, renamed' } })
     const task = writtenTaskOf(renamed, 2)
     expect(textAt(task, 'ConstraintType')).toBe('0')
     expect(textAt(task, 'ConstraintDate')).toBeNull()
@@ -218,6 +221,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task given new date
   })
 })
 
+// Spec: EX-11, EX-12, EX-2, DV-8, EX-1
 describe('EX-11 and EX-12 -- a document read from MSPDI, one task drawn into it', () => {
   it('EX-11: the drawn task goes out with ConstraintType 2 and ConstraintDate on its Start', () => {
     const { document, uid } = created(readPj12(), 13, 17)
@@ -254,17 +258,18 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task drawn into it'
 })
 
 function copyUidOf(before: Document, after: Document): number {
-  const held = new Set(before.schedule.tasks.map((each) => each.uid))
-  const copy = after.schedule.tasks.find((each) => !held.has(each.uid))
+  const held = new Set((before.scheduleData.tasks ?? []).map((each) => each.uid))
+  const copy = (after.scheduleData.tasks ?? []).find((each) => !held.has(each.uid))
   if (copy === undefined) throw new Error('pasteTasks added no task')
   return copy.uid
 }
 
+// Spec: EX-11, EX-12, FR-033
 describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it (FR-033)', () => {
   it('EX-11, EX-12, FR-033: the copy is a task GRS added -- pinned to its Start, with a Duration from its dates', () => {
     const input = mspdiText(withTaskLeaves(pj12Fixture(), 3, [leaf('Duration', hours(1))]))
     const document = accepted(input).document
-    const pasted = edited(document, { kind: 'pasteTasks', sourceUids: [3] })
+    const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [3] })
     const task = writtenTaskOf(pasted, copyUidOf(document, pasted))
     const drawn = created(readPj12(), 13, 24)
     expect(textAt(task, 'ConstraintType')).toBe(START_ON)
@@ -283,7 +288,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it
       leaf('FinishSlack', 0),
     ]))
     const document = accepted(input).document
-    const pasted = edited(document, { kind: 'pasteTasks', sourceUids: [3] })
+    const pasted = edited(document, { type: 'pasteTasks', sourceTaskUids: [3] })
     const task = writtenTaskOf(pasted, copyUidOf(document, pasted))
     expect(slacksOf(task)).toEqual([])
     expect(textAt(task, 'ManualStart')).toBe(textAt(task, 'Start'))
@@ -293,6 +298,7 @@ describe('EX-11 and EX-12 -- a document read from MSPDI, one task pasted into it
   })
 })
 
+// Spec: EX-12, EX-4, EX-1
 describe('EX-12 -- the manual fields of a pj15 task follow its new dates', () => {
   const pj15WithManualFields = (): string =>
     mspdiText(
@@ -307,7 +313,7 @@ describe('EX-12 -- the manual fields of a pj15 task follow its new dates', () =>
 
   const moved = (): XmlNode => {
     const document = accepted(pj15WithManualFields()).document
-    return writtenTaskOf(edited(document, { kind: 'setTaskPlanDates', taskUid: 2, start: day(7), finish: day(14) }), 2)
+    return writtenTaskOf(edited(document, { type: 'editTask', taskUid: 2, set: { start: day(7), finish: day(14) } }), 2)
   }
 
   it('EX-12, EX-4: ManualStart and ManualFinish are made again from the new dates, spelled as they arrived', () => {
@@ -329,7 +335,7 @@ describe('EX-12 -- the manual fields of a pj15 task follow its new dates', () =>
 
   it('EX-1: the pj15 file with one task moved is valid against pj15', () => {
     const document = accepted(pj15WithManualFields()).document
-    const text = writtenText(edited(document, { kind: 'setTaskPlanDates', taskUid: 2, start: day(7), finish: day(14) }))
+    const text = writtenText(edited(document, { type: 'editTask', taskUid: 2, set: { start: day(7), finish: day(14) } }))
     expect(schemaFaults(text, 'pj15')).toEqual([])
   })
 })

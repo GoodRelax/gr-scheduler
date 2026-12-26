@@ -1,48 +1,56 @@
 // CR-574 section 9 items 1-11 and 9a, with CR-575 item 5a, on the shipped build: the help as an ordinary window with its own language.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg } from './live-app'
 import { ERP_SAMPLE, REQUIREMENTS, keyOf, openDocument, openStage, saveDocument, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
 const FR_036_TITLE_ORDER =
-  '⭐ ヘルプのタイトルバーは、左から、題 … 凡例（`IC-102`）・ヘルプの言語の切替（`FR-038` の `IC-128`）・最小化（`IC-129`）・最大化（`IC-130`、最大化しているあいだは同じ場所に `IC-131`）・閉じる入口（`IC-52`）の順に並べ、閉じる入口を右端に置くこと（MUST）。'
-const FR_036_NOTHING_ELSE = '⛔ タイトルバーに、ほかのものを置いてはならない（MUST NOT）'
-const FR_036_TWO_REGIONS = '⭐ ヘルプを、タイトルバーと本文の 2 つの領域に分け、上下に並べること（MUST）。'
-const FR_036_BODY_SCROLLS = '本文の領域だけをスクロールさせること（MUST）'
+  '`GRS` は、ヘルプのタイトルバーに、左から、題 … 凡例（`IC-102`）・ヘルプの言語の切替（`FR-038` の `IC-128`）・最小化（`IC-129`）・最大化（`IC-130`、最大化しているあいだは同じ場所に `IC-131`）・閉じる入口（`IC-52`）の順に並べ、閉じる入口を右端に置くこと。'
+// Spec: IMPS-1159
+const FR_036_NOTHING_ELSE = '`GRS` は、ヘルプのタイトルバーに、ほかのものを置かないこと。'
+const FR_036_TWO_REGIONS = '`GRS` は、ヘルプを、タイトルバーと本文の 2 つの領域に分け、上下に並べること。'
+const FR_036_BODY_SCROLLS = '`GRS` は、本文の領域だけをスクロールさせること'
+// Spec: IMPS-1160
 const FR_036_TITLE_OUTSIDE_THE_SCROLL =
-  '⛔ タイトルバーを本文のスクロールの中に置いてはならない（MUST NOT） —— 中に置いて上端に留めると、送った本文がタイトルバーの縁に透け、送る前はタイトルバーが最初の見出しを覆う。'
-const FR_036_GAP = '⭐ 説明と割当のあいだは、`_assets/tbl-settings.md` の 表 T-206 の `S-436` を下限としてあけること（MUST）。'
-const FR_036_RIGHT_END = '⭐ 割当は、その項目の行の右端（枠の内側の右の縁）へ寄せて置くこと（MUST）'
-// WHY: CR-669 moved the maximized help from the browser window to the Schedule Canvas.
-const FR_036_MAXIMIZED = 'ヘルプを最大化したときに占める範囲は、`Schedule Canvas`（`_assets/tbl-glossary.md` の `U-32`）の全体とする（MUST）'
+  '`GRS` は、タイトルバーを本文のスクロールの中に置かないこと。'
+// Spec: IMPS-1176
+const FR_036_GAP = '`GRS` は、説明と割当のあいだを、`_assets/tbl-settings.md` の 表 T-206 の `S-436` を下限としてあけること。'
+const FR_036_RIGHT_END = '`GRS` は、割当を、項目の行の右端（枠の内側の右の縁）へ寄せて置くこと'
+// Why: CR-669 moved the maximized help from the browser window to the Schedule Canvas.
+const FR_036_MAXIMIZED = '`GRS` は、ヘルプを最大化したときに占める範囲を、`Schedule Canvas`（`_assets/tbl-glossary.md` の `U-32`）の全体とすること'
+// Spec: IMPS-1162
 const FR_036_NOT_A_SURFACE =
-  '⭐ ヘルプは `_assets/tbl-settings.md` の `S-99g` の面ではない —— ほかの面を立ててもヘルプを閉じず、ヘルプの状態も言語も変えないこと（MUST）。'
-const FR_036_OTHERS_IN_FRONT = 'ほかの面はヘルプより手前に描く（`FR-152` の 表 T-337）。'
-const FR_038_HELP_ONLY = '利用者がヘルプの言語を選んだとき、`GRS` は、ヘルプの中の文字だけをその言語で示すこと。'
-const FR_038_HELP_LANGUAGE_NAMED = '⭐ ヘルプの言語が画面の言語と違うあいだは、ヘルプの領域にヘルプの言語を名乗らせること（MUST）'
-const FR_038_READABLE_BEFORE_PRESSING = 'どちらの入口も、今の値の略号を添えて描く。'
-const FR_038_SEEDED_ON_OPENING = '⭐ ヘルプを開くたびに、ヘルプの言語をそのときの画面の言語から始めること（MUST）'
-const FR_038_NOT_THE_SCREEN = '⛔ ヘルプの言語を替えて画面の言語を替えてはならない（MUST NOT）。'
-const FR_038_NOT_STORED = '⛔ ヘルプの言語を保存してはならない（MUST NOT） —— 文書にも、閲覧環境の保管庫にも置かない。'
+  '`GRS` は、ヘルプを `_assets/tbl-settings.md` の `S-99g` の面として扱わないこと。ほかの面が立ったとき、`GRS` は、ヘルプを開いたまま、ヘルプの状態と言語を保つこと。'
+const FR_036_OTHERS_IN_FRONT = '`GRS` は、ほかの面をヘルプより手前に描くこと（`FR-152` の 表 T-337）。'
+const FR_038_HELP_ONLY = '利用者がヘルプの言語を選んだとき、`GRS` は、ヘルプの中の文字だけを、選んだ言語で示すこと。'
+// Spec: IMPS-1185
+const FR_038_HELP_LANGUAGE_NAMED = 'ヘルプの言語が画面の言語と違う間、`GRS` は、ヘルプの領域にヘルプの言語を名乗らせること。'
+// Spec: IMPS-1187
+const FR_038_READABLE_BEFORE_PRESSING = '`GRS` は、言語のどちらの入口も、今の値の略号を添えて描くこと。'
+const FR_038_SEEDED_ON_OPENING = '利用者がヘルプを開くたびに、`GRS` は、ヘルプの言語をそのときの画面の言語から始めること'
+const FR_038_NOT_THE_SCREEN = '`GRS` は、ヘルプの言語を替えたことで、画面の言語を替えないこと。'
+// Spec: IMPS-1189
+const FR_038_NOT_STORED = '`GRS` は、ヘルプの言語を保存しないこと —— 文書にも、閲覧環境の保管庫にも置かない。'
 const IN_4_SURFACE_THEN_HELP =
   '⭐ `Esc` では、通常か最大化のヘルプは面の段ではなく、表 T-028 の `IN-4` の「開いているウィンドウ」の段に立つ'
-const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '⭐ 押下は、その点で最も手前に描かれた UI パーツが受けること（MUST）。'
+const T_337_THE_FRONT_ONE_TAKES_THE_PRESS = '`GRS` は、押下を、押下の点で最も手前に描いた UI パーツに受けさせること。'
 const FR_036_UNDER_THE_HEADER =
-  'ヘルプは、閲覧環境の窓から `App Header` を除いた領域の中央に、その領域の幅と高さに対し `_assets/tbl-settings.md` の 表 T-206 の `S-201` が定める割合で開くこと（MUST）'
+  '`GRS` は、ヘルプを、閲覧環境の窓から `App Header` を除いた領域の中央に、領域の幅と高さに対し `_assets/tbl-settings.md` の 表 T-206 の `S-201` が定める割合で開くこと'
+// Spec: IMPS-1169
 const FR_036_NOT_SIDEWAYS_WHEN_OPENED =
-  '⭐ 開いたとき（表 T-335 の `WB-1` の既定の大きさ）は、段の並びを本文の領域の幅に収め、横にスクロールさせないこと（MUST）。'
+  'ヘルプを開いたとき（表 T-335 の `WB-1` の既定の大きさ）、`GRS` は段の並びを本文の領域の幅に収め、横にスクロールさせないこと。'
 const FR_069_ONE_LINE =
-  '⭐ ヘルプは、本文の領域の段の下に、著作権表示・ライセンスの名・全文と帰属表示を開く入口の 3 つを 1 行に並べて常に見せ、全文と帰属表示はその下に折りたたんで置くこと（MUST）'
+  '`GRS` は、ヘルプの本文の領域の段の下に、著作権表示・ライセンスの名・全文と帰属表示を開く入口の 3 つを 1 行に並べて常に見せること。`GRS` は、全文と帰属表示を、3 つを並べた行の下に折りたたんで置くこと。'
 const FR_036_NARROWED_SCROLLS_SIDEWAYS =
-  '⭐ 利用者がヘルプを狭めて（表 T-335 の `WB-9`）段の並びが本文の領域の幅に入り切らないときは、本文の領域を横にもスクロールさせること（MUST）'
-const FR_036_COLUMNS_STAY = '⛔ 本文の領域の幅に合わせて、段の数を変えたり塊を別の段へ送ったりしてはならない（MUST NOT）'
-const FR_069_FOLDED = '⛔ 全文と帰属表示を、ヘルプを開いたときに開いた形で出してはならない（MUST NOT）'
+  '利用者がヘルプを狭めて（表 T-335 の `WB-9`）段の並びが本文の領域の幅に入り切らないとき、`GRS` は本文の領域を横にもスクロールさせること。'
+const FR_036_COLUMNS_STAY = '`GRS` は、本文の領域の幅に合わせて、段の数を変えたり塊を別の段へ送ったりしないこと。'
+const FR_069_FOLDED = '人がヘルプを開いたとき、`GRS` は、全文と帰属表示をたたんだ形で出すこと。'
 const FR_069_NEW_TAB =
-  '⭐ 著作権表示を押したら、閲覧環境の新しいタブで、同書の 表 T-206 の `S-459`（本ソフトウェアのリポジトリの所）の頁を開くこと（MUST）'
+  '人がヘルプの著作権表示を押したとき、`GRS` は、閲覧環境の新しいタブで、`_assets/tbl-settings.md` の 表 T-206 の `S-459`（`GRS` のリポジトリの所）の頁を開くこと。'
 
 const CLAUSES: readonly string[] = [
   FR_036_TITLE_ORDER,
@@ -87,7 +95,7 @@ const WB_2_DRAWS = '本文は描かない'
 const WB_4_SAME_PLACE = '最大化の入口は、`WB-3` のあいだだけ `IC-131` に替えて同じ場所に描く'
 const WB_5_BACK_TO_NORMAL = '`WB-2` から `IC-129` で戻す先は、最小化の前が `WB-3` でも `WB-1` とする'
 const WB_6_NOT_SAVED = '状態を文書にも閲覧環境の保管庫にも保存しない。'
-const HN_1_WHEEL = '日程表に当てる'
+const HN_1_WHEEL = '`Schedule Canvas` に当てる'
 const HN_2_ESC = 'ヘルプは閉じない'
 const HN_4_OTHER_SURFACE = 'ヘルプを最小化のまま残し、その面をヘルプより手前に立てる'
 const HN_5_BACK = '開き直しではない —— ヘルプの言語を変えない'
@@ -122,7 +130,7 @@ const numberOf = (cell: string): number => {
   return value
 }
 
-// see S-436
+// Spec: S-436
 const S_436_EM = numberOf(rowOf(T_206, 'S-436').by['既定'] ?? '')
 const S_201_SHARE = numberOf(rowOf(T_206, 'S-201').by['既定'] ?? '')
 const S_459_ADDRESS = bare(rowOf(T_206, 'S-459').by['既定'] ?? '')
@@ -131,8 +139,8 @@ const S_423_PX = numberOf(rowOf(T_206, 'S-423').by['既定'] ?? '')
 type Language = 'ja' | 'en'
 type Words = Readonly<Record<Language, string>>
 
-const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly icons: readonly { readonly rowId: string; readonly label: Words }[]
+const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
+  readonly icons: readonly { readonly specTableRowId: string; readonly label: Words }[]
   readonly surfaces: readonly { readonly name: string; readonly heading: Words }[]
   readonly helpHeadings: readonly { readonly block: string; readonly text: Words }[]
 }
@@ -145,11 +153,11 @@ function wordsOf(found: Words | undefined, what: string): Words {
   return found
 }
 
-const LEGEND_WORDS = wordsOf(WORDS.icons.find((one) => one.rowId === LEGEND)?.label, LEGEND)
+const LEGEND_WORDS = wordsOf(WORDS.icons.find((one) => one.specTableRowId === LEGEND)?.label, LEGEND)
 const TITLE_WORDS = wordsOf(WORDS.surfaces.find((one) => one.name === HELP_NAME)?.heading, HELP_NAME)
 const FIRST_HEADING_WORDS = wordsOf(WORDS.helpHeadings[0]?.text, 'the first help heading')
 
-// see FR-036, T-036
+// Spec: FR-036, T-036
 /** @purity pure */
 function spelledOnScreen(cell: string): string {
   return cell
@@ -164,11 +172,11 @@ const KEY_SPELLINGS: readonly string[] = [...new Set(T_036.rows.map((row) => spe
   .filter((one) => one !== '')
   .sort((a, b) => b.length - a.length)
 
-// WHY: the two window sizes CR-574 section 9 names for the shipped build.
+// Why: the two window sizes CR-574 section 9 names for the shipped build.
 const TALL = { width: 1600, height: 1000 }
 const LOW = { width: 1600, height: 600 }
 
-// WHY: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
+// Why: a box laid out at a fractional position reads back a fraction off; less than that is not a move.
 const SUBPIXEL = 0.5
 const EDGE = 1.5
 
@@ -207,7 +215,7 @@ interface HelpReading {
   readonly scroll: { readonly top: number; readonly height: number; readonly client: number } | null
   readonly textOverTitle: readonly string[]
   readonly hitsOverTitle: number
-  // WHY: T-337 puts the Command Palette (UZ-5) in front of the help (UZ-7), so a point of the heading
+  // Why: T-337 puts the Command Palette (UZ-5) in front of the help (UZ-7), so a point of the heading
   // may rightly be under it; what FR-036 forbids is the help's own title row covering the heading.
   readonly firstHeading: { readonly rect: Rect; readonly onHeading: number; readonly underHelp: number; readonly underFront: number } | null
   readonly gaps: readonly Gap[]
@@ -241,7 +249,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-// see OP-3
+// Spec: OP-3
 /** @purity non-pure */
 async function openTheSample(size: { width: number; height: number }): Promise<Stage> {
   if (browser === null) throw new Error('the reference browser was not opened')
@@ -251,8 +259,8 @@ async function openTheSample(size: { width: number; height: number }): Promise<S
   return stage
 }
 
-// see T-337
-/** @purity semi-pure-b */
+// Spec: T-337
+/** @purity semi-pure-mutable */
 async function frontPointOf(page: Page, selector: string): Promise<Point | null> {
   return page.evaluate((wanted: string) => {
     const shown = Array.from(document.querySelectorAll(wanted))
@@ -286,7 +294,7 @@ async function press(page: Page, selector: string): Promise<void> {
 
 const inHelp = (icon: string): string => `${HELP} [data-icon="${icon}"]`
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function isShown(page: Page, selector: string): Promise<boolean> {
   return page.evaluate((wanted: string) => {
     const found = document.querySelector(wanted)
@@ -296,7 +304,7 @@ async function isShown(page: Page, selector: string): Promise<boolean> {
   }, selector)
 }
 
-// see FR-036, IC-22
+// Spec: FR-036, IC-22
 /** @purity non-pure */
 async function openHelp(page: Page): Promise<HelpReading> {
   await press(page, `${HEADER} [data-icon="${OPEN_HELP}"]`)
@@ -304,8 +312,8 @@ async function openHelp(page: Page): Promise<HelpReading> {
   return readHelp(page)
 }
 
-// see FR-036, FR-038, T-335
-/** @purity semi-pure-b */
+// Spec: FR-036, FR-038, T-335
+/** @purity semi-pure-mutable */
 async function readHelp(page: Page): Promise<HelpReading> {
   const read = await page.evaluate(
     (asked: { help: string; anchor: string; legend: Words; heading: Words; keys: readonly string[] }) => {
@@ -506,17 +514,17 @@ async function readHelp(page: Page): Promise<HelpReading> {
   return read.reading as HelpReading
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function textOf(page: Page, selector: string): Promise<string> {
   return page.evaluate((wanted: string) => document.querySelector(wanted)?.textContent ?? '', selector)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function screenCode(page: Page): Promise<string> {
   return page.evaluate(() => document.documentElement.getAttribute('lang') ?? '')
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function storedValues(page: Page): Promise<string> {
   return page.evaluate(() => {
     const out: Record<string, string | null> = {}
@@ -528,7 +536,7 @@ async function storedValues(page: Page): Promise<string> {
   })
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function layerOf(page: Page, selector: string): Promise<string | null> {
   return page.evaluate((wanted: string) => document.querySelector(wanted)?.closest('[data-uz]')?.getAttribute('data-uz') ?? null, selector)
 }
@@ -544,7 +552,7 @@ async function wheelAt(page: Page, at: Point, times: number, deltaY: number): Pr
   await page.mouse.move(at.x, at.y)
   for (let turn = 0; turn < times; turn += 1) {
     await page.mouse.wheel(0, deltaY)
-    await page.waitForTimeout(80)
+    await nextPaint(page)
   }
   await settle(page)
 }
@@ -596,7 +604,7 @@ test.describe('CR-574 items 1-2 -- the title row and the body are two regions (F
       if (opened.body === null || opened.scroll === null) throw new Error(`${FR_036_BODY_SCROLLS} -- no region of ${HELP} scrolls`)
       expect(opened.scroll.height, `premise: at ${LOW.width} x ${LOW.height} the body has more than it shows`).toBeGreaterThan(opened.scroll.client)
 
-      // STEP: send the body down with the wheel until it stops at its end
+      // Step: send the body down with the wheel until it stops at its end
       for (let turn = 0; turn < 40; turn += 1) {
         const now = await readHelp(page)
         if (now.scroll === null || now.scroll.top + now.scroll.client >= now.scroll.height - 1) break
@@ -630,6 +638,7 @@ test.describe('CR-574 items 1-2 -- the title row and the body are two regions (F
 })
 
 test.describe('CR-574 item 3 -- what the title row holds, left to right (FR-036, T-335 WB-4)', () => {
+  // Spec: IMPS-1158
   test('item 3: title, legend, IC-128, IC-129, IC-130, IC-52 and nothing else; IC-131 in the place of IC-130 while maximized', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -679,6 +688,7 @@ test.describe('CR-574 item 4, CR-622 -- the assignment stands at the right end, 
 })
 
 test.describe('CR-574 items 5-6 -- the help has a language of its own (FR-038, S-434)', () => {
+  // Spec: IMPS-1183, IMPS-1188, IMPS-1190
   test('item 5: the help globe changes the help words only, and shows the code it changed to', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -746,6 +756,7 @@ test.describe('CR-574 items 5-6 -- the help has a language of its own (FR-038, S
 })
 
 test.describe('CR-574 items 7-8 -- the minimized help (T-335 WB-2, T-336 HN-1, HN-2, HN-5)', () => {
+  // Spec: HN-7
   test('item 7: minimized, only the title row is left at WB-2; the wheel reaches the schedule; Esc does not close it', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -754,7 +765,7 @@ test.describe('CR-574 items 7-8 -- the minimized help (T-335 WB-2, T-336 HN-1, H
       const normal = await openHelp(page)
       const spot = { x: normal.box.left + (normal.box.right - normal.box.left) * 0.25, y: (normal.box.top + normal.box.bottom) / 2 }
 
-      // STEP: control -- while the help stands at normal, the wheel does not reach the schedule
+      // Step: control -- while the help stands at normal, the wheel does not reach the schedule
       const untouched = await readSettledDrawnSvg(page)
       await wheelAt(page, spot, 3, 400)
       expect(await readSettledDrawnSvg(page), 'control: T-023 -- a standing help keeps the wheel from the schedule').toBe(untouched)
@@ -830,14 +841,14 @@ test.describe('CR-574 items 9 and 9a, CR-575 item 5a -- another surface stands i
     }
   })
 
-  test('item 9a / CR-575 5a: with the help at normal, the Export Chooser opens in front of it (UZ-13 over UZ-7); Esc closes the chooser, then the help', async () => {
+  test('item 9a / CR-575 5a: with the help at normal, the Save As Dialog opens in front of it (UZ-13 over UZ-7); Esc closes the chooser, then the help', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
     try {
       const { page } = stage
       const opened = await openHelp(page)
       const exportAt = await frontPointOf(page, `${HEADER} [data-icon="${EXPORT}"]`)
-      // STEP: IC-2 when a point of it is the front, else its key SK-12 (the help may cover the header, T-337)
+      // Step: IC-2 when a point of it is the front, else its key SK-12 (the help may cover the header, T-337)
       if (exportAt !== null) await press(page, `${HEADER} [data-icon="${EXPORT}"]`)
       else {
         await page.keyboard.press(EXPORT_KEY)
@@ -875,7 +886,7 @@ test.describe('CR-574 items 9 and 9a, CR-575 item 5a -- another surface stands i
 })
 
 test.describe('CR-574 item 10 -- maximize and restore (T-335 WB-3, WB-4, WB-5)', () => {
-  // @provisional PND-746
+  // Provisional: OPQ-19
   test('item 10: maximized the help fills the Schedule Canvas below the App Header; IC-131 restores it; maximized then minimized, IC-129 brings it to normal', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -928,7 +939,7 @@ test.describe('CR-574 item 11 -- nothing of the help reaches the saved document 
       await expect.poll(() => isShown(page, HELP), { message: `${CLOSE} closes ${HELP}` }).toBe(false)
       const plainAgain = await saveDocument(page)
 
-      // WHY: two saves with the help closed are the control -- a path that differs between them (a save time) is no finding.
+      // Why: two saves with the help closed are the control -- a path that differs between them (a save time) is no finding.
       const control = new Set(differingPaths(plain, plainAgain))
       expect(differingPaths(plain, whileMaximized).filter((one) => !control.has(one)), `${WB_6_NOT_SAVED} / ${FR_038_NOT_STORED}`).toEqual([])
       expect(differingPaths(plain, whileMinimized).filter((one) => !control.has(one)), `${WB_6_NOT_SAVED} / ${FR_038_NOT_STORED}`).toEqual([])
@@ -938,10 +949,10 @@ test.describe('CR-574 item 11 -- nothing of the help reaches the saved document 
   })
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readLicenseLines(page: Page) {
   return page.evaluate((help: string) => {
-    // WHY: the last link outside the fold; the S-350 note link stands earlier, inside the columns.
+    // Why: the last link outside the fold; the S-350 note link stands earlier, inside the columns.
     const link = [...document.querySelectorAll(`${help} a[target="_blank"]`)].filter((one) => one.closest('details') === null).at(-1)
     const line = link?.parentElement ?? null
     const next = line?.nextElementSibling ?? null
@@ -959,6 +970,7 @@ async function readLicenseLines(page: Page) {
 }
 
 test.describe('CR-622 -- where the help opens, and the license line (FR-036, FR-069)', () => {
+  // Spec: IMPS-1167
   test('item 12: opened, the help stands centered in the window below the App Header at S-201 of it, and its body does not scroll sideways', async () => {
     test.setTimeout(240_000)
     const stage = await openTheSample(TALL)
@@ -1005,7 +1017,7 @@ test.describe('CR-622 -- where the help opens, and the license line (FR-036, FR-
   })
 })
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function readHelpColumns(page: Page) {
   return page.evaluate((help: string) => {
     const columns = [...document.querySelectorAll(`${help} [data-help-column]`)]
@@ -1037,15 +1049,15 @@ test.describe('CR-621 -- the help moves and narrows like every window (T-335 WB-
       const opened = await openHelp(page)
       const columnsAtOpening = await readHelpColumns(page)
 
-      // STEP: GR-24 -- the title row left of the legend, where no entrance stands
+      // Step: GR-24 -- the title row left of the legend, where no entrance stands
       const band = { x: opened.title.left + 8, y: (opened.title.top + opened.title.bottom) / 2 }
-      // WHY: CR-669 keeps the help inside the Schedule Canvas, so the drag stays below the App Header.
+      // Why: CR-669 keeps the help inside the Schedule Canvas, so the drag stays below the App Header.
       await dragBy(page, band, { x: -40, y: -20 })
       const moved = await readHelp(page)
       expect(Math.abs(moved.box.left - (opened.box.left - 40)), `WB-8: ${said(moved.box)} vs ${said(opened.box)}`).toBeLessThanOrEqual(EDGE)
       expect(Math.abs(moved.box.top - (opened.box.top - 20)), `WB-8: ${said(moved.box)} vs ${said(opened.box)}`).toBeLessThanOrEqual(EDGE)
 
-      // STEP: GR-25 -- the right edge, half way down, past the S-423 floor: no S-202 columns at their S-458 floor fit there, whatever S-203 is
+      // Step: GR-25 -- the right edge, half way down, past the S-423 floor: no S-202 columns at their S-458 floor fit there, whatever S-203 is
       const edge = { x: moved.box.right - 1, y: (moved.box.top + moved.box.bottom) / 2 }
       await dragBy(page, edge, { x: S_423_PX - (moved.box.right - moved.box.left) - 40, y: 0 })
       const narrowed = await readHelp(page)

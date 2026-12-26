@@ -1,6 +1,6 @@
 // W3 tester 4: FR-025 table T-241 IX-4 .. IX-13, FX-1 / FX-5 and the export chooser's span line -- a fixed fit span.
 
-// WHY: the shell is driven through its public frame loop and the Agent API (PI-17); the picture is read from
+// Why: the shell is driven through its public frame loop and the Agent API (PI-17); the picture is read from
 // exportSvg (PI-21). Every number asserted comes from docs/spec; the document is built here.
 
 import { describe, expect, it, vi } from 'vitest'
@@ -26,56 +26,71 @@ import {
   templateDocument,
   type ShellStage,
 } from './cr-610-file-flow-stage'
-import { bare, specTable } from './spec-table'
+import { bareAll, specTable } from './spec-table'
+import { SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
+
+// Spec: S-75
+const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const IX_12 =
-  '`S-78`・`S-176`・`S-177`）・横と縦のズーム（同表の `S-75`・`S-76`）・プロパティパネルとコマンドパレットの開閉で変えてはならない（MUST NOT）'
+  '`S-78`・`S-176`・`S-177`）・横と縦のズーム（同表の `S-75`・`S-76`）・プロパティパネルとコマンドパレットの開閉で変えないこと'
 const IX_13 =
-  '画と横 | ⭐ 絵の区画は、画面と同じ区画の組み方で、閲覧環境の幅の代わりに `S-81` の幅を、プロパティパネルとコマンドパレットを閉じた状態として与えて求めること（MUST）'
+  '画と横 | `GRS` は、絵の区画を、画面と同じ区画の組み方で、閲覧環境の幅の代わりに `S-81` の幅を、プロパティパネルとコマンドパレットを閉じた状態として与えて求めること'
 const IX_13_DAY =
-  '1 日の幅を、`Task Group Area` の幅 ÷ `S-518` の日から `S-519` の日までを両端を含めて数えた暦日の数とすること（MUST）'
+  '`GRS` は、1 日の幅を、`Task Group Lanes` の幅 ÷ `S-518` の日から `S-519` の日までを両端を含めて数えた暦日の数とすること'
 const IX_4_CAP =
-  'い —— タスクグループを足して埋めない規則は `IX-10` が持つ。固定しているときの高さは `IX-15` が持つ。⛔ **伸ばしてよいのはその `S-217` までとすること（MUST）'
+  'い —— タスクグループを足して埋めない規則は `IX-10` が持つ。固定しているときの高さは `IX-15` が持つ。`GRS` は、高さを伸ばす上限をその `S-217` とすること'
 const IX_10 =
-  'りの空白 | 絵の高さ（全体表示時の期間を固定していなければ縮めた絵の高さ、固定していれば `IX-15` の高さ）が `S-81` の高さに満たないときは、余りを空白のままとすること（MUST）'
-const IX_10_NO_TASK_GROUPS = '余りを空白のままとすること（MUST）。タスクグループを足して埋めてはならない（MUST NOT） —— 画面に無いものが出る。'
-// WHY: CR-690 -- the old span row retired; its rules are FX-1 and FX-5 of table T-367, and the span reaches the picture only fixed.
-const IX_17_BOTH = '⭐ `S-518` と `S-519` は、ともに `null` か、ともに日付を持つこと（MUST）'
-const IX_17_COPY = '読んだ文書と、片方だけが日付を持つ 表 T-108 の `CM-88` は、もう片方に同じ日をコピーする。'
-const IX_17_REFUSE = '⭐ 欄と命令は、`S-519` が `S-518` より前の値を拒み、表 T-233 の `RS-58` を告げること（MUST）'
+  'りの空白 | 絵の高さ（全体表示時の期間を固定していなければ縮めた絵の高さ、固定していれば `IX-15` の高さ）が `S-81` の高さに満たないとき、`GRS` は、余りを空白のままとすること'
+const IX_10_NO_TASK_GROUPS = '`GRS` は、余りを空白のままとすること —— タスクグループを足して埋めると、画面に無いものが出る。'
+// Spec: T-367, FX-1, FX-5
+const IX_17_BOTH = '`GRS` は、`S-518` と `S-519` を、ともに `null` か、ともに日付を持つものとすること。'
+const IX_17_COPY = '読んだ文書か 表 T-108 の `CM-111`（`set` の `fitDayRange`）の期間が片方だけ日付を持つとき、`GRS` は、もう片方に同じ日をコピーすること。'
+const IX_17_REFUSE = 'もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、届いた値を拒むこと。もし欄か命令に、`S-519` が `S-518` より前の値が届いた場合、`GRS` は、表 T-233 の `RS-58` を告げること。'
 const IX_17_FIELD =
-  '名を辞書が 表 T-104 の `K-141` に持つ語とし、開始日と終了日の 2 つを、宿主の日付の入力'
+  '名を辞書が 表 T-104 の `K-141` に持つ語とすること。`GRS` は、開始日と終了日の 2 つを、宿主の日付の入力'
 const FR_096_NO_NOTICE =
-  '同じ日の書き方で、年まで読ませる。固定していないときは、行を出さず、場所も空けないこと（MUST）。⛔ 期間を固定した書き出しのたびに、そのことを告げる知らせを立ててはならない（MUST NOT）'
+  '`GRS` は、期間を固定したエクスポートのたびに、期間を固定していることを告げる知らせを立てないこと'
 
-const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { schemaVersion: string }).schemaVersion
+const BUILT_VERSION = (JSON.parse(TEMPLATE_TEXT) as { grsJsonVersion: string }).grsJsonVersion
 
-// see S-81, S-217
+// Spec: S-81, S-217
 const [S_81_WIDTH, S_81_HEIGHT] = (settingRow('S-81')['default']?.['pair'] ?? []).map(Number) as [number, number]
 const S_217 = settingNumber('S-217')
 
-// see T-108
+// Spec: T-108
 const kindOf = (id: string): string => {
   const row = specTable('T-108').rows.find((one) => one.id === id)
   if (row === undefined) throw new Error(`table T-108 has no row ${id}`)
-  const kind = row.cells.map(bare).find((cell) => /^[a-z][A-Za-z]+$/.test(cell))
+  // Why: an edit command's row lists its writable properties in one cell, so only single-value cells can name it.
+  const kind = row.cells
+    .map(bareAll)
+    .filter((values) => values.length === 1)
+    .map((values) => values[0] ?? '')
+    .find((cell) => /^[a-z][A-Za-z]+$/.test(cell))
   if (kind === undefined) throw new Error(`table T-108 row ${id} names no command`)
   return kind
 }
 
 const SPAN_START_DAY = '2026-04-13'
 const SPAN_FINISH_DAY = '2026-04-24'
-// WHY: both ends are counted (IX-13), so 13 .. 24 April is twelve calendar days.
+// Why: both ends are counted (IX-13), so 13 .. 24 April is twelve calendar days.
 const SPAN_DAYS = 12
 const SPANNED_TASK = 2
+const G1 = '00000000-0000-4000-8000-0000000000b1'
+const G2 = '00000000-0000-4000-8000-0000000000b2'
 
 /** @purity pure */
 function twoTaskGroupDraft(): Record<string, any> {
   const draft = taskGroupDocument([
-    { id: 'g1', parentId: null },
-    { id: 'g2', parentId: null },
+    { id: G1, parentId: null },
+    { id: G2, parentId: null },
   ])
-  draft['schedule'].tasks[1] = taskOf(SPANNED_TASK, { start: `${SPAN_START_DAY}T08:00:00`, finish: `${SPAN_FINISH_DAY}T17:00:00` })
+  draft['scheduleData'].tasks[1] = taskOf(SPANNED_TASK, {
+    start: `${SPAN_START_DAY}T08:00:00`,
+    finish: `${SPAN_FINISH_DAY}T17:00:00`,
+    grs: { taskGroupId: G2 },
+  })
   return draft
 }
 
@@ -94,34 +109,31 @@ const agentOf = (built: ShellStage): Api =>
 const apply = (api: Api, commands: readonly Record<string, unknown>[]) =>
   api.applyCommands({ expectedStamp: api.readStamp(), commands: commands as never })
 
-// see CM-88
+// Spec: CM-111, FX-1, FX-4
 const spanCommand = (start: string | null, finish: string | null): Record<string, unknown> => ({
-  kind: kindOf('CM-88'),
-  fitSpanStart: start,
-  fitSpanFinish: finish,
-})
-
-// see CM-90, FX-4
-const fixCommand = (): Record<string, unknown> => ({
-  kind: kindOf('CM-90'),
-  isFitSpanFixed: true,
-  shownStart: null,
-  shownFinish: null,
+  type: kindOf('CM-111'),
+  set: {
+    fitDayRange: {
+      type: 'fixed',
+      ...(start === null ? {} : { firstDay: start }),
+      ...(finish === null ? {} : { lastDay: finish }),
+    },
+  },
 })
 
 const dayOf = (value: unknown): string | null => (typeof value === 'string' ? value.slice(0, 10) : null)
 
-const spanOf = (document: Document): [string | null, string | null] => [
-  dayOf(document.documentSettings.fitSpanStart),
-  dayOf(document.documentSettings.fitSpanFinish),
-]
+const spanOf = (document: Document): [string | null, string | null] => {
+  const range = document.documentSettings?.fitDayRange
+  return range?.type === 'fixed' ? [dayOf(range.firstDay), dayOf(range.lastDay)] : [null, null]
+}
 
 /** @purity non-pure */
 async function spannedStage(document: Document = documentOf(twoTaskGroupDraft())): Promise<{ built: ShellStage; api: Api }> {
   const built = await shellStage({ document })
   const api = agentOf(built)
-  const outcome = apply(api, [spanCommand(SPAN_START_DAY, SPAN_FINISH_DAY), fixCommand()])
-  expect(outcome.ok, `premise: CM-88 sets a span and CM-90 fixes it -- ${JSON.stringify(outcome)}`).toBe(true)
+  const outcome = apply(api, [spanCommand(SPAN_START_DAY, SPAN_FINISH_DAY)])
+  expect(outcome.isAccepted, `premise: CM-111 sets a fixed span -- ${JSON.stringify(outcome)}`).toBe(true)
   await built.repaint()
   return { built, api }
 }
@@ -156,8 +168,8 @@ interface FieldRig {
   document(): Document
 }
 
-// see IF-9
-// WHY: the shared stage answers no field commit, so this rig hands the shell one settled value the way a host does.
+// Spec: IF-9
+// Why: the shared stage answers no field commit, so this rig hands the shell one settled value the way a host does.
 /** @purity non-pure */
 function fieldRig(document: Document): FieldRig {
   const views: ScreenView[] = []
@@ -179,7 +191,7 @@ function fieldRig(document: Document): FieldRig {
     },
     readScreenPartAt: () => part,
   }
-  const loop = frameLoop({ showSvg: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
+  const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document, SCREEN, { surface, language: 'ja' })
   const run = (): void => {
     for (let turn = 0; turn < 8 && waiting.length > 0; turn += 1) {
       for (const callback of waiting.splice(0, waiting.length)) callback(turn)
@@ -219,8 +231,9 @@ describe('FR-025 / FR-096 -- the manuscript these cases are driven by', () => {
 })
 
 describe(`IX-12 -- ${IX_12}`, () => {
+  // Spec: WY-4, IMPS-950
   it('the span picture is the same after the window is resized, both zooms move and both panels open', async () => {
-    // WHY: the picture carries the edit time; the zoom write lands a second later under load and differs by it alone.
+    // Why: the picture carries the edit time; the zoom write lands a second later under load and differs by it alone.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-04-01T09:00:00Z'))
     try {
@@ -231,8 +244,9 @@ describe(`IX-12 -- ${IX_12}`, () => {
     await built.repaint()
     expect(pictureOf(built).svg, `${IX_12}: a smaller window (S-77, S-78)`).toBe(first)
 
-    // see CM-65
-    expect(apply(api, [{ kind: kindOf('CM-65'), zoomX: 3, zoomY: 2 }]).ok, 'premise: CM-65 moves both zooms').toBe(true)
+    // Spec: CM-111
+    const zoomed = { dayWidthPx: 3 * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: 2 } }
+    expect(apply(api, [{ type: kindOf('CM-111'), set: zoomed }]).isAccepted, 'premise: CM-111 moves both zooms').toBe(true)
     await built.repaint()
     expect(pictureOf(built).svg, `${IX_12}: zoomed (S-75, S-76)`).toBe(first)
 
@@ -261,15 +275,15 @@ describe(`IX-13 -- ${IX_13}`, () => {
     expect(narrow.taskGroupArea, IX_13).toEqual(wide.taskGroupArea)
   })
 
-  it(`the Task Group Area runs from the S-518 day's left edge to the day after S-519 -- ${IX_13_DAY}`, async () => {
+  it(`the Task Group Lanes runs from the S-518 day's left edge to the day after S-519 -- ${IX_13_DAY}`, async () => {
     const { built } = await spannedStage()
     const { taskGroupArea } = sceneOf(built).regions
     const xs = planXs(pictureOf(built).svg, SPANNED_TASK)
-    expect(Math.min(...xs), `${IX_13_DAY}: the span's first day opens the Task Group Area`).toBeCloseTo(taskGroupArea.x, 1)
-    expect(Math.max(...xs), `${IX_13_DAY}: the span's last day closes the Task Group Area`).toBeCloseTo(taskGroupArea.x + taskGroupArea.width, 1)
+    expect(Math.min(...xs), `${IX_13_DAY}: the span's first day opens the Task Group Lanes`).toBeCloseTo(taskGroupArea.x, 1)
+    expect(Math.max(...xs), `${IX_13_DAY}: the span's last day closes the Task Group Lanes`).toBeCloseTo(taskGroupArea.x + taskGroupArea.width, 1)
     const firstTaskXs = planXs(pictureOf(built).svg, 1)
     const dayWidth = taskGroupArea.width / SPAN_DAYS
-    // WHY: Task 1 runs 6 .. 10 April, five calendar days; its width is five of the span's days.
+    // Why: Task 1 runs 6 .. 10 April, five calendar days; its width is five of the span's days.
     expect(Math.max(...firstTaskXs) - Math.min(...firstTaskXs), IX_13_DAY).toBeCloseTo(5 * dayWidth, 1)
   })
 })
@@ -281,7 +295,7 @@ describe(`IX-10 -- ${IX_10}`, () => {
     expect(picture.heightPx, `${IX_10}: shorter than S-81, the picture keeps the S-81 height`).toBe(S_81_HEIGHT)
     expect(rootSize(picture.svg)[1], IX_10).toBe(S_81_HEIGHT)
     const bands = [...picture.svg.matchAll(/data-figure="task-group-([^"]+)-band"/g)].map((one) => one[1])
-    expect(bands, `${IX_10_NO_TASK_GROUPS}: no task group is added to fill the blank`).toEqual(['g1', 'g2'])
+    expect(bands, `${IX_10_NO_TASK_GROUPS}: no task group is added to fill the blank`).toEqual([G1, G2])
   })
 })
 
@@ -293,43 +307,40 @@ describe(`IX-4 -- ${IX_4_CAP}`, () => {
     const height = answer.ok ? answer.heightPx : null
     if (height !== null) expect(height, IX_4_CAP).toBeLessThanOrEqual(S_217)
     if (answer.ok) expect(rootSize(answer.svg)[1], IX_4_CAP).toBeLessThanOrEqual(S_217)
-    else expect(answer.fault.reason, `${IX_4_CAP}: refused rather than drawn taller`).toBe('tooTall')
+    else expect(answer.fault.reason, `${IX_4_CAP}: refused rather than drawn taller`).toBe('imageTooTall')
   })
 })
 
 describe(`FX-1 -- ${IX_17_BOTH}`, () => {
-  it('a CM-88 that names only the start leaves both ends dated, on the same day', async () => {
+  it('a CM-111 that names only the start leaves both ends dated, on the same day', async () => {
     const { built, api } = await spannedStage()
     const outcome = apply(api, [spanCommand('2026-04-15', null)])
     const [start, finish] = spanOf(built.loop.document())
     expect(start === null, `${IX_17_BOTH}: ${JSON.stringify(outcome)}`).toBe(finish === null)
-    if (outcome.ok) expect([start, finish], IX_17_COPY).toEqual(['2026-04-15', '2026-04-15'])
+    if (outcome.isAccepted) expect([start, finish], IX_17_COPY).toEqual(['2026-04-15', '2026-04-15'])
   })
 
   it('a document read with only the start dated is opened with both ends on that day', async () => {
     const built = await shellStage({ document: documentOf(twoTaskGroupDraft()) })
     const oneSided = twoTaskGroupDraft()
-    oneSided['documentSettings'].fitSpanStart = `${SPAN_START_DAY}T00:00:00`
-    oneSided['documentSettings'].fitSpanFinish = null
+    oneSided['documentSettings'].fitDayRange = { type: 'fixed', firstDay: SPAN_START_DAY }
     await replaceWith(built, built.file('one-sided.json', jsonBytes(oneSided)))
     expect(spanOf(built.loop.document()), `${IX_17_BOTH} -- ${IX_17_COPY}`).toEqual([SPAN_START_DAY, SPAN_START_DAY])
   })
 })
 
 describe(`FX-1 -- ${IX_17_REFUSE}`, () => {
-  it('the command: a CM-88 whose finish is before its start is refused and the span stays', async () => {
+  it('the command: a CM-111 whose last day is before its first day is refused and the span stays', async () => {
     const { built, api } = await spannedStage()
     const outcome = apply(api, [spanCommand('2026-04-20', '2026-04-13')])
-    expect(outcome.ok, IX_17_REFUSE).toBe(false)
+    expect(outcome.isAccepted, IX_17_REFUSE).toBe(false)
     expect(spanOf(built.loop.document()), IX_17_REFUSE).toEqual([SPAN_START_DAY, SPAN_FINISH_DAY])
   })
 
   it('the field: K-141 offers two date entrances, and a finish settled before the start is told RS-58', () => {
     const draft = twoTaskGroupDraft()
-    draft['documentSettings'].fitSpanStart = `${SPAN_START_DAY}T00:00:00`
-    draft['documentSettings'].fitSpanFinish = `${SPAN_FINISH_DAY}T23:59:00`
-    // WHY: FX-5 lets the two entrances be written only while the span is fixed.
-    draft['documentSettings'].isFitSpanFixed = true
+    // Why: FX-5 lets the two entrances be written only while the span is fixed.
+    draft['documentSettings'].fitDayRange = { type: 'fixed', firstDay: SPAN_START_DAY, lastDay: SPAN_FINISH_DAY }
     const rig = fieldRig(documentOf(draft))
     rig.press(surfaceOfEntrance('IC-17'), 'IC-17')
     const fields = ((rig.last().propertiesPanel as { fields?: any[] } | null)?.fields ?? []).filter((one) => one.row === 'K-141')

@@ -1,6 +1,6 @@
-// Contract test: FR-151 SV-4 / SV-7 / SV-8 / SV-14 and T-028 IN-4 against the Search Panel filter seams (DFC-1362).
+// Contract test: FR-151 SV-4 / SV-7 / SV-8 / SV-14 and T-028 IN-4 against the Search Window filter seams (DFC-1362).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -14,7 +14,7 @@ import {
   searchPanelWithFilterOpened,
   type SearchFilterChange,
 } from '../../src/adapter/screen-renderer/search-panel'
-import type { Schedule } from '../../src/entity/document-model/schedule/schedule'
+import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { escapeTarget, type EscapeContext } from '../../src/entity/document-model/screen-state/screen-state'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { searchPanelBoxOf, searchPanelElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
@@ -41,67 +41,67 @@ function rowOf(table: string, id: string): SpecRow {
 const cellOf = (table: string, id: string, heading: string): string => unbroken(rowOf(table, id).by[heading] ?? '')
 
 const SV_4_MATCH =
-  '語が、タスクの表では名前（`SQ-1`）か担当名のどれか 1 つ（`SQ-2`）、コメントボックスの表では本文（`SQ-7`）の一部と一致する行を載せる。'
-const SV_4_NFKC = '比べる前に両方を `NFKC` で正規化し、大文字と小文字を畳む —— 全角と半角、大文字と小文字を区別しない。'
+  '`GRS` は、タスクの表では名前（`SQ-1`）か担当名のどれか 1 つ（`SQ-2`）の一部と語が一致する行を、コメントボックスの表では本文（`SQ-7`）の一部と語が一致する行を載せること。'
+const SV_4_NFKC = '`GRS` は、語と相手を比べる前に、語と相手の両方を `NFKC` で正規化すること（全角と半角を区別しない）。'
 const SV_4_KANA =
-  'ひらがなとカタカナは区別する（例: 語「ｐｍ」は「PM レビュー」に当たり、語「れびゅー」は「レビュー」に当たらない）。'
-// WHY: the three words of the SV-4 example, taken from that sentence so a changed example reddens the first case.
+  '`GRS` は、ひらがなとカタカナを区別して比べること（例: 語「ｐｍ」は「PM レビュー」に当たり、語「れびゅー」は「レビュー」に当たらない）。'
+// Why: the three words of the SV-4 example, taken from that sentence so a changed example reddens the first case.
 const EXAMPLE_FULL_WIDTH = 'ｐｍ'
 const EXAMPLE_HIRAGANA = 'れびゅー'
 const EXAMPLE_KATAKANA = 'レビュー'
-const SV_4_EMPTY = '語が空のときはすべての行を載せる。'
-const SV_4_NAMELESS = '名前が空のタスクも表に載るが、名前の側では空でない語に当たらない'
+const SV_4_EMPTY = '語が空の間、`GRS` は、すべての行を載せること。'
+const SV_4_NAMELESS = '`GRS` は、名前が空のタスクを、名前の側では空の語にだけ当てること。'
 const FR_151_NOT_SEARCHED =
-  '⛔ 探すものに `Task.notes`（`_assets/fig-erd-detail.md` の `AT-32`）とタスクグループ名（`AT-53`）を含めてはならない（MUST NOT）'
+  '`GRS` は、語を比べる相手に `Task.notes`（`_assets/fig-erd-detail.md` の `AT-32`）とタスクグループ名（`AT-53`）を含めないこと。'
 
-const SV_7_ENTRY = 'どの列の見出しにも `IC-122` を置き、押すとフィルタを開く。'
+const SV_7_ENTRY = '`IC-122` を押したとき、`GRS` は、押した列のフィルターを開くこと。'
 const SV_7_CONTENTS =
-  '操作の段は、フィルタの中の検索欄と、`IC-125`（すべてチェック）・`IC-126`（チェックをすべて外す）・`IC-123`（昇順）・`IC-124`（降順）の行である。'
+  '`GRS` は、操作の段に、フィルターの中の検索欄と、`IC-125`（すべてチェック）・`IC-126`（チェックをすべて外す）・`IC-123`（昇順）・`IC-124`（降順）の行を置くこと。'
 const SV_7_ITEMS =
-  '値の一覧は、担当名の列では 1 人ずつ、ほかの列ではセルの値ごとに 1 項目、空のセルは「（空白）」の 1 項目。'
-const SV_7_DATES = '日付の列は、値の一覧とフィルタの中の検索欄の代わりに、操作の段（`IC-123`・`IC-124`）の下で「いつから」「いつまで」を宿主の日付の入力で選ばせる。'
-const SV_7_ALL = '列のフィルタどうし、語と列のフィルタは、すべてを満たす行だけを残す。'
-const SV_7_ASSIGNEES = '担当名の列は、担当のうち 1 人でもチェックした値なら残す。'
-const SV_7_BLANK_DATES = '日付の列に「いつから」か「いつまで」を置くと、その日付の空の行は外す。'
-const SV_7_ONE_OPEN = '開いているフィルタは一度に 1 つ'
+  '`GRS` は、値の一覧の項目を、担当名の列では 1 人ずつ、ほかの列ではセルの値ごとに 1 つ作ること。'
+const SV_7_DATES = '`GRS` は、日付の列のフィルターでは、値の一覧とフィルターの中の検索欄の代わりに、操作の段（`IC-123`・`IC-124`）の下で「いつから」「いつまで」を宿主の日付の入力で選ばせること。'
+const SV_7_ALL = '`GRS` は、列のフィルターどうしと、語と列のフィルターについて、すべてを満たす行だけを残すこと。'
+const SV_7_ASSIGNEES = '`GRS` は、担当名の列のフィルターでは、担当のうち 1 人でもチェックした値の行を残すこと。'
+const SV_7_BLANK_DATES = '日付の列に「いつから」か「いつまで」を置いたとき、`GRS` は、置いた列の日付が空の行を外すこと。'
+const SV_7_ONE_OPEN = '`GRS` は、開いているフィルターを一度に 1 つにすること。'
 
-const SV_8_ONE = '並べ替える列は 1 つ。'
+const SV_8_ONE = '`GRS` は、並べ替える列を 1 つにすること。'
 const SV_8_STATES =
-  '状態の列（`SQ-5`）の昇順は 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定、降順はその逆'
-const SV_8_TIES = '同じ値の行は既定の並びを保ち、空の値は向きによらず末尾。'
+  '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+const SV_8_TIES = '`GRS` は、値が同じ行の既定の並びを保つこと。'
 const SV_8_DEFAULT =
-  '既定の並びは、タスクグループの木の上からの並び → `SQ-3`（コメントボックスは `SQ-9`）→ `Task.uid`（コメントボックスは `id`）'
+  '`GRS` は、既定の並びを、タスクグループの木の上からの並び → `SQ-3`（コメントボックスは `SQ-9`）→ `Task.uid`（コメントボックスは `id`）の順で決めること。'
 
-const SV_3_ONE = '表は一度に 1 つだけ出す。'
-const SV_12_ONLY_TITLE = '`FR-036` の 表 T-335 の `WB-2`・`WB-5`（入口は `IC-129`）'
+const SV_3_ONE = '`GRS` は、検索ウィンドウに表を一度に 1 つだけ出すこと。'
+const SV_12_ONLY_TITLE = '`GRS` は、検索ウィンドウの最小化を `FR-036` の 表 T-335 の `WB-2`・`WB-5` に従わせること（入口は `IC-129`）。'
 
-const SV_14_ESC = '列のフィルタが開いていれば、`Esc` はまずフィルタだけを閉じ、次の `Esc` でパネルを閉じる。'
-const SV_14_REMEMBER = '語・表の切り替え・列の幅・位置・大きさは、同じ画面のあいだ覚え、開き直したときに戻す'
-const SV_14_STAYS = '表示の列の値（`SQ-10`）・列のフィルタ・並べ替えは、閉じても残る —— 文書が持つ'
+const SV_14_ESC = '`Esc` が同じ段で検索ウィンドウに当たり、列のフィルターが開いているとき、`GRS` は、列のフィルターだけを閉じること。'
+const SV_14_REMEMBER = '`GRS` は、語・表の切り替え・列の幅・位置・大きさを、同じ画面のあいだ覚えること。'
+const SV_14_STAYS = '検索ウィンドウを閉じたとき、`GRS` は、表示の列の値（`SQ-10`）・列のフィルター・並べ替えを残すこと。'
 
 const IN_4_ORDER =
-  '消費する階層は 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構え → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること（MUST）'
+  '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const IN_4_SEARCH =
-  '⭐ 閉じる番の検索パネル（`FR-151`）は、列のフィルタが開いていればフィルタだけを閉じ、次の `Esc` でパネルを閉じる（表 T-330 の `SV-14`）。'
+  '⭐ 閉じる番の検索ウィンドウ（`FR-151`）は、列のフィルターが開いているときはフィルターだけを閉じ、次の `Esc` でパネルを閉じる（表 T-330 の `SV-14`）。'
 
 const IC_WORDS: Readonly<Record<string, string>> = {
-  'IC-122': '列のフィルタと並べ替えを開く（列の見出しごとに 1 つ）。⭐ [表示] の列と、修正案の表の `FM-1` には置かない（`FR-151` の 表 T-330 の `SV-7`、`FR-134` の 表 T-374 の `FM-1`）',
-  // WHY: CR-788 -- the assignee field holds a list (no candidates), and IC-125 / IC-126 work in it too.
+  'IC-122': '列のフィルターと並べ替えを開く（列の見出しごとに 1 つ）。⭐ [表示] の列と、修正案の表の `FM-1` には置かない（`FR-151` の 表 T-330 の `SV-7`、`FR-134` の 表 T-374 の `FM-1`）',
+  // Spec: IC-125, IC-126
   'IC-123': 'その列で昇順に並べる。プロパティパネルでは、担当の欄の一覧を名の昇順に並べる（`FR-008` の 表 T-225 の `AS-5`）',
   'IC-124': 'その列で降順に並べる。プロパティパネルでは、担当の欄の一覧を名の降順に並べる（`FR-008` の 表 T-225 の `AS-5`）',
   'IC-125': '一覧に出ているすべての値にチェックを付けるプロパティパネルでは、担当の欄の一覧に出ている、就いていない担当をすべて就ける（`FR-008` の 表 T-225 の `AS-5`）',
   'IC-126': '一覧に出ているすべての値のチェックを外すプロパティパネルでは、担当の欄の一覧に出ている、就いている担当をすべて外す（`FR-008` の 表 T-225 の `AS-5`）',
 }
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 
 type Words = Record<DisplayLanguage, string>
 const WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
 ) as {
   readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
-  readonly planActualStates: readonly { readonly rowId: string; readonly text: Words }[]
+  readonly planActualStates: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 
 function found<T>(value: T | undefined | null, what: string): T {
@@ -112,29 +112,29 @@ function found<T>(value: T | undefined | null, what: string): T {
 const panelWordOf = (part: string, language: DisplayLanguage): string =>
   found(WORDS.searchPanel.find((one) => one.part === part), `search panel word ${part}`).text[language]
 const stateWordOf = (row: string, language: DisplayLanguage): string =>
-  found(WORDS.planActualStates.find((one) => one.rowId === row), `state word ${row}`).text[language]
+  found(WORDS.planActualStates.find((one) => one.specTableRowId === row), `state word ${row}`).text[language]
 
 const BLANK_JA = panelWordOf('blank', 'ja')
 const NO_NAME_JA = panelWordOf('noName', 'ja')
 
-// see T-331
+// Spec: T-331
 const TASK_COLUMNS = specTable('T-331').rows.filter((row) => row.by['表'] === 'タスク').map((row) => row.id)
 const COMMENT_COLUMNS = specTable('T-331')
   .rows.filter((row) => row.by['表'] === 'コメントボックス')
   .map((row) => row.id)
 const DATE_COLUMNS = ['SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-9']
-// see SQ-10
+// Spec: SQ-10
 const CHECK_COLUMN = 'SQ-10'
 
 
 type Loose = Record<string, unknown>
 const TEMPLATE = JSON.parse(
-  readFileSync(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
-) as { readonly schedule: Loose }
-const firstOf = (key: string): Loose => ((TEMPLATE.schedule[key] as readonly Loose[])[0] ?? {}) as Loose
+  readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8'),
+) as { readonly scheduleData: Loose }
+const firstOf = (key: string): Loose => ((TEMPLATE.scheduleData[key] as readonly Loose[])[0] ?? {}) as Loose
 
 const D = (day: string): string => `${day}T00:00:00`
-// WHY: T-331 writes a date "as yyyy/mm/dd (2026/01/01)", so a nameless row is told apart by its start cell.
+// Why: T-331 writes a date "as yyyy/mm/dd (2026/01/01)", so a nameless row is told apart by its start cell.
 const written = (day: string): string => {
   const [y, m, d] = day.split('-')
   return `${y}/${m}/${d}`
@@ -142,19 +142,18 @@ const written = (day: string): string => {
 
 type State = 'notStarted' | 'inProgress' | 'finished' | 'resumePlanned' | 'resumeUnknown'
 
-// WHY: T-019a -- PS-1 no actualStart, PS-2 actualFinish, PS-3 resumeValid false, PS-4 resume, PS-5 otherwise.
+// Spec: T-019a, PS-1, PS-2, PS-3, PS-4, PS-5
 const STATE_FIELDS: Readonly<Record<State, Loose>> = {
-  notStarted: { actualStart: null, stop: null, actualFinish: null, resume: null, resumeValid: null },
-  inProgress: { actualStart: D('2026-03-30'), stop: null, actualFinish: null, resume: null, resumeValid: null },
-  finished: { actualStart: D('2026-03-30'), stop: null, actualFinish: D('2026-04-08'), resume: null, resumeValid: null },
+  notStarted: {},
+  inProgress: { actualStart: D('2026-03-30') },
+  finished: { actualStart: D('2026-03-30'), actualFinish: D('2026-04-08') },
   resumePlanned: {
     actualStart: D('2026-03-30'),
     stop: D('2026-04-02'),
-    actualFinish: null,
     resume: D('2026-05-01'),
     resumeValid: true,
   },
-  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), actualFinish: null, resume: null, resumeValid: false },
+  resumeUnknown: { actualStart: D('2026-03-30'), stop: D('2026-04-02'), resumeValid: false },
 }
 
 interface TaskSpec {
@@ -174,7 +173,7 @@ const STEERING = 'Steering'
 const REVIEW = 'Review'
 const ARCHIVE = 'Archive'
 
-// WHY: uids 2 and 5 tie on start, 3 and 6 have no name, 7 has no date and sits alone on its task group;
+// Why: uids 2 and 5 tie on start, 3 and 6 have no name, 7 has no date and sits alone on its task group;
 // the default order (SV-8) is Program [1, 2], Steering [3], Review [5, 6, 4], Archive [7].
 const TASKS: readonly TaskSpec[] = [
   { uid: 1, name: 'PM review', start: '2026-04-01', state: 'inProgress', group: G_PROGRAM },
@@ -195,7 +194,7 @@ const PEOPLE: readonly (readonly [number, string])[] = [
   [302, BOB],
   [303, CID],
 ]
-// WHY: task uid -> resource uid, in assignment order.
+// Why: task uid -> resource uid, in assignment order.
 const ASSIGNED: readonly (readonly [number, number])[] = [
   [1, 301],
   [1, 302],
@@ -205,62 +204,70 @@ const ASSIGNED: readonly (readonly [number, number])[] = [
 ]
 const HIDDEN_NOTE = 'zzhiddennote'
 
-const taskOf = (spec: TaskSpec): Loose => ({
-  ...firstOf('tasks'),
+const PLAIN_TASK_STYLE = {
+  taskShape: 'rectangle',
+  fill: { color: { type: 'theme' }, opacityPercent: 100 },
+  stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+}
+
+// Trap: task 7 keeps no start and no finish although the beta Task requires both (a premise outside the beta shape).
+const taskOf = (spec: TaskSpec, siblingIndex: number): Loose => ({
   uid: spec.uid,
-  parentTaskUid: null,
-  wbsOrder: spec.uid,
-  name: spec.name,
-  start: spec.start === null ? null : D(spec.start),
-  finish: spec.start === null ? null : D(spec.start),
+  ...(spec.name === '' ? {} : { name: spec.name }),
+  ...(spec.start === null ? {} : { start: D(spec.start), finish: D(spec.start) }),
   milestone: false,
-  percentComplete: null,
-  dependencies: [],
-  notes: spec.uid === 2 ? HIDDEN_NOTE : null,
   ...STATE_FIELDS[spec.state],
+  ...(spec.uid === 2 ? { notes: HIDDEN_NOTE } : {}),
+  siblingIndex,
+  grs: { style: structuredClone(PLAIN_TASK_STYLE), taskGroupId: spec.group },
 })
 
 const groupOf = (id: string, parentId: string | null, order: number, label: string): Loose => ({
-  ...firstOf('taskGroups'),
   id,
-  parentId,
-  order,
   name: label,
-  derivedFromTaskUid: null,
-  treeState: 'expanded',
+  ...(parentId === null ? {} : { parentTaskGroupId: parentId }),
+  siblingIndex: order,
+  style: { color: { type: 'theme' } },
+  ...(parentId === null ? {} : { showMode: 'shown' }),
 })
 
+// Trap: c-3 keeps no leader date although the beta free point requires one (a premise outside the beta shape).
 const commentOf = (id: string, text: string, anchorTaskGroupId: string, anchorDate: string | null): Loose => ({
   id,
-  leaderShapeKind: null,
   text,
-  anchorDate: anchorDate === null ? null : D(anchorDate),
-  anchorTaskGroupId,
-  bodyOffsetPx: null,
-  strokeColor: null,
-  strokeWidthPx: null,
-  fillColor: null,
-  fillTransparencyPercent: null,
-  textColor: null,
+  style: {
+    fill: { color: { type: 'theme' }, opacityPercent: 100 },
+    stroke: { color: { type: 'theme' }, opacityPercent: 100, widthPx: 1 },
+    font: { color: { type: 'theme' }, sizePx: 10 },
+  },
+  leaderTarget: {
+    type: 'freePoint',
+    ...(anchorDate === null ? {} : { dateTime: D(anchorDate) }),
+    taskGroupId: anchorTaskGroupId,
+    taskGroupTopOffsetPercent: 50,
+  },
+  bodyOffsetPx: { dx: 0, dy: 0 },
 })
 
-// WHY: the default order (SV-8) is c-1 (Steering), c-2 (Review), c-3 (Archive).
+// Why: the default order (SV-8) is c-1 (Steering), c-2 (Review), c-3 (Archive).
 const COMMENT_DEFAULT = ['c-1', 'c-2', 'c-3']
 const COMMENT_TEXT: Readonly<Record<string, string>> = { 'c-1': 'PM note', 'c-2': 'other', 'c-3': 'memo' }
 
-// WHY: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make these April
+// Why: CR-760 made SQ-5 show PM-4 for a late task (T-021b); the template's status date would make these April
 // tasks late, so the fixture has none and every row shows its T-019a state (the CR-760 file holds the late ones).
+const {
+  tasks: _templateTasks,
+  taskGroups: _templateTaskGroups,
+  resources: _templateResources,
+  assignments: _templateAssignments,
+  ...TEMPLATE_HEAD
+} = TEMPLATE.scheduleData
+const { statusDate: _statusDate, ...TEMPLATE_PROJECT } = TEMPLATE.scheduleData['project'] as Loose
+
 const SCHEDULE = {
-  ...TEMPLATE.schedule,
-  project: { ...(TEMPLATE.schedule['project'] as Loose), statusDate: null },
+  ...TEMPLATE_HEAD,
+  project: TEMPLATE_PROJECT,
   tasks: TASKS.map(taskOf),
-  taskGroups: [
-    groupOf(G_PROGRAM, null, 0, PROGRAM),
-    groupOf(G_STEERING, G_PROGRAM, 0, STEERING),
-    groupOf(G_REVIEW, null, 1, REVIEW),
-    groupOf(G_ARCHIVE, null, 2, ARCHIVE),
-  ],
-  taskGroupMembers: TASKS.map((one) => ({ taskUid: one.uid, taskGroupId: one.group })),
   resources: PEOPLE.map(([uid, name]) => ({ ...firstOf('resources'), uid, name })),
   assignments: ASSIGNED.map(([taskUid, resourceUid], at) => ({
     ...firstOf('assignments'),
@@ -268,16 +275,18 @@ const SCHEDULE = {
     taskUid,
     resourceUid,
   })),
+  taskGroups: [
+    groupOf(G_PROGRAM, null, 0, PROGRAM),
+    groupOf(G_STEERING, G_PROGRAM, 0, STEERING),
+    groupOf(G_REVIEW, null, 1, REVIEW),
+    groupOf(G_ARCHIVE, null, 2, ARCHIVE),
+  ],
   commentBoxes: [
     commentOf('c-1', COMMENT_TEXT['c-1'] ?? '', G_STEERING, '2026-05-02'),
     commentOf('c-2', COMMENT_TEXT['c-2'] ?? '', G_REVIEW, '2026-04-01'),
     commentOf('c-3', COMMENT_TEXT['c-3'] ?? '', G_ARCHIVE, null),
   ],
-  taskVisuals: [],
-  highlightBoxes: [],
-  taskOrigins: [],
-  baselineTasks: [],
-} as unknown as Schedule
+} as unknown as ScheduleData
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
@@ -294,9 +303,9 @@ function sessionIn(language: DisplayLanguage, ...events: readonly string[]): Scr
 }
 
 const JA = sessionIn('ja')
-// WHY: CR-723 -- the column filters and the sort are the search table's view the document holds (FR-151); the panel
-// keeps only the screen's values, so a case carries the two together as one pane and threads it through the steps.
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+// Why: a case carries the column filters, the sort and the panel together as one pane
+// and threads it through the steps.
+const NO_VIEW: TableView = { ...NO_ROW_CHECKED }
 
 interface Pane {
   readonly panel: SearchPanelSession
@@ -342,7 +351,7 @@ function valuesOf(panel: Pane, session: ScreenSession = JA): ValuesMenu {
   return menu
 }
 
-// WHY: the seam does not say how a value is spelled, so the case finds it by the label it is shown with.
+// Why: the seam does not say how a value is spelled, so the case finds it by the label it is shown with.
 const valueLabeled = (panel: Pane, label: string): string =>
   found(
     valuesOf(panel).values.find((one) => one.label === label),
@@ -361,7 +370,7 @@ const bound = (panel: Pane, which: 'since' | 'until', day: string | null): Pane 
 const isShownOf = (panel: Pane, label: string): boolean =>
   found(valuesOf(panel).values.find((one) => one.label === label), `item ${label}`).isShown
 
-// WHY: a task row is named by its SQ-1 cell; the two nameless tasks by their SQ-3 cell as well.
+// Why: a task row is named by its SQ-1 cell; the two nameless tasks by their SQ-3 cell as well.
 const TASK_KEYS = new Map<string, number>(
   TASKS.map((one) => [one.name === '' ? `${NO_NAME_JA}@${written(one.start ?? '')}` : one.name, one.uid]),
 )
@@ -386,12 +395,14 @@ const iconsOf = (menu: Menu): readonly string[] => menu.entries.map((one) => one
 describe('FR-151 / T-330 / T-331 / T-109 / T-028 -- the clauses this file is driven by', () => {
   it('SV-4, SV-7, SV-8, SV-14 and IN-4 still read this way', () => {
     const say = (id: string): string => cellOf('T-330', id, '定め')
-    for (const clause of [SV_4_MATCH, SV_4_NFKC, SV_4_KANA, SV_4_EMPTY, SV_4_NAMELESS]) expect(say('SV-4')).toContain(clause)
+    for (const clause of [SV_4_MATCH, SV_4_NFKC, '`GRS` は、語と相手を比べる前に、語と相手の両方の大文字と小文字を畳むこと（大文字と小文字を区別しない）。', SV_4_KANA, SV_4_EMPTY, SV_4_NAMELESS, '`GRS` は、名前が空のタスクを、名前が空であることを理由に表から外さないこと。']) expect(say('SV-4')).toContain(clause)
     for (const word of [EXAMPLE_FULL_WIDTH, EXAMPLE_HIRAGANA, EXAMPLE_KATAKANA]) expect(SV_4_KANA).toContain(`「${word}」`)
     for (const clause of [
       SV_7_ENTRY,
+      '`GRS` は、[表示] の列（表 T-331 の `SQ-10`）を除く、どの列の見出しにも `IC-122` を置くこと。',
       SV_7_CONTENTS,
       SV_7_ITEMS,
+      '`GRS` は、空のセルを、値の一覧の「（空白）」の 1 項目にまとめること。',
       SV_7_DATES,
       SV_7_ALL,
       SV_7_ASSIGNEES,
@@ -400,7 +411,7 @@ describe('FR-151 / T-330 / T-331 / T-109 / T-028 -- the clauses this file is dri
     ]) {
       expect(say('SV-7')).toContain(clause)
     }
-    for (const clause of [SV_8_ONE, SV_8_STATES, SV_8_TIES, SV_8_DEFAULT]) expect(say('SV-8')).toContain(clause)
+    for (const clause of [SV_8_ONE, SV_8_STATES, '状態の列（`SQ-5`）で降順に並べ替えたとき、`GRS` は、行を昇順の逆の順に並べること。', SV_8_TIES, '`GRS` は、空の値の行を、向きによらず末尾に置くこと。', SV_8_DEFAULT]) expect(say('SV-8')).toContain(clause)
     expect(say('SV-3')).toContain(SV_3_ONE)
     expect(say('SV-12')).toContain(SV_12_ONLY_TITLE)
     expect(say('SV-14')).toContain(SV_14_ESC)
@@ -412,14 +423,14 @@ describe('FR-151 / T-330 / T-331 / T-109 / T-028 -- the clauses this file is dri
   })
 
   it('T-331 names the filter each column takes, and T-109 what IC-122..IC-126 do', () => {
-    expect(cellOf('T-331', 'SQ-1', 'フィルタ')).toBe('値の一覧（空の名前は「（空白）」）')
-    expect(cellOf('T-331', 'SQ-2', 'フィルタ')).toBe('値の一覧（1 人ずつ）')
-    for (const id of ['SQ-3', 'SQ-9']) expect(cellOf('T-331', id, 'フィルタ')).toBe('いつから・いつまで')
-    expect(cellOf('T-331', 'SQ-4', 'フィルタ')).toBe('同上')
-    for (const id of ['SQ-5', 'SQ-6', 'SQ-7', 'SQ-8']) expect(cellOf('T-331', id, 'フィルタ')).toBe('値の一覧')
+    expect(cellOf('T-331', 'SQ-1', 'フィルター')).toBe('値の一覧（空の名前は「（空白）」）')
+    expect(cellOf('T-331', 'SQ-2', 'フィルター')).toBe('値の一覧（1 人ずつ）')
+    for (const id of ['SQ-3', 'SQ-9']) expect(cellOf('T-331', id, 'フィルター')).toBe('いつから・いつまで')
+    expect(cellOf('T-331', 'SQ-4', 'フィルター')).toBe('同上')
+    for (const id of ['SQ-5', 'SQ-6', 'SQ-7', 'SQ-8']) expect(cellOf('T-331', id, 'フィルター')).toBe('値の一覧')
     for (const [icon, words] of Object.entries(IC_WORDS)) expect(cellOf('T-109', icon, '何の入口か'), icon).toBe(words)
     expect(BLANK_JA).toBe('（空白）')
-    expect(cellOf('T-331', 'SQ-10', 'フィルタ')).toBe('持たない —— 見出しに `IC-122` を置かない（表 T-330 の `SV-7`）')
+    expect(cellOf('T-331', 'SQ-10', 'フィルター')).toBe('持たない（表 T-330 の `SV-7`）')
     expect(TASK_COLUMNS).toEqual(['SQ-10', 'SQ-5', 'SQ-11', 'SQ-14', 'SQ-1', 'SQ-2', 'SQ-3', 'SQ-4', 'SQ-12', 'SQ-13', 'SQ-6'])
     expect(COMMENT_COLUMNS).toEqual(['SQ-7', 'SQ-8', 'SQ-9'])
   })
@@ -450,7 +461,7 @@ describe('T-330 SV-7 -- IC-122 on every heading opens the filter of that column,
     expect(menuOf(panel).column).toBe(column)
   })
 
-  // WHY: CR-800 SV-7 -- the Visibility column heading holds the box alone, so there is no IC-122 to press and nothing opens.
+  // Why: CR-800 SV-7 -- the Visibility column heading holds the box alone, so there is no IC-122 to press and nothing opens.
   it('SV-7: the Visibility column (SQ-10) has no IC-122 to press: nothing opens on it', () => {
     expect(searchPanelWithFilterOpened(JA, TASK_PANEL.panel, TASK_PANEL.view, CHECK_COLUMN)).toBeNull()
   })
@@ -675,13 +686,13 @@ describe('T-330 SV-7 / T-109 -- IC-125 shows every value, IC-126 hides every val
 describe('T-330 SV-8 -- IC-123 / IC-124 sort by one column, blanks last, ties in the default order', () => {
   it('SV-8 IC-123: sorts the table by the open column, ascending; ties keep the default order, a blank date last', () => {
     const panel = pressed(opened('SQ-3'), 'IC-123')
-    expect(panel.view.sort).toEqual({ column: 'SQ-3', direction: 'ascending' })
+    expect(panel.view.columnSort).toEqual({ column: 'start', direction: 'ascending' })
     expect(uidsOf(panel)).toEqual([1, 3, 2, 5, 6, 4, 7])
   })
 
   it('SV-8 IC-124: sorts the table by the open column, descending; ties keep the default order, a blank date last', () => {
     const panel = pressed(opened('SQ-3'), 'IC-124')
-    expect(panel.view.sort).toEqual({ column: 'SQ-3', direction: 'descending' })
+    expect(panel.view.columnSort).toEqual({ column: 'start', direction: 'descending' })
     expect(uidsOf(panel)).toEqual([4, 6, 2, 5, 3, 1, 7])
   })
 
@@ -701,7 +712,7 @@ describe('T-330 SV-8 -- IC-123 / IC-124 sort by one column, blanks last, ties in
   it('SV-8: one sort column -- a new sort replaces the old one, and its ties fall back to the default order', () => {
     const byName = pressed(opened('SQ-1'), 'IC-124')
     const byState = pressed(opened('SQ-5', byName), 'IC-123')
-    expect(byState.view.sort).toEqual({ column: 'SQ-5', direction: 'ascending' })
+    expect(byState.view.columnSort).toEqual({ column: 'progressStatus', direction: 'ascending' })
     expect(uidsOf(byState), 'not started ties are 2, 6, 7 by default, not 7, 2, 6 by the old name sort').toEqual([
       2, 6, 7, 1, 3, 4, 5,
     ])
@@ -764,9 +775,9 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
     ({
       isTextEntryUnsettled: false,
       isSurfaceOpen: false,
-      gestureInFlight: false,
+      isDragInProgress: false,
       isArmed: false,
-      dualCursorMode: false,
+      isDualCursorMode: false,
       isSearchPanelStanding: false,
       ...over,
     }) as unknown as EscapeContext
@@ -777,11 +788,11 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
   })
 
   it('IN-4: the window step comes after an unsettled edit, an open surface and a drag, before an arm and Dual Cursor', () => {
-    const below = context({ isSearchPanelStanding: true, isArmed: true, dualCursorMode: true })
+    const below = context({ isSearchPanelStanding: true, isArmed: true, isDualCursorMode: true })
     expect(escapeTarget(below)).toBe('searchPanel')
     expect(escapeTarget(context({ isSearchPanelStanding: true, isTextEntryUnsettled: true }))).toBe('textEntry')
     expect(escapeTarget(context({ isSearchPanelStanding: true, isSurfaceOpen: true }))).toBe('surface')
-    expect(escapeTarget(context({ isSearchPanelStanding: true, gestureInFlight: true }))).toBe('gesture')
+    expect(escapeTarget(context({ isSearchPanelStanding: true, isDragInProgress: true }))).toBe('gesture')
   })
 
   it('IN-4: with no panel standing, Esc does not go to the search panel step', () => {
@@ -810,7 +821,7 @@ describe('T-330 SV-14 / T-028 IN-4 -- Esc closes the open filter first, then the
 })
 
 
-// WHY: the painter (searchPanelPainter) does not run on tests/fixtures/fake-browser.ts, so the drawing is read
+// Why: the painter (searchPanelPainter) does not run on tests/fixtures/fake-browser.ts, so the drawing is read
 // through searchPanelElement, as cr-571-search-panel-view.test.ts does; the change events are not driven here.
 function drawn(panel: Pane): FakeElement {
   const built = stage()

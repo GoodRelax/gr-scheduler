@@ -1,0 +1,63 @@
+row	manuscript	jsonPath	alphaName	listName	provisionalName	basis	marked	note
+PN-8	agent-api-members.json	/members/rows[id=AM-19]/arguments[name=parts]	outcome	outcome	isDiagnosed	JDG-4396	yes	final, not applied yet; a part name in meaning; the field of DelayDiagnosticsReport becomes a boolean
+PN-8	agent-api-members.json	/values/rows[id=AV-9]	outcome	outcome	isDiagnosed	JDG-4396	yes	final, not applied yet; a field of the type it extends (declared in src); becomes a boolean
+PN-9	agent-api-members.json	/values/rows[id=AV-9]	terminalsReached	terminalsReached	reachedEndTaskCount	JDG-4397	yes	final, not applied yet; a field of the bottleneck rows of the type it extends (declared in src)
+PN-10	agent-api-members.json	/members/rows[id=AM-19]/arguments[name=parts]	markerStates	markerStates	diagnosisMarks	JDG-4398	yes	final, not applied yet; a part name in meaning; inside, row becomes taskUid and diagnosisMark
+PN-10	agent-api-members.json	/values/rows[id=AV-9]	markerStates	markerStates	diagnosisMarks	JDG-4398	yes	final, not applied yet; a field of the type it extends (declared in src); inside, row becomes taskUid and diagnosisMark
+PN-11	-	-		row	reason	JDG-4475	no	final; no entry in the two manuscripts; the finding key of readDelayDiagnosis (src); option check
+PN-11	-	-		findingRow	findingReason	JDG-4475	no	final; no entry in the two manuscripts; the finding key of a fix proposal row (src)
+PN-11	-	-		VC-1	dependencyCycle	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-2	selfDependency	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-3	duplicateDependency	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-4	milestoneStartDiffersFromFinish	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-5	percentCompleteWithoutActualStart	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-6	actualFinishWithoutActualStart	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-7	stopOrResumeWithoutActualStart	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-8	actualFinishWithResumeValid	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-9	parentFinishedChildUnfinished	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-10	childrenFinishedParentUnfinished	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-11	parentPlanDatesDifferFromChildren	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-12	parentActualDatesDifferFromChildren	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-13	successorFinishedPredecessorUnfinished / successorFinishedPredecessorNotStarted	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-14	milestoneFinishedPredecessorUnfinished	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VC-15	planDatesViolateDependency	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VS-1	dependencyBetweenParentAndChild	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VS-2	milestoneHasChildren	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VS-3	successorStartedPredecessorNotStarted	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VS-4	actualDatesViolateDependency	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VS-5	actualDateAfterStatusDate	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VS-6	parentProgressPointOutsideLeafDescendants	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VO-1	actualStartMissing	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VO-2	finishPassedWithoutActualFinishOrStop	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VO-3	successorStartedPredecessorUnfinished	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VO-4	derivedParentUndetermined	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		VO-5	milestoneAchievedWithoutActualFinish	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		DW-2	derivedParentUndetermined	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-		DW-3	milestoneWithoutPredecessor	JDG-4475	no	final; no entry in the two manuscripts; a finding viewpoint or a stop reason, written as a row id in the alpha (src)
+PN-11	-	-	taskGroupAboveWithoutSpanBar	taskGroupAboveWithoutSpanBar		JDG-4475	no	removed by CR-863; no entry in the two manuscripts (src); option parentTaskGroupName
+PN-11	-	-	openField	openField	manualEditTarget	JDG-4475	no	final; no entry in the two manuscripts (src); option focusedField
+PN-11	-	-	depth	depth	parentTaskDepth	JDG-4475	no	final; no entry in the two manuscripts (src); option taskTreeDepth
+PN-11	-	-	deleteLinkBetween	deleteLinkBetween	deleteDependency	JDG-4475	no	final; no entry in the two manuscripts (src); a fix choice; option deleteDependencyLine
+PN-11	-	-	keepThisLink	keepThisLink	keepDependencyDeleteDuplicates	JDG-4475	no	final; no entry in the two manuscripts (src); a fix choice; option keepOneDependency
+PN-11	-	-	finishChildrenOnParentFinish	finishChildrenOnParentFinish	finishChildrenAtParentActualFinish	JDG-4475	no	final; no entry in the two manuscripts (src); a fix choice; option finishOpenChildren
+PN-11	-	-	finishPredecessorsOnMilestoneDate	finishPredecessorsOnMilestoneDate	finishPredecessorsAtMilestoneActualFinish	JDG-4475	no	final; no entry in the two manuscripts (src); a fix choice; option finishOpenPredecessors
+PN-11	-	-	makeParentTaskFromTaskGroup	makeParentTaskFromTaskGroup		JDG-4475	no	removed by CR-863; no entry in the two manuscripts (src); a fix choice; option createParentTaskForTaskGroup
+PN-11	-	-	markAsStarted	markAsStarted	markStarted	JDG-4475	no	final; no entry in the two manuscripts (src); a fix choice; option as now
+PN-11	-	-	markAsFinished	markAsFinished	markFinished	JDG-4475	no	final; no entry in the two manuscripts (src); a fix choice; option as now
+PN-11	-	-	markAsStillInProgress	markAsStillInProgress	markStillInProgress	JDG-4475	no	final; no entry in the two manuscripts (src); a fix choice; option as now
+PN-12	agent-api-members.json	/members/rows[id=AM-33]/arguments[name=tableWindow]	part		tableWindow	JDG-4476	yes	final, not applied yet; list name window; type TableWindowName; propertiesPanel moves to the new member closePropertiesPanel
+PN-12	-	-	recurrenceKind	recurrenceKind	type	JDG-3789	no	no entry in the two manuscripts; a calendar exception key; written in grs-commands.schema.json (generated) and src
+PN-12	-	-	carryElements	carryElements		JDG-3789	no	no entry in the two manuscripts; a calendar exception key; goes away (JDG-3606, JDG-3748)
+PN-12	-	-	carry	carry		JDG-3789	no	no entry in the two manuscripts; a calendar exception key; goes away (JDG-3606, JDG-3748)
+PN-12	-	-	ordinal	ordinal		JDG-3789	no	no entry in the two manuscripts; a calendar exception key; goes away (JDG-3285)
+PN-12	-	-	calloutBox	calloutBox		JDG-3789	no	no entry in the two manuscripts; a leader shape value; goes away (CR-851 table)
+PN-12	-	-	polyline	polyline		JDG-3789	no	no entry in the two manuscripts; a leader shape value; goes away (CR-851 table)
+PN-14	document-commands.json	/shapes[name=PressedTarget]	PressedTarget		PressedTarget	JDG-3672	yes	the shape name is the worker's; the ruling names the argument and its two forms
+PN-14	document-commands.json	/rows[id=CM-113]	expandOneLevel		expandOneLevel	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-113]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-114]	expandBelow		expandBelow	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-114]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-115]	collapseBelow		collapseBelow	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-115]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-116]	retractIntoParent		retractIntoParent	JDG-3672	yes	
+PN-14	document-commands.json	/rows[id=CM-116]/values[name=pressedTarget]	pressedTarget		pressedTarget	JDG-3672	yes	

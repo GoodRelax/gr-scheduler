@@ -9,7 +9,7 @@ const T075 = specTable('T-075')
 const T062 = specTable('T-062')
 const T074 = specTable('T-074')
 
-// WHY: table T-074 SU-3 states the unit count in prose; a literal here went
+// Why: table T-074 SU-3 states the unit count in prose; a literal here went
 // stale (this file said 160 while T-075 already held 167). Read SU-3 instead.
 const statedCount = (id: string): number => {
   const row = T074.rows.find((one) => one.id === id)
@@ -61,6 +61,7 @@ const units = T075.rows.map((row) => {
 const purityTagsIn = (text: string): readonly string[] =>
   [...text.matchAll(/@purity\s+([a-z/-]+)/g)].map((hit) => hit[1] ?? '')
 
+// Spec: T-075, T-074, SU-3, SU-1
 describe('table T-075 -- the unit inventory', () => {
   it('counts the units table T-074 SU-3 states', () => {
     expect(units).toHaveLength(STATED_UNIT_COUNT)

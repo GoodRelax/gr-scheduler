@@ -15,7 +15,7 @@ interface Version {
   readonly semver: string
 }
 
-// WHY: the build tools are plain .mjs files with no type declarations; they are loaded by path and typed here.
+// Why: the build tools are plain .mjs files with no type declarations; they are loaded by path and typed here.
 async function loadTool(name: string): Promise<Record<string, (...rest: never[]) => unknown>> {
   return (await import(pathToFileURL(join(process.cwd(), 'tools', name)).href)) as Record<string, (...rest: never[]) => unknown>
 }
@@ -41,6 +41,7 @@ function isLater(a: string, b: string): boolean {
 
 const epochOf = (iso: string): number => Date.parse(iso) / 1000
 
+// Spec: AG-12, FR-150
 describe('CR-799 the version of a build is the commit instant: builtAt for people, a semver core for installers', () => {
   it('the specification example: 2026-01-05T00:12:34Z gives builtAt as written and semver 2026.105.1234', async () => {
     const version = await versionOfInstant(epochOf('2026-01-05T00:12:34Z'))
@@ -190,19 +191,19 @@ describe('CR-799 refusal texts say what the person does and cite no table', () =
   const ADDRESS = 'http://127.0.0.1:50123/#some-key-after-the-hash'
 
   it('pageNotConnected names the Agent API button in the page header', () => {
-    const what = String(((pageNotConnectedResult(ADDRESS).structuredContent as Json)['refusal'] as Json)['what'])
+    const what = String(((pageNotConnectedResult(ADDRESS).structuredContent as Json)['refusal'] as Json)['message'])
     expect(what).toContain('Agent API button')
     expect(what).toContain('page header')
   })
 
   it('pageNotConnected carries the whole address, the part after # included', () => {
     const refusal = (pageNotConnectedResult(ADDRESS).structuredContent as Json)['refusal'] as Json
-    expect(String(refusal['what'])).toContain(ADDRESS)
-    expect(String(refusal['what'])).toMatch(/whole address|part after #/)
+    expect(String(refusal['message'])).toContain(ADDRESS)
+    expect(String(refusal['message'])).toMatch(/whole address|part after #/)
   })
 
   it('no refusal what the relay or the generated texts hold cites a table', () => {
-    const texts = [...Object.values(descriptions.relayRefusals), String(((pageNotConnectedResult(ADDRESS).structuredContent as Json)['refusal'] as Json)['what'])]
+    const texts = [...Object.values(descriptions.relayRefusals), String(((pageNotConnectedResult(ADDRESS).structuredContent as Json)['refusal'] as Json)['message'])]
     for (const text of texts) expect(text).not.toMatch(/table T-/i)
   })
 

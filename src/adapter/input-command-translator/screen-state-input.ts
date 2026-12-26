@@ -1,4 +1,4 @@
-// InputCommandTranslator -- the screen-value event of an input or a settled field (T-280, IN-4 of table T-028, T-023b).
+// File: InputCommandTranslator: the screen-value event of an input or a settled field (T-280, IN-4 of table T-028, T-023b).
 // @unit      UF-102  (docs/spec/05-07-design.md, table T-075)
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
@@ -8,6 +8,7 @@ import {
   compareDays,
   dayOf,
   taskByUid,
+  standardTimeZoneKeyOf,
   textOfDay,
   viewRegionOf,
   type CalendarDay,
@@ -29,7 +30,7 @@ import {
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { cycleTaskPlanActualState } from '../../use-case/edit-document/edit-document'
-import type { FieldCommit, ScreenPart } from '../screen-renderer/screen-renderer'
+import { UI_PART_NAMES, type FieldCommit, type ScreenPart } from '../screen-renderer/screen-renderer'
 import type {
   HumanInput,
   KeyInput,
@@ -54,24 +55,25 @@ import {
   pressedRowOf,
   rememberedActualIn,
   type InputContext,
+  settingsOf,
 } from './input-command-translator'
 
-const HELP_MODAL = 'Help Modal'
+const HELP_MODAL = 'Help Window'
 
-// see T-280, S-99g, U-54
 const EXPORT_CHOOSER_ROW = 'U-54'
 
-// TRAP: never an open surface's name; the drawing side would draw the panel as a modal.
+// Trap: never an open surface's name; the drawing side would draw the panel as a modal.
 const PROPERTIES_PANEL = 'Properties Panel'
 
-// WHY: windows, not open surfaces (T-335, U-64, S-99g): IC-52 on one closes that window, never the surface.
-const SEARCH_PANEL = 'Search Panel'
-const DELAY_DIAGNOSTICS_REPORT = 'Delay Diagnostics Report'
-const RESOURCE_LIST = 'Resource List'
+// Why: windows, not open surfaces (T-335, U-64, S-99g, WC-11): IC-52 on one closes that window, never the surface.
+const SEARCH_PANEL = 'Search Window'
+const DELAY_DIAGNOSTICS_REPORT = 'Delay Diagnosis Report'
+const RESOURCE_LIST = UI_PART_NAMES['U-49']
+const HOLIDAY_SETTINGS = UI_PART_NAMES['U-65']
 
 type WindowEvents = readonly [ScreenValuesEvent, ScreenValuesEvent, ScreenValuesEvent | null]
 
-// WHY: the help's IC-52 stays surfaceCloseAsked (IC-52 of table T-109); the report and resource list windows have no machine (RW-1, RO-1).
+// Why: the help's IC-52 stays surfaceCloseAsked (IC-52 of table T-109); the shell answers the other windows' title entries.
 const WINDOW_EVENTS: Readonly<Record<string, WindowEvents>> = {
   [HELP_MODAL]: [{ type: 'helpMinimizeToggled' }, { type: 'helpMaximizeToggled' }, null],
   [SEARCH_PANEL]: [{ type: 'searchPanelMinimizeToggled' }, { type: 'searchPanelMaximizeToggled' }, { type: 'searchPanelClosePressed' }],
@@ -91,11 +93,6 @@ const HELP_ENTRY_PRESSED: ScreenValuesEvent = { type: 'helpEntryPressed' }
 
 const FULL_SCREEN_ENTRY_PRESSED: ScreenValuesEvent = { type: 'fullScreenEntryPressed' }
 
-const ARM_DROPPED: ScreenValuesEvent = { type: 'escapePressed', rung: 'armed' }
-
-// see U-65, IC-138, IC-162, FO-14, RS-87, T-214
-const HOLIDAY_SETTINGS_ROW = 'U-65'
-
 type CalendarDraft = Extract<ScreenValuesEvent, { readonly type: 'calendarDraftEdited' }>['calendarDraft']
 
 const CALENDAR_APPLY_ENTRY_PRESSED: ScreenValuesEvent = { type: 'calendarApplyEntryPressed' }
@@ -106,17 +103,16 @@ const TIME_SHIFT_ENTRY_PRESSED: ScreenValuesEvent = { type: 'timeShiftEntryPress
 
 const WHOLE_SCHEDULE_SHIFT_ENTRY_PRESSED: ScreenValuesEvent = { type: 'wholeScheduleShiftEntryPressed' }
 
-const UNREADABLE_DAY_TOLD: SessionEvent = { type: 'noticeRaised', reason: 'RS-87', affectedCount: null }
+const UNREADABLE_DAY_TOLD: SessionEvent = { type: 'noticeRaised', reason: 'RS-87', affectedCount: null, callerName: null }
 
 const EARLIEST_ACCEPTED_DAY = dayOf(SETTINGS_CONSTANTS.importMinDate)
 const LATEST_ACCEPTED_DAY = dayOf(SETTINGS_CONSTANTS.importMaxDate)
 
-// WHY: hours and minutes with a sign (FR-157, CM-98): `-16`, `+1:30`, `-0:45`; anything else settles nothing.
+// Why: hours and minutes with a sign (FR-157, CM-98): `-16`, `+1:30`, `-0:45`; anything else settles nothing.
 const TIME_SHIFT_AMOUNT = /^([+-]?)(\d{1,5})(?::([0-5]\d))?$/
 
 const MINUTES_PER_HOUR = 60
 
-// see WH-2
 const DAY_KEY_LENGTH = 10
 
 /** @purity pure */
@@ -124,14 +120,14 @@ function surfaceEntered(surfaceName: string): ScreenValuesEvent {
   return { type: 'surfaceEntryPressed', surfaceName }
 }
 
-// WHY: untouched, the first edit starts from the document's calendar; calendarDraftEdited carries the whole draft (T-280).
+// Why: untouched, the first edit starts from the document's calendar; calendarDraftEdited carries the whole draft (T-280).
 /** @purity pure */
 function heldCalendarDraftOf(context: InputContext): CalendarDraft {
-  const held = context.screen.calendarDraftState
-  return held.kind === 'drafted' ? held.calendarDraft : calendarDraftOf(context.document.schedule)
+  const held = context.screen.currentCalendarDraftState
+  return held.kind === 'drafted' ? held.calendarDraft : calendarDraftOf(context.document.scheduleData)
 }
 
-// WHY: an edit that leaves the draft as it is moves nothing (calendar-draft.ts hands the same draft back).
+// Why: an edit that leaves the draft as it is moves nothing (calendar-draft.ts hands the same draft back).
 /** @purity pure */
 function calendarDraftEdited(context: InputContext, edit: (draft: CalendarDraft) => CalendarDraft): ScreenValuesEvent | null {
   const before = heldCalendarDraftOf(context)
@@ -139,27 +135,25 @@ function calendarDraftEdited(context: InputContext, edit: (draft: CalendarDraft)
   return after === before ? null : { type: 'calendarDraftEdited', calendarDraft: after }
 }
 
-// WHY: the drawn row names its place in the draft's list; the draft's edits find an exception by its ordinal (AT-77).
+// Why: the drawn row names its place in the draft's list; the beta Exception has no ordinal (CR-851), so the draft's
+// edits find an exception by that place.
 /** @purity pure */
 function exceptionEdited(
   context: InputContext,
   index: number,
-  edit: (draft: CalendarDraft, ordinal: number) => CalendarDraft,
+  edit: (draft: CalendarDraft, index: number) => CalendarDraft,
 ): ScreenValuesEvent | null {
-  return calendarDraftEdited(context, (draft) => {
-    const ordinal = draft.exceptions[index]?.ordinal
-    return ordinal === undefined ? draft : edit(draft, ordinal)
-  })
+  return calendarDraftEdited(context, (draft) => (draft.exceptions[index] === undefined ? draft : edit(draft, index)))
 }
 
 /** @purity pure */
 function exceptionAdded(context: InputContext): ScreenValuesEvent | null {
   const today = dayOf(context.today)
   if (today === null) return null
-  return calendarDraftEdited(context, (draft) => withExceptionAdded(draft, context.document.schedule, today))
+  return calendarDraftEdited(context, (draft) => withExceptionAdded(draft, context.document.scheduleData, today))
 }
 
-// WHY: the entrances of one row: IC-133's place is the weekday's AT-73 code, the others' the row's place in the draft.
+// Why: the entrances of one row: IC-133's place is the weekday's AT-73 code, the others' the row's place in the draft.
 /** @purity pure */
 function holidayRowEntryEventOf(entry: string, at: number, context: InputContext): ScreenValuesEvent | null {
   switch (entry) {
@@ -176,12 +170,10 @@ function holidayRowEntryEventOf(entry: string, at: number, context: InputContext
   }
 }
 
-// see IC-132, IC-135, IC-138, IC-163, T-344, T-280
+// Spec: IMPS-727
 /** @purity pure */
 function holidaySettingsEventOf(on: ScreenPart, context: InputContext): ScreenValuesEvent | null {
   switch (on.entry) {
-    case ENTRY.holidaySettings:
-      return surfaceEntered(HOLIDAY_SETTINGS_ROW)
     case ENTRY.holidayApply:
       return CALENDAR_APPLY_ENTRY_PRESSED
     case ENTRY.holidayRangeAdd:
@@ -196,7 +188,7 @@ function holidaySettingsEventOf(on: ScreenPart, context: InputContext): ScreenVa
   return on.entry === null || !Number.isInteger(at) ? null : holidayRowEntryEventOf(on.entry, at, context)
 }
 
-// see FR-083, T-023b, T-280
+// Spec: IMPS-1891, IMPS-1809
 /** @purity pure */
 function screenEventFromEntry(entry: string, context: InputContext): ScreenValuesEvent | null {
   switch (entry) {
@@ -206,12 +198,9 @@ function screenEventFromEntry(entry: string, context: InputContext): ScreenValue
       return HELP_ENTRY_PRESSED
     case ENTRY.fullScreen:
       return FULL_SCREEN_ENTRY_PRESSED
-    case ENTRY.dualCursor: {
-      const entered = screenEventFromDualCursorEntry(context)
-      const isPlacingNothing = entered.type === 'dualCursorEntryPressed' && !entered.hasDaysToPlace
-      // DEVIATION: spec says only a raised mode drops the arm (T-280); here any press with the mode off does, PND-313 too (DFC-704)
-      return isPlacingNothing && context.dualCursorFollowing === null ? ARM_DROPPED : entered
-    }
+    case ENTRY.dualCursor:
+      // Why: the machine drops the arm only when the press raises the mode (T-280, PND-313); one with no day keeps it.
+      return screenEventFromDualCursorEntry(context)
     case ENTRY.themePreference:
       return themeTurned(context)
     case ENTRY.watermark:
@@ -221,9 +210,13 @@ function screenEventFromEntry(entry: string, context: InputContext): ScreenValue
     case ENTRY.closeSurface:
       return surfaceCloseOf(context.pressed?.on?.part ?? null)
     default:
-      break
+      return guideCursorOrArmEntryEventOf(entry)
   }
+}
 
+// Spec: IMPS-1891
+/** @purity pure */
+function guideCursorOrArmEntryEventOf(entry: string): ScreenValuesEvent | null {
   const guideCursor = guideCursorModeOfEntry(entry)
   if (guideCursor !== null) return { type: 'guideCursorEntryPressed', guideCursor }
   const armed = armedByEntry(entry)
@@ -236,14 +229,13 @@ function screenEventFromEntry(entry: string, context: InputContext): ScreenValue
   }
 }
 
-// see IC-52, FR-036
 /** @purity pure */
 function surfaceCloseOf(part: string | null): ScreenValuesEvent | null {
-  if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSTICS_REPORT || part === RESOURCE_LIST) return null
+  if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSTICS_REPORT || part === RESOURCE_LIST || part === HOLIDAY_SETTINGS) return null
   return part === HELP_MODAL ? HELP_CLOSE_ASKED : SURFACE_CLOSE_ASKED
 }
 
-// see IC-117, WB-7, SV-14
+// Spec: IC-117, WB-7, SV-14
 /** @purity pure */
 function windowEventOf(entry: string, part: string): ScreenValuesEvent | null {
   if (entry === ENTRY.search) return SEARCH_ENTRY_PRESSED
@@ -255,15 +247,14 @@ function windowEventOf(entry: string, part: string): ScreenValuesEvent | null {
   return entry === ENTRY.closeSurface ? closed : null
 }
 
-// see FR-039, IC-16, T-280
 /** @purity pure */
 function themeTurned(context: InputContext): ScreenValuesEvent {
   const isDarkNow = context.screen.themePreference === 'dark'
   return { type: 'themePreferenceChosen', themePreference: isDarkNow ? 'light' : 'dark' }
 }
 
-// see PTD-2, DC-2, T-280
-// TRAP: judge PTD-2 as pointerAssignment does; a looser test places a date from a press it leaves unassigned.
+// Spec: PTD-2, DC-2, T-280
+// Trap: judge PTD-2 as pointerAssignment does; a looser test places a date from a press it leaves unassigned.
 /** @purity pure */
 function screenEventAfterChartPress(input: PointerInput, context: InputContext): ScreenValuesEvent | null {
   const press = context.pressed
@@ -289,12 +280,19 @@ function markerReleasedOf(input: PointerInput, context: InputContext): number | 
   return uid === null || press === null || hasDraggedPastThreshold(press, input) ? null : uid
 }
 
-// see RW-1, RW-14, RW-19, PE-8, PE-10, JDG-2800, JDG-2801
+// Spec: RW-1, RW-14, RW-19, PE-8, PE-10, IMPS-622
 /** @purity pure */
 function isDiagnosisRowAskedFor(taskUid: number, context: InputContext): boolean {
   const report = context.delayDiagnosticsReport
   if (report == null || report.markedRowTaskUid === taskUid) return false
   return context.diagnosisMarkedTaskUids?.has(taskUid) === true
+}
+
+// Spec: T-109
+// Why: a release is a pointer coming up; what settles on release reads no other input.
+/** @purity pure */
+export function isPointerRelease(input: HumanInput): input is PointerInput {
+  return input.kind === 'pointer' && input.phase === 'up'
 }
 
 /** @purity pure */
@@ -303,7 +301,7 @@ function isMarkerReleaseIn(input: PointerInput, context: InputContext): boolean 
   return input.phase === 'up' && press !== null && press.on === null && pressedRowOf(press, context) !== 'PTD-2'
 }
 
-// see RW-19, PE-8, PE-10, GA-18, PTD-2
+// Spec: RW-19, PE-8, PE-10, GA-18, PTD-2
 /** @purity pure */
 export function diagnosisRowAskedOf(input: HumanInput, context: InputContext): number | null {
   if (input.kind !== 'pointer' || !isMarkerReleaseIn(input, context)) return null
@@ -311,16 +309,17 @@ export function diagnosisRowAskedOf(input: HumanInput, context: InputContext): n
   return uid !== null && isDiagnosisRowAskedFor(uid, context) ? uid : null
 }
 
-// see FR-130, PE-8, PE-10, RW-19, JDG-2803, JDG-2806
+// Spec: FR-130, PE-8, PE-10, RW-19, IMPS-561, IMPS-2072
 /** @purity pure */
 export function markerOperatedTaskUidOf(input: HumanInput, context: InputContext): number | null {
   const press = context.pressed
   const uid = markerTaskUidOf(context)
   if (input.kind !== 'pointer' || !isMarkerReleaseIn(input, context) || press === null || uid === null) return null
-  return hasDraggedPastThreshold(press, input) || !isDiagnosisRowAskedFor(uid, context) ? uid : null
+  if (hasDraggedPastThreshold(press, input)) return press.hit?.isPulled === true ? null : uid
+  return isDiagnosisRowAskedFor(uid, context) ? null : uid
 }
 
-// see PV-4, PV-5, T-280
+// Spec: PV-4, PV-5, T-280, IMPS-432
 /** @purity pure */
 function screenEventAfterMarkerPress(
   input: PointerInput,
@@ -328,10 +327,10 @@ function screenEventAfterMarkerPress(
 ): ScreenValuesEvent | null {
   const uid = markerReleasedOf(input, context)
   if (uid === null || isDiagnosisRowAskedFor(uid, context)) return null
-  const task = taskByUid(context.document.schedule, uid)
+  const task = taskByUid(context.document.scheduleData, uid)
   if (task === null) return null
   const remembered = rememberedActualIn(context, uid)
-  const snapAt = snapMinutesOf(context.layout.pxPerDay, context.document.documentSettings)
+  const snapAt = snapMinutesOf(context.layout.pxPerDay, settingsOf(context.document))
   const turned = cycleTaskPlanActualState(task, remembered, {
     startSide: task.start,
     floorDay: task.start,
@@ -341,11 +340,15 @@ function screenEventAfterMarkerPress(
     type: 'progressMarkerPressed',
     taskUid: uid,
     rememberedActual: turned.remembered,
-    writes: [{ kind: 'cycleTaskPlanActualState', taskUid: uid, remembered, snapMinutes: snapAt }],
+    writes: [
+      remembered === null
+        ? { type: 'cycleTaskProgressStatus', taskUid: uid, snapMinutes: snapAt }
+        : { type: 'cycleTaskProgressStatus', taskUid: uid, removedActual: remembered, snapMinutes: snapAt },
+    ],
   }
 }
 
-// see SK-12, SK-15, SK-24, IN-5a, T-280, PI-18
+// Spec: SK-12, SK-15, SK-24, IN-5a, T-280, PI-18, IMPS-1874, SK-13, SK-14, IMPS-812, IMPS-818
 /** @purity pure */
 function screenEventFromKey(input: KeyInput, context: InputContext): ScreenValuesEvent | null {
   if (isCombo(input.modifiers, true, true, false) && input.key === KEY.e) {
@@ -362,7 +365,7 @@ function screenEventFromKey(input: KeyInput, context: InputContext): ScreenValue
   return null
 }
 
-// see T-280, IN-4, T-283
+// Spec: T-280, IN-4, T-283
 /** @purity pure */
 export function screenEventFromInput(
   input: HumanInput,
@@ -370,7 +373,7 @@ export function screenEventFromInput(
 ): ScreenValuesEvent | null {
   if (isTypedIntoSearchWord(input, context)) return null
   if (input.kind === 'key') return screenEventFromKey(input, context)
-  if (input.kind !== 'pointer' || input.phase !== 'up') return null
+  if (!isPointerRelease(input)) return null
   const on = context.pressed === null ? null : context.pressed.on
   if (on?.isImportReportDismiss === true) return SURFACE_CLOSE_ASKED
   if (on === null) return screenEventAfterChartPress(input, context)
@@ -384,8 +387,8 @@ export function screenEventFromInput(
 
 type DraftKey<Holder extends string> = Extract<FieldCommit['key'], { readonly holder: Holder }>
 
-// see FO-14, FR-156, S-574, AT-157, T-280
-// WHY: the guard isOtherThanShownBase reads the shown base (S-574, else AT-157) here, where the document is at hand.
+// Spec: FO-14, FR-156, S-574, AT-157, T-280, IMPS-743
+// Why: the guard isOtherThanShownBase reads the shown base (S-574, else AT-157) here, where the document is at hand.
 /** @purity pure */
 function baseTimeZoneDraftEventOf(
   column: DraftKey<'baseTimeZoneDraft'>['column'],
@@ -396,11 +399,14 @@ function baseTimeZoneDraftEventOf(
   if (column === 'keepGlobalTime' || column === 'keepLocalTime') return { type: 'baseChangeEntryPressed', chosenWay: column }
   if (text === '') return null
   const document = context.document
-  const shownBase = viewRegionOf(document.schedule.project.scheduleDataTimeZone, document.documentSettings.viewTimeZone)
+  const shownBase = viewRegionOf(
+    standardTimeZoneKeyOf(document.scheduleData.scheduleDataTimeZone.utcOffset),
+    settingsOf(document).viewTimeZone,
+  )
   return { type: 'baseTimeZoneChosen', chosenRegion: text, isOtherThanShownBase: text !== shownBase }
 }
 
-// see FO-16, FR-157, IC-162, CM-98, T-280
+// Spec: FO-16, FR-157, IC-162, CM-98, T-280
 /** @purity pure */
 function timeShiftDraftEventOf(column: DraftKey<'timeShift'>['column'], text: string): ScreenValuesEvent | null {
   if (column === 'entry') return TIME_SHIFT_ENTRY_PRESSED
@@ -411,7 +417,7 @@ function timeShiftDraftEventOf(column: DraftKey<'timeShift'>['column'], text: st
   return { type: 'timeShiftAmountSettled', shiftMinutes: hit?.[1] === '-' ? -size : size }
 }
 
-// see WC-4, IV-14, T-214, RS-87
+// Spec: WC-4, IV-14, T-214, RS-87
 /** @purity pure */
 function acceptedDayOf(text: string): CalendarDay | null {
   const day = dayOf(text.trim())
@@ -419,8 +425,8 @@ function acceptedDayOf(text: string): CalendarDay | null {
   return compareDays(day, EARLIEST_ACCEPTED_DAY) < 0 || compareDays(day, LATEST_ACCEPTED_DAY) > 0 ? null : day
 }
 
-// see FO-17, FR-159, WH-2, WH-12, RS-87, T-280
-// WHY: an emptied field settles an empty date; a day outside table T-214 or an unreadable text tells RS-87 and holds nothing.
+// Spec: FO-17, FR-159, WH-2, WH-12, RS-87, T-280
+// Why: an emptied field settles an empty date; a day outside table T-214 or an unreadable text tells RS-87 and holds nothing.
 /** @purity pure */
 function wholeScheduleShiftDraftEventOf(column: DraftKey<'wholeScheduleShift'>['column'], text: string): SessionEvent | null {
   if (column === 'entry') return WHOLE_SCHEDULE_SHIFT_ENTRY_PRESSED
@@ -430,7 +436,7 @@ function wholeScheduleShiftDraftEventOf(column: DraftKey<'wholeScheduleShift'>['
   return { type: 'wholeScheduleShiftDateSettled', newStartDate: textOfDay(day).slice(0, DAY_KEY_LENGTH) }
 }
 
-// see WC-4, RS-87
+// Spec: WC-4, RS-87
 /** @purity pure */
 function exceptionDayEventOf(index: number, isFrom: boolean, text: string, context: InputContext): SessionEvent | null {
   const day = acceptedDayOf(text)
@@ -439,7 +445,7 @@ function exceptionDayEventOf(index: number, isFrom: boolean, text: string, conte
   return exceptionEdited(context, index, (draft, ordinal) => withExceptionDayTyped(draft, ordinal, side, day))
 }
 
-// see WC-3, WC-4, WC-8, IC-134, IC-165, IN-6, T-280
+// Spec: WC-3, WC-4, WC-8, IC-134, IC-165, IN-6, T-280
 /** @purity pure */
 function calendarDraftFieldEventOf(key: DraftKey<'calendarDraft'>, text: string, context: InputContext): SessionEvent | null {
   switch (key.column) {
@@ -459,8 +465,8 @@ function calendarDraftFieldEventOf(key: DraftKey<'calendarDraft'>, text: string,
   }
 }
 
-// see FO-14, FO-16, FO-17, WC-3, WC-4, WC-8, T-280, IN-6
-// WHY: a screen draft's field settles into the screen values, or tells RS-87; null leaves it to commandFromFieldCommit.
+// Spec: FO-14, FO-16, FO-17, WC-3, WC-4, WC-8, T-280, IN-6
+// Why: a screen draft's field settles into the screen values, or tells RS-87; null leaves it to commandFromFieldCommit.
 /** @purity pure */
 export function screenEventFromFieldCommit(commit: FieldCommit, context: InputContext): SessionEvent | null {
   const key = commit.key

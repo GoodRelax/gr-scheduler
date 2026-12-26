@@ -16,13 +16,13 @@ import {
   type ShellBench,
 } from '../unit/cr-541-stage'
 
-const Q19 = '⭐ 修飾なしのホイールの縦スクロール（表 T-023 の `MK-1`）も、入力装置が出した距離だけ日程表を動かすこと（MUST）'
-const Q20 = '1 つのタスクグループに満たない端数は `S-176` に持つ。⛔ 距離をタスクグループの数へ丸めてはならない（MUST NOT）'
-const Q35 = '`IC-104` / `IC-105` と 表 T-036 の `SK-22` / `SK-23` が押されるたびに出すこと（MUST）'
-const Q36 = '押しても倍率が変わらなかったとき（いちばん大きい段で上げる側、いちばん小さい段で下げる側）も出すこと（MUST）'
-const Q37 = '⭐ 端の段で押して倍率が変わらなかった入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）には、`FR-029` の行えない理由の通知を出してはならない（MUST NOT）'
-const Q39 = '⛔ ドラッグ中にパネルを先に閉じてはならない（MUST NOT）'
-const Q40 = '⭐ `SK-2`（`Ctrl+A`）も同じく、文字入力を確定していない間はショートカットとして効かせず、欄の文字をすべて選ぶ操作としてブラウザへ渡すこと（MUST）'
+const Q19 = '`GRS` は、修飾なしのホイールの縦スクロール（表 T-023 の `MK-1`）で、入力装置が出した距離だけ `Task Group Lanes` を動かすこと'
+const Q20 = '`GRS` は、1 つのタスクグループに満たない端数を `_assets/tbl-settings.md` の 表 T-203 の `S-176` に持つこと。'
+const Q35 = '`IC-104` / `IC-105` と 表 T-036 の `SK-22` / `SK-23` が押されたとき、`GRS` は、押されるたびにメッセージを出すこと'
+const Q36 = '押しても倍率が変わらなかったとき（いちばん大きい段で上げる側、いちばん小さい段で下げる側）も、`GRS` は、メッセージを出すこと'
+const Q37 = '端の段で押して倍率が変わらなかったとき、`GRS` は、その入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）に、`FR-029` の行えない理由の通知を出さないこと'
+const Q39 = '⭐ プロパティパネルを進行中のドラッグより後に置くのは、ドラッグ中の `Esc` がほぼ「このドラッグをやめたい」という意味だからである —— ドラッグ中にパネルを先に閉じると日程が横に広がり'
+const Q40 = '文字入力を確定していない間、`GRS` は、`SK-2`（`Ctrl+A`）を、ショートカットではなく欄の文字をすべて選ぶ操作としてブラウザーへ渡すこと'
 
 describe('CR-541 -- the clauses still stand in the manuscript', () => {
   it.each([Q19, Q20, Q35, Q36, Q37, Q39, Q40])('%s', (clause) => {
@@ -51,6 +51,7 @@ const wheelOf = (x: number, y: number, dy: number): HumanInput => ({
   scrollPx: { x: 0, y: dy },
 })
 
+// Spec: FR-016, MK-1
 describe('FR-016 -- MK-1 moves the chart by the distance the device gave', () => {
   const scrolled = (dy: number) => {
     const built = keep(shell(taskGroupDocument(manyTaskGroups(60))))
@@ -74,23 +75,26 @@ describe('FR-016 -- MK-1 moves the chart by the distance the device gave', () =>
 
   it(Q20, () => {
     const { built, band } = scrolled(10)
-    const offset = Number((built.loop.document().documentSettings as unknown as Record<string, unknown>)['scrollTaskGroupFraction'])
+    const position = built.loop.document().documentSettings?.scrollPosition
+    const offset = Number(position?.type === 'fixed' ? position.topEdgeTaskGroupOffsetPercent : Number.NaN)
     expect(band).toBeGreaterThan(10)
     expect(offset, 'the part of a task group is held in S-176, not rounded away').toBeGreaterThan(0)
-    expect(offset).toBeLessThan(1)
+    expect(offset).toBeLessThan(100)
   })
 })
 
-const scaleBench = (displayScale: number, zoomY = 1): ShellBench =>
-  keep(shell(taskGroupDocument(manyTaskGroups(4), { displayScale, zoomY })))
+const scaleBench = (displayScaleRatio: number, zoomY = 1): ShellBench =>
+  keep(shell(taskGroupDocument(manyTaskGroups(4), { displayScaleRatio, verticalZoom: { ratio: zoomY } })))
 const messageOf = (built: ShellBench): string | undefined => (built.last() as { scaleMessage?: string }).scaleMessage
-const scaleOf = (built: ShellBench): number => Number(built.loop.document().documentSettings.displayScale)
+const scaleOf = (built: ShellBench): number => Number(built.loop.document().documentSettings?.displayScaleRatio)
+const percentOf = (ratio: number): number => Math.round(ratio * 100)
 const HIGHEST = DISPLAY_SCALE_STEPS[DISPLAY_SCALE_STEPS.length - 1]!
 const LOWEST = DISPLAY_SCALE_STEPS[0]!
-const SK_22 = keyOf('+', { ctrl: true, shift: true })
-const SK_23 = keyOf('-', { ctrl: true, shift: true })
+const SK_22 = keyOf('+', { isCtrlPressed: true, isShiftPressed: true })
+const SK_23 = keyOf('-', { isCtrlPressed: true, isShiftPressed: true })
 const pressHeader = (built: ShellBench, icon: string): void => built.press('App Header', icon, null)
 
+// Spec: SE-1, IC-105
 describe('SE-1 -- a message on every press', () => {
   it.each([
     ['IC-105', null],
@@ -103,7 +107,7 @@ describe('SE-1 -- a message on every press', () => {
     if (input === null) pressHeader(built, name)
     else built.send(input)
     expect(scaleOf(built), 'premise: the press moved the scale').not.toBe(DEFAULT_DISPLAY_SCALE)
-    expect(messageOf(built) ?? '').toContain(`${scaleOf(built)}%`)
+    expect(messageOf(built) ?? '').toContain(`${percentOf(scaleOf(built))}%`)
   })
 
   it.each([
@@ -116,10 +120,11 @@ describe('SE-1 -- a message on every press', () => {
     if (typeof press === 'string') pressHeader(built, press)
     else built.send(press)
     expect(scaleOf(built), 'premise: the press changed nothing').toBe(start)
-    expect(messageOf(built) ?? '').toContain(`${start}%`)
+    expect(messageOf(built) ?? '').toContain(`${percentOf(start)}%`)
   })
 })
 
+// Spec: SE-5, FR-029, IC-105, ZE-2
 describe('SE-5 -- no FR-029 notice at an end', () => {
   it.each([
     ['IC-105 at the highest step', HIGHEST, 'IC-105'],
@@ -140,28 +145,41 @@ describe('SE-5 -- no FR-029 notice at an end', () => {
     ['ZE-3: Alt++ at the growing end', '+'],
   ] as const)(`${Q37} -- vertical zoom, %s`, (_name, sign) => {
     const built = scaleBench(DEFAULT_DISPLAY_SCALE)
-    const zoomY = (): number => Number(built.loop.document().documentSettings.zoomY)
+    const zoomY = (): number => Number(built.loop.document().documentSettings?.verticalZoom?.ratio)
     let previous = Number.NaN
     for (let step = 0; step < 80 && zoomY() !== previous; step += 1) {
       previous = zoomY()
-      built.send(keyOf(sign, { alt: true }))
+      built.send(keyOf(sign, { isAltPressed: true }))
     }
     const atEnd = zoomY()
-    // WHY: the loop stops on the first press that changed nothing, which is already one end press.
+    // Why: the loop stops on the first press that changed nothing, which is already one end press.
     const noticesBefore = built.notices().length
-    built.send(keyOf(sign, { alt: true }))
+    built.send(keyOf(sign, { isAltPressed: true }))
     expect(zoomY(), 'premise: at the end the press does not change zoomY').toBe(atEnd)
     expect(built.notices().length, 'the end press raises no notice').toBe(noticesBefore)
     expect(noticesBefore, 'and none was standing from the presses that led there').toBe(0)
   })
 })
 
+// Spec: IN-4
 describe('IN-4 -- Esc cancels the drag before the panel', () => {
   it(Q39, () => {
     const built = keep(
       shell(
-        taskGroupDocument([{ id: 'task-group-1', parentId: null }, { id: 'task-group-2', parentId: null }], { scrollDate: '2026-03-30', zoomX: 20 }, {
-          tasks: [taskOf(1, { start: '2026-04-06T08:00:00', finish: '2026-04-17T17:00:00' }), taskOf(2)],
+        taskGroupDocument([{ id: 'task-group-1', parentId: null }, { id: 'task-group-2', parentId: null }], {
+          scrollPosition: {
+            type: 'fixed',
+            leftEdgeDay: '2026-03-30',
+            leftEdgeDayOffsetPercent: 0,
+            topEdgeTaskGroupId: 'task-group-1',
+            topEdgeTaskGroupOffsetPercent: 0,
+          },
+          dayWidthPx: 20,
+        }, {
+          tasks: [
+            taskOf(1, { start: '2026-04-06T08:00:00', finish: '2026-04-17T17:00:00', grs: { taskGroupId: 'task-group-1' } }),
+            taskOf(2, { grs: { taskGroupId: 'task-group-2' } }),
+          ],
         }),
       ),
     )
@@ -173,21 +191,22 @@ describe('IN-4 -- Esc cancels the drag before the panel', () => {
     const center = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
     pressHeader(built, 'IC-17')
     expect(built.last().propertiesPanel, 'premise: IC-17 puts the properties panel out').not.toBeNull()
-    const before = JSON.stringify((built.loop.document().schedule as any).tasks[0])
+    const before = JSON.stringify((built.loop.document().scheduleData as any).tasks[0])
     built.send(pointerOf('down', center.x, center.y))
     built.send(pointerOf('move', center.x + 40, center.y))
     built.send(pointerOf('move', center.x + 80, center.y))
-    built.send(keyOf('Escape'))
+    built.send(keyOf('Esc'))
     expect(built.last().propertiesPanel, 'the first Esc leaves the panel out').not.toBeNull()
     built.send(pointerOf('up', center.x + 80, center.y))
-    expect(JSON.stringify((built.loop.document().schedule as any).tasks[0]), 'the first Esc canceled the drag').toBe(before)
+    expect(JSON.stringify((built.loop.document().scheduleData as any).tasks[0]), 'the first Esc canceled the drag').toBe(before)
   })
 })
 
+// Spec: IN-5a, SK-2
 describe('IN-5a -- Ctrl+A reaches the text field', () => {
   it(Q40, () => {
     const built = keep(shell(taskGroupDocument(manyTaskGroups(3)), { unsettledText: true }))
-    const ctrlA = keyOf('A', { ctrl: true })
+    const ctrlA = keyOf('A', { isCtrlPressed: true })
     expect(built.loop.isBrowserDefaultStopped(ctrlA), 'the browser keeps its select-all').toBe(false)
     built.send(ctrlA)
     const picked = built.loop.agentApiSeams().source.readSnapshot().selection
@@ -196,7 +215,7 @@ describe('IN-5a -- Ctrl+A reaches the text field', () => {
 
   it(`${Q40} -- control: with no text entry, Ctrl+A is SK-2`, () => {
     const built = keep(shell(taskGroupDocument(manyTaskGroups(3))))
-    const ctrlA = keyOf('A', { ctrl: true })
+    const ctrlA = keyOf('A', { isCtrlPressed: true })
     built.send(ctrlA)
     const picked = built.loop.agentApiSeams().source.readSnapshot().selection
     expect(picked.items.length).toBeGreaterThan(0)

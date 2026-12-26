@@ -1,6 +1,7 @@
 // CR-767 spec-only contract: guard conditions printed from each region's list, entry / exit effects in UML order, and the fig-sm-<machine>.svg diagrams (5.5, T-250 SD-1 / SD-3).
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -12,6 +13,7 @@ import {
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { unbroken } from './spec-table'
+import { currentStateFieldOf, readStateMachineView } from './state-machine-manuscript'
 
 type Loose = Record<string, unknown>
 type GuardTerm = { readonly name: string; readonly not?: boolean } | { readonly in: string }
@@ -22,7 +24,8 @@ type Branch = {
   readonly effectArgument?: string
 }
 type Cell = Branch | readonly Branch[]
-type StateEffect = { readonly effect: string; readonly effectArgument?: string }
+// Why: an entry / exit either runs an effect or raises an event of the same region (stateEffect, DFC-3742).
+type StateEffect = { readonly effect?: string; readonly raises?: string; readonly effectArgument?: string }
 type RawState = {
   readonly key: string
   readonly parent: string | null
@@ -39,6 +42,7 @@ type RawGuard = { readonly name: string; readonly condition: string }
 type RawRegion = {
   readonly region: string
   readonly root: { readonly transitions: Readonly<Record<string, Cell>> }
+  readonly events: readonly { readonly key: string }[]
   readonly guards?: readonly RawGuard[]
   readonly machines: readonly RawMachine[]
 }
@@ -47,22 +51,22 @@ const SPEC = join(process.cwd(), 'docs', 'spec')
 const ASSETS = join(SPEC, '_assets')
 const MANUSCRIPT_PATH = 'docs/spec/_source/state-machines.json'
 const REGIONS = (
-  JSON.parse(readFileSync(join(SPEC, '_source', 'state-machines.json'), 'utf8')) as { readonly regions: readonly RawRegion[] }
+  readStateMachineView() as { readonly regions: readonly RawRegion[] }
 ).regions
-const PRINTED = readFileSync(join(ASSETS, 'tbl-state-machines.md'), 'utf8').replace(/\r\n/g, '\n')
-const DESIGN = unbroken(readFileSync(join(SPEC, '05-07-design.md'), 'utf8'))
+const PRINTED = readRepoFile(join(ASSETS, 'tbl-state-machines.md'), 'utf8').replace(/\r\n/g, '\n')
+const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
 const SECTION_5_5_GENERATES =
-  '原稿から、ガードの式の書き方、領域ごとの出来事の定義・ガードの一覧・優先順の表と、状態機械ごとの状態遷移図（UML）・状態遷移表・状態の一覧を生成し'
+  '原稿から、ガードの式の書き方、領域ごとの出来事の定義・ガードの一覧・優先順の表と、ステートマシンごとの状態遷移図（UML）・状態遷移表・状態の一覧を生成し'
 const SECTION_5_5_NO_HAND_EDIT = '状態遷移図と状態遷移表を手で直してはならない（MUST NOT）'
-// WHY: wave 2 of CR-767 continues the sentence with the generated guard-name type.
+// Why: wave 2 of CR-767 continues the sentence with the generated guard-name type.
 const SECTION_5_5_CONDITIONS = 'ガードの条件は原稿が持ち、コードの判定はそれに従う'
 const SD_1_ENTRY_EXIT = '入るとき・出るときに必ず起きる副作用（entry ／ exit）'
 const SD_3_CONDITIONS =
   'ガードの条件は領域ごとのガードの一覧が式で持ち（式の書き方は原稿の頭に 1 度だけ定める）、升と一覧はその式を刷る。'
 const SD_3_NOT_REPEATED = 'entry ／ exit の副作用は、その状態へ入る（出る）升に重ねて書かない。'
 const UML_ORDER = 'as UML runs them: exit, then the transition\'s effect, then entry. A transition to itself neither enters nor leaves.'
-const SCHEMA = readFileSync(join(SPEC, '_source', 'state-machines.schema.json'), 'utf8')
+const SCHEMA = readRepoFile(join(process.cwd(), 'docs', 'development-rules', 'manuscript-schemas', 'state-machines.schema.json'), 'utf8')
 
 describe('CR-767 -- the clauses these cases are driven by', () => {
   it.each([SECTION_5_5_GENERATES, SECTION_5_5_NO_HAND_EDIT, SECTION_5_5_CONDITIONS, SD_1_ENTRY_EXIT, SD_3_CONDITIONS, SD_3_NOT_REPEATED])(
@@ -88,7 +92,7 @@ function namedGuards(branch: Branch): string[] {
 
 type CellAt = { readonly where: string; readonly event: string; readonly from: string | null; readonly branch: Branch }
 
-// see SD-3
+// Spec: SD-3
 function cellsOf(region: RawRegion): CellAt[] {
   const root = Object.entries(region.root.transitions).flatMap(([event, cell]) =>
     branchesOf(cell).map((branch) => ({ where: 'root', event, from: null, branch })),
@@ -121,7 +125,7 @@ function rowOf(section: string, region: string, event: string): string | undefin
   return section.split('\n').find((line) => line.startsWith(`| \`${region}/${event}\` |`))
 }
 
-// WHY: a condition holding `|` cannot sit in backticks inside a Markdown table cell, so it is
+// Why: a condition holding `|` cannot sit in backticks inside a Markdown table cell, so it is
 // printed as <code> with the HTML escapes; either form is the same expression.
 function printedForms(condition: string): string[] {
   const escaped = condition.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '&#124;')
@@ -161,7 +165,7 @@ describe('SD-3: every printed cell that names a guard prints it as `name`（`con
       .map((c) => [`${r.region}: ${c.where} x ${c.event}${c.from === null ? '' : ` @ ${c.from}`}`, r, c] as const),
   )
   it.each(cases)('%s', (_, region, cell) => {
-    const heading = cell.where === 'root' ? `### 根 \`${region.region}\` の値` : `### 状態機械 \`${cell.where}\``
+    const heading = cell.where === 'root' ? `### 根 \`${region.region}\` の値` : `### ステートマシン \`${cell.where}\``
     const row = rowOf(sectionAfter(heading, regionSection(region.region)), region.region, cell.event)
     expect(row, `${heading}: a row for ${region.region}/${cell.event}`).toBeDefined()
     for (const name of namedGuards(cell.branch)) {
@@ -174,7 +178,7 @@ describe('SD-3: every printed cell that names a guard prints it as `name`（`con
   it('no printed guard shows a condition other than its own list entry', () => {
     const wrong: string[] = []
     for (const region of REGIONS) {
-      const tables = [`### 根 \`${region.region}\` の値`, ...region.machines.map((m) => `### 状態機械 \`${m.name}\``)]
+      const tables = [`### 根 \`${region.region}\` の値`, ...region.machines.map((m) => `### ステートマシン \`${m.name}\``)]
       const section = tables.map((heading) => sectionAfter(heading, regionSection(region.region))).join('\n')
       for (const guard of region.guards ?? []) {
         const shown = section.split(`\`${guard.name}\`（`).slice(1)
@@ -203,7 +207,7 @@ function isWithin(key: string, top: string): boolean {
 
 type Crossing = 'enters' | 'leaves' | 'self' | 'inside'
 
-// see SD-1, SD-3
+// Spec: SD-1, SD-3
 function crossingOf(from: string, branch: Branch, held: string): Crossing | null {
   const to = branch.to
   if (to === undefined || to === from) return isWithin(from, held) ? 'self' : null
@@ -256,11 +260,31 @@ function flowWith(fields: Loose): ScreenSession {
   return { ...base, fileFlow: { ...(base['fileFlow'] as Loose), ...fields } } as unknown as ScreenSession
 }
 
-const DUAL_ON_A = { dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }
-const DUAL_ON_B = { dualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } }
-const SCALE_SHOWN = { scaleMessageDisplayState: { kind: 'shown', percent: 100, end: 'max' } }
-const IDLE_NOT_ASKED = { fileOperationState: { kind: 'idle' }, confirmationState: { kind: 'notAsked' } }
-const operation = (kind: string, carried: Loose = {}): Loose => ({ fileOperationState: { kind, ...carried } })
+const DUAL_ON_A = { currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }
+const DUAL_ON_B = { currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } }
+const SCALE_SHOWN = { currentScaleMessageDisplayState: { kind: 'shown', percent: 100, end: 'max' } }
+const IDLE_NOT_ASKED = { currentFileOperationState: { kind: 'idle' }, currentConfirmationState: { kind: 'notAsked' } }
+const operation = (kind: string, carried: Loose = {}): Loose => ({ currentFileOperationState: { kind, ...carried } })
+// Spec: FR-072, FR-156, FR-157, FR-159
+// Why: the drafts that take the event the settings' exit raises are held, so the raise shows on the screen.
+const DRAFTS_HELD = {
+  currentBaseTimeZoneDraftState: { kind: 'drafted', chosenRegion: 'UTC+09:00' },
+  currentTimeShiftDraftState: { kind: 'amountHeld', shiftMinutes: 90 },
+  currentWholeScheduleShiftDraftState: { kind: 'dateHeld', newStartDate: '2029-03-05' },
+}
+const PANEL_SUBJECT = { selection: { items: [{ kind: 'task', uid: 1 }], isOrdered: false }, taskGroupIds: [] }
+const panelIn = (kind: string): ScreenSession =>
+  screenWith({
+    ...DRAFTS_HELD,
+    currentPropertiesPanelContentState: kind === 'selectionDisplayed' ? { kind, subject: PANEL_SUBJECT } : { kind },
+  })
+const panelSample = (from: string, event: Loose, lands: string): Sample => ({
+  region: 'screen',
+  field: 'currentPropertiesPanelContentState',
+  session: panelIn(from),
+  event,
+  lands: [lands],
+})
 
 type Sample = {
   readonly region: string
@@ -270,46 +294,139 @@ type Sample = {
   readonly lands: readonly string[]
 }
 
+// Spec: S-451, S-545, TV-8
+// Why: the report and resource list windows hold the same cells; each takes its own events and Esc rung.
+const windowShownIn = (field: string, child: string | null): ScreenSession =>
+  screenWith({ [field]: child === null ? { kind: 'hidden' } : { kind: 'shown', child: { kind: child } } })
+const windowSamplesOf = (stem: string, field: string, rung: string): Readonly<Record<string, Sample>> => {
+  const one = (from: string | null, event: Loose, lands: readonly string[]): Sample => ({ region: 'screen', field, session: windowShownIn(field, from), event, lands })
+  return {
+    [`${stem}Opened @ hidden #0`]: one(null, { type: `${stem}Opened` }, ['shown', 'normal']),
+    [`${stem}Opened @ shown.minimized #0`]: one('minimized', { type: `${stem}Opened` }, ['shown', 'normal']),
+    [`${stem}MinimizeToggled @ shown.normal #0`]: one('normal', { type: `${stem}MinimizeToggled` }, ['shown', 'minimized']),
+    [`${stem}MinimizeToggled @ shown.minimized #0`]: one('minimized', { type: `${stem}MinimizeToggled` }, ['shown', 'normal']),
+    [`${stem}MinimizeToggled @ shown.maximized #0`]: one('maximized', { type: `${stem}MinimizeToggled` }, ['shown', 'minimized']),
+    [`${stem}MaximizeToggled @ shown.normal #0`]: one('normal', { type: `${stem}MaximizeToggled` }, ['shown', 'maximized']),
+    [`${stem}MaximizeToggled @ shown.minimized #0`]: one('minimized', { type: `${stem}MaximizeToggled` }, ['shown', 'maximized']),
+    [`${stem}MaximizeToggled @ shown.maximized #0`]: one('maximized', { type: `${stem}MaximizeToggled` }, ['shown', 'normal']),
+    [`${stem}Closed @ shown #0`]: one('normal', { type: `${stem}Closed` }, ['hidden']),
+    ['escapePressed @ shown.normal #0']: one('normal', { type: 'escapePressed', rung }, ['hidden']),
+    ['escapePressed @ shown.maximized #0']: one('maximized', { type: 'escapePressed', rung }, ['hidden']),
+  }
+}
+
+// Spec: AG-12
+const relayLinkIn = (kind: string, triesMade: number | null): ScreenSession => {
+  const base = emptyScreenSession as unknown as Loose
+  const state = kind === 'opening' ? { kind, isAimedByDialog: false } : triesMade === null ? { kind } : { kind, triesMade }
+  return { ...base, agentApi: { ...(base['agentApi'] as Loose), currentAgentApiRelayLinkState: state } } as unknown as ScreenSession
+}
+const relaySample = (from: string, triesMade: number | null, event: Loose, lands: string): Sample => ({
+  region: 'agentApi',
+  field: 'currentAgentApiRelayLinkState',
+  session: relayLinkIn(from, triesMade),
+  event,
+  lands: [lands],
+})
+const RELAY_OPEN_ASKED = { type: 'relayLinkOpenAsked', isAimedByDialog: false }
+const RELAY_CLOSE_ASKED = { type: 'relayLinkCloseAsked' }
+const RELAY_OPENED = { type: 'relayLinkOpened' }
+const RELAY_DELAY_PASSED = { type: 'relayRetryDelayPassed' }
+const relayClosed = (isRefusedByRelay: boolean, isRefusedForVersion = false, isRefusedForPageVersion = false): Loose =>
+  ({ type: 'relayLinkClosed', isRefusedByRelay, isRefusedForVersion, isRefusedForPageVersion })
+// Spec: AG-14
+// Why: the first try to an address pasted in the GRS Relay Connection Dialog (CR-882).
+const openingByDialog = (): ScreenSession => {
+  const base = emptyScreenSession as unknown as Loose
+  const state = { kind: 'opening', isAimedByDialog: true }
+  return { ...base, agentApi: { ...(base['agentApi'] as Loose), currentAgentApiRelayLinkState: state } } as unknown as ScreenSession
+}
+
 const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
+  'agentApiRelayLinkStateMachine.opening': {
+    'relayLinkOpenAsked @ unlinked #0': relaySample('unlinked', null, RELAY_OPEN_ASKED, 'opening'),
+    'relayLinkOpened @ opening #0': relaySample('opening', null, RELAY_OPENED, 'linked'),
+    'relayLinkClosed @ opening #0': { ...relaySample('opening', null, relayClosed(false), 'unlinked'), session: openingByDialog() },
+    'relayLinkClosed @ opening #1': relaySample('opening', null, relayClosed(false), 'unlinked'),
+    'relayLinkClosed @ opening #2': relaySample('opening', null, relayClosed(false, true), 'unlinked'),
+    'relayLinkClosed @ opening #3': relaySample('opening', null, relayClosed(false, true, true), 'unlinked'),
+    'relayLinkCloseAsked @ opening #0': relaySample('opening', null, RELAY_CLOSE_ASKED, 'unlinked'),
+  },
+  'agentApiRelayLinkStateMachine.waitingToRetry': {
+    'relayLinkClosed @ linked #2': relaySample('linked', null, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ retrying #2': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ relinked #2': relaySample('relinked', 2, relayClosed(false), 'waitingToRetry'),
+    // Spec: AG-12
+    // Why: CR-890: a drop after the relay admitted the page.
+    'relayLinkClosed @ admitted #0': relaySample('admitted', null, relayClosed(false), 'waitingToRetry'),
+    'relayRetryDelayPassed @ waitingToRetry #0': relaySample('waitingToRetry', 0, RELAY_DELAY_PASSED, 'retrying'),
+    'relayLinkCloseAsked @ waitingToRetry #0': relaySample('waitingToRetry', 1, RELAY_CLOSE_ASKED, 'unlinked'),
+  },
+  'agentApiRelayLinkStateMachine.retrying': {
+    'relayLinkOpened @ retrying #0': relaySample('retrying', 1, RELAY_OPENED, 'relinked'),
+    'relayLinkClosed @ retrying #0': relaySample('retrying', 1, relayClosed(false, true), 'unlinked'),
+    'relayLinkClosed @ retrying #1': relaySample('retrying', 1, relayClosed(false, true, true), 'unlinked'),
+    'relayLinkClosed @ retrying #2': relaySample('retrying', 1, relayClosed(false), 'waitingToRetry'),
+    'relayLinkClosed @ retrying #3': relaySample('retrying', 4, relayClosed(false), 'unlinked'),
+    'relayRetryDelayPassed @ waitingToRetry #0': relaySample('waitingToRetry', 3, RELAY_DELAY_PASSED, 'retrying'),
+    'relayLinkCloseAsked @ retrying #0': relaySample('retrying', 2, RELAY_CLOSE_ASKED, 'unlinked'),
+  },
+  'delayDiagnosisReportWindowDisplayStateMachine.shown': windowSamplesOf('delayDiagnosisReportWindow', 'currentDelayDiagnosisReportWindowDisplayState', 'delayDiagnosisReport'),
+  'resourceListWindowDisplayStateMachine.shown': windowSamplesOf('resourceListWindow', 'currentResourceListWindowDisplayState', 'resourceList'),
+  'propertiesPanelContentStateMachine.documentSettingsDisplayed': {
+    'surfaceCloseAsked @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'surfaceCloseAsked', target: 'panel' }, 'hidden'),
+    'escapePressed @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'escapePressed', rung: 'propertiesPanel' }, 'hidden'),
+    'settingsEntryPressed @ hidden #0': panelSample('hidden', { type: 'settingsEntryPressed' }, 'documentSettingsDisplayed'),
+    'settingsEntryPressed @ selectionDisplayed #0': panelSample('selectionDisplayed', { type: 'settingsEntryPressed' }, 'documentSettingsDisplayed'),
+    'settingsEntryPressed @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'settingsEntryPressed' }, 'hidden'),
+    'propertiesOfChoiceAsked @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'propertiesOfChoiceAsked', subject: PANEL_SUBJECT }, 'selectionDisplayed'),
+    'selectionMoved @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'selectionMoved', subject: PANEL_SUBJECT }, 'selectionDisplayed'),
+    'createdNameSettled @ documentSettingsDisplayed #0': panelSample('documentSettingsDisplayed', { type: 'createdNameSettled' }, 'hidden'),
+    'settleKeyPressed @ documentSettingsDisplayed #0': panelSample(
+      'documentSettingsDisplayed',
+      { type: 'settleKeyPressed', hasSurfaceOrConfirmation: false, hasUnsettledEntry: false },
+      'hidden',
+    ),
+  },
   'dualCursorModeStateMachine.on': {
     'escapePressed @ on #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_A),
       event: { type: 'escapePressed', rung: 'dualCursorMode' },
       lands: ['off'],
     },
     'dualCursorEntryPressed @ off #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith({}),
       event: { type: 'dualCursorEntryPressed', date: '2026-01-05', hasDaysToPlace: true },
       lands: ['on', 'placingCursorA'],
     },
     'dualCursorEntryPressed @ on #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_B),
       event: { type: 'dualCursorEntryPressed', date: '2026-01-05', hasDaysToPlace: true },
       lands: ['off'],
     },
     'guideCursorEntryPressed @ on #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_A),
       event: { type: 'guideCursorEntryPressed', guideCursor: 'crosshair' },
       lands: ['off'],
     },
     'dualCursorPlaced @ on.placingCursorA #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_A),
       event: { type: 'dualCursorPlaced', date: '2026-01-05' },
       lands: ['on', 'placingCursorB'],
     },
     'dualCursorPlaced @ on.placingCursorB #0': {
       region: 'screen',
-      field: 'dualCursorModeState',
+      field: 'currentDualCursorModeState',
       session: screenWith(DUAL_ON_B),
       event: { type: 'dualCursorPlaced', date: '2026-01-05' },
       lands: ['on', 'placingCursorA'],
@@ -318,35 +435,35 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
   'scaleMessageDisplayStateMachine.shown': {
     'displayScaleStepped @ hidden #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith({}),
       event: { type: 'displayScaleStepped', percent: 100, end: 'max' },
       lands: ['shown'],
     },
     'displayScaleStepped @ shown #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith(SCALE_SHOWN),
       event: { type: 'displayScaleStepped', percent: 100, end: 'max' },
       lands: ['shown'],
     },
     'verticalZoomEndReached @ hidden #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith({}),
       event: { type: 'verticalZoomEndReached', percent: 100, end: 'max' },
       lands: ['shown'],
     },
     'verticalZoomEndReached @ shown #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith(SCALE_SHOWN),
       event: { type: 'verticalZoomEndReached', percent: 100, end: 'max' },
       lands: ['shown'],
     },
     'scaleMessageTimeElapsed @ shown #0': {
       region: 'screen',
-      field: 'scaleMessageDisplayState',
+      field: 'currentScaleMessageDisplayState',
       session: screenWith(SCALE_SHOWN),
       event: { type: 'scaleMessageTimeElapsed' },
       lands: ['hidden'],
@@ -355,145 +472,168 @@ const SAMPLES: Readonly<Record<string, Readonly<Record<string, Sample>>>> = {
   'fileOperationStateMachine.readingDocumentFile': {
     'documentOpenAsked @ idle #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(IDLE_NOT_ASKED),
       event: { type: 'documentOpenAsked', openRoute: 'chooser' },
       lands: ['readingDocumentFile'],
     },
     'documentOpenAsked @ readingDocumentFile #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
       event: { type: 'documentOpenAsked', openRoute: 'drop' },
       lands: ['readingDocumentFile'],
     },
     'agentDocumentHanded @ idle #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(IDLE_NOT_ASKED),
       event: { type: 'agentDocumentHanded' },
       lands: ['readingDocumentFile'],
     },
     'documentFileWriteAsked @ readingDocumentFile #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
       event: { type: 'documentFileWriteAsked', writeForm: { kind: 'save' }, fixBundle: null },
       lands: ['readingDocumentFile'],
     },
     'documentFileRead @ readingDocumentFile #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith({
         ...operation('readingDocumentFile', { openRoute: 'reopen' }),
-        unsavedEditsState: { kind: 'editsUnsaved' },
+        currentUnsavedEditsState: { kind: 'editsUnsaved' },
       }),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['awaitingDiscardAnswer'],
     },
     'documentFileRead @ readingDocumentFile #1': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'reopen' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #2': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'baseline' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #3': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['awaitingOpenChoice'],
     },
     'documentOpenFailed @ readingDocumentFile #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
       event: { type: 'documentOpenFailed' },
       lands: ['idle'],
+    },
+    // Spec: FR-382, IMPS-2017
+    'brokenSpotsAsked @ readingDocumentFile #0': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('readingDocumentFile', { openRoute: 'chooser' })),
+      event: { type: 'brokenSpotsAsked', unreadColumns: ['colour'], leftOutTaskNames: ['Design'] },
+      lands: ['awaitingBrokenSpotsAnswer'],
     },
   },
   'fileOperationStateMachine.importingDocument': {
     'documentOpenAsked @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: { type: 'documentOpenAsked', openRoute: 'chooser' },
       lands: ['importingDocument'],
     },
     'documentFileWriteAsked @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: { type: 'documentFileWriteAsked', writeForm: { kind: 'save' }, fixBundle: null },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #1': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'reopen' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },
     'documentFileRead @ readingDocumentFile #2': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('readingDocumentFile', { openRoute: 'baseline' })),
+      event: { type: 'documentFileRead', question: QN_5 },
+      lands: ['importingDocument'],
+    },
+    // Spec: FR-382, IMPS-2015
+    'documentFileRead @ leavingOutBrokenSpots #1': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('leavingOutBrokenSpots', { openRoute: 'reopen' })),
+      event: { type: 'documentFileRead', question: QN_5 },
+      lands: ['importingDocument'],
+    },
+    'documentFileRead @ leavingOutBrokenSpots #2': {
+      region: 'fileFlow',
+      field: 'currentFileOperationState',
+      session: flowWith(operation('leavingOutBrokenSpots', { openRoute: 'baseline' })),
       event: { type: 'documentFileRead', question: QN_5 },
       lands: ['importingDocument'],
     },
     'documentOpenFailed @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: { type: 'documentOpenFailed' },
       lands: ['idle'],
     },
     'openChoiceAnswered @ awaitingOpenChoice #1': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('awaitingOpenChoice')),
       event: { type: 'openChoiceAnswered', openChoice: 'replace', question: QN_5 },
       lands: ['importingDocument'],
     },
     'openChoiceAnswered @ awaitingOpenChoice #2': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('awaitingOpenChoice')),
       event: { type: 'openChoiceAnswered', openChoice: 'merge', question: QN_5 },
       lands: ['importingDocument'],
     },
     'confirmationAnswered @ awaitingDiscardAnswer #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('awaitingDiscardAnswer')),
       event: { type: 'confirmationAnswered', isProceeding: true },
       lands: ['importingDocument'],
     },
     'mergeMappingAsked @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: { type: 'mergeMappingAsked', mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] },
       lands: ['awaitingMergeMapping'],
     },
     'mergeMappingAnswered @ awaitingMergeMapping #1': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('awaitingMergeMapping', { mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] })),
       event: { type: 'mergeMappingAnswered', mergeMapping: { kind: 'allSame' } },
       lands: ['importingDocument'],
     },
     'documentOpenLanded @ importingDocument #0': {
       region: 'fileFlow',
-      field: 'fileOperationState',
+      field: 'currentFileOperationState',
       session: flowWith(operation('importingDocument')),
       event: {
         type: 'documentOpenLanded',
@@ -539,21 +679,45 @@ describe('SD-1 / SD-3 (UML): entering runs the entry once, leaving runs the exit
     const exit = h.state.exit?.effect
     if (entry !== undefined) expect(count(entry), `entry ${entry}`).toBe(c.crossing === 'enters' ? 1 : 0)
     if (exit !== undefined) expect(count(exit), `exit ${exit}`).toBe(c.crossing === 'leaves' ? 1 : 0)
+    const raisedOnEntry = h.state.entry?.raises
+    const raisedOnExit = h.state.exit?.raises
+    if (raisedOnEntry !== undefined) expectRaised(h.region, sample, result.state, raisedOnEntry, c.crossing === 'enters')
+    if (raisedOnExit !== undefined) expectRaised(h.region, sample, result.state, raisedOnExit, c.crossing === 'leaves')
   })
 })
 
+// Spec: SD-1
+// Why: a raise is no effect (the schema's stateEffect); it shows as the machines that take the event moving
+// to their cell's target when the step raised it, and kept when it did not.
+function expectRaised(region: RawRegion, sample: Sample, after: ScreenSession, event: string, isRaised: boolean): void {
+  expect(region.events.find((e) => e.key === event), `${event} is an event of region ${region.region}`).toBeDefined()
+  const valuesBefore = (sample.session as unknown as Loose)[sample.region] as Loose
+  const valuesAfter = (after as unknown as Loose)[sample.region] as Loose
+  let moved = 0
+  for (const machine of region.machines.filter((m) => event in m.transitions && currentStateFieldOf(m.name) !== sample.field)) {
+    const field = currentStateFieldOf(machine.name)
+    const from = kindPathOf(valuesBefore[field]).join('.')
+    const branch = branchesOf(machine.transitions[event]?.[from]).find((b) => (b.guard ?? []).length === 0)
+    if (branch === undefined) continue
+    moved += 1
+    if (isRaised) expect(kindPathOf(valuesAfter[field]), `${event} raised: ${machine.name} leaves ${from}`).toEqual((branch.to ?? from).split('.'))
+    else expect(valuesAfter[field], `${event} not raised: ${machine.name} is kept`).toBe(valuesBefore[field])
+  }
+  expect(moved, `the sample holds a machine that takes ${event}`).toBeGreaterThan(0)
+}
+
 const MACHINES = REGIONS.flatMap((r) => r.machines.map((m) => [r.region, m.name] as const))
 
-// WHY: a hand edit of a figure or a table is caught by the printers' gen:check, which re-prints
+// Why: a hand edit of a figure or a table is caught by the printers' gen:check, which re-prints
 // both from the manuscript; a test sees only what is printed, so it checks the link and banner.
 describe('5.5: each machine section links its UML diagram fig-sm-<machine>.svg, drawn from the manuscript', () => {
   it.each(MACHINES)('%s: %s', (region, name) => {
-    const section = sectionAfter(`### 状態機械 \`${name}\``, regionSection(region))
+    const section = sectionAfter(`### ステートマシン \`${name}\``, regionSection(region))
     expect(section, `the section of ${name}`).not.toBe('')
     expect(section).toContain(`[![${name}](fig-sm-${name}.svg)](fig-sm-${name}.svg)`)
     const file = join(ASSETS, `fig-sm-${name}.svg`)
     expect(existsSync(file), `fig-sm-${name}.svg exists`).toBe(true)
-    const banner = /<!--([\s\S]*?)-->/.exec(readFileSync(file, 'utf8'))?.[1] ?? ''
+    const banner = /<!--([\s\S]*?)-->/.exec(readRepoFile(file, 'utf8'))?.[1] ?? ''
     expect(banner, 'the banner names the manuscript').toContain(MANUSCRIPT_PATH)
     expect(banner, 'the banner carries a fingerprint').toMatch(/fingerprint sha256:[0-9a-f]{64}/)
   })

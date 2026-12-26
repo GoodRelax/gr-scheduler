@@ -34,9 +34,12 @@ WHAT THIS READER DOES THAT THE ELEVEN DID NOT:
     rows, a heading that is not there: each is an error naming the table, not
     an empty list that becomes a short roster.
 """
-import io
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import spec_files  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -124,10 +127,10 @@ def read(rel, table_id):
     not stop at the first blank line. It stops at the next caption, at a
     chapter or requirement line, or at the end of the file.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     path = os.path.join(ROOT, rel)
-    lines = io.open(path, encoding='utf-8').read().split('\n')
+    lines = spec_files.read_spec_file(path).split('\n')
 
     table = None
     inside = False
@@ -194,6 +197,6 @@ def row_ids(rel, table_id, shape=ROW_ID):
     id; those are skipped here rather than reported, which is what the eleven
     parsers did by matching a row-id pattern.
 
-    @purity semi-pure-b
+    @purity semi-pure-mutable
     """
     return [r.id for r in read(rel, table_id) if shape.match(r.id)]

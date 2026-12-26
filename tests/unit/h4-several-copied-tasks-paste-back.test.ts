@@ -1,11 +1,16 @@
 // H4 spec-only cases: several selected Tasks are copied and pasted back (FR-033, CM-8, Q16).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { copiedForPasteOf } from '../../src/framework/single-html-shell/frame-loop'
+import {
+  emptySelectionValues,
+  stepSelectionValues,
+  type SelectionValues,
+} from '../../src/use-case/advance-screen-session/selection-values'
 import type { ItemRef, Selection } from '../../src/entity/document-model/selection/selection'
 import { bare, unbroken } from '../contract/spec-table'
 import {
@@ -20,24 +25,24 @@ import {
 } from './cr-541-stage'
 
 const MANY_TASKS_ALL_COPIED =
-  '⭐ `Task` が 2 つ以上選ばれているときは、選ばれた `Task` をすべて複製し、それぞれを上の段のとおり複製元と同じタスクグループに載せること（MUST）'
-// WHY: CR-706 moved both rules into T-223 DU-1: only the chosen Tasks are copied, each once; CR-714 made a copy's
+  '選択に `Task` が 2 つ以上ある間、コピーし貼り付けたとき、`GRS` は、選ばれた `Task` をすべて複製すること。'
+// Why: CR-706 moved both rules into T-223 DU-1: only the chosen Tasks are copied, each once; CR-714 made a copy's
 // parent task its source parent's copy when that parent is copied too, else the parent read off the landing task group.
 const ONLY_CHOSEN_COPIED =
-  '⭐ 選ばれていない `Task` を複製するかどうかと、コピーの親タスクは、表 T-223 の `DU-1` に従うこと（MUST）'
+  '`GRS` は、選ばれていない `Task` を複製するかどうかと、コピーの親タスクを、表 T-223 の `DU-1` に従わせること。'
 const PARENT_FROM_THE_TASK_GROUP =
-  'コピー元の親をコピーしないとき（コピー元が親を持たないときを含む）は、コピーの親タスクを、コピーを載せたタスクグループから推定すること（MUST）'
-const SAME_TASK_GROUP = '**複製した `Task` は、複製元と同じタスクグループに載せること（MUST）'
-const NO_SAME_UID = '複製した `Task` に、複製元と同じ `UID` を使ってはならない（MUST NOT）'
-// see CM-8
-const CM_8_DOES = '選んだ `Task` を複製する —— 運ばない子孫タスクはコピーしない（`01-04-requirements.md` の 表 T-223 の `DU-1`）。'
-const CM_8_SOURCES = '`sourceUids`: 鍵の並び（`Task.uid`、`AT-24`） —— 複製元の `Task`（1 つ以上）'
+  'コピー元の親をコピーしないとき（コピー元が親を持たないときを含む）、`GRS` は、コピーの親タスクを、コピーを載せたタスクグループから推定すること —— コピーを載せたタスクグループからタスクグループの木を根の側へたどり、最初に出会う導出元を持つタスクグループの `Task` を親とし、無ければ根（親なし）とする（表 T-015a の `HM-12` と同じたどり）。'
+const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
+const NO_SAME_UID = '`GRS` は、複製した `Task` に、複製元と同じ `UID` を使わないこと。'
+// Spec: CM-8
+const CM_8_DOES = '選んだ `Task` を複製する —— 運ばない配下のタスクはコピーしない（`01-04-requirements.md` の 表 T-223 の `DU-1`）。'
+const CM_8_SOURCES = '`sourceTaskUids`: 鍵の並び（`Task.uid`、`AT-24`） —— 複製元の `Task`（1 つ以上）'
 const COPY_TAKEN_ROW =
   '| `selection/copyTaken` | 入力（コピーできる選び方のときだけ呼び手が送る。コピーできないときは `RS-27` で断り、出来事を作らない）: `SK-4` ・ `FR-033` | `copiedForPaste` | 根 |'
 const CR_541_ROW_8 = '| 8 | Q16 で行と `Task` が両方選ばれたとき | いまの振る舞い（行を写す）のまま。何も書かない | そのまま |'
 
 const readText = (...parts: string[]): string =>
-  readFileSync(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
+  readRepoFile(join(process.cwd(), ...parts), 'utf8').replace(/\r\n/g, '\n')
 const DOCUMENT_COMMANDS = unbroken(readText('docs', 'spec', '_assets', 'tbl-document-commands.md'))
 const STATE_MACHINES = unbroken(readText('docs', 'spec', '_assets', 'tbl-state-machines.md'))
 const CR_541 = readText('change-request', 'CR-541-land-the-2026-09-22-rulings-in-the-specification.md')
@@ -58,7 +63,7 @@ describe('FR-033 / CM-8 / T-293 -- the clauses this file is driven by still stan
   it('selection/copyTaken: an uncopyable choice is refused with RS-27 and makes no event', () => {
     expect(STATE_MACHINES).toContain(COPY_TAKEN_ROW)
   })
-  it('CR-541 section 11 row 8: a task group and Tasks chosen together copy the task group', () => {
+  it('CR-541 section 11 row 8 keeps its landed text; JDG-4639 overturned it (IMPS-2044, CR-889)', () => {
     expect(CR_541).toContain(CR_541_ROW_8)
   })
 })
@@ -104,8 +109,16 @@ describe('copiedForPasteOf -- the seam the copy key goes through', () => {
     expect(copiedForPasteOf([], picked({ kind: 'highlightBox', id: 'h-1' }))).toBeNull()
   })
 
-  it('CR-541 section 11 row 8: one task group and two Tasks chosen -> the task group is copied', () => {
-    expect(copiedForPasteOf(['task-group-a'], picked(task(1), task(2)))).toEqual({ kind: 'taskGroup', taskGroupId: 'task-group-a' })
+  // Why: JDG-4639 overturned CR-541 section 11 row 8; IMPS-2044 keeps the two selections apart, so the seam never
+  // sees a task group and Tasks together: picking the Tasks empties the task-group choice the copy reads.
+  it('IMPS-2044: a task group chosen, then two Tasks picked -> the choice is emptied and the two Tasks are copied', () => {
+    const chosen: SelectionValues = { ...emptySelectionValues, chosenTaskGroups: ['task-group-a'] }
+    const after = stepSelectionValues(chosen, { type: 'objectsPicked', pickedObjects: picked(task(1), task(2)) }).state
+    expect(after.chosenTaskGroups).toEqual([])
+    const current = after.currentSelectionState
+    expect(current.kind).toBe('objectsSelected')
+    const selected = current.kind === 'objectsSelected' ? current.selectedObjects : NOTHING
+    expect([...uidsOf(copiedForPasteOf(after.chosenTaskGroups, selected))].sort((a, b) => a - b)).toEqual([1, 2])
   })
 
   it('FR-033 (task group half) control: one task group and no Task -> the task group is copied', () => {
@@ -113,7 +126,7 @@ describe('copiedForPasteOf -- the seam the copy key goes through', () => {
   })
 })
 
-// WHY: these two are the parent brief's seam contract; no clause of docs/spec decides them
+// Why: these two are the parent brief's seam contract; no clause of docs/spec decides them
 // (PND-449 records them as the old behavior). Kept apart so a spec reader can drop them.
 describe('copiedForPasteOf -- the brief contract, NOT a spec clause', () => {
   it('brief: the task copy lists the Tasks in pick order (SL-7b keeps that order)', () => {
@@ -130,14 +143,14 @@ const P = 1
 const A = 2
 const A1 = 3
 const B = 4
-const COPY = keyOf('C', { ctrl: true })
-const PASTE = keyOf('V', { ctrl: true })
+const COPY = keyOf('C', { isCtrlPressed: true })
+const PASTE = keyOf('V', { isCtrlPressed: true })
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
-const RS_27_WORDS: string = (DISPLAY_WORDS.reasons as { rowId: string; text: { ja: string } }[]).find(
-  (one) => one.rowId === 'RS-27',
+const RS_27_WORDS: string = (DISPLAY_WORDS.reasons as { specTableRowId: string; text: { ja: string } }[]).find(
+  (one) => one.specTableRowId === 'RS-27',
 )!.text.ja
 
-// WHY: P on task-group-1 holds A (task-group-2), A holds A1 (task-group-3); B is a root on task-group-1. Dates differ
+// Why: P on task-group-1 holds A (task-group-2), A holds A1 (task-group-3); B is a root on task-group-1. Dates differ
 // so no two bars overlap and every bar has its own body to press.
 const wbsDocument = (): Record<string, unknown> =>
   taskGroupDocument(
@@ -149,16 +162,22 @@ const wbsDocument = (): Record<string, unknown> =>
     {},
     {
       tasks: [
-        taskOf(P, { name: 'P', start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' }),
-        taskOf(A, { name: 'A', parentTaskUid: P, start: '2026-04-13T08:00:00', finish: '2026-04-17T17:00:00' }),
-        taskOf(A1, { name: 'A1', parentTaskUid: A, start: '2026-04-20T08:00:00', finish: '2026-04-24T17:00:00' }),
-        taskOf(B, { name: 'B', start: '2026-04-27T08:00:00', finish: '2026-05-01T17:00:00' }),
-      ],
-      taskGroupMembers: [
-        { taskUid: P, taskGroupId: 'task-group-1' },
-        { taskUid: A, taskGroupId: 'task-group-2' },
-        { taskUid: A1, taskGroupId: 'task-group-3' },
-        { taskUid: B, taskGroupId: 'task-group-1' },
+        taskOf(P, { name: 'P', start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00', grs: { taskGroupId: 'task-group-1' } }),
+        taskOf(A, {
+          name: 'A',
+          parentTaskUid: P,
+          start: '2026-04-13T08:00:00',
+          finish: '2026-04-17T17:00:00',
+          grs: { taskGroupId: 'task-group-2' },
+        }),
+        taskOf(A1, {
+          name: 'A1',
+          parentTaskUid: A,
+          start: '2026-04-20T08:00:00',
+          finish: '2026-04-24T17:00:00',
+          grs: { taskGroupId: 'task-group-3' },
+        }),
+        taskOf(B, { name: 'B', start: '2026-04-27T08:00:00', finish: '2026-05-01T17:00:00', grs: { taskGroupId: 'task-group-1' } }),
       ],
     },
   )
@@ -185,18 +204,18 @@ function staged(): Staged {
     const ys = drawn.plan.points.map((one: any) => one.y)
     return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
   }
-  const schedule = (): any => (bench.loop.document() as any).schedule
+  const schedule = (): any => (bench.loop.document() as any).scheduleData
   return {
     bench,
-    // see SL-2, SL-4
+    // Spec: SL-2, SL-4
     pickTasks: (uids) => {
       uids.forEach((uid, index) => {
         const at = middleOf(uid)
-        bench.click(at.x, at.y, index === 0 ? {} : { shift: true })
+        bench.click(at.x, at.y, index === 0 ? {} : { isShiftPressed: true })
       })
     },
     tasks: () => schedule().tasks,
-    taskGroupOfTask: (uid) => schedule().taskGroupMembers.find((one: any) => one.taskUid === uid)?.taskGroupId,
+    taskGroupOfTask: (uid) => schedule().tasks.find((one: any) => one.uid === uid)?.grs?.taskGroupId,
   }
 }
 
@@ -211,6 +230,7 @@ const copyThenPaste = (uids: readonly number[]) => {
 }
 
 describe('FR-033 through the shell -- Ctrl+C then Ctrl+V on several picked Tasks', () => {
+  // Spec: IMPS-293
   it('FR-033 MANY_TASKS_ALL_COPIED: two leaf Tasks picked -> two copies, each on its source task group', () => {
     const { stage, made, byName } = copyThenPaste([A1, B])
     expect(made.map((one) => one.name).sort()).toEqual(['A1', 'B'])
@@ -220,8 +240,8 @@ describe('FR-033 through the shell -- Ctrl+C then Ctrl+V on several picked Tasks
 
   it('FR-033 PARENT_FROM_THE_TASK_GROUP: no task group here derives from a Task, so each copy whose parent is not copied is a root', () => {
     const { byName } = copyThenPaste([A1, B])
-    expect(byName.get('A1')?.parentTaskUid, 'A1 copy does not carry the link to A').toBeNull()
-    expect(byName.get('B')?.parentTaskUid, 'B copy is at the top').toBeNull()
+    expect(Object.hasOwn(byName.get('A1'), 'parentTaskUid'), 'A1 copy does not carry the link to A').toBe(false)
+    expect(Object.hasOwn(byName.get('B'), 'parentTaskUid'), 'B copy is at the top').toBe(false)
   })
 
   it('FR-033 NO_SAME_UID: no copy wears a source UID', () => {
@@ -233,10 +253,11 @@ describe('FR-033 through the shell -- Ctrl+C then Ctrl+V on several picked Tasks
     for (const one of made) expect([P, A, A1, B]).not.toContain(one.uid)
   })
 
+  // Spec: IMPS-294
   it('FR-033 ONLY_CHOSEN_COPIED: descendant picked FIRST, then its ancestor -> the subtree once', () => {
     const { made, byName } = copyThenPaste([A1, A])
     expect(made.map((one) => one.name).sort()).toEqual(['A', 'A1'])
-    expect(byName.get('A')?.parentTaskUid, 'P is not copied and task-group-2 derives from no Task: the root').toBeNull()
+    expect(Object.hasOwn(byName.get('A'), 'parentTaskUid'), 'P is not copied and task-group-2 derives from no Task: the root').toBe(false)
     expect(byName.get('A1')?.parentTaskUid, 'inside the subtree the parent is the copy').toBe(byName.get('A')?.uid)
   })
 
@@ -256,13 +277,13 @@ describe('FR-033 through the shell -- Ctrl+C then Ctrl+V on several picked Tasks
   })
 })
 
-// WHY: brief contract only (see the seam block above); the RS-27 fall-through itself is
+// Why: brief contract only (see the seam block above); the RS-27 fall-through itself is
 // T-293 copyTaken, but no clause says two chosen task groups are an uncopyable choice.
 describe('two task groups chosen at copy time -- the brief contract, NOT a spec clause', () => {
   it('brief + copyTaken RS-27: Ctrl+C with two task groups chosen is told RS-27 and holds nothing to paste', () => {
     let built: ShellBench | null = null
     let pickTaskGroup: ((taskGroupId: string, adding: boolean) => void) | null = null
-    for (const modifier of ['ctrl', 'shift', 'meta'] as const) {
+    for (const modifier of ['isCtrlPressed', 'isShiftPressed', 'isMetaPressed'] as const) {
       const trial = shell(wbsDocument())
       benches.push(trial)
       const pick = (taskGroupId: string, adding: boolean): void => {

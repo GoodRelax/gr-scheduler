@@ -14,6 +14,7 @@ import {
 } from '../../src/use-case/choose-startup-document/choose-startup-document'
 import { bare, specTable } from '../contract/spec-table'
 
+// Spec: T-034, BT-1, BT-2, BT-4
 describe('table T-034 still names the seat this round trip depends on', () => {
   it('BT-1 is rank 1, and its source is a file with the document embedded', () => {
     const table = specTable('T-034')
@@ -47,24 +48,35 @@ const TEMPLATE = JSON.parse(TEMPLATE_TEXT) as Record<string, unknown>
 type Root = Record<string, unknown>
 type Group = Record<string, unknown>
 
-const templateSchedule = TEMPLATE['schedule'] as Group
+const templateSchedule = TEMPLATE['scheduleData'] as Group
+
+// Why: BT-1 is judged on every row of table T-220 (FR-023), so a smaller document keeps what its Tasks point at
+// (IV-2): the calendars, task groups and resources stay whole, and only the assignments of the kept Tasks stay.
+const KEPT_WHOLE: ReadonlySet<string> = new Set(['calendars', 'taskGroups', 'resources'])
 
 function rootOfSize(rows: number): Root {
+  const tasks = (templateSchedule['tasks'] as readonly Group[]).slice(0, rows)
+  const keptUids = new Set(tasks.map((task) => task['uid']))
+  const cut = (key: string, value: readonly unknown[]): readonly unknown[] => {
+    if (KEPT_WHOLE.has(key)) return value
+    if (key === 'tasks') return tasks
+    if (key === 'assignments') return (value as readonly Group[]).filter((one) => keptUids.has(one['taskUid']))
+    return value.slice(0, rows)
+  }
   return {
     ...TEMPLATE,
-    schedule: Object.fromEntries(
-      Object.entries(templateSchedule).map(([key, value]) => [
-        key,
-        Array.isArray(value) ? value.slice(0, rows) : value,
-      ]),
+    scheduleData: Object.fromEntries(
+      Object.entries(templateSchedule)
+        .map(([key, value]): [string, unknown] => [key, Array.isArray(value) ? cut(key, value) : value])
+        .filter(([, value]) => !(Array.isArray(value) && value.length === 0)),
     ),
   }
 }
 
 function rootWithProjectName(base: Root, name: string): Root {
-  const schedule = base['schedule'] as Group
+  const schedule = base['scheduleData'] as Group
   const project = schedule['project'] as Group
-  return { ...base, schedule: { ...schedule, project: { ...project, name } } }
+  return { ...base, scheduleData: { ...schedule, project: { ...project, name } } }
 }
 
 function documentOf(root: Root): Document {
@@ -94,8 +106,8 @@ function shellSource(html: string, embeddedDocumentElementId: string): AppShellS
   }
 }
 
-// WHY: no published payload reader exists; a minimal scanner (not an HTML
-// WHY: parser) finds the <script id=...> container, matching the caller's job.
+// Why: no published payload reader exists; a minimal scanner (not an HTML
+// Why: parser) finds the <script id=...> container, matching the caller's job.
 function embeddedPayload(html: string, elementId: string): string {
   const pattern = new RegExp(`<script\\b[^<>]*\\sid="${elementId}"[^<>]*>`, 'i')
   const start = pattern.exec(html)
@@ -117,6 +129,7 @@ async function writtenAndReopened(document: Document): Promise<{ html: string; r
   return { html: made.html, reopened: read.document }
 }
 
+// Spec: IO-7, BT-1, BT-2, T-034, FR-067, FR-062, FR-024
 describe('IO-7 / BT-1 -- the round trip the BT-2 note of table T-034 claims (FR-067, FR-062)', () => {
   it('what exportEmbeddedHtml writes, chooseStartupDocument opens next as BT-1, unchanged', async () => {
     for (const [why, document] of [
@@ -167,7 +180,7 @@ describe('IO-7 / BT-1 -- the round trip the BT-2 note of table T-034 claims (FR-
 
     expect(choice.row).toBe('BT-1')
     expect(choice.document).toEqual(document)
-    expect(choice.document.schedule.project.name).toBe(name)
+    expect(choice.document.scheduleData.project?.name).toBe(name)
   })
 
   it('settles after one turn: the document BT-1 opens re-exports to the same file (FR-024)', async () => {

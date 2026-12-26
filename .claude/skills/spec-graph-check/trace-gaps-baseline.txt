@@ -1,0 +1,80 @@
+# Check 97 (check-trace-gaps.py): the R1b gap counts held, one "key value" per line.
+# A count above its line fails; a count below it asks for the line to be lowered.
+# Started 2026-11-24 on 9994f6d0c at the measured tree (study 82, A16); stage
+# B8 links the implementation tables (traces column) and B13 drives every line
+# to 0. Raising a line needs the owner's OK (JDG-520).
+# Raised for stage B8 with the owner's OK (BGQA10 question 7; JDG-3881: add the
+# two seats' counts), measured on the merged tree of B8a (6d996a61b) and B8b
+# (d10d0b5af):
+#   no-parent 0 -> 3: B8a gave the retired rows MK-17, SG-3 and SG-4 a traces
+#     cell of "—" (rows kept as gaps, no parent to name).
+#   leaf-unbuilt 29 -> 44: child requirements of B8a (FR-160..FR-162) and B8b
+#     (FR-300..FR-381) carry no implementation mark yet; on the B8b branch alone
+#     the count was 51, the merged tree measures 44.
+#   below-unbuilt 8 -> 2334: the new IMPS rows (B8b IMPS-700..IMPS-1396, 636
+#     rows, +878 with the existing rows that got a traces column; B8a the rest,
+#     +1448) carry no implementation or test mark yet.
+# B11/B12 add the marks; B13 drives the lines to 0.
+# LOWERED for stage B11a (2026-11-27, JDG-3966): src Spec lines now name the traces rows the
+#   functions implement (2,513 links judged by 8 bodies). leaf-unbuilt 44 -> 37, below-unbuilt
+#   2334 -> 1988; most of the rest have a src mark and wait for a test mark (B11b).
+# LOWERED on 2026-11-28 (B13, JDG-520) to the values measured on develop 138d6e9c3 plus B13:
+#   no-parent 3 -> 0: a retired row (second cell opens with the retired mark) is no chain item.
+#   leaf-unbuilt 30 -> 3 and below-unbuilt 1846 -> 726: 11 bodies judged every gap row
+#   read-only; the links they named went in as `// Spec:` lines (tests 869 new lines + 14 ids
+#   appended, src 9 + 143, build code 34), check 97 now also reads the build-time code whose
+#   output ships, the verification method list and the limitations exemption. The rows left
+#   are listed with the reason in studies/82-anms-ndd-apply-plan/b13-trace-gaps/.
+no-parent 0
+no-child 0
+# LOWERED on the merge of B11a with develop e7614edf0 (B11b tests marks, B12 use cases): leaf-unbuilt 37 -> 30, below-unbuilt 1988 -> 1847, measured on the merged tree.
+leaf-unbuilt 3
+# LOWERED below-unbuilt 2334 -> 2327 on 2026-11-27 (B11b): tests now name traces rows in // Spec: lines; measured on e053fb30a plus this commit.
+# LOWERED below-unbuilt 1847 -> 1846 on the merge of develop 16cbd6c6a (CR-860, CR-862, B10).
+# LOWERED on 2026-11-29 (CR-851 apply 4, JDG-520): below-unbuilt 726 -> 723 after the CR-851 spec pass retired and rewrote rows and spec-only tests named IMPS-1375/1376/1380/1382/907/915/941, TC-12.
+# RAISED for the pre-beta spec seat B (spec-b, 2026-11-29) with the owner's OK (JDG-4139, answer 2a:
+#   raise it for now, same form as JDG-3881), measured on the spec-b branch before the merge with spec-a:
+#   below-unbuilt 726 -> 815 (+89):
+#     +68 table T-062 (CP-n) and table T-056 (ET-n) got a traces column (DFC-3732, RVF-14), so their rows
+#         became chain items; only CP-8 and CP-20 had both a src mark and a test mark.
+#     +14 the RATIONALE MUST rules moved into implementation rows IMPS-1995..IMPS-2001 and
+#         IMPS-2002..IMPS-2008 (DFC-3731, RVF-23).
+#     +7  new rows TG-1..TG-5 (table T-741, the thresholds of NFR-001/002/003/007, RVF-24) and
+#         MC-11, MC-12 (table T-025).
+#   Lowered by: code seat A (src `// Spec:` marks for CP/ET/IMPS/TG/MC) and the test seat (test marks).
+#   Re-measured on the merged tree (spec-b b4e05ca09 + develop 83ba86a61 with CR-851 + spec-a 7f7edafa9,
+#   ids renumbered to max+1), same OK (JDG-4139): below-unbuilt 723 (develop) -> 834 (+111):
+#     +89 CP-n rows of table T-062 (50) and ET-n rows of table T-056 (39; CR-851 has 40 entities) with no mark,
+#     +14 IMPS-1995..IMPS-2001 and IMPS-2002..IMPS-2008, +7 TG-1..TG-5 (table T-741) and MC-11, MC-12,
+#     +1  the rest of the merge.
+# LOWERED below-unbuilt 834 -> 832 on 2026-11-30 (code seat A2, bundle 2): tests now name spec rows in
+#   the `// Spec:` lines that replaced restating `// Why: <ID> --` lines (DFC-3741); measured on claude/prebeta-code-a2-7ddcb8.
+# LOWERED below-unbuilt 832 -> 666 on 2026-12-03 (prebeta test seat, bundle 1, DFC-3703): spec-only tests
+#   now verify and name 166 rows of tables in spec-ch4-09/05/02/14/07/15/05-01 (packages P1-P3); measured on
+#   develop 9257aa976 plus this commit.
+# LOWERED below-unbuilt 666 -> 409 on 2026-12-03 (prebeta test seat, bundle 2, DFC-3703): spec-only tests
+#   now verify and name 257 rows of tables in spec-ch4-01/03/04/06/08/10/11/12/13/16/17 and ch6-7
+#   (packages P4-P9); measured on develop 1692e9e82 plus this commit.
+# LOWERED below-unbuilt 409 -> 389 on 2026-12-03 (prebeta test seat, bundle 3, DFC-3703): a second
+#   spec-only body settled 20 of the 22 rows the packages had not reached; measured on develop
+#   485659407 plus this commit.
+# LOWERED below-unbuilt 389 -> 387 on 2026-12-07 (CR-849, PR #44 and PR #47; JDG-520).
+# RAISED below-unbuilt 387 -> 406 on 2026-12-13 with the owner's OK (BGQA66 question 2; JDG-4674):
+#   the CR-892 spec (PR 98) lands before its code; the 19 new rows MC-13, MC-14, TG-6, TG-7 and
+#   IMPS-2051..IMPS-2065 have no implementation yet. Lower with each code wave; back to 387 at the end.
+# RAISED below-unbuilt 406 -> 416 on 2026-12-13 with the owner's OK (JDG-4678): the CR-887/CR-888
+#   spec (PR 90) lands before its code; the 10 new rows IMPS-2034..IMPS-2043 have no implementation yet.
+#   Lower with each code wave.
+# RAISED below-unbuilt 416 -> 422 on 2026-12-13 with the owner's OK (JDG-4679): the CR-893 spec (PR 102) lands
+#   before its code; the 6 new rows IMPS-2066..IMPS-2071 have no implementation yet. The owner wants them built before beta (DFC-4049).
+# LOWERED below-unbuilt 422 -> 416 on 2026-12-14 (CR-893 code, PR 105; JDG-520): IMPS-2066..IMPS-2071 got code and tests.
+# LOWERED below-unbuilt 416 -> 408 on 2026-12-13 (CR-892 wave 1, PR 100; JDG-520): IMPS-2055 and IMPS-2059..IMPS-2065 got code and tests.
+# RAISED below-unbuilt 408 -> 411 on 2026-12-14 with the owner's OK (JDG-4682, up to 421 allowed): PR 109 (CR-896 spec) adds IMPS-2073..IMPS-2077 without code
+#   and PR 108 (CR-892 wave 2) built IMPS-2058 and part of IMPS-2051; lower with CR-892 wave 3 before beta (DFC-4050).
+# LOWERED below-unbuilt 411 -> 406 on 2026-12-14 (CR-892 wave 3, PR 113; JDG-520, keeps JDG-4682): IMPS-2073..IMPS-2077 got code and tests.
+# LOWERED below-unbuilt 406 -> 396 on 2026-12-15 (CR-887, CR-888, CR-894 code, PR 104; JDG-520): IMPS-2034..IMPS-2043 got code and tests.
+# LOWERED below-unbuilt 396 -> 394 on 2026-12-15 (CR-897 wave 4, PR 119 and PR 120; JDG-520): two more IMPS rows got code and tests.
+# LOWERED below-unbuilt 394 -> 393 on 2026-12-15 (CR-899, PR 123 and PR 121; JDG-520): the CR-899 rows got code and tests.
+# LOWERED below-unbuilt 393 -> 392 on 2026-12-17 (CR-903 spec PR 130 and code PR 131; JDG-520): the CR-903 rows got code and tests.
+# LOWERED below-unbuilt 392 -> 391 on 2026-12-17 (CR-904 spec PR 132 and code PR 133; JDG-520): the CR-904 rows got code and tests.
+below-unbuilt 391

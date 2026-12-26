@@ -13,7 +13,11 @@ const rowOf = (table: string, id: string) => {
   return found
 }
 
-const THEME: ScreenTheme = { preference: 'light', hue: Number(bare(rowOf('T-216', 'S-73').by['既定'] ?? '')) }
+const THEME_HUE_NAME = bare(rowOf('T-202', 'S-73').by['既定'] ?? '').replace(/'/g, '')
+const THEME_HUE = Number(
+  bare(specTable('T-305').rows.find((one) => bare(one.by['名'] ?? '').replace(/'/g, '') === THEME_HUE_NAME)?.by['色相'] ?? ''),
+)
+const THEME: ScreenTheme = { preference: 'light', hue: THEME_HUE }
 const HEADER_PX = 37
 const QUESTION_TEXT = 'Delete these task groups?'
 const NAMES = ['Alpha', 'Beta', 'Gamma']
@@ -26,15 +30,15 @@ const ASKED = {
   mannerText: '',
   text: QUESTION_TEXT,
   answers: [
-    { answer: 'yes', text: 'Yes' },
-    { answer: 'no', text: 'No' },
+    { answer: 'yes', text: 'Yes', isKeyAnswered: true },
+    { answer: 'no', text: 'No', isKeyAnswered: true },
   ],
   shownOnAnotherTaskGroupMark: '',
 } as unknown as Confirmation
 
 const VIEW = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -74,6 +78,7 @@ function listOf(face: FakeElement): FakeElement {
   return list
 }
 
+// Spec: CQ-1, CQ-3, NT-7
 describe('DFC-756 / CQ-1, CQ-3, NT-7 -- the face keeps its header and lets the names scroll', () => {
   it('CQ-1: the confirmation face itself does not scroll, so the header with the answers stays in view', () => {
     const face = drawnFace()

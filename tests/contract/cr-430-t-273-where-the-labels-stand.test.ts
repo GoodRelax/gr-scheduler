@@ -23,14 +23,14 @@ import {
   type Scene,
 } from '../unit/cr-430-cross-section-scene'
 
-// see S-584
+// Spec: S-584
 const EDGE_GAP = stored('S-584') * RATIO
 
 const SHAPE = '形'
 const MARKER = 'マーカー'
 const FITS = '入る'
 const MARKER_AT = 'マーカーの位置'
-const NAME_FROM = '名前の書き出し'
+const NAME_FROM = '名前の書き始め'
 
 const says = (row: string): string =>
   `T-273 ${row} [${cellOf('T-273', row, SHAPE)} / ${MARKER}: ${cellOf('T-273', row, MARKER)} / ` +
@@ -47,15 +47,15 @@ const LP_THE_ASSIGNEE_LABEL =
   '担当と進捗は 1 枚の札にまとめ、右寄せで、描いている予定と実績のうち早いほうの開始から `S-302` だけ左に置くこと（MUST）。'
 const LP_THE_SEPARATOR = '担当と進捗の区切りは「 : 」（半角コロンの前後に空白 1 つ）とすること（MUST）。'
 const LP_THE_RESUME_ICON_IS_OUT_OF_THE_ROW =
-  '再開アイコンは本表の並びには入らない（MUST） —— 未定のアイコンも入らない。'
+  '再開マークは本表の並びには入らない（MUST） —— 未定のアイコンも入らない。'
 const LP_WHEN_IT_DOES_NOT_FIT_AND_THE_ICON_IS_REACHED =
-  '矩形で「入らない」とき、札（マーカーと名前）は `LP-2` の位置に置き、その並びが再開アイコンに届くときだけ、アイコンの掴む箱（表 T-266 の `GA-20`）の右端から `S-584` だけ右に並べること（MUST）。'
+  '矩形で「入らない」とき、札（マーカーと名前）は `LP-2` の位置に置き、その並びが再開マークに届くときだけ、アイコンの掴む箱（表 T-266 の `GA-20`）の右端から `S-584` だけ右に並べること（MUST）。'
 const LP_THE_MARKER_POSITION_IS_ITS_LEFT = '「マーカーの位置」はマーカーの左端である。'
 
 const SHORT = 'ab'
 const LONG = 'a name that is far too long to stand inside a narrow bar'
 
-// see S-63
+// Spec: S-63
 const rectangle = (
   over: Readonly<Record<string, unknown>>,
   settings: Readonly<Record<string, unknown>> = {},
@@ -63,20 +63,20 @@ const rectangle = (
 ): Scene =>
   sceneOf({
     tasks: [taskOf({ name, start: day(2), finish: day(28), ...over })],
-    shapeKind: 'rectangle',
-    settings: { isProgressMarkerVisible: true, ...settings },
+    taskShape: 'rectangle',
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 const lineShape = (
-  shapeKind: string,
+  taskShape: 'arrow' | 'dumbbell',
   over: Readonly<Record<string, unknown>>,
   settings: Readonly<Record<string, unknown>> = {},
   name: string = SHORT,
 ): Scene =>
   sceneOf({
     tasks: [taskOf({ name, start: day(2), finish: day(28), ...over })],
-    shapeKind,
-    settings: { isProgressMarkerVisible: true, ...settings },
+    taskShape,
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 const milestone = (
@@ -85,8 +85,7 @@ const milestone = (
 ): Scene =>
   sceneOf({
     tasks: [taskOf({ name: SHORT, start: day(6), finish: day(6), milestone: true, ...over })],
-    shapeKind: 'milestone',
-    settings: { isProgressMarkerVisible: true, ...settings },
+    settings: { 'scheduleCanvasElements.isProgressStatusMarkVisible': true, ...settings },
   })
 
 const mustBe = <T>(value: T | null | undefined, what: string): T => {
@@ -107,9 +106,10 @@ const nameStartOf = (one: Scene): number => mustBe(one.taskOf(1).label, 'a name 
 
 const WIDE_ACTUAL = { actualStart: day(2), actualFinish: day(26), percentComplete: 60 }
 const NARROW_ACTUAL = { actualStart: day(4), actualFinish: day(5), percentComplete: 20 }
-const NO_MARKER = { isProgressMarkerVisible: false }
+const NO_MARKER = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
 
 describe(`T-273 LP-1 -- ${says('LP-1')}`, () => {
+  // Spec: IMPS-1683
   it('stands the marker left S-584 right of the start of the basis and the name S-32 right of it', () => {
     const scene = rectangle(WIDE_ACTUAL)
     const basis = basisOf(scene)
@@ -177,7 +177,7 @@ describe(`T-273 LP-4 -- ${says('LP-4')}`, () => {
   })
 })
 
-const LINE_SHAPES = ['arrow', 'endpointSpan'] as const
+const LINE_SHAPES = ['arrow', 'dumbbell'] as const
 
 describe(`T-273 LP-5 -- ${says('LP-5')}`, () => {
   for (const shapeKind of LINE_SHAPES) {
@@ -211,18 +211,29 @@ describe(`T-273 LP-6 -- ${says('LP-6')}`, () => {
 })
 
 describe(`T-273 LP-7 -- ${says('LP-7')}`, () => {
-  it('stands the marker left S-584 right of the right edge of the basis diamond and the name S-301 right of it', () => {
+  // Spec: LP-7, IMPS-1716
+  it('stands the marker S-584 right of the drawn plan or basis diamond, whichever reaches further right, and the name S-301 right of it', () => {
     const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 })
     const basis = basisOf(scene)
+    const plan = bandOf(mustBe(scene.taskOf(1).plan ?? scene.taskOf(1).milestoneFigure, 'a plan diamond'))
     const marker = markerOf(scene)
+    expect(plan.right, 'premise: the actual diamond is smaller than the plan diamond').toBeGreaterThan(basis.right + EPS)
     expect(marker.center.x - marker.radius, `${says('LP-7')} ${LP_THE_MARKER_POSITION_IS_ITS_LEFT}`).toBeCloseTo(
-      basis.right + EDGE_GAP,
+      Math.max(plan.right, basis.right) + EDGE_GAP,
       6,
     )
     expect(nameStartOf(scene), says('LP-7')).toBeCloseTo(
       marker.center.x + marker.radius + MILESTONE_NAME_GAP,
       6,
     )
+  })
+
+  // Spec: LP-7, S-227
+  it('with the plan hidden, weighs only the basis diamond', () => {
+    const scene = milestone({ actualStart: day(6), actualFinish: day(6), percentComplete: 100 }, { 'scheduleCanvasElements.isPlanBarVisible': false })
+    expect(scene.taskOf(1).plan, 'premise: the plan is not drawn').toBeNull()
+    const marker = markerOf(scene)
+    expect(marker.center.x - marker.radius, says('LP-7')).toBeCloseTo(basisOf(scene).right + EDGE_GAP, 6)
   })
 })
 
@@ -236,6 +247,7 @@ describe(`T-273 LP-8 -- ${says('LP-8')}`, () => {
 })
 
 describe('T-273 the closing rules of the table', () => {
+  // Spec: IMPS-1720, IMPS-1721
   it(LP_NEVER_THE_NAME_LEFT_OF_THE_MARKER, () => {
     const frames = Array.from({ length: 24 }, (_, index) => 25 - index).map((lastDay) =>
       rectangle({ actualStart: day(2), actualFinish: day(lastDay), percentComplete: 50 }, {}, LONG),
@@ -248,34 +260,39 @@ describe('T-273 the closing rules of the table', () => {
     }
   })
 
+  // Spec: IMPS-1714, IMPS-1715, IMPS-2106
   it(LP_THE_ASSIGNEE_LABEL, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(6), finish: day(28), ...WIDE_ACTUAL })],
-      shapeKind: 'rectangle',
+      taskShape: 'rectangle',
       assignedTaskUids: [1],
-      settings: { isAssigneeVisible: true, isPercentCompleteVisible: true },
+      settings: { 'scheduleCanvasElements.isAssigneeLabelVisible': true, 'scheduleCanvasElements.isPercentCompleteLabelVisible': true },
     })
     const drawn = scene.taskOf(1)
     const label = bandOfRect(mustBe(drawn.assigneeLabel, 'an assignee and percent label'))
     const plan = bandOf(mustBe(drawn.plan, 'a plan'))
     const actual = bandOf(mustBe(drawn.actual, 'an actual'))
     const earliest = Math.min(plan.left, actual.left)
-    expect(label.right, LP_THE_ASSIGNEE_LABEL).toBeCloseTo(earliest - ASSIGNEE_GAP, 6)
+    // Why: S-302 is measured from the halo's outer edge, half the halo past the glyphs (IMPS-2106, CR-915).
+    const haloReach = (scene.placedOf(1) as unknown as { readonly labelFontSize: number }).labelFontSize * stored('S-34') / 2
+    expect(label.right, LP_THE_ASSIGNEE_LABEL).toBeCloseTo(earliest - ASSIGNEE_GAP - haloReach, 6)
   })
 
+  // Spec: IMPS-1713, IMPS-1719, IMPS-925, FR-340
   it(LP_THE_SEPARATOR, () => {
     const scene = sceneOf({
       tasks: [taskOf({ name: SHORT, start: day(2), finish: day(28), ...WIDE_ACTUAL })],
-      shapeKind: 'rectangle',
+      taskShape: 'rectangle',
       assignedTaskUids: [1],
-      settings: { isAssigneeVisible: true, isPercentCompleteVisible: true },
+      settings: { 'scheduleCanvasElements.isAssigneeLabelVisible': true, 'scheduleCanvasElements.isPercentCompleteLabelVisible': true },
     })
     expect(scene.placedOf(1).outsideLabel, LP_THE_SEPARATOR).toContain(' : ')
   })
 
+  // Spec: IMPS-1730, IMPS-1734, IMPS-1735, OR-2
   it(`${LP_THE_RESUME_ICON_IS_OUT_OF_THE_ROW} ${LP_WHEN_IT_DOES_NOT_FIT_AND_THE_ICON_IS_REACHED}`, () => {
     const undecided = rectangle(
-      { actualStart: day(2), stop: day(4), resume: null, resumeValid: false, percentComplete: 20 },
+      { actualStart: day(2), stop: day(4), resumeValid: false, percentComplete: 20 },
       {},
       LONG,
     )

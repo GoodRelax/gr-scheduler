@@ -1,32 +1,32 @@
 // CR-389 / FR-071: the shipped build asks the browser for full screen, and the pressed look of IC-11 follows the browser.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
 
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const FULL_SCREEN_ENTRY = 'IC-11'
 const ENTRY = `[data-icon="${FULL_SCREEN_ENTRY}"]`
-const SETTLE_MS = 600
 
-// see FR-038, RS-59
+// Spec: FR-038, RS-59
 const RS_59_WORDS: readonly string[] = ((): readonly string[] => {
   const raw = JSON.parse(
-    readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
-  ) as { readonly reasons: readonly { readonly rowId: string; readonly text: { readonly ja: string; readonly en: string } }[] }
-  const found = raw.reasons.find((one) => one.rowId === 'RS-59')
+    readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+  ) as { readonly reasons: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[] }
+  const found = raw.reasons.find((one) => one.specTableRowId === 'RS-59')
   if (found === undefined) throw new Error('the dictionary manuscript holds no reason RS-59')
   return [found.text.ja, found.text.en]
 })()
 
-// see FR-071
-// WHY: headless Chromium can refuse requestFullscreen (no window to fill, no activation from a driven key),
-// WHY: so these cases stand in for the browser: they count each ask and fire fullscreenchange when they accept.
+// Spec: FR-071
+// Why: headless Chromium can refuse requestFullscreen (no window to fill, no activation from a driven key),
+// Why: so these cases stand in for the browser: they count each ask and fire fullscreenchange when they accept.
 const STAND_IN_BROWSER = `
   window.__grsFullScreen = { requests: 0, exits: 0, refuse: false, element: null }
   window.__grsKeys = []
@@ -94,8 +94,8 @@ async function openTheApp(standIn: boolean): Promise<{ page: Page; close(): Prom
   }
 }
 
-// see FR-071, IC-11
-/** @purity semi-pure-b */
+// Spec: FR-071, IC-11
+/** @purity semi-pure-mutable */
 async function look(page: Page): Promise<Seen> {
   return page.evaluate((selector: string) => {
     const state = (window as unknown as { __grsFullScreen?: { requests: number; exits: number } }).__grsFullScreen
@@ -118,12 +118,39 @@ async function look(page: Page): Promise<Seen> {
 /** @purity non-pure */
 async function pressEntry(page: Page): Promise<Seen> {
   await page.click(ENTRY, { timeout: 8_000 })
-  await page.waitForTimeout(SETTLE_MS)
+  return settledLook(page)
+}
+
+// Why: the look is read once two readings a frame apart agree, so a fullscreenchange still on its way is not missed.
+/** @purity non-pure */
+async function settledLook(page: Page): Promise<Seen> {
+  let last = ''
+  await expect
+    .poll(async () => {
+      await nextPaint(page)
+      const now = JSON.stringify(await look(page))
+      const same = now === last
+      last = now
+      return same
+    })
+    .toBe(true)
   return look(page)
 }
 
 const toldRs59 = (seen: Seen): boolean => RS_59_WORDS.some((words) => seen.notices.includes(words))
 
+// Why: a real browser answers an ask after its own switch, which can leave several frames unchanged first;
+// Why: the answer is waited for before the look is settled (DFC-3863).
+const BROWSER_ANSWER_MS = 10_000
+
+/** @purity non-pure */
+async function pressEntryUntil(page: Page, isAnswered: (seen: Seen) => boolean): Promise<Seen> {
+  await page.click(ENTRY, { timeout: 8_000 })
+  await expect.poll(async () => isAnswered(await look(page)), { timeout: BROWSER_ANSWER_MS }).toBe(true)
+  return settledLook(page)
+}
+
+// Spec: IMPS-812
 test('FR-071 (MUST): IC-11 asks the browser to enter, the look follows fullscreenchange, and a second press leaves', async () => {
   test.setTimeout(180_000)
   const opened = await openTheApp(true)
@@ -148,8 +175,7 @@ test('FR-071: full screen left by the browser itself brings the look of IC-11 ba
       ;(window as unknown as { __grsFullScreen: { element: Element | null } }).__grsFullScreen.element = null
       document.dispatchEvent(new Event('fullscreenchange'))
     })
-    await opened.page.waitForTimeout(SETTLE_MS)
-    expect(await look(opened.page)).toMatchObject({ requests: 1, exits: 0, isHeld: false, isPressed: false })
+    expect(await settledLook(opened.page)).toMatchObject({ requests: 1, exits: 0, isHeld: false, isPressed: false })
   } finally {
     await opened.close()
   }
@@ -160,8 +186,7 @@ test('FR-071 (MUST): the F11 keydown has its default prevented and asks the brow
   const opened = await openTheApp(true)
   try {
     await opened.page.keyboard.press('F11')
-    await opened.page.waitForTimeout(SETTLE_MS)
-    const seen = await look(opened.page)
+    const seen = await settledLook(opened.page)
     expect(seen.f11Prevented, 'SK-15: every F11 keydown had its default prevented').toEqual([true])
     expect(seen).toMatchObject({ requests: 1, exits: 0, isDocumentElement: true, isPressed: true })
   } finally {
@@ -188,12 +213,12 @@ test('FR-071 in the real browser: IC-11 enters full screen or tells RS-59, and t
   test.setTimeout(180_000)
   const opened = await openTheApp(false)
   try {
-    const seen = await pressEntry(opened.page)
+    const seen = await pressEntryUntil(opened.page, (now) => now.isDocumentElement || toldRs59(now)).catch(() => look(opened.page))
     expect(seen.isDocumentElement || toldRs59(seen), `entered or told RS-59: ${JSON.stringify(seen)}`).toBe(true)
     expect(seen.isPressed, 'the pressed look of IC-11 is document.fullscreenElement').toBe(seen.isHeld)
-    // WHY: the second half needs the browser to have accepted; a refusal was already held to RS-59 above.
+    // Why: the second half needs the browser to have accepted; a refusal was already held to RS-59 above.
     if (seen.isDocumentElement) {
-      expect(await pressEntry(opened.page)).toMatchObject({ isHeld: false, isPressed: false })
+      expect(await pressEntryUntil(opened.page, (now) => !now.isHeld).catch(() => look(opened.page))).toMatchObject({ isHeld: false, isPressed: false })
     }
   } finally {
     await opened.close()

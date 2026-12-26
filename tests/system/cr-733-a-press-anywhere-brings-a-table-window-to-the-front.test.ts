@@ -1,14 +1,14 @@
 // CR-733 on the shipped build: a press anywhere in a table window brings it to the front (WB-11).
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { bare, specTable, unbroken } from '../contract/spec-table'
-import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
+import { CLEARING_UP_MS, launchReferenceBrowser, nextPaint } from './live-app'
 import { ERP_SAMPLE, keyOf, openDocument, openStage, pressEntrance, settle, type Stage } from './cr-570-tree-state-stage'
 import { rowOf } from './sws-case'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 const cellOf = (table: string, id: string, heading: string): string => unbroken(rowOf(specTable(table), id).by[heading] ?? '')
 
 const WB_11_PRESS = 'ウィンドウのどこか（タイトルバー —— 帯（表 T-023d の `GR-24`）とタイトルバーの入口 —— ・縁（同表の `GR-25`）・本文）を押したら、押した時点で、そのウィンドウを'
@@ -17,8 +17,8 @@ const WB_11_LAST_PRESSED = '⭐ 同じ段の前後は、後に開いたか、後
 const WB_11_NEXT = 'いちばん前のウィンドウを閉じたら、残りのうち、その次に後に開いたか押したものがいちばん前になる。'
 const WB_11_ANY_STATE = '`WB-1`・`WB-2`・`WB-3` のどれでも前に出す。'
 const WB_8_RAISES = '握った時点で、そのウィンドウを `WB-11` のとおり前に出す —— 中断しても前のまま。'
-const SV_2_AGAIN = 'パネルが出ていれば、パネルを前に出し（`FR-036` の 表 T-335 の `WB-11`）、焦点をここへ戻し、打ってある語をすべて選ぶこと（MUST）'
-const IN_4_ONE_ESC = '1 度の `Esc` で閉じるウィンドウは 1 つとし、焦点がその中にあるウィンドウを先に、ほかは `FR-152` の 表 T-337 の手前のものから閉じること（MUST）'
+const SV_2_AGAIN = '検索ウィンドウが出ている間、 `SK-24` か `IC-117` を押したとき、`GRS` は、検索ウィンドウを前に出すこと（`FR-036` の 表 T-335 の `WB-11`）。検索ウィンドウが出ている間、 `SK-24` か `IC-117` を押したとき、`GRS` は、焦点を入力欄へ戻すこと。検索ウィンドウが出ている間、 `SK-24` か `IC-117` を押したとき、`GRS` は、入力欄に打ってある語をすべて選ぶこと。'
+const IN_4_ONE_ESC = '`GRS` は、1 度の `Esc` で閉じるウィンドウを 1 つとすること。`GRS` は、焦点がその中にあるウィンドウを先に、ほかは `FR-152` の 表 T-337 の手前のものから閉じること。'
 const IN_4_FRONT_IS_WB_11 = '表のウィンドウの前後は 表 T-335 の `WB-11` が持つ。'
 
 const T_103 = specTable('T-103')
@@ -52,10 +52,12 @@ const ALL_WINDOWS = `${SEARCH},${REPORT},${LIST}`
 
 let browser: Browser | null = null
 
+// Spec: T-103, T-109, T-335, T-330
 test.beforeAll(async () => {
   browser = await launchReferenceBrowser()
 })
 
+// Spec: T-103, T-109, T-335, T-330
 test.afterAll(async () => {
   test.setTimeout(CLEARING_UP_MS)
   await browser?.close()
@@ -81,7 +83,7 @@ async function openWindow(page: Page, which: Which): Promise<void> {
   await settle(page)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function boxOf(page: Page, selector: string): Promise<Box> {
   const box = await page.evaluate((wanted: string) => {
     const found = document.querySelector(wanted)?.getBoundingClientRect()
@@ -91,8 +93,8 @@ async function boxOf(page: Page, selector: string): Promise<Box> {
   return box as Box
 }
 
-// WHY: WB-11 and UZ-6 speak of what is in front at a point; the element the browser finds there is what the author sees.
-/** @purity semi-pure-b */
+// Why: WB-11 and UZ-6 speak of what is in front at a point; the element the browser finds there is what the author sees.
+/** @purity semi-pure-mutable */
 async function windowAt(page: Page, x: number, y: number): Promise<Which | null> {
   const role = await page.evaluate(
     ({ px, py, windows }: { px: number; py: number; windows: string }) =>
@@ -103,7 +105,7 @@ async function windowAt(page: Page, x: number, y: number): Promise<Which | null>
   return found ?? null
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function titleBarY(page: Page, which: Which): Promise<number> {
   const close = await boxOf(page, `${ROLE_OF[which]} [data-icon="${IC_52_CLOSE}"]`)
   return close.y + close.height / 2
@@ -134,7 +136,7 @@ interface Overlap {
   readonly frontBox: Box
 }
 
-// WHY: both windows open in the same SV-9 box; the later one is dragged right by half its width so the earlier one's left half shows.
+// Why: both windows open in the same SV-9 box; the later one is dragged right by half its width so the earlier one's left half shows.
 /** @purity non-pure */
 async function overlapped(page: Page, back: Which, front: Which): Promise<Overlap> {
   await openWindow(page, back)
@@ -148,7 +150,7 @@ async function overlapped(page: Page, back: Which, front: Which): Promise<Overla
   return { back, front, backBox, frontBox }
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function overlapPoint(one: Overlap): { x: number; y: number } {
   return { x: (one.frontBox.x + one.backBox.right) / 2, y: one.backBox.y + one.backBox.height * 0.6 }
 }
@@ -159,7 +161,7 @@ async function expectFrontAtOverlap(page: Page, one: Overlap, wanted: Which, why
   expect(await windowAt(page, at.x, at.y), why).toBe(wanted)
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 function backVisibleX(one: Overlap): number {
   return (one.backBox.x + one.frontBox.x) / 2
 }
@@ -176,6 +178,7 @@ const PAIRS: readonly (readonly [Which, Which])[] = [
   ['list', 'report'],
 ]
 
+// Spec: WB-11, WB-8, SV-2, IN-4, T-335, T-330
 test.describe('CR-733 -- the clauses these cases are driven by', () => {
   test('WB-11, WB-8, SV-2, IN-4 and the rows that point at WB-11 still read this way', () => {
     const wb11 = cellOf('T-335', 'WB-11', '定め')
@@ -233,7 +236,7 @@ for (const [back, front] of PAIRS) {
         await expectFrontAtOverlap(one.page, { ...o, backBox: moved }, back, 'the dragged window is in front (WB-8, WB-11)')
         await bringFrontAgain(one.page, { ...o, backBox: moved })
 
-        // STEP: grab again, move, press Esc, release
+        // Step: grab again, move, press Esc, release
         const again = await boxOf(one.page, ROLE_OF[back])
         const restPoint = { x: again.x + 12, y: await titleBarY(one.page, back) }
         await one.page.mouse.move(restPoint.x, restPoint.y)
@@ -258,7 +261,7 @@ for (const [back, front] of PAIRS) {
         const a = await boxOf(one.page, ROLE_OF[back])
         const b = await boxOf(one.page, ROLE_OF[front])
         const titleY = await titleBarY(one.page, front)
-        // WHY: 4px inside the back window's right end puts the title-bar left end under its outside edge band.
+        // Why: 4px inside the back window's right end puts the title-bar left end under its outside edge band.
         await dragFrom(one.page, b.x + 14, titleY, Math.round(a.right - 4 - b.x), 0)
         const placed = await boxOf(one.page, ROLE_OF[front])
         const backNow = await boxOf(one.page, ROLE_OF[back])
@@ -280,6 +283,7 @@ for (const [back, front] of PAIRS) {
   })
 }
 
+// Spec: WB-11
 test.describe('WB-11 -- the pressed control still acts', () => {
   test('a press on the comment-box table entrance of a back search panel switches the table and brings the panel to the front', async () => {
     const one = await stage()
@@ -306,7 +310,7 @@ test.describe('WB-11 -- the pressed control still acts', () => {
       await openWindow(one.page, 'report')
       const first = await boxOf(one.page, REPORT)
       const y = await titleBarY(one.page, 'report')
-      // WHY: moving the report right by its width leaves the search panel's entrances uncovered.
+      // Why: moving the report right by its width leaves the search panel's entrances uncovered.
       await dragFrom(one.page, first.x + 14, y, Math.round(first.width), 0)
       const entrance = await boxOf(one.page, `${SEARCH} [data-icon="${IC_129_MINIMIZE}"]`)
       const heightBefore = (await boxOf(one.page, SEARCH)).height
@@ -318,6 +322,7 @@ test.describe('WB-11 -- the pressed control still acts', () => {
   })
 })
 
+// Spec: WB-11, WB-2
 test.describe('WB-11 / WB-2 -- a minimized window comes to the front when pressed', () => {
   test('a press on the title bar of a minimized search panel puts it in front of the report and leaves it minimized', async () => {
     const one = await stage()
@@ -330,7 +335,7 @@ test.describe('WB-11 / WB-2 -- a minimized window comes to the front when presse
       await openWindow(one.page, 'report')
       const report = await boxOf(one.page, REPORT)
       const y = await titleBarY(one.page, 'report')
-      // STEP: drag the report over the right half of the minimized bar
+      // Step: drag the report over the right half of the minimized bar
       await dragFrom(one.page, report.x + 14, y, Math.round(bar.x + bar.width / 2 - report.x), 0)
       const reportNow = await boxOf(one.page, REPORT)
       const barNow = await boxOf(one.page, SEARCH)
@@ -347,6 +352,7 @@ test.describe('WB-11 / WB-2 -- a minimized window comes to the front when presse
   })
 })
 
+// Spec: WB-11
 test.describe('WB-11 -- opening puts a window in front', () => {
   test('the window opened last is in front, and a window closed and opened again is in front of the one that stayed', async () => {
     const one = await stage()
@@ -357,10 +363,10 @@ test.describe('WB-11 -- opening puts a window in front', () => {
       const at = { x: a.x + a.width / 2, y: a.y + a.height * 0.6 }
       expect(await windowAt(one.page, at.x, at.y), 'the panel opened after the report is in front').toBe('search')
       await pressAt(one.page, a.right - 20, await titleBarY(one.page, 'search'))
-      await one.page.waitForTimeout(100)
+      await nextPaint(one.page)
       await openWindow(one.page, 'list')
       expect(await windowAt(one.page, at.x, at.y), 'the roster opened last is in front of both').toBe('list')
-      // STEP: close the roster, then the panel, then open the panel again
+      // Step: close the roster, then the panel, then open the panel again
       const closeList = await boxOf(one.page, `${LIST} [data-icon="${IC_52_CLOSE}"]`)
       await pressAt(one.page, closeList.x + closeList.width / 2, closeList.y + closeList.height / 2)
       await expect(one.page.locator(LIST)).toHaveCount(0)
@@ -398,6 +404,7 @@ test.describe('WB-11 -- opening puts a window in front', () => {
   })
 })
 
+// Spec: SV-2, IC-117, SK-24
 test.describe('SV-2 / IC-117 / SK-24 -- a shown search panel comes to the front with the focus', () => {
   /** @purity non-pure */
   async function arranged(): Promise<{ readonly one: Stage; readonly o: Overlap }> {
@@ -413,7 +420,7 @@ test.describe('SV-2 / IC-117 / SK-24 -- a shown search panel comes to the front 
     return { one, o: { back: 'search', front: 'report', backBox, frontBox } }
   }
 
-  /** @purity semi-pure-b */
+  /** @purity semi-pure-mutable */
   async function field(page: Page): Promise<{ readonly inPanel: boolean; readonly value: string; readonly selected: string }> {
     return page.evaluate((panel: string) => {
       const active = document.activeElement as HTMLInputElement | null
@@ -461,6 +468,7 @@ test.describe('SV-2 / IC-117 / SK-24 -- a shown search panel comes to the front 
   })
 })
 
+// Spec: IN-4, WB-11, IC-52
 test.describe('IN-4 -- Esc closes the window that is in front, by the order WB-11 keeps', () => {
   test('the window pressed last closes first, then the other', async () => {
     const one = await stage()

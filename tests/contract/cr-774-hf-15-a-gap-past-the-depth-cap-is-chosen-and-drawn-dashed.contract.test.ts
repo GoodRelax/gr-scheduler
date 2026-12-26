@@ -50,9 +50,10 @@ const RETIRED_CLAUSES: readonly string[] = [
   clause.RETIRED_UC_002_2A,
 ]
 
-// WHY: the levels a held group spans, itself included; P1 is a leaf, S and H span S_125 levels.
+// Why: the levels a held group spans, itself included; P1 is a leaf, S and H span S_125 levels.
 const HEIGHT_OF: Readonly<Record<string, number>> = { P1: 1, S: 5, H: 5 }
 
+// Spec: T-234, QN-16
 describe('CR-774 -- the manuscript these cases are driven by', () => {
   it.each(NEW_CLAUSES.map((one) => [one.slice(0, 40), one] as const))('says it, word for word: %s', (_name, text) => {
     expect(REQUIREMENTS).toContain(text)
@@ -70,20 +71,21 @@ describe('CR-774 -- the manuscript these cases are driven by', () => {
   })
 
   it('the dictionary holds the question in both languages with the limit as {maxGroupDepth}', () => {
-    const entry = (WORDS['questions'] as { rowId: string; text: { ja: string; en: string } }[]).find((one) => one.rowId === 'QN-16')
+    const entry = (WORDS['questions'] as { specTableRowId: string; text: { ja: string; en: string } }[]).find((one) => one.specTableRowId === 'QN-16')
     expect(entry?.text.ja).toContain('{maxGroupDepth}')
     expect(entry?.text.en).toContain('{maxGroupDepth}')
   })
 
   it('premise: the tree is built for a limit of 5 levels, and S, H span exactly that many', () => {
     expect(S_125).toBe(5)
-    expect(documentOf().schedule.taskGroups).toHaveLength(ROWS.length)
+    expect(documentOf().scheduleData.taskGroups).toHaveLength(ROWS.length)
     expect(depthIn(groupsOf(), 'S4')).toBe(S_125)
     expect(depthIn(groupsOf(), 'H4a')).toBe(S_125)
     expect(depthIn(groupsOf(), 'T4')).toBe(S_125)
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the grabbed task group itself never goes past the limit: the line stops silently and no question is asked', () => {
   const bottom = under('T4')
 
@@ -100,7 +102,7 @@ describe('HF-15 -- the grabbed task group itself never goes past the limit: the 
     expect(action?.question).toBeUndefined()
     expect(bundlesOf(result)).toHaveLength(1)
     expect(bundlesOf(result)[0]).toHaveLength(1)
-    expect(bundlesOf(result)[0]?.[0]).toMatchObject({ kind: 'moveTaskGroup', taskGroupId: 'P1', parentId: 'T3' })
+    expect(bundlesOf(result)[0]?.[0]).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'P1', parentTaskGroupId: 'T3' })
   })
 
   it('a group of S_125 levels is not held shallower any more: the limit it meets is its own', () => {
@@ -114,6 +116,7 @@ describe('HF-15 -- the grabbed task group itself never goes past the limit: the 
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- a depth that puts the descendants past the limit is chosen, and the landing says so', () => {
   it.each([
     ['H', 'P1', 0, 1],
@@ -176,18 +179,19 @@ const READINGS = {
 function panelFor(heldId: string, landing: PastCapLanding | null): TaskGroupPanel {
   const document = documentOf()
   const readings = { ...READINGS, taskGroupGrabbedAt: { taskGroupId: heldId, landing } } as unknown as ScreenViewReadings
-  return taskGroupPanelFromSchedule(document.schedule, document.documentSettings, emptySelection(), emptyScreenSession, readings)
+  return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
 
 function lineOf(panel: TaskGroupPanel): FakeElement[] {
   const built = stage()
-  // WHY: CR-789 moved the line from the tree to the cue layer in front of it.
+  // Why: CR-789 moved the line from the tree to the cue layer in front of it.
   const tree = built.host.createElement('div') as unknown as FakeElement
   const cues = built.host.createElement('div') as unknown as FakeElement
   fillTaskGroupGrabCues(built.host, cues as unknown as HTMLElement, tree as unknown as HTMLElement, panel)
-  return cues.children.filter((one) => one.getAttribute('data-role') === 'Task Group Drop Line')
+  return cues.children.filter((one) => one.getAttribute('data-role') === 'Drop Line')
 }
 
+// Spec: HF-15
 describe('HF-15 -- the drop line is drawn dashed where the descendants go past the limit', () => {
   const past = landingAt('S', 1, under('P1'))
   const plain = landingAt('P1', 1, under('S4'))

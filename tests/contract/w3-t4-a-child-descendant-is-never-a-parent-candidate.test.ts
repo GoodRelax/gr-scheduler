@@ -9,10 +9,10 @@ import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { REQUIREMENTS } from './cr-610-file-flow-stage'
 
 const FR_135_NO_DESCENDANT =
-  'M-18`（`setTaskParentTask`）で行い、取り消しの 1 段とし、未保存の編集を立てること（MUST）。番号の枠を付ける候補から、その子の子孫を除くこと（MUST）'
-const IP_4_NO_DESCENDANT = '⛔ 子の子孫を並べない —— 子孫を親に選ぶと WBS の輪になる'
+  '`GRS` は、番号の枠を付ける候補から、子の配下を除くこと。'
+const IP_4_NO_DESCENDANT = '`GRS` は、`IP-4` に子の配下を並べないこと。'
 
-// WHY: two bars above that both enclose the child leave its parent undecided (IP-3), so the frames are numbered.
+// Why: two bars above that both enclose the child leave its parent undecided (IP-3), so the frames are numbered.
 const ABOVE_ONE = 1
 const CHILD = 2
 const ABOVE_TWO = 3
@@ -21,7 +21,7 @@ const GREAT_GRANDCHILD = 5
 
 type Candidates = (document: Document, taskUid: number) => readonly number[]
 
-// see PI-1, IP-4
+// Spec: PI-1, IP-4
 /** @purity pure */
 function candidatesOf(document: Document, taskUid: number): readonly number[] {
   const seam = (scheduleEntry as unknown as { parentCandidatesOf?: Candidates }).parentCandidatesOf
@@ -29,28 +29,30 @@ function candidatesOf(document: Document, taskUid: number): readonly number[] {
   return seam(document, taskUid)
 }
 
-// see IP-1, IP-4
+const TOP = '00000000-0000-4000-8000-0000000000a1'
+const BELOW = '00000000-0000-4000-8000-0000000000a2'
+
+// Spec: IP-1, IP-4
 /** @purity pure */
 function familyDocument(descendantsAbove: boolean): Document {
   const draft = taskGroupDocument([
-    { id: 'top', parentId: null },
-    { id: 'below', parentId: 'top' },
+    { id: TOP, parentId: null },
+    { id: BELOW, parentId: TOP },
   ])
-  const schedule = draft['schedule']
-  const visual = schedule.taskVisuals[0]
+  const schedule = draft['scheduleData']
+  const above = new Set(descendantsAbove ? [ABOVE_ONE, ABOVE_TWO, GRANDCHILD, GREAT_GRANDCHILD] : [ABOVE_ONE, ABOVE_TWO])
+  const rowOf = (uid: number): string => (above.has(uid) ? TOP : BELOW)
+  const placed = (uid: number, part: Record<string, unknown>): Record<string, unknown> =>
+    taskOf(uid, { ...part, grs: { taskGroupId: rowOf(uid) } })
   const wide = { start: '2026-04-01T08:00:00', finish: '2026-04-30T17:00:00' }
   schedule.tasks = [
-    taskOf(ABOVE_ONE, wide),
-    taskOf(CHILD, { start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' }),
-    taskOf(ABOVE_TWO, wide),
-    taskOf(GRANDCHILD, { ...wide, parentTaskUid: CHILD }),
-    taskOf(GREAT_GRANDCHILD, { start: '2026-04-07T08:00:00', finish: '2026-04-08T17:00:00', parentTaskUid: GRANDCHILD }),
+    placed(ABOVE_ONE, wide),
+    placed(CHILD, { start: '2026-04-06T08:00:00', finish: '2026-04-10T17:00:00' }),
+    placed(ABOVE_TWO, wide),
+    placed(GRANDCHILD, { ...wide, parentTaskUid: CHILD, siblingIndex: 0 }),
+    placed(GREAT_GRANDCHILD, { start: '2026-04-07T08:00:00', finish: '2026-04-08T17:00:00', parentTaskUid: GRANDCHILD, siblingIndex: 0 }),
   ]
-  const above = new Set(descendantsAbove ? [ABOVE_ONE, ABOVE_TWO, GRANDCHILD, GREAT_GRANDCHILD] : [ABOVE_ONE, ABOVE_TWO])
-  const rowOf = (uid: number): string => (above.has(uid) ? 'top' : 'below')
-  schedule.taskGroupMembers = schedule.tasks.map((one: { uid: number }) => ({ taskUid: one.uid, taskGroupId: rowOf(one.uid) }))
-  schedule.taskVisuals = schedule.tasks.map((one: { uid: number }) => ({ ...visual, taskUid: one.uid }))
-  schedule.project.uidHighWaterMark = 100
+  schedule.highestIssuedUid = 100
   const read = documentFromJson(JSON.stringify(draft))
   if (!read.ok) throw new Error(`the bench document is not GRS JSON: ${JSON.stringify(read.faults)}`)
   return read.document
@@ -67,6 +69,7 @@ describe(`FR-135 -- ${FR_135_NO_DESCENDANT}`, () => {
     expect([...candidatesOf(familyDocument(false), CHILD)].sort()).toEqual([ABOVE_ONE, ABOVE_TWO])
   })
 
+  // Spec: IMPS-1405
   it("a grandchild and a great-grandchild drawn on the task group above, enclosing the child, are not among its candidates", () => {
     const found = candidatesOf(familyDocument(true), CHILD)
     expect(found, IP_4_NO_DESCENDANT).toContain(ABOVE_ONE)

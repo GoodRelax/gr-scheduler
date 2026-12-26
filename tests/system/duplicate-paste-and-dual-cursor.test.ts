@@ -5,8 +5,10 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { specTable, type SpecTable } from '../contract/spec-table'
+import { afterPaint, settledShape } from './after-paint'
 import { CLEARING_UP_MS, launchReferenceBrowser, readSettledDrawnSvg, screenOf } from './live-app'
 import { rowOf } from './sws-case'
+import { AGENT_API_ENTRANCE_ROW, cancelRelayConnectionDialog } from './relay-connection-dialog'
 
 const T025: SpecTable = specTable('T-025')
 const T036: SpecTable = specTable('T-036')
@@ -16,7 +18,7 @@ const T211: SpecTable = specTable('T-211')
 
 const BASE_SCREEN = screenOf(rowOf(T025, 'MC-6'))
 
-// WHY: by position, not heading -- these headings are Japanese (rule 03
+// Why: by position, not heading -- these headings are Japanese (rule 03
 // section 5 keeps this tree ASCII), so a changed column fails loudly here.
 /** @purity pure */
 function cellOf(table: SpecTable, id: string, column: number, columns: number): string {
@@ -30,12 +32,12 @@ function cellOf(table: SpecTable, id: string, column: number, columns: number): 
   return row.cells[column] ?? ''
 }
 
-// WHY: table T-036 holds three cells after the row ID -- what the key does,
+// Why: table T-036 holds three cells after the row ID -- what the key does,
 // the assignment, and the entrance the assignment moves.
-const T036_COLUMNS = 3
+const T036_COLUMNS = 4
 const T036_ASSIGNMENT = 1
 
-// WHY: table T-036 writes the modifier as Ctrl (what a keyboard prints on
+// Why: table T-036 writes the modifier as Ctrl (what a keyboard prints on
 // itself); the driver's own name for the same key is Control.
 /** @purity pure */
 function asDriven(spelling: string): string {
@@ -46,7 +48,7 @@ function asDriven(spelling: string): string {
     .join('+')
 }
 
-// WHY: the assignment column marks each key on its own and joins them with a
+// Why: the assignment column marks each key on its own and joins them with a
 // fullwidth plus, so the first mark alone reads Ctrl and copies nothing.
 const T036_ALTERNATIVE = /[\uFF0F/]/
 const T036_KEY_MARK = /`([^`]+)`/g
@@ -64,18 +66,18 @@ function keyOf(id: string): string {
   return asDriven(found.join('+'))
 }
 
-// see SK-4
+// Spec: SK-4
 const COPY_KEY = keyOf('SK-4')
-// see SK-5
+// Spec: SK-5
 const PASTE_KEY = keyOf('SK-5')
 
-// WHY: table T-109 holds six cells after the row ID -- the surface, the group,
+// Why: table T-109 holds six cells after the row ID -- the surface, the group,
 // the purpose, the requirement, the setting it toggles, and the holding it arms.
 const T109_COLUMNS = 6
 const T109_PURPOSE = 2
 const T109_SOURCE = 3
 
-// WHY: anchored so FR-04 cannot be found by asking for FR-048, and a
+// Why: anchored so FR-04 cannot be found by asking for FR-048, and a
 // three-digit neighbor cannot answer for a two-digit one.
 /** @purity pure */
 function entrancesServing(requirement: string): readonly string[] {
@@ -97,13 +99,13 @@ function theEntranceServing(requirement: string): string {
   return found[0] ?? ''
 }
 
-// see FR-065
+// Spec: FR-065
 const AGENT_API_ENTRANCE = theEntranceServing('FR-065')
 
-// see FR-082
+// Spec: FR-082
 const DUAL_CURSOR_ENTRANCE = theEntranceServing('FR-082')
 
-// WHY: table T-206 holds three cells after the row ID -- the value, the
+// Why: table T-206 holds three cells after the row ID -- the value, the
 // default, and why it is not saved.
 const T206_COLUMNS = 3
 const T206_VALUE = 0
@@ -115,12 +117,12 @@ function screenValueKeyOf(id: string): string {
   return found[1] ?? ''
 }
 
-// see S-65
+// Spec: S-65
 const DUAL_CURSOR_SETTING = screenValueKeyOf('S-65')
-// see S-66
+// Spec: S-66
 const GUIDE_CURSOR_SETTING = screenValueKeyOf('S-66')
 
-// WHY: read out of the value cell so a value retired there leaves this file
+// Why: read out of the value cell so a value retired there leaves this file
 // without being edited.
 /** @purity pure */
 const GUIDE_CURSOR_VALUES: readonly string[] = (() => {
@@ -139,8 +141,8 @@ interface GuideLines {
   readonly horizontal: number
 }
 
-// see CU-3
-// WHY: S-66 is a screen value no reader hands back, so the mode is read off
+// Spec: CU-3
+// Why: S-66 is a screen value no reader hands back, so the mode is read off
 // the lines CU-3 draws at the pointer: none, a cross, or one vertical line.
 const GUIDE_LINES_OF_MODE: Readonly<Record<string, GuideLines>> = (() => {
   const known: Readonly<Record<string, GuideLines>> = {
@@ -164,7 +166,7 @@ function guideModeDrawn(lines: GuideLines): string {
   return found ?? `unreadable (${String(lines.vertical)} vertical, ${String(lines.horizontal)} horizontal)`
 }
 
-// WHY: not written out here -- table T-109's purpose column is the one home
+// Why: not written out here -- table T-109's purpose column is the one home
 // of the pairing, so a retired entrance drops out without this file changing.
 /** @purity pure */
 const GUIDE_CURSOR_ENTRANCES: readonly { readonly icon: string; readonly mode: string }[] = (() => {
@@ -183,12 +185,12 @@ const GUIDE_CURSOR_ENTRANCES: readonly { readonly icon: string; readonly mode: s
   return found
 })()
 
-// WHY: table T-211 holds five cells after the row ID -- the name, the
+// Why: table T-211 holds five cells after the row ID -- the name, the
 // value, the floor, the ceiling, and a note.
 const T211_COLUMNS = 5
 const T211_VALUE = 1
 
-// see S-125
+// Spec: S-125
 const MAX_GROUP_DEPTH = (() => {
   const said = cellOf(T211, 'S-125', T211_VALUE, T211_COLUMNS)
   const found = /-?\d+/.exec(said.replace(/`/g, ''))
@@ -199,11 +201,11 @@ const MAX_GROUP_DEPTH = (() => {
   return value
 })()
 
-// WHY: the deliverable, not sources or the dev server -- NFR-004 row CN-1
+// Why: the deliverable, not sources or the dev server -- NFR-004 row CN-1
 // has dist/ hold one .html file, which tests/nfr/ assembles and judges.
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 
-// WHY: not decided by the specification, but the same two markings the
+// Why: not decided by the specification, but the same two markings the
 // neighboring System files lean on, and no others.
 const TASK_GROUP_PANEL_BOX = '[data-role="Task Group Panel"]'
 const CANVAS_PART = '[data-role="Schedule Canvas"]'
@@ -227,7 +229,7 @@ interface DocShot {
   readonly members: ReadonlyArray<{ readonly taskUid: number; readonly taskGroupId: string }>
 }
 
-// WHY: S-65 and S-66 are screen values (table T-206) that AM-3 no longer
+// Why: S-65 and S-66 are screen values (table T-206) that AM-3 no longer
 // hands back, so both are read off what the Schedule Canvas draws.
 interface CursorShot {
   readonly dualCursorLines: number
@@ -247,6 +249,8 @@ interface Measured {
   readonly beforeTaskPaste: DocShot
   readonly afterTaskPaste: DocShot
   readonly intoChosenTaskGroup: TaskGroupPaste
+  readonly intoItself: TaskGroupPaste
+  readonly drawnAfterIntoItself: readonly string[]
   readonly atTopLevel: TaskGroupPaste
   readonly pastTheDepthCeiling: TaskGroupPaste
   readonly depthThatWasRefused: number
@@ -271,7 +275,7 @@ let measured: Measured | null = null
 let sweepFailed: Error | null = null
 
 test.beforeAll(async () => {
-  // WHY: the sweep opens two contexts, loads the deliverable twice and
+  // Why: the sweep opens two contexts, loads the deliverable twice and
   // drives hundreds of pointer presses -- see CLEARING_UP_MS in ./live-app.
   test.setTimeout(600_000)
   if (!existsSync(SHIPPED_BUILD)) {
@@ -293,7 +297,7 @@ test.afterAll(async () => {
   await browser?.close()
 })
 
-// WHY: a counter in front of navigator.clipboard is the only way to judge
+// Why: a counter in front of navigator.clipboard is the only way to judge
 // FR-033's MUST NOT -- a working paste alone does not prove the store is the app's own.
 /** @purity non-pure */
 async function openTheApp(): Promise<{ context: BrowserContext; page: Page }> {
@@ -318,7 +322,7 @@ async function openTheApp(): Promise<{ context: BrowserContext; page: Page }> {
         },
       })
     } catch {
-      // WHY: a browser that refuses this leaves the count at zero, and the
+      // Why: a browser that refuses this leaves the count at zero, and the
       // case that reads it says so.
     }
   })
@@ -334,17 +338,32 @@ async function openTheApp(): Promise<{ context: BrowserContext; page: Page }> {
   return { context, page }
 }
 
-// WHY: a real pointer, not element.click() -- the shell builds its input
+// Why: a real pointer, not element.click() -- the shell builds its input
 // from pointer events, and a synthetic click has reached nothing here before.
+// Why: two presses inside the host's double-click interval are one double press (MK-13); no row of T-206 names it.
+const SEPARATE_PRESSES_MS = 800
+let lastPressMs = 0
+
 /** @purity non-pure */
 async function pressAt(page: Page, at: { x: number; y: number }): Promise<void> {
+  const since = Date.now() - lastPressMs
+  // Why: MK-13 -- elapsed time is what this case tests: a press stands alone only past the double-click interval.
+  if (since < SEPARATE_PRESSES_MS) await page.waitForTimeout(SEPARATE_PRESSES_MS - since)
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.up()
+  lastPressMs = Date.now()
 }
 
 /** @purity non-pure */
 async function pressEntrance(page: Page, icon: string): Promise<void> {
+  const pressed = await pressEntranceAlone(page, icon)
+  if (icon === AGENT_API_ENTRANCE_ROW) await cancelRelayConnectionDialog(page)
+  return pressed
+}
+
+/** @purity non-pure */
+async function pressEntranceAlone(page: Page, icon: string): Promise<void> {
   const at = await page.evaluate((wanted: string) => {
     const entry = document.querySelector(`[data-icon="${wanted}"]`)
     if (entry === null) return null
@@ -354,48 +373,49 @@ async function pressEntrance(page: Page, icon: string): Promise<void> {
   }, icon)
   if (at === null) throw new Error(`the entrance ${icon} of table T-109 is not on the screen`)
   await pressAt(page, at)
-  await page.waitForTimeout(500)
+  await settledShape(page)
 }
 
-// see AM-3
-/** @purity semi-pure-b */
+// Spec: AM-3
+/** @purity semi-pure-mutable */
 async function readShot(page: Page): Promise<DocShot> {
   return page.evaluate(
     () => {
       const api = (window as unknown as { grSchedulerAgentApi: { readDocument(): unknown } })
         .grSchedulerAgentApi
       const held = api.readDocument() as {
-        schedule: {
-          tasks: { uid: number; name: string | null; parentTaskUid: number | null }[]
-          taskGroups: { id: string; parentId: string | null; name: string | null }[]
-          taskGroupMembers: { taskUid: number; taskGroupId: string }[]
+        scheduleData: {
+          tasks?: { uid: number; name?: string; parentTaskUid?: number; grs: { taskGroupId: string } }[]
+          taskGroups?: { id: string; parentTaskGroupId?: string; name?: string }[]
         }
       }
+      // Why: beta omits an absent value (JDG-3309) and keeps the task group of a task on the task itself.
+      const tasks = held.scheduleData.tasks ?? []
       const names: Record<string, string> = {}
-      for (const task of held.schedule.tasks) names[String(task.uid)] = task.name ?? ''
+      for (const task of tasks) names[String(task.uid)] = task.name ?? ''
       return {
-        taskUids: held.schedule.tasks.map((one) => one.uid),
-        tasks: held.schedule.tasks.map((one) => ({
+        taskUids: tasks.map((one) => one.uid),
+        tasks: tasks.map((one) => ({
           uid: one.uid,
-          parentTaskUid: one.parentTaskUid,
+          parentTaskUid: one.parentTaskUid ?? null,
         })),
         names,
-        groups: held.schedule.taskGroups.map((one) => ({
+        groups: (held.scheduleData.taskGroups ?? []).map((one) => ({
           id: one.id,
-          parentId: one.parentId,
-          label: one.name,
+          parentId: one.parentTaskGroupId ?? null,
+          label: one.name ?? null,
         })),
-        members: held.schedule.taskGroupMembers.map((one) => ({
-          taskUid: one.taskUid,
-          taskGroupId: one.taskGroupId,
+        members: tasks.map((one) => ({
+          taskUid: one.uid,
+          taskGroupId: one.grs.taskGroupId,
         })),
       }
     },
   )
 }
 
-// see CU-2, CU-3
-// WHY: the guide lines are drawn only while the pointer is over the Task group
+// Spec: CU-2, CU-3
+// Why: the guide lines are drawn only while the pointer is over the Task group
 // Area, so the pointer is first put on a point of the canvas's lower half.
 /** @purity non-pure */
 async function readCursors(page: Page): Promise<CursorShot> {
@@ -429,8 +449,8 @@ async function readCursors(page: Page): Promise<CursorShot> {
   }
 }
 
-// see AM-5
-/** @purity semi-pure-b */
+// Spec: AM-5
+/** @purity semi-pure-mutable */
 async function readSelection(page: Page): Promise<{ kind: string; uid?: number }[]> {
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi: { readSelection(): unknown } })
@@ -439,7 +459,7 @@ async function readSelection(page: Page): Promise<{ kind: string; uid?: number }
   })
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function drawnRowIds(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     Array.from(document.querySelectorAll('[data-depth]')).map(
@@ -448,7 +468,7 @@ async function drawnRowIds(page: Page): Promise<string[]> {
   )
 }
 
-/** @purity semi-pure-b */
+/** @purity semi-pure-mutable */
 async function chosenRowIds(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     Array.from(document.querySelectorAll('[data-depth][data-selected="true"]')).map(
@@ -457,7 +477,7 @@ async function chosenRowIds(page: Page): Promise<string[]> {
   )
 }
 
-// WHY: the pointer goes on the task group first, then the point is chosen -- HF-6
+// Why: the pointer goes on the task group first, then the point is chosen -- HF-6
 // hides a task group's own controls (GR-20's grab strip too) until hovered.
 /** @purity non-pure */
 async function chooseTaskGroup(page: Page, taskGroupId: string, isExtending: boolean): Promise<void> {
@@ -469,7 +489,7 @@ async function chooseTaskGroup(page: Page, taskGroupId: string, isExtending: boo
   }, taskGroupId)
   if (hover === null) throw new Error(`the panel is not drawing the task group ${taskGroupId}`)
   await page.mouse.move(hover.x, hover.y)
-  await page.waitForTimeout(400)
+  await settledShape(page)
   const at = await page.evaluate((wanted: string) => {
     const row = document.querySelector(`[data-depth][data-group-id="${wanted}"]`)
     if (row === null) return null
@@ -492,10 +512,10 @@ async function chooseTaskGroup(page: Page, taskGroupId: string, isExtending: boo
   if (isExtending) await page.keyboard.down('Shift')
   await pressAt(page, at)
   if (isExtending) await page.keyboard.up('Shift')
-  await page.waitForTimeout(500)
+  await settledShape(page)
 }
 
-// WHY: there is no handle to aim at, so the only honest way to pick one is
+// Why: there is no handle to aim at, so the only honest way to pick one is
 // to press and read AM-5 back; every point is checked to be on the drawing.
 /** @purity non-pure */
 async function pickATask(
@@ -550,6 +570,15 @@ function depthOf(groups: readonly DocGroup[], id: string): number {
 }
 
 /** @purity pure */
+function isWithin(groups: readonly DocGroup[], id: string, ancestorId: string): boolean {
+  const byId = new Map(groups.map((one) => [one.id, one]))
+  for (let at = byId.get(id); at !== undefined; at = at.parentId === null ? undefined : byId.get(at.parentId)) {
+    if (at.id === ancestorId) return true
+  }
+  return false
+}
+
+/** @purity pure */
 function spanOf(groups: readonly DocGroup[], id: string): number {
   const children = groups.filter((one) => one.parentId === id)
   return children.length === 0 ? 1 : 1 + Math.max(...children.map((one) => spanOf(groups, one.id)))
@@ -563,7 +592,7 @@ async function sweep(): Promise<Measured> {
     const cursors = (): Promise<CursorShot> => readCursors(page)
 
     const atStart = await shot()
-    // WHY: only a Task with no WBS descendants will do, so DU-1 has exactly
+    // Why: only a Task with no WBS descendants will do, so DU-1 has exactly
     // one thing to carry and this case can count it.
     const parentTasks = new Set(
       atStart.tasks.flatMap((one) => (one.parentTaskUid === null ? [] : [one.parentTaskUid])),
@@ -584,43 +613,51 @@ async function sweep(): Promise<Measured> {
       throw new Error('no press on the drawing picked a Task that has no WBS descendants')
     }
     const pickedTaskUid = picked
-    // WHY: read after the walk, not before -- picking a Task takes many
+    // Why: read after the walk, not before -- picking a Task takes many
     // presses, so the paste is measured against the state the walk left.
     const beforeTaskPaste = await shot()
     const pickedTaskRowId =
       beforeTaskPaste.members.find((one) => one.taskUid === pickedTaskUid)?.taskGroupId ?? ''
     await page.keyboard.press(COPY_KEY)
-    await page.waitForTimeout(400)
+    await afterPaint(page)
     await page.keyboard.press(PASTE_KEY)
-    await page.waitForTimeout(1500)
+    await settledShape(page)
     const afterTaskPaste = await shot()
 
-    // WHY: this run comes first of the three task group runs -- only a drawn task group
+    // Why: this run comes first of the three task group runs -- only a drawn task group
     // can be pressed, and the two runs below add task groups that could hide a deep one.
+    // Why: the landing is another task group, outside the copied subtree -- pasted into its own
+    // subtree, a copy lands beside the source instead (IMPS-300's one exception).
     const beforeDeep = await shot()
-    const tooDeep = (await drawnRowIds(page)).find(
-      (id) => depthOf(beforeDeep.groups, id) + spanOf(beforeDeep.groups, id) > MAX_GROUP_DEPTH,
-    )
-    if (tooDeep === undefined) {
+    const drawnBeforeDeep = await drawnRowIds(page)
+    const deepPair = drawnBeforeDeep
+      .flatMap((source) => drawnBeforeDeep.map((landing) => ({ source, landing })))
+      .find(
+        ({ source, landing }) =>
+          !isWithin(beforeDeep.groups, landing, source) &&
+          depthOf(beforeDeep.groups, landing) + spanOf(beforeDeep.groups, source) > MAX_GROUP_DEPTH,
+      )
+    if (deepPair === undefined) {
       throw new Error(
-        `the panel is drawing no task group whose landing under itself would pass ${String(MAX_GROUP_DEPTH)}`,
+        `the panel is drawing no task group whose landing under another would pass ${String(MAX_GROUP_DEPTH)}`,
       )
     }
     const depthThatWasRefused =
-      depthOf(beforeDeep.groups, tooDeep) + spanOf(beforeDeep.groups, tooDeep)
-    await chooseTaskGroup(page, tooDeep, false)
+      depthOf(beforeDeep.groups, deepPair.landing) + spanOf(beforeDeep.groups, deepPair.source)
+    await chooseTaskGroup(page, deepPair.source, false)
     await page.keyboard.press(COPY_KEY)
-    await page.waitForTimeout(400)
+    await afterPaint(page)
+    await chooseTaskGroup(page, deepPair.landing, false)
     await page.keyboard.press(PASTE_KEY)
-    await page.waitForTimeout(2500)
+    await settledShape(page)
     const pastTheDepthCeiling: TaskGroupPaste = {
-      sourceId: tooDeep,
-      chosenIds: [tooDeep],
+      sourceId: deepPair.source,
+      chosenIds: [deepPair.landing],
       before: beforeDeep,
       after: await shot(),
     }
 
-    // WHY: a task group with no children of its own, so its landing cannot be the
+    // Why: a task group with no children of its own, so its landing cannot be the
     // depth ceiling's business -- that refusal is the run above.
     const beforeIntoChosen = await shot()
     const leafWithTasks = (await drawnRowIds(page)).find(
@@ -631,19 +668,39 @@ async function sweep(): Promise<Measured> {
     if (leafWithTasks === undefined) {
       throw new Error('the panel is drawing no childless task group that carries a Task')
     }
+    const landingRow = (await drawnRowIds(page)).find(
+      (id) => id !== leafWithTasks && depthOf(beforeIntoChosen.groups, id) < MAX_GROUP_DEPTH,
+    )
+    if (landingRow === undefined) {
+      throw new Error('the panel is drawing no other task group with room for one more depth')
+    }
     await chooseTaskGroup(page, leafWithTasks, false)
     await page.keyboard.press(COPY_KEY)
-    await page.waitForTimeout(400)
+    await afterPaint(page)
+    await chooseTaskGroup(page, landingRow, false)
     await page.keyboard.press(PASTE_KEY)
-    await page.waitForTimeout(2500)
+    await settledShape(page)
     const intoChosenTaskGroup: TaskGroupPaste = {
       sourceId: leafWithTasks,
-      chosenIds: [leafWithTasks],
+      chosenIds: [landingRow],
       before: beforeIntoChosen,
       after: await shot(),
     }
 
-    // WHY: SL-4's letting-go half -- the chosen task group is pressed again with
+    // Why: the same copy pasted with its own source chosen -- IMPS-300's one exception.
+    await chooseTaskGroup(page, leafWithTasks, false)
+    const beforeIntoItself = await shot()
+    await page.keyboard.press(PASTE_KEY)
+    await settledShape(page)
+    const intoItself: TaskGroupPaste = {
+      sourceId: leafWithTasks,
+      chosenIds: [leafWithTasks],
+      before: beforeIntoItself,
+      after: await shot(),
+    }
+    const drawnAfterIntoItself = await drawnRowIds(page)
+
+    // Why: SL-4's letting-go half -- the chosen task group is pressed again with
     // the extending key, which takes it back out of the set.
     await chooseTaskGroup(page, leafWithTasks, true)
     const stillChosen = await chosenRowIds(page)
@@ -652,7 +709,7 @@ async function sweep(): Promise<Measured> {
     }
     const beforeTopLevel = await shot()
     await page.keyboard.press(PASTE_KEY)
-    await page.waitForTimeout(2500)
+    await settledShape(page)
     const atTopLevel: TaskGroupPaste = {
       sourceId: leafWithTasks,
       chosenIds: [],
@@ -672,7 +729,7 @@ async function sweep(): Promise<Measured> {
 
     const guideCursorRuns: Measured['guideCursorRuns'][number][] = []
     for (const armed of GUIDE_CURSOR_ENTRANCES) {
-      // WHY: a Dual Cursor stands before each press -- DC-9 of table T-029a
+      // Why: a Dual Cursor stands before each press -- DC-9 of table T-029a
       // has the guide-cursor entrance take it down, and that is what is read.
       if ((await cursors()).dualCursorLines === 0) {
         await pressEntrance(page, DUAL_CURSOR_ENTRANCE)
@@ -691,13 +748,13 @@ async function sweep(): Promise<Measured> {
       })
     }
 
-    // WHY: its own visit -- "nothing has been copied" is a state only a
+    // Why: its own visit -- "nothing has been copied" is a state only a
     // page that has never been asked to copy can be in.
     const fresh = await openTheApp()
     try {
       const beforeEmptyPaste = await readShot(fresh.page)
       await fresh.page.keyboard.press(PASTE_KEY)
-      await fresh.page.waitForTimeout(1500)
+      await settledShape(fresh.page)
       const afterEmptyPaste = await readShot(fresh.page)
       return {
         pickedTaskUid,
@@ -705,6 +762,8 @@ async function sweep(): Promise<Measured> {
         beforeTaskPaste,
         afterTaskPaste,
         intoChosenTaskGroup,
+        intoItself,
+        drawnAfterIntoItself,
         atTopLevel,
         pastTheDepthCeiling,
         depthThatWasRefused,
@@ -742,9 +801,9 @@ function tasksAdded(run: TaskGroupPaste): readonly number[] {
 }
 
 test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, () => {
-  // WHY: goes red if a copy of a Task lands as no Task, or as more than the
+  // Why: goes red if a copy of a Task lands as no Task, or as more than the
   // one subtree picked out of the drawing.
-  test('copying one Task and pasting makes exactly one more Task', () => {
+  test('SCN-4 copying one Task and pasting makes exactly one more Task @UC-001.OK', () => {
     const seen = readingsOfTheSweep()
     const added = seen.afterTaskPaste.taskUids.filter(
       (one) => !seen.beforeTaskPaste.taskUids.includes(one),
@@ -756,9 +815,9 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
     ).toHaveLength(1)
   })
 
-  // WHY: goes red if the duplicate reuses the UID FR-033 (MUST NOT)
+  // Why: goes red if the duplicate reuses the UID FR-033 (MUST NOT)
   // reserves -- the failure that makes a redo hand out one UID twice.
-  test('the pasted Task does not take the UID it was copied from', () => {
+  test('SCN-4 the pasted Task does not take the UID it was copied from @UC-001.OK', () => {
     const seen = readingsOfTheSweep()
     const added = seen.afterTaskPaste.taskUids.filter(
       (one) => !seen.beforeTaskPaste.taskUids.includes(one),
@@ -770,9 +829,9 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
     ).not.toBe(seen.pickedTaskUid)
   })
 
-  // WHY: goes red if the duplicate lands off the task group it was copied from --
+  // Why: goes red if the duplicate lands off the task group it was copied from --
   // table T-050 row CD-2 leans on this to know what a deletion reaches.
-  test('the pasted Task stands on the task group it was copied from', () => {
+  test('SCN-4 the pasted Task stands on the task group it was copied from @UC-001.OK', () => {
     const seen = readingsOfTheSweep()
     const added = seen.afterTaskPaste.taskUids.filter(
       (one) => !seen.beforeTaskPaste.taskUids.includes(one),
@@ -788,7 +847,8 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
     ).toBe(seen.beforeTaskPaste.names[String(seen.pickedTaskUid)])
   })
 
-  // WHY: goes red if a copied task group lands anywhere but under the chosen task group.
+  // Why: goes red if a copied task group lands anywhere but under the chosen task group.
+  // Spec: IMPS-300
   test('a copied task group lands as a child of the task group that is chosen', () => {
     const seen = readingsOfTheSweep()
     const added = taskGroupsAdded(seen.intoChosenTaskGroup)
@@ -804,7 +864,24 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
     ).toBe(seen.intoChosenTaskGroup.chosenIds[0])
   })
 
-  // WHY: goes red if a task group arrives without the Tasks standing on it --
+  // Why: goes red if a task group pasted with its own source chosen nests inside the source
+  // instead of standing right after it as its sibling.
+  // Spec: IMPS-300
+  test('a copied task group pasted with its source chosen lands right after the source, as its sibling', () => {
+    const seen = readingsOfTheSweep()
+    const run = seen.intoItself
+    const added = taskGroupsAdded(run)
+    const roots = added.filter((one) => !added.some((kin) => kin.id === one.parentId))
+    expect(roots, 'DU-2 of table T-223 copies one subtree, so one task group comes in at the top').toHaveLength(1)
+    const source = run.before.groups.find((one) => one.id === run.sourceId)
+    expect(roots[0]?.parentId, 'IMPS-300 makes the copy a child of the source parent').toBe(source?.parentId)
+    const drawn = seen.drawnAfterIntoItself
+    expect(drawn.indexOf(roots[0]?.id ?? ''), 'IMPS-300 puts the copy right after the source').toBe(
+      drawn.indexOf(run.sourceId) + 1,
+    )
+  })
+
+  // Why: goes red if a task group arrives without the Tasks standing on it --
   // DU-2's whole point, and why FR-033 does not apply DU-1's same-task-group rule.
   test('a copied task group brings the Tasks that stood on it', () => {
     const seen = readingsOfTheSweep()
@@ -827,7 +904,8 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
     ).toHaveLength(0)
   })
 
-  // WHY: goes red if a paste with no task group chosen buries the new task group somewhere.
+  // Why: goes red if a paste with no task group chosen buries the new task group somewhere.
+  // Spec: IMPS-301
   test('a copied task group pasted with no task group chosen lands at the top level', () => {
     const seen = readingsOfTheSweep()
     const added = taskGroupsAdded(seen.atTopLevel)
@@ -837,8 +915,9 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
     expect(roots[0]?.parentId, 'FR-033 (MUST) puts it at the top level when nothing is chosen').toBeNull()
   })
 
-  // WHY: goes red if a paste is taken past S-125's depth -- the MUST NOT
+  // Why: goes red if a paste is taken past S-125's depth -- the MUST NOT
   // FR-033 states, with FR-004 owning the ceiling.
+  // Spec: IMPS-290
   test(`a paste that would pass the depth of S-125 (${String(MAX_GROUP_DEPTH)}) is refused whole`, () => {
     const seen = readingsOfTheSweep()
     expect(
@@ -855,7 +934,7 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
     ).toHaveLength(0)
   })
 
-  // WHY: goes red if a paste on a page that has copied nothing writes anything.
+  // Why: goes red if a paste on a page that has copied nothing writes anything.
   test('pasting with nothing copied leaves the document as it stood', () => {
     const seen = readingsOfTheSweep()
     expect(
@@ -868,8 +947,9 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
     ).toEqual(seen.beforeEmptyPaste.groups.map((one) => one.id))
   })
 
-  // WHY: goes red if the application ever asks the host for its clipboard
+  // Why: goes red if the application ever asks the host for its clipboard
   // -- the MUST NOT FR-033 states, and why table T-008 row CHN-9's route is outward only.
+  // Spec: IMPS-308
   test('nothing in a copy or a paste reads the clipboard of the host', () => {
     const seen = readingsOfTheSweep()
     expect(
@@ -884,7 +964,7 @@ test.describe(`FR-033, driven by ${COPY_KEY} and ${PASTE_KEY} of table T-036`, (
 })
 
 test.describe(`FR-048 and table T-029a, driven by ${DUAL_CURSOR_ENTRANCE} of table T-109`, () => {
-  // WHY: goes red if the entrance puts up no pair, or half of one -- DC-1
+  // Why: goes red if the entrance puts up no pair, or half of one -- DC-1
   // places both dates, and S-65 holds the pair as one screen value.
   test(`${DUAL_CURSOR_ENTRANCE} places both dates of ${DUAL_CURSOR_SETTING}`, () => {
     const seen = readingsOfTheSweep()
@@ -895,7 +975,7 @@ test.describe(`FR-048 and table T-029a, driven by ${DUAL_CURSOR_ENTRANCE} of tab
     ).toBe(2)
   })
 
-  // WHY: goes red if the pair outlives the mode -- FR-048 has the entrance
+  // Why: goes red if the pair outlives the mode -- FR-048 has the entrance
   // that put it up take it down, and DC-7 clears it on leaving the mode.
   test(`pressing ${DUAL_CURSOR_ENTRANCE} again clears ${DUAL_CURSOR_SETTING}`, () => {
     const seen = readingsOfTheSweep()
@@ -905,7 +985,7 @@ test.describe(`FR-048 and table T-029a, driven by ${DUAL_CURSOR_ENTRANCE} of tab
     ).toBe(0)
   })
 
-  // WHY: goes red if a guide-cursor entrance does not come back to its own
+  // Why: goes red if a guide-cursor entrance does not come back to its own
   // way out -- FR-048 forbids a second entrance for taking one down.
   test('each guide-cursor entrance arms its mode and disarms it on the next press', () => {
     const seen = readingsOfTheSweep()
@@ -925,7 +1005,7 @@ test.describe(`FR-048 and table T-029a, driven by ${DUAL_CURSOR_ENTRANCE} of tab
     }
   })
 
-  // WHY: goes red if a guide-cursor entrance leaves the pair standing -- DC-9 of
+  // Why: goes red if a guide-cursor entrance leaves the pair standing -- DC-9 of
   // table T-029a (MUST) leaves the mode, DC-7 clears the pair, S-66 takes the press.
   test('a guide-cursor entrance clears a standing Dual Cursor and takes its own mode', () => {
     const seen = readingsOfTheSweep()

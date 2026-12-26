@@ -1,6 +1,6 @@
 // W3 tester 3: a document with an export span exports the span picture, and the export chooser names the span.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -23,26 +23,30 @@ import {
 afterEach(restoreAnimationFrames)
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n'))
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   readonly exportChooser: readonly { readonly part: string; readonly text: Record<DisplayLanguage, string> }[]
-  readonly exportFormats: readonly { readonly rowId: string; readonly name?: Record<DisplayLanguage, string> }[]
+  readonly exportFormats: readonly { readonly specTableRowId: string; readonly name?: Record<DisplayLanguage, string> }[]
 }
 
-// WHY: CR-690 -- the condition is the fix (FX-1, S-532), the old span row retired, and the days carry the year (FX-8).
+// Spec: FX-1, S-532, FX-8
 const CLAUSE_SPAN_PICTURE =
-  '⭐ 文書が全体表示時の期間を固定しているとき（`FR-055` の 表 T-367 の `FX-1`）は、本要求の縮めた絵ではなく、`FR-025` の 表 T-241 の `IX-12` 〜 `IX-16` が定める絵を出すこと（MUST）'
-const CLAUSE_NO_DUAL_CURSOR = '表 T-076 に従うこと（MUST）。⛔ ただし `EP-6` の `Dual Cursor` を描いてはならない（MUST NOT）'
+  '文書が全体表示時の期間を固定しているとき（`FR-055` の 表 T-367 の `FX-1`）、`GRS` は、本要求の縮めた絵ではなく、`FR-025` の 表 T-241 の `IX-12` 〜 `IX-16` が定める絵を出すこと'
+const CLAUSE_NO_DUAL_CURSOR = '`GRS` は、期間の絵に描く UI パーツを表 T-076 に従って決めること。`GRS` は、期間の絵に `EP-6` の `Dual Cursor` を描かないこと'
 const CLAUSE_SPAN_LINE =
-  '⭐ 文書が全体表示時の期間を固定しているとき（`FR-055` の 表 T-367 の `FX-1`）は、選択面の形式の格子の下に、その期間を 1 行で示すこと（MUST）'
+  '文書が全体表示時の期間を固定している間（`FR-055` の 表 T-367 の `FX-1`）、`GRS` は、エクスポートの選択面の形式の格子の下に、固定した期間を 1 行で示すこと。'
+// Spec: IMPS-1045
 const CLAUSE_SPAN_LINE_WORDS =
-  '行の語は `FR-038` の辞書の `exportChooser` の `fitSpan` の語とし、その中の 2 つの日を `FR-055` の 表 T-367 の `FX-8` の形で書くこと（MUST） —— 文書の設定の面と同じ日の書き方で、年まで読ませる。固定していないときは、行を出さず、場所も空けないこと（MUST）'
+  '`GRS` は、期間の行の語を、`FR-038` の辞書の `exportChooser` の `fitSpan` の語とすること。`GRS` は、語の中の 2 つの日を、`FR-055` の 表 T-367 の `FX-8` の形で書くこと。'
+// Spec: IMPS-1046
+const CLAUSE_SPAN_LINE_UNFIXED =
+  '文書が全体表示時の期間を固定していない間、`GRS` は、期間の行を出さないこと。文書が全体表示時の期間を固定していない間、`GRS` は、期間の行の場所を空けないこと。'
 
 const IC_2 = 'IC-2'
 const IC_45 = 'IC-45'
 const IO_3 = 'IO-3'
 
-// see S-81
+// Spec: S-81
 const S_81 = bare(specTable('T-204').rows.find((one) => one.id === 'S-81')?.by['既定'] ?? '')
 const [S_81_WIDTH, S_81_HEIGHT] = S_81.split('×').map((one) => Number(one.trim()))
 
@@ -52,7 +56,7 @@ const SPAN_FINISH = '2027-07-30'
 const TEMPLATE = templateDocument()
 const SPANNED = withSpan(TEMPLATE, SPAN_START, SPAN_FINISH)
 
-// WHY: a few task groups, so the span picture with every task group stays under the S-217 cap (IX-5 would refuse it).
+// Why: a few task groups, so the span picture with every task group stays under the S-217 cap (IX-5 would refuse it).
 const SMALL = documentOf({
   tasks: [taskOf(1), taskOf(2, { start: '2026-05-04T08:00:00', finish: '2026-05-15T17:00:00' })],
 })
@@ -77,8 +81,8 @@ const svgSizeOf = (svg: string): { readonly width: number; readonly height: numb
   }
 }
 
-// see FX-8
-// WHY: the year, the month and the day, zero-filled to 4, 2 and 2 digits, whatever years the tasks span.
+// Spec: FX-8
+// Why: the year, the month and the day, zero-filled to 4, 2 and 2 digits, whatever years the tasks span.
 function dayWordOf(day: string, _document: Document): string {
   return day.split('-').join('/')
 }
@@ -101,7 +105,7 @@ async function chooserOf(document: Document, language: DisplayLanguage = 'ja'): 
 
 const EMPTY_VIEW = {
   language: 'ja',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] },
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] },
   appHeaderItems: {
     documentTitle: null,
     openedFileName: null,
@@ -132,7 +136,7 @@ const shapeOf = (element: FakeElement): string =>
   `${element.tagName}[${element.children.map(shapeOf).join(',')}]`
 
 describe('W3-T3 -- the manuscript still says what these cases read', () => {
-  it.each([CLAUSE_SPAN_PICTURE, CLAUSE_NO_DUAL_CURSOR, CLAUSE_SPAN_LINE, CLAUSE_SPAN_LINE_WORDS])('%s', (clause) => {
+  it.each([CLAUSE_SPAN_PICTURE, CLAUSE_NO_DUAL_CURSOR, CLAUSE_SPAN_LINE, CLAUSE_SPAN_LINE_WORDS, CLAUSE_SPAN_LINE_UNFIXED])('%s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
@@ -147,7 +151,7 @@ describe('FR-080 -- a document with an export span exports the IX-12 to IX-16 pi
   })
 
   it(`"${CLAUSE_SPAN_PICTURE}" -- with a span the window size does not change the picture (IX-12)`, async () => {
-    // WHY: the picture carries the edit time; two renders a second apart under load differ by it alone.
+    // Why: the picture carries the edit time; two renders a second apart under load differ by it alone.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-04-01T09:00:00Z'))
     try {
@@ -170,7 +174,7 @@ describe('FR-025 IX-16 -- the span picture never draws the Dual Cursor', () => {
   })
 
   it(`"${CLAUSE_NO_DUAL_CURSOR}" -- with a span, the picture is the same with the Dual Cursor out`, async () => {
-    // WHY: the picture carries the edit time; two renders a second apart under load differ by it alone.
+    // Why: the picture carries the edit time; two renders a second apart under load differ by it alone.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-04-01T09:00:00Z'))
     try {

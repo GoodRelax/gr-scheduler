@@ -71,6 +71,7 @@ describe('item 5 -- FA-24: a successor started on 05/28 while the predecessor ha
     expect(machineRows(rows)).not.toContain(row)
   })
 
+  // Spec: IMPS-664
   it('FA-22: a task past its start with no actual start suggests its start as the day', () => {
     const row = oneRow(proposed(NOT_STARTED_AFTER_START()), 'VO-1', 1)
     expect(row.fixRow).toBe('FA-22')
@@ -100,7 +101,7 @@ describe('T-373 -- the rows of a choice carry as many choices as the table says'
   })
 })
 
-// WHY: DFC-2418 / CR-735 -- FA-3 deletes one named line at a time (CM-93), so these hold T-373 as written.
+// Why: DFC-2418 / CR-735 -- FA-3 deletes one named line at a time (CM-93), so these hold T-373 as written.
 describe('FA-3 -- two lines between the same two tasks', () => {
   it('lines of the same kind and lag: the machine keeps the first in the document order and deletes the rest', () => {
     const before = DOUBLE_LINE_SAME()
@@ -109,7 +110,7 @@ describe('FA-3 -- two lines between the same two tasks', () => {
     expect(row.fixRow).toBe('FA-3')
     expect(row.fixKind).toBe('automatic')
     const next = written(heldOf(before), commandsOf(machineRows(rows))).document
-    expect((taskIn(next, 2)['dependencies'] as unknown[]).length).toBe(1)
+    expect((taskIn(next, 2)['predecessorLinks'] as unknown[]).length).toBe(1)
     expect(findingRowsOf(next)).not.toContain('VC-3')
   })
 

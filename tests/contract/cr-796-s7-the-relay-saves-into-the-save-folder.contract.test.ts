@@ -1,7 +1,8 @@
-// CR-796 slice 7 spec-only tests: the relay saves an export into the save folder -- fileName / overwrite, AV-21, .bak (AG-12 (9), design 3.1, 5, 7).
+// CR-796 slice 7 spec-only tests: the relay saves an export into the save folder -- fileName / canOverwrite, AV-21, .bak (AG-12 (9), design 3.1, 5, 7).
 
 import { createHash, randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { connect, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,6 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { startMcpRelay, type McpRelay } from '../../src/framework/mcp-relay-server/mcp-relay-server'
 import { unbroken } from './spec-table'
+import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
 
@@ -161,7 +163,7 @@ class FakePage {
   }
 
   presentKey(key: string): void {
-    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key } })
+    this.send({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key, ...RELAY_PAGE_VERSIONS } })
   }
 
   callsOf(method: string): Json[] {
@@ -254,7 +256,7 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
   page.presentKey(keyOf(relay.pageUrl))
   const deadline = Date.now() + WAIT_MS
   for (;;) {
-    const result = await client.callTool('agentApiVersion')
+    const result = await client.callTool('pageAgentApiVersion')
     if (reasonOf(result) !== 'pageNotConnected') return page
     if (Date.now() > deadline) throw new Error('the relay never took the page')
     await sleep(POLL_MS)
@@ -262,12 +264,12 @@ async function connectPage({ relay, client }: Started, answerer: Answerer): Prom
 }
 
 const CLAUSE_WRITES =
-  '取次は、書き出しの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`）が MCP だけの鍵 `fileName` を受けたとき、ページが返した値を、人が取次の設定で決めたフォルダの中へファイルとして書くこと（MUST）'
-const CLAUSE_OUTSIDE = '⛔ 設定のフォルダの外へ書いてはならない（MUST NOT）'
+  'エクスポートの道具（`_assets/tbl-agent-api-members.md` の 表 T-107 の `AM-11`〜`AM-15`）が MCP だけの鍵 `fileName` を受けたとき、`GRS` は、取次で、ページが返した値を、人が取次の設定で決めたフォルダの中へファイルとして書くこと。'
+const CLAUSE_OUTSIDE = '`GRS` は、取次で、`..`・絶対の所・ドライブ・UNC・装置名・`:` を含む名と、解いた実の所がフォルダの外へ出る名を断ること。'
 const CLAUSE_EXISTS =
-  '既にあるファイルは、取次の設定「上書きの前に確認する」が入っているあいだ、`overwrite` が真でなければ書かずに拒むこと（MUST）'
-const CLAUSE_BACKUP = '上書きするときは、前の中身を `.bak` として 1 世代残すこと（MUST）'
-const CLAUSE_NO_DOCUMENT = '⛔ **取次は文書もドメインの規則も持ってはならない（MUST NOT）'
+  '取次の設定「上書きの前に確認する」が入っている間、もし鍵が告げる所にファイルが既にあり、`canOverwrite` が真でない場合、`GRS` は、取次で、書き込みを拒むこと。'
+const CLAUSE_BACKUP = '取次が既にあるファイルを上書きするとき、`GRS` は、前の中身を `.bak` として 1 世代残すこと'
+const CLAUSE_NO_DOCUMENT = '`GRS` は、取次に、文書もドメインの規則も持たせないこと'
 
 const FORMATS: readonly (readonly [string, string])[] = [
   ['exportJson', '.json'],
@@ -279,7 +281,7 @@ const FORMATS: readonly (readonly [string, string])[] = [
 
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0xff, 0x0d, 0x0a, 0x7f])
 
-// WHY: CRLF, a lone LF and a non-ASCII letter prove the text is placed byte for byte.
+// Why: CRLF, a lone LF and a non-ASCII letter prove the text is placed byte for byte.
 const FIRST_TEXT = 'first\r\nline\n\u3042 end'
 
 function freshContent(): Record<string, string> {
@@ -292,7 +294,7 @@ function freshContent(): Record<string, string> {
   }
 }
 
-// WHY: CR-799 -- savedTo and backedUpTo are the absolute places of the files, under the real place of the save folder (AV-21).
+// Why: savedTo and backedUpTo are the absolute places of the files, under the real place of the save folder (AV-21).
 const placeIn = (folder: string, name: string): string => join(realpathSync(folder), name)
 
 const bytesOfValue = (method: string, value: string): Buffer =>
@@ -305,7 +307,7 @@ interface Place {
   readonly folder: string
 }
 
-// WHY: the base is a fresh folder under the temp folder; the save folder is a child of it that may or may not exist yet.
+// Why: the base is a fresh folder under the temp folder; the save folder is a child of it that may or may not exist yet.
 function placeOf(isFolderMade: boolean): Place {
   const base = mkdtempSync(join(tmpdir(), 'grs-s7-'))
   bases.push(base)
@@ -338,12 +340,12 @@ async function savingSetup(options: Json = {}, isFolderMade: boolean = true, ref
   const content = freshContent()
   const page = await connectPage(started, (call) => {
     const method = String(call['method'])
-    if (method === 'agentApiVersion') return { result: '1.0-fake' }
+    if (method === 'pageAgentApiVersion') return { result: '1.0-fake' }
     const refused = refusals[method]
     if (refused !== undefined) return { result: refused }
     const value = content[method]
-    if (value !== undefined) return { result: { ok: true, value } }
-    return { result: { ok: true, stamp: 'stamp-1', value: { method } } }
+    if (value !== undefined) return { result: { isAccepted: true, value } }
+    return { result: { isAccepted: true, stamp: 'stamp-1', value: { method } } }
   })
   return { started, page, place, content }
 }
@@ -357,7 +359,7 @@ afterEach(async () => {
   for (const base of bases.splice(0)) rmSync(base, { recursive: true, force: true })
 })
 
-// see AG-12, AM-11, AM-12, AM-13, AM-14, AM-15, AV-21
+// Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15, AV-21
 describe('AG-12 (9): a save writes the page value into the save folder and answers AgentSavedFile (AV-21)', () => {
   it.each(FORMATS)(`${CLAUSE_WRITES} -- %s writes the exact bytes`, async (method, extension) => {
     const { started, place, content } = await savingSetup()
@@ -365,15 +367,15 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
     const result = await started.client.callTool(method, { fileName: name })
     expect(result['isError']).not.toBe(true)
     const expected = bytesOfValue(method, content[method] ?? '')
-    expect(structuredOf(result)).toEqual({ ok: true, savedTo: placeIn(place.folder, name), bytes: expected.length, backedUpTo: null })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, name), bytes: expected.length, backupFilePath: null })
     expect(filesUnder(place.folder)).toEqual([name])
-    expect(readFileSync(join(place.folder, name)).equals(expected)).toBe(true)
+    expect(readRepoFile(join(place.folder, name)).equals(expected)).toBe(true)
   })
 
   it('AM-14: for exportPng the base64 is decoded -- the bytes on disk are the image, not the base64 text', async () => {
     const { started, place } = await savingSetup()
     const result = await started.client.callTool('exportPng', { fileName: 'picture.png' })
-    const onDisk = readFileSync(join(place.folder, 'picture.png'))
+    const onDisk = readRepoFile(join(place.folder, 'picture.png'))
     expect(onDisk.equals(PNG_BYTES)).toBe(true)
     expect(structuredOf(result)['bytes']).toBe(PNG_BYTES.length)
   })
@@ -382,18 +384,18 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
     const { started, place } = await savingSetup({}, false)
     expect(existsSync(place.folder)).toBe(false)
     const result = await started.client.callTool('exportJson', { fileName: 'first.json' })
-    expect(structuredOf(result)['ok']).toBe(true)
-    expect(readFileSync(join(place.folder, 'first.json'), 'utf8')).toBe(FIRST_TEXT)
+    expect(structuredOf(result)['isAccepted']).toBe(true)
+    expect(readRepoFile(join(place.folder, 'first.json'), 'utf8')).toBe(FIRST_TEXT)
   })
 
-  it('design 3.1: the page is not handed fileName or overwrite -- the relay reads them and does not carry them', async () => {
+  it('design 3.1: the page is not handed fileName or canOverwrite -- the relay reads them and does not carry them', async () => {
     const { started, page } = await savingSetup()
-    await started.client.callTool('exportJson', { fileName: 'carry-check.json', overwrite: true })
+    await started.client.callTool('exportJson', { fileName: 'carry-check.json', canOverwrite: true })
     const calls = page.callsOf('exportJson')
     expect(calls).toHaveLength(1)
     const text = JSON.stringify(calls[0])
     expect(text).not.toContain('fileName')
-    expect(text).not.toContain('overwrite')
+    expect(text).not.toContain('canOverwrite')
     expect(text).not.toContain('carry-check')
   })
 
@@ -401,11 +403,11 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
     const { started, place, content } = await savingSetup()
     content['exportJson'] = 'this is not json at all {'
     await started.client.callTool('exportJson', { fileName: 'as-is.json' })
-    expect(readFileSync(join(place.folder, 'as-is.json'), 'utf8')).toBe('this is not json at all {')
+    expect(readRepoFile(join(place.folder, 'as-is.json'), 'utf8')).toBe('this is not json at all {')
   })
 
   it('design 5: a page that refuses the export is carried as the page said it -- nothing is written', async () => {
-    const refused = { ok: false, refusal: { target: 'AM-13', reason: 'notDrawnYet' } }
+    const refused = { isAccepted: false, refusal: { member: 'exportSvg', reason: 'notDrawnYet' } }
     const { started, place } = await savingSetup({}, true, { exportSvg: refused })
     const result = await started.client.callTool('exportSvg', { fileName: 'never.svg' })
     expect(structuredOf(result)).toEqual(refused)
@@ -415,7 +417,7 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
   it('AM-11: without fileName the export answers the value as before and no file is written', async () => {
     const { started, place, content } = await savingSetup()
     const result = await started.client.callTool('exportJson')
-    expect(structuredOf(result)).toEqual({ ok: true, value: content['exportJson'] })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, value: content['exportJson'] })
     expect(filesUnder(place.base)).toEqual([])
   })
 
@@ -430,7 +432,7 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
   })
 })
 
-// see AG-12
+// Spec: AG-12
 describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the format, is refused with badFileName', () => {
   const place = (): Place => placeOf(true)
   const bad: readonly (readonly [string, (base: string) => string])[] = [
@@ -452,10 +454,10 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
   it.each(bad)(`${CLAUSE_OUTSIDE} -- %s`, async (_label, make) => {
     const here = place()
     const started = await startRelay({ saveFolder: here.folder })
-    await connectPage(started, () => ({ result: { ok: true, value: 'x' } }))
+    await connectPage(started, () => ({ result: { isAccepted: true, value: 'x' } }))
     const result = await started.client.callTool('exportJson', { fileName: make(here.base) })
     expect(result['isError']).not.toBe(true)
-    expect(structuredOf(result)['ok']).toBe(false)
+    expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('badFileName')
     expect(filesUnder(here.base)).toEqual([])
   })
@@ -471,7 +473,7 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
       return
     }
     const started = await startRelay({ saveFolder: here.folder })
-    await connectPage(started, () => ({ result: { ok: true, value: 'x' } }))
+    await connectPage(started, () => ({ result: { isAccepted: true, value: 'x' } }))
     const result = await started.client.callTool('exportJson', { fileName: 'link/a.json' })
     expect(reasonOf(result)).toBe('badFileName')
     expect(filesUnder(outside)).toEqual([])
@@ -486,9 +488,9 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
   it.each(wrongExtensions)('design 5: %s refuses the name %s (the one extension is %s)', async (method, name) => {
     const here = place()
     const started = await startRelay({ saveFolder: here.folder })
-    await connectPage(started, () => ({ result: { ok: true, value: 'x' } }))
+    await connectPage(started, () => ({ result: { isAccepted: true, value: 'x' } }))
     const result = await started.client.callTool(method, { fileName: name })
-    expect(structuredOf(result)['ok']).toBe(false)
+    expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('badFileName')
     expect(filesUnder(here.base)).toEqual([])
   })
@@ -498,57 +500,57 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
     const elsewhere = join(here.base, 'elsewhere')
     mkdirSync(elsewhere)
     const result = await started.client.callTool('exportJson', { fileName: 'kept.json', saveFolder: elsewhere })
-    expect(structuredOf(result)['ok']).toBe(true)
+    expect(structuredOf(result)['isAccepted']).toBe(true)
     expect(filesUnder(elsewhere)).toEqual([])
     expect(existsSync(join(here.folder, 'kept.json'))).toBe(true)
   })
 })
 
-// see AG-12, AV-21
+// Spec: AG-12, AV-21
 describe('AG-12 (9) / design 5: saveFolderUnavailable when the folder cannot be made', () => {
   it('a save folder under a plain file -> refused with saveFolderUnavailable, nothing is written', async () => {
     const here = placeOf(true)
     const blocker = join(here.base, 'blocker')
     writeFileSync(blocker, 'a plain file')
     const started = await startRelay({ saveFolder: join(blocker, 'sub') })
-    await connectPage(started, () => ({ result: { ok: true, value: 'x' } }))
+    await connectPage(started, () => ({ result: { isAccepted: true, value: 'x' } }))
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })
-    expect(structuredOf(result)['ok']).toBe(false)
+    expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('saveFolderUnavailable')
     expect(filesUnder(here.base)).toEqual(['blocker'])
   })
 })
 
-// see AG-12, AV-21
-describe('AG-12 (9): a file that exists is not replaced unless overwrite is true, and the old content is kept as .bak', () => {
+// Spec: AG-12, AV-21
+describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is true, and the old content is kept as .bak', () => {
   it(`${CLAUSE_EXISTS} -- the setting is on by default: a second save of the name is refused with fileExists`, async () => {
     const { started, place, content } = await savingSetup()
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })
-    expect(structuredOf(result)['ok']).toBe(false)
+    expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('fileExists')
-    expect(readFileSync(join(place.folder, 'a.json'), 'utf8')).toBe(FIRST_TEXT)
+    expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe(FIRST_TEXT)
     expect(filesUnder(place.folder)).toEqual(['a.json'])
   })
 
-  it(`${CLAUSE_EXISTS} -- overwrite false is refused the same way`, async () => {
-    const { started, place, content } = await savingSetup({ confirmBeforeOverwrite: true })
+  it(`${CLAUSE_EXISTS} -- canOverwrite false is refused the same way`, async () => {
+    const { started, place, content } = await savingSetup({ confirmsBeforeOverwrite: true })
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
-    const result = await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: false })
+    const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: false })
     expect(reasonOf(result)).toBe('fileExists')
-    expect(readFileSync(join(place.folder, 'a.json'), 'utf8')).toBe(FIRST_TEXT)
+    expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe(FIRST_TEXT)
   })
 
-  it(`${CLAUSE_BACKUP} -- overwrite true replaces the file and the old content is a.json.bak`, async () => {
+  it(`${CLAUSE_BACKUP} -- canOverwrite true replaces the file and the old content is a.json.bak`, async () => {
     const { started, place, content } = await savingSetup()
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
-    const result = await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: true })
-    expect(structuredOf(result)).toEqual({ ok: true, savedTo: placeIn(place.folder, 'a.json'), bytes: 6, backedUpTo: placeIn(place.folder, 'a.json.bak') })
-    expect(readFileSync(join(place.folder, 'a.json'), 'utf8')).toBe('second')
-    expect(readFileSync(join(place.folder, 'a.json.bak'), 'utf8')).toBe(FIRST_TEXT)
+    const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'a.json'), bytes: 6, backupFilePath: placeIn(place.folder, 'a.json.bak') })
+    expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe('second')
+    expect(readRepoFile(join(place.folder, 'a.json.bak'), 'utf8')).toBe(FIRST_TEXT)
     expect(filesUnder(place.folder)).toEqual(['a.json', 'a.json.bak'])
   })
 
@@ -556,19 +558,19 @@ describe('AG-12 (9): a file that exists is not replaced unless overwrite is true
     const { started, place, content } = await savingSetup()
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
-    await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: true })
+    await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
     content['exportJson'] = 'third!'
-    const result = await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: true })
-    expect(structuredOf(result)['backedUpTo']).toBe(placeIn(place.folder, 'a.json.bak'))
-    expect(readFileSync(join(place.folder, 'a.json'), 'utf8')).toBe('third!')
-    expect(readFileSync(join(place.folder, 'a.json.bak'), 'utf8')).toBe('second')
+    const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
+    expect(structuredOf(result)['backupFilePath']).toBe(placeIn(place.folder, 'a.json.bak'))
+    expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe('third!')
+    expect(readRepoFile(join(place.folder, 'a.json.bak'), 'utf8')).toBe('second')
     expect(filesUnder(place.folder)).toEqual(['a.json', 'a.json.bak'])
   })
 
-  it('AV-21: overwrite true on a name that is not there writes it, backedUpTo is null and no .bak appears', async () => {
+  it('AV-21: canOverwrite true on a name that is not there writes it, backedUpTo is null and no .bak appears', async () => {
     const { started, place } = await savingSetup()
-    const result = await started.client.callTool('exportJson', { fileName: 'new.json', overwrite: true })
-    expect(structuredOf(result)).toEqual({ ok: true, savedTo: placeIn(place.folder, 'new.json'), bytes: Buffer.byteLength(FIRST_TEXT), backedUpTo: null })
+    const result = await started.client.callTool('exportJson', { fileName: 'new.json', canOverwrite: true })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'new.json'), bytes: Buffer.byteLength(FIRST_TEXT), backupFilePath: null })
     expect(filesUnder(place.folder)).toEqual(['new.json'])
   })
 
@@ -577,34 +579,34 @@ describe('AG-12 (9): a file that exists is not replaced unless overwrite is true
     await started.client.callTool('exportPng', { fileName: 'picture.png' })
     const newer = Buffer.from([1, 2, 3, 4])
     content['exportPng'] = newer.toString('base64')
-    const result = await started.client.callTool('exportPng', { fileName: 'picture.png', overwrite: true })
-    expect(structuredOf(result)['backedUpTo']).toBe(placeIn(place.folder, 'picture.png.bak'))
-    expect(readFileSync(join(place.folder, 'picture.png')).equals(newer)).toBe(true)
-    expect(readFileSync(join(place.folder, 'picture.png.bak')).equals(PNG_BYTES)).toBe(true)
+    const result = await started.client.callTool('exportPng', { fileName: 'picture.png', canOverwrite: true })
+    expect(structuredOf(result)['backupFilePath']).toBe(placeIn(place.folder, 'picture.png.bak'))
+    expect(readRepoFile(join(place.folder, 'picture.png')).equals(newer)).toBe(true)
+    expect(readRepoFile(join(place.folder, 'picture.png.bak')).equals(PNG_BYTES)).toBe(true)
   })
 
-  it('design 7: confirmBeforeOverwrite false -- an existing file is replaced without overwrite, and the .bak is still kept', async () => {
-    const { started, place, content } = await savingSetup({ confirmBeforeOverwrite: false })
+  it('design 7: confirmsBeforeOverwrite false -- an existing file is replaced without canOverwrite, and the .bak is still kept', async () => {
+    const { started, place, content } = await savingSetup({ confirmsBeforeOverwrite: false })
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })
-    expect(structuredOf(result)).toEqual({ ok: true, savedTo: placeIn(place.folder, 'a.json'), bytes: 6, backedUpTo: placeIn(place.folder, 'a.json.bak') })
-    expect(readFileSync(join(place.folder, 'a.json'), 'utf8')).toBe('second')
-    expect(readFileSync(join(place.folder, 'a.json.bak'), 'utf8')).toBe(FIRST_TEXT)
+    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'a.json'), bytes: 6, backupFilePath: placeIn(place.folder, 'a.json.bak') })
+    expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe('second')
+    expect(readRepoFile(join(place.folder, 'a.json.bak'), 'utf8')).toBe(FIRST_TEXT)
   })
 
   it('AG-12 (9): the relay reads no file -- an overwrite answer does not carry the old content', async () => {
     const { started, content } = await savingSetup()
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
-    const result = await started.client.callTool('exportJson', { fileName: 'a.json', overwrite: true })
+    const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
     expect(JSON.stringify(result)).not.toContain('first')
   })
 })
 
-// see AG-12
+// Spec: AG-12
 describe('AG-12 (9) -- the clauses slice 7 added, held verbatim', () => {
-  const requirements = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+  const requirements = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
   const clauses = [CLAUSE_WRITES, CLAUSE_OUTSIDE, CLAUSE_EXISTS, CLAUSE_BACKUP, CLAUSE_NO_DOCUMENT]
   it.each(clauses)('the specification says: %s', (clause) => {
     expect(requirements).toContain(clause)

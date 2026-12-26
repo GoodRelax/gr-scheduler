@@ -1,0 +1,18 @@
+{
+ "$schema": "../../development-rules/manuscript-schemas/agent-api-revisions.schema.json",
+ "$comment": [
+  "SINGLE SOURCE OF TRUTH of the Agent API revision ledger (AG-1 and AG-12 (7) of table T-035, JDG-4691, JDG-4705, CR-905).",
+  "One element per Agent API version, oldest first; the last element carries the version of agent-api-members.json.",
+  "whenRelayIsOlder says what a page of this version or newer does to an older GRS Relay; whenPageIsOlder says what GRS Relay of this version or newer does to an older page. refuse closes the link, recommendUpdate connects and recommends the update; a key that does nothing is not written.",
+  "tools/generate_agent_api.py reads it and prints the four lower bounds: minimumRelayAgentApiVersion and recommendedRelayAgentApiVersion into the page, minimumPageAgentApiVersion and recommendedPageAgentApiVersion into GRS Relay. Nobody writes a lower bound by hand."
+ ],
+ "revisions": [
+  {
+   "agentApiVersion": "1.0.0"
+  },
+  {
+   "agentApiVersion": "1.1.0",
+   "whenPageIsOlder": "recommendUpdate"
+  }
+ ]
+}

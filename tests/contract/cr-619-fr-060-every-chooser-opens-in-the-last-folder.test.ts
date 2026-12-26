@@ -17,11 +17,13 @@ import {
 
 const PICKER_ID = String(settingRow('S-452')['default']['lit']).replace(/^'|'$/g, '')
 
-const ONE_FOLDER = 'ファイルを選ばせる面は、目的を問わず、同じ 1 つのフォルダから開くこと（MUST）'
+const ONE_FOLDER = '`GRS` は、ファイルを選ばせる面を、目的を問わず、同じ 1 つのフォルダから開くこと'
+// Spec: IMPS-972
 const LAST_HANDLE =
-  '最後のそのファイルの取っ手を面に渡し、そのファイルのフォルダから開くこと（MUST）'
-const NO_KNOWN_FOLDER = '起動した直後の面に、既知のフォルダ（`documents` など）を `startIn` として渡してはならない（MUST NOT）'
-const CANCEL_KEEPS = '人が面を取り消したときは、渡す取っ手を変えない'
+  '`GRS` は、最後に読むか書いたファイルの取っ手を面に渡すこと。同じ起動のうちに人がファイルを読むか書いたとき、`GRS` は、面を最後に読むか書いたファイルのフォルダから開くこと。'
+// Spec: IMPS-975
+const NO_KNOWN_FOLDER = '`GRS` は、起動した直後の面に、既知のフォルダ（例: `documents`）を `startIn` として渡さないこと。'
+const CANCEL_KEEPS = '人が面を取り消したとき、`GRS` は、渡す取っ手を変えないこと。'
 const TWO_HANDLES = '上書きする先と、選ばせる面に渡す最後に読み書きしたファイルの 2 つであり、どちらも同じ起動のあいだだけ持つ'
 
 const BYTES = UTF8.encode('{"schemaVersion":"x"}')
@@ -45,7 +47,7 @@ function bench(): Bench {
     bytes: BYTES,
     suggestedFileName: file.name,
     extension,
-    shouldBecomeOpenedFile: becomesOpened,
+    isBecomingOpenedFile: becomesOpened,
     askToWriteOver: () => Promise.resolve(true),
   })
   const lastOf = (all: Record<string, unknown>[], what: string): Record<string, unknown> => {
@@ -104,6 +106,7 @@ describe('FR-060 (MUST) / S-452 -- every chooser is given the one id', () => {
     expect(Object.keys(one.lastSave())).not.toContain('startIn')
   })
 
+  // Spec: IMPS-973
   it('FR-060: open, overlay, save and every export are given the same single id', async () => {
     const one = bench()
     await one.openChosen(one.file('a.json'))
@@ -178,6 +181,7 @@ describe('FR-060 (MUST) -- the chooser opens where the last file was read or wri
     expect(one.lastOpen()['startIn'], 'FR-060: the SK-11 overwrite did not move the folder').toBe(opened.handle)
   })
 
+  // Spec: IMPS-976
   it('FR-060: a chooser the person closes leaves the handle as it was', async () => {
     const one = bench()
     const read = one.file('a.json')
@@ -197,6 +201,7 @@ describe('FR-060 (MUST NOT) -- nothing is stored', () => {
     scope['indexedDB'] = held.indexedDB
   })
 
+  // Spec: IMPS-974
   it('FR-060: neither the folder nor the handle reaches localStorage or IndexedDB', async () => {
     const writes: string[] = []
     scope['localStorage'] = {

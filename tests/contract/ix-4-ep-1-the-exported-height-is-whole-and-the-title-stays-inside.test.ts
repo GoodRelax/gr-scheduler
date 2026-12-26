@@ -38,14 +38,14 @@ const cellOf = (table: string, id: string, heading: string): string => {
 const numbersIn = (cell: string): number[] =>
   (cell.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number).filter((one) => Number.isFinite(one))
 
-// see S-81
+// Spec: S-81
 const [S_81_WIDTH, S_81_HEIGHT] = numbersIn(cellOf('T-204', 'S-81', DEFAULT_COLUMN)) as [
   number,
   number,
 ]
-// see S-217
+// Spec: S-217
 const S_217_CAP = numbersIn(cellOf('T-204', 'S-217', DEFAULT_COLUMN))[0] as number
-// see S-225
+// Spec: S-225
 const S_225 = numbersIn(cellOf('T-206', 'S-225', DEFAULT_COLUMN))[0] as number
 
 const SETTINGS = ((): DocumentSettings => {
@@ -60,7 +60,7 @@ const TITLE = 'Plan of record'
 
 const VIEW: ScreenView = {
   language: 'en',
-  frame: { isFullScreen: false, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
+  frame: { isFullScreen: false, taskGroupPanel: { x: 0, y: 0, width: 0, height: 0 }, dividers: [], scrollbars: [] } as unknown as ScreenFrame,
   appHeaderItems: {
     documentTitle: TITLE,
     openedFileName: null,
@@ -95,7 +95,7 @@ const sceneOn = (screen: Screen): ExportScene => {
   }
   return {
     svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
-    regions: regionsFromScreen(env, SETTINGS),
+    regions: regionsFromScreen(env, SETTINGS, 0),
     screenView: VIEW,
     settings: SETTINGS,
     themePreference: 'light',
@@ -149,10 +149,10 @@ const watchedRasterizer = (): Watched => {
   }
 }
 
-// see IX-4, FR-080
+// Spec: IX-4, FR-080
 const rawOf = (screen: Screen): number => (screen.height * S_81_WIDTH) / screen.width
 
-// see IX-4, S-217
+// Spec: IX-4, S-217
 const underTheCapOnlyOnceWhole = ((): Screen => {
   for (let width = 1377; width < 2 * S_81_WIDTH; width += 1) {
     const height = Math.floor((S_217_CAP * width) / S_81_WIDTH)
@@ -162,7 +162,7 @@ const underTheCapOnlyOnceWhole = ((): Screen => {
   throw new Error('no screen puts the raw height strictly between S-217 - 1 and S-217')
 })()
 
-// see IX-4, S-217
+// Spec: IX-4, S-217
 const exactlyTheCap = ((): Screen => {
   for (let width = 400; width < 2 * S_81_WIDTH; width += 1) {
     if ((S_217_CAP * width) % S_81_WIDTH === 0) return { width, height: (S_217_CAP * width) / S_81_WIDTH }
@@ -190,6 +190,7 @@ const FITTING: readonly (Screen & { readonly why: string })[] = [
 ]
 
 describe('FR-025 IX-4 -- the exported height is the least whole pixel count that holds the picture (DFC-1143)', () => {
+  // Spec: IMPS-956, IMPS-959, IX-1
   it.each(FITTING)('exportSvg on $width x $height ($why)', (screen) => {
     const scene = sceneOn(screen)
     const raw = rawHeightOf(scene)
@@ -250,7 +251,7 @@ interface Fractional extends Screen {
   readonly why: string
 }
 
-// see IX-4, NS-3
+// Spec: IX-4, NS-3
 const nearestToTheGridHalf = (): readonly Fractional[] => {
   let below: Fractional | null = null
   let above: Fractional | null = null
@@ -277,11 +278,11 @@ const nearestToTheGridHalf = (): readonly Fractional[] => {
   return [below, above]
 }
 
-// see IX-4
+// Spec: IX-4
 const theExampleOfIx4 = ((): Fractional => {
   const row = specTable('T-241').rows.find((one) => one.id === 'IX-4')
   if (row === undefined) throw new Error('table T-241 has no row IX-4')
-  const cell = (row.cells[row.cells.length - 1] ?? '').replace(/`/g, '')
+  const cell = (row.by['規則'] ?? '').replace(/`/g, '')
   const marker = cell.indexOf(String.fromCharCode(0x4f8b))
   if (marker < 0) throw new Error('IX-4 no longer gives its worked example')
   const numbers = numbersIn(cell.slice(marker))
@@ -323,6 +324,7 @@ const REFUSED: readonly (Screen & { readonly why: string })[] = [
 ]
 
 describe('FR-025 IX-5 -- past S-217 nothing is written (DFC-1143)', () => {
+  // Spec: IX-2, IX-9
   it.each(REFUSED)('exportSvg and exportPng refuse $width x $height ($why)', async (screen) => {
     const scene = sceneOn(screen)
     expect(rawHeightOf(scene)).toBeGreaterThan(S_217_CAP)
@@ -348,9 +350,9 @@ interface DrawnTitle {
 
 const titleOf = (svg: string): DrawnTitle => {
   const text = /<text\b[^>]*>/.exec(svg)?.[0]
-  if (text === undefined) throw new Error('the export drew no <text> for the Document Title')
+  if (text === undefined) throw new Error('the export drew no <text> for the Project Title')
   const attr = (name: string): number => Number(new RegExp(`\\s${name}="([^"]*)"`).exec(text)?.[1] ?? NaN)
-  expect(svg.includes(`>${TITLE}</text>`), 'EP-1: the first <text> is the Document Title').toBe(true)
+  expect(svg.includes(`>${TITLE}</text>`), 'EP-1: the first <text> is the Project Title').toBe(true)
   return { y: attr('y'), fontSize: attr('font-size') }
 }
 
@@ -364,7 +366,7 @@ const TITLED: readonly Screen[] = [
   { width: 1600, height: 900, appHeaderHeight: 48 },
 ]
 
-describe('T-076 EP-1 -- the exported Document Title stands inside its band (DFC-1144)', () => {
+describe('T-076 EP-1 -- the exported Project Title stands inside its band (DFC-1144)', () => {
   it.each(TITLED)('on $width x $height with a $appHeaderHeight px band', (screen) => {
     const scene = sceneOn(screen)
     const ratio = ratioOf(scene)
@@ -377,7 +379,7 @@ describe('T-076 EP-1 -- the exported Document Title stands inside its band (DFC-
     ).toBeCloseTo(S_225 * S_235 * ratio, 1)
     expect(
       title.y - title.fontSize,
-      'EP-1 (MUST NOT) "the Document Title position must not move": the screen shows the title inside the band, so its em box above the baseline starts inside the picture (top >= 0)',
+      'EP-1 (MUST NOT) "the Project Title position must not move": the screen shows the title inside the band, so its em box above the baseline starts inside the picture (top >= 0)',
     ).toBeGreaterThanOrEqual(band.y * ratio - 0.01)
     expect(
       title.y,

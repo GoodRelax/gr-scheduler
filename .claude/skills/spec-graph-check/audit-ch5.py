@@ -5,8 +5,12 @@ Green means the claim matches what is actually written -- it does not mean the
 design is right.  Run with PYTHONIOENCODING=utf-8.
 """
 import json
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
+import spec_files  # noqa: E402
 
 DESIGN = "docs/spec/05-07-design.md"
 # ⭐ Table T-064 is printed into its own document from
@@ -30,7 +34,7 @@ CHANGELOG = "docs/development-records/changelog.md"
 # rule that a break runs through stops being found.
 _BREAK = re.compile(u"<br[ ]*/?>", re.I)
 _HARD = re.compile(u"  " + chr(10) + u"(?:[ ]*>[ ]?)?")
-design = _HARD.sub(u"", _BREAK.sub(u"", open(DESIGN, encoding="utf-8").read()))
+design = _HARD.sub(u"", _BREAK.sub(u"", spec_files.read_spec_file(DESIGN)))
 published = _HARD.sub(u"", _BREAK.sub(u"", open(PUBLISHED, encoding="utf-8").read()))
 tables = design + chr(10) * 2 + published
 glossary = open(GLOSSARY, encoding="utf-8").read()
@@ -89,7 +93,9 @@ check("prose '表 T-065 は N 行' == T-065 rows", stated(r"表 T-065 は (\d+) 
 # 部品 (forbidden by T-006b A-17) is NOT counted here any more.  It moved to
 # check 32 of style-checks.py, which check.sh runs -- this file does not, so a
 # word this file caught was caught by nobody.  Two copies would part company.
-check("T-063 rows", len(ut), 17)
+# 17 -> 18 on 2026-12-04: UT-18 (ImportDocument split into import-document.ts and import-report.ts, DFC-3738 RVF-35).
+# 18 -> 19 on 2026-12-12: UT-19 (McpRelayServer split into mcp-relay-server.ts and default-browser.ts, CR-880).
+check("T-063 rows", len(ut), 19)
 
 # SU-1 defines a component by its public entry.  The earlier wording -- "it
 # publishes an interface outward" -- was false for 7 of the 34 (CP-25 publishes
@@ -102,7 +108,7 @@ check("T-074 SU-1 defines a component by its entry",
 # the abandoned wording zero times and the changelog exactly once -- the same
 # two claims as before P2-1, now that the changelog is a file of its own.
 check("the abandoned definition survives only in the record",
-      dict({d: open("docs/spec/%s.md" % d, encoding="utf-8").read().count("外へインターフェースを公開")
+      dict({d: spec_files.read_spec_file("docs/spec/%s.md" % d).count("外へインターフェースを公開")
             for d in SPEC},
            changelog=open(CHANGELOG, encoding="utf-8").read().count("外へインターフェースを公開")),
       {"01-04-requirements": 0, "05-07-design": 0, "08-10-test": 0,
@@ -188,7 +194,7 @@ if unreached:
 
 print()
 print("== table T-075: the unit inventory ==")
-PURITY = {"pure", "semi-pure-a", "semi-pure-b", "non-pure"}
+PURITY = {"pure", "semi-pure-immutable", "semi-pure-mutable", "non-pure"}
 
 
 def kebab(name):

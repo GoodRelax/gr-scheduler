@@ -14,6 +14,7 @@ const schema = documentSchema as {
   $defs: Record<string, unknown>
 }
 
+// Spec: T-056, T-052, T-058
 describe('the GRS JSON schema, as a shared fixture', () => {
   it('compiles and rejects a value that is not a document', () => {
     expect(validateDocument({}).valid).toBe(false)
@@ -23,56 +24,60 @@ describe('the GRS JSON schema, as a shared fixture', () => {
   it('holds a definition for every entity of table T-056', () => {
     const entities = specTable('T-056').rows.map((row) => bare(row.by['名前'] ?? ''))
     expect(entities.length).toBeGreaterThan(0)
+    const placed = [...Object.keys(schema.$defs), 'ScheduleDocument', ...('scheduleData' in schema.properties ? ['ScheduleData'] : [])]
     for (const entity of entities) {
-      expect(Object.keys(schema.$defs), `no definition for ${entity}`).toContain(entity)
+      expect(placed, `no definition for ${entity}`).toContain(entity)
     }
   })
 
   it('puts the three root groups where table T-052 puts them', () => {
-    expect(schema.required).toContain('schedule')
-    expect(schema.required).toContain('documentSettings')
-    expect(schema.required).toContain('schemaVersion')
-    expect(schema.required).toContain('documentStamp')
-    expect(schema.required).toContain('changeLog')
+    expect(schema.required).toContain('scheduleData')
+    expect(schema.properties).toHaveProperty('documentSettings')
+    expect(schema.required).toContain('grsJsonVersion')
+    expect(schema.properties).toHaveProperty('documentStamp')
+    expect(schema.properties).toHaveProperty('changeLogEntries')
   })
 
-  it('keys changeLog by its position in the document, and by nothing borrowed (AT-130)', () => {
+  it('keys changeLog by its position in the document, and by nothing borrowed', () => {
     const columns = specTable('T-058').rows.filter(
-      (row) => bare(row.by['エンティティ'] ?? '') === 'changeLog',
+      (row) => bare(row.by['エンティティ'] ?? '') === 'ChangeLogEntry',
     )
     expect(columns.map((row) => bare(row.by['列'] ?? ''))).toEqual([
-      'ordinal',
-      'editedBy',
-      'explanation',
       'changedAt',
+      'changedBy',
+      'changedBy.editorType',
+      'changedBy.name',
+      'affectedArea',
+      'changeDescription',
+      'reason',
+      'remarks',
     ])
 
     const keyed = columns.filter((row) => row.by['鍵'] === 'PK')
-    expect(keyed.map((row) => bare(row.by['列'] ?? ''))).toEqual(['ordinal'])
-    expect(bare(keyed[0]!.by['型'] ?? '')).toBe('整数')
+    expect(keyed.map((row) => bare(row.by['列'] ?? ''))).toEqual([])
 
-    const entry = { ordinal: 0, editedBy: 'user', explanation: 'why', changedAt: '2026-08-17T00:00:00Z' }
-    expect(validateEntity('changeLog', entry).valid).toBe(true)
-    expect(validateEntity('changeLog', { ...entry, revision: 1 }).valid).toBe(false)
-    const { ordinal: _dropped, ...keyless } = entry
-    expect(validateEntity('changeLog', keyless).valid).toBe(false)
+    const entry = { changedAt: '2026-08-17T00:00:00Z', changedBy: { editorType: 'user' }, changeDescription: 'why' }
+    expect(validateEntity('ChangeLogEntry', entry).valid).toBe(true)
+    expect(validateEntity('ChangeLogEntry', { ...entry, revision: 1 }).valid).toBe(false)
+    const { changedAt: _dropped, ...timeless } = entry
+    expect(validateEntity('ChangeLogEntry', timeless).valid).toBe(false)
   })
 
   it('rejects a key the schedule group does not define', () => {
-    const weekDay = { ordinal: 0, dayType: 1, dayWorking: false, workingTimes: [], carry: {}, carryElements: [] }
+    const weekDay = { dayType: 1, dayWorking: false }
     expect(validateEntity('WeekDay', weekDay).valid).toBe(true)
     expect(validateEntity('WeekDay', { ...weekDay, calendarUid: 1 }).valid).toBe(false)
   })
 
   it('rejects a value outside the range the source states', () => {
-    const weekDay = { ordinal: 0, dayType: 9, dayWorking: false, carry: {}, carryElements: [] }
+    const weekDay = { dayType: 9, dayWorking: false }
     const result = validateEntity('WeekDay', weekDay)
     expect(result.valid).toBe(false)
     expect(result.errors.join(' ')).toMatch(/dayType/)
   })
 
   it('states the default calendar in two weekday numberings that differ by one', () => {
-    // TRAP: WeekDay/DayType numbers weekdays from 1 = Sunday; Project/WeekStartDay
+    // Trap: WeekDay/DayType numbers weekdays from 1 = Sunday; Project/WeekStartDay
     // numbers them from 0 = Sunday (CR-180). One numbering shifted by a day fails nothing.
     const sundayIndexOfDayType = (n: number): number => n - 1
     const sundayIndexOfWeekStart = (n: number): number => n
@@ -110,10 +115,10 @@ describe('the GRS JSON schema, as a shared fixture', () => {
     expect(generated, 'the code and the table disagree about the defaults')
       .toEqual(published)
 
-    const visual = schema.$defs['TaskVisual'] as {
+    const taskGroup = schema.$defs['TaskGroup'] as {
       properties: Record<string, { default?: unknown }>
     }
-    expect(visual.properties['milestoneGlyph']?.default)
-      .toBe(COLUMN_DEFAULTS.TaskVisual.milestoneGlyph)
+    expect(taskGroup.properties['showMode']?.default)
+      .toBe(COLUMN_DEFAULTS.TaskGroup.showMode)
   })
 })

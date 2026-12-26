@@ -1,7 +1,7 @@
 // CR-712 wave 2 spec-only cases on the shipped build: NT-2 -- a timed notice leaves after S-542, held while the pointer is over it.
 
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { specTable, unbroken } from '../contract/spec-table'
 import { VIEWPORT, launch } from '../use-case/uc-harness'
@@ -10,30 +10,30 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
-const REQUIREMENTS = unbroken(readFileSync(join(SPEC, '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 
-const WORDS = JSON.parse(readFileSync(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
-  readonly reasons: readonly { readonly rowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
+const WORDS = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.json'), 'utf8')) as {
+  readonly reasons: readonly { readonly specTableRowId: string; readonly text: { readonly ja: string; readonly en: string } }[]
 }
 
 const NT_2_GONE_AFTER_S_542 =
-  'その通知は、立ってから `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経ったら、人の操作を待たずに消すこと（MUST）'
-const NT_2_NOT_COUNTED_UNDER_THE_POINTER = 'ポインタがその通知の箱の上にある間は数えないこと（MUST）'
-const NT_2_COUNTED_AGAIN_AFTER_LEAVING = '箱から離れたら `S-542` を始めから数え直すこと（MUST）'
-const NT_2_COUNTED_AGAIN_WHEN_BUNDLED = '同じ理由が上がって `NT-3` で束ねたときも、始めから数え直すこと（MUST）'
-const NT_2_ONLY_TIMED_ROWS = '時間で消すのは、表 T-233 の表示の仕方が「時間で消す」の理由の通知だけとする（MUST）'
+  'その通知が立ってから `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経ったとき、`GRS` は、人の操作を待たずにその通知を消すこと'
+const NT_2_NOT_COUNTED_UNDER_THE_POINTER = 'ポインターがその通知ボックスの上にある間、`GRS` は、`S-542` の経過を数えないこと'
+const NT_2_COUNTED_AGAIN_AFTER_LEAVING = 'ポインターが箱から離れたとき、`GRS` は、`S-542` を始めから数え直すこと'
+const NT_2_COUNTED_AGAIN_WHEN_BUNDLED = '同じ理由が上がって `NT-3` で束ねたとき、`GRS` は、`S-542` を始めから数え直すこと'
+const NT_2_ONLY_TIMED_ROWS = '`GRS` は、時間で消す通知を、表 T-233 の表示の仕方が「時間で消す」の理由の通知だけとすること'
 const NT_2_OK_STILL_DISMISSES = '`NT-8` の消し方（`OK`・`Enter`・`Esc`）はそのまま当たる —— 先に人が消してよい。'
 
 const NOTIFICATION_AREA = '[data-role="Notification Area"]'
 
 const COPY_PROMPT = 'IC-115'
 
-// WHY: a margin either side of each deadline, wide enough for a frame and a poll, narrow enough to tell a pause from a restart.
+// Why: a margin either side of each deadline, wide enough for a frame and a poll, narrow enough to tell a pause from a restart.
 const MARGIN_MS = 700
 
 const POLL_MS = 100
 
-// see T-206, S-542
+// Spec: T-206, S-542
 /** @purity pure */
 function s542Ms(): number {
   const row = specTable('T-206').rows.find((one) => one.id === 'S-542')
@@ -44,13 +44,13 @@ function s542Ms(): number {
 }
 
 /** @purity pure */
-function wordsOf(rowId: string): readonly string[] {
-  const found = WORDS.reasons.find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no ${rowId}`)
+function wordsOf(specTableRowId: string): readonly string[] {
+  const found = WORDS.reasons.find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no ${specTableRowId}`)
   return [found.text.ja, found.text.en]
 }
 
-// WHY: the host clipboard is replaced, so the copy succeeds (RS-65) or is refused (RS-15) whatever the browser allows.
+// Why: the host clipboard is replaced, so the copy succeeds (RS-65) or is refused (RS-15) whatever the browser allows.
 const CLIPBOARD_STAND_IN = (refuse: boolean): void => {
   const board = navigator.clipboard as unknown as Record<string, unknown> | undefined
   if (board === undefined) return
@@ -67,17 +67,17 @@ async function openWithClipboard(page: Page, refuse: boolean): Promise<void> {
   await launch(page)
 }
 
-/** @purity semi-pure-b */
-async function told(page: Page, rowId: string): Promise<boolean> {
+/** @purity semi-pure-mutable */
+async function told(page: Page, specTableRowId: string): Promise<boolean> {
   const said = await page.evaluate(
     (area: string) => Array.from(document.querySelectorAll(area)).map((one) => one.textContent ?? '').join(' | '),
     NOTIFICATION_AREA,
   )
-  return wordsOf(rowId).some((words) => said.includes(words))
+  return wordsOf(specTableRowId).some((words) => said.includes(words))
 }
 
-/** @purity semi-pure-b */
-async function noticeBox(page: Page, rowId: string): Promise<{ x: number; y: number; w: number; h: number } | null> {
+/** @purity semi-pure-mutable */
+async function noticeBox(page: Page, specTableRowId: string): Promise<{ x: number; y: number; w: number; h: number } | null> {
   return page.evaluate(
     ({ area, words }: { area: string; words: readonly string[] }) => {
       const holder = document.querySelector(area)
@@ -88,11 +88,11 @@ async function noticeBox(page: Page, rowId: string): Promise<{ x: number; y: num
       const box = card.getBoundingClientRect()
       return { x: box.x, y: box.y, w: box.width, h: box.height }
     },
-    { area: NOTIFICATION_AREA, words: wordsOf(rowId) },
+    { area: NOTIFICATION_AREA, words: wordsOf(specTableRowId) },
   )
 }
 
-// see NT-2
+// Spec: NT-2
 /** @purity non-pure */
 async function moveAwayFromNotices(page: Page): Promise<void> {
   const area = await page.evaluate((selector: string) => {
@@ -111,7 +111,7 @@ async function moveAwayFromNotices(page: Page): Promise<void> {
   await page.mouse.move(spot.x, spot.y)
 }
 
-// see IC-115, FR-068
+// Spec: IC-115, FR-068
 /** @purity non-pure */
 async function pressCopy(page: Page): Promise<void> {
   const at = await page.evaluate((icon: string) => {
@@ -126,18 +126,15 @@ async function pressCopy(page: Page): Promise<void> {
 }
 
 /** @purity non-pure */
-async function firstTold(page: Page, rowId: string): Promise<number> {
-  const deadline = Date.now() + 5_000
-  while (Date.now() < deadline) {
-    if (await told(page, rowId)) return Date.now()
-    await page.waitForTimeout(POLL_MS)
-  }
-  throw new Error(`${rowId} was never told`)
+async function firstTold(page: Page, specTableRowId: string): Promise<number> {
+  await expect.poll(() => told(page, specTableRowId), { message: `${specTableRowId} was told`, timeout: 5_000, intervals: [POLL_MS] }).toBe(true)
+  return Date.now()
 }
 
 /** @purity non-pure */
 async function waitUntil(page: Page, at: number): Promise<void> {
   const left = at - Date.now()
+  // Why: NT-2 (the notice leaves S-542 after it is told) -- elapsed time is what this case tests.
   if (left > 0) await page.waitForTimeout(left)
 }
 
@@ -183,7 +180,7 @@ test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
     expect(await told(page, 'RS-65'), NT_2_NOT_COUNTED_UNDER_THE_POINTER).toBe(true)
     await moveAwayFromNotices(page)
     const left = Date.now()
-    // STEP: past where a resumed count would end (half of S-542), short of a restarted one
+    // Step: past where a resumed count would end (half of S-542), short of a restarted one
     await waitUntil(page, left + s542 / 2 + MARGIN_MS)
     expect(await told(page, 'RS-65'), NT_2_COUNTED_AGAIN_AFTER_LEAVING).toBe(true)
     await waitUntil(page, left + s542 + MARGIN_MS * 2)
@@ -218,8 +215,7 @@ test.describe(`NT-2 (MUST): ${NT_2_GONE_AFTER_S_542}`, () => {
     await pressCopy(page)
     const shown = await firstTold(page, 'RS-65')
     await page.keyboard.press('Escape')
-    await page.waitForTimeout(POLL_MS * 3)
+    await expect.poll(() => told(page, 'RS-65'), NT_2_OK_STILL_DISMISSES).toBe(false)
     expect(Date.now() - shown, 'premise: the check ran before S-542').toBeLessThan(s542Ms())
-    expect(await told(page, 'RS-65'), NT_2_OK_STILL_DISMISSES).toBe(false)
   })
 })

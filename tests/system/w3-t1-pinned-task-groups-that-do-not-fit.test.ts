@@ -1,19 +1,20 @@
 // W3 spec-only case on the shipped build: FR-098 -- pinned task groups that do not fit on the screen are not drawn, and none is drawn cut.
 
 import { expect, test, type Browser } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 import { unbroken } from '../contract/spec-table'
 import { CLEARING_UP_MS, launchReferenceBrowser } from './live-app'
 import { openDocument, openStage } from './cr-570-tree-state-stage'
 import { rowIdOf, taskGroupsDocument } from './w3-t1-stage'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-// WHY: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
+// Spec: IMPS-792
+// Why: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_098_NOT_DRAWN =
-  'それ以外の理由で描くのをやめてはならない（MUST NOT）。⭐ **入りきらないときが要るのは、無いと本行が同じ要求の「入りきらないタスクグループを描かないこと（MUST）'
-const FR_098_RULE = '⭐ ピン止めしたタスクグループが画面に収まらないときは、入りきらないタスクグループを描かないこと（MUST）'
+  '`GRS` は、ピン止めしたタスクグループを描かない場合を、`FR-018` の 表 T-329 の種類「すべて要る」の行のどれかが成り立たないときと、帯が `Task Group Lanes` に収まらず入りきらないときに限ること'
+const FR_098_RULE = 'ピン止めしたタスクグループが画面に収まらないとき、`GRS` は、入りきらないタスクグループを描かないこと'
 
 const PINNED = [0, 1, 2, 3, 4].map(rowIdOf)
 
@@ -41,7 +42,7 @@ test.describe(`FR-098 (MUST): ${FR_098_NOT_DRAWN.slice(-30)}`, () => {
     if (browser === null) throw new Error('no browser')
     const opened = await openStage(browser)
     try {
-      await openDocument(opened.page, 'w3-t1-pins.json', taskGroupsDocument({ rows: 10, settings: { zoomY: 20, pinnedTaskGroupIds: PINNED } }))
+      await openDocument(opened.page, 'w3-t1-pins.json', taskGroupsDocument({ rows: 10, settings: { verticalZoom: { ratio: 20 }, pinnedTaskGroupIds: PINNED } }))
       const drawn = await opened.page.evaluate((ids: readonly string[]) => {
         const svg = document.querySelector('[data-role="Schedule Canvas"] svg')
         const area = svg?.getBoundingClientRect()

@@ -1,6 +1,6 @@
 // CR-718 spec-only cases: a bar shape pressed and released without a drag makes no task, carries RS-53, and stands no notice (FR-001 TC-8, FR-076).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bare, specTable, unbroken } from './spec-table'
 import { DISPLAY_WORDS, pointerOf, taskGroupDocument, shell, type ShellBench } from '../unit/cr-541-stage'
 
-// WHY: the shell sends every event to the session through advanceScreenSession (notices/noticeRaised, T-290); a hidden
+// Why: the shell sends every event to the session through advanceScreenSession (notices/noticeRaised, T-290); a hidden
 // reason is raised and stands no card, so the raise is only visible on this seam.
 const seen = vi.hoisted(() => ({ raised: [] as string[] }))
 
@@ -23,17 +23,18 @@ vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', asyn
   }
 })
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
-const TC_8_CARRIES_THE_REASON = '⭐ 作らなかった理由として 表 T-233 の `RS-53` を運ぶこと（MUST）'
-const A_CLICK_MAKES_NO_BAR_TASK = '⛔ クリックでは、バーの形状のタスクを作らないこと（MUST NOT）'
+const TC_8_CARRIES_THE_REASON = 'もしクリックでバーの形状のタスクを作らなかった場合、`GRS` は、作らなかった理由として 表 T-233 の `RS-53` を `FR-029` の運び方で運ぶこと。'
+const A_CLICK_MAKES_NO_BAR_TASK = '`GRS` は、クリックではバーの形状のタスクを作らないこと。'
 const A_BAR_SHAPE_DRAG_MAKES_THE_SPAN =
-  '⭐ バーの形状（表 T-012 の `SH-1` 〜 `SH-4`）を構えてドラッグしたときは、引いた期間のタスクを作ること（MUST）'
-const A_MILESTONE_IS_PLACED_BY_A_PRESS_ALONE = '⛔ マイルストーンは押すだけで置くこと（MUST）'
+  'バーの形状（表 T-012 の `SH-1` 〜 `SH-4`）を構えている間、ドラッグしたとき、`GRS` は引いた期間のタスクを作ること。'
+const A_MILESTONE_IS_PLACED_BY_A_PRESS_ALONE = 'マイルストーンの形状を構えている間、押したとき、`GRS` は押しただけでマイルストーンを置くこと。'
+// Spec: IMPS-1132
 const A_HIDDEN_REASON_STANDS_NO_CARD =
-  '「出さない」の理由は、上げられても通知の欄に 1 枚を立てない —— 行は理由として残り、`Agent API` の拒否の値（表 T-035 の `AG-9a`）はその行を運ぶ。'
+  '表示の仕方が「出さない」の理由が上がったとき、`GRS` は通知の欄に 1 枚を立てないこと。`GRS` は、`Agent API` の拒否の値（表 T-035 の `AG-9a`）に、「出さない」の理由の行を運ぶこと。'
 const THE_TEXT_DOES_NOT_DECIDE_AGAIN =
-  '⛔ 要求の本文に「告げる」と書かれていても、出すかどうかを本文で決め直してはならない（MUST NOT） —— 欄が唯一の正である。'
+  '⚠️ 要求の本文は、「告げる」と書いていても、理由を出すかどうかを本文で決め直さない。'
 
 describe('FR-001 / FR-076 -- the clauses this file is driven by still stand', () => {
   it.each([
@@ -53,11 +54,11 @@ interface Entrance {
   readonly surface: string
 }
 
-// see T-109, T-012
+// Spec: T-109, T-012
 /** @purity pure */
 function entranceArming(arm: string, shapeRow: string | null): Entrance {
   const found = specTable('T-109').rows.filter(
-    (row) => bare(row.by['構え'] ?? '') === arm && (shapeRow === null || bare(row.by['何の入口か'] ?? '') === shapeRow),
+    (row) => bare(row.by['構えている図形'] ?? '') === arm && (shapeRow === null || bare(row.by['何の入口か'] ?? '') === shapeRow),
   )
   if (found.length === 0) throw new Error(`table T-109 arms ${arm} ${shapeRow ?? ''} from no entrance`)
   const first = found[0] as (typeof found)[number]
@@ -72,9 +73,9 @@ const GROUND = { x: 700, y: 400 }
 const FAR_GROUND = { x: 1000, y: 460 }
 
 /** @purity pure */
-function wordsOf(rowId: string): { readonly ja: string; readonly en: string } {
-  const found = (DISPLAY_WORDS.reasons as { rowId: string; text: { ja: string; en: string } }[]).find((one) => one.rowId === rowId)
-  if (found === undefined) throw new Error(`the dictionary holds no ${rowId}`)
+function wordsOf(specTableRowId: string): { readonly ja: string; readonly en: string } {
+  const found = (DISPLAY_WORDS.reasons as { specTableRowId: string; text: { ja: string; en: string } }[]).find((one) => one.specTableRowId === specTableRowId)
+  if (found === undefined) throw new Error(`the dictionary holds no ${specTableRowId}`)
   return found.text
 }
 
@@ -92,7 +93,7 @@ function emptyShell(): ShellBench {
   return bench
 }
 
-const tasksOf = (bench: ShellBench): any[] => (bench.loop.document() as any).schedule.tasks
+const tasksOf = (bench: ShellBench): any[] => (bench.loop.document() as any).scheduleData.tasks ?? []
 
 describe('TC-8 -- a bar shape pressed and released without travel makes no task and carries RS-53', () => {
   it.each([
@@ -121,9 +122,9 @@ describe('TC-8 -- a bar shape pressed and released without travel makes no task 
     expect(seen.raised, 'premise: RS-53 was raised').toContain('RS-53')
     expect(bench.notices(), THE_TEXT_DOES_NOT_DECIDE_AGAIN).toEqual([])
     const said = bench.notices().join(' | ')
-    for (const rowId of ['RS-53', 'RS-27', 'RS-10', 'RS-15']) {
+    for (const specTableRowId of ['RS-53', 'RS-27', 'RS-10', 'RS-15']) {
       for (const language of ['ja', 'en'] as const) {
-        expect(said.includes(wordsOf(rowId)[language]), `${rowId} words (${language}) are not on the screen`).toBe(false)
+        expect(said.includes(wordsOf(specTableRowId)[language]), `${specTableRowId} words (${language}) are not on the screen`).toBe(false)
       }
     }
   })

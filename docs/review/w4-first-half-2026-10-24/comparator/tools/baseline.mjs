@@ -1,9 +1,9 @@
 // node tools/baseline.mjs <checkout-root> [part...]
 // Runs each part twice into out/<part>.run1.txt / .run2.txt, checks the two are byte-identical (sha256 of
-// the files), and copies run1 to baseline-<part>.txt.
+// the files), and copies run1 to baseline-<part>.txt. Each run's console goes to out/<part>.runN.txt.log.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, readFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -17,7 +17,9 @@ for (const part of parts) {
   for (const run of [1, 2]) {
     const out = join(KIT, 'out', `${part}.run${run}.txt`)
     const started = Date.now()
-    const done = spawnSync(process.execPath, [join(KIT, 'run.mjs'), root, part, out], { encoding: 'utf8' })
+    const done = spawnSync(process.execPath, [join(KIT, 'run.mjs'), root, part, out], { encoding: 'utf8', maxBuffer: 1 << 28 })
+    // The run's console (vitest output, and MARK lines when COMPARATOR_MARKS=1) is kept next to the output.
+    writeFileSync(out + '.log', done.stdout + done.stderr)
     if (done.status !== 0) {
       console.log(done.stdout.slice(-4000), done.stderr.slice(-4000))
       throw new Error(`${part} run ${run} failed`)

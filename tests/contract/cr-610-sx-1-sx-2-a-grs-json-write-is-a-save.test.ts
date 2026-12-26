@@ -15,10 +15,10 @@ import { specTable } from './spec-table'
 const T_340 = specTable('T-340')
 
 const SX_1_MOVES_THE_TARGET =
-  '書けたファイルが上書きする先になるかは、`FR-096` の 表 T-340 に従うこと（MUST）'
-const FORM_NOT_ENTRANCE = '書けた後に何が動くかは、入口ではなく書いた形式で決まる'
-// WHY: CR-731 added SX-3, so the note now says "every row" where it said "either row".
-const NOTHING_MOVES_ON_FAILURE = '書けなかったときは、どの行でも何も動かさないこと（MUST）'
+  '`GRS` は、書けたファイルが上書きする先になるかを、`FR-096` の 表 T-340 に従って決めること'
+const FORM_NOT_ENTRANCE = '`GRS` は、書けた後に動くものを、入口ではなく書いた形式で決めること。'
+// Why: CR-731 added SX-3, so the note now says "every row" where it said "either row".
+const NOTHING_MOVES_ON_FAILURE = 'もし書けなかった場合、`GRS` は、表 T-340 のどの行のものも動かさないこと。'
 
 const PLAIN_SHELL =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
@@ -36,7 +36,7 @@ function eventSource(key: string): readonly string[] {
 }
 
 describe('T-340 / FR-060 / T-290 -- the manuscript still says it', () => {
-  // WHY: CR-731 added SX-3 (the backup before a fix); SX-1 and SX-2 still lead the table unchanged.
+  // Why: CR-731 added SX-3 (the backup before a fix); SX-1 and SX-2 still lead the table unchanged.
   it('T-340 holds SX-1 and SX-2 first, a save that sends documentFileSaved and an export that sends documentFileWriteEnded', () => {
     expect(T_340.rows.map((one) => one.id)).toEqual(['SX-1', 'SX-2', 'SX-3'])
     expect(T_340.rows[0]?.cells.join(' ')).toContain('fileFlow/documentFileSaved')
@@ -56,6 +56,7 @@ describe('T-340 / FR-060 / T-290 -- the manuscript still says it', () => {
 })
 
 describe('SX-1 (MUST) -- a GRS JSON written through IC-2 is a save', () => {
+  // Spec: IMPS-1049
   it('SX-1: after IC-2 writes GRS JSON (IO-2), the header names the file written (FR-101, U-58)', async () => {
     const built = await shellStage()
     const chosen = built.file('chosen.json', new Uint8Array(0))
@@ -89,6 +90,7 @@ describe('SX-1 (MUST) -- a GRS JSON written through IC-2 is a save', () => {
     expect(built.last().appHeaderItems.openedFileName).toBe('chosen.json')
   })
 
+  // Spec: IMPS-969
   it('SX-1 / DI-5: the next SK-11 writes over the file IC-2 wrote, without a chooser (FR-060)', async () => {
     const { built } = await stageWithTarget()
     const questionsBefore = built.browser.saveQuestions()
@@ -159,6 +161,7 @@ describe('SX-2 (MUST NOT) -- any other form written through IC-2 is an export', 
 })
 
 describe('T-340 note (MUST) -- a write that did not happen moves nothing', () => {
+  // Spec: IMPS-1050
   it('SX-1 not reached: an IC-2 GRS JSON write whose chooser is closed moves no header, edit or target', async () => {
     const { built } = await stageWithTarget()
     await mergeSomething(built)

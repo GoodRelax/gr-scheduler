@@ -31,9 +31,9 @@ describe('FR-155 / UN-21 -- the manuscript these cases read', () => {
 
   it('UN-21 makes what one approval mended one step, apart from the step of a table view (UN-20)', () => {
     const cell = cellOf('T-027', 'UN-21', '操作')
-    expect(cell).toContain('1 回の了承で発行した束を 1 段とする')
-    expect(cell).toContain('1 度の取り消しでまとめて戻る')
-    expect(cell).toContain('直しの束は表の見え方を書かない')
+    expect(cell).toContain('`GRS` は、遅延診断の直しを、1 回の了承で発行したバッチごとに 1 段とすること')
+    expect(cell).toContain('1 度の「元に戻す」でまとめて戻る')
+    expect(cell).toContain('直しのバッチは表の見え方を書かない')
   })
 })
 
@@ -43,16 +43,18 @@ describe('item 6 (undo) -- UN-21: what one approval mended comes back with one u
     expect(stepsOf(held)).toBe(1)
   })
 
+  // Spec: IMPS-651
   it('one undo gives back the schedule and the settings as they were, and one redo mends again', () => {
     const before = CHAIN()
     const mended = written(heldOf(before), bundleOf(CHAIN))
     const back = undone(mended)
-    expect(back.document.schedule).toEqual(before.schedule)
+    expect(back.document.scheduleData).toEqual(before.scheduleData)
     expect(back.document.documentSettings).toEqual(before.documentSettings)
     const again = redone(back)
-    expect(again.document.schedule).toEqual(mended.document.schedule)
+    expect(again.document.scheduleData).toEqual(mended.document.scheduleData)
   })
 
+  // Spec: IMPS-658
   it('the bundle writes no view of a table: the settings come out as they went in', () => {
     const before = ONE_PARENT()
     const mended = written(heldOf(before), bundleOf(ONE_PARENT))
@@ -61,7 +63,7 @@ describe('item 6 (undo) -- UN-21: what one approval mended comes back with one u
   })
 })
 
-// WHY: DFC-730 -- the write path does not refuse an edit in a read-only task group yet (GP-1), so this bundle is not refused.
+// Why: the write path does not refuse an edit in a read-only task group yet (GP-1), so this bundle is not refused.
 describe('item 8 -- all or nothing: a command the document refuses stops the whole bundle', () => {
   it.fails('the bundle of the first document is refused on a document that cannot take its second command', () => {
     const commands = bundleOf(CHAIN)
@@ -81,6 +83,7 @@ describe('item 8 -- all or nothing: a command the document refuses stops the who
 })
 
 describe('item 15 -- FR-130: making the proposal changes nothing', () => {
+  // Spec: IMPS-549, IMPS-550
   it('the diagnosis and the proposal leave the document as it was', () => {
     const document = CHAIN()
     const copy = structuredClone(document)

@@ -1,6 +1,6 @@
 // CR-655: the four-digit year across calendar years (ND-5, TL-10) and the search table's bottleneck state (SQ-5, SV-8).
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -51,7 +51,7 @@ const firstCellOf = (table: string, id: string): string => {
 const ND_5_FOUR_DIGITS = '年（西暦の 4 桁）、`/`、月、`/`、日 の順で書く'
 const ND_5_NOT_TWO = '年を下 2 桁に縮めないのは'
 const ND_5_NO_PADDING = '月と日は `ND-4` のとおり 0 で埋めない'
-// WHY: CR-794 -- the tip day always has the year and two-digit month and day; only the name label keeps m/d (ND-4, ND-5).
+// Spec: ND-4, ND-5
 const TL_10_EXAMPLE = '（例: `2026/06/03 (月)`・`2026/06/03 (Mon)`）'
 
 const READER: DayReader = {
@@ -68,18 +68,21 @@ const SETTINGS = { truncateUnits: 200 } as unknown as DrawnSettings
 const at = (day: string): string => `${day}T08:00:00`
 const until = (day: string): string => `${day}T17:00:00`
 
-function scheduleOf(tasks: readonly Loose[]): scheduleEntry.Schedule {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = tasks
-  raw.schedule.taskGroupMembers = tasks.map((one) => ({ taskUid: one['uid'], taskGroupId: 'r0' }))
+const ROW_ID = '65500000-0000-4000-8000-000000000001'
+const inTheRow = (tasks: readonly Loose[]): readonly Loose[] =>
+  tasks.map((one) => ({ ...one, grs: { ...(one['grs'] as Loose), taskGroupId: ROW_ID } }))
+
+function scheduleOf(tasks: readonly Loose[]): scheduleEntry.ScheduleData {
+  const raw = taskGroupDocument([{ id: ROW_ID, parentId: null }])
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = inTheRow(tasks)
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
-  return decoded.document.schedule
+  return decoded.document.scheduleData
 }
 
-const labelOf = (schedule: scheduleEntry.Schedule, uid: number): string => {
-  const task = schedule.tasks.find((one) => one.uid === uid)
+const labelOf = (schedule: scheduleEntry.ScheduleData, uid: number): string => {
+  const task = (schedule.tasks ?? []).find((one) => one.uid === uid)
   if (task === undefined) throw new Error(`no task ${uid}`)
   const named = nameLabelOf(task, READER, isPlanSpanningYears(schedule, READER), SETTINGS)
   return `${named.name}${named.labelDates}`
@@ -123,7 +126,7 @@ describe('CR-655 TL-10 (table T-348) -- the tooltip day follows ND-5', () => {
     const schedule = scheduleOf([
       taskOf(1, { name: 'Alpha', start: at('2025-12-29'), finish: until('2026-01-05'), deadline: until('2026-06-03') }),
     ])
-    const task = schedule.tasks[0]
+    const task = schedule.tasks?.[0]
     if (task === undefined) throw new Error('premise: one task')
     const hint = deadlineHint(task, schedule, 'en')
     expect(hint).toContain('2026/06/03 (Wed)')
@@ -132,10 +135,10 @@ describe('CR-655 TL-10 (table T-348) -- the tooltip day follows ND-5', () => {
 })
 
 const SV_8_ORDER =
-  '状態の列（`SQ-5`）の昇順は 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定、降順はその逆'
-// WHY: CR-760 retired the two SQ-5 clauses this file was cut from; these are the clauses that replaced them.
-const SQ_5_WHILE_SHOWN = '`DG-1` 〜 `DG-3` は診断を出しているあいだだけ出し、診断を閉じると同じタスクは診断の無いときの値へ戻る。'
-const SQ_5_LATE_ALWAYS = '⭐ 遅れ（`PM-4`、表 T-021b）は予定の日と基準日だけで決まるので、診断を出していなくても出す。'
+  '状態の列（`SQ-5`）で昇順に並べ替えたとき、`GRS` は、行を 信用できない・要修正 → ボトルネック → ボトルネック経路 → 遅れ → 未着手 → 進行中 → 完了 → 中断・再開予定あり → 中断・再開日未定 の順に並べること。'
+// Why: CR-760 retired the two SQ-5 clauses this file was cut from; these are the clauses that replaced them.
+const SQ_5_WHILE_SHOWN = '`GRS` は、`SQ-5` に `DG-1` 〜 `DG-3` を、遅延診断を出している間だけ出すこと。'
+const SQ_5_LATE_ALWAYS = '遅延診断を出していない間も、`GRS` は、`SQ-5` に遅れ（`PM-4`、表 T-021b）を出すこと。'
 
 const FF = 0
 const day2027 = (month: number, date: number, hour: number): string =>
@@ -144,11 +147,9 @@ const S = (month: number, date: number): string => day2027(month, date, 8)
 const F = (month: number, date: number): string => day2027(month, date, 17)
 const after = (uid: number, linkType: number): Loose => ({
   predecessorUid: uid,
-  linkType,
+  type: linkType,
   linkLag: 0,
   lagFormat: 7,
-  carry: {},
-  carryElements: [],
 })
 
 const LEAD = 300
@@ -157,36 +158,34 @@ const LATER = 302
 const DONE = 303
 
 function diagnosedDocument(): Document {
-  const raw = taskGroupDocument([{ id: 'r0', parentId: null }])
-  raw.schedule.project.statusDate = F(5, 12)
-  raw.schedule.project.uidHighWaterMark = 1000
-  raw.schedule.tasks = [
+  const raw = taskGroupDocument([{ id: ROW_ID, parentId: null }])
+  raw.scheduleData.project.statusDate = F(5, 12)
+  raw.scheduleData.highestIssuedUid = 1000
+  raw.scheduleData.tasks = inTheRow([
     taskOf(LEAD, { name: 'Lead', start: S(5, 3), finish: F(5, 7), actualStart: S(5, 3), percentComplete: 20 }),
     taskOf(TRAIL, {
-      name: 'Trail', start: S(5, 3), finish: F(5, 7), dependencies: [after(LEAD, FF)], actualStart: S(5, 3), percentComplete: 20,
+      name: 'Trail', start: S(5, 3), finish: F(5, 7), predecessorLinks: [after(LEAD, FF)], actualStart: S(5, 3), percentComplete: 20,
     }),
     taskOf(LATER, { name: 'Later', start: S(6, 7), finish: F(6, 11) }),
     taskOf(DONE, { name: 'Done', start: S(4, 5), finish: F(4, 9), actualStart: S(4, 5), actualFinish: F(4, 9), percentComplete: 100 }),
-  ]
-  raw.schedule.taskGroupMembers = (raw.schedule.tasks as readonly Loose[]).map((one) => ({ taskUid: one['uid'], taskGroupId: 'r0' }))
+  ])
   const decoded = documentFromJson(JSON.stringify(raw))
   if (!decoded.ok) throw new Error(`the schedule does not decode: ${JSON.stringify(decoded.faults)}`)
   return decoded.document
 }
 
 const DOCUMENT = diagnosedDocument()
-const SCHEDULE = DOCUMENT.schedule
+const SCHEDULE = DOCUMENT.scheduleData
 const REPORT = scheduleEntry.diagnoseDelay(DOCUMENT, scheduleEntry.workingCalendarOf(SCHEDULE))
-// see SQ-5, DG-2
-// WHY: CR-760 -- SQ-5 takes each task's diagnosed T-315 row (DG-1 .. DG-3); this file keeps to the bottlenecks, DG-2.
+// Spec: SQ-5, DG-2, T-315, DG-1, DG-3
 const BOTTLENECKS: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'> = new Map(REPORT.bottlenecks.map((one) => [one.uid, 'DG-2' as const]))
 
 const WORDS = JSON.parse(
-  readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
-) as { readonly delayReportStatuses: readonly { readonly rowId: string; readonly text: Record<DisplayLanguage, string> }[] }
-const DG_2_WORD = WORDS.delayReportStatuses.find((one) => one.rowId === 'DG-2')?.text
-// WHY: SQ-5 writes a late task with the word of the T-315 row DG-4.
-const DG_4_WORD = WORDS.delayReportStatuses.find((one) => one.rowId === 'DG-4')?.text
+  readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
+) as { readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: Record<DisplayLanguage, string> }[] }
+const DG_2_WORD = WORDS.delayReportStatuses.find((one) => one.specTableRowId === 'DG-2')?.text
+// Why: SQ-5 writes a late task with the word of the T-315 row DG-4.
+const DG_4_WORD = WORDS.delayReportStatuses.find((one) => one.specTableRowId === 'DG-4')?.text
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 const step = (session: ScreenSession, type: string): ScreenSession =>
@@ -196,8 +195,8 @@ function sessionIn(language: DisplayLanguage): ScreenSession {
   return { ...shown, screen: { ...shown.screen, screenLanguage: language, helpLanguage: language } } as unknown as ScreenSession
 }
 const TASK_PANEL: SearchPanelSession = { ...emptySearchPanelSession, table: 'tasks' }
-// WHY: CR-723 -- the table's view is the document's and is handed in beside the panel; none is set here.
-const NO_VIEW: TableView = { visibility: NO_ROW_CHECKED, columnFilters: [], sort: null }
+// Why: the table's view is handed in beside the panel; none is set here.
+const NO_VIEW: TableView = NO_ROW_CHECKED
 
 function viewOf(language: DisplayLanguage, bottleneckUids?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>): SearchPanelView {
   const view = searchPanelFromSession(sessionIn(language), TASK_PANEL, NO_VIEW, SCHEDULE, CANVAS, bottleneckUids)
@@ -227,7 +226,7 @@ describe('CR-655 SQ-5 / SV-8 (tables T-331, T-330) -- the bottleneck in the sear
     expect(DG_2_WORD?.ja).toBe('ボトルネック')
     expect(stateCellOf(viewOf('ja', BOTTLENECKS), LEAD)).toBe(DG_2_WORD?.ja)
     expect(stateCellOf(viewOf('en', BOTTLENECKS), LEAD)).toBe(DG_2_WORD?.en)
-    // WHY: CR-760 -- Trail is late (T-021b DL-1) and so no longer reads its state; Later is neither late nor diagnosed.
+    // Spec: T-021b, DL-1
     expect(stateCellOf(viewOf('ja', BOTTLENECKS), LATER), 'SQ-5: a task outside DG-2 keeps its T-019a state').toBe('未着手')
   })
 
@@ -238,16 +237,17 @@ describe('CR-655 SQ-5 / SV-8 (tables T-331, T-330) -- the bottleneck in the sear
 
   it('SV-8: ascending puts the bottleneck first, descending puts it last', () => {
     const rows = scheduleEntry.searchRowsOf(SCHEDULE, '', BOTTLENECKS)
-    const up = filteredSearchRows(rows, NO_VIEW.columnFilters, { column: 'SQ-5', direction: 'ascending' })
-    // WHY: Trail is late (T-021b DL-1), and SV-8 puts the late before the not started.
+    // Why: the stored look names SQ-5 by its stored column progressStatus (T-372, STORED_COLUMN_OF_ROW).
+    const up = filteredSearchRows(rows, { ...NO_VIEW, columnSort: { column: 'progressStatus', direction: 'ascending' } })
+    // Why: Trail is late (T-021b DL-1), and SV-8 puts the late before the not started.
     expect(uidsOf(up.taskRows)).toEqual([LEAD, TRAIL, LATER, DONE])
-    const down = filteredSearchRows(rows, NO_VIEW.columnFilters, { column: 'SQ-5', direction: 'descending' })
+    const down = filteredSearchRows(rows, { ...NO_VIEW, columnSort: { column: 'progressStatus', direction: 'descending' } })
     expect(uidsOf(down.taskRows)).toEqual([DONE, LATER, TRAIL, LEAD])
   })
 
   it('SV-7 / SV-8: the state filter lists the bottleneck first, and IC-126 hides it with the rest', () => {
     const rows = scheduleEntry.searchRowsOf(SCHEDULE, '', BOTTLENECKS)
-    // WHY: SQ-5's value is the T-315 row itself when one of DG-1 .. DG-3 wins.
+    // Why: SQ-5's value is the T-315 row itself when one of DG-1 .. DG-3 wins.
     expect(columnValuesOf(rows, 'SQ-5')[0]).toBe('DG-2')
     const opened = searchPanelWithFilterOpened(sessionIn('ja'), TASK_PANEL, NO_VIEW, 'SQ-5')
     if (opened === null) throw new Error('premise: the SQ-5 filter opens')

@@ -1,12 +1,12 @@
-// CR-824 / JDG-3053 / DFC-3411 spec-only tests: a comment box over a name or assignee label answers the double click (MK-13; ZO-9 drawn over ZO-5).
+// Contract tests: a comment box over a name or assignee label answers the double click.
 
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Document } from '../../src/entity/document-model/document/document'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
-import type { Point, ScheduleGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
+import type { Point, DrawnGeometry } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { april, documentObject, restoreAnimationFrames, rowIdOf, stage, taskRow } from '../unit/cr-646-stage'
-import { commentRow, frameOf } from './cr-777-stage'
+import { commentRow, frameOf, freePoint } from './cr-777-stage'
 import { specTable } from './spec-table'
 
 afterEach(restoreAnimationFrames)
@@ -17,29 +17,28 @@ const verticalIn = (table: string, id: string) => {
   return found
 }
 
-// see T-023, MK-13
+// Spec: T-023, MK-13
 const MK_13 = verticalIn('T-023', 'MK-13').cells.join(' ')
-// see CR-824, JDG-3053, DFC-3411
 const MK_13_COMMENT_OVER_LABEL =
-  '⭐ コメントボックス（表 T-023d の `GR-14` の本体・引出し線・線先）が名称ラベルか担当ラベル（同表の `GR-10` / `GR-11`）に重なる点では、コメントボックスの宛先を読むこと（MUST） —— コメントボックスはラベルより手前に描く（表 T-020 の `ZO-9` と `ZO-5`）ので、見えているほうに応える'
+  'コメントボックス（表 T-023d の `GR-14` の本体・引出し線・線先）が名称ラベルか担当ラベル（表 T-023d の `GR-10` / `GR-11`）に重なる点では、`GRS` はコメントボックスの宛先を読むこと。'
 
-// see T-020, ZO-5, ZO-9
+// Spec: T-020, ZO-5, ZO-9
 const drawOrderOf = (id: string): number => Number.parseInt(verticalIn('T-020', id).by['順'] ?? '', 10)
 
-// see T-023d, GR-10, GR-11, GR-14
+// Spec: T-023d, GR-10, GR-11, GR-14
 const GRAB_PLACE_OF = (id: string): string => verticalIn('T-023d', id).by['掴み領域'] ?? ''
 
 const NAMED_UID = 1
 const ASSIGNED_UID = 2
 const COMMENT_ID = '82400000-0000-4000-8000-000000000001'
-// WHY: a one-day bar with a long name, so the name label stands clear of the bar (FR-109) and only the label is under the point.
+// Why: a one-day bar with a long name, so the name label stands clear of the bar (FR-109) and only the label is under the point.
 const LONG_NAME = 'A rather long task name that cannot fit inside a one-day bar'
 const ASSIGNEE = 'A very long assignee name'
-// WHY: far right of both tasks, so the comment's own anchor never shares the point under test.
+// Why: far right of both tasks, so the comment's own anchor never shares the point under test.
 const FAR_DATE = april(28, '12:00:00')
 
 interface Wish {
-  // WHY: null leaves the comment box out of the document.
+  // Why: null leaves the comment box out of the document.
   readonly bodyOffsetPx: { readonly dx: number; readonly dy: number } | null
   readonly anchorDate?: string
   readonly anchorBandFraction?: number | null
@@ -58,29 +57,29 @@ function documentOf(wish: Wish): Document {
           commentRow({
             id: COMMENT_ID,
             text: 'A comment box body that is wide enough',
-            anchorDate: wish.anchorDate ?? FAR_DATE,
-            anchorTaskGroupId: rowIdOf(wish.anchorTaskGroupIndex ?? 1),
-            anchorBandFraction: wish.anchorBandFraction ?? null,
+            leaderTarget: freePoint(
+              wish.anchorDate ?? FAR_DATE,
+              rowIdOf(wish.anchorTaskGroupIndex ?? 1),
+              (wish.anchorBandFraction ?? 0.5) * 100,
+            ),
             bodyOffsetPx: wish.bodyOffsetPx,
           }),
         ]
   const document = documentObject({
     tasks,
     commentBoxes: comments,
-    settings: { isAssigneeVisible: true, isProgressMarkerVisible: false, isPercentCompleteVisible: false },
+    settings: {
+      scheduleCanvasElements: { isAssigneeLabelVisible: true, isProgressStatusMarkVisible: false, isPercentCompleteLabelVisible: false },
+    },
   })
-  document.schedule.resources = [
-    { uid: 500, name: ASSIGNEE, resourceKind: 1, isCostResource: false, calendarUid: null, carry: {}, carryElements: [] },
-  ]
-  document.schedule.assignments = [
-    { uid: 600, taskUid: ASSIGNED_UID, resourceUid: 500, carry: {}, carryElements: [] },
-  ]
+  document.scheduleData.resources = [{ uid: 500, name: ASSIGNEE, type: 1, isCostResource: false }]
+  document.scheduleData.assignments = [{ uid: 600, taskUid: ASSIGNED_UID, resourceUid: 500 }]
   return document as unknown as Document
 }
 
-const geometryOf = (wish: Wish): ScheduleGeometry => frameOf(stage(documentOf(wish)).loop).geometry
+const geometryOf = (wish: Wish): DrawnGeometry => frameOf(stage(documentOf(wish)).loop).geometry
 
-const hitOf = (geometry: ScheduleGeometry, at: Point, resolving: 'press' | 'doubleClick'): Hit | null =>
+const hitOf = (geometry: DrawnGeometry, at: Point, resolving: 'press' | 'doubleClick'): Hit | null =>
   itemAtPointer(geometry, at.x, at.y, grabSizesOf(), resolving)
 
 interface Rect {
@@ -95,30 +94,30 @@ const inside = (at: Point, box: Rect): boolean =>
 
 const centerOf = (box: Rect): Point => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 })
 
-function taskOf(geometry: ScheduleGeometry, uid: number) {
+function taskOf(geometry: DrawnGeometry, uid: number) {
   const found = geometry.tasks.find((one) => one.taskUid === uid)
   if (found === undefined) throw new Error(`premise: task ${uid} is drawn`)
   return found
 }
 
-function labelOf(geometry: ScheduleGeometry, uid: number, which: 'label' | 'assigneeLabel'): Rect {
+function labelOf(geometry: DrawnGeometry, uid: number, which: 'label' | 'assigneeLabel'): Rect {
   const found = taskOf(geometry, uid)[which]
   if (found === null) throw new Error(`premise: task ${uid} draws its ${which}`)
   return found
 }
 
-function bodyOf(geometry: ScheduleGeometry): Rect {
+function bodyOf(geometry: DrawnGeometry): Rect {
   const found = geometry.commentBoxes.find((one) => one.id === COMMENT_ID)
   if (found === undefined) throw new Error('premise: the comment box is drawn')
   return found.body
 }
 
-// WHY: the point under test is the label's middle, which T-023d makes the label's own place.
+// Why: the point under test is the label's middle, which T-023d makes the label's own place.
 const labelPoint = (which: 'label' | 'assigneeLabel', uid: number): Point =>
   centerOf(labelOf(geometryOf({ bodyOffsetPx: null }), uid, which))
 
-// WHY: the body is laid from the stored offset (FR-019); shifting the offset by the miss twice lands its middle on the point.
-function geometryWithBodyOver(at: Point): ScheduleGeometry {
+// Why: the body is laid from the stored offset (FR-019); shifting the offset by the miss twice lands its middle on the point.
+function geometryWithBodyOver(at: Point): DrawnGeometry {
   let offset = { dx: 60, dy: -60 }
   for (let turn = 0; turn < 3; turn += 1) {
     const middle = centerOf(bodyOf(geometryOf({ bodyOffsetPx: offset })))
@@ -176,6 +175,7 @@ describe(`MK-13 (CR-824) -- ${MK_13_COMMENT_OVER_LABEL}`, () => {
 })
 
 describe('T-023d closing paragraph (CR-824 control) -- GR-10 / GR-11 never answer a plain press', () => {
+  // Spec: IMPS-1521
   it('a plain press where the comment box body lies over the name label answers the comment box too', () => {
     const at = labelPoint('label', NAMED_UID)
     const geometry = geometryWithBodyOver(at)

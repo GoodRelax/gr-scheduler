@@ -1,6 +1,6 @@
 // CR-622 / FR-069: the help's copyright line is a link to S-459 that opens a new tab and hands over no referrer.
 
-import { readFileSync } from 'node:fs'
+import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -9,10 +9,10 @@ import { linkElement } from '../../src/framework/dom-screen-surface/notices-draw
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 import { unbroken } from '../contract/spec-table'
 
-const REQUIREMENTS = unbroken(readFileSync(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
-const FR_069_NEW_TAB = '⭐ 著作権表示を押したら、閲覧環境の新しいタブで、同書の 表 T-206 の `S-459`（本ソフトウェアのリポジトリの所）の頁を開くこと（MUST）'
-const FR_069_NO_REFERRER = '⛔ 開いた頁へは、`GRS` の頁への参照も参照元も渡してはならない（MUST NOT）'
-const FR_069_NOT_TRANSLATED = '⭐ 著作権表示は、ヘルプの言語によらず原文の綴りのまま出すこと（MUST）'
+const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
+const FR_069_NEW_TAB = '人がヘルプの著作権表示を押したとき、`GRS` は、閲覧環境の新しいタブで、`_assets/tbl-settings.md` の 表 T-206 の `S-459`（`GRS` のリポジトリの所）の頁を開くこと。'
+const FR_069_NO_REFERRER = '人がヘルプの著作権表示を押したとき、`GRS` は、新しいタブで開いた頁へ、`GRS` の頁への参照も参照元も渡さないこと。'
+const FR_069_NOT_TRANSLATED = '`GRS` は、著作権表示を、ヘルプの言語によらず原文の綴りのまま出すこと。'
 
 const ADDRESS = 'https://example.invalid/repository'
 const NOTICE = 'Copyright 2026 Someone'
@@ -25,6 +25,7 @@ describe('FR-069 -- the copyright is a link of its own words', () => {
     for (const clause of [FR_069_NEW_TAB, FR_069_NO_REFERRER, FR_069_NOT_TRANSLATED]) expect(REQUIREMENTS).toContain(clause)
   })
 
+  // Spec: IMPS-1089, IMPS-1090
   it('opens the address in a new tab, with no opener and no referrer, showing the notice as written', () => {
     const link = linkOf(NOTICE)
     expect(link.getAttribute('href'), FR_069_NEW_TAB).toBe(ADDRESS)

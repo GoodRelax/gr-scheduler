@@ -9,8 +9,14 @@ dist/*
 # to look at the product was to build it (the user's instruction 2026-09-07).
 # ⛔ It is generated -- never edit it by hand; rebuild instead.
 !dist/index.html
-# The relay bundle (npm run build:relay) is built, never committed.
-dist-relay/
+# ⛔ `dist-relay/*`, NOT `dist-relay/` -- the same reason as `dist/*` above.
+dist-relay/*
+# ⭐ THE ONE EXCEPTION: the GRS Relay bundle the beta ships (the owner's ruling 2026-12-20).
+# Only the Integrator commits it, and only the bytes a passing GT-2 built: GT-2's
+# tools/check_reproducible_artifacts.mjs is red while the committed file differs from the
+# rebuilt one. grs-relay.mjs and grs-relay.mcpb.sha256 stay built, never committed.
+# ⛔ It is generated -- never edit it by hand; rebuild instead (npm run build:relay).
+!dist-relay/grs-relay.mcpb
 # The server-sync demo folder (npm run build:demo, demo/server-sync/README-ja.md) is built, never committed.
 dist-server-sync-demo/
 build/
@@ -62,6 +68,8 @@ temp/
 # git status and would otherwise count every file inside them as a trap while
 # a workflow is still running.
 .claude/worktrees/
+# Handover-guard registry written by `guard.py registry ack`: holds absolute paths and user names.
+.claude/session-registry/
 
 # ---- Editor / OS / scratch ----
 .vscode/*
@@ -96,3 +104,5 @@ studies/10-agent-interface/shogi/state.json
 studies/76-grs-json-beta-shape/terms/old/
 studies/74-status-line-15-minutes/old/
 studies/81-dropped-json-opens-directly/old/
+studies/82-anms-ndd-apply-plan/old/
+docs/development-records/owner-qa/old/

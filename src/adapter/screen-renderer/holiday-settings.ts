@@ -1,10 +1,10 @@
-// ScreenRenderer: the Holiday Settings surface's content for one frame.
+// File: ScreenRenderer: the Holiday Settings tool window for one frame: its title row, place and content.
 // @unit      UF-204  (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
-import { isNonRecurringException, type Exception, type Schedule } from '../../entity/document-model/schedule/schedule'
+import { isNonRecurringException, type Exception, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   calendarDraftRefusalsOf,
   canAddRange,
@@ -16,18 +16,19 @@ import {
   type CalendarDraftRefusal,
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { CommandItem, DisplayLanguage, IconId, PropertyControl, PropertyFieldKey } from './screen-renderer'
+import { displayLanguageOf } from './screen-renderer'
 import { dateEntryWidthOf, widthOf } from './properties-panel'
-import { dateText } from './table-window'
+import { dateText, windowShownAfterEntry, windowTitleEntriesOf, wordOf } from './table-window'
+import { DEFAULT_WINDOW_PLACE, windowPlaceInRange, type WindowPlace, type WindowShown } from './window-box'
 import { iconHint, iconLabel } from './tooltips'
 import displayWords from './display-words.json'
 
 export const HOLIDAY_SETTINGS_SURFACE = 'Holiday Settings'
 
-// see IC-52, WC-1
-const CLOSE_SURFACE_ENTRY: IconId = 'IC-52'
+const HOLIDAY_SETTINGS_ENTRY: IconId = 'IC-132'
 
-// see T-344, T-109
 const WEEKDAY_ENTRY: IconId = 'IC-133'
 const WEEK_START_ENTRY: IconId = 'IC-134'
 const ADD_EXCEPTION_ENTRY: IconId = 'IC-135'
@@ -38,27 +39,24 @@ const ADD_RANGE_ENTRY: IconId = 'IC-163'
 const REMOVE_RANGE_ENTRY: IconId = 'IC-164'
 const TIME_FIELD_ENTRY: IconId = 'IC-165'
 
-// see T-344, T-292
 const WEEK_START_ROW = 'WC-3'
 const EXCEPTION_ROW = 'WC-4'
 const WORKING_HOURS_ROW = 'WC-8'
 
 const DAYS_PER_WEEK = 7
 
-// WHY: a plain hyphen-minus between the two clocks, a character the keyboard types (WC-8).
+// Why: a plain hyphen-minus between the two clocks, a character the keyboard types (WC-8).
 const RANGE_JOIN = '-'
 
 export type HolidaySettingsFieldColumn = 'weekStartDay' | 'fromTime' | 'toTime' | 'name' | 'fromDate' | 'toDate'
 
-// see WC-3, WC-4, WC-8, WC-10, S-154
 export interface HolidaySettingsCell {
   readonly row: string
   readonly control: PropertyControl
   readonly isRefused: boolean
 }
 
-// see IF-9, WC-2, WC-4, IC-133, IC-137
-// WHY: the target says which weekday or row a repeated entrance means; a set word is drawn in place of the label.
+// Why: the target says which weekday or row a repeated entrance means; a set word is drawn in place of the label.
 export interface HolidaySettingsEntry {
   readonly item: CommandItem
   readonly target: string | null
@@ -71,7 +69,6 @@ export interface HolidayWorkingTimeLine {
   readonly remove: HolidaySettingsEntry
 }
 
-// see WC-4, WC-5
 export interface HolidayExceptionLine {
   readonly name: HolidaySettingsCell
   readonly from: HolidaySettingsCell | null
@@ -81,7 +78,6 @@ export interface HolidayExceptionLine {
   readonly remove: HolidaySettingsEntry
 }
 
-// see U-65, FR-088, T-344, T-257
 export interface HolidaySettingsBody {
   readonly isDrafted: boolean
   readonly weekdaysHeading: string
@@ -102,12 +98,53 @@ export interface HolidaySettingsBody {
   readonly apply: HolidaySettingsEntry
 }
 
+// Spec: S-639, WB-6
+// Why: never saved; the shell holds the place and reads shown from holidaySettingsWindowDisplayStateMachine, null is hidden.
+export interface HolidaySettingsWindowState {
+  readonly shown: WindowShown
+  readonly isInFront: boolean
+  readonly place: WindowPlace
+}
+
+export const OPENED_HOLIDAY_SETTINGS: HolidaySettingsWindowState = {
+  shown: 'normal',
+  isInFront: true,
+  place: DEFAULT_WINDOW_PLACE,
+}
+
+// Spec: IMPS-726, WC-1, WC-11, WB-2, WB-3, WB-5, WB-6, WB-11
+// Why: undefined is an entry the window leaves to others; null is a close. IC-132 opens the window at its remembered
+// place, or brings the window that is out to the front, a minimized one back to normal (IMPS-726, as RO-1 for IC-62).
+/** @purity pure */
+export function holidaySettingsAfterEntry(
+  held: HolidaySettingsWindowState | null,
+  closed: HolidaySettingsWindowState | null,
+  entry: IconId,
+  isOnWindow: boolean,
+): HolidaySettingsWindowState | null | undefined {
+  if (entry === HOLIDAY_SETTINGS_ENTRY) {
+    if (held === null) return { ...OPENED_HOLIDAY_SETTINGS, place: closed?.place ?? DEFAULT_WINDOW_PLACE }
+    return { ...held, shown: held.shown === 'minimized' ? 'normal' : held.shown, isInFront: true }
+  }
+  if (held === null || !isOnWindow) return undefined
+  const shown = windowShownAfterEntry(held.shown, entry)
+  if (shown === undefined) return undefined
+  return shown === null ? null : { ...held, shown, isInFront: true }
+}
+
+// Why: place is the held place fitted to the canvas; an absent at or size is the default of WC-11, which the drawing measures.
 export interface HolidaySettings {
   readonly surface: 'Holiday Settings'
   readonly heading: string
-  readonly commands: readonly CommandItem[]
+  readonly titleEntries: readonly CommandItem[]
+  readonly shown: WindowShown
+  readonly isInFront: boolean
+  readonly canvas: ScreenRect
+  readonly place: WindowPlace
   readonly holidaySettings: HolidaySettingsBody
 }
+
+const HEADING = displayWords.surfaces.find((entry) => entry.name === HOLIDAY_SETTINGS_SURFACE)?.heading
 
 const HOLIDAY_WORDS = new Map(displayWords.holidaySettings.map((entry) => [entry.part, entry.text]))
 
@@ -123,7 +160,6 @@ function filled(pattern: string, slots: Readonly<Record<string, string>>): strin
   return Object.entries(slots).reduce((text, [slot, value]) => text.replace(`{${slot}}`, value), pattern)
 }
 
-// see AT-73
 /** @purity pure */
 function weekdayWordOf(dayType: number, language: DisplayLanguage): string {
   return WEEKDAY_WORDS[dayType - 1]?.[language] ?? String(dayType)
@@ -139,6 +175,7 @@ function entryOf(
   return { item, target: place.target ?? null, word: place.word ?? null }
 }
 
+// Spec: IMPS-48
 /** @purity pure */
 function cellOf(
   row: string,
@@ -155,17 +192,17 @@ function cellOf(
   return { row, control, isRefused: flags.isRefused }
 }
 
-// see WC-2, WC-3, IC-133, AT-73
+// Spec: WC-2, WC-3, IC-133, AT-73
 /** @purity pure */
 function weekdayEntriesOf(draft: CalendarDraft, language: DisplayLanguage): readonly HolidaySettingsEntry[] {
   const working = new Set(draft.workingDayTypes)
-  return Array.from({ length: DAYS_PER_WEEK }, (_, step) => {
+  return Array.from({ length: DAYS_PER_WEEK }, /** @purity semi-pure-immutable */ (_, step) => {
     const dayType = ((draft.weekStartDay + step) % DAYS_PER_WEEK) + 1
     return entryOf(WEEKDAY_ENTRY, language, { target: String(dayType), word: weekdayWordOf(dayType, language), isPressed: working.has(dayType) })
   })
 }
 
-// see WC-3, IC-134, AT-17
+// Spec: WC-3, IC-134, AT-17
 /** @purity pure */
 function weekStartCellOf(draft: CalendarDraft, language: DisplayLanguage): HolidaySettingsCell {
   const words = WEEKDAY_WORDS.map((one) => one[language])
@@ -182,10 +219,10 @@ function weekStartCellOf(draft: CalendarDraft, language: DisplayLanguage): Holid
   }
 }
 
-// see WC-10, S-154
+// Spec: WC-10, S-154
 /** @purity pure */
 function refusedTimeFields(refusals: readonly CalendarDraftRefusal[]): ReadonlySet<string> {
-  return new Set(refusals.flatMap((one) => {
+  return new Set(refusals.flatMap(/** @purity pure */ (one) => {
     if (one.kind === 'timeNotReadable') return [`${one.rangeIndex}.${one.side}`]
     if (one.kind === 'startNotBeforeEnd') return [`${one.rangeIndex}.start`, `${one.rangeIndex}.end`]
     if (one.kind === 'rangesOverlap') return [one.firstIndex, one.secondIndex].flatMap((index) => [`${index}.start`, `${index}.end`])
@@ -193,7 +230,7 @@ function refusedTimeFields(refusals: readonly CalendarDraftRefusal[]): ReadonlyS
   }))
 }
 
-// see WC-8, WC-10, IC-163, IC-164, IC-165, S-582
+// Spec: WC-8, WC-10, IC-163, IC-164, IC-165, S-582
 /** @purity pure */
 function workingTimeLinesOf(
   draft: CalendarDraft,
@@ -203,7 +240,8 @@ function workingTimeLinesOf(
   const refused = refusedTimeFields(refusals)
   const hint = iconHint(TIME_FIELD_ENTRY, language)
   const canDelete = canDeleteRange(draft)
-  return draft.ranges.map((range, index) => {
+  return draft.ranges.map(/** @purity semi-pure-immutable */ (range, index) => {
+    /** @purity pure */
     const side = (column: 'fromTime' | 'toTime'): HolidaySettingsCell => {
       const held = column === 'fromTime' ? 'start' : 'end'
       return cellOf(WORKING_HOURS_ROW, { holder: 'calendarDraft', column, index }, 'text', range[held], { isRefused: refused.has(`${index}.${held}`), hint })
@@ -216,17 +254,17 @@ function workingTimeLinesOf(
   })
 }
 
-// see WC-9, FR-088
+// Spec: WC-9, FR-088, IMPS-730
 /** @purity pure */
-function otherHoursLineOf(draft: CalendarDraft, schedule: Schedule, language: DisplayLanguage): string | null {
+function otherHoursLineOf(draft: CalendarDraft, schedule: ScheduleData, language: DisplayLanguage): string | null {
   const unlike = otherHoursDayTypesOf(draft, schedule)
   if (unlike.length === 0) return null
   const weekdays = unlike.map((dayType) => weekdayWordOf(dayType, language)).join(holidayWord('weekdaySeparator', language))
   return filled(holidayWord('otherHoursWeekdays', language), { weekdays })
 }
 
-// see WC-4, WC-10
-// WHY: a row with no name is told by its start day, as the date field shows it (WC-10).
+// Spec: WC-4, WC-10
+// Why: a row with no name is told by its start day, as the date field shows it (WC-10).
 /** @purity pure */
 function exceptionShownName(exception: Exception | undefined): string {
   if (exception === undefined) return ''
@@ -241,11 +279,12 @@ function rangeTextOf(draft: CalendarDraft, index: number): string {
 }
 
 /** @purity pure */
+// Why: the beta Exception holds no ordinal (ordinal removed, CR-851); a refusal names the row by its place in the draft.
 function exceptionByOrdinal(draft: CalendarDraft, ordinal: number): Exception | undefined {
-  return draft.exceptions.find((one) => one.ordinal === ordinal)
+  return draft.exceptions[ordinal]
 }
 
-// see WC-10, T-344
+// Spec: WC-10, T-344
 /** @purity pure */
 function refusalText(refusal: CalendarDraftRefusal, draft: CalendarDraft, language: DisplayLanguage): string {
   const word = holidayWord(refusal.kind, language)
@@ -275,21 +314,21 @@ function isExceptionRefusal(refusal: CalendarDraftRefusal): boolean {
 
 /** @purity pure */
 function refusedExceptionOrdinals(refusals: readonly CalendarDraftRefusal[]): ReadonlySet<number> {
-  return new Set(refusals.flatMap((one) => {
+  return new Set(refusals.flatMap(/** @purity pure */ (one) => {
     if (one.kind === 'exceptionFromAfterTo') return [one.ordinal]
     if (one.kind === 'exceptionsOverlap') return [one.firstOrdinal, one.secondOrdinal]
     return []
   }))
 }
 
-// see WC-4, WC-5, IC-136, IC-137, AT-82
-// WHY: the target is the row's place in the draft's list; a repeating row's name is shown, not edited (WC-5).
+// Spec: WC-4, WC-5, IC-136, IC-137, AT-82, IMPS-728
+// Why: the target is the row's place in the draft's list; a repeating row's name is shown, not edited (WC-5).
 /** @purity pure */
 function exceptionLineOf(exception: Exception, index: number, isRefused: boolean, language: DisplayLanguage): HolidayExceptionLine {
   const target = String(index)
   const remove = entryOf(REMOVE_EXCEPTION_ENTRY, language, { target })
-  const cell = (column: 'name' | 'fromDate' | 'toDate', text: string, refused: boolean, isDisabled = false): HolidaySettingsCell =>
-    cellOf(EXCEPTION_ROW, { holder: 'calendarDraft', column, index }, column === 'name' ? 'text' : 'date', text, { isRefused: refused, hint: '', isDisabled })
+  const cell = (column: 'name' | 'fromDate' | 'toDate', text: string, isRefused: boolean, isDisabled = false): HolidaySettingsCell =>
+    cellOf(EXCEPTION_ROW, { holder: 'calendarDraft', column, index }, column === 'name' ? 'text' : 'date', text, { isRefused: isRefused, hint: '', isDisabled })
   const name = exception.name ?? ''
   if (!isNonRecurringException(exception)) {
     return { name: cell('name', name, false, true), from: null, to: null, kind: null, repeatingText: holidayWord('repeating', language), remove }
@@ -306,7 +345,7 @@ function exceptionLineOf(exception: Exception, index: number, isRefused: boolean
   }
 }
 
-// see WC-4
+// Spec: WC-4
 /** @purity pure */
 function exceptionLinesOf(
   draft: CalendarDraft,
@@ -315,17 +354,17 @@ function exceptionLinesOf(
 ): readonly HolidayExceptionLine[] {
   const refused = refusedExceptionOrdinals(refusals)
   return exceptionsInStartOrder(draft.exceptions).map((one) =>
-    exceptionLineOf(one, draft.exceptions.indexOf(one), refused.has(one.ordinal), language))
+    exceptionLineOf(one, draft.exceptions.indexOf(one), refused.has(draft.exceptions.indexOf(one)), language))
 }
 
-// WHY: the last, empty heading stands over the remove entrance; the list draws one cell per heading.
+// Why: the last, empty heading stands over the remove entrance; the list draws one cell per heading.
 /** @purity pure */
 function exceptionColumnsOf(language: DisplayLanguage): readonly string[] {
   return ['exceptionName', 'exceptionFrom', 'exceptionTo', 'exceptionKind'].map((part) => holidayWord(part, language)).concat([''])
 }
 
 /** @purity pure */
-function upperBodyOf(draft: CalendarDraft, schedule: Schedule, refusals: readonly CalendarDraftRefusal[], language: DisplayLanguage) {
+function upperBodyOf(draft: CalendarDraft, schedule: ScheduleData, refusals: readonly CalendarDraftRefusal[], language: DisplayLanguage) {
   return {
     weekdaysHeading: holidayWord('workingWeekdays', language),
     weekdays: weekdayEntriesOf(draft, language),
@@ -340,32 +379,44 @@ function upperBodyOf(draft: CalendarDraft, schedule: Schedule, refusals: readonl
   }
 }
 
-// see U-65, FR-088, T-344, WC-1, WC-10, FR-029, T-280
-// WHY: drafted, the surface reads the draft; untouched, the document's calendar (CR-743 X-b). IC-138 dims while a refusal stands.
+// Spec: U-65, FR-088, T-344, WC-10, FR-029, T-280, IMPS-727
+// Why: drafted, the window reads the draft; untouched, the document's calendar (CR-743 X-b). IC-138 dims while a refusal stands.
 /** @purity pure */
-export function holidaySettingsOf(
-  session: ScreenSession,
-  schedule: Schedule,
-  heading: string,
-  commands: readonly CommandItem[],
-  language: DisplayLanguage,
-): HolidaySettings {
-  const state = session.screen.calendarDraftState
+function holidaySettingsBodyOf(session: ScreenSession, schedule: ScheduleData, language: DisplayLanguage): HolidaySettingsBody {
+  const state = session.screen.currentCalendarDraftState
   const draft = shownCalendarDraft(state.kind === 'drafted' ? state.calendarDraft : null, schedule)
   const refusals = calendarDraftRefusalsOf(draft)
   return {
+    isDrafted: state.kind === 'drafted',
+    ...upperBodyOf(draft, schedule, refusals, language),
+    exceptionsHeading: holidayWord('exceptionDays', language),
+    exceptionColumns: exceptionColumnsOf(language),
+    exceptions: exceptionLinesOf(draft, refusals, language),
+    lowerRefusals: refusals.filter(isExceptionRefusal).map((one) => refusalText(one, draft, language)),
+    addException: entryOf(ADD_EXCEPTION_ENTRY, language),
+    apply: entryOf(APPLY_ENTRY, language, { isEnabled: refusals.length === 0 }),
+  }
+}
+
+// Spec: IMPS-726, WC-1, WC-11, RR-6, WB-7
+// Why: null is hidden (S-639); the title row holds IC-129, IC-130 or IC-131, and IC-52 only (WC-1).
+/** @purity pure */
+export function holidaySettingsOf(
+  session: ScreenSession,
+  schedule: ScheduleData,
+  window: HolidaySettingsWindowState | null,
+  canvas: ScreenRect,
+): HolidaySettings | null {
+  if (window === null) return null
+  const language = displayLanguageOf(session)
+  return {
     surface: HOLIDAY_SETTINGS_SURFACE,
-    heading,
-    commands: commands.filter((one) => one.icon === CLOSE_SURFACE_ENTRY),
-    holidaySettings: {
-      isDrafted: state.kind === 'drafted',
-      ...upperBodyOf(draft, schedule, refusals, language),
-      exceptionsHeading: holidayWord('exceptionDays', language),
-      exceptionColumns: exceptionColumnsOf(language),
-      exceptions: exceptionLinesOf(draft, refusals, language),
-      lowerRefusals: refusals.filter(isExceptionRefusal).map((one) => refusalText(one, draft, language)),
-      addException: entryOf(ADD_EXCEPTION_ENTRY, language),
-      apply: entryOf(APPLY_ENTRY, language, { isEnabled: refusals.length === 0 }),
-    },
+    heading: wordOf(HEADING, language),
+    titleEntries: windowTitleEntriesOf(window.shown, language),
+    shown: window.shown,
+    isInFront: window.isInFront,
+    canvas,
+    place: windowPlaceInRange(window.place, canvas),
+    holidaySettings: holidaySettingsBodyOf(session, schedule, language),
   }
 }

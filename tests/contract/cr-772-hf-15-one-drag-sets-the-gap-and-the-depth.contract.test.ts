@@ -58,6 +58,7 @@ const REQUIREMENT_CLAUSES: readonly string[] = [
   clause.HF_15_RESELECT,
 ]
 
+// Spec: UF-97
 describe('CR-772 -- the manuscript these cases are driven by', () => {
   it.each(REQUIREMENT_CLAUSES.map((one) => [one.slice(0, 40), one] as const))('still says it, word for word: %s', (_name, text) => {
     expect(REQUIREMENTS).toContain(text)
@@ -72,6 +73,7 @@ describe('CR-772 -- the manuscript these cases are driven by', () => {
   })
 })
 
+// Spec: HF-15, FR-042
 describe('HF-15 -- the gap is counted by the rows midpoints, and the held subtree is not counted', () => {
   it('the gap is the one just above the first row whose midpoint is below the pointer, and the line is drawn there', () => {
     const justAbove = boxOf('A2').y + boxOf('A2').height / 2 - 1
@@ -107,6 +109,7 @@ describe('HF-15 -- the gap is counted by the rows midpoints, and the held subtre
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the depth is the sideways travel over the drawn indent, rounded, kept inside the range of the gap', () => {
   const GAP_AFTER_A2A = under('A2a')
 
@@ -162,6 +165,7 @@ describe('HF-15 -- the depth is the sideways travel over the drawn indent, round
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the cap bounds the grabbed task group alone (CR-774), and a deeper subtree is not a reason to hold it shallower', () => {
   it('B is put at the deepest gap: its own depth stops at the limit, under the last row of the chain', () => {
     expect(landingAt('B', 9, 10000)).toMatchObject({ parentId: 'E3', depth: S_125 })
@@ -187,6 +191,7 @@ describe('HF-15 -- the cap bounds the grabbed task group alone (CR-774), and a d
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the parent is the first row met going up, and the order follows the branch of the row above', () => {
   it('a gap behind a hidden sibling lands right after the row above, before the hidden row', () => {
     const gap = under('A1x')
@@ -200,7 +205,7 @@ describe('HF-15 -- the parent is the first row met going up, and the order follo
     expect(placedBy('B', releaseAt('B', 0, gap))).toMatchObject({ parentId: null, previous: 'C', next: 'D', depth: 1 })
     const inside = placedBy('B', releaseAt('B', 1, gap))
     expect(inside).toMatchObject({ parentId: 'C', previous: 'C1', next: null, depth: 2 })
-    expect(placementIn(inside.after, 'C').treeState).toBe('collapsed')
+    expect(placementIn(inside.after, 'C1').showMode).toBe('hiddenUntilZoomIn')
   })
 
   it('task groups lifted to the panel head are not counted as gaps', () => {
@@ -211,6 +216,7 @@ describe('HF-15 -- the parent is the first row met going up, and the order follo
   })
 })
 
+// Spec: HF-15, S-208
 describe('HF-15 -- the release writes once, or not at all', () => {
   it('a release where the task group already stands writes nothing', () => {
     expect(releaseAt('B', 0, under('A2a')).action).toBeNull()
@@ -220,7 +226,7 @@ describe('HF-15 -- the release writes once, or not at all', () => {
     const result = releaseAt('B', 0, under('C'))
     const writes = writesOf(result)
     expect(writes).toHaveLength(1)
-    expect(writes[0]).toMatchObject({ kind: 'moveTaskGroup', taskGroupId: 'B' })
+    expect(writes[0]).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'B' })
     const placed = placedBy('B', result)
     expect(placementIn(placed.after, 'B1')).toMatchObject({ parentId: 'B', depth: placed.depth + 1 })
   })
@@ -259,6 +265,7 @@ describe('HF-15 -- the release writes once, or not at all', () => {
   })
 })
 
+// Spec: HF-15
 describe('HF-15 -- the panel is sent up and down from the edges, faster the nearer the edge', () => {
   const TOP = 100
   const BOTTOM = 500
@@ -282,6 +289,6 @@ describe('HF-15 -- the panel is sent up and down from the edges, faster the near
   })
 
   it('the document the cases drive is the one the tree was built for', () => {
-    expect(documentOf().schedule.taskGroups).toHaveLength(15)
+    expect(documentOf().scheduleData.taskGroups).toHaveLength(15)
   })
 })

@@ -40,11 +40,11 @@ export function restoreAnimationFrames(): void {
 export const SMALL_SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
 export const LARGE_SCREEN: FrameEnvironment = { width: 1500, height: 950, appHeaderHeight: 56, scrollbarThickness: 8 }
 
-// see T-109
+// Spec: T-109
 export const surfaceOfEntry = (entry: string): string =>
   bare(specTable('T-109').rows.find((one) => one.id === entry)?.by['面'] ?? '')
 
-// see T-103
+// Spec: T-103
 export const EXPORT_CHOOSER = bare(specTable('T-103').rows.find((one) => one.id === 'U-54')?.by['確定名（英）'] ?? '')
 
 const TEMPLATE_PATH = join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json')
@@ -55,13 +55,20 @@ export function templateDocument(): Document {
   return read.document
 }
 
-// WHY: CR-690 -- a span reaches the picture only while it is fixed (FX-1, S-532), so a span set here is fixed too.
+// Spec: FX-1, S-532
+// Why: the fit range holds days (FX-1), so a start or finish given with a time of day names its day.
 export const withSpan = (document: Document, start: string | null, finish: string | null): Document => ({
   ...document,
-  documentSettings: { ...document.documentSettings, fitSpanStart: start, fitSpanFinish: finish, isFitSpanFixed: start !== null },
+  documentSettings: {
+    ...document.documentSettings,
+    fitDayRange:
+      start === null
+        ? { type: 'automatic' }
+        : { type: 'fixed', firstDay: start.slice(0, 10), lastDay: (finish ?? start).slice(0, 10) },
+  },
 })
 
-const NO_MODIFIERS: InputModifiers = { ctrl: false, shift: false, alt: false, meta: false }
+const NO_MODIFIERS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 
 const pointer = (phase: PointerPhase, x: number, y: number, clickCount = 1): PointerInput => ({
   kind: 'pointer',
@@ -150,7 +157,7 @@ export function exportStage(
       written.push(write)
       return { ok: true, openedFile: { kind: 'writable', fileName: write.suggestedFileName } }
     },
-    // WHY: CR-827 -- IF-3 also hands a file to the browser's download without a chooser (IO-10, FR-068).
+    // Spec: IF-3, IO-10, FR-068
     downloadFile: (fileName: string, bytes: Uint8Array) => {
       downloaded.push({ fileName, bytes })
     },
@@ -166,7 +173,7 @@ export function exportStage(
     rasterizePng: () => Promise.resolve({ ok: true as const, pngBytes: new Uint8Array([137, 80, 78, 71]) }),
   }
   const loop = frameLoop(
-    { showMarqueeOverlaySvg: () => undefined, showSvg: () => undefined },
+    { showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined },
     document,
     screen,
     { surface, language } as unknown as ScreenWiring,

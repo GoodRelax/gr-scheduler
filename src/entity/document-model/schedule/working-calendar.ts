@@ -1,34 +1,19 @@
-// Schedule -- working days on the document's calendar: judged, counted, stepped, a lag's working days, the actual length.
+// File: Schedule: working days on the document's calendar: judged, counted, stepped, a lag's working days, the actual length.
 // @unit      UF-128  (docs/spec/05-07-design.md, table T-075)
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
 import {
-  MINUTES_PER_CALENDAR_DAY,
-  compareDays,
-  dayFromSerial,
-  dayOf,
-  finishSideDayOf,
-  instantOf,
-  isDateWithoutTime,
-  serial,
-  textOfDay,
-  textOfDayAt,
-  type CalendarDay,
+  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, finishSideDayOf,
+  instantOf, isDateWithoutTime, serial, textOfDay, textOfDayAt,
+  type CalendarDay, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
 import { planActualState } from './plan-actual-state'
-import { viewRegionOf, viewWallOfDataWall, zoneClockOf, type ZoneClock } from './time-zone'
+import { standardTimeZoneKeyOf, viewRegionOf, viewWallOfDataWall, zoneClockOf } from './time-zone'
 import {
-  DEFAULT_CALENDAR_VALUES,
-  type Calendar,
-  type Dependency,
-  type Exception,
-  type Project,
-  type Schedule,
-  type Task,
-  type WeekDay,
-  type WorkingTime,
+  DEFAULT_CALENDAR_VALUES, type Calendar, type Exception, type PredecessorLink, type Project, type ScheduleData, type Task,
+  type WeekDay, type WorkingTime,
 } from './schedule-entities'
 
 export interface WorkingCalendar {
@@ -39,7 +24,7 @@ export interface WorkingCalendar {
 }
 
 interface ExceptionSpan {
-  readonly ordinal: number
+  readonly place: number
   readonly from: number
   readonly toInclusive: number
   readonly isWorking: boolean
@@ -54,27 +39,36 @@ export const DAILY_RECURRENCE_KIND = 1
 const NO_RECURRENCE_KIND = 9
 const ONE_DAY_PERIOD = 1
 
-// see AT-82, FR-054
+// Spec: AT-82, AT-204, FR-054, IMPS-758
 /** @purity pure */
-export function isNonRecurringException(exception: Pick<Exception, 'recurrenceKind' | 'carry'>): boolean {
-  const kind = exception.recurrenceKind
-  if (kind === null || kind === NO_RECURRENCE_KIND) return true
+export function isNonRecurringException(exception: Pick<Exception, 'type' | 'period'>): boolean {
+  const kind = exception.type
+  if (kind === undefined || kind === NO_RECURRENCE_KIND) return true
   if (kind !== DAILY_RECURRENCE_KIND) return false
-  const period = exception.carry['Period']?.trim() ?? ''
-  return period === '' || Number(period) === ONE_DAY_PERIOD
+  return exception.period === undefined || exception.period === ONE_DAY_PERIOD
 }
 
-// TRAP: build it once per walk, never per day: the layout counts working days for every Task each frame.
+const NO_ROWS: readonly never[] = []
+
+// Why: a document may hold no project; every key of one is optional, so an empty one reads every default.
+const NO_PROJECT: Project = {}
+
+/** @purity pure */
+export function projectOf(schedule: ScheduleData): Project {
+  return schedule.project ?? NO_PROJECT
+}
+
+// Trap: build it once per walk, never per day: the layout counts working days for every Task each frame.
 /** @purity pure */
 function indexOfCalendar(within: WorkingCalendar): CalendarIndex {
   const exceptionSpans: ExceptionSpan[] = []
-  for (const exception of within.exceptions) {
+  for (const [place, exception] of within.exceptions.entries()) {
     if (!isNonRecurringException(exception)) continue
-    const from = dayOf(exception.fromDate)
+    const from = dayOf(exception.fromDate ?? null)
     if (from === null) continue
-    const toInclusive = dayOf(exception.toDate) ?? from
+    const toInclusive = dayOf(exception.toDate ?? null) ?? from
     exceptionSpans.push({
-      ordinal: exception.ordinal,
+      place,
       from: serial(from),
       toInclusive: serial(toInclusive),
       isWorking: exception.dayWorking === true,
@@ -84,7 +78,7 @@ function indexOfCalendar(within: WorkingCalendar): CalendarIndex {
   const worksWeekday: (boolean | undefined)[] = new Array<boolean | undefined>(8)
   for (const weekDay of within.weekDays) {
     const dayType = weekDay.dayType
-    if (dayType === null || dayType < 1 || dayType > 7) continue
+    if (dayType < 1 || dayType > 7) continue
     if (worksWeekday[dayType] === undefined) worksWeekday[dayType] = weekDay.dayWorking === true
   }
 
@@ -101,7 +95,7 @@ function isWorkingDayAt(index: CalendarIndex, atSerial: number): boolean {
 
 /** @purity pure */
 function dayTypeAt(atSerial: number): number {
-  return new Date(atSerial * 86400000).getUTCDay() + 1
+  return utcWeekdayIndexOfSerial(atSerial) + 1
 }
 
 /** @purity pure */
@@ -109,47 +103,45 @@ export function isWorkingDay(within: WorkingCalendar, day: CalendarDay): boolean
   return isWorkingDayAt(indexOfCalendar(within), serial(day))
 }
 
-// see AT-72, AT-73, AT-74, AT-158
+// Spec: AT-73, AT-74, AT-158
 /** @purity pure */
-export function weekDayOf(ordinal: number, dayType: number, dayWorking: boolean): WeekDay {
-  return { ordinal, dayType, dayWorking, workingTimes: [], carry: {}, carryElements: [] }
+export function weekDayOf(dayType: WeekDay['dayType'], dayWorking: boolean): WeekDay {
+  return { dayType, dayWorking }
 }
 
-// TRAP: S-106 is in dayType numbering (1 = Sunday), not weekStartDay's (0 = Sunday).
-const DEFAULT_WEEK_DAYS: readonly WeekDay[] = [1, 2, 3, 4, 5, 6, 7].map((dayType, ordinal) =>
-  weekDayOf(ordinal, dayType, DEFAULT_CALENDAR_VALUES['S-106'].includes(dayType)))
+// Trap: S-106 is in dayType numbering (1 = Sunday), not weekStartDay's (0 = Sunday).
+const DEFAULT_WEEK_DAYS: readonly WeekDay[] = ([1, 2, 3, 4, 5, 6, 7] as const).map((dayType) =>
+  weekDayOf(dayType, DEFAULT_CALENDAR_VALUES['S-106'].includes(dayType)))
 
+// Trap: uid 0 is no stored Uid (1 or more): this calendar is never written, only read when none is held.
 const DEFAULT_CALENDAR: Calendar = {
   uid: 0,
-  name: null,
   isBaseCalendar: true,
-  baseCalendarUid: null,
-  ordinal: 0,
-  carry: {},
-  carryElements: [],
   weekDays: DEFAULT_WEEK_DAYS,
-  exceptions: [],
 }
 
-// WHY: baseCalendarUid is not walked; the import resolves inheritance once instead of every frame.
-// see FR-054
+// Why: baseCalendarUid is not walked; the import resolves inheritance once instead of every frame.
+// Spec: FR-054, IMPS-755, IMPS-757, IMPS-762, IMPS-763
 /** @purity pure */
-export function workingCalendarOf(schedule: Schedule): WorkingCalendar {
-  const named = schedule.project.calendarUid
-  const held = named === null ? undefined : schedule.calendars.find((one) => one.uid === named)
-  const base = schedule.calendars
-    .filter((one) => one.isBaseCalendar === true)
-    .reduce<Calendar | undefined>(
-      (best, one) => (best === undefined || one.ordinal < best.ordinal ? one : best),
-      undefined,
-    )
+export function workingCalendarOf(schedule: ScheduleData): WorkingCalendar {
+  const project = projectOf(schedule)
+  const calendars = schedule.calendars ?? NO_ROWS
+  const named = project.calendarUid
+  const held = named === undefined ? undefined : calendars.find((one) => one.uid === named)
+  const base = calendars.find((one) => one.isBaseCalendar === true)
   const calendar = held ?? base ?? DEFAULT_CALENDAR
   return {
     calendar,
-    weekDays: calendar.weekDays,
-    exceptions: calendar.exceptions,
-    weekStartDay: schedule.project.weekStartDay,
+    weekDays: calendar.weekDays ?? NO_ROWS,
+    exceptions: calendar.exceptions ?? NO_ROWS,
+    weekStartDay: project.weekStartDay ?? null,
   }
+}
+
+// Spec: AT-157, AT-176
+/** @purity pure */
+export function scheduleDataZoneKeyOf(schedule: ScheduleData): string {
+  return standardTimeZoneKeyOf(schedule.scheduleDataTimeZone.utcOffset)
 }
 
 const ACCEPTED_DAY_SPAN = daySpanOf(
@@ -157,7 +149,6 @@ const ACCEPTED_DAY_SPAN = daySpanOf(
   SETTINGS_CONSTANTS.importMaxDate,
 )
 
-// see S-119, S-120
 /** @purity pure */
 function daySpanOf(fromText: string, toText: string): number {
   const from = dayOf(fromText)
@@ -168,7 +159,6 @@ function daySpanOf(fromText: string, toText: string): number {
   return serial(to) - serial(from)
 }
 
-// see T-214
 export class NoWorkingDayReached extends Error {
   /** @purity pure */
   constructor(readonly calendarUid: number) {
@@ -177,7 +167,6 @@ export class NoWorkingDayReached extends Error {
   }
 }
 
-// see T-214
 export class DaySpanTooWide extends Error {
   /** @purity pure */
   constructor(readonly from: CalendarDay, readonly to: CalendarDay) {
@@ -190,12 +179,15 @@ export class DaySpanTooWide extends Error {
 }
 
 /** @purity pure */
-export function workingDaysBetween(within: WorkingCalendar, from: CalendarDay,
-                                   to: CalendarDay): number {
+export function workingDaysBetween(within: WorkingCalendar, from: CalendarDay, to: CalendarDay): number {
+  return workingDaysAt(indexOfCalendar(within), from, to)
+}
+
+/** @purity pure */
+function workingDaysAt(index: CalendarIndex, from: CalendarDay, to: CalendarDay): number {
   const start = serial(from)
   const stop = serial(to)
   if (Math.abs(stop - start) > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(from, to)
-  const index = indexOfCalendar(within)
   const step = stop < start ? -1 : 1
   let counted = 0
   for (let at = start; at !== stop; at += step) {
@@ -205,24 +197,12 @@ export function workingDaysBetween(within: WorkingCalendar, from: CalendarDay,
 }
 
 /** @purity pure */
-export function dateFromWorkingDays(within: WorkingCalendar, from: CalendarDay,
-                                    workingDays: number): CalendarDay {
-  const index = indexOfCalendar(within)
-  const step = workingDays < 0 ? -1 : 1
-  let remaining = Math.abs(workingDays)
-  let at = serial(from)
-  let walked = 0
-  while (remaining > 0) {
-    if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
-    const covered = step > 0 ? at : at - 1
-    at += step
-    if (isWorkingDayAt(index, covered)) remaining -= 1
-  }
-  return dayFromSerial(at)
+export function dateFromWorkingDays(within: WorkingCalendar, from: CalendarDay, workingDays: number): CalendarDay {
+  return workingDayWalkerOf(within).dateFromWorkingDays(from, workingDays)
 }
 
-// WHY: not dateFromWorkingDays(from, 1), which answers a half-open end bound (Saturday for a Friday).
-// see FR-043, FR-054
+// Why: not dateFromWorkingDays(from, 1), which answers a half-open end bound (Saturday for a Friday).
+// Spec: FR-043, FR-054
 /** @purity pure */
 export function nextWorkingDay(within: WorkingCalendar, from: CalendarDay): CalendarDay {
   const index = indexOfCalendar(within)
@@ -257,7 +237,6 @@ export interface MovedDay {
   readonly isPulled: boolean
 }
 
-// see FR-159, T-379, WH-2, WH-3, WH-9
 export interface WorkingDayShift {
   readonly fromZero: CalendarDay
   readonly toZero: CalendarDay
@@ -266,73 +245,140 @@ export interface WorkingDayShift {
   readonly moveDay: (day: CalendarDay) => MovedDay
 }
 
-// see FR-159, T-379, WH-2, WH-3, WH-4, WH-5
-// WHY: the one mapping the write, the question's counts and the Agent API share (R2.21); ranks are walked once per pass.
+// Spec: FR-159, T-379, WH-2, WH-3, WH-4, WH-5
+// Why: the one mapping the write, the question's counts and the Agent API share (R2.21); counts and walk are made
+// once here and moveDay only reads them (RVF-46). A day outside them is counted afresh, alone.
 /** @purity pure */
-export function workingDayShiftOf(within: WorkingCalendar, currentStart: CalendarDay, newStart: CalendarDay): WorkingDayShift {
+export function workingDayShiftOf(within: WorkingCalendar, currentStart: CalendarDay, newStart: CalendarDay, daysToMove: readonly CalendarDay[] = []): WorkingDayShift {
   const index = indexOfCalendar(within)
   const uid = within.calendar.uid
   const fromZero = rankZeroSerial(index, currentStart, uid)
   const toZero = rankZeroSerial(index, newStart, uid)
-  const rankOf = rankCounter(index, fromZero)
-  const serialOfRank = rankWalker(index, toZero, uid)
+  const reach = serialReachOf([fromZero, toZero, ...daysToMove.map(serial)])
+  const counts = rankCountsOf(index, fromZero, reach.last - fromZero, fromZero - reach.first + 1)
+  const walk = rankWalkOf(index, toZero, uid, lastOf(counts.ahead), lastOf(counts.behind))
+  /** @purity pure */
   const moveDay = (day: CalendarDay): MovedDay => {
     const at = serial(day)
     const isPulled = !isWorkingDayAt(index, at)
     const source = isPulled ? previousWorkingSerial(index, at, uid) : at
-    return { day: dayFromSerial(serialOfRank(rankOf(source))), isPulled }
+    return { day: dayFromSerial(serialAtRank(index, walk, rankAt(index, counts, source))), isPulled }
   }
   return {
     fromZero: dayFromSerial(fromZero),
     toZero: dayFromSerial(toZero),
     isNewStartNonWorking: toZero !== serial(newStart),
-    workingDays: rankOf(toZero),
+    workingDays: rankAt(index, counts, toZero),
     moveDay,
   }
 }
 
-// see WH-3
-// WHY: half-open counts from the rank-0 day, grown on demand and kept for the pass (workingDaysBetween's count).
 /** @purity pure */
-function rankCounter(index: CalendarIndex, zero: number): (atSerial: number) => number {
-  const ahead = [0]
-  const behind = [0]
-  return (atSerial) => {
-    const offset = atSerial - zero
-    const counts = offset >= 0 ? ahead : behind
-    const size = Math.abs(offset)
-    if (size > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(dayFromSerial(zero), dayFromSerial(atSerial))
-    while (counts.length <= size) {
-      const step = counts.length
-      const covered = offset >= 0 ? zero + step - 1 : zero - step
-      counts.push((counts[step - 1] ?? 0) + (isWorkingDayAt(index, covered) ? 1 : 0))
-    }
-    return offset >= 0 ? (counts[size] ?? 0) : -(counts[size] ?? 0)
+function serialReachOf(serials: readonly number[]): { readonly first: number; readonly last: number } {
+  let first = Number.POSITIVE_INFINITY
+  let last = Number.NEGATIVE_INFINITY
+  for (const at of serials) {
+    first = Math.min(first, at)
+    last = Math.max(last, at)
+  }
+  return { first, last }
+}
+
+/** @purity pure */
+function lastOf(values: readonly number[]): number {
+  return values[values.length - 1] ?? 0
+}
+
+// Why: ahead[n] counts the working days in [zero, zero + n), behind[n] those in [zero - n, zero).
+interface RankCounts {
+  readonly zero: number
+  readonly ahead: readonly number[]
+  readonly behind: readonly number[]
+}
+
+// Spec: WH-3
+/** @purity pure */
+function rankCountsOf(index: CalendarIndex, zero: number, aheadSize: number, behindSize: number): RankCounts {
+  return {
+    zero,
+    ahead: countsFrom(index, zero, 1, Math.min(aheadSize, ACCEPTED_DAY_SPAN)),
+    behind: countsFrom(index, zero, -1, Math.min(behindSize, ACCEPTED_DAY_SPAN)),
   }
 }
 
-// see WH-4
 /** @purity pure */
-function rankWalker(index: CalendarIndex, zero: number, calendarUid: number): (rank: number) => number {
-  const ahead = [zero]
-  const behind = [zero]
-  return (rank) => {
-    const days = rank >= 0 ? ahead : behind
-    const step = rank >= 0 ? 1 : -1
-    while (days.length <= Math.abs(rank)) {
-      let at = (days[days.length - 1] ?? zero) + step
-      let walked = 0
-      while (!isWorkingDayAt(index, at)) {
-        if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(calendarUid)
-        at += step
-      }
-      days.push(at)
-    }
-    return days[Math.abs(rank)] ?? zero
+function countsFrom(index: CalendarIndex, zero: number, step: 1 | -1, size: number): readonly number[] {
+  const counts = [0]
+  for (let at = 1; at <= size; at += 1) {
+    const covered = step > 0 ? zero + at - 1 : zero - at
+    counts.push((counts[at - 1] ?? 0) + (isWorkingDayAt(index, covered) ? 1 : 0))
+  }
+  return counts
+}
+
+// Spec: WH-3
+/** @purity pure */
+function rankAt(index: CalendarIndex, counts: RankCounts, atSerial: number): number {
+  const offset = atSerial - counts.zero
+  const size = Math.abs(offset)
+  if (size > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(dayFromSerial(counts.zero), dayFromSerial(atSerial))
+  const held = offset >= 0 ? counts.ahead : counts.behind
+  if (size >= held.length) return rankAt(index, rankCountsOf(index, counts.zero, offset, -offset), atSerial)
+  return offset >= 0 ? (held[size] ?? 0) : -(held[size] ?? 0)
+}
+
+// Why: ahead[n] is the n-th working day after zero, behind[n] the n-th before; a stopped side found none (T-214).
+interface RankWalk {
+  readonly zero: number
+  readonly calendarUid: number
+  readonly ahead: readonly number[]
+  readonly behind: readonly number[]
+  readonly isAheadStopped: boolean
+  readonly isBehindStopped: boolean
+}
+
+// Spec: WH-4
+/** @purity pure */
+function rankWalkOf(index: CalendarIndex, zero: number, calendarUid: number, aheadRank: number, behindRank: number): RankWalk {
+  const ahead = workingDaysWalked(index, zero, 1, aheadRank)
+  const behind = workingDaysWalked(index, zero, -1, behindRank)
+  return {
+    zero,
+    calendarUid,
+    ahead: ahead.days,
+    behind: behind.days,
+    isAheadStopped: ahead.isStopped,
+    isBehindStopped: behind.isStopped,
   }
 }
 
-// see FR-159, WH-1, WT-1, WT-5, FR-054
+/** @purity pure */
+function workingDaysWalked(index: CalendarIndex, zero: number, step: 1 | -1, rank: number): { readonly days: readonly number[]; readonly isStopped: boolean } {
+  const days = [zero]
+  while (days.length <= rank) {
+    let at = (days[days.length - 1] ?? zero) + step
+    let walked = 0
+    while (!isWorkingDayAt(index, at)) {
+      if (walked++ > ACCEPTED_DAY_SPAN) return { days, isStopped: true }
+      at += step
+    }
+    days.push(at)
+  }
+  return { days, isStopped: false }
+}
+
+// Spec: WH-4
+/** @purity pure */
+function serialAtRank(index: CalendarIndex, walk: RankWalk, rank: number): number {
+  const isAhead = rank >= 0
+  const held = isAhead ? walk.ahead : walk.behind
+  const size = Math.abs(rank)
+  if (size < held.length) return held[size] ?? walk.zero
+  if (isAhead ? walk.isAheadStopped : walk.isBehindStopped) throw new NoWorkingDayReached(walk.calendarUid)
+  return serialAtRank(index, rankWalkOf(index, walk.zero, walk.calendarUid, isAhead ? size : 0, isAhead ? 0 : size), rank)
+}
+
+// Spec: FR-159, WH-1, WT-1, WT-5, FR-054
 /** @purity pure */
 export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'milestone'>[]): CalendarDay | null {
   let earliest: CalendarDay | null = null
@@ -344,17 +390,16 @@ export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'mil
   return earliest
 }
 
-// see FR-011, T-019
+// Spec: FR-011, T-019, IMPS-408
 /** @purity pure */
 export function actualLastDay(task: Task): CalendarDay | null {
   if (planActualState(task) === 'notStarted') return null
-  return dayOf(task.actualFinish !== null ? task.actualFinish : task.stop)
+  return dayOf(task.actualFinish ?? task.stop ?? null)
 }
 
-// see FR-011, IV-21
+// Spec: FR-011, IV-21, IMPS-403
 /** @purity pure */
-export function actualLengthOf(within: WorkingCalendar, start: CalendarDay,
-                               lastDay: CalendarDay): number {
+export function actualLengthOf(within: WorkingCalendar, start: CalendarDay, lastDay: CalendarDay): number {
   const order = compareDays(lastDay, start)
   if (order < 0) return -workingDaysBetween(within, lastDay, start)
   if (order === 0) return 1
@@ -368,68 +413,73 @@ type MilestoneMark = Partial<Pick<Task, 'milestone'>>
 
 type PlannedEnds = Pick<Task, 'start' | 'finish'> & MilestoneMark
 
-// see T-350, WT-5
+// Spec: T-350, WT-5
 /** @purity pure */
 export function startSideOf(task: MilestoneMark): DateTimeSide {
   return task.milestone === true ? 'finish' : 'start'
 }
 
-// see T-350, WT-1, WT-2, WT-3, WT-4, WT-5
 const START_SIDE_COLUMNS: ReadonlySet<string> = new Set(['start', 'actualStart', 'resume'])
 
-// see T-350, FR-054
+// Spec: T-350, FR-054, WT-2, WT-3, IMPS-908
 /** @purity pure */
 export function sideOfTaskColumn(task: MilestoneMark, column: string): DateTimeSide {
   return START_SIDE_COLUMNS.has(column) ? startSideOf(task) : 'finish'
 }
 
-export type InstantOnSide = (text: string | null, side: DateTimeSide) => number | null
+export type InstantOnSide = (text: StoredText, side: DateTimeSide) => number | null
 
-// see FR-054, WC-8
-// WHY: one calendar index per reader (hold it for one pass), built only when a date without a time needs it.
+// Spec: FR-054, WC-8
+// Why: one calendar index per reader (hold it for one pass), built once when the reader is made (RVF-46).
 /** @purity pure */
-export function instantOnSideReader(within: WorkingCalendar | Schedule): InstantOnSide {
-  let index: TimeIndex | null = null
-  return instantOnSideOver(() => (index ??= timeIndexOf('calendar' in within ? within : workingCalendarOf(within))))
+export function instantOnSideReader(within: WorkingCalendar | ScheduleData): InstantOnSide {
+  const index = timeIndexOf('calendar' in within ? within : workingCalendarOf(within))
+  return /** @purity pure */ (text, side) => instantOnSideAt(index, text, side)
+}
+
+// Spec: IMPS-767
+/** @purity pure */
+function instantOnSideAt(index: TimeIndex, text: StoredText, side: DateTimeSide): number | null {
+  const day = dayWithoutTimeOf(text)
+  return day === null ? instantOf(text) : instantOfDayOnSide(index, day, side)
 }
 
 /** @purity pure */
-function instantOnSideOver(indexOnce: () => TimeIndex): InstantOnSide {
-  return (text, side) => {
-    const day = text !== null && isDateWithoutTime(text) ? dayOf(text) : null
-    if (day === null) return instantOf(text)
-    const index = indexOnce()
-    const own = spansAt(index, serial(day))
-    const spans = own.length > 0 ? own : index.workingSet()
-    const edge = side === 'start' ? spans[0]?.from ?? 0 : spans[spans.length - 1]?.to ?? MINUTES_PER_CALENDAR_DAY
-    return serial(day) * MINUTES_PER_CALENDAR_DAY + edge
-  }
+function dayWithoutTimeOf(text: StoredText): CalendarDay | null {
+  return typeof text === 'string' && isDateWithoutTime(text) ? dayOf(text) : null
 }
 
-// see FR-054, WC-8
 /** @purity pure */
-export function instantOnSide(within: WorkingCalendar, text: string | null, side: DateTimeSide): number | null {
-  return instantOnSideReader(within)(text, side)
+function instantOfDayOnSide(index: TimeIndex, day: CalendarDay, side: DateTimeSide): number {
+  const own = spansAt(index, serial(day))
+  const spans = own.length > 0 ? own : index.workingSet
+  const edge = side === 'start' ? spans[0]?.from ?? 0 : spans[spans.length - 1]?.to ?? MINUTES_PER_CALENDAR_DAY
+  return serial(day) * MINUTES_PER_CALENDAR_DAY + edge
 }
 
-// see FR-156, S-574, T-375
+// Spec: FR-054, WC-8
+/** @purity pure */
+export function instantOnSide(within: WorkingCalendar, text: StoredText, side: DateTimeSide): number | null {
+  const day = dayWithoutTimeOf(text)
+  return day === null ? instantOf(text) : instantOfDayOnSide(timeIndexOf(within), day, side)
+}
+
+// Spec: FR-156, S-574, T-375
 /** @purity pure */
 export function viewWallReader(dataRegion: string, viewTimeZone: unknown): (dataWall: number) => number {
   const viewRegion = viewRegionOf(dataRegion, viewTimeZone)
   if (viewRegion === dataRegion) return (dataWall) => dataWall
-  let clocks: readonly [ZoneClock, ZoneClock] | null = null
-  return (dataWall) => {
-    clocks ??= [zoneClockOf(dataRegion), zoneClockOf(viewRegion)]
-    return viewWallOfDataWall(clocks[0], clocks[1], dataWall)
-  }
+  const dataClock = zoneClockOf(dataRegion)
+  const viewClock = zoneClockOf(viewRegion)
+  return (dataWall) => viewWallOfDataWall(dataClock, viewClock, dataWall)
 }
 
-// see FR-054, FR-156, FR-158, T-375
+// Spec: FR-054, FR-156, FR-158, T-375
 /** @purity pure */
-export function shownInstantReader(schedule: Schedule, viewTimeZone: unknown): InstantOnSide {
+export function shownInstantReader(schedule: ScheduleData, viewTimeZone: unknown): InstantOnSide {
   const read = instantOnSideReader(schedule)
-  const toView = viewWallReader(schedule.project.scheduleDataTimeZone, viewTimeZone)
-  return (text, side) => {
+  const toView = viewWallReader(scheduleDataZoneKeyOf(schedule), viewTimeZone)
+  return /** @purity pure */ (text, side) => {
     const at = read(text, side)
     return at === null ? null : toView(at)
   }
@@ -437,7 +487,7 @@ export function shownInstantReader(schedule: Schedule, viewTimeZone: unknown): I
 
 /** @purity pure */
 export function plannedInstantsOf(within: WorkingCalendar, task: PlannedEnds): readonly [number, number] | null {
-  return plannedInstantsBy(instantOnSideReader(within), task)
+  return plannedInstantsBy((text, side) => instantOnSide(within, text, side), task)
 }
 
 /** @purity pure */
@@ -447,10 +497,10 @@ function plannedInstantsBy(onSide: InstantOnSide, task: PlannedEnds): readonly [
   return start === null || finish === null ? null : [start, finish]
 }
 
-// see FR-011, T-019
+// Spec: FR-011, T-019
 /** @purity pure */
 export function actualInstantsOf(within: WorkingCalendar, task: Task): readonly [number, number] | null {
-  return actualInstantsBy(instantOnSideReader(within), task)
+  return actualInstantsBy((text, side) => instantOnSide(within, text, side), task)
 }
 
 /** @purity pure */
@@ -460,7 +510,7 @@ function actualInstantsBy(onSide: InstantOnSide, task: Task): readonly [number, 
   return start === null || end === null ? null : [start, end]
 }
 
-// see IV-10, FR-054
+// Spec: IV-10, FR-054
 /** @purity pure */
 export function isPlanReversed(within: WorkingCalendar, task: PlannedEnds): boolean {
   const plan = plannedInstantsOf(within, task)
@@ -476,34 +526,71 @@ function plannedMinutesBy(count: CountOfMinutes, within: WorkingCalendar, task: 
   return task.milestone === true ? 0 : count(within, plan[0], plan[1])
 }
 
-// see DV-8, EX-12
+// Spec: DV-8, EX-12, IMPS-760
 /** @purity pure */
 export function plannedDurationMinutesOf(within: WorkingCalendar, task: Task): number | null {
   return plannedMinutesBy(workingMinutesBetween, within, task)
 }
 
-// see FR-012, FR-011
+// Spec: EX-9
+/** @purity pure */
+export function isoDurationTextOfMinutes(minutes: number): string {
+  const whole = Math.max(0, Math.round(minutes))
+  return `PT${Math.floor(whole / 60)}H${whole % 60}M0S`
+}
+
+// Spec: FR-012, FR-011
 /** @purity pure */
 export function plannedLengthMinutesOf(within: WorkingCalendar, task: Task): number | null {
   return workingTimeCounterOf(within).plannedLengthMinutes(task)
 }
 
-// see FR-011
+// Spec: FR-011
 /** @purity pure */
-export function lastDayForLength(within: WorkingCalendar, start: CalendarDay,
-                                 length: number): CalendarDay {
-  if (length === 0) return start
-  if (length < 0) return dateFromWorkingDays(within, start, length)
+export function lastDayForLength(within: WorkingCalendar, start: CalendarDay, length: number): CalendarDay {
+  return workingDayWalkerOf(within).lastDayForLength(start, length)
+}
+
+export interface WorkingDayWalker {
+  readonly lastDayForLength: (start: CalendarDay, length: number) => CalendarDay
+  readonly dateFromWorkingDays: (from: CalendarDay, workingDays: number) => CalendarDay
+}
+
+// Spec: IMPS-2081, FR-011
+/** @purity pure */
+export function workingDayWalkerOf(within: WorkingCalendar): WorkingDayWalker {
   const index = indexOfCalendar(within)
-  let at = serial(start)
-  let remaining = length - 1
-  let walked = 0
-  while (remaining > 0) {
-    if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
-    at += 1
-    if (isWorkingDayAt(index, at)) remaining -= 1
+  /** @purity pure */
+  const dateFrom = (from: CalendarDay, workingDays: number): CalendarDay => {
+    const step = workingDays < 0 ? -1 : 1
+    let remaining = Math.abs(workingDays)
+    let at = serial(from)
+    let walked = 0
+    while (remaining > 0) {
+      if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
+      const covered = step > 0 ? at : at - 1
+      at += step
+      if (isWorkingDayAt(index, covered)) remaining -= 1
+    }
+    return dayFromSerial(at)
   }
-  return dayFromSerial(at)
+  return {
+    dateFromWorkingDays: dateFrom,
+    /** @purity pure */
+    lastDayForLength: (start, length) => {
+      if (length === 0) return start
+      if (length < 0) return dateFrom(start, length)
+      let at = serial(start)
+      let remaining = length - 1
+      let walked = 0
+      while (remaining > 0) {
+        if (walked++ > ACCEPTED_DAY_SPAN) throw new NoWorkingDayReached(within.calendar.uid)
+        at += 1
+        if (isWorkingDayAt(index, at)) remaining -= 1
+      }
+      return dayFromSerial(at)
+    },
+  }
 }
 
 export interface MinuteSpan {
@@ -515,23 +602,23 @@ interface TimeIndex {
   readonly days: CalendarIndex
   readonly weekdaySpans: readonly (readonly MinuteSpan[])[]
   readonly exceptionSpans: ReadonlyMap<number, readonly MinuteSpan[]>
-  readonly workingSet: () => readonly MinuteSpan[]
+  readonly workingSet: readonly MinuteSpan[]
 }
 
 const NO_SPANS: readonly MinuteSpan[] = []
 
 /** @purity pure */
-function minuteOfClock(text: string | null, isEnd: boolean): number | null {
-  const at = text === null ? null : instantOf(`1970-01-01T${text.trim()}`)
+function minuteOfClock(text: string | undefined, isEnd: boolean): number | null {
+  const at = text === undefined ? null : instantOf(`1970-01-01T${text.trim()}`)
   if (at === null) return null
   return isEnd && at === 0 ? MINUTES_PER_CALENDAR_DAY : at
 }
 
-// see AT-158, AT-159, AT-161, AT-162, IV-24
+// Spec: AT-158, AT-159, AT-161, AT-162, IV-24
 /** @purity pure */
-function spansOfTimes(times: readonly WorkingTime[]): readonly MinuteSpan[] {
+function spansOfTimes(times: readonly WorkingTime[] | undefined): readonly MinuteSpan[] {
   const spans: MinuteSpan[] = []
-  for (const time of times) {
+  for (const time of times ?? NO_ROWS) {
     const from = minuteOfClock(time.fromTime, false)
     const to = minuteOfClock(time.toTime, true)
     if (from !== null && to !== null && from < to) spans.push({ from, to })
@@ -543,7 +630,7 @@ const DEFAULT_SPANS: readonly MinuteSpan[] = spansOfTimes(defaultWorkingTimes())
 
 /** @purity pure */
 function defaultWorkingTimes(): readonly WorkingTime[] {
-  return DEFAULT_CALENDAR_VALUES['S-580'].map(([fromTime, toTime], ordinal) => ({ ordinal, fromTime, toTime }))
+  return DEFAULT_CALENDAR_VALUES['S-580'].map(([fromTime, toTime]) => ({ fromTime, toTime }))
 }
 
 /** @purity pure */
@@ -556,19 +643,19 @@ export interface WorkingTimeSet {
   readonly unlikeDayTypes: readonly number[]
 }
 
-// see WC-8, WC-9, FR-088
+// Spec: WC-8, WC-9, FR-088, IMPS-729
 /** @purity pure */
 export function workingTimeSetOf(within: WorkingCalendar): WorkingTimeSet {
   const startType = (within.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108']) + 1
   const ordered = [...within.weekDays]
-    .filter((one) => one.dayWorking === true && one.dayType !== null && spansOfTimes(one.workingTimes).length > 0)
-    .sort((a, b) => ((a.dayType ?? 0) - startType + 7) % 7 - ((b.dayType ?? 0) - startType + 7) % 7)
+    .filter((one) => one.dayWorking === true && spansOfTimes(one.workingTimes).length > 0)
+    .sort((a, b) => (a.dayType - startType + 7) % 7 - (b.dayType - startType + 7) % 7)
   const counts = new Map<string, number>()
   for (const one of ordered) {
     const key = keyOfSpans(spansOfTimes(one.workingTimes))
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
-  const best = ordered.reduce<WeekDay | undefined>((held, one) => {
+  const best = ordered.reduce<WeekDay | undefined>(/** @purity pure */ (held, one) => {
     if (held === undefined) return one
     const count = (day: WeekDay): number => counts.get(keyOfSpans(spansOfTimes(day.workingTimes))) ?? 0
     return count(one) > count(held) ? one : held
@@ -576,37 +663,38 @@ export function workingTimeSetOf(within: WorkingCalendar): WorkingTimeSet {
   if (best === undefined) return { workingTimes: defaultWorkingTimes(), unlikeDayTypes: [] }
   const bestKey = keyOfSpans(spansOfTimes(best.workingTimes))
   const unlike = ordered.filter((one) => keyOfSpans(spansOfTimes(one.workingTimes)) !== bestKey)
-  return { workingTimes: best.workingTimes, unlikeDayTypes: unlike.map((one) => one.dayType ?? 0) }
+  return { workingTimes: best.workingTimes ?? NO_ROWS, unlikeDayTypes: unlike.map((one) => one.dayType) }
 }
 
+// Spec: IMPS-759
 /** @purity pure */
 function timeIndexOf(within: WorkingCalendar): TimeIndex {
   const weekdaySpans: (readonly MinuteSpan[])[] = new Array<readonly MinuteSpan[]>(8).fill(NO_SPANS)
   for (const weekDay of [...within.weekDays].reverse()) {
     const dayType = weekDay.dayType
-    if (dayType === null || dayType < 1 || dayType > 7) continue
+    if (dayType < 1 || dayType > 7) continue
     const own = spansOfTimes(weekDay.workingTimes)
     weekdaySpans[dayType] = weekDay.dayWorking !== true ? NO_SPANS : own.length > 0 ? own : DEFAULT_SPANS
   }
   const exceptionSpans = new Map<number, readonly MinuteSpan[]>()
-  for (const exception of within.exceptions.filter(isNonRecurringException)) {
+  for (const [place, exception] of within.exceptions.entries()) {
+    if (!isNonRecurringException(exception)) continue
     const own = spansOfTimes(exception.workingTimes)
-    exceptionSpans.set(exception.ordinal, exception.dayWorking !== true ? NO_SPANS : own.length > 0 ? own : DEFAULT_SPANS)
+    exceptionSpans.set(place, exception.dayWorking !== true ? NO_SPANS : own.length > 0 ? own : DEFAULT_SPANS)
   }
-  let workingSet: readonly MinuteSpan[] | undefined
   return {
     days: indexOfCalendar(within),
     weekdaySpans,
     exceptionSpans,
-    workingSet: () => (workingSet ??= spansOfTimes(workingTimeSetOf(within).workingTimes)),
+    workingSet: spansOfTimes(workingTimeSetOf(within).workingTimes),
   }
 }
 
-// see FR-054, AT-82
+// Spec: IMPS-759
 /** @purity pure */
 function spansAt(index: TimeIndex, atSerial: number): readonly MinuteSpan[] {
   for (const span of index.days.exceptionSpans) {
-    if (atSerial >= span.from && atSerial <= span.toInclusive) return index.exceptionSpans.get(span.ordinal) ?? NO_SPANS
+    if (atSerial >= span.from && atSerial <= span.toInclusive) return index.exceptionSpans.get(span.place) ?? NO_SPANS
   }
   return index.weekdaySpans[dayTypeAt(atSerial)] ?? NO_SPANS
 }
@@ -620,105 +708,176 @@ function minutesInside(spans: readonly MinuteSpan[], from: number, to: number): 
 
 type SpansOfDay = (atSerial: number) => readonly MinuteSpan[]
 
-// see FR-054, DV-8
+// Why: the span [from, to) is walked over the half-open days [firstDay, endDayExclusive); a day it does not reach past midnight is not walked.
+/** @purity pure */
+function endDayExclusiveOf(to: number): number {
+  return Math.ceil(to / MINUTES_PER_CALENDAR_DAY)
+}
+
 /** @purity pure */
 function minutesOver(spansOfDay: SpansOfDay, from: number, to: number): number {
-  const first = Math.floor(from / MINUTES_PER_CALENDAR_DAY)
-  const last = Math.floor((to - 1) / MINUTES_PER_CALENDAR_DAY)
-  if (last - first > ACCEPTED_DAY_SPAN) throw new DaySpanTooWide(dayFromSerial(first), dayFromSerial(last))
+  const firstDay = Math.floor(from / MINUTES_PER_CALENDAR_DAY)
+  const endDayExclusive = endDayExclusiveOf(to)
+  if (endDayExclusive - firstDay > ACCEPTED_DAY_SPAN + 1) {
+    throw new DaySpanTooWide(dayFromSerial(firstDay), dayFromSerial(endDayExclusive - 1))
+  }
   let sum = 0
-  for (let at = first; at <= last; at += 1) {
+  for (let at = firstDay; at < endDayExclusive; at += 1) {
     const base = at * MINUTES_PER_CALENDAR_DAY
     sum += minutesInside(spansOfDay(at), from - base, to - base)
   }
   return sum
 }
 
-// see OD-1, OD-2, FR-054
-// WHY: one index for every day a frame paints; built per day it would parse the calendar again each day.
+// Spec: OD-1, OD-2, FR-054
+// Why: one index for every day a frame paints; built per day it would parse the calendar again each day.
 /** @purity pure */
 export function workingSpansReader(within: WorkingCalendar): (atSerial: number) => readonly MinuteSpan[] {
   const index = timeIndexOf(within)
   return (atSerial) => spansAt(index, atSerial)
 }
 
-// see FR-054, DV-8
+// Spec: FR-054, DV-8
 /** @purity pure */
 export function workingMinutesBetween(within: WorkingCalendar, from: number, to: number): number {
-  if (to <= from) return to === from ? 0 : -workingMinutesBetween(within, to, from)
-  const index = timeIndexOf(within)
+  return workingMinutesAt(timeIndexOf(within), from, to)
+}
+
+/** @purity pure */
+function workingMinutesAt(index: TimeIndex, from: number, to: number): number {
+  if (to <= from) return to === from ? 0 : -workingMinutesAt(index, to, from)
   return minutesOver((at) => spansAt(index, at), from, to)
 }
 
-// see FR-011
+// Spec: IMPS-413, IMPS-414
 /** @purity pure */
 function edgeSpansOf(index: TimeIndex, startSerial: number, endSerial: number): SpansOfDay {
-  return (at) => {
+  return /** @purity pure */ (at) => {
     const held = spansAt(index, at)
     const isEdge = at === startSerial || at === endSerial
-    return isEdge && !isWorkingDayAt(index.days, at) ? index.workingSet() : held
+    return isEdge && !isWorkingDayAt(index.days, at) ? index.workingSet : held
   }
 }
 
-// see FR-011, FR-012, IV-21
+// Spec: FR-011, FR-012, IV-21, IMPS-412
 /** @purity pure */
 export function actualMinutesOf(within: WorkingCalendar, start: number, end: number): number {
   return end === start ? 0 : actualMinutesAt(timeIndexOf(within), start, end)
 }
 
+// Spec: IMPS-407, IMPS-412, IMPS-415
 /** @purity pure */
 function actualMinutesAt(index: TimeIndex, start: number, end: number): number {
   const startSerial = Math.floor(start / MINUTES_PER_CALENDAR_DAY)
-  const endSerial = Math.floor((end - 1) / MINUTES_PER_CALENDAR_DAY)
-  const spansOfDay = edgeSpansOf(index, startSerial, endSerial)
+  const lastSerialInclusive = endDayExclusiveOf(end) - 1
+  const spansOfDay = edgeSpansOf(index, startSerial, lastSerialInclusive)
   return end > start ? minutesOver(spansOfDay, start, end) : -minutesOver(spansOfDay, end, start)
 }
 
-// see FR-011, FR-012
 export interface WorkingTimeCounter {
   plannedLengthMinutes(task: Task): number | null
   actualLengthMinutes(task: Task): number | null
 }
 
-// see FR-011, FR-012
-// WHY: one calendar index for a whole recount; built per Task it parsed the calendar again for each Task (DFC-2472).
+// Spec: FR-011, FR-012, IMPS-460, IMPS-461
+// Why: one calendar index for a whole recount, made with the counter; built per Task it parsed again (DFC-2472).
 /** @purity pure */
 export function workingTimeCounterOf(within: WorkingCalendar): WorkingTimeCounter {
-  let index: TimeIndex | null = null
-  const indexOnce = (): TimeIndex => (index ??= timeIndexOf(within))
-  const onSide = instantOnSideOver(indexOnce)
-  const lengthOf = (ends: readonly [number, number] | null): number | null =>
-    ends === null ? null : ends[1] === ends[0] ? 0 : actualMinutesAt(indexOnce(), ends[0], ends[1])
+  const index = timeIndexOf(within)
+  const onSide: InstantOnSide = (text, side) => instantOnSideAt(index, text, side)
   return {
-    plannedLengthMinutes: (task) => {
-      const plan = plannedInstantsBy(onSide, task)
-      return plan !== null && task.milestone === true ? 0 : lengthOf(plan)
-    },
-    actualLengthMinutes: (task) => lengthOf(actualInstantsBy(onSide, task)),
+    plannedLengthMinutes: (task) => plannedLengthBy(index, onSide, task),
+    actualLengthMinutes: (task) => lengthBetween(index, actualInstantsBy(onSide, task)),
   }
 }
 
-// see IV-21, FR-011
+/** @purity pure */
+function lengthBetween(index: TimeIndex, ends: readonly [number, number] | null): number | null {
+  return ends === null ? null : ends[1] === ends[0] ? 0 : actualMinutesAt(index, ends[0], ends[1])
+}
+
+// Spec: FR-012, FR-011
+/** @purity pure */
+function plannedLengthBy(index: TimeIndex, onSide: InstantOnSide, task: Task): number | null {
+  const plan = plannedInstantsBy(onSide, task)
+  return plan !== null && task.milestone === true ? 0 : lengthBetween(index, plan)
+}
+
+export interface WorkingCalendarReader {
+  readonly onSide: InstantOnSide
+  readonly dayOnSide: (text: StoredText, side: DateTimeSide) => CalendarDay | null
+  readonly spansAt: (atSerial: number) => readonly MinuteSpan[]
+  readonly minutesBetween: (from: number, to: number) => number
+  readonly actualMinutes: (start: number, end: number) => number
+  readonly instantAfter: (from: number, minutes: number) => number
+  readonly plannedLengthMinutes: (task: Task) => number | null
+  readonly workingDaysBetween: (from: CalendarDay, to: CalendarDay) => number
+}
+
+// Spec: IMPS-2067, IMPS-2068, IMPS-2071
+// Why: one calendar index and one reading per date text and side, made with one Delay Diagnosis and dropped with it.
+/** @purity pure */
+export function workingCalendarReaderOf(within: WorkingCalendar): WorkingCalendarReader {
+  const index = timeIndexOf(within)
+  const onSide = textMemoOf((text, side) => instantOnSideAt(index, text, side))
+  return {
+    onSide,
+    dayOnSide: dayOnSideReader(),
+    spansAt: (atSerial) => spansAt(index, atSerial),
+    minutesBetween: (from, to) => workingMinutesAt(index, from, to),
+    actualMinutes: (start, end) => (end === start ? 0 : actualMinutesAt(index, start, end)),
+    instantAfter: (from, minutes) => instantAfterAt(index, within.calendar.uid, from, minutes),
+    plannedLengthMinutes: (task) => plannedLengthBy(index, onSide, task),
+    workingDaysBetween: (from, to) => workingDaysAt(index.days, from, to),
+  }
+}
+
+// Spec: FR-054, T-350, WT-5, IMPS-2068
+// Why: a finish side reads the minute before, so 00:00 is the day before.
+/** @purity pure */
+export function dayOnSideReader(): (text: StoredText, side: DateTimeSide) => CalendarDay | null {
+  return textMemoOf((text, side) => (side === 'start' ? dayOf(text) : finishSideDayOf(text)))
+}
+
+// Spec: IMPS-2068, IMPS-2071
+/** @purity pure */
+function textMemoOf<T>(read: (text: StoredText, side: DateTimeSide) => T): (text: StoredText, side: DateTimeSide) => T {
+  const held = { start: new Map<string, T>(), finish: new Map<string, T>() }
+  return /** @purity non-pure */ (text, side) => {
+    if (typeof text !== 'string') return read(text, side)
+    const memo = held[side]
+    if (memo.has(text)) return memo.get(text) as T
+    const answer = read(text, side)
+    memo.set(text, answer)
+    return answer
+  }
+}
+
+// Spec: IV-21, FR-011
 /** @purity pure */
 export function reversedActualMinutesOf(within: WorkingCalendar, task: Task): number | null {
   const actual = actualInstantsOf(within, task)
   return actual === null || actual[1] >= actual[0] ? null : actualMinutesOf(within, actual[0], actual[1])
 }
 
-// see FR-011, T-019
+// Spec: FR-011, T-019, IMPS-395
 /** @purity pure */
 export function actualEndOf(task: Task): string | null {
   if (planActualState(task) === 'notStarted') return null
-  return task.actualFinish !== null ? task.actualFinish : task.stop
+  return task.actualFinish ?? task.stop ?? null
 }
 
-// see FR-011, AT-141
-// WHY: the start's own day is an edge, so it counts by actualMinutesOf's own rule and the two agree.
+// Spec: FR-011, AT-141, IMPS-420, IMPS-421
+// Why: the start's own day is an edge, so it counts by actualMinutesOf's own rule and the two agree.
 // On a range boundary both ways stop at the earlier instant, the end of a range (FR-011).
 /** @purity pure */
 export function instantAfterWorkingMinutes(within: WorkingCalendar, from: number, minutes: number): number {
+  return minutes === 0 ? from : instantAfterAt(timeIndexOf(within), within.calendar.uid, from, minutes)
+}
+
+/** @purity pure */
+function instantAfterAt(index: TimeIndex, calendarUid: number, from: number, minutes: number): number {
   if (minutes === 0) return from
-  const index = timeIndexOf(within)
   const forward = minutes > 0
   const firstSerial = Math.floor((forward ? from : from - 1) / MINUTES_PER_CALENDAR_DAY)
   const startSerial = Math.floor(from / MINUTES_PER_CALENDAR_DAY)
@@ -735,15 +894,15 @@ export function instantAfterWorkingMinutes(within: WorkingCalendar, from: number
       remaining -= hi - lo
     }
   }
-  throw new NoWorkingDayReached(within.calendar.uid)
+  throw new NoWorkingDayReached(calendarUid)
 }
 
-// see FR-054, RS-89
+// Spec: FR-054, RS-89
 /** @purity pure */
-export function isWorkingDayUnlikeMinutesPerDay(schedule: Schedule): boolean {
+export function isWorkingDayUnlikeMinutesPerDay(schedule: ScheduleData): boolean {
   const within = workingCalendarOf(schedule)
   const index = timeIndexOf(within)
-  const day = minutesPerWorkingDayOf(schedule.project)
+  const day = minutesPerWorkingDayOf(projectOf(schedule))
   const spanSums = [...index.weekdaySpans, ...index.exceptionSpans.values()]
     .filter((spans) => spans.length > 0)
     .map((spans) => minutesInside(spans, 0, MINUTES_PER_CALENDAR_DAY))
@@ -755,19 +914,19 @@ function workingTimesSumOf(workingTimes: readonly WorkingTime[]): number {
   return minutesInside(spansOfTimes(workingTimes), 0, MINUTES_PER_CALENDAR_DAY)
 }
 
-// see FR-088, RS-89
+// Spec: FR-088, RS-89, IMPS-732
 /** @purity pure */
 export function isWorkingTimeSetUnlikeDay(project: Project, workingTimes: readonly WorkingTime[]): boolean {
   return workingTimesSumOf(workingTimes) !== minutesPerWorkingDayOf(project)
 }
 
-// see WC-8, WC-9
+// Spec: WC-8, WC-9
 /** @purity pure */
 export function isSameWorkingTimeSet(left: readonly WorkingTime[], right: readonly WorkingTime[]): boolean {
   return keyOfSpans(spansOfTimes(left)) === keyOfSpans(spansOfTimes(right))
 }
 
-// see IV-24
+// Spec: IV-24
 /** @purity pure */
 export function workingTimesBreach(workingTimes: readonly WorkingTime[], most: number): string | null {
   if (workingTimes.length > most) return `${workingTimes.length} working time spans, over ${most}`
@@ -777,55 +936,57 @@ export function workingTimesBreach(workingTimes: readonly WorkingTime[], most: n
   return overlapped ? 'two working time spans overlap' : null
 }
 
-// see AT-47
 export const TENTHS_OF_A_MINUTE = 10
 
-// see FR-009, S-118, AT-48
-// WHY: the code is the exchange partner's (mspdi_pj12.xsd:2203, 7 = d); no table of the spec holds it as a value.
+// Why: the code is the exchange partner's (mspdi_pj12.xsd:2203, 7 = d); no table of the spec holds it as a value.
 export const WORKING_DAY_LAG_FORMAT = 7
 
-// see FR-054, S-128
+// Spec: FR-054, S-128, IMPS-353, IMPS-755
 /** @purity pure */
 export function minutesPerWorkingDayOf(project: Project): number {
   const held = project.minutesPerDay
-  return held !== null && held > 0 ? held : DEFAULT_CALENDAR_VALUES['S-128']
+  return held !== undefined && held > 0 ? held : DEFAULT_CALENDAR_VALUES['S-128']
 }
 
+// Spec: IMPS-909
 /** @purity pure */
 export function defaultStartTimeOf(project: Project): string {
   const held = project.defaultStartTime
   return held ?? DEFAULT_CALENDAR_VALUES['S-482']
 }
 
+// Spec: IMPS-909
 /** @purity pure */
 export function defaultFinishTimeOf(project: Project): string {
   const held = project.defaultFinishTime
   return held ?? DEFAULT_CALENDAR_VALUES['S-483']
 }
 
+// Spec: IMPS-908, IMPS-945, IMPS-946
 /** @purity pure */
 export function textOfStartSide(day: CalendarDay, project: Project, milestone: boolean): string {
   const time = milestone ? defaultFinishTimeOf(project) : defaultStartTimeOf(project)
   return textOfDayAt(day, time)
 }
 
+// Spec: IMPS-908, IMPS-945
 /** @purity pure */
 export function textOfFinishSide(day: CalendarDay, project: Project): string {
   const time = defaultFinishTimeOf(project)
   return textOfDayAt(day, time)
 }
 
-// see FR-009, AT-47, AT-48
-// TRAP: null means GRS does not read the lag's format, never "no lag"; a zero lag is zero whatever its format.
+// Spec: FR-009, AT-47, AT-48, IMPS-359, IMPS-360
+// Trap: null means GRS does not read the lag's format, never "no lag"; a zero lag is zero whatever its format.
 /** @purity pure */
-export function lagWorkingDaysOf(dependency: Dependency, minutesPerDay: number): number | null {
+export function lagWorkingDaysOf(dependency: PredecessorLink, minutesPerDay: number): number | null {
   const lag = dependency.linkLag ?? 0
   if (lag === 0) return 0
   if (dependency.lagFormat !== WORKING_DAY_LAG_FORMAT) return null
   return lag / TENTHS_OF_A_MINUTE / minutesPerDay
 }
 
-// see FR-009, AT-47
+// Spec: FR-009, AT-47, IMPS-353
 /** @purity pure */
 export function lagOfWorkingDays(workingDays: number, minutesPerDay: number): number {
   return Math.round(workingDays * minutesPerDay * TENTHS_OF_A_MINUTE)

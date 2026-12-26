@@ -12,7 +12,7 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import { delayDiagnosticsReportRows, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 
-// WHY: the large sample before CR-790, frozen for the CR-651 / CR-716 sweeps; the shipped sample now shows one VS-6 (CR-790).
+// Why: the large sample before CR-790, frozen for the CR-651 / CR-716 sweeps; the shipped sample now shows one VS-6 (CR-790).
 const FIXTURE_DIR = join(process.cwd(), 'tests', 'fixtures')
 const LARGE_FILE = 'cr-651-large-sample-before-cr-790.ja.xml'
 
@@ -34,12 +34,12 @@ function sampleDocument(file: string): Document {
 }
 
 const diagnose = (document: Document): DelayDiagnosticsReport =>
-  scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.schedule))
+  scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 
 const cellOf = (table: string, id: string, heading: string): string =>
   unbroken(specTable(table).rows.find((one) => one.id === id)?.by[heading] ?? '')
 
-// WHY: the parents the large sample's VS-6 finds at S-487 = 1 (CR-651): four named ones and six inside uids 125 .. 145.
+// Why: the parents the large sample's VS-6 finds at S-487 = 1 (CR-651): four named ones and six inside uids 125 .. 145.
 const NAMED_PARENTS = [208, 200, 182, 181] as const
 const RANGE_FIRST = 125
 const RANGE_LAST = 145
@@ -51,6 +51,7 @@ const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined
 const vs6Uids = (report: DelayDiagnosticsReport): readonly number[] =>
   report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)
 
+// Spec: T-315, DG-1, VS-6, T-311
 describe('CR-716 -- the rows the large sample is judged by', () => {
   it('T-315 DG-1 still takes a VS-6 finding, and T-311 still gives the parent DG-1', () => {
     expect(cellOf('T-315', 'DG-1', '条件')).toContain('表 T-311 の `VS-6` の指摘を持つ')
@@ -58,7 +59,8 @@ describe('CR-716 -- the rows the large sample is judged by', () => {
   })
 })
 
-// WHY: the en twin gave identical counts (CR-618 decision 5) and CR-790 froze ja only, so the sweep runs once, on the ja fixture.
+// Why: the en twin gave identical counts (CR-618 decision 5) and CR-790 froze ja only, so the sweep runs once, on the ja fixture.
+// Spec: DX-8, VS-6, DG-1, DX-7, DT-1
 describe('CR-716 DX-8 -- the large sample before CR-790', () => {
   const report = diagnose(sampleDocument(LARGE_FILE))
   const parents = vs6Uids(report)
@@ -90,7 +92,7 @@ describe('CR-716 DX-8 -- the large sample before CR-790', () => {
 
   it('DT-1: every VS-6 parent is listed as DG-1 and not as doubtful; its reason carries VS-6', () => {
     const document = sampleDocument(LARGE_FILE)
-    const rows = delayDiagnosticsReportRows(report, document.schedule)
+    const rows = delayDiagnosticsReportRows(report, document.scheduleData)
     for (const uid of parents) {
       const row = rows.find((one) => one.taskUid === uid)
       expect(row?.status, `uid ${uid}`).toBe('DG-1')
