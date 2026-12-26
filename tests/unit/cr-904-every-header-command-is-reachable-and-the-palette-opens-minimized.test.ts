@@ -547,7 +547,7 @@ const wheelAt = (x: number, y: number, modifiers: (typeof KEYS)[keyof typeof KEY
 
 describe('CR-904 / IMPS-2093, IMPS-1589 -- the wheel over the App Header keeps MK-1 .. MK-4', () => {
   const header = { x: REGIONS.appHeader.x + 40, y: REGIONS.appHeader.y + 10 }
-  const lanes = REGIONS.taskGroupArea
+  const lanes = REGIONS.taskGroupLanes
   const lanesCentre = { x: lanes.x + lanes.width / 2, y: lanes.y + lanes.height / 2 }
 
   // Spec: IMPS-2093, MK-2, MK-3, MK-4, MK-10, SCN-141

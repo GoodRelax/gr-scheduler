@@ -234,8 +234,8 @@ const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:
 const endOfDay = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T17:00:00`
 
 // Spec: FR-017
-const xOfDay = (d: number, regions: { taskGroupArea: { x: number } }, pxPerDay: number): number =>
-  regions.taskGroupArea.x + (d - 1) * pxPerDay
+const xOfDay = (d: number, regions: { taskGroupLanes: { x: number } }, pxPerDay: number): number =>
+  regions.taskGroupLanes.x + (d - 1) * pxPerDay
 
 interface Drawn {
   readonly schedule: ScheduleData
@@ -467,7 +467,7 @@ const withWeekStart = (weekStartDay: number | null): ScheduleData => {
 interface RulerFrame {
   readonly svg: string
   readonly band: ScreenRect
-  readonly taskGroupArea: ScreenRect
+  readonly taskGroupLanes: ScreenRect
   readonly layout: ScheduleLayout
   readonly settings: DocumentSettings
 }
@@ -500,7 +500,7 @@ const rulerAt = (
     LIGHT_VIEWER,
   )
   expect(layout.pxPerDay, 'the sample missed the day width it names').toBeCloseTo(pxPerDay, 9)
-  return { svg, band: regions.timeRuler, taskGroupArea: regions.taskGroupArea, layout, settings }
+  return { svg, band: regions.timeRuler, taskGroupLanes: regions.taskGroupLanes, layout, settings }
 }
 
 // Why: a thousandth to either side of each boundary, so a sample that drifts off its
@@ -604,7 +604,7 @@ describe('SWS-1 -- decide the interval between two ticks (FR-017)', () => {
       for (const [tier, pxPerDay] of steps) {
         const frame = rulerAt(pxPerDay, { 'scheduleCanvasElements.isDateGridLinesVisible': true }, NO_TASK_SCHEDULE)
         expect(frame.layout.tier).toBe(tier)
-        const area = frame.taskGroupArea
+        const area = frame.taskGroupLanes
         const grid = xsOf(
           linesOf(frame.svg).filter(
             (line) =>
@@ -754,7 +754,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
         const taskGroups = drawn.layout.taskGroups
         expect(taskGroups.length, name).toBeGreaterThan(0)
         expect(taskGroups[0]?.y, `${name}: the first task group starts at the Task Group Lanes`).toBeCloseTo(
-          drawn.regions.taskGroupArea.y,
+          drawn.regions.taskGroupLanes.y,
           6,
         )
         for (let i = 1; i < taskGroups.length; i += 1) {
@@ -862,7 +862,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
 
       const pinned = taskGroupByIdOf(drawn, 'g3')
       expect(pinned.y, 'FR-098: the band stands at the top of the Task Group Lanes').toBeCloseTo(
-        drawn.regions.taskGroupArea.y,
+        drawn.regions.taskGroupLanes.y,
         6,
       )
 
@@ -872,7 +872,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       expect(
         scrolling[0]?.y,
         'LF-14: the remainder begins below the band by one taskGroupGap',
-      ).toBeCloseTo(drawn.regions.taskGroupArea.y + band + SETTINGS_CONSTANTS.taskGroupGap, 6)
+      ).toBeCloseTo(drawn.regions.taskGroupLanes.y + band + SETTINGS_CONSTANTS.taskGroupGap, 6)
 
       for (let index = 1; index < scrolling.length; index += 1) {
         const above = scrolling[index - 1]

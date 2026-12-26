@@ -53,7 +53,7 @@ const REGIONS: ScreenRegions = {
   appHeader: rect(0, 0, 1400, 40),
   taskGroupPanel: rect(20, 100, 180, 400),
   timeRuler: rect(200, 60, 800, 40),
-  taskGroupArea: TASK_GROUP_AREA,
+  taskGroupLanes: TASK_GROUP_AREA,
   scheduleCanvas: rect(20, 60, 1180, 440),
   propertiesPanel: rect(
     TASK_GROUP_AREA.x + TASK_GROUP_AREA.width + LANE_THICKNESS + CANVAS_PADDING,

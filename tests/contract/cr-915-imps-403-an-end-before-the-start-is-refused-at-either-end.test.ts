@@ -13,7 +13,7 @@ import {
 } from '../../src/use-case/edit-document/edit-document'
 import { documentOf, RULER_UID, TIMED_MILESTONE_UID, TIMED_UID } from './cr-756-stage'
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutTaskGroupPanel: 1000 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupLanesWidthWithoutTaskGroupPanel: 1000 }
 
 const DAY = '2026-04-07'
 

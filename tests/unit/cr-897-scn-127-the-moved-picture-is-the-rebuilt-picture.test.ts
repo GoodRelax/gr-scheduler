@@ -193,7 +193,7 @@ const SPANS_BUILT_RANGE = /^ZO-7\|grid\|(task-group-.*-(band|rule)|non-working-d
 
 // Why: the box a piece's clip cuts it to; 'belowBand' is the lanes below the pinned band, 'none' cuts nothing.
 const clipOf = (piece: PicturePiece, frame: Frame): Lanes | null => {
-  const area = frame.inputs[4].taskGroupArea
+  const area = frame.inputs[4].taskGroupLanes
   const lanes = { left: area.x, right: area.x + area.width, top: area.y, bottom: area.y + area.height }
   if (piece.clip === 'none') return null
   return piece.clip === 'belowBand' ? { ...lanes, top: frame.inputs[2].scrollAreaY ?? area.y } : lanes
@@ -275,7 +275,7 @@ const STEP_PX = 90
 const acrossPlaces = (): readonly ViewPlace[] => {
   const pxPerDay = DAY_WIDTH_PX
   const regions = regionsFromScreen(FULL_HD, settingsAt({ days: 0, topAt: 0, percent: 0 }), 0)
-  const steps = Math.ceil((regions.taskGroupArea.width * 1.5) / STEP_PX) + 2
+  const steps = Math.ceil((regions.taskGroupLanes.width * 1.5) / STEP_PX) + 2
   return Array.from({ length: steps }, (_none, at) => ({ days: (at * STEP_PX) / pxPerDay, topAt: 0, percent: 0 }))
 }
 
@@ -338,7 +338,7 @@ describe('SCN-127 a scroll across, a scroll down, a pan and a zoom show the pict
   })
 
   it('the first frame, with nothing held, builds on the built range (IMPS-2082)', () => {
-    const area = (frames[0] as Frame).inputs[4].taskGroupArea
+    const area = (frames[0] as Frame).inputs[4].taskGroupLanes
     expect((frames[0] as Frame).shown.picture.reach).toEqual({ x: area.width, y: area.height })
   })
 

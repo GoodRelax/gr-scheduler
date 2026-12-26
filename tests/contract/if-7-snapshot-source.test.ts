@@ -134,10 +134,10 @@ function endpoint(over: Shell = shell(), withholdScene = false): Endpoint {
         zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
         // Spec: FR-052, PI-9
         // Why: zero while no frame has settled; nothing this file asks reads it.
-        taskGroupAreaWidthWithoutTaskGroupPanel:
+        taskGroupLanesWidthWithoutTaskGroupPanel:
           frame === null
             ? 0
-            : frame.regions.taskGroupArea.width +
+            : frame.regions.taskGroupLanes.width +
               (document.documentSettings?.taskGroupPanelWidthPx ?? (SETTINGS_DEFAULTS['taskGroupPanelWidthPx'] as number)) +
               frame.regions.propertiesPanel.width,
       },
@@ -246,7 +246,7 @@ describe('IF-7 -- the environment the picture is built in is not the one on the 
     expect(scene.regions.propertiesPanel.width).toBe(0)
     // Why: exactly the closed panel's room, not merely more: room gone elsewhere would make the
     // picture differ from the screen with the panel shut.
-    expect(scene.regions.taskGroupArea.width - frame.regions.taskGroupArea.width).toBe(PROPERTY_PANEL_OPEN)
+    expect(scene.regions.taskGroupLanes.width - frame.regions.taskGroupLanes.width).toBe(PROPERTY_PANEL_OPEN)
   })
 
   it('leaves the schedule alone when the screen already has the panel closed', () => {
@@ -260,7 +260,7 @@ describe('IF-7 -- the environment the picture is built in is not the one on the 
     if (frame === null || scene === null) return
 
     expect(frame.regions.propertiesPanel.width).toBe(0)
-    expect(scene.regions.taskGroupArea.width).toBe(frame.regions.taskGroupArea.width)
+    expect(scene.regions.taskGroupLanes.width).toBe(frame.regions.taskGroupLanes.width)
   })
 
   it('the picture that goes out is not the picture that was painted', () => {

@@ -34,7 +34,7 @@ import { windowGrabPointerOf, type Grabbed } from './pointer-shape'
 import { reportBeforeJumpOf } from './delay-diagnostics-report-window'
 import { answerSettledFormat } from './document-file-flow'
 import { drainFieldEditNotices, noteChoiceMoved, spendFieldCommit, tryWantedFieldBeforeInput } from './field-entry'
-import { isLeavingTaskGroupArea } from './held-press-preview'
+import { isLeavingTaskGroupLanes } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
 import { answerWatermarkUnlock } from './watermark-unlock'
 import { answerRelayConnection } from './agent-api-relay-link'
@@ -136,7 +136,7 @@ function continuationMarkClickedOf(landed: NonNullable<ReturnType<typeof command
 
 /** @purity pure */
 function isRefusedPanelWidth(event: ScreenValuesEvent, frame: FrameValues): boolean {
-  return event.type === 'propertyPanelWidthSettled' && !isLeavingTaskGroupArea(event.propertyPanelWidth, frame.regions)
+  return event.type === 'propertyPanelWidthSettled' && !isLeavingTaskGroupLanes(event.propertyPanelWidth, frame.regions)
 }
 
 // Why: the progress step and IC-138 (T-280) wait for the press to drop; their effects write, and WS-2 refuses a write mid-gesture.
@@ -174,7 +174,7 @@ function isLeftToTheHost(input: HumanInput, surface: ScreenSurface | undefined):
 }
 
 // Spec: U-65, WC-3, WC-4, WC-8, IN-6
-// Trap: taskGroupArea also covers these floating fields; stopped, their press takes no native focus (DFC-578).
+// Trap: taskGroupLanes also covers these floating fields; stopped, their press takes no native focus (DFC-578).
 /** @purity semi-pure-mutable */
 function isFloatingFieldPress(input: HumanInput, surface: ScreenSurface | undefined): boolean {
   if (input.kind !== 'pointer' || input.phase !== 'down' || surface === undefined) return false
@@ -323,7 +323,7 @@ function startsNoTextSelection(parts: Pick<FrameLoopParts, 'pointerPress'>, inpu
   const drag = input.phase === 'move' && parts.pointerPress.pressed()?.at.button === 'left'
   if (!down && !drag) return false
   const region = regionAtPointer(frame.regions, input.x, input.y)
-  return region === 'taskGroupArea' || region === 'timeRuler' || region === 'scheduleCanvas'
+  return region === 'taskGroupLanes' || region === 'timeRuler' || region === 'scheduleCanvas'
 }
 
 // Spec: IMPS-857

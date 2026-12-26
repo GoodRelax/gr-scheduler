@@ -324,7 +324,7 @@ export function screenViewReadingsOf(
 // Spec: FX-6
 /** @purity pure */
 function shownSpanTextsOf(layout: ScheduleLayout, regions: ScreenRegions): NonNullable<ScreenViewReadings['shownSpan']> | null {
-  const shown = shownSpanOf(layout, regions.taskGroupArea)
+  const shown = shownSpanOf(layout, regions.taskGroupLanes)
   return shown === null ? null : { start: textOfDayStart(shown.start), finish: textOfDayEnd(shown.finish) }
 }
 

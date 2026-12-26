@@ -99,7 +99,7 @@ const built = (): Stage =>
 
 const scanOf = (one: Stage, uid: number): GrabScan => {
   const frame = frameOf(one.loop)
-  return scanGrabAreas(frame.geometry, uid, frame.taskGroupArea)
+  return scanGrabAreas(frame.geometry, uid, frame.taskGroupLanes)
 }
 
 const at = (one: Stage, uid: number, grabArea: string): Point => pointAnswering(scanOf(one, uid), grabArea)

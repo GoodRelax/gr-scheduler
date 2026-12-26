@@ -100,7 +100,7 @@ function pictureOf(built: ShellBench): Picture {
 }
 
 const centerOfArea = (built: ShellBench): { readonly x: number; readonly y: number } => {
-  const area = built.loop.current()!.regions.taskGroupArea
+  const area = built.loop.current()!.regions.taskGroupLanes
   return { x: area.x + area.width / 2, y: area.y + area.height / 2 }
 }
 
@@ -310,7 +310,7 @@ describe('DFC-2410 -- FR-051: the scrollbar drag changes the view position and n
 
   describe('commandFromWheel, the same two answers (MK-1 and MK-5)', () => {
     const wheelOn = (context: InputContext, modifiers: Partial<typeof NO_MODS>, scrollPx: { x: number; y: number }) => {
-      const area = context.regions.taskGroupArea
+      const area = context.regions.taskGroupLanes
       return commandFromWheel(
         { kind: 'wheel', x: area.x + area.width / 2, y: area.y + area.height / 2, modifiers: { ...NO_MODS, ...modifiers }, notches: 1, scrollPx } as never,
         context,

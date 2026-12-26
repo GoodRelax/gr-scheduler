@@ -1517,7 +1517,7 @@ SETTLED_WHERE_IT_STANDS = []
 # DERIVATION this unit alone can carry out. FR-016 (MUST) states the ceiling of
 # the day axis as 「`Task Group Lanes` の幅 ÷（`S-229` × 等倍のときの 1 日の幅）」, and
 # both of the other two terms are already here and nowhere else: the region is
-# `InputContext.regions.taskGroupArea` and the width of one day at 等倍 is read back
+# `InputContext.regions.taskGroupLanes` and the width of one day at 等倍 is read back
 # off the frame's own layout. ⛔ The row's own note forbids the number itself
 # reaching `src/` by hand -- 「`src/` に 10 を打ち込んではならない」 -- which is
 # exactly what a generated block is for.

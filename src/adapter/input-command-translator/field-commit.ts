@@ -761,7 +761,7 @@ function commandsFromFitSpanFixed(text: string, context: InputContext): readonly
 
 /** @purity pure */
 function commandsFromShownSpanCopy(context: InputContext): readonly DocumentCommand[] {
-  const shown = shownSpanOf(context.layout, context.regions.taskGroupArea)
+  const shown = shownSpanOf(context.layout, context.regions.taskGroupLanes)
   return shown === null ? [] : [fixedFitDayRangeWrite(shown.start, shown.finish)]
 }
 

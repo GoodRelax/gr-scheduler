@@ -142,15 +142,15 @@ function dateXOf(layout: ScheduleLayout, geometry: DrawnCommentBoxes, target: Se
 }
 
 /** @purity pure */
-function landingOf(layout: ScheduleLayout, box: ScreenRect | null, dateX: number | null, taskGroupArea: ScreenRect): SearchJumpLanding | null {
+function landingOf(layout: ScheduleLayout, box: ScreenRect | null, dateX: number | null, taskGroupLanes: ScreenRect): SearchJumpLanding | null {
   if (box === null || dateX === null) return null
-  const roomTop = layout.scrollAreaY ?? taskGroupArea.y
+  const roomTop = layout.scrollAreaY ?? taskGroupLanes.y
   return {
     shapeFromDatePx: box.x - dateX,
     shapeWidthPx: box.width,
     shapeMiddleY: box.y + box.height / 2,
     roomTop,
-    roomHeight: taskGroupArea.y + taskGroupArea.height - roomTop,
+    roomHeight: taskGroupLanes.y + taskGroupLanes.height - roomTop,
     scrollingTaskGroups: layout.taskGroups.filter((taskGroup) => taskGroup.isPinned !== true),
   }
 }
@@ -160,7 +160,7 @@ function landingOf(layout: ScheduleLayout, box: ScreenRect | null, dateX: number
 export function searchJumpReachOf(
   layout: ScheduleLayout,
   geometry: DrawnCommentBoxes,
-  taskGroupArea: ScreenRect,
+  taskGroupLanes: ScreenRect,
   target: SearchJumpTarget,
 ): SearchJumpReach {
   const placed = target.kind === 'task' ? taskPlacement(layout, target.taskUid) : null
@@ -169,8 +169,8 @@ export function searchJumpReachOf(
     pxPerDay: layout.pxPerDay,
     leftReachPx: placed === null || dateX === null ? 0 : Math.max(0, dateX - placed.occupiedX0),
     drawnTaskGroups: layout.taskGroups,
-    areaWidth: taskGroupArea.width,
-    landing: landingOf(layout, landedShapeBoxOf(layout, geometry, target), dateX, taskGroupArea),
+    areaWidth: taskGroupLanes.width,
+    landing: landingOf(layout, landedShapeBoxOf(layout, geometry, target), dateX, taskGroupLanes),
   }
 }
 

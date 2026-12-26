@@ -419,7 +419,7 @@ function pointerShapeUnder(
   if (pressed !== null && pressed.pressRow === 'PTD-1') return CLOSED_HAND_POINTER
   if (pressed !== null && pressed.pressRow === 'PTD-7') return pointerImageOf('PK-16')
   if (on !== null) return null
-  if (regionAtPointer(frame.regions, point.x, point.y) !== 'taskGroupArea') return null
+  if (regionAtPointer(frame.regions, point.x, point.y) !== 'taskGroupLanes') return null
   if (dualCursorFollowingIn(session) !== null) return null
   const armed = armedOf(session.screen.currentArmModeState)
   if (armed?.kind === 'parentTaskArmed') return pointerImageOf('PK-17')

@@ -24,7 +24,7 @@ const REGIONS: ScreenRegions = {
   taskGroupPanel: { x: 0, y: SCREEN.appHeaderHeight, width: PANEL_WIDTH, height: CANVAS_HEIGHT },
   timeRuler: { x: PANEL_WIDTH, y: SCREEN.appHeaderHeight, width: SCREEN.width - PANEL_WIDTH, height: RULER_HEIGHT },
   propertiesPanel: { x: SCREEN.width, y: SCREEN.appHeaderHeight, width: 0, height: CANVAS_HEIGHT },
-  taskGroupArea: {
+  taskGroupLanes: {
     x: PANEL_WIDTH,
     y: SCREEN.appHeaderHeight + RULER_HEIGHT,
     width: SCREEN.width - PANEL_WIDTH,
@@ -69,7 +69,7 @@ const viewOf = (rows: readonly Placed[]): ScreenView =>
         label: one.name,
         wholeLabel: one.name,
         isLabelTruncated: false,
-        expander: { canOpen: true, canClose: true, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         isPinned: false,
         isSelected: false,
       })),

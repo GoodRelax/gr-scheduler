@@ -197,7 +197,7 @@ function frameOfBoot(document: Document, isFromTemplate: boolean): DrawnPlace {
   const values = loop.current()
   if (values === null) throw new Error('BO-1 settled no size, so no frame was drawn')
   const origin = values.layout.originDay
-  const startupDay = dateAtX(values.layout, values.regions.taskGroupArea.x + STARTUP_MARGIN_PX)
+  const startupDay = dateAtX(values.layout, values.regions.taskGroupLanes.x + STARTUP_MARGIN_PX)
   return {
     startupDay: startupDay === null ? null : dayPart(textOfDay(startupDay)),
     pxPerDay: values.layout.pxPerDay,

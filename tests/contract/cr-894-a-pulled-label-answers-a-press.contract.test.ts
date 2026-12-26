@@ -188,7 +188,7 @@ const drawnTask = (built: Stage) => {
 const edgeOf = (built: Stage): number => {
   const values = built.loop.current()
   if (values === null) throw new Error('the loop has run no frame')
-  return values.regions.taskGroupArea.x
+  return values.regions.taskGroupLanes.x
 }
 
 const middleOf = (box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | null): Point => {

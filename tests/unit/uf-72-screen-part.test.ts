@@ -11,7 +11,7 @@ import type {
   CommandPalette,
   Notice,
   HelpModal,
-  TaskGroupExpander,
+  TaskGroupButtons,
   TaskGroupTitle,
   ScreenFrame,
   ScreenPart,
@@ -999,15 +999,15 @@ const AT = {
   modalOnly: { x: 520, y: 650 },
   modalEntry: { x: 870, y: 400 },
   notices: { x: 900, y: 100 },
-  taskGroupPin: { x: 144, y: 64 },
-  taskGroupExpanderOpen: { x: 92, y: 64 },
-  taskGroupExpanderClose: { x: 108, y: 64 },
-  taskGroupExpanderCloseBelow: { x: 124, y: 64 },
-  // Why: a point of its own, so a press here and one on taskGroupExpanderOpen can
+  pinButton: { x: 144, y: 64 },
+  expandBelowButton: { x: 92, y: 64 },
+  collapseButton: { x: 108, y: 64 },
+  collapseBelowButton: { x: 124, y: 64 },
+  // Why: a point of its own, so a press here and one on expandBelowButton can
   // come back as two different rows (HF-13).
   taskGroupOpenOneLevel: { x: 60, y: 64 },
   taskGroupAddChild: { x: 76, y: 64 },
-  taskGroupExpanderGap: { x: 136, y: 64 },
+  taskGroupButtonsGap: { x: 136, y: 64 },
   rowTreeNoEntry: { x: 80, y: 400 },
   bareSchedule: { x: 500, y: 600 },
 } as const
@@ -1062,7 +1062,7 @@ const taskGroupTitle = (patch: Partial<TaskGroupTitle> & { taskGroupId: string }
   isLabelTruncated: false,
   // Why: a task group with nothing to fold still has its controls, drawn faint with none
   // armed (HF-1, FR-029), so the neutral fixture is all false, not null.
-  expander: { canOpen: false, canClose: false, canCloseBelow: false },
+  taskGroupButtons: { canOpen: false, canClose: false, canCloseBelow: false },
   isPinned: false,
   isSelected: false,
   ...patch,
@@ -1138,7 +1138,7 @@ const BASE_VIEW: ScreenView = {
         taskGroupId: 'g-1',
         label: 'TaskGroupOne',
         isPinned: true,
-        expander: { canOpen: true, canClose: false, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: false, canCloseBelow: false },
       }),
     ],
   },
@@ -1360,7 +1360,7 @@ describe('IF-9 of 表 T-065 -- one member per supply the cell names', () => {
 
 describe("表 T-023a (MUST) -- the decision order is the drawing area's alone", () => {
   // Why: these parts hold no ScreenRegions rectangle, so regionAtPointer answers
-  // taskGroupArea there; a non-null answer stops PTD-5's marquee underneath.
+  // taskGroupLanes there; a non-null answer stops PTD-5's marquee underneath.
   const overTheSchedule = [
     { part: 'Command Palette', at: AT.paletteNoEntry, why: 'FR-053 floats it' },
     { part: 'Help Window', at: AT.modalOnly, why: 'S-99g opens it over the screen' },
@@ -1788,7 +1788,7 @@ describe('the entries of 表 T-109 on the `Task Group Panel`', () => {
     const built = drawn(viewWith({}))
 
     expect(byRole(built.root(), 'Pin Button').length).toBeGreaterThan(0)
-    expect(ask(built, AT.taskGroupPin.x, AT.taskGroupPin.y)).toEqual({
+    expect(ask(built, AT.pinButton.x, AT.pinButton.y)).toEqual({
       part: 'Task Group Panel',
       entry: 'IC-60',
       format: null,
@@ -1804,13 +1804,13 @@ describe('the entries of 表 T-109 on the `Task Group Panel`', () => {
 
 // Why: not null: HF-1 puts the controls on every task group, and one with nothing
 // to fold carries them with none armed, drawn faint (FR-029).
-const NOTHING_TO_FOLD: TaskGroupExpander = { canOpen: false, canClose: false, canCloseBelow: false }
+const NOTHING_TO_FOLD: TaskGroupButtons = { canOpen: false, canClose: false, canCloseBelow: false }
 
-const withExpander = (expander: TaskGroupExpander): ScreenView =>
+const withTaskGroupButtons = (taskGroupButtons: TaskGroupButtons): ScreenView =>
   viewWith({
     taskGroupPanel: {
       pinnedTitles: [],
-      titles: [taskGroupTitle({ taskGroupId: 'g-1', label: 'TaskGroupOne', expander })],
+      titles: [taskGroupTitle({ taskGroupId: 'g-1', label: 'TaskGroupOne', taskGroupButtons })],
     },
   })
 
@@ -1823,9 +1823,9 @@ const EXPANDER_STATES = [
 
 // Why: this file's own placing, not the specification's.
 const EXPANDER_AT: Readonly<Record<string, { readonly x: number; readonly y: number }>> = {
-  'IC-58': AT.taskGroupExpanderOpen,
-  'IC-59': AT.taskGroupExpanderClose,
-  'IC-77': AT.taskGroupExpanderCloseBelow,
+  'IC-58': AT.expandBelowButton,
+  'IC-59': AT.collapseButton,
+  'IC-77': AT.collapseBelowButton,
   'IC-90': AT.taskGroupOpenOneLevel,
 }
 
@@ -1844,7 +1844,7 @@ const expanderIcons = (built: Stage): string[] =>
 
 describe('表 T-051 HF-1 -- one opening control and one closing control per task group', () => {
   it('GIVEN a task group whose description carries an expander WHEN the panel is drawn THEN the task group holds one IC-58 and one IC-59 (HF-1, U-47)', () => {
-    const built = drawn(withExpander({ canOpen: true, canClose: false, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: true, canClose: false, canCloseBelow: false }))
 
     // Why: U-47 holds no count of its own (it points at HF-1), so the count is
     // the roster's, read from table T-109.
@@ -1859,13 +1859,13 @@ describe('表 T-051 HF-1 -- one opening control and one closing control per task
             taskGroupTitle({
               taskGroupId: 'g-pinned',
               isPinned: true,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
           titles: [
             taskGroupTitle({
               taskGroupId: 'g-1',
-              expander: { canOpen: false, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: false, canClose: true, canCloseBelow: false },
             }),
           ],
         },
@@ -1885,7 +1885,7 @@ describe('表 T-051 HF-1 -- one opening control and one closing control per task
   it.each(EXPANDER_STATES)(
     'GIVEN canOpen=$canOpen and canClose=$canClose WHEN the task group is drawn THEN both controls stand (FR-029: faint, never absent)',
     (state) => {
-      const built = drawn(withExpander(state))
+      const built = drawn(withTaskGroupButtons(state))
 
       // Why: a spent control is drawn faint, not removed: a vanished control would move
       // the other one under the pointer (FR-029, HF-4).
@@ -1894,7 +1894,7 @@ describe('表 T-051 HF-1 -- one opening control and one closing control per task
   )
 
   it('⭐ GIVEN a task group with NOTHING under it WHEN the panel is drawn THEN HF-13 and HF-14 still place their entrances on it (「タスクグループごとに 1 つ置くこと（MUST）」)', () => {
-    const built = drawn(withExpander(NOTHING_TO_FOLD))
+    const built = drawn(withTaskGroupButtons(NOTHING_TO_FOLD))
     const row = theTaskGroupOf(built)
     const drew = controlsOf(row).map((one) => one.getAttribute('data-icon'))
 
@@ -1929,12 +1929,12 @@ const twoTaskGroups = (patch: Partial<TaskGroupTitle> = {}): ScreenView =>
       titles: [
         taskGroupTitle({
           taskGroupId: 'g-1',
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
           ...patch,
         }),
         taskGroupTitle({
           taskGroupId: 'g-2',
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
           ...patch,
         }),
       ],
@@ -1983,7 +1983,7 @@ describe('表 T-051 HF-13 -- 1 階層だけ展開する操作子を、タスク�
       dividerPanel: null,
       noticeDismissKey: null,
     })
-    expect(ask(built, AT.taskGroupExpanderOpen.x, AT.taskGroupExpanderOpen.y)?.entry).toBe(IC_OPEN_ALL_BELOW)
+    expect(ask(built, AT.expandBelowButton.x, AT.expandBelowButton.y)?.entry).toBe(IC_OPEN_ALL_BELOW)
   })
 
   it(`⛔ GIVEN a task group with no direct child to open WHEN it is drawn THEN ${IC_OPEN_ONE_LEVEL} is drawn FAINT and not taken away (「展開できる直下の子が 1 つも無いときは、FR-029 に従って薄く描くこと（MUST）」)`, () => {
@@ -2079,7 +2079,7 @@ describe('表 T-051 HF-14 -- 配下にタスクグループを足す操作子を
   })
 
   it(`GIVEN a task group with nothing under it WHEN it is drawn THEN ${IC_ADD_CHILD} stands on it armed (a childless task group is exactly the task group a child is added to)`, () => {
-    const armed = drawn(withExpander(NOTHING_TO_FOLD))
+    const armed = drawn(withTaskGroupButtons(NOTHING_TO_FOLD))
     const alsoArmed = drawn(oneLiveTaskGroup())
     const onLeaf = everyEntry(armed, IC_ADD_CHILD)[0] as FakeElement
     const onParent = everyEntry(alsoArmed, IC_ADD_CHILD)[0] as FakeElement
@@ -2129,7 +2129,7 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
   it.each(T_109_TASK_GROUP_EXPANDER)(
     'GIVEN the pair is drawn WHEN a point over the $side control is asked about THEN IF-9 answers Task Group Panel / $row (表 T-051 の $rule)',
     ({ row }) => {
-      const built = drawn(withExpander({ canOpen: true, canClose: true, canCloseBelow: false }))
+      const built = drawn(withTaskGroupButtons({ canOpen: true, canClose: true, canCloseBelow: false }))
       const at = EXPANDER_AT[row]
 
       expect(at, `no point was laid out for ${row}`).toBeDefined()
@@ -2137,7 +2137,7 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
         part: 'Task Group Panel',
         entry: row,
         format: null,
-        // Why: the entry alone cannot become either command; withExpander draws one task
+        // Why: the entry alone cannot become either command; withTaskGroupButtons draws one task
         // group and this is its TaskGroup.id.
         taskGroupId: 'g-1',
         resourceUid: null,
@@ -2148,17 +2148,17 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
   )
 
   it('GIVEN both controls WHEN each is pressed THEN two DIFFERENT entries come back (U-47: two controls, not one in two states)', () => {
-    const built = drawn(withExpander({ canOpen: true, canClose: true, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: true, canClose: true, canCloseBelow: false }))
 
-    const opening = ask(built, AT.taskGroupExpanderOpen.x, AT.taskGroupExpanderOpen.y)
-    const closing = ask(built, AT.taskGroupExpanderClose.x, AT.taskGroupExpanderClose.y)
+    const opening = ask(built, AT.expandBelowButton.x, AT.expandBelowButton.y)
+    const closing = ask(built, AT.collapseButton.x, AT.collapseButton.y)
 
     expect(opening?.entry).not.toBe(closing?.entry)
     expect([opening?.entry, closing?.entry]).toEqual(['IC-58', 'IC-59'])
   })
 
   it('GIVEN the pair is drawn WHEN the entries answered are compared with the tree THEN the unit answers only what it itself drew (IF-9 MUST, 05-07-design.md)', () => {
-    const built = drawn(withExpander({ canOpen: true, canClose: true, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: true, canClose: true, canCloseBelow: false }))
 
     for (const one of T_109_TASK_GROUP_EXPANDER) {
       const node = entryFor(built.root(), one.row)
@@ -2169,7 +2169,7 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
   })
 
   it('GIVEN both sides are spent WHEN either is pressed THEN it still answers its entry (FR-029: it does not go quiet)', () => {
-    const built = drawn(withExpander({ canOpen: false, canClose: false, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: false, canClose: false, canCloseBelow: false }))
 
     for (const one of T_109_TASK_GROUP_EXPANDER) {
       const at = EXPANDER_AT[one.row]
@@ -2188,7 +2188,7 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
   })
 
   it('GIVEN both sides are spent WHEN the controls are read THEN neither is disabled nor hidden (FR-029: drawn faint, not removed)', () => {
-    const built = drawn(withExpander({ canOpen: false, canClose: false, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: false, canClose: false, canCloseBelow: false }))
 
     for (const one of T_109_TASK_GROUP_EXPANDER) {
       const node = entryFor(built.root(), one.row)
@@ -2202,8 +2202,8 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
   it('GIVEN the pair is drawn WHEN canOpen and canClose differ THEN each side records its own half (FR-029 needs the spent one tellable)', () => {
     // Why: the attribute names are the seam's DOM contract, not the spec's; the spec needs
     // only that canOpen and canClose arrive apart, for FR-029 to key on.
-    const open = drawn(withExpander({ canOpen: true, canClose: false, canCloseBelow: false }))
-    const close = drawn(withExpander({ canOpen: false, canClose: true, canCloseBelow: false }))
+    const open = drawn(withTaskGroupButtons({ canOpen: true, canClose: false, canCloseBelow: false }))
+    const close = drawn(withTaskGroupButtons({ canOpen: false, canClose: true, canCloseBelow: false }))
 
     expect(entryFor(open.root(), 'IC-58').getAttribute('data-can-open')).toBe('true')
     expect(entryFor(open.root(), 'IC-59').getAttribute('data-can-close')).toBe('false')
@@ -2214,7 +2214,7 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
 
 describe('the Task Group Buttons at the edges -- R3.4, the bare panel, and a redraw', () => {
   it('GIVEN IC-58 holds x 84..100 and IC-59 x 100..116 WHEN the shared edge is pressed THEN it belongs to IC-59 (R3.4, half-open)', () => {
-    const built = drawn(withExpander({ canOpen: true, canClose: true, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: true, canClose: true, canCloseBelow: false }))
 
     expect(ask(built, 99, 64)?.entry).toBe('IC-58')
     expect(ask(built, 100, 64)?.entry).toBe('IC-59')
@@ -2223,13 +2223,13 @@ describe('the Task Group Buttons at the edges -- R3.4, the bare panel, and a red
   })
 
   it('GIVEN IC-58 begins at x 84, y 60 WHEN its left and top edge are pressed THEN it holds them (R3.4, half-open)', () => {
-    const built = drawn(withExpander({ canOpen: true, canClose: true, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: true, canClose: true, canCloseBelow: false }))
 
     expect(ask(built, 84, 60)?.entry).toBe('IC-58')
   })
 
   it('GIVEN IC-77 ends at x 132 WHEN the strip beyond it is pressed THEN the panel answers with entry null (EZ-2: the icon the pointer rests ON)', () => {
-    const built = drawn(withExpander({ canOpen: true, canClose: true, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: true, canClose: true, canCloseBelow: false }))
 
     // Why: the point is on no entry and still on that task group, so entry is null while
     // the task group is named; EZ-2 needs the two told apart.
@@ -2242,7 +2242,7 @@ describe('the Task Group Buttons at the edges -- R3.4, the bare panel, and a red
       dividerPanel: null,
       noticeDismissKey: null,
     })
-    expect(ask(built, AT.taskGroupExpanderGap.x, AT.taskGroupExpanderGap.y)).toEqual({
+    expect(ask(built, AT.taskGroupButtonsGap.x, AT.taskGroupButtonsGap.y)).toEqual({
       part: 'Task Group Panel',
       entry: null,
       format: null,
@@ -2254,8 +2254,8 @@ describe('the Task Group Buttons at the edges -- R3.4, the bare panel, and a red
   })
 
   it('GIVEN the expander was drawn and the next frame drops the TASK GROUP WHEN the same point is pressed THEN the entry stops answering (the answer comes from what is drawn NOW)', () => {
-    const built = drawn(withExpander({ canOpen: true, canClose: true, canCloseBelow: false }))
-    expect(ask(built, AT.taskGroupExpanderOpen.x, AT.taskGroupExpanderOpen.y)?.entry).toBe(
+    const built = drawn(withTaskGroupButtons({ canOpen: true, canClose: true, canCloseBelow: false }))
+    expect(ask(built, AT.expandBelowButton.x, AT.expandBelowButton.y)?.entry).toBe(
       entranceForRule('HF-2'),
     )
 
@@ -2263,14 +2263,14 @@ describe('the Task Group Buttons at the edges -- R3.4, the bare panel, and a red
     // a side answering from the frame before would name an entry nobody can see.
     surfaceOf(built).showScreenView(viewWith({ taskGroupPanel: { pinnedTitles: [], titles: [] } }))
 
-    expect(ask(built, AT.taskGroupExpanderOpen.x, AT.taskGroupExpanderOpen.y)?.entry ?? null).toBeNull()
+    expect(ask(built, AT.expandBelowButton.x, AT.expandBelowButton.y)?.entry ?? null).toBeNull()
     expect(expanderControls(built)).toHaveLength(0)
   })
 
   it('GIVEN nothing has been drawn yet WHEN the expander point is asked about THEN nothing is on it (BO-1 of 表 T-077)', () => {
     const built = wire()
 
-    expect(ask(built, AT.taskGroupExpanderOpen.x, AT.taskGroupExpanderOpen.y)).toBeNull()
+    expect(ask(built, AT.expandBelowButton.x, AT.expandBelowButton.y)).toBeNull()
   })
 })
 
@@ -2371,7 +2371,7 @@ function taskGroupControlsOf(built: Stage): Map<string, FakeElement[]> {
   return held
 }
 
-const oneLiveTaskGroup = (): ScreenView => withExpander({ canOpen: true, canClose: true, canCloseBelow: false })
+const oneLiveTaskGroup = (): ScreenView => withTaskGroupButtons({ canOpen: true, canClose: true, canCloseBelow: false })
 
 describe('表 T-109 IC-58 / IC-59 / IC-60 -- the control has a box (the 4 x 0 finding)', () => {
   it.each(T_109_ON_THE_TASK_GROUP)(
@@ -2418,7 +2418,7 @@ describe('表 T-109 IC-58 / IC-59 / IC-60 -- the control has a box (the 4 x 0 fi
   })
 
   it('GIVEN both sides of the expander are spent WHEN the controls are read THEN each still has a width and a height (FR-029: 薄く描く, not shrunk to nothing) -- IC-58 / IC-59', () => {
-    const built = drawn(withExpander({ canOpen: false, canClose: false, canCloseBelow: false }))
+    const built = drawn(withTaskGroupButtons({ canOpen: false, canClose: false, canCloseBelow: false }))
 
     // Why: a tooltip has to be pointed at, so a faint control needs its box more than
     // a live one (FR-029).
@@ -2439,7 +2439,7 @@ describe('表 T-109 IC-58 / IC-59 / IC-60 -- the control has a box (the 4 x 0 fi
               taskGroupId: 'g-1',
               label: '',
               wholeLabel: '',
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
         },
@@ -2464,13 +2464,13 @@ describe('表 T-109 IC-58 / IC-59 / IC-60 -- the control has a box (the 4 x 0 fi
             taskGroupTitle({
               taskGroupId: 'g-pinned',
               isPinned: true,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
           titles: [
             taskGroupTitle({
               taskGroupId: 'g-1',
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
         },
@@ -2491,7 +2491,7 @@ describe('表 T-109 IC-58 / IC-59 / IC-60 -- the control has a box (the 4 x 0 fi
   })
 
   it('⭐ GIVEN a task group with NOTHING TO FOLD WHEN the panel is read THEN every entry of 表 T-109 is on it exactly once and each has a box (FR-098 「各タスクグループに 1 つ」, HF-1 「各タスクグループに」, FR-029 薄く描く)', () => {
-    const built = drawn(withExpander(NOTHING_TO_FOLD))
+    const built = drawn(withTaskGroupButtons(NOTHING_TO_FOLD))
 
     // Why: a task group with every folding control spent is covered nowhere else, and a
     // spent control with no box is one no press can reach.
@@ -2515,7 +2515,7 @@ describe('表 T-109 IC-58 / IC-59 / IC-60 -- the control has a box (the 4 x 0 fi
     for (const one of T_109_ON_THE_TASK_GROUP) {
       expect(held.get(one.row), `${one.row} was drawn on an empty panel`).toEqual([])
     }
-    expect(ask(built, AT.taskGroupPin.x, AT.taskGroupPin.y)).toEqual({
+    expect(ask(built, AT.pinButton.x, AT.pinButton.y)).toEqual({
       part: 'Task Group Panel',
       entry: null,
       format: null,
@@ -2598,7 +2598,7 @@ const taskGroupNamed = (label: string | null, depth = 1): ScreenView =>
           label,
           wholeLabel: label,
           depth,
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         }),
       ],
     },
@@ -2787,7 +2787,7 @@ describe('表 T-051 HF-4 / FR-098 -- the controls hold the right edge whatever t
   })
 
   it('⭐ GIVEN a task group with NOTHING under it WHEN it is read THEN the SAME roster still ends the task group (表 T-051 HF-1 「各タスクグループに」, HF-13 / HF-14 「タスクグループごとに 1 つ」, FR-029 薄く描く)', () => {
-    const built = drawn(withExpander(NOTHING_TO_FOLD))
+    const built = drawn(withTaskGroupButtons(NOTHING_TO_FOLD))
     const row = theTaskGroupOf(built)
 
     // Why: every task group has the same controls: a roster that shrank on a childless
@@ -2810,7 +2810,7 @@ describe('表 T-051 HF-4 / FR-098 -- the controls hold the right edge whatever t
               taskGroupId: 'g-pinned',
               isPinned: true,
               depth: 2,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
           titles: [],
@@ -3092,7 +3092,7 @@ describe('表 T-051 HF-6 / FR-098 -- the task group controls are drawn only whil
             taskGroupTitle({
               taskGroupId: 'g-pinned',
               isPinned: true,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
           titles: [],
@@ -3125,7 +3125,7 @@ describe('表 T-051 HF-6 / FR-098 -- the task group controls are drawn only whil
             taskGroupTitle({
               taskGroupId: 'g-pinned',
               isPinned: true,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
           titles: [],
@@ -3261,7 +3261,7 @@ const taskGroupWithControls = (): ScreenView =>
         taskGroupTitle({
           taskGroupId: 'g-1',
           label: 'TaskGroupOne',
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         }),
       ],
     },
@@ -3363,7 +3363,7 @@ describe('表 T-051 HF-5 / FR-098 -- the controls are level with the top of the 
             taskGroupTitle({
               taskGroupId: 'g-pinned',
               isPinned: true,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
           titles: [],
@@ -3426,13 +3426,13 @@ const PANEL_WITH_A_PIN = (): ScreenView =>
         taskGroupTitle({
           taskGroupId: 'g-pinned',
           isPinned: true,
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         }),
       ],
       titles: [
         taskGroupTitle({
           taskGroupId: 'g-free',
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         }),
       ],
     },
@@ -3863,7 +3863,7 @@ describe('表 T-051 HF-4 (MUST) -- the whole run of a task group, left to right'
             taskGroupTitle({
               taskGroupId: 'g-pinned',
               isPinned: true,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
           titles: [],
@@ -3971,13 +3971,13 @@ describe('表 T-051 HF-10 (MUST) -- the run at the panel’s head, left to right
             taskGroupTitle({
               taskGroupId: 'g-pinned',
               isPinned: true,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
           titles: [
             taskGroupTitle({
               taskGroupId: 'g-1',
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
         },
@@ -4022,7 +4022,7 @@ const taskGroupHeldOn = (isHeld: boolean): ScreenView =>
           taskGroupId: 'g-1',
           label: 'TaskGroupOne',
           isHeld,
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         }),
       ],
     },
@@ -4097,7 +4097,7 @@ describe('表 T-051 HF-18 (MUST) -- the count of what a task group holds folded 
               taskGroupId: 'g-1',
               label: 'TaskGroupOne',
               foldedTaskGroupCount: 3,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
         },
@@ -4129,7 +4129,7 @@ describe('表 T-051 HF-18 (MUST) -- the count of what a task group holds folded 
               taskGroupId: 'g-1',
               label: 'TaskGroupOne',
               foldedTaskGroupCount: 7,
-              expander: { canOpen: true, canClose: true, canCloseBelow: false },
+              taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
             }),
           ],
         },

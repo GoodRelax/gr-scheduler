@@ -534,7 +534,7 @@ describe('CR-559 premises: the clauses these cases read, and the fixture they st
     const note = drawnNote(built.loop)
     expect(note.body.x - note.anchor.x).toBeCloseTo(60, 1)
     expect(note.anchor.y - (note.body.y + note.body.height)).toBeCloseTo(60, 1)
-    const area = valuesOf(built.loop).regions.taskGroupArea
+    const area = valuesOf(built.loop).regions.taskGroupLanes
     expect(note.body.y).toBeGreaterThan(area.y)
     expect(taskGroupBand(built.loop, 'F').y + taskGroupBand(built.loop, 'F').height + 4 * S_292, 'room below the last band').toBeLessThan(SCREEN.height)
     expect(S_292, 'S-292 is narrower than half a day').toBeLessThan(pxPerDay(built.loop) / 2)
