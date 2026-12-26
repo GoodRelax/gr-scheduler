@@ -16,11 +16,11 @@ const FR_073_RAISE =
 const FR_073_ONE_PLACE = '値の置き場は 表 T-052 の `DR-4` の 1 か所である'
 // Spec: IMPS-1001
 const FR_073_OLDER_READABLE =
-  '`GRS` は、メジャーが動いている `GRS` の造りの知る最大の版（`newestKnownGrsJsonVersion`）と同じで、マイナーかパッチが大きい版を、読めない版とすること。'
-const DR_4_CONST = '書く形式の版（`grsJsonVersion`）は、刊行するスキーマの変更の台帳（`x-grsChanges`、`05-07-design.md` の Chapter 6.2）の最後の行の版とすること（MUST）'
-const DR_4_TEMPLATE = '値は `FR-027` のテンプレートが載せる版と同じ 1 か所から採る。'
+  '`GRS` は、メジャーが動いている `GRS` の造りの知る最大のバージョン（`newestKnownGrsJsonVersion`）と同じで、マイナーかパッチが大きいバージョンを、読めないバージョンとすること。'
+const DR_4_CONST = '書く形式のバージョン（`grsJsonVersion`）は、刊行するスキーマの変更の台帳（`x-grsChanges`、`05-07-design.md` の Chapter 6.2）の最後の行のバージョンとすること（MUST）'
+const DR_4_TEMPLATE = '値は `FR-027` のテンプレートが載せるバージョンと同じ 1 か所から採る。'
 // Spec: IMPS-943
-const FR_024_BUILD_VERSION = '`GRS` は、載せる形式の版を、この造りの版とすること。'
+const FR_024_BUILD_VERSION = '`GRS` は、載せる形式のバージョンを、この造りのバージョンとすること。'
 
 // Why: AT-163 .. AT-167, the comment tip columns whose addition is the shape change DFC-2950 is about.
 const TIP_COLUMNS = ['AT-163', 'AT-164', 'AT-165', 'AT-166', 'AT-167'] as const

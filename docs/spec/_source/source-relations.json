@@ -991,7 +991,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 100
+   "count": 102
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1041,7 +1041,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 101
+   "count": 107
   },
   {
    "from": "docs/spec/_source/glossary.json",

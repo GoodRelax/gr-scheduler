@@ -70,7 +70,7 @@
     "App Header"
    ],
    "group": "文書",
-   "entryTo": "変更前の予定の重ねを表示する・非表示にする。<br>⭐ **重ねる予定が無いときは切り替えず、変更前の予定にするファイルを選ばせる**（表 T-024a の `OP-15`） —— 押しても何も描かれない入口にしない。<br>⚠️ **重ねる予定が在るときはファイルを読む入口ではない** —— 読む入口は `IC-1` であり、重ねを選ぶのは 表 T-024a の `OP-3` の第 3 の選択肢である（同 `OP-9`）",
+   "entryTo": "前回予定の重ねを表示する・非表示にする。<br>⭐ **重ねる予定が無いときは切り替えず、前回予定にするファイルを選ばせる**（表 T-024a の `OP-15`） —— 押しても何も描かれない入口にしない。<br>⚠️ **重ねる予定が在るときはファイルを読む入口ではない** —— 読む入口は `IC-1` であり、重ねを選ぶのは 表 T-024a の `OP-3` の第 3 の選択肢である（同 `OP-9`）",
    "authority": "`FR-049`（`FR-015`）",
    "arms": null,
    "armsShape": null
@@ -345,7 +345,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "端点スパンを構える（`SH-4`）",
+   "entryTo": "ダンベルを構える（`SH-4`）",
    "authority": "`FR-083`",
    "arms": "AR-2",
    "armsShape": "dumbbell"
@@ -356,7 +356,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "マイルストーンを 〇 で構える（表 T-012 の `SH-5`）",
+   "entryTo": "マイルストーンを円で構える（表 T-012 の `SH-5`）",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "circle"
@@ -389,7 +389,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "同・◇",
+   "entryTo": "同・ひし形",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "diamond"
@@ -400,7 +400,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "同・□",
+   "entryTo": "同・正方形",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "square"
@@ -411,7 +411,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "同・☆（内外比は `S-48`）",
+   "entryTo": "同・星（内外比は `S-48`）",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "star"
@@ -422,7 +422,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "同・△",
+   "entryTo": "同・上向き三角",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "triangleUp"
@@ -433,7 +433,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "同・▽",
+   "entryTo": "同・下向き三角",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "triangleDown"
@@ -455,7 +455,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "同・ボックス",
+   "entryTo": "同・箱",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "box"
@@ -466,7 +466,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "同・フロッピー",
+   "entryTo": "同・フロッピーディスク",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "floppyDisk"
@@ -499,7 +499,7 @@
     "Command Palette"
    ],
    "group": "置く",
-   "entryTo": "同・嬉しい顔",
+   "entryTo": "同・笑顔",
    "authority": "`FR-078`",
    "arms": "AR-3",
    "armsShape": "smilingFace"
@@ -620,7 +620,7 @@
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "グループ罫線を表示する・非表示にする",
+   "entryTo": "タスクグループ罫線を表示する・非表示にする",
    "authority": "`FR-049`（`FR-042`）",
    "arms": null,
    "armsShape": null
@@ -1250,7 +1250,7 @@
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "休日の設定を開く（稼働する曜日・例外日・週の始まり）",
+   "entryTo": "休日設定を開く（稼働する曜日・例外日・週の始まり）",
    "authority": "`FR-088`",
    "arms": null,
    "armsShape": null
@@ -1448,7 +1448,7 @@
     "Open As Dialog"
    ],
    "group": null,
-   "entryTo": "読んだ内容を変更前の予定として重ねる",
+   "entryTo": "読んだ内容を前回予定として重ねる",
    "authority": "表 T-024a の `OP-3`",
    "arms": null,
    "armsShape": null
@@ -1569,7 +1569,7 @@
     "Difference Review"
    ],
    "group": null,
-   "entryTo": "版が同じ文書の壊れた所を捨てて、残りを開く（`FR-382`）。<br>⭐ 壊れた所を問うときだけ置き、合流で問うときは置かない —— そのときの面の入口は、この入口と `IC-97` の 2 つである（表 T-660 の `IMPS-2020`）",
+   "entryTo": "バージョンが同じ文書の壊れた所を捨てて、残りを開く（`FR-382`）。<br>⭐ 壊れた所を問うときだけ置き、合流で問うときは置かない —— そのときの面の入口は、この入口と `IC-97` の 2 つである（表 T-660 の `IMPS-2020`）",
    "authority": "`FR-382`",
    "arms": null,
    "armsShape": null
@@ -1624,8 +1624,8 @@
   "U-12": "Dual Cursor",
   "U-13": "Guide Cursor",
   "U-14": "Comment Box",
-  "U-15": "Highlight Boxes",
-  "U-15a": "Annotations",
+  "U-15": "Highlight Box",
+  "U-15a": "Annotation",
   "U-16": "Dependency Line",
   "U-17": "Date Grid Lines",
   "U-18": "Task Group Grid Lines",

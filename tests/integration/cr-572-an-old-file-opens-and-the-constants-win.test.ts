@@ -33,7 +33,7 @@ const OP_6_READS_WHAT_IT_KNOWS =
 const OP_6_DROPS_THE_UNKNOWN = '知らない鍵（退役した鍵を含む）を捨てること'
 const OP_6_NEVER_WRITES_BACK = '`GRS` は、捨てた鍵を書き戻さないこと'
 const OP_6_TELLS_NOTHING_WHEN_KNOWN =
-  '文書の形式の版がこの造りの知る最大の版を超えないとき、`GRS` は、捨てたことも既定値に戻したことも告げないこと'
+  '文書の形式のバージョンがこの造りの知る最大のバージョンを超えないとき、`GRS` は、捨てたことも既定値に戻したことも告げないこと'
 const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
 
 const BUILT_VERSION: string = (startupTemplate as { grsJsonVersion: string }).grsJsonVersion

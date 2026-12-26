@@ -61,7 +61,7 @@ describe('CR-646 the manuscript as these cases read it', () => {
     // Why: CR-822 (JDG-2985) moved when and how often the version is raised to docs/development-rules/10-versions.md.
     expect(REQUIREMENTS).toContain('文書の形（`_assets/fig-erd-detail.md` の 表 T-058 の列と、表 T-052 の鍵）か、刊行するスキーマの説明が変わったとき、`GRS` は、`IMPS-1013` の 3 つの数のうち当たる最も上の数を 1 つ上げ、上げた数より下の数を 0 にすること。')
     expect(VERSION_TABLE).toContain('1 つの変更要求の中で版を上げるのは 1 度だけとする')
-    expect(REQUIREMENTS).toContain('は、版を上げても古い形の文書を読み替えない')
+    expect(REQUIREMENTS).toContain('は、バージョンを上げても古い形の文書を読み替えない')
   })
 
   // Why: CR-905 (JDG-4704) made the version semver; check 76 holds the same shape.
