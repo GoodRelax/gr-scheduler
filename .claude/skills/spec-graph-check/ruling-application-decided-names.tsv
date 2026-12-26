@@ -2,7 +2,7 @@
 # where to look (comma-separated globs; empty = src/**/*.ts, src/**/*.json, docs/spec/**/*.md, docs/spec/**/*.json),
 # and a regex that replaces the whole-word match of the old name (empty = whole word). Lines holding "alphaName" are skipped:
 # those are the xProvisional notes, which the provisional kind reports. The Agent API names thread adds its own rows here.
-# Seeded 2026-12-26 from the BGQA87 question 1 table (delay diagnosis answer of readDelayDiagnosis).
+# Seeded 2026-12-26: rows 1-10 from the BGQA87 question 1 table; the rows after them from the Agent API names thread (decided-names-for-check-106.tsv, owner-ruled names only).
 old	new	ruling	paths	pattern
 outcome	isDiagnosed	JDG-4396	src/entity/document-model/schedule/delay-diagnostics.ts,src/adapter/mcp-tool-translator/mcp-tool-descriptions.json,docs/spec/_source/agent-api-members.json,docs/spec/_assets/tbl-agent-api-members.md	(?<![A-Za-z0-9_])outcome(?![A-Za-z0-9_;])
 markerStates	diagnosisMarks	JDG-4398		
@@ -14,3 +14,19 @@ settledPushOuts	finishedDelayContributions	JDG-3473
 walls	diagnosisBlockers	JDG-3473		
 inheritedDelayMinutes	dependencyDelayMinutes	JDG-3476		
 selfDelayMinutes	internalDelayMinutes	JDG-3476		
+row	reason	JDG-4475	src/entity/document-model/schedule/delay-diagnostics.ts	readonly row: (string|'DW-|DelayMarkerRow)
+findingRow	findingReason	JDG-4475		
+openField	manualEditTarget	JDG-4475		
+depth	parentTaskDepth	JDG-4475	src/entity/document-model/schedule/delay-fixes.ts	readonly depth:
+kind	findingType	JDG-3564	src/entity/document-model/schedule/delay-diagnostics.ts	readonly kind: FindingKind
+kind	type	JDG-3564	src/entity/document-model/schedule/delay-fix-methods.ts	\{ readonly kind: '
+parentTaskProgressToleranceDays	parentTaskProgressToleranceWorkingDays	JDG-3738		
+deleteLinkBetween	deleteDependency	JDG-4475		'deleteLinkBetween'
+deleteLink	deleteDependency	JDG-4475	src/entity/document-model/schedule/delay-fix-methods.ts	'deleteLink'
+keepThisLink	keepDependencyDeleteDuplicates	JDG-4475		
+finishChildrenOnParentFinish	finishChildrenAtParentActualFinish	JDG-4475		
+finishPredecessorsOnMilestoneDate	finishPredecessorsAtMilestoneActualFinish	JDG-4475		
+markAsStarted	markStarted	JDG-4475		
+markAsFinished	markFinished	JDG-4475		
+markAsStillInProgress	markStillInProgress	JDG-4475		
+carryElements	grs.passthrough	JDG-3748	docs/spec/_source/agent-api-members.json,src/adapter/mcp-tool-translator/mcp-tool-descriptions.json	

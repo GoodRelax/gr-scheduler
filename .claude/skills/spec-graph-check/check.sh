@@ -1484,8 +1484,8 @@ section "106 a decided ruling that nothing applies, and every mark that hides on
 # mark, an old name of ruling-application-decided-names.tsv, and an expired
 # 据置き review finding. The only relief is ruling-application-waivers.tsv,
 # each row with a reason and an expiry. MEASURED 2026-12-26 on e2f13ed7:
-# 731 rows read 指示; 855 findings (landed-cr 465 on 421 rows, undeclared-cr
-# 57, no-applier 251, provisional 15, old-name 51, deferral-expired 16).
+# 731 rows read 指示; 896 findings with 26 decided names (landed-cr 465 on 421 rows, undeclared-cr
+# 57, no-applier 251, provisional 15, old-name 92, deferral-expired 16).
 # MEASURED by breaking it (--self-test): one violation of each kind goes red,
 # each clean case stays green, and a finding reds again once its waiver goes.
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/check-unapplied-rulings.py --self-test || failed
