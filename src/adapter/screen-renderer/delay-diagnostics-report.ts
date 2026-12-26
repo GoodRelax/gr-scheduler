@@ -78,7 +78,7 @@ import {
   type FixTable,
 } from './delay-fix-tables'
 import { exportNameBodyOf } from './open-modals'
-import { lagText } from './properties-panel'
+import { lagText } from './dependency-fields'
 import { taskTypeWordOf, taskTypeWordsIn, type SearchPanelView, type SearchRowView } from './search-panel'
 import {
   ASSIGNEE_SEPARATOR,
