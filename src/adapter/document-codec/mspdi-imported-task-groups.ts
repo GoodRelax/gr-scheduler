@@ -3,7 +3,7 @@
 // @component DocumentCodec, layer Adapter (table T-062)
 // @purity    pure
 
-import type { Task, TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { taskMapOf, type Task, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 
 export interface WbsRow {
   readonly uid: number
@@ -153,11 +153,12 @@ export interface WrittenTree {
 // number another task still carries sends that task to its tree number too, and DV-6 numbers never repeat, so it ends.
 /** @purity pure */
 export function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, importedKey: string): ReadonlySet<number> {
+  /** @purity pure */
   const importedOf = (task: Task | undefined): string | undefined => {
     const imported = task?.grs.passthrough?.[importedKey]
     return typeof imported === 'string' ? imported : undefined
   }
-  const byUid = new Map(tasks.map((task) => [task.uid, task]))
+  const byUid = taskMapOf(tasks)
   const rebuilt = new Set<number>()
   const carriers = new Map<string, number[]>()
   for (const task of tasks) {

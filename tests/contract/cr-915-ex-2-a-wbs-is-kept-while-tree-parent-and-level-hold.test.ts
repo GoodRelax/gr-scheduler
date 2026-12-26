@@ -153,7 +153,7 @@ describe('CR-915 EX-2: a task whose tree parent or level changed gets the tree n
   // Spec: EX-2, DV-16
   it('rebuilds a kept task whose carried WBS a rebuilt one takes, and repeats until no WBS is written twice', () => {
     // Why: 9 (2.1) carries the text the moved task is rebuilt to, and 10 (2.2) carries the text 9 is then rebuilt to.
-    const start = withCarriedWbs(imported(SAMPLE_TEXT), new Map([[9, '2.8'], [10, '2.1'], [11, 'X-11']]))
+    const start = withCarriedWbs(imported(SAMPLE_TEXT), new Map([[9, '2.8'], [10, '2.1'], [11, 'own-eleven']]))
     const moved = edited(start, {
       type: 'moveTaskGroup', taskGroupId: groupOf(start, CONTENT).id, parentTaskGroupId: groupOf(start, DESIGN).id, siblingIndex: 0,
     })
@@ -161,7 +161,7 @@ describe('CR-915 EX-2: a task whose tree parent or level changed gets the tree n
     expect(after.get(CONTENT)?.wbs).toBe('2.8')
     expect(after.get(9)?.wbs, 'the kept sibling holding 2.8 is rebuilt to its tree number').toBe('2.1')
     expect(after.get(10)?.wbs, 'the next one holding 2.1 is rebuilt in turn').toBe('2.2')
-    expect(after.get(11)?.wbs, 'a task no rebuilt text reaches keeps its carried WBS').toBe('X-11')
+    expect(after.get(11)?.wbs, 'a task no rebuilt text reaches keeps its carried WBS').toBe('own-eleven')
     expect(duplicatesOf(after), 'DV-16: no WBS is written twice').toEqual([])
   })
 })

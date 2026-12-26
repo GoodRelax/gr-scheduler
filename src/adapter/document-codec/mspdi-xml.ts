@@ -319,6 +319,11 @@ function escapedAttribute(value: string): string {
 // Why: the XML 1.0 Char production; with the u flag a lone surrogate is one code point outside it, a pair one inside.
 const NOT_XML_CHARS = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu
 
+/** @purity pure */
+function xmlCharsOf(value: string): string {
+  return value.replace(NOT_XML_CHARS, '')
+}
+
 export interface WrittenXml {
   readonly text: string
   readonly strippedAt: readonly string[]
@@ -330,7 +335,7 @@ function childStepsOf(children: readonly XmlElement[]): readonly string[] {
   const counts = new Map<string, number>()
   for (const child of children) counts.set(child.name, (counts.get(child.name) ?? 0) + 1)
   const seen = new Map<string, number>()
-  return children.map((child) => {
+  return children.map(/** @purity semi-pure-mutable */ (child) => {
     const place = (seen.get(child.name) ?? 0) + 1
     seen.set(child.name, place)
     return (counts.get(child.name) ?? 0) < 2 ? child.name : `${child.name}[${place}]`
@@ -342,12 +347,8 @@ function childStepsOf(children: readonly XmlElement[]): readonly string[] {
 /** @purity pure */
 export function writtenXml(root: XmlElement, namespace: string): WrittenXml {
   const parts: string[] = ['<?xml version="1.0" encoding="UTF-8"?>\n']
-  const strippedAt: string[] = []
-  const cleaned = (value: string, at: string): string => {
-    const kept = value.replace(NOT_XML_CHARS, '')
-    if (kept !== value) strippedAt.push(at)
-    return kept
-  }
+  const rootNamespace = xmlCharsOf(namespace)
+  const strippedAt: string[] = rootNamespace === namespace ? [] : [`/${root.name}/@xmlns`]
   type Step = { readonly element: XmlElement; readonly depth: number; readonly isClose: boolean; readonly path: string }
   const steps: Step[] = [{ element: root, depth: 0, isClose: false, path: `/${root.name}` }]
   while (steps.length > 0) {
@@ -358,10 +359,12 @@ export function writtenXml(root: XmlElement, namespace: string): WrittenXml {
       parts.push(`${pad}</${step.element.name}>\n`)
       continue
     }
-    const attributes = step.depth === 0 ? ` xmlns="${escapedAttribute(cleaned(namespace, `${step.path}/@xmlns`))}"` : ''
+    const attributes = step.depth === 0 ? ` xmlns="${escapedAttribute(rootNamespace)}"` : ''
     if (step.element.children.length === 0) {
+      const text = xmlCharsOf(step.element.text)
+      if (text !== step.element.text) strippedAt.push(step.path)
       parts.push(`${pad}<${step.element.name}${attributes}>`)
-      parts.push(escapedText(cleaned(step.element.text, step.path)))
+      parts.push(escapedText(text))
       parts.push(`</${step.element.name}>\n`)
       continue
     }
