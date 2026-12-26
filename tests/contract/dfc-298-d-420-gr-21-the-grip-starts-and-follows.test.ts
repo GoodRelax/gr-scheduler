@@ -210,7 +210,7 @@ interface Host {
   runAnimationFrames(): void
 }
 
-// Summary: host stands in for requestAnimationFrame, which node lacks, and runs the queued frames when asked.
+// Summary: `host` shall stand in for requestAnimationFrame, which node lacks, and run the queued frames when asked.
 function host(): Host {
   const waiting: ((time: number) => void)[] = []
   let handle = 0

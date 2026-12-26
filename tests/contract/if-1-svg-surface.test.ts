@@ -29,7 +29,7 @@ const read = (path: string): string => {
   return readFileSync(path, 'utf8')
 }
 
-// Summary: code() blanks the comments of a source, so a scan reads only what it declares.
+// Summary: `code()` shall blank the comments of a source, so a scan reads only what the source declares.
 const code = (source: string): string =>
   source.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/.*$/gm, '$1')
 
@@ -52,11 +52,11 @@ const PIECES: readonly PicturePiece[] = [
   piece('ruler|tick', 'band', '<line id="tick"/>', 'ruler', 'none'),
 ]
 
-// Summary: pictureOf() makes the picture a renderer would hand IF-1, from pieces only.
+// Summary: `pictureOf()` shall make the picture a renderer would hand IF-1, from pieces only.
 const pictureOf = (pieces: readonly PicturePiece[], head = HEAD): BeneathPicture =>
   ({ head, groundClipId: 'ground', scrollClipId: 'below-band', pieces } as unknown as BeneathPicture)
 
-// Summary: mounted() is a host with no browser that counts how often its whole content is written.
+// Summary: `mounted()` shall give a host with no browser that counts how often the host's whole content is written.
 const mounted = (): { readonly host: FakeElement; readonly writes: () => number } => {
   let writes = 0
   const host = new FakeElement('div')

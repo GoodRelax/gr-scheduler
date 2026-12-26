@@ -136,7 +136,7 @@ function drawn(): { readonly header: FakeElement; readonly moment: FakeElement }
   return { header: oneByRole(root, U_31), moment: oneByRole(root, U_59) }
 }
 
-// Summary: the helper returns the em/% product from the node up to the top, or null where a fixed length is stated.
+// Summary: The helper shall return the em/% product from the node up to the top, or null where a fixed length is stated.
 function scaleUpTo(
   node: FakeElement,
   top: FakeElement,

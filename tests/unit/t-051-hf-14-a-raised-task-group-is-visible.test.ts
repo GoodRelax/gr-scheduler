@@ -52,7 +52,7 @@ const says = (table: string, id: string): string => rowOf(table, id).cells.join(
 
 const TASK_GROUP_PANEL = bare(rowOf('T-103', 'U-22').by['確定名（英）'] ?? '')
 
-// Summary: entranceFor() returns the one Task Group Panel entrance whose T-109 column names the rule.
+// Summary: `entranceFor()` shall return the one Task Group Panel entrance whose T-109 column names the rule.
 function entranceFor(rule: string): string {
   const onThePanel = specTable('T-109').rows.filter(
     (one) => bareAll(one.by['面'] ?? '').includes(TASK_GROUP_PANEL),
@@ -169,7 +169,7 @@ const SCREEN: FrameEnvironment = {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-// Summary: host() queues requestAnimationFrame callbacks and runs them on demand, deciding nothing itself.
+// Summary: `host()` shall queue requestAnimationFrame callbacks and run the callbacks on demand, deciding nothing.
 function host(): { readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }; runAnimationFrames: () => void } {
   const waiting: ((time: number) => void)[] = []
   let handle = 0

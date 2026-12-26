@@ -94,12 +94,12 @@ function openThePanel(one: Shell): void {
 interface Endpoint {
   readonly api: AgentApi
   readonly shell: Shell
-  // Summary: reads() returns how many times a member went through IF-7.
+  // Summary: `reads()` shall return how many times a member went through IF-7.
   readonly reads: () => number
   readonly last: () => AgentSnapshot | null
 }
 
-// Summary: the endpoint's seam hands over no export environment while its shell has one.
+// Summary: The endpoint's seam shall hand over no export environment while the shell has one.
 function endpointWithoutScene(over: Shell): Endpoint {
   return endpoint(over, true)
 }

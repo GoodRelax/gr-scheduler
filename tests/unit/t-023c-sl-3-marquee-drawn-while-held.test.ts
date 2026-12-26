@@ -176,7 +176,7 @@ interface Host {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-// Summary: host() drains the requestAnimationFrame queue on demand and keeps every picture it is handed.
+// Summary: `host()` shall drain the requestAnimationFrame queue on demand and keep every picture the host is handed.
 function host(): Host {
   const waiting: ((time: number) => void)[] = []
   const pictures: string[] = []
@@ -296,7 +296,7 @@ interface Box {
   readonly y1: number
 }
 
-// Summary: boxOfBar() bounds a bar in either T-012 form, an area to fill or a line with ends.
+// Summary: `boxOfBar()` shall bound a bar in either T-012 form, an area to fill or a line with ends.
 function boxOfBar(bar: BarGeometry | null, what: string): Box {
   if (bar === null) throw new Error(`${what} is not drawn`)
   const points: readonly Point[] =

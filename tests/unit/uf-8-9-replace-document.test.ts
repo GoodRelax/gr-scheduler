@@ -347,7 +347,7 @@ interface RowDrive {
   readonly call: ReplacementCall
   readonly ws3Document: Document
   readonly ws3History: EditHistory<ChangeStep> | null
-  // Summary: The two instants the last MUST under table T-230 compares, both built from the case's own fixtures.
+  // Summary: The two fields below shall hold the two instants the last MUST under table T-230 compares, both built from the case's own fixtures.
   readonly outgoingScheduleUpdatedAt: string
   readonly incomingScheduleUpdatedAt: string
 }

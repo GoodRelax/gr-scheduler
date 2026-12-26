@@ -200,7 +200,7 @@ function documentWithout(kind: SelectableKind): Document {
   })
 }
 
-// Summary: Whether one selected item is in the document, the status line existing exactly while statusDate is written.
+// Summary: `itemExists` shall tell whether one selected item is in the document, the status line existing exactly while statusDate is written.
 function itemExists(document: Document, item: ItemRef): boolean {
   const schedule = (document as any).scheduleData
   switch (item.kind) {
@@ -237,7 +237,7 @@ const SCREEN: FrameEnvironment = {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-// Summary: The host drains the animation-frame queue node lacks and decides nothing about a selection.
+// Summary: The host shall drain the animation-frame queue node lacks and decide nothing about a selection.
 function host() {
   const waiting: ((time: number) => void)[] = []
   let handle = 0

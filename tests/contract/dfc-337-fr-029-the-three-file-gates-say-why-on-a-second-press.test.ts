@@ -126,7 +126,7 @@ interface StoreProbe {
   pending(): number
 }
 
-// Summary: fileStore leaves every awaited road unresolved, so the loop stays in its wait.
+// Summary: `fileStore` shall leave every awaited road unresolved, so the loop stays in its wait.
 function fileStore(opened: OpenedFileState): StoreProbe {
   const waiting: (() => void)[] = []
   const never = <T,>(): Promise<T> =>

@@ -114,7 +114,7 @@ const SCREEN: FrameEnvironment = {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-// Summary: the host runs the queued animation frames when asked and decides nothing about the palette.
+// Summary: The host shall run the queued animation frames when asked and decide nothing about the palette.
 function host(): { readonly surface: { showBeneathPicture(picture: unknown, shift: unknown): void; showMarqueeOverlaySvg(svg: string): void }; runAnimationFrames(): void } {
   const waiting: ((time: number) => void)[] = []
   let handle = 0
@@ -188,7 +188,7 @@ const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
 interface Stage {
   readonly loop: FrameLoop
   send(input: HumanInput): void
-  // Summary: palette() returns the palette of the last frame, or null while S-99e hides it.
+  // Summary: `palette()` shall return the palette of the last frame, or null while S-99e hides the palette.
   palette(): CommandPalette | null
   // Spec: T-109, CS-2
   press(surface: string, entry: string): void

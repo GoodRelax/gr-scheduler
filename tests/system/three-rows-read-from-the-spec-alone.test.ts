@@ -91,7 +91,7 @@ function chordsOf(id: string): readonly string[] {
 
 const SK3_KEYS = chordsOf('SK-3')
 
-// Summary: asDriven maps the manuscript's key spelling (Ctrl) to the driver's (Control) and decides no assignment.
+// Summary: `asDriven` shall map the manuscript's key spelling (Ctrl) to the driver's (Control) and decide no assignment.
 /** @purity pure */
 function asDriven(spelling: string): string {
   return spelling

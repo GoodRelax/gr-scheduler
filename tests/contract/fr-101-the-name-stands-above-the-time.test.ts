@@ -31,7 +31,7 @@ const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-
 
 const THE_ORDER_MUST = '`GRS` は、ファイルの名前を時刻の上に置くこと。'
 
-// Summary: settledName() returns the T-103 settled name of a row, which the unit writes as data-role.
+// Summary: `settledName()` shall return the T-103 settled name of a row, which the unit writes as data-role.
 function settledName(specTableRowId: string): string {
   const table = specTable('T-103')
   const COLUMN = '確定名（英）'
