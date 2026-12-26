@@ -93,7 +93,7 @@ const REFUSED_DATE_TIMES = [
   '1800-12-09T08:00:00',
   'garbage',
 ]
-const REFUSED_DAYS = ['2026-12-09x', '2026-12-09T00:00:00', '2026-12-09+09:00', '1800-12-09', 'garbage']
+const REFUSED_DAYS = ['2026-12-09x', '2026-12-09T00:00:00', '2026-12-09+25:00', '1800-12-09', 'garbage']
 
 interface Argument {
   readonly name: string
@@ -201,10 +201,12 @@ const ARGUMENTS: readonly Argument[] = [
 ]
 
 // Spec: IMPS-764
-// Why: an offset or a fraction on a date-time argument is converted to the time zone of the document (UTC+09:00 here).
+// Why: an offset or a fraction on a date-time argument is converted to the time zone of the document (UTC+09:00 here); a day
+// argument drops its offset and keeps its day.
 /** @purity pure */
 function convertedForms(accepted: string): readonly string[] {
-  return /T\d{2}:\d{2}:\d{2}$/.test(accepted) ? [`${accepted}+09:00`, `${accepted}.000`, `${accepted}.250+09:00`] : []
+  if (/T\d{2}:\d{2}:\d{2}$/.test(accepted)) return [`${accepted}+09:00`, `${accepted}.000`, `${accepted}.250+09:00`]
+  return [`${accepted}+09:00`, `${accepted}-08:00`, `${accepted}Z`]
 }
 
 // Why: a scroll position out of shape is refused whole by its own row (CM-111), before any of its days is read.
@@ -223,7 +225,7 @@ describe('JDG-3261: the command date forms', () => {
 
   it('a day is the GRS JSON day form, naming a day', () => {
     expect(isCommandDay('2026-12-09')).toBe(true)
-    for (const one of REFUSED_DAYS.filter((v) => !v.startsWith('1800'))) expect(isCommandDay(one), one).toBe(false)
+    for (const one of [...REFUSED_DAYS.filter((v) => !v.startsWith('1800')), '2026-12-09+09:00']) expect(isCommandDay(one), one).toBe(false)
     expect(isCommandDay('2026-02-30')).toBe(false)
   })
 })

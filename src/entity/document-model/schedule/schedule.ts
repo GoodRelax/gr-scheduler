@@ -70,7 +70,6 @@ export {
   instantOf,
   isSameDay,
   MINUTES_PER_CALENDAR_DAY,
-  calendarDayTextOf,
   convertedDateTimeOf,
   DAY_END_TIME,
   DAY_START_TIME,
@@ -80,7 +79,7 @@ export {
   textOfDayStart,
   textOfInstant,
 } from './calendar-day'
-export type { CalendarDay, CalendarSpan, ConvertedDateTime, DateTimeChange, StoredText } from './calendar-day'
+export type { CalendarDay, CalendarSpan, DateTimeConversion, StoredText } from './calendar-day'
 export {
   actualEndOf,
   actualInstantsOf,

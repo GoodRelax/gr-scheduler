@@ -10,14 +10,12 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
-  calendarDayTextOf,
   convertedDateTimeOf,
   dayOf,
   instantOf,
   scheduleDataZoneKeyOf,
   scheduleViolations,
   zoneClockOf,
-  type ConvertedDateTime,
   type Assignment,
   type BaselineTask,
   type Calendar,
@@ -687,15 +685,20 @@ const COMMAND_DATE_TIMES: Readonly<Record<string, readonly (readonly string[])[]
   editCommentBox: [['set', 'leaderTarget', 'dateTime']],
 }
 
-// Why: an exception day is a day of the calendar (IMPS-764); a command's day argument takes the day form alone.
+// Why: the day arguments are days of the calendar (IMPS-764): the offset and the fraction drop, the day stays.
 const COMMAND_CALENDAR_DAYS: Readonly<Record<string, readonly (readonly string[])[]>> = {
   replaceCalendarRules: [['exceptions', '*', 'fromDate'], ['exceptions', '*', 'toDate']],
+  createHighlightBox: [['firstDay'], ['lastDay']],
+  editHighlightBox: [['set', 'firstDay'], ['set', 'lastDay']],
+  editDocumentSettings: [['set', 'fitDayRange', 'firstDay'], ['set', 'fitDayRange', 'lastDay'], ['set', 'scrollPosition', 'leftEdgeDay']],
+  editTableWindow: [['set', 'columnFilters', '*', 'firstDay'], ['set', 'columnFilters', '*', 'lastDay']],
+  shiftScheduleToStartDay: [['newStartDay']],
 }
 
 /** @purity pure */
-function withCellConverted(value: unknown, path: readonly string[], convert: (text: string) => ConvertedDateTime | null): unknown {
+function withCellConverted(value: unknown, path: readonly string[], convert: (text: string) => string | null): unknown {
   const [key, ...rest] = path
-  if (key === undefined) return typeof value === 'string' ? (convert(value)?.value ?? value) : value
+  if (key === undefined) return typeof value === 'string' ? (convert(value) ?? value) : value
   if (key === '*') return Array.isArray(value) ? value.map((one: unknown) => withCellConverted(one, rest, convert)) : value
   if (value === null || typeof value !== 'object' || !Object.hasOwn(value, key)) return value
   const cells: Readonly<Record<string, unknown>> = { ...value }
@@ -711,14 +714,15 @@ function commandInDocumentTimeZone(document: Document, command: DocumentCommand)
   const days = COMMAND_CALENDAR_DAYS[command.type] ?? []
   if (dateTimes.length === 0 && days.length === 0) return command
   // Why: only an offset needs the time zone; without one the conversion is the calendar day's, whatever the zone.
-  const toZone = (text: string): ConvertedDateTime | null => {
-    const day = calendarDayTextOf(text)
-    if (day === null || !day.changes.includes('offset')) return day
+  const toZone = (text: string): string | null => {
+    const day = convertedDateTimeOf(text, 0, 0, true)
+    if (!day.isOffsetDropped) return day.text
     const zoneMinutes = zoneClockOf(scheduleDataZoneKeyOf(document.scheduleData)).offsetMinutes
-    return convertedDateTimeOf(text, zoneMinutes, zoneMinutes)
+    return convertedDateTimeOf(text, zoneMinutes, zoneMinutes).text
   }
+  const toDay = (text: string): string | null => convertedDateTimeOf(text, 0, 0, true).text
   const converted = dateTimes.reduce<unknown>((one, path) => withCellConverted(one, path, toZone), command)
-  return days.reduce<unknown>((one, path) => withCellConverted(one, path, calendarDayTextOf), converted) as DocumentCommand
+  return days.reduce<unknown>((one, path) => withCellConverted(one, path, toDay), converted) as DocumentCommand
 }
 
 // Spec: CP-9, T-108

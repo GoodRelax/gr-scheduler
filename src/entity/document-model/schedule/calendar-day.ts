@@ -80,7 +80,7 @@ export function minuteOfClockText(text: string): number | null {
 
 const OFFSET = '(Z|[+-]\\d{2}:?\\d{2})'
 
-const OFFSET_OR_FRACTION = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})(?:[T ](\\d{2}:\\d{2})(?:(:\\d{2})(\\.\\d+)?${OFFSET}?)?|${OFFSET})?$`)
+const OFFSET_OR_FRACTION = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})(?:T(\\d{2}:\\d{2})(?:(:\\d{2})(\\.\\d+)?${OFFSET}?)?|${OFFSET})?$`)
 
 const OFFSET_PARTS = /^([+-])(\d{2}):?(\d{2})$/
 
@@ -96,12 +96,15 @@ function offsetMinutesOf(offset: string | undefined, fromUtcOffsetMinutes: numbe
   return parts[1] === '-' ? -size : size
 }
 
-export type DateTimeChange = 'offset' | 'fraction' | 'timeZone'
-
-export interface ConvertedDateTime {
-  readonly value: string
-  readonly changes: readonly DateTimeChange[]
+// Spec: IMPS-764, MG-15, IMPS-2110
+export interface DateTimeConversion {
+  readonly text: string | null
+  readonly isOffsetDropped: boolean
+  readonly isFractionDropped: boolean
+  readonly isTimeZoneConverted: boolean
 }
+
+const UNREADABLE: DateTimeConversion = { text: null, isOffsetDropped: false, isFractionDropped: false, isTimeZoneConverted: false }
 
 interface DateTimeParts {
   readonly text: string
@@ -125,33 +128,18 @@ function dateTimePartsOf(text: StoredText, fromUtcOffsetMinutes: number): DateTi
   return { text: whole, date: date as string, instant, seconds, fraction, offset, offsetMinutes }
 }
 
-/** @purity pure */
-function convertedPartsOf(parts: DateTimeParts, toUtcOffsetMinutes: number): ConvertedDateTime {
-  const shift = parts.instant === null ? 0 : toUtcOffsetMinutes - parts.offsetMinutes
-  const changes: DateTimeChange[] = [
-    ...(parts.offset === undefined ? [] : ['offset' as const]),
-    ...(parts.fraction === undefined ? [] : ['fraction' as const]),
-    ...(shift === 0 || parts.offset !== undefined ? [] : ['timeZone' as const]),
-  ]
-  if (changes.length === 0) return { value: parts.text, changes }
-  if (parts.instant === null) return { value: parts.date, changes }
-  return { value: `${textOfInstant(parts.instant + shift).slice(0, -3)}${parts.seconds ?? ':00'}`, changes }
-}
-
 // Spec: IMPS-764, IV-14, MG-15
-// Why: an empty changes is a text the document already writes; a value is converted once, from its own offset or zone.
+// Why: a value is converted once, straight from its own offset or the time zone it comes from to the one it lands in; a
+// calendar day keeps its day and time, dropping the offset and the fraction only.
 /** @purity pure */
-export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number, fromUtcOffsetMinutes: number): ConvertedDateTime | null {
+export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number, fromUtcOffsetMinutes: number, isCalendarDay = false): DateTimeConversion {
   const parts = dateTimePartsOf(text, fromUtcOffsetMinutes)
-  return parts === null ? null : convertedPartsOf(parts, toUtcOffsetMinutes)
-}
-
-// Spec: IMPS-764
-// Why: an exception day and a highlight box day are days of the calendar, so the offset and the fraction are dropped unconverted.
-/** @purity pure */
-export function calendarDayTextOf(text: StoredText): ConvertedDateTime | null {
-  const parts = dateTimePartsOf(text, 0)
-  return parts === null ? null : convertedPartsOf(parts, parts.offsetMinutes)
+  if (parts === null) return UNREADABLE
+  const shift = parts.instant === null || isCalendarDay ? 0 : toUtcOffsetMinutes - parts.offsetMinutes
+  const flags = { isOffsetDropped: parts.offset !== undefined, isFractionDropped: parts.fraction !== undefined, isTimeZoneConverted: shift !== 0 && parts.offset === undefined }
+  if (!flags.isOffsetDropped && !flags.isFractionDropped && shift === 0) return { text: parts.text, ...flags }
+  if (parts.instant === null) return { text: parts.date, ...flags }
+  return { text: `${textOfInstant(parts.instant + shift).slice(0, -3)}${parts.seconds ?? ':00'}`, ...flags }
 }
 
 /** @purity pure */
