@@ -3,12 +3,19 @@
 // @component Schedule, layer documentModel (table T-062)
 // @purity    pure
 
-import { dayOf, textOfDay } from './calendar-day'
+import { dayOf, isDateWithoutTime, textOfDay, textOfInstant } from './calendar-day'
 import { diagnoseDelay, groupBy, type DelayDiagnosticsReport, type DelayFinding, type FindingReason } from './delay-diagnostics'
 import type { DocumentSettings } from '../document-settings/document-settings'
 import { taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
 import type { Project, ScheduleData, Task } from './schedule-entities'
-import { projectOf, workingCalendarOf, type WorkingCalendar } from './working-calendar'
+import {
+  instantOnSideReader,
+  projectOf,
+  sideOfTaskColumn,
+  workingCalendarOf,
+  type DateTimeSide,
+  type WorkingCalendar,
+} from './working-calendar'
 import {
   EMPTY,
   NO_ROWS,
@@ -524,9 +531,42 @@ export function proposeDelayFixes(
   }
   const seeds = report.findings.map((finding) => ({ finding, causedBy: null }))
   const settled = settledRows({ ...rules, applies: isIssued }, seeds)
-  if (!settled.some(isWithheld)) return settled
+  if (!settled.some(isWithheld)) return inCommandForm(schedule, settled)
   const discovered = settledRows({ ...rules, applies: (row) => isIssued(row) || isWithheld(row) }, seeds)
-  return [...settled, ...withheldChainsOf(settled, discovered)]
+  return inCommandForm(schedule, [...settled, ...withheldChainsOf(settled, discovered)])
+}
+
+const SECONDS_WRITTEN = /T\d{2}:\d{2}:\d{2}$/
+const DATE_COLUMNS: ReadonlySet<string> = new Set(['start', 'finish', 'actualStart', 'actualFinish', 'stop', 'resume'])
+
+// Spec: IV-14, CM-13, CM-104, IMPS-767
+// Why: a fix copies the document's own texts, and a command takes only the seconds-written form; a text in another
+// form leaves as the instant the app reads from it on its side, and a held value goes back as it was.
+/** @purity pure */
+function inCommandForm(schedule: ScheduleData, rows: readonly FixProposalRow[]): readonly FixProposalRow[] {
+  const read = instantOnSideReader(schedule)
+  const byUid = taskMapOf(schedule.tasks ?? [])
+  const formOf = (text: string, side: DateTimeSide, held?: unknown): string => {
+    if (text === held || (!isDateWithoutTime(text) && SECONDS_WRITTEN.test(text))) return text
+    const instant = read(text, side)
+    return instant === null ? text : textOfInstant(instant)
+  }
+  const taskFormOf = <T extends object>(uid: number, values: T): T => {
+    const task = byUid.get(uid) ?? {}
+    const entries = Object.entries(values).map(([key, value]) =>
+      [key, typeof value === 'string' && DATE_COLUMNS.has(key) ? formOf(value, sideOfTaskColumn(task, key), (task as Record<string, unknown>)[key]) : value])
+    return Object.fromEntries(entries) as T
+  }
+  const commandOf = (command: DelayFixCommand): DelayFixCommand => {
+    if (command.type === 'editProject') return { ...command, set: { statusDate: formOf(command.set.statusDate, 'finish') } }
+    if (command.type === 'editTask') return { ...command, set: taskFormOf(command.taskUid, command.set) }
+    return command.type === 'setTaskProgressStatus' ? taskFormOf(command.taskUid, command) : command
+  }
+  return rows.map((row) => ({
+    ...row,
+    commands: row.commands.map(commandOf),
+    choices: row.choices.map((choice) => ({ ...choice, commands: choice.commands.map(commandOf) })),
+  }))
 }
 
 // Spec: FR-155, UN-21, IMPS-658
