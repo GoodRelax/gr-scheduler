@@ -432,7 +432,6 @@ function columnsOf(task: Task, names: readonly ScalarColumn[]): Record<string, F
 }
 
 // Spec: IMPS-562
-/** @purity pure */
 // Why: fixStageIndex counts from 0 (BGQA91 question 1, JDG-3776), the layer of tables T-310 and T-311 from 1.
 /** @purity pure */
 function findingOf(reason: FindingReason, task: Task, values: Record<string, FindingValue>,
