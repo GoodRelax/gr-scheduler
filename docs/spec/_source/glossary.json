@@ -10635,7 +10635,7 @@
    },
    "definition": {
     "en": "The Fit Span runs from firstDay to lastDay with no margin.",
-    "ja": "全体表示時の期間は firstDay から lastDay まで余白なしで続く。"
+    "ja": "全体表示期間は firstDay から lastDay まで余白なしで続く。"
    },
    "xGroup": "documentSettings",
    "xParent": "fitDayRangeType",
@@ -10659,7 +10659,7 @@
    },
    "definition": {
     "en": "The Fit Span covers everything that GRS draws, plus a margin that GRS fixes and does not save.",
-    "ja": "全体表示時の期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。"
+    "ja": "全体表示期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。"
    },
    "xGroup": "documentSettings",
    "xParent": "fitDayRangeType",
@@ -39501,7 +39501,7 @@
    },
    "definition": {
     "en": "The zoom and scroll that fit the whole schedule, or the fixed Fit Span, into the screen.",
-    "ja": "日程全体（または固定した全体表示時の期間）を画面に収めるズームとスクロール。"
+    "ja": "日程全体（または固定した全体表示期間）を画面に収めるズームとスクロール。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
@@ -39518,7 +39518,7 @@
    },
    "definition": {
     "en": "The fixed Fit Span, when it is fixed and both ends are set.",
-    "ja": "固定していて両端が決まっているときの、全体表示時の期間。"
+    "ja": "固定していて両端が決まっているときの、全体表示期間。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
