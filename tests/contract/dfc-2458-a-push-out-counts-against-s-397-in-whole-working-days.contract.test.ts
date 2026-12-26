@@ -64,15 +64,15 @@ const diagnose = (document: Document, threshold?: number): DelayDiagnosticsRepor
     : diagnoseDelay(document, workingCalendarOf(document.scheduleData), threshold)
 
 const pushOutOf = (report: DelayDiagnosticsReport): number | undefined =>
-  [...report.bottlenecks, ...report.settledPushOuts].find((one) => one.uid === UID)?.pushOutMinutes
-const isBottleneck = (report: DelayDiagnosticsReport): boolean => report.bottlenecks.some((one) => one.uid === UID)
-const isSettled = (report: DelayDiagnosticsReport): boolean => report.settledPushOuts.some((one) => one.uid === UID)
+  [...report.bottlenecks, ...report.finishedDelayContributions].find((one) => one.taskUid === UID)?.delayContributionMinutes
+const isBottleneck = (report: DelayDiagnosticsReport): boolean => report.bottlenecks.some((one) => one.taskUid === UID)
+const isSettled = (report: DelayDiagnosticsReport): boolean => report.finishedDelayContributions.some((one) => one.taskUid === UID)
 
 describe('DFC-2458 FR-132: an open task that pushes its end by 30 working minutes', () => {
   const report = diagnose(startedOpen(may(7, '08:30')))
 
   it('premise: the report is diagnosed and the push-out is counted in minutes, 30', () => {
-    expect(report.outcome).toBe('diagnosed')
+    expect(report.isDiagnosed).toBe(true)
     expect(pushOutOf(report)).toBe(30)
   })
 

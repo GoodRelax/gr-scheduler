@@ -344,7 +344,7 @@ export function guideCursorPointOf(
   pointer: Point | null,
 ): Point | null {
   if (guideCursorMode === 'none' || pointer === null) return null
-  if (regionAtPointer(regions, pointer.x, pointer.y) !== 'taskGroupArea') return null
+  if (regionAtPointer(regions, pointer.x, pointer.y) !== 'taskGroupLanes') return null
   return { x: pointer.x, y: pointer.y }
 }
 
@@ -395,7 +395,7 @@ function statusLineSvg(input: OverlaysInput): string | null {
 function guideCursorLines(input: OverlaysInput): readonly string[] {
   const { regions, themed, isOperationStateDrawn, guideCursorPoint, guideCursorMode } = input
   if (!isOperationStateDrawn || guideCursorPoint === null) return []
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   const guideColor = themed('S-195')
   const guideWidth = NOT_STORED_DUAL_CURSOR_SIZES['S-194']
   const vertical = (x: number): string =>

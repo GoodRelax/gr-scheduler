@@ -26,6 +26,7 @@ import {
   made,
   part,
 } from './dom-screen-surface'
+import type { FieldMarks } from './field-editing'
 import { surfaceFieldElement } from './properties-panel-drawing'
 import {
   placedWindowBoxStyle,
@@ -40,6 +41,7 @@ interface HolidayDrawing {
   readonly host: Document
   readonly body: HolidaySettingsBody
   readonly anchors: Map<string, HTMLElement>
+  readonly marks: FieldMarks
 }
 
 export const HOLIDAY_SETTINGS_TARGET_ATTRIBUTE = 'data-holiday-target'
@@ -102,8 +104,8 @@ function refusedOutlineStyle(isRefused: boolean): string {
 // Spec: T-016, WC-3, WC-4, WC-8, IN-6
 // Why: the panel's own field, so the surface's fields settle the way the panel's do (SK-19).
 /** @purity non-pure */
-function cellControlElement(host: Document, cell: HolidaySettingsCell): HTMLElement {
-  const drawn = surfaceFieldElement(host, cell.row, cell.control)
+function cellControlElement(drawing: HolidayDrawing, cell: HolidaySettingsCell): HTMLElement {
+  const drawn = surfaceFieldElement(drawing.host, cell.row, cell.control, drawing.marks)
   drawn.setAttribute('style', `${drawn.getAttribute('style') ?? ''}${refusedOutlineStyle(cell.isRefused)}`)
   drawn.setAttribute('data-refused', String(cell.isRefused))
   return drawn
@@ -149,7 +151,7 @@ function workingHoursElement(drawing: HolidayDrawing): HTMLElement {
   const table = made(host, 'div', `display:grid;grid-template-columns:repeat(${body.workingHoursColumns.length + 1},max-content);gap:0.25em;align-items:center;`)
   table.append(...body.workingHoursColumns.map((column) => headingOf(host, column)), made(host, 'span', ''))
   for (const line of body.workingTimes) {
-    table.append(cellControlElement(host, line.from), cellControlElement(host, line.to), entryElement(host, line.remove, anchors))
+    table.append(cellControlElement(drawing, line.from), cellControlElement(drawing, line.to), entryElement(host, line.remove, anchors))
   }
   return table
 }
@@ -164,7 +166,7 @@ function upperPartElement(drawing: HolidayDrawing): HTMLElement {
   upper.append(
     headingOf(host, body.weekdaysHeading),
     lineOf(host, weekdays),
-    lineOf(host, [headingOf(host, body.weekStartName), cellControlElement(host, body.weekStart)]),
+    lineOf(host, [headingOf(host, body.weekStartName), cellControlElement(drawing, body.weekStart)]),
     headingOf(host, body.workingHoursHeading),
     workingHoursElement(drawing),
     lineOf(host, [entryElement(host, body.addWorkingTime, anchors)]),
@@ -176,8 +178,9 @@ function upperPartElement(drawing: HolidayDrawing): HTMLElement {
 }
 
 /** @purity non-pure */
-function exceptionCells(host: Document, line: HolidayExceptionLine, anchors: Map<string, HTMLElement>): readonly HTMLElement[] {
-  const name = cellControlElement(host, line.name)
+function exceptionCells(drawing: HolidayDrawing, line: HolidayExceptionLine): readonly HTMLElement[] {
+  const { host, anchors } = drawing
+  const name = cellControlElement(drawing, line.name)
   if (line.from === null || line.to === null || line.kind === null) {
     const word = made(host, 'span', `color:${PAINT.quiet};`)
     word.textContent = line.repeatingText ?? ''
@@ -185,8 +188,8 @@ function exceptionCells(host: Document, line: HolidayExceptionLine, anchors: Map
   }
   return [
     name,
-    cellControlElement(host, line.from),
-    cellControlElement(host, line.to),
+    cellControlElement(drawing, line.from),
+    cellControlElement(drawing, line.to),
     entryElement(host, line.kind, anchors),
     entryElement(host, line.remove, anchors),
   ]
@@ -202,14 +205,14 @@ function listCell(host: Document, child: HTMLElement | string, isHeading: boolea
 // Spec: RR-2, RR-3, RR-4, RR-5, WC-4, WC-5
 /** @purity non-pure */
 function exceptionListElement(drawing: HolidayDrawing): HTMLElement {
-  const { host, body, anchors } = drawing
+  const { host, body } = drawing
   const box = made(host, 'div', listBoxStyle())
   box.setAttribute(HOLIDAY_LIST_ATTRIBUTE, 'true')
   const columnCount = body.exceptionColumns.length
   const grid = made(host, 'div', listGridStyle(columnCount))
   grid.append(...body.exceptionColumns.map((column, at) => listCell(host, column, true, at === 0)))
   for (const line of body.exceptions) {
-    const cells = exceptionCells(host, line, anchors).slice(0, columnCount)
+    const cells = exceptionCells(drawing, line).slice(0, columnCount)
     grid.append(...cells.map((cell, at) => listCell(host, cell, false, at === 0)))
   }
   box.append(grid)
@@ -240,11 +243,11 @@ function holidaySettingsBodyElement(drawing: HolidayDrawing): HTMLElement {
 // Spec: WC-1, WC-11, WB-2, WB-7, RR-6
 // Why: WB-2 draws the title row only; the title row holds the entries of WC-1 and nothing else.
 /** @purity non-pure */
-function holidayWindowElement(host: Document, view: HolidaySettings, anchors: Map<string, HTMLElement>): HTMLElement {
+function holidayWindowElement(host: Document, view: HolidaySettings, anchors: Map<string, HTMLElement>, marks: FieldMarks): HTMLElement {
   const drawn = part(host, 'div', HOLIDAY_SETTINGS_SURFACE, holidayFrameStyle())
   const entries = { before: [], titled: view.titleEntries }
   const titleRow = windowTitleRowElement(host, view.heading, entries, anchors, HOLIDAY_SETTINGS_SURFACE)
-  drawn.replaceChildren(titleRow, ...(view.shown === 'minimized' ? [] : [holidaySettingsBodyElement({ host, body: view.holidaySettings, anchors })]))
+  drawn.replaceChildren(titleRow, ...(view.shown === 'minimized' ? [] : [holidaySettingsBodyElement({ host, body: view.holidaySettings, anchors, marks })]))
   return drawn
 }
 
@@ -293,6 +296,7 @@ function focusSurfaceFieldAt(layer: Element, place: number): void {
 }
 
 interface HeldSurfaceField {
+  readonly marks: FieldMarks
   readonly isFieldHeld: () => boolean
   readonly isHeldTextUntouched: () => boolean
   readonly watchSurfaceFields: (drawn: HTMLElement) => void
@@ -328,7 +332,7 @@ export function holidaySettingsWindowPainter(host: Document, layer: HTMLElement,
     const isHeldHere = focused !== null && layer.contains(focused)
     if (isHeldHere && !fields.isHeldTextUntouched()) return false
     const fieldPlace = isHeldHere ? surfaceFieldPlaceOf(layer, focused) : -1
-    drawn = holidayWindowElement(host, view, anchorsOf())
+    drawn = holidayWindowElement(host, view, anchorsOf(), fields.marks)
     drawnKey = holidayContentKeyOf(view)
     replaceKeepingListScroll(layer, [drawn])
     restyle(view)

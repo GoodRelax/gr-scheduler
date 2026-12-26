@@ -5,6 +5,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
 import { delayDiagnosticsReportRows, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
+import { findingRowOfName, markRowOfName } from '../contract/cr-919-rows-of-names'
 
 export type Loose = Record<string, unknown>
 
@@ -52,10 +53,10 @@ export function diagnose(document: Document): DelayDiagnosticsReport {
 export const drawn = (document: Document, report: DelayDiagnosticsReport): ReadonlyMap<number, string> =>
   scheduleEntry.diagnosedMarkerRowsOf(report, document.scheduleData)
 export const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.markerStates.find((one) => one.uid === uid)?.row
-export const dg1Count = (report: DelayDiagnosticsReport): number => report.markerStates.filter((one) => one.row === 'DG-1').length
+  ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
+export const dg1Count = (report: DelayDiagnosticsReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
 export const vcFindingsOf = (report: DelayDiagnosticsReport, uid: number): readonly string[] =>
-  report.findings.filter((one) => one.uid === uid && one.row.startsWith('VC-')).map((one) => one.row)
+  report.findings.map((one) => (one.taskUid === uid ? findingRowOfName(one.findingReason) : '')).filter((row) => row.startsWith('VC-'))
 export const statusOf = (document: Document, report: DelayDiagnosticsReport, uid: number): string | undefined =>
   delayDiagnosticsReportRows(report, document.scheduleData).find((one) => one.taskUid === uid)?.status
 

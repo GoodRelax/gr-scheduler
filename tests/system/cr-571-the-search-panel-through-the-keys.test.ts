@@ -20,7 +20,7 @@ const IN_5A_FIELD =
 const IN_4_FOCUS_RUNG = '焦点が文字入力を受ける欄の中にある間、`GRS` は、本段を立てること'
 const IN_4_LEAVE =
   '`Esc` でその場の編集を取り消したとき、`GRS` は、外した焦点を、その欄を持つ入れ物（プロパティパネル・面・ウィンドウ）に置くこと'
-const EP_23_NOT_DRAWN = '探して飛ぶためのウィンドウであり、日程ではない。'
+const EP_23_NOT_DRAWN = '探して飛ぶためのウィンドウであり、スケジュールではない。'
 // Spec: EP-17, EP-18, EP-19, EP-20, EP-21
 const EP_23_NO_ROOM = '⚠️ **場所は空けない** —— `EP-15` に同じ'
 

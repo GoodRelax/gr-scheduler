@@ -26,7 +26,7 @@ export function heightToNextTaskGroupOf(taskGroup: SlabOf, below: SlabOf | undef
 export function scrollOffsetOf(
   taskGroups: readonly TaskGroupPlacement[],
   settings: DocumentSettings,
-  taskGroupAreaY: number,
+  taskGroupLanesY: number,
 ): number {
   const place = storedViewPlaceOf(settings)
   const anchoredAt = taskGroups.findIndex((taskGroup) => taskGroup.taskGroupId === place.topEdgeTaskGroupId)
@@ -36,7 +36,7 @@ export function scrollOffsetOf(
   const landedAt = Math.min(taskGroups.length - 1, Math.max(0, anchoredAt + carriedRows))
   const taskGroup = taskGroups[landedAt]
   if (taskGroup === undefined) return 0
-  return taskGroup.y + (held - carriedRows) * heightToNextTaskGroupOf(taskGroup, taskGroups[landedAt + 1]) - taskGroupAreaY
+  return taskGroup.y + (held - carriedRows) * heightToNextTaskGroupOf(taskGroup, taskGroups[landedAt + 1]) - taskGroupLanesY
 }
 
 /** @purity pure */

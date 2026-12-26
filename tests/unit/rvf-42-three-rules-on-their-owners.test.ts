@@ -28,10 +28,10 @@ const CP_32_WITHIN_DOCUMENT = '文書に無くなった対象を指さない（`
 const IMPS_979_BACK_TO_SAVED =
   '「元に戻す」・やり直しで、未保存の編集が無くなった時点（保存・置き換えて開く・新しく始める・起動）に持っていた文書そのものへ戻ったとき、`GRS` は、未保存の編集を無いものとすること。'
 // Spec: IV-17
-const IV_17_ONE_WORKING_WEEKDAY = '`FR-054` が解いた文書の暦が、稼働する曜日を 1 つ以上持つこと。'
-const IV_17_UNRESOLVED_EXEMPT = '数え上げに使わない暦は、稼働する曜日を 1 つも持たなくてよい'
+const IV_17_ONE_WORKING_WEEKDAY = '`FR-054` が解いたプロジェクトカレンダーが、稼働する曜日を 1 つ以上持つこと。'
+const IV_17_UNRESOLVED_EXEMPT = '数え上げに使わないカレンダーは、稼働する曜日を 1 つも持たなくてよい'
 // Spec: IMPS-723
-const IMPS_723_NOT_THE_CALENDAR = '`GRS` は、稼働する曜日を 1 つも持たない暦を、文書の暦（`FR-054`）にしないこと。'
+const IMPS_723_NOT_THE_CALENDAR = '`GRS` は、稼働する曜日を 1 つも持たないカレンダーを、プロジェクトカレンダー（`FR-054`）にしないこと。'
 
 const ALPHA = 11
 const BRAVO = 12

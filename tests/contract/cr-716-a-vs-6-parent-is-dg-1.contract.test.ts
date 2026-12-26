@@ -8,6 +8,7 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import { delayDiagnosticsReportRows, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { REQUIREMENTS, taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 type Loose = Record<string, unknown>
 
@@ -66,10 +67,10 @@ function diagnose(document: Document): DelayDiagnosticsReport {
 }
 
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.markerStates.find((one) => one.uid === uid)?.row
+  ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
-  report.findings.filter((one) => one.row === row && one.uid === uid).length
-const dg1Count = (report: DelayDiagnosticsReport): number => report.markerStates.filter((one) => one.row === 'DG-1').length
+  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && one.taskUid === uid).length
+const dg1Count = (report: DelayDiagnosticsReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
 
 const inProgress = (uid: number, name: string, start: string, finish: string, stop: string, extra: Loose = {}): Loose =>
   taskOf(uid, { name, start, finish, actualStart: start, stop, percentComplete: 30, resumeValid: true, ...extra })
@@ -124,8 +125,10 @@ describe('CR-716 -- the sentences these cases are driven by', () => {
     ['T-311', 'VS-6', '観点', '親の点が配下の点から外れていれば、その親に出る `!!` や `!` も、イナズマ線のその段の凹みも、信用できない点の上の読みである（利用者の判断）'],
     ['T-311', 'VS-6', '観点', '判じるのは本行のまま（許す日数 `S-487` を超えたときだけ）'],
     ['T-311', 'VS-6', '観点', '進捗の刈り取りの遅れの分は印を出さない'],
-    ['T-347', 'DT-1', '値', '疑義・記載漏れ（`DX-3` の指摘を持ち `DG-1` を持たない'],
-    ['T-347', 'DT-1', '値', '`VS-6` の親は `DG-1` に出る'],
+    ['T-750', 'DK-1', '当たるタスク', '表 T-311 の指摘を持ち、表 T-315 の `DG-1` を持たない'],
+    ['T-750', 'DK-2', '当たるタスク', '表 T-312 の指摘だけを持ち、`DG-1` を持たない'],
+    ['T-347', 'DT-1', '値', '疑義と記載漏れの両方の指摘を持つタスクは疑義に出し'],
+    ['T-750', 'DK-1', '当たるタスク', '`VS-6` の親は `DG-1` に出る'],
     ['T-347', 'DT-7', '値', '`VS-6` は 表 T-311 の自分の告げる語で告げる'],
     ['T-317', 'DX-7', '中身', '紫（`DG-1`）の `Task` の数'],
     ['T-317', 'DX-8', '中身', '`Task` の `uid` ごとの 表 T-315 の行（どれにも当たらなければ空）'],
@@ -138,8 +141,8 @@ describe('CR-716 -- the sentences these cases are driven by', () => {
     '各 `Task` の進捗ステータスマークを 表 T-315 の状態のうち優先順の最も高いもので描くこと。',
     '紫を最上位に置くのは、信用できない数字の上に出た赤や `!!` は誤りでありうるからである。',
     '親の進み具合の点が配下の点から外れる疑義（表 T-311 の `VS-6`）も紫に入れる',
-    '疑義と記載漏れは、表 T-315 が `DG-1` とするもの（表 T-311 の `VS-6`、表 T-312 の `VO-3` の先行と `VO-5`）のほかはマーカーを塗らない',
-    '`GRS` は、疑義（表 T-311）のうち `VS-6` の親だけを 表 T-315 の `DG-1` とすること。`GRS` は、`VS-6` のほかの疑義でマーカーを塗らないこと。',
+    '疑義と記載漏れは、表 T-315 が `DG-1` とするもの（表 T-311 の `VS-6`、表 T-312 の `VO-3` の先行と `VO-5`）のほかはマークを塗らない',
+    '`GRS` は、疑義（表 T-311）のうち `VS-6` の親だけを 表 T-315 の `DG-1` とすること。`GRS` は、`VS-6` のほかの疑義でマークを塗らないこと。',
   ])('the requirements still say: %s', (sentence) => {
     expect(REQUIREMENTS).toContain(sentence)
   })
@@ -174,8 +177,8 @@ describe('CR-716 DX-8 / T-315 DG-1 / T-311 VS-6 -- a parent with a VS-6 finding 
   it('no wall is raised for the VS-6 parent: the doubt reaches the parent alone', () => {
     for (const make of [bottleneckBelow, lateParent]) {
       const report = diagnose(make(DEFAULT_TOLERANCE))
-      expect(report.walls.filter((one) => one.causeUid === G)).toEqual([])
-      expect(report.findings.filter((one) => one.row === 'VS-6').map((one) => one.uid)).toEqual([G])
+      expect(report.diagnosisBlockers.filter((one) => one.causeTaskUid === G)).toEqual([])
+      expect(report.findings.filter((one) => one.findingReason === 'parentProgressPointOutsideLeafDescendants').map((one) => one.taskUid)).toEqual([G])
     }
   })
 })
@@ -260,10 +263,10 @@ describe('CR-716 T-311 -- the other rows of T-311 do not make DG-1', () => {
     ['VS-4', VS_4, 301],
     ['VS-5', VS_5, 310],
     ['VS-3', VS_3, 321],
-  ] as const)('DT-1 %s: the task is told as doubtful, not as DG-1', (_row, make, uid) => {
+  ] as const)('DT-1 %s: the task is told as suspicion (DK-1), not as DG-1', (_row, make, uid) => {
     const document = make()
     const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
-    expect(rows.find((one) => one.taskUid === uid)?.status).toBe('doubtful')
+    expect(rows.find((one) => one.taskUid === uid)?.status).toBe('suspicion')
   })
 })
 
@@ -293,10 +296,10 @@ describe('CR-716 DX-7 -- the count not analyzed equals the number of DG-1 tasks'
     ['the tolerance widened: none', bottleneckBelow(WIDE_TOLERANCE), 0],
     ['a VS-6 parent and a VO-5 milestone', withMilestone(DEFAULT_TOLERANCE), 2],
     ['the same with the tolerance widened: the milestone alone', withMilestone(WIDE_TOLERANCE), 1],
-  ] as const)('%s: unreliableCount is the number of DG-1 tasks (%i)', (_name, document, expected) => {
+  ] as const)('%s: unreliableTaskCount is the number of DG-1 tasks (%i)', (_name, document, expected) => {
     const report = diagnose(document)
     expect(dg1Count(report)).toBe(expected)
-    expect(report.unreliableCount).toBe(expected)
+    expect(report.unreliableTaskCount).toBe(expected)
   })
 })
 
@@ -304,14 +307,14 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
   it.each([
     ['bottleneck below', bottleneckBelow],
     ['late parent', lateParent],
-  ] as const)('%s: the parent is a DG-1 row (not doubtful) whose reason carries the VS-6 finding', (_name, make) => {
+  ] as const)('%s: the parent is a DG-1 row (not suspicion) whose reason carries the VS-6 finding', (_name, make) => {
     const document = make(DEFAULT_TOLERANCE)
     const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     const row = rows.find((one) => one.taskUid === G)
     expect(row?.status).toBe('DG-1')
     expect(row?.reason.kind).toBe('unreliable')
     const findings = row?.reason.kind === 'unreliable' ? row.reason.findings : []
-    expect(findings.map((one) => one.row)).toContain('VS-6')
+    expect(findings.map((one) => one.findingReason)).toContain('parentProgressPointOutsideLeafDescendants')
   })
 
   it('the leaves are listed on their own statuses, not as DG-1', () => {
@@ -328,7 +331,7 @@ describe('CR-716 T-347 DT-1 / DT-7 -- the report row of a VS-6 parent', () => {
     expect(rows.filter((one) => one.status === 'DG-1')).toEqual([])
   })
 
-  it('the report counts the row once: DT-1 gives a task one row, and the VS-6 parent is not also listed doubtful', () => {
+  it('the report counts the row once: DT-1 gives a task one row, and the VS-6 parent is not also listed as suspicion', () => {
     const document = bottleneckBelow(DEFAULT_TOLERANCE)
     const rows = delayDiagnosticsReportRows(diagnose(document), document.scheduleData)
     expect(rows.filter((one) => one.taskUid === G)).toHaveLength(1)

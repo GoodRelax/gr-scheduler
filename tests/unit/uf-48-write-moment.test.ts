@@ -227,7 +227,7 @@ const pointsOfBar = (bar: BarGeometry | null): Point[] => {
 function emptySpot(loop: FrameLoop): { x: number; y: number } {
   const values = loop.current()
   if (values === null) throw new Error('the loop has run no frame')
-  const area = values.regions.taskGroupArea
+  const area = values.regions.taskGroupLanes
   return { x: area.x + area.width / 2, y: area.y + area.height - 2 }
 }
 

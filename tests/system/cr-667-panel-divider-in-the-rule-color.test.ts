@@ -1,4 +1,4 @@
-// CR-667 on the shipped build: EP-9 draws the Panel Divider as thick as the Group Grid Lines and in S-149, not in S-165.
+// CR-667 on the shipped build: EP-9 draws the Panel Divider as thick as the Task Group Grid Lines and in S-149, not in S-165.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'
@@ -13,7 +13,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 // Why: the constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const EP_9_S_149 =
-  ' | 操作の入口としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しと日程の境目が読めない。`GRS` は、境界に、`Task Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと'
+  ' | 操作の入口としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しとスケジュールの境目が読めない。`GRS` は、境界に、`Task Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと'
 
 const SHIPPED_BUILD = join(process.cwd(), 'dist', 'index.html')
 const BASE_SCREEN = screenOf(rowOf(specTable('T-025'), 'MC-6'))
@@ -117,8 +117,8 @@ for (const theme of ['light', 'dark'] as const) {
       if (line === undefined) throw new Error('no divider line')
       expect(line.color, 'the line is S-149').toBe(read.s149)
       expect(line.color, 'the line is not S-165').not.toBe(read.s165)
-      expect(read.ruleWidthsPx.length, 'premise: the canvas draws Group Grid Lines').toBeGreaterThan(0)
-      for (const width of read.ruleWidthsPx) expect(line.width, 'as thick as the Group Grid Lines').toBeCloseTo(width, 1)
+      expect(read.ruleWidthsPx.length, 'premise: the canvas draws Task Group Grid Lines').toBeGreaterThan(0)
+      for (const width of read.ruleWidthsPx) expect(line.width, 'as thick as the Task Group Grid Lines').toBeCloseTo(width, 1)
     } finally {
       await context.close()
     }

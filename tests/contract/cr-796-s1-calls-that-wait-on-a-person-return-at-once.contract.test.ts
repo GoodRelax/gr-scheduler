@@ -44,7 +44,7 @@ const HISTORY_LIMITS = {
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
 }
 
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 type TakeIn = AgentApiWiring['takeInDocument']
 
@@ -83,6 +83,7 @@ function wiringWith(takeInDocument: TakeIn): AgentApiWiring {
     rasterizer: undefined,
     takeInDocument,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'agent under test',
     schemaVersion: String((TEMPLATE as unknown as Json)['grsJsonVersion']),

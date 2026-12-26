@@ -32,8 +32,8 @@ const FR_060_OVERWRITES_THE_OPENED_FILE =
 const FR_060_OVERLAY_KEEPS_THE_SAVE_TARGET =
   '合流か重ね（表 T-024a の `OP-3`）で開いた後も、`GRS` は、上書きする先をそれまでのままとすること。'
 const FR_060_ONLY_A_REPLACE_ADOPTS = '読んだファイルを上書きする先にするのは置き換えだけである'
-const IC_4_ASKS = '⭐ **重ねる予定が無いときは切り替えず、変更前の予定にするファイルを選ばせる**（表 T-024a の `OP-15`）'
-const FILE_FLOW_BASELINE_ROUTE = '`baseline`（重ねる予定が無いときの変更前の予定の入口。`OP-3` を問わずに重ねる）'
+const IC_4_ASKS = '⭐ **重ねる予定が無いときは切り替えず、前回予定にするファイルを選ばせる**（表 T-024a の `OP-15`）'
+const FILE_FLOW_BASELINE_ROUTE = '`baseline`（重ねる予定が無いときの前回予定の入口。`OP-3` を問わずに重ねる）'
 
 const BASELINE: OpenRoute = 'baseline'
 

@@ -316,13 +316,13 @@ describe('FR-016: the zoomX ceiling while the time of day is shown', () => {
   })
 
   it('does not depend on the Task Group Lanes: the ceiling of the days is another axis', () => {
-    const narrow = { regions: { taskGroupArea: { width: 300 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
-    const wide = { regions: { taskGroupArea: { width: 3000 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
+    const narrow = { regions: { taskGroupLanes: { width: 300 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
+    const wide = { regions: { taskGroupLanes: { width: 3000 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
     expect(zoomXCeiling(narrow, true)).toBe(zoomXCeiling(wide, true))
   })
 
   it('stays under the ceiling of the days as the days widen, so the day ceiling is the one that is lower for a narrow area', () => {
-    const area = { regions: { taskGroupArea: { width: 600 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
+    const area = { regions: { taskGroupLanes: { width: 600 } }, document: { documentSettings: DEFAULT_SETTINGS } } as never
     const days = zoomXCeiling(area, false)
     expect(days).not.toBeNull()
     expect(days as number).toBeCloseTo(600 / (notStored('S-229') * S_1 * RATIO), 9)

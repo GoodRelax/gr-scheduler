@@ -130,7 +130,7 @@ function contextOf(press: PointerPress): InputContext {
     document: documentOf(),
     drawnTaskGroupBoxes: boxesOf(),
     layout: { taskGroups: boxesOf().map((one) => ({ taskGroupId: one.taskGroupId })) },
-    regions: { taskGroupArea: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
+    regions: { taskGroupLanes: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,
   } as unknown as InputContext
 }

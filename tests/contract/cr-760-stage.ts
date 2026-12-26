@@ -145,12 +145,17 @@ export interface DiagnosisRows {
 
 // Why: byUid is the mark drawn on the chart that SQ-5 follows (FR-133 drops DG-1 / DG-2 from a task not begun after
 // the status date), read from the published diagnosedMarkerRowsOf (PI-1); every stays the report's DX-8.
+// Spec: DX-8, T-315
+// Why: AV-31 names the mark (JDG-3285); the stage keeps the T-315 row that SQ-5 and the words follow.
+const ROW_OF_MARK: Readonly<Record<string, string>> = { unreliable: 'DG-1', bottleneck: 'DG-2', bottleneckPath: 'DG-3', delay: 'DG-4' }
+
 export function diagnosisRowsOf(document: Document): DiagnosisRows {
-  const report = diagnosed(document) as { markerStates: { uid: number; row: string }[]; bottlenecks: { uid: number }[] }
+  const report = diagnosed(document) as { diagnosisMarks: { taskUid: number; diagnosisMark: string }[]; bottlenecks: { taskUid: number }[] }
   const drawn = scheduleEntry.diagnosedMarkerRowsOf(report as never, document.scheduleData)
   const byUid = new Map<number, Diagnosed>()
   for (const [uid, row] of drawn) byUid.set(uid, row)
-  return { byUid, bottlenecks: report.bottlenecks.map((one) => one.uid), every: report.markerStates }
+  const every = report.diagnosisMarks.map((one) => ({ uid: one.taskUid, row: ROW_OF_MARK[one.diagnosisMark] ?? one.diagnosisMark }))
+  return { byUid, bottlenecks: report.bottlenecks.map((one) => one.taskUid), every }
 }
 
 export const markerWithDiagnosis = (task: MarkerTask, rows: DiagnosisRows): Marker => rows.byUid.get(task.uid) ?? markerWithoutDiagnosis(task)

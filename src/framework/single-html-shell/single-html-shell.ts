@@ -589,7 +589,7 @@ type OpeningSize = { readonly width: number; readonly height: number }
 /** @purity non-pure */
 function paletteOpeningJudgeOf(loopOf: () => FrameLoop | null): (isOverTheLine: (lanes: OpeningSize & { readonly x: number; readonly y: number }, windowPx: OpeningSize) => boolean) => boolean {
   return /** @purity non-pure */ (isOverTheLine) => {
-    const lanes = loopOf()?.current()?.regions.taskGroupArea
+    const lanes = loopOf()?.current()?.regions.taskGroupLanes
     if (lanes === undefined || !isOverTheLine(lanes, { width: window.innerWidth, height: window.innerHeight })) return false
     return loopOf()?.minimizeOpeningPalette() ?? false
   }

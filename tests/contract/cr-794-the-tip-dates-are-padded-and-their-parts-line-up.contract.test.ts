@@ -13,7 +13,7 @@ import {
   type DocumentSettings,
 } from '../../src/entity/document-model/document-settings/document-settings'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
-import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { keepTooltipsInside, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
@@ -217,7 +217,7 @@ describe('CR-794 TL-13 -- tooltipElement and keepTooltipsInside line the same pa
   it('each part of a day line is its own box inside the value, in order', () => {
     const tip = tipOf(WITH_ACTUAL, 'en', TIME_SHOWN)
     const built = stage()
-    const root = tooltipElement(built.host, tip, () => undefined) as unknown as FakeElement
+    const root = tooltipElement(built.host, tip, () => undefined, tooltipMarksOf()) as unknown as FakeElement
     const drawnParts = lineBoxes(root).map((boxes) => boxes.map((box) => box.textContent))
     const wanted = (tip.rows ?? [])
       .filter((one): one is Labeled => one.kind === 'labeled' && one.parts !== undefined)
@@ -228,7 +228,8 @@ describe('CR-794 TL-13 -- tooltipElement and keepTooltipsInside line the same pa
   it('after keepTooltipsInside the boxes of one index get one width (the widest of that index), every line alike', () => {
     const tip = tipOf(WITH_ACTUAL, 'en', TIME_SHOWN)
     const built = stage()
-    const root = tooltipElement(built.host, tip, () => undefined) as unknown as FakeElement
+    const marks = tooltipMarksOf()
+    const root = tooltipElement(built.host, tip, () => undefined, marks) as unknown as FakeElement
     const layer = built.host.createElement('div') as unknown as FakeElement
     layer.append(root)
     const lines = lineBoxes(root)
@@ -249,7 +250,7 @@ describe('CR-794 TL-13 -- tooltipElement and keepTooltipsInside line the same pa
         })
       })
     })
-    keepTooltipsInside(layer as unknown as HTMLElement)
+    keepTooltipsInside(layer as unknown as HTMLElement, marks)
     const longest = Math.max(...lines.map((boxes) => boxes.length))
     for (let index = 0; index < longest; index += 1) {
       const wanted = Math.max(...lines.flatMap((boxes, line) => (boxes[index] === undefined ? [] : [widthOf(line, index)])))

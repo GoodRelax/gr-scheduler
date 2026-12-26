@@ -14,6 +14,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { specTable, unbroken } from './spec-table'
+import { columnKeyOf } from './cr-919-column-keys'
 
 type Loose = Record<string, unknown>
 
@@ -32,20 +33,20 @@ const HISTORY_LIMITS = {
   maxSteps: NOT_STORED_LIMITS['S-94'],
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
 }
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 interface TableColumn {
-  readonly key: string
+  readonly columnKey: string
   readonly ja: string
   readonly en: string
   readonly valueType: string
 }
 interface TableCell {
-  readonly column: string
+  readonly columnKey: string
   readonly text: string
 }
 interface TableRow {
-  readonly key: number | string
+  readonly rowKey: number | string
   readonly cells: readonly TableCell[]
 }
 interface TablePage {
@@ -107,6 +108,7 @@ function wiringFor(state: State): AgentApiWiring {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'cr-796 s4b reader',
     schemaVersion: String(TEMPLATE['grsJsonVersion']),
@@ -210,8 +212,10 @@ function delayedDocument(): Document {
   })
 }
 
-const keysOf = (page: TablePage): Array<number | string> => page.rows.map((row) => row.key)
-const cellOf = (row: TableRow, column: string): TableCell | undefined => row.cells.find((one) => one.column === column)
+const keysOf = (page: TablePage): Array<number | string> => page.rows.map((row) => row.rowKey)
+// Why: the test names a column by its table row id; the answer names it by the column key of CR-919 section 5.
+const cellOf = (row: TableRow, rowId: string): TableCell | undefined =>
+  row.cells.find((one) => one.columnKey === columnKeyOf(rowId))
 
 // Why: a filter cell that says "same as above" repeats the row above it in the table.
 function kindsOfTable(tableId: string): Map<string, string> {
@@ -221,17 +225,19 @@ function kindsOfTable(tableId: string): Map<string, string> {
     return cell.trim().startsWith('同上') && at > 0 ? filterCellOf(at - 1) : cell
   }
   const kinds = new Map<string, string>()
-  rows.forEach((row, at) => kinds.set(row.id, filterCellOf(at).includes('いつから') ? 'date' : 'text'))
+  rows.forEach((row, at) => kinds.set(columnKeyOf(row.id), filterCellOf(at).includes('いつから') ? 'date' : 'text'))
   return kinds
 }
 
 const REPORT_IDS = specTable('T-347').rows.map((row) => row.id)
 const LIST_IDS = specTable('T-371').rows.map((row) => row.id)
+const REPORT_KEYS = REPORT_IDS.map(columnKeyOf)
+const LIST_KEYS = LIST_IDS.map(columnKeyOf)
 
 // Spec: AM-28, AV-17, AV-18, AV-19, AV-20, T-371
 describe('AM-28 readTableRows(resourceList) -- the Resource List table by the columns of table T-371', () => {
   const page = (): TablePage => readerOf(stateOf(resourceDocument())).readTableRows('resourceList', '')
-  const rowOf = (uid: number): TableRow => page().rows.find((row) => row.key === uid)!
+  const rowOf = (uid: number): TableRow => page().rows.find((row) => row.rowKey === uid)!
 
   it('premise: table T-371 has RQ-1, RQ-3, RQ-2, RQ-4, RQ-5 (CR-861)', () => {
     expect(LIST_IDS).toEqual(['RQ-1', 'RQ-3', 'RQ-2', 'RQ-4', 'RQ-5'])
@@ -244,19 +250,19 @@ describe('AM-28 readTableRows(resourceList) -- the Resource List table by the co
     expect(read.table).toBe('resourceList')
   })
 
-  it('AV-17: each column has key, ja, en and valueType, and the keys are the rows of table T-371 in order', () => {
+  it('AV-17: each column has columnKey, ja, en and valueType, and the keys name the rows of table T-371 in order', () => {
     const { columns } = page()
-    expect(columns.map((column) => column.key)).toEqual(LIST_IDS)
+    expect(columns.map((column) => column.columnKey)).toEqual(LIST_KEYS)
     for (const column of columns) {
-      expect(Object.keys(column).sort()).toEqual(['en', 'ja', 'key', 'valueType'])
-      expect(column.ja.length, column.key).toBeGreaterThan(0)
-      expect(column.en.length, column.key).toBeGreaterThan(0)
+      expect(Object.keys(column).sort()).toEqual(['columnKey', 'en', 'ja', 'valueType'])
+      expect(column.ja.length, column.columnKey).toBeGreaterThan(0)
+      expect(column.en.length, column.columnKey).toBeGreaterThan(0)
     }
   })
 
   it('AV-17: valueType is "date" where the filter of the table row picks a span of days, "text" otherwise', () => {
     const kinds = kindsOfTable('T-371')
-    for (const column of page().columns) expect(column.valueType, column.key).toBe(kinds.get(column.key))
+    for (const column of page().columns) expect(column.valueType, column.columnKey).toBe(kinds.get(column.columnKey))
   })
 
   it('AV-19: every resource has a row keyed by its uid; the no-assignee row, if shown, is keyed "unassigned"', () => {
@@ -268,8 +274,8 @@ describe('AM-28 readTableRows(resourceList) -- the Resource List table by the co
   it('AV-20: every cell names a column of table T-371 and a resource row has a cell for each', () => {
     for (const row of page().rows) {
       for (const cell of row.cells) {
-        expect(Object.keys(cell).sort()).toEqual(['column', 'text'])
-        expect(LIST_IDS, String(row.key)).toContain(cell.column)
+        expect(Object.keys(cell).sort()).toEqual(['columnKey', 'text'])
+        expect(LIST_KEYS, String(row.rowKey)).toContain(cell.columnKey)
       }
     }
     for (const uid of [301, 302, 303]) {
@@ -294,7 +300,7 @@ describe('AM-28 readTableRows(resourceList) -- the Resource List table by the co
   })
 
   it('the no-assignee row, if shown, counts the tasks nobody holds (RQ-4) and has no selection (RQ-3)', () => {
-    const row = page().rows.find((one) => one.key === 'unassigned')
+    const row = page().rows.find((one) => one.rowKey === 'unassigned')
     if (row === undefined) return
     expect(cellOf(row, 'RQ-4')?.text).toBe('1')
     expect(cellOf(row, 'RQ-3')?.text ?? '').toBe('')
@@ -329,7 +335,7 @@ describe('AM-28 readTableRows(resourceList) -- the Resource List table by the co
 // Spec: AM-28, AM-19, AV-17, AV-19, AV-20, T-347
 describe('AM-28 readTableRows(delayDiagnosisReport) -- the Delay Diagnosis Report table by the columns of table T-347', () => {
   const page = (): TablePage => readerOf(stateOf(delayedDocument())).readTableRows('delayDiagnosisReport', '')
-  const rowOf = (uid: number): TableRow => page().rows.find((row) => row.key === uid)!
+  const rowOf = (uid: number): TableRow => page().rows.find((row) => row.rowKey === uid)!
 
   it('premise: table T-347 has DT-1 .. DT-10', () => {
     expect([...REPORT_IDS].sort()).toEqual(['DT-1', 'DT-10', 'DT-2', 'DT-3', 'DT-4', 'DT-5', 'DT-6', 'DT-7', 'DT-8', 'DT-9'])
@@ -342,15 +348,15 @@ describe('AM-28 readTableRows(delayDiagnosisReport) -- the Delay Diagnosis Repor
     expect(read.table).toBe('delayDiagnosisReport')
   })
 
-  it('AV-17: the columns are the rows of table T-347 in order, each with key, ja, en and valueType', () => {
+  it('AV-17: the columns are the rows of table T-347 in order, each with columnKey, ja, en and valueType', () => {
     const { columns } = page()
-    expect(columns.map((column) => column.key)).toEqual(REPORT_IDS)
+    expect(columns.map((column) => column.columnKey)).toEqual(REPORT_KEYS)
     const kinds = kindsOfTable('T-347')
     for (const column of columns) {
-      expect(Object.keys(column).sort()).toEqual(['en', 'ja', 'key', 'valueType'])
-      expect(column.ja.length, column.key).toBeGreaterThan(0)
-      expect(column.en.length, column.key).toBeGreaterThan(0)
-      expect(column.valueType, column.key).toBe(kinds.get(column.key))
+      expect(Object.keys(column).sort()).toEqual(['columnKey', 'en', 'ja', 'valueType'])
+      expect(column.ja.length, column.columnKey).toBeGreaterThan(0)
+      expect(column.en.length, column.columnKey).toBeGreaterThan(0)
+      expect(column.valueType, column.columnKey).toBe(kinds.get(column.columnKey))
     }
   })
 
@@ -361,8 +367,8 @@ describe('AM-28 readTableRows(delayDiagnosisReport) -- the Delay Diagnosis Repor
   it('AV-20: every cell names a column of table T-347', () => {
     for (const row of page().rows) {
       for (const cell of row.cells) {
-        expect(Object.keys(cell).sort()).toEqual(['column', 'text'])
-        expect(REPORT_IDS, String(row.key)).toContain(cell.column)
+        expect(Object.keys(cell).sort()).toEqual(['columnKey', 'text'])
+        expect(REPORT_KEYS, String(row.rowKey)).toContain(cell.columnKey)
       }
     }
   })

@@ -15,13 +15,13 @@ const SETTINGS_TABLES = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec'
 const EZ_2_WAIT = 'ポインターがアイコンに入ってから `_assets/tbl-settings.md` の `S-124` が経ったとき、`GRS` は、そのアイコンの説明を出すこと。'
 const EZ_2_FROM_ENTERING = '`GRS` は、待ちを、ポインターがそのアイコンに入った時から数えること。'
 const EZ_6_WAIT =
-  '日程の上でポインターが `_assets/tbl-settings.md` の `S-439` のあいだ止まったとき、`GRS` は、そこに当たったものの説明を、表 T-348 の行で出すこと。'
+  'スケジュールの上でポインターが `_assets/tbl-settings.md` の `S-439` のあいだ止まったとき、`GRS` は、そこに当たったものの説明を、表 T-348 の行で出すこと。'
 const EZ_6_TWO_VALUES = '`GRS` は、待ち時間を、`EZ-2` の待ち（`S-124`）とは別の値の `S-439` として持つこと'
 const EZ_6_FROM_THE_STOP = '⚠️ 待ちを数え始めるのは、`EZ-2` と違い、ポインターが止まった時である'
 const S_439_APART = '⚠️ **`S-124` とは別の値である** —— 片方を選び直しても、もう片方は動かない（`EZ-6`）。'
 // Spec: S-439
 const S_439_CHOSEN = '⚠️ **500 は、利用者が選んだ値である**（2026-10-17 に 1000 から縮めた'
-const S_439_LONGER = 'アイコンの説明（`S-124`）より長いのは、日程の上をなぞる手を説明が覆わないためである。'
+const S_439_LONGER = 'アイコンの説明（`S-124`）より長いのは、スケジュールの上をなぞる手を説明が覆わないためである。'
 const S_439_FROM_THE_STOP = '⚠️ **待ちは、ポインターがタスクの上で止まった時から数える**（`EZ-6`）'
 const S_124_FROM_ENTERING = '⚠️ **待ちは、ポインターがアイコンに入った時から数える**（`EZ-2`）'
 

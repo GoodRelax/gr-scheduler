@@ -153,6 +153,11 @@ const PRINTED_VALUES = {
   pinTaskGroup: ['taskGroupId:key:TaskGroup.id:'],
   unpinTaskGroup: ['taskGroupId:key:TaskGroup.id:'],
   zoomToFit: [],
+  // Spec: CM-117, CM-118, CM-119, CM-120
+  verticalZoomIn: [],
+  verticalZoomOut: [],
+  verticalZoomTo: ['targetRatio:own::'],
+  editVerticalZoom: ['set:own::optional'],
 } as const
 
 const { commands } = printedCommands()
@@ -192,9 +197,12 @@ type Kind = DocumentCommand['type']
 type CommandOf<K> = Extract<DocumentCommand, { readonly type: K }>
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 
-type KeysOf<U> = U extends unknown ? Exclude<keyof U, 'type'> : never
+// Why: a clear list that can name no pointer (CM-120, whose edit clears nothing) carries no value, and table T-108
+// prints none for it; the generator still types it as readonly never[] (reported from CR-919 wave B).
+type EmptyListKeysOf<U> = { [P in keyof U]-?: Required<U>[P] extends readonly never[] ? (readonly never[] extends Required<U>[P] ? P : never) : never }[keyof U]
+type KeysOf<U> = U extends unknown ? Exclude<keyof U, 'type' | EmptyListKeysOf<U>> : never
 type OptionalKeysOf<U> = U extends unknown
-  ? { [P in keyof U]-?: Record<never, never> extends Pick<U, P> ? P : never }[keyof U]
+  ? Exclude<{ [P in keyof U]-?: Record<never, never> extends Pick<U, P> ? P : never }[keyof U], EmptyListKeysOf<U>>
   : never
 type FieldOf<U, F> = U extends unknown ? (F extends keyof U ? Required<U>[F] : never) : never
 type ValueAt<K, N> = N extends `${infer P}.${infer F}` ? FieldOf<NonNullable<FieldOf<CommandOf<K>, P>>, F> : FieldOf<CommandOf<K>, N>
@@ -248,7 +256,7 @@ type ColumnMismatch = { [K in keyof Printed]: ColumnMismatchOf<K, Printed[K][num
 
 // Spec: T-108
 describe('the constant these type checks read is table T-108 as printed', () => {
-  it('it names the 49 commands of the table, in its order', () => {
+  it('it names the 53 commands of the table, in its order', () => {
     expect(Object.keys(PRINTED_VALUES)).toEqual(commands.map((command) => command.name))
   })
 
@@ -258,7 +266,7 @@ describe('the constant these type checks read is table T-108 as printed', () => 
 })
 
 // Spec: T-108, CM-38, T-019, CM-13
-describe('DocumentCommand is the union of the 49 commands of table T-108', () => {
+describe('DocumentCommand is the union of the 53 commands of table T-108', () => {
   it('the kinds are exactly the printed command names', () => {
     expectTypeOf<Kind>().toEqualTypeOf<keyof Printed>()
   })
@@ -307,7 +315,7 @@ describe('DocumentCommand is the union of the 49 commands of table T-108', () =>
 // Spec: CM-107, T-108
 describe('CM-107: the table marks allowedEditorGroupName as not implemented, and a write of it is refused', () => {
   const GROUP = 'aaaaaaaa-0000-4000-8000-000000000001'
-  const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+  const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
   it('CM-107 editTaskGroup is the one row the table marks as not implemented, on allowedEditorGroupName', () => {
     expect(commands.filter(isUnimplemented).map((command) => command.name)).toEqual(['editTaskGroup'])

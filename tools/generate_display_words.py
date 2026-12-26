@@ -440,7 +440,7 @@ READ_ONLY_SETTINGS_PARTS = ('heading', 'groupShowHide', 'groupLabels',
                             'monochrome', 'color', 'filterOn', 'filterOff',
                             'stackUp', 'stackDown',
                             'notSet', 'notSetFromTop', 'viewLeftEdge',
-                            'viewTopEdge', 'groupFromTop', 'percent',
+                            'viewTopEdge', 'groupFromTop', 'percent', 'pixels',
                             'itemCount', 'columnCount',
                             'columnCountOne', 'none', 'defaultOrder',
                             'sortAscending', 'sortDescending')
@@ -553,9 +553,9 @@ PARENT_TASK_CHOICE_PARTS = ('childTasks', 'tasks', 'links')
 # id IS the key, and `hint_lines` checks each one is still a row of the table.
 # CR-648: the Delay Diagnosis Report window (FR-134, table T-346). The column
 # headings are READ from table T-347, the move `searchColumns` makes with table
-# T-331. The statuses are DT-1's six in its order, each keyed by the row it is
-# made of -- four rows of table T-315, and the two rows of table T-317 DT-1 names
-# for the doubtful-or-missing finding (DX-3) and the settled push-out (DX-9) --
+# T-331. The statuses are DT-1's seven in its order, each keyed by the row it is
+# made of -- four rows of table T-315, suspicion and omission (DK-1 and DK-2 of
+# table T-750, CR-919) and the settled push-out (DX-9 of table T-317) --
 # so no word of the code's vocabulary enters the manuscript. They are HELD HERE
 # and `delay_report_statuses` checks each still stands in its table. The summary line (RW-4), the Markdown labels
 # (RW-6) and the sentence patterns of DT-7 are no table's rows either: HELD
@@ -566,7 +566,9 @@ DELAY_MARKER_ROW = re.compile(r'^\| (DG-\d+[a-z]?) \|')
 DELAY_MARKER_TABLE = 'T-315'
 DELAY_REPORT_ROW = re.compile(r'^\| (DX-\d+[a-z]?) \|')
 DELAY_REPORT_TABLE = 'T-317'
-DELAY_REPORT_STATUSES = ('DG-1', 'DX-3', 'DG-2', 'DG-3', 'DG-4', 'DX-9')
+DELAY_REPORT_KIND_ROW = re.compile(r'^\| (DK-\d+[a-z]?) \|')
+DELAY_REPORT_KIND_TABLE = 'T-750'
+DELAY_REPORT_STATUSES = ('DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9')
 DELAY_REPORT_SUMMARY_PARTS = ('statusDate', 'afterStatusDate', 'count', 'between',
                               'unreliable', 'notDiagnosed')
 # CR-870 (BGQA21 Q2): notDiagnosed is the whole summary when the run did not
@@ -575,7 +577,7 @@ DELAY_REPORT_MARKDOWN_PARTS = ('documentName', 'madeAt', 'filter', 'none')
 DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
                              'bottleneckPath', 'late', 'settled',
                              'settledWhenTimeShown',
-                             'finding', 'wall', 'missingActual',
+                             'finding', 'diagnosisBlocker', 'missingActual',
                              'milestoneAchieved', 'parentProgressOutside',
                              'parentProgressOutsideWhenTimeShown',
                              'proposal')
@@ -608,15 +610,15 @@ DELAY_FIX_PARTS = ('fixCount', 'humanCounter', 'automatic', 'choose',
                    # The words of the choices of table T-373's choose rows
                    # (JDG-1950), one per distinct choice word: FA-1, FA-3,
                    # FA-4 (twice, told apart by the date), FA-7, FA-9, FA-14,
-                   # FA-15 and FA-16 (deleteLink), FA-20, FA-23. FA-25 offers
+                   # FA-15 and FA-16 (deleteDependency), FA-20, FA-23. FA-25 offers
                    # none since CR-863.
-                   'deleteLinkBetween', 'keepThisLink', 'setPlannedDate',
-                   'clearPauseValues', 'markAsStarted',
-                   'clearParentActualFinish', 'finishChildrenOnParentFinish',
-                   'clearMilestoneActuals', 'finishPredecessorsOnMilestoneDate',
-                   'moveSuccessorToEarliestDate', 'deleteLink',
-                   'moveStatusDateToActual', 'markAsFinished',
-                   'markAsStillInProgress',
+                   'deleteDependencyBetween', 'keepDependencyDeleteDuplicates', 'setPlannedDate',
+                   'clearSuspensionValues', 'markStarted',
+                   'clearParentActualFinish', 'finishChildrenAtParentActualFinish',
+                   'clearMilestoneActuals', 'finishPredecessorsAtMilestoneActualFinish',
+                   'moveSuccessorToEarliestDate', 'deleteDependency',
+                   'moveStatusDateToActual', 'markFinished',
+                   'markStillInProgress',
                    # The three headings table T-346's RW-20 puts after the Fix
                    # Log columns in the .tsv (CR-813).
                    'tsvTaskUid', 'tsvBeforeUid', 'tsvAfterUid',
@@ -942,13 +944,17 @@ def delay_report_statuses():
     rows = ([row[0] for row in table_rows(REL_REQUIREMENTS, DELAY_MARKER_ROW,
                                           DELAY_MARKER_TABLE)]
             + [row[0] for row in table_rows(REL_REQUIREMENTS, DELAY_REPORT_ROW,
-                                            DELAY_REPORT_TABLE)])
+                                            DELAY_REPORT_TABLE)]
+            + [row[0] for row in table_rows(REL_REQUIREMENTS,
+                                            DELAY_REPORT_KIND_ROW,
+                                            DELAY_REPORT_KIND_TABLE)])
     missing = [status for status in DELAY_REPORT_STATUSES if status not in rows]
     if missing:
-        raise SystemExit('%s: tables %s and %s have no row %s, so the report '
-                         'statuses cannot be keyed'
+        raise SystemExit('%s: tables %s, %s and %s have no row %s, so the '
+                         'report statuses cannot be keyed'
                          % (REL_REQUIREMENTS, DELAY_MARKER_TABLE,
-                            DELAY_REPORT_TABLE, ', '.join(missing)))
+                            DELAY_REPORT_KIND_TABLE, DELAY_REPORT_TABLE,
+                            ', '.join(missing)))
     return list(DELAY_REPORT_STATUSES)
 
 
@@ -1049,7 +1055,10 @@ def roster():
         'delayReportAspects': [row[0] for table in DELAY_ASPECT_TABLES
                                for row in table_rows(REL_REQUIREMENTS,
                                                      DELAY_ASPECT_ROW, table)
-                               if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS],
+                               # CR-919 retired VC-8 (JDG-4786): its name and
+                               # layer cells hold RETIRED_ROW_MARK, so no word.
+                               if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS
+                               and not row[1].startswith(RETIRED_ROW_MARK)],
         'delayReportWalls': [row[0] for row in
                              table_rows(REL_REQUIREMENTS, DELAY_WALL_ROW,
                                         DELAY_WALL_TABLE)],

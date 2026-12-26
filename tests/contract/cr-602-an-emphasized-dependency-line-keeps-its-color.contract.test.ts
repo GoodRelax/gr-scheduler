@@ -73,7 +73,7 @@ const SL_8_NOT_ACTUAL = '`GRS` は、両端の `Task` の囲みで実績を囲�
 const SL_8_LINE_SHAPES =
   '`GRS` は、輪郭を持たない線だけの形（`FR-001` の 表 T-012 の `SH-3` ／ `SH-4`）では、描いた予定の線自体を同じ所・同じ形でなぞること。'
 const SL_8_PLAN_OFF =
-  '`GRS` は、予定を描いていない端（予定の表示、`_assets/tbl-settings.md` の 表 T-202 の `S-227` を切っている）を囲まないこと。'
+  '`GRS` は、予定を描いていない端（予定バー、`_assets/tbl-settings.md` の 表 T-202 の `S-227` を切っている）を囲まないこと。'
 const SL_8_NOT_THE_FRAME_RULE = '`GRS` は、選択の破線の枠で、対象自身の輪郭をなぞらないこと（選んだ依存線の両端の `Task` の囲みには当てない）。'
 const DC_8_WIDTH =
   '`GRS` は、追従している側の線を、追従している線自身の太さ（`_assets/tbl-settings.md` の 表 T-206 の `S-194`）に同表の `S-178` を掛けた太さで描くこと —— 表 T-023c の `SL-8` と同じく、色以外の手掛かりで示す（同行の理由がそのまま当てはまる）。'
@@ -636,7 +636,7 @@ describe(`DC-8 -- ${DC_8_WIDTH}`, () => {
     send(pointerAt('down', 80, 120))
     send(pointerAt('up', 80, 120))
     aimed = null
-    const area = loop.current()!.regions.taskGroupArea as unknown as { readonly x: number; readonly y: number }
+    const area = loop.current()!.regions.taskGroupLanes as unknown as { readonly x: number; readonly y: number }
     send(pointerAt('move', area.x + 200, area.y + 40))
     send(pointerAt('down', area.x + 200, area.y + 40))
     send(pointerAt('up', area.x + 200, area.y + 40))

@@ -698,7 +698,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
     const base64 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]).toString('base64')
     await connectPage((call) =>
       call['method'] === 'exportPng'
-        ? { result: { isAccepted: true, value: base64 } }
+        ? { result: { isAccepted: true, exportedContent: base64 } }
         : defaultAnswerer(call, undefined as unknown as FakePage),
     )
     const result = await client.callTool('exportPng')
@@ -750,7 +750,7 @@ describe('SEAM-3 relaying a call to the page and back (design 3.2, AG-5, AG-9a)'
     await until(() => (held === null ? undefined : held), 'the page to be asked for exportSvg')
     client.send({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: id, reason: 'test' } })
     await sleep(50)
-    page.send({ jsonrpc: '2.0', id: (held as unknown as Json)['id'], result: { isAccepted: true, value: '<svg/>' } })
+    page.send({ jsonrpc: '2.0', id: (held as unknown as Json)['id'], result: { isAccepted: true, exportedContent: '<svg/>' } })
     await client.callTool('readStamp')
     expect(client.messages.filter((one) => one?.['id'] === id)).toEqual([])
   })

@@ -15,7 +15,8 @@ import {
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
-import { searchRowsOf, type SearchRows } from '../../src/entity/document-model/schedule/schedule'
+import { searchRowsOf } from '../../src/entity/document-model/schedule/schedule'
+import { searchAnswerOf, type SearchRows } from '../../src/adapter/agent-api-endpoint/search-answer'
 import { emptySelection, type Selection } from '../../src/entity/document-model/selection/selection'
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
@@ -130,7 +131,7 @@ const STARTING_STAMP = {
 } as const
 
 const HISTORY_LIMITS = { maxSteps: NOT_STORED_LIMITS['S-94'], maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024 }
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const SCREEN: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const READ_AT = '2026-08-20T08:30:00Z'
 
@@ -211,6 +212,7 @@ function bench(parentShowMode: string, childShowMode: string): Bench {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName,
     schemaVersion: TEMPLATE['grsJsonVersion'] as string,
@@ -257,7 +259,7 @@ describe('table T-107 AM-25 / AM-16 and table T-332 SJ-9 -- the clauses these ca
 describe(`AM-25 readSearchRows -- ${AM_25_RETURNS}`, () => {
   it.each(['', 'ｐｍ', 'budget', 'nothing hits this'])('answers the rows searchRowsOf gives for %j', (word) => {
     const one = bench('automatic', 'automatic')
-    expect(readSearchRowsOf(one.api, word)).toEqual(searchRowsOf(one.state.document.scheduleData, word))
+    expect(readSearchRowsOf(one.api, word)).toEqual(searchAnswerOf(searchRowsOf(one.state.document.scheduleData, word)))
   })
 
   it('writes nothing: the document and the undo history stay as they were', () => {

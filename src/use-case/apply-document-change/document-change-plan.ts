@@ -17,7 +17,7 @@ import {
   type EditHistory,
   type HistoryLimits,
 } from '../../entity/document-model/edit-history/edit-history'
-import { withCompletedCustomColors, type TaskGroup } from '../../entity/document-model/schedule/schedule'
+import { scheduleViolations, withCompletedCustomColors, type ScheduleData, type TaskGroup } from '../../entity/document-model/schedule/schedule'
 import {
   editDocument,
   settingsOf,
@@ -26,6 +26,7 @@ import {
   type DocumentCommand,
   type DrawnTipLanePercents,
   type EditReport,
+  type InvariantRefusal,
   type Refusal,
   type SettingsLimits,
 } from '../edit-document/edit-document'
@@ -108,18 +109,24 @@ const VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY: readonly VerticalZoomKey[] = ['ratio',
 
 /** @purity pure */
 function writesOnly(command: EditSettingsCommand, keys: readonly SettingsKey[]): boolean {
-  const set = command.set ?? {}
-  const zoom = set.verticalZoom
-  const isOnlyZoomOutsideHistory = zoom === undefined || (Object.keys(zoom) as VerticalZoomKey[]).every((key) => VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.includes(key))
-  const setKeys = (Object.keys(set) as SettingsKey[]).filter((key) => key !== 'verticalZoom')
-  return isOnlyZoomOutsideHistory && setKeys.every((key) => keys.includes(key)) && command.clear === undefined
+  const setKeys = Object.keys(command.set ?? {}) as SettingsKey[]
+  return setKeys.every((key) => keys.includes(key)) && command.clear === undefined
 }
 
-// Spec: T-027, AG-10, IMPS-205, IMPS-218, UN-1, UN-2, UN-4, UN-6a, UN-15, UN-17, IMPS-1403, IMPS-157, IMPS-724
+/** @purity pure */
+function isVerticalZoomOnly(command: Extract<DocumentCommand, { readonly type: 'editVerticalZoom' }>): boolean {
+  const zoom = command.set?.verticalZoom ?? {}
+  return (Object.keys(zoom) as VerticalZoomKey[]).every((key) => VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.includes(key))
+}
+
+const PAGE_EXPANDED_COMMANDS: ReadonlySet<DocumentCommand['type']> = new Set(['zoomToFit', 'verticalZoomIn', 'verticalZoomOut', 'verticalZoomTo'])
+
+// Spec: T-027, AG-10, IMPS-205, IMPS-218, UN-1, UN-2, UN-4, UN-6a, UN-15, UN-17, IMPS-1403, IMPS-157, IMPS-724, ZE-12, CM-120
 // Trap: change with KEYS_OUTSIDE_HISTORY; FR-031's zoomToFit (no step) and CM-72 (a step) stay apart (UN-8).
 /** @purity pure */
 function isUndoable(command: DocumentCommand): boolean {
-  if (command.type === 'zoomToFit') return false
+  if (PAGE_EXPANDED_COMMANDS.has(command.type)) return false
+  if (command.type === 'editVerticalZoom') return !isVerticalZoomOnly(command)
   return command.type !== 'editDocumentSettings' || !writesOnly(command, KEYS_OUTSIDE_HISTORY)
 }
 
@@ -205,11 +212,13 @@ function refusalOfStamp(declared: DocumentStamp | null | undefined, current: Doc
   return isMatched ? null : { step: 'WS-1', reason: 'staleStamp' }
 }
 
-// Spec: WS-2, UN-8, MH-4
+// Spec: WS-2, UN-8, MH-4, ZE-12
 /** @purity pure */
 function isViewOnly(commands: readonly DocumentCommand[]): boolean {
   return commands.length > 0 && commands.every((command) =>
-    command.type === 'zoomToFit' || (command.type === 'editDocumentSettings' && writesOnly(command, VIEW_PLACE_KEYS)))
+    PAGE_EXPANDED_COMMANDS.has(command.type)
+    || (command.type === 'editVerticalZoom' && isVerticalZoomOnly(command))
+    || (command.type === 'editDocumentSettings' && writesOnly(command, VIEW_PLACE_KEYS)))
 }
 
 // Spec: AG-9, WS-2, NT-7, RS-74
@@ -224,23 +233,79 @@ function refusalOfMoment(moment: WriteMoment, commands: readonly DocumentCommand
 }
 
 // Spec: WS-3, HM-3a, AG-3, AG-5, IMPS-1421
-// Why: every command is checked where it lands (JDG-2414); one refusal refuses the whole write.
+// Why: every command is checked where it lands (JDG-2414), against IV-14 too (JDG-3261); one refusal refuses all.
 /** @purity pure */
 function editedInTurn(input: PlanInput): { readonly held: Document; readonly refusals: readonly BatchRefusal[]; readonly recountedTaskUids: ReadonlySet<number> } {
   let held = input.document
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
+  let unreadable = countsByKey(unreadableDatesOf(held.scheduleData))
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue
     }
+    const found = result.document.scheduleData === held.scheduleData ? null : unreadableDatesOf(result.document.scheduleData)
+    const left = found === null ? [] : beyondHeld(found, unreadable)
+    if (left.length > 0) {
+      refusals.push(...left.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
+      continue
+    }
+    if (found !== null) unreadable = countsByKey(found)
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
   }
   return { held, refusals, recountedTaskUids }
 }
+
+// Spec: IV-14, T-220, WS-3, JDG-3261
+/** @purity pure */
+function unreadableDatesOf(schedule: ScheduleData): readonly (InvariantRefusal & { readonly key: string })[] {
+  return scheduleViolations(schedule, {}, [UNREADABLE_DATE_ROW]).map((one) => ({ rule: UNREADABLE_DATE_ROW, at: one.at, what: one.what, key: rowKeyOf(schedule, one.at) }))
+}
+
+// Why: a key is the row's uid or id, the column and the text; an exception has neither, so its copies share one key
+// and only a count above the held count is the write's (deleting or editing another row or column moves no key).
+/** @purity pure */
+function rowKeyOf(schedule: ScheduleData, at: string): string {
+  const keyed: string[] = []
+  let node: unknown = { scheduleData: schedule }
+  for (const step of at.split('/').slice(1)) {
+    const isRow = Array.isArray(node)
+    node = typeof node === 'object' && node !== null ? (node as Readonly<Record<string, unknown>>)[step] : undefined
+    keyed.push(isRow ? rowNameOf(node) : step)
+  }
+  return `${keyed.join('/')}=${JSON.stringify(node)}`
+}
+
+/** @purity pure */
+function rowNameOf(row: unknown): string {
+  const named = typeof row === 'object' && row !== null ? (row as Readonly<Record<string, unknown>>) : {}
+  if (named.uid !== undefined) return `uid:${String(named.uid)}`
+  return named.id !== undefined ? `id:${String(named.id)}` : '*'
+}
+
+/** @purity pure */
+function countsByKey(found: readonly { readonly key: string }[]): ReadonlyMap<string, number> {
+  const counts = new Map<string, number>()
+  for (const one of found) counts.set(one.key, (counts.get(one.key) ?? 0) + 1)
+  return counts
+}
+
+/** @purity pure */
+function beyondHeld<T extends { readonly key: string }>(found: readonly T[], held: ReadonlyMap<string, number>): readonly T[] {
+  const seen = new Map<string, number>()
+  const beyond: T[] = []
+  for (const one of found) {
+    const count = (seen.get(one.key) ?? 0) + 1
+    seen.set(one.key, count)
+    if (count > (held.get(one.key) ?? 0)) beyond.push(one)
+  }
+  return beyond
+}
+
+const UNREADABLE_DATE_ROW = 'IV-14' as const
 
 // Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, CV-3
 /** @purity pure */

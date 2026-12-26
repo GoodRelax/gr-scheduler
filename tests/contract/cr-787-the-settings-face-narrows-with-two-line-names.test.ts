@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { timeZoneLinesOf, zoneOffsetTextOf } from '../../src/adapter/screen-renderer/notices'
 import type { DisplayLanguage, PropertyControl, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
+import { fieldMarksOf } from '../../src/framework/dom-screen-surface/field-editing'
 import { fieldElement } from '../../src/framework/dom-screen-surface/properties-panel-drawing'
 import { FakeElement, selfAndDescendants, stage, type FakeEvent, type World } from '../fixtures/fake-browser'
 import { FIRST_GROUP_ID, LANGUAGES, partWord, REQUIREMENTS, SETTINGS_BOOK, settingsPanel, TEMPLATE, type Loose } from './cr-754-stage'
@@ -257,7 +258,7 @@ describe(`FO-14 -- ${FR_156_LIST}`, () => {
   const drawn = (language: DisplayLanguage = 'ja') => {
     const { host, rigged } = rig()
     const field = fieldOf(language, ROW)
-    const line = fieldElement(host, field, null)
+    const line = fieldElement(host, field, null, fieldMarksOf())
     const built = rigged(line)
     const twoLine = built.mount.querySelector(`[data-two-line-choice="${ROW}"]`)
     if (twoLine === null) throw new Error(`no data-two-line-choice="${ROW}" is drawn`)

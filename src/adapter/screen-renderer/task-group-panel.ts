@@ -39,7 +39,7 @@ import { timeZoneAbbreviationOf } from './notices'
 import type {
   DisplayLanguage,
   RulerAbbreviation,
-  TaskGroupExpander,
+  TaskGroupButtons,
   TaskGroupTitle,
   TaskGroupPanel,
   ScreenViewReadings,
@@ -164,7 +164,7 @@ function isOpenAllBelowOn(group: TaskGroup, index: PanelIndex): boolean {
 
 // Spec: HF-1, HF-11, RS-29, IMPS-1979
 /** @purity pure */
-function expanderOf(group: TaskGroup, index: PanelIndex): TaskGroupExpander {
+function taskGroupButtonsOf(group: TaskGroup, index: PanelIndex): TaskGroupButtons {
   return {
     canOpen: isOpenAllBelowOn(group, index),
     canClose: index.boxByTaskGroupId.has(group.id),
@@ -235,7 +235,7 @@ function taskGroupTitleOf(
     label: shownLabel,
     wholeLabel,
     isLabelTruncated: shownLabel !== null && shownLabel !== wholeLabel,
-    expander: expanderOf(group, index),
+    taskGroupButtons: taskGroupButtonsOf(group, index),
     canOpenOneLevel: index.taskGroupIdsWithAChildToOpen.has(group.id),
     canAddChildTaskGroup: depth < settings.maxGroupDepth,
     isPinned,
@@ -642,10 +642,10 @@ export function drawnTaskGroupBoxesOf(
   layout: ScheduleLayout,
   regions: ScreenRegions,
 ): readonly { readonly taskGroupId: string; readonly box: ScreenRect }[] {
-  const scrollTop = layout.scrollAreaY ?? regions.taskGroupArea.y
+  const scrollTop = layout.scrollAreaY ?? regions.taskGroupLanes.y
   return layout.taskGroups.flatMap(/** @purity pure */ (taskGroup) => {
-    const top = Math.max(taskGroup.y, taskGroup.isPinned === true ? regions.taskGroupArea.y : scrollTop)
-    const bottom = Math.min(taskGroup.y + taskGroup.height, regions.taskGroupArea.y + regions.taskGroupArea.height)
+    const top = Math.max(taskGroup.y, taskGroup.isPinned === true ? regions.taskGroupLanes.y : scrollTop)
+    const bottom = Math.min(taskGroup.y + taskGroup.height, regions.taskGroupLanes.y + regions.taskGroupLanes.height)
     if (bottom <= top) return []
     return [
       {

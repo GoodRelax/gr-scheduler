@@ -66,7 +66,7 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
     },
   }) as unknown as Document
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
@@ -220,12 +220,10 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
     // Trap: an arm comparing the value it was handed, not the clamped result,
     // would answer a new document even though the clamp writes nothing.
     const document = documentOf({ documentSettings: { dayWidthPx: DAY_WIDTH_MAX, verticalZoom: { ratio: 1 } } })
-    const result = editDocumentSettings(
-      document,
-      { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_MAX * 2, verticalZoom: { ratio: 1 } } },
-      LIMITS,
-    )
+    const result = editDocumentSettings(document, { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_MAX * 2 } }, LIMITS)
     expect(result.ok && result.document === document).toBe(true)
+    const vertical = editDocumentSettings(document, { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 1 } } }, LIMITS)
+    expect(vertical.ok && vertical.document === document).toBe(true)
   })
 
   it('CM-111 editDocumentSettings -- the anchor pair and its two fractions', () => {

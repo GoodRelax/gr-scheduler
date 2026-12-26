@@ -39,7 +39,7 @@ function rowOf(table: SpecTable, id: string): SpecRow {
 // Spec: MG-8
 const MG_8_KEEP = 'MSPDI で「上書き」が選ばれたとき、`GRS` は、タスクの見た目（色・形状）と、どのタスクグループに載っているかを保つこと。'
 const MG_8_REALIGN =
-  '上書きで `Task.milestone` が変わり、保った形（`TaskVisual.shapeKind`）が `05-07-design.md` の 表 T-220 の `IV-22` に外れるとき、`GRS` は、保った形を `null` へ戻すこと'
+  '上書きで `Task.milestone` が変わり、保った形（`TaskStyle.taskShape` か `TaskStyle.milestoneShape`）が `05-07-design.md` の 表 T-220 の `IV-22` に外れるとき、`GRS` は、外れた形のキーを消し、新しい種類の既定の形（マイルストーンは `milestoneShape` の `\'diamond\'`、ほかは `taskShape` の `\'rectangle\'`）を置くこと'
 // Spec: T-251
 const ND_BY_TASK_MILESTONE =
   '`GRS` は、`ND-1` と `ND-2` のどちらで書くかを `Task.milestone` だけで決めること。'
@@ -162,9 +162,9 @@ const visualIn = (document: Document, taskUid: number): TaskStyle | undefined =>
 
 describe('T-032 MG-8: an MSPDI merge that flips Task/Milestone on a held task (CR-586 seam S-3)', () => {
   it.each([
-    ['a milestone shape whose task stops being a milestone', true],
-    ['a bar shape whose task becomes a milestone', false],
-  ] as const)(`${MG_8_REALIGN} -- %s: the shape goes back to null`, (_label, shapeIsMilestone) => {
+    ['a milestone shape whose task stops being a milestone', true, 'rectangle'],
+    ['a bar shape whose task becomes a milestone', false, 'diamond'],
+  ] as const)(`${MG_8_REALIGN} -- %s: the off-kind key goes and the new kind takes %s`, (_label, shapeIsMilestone, defaultShape) => {
     const scene = mergedFlip(shapeIsMilestone, true)
     expect(taskIn(scene.merged, scene.taskUid)?.milestone === true, 'the merged Task took the flip').toBe(
       !shapeIsMilestone,
@@ -174,6 +174,7 @@ describe('T-032 MG-8: an MSPDI merge that flips Task/Milestone on a held task (C
     const [wrongKey, rightKey] = shapeIsMilestone ? (['milestoneShape', 'taskShape'] as const) : SHAPE_KEYS
     expect(after?.[wrongKey]).toBeUndefined()
     expect(after?.[rightKey]).toBe(blankTaskStyle(!shapeIsMilestone)[rightKey])
+    expect(after?.[rightKey], 'the default shape MG-8 names, letter for letter').toBe(defaultShape)
   })
 
   it.each([
@@ -252,7 +253,7 @@ describe('T-251 ND-1 / ND-2 read Task.milestone only (FR-002, CR-586 E-01)', () 
   })
 })
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 // Spec: T-018
 const linkTypeOf = (id: string): number => Number(bare(rowOf(T_018, id).by['`linkType`'] ?? ''))

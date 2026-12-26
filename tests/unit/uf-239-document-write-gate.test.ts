@@ -167,16 +167,16 @@ describe('settingsLimitsOf: the limits the gate checks settings against', () => 
       ...FRAME,
       regions: {
         ...SCENE.context.regions,
-        taskGroupArea: { ...SCENE.context.regions.taskGroupArea, width: 900 },
+        taskGroupLanes: { ...SCENE.context.regions.taskGroupLanes, width: 900 },
         taskGroupPanel: { ...SCENE.context.regions.taskGroupPanel, width: 200 },
         propertiesPanel: { ...SCENE.context.regions.propertiesPanel, width: 300 },
       },
     } as unknown as FrameValues
-    expect(settingsLimitsOf(frame).taskGroupAreaWidthWithoutTaskGroupPanel).toBe(1100)
+    expect(settingsLimitsOf(frame).taskGroupLanesWidthWithoutTaskGroupPanel).toBe(1100)
   })
 
   it('UF-239: with no frame measured yet, the width without the task group panel is 0', () => {
-    expect(settingsLimitsOf(null).taskGroupAreaWidthWithoutTaskGroupPanel).toBe(0)
+    expect(settingsLimitsOf(null).taskGroupLanesWidthWithoutTaskGroupPanel).toBe(0)
   })
 })
 

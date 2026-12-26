@@ -9,6 +9,7 @@ import { NOT_STORED_TASK_GROUP_DROP_RING_SIZES, PAINT, TASK_GROUP_CARRIED_MARK }
 import {
   fillTaskGroupGrabCues,
   fillTaskGroupTitleTree,
+  taskGroupTitleTreeHoldsOf,
 } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { descendants, stage, type FakeElement } from '../fixtures/fake-browser'
@@ -106,7 +107,7 @@ function draw(panel: TaskGroupPanel): Drawn {
   const built = stage()
   const tree = built.host.createElement('div') as unknown as FakeElement
   const layer = built.host.createElement('div') as unknown as FakeElement
-  fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, new Map<string, HTMLElement>())
+  fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, new Map<string, HTMLElement>(), taskGroupTitleTreeHoldsOf())
   fillTaskGroupGrabCues(built.host, layer as unknown as HTMLElement, tree as unknown as HTMLElement, panel)
   return { tree, layer, host: built.host }
 }
@@ -231,7 +232,7 @@ describe('HF-15 -- the line and the copy are drawn into the cue layer, not into 
   it('keeps the line, the ring and the copy out of the rows', () => {
     const built = stage()
     const tree = built.host.createElement('div') as unknown as FakeElement
-    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panelFor('B', landing), new Map<string, HTMLElement>())
+    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panelFor('B', landing), new Map<string, HTMLElement>(), taskGroupTitleTreeHoldsOf())
     expect(roleIn(tree, LINE_ROLE)).toEqual([])
     expect(roleIn(tree, COPY_ROLE)).toEqual([])
     expect(ringsIn(tree)).toEqual([])

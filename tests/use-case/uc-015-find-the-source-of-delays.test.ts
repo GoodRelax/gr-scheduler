@@ -64,12 +64,12 @@ const open = async (page: Page, given: ScenarioDocument): Promise<void> => {
 }
 
 type Report = {
-  outcome: string
+  isDiagnosed: boolean
   statusDate: string | null
-  unreliableCount: number
-  markerStates: Array<{ uid: number; row: string }>
-  bottlenecks: Array<{ uid: number; pushOutMinutes: number }>
-  walls: Array<{ row: string; stoppedUids: number[] }>
+  unreliableTaskCount: number
+  diagnosisMarks: Array<{ taskUid: number; diagnosisMark: string }>
+  bottlenecks: Array<{ taskUid: number; delayContributionMinutes: number }>
+  diagnosisBlockers: Array<{ causeType: string; stoppedTaskUids: number[] }>
 }
 // Spec: AM-19
 const readReport = async (page: Page): Promise<Report> => {
@@ -96,8 +96,8 @@ test('SCN-58 UC-015 the viewer finds the untrustworthy numbers and the bottlenec
   await open(page, LOOP_AND_BOTTLENECK)
   await enableAgentApi(page)
   await press(page, 'IC-107')
-  const pushed = (await readReport(page)).bottlenecks.find((one) => one.uid === INTEGRATION_TEST)
-  expect(Math.ceil((pushed?.pushOutMinutes ?? 0) / MINUTES_PER_DAY), 'premise: Integration test pushes its successor out 5 working days').toBe(5)
+  const pushed = (await readReport(page)).bottlenecks.find((one) => one.taskUid === INTEGRATION_TEST)
+  expect(Math.ceil((pushed?.delayContributionMinutes ?? 0) / MINUTES_PER_DAY), 'premise: Integration test pushes its successor out 5 working days').toBe(5)
   expect(await markerFills(page, BASIC), 'Basic design is drawn purple (?)').toContain(UNRELIABLE)
   expect(await markerFills(page, INTEGRATION_TEST), 'Integration test is drawn red (flame)').toContain(BOTTLENECK)
   expect(await markerFills(page, TEST_PARENT), 'the ancestor carries the bottleneck path mark (!!)').toContain(BOTTLENECK_PATH)
@@ -191,10 +191,10 @@ test('SCN-63 UC-015 an AI reads the report as a value without the screen steps @
   await open(page, LOOP_AND_BOTTLENECK)
   await enableAgentApi(page)
   const report = await readReport(page)
-  expect(report.outcome).toBe('diagnosed')
+  expect(report.isDiagnosed).toBe(true)
   expect(report.statusDate?.slice(0, 10)).toBe(STATUS_DATE)
-  const stateOf = (uid: number): string | undefined => report.markerStates.find((one) => one.uid === uid)?.row
-  expect([stateOf(BASIC), stateOf(INTEGRATION_TEST), stateOf(TEST_PARENT)]).toEqual(['DG-1', 'DG-2', 'DG-3'])
+  const stateOf = (uid: number): string | undefined => report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
+  expect([stateOf(BASIC), stateOf(INTEGRATION_TEST), stateOf(TEST_PARENT)]).toEqual(['unreliable', 'bottleneck', 'bottleneckPath'])
   await expect(page.locator(REPORT)).toHaveCount(0)
   await expect(page.locator('[data-icon="IC-107"]').first()).not.toHaveAttribute('data-pressed', 'true')
   const drawn = await allMarkerFills(page)

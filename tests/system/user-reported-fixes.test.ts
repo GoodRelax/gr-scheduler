@@ -1251,7 +1251,7 @@ function taskGroupPitchOf(
 }
 
 /** @purity pure */
-function taskGroupAreaSpanOf(
+function taskGroupLanesSpanOf(
   bands: readonly { readonly y: number; readonly height: number }[],
 ): number {
   if (bands.length === 0) return 0
@@ -1417,8 +1417,8 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
       `the short window settled with ${String(short.length)} task group(s), so the ceiling did not ` +
         'fire there either',
     ).toBeGreaterThan(1)
-    const tallArea = taskGroupAreaSpanOf(tall)
-    const shortArea = taskGroupAreaSpanOf(short)
+    const tallArea = taskGroupLanesSpanOf(tall)
+    const shortArea = taskGroupLanesSpanOf(short)
     expect(
       tallestBandOf(tall),
       `FR-016 (MUST): 「縦軸（\`zoomY\`）の上限は、いちばん高いタスクグループの帯が \`Task Group Lanes\` の高さに` +
@@ -1475,8 +1475,8 @@ test('DFC-374: magnifying the vertical axis stops before one task group fills th
     expect(
       tallestBandOf(low),
       `FR-016 (MUST): on the low window the tallest band reads ${tallestBandOf(low).toFixed(2)}px ` +
-        `against a ${taskGroupAreaSpanOf(low).toFixed(2)}px Task Group Lanes`,
-    ).toBeLessThan(taskGroupAreaSpanOf(low))
+        `against a ${taskGroupLanesSpanOf(low).toFixed(2)}px Task Group Lanes`,
+    ).toBeLessThan(taskGroupLanesSpanOf(low))
     const lowByKey = await nameLabelFontsNow(app.page)
     await wheelAway(10)
     const furtherByKey = await nameLabelFontsNow(app.page)

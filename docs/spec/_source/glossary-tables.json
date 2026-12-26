@@ -98,7 +98,7 @@
      "id": "N-1",
      "name": "`{written:taskType}`",
      "japanese": {
-      "ja": "タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskVisual.shapeKind` が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`）"
+      "ja": "タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskStyle.taskShape`（マイルストーンでは `TaskStyle.milestoneShape`）が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`）"
      }
     },
     {
@@ -133,12 +133,12 @@
      "id": "N-6",
      "name": "`{written:highlightBox}` / `{written:highlightBoxes}`",
      "japanese": {
-      "ja": "ハイライトボックス 1 つ分の型と、文書が持つその配列の鍵。<br>UI パーツ名は `Highlight Boxes`（`U-15`）"
+      "ja": "ハイライトボックス 1 つ分の型と、文書が持つその配列の鍵。<br>UI パーツ名は `Highlight Box`（`U-15`）"
      }
     },
     {
      "id": "N-7",
-     "name": "`carry` / `carryElements`",
+     "name": "`grs.passthrough` / `passthroughCalendars` / `passthroughTasks` / `passthroughResources` / `passthroughAssignments`",
      "japanese": {
       "ja": "インポートした交換形式の項目を、解釈せずにそのまま持ち回るための入れ物"
      }
@@ -154,7 +154,7 @@
      "id": "N-9",
      "name": "`{written:calendar}`",
      "japanese": {
-      "ja": "暦"
+      "ja": "カレンダー"
      }
     },
     {
@@ -301,9 +301,9 @@
     },
     {
      "id": "P-10",
-     "name": "`shapeKind`",
+     "name": "`taskShape`",
      "japanese": {
-      "ja": "タスク形状（5 値。<br>`'milestone'` のときだけ `milestoneGlyph` を見る）"
+      "ja": "タスク形状（4 値）。<br>マイルストーンでないタスクだけが持つ。<br>マイルストーンは `milestoneShape`（`P-16`）を持つ"
      }
     },
     {
@@ -331,28 +331,21 @@
      "id": "P-14",
      "name": "`'{written:taskShapeDumbbell}'`",
      "japanese": {
-      "ja": "端点スパン（`*----*`）。<br>「端点」と略さない"
-     }
-    },
-    {
-     "id": "P-15",
-     "name": "`'milestone'`",
-     "japanese": {
-      "ja": "マイルストーン（◇ ほか）"
+      "ja": "ダンベル（`*----*`）"
      }
     },
     {
      "id": "P-16",
-     "name": "`milestoneGlyph`",
+     "name": "`milestoneShape`",
      "japanese": {
-      "ja": "マイルストーン形状（〇 六角形 五角形 ◇ □ ☆ △ ▽）"
+      "ja": "マイルストーン形状（`01-04-requirements.md` の 表 T-012 の `SH-5` が並べる 15 の形）"
      }
     },
     {
      "id": "P-17",
      "name": "`actualPlacement`",
      "japanese": {
-      "ja": "実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`shapeKind` から導出する"
+      "ja": "実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`Task.milestone` と `taskShape` から導出する"
      }
     },
     {
@@ -429,9 +422,9 @@
    "rows": [
     {
      "id": "U-1",
-     "name": "`Task Groups`",
+     "name": "`{label:taskGroupLane}`",
      "japanese": {
-      "ja": "タスクグループ"
+      "ja": "{ja:taskGroupLane}"
      }
     },
     {
@@ -527,14 +520,14 @@
     },
     {
      "id": "U-15",
-     "name": "`Highlight Boxes`",
+     "name": "`Highlight Box`",
      "japanese": {
       "ja": "{ja:highlightBoxGraphic}。<br>**「囲み枠」と呼んではならない（MUST NOT）**"
      }
     },
     {
      "id": "U-15a",
-     "name": "`Annotations`",
+     "name": "`Annotation`",
      "japanese": {
       "ja": "**{ja:annotation}**。<br>コメントボックスとハイライトボックスをまとめて指す上位語"
      }
@@ -711,7 +704,7 @@
      "id": "U-43",
      "name": "`Grab Area` / `{label:grabPoint}`",
      "japanese": {
-      "ja": "{ja:grabArea} / {ja:grabPoint}。<br>形と大きさの全数は表 T-266、応える順は表 T-267 と表 T-268（日程の形でないものは表 T-023d）が持つ"
+      "ja": "{ja:grabArea} / {ja:grabPoint}。<br>形と大きさの全数は表 T-266、応える順は表 T-267 と表 T-268（スケジュールの形でないものは表 T-023d）が持つ"
      }
     },
     {
@@ -753,7 +746,7 @@
      "id": "U-50",
      "name": "`Task Group Lanes`",
      "japanese": {
-      "ja": "（画面に出ない構造名。<br>日本語を当てない）。<br>`Schedule Canvas` から `Time Ruler` の帯と余白を除いた、`Task Groups` が並ぶ領域。<br> 左右は `Task Group Panel` と `Properties Panel` の内側"
+      "ja": "（画面に出ない構造名。<br>日本語を当てない）。<br>`Schedule Canvas` から `Time Ruler` の帯と余白を除いた、`Task Group Lane` が並ぶ領域。<br> 左右は `Task Group Panel` と `Properties Panel` の内側"
      }
     },
     {
@@ -774,7 +767,7 @@
      "id": "U-53",
      "name": "`{label:tooltip}`",
      "japanese": {
-      "ja": "{ja:tooltip}。<br>何かに添えて出す説明。<br>出す場面は `FR-092` の `EZ-2`（アイコン）と `EZ-6`（タスク・期限マーク・変更前の予定）／ `FR-037` が、振る舞いは表 T-028 の `IN-3` が持つ。<br>⚠️ **`FR-085` は場面ではない** —— 同要求は打ち切ったタスクグループ名の全文を出すことを禁じており、`IN-3` が「引き金ではなくなった」と述べている。<br>⚠️ **重ねて開く面ではない**（表 T-028 の `IN-4`）"
+      "ja": "{ja:tooltip}。<br>何かに添えて出す説明。<br>出す場面は `FR-092` の `EZ-2`（アイコン）と `EZ-6`（タスク・期限マーク・前回予定）／ `FR-037` が、振る舞いは表 T-028 の `IN-3` が持つ。<br>⚠️ **`FR-085` は場面ではない** —— 同要求は打ち切ったタスクグループ名の全文を出すことを禁じており、`IN-3` が「引き金ではなくなった」と述べている。<br>⚠️ **重ねて開く面ではない**（表 T-028 の `IN-4`）"
      }
     },
     {
@@ -823,7 +816,7 @@
      "id": "U-61",
      "name": "`Difference Review`",
      "japanese": {
-      "ja": "差分確認。<br>合流で対応するかもしれないタスクを並べ、重複しているものをどちらのファイルから取るかを選ばせる面。<br>立てる規則は `FR-022`、合流の規則は表 T-032 が持つ。<br>⭐ **この面は開く道（表 T-024a の `OP-3`）から立つ** —— 独立したアイコンの入口は持たない（`FR-022`）。<br>⚠️ 面の上の入口は表 T-109 の `IC-95` 〜 `IC-97` であり、表 T-032a の `MM-1`・`MM-2`・`MM-4` に当たる —— `MM-3`（1 件ずつ決める）は置かない —— 択を増やして面を複雑にしない。<br>⛔ 合流（`FR-022`）で立つときは `Confirmation`（`U-55`）ではない —— 答えが 2 択ではない（上の 3 つの入口である）。<br>⭐ **同じ面を、版が同じなのに壊れた所がある文書を開くときにも使う**（`FR-382`）—— そのときの入口は `IC-170`（続けて開く）と `IC-97`（インポートをやめる）の 2 つであり、`IC-95`・`IC-96` と `MG-10` の注記は出さない（表 T-660 の `IMPS-2020`）—— ⛔ 版が新しい文書は、読めなかった列があれば開かずに拒むので、この面に立たない（`FR-360`）<br>⭐ 「別のものとしてインポートする」の入口（`IC-96`）がある間は、表 T-032 の `MG-10` の注記を常に示す（語は `FR-038` の辞書の `differenceReview`） —— 通知ではないので `OK` を持たない<br>⭐ 面の頭に見出しを置く —— 見出しは名詞の形であり、語は `FR-038` の辞書の `surfaces` が持つ（BGQA83 の問 9）。<br>見出しの語は ja「差分確認」・en「Difference Review」"
+      "ja": "差分確認。<br>合流で対応するかもしれないタスクを並べ、重複しているものをどちらのファイルから取るかを選ばせる面。<br>立てる規則は `FR-022`、合流の規則は表 T-032 が持つ。<br>⭐ **この面は開く道（表 T-024a の `OP-3`）から立つ** —— 独立したアイコンの入口は持たない（`FR-022`）。<br>⚠️ 面の上の入口は表 T-109 の `IC-95` 〜 `IC-97` であり、表 T-032a の `MM-1`・`MM-2`・`MM-4` に当たる —— `MM-3`（1 件ずつ決める）は置かない —— 択を増やして面を複雑にしない。<br>⛔ 合流（`FR-022`）で立つときは `Confirmation`（`U-55`）ではない —— 答えが 2 択ではない（上の 3 つの入口である）。<br>⭐ **同じ面を、バージョンが同じなのに壊れた所がある文書を開くときにも使う**（`FR-382`）—— そのときの入口は `IC-170`（続けて開く）と `IC-97`（インポートをやめる）の 2 つであり、`IC-95`・`IC-96` と `MG-10` の注記は出さない（表 T-660 の `IMPS-2020`）—— ⛔ バージョンが新しい文書は、読めなかった列があれば開かずに拒むので、この面に立たない（`FR-360`）<br>⭐ 「別のものとしてインポートする」の入口（`IC-96`）がある間は、表 T-032 の `MG-10` の注記を常に示す（語は `FR-038` の辞書の `differenceReview`） —— 通知ではないので `OK` を持たない<br>⭐ 面の頭に見出しを置く —— 見出しは名詞の形であり、語は `FR-038` の辞書の `surfaces` が持つ（BGQA83 の問 9）。<br>見出しの語は ja「差分確認」・en「Difference Review」"
      }
     },
     {
@@ -858,7 +851,7 @@
      "id": "U-65",
      "name": "`Holiday Settings`",
      "japanese": {
-      "ja": "休日の設定。<br>文書の暦（稼働する曜日・例外日）と週の始まりを直すツールウィンドウ。<br>立てる規則は `01-04-requirements.md` の `FR-088`、欄と入口は同書の 表 T-344"
+      "ja": "休日設定。<br>プロジェクトカレンダー（稼働する曜日・例外日）と週の始まりを直すツールウィンドウ。<br>立てる規則は `01-04-requirements.md` の `FR-088`、欄と入口は同書の 表 T-344"
      }
     },
     {
@@ -887,6 +880,20 @@
      "name": "`{label:relayConnectionDialog}`",
      "japanese": {
       "ja": "{ja:relayConnectionDialog}。<br>URL の断片に鍵が無いページ（公開の `GRS` のページ・手元のファイルのページ）で、人が貼る取次のアドレスを受ける面。<br>立てる規則・置くもの・閉じ方は `01-04-requirements.md` の 表 T-035 の `AG-14` が持ち、アドレスの形に合わなかったときの理由は表 T-233 の `RS-99` が持つ。<br>⭐ 打ち込む文字を答えとする面であり、面としての扱いは `U-60` に倣う。<br>⚠️ 入口は表 T-109 の `IC-20` —— `Agent API` が無効の間に押したときだけ立つ"
+     }
+    },
+    {
+     "id": "U-70",
+     "name": "`{label:view}`",
+     "japanese": {
+      "ja": "{ja:view}。<br>スクロールとズームで動き、文書は変わらない"
+     }
+    },
+    {
+     "id": "U-71",
+     "name": "`{label:timeAxis}`",
+     "japanese": {
+      "ja": "{ja:timeAxis}。<br>⚠️ **`Time Ruler`（`U-19`）ではない** —— タイムルーラーは時間軸の上の目盛の帯である"
      }
     }
    ]
@@ -1247,7 +1254,7 @@
      },
      "name": "`{written:markerSize}`",
      "japanese": {
-      "ja": "マーカー径"
+      "ja": "マーク径"
      }
     },
     {
@@ -1277,7 +1284,7 @@
      },
      "name": "`{written:resumeArmOfMarker}`",
      "japanese": {
-      "ja": "再開マークの腕の長さ ÷ マーカー"
+      "ja": "再開マークの腕の長さ ÷ マーク"
      }
     },
     {
@@ -1287,7 +1294,7 @@
      },
      "name": "`{written:resumeHeadOfMarker}`",
      "japanese": {
-      "ja": "再開マークの矢じり ÷ マーカー"
+      "ja": "再開マークの矢じり ÷ マーク"
      }
     },
     {
@@ -1357,7 +1364,7 @@
      },
      "name": "`{written:labelGap}`",
      "japanese": {
-      "ja": "タスク名をマーカーから離す隙間"
+      "ja": "タスク名をマークから離す隙間"
      }
     },
     {
@@ -1367,7 +1374,7 @@
      },
      "name": "`{written:milestoneNameMarkerGap}`",
      "japanese": {
-      "ja": "マイルストーン名をマーカーから離す隙間"
+      "ja": "マイルストーン名をマークから離す隙間"
      }
     },
     {
@@ -1537,7 +1544,7 @@
      },
      "name": "`{written:spanDotSize}`",
      "japanese": {
-      "ja": "端点スパンの点の径"
+      "ja": "ダンベルの点の径"
      }
     },
     {
@@ -1547,7 +1554,7 @@
      },
      "name": "`{written:starInnerOfOuter}`",
      "japanese": {
-      "ja": "☆ の内接半径 ÷ 外接半径"
+      "ja": "星の内接半径 ÷ 外接半径"
      }
     },
     {
@@ -1927,7 +1934,7 @@
      },
      "name": "`{written:isTaskGroupGridLinesVisible}`",
      "japanese": {
-      "ja": "グループ罫線（`TaskGroup` 境界の横線）"
+      "ja": "タスクグループ罫線"
      }
     },
     {
@@ -1937,7 +1944,7 @@
      },
      "name": "`isBaselineVisible`",
      "japanese": {
-      "ja": "変更前の予定を重ねるか"
+      "ja": "前回予定を重ねるか"
      }
     },
     {
@@ -2509,7 +2516,7 @@
       "ja": "{ja:statusLine}"
      },
      "reason": {
-      "ja": "**直訳の「状態線」では意味が取れない。<br>**「基準線」は表 T-006b の `A-9` が変更前の予定の訳語として予約しているので使えない"
+      "ja": "**直訳の「状態線」では意味が取れない。<br>**「基準線」は表 T-006b の `A-9` が前回予定の訳語として予約しているので使えない"
      }
     }
    ]
@@ -2683,7 +2690,7 @@
      "ja": "⭐ **図形は本プロジェクトが起こしたものであり、第三者の素材ではない** —— 幾何のマイルストーンの図形 8 つは同じ半径の円に頂点を置いて起こし、外接枠の中心を箱の中心に揃えた（`05-07-design.md` の 表 T-221 の `LF-10`）。  "
     },
     {
-     "ja": "☆ の内外比は `tbl-settings.md` の `S-48` である。  "
+     "ja": "星の内外比は `tbl-settings.md` の `S-48` である。  "
     },
     {
      "ja": "**本プロジェクトの設定値と一致する図形が第三者の素材であることはない。**  "

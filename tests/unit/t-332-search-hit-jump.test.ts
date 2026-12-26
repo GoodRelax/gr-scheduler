@@ -286,7 +286,7 @@ describe('jumpToSearchHit: the jump from a released search cell (T-332)', () => 
 
   it('SJ-8: when the pinned band leaves no room, RS-66 is told, no landing is owed, and SJ-2 and SJ-4 still happen', () => {
     const { document, frame } = built({ mid: 'hidden', low: 'hidden' })
-    const blocked = { ...frame, layout: { ...frame.layout, pinnedBandHeight: frame.regions.taskGroupArea.height } } as FrameValues
+    const blocked = { ...frame, layout: { ...frame.layout, pinnedBandHeight: frame.regions.taskGroupLanes.height } } as FrameValues
     const rec = recordingHands(document)
     const spy = reportSpy(null)
     jumpToSearchHit(rec.hands, taskCell(DEEP_UID), blocked, spy.report)

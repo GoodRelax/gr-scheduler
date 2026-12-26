@@ -70,12 +70,12 @@ const FX_7_FIXED_ONLY = 'どちらを押したかが結果から読めるよう�
 const FX_8_DIGITS =
   '`GRS` は、`FX-6` の値と `FR-096` の 1 行に書く日を、年（西暦の 4 桁）、`/`、月（2 桁）、`/`、日（2 桁）とすること —— 表 T-331 の `SQ-3` と同じ形である。`GRS` は、`FX-6` の値と `FR-096` の 1 行に書く日の足りない桁を 0 で埋めること'
 const FX_8_JOINER = '`GRS` は、2 つの日のつなぎを、表 T-347 の `DT-5` と同じく、半角空白 1 つ、`-`、半角空白 1 つとすること'
-const FR_055_FIXED = '文書が全体表示時の期間を固定している間、`GRS` は、全体表示の横を 表 T-367 に従って合わせること。'
+const FR_055_FIXED = '文書が全体表示期間を固定している間、`GRS` は、全体表示の横を 表 T-367 に従って合わせること。'
 // Spec: IMPS-809
 const FR_055_MARGIN =
   '`GRS` は、横を、表 T-038 に従って測った実寸の左右に、`Task Group Lanes` の幅に `_assets/tbl-settings.md` の 表 T-206 の `S-332` を掛けた余白を片側ずつ残して収めること（期間を固定しているときは 1 文目）。'
 const IX_8_CUT =
-  '全体表示時の期間を固定していない間、`GRS` は、画面の上端で既に切れて見えている `TaskGroup` を、画面のとおりに切れたまま描くこと'
+  '全体表示期間を固定していない間、`GRS` は、画面の上端で既に切れて見えている `TaskGroup` を、画面のとおりに切れたまま描くこと'
 
 const CLAUSES = [
   FX_1_SAVED,
@@ -234,7 +234,7 @@ const dayAt = (frame: FrameValues, x: number): string => {
 }
 
 const shownDaysOf = (frame: FrameValues): readonly [string, string] => {
-  const area = frame.regions.taskGroupArea
+  const area = frame.regions.taskGroupLanes
   return [dayAt(frame, area.x), dayAt(frame, area.x + area.width - 1)]
 }
 
@@ -348,7 +348,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
     const place = viewPlaceOf(stage)
     await commitOn(stage, spanCommit('2026-05-02', '2026-05-30'))
     expect(viewPlaceOf(stage)).toEqual(place)
-    const area = frameOf(stage).regions.taskGroupArea
+    const area = frameOf(stage).regions.taskGroupLanes
     await stage.press(shiftWheelOut(area.x + area.width / 2, area.y + area.height / 2))
     const [start, finish] = shownDaysOf(frameOf(stage))
     expect(start < '2026-05-02' || finish > '2026-05-30', 'the view shows days outside the span').toBe(true)
@@ -358,7 +358,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
     const stage = await settingsStage(withFit(...SPAN, true))
     await stage.take('IC-10')
     const frame = frameOf(stage)
-    expect(frame.layout.pxPerDay).toBeCloseTo(frame.regions.taskGroupArea.width / SPAN_DAYS, 6)
+    expect(frame.layout.pxPerDay).toBeCloseTo(frame.regions.taskGroupLanes.width / SPAN_DAYS, 6)
     expect(leftEdgeOf(settingsOf(stage))).toEqual([SPAN[0], 0])
     expect(shownDaysOf(frame)).toEqual(SPAN)
     expect(fieldOf(stage.lastView(), FX_6).readout, FX_6_FOLLOW).toBe(readoutOf(SPAN))
@@ -387,7 +387,7 @@ describe('FR-055 T-367 FX-2 / FX-3 -- the fixed fit', () => {
     const stage = exportStage(withFit(...SPAN, false))
     await stage.take('IC-10')
     const frame = frameOf(stage)
-    const area = frame.regions.taskGroupArea
+    const area = frame.regions.taskGroupLanes
     const left = Math.min(...frame.layout.placements.map((one) => one.occupiedX0))
     const right = Math.max(...frame.layout.placements.map((one) => one.occupiedX1))
     expect(left - area.x).toBeCloseTo(area.width * S_332, 0)
@@ -406,7 +406,7 @@ describe('FR-055 T-367 FX-6 / FX-7 -- the shown span and the copy entrance', () 
   it(`${FX_6_FOLLOW} -- a zoom of the time axis rewrites it on the next picture`, async () => {
     const stage = await settingsStage(DOCUMENT)
     const before = fieldOf(stage.lastView(), FX_6).readout
-    const area = frameOf(stage).regions.taskGroupArea
+    const area = frameOf(stage).regions.taskGroupLanes
     await stage.press(shiftWheelOut(area.x + area.width / 2, area.y + area.height / 2))
     const after = fieldOf(stage.lastView(), FX_6).readout
     expect(after).not.toBe(before)

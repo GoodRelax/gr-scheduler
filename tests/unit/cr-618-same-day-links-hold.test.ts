@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
+import { findingRowOfName, ROW_OF_MARK } from '../contract/cr-919-rows-of-names'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { REQUIREMENTS, taskGroupDocument, taskOf } from './cr-541-stage'
 
@@ -16,7 +17,7 @@ const VS_4_ACTUALS = '実績の日付が依存の向きに反する（式は `VC
 const BD_2_SAME_DAY = '`GRS` は、依存が課す最早の瞬間を 表 T-310 の `VC-15` の式と同じく、すべての文書で瞬間で読むこと。`GRS` は、FS の後続の最早開始を、先行の終了見込みの瞬間 ＋ `linkLag` とすること。'
 const BD_2_NOT_BELOW_START = '`GRS` は、最早開始を `start` より前にしないこと。'
 const BD_2_NOT_PUSHED_TO_STATUS = '`GRS` は、未着手の `Task` の最早開始を、基準日で押し上げないこと。'
-const BD_1_STARTED = '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけ文書の暦の稼働時間を進めた瞬間）とすること。'
+const BD_1_STARTED = '`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。'
 const DQ_2 = 'max(0, 最早開始 − `start`) —— 巻き添え'
 const DQ_3 = 'max(0, `DQ-1` − (最早開始 ＋ 計画期間)) —— 発生源'
 const DW_1_PURPLE = '原因の `Task` と、その依存の下流すべて'
@@ -93,16 +94,20 @@ const plainsOf = (report: Report): readonly Loose[] => nodesOf(report).filter(is
 const ownNumbers = (record: Loose): readonly number[] =>
   Object.values(record).filter((value): value is number => typeof value === 'number')
 
-const FINDING_ROW = /^V[COS]-\d+$/
 const MARK_ROW = /^DG-[1-4]$/
-const ANY_ROW = /^(V[COS]|DW|DG)-\d+$/
+
+// Spec: AV-25, AV-31, JDG-3285
+// Why: the report names each finding and mark (no row id); these cases count by the rows of T-310 .. T-315, so each
+// name reads back as its row. A wall shares the name derivedParentUndetermined with VO-4, so a name is read by its key.
+const markRowOf = (value: unknown): string | undefined =>
+  typeof value === 'string' && Object.hasOwn(ROW_OF_MARK, value) ? ROW_OF_MARK[value] : undefined
+const NAMED_KEYS = ['findingReason', 'diagnosisMark', 'causeType'] as const
 
 // Spec: T-317, DX-3
 function findingsOf(report: Report): readonly { readonly row: string; readonly record: Loose }[] {
   const out: { row: string; record: Loose }[] = []
   for (const record of plainsOf(report)) {
-    const row = Object.values(record).find((value): value is string => typeof value === 'string' && FINDING_ROW.test(value))
-    if (row !== undefined) out.push({ row, record })
+    if (Object.hasOwn(record, 'findingReason')) out.push({ row: findingRowOfName(record['findingReason']), record })
   }
   return out
 }
@@ -116,14 +121,16 @@ function marksOf(report: Report): ReadonlyMap<number, string> {
   for (const node of nodesOf(report)) {
     if (node instanceof Map) {
       for (const [key, value] of node) {
-        if (typeof key === 'number' && typeof value === 'string' && MARK_ROW.test(value)) marks.set(key, value)
+        const row = markRowOf(value)
+        if (typeof key === 'number' && row !== undefined && MARK_ROW.test(row)) marks.set(key, row)
       }
     } else if (isPlain(node)) {
-      const symbol = Object.values(node).find((value) => typeof value === 'string' && MARK_ROW.test(value))
+      const symbol = markRowOf(node['diagnosisMark'])
       const numbers = ownNumbers(node)
       if (typeof symbol === 'string' && numbers.length === 1) marks.set(numbers[0] as number, symbol)
       for (const [key, value] of Object.entries(node)) {
-        if (/^\d+$/.test(key) && typeof value === 'string' && MARK_ROW.test(value)) marks.set(Number(key), value)
+        const row = markRowOf(value)
+        if (/^\d+$/.test(key) && row !== undefined) marks.set(Number(key), row)
       }
     }
   }
@@ -131,13 +138,15 @@ function marksOf(report: Report): ReadonlyMap<number, string> {
 }
 
 // Spec: T-314
-const QUANTITIES = ['inheritedDelayMinutes', 'selfDelayMinutes', 'pushOutMinutes'] as const
+const QUANTITIES = ['dependencyDelayMinutes', 'internalDelayMinutes', 'delayContributionMinutes'] as const
 
 // Why: the T-314 quantities are working minutes; one working day of this calendar is S-128 = 480 minutes.
 const DAY = 480
 
 function quantitiesOf(report: Report, uid: number): readonly Loose[] {
-  return plainsOf(report).filter((record) => Object.hasOwn(record, 'pushOutMinutes') && ownNumbers(record).includes(uid))
+  return plainsOf(report).filter(
+    (record) => Object.hasOwn(record, 'delayContributionMinutes') && Object.hasOwn(record, 'internalDelayMinutes') && ownNumbers(record).includes(uid),
+  )
 }
 
 function anyPositiveQuantity(report: Report): readonly Loose[] {
@@ -149,8 +158,8 @@ function anyPositiveQuantity(report: Report): readonly Loose[] {
 // Spec: T-317, DX-5
 function terminalDelaysOf(report: Report, uid: number): readonly number[] {
   return plainsOf(report)
-    .filter((record) => !Object.hasOwn(record, 'pushOutMinutes'))
-    .filter((record) => !Object.values(record).some((value) => typeof value === 'string' && ANY_ROW.test(value)))
+    .filter((record) => !Object.hasOwn(record, 'delayContributionMinutes'))
+    .filter((record) => !NAMED_KEYS.some((key) => Object.hasOwn(record, key)))
     .filter((record) => ownNumbers(record).includes(uid))
     .map((record) => ownNumbers(record).filter((value) => value !== uid))
     .filter((numbers) => numbers.length === 1)
@@ -529,9 +538,9 @@ describe(`CR-618 T7 -- T-313 BD-1 / BD-2 / BD-4: the first step of the T6 chain 
     const found = quantitiesOf(diagnose(make()), A)
     expect(found.length).toBeGreaterThan(0)
     const entry = found[0] as Loose
-    expect(entry['inheritedDelayMinutes']).toBe(0)
-    expect(entry['selfDelayMinutes']).toBe(5 * DAY)
-    expect(entry['pushOutMinutes']).toBe(5 * DAY)
+    expect(entry['dependencyDelayMinutes']).toBe(0)
+    expect(entry['internalDelayMinutes']).toBe(5 * DAY)
+    expect(entry['delayContributionMinutes']).toBe(5 * DAY)
   })
 
   it('B and C generate nothing: neither is DG-2, and neither has a DQ-3 above 0', () => {
@@ -540,7 +549,7 @@ describe(`CR-618 T7 -- T-313 BD-1 / BD-2 / BD-4: the first step of the T6 chain 
     expect(marks.get(B)).not.toBe('DG-2')
     expect(marks.get(C)).not.toBe('DG-2')
     for (const uid of [B, C]) {
-      for (const entry of quantitiesOf(report, uid)) expect(entry['selfDelayMinutes']).toBe(0)
+      for (const entry of quantitiesOf(report, uid)) expect(entry['internalDelayMinutes']).toBe(0)
     }
   })
 
@@ -551,7 +560,7 @@ describe(`CR-618 T7 -- T-313 BD-1 / BD-2 / BD-4: the first step of the T6 chain 
   it('where the report lists B or C with T-314 quantities, their DQ-2 is 5', () => {
     const report = diagnose(make())
     for (const uid of [B, C]) {
-      for (const entry of quantitiesOf(report, uid)) expect(entry['inheritedDelayMinutes']).toBe(5 * DAY)
+      for (const entry of quantitiesOf(report, uid)) expect(entry['dependencyDelayMinutes']).toBe(5 * DAY)
     }
   })
 })

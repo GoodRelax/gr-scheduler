@@ -36,7 +36,7 @@ afterEach(() => {
 interface Bench {
   readonly loop: FrameLoop
   arm(entrance: string): void
-  shapeAtEmptyTaskGroupArea(): PointerShape | null
+  shapeAtEmptyTaskGroupLanes(): PointerShape | null
 }
 
 const ROW = 'dddddddd-0000-4000-8000-00000000000d'
@@ -90,8 +90,8 @@ function bench(): Bench {
       send('up', 80, 120)
       part = null
     },
-    shapeAtEmptyTaskGroupArea: () => {
-      const area = loop.current()?.regions.taskGroupArea
+    shapeAtEmptyTaskGroupLanes: () => {
+      const area = loop.current()?.regions.taskGroupLanes
       if (area === undefined) throw new Error('the loop has run no frame')
       shown.length = 0
       send('move', area.x + area.width - 40, area.y + area.height - 40)
@@ -116,19 +116,19 @@ describe('DFC-556 -- the manuscript these cases are driven by', () => {
 describe('DFC-556 -- IN-2 on a place that hits nothing on the Task Group Lanes', () => {
   it('control: with nothing armed the place gives a shape other than the drawing signal (PTD-5 is a range selection)', () => {
     const built = bench()
-    expect(built.shapeAtEmptyTaskGroupArea()).not.toBe(DRAWING_SIGNAL)
+    expect(built.shapeAtEmptyTaskGroupLanes()).not.toBe(DRAWING_SIGNAL)
   })
 
   it('control: with a figure armed (AR-2) the place gives the drawing signal', () => {
     const built = bench()
     built.arm(FIGURE_ARM_ENTRANCE)
-    expect(built.shapeAtEmptyTaskGroupArea()).toBe(DRAWING_SIGNAL)
+    expect(built.shapeAtEmptyTaskGroupLanes()).toBe(DRAWING_SIGNAL)
   })
 
   it('with a dependency line armed (AR-4) the place gives the drawing signal, not the host default', () => {
     const built = bench()
     built.arm(DEPENDENCY_ARM_ENTRANCE)
-    const shape = built.shapeAtEmptyTaskGroupArea()
+    const shape = built.shapeAtEmptyTaskGroupLanes()
     expect(shape, 'IN-2: a null leaves the host default').not.toBeNull()
     expect(shape).toBe(DRAWING_SIGNAL)
   })

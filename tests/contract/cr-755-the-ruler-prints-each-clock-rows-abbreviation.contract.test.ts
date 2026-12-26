@@ -18,7 +18,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, xOfInstant, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { fillTaskGroupTitleTree } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
+import { fillTaskGroupTitleTree, taskGroupTitleTreeHoldsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { tooltipAnchorTable } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { descendants, stage as browserStage, type FakeElement } from '../fixtures/fake-browser'
 import { S_236 } from '../fixtures/display-scale'
@@ -31,9 +31,9 @@ afterEach(restoreAnimationFrames)
 
 // Spec: FR-017
 const FR_017_ZONE_ROWS =
-  '時刻を表示している間、`GRS` は、表示するタイムゾーン（`FR-156`）1 つにつき 1 段を目盛の帯の下に足して刷ること'
+  '時刻を表示している間、`GRS` は、追加のタイムゾーン（`FR-156`）1 つにつき 1 段を目盛の帯の下に足して刷ること'
 const FR_017_ABBREVIATION =
-  '時刻を表示している間、`GRS` は、見せる基準の時の行（表 T-238 の `TM-5` の 2 行目、目盛が時の段のときだけ）と、表示するタイムゾーンの各段について、段の左の、タスクグループパネルの上の空欄に、段を読むタイムゾーンの略称（`FR-156` の 表 T-376 の行が持つ 1 つ）を右寄せで刷ること'
+  '時刻を表示している間、`GRS` は、見せる基準の時の行（表 T-238 の `TM-5` の 2 行目、目盛が時の段のときだけ）と、追加のタイムゾーンの各段について、段の左の、タスクグループパネルの上の空欄に、段を読むタイムゾーンの略称（`FR-156` の 表 T-376 の行が持つ 1 つ）を右寄せで刷ること'
 // Spec: IMPS-715
 const FR_017_FIXED = '略称は行ごとに決まっていて、見えている日や季節で変わらない（利用者の判断）。'
 const FR_017_NO_ABBREVIATION =
@@ -232,7 +232,7 @@ describe('FR-017 -- the DOM prints each abbreviation right-aligned in its box', 
     root.append(tree)
     const table = tooltipAnchorTable(root as unknown as HTMLElement)
     const panel = { pinnedTitles: [], titles: [], rulerAbbreviations: ABBREVIATIONS } as unknown as TaskGroupPanel
-    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, table.anchorsOf('Task Group Title Tree'))
+    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, table.anchorsOf('Task Group Title Tree'), taskGroupTitleTreeHoldsOf())
     const marked = descendants(tree).filter((one) => one.getAttribute('data-ruler-abbreviation') !== null)
     expect(marked.map((one) => one.textContent)).toEqual(['PST', 'JST'])
     for (const [index, one] of marked.entries()) {

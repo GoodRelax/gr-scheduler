@@ -94,11 +94,11 @@ const firstTaskNameIn = (document: Document): string | null =>
   document.scheduleData.tasks?.[0]?.name ?? null
 
 // Why: LY-5 keeps these outside the three inner layers, so they arrive as
-// arguments; taskGroupAreaWidthWithoutTaskGroupPanel is wide enough that FR-052 never binds.
+// arguments; taskGroupLanesWidthWithoutTaskGroupPanel is wide enough that FR-052 never binds.
 const SETTINGS_LIMITS: SettingsLimits = {
   zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
   zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
+  taskGroupLanesWidthWithoutTaskGroupPanel: 982,
 }
 
 // Why: FR-031 measures a step as the JSON-serialized document, UTF-8 bytes.

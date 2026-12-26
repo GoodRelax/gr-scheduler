@@ -47,7 +47,7 @@ import {
   dependencyShapeOf,
   drawnDependenciesOf,
   hasPlanDates,
-  laneIndexesOf,
+  stackTierIndexesOf,
   lineIndexOf,
   linkEndIn,
   selectedLinksOf,
@@ -206,7 +206,7 @@ export interface TaskGeometry {
 
 // Why: judged by the drawing frame (EL-1, EL-2, EL-20), so the click (EL-10 .. EL-12) never judges them again.
 export interface FarEndGeometry {
-  readonly isAcrossInTaskGroupArea: boolean
+  readonly isAcrossInTaskGroupLanes: boolean
   readonly isDownInTaskGroupPlace: boolean
   readonly taskGroupId: string
   readonly middleX: number
@@ -414,7 +414,7 @@ function readingOf(schedule: ScheduleData, inputs: GeometryInputs, regions: Scre
   const groupById = new Map(taskGroups.map((group) => [group.id, group]))
   return {
     inputs,
-    floor: inputs.layout.scrollAreaY ?? regions.taskGroupArea.y,
+    floor: inputs.layout.scrollAreaY ?? regions.taskGroupLanes.y,
     placedAtByUid: placedAtByUidOf(inputs),
     taskGroupAtById: new Map(inputs.layout.taskGroups.map((taskGroup, at) => [taskGroup.taskGroupId, at])),
     groupById,
@@ -572,7 +572,7 @@ function sightedEndOf(uid: number, reading: EndReading): DependencyEndGeometry |
 function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions: ScreenRegions): DependencyGeometry[] {
   if (!isCanvasElementVisible(inputs.settings, 'isDependencyLineVisible') || !isCanvasElementVisible(inputs.settings, 'isPlanBarVisible')) return []
   const reading = readingOf(schedule, inputs, regions)
-  const lanes = [{ index: laneIndexesOf(inputs.layout, inputs.settings).scrolling, shiftY: 0 }]
+  const stackTiers = [{ index: stackTierIndexesOf(inputs.layout, inputs.settings).scrolling, shiftY: 0 }]
   const out: DependencyGeometry[] = []
   for (const successor of schedule.tasks ?? []) {
     const links = successor.predecessorLinks ?? []
@@ -582,7 +582,7 @@ function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions:
     for (const link of links) {
       const from = sightedEndOf(link.predecessorUid, reading)
       if (from === null) continue
-      out.push(dependencyShapeOf(inputs, from, to, link.type, lanes))
+      out.push(dependencyShapeOf(inputs, from, to, link.type, stackTiers))
     }
   }
   return out
@@ -657,7 +657,7 @@ export function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): 
 /** @purity pure */
 function statusLineOf(inputs: GeometryInputs, regions: ScreenRegions): ScheduleGeometry['statusLine'] {
   if (inputs.statusDate === null) return null
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   return { x: statusLineXOf(inputs, inputs.statusDate), top: area.y, bottom: area.y + area.height }
 }
 
@@ -721,7 +721,7 @@ export function scheduleGeometryOf(
     commentBoxes: commentGeometry(schedule, settings, layout, snapsForTips(schedule, tasks, highlights)),
     parentTasks: parentTaskGeometryOf(inputs, parentTaskFamilies),
     ...pinnedBandOf(layout, regions),
-    lineIndex: lineIndexOf(dependencies, laneIndexesOf(layout, settings)),
+    lineIndex: lineIndexOf(dependencies, stackTierIndexesOf(layout, settings)),
     taskOrder: taskOrderOf(tasks, layout),
     remade: { schedule, storedSettings, inputs, dualCursor, parentTaskFamilies },
   }
@@ -911,8 +911,8 @@ export function geometryInView(
     movedTaskGeometry(task, shift.x, task.taskGroupId !== undefined && pinnedIds.has(task.taskGroupId) ? 0 : shift.y))
   const highlights = isHeld ? geometry.highlightBoxes : highlightGeometry(remade.schedule, layout)
   const frame = {
-    inputs, layout, area: regions.taskGroupArea, floor: layout.scrollAreaY ?? regions.taskGroupArea.y, shiftX: shift.x, shiftY: shift.y,
-    lanes: [{ index: lineIndex.bandLanes, shiftY: 0 }, { index: lineIndex.scrollingLanes, shiftY: shift.y }],
+    inputs, layout, area: regions.taskGroupLanes, floor: layout.scrollAreaY ?? regions.taskGroupLanes.y, shiftX: shift.x, shiftY: shift.y,
+    stackTiers: [{ index: lineIndex.bandStackTiers, shiftY: 0 }, { index: lineIndex.scrollingStackTiers, shiftY: shift.y }],
   }
   return {
     tasks,
@@ -958,7 +958,7 @@ function pinnedBandOf(layout: ScheduleLayout, regions: ScreenRegions): Pick<Sche
   const pinnedTaskUids = new Set(
     layout.placements.filter((one) => pinnedIds.has(one.taskGroupId)).map((one) => one.taskUid),
   )
-  return { pinnedBand: { scrollTop: layout.scrollAreaY ?? regions.taskGroupArea.y, pinnedTaskUids } }
+  return { pinnedBand: { scrollTop: layout.scrollAreaY ?? regions.taskGroupLanes.y, pinnedTaskUids } }
 }
 
 // Spec: FR-098, T-303, EL-4, EL-5, EL-19, PI-6, RT-6, IMPS-786, IMPS-787

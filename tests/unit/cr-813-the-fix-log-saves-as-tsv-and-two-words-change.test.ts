@@ -12,10 +12,10 @@ import {
   delayFixLogTsvOf,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  NO_DELAY_FIX_VALUES,
   delayDiagnosticsReportFromWindow,
   type DelayDiagnosticsReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { NO_DELAY_FIX_VALUES } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import {
   delayFixLogTsv,
   type DelayDiagnosticsReport,
@@ -63,45 +63,44 @@ const SCHEDULE = {
 } as unknown as ScheduleData
 
 const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2027-06-04T00:00:00',
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 0,
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 const LAYOUT = { canvas: { x: 0, y: 40, width: 1000, height: 600 }, textSizeStep: 0 }
 
-const logRow = (over: Partial<DelayFixLogRow> & Pick<DelayFixLogRow, 'fixedAt' | 'order' | 'taskUid' | 'taskName'>): DelayFixLogRow => ({
-  fixRow: 'FA-11',
-  findingRow: 'VC-11',
-  column: 'PR-4',
+const logRow = (over: Partial<DelayFixLogRow> & Pick<DelayFixLogRow, 'fixedDateTime' | 'applyIndex' | 'taskUid' | 'taskName'>): DelayFixLogRow => ({
+  findingReason: 'parentPlanDatesDifferFromChildren',
+  propertyField: 'actualStartField',
   fixedBy: { type: 'user' },
-  before: { kind: 'date', text: '2027-05-20' },
-  after: { kind: 'date', text: '2027-05-22' },
+  before: { type: 'dateTime', dateTime: '2027-05-20' },
+  after: { type: 'dateTime', dateTime: '2027-05-22' },
   isCascade: false,
   ...over,
 })
 
 // Why: given out of order on purpose; the default order of the log is newest fixed time first, then the order in the bundle (T-374).
-const OLDEST = logRow({ fixedAt: '2027-05-02T09:00:00', order: 0, taskUid: 1, taskName: 'Alpha' })
-const NEWEST_FIRST_IN_BUNDLE = logRow({ fixedAt: '2027-05-03T10:30:00', order: 0, taskUid: 2, taskName: 'Bravo' })
+const OLDEST = logRow({ fixedDateTime: '2027-05-02T09:00:00', applyIndex: 0, taskUid: 1, taskName: 'Alpha' })
+const NEWEST_FIRST_IN_BUNDLE = logRow({ fixedDateTime: '2027-05-03T10:30:00', applyIndex: 0, taskUid: 2, taskName: 'Bravo' })
 const NEWEST_SECOND_IN_BUNDLE = logRow({
-  fixedAt: '2027-05-03T10:30:00',
-  order: 1,
+  fixedDateTime: '2027-05-03T10:30:00',
+  applyIndex: 1,
   taskUid: 3,
   taskName: 'Gamma\tTab',
-  column: 'PR-8',
-  before: { kind: 'flag', value: true },
-  after: { kind: 'flag', value: false },
+  propertyField: 'resumeDateConfirmedField',
+  before: { type: 'flag', isResumeDateConfirmed: true },
+  after: { type: 'flag', isResumeDateConfirmed: false },
 })
 const LOG = [OLDEST, NEWEST_SECOND_IN_BUNDLE, NEWEST_FIRST_IN_BUNDLE]
 const FIX_TABLES = { proposals: [], log: LOG }
