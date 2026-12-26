@@ -263,14 +263,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayQuantities` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayQuantities` | -- | interface DelayQuantities |
 | `DerivedParentTask` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DerivedParentTask` | -- | interface DerivedParentTask |
 | `DiagnosisBlocker` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisBlocker` | -- | interface DiagnosisBlocker |
-| `DiagnosisBlockerCause` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisBlockerCause` | -- | type DiagnosisBlockerCause = 'contradiction' \| 'derivedParentUndetermined' \| 'milestoneWithoutPredecessor' |
+| `DiagnosisBlockerCause` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisBlockerCause` | -- | type DiagnosisBlockerCause = keyof typeof BLOCKER_ROW_OF_CAUSE |
 | `DiagnosisMark` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisMark` | -- | type DiagnosisMark = 'unreliable' \| 'bottleneck' \| 'bottleneckPath' \| 'delay' |
 | `EndTaskDelay` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EndTaskDelay` | -- | interface EndTaskDelay |
 | `EstimatedDelayDiagnosticsReport` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EstimatedDelayDiagnosticsReport` | -- | interface EstimatedDelayDiagnosticsReport extends DelayDiagnosticsReport |
 | `estimatedFinishesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#estimatedFinishesOf` | -- | function estimatedFinishesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, string> |
 | `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], isLatest: boolean, dayAt: (text: StoredText) => CalendarDay \| null = dayOf): string \| null |
-| `FINDING_REASONS` | file only | const | `src/entity/document-model/schedule/delay-diagnostics.ts#FINDING_REASONS` | -- | const FINDING_REASONS: readonly FindingReason[] = Object.keys(FINDING_ROW_OF_REASON) as FindingReason[] |
 | `FindingKind` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingKind` | -- | type FindingKind = 'contradiction' \| 'suspicion' \| 'omission' |
+| `findingReasonsInRowOrder` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#findingReasonsInRowOrder` | -- | function findingReasonsInRowOrder(): readonly FindingReason[] |
 | `FindingRow` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingRow` | -- | type FindingRow = (typeof FINDING_ROW_OF_REASON)[FindingReason] |
 | `FindingValue` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingValue` | -- | type FindingValue = string \| number \| boolean \| null \| readonly number[] |
 | `FindingValues` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingValues` | -- | type FindingValues = Readonly<Record<string, FindingValue>> |

@@ -41,6 +41,7 @@ tools/generate_entity_types.py  公開する写しの一覧（`PUBLISHED_READ_BY
 ```
 AGENT_API_VALUES_GUARDS              `Agent API` のガードごとの判定（表 T-296 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 AGENT_API_VALUES_INITIAL_AXES        `Agent API` の状態機械の初期の種類（表 T-296 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
+BLOCKER_ROW_OF_CAUSE                 遅延診断の壁の名ごとの行（表 T-316 の「名」の欄、`AV-30`。`delay-diagnostics.ts` が読む。`CR-919`）
 COLOR_NAME_VALUES                   パレット色の名ごとの描く値（表 T-294。`SvgRenderer` が塗る）
 COLUMN_DEFAULTS                      列の既定値（表 T-058 が刷る）
 COLUMN_SHAPES                        列の入力の形・選択肢・下限上限（`erd.json`）
@@ -49,6 +50,7 @@ DEFAULT_CALENDAR_VALUES              既定の暦（表 T-209）
 EDITED_BY_SCREEN                     画面を操作する人が `lastEditedBy` に書く語（表 T-229 の `ED-1`。`CR-768`）
 ENTITY_ROWS                          実体の行（`erd.json`）
 FINDING_LAYERS                       遅延診断の矛盾と疑義の観点ごとの層（表 T-310・表 T-311 の「層」の欄、`DX-3`。`delay-diagnostics.ts` が読む）
+FINDING_ROW_OF_REASON                遅延診断の観点の名ごとの行（表 T-310〜表 T-312 の「名」の欄、`AV-25`。`VC-13` は名が 2 つ。`delay-diagnostics.ts` が読む。`CR-919`）
 FIELD_ENTRY_VALUES_GUARDS            名前付けと入力欄のガードごとの判定（表 T-292 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 FIELD_ENTRY_VALUES_INITIAL_AXES      名前付けと入力欄の各状態機械の初期の種類（表 T-292 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 FILE_FLOW_VALUES_GUARDS              ファイル操作と問いのガードごとの判定（表 T-290 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）

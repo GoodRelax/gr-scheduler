@@ -47,45 +47,17 @@ import {
 export type DelayMarkerRow = 'DG-1' | 'DG-2' | 'DG-3' | 'DG-4'
 // Spec: AV-31, DG-1, DG-2, DG-3, DG-4
 export type DiagnosisMark = 'unreliable' | 'bottleneck' | 'bottleneckPath' | 'delay'
-// Spec: AV-30, DW-1, DW-2, DW-3
-export type DiagnosisBlockerCause = 'contradiction' | 'derivedParentUndetermined' | 'milestoneWithoutPredecessor'
 export type FindingKind = 'contradiction' | 'suspicion' | 'omission'
 
-// Spec: AV-25, T-310, T-311, T-312, JDG-4475
-// Why: the Agent API answers the name (JDG-3285); the row keys FINDING_LAYERS and the screen words; VC-13 has two names.
-const FINDING_ROW_OF_REASON = {
-  dependencyCycle: 'VC-1',
-  selfDependency: 'VC-2',
-  duplicateDependency: 'VC-3',
-  milestoneStartDiffersFromFinish: 'VC-4',
-  percentCompleteWithoutActualStart: 'VC-5',
-  actualFinishWithoutActualStart: 'VC-6',
-  stopOrResumeWithoutActualStart: 'VC-7',
-  parentFinishedChildUnfinished: 'VC-9',
-  childrenFinishedParentUnfinished: 'VC-10',
-  parentPlanDatesDifferFromChildren: 'VC-11',
-  parentActualDatesDifferFromChildren: 'VC-12',
-  successorFinishedPredecessorUnfinished: 'VC-13',
-  successorFinishedPredecessorNotStarted: 'VC-13',
-  milestoneFinishedPredecessorUnfinished: 'VC-14',
-  planDatesViolateDependency: 'VC-15',
-  dependencyBetweenParentAndChild: 'VS-1',
-  milestoneHasChildren: 'VS-2',
-  successorStartedPredecessorNotStarted: 'VS-3',
-  actualDatesViolateDependency: 'VS-4',
-  actualDateAfterStatusDate: 'VS-5',
-  parentProgressPointOutsideLeafDescendants: 'VS-6',
-  actualStartMissing: 'VO-1',
-  finishPassedWithoutActualFinishOrStop: 'VO-2',
-  successorStartedPredecessorUnfinished: 'VO-3',
-  derivedParentUndetermined: 'VO-4',
-  milestoneAchievedWithoutActualFinish: 'VO-5',
-} as const
-
+// Spec: AV-25, AV-30, JDG-3285
 export type FindingReason = keyof typeof FINDING_ROW_OF_REASON
 export type FindingRow = (typeof FINDING_ROW_OF_REASON)[FindingReason]
+export type DiagnosisBlockerCause = keyof typeof BLOCKER_ROW_OF_CAUSE
 
-export const FINDING_REASONS: readonly FindingReason[] = Object.keys(FINDING_ROW_OF_REASON) as FindingReason[]
+/** @purity pure */
+export function findingReasonsInRowOrder(): readonly FindingReason[] {
+  return Object.keys(FINDING_ROW_OF_REASON) as FindingReason[]
+}
 
 // Spec: T-310, T-311, T-312, DX-3
 /** @purity pure */
@@ -1266,16 +1238,10 @@ function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenec
   })
 }
 
-const BLOCKER_ROW_OF_CAUSE: Readonly<Record<DiagnosisBlockerCause, 'DW-1' | 'DW-2' | 'DW-3'>> = {
-  contradiction: 'DW-1',
-  derivedParentUndetermined: 'DW-2',
-  milestoneWithoutPredecessor: 'DW-3',
-}
-
 // Spec: T-316, DW-1, DW-2, DW-3, AV-30
 // Why: the screen words a blocker by its row of table T-316; the Agent API answers with the name (JDG-4475).
 /** @purity pure */
-export function blockerRowOf(cause: DiagnosisBlockerCause): 'DW-1' | 'DW-2' | 'DW-3' {
+export function blockerRowOf(cause: DiagnosisBlockerCause): (typeof BLOCKER_ROW_OF_CAUSE)[DiagnosisBlockerCause] {
   return BLOCKER_ROW_OF_CAUSE[cause]
 }
 
@@ -1433,7 +1399,7 @@ export function parentTaskResolutionsOf(document: DiagnosedDocument, onlyTaskUid
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
-//   docs/spec/01-04-requirements.md (tables T-310, T-311)
+//   docs/spec/01-04-requirements.md (tables T-310, T-311, T-312, T-316)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-206
 const NOT_STORED_BOTTLENECK_THRESHOLD: {
@@ -1441,6 +1407,43 @@ const NOT_STORED_BOTTLENECK_THRESHOLD: {
 } = {
   'S-397': 1,
 }
+
+// Spec: T-310, T-311, T-312, AV-25
+const FINDING_ROW_OF_REASON = {
+  dependencyCycle: 'VC-1',
+  selfDependency: 'VC-2',
+  duplicateDependency: 'VC-3',
+  milestoneStartDiffersFromFinish: 'VC-4',
+  percentCompleteWithoutActualStart: 'VC-5',
+  actualFinishWithoutActualStart: 'VC-6',
+  stopOrResumeWithoutActualStart: 'VC-7',
+  parentFinishedChildUnfinished: 'VC-9',
+  childrenFinishedParentUnfinished: 'VC-10',
+  parentPlanDatesDifferFromChildren: 'VC-11',
+  parentActualDatesDifferFromChildren: 'VC-12',
+  successorFinishedPredecessorUnfinished: 'VC-13',
+  successorFinishedPredecessorNotStarted: 'VC-13',
+  milestoneFinishedPredecessorUnfinished: 'VC-14',
+  planDatesViolateDependency: 'VC-15',
+  dependencyBetweenParentAndChild: 'VS-1',
+  milestoneHasChildren: 'VS-2',
+  successorStartedPredecessorNotStarted: 'VS-3',
+  actualDatesViolateDependency: 'VS-4',
+  actualDateAfterStatusDate: 'VS-5',
+  parentProgressPointOutsideLeafDescendants: 'VS-6',
+  actualStartMissing: 'VO-1',
+  finishPassedWithoutActualFinishOrStop: 'VO-2',
+  successorStartedPredecessorUnfinished: 'VO-3',
+  derivedParentUndetermined: 'VO-4',
+  milestoneAchievedWithoutActualFinish: 'VO-5',
+} as const
+
+// Spec: T-316, AV-30
+const BLOCKER_ROW_OF_CAUSE = {
+  contradiction: 'DW-1',
+  derivedParentUndetermined: 'DW-2',
+  milestoneWithoutPredecessor: 'DW-3',
+} as const
 
 // Spec: T-310, T-311, DX-3
 const FINDING_LAYERS: Readonly<Record<string, number>> = {
