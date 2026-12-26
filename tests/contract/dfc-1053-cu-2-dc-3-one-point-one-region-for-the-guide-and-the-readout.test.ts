@@ -82,7 +82,7 @@ const guideIsDrawnAt = (pointer: { x: number; y: number }): boolean =>
 const readoutIsShownAt = (pointer: { x: number; y: number }): boolean =>
   dualCursorReadoutOf(REGIONS, SETTINGS, DUAL_CURSOR_ON, readingsAt(pointer)) !== null
 
-const AREA = REGIONS.taskGroupArea
+const AREA = REGIONS.taskGroupLanes
 const RIGHT = AREA.x + AREA.width
 const BOTTOM = AREA.y + AREA.height
 const MIDDLE_X = AREA.x + AREA.width / 2
@@ -102,13 +102,13 @@ const POINTS = [
 // Spec: CU-2, DC-3
 describe('DFC-1053: one point, one region, for the guide cursor and the Dual Cursor readout (CU-2, DC-3)', () => {
   for (const point of POINTS) {
-    it(`CU-2 / DC-3 at ${point.name} the guide is drawn exactly where regionAtPointer says taskGroupArea`, () => {
-      expect(guideIsDrawnAt(point)).toBe(regionAtPointer(REGIONS, point.x, point.y) === 'taskGroupArea')
+    it(`CU-2 / DC-3 at ${point.name} the guide is drawn exactly where regionAtPointer says taskGroupLanes`, () => {
+      expect(guideIsDrawnAt(point)).toBe(regionAtPointer(REGIONS, point.x, point.y) === 'taskGroupLanes')
     })
 
-    it(`CU-2 / DC-3 at ${point.name} the readout is shown exactly where regionAtPointer says taskGroupArea or timeRuler`, () => {
+    it(`CU-2 / DC-3 at ${point.name} the readout is shown exactly where regionAtPointer says taskGroupLanes or timeRuler`, () => {
       const region = regionAtPointer(REGIONS, point.x, point.y)
-      expect(readoutIsShownAt(point)).toBe(region === 'taskGroupArea' || region === 'timeRuler')
+      expect(readoutIsShownAt(point)).toBe(region === 'taskGroupLanes' || region === 'timeRuler')
     })
 
     it(`CU-2 / DC-3 at ${point.name} a drawn guide never meets a missing readout (DFC-1053)`, () => {

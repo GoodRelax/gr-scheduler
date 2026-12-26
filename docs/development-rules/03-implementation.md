@@ -171,6 +171,7 @@ EDIT_COMMENT_BOX_CLEARS              同じ（その命令の消せる欄）
 EDIT_RESOURCE_CLEARS                 同じ（その命令の消せる欄）
 EDIT_PROJECT_CLEARS                  同じ（その命令の消せる欄）
 EDIT_DOCUMENT_SETTINGS_CLEARS        同じ（その命令の消せる欄）
+EDIT_VERTICAL_ZOOM_CLEARS            同じ（その命令の消せる欄。`CM-120` は画面の内の命令で、消せる欄を持たない。`CR-919`）
 EDIT_TABLE_WINDOW_SEARCH_WINDOW_CLEARS 同じ（その命令の消せる欄）
 EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS 同じ（その命令の消せる欄）
 EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS 同じ（その命令の消せる欄）

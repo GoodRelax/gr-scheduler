@@ -49,7 +49,7 @@ import {
   guideCursorModeOfEntry,
   hasDraggedPastThreshold,
   isCombo,
-  isOnTaskGroupArea,
+  isOnTaskGroupLanes,
   isSingleCharacterKey,
   isTypedIntoSearchWord,
   pressedRowOf,
@@ -260,7 +260,7 @@ function themeTurned(context: InputContext): ScreenValuesEvent {
 function screenEventAfterChartPress(input: PointerInput, context: InputContext): ScreenValuesEvent | null {
   const press = context.pressed
   if (press === null) return null
-  const isChartPress = press.hit !== null || isOnTaskGroupArea(context, press.at.x, press.at.y)
+  const isChartPress = press.hit !== null || isOnTaskGroupLanes(context, press.at.x, press.at.y)
   if (isChartPress && pressedRowOf(press, context) === 'PTD-2') {
     return screenEventFromDualCursorPress(press, context)
   }

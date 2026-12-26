@@ -10,7 +10,7 @@
   "Rows are in the order the tables print them and the code declares them, which is not the numeric order. ONE STRING IS ONE PRINTED LINE.",
   "The rules about the Agent API are NOT here -- table T-035 (AG-n) and the requirements the `source` cells name hold them."
  ],
- "version": "1.1.0",
+ "version": "2.0.0",
  "memberTypes": {
   "property": {
    "ja": "プロパティ"
@@ -34,7 +34,7 @@
     "Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GRS Relay, and isPageConnected, which says whether a GRS page holds a connection to GRS Relay now.",
     "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
     "Then read pageAgentApiVersion. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 1 minute after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
-    "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
+    "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'PredecessorLink']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
     "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.",
     "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees the Search Window (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
     "readDelayDiagnosis only computes: readDelayDiagnosis changes nothing on the screen. To run the Delay Diagnosis on the screen as the person does, call runDelayDiagnosis; to apply the fix proposals of the diagnosis as the screen's Fix does, call applyFixProposals. Say which you did: readDelayDiagnosis reads the values and does not run the Delay Diagnosis on the screen.",
@@ -128,26 +128,26 @@
   "DocumentStamp": {
    "ja": "表 T-064 の `PI-3`"
   },
-  "Selection": {
-   "ja": "表 T-064 の `PI-32`"
-  },
   "SearchRows": {
    "ja": "表 T-064 の `PI-1`、表 T-331"
   },
   "DocumentCommand": {
    "ja": "表 T-064 の `PI-8`、表 T-108"
   },
-  "DelayDiagnosticsReport": {
-   "ja": "表 T-064 の `PI-1`、表 T-317"
-  },
-  "FixProposalRow": {
-   "ja": "表 T-064 の `PI-1`"
-  },
-  "FixLogRow": {
-   "ja": "表 T-064 の `PI-1`"
-  },
   "TableWindowName": {
    "ja": "表 T-064 の `PI-9`、`FR-151` の 表 T-353"
+  },
+  "DelayFixValue": {
+   "ja": "`AV-34` の `before` の意味が形を持つ（判別子 `type` の 5 つの形）"
+  },
+  "FixLogWriter": {
+   "ja": "表 T-064 の `PI-1`（`FR-155`）"
+  },
+  "SelectedItem": {
+   "ja": "`AV-39` の `selectedItems` の意味が形を持つ（判別子 `type` の 6 つの形）"
+  },
+  "FindingValues": {
+   "ja": "`AV-25` の `values` —— 鍵は欄の名、値は語・数・真偽・`null`・`uid` の並び（src の `Readonly<Record<string, FindingValue>>`）"
   }
  },
  "members": {
@@ -314,8 +314,8 @@
       "name": "defs",
       "type": "readonly string[]",
       "meaning": {
-       "ja": "返す定義の名（スキーマの `$defs` の名、例 `Task`・`Dependency`）—— 渡せばその定義だけを返す",
-       "en": "Names of definitions to return, as named in the schema's $defs (for example Task, Dependency); readSchema returns only the named definitions"
+       "ja": "返す定義の名（スキーマの `$defs` の名、例 `Task`・`PredecessorLink`）—— 渡せばその定義だけを返す",
+       "en": "Names of definitions to return, as named in the schema's $defs (for example Task, PredecessorLink); readSchema returns only the named definitions"
       }
      },
      {
@@ -372,8 +372,8 @@
       "name": "includesPassthrough",
       "type": "boolean",
       "meaning": {
-       "ja": "MSPDI の持ち越しの欄（`carry`・`carryElements`）を含めるか —— 省けば `false`",
-       "en": "Whether to keep the MSPDI pass-through fields carry and carryElements; false when omitted"
+       "ja": "MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を含めるか —— 省けば `false`",
+       "en": "Whether to keep the MSPDI pass-through fields (grs.passthrough); false when omitted"
       }
      },
      {
@@ -386,10 +386,10 @@
      },
      {
       "name": "parts",
-      "type": "readonly string[]",
+      "type": "readonly DocumentPartName[]",
       "meaning": {
-       "ja": "残す部分の名 —— スケジュールデータの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLog` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803）",
-       "en": "Names of the parts to keep: keys of schedule (tasks, calendars, resources, assignments, taskGroups, taskGroupMembers, taskVisuals and the rest) and documentSettings, changeLog; an empty list keeps everything. project and documentStamp are always kept; a part left out is absent from the answer"
+       "ja": "残す部分の名 —— スケジュールデータの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLogEntries` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803） —— 並びに無い名は `malformedRequest` で断る（`AG-15`、CR-919）",
+       "en": "Names of the parts to keep: keys of scheduleData (tasks, calendars, resources, assignments, taskGroups, baselineTasks and the rest) and documentSettings, changeLogEntries; an empty list keeps everything. project and documentStamp are always kept; a part left out is absent from the answer; a name outside the list is refused as malformedRequest"
       }
      }
     ],
@@ -398,15 +398,15 @@
      "ja": [
       "文書の凍結された複製。",
       "ルートの 3 群すべてを含む。",
-      "⭐ 既定では MSPDI の持ち越しの欄（`carry`・`carryElements`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
+      "⭐ 既定では MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を除き、`includesPassthrough` が `true` のときだけ含める —— 持ち越しの欄は、MS Project の交換形式から開いた 256 タスクの見本の文書で 84% を占め（1,383,668 字のうち、除くと 220,379 字）、AI の受け口を超える。",
       "GRS で作った文書では持ち越しの欄の多くが空なので、減り方はずっと小さい。",
-      "`taskUids` が空でなければ、タスクに属する 6 つの群（`tasks`・`assignments`・`taskVisuals`・`taskGroupMembers`・`taskOrigins`・`baselineTasks`）をそのタスクだけにする。",
+      "`taskUids` が空でなければ、タスクに属する 3 つの群（`tasks`・`assignments`・`baselineTasks`）をそのタスクだけにする。",
       "タスクグループの一覧だけ（id・名・親・順）を読むには `parts` に `taskGroups` だけを渡す —— タスク・暦・担当は付いてこない（利用者 2026-10-19）"
      ],
      "en": [
       "A frozen copy of the document with the three root groups of the document.",
       "By default the MSPDI pass-through fields (grs.passthrough) are left out; pass includesPassthrough true to keep the pass-through fields.",
-      "A non-empty taskUids keeps only the listed tasks in the six task-owned groups: tasks, assignments, taskVisuals, taskGroupMembers, taskOrigins and baselineTasks.",
+      "A non-empty taskUids keeps only the listed tasks in the three task-owned groups: tasks, assignments and baselineTasks.",
       "To get only the task group list (id, name, parent, order), pass parts ['taskGroups']: no task, calendar or resource comes with the task group list."
      ]
     },
@@ -511,19 +511,19 @@
       "⭐ `followsScreenFiltersAndSort` が真なら、人が検索ウィンドウのタスクの表に掛けている列のフィルターと並べ替え（`_assets/tbl-settings.md` の `S-635`）をタスクの行に当てる —— 人が見ている表と同じ行が同じ順で返る。",
       "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
       "タスクの行は `offset` から `limit` まで返す —— 上限 100 は、空の語の 1 行が約 445 字（1,000 行で 418,200 字を測った）なので約 4.5 万字に収める値である。",
-      "答えはタスクの表の列の一覧（列の行 ID・画面の名・値の種類）と全部の行数と次の `offset` を持つ（`AV-16`）。",
-      "⭐ ステータス（`SQ-5`）は、遅延診断を出していないときの値（`PM-4` か 表 T-019a の状態）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
+      "答えはタスクの表の列の一覧（列の鍵 `columnKey`・画面の名・値の種類）と全部の行数と次の `offset` を持つ（`AV-16`）。",
+      "⭐ ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す —— 診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す（`FR-134` の、AI へ渡す道は 1 つ）。",
       "⚠️ 遅延診断はしない —— ステータスの遅れは、予定の日が基準日を過ぎたタスク・マイルストーン（表 T-021b）を返すだけであり、信用できない・要修正 (?)・ボトルネック・ボトルネック経路 (!!) は入らない。",
       "`taskRowCount` は語と列のフィルターが残したタスクの行の数であり、マイルストーンも親タスクも 1 行に数える（マイルストーンの行は `milestone` が真）。",
-      "予定の列は `SQ-3`・`SQ-4`（行の `plannedStart`・`plannedFinish` —— マイルストーンの `plannedFinish` は `start`）、実績の列は `SQ-11`・`SQ-12`・`SQ-13`（行の `percentComplete`・`actualStart`・`actualFinish`）である。",
+      "予定の列は `SQ-3`・`SQ-4`（行の `start`・`finish` —— マイルストーンの `finish` は `start` と同じ）、実績の列は `SQ-11`・`SQ-12`・`SQ-13`（行の `percentComplete`・`actualStart`・`actualFinish`）である。",
       "正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る"
      ],
      "en": [
       "Takes one word and returns the rows of the Search Window: the task table, one page at a time, and the comment-box table.",
       "The panel's own search field is neither read nor changed. An empty word narrows nothing, so the task rows are the whole outline.",
       "With followsScreenFiltersAndSort true (the default) the column filters and sort the person has set on the task table are applied, so you get the same rows in the same order as on screen. To change the filters and sort as the person would, send editTableWindow through applyCommands; the person's table changes too.",
-      "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (key, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
-      "Plan and actual: in a task row, plannedStart and plannedFinish are the plan (the columns Planned Start and Planned Finish; a milestone's plannedFinish is the milestone's start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
+      "Up to limit task rows (at most 100) are returned from offset. The answer lists the task table's columns (columnKey, on-screen names, value type), the total task row count (taskRowCount) and the next offset. taskRowCount counts every task row the word and the filters keep, milestones and parent tasks included; a milestone row has milestone true.",
+      "Plan and actual: in a task row, start and finish are the plan (the columns Planned Start and Planned Finish; the finish of a milestone row is the same as the start), and percentComplete, actualStart and actualFinish are the actual (the columns Progress, Actual Start and Actual Finish).",
       "The status column only compares dates with the status date; for the exact delay analysis call readDelayDiagnosis."
      ]
     },
@@ -641,27 +641,11 @@
     "arguments": [
      {
       "name": "parts",
-      "type": "readonly string[]",
+      "type": "readonly DelayDiagnosisPartName[]",
       "meaning": {
-       "ja": "残す部分の名（`findings`・`bottlenecks`・`terminalPushOuts`・`walls`・`markerStates`・`fixProposals`・`fixLog` ほか）—— 空なら全部、`outcome`・`statusDate`・`unreliableCount` はいつも残す（CR-803）",
-       "en": "Names of the parts to keep (findings, bottlenecks, terminalPushOuts, walls, markerStates, settledPushOuts, derivedParentTasks, lateDays, fixProposals, fixLog); an empty list keeps everything. outcome, statusDate and unreliableCount are always kept"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-8",
-        "basis": "JDG-4396",
-        "alphaName": "outcome",
-        "provisionalName": "isDiagnosed",
-        "note": "final, not applied yet; a part name in meaning; the field of DelayDiagnosticsReport becomes a boolean"
-       },
-       {
-        "provisionalRow": "PN-10",
-        "basis": "JDG-4398",
-        "alphaName": "markerStates",
-        "provisionalName": "diagnosisMarks",
-        "note": "final, not applied yet; a part name in meaning; inside, row becomes taskUid and diagnosisMark"
-       }
-      ]
+       "ja": "残す部分の名（`findings`・`bottlenecks`・`endTaskDelays`・`diagnosisBlockers`・`diagnosisMarks`・`finishedDelayContributions`・`derivedParentTasks`・`delays`・`fixProposals`・`fixLog`）—— 空なら全部、`isDiagnosed`・`statusDate`・`unreliableCount` はいつも残す（CR-803）",
+       "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLog); an empty list keeps everything. isDiagnosed, statusDate and unreliableCount are always kept; a name outside the list is refused as malformedRequest"
+      }
      },
      {
       "name": "limit",
@@ -679,32 +663,32 @@
       "画面の値も文書も書かない。",
       "正確な遅延の解析（信用できない値・ボトルネック・ボトルネック経路）はこの命令が返す。",
       "`readSearchRows`（`AM-25`）の遅れは基準日との比べだけである",
-      "量はすべて稼働の分である —— `inheritedDelayMinutes` は先行タスクに押された開始の遅れ、`selfDelayMinutes` は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、`pushOutMinutes` はそのタスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く `terminalsReached` 個の末端について足したもの（表 T-314 の `DQ-2` 〜 `DQ-4`）。",
-      "`terminalPushOuts` は末端のタスクごとに、`terminalDelayMinutes`（見込みの終了が予定の終了より遅れる分）と `givenTo`（その遅れを生んだタスクと分）を持つ。",
-      "日に直すには文書の `Project.minutesPerDay`（空なら既定の値 —— 文書のスキーマの説明が持つ）で割る —— 画面は押し出しを切り上げた日で出す。",
-      "`walls` は診断が止まった所の並びであり、原因のタスク 1 つに 1 つ置く —— `row` は種類（`DW-1` 値が矛盾するタスク、`DW-2` 親を導けないタスク、`DW-3` 依存線の無いマイルストーン）、`causeUid` は原因のタスク、`stoppedUids` は診断しなかったタスク（原因が先頭）である。",
-      "同じ種類の壁は `causeUid` で見分ける —— 依存線が循環したタスクのように、`stoppedUids` が同じ並びになることがある。",
-      "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても壁にしない（表 T-316 の `DW-3`、CR-817）。",
-      "`lateDays` は基準日に対して遅れた `Task` を 1 つに 1 つ並べる —— `uid`、`days`（遅れの稼働日）、`row`（末尾の数が場合を言う: 1 進行中のまま予定の終了を過ぎた、2 未着手のまま予定の開始を過ぎた、3 中断のまま再開予定を過ぎた —— 表 T-021b の `DL-1` 〜 `DL-3`、CR-879）。",
-      "`markerStates` は `Task` ごとの診断の印であり、`row` の末尾の数が印を言う（1 信用できない・要修正、2 ボトルネック、3 ボトルネック経路、4 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`、CR-879）。",
-      "`findings` の `kind` は矛盾・疑義・記載漏れを言い、`row` は観点の行 ID である —— 人は `row` を見ないので、人に `row` を見せない（CR-879）。",
-      "`lateDays`・`markerStates`・`walls`・`givenTo`・`path` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` や `row` だけを見せない（CR-879）。",
+      "量はすべて稼働の分である —— `dependencyDelayMinutes` は先行タスクに押された開始の遅れ、`internalDelayMinutes` は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、`delayContributionMinutes` はそのタスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く `reachedEndTaskCount` 個の末端について足したもの（表 T-314 の `DQ-2` 〜 `DQ-4`）。",
+      "`endTaskDelays` は末端のタスクごとに、`endTaskDelayMinutes`（見込みの終了が予定の終了より遅れる分）と `delayContributions`（その遅れを生んだタスクと分）を持つ。",
+      "日に直すには文書の `Project.minutesPerDay`（空なら既定の値 —— 文書のスキーマの説明が持つ）で割る —— 画面は遅延寄与を切り上げた日で出す。",
+      "`diagnosisBlockers` は診断が止まった所の並びであり、原因のタスク 1 つに 1 つ置く —— `causeType` は止まった訳（`contradiction` 値が矛盾するタスク、`derivedParentUndetermined` 親を導けないタスク、`milestoneWithoutPredecessor` 依存線の無いマイルストーン —— 表 T-316 の `DW-1`〜`DW-3`）、`causeTaskUid` は原因のタスク、`stoppedTaskUids` は診断しなかったタスク（原因が先頭）である。",
+      "同じ `causeType` の診断阻害は `causeTaskUid` で見分ける —— 依存線が循環したタスクのように、`stoppedTaskUids` が同じ並びになることがある。",
+      "タスクグループの先頭のマイルストーン（そのタスクグループに、それより前の日に始まるタスクが無いもの）は日程の起点であり、先行が無くても診断阻害にしない（表 T-316 の `DW-3`、CR-817）。",
+      "`delays` は基準日に対して遅れた `Task` を 1 つに 1 つ並べる —— `taskUid`、`delayWorkingDays`（遅れの稼働日）、`progressStatus`（`inProgress` 進行中のまま予定の終了を過ぎた、`notStarted` 未着手のまま予定の開始を過ぎた、`suspendedWithResumeDate` 中断のまま再開予定を過ぎた —— 表 T-021b の `DL-1` 〜 `DL-3`）。",
+      "`diagnosisMarks` は `Task` ごとの診断の印であり、`taskUid` と `diagnosisMark`（`unreliable` 信用できない・要修正、`bottleneck` ボトルネック、`bottleneckPath` ボトルネック経路、`delay` 遅れ —— 表 T-315 の `DG-1` 〜 `DG-4`）を持つ。",
+      "`findings` の `findingType` は矛盾・疑義・記載漏れを言い、`findingReason` は観点の名である（JDG-3285 —— 値に行 ID を出さない）。",
+      "`delays`・`diagnosisMarks`・`diagnosisBlockers`・`delayContributions`・`bottleneckAncestorTaskUids` は `Task` を `uid` だけで指す —— 人に `Task` を見せるときは、`readTableRows`（`AM-28`）で遅延診断レポートの表を読む（行がタスクの名・ステータス・理由を人が見る語で持つ —— 遅れた `Task` を全部並べるときは、人が掛けた列のフィルターが行を隠すので `followsScreenFiltersAndSort` を偽にする）か、`readDocument`（`AM-3`）の `taskUids` で名を読み、`uid` だけを見せない（CR-879）。",
       "長い並びの一部だけを人に見せるときは、並びの全部の件数を言う（CR-879）"
      ],
      "en": [
       "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected).",
       "Changes neither the screen nor the document.",
       "readDelayDiagnosis is the only exact delay analysis.",
-      "All amounts are working minutes. inheritedDelayMinutes is how far predecessors push the task's start; selfDelayMinutes is how far the task's projected finish runs past the task's start plus the task's planned length (0 for a parent task); pushOutMinutes is the part of the delay of end tasks (milestones and tasks with no successor) the task causes, summed over the terminalsReached end tasks the task reaches.",
-      "terminalPushOuts holds, for each end task, terminalDelayMinutes (the end task's projected finish past the end task's planned finish) and givenTo (the tasks that caused the delay, with the minutes of each task).",
-      "To turn minutes into days, divide by the document's project.minutesPerDay (when project.minutesPerDay is null, the value the description of project.minutesPerDay in the document schema gives); the screen shows a push-out rounded up to whole days.",
-      "walls lists where the diagnosis stopped, one wall per cause task: row is the kind of the wall, told by the number row ends in (1 a task whose own values contradict each other, 2 a task whose parent cannot be inferred, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first.",
-      "A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no wall.",
-      "Two walls of the same kind differ by causeUid; the stoppedUids of the two walls can be the same list, as for tasks whose dependencies form a loop.",
-      "lateDays lists every task that is Delayed against the status date, one entry per task: uid, days (the working days of the delay) and row; the number at the end of row tells the case (1 In progress past the planned finish, 2 Not started past the planned start, 3 suspended past the planned resume date).",
-      "markerStates gives the diagnosis mark of each task; the number at the end of row tells the mark (1 Unreliable, fix needed; 2 Bottleneck; 3 Bottleneck path; 4 Delayed).",
-      "In findings, kind says contradiction, suspicion or omission, and row names the viewpoint; the person never sees row, so do not show row to the person.",
-      "lateDays, markerStates, walls, givenTo and path name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid or a row alone.",
+      "All amounts are working minutes. dependencyDelayMinutes is how far predecessors push the task's start; internalDelayMinutes is how far the task's projected finish runs past the task's start plus the task's planned length (0 for a parent task); delayContributionMinutes is the part of the delay of end tasks (milestones and tasks with no successor) the task causes, summed over the reachedEndTaskCount end tasks the task reaches.",
+      "endTaskDelays holds, for each end task, endTaskDelayMinutes (the end task's projected finish past the end task's planned finish) and delayContributions (the tasks that caused the delay, with the minutes of each task).",
+      "To turn minutes into days, divide by the document's project.minutesPerDay (when project.minutesPerDay is null, the value the description of project.minutesPerDay in the document schema gives); the screen shows a delay contribution rounded up to whole days.",
+      "diagnosisBlockers lists where the diagnosis stopped, one entry per cause task: causeType tells why (contradiction: a task whose own values contradict each other; derivedParentUndetermined: a task whose parent cannot be inferred; milestoneWithoutPredecessor: a milestone with no predecessor); causeTaskUid is the cause task; stoppedTaskUids are the tasks left undiagnosed, the cause first.",
+      "A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no diagnosis blocker.",
+      "Two diagnosis blockers of the same causeType differ by causeTaskUid; the stoppedTaskUids of the two diagnosis blockers can be the same list, as for tasks whose dependencies form a loop.",
+      "delays lists every task that is Delayed against the status date, one entry per task: taskUid, delayWorkingDays (the working days of the delay) and progressStatus (inProgress: In progress past the planned finish; notStarted: Not started past the planned start; suspendedWithResumeDate: suspended past the planned resume date).",
+      "diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed).",
+      "In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint.",
+      "delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone.",
       "When you show only part of a long list, say how many entries the whole list holds."
      ]
     },
@@ -761,7 +745,7 @@
       "type": "ImportSource",
       "meaning": {
        "ja": "インポートする文書",
-       "en": "The document to import: the document object, { document }, or { text } holding GRS JSON"
+       "en": "The document to import: the document object, { document }, or { grsJsonText } holding GRS JSON"
       }
      }
     ],
@@ -878,12 +862,14 @@
       "履歴を 1 段戻す（`05-07-design.md` の 表 T-230 の `RD-1`）。",
       "`expectedStamp` が今の刻印と違えば `staleStamp` で拒む（`AG-2`）。",
       "⭐ 戻す段を書いたのが呼んだ書き手（表 T-229 の `ED-2`）でなければ `notOwnEdit` で拒む —— AI が人の編集を黙って戻さない。",
-      "`focusTask`（`AM-16`）がタスクグループを展開したときは、それが呼んだ書き手の 1 段になる —— タスクを作ってから `focusTask` を呼んだ後は、1 回目の `undoEdit` が展開を戻し、2 回目が作成を戻す。"
+      "`focusTask`（`AM-16`）がタスクグループを展開したときは、それが呼んだ書き手の 1 段になる —— タスクを作ってから `focusTask` を呼んだ後は、1 回目の `undoEdit` が展開を戻し、2 回目が作成を戻す。",
+      "縦のズーム（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo`）は履歴の段にならない —— ただし、ズームインで `hiddenUntilZoomIn` のタスクグループが出たときは、そのタスクグループの書き込みを 1 段にする（表 T-262 の `ZE-12`、JDG-3676）。"
      ],
      "en": [
       "Undoes the newest step of the edit history, but only a step you wrote yourself; a step the person wrote is refused with notOwnEdit.",
       "Hand over the stamp you last read as expectedStamp; a different stamp is refused with staleStamp.",
-      "A focusTask that expanded a task group wrote a separate step: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation."
+      "A focusTask that expanded a task group wrote a separate step: after creating a task and then calling focusTask, the first undoEdit undoes the expansion and the second the creation.",
+      "Zooms are not steps of the edit history, except that a zoom in that makes hiddenUntilZoomIn task groups appear writes one step for those task groups."
      ]
     },
     "source": {
@@ -1020,7 +1006,7 @@
     "returns": "ExportOutcome<string>",
     "carries": {
      "ja": [
-      "エクスポートする絵（`FR-080`、文書が全体表示時の期間を固定しているときは 表 T-241 の `IX-12`）を値で返す",
+      "エクスポートする絵（`FR-080`、文書が全体表示期間を固定しているときは 表 T-241 の `IX-12`）を値で返す",
       "⭐ MCP だけの鍵 `fileName`（拡張子 `.svg`）を渡すと、取次が値を保存先のフォルダへ書く（表 T-035 の `AG-12` の ⑨）。"
      ],
      "en": [
@@ -1263,13 +1249,13 @@
     "returns": "WriteOutcome",
     "carries": {
      "ja": [
-      "画面で遅延診断を実行する —— 人が炎（`IC-107`）を押したのと同じく、診断し、遅延診断レポートの窓を開き、進捗マークに診断の印を出す（`FR-130`）。",
+      "画面で遅延診断を実行する —— 人が炎（`IC-107`）を押したのと同じく、診断し、遅延診断レポートの窓を開き、進捗ステータスマークに診断の印を出す（`FR-130`）。",
       "窓が開いていれば【再診断】（`IC-168`）と同じく作り直す。",
       "文書は変えない（`FR-130` の MUST NOT）ので刻印は変わらず、「元に戻す」の段も積まない。",
       "診断の値を読むのは `readDelayDiagnosis`（`AM-19`）であり、こちらは画面に出すだけである（CR-803）"
      ],
      "en": [
-      "Runs the Delay Diagnosis on the screen, as the person's flame button does: runDelayDiagnosis diagnoses, opens the Delay Diagnosis Report window and shows the diagnosis marks on the progress markers.",
+      "Runs the Delay Diagnosis on the screen, as the person's flame button does: runDelayDiagnosis diagnoses, opens the Delay Diagnosis Report window and shows the diagnosis marks on the Progress Status Marks.",
       "When the window is already open, runDelayDiagnosis runs the diagnosis again, as the Re-diagnose button of the window does.",
       "runDelayDiagnosis changes no document, so the stamp stays and no undo step is added.",
       "readDelayDiagnosis reads the values; runDelayDiagnosis only shows the values on the screen."
@@ -1294,28 +1280,19 @@
       "meaning": {
        "ja": "閉じる窓 —— 遅延診断レポートのウィンドウ（`delayDiagnosisReportWindow`）",
        "en": "The window to close: the Delay Diagnosis Report window (delayDiagnosisReportWindow)"
-      },
-      "xProvisional": [
-       {
-        "provisionalRow": "PN-12",
-        "basis": "JDG-4476",
-        "alphaName": "part",
-        "provisionalName": "tableWindow",
-        "note": "final, not applied yet; list name window; type TableWindowName; propertiesPanel moves to the new member closePropertiesPanel"
-       }
-      ]
+      }
      }
     ],
     "returns": "WriteOutcome",
     "carries": {
      "ja": [
       "遅延診断レポートのウィンドウを閉じる —— 人がその閉じる入口（`IC-52`）を押したのと同じである（CR-803）。",
-      "窓だけを閉じ、進捗マークの診断の印は残す（`RW-1`）。",
+      "窓だけを閉じ、進捗ステータスマークの診断の印は残す（`RW-1`）。",
       "閉じていれば何もしない —— 文書は変えない"
      ],
      "en": [
       "Closes the Delay Diagnosis Report window, as the close button of the window does.",
-      "The window closes alone and the diagnosis marks stay on the progress markers.",
+      "The window closes alone and the diagnosis marks stay on the Progress Status Marks.",
       "When the Delay Diagnosis Report window is already closed, nothing happens. closeWindow changes no document."
      ]
     },
@@ -1606,26 +1583,10 @@
       "optional": true
      },
      {
-      "name": "saveFolder",
+      "name": "saveFolderPath",
       "type": "string",
       "meaning": {
-       "ja": "保存先のフォルダ（`saveFolderUnavailable` のとき）"
-      },
-      "optional": true
-     },
-     {
-      "name": "sentName",
-      "type": "string",
-      "meaning": {
-       "ja": "送られた退いた名（`retiredName` のとき）"
-      },
-      "optional": true
-     },
-     {
-      "name": "replacementName",
-      "type": "string",
-      "meaning": {
-       "ja": "代わりの名 —— 代わりが無ければ持たない（`retiredName` のとき）"
+       "ja": "保存先のフォルダの所（`saveFolderUnavailable` のとき）"
       },
       "optional": true
      },
@@ -1833,12 +1794,6 @@
       }
      },
      {
-      "type": "'retiredName'",
-      "meaning": {
-       "ja": "退いた名（メンバ・引数・命令の名）が送られた"
-      }
-     },
-     {
       "type": "'pageNotConnected'",
       "meaning": {
        "ja": "取次に GRS のページが繋がっていない（取次だけ）"
@@ -1967,7 +1922,7 @@
      {
       "type": "'calendarWithoutWorkingDay'",
       "meaning": {
-       "ja": "（文書の欠陥）文書の暦が稼働する曜日を持たない"
+       "ja": "（文書の欠陥）プロジェクトカレンダーが稼働する曜日を持たない"
       }
      },
      {
@@ -2122,10 +2077,10 @@
         }
        },
        {
-        "name": "value",
+        "name": "exportedContent",
         "type": "TValue",
         "meaning": {
-         "ja": "エクスポートした値"
+         "ja": "エクスポートした中身"
         }
        }
       ]
@@ -2256,7 +2211,7 @@
       },
       "fields": [
        {
-        "name": "text",
+        "name": "grsJsonText",
         "type": "string",
         "meaning": {
          "ja": "`GRS JSON` の文字列"
@@ -2298,16 +2253,92 @@
     "id": "AV-9",
     "name": "DelayDiagnosisReport",
     "shape": "interface",
-    "extends": "DelayDiagnosticsReport",
     "lead": {
-     "ja": "遅延診断のレポート `DelayDiagnosticsReport` の欄のすべてに、次の 2 つを足す"
+     "ja": "遅延診断のレポート（`FR-134` の 表 T-317）を、AI に返す名で持つ —— 値に行 ID を出さない（JDG-3285）"
     },
     "fields": [
+     {
+      "name": "isDiagnosed",
+      "type": "boolean",
+      "meaning": {
+       "ja": "診断したか —— 基準日が無いなど、診断できなかったときは偽（JDG-4396）"
+      }
+     },
+     {
+      "name": "statusDate",
+      "type": "string | null",
+      "meaning": {
+       "ja": "診断に使った基準日 —— 無ければ `null`"
+      }
+     },
+     {
+      "name": "findings",
+      "type": "readonly DelayFinding[]",
+      "meaning": {
+       "ja": "指摘の並び（`AV-25`）"
+      }
+     },
+     {
+      "name": "bottlenecks",
+      "type": "readonly Bottleneck[]",
+      "meaning": {
+       "ja": "ボトルネックの並び（`AV-27`）"
+      }
+     },
+     {
+      "name": "endTaskDelays",
+      "type": "readonly EndTaskDelay[]",
+      "meaning": {
+       "ja": "末端タスクごとの遅れ（`AV-28`、JDG-3473）"
+      }
+     },
+     {
+      "name": "diagnosisBlockers",
+      "type": "readonly DiagnosisBlocker[]",
+      "meaning": {
+       "ja": "診断が止まった所の並び —— 原因のタスク 1 つに 1 つ（`AV-30`、JDG-3473）"
+      }
+     },
+     {
+      "name": "unreliableCount",
+      "type": "number",
+      "meaning": {
+       "ja": "信用できない値を持つタスクの数"
+      }
+     },
+     {
+      "name": "diagnosisMarks",
+      "type": "readonly TaskDiagnosisMark[]",
+      "meaning": {
+       "ja": "タスクごとの診断の印（`AV-31`、JDG-4398）"
+      }
+     },
+     {
+      "name": "finishedDelayContributions",
+      "type": "readonly DelayQuantities[]",
+      "meaning": {
+       "ja": "完了済みのタスクの遅延寄与（`AV-26`、JDG-3473）"
+      }
+     },
+     {
+      "name": "derivedParentTasks",
+      "type": "readonly DerivedParentTask[]",
+      "meaning": {
+       "ja": "親を導いたタスク（`AV-32`）"
+      }
+     },
+     {
+      "name": "delays",
+      "type": "readonly TaskDelay[]",
+      "meaning": {
+       "ja": "基準日に対して遅れたタスク（`AV-33`、表 T-021b）"
+      }
+     },
      {
       "name": "fixProposals",
       "type": "readonly FixProposalRow[]",
       "meaning": {
-       "ja": "修正案の行（`DX-11`）"
+       "ja": "修正案の行（`DX-11`、`AV-34`）"
       }
      },
      {
@@ -2320,30 +2351,7 @@
     ],
     "source": {
      "ja": "`AM-19` ／ `FR-134` の 表 T-317"
-    },
-    "xProvisional": [
-     {
-      "provisionalRow": "PN-8",
-      "basis": "JDG-4396",
-      "alphaName": "outcome",
-      "provisionalName": "isDiagnosed",
-      "note": "final, not applied yet; a field of the type it extends (declared in src); becomes a boolean"
-     },
-     {
-      "provisionalRow": "PN-9",
-      "basis": "JDG-4397",
-      "alphaName": "terminalsReached",
-      "provisionalName": "reachedEndTaskCount",
-      "note": "final, not applied yet; a field of the bottleneck rows of the type it extends (declared in src)"
-     },
-     {
-      "provisionalRow": "PN-10",
-      "basis": "JDG-4398",
-      "alphaName": "markerStates",
-      "provisionalName": "diagnosisMarks",
-      "note": "final, not applied yet; a field of the type it extends (declared in src); inside, row becomes taskUid and diagnosisMark"
-     }
-    ]
+    }
    },
    {
     "id": "AV-10",
@@ -2562,10 +2570,10 @@
     "shape": "interface",
     "fields": [
      {
-      "name": "key",
+      "name": "columnKey",
       "type": "string",
       "meaning": {
-       "ja": "列の行 ID（表 T-331 の `SQ-1` など）"
+       "ja": "列の鍵 —— GRS JSON がその列を保存する名（列のフィルターの `column` と同じ値、表 T-331 の `SQ-1` なら `taskName`）、行のチェックの列は `isChecked`（JDG-3285）"
       }
      },
      {
@@ -2687,7 +2695,7 @@
     "shape": "interface",
     "fields": [
      {
-      "name": "key",
+      "name": "rowKey",
       "type": "number | string",
       "meaning": {
        "ja": "行の対象 —— 遅延診断レポートはタスクの `uid`、担当リストは担当の `uid`（担当の無い行は `'unassigned'`）"
@@ -2711,10 +2719,10 @@
     "shape": "interface",
     "fields": [
      {
-      "name": "column",
+      "name": "columnKey",
       "type": "string",
       "meaning": {
-       "ja": "列の行 ID（表 T-347 の `DT-1` など、表 T-371 の `RQ-1` など）"
+       "ja": "セルが入る列の鍵 —— 列の一覧（`AV-17`）の `columnKey` と同じ値（表 T-347 の `DT-4` なら `taskName`、表 T-371 の `RQ-2` なら `resourceName`、修正案と修正の記録の表は `AV-34`・`AV-35` の欄の名、行のチェックの列は `isChecked`）"
       }
      },
      {
@@ -2749,10 +2757,10 @@
       }
      },
      {
-      "name": "bytes",
+      "name": "savedFileBytes",
       "type": "number",
       "meaning": {
-       "ja": "書いたバイト数"
+       "ja": "書いたファイルのバイト数"
       }
      },
      {
@@ -2808,22 +2816,6 @@
       "meaning": {
        "ja": "人が読む英語の説明 —— 仕様の行 ID を含めない"
       }
-     },
-     {
-      "name": "sentName",
-      "type": "string",
-      "meaning": {
-       "ja": "送られた退いた名（`retiredName` のとき）"
-      },
-      "optional": true
-     },
-     {
-      "name": "replacementName",
-      "type": "string",
-      "meaning": {
-       "ja": "代わりの名 —— 代わりが無ければ持たない（`retiredName` のとき）"
-      },
-      "optional": true
      },
      {
       "name": "min",
@@ -2971,6 +2963,1107 @@
     ],
     "source": {
      "ja": "⚠️ 取次だけが返す ／ `AM-37` ／ 表 T-035 の `AG-12` の ④ ／ `_assets/design-mcp-relay.md` の 3.1・5"
+    }
+   },
+   {
+    "id": "AV-25",
+    "name": "DelayFinding",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "findingReason",
+      "type": "string",
+      "meaning": {
+       "ja": "指摘の観点の名 —— `dependencyCycle`・`selfDependency`・`duplicateDependency`・`milestoneStartDiffersFromFinish`・`percentCompleteWithoutActualStart`・`actualFinishWithoutActualStart`・`stopOrResumeWithoutActualStart`・`parentFinishedChildUnfinished`・`childrenFinishedParentUnfinished`・`parentPlanDatesDifferFromChildren`・`parentActualDatesDifferFromChildren`・`successorFinishedPredecessorUnfinished`・`successorFinishedPredecessorNotStarted`・`milestoneFinishedPredecessorUnfinished`・`planDatesViolateDependency`（表 T-310 の `VC-1`〜`VC-15`、`VC-8` は欠番 —— JDG-4786）、`dependencyBetweenParentAndChild`・`milestoneHasChildren`・`successorStartedPredecessorNotStarted`・`actualDatesViolateDependency`・`actualDateAfterStatusDate`・`parentProgressPointOutsideLeafDescendants`（表 T-311 の `VS-1`〜`VS-6`）、`actualStartMissing`・`finishPassedWithoutActualFinishOrStop`・`successorStartedPredecessorUnfinished`・`derivedParentUndetermined`・`milestoneAchievedWithoutActualFinish`（表 T-312 の `VO-1`〜`VO-5`）（JDG-4475）"
+      }
+     },
+     {
+      "name": "findingType",
+      "type": "'contradiction' | 'suspicion' | 'omission'",
+      "meaning": {
+       "ja": "矛盾・疑義・記載漏れ（JDG-3564）"
+      }
+     },
+     {
+      "name": "fixStageIndex",
+      "type": "number | null",
+      "meaning": {
+       "ja": "直す段階 —— 0 が先、0〜5（BGQA91 の問 1、JDG-3776）"
+      }
+     },
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "指摘したタスクの `uid`"
+      }
+     },
+     {
+      "name": "taskName",
+      "type": "string | null",
+      "meaning": {
+       "ja": "タスクの名"
+      }
+     },
+     {
+      "name": "values",
+      "type": "FindingValues",
+      "meaning": {
+       "ja": "指摘の根拠の値 —— 鍵は `childTaskUids`・`candidateParentTaskUids`・`leftmostTaskUid`・`rightmostTaskUid`・`linkLag`・`parentPointDay`・`leftmostPointDay`・`rightmostPointDay`・`parentTaskProgressToleranceWorkingDays` ほか（JDG-3738）"
+      }
+     },
+     {
+      "name": "suggestedActualFinish",
+      "type": "string | null",
+      "meaning": {
+       "ja": "勧める実績の終了の日時 —— 無ければ `null`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ `FR-133` の 表 T-310〜T-312"
+    }
+   },
+   {
+    "id": "AV-26",
+    "name": "DelayQuantities",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "タスクの `uid`"
+      }
+     },
+     {
+      "name": "taskName",
+      "type": "string | null",
+      "meaning": {
+       "ja": "タスクの名"
+      }
+     },
+     {
+      "name": "dependencyDelayMinutes",
+      "type": "number",
+      "meaning": {
+       "ja": "先行タスクに押された開始の遅れ（稼働の分、表 T-314 の `DQ-2`、JDG-3476）"
+      }
+     },
+     {
+      "name": "internalDelayMinutes",
+      "type": "number",
+      "meaning": {
+       "ja": "開始に予定の長さを足した時より見込みの終了が遅れる分（稼働の分、親タスクは 0、`DQ-3`、JDG-3476）"
+      }
+     },
+     {
+      "name": "delayContributionMinutes",
+      "type": "number",
+      "meaning": {
+       "ja": "そのタスクが末端のタスクの遅れに占める分を、届く末端について足したもの（稼働の分、`DQ-4`、JDG-3473）"
+      }
+     },
+     {
+      "name": "reachedEndTaskCount",
+      "type": "number",
+      "meaning": {
+       "ja": "届く末端のタスクの数（JDG-4397）"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ 表 T-314"
+    }
+   },
+   {
+    "id": "AV-27",
+    "name": "Bottleneck",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "タスクの `uid`"
+      }
+     },
+     {
+      "name": "taskName",
+      "type": "string | null",
+      "meaning": {
+       "ja": "タスクの名"
+      }
+     },
+     {
+      "name": "dependencyDelayMinutes",
+      "type": "number",
+      "meaning": {
+       "ja": "先行タスクに押された開始の遅れ（稼働の分、表 T-314 の `DQ-2`、JDG-3476）"
+      }
+     },
+     {
+      "name": "internalDelayMinutes",
+      "type": "number",
+      "meaning": {
+       "ja": "開始に予定の長さを足した時より見込みの終了が遅れる分（稼働の分、親タスクは 0、`DQ-3`、JDG-3476）"
+      }
+     },
+     {
+      "name": "delayContributionMinutes",
+      "type": "number",
+      "meaning": {
+       "ja": "そのタスクが末端のタスクの遅れに占める分を、届く末端について足したもの（稼働の分、`DQ-4`、JDG-3473）"
+      }
+     },
+     {
+      "name": "reachedEndTaskCount",
+      "type": "number",
+      "meaning": {
+       "ja": "届く末端のタスクの数（JDG-4397）"
+      }
+     },
+     {
+      "name": "bottleneckAncestorTaskUids",
+      "type": "readonly number[]",
+      "meaning": {
+       "ja": "ボトルネックの親から根までのタスクの `uid` —— 画面のボトルネック経路の印（表 T-315 の `DG-3`）とは別（BGQA88 の問 6）"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ 表 T-314・T-315"
+    }
+   },
+   {
+    "id": "AV-28",
+    "name": "EndTaskDelay",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "末端のタスクの `uid`"
+      }
+     },
+     {
+      "name": "taskName",
+      "type": "string | null",
+      "meaning": {
+       "ja": "タスクの名"
+      }
+     },
+     {
+      "name": "endTaskDelayMinutes",
+      "type": "number",
+      "meaning": {
+       "ja": "見込みの終了が予定の終了より遅れる分（稼働の分、JDG-3473）"
+      }
+     },
+     {
+      "name": "delayContributions",
+      "type": "readonly DelayContribution[]",
+      "meaning": {
+       "ja": "その遅れを生んだタスクと分（`AV-29`）"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ 表 T-314"
+    }
+   },
+   {
+    "id": "AV-29",
+    "name": "DelayContribution",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "遅れを生んだタスクの `uid`"
+      }
+     },
+     {
+      "name": "delayContributionMinutes",
+      "type": "number",
+      "meaning": {
+       "ja": "そのタスクが生んだ分（稼働の分）"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-28`"
+    }
+   },
+   {
+    "id": "AV-30",
+    "name": "DiagnosisBlocker",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "causeType",
+      "type": "'contradiction' | 'derivedParentUndetermined' | 'milestoneWithoutPredecessor'",
+      "meaning": {
+       "ja": "止まった訳 —— 値が矛盾するタスク・親を導けないタスク・依存線の無いマイルストーン（表 T-316 の `DW-1`〜`DW-3`、JDG-4475）"
+      }
+     },
+     {
+      "name": "causeTaskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "原因のタスクの `uid`"
+      }
+     },
+     {
+      "name": "stoppedTaskCount",
+      "type": "number",
+      "meaning": {
+       "ja": "診断しなかったタスクの数"
+      }
+     },
+     {
+      "name": "stoppedTaskUids",
+      "type": "readonly number[]",
+      "meaning": {
+       "ja": "診断しなかったタスクの `uid`（原因が先頭）"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ 表 T-316"
+    }
+   },
+   {
+    "id": "AV-31",
+    "name": "TaskDiagnosisMark",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "タスクの `uid`"
+      }
+     },
+     {
+      "name": "diagnosisMark",
+      "type": "'unreliable' | 'bottleneck' | 'bottleneckPath' | 'delay'",
+      "meaning": {
+       "ja": "信用できない・要修正、ボトルネック、ボトルネック経路、遅れ（表 T-315 の `DG-1`〜`DG-4`、JDG-4398）"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ 表 T-315"
+    }
+   },
+   {
+    "id": "AV-32",
+    "name": "DerivedParentTask",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "タスクの `uid`"
+      }
+     },
+     {
+      "name": "parentTaskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "導いた親タスクの `uid`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9`"
+    }
+   },
+   {
+    "id": "AV-33",
+    "name": "TaskDelay",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "遅れたタスクの `uid`"
+      }
+     },
+     {
+      "name": "progressStatus",
+      "type": "'inProgress' | 'notStarted' | 'suspendedWithResumeDate'",
+      "meaning": {
+       "ja": "遅れの場合 —— 進行中のまま予定の終了を過ぎた・未着手のまま予定の開始を過ぎた・中断のまま再開予定を過ぎた（表 T-021b の `DL-1`〜`DL-3`）"
+      }
+     },
+     {
+      "name": "delayWorkingDays",
+      "type": "number",
+      "meaning": {
+       "ja": "遅れの稼働日"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ 表 T-021b"
+    }
+   },
+   {
+    "id": "AV-34",
+    "name": "FixProposalRow",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "key",
+      "type": "string",
+      "meaning": {
+       "ja": "修正案の鍵 —— `<findingReason>:<taskUid>:<propertyField>:<択の語>` の形（例 `dependencyCycle:12:actualStartField:-`、BGQA88 の問 9）"
+      }
+     },
+     {
+      "name": "findingReason",
+      "type": "string",
+      "meaning": {
+       "ja": "もとの指摘の観点の名（`AV-25`）"
+      }
+     },
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "直すタスクの `uid`"
+      }
+     },
+     {
+      "name": "taskName",
+      "type": "string | null",
+      "meaning": {
+       "ja": "タスクの名"
+      }
+     },
+     {
+      "name": "propertyField",
+      "type": "string | null",
+      "meaning": {
+       "ja": "直すプロパティ —— `plannedStartField`・`plannedFinishField`・`plannedDateField`・`actualStartField`・`actualFinishField`・`actualDateField`・`resumeDateConfirmedField`・`parentTaskField`（表 T-016 の `PR-3`・`PR-47`・`PR-35`・`PR-4`・`PR-6`・`PR-36`・`PR-8`・`PR-15`）"
+      }
+     },
+     {
+      "name": "before",
+      "type": "DelayFixValue",
+      "meaning": {
+       "ja": "修正前の値（判別子 `type`: `empty` ／ `dateTime`（`dateTime`）／ `dateTimes`（`dateTimes`）／ `flag`（`isResumeDateConfirmed`）／ `links`（`links`、`AV-38`）、BGQA88 の問 8、BGQA91 の問 2）"
+      }
+     },
+     {
+      "name": "after",
+      "type": "DelayFixValue | null",
+      "meaning": {
+       "ja": "修正後の値 —— 択が決まっていなければ `null`"
+      }
+     },
+     {
+      "name": "fixType",
+      "type": "string",
+      "meaning": {
+       "ja": "直し方の別"
+      }
+     },
+     {
+      "name": "choices",
+      "type": "readonly DelayFixChoice[]",
+      "meaning": {
+       "ja": "択（`AV-37`）"
+      }
+     },
+     {
+      "name": "chosenChoiceKey",
+      "type": "string | null",
+      "meaning": {
+       "ja": "選んだ択の `key`"
+      }
+     },
+     {
+      "name": "suggestedDay",
+      "type": "string | null",
+      "meaning": {
+       "ja": "勧める日"
+      }
+     },
+     {
+      "name": "isChecked",
+      "type": "boolean",
+      "meaning": {
+       "ja": "当てる行に選んだか"
+      }
+     },
+     {
+      "name": "isCheckable",
+      "type": "boolean",
+      "meaning": {
+       "ja": "選べるか"
+      }
+     },
+     {
+      "name": "causedBy",
+      "type": "string | null",
+      "meaning": {
+       "ja": "この行を生んだ別の修正案の `key`"
+      }
+     },
+     {
+      "name": "refusalReason",
+      "type": "string | null",
+      "meaning": {
+       "ja": "当てられない訳"
+      }
+     },
+     {
+      "name": "manualEditTarget",
+      "type": "ManualEditTarget | null",
+      "meaning": {
+       "ja": "人が手で直す所（`AV-36`）"
+      }
+     },
+     {
+      "name": "relatedTaskUids",
+      "type": "readonly number[]",
+      "meaning": {
+       "ja": "関わるタスクの `uid`"
+      }
+     },
+     {
+      "name": "fixStageIndex",
+      "type": "number | null",
+      "meaning": {
+       "ja": "直す段階（`AV-25`）"
+      }
+     },
+     {
+      "name": "parentTaskDepth",
+      "type": "number",
+      "meaning": {
+       "ja": "親タスクの深さ"
+      }
+     },
+     {
+      "name": "applyIndex",
+      "type": "number",
+      "meaning": {
+       "ja": "当てる順（0 から、JDG-3776）"
+      }
+     },
+     {
+      "name": "commands",
+      "type": "readonly DocumentCommand[]",
+      "meaning": {
+       "ja": "当てるときに送る命令"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ `FR-155` の 表 T-373"
+    }
+   },
+   {
+    "id": "AV-35",
+    "name": "FixLogRow",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "findingReason",
+      "type": "string",
+      "meaning": {
+       "ja": "もとの指摘の観点の名"
+      }
+     },
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "直したタスクの `uid`"
+      }
+     },
+     {
+      "name": "taskName",
+      "type": "string | null",
+      "meaning": {
+       "ja": "タスクの名"
+      }
+     },
+     {
+      "name": "propertyField",
+      "type": "string | null",
+      "meaning": {
+       "ja": "直したプロパティ（`AV-34`）"
+      }
+     },
+     {
+      "name": "before",
+      "type": "DelayFixValue",
+      "meaning": {
+       "ja": "修正前の値"
+      }
+     },
+     {
+      "name": "after",
+      "type": "DelayFixValue",
+      "meaning": {
+       "ja": "修正後の値"
+      }
+     },
+     {
+      "name": "fixedDateTime",
+      "type": "string",
+      "meaning": {
+       "ja": "直した日時"
+      }
+     },
+     {
+      "name": "fixedBy",
+      "type": "FixLogWriter",
+      "meaning": {
+       "ja": "直した書き手 —— 人か、AI とつないだときの名"
+      }
+     },
+     {
+      "name": "applyIndex",
+      "type": "number",
+      "meaning": {
+       "ja": "当てた順（0 から）"
+      }
+     },
+     {
+      "name": "isCascade",
+      "type": "boolean",
+      "meaning": {
+       "ja": "別の修正に連れて直ったか"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-9` ／ `FR-155`"
+    }
+   },
+   {
+    "id": "AV-36",
+    "name": "ManualEditTarget",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "手で直すタスクの `uid`"
+      }
+     },
+     {
+      "name": "propertyField",
+      "type": "string",
+      "meaning": {
+       "ja": "手で直すプロパティ（`AV-34`）"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-34`"
+    }
+   },
+   {
+    "id": "AV-37",
+    "name": "DelayFixChoice",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "key",
+      "type": "string",
+      "meaning": {
+       "ja": "択の鍵"
+      }
+     },
+     {
+      "name": "word",
+      "type": "string",
+      "meaning": {
+       "ja": "択の語（`deleteDependency`・`keepDependencyDeleteDuplicates`・`finishChildrenAtParentActualFinish`・`finishPredecessorsAtMilestoneActualFinish`・`markStarted`・`markFinished`・`markStillInProgress`・`clearSuspensionValues` ほか、JDG-4475）"
+      }
+     },
+     {
+      "name": "predecessorUid",
+      "type": "number | null",
+      "meaning": {
+       "ja": "択が指す先行タスクの `uid`"
+      }
+     },
+     {
+      "name": "successorUid",
+      "type": "number | null",
+      "meaning": {
+       "ja": "択が指す後続タスクの `uid`"
+      }
+     },
+     {
+      "name": "dateTime",
+      "type": "string | null",
+      "meaning": {
+       "ja": "択が置く日時"
+      }
+     },
+     {
+      "name": "taskGroupName",
+      "type": "string | null",
+      "meaning": {
+       "ja": "択が指すタスクグループの名"
+      }
+     },
+     {
+      "name": "after",
+      "type": "DelayFixValue",
+      "meaning": {
+       "ja": "択を選んだときの修正後の値"
+      }
+     },
+     {
+      "name": "commands",
+      "type": "readonly DocumentCommand[]",
+      "meaning": {
+       "ja": "択を当てるときに送る命令"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-34`"
+    }
+   },
+   {
+    "id": "AV-38",
+    "name": "DelayFixLink",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "predecessorUid",
+      "type": "number",
+      "meaning": {
+       "ja": "先行タスクの `uid`"
+      }
+     },
+     {
+      "name": "successorUid",
+      "type": "number",
+      "meaning": {
+       "ja": "後続タスクの `uid`"
+      }
+     },
+     {
+      "name": "linkType",
+      "type": "number",
+      "meaning": {
+       "ja": "依存の種類（MSPDI の `Type`）"
+      }
+     },
+     {
+      "name": "linkLag",
+      "type": "number | null",
+      "meaning": {
+       "ja": "依存のラグ"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AV-34`"
+    }
+   },
+   {
+    "id": "AV-39",
+    "name": "Selection",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "selectedItems",
+      "type": "readonly SelectedItem[]",
+      "meaning": {
+       "ja": "選んだ物の並び —— どの物も判別子 `type`（`task` は `taskUid`、`dependency` は `successorUid` と `index`（後続の依存の並びの何番目か、0 から）、`highlightBox` は `highlightBoxId`、`commentBox` は `commentBoxId`、`statusLine` は欄なし、`parentTaskLink` は `childTaskUid`）を持つ（優先 8・優先 11・JDG-3776、BGQA97）"
+      }
+     },
+     {
+      "name": "isInSelectionOrder",
+      "type": "boolean",
+      "meaning": {
+       "ja": "並びが人の選んだ順か（表 T-023c の `SL-7b`、BGQA97 の問 1）"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-5` ／ 表 T-064 の `PI-32`"
+    }
+   },
+   {
+    "id": "AV-40",
+    "name": "TaskSearchRow",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "taskUid",
+      "type": "number",
+      "meaning": {
+       "ja": "タスクの `uid`"
+      }
+     },
+     {
+      "name": "taskName",
+      "type": "string",
+      "meaning": {
+       "ja": "タスク名（`SQ-1`）"
+      }
+     },
+     {
+      "name": "resourceNames",
+      "type": "readonly string[]",
+      "meaning": {
+       "ja": "担当の名（`SQ-2`）"
+      }
+     },
+     {
+      "name": "start",
+      "type": "string | null",
+      "meaning": {
+       "ja": "予定の開始（`SQ-3`）"
+      }
+     },
+     {
+      "name": "finish",
+      "type": "string | null",
+      "meaning": {
+       "ja": "予定の終了（`SQ-4`） —— マイルストーンは `start` と同じ"
+      }
+     },
+     {
+      "name": "percentComplete",
+      "type": "number | null",
+      "meaning": {
+       "ja": "進捗率（`SQ-11`）"
+      }
+     },
+     {
+      "name": "actualStart",
+      "type": "string | null",
+      "meaning": {
+       "ja": "実績の開始（`SQ-12`）"
+      }
+     },
+     {
+      "name": "actualFinish",
+      "type": "string | null",
+      "meaning": {
+       "ja": "実績の終了（`SQ-13`）"
+      }
+     },
+     {
+      "name": "progressStatus",
+      "type": "string",
+      "meaning": {
+       "ja": "進捗ステータス（`SQ-5`）—— `notStarted`・`inProgress`・`finished`・`suspendedWithoutResumeDate`・`suspendedWithResumeDate`（`setTaskProgressStatus` と同じ値、表 T-019a）"
+      }
+     },
+     {
+      "name": "progressStatusMark",
+      "type": "string",
+      "meaning": {
+       "ja": "進捗ステータスマーク —— `notStarted`・`inProgress`・`finished`・`suspended`・`delay`（表 T-021 の `PM-1a`・`PM-1`・`PM-2`・`PM-3`・`PM-4`、BGQA97 の問 1）、遅延診断の印を受けたときは `unreliable`・`bottleneck`・`bottleneckPath`（JDG-3742・JDG-4398）"
+      }
+     },
+     {
+      "name": "milestone",
+      "type": "boolean",
+      "meaning": {
+       "ja": "マイルストーンか（MSPDI の名、JDG-4482）"
+      }
+     },
+     {
+      "name": "taskGroupPath",
+      "type": "readonly string[]",
+      "meaning": {
+       "ja": "タスクグループの道（`SQ-6`）"
+      }
+     },
+     {
+      "name": "taskGroupId",
+      "type": "string",
+      "meaning": {
+       "ja": "タスクグループの `id`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-25` ／ `FR-151` の 表 T-331"
+    }
+   },
+   {
+    "id": "AV-41",
+    "name": "CommentBoxSearchRow",
+    "shape": "interface",
+    "declaredElsewhere": true,
+    "fields": [
+     {
+      "name": "commentBoxId",
+      "type": "string",
+      "meaning": {
+       "ja": "コメントボックスの `id`"
+      }
+     },
+     {
+      "name": "text",
+      "type": "string",
+      "meaning": {
+       "ja": "本文（`SQ-7`）"
+      }
+     },
+     {
+      "name": "taskGroupName",
+      "type": "string",
+      "meaning": {
+       "ja": "タスクグループの名（`SQ-8`）"
+      }
+     },
+     {
+      "name": "leaderTargetDay",
+      "type": "string",
+      "meaning": {
+       "ja": "線先が立つ日時（`SQ-9`）"
+      }
+     },
+     {
+      "name": "taskGroupId",
+      "type": "string",
+      "meaning": {
+       "ja": "タスクグループの `id`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-25` ／ `FR-151` の 表 T-331"
+    }
+   },
+   {
+    "id": "AV-42",
+    "name": "DocumentPartName",
+    "shape": "union",
+    "lead": {
+     "ja": "`AM-3` の `parts` が名指せる部分の名 —— 次のどれか 1 つ —— 名は `GRS JSON` のキーと同じで、いつも残す部分（`$schema`・`grsJsonVersion`・`writerBuiltAt`・`documentStamp`・`project`・`scheduleDataTimeZone`）を除く —— 生成器がスキーマのキーと照らす（CR-919）"
+    },
+    "variants": [
+     {
+      "type": "'documentSettings'",
+      "meaning": {
+       "ja": "`GRS JSON` のルートの `documentSettings`"
+      }
+     },
+     {
+      "type": "'changeLogEntries'",
+      "meaning": {
+       "ja": "`GRS JSON` のルートの `changeLogEntries`"
+      }
+     },
+     {
+      "type": "'sourceFormat'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `sourceFormat`"
+      }
+     },
+     {
+      "type": "'importedTopTaskOutlineLevel'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `importedTopTaskOutlineLevel`"
+      }
+     },
+     {
+      "type": "'mspdiImportCount'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `mspdiImportCount`"
+      }
+     },
+     {
+      "type": "'lastMspdiImport'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `lastMspdiImport`"
+      }
+     },
+     {
+      "type": "'highestIssuedUid'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `highestIssuedUid`"
+      }
+     },
+     {
+      "type": "'calendars'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `calendars`"
+      }
+     },
+     {
+      "type": "'passthroughCalendars'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `passthroughCalendars`"
+      }
+     },
+     {
+      "type": "'tasks'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `tasks`"
+      }
+     },
+     {
+      "type": "'passthroughTasks'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `passthroughTasks`"
+      }
+     },
+     {
+      "type": "'resources'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `resources`"
+      }
+     },
+     {
+      "type": "'passthroughResources'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `passthroughResources`"
+      }
+     },
+     {
+      "type": "'assignments'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `assignments`"
+      }
+     },
+     {
+      "type": "'passthroughAssignments'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `passthroughAssignments`"
+      }
+     },
+     {
+      "type": "'taskGroups'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `taskGroups`"
+      }
+     },
+     {
+      "type": "'baselineTasks'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `baselineTasks`"
+      }
+     },
+     {
+      "type": "'highlightBoxes'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `highlightBoxes`"
+      }
+     },
+     {
+      "type": "'commentBoxes'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `commentBoxes`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-3` ／ 表 T-035 の `AG-15`"
+    }
+   },
+   {
+    "id": "AV-43",
+    "name": "DelayDiagnosisPartName",
+    "shape": "union",
+    "lead": {
+     "ja": "`AM-19` の `parts` が名指せる部分の名 —— 次のどれか 1 つ —— 名は `AV-9` の欄の名と同じで、いつも残す欄（`isDiagnosed`・`statusDate`・`unreliableCount`）を除く —— 生成器が `AV-9` と照らす（CR-919）"
+    },
+    "variants": [
+     {
+      "type": "'findings'",
+      "meaning": {
+       "ja": "`AV-9` の `findings`"
+      }
+     },
+     {
+      "type": "'bottlenecks'",
+      "meaning": {
+       "ja": "`AV-9` の `bottlenecks`"
+      }
+     },
+     {
+      "type": "'endTaskDelays'",
+      "meaning": {
+       "ja": "`AV-9` の `endTaskDelays`"
+      }
+     },
+     {
+      "type": "'diagnosisBlockers'",
+      "meaning": {
+       "ja": "`AV-9` の `diagnosisBlockers`"
+      }
+     },
+     {
+      "type": "'diagnosisMarks'",
+      "meaning": {
+       "ja": "`AV-9` の `diagnosisMarks`"
+      }
+     },
+     {
+      "type": "'finishedDelayContributions'",
+      "meaning": {
+       "ja": "`AV-9` の `finishedDelayContributions`"
+      }
+     },
+     {
+      "type": "'derivedParentTasks'",
+      "meaning": {
+       "ja": "`AV-9` の `derivedParentTasks`"
+      }
+     },
+     {
+      "type": "'delays'",
+      "meaning": {
+       "ja": "`AV-9` の `delays`"
+      }
+     },
+     {
+      "type": "'fixProposals'",
+      "meaning": {
+       "ja": "`AV-9` の `fixProposals`"
+      }
+     },
+     {
+      "type": "'fixLog'",
+      "meaning": {
+       "ja": "`AV-9` の `fixLog`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-19` ／ 表 T-035 の `AG-15`"
     }
    }
   ]

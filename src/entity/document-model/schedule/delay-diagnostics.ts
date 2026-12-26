@@ -1459,7 +1459,6 @@ const FINDING_LAYERS: Readonly<Record<string, number>> = {
   'VC-5': 3,
   'VC-6': 3,
   'VC-7': 3,
-  'VC-8': 3,
   'VC-9': 4,
   'VC-10': 4,
   'VC-11': 4,

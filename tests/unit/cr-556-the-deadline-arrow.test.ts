@@ -171,7 +171,7 @@ interface Stage2 {
   readonly schedule: Schedule
   readonly settings: DocumentSettings
   readonly layout: { readonly pxPerDay: number }
-  readonly regions: { readonly taskGroupArea: { x: number; y: number; width: number; height: number } }
+  readonly regions: { readonly taskGroupLanes: { x: number; y: number; width: number; height: number } }
   readonly geometry: { readonly tasks: readonly MarkedTask[] }
   readonly whole: unknown
   readonly placed: (uid: number) => MarkedPlacement | null

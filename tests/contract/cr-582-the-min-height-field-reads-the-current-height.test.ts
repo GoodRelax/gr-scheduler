@@ -355,7 +355,7 @@ function bench(document: Document, language: DisplayLanguage = 'ja'): Bench {
     built,
     send,
     wheel: (notches) => {
-      const area = frame().regions.taskGroupArea
+      const area = frame().regions.taskGroupLanes
       const input: WheelInput = {
         kind: 'wheel',
         x: area.x + area.width / 2,

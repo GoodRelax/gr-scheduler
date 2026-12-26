@@ -179,7 +179,7 @@ describe('UF-188 openAgentApiRelayLink: when the page connects (AG-12 (2) (7))',
     expect(socket.sent[0]).toEqual({
       jsonrpc: '2.0',
       method: 'relayKeyPresented',
-      params: { key: A_KEY, pageAgentApiVersion: '9.8.7-fake', minimumRelayAgentApiVersion: '1.0.0', recommendedRelayAgentApiVersion: '1.0.0', pageBuiltAt: null },
+      params: { key: A_KEY, pageAgentApiVersion: '9.8.7-fake', minimumRelayAgentApiVersion: '2.0.0', recommendedRelayAgentApiVersion: '2.0.0', pageBuiltAt: null },
     })
     // Why: the first message carries no GRS JSON version (AG-12 (7), CR-905); this fake holds it as a callable.
     expect(typeof fake.api.newestKnownGrsJsonVersion).toBe('function')

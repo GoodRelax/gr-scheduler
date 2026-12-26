@@ -160,13 +160,13 @@ const regionsOf = (
     width: screen.width,
     height: screen.height - screen.appHeaderHeight,
   }
-  const taskGroupAreaWidth =
+  const taskGroupLanesWidth =
     canvas.width -
     SETTINGS_CONSTANTS.canvasPadding -
     panelWidthPx -
     PROPERTIES_PANEL_WIDTH -
     screen.scrollbarThickness
-  const taskGroupAreaHeight =
+  const taskGroupLanesHeight =
     canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
   return {
     appHeader: header,
@@ -180,7 +180,7 @@ const regionsOf = (
     timeRuler: {
       x: canvas.x + panelWidthPx,
       y: canvas.y,
-      width: taskGroupAreaWidth,
+      width: taskGroupLanesWidth,
       height: rulerHeightPx,
     },
     propertiesPanel: {
@@ -189,11 +189,11 @@ const regionsOf = (
       width: PROPERTIES_PANEL_WIDTH,
       height: canvas.height,
     },
-    taskGroupArea: {
+    taskGroupLanes: {
       x: canvas.x + panelWidthPx,
       y: canvas.y + rulerHeightPx,
-      width: taskGroupAreaWidth,
-      height: taskGroupAreaHeight,
+      width: taskGroupLanesWidth,
+      height: taskGroupLanesHeight,
     },
   }
 }
@@ -253,7 +253,7 @@ const dividersOf = (regions: ScreenRegions): readonly PanelDivider[] => {
 
 // Spec: EP-10, SC-4
 const scrollbarsOf = (regions: ScreenRegions): readonly Scrollbar[] => {
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   const bar = SCREEN.scrollbarThickness
   return [
     {
@@ -733,7 +733,7 @@ const T_076_ROWS: readonly {
     id: 'EP-5',
     part: "Task Group Lanes's contents (U-1 .. U-46)",
     expectation: 'arrives',
-    holds: (assembledSvg) => assembledSvg.pictureCount === 1 && !hasRect(assembledSvg, assembledSvg.scene.regions.taskGroupArea),
+    holds: (assembledSvg) => assembledSvg.pictureCount === 1 && !hasRect(assembledSvg, assembledSvg.scene.regions.taskGroupLanes),
   },
   {
     id: 'EP-6',

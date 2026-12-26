@@ -39,7 +39,7 @@ const DT_7_WALL = '表 T-316 の壁の語（辞書の、行ごとに 1 つの語
 const DT_7_LATE = '`DG-4` は遅れの日数（`DX-10`）'
 const DX_6_UIDS = '止まった範囲の件数と、範囲の `Task` の `uid` の列（原因を含む）'
 const DX_10_DAYS = '表 T-021 の `PM-4` が成立する `Task` 1 件ごとに: `uid` と、表 T-021b の行と日数（稼働日）'
-const RW_4_BLANK = '疑義・記載漏れと確定は絵の幅だけ空ける'
+const RW_4_BLANK = '疑義と記載漏れと確定は絵の幅だけ空け'
 
 describe('CR-670 -- the cells these cases are driven by', () => {
   it('DT-5, DT-6, DT-7, DX-6, DX-10 and RW-4 still read this way', () => {

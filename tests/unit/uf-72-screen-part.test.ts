@@ -11,7 +11,7 @@ import type {
   CommandPalette,
   Notice,
   HelpModal,
-  TaskGroupExpander,
+  TaskGroupButtons,
   TaskGroupTitle,
   ScreenFrame,
   ScreenPart,
@@ -1360,7 +1360,7 @@ describe('IF-9 of 表 T-065 -- one member per supply the cell names', () => {
 
 describe("表 T-023a (MUST) -- the decision order is the drawing area's alone", () => {
   // Why: these parts hold no ScreenRegions rectangle, so regionAtPointer answers
-  // taskGroupArea there; a non-null answer stops PTD-5's marquee underneath.
+  // taskGroupLanes there; a non-null answer stops PTD-5's marquee underneath.
   const overTheSchedule = [
     { part: 'Command Palette', at: AT.paletteNoEntry, why: 'FR-053 floats it' },
     { part: 'Help Window', at: AT.modalOnly, why: 'S-99g opens it over the screen' },
@@ -1804,9 +1804,9 @@ describe('the entries of 表 T-109 on the `Task Group Panel`', () => {
 
 // Why: not null: HF-1 puts the controls on every task group, and one with nothing
 // to fold carries them with none armed, drawn faint (FR-029).
-const NOTHING_TO_FOLD: TaskGroupExpander = { canOpen: false, canClose: false, canCloseBelow: false }
+const NOTHING_TO_FOLD: TaskGroupButtons = { canOpen: false, canClose: false, canCloseBelow: false }
 
-const withExpander = (expander: TaskGroupExpander): ScreenView =>
+const withExpander = (expander: TaskGroupButtons): ScreenView =>
   viewWith({
     taskGroupPanel: {
       pinnedTitles: [],

@@ -28802,18 +28802,20 @@
   {
    "key": "exportOutcomeValue",
    "label": {
-    "en": "value",
-    "ja": "value"
+    "en": "exportedContent",
+    "ja": "exportedContent"
    },
    "definition": {
-    "en": "The exported value.",
-    "ja": "エクスポートした値。"
+    "en": "The exported content.",
+    "ja": "エクスポートした中身。"
    },
    "xGroup": "valueTypes",
    "xOwner": "ExportOutcome",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -28821,6 +28823,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "value",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -28921,8 +28937,8 @@
   {
    "key": "importSourceText",
    "label": {
-    "en": "text",
-    "ja": "text"
+    "en": "grsJsonText",
+    "ja": "grsJsonText"
    },
    "definition": {
     "en": "GRS JSON given as one string.",
@@ -28932,7 +28948,9 @@
    "xOwner": "ImportSource",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -28940,6 +28958,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "text",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -29613,12 +29645,12 @@
   {
    "key": "tableColumnKey",
    "label": {
-    "en": "key",
-    "ja": "key"
+    "en": "columnKey",
+    "ja": "columnKey"
    },
    "definition": {
-    "en": "The row ID of the column.",
-    "ja": "列の行 ID。"
+    "en": "The key of the column: the name GRS JSON stores the column under (for example taskName); isChecked for the check column of a row.",
+    "ja": "列の鍵。GRS JSON がその列を保存する名（例 taskName）。行のチェックの列は isChecked。"
    },
    "renames": [
     {
@@ -29631,13 +29663,29 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "key",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807",
+      "JDG-3285"
+     ]
     }
    ],
    "xGroup": "valueTypes",
    "xOwner": "TableColumn",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807",
+    "JDG-3285"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -29978,18 +30026,20 @@
   {
    "key": "key",
    "label": {
-    "en": "key",
-    "ja": "key"
+    "en": "rowKey",
+    "ja": "rowKey"
    },
    "definition": {
-    "en": "What the row is about: the uid of a task in the Delay Diagnosis Report, the uid of a resource in the Resource List (unassigned for the row with no resource).",
-    "ja": "行が何についての行か。遅延診断レポートではタスクの uid、担当リストでは担当の uid（担当の無い行は unassigned）。"
+    "en": "What the row is about: the uid of a task in the Delay Diagnosis Report table, the uid of a resource in the Resource List table (unassigned for the row with no resource).",
+    "ja": "行の対象。遅延診断レポートの表はタスクの uid、担当リストの表は担当の uid（担当の無い行は unassigned）。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3512",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -29997,6 +30047,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "key",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -30062,19 +30126,22 @@
   {
    "key": "tableCellColumn",
    "label": {
-    "en": "column",
-    "ja": "column"
+    "en": "columnKey",
+    "ja": "columnKey"
    },
    "definition": {
-    "en": "The row ID of the column of this cell.",
-    "ja": "このセルの列の行 ID。"
+    "en": "The key of the column of this cell: the same value as the columnKey of the column list.",
+    "ja": "このセルが入る列の鍵。列の一覧の columnKey と同じ値。"
    },
    "xGroup": "valueTypes",
    "xOwner": "TableCell",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3781",
-    "JDG-3782"
+    "JDG-3782",
+    "JDG-4780",
+    "JDG-4807",
+    "JDG-3285"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30082,6 +30149,21 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "column",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807",
+      "JDG-3285"
+     ]
+    }
    ]
   },
   {
@@ -30172,17 +30254,19 @@
   {
    "key": "bytes",
    "label": {
-    "en": "bytes",
-    "ja": "bytes"
+    "en": "savedFileBytes",
+    "ja": "savedFileBytes"
    },
    "definition": {
-    "en": "How many bytes were written.",
-    "ja": "書いたバイト数。"
+    "en": "How many bytes the saved file holds.",
+    "ja": "保存したファイルのバイト数。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30190,6 +30274,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "bytes",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -30261,6 +30359,9 @@
     "ja": "いま GRS のページが取次につながっているか。人が pageUrl を開く前と、ページがつなぎ直している間は偽。"
    },
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4582"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -30349,6 +30450,9 @@
     "ja": "readPageUrl への答え。開くアドレスの全部 pageUrl と、isPageConnected を持つ。"
    },
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4587"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -31222,31 +31326,6 @@
    ]
   },
   {
-   "key": "reasonRetiredName",
-   "label": {
-    "en": "retiredName",
-    "ja": "retiredName"
-   },
-   "definition": {
-    "en": "A retired name was sent (a command type, a member name, an argument name or an edit field name).",
-    "ja": "退けた名前を送った（命令の種類、メンバの名、引数の名、編集の欄の名）。"
-   },
-   "xGroup": "refusals",
-   "xParent": "agentApiReason",
-   "xOwner": "reason",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
    "key": "reasonPageNotConnected",
    "label": {
     "en": "pageNotConnected",
@@ -31309,6 +31388,9 @@
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-4608"
+   ],
    "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -32729,6 +32811,9 @@
     }
    ],
    "xGroup": "refusals",
+   "checkedBasis": [
+    "JDG-4482"
+   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "mcpText",
@@ -32775,12 +32860,12 @@
   {
    "key": "saveFolder",
    "label": {
-    "en": "saveFolder",
-    "ja": "saveFolder"
+    "en": "saveFolderPath",
+    "ja": "saveFolderPath"
    },
    "definition": {
-    "en": "The save folder that cannot be used.",
-    "ja": "使えない保存先のフォルダ。"
+    "en": "The path of the save folder that cannot be used.",
+    "ja": "使えない保存先のフォルダの所。"
    },
    "renames": [
     {
@@ -32793,12 +32878,26 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "saveFolder",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
     }
    ],
    "xGroup": "refusals",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -32970,79 +33069,6 @@
     "JDG-3427",
     "JDG-3781",
     "JDG-4573"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
-   "key": "refusalSentName",
-   "label": {
-    "en": "sentName",
-    "ja": "sentName"
-   },
-   "definition": {
-    "en": "The retired name that was sent.",
-    "ja": "送った、退けた名前。"
-   },
-   "renames": [
-    {
-     "from": "name",
-     "version": "GRS JSON beta / Agent API names",
-     "reason": {
-      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
-      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
-     },
-     "basis": [
-      "JDG-3781"
-     ]
-    }
-   ],
-   "xGroup": "refusals",
-   "xOwner": "Refusal",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
-   "key": "replacementName",
-   "label": {
-    "en": "replacementName",
-    "ja": "replacementName"
-   },
-   "definition": {
-    "en": "The name to use instead of a retired name; absent when there is none.",
-    "ja": "退けた名前の代わりに使う名前。無ければ書かない。"
-   },
-   "renames": [
-    {
-     "from": "replacement",
-     "version": "GRS JSON beta / Agent API names",
-     "reason": {
-      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
-      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
-     },
-     "basis": [
-      "JDG-3781"
-     ]
-    }
-   ],
-   "xGroup": "refusals",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -33397,6 +33423,9 @@
     "ja": "取次が配る GRS のページのアドレスと、いまページが取次につながっているかを返す。取次が自分で答え、ページがつながる前でも答える。人がアドレスを尋ねたときと、作業を始める前に呼ぶ。"
    },
    "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4581"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -33416,6 +33445,9 @@
     "ja": "人の PC の既定のブラウザーで pageUrl を開き、pageUrl と isPageConnected を返す。取次が自分で答え、ページが取次につながっている間は何も開かない。"
    },
    "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4607"
+   ],
    "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -37069,6 +37101,130 @@
     "commandSchema",
     "agentApi",
     "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomIn",
+   "label": {
+    "en": "verticalZoomIn",
+    "ja": "verticalZoomIn"
+   },
+   "definition": {
+    "en": "Zooms the vertical axis in by one press of the vertical (+) button.",
+    "ja": "縦の (+) ボタンの 1 押しと同じだけ、縦軸を拡げる。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomOut",
+   "label": {
+    "en": "verticalZoomOut",
+    "ja": "verticalZoomOut"
+   },
+   "definition": {
+    "en": "Zooms the vertical axis out by one press of the vertical (-) button.",
+    "ja": "縦の (-) ボタンの 1 押しと同じだけ、縦軸を縮める。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomTo",
+   "label": {
+    "en": "verticalZoomTo",
+    "ja": "verticalZoomTo"
+   },
+   "definition": {
+    "en": "Presses the vertical (+) or (-) button until the vertical ratio reaches targetRatio, and ends with the vertical ratio at exactly targetRatio, or at the end of the range.",
+    "ja": "縦の倍率が targetRatio に着くまで縦の (+) か (-) のボタンを押したときと同じにし、縦の倍率をちょうど targetRatio（範囲の外なら端）にする。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomToTargetRatio",
+   "label": {
+    "en": "targetRatio",
+    "ja": "targetRatio"
+   },
+   "definition": {
+    "en": "The vertical ratio after the command.",
+    "ja": "命令の後の縦の倍率。"
+   },
+   "xGroup": "settingsCommands",
+   "xParent": "verticalZoomTo",
+   "xOwner": "verticalZoomTo",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "editVerticalZoom",
+   "label": {
+    "en": "editVerticalZoom",
+    "ja": "editVerticalZoom"
+   },
+   "definition": {
+    "en": "Writes the vertical ratio and the automatically shown depth for the screen; the Agent API does not take editVerticalZoom.",
+    "ja": "画面が縦の倍率と自動で出す深さを書く内の命令。Agent API は受けない。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-3671",
+    "JDG-3691",
+    "JDG-4294"
+   ],
+   "xSince": "2026-12-26T00:00:00Z",
+   "xUses": [
     "spec",
     "src"
    ]

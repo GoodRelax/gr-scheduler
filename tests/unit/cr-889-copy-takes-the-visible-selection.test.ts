@@ -233,7 +233,7 @@ describe('CM-28 pasteTaskGroupSubtree called with its own parent (Agent API, MCP
   const LIMITS: SettingsLimits = {
     zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
     zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-    taskGroupAreaWidthWithoutTaskGroupPanel: 982,
+    taskGroupLanesWidthWithoutTaskGroupPanel: 982,
   }
 
   const pasted = (parentTaskGroupId?: string): readonly Group[] => {

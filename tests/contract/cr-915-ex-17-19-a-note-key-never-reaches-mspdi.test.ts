@@ -241,7 +241,7 @@ describe('CR-915 EX-19: the xmlns of a document saved before the # rule is read 
 })
 
 describe('CR-915 EX-17 to EX-19 through the Agent API', () => {
-  const SETTINGS_LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+  const SETTINGS_LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
   type TakeIn = AgentApiWiring['takeInDocument']
 
   const wiringOf = (start: Document, takeInDocument?: TakeIn): AgentApiWiring => {

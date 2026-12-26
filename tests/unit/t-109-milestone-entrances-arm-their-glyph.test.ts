@@ -324,7 +324,7 @@ function stage(document: Document): Stage {
     pane.drawAt(null)
     const values = loop.current()
     if (values === null) throw new Error('the loop has run no frame')
-    const area = values.regions.taskGroupArea
+    const area = values.regions.taskGroupLanes
     click(Math.round(area.x + area.width / 2), Math.round(area.y + 8))
   }
   return { loop, pane, send, take, clickOnTask, clickEmptyCanvas }

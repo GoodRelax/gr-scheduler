@@ -38,7 +38,7 @@ const TEMPLATE = TEMPLATE_READ.document
 const LIMITS: SettingsLimits = {
   zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
   zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
+  taskGroupLanesWidthWithoutTaskGroupPanel: 982,
 }
 const DEFAULT_NAME = 'fixture default task group name'
 const LAST_SAVED_AT = '2026-12-25T09:00:00'

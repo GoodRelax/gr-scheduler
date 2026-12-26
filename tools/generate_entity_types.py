@@ -1517,7 +1517,7 @@ SETTLED_WHERE_IT_STANDS = []
 # DERIVATION this unit alone can carry out. FR-016 (MUST) states the ceiling of
 # the day axis as 「`Task Group Lanes` の幅 ÷（`S-229` × 等倍のときの 1 日の幅）」, and
 # both of the other two terms are already here and nowhere else: the region is
-# `InputContext.regions.taskGroupArea` and the width of one day at 等倍 is read back
+# `InputContext.regions.taskGroupLanes` and the width of one day at 等倍 is read back
 # off the frame's own layout. ⛔ The row's own note forbids the number itself
 # reaching `src/` by hand -- 「`src/` に 10 を打ち込んではならない」 -- which is
 # exactly what a generated block is for.
@@ -2794,6 +2794,8 @@ import spec_tables  # noqa: E402  (tools/ is the script's own folder)
 REL_REQUIREMENTS = 'docs/spec/01-04-requirements.md'
 FINDING_LAYER_TABLES = ('T-310', 'T-311')
 FINDING_LAYER_COLUMN = u'層'
+# The first cell of a retired row: 「（欠番 —— ...）」 (rule 02 keeps the id; CR-919 retired VC-8).
+RETIRED_ROW_MARK = u'（欠番'
 
 
 def finding_layers_block():
@@ -2802,7 +2804,7 @@ def finding_layers_block():
     The layer column orders the fixes (1 first). delay-diagnostics.ts held a
     hand copy of it, which check 69 found once CR-670 generated the same rows
     as the delayReportAspects dictionary keys; a row added to either table now
-    reaches the finding without an edit in src/.
+    reaches the finding without an edit in src/. A retired row has no layer.
 
     @purity semi-pure-mutable
     """
@@ -2810,6 +2812,8 @@ def finding_layers_block():
     for table in FINDING_LAYER_TABLES:
         for row in spec_tables.read(REL_REQUIREMENTS, table):
             layer = row.cell(FINDING_LAYER_COLUMN).strip()
+            if layer.startswith(RETIRED_ROW_MARK):
+                continue
             if not layer.isdigit():
                 raise SystemExit('table %s row %s holds no layer number: %r'
                                  % (table, row.id, layer))

@@ -84,9 +84,9 @@ function screenExportViewOf(
 // Why: the picture is the four stacked sections only (JDG-1627): the screen's bottom padding (S-56)
 // and scrollbar strip under the Task Group Lanes are cut, as the bar's thickness differs per machine.
 /** @purity pure */
-function regionsClosedUnderTaskGroupArea(regions: ScreenRegions): ScreenRegions {
-  const taskGroupAreaBottom = regions.taskGroupArea.y + regions.taskGroupArea.height
-  const closed = (rect: ScreenRect): ScreenRect => ({ ...rect, height: taskGroupAreaBottom - rect.y })
+function regionsClosedUnderTaskGroupLanes(regions: ScreenRegions): ScreenRegions {
+  const taskGroupLanesBottom = regions.taskGroupLanes.y + regions.taskGroupLanes.height
+  const closed = (rect: ScreenRect): ScreenRect => ({ ...rect, height: taskGroupLanesBottom - rect.y })
   return {
     ...regions,
     scheduleCanvas: closed(regions.scheduleCanvas),
@@ -118,7 +118,7 @@ function spanExportViewOf(
   const top = { leftEdgeDay: dateTextOf(span.start), topEdgeTaskGroupId: firstRowIdOf(document) ?? '' }
   const settings: DocumentSettings = {
     ...stored,
-    dayWidthPx: reach.taskGroupArea.width / days / displayScaleFractionOf(stored),
+    dayWidthPx: reach.taskGroupLanes.width / days / displayScaleFractionOf(stored),
     verticalZoom: { ...stored.verticalZoom, ratio: 1 },
     scrollPosition: { type: 'fixed', ...top, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupOffsetPercent: 0 },
   }
@@ -130,9 +130,9 @@ function spanExportViewOf(
     environment.taskGroupControlsHeightPx,
     shownTaskUids,
   )
-  const lastTaskGroupBottom = layout.taskGroups.reduce((bottom, taskGroup) => Math.max(bottom, taskGroup.y + taskGroup.height), reach.taskGroupArea.y)
-  const belowTaskGroupArea = reach.scheduleCanvas.y + reach.scheduleCanvas.height - (reach.taskGroupArea.y + reach.taskGroupArea.height)
-  return { regions: regionsClosedUnderTaskGroupArea(regionsAt(lastTaskGroupBottom + belowTaskGroupArea)), settings, layout, dualCursor: null }
+  const lastTaskGroupBottom = layout.taskGroups.reduce((bottom, taskGroup) => Math.max(bottom, taskGroup.y + taskGroup.height), reach.taskGroupLanes.y)
+  const belowTaskGroupLanes = reach.scheduleCanvas.y + reach.scheduleCanvas.height - (reach.taskGroupLanes.y + reach.taskGroupLanes.height)
+  return { regions: regionsClosedUnderTaskGroupLanes(regionsAt(lastTaskGroupBottom + belowTaskGroupLanes)), settings, layout, dualCursor: null }
 }
 
 // Spec: FR-025, IX-12, IMPS-949, IMPS-950

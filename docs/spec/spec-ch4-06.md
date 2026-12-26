@@ -523,7 +523,7 @@ MSPDI も `Project/StatusDate` だけを持ち、`Project/CurrentDate` は使わ
 | VC-5 | 3 | `percentComplete` が 0 より大きいのに `actualStart` が無い。<br>⚠️ `GRS JSON` から読んだ文書では、完了率を日付から数え直すので（`FR-012`）、本行が立つのは `VC-6` も立つ期間 0 の `Task` だけである —— 主に `MSPDI` からインポートした値に当たる | その 2 列 | FR-131 |
 | VC-6 | 3 | `actualFinish` があるのに `actualStart` が無い | その 2 列 | FR-131 |
 | VC-7 | 3 | 未着手（`percentComplete` が 0 かつ `actualStart` が無い）なのに `stop` または `resume` を持つ | その 4 列 | FR-131 |
-| VC-8 | 3 | `actualFinish` があるのに `resumeValid` が真 | その 2 列 | FR-131 |
+| VC-8 | （欠番 —— CR-919 で消した —— 実績の終了を持つ `Task` の `resumeValid` は指摘しない、利用者が指摘も観点の名も要らないと定めた（JDG-4786）） | — | — | — |
 | VC-9 | 4 | 親が完了（`PS-2`）なのに、子に未完了がある。<br>⭐ 親と子は、子の `parentTaskUid` が指す親（明記の親）だけで組む —— `FR-135` で導いた親では判じない。<br>導いた親は人が結んでいない関係であり、その完了や両端が子とそろわないことは矛盾ではない（利用者が定めた） | `actualFinish` ・ `parentTaskUid` | FR-131 |
 | VC-10 | 4 | 子が全部完了なのに、明記の親（`VC-9`）が未完了 | 同上 | FR-131 |
 | VC-11 | 4 | 明記の親（`VC-9`）の予定の両端が、子の両端（最も早い `start` と最も遅い `finish`）と違う | `start` ・ `finish` ・ `parentTaskUid` | FR-131 |

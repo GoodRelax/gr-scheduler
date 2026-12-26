@@ -1,0 +1,379 @@
+# CR-919 —— Agent API 2.0.0: 決めた名を入れ、AI の縦ズームを命令にする
+
+> 状態: ⭐ **仕様（Designer の PR）を当てた。** 手で書いた src と試験は 7 節の波 A・B・C が当てる。2026-12-26、Projects の Designer のスレッド。
+> 枝: `claude/project-thread-q207zk`。PR 186（`CR-918` の段 1・段 2、頭 `cd78487c`）の上に切った。develop `4771f1b47`（2 回目の取り込み）を含む。
+> レビューの後（2026-12-26）: PR 186（`115e2bf3`）・185（`a5e18c10`）・188（`991c7c23`）・189（`8ed9fb03`）・190（`48b3ffc5`）・196（`c10fdc2d`）を合流した（合流のコミット `42ff4f20`）。波 A・B はこの枝の頭から切る（7 節）。Reviewer の指摘（High 4・Medium 6・Low 7、`/mnt/project-files/b-pr195-review/pr195-reviewer-findings.md`）の H1〜H4 と M1 を当てた。
+> 決まり: オーナーの答えは全部出た（BGQA87 の問 1、BGQA88 の 11 問、BGQA89 の問 1・6・11、BGQA91 の 5 問、BGQA92 の問 9〜11、BGQA94 の 3 問、BGQA95 の 2 問、BGQA97 の問 1）。**残る問いは 1**（用語集の 3 語 `fileName`・`pageOpeningOutcome`・`reasonUnknownCommand` と、`AV-9` の中で名を変えなかった欄の点検。BGQA100 で出す。Reviewer の M5）。
+> 新しい ID: 表 T-108 の `CM-117`〜`CM-120`、表 T-262 の `ZE-7`〜`ZE-12`、表 T-400 の `AV-25`〜`AV-43`（`AV-42`・`AV-43` はレビューの後に足した。足す前に `grep` で docs・src・tests・tools に無いことを確かめた）、表 T-035 の `AG-15`。当てる前（`aa69cebd` の木）に、どの ID も docs・src・tests・tools に書かれていないことを `grep` で確かめた（`CM-119` だけは `CR-918` の文が予定の番号として書いていた。`AG-13` は `docs/review/inventory/` が別の物に使っているので `AG-15` にした）。
+> 下書き: `/mnt/project-files/b-agent-api-names/cr-draft.md`（名簿 `unapplied-names.tsv` 125 行、BGQA97 の総点検は 15 節）。
+
+---
+
+## 0. ⛔ 立ちどまって答える 3 つ
+
+### 0.1 裁定の照らし合わせ（1 件 1 行。当てた所）
+
+β の前の 7 件と、JDG-4771〜4837 のうち `CR-919` が当てるとした 21 件（`/mnt/project-files/b-unapplied-rulings/`）に、下書きの残りを足した。「原稿」は本 PR が当てた所、「波」は 7 節。
+
+| # | 裁定 | 決めたこと | 当てた所（原稿・本 PR） | 波 |
+|---:|:---|:---|:---|:---|
+| 1 | `JDG-4780`（BGQA87 の問 1 の a） | 決めた Agent API の名を全部、β の前に 1 回で入れる | `agent-api-members.json` の `version` を `2.0.0`、`agent-api-revisions.json` に 2.0.0 の行（`refuse` を両向き）、`CR-822` の試験に 1 組 | A・B |
+| 2 | `JDG-4797`〜`JDG-4800`（BGQA88 の問 1〜4 の a） | 席が方針で決めた名（タスクを指すキー、遅れの一覧と内訳、指摘の値、修正案と修正の記録） | 表 T-400 の `AV-9`・`AV-25`〜`AV-38`（名簿 `unapplied-names.tsv` の `policy` の行） | A |
+| 3 | `JDG-4802`（BGQA88 の問 6 の a） | `bottlenecks[].path` → `bottleneckAncestorTaskUids` | `AV-27` | A |
+| 4 | `JDG-4803`（BGQA88 の問 7 の a） | 指摘の行も修正案の行も `findingReason` | `AV-25`・`AV-34`・`AV-35` | A |
+| 5 | `JDG-4804`（BGQA88 の問 8 の a） | 修正前・修正後の日付は日時 `dateTime`・`dateTimes` | `AV-34` の `before` の意味、`AV-37` の `dateTime` | A |
+| 6 | `JDG-4805`（BGQA88 の問 9 の a） | 修正案の鍵を名で組む `<findingReason>:<taskUid>:<propertyField>:<択の語>` | `AV-34` の `key` | A |
+| 7 | `JDG-4808`（BGQA91 の問 1 の a） | 直す順の目安は `fixStageIndex`（0 が先、0〜5） | `AV-25`・`AV-34` | A |
+| 8 | `JDG-4809`（BGQA91 の問 2 の a） | 真偽の修正前・修正後は `isResumeDateConfirmed` | `AV-34` の `before` の意味（`flag` の形） | A |
+| 9 | `JDG-4810`（BGQA91 の問 3 の a） | 「疑義・記載漏れ」を「疑義」と「記載漏れ」に分ける。両方を持つタスクは疑義 | 表 T-347 の `DT-1`・`DT-7`、`RW-4`・`RW-6` の文（`spec-ch4-07.md`） | A（`display-words.json` の `delayReportStatuses` を 2 行に分ける —— 読む側と同じ巡、規則 02 の 3.5） |
+| 10 | `JDG-4811`（BGQA91 の問 4 の a）／ `JDG-3674` | AI の縦ズームの命令を β の前に足す。出来事の名 | 表 T-108 の `CM-117`・`CM-118`・`CM-119`、表 T-262 の `ZE-7`〜`ZE-12`、`state-machines.json` の `verticalZoomInRequested` の元の行と注 | B |
+| 11 | `JDG-4812`（BGQA91 の問 4-2 の a） | 引数は `targetRatio` | `CM-119` の値、用語集 `verticalZoomToTargetRatio` | B |
+| 12 | `JDG-4833`〜`JDG-4835`（BGQA95 の問 1 の b）／ `JDG-3675` | `verticalZoomIn`・`verticalZoomOut` は引数なしの 1 押し、`verticalZoomTo` は `targetRatio` だけを受け、縦の倍率はちょうど `targetRatio`（範囲の外は端）。AI は深さを直に置かない | `CM-111` の `set` から `/verticalZoom/ratio`・`/verticalZoom/automaticallyShownDepth` を外す。画面の内の命令 `CM-120` `editVerticalZoom`（`agent: false`）。`ZE-7`〜`ZE-11`。英語の説明は 9 節 | B |
+| 13 | `JDG-3676` | ズームインで帯が `hiddenUntilZoomIn` から `automatic` に変わったら元に戻すの 1 段。倍率と深さは段にしない | `ZE-4` に命令を足す、`ZE-12`、`AM-9` `undoEdit` の説明に 1 文 | B |
+| 14 | `JDG-3671`・`JDG-3691` | 人にできることは AI にもできる。例外は JSON で持つ | `CM-120` の `agent: false`。`tools/generate_document_commands.py` が `agent: false` の行を AI に見える全部の形（命令のスキーマ、`type` の列挙、MCP の説明）から外す（今まで外していたのは 1 か所だけだった） | B |
+| 15 | `JDG-4836`・`JDG-4837`（BGQA95 の問 2 の a）／ `JDG-3301` | やめた名を断る専用の理由を持たない。互換は版で守る。古い名はスキーマの点検が `malformedRequest` で断る | `AV-4` から `retiredName`、`AV-3`・`AV-22` から `sentName`・`replacementName`、用語集から 3 語。表 T-035 に `AG-15`（`deprecated` とリリースノートで告げる、台帳を作らない、古い版の振る舞いを残さない、猶予は公式運用の後だけ） | B（src の型と試験） |
+| 16 | `JDG-3604` | 型 `Dependency` は `PredecessorLink` | `mcpInstructions` の `readSchema` の例、`AM-30` の `defs` の意味（ja・en） | 生成だけ |
+| 17 | `JDG-4476`（＋ `JDG-3606`・`JDG-3748`） | MSPDI の持ち越しは `grs.passthrough` と `passthrough…` の群。`carry`・`carryElements` は無い | `AM-3` の `includesPassthrough` の意味と説明。あわせて、`taskUids` が絞る群を src のとおり 3 つ（`tasks`・`assignments`・`baselineTasks`）に、`parts` の例を `scheduleData` の鍵と `changeLogEntries` に直した | 生成だけ |
+| 18 | `JDG-4790`（BGQA89 の問 6 の a）／ `JDG-3346` | 外に出る英語で it を使わない。`as it is` → `unchanged` | `erd.json` の `lagFormat` の英語の説明（生成で `grs-document.schema.json`・`grs-json-schema.ts`） | 生成だけ |
+| 19 | `JDG-4795`（BGQA89 の問 11 の a） | WBS を保つ・作り直す説明の文 | ⭐ 既に入っていた（`erd.json` の `Passthrough` の英語の説明の末尾 3 文が GQA の案の文と同じ）。本 PR は何も変えない | 無し |
+| 20 | `JDG-3285` | 外に出す値に行 ID を使わない | 表の列の鍵の値（`AV-17`・`AV-20` の意味、15 節の対応）、`AV-25`〜`AV-41` の値、`AM-19` と `AM-25` の説明から行 ID の読み方の文を消した | A・B |
+| 21 | `JDG-3473`・`JDG-3476`・`JDG-4396`・`JDG-4397`・`JDG-4398`・`JDG-4475`・`JDG-3564`・`JDG-3776`・`JDG-3738` | 遅延診断の答えの名（末端タスクの遅れ・遅延寄与・診断阻害・`isDiagnosed`・`reachedEndTaskCount`・`diagnosisMarks`・観点の名・択の語・`findingType`・`…Index`・`…WorkingDays`） | `AV-9` を `extends` の無い形に書き下ろし、中の形を `AV-25`〜`AV-38`（`declaredElsewhere`。src の型の欄の名を生成の検査 `SameFieldNames` が照らす）。`AM-19` の説明と `parts` の意味（ja・en） | A |
+| 22 | `JDG-3788` | 仮マークは決まった名を入れたら外す | `agent-api-members.json` の `AM-19`・`AV-9`・`AM-33` と `document-commands.json` の `CM-113`〜`CM-116`・`PressedTarget` の 15 個を外し、`agent-api-provisional-names.tsv` の印の付いた 15 行を消した。`python tools/apply_contract_renames.py marks` → `OK 0 mark(s) in the manuscripts, 0 marked line(s) in the tsv` | 無し |
+| 23 | BGQA97 の問 1 の a（2026-12-26、チャットで「97OK」。JDG は Integrator が付ける） | 新しい名 17 個: `savedFileBytes`・`columnKey`（列とセルの 2 か所）・`rowKey`・`exportedContent`・`grsJsonText`・`saveFolderPath`・行のチェックの列の鍵 `isChecked`（3 表）・`selectedItems`・`isInSelectionOrder`・進捗ステータスマークの値 `notStarted`・`inProgress`・`finished`・`suspended`・`delay` | `AV-3`・`AV-5`・`AV-7`・`AV-17`・`AV-19`・`AV-20`・`AV-21`・`AV-39`・`AV-40`、`AM-8`・`AM-25` の説明、用語集 7 語（改名の記録つき） | B |
+| 24 | BGQA97 の「決まったこと」（優先 8・優先 11・`JDG-3776`・`JDG-3742`・`JDG-4398`） | 選択と検索の答えの名（`type`・`index`・`taskUid`・`highlightBoxId`・`commentBoxId`・`childTaskUid`・`successorUid`、`taskName`・`resourceNames`・`start`・`finish`・`progressStatus`・`taskGroupPath`・`leaderTargetDay`・`progressStatusMark`、値 `suspendedWithoutResumeDate`・`suspendedWithResumeDate`・`unreliable`・`bottleneck`・`bottleneckPath`） | `AV-39`・`AV-40`・`AV-41`（`declaredElsewhere`）、`AM-25` の説明 | B |
+| 25 | `JDG-3372`・`JDG-3742` | 画面の語は Progress Status Mark（進捗ステータスマーク）。Marker の語を使わない | `AM-31`・`AM-33` の説明（ja・en）の「進捗マーク」「progress markers」 | 生成だけ |
+| 26 | `JDG-3376`・`JDG-3464`・`JDG-3741`（`CR-918` の 1.4 が渡した行） | 全体表示期間・プロジェクトカレンダー・追加のタイムゾーン | `agent-api-members.json` の `AM-13` と `calendarWithoutWorkingDay` の意味、`published-entries.json` の 5 か所 | 生成だけ |
+| 27 | `JDG-4151`（`CR-918` の 1.4 が渡した 9 語） | 外に出る語は β の前に確かめた記録を持つ | 用語集 6 語に `checkedBasis`（`isPageConnected` `JDG-4582`、`pageConnection` `JDG-4587`、`reasonBrowserNotOpened` `JDG-4608`、`readPageUrl` `JDG-4581`、`openPageInBrowser` `JDG-4607`、`canOverwrite` `JDG-4482`） | 無し |
+| 28 | `JDG-4294` | 内の名は席が決めてよい。名だけを見せた別の AI で確かめる | 内の名 `editVerticalZoom` と、`AV-28`〜`AV-33`・`AV-36` の形の名 6 つ（`EndTaskDelay`・`DelayContribution`・`DiagnosisBlocker`・`TaskDiagnosisMark`・`TaskDelay`・`ManualEditTarget`）。⚠️ 名だけを見せた確かめは波 A の前に Reviewer か波 A の席が行う（本 PR では行っていない） | A・B |
+
+⛔ **`CR-919` の持ち物でない物**:
+
+- （`JDG-4786` は本 CR の持ち物に移した。③ の 13。表 T-310 の `VC-8` と 表 T-373 の `FA-8` を本 PR が欠番にし、波 A がコードを消す。）
+- 用語集 `fileName`・`pageOpeningOutcome`・`reasonUnknownCommand` の 3 語（`JDG-4151` の 9 語の残り）: 決めた JDG を台帳で見つけられなかった。`checkedBasis` は付けていない。
+
+### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
+
+- `CH-8`（人の画面と同じ操作を、取次を通して AI エージェントへ開く）—— AI が遅延診断・表・選択・検索の答えを、行 ID ではなく意味の名で読める。答えの形が仕様の表 T-400 に全部書かれ、src の型と生成の検査で照らされる。
+- `CH-8` —— AI の縦ズームが人の操作と同じ道を通る。AI が作る絵は、いつも人にも作れる（`JDG-3675`）。
+- `CH-12`（版の違う `GRS`・取次・文書を組み合わせても、AI エージェントとのつながりを保つ）—— 壊れる変更を β 版の前の 1 回（2.0.0）にまとめ、メジャーの違う取次とページはつながない。
+- `CH-7`（遅れの発生源と、信用できないタスクを受け取れるようにする）—— 遅延診断の答えが、行 ID でなく意味の名で遅れの訳を言う。
+
+### ② レビュー観点のどの条項を当て、何が出たか
+
+規則 07 の NDD（NEIM・OKPN・OMPV・命名する人・仮の名前と一括置き換え・改名）、規則 07 の文の決まり（代名詞を使わず指す物の名を書く・主語と動詞・受け身）、R2（互換性とバージョン、規則 10）、R4（出来事は過去形）、規則 02 の 1 節の 2 と 3.5。
+
+- 命名する人: 外に出る名は全部オーナーが決めた（0.1 の表）。席が決めた名は内の名だけ（#28）。
+- 改名: 用語集の 7 語に改名の記録（`version` `Agent API 2.0.0`）を足した。古い名を送った呼び出しは、スキーマの点検が `malformedRequest` で断る（`AG-15`）。
+- 仮マーク: 15 個を外し 0 件。
+- 出たこと（生成器）: `agent: false` の行は、`tools/generate_document_commands.py` の 3 か所のうち 1 か所（命令の形の並び）でしか外れず、`type` の列挙・MCP の説明・`grs-commands.schema.json` には出ていた。`CM-120` が最初の `agent: false` の行なので、ここで初めて見えた。関数 `agent_rows` 1 つに寄せた。
+- 出たこと（説明の古さ）: `AM-3` の英語の説明が、もう無い群 `taskVisuals`・`taskGroupMembers`・`taskOrigins` と、部分の名 `changeLog` を AI に教えていた（src は `tasks`・`assignments`・`baselineTasks` を絞り、部分は `changeLogEntries`）。#17 で直した。
+- 規則 02 の 3.5（原稿の行は読むコードと同じ巡で着地させろ）: 本 PR の生成物は、名の変わった型と新しい命令を src に出す。手で書いた src と試験が古い名のままなので、型検査は赤になる（6 節）。7 節の波 A・B を本 PR の枝の上に切り、Integrator が本 PR と波 A・B を同じ取り込みで入れる（下書きの 7 節の案。BOSS-Coordinator の決めを待つ）。
+
+### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
+
+AI と画面から見て何が起きるかで書く。
+
+1. ⭐ 答えの型を表 T-400 に書き下ろした（`AV-9`、`AV-25`〜`AV-41`）。欄の意味は日本語だけで書き、AI に見える英語の文は足していない。AI に返る答えの名は 0.1 の表のとおりで、書き下ろしは名を増やさない。
+2. ⭐ 中の形（`AV-25`〜`AV-41`）は `declaredElsewhere` にした。src が型を持ち、生成の検査 `SameFieldNames` が欄の名を表 T-400 と照らす。形を 2 か所で持たないためである。和の形（修正前・修正後の値 `DelayFixValue`、選んだ物 `SelectedItem`）は欄の照らし方が無いので、形を親の欄の意味に書き、型の名を `externalTypes` に置いた。
+3. ⭐ AI が `editDocumentSettings` で縦の倍率と深さを送ると、スキーマの点検が命令を断る（`malformedRequest`）。人の画面の縦ズームの動きは変わらない（画面は `CM-120` で書く）。
+4. ⭐ `verticalZoomIn` は縦の (+) ボタンの 1 押しと同じだけ動く。ズームの中心もボタンと同じ。
+5. ⭐ AI の命令で縦のズームが端に当たっても、画面に端のメッセージを出さない（`ZE-12`。人は押していない）。
+6. ⭐ JDG-3674 の出来事の名のうち、`verticalZoomOutRequested`・`verticallyZoomedIn`・`verticallyZoomedOut` は本 PR では出来事の表に足していない。足すと、出来事を名指す状態遷移表の行が要り、`state_machines_json_to_md.py` が「どの表も名指さない出来事」として止めるからである。`ZE-12` は今ある `verticalZoomInRequested` だけを名指す。3 つの出来事は、読む遷移と一緒に足す（`JDG-3674` の「`CR-851` が当てる」のまま）。
+7. ⭐ `targetRatio` の英語の説明（「The vertical ratio after the command.」）は、表 T-108 の値に英語の欄が無い（生成器が値の説明を刷らない）ので、スキーマに出ない。命令の説明の文が `targetRatio` を名指すので、AI は読める（初見の AI の読み 36/36 は、命令の説明の文で測った）。
+8. ⭐ 疑義と記載漏れの画面の語（`display-words.json` の `delayReportStatuses`）は、波 A が読む側と一緒に 2 行に分ける。今の行は `DX-3` を鍵に読まれていて、原稿だけを先に分けると読む側が古い鍵を探す（規則 02 の 3.5）。
+
+レビューの後に BOSS-Coordinator が決めたこと（2026-12-26。Reviewer の指摘への答え。どれも**覆してよい**）:
+
+9. ⭐ （H2）`readDocument` と `readDelayDiagnosis` の `parts` は、MCP の道具の入力の形で、部分の名の列挙に閉じる（`readDelayDiagnosis` は 10 個、`readDocument` は 19 個）。列挙に無い名を送ると、GRS Relay がページを呼ばずに `malformedRequest` で断り、断りの文が列挙に無い名を名指す（`AG-15` に 1 文）。1.x の名（`markerStates` ほか）を覚えた AI は、黙って落ちた答えを「無い」と読み違えずに、断りを読む。部分の名は表 T-400 の 2 行、`AV-42` `DocumentPartName` と `AV-43` `DelayDiagnosisPartName`（文字列の値の並び）に名付け、引数の型は `readonly DocumentPartName[]`・`readonly DelayDiagnosisPartName[]` とした（表の印字は縦棒を持てないので、型の中に値を並べない）。⭐ 生成器が、2 行の値を `AV-9` の欄の名と GRS JSON のスキーマのキーから「いつも残す部分」を除いたものと照らす（`tools/generate_agent_api.py` の `check_part_names`）。MCP の入力の形は、表 T-400 の名の並びを文字列の `enum` の並びに刷る（`design-mcp-relay.md` の 3.1 に 1 文）。断るのが取次なのは、ページの `readDelayDiagnosis`・`readDocument` が拒否を返す形を持たず、答えの形を変えずに済むからである。
+10. ⭐ （H1）選んだ依存線の後続の名は `successorUid` のまま残す（`successorTaskUid` にしない）。命令 `deleteDependencyAt`・`createDependency`・`deleteDependency`・`setDependencyLag` と、同じ 2.0.0 の答えの `AV-37`・`AV-38` が `successorUid` を使うので、同じ物に同じ名が付く。オーナーの裁定は要らない（名を変えない）。
+11. ⭐ （H3）`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo` は、`zoomToFit` と同じく、そのバッチの前に描いた画面から深さの刻みと縦の倍率を数える（`ZE-12` に 3 文）。1 つのバッチに縦のズームが 2 つ以上あるとき、どれもバッチの前の画面から数え、縦の倍率と深さには後の命令の値を書く（2 つの `verticalZoomIn` は 1 押しと同じ）。どの命令が `automatic` に戻したタスクグループも `automatic` のまま残る。AI に見える英語の文（「行を変える編集の後に、それだけのバッチで送る」）は変えない。
+12. ⭐ （L2、H3 と同じ行）`ZE-12` の出来事の条件を `ZE-9` と同じ「`targetRatio` がいまの縦の倍率より大きい」にした。上の端で倍率が変わらないときも `verticalZoomInRequested` を起こす（人の (+) の端の `ZE-3` と同じ）。
+13. ⭐ （M1）`JDG-4786`（再開日確定を指摘しない、名も外す）は全部を本 CR が持つ。本 PR は 表 T-310 の `VC-8` と、直し方の 表 T-373 の `FA-8` を欠番にした（`tools/generate_entity_types.py` は欠番の行を指摘の層の表から外す）。波 A が `delay-diagnostics.ts` の指摘、`delay-fix-methods.ts` の `FA-8`、`delay-fixes.ts` の `CHAINING_FINDING_ROWS` の `VC-8`、`display-words.json` の `VC-8` の語と、それらの試験を消す。画面も Agent API も、実績の終了を持つ `Task` の `resumeValid` を指摘しなくなる。
+14. ⭐ （H4）波 A と波 B は 2 人が並べて動かす。土台は本枝の頭（6 本の PR を合流した後）。触ってよいファイルを 7 節に名で並べ、2 つの波が受け渡す型の名と、どのファイルが export するかを表にした。`delay-diagnostics-report.ts` は波 A だけが持つ。⭐ 選択と検索の答え（`AV-39`〜`AV-41`）は、画面が使う中の型（`selection.ts` の `Selection`・`ItemRef`、`schedule-search.ts` の行）を改めずに、Agent API の口で答えの形に写す（波 B が新しいファイル 2 つを足す）。中の名の改めは `CR-918` の W5 の持ち分である。これで波 B は選択を読む画面のファイル（PR 196・190 と重なる 9 ファイルの多く）を触らない。
+15. ⭐ （H4-5）波 A の `display-words.json` の直し（`delayReportStatuses` を 2 行に分ける、`VC-8` の語を消す）と生成物は、`CR-918` の W1・W2（枝 `claude/project-thread-11di7n`）を取り込んだ後に当てる。W1・W2 が同じ原稿と生成物を触るからである。波 A は、それより前に当てられる src の直しを先に進める。
+
+---
+
+## 1. 版
+
+| 何 | 今 | 後 | 理由 |
+|:---|:---|:---|:---|
+| Agent API | 1.1.0 | **2.0.0** | 答えのキーと値を改め、`CM-111` の書ける所を減らし、理由と欄を外す壊れる変更（規則 10、`JDG-4780`）。`agent-api-revisions.json` の 2.0.0 の行は `whenRelayIsOlder` と `whenPageIsOlder` を `refuse` にした（メジャーが違う取次とページはつながない） |
+| `CR-822` の試験 | 1.1.0 の組まで | 2.0.0 の組を 1 つ足した（指紋 `de524e5f…68ee17`） | 1 つの CR で版を上げるのは 1 回（規則 10 の 2 節） |
+| GRS JSON | 1.1.0 | 1.1.0 のまま | キーと値を変えない。スキーマの説明の文 1 か所（#18）だけ。説明の文の直しが版に効くかは Integrator が規則 10 で決める |
+| `grsApp`・`grsRelay` の BuiltAt | — | Integrator が上げる | 生成物（`mcp-tool-descriptions.json`・`grs-commands.schema.json` ほか）が変わる |
+
+## 2. 本 PR が当てたもの（原稿と生成物）
+
+| ファイル | 中身 |
+|:---|:---|
+| `docs/spec/_source/document-commands.json` | `CM-111` の `set` と `carries`、`CM-117`〜`CM-120`、仮マーク 9 か所を外す |
+| `docs/spec/_source/agent-api-members.json` | 版 2.0.0、`AV-3`・`AV-4`・`AV-5`・`AV-7`・`AV-9`・`AV-17`・`AV-19`〜`AV-22`、`AV-25`〜`AV-43`、`externalTypes`、`AM-3`・`AM-8`・`AM-9`・`AM-13`・`AM-19`・`AM-25`・`AM-30`・`AM-31`・`AM-33`、`mcpInstructions` の例、仮マーク 6 か所を外す |
+| `docs/spec/_source/agent-api-revisions.json` | 2.0.0 の行 |
+| `docs/spec/_source/state-machines.json` | `verticalZoomInRequested` の元の行（`ZE-7`・`ZE-9` を足す）と注（退いた `setZoom` の文を消す） |
+| `docs/spec/_source/glossary.json` | 7 語の改名（記録つき）、3 語を外す、5 語を足す（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo`・`verticalZoomToTargetRatio`・`editVerticalZoom`）、6 語に `checkedBasis` |
+| `docs/spec/_source/published-entries.json` | 全体表示期間・追加のタイムゾーン（5 か所） |
+| `docs/spec/_source/erd.json` | `lagFormat` の英語の説明 `as it is` → `unchanged` |
+| `docs/spec/spec-ch4-08.md` | `ZE-4` に 1 文、`ZE-7`〜`ZE-12` |
+| `docs/spec/spec-ch4-07.md` | `DT-1`・`DT-7`・`RW-4`・`RW-6` の疑義と記載漏れ |
+| `docs/spec/spec-ch4-15.md` | 表 T-035 の `AG-15` |
+| `tools/generate_document_commands.py` | `agent_rows`（`agent: false` の行を AI に見える全部の形から外す） |
+| `tests/contract/cr-822-a-call-shape-change-raises-the-agent-api-version.contract.test.ts` | 2.0.0 の組 |
+| 仕様の文を引く試験 11 本と `tests/system/cr-660-the-two-table-windows-on-the-shipped-build.test.ts` | 新しい文と版に合わせた引用（6 節） |
+| `docs/development-rules/03-implementation.md` | 生成の定数の名簿に `EDIT_VERTICAL_ZOOM_CLEARS`（検査 30） |
+| `studies/76-grs-json-beta-shape/terms/agent-api-provisional-names.tsv` | 印の付いた 15 行を消す |
+| 生成物 | `npm run gen` の出力（`_assets/tbl-*.md`、`grs-commands.schema.json`、`grs-document.schema.json`、`source-relations.json`、`src` の生成の区画 4 ファイルと `mcp-tool-descriptions.json`、`docs/review/public-entry-index.md`、用語集の控え 2 つ） |
+
+## 3. 影響（`impact.py` と `induced.py`。2026-12-26、本枝の木）
+
+| 表 | 行（前 → 後） | 指す要求 | 2 次 |
+|:---|:---|---:|---:|
+| T-108 | 49 → 53 | 26 | 71 |
+| T-262 | 6 → 12 | 5 | 54 |
+| T-400 | 22 → 41（レビューの後に `AV-42`・`AV-43` を足した） | 1 | 1 |
+| T-107 | 30 → 30 | 10 | 59 |
+| T-035 | 13 → 14 | 17 | 78 |
+| T-347 | 10 → 10 | 8 | 51 |
+| T-315 | 4 → 4 | 12 | 43 |
+
+`induced.py T-108 T-262 T-400 T-107 T-035 T-347` → 種 6、種の間の辺 0、閉路 0（前と同じ）。
+
+## 4. 縦ズームの命令（表 T-108、表 T-262）
+
+| ID | 確定名 | 運ぶ値 | 何を担うか |
+|:---|:---|:---|:---|
+| `CM-117` | `verticalZoomIn` | 無い | 縦の (+) ボタンの 1 押しと同じ（`ZE-7`） |
+| `CM-118` | `verticalZoomOut` | 無い | 縦の (-) ボタンの 1 押しと同じ（`ZE-8`） |
+| `CM-119` | `verticalZoomTo` | `targetRatio` | 縦の倍率が `targetRatio` に着くまでボタンを押したときと同じ。倍率はちょうど `targetRatio`、範囲の外なら端（`ZE-9`〜`ZE-11`） |
+| `CM-120` | `editVerticalZoom`（`agent: false`） | `set` の `/verticalZoom/ratio`・`/verticalZoom/automaticallyShownDepth` | 画面の内の命令。人の入力・全体表示・`CM-117`〜`CM-119` の結果を書く |
+
+## 5. 答えの形（表 T-400 に書き下ろした形）
+
+| ID | 形 | 欄 |
+|:---|:---|:---|
+| `AV-9` | `DelayDiagnosisReport` | `isDiagnosed`・`statusDate`・`findings`・`bottlenecks`・`endTaskDelays`・`diagnosisBlockers`・`unreliableCount`・`diagnosisMarks`・`finishedDelayContributions`・`derivedParentTasks`・`delays`・`fixProposals`・`fixLog` |
+| `AV-25` | `DelayFinding` | `findingReason`・`findingType`・`fixStageIndex`・`taskUid`・`taskName`・`values`・`suggestedActualFinish` |
+| `AV-26` | `DelayQuantities` | `taskUid`・`taskName`・`dependencyDelayMinutes`・`internalDelayMinutes`・`delayContributionMinutes`・`reachedEndTaskCount` |
+| `AV-27` | `Bottleneck` | `AV-26` の欄 ＋ `bottleneckAncestorTaskUids` |
+| `AV-28` | `EndTaskDelay`（今の `TerminalPushOut`） | `taskUid`・`taskName`・`endTaskDelayMinutes`・`delayContributions` |
+| `AV-29` | `DelayContribution`（今の `givenTo` の項） | `taskUid`・`delayContributionMinutes` |
+| `AV-30` | `DiagnosisBlocker`（今の `AnalysisWall`） | `causeType`・`causeTaskUid`・`stoppedTaskCount`・`stoppedTaskUids` |
+| `AV-31` | `TaskDiagnosisMark`（今の `DelayMarkerState`） | `taskUid`・`diagnosisMark` |
+| `AV-32` | `DerivedParentTask` | `taskUid`・`parentTaskUid` |
+| `AV-33` | `TaskDelay`（今の `LateDays`） | `taskUid`・`progressStatus`・`delayWorkingDays` |
+| `AV-34` | `FixProposalRow` | `key`・`findingReason`・`taskUid`・`taskName`・`propertyField`・`before`・`after`・`fixType`・`choices`・`chosenChoiceKey`・`suggestedDay`・`isChecked`・`isCheckable`・`causedBy`・`refusalReason`・`manualEditTarget`・`relatedTaskUids`・`fixStageIndex`・`parentTaskDepth`・`applyIndex`・`commands`（`fixRow` は消す） |
+| `AV-35` | `FixLogRow` | `findingReason`・`taskUid`・`taskName`・`propertyField`・`before`・`after`・`fixedDateTime`・`fixedBy`・`applyIndex`・`isCascade` |
+| `AV-36` | `ManualEditTarget`（今の `DelayFixOpenField`） | `taskUid`・`propertyField` |
+| `AV-37` | `DelayFixChoice` | `key`・`word`・`predecessorUid`・`successorUid`・`dateTime`・`taskGroupName`・`after`・`commands` |
+| `AV-38` | `DelayFixLink` | `predecessorUid`・`successorUid`・`linkType`・`linkLag` |
+| `AV-39` | `Selection` | `selectedItems`・`isInSelectionOrder` |
+| `AV-40` | `TaskSearchRow` | `taskUid`・`taskName`・`resourceNames`・`start`・`finish`・`percentComplete`・`actualStart`・`actualFinish`・`progressStatus`・`progressStatusMark`・`milestone`・`taskGroupPath`・`taskGroupId` |
+| `AV-41` | `CommentBoxSearchRow` | `commentBoxId`・`text`・`taskGroupName`・`leaderTargetDay`・`taskGroupId` |
+| `AV-42` | `DocumentPartName`（文字列の値の並び。生成する） | `readDocument` の `parts` が名指せる 19 個（GRS JSON のキー） |
+| `AV-43` | `DelayDiagnosisPartName`（文字列の値の並び。生成する） | `readDelayDiagnosis` の `parts` が名指せる 10 個（`AV-9` の欄の名） |
+
+- 修正前・修正後の値 `DelayFixValue` は判別子 `type`: `empty` ／ `dateTime`（欄 `dateTime`）／ `dateTimes`（欄 `dateTimes`）／ `flag`（欄 `isResumeDateConfirmed`）／ `links`（欄 `links`）。
+- 選んだ物 `SelectedItem` は判別子 `type`: `task`（`taskUid`）／ `dependency`（`successorUid`・`index`）／ `highlightBox`（`highlightBoxId`）／ `commentBox`（`commentBoxId`）／ `statusLine` ／ `parentTaskLink`（`childTaskUid`）。
+- 表の列の鍵の値（`AV-17` の `columnKey`、`AV-20` の `columnKey`。今は仕様の行 ID）は、GRS JSON がその列を保存する名にする（`JDG-3285`、BGQA88 の問 1〜4、BGQA97）。行 ID と保存の名の対応は `search-table-filters.ts` の `STORED_COLUMN_OF_ROW` が既に持つ。画面と保存は行 ID のまま、Agent API の答えだけを置き換える。
+
+| 表 | 今 → 後 |
+|:---|:---|
+| 検索（表 T-331） | `SQ-1` taskName・`SQ-2` resourceNames・`SQ-3` start・`SQ-4` finish・`SQ-5` progressStatus・`SQ-6` taskGroupPath・`SQ-10` isChecked・`SQ-11` percentComplete・`SQ-12` actualStart・`SQ-13` actualFinish・`SQ-14` taskType（コメントボックスの `SQ-7`〜`SQ-9` は text・taskGroupName・leaderTargetDay） |
+| 遅延診断レポート（表 T-347） | `DT-1` diagnosisStatus・`DT-2` resourceNames・`DT-3` percentComplete・`DT-4` taskName・`DT-5` planDates・`DT-6` actualDates・`DT-7` diagnosisReason・`DT-8` isChecked・`DT-9` taskType・`DT-10` estimatedFinish |
+| 担当リスト（表 T-371） | `RQ-1` isChecked・`RQ-2` resourceName・`RQ-3` resourceSelectionStatus・`RQ-4` assignedTaskCount・`RQ-5` assignedTaskNames |
+| 修正案・修正の記録（表 T-374） | `FM-1` isChecked・`FM-2` fixedDateTime・`FM-3` fixType・`FM-4` findingReason・`FM-5` taskName・`FM-6` propertyField・`FM-7` before・`FM-8` after・`FM-9` taskType・`FM-10` fixedBy |
+
+- 検索の答えのキー `planActualState` → `progressStatus` は本 CR が持つ。中の識別子（関数 `planActualState`、型 `PlanActualState`、`display-words.json` の鍵 `planActualStates`）は、本 CR のコードの後に `CR-918` の波 W5 が改める。
+
+## 6. 検査（本 PR の頭）
+
+検査の要約の行は PR の本文に貼る。レビューの後の頭（6 本の PR を合流した木）で測り直した。
+
+- 型検査は**赤**（`npx tsc --noEmit` で `error TS` 97 件）: 手で書いた src と試験が古い名のまま（規則 02 の 3.5、② の最後）。56 件が `agent-api-members.ts` と `relayed-call.ts`、7 件が `edit-document-settings.ts`・`zoom-and-fit.ts`・`document-change-plan.ts`、ほかは試験 14 本（7.2 の一覧）。どれも波 B のファイルで、7 節の波 A・B を合わせて 0 にする。
+- 単体と契約の試験: `npx vitest run` で `Test Files 14 failed | 848 passed (862)`、`Tests 51 failed | 65218 passed | 53 expected fail | 24 skipped | 10 todo`。その後に `CR-822` の 2.0.0 の指紋を直して（`Tests 10 passed`）落ちるのは 13 本。13 本は、型検査の 3 本（`cr-765-t-400`・`cr-765-the-agent-api-type-and-the-relayed-params`・`cr-766-the-command-unions-carry-the-printed-values`）と、7.2 の「型検査は通るが落ちる 10 本」で、どれも波 B の一覧にある。命令の数・名の並び・答えの型の欄を src と照らす試験で、命令の展開と型の名がそろうまで赤のままになる。⭐ 仕様の文を一字一句で持つ試験は、本 PR が新しい文に合わせた（弱めていない。`cr-660`・`cr-670`・`cr-716`・`cr-561`・`cr-760-clauses`・`cr-856-f`・`cr-765-the-clauses`・`cr-423`・`uf-27-28-29` の版、`cr-882`・`uf-185` の下限の版、`cr-765-the-mcp-tool-inputs-are-the-printed-arguments` の 3.1 の文と導き方、`cr-731-t-373` の欠番の行）。
+- 合流で入れた 2 本の試験（PR 185 の `rvf-45-…`、PR 189 の `cr-918-w4b-…`）は、PR 196 が改めた `taskGroupLanesWidthWithoutTaskGroupPanel` の名に合わせた（合流のコミット）。
+
+## 7. 分け方（Implementer 2 人が並べて直せる形）
+
+⭐ 土台: 波 A と波 B は、本枝（`claude/project-thread-q207zk`）の頭から切る。本枝は PR 186（`115e2bf3`）・185・188・189・190・196 を合流した後の木である（2026-12-26、合流 `42ff4f20`）。⭐ Integrator は本 PR と波 A・B を同じ取り込みで入れる（本 PR だけでは型検査が赤）。波 C は A と B の後。
+
+⭐ 完了の条件: 波 A と波 B を合流した木で、`npx tsc --noEmit` の `error TS` が 0、`npm test` の落ちる試験が本 PR の前の基準（`tests/` の `expected fail` を除く）と同じ。どちらの波も、ひとりでは型検査の緑を見られない（`agent-api-members.ts` の生成した型が両方の名を読む）。それぞれの波は、相手の枝ができたら手元で合流して確かめる。
+
+### 7.1 波 A（遅延診断）
+
+- 中身: `AV-9`・`AV-25`〜`AV-38` の名に、中の型と値をそろえる（観点の名・択の語・`propertyField` の値・`DG-` と `DL-` と `DW-` の値を名に、`fixStageIndex` を 0 から、鍵を名で組む、`fixRow` を消す）。疑義と記載漏れを 2 つの状態に分ける（`DT-1`・`DT-7`・`RW-4`・`RW-6`）。`actualFinishBeforeActualStart`（`JDG-4473`）。`scheduleWithCreatedTask` を消す（`JDG-4478`）。`VC-8` と `FA-8` を消す（③ の 13）。
+- 触ってよいファイル（これ以外は読むだけ）:
+  - `src/entity/document-model/schedule/delay-diagnostics.ts`
+  - `src/entity/document-model/schedule/delay-fixes.ts`
+  - `src/entity/document-model/schedule/delay-fix-methods.ts`
+  - `src/entity/document-model/schedule/delay-diagnostics-report-table.ts`
+  - `src/entity/document-model/schedule/task-delay.ts`
+  - `src/use-case/run-delay-diagnostics/run-delay-diagnostics.ts`
+  - `src/use-case/edit-document/task-plan-actual.ts`
+  - `src/use-case/validate-imported-document/validate-imported-document.ts`
+  - `src/adapter/screen-renderer/delay-diagnostics-report.ts`（⛔ 波 A だけが持つ）
+  - `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts`
+  - `src/framework/single-html-shell/delay-diagnostics-hold.ts`
+  - `src/framework/single-html-shell/delay-diagnostics-report-window.ts`
+  - `docs/spec/_source/display-words.json` の `delayReportStatuses` と `VC-8` の語だけ、と生成物 `src/adapter/screen-renderer/display-words.json`（⚠️ `CR-918` の W1・W2 を取り込んだ後。③ の 15）
+  - 上のファイルを読む試験のうち、7.2 の試験の一覧に無いもの（`grep -rlE "delay-diagnostics|delay-fixes|delay-fix-methods|task-plan-actual|validate-imported-document|delay-fix-cells-drawing" tests` で 2026-12-26 に 36 ファイル）
+- ⛔ 触らない: `src/adapter/agent-api-endpoint/` の下全部（波 B）。
+
+### 7.2 波 B（Agent API の答えと縦ズーム）
+
+- 中身: `agent-api-members.ts` の手で書いた所（型の import、`KEPT_DIAGNOSIS_PARTS` の `isDiagnosed`、列の鍵の値を 5 節の対応で GRS JSON の名に、`rowKey`・`columnKey`・`savedFileBytes`・`exportedContent`・`grsJsonText`・`saveFolderPath`、`retiredName` の型を外す）。選択と検索の答え（`AV-39`〜`AV-41`）を口で写す（③ の 14）。部分の名の列挙に無い名を GRS Relay で断る（③ の 9）。縦ズームの命令（`verticalZoomIn`・`verticalZoomOut`・`verticalZoomTo` を人のボタンと同じ道で、バッチの前の画面から展開する。③ の 11。`CM-111` の道を閉じ、人の縦ズームは `CM-120` で書く）。
+- 触ってよいファイル（これ以外は読むだけ）:
+  - `src/adapter/agent-api-endpoint/agent-api-members.ts`（手で書いた所。生成の所は `npm run gen` が書く）
+  - `src/adapter/agent-api-endpoint/relayed-call.ts`（同じ。手で書いた import に `DocumentPartName`・`DelayDiagnosisPartName` を足す）
+  - `src/adapter/agent-api-endpoint/selection-answer.ts`（新しく作る。下の表）
+  - `src/adapter/agent-api-endpoint/search-answer.ts`（新しく作る。下の表）
+  - `src/framework/mcp-relay-server/mcp-relay-server.ts`（手で書いた所）
+  - `src/use-case/edit-document/edit-document-settings.ts`
+  - `src/use-case/edit-document/edit-document.ts`
+  - `src/use-case/apply-document-change/document-change-plan.ts`
+  - `src/adapter/input-command-translator/zoom-and-fit.ts`
+  - 試験（型検査が名指す 14 本）: `tests/contract/cr-765-t-400-the-value-types.contract.test.ts`・`cr-765-the-agent-api-type-and-the-relayed-params.contract.test.ts`・`cr-766-the-command-unions-carry-the-printed-values.contract.test.ts`・`cr-796-s4-the-ai-reads-in-small-pieces.contract.test.ts`・`cr-851-day-fields-a-tip-on-a-task-jump-and-the-prompt-base.contract.test.ts`・`cr-851-vertical-zoom-steps-and-beta-files.contract.test.ts`・`cr-851-zoom-depth-and-agent-messages.contract.test.ts`・`cr-915-ex-17-19-a-note-key-never-reaches-mspdi.test.ts`・`dfc-378-a-write-that-changed-nothing-answers-the-same-document.test.ts`・`dfc-459-1701-hs-12-the-ai-reads-the-save-time-the-header-shows.test.ts`・`if-7-snapshot-source.test.ts`（以上 `tests/contract/`）、`tests/unit/t-390-the-resource-list-rows.test.ts`・`tests/unit/uf-27-28-29.test.ts`・`tests/unit/use-case.test.ts`
+  - 試験（型検査は通るが落ちる 10 本。6 節）: `tests/contract/` の `cr-765-t-107-the-printed-call-shapes.contract.test.ts`・`cr-766-t-108-the-printed-commands-and-the-values-they-carry.contract.test.ts`・`cr-766-the-applycommands-input-is-one-choice-per-command.contract.test.ts`・`cr-766-the-generators-print-the-commands-from-the-manuscript.contract.test.ts`・`cr-796-s2-tool-inputs-every-client-keeps.contract.test.ts`・`cr-796-s3-the-ai-reads-english-without-row-ids.contract.test.ts`・`cr-806-m-the-commands-schema-has-defs-and-the-page-counts-the-fit.contract.test.ts`・`cr-593-a-held-field-keeps-its-text-while-the-zoom-moves.test.ts`・`w3-t4-a-saved-export-span-draws-one-picture.test.ts`・`dfc-2642-every-t-108-command-takes-the-values-its-manuscript-row-names.test.ts`
+  - 新しい試験（8 節の場面）
+- ⛔ 触らない: `src/entity/document-model/selection/selection.ts`・`src/entity/document-model/schedule/schedule-search.ts`・`src/adapter/screen-renderer/search-panel.ts`・`search-table-filters.ts`（読むだけ。中の名は `CR-918` の W5）と、7.1 のファイル全部。
+- ⚠️ 波 B の試験の一覧にある試験が、遅延診断の答えの値（`readDelayDiagnosis` の欄や値）を持つとき、期待の値は表 T-400 の `AV-9`・`AV-25`〜`AV-38` に従って波 B が書く。値は仕様が決めるので、波 A のコードを待たない。
+
+### 7.3 2 つの波が受け渡す型（名と export するファイル）
+
+`agent-api-members.ts`（波 B）は、下の名を下のファイルから import する。⛔ 名と場所はこの表のとおりにする（2 人が別の名・別の場所を選ばない）。欄の名は表 T-400 のとおりで、生成の検査 `SameFieldNames` が照らす。
+
+| 名（表 T-400） | export するファイル | 作る波 | 今の src |
+|:---|:---|:---|:---|
+| `DelayFinding`（`AV-25`）・`FindingValues`（`AV-25` の `values` の型。`Readonly<Record<string, FindingValue>>`） | `src/entity/document-model/schedule/delay-diagnostics.ts` | A | `DelayFinding` は在る（欄を改める）。`FindingValues` は新しい名 |
+| `DelayQuantities`（`AV-26`）・`Bottleneck`（`AV-27`）・`EndTaskDelay`（`AV-28`）・`DelayContribution`（`AV-29`）・`DiagnosisBlocker`（`AV-30`）・`TaskDiagnosisMark`（`AV-31`）・`DerivedParentTask`（`AV-32`）・`TaskDelay`（`AV-33`） | `src/entity/document-model/schedule/delay-diagnostics.ts` | A | `DelayQuantities`・`Bottleneck`・`DerivedParentTask` は在る。ほかの 5 つは `TerminalPushOut`・`AnalysisWall`・`DelayMarkerState`・`LateDays` ほかを改めて作る |
+| 遅延診断のレポート（`AV-9` と同じ欄。中の名は `DelayDiagnosticsReport` のまま、綴りは波 C） | `src/entity/document-model/schedule/delay-diagnostics.ts` | A | 在る（欄を改める） |
+| `DelayFixLink`（`AV-38`）・`DelayFixValue`（`AV-34` の `before`）・`DelayFixChoice`（`AV-37`）・`ManualEditTarget`（`AV-36`） | `src/entity/document-model/schedule/delay-fix-methods.ts` | A | `ManualEditTarget` のほかは在る（`DelayFixOpenField` を改める） |
+| `FixProposalRow`（`AV-34`）・`FixLogRow`（`AV-35`）・`FixLogWriter`（`AV-35` の `fixedBy`） | `src/entity/document-model/schedule/delay-fixes.ts` | A | 在る（欄を改める） |
+| `Selection`（`AV-39`）・`SelectedItem`（`AV-39` の `selectedItems`）と、中の選択から写す関数 `selectionAnswerOf` | `src/adapter/agent-api-endpoint/selection-answer.ts` | B | 新しいファイル。中の `Selection`（`selection.ts`）は名を変えない |
+| `TaskSearchRow`（`AV-40`）・`CommentBoxSearchRow`（`AV-41`）と、中の検索の行から写す関数 `searchAnswerOf` | `src/adapter/agent-api-endpoint/search-answer.ts` | B | 新しいファイル。中の行（`schedule-search.ts`）は名を変えない |
+
+⚠️ 波 A の型を待つ間、波 B は上の表の名と場所に向けて書く。波 A は名と場所を変えない（変えるときは BOSS-Coordinator に告げ、本表を直す）。
+
+### 7.4 開いている PR との重なり（2026-12-26 に合流した後）
+
+PR 185・186・188・189・190・196 は本枝に合流したので、波 A・B はその上で書く（PR 196 が改めた `taskGroupLanes` の名ほか）。まだ合流していない PR:
+
+| PR | 重なる波 | 重なるファイル | 扱い |
+|:---|:---|:---|:---|
+| 184（FA-14） | A | `delay-fix-methods.ts` | 波 A の前に取り込むか、波 A が後で合流する。Integrator が順を決める |
+| `CR-918` の W1・W2（枝 `claude/project-thread-11di7n`） | A | `display-words.json` と生成物 | ③ の 15 |
+| `CR-918` の W5 ⑥（`planActualState` の中の名） | A・B | 8 ファイル | `CR-919` のコードの後（`CR-918` の文のまま） |
+
+### 7.5 波 C（綴り）
+
+`Diagnostics` → `Diagnosis`（`JDG-3512`・`JDG-3698`）。手順は下書きの 12 節。触るファイル: src 33 ファイル、試験 70 ファイル（`grep -rlE "[Dd]elayDiagnostics" src tests` で数え直す）。A と B の後。
+
+## 8. 場面（Gherkin。波 A・B の試験と、Verifier が照らす場面）
+
+```gherkin
+Feature: The delay diagnosis answer names what each value means
+
+  Scenario: An AI reads the delay diagnosis with meaningful names
+    Given a document with a status date and a chain of tasks that runs late
+    When the AI calls readDelayDiagnosis with no parts
+    Then the answer has isDiagnosed true
+    And every entry of diagnosisMarks has taskUid and diagnosisMark
+    And every finding has findingReason and a fixStageIndex from 0 to 5
+    And no value in the answer matches the row id form "[A-Z]{2,3}-[0-9]+"
+
+  Scenario: An AI sends a part name of Agent API 1.x
+    When the AI calls readDelayDiagnosis with parts ["markerStates"]
+    Then GRS Relay refuses the call with the reason malformedRequest without calling the page
+    And the refusal message names markerStates
+
+  Scenario: An AI sends an unknown part name to readDocument
+    When the AI calls readDocument with parts ["tasks", "taskVisuals"]
+    Then GRS Relay refuses the call with the reason malformedRequest without calling the page
+    And the refusal message names taskVisuals
+
+  Scenario: The part names are listed in the tool input
+    When the AI lists the tools of GRS Relay
+    Then the parts items of readDelayDiagnosis are the string enum of the ten part names
+    And the parts items of readDocument are the string enum of the nineteen part names
+
+Feature: Suspicion and Omission are two statuses
+
+  Scenario: A saved filter that hides Suspicion keeps Omission visible
+    Given a document saved with hiddenValues ["suspicion"] on the status column
+    And a task with only an omission finding
+    When the person opens the document and runs the Delay Diagnosis
+    Then the report shows the task with the status Omission
+
+Feature: The AI zooms the vertical axis the way a person does
+
+  Scenario: verticalZoomTo to a larger ratio
+    Given a drawn page with the vertical ratio 1 and task groups that can show deeper
+    When the AI sends verticalZoomTo with targetRatio 3
+    Then the automatically shown depth is the deepest depth that changes the drawn task groups
+    And the vertical ratio is exactly 3
+    And verticalZoomInRequested happened once
+
+  Scenario: verticalZoomTo to a smaller ratio keeps the levels
+    Given a drawn page with the vertical ratio 2.5 and four levels of task groups shown
+    When the AI sends verticalZoomTo with targetRatio 0.01
+    Then the vertical ratio is the smallest vertical ratio
+    And four levels of task groups are still shown
+
+  Scenario: verticalZoomTo to the current ratio changes nothing
+    Given the vertical ratio 2 and task groups A1 and A2 that are hiddenUntilZoomIn
+    When the AI sends verticalZoomTo with targetRatio 2
+    Then the vertical ratio is 2
+    And A1 and A2 are still hiddenUntilZoomIn
+    And the edit history has no new step
+
+  Scenario: verticalZoomIn takes no field
+    When the AI sends verticalZoomIn with targetRatio 3
+    Then the batch is refused with the reason malformedRequest
+
+  Scenario: The AI can no longer write the vertical zoom directly
+    When the AI sends editDocumentSettings with set verticalZoom ratio 3
+    Then the batch is refused with the reason malformedRequest
+    And the refusal message names the field /set/verticalZoom
+
+  Scenario: The screen command is not offered to the AI
+    When the AI reads the commands schema
+    Then no command has the type editVerticalZoom
+
+  Scenario: Undo after a zoom in that showed hidden task groups
+    Given task groups A1 and A2 that are hiddenUntilZoomIn
+    When the AI sends verticalZoomIn
+    And the AI undoes its last edit
+    Then A1 and A2 are hiddenUntilZoomIn again
+    And the vertical ratio and the depth stay as the zoom in left them
+```
+
+⭐ 部分の名は、道具の入力の形で列挙に閉じ、列挙に無い名は取次が `malformedRequest` で断る（`AG-15` に 1 文、Reviewer の H2。③ の 9）。
+
+## 9. AI に見える英語の文（BGQA92 の問 9〜11、BGQA94、BGQA95 の答え。表 T-108 と `AM-9` に入れた）
+
+```text
+verticalZoomIn   Zooms the vertical axis in by one press of the vertical (+) button. Send verticalZoomIn alone in a batch, after the edits that change the rows.
+verticalZoomOut  Zooms the vertical axis out by one press of the vertical (-) button. At the smallest vertical ratio, one press shows one level of task groups fewer. Send verticalZoomOut alone in a batch, after the edits that change the rows.
+verticalZoomTo   Presses the vertical (+) or (-) button until the vertical ratio reaches targetRatio, and ends with the vertical ratio at exactly targetRatio, or at the end of the range when targetRatio is outside the range. Send verticalZoomTo alone in a batch, after the edits that change the rows.
+undoEdit         Zooms are not steps of the edit history, except that a zoom in that makes hiddenUntilZoomIn task groups appear writes one step for those task groups.
+```
+
+初見の AI の読み（Sonnet、毎回新しい読み手）: 案 b 27/27、ちょうど `targetRatio` の文 36/36（`/mnt/project-files/bgqa95/blind/`）。
+
+`AM-19` の英語の説明は、名を新しい名に替え、行 ID の数の読み方の 2 文を下の 2 文に替えた（下書きの 3 節）。
+
+```text
+delays lists every task that is Delayed against the status date, one entry per task: taskUid, delayWorkingDays (the working days of the delay) and progressStatus (inProgress: In progress past the planned finish; notStarted: Not started past the planned start; suspendedWithResumeDate: suspended past the planned resume date).
+diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed).
+```
+
+## 10. 台帳に写す文（Integrator へ）
+
+| 台帳 | 写す文 |
+|:---|:---|
+| `rulings.md`（BGQA97 の問 1 の a） | ⭐ 「97OK」（2026-12-26 14:54 JST。GQA BGQA97 の問 1「新しい名 17 個」。`docs/development-records/owner-qa/goodrelax-qa-b97-agent-api-answer-names.md`）: 表のとおり全部。`columns[].key` と `cells[].column` はどちらも `columnKey`（同じ値に同じ名）。当てる所 `agent-api-members.json`（`CR-919`）。JDG の番号が付いたら、用語集の 7 語の `checkedBasis` と改名の記録の `basis`（今は `JDG-4780`・`JDG-4807`）に足す |
+| `rulings.md`（JDG-4833〜4835 の注） | ⭐ BGQA95 の問 1 の b で、`JDG-3675` の「向きに逆らう数は断る」は無くなり、「今と同じ数は断らず、何も変えない（帯も出さない）」に改まった。目標が小さい `verticalZoomTo` は下限で止まり、段を減らさない |
+| `rulings.md`（JDG-4836・4837 の注） | ⭐ `JDG-3301` の「やめた名は専用の理由で断り代わりの名を返す」の 1 文を改めた（表 T-035 の `AG-15`）。ほかの決まりは残す |
+| `rulings.md`（JDG-4786 の注） | ⚠️ `CR-919` は名 `actualFinishWithResumeValid` を Agent API から外した。表 T-310 の `VC-8` の行と src の `VC-8` を消す CR は、まだ無い |
+| 名簿（CR の一覧） | `CR-919` を open で足し、0.1 の表の 28 行の裁定を「`CR-919` が当てる」に写す |
+| `handoff.md` | 本 PR と波 A・B は同じ取り込みで入れる（型検査）。`grsApp`・`grsRelay` の BuiltAt を上げる |

@@ -393,7 +393,7 @@ const planEndOf = (loop: FrameLoop, uid: number): Point => {
 }
 
 const groundOf = (loop: FrameLoop): Point => {
-  const area = frameOf(loop).regions.taskGroupArea
+  const area = frameOf(loop).regions.taskGroupLanes
   return { x: area.x + area.width - 4, y: area.y + area.height - 4 }
 }
 
@@ -491,7 +491,7 @@ describe('CR-560 fixture premises', () => {
 const LIMITS: SettingsLimits = {
   zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'],
   zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'],
-  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
+  taskGroupLanesWidthWithoutTaskGroupPanel: 982,
 }
 
 const PICKED_ROOT: Selection = { items: [{ kind: 'task', uid: ROOT }], isOrdered: true } as unknown as Selection

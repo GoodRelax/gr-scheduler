@@ -426,7 +426,7 @@ interface Bench {
   drawnTaskGroups(): readonly string[]
   picture(): string
   tallestBand(): number
-  taskGroupAreaHeight(): number
+  taskGroupLanesHeight(): number
 }
 
 // Why: one queue for every bench of a case; a queue per bench loses the frames of an earlier bench
@@ -495,7 +495,7 @@ function bench(document: Document): Bench {
       }
     },
     wheel: (modifiers, notches) => {
-      const area = frame().regions.taskGroupArea
+      const area = frame().regions.taskGroupLanes
       const input: WheelInput = {
         kind: 'wheel',
         x: area.x + area.width / 2,
@@ -525,7 +525,7 @@ function bench(document: Document): Bench {
     picture: () =>
       JSON.stringify({ rows: drawnTaskGroups(), plans: planHeights(), bands: frame().layout.taskGroups.map((one) => one.height.toFixed(6)) }),
     tallestBand: () => Math.max(...frame().layout.taskGroups.map((one) => one.height)),
-    taskGroupAreaHeight: () => frame().regions.taskGroupArea.height,
+    taskGroupLanesHeight: () => frame().regions.taskGroupLanes.height,
   }
 }
 
@@ -720,7 +720,7 @@ describe('T6 -- the FR-016 ceiling below one S-53 step from ratio 1', () => {
   const stackedAtTheFloor = (): number => {
     for (let stacked = 0; stacked <= 80; stacked += 1) {
       const probe = bench(documentOf(SHALLOW, AT_THE_FLOOR(1), stacked))
-      if (probe.tallestBand() >= probe.taskGroupAreaHeight()) return stacked
+      if (probe.tallestBand() >= probe.taskGroupLanesHeight()) return stacked
     }
     throw new Error('no stacked band reached the task group area at ratio 1')
   }
