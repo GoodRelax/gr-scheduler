@@ -714,6 +714,7 @@ function commandInDocumentTimeZone(document: Document, command: DocumentCommand)
   const days = COMMAND_CALENDAR_DAYS[command.type] ?? []
   if (dateTimes.length === 0 && days.length === 0) return command
   // Why: only an offset needs the time zone; without one the conversion is the calendar day's, whatever the zone.
+  /** @purity pure */
   const toZone = (text: string): string | null => {
     const day = convertedDateTimeOf(text, 0, 0, true)
     if (!day.isOffsetDropped) return day.text

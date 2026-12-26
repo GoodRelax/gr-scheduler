@@ -243,9 +243,9 @@ interface ConvertedDate {
 
 /** @purity pure */
 function convertedDatesOf(schedule: ScheduleData, toMinutes: number, fromMinutes: number): readonly ConvertedDate[] {
-  return dateRowsOf(schedule).flatMap(({ row, columns, ...where }) => {
+  return dateRowsOf(schedule).flatMap(/** @purity pure */ ({ row, columns, ...where }) => {
     const cells: Readonly<Record<string, unknown>> = { ...row }
-    return columns.flatMap((column) => {
+    return columns.flatMap(/** @purity pure */ (column) => {
       const value = cells[column]
       if (typeof value !== 'string') return []
       const done = convertedDateTimeOf(value, toMinutes, fromMinutes, DAY_KEPT_ENTITIES.has(where.entity))

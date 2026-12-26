@@ -8,7 +8,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import { scheduleDataZoneKeyOf, zoneClockOf } from '../../entity/document-model/schedule/schedule'
 import type { OffsetDateValueTold } from '../../adapter/screen-renderer/screen-renderer'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { ImportFormat, OpenChoice } from '../../use-case/import-document/import-document'
+import type { ImportRequest, OpenChoice } from '../../use-case/import-document/import-document'
 import {
   NOTICE_DISPLAY_OF_REASON,
   NOTICE_WORDS_ROW_OF_REASON,
@@ -34,7 +34,7 @@ export interface ConversionTelling {
 export function convertedAsLanding(
   telling: ConversionTelling,
   incoming: Document,
-  landing: { readonly current: Document; readonly choice: OpenChoice; readonly format: ImportFormat },
+  landing: { readonly current: Document; readonly choice: OpenChoice; readonly format: ImportRequest['format'] },
 ): Document {
   const incomingZone = scheduleDataZoneKeyOf(incoming.scheduleData)
   const isIntoCurrent = landing.choice !== 'replace'
@@ -79,7 +79,7 @@ export function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
   /** @purity non-pure */
   const insertValues = (reason: NoticeReason, values: OffsetDateValueTold): void => void inserted.set(NOTICE_WORDS_ROW_OF_REASON[reason], values)
   /** @purity semi-pure-mutable */
-  const counted = (): readonly ReportedCount[] => [...counts].map(([reason, count]) => {
+  const counted = (): readonly ReportedCount[] => [...counts].map(/** @purity pure */ ([reason, count]) => {
     const values = inserted.get(reason)
     return values === undefined ? { reason, count } : { reason, count, insertedValues: values }
   })
