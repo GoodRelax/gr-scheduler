@@ -732,8 +732,8 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-154 | `mspdi-child-placement.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-155 | `mspdi-fade-frames.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-156 | `mspdi-imported-task-groups.ts` | 内部 | pure |  | 🔧 実装済 |
-| UF-274 | `mspdi-calendars.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1b —— `mspdi-codec.ts` から割る） |
-| UF-273 | `mspdi-tasks.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1b —— `mspdi-codec.ts` から割る） |
+| UF-274 | `mspdi-calendars.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-273 | `mspdi-tasks.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-293 | `opened-file-decoding.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 2a —— `document-intake.ts` から割る） |
 | UF-289 | `saved-file-encoding.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 2a —— `document-file-flow.ts` から割る） |
 
@@ -827,7 +827,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-83 | `schedule-overlays.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-248 | `pulled-labels.ts` | 内部 | pure |  | 🔧 実装済（`CR-887`・`CR-888` —— 左の外から始まる形の札を、描くときに左端へ寄せ、印を描く） |
 | UF-254 | `beneath-picture-pieces.ts` | 内部 | pure |  | 🔧 実装済（`CR-897` の波 4 —— 下の絵を鍵の付いた断片で組み、スクロールとパンを平行移動で当てる） |
-| UF-283 | `progress-mark-figures.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1b —— `schedule-task-figures.ts` から割る） |
+| UF-283 | `progress-mark-figures.ts` | 内部 | pure |  | 🔧 実装済 |
 
 ---
 
