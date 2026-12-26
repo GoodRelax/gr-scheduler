@@ -31,6 +31,8 @@ const CD_7_WRITE_ORDER = [
 ]
 const CD_7_NONE_BEFORE =
   '前に残る実体が無いとき、`GRS` は、消す実体の `uid` を持っていた持ち越しの要素から、位置のキーを消すこと —— 位置のキーの無い要素は、一覧の先頭に来る'
+const CD_7_SAME_ROW =
+  'キーを書き換えた結果、2 つ以上の持ち越しの要素が同じ実体を指すとき、`GRS` は、それらの要素を、書き換える前に MSPDI に書いた順のまま並べること'
 const CD_7_MOVED = '⭐ 指す先の実体を動かしたとき、`GRS` は、位置のキーを書き換えないこと'
 
 const TEMPLATE_READ = documentFromJson(
@@ -151,6 +153,7 @@ describe('CR-918 W4b -- the manuscript these cases are driven by', () => {
   it.each([
     ['the rewrite to the nearest row before', CD_7_REWRITES],
     ['no row before: the key goes and the element goes first', CD_7_NONE_BEFORE],
+    ['two elements on one row: the order written before', CD_7_SAME_ROW],
     ['a moved row: no rewrite', CD_7_MOVED],
   ])('CD-7 of table T-050 still says %s', (_what, clause) => {
     expect(CD_7).toContain(clause)
