@@ -3762,8 +3762,8 @@
     "ja": "ボトルネック経路"
    },
    "definition": {
-    "en": "Bottleneck path: the ancestor tasks of a bottleneck, from the top of the WBS down to the bottleneck.",
-    "ja": "ボトルネック経路: WBS の上からボトルネックまでの、ボトルネックの祖先のタスク。"
+    "en": "Bottleneck path: the ancestor tasks of a bottleneck, from the top of the WBS down to the bottleneck. readDelayDiagnosis marks the tasks of a bottleneck path with the diagnosis mark bottleneckPath in diagnosisMarks. The list bottleneckAncestorTaskUids of a bottleneck is a separate list: the ancestor tasks from the parent of the bottleneck up to the top.",
+    "ja": "ボトルネック経路: WBS の上からボトルネックまでの、ボトルネックの祖先のタスク。readDelayDiagnosis は、ボトルネック経路のタスクに diagnosisMarks の診断の印 bottleneckPath を付ける。ボトルネックの bottleneckAncestorTaskUids は別の並びで、ボトルネックの親から最上位までの祖先のタスクを持つ。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -3808,8 +3808,8 @@
     "ja": "疑義"
    },
    "definition": {
-    "en": "Suspicion: a task that holds a set of values that fit together but look unlikely against the dependencies, the parent-child links or the status date. GRS stops short of calling this set an error. The Unreliable finding handles contradictions between values.",
-    "ja": "疑義: 両立はするが、依存・親子・基準日と照らすとありそうにない値の組を持つタスク。GRS は、これを誤りと断定しない。値どうしの矛盾は「信用できない」が扱う。"
+    "en": "Suspicion: a task that holds a set of values that fit together but look unlikely against the dependencies, the parent-child links or the status date. GRS stops short of calling this set an error. The Unreliable finding handles contradictions between values. Suspicion is also one status of the Delay Diagnosis Report table, apart from Omission.",
+    "ja": "疑義: 両立はするが、依存・親子・基準日と照らすとありそうにない値の組を持つタスク。GRS は、これを誤りと断定しない。値どうしの矛盾は「信用できない」が扱う。疑義は、遅延診断レポートの表のステータスの 1 つでもあり、記載漏れとは別のステータスである。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -3831,8 +3831,8 @@
     "ja": "記載漏れ"
    },
    "definition": {
-    "en": "Omission: a task that leaves empty an actual date-time or a parent that it should have. One example is a task whose actual start is empty, although all the dependency ends that gate its start have occurred and its planned start comes before the status date.",
-    "ja": "記載漏れ: 書くべき実績の日時、または親が空のままのタスク。たとえば、着手を縛る依存の端がすべて起きていて、予定の開始が基準日より前なのに、実績の開始が空のタスク。"
+    "en": "Omission: a task that leaves empty an actual date-time or a parent that it should have. One example is a task whose actual start is empty, although all the dependency ends that gate its start have occurred and its planned start comes before the status date. Omission is also one status of the Delay Diagnosis Report table, apart from Suspicion.",
+    "ja": "記載漏れ: 書くべき実績の日時、または親が空のままのタスク。たとえば、着手を縛る依存の端がすべて起きていて、予定の開始が基準日より前なのに、実績の開始が空のタスク。記載漏れは、遅延診断レポートの表のステータスの 1 つでもあり、疑義とは別のステータスである。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -29216,8 +29216,8 @@
     "ja": "DelayDiagnosisReport"
    },
    "definition": {
-    "en": "The delay diagnosis report as a frozen value, with the fix proposals and the fix log.",
-    "ja": "遅延診断のレポートを凍結した値。修正案と修正の記録を含む。"
+    "en": "The delay diagnosis report as a frozen value: whether GRS diagnosed the schedule (isDiagnosed), the status date and the lists of the diagnosis, with the fix proposals and the fix log.",
+    "ja": "遅延診断のレポートを凍結した値。診断したか（isDiagnosed）、基準日、診断の並びと、修正案と修正の記録を含む。"
    },
    "renames": [
     {
@@ -33964,8 +33964,8 @@
     "ja": "readDelayDiagnosis"
    },
    "definition": {
-    "en": "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log. Changes neither the screen nor the document. This is the only exact delay analysis. All amounts are working minutes. dependencyDelayMinutes is how far predecessors push the task's start; internalDelayMinutes is how far its estimated finish runs past its start plus its planned length (0 for a parent task); delayContributionMinutes is the part of the delay of end tasks (milestones and tasks with no successor) that this task causes, summed over the endTasksReached end tasks it reaches. endTaskDelays holds, for each end task, endTaskDelayMinutes (its estimated finish past its planned finish) and givenTo (the tasks that caused it, with their minutes). To turn minutes into days, divide by the document's project.minutesPerDay (480 when it is absent); the screen shows a delay contribution rounded up to whole days. diagnosisBlockers lists where the diagnosis stopped, one diagnosis blocker per cause task: row is its kind, told by the number it ends in (1 a task whose own values contradict each other, 2 a task whose parent GRS cannot infer, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first. A milestone that heads its own task group (no task of that task group starts on an earlier day) is the origin of the schedule: it needs no predecessor and is no diagnosis blocker. Two diagnosis blockers of the same kind differ by causeUid; their stoppedUids can be the same list, as for tasks whose dependencies form a loop.",
-    "ja": "遅延診断のレポートを凍結した値で返す。指摘、信用できない値、ボトルネックとボトルネック経路、修正案と修正の記録。画面も文書も変えない。正確な遅れの解析はこれだけである。量はすべて稼働の分。dependencyDelayMinutes は先行がタスクの開始をどれだけ押したか。internalDelayMinutes は終了見込みが、開始に予定の長さを足した時をどれだけ過ぎるか（親タスクは 0）。delayContributionMinutes は、このタスクが引き起こす末端タスク（マイルストーンと後続の無いタスク）の遅れの分で、届く endTasksReached 個の末端タスクについて足す。endTaskDelays は末端タスクごとに endTaskDelayMinutes（終了見込みが予定の終了を過ぎる分）と givenTo（それを引き起こしたタスクとその分）を持つ。分を日にするには、文書の project.minutesPerDay で割る（無ければ 480 で割る）。画面は遅延寄与を日に切り上げて見せる。diagnosisBlockers は診断が止まった所を、原因のタスクごとに 1 つの診断阻害として並べる。row は診断阻害の種類で、末尾の数で分かる（1 は自分の値が食い違うタスク、2 は親を推せないタスク、3 は先行の無いマイルストーン）。causeUid は原因のタスク、stoppedUids は診断せずに残ったタスクで、原因が先頭。自分のタスクグループの頭に立つマイルストーン（そのタスクグループのどのタスクもそれより前の日に始まらない）は日程の起点であり、先行が要らず、診断阻害ではない。同じ種類の 2 つの診断阻害は causeUid で違い、依存が循環したタスクのように stoppedUids は同じ並びになりうる。"
+    "en": "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected). Changes neither the screen nor the document. readDelayDiagnosis is the only exact delay analysis. All amounts are working minutes. dependencyDelayMinutes is how far predecessors push the task's start; internalDelayMinutes is how far the task's projected finish runs past the task's start plus the task's planned length (0 for a parent task); delayContributionMinutes is the part of the delay of end tasks (milestones and tasks with no successor) the task causes, summed over the reachedEndTaskCount end tasks the task reaches. endTaskDelays holds, for each end task, endTaskDelayMinutes (the end task's projected finish past the end task's planned finish) and delayContributions (the tasks that caused the delay, with the minutes of each task). To turn minutes into days, divide by the document's project.minutesPerDay (when project.minutesPerDay is null, the value the description of project.minutesPerDay in the document schema gives); the screen shows a delay contribution rounded up to whole days. diagnosisBlockers lists where the diagnosis stopped, one entry per cause task: causeType tells why (contradiction: a task whose own values contradict each other; derivedParentUndetermined: a task whose parent cannot be inferred; milestoneWithoutPredecessor: a milestone with no predecessor); causeTaskUid is the cause task; stoppedTaskUids are the tasks left undiagnosed, the cause first. A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no diagnosis blocker. Two diagnosis blockers of the same causeType differ by causeTaskUid; the stoppedTaskUids of the two diagnosis blockers can be the same list, as for tasks whose dependencies form a loop. delays lists every task that is Delayed against the status date, one entry per task: taskUid, delayWorkingDays (the working days of the delay) and progressStatus (inProgress: In progress past the planned finish; notStarted: Not started past the planned start; suspendedWithResumeDate: suspended past the planned resume date). diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed). In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint. delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone. When you show only part of a long list, say how many entries the whole list holds.",
+    "ja": "遅延診断のレポートを凍結した値で返す。指摘・信用できない値・ボトルネック・ボトルネック経路と、修正案と修正の記録を含み、修正の記録の行は直した書き手（fixedBy）を持つ。画面も文書も変えない。正確な遅延の解析は readDelayDiagnosis だけが返す。量はすべて稼働の分である。dependencyDelayMinutes は先行タスクに押された開始の遅れ、internalDelayMinutes は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、delayContributionMinutes は各タスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く reachedEndTaskCount 個の末端について足したもの。endTaskDelays は末端のタスクごとに endTaskDelayMinutes と delayContributions を持つ。diagnosisBlockers は診断が止まった所の並びで、causeType（止まった訳）・causeTaskUid（原因のタスク）・stoppedTaskUids（診断しなかったタスク）を持つ。delays は基準日に対して遅れたタスクを並べ、diagnosisMarks はタスクごとの診断の印を持つ。findings の findingType は矛盾・疑義・記載漏れを言い、findingReason は観点の名である。uid だけで指すタスクを人に見せるときは、readTableRows か readDocument で名を読む。"
    },
    "renames": [
     {
@@ -34153,8 +34153,8 @@
     "ja": "applyFixProposals"
    },
    "definition": {
-    "en": "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
-    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つのバッチとして当てる。バッチは「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。"
+    "en": "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made. A row is named by the key fixProposals gives it (findingReason, taskUid, propertyField and the word of the choice, joined with colons).",
+    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つのバッチとして当てる。バッチは「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。行は fixProposals が付けるキー（findingReason・taskUid・propertyField・択の語をコロンでつないだ形）で名指す。"
    },
    "renames": [
     {
@@ -34190,8 +34190,8 @@
     "ja": "fixProposalKeys"
    },
    "definition": {
-    "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists them in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks them",
-    "ja": "当てる修正案の行のキー。readDelayDiagnosis が fixProposals に並べるとおりに書く。空の並びは、画面の「推奨案をすべてチェック」が選ぶのと同じ推奨の行を当てる。"
+    "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists them in fixProposals. A key joins four names with colons: findingReason, taskUid, propertyField and the word of the choice (for example dependencyCycle:12:actualStartField:-). An empty list issues the recommended rows, as the screen's adopt-all button picks them",
+    "ja": "当てる修正案の行のキー。readDelayDiagnosis が fixProposals に並べるとおりに書く。キーは findingReason・taskUid・propertyField・択の語の 4 つをコロンでつないだ形（例 dependencyCycle:12:actualStartField:-）。空の並びは、画面の「推奨案をすべてチェック」が選ぶのと同じ推奨の行を当てる。"
    },
    "renames": [
     {
@@ -36997,7 +36997,7 @@
    },
    "definition": {
     "en": "Edits the document settings, which say how the schedule is shown. `set` writes the listed properties and `clear` removes the listed optional ones; a property in both is refused (`fieldSetAndCleared`). Pins and table windows have their own commands (`pinTaskGroup`, `unpinTaskGroup` and `editTableWindow`). `fitDayRange` is written whole: its `type`, and for `fixed` its `firstDay` and `lastDay`. Setting `viewTimeZone` converts only the shown times; the stored values stay the same.",
-    "ja": "日程の見せ方を言う文書設定を編集する。set は並べたプロパティを書き、clear は並べた省けるプロパティを取り除く。両方にあるプロパティは断る（fieldSetAndCleared）。ピン止めと表の見え方には自分の命令がある（pinTaskGroup・unpinTaskGroup・editTableWindow）。fitDayRange は、type と、fixed なら firstDay・lastDay と一緒にまるごと書く。viewTimeZone を設定しても換算するのは見せる時刻だけで、保存した値は変わらない。"
+    "ja": "日程の見せ方を言う文書設定を編集する。set は並べたプロパティを書き、clear は並べた省けるプロパティを取り除く。両方にあるプロパティは断る（fieldSetAndCleared）。ピン止めと表の見え方には自分の命令がある（pinTaskGroup・unpinTaskGroup・editTableWindow）。fitDayRange は、type と、fixed なら firstDay・lastDay と一緒にまるごと書く。viewTimeZone を設定しても換算するのは見せる時刻だけで、保存した値は変わらない。縦の倍率と深さは書かない。AI は verticalZoomIn・verticalZoomOut・verticalZoomTo を送り、画面は editVerticalZoom で書く。"
    },
    "xGroup": "settingsCommands",
    "checkedBasis": [
@@ -37195,6 +37195,7 @@
    "xOwner": "verticalZoomTo",
    "checkedBasis": [
     "JDG-4811",
+    "JDG-4812",
     "JDG-4833",
     "JDG-3674"
    ],
@@ -37642,8 +37643,8 @@
     "ja": "DelayDiagnosisReport"
    },
    "definition": {
-    "en": "The result of the Delay Diagnosis: the outcome, the status date, the findings, the bottlenecks, the end task delays and the diagnosis blockers.",
-    "ja": "遅延診断の結果。結果の別、基準日、指摘、ボトルネック、末端タスクごとの遅れ、診断阻害。"
+    "en": "The result of the Delay Diagnosis: whether GRS diagnosed the schedule (isDiagnosed), the status date, the findings, the bottlenecks, the end task delays and the diagnosis blockers.",
+    "ja": "遅延診断の結果。診断したか（isDiagnosed）、基準日、指摘、ボトルネック、末端タスクごとの遅れ、診断阻害。"
    },
    "renames": [
     {

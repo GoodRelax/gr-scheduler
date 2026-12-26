@@ -372,8 +372,8 @@
       "name": "includesPassthrough",
       "type": "boolean",
       "meaning": {
-       "ja": "MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を含めるか —— 省けば `false`",
-       "en": "Whether to keep the MSPDI pass-through fields (grs.passthrough); false when omitted"
+       "ja": "MSPDI の持ち越しの欄（スケジュールデータの群 `passthroughCalendars`・`passthroughTasks`・`passthroughResources`・`passthroughAssignments` と、要素ごとの `grs.passthrough`）を含めるか —— 省けば `false` で、答えはどれも持たない（文書は持ち続ける、CR-919）",
+       "en": "Whether to keep the data GRS carries over from MSPDI unread: the scheduleData groups passthroughCalendars, passthroughTasks, passthroughResources and passthroughAssignments, and the grs.passthrough key of each element. false when omitted; the answer then has none of them, though the document keeps them"
       }
      },
      {
@@ -451,10 +451,11 @@
     "carries": {
      "ja": [
       "いま選ばれている対象。",
-      "選んだ順序を保つ"
+      "`isInSelectionOrder` が真のとき、`selectedItems` は人が選んだ順に並ぶ —— 範囲選択と全選択で作った選択では順が分からず、偽（表 T-023c の `SL-7b`）"
      ],
      "en": [
-      "What the person has selected now, in the order the person selected the items."
+      "What the person has selected now.",
+      "isInSelectionOrder is true when selectedItems is in the order the person selected the items, and false when the order is not known, for example after a range selection or after selecting everything."
      ]
     },
     "source": {
@@ -3791,7 +3792,7 @@
       "name": "progressStatusMark",
       "type": "string",
       "meaning": {
-       "ja": "進捗ステータスマーク —— `notStarted`・`inProgress`・`finished`・`suspended`・`delay`（表 T-021 の `PM-1a`・`PM-1`・`PM-2`・`PM-3`・`PM-4`、BGQA97 の問 1）、遅延診断の印を受けたときは `unreliable`・`bottleneck`・`bottleneckPath`（JDG-3742・JDG-4398）"
+       "ja": "進捗ステータスマーク —— `notStarted`・`inProgress`・`finished`・`suspended`・`delay`（表 T-021 の `PM-1a`・`PM-1`・`PM-2`・`PM-3`・`PM-4`、BGQA97 の問 1） —— `Agent API` の答えは遅延診断を出していないときの値で返すので、この 5 つだけを持つ（`AM-25`） —— 遅延診断の値 `unreliable`・`bottleneck`・`bottleneckPath`（JDG-3742・JDG-4398）は、画面の検索パネルが診断を受けたときだけ使い、`AM-19` が返す"
       }
      },
      {
@@ -3810,9 +3811,9 @@
      },
      {
       "name": "taskGroupId",
-      "type": "string",
+      "type": "string | null",
       "meaning": {
-       "ja": "タスクグループの `id`"
+       "ja": "タスクグループの `id` —— どのタスクグループにも入らないときは `null`"
       }
      }
     ],
@@ -3849,16 +3850,16 @@
      },
      {
       "name": "leaderTargetDay",
-      "type": "string",
+      "type": "string | null",
       "meaning": {
-       "ja": "線先が立つ日時（`SQ-9`）"
+       "ja": "線先が立つ日時（`SQ-9`） —— 線先が日に立たないときは `null`"
       }
      },
      {
       "name": "taskGroupId",
-      "type": "string",
+      "type": "string | null",
       "meaning": {
-       "ja": "タスクグループの `id`"
+       "ja": "タスクグループの `id` —— どのタスクグループにも入らないときは `null`"
       }
      }
     ],
