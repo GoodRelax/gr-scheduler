@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.1.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-26T05:14:33Z",
-    "documentUpdatedAt": "2026-12-26T05:14:33Z",
+    "scheduleDataUpdatedAt": "2026-12-26T06:04:22Z",
+    "documentUpdatedAt": "2026-12-26T06:04:22Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 911,
+    "highestIssuedUid": 917,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-26T14:15:00"
+      "statusDate": "2026-12-26T15:05:00"
     },
     "calendars": [
       {
@@ -18722,7 +18722,7 @@
         "resumeValid": true,
         "percentComplete": 1,
         "actualStart": "2026-12-26T10:40:00",
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): external names first (BOSS-Coordinator). More names may come; 2 h placeholder. pmo-10 2026-12-26T10:20: BGQA89 q5 b (owner 10:05): the field name for the GRS version in PNG and SVG metadata (JDG-3300) is specified here; BGQA89 q7: the screen words of 日程データ and 日程表 are renamed here too; BGQA91 answers come in before this closes. +30 min. pmo-10 2026-12-26T10:40: BGQA91 answered a at 10:36 (5 questions): the specs of the vertical-zoom command, the split of the two finding kinds, MSPDI for values that cannot be used and the leader line go here. +1 h. Waits for the second merge (859) and for the Designer stage-0 task 881. pmo-10 2026-12-26T10:45: the Designer started the draft at 10:40 (BGQA91 decided); the branch is cut after the second merge reaches develop. No longer waits for 881. pmo-10 2026-12-26T13:20: the Agent API renames grew to 71 and the vertical-zoom commands to 3 (BOSS-Coordinator 13:17). +2 h. pmo-10 2026-12-26T14:15: PR 186 (14:04) puts the four ruled behaviors in as the head of CR-918 stage 1; the Reviewer reads it; the Designer has moved to the next part.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): external names first (BOSS-Coordinator). More names may come; 2 h placeholder. pmo-10 2026-12-26T10:20: BGQA89 q5 b (owner 10:05): the field name for the GRS version in PNG and SVG metadata (JDG-3300) is specified here; BGQA89 q7: the screen words of 日程データ and 日程表 are renamed here too; BGQA91 answers come in before this closes. +30 min. pmo-10 2026-12-26T10:40: BGQA91 answered a at 10:36 (5 questions): the specs of the vertical-zoom command, the split of the two finding kinds, MSPDI for values that cannot be used and the leader line go here. +1 h. Waits for the second merge (859) and for the Designer stage-0 task 881. pmo-10 2026-12-26T10:45: the Designer started the draft at 10:40 (BGQA91 decided); the branch is cut after the second merge reaches develop. No longer waits for 881. pmo-10 2026-12-26T13:20: the Agent API renames grew to 71 and the vertical-zoom commands to 3 (BOSS-Coordinator 13:17). +2 h. pmo-10 2026-12-26T14:15: PR 186 (14:04) puts the four ruled behaviors in as the head of CR-918 stage 1; the Reviewer reads it; the Designer has moved to the next part. pmo-10 2026-12-26T15:05: CR-919 (the Agent API names) spec started 14:46; BGQA97 settled all 17 names. The CR-918 spec (PR 186, head cd78487c) passed both stage checks and waits for the third merge.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18998,7 +18998,7 @@
         "start": "2026-12-27T04:45:00",
         "finish": "2026-12-27T09:45:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table I 38 h x 0.4 over 3 seats. pmo-10 2026-12-26T14:15: started early without the spec: RVF-45 is PR 185 (check passed); RVF-51 and RVF-43 are being built.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table I 38 h x 0.4 over 3 seats. pmo-10 2026-12-26T14:15: started early without the spec: RVF-45 is PR 185 (check passed); RVF-51 and RVF-43 are being built. pmo-10 2026-12-26T15:05: RVF-51 (PR 187) checked; RVF-43 (PR 188) and RVF-44 (PR 190) are being checked.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19145,6 +19145,12 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 916,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
@@ -19259,6 +19265,12 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 917,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
@@ -19335,7 +19347,7 @@
         "start": "2026-12-27T12:45:00",
         "finish": "2026-12-28T00:45:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the amount is not known until the stage C report; 12 h placeholder, the forecast carries this range. pmo-10 2026-12-26T09:45: stage C counted (BOSS-Coordinator 09:42): ledger-only 462 rows (the integrator fixes them by a TSV of sentences; 203 need a decision first); real omissions before the beta: 22 rows visible to people or AI and 31 spec-only rows; 11 rows wait for the owner (BGQA89, 9 questions; recommended answers add 3 small code jobs); 23 rows were already after the beta (uids 211, 212, 213, 243, 245, 246, 298, 46, 35, 29, 30, 297, 19) and stay. About one Designer spec pass and two Implementer waves; goes with the Agent API names of stage 1. The 12 h placeholder stays; the extra Designer time (about 2.5 h) fits in the 2.9 h before the owner slot of 12-28 09:00. pmo-10 2026-12-26T10:20: BGQA89 (owner 10:05): q3 and q4 as recommended (2 small code jobs); q5 b goes to 883 and 884; q7 goes to 883 and 904; q2 is asked again in BGQA91.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the amount is not known until the stage C report; 12 h placeholder, the forecast carries this range. pmo-10 2026-12-26T09:45: stage C counted (BOSS-Coordinator 09:42): ledger-only 462 rows (the integrator fixes them by a TSV of sentences; 203 need a decision first); real omissions before the beta: 22 rows visible to people or AI and 31 spec-only rows; 11 rows wait for the owner (BGQA89, 9 questions; recommended answers add 3 small code jobs); 23 rows were already after the beta (uids 211, 212, 213, 243, 245, 246, 298, 46, 35, 29, 30, 297, 19) and stay. About one Designer spec pass and two Implementer waves; goes with the Agent API names of stage 1. The 12 h placeholder stays; the extra Designer time (about 2.5 h) fits in the 2.9 h before the owner slot of 12-28 09:00. pmo-10 2026-12-26T10:20: BGQA89 (owner 10:05): q3 and q4 as recommended (2 small code jobs); q5 b goes to 883 and 884; q7 goes to 883 and 904; q2 is asked again in BGQA91. pmo-10 2026-12-26T15:05: the sweep (BOSS-Coordinator 15:02) maps 66 beta rulings: 38 (+5 partly) to CR-918 (spec PR 186 checked; waves W1-W4c being built or checked), 7 to CR-919, 14 to nowhere; those 14 are now 912-917. This task stands for the CR-918 waves W1-W4c.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19401,6 +19413,12 @@
           },
           {
             "predecessorUid": 898,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 915,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19691,7 +19709,7 @@
         "start": "2026-12-26T17:30:00",
         "finish": "2026-12-26T18:00:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T13:20: BOSS-Coordinator 13:17: both wait for the owner; BGQA97 feeds the stage-1 code 884, BGQA98 feeds the FA-7 fix 910. 30 min placeholder after the UAT.",
+        "notes": "pmo-10 2026-12-26T13:20: BOSS-Coordinator 13:17: both wait for the owner; BGQA97 feeds the stage-1 code 884, BGQA98 feeds the FA-7 fix 910. 30 min placeholder after the UAT. pmo-10 2026-12-26T15:05: BGQA97 answered (17 names); BGQA98 still waits.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19807,6 +19825,214 @@
           },
           "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
         }
+      },
+      {
+        "uid": 912,
+        "name": "🌑 CR-920 の仕様: BGQA89 の答え 5 件(JDG-4786・4787・4788・4792・4793)と JDG-320(Designer)",
+        "start": "2026-12-27T18:45:00",
+        "finish": "2026-12-27T21:15:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): JDG-3165, 3289, 3547, 3474, 3297 and JDG-320 (check first whether reading refuses the document by IV-14). Put after 904 in the Designer slack before the stage-3 merge, so the beta date does not move. 2.5 h placeholder (6 items).",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "08aee500-f7c2-4d41-a740-6550d69fb0fa"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 904,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 913,
+        "name": "🌑 CR-920 の審査(Reviewer)",
+        "start": "2026-12-27T21:15:00",
+        "finish": "2026-12-27T22:15:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): 1 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "ef123435-4537-49d5-ad6e-b548934e9419"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 912,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 914,
+        "name": "🌑 CR-920 のコード(Implementer)",
+        "start": "2026-12-27T22:15:00",
+        "finish": "2026-12-28T00:45:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): 2.5 h placeholder; goes in the final merge 899.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 913,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 915,
+        "name": "🌑 CR-920 の確かめ(Verifier)",
+        "start": "2026-12-28T00:45:00",
+        "finish": "2026-12-28T01:45:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): 1 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 914,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 916,
+        "name": "🌑 規則と検査の 1 本: JDG-3412(書き出しのキーの順の試験)・JDG-4160 と JDG-4817(同じ名は同じ考えだけ)・JDG-4586(代名詞の検査)(Implementer)",
+        "start": "2026-12-26T15:05:00",
+        "finish": "2026-12-26T17:05:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): no spec needed (rules and checks). 2 h placeholder; goes in the stage-2 merge 892.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        }
+      },
+      {
+        "uid": 917,
+        "name": "🌑 CR-918 の波 W5: 中の名(JDG-3349・3361・3367・3368・3377・3461、S-236 を含む)(Implementer)",
+        "start": "2026-12-26T20:30:00",
+        "finish": "2026-12-26T22:30:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): code-only renames; part of it waits for W1 and the CR-919 code (884). 2 h placeholder; goes in the stage-3 merge 895.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 884,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
       },
       {
         "uid": 625,
@@ -37386,6 +37612,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change (BOSS-Coordinator 14:13): task 862 (the first owner merge of grs-beta.html) is removed; it never happened, and PR 159 now carries the build of the second merge, so it is one with 871 (done 14:12) and the owner merge 872 at 14:16. The FA-14 PR 184 (909, done) waits for the BGQA98 answer, so 908 now also precedes the third merge 888. PR 181, 183, 184 and 185 passed their checks. RVF-45 (PR 185) is done and RVF-51 and RVF-43 are being built ahead of 889. PR 186 is the head of CR-918 stage 1 (883). The UAT stays 14:26. Previous plan saved (89d39d032). Beta forecast stays 12-28 16:32."
+    },
+    {
+      "changedAt": "2026-12-26T06:05:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (BOSS-Coordinator 15:02, the unapplied-ruling sweep): six tasks for the 14 rulings that had no applier. 912 CR-920 spec (Designer: the five BGQA89 answers JDG-3165, 3289, 3547, 3474, 3297 and JDG-320), 913 its review, 914 its code, 915 its check (into the final merge 899); 916 one rules-and-checks job (JDG-3412, 4160, 4817, 4586; into the stage-2 merge 892); 917 CR-918 wave W5, code-only inner names (JDG-3349, 3361, 3367, 3368, 3377, 3461, S-236; after the CR-919 code 884, into the stage-3 merge 895). The CR-920 spec sits after 904 in the Designer slack before the stage-3 merge, not before 886: before 886 it would push the beta about 45 min. Previous plan saved (fca77c16e). Beta forecast stays 12-28 16:32."
     }
   ]
 }
