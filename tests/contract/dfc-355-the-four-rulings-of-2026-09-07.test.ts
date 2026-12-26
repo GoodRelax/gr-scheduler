@@ -80,7 +80,7 @@ const RS_52_NEVER_SILENTLY =
   '`GRS JSON` を読んだとき（`FR-012`）である。⭐ **件数を添えること** —— **値が変わった `Task` の数である。**⛔ **黙って数え直してはならない（MUST NOT）'
 
 const GR_21_LENGTH_IS_THE_VISIBLE_FRACTION =
-  '`GRS` は、`Scroll Thumb` の長さを、帯の長さに対する「見えている範囲 ÷ 全体」の割合にすること。'
+  '`GRS` は、`Scroll Thumb` の長さを、`Scroll Track` の長さに対する「見えている範囲 ÷ 全体」の割合にすること。'
 
 const GR_21_FLOOR_IS_S_205 =
   '`GRS` は、`Scroll Thumb` の長さの下限を `S-205` にすること。'
@@ -387,7 +387,7 @@ function regionsOf(appHeaderHeight: number): ScreenRegions {
       width: panelWidth,
       height: canvas.height,
     },
-    taskGroupArea: {
+    taskGroupLanes: {
       x: canvas.x + PANEL_WIDTH_PX,
       y: canvas.y + RULER_HEIGHT_PX,
       width: canvas.width - PANEL_WIDTH_PX - panelWidth,

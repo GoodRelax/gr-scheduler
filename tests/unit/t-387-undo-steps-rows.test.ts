@@ -39,7 +39,7 @@ describe('T-387 -- a drag that does not change the document makes no step', () =
   it('IMPS-218: a range selection (SL-3) from an empty place leaves the history empty', () => {
     const built = benchOf()
     const before = JSON.stringify(built.loop.document())
-    const area = built.loop.current()?.regions.taskGroupArea as { x: number; y: number; width: number; height: number }
+    const area = built.loop.current()?.regions.taskGroupLanes as { x: number; y: number; width: number; height: number }
     const from = { x: area.x + area.width - 20, y: area.y + area.height - 20 }
     const to = { x: area.x + 2, y: area.y + 2 }
     built.send(pointerOf('down', from.x, from.y))

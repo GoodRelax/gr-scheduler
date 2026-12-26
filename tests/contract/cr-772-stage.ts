@@ -126,7 +126,7 @@ export function contextOf(scene: Scene = {}, press: PointerPress | null = null):
     document: documentOf(scene),
     drawnTaskGroupBoxes: boxesOf(scene),
     layout: { taskGroups: boxesOf(scene).map((one) => ({ taskGroupId: one.taskGroupId })) },
-    regions: { taskGroupArea: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
+    regions: { taskGroupLanes: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,
   } as unknown as InputContext
 }
@@ -178,7 +178,7 @@ export function commandsOf(result: TranslatedInput): readonly { readonly type: s
 export const writesOf = (result: TranslatedInput): readonly MoveWrite[] =>
   commandsOf(result).filter((one): one is MoveWrite => one.type === 'moveTaskGroup')
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 export interface Placement {
   readonly parentId: string | null

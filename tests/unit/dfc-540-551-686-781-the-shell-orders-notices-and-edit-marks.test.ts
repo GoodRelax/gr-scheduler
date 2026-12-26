@@ -96,7 +96,7 @@ describe('BO-1 (DFC-551 1) -- no picture before the dimensions settle, and one r
       })
       const settled = { ...SCREEN, width: 1000 }
       loop.settleFirstFrameEnvironment(settled)
-      const area = loop.current()?.regions.taskGroupArea
+      const area = loop.current()?.regions.taskGroupLanes
       expect(area, 'BO-1: the settled frame is drawn when the call returns').toBeDefined()
       expect((area?.x ?? 0) + (area?.width ?? Infinity), 'BO-1: and it is drawn at the settled width').toBeLessThanOrEqual(settled.width)
       expect(views.length).toBeGreaterThan(0)

@@ -78,7 +78,7 @@ export function timeAxisOf(storedSettings: DocumentSettings, regions: ScreenRegi
   const place = storedViewPlaceOf(settings)
   const originDay = dayOf(place.leftEdgeDay)
   const dayOffset = Number.isFinite(place.leftEdgeDayFraction) ? place.leftEdgeDayFraction : 0
-  const originX = regions.taskGroupArea.x - (originDay === null ? 0 : dayOffset * pxPerDay)
+  const originX = regions.taskGroupLanes.x - (originDay === null ? 0 : dayOffset * pxPerDay)
   return { pxPerDay, originDay, originX }
 }
 
@@ -113,10 +113,10 @@ export function fixedFitSpanOf(
 /** @purity pure */
 export function shownSpanOf(
   axis: TimeAxis,
-  taskGroupArea: ScreenRegions['taskGroupArea'],
+  taskGroupLanes: ScreenRegions['taskGroupLanes'],
 ): { readonly start: CalendarDay; readonly finish: CalendarDay } | null {
-  const start = dateAtX(axis, taskGroupArea.x)
-  const finish = dateAtX(axis, taskGroupArea.x + Math.max(0, taskGroupArea.width - 1))
+  const start = dateAtX(axis, taskGroupLanes.x)
+  const finish = dateAtX(axis, taskGroupLanes.x + Math.max(0, taskGroupLanes.width - 1))
   return start === null || finish === null ? null : { start, finish }
 }
 

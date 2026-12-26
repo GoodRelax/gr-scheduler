@@ -150,7 +150,7 @@ const ONE_TASK_GROUP = documentOf({
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
-const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 const planOf = (document: Document, commands: readonly DocumentCommand[]): ChangePlan =>
   planDocumentChange({

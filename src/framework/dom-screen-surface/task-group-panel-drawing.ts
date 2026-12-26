@@ -368,25 +368,25 @@ function appendFoldingGrid(host: Document, row: HTMLElement, title: TaskGroupTit
   foldingGrid.setAttribute(ROW_FOLDING_GRID_MARK, 'true')
   row.append(foldingGrid)
 
-  if (title.expander !== null) {
-    const open = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-58', title.expander.canOpen, anchoredIn)
-    open.setAttribute('data-can-open', String(title.expander.canOpen))
+  if (title.taskGroupButtons !== null) {
+    const open = taskGroupControlElement(host, ROLE.taskGroupButtons, 'IC-58', title.taskGroupButtons.canOpen, anchoredIn)
+    open.setAttribute('data-can-open', String(title.taskGroupButtons.canOpen))
     open.setAttribute(
       'style',
       open.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.open),
     )
     foldingGrid.append(open)
 
-    const close = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-59', title.expander.canClose, anchoredIn)
-    close.setAttribute('data-can-close', String(title.expander.canClose))
+    const close = taskGroupControlElement(host, ROLE.taskGroupButtons, 'IC-59', title.taskGroupButtons.canClose, anchoredIn)
+    close.setAttribute('data-can-close', String(title.taskGroupButtons.canClose))
     close.setAttribute(
       'style',
       close.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.close),
     )
     foldingGrid.append(close)
 
-    const closeBelow = taskGroupControlElement(host, ROLE.taskGroupExpander, 'IC-77', title.expander.canCloseBelow, anchoredIn)
-    closeBelow.setAttribute('data-can-close-below', String(title.expander.canCloseBelow))
+    const closeBelow = taskGroupControlElement(host, ROLE.taskGroupButtons, 'IC-77', title.taskGroupButtons.canCloseBelow, anchoredIn)
+    closeBelow.setAttribute('data-can-close-below', String(title.taskGroupButtons.canCloseBelow))
     closeBelow.setAttribute(
       'style',
       closeBelow.getAttribute('style') + rowControlCellStyle(ROW_FOLDING_CELLS.closeBelow),
@@ -394,8 +394,8 @@ function appendFoldingGrid(host: Document, row: HTMLElement, title: TaskGroupTit
     foldingGrid.append(closeBelow)
   }
 
-  // Trap: outside the expander block: expander is null on a leaf, where HF-13 still draws IC-90.
-  const openOneLevel = taskGroupControlElement(host, ROLE.taskGroupExpander, OPEN_ONE_LEVEL_ENTRY, title.canOpenOneLevel ?? true, anchoredIn)
+  // Trap: outside the Task Group Buttons block: taskGroupButtons is null on a leaf, where HF-13 still draws IC-90.
+  const openOneLevel = taskGroupControlElement(host, ROLE.taskGroupButtons, OPEN_ONE_LEVEL_ENTRY, title.canOpenOneLevel ?? true, anchoredIn)
   openOneLevel.setAttribute('data-can-open-one-level', String(title.canOpenOneLevel ?? true))
   openOneLevel.setAttribute(
     'style',
@@ -575,7 +575,7 @@ function taskGroupTitleElement(host: Document, title: TaskGroupTitle, isPinned: 
   appendFoldingGrid(host, row, title, anchoredIn)
   appendControlPair(host, row, title, anchoredIn)
 
-  const pin = taskGroupControlElement(host, ROLE.taskGroupPin, 'IC-60', true, anchoredIn)
+  const pin = taskGroupControlElement(host, ROLE.pinButton, 'IC-60', true, anchoredIn)
   pin.setAttribute('data-pinned', String(title.isPinned))
   pin.setAttribute('aria-pressed', String(title.isPinned))
   pin.setAttribute(

@@ -107,7 +107,7 @@ function spanOf(task: TaskGeometry, placed: Placed): { readonly left: number; re
 }
 
 /** @purity pure */
-function laneKeyOf(placed: Placed): string {
+function stackTierKeyOf(placed: Placed): string {
   return `${placed.taskGroupId}|${placed.stack}`
 }
 
@@ -117,7 +117,7 @@ function isReaching(one: Pulling, lefts: ReadonlyMap<string, readonly { readonly
                     edge: number): boolean {
   const label = one.drawn.label
   const right = Math.max(edge, label === null ? edge : label.x + label.width)
-  return (lefts.get(laneKeyOf(one.placed)) ?? []).some(/** @purity pure */ (other) =>
+  return (lefts.get(stackTierKeyOf(one.placed)) ?? []).some(/** @purity pure */ (other) =>
     other.uid !== one.drawn.taskUid && other.left > edge && other.left <= right)
 }
 
@@ -136,9 +136,9 @@ export function pulledGeometryOf(input: PulledGeometryInput): DrawnGeometry {
     if (placed === undefined || isCulled(barBoxOf(placed), input)) continue
     const pulled = task.labelPull == null ? null : pulledLabelOf(task.labelPull, pullEdge)
     const drawn = pulled === null ? task : pulledTaskOf(task, pulled)
-    const lane = lefts.get(laneKeyOf(placed)) ?? []
-    if (lane.length === 0) lefts.set(laneKeyOf(placed), lane)
-    lane.push({ uid: task.taskUid, left: spanOf(drawn, placed).left })
+    const stackTier = lefts.get(stackTierKeyOf(placed)) ?? []
+    if (stackTier.length === 0) lefts.set(stackTierKeyOf(placed), stackTier)
+    stackTier.push({ uid: task.taskUid, left: spanOf(drawn, placed).left })
     if (pulled !== null) pulling.push({ drawn, placed, pulled })
   }
   const hidden: Drawn = { mark: null, markBox: null, isNamePulled: false, isAssigneePulled: false, isHidden: true }
@@ -158,7 +158,7 @@ export function placedOfLayout(layout: ScheduleLayout): ReadonlyMap<number, Plac
 // Why: the frame pulls with the screen picture's own edge and culling, so a press meets the labels where they are drawn.
 /** @purity pure */
 export function screenPulledGeometryOf(geometry: DrawnGeometry, layout: ScheduleLayout, regions: ScreenRegions): DrawnGeometry {
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   return pulledGeometryOf({ geometry, placedOf: placedOfLayout(layout), pullEdge: area.x, ...drawnBoundsOf(area, 'screen') })
 }
 

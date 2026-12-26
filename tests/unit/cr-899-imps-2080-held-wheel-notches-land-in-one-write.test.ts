@@ -28,7 +28,7 @@ import { isSameDocumentLayoutInputs } from '../../src/framework/single-html-shel
 const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.json', 'utf8')) as Document
 const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }
 const SPEC = readFileSync('docs/spec/spec-ch4-17.md', 'utf8')
-const LIMITS: SettingsLimits = { zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'], taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: NOT_STORED_ZOOM_BOUNDS['S-97'], zoomMax: NOT_STORED_ZOOM_BOUNDS['S-98'], taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 const SETTINGS: DocumentSettings = {
   ...MEASURING.documentSettings,
@@ -63,7 +63,7 @@ const CONTEXT: InputContext = {
   newHighlightBoxId: 'highlight-box-minted-outside',
 }
 
-const area = REGIONS.taskGroupArea
+const area = REGIONS.taskGroupLanes
 const NO_KEYS = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const CTRL = { ...NO_KEYS, isCtrlPressed: true }
 const COMBOS = [
