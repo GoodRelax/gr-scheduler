@@ -78,34 +78,60 @@ export function minuteOfClockText(text: string): number | null {
   return minuteOfTimeText(text.trim(), CLOCK_TAIL)
 }
 
+const OFFSET = '(Z|[+-]\\d{2}:?\\d{2})'
+
+const OFFSET_OR_FRACTION = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})(?:[T ](\\d{2}:\\d{2})(?:(:\\d{2})(\\.\\d+)?${OFFSET}?)?|${OFFSET})?$`)
+
+const OFFSET_PARTS = /^([+-])(\d{2}):?(\d{2})$/
+
+const MAX_OFFSET_MINUTES = 14 * 60
+
+/** @purity pure */
+function offsetMinutesOf(offset: string | undefined, fromUtcOffsetMinutes: number): number | null {
+  if (offset === undefined || offset === 'Z') return offset === undefined ? fromUtcOffsetMinutes : 0
+  const parts = OFFSET_PARTS.exec(offset)
+  const [hours, minutes] = [Number(parts?.[2]), Number(parts?.[3])]
+  const size = hours * MINUTES_PER_HOUR + minutes
+  if (parts === null || minutes >= MINUTES_PER_HOUR || size > MAX_OFFSET_MINUTES) return null
+  return parts[1] === '-' ? -size : size
+}
+
+// Spec: IMPS-764, IV-14, MG-15
+// Why: every entrance converts through this one calculation, so one moment gives one value wherever it comes in.
+/** @purity pure */
+export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number, fromUtcOffsetMinutes: number): string | null {
+  const hit = OFFSET_OR_FRACTION.exec(text?.trim() ?? '')
+  if (hit === null || dayOf(hit[1]) === null) return null
+  const [, date, clock, seconds, fraction, timeOffset, dateOffset] = hit
+  const offset = timeOffset ?? dateOffset
+  const offsetMinutes = offsetMinutesOf(offset, fromUtcOffsetMinutes)
+  if (offsetMinutes === null) return null
+  if (clock === undefined) return offset === undefined ? hit[0] : (date as string)
+  const instant = instantOf(`${date}T${clock}${seconds ?? ''}`)
+  if (instant === null) return null
+  const shift = toUtcOffsetMinutes - offsetMinutes
+  if (shift === 0 && fraction === undefined && offset === undefined) return hit[0]
+  return `${textOfInstant(instant + shift).slice(0, -3)}${seconds ?? ':00'}`
+}
+
 export interface OffsetOrFractionText {
   readonly corrected: string
   readonly offset: string | null
   readonly offsetMinutes: number | null
 }
 
-const OFFSET_OR_FRACTION = /^(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?)((?<=:\d{2}:\d{2})\.\d+)?(Z|z|[+-]\d{2}:?\d{2})?$/
-
-const OFFSET_PARTS = /^([+-])(\d{2}):?(\d{2})$/
-
-/** @purity pure */
-function offsetMinutesOf(offset: string): number {
-  const parts = OFFSET_PARTS.exec(offset)
-  if (parts === null) return 0
-  const size = Number(parts[2]) * MINUTES_PER_HOUR + Number(parts[3])
-  return parts[1] === '-' ? -size : size
-}
+const OLD_OFFSET_OR_FRACTION = /^(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?)((?<=:\d{2}:\d{2})\.\d+)?(Z|z|[+-]\d{2}:?\d{2})?$/
 
 // Spec: IV-14, IMPS-2110
 /** @purity pure */
 export function offsetOrFractionTextOf(text: StoredText): OffsetOrFractionText | null {
   if (text === null || text === undefined) return null
-  const hit = OFFSET_OR_FRACTION.exec(text.trim())
+  const hit = OLD_OFFSET_OR_FRACTION.exec(text.trim())
   if (hit === null || (hit[2] === undefined && hit[3] === undefined)) return null
   const corrected = hit[1] as string
   if (instantOf(corrected) === null) return null
   const offset = hit[3] ?? null
-  return { corrected, offset, offsetMinutes: offset === null ? null : offsetMinutesOf(offset) }
+  return { corrected, offset, offsetMinutes: offset === null ? null : offsetMinutesOf(offset, 0) ?? 0 }
 }
 
 /** @purity pure */

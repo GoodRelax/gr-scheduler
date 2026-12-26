@@ -45,6 +45,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `compareDays` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#compareDays` | PI-1 | 2 つの日の前後 |
 | `compareDelayFixRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#compareDelayFixRows` | PI-1 | 修正案の行の既定の並びの比べ方（表 T-374） |
 | `completedCustomColor` | entry | function | `src/entity/document-model/schedule/stored-color.ts#completedCustomColor` | -- | function completedCustomColor(color: CustomColor): CustomColor |
+| `convertedDateTimeOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#convertedDateTimeOf` | PI-1 | 日時か日付の字を、換算先の UTC の差の時刻の字（`YYYY-MM-DDTHH:MM:SS`、日付だけの字は `YYYY-MM-DD`）に換算して返す純粋な関数 —— 時差を持つ字はその瞬間を換算し、時差を持たない字は与えた UTC の差の時刻として読んで換算し、小数秒は捨て、日付だけの字は時差を外して同じ日を返す。 |
 | `CustomColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#CustomColor` | -- | type CustomColor = Extract<Color, { readonly type: 'custom' }> |
 | `customColorChosen` | entry | function | `src/entity/document-model/schedule/stored-color.ts#customColorChosen` | PI-1 | カスタムカラーを選んだときの新しい綴り。 |
 | `customSideOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#customSideOf` | PI-1 | いま描いている明暗の側の値を返す（未定義の側は `CV-3` で読み込むときに導いてある）。 |
@@ -153,7 +154,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `nextWorkingDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#nextWorkingDay` | PI-1 | 起点の**翌稼働日**。 |
 | `NoWorkingDayReached` | entry | class | `src/entity/document-model/schedule/working-calendar.ts#NoWorkingDayReached` | PI-1 | 例外の型 —— 稼働日を数える歩みが、受け入れる範囲（表 T-214）の中で稼働日に着かなかった |
 | `OffsetOrFractionText` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#OffsetOrFractionText` | -- | interface OffsetOrFractionText |
-| `offsetOrFractionTextOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#offsetOrFractionTextOf` | PI-1 | 日時か日付の字が帯か小数秒を持ち、外せば読めるとき、外した字・帯の字・帯の UTC からの差（分）を答える。 |
+| `offsetOrFractionTextOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#offsetOrFractionTextOf` | -- | function offsetOrFractionTextOf(text: StoredText): OffsetOrFractionText \| null |
 | `oppositeSideHexOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#oppositeSideHexOf` | -- | function oppositeSideHexOf(hex: string): string |
 | `Paint` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Paint` | PI-1 | 型。 |
 | `PaletteColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#PaletteColor` | -- | type PaletteColor = Extract<Color, { readonly type: 'palette' }> |
@@ -2922,4 +2923,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1317 name(s) leave through a public entry (686 of them published by table T-064), 1330 more are exported by a file and not by its entry.
+Totals: 1318 name(s) leave through a public entry (686 of them published by table T-064), 1330 more are exported by a file and not by its entry.

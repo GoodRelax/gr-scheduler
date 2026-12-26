@@ -70,6 +70,7 @@ export {
   instantOf,
   isSameDay,
   MINUTES_PER_CALENDAR_DAY,
+  convertedDateTimeOf,
   offsetOrFractionTextOf,
   DAY_END_TIME,
   DAY_START_TIME,
