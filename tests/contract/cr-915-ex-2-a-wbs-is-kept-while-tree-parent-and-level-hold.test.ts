@@ -165,3 +165,81 @@ describe('CR-915 EX-2: a task whose tree parent or level changed gets the tree n
     expect(duplicatesOf(after), 'DV-16: no WBS is written twice').toEqual([])
   })
 })
+
+// Why: a nested summary task with its own task group, which the sample does not hold: Plan 1 > Screens 1.1 > Draft 1.1.1,
+// and Build 2 > Coding 2.1; the WBS of each is its outline number.
+const PLAN = 1
+const SCREENS = 2
+const DRAFT = 3
+const BUILD = 4
+const CODING = 5
+
+const fileTask = (uid: number, name: string, outline: string, isSummary: boolean, week: string): string =>
+  `<Task><UID>${String(uid)}</UID><ID>${String(uid)}</ID><Name>${name}</Name><WBS>${outline}</WBS>` +
+  `<OutlineNumber>${outline}</OutlineNumber><OutlineLevel>${String(outline.split('.').length)}</OutlineLevel>` +
+  `<Start>2026-04-${week}T08:00:00</Start><Finish>2026-04-${week}T17:00:00</Finish>` +
+  `<Milestone>0</Milestone><Summary>${isSummary ? '1' : '0'}</Summary></Task>`
+
+const WEEK_DAYS = [0, 1, 1, 1, 1, 1, 0]
+  .map((working, index) => `<WeekDay><DayType>${String(index + 1)}</DayType><DayWorking>${String(working)}</DayWorking></WeekDay>`)
+  .join('')
+
+const NESTED_TEXT = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<Project xmlns="http://schemas.microsoft.com/project">',
+  '<SaveVersion>12</SaveVersion><Name>Nested</Name><StartDate>2026-04-06T08:00:00</StartDate><MinutesPerDay>480</MinutesPerDay>',
+  `<Calendars><Calendar><UID>1</UID><Name>Standard</Name><IsBaseCalendar>1</IsBaseCalendar><WeekDays>${WEEK_DAYS}</WeekDays></Calendar></Calendars>`,
+  '<Tasks>',
+  fileTask(PLAN, 'Plan', '1', true, '06'),
+  fileTask(SCREENS, 'Screens', '1.1', true, '06'),
+  fileTask(DRAFT, 'Draft', '1.1.1', false, '06'),
+  fileTask(BUILD, 'Build', '2', true, '13'),
+  fileTask(CODING, 'Coding', '2.1', false, '13'),
+  '</Tasks>',
+  '</Project>',
+].join('\n')
+
+const wbsOf = (rows: ReadonlyMap<number, WrittenRow>, uid: number): readonly [string, string] =>
+  [rows.get(uid)?.wbs ?? '', rows.get(uid)?.wbsLevel ?? '']
+
+describe('CR-915 EX-2: a task whose parent WBS is rebuilt is rebuilt too, from the root down (DV-16 condition 3)', () => {
+  // Spec: EX-2, DV-16, DV-17
+  it('moving Screens to the end under Build writes 2.2 with level 2 and Draft 2.2.1 with level 3, and keeps Build and Coding', () => {
+    const start = imported(NESTED_TEXT)
+    const after = rowsOf(edited(start, {
+      type: 'moveTaskGroup', taskGroupId: groupOf(start, SCREENS).id, parentTaskGroupId: groupOf(start, BUILD).id, siblingIndex: 99,
+    }))
+    expect(wbsOf(after, SCREENS)).toEqual(['2.2', '2'])
+    expect(wbsOf(after, DRAFT), 'DV-16 condition 3: the child of a rebuilt task is rebuilt, though its parent and level hold').toEqual(['2.2.1', '3'])
+    expect([after.get(BUILD)?.wbs, after.get(CODING)?.wbs], 'a branch not touched keeps its WBS').toEqual(['2', '2.1'])
+  })
+
+  // Spec: EX-2, DV-16
+  it('raising Screens one level, after Build, rebuilds Screens and Draft to their tree numbers and keeps Build and Coding', () => {
+    const start = imported(NESTED_TEXT)
+    const after = rowsOf(edited(start, { type: 'moveTaskGroup', taskGroupId: groupOf(start, SCREENS).id, siblingIndex: 99 }))
+    expect(after.get(SCREENS)?.outline, 'premise: Screens went to the top level after Build').toBe('3')
+    expect([after.get(SCREENS)?.wbs, after.get(DRAFT)?.wbs]).toEqual(['3', '3.1'])
+    expect([after.get(BUILD)?.wbs, after.get(CODING)?.wbs]).toEqual(['2', '2.1'])
+  })
+
+  // Spec: EX-2, DV-16
+  it('putting Screens first under Build rebuilds Coding, whose carried 2.1 the rebuilt Screens takes, and no WBS repeats', () => {
+    const start = imported(NESTED_TEXT)
+    // Why: no command puts a task group before the tasks of its parent group, so the tree is placed in the document.
+    const tasks = (start.scheduleData.tasks ?? []).map((task) =>
+      task.uid === SCREENS ? { ...task, parentTaskUid: BUILD, siblingIndex: -1 } : task)
+    const after = rowsOf({ ...start, scheduleData: { ...start.scheduleData, tasks } })
+    expect([after.get(SCREENS)?.wbs, after.get(DRAFT)?.wbs]).toEqual(['2.1', '2.1.1'])
+    expect(wbsOf(after, CODING), 'the kept task holding the rebuilt text is rebuilt to its tree number').toEqual(['2.2', '2'])
+    expect(after.get(BUILD)?.wbs).toBe('2')
+    expect(duplicatesOf(after)).toEqual([])
+  })
+
+  // Spec: DV-16
+  it('keeps a WBS the file itself wrote twice while no rebuilt text meets it', () => {
+    const doubled = NESTED_TEXT.replace('<WBS>2.1</WBS>', '<WBS>1.1.1</WBS>')
+    const after = rowsOf(imported(doubled))
+    expect([after.get(DRAFT)?.wbs, after.get(CODING)?.wbs], 'the partner wrote the repeat, not GRS').toEqual(['1.1.1', '1.1.1'])
+  })
+})
