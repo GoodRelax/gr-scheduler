@@ -448,7 +448,7 @@ function touchedUidsOf(row: FixProposalRow): ReadonlySet<number> {
 // Why: the last applied row that wrote the finding's Task or one it names; else the last applied row.
 /** @purity pure */
 function causeOf(finding: DelayFinding, applied: readonly FixProposalRow[]): string | null {
-  const named = new Set([finding.taskUid, ...numbersIn(finding, 'childUids'), ...numbersIn(finding, 'predecessorUids'),
+  const named = new Set([finding.taskUid, ...numbersIn(finding, 'childTaskUids'), ...numbersIn(finding, 'predecessorUids'),
     ...[otherEndOf(finding)].filter((one): one is number => one !== null)])
   const cause = [...applied].reverse().find((row) => [...touchedUidsOf(row)].some((uid) => named.has(uid)))
   return (cause ?? applied.at(-1))?.key ?? null

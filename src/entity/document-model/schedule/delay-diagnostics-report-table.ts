@@ -334,6 +334,8 @@ export function compareDelayFixRows(schedule: ScheduleData): (a: FixProposalRow,
 
 // Spec: T-374, IMPS-645, IMPS-674, IMPS-683, IMPS-684
 // Why: a chain row stays right under the row that raised it, whatever order the person sorts by.
+// Why: each row is listed once, even when two rows share a key or the causes run in a loop; a row no
+// root reaches is listed after the rest, in the sort order. A stack in place of recursion keeps a long chain safe.
 /** @purity pure */
 export function delayFixRowsInOrder(
   rows: readonly FixProposalRow[],
@@ -344,13 +346,20 @@ export function delayFixRowsInOrder(
   for (const row of rows) {
     if (row.causedBy !== null && keys.has(row.causedBy)) chainsOf.set(row.causedBy, [...(chainsOf.get(row.causedBy) ?? []), row])
   }
+  const placed = new Set<FixProposalRow>()
   const ordered: FixProposalRow[] = []
   /** @purity pure */
-  const place = (row: FixProposalRow): void => {
-    ordered.push(row)
-    for (const chain of [...(chainsOf.get(row.key) ?? [])].sort(compare)) place(chain)
+  const place = (first: FixProposalRow): void => {
+    const stack = [first]
+    for (let row = stack.pop(); row !== undefined; row = stack.pop()) {
+      if (placed.has(row)) continue
+      placed.add(row)
+      ordered.push(row)
+      stack.push(...(chainsOf.get(row.key) ?? []).filter((one) => !placed.has(one)).sort(compare).reverse())
+    }
   }
   for (const row of rows.filter((one) => one.causedBy === null || !keys.has(one.causedBy)).sort(compare)) place(row)
+  for (const row of [...rows].sort(compare)) place(row)
   return ordered
 }
 
