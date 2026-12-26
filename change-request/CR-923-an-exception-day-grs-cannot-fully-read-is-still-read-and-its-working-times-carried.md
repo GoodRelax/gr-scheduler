@@ -32,7 +32,7 @@
 4. ✅ **時刻の帯は、`JDG-3261`（問いは時刻の欄も含む）と `IMPS-764` のとおり落として読み、ファイルの時間帯で数える。** 落とす帯の形も `IMPS-764` と同じ（`Z` か、`-14:00`〜`+14:00` の `±hh:mm`）にし、外れる帯（例 `+15:00`）は ④ の持てない時刻とした（2 回目の L-11）。 席の新しい決めではなく、決まった裁定を時刻の欄に当てた（Reviewer の H-2、BOSS-Coordinator の指示）。⭐ **時刻の小数秒（17 節）**: スキーマに合うファイルを時刻の小数秒で断らない。数字が 0 だけの小数秒（`.000`）は値が変わらないので落として読み、書き出しでも書かない（`EX-4` の例外）。0 でない小数秒は ④ の持てない時刻として持ち回り、プロジェクトカレンダーの稼働の例外日なら `RS-114` で並べる。断らないと約束するのは例外日の時刻だけで、曜日の行の 0 でない小数秒は 11 節の `defects.md` の候補の道（`WeekDays` を丸ごと持ち回り `IV-17` で断りうる）に残る（P216-M1 の案 a）。BGQA103 の問 1 の答え（a2）は、BOSS-Coordinator の読みでは `GRS JSON` を開くときの日付と日時の決まりで、`WorkingTime` の時刻の欄には当たらない。`JDG-3261` の「時刻は `HH:MM:SS`」は文書が持つ時刻の形で、0 の小数秒を落とした値も、持ち回る字も、この形を破らない。
 5. ⭐ **`Exceptions` の中の `Exception` でない子は、持ち回って `Exception` の後に書く。** 置いた位置を覚える鍵が無いので、何も直さないファイルでも子の位置が変わる。スキーマに合わないファイルだけで起きる（3 節の表の 7）。
 6. ⭐ **`0` の行（Project 2003 の形）で、持てない `WorkingTimes` を持つ行も、日付が 2 つあれば例外日として読む**（`IMPS-2116` の文を改めた）。今は数えずに持ち回るが、`GRS` が `Exceptions` を書くと交換相手は `0` の行を読まなくなり（`IMPS-2116` の RATIONALE、MPXJ の読み手）、その休みが MS Project の側で消える。
-7. ⭐ **持ち回る `WorkingTimes` を持つ例外日は、`IMPS-731` の「自分の時間帯を持つ例外日」とし、当てた 1 組を受けない**（Reviewer の H-1・M-1）。名前の直し・日付の直し・稼働から休みへの切り替えの後も、持ち回りは同じ例外日に付いて残り、ファイルの時間帯のまま書き戻す。利用者が後から決めた値（名前・日付・休み）はそのまま文書に入る。⭐ **休みから稼働へ切り替えたときは、持ち回りを文書から捨てる**（2 回目の N-1 の案 a）。休みの日の持ち回りは数えに使われていなかった値で、残すと画面の「稼働」・`GRS` の数え（`S-580`）・書き出す時間帯（元の時間帯）が 3 つともずれ、利用者は画面で気付けない。捨てると 3 つが `S-580` にそろい、新しい画面の語も要らない。休みの例外日はインポートの知らせに出ない（③ の 3）ので、この日だけは知らせでも見えなかった。稼働の例外日の名前と日付を直すだけなら、インポートの知らせで告げてあるので持ち回りを残す。切り替えは、`AT-71` の並びで同じ位置にあり同じ持ち回りを持つ元の行と比べて見分ける（3 回目の L-14。例外日の行は自分の ID を持たないので、同じ位置で比べる `IMPS-910` にならい、位置がずれたときに別の日の持ち回りを捨てないよう、持ち回りが同じことも求める）。`CM-39` が例外日に列の時間帯を書いたとき（今は `Agent API` の `replaceCalendarRules` の `exceptions[].workingTimes` だけが書く。休日設定の例外日の一覧 `WC-4` は例外日ごとの時間帯の欄を持たない）は、後から決めた時間帯が勝ち、持ち回りを文書から捨てる。⇒ `IMPS-731` の文は変えない。
+7. ⭐ **持ち回る `WorkingTimes` を持つ例外日は、`IMPS-731` の「自分の時間帯を持つ例外日」とし、当てた 1 組を受けない**（Reviewer の H-1・M-1）。名前の直し・日付の直し・稼働から休みへの切り替えの後も、持ち回りは同じ例外日に付いて残り、ファイルの時間帯のまま書き戻す。利用者が後から決めた値（名前・日付・休み）はそのまま文書に入る。⭐ **休みから稼働へ切り替えたときは、持ち回りを文書から捨てる**（2 回目の N-1 の案 a）。休みの日の持ち回りは数えに使われていなかった値で、残すと画面の「稼働」・`GRS` の数え（`S-580`）・書き出す時間帯（元の時間帯）が 3 つともずれ、利用者は画面で気付けない。捨てると 3 つが `S-580` にそろい、新しい画面の語も要らない。休みの例外日はインポートの知らせに出ない（③ の 3）ので、この日だけは知らせでも見えなかった。稼働の例外日の名前と日付を直すだけなら、インポートの知らせで告げてあるので持ち回りを残す。切り替えは、休日設定の下書きが行ごとに覚えた、下書きを開いた時の `AT-81` で見分ける（PR 218 の確かめの M-1 で、3 回目の L-14 の「同じ位置と同じ持ち回り」から改めた。21 節）。`CM-39` が例外日に列の時間帯を書いたとき（今は `Agent API` の `replaceCalendarRules` の `exceptions[].workingTimes` だけが書く。休日設定の例外日の一覧 `WC-4` は例外日ごとの時間帯の欄を持たない）は、後から決めた時間帯が勝ち、持ち回りを文書から捨てる。⇒ `IMPS-731` の文は変えない。
 8. ⭐ **持てない時刻の形を広げた**（Reviewer の L-6）: `FromTime` と `ToTime` の片方を持たない `WorkingTime`（スキーマに合う。今のコードは `IV-24` で文書ごと断る —— `working-calendar.ts` の `spansOfTimes` が片方だけの時間帯を落とし、`workingTimesBreach` が数の違いを破れと見る）と、前後に空白を持つ時刻（`xsd:time` は空白を畳むので合う。今の読み手は字を整えない）も、持ち回る。
 9. ⭐ **前に開けたファイルが開かなくなることがある**（Reviewer の L-7）。今まで丸ごと持ち回って確かめなかった兄弟の例外日を読むので、その例外日が 表 T-220 の行（例 範囲の外の日付 `IV-14`、時間帯の重なり `IV-24`）を破ると開かない。読める例外日だけのカレンダーでは今も同じに断るので、筋は今の決まりと同じである（9 節の S-12）。
 
@@ -141,7 +141,7 @@ A を採った理由: 3 つの「失わない」を全部満たし、数えの�
 
 | 波 | 中身 | 触るファイル | 順 | 目安 |
 |:---|:---|:---|:---|:---|
-| W1 | 読む: `exceptionsOfCalendar` が `null` を返さず、`exceptionOf` が持てない `WorkingTimes` を consumed に入れずに例外日を返す（`rowWithTimes` の `passthroughOf` が `WorkingTimes` を例外日の持ち回りに入れる）。`workingTimesOf` は帯を落として時刻を読み（曜日と例外日の両方）、①〜④ を持てない形とする（片方だけの `WorkingTime` も）。`Exception` でない子は `Exceptions` の持ち回りに残す。`exceptionOfWeekDay` も同じ形で、日付が 2 つあれば例外日を返す。直す: `edit-calendar.ts` の `withWorkingTimes` の `added` が、持ち回りを持つ例外日を「自分の時間帯を持つ例外日」として除く。休みから稼働へ切り替えた例外日（受け取った行の `isWorking` が真で、`stampedExceptions` と同じく同じ位置にある元の行が、同じ持ち回りを持ち `isWorking` が偽）は、`grs.passthrough` から `WorkingTimes` を捨てる。`CM-39` が例外日に列の時間帯を書いたら、その例外日の `grs.passthrough` から `WorkingTimes` を捨てる。休日設定の下書き（`calendar-draft.ts`）が切り替え・名前・日付の直しで例外日の `grs` を落とさないことを試験で確かめる。書く: `writtenException` が持ち回る `WorkingTimes` を書き、列の時間帯があるときは書かない。帯を落とした時刻は帯なしで書く。`writtenCalendar` の `joinedRows` は今のまま。試験: 9 節の S-1〜S-12（S-6b・S-7b を含む）を契約の試験 1 本に（S-5・S-5b は波 W2）。PR 212 の試験の 2 つを改める —— `IMPS-2116: a row with six working times counts no day off and is written back as read`（`it.each` の 4 行目。後は休みに数え、`Exception` として書く）、`IMPS-2116: Exceptions GRS cannot read still make the DayType 0 rows copies, and both are written back once`（`exceptions` が `undefined` でなくなる。写しの扱いと書き出しの字は変わらない）。小数秒は BGQA103 の問 1 の答えまで ④ のまま | `src/adapter/document-codec/mspdi-calendars.ts`、`src/use-case/edit-document/edit-calendar.ts`、試験 | PR 212・PR 215 の後 | 4 時間 |
+| W1 | 読む: `exceptionsOfCalendar` が `null` を返さず、`exceptionOf` が持てない `WorkingTimes` を consumed に入れずに例外日を返す（`rowWithTimes` の `passthroughOf` が `WorkingTimes` を例外日の持ち回りに入れる）。`workingTimesOf` は帯を落として時刻を読み（曜日と例外日の両方）、①〜④ を持てない形とする（片方だけの `WorkingTime` も）。`Exception` でない子は `Exceptions` の持ち回りに残す。`exceptionOfWeekDay` も同じ形で、日付が 2 つあれば例外日を返す。直す: `edit-calendar.ts` の `withWorkingTimes` の `added` が、持ち回りを持つ例外日を「自分の時間帯を持つ例外日」として除く。休みから稼働へ切り替えた行は、休日設定の下書き（`calendar-draft.ts`）が行ごとに下書きを開いた時の `isWorking` を覚え、当てるときに覚えた値が偽で今が真の行から `grs.passthrough` の `WorkingTimes` を落として `CM-39` に渡す。`edit-calendar.ts` の `stampedExceptions` は位置と持ち回りで切り替えを見分けない（PR 218 の `withCarriedWorkingTimesSettled` の切り替えの判定を外し、列の時間帯があるときに捨てる判定だけを残す）。`CM-39` が例外日に列の時間帯を書いたら、その例外日の `grs.passthrough` から `WorkingTimes` を捨てる。休日設定の下書き（`calendar-draft.ts`）が切り替え・名前・日付の直しで例外日の `grs` を落とさないことを試験で確かめる。書く: `writtenException` が持ち回る `WorkingTimes` を書き、列の時間帯があるときは書かない。帯を落とした時刻は帯なしで書く。`writtenCalendar` の `joinedRows` は今のまま。試験: 9 節の S-1〜S-12（S-6b〜S-6e・S-7b を含む）を契約の試験 1 本に（S-5・S-5b は波 W2）。PR 212 の試験の 2 つを改める —— `IMPS-2116: a row with six working times counts no day off and is written back as read`（`it.each` の 4 行目。後は休みに数え、`Exception` として書く）、`IMPS-2116: Exceptions GRS cannot read still make the DayType 0 rows copies, and both are written back once`（`exceptions` が `undefined` でなくなる。写しの扱いと書き出しの字は変わらない）。小数秒は BGQA103 の問 1 の答えまで ④ のまま | `src/adapter/document-codec/mspdi-calendars.ts`、`src/use-case/edit-document/edit-calendar.ts`、試験 | PR 212・PR 215 の後 | 4 時間 |
 | W2 | 知らせ: `RS-114`（行と語は本 PR で足した）を、インポートの数え（`DecodedIntake`）と `tellDecodedIntake` に足す。並べるのは、置き換えの後のプロジェクトカレンダーの例外日の始まりの日と名前（要素ごとに 1 行）で、合流では並べない。`U-62` の理由の語の下に置く（`RS-50` の `droppedTaskNames` と同じ運び方）。⚠️ 表 T-290 の `fileFlow/documentOpenLanded` の運ぶ値（`carries`）と `hasAnythingToReport` の条件は、`docs/spec/_source/state-machines.json` から `src` の型が生成されるので、波 W2 の PR で一緒に足す（本 PR で足すと、運ばないコードが型検査で落ちる）。`state-machines.json` の差分は Designer か Reviewer が確かめる | `src/adapter/document-codec/mspdi-codec.ts`（`MspdiDecoding` の数）、`src/framework/single-html-shell/document-intake.ts`・`document-file-flow.ts`、試験 | BGQA107 の答えと、Designer が行と語を足した後 | 1 時間 |
 
 ## 9. 場面（Gherkin。波の試験と Verifier が照らす場面）
@@ -191,6 +191,26 @@ Feature: GRS reads every exception day of a calendar in which one exception day 
     And the person deletes the exception day of 2027-01-04 in the Holiday Settings and applies the change
     Then the exception day of 2027-01-11 still carries the six WorkingTime elements in the document
     And exporting the document to MSPDI writes the Exception for 2027-01-11 with DayWorking 1 and the six WorkingTime elements as read
+
+  Scenario: S-6c Deleting a day off does not drop the carried working times of a working day that carries the same text
+    Given the Exceptions also hold, after the two Exceptions, an Exception for 2027-01-02 with DayWorking 1 and the same six WorkingTime elements as 2027-01-01
+    And the document holds the exception days in date order, so that 2027-01-02 directly follows 2027-01-01
+    When the person opens the file
+    And the person deletes the exception day of 2027-01-01 in the Holiday Settings and applies the change
+    Then the exception day of 2027-01-02 still carries the six WorkingTime elements in the document
+    And exporting the document to MSPDI writes the Exception for 2027-01-02 with DayWorking 1 and the six WorkingTime elements as read
+
+  Scenario: S-6d A day off switched to working in the same apply as a rename and a move still drops the carried working times
+    When the person opens the file
+    And in one apply of the Holiday Settings the person switches 2027-01-01 to working, renames the exception day to "Shift" and moves the exception day to 2027-01-08
+    Then the exception day of 2027-01-08 named "Shift" is a working day counted with the ranges of S-580
+    And the exception day of 2027-01-08 no longer carries the six WorkingTime elements in the document
+
+  Scenario: S-6e A day off switched to working and back before the apply keeps the carried working times
+    When the person opens the file
+    And in one draft of the Holiday Settings the person switches 2027-01-01 to working, switches 2027-01-01 back to a day off and applies the change
+    Then 2027-01-01 is a day off
+    And the exception day of 2027-01-01 still carries the six WorkingTime elements in the document
 
   Scenario: S-7 A new working-time set applied with a renamed and moved working exception day does not reach the carried day
     Given the Exceptions also hold, after the two Exceptions, an Exception for 2027-01-11 with DayWorking 1 and six WorkingTime elements
@@ -415,3 +435,24 @@ gh api "repos/GoodRelax/gr-scheduler/pulls?state=open&per_page=100" --jq '.[] | 
 - `S-5` の「`RS-15` を告げない」を「持ち回る例外日のために `RS-15` を増やさない」にした。繰り返しの例外日の知らせ（`IMPS-758`）は今のまま残る（11 節と 12 節の候補のとおり、その語が `RS-15` で出る件は本 CR の持ち物でない）。
 - `{defaultWorkingTimes}` の書く形を `IMPS-2117` に書いた: `S-580` の時間帯を `H:MM` で、日本語「8:00〜12:00 と 13:00〜17:00」、英語「8:00–12:00 and 13:00–17:00」（BGQA107 の表 B の画面の例と同じ）。
 - 検査（20 節を当てた後）: `check.sh` は `FAILURES ABOVE -- red: 23 26b 37 58 66 85 97`、`FAIL     below-unbuilt: 403 > 391 held`（前と同じ）。`npm run gen:check` は `OK     docs/development-records/test-inventory.md is current (1119 test files)`。
+
+## 21. PR 218 の確かめの所見への答え（`/mnt/project-files/b-pr218-verify/pr218-verifier-findings.md`、仕様の頭 `f0f0f53d`）
+
+| # | 答え | 当てた所 |
+|:---|:---|:---|
+| M-1 | 直した。切り替えの見分け方を比べて、下書きが行を覚える形にした（下の表）。`CM-39` は位置や値の比べで持ち回りを捨てない | `IMPS-2117` の切り替えの 4 文、RATIONALE、③ の 7、8 節の W1、9 節の `S-6c`・`S-6d`・`S-6e` |
+| L-1 | 直した。曜日の `WorkingTime` が片方の時刻を持たないときは、本行の前と同じに `IV-24` で断る、と書いた | `IMPS-2117` の ③ の後の文、RATIONALE |
+| L-2 | 決めない（β の後の台帳。11 節の候補に既にある） | — |
+| L-3 | Implementer に、効いていない条件を消すか、効く場面の試験を足すよう頼んだ（コードの所見） | — |
+
+切り替えの見分け方の比べ:
+
+| 案 | 消す・足す・並べ替え | 名前や日付を同じ当てで直す | 外に出る名 | 判定 |
+|:---|:---|:---|:---|:---|
+| 位置と持ち回り（今まで） | 外れる（M-1: 同じ字の持ち回りの 2 行で前を消すと、繰り上がった行を切り替えと見る） | 合う | 無し | 採らない |
+| 日付と名前の一致 | 合う | 外れる（直した行を見落とす） | 無し | 採らない |
+| **下書きの行が開いた時の `AT-81` を覚える（採った）** | 合う（覚えた値は行に付いて動く） | 合う | 無し（下書きの中の値で、文書にも `GRS JSON` にも出ない） | 採る |
+| 持ち回りに読んだ時の `DayWorking` を書き添える | 合う | 合う | `grs.passthrough` に新しい鍵が要る（`GRS JSON` に出る外の名） | 採らない（外の名にオーナーの裁定が要る） |
+
+- 残ること: `Agent API` の `replaceCalendarRules` は下書きを通らないので、`AI` が持ち回りを持つ休みの例外日を、列の時間帯を渡さずに稼働へ切り替えると、持ち回りは残る（`IMPS-2117` に書いた）。`AI` が例外日を読む面が持ち回りを見せるかどうかで、起きるかが変わる。本 CR では測っていない。
+- 検査（21 節を当てた後）: `check.sh` は `FAILURES ABOVE -- red: 23 26b 37 58 66 85 97`、`FAIL     below-unbuilt: 403 > 391 held`（前と同じ）。途中で 46 が赤になり、RATIONALE の行を分けて緑に戻した。`npm run gen:check` は `OK     docs/development-records/test-inventory.md is current (1119 test files)`。
