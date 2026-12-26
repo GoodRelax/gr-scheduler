@@ -479,7 +479,7 @@ const EXPORT_VIEW: ScreenView = {
         label: 'a task group that reaches the picture',
         wholeLabel: 'a task group that reaches the picture',
         isLabelTruncated: false,
-        expander: { canOpen: true, canClose: true, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         isPinned: false,
         isSelected: false,
       },

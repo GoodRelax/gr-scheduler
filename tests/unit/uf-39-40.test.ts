@@ -310,7 +310,7 @@ const rowOf = (
   ...taskGroupNameFont(depth),
   wholeLabel: label,
   isLabelTruncated: false,
-  expander: { canOpen: true, canClose: true, canCloseBelow: false },
+  taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
   isPinned: false,
   isSelected: false,
 })
@@ -850,14 +850,14 @@ describe('FR-080 -- a part left out leaves a gap, it does not move its neighbors
 
   it('draws the same geometry whether or not the parts it leaves out are there', async () => {
     // Why: the controls are spent, not removed: HF-1 places them on every task
-    // group, so the expander is not nullable; only armed or spent may vary.
+    // group, so taskGroupButtons is not nullable; only armed or spent may vary.
     const withEverything = await exportedOf(TALL_SCENE)
     const bare = await exportedOf(
       sceneOf(
         viewOf(
           TALL_TASK_GROUPS.map((row) => ({
             ...row,
-            expander: { canOpen: false, canClose: false, canCloseBelow: false },
+            taskGroupButtons: { canOpen: false, canClose: false, canCloseBelow: false },
             canOpenOneLevel: false,
             canAddChildTaskGroup: false,
             isPinned: false,

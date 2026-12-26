@@ -117,7 +117,7 @@ describe('HF-2 [vv] on one task group (T-328 expandBelowPressed)', () => {
       const probe = bench(fixture.rows, fixture.zoom)
       const drawn = [...probe.last().taskGroupPanel.titles, ...probe.last().taskGroupPanel.pinnedTitles]
       for (const title of drawn) {
-        const armed = title.expander.canOpen
+        const armed = title.taskGroupButtons.canOpen
         const built = bench(fixture.rows, fixture.zoom)
         const before = JSON.stringify(built.groups())
         built.press(TASK_GROUP_PANEL, OPEN_ALL_BELOW, title.taskGroupId)
@@ -133,7 +133,7 @@ describe('HF-2 [vv] on one task group (T-328 expandBelowPressed)', () => {
     const title = titleOf(built, Z)
     expect(title, 'premise: Z is drawn').toBeDefined()
     expect(titleOf(built, Z1), 'premise: its child is drawn').toBeDefined()
-    expect(title!.expander.canOpen).toBe(false)
+    expect(title!.taskGroupButtons.canOpen).toBe(false)
   })
 })
 
@@ -188,7 +188,7 @@ const PANEL_TITLE: TaskGroupTitle = {
   label: 'task group one',
   wholeLabel: 'task group one',
   isLabelTruncated: false,
-  expander: { canOpen: true, canClose: true, canCloseBelow: true },
+  taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: true },
   canOpenOneLevel: true,
   canAddChildTaskGroup: true,
   isPinned: true,
