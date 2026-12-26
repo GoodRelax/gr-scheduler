@@ -107,7 +107,7 @@
 | IV-4 | `Task.parentTaskUid` がたどる親タスクと子タスクの関係が循環しないこと | `Task` の主キーと `parentTaskUid` | 構造 | FR-023 |
 | IV-5 | `TaskGroup.parentId` がたどる入れ子の深さが、タスクグループの深さの上限を超えないこと。<br>⚠️ **WBS の深さは対象外** —— 上限を持たない | `TaskGroup` の主キーと `parentId`、`_assets/tbl-settings.md` の `S-125` | 構造 | FR-023 |
 | IV-6 | どの `Task` も、ちょうど 1 つの `TaskGroupMember` から指されること | `Task` の主キーと `TaskGroupMember.taskUid` | 構造 | FR-023 |
-| IV-23 | どの `Task` も、ちょうど 1 つの `TaskVisual` から指されること。<br>⭐ 色も形も決めていない `Task` は、`taskUid` のほかがすべて `null` の 1 つを持つ —— 無いときの描き方を別に定めずに済む | `Task` の主キーと `TaskVisual.taskUid` | 構造 | FR-023 |
+| IV-23 | どの `Task` も、`grs.style` にちょうど 1 つの `TaskStyle` を入れ子で持つこと。<br>⭐ 色も形も決めていない `Task` は、キーを 1 つも書かない `TaskStyle`（`{}`）を持つ —— 無いときの描き方を別に定めずに済む | `Task.grs.style`（`TaskStyle`） | 構造 | FR-023 |
 | IV-7 | 暦が 1 つ以上あること | `Calendar` の並び | 構造 | FR-023 |
 | IV-17 | `FR-054` が解いた文書の暦が、稼働する曜日を 1 つ以上持つこと。<br>⚠️ **解かれなかった暦は対象外** —— 数え上げに使わない暦は、稼働する曜日を 1 つも持たなくてよい | `FR-054` の解き方と、その暦の `WeekDay` の並び | 構造 | FR-023 |
 | IV-9 | `Task` の `grs.style` が `fill` と `stroke` の両方を欠かないこと、および `HighlightBox` が `style.stroke` を欠いたまま `style.fill.opacityPercent` を 0 にしないこと | `TaskStyle` の `fill`・`stroke` と、`HighlightBoxStyle` の `fill.opacityPercent`・`stroke` | 組合せ | FR-023 |
@@ -506,7 +506,7 @@
 `IMPS-1340` —— 図は `_source/erd.json` からの生成物であり、規則をラベルへコピーすれば規則が 2 か所に在ることになる。  
 `IMPS-1341` —— 位置を番号にすると、行を足したときに参照が黙ってずれる。
 
-⚠️ **予実の状態・遅れ・進捗の記号は 表 T-059 に含まない** —— いずれも 文書にも交換相手にも書かないためである。  
+⚠️ **進捗ステータス・遅れ・進捗の記号は 表 T-059 に含まない** —— いずれも 文書にも交換相手にも書かないためである。  
 **それらは Chapter 5.5 が持つ。**  
 ⚠️ **実績の長さ（`FR-011` が日付から数える）だけは、交換相手へエクスポートする行を持つ** —— それが 表 T-059 の `DV-11` である（文書の列に持たない規則は `FR-011` が持つ。  
 実績の最後の日は文書の列 `stop` と `actualFinish` が持ち、交換相手の `Stop` と `ActualFinish` へそのまま書く —— インポート元が `Stop` を持たなかった `Task` の例外は `FR-011` が持つ）。
