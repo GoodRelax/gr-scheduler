@@ -107,7 +107,7 @@
 | IV-4 | `Task.parentTaskUid` がたどる親タスクと子タスクの関係が循環しないこと | `Task` の主キーと `parentTaskUid` | 構造 | FR-023 |
 | IV-5 | `TaskGroup.parentId` がたどる入れ子の深さが、タスクグループの深さの上限を超えないこと。<br>⚠️ **WBS の深さは対象外** —— 上限を持たない | `TaskGroup` の主キーと `parentId`、`_assets/tbl-settings.md` の `S-125` | 構造 | FR-023 |
 | IV-6 | どの `Task` も、ちょうど 1 つの `TaskGroupMember` から指されること | `Task` の主キーと `TaskGroupMember.taskUid` | 構造 | FR-023 |
-| IV-23 | どの `Task` も、ちょうど 1 つの `TaskVisual` から指されること。<br>⭐ 色も形も決めていない `Task` は、`taskUid` のほかがすべて `null` の 1 つを持つ —— 無いときの描き方を別に定めずに済む | `Task` の主キーと `TaskVisual.taskUid` | 構造 | FR-023 |
+| IV-23 | どの `Task` も、`grs.style` にちょうど 1 つの `TaskStyle` を入れ子で持つこと。<br>⭐ 色も形も決めていない `Task` は、キーを 1 つも書かない `TaskStyle`（`{}`）を持つ —— 無いときの描き方を別に定めずに済む | `Task.grs.style`（`TaskStyle`） | 構造 | FR-023 |
 | IV-7 | 暦が 1 つ以上あること | `Calendar` の並び | 構造 | FR-023 |
 | IV-17 | `FR-054` が解いた文書の暦が、稼働する曜日を 1 つ以上持つこと。<br>⚠️ **解かれなかった暦は対象外** —— 数え上げに使わない暦は、稼働する曜日を 1 つも持たなくてよい | `FR-054` の解き方と、その暦の `WeekDay` の並び | 構造 | FR-023 |
 | IV-9 | `Task` の `grs.style` が `fill` と `stroke` の両方を欠かないこと、および `HighlightBox` が `style.stroke` を欠いたまま `style.fill.opacityPercent` を 0 にしないこと | `TaskStyle` の `fill`・`stroke` と、`HighlightBoxStyle` の `fill.opacityPercent`・`stroke` | 組合せ | FR-023 |
@@ -121,7 +121,7 @@
 | IV-18 | `TaskGroup.parentId` がたどる親子が循環しないこと。<br>⚠️ **`IV-4` は `Task.parentTaskUid` だけを見る** —— 表 T-015a の `HM-4` が禁じるのは画面の上での移動、`FR-023` が見るのはインポートの WBS であり、この循環はどちらにも掛からない | `TaskGroup` の主キーと `parentId` | 構造 | FR-023 |
 | IV-20 | 文書が `TaskGroup` を 1 つ以上持つこと。<br>⭐ 原本は 表 T-050 の直下の「文書は、`TaskGroup` を必ず 1 つ以上持つこと（MUST）」である | `TaskGroup` の並び | 構造 | FR-023 |
 | IV-21 | `actualStart` と実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）がともに非 `null` の `Task` で、`FR-011` が数えた実績の長さ（`IMPS-412` の稼働時間の分）が 0 を下回らないこと。<br>⭐ `IV-10` が予定の 2 列について定めるものを、実績の日付について定める —— 下回る値は実績の両端が入れ替わった置き方であり、拒んで告げる。<br>⚠️ **0 以上で床を下回る値は本行の対象ではない** —— 着手しているタスクの床（`_assets/tbl-settings.md` の `S-129`）は `FR-011` が持つ。<br>⚠️ **編集は本行より狭い** —— 長さが 0 でも終わりの瞬間が `actualStart` より前になる編集は、`FR-011` の `IMPS-403` が拒む（BGQA84 の問 3）。<br>インポートで読む文書は本行のまま判じる —— 交換相手が書いた長さ 0 の逆向きの実績を、取り込みで捨てない | その 3 列と、`FR-054` が解いた文書の暦 | 組合せ | FR-023 |
-| IV-22 | `TaskVisual.shapeKind` が非 `null` のとき、それが `'milestone'` であることと、その `TaskVisual` が指す `Task` の `milestone` が真であることが一致すること。<br>⭐ マイルストーンかどうかの正は `Task.milestone` であり、形は描き方だけを持つ（`01-04-requirements.md` の 表 T-005 の `G-1`） —— 食い違う文書では、描いた形と、名称ラベルに添える予定日（同書の 表 T-251）と依存の種別（同書の `FR-009`）が別のことを言う。<br>⚠️ **`shapeKind` が `null` の `TaskVisual` は対象外** —— 形を `Task.milestone` から解く（`_assets/fig-erd-detail.md` の `AT-100`）。<br>⚠️ 画面の上の編集は食い違いを作らない —— 作るときは同書の 表 T-239 の `TC-1` が形から真偽値を決め、置いた後は同書の `FR-083` が期間を持つ形とマイルストーンの乗り換えを禁じる。<br>MSPDI の上書きで `Task.milestone` だけが変わるときは、本行で拒まず、同書の 表 T-032 の `MG-8` が形を揃える —— インポート元での変更であって、壊れたファイルではない | その 2 列と、`TaskVisual` から `Task` への外部キー（表 T-057） | 組合せ | FR-023 |
+| IV-22 | `Task.milestone` が真のタスクの `grs.style`（`TaskStyle`）は、`taskShape` を持たないこと。<br>`Task.milestone` が真でないタスクの `grs.style` は、`milestoneShape` を持たないこと。<br>⭐ マイルストーンかどうかの正は `Task.milestone` だけであり、形は描き方だけを持つ（`01-04-requirements.md` の 表 T-005 の `G-1`） —— 食い違う文書では、描いた形と、名称ラベルに添える予定日（同書の 表 T-251）と依存の種別（同書の `FR-009`）が別のことを言う。<br>⚠️ **形のキーを持たない `TaskStyle` は対象外** —— 種類の既定の形で描く（`_assets/fig-erd-detail.md` の `AT-100`・`AT-101`）。<br>⚠️ 画面の上の編集は食い違いを作らない —— 作るときは同書の 表 T-239 の `TC-1` が形から真偽値を決め、置いた後は同書の `FR-083` が期間を持つ形とマイルストーンの乗り換えを禁じる。<br>MSPDI の上書きで `Task.milestone` だけが変わるときは、本行で拒まず、同書の 表 T-032 の `MG-8` が形を揃える —— インポート元での変更であって、壊れたファイルではない | `Task.milestone` と、`Task.grs.style` の `taskShape`・`milestoneShape` | 組合せ | FR-023 |
 | IV-24 | 1 つの曜日・例外日の時間帯は 0 本（稼働でない日）か 1 〜 `_assets/tbl-settings.md` の 表 T-211 の `S-582` 本で、どれも始まりが終わりより前（終わりの `00:00:00` は 24:00）であり、互いに重ならないこと。<br>⭐ 数えられない暦を作らない —— `IV-17` と同じ筋である。<br>⚠️ 接する時間帯（12:00 に終わり 12:00 に始まる）は重ならない | `WeekDay` と `Exception` の時間帯（`_assets/fig-erd-detail.md` の `AT-158` ／ `AT-159`）と、その `WorkingTime` の 2 列（`AT-161` ／ `AT-162`） | 組合せ | FR-023 |
 | IV-25 | `hyperlinkAddress` が、閲覧環境と同じ読み方（前後の空白と制御文字を除き、途中のタブと改行を除き、大文字と小文字を区別しない）で `javascript:`・`vbscript:`・`data:` のどれかで始まらないこと。<br>⭐ 押すとページの中でスクリプトが動く形であり、文書を渡された人が押すだけでスクリプトが動く —— 命令が同じ形を断る（`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-4` の `hyperlinkSchemeNotAllowed`）のと同じ読み方である | `Task`・`TaskGroup`・`CommentBox` の `hyperlinkAddress`（`_assets/fig-erd-detail.md` の `AT-207`・`AT-214`・`AT-221`） | 範囲 | FR-023 |
 
@@ -506,7 +506,7 @@
 `IMPS-1340` —— 図は `_source/erd.json` からの生成物であり、規則をラベルへコピーすれば規則が 2 か所に在ることになる。  
 `IMPS-1341` —— 位置を番号にすると、行を足したときに参照が黙ってずれる。
 
-⚠️ **予実の状態・遅れ・進捗の記号は 表 T-059 に含まない** —— いずれも 文書にも交換相手にも書かないためである。  
+⚠️ **進捗ステータス・遅れ・進捗の記号は 表 T-059 に含まない** —— いずれも 文書にも交換相手にも書かないためである。  
 **それらは Chapter 5.5 が持つ。**  
 ⚠️ **実績の長さ（`FR-011` が日付から数える）だけは、交換相手へエクスポートする行を持つ** —— それが 表 T-059 の `DV-11` である（文書の列に持たない規則は `FR-011` が持つ。  
 実績の最後の日は文書の列 `stop` と `actualFinish` が持ち、交換相手の `Stop` と `ActualFinish` へそのまま書く —— インポート元が `Stop` を持たなかった `Task` の例外は `FR-011` が持つ）。
