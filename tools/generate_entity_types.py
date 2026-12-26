@@ -2071,7 +2071,10 @@ NOT_STORED_TARGETS = {
          'S-197', 'S-198', 'S-335', 'S-338', 'S-368', 'S-530', 'S-531',
          # CR-787: S-607, how many choices the two-line list of FO-14 /
          # FO-15 shows before it scrolls, drawn by the same unit.
-         'S-607'],
+         'S-607',
+         # CR-915: S-189a, the color row's share for its name (IMPS-33),
+         # drawn by the same unit beside S-189.
+         'S-189a'],
         DRAWN_WITH_WHERE_IT_STANDS),
     # NOT FOLDED INTO NOT_STORED_PALETTE_GROUP_RULE_SIZES though both are one
     # rule's thickness drawn by dom-screen-surface.ts: one constant per
@@ -4187,6 +4190,11 @@ TARGETS = [
     # outside them (FR-019).
     (os.path.join(USECASE, 'edit-document', 'edit-annotation.ts'),
      lambda _erd: annotation_defaults_block() + NEWLINE * 2 + annotation_bounds_block(),
+     ['docs/spec/_source/settings.json (table T-217)']),
+    # CR-915 (BGQA84 Q4, CV-9): a color chosen on a box fill at opacity 0
+    # writes the opacity field's default (S-371 / S-375) in the same edit.
+    (os.path.join(ADAPTER, 'input-command-translator', 'field-commit.ts'),
+     lambda _erd: annotation_defaults_block(),
      ['docs/spec/_source/settings.json (table T-217)']),
     # CR-558 S-3 / CR-559 S-3: a `null` look column is drawn with table T-217's
     # default. Resolved once here, in the geometry, so the renderer draws
