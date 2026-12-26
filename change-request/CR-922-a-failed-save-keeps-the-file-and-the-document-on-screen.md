@@ -35,7 +35,7 @@
 
 出たこと（OKPN・OMPV、規則 07 の R2）: 足したデータの要素は設定値 `S-654` の 1 つである。`S-654` は 1 種類の値（取次がページへ送った呼び出しの締め切り、ミリ秒の整数）だけを取り、値は 1 つの意味（締め切り）だけを持つ —— `watchChanges` の待ちの頭打ち（40000 ms）とも生死の間（15000 ms）とも兼ねない。`S-654` は文書に保存しないので、`GRS JSON` の鍵にならない。
 
-出たこと（外に出る名）: 画面の語・`GRS JSON`・スキーマの説明・`Agent API`・MCP の名を作らず、変えない。`relayTimedOut`・`saveFolderUnavailable`・`RS-75`・`RS-76` は既にある名と行である。取次の断りの文を変えるかは問い ❓1 にした（8 節）。
+出たこと（外に出る名）: 画面の語・`GRS JSON`・スキーマの説明・`Agent API`・MCP の名を作らず、変えない。`relayTimedOut`・`saveFolderUnavailable`・`RS-75`・`RS-76` は既にある名と行である。取次の断りの文に 3 文を足すことは、オーナーが BGQA105 の問 1 で a と決めた（8 節）。断りの値の形は変えない。
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
@@ -123,7 +123,7 @@ impact.py T-206: 296 行 → 297 行、指す要求 72 件 —— どの要求�
 
 | 波 | 中身 | 触るファイル | 見込み（実装 / 確かめ） |
 | --- | --- | --- | --- |
-| W1（違い 1） | 取次の保存で、2 回目の名替えが失敗したら `.bak` を元の名へ戻してから一時ファイルを消して断る。新しくファイルを作る場合（`.bak` を作らない場合）は今のまま。試験は `node:fs/promises` の `rename` を 2 回目だけ失敗させ、元の名のファイルが前の中身を持つこと、`.bak` が残らないか前の世代のままであること、一時ファイルが残らないことを確かめる | `src/framework/mcp-relay-server/mcp-relay-server.ts`、`tests/contract/cr-922-*.contract.test.ts`（新） | 1.5 時間 / 0.5 時間 |
+| W1（違い 1） | 取次の保存で、2 回目の名替えが失敗したら `.bak` を元の名へ戻してから一時ファイルを消して断る。`.bak` を元の名へ戻すことも失敗したときは、断りの文の後ろに 8.1 の 3 文を足す（原稿 `relayRefusalTexts` の `backupNotRestored`・スキーマ・生成器・読む側を同じ波で）。新しくファイルを作る場合（`.bak` を作らない場合）は今のまま。試験は `node:fs/promises` の `rename` を 2 回目だけ失敗させ、元の名のファイルが前の中身を持つこと、`.bak` が残らないか前の世代のままであること、一時ファイルが残らないことを確かめ、2 つの名替えをどちらも失敗させたときに 3 文が埋まって出ることと、拒否の値の欄が今と同じであることを確かめる | `src/framework/mcp-relay-server/mcp-relay-server.ts`、`src/adapter/mcp-tool-translator/mcp-tool-translator.ts`、`docs/spec/_source/agent-api-members.json`、`docs/development-rules/manuscript-schemas/agent-api-members.schema.json`、`tools/generate_mcp_tool_descriptions.py` と生成物、`tests/contract/cr-922-*.contract.test.ts`（新） | 2 時間 / 0.5 時間 |
 | W2（違い 2） | 書き込みの流れを開いた後の失敗に、ファイルの置き場の新しい理由（内部の名。例 `writeBroke`）を与え、`RS-76` で告げる。流れを開けない失敗は今のまま（権限 → `RS-1`、ほか → `RS-3`）。試験は書き込みか閉じることが拒否する偽の取っ手で、元のバイト列が変わらないこと・`abort` を呼ぶこと・未保存の印が残ること・`RS-76` を告げることを確かめる | `src/adapter/file-gateway/file-store.ts`、`src/framework/file-system-access-file-store/file-system-access-file-store.ts`、`src/framework/single-html-shell/outcome-notices-and-questions.ts`、`tests/contract/if-3-file-store.test.ts` か新しい試験 | 2 時間 / 0.5 時間 |
 | W3（違い 3） | `S-654` を生成器の群に足し、取次は生成した定数を読む（規則 02 の 3.5 —— 設定値の行は生成器の群に載るまで `src` に出ない）。試験は定数が `S-654` の既定と同じこと | `tools/generate_entity_types.py`、生成物、`mcp-relay-server.ts` | 1 時間 / 0.5 時間 |
 | W4（試験だけ） | `IMPS-2113`（例外で止まった一括の書き込みで文書・刻印・履歴が変わらない）、`IMPS-2114`（締め切りの後の答えを捨てる・同じ刻印の送り直しを `staleStamp` で断る）、`IMPS-2115`（読む途中の失敗で文書・未保存の印・上書きする先が変わらない） | `tests/contract/cr-922-*.test.ts`（新） | 1.5 時間 / 0.5 時間 |
@@ -186,11 +186,25 @@ Feature: NFR-017 故障で操作を終えられなくても文書を失わない
     And GRS は、読む操作が途中で失敗したことを RS-75 で告げる
 ```
 
-## 8. 問い（❓ 1。オーナーに聞く 1 枚にまとめる）
+## 8. 裁定（✅ BGQA105、問い 0）
 
-| # | 問い | 推奨 | 根拠 |
+| # | 問い | 裁定 | 当てた所 |
 | --- | --- | --- | --- |
-| ❓1 | W1 で `.bak` を元の名へ戻すことまで失敗したとき（2 つの名替えがどちらも OS に断られたとき）、取次の断り `saveFolderUnavailable` の文に、前の中身の置き場（`<名>.bak` の絶対の道）を書き足すか | **書き足す**。文は 1 文（例 `The earlier content is in {backupFilePath}.`）で、`relayRefusalTexts` の原稿に置く | 書かないと、AI は元のファイルが無くなったとだけ人に伝え、人は `.bak` を探さない。断りの文は AI に向けた外の文なので、作る前にオーナーの裁定が要る（プロジェクトの指示）。起きる見込みは低いので、β の前に要らないと決めてもよい |
+| ✅1 | W1 で `.bak` を元の名へ戻すことまで失敗したとき（2 つの名替えがどちらも OS に断られたとき）、取次の断り `saveFolderUnavailable` の文に、前の中身の置き場を書き足すか | **a**（2026-12-26、BGQA105 の問 1。オーナーの書き込みはほかに無い）—— 元の名へ戻すことにも失敗したときだけ、断りの文の後ろに 3 文を足す。拒否の値の形（理由の区分と欄）は変えない | `IMPS-2112` の 3・4 文目、`_assets/design-mcp-relay.md` の 5 節の「保存」、本節の 8.1、6 節の W1 |
+
+### 8.1 足す 3 文（裁定の文。原稿に置くのは W1）
+
+W1 が、原稿 `docs/spec/_source/agent-api-members.json` の `relayRefusalTexts` に `backupNotRestored` を足し、次の 3 つの文字列を 1 文ずつ並べる（1 つの文字列を 1 文として空白で繋ぐ、原稿の `lead` の決まり）。`{fileName}` は書こうとした名、`{backupFilePath}` は `<名>.bak` の絶対の場所であり、取次が断る時の値で埋める。
+
+```text
+GRS Relay could not put the earlier content back under the name {fileName}.
+The earlier content is in {backupFilePath}.
+Tell the person to rename {backupFilePath} to {fileName} to get the earlier file back.
+```
+
+例（訳はオーナーが読むためのもので、画面にも AI にも出ない）: GRS Relay could not put the earlier content back under the name plan.json. The earlier content is in ~/GRS-saves/plan.json.bak. Tell the person to rename ~/GRS-saves/plan.json.bak to plan.json to get the earlier file back. —— GRS Relay は、前の中身を plan.json という名に戻せませんでした。前の中身は ~/GRS-saves/plan.json.bak にあります。名を plan.json に替えれば前のファイルに戻ることを、人に伝えてください。
+
+⚠️ 原稿の鍵 `backupNotRestored` は AI に見えない内部の名である（AI が読むのは文だけ）。原稿の形のスキーマ `docs/development-rules/manuscript-schemas/agent-api-members.schema.json` は `relayRefusalTexts` の鍵を閉じて数える（`required` と `additionalProperties: false`）ので、W1 は原稿・スキーマ・生成器（`tools/generate_mcp_tool_descriptions.py`）・読む側（`mcp-tool-translator.ts` と `mcp-relay-server.ts`）を 1 つの波で着地させる（規則 02 の 3.5）。本 PR は原稿に触らない —— 読む側の無い行を先に置くと、生成物と試験の数がずれる。
 
 ## 9. 開いている PR とのぶつかり
 
@@ -206,6 +220,7 @@ PR の本文に貼る。
 
 - `docs/review/b14-whole-spec-review-2026-11-28.md` の `RVF-28`: 「仕様を `CR-922` で直した（`NFR-017`・表 T-751・`S-654`）。コードの直しは `CR-922` の 6 節の W1〜W4。」
 - 申し送り: `spec-ch5-01.md` の 5.3 の結びの数（要求 176 件・`NFR` 17 件・名指す 155 件）は、ほかの PR が要求を足すと取り込みのときにずれる。取り込んだ後に `npx vitest run tests/contract/cr-435-every-requirement-names-a-unit.contract.test.ts` で数え直す。
+- `rulings.md` に 1 行（番号は Integrator が振る）: 「BGQA105 の問 1 は a。GRS Relay の上書き保存で、`<名>.bak` を元の名へ戻すことにも失敗したときだけ、断りの文の後ろに 3 文（前の中身を元の名へ戻せなかったこと・前の中身の置き場・名を替えれば戻ると人に伝えること）を足す。断りの値の形は変えない（`CR-922` の 8 節、`IMPS-2112`）。」
 - `defects.md` に 2 行（番号は Integrator が振る）:
   - 「取次の保存で、`.bak` へ移した後の名替えが失敗すると、元の名のファイルが無くなり、前の中身は `.bak` にだけ残る（`IMPS-2112`、`CR-922` の 違い 1）。直しは `CR-922` の W1。」
   - 「ページの保存で、書き込みの流れを開いた後の失敗を `RS-3` で告げ、表 T-065 の `IF-3` の `RS-76` で告げない（`IMPS-2111`、`CR-922` の 違い 2）。直しは `CR-922` の W2。」
@@ -214,7 +229,7 @@ PR の本文に貼る。
 
 - 自動保存（表 T-004 の `LM-11` が持たないと決めている）。
 - 取次の再接続・生死の値（15 秒・4 回・2 回・5 秒）と `watchChanges` の待ちの頭打ちを設定値の行へ移すこと（0 節の ③ の 3）。
-- 取次の断りの文の新しい文（❓1 の答えを待つ）。
+- 原稿 `relayRefusalTexts` への 3 文の書き込み（8.1。読む側と同じ波 W1 で着地させる）。
 
 ## 13. 測った命令
 
