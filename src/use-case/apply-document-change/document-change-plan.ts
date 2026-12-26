@@ -239,18 +239,20 @@ function editedInTurn(input: PlanInput): { readonly held: Document; readonly ref
   let held = input.document
   const refusals: BatchRefusal[] = []
   const recountedTaskUids = new Set<number>()
-  const unreadable = new Set(unreadableDatesOf(held.scheduleData).map((one) => one.key))
+  let unreadable = countsByKey(unreadableDatesOf(held.scheduleData))
   for (const [commandIndex, command] of input.commands.entries()) {
     const result = editDocument(held, command, input.settingsLimits, input.defaultTaskGroupName, input.drawnTipLanePercents)
     if (!result.ok) {
       refusals.push(...result.refusals.map((refusal) => ({ ...refusal, commandIndex })))
       continue
     }
-    const left = result.document.scheduleData === held.scheduleData ? [] : unreadableDatesOf(result.document.scheduleData).filter((one) => !unreadable.has(one.key))
+    const found = result.document.scheduleData === held.scheduleData ? null : unreadableDatesOf(result.document.scheduleData)
+    const left = found === null ? [] : beyondHeld(found, unreadable)
     if (left.length > 0) {
       refusals.push(...left.map(({ rule, at, what }) => ({ rule, at, what, commandIndex })))
       continue
     }
+    if (found !== null) unreadable = countsByKey(found)
     held = result.document
     for (const uid of result.report.recountedTaskUids) recountedTaskUids.add(uid)
   }
@@ -263,7 +265,8 @@ function unreadableDatesOf(schedule: ScheduleData): readonly (InvariantRefusal &
   return scheduleViolations(schedule, {}, [UNREADABLE_DATE_ROW]).map((one) => ({ rule: UNREADABLE_DATE_ROW, at: one.at, what: one.what, key: rowKeyOf(schedule, one.at) }))
 }
 
-// Why: a row is named by its uid or id (an exception, with neither, by its text), so deleting another row moves no key.
+// Why: a key is the row's uid or id, the column and the text; an exception has neither, so its copies share one key
+// and only a count above the held count is the write's (deleting or editing another row or column moves no key).
 /** @purity pure */
 function rowKeyOf(schedule: ScheduleData, at: string): string {
   const keyed: string[] = []
@@ -273,14 +276,33 @@ function rowKeyOf(schedule: ScheduleData, at: string): string {
     node = typeof node === 'object' && node !== null ? (node as Readonly<Record<string, unknown>>)[step] : undefined
     keyed.push(isRow ? rowNameOf(node) : step)
   }
-  return keyed.join('/')
+  return `${keyed.join('/')}=${JSON.stringify(node)}`
 }
 
 /** @purity pure */
 function rowNameOf(row: unknown): string {
   const named = typeof row === 'object' && row !== null ? (row as Readonly<Record<string, unknown>>) : {}
   if (named.uid !== undefined) return `uid:${String(named.uid)}`
-  return named.id !== undefined ? `id:${String(named.id)}` : JSON.stringify(row)
+  return named.id !== undefined ? `id:${String(named.id)}` : '*'
+}
+
+/** @purity pure */
+function countsByKey(found: readonly { readonly key: string }[]): ReadonlyMap<string, number> {
+  const counts = new Map<string, number>()
+  for (const one of found) counts.set(one.key, (counts.get(one.key) ?? 0) + 1)
+  return counts
+}
+
+/** @purity pure */
+function beyondHeld<T extends { readonly key: string }>(found: readonly T[], held: ReadonlyMap<string, number>): readonly T[] {
+  const seen = new Map<string, number>()
+  const beyond: T[] = []
+  for (const one of found) {
+    const count = (seen.get(one.key) ?? 0) + 1
+    seen.set(one.key, count)
+    if (count > (held.get(one.key) ?? 0)) beyond.push(one)
+  }
+  return beyond
 }
 
 const UNREADABLE_DATE_ROW = 'IV-14' as const

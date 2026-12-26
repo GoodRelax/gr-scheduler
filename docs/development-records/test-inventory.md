@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 577 | 7392 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 577 | 7395 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1121 | 14153 | 13 | 1 | 14 | 7 |
+| **all** | | | 1121 | 14156 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -877,7 +877,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/ix-4-ep-1-the-exported-height-is-whole-and-the-title-stays-inside.test.ts` | 6 | FR-025, FR-080 | - | T-076, T-241 | EP-1, IX-1, IX-2, IX-4, IX-5, IX-9, NS-3, PI-21, S-81, S-217, S-225 | - | - | - | - |
 | `tests/contract/jdg-2414-hm-3a-is-measured-at-each-command.contract.test.ts` | 15 | - | - | T-233 | AG-3, AG-5, AG-9a, AM-7, CM-73, HF-15, HM-3, HM-3a, QN-16, S-125 | - | - | - | - |
 | `tests/contract/jdg-320-a-comment-box-with-an-unreadable-date-stands-at-the-start-date.contract.test.ts` | 6 | FR-054 | - | - | IV-14 | - | - | - | - |
-| `tests/contract/jdg-3261-a-command-date-is-the-grs-json-form-and-the-saved-file-opens-again.contract.test.ts` | 12 | - | - | T-108 | CM-111, IV-14 | - | - | - | - |
+| `tests/contract/jdg-3261-a-command-date-is-the-grs-json-form-and-the-saved-file-opens-again.contract.test.ts` | 15 | - | - | T-108 | IV-14, WT-6, WT-7 | - | - | - | - |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | 2 | - | - | - | - | - | - | - | - |
 | `tests/contract/pnd-318-ga-20-resume-without-stop.test.ts` | 3 | - | - | T-245 | GA-20, GO-10, S-63 | - | - | - | - |
 | `tests/contract/rvf-63-64-70-the-relay-logs-by-level-cuts-the-key-and-caps-what-it-holds.contract.test.ts` | 15 | FR-150 | - | - | AG-6, AG-12 | - | - | - | - |
