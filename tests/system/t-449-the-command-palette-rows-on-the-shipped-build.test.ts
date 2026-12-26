@@ -43,8 +43,11 @@ const RULE_GAP = Number(/×\s*(\d+)\s*px/.exec(defaultOf('S-143'))?.[1] ?? '')
 const MILESTONES_BY_AREA: readonly string[] = (() => {
   const shapes = bare(rowOf(specTable('T-012'), 'SH-5').cells[0] ?? '').split(/\s+/).filter((one) => one !== '')
   const arming = T_109.rows.filter((row) => (row.by['構えている図形'] ?? '').includes('AR-3'))
+  // Why: CR-918 put a shape name inside a longer one (circle inside cylinder); a name seen only inside a longer printed one is not printed.
+  const names = (shape: string, cell: string): boolean =>
+    shapes.filter((longer) => longer !== shape && longer.includes(shape)).reduce((text, longer) => text.split(longer).join(''), cell).includes(shape)
   return shapes.map((shape) => {
-    const found = arming.filter((row) => (row.by['何の入口か'] ?? '').includes(shape))
+    const found = arming.filter((row) => names(shape, row.by['何の入口か'] ?? ''))
     if (found.length !== 1) throw new Error(`table T-109 holds ${found.length} AR-3 rows for the SH-5 shape ${shape}`)
     return found[0]!.id
   })
