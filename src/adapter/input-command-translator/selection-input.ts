@@ -43,6 +43,7 @@ import {
   type GrabTaskGroup,
   type InputContext,
   type PointerPress,
+  scheduleDataOf,
 } from './input-command-translator'
 import { isContinuationMarkClick } from './item-grab'
 import { isPointerRelease } from './screen-state-input'
@@ -77,16 +78,16 @@ function itemRefOf(schedule: ScheduleData, item: Item): ItemRef | null {
 // Why: the progress marker of a Task nothing else draws still answers its own act (JDG-187); it picks nothing.
 /** @purity pure */
 function pickableRefOf(context: InputContext, item: Item): ItemRef | null {
-  if (item.kind !== 'task') return itemRefOf(context.document.scheduleData, item)
+  if (item.kind !== 'task') return itemRefOf(scheduleDataOf(context), item)
   const isDrawn = context.geometry.tasks.some((task) => task.taskUid === item.taskUid && isTaskDrawn(task))
-  return isDrawn ? itemRefOf(context.document.scheduleData, item) : null
+  return isDrawn ? itemRefOf(scheduleDataOf(context), item) : null
 }
 
 // Spec: SL-5, T-023c, IMPS-227
 /** @purity pure */
 function everythingSelectable(context: InputContext): readonly ItemRef[] {
   const geometry = context.geometry
-  const schedule = context.document.scheduleData
+  const schedule = scheduleDataOf(context)
   const all: ItemRef[] = []
   for (const task of geometry.tasks) {
     if (isTaskDrawn(task)) all.push({ kind: 'task', uid: task.taskUid })
@@ -165,7 +166,7 @@ function selectionAfterDrag(press: PointerPress, release: PointerInput, context:
 // Spec: SL-3
 /** @purity pure */
 function caughtInMarquee(context: InputContext, rect: ScreenRect): readonly ItemRef[] {
-  return itemsInMarquee(context.geometry, rect).flatMap((item) => itemRefOf(context.document.scheduleData, item) ?? [])
+  return itemsInMarquee(context.geometry, rect).flatMap((item) => itemRefOf(scheduleDataOf(context), item) ?? [])
 }
 
 // Spec: IN-4, T-283
