@@ -2757,10 +2757,13 @@
        "U-54",
        "IC-157",
        "IC-158",
-       "FR-155"
+       "FR-155",
+       "IC-140",
+       "FR-134",
+       "IC-169"
       ],
       "note": {
-       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した"
+       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した、遅延診断レポートの `IC-140`（`.md`）・`IC-169`（`.tsv`）を押した"
       }
      },
      "carries": [
@@ -2770,10 +2773,12 @@
         "FR-060",
         "FR-096",
         "FR-155",
-        "SX-3"
+        "SX-3",
+        "FR-134",
+        "RW-20"
        ],
        "note": {
-        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存 —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）"
+        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存 —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
        }
       },
       {
@@ -3190,7 +3195,7 @@
        "QN-4"
       ],
       "note": {
-       "ja": "`writeDocumentFile` の途中で、同じとみなせない相手を見つけた"
+       "ja": "`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
       }
      },
      "carries": [
@@ -3249,10 +3254,13 @@
       "rows": [
        "FR-096",
        "CS-4",
-       "SX-2"
+       "SX-2",
+       "QN-4",
+       "IO-8",
+       "IO-9"
       ],
       "note": {
-       "ja": "`GRS JSON` 以外の形式のエクスポートが終わった（表 T-340 の `SX-2`）、または保存・エクスポートが書けなかった（告げるのは副作用の中身）"
+       "ja": "`GRS JSON` 以外の形式のエクスポート（遅延診断レポートの `IO-8` と修正の記録の `IO-9` を含む）が終わった（表 T-340 の `SX-2`）、保存・エクスポートが書けなかった（告げるのは副作用の中身）、または上書きの問い（`QN-4`）に `No` か `Esc` で答えて書くのを取りやめた（何も書かず、何も告げない）。⛔ `delayReportExport`・`delayFixRecordExport` の書き込みは、書けても書けなくても取りやめても、必ず本イベントで終わり、`documentFileSaved` を送らない —— `documentFileSaved` は `unsavedEditsStateMachine` を `nothingUnsaved` にするので、取り違えると文書の未保存の印が消える（`FR-100`）"
       }
      },
      "carries": []
@@ -11627,10 +11635,17 @@
        "name": "isRememberedEnabled"
       }
      ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-105",
      "xEvidence": [
       "FR-065",
-      "S-99b"
-     ]
+      "S-99b",
+      "RS-105",
+      "NT-4"
+     ],
+     "xNote": {
+      "ja": "人が `IC-20` を押さずに有効になったことを告げる（BGQA83 の問 7）。`rememberedEnablingLoaded` はシェルが起動のときに 1 度だけ送り、ほかのときには来ない。加えて `enabled` の升は本イベントを捨てるので、`RS-105` は 1 つのページで高々 1 度である"
+     }
     }
    ],
    "unhandled": [
@@ -11927,10 +11942,10 @@
       }
      ],
      "effect": "raiseNotice",
-     "xEffectArgument": "RS-90",
+     "xEffectArgument": "RS-104",
      "xEvidence": [
       "AG-12",
-      "RS-90"
+      "RS-104"
      ],
      "xNote": {
       "ja": "最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）"

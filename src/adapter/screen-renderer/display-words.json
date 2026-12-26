@@ -3922,6 +3922,17 @@
    }
   },
   {
+   "specTableRowId": "RS-105",
+   "text": {
+    "ja": "このブラウザーで前に有効にしたので、Agent API が有効です",
+    "en": "The Agent API is on, as set earlier in this browser."
+   },
+   "nextStep": {
+    "ja": "無効にするときは「Agent API」を押してください",
+    "en": "To turn the Agent API off, press Agent API."
+   }
+  },
+  {
    "specTableRowId": "RS-20",
    "text": {
     "ja": "Agent API を無効にしても、既に渡した参照は取り消せません",
@@ -4238,6 +4249,17 @@
    "nextStep": {
     "ja": "AI に開く所を尋ね、AI が答えたアドレスを開き直してから「Agent API」を押してください",
     "en": "Ask the AI for the address to open, open the address again, then press Agent API."
+   }
+  },
+  {
+   "specTableRowId": "RS-104",
+   "text": {
+    "ja": "GRS Relay が接続を断りました",
+    "en": "GRS Relay refused the connection."
+   },
+   "nextStep": {
+    "ja": "別のタブで Agent API を有効にしているときは、別のタブの「Agent API」を押して無効にしてから、このタブの「Agent API」を押してください。ほかのときは、AI に開く所を尋ね、AI が答えたアドレスを開き直してください",
+    "en": "If the Agent API is on in another tab, press Agent API in the other tab to turn the Agent API off, then press Agent API in this tab. Otherwise, ask the AI for the address to open and open the address again."
    }
   },
   {
@@ -4612,6 +4634,17 @@
    "nextStep": {
     "ja": "ハイパーリンクが要るときは、MS Project で http か https に直してから取り込み直してください",
     "en": "If you need the hyperlinks, change the hyperlinks to http or https in MS Project, then import again."
+   }
+  },
+  {
+   "specTableRowId": "RS-108",
+   "text": {
+    "ja": "XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました",
+    "en": "Exported the MSPDI file without the characters and items that XML does not allow ({count} places removed)."
+   },
+   "nextStep": {
+    "ja": "タスクの名前などに、見えない文字が残っていないか確かめてください",
+    "en": "Check the task names and other texts for invisible characters."
    }
   },
   {
@@ -5018,6 +5051,13 @@
    "text": {
     "ja": "このページの版が古いので、GRS Relay に接続できません。GRS Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
     "en": "This page is an older version, so this page cannot connect to GRS Relay. Open the newer page that GRS Relay serves? The newer page opens in another tab. Save the document on this page, and then open the document again on the newer page."
+   }
+  },
+  {
+   "specTableRowId": "QN-20",
+   "text": {
+    "ja": "選んだファイルには中身があります。上書きしますか？ 上書きすると、選んだファイルの今の中身は失われます",
+    "en": "The chosen file is not empty. Overwrite the chosen file? Overwriting loses the current contents of the chosen file."
    }
   },
   {
