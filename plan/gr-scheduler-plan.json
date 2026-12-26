@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.1.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-26T04:23:42Z",
-    "documentUpdatedAt": "2026-12-26T04:23:42Z",
+    "scheduleDataUpdatedAt": "2026-12-26T05:14:33Z",
+    "documentUpdatedAt": "2026-12-26T05:14:33Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-26T13:20:00"
+      "statusDate": "2026-12-26T14:15:00"
     },
     "calendars": [
       {
@@ -18033,42 +18033,6 @@
         }
       },
       {
-        "uid": 862,
-        "name": "🌑 オーナー: grs-beta.html の差し替えの PR をマージする(1 回目)",
-        "start": "2026-12-26T13:20:00",
-        "finish": "2026-12-26T13:30:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: owner holiday hours from 09:00. 10 min placeholder.",
-        "parentTaskUid": 626,
-        "grs": {
-          "style": {
-            "taskShape": "rectangle",
-            "fill": {
-              "color": {
-                "type": "theme"
-              },
-              "opacityPercent": 100
-            },
-            "stroke": {
-              "color": {
-                "type": "theme"
-              },
-              "opacityPercent": 100,
-              "widthPx": 1
-            }
-          },
-          "taskGroupId": "3ce7f125-7fe1-4a3c-90fa-a5bdedb6fa00"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 861,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
-      },
-      {
         "uid": 863,
         "name": "🌑 全タスクグループを 1 階層だけ展開 [>]・折り畳む [<] の CR の仕様(Designer)",
         "start": "2026-12-26T02:45:00",
@@ -18366,9 +18330,12 @@
         "uid": 871,
         "name": "🌑 grs-beta.html を再度差し替える PR(統合役)",
         "start": "2026-12-26T13:30:00",
-        "finish": "2026-12-26T14:05:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T02:45: 35 min placeholder.",
+        "finish": "2026-12-26T14:12:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T13:30:00",
+        "actualFinish": "2026-12-26T14:12:00",
+        "notes": "pmo-10 2026-12-26T02:45: 35 min placeholder. pmo-10 2026-12-26T14:15: PR 159 (the first replacement, never merged) now carries the build of the second merge; the first owner merge 862 is folded into this one and removed (BOSS-Coordinator 14:13). Waits for the owner merge 872.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -18390,12 +18357,6 @@
           "taskGroupId": "31905cd1-9db6-436b-ba32-3b610f036140"
         },
         "predecessorLinks": [
-          {
-            "predecessorUid": 862,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
           {
             "predecessorUid": 859,
             "type": 1,
@@ -18761,7 +18722,7 @@
         "resumeValid": true,
         "percentComplete": 1,
         "actualStart": "2026-12-26T10:40:00",
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): external names first (BOSS-Coordinator). More names may come; 2 h placeholder. pmo-10 2026-12-26T10:20: BGQA89 q5 b (owner 10:05): the field name for the GRS version in PNG and SVG metadata (JDG-3300) is specified here; BGQA89 q7: the screen words of 日程データ and 日程表 are renamed here too; BGQA91 answers come in before this closes. +30 min. pmo-10 2026-12-26T10:40: BGQA91 answered a at 10:36 (5 questions): the specs of the vertical-zoom command, the split of the two finding kinds, MSPDI for values that cannot be used and the leader line go here. +1 h. Waits for the second merge (859) and for the Designer stage-0 task 881. pmo-10 2026-12-26T10:45: the Designer started the draft at 10:40 (BGQA91 decided); the branch is cut after the second merge reaches develop. No longer waits for 881. pmo-10 2026-12-26T13:20: the Agent API renames grew to 71 and the vertical-zoom commands to 3 (BOSS-Coordinator 13:17). +2 h.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): external names first (BOSS-Coordinator). More names may come; 2 h placeholder. pmo-10 2026-12-26T10:20: BGQA89 q5 b (owner 10:05): the field name for the GRS version in PNG and SVG metadata (JDG-3300) is specified here; BGQA89 q7: the screen words of 日程データ and 日程表 are renamed here too; BGQA91 answers come in before this closes. +30 min. pmo-10 2026-12-26T10:40: BGQA91 answered a at 10:36 (5 questions): the specs of the vertical-zoom command, the split of the two finding kinds, MSPDI for values that cannot be used and the leader line go here. +1 h. Waits for the second merge (859) and for the Designer stage-0 task 881. pmo-10 2026-12-26T10:45: the Designer started the draft at 10:40 (BGQA91 decided); the branch is cut after the second merge reaches develop. No longer waits for 881. pmo-10 2026-12-26T13:20: the Agent API renames grew to 71 and the vertical-zoom commands to 3 (BOSS-Coordinator 13:17). +2 h. pmo-10 2026-12-26T14:15: PR 186 (14:04) puts the four ruled behaviors in as the head of CR-918 stage 1; the Reviewer reads it; the Designer has moved to the next part.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19022,6 +18983,12 @@
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
+          },
+          {
+            "predecessorUid": 908,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
           }
         ]
       },
@@ -19031,7 +18998,7 @@
         "start": "2026-12-27T04:45:00",
         "finish": "2026-12-27T09:45:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table I 38 h x 0.4 over 3 seats.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table I 38 h x 0.4 over 3 seats. pmo-10 2026-12-26T14:15: started early without the spec: RVF-45 is PR 185 (check passed); RVF-51 and RVF-43 are being built.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19750,9 +19717,12 @@
         "uid": 909,
         "name": "🌒 遅延診断の FA-14 の直しの PR と確かめ(Implementer・Verifier)",
         "start": "2026-12-26T13:20:00",
-        "finish": "2026-12-26T14:20:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T13:20: BOSS-Coordinator 13:17: the code is done; the PR comes next. Goes in the third merge (888). 1 h placeholder.",
+        "finish": "2026-12-26T13:24:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-26T13:20:00",
+        "actualFinish": "2026-12-26T13:24:00",
+        "notes": "pmo-10 2026-12-26T13:20: BOSS-Coordinator 13:17: the code is done; the PR comes next. Goes in the third merge (888). 1 h placeholder. pmo-10 2026-12-26T14:15: PR 184 opened 13:24 and its check passed; it waits for the owner BGQA98 answer (908) before the third merge.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -37408,6 +37378,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change and actuals (BOSS-Coordinator 13:17): the second merge reached develop at 13:16 (head 4771f1b47, GT-2 passed). 881, 882, 897 and 906 are done (PR 176, 178, 179, 180 and 181 wait for the third merge). 883 grew by 2 h (71 Agent API renames, 3 vertical-zoom commands) and 884 by 1 h. New tasks: 908 (owner answers BGQA97 and BGQA98, 17:30-18:00), 909 (FA-14 PR and check), 910 (FA-7 fix after BGQA98) and 911 (small cr-439 test PR), all before the third merge 888. The owner merge stays 14:16 and the UAT 14:26-17:26. Previous plan saved (2d2c31ca9). Beta forecast stays 12-28 16:32; the slack before the owner slot of 12-28 09:00 shrinks to 1 h 45 min."
+    },
+    {
+      "changedAt": "2026-12-26T05:15:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (BOSS-Coordinator 14:13): task 862 (the first owner merge of grs-beta.html) is removed; it never happened, and PR 159 now carries the build of the second merge, so it is one with 871 (done 14:12) and the owner merge 872 at 14:16. The FA-14 PR 184 (909, done) waits for the BGQA98 answer, so 908 now also precedes the third merge 888. PR 181, 183, 184 and 185 passed their checks. RVF-45 (PR 185) is done and RVF-51 and RVF-43 are being built ahead of 889. PR 186 is the head of CR-918 stage 1 (883). The UAT stays 14:26. Previous plan saved (89d39d032). Beta forecast stays 12-28 16:32."
     }
   ]
 }
