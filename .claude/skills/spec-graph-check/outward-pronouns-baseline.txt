@@ -7,7 +7,7 @@ docs/release-notes/Alpha-20261031T105821Z-ja.md	6
 docs/release-notes/Alpha-20261031T105821Z.md	39
 docs/release-notes/Beta-20261220T190632Z-ja.md	2
 docs/release-notes/Beta-20261220T190632Z.md	2
-docs/spec/_source/agent-api-members.json	46
+docs/spec/_source/agent-api-members.json	39
 docs/spec/_source/display-words.json	13
 docs/spec/_source/grs-document.schema.json	1
 src/framework/mcp-relay-server/page-admission.ts	1
