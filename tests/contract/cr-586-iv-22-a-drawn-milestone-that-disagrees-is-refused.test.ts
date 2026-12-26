@@ -47,8 +47,9 @@ const IV_22 = rowOf(T_220, 'IV-22')
 
 // Spec: IV-22
 const IV_22_RULE =
-  '`TaskVisual.shapeKind` が非 `null` のとき、それが `\'milestone\'` であることと、その `TaskVisual` が指す `Task` の `milestone` が真であることが一致すること。'
-const IV_22_NULL_EXEMPT = '⚠️ **`shapeKind` が `null` の `TaskVisual` は対象外**'
+  '`Task.milestone` が真のタスクの `grs.style`（`TaskStyle`）は、`taskShape` を持たないこと。'
+const IV_22_RULE_OTHER = '`Task.milestone` が真でないタスクの `grs.style` は、`milestoneShape` を持たないこと。'
+const IV_22_NULL_EXEMPT = '⚠️ **形のキーを持たない `TaskStyle` は対象外**'
 // Spec: T-233
 const T_233_CLOSING =
   'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
@@ -65,6 +66,7 @@ describe('CR-586 premise -- the clauses these cases are built from', () => {
   it('T-220 IV-22 still reads as quoted, and is a combination row', () => {
     const rule = IV_22.by['不変条件'] ?? ''
     expect(rule).toContain(IV_22_RULE)
+    expect(rule).toContain(IV_22_RULE_OTHER)
     expect(rule).toContain(IV_22_NULL_EXEMPT)
     expect(IV_22.by['種別']).toBe(KIND_WORD_COMBINATION)
   })
