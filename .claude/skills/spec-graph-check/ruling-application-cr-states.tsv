@@ -1,0 +1,17 @@
+# Check 107 reads this file. One row per change request that a ruling of rulings.md waits on (指示, or 適用済 with what is left).
+# Every CR here has a file change-request/CR-<n>-*.md, and is listed once.
+# state: open (date = the day the row was written, not after today; due = at most 60 days after it)
+#      | landed | withdrawn (both need the date and the evidence: a commit, a PR, or the plan row).
+# A CR that a 指示 row names and this file does not list is red (undeclared-cr): somebody has to say whether it is still open.
+# Seeded 2026-12-26 from develop e2f13ed7: a CR is landed here only when every plan task naming it is at 100 and develop holds its merge.
+cr	state	date	evidence	due
+CR-578	landed	2026-12-03	bdcde8d3 (CR-578 seats done); plan tasks at 100	
+CR-846	landed	2026-12-09	95e8614f (PR 57); plan task at 100	
+CR-848	landed	2026-12-07	90cfde24 (PR 40); plan tasks at 100	
+CR-851	landed	2026-11-29	0eeb4031c (Land CR-851), df5e13ace (Merge CR-851), b1b3f819 (Record CR-851 landed)	
+CR-856	landed	2026-12-03	8535bac0 (Record CR-856 section 11); plan tasks at 100	
+CR-857	landed	2026-11-27	c30fb82d (Merge CR-857 names 3); plan tasks at 100 by 2026-11-28	
+CR-861	landed	2026-11-27	e7614edf (Merge CR-861); plan task at 100	
+CR-863	landed	2026-11-29	a8d1cff6 (Merge CR-863); plan tasks at 100	
+CR-877	landed	2026-12-09	07a75a26 (versions and dist for CR-877); plan task at 100	
+CR-911	landed	2026-12-25	6dff0a6a (GT-2 passed for CR-910, CR-911); plan tasks at 100	
