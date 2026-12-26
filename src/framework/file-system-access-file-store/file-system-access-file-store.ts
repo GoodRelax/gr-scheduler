@@ -205,6 +205,7 @@ async function requestWritePermission(handle: FileHandle): Promise<FilePermissio
   }
 }
 
+// Spec: NFR-017, IMPS-2111
 /** @purity non-pure */
 async function writeBytesToFile(
   handle: FileHandle,
@@ -228,7 +229,7 @@ async function writeBytesToFile(
   } catch (thrown) {
     // Trap: abort a failed stream; an open writable locks the file and the next save fails too.
     await writable.abort().catch(() => undefined)
-    return fault('unavailable', `${handle.name}: ${whyOf(thrown)}`)
+    return fault('writeBroke', `${handle.name}: ${whyOf(thrown)}`)
   }
 }
 
@@ -249,6 +250,7 @@ function saveChooserOptionsOf(write: ChosenFileWrite, place: ChooserPlace): Para
     : { ...place, suggestedName: write.suggestedFileName, types, excludeAcceptAllOption: true }
 }
 
+// Spec: NFR-017, IMPS-2115
 /** @purity non-pure */
 async function readChosenFile(
   picker: OpenFilePicker | undefined,
@@ -282,18 +284,18 @@ async function readChosenFile(
     proposeHandle(handle)
     return { ok: true, file: { bytes, fileName: file.name } }
   } catch (thrown) {
-    return { ok: false, fault: fault('unavailable', `${handle.name}: ${whyOf(thrown)}`) }
+    return { ok: false, fault: fault('readBroke', `${handle.name}: ${whyOf(thrown)}`) }
   }
 }
 
-// Spec: OP-13
+// Spec: OP-13, IMPS-2115
 /** @purity non-pure */
 async function readFileOfHandle(handle: FileHandle): Promise<FileReading> {
   try {
     const file = await handle.getFile()
     return { ok: true, file: { bytes: new Uint8Array(await file.arrayBuffer()), fileName: file.name } }
   } catch (thrown) {
-    return { ok: false, fault: fault('unavailable', `${handle.name}: ${whyOf(thrown)}`) }
+    return { ok: false, fault: fault('readBroke', `${handle.name}: ${whyOf(thrown)}`) }
   }
 }
 
@@ -328,7 +330,7 @@ async function readFileOfDrop(drop: DroppedFile, proposeHandle: (handle: FileHan
     if (drop.ignoredFileCount === 0) return { ok: true, file: opened }
     return { ok: true, file: opened, ignoredFileCount: drop.ignoredFileCount }
   } catch (thrown) {
-    return { ok: false, fault: fault('unavailable', whyOf(thrown)) }
+    return { ok: false, fault: fault('readBroke', whyOf(thrown)) }
   }
 }
 

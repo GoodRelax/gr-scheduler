@@ -78,6 +78,8 @@ const EVERY_STORE_REASON: Readonly<Record<FileStoreFaultReason, true>> = {
   permissionLost: true,
   noOpenedFile: true,
   unavailable: true,
+  readBroke: true,
+  writeBroke: true,
 }
 
 const EVERY_GATEWAY_REASON: Readonly<Record<DocumentFileFaultReason, true>> = {
@@ -258,13 +260,13 @@ describe('the rosters these cases walk are the ones the tables state', () => {
     expect(T_024_ROWS_THAT_ARE_NOT_FILES).toHaveLength(2)
   })
 
-  it('carries the two routes of OP-2, the third of OP-13, the fourth of OP-15, and the four reasons IF-3 tells apart', () => {
+  it('carries the two routes of OP-2, the third of OP-13, the fourth of OP-15, and the six reasons IF-3 tells apart', () => {
     expect(T_024A_OP2_ROUTES).toHaveLength(2)
     expect(Object.keys(EVERY_OPEN_ROUTE).sort()).toEqual(
       [...T_024A_OP2_ROUTES, T_024A_OP13_ROUTE, T_024A_OP15_ROUTE].sort(),
     )
-    expect(storeReasons).toHaveLength(4)
-    expect(Object.keys(EVERY_GATEWAY_REASON)).toHaveLength(6)
+    expect(storeReasons).toHaveLength(6)
+    expect(Object.keys(EVERY_GATEWAY_REASON)).toHaveLength(8)
     expect(IF_3_OPENED_STATES).toHaveLength(3)
   })
 
@@ -1334,7 +1336,7 @@ describe('OP-11 of table T-024a -- several files handed over at once', () => {
     if (result.ok) expect(result.ignoredFileCount).toBe(2)
   })
 
-  it('GIVEN the read was refused WHEN the answer comes back THEN it carries no count at all (one case walks the four reasons)', async () => {
+  it('GIVEN the read was refused WHEN the answer comes back THEN it carries no count at all (one case walks the six reasons)', async () => {
     for (const reason of storeReasons) {
       const stand = storeThat({
         reading: { ok: false, fault: { reason, what: `the store said ${reason}` } },

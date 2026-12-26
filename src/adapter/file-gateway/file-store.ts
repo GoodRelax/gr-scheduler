@@ -11,6 +11,8 @@ export type FileStoreFaultReason =
   | 'permissionLost'
   | 'noOpenedFile'
   | 'unavailable'
+  | 'readBroke'
+  | 'writeBroke'
 
 export interface FileStoreFault {
   readonly reason: FileStoreFaultReason

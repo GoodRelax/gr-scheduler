@@ -86,13 +86,15 @@ const IF_3_PERMISSION = [
   state: 'writable' | 'permissionLost'
 }[]
 
-// Why: NT-3a is why these four are not flattened into one -- a failure
+// Why: NT-3a is why these six are not flattened into one -- a failure
 // notice must carry a next step, and only the reason can decide which step.
 const IF_3_REASONS: readonly FileStoreFaultReason[] = [
   'canceled',
   'permissionLost',
   'noOpenedFile',
   'unavailable',
+  'readBroke',
+  'writeBroke',
 ]
 
 // Why: the ceiling is not this unit's -- FR-023 rules on the size the
@@ -736,7 +738,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
     expect(writing.fault.what, 'NT-1: the notice must say WHICH item').toContain('plan.json')
   })
 
-  it('reports unavailable when the disk refuses the bytes, and lets the stream go', async () => {
+  it('reports writeBroke when the disk refuses the bytes, and lets the stream go', async () => {
     const { store } = await opened({
       name: 'plan.json',
       writeFails: { rejectsWith: quotaExceeded() },
@@ -745,12 +747,12 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
     const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
     expect(writing.ok).toBe(false)
     if (writing.ok) return
-    expect(writing.fault.reason).toBe('unavailable')
+    expect(writing.fault.reason).toBe('writeBroke')
     expect(writing.fault.what).toContain('plan.json')
     expect(log, 'a stream left open outlives the failure that broke it').toContain('plan.json.abort')
   })
 
-  it('reports unavailable when the close fails', async () => {
+  it('reports writeBroke when the close fails', async () => {
     const { store } = await opened({
       name: 'plan.json',
       closeFails: { rejectsWith: quotaExceeded() },
@@ -758,7 +760,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
     const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
     expect(writing.ok).toBe(false)
     if (writing.ok) return
-    expect(writing.fault.reason).toBe('unavailable')
+    expect(writing.fault.reason).toBe('writeBroke')
   })
 
   it('is a value even when the browser throws synchronously (FR-028)', async () => {
@@ -941,7 +943,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     expect(log.filter((one) => one.includes('.write'))).toEqual([])
   })
 
-  it('reports unavailable when the disk refuses the bytes, and lets the stream go', async () => {
+  it('reports writeBroke when the disk refuses the bytes, and lets the stream go', async () => {
     const chosen = fileHandle({ name: 'saved.json', writeFails: { rejectsWith: quotaExceeded() } })
     const store = fileSystemAccessFileStore(
       browser({ opens: 'noApi', saves: { handle: chosen.handle } }).environment,
@@ -950,7 +952,7 @@ describe('writeChosenFile -- a file the person points at', () => {
     const writing = await store.writeChosenFile(request({}))
     expect(writing.ok).toBe(false)
     if (writing.ok) return
-    expect(writing.fault.reason).toBe('unavailable')
+    expect(writing.fault.reason).toBe('writeBroke')
     expect(log).toContain('saved.json.abort')
   })
 
@@ -1297,7 +1299,7 @@ describe("readFileToOpen('drop') -- the drop route (OP-2)", () => {
     const reading = await store.readFileToOpen('drop')
     expect(reading.ok).toBe(false)
     if (reading.ok) return
-    expect(reading.fault.reason).toBe('unavailable')
+    expect(reading.fault.reason).toBe('readBroke')
   })
 
   it('hands back the bytes but remembers nothing when the handle lookup fails', async () => {
@@ -1377,7 +1379,7 @@ describe('表 T-024a OP-2 -- one entry, and both routes end in the same place', 
 })
 
 // Spec: FR-028, NT-3a
-describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', () => {
+describe('FR-028 / NT-3a -- the six reasons, each reachable and told apart', () => {
   const situations: Record<FileStoreFaultReason, () => Promise<{ reason: string; what: string }>> = {
     canceled: async () => {
       const store = fileSystemAccessFileStore(
@@ -1407,6 +1409,19 @@ describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', ()
       )
       const reading = await store.readFileToOpen('chooser')
       return reading.ok ? { reason: 'isAccepted', what: '' } : reading.fault
+    },
+    readBroke: async () => {
+      const handle = fileHandle({ name: 'plan.json', getFileFails: { rejectsWith: new Error('the disk went away') } })
+      const store = fileSystemAccessFileStore(
+        browser({ opens: { handles: [handle.handle] }, saves: 'noApi' }).environment,
+      )
+      const reading = await store.readFileToOpen('chooser')
+      return reading.ok ? { reason: 'isAccepted', what: '' } : reading.fault
+    },
+    writeBroke: async () => {
+      const { store } = await opened({ name: 'plan.json', closeFails: { rejectsWith: quotaExceeded() } })
+      const writing = await store.overwriteOpenedFile(GRS_JSON_BYTES)
+      return writing.ok ? { reason: 'isAccepted', what: '' } : writing.fault
     },
   }
 
@@ -1481,7 +1496,7 @@ describe('FR-028 / NT-3a -- the four reasons, each reachable and told apart', ()
     const reading = await store.readFileToOpen('chooser')
     expect(reading.ok).toBe(false)
     if (reading.ok) return
-    expect(reading.fault.reason).toBe('unavailable')
+    expect(reading.fault.reason).toBe('readBroke')
     expect(reading.fault.what.length).toBeGreaterThan(0)
   })
 })
