@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 571 | 7296 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 572 | 7308 | 10 | 0 | 12 | 6 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 302 | 5184 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1115 | 14057 | 13 | 1 | 14 | 7 |
+| **all** | | | 1117 | 14076 | 12 | 1 | 14 | 8 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -42,10 +42,11 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | UC | 24 | 19 | UC-019, UC-020, UC-021, UC-023, UC-024 |
 | SWS | 8 | 8 | - |
 
-## 4. Test files tied to no spec row (7)
+## 4. Test files tied to no spec row (8)
 
 | file | ledger rows it names instead |
 | --- | --- |
+| `tests/contract/bgqa87-the-glossary-rename-tool-holds-a-two-way-name-and-turns-red-on-a-name-left.contract.test.ts` | - |
 | `tests/contract/cr-822-a-lock-version-change-moves-no-artifact-version.contract.test.ts` | - |
 | `tests/contract/dfc-3737-the-app-version-moves-with-its-inputs-and-the-built-page.contract.test.ts` | DFC-3737, DFC-3863 |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | - |
@@ -54,12 +55,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/system/press/press-a5-about-page.test.ts` | DFC-3110 |
 | `tests/unit/dfc-4048-a-clock-reading-is-not-found-inside-another-reading.test.ts` | DFC-4048 |
 
-## 5. Expected-to-fail cases (13)
+## 5. Expected-to-fail cases (12)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 10 of 13.
+named either way: 9 of 12.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -75,14 +76,13 @@ named either way: 10 of 13.
 | `tests/contract/usecase-one-to-one.contract.test.ts` | T-062 | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
-| `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (301) -- listing only
+## 6. The unit files kept for now (302) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 60 of 301.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 60 of 302.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-430-table-go-the-values-a-release-puts.test.ts` | dayOf (pure), isWorkingDay (pure), workingCalendarOf (pure) | yes | FR-011, T-245, T-266 |
 | `tests/unit/cr-439-app-header-file-status-and-entrances.test.ts` | domScreenSurface (non-pure) | - | FR-029, FR-035, FR-101 |
 | `tests/unit/cr-439-command-palette-armed-and-grab-band.test.ts` | domScreenSurface (non-pure) | - | FR-053, T-109 |
-| `tests/unit/cr-439-notices-and-confirmation.test.ts` | domScreenSurface (non-pure) | - | T-037 |
+| `tests/unit/cr-439-notices-and-confirmation.test.ts` | domScreenSurface (non-pure), reasonHeadMark (pure) | - | T-037, T-233, T-747 |
 | `tests/unit/cr-439-open-modals-help-roster-report-export.test.ts` | domScreenSurface (non-pure) | - | FR-023, FR-036, FR-099, T-024 |
 | `tests/unit/cr-439-properties-panel-fields.test.ts` | domScreenSurface (non-pure) | - | FR-006, FR-007, T-016, T-017, T-294 |
 | `tests/unit/cr-439-screen-frame-divider-and-scrollbars.test.ts` | domScreenSurface (non-pure) | - | FR-052, T-065, T-103 |
@@ -295,6 +295,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/rvf-42-three-rules-on-their-owners.test.ts` | chosenResourcePruningOf (pure), hasNoWorkingWeekday (pure), savedDocumentAfter (pure) | yes | FR-054, FR-081, FR-088, FR-100, T-290 |
 | `tests/unit/rvf-45-the-agent-api-takes-new-task-group-ids-from-its-wiring.test.ts` | agentApiMembers (non-pure), emptyChangeWatchers (pure), emptySelection (pure), notifyChangeWatchers (non-pure) | - | 4 rows |
 | `tests/unit/rvf-46-entity-reads-are-made-once.test.ts` | DaySpanTooWide (class), dayFromSerial (pure), dayOf (pure), instantOnSide (pure), instantOnSideReader (pure), serial (pure), standardTimeZoneKeyOf (pure), viewWallReader (pure), workingCalendarOf (pure), workingDayShiftOf (pure), workingTimeCounterOf (pure) | - | FR-011, FR-012, FR-054, FR-156, T-214 |
+| `tests/unit/rvf-50-calendar-walks-answer-their-failures.test.ts` | DaySpanTooWide (class), NoWorkingDayReached (class), actualMinutesOf (pure), dateFromWorkingDays (pure), dayFromSerial (pure), editCalendar (pure), instantAfterWorkingMinutes (pure), isWorkingDay (pure), lastDayForLength (pure), nextWorkingDay (pure), serial (pure), workingCalendarOf (pure), workingDayShiftOf (pure), workingDayWalkerOf (pure), workingMinutesBetween (pure) | - | FR-011, FR-088, T-064, T-214 |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | dayFromSerial (pure), serial (pure), serialOf (pure), serialOfDay (pure), utcWeekdayIndexOfSerial (pure) | yes | FR-017, FR-054 |
 | `tests/unit/sf-11-the-session-entry-runs-one-event-to-completion.test.ts` | sessionQueueOf (non-pure) | - | 4 rows |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-004, FR-018, FR-029, FR-032, FR-085, T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 |
@@ -392,6 +393,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 
 | file | cases | requirement nodes | T-334 | tables | table rows | UO rows named | known red | expected-to-fail | XSD |
 | --- | --: | --- | --- | --- | --- | --- | --- | --- | --- |
+| `tests/contract/bgqa87-the-glossary-rename-tool-holds-a-two-way-name-and-turns-red-on-a-name-left.contract.test.ts` | 12 | - | - | - | - | - | - | - | - |
 | `tests/contract/cr-425-help-separates-assignments-and-the-wheel-is-not-a-zero.test.ts` | 14 | FR-036 | - | T-026, T-036, T-255 | EZ-2, IC-6, IC-102, RC-13, SK-7 | - | - | - | - |
 | `tests/contract/cr-429-ex-1-dv-2-a-document-grs-made.test.ts` | 5 | - | - | T-033 | DV-2, EX-1 | - | - | - | yes |
 | `tests/contract/cr-429-ex-11-ex-12-a-dated-task-is-pinned.test.ts` | 24 | FR-033, FR-054 | - | T-033 | DV-8, EX-1, EX-2, EX-4, EX-9, EX-11, EX-12, SO-10 | - | - | - | yes |
@@ -1209,7 +1211,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-430-table-go-the-values-a-release-puts.test.ts` | 18 | FR-011 | - | T-245, T-266 | GO-5, GO-6, GO-7, GO-8, GO-9, GO-10, GO-11, PE-8, S-63, S-129, S-130 | - | - | - | - |
 | `tests/unit/cr-439-app-header-file-status-and-entrances.test.ts` | 10 | FR-029, FR-035, FR-101 | - | - | IF-9, S-149, S-210, U-27 | - | - | - | - |
 | `tests/unit/cr-439-command-palette-armed-and-grab-band.test.ts` | 8 | FR-053 | - | T-109 | EN-1, IC-53, S-183, S-235, SC-6 | - | - | - | - |
-| `tests/unit/cr-439-notices-and-confirmation.test.ts` | 10 | - | - | T-037 | NT-1, NT-3, NT-5, NT-7, NT-8, NT-9, U-55, U-57 | - | - | 1: none | - |
+| `tests/unit/cr-439-notices-and-confirmation.test.ts` | 10 | - | - | T-037, T-233, T-747 | NT-1, NT-3, NT-5, NT-7, NT-8, NT-9, U-55, U-57 | - | - | - | - |
 | `tests/unit/cr-439-open-modals-help-roster-report-export.test.ts` | 8 | FR-023, FR-036, FR-099 | - | T-024 | IF-9, U-30, U-54, U-62 | - | - | - | - |
 | `tests/unit/cr-439-properties-panel-fields.test.ts` | 8 | FR-006, FR-007 | - | T-016, T-017, T-294 | CL-1, CV-9, IF-9, PR-1, PR-9, PR-17 | - | - | - | - |
 | `tests/unit/cr-439-screen-frame-divider-and-scrollbars.test.ts` | 8 | FR-052 | - | T-065, T-103 | IF-9, SC-4, U-21, U-24 | - | - | - | - |
@@ -1394,6 +1396,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/rvf-42-three-rules-on-their-owners.test.ts` | 15 | FR-054, FR-081, FR-088, FR-100 | - | T-290 | CP-32, IV-17, PI-32 | - | - | - | - |
 | `tests/unit/rvf-45-the-agent-api-takes-new-task-group-ids-from-its-wiring.test.ts` | 3 | - | - | - | BK-2, CM-27, LR-5, RD-1 | - | - | - | - |
 | `tests/unit/rvf-46-entity-reads-are-made-once.test.ts` | 8 | FR-011, FR-012, FR-054, FR-156 | - | T-214 | WC-8, WH-3, WH-4, WH-5 | - | - | - | - |
+| `tests/unit/rvf-50-calendar-walks-answer-their-failures.test.ts` | 7 | FR-011, FR-088 | - | T-064, T-214 | AT-73, CM-39, IV-14, IV-17, S-106 | - | - | - | - |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | 4 | FR-017, FR-054 | - | - | - | - | - | - | - |
 | `tests/unit/sf-11-the-session-entry-runs-one-event-to-completion.test.ts` | 10 | - | - | - | SF-11, UF-48, UF-123, UF-223 | - | - | - | - |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | 53 | FR-004, FR-018, FR-029, FR-032, FR-085 | - | T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 | AT-153, HF-1, HF-2, HF-3, HF-10, HF-11, HF-12, HF-13, HF-14, HF-16, HF-17, HF-18, HF-20, HR-1, HR-1a, HR-2, HR-3, HR-4, HR-5, HR-6, HR-7, IC-82, IC-106, IN-1, OP-10, RS-28, RS-31, RS-32, TD-1, TD-2 | - | - | - | - |
