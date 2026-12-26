@@ -22,7 +22,7 @@
   "docs/spec/_source/grs-commands.schema.json",
   "package-lock.json"
  ],
- "serverSyncDemoBuiltAt": "2026-12-26T18:05:13Z",
+ "serverSyncDemoBuiltAt": "2026-12-26T19:05:01Z",
  "serverSyncDemoInputs": [
   "demo/server-sync",
   "dist/index.html",
