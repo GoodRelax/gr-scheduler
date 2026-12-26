@@ -112,7 +112,7 @@ impact.py T-206: 296 行 → 297 行、指す要求 72 件 —— どの要求�
 - `IMPS-2112`: もし取次がファイルを書く途中で失敗した場合、`GRS` は、取次で、書こうとした名のファイルを書く前の中身のまま同じ名で残すこと —— 例外は、`<名>.bak` を元の名へ戻すことを OS が断った場合だけである。`<名>.bak` を元の名へ戻すことを OS が断ったとき、`GRS` は、取次で、前の中身を `<名>.bak` に残し、拒否の文の後ろに 8.1 の 3 文を足すこと。
 - `IMPS-2113`: もし一括の書き込みが命令を当てている途中で例外で止まった場合、`GRS` は、文書・刻印・「元に戻す」の履歴を書き込みの前のまま保つこと。
 - `IMPS-2114`: もしページが取次の呼び出しに `S-654` のうちに答えない場合、`GRS` は、取次で、`relayTimedOut` の拒否を値で返すこと。締め切りの後に刻印を申告する書き込みを同じ刻印で送り直したとき、先の書き込みが刻印を進めていれば、`GRS` は、刻印の食い違いで拒否すること。
-- `IMPS-2115`: もしファイルを読む操作が途中で失敗した場合、`GRS` は、画面の文書・未保存の編集・上書きする先を読む前のまま保つこと。中身を読み始めた後の失敗を、`GRS` は、`RS-75` で告げること。
+- `IMPS-2115`: もしファイルを読む操作が途中で失敗した場合、`GRS` は、画面の文書・未保存の編集・上書きする先を読む前のまま保つこと。中身を読み始めた後の失敗と、閲覧環境が読む許しを断ったときを、`GRS` は、`RS-75` で告げること（`RS-1` は書き込む権限の行であり、読む操作に使わない）。
 
 ## 5. 今のコードとの違い（Implementer へ）
 
@@ -130,7 +130,7 @@ impact.py T-206: 296 行 → 297 行、指す要求 72 件 —— どの要求�
 | 波 | 中身 | 触るファイル | 見込み（実装 / 確かめ） |
 | --- | --- | --- | --- |
 | W1（違い 1） | 取次の保存で、2 回目の名替えが失敗したら `.bak` を元の名へ戻してから一時ファイルを消して断る。`.bak` を元の名へ戻すことも失敗したときは、断りの文の後ろに 8.1 の 3 文を足す（原稿 `relayRefusalTexts` の `backupNotRestored`・スキーマ・生成器・読む側を同じ波で）。新しくファイルを作る場合（`.bak` を作らない場合）は今のまま。`{fileName}` はファイルの名だけ（フォルダを含まない名、`path.basename`）、`{backupFilePath}` は `<名>.bak` の絶対の場所で埋める。今の断りの文が `.` で終わらなければ `.` を足し、空白 1 つを置いてから 3 文を続ける（`_assets/design-mcp-relay.md` の 5 節）。試験は `node:fs/promises` の `rename` を 2 回目だけ失敗させ、元の名のファイルが前の中身を持つこと、`.bak` が残らないこと（1 回目の名替えが前の世代の `.bak` を置き換えるので、戻した後は `.bak` が無い）、一時ファイルが残らないことを確かめる。2 つの名替えをどちらも失敗させたときは、3 文が埋まって出ること、`{fileName}` がフォルダを含まないこと、今の文と 3 文の間に `. ` があること、拒否の値の欄が今と同じであること、前の中身が `.bak` にあることを確かめる。W3 を同じ波で行う（L2）。取次の保存を 1 つずつ行う（`IMPS-2112` の 7 文目。PR 210 の確かめの M1） | `src/framework/mcp-relay-server/mcp-relay-server.ts`、`src/adapter/mcp-tool-translator/mcp-tool-translator.ts`、`docs/spec/_source/agent-api-members.json`、`docs/development-rules/manuscript-schemas/agent-api-members.schema.json`、`tools/generate_mcp_tool_descriptions.py` と生成物、`docs/spec/_source/published-entries.json`（3 文を埋める関数を `mcp-tool-translator.ts` から公開するとき。`relayTimedOutResult` の行の隣）、`tests/contract/cr-922-*.contract.test.ts`（新）。確かめる物に `tests/contract/cr-799-the-build-version-the-stamped-page-and-the-texts-the-ai-reads.contract.test.ts`（`relayRefusals` を読む）を入れる。W3 の 3 つのファイルも触る | 3 時間 / 1 時間（W3 を含む） |
-| W2（違い 2・違い 4） | 書き込みの流れを開いた後の失敗に、ファイルの置き場の新しい理由（内部の名。例 `writeBroke`）を与え、`RS-76` で告げる。流れを開けない失敗は今のまま（権限 → `RS-1`、ほか → `RS-3`）。ファイルを選んだ後（開き直す・落とした後を含む）に中身を読む途中の失敗にも新しい理由（例 `readBroke`）を与え、`RS-75` で告げる。選ぶ窓の無い閲覧環境・落とした物にファイルが無いときは今のまま（`RS-3`）。試験は、書き込みか閉じることが拒否する偽の取っ手で、元のバイト列が変わらないこと・`abort` を呼ぶこと・未保存の印が残ること・`RS-76` を告げることを確かめ、`getFile` か `arrayBuffer` が拒否する偽の取っ手で、画面の文書・未保存の印・上書きする先が変わらないこと・`RS-75` を告げることを確かめる（7 節の 1 つ目と 6 つ目の場面） | `src/adapter/file-gateway/file-store.ts`、`src/framework/file-system-access-file-store/file-system-access-file-store.ts`、`src/framework/single-html-shell/outcome-notices-and-questions.ts`、`tests/contract/if-3-file-store.test.ts`・`tests/contract/dfc-550-if-3-an-unexpected-file-store-rejection-tells-rs-75-or-rs-76.test.ts` か新しい試験 | 3 時間 / 0.5 時間 |
+| W2（違い 2・違い 4） | 書き込みの流れを開いた後の失敗に、ファイルの置き場の新しい理由（内部の名。例 `writeBroke`）を与え、`RS-76` で告げる。流れを開けない失敗は今のまま（権限 → `RS-1`、ほか → `RS-3`）。ファイルを選んだ後（開き直す・落とした後を含む）に中身を読む途中の失敗にも新しい理由（例 `readBroke`）を与え、`RS-75` で告げる。閲覧環境が読む許しを断ったとき（例 `getFile` の `NotAllowedError`）も `RS-75` で告げ、`RS-1`（書き込む権限）を使わない（`IMPS-2115` の 3 文目）。選ぶ窓の無い閲覧環境・落とした物にファイルが無いときは今のまま（`RS-3`）。試験は、書き込みか閉じることが拒否する偽の取っ手で、元のバイト列が変わらないこと・`abort` を呼ぶこと・未保存の印が残ること・`RS-76` を告げることを確かめ、`getFile` か `arrayBuffer` が拒否する偽の取っ手で、画面の文書・未保存の印・上書きする先が変わらないこと・`RS-75` を告げることを確かめる（7 節の 1 つ目と 6 つ目の場面） | `src/adapter/file-gateway/file-store.ts`、`src/framework/file-system-access-file-store/file-system-access-file-store.ts`、`src/framework/single-html-shell/outcome-notices-and-questions.ts`、`tests/contract/if-3-file-store.test.ts`・`tests/contract/dfc-550-if-3-an-unexpected-file-store-rejection-tells-rs-75-or-rs-76.test.ts` か新しい試験 | 3 時間 / 0.5 時間 |
 | W3（違い 3。W1 と同じ波） | `S-654` を生成器の群に足し、取次は生成した定数を読む（規則 02 の 3.5 —— 設定値の行は生成器の群に載るまで `src` に出ない）。試験は定数が `S-654` の既定と同じこと | `tools/generate_entity_types.py`、生成物、`mcp-relay-server.ts` | 1 時間 / 0.5 時間 |
 | W4（試験と `// Spec:` の行） | `IMPS-2113`（例外で止まった一括の書き込みで文書・刻印・履歴が変わらない）、`IMPS-2114`（締め切りの後の答えを捨てる・刻印を進める書き込みの同じ刻印の送り直しを `staleStamp` で断る）。`IMPS-2115` の試験は W2 へ移した（知らせを直す波と同じ所で確かめる） | `tests/contract/cr-922-*.test.ts`（新）、`src/use-case/apply-document-change/document-change-plan.ts`（`// Spec: IMPS-2113` の行を足すだけで、動きは変えない） | 1 時間 / 0.5 時間 |
 | W0（Designer） | 7 節の場面を `08-10-test.md` に当て、`SCN-` の番号を振る | `docs/spec/08-10-test.md`（`docs/development-records/test-records/manual-scenarios.md` は要らない —— どれも機械で走る） | 0.5 時間 / 0.5 時間 |
@@ -194,7 +194,7 @@ Feature: NFR-017 故障で操作を終えられなくても文書を失わない
     Given 文書の刻印は S1 である
     And 一括の書き込みの 3 つの命令のうち 2 つ目を当てると例外が起きる
     When AI エージェントは applyCommands を expectedStamp S1 で呼ぶ
-    Then 取次は MCP の誤りを返す
+    Then GRS は理由の区分 internalFault の拒否を値で返す
     And 文書の刻印は S1 のままである
     And 「元に戻す」の履歴の段の数は呼ぶ前と同じである
 
@@ -221,11 +221,12 @@ Feature: NFR-017 故障で操作を終えられなくても文書を失わない
     And GRS は、読む操作が途中で失敗したことを RS-75 で告げる
 ```
 
-## 8. 裁定（✅ BGQA105、問い 0）
+## 8. 裁定（✅ BGQA105・BGQA108、問い 0）
 
 | # | 問い | 裁定 | 当てた所 |
 | --- | --- | --- | --- |
 | ✅1 | W1 で `.bak` を元の名へ戻すことまで失敗したとき（2 つの名替えがどちらも OS に断られたとき）、取次の断り `saveFolderUnavailable` の文に、前の中身の置き場を書き足すか | **a**（2026-12-26、BGQA105 の問 1。オーナーの書き込みはほかに無い）—— 元の名へ戻すことにも失敗したときだけ、断りの文の後ろに 3 文を足す。拒否の値の形（理由の区分と欄）は変えない | `NFR-017` の例外、`IMPS-2112` の 1・2 文目と 5・6 文目、`_assets/design-mcp-relay.md` の 5 節の「保存」、本節の 8.1、6 節の W1、7 節の 3 つ目の場面 |
+| ✅2 | 一括の書き込みが `GRS` の中の故障（命令を当てる途中の例外）で止まったとき、AI に何という理由で断るか | **a の `internalFault`** と、AI 向けの説明の文（2026-12-27 JST、BGQA108 の問 1。オーナーの書き込みは「提案通りでOK。」） —— 拒否を値で返し、`malformedRequest` を使わない。拒否の値の形は変えない | `IMPS-2113` の 3 文目、`_source/agent-api-members.json` の `AV-4`（`internalFault`）、`_source/glossary.json` の `reasonInternalFault`、7 節の 4 つ目の場面、本節の 8.2 |
 
 ### 8.1 足す 3 文（裁定の文。原稿に置くのは W1）
 
@@ -242,6 +243,13 @@ Tell the person to rename {backupFilePath} to {fileName} to get the earlier file
 ⭐ 例の場所は `~/GRS-saves/` で、BGQA105 の例は Windows の場所である。検査 41 が仕様と CR にドライブ文字の絶対の場所を書かせないので、例の場所だけを替えた。3 文の文字列は BGQA105 の a と一字一句同じである（Reviewer の L3）。
 
 ⚠️ 原稿の鍵 `backupNotRestored` は AI に見えない内部の名である（AI が読むのは文だけ）。原稿の形のスキーマ `docs/development-rules/manuscript-schemas/agent-api-members.schema.json` は `relayRefusalTexts` の鍵を閉じて数える（`required` と `additionalProperties: false`）ので、W1 は原稿・スキーマ・生成器（`tools/generate_mcp_tool_descriptions.py`）・読む側（`mcp-tool-translator.ts` と `mcp-relay-server.ts`）を 1 つの波で着地させる（規則 02 の 3.5）。本 PR は原稿に触らない —— 読む側の無い行を先に置くと、生成物と試験の数がずれる。
+
+### 8.2 `internalFault` を当てる直し（Implementer へ、W4）
+
+今のコードは、`agent-api-members.ts` の `writeThroughTheOnePath` の `catch` で `malformedRequest` を返す（違い 5）。`applyCommands` は計画の前に `malformedWriteRequestWhat` で形を確かめ終え（DFC-2856）、`showOnlyTasks`・`focusTask`・`applyFixProposals` は `GRS` が組んだ命令を渡すので、計画の途中の例外は `GRS` の中の故障である。
+
+- 触るファイル: `src/adapter/agent-api-endpoint/agent-api-members.ts`（`catch` の理由を `internalFault` にし、文を「依頼の形の誤り」と言わない文にする）、`tests/contract/cr-922-*.test.ts`。原稿（`_source/agent-api-members.json`・`_source/glossary.json`）と生成物は本 PR が当てた。
+- 望む答え: ① `isAccepted` が `false`、② `reason` が `'internalFault'`、③ 拒否の欄が今の拒否と同じ形（`refusedBy`・`member`・`reason`・`message`・刻印）、④ 文書・刻印・「元に戻す」の履歴が呼ぶ前と同じ。試験は、計画の途中で例外を起こす偽の結線で確かめる。
 
 ## 9. 開いている PR とのぶつかり
 
@@ -278,6 +286,8 @@ PR の本文に貼る。
 | 取次が 2 つ動いて同じフォルダの同じ名に書く | 1 つずつ行う決まり（`IMPS-2112`）は取次の中だけを守る。重なった保存の一方の中身を失うことがある | 両方の取次が「保存できた」と答えうる | 取次の間でフォルダに錠を置く |
 
 前からの動きであり、`NFR-017`・`IMPS-2112` の「失敗」に含めない（③ の 11）。設計 5 節の「保存」の ⚠️ にも書いた。
+
+⚠️ 取次が順番を待たせるのはファイルの操作だけであり、OS の中でファイルの操作が終わらなければ、取次は後の保存も始めずに待ち続ける。（PR 210 の確かめ。設計 5 節の「保存」の ⚠️ にも書いた）
 
 ## 13. 測った命令
 
@@ -324,6 +334,7 @@ npx vitest run
 | L3 例の場所 | 8.1 に、検査 41 のために例の場所だけを替えたことと、3 文は BGQA105 と同じであることを書いた |
 | N1（2 回目）無い道具の名 | 7 節の 2 つの場面の `exportGrsJson` を、`agent-api-members.json` の名 `exportJson` に直した |
 | N2（2 回目）W4 の触るファイル | W4 の触るファイルに `src/use-case/apply-document-change/document-change-plan.ts`（`// Spec: IMPS-2113` の行だけ）を足し、6.1 節の `IMPS-2113` の行を同じファイルに絞った |
+| W2 の作り手の問い（閲覧環境が読む許しを断ったとき） | `IMPS-2115` の 3 文目に、閲覧環境が読む許しを断ったときも `RS-75` で告げると書き、`RS-1` を読む場面の行から外した。`RS-1` と `RS-3` の行はどちらも書く場面の言葉であり、`RS-75` の行は「既に行を持つ理由に当たらない失敗の落ち先」なので、食い違わない。W2 にも足した |
 | PR 210 の確かめ M1 重なった保存 | `IMPS-2112` と設計 5 節に、取次は保存を 1 つずつ行うと書いた。W1 の中身にも足した（③ の 10） |
 | PR 210 の確かめ L1 取次が止まった場合 | `NFR-017` の RATIONALE と `IMPS-2112` に「失敗」に含めないと書き、起きる条件と残る中身を 12.1 節と設計 5 節に書いた（③ の 11） |
 | N3（2 回目）設計 5 節の手順の番号 | 「手順 2 の名替え」を「前の中身を `<名>.bak` へ移す名替え」に直した |

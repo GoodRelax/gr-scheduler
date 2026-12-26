@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 2 |
 | MCP の説明だけに出る語 | 1 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 3 |
 | 仕様とコードの中だけの語 | 425 |
-| 確かめ済み（拠り所あり） | 1270 |
-| 計 | 1700 |
+| 確かめ済み（拠り所あり） | 1204 |
+| 計 | 1635 |
 
 ## 画面に出る語（2 語）
 
@@ -28,12 +28,13 @@
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `fileName` | fileName | fileName |  | 断りと理由 | The file name, relative to the save folder the person chose in the relay, under which an export is saved. |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（2 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（3 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `pageOpeningOutcome` | PageOpeningOutcome | PageOpeningOutcome |  | 受け渡す値の型 | The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GRS Relay cannot start the default browser. |
-| 2 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
+| 2 | `reasonInternalFault` | internalFault | internalFault | reason | 断りと理由 | GRS hit a fault inside GRS while GRS applied the write, and GRS applied nothing: the document, the stamp and the undo history stay as they were before the call. The request had the right shape. The same request can meet the same fault again. Tell the person; do not change the request to get past this refusal. |
+| 3 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
 
 ## 仕様とコードの中だけの語（425 語）
 
@@ -465,12 +466,13 @@
 | 424 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
 | 425 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（34 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（35 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
 | 行 ID | キー | 仕様の表の名 | 辞書の英語の名 | 辞書の日本語の名 | 拠り所 |
 | --- | --- | --- | --- | --- | --- |
+| N-7 | `passthrough` | `carry` / `carryElements` | passthrough | passthrough | JDG-3807 |
 | P-18 | `paintColor` | `strokeColor` / `fillColor` / `strokeWidthPx` | color | color | JDG-3483 JDG-3490 JDG-3607 JDG-3781 JDG-3807 |
 | P-18 | `strokeColor` | `strokeColor` / `fillColor` / `strokeWidthPx` | color | color | JDG-3483 JDG-3490 JDG-3607 JDG-3781 JDG-3807 |
 | P-18 | `widthPx` | `strokeColor` / `fillColor` / `strokeWidthPx` | widthPx | widthPx | JDG-3483 JDG-3490 JDG-3607 JDG-3781 JDG-3807 |
@@ -535,18 +537,15 @@
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | `isTaskGroupGridLinesVisible` | JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | `taskPlacementDirection` | JDG-3731 |
 
-## 仕様の表が辞書に無い名で書く名（52 件）
+## 仕様の表が辞書に無い名で書く名（49 件）
 
 `glossary-tables.json` の名の欄が、置き換えの印（`{written:キー}` ほか）でなく、名をじかに書いている。辞書はこの名を、語の名としても `renames[].from` としても持たない。辞書が改名か語を持てば、CR-855 が欄を置き換えの印に直す。
 
 | 行 ID | 仕様の表の名 | その行の語（キー: 辞書の書き名） |
 | --- | --- | --- |
 | N-3 | `TaskGroupMember` | — |
-| N-7 | `grs.passthrough` | `passthrough`: `passthrough` |
-| N-7 | `passthroughCalendars` | `passthrough`: `passthrough` |
-| N-7 | `passthroughTasks` | `passthrough`: `passthrough` |
-| N-7 | `passthroughResources` | `passthrough`: `passthrough` |
-| N-7 | `passthroughAssignments` | `passthrough`: `passthrough` |
+| N-7 | `carry` | `passthrough`: `passthrough` |
+| N-7 | `carryElements` | `passthrough`: `passthrough` |
 | P-5 | `actualDuration` | — |
 | P-10 | `taskShape` | `taskShape`: `taskShape` |
 | P-16 | `milestoneShape` | `milestoneShape`: `milestoneShape` |
