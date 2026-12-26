@@ -1246,7 +1246,7 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 195
+   "count": 198
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1638,6 +1638,7 @@
    "DF": 5,
    "DG": 4,
    "DI": 6,
+   "DK": 2,
    "DL": 3,
    "DM": 9,
    "DN": 3,

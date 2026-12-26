@@ -148,6 +148,7 @@ BGQA100 の答え（`JDG-4842`、2026-12-26。オーナーが a を選んだ）�
 38. ⭐ （波 B の PR 202 の頼み）表 T-075 に `UF-297` `planned-batch.ts`（`AgentApiEndpoint`、`semi-pure-mutable`）を足した。`applyCommands` がページで展開する命令（`zoomToFit` と縦ズーム）と、展開した命令ごとの送った命令の位置（`AV-22`）を持つ。番号は PR 198・200 の `UF-258`〜`UF-294` と、本 PR の `UF-295`・`UF-296` の次。表 T-063 の `UT-4` を 6 ファイルに、`SU-3` を 238 に、変更履歴の `AgentApiEndpoint` を 7 にし、`W4-adapter.md` に 1 行を足した。表 T-064 に、波 B のコードが部品の外から読む名を足した: `PI-1`（`Schedule`）に型 12 個（`DelayFinding`・`DelayQuantities`・`Bottleneck`・`EndTaskDelay`・`DelayContribution`・`DiagnosisBlocker`・`TaskDiagnosisMark`・`DerivedParentTask`・`TaskDelay`・`ManualEditTarget`・`DelayFixLink`・`FixLogWriter`）、`PI-18`（`InputCommandTranslator`）に `agentVerticalZoomWrites`、`PI-37`（`ScreenRenderer`）に `storedColumnOf`。
 39. ⭐ （検査 69、波 B の `COLUMN_KEY_OF_UNSTORED_ROW`）保存しない列の行 ID と `Agent API` の列の鍵の対を、新しい表 T-749（`spec-ch4-07.md`、表 T-374 の後。行 `UK-1`〜`UK-13`、欄は `列` と `列の鍵`）に 1 つにまとめた: `SQ-10`・`DT-8`・`RQ-1`・`FM-1` は `isChecked`、`FM-2` `fixedDateTime`、`FM-3` `fixType`、`FM-4` `findingReason`、`FM-5` `taskName`、`FM-6` `propertyField`、`FM-7` `before`、`FM-8` `after`、`FM-9` `taskType`、`FM-10` `fixedBy`。名は決まった `columnKey`（`AV-17`・`AV-34`・`AV-35`）を写しただけで、新しい名は無い。保存する列は列のフィルターの `column` の名なので載せない。行の頭 `UK`（Unstored column Key）を `row-id-prefixes.json` に足した。波 B は表 T-749 の `列` と `列の鍵` の欄から対を生成し、手で書いた表を消す。⭐ 初めは 4 つの表（T-331・T-347・T-371・T-374）に列を足したが、見出しの行が似て検査 11 が赤になったので、1 つの表にまとめて 4 つの表を元に戻した（基準線は上げない）。
 40. ⭐ （`cr-822`）Agent API の呼び出しの形の指紋の 2.0.0 の組を、本 PR の最後の形（`AV-16`・`AV-4` の後）の指紋にした。2.0.0 は出していないので、組を足さずに直した（1.0.0 と同じ扱い。試験の注に書いた）。
+41. ⭐ （波 A の頼み、`JDG-4810`）疑義と記載漏れに別々の行 ID を付けた。新しい表 T-750（`spec-ch4-07.md`、表 T-347 の後）に `DK-1`（疑義）と `DK-2`（記載漏れ）を置き、当たるタスクの条件を表 T-347 の `DT-1` から移した。`DT-1` は 2 つを `DK-1`・`DK-2` で指す。ほかのステータスは今の行（`DG-1`〜`DG-4`、`DX-9`）がそのまま指す。語は用語集の `suspicion`（疑義）・`omission`（記載漏れ）のままで、新しい語は無い。行の頭 `DK`（Diagnosis Kind）を `row-id-prefixes.json` に足した。画面の辞書の `delayReportStatuses` は `DX-3` の 1 行を `DK-1`・`DK-2` の 2 行に分け、生成器の `DELAY_REPORT_STATUSES` を `('DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9')` にする —— **波 A**（読む側と同じ巡）。試験 `cr-716` の 3 つの文は、文が移った 表 T-750 の行を読むようにした。
 
 ---
 
@@ -258,7 +259,7 @@ BGQA100 の答え（`JDG-4842`、2026-12-26。オーナーが a を選んだ）�
   - `units.contract`（9 件）: 表 T-075 の 3 ファイルが無い。波 B が入ると消える。
   - `cr-593-a-held-field-keeps-its-text-while-the-zoom-moves`・`w3-t4-a-saved-export-span-draws-one-picture`: `editDocumentSettings` が縦ズームを書かなくなった命令を、波 B の前の `edit-document-settings.ts` が `malformedRequest` で断る。前の頭 `163f43e4` でも同じ 4 件が落ちる。波 B のファイルで直る。
   - `cr-618`: 波 A まで赤（③ の 24）。
-- ⭐ 仕様の文を一字一句で持つ試験は、本 PR が新しい文に合わせた（弱めていない。`cr-660`・`cr-670`・`cr-716`・`cr-561`・`cr-760-clauses`・`cr-856-f`・`cr-765-the-clauses`・`cr-423`・`uf-27-28-29` の版、`cr-882`・`uf-185` の下限の版、`cr-765-the-mcp-tool-inputs-are-the-printed-arguments` の 3.1 の文と導き方、`cr-731-t-373` の欠番の行、`cr-822` の 2.0.0 の指紋）。
+- ⭐ 仕様の文を一字一句で持つ試験は、本 PR が新しい文に合わせた（弱めていない。`cr-660`・`cr-670`・`cr-716`・`cr-561`・`cr-760-clauses`・`cr-856-f`・`cr-765-the-clauses`・`cr-423`・`uf-27-28-29` の版、`cr-882`・`uf-185` の下限の版、`cr-765-the-mcp-tool-inputs-are-the-printed-arguments` の 3.1 の文と導き方、`cr-731-t-373` の欠番の行、`cr-822` の 2.0.0 の指紋、`cr-716` の 表 T-750 へ移った文）。
 - 合流で入れた 2 本の試験（PR 185 の `rvf-45-…`、PR 189 の `cr-918-w4b-…`）は、PR 196 が改めた `taskGroupLanesWidthWithoutTaskGroupPanel` の名に合わせた（合流のコミット）。
 
 ## 7. 分け方（Implementer 2 人が並べて直せる形）
