@@ -59,7 +59,7 @@ const moveAt = (x: number, y: number): PointerInput => ({
 // Spec: T-023d, EZ-6, GR-23, DC-1, DC-4
 describe('answersAtPointerOf: one walk answers the grab and the hint under the pointer (table T-023d, EZ-6)', () => {
   it('EZ-6: over a task bar in the Task Group Lanes the walk answers that task as both the grab and the hint holder', () => {
-    expect(regionAtPointer(FRAME.regions, BAR.x, BAR.y)).toBe('taskGroupArea')
+    expect(regionAtPointer(FRAME.regions, BAR.x, BAR.y)).toBe('taskGroupLanes')
     const answers = answersAtPointerOf(answerPartsOf(), FRAME, BAR.x, BAR.y, null)
     expect(answers.hit?.item).toMatchObject({ kind: 'task', taskUid: G })
     expect(answers.hint).toEqual({ kind: 'task', taskUid: G })
@@ -75,7 +75,7 @@ describe('answersAtPointerOf: one walk answers the grab and the hint under the p
   })
 
   it('T-023d: a point outside the Task Group Lanes answers no grab and no hint', () => {
-    expect(regionAtPointer(FRAME.regions, HEADER.x, HEADER.y)).not.toBe('taskGroupArea')
+    expect(regionAtPointer(FRAME.regions, HEADER.x, HEADER.y)).not.toBe('taskGroupLanes')
     expect(answersAtPointerOf(answerPartsOf(), FRAME, HEADER.x, HEADER.y, null)).toEqual({ hit: null, hint: null })
   })
 

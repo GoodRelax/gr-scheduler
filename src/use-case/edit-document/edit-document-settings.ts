@@ -34,6 +34,7 @@ import {
   acceptedEdit,
   editedRecord,
   fieldOf,
+  isCommandDay,
   keyOutsideOf,
   listsOf,
   refusedEdit,
@@ -45,12 +46,13 @@ import {
   isSameValue,
 } from './edit-document'
 import type { ProjectCommand } from './edit-project'
+import { checkDay } from './edit-task'
 
 export interface SettingsLimits {
   readonly zoomMin: number
   readonly zoomMax: number
   // Trap: never rebuild this from a window width here; regionsFromScreen owns that arithmetic.
-  readonly taskGroupAreaWidthWithoutTaskGroupPanel: number
+  readonly taskGroupLanesWidthWithoutTaskGroupPanel: number
 }
 
 // <generated -- do not edit by hand>
@@ -330,8 +332,8 @@ function isAbsentOr(value: unknown, isOne: (one: unknown) => boolean): boolean {
 }
 
 /** @purity pure */
-function isDayText(value: unknown): boolean {
-  return typeof value === 'string' && dayOf(value) !== null
+function isAcceptedDay(value: unknown): value is string {
+  return isCommandDay(value) && checkDay(value).ok
 }
 
 const SORT_DIRECTIONS: Readonly<Record<NonNullable<TaskTableWindow['columnSort']>['direction'], true>> = { ascending: true, descending: true }
@@ -340,7 +342,8 @@ const SORT_DIRECTIONS: Readonly<Record<NonNullable<TaskTableWindow['columnSort']
 function isColumnFilter(value: unknown): boolean {
   if (typeof fieldOf(value, 'column') !== 'string') return false
   if (fieldOf(value, 'type') === 'dateRange') {
-    return isAbsentOr(fieldOf(value, 'firstDay'), isDayText) && isAbsentOr(fieldOf(value, 'lastDay'), isDayText)
+    const isText = /** @purity pure */ (one: unknown): boolean => typeof one === 'string'
+    return isAbsentOr(fieldOf(value, 'firstDay'), isText) && isAbsentOr(fieldOf(value, 'lastDay'), isText)
   }
   const isHiddenList = isAbsentOr(fieldOf(value, 'hiddenValues'), (one) => isListOf(one, (text) => typeof text === 'string'))
   return fieldOf(value, 'type') === 'values' && isHiddenList && typeof fieldOf(value, 'isBlankHidden') === 'boolean'
@@ -393,9 +396,29 @@ const tableWindowEdited: SettingsEdit<'editTableWindow'> = (document, command) =
   if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-112', written)])
   const fault = tableWindowFaultOf(name, written.record)
   if (fault !== null) return refusedEdit([reject('CM-112', 'FR-151', fault)])
+  const unusable = filterDayRefusals(written.record, tableWindowOf(settings, name))
+  if (unusable.length > 0) return refusedEdit(unusable)
   const window = withoutEmptyLists(written.record, written.setPointers)
   const windows = withOptional(settings.tableWindows ?? {}, name, isEmptyRow(window) ? undefined : window)
   return settingsPut(document, settings, withOptional(settings, 'tableWindows', isEmptyRow(windows) ? undefined : windows))
+}
+
+// Spec: IV-14, CM-112, T-372, JDG-3261
+/** @purity pure */
+function filterDayRefusals(written: TableWindow, held: TableWindow): readonly Refusal[] {
+  const heldDays = new Set(filterDaysOf(held))
+  return filterDaysOf(written).flatMap(/** @purity pure */ (text) => {
+    const checked = heldDays.has(text) ? null : isCommandDay(text) ? checkDay(text) : { ok: false, what: `is not a day: ${text}` }
+    return checked === null || checked.ok ? [] : [reject('CM-112', 'IV-14', `columnFilters ${checked.what}`)]
+  })
+}
+
+/** @purity pure */
+function filterDaysOf(window: TableWindow): readonly string[] {
+  const filters = fieldOf(window, 'columnFilters')
+  if (!Array.isArray(filters)) return []
+  const ranges = filters.filter(/** @purity pure */ (one) => fieldOf(one, 'type') === 'dateRange')
+  return ranges.flatMap(/** @purity pure */ (one) => [fieldOf(one, 'firstDay'), fieldOf(one, 'lastDay')]).filter(/** @purity pure */ (one): one is string => typeof one === 'string')
 }
 
 // Spec: CM-111, T-108
@@ -463,7 +486,7 @@ function isPercentBelowHundred(value: unknown): boolean {
 /** @purity pure */
 function isScrollPosition(value: unknown): boolean {
   if (fieldOf(value, 'type') === 'automatic') return Object.keys(value as object).length === 1
-  const isPlace = isDayText(fieldOf(value, 'leftEdgeDay')) && typeof fieldOf(value, 'topEdgeTaskGroupId') === 'string'
+  const isPlace = isAcceptedDay(fieldOf(value, 'leftEdgeDay')) && typeof fieldOf(value, 'topEdgeTaskGroupId') === 'string'
   const isOffsets = isPercentBelowHundred(fieldOf(value, 'leftEdgeDayOffsetPercent')) && isPercentBelowHundred(fieldOf(value, 'topEdgeTaskGroupOffsetPercent'))
   return fieldOf(value, 'type') === 'fixed' && isPlace && isOffsets
 }
@@ -473,8 +496,10 @@ function isScrollPosition(value: unknown): boolean {
 /** @purity pure */
 const fitDayRangeRule: SettingsRule = (value) => {
   if (fieldOf(value, 'type') === 'automatic') return null
-  const first = dayOf(fieldOf(value, 'firstDay') as string | undefined)
-  const last = dayOf(fieldOf(value, 'lastDay') as string | undefined)
+  const firstText = fieldOf(value, 'firstDay')
+  const lastText = fieldOf(value, 'lastDay')
+  const first = isAcceptedDay(firstText) ? dayOf(firstText) : null
+  const last = isAcceptedDay(lastText) ? dayOf(lastText) : null
   if (fieldOf(value, 'type') !== 'fixed' || first === null || last === null) {
     return reject('CM-111', 'S-518', `not a fit day range of two days: ${JSON.stringify(value)}`)
   }
@@ -488,8 +513,8 @@ const fitDayRangeRule: SettingsRule = (value) => {
 const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
   const width = value as number
   if (!(width > 0)) return reject('CM-111', 'FR-052', 'the task group panel must be wider than zero')
-  const taskGroupArea = limits.taskGroupAreaWidthWithoutTaskGroupPanel - width * displayScaleFractionOf(settings)
-  return taskGroupArea > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Lanes at or below zero')
+  const taskGroupLanes = limits.taskGroupLanesWidthWithoutTaskGroupPanel - width * displayScaleFractionOf(settings)
+  return taskGroupLanes > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Lanes at or below zero')
 }
 
 // Spec: CM-111, FR-016, FR-039, FR-156, S-487, S-629, IMPS-577

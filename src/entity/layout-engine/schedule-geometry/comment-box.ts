@@ -6,7 +6,9 @@
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
+  dayOf,
   instantOf,
+  textOfDayStart,
   type CommentBox,
   type LeaderTarget,
   type ScheduleData,
@@ -208,12 +210,23 @@ const PERCENT = 100
 export function commentAnchorPointOf(around: AnchorSurroundings, box: CommentBox): Point | null {
   const leader = box.leaderTarget
   if (leader.type === 'freePoint') {
-    const instant = instantOf(leader.dateTime)
+    const instant = freePointInstantOf(around, leader.dateTime)
     const fraction = leader.taskGroupTopOffsetPercent / PERCENT
     return instant === null ? null : freeAnchorPointOf(around.layout, instant, leader.taskGroupId, fraction)
   }
   const target = targetOf(leader)
   return isHeldTarget(around.schedule, target) ? targetPointOf(around.snaps, target, null) : null
+}
+
+// Spec: IMPS-830, IMPS-2051, FR-019, JDG-320
+// Why: an unreadable date-time stands at the start date, else at firstLaidDay; with neither no day is there, so the
+// box is not drawn. The drag reads the instant back through commentAnchorPointOf, so it grabs only what is drawn.
+/** @purity pure */
+function freePointInstantOf(around: Pick<AnchorSurroundings, 'schedule' | 'layout'>, dateTime: string): number | null {
+  const instant = instantOf(dateTime)
+  if (instant !== null) return instant
+  const day = dayOf(around.schedule.project?.startDate) ?? around.layout.firstLaidDay ?? null
+  return day === null ? null : instantOf(textOfDayStart(day))
 }
 
 type HeldTarget =

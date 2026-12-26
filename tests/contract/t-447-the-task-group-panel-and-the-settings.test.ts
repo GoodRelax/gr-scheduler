@@ -15,7 +15,7 @@ describe('T-447 IMPS-1757', () => {
       const regions = regionsFromScreen({ ...SCREEN, width }, scene.settings, 0)
       const panel = regions.taskGroupPanel
       expect(panel.width, 'premise: the panel takes room').toBeGreaterThan(0)
-      expect(panel.x + panel.width).toBeLessThanOrEqual(regions.taskGroupArea.x + 1e-6)
+      expect(panel.x + panel.width).toBeLessThanOrEqual(regions.taskGroupLanes.x + 1e-6)
       expect(panel.x + panel.width).toBeLessThanOrEqual(regions.timeRuler.x + 1e-6)
     }
   })

@@ -39,13 +39,13 @@ export interface ScreenRegions {
   readonly taskGroupPanel: ScreenRect
   readonly timeRuler: ScreenRect
   readonly propertiesPanel: ScreenRect
-  readonly taskGroupArea: ScreenRect
+  readonly taskGroupLanes: ScreenRect
 }
 
 export type RegionName = keyof ScreenRegions | null
 
 const INNER_FIRST = [
-  'taskGroupArea',
+  'taskGroupLanes',
   'timeRuler',
   'taskGroupPanel',
   'propertiesPanel',
@@ -262,18 +262,18 @@ export function regionsFromScreen(
     canvas.height,
   )
 
-  const taskGroupAreaX = canvas.x + titleWidth
-  const taskGroupAreaY = canvas.y + bandHeight
-  const taskGroupAreaWidth = canvas.width - drawn.canvasPadding - titleWidth - propsWidth - bar
-  const taskGroupAreaHeight = canvas.height - bandHeight - drawn.canvasPadding - bar
+  const taskGroupLanesX = canvas.x + titleWidth
+  const taskGroupLanesY = canvas.y + bandHeight
+  const taskGroupLanesWidth = canvas.width - drawn.canvasPadding - titleWidth - propsWidth - bar
+  const taskGroupLanesHeight = canvas.height - bandHeight - drawn.canvasPadding - bar
 
   return {
     appHeader,
     scheduleCanvas: canvas,
     taskGroupPanel,
-    timeRuler: rect(taskGroupAreaX, canvas.y, taskGroupAreaWidth, bandHeight),
+    timeRuler: rect(taskGroupLanesX, canvas.y, taskGroupLanesWidth, bandHeight),
     propertiesPanel,
-    taskGroupArea: rect(taskGroupAreaX, taskGroupAreaY, taskGroupAreaWidth, taskGroupAreaHeight),
+    taskGroupLanes: rect(taskGroupLanesX, taskGroupLanesY, taskGroupLanesWidth, taskGroupLanesHeight),
   }
 }
 
@@ -292,7 +292,7 @@ export function regionsAtDisplayScale(
     height: canvas.y + canvas.height,
     appHeaderHeight: regions.appHeader.height,
     scrollbarThickness:
-      canvas.height - rulerBandHeightOf(drawn) - drawn.canvasPadding - regions.taskGroupArea.height,
+      canvas.height - rulerBandHeightOf(drawn) - drawn.canvasPadding - regions.taskGroupLanes.height,
     propertyPanelWidth: regions.propertiesPanel.width,
     topBandHeight: canvas.y - regions.appHeader.height,
   }

@@ -1610,7 +1610,7 @@
   }
  ],
  "uiPartNames": {
-  "U-1": "Task Groups",
+  "U-1": "Task Group Lane",
   "U-2": "Task Bars",
   "U-3": "Plan Bar",
   "U-4": "Actual Bar",
@@ -1672,6 +1672,8 @@
   "U-66": "Delay Diagnosis Report",
   "U-67": "Filtered by Checks Bar",
   "U-68": "Drop Cue",
-  "U-69": "GRS Relay Connection Dialog"
+  "U-69": "GRS Relay Connection Dialog",
+  "U-70": "View",
+  "U-71": "Time Axis"
  }
 }

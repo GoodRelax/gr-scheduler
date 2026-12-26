@@ -82,14 +82,14 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
     },
   }) as unknown as Document
 
-// Why: taskGroupAreaWidthWithoutTaskGroupPanel is what the caller reads off the frame's
+// Why: taskGroupLanesWidthWithoutTaskGroupPanel is what the caller reads off the frame's
 // ScreenRegions (CS-1) and hands over; the arithmetic is layoutEngine's.
 const COLLAPSED_G1 = [
   { id: 'g1', showMode: 'automatic' },
   { id: 'g1a', parentTaskGroupId: 'g1', showMode: 'hiddenUntilZoomIn' },
 ]
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
@@ -156,7 +156,7 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
   it('T-224 writes the eight editable columns and cannot reach the document name', () => {
     const result = editProject(documentOf(), {
       type: 'editProject',
-      set: { author: 'yamada', company: 'acme', revision: 7, startDate: '2026-01-01' },
+      set: { author: 'yamada', company: 'acme', revision: 7, startDate: '2026-01-01T00:00:00' },
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
@@ -176,8 +176,8 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
   })
 
   it('FR-046 makes erasing the status line a null, with no separate flag', () => {
-    const set = editProject(documentOf(), { type: 'editProject', set: { statusDate: '2026-06-01' } })
-    expect(set.ok && set.document.scheduleData.project?.statusDate).toBe('2026-06-01')
+    const set = editProject(documentOf(), { type: 'editProject', set: { statusDate: '2026-06-01T00:00:00' } })
+    expect(set.ok && set.document.scheduleData.project?.statusDate).toBe('2026-06-01T00:00:00')
     const cleared = editProject(documentOf(), { type: 'editProject', clear: ['/statusDate'] })
     expect(cleared.ok && cleared.document.scheduleData.project?.statusDate).toBeUndefined()
   })

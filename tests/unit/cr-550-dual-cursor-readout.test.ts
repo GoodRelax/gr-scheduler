@@ -198,7 +198,7 @@ const stageOf = (stored: Placed) => {
   const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, settings, regions)
   const axis = timeAxisOf(settings, regions)
-  const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2
+  const middleY = regions.taskGroupLanes.y + regions.taskGroupLanes.height / 2
   const pointOn = (year: number, month: number, day: number) => {
     const x = xFromDay(layout, { year, month, day })
     expect(dateAtX(axis, x), 'premise: the point stands on that day').toEqual({ year, month, day })

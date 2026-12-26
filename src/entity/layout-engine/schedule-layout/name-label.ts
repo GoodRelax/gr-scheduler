@@ -39,7 +39,7 @@ function truncate(text: string, limit: number): string {
 }
 
 // Spec: ND-5
-// Trap: every Task of the document, never the drawn range or today: a scroll would reflow the lanes (FR-002).
+// Trap: every Task of the document, never the drawn range or today: a scroll would reflow the Stack Tiers (FR-002).
 // Why: only day() is read, so TL-10 asks with dayOf and no working calendar (R2.22).
 /** @purity pure */
 export function isPlanSpanningYears(schedule: ScheduleData, reader: Pick<DayReader, 'day'>): boolean {
