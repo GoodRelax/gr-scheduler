@@ -7904,6 +7904,34 @@
     "ja": "実績の日付が基準日より後",
     "en": "An actual date is after the status date"
    }
+  },
+  {
+   "specTableRowId": "VO-1",
+   "text": {
+    "ja": "実績開始が入力されていない",
+    "en": "Actual start not entered"
+   }
+  },
+  {
+   "specTableRowId": "VO-2",
+   "text": {
+    "ja": "予定終了日を過ぎたのに、実績終了も中断も入力されていない",
+    "en": "Past the planned finish but no actual finish or stop entered"
+   }
+  },
+  {
+   "specTableRowId": "VO-3",
+   "text": {
+    "ja": "後続が着手しているのに、実績終了が入力されていない",
+    "en": "A successor has started but no actual finish entered"
+   }
+  },
+  {
+   "specTableRowId": "VO-4",
+   "text": {
+    "ja": "親タスクが 1 つに決まらない",
+    "en": "The parent task cannot be determined"
+   }
   }
  ],
  "delayReportFindingItems": [

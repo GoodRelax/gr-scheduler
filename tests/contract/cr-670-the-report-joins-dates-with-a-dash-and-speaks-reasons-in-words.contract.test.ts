@@ -35,7 +35,7 @@ const cellOf = (table: string, id: string, heading: string): string => unbroken(
 const DT_5_JOIN = 'yyyy/mm/dd - yyyy/mm/dd —— 2 つの日を、半角空白 1 つ、`-`、半角空白 1 つでつなぐ'
 const DT_5_MILESTONE = 'マイルストーンは 1 つの日'
 const DT_6_OPEN = '進行中は「yyyy/mm/dd -」（終わりの日を空けたつなぎ）、未着手は空'
-const DT_7_ASPECT = '`DX-3` の観点の語（辞書の、表 T-310 ・ 表 T-311 の行ごとに 1 つの語 —— `VS-6` は 表 T-311 の自分の告げる語で告げる）'
+const DT_7_ASPECT = '`DX-3` の観点の語（辞書の、表 T-310 ・ 表 T-311 ・ 表 T-312 の行ごとに 1 つの語 —— `VS-6` は 表 T-311 の自分の告げる語で、`VO-5` は 表 T-312 の問いの語で告げる）'
 const DT_7_WALL = '表 T-316 の診断阻害の語（辞書の、行ごとに 1 つの語）と原因の `Task` の名前 —— 診断阻害の止まった範囲（`DX-6`）のどのタスクにも出す'
 const DT_7_LATE = '`DG-4` は遅れの日数（`DX-10`）'
 const DX_6_UIDS = '止まった範囲の件数と、範囲の `Task` の `uid` の列（原因を含む）'
