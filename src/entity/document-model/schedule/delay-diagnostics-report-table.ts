@@ -350,12 +350,13 @@ export function delayFixRowsInOrder(
   const ordered: FixProposalRow[] = []
   /** @purity pure */
   const place = (first: FixProposalRow): void => {
-    const stack = [first]
-    for (let row = stack.pop(); row !== undefined; row = stack.pop()) {
-      if (placed.has(row)) continue
+    const waiting = [first]
+    while (waiting.length > 0) {
+      const row = waiting.pop()
+      if (row === undefined || placed.has(row)) continue
       placed.add(row)
       ordered.push(row)
-      stack.push(...(chainsOf.get(row.key) ?? []).filter((one) => !placed.has(one)).sort(compare).reverse())
+      waiting.push(...(chainsOf.get(row.key) ?? []).filter((one) => !placed.has(one)).sort(compare).reverse())
     }
   }
   for (const row of rows.filter((one) => one.causedBy === null || !keys.has(one.causedBy)).sort(compare)) place(row)
