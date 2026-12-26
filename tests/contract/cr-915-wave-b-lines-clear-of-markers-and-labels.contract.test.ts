@@ -57,7 +57,8 @@ function crossesBox(points: DrawnDependency['points'], box: { x: number; y: numb
 describe('CR-915 -- the manuscript these cases are driven by', () => {
   it('T-222 RP-1 and T-273 LP-7 still say what the cases press', () => {
     expect(RP_1).toContain('入口辺の手前に後続の担当と進捗のラベル')
-    expect(LP_7).toContain('描いている予定の菱形と描いている基準の菱形のうち右端が右にあるほうの右端から `S-584` だけ右（隠した菱形は測らない）')
+    expect(LP_7).toContain('描いている予定の菱形と描いている基準の菱形のうち右端が右にあるほうの右端から `S-584` だけ右（隠した菱形は測らない')
+    expect(LP_7).toContain('予定も実績も隠している間は、`IMPS-1710` のとおり予定の菱形の位置から測る')
   })
 })
 
@@ -188,6 +189,20 @@ describe(`CR-915 13.7 (BGQA85 Q2 b) -- the marker and the name follow the drawn 
   it('a milestone not yet started, with the plan hidden, stands them off the dummy diamond', () => {
     const stage = stageOf(scheduleOf([KICKOFF]), { ...NO_LABEL, ...PLAN_HIDDEN })
     expect(markerLeftOf(stage), LP_7).toBeCloseTo(rightOf(figureOf(stage, 'dummy')) + S_584 * displayRatioAt(1), 6)
+  })
+
+  // Spec: LP-7, IMPS-1716, IMPS-1710, IMPS-2106
+  it.each([6, 7])('with both hidden (actual on day %i), the marker and the assignee label measure from where the plan diamond would stand', (actualDay) => {
+    const both = { ...LABELS, ...AT_100, 'scheduleCanvasElements.isPlanBarVisible': false, 'scheduleCanvasElements.isActualBarVisible': false }
+    const stage = stageOf(scheduleOf([{ ...GATE, extra: { actualStart: day(actualDay), actualFinish: day(actualDay), percentComplete: 100 } }]), both)
+    expect(stage.drawn(1).plan, 'premise: the plan is not drawn').toBeNull()
+    expect(stage.drawn(1).actual, 'premise: the actual is not drawn').toBeNull()
+    const placed = stage.placed(1)
+    expect(markerLeftOf(stage), LP_7).toBeCloseTo(placed.x + placed.width + S_584 * displayRatioAt(1), 6)
+    const label = stage.drawn(1).assigneeLabel
+    if (label === null) throw new Error('premise: the milestone draws its assignee label')
+    const haloReach = (placed.labelFontSize * S_34) / 2
+    expect(label.x + label.width + haloReach + S_302 * displayRatioAt(1), 'IMPS-1716').toBeCloseTo(placed.x, 6)
   })
 
   // Spec: IMPS-1716, IMPS-2106, S-302
