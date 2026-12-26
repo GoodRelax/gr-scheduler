@@ -87,7 +87,7 @@ const LF_17_HANDLE_INSIDE = '⚠️ 線先の印（同書の 表 T-023d の結�
 const MISSING_COLUMNS_READ_AS_NULL =
   '`AT-148` 〜 `AT-152` と `AT-168` の列を持たない `CommentBox` の項に、欠けている列を `null` として足すこと。'
 // Spec: IMPS-1309
-const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式の版（`FR-073`）によらずに足すこと。'
+const WHATEVER_THE_VERSION = '`GRS` は、欠けている列を形式のバージョン（`FR-073`）によらずに足すこと。'
 const SILENTLY = '`GRS` は、欠けている列を足したことを通知しないこと。'
 
 const CM_109_ROW = ['CM-109', 'editCommentBox'] as const

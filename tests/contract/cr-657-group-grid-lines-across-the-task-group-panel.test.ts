@@ -39,15 +39,15 @@ const REQUIREMENTS = unbroken(
 
 
 const FR_042_PANEL_CARRIES_THE_LINE =
-  '`GRS` は、境界の線を、日程の側（`Task Group Lanes`、`U-50`）に加えて、タスクグループパネル（`U-22`）のタスクグループの境にも引くこと。'
+  '`GRS` は、境界の線を、スケジュールの側（`Task Group Lanes`、`U-50`）に加えて、タスクグループパネル（`U-22`）のタスクグループの境にも引くこと。'
 
 const FR_042_LEFT_TO_RIGHT_AND_UNBROKEN =
   '`GRS` は、タスクグループパネルの境界の線を、タスクグループパネルの左端から右端まで引くこと。'
-const FR_042_UNBROKEN = '`GRS` は、タスクグループパネルの境界の線を、日程の側の線と切れ目なく続けること。'
+const FR_042_UNBROKEN = '`GRS` は、タスクグループパネルの境界の線を、スケジュールの側の線と切れ目なく続けること。'
 
 // Spec: IMPS-789
 const FR_098_PINNED_BAND_SIDE = '⭐ タスクグループ見出しの側の境目も同じ線で示す —— タスクグループパネルにも線を引く規則は `FR-042` が持つ。'
-const EP_3_EXPORT_SIDE = '`GRS` は、タスクグループの境のグループ罫線（`U-18`）も画面のとおり描くこと'
+const EP_3_EXPORT_SIDE = '`GRS` は、タスクグループの境のタスクグループ罫線（`U-18`）も画面のとおり描くこと'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-042 (MUST) -- the Task Group Panel carries the line at each task group boundary', FR_042_PANEL_CARRIES_THE_LINE],
@@ -326,7 +326,7 @@ const pictureOf = (scene: ExportScene): string => {
 // Spec: T-041
 const ROUNDING = 0.5
 
-describe('T-076 EP-3 -- 「タスクグループの境のグループ罫線（`U-18`）も画面のとおり描く」', () => {
+describe('T-076 EP-3 -- 「タスクグループの境のタスクグループ罫線（`U-18`）も画面のとおり描く」', () => {
   it('draws every panel-side line into the picture at its screen rectangle times the export ratio, in U-18\'s color', () => {
     expect(RATIO, 'the fixture is built so the ratio is not 1').not.toBe(1)
     const settings = exportSettingsOf(true)

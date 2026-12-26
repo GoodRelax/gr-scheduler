@@ -15,7 +15,7 @@ const REQUIREMENTS = unbroken(READ('docs', 'spec', '01-04-requirements.md'))
 const VERSION_TABLE = unbroken(READ('docs', 'development-rules', '10-versions.md'))
 
 const AG_1_PROMISE =
-  '`GRS` は、`Agent API` に版を持たせること。`Agent API` の呼び方が変わったとき、`GRS` は、版を、それまでのどの版よりも大きい版にすること（大小は `FR-073` の 表 T-660 の `IMPS-1012` の比べ方）。'
+  '`GRS` は、`Agent API` にバージョンを持たせること。`Agent API` の呼び方が変わったとき、`GRS` は、バージョンを、それまでのどのバージョンよりも大きいバージョンにすること（大小は `FR-073` の 表 T-660 の `IMPS-1012` の比べ方）。'
 // Why: CR-905 rewrote JDG-2986 (any change raises the version) as one step of semver.
 const TABLE_ANY_CHANGE = '壊すならメジャー、足すならマイナー、説明だけならパッチを上げる'
 

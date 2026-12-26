@@ -50,7 +50,7 @@ const CLAUSES = [
   FR_132_BOTTLENECK,
   '`GRS` は、表 T-313 の 4 つの段を `BD-1` から `BD-4` の順に行うこと。',
   FR_132_WORKING_DAYS,
-  '`GRS` は、量をすべて文書の暦の稼働時間の分で数えること（表 T-314、暦は `FR-054`）。',
+  '`GRS` は、量をすべてプロジェクトカレンダーの稼働時間の分で数えること（表 T-314、カレンダーは `FR-054`）。',
   FR_132_NOT_DONE,
   FR_132_DX_9,
   FR_133_PATH_MARK,
@@ -530,7 +530,7 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
       'DX-11',
       'DX-12',
     ])
-    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけ文書の暦の稼働時間を進めた瞬間）とすること。')
+    expect(cellOf('T-313', 'BD-1', '何をするか')).toContain('`GRS` は、着手済みで未完了の `Task` の終了見込みを 基準日 ＋ 残り（基準日の瞬間（`Project.statusDate`）から残りの分だけプロジェクトカレンダーの稼働時間を進めた瞬間）とすること。')
     expect(cellOf('T-314', 'DQ-3', '定義')).toContain('max(0, `DQ-1` − (最早開始 ＋ 計画期間))')
     expect(cellOf('T-316', 'DW-1', '紫（表 T-315 の `DG-1`）を付けるタスク')).toBe('原因の `Task` と、その依存の下流すべて')
     expect(cellOf('T-316', 'DW-2', '紫（表 T-315 の `DG-1`）を付けるタスク')).toContain('候補が 0 のときは原因だけ')

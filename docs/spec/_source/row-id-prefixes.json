@@ -64,7 +64,7 @@
    "standsFor": "Analysis",
    "meaning": {
     "en": "An observation of today's tools and schedules that leads to the issues (ANMS v0.36 1.3)",
-    "ja": "要問を導く、今の道具と日程の扱われ方の観察（ANMS v0.36 の 1.3）"
+    "ja": "要問を導く、今の道具とスケジュールの扱われ方の観察（ANMS v0.36 の 1.3）"
    },
    "section": "T-402",
    "xOwner": "spec"
@@ -154,7 +154,7 @@
    "standsFor": "Baseline",
    "meaning": {
     "en": "The rules for drawing the outline of the Baseline (the plan before the change)",
-    "ja": "変更前の予定の輪郭を描く規則"
+    "ja": "前回予定の輪郭を描く規則"
    },
    "section": "T-339",
    "xOwner": "spec"
@@ -724,7 +724,7 @@
    "standsFor": "Fit span fiXed",
    "meaning": {
     "en": "The rules of the Fit Span value, when it is applied, and its field (table T-367)",
-    "ja": "全体表示時の期間の値・当てる時・欄の規則（表 T-367）"
+    "ja": "全体表示期間の値・当てる時・欄の規則（表 T-367）"
    },
    "section": "T-367",
    "xOwner": "spec"
@@ -1070,7 +1070,7 @@
    "standsFor": "Label Placement",
    "meaning": {
     "en": "The placement of labels (marker, name, assignee and progress)",
-    "ja": "ラベル（マーカー・名前・担当と進捗）の配置"
+    "ja": "ラベル（マーク・名前・担当と進捗）の配置"
    },
    "section": "T-273",
    "xOwner": "spec"
@@ -1432,7 +1432,7 @@
    "standsFor": "",
    "meaning": {
     "en": "A problem that today's way of making schedules has",
-    "ja": "いまの日程の作り方が抱えている問題"
+    "ja": "いまのスケジュールの作り方が抱えている問題"
    },
    "section": "T-001",
    "xOwner": "spec"
@@ -1652,7 +1652,7 @@
    "standsFor": "",
    "meaning": {
     "en": "The font size, scrolling, rule lines and close entry point of the holiday settings list",
-    "ja": "休日の設定の一覧の字の大きさ・スクロール・罫線・閉じる入口"
+    "ja": "休日設定の一覧の字の大きさ・スクロール・罫線・閉じる入口"
    },
    "section": "T-257",
    "xOwner": "spec"
@@ -2225,7 +2225,7 @@
    "standsFor": "Working Calendar",
    "meaning": {
     "en": "The fields and entry points of the holiday settings (table T-344)",
-    "ja": "休日の設定の欄と入口（表 T-344）"
+    "ja": "休日設定の欄と入口（表 T-344）"
    },
    "section": "T-344",
    "xOwner": "spec"

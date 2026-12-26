@@ -54,7 +54,7 @@ const rowOf = (table: string, id: string) => {
 
 // Why: each constant ends exactly at its marker, cut from the manuscript as check 39 reads it.
 const FR_041_ALL_GRAY =
-  'モノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、`_assets/tbl-settings.md` の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）、日程の図の中にも画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、例外を置かずに無彩色にして描くこと。'
+  'モノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、`_assets/tbl-settings.md` の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）、スケジュールの図の中にも画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、例外を置かずに無彩色にして描くこと。'
 const FR_041_SWATCH_PAINT =
   '`GRS` は、テーマ色の欄の各行の見本を、行の色相で解いた `_assets/tbl-settings.md` の 表 T-236 の `S-151` の、いま描いている明暗の値で塗ること。'
 const FR_041_SWATCH_GRAY =
@@ -65,7 +65,7 @@ const FR_041_NO_EXCEPTION = '⚠️ `IMPS-168` に例外を置かない —— �
 const FR_109_STOPPED =
   '`GRS` は、実績を隠しているときも実績が無いときも、3 段目を取っておくこと。'
 const FR_109_STOPPED_LINE =
-  '`Task` が中断している間、`GRS` は、線だけの形の実績の線を、停止日で矢じり（端点スパンは終わりの点）を付けずに止めること。'
+  '`Task` が中断している間、`GRS` は、線だけの形の実績の線を、停止日で矢じり（ダンベルは終わりの点）を付けずに止めること。'
 const IF_9_NOTICES = '文字入力を受ける欄で編集が始まったことと終わったことを、その欄が名乗る行 ID とともに知らせ'
 const IF_9_HAND_OVER =
   '`WS-2`）は、この状態を読み、宿主に問わない。⛔ 読む側は、状態を読む前に届いている知らせをすべてステートマシンへ渡すこと（MUST）'

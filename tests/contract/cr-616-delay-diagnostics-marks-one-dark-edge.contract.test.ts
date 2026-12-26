@@ -26,8 +26,8 @@ import { taskGroupDocument, SCREEN, taskOf } from '../unit/cr-541-stage'
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
 const FR_013_EDGE =
-  '`GRS` は、マーカーの円の縁を、マーカーの記号と同じ色で、`_assets/tbl-settings.md` の 表 T-201 の `S-24` の太さに描くこと。'
-const FR_013_DELAY = '`GRS` は、遅れ（表 T-021 の `PM-4`）のマーカーの地を `_assets/tbl-settings.md` の 表 T-236 の `S-326` で、記号を 表 T-236 の `S-327` で塗ること。'
+  '`GRS` は、マークの円の縁を、マークの記号と同じ色で、`_assets/tbl-settings.md` の 表 T-201 の `S-24` の太さに描くこと。'
+const FR_013_DELAY = '`GRS` は、遅れ（表 T-021 の `PM-4`）のマークの地を `_assets/tbl-settings.md` の 表 T-236 の `S-326` で、記号を 表 T-236 の `S-327` で塗ること。'
 const FR_133_SHAPE = '`GRS` は、表 T-315 の状態の区別を色だけに頼らないこと。'
 const FR_133_CLOSE = '⭐ `!!`（`DG-3`）と `!`（`DG-4`）は色が近い（ともに黄の系統） —— 見分けは記号の形が担う。'
 const NFR_007_TEXT = '`GRS` は、いま行えることを持たない入口（`FR-029`）と透かし（`FR-020`）を除き、文字について 表 T-741 の `TG-4`、図形と操作できる要素について 表 T-741 の `TG-5` のコントラスト比を満たすこと'

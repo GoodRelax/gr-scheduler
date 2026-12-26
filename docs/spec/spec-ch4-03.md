@@ -67,11 +67,11 @@
 | IMPS-41 | 入力欄の幅の下限 | `GRS` は、1 つの入力欄に、値を出すのに要る幅（`FR-093` の概算に、入力欄の字の大きさへ `_assets/tbl-settings.md` の 表 T-206 の `S-199` を掛けた幅を足した幅）より狭い幅を割らないこと（`IMPS-55`・`IMPS-61` の入力欄を除き、日付の欄の要る幅は `IMPS-43` で決める）。 | FR-006 |
 | IMPS-42 | `S-199` の足し方 | `GRS` は、`S-199` を px の定数として足さないこと。 | FR-006 |
 | IMPS-43 | 日付の欄の要る幅の決め方 | `GRS` は、日付の欄の要る幅を、`FR-093` の概算によらず、画面に出ている欄の形で決めること。 | FR-006 |
-| IMPS-44 | 日付だけの欄の幅 | `GRS` は、`IMPS-45` の欄を除き、日付だけの欄（時刻を表示していないときの 表 T-016 の `日時` の入力欄、文書設定・休日の設定・検索・遅延診断の日付の欄）を、入力欄の字の大きさに `_assets/tbl-settings.md` の 表 T-206 の `S-589` を掛けた幅とすること。 | FR-006 |
+| IMPS-44 | 日付だけの欄の幅 | `GRS` は、`IMPS-45` の欄を除き、日付だけの欄（時刻を表示していないときの 表 T-016 の `日時` の入力欄、文書設定・休日設定・検索・遅延診断の日付の欄）を、入力欄の字の大きさに `_assets/tbl-settings.md` の 表 T-206 の `S-589` を掛けた幅とすること。 | FR-006 |
 | IMPS-45 | 時刻を伴う欄の幅 | `GRS` は、`FR-158` の 表 T-375 の `TX-3` で時刻を伴う日付と時刻の欄になった欄だけを、入力欄の字の大きさに表 T-206 の `S-590` を掛けた幅とすること。 | FR-006 |
 | IMPS-46 | 値が空の日付の欄の幅 | `GRS` は、値が空の日付の欄にも、`IMPS-44`・`IMPS-45` の幅を割ること。 | FR-006 |
 | IMPS-47 | 書式の字の測り方 | `GRS` は、日付の欄の書式の字を `FR-093` の概算で測らないこと。 | FR-006 |
-| IMPS-48 | ほかの日付の欄の幅 | `GRS` は、`IMPS-44`・`IMPS-45` の日付と日時の要る幅を、`GRS` が描くほかの日付の欄 —— 休日の設定の例外日（`FR-088` の 表 T-344 の `WC-4`）・検索ウィンドウの日付の絞り込み（`FR-151` の 表 T-330 の `SV-7`）・遅延診断の直す案の日付の候補（`FR-133` の 表 T-374 の `FM-8`） —— にも当てること。 | FR-006 |
+| IMPS-48 | ほかの日付の欄の幅 | `GRS` は、`IMPS-44`・`IMPS-45` の日付と日時の要る幅を、`GRS` が描くほかの日付の欄 —— 休日設定の例外日（`FR-088` の 表 T-344 の `WC-4`）・検索ウィンドウの日付の絞り込み（`FR-151` の 表 T-330 の `SV-7`）・遅延診断の直す案の日付の候補（`FR-133` の 表 T-374 の `FM-8`） —— にも当てること。 | FR-006 |
 | IMPS-49 | 行の折り返し | 1 つの行に並ぶ入力欄（例: 表 T-016 の `PR-14` は入力欄を 2 つ以上持つ）をすべて要る幅で並べ切れないとき、`GRS` は、行を折り返すこと。 | FR-006 |
 | IMPS-50 | 文字を縮めて収める | `GRS` は、文字を縮めて入力欄をパネルに収めないこと。 | FR-006 |
 | IMPS-51 | `labelCoef` の渡し方 | `GRS` は、`labelCoef`（`S-30`）と全角の係数（`S-650`）を概算する側で求め、入力欄と一緒にパネルを描く側へ渡すこと。 | FR-006 |
@@ -143,8 +143,8 @@
 `IMPS-42` —— `IMPS-70` 〜 `IMPS-73` が字の大きさについて定めているのと同じ理由である（WCAG 2.1 の 1.4.4）。  
 px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍にならず、欄だけが取り残される。  
 ⭐ `S-199` が持つのは、値そのものではなく、枠と内側の余白と、宿主が入力の型に応じて付ける入力補助（`number` の上下の釦、選びの矢印）が取るぶんである。  
-`IMPS-46` —— 宿主は日付の欄に値の字ではなく自分の書式の字（空なら年月日の桁の形、時刻つきなら時分の桁も）と暦を開く釦を描くので、要る幅は値によらない。  
-`IMPS-47` —— 半角の字を 0.5 字と見ていた概算は書式の字では小さく、暦の釦も `S-199` に収まらなかった（実測）。  
+`IMPS-46` —— 宿主は日付の欄に値の字ではなく自分の書式の字（空なら年月日の桁の形、時刻つきなら時分の桁も）とカレンダーを開く釦を描くので、要る幅は値によらない。  
+`IMPS-47` —— 半角の字を 0.5 字と見ていた概算は書式の字では小さく、カレンダーの釦も `S-199` に収まらなかった（実測）。  
 `IMPS-47` —— 係数が 0.62 になった今も、書式の字は概算で測らない。  
 `IMPS-50` —— 大きさは `IMPS-71`・`IMPS-72` が `S-197` と `S-198` で定めており、幅が足りないことを理由に大きさを割ると、パネルだけを読めない字で描くことになる。  
 `IMPS-51` —— `labelCoef`（`S-30`）は文書設定であり、パネルを描く側は文書を読まない（表 T-061）。  
@@ -270,13 +270,13 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | FO-6 | タスクグループパネルの幅 | 表 T-104 の `K-71` | 同表の `WF-2` | FR-072 |
 | FO-7 | 現在のタスクグループパネルの幅 | 辞書の `taskGroupPanelWidthField` の `currentName` | 同表の `WF-3` | FR-072 |
 | FO-8 | 基準日 | 表 T-109 の `IC-44` | `FR-046` | FR-072 |
-| FO-9 | 全体表示時の期間を固定する | 表 T-104 の `K-142` | `FR-055` の 表 T-367 の `FX-4` | FR-072 |
-| FO-10 | 全体表示時の期間 | 表 T-104 の `K-141` | 同表の `FX-5` | FR-072 |
+| FO-9 | 全体表示期間を固定する | 表 T-104 の `K-142` | `FR-055` の 表 T-367 の `FX-4` | FR-072 |
+| FO-10 | 全体表示期間 | 表 T-104 の `K-141` | 同表の `FX-5` | FR-072 |
 | FO-11 | 現在表示中の期間と、それをコピーする入口（1 つの欄） | 辞書の `fitSpanField` の `currentName` と `copyCurrent` | 同表の `FX-6`・`FX-7` | FR-072 |
 | FO-12 | 遅延診断時に親タスクの進捗の疑義を許す日数 | 表 T-104 の `K-140`（単位は辞書の `propertyField` の `workingDaysUnit`） | `FR-131`。<br>`GRS` は、親タスクの進捗の疑義を許す日数の欄を文書設定の面だけに置き、タスクを選んだときのパネルに出さないこと（表 T-016 に行を持たない）。<br>`GRS` は、日数の数の欄の右に単位の語を置くこと。<br>`GRS` は、日数の欄の名から単位を外し、名を 2 行（`FR-006` の折り方）に収めること。 | FR-072 |
 | FO-13 | 時刻を表示する | 表 T-104 の `K-146` | `FR-158` | FR-072 |
-| FO-14 | 本プロジェクトの基準タイムゾーン（標準時の行を選ぶ欄 —— いまの見せる基準と違うタイムゾーンを選んだときだけ、その下に「スケジュールデータの時刻:」と 3 つの答え、2 つの答えには前と後の時刻の 2 行） | 表 T-104 の `K-144`（答えの語は辞書の `timeZoneField` の `baseChangeQuestion`・`keepGlobalTime`・`keepLocalTime`・`cancelBaseChange`・`beforeLine`・`afterLine`） | `FR-156` | FR-072 |
-| FO-15 | 表示するタイムゾーン 1 〜 4（選ぶ欄を 1 行に 1 つずつ 4 行、どれも「なし」とすべての行を選べる） | 表 T-104 の `K-145` に番号を添える | `FR-156` | FR-072 |
+| FO-14 | 表示の基準タイムゾーン（標準時の行を選ぶ欄 —— いまの見せる基準と違うタイムゾーンを選んだときだけ、その下に「スケジュールデータの時刻:」と 3 つの答え、2 つの答えには前と後の時刻の 2 行） | 表 T-104 の `K-144`（答えの語は辞書の `timeZoneField` の `baseChangeQuestion`・`keepGlobalTime`・`keepLocalTime`・`cancelBaseChange`・`beforeLine`・`afterLine`） | `FR-156` | FR-072 |
+| FO-15 | 追加のタイムゾーン 1 〜 4（選ぶ欄を 1 行に 1 つずつ 4 行、どれも「なし」とすべての行を選べる） | 表 T-104 の `K-145` に番号を添える | `FR-156` | FR-072 |
 | FO-17 | 全体日程シフト（上の段に最初のタスクの開始日、下の段に新しい開始日の日付の欄と、字だけの適用のボタン） | 辞書の `wholeScheduleShiftField` の `name` | `FR-159` の 表 T-379 の `WH-1`・`WH-2`・`WH-12`。<br>`GRS` は、全体日程シフトの欄を `FO-16` の上に置くこと。 | FR-072 |
 | FO-16 | タイムシフト（ずらす量と実行の入口） | 表 T-109 の `IC-162` | `FR-157` | FR-072 |
 
@@ -292,7 +292,7 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | --- | --- | --- | --- | --- |
 | RN-1 | 表示の切り替え（`groupShowHide`） | `scheduleCanvasElements.isPlanBarVisible`・`scheduleCanvasElements.isActualBarVisible`・`scheduleCanvasElements.isProgressStatusMarkVisible`・`scheduleCanvasElements.isDependencyLineVisible`・`scheduleCanvasElements.isProgressLineVisible`・`scheduleCanvasElements.isBaselineOutlineVisible` | 表 T-104 の `K-122`・`K-123`・`K-78`・`K-77`・`K-79`・`K-84` | 真偽 → `shown` ／ `hidden`。<br>`isBaselineOutlineVisible` だけ `overlaid` ／ `notOverlaid` |
 | RN-2 | ラベル（`groupLabels`） | `scheduleCanvasElements.isAssigneeLabelVisible`・`scheduleCanvasElements.isPercentCompleteLabelVisible`・`scheduleCanvasElements.isPlanDatesVisible` | 表 T-104 の `K-75`・`K-76`・`K-124` | 真偽 → `shown` ／ `hidden` |
-| RN-3 | 見えている範囲（`groupView`） | `dayWidthPx`・`verticalZoom.ratio`・`scrollPosition.leftEdgeDay` と `scrollPosition.leftEdgeDayOffsetPercent`（1 行）・`scrollPosition.topEdgeTaskGroupId` と `scrollPosition.topEdgeTaskGroupOffsetPercent`（1 行）・`pinnedTaskGroupIds` | 表 T-104 の `K-67`・`K-68`、`viewLeftEdge`・`viewTopEdge`（`readOnlySettings` の部分の名）、表 T-104 の `K-110` | 1 日の幅 → `percent`（`dayWidthPx` を `_assets/tbl-settings.md` の 表 T-203 の `S-75` の既定の幅で割った比で、1 は 100）。<br>縦の倍率 → `percent`（1 は 100）。<br>左端 → `yyyy/mm/dd hh:mm`（`leftEdgeDay` の日付と、`leftEdgeDayOffsetPercent` の日の中の百分率を 0:00 からの時刻にした字で、時は 2 桁）、`scrollPosition.type` が `'fixed'` でないときは `notSet`。<br>上端 → `groupFromTop`（`topEdgeTaskGroupId` のタスクグループの名と、`topEdgeTaskGroupOffsetPercent` の `percent`）、`scrollPosition.type` が `'fixed'` でないか、id が文書に無いときは `notSetFromTop`。<br>配列 → `itemCount`、空は `none` |
+| RN-3 | 見えている範囲（`groupView`） | `dayWidthPx`・`verticalZoom.ratio`・`scrollPosition.leftEdgeDay` と `scrollPosition.leftEdgeDayOffsetPercent`（1 行）・`scrollPosition.topEdgeTaskGroupId` と `scrollPosition.topEdgeTaskGroupOffsetPercent`（1 行）・`pinnedTaskGroupIds` | 表 T-104 の `K-67`・`K-68`、`viewLeftEdge`・`viewTopEdge`（`readOnlySettings` の部分の名）、表 T-104 の `K-110` | 1 日の幅 → `pixels`（`dayWidthPx` の値そのものを、表示の倍率が 100 のときの CSS の px で、小数第 3 位を四捨五入して見せる —— 倍率では見せない（JDG-3707））。<br>縦の倍率 → `percent`（1 は 100）。<br>左端 → `yyyy/mm/dd hh:mm`（`leftEdgeDay` の日付と、`leftEdgeDayOffsetPercent` の日の中の百分率を 0:00 からの時刻にした字で、時は 2 桁）、`scrollPosition.type` が `'fixed'` でないときは `notSet`。<br>上端 → `groupFromTop`（`topEdgeTaskGroupId` のタスクグループの名と、`topEdgeTaskGroupOffsetPercent` の `percent`）、`scrollPosition.type` が `'fixed'` でないか、id が文書に無いときは `notSetFromTop`。<br>配列 → `itemCount`、空は `none` |
 | RN-4 | 罫線と色（`groupGridLinesAndColor`） | `scheduleCanvasElements.isDateGridLinesVisible`・`scheduleCanvasElements.isTaskGroupGridLinesVisible`・`isThemeMonochrome` | 表 T-104 の `K-82`・`K-83`・`K-61` | 真偽 → `shown` ／ `hidden`。<br>`isThemeMonochrome` だけ `monochrome` ／ `color` |
 | RN-5 | タスク配置方向（`groupRulerAndStack`） | `taskPlacementDirection` | 表 T-104 の `K-73` | `bottomToTop` → `stackUp`、`topToBottom` → `stackDown` |
 | RN-6 | 表の見え方（`groupTableViews`） —— 小見出しは `Search Window` | `tableWindows.searchWindow` の `isScheduleFilteredByChecks`・`checkedTaskUids`・`columnFilters`・`columnSort` | `scheduleFilter`・`shownTasks`・`columnFilters`・`sortOrder` | 真偽 → `filterOn` ／ `filterOff`。<br>配列 → `itemCount`、`columnFilters` は `columnCount`（1 は `columnCountOne`）、空は `none`。<br>`columnSort` が無い → `defaultOrder`、ほかは `sortAscending` ／ `sortDescending`（列の名はその表の見出しの語） |
@@ -471,7 +471,7 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | IMPS-165 | 等しい行が無いときの囲み | もし文書の `themeHue` と等しい行が無い場合（例: `Agent API` やファイルが置いた値）、`GRS` は、どの見本も囲まないこと。 | FR-041 |
 | IMPS-166 | 等しい行が無いときの値 | もし文書の `themeHue` と等しい行が無い場合、`GRS` は、見本の段の下に `themeHue` の値を数で示すこと。 | FR-041 |
 | IMPS-167 | テーマ色の欄に並べないもの | `GRS` は、テーマ色の欄に、カスタムカラーの入口・透明・テーマ追随へ戻す入口（表 T-017b の `CV-9` と `FR-007` の「戻す入口」）を並べないこと。 | FR-041 |
-| IMPS-168 | モノクロの画面の色 | モノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、`_assets/tbl-settings.md` の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）、日程の図の中にも画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、例外を置かずに無彩色にして描くこと。 | FR-041 |
+| IMPS-168 | モノクロの画面の色 | モノクロ（`_assets/tbl-settings.md` の 表 T-203 の `S-74`）が入っている間、`GRS` は、`_assets/tbl-settings.md` の 表 T-236 のすべての行を（色相の欄が ○ の行も — の行も）、スケジュールの図の中にも画面の枠（罫 `S-149`・パネルの地 `S-150`・強調 `S-151`・掴み代の印 `S-231`・文字 `S-147`・押下の緑 `S-183` ほか）にも、例外を置かずに無彩色にして描くこと。 | FR-041 |
 | IMPS-169 | 画面とエクスポートした絵の色 | `GRS` は、表 T-236 の行のどれも、画面とエクスポートした絵とで等しい値で塗ること。 | FR-041 |
 | IMPS-170 | 既定へ戻す入口 | `GRS` は、テーマ色を既定へ戻す入口を `TH-1` と別に置かないこと。 | FR-041 |
 | IMPS-1998 | テーマ色を選ぶ入口の置き場 | `GRS` は、テーマ色を選ぶ入口を、文書設定の面（`FR-072`、面を出す入口は `_assets/tbl-glossary.md` の 表 T-109 の `IC-17`）の欄として置くこと。<br>`GRS` は、テーマ色を選ぶ入口の置き場を、`FR-072` の 表 T-369 の `FO-2` とすること —— 色相はスケジュールデータの群の値であり（表 T-052 の `DR-5`）、`App Header` に読む人の明暗（`IC-16`）と並ぶ入口を別に立てると、2 つを同じ種類の選びと読ませる。 | FR-041 |
@@ -571,11 +571,11 @@ px で足すと、読む人が文字を 2 倍にしたとき要る幅が 2 倍�
 | IMPS-177 | 名前の欄への焦点 | `GRS` は、名前の欄へ焦点を、表 T-023 の `MK-13` のダブルクリックをしたときだけ移すこと。 | FR-042 |
 | IMPS-178 | 色の指定が無いタスクグループ | 色を指定していない間、`GRS` は、タスクグループを、深さとタスクグループの位置からテーマ色に基づいて解いた帯色で描くこと。 | FR-042 |
 | IMPS-179 | 最小の高さの指定が無いタスクグループ | 最小の高さを指定していない間、`GRS` は、タスクグループの帯高を段数から自動で決めること（`FR-003` の ST-9）。 | FR-042 |
-| IMPS-180 | タスクグループ罫線 | `GRS` は、`TaskGroup` の境界にグループ罫線を描くこと。 | FR-042 |
-| IMPS-181 | タスクグループパネルの境界の線 | `GRS` は、境界の線を、日程の側（`Task Group Lanes`、`U-50`）に加えて、タスクグループパネル（`U-22`）のタスクグループの境にも引くこと。 | FR-042 |
+| IMPS-180 | タスクグループ罫線 | `GRS` は、`TaskGroup` の境界にタスクグループ罫線を描くこと。 | FR-042 |
+| IMPS-181 | タスクグループパネルの境界の線 | `GRS` は、境界の線を、スケジュールの側（`Task Group Lanes`、`U-50`）に加えて、タスクグループパネル（`U-22`）のタスクグループの境にも引くこと。 | FR-042 |
 | IMPS-182 | 境界の線の形 | `GRS` は、タスクグループパネルの境界の線を、`Task Group Grid Lines`（`U-18`）と太さ・色・縦の位置の等しい線とすること。 | FR-042 |
 | IMPS-183 | 境界の線の長さ | `GRS` は、タスクグループパネルの境界の線を、タスクグループパネルの左端から右端まで引くこと。 | FR-042 |
-| IMPS-184 | 境界の線の続き | `GRS` は、タスクグループパネルの境界の線を、日程の側の線と切れ目なく続けること。 | FR-042 |
+| IMPS-184 | 境界の線の続き | `GRS` は、タスクグループパネルの境界の線を、スケジュールの側の線と切れ目なく続けること。 | FR-042 |
 | IMPS-185 | 両側に引くかの決め方 | `GRS` は、境界の線を両側に引くかどうかを、表 T-202 の `S-68` 1 つで決めること。 | FR-042 |
 | IMPS-186 | 最小の高さの持ち方 | `GRS` は、指定した最小の高さを、表示の倍率（`_assets/tbl-settings.md` の 表 T-202 の `S-234`）が 100 のときの画面の px として持つこと。 | FR-042 |
 | IMPS-187 | 最小の高さの描き方 | `GRS` は、最小の高さを描くとき、`FR-039` の 表 T-252 の `DS-13` のとおり、表示の倍率に比例して伸縮させること。 | FR-042 |

@@ -440,7 +440,7 @@ READ_ONLY_SETTINGS_PARTS = ('heading', 'groupShowHide', 'groupLabels',
                             'monochrome', 'color', 'filterOn', 'filterOff',
                             'stackUp', 'stackDown',
                             'notSet', 'notSetFromTop', 'viewLeftEdge',
-                            'viewTopEdge', 'groupFromTop', 'percent',
+                            'viewTopEdge', 'groupFromTop', 'percent', 'pixels',
                             'itemCount', 'columnCount',
                             'columnCountOne', 'none', 'defaultOrder',
                             'sortAscending', 'sortDescending')

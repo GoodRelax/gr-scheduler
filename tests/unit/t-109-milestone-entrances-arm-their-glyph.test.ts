@@ -95,7 +95,11 @@ const ENTRANCES: readonly Entrance[] = T_109.rows
   .filter((row) => bare(row.by[ARM_COLUMN] ?? '') === MILESTONE_ARM)
   .map((row): Entrance => {
     const cell = row.by[ENTRANCE_COLUMN] ?? ''
-    const printed = MARKS.filter((mark) => cell.includes(mark))
+    // Why: CR-918 put a mark inside a longer one (circle inside cylinder); a mark seen only inside a longer printed one is not printed.
+    const found = MARKS.filter((mark) => cell.includes(mark))
+    const printed = found.filter((mark) =>
+      found.filter((longer) => longer !== mark && longer.includes(mark)).reduce((text, longer) => text.split(longer).join(''), cell).includes(mark),
+    )
     if (printed.length !== 1) {
       throw new Error(`表 T-109's ${row.id} prints ${printed.length} of SH-5's marks: ${cell}`)
     }
