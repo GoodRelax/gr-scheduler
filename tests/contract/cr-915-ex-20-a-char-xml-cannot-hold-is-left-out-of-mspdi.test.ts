@@ -9,8 +9,9 @@ import { GRS_NOTE_KEYS } from '../../src/adapter/document-codec/mspdi-child-plac
 import { documentFromMspdi, mspdiFromDocument, type MspdiEncoding } from '../../src/adapter/document-codec/mspdi-codec'
 import { readXml } from '../../src/adapter/document-codec/mspdi-xml'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import type { Passthrough, Task } from '../../src/entity/document-model/schedule/schedule'
 import { readRepoFile } from '../spec-files'
+import { here, shellStage } from './cr-610-file-flow-stage'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
 const KNOWN_VERSION = String((JSON.parse(TEMPLATE_TEXT) as Record<string, unknown>)['grsJsonVersion'])
@@ -118,5 +119,43 @@ describe('CR-915 EX-20: carried MSPDI children and the root namespace are cleane
     expectReadable(written)
     expect(written.text).toContain('<Project xmlns="urn:ab">')
     expect(strippedNotices(written)).toEqual(['/Project/@xmlns'])
+  })
+})
+
+interface Told {
+  readonly reason: string
+  readonly affectedCount: number | null
+}
+
+const exportedFromTheScreen = async (document: Document): Promise<readonly Told[]> => {
+  const built = await shellStage({ document })
+  const target = built.file('out.xml', new Uint8Array(0))
+  await built.exportAs('IO-1', target)
+  expect(built.written, 'premise: the MSPDI file was written').toEqual(['out.xml'])
+  expect(new TextDecoder().decode(target.bytes()), 'the written file holds no char XML cannot hold').not.toMatch(NOT_XML_CHAR)
+  return built.last().notices.flatMap((one) => one.raisedNotices.map((two) => ({ reason: two.reason, affectedCount: two.affectedCount })))
+}
+
+describe('CR-915 RS-108: the places EX-18 and EX-20 leave out are told on one notice, never as RS-15 (CR-915 13.9)', () => {
+  // Spec: RS-108, EX-18, EX-20, NT-5
+  it('a name with a control char and an unwritable key raise one RS-108 counting 2 places, and no RS-15', async () => {
+    const carried: Passthrough = { 'a b': 'not a name' }
+    const document = withFirstTask(here(), (task) => ({
+      ...task, name: 'x\u0001y', grs: { ...task.grs, passthrough: { ...(task.grs.passthrough ?? {}), ...carried } },
+    }))
+    const told = await exportedFromTheScreen(document)
+    expect(told.filter((one) => one.reason === 'RS-108')).toEqual([{ reason: 'RS-108', affectedCount: 2 }])
+    expect(told.filter((one) => one.reason === 'RS-15'), 'RS-15 says the work did not end, but the file was written').toEqual([])
+  })
+
+  // Spec: RS-108, EX-20
+  it('one place left out still carries its count of 1', async () => {
+    const told = await exportedFromTheScreen(withFirstTask(here(), (task) => ({ ...task, name: 'x\u0001y' })))
+    expect(told.filter((one) => one.reason === 'RS-108')).toEqual([{ reason: 'RS-108', affectedCount: 1 }])
+  })
+
+  // Spec: RS-108
+  it('a clean export raises no RS-108', async () => {
+    expect((await exportedFromTheScreen(here())).filter((one) => one.reason === 'RS-108')).toEqual([])
   })
 })
