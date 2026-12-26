@@ -249,7 +249,7 @@
 | 両方 | 値として成り立たない時差（小文字の `z`・`+14:30`・`+25:00`・`+09:60`・`T09:00+09:00`） | `IV-14` の読めない値。今までどおり `FR-341`（`Task` の列）か `FR-023`（ほかの列） |
 | GRS JSON の合流・重ね | 入る文書のタイムゾーンが違う（`UTC-08:00` の `2027-01-12T09:00:00`） | 換算する（`2027-01-13T02:00:00`）。`RS-113` で 2 つのタイムゾーンを告げる。日付だけの値と例外日は換算しない（`MG-15`） |
 | MSPDI の合流・重ね | 時差なし | MSPDI はタイムゾーンを持たないので、今の文書の時刻として読む |
-| `Agent API` の命令 | 時差・小数秒の付いた日時の引数 | 断らずに換算して書く。AI は `readDocument` で書いた値を読む（答えの形は変えない）。`importDocument` は開く路と同じ |
+| `Agent API` の命令 | 時差・小数秒の付いた日時の引数 | 断らずに換算して書く。AI は `readDocument` で書いた値を読む（答えの形は変えない）。命令の入口だけが換算する（画面の入力は時差を持たない）。1 つの束で `setScheduleDataTimeZone` を送ったときは、その命令を当てる時点の文書のタイムゾーンへ換算する。`importDocument` は、人が選んだ入れ方（置き換え・合流・重ね）の決まりに従う |
 | `WorkingTime` の `fromTime`・`toTime`（時刻だけ） | `08:00:00+09:00` | 対象の外。今のまま読む（`CR-923` の持ち物） |
 
 ⚠️ GRS が書く字は変えない —— `GRS JSON` も MSPDI も時差なし・秒まで（`IMPS-946`、`JDG-3261`）。刊行するスキーマの `DateTime` の `pattern` も変えない（スキーマは GRS が書く形を言う。読む路は `pattern` で照合しない。`IMPS-1317`）。
@@ -265,8 +265,8 @@
 - `IMPS-2109`: If an opened GRS JSON holds a comment box whose Leader Target names a task, Highlight Box or task group that the document lacks, then GRS shall, before checking table T-220, turn the Leader Target into a free point at the document's start date, the first top task group and 50, set the body offset to zero, and open the document.
 - `IMPS-2109`: When GRS has removed one or more Leader Lines on opening, GRS shall tell the count after the import.
 - `IV-14`: A date-time text that ends in an offset that is not a value (a lower-case `z`, more than 14:00, minutes over 59, or an offset after a time without seconds) shall be unreadable; a valid offset and fractional seconds are read by `IMPS-764`.
-- `FR-341`: If a date column of a read row holds a date the document cannot use, and the value stays unusable after `IMPS-764` converts its offset and drops its fractional seconds, then GRS shall drop the row and import the rest.
-- `IMPS-764`: When a date-time text ends in a valid offset, GRS shall read the moment it names as a time in the document's time zone; GRS shall drop fractional seconds; when a date-only text holds an offset, GRS shall keep the same day; every entrance (opening GRS JSON or MSPDI, merging, overlaying, Agent API commands) shall use the one pure function `convertedDateTimeOf`.
+- `FR-341`: If a date column of a read row holds a date the document cannot use, and the value stays unusable after `IMPS-764` converts the offset, removes the offset of a day and drops the fractional seconds, then GRS shall drop the row and import the rest.
+- `IMPS-764`: When a date-time text ends in a valid offset, GRS shall convert the moment the text names, once and straight, to the destination document's time zone; a date-time without an offset shall be converted from the incoming document's time zone; GRS shall drop fractional seconds; GRS shall not convert the nine calendar-day fields and shall only remove an offset and fractional seconds from them; every entrance (opening GRS JSON or MSPDI, merging, overlaying, Agent API commands) shall use the one pure function `convertedDateTimeOf`.
 - `IMPS-2110`: When GRS has converted, dropped fractional seconds from, or removed the offset of one or more date values of an input, GRS shall open the input and tell the count, the document's time zone, and the place, original text and converted text of the first such value (`RS-112`).
 - `MG-15`: When GRS merges or overlays a GRS JSON whose schedule data time zone differs from the open document's, GRS shall convert the date-times of the incoming schedule data to the open document's time zone, shall not convert date-only values or calendar exceptions, and shall tell both time zones (`RS-113`).
 - `IX-18`: When GRS exports a PNG or an SVG from a built page, GRS shall write the page's build time as `grs-built-at` (PNG `tEXt`, SVG `<metadata>`).
@@ -295,10 +295,10 @@ BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの
 
 | 行 | いつ | 文 | 次の一手 |
 |:---|:---|:---|:---|
-| `RS-112` | 開く入力の日時を換算したか、小数秒を捨てたか、日付の時差を外した（`IMPS-2110`） | ja「時差か小数秒の付いた日時 {count} 個を、文書のタイムゾーン（{zone}）の時刻に直して開きました。例: {place} {value} → {converted}」／ en「GRS opened the file after converting {count} date-times with a time zone offset or fractional seconds to the time zone of the document ({zone}). Example: {place} {value} → {converted}」 | ja「保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません」／ en「Saving writes the converted times without an offset. The original file does not change.」 |
-| `RS-113` | タイムゾーンの違う `GRS JSON` を合流させたか重ねて、日時を換算した（`MG-15`） | ja「取り込んだ文書の時刻を、{fromZone} から、開いている文書のタイムゾーン（{zone}）の時刻に直しました」／ en「GRS converted the times of the imported document from {fromZone} to the time zone of the open document ({zone}).」 | `RS-112` と同じ文（⚠️ BGQA111 は `RS-113` の次の一手を示していない。表 T-233 はどの行も次の一手を持つので、問 4 の 2 の文を使い回した。新しい文を足していない） |
+| `RS-112` | インポート（開く・合流・重ね）の値の時差を外したか、小数秒を捨てた（`IMPS-2110`） | ja「時差か小数秒の付いた日時 {count} 個を、文書のタイムゾーン（{zone}）の時刻に直しました。例: {place} {value} → {converted}」（⚠️ BGQA112 の推奨 a。BGQA111 の字は「直して開きました」）／ en「GRS converted {count} date-times with a time zone offset or fractional seconds to the time zone of the document ({zone}). Example: {place} {value} → {converted}」 | ja「保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません」／ en「Saving writes the converted times without an offset. The original file does not change.」 |
+| `RS-113` | タイムゾーンの違う `GRS JSON` を合流させたか重ねて、日時を換算した（`MG-15`） | ja「取り込んだ文書の時刻を、{fromZone} から、開いている文書のタイムゾーン（{zone}）の時刻に直しました」／ en「GRS converted the times of the imported document from {fromZone} to the time zone of the open document ({zone}).」 | ja「保存すると、直した時刻を書きます。取り込んだファイルは変わりません」／ en「Saving writes the converted times. The imported file does not change.」（⚠️ BGQA112 の推奨 a。合流では時差の無い値も直すので、`RS-112` の「時差なしで」は合わない） |
 
-差し込む値: `{count}` は換算・切り捨て・日付の時差を外した値の個数、`{zone}` は文書のタイムゾーン（`UTC+09:00` の形）、`{place}` は最初の値の場所（下）、`{value}` はファイルに書かれた字のまま、`{converted}` は換算した字、`{fromZone}` は入る文書のタイムゾーン。
+差し込む値: `{count}` は時差を外したか小数秒を捨てた値の個数（1 つの値は 1 度だけ数える）、`{zone}` は行き先の文書のタイムゾーン（`UTC+09:00` の形）、`{place}` は最初の値の場所（下）、`{value}` はファイルに書かれた字のまま、`{converted}` は換算した字、`{fromZone}` は入る文書のタイムゾーン。
 
 **場所の語（`IMPS-2110`）**: 実体の語は、日本語を表 T-101（コメントボックスとハイライトボックスは表 T-103）、英語を表 T-233 のほかの行と同じ書き方にする —— データの語は小文字（`task`・`project`・`calendar`・`task group`）、UI パーツの名と画面の欄の名は Title Case（`Comment Box`・`Leader Target`・`Planned Start`）。欄の名は表 T-016 のプロパティパネルの語。欄の無い列 —— `Project.statusDate` は「プロジェクトの基準日」、前回予定のタスクは「前回予定のタスク「基本設計」（UID 12）の予定開始日」、例外日は「カレンダー「標準」（UID 1）の例外日「年末年始」の始まりの日」。BGQA111 の問 4 で決まった 4 つ —— `Task.stop` は「…の実績最終日」/ `the Actual Stop of …`、`Project.creationDate` は「プロジェクトの作成日」/ `the creation date of the project`、名の無い例外日は「…の 3 番目の例外日の始まりの日」/ `the Start of Exception Day 3 in …`、ハイライトボックスは「タスクグループ「設計」から「試験」までを覆うハイライトボックスの最初の日」/ `the First Day of the Highlight Box over the task groups "Design" to "Test"`。
 
@@ -567,13 +567,61 @@ Feature: A date-time with a time zone offset or fractional seconds is converted 
     Then the project starts at "2027-01-04T17:00:00" and the task "Fix" finishes at "2027-01-13T21:30:00"
     And RS-112 tells the count 2 and the example "the start date of the project 2027-01-04T08:00:00Z → 2027-01-04T17:00:00"
 
-  Scenario: A date-only value with an offset keeps its day
+  Scenario: A calendar day with an offset keeps its written date and time
     Given a GRS JSON whose schedule data time zone is UTC+09:00
     And whose Highlight Box over the task groups "Design" to "Test" has the first day "2027-01-12-08:00"
-    And whose calendar "Standard" with uid 1 has the exception day "MLK Day" from "2027-01-18T00:00:00-08:00" to "2027-01-18T23:59:00-08:00"
+    And whose calendar "Standard" with uid 1 has the exception day "MLK Day" from "2027-01-18T00:00:00-08:00" to "2027-01-18T23:59:00.500-08:00"
     When the person opens the file
-    Then the Highlight Box starts on 2027-01-12 and the exception day "MLK Day" is 2027-01-18
+    Then the Highlight Box starts on "2027-01-12"
+    And the exception day "MLK Day" runs from "2027-01-18T00:00:00" to "2027-01-18T23:59:00"
     And RS-112 tells the count 3
+
+  Scenario: A US document with offsets merged into a Japanese document converts each value once and counts it once
+    Given an open document whose schedule data time zone is UTC+09:00
+    And a GRS JSON "US results" whose schedule data time zone is UTC-08:00, whose task "Integration Test" starts at "2027-01-12T09:00:00" and finishes at "2027-01-12T17:00:00-08:00", and whose task "Report" starts at "2027-01-12T10:00:00+05:30"
+    And whose Highlight Box has the first day "2027-01-12" and whose comment box "Waiting" has the Leader Target date "2027-01-12T15:00:00"
+    When the person merges "US results"
+    Then "Integration Test" runs from "2027-01-13T02:00:00" to "2027-01-13T10:00:00" and "Report" starts at "2027-01-12T13:30:00"
+    And the Highlight Box starts on "2027-01-12" and the Leader Target date of "Waiting" is "2027-01-13T08:00:00"
+    And the Import Report lists RS-112 once with the count 2 and RS-113 once with "UTC-08:00" and "UTC+09:00"
+
+  Scenario Outline: A conversion crosses a day, a month and a year
+    Given an open document whose schedule data time zone is <zone>
+    When the person opens a GRS JSON of the same zone whose task "Close" starts at "<value>"
+    Then the task "Close" starts at "<converted>"
+
+    Examples:
+      | zone      | value                     | converted           |
+      | UTC+09:00 | 2026-12-31T20:00:00-08:00 | 2027-01-01T13:00:00 |
+      | UTC+09:00 | 2027-01-31T23:00:00Z      | 2027-02-01T08:00:00 |
+      | UTC-08:00 | 2027-03-01T05:00:00+09:00 | 2027-02-28T12:00:00 |
+      | UTC+05:30 | 2027-01-04T09:00:00+05:45 | 2027-01-04T08:45:00 |
+      | UTC+09:00 | 2027-01-04T09:00:00-00:00 | 2027-01-04T18:00:00 |
+
+  Scenario: A conversion that leaves the accepted range is not moved back into it
+    Given an open document whose schedule data time zone is UTC-08:00
+    When the person opens a GRS JSON of the same zone whose task "Old" starts at "1984-01-01T05:00:00+09:00" and whose task "Edge" starts at "1983-12-31T23:00:00-09:00"
+    Then GRS imports the document without the task "Old" and lists "Old" under RS-50
+    And the task "Edge" starts at "1984-01-01T00:00:00"
+    And RS-112 tells the count 1
+
+  Scenario: A conversion that puts the start after the finish breaks IV-10 on the converted values
+    Given a GRS JSON whose schedule data time zone is UTC+09:00
+    And whose task "Swap" starts at "2027-01-12T09:00:00-08:00" and finishes at "2027-01-12T17:00:00"
+    When the person opens the file
+    Then GRS judges IV-10 on the start "2027-01-13T02:00:00" and the finish "2027-01-12T17:00:00" and handles the task as it handles any task whose finish is before its start
+
+  Scenario: An MSPDI merged into a document keeps zone-less values and converts offsets to the open document's zone
+    Given an open document whose schedule data time zone is UTC+05:30 on a PC whose standard time is UTC+09:00
+    And an MSPDI XML whose task "A" starts at "2027-01-04T09:00:00" and whose task "B" starts at "2027-01-04T09:00:00+09:00"
+    When the person merges the MSPDI XML
+    Then "A" starts at "2027-01-04T09:00:00" and "B" starts at "2027-01-04T05:30:00"
+    And the Import Report lists RS-112 with the count 1 and does not list RS-113
+
+  Scenario: A command batch that switches the time zone converts each command at the time zone it is applied in
+    Given an open document whose schedule data time zone is UTC+09:00 and a task "Fix" with uid 13
+    When the AI sends one applyCommands with setScheduleDataTimeZone to UTC+05:30 and then editTask for uid 13 setting the start "2027-01-13T09:00:00Z"
+    Then readDocument gives the task "Fix" the start "2027-01-13T14:30:00"
 
   Scenario Outline: An offset that is not a value stays unreadable
     Given a GRS JSON whose task "Design" has the start "<value>"
@@ -608,7 +656,9 @@ Feature: A date-time with a time zone offset or fractional seconds is converted 
       | an MSPDI XML that the person opens on a PC whose standard time is UTC+09:00 |
       | a GRS JSON that the person merges                                         |
       | the Agent API command editTask                                            |
-      | the Agent API importDocument                                              |
+      | the Agent API importDocument that the person answers with replace          |
+      | a GRS JSON that the person overlays as the baseline                        |
+      | the GRS Relay carrying the Agent API command editTask                      |
       | a UTC-08:00 GRS JSON with the start "2027-01-12T09:00:00" that the person merges |
 
   Scenario: A United States document merged into a Japanese document keeps its moments, and undo restores
