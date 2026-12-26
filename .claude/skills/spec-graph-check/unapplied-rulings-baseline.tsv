@@ -1072,6 +1072,7 @@ old-name	markerStates	tests/contract/cr-800-the-heading-box-checks-the-listed-ro
 old-name	markerStates	tests/contract/cr-801-the-heading-box-is-checked-while-any-row-is-checked.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	markerStates	tests/contract/cr-810-a-row-with-no-parent-task-and-a-milestone-heading-its-row.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	markerStates	tests/contract/cr-863-a-plan-without-parent-tasks-is-not-unreliable.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
+old-name	markerStates	tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test.ts	4	missed-internal	BGQA110 の問 2 の a（JDG-4863）: 1.x の名が断られることを確かめる試験のため、わざと書く。直さない
 old-name	markerStates	tests/contract/dfc-2280-a-value-that-is-no-t-280-row-draws-no-open-surface.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	markerStates	tests/contract/display-words.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	markerStates	tests/contract/t-319-milestone-predecessors-and-the-one-report.contract.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
