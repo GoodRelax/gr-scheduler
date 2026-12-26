@@ -593,8 +593,8 @@ Feature: 木の親か段を変えたタスクと、その子孫の WBS を作り
     And GRS は、「実装」と「コーディング」の WBS に 2 と 2.1 を書く（触っていない枝は保つ）
 
   Scenario: 段を変えると、そのタスクと子孫を作り直す
-    When 人が、「画面設計」のタスクグループを 1 段上げて「実装」と同じ段に置き、MSPDI へ書き出す
-    Then GRS は、「画面設計」の WBS と子「画面の下書き」の WBS を、DV-6 の字（「画面設計」の新しい道すじと、その下の .1）に作り直す
+    When 人が、「画面設計」のタスクグループを 1 段上げて「実装」と同じ段の末尾に置き、MSPDI へ書き出す
+    Then GRS は、「画面設計」の WBS に 3、子「画面の下書き」の WBS に 3.1 を書く（DV-6 の字に作り直す）
     And GRS は、「実装」と「コーディング」の WBS に 2 と 2.1 を書く
 
   Scenario: 作り直した字が持ち越す字と重なると、持ち越す側と子孫も作り直す
@@ -629,17 +629,17 @@ Feature: XML 1.0 に書けない字は MSPDI に書かない（EX-20、PR 174 �
 
 | 欄 | 日本語 | 英語 |
 | --- | --- | --- |
-| 文 | XML に書けない文字を {count} か所で除いて書き出しました | Removed characters that XML does not allow from {count} places. |
+| 文 | XML に書けない文字や項目を {count} か所で除いて、MSPDI のファイルに書き出しました | Exported the MSPDI file without the characters and items that XML does not allow ({count} places removed). |
 | 次にすること | タスクの名前などに、見えない文字が残っていないか確かめてください | Check the task names and other texts for invisible characters. |
 
-⚠️ `EX-18` の場合は、字だけでなく鍵（MSPDI の要素）を丸ごと書かない。同じ 1 枚にまとめたのは、どちらも人が手で直したファイルか取り込んだファイルから来る稀な場合で、ファイルは書けており、確かめる所が同じ（名前や文）だからである。
+*最後の読み直しの後: 文を、鍵を丸ごと書かない `EX-18` の場合にも合い、何を書き出したかが分かる形にした。「キー」ではなく「項目」（en は items）にしたのは、画面の言葉の「キー」がキーボードのキー（「ショートカットキー」）を指すからである。* ⚠️ `EX-18` の場合は、字だけでなく鍵（MSPDI の要素）を丸ごと書かない。同じ 1 枚にまとめたのは、どちらも人が手で直したファイルか取り込んだファイルから来る稀な場合で、ファイルは書けており、確かめる所が同じ（名前や文）だからである。
 
 `Passthrough` の説明（en、スキーマと画像から GRS JSON を起こすプロンプトに出る）の例の文:
 
 | | 文 |
 | --- | --- |
 | 今 | For example, under Task, the key #ImportedOutlineNumber holds the OutlineNumber that GRS read from MSPDI; when writing MSPDI, GRS rebuilds WBS and WBSLevel only for a task whose OutlineNumber rebuilt from the task tree differs from #ImportedOutlineNumber. |
-| 直した | For example, under Task, the key #ImportedOutlineNumber holds the OutlineNumber that GRS read from MSPDI. When writing MSPDI, GRS keeps the WBS and WBSLevel that GRS read for a task whose parent and level in the task tree match #ImportedOutlineNumber. GRS rebuilds WBS and WBSLevel for every other task, for each descendant of a task with a rebuilt WBS, and for a task whose kept WBS would repeat a rebuilt WBS. |
+| 直した | For example, under Task, the key #ImportedOutlineNumber holds the OutlineNumber that GRS read from MSPDI. When writing MSPDI, GRS keeps the WBS and WBSLevel that GRS read for a task whose parent and level in the task tree match #ImportedOutlineNumber. GRS rebuilds WBS and WBSLevel for every other task that has #ImportedOutlineNumber, for each descendant of a task with a rebuilt WBS, and for a task whose kept WBS would repeat a rebuilt WBS. |
 
 ### 13.4 検査の結果（4 巡目）
 
