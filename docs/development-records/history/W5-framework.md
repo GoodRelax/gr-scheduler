@@ -1151,7 +1151,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-191 | `window-frame-drawing.ts` | 内部 | non-pure |  | 🔧 実装済 |
 | UF-278 | `assignee-choice-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `properties-panel-drawing.ts` から割る） |
 | UF-269 | `transient-cues-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `dom-screen-surface.ts` から割る） |
-| UF-268 | `surface-look-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `dom-screen-surface.ts` から割る） |
+| UF-268 | `shared-styles-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `dom-screen-surface.ts` から割る） |
 | UF-275 | `table-window-grid-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `search-panel-drawing.ts` から割る） |
 | UF-276 | `table-window-reading.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `search-panel-drawing.ts` から割る） |
 | UF-279 | `two-line-choice-drawing.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 1c —— `properties-panel-drawing.ts` から割る） |

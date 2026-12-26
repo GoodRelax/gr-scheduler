@@ -184,8 +184,8 @@
 | `delay-diagnostics-report.ts`（1,640） | 883–1641 → `UF-258` `delay-fix-tables.ts` | 3b |
 | `input-command-translator.ts`（1,461） | 793–933、1166–1318、1515–1536 → `UF-259` `icon-entry-commands.ts`。961–1165 → `UF-260` `pointer-commands.ts`。504–697 → `UF-261` `scroll-anchors.ts` | 1b |
 | `properties-panel.ts`（2,592） | 2 つ以上の欄のファイルが読む手伝い（713–727、832–836、1426–1433、1713–1715 ほか）は残す（8 節の波 1c の指示）。430–473、629–880 → `UF-262` `task-fields.ts`。886–1105 → `UF-263` `dependency-fields.ts`。1339–1696、1932–1991 → `UF-264` `document-settings-fields.ts`。1697–1931 → `UF-265` `time-zone-fields.ts`。1992–2304 → `UF-266` `read-only-settings-fields.ts`。2305–2509 → `UF-267` `color-fields.ts` | 1c |
-| `dom-screen-surface.ts`（1,531） | 136–669 → `UF-268` `surface-look-drawing.ts`。1383–1531 → `UF-269` `transient-cues-drawing.ts` | 1c |
-| `delay-diagnostics.ts`（1,440） | 721–1007 → `UF-270` `progress-validity-checks.ts`。1008–1290 → `UF-271` `bottleneck-detection.ts`。413–474、1376–1440 → `UF-272` `unstated-parent-diagnosis.ts` | 3b |
+| `dom-screen-surface.ts`（1,531） | 136–669 → `UF-268` `shared-styles-drawing.ts`。1383–1531 → `UF-269` `transient-cues-drawing.ts` | 1c |
+| `delay-diagnostics.ts`（1,440） | 721–1007 → `UF-270` `progress-validity-checks.ts`。1008–1290 → `UF-271` `bottleneck-detection.ts`。413–474、1376–1440 → `UF-272` `implied-parent-derivation.ts` | 3b |
 | `mspdi-codec.ts`（1,316） | 575–765、1076–1238 → `UF-273` `mspdi-tasks.ts`。766–892、1261–1317 → `UF-274` `mspdi-calendars.ts` | 1b |
 | `search-panel-drawing.ts`（1,295） | 262–331、400–688 → `UF-275` `table-window-grid-drawing.ts`。838–1128 → `UF-276` `table-window-reading.ts`。1129–1219 は表 T-071a のキャッシュの持ち主なので残す | 1c |
 | `document-file-flow.ts`（1,268） | 5 節の M5 | 2a |
@@ -339,7 +339,7 @@ Feature: Moving a rule inward or splitting a file leaves every behavior unchange
 
 - `npm run gen:check`、`npm run typecheck`、`npm run build`、`bash .claude/skills/spec-graph-check/check.sh` を本 PR の頭で走らせた。
 - 型検査は PR 195（`da8ef674`）と合わせた後の木と同じ数を保つ。本 PR は 0 件足す。
-- 数（予測 → 実測）: `rows` 3753 → 予測 3793（`UF` 37・`UT-20`〜`UT-22`）。`tables`・`figures`・`uids` は動かない。
+- 数（予測 → 実測）: `rows` 3753 → 予測 3793（`UF` 37・`UT-20`〜`UT-22`）、実測 3795。差の 2 は、合わせた PR 195（`da8ef674`）が Agent API の表に足した `AV-42`（`DocumentPartName`）と `AV-43`（`DelayDiagnosisPartName`）である（`md-checks.py` の行の ID を `61ee792e`・`0f3b0a41`・本 PR の頭で並べて比べた）。`tables`・`figures`・`uids` は動かない。
 
 ## 11. 台帳に写す文（Integrator へ）
 
@@ -401,14 +401,14 @@ print('files', len(rows), file=sys.stderr)
 
 | 前の案 | 新しい案 | 理由 |
 |:---|:---|:---|
-| `parent-task-resolution.ts` | `unstated-parent-diagnosis.ts` | 遅延診断の判じであることと、明記されていない親（表 T-318）を名に出す |
+| `parent-task-resolution.ts` | `implied-parent-derivation.ts` | 親を明記していない `Task` の親を表 T-318 の規則で導く。1 回目の確かめで出した `unstated-parent-diagnosis.ts` は、名だけの読み手が遅延診断の判じと読み違えうると答え、確かさが低かったので付け直した |
 | `table-window-watches.ts` | `table-window-reading.ts` | 中身は描いた表から読むこと（点の位置・列の縁・フィルタと打った語・描き直す範囲）。描かないので `-drawing` を付けない |
 | `screen-cues-drawing.ts` | `transient-cues-drawing.ts` | 4 つ（倍率の告げ・押せない入口の語・ドロップの合図・飛んだ先の波紋）は一時の合図である。用語集の「Interaction Cues」（操作や選択のあいだだけ描き、押せない印）には、押せない入口の語と飛んだ後の波紋が当たらないので使わない |
 | `assignee-list-drawing.ts` | `assignee-choice-drawing.ts` | `Properties Panel` の担当の欄の選びであり、Resource List のウィンドウと読み違えない |
 | `entry-commands.ts` | `icon-entry-commands.ts` | 入口（表 T-109 のアイコン）の答えであり、打つ欄と読み違えない |
 | `saved-file-text.ts` | `saved-file-encoding.ts` | `opened-file-decoding.ts` と対にする |
 | `tool-window-places.ts` | `tool-window-arrangement.ts` | 「place」は表示の場所（`OP-10`、`view-place.ts`・`view-place-choice.ts`）にだけ使う |
-| `surface-look.ts` | `surface-look-drawing.ts` | `DomScreenSurface` のファイルは `-drawing` で終わる慣わし（Low） |
+| `surface-look.ts` | `shared-styles-drawing.ts` | 兄弟の描き手が共有する色・入口の寸法・見た目の表・重ね順。`DomScreenSurface` のファイルは `-drawing` で終わる慣わし（Low）。1 回目の確かめで出した `surface-look-drawing.ts` は「look」が曖昧で確かさが低かったので付け直した |
 | `table-window-grid.ts` | `table-window-grid-drawing.ts` | 同上（Low） |
 | （新しい行） | `file-gateway-results.ts` | `file-gateway.ts` の純粋な側（書き出しと開くことの結果と断りの形） |
 
@@ -416,7 +416,10 @@ print('files', len(rows), file=sys.stderr)
 
 - `delay-fix-tables.ts`（用語集の語は Fix Proposal）: コードの語彙 `delay-fixes.ts`・`DelayFixTables` に合わせた。コードの語彙を用語集にそろえるのは `CR-919` の波 C（綴り）と同じ巡の仕事であり、本 CR だけで変えると 2 つの語が混ざる。
 - `task-fields.ts`: 共有の寸法の手伝いは `properties-panel.ts` に残す（波 1c の指示）ので、名と中身が合う。
-- ⚠️ 新しい名 10 は、名だけを見せた確かめをまだ受けていない。Reviewer か波の席が、波の前に行う。
+- 名だけを見せた確かめ（2026-12-26、別の AI。ファイルの道と層の説明と用語集の語だけを見せ、中身を当てさせた）:
+  - 1 回目、新しい名 10: 8 つは中身を当てた（確かさは高 1・中から高 3・中 4）。`unstated-parent-diagnosis.ts` と `surface-look-drawing.ts` は確かさが低く、上の 2 つに付け直した。
+  - 2 回目、付け直した 2 つ: `implied-parent-derivation.ts` は中、`shared-styles-drawing.ts` は中から高で、どちらも中身を当てた。
+  - 読み違えの見込みとして残る物: `implied-parent-derivation.ts` は「親の値を子から導く」とも読める。`saved-file-encoding.ts` は「字の符号化」とも読める。`table-window-reading.ts` は「読み上げ」とも読める。各ファイルの頭の役の行（生成器の雛形）が意味を決めるので、名は変えない。
 
 ## 15. レビューの指摘の扱い（PR 198、波 1 と残り）
 
