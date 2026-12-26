@@ -7632,14 +7632,14 @@
   {
    "part": "bottleneck",
    "text": {
-    "ja": "全体のスケジュールを {days} 日遅らせている（持ち込まれた遅れ {inherited} 日・自分で生んだ遅れ {own} 日、届いた終端 {ends}）",
+    "ja": "全体のスケジュールを {days} 日遅らせている（持ち込まれた遅れ {inherited} 日・自分で生んだ遅れ {own} 日、届いた末端タスク {ends}）",
     "en": "Delaying the whole schedule by {days} working days (inherited {inherited}, own {own}; reaches {ends} end tasks)"
    }
   },
   {
    "part": "bottleneckWhenTimeShown",
    "text": {
-    "ja": "全体のスケジュールを {amount} 遅らせている（持ち込まれた遅れ {inherited}・自分で生んだ遅れ {own}、届いた終端 {ends}）",
+    "ja": "全体のスケジュールを {amount} 遅らせている（持ち込まれた遅れ {inherited}・自分で生んだ遅れ {own}、届いた末端タスク {ends}）",
     "en": "Delays the whole schedule by {amount} (inherited {inherited}, own {own}; reaches {ends} end tasks)"
    }
   },

@@ -554,7 +554,7 @@
    "standsFor": "",
    "meaning": {
     "en": "A kind of wall that stops the Delay Diagnosis analysis",
-    "ja": "遅延診断の解析を止める壁の種類"
+    "ja": "遅延診断の解析を止める診断阻害の種類"
    },
    "section": "T-316",
    "xOwner": "spec"

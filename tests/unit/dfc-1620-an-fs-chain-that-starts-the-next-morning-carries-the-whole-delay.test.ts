@@ -17,7 +17,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // CR-710 retired the "MSPDI documents only" reading and the "same day" FS bound: every document reads instants.
 const BD_2_INSTANT = '`GRS` は、依存が課す最早の瞬間を 表 T-310 の `VC-15` の式と同じく、すべての文書で瞬間で読むこと。`GRS` は、FS の後続の最早開始を、先行の終了見込みの瞬間 ＋ `linkLag` とすること。'
 const BD_2_K_DAYS = '17:00 に終わり翌朝 8:00 に始める FS の鎖では、計画どおりなら遅延寄与は 0、先行が k 日遅れれば後続へ k 日届く'
-const BD_4_TERMINAL = '`GRS` は、終端ごとに、終端の遅れ（終了見込み − `finish`、0 以上）を残りとすること。'
+const BD_4_TERMINAL = '`GRS` は、末端タスクごとに、末端タスクの遅れ（終了見込み − `finish`、0 以上）を残りとすること。'
 
 describe('DFC-1620 the manuscript these cases are driven by', () => {
   it.each([BD_2_INSTANT, BD_2_K_DAYS, BD_4_TERMINAL])('01-04 still says it: %s', (clause) => {
