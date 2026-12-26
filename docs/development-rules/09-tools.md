@@ -143,6 +143,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 | 103 | `check-review-standards-upstream.py` | ⭐ **知らせるだけで赤にしない。** 規則 07 の原本（gr-sw-maker の `process-rules/review-standards-ja.md`）の頭の版が、検査 92 の写しの版と違えば `NOTICE` を出す（同じなら `OK`、原本を読めなければ `SKIP`）。原本は GitHub（5 秒で打ち切る）から読み、読めなければ隣の gr-sw-maker の取り出し（`GRS_MASTER_CHECKOUT` か `../gr-sw-maker` の `origin/main`）から読む。`GRS_NO_NETWORK=1` で網を使わない。`--strict` は `NOTICE` で 1、`SKIP` で 2 を返す（人が手で打つとき）。層と名の点検の 1.3 節の 1 行目（2026-12-25: 写しは原本の公開から 11 日、古い版のままだった） | 新しい版が観点を変えたか（写しを作り直した後に検査 92 が見る）。版を変えずに変えた原本 | `check.sh` | なし（赤にしない） |
 | 104 | `check-role-only-names.py` | 表 T-062 の層とコンポーネントの名、`src/` の追跡しているフォルダ・ファイル・型（class・interface・type・enum）の名のうち、役割だけの語（Controller・Manager・Handler・Helper・Service・Engine・Orchestrator・Util・Utility・Processor・Coordinator・Dispatcher・Wrapper・Facade。複数形も）を語として持ち、名簿 `role-only-names-roster.txt` に理由つきで無いものを赤にする。名簿の行の名が消えても赤にする（改名と同じコミットで行を外す）。規則 07 R2「Naming」のレイヤー別の表、層と名の点検 N-4（2026-12-25） | 関数と変数の名。長い語の中の綴り（`Servicing`）。役割の語を持たない名が中身を言うか（NEIM。人が読む） | `check.sh` | 名簿 3（2026-12-26） |
 | 105 | `check-framework-pure-units.py` | 層 `Framework` のユニットのうち、表 T-075 の純粋性の欄か、ファイルの頭の注が `pure` のもので、名簿 `framework-pure-units-roster.txt` に点検の番号と理由つきで無いものを赤にする。名簿の行のユニットが pure でなくなっても赤にする（移しと同じコミットで行を外す。名簿は減るだけ）。名簿の各行は、いつ移すかを理由に書く。`src/framework` の一番外の段で `@purity pure` の関数の数を知らせる（赤にしない）。規則 07 R2「CA」「SoC」、表 T-060 の `LY-3`・`LY-5`、層と名の点検 A-2〜A-4・A-6（2026-12-25） | pure でない Framework のユニットの中の決まり（A-2 の 4 ユニット。知らせる数だけが手がかり）。ほかの層の pure のユニットが正しい層にあるか | `check.sh` | 名簿 4（2026-12-26） |
+| 106 | `check-display-word-ids.py` | 画面の文言の原本 `docs/spec/_source/display-words.json` の各行の文言 ID（行 ID `specTableRowId` を持つ行はその行 ID、持たない行は群の名とキーの組。例: `delayFixes.suggestedDate`）が読めない行（文字の欄が無い、行 ID が無いのに文字の欄が 2 つ）と、同じ群に同じ ID の行が 2 つあることを赤にする。規則 07 NDD「文言 ID」、持ち主の裁定 BGQA87 の問 3 の a（2026-12-26） | `src/` が文言を ID で引くか（検査 98 の持ち場）。キーが文言の中身を言うか（人が読む） | `check.sh` | なし |
 | — | `check.mjs` | サンプル(studies/11-row-controls/row-controls-sample.html)と dist/index.html の両方に同じ 75 手を打ち、1 手ごとに rows / counts / arming / pinned の 4 読みを比べて、KNOWN_DIVERGENCES(仕様が勝つ差)にも KNOWN_DEFECTS(開いている不具合)にも載っていない食い違い、押せなかった手、盤が組み上がらないこと、名前が省略されたまま比べられないこと、そして『もう落ちなくなった KNOWN_DEFECTS の行』を赤にする。 | 問えるのはタスクグループ操作の 4 読みだけで、サンプルが持たないもの —— タスクバー、スケジュール画布、透かし —— は原理的に比べられず、S-127(pinnedTaskGroupMax=5)のピン上限も『読み単位でしか効かない除外では表せない』として意図的に問わない(最大 4 本まで)。さらに比べる相手は `file://` で開いた dist/index.html なので、ビルドし直していなければ古い成果物を測る。 | `npm run parity` | — |
 
 ---
@@ -398,6 +399,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 ⭐ 2026-10-17 に、`JDG-2692` の 3 行（検査 83・84 と `source_relations.py`）を本表へ足した。
 ⭐ 2026-10-22 に、`JDG-3040`〜`3042` の 3 行（`guard.py`・検査 87・88）を本表へ足した。
 ⭐ 2026-10-24 に、`JDG-3251`〜`3253` の 3 行（検査 91・92・93）を本表へ足した。
+⭐ 2026-12-26 に、検査 106 の 1 行（画面の文言の ID、BGQA87 の問 3）を第 4 節の表へ足した。
 ⭐ 2026-12-26 に、検査 103〜105 の 3 行（原本の新しい版の知らせ、役割だけの名、pure の Framework のユニット。層と名の点検の 1.3 節の 1 行目・N-4・A-6）を第 4 節の表へ足した。
 
 ### 検査 92 の写しを作り直す手順（原本を直したとき）
