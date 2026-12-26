@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 571 | 7296 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 574 | 7320 | 10 | 0 | 12 | 7 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 300 | 5174 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1114 | 14054 | 13 | 1 | 14 | 7 |
+| **all** | | | 1118 | 14081 | 13 | 1 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -42,12 +42,14 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | UC | 24 | 19 | UC-019, UC-020, UC-021, UC-023, UC-024 |
 | SWS | 8 | 8 | - |
 
-## 4. Test files tied to no spec row (7)
+## 4. Test files tied to no spec row (9)
 
 | file | ledger rows it names instead |
 | --- | --- |
+| `tests/contract/bgqa87-the-glossary-rename-tool-holds-a-two-way-name-and-turns-red-on-a-name-left.contract.test.ts` | - |
 | `tests/contract/cr-822-a-lock-version-change-moves-no-artifact-version.contract.test.ts` | - |
 | `tests/contract/dfc-3737-the-app-version-moves-with-its-inputs-and-the-built-page.contract.test.ts` | DFC-3737, DFC-3863 |
+| `tests/contract/jdg-4817-the-rename-tool-reuses-a-former-name-only-once-no-risk-remains.contract.test.ts` | - |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | - |
 | `tests/contract/user-wording-screen-words.contract.test.ts` | - |
 | `tests/contract/w3-t5-the-grs-json-schema-is-generated-from-the-manuscripts.contract.test.ts` | - |
@@ -77,12 +79,12 @@ named either way: 10 of 13.
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 | `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
-## 6. The unit files kept for now (300) -- listing only
+## 6. The unit files kept for now (301) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 60 of 300.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 61 of 301.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -284,6 +286,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/in-2-pointer-shape.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-027, FR-043, FR-053, FR-075, FR-106, NFR-010, T-012, T-023b, T-028, T-109, T-266, T-269 |
 | `tests/unit/in-4-escape-closes-the-panel.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-027, FR-029, FR-043, FR-051, FR-052, FR-072, NFR-010, T-028, T-109, T-206, T-336 |
 | `tests/unit/io-7-bt-1-the-exported-file-reopens-itself.test.ts` | chooseStartupDocument (pure), documentFromJson (pure), exportEmbeddedHtml (semi-pure-mutable) | - | FR-023, FR-024, FR-062, FR-067, T-024, T-034, T-220 |
+| `tests/unit/jdg-3412-the-written-grs-json-keeps-the-schema-key-order.test.ts` | documentFromJson (pure), jsonFromDocument (pure) | yes | FR-024 |
 | `tests/unit/mk-13-the-name-field-is-armed.test.ts` | domScreenSurface (non-pure) | - | FR-006, FR-023, FR-072, T-023, T-202, T-225, T-305 |
 | `tests/unit/nt-8-enter-keeps-the-telling-its-own-settling-raised.test.ts` | documentFromJson (pure), frameLoop (non-pure) | - | FR-038, FR-076, T-036 |
 | `tests/unit/op-10-the-fit-view-is-solved-once.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-039, FR-052, FR-055, FR-080, FR-091, T-024a, T-077, T-109, T-206, T-230 |
@@ -391,6 +394,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 
 | file | cases | requirement nodes | T-334 | tables | table rows | UO rows named | known red | expected-to-fail | XSD |
 | --- | --: | --- | --- | --- | --- | --- | --- | --- | --- |
+| `tests/contract/bgqa87-the-glossary-rename-tool-holds-a-two-way-name-and-turns-red-on-a-name-left.contract.test.ts` | 12 | - | - | - | - | - | - | - | - |
 | `tests/contract/cr-425-help-separates-assignments-and-the-wheel-is-not-a-zero.test.ts` | 14 | FR-036 | - | T-026, T-036, T-255 | EZ-2, IC-6, IC-102, RC-13, SK-7 | - | - | - | - |
 | `tests/contract/cr-429-ex-1-dv-2-a-document-grs-made.test.ts` | 5 | - | - | T-033 | DV-2, EX-1 | - | - | - | yes |
 | `tests/contract/cr-429-ex-11-ex-12-a-dated-task-is-pinned.test.ts` | 24 | FR-033, FR-054 | - | T-033 | DV-8, EX-1, EX-2, EX-4, EX-9, EX-11, EX-12, SO-10 | - | - | - | yes |
@@ -862,6 +866,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/fr-029-glyph-coordinate-system.contract.test.ts` | 14 | FR-029, FR-036 | - | T-109, T-206 | IC-102, S-138, S-141 | - | - | - | - |
 | `tests/contract/fr-029-in-effect-is-filled-not-rimmed.test.ts` | 19 | FR-029, FR-049, FR-053, FR-072 | - | T-236, T-237, T-305 | AR-4, BO-1, EN-1, EN-2, EN-3, EN-4, EN-5, IC-17, IC-39, S-64, S-73, S-146, S-149, S-183 | - | - | - | - |
 | `tests/contract/fr-053-where-the-band-carries-its-two-marks.test.ts` | 12 | FR-053, FR-102 | - | T-103, T-109 | BO-1, EN-5, GR-19, IC-53, IC-75, IC-76, S-135a | - | - | - | - |
+| `tests/contract/fr-068-the-guide-prompt-examples-open-in-grs.contract.test.ts` | 7 | FR-023, FR-068 | - | T-220 | OP-5, S-482 | - | - | - | - |
 | `tests/contract/fr-098-t-233-the-overflowing-band-tells-nobody.test.ts` | 5 | FR-098 | - | T-233, T-329 | - | - | - | - | - |
 | `tests/contract/fr-101-the-name-stands-above-the-time.test.ts` | 8 | FR-101 | - | T-075, T-103 | BO-1, EP-1, U-58, U-59, UF-71 | - | - | - | - |
 | `tests/contract/fr-101-the-time-is-local-and-its-own-size.test.ts` | 7 | FR-101, NFR-007 | - | T-103, T-206 | BO-1, HS-7, IN-2, S-210, U-58, U-59 | - | - | - | - |
@@ -871,6 +876,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/if-7-snapshot-source.test.ts` | 14 | FR-025, FR-028, FR-052, FR-080, NFR-002, NFR-003, NFR-011 | - | T-024, T-035, T-041, T-066, T-078, T-204 | AG-9a, AM-13, AM-14, AM-15, BO-1, CS-3, IF-6, IF-7, IF-8, IO-3, MK-13, MN-6, PI-9, S-81, S-95, S-99h, S-217, WY-2 | - | - | - | - |
 | `tests/contract/ix-4-ep-1-the-exported-height-is-whole-and-the-title-stays-inside.test.ts` | 6 | FR-025, FR-080 | - | T-076, T-241 | EP-1, IX-1, IX-2, IX-4, IX-5, IX-9, NS-3, PI-21, S-81, S-217, S-225 | - | - | - | - |
 | `tests/contract/jdg-2414-hm-3a-is-measured-at-each-command.contract.test.ts` | 15 | - | - | T-233 | AG-3, AG-5, AG-9a, AM-7, CM-73, HF-15, HM-3, HM-3a, QN-16, S-125 | - | - | - | - |
+| `tests/contract/jdg-4817-the-rename-tool-reuses-a-former-name-only-once-no-risk-remains.contract.test.ts` | 5 | - | - | - | - | - | - | - | - |
 | `tests/contract/mspdi-xsd-local-only.test.ts` | 2 | - | - | - | - | - | - | - | - |
 | `tests/contract/pnd-318-ga-20-resume-without-stop.test.ts` | 3 | - | - | T-245 | GA-20, GO-10, S-63 | - | - | - | - |
 | `tests/contract/rvf-63-64-70-the-relay-logs-by-level-cuts-the-key-and-caps-what-it-holds.contract.test.ts` | 15 | FR-150 | - | - | AG-6, AG-12 | - | - | - | - |
@@ -1382,6 +1388,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/in-2-pointer-shape.test.ts` | 50 | FR-027, FR-043, FR-053, FR-075, FR-106, NFR-010 | - | T-012, T-023b, T-028, T-109, T-266, T-269 | AR-1, AR-2, AR-4, AR-6, BT-4, FT-3, GA-1, GA-2, GA-3, GA-4, GA-5, GA-6, GA-7, GA-8, GA-9, GA-16, GA-17, GR-10, GR-11, IF-9, IN-1, IN-2, PK-5, PK-8, PK-19, PTD-1, PTD-2, PTD-3, PTD-4, PTD-4a, PTD-5, S-208, S-250, S-253, S-257, S-260, SH-5, SK-1 | - | - | - | - |
 | `tests/unit/in-4-escape-closes-the-panel.test.ts` | 17 | FR-027, FR-029, FR-043, FR-051, FR-052, FR-072, NFR-010 | - | T-028, T-109, T-206, T-336 | BT-4, FT-1, GA-6, GA-9, GA-18, HN-2, IC-52, IC-129, IN-1, IN-4, IN-4a, MK-10, MK-13, S-99g, S-99h, S-171, S-602, SK-8, SK-13, UF-48, UN-16, WB-2 | - | - | - | - |
 | `tests/unit/io-7-bt-1-the-exported-file-reopens-itself.test.ts` | 6 | FR-023, FR-024, FR-062, FR-067 | - | T-024, T-034, T-220 | BT-1, BT-2, BT-4, IO-7, IV-2 | - | - | - | - |
+| `tests/unit/jdg-3412-the-written-grs-json-keeps-the-schema-key-order.test.ts` | 3 | FR-024 | - | - | DR-4 | - | - | - | - |
 | `tests/unit/mk-13-the-name-field-is-armed.test.ts` | 13 | FR-006, FR-023, FR-072 | - | T-023, T-202, T-225, T-305 | AS-1, AS-5, AS-6, AS-9, MK-13, PR-16 | - | - | - | - |
 | `tests/unit/nt-8-enter-keeps-the-telling-its-own-settling-raised.test.ts` | 6 | FR-038, FR-076 | - | T-036 | IF-9, NT-1, NT-8, RS-55, RS-58, SK-19 | - | - | - | - |
 | `tests/unit/op-10-the-fit-view-is-solved-once.test.ts` | 20 | FR-039, FR-052, FR-055, FR-080, FR-091 | - | T-024a, T-077, T-109, T-206, T-230 | BO-3, OP-10, RD-1, RD-2, RD-6, S-53, S-602, ZE-1, ZE-6 | - | - | - | - |

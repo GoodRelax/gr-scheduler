@@ -98,7 +98,7 @@
      "id": "N-1",
      "name": "`{written:taskType}`",
      "japanese": {
-      "ja": "タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskVisual.shapeKind` が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`）"
+      "ja": "タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskStyle.taskShape`（マイルストーンでは `TaskStyle.milestoneShape`）が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`）"
      }
     },
     {
@@ -301,9 +301,9 @@
     },
     {
      "id": "P-10",
-     "name": "`shapeKind`",
+     "name": "`taskShape`",
      "japanese": {
-      "ja": "タスク形状（5 値。<br>`'milestone'` のときだけ `milestoneGlyph` を見る）"
+      "ja": "タスク形状（4 値）。<br>マイルストーンでないタスクだけが持つ。<br>マイルストーンは `milestoneShape`（`P-16`）を持つ"
      }
     },
     {
@@ -335,15 +335,8 @@
      }
     },
     {
-     "id": "P-15",
-     "name": "`'milestone'`",
-     "japanese": {
-      "ja": "マイルストーン（◇ ほか）"
-     }
-    },
-    {
      "id": "P-16",
-     "name": "`milestoneGlyph`",
+     "name": "`milestoneShape`",
      "japanese": {
       "ja": "マイルストーン形状（〇 六角形 五角形 ◇ □ ☆ △ ▽）"
      }
@@ -352,7 +345,7 @@
      "id": "P-17",
      "name": "`actualPlacement`",
      "japanese": {
-      "ja": "実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`shapeKind` から導出する"
+      "ja": "実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`Task.milestone` と `taskShape` から導出する"
      }
     },
     {
@@ -429,9 +422,9 @@
    "rows": [
     {
      "id": "U-1",
-     "name": "`Task Groups`",
+     "name": "`{label:taskGroupLane}`",
      "japanese": {
-      "ja": "タスクグループ"
+      "ja": "{ja:taskGroupLane}"
      }
     },
     {
@@ -753,7 +746,7 @@
      "id": "U-50",
      "name": "`Task Group Lanes`",
      "japanese": {
-      "ja": "（画面に出ない構造名。<br>日本語を当てない）。<br>`Schedule Canvas` から `Time Ruler` の帯と余白を除いた、`Task Groups` が並ぶ領域。<br> 左右は `Task Group Panel` と `Properties Panel` の内側"
+      "ja": "（画面に出ない構造名。<br>日本語を当てない）。<br>`Schedule Canvas` から `Time Ruler` の帯と余白を除いた、`Task Group Lane` が並ぶ領域。<br> 左右は `Task Group Panel` と `Properties Panel` の内側"
      }
     },
     {
@@ -887,6 +880,20 @@
      "name": "`{label:relayConnectionDialog}`",
      "japanese": {
       "ja": "{ja:relayConnectionDialog}。<br>URL の断片に鍵が無いページ（公開の `GRS` のページ・手元のファイルのページ）で、人が貼る取次のアドレスを受ける面。<br>立てる規則・置くもの・閉じ方は `01-04-requirements.md` の 表 T-035 の `AG-14` が持ち、アドレスの形に合わなかったときの理由は表 T-233 の `RS-99` が持つ。<br>⭐ 打ち込む文字を答えとする面であり、面としての扱いは `U-60` に倣う。<br>⚠️ 入口は表 T-109 の `IC-20` —— `Agent API` が無効の間に押したときだけ立つ"
+     }
+    },
+    {
+     "id": "U-70",
+     "name": "`{label:view}`",
+     "japanese": {
+      "ja": "{ja:view}。<br>スクロールとズームで動き、文書は変わらない"
+     }
+    },
+    {
+     "id": "U-71",
+     "name": "`{label:timeAxis}`",
+     "japanese": {
+      "ja": "{ja:timeAxis}。<br>⚠️ **`Time Ruler`（`U-19`）ではない** —— タイムルーラーは時間軸の上の目盛の帯である"
      }
     }
    ]

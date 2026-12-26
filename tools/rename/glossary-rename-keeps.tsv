@@ -1,0 +1,2 @@
+path	name	line	why
+tests/unit/fr-053-palette-group-rule-isotropic-gap.test.ts	上下左右	expect(remark, '2026-08-29’s ruling text is still attached to this row').toContain('上下左右')	the ruling text of S-143 (a gap on every side), not the pointer shape of PK-11 (BGQA87)

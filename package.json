@@ -2,7 +2,7 @@
   "name": "gr-scheduler",
   "version": "20261220T190632Z",
   "private": true,
-  "description": "Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnostics, MSPDI import/export, and an MCP server for AI agents. No install, no server.",
+  "description": "Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnosis, MSPDI import/export, and an MCP server for AI agents. No install, no server.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
