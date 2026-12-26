@@ -154,7 +154,8 @@ BGQA98 の問 1（オーナーが a を選んだ）と BGQA104（問 1〜3 を�
 
 42. ⭐ （BGQA98 の問 1 の a、PR 184 の頼み）表 T-373 の `FA-7`（`VC-7`、未着手なのに中断か再開の日を持つ）の修正方法を「同じ `Task` に `VC-6` が立っていなければ選ぶ、立っていれば手で修正」にした。`VC-6` が立つ間に中断の値を外すと、`actualFinish` が `actualStart` 無しに残り、表 T-019 のどの状態にも当たらないため。`FA-6` を当てると `Task` は完了（`PA-5`）になって `stop` が消え、`VC-7` も消える。命令・開く欄・traces は変えていない。試験 `cr-731-t-373-the-rows-that-mend-themselves` の 1 件（4 つの修正方法の数え方）は PR 184 の作り手が直す。src（`delay-fix-methods.ts`）も PR 184。
 43. ⭐ （BGQA104、Verifier の指摘 M-1）遅延診断の指摘の文に出ていた鍵の名と保存の形（`childTaskUids=5,8`・`actualStart=null` など）を、画面の言葉にする仕様を書いた。新しい表 T-751（`spec-ch4-07.md`、表 T-750 の後。行 `FV-1`〜`FV-18`）が、文の形（日本語「観点の語（項目: 値、項目: 値）」、英語「aspect (Item: value; Item: value)」）、値の種類ごとの書き方（空・日付・タスク「名前（UID n）」・タスクの並び・百分率・依存の種別・ラグ）、鍵ごとの項目の名を持つ。新しい表 T-752（行 `FK-1`〜`FK-21`）が、観点ごとの項目の並びを持つ。項目の名は表 T-016 の語と用語集の `childTask` を使い、無い 10 個（中断日・親タスクの候補・子タスクの最も早い／遅い 4 つ・先行の 4 つ）を用語集の新しい群 `findingItems`（`findingItem…`）に足した。`milestone` は書かない（観点の語が言い切っている）。表 T-347 の `DT-7` は 表 T-751 を指す。行の頭 `FV`（Finding Value）と `FK`（Finding Keys）を `row-id-prefixes.json` に足した。`OPQ-17`（付録）から `DT-7` の文型と値の項目の名を外し、表 T-375 の `TX-7` に 表 T-751 の日付（と前から漏れていた `DT-10`）を足した（レビュー d0c0c47d の H1・M3）。コード（辞書の文型と群、生成器、`findingText`、試験）は**コードの波**が当てる（下の 11 節）。
-   ⚠️ 記載漏れの指摘は、親が 1 つに決まらない指摘（`VO-4`）も「実績が入力されていない」で始まる。語は足していない（新しい語なのでオーナーの裁定を取る。BGQA106 で問う）。
+   ⚠️ 記載漏れの指摘は、親が 1 つに決まらない指摘（`VO-4`）も「実績が入力されていない」で始まる。語は BGQA106 で決まり、③ の 44 が足した。
+44. ⭐ （BGQA106 の問 1 の a）記載漏れの 4 つの指摘（表 T-312 の `VO-1`〜`VO-4`）に、行ごとの観点の語を足した。`VO-1`「実績開始が入力されていない」／「Actual start not entered」、`VO-2`「予定終了日を過ぎたのに、実績終了も中断も入力されていない」／「Past the planned finish but no actual finish or stop entered」、`VO-3`「後続が着手しているのに、実績終了が入力されていない」／「A successor has started but no actual finish entered」、`VO-4`「親タスクが 1 つに決まらない」／「The parent task cannot be determined」。辞書の `delayReportAspects` に 4 行を足し、生成器の名簿を表 T-312 まで広げた（`VO-5` は問いの語のまま）。`IMPS-569`・`IMPS-581`（`spec-ch4-06.md`）と 表 T-347 の `DT-7` を書き直した。辞書の `missingActual` は、コードが使い終えるまで残す。コードと試験は**コードの波**（11 節の末尾）。
 
 ---
 
@@ -483,6 +484,7 @@ diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark 
 | `handoff.md` | 本 PR と波 A・B は同じ取り込みで入れる（型検査）。`grsApp`・`grsRelay` の BuiltAt を上げる |
 | `rulings.md`（BGQA98 の問 1 の a の当てた所） | `CR-919`（PR 195）: 表 T-373 の `FA-7` を「同じ `Task` に `VC-6` が立っていなければ選ぶ、立っていれば手で修正」にした（③ の 42）。src と試験は PR 184 |
 | `rulings.md`（BGQA104 の問 1〜3 の a の当てた所） | `CR-919`（PR 195）: 表 T-751（`FV-1`〜`FV-18`）と 表 T-347 の `DT-7`、用語集の群 `findingItems` の 10 語（③ の 43）。用語集の 10 語の `checkedBasis` には、Integrator が付けた BGQA104 の JDG の番号を足す。コードは 11 節 |
+| `rulings.md`（BGQA106 の問 1 の a の当てた所） | `CR-919`（PR 195）: 表 T-312 の `VO-1`〜`VO-4` の観点の語を辞書に足し、`IMPS-569`・`IMPS-581`・表 T-347 の `DT-7` を直した（③ の 44）。コードは 11 節 |
 
 ## 11. コードの波に渡す直す所（BGQA104、③ の 43）
 
@@ -502,4 +504,9 @@ diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark 
 - ⚠️ `linkLag` の単位は 0.1 分である（`IMPS-354`）。1 日 480 分で 2 日は `9600` である。BGQA104 の表 C の「今の画面の文」の `linkLag=2880` は誤りなので、試験の数に写さない。
 - 見込み: 約 2〜3 時間（Implementer 1 人）。
 
-⚠️ 記載漏れの観点の語（新しい語）は、BGQA106 でオーナーに問うている。答えが出るまで、表 T-312 の `VO-1`〜`VO-4` は今の「実績が入力されていない」のままにする（コードの波も変えない）。
+BGQA106（③ の 44）でコードの波が足す所:
+
+- `src/adapter/screen-renderer/delay-diagnostics-report.ts`: 記載漏れの観点の語を、`word('missingActual')` ではなく、ほかの指摘と同じく `delayReportAspects` の行の語（`findingRowOf` の行 ID）で引く（406 行の `findingText` と、975 行の `fixFindingWordOf` の 2 か所）。`VO-5` は今のまま問いの語。
+- 使い終えたら、辞書の `delayReportReasons` の `missingActual` を消し、`tools/generate_display_words.py` の `DELAY_REPORT_REASON_PARTS` からも外す。
+- 試験: `t-423-t-424-the-diagnosis-reads-days-dates-and-words`（「an omission other than VO-5 is told by the missingActual word alone」の 3 件）と `tests/system/press/press-c1-delay-report.test.ts` を、`VO-1`〜`VO-4` の語を確かめる形に直す。`VO-4` の場面を足す。
+- 見込み: 約 30 分（BGQA104 のコードの仕事と同じ PR でよい）。

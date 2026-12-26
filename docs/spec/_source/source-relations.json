@@ -131,7 +131,7 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "specTableRowId": 188
+    "specTableRowId": 192
    },
    "prefixes": [
     "AR",
@@ -154,10 +154,11 @@
     "TH",
     "TL",
     "VC",
+    "VO",
     "VS",
     "ZN"
    ],
-   "count": 188
+   "count": 192
   },
   {
    "from": "docs/spec/_source/display-words.json",
