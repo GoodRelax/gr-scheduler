@@ -91,7 +91,7 @@ const REFUSED_DATE_TIMES = [
   '1800-12-09T08:00:00',
   'garbage',
 ]
-const REFUSED_DAYS = ['2026-12-09x', '2026-12-09T00:00:00', '2026-12-09+09:00', 'garbage']
+const REFUSED_DAYS = ['2026-12-09x', '2026-12-09T00:00:00', '2026-12-09+09:00', '1800-12-09', 'garbage']
 
 interface Argument {
   readonly name: string
@@ -103,6 +103,9 @@ interface Argument {
 const asTime = (value: string, from: string, to: string): string => value.replace(from, to)
 const progress = (status: string, dates: Record<string, string>): unknown[] => [{ type: 'setTaskProgressStatus', taskUid: UID, progressStatus: status, ...dates }]
 const cycled = (removedActual: Record<string, string>): unknown[] => [{ type: 'cycleTaskProgressStatus', taskUid: UID, removedActual }]
+const filtered = (filter: Record<string, string>): unknown[] => [
+  { type: 'editTableWindow', tableWindow: 'searchWindow', set: { columnFilters: [{ column: 'start', type: 'dateRange', ...filter }] } },
+]
 const leader = (dateTime: string) => ({ type: 'freePoint', dateTime, taskGroupId: GROUP, taskGroupTopOffsetPercent: 50 })
 
 // Spec: T-108, JDG-3261, IV-14
@@ -168,6 +171,14 @@ const ARGUMENTS: readonly Argument[] = [
     commands: (v) => [{ type: 'editDocumentSettings', set: { fitDayRange: { type: 'fixed', firstDay: v, lastDay: '2026-12-31' } } }],
   },
   {
+    name: 'editDocumentSettings set.fitDayRange.lastDay',
+    accepted: ['2026-12-31'],
+    refused: REFUSED_DAYS.map((v) => asTime(v, '12-09', '12-31')),
+    commands: (v) => [{ type: 'editDocumentSettings', set: { fitDayRange: { type: 'fixed', firstDay: '2026-12-01', lastDay: v } } }],
+  },
+  { name: 'editTableWindow columnFilters[].firstDay', accepted: [DAY], refused: REFUSED_DAYS, commands: (v) => filtered({ firstDay: v, lastDay: '2026-12-31' }) },
+  { name: 'editTableWindow columnFilters[].lastDay', accepted: [DAY], refused: REFUSED_DAYS, commands: (v) => filtered({ firstDay: '2026-12-01', lastDay: v }) },
+  {
     name: 'editDocumentSettings set.scrollPosition.leftEdgeDay',
     accepted: [DAY],
     refused: REFUSED_DAYS,
@@ -202,14 +213,14 @@ describe('JDG-3261: the command date forms', () => {
 
   it('a day is the GRS JSON day form, naming a day', () => {
     expect(isCommandDay('2026-12-09')).toBe(true)
-    for (const one of REFUSED_DAYS) expect(isCommandDay(one), one).toBe(false)
+    for (const one of REFUSED_DAYS.filter((v) => !v.startsWith('1800'))) expect(isCommandDay(one), one).toBe(false)
     expect(isCommandDay('2026-02-30')).toBe(false)
   })
 })
 
 describe('each date argument refuses a value the file could not hold, and the saved file opens again', () => {
-  it('the list holds the 25 arguments', () => {
-    expect(ARGUMENTS).toHaveLength(25)
+  it('the list holds the 28 arguments', () => {
+    expect(ARGUMENTS).toHaveLength(28)
   })
 
   for (const one of ARGUMENTS) {
@@ -261,6 +272,29 @@ describe('IV-14 behind the rules: a write never leaves a date the open refuses',
     expect(outcome.isAccepted, outcome.reasons.join(', ')).toBe(true)
   })
 
+  // Why: an exception has no uid or id, so the held one is known by calendar, column and text, counted.
+  it('renaming an exception that already held an unreadable date, or moving its other day, goes through', () => {
+    const renamed = written([rules({ ...HELD_EXCEPTION, name: 'renamed' })], withHeldException())
+    expect(renamed.isAccepted, renamed.reasons.join(', ')).toBe(true)
+    const moved = written([rules({ ...HELD_EXCEPTION, toDate: '2026-12-21T23:59:00' })], withHeldException())
+    expect(moved.isAccepted, moved.reasons.join(', ')).toBe(true)
+  })
+
+  // Why: the stamp aligns the times of an exception that is not held (WT-6, WT-7), so a copy comes in readable.
+  it('a copy of an exception that already held an unreadable date adds no unreadable date', () => {
+    for (const commands of [[rules(HELD_EXCEPTION, HELD_EXCEPTION)], [rules(HELD_EXCEPTION), rules(HELD_EXCEPTION, HELD_EXCEPTION)]]) {
+      const outcome = written(commands, withHeldException())
+      expect(outcome.isAccepted, outcome.reasons.join(', ')).toBe(true)
+      const fromDates = (outcome.document!.scheduleData.calendars?.[0]?.exceptions ?? []).map((one) => one.fromDate)
+      expect(fromDates).toEqual([HELD_UNREADABLE, '2026-12-20T00:00:00'])
+    }
+  })
+
+  it('two exceptions that already held the same unreadable date can both be sent back', () => {
+    const outcome = written([rules(HELD_EXCEPTION, HELD_EXCEPTION)], withHeldException(HELD_EXCEPTION, HELD_EXCEPTION))
+    expect(outcome.isAccepted, outcome.reasons.join(', ')).toBe(true)
+  })
+
   it('a held breach elsewhere does not let a new one through', () => {
     const centuries = 300 * 366 * 24 * 60
     const outcome = written(
@@ -284,6 +318,17 @@ function withHeldBreaches(): Document {
   const secondBox = { ...boxes[0], id: 'a3261000-0000-4000-8000-000000000003', leaderTarget: leader(HELD_UNREADABLE) }
   const scheduleData = { ...held.scheduleData, highestIssuedUid: 100, tasks: [...tasks, secondTask], commentBoxes: [...boxes, secondBox] }
   return { ...held, scheduleData } as Document
+}
+
+const HELD_EXCEPTION = { name: 'held', fromDate: HELD_UNREADABLE, toDate: '2026-12-20T23:59:00', dayWorking: false }
+const rules = (...exceptions: readonly Record<string, unknown>[]): unknown => ({ type: 'replaceCalendarRules', exceptions })
+
+/** @purity pure */
+function withHeldException(...exceptions: readonly Record<string, unknown>[]): Document {
+  const held = heldDocument()
+  const [calendar, ...others] = held.scheduleData.calendars ?? []
+  const calendars = [{ ...calendar, exceptions: exceptions.length === 0 ? [HELD_EXCEPTION] : exceptions }, ...others]
+  return { ...held, scheduleData: { ...held.scheduleData, calendars } } as Document
 }
 
 afterEach(restoreAnimationFrames)
