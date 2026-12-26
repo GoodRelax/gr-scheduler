@@ -64,23 +64,23 @@ const NOTICE_ROSTER = unbroken(readRepoFile(
 ))
 
 const FR_012_RECOUNT_ON_CALENDAR_EDIT =
-  '稼働日の暦が変わったとき、`GRS` は、格納済みの完了率を数え直すこと。'
+  '稼働日のカレンダーが変わったとき、`GRS` は、格納済みの完了率を数え直すこと。'
 
 // Why: this is the clause as rewritten for FR-054 (instants, working time in minutes).
 const FR_012_TELL_WITH_A_COUNT =
-  '`GRS` が暦の編集で完了率を数え直したとき、`GRS` は、数え直したことを、値が変わった `Task` の件数を添えて告げること（作法は 表 T-037 の `NT-3`、理由は 表 T-233 の `RS-52`）。'
+  '`GRS` がカレンダーの編集で完了率を数え直したとき、`GRS` は、数え直したことを、値が変わった `Task` の件数を添えて告げること（作法は 表 T-037 の `NT-3`、理由は 表 T-233 の `RS-52`）。'
 
 const FR_012_SAME_WRITE =
-  '稼働日の暦が変わったとき、`GRS` は、完了率の数え直しを暦の変更と同じ書き込みの中で行うこと。'
+  '稼働日のカレンダーが変わったとき、`GRS` は、完了率の数え直しをカレンダーの変更と同じ書き込みの中で行うこと。'
 
 const FR_012_NOT_A_SECOND_WRITE =
-  '`GRS` は、完了率の数え直しを、暦の変更と別の書き込みに分けないこと。'
+  '`GRS` は、完了率の数え直しを、カレンダーの変更と別の書き込みに分けないこと。'
 
 const RS_52_NEVER_SILENTLY =
   '`GRS JSON` を読んだとき（`FR-012`）である。⭐ **件数を添えること** —— **値が変わった `Task` の数である。**⛔ **黙って数え直してはならない（MUST NOT）'
 
 const GR_21_LENGTH_IS_THE_VISIBLE_FRACTION =
-  '`GRS` は、`Scroll Thumb` の長さを、帯の長さに対する「見えている範囲 ÷ 全体」の割合にすること。'
+  '`GRS` は、`Scroll Thumb` の長さを、`Scroll Track` の長さに対する「見えている範囲 ÷ 全体」の割合にすること。'
 
 const GR_21_FLOOR_IS_S_205 =
   '`GRS` は、`Scroll Thumb` の長さの下限を `S-205` にすること。'

@@ -55,8 +55,8 @@ const CLOSE_REFUSED_FOR_PAGE_VERSION = 4001
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (the revision ledger agent-api-revisions.json, the lower bounds of AG-12 (7) the page holds).
 // Spec: AG-1, AG-12
-const MINIMUM_RELAY_AGENT_API_VERSION = '1.0.0'
-const RECOMMENDED_RELAY_AGENT_API_VERSION = '1.0.0'
+const MINIMUM_RELAY_AGENT_API_VERSION = '2.0.0'
+const RECOMMENDED_RELAY_AGENT_API_VERSION = '2.0.0'
 // </generated>
 const LOOPBACK = '127.0.0.1'
 const SOCKET_SCHEME = 'ws://'

@@ -946,6 +946,18 @@ def command_ways(row, doc, columns, schema, description, first):
     return [object_schema(values, doc, columns, schema, description, first) for values in ways]
 
 
+def agent_rows(doc):
+    """The commands of table T-108 the Agent API takes, in the table's order.
+
+    A row with `agent: false` is a command of the screen alone (JDG-3671,
+    JDG-3691): it stays in the TypeScript union and is left out of every
+    schema and enum the Agent API shows.
+
+    @purity pure
+    """
+    return [row for row in doc['rows'] if row.get('agent') is not False]
+
+
 def command_schemas(doc, columns, schema):
     """One alternative per command the Agent API takes, in the table's order.
 
@@ -955,9 +967,7 @@ def command_schemas(doc, columns, schema):
     @purity pure
     """
     out = []
-    for row in doc['rows']:
-        if row.get('agent') is False:
-            continue
+    for row in agent_rows(doc):
         out += command_ways(row, doc, columns, schema, carried(row),
                             {DISCRIMINATOR: {'const': row['name']}})
     return out
@@ -984,8 +994,8 @@ def kind_item_schema(doc):
     @purity pure
     """
     told = [KIND_DESCRIPTION] + ['%s: %s' % (row['name'], carried(row).replace('\n', ' '))
-                                 for row in doc['rows']]
-    kind = {'type': 'string', 'enum': [row['name'] for row in doc['rows']], 'description': '\n'.join(told)}
+                                 for row in agent_rows(doc)]
+    kind = {'type': 'string', 'enum': [row['name'] for row in agent_rows(doc)], 'description': '\n'.join(told)}
     return {'type': 'object', 'properties': {DISCRIMINATOR: kind}, 'required': [DISCRIMINATOR]}
 
 
@@ -1086,9 +1096,9 @@ def commands_schema_text(doc, columns, schema):
         ('title', COMMANDS_SCHEMA_TITLE),
         ('description', COMMANDS_SCHEMA_DESCRIPTION),
         # CR-806: one definition per command, keyed by its confirmed name, so readSchema (AM-30) lists them.
-        ('oneOf', [{'$ref': '#/$defs/%s' % row['name']} for row in doc['rows']]),
+        ('oneOf', [{'$ref': '#/$defs/%s' % row['name']} for row in agent_rows(doc)]),
         ('$defs', collections.OrderedDict(
-            (row['name'], command_branch(row, doc, columns, schema)) for row in doc['rows'])),
+            (row['name'], command_branch(row, doc, columns, schema)) for row in agent_rows(doc))),
     ])
     return json.dumps(out, ensure_ascii=False, indent=1) + '\n'
 

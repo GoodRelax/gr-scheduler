@@ -69,11 +69,11 @@
   {
    "specTableRowId": "IC-4",
    "label": {
-    "ja": "変更前の予定",
+    "ja": "前回予定",
     "en": "Baseline"
    },
    "hint": {
-    "ja": "変更前の予定の表示切替。変更前の予定が無いときは、変更前の予定のファイルを選ぶ",
+    "ja": "前回予定の表示切替。前回予定が無いときは、前回予定のファイルを選ぶ",
     "en": "Show or hide the baseline. With no baseline yet, choose the baseline file."
    }
   },
@@ -106,7 +106,7 @@
     "en": "Zoom to Fit"
    },
    "hint": {
-    "ja": "日程の全体を表示",
+    "ja": "スケジュールの全体を表示",
     "en": "Show the whole schedule"
    }
   },
@@ -260,7 +260,7 @@
     "en": "Schedule Image-to-JSON Prompt"
    },
    "hint": {
-    "ja": "AIに、例えばPPTやExcelで作った日程をGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする",
+    "ja": "AIに、例えばPPTやExcelで作ったスケジュールをGoodRelax Schedulerで処理できるJSONデータに変換させるプロンプトをクリップボードに出力し、JSONデータのスキーマのファイルをダウンロードする",
     "en": "Copy to the clipboard a prompt that has an AI convert a schedule made in a tool such as PowerPoint or Excel into JSON data GoodRelax Scheduler can process, and download the schema file of the JSON data"
    }
   },
@@ -348,7 +348,7 @@
     "en": "Dumbbell"
    },
    "hint": {
-    "ja": "端点スパンを構える。何にも当たらない場所をドラッグすると端点スパンのタスクを作る",
+    "ja": "ダンベルを構える。何にも当たらない場所をドラッグするとダンベルのタスクを作る",
     "en": "Endpoint Span: drag on empty space to create an endpoint span task"
    }
   },
@@ -359,7 +359,7 @@
     "en": "Milestone (Circle)"
    },
    "hint": {
-    "ja": "〇 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "円のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Circle): drag on empty space to create one"
    }
   },
@@ -392,7 +392,7 @@
     "en": "Milestone (Diamond)"
    },
    "hint": {
-    "ja": "◇ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "ひし形のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Diamond): drag on empty space to create one"
    }
   },
@@ -403,7 +403,7 @@
     "en": "Milestone (Square)"
    },
    "hint": {
-    "ja": "□ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "正方形のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Square): drag on empty space to create one"
    }
   },
@@ -414,7 +414,7 @@
     "en": "Milestone (Star)"
    },
    "hint": {
-    "ja": "☆ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "星のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Star): drag on empty space to create one"
    }
   },
@@ -425,7 +425,7 @@
     "en": "Milestone (Triangle Up)"
    },
    "hint": {
-    "ja": "△ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "上向き三角のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Triangle Up): drag on empty space to create one"
    }
   },
@@ -436,7 +436,7 @@
     "en": "Milestone (Triangle Down)"
    },
    "hint": {
-    "ja": "▽ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "下向き三角のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Triangle Down): drag on empty space to create one"
    }
   },
@@ -458,7 +458,7 @@
     "en": "Milestone (Box)"
    },
    "hint": {
-    "ja": "ボックス のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "箱 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Box): drag on empty space to create one"
    }
   },
@@ -469,7 +469,7 @@
     "en": "Milestone (Floppy Disk)"
    },
    "hint": {
-    "ja": "フロッピー のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "フロッピーディスク のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Floppy Disk): drag on empty space to create one"
    }
   },
@@ -502,7 +502,7 @@
     "en": "Milestone (Smiling Face)"
    },
    "hint": {
-    "ja": "嬉しい顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "笑顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Smiling Face): drag on empty space to create one"
    }
   },
@@ -623,8 +623,8 @@
     "en": "Task Group Grid Lines"
    },
    "hint": {
-    "ja": "グループ罫線を表示する。もう一度押すと非表示にする",
-    "en": "Show or hide the Group Grid Lines"
+    "ja": "タスクグループ罫線を表示する。もう一度押すと非表示にする",
+    "en": "Show or hide the Task Group Grid Lines"
    }
   },
   {
@@ -1213,7 +1213,7 @@
   {
    "specTableRowId": "IC-132",
    "label": {
-    "ja": "休日の設定",
+    "ja": "休日設定",
     "en": "Working Time…"
    },
    "hint": {
@@ -1415,7 +1415,7 @@
     "en": "Overlay as Baseline"
    },
    "hint": {
-    "ja": "開くファイルの内容を変更前の予定として重ねる",
+    "ja": "開くファイルの内容を前回予定として重ねる",
     "en": "Overlay the contents of the file being opened as the baseline"
    }
   },
@@ -1569,7 +1569,7 @@
     "en": "Time Shift"
    },
    "hint": {
-    "ja": "入れた量だけ、日程の日時を一斉にずらす。実行の前に確かめる",
+    "ja": "入れた量だけ、スケジュールの日時を一斉にずらす。実行の前に確かめる",
     "en": "Shift every schedule date-time by the amount entered; asks first"
    }
   }
@@ -2095,7 +2095,7 @@
   {
    "specTableRowId": "K-22",
    "label": {
-    "ja": "マーカー径",
+    "ja": "マーク径",
     "en": "markerSize"
    }
   },
@@ -2116,14 +2116,14 @@
   {
    "specTableRowId": "K-26",
    "label": {
-    "ja": "再開マークの腕の長さ ÷ マーカー",
+    "ja": "再開マークの腕の長さ ÷ マーク",
     "en": "resumeArmOfMarker"
    }
   },
   {
    "specTableRowId": "K-27",
    "label": {
-    "ja": "再開マークの矢じり ÷ マーカー",
+    "ja": "再開マークの矢じり ÷ マーク",
     "en": "resumeHeadOfMarker"
    }
   },
@@ -2172,14 +2172,14 @@
   {
    "specTableRowId": "K-32",
    "label": {
-    "ja": "タスク名をマーカーから離す隙間",
+    "ja": "タスク名をマークから離す隙間",
     "en": "labelGap"
    }
   },
   {
    "specTableRowId": "K-131",
    "label": {
-    "ja": "マイルストーン名をマーカーから離す隙間",
+    "ja": "マイルストーン名をマークから離す隙間",
     "en": "milestoneNameMarkerGap"
    }
   },
@@ -2298,14 +2298,14 @@
   {
    "specTableRowId": "K-137",
    "label": {
-    "ja": "端点スパンの点の径",
+    "ja": "ダンベルの点の径",
     "en": "spanDotSize"
    }
   },
   {
    "specTableRowId": "K-48",
    "label": {
-    "ja": "☆ の内接半径 ÷ 外接半径",
+    "ja": "星の内接半径 ÷ 外接半径",
     "en": "starInnerOfOuter"
    }
   },
@@ -2424,8 +2424,8 @@
   {
    "specTableRowId": "K-67",
    "label": {
-    "ja": "横の|ズーム|倍率",
-    "en": "Horizontal Zoom"
+    "ja": "1 日の|幅",
+    "en": "Day Width"
    }
   },
   {
@@ -2473,7 +2473,7 @@
   {
    "specTableRowId": "K-110",
    "label": {
-    "ja": "ピン止めの|対象",
+    "ja": "ピン止めした|タスクグループ",
     "en": "Pinned Task Groups"
    }
   },
@@ -2494,15 +2494,15 @@
   {
    "specTableRowId": "K-122",
    "label": {
-    "ja": "予定の表示",
-    "en": "Plan"
+    "ja": "予定バー",
+    "en": "Plan Bar"
    }
   },
   {
    "specTableRowId": "K-123",
    "label": {
-    "ja": "実績の表示",
-    "en": "Actual"
+    "ja": "実績バー",
+    "en": "Actual Bar"
    }
   },
   {
@@ -2530,7 +2530,7 @@
    "specTableRowId": "K-77",
    "label": {
     "ja": "依存線",
-    "en": "Dependency Lines"
+    "en": "Dependency Line"
    }
   },
   {
@@ -2571,14 +2571,14 @@
   {
    "specTableRowId": "K-83",
    "label": {
-    "ja": "グループ罫線|（TaskGroup 境界の|横線）",
+    "ja": "タスクグループ|罫線",
     "en": "Task Group Grid Lines"
    }
   },
   {
    "specTableRowId": "K-84",
    "label": {
-    "ja": "変更前の|予定を|重ねるか",
+    "ja": "前回予定を|重ねるか",
     "en": "Baseline"
    }
   },
@@ -2613,29 +2613,29 @@
   {
    "specTableRowId": "K-141",
    "label": {
-    "ja": "全体表示時の|期間",
+    "ja": "全体表示|期間",
     "en": "Fit Span"
    }
   },
   {
    "specTableRowId": "K-142",
    "label": {
-    "ja": "全体表示時の|期間を|固定する",
+    "ja": "全体表示|期間を|固定する",
     "en": "Fix the fit span"
    }
   },
   {
    "specTableRowId": "K-144",
    "label": {
-    "ja": "本プロジェクトの|基準|タイムゾーン",
-    "en": "Project Base Time Zone"
+    "ja": "表示の|基準|タイムゾーン",
+    "en": "Display Base Time Zone"
    }
   },
   {
    "specTableRowId": "K-145",
    "label": {
-    "ja": "表示する|タイムゾーン",
-    "en": "Display Time Zone"
+    "ja": "追加の|タイムゾーン",
+    "en": "Additional Time Zones"
    }
   },
   {
@@ -2918,7 +2918,7 @@
   {
    "name": "Holiday Settings",
    "heading": {
-    "ja": "休日の設定",
+    "ja": "休日設定",
     "en": "Working Time"
    }
   },
@@ -3236,7 +3236,7 @@
   {
    "specTableRowId": "RS-21",
    "text": {
-    "ja": "稼働する曜日が 1 つも無い暦なので、この文書の暦にできません",
+    "ja": "稼働する曜日が 1 つも無いカレンダーなので、このプロジェクトカレンダーにできません",
     "en": "The calendar has no working weekday, so the calendar cannot be the calendar of the open document."
    },
    "nextStep": {
@@ -3280,7 +3280,7 @@
   {
    "specTableRowId": "RS-25",
    "text": {
-    "ja": "開いたファイルの中身が、この版のスキーマに合いません",
+    "ja": "開いたファイルの中身が、このバージョンのスキーマに合いません",
     "en": "The contents of the file that was read do not match the schema of the running version of GRS."
    },
    "nextStep": {
@@ -3445,7 +3445,7 @@
   {
    "specTableRowId": "RS-63",
    "text": {
-    "ja": "この文書は、この版より新しい形式で書かれています",
+    "ja": "この文書は、このバージョンより新しい形式で書かれています",
     "en": "The document is in a newer format than the running version of GRS."
    },
    "nextStep": {
@@ -3456,7 +3456,7 @@
   {
    "specTableRowId": "RS-64",
    "text": {
-    "ja": "この文書は新しい形式で書かれており、この版では開けません",
+    "ja": "この文書は新しい形式で書かれており、このバージョンでは開けません",
     "en": "The document is in a newer format, and the running version of GRS cannot open the document."
    },
    "nextStep": {
@@ -3467,7 +3467,7 @@
   {
    "specTableRowId": "RS-91",
    "text": {
-    "ja": "この文書は古い形式で書かれており、この版では開けません",
+    "ja": "この文書は古い形式で書かれており、このバージョンでは開けません",
     "en": "The document is in an older format, and the running version of GRS cannot open the document."
    },
    "nextStep": {
@@ -3515,7 +3515,7 @@
     "en": "The percent complete was counted again from the dates."
    },
    "nextStep": {
-    "ja": "暦を変えたときは、「元に戻す」で暦ごと戻せます。ファイルを開いたときは、元の値が日付と食い違っていました",
+    "ja": "カレンダーを変えたときは、「元に戻す」でカレンダーごと戻せます。ファイルを開いたときは、元の値が日付と食い違っていました",
     "en": "After a calendar change, Undo restores the calendar and the percent complete together. After opening a file, the percent complete stored in the file disagreed with the task dates."
    }
   },
@@ -3526,7 +3526,7 @@
     "en": "The working-time ranges of some working days do not add up to the length of 1d."
    },
    "nextStep": {
-    "ja": "「1d」と打った長さは、時間帯の合計ではなく文書が決めた 1 日の長さで数えます。そろえたいときは、休日の設定で時間帯を直してください",
+    "ja": "「1d」と打った長さは、時間帯の合計ではなく文書が決めた 1 日の長さで数えます。そろえたいときは、休日設定で時間帯を直してください",
     "en": "1d is counted as the day length the document sets, not as the sum of the ranges. To make the two lengths agree, fix the ranges in Working Time."
    }
   },
@@ -3977,14 +3977,14 @@
     "en": "GRS could not connect to GRS Relay."
    },
    "nextStep": {
-    "ja": "1. アドレス バーの左のボタンを押し、「デバイス上のアプリ」を許可してください。\n2. GRS Relay 接続ダイアログの「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを GRS Relay 接続ダイアログに貼り直してください。\n4. それでも接続できないときは、GRS Relay が古いかもしれません。{downloadUrl} から GRS Relay の新しい版をダウンロードし、GRS Relay を起動し直してください。GRS Relay を起動し直すと、アドレスが変わります。その後、手順 3 をもう一度行ってください。",
+    "ja": "1. アドレス バーの左のボタンを押し、「デバイス上のアプリ」を許可してください。\n2. GRS Relay 接続ダイアログの「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを GRS Relay 接続ダイアログに貼り直してください。\n4. それでも接続できないときは、GRS Relay が古いかもしれません。{downloadUrl} から GRS Relay の新しいバージョンをダウンロードし、GRS Relay を起動し直してください。GRS Relay を起動し直すと、アドレスが変わります。その後、手順 3 をもう一度行ってください。",
     "en": "1. Press the button at the left of the address bar, and allow \"Apps on device\".\n2. Press Connect in the GRS Relay Connection Dialog again.\n3. If GRS still cannot connect, ask the AI \"Tell me the GRS Relay address\", and paste the address that the AI answers into the GRS Relay Connection Dialog.\n4. If GRS still cannot connect, GRS Relay may be old. Download the latest GRS Relay from {downloadUrl}, and start GRS Relay again. Starting GRS Relay again changes the address. Then do step 3 again."
    }
   },
   {
    "specTableRowId": "RS-102",
    "text": {
-    "ja": "新しい版の GRS Relay があります",
+    "ja": "新しいバージョンの GRS Relay があります",
     "en": "A newer version of GRS Relay is available."
    },
    "nextStep": {
@@ -3995,7 +3995,7 @@
   {
    "specTableRowId": "RS-103",
    "text": {
-    "ja": "GRS Relay が、このページより新しい版のページを配っています",
+    "ja": "GRS Relay が、このページより新しいバージョンのページを配っています",
     "en": "GRS Relay serves a newer version of this page."
    },
    "nextStep": {
@@ -4082,7 +4082,7 @@
   {
    "specTableRowId": "QN-14",
    "text": {
-    "ja": "タイムシフトを実行して、日程の日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
+    "ja": "タイムシフトを実行して、スケジュールの日時を一斉にずらしますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
     "en": "Run the Time Shift and move every schedule date-time at once? What will be rewritten is shown below. One Undo brings the schedule back."
    }
   },
@@ -4110,14 +4110,14 @@
   {
    "specTableRowId": "QN-18",
    "text": {
-    "ja": "GRS Relay の版が古いので、このページは GRS Relay に接続できません。ダウンロードページを開きますか？ ダウンロードページで新しい GRS Relay をダウンロードして、再インストールしてください",
+    "ja": "GRS Relay のバージョンが古いので、このページは GRS Relay に接続できません。ダウンロードページを開きますか？ ダウンロードページで新しい GRS Relay をダウンロードして、再インストールしてください",
     "en": "GRS Relay is an older version, so this page cannot connect to GRS Relay. Open the download page? On the download page, download the latest GRS Relay and reinstall GRS Relay."
    }
   },
   {
    "specTableRowId": "QN-19",
    "text": {
-    "ja": "このページの版が古いので、GRS Relay に接続できません。GRS Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
+    "ja": "このページのバージョンが古いので、GRS Relay に接続できません。GRS Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
     "en": "This page is an older version, so this page cannot connect to GRS Relay. Open the newer page that GRS Relay serves? The newer page opens in another tab. Save the document on this page, and then open the document again on the newer page."
    }
   },
@@ -4217,7 +4217,7 @@
   {
    "specTableRowId": "IV-7",
    "text": {
-    "ja": "暦が 1 つも無いので、このファイルは開けません",
+    "ja": "カレンダーが 1 つも無いので、このファイルは開けません",
     "en": "The file has no calendar, so GRS cannot open the file."
    },
    "nextStep": {
@@ -4540,7 +4540,7 @@
   {
    "part": "copyCurrent",
    "text": {
-    "ja": "全体表示時の期間に設定",
+    "ja": "全体表示期間に設定",
     "en": "Use as Fit Span"
    }
   }
@@ -4549,7 +4549,7 @@
   {
    "part": "fitSpan",
    "text": {
-    "ja": "全体表示時の期間 {start} - {finish}",
+    "ja": "全体表示期間 {start} - {finish}",
     "en": "Fit span {start} - {finish}"
    }
   }
@@ -4641,7 +4641,7 @@
   {
    "part": "brokenSpotsText",
    "text": {
-    "ja": "開いたファイルに、この版のスキーマに合わない所があります",
+    "ja": "開いたファイルに、このバージョンのスキーマに合わない所があります",
     "en": "Parts of the file that was read do not match the schema of the running version of GRS."
    }
   },
@@ -6392,14 +6392,14 @@
   {
    "part": "repeating",
    "text": {
-    "ja": "繰り返し —— 休日の設定では直せない",
+    "ja": "繰り返し —— 休日設定では直せない",
     "en": "Repeats; cannot be edited in Working Time"
    }
   },
   {
    "part": "otherHoursWeekdays",
    "text": {
-    "ja": "{weekdays}は別の時間帯を持つ —— インポートしたまま保ち、休日の設定では直さない",
+    "ja": "{weekdays}は別の時間帯を持つ —— インポートしたまま保ち、休日設定では直さない",
     "en": "{weekdays} hold other working hours; kept as imported, not edited in Working Time"
    }
   },
@@ -7024,14 +7024,14 @@
   {
    "part": "bottleneck",
    "text": {
-    "ja": "全体の日程を {days} 日遅らせている（持ち込まれた遅れ {inherited} 日・自分で生んだ遅れ {own} 日、届いた終端 {ends}）",
+    "ja": "全体のスケジュールを {days} 日遅らせている（持ち込まれた遅れ {inherited} 日・自分で生んだ遅れ {own} 日、届いた末端タスク {ends}）",
     "en": "Delaying the whole schedule by {days} working days (inherited {inherited}, own {own}; reaches {ends} end tasks)"
    }
   },
   {
    "part": "bottleneckWhenTimeShown",
    "text": {
-    "ja": "全体の日程を {amount} 遅らせている（持ち込まれた遅れ {inherited}・自分で生んだ遅れ {own}、届いた終端 {ends}）",
+    "ja": "全体のスケジュールを {amount} 遅らせている（持ち込まれた遅れ {inherited}・自分で生んだ遅れ {own}、届いた末端タスク {ends}）",
     "en": "Delays the whole schedule by {amount} (inherited {inherited}, own {own}; reaches {ends} end tasks)"
    }
   },
@@ -7052,15 +7052,15 @@
   {
    "part": "settled",
    "text": {
-    "ja": "全体の日程を {days} 日押し出した（完了済み）",
-    "en": "Pushed the whole schedule out by {days} working days (finished)"
+    "ja": "完了済みのタスクが、全体のスケジュールを {days} 日遅らせた",
+    "en": "The finished task delayed the whole schedule by {days} working days"
    }
   },
   {
    "part": "settledWhenTimeShown",
    "text": {
-    "ja": "全体の日程を {amount} 押し出した（完了済み）",
-    "en": "Pushed the whole schedule out by {amount} (finished)"
+    "ja": "完了済みのタスクが、全体のスケジュールを {amount} 遅らせた",
+    "en": "The finished task delayed the whole schedule by {amount}"
    }
   },
   {

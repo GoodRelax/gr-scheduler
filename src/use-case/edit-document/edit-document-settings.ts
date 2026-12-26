@@ -66,10 +66,6 @@ export interface EditDocumentSettingsSet {
   readonly isTimeOfDayVisible?: NonNullable<DocumentSettings['isTimeOfDayVisible']>
   readonly dayWidthPx?: NonNullable<DocumentSettings['dayWidthPx']>
   readonly fitDayRange?: NonNullable<DocumentSettings['fitDayRange']>
-  readonly verticalZoom?: {
-    readonly ratio?: NonNullable<NonNullable<DocumentSettings['verticalZoom']>['ratio']>
-    readonly automaticallyShownDepth?: NonNullable<NonNullable<DocumentSettings['verticalZoom']>['automaticallyShownDepth']>
-  }
   readonly taskGroupPanelWidthPx?: NonNullable<DocumentSettings['taskGroupPanelWidthPx']>
   readonly isTaskGroupPanelWidthFixed?: NonNullable<DocumentSettings['isTaskGroupPanelWidthFixed']>
   readonly taskPlacementDirection?: NonNullable<DocumentSettings['taskPlacementDirection']>
@@ -143,6 +139,16 @@ const EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS: readonly EditTableWindowRes
   '/columnSort',
 ]
 
+// Spec: T-108, CM-120
+export interface EditVerticalZoomSet {
+  readonly verticalZoom?: {
+    readonly ratio?: NonNullable<NonNullable<DocumentSettings['verticalZoom']>['ratio']>
+    readonly automaticallyShownDepth?: NonNullable<NonNullable<DocumentSettings['verticalZoom']>['automaticallyShownDepth']>
+  }
+}
+export type EditVerticalZoomClear = never
+const EDIT_VERTICAL_ZOOM_CLEARS: readonly EditVerticalZoomClear[] = []
+
 // Spec: T-108
 export type DocumentSettingsCommand =
   | {
@@ -171,6 +177,14 @@ export type DocumentSettingsCommand =
   | { readonly type: 'pinTaskGroup'; readonly taskGroupId: NonNullable<TaskGroup['id']> }
   | { readonly type: 'unpinTaskGroup'; readonly taskGroupId: NonNullable<TaskGroup['id']> }
   | { readonly type: 'zoomToFit' }
+  | { readonly type: 'verticalZoomIn' }
+  | { readonly type: 'verticalZoomOut' }
+  | { readonly type: 'verticalZoomTo'; readonly targetRatio: number }
+  | {
+      readonly type: 'editVerticalZoom'
+      readonly set?: EditVerticalZoomSet
+      readonly clear?: readonly EditVerticalZoomClear[]
+    }
 // </generated>
 
 // Spec: FR-151, T-372, S-634

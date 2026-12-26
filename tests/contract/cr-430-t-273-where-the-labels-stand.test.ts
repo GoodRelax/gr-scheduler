@@ -27,9 +27,9 @@ import {
 const EDGE_GAP = stored('S-584') * RATIO
 
 const SHAPE = '形'
-const MARKER = 'マーカー'
+const MARKER = 'マーク'
 const FITS = '入る'
-const MARKER_AT = 'マーカーの位置'
+const MARKER_AT = 'マークの位置'
 const NAME_FROM = '名前の書き始め'
 
 const says = (row: string): string =>
@@ -38,19 +38,19 @@ const says = (row: string): string =>
   `${NAME_FROM}: ${cellOf('T-273', row, NAME_FROM)}`
 
 const LP_WHAT_FITS_MEANS =
-  '「入る」とは、（マーカーを出すなら `S-584` ＋ マーカーの径 ＋ `S-32`、出さないなら `S-31`）＋ 名前の幅 ＋ 実績の終了の内側の幅（表 T-206 の `S-260`）が、基準の幅以下であることとすること（MUST）。'
+  '「入る」とは、（マークを出すなら `S-584` ＋ マークの径 ＋ `S-32`、出さないなら `S-31`）＋ 名前の幅 ＋ 実績の終了の内側の幅（表 T-206 の `S-260`）が、基準の幅以下であることとすること（MUST）。'
 const LP_ONLY_THE_FINISH_SIDE_IS_RESERVED =
-  '終了側だけを取り置くのは、マーカーが実績の開始の掴み代の上に立つ設計だからである —— 開始側は取り置かない。'
+  '終了側だけを取り置くのは、マークが実績の開始の掴み代の上に立つ設計だからである —— 開始側は取り置かない。'
 const LP_NEVER_THE_NAME_LEFT_OF_THE_MARKER =
-  '名称ラベルをマーカーの左に置いてはならない（MUST NOT） —— どのタスクグループでも左から マーカー → 名前 の順である。'
+  '名称ラベルをマークの左に置いてはならない（MUST NOT） —— どのタスクグループでも左から マーク → 名前 の順である。'
 const LP_THE_ASSIGNEE_LABEL =
   '担当と進捗は 1 枚の札にまとめ、右寄せで、描いている予定と実績のうち早いほうの開始から `S-302` だけ左に置くこと（MUST）。'
 const LP_THE_SEPARATOR = '担当と進捗の区切りは「 : 」（半角コロンの前後に空白 1 つ）とすること（MUST）。'
 const LP_THE_RESUME_ICON_IS_OUT_OF_THE_ROW =
   '再開マークは本表の並びには入らない（MUST） —— 未定のアイコンも入らない。'
 const LP_WHEN_IT_DOES_NOT_FIT_AND_THE_ICON_IS_REACHED =
-  '矩形で「入らない」とき、札（マーカーと名前）は `LP-2` の位置に置き、その並びが再開マークに届くときだけ、アイコンの掴む箱（表 T-266 の `GA-20`）の右端から `S-584` だけ右に並べること（MUST）。'
-const LP_THE_MARKER_POSITION_IS_ITS_LEFT = '「マーカーの位置」はマーカーの左端である。'
+  '矩形で「入らない」とき、札（マークと名前）は `LP-2` の位置に置き、その並びが再開マークに届くときだけ、アイコンの掴む箱（表 T-266 の `GA-20`）の右端から `S-584` だけ右に並べること（MUST）。'
+const LP_THE_MARKER_POSITION_IS_ITS_LEFT = '「マークの位置」はマークの左端である。'
 
 const SHORT = 'ab'
 const LONG = 'a name that is far too long to stand inside a narrow bar'
