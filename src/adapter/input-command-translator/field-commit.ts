@@ -70,6 +70,32 @@ import {
 } from './input-command-translator'
 import { statusLineCentered, storedZoomOf, zoomSetOf, zoomXCeiling } from './zoom-and-fit'
 
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/settings.json (table T-217)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-217, FR-019
+const NOT_STORED_ANNOTATION_SIZES: {
+  readonly 'S-132': number
+  readonly 'S-369': number
+  readonly 'S-370': string
+  readonly 'S-371': number
+  readonly 'S-374': number
+  readonly 'S-375': number
+  readonly 'S-600': number
+  readonly 'S-624': number
+} = {
+  'S-132': 4,
+  'S-369': 1,
+  'S-370': 'transparent',
+  'S-371': 50,
+  'S-374': 1,
+  'S-375': 100,
+  'S-600': 12,
+  'S-624': 10,
+}
+// </generated>
+
 /** @purity pure */
 function settledText(text: string): string | null {
   const trimmed = text.trim()
@@ -197,8 +223,9 @@ function colorCommandsOf(
 }
 
 /** @purity pure */
-function paintWithColor(paint: Paint | undefined, color: Color): Paint {
-  return { ...paint, color }
+function paintWithColor(paint: Paint | undefined, color: Color, restoredRow: 'S-371' | 'S-375' | null = null): Paint {
+  const isShownAgain = restoredRow !== null && paint?.opacityPercent === 0
+  return isShownAgain ? { ...paint, color, opacityPercent: NOT_STORED_ANNOTATION_SIZES[restoredRow] } : { ...paint, color }
 }
 
 // Why: a stroke needs its width (ET-37); one not stored yet starts from the blank task's stroke.
@@ -478,7 +505,7 @@ function minHeightTextOf(text: string, taskGroupId: string, context: InputContex
   return String(Math.round(placed.height / displayScaleFractionOf(settingsOf(context.document))))
 }
 
-// Spec: IMPS-844
+// Spec: IMPS-844, CV-9, S-371
 // Why: an unreadable or empty number writes nothing: the beta box holds its paint and stroke whole (CR-851).
 /** @purity pure */
 function commandFromHighlightBoxColumn(
@@ -490,11 +517,7 @@ function commandFromHighlightBoxColumn(
   const id = box.id
   const number = settledNumber(text) ?? undefined
   const { fill, stroke } = box.style
-  const edit = (style: { readonly fill?: Paint; readonly stroke?: Stroke }): DocumentCommand => ({
-    type: 'editHighlightBox',
-    highlightBoxId: id,
-    set: { style },
-  })
+  const edit = (style: { readonly fill?: Paint; readonly stroke?: Stroke }): DocumentCommand => ({ type: 'editHighlightBox', highlightBoxId: id, set: { style } })
   switch (column) {
     case 'id':
       return [{ type: 'bringHighlightBoxToFront', highlightBoxId: id }]
@@ -505,7 +528,7 @@ function commandFromHighlightBoxColumn(
         clear: ['/style/stroke'],
       })
     case 'style.fill.color':
-      return colorCommandsOf(text, fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(fill, color) }), edit({ fill: paintWithOpacity(fill, 0) }))
+      return colorCommandsOf(text, fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(fill, color, 'S-371') }), edit({ fill: paintWithOpacity(fill, 0) }))
     case 'style.stroke.widthPx':
       return number === undefined ? [] : [edit({ stroke: strokeWith(stroke, { widthPx: number }) })]
     case 'style.fill.opacityPercent':
@@ -515,7 +538,7 @@ function commandFromHighlightBoxColumn(
   }
 }
 
-// Spec: IMPS-852, PR-53, PR-54
+// Spec: IMPS-852, PR-53, PR-54, CV-9, S-375
 // Why: dispatched by column: one field per column, and PR-28's three colors must not land in the text (S-7).
 /** @purity pure */
 function commandFromCommentBoxColumn(
@@ -560,7 +583,7 @@ function commandFromCommentBoxStyle(
     case 'style.stroke.color':
       return colorCommandsOf(text, style.stroke?.color, isDarkTheme, (color) => edit({ stroke: strokeWith(style.stroke, { color }) }), null)
     case 'style.fill.color':
-      return colorCommandsOf(text, style.fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(style.fill, color) }), edit({ fill: paintWithOpacity(style.fill, 0) }))
+      return colorCommandsOf(text, style.fill.color, isDarkTheme, (color) => edit({ fill: paintWithColor(style.fill, color, 'S-375') }), edit({ fill: paintWithOpacity(style.fill, 0) }))
     case 'style.font.color':
       return colorCommandsOf(text, style.font.color, isDarkTheme, (color) => edit({ font: { color } }), null)
     case 'style.stroke.widthPx':
