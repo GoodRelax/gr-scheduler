@@ -20,6 +20,8 @@ import type {
   Calendar,
   CalendarDay,
   Exception,
+  MspdiValue,
+  Passthrough,
   Project,
   ScheduleData,
   WeekDay,
@@ -173,8 +175,38 @@ function withExceptions(calendar: Calendar, exceptions: readonly Exception[] | u
   const held = calendar.exceptions ?? []
   const isSame = exceptions.length === held.length && exceptions.every((one, index) => isSameException(one, held[index]))
   if (isSame) return calendar
-  const { exceptions: _dropped, ...rest } = calendar
+  const { exceptions: _dropped, ...rest } = withoutExceptionDayCopies(calendar)
   return exceptions.length === 0 ? rest : { ...rest, exceptions: stampedExceptions(held, exceptions) }
+}
+
+type HeldValues = Readonly<Record<string, MspdiValue>>
+
+/** @purity pure */
+function isHeldValues(value: MspdiValue | undefined): value is HeldValues {
+  return typeof value === 'object' && !Array.isArray(value)
+}
+
+/** @purity pure */
+function isExceptionDayCopy(row: MspdiValue): boolean {
+  const dayType = isHeldValues(row) ? row['DayType'] : undefined
+  return typeof dayType === 'string' && /^\s*[+-]?0+\s*$/.test(dayType)
+}
+
+// Spec: IMPS-2116, CM-39
+// Why: a copy left behind would bring a deleted holiday back, since a file without Exceptions is read from its copies.
+/** @purity pure */
+function withoutExceptionDayCopies(calendar: Calendar): Calendar {
+  const passthrough = calendar.grs?.passthrough
+  const weekDays = passthrough?.['WeekDays']
+  if (!isHeldValues(weekDays) || weekDays['WeekDay'] === undefined) return calendar
+  const { WeekDay: held, ...others } = weekDays
+  const rows = Array.isArray(held) ? held : [held]
+  const kept = rows.filter((row) => !isExceptionDayCopy(row))
+  if (kept.length === rows.length) return calendar
+  const left: HeldValues = kept.length === 0 ? others : { ...others, WeekDay: kept }
+  const { WeekDays: _copies, ...untouched } = passthrough ?? {}
+  const carried: Passthrough = Object.keys(left).length === 0 ? untouched : { ...untouched, WeekDays: left }
+  return withOptional(calendar, 'grs', Object.keys(carried).length === 0 ? undefined : { passthrough: carried })
 }
 
 // Spec: FR-057, CM-39, WT-6, WT-7, WT-10, IMPS-910

@@ -39,6 +39,7 @@ import {
   GRS_NOTE_KEYS,
   PARENT_ORDERS,
   holdsPj15Only,
+  isHeldValues,
   mspdiElementOf,
   passthroughOf,
   projectPassthroughOf,
@@ -48,6 +49,7 @@ import {
   writtenMspdiElement,
   type ParentPath,
   type PlacedChild,
+  type WrittenLists,
 } from './mspdi-child-placement'
 import {
   claimedFrames,
@@ -302,6 +304,9 @@ const WEEKDAY_COLUMNS: ColumnPairs = [['dayType', 'DayType'], ['dayWorking', 'Da
 const EXCEPTION_COLUMNS: ColumnPairs = [
   ['name', 'Name'], ['dayWorking', 'DayWorking'], ['type', 'Type'], ['period', 'Period'],
 ]
+
+// Why: a WeekDay holds no Name, Type or Period, so its exception day never repeats (AT-82).
+const EXCEPTION_DAY_COLUMNS: ColumnPairs = [['dayWorking', 'DayWorking']]
 
 const PERIOD_COLUMNS: ColumnPairs = [['fromDate', 'FromDate'], ['toDate', 'ToDate']]
 
@@ -774,23 +779,26 @@ function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading<Calend
   return rowsFromRoot<Calendar>(root, 'Calendars', PATHS.calendar, run, /** @purity non-pure */ (element, path) => {
     const columns = readColumns(element, 'Calendar', CALENDAR_COLUMNS)
     if (columns.uid === null) return carriedReading(element, 'a calendar')
-    const weekDays = weekDaysOfCalendar(element)
-    const exceptions = exceptionsOfCalendar(element, columns.uid, run)
+    const days = weekDaysOfCalendar(element)
+    const listed = exceptionsOfCalendar(element, columns.uid, run)
+    const exceptions = [...(listed ?? []), ...(days?.exceptions ?? [])]
     // Why: -1 is the partner's word for no base calendar; GRS holds no such uid and does not inherit.
     const isNoBase = integerColumn(element, 'BaseCalendarUID') === NO_BASE_CALENDAR
     const consumed = [
       ...columns.consumed,
       ...(isNoBase ? ['BaseCalendarUID'] : []),
-      ...(weekDays === null ? [] : ['WeekDays']),
-      ...(exceptions === null ? [] : ['Exceptions']),
+      ...(days === null || days.carried.length > 0 ? [] : [WEEK_DAYS]),
+      ...(listed === null ? [] : [EXCEPTIONS]),
     ]
+    const unread = days === null ? element : withWeekDayRows(element, days.carried)
     const row = {
       ...columns.values,
-      ...grsOfPassthrough(passthroughOf(element, path, consumed)),
-      ...(weekDays === null || weekDays.length === 0 ? {} : { weekDays }),
-      ...(exceptions === null || exceptions.length === 0 ? {} : { exceptions }),
+      uid: columns.uid,
+      ...grsOfPassthrough(passthroughOf(unread, path, consumed)),
+      ...(days === null || days.weekDays.length === 0 ? {} : { weekDays: days.weekDays }),
+      ...(exceptions.length === 0 ? {} : { exceptions }),
     }
-    return { kind: 'row', uid: columns.uid, row: row as Calendar }
+    return { kind: 'row', uid: columns.uid, row }
   })
 }
 
@@ -805,20 +813,70 @@ function itemsOf(collection: XmlElement, name: string): readonly XmlElement[] {
   return collection.children.filter((one) => one.name === name)
 }
 
-// Why: a collection is read only whole; one item GRS cannot hold keeps the whole collection carried.
+const WEEK_DAYS = 'WeekDays'
+const EXCEPTIONS = 'Exceptions'
+
+const EXCEPTION_DAY_TYPE = 0
+
+interface WeekDaysReading {
+  readonly weekDays: readonly WeekDay[]
+  readonly exceptions: readonly Exception[]
+  readonly carried: readonly XmlElement[]
+}
+
+// Spec: IMPS-2116
+// Why: a collection is read only whole; one weekday GRS cannot hold keeps the whole collection carried.
 /** @purity pure */
-function weekDaysOfCalendar(calendar: XmlElement): readonly WeekDay[] | null {
-  const collection = childOf(calendar, 'WeekDays')
+function weekDaysOfCalendar(calendar: XmlElement): WeekDaysReading | null {
+  const collection = childOf(calendar, WEEK_DAYS)
   if (collection === null || !isWholeCollection(collection, 'WeekDay')) return null
+  // Trap: ask the file, not the exceptions read: Exceptions carried unread still makes the DayType 0 rows copies.
+  const isCopied = itemsOf(childOf(calendar, EXCEPTIONS) ?? NO_ELEMENT, 'Exception').length > 0
   const weekDays: WeekDay[] = []
-  for (const element of itemsOf(collection, 'WeekDay')) {
-    const columns = readColumns(element, 'WeekDay', WEEKDAY_COLUMNS)
-    const workingTimes = workingTimesOf(element, PATHS.weekDayWorkingTime)
-    if (typeof columns.values['dayType'] !== 'number' || workingTimes === null) return null
-    // Trap: a row without a numeric dayType breaks the working-day lookup; dayType is checked just above
-    weekDays.push(rowWithTimes(element, PATHS.weekDay, columns, workingTimes) as unknown as WeekDay)
+  const exceptions: Exception[] = []
+  const carried: XmlElement[] = []
+  for (const element of collection.children) {
+    if (integerColumn(element, 'DayType') === EXCEPTION_DAY_TYPE) {
+      const exception = isCopied ? null : exceptionOfWeekDay(element)
+      if (exception === null) carried.push(element)
+      else exceptions.push(exception)
+      continue
+    }
+    const weekDay = weekDayOf(element)
+    if (weekDay === null) return null
+    weekDays.push(weekDay)
   }
-  return weekDays
+  return { weekDays, exceptions, carried }
+}
+
+const NO_ELEMENT: XmlElement = { name: '', text: '', children: [] }
+
+/** @purity pure */
+function weekDayOf(element: XmlElement): WeekDay | null {
+  const columns = readColumns(element, 'WeekDay', WEEKDAY_COLUMNS)
+  const workingTimes = workingTimesOf(element, PATHS.weekDayWorkingTime)
+  if (typeof columns.values['dayType'] !== 'number' || workingTimes === null) return null
+  // Trap: a row without a numeric dayType breaks the working-day lookup; dayType is checked just above
+  return rowWithTimes(element, PATHS.weekDay, columns, workingTimes) as unknown as WeekDay
+}
+
+// Spec: IMPS-2116, AT-81, AT-82, AT-159
+// Why: a period without ToDate is one day, as it is under Exceptions; a date that names no instant is not counted.
+/** @purity pure */
+function exceptionOfWeekDay(element: XmlElement): Exception | null {
+  const children = element.children.filter((one) => one.name !== 'DayType')
+  const exception = exceptionOf({ ...element, children }, EXCEPTION_DAY_COLUMNS)
+  if (exception === null || instantOf(exception.fromDate) === null) return null
+  return exception.toDate !== undefined && instantOf(exception.toDate) === null ? null : exception
+}
+
+/** @purity pure */
+function withWeekDayRows(calendar: XmlElement, rows: readonly XmlElement[]): XmlElement {
+  const collection = childOf(calendar, WEEK_DAYS)
+  const children = calendar.children
+    .filter((one) => one === collection || one.name !== WEEK_DAYS)
+    .map((one) => (one === collection ? { ...one, children: rows } : one))
+  return { ...calendar, children }
 }
 
 /** @purity pure */
@@ -862,7 +920,7 @@ function workingTimesOf(day: XmlElement, path: string): readonly WorkingTime[] |
 // Spec: IMPS-758
 /** @purity pure */
 function exceptionsOfCalendar(calendar: XmlElement, calendarUid: number, run: ImportRun): readonly Exception[] | null {
-  const collection = childOf(calendar, 'Exceptions')
+  const collection = childOf(calendar, EXCEPTIONS)
   if (collection === null || !isWholeCollection(collection, 'Exception')) return null
   const exceptions: Exception[] = []
   for (const [index, element] of itemsOf(collection, 'Exception').entries()) {
@@ -880,8 +938,8 @@ function exceptionsOfCalendar(calendar: XmlElement, calendarUid: number, run: Im
 }
 
 /** @purity pure */
-function exceptionOf(element: XmlElement): Exception | null {
-  const columns = readColumns(element, 'Exception', EXCEPTION_COLUMNS)
+function exceptionOf(element: XmlElement, pairs: ColumnPairs = EXCEPTION_COLUMNS): Exception | null {
+  const columns = readColumns(element, 'Exception', pairs)
   const workingTimes = workingTimesOf(element, PATHS.exceptionWorkingTime)
   if (workingTimes === null) return null
   const period = childOf(element, 'TimePeriod')
@@ -1275,9 +1333,32 @@ function writtenCalendar(calendar: Calendar): XmlElement {
   if (calendar.isBaseCalendar === true && calendar.baseCalendarUid === undefined) {
     named.push(...absentLeaf(calendar.grs?.passthrough, 'BaseCalendarUID', String(NO_BASE_CALENDAR)))
   }
-  if (calendar.weekDays !== undefined) named.push(collection('WeekDays', calendar.weekDays.map(writtenWeekDay)))
-  if (calendar.exceptions !== undefined) named.push(collection('Exceptions', calendar.exceptions.map(writtenException)))
-  return { name: 'Calendar', text: '', children: writtenChildren(PATHS.calendar, named, calendar.grs?.passthrough) }
+  const lists: (readonly [string, readonly XmlElement[]])[] = [
+    ...(calendar.weekDays === undefined ? [] : [[WEEK_DAYS, calendar.weekDays.map(writtenWeekDay)] as const]),
+    ...(calendar.exceptions === undefined ? [] : [[EXCEPTIONS, calendar.exceptions.map(writtenException)] as const]),
+  ]
+  const joined = withCarriedRowsJoined(lists, calendar.grs?.passthrough)
+  named.push(...joined.collections)
+  return { name: 'Calendar', text: '', children: writtenChildren(PATHS.calendar, named, joined.rest) }
+}
+
+// Spec: IMPS-2116
+// Why: the partner takes one WeekDays and one Exceptions, so the carried rows go into the written list, after its own.
+/** @purity pure */
+function withCarriedRowsJoined(
+  lists: readonly (readonly [string, readonly XmlElement[]])[],
+  carried: Passthrough | undefined,
+): WrittenLists {
+  const joined: string[] = []
+  const collections = lists.map(/** @purity non-pure */ ([name, rows]) => {
+    const held = carried?.[name]
+    const isEmptyList = typeof held === 'string' && held.trim() === ''
+    if (!isEmptyList && !isHeldValues(held)) return collection(name, rows)
+    joined.push(name)
+    const kept = isHeldValues(held) ? writtenMspdiElement(name, held, `${PATHS.calendar}/${name}`).children : []
+    return collection(name, [...rows, ...kept])
+  })
+  return { collections, rest: carried === undefined ? undefined : withoutKeys(carried, joined) }
 }
 
 /** @purity pure */
