@@ -53,6 +53,18 @@ function toldOf(built: ShellStage): readonly { readonly reason: string; readonly
 }
 
 /** @purity pure */
+function isOnlyCarried(grs: unknown): boolean {
+  return Object.keys(grs as object).every((key) => key === 'passthrough')
+}
+
+// Why: an empty element is carried as it came and an absent one is not, so what is only carried is left out of the comparison.
+/** @purity pure */
+function columnsOf(built: ShellStage): unknown {
+  const { tasks, calendars } = built.loop.document().scheduleData
+  return JSON.parse(JSON.stringify({ tasks, calendars }, (key, value: unknown) => ((key === 'grs' && isOnlyCarried(value)) || value === '' ? undefined : value)))
+}
+
+/** @purity pure */
 function rs109(element: string, value: string): string {
   return reasonWords(RS_109).text.ja.replace('{element}', element).replace('{value}', value)
 }
@@ -68,8 +80,10 @@ describe('IMPS-2108 -- a schedule value outside its set refuses the file', () =>
     ['PredecessorLink/Type', '4', { link: LINK('4', '7') }],
     ['PredecessorLink/LagFormat', '99', { link: LINK('1', '99') }],
     ['WeekDay/DayType', '9', { weekDay: WEEK_DAY('9', '0') }],
+    ['WeekDay/DayType', '8', { weekDay: WEEK_DAY('8', '0') }],
     ['WeekDay/DayWorking', '2', { weekDay: WEEK_DAY('0', '2') }],
     ['Exception/DayWorking', 'maybe', { exception: EXCEPTION('1', '1', 'maybe') }],
+    ['Exception/Type', '0', { exception: EXCEPTION('0', '1', '0') }],
     ['Exception/Type', '10', { exception: EXCEPTION('10', '1', '0') }],
     ['Exception/Period', '0', { exception: EXCEPTION('1', '0', '0') }],
     ['Exception/Period', 'weekly', { exception: EXCEPTION('9', 'weekly', '0') }],
@@ -103,7 +117,7 @@ describe('IMPS-2108 -- a schedule value outside its set refuses the file', () =>
 
 // Spec: IMPS-2108, EX-4
 describe('IMPS-2108 -- what the partner may write opens as before', () => {
-  it.each(['3', '9', '20', '44', '51', '53'])('Given LagFormat %s When the person opens the file Then it imports and is written back as read', async (lagFormat) => {
+  it.each(['3', '9', '20', '35', '44', '51', '53'])('Given LagFormat %s When the person opens the file Then it imports and is written back as read', async (lagFormat) => {
     const built = await openedWith(mspdiFile({ link: LINK('1', lagFormat) }))
     expect(toldOf(built).map((one) => one.reason)).not.toContain(RS_109)
     expect(built.loop.document().scheduleData.tasks?.map((one) => one.uid)).toEqual([1, 5])
@@ -115,6 +129,30 @@ describe('IMPS-2108 -- what the partner may write opens as before', () => {
     const built = await openedWith(mspdiFile({ exception }))
     expect(toldOf(built).map((one) => one.reason)).not.toContain(RS_109)
     expect(elementTexts(exported(built), 'Period')).toEqual(['0'])
+  })
+
+  it.each<[string, FileParts, string]>([
+    ['PredecessorLink/Type', { link: LINK('', '7') }, '<Type></Type>'],
+    ['PredecessorLink/LagFormat', { link: LINK('1', '') }, '<LagFormat></LagFormat>'],
+    ['WeekDay/DayType', { weekDay: WEEK_DAY('', '0') }, '<DayType></DayType>'],
+    ['WeekDay/DayWorking', { weekDay: WEEK_DAY('7', '') }, '<DayWorking></DayWorking>'],
+    ['Exception/DayWorking', { exception: EXCEPTION('1', '1', '') }, '<DayWorking></DayWorking>'],
+    ['Exception/Type', { exception: EXCEPTION('', '1', '0') }, '<Type></Type>'],
+    ['Exception/Period', { exception: EXCEPTION('1', '', '0') }, '<Period></Period>'],
+  ])('Given an empty %s When the person opens the file Then GRS reads the file as if the element were absent', async (_element, parts, empty) => {
+    const text = mspdiFile(parts)
+    expect(text.split(empty), 'premise: the file holds the empty element once').toHaveLength(2)
+    const built = await openedWith(text)
+    const absent = await openedWith(text.replace(empty, ''))
+    expect(toldOf(built)).toEqual(toldOf(absent))
+    expect(toldOf(built).map((one) => one.reason)).not.toContain(RS_109)
+    expect(columnsOf(built)).toEqual(columnsOf(absent))
+  })
+
+  it.each(['true', 'false'])('Given DayWorking %s When the person opens the file Then it imports', async (dayWorking) => {
+    const built = await openedWith(mspdiFile({ exception: EXCEPTION('1', '1', dayWorking), weekDay: WEEK_DAY('7', dayWorking) }))
+    expect(toldOf(built).map((one) => one.reason)).not.toContain(RS_109)
+    expect(built.loop.document().scheduleData.tasks?.map((one) => one.uid)).toEqual([1, 5])
   })
 
   it('Given a calendar whose holiday is a WeekDay with DayType 0 When the person opens the file Then it imports and the holiday is written once, as an Exception (IMPS-2116)', async () => {
