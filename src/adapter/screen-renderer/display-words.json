@@ -3920,11 +3920,11 @@
   {
    "specTableRowId": "RS-109",
    "text": {
-    "ja": "{element} の {value} は GRS が使えない値なので、このファイルを取り込めません",
-    "en": "GRS cannot import this file because {element} holds {value}, which GRS cannot use."
+    "ja": "{element} の {value} は GRS が使えない値なので、MS Project のファイルを取り込めません",
+    "en": "GRS cannot import the MS Project file because {element} holds {value}, which GRS cannot use."
    },
    "nextStep": {
-    "ja": "MS Project でその値を直してから、もう一度取り込んでください",
+    "ja": "MS Project で GRS が使えない値を直してから、もう一度取り込んでください",
     "en": "Correct the value in MS Project, then import the file again."
    }
   },
