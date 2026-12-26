@@ -83,6 +83,7 @@ function wiringWith(takeInDocument: TakeIn): AgentApiWiring {
     rasterizer: undefined,
     takeInDocument,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'agent under test',
     schemaVersion: String((TEMPLATE as unknown as Json)['grsJsonVersion']),
