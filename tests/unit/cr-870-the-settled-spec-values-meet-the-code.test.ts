@@ -241,7 +241,7 @@ const NOT_DIAGNOSED: DelayDiagnosticsReport = {
   bottlenecks: [],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [],
   finishedDelayContributions: [],
   derivedParentTasks: [],

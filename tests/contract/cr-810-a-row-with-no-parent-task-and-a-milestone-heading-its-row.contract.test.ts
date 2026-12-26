@@ -258,7 +258,7 @@ describe('CR-810 / CR-863 VO-4 -- a Task whose parent task group draws no span b
     expect(findingsOf(report, 'VO-4')).toEqual([])
     const rows = proposalsOf(document)
     expect(fixRowsOf(rows, 'derivedParentUndetermined')).toEqual([])
-    expect(rows.flatMap((one) => one.choices).filter((one) => (one.word as string) === 'makeParentTaskFromTaskGroup')).toEqual([])
+    expect(rows.flatMap((one) => one.choices).filter((one) => (one.action as string) === 'makeParentTaskFromTaskGroup')).toEqual([])
   })
 })
 
@@ -285,7 +285,7 @@ describe('CR-810 / CR-863 FA-25 -- by hand only: rows with no parent task above 
     const rows = proposalsOf(documentOf(GROUPS, TASKS))
     expect(fixRowsOf(rows, 'derivedParentUndetermined')).toEqual([])
     expect(rows.filter((one) => one.fixType === 'choose' && one.findingReason === 'derivedParentUndetermined')).toEqual([])
-    expect(rows.flatMap((one) => one.choices).filter((one) => (one.word as string) === 'makeParentTaskFromTaskGroup')).toEqual([])
+    expect(rows.flatMap((one) => one.choices).filter((one) => (one.action as string) === 'makeParentTaskFromTaskGroup')).toEqual([])
   })
 
   it('IMPS-1400: checking every row issues no createTask and writes no parentTaskUid', () => {

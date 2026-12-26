@@ -54,9 +54,9 @@ const ALL_ON = (rows: ReturnType<typeof proposeDelayFixes>): readonly DelayFixCh
 
 const digestOf = (rows: ReturnType<typeof proposeDelayFixes>): string => createHash('sha256').update(JSON.stringify(rows)).digest('hex').slice(0, 16)
 
-// Why: the digests of the rows that develop 5dacd286 gave, when the index was built again for every row. CR-919 (JDG-3285)
+// Why: the digests of the rows that develop 5dacd286 gave, when the index was built again for every row. CR-919 (JDG-3285, JDG-4842)
 // renamed the rows, so the digests were taken again only after those rows, translated name for name, equalled the new ones.
-const ROWS_BUILT_PER_ROW = { picksKept: { rows: 103, digest: '27b6f98375ca9ffd' }, everyRowChecked: { rows: 99, checked: 28, digest: '0f22f353c32f247f' } }
+const ROWS_BUILT_PER_ROW = { picksKept: { rows: 103, digest: 'c9109fc3f6a86d17' }, everyRowChecked: { rows: 99, checked: 28, digest: '669b06f7be5da23d' } }
 
 // Spec: IMPS-2065, NFR-016, SCN-119
 describe('IMPS-2065 -- the fixes of one diagnosis read one index of the document', () => {

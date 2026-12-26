@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
-  FINDING_REASONS,
+  findingReasonsInRowOrder,
   blockerRowOf,
   findingRowOf,
   markerRowOf,
@@ -88,7 +88,7 @@ describe('AV-25 findingReason -- each name reads back as its row; VC-8 is struck
   it('the names of AV-25 are the finding reasons of the code, one row each', () => {
     expect(groups.map((one) => one.length), 'premise: T-310, T-311 and T-312').toEqual([15, 6, 5])
     expect(rows).toHaveLength(names.length)
-    expect([...FINDING_REASONS].sort()).toEqual([...names].sort())
+    expect([...findingReasonsInRowOrder()].sort()).toEqual([...names].sort())
   })
 
   it.each(names.map((name, at) => [name, rows[at]]))('%s is %s', (name, row) => {

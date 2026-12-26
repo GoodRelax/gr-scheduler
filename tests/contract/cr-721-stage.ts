@@ -223,7 +223,7 @@ export const REPORT: DelayDiagnosticsReport = {
   bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [
     { taskUid: 1, diagnosisMark: 'unreliable' },
     { taskUid: 2, diagnosisMark: 'bottleneck' },

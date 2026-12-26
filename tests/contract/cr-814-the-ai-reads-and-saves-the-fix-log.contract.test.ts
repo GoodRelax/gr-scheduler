@@ -513,7 +513,7 @@ describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
     expect(rowsOf(answer)).toHaveLength(0)
   })
 
-  it('after the fixes were issued the row count equals the length of fixLog', () => {
+  it('after the fixes were issued the row count equals the length of fixLogEntries', () => {
     const { api, logged } = benchWithIssuedFixes()
     const logLength = (api.readDelayDiagnosis([], 0)['fixLogEntries'] as readonly unknown[]).length
 

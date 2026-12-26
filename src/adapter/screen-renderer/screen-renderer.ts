@@ -65,8 +65,8 @@ import {
   delayDiagnosticsReportFromWindow,
   type DelayDiagnosticsReportView,
   type DelayDiagnosticsReportWindow,
-  type DelayFixTables,
 } from './delay-diagnostics-report'
+import type { DelayFixTables } from './delay-fix-tables'
 import { resourceListFromWindow, type ResourceListView } from './resource-list'
 import {
   isScheduleFilterAppliedIn,
@@ -137,7 +137,8 @@ export {
   delayReportColumnHeadings,
   delayReportTableRows,
 } from './delay-diagnostics-report'
-export type { DelayDiagnosticsReportView, DelayDiagnosticsReportWindow, DelayFixTelling } from './delay-diagnostics-report'
+export type { DelayDiagnosticsReportView, DelayDiagnosticsReportWindow } from './delay-diagnostics-report'
+export type { DelayFixTelling } from './delay-fix-tables'
 
 export { drawnTaskGroupBoxesOf, taskGroupTitleFontPxOf }
 import { screenFrameFromRegions } from './screen-frame'

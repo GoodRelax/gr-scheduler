@@ -87,7 +87,7 @@ describe('CR-716 DX-8 -- the large sample before CR-790', () => {
 
   it('DX-7: the count not analyzed equals the number of DG-1 tasks and is at least the VS-6 parents', () => {
     const dg1 = report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
-    expect(report.unreliableCount).toBe(dg1)
+    expect(report.unreliableTaskCount).toBe(dg1)
     expect(dg1).toBeGreaterThanOrEqual(VS_6_PARENTS)
   })
 

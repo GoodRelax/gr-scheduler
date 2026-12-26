@@ -22,7 +22,7 @@ import {
 import { descendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { bare, specTable, unbroken } from './spec-table'
-import { FINDING_REASONS, findingRowOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
+import { findingReasonsInRowOrder, findingRowOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -79,7 +79,7 @@ const ASPECT_ROWS = [...specTable('T-310').rows, ...specTable('T-311').rows]
   .filter((id) => id !== 'VS-6')
 // Spec: AV-25
 // Why: AV-25 names each finding (JDG-3285); VC-13 splits into two names that speak the one VC-13 word.
-const ASPECT_REASONS = FINDING_REASONS.filter((reason) => (ASPECT_ROWS as readonly string[]).includes(findingRowOf(reason)))
+const ASPECT_REASONS = findingReasonsInRowOrder().filter((reason) => (ASPECT_ROWS as readonly string[]).includes(findingRowOf(reason)))
 // Spec: T-316
 const WALL_ROWS = specTable('T-316').rows.map((one) => one.id)
 
@@ -113,7 +113,7 @@ const EMPTY_REPORT: DelayDiagnosticsReport = {
   bottlenecks: [],
   endTaskDelays: [],
   diagnosisBlockers: [],
-  unreliableCount: 0,
+  unreliableTaskCount: 0,
   diagnosisMarks: [],
   finishedDelayContributions: [],
   derivedParentTasks: [],

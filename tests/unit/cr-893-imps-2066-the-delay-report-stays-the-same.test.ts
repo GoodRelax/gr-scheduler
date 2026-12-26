@@ -23,7 +23,7 @@ import {
   type DiagnosedFixture,
 } from '../fixtures/delay-diagnosis-documents'
 
-// Why: recorded from develop 73e9609b; CR-919 (JDG-3285) renamed the report, so each record was written again only after
+// Why: recorded from develop 73e9609b; CR-919 (JDG-3285, JDG-4842) renamed the report, so each record was written again only after
 // the record of 73e9609b, translated name for name, equalled the new one.
 // Trap: never record the reports again to make this green; a report that differs means the code is wrong (CR-893 section 5).
 interface MeasuringRecords {

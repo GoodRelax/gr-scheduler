@@ -7,7 +7,6 @@
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../document-settings/document-settings'
 import {
   MINUTES_PER_CALENDAR_DAY,
-  calendarDaysBetween,
   compareDays,
   dayOf,
   serial,
@@ -18,6 +17,16 @@ import {
 } from './calendar-day'
 import { planActualState, progressPointDayOf } from './plan-actual-state'
 import { taskMapOf, type PredecessorLink, type ScheduleData, type Task } from './schedule'
+import {
+  derivedParentsOf,
+  orderedParentCandidates,
+  parentRowsOf,
+  parentTaskGroupIdsOf,
+  parentTaskResolutionOf,
+  parentTasksOf,
+  type ParentDerivation,
+  type ParentTaskResolution,
+} from './implied-parent-derivation'
 import { delayStart, delayWorkingDays, isDelayed, type DelayedProgressStatus } from './task-delay'
 import {
   NoWorkingDayReached,
@@ -38,45 +47,17 @@ import {
 export type DelayMarkerRow = 'DG-1' | 'DG-2' | 'DG-3' | 'DG-4'
 // Spec: AV-31, DG-1, DG-2, DG-3, DG-4
 export type DiagnosisMark = 'unreliable' | 'bottleneck' | 'bottleneckPath' | 'delay'
-// Spec: AV-30, DW-1, DW-2, DW-3
-export type DiagnosisBlockerCause = 'contradiction' | 'derivedParentUndetermined' | 'milestoneWithoutPredecessor'
 export type FindingKind = 'contradiction' | 'suspicion' | 'omission'
 
-// Spec: AV-25, T-310, T-311, T-312, JDG-4475
-// Why: the Agent API answers the name (JDG-3285); the row keys FINDING_LAYERS and the screen words; VC-13 has two names.
-const FINDING_ROW_OF_REASON = {
-  dependencyCycle: 'VC-1',
-  selfDependency: 'VC-2',
-  duplicateDependency: 'VC-3',
-  milestoneStartDiffersFromFinish: 'VC-4',
-  percentCompleteWithoutActualStart: 'VC-5',
-  actualFinishWithoutActualStart: 'VC-6',
-  stopOrResumeWithoutActualStart: 'VC-7',
-  parentFinishedChildUnfinished: 'VC-9',
-  childrenFinishedParentUnfinished: 'VC-10',
-  parentPlanDatesDifferFromChildren: 'VC-11',
-  parentActualDatesDifferFromChildren: 'VC-12',
-  successorFinishedPredecessorUnfinished: 'VC-13',
-  successorFinishedPredecessorNotStarted: 'VC-13',
-  milestoneFinishedPredecessorUnfinished: 'VC-14',
-  planDatesViolateDependency: 'VC-15',
-  dependencyBetweenParentAndChild: 'VS-1',
-  milestoneHasChildren: 'VS-2',
-  successorStartedPredecessorNotStarted: 'VS-3',
-  actualDatesViolateDependency: 'VS-4',
-  actualDateAfterStatusDate: 'VS-5',
-  parentProgressPointOutsideLeafDescendants: 'VS-6',
-  actualStartMissing: 'VO-1',
-  finishPassedWithoutActualFinishOrStop: 'VO-2',
-  successorStartedPredecessorUnfinished: 'VO-3',
-  derivedParentUndetermined: 'VO-4',
-  milestoneAchievedWithoutActualFinish: 'VO-5',
-} as const
-
+// Spec: AV-25, AV-30, JDG-3285
 export type FindingReason = keyof typeof FINDING_ROW_OF_REASON
 export type FindingRow = (typeof FINDING_ROW_OF_REASON)[FindingReason]
+export type DiagnosisBlockerCause = keyof typeof BLOCKER_ROW_OF_CAUSE
 
-export const FINDING_REASONS: readonly FindingReason[] = Object.keys(FINDING_ROW_OF_REASON) as FindingReason[]
+/** @purity pure */
+export function findingReasonsInRowOrder(): readonly FindingReason[] {
+  return Object.keys(FINDING_ROW_OF_REASON) as FindingReason[]
+}
 
 // Spec: T-310, T-311, T-312, DX-3
 /** @purity pure */
@@ -145,7 +126,7 @@ export interface TaskDelay {
   readonly delayWorkingDays: number
 }
 
-// Why: the fields of AV-9 but fixProposals and fixLog, which the Agent API adds from the fix tables.
+// Why: the fields of AV-9 but fixProposals and fixLogEntries, which the Agent API adds from the fix tables.
 export interface DelayDiagnosticsReport {
   readonly isDiagnosed: boolean
   readonly statusDate: string | null
@@ -153,7 +134,7 @@ export interface DelayDiagnosticsReport {
   readonly bottlenecks: readonly Bottleneck[]
   readonly endTaskDelays: readonly EndTaskDelay[]
   readonly diagnosisBlockers: readonly DiagnosisBlocker[]
-  readonly unreliableCount: number
+  readonly unreliableTaskCount: number
   readonly diagnosisMarks: readonly TaskDiagnosisMark[]
   readonly finishedDelayContributions: readonly DelayQuantities[]
   readonly derivedParentTasks: readonly DerivedParentTask[]
@@ -226,11 +207,6 @@ interface EndOfChildren {
 interface Instants {
   readonly start: number | null
   readonly finish: number | null
-}
-
-interface ParentDerivation {
-  readonly parentUid: number | null
-  readonly candidates: readonly number[]
 }
 
 interface Structure {
@@ -446,11 +422,6 @@ function findingOf(reason: FindingReason, task: Task, values: Record<string, Fin
   }
 }
 
-/** @purity pure */
-function parentTaskGroupIdsOf(schedule: ScheduleData): ReadonlyMap<string, string | null> {
-  return new Map((schedule.taskGroups ?? NO_ROWS).map((group) => [group.id, group.parentTaskGroupId ?? null]))
-}
-
 // Spec: IP-1, MP-1
 /** @purity pure */
 function taskGroupDepthByTaskOf(schedule: ScheduleData): ReadonlyMap<number, number> {
@@ -464,66 +435,6 @@ function taskGroupDepthByTaskOf(schedule: ScheduleData): ReadonlyMap<number, num
     return depth
   }
   return new Map(membershipOf(schedule).map((member) => [member.taskUid, depthOf(member.taskGroupId)]))
-}
-
-// Spec: IP-1, IMPS-695
-/** @purity pure */
-function encloses(ends: EndsReader, parent: Task, child: Task): boolean {
-  const outer = ends.planned(parent)
-  const inner = ends.planned(child)
-  if (parent.milestone === true || outer.start === null || outer.finish === null) return false
-  if (inner.start === null || inner.finish === null) return false
-  return compareDays(outer.start, inner.start) <= 0 && compareDays(inner.finish, outer.finish) <= 0
-}
-
-// Spec: IMPS-695, IMPS-696
-// Why: a point holds no span, so a stated parent that is a milestone is read as no parent and the child is derived.
-/** @purity pure */
-function statedParentUidOf(task: Task, byUid: ReadonlyMap<number, Task>): number | null {
-  const parent = task.parentTaskUid === undefined ? undefined : byUid.get(task.parentTaskUid)
-  return parent?.milestone === true ? null : (task.parentTaskUid ?? null)
-}
-
-// Spec: IP-1, IP-5
-// Why: a parent is looked for only on the task group the task's own task group hangs under, never on another branch at
-// that depth; a task group above that draws no span bar means the plan is built of rows alone, so the task is a root.
-/** @purity pure */
-function parentRowsOf(schedule: ScheduleData, tasks: readonly Task[]): ReadonlyMap<number, readonly Task[]> {
-  const aboveOf = parentTaskGroupIdsOf(schedule)
-  const drawnOn = groupBy(tasks, (task) => task.grs.taskGroupId)
-  const rows = new Map<number, readonly Task[]>()
-  for (const task of tasks) {
-    const above = aboveOf.get(task.grs.taskGroupId) ?? null
-    const bars = above === null ? NO_ROWS : (drawnOn.get(above) ?? NO_ROWS)
-    if (bars.some((bar) => bar.milestone !== true)) rows.set(task.uid, bars)
-  }
-  return rows
-}
-
-// Spec: FR-135, IP-2, IP-3, IMPS-694
-/** @purity pure */
-function derivedParentsOf(ends: EndsReader, tasks: readonly Task[], byUid: ReadonlyMap<number, Task>,
-                          parentRowOf: ReadonlyMap<number, readonly Task[]>): ReadonlyMap<number, ParentDerivation> {
-  const derived = new Map<number, ParentDerivation>()
-  for (const task of tasks) {
-    const row = parentRowOf.get(task.uid)
-    // Why: a task with no row above holding a span bar is a root (IP-5), so no parent is derived (PND-605, JDG-823).
-    if (statedParentUidOf(task, byUid) !== null || row === undefined) continue
-    const candidates = row.filter((bar) => encloses(ends, bar, task)).map((bar) => bar.uid)
-    derived.set(task.uid, { parentUid: candidates.length === 1 ? (candidates[0] ?? null) : null, candidates })
-  }
-  return derived
-}
-
-/** @purity pure */
-function parentTasksOf(tasks: readonly Task[], byUid: ReadonlyMap<number, Task>,
-                      derivations: ReadonlyMap<number, ParentDerivation>): ReadonlyMap<number, number> {
-  const parents = new Map<number, number>()
-  for (const task of tasks) {
-    const parent = statedParentUidOf(task, byUid) ?? derivations.get(task.uid)?.parentUid ?? null
-    if (parent !== null && byUid.has(parent)) parents.set(task.uid, parent)
-  }
-  return parents
 }
 
 // Spec: DG-3, DX-4, IMPS-607, IMPS-608
@@ -659,7 +570,7 @@ function structureOf(schedule: ScheduleData, ends: EndsReader = endsReaderOf(day
   const taskGroupDepthByTask = taskGroupDepthByTaskOf(schedule)
   const tasksAtDepth = groupBy(tasks, (task) => taskGroupDepthByTask.get(task.uid))
   const parentRowOf = parentRowsOf(schedule, tasks)
-  const derivations = derivedParentsOf(ends, tasks, byUid, parentRowOf)
+  const derivations = derivedParentsOf(ends.planned, tasks, byUid, parentRowOf)
   return { ends, tasks, byUid, taskGroupDepthByTask, tasksAtDepth, parentRowOf, derivations, parentOf: parentTasksOf(tasks, byUid, derivations) }
 }
 
@@ -1327,16 +1238,10 @@ function markerStatesOf(facts: Facts, unreliable: ReadonlySet<number>, bottlenec
   })
 }
 
-const BLOCKER_ROW_OF_CAUSE: Readonly<Record<DiagnosisBlockerCause, 'DW-1' | 'DW-2' | 'DW-3'>> = {
-  contradiction: 'DW-1',
-  derivedParentUndetermined: 'DW-2',
-  milestoneWithoutPredecessor: 'DW-3',
-}
-
 // Spec: T-316, DW-1, DW-2, DW-3, AV-30
 // Why: the screen words a blocker by its row of table T-316; the Agent API answers with the name (JDG-4475).
 /** @purity pure */
-export function blockerRowOf(cause: DiagnosisBlockerCause): 'DW-1' | 'DW-2' | 'DW-3' {
+export function blockerRowOf(cause: DiagnosisBlockerCause): (typeof BLOCKER_ROW_OF_CAUSE)[DiagnosisBlockerCause] {
   return BLOCKER_ROW_OF_CAUSE[cause]
 }
 
@@ -1391,7 +1296,7 @@ function uidsWith(findings: readonly DelayFinding[], reason: 'successorStartedPr
 function emptyReport(statusDate: string | null): DelayDiagnosticsReport {
   return {
     isDiagnosed: false, statusDate, findings: [], bottlenecks: [], endTaskDelays: [], diagnosisBlockers: [],
-    unreliableCount: 0, diagnosisMarks: [], finishedDelayContributions: [], derivedParentTasks: [], delays: [],
+    unreliableTaskCount: 0, diagnosisMarks: [], finishedDelayContributions: [], derivedParentTasks: [], delays: [],
   }
 }
 
@@ -1455,7 +1360,7 @@ export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCale
     bottlenecks,
     endTaskDelays: terminals,
     diagnosisBlockers: walls,
-    unreliableCount: facts.tasks.filter((task) => doubted.has(task.uid)).length,
+    unreliableTaskCount: facts.tasks.filter((task) => doubted.has(task.uid)).length,
     diagnosisMarks: markerStatesOf(facts, doubted, bottlenecks),
     finishedDelayContributions: pushing.filter((one) => !isOpen(one.taskUid)),
     derivedParentTasks: [...facts.derivations]
@@ -1463,16 +1368,6 @@ export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCale
     delays: lateDaysOf(facts),
     estimatedFinishes: estimatedFinishTextsOf(flows, undiagnosable),
   }
-}
-
-/** @purity pure */
-function nearestEndDays(ends: EndsReader, bar: Task, child: Task): number {
-  const outer = ends.planned(bar)
-  const inner = ends.planned(child)
-  const gaps = [[inner.start, outer.finish], [inner.finish, outer.start]]
-    .flatMap(([a, b]) => (a === null || a === undefined || b === null || b === undefined
-      ? [] : [Math.abs(calendarDaysBetween(a, b))]))
-  return gaps.length === 0 ? Number.POSITIVE_INFINITY : Math.min(...gaps)
 }
 
 // Spec: IP-4, IMPS-1405
@@ -1484,25 +1379,8 @@ export function parentCandidatesOf(document: DiagnosedDocument, taskUid: number)
   const bars = (parentRowOf.get(taskUid) ?? NO_ROWS).filter((bar) => bar.milestone !== true
     && ends.planned(bar).start !== null && ends.planned(bar).finish !== null
     && !ancestorsOf(bar.uid, parentOf).includes(taskUid))
-  /** @purity pure */
-  const overlaps = (bar: Task): boolean => {
-    const outer = ends.planned(bar)
-    const inner = ends.planned(child)
-    return !isBefore(inner.finish, outer.start) && !isBefore(outer.finish, inner.start)
-  }
-  const rankOf = (bar: Task): number => (encloses(ends, bar, child) ? 0 : overlaps(bar) ? 1 : 2)
-  return bars
-    .map((bar, order) => ({ bar, order, rank: rankOf(bar), near: nearestEndDays(ends, bar, child) }))
-    .sort((a, b) => a.rank - b.rank || (a.rank === 2 ? a.near - b.near : 0) || a.order - b.order)
-    .map((one) => one.bar.uid)
+  return orderedParentCandidates(ends.planned, child, bars)
 }
-
-export type ParentTaskResolution =
-  | { readonly kind: 'stated'; readonly parentUid: number }
-  | { readonly kind: 'derived'; readonly parentUid: number }
-  // Why: enclosing is the IP-1 count (0 or 2 and up), the reason no parent is decided; candidates is IP-4's whole order.
-  | { readonly kind: 'undecided'; readonly candidates: readonly number[]; readonly enclosing: number }
-  | { readonly kind: 'root' }
 
 // Spec: FR-135, IP-2, IP-4, IP-5, VO-4, IMPS-696, PTL-11, IMPS-693
 // Why: read off the same derivation the report uses, so the arrows and the diagnosis never disagree on a parent.
@@ -1512,20 +1390,8 @@ export function parentTaskResolutionsOf(document: DiagnosedDocument, onlyTaskUid
   const { tasks, byUid, derivations } = structureOf(document.scheduleData)
   const resolutions = new Map<number, ParentTaskResolution>()
   for (const task of onlyTaskUid === undefined ? tasks : tasks.filter((one) => one.uid === onlyTaskUid)) {
-    // Why: FR-135 reads a stated milestone parent as no parent, so that child falls through to the derivation.
-    const statedUid = statedParentUidOf(task, byUid)
-    if (statedUid !== null) {
-      if (byUid.has(statedUid)) resolutions.set(task.uid, { kind: 'stated', parentUid: statedUid })
-      continue
-    }
-    const derivation = derivations.get(task.uid)
-    if (derivation === undefined) {
-      resolutions.set(task.uid, { kind: 'root' })
-      continue
-    }
-    resolutions.set(task.uid, derivation.parentUid === null
-      ? { kind: 'undecided', candidates: parentCandidatesOf(document, task.uid), enclosing: derivation.candidates.length }
-      : { kind: 'derived', parentUid: derivation.parentUid })
+    const resolution = parentTaskResolutionOf(task, byUid, derivations.get(task.uid), () => parentCandidatesOf(document, task.uid))
+    if (resolution !== null) resolutions.set(task.uid, resolution)
   }
   return resolutions
 }
@@ -1533,7 +1399,7 @@ export function parentTaskResolutionsOf(document: DiagnosedDocument, onlyTaskUid
 // <generated -- do not edit by hand>
 // Single source of truth:
 //   docs/spec/_source/settings.json (table T-206)
-//   docs/spec/01-04-requirements.md (tables T-310, T-311)
+//   docs/spec/01-04-requirements.md (tables T-310, T-311, T-312, T-316)
 // Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-206
 const NOT_STORED_BOTTLENECK_THRESHOLD: {
@@ -1541,6 +1407,43 @@ const NOT_STORED_BOTTLENECK_THRESHOLD: {
 } = {
   'S-397': 1,
 }
+
+// Spec: T-310, T-311, T-312, AV-25
+const FINDING_ROW_OF_REASON = {
+  dependencyCycle: 'VC-1',
+  selfDependency: 'VC-2',
+  duplicateDependency: 'VC-3',
+  milestoneStartDiffersFromFinish: 'VC-4',
+  percentCompleteWithoutActualStart: 'VC-5',
+  actualFinishWithoutActualStart: 'VC-6',
+  stopOrResumeWithoutActualStart: 'VC-7',
+  parentFinishedChildUnfinished: 'VC-9',
+  childrenFinishedParentUnfinished: 'VC-10',
+  parentPlanDatesDifferFromChildren: 'VC-11',
+  parentActualDatesDifferFromChildren: 'VC-12',
+  successorFinishedPredecessorUnfinished: 'VC-13',
+  successorFinishedPredecessorNotStarted: 'VC-13',
+  milestoneFinishedPredecessorUnfinished: 'VC-14',
+  planDatesViolateDependency: 'VC-15',
+  dependencyBetweenParentAndChild: 'VS-1',
+  milestoneHasChildren: 'VS-2',
+  successorStartedPredecessorNotStarted: 'VS-3',
+  actualDatesViolateDependency: 'VS-4',
+  actualDateAfterStatusDate: 'VS-5',
+  parentProgressPointOutsideLeafDescendants: 'VS-6',
+  actualStartMissing: 'VO-1',
+  finishPassedWithoutActualFinishOrStop: 'VO-2',
+  successorStartedPredecessorUnfinished: 'VO-3',
+  derivedParentUndetermined: 'VO-4',
+  milestoneAchievedWithoutActualFinish: 'VO-5',
+} as const
+
+// Spec: T-316, AV-30
+const BLOCKER_ROW_OF_CAUSE = {
+  contradiction: 'DW-1',
+  derivedParentUndetermined: 'DW-2',
+  milestoneWithoutPredecessor: 'DW-3',
+} as const
 
 // Spec: T-310, T-311, DX-3
 const FINDING_LAYERS: Readonly<Record<string, number>> = {

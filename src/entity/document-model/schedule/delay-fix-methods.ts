@@ -53,7 +53,7 @@ export function propertyRowOf(propertyField: DelayFixPropertyField): (typeof PRO
 export interface DelayFixLink {
   readonly predecessorUid: number
   readonly successorUid: number
-  readonly linkType: number
+  readonly type: number
   readonly linkLag: number | null
 }
 
@@ -116,7 +116,7 @@ export type DelayFixChoiceWord =
 // Why: predecessorUid, successorUid and dateTime fill the placeholders of the choice's words.
 export interface DelayFixChoice {
   readonly key: string
-  readonly word: DelayFixChoiceWord
+  readonly action: DelayFixChoiceWord
   readonly predecessorUid: number | null
   readonly successorUid: number | null
   readonly dateTime: string | null
@@ -311,13 +311,13 @@ function field(taskUid: number, propertyField: DelayFixPropertyField): ManualEdi
 /** @purity pure */
 function choiceOf(
   key: string,
-  word: DelayFixChoiceWord,
+  action: DelayFixChoiceWord,
   fill: { readonly predecessorUid?: number; readonly successorUid?: number; readonly dateTime?: string | null; readonly taskGroupName?: string | null },
   outcome: FixOutcome,
 ): DelayFixChoice {
   return {
     key,
-    word,
+    action,
     predecessorUid: fill.predecessorUid ?? null,
     successorUid: fill.successorUid ?? null,
     dateTime: fill.dateTime ?? null,
@@ -350,7 +350,7 @@ function draftOf(parts: Partial<FixDraft>): FixDraft {
 
 /** @purity pure */
 function linkOf(successorUid: number, dependency: PredecessorLink): DelayFixLink {
-  return { predecessorUid: dependency.predecessorUid, successorUid, linkType: dependency.type, linkLag: dependency.linkLag ?? null }
+  return { predecessorUid: dependency.predecessorUid, successorUid, type: dependency.type, linkLag: dependency.linkLag ?? null }
 }
 
 /** @purity pure */
@@ -463,7 +463,7 @@ function duplicateDrafts(context: FixContext, finding: DelayFinding): readonly F
   if (links.length < 2) return []
   const first = links[0]
   const base = { other, before: linksValue(links), related: [other] }
-  if (first !== undefined && links.every((one) => one.linkType === first.linkType && one.linkLag === first.linkLag)) {
+  if (first !== undefined && links.every((one) => one.type === first.type && one.linkLag === first.linkLag)) {
     return [draftOf({ ...base, fixKind: 'automatic', outcome: keepOutcome(links, first) })]
   }
   const choices = links.map((kept, at) => choiceOf(`keep:${at}`, 'keepDependencyDeleteDuplicates', kept, keepOutcome(links, kept)))

@@ -171,10 +171,10 @@ export type {
   DiagnosisBlocker,
   EndTaskDelay,
   FindingReason,
-  ParentTaskResolution,
   TaskDelay,
   TaskDiagnosisMark,
 } from './delay-diagnostics'
+export type { ParentTaskResolution } from './implied-parent-derivation'
 export {
   DELAY_REPORT_STATUSES,
   compareDelayFixRows,
