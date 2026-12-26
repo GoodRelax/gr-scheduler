@@ -31383,7 +31383,8 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
-    "JDG-4780"
+    "JDG-4780",
+    "JDG-4838"
    ],
    "xSince": "2.0.0",
    "xUses": [
@@ -31712,7 +31713,8 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
-    "JDG-4780"
+    "JDG-4780",
+    "JDG-4838"
    ],
    "xSince": "2.0.0",
    "xUses": [
@@ -31733,7 +31735,8 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
-    "JDG-4780"
+    "JDG-4780",
+    "JDG-4838"
    ],
    "xSince": "2.0.0",
    "xUses": [
@@ -31754,7 +31757,9 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
-    "JDG-4780"
+    "JDG-3776",
+    "JDG-4780",
+    "JDG-4838"
    ],
    "xSince": "2.0.0",
    "xUses": [
@@ -31775,7 +31780,8 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
-    "JDG-4780"
+    "JDG-4780",
+    "JDG-4838"
    ],
    "xSince": "2.0.0",
    "xUses": [
@@ -31796,7 +31802,9 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
-    "JDG-4780"
+    "JDG-3742",
+    "JDG-4780",
+    "JDG-4838"
    ],
    "xSince": "2.0.0",
    "xUses": [
@@ -31817,7 +31825,9 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
-    "JDG-4780"
+    "JDG-3776",
+    "JDG-4780",
+    "JDG-4838"
    ],
    "xSince": "2.0.0",
    "xUses": [
@@ -31838,6 +31848,7 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
+    "JDG-4294",
     "JDG-4780"
    ],
    "xSince": "2.0.0",
@@ -31859,6 +31870,7 @@
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
+    "JDG-4294",
     "JDG-4780"
    ],
    "xSince": "2.0.0",
@@ -33067,23 +33079,126 @@
    ]
   },
   {
-   "key": "reasonEndBeforeStart",
+   "key": "reasonFinishBeforeStart",
    "label": {
-    "en": "endBeforeStart",
-    "ja": "endBeforeStart"
+    "en": "finishBeforeStart",
+    "ja": "finishBeforeStart"
    },
    "definition": {
-    "en": "An end comes before its start (a finish before its start, or a lastDay before its firstDay).",
-    "ja": "終わりが始まりより前にある（開始より前の終了、firstDay より前の lastDay）。"
+    "en": "A task finishes before it starts in its plan: finish comes before start.",
+    "ja": "タスクの予定で、終わりが始まりより前にある。finish が start より前。"
    },
+   "renames": [
+    {
+     "from": "endBeforeStart",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner split the reversed-date refusal into three names, each naming the property to fix (JDG-4473).",
+      "ja": "持ち主が、日の前後が逆の断りを、直すプロパティを名で言う 3 つの名に分けた（JDG-4473）。"
+     },
+     "basis": [
+      "JDG-4473"
+     ]
+    }
+   ],
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4473"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonActualFinishBeforeActualStart",
+   "label": {
+    "en": "actualFinishBeforeActualStart",
+    "ja": "actualFinishBeforeActualStart"
+   },
+   "definition": {
+    "en": "A task finishes before it starts in its actuals: the last actual day (actualFinish when finished, else stop) comes before actualStart.",
+    "ja": "タスクの実績で、終わりが始まりより前にある。実績の最後の日（完了なら actualFinish、それ以外は stop）が actualStart より前。"
+   },
+   "renames": [
+    {
+     "from": "endBeforeStart",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner split the reversed-date refusal into three names, each naming the property to fix (JDG-4473).",
+      "ja": "持ち主が、日の前後が逆の断りを、直すプロパティを名で言う 3 つの名に分けた（JDG-4473）。"
+     },
+     "basis": [
+      "JDG-4473"
+     ]
+    },
+    {
+     "from": "negativeActualLength",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner split the reversed-date refusal into three names, each naming the property to fix (JDG-4473).",
+      "ja": "持ち主が、日の前後が逆の断りを、直すプロパティを名で言う 3 つの名に分けた（JDG-4473）。"
+     },
+     "basis": [
+      "JDG-4473"
+     ]
+    }
+   ],
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-3427",
+    "JDG-3781",
+    "JDG-4473"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonLastDayBeforeFirstDay",
+   "label": {
+    "en": "lastDayBeforeFirstDay",
+    "ja": "lastDayBeforeFirstDay"
+   },
+   "definition": {
+    "en": "A range ends before it begins: lastDay comes before firstDay (a highlight box or the whole display range).",
+    "ja": "範囲の終わりが始まりより前にある。lastDay が firstDay より前（ハイライトボックスか全体表示期間）。"
+   },
+   "renames": [
+    {
+     "from": "endBeforeStart",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner split the reversed-date refusal into three names, each naming the property to fix (JDG-4473).",
+      "ja": "持ち主が、日の前後が逆の断りを、直すプロパティを名で言う 3 つの名に分けた（JDG-4473）。"
+     },
+     "basis": [
+      "JDG-4473"
+     ]
+    }
+   ],
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-3427",
+    "JDG-3781",
+    "JDG-4473"
+   ],
+   "xSince": "2.0.0",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -38509,7 +38624,7 @@
     "JDG-4833",
     "JDG-3674"
    ],
-   "xSince": "2026-12-26T00:00:00Z",
+   "xSince": "2.0.0",
    "xUses": [
     "commandSchema",
     "agentApi",
@@ -38534,7 +38649,7 @@
     "JDG-4833",
     "JDG-3674"
    ],
-   "xSince": "2026-12-26T00:00:00Z",
+   "xSince": "2.0.0",
    "xUses": [
     "commandSchema",
     "agentApi",
@@ -38559,7 +38674,7 @@
     "JDG-4833",
     "JDG-3674"
    ],
-   "xSince": "2026-12-26T00:00:00Z",
+   "xSince": "2.0.0",
    "xUses": [
     "commandSchema",
     "agentApi",
@@ -38587,7 +38702,7 @@
     "JDG-4833",
     "JDG-3674"
    ],
-   "xSince": "2026-12-26T00:00:00Z",
+   "xSince": "2.0.0",
    "xUses": [
     "commandSchema",
     "agentApi",
@@ -38612,7 +38727,7 @@
     "JDG-3691",
     "JDG-4294"
    ],
-   "xSince": "2026-12-26T00:00:00Z",
+   "xSince": "2.0.0",
    "xUses": [
     "spec",
     "src"

@@ -96,7 +96,7 @@ describe('CR-800 the manuscript these cases are driven by', () => {
     expect(cell).toContain(SQ_10_ADD)
     expect(cell).toContain(SQ_10_CLEAR)
     expect(cell).not.toContain(SQ_10_RETIRED)
-    const lastCell = specTable('T-331').rows.find((one) => one.id === 'SQ-10')?.cells.at(-2) ?? ''
+    const lastCell = specTable('T-331').rows.find((one) => one.id === 'SQ-10')?.cells.at(-3) ?? ''
     expect(unbroken(lastCell)).toContain(SQ_10_NO_FUNNEL)
   })
 

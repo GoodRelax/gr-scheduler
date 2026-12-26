@@ -1977,12 +1977,10 @@
         "maxLength": 512
        },
        "fromDate": {
-        "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$"
+        "type": "string"
        },
        "toDate": {
-        "type": "string",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$"
+        "type": "string"
        },
        "dayWorking": {
         "type": "boolean"
@@ -2059,7 +2057,7 @@
       },
       "additionalProperties": false
      },
-     "description": "The complete list of exception days after the edit. fromDate and toDate each take a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or the text that an exception of the calendar already holds in the same property. GRS writes a day alone as 00:00:00 for fromDate and 23:59:00 for toDate. Any other text is refused with unusableDate."
+     "description": "The complete list of exception days after the edit. fromDate and toDate each take a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or the text that an exception of the calendar already holds in the same property. GRS writes fromDate as 00:00:00 and toDate as 23:59:00 of the given day, whatever time the command gives. When the day equals the day of the text that the exception at the same place in the list already holds, GRS keeps that text. Any other text is refused with unusableDate."
     },
     "workingTimes": {
      "type": "array",
