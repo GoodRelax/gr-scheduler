@@ -112,12 +112,25 @@
 
 | 波 | 中身（下書きの 0 節の段 1 の行） | 触るファイル | 前提 |
 | --- | --- | --- | --- |
-| W1 名の改め（`G`） | #2・3・7・10・11・12・14・15・16・19・20・21（仕様の文の 5 か所）・22。BGQA93 の問 4 の 4 つの名（`namingRules`・`mspdiElementNames`・`versionKeys`・`descriptiveNames`）と `workingTimeIcon`。表 T-269 の `PK-5`。表 T-102 の `P-14` の値の綴り（`'endpointSpan'` → スキーマの `'dumbbell'`、`JDG-3696`・`JDG-3711`）と `P-16` の並び（今 8 つ → スキーマの 15 個）も名と一緒に直す。単数の名（`Highlight Boxes`・`Annotations` の表と本文、`U-1`）。`record` の後に `apply`、文の中の所（下書きの `dry-run-places.txt`）を 1 つずつ読む | `docs/spec/**/*.md`（生成物を除く）、`docs/spec/_source/` の `glossary.json`・`glossary-tables.json`・`display-words.json`・`icons.json`・`settings.json`・`state-machines.json`・`row-id-prefixes.json`・`image-to-grs-json-prompt.ja.md`、`tests/**/*.ts` の引用、生成物（`npm run gen`） | 本 PR |
+| W1 名の改め（`G`） | #2・3・7・10・11・12・14・15・16・19・20・21（仕様の文の 5 か所）・22。BGQA93 の問 4 の 4 つの名（`namingRules`・`mspdiElementNames`・`versionKeys`・`descriptiveNames`）と `workingTimeIcon`。表 T-269 の `PK-5`。表 T-102 の `P-14` の値の綴り（`'endpointSpan'` → スキーマの `'dumbbell'`、`JDG-3696`・`JDG-3711`）と `P-16` の並び（今 8 つ → スキーマの 15 個）も名と一緒に直す。単数の名（`Highlight Boxes`・`Annotations` の表と本文。`U-1` は段 2 で済んだ）。`record` の後に `apply`、文の中の所（下書きの `dry-run-places.txt`）を 1 つずつ読む | `docs/spec/**/*.md`（生成物を除く）、`docs/spec/_source/` の `glossary.json`・`glossary-tables.json`・`display-words.json`・`icons.json`・`settings.json`・`state-machines.json`・`row-id-prefixes.json`・`image-to-grs-json-prompt.ja.md`、`tests/**/*.ts` の引用、生成物（`npm run gen`） | 本 PR |
 | W2 凍結の約束の欄の名（`C` と手） | #1・8・9・13 と BGQA93 の問 4 の 8 つ（`dayWidthPx`・`fitDayRangeType`・`fitDayRange`・`viewTimeZone`・`isPlanBarVisible`・`isActualBarVisible`・`isTaskGroupGridLinesVisible`・`pinnedTaskGroupIds`）、#2・3 の `isBaselineOutlineVisible`、K-77 の「Dependency Lines」→「Dependency Line」（`JDG-3375`） | `glossary.json` の `documentSettings` の群、`display-words.json` | W1 の後（同じ `glossary.json`）。`C` の 5 段目は版を自分で上げるので、Agent API の CR（`CR-919` の予定）と 1 回の `apply` にまとめるか、順に走らせるかを Integrator と決める |
 | W3 頁 | 紹介ページ・ダウンロードページ・README-ja・SECURITY.md・プロンプトの説明。BGQA92 の問 1〜3 の文、「日程表」「日程データ」、版、暦、長音、価値のことば（#19・20）、英語の「Delay Diagnostics」（#21）、PNG と SVG の欄 `grs-built-at`（BGQA92 の問 5、入れる時期は BGQA89 の問 5） | `docs/about/index.html`（ja と `EN_TEXT`、台本の CSP の指紋）、`docs/download/index.html`、`README-ja.md`、`SECURITY.md`、`docs/guides/schedule-to-grs-json/prompt-ja.md`、`vite.config.ts`（`grs-built-at` を入れるとき） | 本 PR。⚠️ README-ja の版の行は検査 86 が字面で読む |
 | W4a 帯付きの日時 | `IMPS-764`、`SCN-174`・`SCN-181`。直す所は `mspdi-codec.ts` の `columnValueOf` と `readColumns`（日時の欄）。書き出しは決定 10（帯を書かない）。時刻だけの欄（`xsd:time` の `FromTime`・`ToTime`）の帯は、裁定が「日時」だけを言うので範囲の外。小数秒は決定 9 のとおり変えない | `src/adapter/document-codec/mspdi-codec.ts` と試験 | 本 PR |
 | W4b 持ち越した要素の位置 | `CD-7`、`SCN-175`・`SCN-177`〜`SCN-180`・`SCN-182`。消す命令: `deleteTask`・`deleteTaskGroup`（`CD-2`）・`deleteResources`・`deleteUnreferencedResources`・`deleteAssignment`、`CD-6` の全削除（`task-group-tree-entrances.ts`）、連鎖で割当が消える `CD-1`・`CD-5`。⚠️ Calendar を消す命令は無い（`edit-calendar.ts` にも無い）ので、`CD-7` の Calendar の部分は今は通る道が無い。開くときに使えない日付のタスクを落とす `document-intake.ts` の `withTaskSubtreesDropped` は `deleteTask` を通るので一緒に直る。合流の `MG-11`（`merge-schedules.ts`）が同じ道を通るかを確かめ、通らなければ `src/use-case/merge-schedules/` も触る | `src/use-case/edit-document/`（と、要れば `src/use-case/merge-schedules/`）と試験 | 本 PR |
 | W4c テンプレートの `id` | `IMPS-2107`、`SCN-176`。DFC-3584 を閉じる。`Uuid` を指す 8 つの値をすべて書き換える: `TaskGroup.parentTaskGroupId`・`Task.grs.taskGroupId`・`HighlightBox.firstTaskGroupId`・`HighlightBox.lastTaskGroupId`・`LeaderTarget.taskGroupId`・`LeaderTarget.highlightBoxId`・`documentSettings.pinnedTaskGroupIds`・`documentSettings.scrollPosition.topEdgeTaskGroupId`（今のテンプレートはボックスを持たないが、テンプレートが変わっても崩れないように）。テンプレートはページを読むたびに 1 回だけ読まれるので、`startupTemplateDocument` で作り直せば足りる | `src/framework/single-html-shell/single-html-shell.ts`（`startupTemplateDocument`）と試験 | 本 PR |
+| W5 中の名と値（手） | 段 2 で後に回した行（4.2 節）。外に出る語かは下の表。`G` は `docs/spec` と原稿と試験の区切られた名だけを書き換え、`src/` の識別子と面の名の文字列は書き換えないので、W1 に入れず手で当てる。① #8・#9 面の名 `Difference Review` → `Difference Review Dialog`、`Confirmation` → `Confirmation Message`（表 T-103 の `U-61`・`U-55`、表 T-109 の `面`、仕様の文、`display-words.json` の `surfaces`、`data-role`、`JDG-3363`・`JDG-3364`・`JDG-3369`）。⚠️ 表 T-747 の `NK-5` の名（確認 ／ Confirmation）は画面に出るので変えない。② #6 `taskGroupArea` の族 → `taskGroupLanes` の名（`JDG-3349`・`JDG-3361`）。③ #14 `laneHeights`・`packedLanesOf` ほかの `lane` → Stack Tier の名（`JDG-3377`）。④ #10 `frame-drags.ts` の溝の `lane` → Scroll Track の名（`JDG-3367`）。⑤ #11 `TaskGroupExpander` → タスクグループボタンの名（`JDG-3368`）。⑥ #16 `planActualState` の族と `plan-actual-state.ts` → `progressStatus` の名（`JDG-3461`）。`CR-919` のコードが入った後に、中の識別子だけを改める。検索の答えのキー `planActualState`（AI に届く）を `progressStatus` に改めるのは `CR-919` が持つ（BGQA97 の「決まったこと」の表）。⑦ #1 `S-236` の 0.625 を定数 38 個と保存する値に畳み、`S-236` を退ける（`JDG-3277`） | ① `src/` 6 本（`open-modals.ts`・`open-modals-drawing.ts`・`dom-screen-surface.ts`・`screen-renderer.ts`・生成物 `display-words.json`・`icon-roster.json`）、試験 27 本、`docs/spec/_source/glossary-tables.json`・`display-words.json`、仕様の文 6 本（`spec-ch4-08`・`09`・`11`・`13`・`14`・`16`）。② `src/` 41 本 181 か所、試験 189 本 557 か所（大小の綴りを含めて `grep -rhioE taskGroupArea` で数えた）。③ `src/entity/layout-engine/schedule-layout/schedule-layout.ts` 1 本（`lane` の族 約 80 か所）。④ `src/adapter/input-command-translator/frame-drags.ts` 1 本 4 行。⑤ `src/adapter/screen-renderer/screen-renderer.ts`・`task-group-panel.ts`、試験 2 本。⑥ `src/` 21 本、試験 23 本、`published-entries.json`・`display-words.json` の鍵 `planActualStates`・仕様 `UT-13`・`UF-127` の file 名。⑦ `docs/spec/_source/settings.json`、`src/` の生成物と `screen-regions.ts` ほか 6 本、試験 28 本 | W1 の後。⑥ は `CR-919` のコードの後（①・⑥ は W1 と同じ `glossary-tables.json`・`display-words.json`・仕様の文を触る）。②〜⑤ はほかの波と同じファイルを触らないので、W1 と並べてよい。⑦ は描く寸法が丸めで少し変わるので、Integrator の性能と見た目の確かめ（GT-2）を伴う |
+
+**外に出る語か（W5 の 7 つ）**:
+
+| W5 | 外に出るか | 確かめたこと |
+| --- | --- | --- |
+| ① 面の名 | 出ない（`NK-5` の名「確認」／ Confirmation は画面に出るので、変えない） | 画面の見出しは `display-words.json` の `heading`（「差分確認」／ Difference Review、BGQA83 の問 9）が持ち、変わらない。面の名は表の名と `data-role` で、Agent API・MCP・GRS JSON・命令のスキーマに出ない（`agent-api-members.json` に `data-role` と面の名は 0 件） |
+| ② `taskGroupArea` | 出ない | `src/` と試験の識別子だけ。原稿と仕様に 0 件 |
+| ③ Stack Tier の `lane` | 出ない | `schedule-layout.ts` の中の識別子だけ |
+| ④ Scroll Track の `lane` | 出ない | `frame-drags.ts` の中の識別子だけ |
+| ⑤ `TaskGroupExpander` | 出ない | `src/` の型の名だけ |
+| ⑥ `planActualState` | 検索の答えのキーは AI に出る（`CR-919` が持つ）。W5 で改めるのは中の識別子だけで、外に出ない | 検索の答えのキー `planActualState` は Agent API で AI に届く。`published-entries.json`（表 T-064、コンポーネントの公開面）と `display-words.json` の鍵 `planActualStates` は画面にも AI にも出ない |
+| ⑦ `S-236` | 語ではない | 名は変わらない。寸法が丸めの分だけ変わる（目盛の字 21 → 13 など、`JDG-3277`） |
 
 **並べられる組**: W3・W4a・W4b・W4c は互いに同じファイルを触らないので、同時に進められる。W1 と W2 は同じ `glossary.json` と `display-words.json` を触るので、1 人が W1 → W2 の順に当てる。W1 は `tests/**/*.ts` の引用を書き換えるので、W4 の試験のファイルと同じファイルを触らないかを当てる前に `git diff --name-only` で確かめる。W4b が `src/use-case/merge-schedules/` に及ぶときだけ、W4b の触るファイルが増える（ほかの波とは重ならない）。
 
@@ -204,9 +217,9 @@ impact.py T-662: 指す要求 0 件（表 T-662 は FR-027 の実装仕様の表
 
 ### 4.2 段 2 で当てなかった行と、その理由
 
-- **#8・#9（`U-61` を `Difference Review Dialog`、`U-55` を `Confirmation Message` に）**: 表 T-103 の名は、表 T-109 の `面` の欄とコードの面の名（`data-role`、`open-modals.ts`・`dom-screen-surface.ts`・`display-words.json` の `surfaces`）を兼ねる。名を変えると原稿とコードと試験を同じ巡で直す要がある（規則 02 の 3.5）。W1 か新しい Implementer の波に回す。
-- **#1（`JDG-3277`、`S-236` の 0.625 を定数 38 個に畳む）**: 定数の値と `src/` の描き方が一緒に変わる。仕様だけでは当てられないので、Implementer の波に回す。
-- **#6・#14 と、#10・#11・#16 のコードの識別子**: コードの改名なので Implementer の波に回す。
+- **#8・#9（`U-61` を `Difference Review Dialog`、`U-55` を `Confirmation Message` に）**: 表 T-103 の名は、表 T-109 の `面` の欄とコードの面の名（`data-role`、`open-modals.ts`・`dom-screen-surface.ts`・`display-words.json` の `surfaces`）を兼ねる。名を変えると原稿とコードと試験を同じ巡で直す要がある（規則 02 の 3.5）。1.3 節の W5 の ① に回す。
+- **#1（`JDG-3277`、`S-236` の 0.625 を定数 38 個に畳む）**: 定数の値と `src/` の描き方が一緒に変わる。仕様だけでは当てられないので、1.3 節の W5 の ⑦ に回す。
+- **#6・#14 と、#10・#11・#16 のコードの識別子**: コードの改名なので、1.3 節の W5 の ②〜⑥ に回す。
 - **#21（`JDG-3671`）**: `CR-919` の `CM-119` が例外を原稿の JSON で持つ形を作るので、`CR-919` に任せる。
 - **#27 の残り 11 語**: Agent API と MCP の 9 語（`isPageConnected`・`pageConnection`・`pageOpeningOutcome`・`reasonBrowserNotOpened`・`reasonUnknownCommand`・`fileName`・`canOverwrite`・`readPageUrl`・`openPageInBrowser`）は `CR-919` の持ち分。`expandAllOneLevelIcon`・`collapseAllOneLevelIcon` は BGQA82 の問 3 の答えが `rulings.md` に JDG の行として書かれていないので、拠り所を書けない（Integrator に JDG の行を頼む）。
 - **「日程表」の残り 2 語**: `drawnTaskUids`・`readShownTasks` の日本語の意味は Agent API の語なので `CR-919` に任せる。
@@ -214,6 +227,7 @@ impact.py T-662: 指す要求 0 件（表 T-662 は FR-027 の実装仕様の表
 ### 4.3 段 2 で見つけて、直さなかったもの
 
 - 用語集の `createTask` の英語の説明が `project.highestIssuedUid` と書く（正しくは `scheduleData.highestIssuedUid`）。命令のスキーマに出る文なので、`CR-919` か凍結の約束の直しで扱う。
+- `IV-23` の知らせの語（画面の言葉）「欠けているか重なっている」の「重なっている」は、入れ子の 1 キーでは起こらない。欠けている方は今も正しい。語を変えるのは画面の言葉の変更なので、別に裁定を取る。
 - 仕様の文が、スキーマと `erd.json` に無い実体 `TaskGroupMember` を指す（`cat docs/spec/*.md | grep -c TaskGroupMember` で 12 行、`CD-1`・`DU-1` ほか）。タスクグループへの所属は `Task.grs.taskGroupId` が持つ。決定 6 と同じ形の直しが要る。
 
 ## 5. 確かめ方
@@ -232,4 +246,8 @@ impact.py T-662: 指す要求 0 件（表 T-662 は FR-027 の実装仕様の表
 
 - `rulings.md` の `JDG-3261`・`JDG-3613`・`JDG-3565`・`JDG-3311` の状態: 「仕様に適用 —— CR-918 の段 1 の頭（<commit>）。コードは波 W4（`JDG-3311` はコードが先に入っていた）」。
 - DFC（新）: 「FA-14 の『マイルストーンの実績を外す』が案に出ない。`delay-fix-methods.ts:683` が `actualStart` だけを外して `actualFinish` を残したまま `actualsOutcome` に渡し、開始の無い終了として捨てられる。仕様 `FA-14`（`spec-ch4-07.md:271`）は択を 2 つと書く」。
-- 検査 37 の基準線（`IV-22` の指紋）と検査 97 の基準線（391 → 393、W4b・W4c の後に戻す）。
+- 検査 37 の基準線（`IV-22`・`IV-23` の指紋）と検査 97 の基準線（391 → 393、W4b・W4c の後に戻す）。
+- 検査 85: `grsApp`・`grsRelay` の BuiltAt の bump（段 2 が生成物 `src/adapter/screen-renderer/icon-roster.json` を書き換えたため）。
+- `perf-pending.md` に足す 1 行（検査 66）: `| <次の #> | `CR-918`（表 T-103 の `U-1` の名と `U-70`・`U-71` を足し、生成物の名の表 `uiPartNames` が変わった。読むコードは無く、毎フレームの計算は変えない。規則どおり測り待ちに載せる） | `aa69cebd`（PR 186） | `src/adapter/screen-renderer/icon-roster.json` |`
+- DFC（新）: 「仕様の文が、スキーマと `erd.json` に無い実体 `TaskGroupMember` を指す（`cat docs/spec/*.md \| grep -c TaskGroupMember` で 12 行。`CD-1`・`DU-1`・`IMPS-298` ほか）。タスクグループへの所属は `Task.grs.taskGroupId` が持つ。決定 6 と同じ形で、仕様の文だけを直す」。
+- `rulings.md` に BGQA82 の問 3 の答え（[>]「すべて 1 階層展開」／ Expand All One Level ほか）を JDG の行として書く。行ができれば、`expandAllOneLevelIcon`・`collapseAllOneLevelIcon` に `checkedBasis` を足せる。

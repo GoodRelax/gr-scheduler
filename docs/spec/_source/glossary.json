@@ -4426,7 +4426,7 @@
    },
    "definition": {
     "en": "The palette color dim gray, darker than gray. The CSS color darkgray is lighter than gray, so dimGray is not darkgray.",
-    "ja": "パレット色の暗い灰色。灰色より暗い。CSS の darkgray は灰色より明るいので、取り違えない。"
+    "ja": "パレット色の暗い灰色。灰色より暗い。CSS の darkgray は灰色より明るいので、dimGray を CSS の darkgray と取り違えない。"
    },
    "xGroup": "sharedTypes",
    "xParent": "colorName",
