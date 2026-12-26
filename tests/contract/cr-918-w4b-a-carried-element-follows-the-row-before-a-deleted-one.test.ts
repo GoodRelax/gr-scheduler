@@ -1,4 +1,4 @@
-// CR-918 wave W4b (SCN-175, SCN-177 to SCN-180): a carried element's position key moves to the nearest row before a deleted one (CD-7, JDG-3613).
+// CR-918 wave W4b (SCN-175, SCN-177 to SCN-180, SCN-182): a carried element's position key moves to the nearest row before a deleted one (CD-7, JDG-3613).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -190,8 +190,14 @@ describe('Scenario: SCN-178 with no task left before it, a carried element loses
     expect(keyOf(edited(master, { type: 'deleteTask', taskUid: REQUIREMENTS_UID }), 'passthroughTasks')).toBe('no key')
   })
 
-  it('And when the document is exported, Then E is written first in the task list', () => {
-    const back = exported(edited(master, { type: 'deleteTask', taskUid: REQUIREMENTS_UID }))
+})
+
+// Spec: CD-7, SCN-182, AT-187, FR-021
+describe('Scenario: SCN-182 a carried element that lost its key is written back first in the task list', () => {
+  it('Given 要件 deleted as in SCN-178, When the document is exported, Then E is written first in the task list', () => {
+    const deleted = edited(imported(masterXml({ carriedTaskAfter: REQUIREMENTS_UID })), { type: 'deleteTask', taskUid: REQUIREMENTS_UID })
+    expect(keyOf(deleted, 'passthroughTasks'), 'precondition').toBe('no key')
+    const back = exported(deleted)
     expect(taskOrderIn(back.text)).toEqual(['9', '2', '3'])
     expect(JSON.stringify(back.notices)).not.toContain('no longer holds')
   })
