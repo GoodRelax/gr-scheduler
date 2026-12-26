@@ -153,8 +153,8 @@ BGQA100 の答え（`JDG-4842`、2026-12-26。オーナーが a を選んだ）�
 BGQA98 の問 1（オーナーが a を選んだ）と BGQA104（問 1〜3 をオーナーが全部 a で答えた、2026-12-26）を当てた。どちらも BOSS-Coordinator が頼んだ:
 
 42. ⭐ （BGQA98 の問 1 の a、PR 184 の頼み）表 T-373 の `FA-7`（`VC-7`、未着手なのに中断か再開の日を持つ）の修正方法を「同じ `Task` に `VC-6` が立っていなければ選ぶ、立っていれば手で修正」にした。`VC-6` が立つ間に中断の値を外すと、`actualFinish` が `actualStart` 無しに残り、表 T-019 のどの状態にも当たらないため。`FA-6` を当てると `Task` は完了（`PA-5`）になって `stop` が消え、`VC-7` も消える。命令・開く欄・traces は変えていない。試験 `cr-731-t-373-the-rows-that-mend-themselves` の 1 件（4 つの修正方法の数え方）は PR 184 の作り手が直す。src（`delay-fix-methods.ts`）も PR 184。
-43. ⭐ （BGQA104、Verifier の指摘 M-1）遅延診断の指摘の文に出ていた鍵の名と保存の形（`childTaskUids=5,8`・`actualStart=null` など）を、画面の言葉にする仕様を書いた。新しい表 T-751（`spec-ch4-07.md`、表 T-750 の後。行 `FV-1`〜`FV-18`）が、文の形（日本語「観点の語（項目: 値、項目: 値）」、英語「aspect (Item: value; Item: value)」）、値の種類ごとの書き方（日付・タスク「名前（UID n）」・タスクの並び・百分率・依存の種別・ラグ、空は「（空白）」）、鍵ごとの項目の名を持つ。項目の名は表 T-016 の語と用語集の `childTask` を使い、無い 10 個（中断日・親タスクの候補・子タスクの最も早い／遅い 4 つ・先行の 4 つ）を用語集の新しい群 `findingItems`（`findingItem…`）に足した。`milestone` は書かない（観点の語が言い切っている）。表 T-347 の `DT-7` は 表 T-751 を指す。行の頭 `FV`（Finding Value）を `row-id-prefixes.json` に足した。コード（辞書の文型と群、生成器、`findingText`、試験）は**コードの波**が当てる（下の 11 節）。
-   ⚠️ 記載漏れの指摘は、親が 1 つに決まらない指摘（`VO-4`）も「実績が入力されていない」で始まる。語は足していない（新しい語なのでオーナーの裁定を取る。案は 11 節）。
+43. ⭐ （BGQA104、Verifier の指摘 M-1）遅延診断の指摘の文に出ていた鍵の名と保存の形（`childTaskUids=5,8`・`actualStart=null` など）を、画面の言葉にする仕様を書いた。新しい表 T-751（`spec-ch4-07.md`、表 T-750 の後。行 `FV-1`〜`FV-18`）が、文の形（日本語「観点の語（項目: 値、項目: 値）」、英語「aspect (Item: value; Item: value)」）、値の種類ごとの書き方（空・日付・タスク「名前（UID n）」・タスクの並び・百分率・依存の種別・ラグ）、鍵ごとの項目の名を持つ。新しい表 T-752（行 `FK-1`〜`FK-21`）が、観点ごとの項目の並びを持つ。項目の名は表 T-016 の語と用語集の `childTask` を使い、無い 10 個（中断日・親タスクの候補・子タスクの最も早い／遅い 4 つ・先行の 4 つ）を用語集の新しい群 `findingItems`（`findingItem…`）に足した。`milestone` は書かない（観点の語が言い切っている）。表 T-347 の `DT-7` は 表 T-751 を指す。行の頭 `FV`（Finding Value）と `FK`（Finding Keys）を `row-id-prefixes.json` に足した。`OPQ-17`（付録）から `DT-7` の文型と値の項目の名を外し、表 T-375 の `TX-7` に 表 T-751 の日付（と前から漏れていた `DT-10`）を足した（レビュー d0c0c47d の H1・M3）。コード（辞書の文型と群、生成器、`findingText`、試験）は**コードの波**が当てる（下の 11 節）。
+   ⚠️ 記載漏れの指摘は、親が 1 つに決まらない指摘（`VO-4`）も「実績が入力されていない」で始まる。語は足していない（新しい語なのでオーナーの裁定を取る。BGQA106 で問う）。
 
 ---
 
@@ -199,8 +199,12 @@ BGQA98 の問 1（オーナーが a を選んだ）と BGQA104（問 1〜3 を�
 | T-035 | 13 → 14 | 17 | 78 |
 | T-347 | 10 → 10 | 8 | 51 |
 | T-315 | 4 → 4 | 12 | 43 |
+| T-373 | 26 → 26（`FA-7` の中身だけ。③ の 42） | 3 | 13 |
+| T-751 | 0 → 18（新しい表。③ の 43） | 2 | 30 |
+| T-752 | 0 → 21（新しい表。③ の 43） | 1 | 12 |
 
-`induced.py T-108 T-262 T-400 T-107 T-035 T-347` → 種 6、種の間の辺 0、閉路 0（前と同じ）。
+`induced.py T-108 T-262 T-400 T-107 T-035 T-347` → 種 6、種の間の辺 0、閉路 0（前と同じ）。  
+`induced.py T-751 T-752 T-347 T-373 T-374 T-375` → 種 6、種の間の辺 0、閉路 0。
 
 ## 4. 縦ズームの命令（表 T-108、表 T-262）
 
@@ -251,10 +255,10 @@ BGQA98 の問 1（オーナーが a を選んだ）と BGQA104（問 1〜3 を�
 
 ## 6. 検査（本 PR の頭）
 
-検査の要約の行は PR の本文に貼る。③ の 42・43 の後の頭で測り直した（2026-12-26。土台は PR 201 の頭 `283f4c66` で、波 A・B が入っている）。
+検査の要約の行は PR の本文に貼る。③ の 42・43 と、そのレビュー（d0c0c47d）の直しの後の頭で測り直した（2026-12-26。土台は PR 201 の頭 `283f4c66` で、波 A・B が入っている）。
 
 - 生成: `npm run gen:check` は緑（終わりの値 0）。
-- 仕様の検査: `bash .claude/skills/spec-graph-check/check.sh` は `FAILURES ABOVE -- red: 23 37 55 58 66 85 97`。土台 `283f4c66` は `red: 23 37 55 58 66 85`。増えた 97 は、表 T-751 の 18 行にまだ実装が無いため（`below-unbuilt: 409 > 391 held`、増えた 18 は `FV-1`〜`FV-18`）。コードの波が入ると消える。
+- 仕様の検査: `bash .claude/skills/spec-graph-check/check.sh` は `FAILURES ABOVE -- red: 23 37 55 58 66 85 97`。土台 `283f4c66` は `red: 23 37 55 58 66 85`。増えた 97 は、表 T-751・表 T-752 の 39 行にまだ実装が無いため（`below-unbuilt: 430 > 391 held`、増えた 39 は `FV-1`〜`FV-18` と `FK-1`〜`FK-21`）。コードの波が入ると消える。
   - 23・37・55・58・66・85 は土台からの赤（58 はクラウドに msedge が無い）。
 - 型検査: `npm run typecheck` は緑。build: `npm run build` は緑。
 - 単体と契約の試験: `npx vitest run` で `Test Files 1 failed | 875 passed (876)`、`Tests 1 failed | 66080 passed | 53 expected fail | 24 skipped | 10 todo (66168)`。落ちる 1 件は `cr-731-t-373-the-rows-that-mend-themselves` の「T-373 gives every row one of the four fix types, FA-3 alone by its content」で、③ の 42 の `FA-7` による。PR 184 の作り手が直す。
@@ -482,10 +486,20 @@ diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark 
 
 ## 11. コードの波に渡す直す所（BGQA104、③ の 43）
 
-- `docs/spec/_source/display-words.json`: `delayReportReasons` の `finding` の文型を、日本語「{aspect}（{values}）」、英語「{aspect} ({values})」にする。表 T-751 の行ごとの項目の名の群を足す（`FV-8` は語を持たない）。項目の名の語は 表 T-751 の「項目の名」の列のとおり。
-- `tools/generate_display_words.py`: 足した群の名簿を、表 T-751 の行から読む（`delayReportAspects` と同じ読み方）。生成物 `src/adapter/screen-renderer/display-words.json` を作り直す。
-- `src/adapter/screen-renderer/delay-diagnostics-report.ts` の `findingText`: 鍵と値を `key=value` で並べるのをやめ、表 T-751 の項目の名と値の書き方で並べる。日付は yyyy/mm/dd（時刻を表示するときは 表 T-375 の `TX-7`）、空は「（空白）」、タスクは「名前（UID n）」（名前が空なら「（名前なし）」）、タスクの並びは日本語「、」・英語「, 」、項目の区切りは日本語「、」・英語「; 」、完了率は「30%」、種別は略号、ラグはプロパティパネルの `PR-42` と同じ書き方、`milestone` は書かない。同じ文を使う 4 か所（理由の欄 `DT-7`・修正案と修正の記録の「指摘」`FM-4`・断りのお知らせ・コピーとエクスポート `RW-6`）が一緒に変わる。
-- 試験: 指摘の文を引く試験（`cr-670` ほか）を新しい文に合わせる。表 T-751 の行ごとに、日本語と英語の文を確かめる場面を足す（`VC-6`・`VC-9`・`VC-15` のラグ・`VO-4` の空の親など）。
-- 見込み: 約 2〜3 時間（Implementer 1 人）。Agent API の答え（`values` の鍵）は変えない。
+仕様は 表 T-751（項目の名と値の書き方）と 表 T-752（観点ごとの並び）である。
 
-⚠️ 記載漏れの観点の語（新しい語。オーナーの裁定が要る。案だけ）: 今は表 T-312 の `VO-1`〜`VO-4` が全部「実績が入力されていない」で始まる。案は、`delayReportAspects` に `VO-1`〜`VO-4` の語を足し、`missingActual` を使わない形: `VO-1` 「実績開始が入力されていない」／「No actual start is entered」、`VO-2` 「予定終了日を過ぎたのに、実績終了も中断も入力されていない」／「The planned finish has passed with no actual finish or stop entered」、`VO-3` 「後続が着手しているのに、実績終了が入力されていない」／「A successor has started but no actual finish is entered」、`VO-4` 「親タスクが 1 つに決まらない」／「The parent task cannot be determined」。推奨は案のとおり（`VO-4` は実績の入れ忘れではないので、今の語が誤りを告げる）。
+- `docs/spec/_source/display-words.json`: `delayReportReasons` の `finding` の文型を、日本語「{aspect}（{values}）」、英語「{aspect} ({values})」にする。項目の名の群を足し、**値の鍵ごとに 1 語**持つ（`start`・`childStart` など 23 個。`milestone` は語を持たない）。表 T-751 の `FV-17`・`FV-18` は 1 行に 4 つの鍵を持つので、群の鍵は行 ID ではなく値の鍵にする。語は 表 T-751 の「項目の名」の列のとおり。
+- `tools/generate_display_words.py`: 足した群の名簿を、表 T-751 の「値の鍵」の列から読む（1 つのセルの `・` で区切った鍵を 1 つずつ数える）。生成物 `src/adapter/screen-renderer/display-words.json` を作り直す。
+- `src/adapter/screen-renderer/delay-diagnostics-report.ts` の `findingText`:
+  - 鍵と値を `key=value` で並べるのをやめ、表 T-752 の並びで、表 T-751 の項目の名と書き方で並べる。項目の区切りは日本語「、」・英語「; 」、タスクの並びは日本語「、」・英語「, 」。
+  - タスクの名前を UID から引くために、`findingText` に文書（`Schedule`）を渡す。「名前（UID n）」は辞書の `dependencyEnd` の文型を使い回す。名前が空か、UID のタスクが文書に無いときは「（名前なし）」を名前に入れる（今の `nameWithUid` は空の名を替えないので、替える所を足す）。
+  - ラグは、指摘の `predecessorUid` と `Task.predecessorLinks` から依存を引き、`linkLag` と `lagFormat` で書く。時刻を表示しない文書の形式 `7` は `lagDays` の語に符号の `+` を付けずに入れる（リードは「-2日」）。形式 `5`・`3` は「3h」・「30m」、ほかの形式は `IMPS-361` の字面、時刻を表示する文書は `TX-10` の綴り。**0 も空も「0日」 ／ 「0d」**（`IMPS-360`。時刻を表示する文書は `0d`）で、空のラグに「（空白）」を使わない。
+  - 日付は yyyy/mm/dd（時刻を表示するときは 表 T-375 の `TX-7`）、空の値と空の並びは「（空白）」、完了率は「30%」、種別は略号、`milestone` は書かない。
+  - 値を持たない指摘（`FM-4` の連鎖の行）は、観点の語だけを書き、括弧を書かない。
+  - ⛔ Agent API の答えの `values` に鍵を足さない（名前やラグの形式を `values` に入れて運ばない）。`values` は Agent API の外の名である（JDG-4838・JDG-4842）。
+  - 同じ文を使う 4 か所（理由の欄 `DT-7`・修正案と修正の記録の「指摘」`FM-4`・断りのお知らせ・コピーとエクスポート `RW-6`）が一緒に変わる。
+- 試験: 指摘の文を引く試験を新しい文に合わせる（`cr-670` ほか、`t-423-t-424-the-diagnosis-reads-days-dates-and-words` —— `finding` の文型を読み、注に「{aspect}: {values}」と書く）。表 C の観点ごとに、日本語と英語の文を確かめる場面を足す。少なくとも `VC-6`、`VC-9`（タスクの並び）、`VC-15`（ラグ 2日・0日・リード・`3h`）、`VO-4`（空の親と、候補が 0 の空の並び）、名前の無いタスク、文書に無い UID、連鎖の行（括弧なし）。
+- ⚠️ `linkLag` の単位は 0.1 分である（`IMPS-354`）。1 日 480 分で 2 日は `9600` である。BGQA104 の表 C の「今の画面の文」の `linkLag=2880` は誤りなので、試験の数に写さない。
+- 見込み: 約 2〜3 時間（Implementer 1 人）。
+
+⚠️ 記載漏れの観点の語（新しい語）は、BGQA106 でオーナーに問うている。答えが出るまで、表 T-312 の `VO-1`〜`VO-4` は今の「実績が入力されていない」のままにする（コードの波も変えない）。
