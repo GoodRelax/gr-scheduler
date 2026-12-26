@@ -1315,6 +1315,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `comparedGrsJsonVersions` | file only | function | `src/adapter/document-codec/json-codec.ts#comparedGrsJsonVersions` | -- | function comparedGrsJsonVersions(left: GrsJsonVersionParts, right: GrsJsonVersionParts): number |
 | `GrsJsonVersionParts` | file only | interface | `src/adapter/document-codec/json-codec.ts#GrsJsonVersionParts` | -- | interface GrsJsonVersionParts |
 | `grsJsonVersionPartsOf` | file only | function | `src/adapter/document-codec/json-codec.ts#grsJsonVersionPartsOf` | -- | function grsJsonVersionPartsOf(version: unknown): GrsJsonVersionParts \| null |
+| `calendarsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#calendarsFromRoot` | -- | function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading<Calendar> |
+| `writtenCalendars` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#writtenCalendars` | -- | function writtenCalendars(scheduleData: ScheduleData, run: ExportRun): readonly XmlElement[] |
 | `GRS_NOTE_KEYS` | file only | const | `src/adapter/document-codec/mspdi-child-placement.ts#GRS_NOTE_KEYS` | -- | const GRS_NOTE_KEYS = |
 | `HeldValues` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#HeldValues` | -- | type HeldValues = Readonly<Record<string, MspdiValue>> |
 | `holdsPj15Only` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#holdsPj15Only` | -- | function holdsPj15Only(held: HeldValues, path: string): boolean |
@@ -1332,9 +1334,20 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WrittenLists` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#WrittenLists` | -- | interface WrittenLists |
 | `writtenLists` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenLists` | -- | function writtenLists( lists: readonly (readonly [string, readonly XmlElement[]])[], carried: Passthrough \| undefined, ): WrittenLists |
 | `writtenMspdiElement` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenMspdiElement` | -- | function writtenMspdiElement(name: string, element: MspdiElement, path: string): XmlElement |
+| `absentLeaf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#absentLeaf` | -- | function absentLeaf(passthrough: Passthrough \| undefined, name: string, text: string): PlacedChild[] |
 | `BYTE_ORDER_MARK` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#BYTE_ORDER_MARK` | -- | const BYTE_ORDER_MARK = '\uFEFF' |
+| `CALENDAR_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#CALENDAR_COLUMNS` | -- | const CALENDAR_COLUMNS: ColumnPairs = [ |
+| `carriedReading` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#carriedReading` | -- | function carriedReading(element: XmlElement, entity: string): RowReading<never> |
+| `carriedRowsOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#carriedRowsOf` | -- | function carriedRowsOf( rows: readonly ({ readonly mspdiElement: MspdiElement } & Readonly<Record<string, unknown>>)[] \| undefined, precedingKey: string, ): ... |
 | `childOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#childOf` | -- | function childOf(element: XmlElement, name: string): XmlElement \| null |
+| `collection` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#collection` | -- | function collection(name: string, rows: readonly XmlElement[]): PlacedChild |
+| `ColumnPairs` | file only | type | `src/adapter/document-codec/mspdi-codec.ts#ColumnPairs` | -- | type ColumnPairs = readonly (readonly [column: string, element: string])[] |
+| `ColumnsReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ColumnsReading` | -- | interface ColumnsReading |
+| `ENDS_BY_FINISH_DATE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#ENDS_BY_FINISH_DATE` | -- | const ENDS_BY_FINISH_DATE = 0 |
+| `EXCEPTION_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#EXCEPTION_COLUMNS` | -- | const EXCEPTION_COLUMNS: ColumnPairs = [ |
 | `ExportRun` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ExportRun` | -- | interface ExportRun |
+| `grsOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#grsOfPassthrough` | -- | function grsOfPassthrough(passthrough: Passthrough \| undefined): { readonly grs?: { readonly passthrough: Passthrough } } |
+| `ImportRun` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#ImportRun` | -- | interface ImportRun |
 | `integerColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#integerColumn` | -- | function integerColumn(element: XmlElement, name: string): number \| null |
 | `isObject` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#isObject` | -- | function isObject(value: unknown): value is Record<string, unknown> |
 | `leaf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#leaf` | -- | function leaf(name: string, text: string): PlacedChild |
@@ -1342,10 +1355,19 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MspdiRefusalReason` | file only | type | `src/adapter/document-codec/mspdi-xml.ts#MspdiRefusalReason` | -- | type MspdiRefusalReason = 'notConformingToSchema' \| 'strayProjectSummary' \| 'unusableScheduleValue' |
 | `mspdiVersionOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#mspdiVersionOf` | -- | function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' \| 'mspdi15' |
 | `notice` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#notice` | -- | function notice(at: string, what: string): MspdiNotice |
+| `ONE_OCCURRENCE` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#ONE_OCCURRENCE` | -- | const ONE_OCCURRENCE = 1 |
 | `PATHS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PATHS` | -- | const PATHS = |
+| `PERIOD_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PERIOD_COLUMNS` | -- | const PERIOD_COLUMNS: ColumnPairs = [['fromDate', 'FromDate'], ['toDate', 'ToDate']] |
+| `readColumns` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#readColumns` | -- | function readColumns(element: XmlElement, definition: string, pairs: ColumnPairs): ColumnsReading |
+| `rowsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsFromRoot` | -- | function rowsFromRoot<Row>( root: XmlElement, collectionName: string, path: string, run: ImportRun, rowOf: (element: XmlElement, path: string) => RowReading<... |
+| `RowsReading` | file only | interface | `src/adapter/document-codec/mspdi-codec.ts#RowsReading` | -- | interface RowsReading<Row> |
+| `splicedRows` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#splicedRows` | -- | function splicedRows( rows: readonly WrittenRow[], carried: readonly CarriedRow[], path: string, run: ExportRun, ): readonly XmlElement[] |
 | `textColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#textColumn` | -- | function textColumn(element: XmlElement, name: string): string \| null |
+| `WEEKDAY_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#WEEKDAY_COLUMNS` | -- | const WEEKDAY_COLUMNS: ColumnPairs = [['dayType', 'DayType'], ['dayWorking', 'DayWorking']] |
 | `wholeNumberOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#wholeNumberOf` | -- | function wholeNumberOf(raw: string \| null \| undefined): number \| null |
 | `withoutLeadingByteOrderMark` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#withoutLeadingByteOrderMark` | -- | function withoutLeadingByteOrderMark(text: string): string |
+| `WORKING_TIME_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#WORKING_TIME_COLUMNS` | -- | const WORKING_TIME_COLUMNS: ColumnPairs = [['fromTime', 'FromTime'], ['toTime', 'ToTime']] |
+| `writtenColumns` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#writtenColumns` | -- | function writtenColumns(row: object, pairs: ColumnPairs): PlacedChild[] |
 | `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-fade-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
 | `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-fade-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData, run: ExportRun): readonly ClaimedFrame[] |
 | `FadeColumn` | file only | type | `src/adapter/document-codec/mspdi-fade-frames.ts#FadeColumn` | -- | type FadeColumn = 'startSlopeCalendarDays' \| 'finishSlopeCalendarDays' |
@@ -2917,4 +2939,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1311 name(s) leave through a public entry (681 of them published by table T-064), 1331 more are exported by a file and not by its entry.
+Totals: 1311 name(s) leave through a public entry (681 of them published by table T-064), 1353 more are exported by a file and not by its entry.

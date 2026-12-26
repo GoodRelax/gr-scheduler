@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson, jsonFromDocument, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { dayOf, isWorkingDay, workingCalendarOf, workingDaysBetween } from '../../src/entity/document-model/schedule/schedule'
+import { editCalendar } from '../../src/use-case/edit-document/edit-calendar'
+import { importDocument } from '../../src/use-case/import-document/import-document'
 import { validateDocument } from '../fixtures/grs-document'
 import { elementTexts, mspdiTask, mspdiText } from '../unit/cr-646-stage'
 import { OPEN_CHOOSER, UTF8, keyOfRow, partName, shellStage, surfaceOfEntrance, type ShellStage } from './cr-610-file-flow-stage'
@@ -26,6 +28,8 @@ const newRow = (day: string, name = 'Holiday'): string =>
 const YEARLY =
   `<Exception><EnteredByOccurrences>1</EnteredByOccurrences>${period('2027-01-01', '2030-01-01')}<Occurrences>4</Occurrences><Name>Yearly</Name><Type>2</Type><DayWorking>0</DayWorking></Exception>`
 const WORKING_SPAN = '<WorkingTimes><WorkingTime><FromTime>09:00:00</FromTime><ToTime>12:00:00</ToTime></WorkingTime></WorkingTimes>'
+
+const SIX_SPANS = `<WorkingTimes>${'<WorkingTime><FromTime>08:00:00</FromTime><ToTime>09:00:00</ToTime></WorkingTime>'.repeat(6)}</WorkingTimes>`
 
 /** @purity pure */
 function mspdiFile(oldRows: string, exceptions: string): string {
@@ -112,7 +116,7 @@ describe('IMPS-2116 -- a calendar without Exceptions (Project 2003)', () => {
     const xml = exported(built)
     expect(elementTexts(xml, 'DayType')).toEqual(['1', '2', '3', '4', '5', '6', '7'])
     expect(elementTexts(xml, 'FromDate')).toEqual([`${NEW_YEAR}T00:00:00`])
-    expect(xml).toContain(`<Exceptions><Exception>${period(NEW_YEAR)}<DayWorking>0</DayWorking></Exception></Exceptions>`)
+    expect(xml).toContain(`<Exceptions><Exception><EnteredByOccurrences>0</EnteredByOccurrences>${period(NEW_YEAR)}<Occurrences>1</Occurrences><Type>1</Type><DayWorking>0</DayWorking></Exception></Exceptions>`)
     expect(xml.match(/<Exceptions>/g)).toHaveLength(1)
   })
 
@@ -120,7 +124,7 @@ describe('IMPS-2116 -- a calendar without Exceptions (Project 2003)', () => {
     const built = await openedWith(mspdiFile(oldRow(period(SATURDAY) + WORKING_SPAN, '1'), ''))
     expect(isWorkingOn(built, SATURDAY)).toBe(true)
     expect(built.loop.document().scheduleData.calendars?.[0]?.exceptions).toEqual([{
-      fromDate: `${SATURDAY}T00:00:00`, toDate: `${SATURDAY}T23:59:00`, dayWorking: true,
+      fromDate: `${SATURDAY}T00:00:00`, toDate: `${SATURDAY}T23:59:00`, type: 1, dayWorking: true,
       workingTimes: [{ fromTime: '09:00:00', toTime: '12:00:00' }],
     }])
   })
@@ -142,17 +146,53 @@ describe('IMPS-2116 -- a calendar without Exceptions (Project 2003)', () => {
 })
 
 // Spec: IMPS-2116, EX-4
-describe('IMPS-2116 -- a DayType 0 row that names no day is carried', () => {
+describe('IMPS-2116 -- a DayType 0 row GRS cannot hold as an exception day is carried', () => {
   it.each([
     ['without a TimePeriod', ''],
-    ['with an unreadable FromDate', '<TimePeriod><FromDate>soon</FromDate><ToDate>2027-01-01T23:59:00</ToDate></TimePeriod>'],
-    ['with an unreadable ToDate', '<TimePeriod><FromDate>2027-01-01T00:00:00</FromDate><ToDate>later</ToDate></TimePeriod>'],
+    ['with a FromDate alone', '<TimePeriod><FromDate>2027-01-01T00:00:00</FromDate></TimePeriod>'],
+    ['with a ToDate alone', '<TimePeriod><ToDate>2027-01-01T23:59:00</ToDate></TimePeriod>'],
+    ['with six working times', period(NEW_YEAR) + SIX_SPANS],
   ])('IMPS-2116: a row %s counts no day off and is written back as read', async (_what, inside) => {
     const built = await openedWith(mspdiFile(oldRow(inside), ''))
     expect(isWorkingOn(built, NEW_YEAR)).toBe(true)
     expect(workingDaysOfTheWeek(built)).toBe(5)
     expect(weekDayRowsIn(exported(built)).at(-1)).toBe(oldRow(inside))
     expect(exported(built)).not.toContain('<Exceptions>')
+  })
+
+  it('IMPS-2116: a weekday row GRS cannot hold keeps the weekday rows carried, and no row is lost or written twice', async () => {
+    const shifts = `<Calendar><UID>2</UID><Name>Shifts</Name><IsBaseCalendar>1</IsBaseCalendar><BaseCalendarUID>-1</BaseCalendarUID><WeekDays><WeekDay><DayType>2</DayType><DayWorking>1</DayWorking>${SIX_SPANS}</WeekDay>${oldRow(period(NEW_YEAR))}</WeekDays></Calendar>`
+    const built = await openedWith(mspdiFile('', '').replace('</Calendars>', `${shifts}</Calendars>`))
+    const written = exported(built).slice(exported(built).indexOf('<Name>Shifts'))
+    expect(elementTexts(written, 'DayType')).toEqual(['2'])
+    expect(elementTexts(written, 'FromDate')).toEqual([`${NEW_YEAR}T00:00:00`])
+  })
+})
+
+// Spec: IMPS-2116, IV-14
+describe('IMPS-2116 -- a DayType 0 row whose date cannot be read', () => {
+  const badPeriod = (from: string, to: string): string => `<TimePeriod><FromDate>${from}</FromDate><ToDate>${to}</ToDate></TimePeriod>`
+  const NEXT = '2027-01-01T23:59:00'
+
+  it.each([
+    ['FromDate', badPeriod('2027-13-01T00:00:00', NEXT)],
+    ['ToDate', badPeriod('2027-01-01T00:00:00', 'later')],
+  ])('IMPS-2116: an unreadable %s refuses the file with the notice an Exception raises', async (_what, inside) => {
+    const told = async (text: string): Promise<readonly string[]> => {
+      const built = await shellStage()
+      await built.open(built.file('partner.xml', UTF8.encode(text)))
+      expect(built.last().openModal, 'the file reached the replace-or-merge choice').toBeNull()
+      return toldOf(built)
+    }
+    const old = await told(mspdiFile(oldRow(inside), ''))
+    expect(old).toEqual(['IV-14'])
+    expect(old).toEqual(await told(mspdiFile('', listed(newRow(NEW_YEAR).replace(period(NEW_YEAR), inside)))))
+  })
+
+  it('IMPS-2116: an unreadable date in a copy does not refuse the file', async () => {
+    const copy = oldRow(badPeriod('2027-13-01T00:00:00', NEXT))
+    const built = await openedWith(mspdiFile(copy, listed(newRow(NEW_YEAR))))
+    expect(weekDayRowsIn(exported(built)).at(-1)).toBe(copy)
   })
 })
 
@@ -187,8 +227,7 @@ describe('IMPS-2116 -- a calendar with Exceptions (Project 2007 and later)', () 
   })
 
   it('IMPS-2116: Exceptions GRS cannot read still make the DayType 0 rows copies, and both are written back once', async () => {
-    const sixSpans = `<WorkingTimes>${'<WorkingTime><FromTime>08:00:00</FromTime><ToTime>09:00:00</ToTime></WorkingTime>'.repeat(6)}</WorkingTimes>`
-    const unread = listed(newRow(NEW_YEAR).replace('</Exception>', `${sixSpans}</Exception>`))
+    const unread = listed(newRow(NEW_YEAR).replace('</Exception>', `${SIX_SPANS}</Exception>`))
     const built = await openedWith(mspdiFile(COPY, unread))
     expect(built.loop.document().scheduleData.calendars?.[0]?.exceptions).toBeUndefined()
     expect(weekDayRowsIn(exported(built)).at(-1)).toBe(COPY)
@@ -244,5 +283,92 @@ describe('IMPS-2116 -- editing the exception days drops the copies', () => {
     await built.press(HOLIDAY_SETTINGS, 'IC-138')
     expect(isWorkingOn(built, '2027-01-09'), 'premise: Saturday works now').toBe(true)
     expect(weekDayRowsIn(exported(built)).slice(-2).join('')).toBe(COPIES)
+  })
+})
+
+/** @purity pure */
+function withExceptionsSet(document: Document, exceptions: readonly { readonly day: string; readonly dayWorking: boolean }[]): Document {
+  const edited = editCalendar(document, {
+    type: 'replaceCalendarRules',
+    exceptions: exceptions.map((one) => ({ fromDate: one.day, toDate: one.day, type: 1, dayWorking: one.dayWorking })),
+  })
+  if (!edited.ok) throw new Error(`premise: CM-39 was refused: ${JSON.stringify(edited)}`)
+  return edited.document
+}
+
+// Spec: IMPS-2116, EX-4
+describe('IMPS-2116 -- the exception days are written in one Exceptions, in date order once edited', () => {
+  const dayOff = (day: string): { readonly day: string; readonly dayWorking: boolean } => ({ day, dayWorking: false })
+
+  it('IMPS-2116: a holiday added to a file with an empty Exceptions stays after the written file is opened', async () => {
+    const built = await openedWith(mspdiFile('', '<Exceptions/>'))
+    const xml = written(withExceptionsSet(built.loop.document(), [dayOff('2027-01-05')]))
+    expect(xml.match(/<Exceptions\b/g)).toHaveLength(1)
+    expect(isWorkingOn(await openedWith(xml), '2027-01-05')).toBe(false)
+  })
+
+  it('IMPS-2116: an earlier holiday added last is written first', async () => {
+    const built = await openedWith(mspdiFile('', listed(newRow(NEW_YEAR))))
+    const xml = written(withExceptionsSet(built.loop.document(), [dayOff(NEW_YEAR), dayOff('2026-05-01')]))
+    expect(elementTexts(xml, 'FromDate')).toEqual(['2026-05-01T00:00:00', `${NEW_YEAR}T00:00:00`])
+  })
+
+  it('IMPS-2116: holidays read from DayType 0 rows are written in date order', async () => {
+    const built = await openedWith(mspdiFile(oldRow(period('2027-01-05')) + oldRow(period(NEW_YEAR)), ''))
+    expect(elementTexts(exported(built), 'FromDate')).toEqual([`${NEW_YEAR}T00:00:00`, '2027-01-05T00:00:00'])
+  })
+
+  it('IMPS-2116: an unedited calendar keeps the order of the file, and an overlapped day counts the same after a round trip', async () => {
+    const working = newRow('2027-01-05').replace('<DayWorking>0<', '<DayWorking>1<')
+    const long = newRow(NEW_YEAR).replace(period(NEW_YEAR), period(NEW_YEAR, '2027-01-10'))
+    const built = await openedWith(mspdiFile('', listed(working + long)))
+    expect(elementTexts(exported(built), 'FromDate')).toEqual(['2027-01-05T00:00:00', `${NEW_YEAR}T00:00:00`])
+    expect(isWorkingOn(built, '2027-01-05')).toBe(true)
+    expect(isWorkingOn(await openedWith(exported(built)), '2027-01-05')).toBe(true)
+  })
+
+  it('CM-39: sending the exception days back in the order of the file changes nothing', async () => {
+    const built = await openedWith(mspdiFile(oldRow(period(NEW_YEAR)), listed(newRow('2027-01-05') + newRow(NEW_YEAR))))
+    const document = built.loop.document()
+    const edited = editCalendar(document, { type: 'replaceCalendarRules', exceptions: document.scheduleData.calendars?.[0]?.exceptions ?? [] })
+    expect(edited.ok && edited.document).toBe(document)
+  })
+})
+
+// Spec: IMPS-2116, MG-5
+describe('IMPS-2116 -- the copies outside the edit command', () => {
+  const COPY = oldRow(period(NEW_YEAR))
+
+  it('IMPS-2116: a GRS JSON whose exception days were deleted by hand writes no copy', async () => {
+    const built = await openedWith(mspdiFile(COPY, listed(newRow(NEW_YEAR))))
+    const document = built.loop.document()
+    const calendars = document.scheduleData.calendars?.map(({ exceptions: _deleted, ...rest }) => rest) ?? []
+    const read = documentFromJson(jsonFromDocument({ ...document, scheduleData: { ...document.scheduleData, calendars } }))
+    if (!read.ok) throw new Error('premise: the GRS JSON was refused')
+    const xml = written(read.document)
+    expect(xml).not.toContain('<Exceptions')
+    expect(elementTexts(xml, 'DayType')).toEqual(['1', '2', '3', '4', '5', '6', '7'])
+    expect(isWorkingOn(await openedWith(xml), NEW_YEAR)).toBe(true)
+  })
+
+  it.each([
+    ['copies alone', COPY, 1],
+    ['a weekday as well', COPY.replace('<DayType>0<', '<DayType>7<'), 2],
+  ])('MG-5: merging a file whose calendar differs by %s', async (_what, row, expected) => {
+    const built = await openedWith(mspdiFile('', listed(newRow(NEW_YEAR))))
+    const other = mspdiFile('', listed(newRow(NEW_YEAR)))
+    const changed = row.includes('<DayType>7<')
+      ? other.replace(/<WeekDay><DayType>7<\/DayType>.*?<\/WeekDay>/s, '<WeekDay><DayType>7</DayType><DayWorking>1</DayWorking></WeekDay>')
+      : other.replace('</WeekDays>', `${row}</WeekDays>`)
+    expect(changed, 'premise: the calendars differ').not.toBe(other)
+    const current = built.loop.document()
+    const outcome = importDocument({
+      current, incoming: (await openedWith(changed)).loop.document(), format: 'mspdi', choice: 'merge', isValidationPassed: true,
+      isAnotherOpenInProgress: false, isUnsavedEditsDiscardConfirmed: true, defaultSettings: current.documentSettings ?? {}, importSessionId: 'cr-920-c7',
+      merge: { mapping: { kind: 'allDifferent' }, profileConflict: 'keepExisting', settingsConflict: 'keepExisting' },
+    })
+    if (!outcome.ok) throw new Error(`premise: the merge was refused: ${JSON.stringify(outcome)}`)
+    expect(outcome.document.scheduleData.tasks, 'premise: the file was merged').toHaveLength(2)
+    expect(outcome.document.scheduleData.calendars).toHaveLength(expected)
   })
 })

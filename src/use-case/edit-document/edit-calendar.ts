@@ -6,6 +6,7 @@
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {
   dayOf,
+  instantOf,
   isSameDay,
   isSameWorkingTimeSet,
   nextIssuedUid,
@@ -20,7 +21,6 @@ import type {
   Calendar,
   CalendarDay,
   Exception,
-  MspdiValue,
   Passthrough,
   Project,
   ScheduleData,
@@ -30,7 +30,7 @@ import type {
 } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
 import type { EditReport, EditResult, Refusal } from './edit-document'
-import { acceptedEdit, isSameValue, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
+import { acceptedEdit, fieldOf, isSameValue, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
 import { recountedPercentComplete } from './percent-complete'
 
 // <generated -- do not edit by hand>
@@ -168,27 +168,33 @@ function isSameException(left: Exception, right: Exception | undefined): boolean
   return isSameDay(leftFrom, rightFrom) && isSameDay(leftTo, rightTo) && isSameValue(leftRest, rightRest)
 }
 
+/** @purity pure */
+function isSameList(left: readonly Exception[], right: readonly Exception[]): boolean {
+  return left.length === right.length && left.every((one, index) => isSameException(one, right[index]))
+}
+
+// Spec: IMPS-2116
+// Why: ordered as edited, not as written, so of two overlapping days the file and the document count the same one.
+/** @purity pure */
+function inDateOrder(exceptions: readonly Exception[]): readonly Exception[] {
+  const at = (one: Exception): number => instantOf(one.fromDate) ?? Number.MAX_SAFE_INTEGER
+  return [...exceptions].sort((a, b) => at(a) - at(b))
+}
+
 // Spec: WC-7, FR-031, JDG-3309
 /** @purity pure */
 function withExceptions(calendar: Calendar, exceptions: readonly Exception[] | undefined): Calendar {
   if (exceptions === undefined) return calendar
   const held = calendar.exceptions ?? []
-  const isSame = exceptions.length === held.length && exceptions.every((one, index) => isSameException(one, held[index]))
-  if (isSame) return calendar
+  const stamped = inDateOrder(stampedExceptions(held, exceptions))
+  if (isSameList(exceptions, held) || isSameList(stamped, held)) return calendar
   const { exceptions: _dropped, ...rest } = withoutExceptionDayCopies(calendar)
-  return exceptions.length === 0 ? rest : { ...rest, exceptions: stampedExceptions(held, exceptions) }
-}
-
-type HeldValues = Readonly<Record<string, MspdiValue>>
-
-/** @purity pure */
-function isHeldValues(value: MspdiValue | undefined): value is HeldValues {
-  return typeof value === 'object' && !Array.isArray(value)
+  return exceptions.length === 0 ? rest : { ...rest, exceptions: stamped }
 }
 
 /** @purity pure */
-function isExceptionDayCopy(row: MspdiValue): boolean {
-  const dayType = isHeldValues(row) ? row['DayType'] : undefined
+function isExceptionDayCopy(row: unknown): boolean {
+  const dayType = fieldOf(row, 'DayType')
   return typeof dayType === 'string' && /^\s*[+-]?0+\s*$/.test(dayType)
 }
 
@@ -196,17 +202,15 @@ function isExceptionDayCopy(row: MspdiValue): boolean {
 // Why: a copy left behind would bring a deleted holiday back, since a file without Exceptions is read from its copies.
 /** @purity pure */
 function withoutExceptionDayCopies(calendar: Calendar): Calendar {
-  const passthrough = calendar.grs?.passthrough
-  const weekDays = passthrough?.['WeekDays']
-  if (!isHeldValues(weekDays) || weekDays['WeekDay'] === undefined) return calendar
-  const { WeekDay: held, ...others } = weekDays
-  const rows = Array.isArray(held) ? held : [held]
+  const { WeekDays: weekDays, ...others } = calendar.grs?.passthrough ?? {}
+  if (typeof weekDays !== 'object' || !('WeekDay' in weekDays)) return calendar
+  const { WeekDay: held, ...strays } = weekDays
+  const rows = [held].flat()
   const kept = rows.filter((row) => !isExceptionDayCopy(row))
   if (kept.length === rows.length) return calendar
-  const left: HeldValues = kept.length === 0 ? others : { ...others, WeekDay: kept }
-  const { WeekDays: _copies, ...untouched } = passthrough ?? {}
-  const carried: Passthrough = Object.keys(left).length === 0 ? untouched : { ...untouched, WeekDays: left }
-  return withOptional(calendar, 'grs', Object.keys(carried).length === 0 ? undefined : { passthrough: carried })
+  const left: Passthrough = kept.length === 0 ? strays : { ...strays, WeekDay: kept }
+  const passthrough: Passthrough = Object.keys(left).length === 0 ? others : { ...others, WeekDays: left }
+  return withOptional(calendar, 'grs', Object.keys(passthrough).length === 0 ? undefined : { passthrough })
 }
 
 // Spec: FR-057, CM-39, WT-6, WT-7, WT-10, IMPS-910
