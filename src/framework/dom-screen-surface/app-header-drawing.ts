@@ -170,15 +170,19 @@ export const WIDEST_ENTRANCE_VAR = '--grs-widest-entrance'
 /** @purity pure */
 const widestEntranceCss = (): string => `var(${WIDEST_ENTRANCE_VAR},${entranceOuterWidthPx()}px)`
 
-const COMMANDS_OF_HEADER = new WeakMap<HTMLElement, HTMLElement>()
+// Why: the header holds its commands row (RVF-51): fillAppHeader keeps it and removes every other child.
+/** @purity semi-pure-mutable */
+function heldHeaderCommandsOf(header: HTMLElement): HTMLElement | undefined {
+  const held = Array.from(header.childNodes).find((one) => (one as Partial<Element>).getAttribute?.('data-role') === ROLE.headerCommands)
+  return held as HTMLElement | undefined
+}
 
 /** @purity non-pure */
 function headerCommandsOf(host: Document, header: HTMLElement): HTMLElement {
-  const held = COMMANDS_OF_HEADER.get(header)
+  const held = heldHeaderCommandsOf(header)
   if (held !== undefined) return held
   const commands = part(host, 'span', ROLE.headerCommands, STYLE.headerCommands)
   followHeaderCommands(commands)
-  COMMANDS_OF_HEADER.set(header, commands)
   return commands
 }
 
@@ -194,7 +198,7 @@ function followHeaderCommands(commands: HTMLElement): void {
 
 /** @purity non-pure */
 export function remarkHeaderCommands(header: HTMLElement): void {
-  const commands = COMMANDS_OF_HEADER.get(header)
+  const commands = heldHeaderCommandsOf(header)
   if (commands !== undefined) atNextPaint(/** @purity semi-pure-mutable */ () => scrolledCommandsMark(commands))
 }
 
