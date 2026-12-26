@@ -29,9 +29,9 @@
 
 出たこと（今のコードとの違い）: 3 つ。どれも 5 節に書き、6 節に直す波を置いた。
 
-1. ⛔ **取次の保存は、名替えの 2 回目が失敗すると、元の名のファイルを残さない**（`D-1`、不具合）。
-2. ⚠️ ページの保存で、書き込みの流れを開いた後の失敗が `RS-76` ではなく `RS-3` で告げられる（`D-2`、表 T-065 の `IF-3` との食い違い）。
-3. ⚠️ 締め切りの値がコードの定数で、設定値の行を読まない（`D-3`。本 CR で `S-654` を足したので、コードを生成した定数へ寄せる）。
+1. ⛔ **取次の保存は、名替えの 2 回目が失敗すると、元の名のファイルを残さない**（違い 1、不具合）。
+2. ⚠️ ページの保存で、書き込みの流れを開いた後の失敗が `RS-76` ではなく `RS-3` で告げられる（違い 2、表 T-065 の `IF-3` との食い違い）。
+3. ⚠️ 締め切りの値がコードの定数で、設定値の行を読まない（違い 3。本 CR で `S-654` を足したので、コードを生成した定数へ寄せる）。
 
 出たこと（OKPN・OMPV、規則 07 の R2）: 足したデータの要素は設定値 `S-654` の 1 つである。`S-654` は 1 種類の値（取次がページへ送った呼び出しの締め切り、ミリ秒の整数）だけを取り、値は 1 つの意味（締め切り）だけを持つ —— `watchChanges` の待ちの頭打ち（40000 ms）とも生死の間（15000 ms）とも兼ねない。`S-654` は文書に保存しないので、`GRS JSON` の鍵にならない。
 
@@ -45,6 +45,7 @@
 4. ⭐ **取次の名替えの 2 回目が失敗したときの手当てを「`.bak` を元の名へ戻してから断る」にした**（`IMPS-2112`）。もう 1 つの択（先に新しい中身を別の名で残して名を告げる）は、取次が断りの文に新しい場所を書くので、外に出る文の裁定が要る。
 5. ⭐ **Gherkin の場面は本 CR の 7 節に置き、`08-10-test.md` へはまだ当てていない。** `08-10-test.md` は本スレッドの触ってよいファイルの外である。場面の番号は当てる回に振る —— 番号を草案で取ると、当てる日までに別の枝が同じ番号を使いうる（規則 02 の 2.5）。
 6. ⭐ **ページの保存の「元のファイルを残す」は、閲覧環境の約束（File System Access の書き込みの流れは閉じたときに初めて中身を置き換える）に頼る形で書いた**（`IMPS-2111`）。`GRS` が自分で一時ファイルを作る道は、ページからは無い。
+7. ⭐ **`NFR-017` の起点のユニットを 表 T-075 の `UF-51`（ページのファイルの置き場）の 1 つにし、型を `OW-4`（横断）とした。** 試験 `cr-435` は 1 つの要求を 1 つのユニットにだけ名指させる。`NFR-017` は取次（`UF-187`）と一括の書き込みの組み立て（`UF-9`）にも及ぶが、最も重い保存の途中の失敗（`IMPS-2111`）を起点にした。
 
 ---
 
@@ -52,11 +53,11 @@
 
 | # | 故障 | 今のコードの動き（読んだ所） | 仕様の行 | 本 CR |
 | --- | --- | --- | --- | --- |
-| 1 | **保存の途中の失敗（ページ）** —— 書き込みの流れを開いた後に書けない・閉じられない（容量が足りないときを含む） | 流れを閉じる前に失敗すると `abort` で捨てる。元のファイルは置き換わらない。`documentFileSaved` を送らないので、未保存の印と上書きする先は動かない（`file-system-access-file-store.ts` の `writeBytesToFile`、`document-file-flow.ts` の `writeGrsJson`） | 画面の側は `FR-096` の `IMPS-1050`。**元のファイルの側は無かった** | **足した `IMPS-2111`**。知らせは `D-2` |
-| 2 | **保存の途中の失敗（取次の ⑨）** | 一時ファイルに書いてから名を替える。**2 回目の名替えが失敗すると、元の中身は `<名>.bak` にだけ残り、元の名のファイルが無くなる**（`mcp-relay-server.ts` の `writeSaveTarget`、611〜620 行） | `_assets/design-mcp-relay.md` の 5 節（「途中で止まっても前の中身が残る」）。要求の行は無かった | **足した `IMPS-2112`**。直しは `D-1` |
+| 1 | **保存の途中の失敗（ページ）** —— 書き込みの流れを開いた後に書けない・閉じられない（容量が足りないときを含む） | 流れを閉じる前に失敗すると `abort` で捨てる。元のファイルは置き換わらない。`documentFileSaved` を送らないので、未保存の印と上書きする先は動かない（`file-system-access-file-store.ts` の `writeBytesToFile`、`document-file-flow.ts` の `writeGrsJson`） | 画面の側は `FR-096` の `IMPS-1050`。**元のファイルの側は無かった** | **足した `IMPS-2111`**。知らせは 違い 2 |
+| 2 | **保存の途中の失敗（取次の ⑨）** | 一時ファイルに書いてから名を替える。**2 回目の名替えが失敗すると、元の中身は `<名>.bak` にだけ残り、元の名のファイルが無くなる**（`mcp-relay-server.ts` の `writeSaveTarget`、611〜620 行） | `_assets/design-mcp-relay.md` の 5 節（「途中で止まっても前の中身が残る」）。要求の行は無かった | **足した `IMPS-2112`**。直しは 違い 1 |
 | 3 | **`Agent API` の一括の書き込みが途中で止まった** —— 命令が拒否された | 全部の命令を検証してから 1 か所で差し替える。1 つでも拒否されれば何も差し替えない（`document-change-plan.ts` の `planDocumentChange`） | 表 T-035 の `AG-3`、表 T-067 の `WS-3`・`WS-6` | 指すだけ |
 | 4 | 同 —— 命令を当てている途中で例外で止まった | 組み立ては純な関数で、差し替えは後の 1 か所なので、文書は変わらない。ページは JSON-RPC の誤りを返し、取次は MCP の誤りにする（`relayed-call.ts` の `answerRelayedCall`） | **無かった**（`AG-3` は拒否だけを言う） | **足した `IMPS-2113`**（今のコードが守る） |
-| 5 | **取次の締め切りを過ぎた** | 45000 ms（`DEFAULT_CALL_DEADLINE_MS`）で `relayTimedOut` を返す。後から来た答えは捨てる。送り直しは `expectedStamp` が要るので、先の書き込みが確定していれば `staleStamp` で断られる | 表 T-035 の `AG-12` の ⑥（短い締め切りで断る）、`_assets/design-mcp-relay.md` の 5 節（45 秒）。値の行と要求の行は無かった | **足した `IMPS-2114` と `S-654`**。コードの直しは `D-3` |
+| 5 | **取次の締め切りを過ぎた** | 45000 ms（`DEFAULT_CALL_DEADLINE_MS`）で `relayTimedOut` を返す。後から来た答えは捨てる。送り直しは `expectedStamp` が要るので、先の書き込みが確定していれば `staleStamp` で断られる | 表 T-035 の `AG-12` の ⑥（短い締め切りで断る）、`_assets/design-mcp-relay.md` の 5 節（45 秒）。値の行と要求の行は無かった | **足した `IMPS-2114` と `S-654`**。コードの直しは 違い 3 |
 | 6 | 読み込みの途中の失敗（開く・開き直す・重ねる） | 読めなければ `RS-1`〜`RS-4`、思いがけない失敗は `RS-75`。読めた後にだけ文書を置き換える（`document-file-flow.ts` の `openDocumentIntoHold`） | `UC-018` の RJ1（形式の検証の失敗）、表 T-065 の `IF-3`（`RS-75`）。**読む途中の失敗で画面の文書を保つ行は無かった** | **足した `IMPS-2115`**（今のコードが守る） |
 | 7 | 保存先が無い・書けない（ページ） | 権限が無い → `RS-1`、開いたファイルが無い → `RS-2`、閲覧環境に面が無い → `RS-3` | 表 T-233 の `RS-1`・`RS-2`・`RS-3`、`FR-060` | 指すだけ |
 | 8 | 保存先が無い・書けない（取次） | フォルダが無ければ作る。作れない・書けない → `saveFolderUnavailable` | `_assets/design-mcp-relay.md` の 5 節の「保存」 | 指すだけ |
@@ -74,6 +75,7 @@
 | `docs/spec/spec-ch4-17.md` | 4.2 の末尾（`NFR-009` の後）に `NFR-017`（STATEMENT・ORIGIN・RATIONALE・親 `GL-012`・`GL-010`）と 表 T-751（`IMPS-2111`〜`IMPS-2115`） |
 | `docs/spec/_source/settings.json` | 表 T-206 の `S-583` の後に `S-654`（取次の呼び出しの締め切り、45000 ms） |
 | `docs/spec/_assets/design-mcp-relay.md` | 5 節の「保存」に 1 文（`.bak` を元の名へ戻してから断る）。「締め切り」の値を `S-654` の指しに替え、見込みの注を `S-654` へ移した |
+| `docs/spec/spec-ch5-01.md` | 5.3 の「負う要求」の欄の結びの数（175 件・`NFR` 16 件・名指す 154 件 → 176 件・17 件・155 件）と、表 T-075 の `UF-51`（`file-system-access-file-store.ts`）の「負う要求」に `NFR-017`（`OW-4`）。調整役が本スレッドの触ってよいファイルに足した（範囲はこの 2 か所だけ） |
 | 生成物 | `npm run gen`（`tbl-settings.md`・`tbl-row-id-prefixes.md`）、`npm run gen:relations`（`source-relations.json`）、`npm run gen:tests`（`docs/development-records/test-inventory.md` —— 試験の無い要求に `NFR-017` が加わった。6 節の波が試験を足すと消える） |
 
 ### 2.1 数の予測と実測
@@ -111,9 +113,9 @@ impact.py T-206: 296 行 → 297 行、指す要求 72 件 —— どの要求�
 
 | ID | 違い | 重さ | 読んだ所 |
 | --- | --- | --- | --- |
-| `D-1` | ⛔ 取次が上書きするとき、`rename(元 → 元.bak)` の後の `rename(一時 → 元)` が失敗すると、`catch` が一時ファイルを消して `saveFolderUnavailable` を返す。元の名のファイルは無くなり、前の中身は `.bak` にだけ残る。断りの文は `.bak` を言わない。Windows では、書いたばかりの一時ファイルをウイルス対策ソフトや同期のソフトが掴み、名替えが `EPERM`・`EBUSY` で失敗することがある。**中身は消えないが、`IMPS-2112` の「同じ名で残す」に背く** | 中（データは `.bak` から戻せる） | `src/framework/mcp-relay-server/mcp-relay-server.ts` の `writeSaveTarget`（611〜620 行） |
-| `D-2` | ⚠️ ページの保存で、書き込みの流れを開いた後の `write`・`close` の失敗を、ファイルの置き場が `unavailable` として返し、`NOTICE_REASON_OF_FILE_FAULT` が `RS-3`（この環境では行えなかった）で告げる。表 T-065 の `IF-3` は、書く道の思いがけない失敗を `RS-76`（途中で失敗した、書けていないかもしれない）で告げると定める。人は失敗を知るので文書は失わないが、理由を取り違える | 低 | `src/framework/file-system-access-file-store/file-system-access-file-store.ts` の `writeBytesToFile`（224〜231 行）、`src/framework/single-html-shell/outcome-notices-and-questions.ts` の `NOTICE_REASON_OF_FILE_FAULT` |
-| `D-3` | ⚠️ 締め切りが定数 `DEFAULT_CALL_DEADLINE_MS = 45_000` で、`S-654` を読まない。値は同じである | 低 | `mcp-relay-server.ts` の 123 行 |
+| 違い 1 | ⛔ 取次が上書きするとき、`rename(元 → 元.bak)` の後の `rename(一時 → 元)` が失敗すると、`catch` が一時ファイルを消して `saveFolderUnavailable` を返す。元の名のファイルは無くなり、前の中身は `.bak` にだけ残る。断りの文は `.bak` を言わない。Windows では、書いたばかりの一時ファイルをウイルス対策ソフトや同期のソフトが掴み、名替えが `EPERM`・`EBUSY` で失敗することがある。**中身は消えないが、`IMPS-2112` の「同じ名で残す」に背く** | 中（データは `.bak` から戻せる） | `src/framework/mcp-relay-server/mcp-relay-server.ts` の `writeSaveTarget`（611〜620 行） |
+| 違い 2 | ⚠️ ページの保存で、書き込みの流れを開いた後の `write`・`close` の失敗を、ファイルの置き場が `unavailable` として返し、`NOTICE_REASON_OF_FILE_FAULT` が `RS-3`（この環境では行えなかった）で告げる。表 T-065 の `IF-3` は、書く道の思いがけない失敗を `RS-76`（途中で失敗した、書けていないかもしれない）で告げると定める。人は失敗を知るので文書は失わないが、理由を取り違える | 低 | `src/framework/file-system-access-file-store/file-system-access-file-store.ts` の `writeBytesToFile`（224〜231 行）、`src/framework/single-html-shell/outcome-notices-and-questions.ts` の `NOTICE_REASON_OF_FILE_FAULT` |
+| 違い 3 | ⚠️ 締め切りが定数 `DEFAULT_CALL_DEADLINE_MS = 45_000` で、`S-654` を読まない。値は同じである | 低 | `mcp-relay-server.ts` の 123 行 |
 
 ⭐ ページの保存の元のファイル（`IMPS-2111`）、一括の書き込みの例外（`IMPS-2113`）、読み込みの途中の失敗（`IMPS-2115`）は、今のコードが守る。足りないのは試験である（6 節の波 W4）。
 
@@ -121,9 +123,9 @@ impact.py T-206: 296 行 → 297 行、指す要求 72 件 —— どの要求�
 
 | 波 | 中身 | 触るファイル | 見込み（実装 / 確かめ） |
 | --- | --- | --- | --- |
-| W1（`D-1`） | 取次の保存で、2 回目の名替えが失敗したら `.bak` を元の名へ戻してから一時ファイルを消して断る。新しくファイルを作る場合（`.bak` を作らない場合）は今のまま。試験は `node:fs/promises` の `rename` を 2 回目だけ失敗させ、元の名のファイルが前の中身を持つこと、`.bak` が残らないか前の世代のままであること、一時ファイルが残らないことを確かめる | `src/framework/mcp-relay-server/mcp-relay-server.ts`、`tests/contract/cr-922-*.contract.test.ts`（新） | 1.5 時間 / 0.5 時間 |
-| W2（`D-2`） | 書き込みの流れを開いた後の失敗に、ファイルの置き場の新しい理由（内部の名。例 `writeBroke`）を与え、`RS-76` で告げる。流れを開けない失敗は今のまま（権限 → `RS-1`、ほか → `RS-3`）。試験は書き込みか閉じることが拒否する偽の取っ手で、元のバイト列が変わらないこと・`abort` を呼ぶこと・未保存の印が残ること・`RS-76` を告げることを確かめる | `src/adapter/file-gateway/file-store.ts`、`src/framework/file-system-access-file-store/file-system-access-file-store.ts`、`src/framework/single-html-shell/outcome-notices-and-questions.ts`、`tests/contract/if-3-file-store.test.ts` か新しい試験 | 2 時間 / 0.5 時間 |
-| W3（`D-3`） | `S-654` を生成器の群に足し、取次は生成した定数を読む（規則 02 の 3.5 —— 設定値の行は生成器の群に載るまで `src` に出ない）。試験は定数が `S-654` の既定と同じこと | `tools/generate_entity_types.py`、生成物、`mcp-relay-server.ts` | 1 時間 / 0.5 時間 |
+| W1（違い 1） | 取次の保存で、2 回目の名替えが失敗したら `.bak` を元の名へ戻してから一時ファイルを消して断る。新しくファイルを作る場合（`.bak` を作らない場合）は今のまま。試験は `node:fs/promises` の `rename` を 2 回目だけ失敗させ、元の名のファイルが前の中身を持つこと、`.bak` が残らないか前の世代のままであること、一時ファイルが残らないことを確かめる | `src/framework/mcp-relay-server/mcp-relay-server.ts`、`tests/contract/cr-922-*.contract.test.ts`（新） | 1.5 時間 / 0.5 時間 |
+| W2（違い 2） | 書き込みの流れを開いた後の失敗に、ファイルの置き場の新しい理由（内部の名。例 `writeBroke`）を与え、`RS-76` で告げる。流れを開けない失敗は今のまま（権限 → `RS-1`、ほか → `RS-3`）。試験は書き込みか閉じることが拒否する偽の取っ手で、元のバイト列が変わらないこと・`abort` を呼ぶこと・未保存の印が残ること・`RS-76` を告げることを確かめる | `src/adapter/file-gateway/file-store.ts`、`src/framework/file-system-access-file-store/file-system-access-file-store.ts`、`src/framework/single-html-shell/outcome-notices-and-questions.ts`、`tests/contract/if-3-file-store.test.ts` か新しい試験 | 2 時間 / 0.5 時間 |
+| W3（違い 3） | `S-654` を生成器の群に足し、取次は生成した定数を読む（規則 02 の 3.5 —— 設定値の行は生成器の群に載るまで `src` に出ない）。試験は定数が `S-654` の既定と同じこと | `tools/generate_entity_types.py`、生成物、`mcp-relay-server.ts` | 1 時間 / 0.5 時間 |
 | W4（試験だけ） | `IMPS-2113`（例外で止まった一括の書き込みで文書・刻印・履歴が変わらない）、`IMPS-2114`（締め切りの後の答えを捨てる・同じ刻印の送り直しを `staleStamp` で断る）、`IMPS-2115`（読む途中の失敗で文書・未保存の印・上書きする先が変わらない） | `tests/contract/cr-922-*.test.ts`（新） | 1.5 時間 / 0.5 時間 |
 | W0（Designer） | 7 節の場面を `08-10-test.md` に当て、`SCN-` の番号を振る | `docs/spec/08-10-test.md`（`docs/development-records/test-records/manual-scenarios.md` は要らない —— どれも機械で走る） | 0.5 時間 / 0.5 時間 |
 
@@ -203,9 +205,10 @@ PR の本文に貼る。
 ## 11. 台帳に写す文（Integrator へ）
 
 - `docs/review/b14-whole-spec-review-2026-11-28.md` の `RVF-28`: 「仕様を `CR-922` で直した（`NFR-017`・表 T-751・`S-654`）。コードの直しは `CR-922` の 6 節の W1〜W4。」
+- 申し送り: `spec-ch5-01.md` の 5.3 の結びの数（要求 176 件・`NFR` 17 件・名指す 155 件）は、ほかの PR が要求を足すと取り込みのときにずれる。取り込んだ後に `npx vitest run tests/contract/cr-435-every-requirement-names-a-unit.contract.test.ts` で数え直す。
 - `defects.md` に 2 行（番号は Integrator が振る）:
-  - 「取次の保存で、`.bak` へ移した後の名替えが失敗すると、元の名のファイルが無くなり、前の中身は `.bak` にだけ残る（`IMPS-2112`、`CR-922` の `D-1`）。直しは `CR-922` の W1。」
-  - 「ページの保存で、書き込みの流れを開いた後の失敗を `RS-3` で告げ、表 T-065 の `IF-3` の `RS-76` で告げない（`IMPS-2111`、`CR-922` の `D-2`）。直しは `CR-922` の W2。」
+  - 「取次の保存で、`.bak` へ移した後の名替えが失敗すると、元の名のファイルが無くなり、前の中身は `.bak` にだけ残る（`IMPS-2112`、`CR-922` の 違い 1）。直しは `CR-922` の W1。」
+  - 「ページの保存で、書き込みの流れを開いた後の失敗を `RS-3` で告げ、表 T-065 の `IF-3` の `RS-76` で告げない（`IMPS-2111`、`CR-922` の 違い 2）。直しは `CR-922` の W2。」
 
 ## 12. 本 CR の持ち物でない物
 

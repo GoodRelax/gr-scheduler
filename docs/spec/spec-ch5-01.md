@@ -621,7 +621,7 @@ src/
 | UF-206 | `SingleHtmlShell` | `beneath-picture-hold.ts` | `non-pure` | 下の絵の断片の並びを、断片を組んだフレームの表示位置（錨）と組む範囲（`NFR-002` の 表 T-743 の `IMPS-2053`）と一緒に覚え、絵が読むものが同じあいだ使い回す（表 T-071a の `CE-5`、`IMPS-2054`）。<br>表示位置だけが動いたフレームでは、錨からの平行移動の量と、フレームごとに組む断片（`IMPS-2053` が ①〜⑤ に挙げる断片だけ）だけを `SvgRenderer` に組ませ、`IF-1` へ渡す。<br>本ユニットは、`NFR-002` の 表 T-743 の `IMPS-2082` の組み直す契機の ⓐ（読むものが変わった、画面の領域を含む）を自分の鍵で判じ、ⓑ（描く範囲が組む範囲を出る前・ズーム）は `SvgRenderer` の `beneathPictureShiftOf`（表 T-064 の `PI-19`）の答えに従う。<br>本ユニットがズームの設定の名（`S-75` の `dayWidthPx` と `S-628` の `verticalZoom`）を知るのは、ズームの設定と、ズームの設定で作り直した配置と幾何だけが変わったフレームを、ⓐ と ⓑ に分けるためである —— ズームであるかを判じるのは `SvgRenderer`（`UF-254`）であり、本ユニットではない。<br>どちらかが当たるフレームで、本ユニットは断片を組み直して錨を置き直す。<br>指の位置は鍵から外し、絵が指から読むもの（`beneathPointerReadingOf`）を鍵に入れる | — |
 | UF-49 | `DomSvgSurface` | `dom-svg-surface.ts` | `non-pure` | `CP-26` —— `IF-1` を画面に実装する。<br>下の絵の断片を鍵ごとに 1 つの子の要素として持ち、文字列が前と違う断片だけを差し替え、並びから消えた断片を外す（表 T-071a の `CE-14`）。<br>層と座標の組ごとに入れ物を 1 つ持ち、平行移動の量が変わったフレームは入れ物の `transform` の属性だけを書き換える（`IMPS-2053`・`IMPS-2054`）。<br>重ねの絵を、下の絵の手前に載せる | — |
 | UF-50 | `DomInputSource` | `dom-input-source.ts` | `non-pure` | `CP-27` | — |
-| UF-51 | `FileSystemAccessFileStore` | `file-system-access-file-store.ts` | `semi-pure-mutable` ／ `non-pure` | `CP-28` | — |
+| UF-51 | `FileSystemAccessFileStore` | `file-system-access-file-store.ts` | `semi-pure-mutable` ／ `non-pure` | `CP-28` | `NFR-017`（`OW-4`） |
 | UF-53 | `BrowserClipboard` | `browser-clipboard.ts` | `non-pure` | `CP-30` | — |
 | UF-54 | `CanvasRasterizer` | `canvas-rasterizer.ts` | `semi-pure-mutable` | `CP-31` | — |
 | UF-55 | `Selection` | `selection.ts` | `pure` | `CP-32` | `FR-081`（`OW-1`） |
@@ -707,8 +707,8 @@ src/
 
 **「負う要求」の欄の結び。**
 
-`01-04-requirements.md` が持つ要求は 175 件である（`FR` が 159 件、`NFR` が 16 件）。  
-そのうち 154 件は、上の欄が起点のユニットを名指している。
+`01-04-requirements.md` が持つ要求は 176 件である（`FR` が 159 件、`NFR` が 17 件）。  
+そのうち 155 件は、上の欄が起点のユニットを名指している。
 
 ⛔ **起点のユニットを持たない要求が 7 件ある** —— どれも 表 T-277 の `OW-5` である。  
 `OW-5` は表 T-075 の欄に立たないので、確かめる手立てを本段が名指す。
