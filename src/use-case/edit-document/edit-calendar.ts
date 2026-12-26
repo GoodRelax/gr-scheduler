@@ -253,7 +253,6 @@ function stampedExceptions(held: readonly Exception[], incoming: readonly Except
 }
 
 // Spec: WT-10, EX-4, IMPS-910
-// Why: a text with no readable day is kept as it came; stamping it would have to invent the day.
 /** @purity pure */
 function writtenDayText(
   heldText: string | undefined,

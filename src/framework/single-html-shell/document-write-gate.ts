@@ -130,8 +130,6 @@ export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 't
 }
 
 // Spec: HF-15, HF-17, OP-10, CM-111, CM-120
-// Why: a zoom the picture holds unstored goes with the place, or the write snaps the picture back; its vertical half
-// rides in CM-120, which keeps the stored depth and adds no undo step (ZE-12).
 /** @purity non-pure */
 export function writeScrollPlace(hands: Pick<FrameLoopHands, 'writeDocument'>, place: ScrollPlace, frame: FrameValues): void {
   const zoom = frame.unstoredZoom

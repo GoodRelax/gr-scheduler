@@ -204,7 +204,6 @@ function strokeRefusals(command: string, widthRow: BoundRow, stroke: unknown): r
 const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/
 
 // Spec: IV-14, AT-113, AT-117, AT-118, JDG-3261
-// Why: a new date-time must be a command date-time; a last day that is no day is refused under IV-14 (unusableDate).
 /** @purity pure */
 function dayRefusals(command: string, row: string, text: unknown, isDayOnly: boolean, held?: unknown): readonly Refusal[] {
   const isForm = isDayOnly ? typeof text === 'string' && DAY_TEXT.test(text) : text === held || isCommandDateTime(text)
