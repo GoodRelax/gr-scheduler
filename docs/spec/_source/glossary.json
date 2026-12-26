@@ -254,6 +254,14 @@
    }
   },
   {
+   "key": "findingItems",
+   "parent": "screen",
+   "title": {
+    "en": "Items of a delay diagnosis finding",
+    "ja": "遅延診断の指摘の項目"
+   }
+  },
+  {
    "key": "notices",
    "parent": "screen",
    "title": {
@@ -24186,6 +24194,176 @@
     "JDG-3512"
    ],
    "xSpecTableRowId": "FM-8",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemStopDate",
+   "label": {
+    "en": "Stop Date",
+    "ja": "中断日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the stop of the task (the end of the actual work so far).",
+    "ja": "遅延診断レポートの指摘で、タスクの stop（ここまでの実際の作業の終わり）を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-7",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemParentTaskCandidates",
+   "label": {
+    "en": "Parent Task Candidates",
+    "ja": "親タスクの候補"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the tasks that may be the parent of a task whose parent is not determined.",
+    "ja": "遅延診断レポートの指摘で、親が 1 つに決まらないタスクの、親になりうるタスクを示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-14",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemChildEarliestPlannedStart",
+   "label": {
+    "en": "Earliest Planned Start of the Child Tasks",
+    "ja": "子タスクの最も早い予定開始日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the earliest planned start among the child tasks.",
+    "ja": "遅延診断レポートの指摘で、子タスクの予定開始日のうち最も早い日を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-17",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemChildLatestPlannedFinish",
+   "label": {
+    "en": "Latest Planned Finish of the Child Tasks",
+    "ja": "子タスクの最も遅い予定終了日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the latest planned finish among the child tasks.",
+    "ja": "遅延診断レポートの指摘で、子タスクの予定終了日のうち最も遅い日を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-17",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemChildEarliestActualStart",
+   "label": {
+    "en": "Earliest Actual Start of the Child Tasks",
+    "ja": "子タスクの最も早い実績開始日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the earliest actual start among the child tasks.",
+    "ja": "遅延診断レポートの指摘で、子タスクの実績開始日のうち最も早い日を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-17",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemChildLatestActualFinish",
+   "label": {
+    "en": "Latest Actual Finish of the Child Tasks",
+    "ja": "子タスクの最も遅い実績終了日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the latest actual finish among the child tasks.",
+    "ja": "遅延診断レポートの指摘で、子タスクの実績終了日のうち最も遅い日を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-17",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemPredecessorPlannedStart",
+   "label": {
+    "en": "Predecessor's Planned Start",
+    "ja": "先行の予定開始日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the planned start of the predecessor of the dependency.",
+    "ja": "遅延診断レポートの指摘で、依存の先行の予定開始日を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-18",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemPredecessorPlannedFinish",
+   "label": {
+    "en": "Predecessor's Planned Finish",
+    "ja": "先行の予定終了日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the planned finish of the predecessor of the dependency.",
+    "ja": "遅延診断レポートの指摘で、依存の先行の予定終了日を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-18",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemPredecessorActualStart",
+   "label": {
+    "en": "Predecessor's Actual Start",
+    "ja": "先行の実績開始日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the actual start of the predecessor of the dependency.",
+    "ja": "遅延診断レポートの指摘で、依存の先行の実績開始日を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-18",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "findingItemPredecessorActualFinish",
+   "label": {
+    "en": "Predecessor's Actual Finish",
+    "ja": "先行の実績終了日"
+   },
+   "definition": {
+    "en": "The item of a finding of the Delay Diagnosis Report that shows the actual finish of the predecessor of the dependency.",
+    "ja": "遅延診断レポートの指摘で、依存の先行の実績終了日を示す項目。"
+   },
+   "xGroup": "findingItems",
+   "xSpecTableRowId": "FV-18",
    "xUses": [
     "screen",
     "spec"

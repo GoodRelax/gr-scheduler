@@ -1042,7 +1042,7 @@
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 107
+   "count": 117
   },
   {
    "from": "docs/spec/_source/glossary.json",
@@ -1247,7 +1247,7 @@
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 198
+   "count": 201
   },
   {
    "from": "docs/spec/_source/row-id-prefixes.json",
@@ -1663,6 +1663,7 @@
    "FN": 5,
    "FO": 18,
    "FU": 5,
+   "FV": 18,
    "FX": 8,
    "G": 14,
    "GA": 23,

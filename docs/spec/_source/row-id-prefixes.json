@@ -730,6 +730,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "FV",
+   "standsFor": "Finding Value",
+   "meaning": {
+    "en": "An item of the values that a finding of the Delay Diagnosis Report shows beside the aspect word (table T-751)",
+    "ja": "遅延診断レポートの指摘が観点の語の後ろに添える値の項目（表 T-751）"
+   },
+   "section": "T-751",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "FX",
    "standsFor": "Fit span fiXed",
    "meaning": {

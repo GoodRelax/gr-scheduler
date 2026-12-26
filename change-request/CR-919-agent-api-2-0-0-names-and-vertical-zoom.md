@@ -150,6 +150,12 @@ BGQA100 の答え（`JDG-4842`、2026-12-26。オーナーが a を選んだ）�
 40. ⭐ （`cr-822`）Agent API の呼び出しの形の指紋の 2.0.0 の組を、本 PR の最後の形（`AV-16`・`AV-4` の後）の指紋にした。2.0.0 は出していないので、組を足さずに直した（1.0.0 と同じ扱い。試験の注に書いた）。
 41. ⭐ （波 A の頼み、`JDG-4810`）疑義と記載漏れに別々の行 ID を付けた。新しい表 T-750（`spec-ch4-07.md`、表 T-347 の後）に `DK-1`（疑義）と `DK-2`（記載漏れ）を置き、当たるタスクの条件を表 T-347 の `DT-1` から移した。`DT-1` は 2 つを `DK-1`・`DK-2` で指す。ほかのステータスは今の行（`DG-1`〜`DG-4`、`DX-9`）がそのまま指す。語は用語集の `suspicion`（疑義）・`omission`（記載漏れ）のままで、新しい語は無い。行の頭 `DK`（Diagnosis Kind）を `row-id-prefixes.json` に足した。画面の辞書の `delayReportStatuses` は `DX-3` の 1 行を `DK-1`・`DK-2` の 2 行に分け、生成器の `DELAY_REPORT_STATUSES` を `('DG-1', 'DK-1', 'DK-2', 'DG-2', 'DG-3', 'DG-4', 'DX-9')` にする —— **波 A**（読む側と同じ巡）。試験 `cr-716` の 3 つの文は、文が移った 表 T-750 の行を読むようにした。
 
+BGQA98 の問 1（オーナーが a を選んだ）と BGQA104（問 1〜3 をオーナーが全部 a で答えた、2026-12-26）を当てた。どちらも BOSS-Coordinator が頼んだ:
+
+42. ⭐ （BGQA98 の問 1 の a、PR 184 の頼み）表 T-373 の `FA-7`（`VC-7`、未着手なのに中断か再開の日を持つ）の修正方法を「同じ `Task` に `VC-6` が立っていなければ選ぶ、立っていれば手で修正」にした。`VC-6` が立つ間に中断の値を外すと、`actualFinish` が `actualStart` 無しに残り、表 T-019 のどの状態にも当たらないため。`FA-6` を当てると `Task` は完了（`PA-5`）になって `stop` が消え、`VC-7` も消える。命令・開く欄・traces は変えていない。試験 `cr-731-t-373-the-rows-that-mend-themselves` の 1 件（4 つの修正方法の数え方）は PR 184 の作り手が直す。src（`delay-fix-methods.ts`）も PR 184。
+43. ⭐ （BGQA104、Verifier の指摘 M-1）遅延診断の指摘の文に出ていた鍵の名と保存の形（`childTaskUids=5,8`・`actualStart=null` など）を、画面の言葉にする仕様を書いた。新しい表 T-751（`spec-ch4-07.md`、表 T-750 の後。行 `FV-1`〜`FV-18`）が、文の形（日本語「観点の語（項目: 値、項目: 値）」、英語「aspect (Item: value; Item: value)」）、値の種類ごとの書き方（日付・タスク「名前（UID n）」・タスクの並び・百分率・依存の種別・ラグ、空は「（空白）」）、鍵ごとの項目の名を持つ。項目の名は表 T-016 の語と用語集の `childTask` を使い、無い 10 個（中断日・親タスクの候補・子タスクの最も早い／遅い 4 つ・先行の 4 つ）を用語集の新しい群 `findingItems`（`findingItem…`）に足した。`milestone` は書かない（観点の語が言い切っている）。表 T-347 の `DT-7` は 表 T-751 を指す。行の頭 `FV`（Finding Value）を `row-id-prefixes.json` に足した。コード（辞書の文型と群、生成器、`findingText`、試験）は**コードの波**が当てる（下の 11 節）。
+   ⚠️ 記載漏れの指摘は、親が 1 つに決まらない指摘（`VO-4`）も「実績が入力されていない」で始まる。語は足していない（新しい語なのでオーナーの裁定を取る。案は 11 節）。
+
 ---
 
 ## 1. 版
@@ -245,20 +251,13 @@ BGQA100 の答え（`JDG-4842`、2026-12-26。オーナーが a を選んだ）�
 
 ## 6. 検査（本 PR の頭）
 
-検査の要約の行は PR の本文に貼る。③ の 29〜40 の後の頭で測り直した（2026-12-26）。
+検査の要約の行は PR の本文に貼る。③ の 42・43 の後の頭で測り直した（2026-12-26。土台は PR 201 の頭 `283f4c66` で、波 A・B が入っている）。
 
-- 生成: `npm run gen:check` は**赤**で、出るのは `MISSING` の 3 行だけ（表 T-075 の `planned-batch.ts`・`search-answer.ts`・`selection-answer.ts` が src に無い）。3 つは波 B（PR 202）が作る。`npm run gen` は空のファイルを作るが、本枝には入れない（波 B のファイルと重ならないため）。
-- 仕様の検査: `bash .claude/skills/spec-graph-check/check.sh` は `FAILURES ABOVE -- red: 24 18 26b 37 58 66 85 97`。本 PR の前の基準は `red: 37 58 66 85 97`。増えた 3 つの理由:
-  - 18: 表 T-075 の 3 ファイルが src に無い（上の `MISSING` と同じ）。波 B が入ると消える。
-  - 24: `check-development-record.py` が、表 T-075 にあって src に無い `search-answer.ts` を読もうとして `FileNotFoundError` で止まる。波 B が入ると消える。道具が報告せずに止まるのは道具の欠陥（10 節の `defects.md` 候補）。
-  - 26b: 表 T-064 の `PI-1` に足した名（`FindingReason`・`blockerRowOf`・`findingRowOf`・`propertyRowOf`・遅延診断の型 12 個）を、本枝の `schedule.ts` がまだ export しない。波 A（PR 201）と波 B が入ると消える。
-  - 37・58・66・85・97 は前からの赤（58 はクラウドに msedge が無い）。
-- 型検査は**赤**: `npx tsc --noEmit` で `error TS` 102 件。どれも波 B のファイル（`agent-api-members.ts` 58・`relayed-call.ts` 3・`zoom-and-fit.ts` 3・`edit-document-settings.ts` 3・`document-change-plan.ts` 1、試験 14 本 34）で、波 A・B を合わせて 0 にする。
-- 単体と契約の試験: `npx vitest run` で `Test Files 16 failed | 846 passed (862)`、`Tests 60 failed | 65218 passed | 53 expected fail | 24 skipped | 10 todo`。落ちる 16 本の内訳:
-  - 波 B の一覧（7.2）の 12 本: `cr-765-t-107`・`cr-765-t-400`・`cr-765-the-agent-api-type-and-the-relayed-params`・`cr-766-t-108`・`cr-766-the-applycommands-input`・`cr-766-the-command-unions`・`cr-766-the-generators`・`cr-796-s2`・`cr-796-s3`・`cr-796-s4`・`cr-806-m`・`dfc-2642`。
-  - `units.contract`（9 件）: 表 T-075 の 3 ファイルが無い。波 B が入ると消える。
-  - `cr-593-a-held-field-keeps-its-text-while-the-zoom-moves`・`w3-t4-a-saved-export-span-draws-one-picture`: `editDocumentSettings` が縦ズームを書かなくなった命令を、波 B の前の `edit-document-settings.ts` が `malformedRequest` で断る。前の頭 `163f43e4` でも同じ 4 件が落ちる。波 B のファイルで直る。
-  - `cr-618`: 波 A まで赤（③ の 24）。
+- 生成: `npm run gen:check` は緑（終わりの値 0）。
+- 仕様の検査: `bash .claude/skills/spec-graph-check/check.sh` は `FAILURES ABOVE -- red: 23 37 55 58 66 85 97`。土台 `283f4c66` は `red: 23 37 55 58 66 85`。増えた 97 は、表 T-751 の 18 行にまだ実装が無いため（`below-unbuilt: 409 > 391 held`、増えた 18 は `FV-1`〜`FV-18`）。コードの波が入ると消える。
+  - 23・37・55・58・66・85 は土台からの赤（58 はクラウドに msedge が無い）。
+- 型検査: `npm run typecheck` は緑。build: `npm run build` は緑。
+- 単体と契約の試験: `npx vitest run` で `Test Files 1 failed | 875 passed (876)`、`Tests 1 failed | 66080 passed | 53 expected fail | 24 skipped | 10 todo (66168)`。落ちる 1 件は `cr-731-t-373-the-rows-that-mend-themselves` の「T-373 gives every row one of the four fix types, FA-3 alone by its content」で、③ の 42 の `FA-7` による。PR 184 の作り手が直す。
 - ⭐ 仕様の文を一字一句で持つ試験は、本 PR が新しい文に合わせた（弱めていない。`cr-660`・`cr-670`・`cr-716`・`cr-561`・`cr-760-clauses`・`cr-856-f`・`cr-765-the-clauses`・`cr-423`・`uf-27-28-29` の版、`cr-882`・`uf-185` の下限の版、`cr-765-the-mcp-tool-inputs-are-the-printed-arguments` の 3.1 の文と導き方、`cr-731-t-373` の欠番の行、`cr-822` の 2.0.0 の指紋、`cr-716` の 表 T-750 へ移った文）。
 - 合流で入れた 2 本の試験（PR 185 の `rvf-45-…`、PR 189 の `cr-918-w4b-…`）は、PR 196 が改めた `taskGroupLanesWidthWithoutTaskGroupPanel` の名に合わせた（合流のコミット）。
 
@@ -478,3 +477,15 @@ diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark 
 | `defects.md` 候補（再レビュー、Integrator が番号を付ける） | 「`check-development-record.py`（spec-graph-check の 24）は、表 T-075 に載って src に無いファイルで `FileNotFoundError` を出して落ちる。報告して続けるべき」 |
 | 名簿（CR の一覧） | `CR-919` を open で足し、0.1 の表の 29 行の裁定を「`CR-919` が当てる」に写す |
 | `handoff.md` | 本 PR と波 A・B は同じ取り込みで入れる（型検査）。`grsApp`・`grsRelay` の BuiltAt を上げる |
+| `rulings.md`（BGQA98 の問 1 の a の当てた所） | `CR-919`（PR 195）: 表 T-373 の `FA-7` を「同じ `Task` に `VC-6` が立っていなければ選ぶ、立っていれば手で修正」にした（③ の 42）。src と試験は PR 184 |
+| `rulings.md`（BGQA104 の問 1〜3 の a の当てた所） | `CR-919`（PR 195）: 表 T-751（`FV-1`〜`FV-18`）と 表 T-347 の `DT-7`、用語集の群 `findingItems` の 10 語（③ の 43）。用語集の 10 語の `checkedBasis` には、Integrator が付けた BGQA104 の JDG の番号を足す。コードは 11 節 |
+
+## 11. コードの波に渡す直す所（BGQA104、③ の 43）
+
+- `docs/spec/_source/display-words.json`: `delayReportReasons` の `finding` の文型を、日本語「{aspect}（{values}）」、英語「{aspect} ({values})」にする。表 T-751 の行ごとの項目の名の群を足す（`FV-8` は語を持たない）。項目の名の語は 表 T-751 の「項目の名」の列のとおり。
+- `tools/generate_display_words.py`: 足した群の名簿を、表 T-751 の行から読む（`delayReportAspects` と同じ読み方）。生成物 `src/adapter/screen-renderer/display-words.json` を作り直す。
+- `src/adapter/screen-renderer/delay-diagnostics-report.ts` の `findingText`: 鍵と値を `key=value` で並べるのをやめ、表 T-751 の項目の名と値の書き方で並べる。日付は yyyy/mm/dd（時刻を表示するときは 表 T-375 の `TX-7`）、空は「（空白）」、タスクは「名前（UID n）」（名前が空なら「（名前なし）」）、タスクの並びは日本語「、」・英語「, 」、項目の区切りは日本語「、」・英語「; 」、完了率は「30%」、種別は略号、ラグはプロパティパネルの `PR-42` と同じ書き方、`milestone` は書かない。同じ文を使う 4 か所（理由の欄 `DT-7`・修正案と修正の記録の「指摘」`FM-4`・断りのお知らせ・コピーとエクスポート `RW-6`）が一緒に変わる。
+- 試験: 指摘の文を引く試験（`cr-670` ほか）を新しい文に合わせる。表 T-751 の行ごとに、日本語と英語の文を確かめる場面を足す（`VC-6`・`VC-9`・`VC-15` のラグ・`VO-4` の空の親など）。
+- 見込み: 約 2〜3 時間（Implementer 1 人）。Agent API の答え（`values` の鍵）は変えない。
+
+⚠️ 記載漏れの観点の語（新しい語。オーナーの裁定が要る。案だけ）: 今は表 T-312 の `VO-1`〜`VO-4` が全部「実績が入力されていない」で始まる。案は、`delayReportAspects` に `VO-1`〜`VO-4` の語を足し、`missingActual` を使わない形: `VO-1` 「実績開始が入力されていない」／「No actual start is entered」、`VO-2` 「予定終了日を過ぎたのに、実績終了も中断も入力されていない」／「The planned finish has passed with no actual finish or stop entered」、`VO-3` 「後続が着手しているのに、実績終了が入力されていない」／「A successor has started but no actual finish is entered」、`VO-4` 「親タスクが 1 つに決まらない」／「The parent task cannot be determined」。推奨は案のとおり（`VO-4` は実績の入れ忘れではないので、今の語が誤りを告げる）。
