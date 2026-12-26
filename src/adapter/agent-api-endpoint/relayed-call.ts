@@ -8,6 +8,8 @@
 import {
   messageOf,
   type AgentApi,
+  type DelayDiagnosisPartName,
+  type DocumentPartName,
   type ExportOutcome,
   type ImportSource,
   type TableWindowName,
@@ -139,7 +141,7 @@ function answerWatch(api: AgentApi, sendNotice: (notice: unknown) => void): Rela
 /** @purity non-pure */
 async function answerPng(api: AgentApi): Promise<RelayedAnswer> {
   const exported: ExportOutcome<Uint8Array> = await api.exportPng()
-  return { result: exported.isAccepted ? { isAccepted: true, value: base64Of(exported.value) } : exported }
+  return { result: exported.isAccepted ? { isAccepted: true, exportedContent: base64Of(exported.exportedContent) } : exported }
 }
 
 /** @purity non-pure */

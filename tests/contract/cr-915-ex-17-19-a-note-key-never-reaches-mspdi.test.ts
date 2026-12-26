@@ -298,10 +298,10 @@ describe('CR-915 EX-17 to EX-19 through the Agent API', () => {
     const json = api.exportJson()
     const mspdi = api.exportMspdi()
     if (!json.isAccepted || !mspdi.isAccepted) throw new Error('premise: both exports are accepted')
-    const after = opened(json.value)
+    const after = opened(json.exportedContent)
     expect(tasksOf(after).find((one) => one.uid === other.uid)?.name).toBe('renamed by an AI')
     expect(notesOf(after)).toEqual(notesOf(start))
-    expectNoNoteElement(mspdi.value, 'exportMspdi')
+    expectNoNoteElement(mspdi.exportedContent, 'exportMspdi')
   })
 
   // Spec: EX-19, EX-17
@@ -317,7 +317,7 @@ describe('CR-915 EX-17 to EX-19 through the Agent API', () => {
     const { [GRS_NOTE_KEYS.importedNamespace]: namespace, ...rest } = project.grs.passthrough as Passthrough
     project.grs.passthrough = { ...rest, xmlns: namespace }
     source['grsJsonVersion'] = '1.0.0'
-    await api.importDocument({ text: JSON.stringify(source) } as never)
+    await api.importDocument({ grsJsonText: JSON.stringify(source) })
     if (handed === null) throw new Error('premise: the road was handed the document')
     const carried = (handed as Document).scheduleData.project?.grs?.passthrough ?? {}
     expect(carried[GRS_NOTE_KEYS.importedNamespace]).toBe(PARTNER_NAMESPACE)

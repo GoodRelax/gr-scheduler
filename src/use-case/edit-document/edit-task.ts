@@ -22,6 +22,7 @@ import {
   acceptedEdit,
   editedRecord,
   hyperlinkRefusals,
+  isCommandDateTime,
   isSameValue,
   listsOf,
   refusedEdit,
@@ -218,13 +219,20 @@ export function checkDay(text: string): DayCheck {
   return { ok: true, day }
 }
 
+// Spec: IV-14, T-108, JDG-3261
+/** @purity pure */
+export function checkDateTime(text: string, held?: string): DayCheck {
+  if (text !== held && !isCommandDateTime(text)) return { ok: false, what: `is not a date: ${text}` }
+  return checkDay(text)
+}
+
 const NO_REFUSALS: readonly Refusal[] = []
 
 // Spec: IV-14, FR-012
 /** @purity pure */
-export function planDateRefusals(row: string, start: string, finish: string): readonly Refusal[] {
-  const from = checkDay(start)
-  const to = checkDay(finish)
+export function planDateRefusals(row: string, start: string, finish: string, held?: Pick<Task, 'start' | 'finish'>): readonly Refusal[] {
+  const from = checkDateTime(start, held?.start)
+  const to = checkDateTime(finish, held?.finish)
   const faults: Refusal[] = []
   if (!from.ok) faults.push(reject(row, 'IV-14', `start ${from.what}`))
   if (!to.ok) faults.push(reject(row, 'IV-14', `finish ${to.what}`))
@@ -234,9 +242,9 @@ export function planDateRefusals(row: string, start: string, finish: string): re
 
 // Spec: IV-14, CM-105
 /** @purity pure */
-function deadlineRefusals(task: Task): readonly Refusal[] {
+function deadlineRefusals(task: Task, held: Task): readonly Refusal[] {
   if (task.deadline === undefined) return NO_REFUSALS
-  const checked = checkDay(task.deadline)
+  const checked = checkDateTime(task.deadline, held.deadline)
   return checked.ok ? NO_REFUSALS : [reject('CM-105', 'IV-14', `deadline ${checked.what}`)]
 }
 
@@ -270,8 +278,8 @@ function editTaskFields(
   if (!written.ok) return refusedEdit([unwrittenEditRefusal('CM-105', written)])
   const next = written.record
   const faults = [
-    ...planDateRefusals('CM-105', next.start, next.finish),
-    ...deadlineRefusals(next),
+    ...planDateRefusals('CM-105', next.start, next.finish, task),
+    ...deadlineRefusals(next, task),
     ...slopeRefusals('CM-105', next),
     ...parentRefusals(document, next, written.setPointers),
     ...hyperlinkRefusals('CM-105', next.hyperlinkAddress),

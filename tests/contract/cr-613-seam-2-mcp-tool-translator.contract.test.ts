@@ -243,9 +243,9 @@ describe('SEAM-2 mcpToolResultOf: the page\'s answer becomes the tool\'s answer'
     expect(got.structuredContent).toEqual(result)
   })
 
-  it('design 3.1: exportPng\'s base64 value is returned as an MCP image', () => {
+  it('design 3.1: exportPng\'s base64 exportedContent is returned as an MCP image', () => {
     const base64 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3]).toString('base64')
-    const got = mcpToolResultOf('exportPng', { result: { isAccepted: true, value: base64 } })
+    const got = mcpToolResultOf('exportPng', { result: { isAccepted: true, exportedContent: base64 } })
     expect(got.content).toEqual([{ type: 'image', data: base64, mimeType: 'image/png' }])
     expect(got.isError ?? false).toBe(false)
   })

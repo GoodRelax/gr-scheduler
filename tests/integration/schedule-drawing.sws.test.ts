@@ -1421,21 +1421,21 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
         placed.y + placed.planHeight / 2,
         6,
       )
-      expect(placed.labelPlacement, '| LP-1 | `===` | 出す | 入る | 基準の開始から `S-584` だけ右 | マーカーの右端 ＋ `S-32` |').toBe('inside')
+      expect(placed.labelPlacement, '| LP-1 | `===` | 出す | 入る | 基準の開始から `S-584` だけ右 | マークの右端 ＋ `S-32` |').toBe('inside')
       expect(
         marker.center.x - marker.radius,
-        '| LP-1 | `===` | 出す | 入る | 基準の開始から `S-584` だけ右 | マーカーの右端 ＋ `S-32` |',
+        '| LP-1 | `===` | 出す | 入る | 基準の開始から `S-584` だけ右 | マークの右端 ＋ `S-32` |',
       ).toBeCloseTo((placed.actualX ?? 0) + settingNumber('S-584') * DISPLAY_RATIO, 6)
       const label = geometryOf(drawn, 1).label
       expect(label, 'the name is drawn').not.toBeNull()
       if (label === null) return
       expect(
         label.x + label.width + NOT_STORED_SIZES['S-260'],
-        '⭐ 「入る」とは、（マーカーを出すなら `S-584` ＋ マーカーの径 ＋ `S-32`、出さないなら `S-31`）＋ 名前の幅 ＋ 実績の終了の内側の幅（表 T-206 の `S-260`）が、基準の幅以下であることとすること（MUST）。',
+        '⭐ 「入る」とは、（マークを出すなら `S-584` ＋ マークの径 ＋ `S-32`、出さないなら `S-31`）＋ 名前の幅 ＋ 実績の終了の内側の幅（表 T-206 の `S-260`）が、基準の幅以下であることとすること（MUST）。',
       ).toBeLessThanOrEqual(actualRight + 1e-9)
       expect(
         marker.center.x + marker.radius,
-        '⛔ 名称ラベルをマーカーの左に置いてはならない（MUST NOT） —— どのタスクグループでも左から マーカー → 名前 の順である。',
+        '⛔ 名称ラベルをマークの左に置いてはならない（MUST NOT） —— どのタスクグループでも左から マーク → 名前 の順である。',
       ).toBeCloseTo(label.x - SETTINGS_CONSTANTS.labelGap * DISPLAY_RATIO, 6)
     },
   )
@@ -1473,7 +1473,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       expect(placed.labelPlacement, 'premise: the name does not fit the dummy (LP-2)').toBe('right')
       expect(
         marker.center.x - marker.radius - holdRight,
-        '| LP-2 | `===` | 出す | 入らない | 基準の終了から `S-584` だけ右 | マーカーの右端 ＋ `S-32` |',
+        '| LP-2 | `===` | 出す | 入らない | 基準の終了から `S-584` だけ右 | マークの右端 ＋ `S-32` |',
       ).toBeCloseTo(settingNumber('S-584') * DISPLAY_RATIO, 6)
     },
   )

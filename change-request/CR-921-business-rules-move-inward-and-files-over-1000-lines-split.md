@@ -197,7 +197,7 @@
 | `search-panel-drawing.ts`（1,295） | 262–331、400–688 → `UF-275` `table-window-grid-drawing.ts`。838–1128 → `UF-276` `table-window-reading.ts`。1129–1219 は表 T-071a のキャッシュの持ち主なので残す | 1c |
 | `document-file-flow.ts`（1,268） | 5 節の M5 | 2a |
 | `properties-panel-drawing.ts`（1,211） | 483–757 → `UF-278` `assignee-choice-drawing.ts`。900–1035 → `UF-279` `two-line-choice-drawing.ts` | 1c |
-| `agent-api-members.ts`（1,120） | 純粋な側 489–576、579–638、667–709、721–759、828–937、955–963、1014–1036、1068–1076、1102–1111、1171–1183、1220–1239、1261–1269、1360–1390 → `UF-280` `agent-api-answers.ts` | 3a |
+| `agent-api-members.ts`（1,120） | 純粋な側 489–576、579–638、667–709、721–759、828–937、955–963、1014–1036、1068–1076、1102–1111、1171–1183、1220–1239、1261–1269、1360–1390 → `UF-280` `agent-api-answers.ts` ⚠️ `UF-280` の役は選択と検索のほかの答えの形である。選択の答えと検索の答えは PR 195 が足した `UF-295` `selection-answer.ts`・`UF-296` `search-answer.ts`（`AgentApiEndpoint`、`pure`）が持ち、3a は移さない | 3a |
 | `import-document.ts`（1,111） | 702–1112 → `UF-281` `merged-objects.ts` | 1b |
 | `item-grab.ts`（1,081） | 586–662、870–1008 → `UF-282` `annotation-grab.ts` | 1b |
 | `schedule-task-figures.ts`（1,001） | 217–386 → `UF-283` `progress-mark-figures.ts` | 1b |
@@ -234,7 +234,7 @@
 ## 8. 波（3 本の Implementer が並べて直せる形）
 
 3 本の筋は 1a → 2a → 3b、1b → 2b → 3a、1c → 2c → 3c である。筋の間で同じ時期に同じコードのファイルを直さない（下の ⚠️ の共有のファイルを除く）。
-⭐ 波 1 は本 PR の頭から切る。本 PR の枝は PR 195（`da8ef674`、PR 188・190・196 を含む）・PR 193・PR 187 を合わせてある。develop に入った後は develop から切る。
+⭐ 取り込みの順は PR 199 → PR 195 と `CR-919` の波 A・B → 本 PR → PR 200 である。波 1 は本 PR の頭から切る。本 PR の枝は PR 195（`da8ef674`、PR 188・190・196 を含む）・PR 193・PR 187 を合わせてある。develop に入った後は develop から切る。
 
 | 波 | 中身 | 触るファイル（ほかは読むだけ） | 前に入っているべき物 | 見積もり（推測、I の時間） |
 |:---|:---|:---|:---|:---|

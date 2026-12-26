@@ -236,12 +236,24 @@ const KEYED_CASES: readonly OutsideCase[] = [
   {
     undoRow: 'UN-8',
     commandRow: 'CM-111',
-    settingRows: ['S-75', 'S-76'],
-    keys: ['dayWidthPx', 'verticalZoom.ratio'],
-    expected: [11.25, 3],
+    settingRows: ['S-75'],
+    keys: ['dayWidthPx'],
+    expected: [11.25],
     command: {
       type: commandKindOf('CM-111'),
-      set: { dayWidthPx: 11.25, verticalZoom: { ratio: 3 } },
+      set: { dayWidthPx: 11.25 },
+    } as unknown as DocumentCommand,
+    before: [],
+  },
+  {
+    undoRow: 'UN-8',
+    commandRow: 'CM-120',
+    settingRows: ['S-76', 'S-629'],
+    keys: ['verticalZoom.ratio', 'verticalZoom.automaticallyShownDepth'],
+    expected: [3, 2],
+    command: {
+      type: commandKindOf('CM-120'),
+      set: { verticalZoom: { ratio: 3, automaticallyShownDepth: 2 } },
     } as unknown as DocumentCommand,
     before: [],
   },
@@ -276,14 +288,13 @@ const KEYED_CASES: readonly OutsideCase[] = [
   {
     undoRow: 'UN-8',
     commandRow: 'CM-111',
-    settingRows: ['S-75', 'S-76', 'S-630'],
-    keys: ['dayWidthPx', 'verticalZoom.ratio', 'scrollPosition.leftEdgeDay', 'scrollPosition.topEdgeTaskGroupId'],
-    expected: [15, 4, '2026-06-01', FIRST_GROUP_ID],
+    settingRows: ['S-75', 'S-630'],
+    keys: ['dayWidthPx', 'scrollPosition.leftEdgeDay', 'scrollPosition.topEdgeTaskGroupId'],
+    expected: [15, '2026-06-01', FIRST_GROUP_ID],
     command: {
       type: commandKindOf('CM-111'),
       set: {
         dayWidthPx: 15,
-        verticalZoom: { ratio: 4 },
         scrollPosition: {
           type: 'fixed',
           leftEdgeDay: '2026-06-01',

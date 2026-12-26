@@ -139,7 +139,8 @@ export { commandFromFieldCommit } from './field-commit'
 export { isScrollbarThumbPress } from './frame-drags'
 export { diagnosisRowAskedOf, isPointerRelease, markerOperatedTaskUidOf, screenEventFromFieldCommit, screenEventFromInput } from './screen-state-input'
 export { selectionFromInput } from './selection-input'
-export { fitWrites, settingsAtDepth, taskGroupBandCeilingOf, wheelZoomNotchesAnswer, zoomEntranceEndsOf } from './zoom-and-fit'
+export { agentVerticalZoomWrites, fitWrites, settingsAtDepth, taskGroupBandCeilingOf, wheelZoomNotchesAnswer, zoomEntranceEndsOf } from './zoom-and-fit'
+export type { AgentVerticalZoomCommand } from './zoom-and-fit'
 
 export type PressRow = 'PTD-7' | 'PTD-1' | 'PTD-2' | 'PTD-3' | 'PTD-4' | 'PTD-4a' | 'PTD-5'
 
@@ -830,16 +831,16 @@ export const ENTRY = {
   interactionRecord: 'IC-76',
   closeSurface: 'IC-52',
   paletteGrabBand: 'IC-53',
-  taskGroupExpanderOpen: 'IC-58',
-  taskGroupExpanderClose: 'IC-59',
-  taskGroupExpanderCloseBelow: 'IC-77',
-  taskGroupExpanderOpenOneLevel: 'IC-90',
+  expandBelowButton: 'IC-58',
+  collapseButton: 'IC-59',
+  collapseBelowButton: 'IC-77',
+  expandOneLevelButton: 'IC-90',
   taskGroupAddChild: 'IC-91',
   taskGroupExpanderOpenAll: 'IC-74',
   taskGroupExpanderCloseAll: 'IC-78',
   taskGroupExpanderOpenLevelZero: 'IC-92',
   taskGroupAddTopTaskGroup: 'IC-93',
-  taskGroupPin: 'IC-60',
+  pinButton: 'IC-60',
   taskGroupDelete: 'IC-82',
   taskGroupDeleteAll: 'IC-106',
   resourceList: 'IC-62',

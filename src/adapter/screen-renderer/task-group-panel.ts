@@ -235,7 +235,7 @@ function taskGroupTitleOf(
     label: shownLabel,
     wholeLabel,
     isLabelTruncated: shownLabel !== null && shownLabel !== wholeLabel,
-    expander: taskGroupButtonsOf(group, index),
+    taskGroupButtons: taskGroupButtonsOf(group, index),
     canOpenOneLevel: index.taskGroupIdsWithAChildToOpen.has(group.id),
     canAddChildTaskGroup: depth < settings.maxGroupDepth,
     isPinned,

@@ -128,9 +128,6 @@
   "DocumentStamp": {
    "ja": "表 T-064 の `PI-3`"
   },
-  "SearchRows": {
-   "ja": "表 T-064 の `PI-1`、表 T-331"
-  },
   "DocumentCommand": {
    "ja": "表 T-064 の `PI-8`、表 T-108"
   },
@@ -372,8 +369,8 @@
       "name": "includesPassthrough",
       "type": "boolean",
       "meaning": {
-       "ja": "MSPDI の持ち越しの欄（`passthrough` で始まる群と、`grs.passthrough`）を含めるか —— 省けば `false`",
-       "en": "Whether to keep the MSPDI pass-through fields (grs.passthrough); false when omitted"
+       "ja": "MSPDI の持ち越しの欄（スケジュールデータの群 `passthroughCalendars`・`passthroughTasks`・`passthroughResources`・`passthroughAssignments` と、要素ごとの `grs.passthrough`）を含めるか —— 省けば `false` で、答えはどれも持たない（文書は持ち続ける、CR-919）",
+       "en": "Whether to keep the data GRS carries over from MSPDI unread: the scheduleData groups passthroughCalendars, passthroughTasks, passthroughResources and passthroughAssignments, and the grs.passthrough key of each element. false when omitted; the answer then has none of them, though the document keeps them"
       }
      },
      {
@@ -426,7 +423,7 @@
     "returns": "DocumentStamp",
     "carries": {
      "ja": [
-      "文書の刻印。",
+      "文書刻印。",
       "楽観ロックの照合に用いる"
      ],
      "en": [
@@ -451,10 +448,11 @@
     "carries": {
      "ja": [
       "いま選ばれている対象。",
-      "選んだ順序を保つ"
+      "`isInSelectionOrder` が真のとき、`selectedItems` は人が選んだ順に並ぶ —— 範囲選択と全選択で作った選択では順が分からず、偽（表 T-023c の `SL-7b`）"
      ],
      "en": [
-      "What the person has selected now, in the order the person selected the items."
+      "What the person has selected now.",
+      "isInSelectionOrder is true when selectedItems is in the order the person selected the items, and false when the order is not known, for example after a range selection or after selecting everything."
      ]
     },
     "source": {
@@ -591,7 +589,7 @@
       "1 回に返す行は `limit` まで（上限 100）で、答えは列の一覧と全部の行数と次の `offset` を持つ（`AV-18`）。",
       "AI が列のフィルターと並べ替えを変えるのは `applyCommands` の `editTableWindow`（表 T-108 の `CM-112`）であり、人の画面の表も同じに変わる。",
       "⚠️ 検索パネルの表は `readSearchRows`（`AM-25`）が読む —— 1 つの表を読む道は 1 つである。",
-      "修正案と修正の記録の表は、`readDelayDiagnosis` の `fixProposals`・`fixLog` と同じ行を、窓が出すとおりの列でページに分けて返す（CR-814）"
+      "修正案と修正の記録の表は、`readDelayDiagnosis` の `fixProposals`・`fixLogEntries` と同じ行を、窓が出すとおりの列でページに分けて返す（CR-814）"
      ],
      "en": [
       "Returns the rows of the Delay Diagnosis Report table or the Resource List table, one page at a time, with every cell as the person sees the cell.",
@@ -599,7 +597,7 @@
       "The Delay Diagnosis Report table is built from a fresh diagnosis, as readDelayDiagnosis does; nothing on the screen or in the document changes.",
       "Up to limit rows (at most 100) are returned from offset; the answer lists the columns, the total row count and the next offset.",
       "To change a table's column filters or sort as the person would, send editTableWindow through applyCommands. The Search Window is read with readSearchRows.",
-      "The fix proposals and fix log tables list the same rows readDelayDiagnosis returns in fixProposals and fixLog, as the report window shows the rows, a page at a time."
+      "The fix proposals and fix log tables list the same rows readDelayDiagnosis returns in fixProposals and fixLogEntries, as the report window shows the rows, a page at a time."
      ]
     },
     "source": {
@@ -643,8 +641,8 @@
       "name": "parts",
       "type": "readonly DelayDiagnosisPartName[]",
       "meaning": {
-       "ja": "残す部分の名（`findings`・`bottlenecks`・`endTaskDelays`・`diagnosisBlockers`・`diagnosisMarks`・`finishedDelayContributions`・`derivedParentTasks`・`delays`・`fixProposals`・`fixLog`）—— 空なら全部、`isDiagnosed`・`statusDate`・`unreliableCount` はいつも残す（CR-803）",
-       "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLog); an empty list keeps everything. isDiagnosed, statusDate and unreliableCount are always kept; a name outside the list is refused as malformedRequest"
+       "ja": "残す部分の名（`findings`・`bottlenecks`・`endTaskDelays`・`diagnosisBlockers`・`diagnosisMarks`・`finishedDelayContributions`・`derivedParentTasks`・`delays`・`fixProposals`・`fixLogEntries`）—— 空なら全部、`isDiagnosed`・`statusDate`・`unreliableTaskCount` はいつも残す（CR-803）",
+       "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLogEntries); an empty list keeps everything. isDiagnosed, statusDate and unreliableTaskCount are always kept; a name outside the list is refused as malformedRequest"
       }
      },
      {
@@ -829,7 +827,7 @@
      ],
      "en": [
       "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied.",
-      "Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table.",
+      "Issued rows are recorded in the fix log (fixLogEntries of readDelayDiagnosis) and leave the proposals table.",
       "Unlike the screen, applyFixProposals does not save first: the step is yours, so undoEdit takes the step back; save with an export tool's fileName.",
       "Issuing does not run the diagnosis again; call runDelayDiagnosis to run the diagnosis again."
      ]
@@ -1880,7 +1878,13 @@
      {
       "type": "'finishBeforeStart'",
       "meaning": {
-       "ja": "（文書の欠陥）タスクの予定か実績の終わりが始まりより前"
+       "ja": "（文書の欠陥）タスクの予定の終わり（`finish`）が予定の始まり（`start`）より前（Chapter 6.1 の 表 T-220 の `IV-10`、JDG-4473）"
+      }
+     },
+     {
+      "type": "'actualFinishBeforeActualStart'",
+      "meaning": {
+       "ja": "（文書の欠陥）タスクの実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）が実績の始まり（`actualStart`）より前（表 T-220 の `IV-21`、JDG-4473、CR-919）"
       }
      },
      {
@@ -1904,7 +1908,7 @@
      {
       "type": "'unusableDate'",
       "meaning": {
-       "ja": "（文書の欠陥）日付・日時が読めない、または受け入れる日の外"
+       "ja": "（文書の欠陥）日付・日時が読めない、または受け入れる日の外 —— 命令のどの日付・日時の値でも同じ理由（`editDocumentSettings` の `scrollPosition.leftEdgeDay` と `fitDayRange` の日を含む、CR-919）"
       }
      },
      {
@@ -2300,7 +2304,7 @@
       }
      },
      {
-      "name": "unreliableCount",
+      "name": "unreliableTaskCount",
       "type": "number",
       "meaning": {
        "ja": "信用できない値を持つタスクの数"
@@ -2342,7 +2346,7 @@
       }
      },
      {
-      "name": "fixLog",
+      "name": "fixLogEntries",
       "type": "readonly FixLogRow[]",
       "meaning": {
        "ja": "修正の記録の行（`DX-12`） —— `fixedBy` は、その行を当てた書き手（人か AI か、AI が名乗った名）"
@@ -2519,16 +2523,16 @@
     "fields": [
      {
       "name": "taskRows",
-      "type": "SearchRows['taskRows']",
+      "type": "readonly TaskSearchRow[]",
       "meaning": {
-       "ja": "タスクの表の行のうち、`offset` から `limit` まで"
+       "ja": "タスクの表の行（`AV-40`）のうち、`offset` から `limit` まで"
       }
      },
      {
       "name": "commentBoxRows",
-      "type": "SearchRows['commentBoxRows']",
+      "type": "readonly CommentBoxSearchRow[]",
       "meaning": {
-       "ja": "コメントボックスの表の行（ページに分けない）"
+       "ja": "コメントボックスの表の行（`AV-41`、ページに分けない）"
       }
      },
      {
@@ -3333,7 +3337,7 @@
       "name": "key",
       "type": "string",
       "meaning": {
-       "ja": "修正案の鍵 —— `<findingReason>:<taskUid>:<propertyField>:<択の語>` の形（例 `dependencyCycle:12:actualStartField:-`、BGQA88 の問 9）"
+       "ja": "修正案の鍵 —— `<findingReason>:<taskUid>:<propertyField>:<相手のタスクの uid>` の形 —— 4 つ目は依存線の指摘のもう一方の端のタスクの `uid` で、同じタスクの 2 本の依存線の行を見分ける —— 行が持たない所は `-`（例 `actualFinishWithoutActualStart:7:actualStartField:-`、`dependencyBetweenParentAndChild:12:-:15`、BGQA88 の問 9、CR-919）"
       }
      },
      {
@@ -3601,10 +3605,10 @@
       }
      },
      {
-      "name": "word",
+      "name": "action",
       "type": "string",
       "meaning": {
-       "ja": "択の語（`deleteDependency`・`keepDependencyDeleteDuplicates`・`finishChildrenAtParentActualFinish`・`finishPredecessorsAtMilestoneActualFinish`・`markStarted`・`markFinished`・`markStillInProgress`・`clearSuspensionValues` ほか、JDG-4475）"
+       "ja": "択の直し（`deleteDependency`・`keepDependencyDeleteDuplicates`・`finishChildrenAtParentActualFinish`・`finishPredecessorsAtMilestoneActualFinish`・`markStarted`・`markFinished`・`markStillInProgress`・`clearSuspensionValues` ほか、JDG-4475）"
       }
      },
      {
@@ -3675,7 +3679,7 @@
       }
      },
      {
-      "name": "linkType",
+      "name": "type",
       "type": "number",
       "meaning": {
        "ja": "依存の種類（MSPDI の `Type`）"
@@ -3791,7 +3795,7 @@
       "name": "progressStatusMark",
       "type": "string",
       "meaning": {
-       "ja": "進捗ステータスマーク —— `notStarted`・`inProgress`・`finished`・`suspended`・`delay`（表 T-021 の `PM-1a`・`PM-1`・`PM-2`・`PM-3`・`PM-4`、BGQA97 の問 1）、遅延診断の印を受けたときは `unreliable`・`bottleneck`・`bottleneckPath`（JDG-3742・JDG-4398）"
+       "ja": "進捗ステータスマーク —— `notStarted`・`inProgress`・`finished`・`suspended`・`delay`（表 T-021 の `PM-1a`・`PM-1`・`PM-2`・`PM-3`・`PM-4`、BGQA97 の問 1） —— `Agent API` の答えは遅延診断を出していないときの値で返すので、この 5 つだけを持つ（`AM-25`） —— 遅延診断の値 `unreliable`・`bottleneck`・`bottleneckPath`（JDG-3742・JDG-4398）は、画面の検索パネルが診断を受けたときだけ使い、`AM-19` が返す"
       }
      },
      {
@@ -3810,9 +3814,9 @@
      },
      {
       "name": "taskGroupId",
-      "type": "string",
+      "type": "string | null",
       "meaning": {
-       "ja": "タスクグループの `id`"
+       "ja": "タスクグループの `id` —— どのタスクグループにも入らないときは `null`"
       }
      }
     ],
@@ -3849,16 +3853,16 @@
      },
      {
       "name": "leaderTargetDay",
-      "type": "string",
+      "type": "string | null",
       "meaning": {
-       "ja": "線先が立つ日時（`SQ-9`）"
+       "ja": "線先が立つ日時（`SQ-9`） —— 線先が日に立たないときは `null`"
       }
      },
      {
       "name": "taskGroupId",
-      "type": "string",
+      "type": "string | null",
       "meaning": {
-       "ja": "タスクグループの `id`"
+       "ja": "タスクグループの `id` —— どのタスクグループにも入らないときは `null`"
       }
      }
     ],
@@ -3998,7 +4002,7 @@
     "name": "DelayDiagnosisPartName",
     "shape": "union",
     "lead": {
-     "ja": "`AM-19` の `parts` が名指せる部分の名 —— 次のどれか 1 つ —— 名は `AV-9` の欄の名と同じで、いつも残す欄（`isDiagnosed`・`statusDate`・`unreliableCount`）を除く —— 生成器が `AV-9` と照らす（CR-919）"
+     "ja": "`AM-19` の `parts` が名指せる部分の名 —— 次のどれか 1 つ —— 名は `AV-9` の欄の名と同じで、いつも残す欄（`isDiagnosed`・`statusDate`・`unreliableTaskCount`）を除く —— 生成器が `AV-9` と照らす（CR-919）"
     },
     "variants": [
      {
@@ -4056,9 +4060,9 @@
       }
      },
      {
-      "type": "'fixLog'",
+      "type": "'fixLogEntries'",
       "meaning": {
-       "ja": "`AV-9` の `fixLog`"
+       "ja": "`AV-9` の `fixLogEntries`"
       }
      }
     ],

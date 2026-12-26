@@ -8,7 +8,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
 
 # Assumptions
 - Base year: [the year to use when the original does not show one, e.g. 2026]
-- Days off: [e.g. Saturdays and Sundays; if left blank, keep the base document's calendar (Monday to Friday are working days)]
+- Days off: [e.g. Saturdays and Sundays; if left blank, keep the base document's project calendar (Monday to Friday are working days)]
 - How to split task groups: [e.g. one task group per heading at the left edge / one task group per person; if blank, follow the original's layout]
 - Color mode: [palette / free; if blank, palette]
   - palette: a color is {"type": "palette", "name": N}, where N is the closest of these 10 names: "white" "black" "dimGray" (dark gray) "lightGray" (light gray) "red" "blue" "yellow" "green" "orange" "purple". The colors can be chosen again inside GRS later
@@ -36,7 +36,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - style is {"color": the color of the original's task group band (background), chosen by the color mode}, except that a task group cannot be "black". Leave out style when the band has no color of its own.
    - Always have at least one task group.
 4. Keep horizontal lines (important)
-   - Within one task group, GRS stacks tasks automatically, earliest start first, into the topmost lane where they do not overlap. So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To prevent this:
+   - Within one task group, GRS stacks tasks automatically, earliest start first, into the first lane where they do not overlap, counted from the bottom (documentSettings.taskPlacementDirection "bottomToTop"; with "topToBottom", counted from the top). So items that sat in one horizontal line in the original can be pushed into different lanes by other items in the same task group. To keep such a line in one lane:
    - Inside a heading row of the original, when two or more tasks or milestones sit in one horizontal line at the same height, treat them as one line. Their shapes may differ (a bar and a ◇ at the same height form one line together).
    - For each line, create a child task group one level below the heading task group (a task group whose parentTaskGroupId is the heading task group's id), and put every item of the line in that child task group. Put only that line's items in the child task group.
    - Give the child task groups siblingIndex 0, 1, 2 … from the line that is highest in the original.
@@ -53,6 +53,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
      - Done: dates in actualStart and actualFinish, percentComplete is 100.
      - In progress: dates in actualStart and stop (the last day the actual has reached), percentComplete as read (left out if unreadable).
      - Not started, or no actuals drawn: leave out actualStart, stop, actualFinish and percentComplete.
+     - GRS counts percentComplete again from these dates and the plan when GRS opens the document, and replaces a value that differs (GRS then tells how many tasks GRS recounted).
      - The last day of the actual must not be before actualStart.
    - Leave out resume, resumeValid, deadline, notes and calendarUid.
    - For a dependency (an arrow joining two tasks), add {"predecessorUid": uid of the earlier task, "type": 1, "linkLag": 0, "lagFormat": 7} to the later task's predecessorLinks. type is 0 = finish to finish, 1 = finish to start, 2 = start to finish, 3 = start to start. linkLag is in tenths of a minute whatever lagFormat says (lagFormat 7 only says it is shown in days). A day is project.minutesPerDay minutes, {{S-128}} when it is absent: no lag is 0, and a lag of 2 days is 2 × the minutes of a day × 10 (2 × {{S-128}} × 10 when project.minutesPerDay is absent). A task with no arrow into it has no predecessorLinks.
@@ -72,7 +73,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
      - A chevron (>===>): "chevron"
      - A thin arrow (--->): "arrow"
      - A line with dots at both ends (*----*): "dumbbell"
-   - A milestone has no taskShape. Its milestoneShape is the closest of "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug". For any other symbol, leave out milestoneShape.
+   - A milestone has no taskShape. Its milestoneShape is the closest of "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug". For any other symbol, still choose the closest one, and list it under "Could not match". A milestone always has milestoneShape: GRS refuses a milestone without one.
    - fill is {"color": the fill color} and stroke is {"color": the outline color, "widthPx": the outline thickness}, both chosen from the original's colors by the color mode. A bar with no fill (outline only) has no fill; a bar with no outline has no stroke. Never leave out both.
    - Match color gradients to the original:
      - A gradient that fades into the background or transparency: use the strong end's color as the fill, and express the fading part as a slope from step 6.
@@ -102,7 +103,7 @@ You are an expert at reading and converting schedules. Read the attached schedul
    - Every task has grs.taskGroupId and grs.style
    - Every predecessorUid, grs.taskGroupId, parentTaskUid, parentTaskGroupId and assignments' taskUid / resourceUid exists
    - Every task group has a name
-   - No task has finish before start. Milestones have the same start and finish, and a milestoneShape or none, never a taskShape
+   - No task has finish before start. Milestones have the same start and finish, and a milestoneShape, never a taskShape
    - Tasks with slopes are rectangle or chevron, have a finish, and the two slopes together do not exceed the span in calendar days
    - Items that sat in one horizontal line at the same height (even with different shapes) are in one task group that holds only them (except a heading task group that holds nothing but that line). Child task group names are at most 3 words in English and 2 words in Japanese. Task group depth is 3 or less
    - Colors use only the forms the color mode allows, and no style leaves out both fill and stroke

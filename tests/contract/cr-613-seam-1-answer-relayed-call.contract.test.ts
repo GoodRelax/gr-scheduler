@@ -77,7 +77,7 @@ const refusalOf = (member: string): Record<string, unknown> => ({
 
 const valueOf = (member: string, mode: Mode, args: readonly unknown[]): unknown => {
   if (member === 'exportPng') {
-    return mode === 'answer' ? { isAccepted: true, value: PNG_BYTES } : { isAccepted: false, refusal: refusalOf(member) }
+    return mode === 'answer' ? { isAccepted: true, exportedContent: PNG_BYTES } : { isAccepted: false, refusal: refusalOf(member) }
   }
   if (ANSWERS_ACCEPTED.has(member)) {
     return mode === 'answer'
@@ -189,7 +189,7 @@ describe('SEAM-1 answerRelayedCall: every member answers what a direct call answ
   it('design 3.2: exportPng\'s bytes come back as their base64 string', async () => {
     const { api } = fakeApi('answer')
     const answer = await answerRelayedCall(api, callOf('exportPng'), noNotice)
-    expect(resultOf(answer)).toEqual({ isAccepted: true, value: Buffer.from(PNG_BYTES).toString('base64') })
+    expect(resultOf(answer)).toEqual({ isAccepted: true, exportedContent: Buffer.from(PNG_BYTES).toString('base64') })
   })
 
   it('AG-8 / SEAM-1: exportPng\'s refusal is unchanged', async () => {

@@ -47,7 +47,7 @@ import {
   dependencyShapeOf,
   drawnDependenciesOf,
   hasPlanDates,
-  laneIndexesOf,
+  stackTierIndexesOf,
   lineIndexOf,
   linkEndIn,
   selectedLinksOf,
@@ -572,7 +572,7 @@ function sightedEndOf(uid: number, reading: EndReading): DependencyEndGeometry |
 function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions: ScreenRegions): DependencyGeometry[] {
   if (!isCanvasElementVisible(inputs.settings, 'isDependencyLineVisible') || !isCanvasElementVisible(inputs.settings, 'isPlanBarVisible')) return []
   const reading = readingOf(schedule, inputs, regions)
-  const lanes = [{ index: laneIndexesOf(inputs.layout, inputs.settings).scrolling, shiftY: 0 }]
+  const stackTiers = [{ index: stackTierIndexesOf(inputs.layout, inputs.settings).scrolling, shiftY: 0 }]
   const out: DependencyGeometry[] = []
   for (const successor of schedule.tasks ?? []) {
     const links = successor.predecessorLinks ?? []
@@ -582,7 +582,7 @@ function dependenciesOf(schedule: ScheduleData, inputs: GeometryInputs, regions:
     for (const link of links) {
       const from = sightedEndOf(link.predecessorUid, reading)
       if (from === null) continue
-      out.push(dependencyShapeOf(inputs, from, to, link.type, lanes))
+      out.push(dependencyShapeOf(inputs, from, to, link.type, stackTiers))
     }
   }
   return out
@@ -721,7 +721,7 @@ export function scheduleGeometryOf(
     commentBoxes: commentGeometry(schedule, settings, layout, snapsForTips(schedule, tasks, highlights)),
     parentTasks: parentTaskGeometryOf(inputs, parentTaskFamilies),
     ...pinnedBandOf(layout, regions),
-    lineIndex: lineIndexOf(dependencies, laneIndexesOf(layout, settings)),
+    lineIndex: lineIndexOf(dependencies, stackTierIndexesOf(layout, settings)),
     taskOrder: taskOrderOf(tasks, layout),
     remade: { schedule, storedSettings, inputs, dualCursor, parentTaskFamilies },
   }
@@ -912,7 +912,7 @@ export function geometryInView(
   const highlights = isHeld ? geometry.highlightBoxes : highlightGeometry(remade.schedule, layout)
   const frame = {
     inputs, layout, area: regions.taskGroupLanes, floor: layout.scrollAreaY ?? regions.taskGroupLanes.y, shiftX: shift.x, shiftY: shift.y,
-    lanes: [{ index: lineIndex.bandLanes, shiftY: 0 }, { index: lineIndex.scrollingLanes, shiftY: shift.y }],
+    stackTiers: [{ index: lineIndex.bandStackTiers, shiftY: 0 }, { index: lineIndex.scrollingStackTiers, shiftY: shift.y }],
   }
   return {
     tasks,

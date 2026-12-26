@@ -198,7 +198,7 @@ function diagnosed(document: Document): unknown {
 // Spec: DX-11, DX-12
 /** @purity pure */
 function reportPartOf(value: unknown): unknown {
-  const fixParts = new Set(['fixProposals', 'fixLog'])
+  const fixParts = new Set(['fixProposals', 'fixLogEntries'])
   return Object.fromEntries(Object.entries(value as Loose).filter(([key]) => !fixParts.has(key)))
 }
 
@@ -227,6 +227,13 @@ describe(`AM-19 readDelayDiagnostics -- ${AM_19_RETURNS}`, () => {
   it(`${FR_134_TWO_READERS} -- the value is the report diagnoseDelay makes of the open document`, () => {
     const one = bench(F(15))
     expect(reportPartOf(readDelayDiagnosticsOf(one.api))).toEqual(diagnosed(one.state.document))
+  })
+
+  // Spec: AM-19, AV-9, T-751
+  it('a finding answers its values under the Agent API names and in the stored spelling, never in screen words', () => {
+    const read = readDelayDiagnosticsOf(bench(F(15)).api) as { readonly findings: readonly Loose[] }
+    const finding = read.findings.find((one) => one['findingReason'] === 'finishPassedWithoutActualFinishOrStop' && one['taskUid'] === 101)
+    expect(finding?.['values']).toEqual({ finish: F(8), actualStart: S(6), actualFinish: null, stop: null })
   })
 
   it('with no status date it still answers the report (FR-130 DX-1), not a throw', () => {

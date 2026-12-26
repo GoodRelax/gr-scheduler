@@ -41,7 +41,7 @@ const FR_002_DATES_NOT_TRUNCATED = '`GRS` は、打ち切りを名前の部分�
 const FR_002_EMPTY_NAME = '`S-232` が真で名前が空のとき、`GRS` は、名称ラベルの文字を予定日の文字だけにすること。'
 const FR_002_NOT_FROM_THE_VIEW = '`GRS` は、予定日の文字を、表示している範囲・基準日・実行日から決めないこと'
 const FR_002_ONLY_S_232 =
-  '`GRS` は、予定日の文字を添えるかどうかを `S-232` だけで決めること（予定の表示、表 T-202 の `S-227` を隠しているときも同じ）'
+  '`GRS` は、予定日の文字を添えるかどうかを `S-232` だけで決めること（予定バー、表 T-202 の `S-227` を隠しているときも同じ）'
 const FR_002_FINISH_NOT_SHIFTED = '`GRS` は、開始日を `start` の日にし、終了日を `finish` の日そのもの（利用者が見る最後の日であり、`finish` の日を含む）にすること。'
 
 const CLAUSES: readonly (readonly [string, string])[] = [

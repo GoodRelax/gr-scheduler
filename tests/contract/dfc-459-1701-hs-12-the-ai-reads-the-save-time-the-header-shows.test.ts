@@ -77,7 +77,7 @@ describe(`HS-12 -- ${HS_12_MUST}`, () => {
     const { built, shown } = await openedThenSaved()
     const exported = agentOf(built).exportJson()
     expect(exported.isAccepted, 'premise: AM-11 answered').toBe(true)
-    expect(stampOfJson((exported as { value: string }).value), 'AM-11').toBe(shown)
+    expect(stampOfJson((exported as { exportedContent: string }).exportedContent), 'AM-11').toBe(shown)
   })
 
   it(`AG-9a: ${HS_12_EVERY_ROAD.slice(0, 40)}... a refusal hands out the stamp with that time and no document`, async () => {
@@ -105,7 +105,7 @@ describe(`HS-12 -- ${HS_12_NEVER_SAVED}`, () => {
     const api = agentOf(built)
     expect(api.readStamp().fileSavedAt, 'AM-4').toBeUndefined()
     expect(api.readDocument(false, [], []).documentStamp?.fileSavedAt, 'AM-3').toBeUndefined()
-    expect(stampOfJson((api.exportJson() as { value: string }).value), 'AM-11').toBeNull()
+    expect(stampOfJson((api.exportJson() as { exportedContent: string }).exportedContent), 'AM-11').toBeNull()
   })
 
   it('an opened file whose AT-140 is empty (HS-6 -> HS-5) is handed out empty too', async () => {

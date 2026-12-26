@@ -6,19 +6,24 @@
 import { compareDays, dayOf, type CalendarDay, type StoredText } from './calendar-day'
 import { planActualState } from './plan-actual-state'
 import type { Task } from './schedule-entities'
+
+// Spec: AV-33, DL-1, DL-2, DL-3
+export type DelayedProgressStatus = 'inProgress' | 'notStarted' | 'suspendedWithResumeDate'
 import { workingDaysBetween, type WorkingCalendar } from './working-calendar'
 
-// Spec: T-021b, IMPS-540, IMPS-513
+// Spec: T-021b, DL-1, DL-2, DL-3, AV-33, IMPS-540, IMPS-513
+// Why: progressStatus names the case of table T-021b as the Agent API answers it (DL-1 inProgress, DL-2 notStarted,
+// DL-3 suspendedWithResumeDate); a suspension with no resume date has no resume to pass and is never late by DL-3.
 /** @purity pure */
-export function delayStart(task: Task): { readonly row: string; readonly from: string | undefined } | null {
+export function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string | undefined } | null {
   switch (planActualState(task)) {
     case 'inProgress':
-      return { row: 'DL-1', from: task.finish }
+      return { progressStatus: 'inProgress', from: task.finish }
     case 'notStarted':
-      return { row: 'DL-2', from: task.start }
+      return { progressStatus: 'notStarted', from: task.start }
     case 'suspendedResumeUnknown':
     case 'suspendedResumePlanned':
-      return { row: 'DL-3', from: task.resume }
+      return { progressStatus: 'suspendedWithResumeDate', from: task.resume }
     case 'finished':
       return null
   }
@@ -27,7 +32,6 @@ export function delayStart(task: Task): { readonly row: string; readonly from: s
 type DayAt = (text: StoredText) => CalendarDay | null
 
 // Spec: IMPS-540, IMPS-544, IMPS-513
-// Why: dayAt lets one Delay Diagnosis read each date text once (IMPS-2068); every other caller reads with dayOf.
 /** @purity pure */
 export function isDelayed(task: Task, statusDate: CalendarDay | null, dayAt: DayAt = dayOf): boolean {
   if (statusDate === null) return false

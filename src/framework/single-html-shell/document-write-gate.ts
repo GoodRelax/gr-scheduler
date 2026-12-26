@@ -131,11 +131,18 @@ export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 't
   return { type: 'fixed', leftEdgeDay: left.leftEdgeDay, leftEdgeDayOffsetPercent: left.leftEdgeDayOffsetPercent, ...top }
 }
 
-// Spec: HF-15, HF-17, OP-10, CM-111
-// Why: a zoom the picture holds unstored goes with the place, or the write snaps the picture back.
+// Spec: HF-15, HF-17, OP-10, CM-111, CM-120
+// Why: a zoom the picture holds unstored goes with the place, or the write snaps the picture back; its vertical half
+// rides in CM-120, which keeps the stored depth and adds no undo step (ZE-12).
 /** @purity non-pure */
 export function writeScrollPlace(hands: Pick<FrameLoopHands, 'writeDocument'>, place: ScrollPlace, frame: FrameValues): void {
-  hands.writeDocument([{ type: 'editDocumentSettings', set: { ...frame.unstoredZoom, scrollPosition: place } }], frame)
+  const zoom = frame.unstoredZoom
+  if (zoom === null) {
+    hands.writeDocument([{ type: 'editDocumentSettings', set: { scrollPosition: place } }], frame)
+    return
+  }
+  const scroll: DocumentCommand = { type: 'editDocumentSettings', set: { dayWidthPx: zoom.dayWidthPx, scrollPosition: place } }
+  hands.writeDocument([scroll, { type: 'editVerticalZoom', set: { verticalZoom: zoom.verticalZoom } }], frame)
 }
 
 /** @purity non-pure */

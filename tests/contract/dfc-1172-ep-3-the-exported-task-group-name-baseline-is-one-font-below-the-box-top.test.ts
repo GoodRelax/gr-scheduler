@@ -69,7 +69,7 @@ const viewOf = (rows: readonly Placed[]): ScreenView =>
         label: one.name,
         wholeLabel: one.name,
         isLabelTruncated: false,
-        expander: { canOpen: true, canClose: true, canCloseBelow: false },
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
         isPinned: false,
         isSelected: false,
       })),

@@ -7,6 +7,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { REQUIREMENTS } from './cr-610-file-flow-stage'
+import { ROW_OF_FINDING } from './cr-919-rows-of-names'
 
 const VC_15_NOT_ND_3 = '`GRS` は、`ND-3` の「終了日はその日を含む」を、FS の 1 日の差に数えないこと。'
 const VC_15_SAME_DAY = '同じ瞬間は反せず、1 分でも前なら反する'
@@ -26,7 +27,7 @@ function findingRowsOf(document: Document): readonly string[] {
   const rows: string[] = []
   const seen = new Set<unknown>()
   const visit = (node: unknown): void => {
-    if (typeof node === 'string' && /^V[COS]-\d+$/.test(node)) rows.push(node)
+    if (typeof node === 'string' && Object.hasOwn(ROW_OF_FINDING, node)) rows.push(ROW_OF_FINDING[node] as string)
     if (node === null || typeof node !== 'object' || seen.has(node)) return
     seen.add(node)
     const inside = node instanceof Map ? [...node.keys(), ...node.values()] : node instanceof Set ? [...node] : Object.values(node)

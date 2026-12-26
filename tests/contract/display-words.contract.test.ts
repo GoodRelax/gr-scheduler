@@ -39,7 +39,8 @@ import {
   type ScreenViewReadings,
   type ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { NO_DELAY_FIX_VALUES, OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { NO_DELAY_FIX_VALUES } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import { OPENED_RESOURCE_LIST } from '../../src/adapter/screen-renderer/resource-list'
 import { OPENED_HOLIDAY_SETTINGS } from '../../src/adapter/screen-renderer/holiday-settings'
 import {
@@ -200,6 +201,8 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   delayReportReasons: 'part',
   // Why: this keys DT-7's aspect words by their row of table T-310 / T-311 and its wall words by their row of T-316.
   delayReportAspects: 'specTableRowId',
+  // Why: this keys the item names of table T-751 by the value key, since FV-17 and FV-18 name several keys each.
+  delayReportFindingItems: 'part',
   delayReportWalls: 'specTableRowId',
   // Why: this keys the fix tables' headings by their row of table T-374 and the other fix words by part (FR-155).
   delayFixColumns: 'specTableRowId',
@@ -656,17 +659,17 @@ const SEARCH_TASKS_CHECKED = searchFrame('normal', { filters: { open: ASSIGNEE_C
 // Spec: S-451, RW-1
 // Why: the shell holds the report and hands it in as a reading; an empty diagnosis still raises the window.
 const NO_DELAY_FOUND: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: null,
   findings: [],
   bottlenecks: [],
-  terminalPushOuts: [],
-  walls: [],
-  unreliableCount: 0,
-  markerStates: [],
-  settledPushOuts: [],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
+  unreliableTaskCount: 0,
+  diagnosisMarks: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 }
 
 // Why: a filter stands open, so IC-123 .. IC-126 stand in its menu (RW-2, SV-7).
@@ -692,16 +695,15 @@ const FIX_LOG_FOOTER_ENTRIES: readonly string[] = ['IC-169']
 const ONE_FIX_LOGGED = {
   proposals: [],
   log: [{
-    fixedAt: '2027-05-02T09:00:00',
+    fixedDateTime: '2027-05-02T09:00:00',
     fixedBy: { type: 'user' as const },
-    order: 0,
-    fixRow: 'FA-11',
-    findingRow: 'VC-11',
+    applyIndex: 0,
+    findingReason: 'parentPlanDatesDifferFromChildren' as const,
     taskUid: 1,
     taskName: null,
-    column: null,
-    before: { kind: 'empty' as const },
-    after: { kind: 'empty' as const },
+    propertyField: null,
+    before: { type: 'empty' as const },
+    after: { type: 'empty' as const },
     isCascade: false,
   }],
 }
@@ -2459,7 +2461,7 @@ for (const section of ['resourceListColumns', 'resourceList']) {
   }
 }
 
-for (const section of ['delayReportColumns', 'delayReportStatuses', 'delayReportSummary', 'delayReportMarkdown', 'delayReportReasons', 'delayReportAspects', 'delayReportWalls', 'delayFixColumns', 'delayFixes']) {
+for (const section of ['delayReportColumns', 'delayReportStatuses', 'delayReportSummary', 'delayReportMarkdown', 'delayReportReasons', 'delayReportAspects', 'delayReportFindingItems', 'delayReportWalls', 'delayFixColumns', 'delayFixes']) {
   for (const entry of GENERATED[section] ?? []) {
     drop(
       section,

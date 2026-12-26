@@ -36,20 +36,22 @@ export type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFrom
 export interface HeldDelayDiagnostics {
   readonly of: Document
   readonly report: DelayDiagnosticsReport
+  readonly toldReport: Parameters<typeof delayDiagnosticsReportRows>[0]
   readonly drawing: DelayDiagnosticsDrawing
   readonly reportTaskUids: ReadonlySet<number>
   readonly markedTaskUids: ReadonlySet<number>
   readonly fixLogAtRun: ReadonlySet<FixLogRow>
 }
 
-// Spec: FR-130, FR-133, PE-8, T-315, S-3, IMPS-545, IMPS-549
+// Spec: FR-130, FR-133, PE-8, T-315, S-3, IMPS-545, IMPS-549, IMPS-556
 // Why: made only on a run (IC-107, IC-168), never on an edit.
 /** @purity pure */
 function delayDiagnosticsOf(document: Document, fixLogAtRun: ReadonlySet<FixLogRow>): HeldDelayDiagnostics {
   const report = delayDiagnosisOf(document)
+  const toldReport = { ...report, diagnosedSchedule: document.scheduleData }
   const symbolByUid = new Map(diagnosedMarkerRowsOf(report, document.scheduleData))
   const reportTaskUids = new Set(delayDiagnosticsReportRows(report, document.scheduleData).map((row) => row.taskUid))
-  return { of: document, report, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
+  return { of: document, report, toldReport, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
 }
 
 // Spec: IMPS-560
@@ -61,7 +63,7 @@ function heldAfterMarkerOperated(held: HeldDelayDiagnostics | null, taskUid: num
   return { ...held, drawing: { ...held.drawing, symbolByUid }, markedTaskUids: new Set(symbolByUid.keys()) }
 }
 
-type DelayFixSubjectKey = Pick<FixLogRow, 'fixRow' | 'findingRow' | 'taskUid' | 'column'>
+type DelayFixSubjectKey = Pick<FixLogRow, 'findingReason' | 'taskUid' | 'propertyField'>
 
 // Spec: RW-16, FR-130, FR-155
 /** @purity pure */
@@ -69,7 +71,7 @@ export function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposa
   const issued = log.filter((one) => !logAtRun.has(one))
   if (issued.length === 0) return proposals
   const isIssued = (row: R): boolean =>
-    issued.some((one) => one.fixRow === row.fixRow && one.findingRow === row.findingRow && one.taskUid === row.taskUid && one.column === row.column)
+    issued.some((one) => one.findingReason === row.findingReason && one.taskUid === row.taskUid && one.propertyField === row.propertyField)
   return proposals.filter((row) => !isIssued(row))
 }
 
@@ -103,7 +105,7 @@ export function answerDelayDiagnosticsEntry(entry: IconId, surface: string | nul
 /** @purity pure */
 function reportHeldOf(
   window: DelayDiagnosticsReportWindow | null,
-  diagnostics: { readonly report: DelayDiagnosticsReport } | null,
+  diagnostics: Pick<HeldDelayDiagnostics, 'toldReport'> | null,
   document: Document,
   language: DisplayLanguage,
   fixTables?: DelayFixTables,
@@ -114,7 +116,7 @@ function reportHeldOf(
   const view = tableViewOf(settings, 'delayDiagnosisReportWindow')
   const isTimeOfDayVisible = settings.isTimeOfDayVisible === true
   const viewTimeZone = settings.viewTimeZone
-  return { window, view, report: diagnostics.report, schedule: document.scheduleData, documentName, language, isTimeOfDayVisible, viewTimeZone, ...(fixTables === undefined ? {} : { fixTables }) }
+  return { window, view, report: diagnostics.toldReport, schedule: document.scheduleData, documentName, language, isTimeOfDayVisible, viewTimeZone, ...(fixTables === undefined ? {} : { fixTables }) }
 }
 
 export interface FixLogSource {

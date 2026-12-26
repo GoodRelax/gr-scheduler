@@ -78,7 +78,7 @@ const VIEW = {
       {
         taskGroupId: 'g1', depth: 1, fontPx: 20, indentPx: 4, box: { x: 0, y: 100, width: 300, height: 40 },
         label: 'a task group name', wholeLabel: 'a task group name', isLabelTruncated: false,
-        expander: { canOpen: true, canClose: true, canCloseBelow: false }, isPinned: false, isSelected: false,
+        taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false }, isPinned: false, isSelected: false,
       },
     ],
   },

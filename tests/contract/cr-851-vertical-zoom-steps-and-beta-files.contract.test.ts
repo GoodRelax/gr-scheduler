@@ -90,7 +90,7 @@ describe('CR-851 5.1 (CR-853 0 (3) item 2): a zoomed-out document is a valid bet
     const outcome = api.exportJson()
     expect(outcome.isAccepted).toBe(true)
     if (!outcome.isAccepted) return
-    const exported = JSON.parse(outcome.value)
+    const exported = JSON.parse(outcome.exportedContent)
     expect(schemaErrorsOf(exported)).toBe('')
     expect(exported.documentSettings?.verticalZoom?.ratio ?? 1).toBeGreaterThanOrEqual(1)
   })

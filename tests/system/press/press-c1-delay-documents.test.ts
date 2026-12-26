@@ -776,7 +776,7 @@ test('DFC-2418: FA-3 keeps one of two equal lines by itself, undo brings both ba
   expect(differ.length).toBe(1)
   expect(differ[0]?.method).toBe(wordOf('delayFixes', 'choose').ja)
   expect(differ[0]?.choices, 'two choices are listed').toBe(true)
-  expect(differ[0]?.after).toContain(wordOf('delayFixes', 'keepThisLink').ja)
+  expect(differ[0]?.after).toContain(wordOf('delayFixes', 'keepDependencyDeleteDuplicates').ja)
   expect(differ[0]?.checked).toBe(false)
 })
 

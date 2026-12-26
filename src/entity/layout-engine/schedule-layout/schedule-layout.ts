@@ -195,6 +195,8 @@ export interface ScheduleLayout {
   readonly droppedPinnedTaskGroupIds?: ReadonlySet<string>
   readonly stackSafetyCapReached: StackSafetyCapStop | null
   readonly shownTaskUids?: ReadonlySet<number> | null
+  // Why: the day of the earliest start of the laid Tasks (IMPS-2051), kept past layoutInView, which moves originDay.
+  readonly firstLaidDay?: CalendarDay | null
 }
 
 // Spec: LC-3, IMPS-2051
@@ -857,6 +859,7 @@ export function documentLayoutOf(
       tier: rulerTierOf(pxPerDay, storedSettings),
       originDay,
       originX,
+      firstLaidDay: originDay,
       rectangleHeight: planHeightOf('rectangle', settings),
       taskGroups: lifted,
       placements: shifted,

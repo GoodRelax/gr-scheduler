@@ -64,10 +64,9 @@ const START = templateDocument()
 const FIRST_TASK_UID = START.scheduleData.tasks?.[0]?.uid ?? 0
 
 // Spec: CM-111, UN-8
-const ZOOM = {
-  type: kindOf('CM-111'),
-  set: { dayWidthPx: 2 * (SETTINGS_DEFAULTS['dayWidthPx'] as number), verticalZoom: { ratio: 2 } },
-} as unknown as DocumentCommand
+const ZOOM = { type: kindOf('CM-111'), set: { dayWidthPx: 2 * (SETTINGS_DEFAULTS['dayWidthPx'] as number) } } as unknown as DocumentCommand
+// Spec: CM-120, UN-8
+const VERTICAL_ZOOM = { type: kindOf('CM-120'), set: { verticalZoom: { ratio: 2 } } } as unknown as DocumentCommand
 // Spec: CM-105, UN-13
 // Why: the folded setTaskName is editTask with the name.
 const RENAME = { type: kindOf('CM-105'), taskUid: FIRST_TASK_UID, set: { name: 'w3-t5 renamed' } } as unknown as DocumentCommand
@@ -163,16 +162,16 @@ describe(`T-067 WS-2 "${WS_2_ONLY_THIS_ROW_JUDGES}"`, () => {
     ['a standing question', { ...CALM, isQuestionAsked: true }],
     ['an unsettled edit and a standing question', { ...CALM, isEditingInPlace: true, isQuestionAsked: true }],
   ] as const)('[setZoom] handed in with %s is accepted by WS-2 itself', (_name, moment) => {
-    const outcome = write([ZOOM], moment)
+    const outcome = write([ZOOM, VERTICAL_ZOOM], moment)
     expect(refusalOf(outcome), `${WS_2_ONLY_THIS_ROW_JUDGES} / ${WS_2_UN_8_DURING_A_QUESTION}`).toBeNull()
   })
 
   it('[setZoom, setTaskName] with a standing question is refused for the question (RS-74)', () => {
-    expect(refusalOf(write([ZOOM, RENAME], { ...CALM, isQuestionAsked: true }))).toEqual({ step: 'WS-2', reason: 'questionInProgress' })
+    expect(refusalOf(write([ZOOM, VERTICAL_ZOOM, RENAME], { ...CALM, isQuestionAsked: true }))).toEqual({ step: 'WS-2', reason: 'questionInProgress' })
   })
 
   it('[setZoom] with a gesture in flight or notice delivery is still refused: the exemption is not theirs', () => {
-    expect(refusalOf(write([ZOOM], { ...CALM, isGestureInFlight: true }))).toEqual({ step: 'WS-2', reason: 'dragInProgress' })
-    expect(refusalOf(write([ZOOM], { ...CALM, isDeliveringNotices: true }))).toEqual({ step: 'WS-2', reason: 'noticeDeliveryInProgress' })
+    expect(refusalOf(write([ZOOM, VERTICAL_ZOOM], { ...CALM, isGestureInFlight: true }))).toEqual({ step: 'WS-2', reason: 'dragInProgress' })
+    expect(refusalOf(write([ZOOM, VERTICAL_ZOOM], { ...CALM, isDeliveringNotices: true }))).toEqual({ step: 'WS-2', reason: 'noticeDeliveryInProgress' })
   })
 })
