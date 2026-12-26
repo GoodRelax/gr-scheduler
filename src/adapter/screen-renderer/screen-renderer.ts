@@ -21,7 +21,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, noticesFromSession, offsetDateValueNamed, type HeadMarked, type NoticeCallerName, type OffsetDateValueTold } from './notices'
+import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type NoticeCallerName, type OffsetDateValueTold } from './notices'
 export { converterAddress, downloadPageAddress, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
 export type { DatePlace, DatePlaceEntity, OffsetDateValueTold } from './notices'
@@ -726,8 +726,6 @@ export interface ScreenViewReadings {
   // Why: the page's build version (grs-built-at, null on a page that was not built) and the newest GRS JSON shape the GRS knows.
   readonly pageVersions?: { readonly builtAt: string | null; readonly newestKnownGrsJsonVersion: string | null }
   readonly fileSavedAt: string | null
-  // Why: the date an opening refused under IMPS-2110, for the words of RS-112 and RS-113.
-  readonly offsetDateValue?: OffsetDateValueTold | null | undefined
   readonly jumpRipple?: JumpRipple | undefined
   readonly fileSavedByteLength: number | null
   readonly isAgentApiEnabled: boolean
@@ -762,7 +760,7 @@ export interface ScreenViewReadings {
   readonly leftOutTaskNames?: readonly (string | null)[] | null
   readonly droppedTaskNames?: readonly (string | null)[]
   readonly missingTaskNames?: readonly (string | null)[]
-  readonly reportedCounts?: readonly { readonly reason: string; readonly count: number }[]
+  readonly reportedCounts?: readonly { readonly reason: string; readonly count: number; readonly insertedValues?: OffsetDateValueTold }[]
   readonly notices: readonly RaisedNotice[]
   readonly confirmation: RaisedConfirmation | null
   readonly taskGroupBoxes: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]
@@ -974,7 +972,7 @@ export function screenViewFromRegions(
     ...openModalPlaced(session, readings, settings),
     helpModal: help === null ? null : { ...help, place: readings.windowPlaces?.helpModal ?? DEFAULT_WINDOW_PLACE },
     holidaySettings: holidaySettingsOf(session, schedule, readings.holidaySettings ?? null, regions.scheduleCanvas),
-    notices: offsetDateValueNamed(noticesFromSession(session, readings), readings.offsetDateValue, language),
+    notices: noticesFromSession(session, readings),
     confirmation: confirmationFromSession(session, readings),
     ...tableWindowsOf(session, readings, { schedule, settings, canvas: regions.scheduleCanvas }),
   }

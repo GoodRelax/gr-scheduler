@@ -1,4 +1,4 @@
-// CR-918 wave W4a (IMPS-764, EX-4, SCN-174, SCN-181): an MSPDI date-time that ends in a zone is read without it and written back without it.
+// CR-918 W4a with CR-920 (IMPS-764, EX-4, SCN-174, SCN-181): an MSPDI date-time with an offset opens converted and is written without it.
 
 import { join } from 'node:path'
 
@@ -8,6 +8,7 @@ import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-c
 import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { Task } from '../../src/entity/document-model/schedule/schedule'
+import { withDateTimesConverted } from '../../src/framework/single-html-shell/document-intake'
 import { readRepoFile } from '../spec-files'
 
 const TEMPLATE_TEXT = readRepoFile(join(process.cwd(), 'src', 'framework', 'single-html-shell', 'startup-template.json'), 'utf8')
@@ -17,9 +18,17 @@ const TEST_FILE = join(process.cwd(), 'docs', 'spec', '08-10-test.md')
 
 // Spec: SCN-174, SCN-181
 const SCENARIOS = [
-  'Scenario: SCN-174 MSPDI の日時が UTC からの差の帯を持っていても、帯を落としてインポートする（CR-918）',
-  'Scenario: SCN-181 帯を落としてインポートした日時は、帯を書かずにエクスポートする（CR-918）',
+  'Scenario: SCN-174 MSPDI の日時が時差を持つとき、文書のタイムゾーンの時刻に換算してインポートする（CR-918）',
+  'Scenario: SCN-181 換算してインポートした日時は、時差を書かずにエクスポートする（CR-918）',
 ]
+
+// Why: the PC stands in UTC+09:00 (SCN-174), and an opened MSPDI takes the PC's standard time (IMPS-745).
+const JAPAN = { key: 'UTC+09:00', utcOffset: '+09:00', minutes: 540 } as const
+const OFFSET_MINUTES: Readonly<Record<string, number>> = { '+09:00': 540, Z: 0, '-05:00': -300 }
+
+// Why: the moment the text names, told in UTC+09:00, computed apart from the conversion GRS runs.
+const inJapan = (wallClock: string, zone: string): string =>
+  new Date(Date.parse(`${wallClock}Z`) + (JAPAN.minutes - (OFFSET_MINUTES[zone] ?? NaN)) * 60_000).toISOString().slice(0, 19)
 
 const opened = (text: string): Document => {
   const read = documentFromJson(text, KNOWN_VERSION)
@@ -116,10 +125,12 @@ const fileOf = (file: FileText): string => `<?xml version="1.0" encoding="UTF-8"
 </Project>
 `
 
+// Why: the codec keeps the text as the file writes it; the opening converts it once, to the document it lands in (IMPS-764).
 const imported = (text: string): Document => {
   const read = documentFromMspdi(text, opened(TEMPLATE_TEXT))
   if (!read.ok) throw new Error(`premise: the file imports, was ${read.reason}: ${JSON.stringify(read.faults)}`)
-  return read.document
+  const inZone = { ...read.document, scheduleData: { ...read.document.scheduleData, scheduleDataTimeZone: { utcOffset: JAPAN.utcOffset } } } as Document
+  return withDateTimesConverted(inZone, JAPAN.key, JAPAN.minutes).document
 }
 
 const taskNamed = (document: Document, name: string): Task => {
@@ -152,34 +163,34 @@ describe('CR-918 SCN-174 and SCN-181 are still the scenarios these cases are bui
 })
 
 const STARTS = [
-  { uid: 1, name: '基本設計', start: '2027-01-04T09:00:00+09:00', wallClock: '2027-01-04T09:00:00' },
-  { uid: 2, name: '詳細設計', start: '2027-01-11T09:00:00Z', wallClock: '2027-01-11T09:00:00' },
-  { uid: 3, name: '試験', start: '2027-01-18T09:00:00-05:00', wallClock: '2027-01-18T09:00:00' },
+  { uid: 1, name: '基本設計', start: '2027-01-04T09:00:00+09:00', converted: '2027-01-04T09:00:00' },
+  { uid: 2, name: '詳細設計', start: '2027-01-11T09:00:00Z', converted: '2027-01-11T18:00:00' },
+  { uid: 3, name: '試験', start: '2027-01-18T09:00:00-05:00', converted: '2027-01-18T23:00:00' },
 ] as const
 
 const MASTER_XML = fileOf({
-  tasks: STARTS.map((one) => ({ uid: one.uid, name: one.name, start: one.start, finish: one.wallClock.replace('09:00:00', '17:00:00') })),
+  tasks: STARTS.map((one) => ({ uid: one.uid, name: one.name, start: one.start, finish: one.start.slice(0, 10).concat('T23:30:00') })),
 })
 
-describe('SCN-174: three task starts ending in +09:00, Z and -05:00 are imported without the zone', () => {
+describe('SCN-174: three task starts ending in +09:00, Z and -05:00 are imported as the moment in UTC+09:00', () => {
   // Spec: IMPS-764, SCN-174
   it('imports master.xml without refusing it', () => {
     expect(documentFromMspdi(MASTER_XML, opened(TEMPLATE_TEXT)).ok).toBe(true)
   })
 
   // Spec: IMPS-764, SCN-174
-  it.each(STARTS)('takes the start of $name as $wallClock, unshifted by the zone', (one) => {
+  it.each(STARTS)('takes the start of $name as $converted', (one) => {
     const task = taskNamed(imported(MASTER_XML), one.name)
-    expect(task.start).toBe(one.wallClock)
+    expect(task.start).toBe(one.converted)
     expect(task.grs.passthrough?.['Start'], 'the zoned element is not carried as well').toBeUndefined()
   })
 })
 
-describe('SCN-181: the three starts imported without the zone are exported without it', () => {
+describe('SCN-181: the three converted starts are exported without an offset', () => {
   // Spec: IMPS-764, EX-4, SCN-181
-  it.each(STARTS)('writes the Start of $name once, as $wallClock with no zone, when exported unedited', (one) => {
+  it.each(STARTS)('writes the Start of $name once, as $converted with no offset, when exported unedited', (one) => {
     const written = writtenTask(mspdiFromDocument(imported(MASTER_XML), LAST_SAVED).text, one.uid)
-    expect(textsOf(written, 'Start')).toEqual([one.wallClock])
+    expect(textsOf(written, 'Start')).toEqual([one.converted])
   })
 })
 
@@ -193,19 +204,19 @@ const TASK_DATE_TIMES = [
   ['deadline', 'Deadline', '2027-01-15T17:00:00'],
 ] as const
 
-describe('IMPS-764: each date-time column of a task drops the zone the same way', () => {
+describe('IMPS-764: each date-time column of a task is converted the same way', () => {
   const cases = TASK_DATE_TIMES.flatMap(([column, element, wallClock]) =>
-    ZONES.map(([label, zone]) => ({ column, element, wallClock, label, zoned: `${wallClock}${zone}` })))
+    ZONES.map(([label, zone]) => ({ column, element, wallClock: inJapan(wallClock, zone), label, zoned: `${wallClock}${zone}` })))
 
   // Spec: IMPS-764, EX-4
-  it.each(cases)('$element ending in $label is held as $wallClock and written back once without the zone', (one) => {
+  it.each(cases)('$element ending in $label is held as $wallClock and written back once without the offset', (one) => {
     const isFinish = one.element === 'Finish'
     const text = fileOf({
       tasks: [{
         uid: 1,
         name: '基本設計',
         start: '2027-01-04T08:00:00',
-        finish: isFinish ? one.zoned : '2027-01-08T17:00:00',
+        finish: isFinish ? one.zoned : '2027-01-09T17:00:00',
         more: isFinish ? '' : `\n      <${one.element}>${one.zoned}</${one.element}>`,
       }],
     })
@@ -218,18 +229,18 @@ describe('IMPS-764: each date-time column of a task drops the zone the same way'
   })
 })
 
-describe('IMPS-764: the date-time columns of the project drop the zone the same way', () => {
+describe('IMPS-764: the date-time columns of the project are converted the same way', () => {
   const PROJECT_DATE_TIMES = [
     ['creationDate', 'CreationDate', '2027-01-01T10:00:00'],
     ['startDate', 'StartDate', '2027-01-04T08:00:00'],
     ['statusDate', 'StatusDate', '2027-01-15T17:00:00'],
   ] as const
-  const cases = PROJECT_DATE_TIMES.flatMap(([column, element, wallClock]) =>
-    ZONES.map(([label, zone]) => ({ column, element, wallClock, label, zoned: `${wallClock}${zone}` })))
+  const cases = PROJECT_DATE_TIMES.flatMap(([column, element, written]) =>
+    ZONES.map(([label, zone]) => ({ column, element, written, wallClock: inJapan(written, zone), label, zoned: `${written}${zone}` })))
 
   // Spec: IMPS-764, EX-4
-  it.each(cases)('$element ending in $label is held as $wallClock and written back once without the zone', (one) => {
-    const project = PLAIN_PROJECT.replace(`<${one.element}>${one.wallClock}</${one.element}>`, `<${one.element}>${one.zoned}</${one.element}>`)
+  it.each(cases)('$element ending in $label is held as $wallClock and written back once without the offset', (one) => {
+    const project = PLAIN_PROJECT.replace(`<${one.element}>${one.written}</${one.element}>`, `<${one.element}>${one.zoned}</${one.element}>`)
     expect(project, 'premise: the zoned value is in the file').toContain(one.zoned)
     const document = imported(fileOf({ project, tasks: [{ uid: 1, name: '基本設計', start: '2027-01-04T08:00:00', finish: '2027-01-08T17:00:00' }] }))
     const held = document.scheduleData.project as unknown as Record<string, unknown>
@@ -241,13 +252,13 @@ describe('IMPS-764: the date-time columns of the project drop the zone the same 
   })
 })
 
-describe('IMPS-764: the dates of a calendar exception drop the zone the same way', () => {
+describe('IMPS-764: the days of a calendar exception drop the offset and keep the day', () => {
   const cases = ([['FromDate', 'fromDate', '2027-01-11T00:00:00'], ['ToDate', 'toDate', '2027-01-11T23:59:00']] as const)
     .flatMap(([element, column, wallClock]) =>
       ZONES.map(([label, zone]) => ({ element, column, wallClock, label, zoned: `${wallClock}${zone}` })))
 
   // Spec: IMPS-764, IMPS-758, EX-4
-  it.each(cases)('$element ending in $label is held as $wallClock and written back once without the zone', (one) => {
+  it.each(cases)('$element ending in $label is held as $wallClock and written back once without the offset', (one) => {
     const calendar = PLAIN_CALENDAR.replace(`<${one.element}>${one.wallClock}</${one.element}>`, `<${one.element}>${one.zoned}</${one.element}>`)
     expect(calendar, 'premise: the zoned value is in the file').toContain(one.zoned)
     const document = imported(fileOf({ calendar, tasks: [{ uid: 1, name: '基本設計', start: '2027-01-04T08:00:00', finish: '2027-01-08T17:00:00' }] }))
@@ -288,19 +299,18 @@ describe('CR-918 W4a leaves the reading of a time of day and of a fraction of a 
   })
 
   // Spec: IMPS-764, IMPS-2110
-  // Why: CR-920 refuses the opening of a non-zero fraction and tells the value as the file writes it, so the zone stays with it.
-  it('keeps a start with a fraction of a second as it came, its zone included (CR-918 decision 9, CR-920)', () => {
-    const document = imported(fileOf({ tasks: [{ uid: 1, name: '基本設計', start: '2027-01-04T09:00:00.500+09:00', finish: '2027-01-08T17:00:00' }] }))
-    expect(taskNamed(document, '基本設計').start).toBe('2027-01-04T09:00:00.500+09:00')
+  it('drops the fraction of a second of a start and converts its offset (CR-920)', () => {
+    const document = imported(fileOf({ tasks: [{ uid: 1, name: '基本設計', start: '2027-01-04T09:00:00.500+05:30', finish: '2027-01-08T17:00:00' }] }))
+    expect(taskNamed(document, '基本設計').start).toBe('2027-01-04T12:30:00')
   })
 })
 
-describe('IMPS-764: the GRS JSON saved after the import holds no zone', () => {
+describe('IMPS-764: the GRS JSON saved after the import holds no offset', () => {
   // Spec: IMPS-764
-  it.each(ZONES)('writes a task start that came ending in %s into GRS JSON without the zone', (zone) => {
+  it.each(ZONES)('writes a task start that came ending in %s into GRS JSON converted and without the offset', (zone) => {
     const document = imported(fileOf({ tasks: [{ uid: 1, name: '基本設計', start: `2027-01-04T09:00:00${zone}`, finish: '2027-01-08T17:00:00' }] }))
     const saved = jsonFromDocument(document, { grsJsonVersion: KNOWN_VERSION })
-    expect(saved).toContain('"2027-01-04T09:00:00"')
+    expect(saved).toContain(`"${inJapan('2027-01-04T09:00:00', zone)}"`)
     expect(saved).not.toContain(`"2027-01-04T09:00:00${zone}"`)
   })
 })

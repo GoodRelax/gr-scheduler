@@ -31,10 +31,6 @@ import type {
   SessionEffect,
   SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import {
-  NOTICE_DISPLAY_OF_REASON,
-  NOTICE_WORDS_ROW_OF_REASON,
-} from '../../use-case/advance-screen-session/advance-screen-session'
 import { importDocument, type ImportRequest, type OpenChoice } from '../../use-case/import-document/import-document'
 import { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
 import {
@@ -103,10 +99,11 @@ import {
   type DecodedIntake,
   type RefusedIntake,
   type UnreadableMspdi,
+  asOpenedForTheCheck,
 } from './document-intake'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
-import { offsetDateValueHoldOf, offsetDatesConvertedNoting } from './document-open-flow'
+import { convertedAsLanding, readingTallyOf, type ReadingTally, type ReportedLines } from './document-open-flow'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -611,7 +608,6 @@ export function documentFileFlowOf(
     beginWritingDocumentFile,
     ...fileSavedReadingOf(hands),
     ...delayFixBundleHoldOf(hands),
-    ...offsetDateValueHoldOf(),
   }
   return flow
 }
@@ -619,8 +615,6 @@ export function documentFileFlowOf(
 export type DocumentFileFlow = ReturnType<typeof documentFileFlowOf>
 
 type OpeningFlow = Pick<DocumentFileFlow, 'askHowToOpen' | 'askWhichFileToTakeFrom' | 'askWhetherToLeaveOutBrokenSpots' | 'noteFileOpened'>
-
-type OffsetDateNotingFlow = OpeningFlow & Pick<DocumentFileFlow, 'noteOffsetDateValue'>
 
 interface ReadInFile {
   readonly format: ImportedFormat
@@ -638,27 +632,6 @@ function incomingFileOf(readIn: ReadInFile, incoming: Document): IncomingFile {
 export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenChoice, frame: FrameValues | null): void {
   hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: OPEN_CHOOSER_ROW }, frame)
   hands.sendToSession({ type: 'openChoiceAnswered', openChoice, question: discardQuestionOf(hands.readHeld().document) }, frame)
-}
-
-type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLanded' }>, 'type' | 'openedFileName' | 'openChoice'>
-
-interface ReadingTally {
-  readonly hands: DocumentFileFlowHands
-  readonly counted: () => ReportedLines['reportedCounts']
-}
-
-// Spec: IMPS-1133
-// Why: held until the reading lands, and dropped with the tally when it does not (nothing was taken in).
-/** @purity non-pure */
-function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
-  const counts = new Map<string, number>()
-  /** @purity non-pure */
-  const raiseNotice = (reason: NoticeReason, affectedCount: number | null): void => {
-    if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return outer.raiseNotice(reason, affectedCount)
-    const row = NOTICE_WORDS_ROW_OF_REASON[reason]
-    counts.set(row, (counts.get(row) ?? 0) + (affectedCount ?? 1))
-  }
-  return { hands: { ...outer, raiseNotice }, counted: () => [...counts].map(([reason, count]) => ({ reason, count })) }
 }
 
 // Spec: FR-076, T-220, NT-3, NT-1, IMPS-1134, IMPS-1135
@@ -761,7 +734,7 @@ export function documentAsOpened(document: Document): Document {
 // Spec: OP-2, OP-5, OP-12, OP-18, T-230
 /** @purity non-pure */
 export async function openDocumentIntoHold(
-  outer: DocumentFileFlowHands, flow: OffsetDateNotingFlow, store: FileStore | null,
+  outer: DocumentFileFlowHands, flow: OpeningFlow, store: FileStore | null,
   route: OpenRoute,
   handed: HandedImport | null = null,
 ): Promise<boolean> {
@@ -800,8 +773,7 @@ export async function openDocumentIntoHold(
   }
   const readIn = handedIn
 
-  incoming = offsetDatesConvertedNoting(hands, flow, incoming)
-  const verdict = validateImportedDocument({ document: incoming, byteLength: readIn.byteLength, emptyRowTaskUids: [] })
+  const verdict = validateImportedDocument({ document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] })
   const dropping = withUnusableDatesDropped(hands, incoming, verdict)
   const droppedNames = dropping.droppedNames
   incoming = dropping.document
@@ -809,7 +781,7 @@ export async function openDocumentIntoHold(
     droppedNames.length === 0
       ? verdict
       : validateImportedDocument(
-          { document: incoming, byteLength: readIn.byteLength, emptyRowTaskUids: [] },
+          { document: asOpenedForTheCheck(incoming), byteLength: readIn.byteLength, emptyRowTaskUids: [] },
         )
   if (!afterDropping.ok) {
     tellImportRefusals(outer, afterDropping.refusals)
@@ -835,10 +807,12 @@ export async function openDocumentIntoHold(
     importSessionId: crypto.randomUUID(),
   }
 
+  const telling = { raiseNotice: hands.raiseNotice, insertValues: reading.insertValues }
   if (choice === 'replace') {
-    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(incoming), choice } })
-    if (replaced) landReplacedDocument(reading, flow, store, droppedNames, newer, readIn, incoming)
-    if (replaced) tellOpenedCalendar(hands, incoming)
+    const converted = convertedAsLanding(telling, incoming, { current, choice, format: readIn.format })
+    const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice } })
+    if (replaced) landReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
+    if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
   }
   // Unimplemented: OPQ-25
@@ -854,16 +828,17 @@ export async function openDocumentIntoHold(
 
   // Trap: read again here, not current, which predates the waits.
   const importedAgainst = hands.readHeld().document
+  const converted = convertedAsLanding(telling, incoming, { current: importedAgainst, choice, format: readIn.format })
   const landed = hands.replaceHeldDocument({
     row: 'RD-3',
-    importing: { ...importing, choice, merge: mergeAnswers },
+    importing: { ...importing, incoming: converted, choice, merge: mergeAnswers },
     historyLimits: HISTORY_LIMITS,
     editedBy: EDITED_BY_SCREEN,
     updatedAt: readInstantOfWrite(),
   })
 
   if (!landed) return false
-  const request = { ...importing, choice, merge: mergeAnswers, current: importedAgainst }
+  const request = { ...importing, incoming: converted, choice, merge: mergeAnswers, current: importedAgainst }
   landImportedDocument(reading, request, droppedNames, newer)
   return landed
 }
@@ -892,7 +867,7 @@ function refusedWith(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reason: 
 /** @purity non-pure */
 async function reopenDocumentIntoHold(
   hands: DocumentFileFlowHands,
-  flow: OffsetDateNotingFlow,
+  flow: OpeningFlow,
   store: FileStore,
 ): Promise<void> {
   const openedFile = await store.readOpenedFileState()
@@ -954,7 +929,7 @@ function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: type
 /** @purity non-pure */
 export async function takeInHandedDocument(
   hands: DocumentFileFlowHands,
-  flow: OffsetDateNotingFlow,
+  flow: OpeningFlow,
   incoming: Document,
   firstReading?: HandedFirstReading,
   onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void = () => undefined,

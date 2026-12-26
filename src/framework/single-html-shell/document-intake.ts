@@ -10,7 +10,7 @@ import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-mas
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
 import {
-  DATE_COLUMNS, calendarDayTextOf, convertedDateTimeOf, scheduleDataZoneKeyOf, zoneClockOf,
+  DATE_COLUMNS, convertedDateTimeOf, scheduleDataZoneKeyOf, zoneClockOf,
 } from '../../entity/document-model/schedule/schedule'
 import {
   documentFromEmbeddedHtml,
@@ -163,10 +163,12 @@ export function withTaskSubtreesDropped(
 // Why: a name-less entity is told by the head of its text, this many characters long (IMPS-2110).
 const TEXT_HEAD_LENGTH = 20
 
-export interface ConvertedOffsetDates {
+// Why: count and told are RS-112's (an offset or a fraction), zoneConverted is RS-113's (a time zone difference alone).
+export interface ConvertedDateTimes {
   readonly document: Document
   readonly count: number
   readonly told: OffsetDateValueTold | null
+  readonly zoneConverted: number
 }
 
 interface DateRow extends Omit<DatePlace, 'column'> {
@@ -227,40 +229,52 @@ function dateRowsOf(schedule: ScheduleData): readonly DateRow[] {
 // Why: an exception day and a highlight box day are days of the calendar (IMPS-764), so their offset goes unconverted.
 const DAY_KEPT_ENTITIES: ReadonlySet<DatePlaceEntity> = new Set(['exceptionDay', 'highlightBox'])
 
-interface OffsetDate {
+interface ConvertedDate {
   readonly row: object
   readonly place: DatePlace
   readonly value: string
   readonly converted: string
+  readonly isTold: boolean
+  readonly isZoneConverted: boolean
 }
 
 /** @purity pure */
-function offsetDatesOf(schedule: ScheduleData, zoneMinutes: number): readonly OffsetDate[] {
+function convertedDatesOf(schedule: ScheduleData, toMinutes: number, fromMinutes: number): readonly ConvertedDate[] {
   return dateRowsOf(schedule).flatMap(({ row, columns, ...where }) => {
     const cells: Readonly<Record<string, unknown>> = { ...row }
     return Object.entries(cells).flatMap(([column, value]) => {
       if (!columns.includes(column) || typeof value !== 'string') return []
-      const converted = DAY_KEPT_ENTITIES.has(where.entity) ? calendarDayTextOf(value) : convertedDateTimeOf(value, zoneMinutes, zoneMinutes)
+      const done = convertedDateTimeOf(value, toMinutes, fromMinutes, DAY_KEPT_ENTITIES.has(where.entity))
       const place: DatePlace = { ...where, column, at: `${where.at}/${column}` }
-      return converted === null || converted.changes.length === 0 ? [] : [{ row, place, value, converted: converted.value }]
+      const isTold = done.isOffsetDropped || done.isFractionDropped
+      if (done.text === null || (!isTold && !done.isTimeZoneConverted)) return []
+      return [{ row, place, value, converted: done.text, isTold, isZoneConverted: done.isTimeZoneConverted }]
     })
   })
 }
 
-// Spec: IMPS-764, IMPS-2110, RS-112
-// Why: an offset, a fraction or a date's offset is converted to the document's time zone before IV-14 reads the value, so no
-// row drops for it; a value no conversion reads is left for IV-14 (FR-341). The first value found is the input's first.
+// Spec: IMPS-764, IMPS-2110, MG-15, RS-112, RS-113
+// Why: each value is converted once, to the time zone of the document it lands in (toZone), from its own offset or else
+// from fromMinutes; a value no conversion reads is left for IV-14 (FR-341). The first told value is the input's first.
 /** @purity pure */
-export function withOffsetDatesConverted(incoming: Document): ConvertedOffsetDates {
-  const zone = scheduleDataZoneKeyOf(incoming.scheduleData)
-  const zoneMinutes = zoneClockOf(zone).offsetMinutes
-  const found = offsetDatesOf(incoming.scheduleData, zoneMinutes)
-  const first = found[0]
-  if (first === undefined) return { document: incoming, count: 0, told: null }
+export function withDateTimesConverted(incoming: Document, toZone: string, fromMinutes: number): ConvertedDateTimes {
+  const toMinutes = zoneClockOf(toZone).offsetMinutes
+  const found = convertedDatesOf(incoming.scheduleData, toMinutes, fromMinutes)
+  if (found.length === 0) return { document: incoming, count: 0, told: null, zoneConverted: 0 }
   const scheduleData = structuredClone(incoming.scheduleData)
-  for (const one of offsetDatesOf(scheduleData, zoneMinutes)) (one.row as Record<string, unknown>)[one.place.column] = one.converted
-  const told = { place: first.place, value: first.value, converted: first.converted, zone, fromZone: null }
-  return { document: { ...incoming, scheduleData }, count: found.length, told }
+  for (const one of convertedDatesOf(scheduleData, toMinutes, fromMinutes)) (one.row as Record<string, unknown>)[one.place.column] = one.converted
+  const told = found.filter((one) => one.isTold)
+  const first = told[0]
+  const value = first === undefined ? null : { place: first.place, value: first.value, converted: first.converted, zone: toZone, fromZone: null }
+  return { document: { ...incoming, scheduleData }, count: told.length, told: value, zoneConverted: found.length - told.length }
+}
+
+// Spec: IMPS-764
+// Why: the check before the choice reads the values as the opening would, and keeps nothing it converted (IV-14).
+/** @purity pure */
+export function asOpenedForTheCheck(incoming: Document): Document {
+  const zone = scheduleDataZoneKeyOf(incoming.scheduleData)
+  return withDateTimesConverted(incoming, zone, zoneClockOf(zone).offsetMinutes).document
 }
 
 // Spec: CV-3, BO-2

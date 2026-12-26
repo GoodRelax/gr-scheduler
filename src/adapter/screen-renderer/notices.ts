@@ -265,21 +265,6 @@ function offsetDateSlotsOf(told: OffsetDateValueTold, language: DisplayLanguage)
   }
 }
 
-// Why: a raised notice carries a reason and a count only; the first converted value and the zones stand in the readings.
-/** @purity pure */
-export function offsetDateValueNamed(
-  notices: readonly Notice[],
-  told: OffsetDateValueTold | null | undefined,
-  language: DisplayLanguage,
-): readonly Notice[] {
-  if (told == null) return notices
-  const slots = offsetDateSlotsOf(told, language)
-  return notices.map(/** @purity pure */ (notice) => {
-    if (!notice.raisedNotices.some((raised) => OFFSET_DATE_REASONS.has(raised.reason))) return notice
-    return { ...notice, text: filledOnce(notice.text, slots), nextSteps: notice.nextSteps.map((step) => filledOnce(step, slots)) }
-  })
-}
-
 // Spec: IMPS-2110, MG-15, U-62
 // Why: the Import Report line of RS-112 or RS-113 holds its count inside the words, so the count is not drawn again after them.
 /** @purity pure */

@@ -9,12 +9,12 @@ import { jsonFromDocument } from '../../src/adapter/document-codec/document-code
 import { documentFromMspdi } from '../../src/adapter/document-codec/mspdi-codec'
 import type { FileReading, FileStore } from '../../src/adapter/file-gateway/file-gateway'
 import type { InputModifiers, KeyInput, PointerInput, PointerPhase } from '../../src/adapter/input-command-translator/input-command-translator'
-import { datePlaceText, offsetDateValueNamed } from '../../src/adapter/screen-renderer/notices'
-import type { DisplayLanguage, Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { datePlaceText, offsetDateLineNamed } from '../../src/adapter/screen-renderer/notices'
+import type { DisplayLanguage, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { instantOf, minuteOfClockText } from '../../src/entity/document-model/schedule/calendar-day'
-import { workingCalendarOf, workingSpansReader } from '../../src/entity/document-model/schedule/schedule'
-import { withOffsetDatesConverted } from '../../src/framework/single-html-shell/document-intake'
+import { scheduleDataZoneKeyOf, workingCalendarOf, workingSpansReader, zoneClockOf } from '../../src/entity/document-model/schedule/schedule'
+import { withDateTimesConverted } from '../../src/framework/single-html-shell/document-intake'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { GROUP_ID, documentOf, taskOf, visualOf } from './cr-606-stage'
 import { bare, specTable } from './spec-table'
@@ -100,7 +100,14 @@ const fileText = (seed: FileSeed): string => JSON.stringify(fileDocument(seed))
 const designWith = (start: string, extra: Record<string, unknown> = {}): Record<string, unknown> =>
   ({ uid: 12, name: 'Design', start, finish: '2027-01-29T17:00:00', ...extra })
 
-const convertedOf = (seed: FileSeed) => withOffsetDatesConverted(fileDocument(seed) as unknown as Document)
+// Why: an opened file is the document it lands in, so its values convert to its own time zone (IMPS-764).
+/** @purity pure */
+function openedAsItself(document: Document): ReturnType<typeof withDateTimesConverted> {
+  const zone = scheduleDataZoneKeyOf(document.scheduleData)
+  return withDateTimesConverted(document, zone, zoneClockOf(zone).offsetMinutes)
+}
+
+const convertedOf = (seed: FileSeed) => openedAsItself(fileDocument(seed) as unknown as Document)
 
 /** @purity pure */
 function toldOf(seed: FileSeed) {
@@ -159,7 +166,7 @@ describe('IMPS-764 on open: every date and date-time column is converted to the 
       expect([read.count, read.told, read.document.scheduleData.tasks?.[0]?.start]).toEqual([0, null, value])
     }
     const plain = fileDocument({ zone: '+09:00', tasks: [designWith('2027-01-04T09:00:00')] }) as unknown as Document
-    expect(withOffsetDatesConverted(plain).document).toBe(plain)
+    expect(openedAsItself(plain).document).toBe(plain)
   })
 
   it('a working time with an offset is no date-time column and stays as written', () => {
@@ -173,7 +180,7 @@ describe('IMPS-764 on open: every date and date-time column is converted to the 
   it('the file read is left as it was', () => {
     const file = fileDocument({ zone: '+09:00', tasks: [designWith('2027-01-12T09:00:00-08:00')] }) as unknown as Document
     const before = structuredClone(file)
-    withOffsetDatesConverted(file)
+    openedAsItself(file)
     expect(file).toEqual(before)
   })
 })
@@ -270,16 +277,12 @@ describe('IMPS-2110: the place of the first converted value is told in words the
   })
 })
 
+// Why: RS-112 is a line of the Import Report (NT-5), filled from the values its count carries (insertedValues).
 /** @purity pure */
-function notice(read: ReturnType<typeof withOffsetDatesConverted>, language: DisplayLanguage): Notice {
+function notice(read: ReturnType<typeof withDateTimesConverted>, language: DisplayLanguage): { readonly text: string; readonly nextSteps: readonly string[] } {
   const words = wordsOf('RS-112')
-  const raw = {
-    manner: 'NT-5', mannerText: '', text: words.text[language].split('{count}').join(String(read.count)), nextSteps: [words.nextStep[language]],
-    affectedCount: null, dismissText: '', dismissKey: '', raisedNotices: [{ manner: 'NT-5', reason: 'RS-112', affectedCount: read.count }],
-  } as unknown as Notice
-  const named = offsetDateValueNamed([raw], read.told, language)[0]
-  if (named === undefined) throw new Error('premise: the notice stays')
-  return named
+  const line = offsetDateLineNamed({ reason: 'RS-112', count: read.count, text: words.text[language] }, read.told, language)
+  return { text: line.text, nextSteps: [words.nextStep[language]] }
 }
 
 const SCREEN: FrameEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }
