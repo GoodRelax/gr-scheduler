@@ -9,7 +9,9 @@ import { editDocument, listsOf, wbsSubtreesOf } from '../../use-case/edit-docume
 import { taskUidsWithAnUnusableDate } from '../../use-case/exchange-with-wbs-master/exchange-with-wbs-master'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { validateImportedDocument } from '../../use-case/validate-imported-document/validate-imported-document'
-import { DATE_COLUMNS, convertedDateTimeOf, scheduleDataZoneKeyOf, zoneClockOf } from '../../entity/document-model/schedule/schedule'
+import {
+  DATE_COLUMNS, calendarDayTextOf, convertedDateTimeOf, scheduleDataZoneKeyOf, zoneClockOf,
+} from '../../entity/document-model/schedule/schedule'
 import {
   documentFromEmbeddedHtml,
   documentFromJson,
@@ -222,10 +224,8 @@ function dateRowsOf(schedule: ScheduleData): readonly DateRow[] {
   return Object.keys(schedule).flatMap((key) => byList[key]?.() ?? [])
 }
 
-// Why: a date and an exception day keep the day the file writes (IMPS-764), so their offset goes unconverted.
+// Why: an exception day and a highlight box day are days of the calendar (IMPS-764), so their offset goes unconverted.
 const DAY_KEPT_ENTITIES: ReadonlySet<DatePlaceEntity> = new Set(['exceptionDay', 'highlightBox'])
-
-const OFFSET_TAIL = /(?:Z|[+-]\d{2}:?\d{2})$/
 
 interface OffsetDate {
   readonly row: object
@@ -235,20 +235,14 @@ interface OffsetDate {
 }
 
 /** @purity pure */
-function convertedValueOf(value: string, isDayKept: boolean, zoneMinutes: number): string | null {
-  const converted = convertedDateTimeOf(value, zoneMinutes, zoneMinutes)
-  return converted === null || !isDayKept ? converted : convertedDateTimeOf(value.trim().replace(OFFSET_TAIL, ''), zoneMinutes, zoneMinutes)
-}
-
-/** @purity pure */
 function offsetDatesOf(schedule: ScheduleData, zoneMinutes: number): readonly OffsetDate[] {
   return dateRowsOf(schedule).flatMap(({ row, columns, ...where }) => {
     const cells: Readonly<Record<string, unknown>> = { ...row }
     return Object.entries(cells).flatMap(([column, value]) => {
       if (!columns.includes(column) || typeof value !== 'string') return []
-      const converted = convertedValueOf(value, DAY_KEPT_ENTITIES.has(where.entity), zoneMinutes)
+      const converted = DAY_KEPT_ENTITIES.has(where.entity) ? calendarDayTextOf(value) : convertedDateTimeOf(value, zoneMinutes, zoneMinutes)
       const place: DatePlace = { ...where, column, at: `${where.at}/${column}` }
-      return converted === null || converted === value ? [] : [{ row, place, value, converted }]
+      return converted === null || converted.changes.length === 0 ? [] : [{ row, place, value, converted: converted.value }]
     })
   })
 }
