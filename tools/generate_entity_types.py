@@ -4003,6 +4003,13 @@ TARGETS = [
          ENTRY_SWITCH_NAMES),
      ['docs/spec/_source/settings.json (table T-206, which names table T-201)',
       'docs/spec/_assets/tbl-glossary.md (table T-109)']),
+    # CR-921 wave 1b: the entries' answers moved to icon-entry-commands.ts, which now reads both maps.
+    (os.path.join(ADAPTER, 'input-command-translator', 'icon-entry-commands.ts'),
+     with_entry_switches(
+         os.path.join(ADAPTER, 'input-command-translator', 'icon-entry-commands.ts'),
+         None,
+         ENTRY_SWITCH_NAMES),
+     ['docs/spec/_assets/tbl-glossary.md (table T-109)']),
     # DFC-1289: the command's element union, from table T-109's settings rows.
     (os.path.join(USECASE, 'edit-document', 'edit-document-settings.ts'),
      lambda _erd: visible_element_block(),

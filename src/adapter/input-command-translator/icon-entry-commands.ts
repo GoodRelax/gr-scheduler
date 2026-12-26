@@ -336,6 +336,10 @@ function resourceListChoiceOfEntry(entry: string, schedule: ScheduleData, listed
   return resources.filter((one) => !referred.has(one.uid)).map((one) => one.uid)
 }
 
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_assets/tbl-glossary.md (table T-109)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
 // Spec: T-109, FR-049
 const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
   'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
@@ -356,3 +360,4 @@ const GUIDE_CURSOR_MODE_BY_ENTRY: Readonly<Record<string, 'crosshair' | 'single-
   'IC-47': 'crosshair',
   'IC-48': 'single-vertical',
 }
+// </generated>
