@@ -319,22 +319,24 @@ interface TwoSaves {
   readonly folder: string
   readonly first: Json
   readonly second: Json
+  readonly stepsWhileHeld: readonly string[]
 }
 
 // Why: the first save stops between moving plan.json to .bak and placing its new file; the second save is asked for there.
-async function secondSaveDuringTheFirst(firstFailsWith: string | null, heldMs: number, options: Json = {}): Promise<TwoSaves> {
+async function secondSaveDuringTheFirst(firstFailsWith: string | null, heldMs: number, options: Json = {}, secondName = 'plan.json'): Promise<TwoSaves> {
   const contents = ['content of the first save', 'content of the second save']
   const { folder, callTool } = await relayed(() => contents.shift() ?? 'no third save', options)
   writeFileSync(join(folder, 'plan.json'), EARLIER)
   let release = (_code: string | null): void => undefined
   disk.heldPlacing = new Promise((resolve) => (release = resolve))
-  const save = (): Promise<Json> => callTool('exportJson', { fileName: 'plan.json', canOverwrite: true })
-  const first = save()
+  const save = (fileName: string): Promise<Json> => callTool('exportJson', { fileName, canOverwrite: true })
+  const first = save('plan.json')
   await until(() => (disk.steps.includes('placeNew') ? true : undefined), 'the first save to place its file')
-  const second = save()
+  const second = save(secondName)
   await Promise.race([second, new Promise((resolve) => setTimeout(resolve, heldMs))])
+  const stepsWhileHeld = disk.steps.filter((step) => step !== 'lookUp')
   release(firstFailsWith)
-  return { folder, first: await first, second: await second }
+  return { folder, first: await first, second: await second, stepsWhileHeld }
 }
 
 // Spec: NFR-017, IMPS-2112, AG-12
@@ -353,6 +355,13 @@ describe('IMPS-2112: one GRS Relay makes its saves one at a time, so a save told
     expect([first['isAccepted'], second['isAccepted']]).toEqual([true, true])
     expect(second['backupFilePath']).toBe(join(folder, 'plan.json.bak'))
     expect(filesOf(folder)).toEqual({ 'plan.json': 'content of the second save', 'plan.json.bak': 'content of the first save' })
+  })
+
+  it('a save of another name waits for its turn as well', async () => {
+    const { folder, second, stepsWhileHeld } = await secondSaveDuringTheFirst('EPERM', HELD_MS, {}, 'other.json')
+    expect(stepsWhileHeld).toEqual(['writeTemporary', 'moveToBackup', 'placeNew'])
+    expect(second['isAccepted']).toBe(true)
+    expect(filesOf(folder)).toEqual({ 'plan.json': EARLIER, 'other.json': 'content of the second save' })
   })
 
   it('IMPS-2114: the time a save waits for its turn does not count against the deadline for the page', async () => {

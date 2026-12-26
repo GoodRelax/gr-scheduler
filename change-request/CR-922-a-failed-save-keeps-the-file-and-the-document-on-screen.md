@@ -1,6 +1,6 @@
 # CR-922 —— 故障で操作を終えられなくても文書を失わない（非機能要求 `NFR-017`、`RVF-28`）
 
-> 状態: ⭐ **仕様を当てた（コードは変えない）**。Reviewer の所見（H1〜H4・M1〜M5・L1〜L3）を当てた（14 節）。 —— 2026-12-26、Projects の Designer のスレッド「故障したときの扱いの要求を足す」（枝 `claude/project-thread-zaa79p`、PR 200 の頭 `7e426123` から）。
+> 状態: ⭐ **仕様を当てた（コードは変えない）**。Reviewer の所見（H1〜H4・M1〜M5・L1〜L3、2 回目の N1〜N3）を当てた（14 節）。 —— 2026-12-26、Projects の Designer のスレッド「故障したときの扱いの要求を足す」（枝 `claude/project-thread-zaa79p`、PR 200 の頭 `7e426123` から）。
 > 当てる方針: BGQA86 の問 4（期限の過ぎた SHOULD 13 件を β の前に直す）。指摘の原本は `docs/review/b14-whole-spec-review-2026-11-28.md` の `RVF-28`（R1 の「異常系・準正常系の網羅」と「完全性」、上流で MUST になった V6）。
 > 新しい ID: 要求 `NFR-017`、表 T-751、行 `IMPS-2111`〜`IMPS-2115`、設定値 `S-654`。当てる直前（2026-12-26、木 `7e426123` と、開いている PR 191〜205 の頭）に 4 種の ID をどの木の `docs/`・`change-request/` も使っていないことを測った（13 節の命令）。PR 195 が表 T-749・T-750 を、PR 200 と PR 203 が `IMPS-2110` までを使う。番号は Integrator が確かめる。
 > 関わる `RVF-88`（表 T-002 の範囲の行）は `CR-917` が直した。本 CR は第 1 章に触らない。
@@ -49,6 +49,8 @@
 7. ⭐ **`NFR-017` の起点のユニットを 表 T-075 の `UF-51`（ページのファイルの置き場）の 1 つにし、型を `OW-4`（横断）とした。** 試験 `cr-435` は 1 つの要求を 1 つのユニットにだけ名指させる。`NFR-017` は取次（`UF-187`）と一括の書き込みの組み立て（`UF-9`）にも及ぶが、最も重い保存の途中の失敗（`IMPS-2111`）を起点にした。
 8. ⭐ **`NFR-017` の取次の場合を「呼び出しが失敗して書き込みがページで確定しなかった場合」に絞った**（Reviewer の H1）。締め切りの後にページで確定した書き込みは「失敗」に数えず、`IMPS-2114` が扱う —— 取次はページの文書を持たないので、確定した書き込みを戻す道が無い。
 9. ⭐ **`NFR-017` と `IMPS-2112` の 1 文目に、BGQA105 の場面（`<名>.bak` を元の名へ戻すことを OS が断った場合）を例外として書いた**（Reviewer の H2）。例外の場合に保つ物は「`<名>.bak` にある前の中身」である。オーナーの決め（3 文を足す・値の形を変えない）は変えていない。
+10. ⭐ **取次は保存を 1 つずつ行い、前の保存が書き終えるか断るまで次の保存を始めない、と `IMPS-2112` と設計 5 節に書いた**（PR 210 の確かめの M1）。同じ名だけを待つ形より決まりが単純で、取次の保存は人の操作 1 回ごとなので待ちは短い。
+11. ⭐ **取次の処理自体が保存の途中で止まった場合を、`NFR-017` と `IMPS-2112` の「失敗」に含めないと書いた**（PR 210 の確かめの L1）。前からの動きで、β では直さない。起きる条件と残る中身は 12.1 節と設計 5 節に書いた。
 
 ---
 
@@ -127,10 +129,10 @@ impact.py T-206: 296 行 → 297 行、指す要求 72 件 —— どの要求�
 
 | 波 | 中身 | 触るファイル | 見込み（実装 / 確かめ） |
 | --- | --- | --- | --- |
-| W1（違い 1） | 取次の保存で、2 回目の名替えが失敗したら `.bak` を元の名へ戻してから一時ファイルを消して断る。`.bak` を元の名へ戻すことも失敗したときは、断りの文の後ろに 8.1 の 3 文を足す（原稿 `relayRefusalTexts` の `backupNotRestored`・スキーマ・生成器・読む側を同じ波で）。新しくファイルを作る場合（`.bak` を作らない場合）は今のまま。`{fileName}` はファイルの名だけ（フォルダを含まない名、`path.basename`）、`{backupFilePath}` は `<名>.bak` の絶対の場所で埋める。今の断りの文が `.` で終わらなければ `.` を足し、空白 1 つを置いてから 3 文を続ける（`_assets/design-mcp-relay.md` の 5 節）。試験は `node:fs/promises` の `rename` を 2 回目だけ失敗させ、元の名のファイルが前の中身を持つこと、`.bak` が残らないこと（1 回目の名替えが前の世代の `.bak` を置き換えるので、戻した後は `.bak` が無い）、一時ファイルが残らないことを確かめる。2 つの名替えをどちらも失敗させたときは、3 文が埋まって出ること、`{fileName}` がフォルダを含まないこと、今の文と 3 文の間に `. ` があること、拒否の値の欄が今と同じであること、前の中身が `.bak` にあることを確かめる。W3 を同じ波で行う（L2） | `src/framework/mcp-relay-server/mcp-relay-server.ts`、`src/adapter/mcp-tool-translator/mcp-tool-translator.ts`、`docs/spec/_source/agent-api-members.json`、`docs/development-rules/manuscript-schemas/agent-api-members.schema.json`、`tools/generate_mcp_tool_descriptions.py` と生成物、`docs/spec/_source/published-entries.json`（3 文を埋める関数を `mcp-tool-translator.ts` から公開するとき。`relayTimedOutResult` の行の隣）、`tests/contract/cr-922-*.contract.test.ts`（新）。確かめる物に `tests/contract/cr-799-the-build-version-the-stamped-page-and-the-texts-the-ai-reads.contract.test.ts`（`relayRefusals` を読む）を入れる。W3 の 3 つのファイルも触る | 3 時間 / 1 時間（W3 を含む） |
+| W1（違い 1） | 取次の保存で、2 回目の名替えが失敗したら `.bak` を元の名へ戻してから一時ファイルを消して断る。`.bak` を元の名へ戻すことも失敗したときは、断りの文の後ろに 8.1 の 3 文を足す（原稿 `relayRefusalTexts` の `backupNotRestored`・スキーマ・生成器・読む側を同じ波で）。新しくファイルを作る場合（`.bak` を作らない場合）は今のまま。`{fileName}` はファイルの名だけ（フォルダを含まない名、`path.basename`）、`{backupFilePath}` は `<名>.bak` の絶対の場所で埋める。今の断りの文が `.` で終わらなければ `.` を足し、空白 1 つを置いてから 3 文を続ける（`_assets/design-mcp-relay.md` の 5 節）。試験は `node:fs/promises` の `rename` を 2 回目だけ失敗させ、元の名のファイルが前の中身を持つこと、`.bak` が残らないこと（1 回目の名替えが前の世代の `.bak` を置き換えるので、戻した後は `.bak` が無い）、一時ファイルが残らないことを確かめる。2 つの名替えをどちらも失敗させたときは、3 文が埋まって出ること、`{fileName}` がフォルダを含まないこと、今の文と 3 文の間に `. ` があること、拒否の値の欄が今と同じであること、前の中身が `.bak` にあることを確かめる。W3 を同じ波で行う（L2）。取次の保存を 1 つずつ行う（`IMPS-2112` の 7 文目。PR 210 の確かめの M1） | `src/framework/mcp-relay-server/mcp-relay-server.ts`、`src/adapter/mcp-tool-translator/mcp-tool-translator.ts`、`docs/spec/_source/agent-api-members.json`、`docs/development-rules/manuscript-schemas/agent-api-members.schema.json`、`tools/generate_mcp_tool_descriptions.py` と生成物、`docs/spec/_source/published-entries.json`（3 文を埋める関数を `mcp-tool-translator.ts` から公開するとき。`relayTimedOutResult` の行の隣）、`tests/contract/cr-922-*.contract.test.ts`（新）。確かめる物に `tests/contract/cr-799-the-build-version-the-stamped-page-and-the-texts-the-ai-reads.contract.test.ts`（`relayRefusals` を読む）を入れる。W3 の 3 つのファイルも触る | 3 時間 / 1 時間（W3 を含む） |
 | W2（違い 2・違い 4） | 書き込みの流れを開いた後の失敗に、ファイルの置き場の新しい理由（内部の名。例 `writeBroke`）を与え、`RS-76` で告げる。流れを開けない失敗は今のまま（権限 → `RS-1`、ほか → `RS-3`）。ファイルを選んだ後（開き直す・落とした後を含む）に中身を読む途中の失敗にも新しい理由（例 `readBroke`）を与え、`RS-75` で告げる。選ぶ窓の無い閲覧環境・落とした物にファイルが無いときは今のまま（`RS-3`）。試験は、書き込みか閉じることが拒否する偽の取っ手で、元のバイト列が変わらないこと・`abort` を呼ぶこと・未保存の印が残ること・`RS-76` を告げることを確かめ、`getFile` か `arrayBuffer` が拒否する偽の取っ手で、画面の文書・未保存の印・上書きする先が変わらないこと・`RS-75` を告げることを確かめる（7 節の 1 つ目と 6 つ目の場面） | `src/adapter/file-gateway/file-store.ts`、`src/framework/file-system-access-file-store/file-system-access-file-store.ts`、`src/framework/single-html-shell/outcome-notices-and-questions.ts`、`tests/contract/if-3-file-store.test.ts`・`tests/contract/dfc-550-if-3-an-unexpected-file-store-rejection-tells-rs-75-or-rs-76.test.ts` か新しい試験 | 3 時間 / 0.5 時間 |
 | W3（違い 3。W1 と同じ波） | `S-654` を生成器の群に足し、取次は生成した定数を読む（規則 02 の 3.5 —— 設定値の行は生成器の群に載るまで `src` に出ない）。試験は定数が `S-654` の既定と同じこと | `tools/generate_entity_types.py`、生成物、`mcp-relay-server.ts` | 1 時間 / 0.5 時間 |
-| W4（試験だけ） | `IMPS-2113`（例外で止まった一括の書き込みで文書・刻印・履歴が変わらない）、`IMPS-2114`（締め切りの後の答えを捨てる・刻印を進める書き込みの同じ刻印の送り直しを `staleStamp` で断る）。`IMPS-2115` の試験は W2 へ移した（知らせを直す波と同じ所で確かめる） | `tests/contract/cr-922-*.test.ts`（新） | 1 時間 / 0.5 時間 |
+| W4（試験と `// Spec:` の行） | `IMPS-2113`（例外で止まった一括の書き込みで文書・刻印・履歴が変わらない）、`IMPS-2114`（締め切りの後の答えを捨てる・刻印を進める書き込みの同じ刻印の送り直しを `staleStamp` で断る）。`IMPS-2115` の試験は W2 へ移した（知らせを直す波と同じ所で確かめる） | `tests/contract/cr-922-*.test.ts`（新）、`src/use-case/apply-document-change/document-change-plan.ts`（`// Spec: IMPS-2113` の行を足すだけで、動きは変えない） | 1 時間 / 0.5 時間 |
 | W0（Designer） | 7 節の場面を `08-10-test.md` に当て、`SCN-` の番号を振る | `docs/spec/08-10-test.md`（`docs/development-records/test-records/manual-scenarios.md` は要らない —— どれも機械で走る） | 0.5 時間 / 0.5 時間 |
 
 ⚠️ W1・W3 はどちらも `mcp-relay-server.ts` に触るので、1 本の波（1 本の PR）にまとめた（Reviewer の L2）。W2・W4 はほかの波とファイルを分け合わず、並べて行える。
@@ -144,7 +146,7 @@ impact.py T-206: 296 行 → 297 行、指す要求 72 件 —— どの要求�
 | `NFR-017`（`leaf-unbuilt`、4 → 3） | 最初に着地する波（W1・W2・W4 のどれでも） | `// Spec: NFR-017` を名指す実装の行と、`NFR-017` を名指す試験 |
 | `IMPS-2111`（`below-unbuilt`） | W2 | `writeBytesToFile` の `// Spec: IMPS-2111` と試験 |
 | `IMPS-2112` | W1 | `writeSaveTarget` の `// Spec: IMPS-2112` と試験 |
-| `IMPS-2113` | W4 | 一括の書き込みの組み立て（`planDocumentChange`）か `answerRelayedCall` の `// Spec: IMPS-2113` と試験 |
+| `IMPS-2113` | W4 | 一括の書き込みの組み立て（`document-change-plan.ts` の `planDocumentChange`）の `// Spec: IMPS-2113` と試験 |
 | `IMPS-2114` | W1（W3 を含む）と W4 | 締め切りの定数の `// Spec: IMPS-2114`（W1）と、締め切りの後の送り直しの試験（W4） |
 | `IMPS-2115` | W2 | 読む道の `// Spec: IMPS-2115` と試験 |
 
@@ -169,7 +171,7 @@ Feature: NFR-017 故障で操作を終えられなくても文書を失わない
   Scenario: 取次の上書きで 2 回目の名替えが失敗しても、元の名のファイルが前の中身を持つ（IMPS-2112）
     Given 取次の保存先のフォルダに「plan.json」がある
     And 取次の OS は、一時ファイルを「plan.json」へ名替えすることを断る
-    When AI エージェントは exportGrsJson を fileName「plan.json」と canOverwrite true で呼ぶ
+    When AI エージェントは exportJson を fileName「plan.json」と canOverwrite true で呼ぶ
     Then 取次は理由の区分 saveFolderUnavailable の拒否を値で返す
     And 「plan.json」の中身は、呼ぶ前のバイト列と同じである
     And 保存先のフォルダに一時ファイルが残らない
@@ -180,7 +182,7 @@ Feature: NFR-017 故障で操作を終えられなくても文書を失わない
     Given 取次の保存先のフォルダ「sub」に「plan.json」がある
     And 取次の OS は、一時ファイルを「plan.json」へ名替えすることを断る
     And 取次の OS は、「plan.json.bak」を「plan.json」へ名替えすることも断る
-    When AI エージェントは exportGrsJson を fileName「sub/plan.json」と canOverwrite true で呼ぶ
+    When AI エージェントは exportJson を fileName「sub/plan.json」と canOverwrite true で呼ぶ
     Then 取次は理由の区分 saveFolderUnavailable の拒否を値で返す
     And 拒否の値の欄は、3 文を足さない拒否と同じである
     And 拒否の文は、今の文の後ろに「. 」を置いて 8.1 の 3 文を続ける
@@ -268,6 +270,15 @@ PR の本文に貼る。
 - 取次の再接続・生死の値（15 秒・4 回・2 回・5 秒）と `watchChanges` の待ちの頭打ちを設定値の行へ移すこと（0 節の ③ の 3）。
 - 原稿 `relayRefusalTexts` への 3 文の書き込み（8.1。読む側と同じ波 W1 で着地させる）。
 
+### 12.1 残る事（β では直さない）
+
+| 起きる条件 | 残る中身 | 伝わり方 | 直すなら |
+| --- | --- | --- | --- |
+| 取次が上書きの途中で止まる —— 前の中身を `<名>.bak` へ移す名替えの後から、新しい中身を元の名へ替える前まで（強制終了、AI のアプリが標準入力を閉じたとき。PR 210 の確かめが両方で確かめた） | 元の名のファイルは無い。前の中身は `<名>.bak`、新しい中身は同じフォルダの `.<名>.<乱数>.tmp` に残る。中身は失われない | 誰にも伝わらない。次の保存は新しくファイルを作る扱いになり、`<名>.bak` に触らず、`backupFilePath` を `null` で答える | `<名>.bak` を名替えでなく写し（またはハードリンク）で作れば、元の名のファイルが無い時間が消える |
+| 取次が 2 つ動いて同じフォルダの同じ名に書く | 1 つずつ行う決まり（`IMPS-2112`）は取次の中だけを守る。重なった保存の一方の中身を失うことがある | 両方の取次が「保存できた」と答えうる | 取次の間でフォルダに錠を置く |
+
+前からの動きであり、`NFR-017`・`IMPS-2112` の「失敗」に含めない（③ の 11）。設計 5 節の「保存」の ⚠️ にも書いた。
+
 ## 13. 測った命令
 
 ```bash
@@ -311,3 +322,8 @@ npx vitest run
 | L1 `.bak` の前の世代 | W1 の試験を「`.bak` が残らない」に直し、上書きに失敗すると 1 つ前の世代の `.bak` を失うことを設計 5 節の ⚠️ に書いた |
 | L2 W1 と W3 | 1 本の波にまとめた。W2・W4 は並べて行える（6 節） |
 | L3 例の場所 | 8.1 に、検査 41 のために例の場所だけを替えたことと、3 文は BGQA105 と同じであることを書いた |
+| N1（2 回目）無い道具の名 | 7 節の 2 つの場面の `exportGrsJson` を、`agent-api-members.json` の名 `exportJson` に直した |
+| N2（2 回目）W4 の触るファイル | W4 の触るファイルに `src/use-case/apply-document-change/document-change-plan.ts`（`// Spec: IMPS-2113` の行だけ）を足し、6.1 節の `IMPS-2113` の行を同じファイルに絞った |
+| PR 210 の確かめ M1 重なった保存 | `IMPS-2112` と設計 5 節に、取次は保存を 1 つずつ行うと書いた。W1 の中身にも足した（③ の 10） |
+| PR 210 の確かめ L1 取次が止まった場合 | `NFR-017` の RATIONALE と `IMPS-2112` に「失敗」に含めないと書き、起きる条件と残る中身を 12.1 節と設計 5 節に書いた（③ の 11） |
+| N3（2 回目）設計 5 節の手順の番号 | 「手順 2 の名替え」を「前の中身を `<名>.bak` へ移す名替え」に直した |
