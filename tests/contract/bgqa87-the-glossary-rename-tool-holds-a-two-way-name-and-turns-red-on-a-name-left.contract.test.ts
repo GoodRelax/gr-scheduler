@@ -180,6 +180,15 @@ describe('BGQA87: apply judges only the chosen renames and holds a two-way forme
     const both = run(root, 'apply', '--key', 'chainFirst', '--key', 'chainSecond')
     expect(both.status, both.out).toBe(0)
     expect(read(root, SPEC_NOTE), 'one pass: the two renames never chain').toBe('| X | 中 | 後 |\n')
+    const green = run(root, '--check')
+    expect(green.status, `the written middle is the new name of chainFirst, not a former name left\n${green.out}`).toBe(0)
+  })
+
+  it('while both renames of a chain are pending, the middle already written is a former name left', () => {
+    const root = treeWith([term('chainFirst', '中', '前'), term('chainSecond', '後', '中')], { [SPEC_NOTE]: '| X | 中 |\n' })
+    const red = run(root, '--check', '--list')
+    expect(red.status, red.out).toBe(1)
+    expect(red.out).toContain(`left   ${SPEC_NOTE}:1 中`)
   })
 
   it('apply with no --key applies a chain in one pass', () => {
@@ -187,6 +196,8 @@ describe('BGQA87: apply judges only the chosen renames and holds a two-way forme
     const applied = run(root, 'apply')
     expect(applied.status, applied.out).toBe(0)
     expect(read(root, SPEC_NOTE)).toBe('| X | 中 | 後 |\n')
+    const green = run(root, '--check')
+    expect(green.status, green.out).toBe(0)
   })
 
   it('apply --key applies the chosen term only', () => {

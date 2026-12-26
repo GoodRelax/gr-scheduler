@@ -82,7 +82,9 @@ apply --dry-run
     every pending rename, every rename apply has listed in
     tools/rename/glossary-renames-applied.tsv (so a former name written back
     after apply turns it red), and, with --version V, for the renames of
-    version V already applied. Exit 1 when any remains or a rename is held (a two-way
+    version V already applied. A former name that is now the new name of
+    another applied rename (the middle of before -> middle -> after) is not
+    counted: a place cannot say which of the two it means. Exit 1 when any remains or a rename is held (a two-way
     former name is a rename a person has still to make). Loose hits are
     counted, never failed. --list prints each place.
 
@@ -879,10 +881,23 @@ def check(version, listing):
     _clean, held = judge(chosen, pending, doc)
     for c, why in held:
         say('  held   %s: %s' % (label_of(c), why))
+    # A chain applied in one pass (before -> middle, middle -> after): the
+    # middle written now is the new name of an applied rename, not a former
+    # name left, so it is not counted. While that rename is pending, the
+    # middle already written is the other rename's former name, and counts.
+    now_named = OrderedDict()
+    for term, rename, old, new in chosen:
+        if old != new and rename.get('xAppliedToSpec') is not False:
+            now_named.setdefault(new, term['key'])
     names = OrderedDict()
-    for _t, _r, old, new in chosen:
-        if old != new:
-            names.setdefault(old, new)
+    for term, _r, old, new in chosen:
+        if old == new:
+            continue
+        if now_named.get(old, term['key']) != term['key']:
+            say('  shared %r, a former name of %s, is now the name of %s; not counted'
+                % (old, term['key'], now_named[old]))
+            continue
+        names.setdefault(old, new)
     files = list(target_files())
     per_file, loose = scan(names, files, edit=False)
     in_src, src_loose = scan(names, report_files(), edit=False)
