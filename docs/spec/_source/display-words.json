@@ -69,7 +69,7 @@
   {
    "specTableRowId": "IC-4",
    "label": {
-    "ja": "変更前の予定",
+    "ja": "前回予定",
     "en": "Baseline"
    },
    "hint": {
@@ -1213,7 +1213,7 @@
   {
    "specTableRowId": "IC-132",
    "label": {
-    "ja": "休日の設定",
+    "ja": "休日設定",
     "en": "Working Time…"
    },
    "hint": {
@@ -2918,7 +2918,7 @@
   {
    "name": "Holiday Settings",
    "heading": {
-    "ja": "休日の設定",
+    "ja": "休日設定",
     "en": "Working Time"
    }
   },

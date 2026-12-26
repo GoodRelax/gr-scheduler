@@ -1477,7 +1477,7 @@
    "key": "namingRules",
    "label": {
     "en": "Naming Rules",
-    "ja": "命名の決まり"
+    "ja": "命名規則"
    },
    "definition": {
     "en": "Naming Rules: the rules that name the keys, types and enumeration values of GRS JSON. The document commands and the Agent API follow the same rules. The rules stand in the order of priority: when two rules conflict, the earlier rule wins. A rule is cited by its key, not by a number. Only this dictionary holds the rules; the schema describes the value of each key at that key.",
@@ -1492,10 +1492,25 @@
     "JDG-3634",
     "JDG-3638",
     "JDG-3652",
-    "JDG-3716"
+    "JDG-3716",
+    "JDG-4829"
    ],
    "xUses": [
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "命名の決まり",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner wrote the name (BGQA93 question 4, CR-918 W1).",
+      "ja": "持ち主が名を書いた（BGQA93 の問 4、CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -1522,7 +1537,7 @@
    "key": "mspdiElementNames",
    "label": {
     "en": "MSPDI Element Names",
-    "ja": "MSPDI の要素の名"
+    "ja": "MSPDI の要素名"
    },
    "definition": {
     "en": "Priority 2: the keys inside `passthrough` and `mspdiElement` keep the MSPDI element names as they are, in PascalCase. The rule wins over `camelCaseKeys` and `mspdiNames`.",
@@ -1533,10 +1548,25 @@
    "checkedBasis": [
     "JDG-3606",
     "JDG-3609",
-    "JDG-3638"
+    "JDG-3638",
+    "JDG-4829"
    ],
    "xUses": [
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "MSPDI の要素の名",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner wrote the name (BGQA93 question 4, CR-918 W1).",
+      "ja": "持ち主が名を書いた（BGQA93 の問 4、CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -1589,7 +1619,7 @@
    "key": "versionKeys",
    "label": {
     "en": "Version Keys",
-    "ja": "版のキー"
+    "ja": "バージョンのキー"
    },
    "definition": {
     "en": "Priority 5: a key that states a version that decides compatibility (the GRS JSON version, the Agent API version) ends in Version and says what it is the version of, and its value is a semver version of three numbers (grsJsonVersion, pageAgentApiVersion). A time that tells builds apart is not called a version and ends in At (writerBuiltAt), as dateTimeTypeSuffixes says. The pattern and an example of the value stay in the description of each key and tool, not in the name.",
@@ -1607,6 +1637,19 @@
       "JDG-4704"
      ],
      "xLanguage": "en"
+    },
+    {
+     "from": "版のキー",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner wrote the name (BGQA93 question 4); 版 is written バージョン (CR-918 W1).",
+      "ja": "持ち主が名を書いた（BGQA93 の問 4）。「版」は「バージョン」と書く（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-4829",
+      "JDG-4658"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "designPrinciples",
@@ -1614,7 +1657,9 @@
    "checkedBasis": [
     "JDG-3625",
     "JDG-3638",
-    "JDG-4704"
+    "JDG-4704",
+    "JDG-4829",
+    "JDG-4658"
    ],
    "xUses": [
     "spec"
@@ -1693,7 +1738,7 @@
    "key": "descriptiveNames",
    "label": {
     "en": "Names Say What They Point At",
-    "ja": "名は指すものを言う"
+    "ja": "名は体を表す"
    },
    "definition": {
     "en": "Priority 9: a name says what it points at. The rule applies NEIM (Name Explaining Its Meaning, rule 07) to the names of GRS JSON. The only abbreviations are `uid`, `id`, Px, Utc and Url, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
@@ -1704,10 +1749,25 @@
    "checkedBasis": [
     "JDG-3609",
     "JDG-3638",
-    "JDG-3643"
+    "JDG-3643",
+    "JDG-4829"
    ],
    "xUses": [
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "名は指すものを言う",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner wrote the name (BGQA93 question 4), the same idea as NEIM of rule 07 (CR-918 W1).",
+      "ja": "持ち主が名を書いた（BGQA93 の問 4）。規則 07 の NEIM と同じ考えである（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -3424,6 +3484,20 @@
    ],
    "xTags": [
     "workingDay"
+   ],
+   "renames": [
+    {
+     "from": "文書の暦",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled プロジェクトカレンダー in place of 文書の暦 (CR-918 W1).",
+      "ja": "持ち主が「文書の暦」に代えて「プロジェクトカレンダー」を決めた（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3464"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -3439,16 +3513,15 @@
    "avoid": {
     "ja": [
      "ベースライン",
-     "基準線",
-     "変更前の予定",
-     "前回の予定"
+     "基準線"
     ]
    },
    "xGroup": "scheduleConcepts",
    "checkedBasis": [
     "JDG-3431",
     "JDG-3434",
-    "JDG-3513"
+    "JDG-3513",
+    "JDG-3706"
    ],
    "xUses": [
     "spec",
@@ -3456,6 +3529,34 @@
    ],
    "xTags": [
     "plan"
+   ],
+   "renames": [
+    {
+     "from": "変更前の予定",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled 前回予定 and stopped 変更前の予定 (CR-918 W1).",
+      "ja": "持ち主が「前回予定」を決め、「変更前の予定」を使わないとした（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3434",
+      "JDG-3706"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "前回の予定",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled 前回予定 and stopped 前回の予定 (CR-918 W1).",
+      "ja": "持ち主が「前回予定」を決め、「前回の予定」を使わないとした（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3434",
+      "JDG-3706"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -19781,7 +19882,7 @@
    "key": "clearFiltersIcon",
    "label": {
     "en": "Clear Filters",
-    "ja": "フィルタをクリア"
+    "ja": "フィルターをクリア"
    },
    "definition": {
     "en": "Clear every column filter in the table and put the rows back in the original order",
@@ -19789,12 +19890,27 @@
    },
    "xGroup": "icons",
    "checkedBasis": [
-    "JDG-1778"
+    "JDG-1778",
+    "JDG-3375"
    ],
    "xSpecTableRowId": "IC-153",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "フィルタをクリア",
+     "version": "CR-918",
+     "reason": {
+      "en": "Long vowels are written out (CR-918 W1).",
+      "ja": "長音は伸ばす形にそろえる（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3375"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -19922,7 +20038,7 @@
    "key": "filterIcon",
    "label": {
     "en": "Filter",
-    "ja": "フィルタ"
+    "ja": "フィルター"
    },
    "definition": {
     "en": "Open the filter and sort of the column",
@@ -19930,12 +20046,27 @@
    },
    "xGroup": "icons",
    "checkedBasis": [
-    "JDG-1850"
+    "JDG-1850",
+    "JDG-3375"
    ],
    "xSpecTableRowId": "IC-122",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "フィルタ",
+     "version": "CR-918",
+     "reason": {
+      "en": "Long vowels are written out (CR-918 W1).",
+      "ja": "長音は伸ばす形にそろえる（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3375"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -20336,7 +20467,7 @@
    "key": "workingTimeIcon",
    "label": {
     "en": "Working Time…",
-    "ja": "休日の設定"
+    "ja": "休日設定"
    },
    "definition": {
     "en": "Open the window that edits the working weekdays, the exception days, and the week start",
@@ -20345,12 +20476,29 @@
    "xGroup": "icons",
    "checkedBasis": [
     "JDG-1182",
-    "JDG-2374"
+    "JDG-2374",
+    "JDG-3365",
+    "JDG-4829"
    ],
    "xSpecTableRowId": "IC-132",
    "xUses": [
     "screen",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "休日の設定",
+     "version": "CR-918",
+     "reason": {
+      "en": "No particle inside a name (CR-918 W1).",
+      "ja": "名の途中に助詞を挟まない（CR-918 の W1）。"
+     },
+     "basis": [
+      "JDG-3365",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {

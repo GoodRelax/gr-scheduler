@@ -536,7 +536,7 @@ camelCase に落ちた瞬間に意味が消えるためである。
 | A-4 | 深さ | WBS（親タスクと子タスクの木）かタスクグループかを必ず併記する |
 | A-5 | マーカー | 単独で書いたら `Progress Status Mark` を指す。<br>期限マークは「期限マーク」（`deadline`）、マイルストーンの図形は「マイルストーン形状（`milestoneGlyph`）」と書く。<br>「マーク」とも書かない |
 | A-6 | 進捗 | **3 つが別物。<br>** `Progress Status Mark`（状態の記号）／ `Progress Line`（イナズマ線）／ 完了率（`percentComplete`）。<br>ラベルを指すなら「完了率ラベル」 |
-| A-7 | ベースライン | **2 義ある。<br>** ①変更前の予定（`isBaselineVisible`）②文字のベースライン（`labelBaseline`）。<br>前者は「変更前の予定」と書く |
+| A-7 | ベースライン | **2 義ある。<br>** ①変更前の予定（`isBaselineVisible`）②文字のベースライン（`labelBaseline`）。<br>前者は「前回予定」と書く |
 | A-8 | キャンバス | `Schedule Canvas`（UI 領域）／ 出力サイズ（`exportCanvas`）／ 余白（`canvasPadding`）を区別する |
 | A-9 | 基準線 | 変更前の予定の訳語に限る。<br>性能の実測値は「基準値」と書く |
 | A-10 | 太さ | 英語は用途で分かれる。<br>`Width` は寸法（幅）に使い、太さには使わない。<br>日本語で「幅」と「太さ」を取り違えない |
