@@ -181,10 +181,10 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // the leader lines removed), read with their scenes (2026-12-26).
   'RS-109': '3e841b4a0eaeb0d5',
   'RS-110': '24214d5f5a29f2c8',
-  // Why: CR-920 -- words of BGQA111 Q4 (RS-112 tells the date-times converted on open, RS-113 the times converted
-  // from an imported document's time zone), read with their scenes (2026-12-27).
-  'RS-112': '95f67485897e779a',
-  'RS-113': '06e56f1008e7daed',
+  // Why: CR-920 -- words of BGQA111 Q4 as BGQA112 recommends them (RS-112 tells the date-times whose offset or fraction
+  // was removed on any import, RS-113 the times converted from an imported document's time zone), read with their scenes.
+  'RS-112': 'd3667f129b937105',
+  'RS-113': '03612f19d3489ece',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

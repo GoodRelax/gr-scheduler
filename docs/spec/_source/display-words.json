@@ -3203,8 +3203,8 @@
   {
    "specTableRowId": "RS-112",
    "text": {
-    "ja": "時差か小数秒の付いた日時 {count} 個を、文書のタイムゾーン（{zone}）の時刻に直して開きました。例: {place} {value} → {converted}",
-    "en": "GRS opened the file after converting {count} date-times with a time zone offset or fractional seconds to the time zone of the document ({zone}). Example: {place} {value} → {converted}"
+    "ja": "時差か小数秒の付いた日時 {count} 個を、文書のタイムゾーン（{zone}）の時刻に直しました。例: {place} {value} → {converted}",
+    "en": "GRS converted {count} date-times with a time zone offset or fractional seconds to the time zone of the document ({zone}). Example: {place} {value} → {converted}"
    },
    "nextStep": {
     "ja": "保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません",
@@ -3218,8 +3218,8 @@
     "en": "GRS converted the times of the imported document from {fromZone} to the time zone of the open document ({zone})."
    },
    "nextStep": {
-    "ja": "保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません",
-    "en": "Saving writes the converted times without an offset. The original file does not change."
+    "ja": "保存すると、直した時刻を書きます。取り込んだファイルは変わりません",
+    "en": "Saving writes the converted times. The imported file does not change."
    }
   },
   {
