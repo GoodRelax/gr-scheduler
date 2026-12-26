@@ -310,7 +310,7 @@ describe('AG-14 (3) (6) / AG-12 (7): the relay link aims at the pasted address a
     expect(sockets[0]?.sent[0]).toEqual({
       jsonrpc: '2.0',
       method: 'relayKeyPresented',
-      params: { key: KEY, ...PAGE_VERSIONS, minimumRelayAgentApiVersion: '1.0.0', recommendedRelayAgentApiVersion: '1.0.0', pageBuiltAt: null },
+      params: { key: KEY, ...PAGE_VERSIONS, minimumRelayAgentApiVersion: '2.0.0', recommendedRelayAgentApiVersion: '2.0.0', pageBuiltAt: null },
     })
   })
 

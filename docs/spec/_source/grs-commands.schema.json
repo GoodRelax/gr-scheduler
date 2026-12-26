@@ -151,6 +151,15 @@
   },
   {
    "$ref": "#/$defs/zoomToFit"
+  },
+  {
+   "$ref": "#/$defs/verticalZoomIn"
+  },
+  {
+   "$ref": "#/$defs/verticalZoomOut"
+  },
+  {
+   "$ref": "#/$defs/verticalZoomTo"
   }
  ],
  "$defs": {
@@ -3820,25 +3829,6 @@
        ],
        "description": "The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show."
       },
-      "verticalZoom": {
-       "type": "object",
-       "minProperties": 1,
-       "properties": {
-        "ratio": {
-         "type": "number",
-         "minimum": 1,
-         "maximum": 240,
-         "description": "The vertical size of the Task Graphics as a ratio to the default size."
-        },
-        "automaticallyShownDepth": {
-         "type": "integer",
-         "minimum": 1,
-         "maximum": 5,
-         "description": "The depth to which GRS shows task groups with showMode \"automatic\"."
-        }
-       },
-       "additionalProperties": false
-      },
       "taskGroupPanelWidthPx": {
        "type": "number",
        "minimum": 50
@@ -4823,6 +4813,49 @@
    },
    "required": [
     "type"
+   ],
+   "additionalProperties": false
+  },
+  "verticalZoomIn": {
+   "type": "object",
+   "description": "Zooms the vertical axis in by one press of the vertical (+) button. Send verticalZoomIn alone in a batch, after the edits that change the rows.",
+   "properties": {
+    "type": {
+     "const": "verticalZoomIn"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false
+  },
+  "verticalZoomOut": {
+   "type": "object",
+   "description": "Zooms the vertical axis out by one press of the vertical (-) button. At the smallest vertical ratio, one press shows one level of task groups fewer. Send verticalZoomOut alone in a batch, after the edits that change the rows.",
+   "properties": {
+    "type": {
+     "const": "verticalZoomOut"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false
+  },
+  "verticalZoomTo": {
+   "type": "object",
+   "description": "Presses the vertical (+) or (-) button until the vertical ratio reaches targetRatio, and ends with the vertical ratio at exactly targetRatio, or at the end of the range when targetRatio is outside the range. Send verticalZoomTo alone in a batch, after the edits that change the rows.",
+   "properties": {
+    "type": {
+     "const": "verticalZoomTo"
+    },
+    "targetRatio": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "type",
+    "targetRatio"
    ],
    "additionalProperties": false
   }

@@ -91,8 +91,13 @@ const MILESTONE_ENTRANCES: readonly MilestoneEntrance[] = T_109.rows
   .filter((row) => bare(row.by[T_109_ARM_COLUMN] ?? '') === MILESTONE_ARM)
   .map((row) => ({ row: row.id, entrance: row.by[T_109_ENTRANCE_COLUMN] ?? '' }))
 
-const marksPrintedBy = (entrance: string): readonly string[] =>
-  MARKS.filter((mark) => entrance.includes(mark))
+// Why: CR-918 put a mark inside a longer one (circle inside cylinder); a mark seen only inside a longer printed one is not printed.
+const marksPrintedBy = (entrance: string): readonly string[] => {
+  const found = MARKS.filter((mark) => entrance.includes(mark))
+  return found.filter((mark) =>
+    found.filter((longer) => longer !== mark && longer.includes(mark)).reduce((text, longer) => text.split(longer).join(''), entrance).includes(mark),
+  )
+}
 
 interface RosterIcon {
   readonly specTableRowId: string

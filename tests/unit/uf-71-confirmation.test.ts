@@ -173,7 +173,7 @@ const NT_7_KEYS_GO_NOWHERE_ELSE =
 const FR_032_NAMES_NOT_A_COUNT = '`GRS` は、タスクグループの削除の確認で、件数だけを示さないこと。'
 const FR_032_SHOWN_ON_ANOTHER_TASK_GROUP = '`GRS` は、タスクグループの削除の確認で、消える `Task` のうち他のタスクグループに表示されているものに、他のタスクグループに表示されている旨を示すこと。'
 
-const T_023A_ONLY_THE_DRAWING_AREA = '`GRS` は、判定順序を日程の描画領域だけに適用すること。'
+const T_023A_ONLY_THE_DRAWING_AREA = '`GRS` は、判定順序をスケジュールの描画領域だけに適用すること。'
 
 const T_109_PREAMBLE_SURFACE_COLUMN =
   '**`面` の欄は 表 T-103 の確定名である。** 新しい面の名を作らない。'
