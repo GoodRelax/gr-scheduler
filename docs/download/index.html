@@ -435,8 +435,8 @@ Please tell me the address of the page to open.
   <li>Claude連携可能</li>
 </ul>
 <p class="cta"><a class="get" href="GRS.html" download="GRS.html"><svg aria-hidden="true"><use href="#ic-download"/></svg>GRS.html をダウンロード</a> <a class="sub" href="https://goodrelax.github.io/gr-scheduler/about/?lang=ja" rel="noreferrer noopener" target="_blank">技術紹介</a></p>
-<p class="small">版 <span data-built-at>（ページの公開のときに書かれます）</span>（UTC）</p>
-<p class="small">ダウンロードした GRS.html は、Google Chrome か Microsoft Edge で開いてください。<br>新しい版にするときは、ダウンロードページでもう一度ダウンロードし、古いファイルの代わりに使ってください。日程のファイルは変わりません。</p>
+<p class="small">バージョン <span data-built-at>（ページの公開のときに書かれます）</span>（UTC）</p>
+<p class="small">ダウンロードした GRS.html は、Google Chrome か Microsoft Edge で開いてください。<br>新しいバージョンにするときは、ダウンロードページでもう一度ダウンロードし、古いファイルの代わりに使ってください。日程のファイルは変わりません。</p>
 <p class="small">α 版と先行 β 版の GRS が保存したファイルは、先に <a href="https://goodrelax.github.io/gr-scheduler/grs-json-converter/?lang=ja" rel="noreferrer noopener" target="_blank">GRS JSON バージョンコンバーター</a>のページで GRS JSON 1.0.0 に変換してから開いてください。</p>
 
 <h2 id="ai-ja">Claude から GRS を使う</h2>
@@ -446,13 +446,13 @@ Please tell me the address of the page to open.
 <div class="card">
   <h3>必要なもの</h3>
   <ul>
-    <li><b>Claude のデスクトップアプリ（Claude Desktop）</b> —— Windows または macOS 用で、サインイン済みのもの。ブラウザで開く claude.ai ではありません。まだお持ちでなければ <a href="https://claude.com/download" rel="noreferrer noopener" target="_blank">claude.com/download</a> からダウンロードしてください。</li>
-    <li>Chromium 系のブラウザ（Google Chrome または Microsoft Edge）。</li>
+    <li><b>Claude のデスクトップアプリ（Claude Desktop）</b> —— Windows または macOS 用で、サインイン済みのもの。ブラウザーで開く claude.ai ではありません。まだお持ちでなければ <a href="https://claude.com/download" rel="noreferrer noopener" target="_blank">claude.com/download</a> からダウンロードしてください。</li>
+    <li>Chromium 系のブラウザー（Google Chrome または Microsoft Edge）。</li>
   </ul>
   <p>Node.js も、ほかのソフトも、インストールは<b>不要</b>です。中継（GRS Relay）は Claude Desktop が自動で動かします。</p>
   <p><a class="get" href="grs-relay.mcpb" download="grs-relay.mcpb"><svg aria-hidden="true"><use href="#ic-download"/></svg>grs-relay.mcpb をダウンロード</a></p>
-  <p class="small">版 <span data-relay-version>（ページの公開のときに書かれます）</span>、ビルド <span data-built-at>（ページの公開のときに書かれます）</span>（UTC）。Claude Desktop の <span class="menu">設定 › 拡張機能</span> にも同じ版が出ます。</p>
-  <p class="small">GRS Relay（中継）: Claude Desktop からブラウザの GRS のページへ届くようにする小さなプログラムです。上の GRS.html と同じ GRS を内蔵しています。</p>
+  <p class="small">バージョン <span data-relay-version>（ページの公開のときに書かれます）</span>、ビルド <span data-built-at>（ページの公開のときに書かれます）</span>（UTC）。Claude Desktop の <span class="menu">設定 › 拡張機能</span> にも同じバージョンが出ます。</p>
+  <p class="small">GRS Relay（中継）: Claude Desktop からブラウザーの GRS のページへ届くようにする小さなプログラムです。上の GRS.html と同じ GRS を内蔵しています。</p>
 </div>
 
 <h3>手順</h3>
@@ -468,7 +468,7 @@ Please tell me the address of the page to open.
     <div class="prompt-box"><pre class="prompt" id="prompt-ask-ja">GRS Relay の MCP ツール readPageUrl を呼び、返ってきた pageUrl を # 以降まで一字も変えずに示せ。</pre><button type="button" class="copy" data-copy="prompt-ask-ja" data-done="コピーしました">コピー</button></div>
     GRS Relay のツールを使ってよいかを Claude が尋ねたら、許可してください。Claude は <code>http://127.0.0.1:</code> で始まり、<code>#</code> の後ろに長い文字列が続くアドレスを答えます。答えないときは、下の <a href="#no-address-ja">Claude がアドレスを答えない</a> を見てください。
     <div class="note">アドレスは Claude（チャット）と Claude Code で別々です。Claude と作業する所で尋ねたアドレスを開いてください。</div></li>
-  <li><b>Claude が答えたアドレスをブラウザで開きます。</b><code>#</code> の後ろまで含めて、アドレスを<b>まるごと</b>コピーし、新しいタブで開いてください。GRS が開きます。</li>
+  <li><b>Claude が答えたアドレスをブラウザーで開きます。</b><code>#</code> の後ろまで含めて、アドレスを<b>まるごと</b>コピーし、新しいタブで開いてください。GRS が開きます。</li>
   <li><b>アドレスから開いたタブで日程を開きます。</b>ヘッダーの <span class="menu">開く</span> ボタン <svg class="ic" aria-hidden="true"><use href="#ic-open"/></svg> を使います。表示されている見本で試すこともできます。
     <div class="note">Claude と作業するときは、アドレスから開いたタブを使ってください。PC のファイルから開いた GRS.html で Claude と作業するときは、<span class="menu">Agent API</span> ボタンをクリックし、開いた <span class="menu">GRS Relay 接続ダイアログ</span> に Claude が答えたアドレスをまるごと貼って、<span class="menu">接続する</span> をクリックしてください。ボタンの右上に点が既に出ているときは、Agent API が既にオンです。ボタンを 2 回クリックすると（オフにしてからオンにする）、ダイアログが開きます。</div>
   </li>
@@ -521,7 +521,7 @@ Please tell me the address of the page to open.
 <h3>PC の外へ出ないもの</h3>
 <ul>
   <li>GRS Relay はあなたの PC で動き、<code>127.0.0.1</code>（あなたのコンピューター）でだけ待ち受けます。ほかのコンピューターからは接続できません。</li>
-  <li>日程はブラウザのタブの中にあります。GRS Relay はコピーを持たず、Claude が保存先のフォルダへ保存するときだけファイルを書きます。GRS はインターネットへ何も送りません。</li>
+  <li>日程はブラウザーのタブの中にあります。GRS Relay はコピーを持たず、Claude が保存先のフォルダへ保存するときだけファイルを書きます。GRS はインターネットへ何も送りません。</li>
   <li>接続できるのは、GRS Relay が提供したタブのうち、GRS Relay の起動ごとの秘密の鍵をアドレスに含むタブだけです。ほかの Web ページからは接続できません。</li>
   <li><b>ただし、Claude が読んだ内容はチャットの一部になり</b>、あなたが打った文と同じように AI のサービス（Claude）へ送られます。チャットに貼ってもよい日程だけを Claude に読ませてください。</li>
 </ul>
@@ -537,7 +537,7 @@ Please tell me the address of the page to open.
   <li id="no-address-ja"><b>Claude がアドレスを答えない・GRS Relay を知らない。</b>下の文をコピーして、Claude Code（または Claude（チャット））の新しい会話に貼って送ってください。Claude が自動で原因を調べます。
     <div class="prompt-box"><pre class="prompt" id="prompt-fix-ja">【目的】
 私は GoodRelax Scheduler（GRS）の日程を、あなた（Claude）に読み書きしてもらいたい。
-GRS の日程を読み書きしてもらうために、GRS のページをブラウザで開いて、あなたと接続したい。
+GRS の日程を読み書きしてもらうために、GRS のページをブラウザーで開いて、あなたと接続したい。
 開くべきページのアドレスを、私に教えてほしい。
 
 【手がかり】

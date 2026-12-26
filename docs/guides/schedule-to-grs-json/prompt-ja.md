@@ -1,6 +1,6 @@
 # 日程の画像・スライド・表を GRS JSON に変える AI プロンプト
 
-作図ソフト（PowerPoint など）や表計算ソフト（Excel など）で描いた日程表、またはその画面の画像を AI に渡し、GRS で開ける `GRS JSON` を作らせるためのプロンプトです。
+作図ソフト（PowerPoint など）や表計算ソフト（Excel など）で描いたスケジュール、またはその画面の画像を AI に渡し、GRS で開ける `GRS JSON` を作らせるためのプロンプトです。
 色・グラデーション・形状・端の傾き・横並びを、できるだけ元の日程に合わせます。
 英語版は [prompt-en.md](prompt-en.md) です。
 
@@ -28,7 +28,7 @@
 
 # 前提
 - 基準の年: ［原本に年が書かれていないときの年。例 2026］
-- 休日: ［土日休み など。書かなければ grs-skeleton.json の暦（月〜金が稼働）のまま］
+- 休日: ［土日休み など。書かなければ grs-skeleton.json のカレンダー（月〜金が稼働）のまま］
 - タスクグループの分け方の希望: ［例 原本の左端の見出しをタスクグループにする／担当ごとにタスクグループにする。無ければ原本の見た目どおり］
 - 色の合わせ方: ［パレット／自由。書かなければパレット］
   - パレット: 色は {"type": "palette", "name": 名} とし、名は "white" "black" "dimGray"（濃い灰色）"lightGray"（薄い灰色）"red" "blue" "yellow" "green" "orange" "purple" の 10 語から、原本に最も近いものを選ぶ。GRS の中で後から色を選び直せる
@@ -45,7 +45,7 @@
 2. スキーマの決まり
    - どのオブジェクトも、スキーマの required の鍵をすべて持ち、スキーマに無い鍵を持たない（additionalProperties は false）。
    - 値が無い鍵は書かない。null も、空の配列 [] も書かない。
-   - 日付と日時は "YYYY-MM-DDTHH:MM:SS" の形の文字列にし、必ず時刻まで書く（帯は書かない）。原本が日だけを示すとき、時刻は鍵の側で決まる: 開始の側（start・actualStart・resume・project.startDate）は project.defaultStartTime（無ければ 08:00:00）、終了の側（finish・actualFinish・stop・deadline・project.statusDate）は project.defaultFinishTime（無ければ 17:00:00）。マイルストーンは start も finish も終了の側の時刻（2 つは同じ瞬間）。暦の例外の fromDate は 00:00:00、toDate は 23:59:00。documentStamp だけは "YYYY-MM-DDTHH:MM:SSZ"。
+   - 日付と日時は "YYYY-MM-DDTHH:MM:SS" の形の文字列にし、必ず時刻まで書く（帯は書かない）。原本が日だけを示すとき、時刻は鍵の側で決まる: 開始の側（start・actualStart・resume・project.startDate）は project.defaultStartTime（無ければ 08:00:00）、終了の側（finish・actualFinish・stop・deadline・project.statusDate）は project.defaultFinishTime（無ければ 17:00:00）。マイルストーンは start も finish も終了の側の時刻（2 つは同じ瞬間）。カレンダーの例外の fromDate は 00:00:00、toDate は 23:59:00。documentStamp だけは "YYYY-MM-DDTHH:MM:SSZ"。
    - 日付は 1984-01-01 から 2149-12-31 の間にする。
 3. タスクグループ（scheduleData.taskGroups）
    - 原本の見出しの 1 行を 1 つのタスクグループにする。id は小文字の UUID（例 "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01"）で、文書の中で重ならないようにする。
