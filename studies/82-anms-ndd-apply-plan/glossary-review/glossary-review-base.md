@@ -10,10 +10,10 @@
 | --- | ---: |
 | 画面に出る語 | 2 |
 | MCP の説明だけに出る語 | 1 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 2 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 3 |
 | 仕様とコードの中だけの語 | 425 |
 | 確かめ済み（拠り所あり） | 1204 |
-| 計 | 1634 |
+| 計 | 1635 |
 
 ## 画面に出る語（2 語）
 
@@ -28,12 +28,13 @@
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `fileName` | fileName | fileName |  | 断りと理由 | The file name, relative to the save folder the person chose in the relay, under which an export is saved. |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（2 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（3 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | `pageOpeningOutcome` | PageOpeningOutcome | PageOpeningOutcome |  | 受け渡す値の型 | The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GRS Relay cannot start the default browser. |
-| 2 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
+| 2 | `reasonInternalFault` | internalFault | internalFault | reason | 断りと理由 | GRS hit a fault inside GRS while GRS applied the write, and GRS applied nothing: the document, the stamp and the undo history stay as they were before the call. The request had the right shape. The same request can meet the same fault again. Tell the person; do not change the request to get past this refusal. |
+| 3 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
 
 ## 仕様とコードの中だけの語（425 語）
 

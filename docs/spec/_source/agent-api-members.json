@@ -1752,6 +1752,12 @@
       }
      },
      {
+      "type": "'internalFault'",
+      "meaning": {
+       "ja": "書き込みを当てる途中で `GRS` の中の故障が起き、何も当てなかった（`IMPS-2113`、BGQA108）"
+      }
+     },
+     {
       "type": "'historyEmpty'",
       "meaning": {
        "ja": "戻す（進める）段が履歴に無い"

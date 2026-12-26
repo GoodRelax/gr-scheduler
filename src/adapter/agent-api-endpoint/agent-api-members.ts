@@ -175,6 +175,7 @@ export type RefusalReason =
   | 'embeddedHtmlFailed'
   | 'notImplemented'
   | 'malformedRequest'
+  | 'internalFault'
   | 'historyEmpty'
   | 'fixProposalsEmpty'
   | 'importNotApplied'
