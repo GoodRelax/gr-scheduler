@@ -493,7 +493,7 @@ diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark 
 - `src/adapter/screen-renderer/delay-diagnostics-report.ts` の `findingText`:
   - 鍵と値を `key=value` で並べるのをやめ、表 T-752 の並びで、表 T-751 の項目の名と書き方で並べる。項目の区切りは日本語「、」・英語「; 」、タスクの並びは日本語「、」・英語「, 」。
   - タスクの名前を UID から引くために、`findingText` に文書（`Schedule`）を渡す。「名前（UID n）」は辞書の `dependencyEnd` の文型を使い回す。名前が空か、UID のタスクが文書に無いときは「（名前なし）」を名前に入れる（今の `nameWithUid` は空の名を替えないので、替える所を足す）。
-  - ラグは、指摘の `predecessorUid` と `Task.predecessorLinks` から依存を引き、`linkLag` と `lagFormat` で書く。時刻を表示しない文書の形式 `7` は `lagDays` の語に符号の `+` を付けずに入れる（リードは「-2日」）。形式 `5`・`3` は「3h」・「30m」、ほかの形式は `IMPS-361` の字面、時刻を表示する文書は `TX-10` の綴り。**0 も空も「0日」 ／ 「0d」**（`IMPS-360`。時刻を表示する文書は `0d`）で、空のラグに「（空白）」を使わない。
+  - ラグは、`Task.predecessorLinks` から、`predecessorUid`・`linkType`・`linkLag` の 3 つが指摘の値と同じ依存を引き（同じ先行から 2 本の依存がある文書でも、別の依存のラグを書かない）、`linkLag` と `lagFormat` で書く。時刻を表示しない文書の形式 `7` は `lagDays` の語に符号の `+` を付けずに入れる（リードは「-2日」）。形式 `5`・`3` は「3h」・「30m」、ほかの形式は `IMPS-361` の字面、時刻を表示する文書は `TX-10` の綴り。時刻を表示しない文書では **0 も空も「0日」 ／ 「0d」**（`IMPS-360`）。時刻を表示する文書の 0 のラグは `TX-10` のとおり「0h」で、空のラグに「（空白）」を使わない。
   - 日付は yyyy/mm/dd（時刻を表示するときは 表 T-375 の `TX-7`）、空の値と空の並びは「（空白）」、完了率は「30%」、種別は略号、`milestone` は書かない。
   - 値を持たない指摘（`FM-4` の連鎖の行）は、観点の語だけを書き、括弧を書かない。
   - ⛔ Agent API の答えの `values` に鍵を足さない（名前やラグの形式を `values` に入れて運ばない）。`values` は Agent API の外の名である（JDG-4838・JDG-4842）。
