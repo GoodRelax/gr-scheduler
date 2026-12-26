@@ -1018,7 +1018,7 @@ function writeThroughTheOnePath(
         member,
         'internalFault',
         snapshot,
-        `GRS failed while it applied the commands and applied none of them: ${messageOf(thrown)}`,
+        `GRS failed while GRS applied the commands. GRS applied none of the commands. Detail: ${messageOf(thrown)}`,
         [],
       ),
     }

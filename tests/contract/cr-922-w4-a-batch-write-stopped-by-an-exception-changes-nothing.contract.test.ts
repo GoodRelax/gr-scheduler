@@ -185,6 +185,8 @@ describe('IMPS-2113: a batch write that stops on an exception while it applies i
     expect(refusal['stamp']).toEqual(OPENED_STAMP)
     expect(String(refusal['message'])).toContain('made to fail while the commands are applied')
     expect(String(refusal['message']).toLowerCase()).not.toContain('shape')
+    expect(String(refusal['message'])).toContain('GRS failed while GRS applied the commands. GRS applied none of the commands.')
+    expect(String(refusal['message'])).not.toMatch(/\b(it|them)\b/)
   })
 
   it('the last command throws: the earlier two do not stay either', () => {
