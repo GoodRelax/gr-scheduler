@@ -307,7 +307,7 @@ function beyondHeld<T extends { readonly key: string }>(found: readonly T[], hel
 
 const UNREADABLE_DATE_ROW = 'IV-14' as const
 
-// Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, CV-3
+// Spec: T-067, AG-3, AG-10, FR-063, IMPS-212, IMPS-213, IMPS-217, IMPS-1064, IMPS-575, IMPS-2113, CV-3
 /** @purity pure */
 export function planDocumentChange(input: PlanInput): ChangePlan {
   const stale = refusalOfStamp(input.expectedStamp, input.document.documentStamp)
