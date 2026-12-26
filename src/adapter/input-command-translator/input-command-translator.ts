@@ -389,7 +389,6 @@ function browserKept(answer: TranslatedInput): TranslatedInput {
   return { action: answer.action, isBrowserDefaultStopped: false }
 }
 
-
 /** @purity pure */
 function isCtrlHeld(modifiers: InputModifiers): boolean {
   return modifiers.isCtrlPressed || modifiers.isMetaPressed

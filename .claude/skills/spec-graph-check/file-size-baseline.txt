@@ -1,3 +1,4 @@
+# LOWERED on 2026-12-26 (fourth batch, PR 198 to 212): agent-api-members.ts 1120 -> 1119, mspdi-codec.ts 1325 -> 1141, item-grab.ts 1081 -> 1079, delay-diagnostics.ts 1440 -> 1396, document-file-flow.ts 1268 -> 1258, PRUNED properties-panel.ts (under 1000, 999), PRUNED dom-screen-surface.ts (under 1000, 994), PRUNED properties-panel-drawing.ts (under 1000, 788), PRUNED search-panel-drawing.ts (under 1000, 615).
 # LOWERED input-command-translator.ts 1461 -> 1458 on 2026-12-26 (PR 190, RVF-44).
 # LOWERED on 2026-12-26 (third batch, PR 178, 185 and 187): mspdi-codec.ts 1326 -> 1325 (1316 after PR 178, then PR 193 added 9 lines; still below develop's 1326), dom-screen-surface.ts 1531 -> 1530, document-file-flow.ts 1269 -> 1268; PRUNED mcp-relay-server.ts (under 1000, 979).
 # PRUNED item-hit-area.ts (1262 -> 939, under 1000) on 2026-12-15 (CR-899 code, PR 121): the hit test by vertical order moved to task-grab-regions.ts (UF-255).
@@ -6,16 +7,12 @@
 # Check 100 (check-file-size.py): hand-written src files over 1,000 lines, held at their count (JDG-695, CR-578 section 5.1).
 # One "<count> <path>" per line. A file that grows fails; a file that shrinks asks for its line to be lowered.
 # Raising a line needs the owner's OK (JDG-520). Started 2026-12-03 on the CR-578 tree (frame-loop.ts left the list: 4,495 -> 769).
-2592 src/adapter/screen-renderer/properties-panel.ts
 1640 src/adapter/screen-renderer/delay-diagnostics-report.ts
-1530 src/framework/dom-screen-surface/dom-screen-surface.ts
-1211 src/framework/dom-screen-surface/properties-panel-drawing.ts
 1458 src/adapter/input-command-translator/input-command-translator.ts
-1440 src/entity/document-model/schedule/delay-diagnostics.ts
-1295 src/framework/dom-screen-surface/search-panel-drawing.ts
-1325 src/adapter/document-codec/mspdi-codec.ts
-1268 src/framework/single-html-shell/document-file-flow.ts
-1120 src/adapter/agent-api-endpoint/agent-api-members.ts
+1396 src/entity/document-model/schedule/delay-diagnostics.ts
+1141 src/adapter/document-codec/mspdi-codec.ts
+1258 src/framework/single-html-shell/document-file-flow.ts
+1119 src/adapter/agent-api-endpoint/agent-api-members.ts
 1111 src/use-case/import-document/import-document.ts
-1081 src/adapter/input-command-translator/item-grab.ts
+1079 src/adapter/input-command-translator/item-grab.ts
 1001 src/adapter/svg-renderer/schedule-task-figures.ts
