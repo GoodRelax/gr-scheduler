@@ -80,6 +80,8 @@ export type MspdiDecoding =
 export interface MspdiEncoding {
   readonly text: string
   readonly notices: readonly MspdiNotice[]
+  // Spec: EX-18, EX-20, RS-108
+  readonly leftOut: readonly MspdiNotice[]
 }
 
 // Why: the XSD's namespace, written for a document not imported; reading matches local names in any namespace.
@@ -921,13 +923,13 @@ function carriedValuesOf(scheduleData: ScheduleData): readonly (readonly [Passth
   ]
 }
 
-// Spec: EX-18, IMPS-1126, RS-15
-// Why: a key no XML element can bear is left out and counted with the other export notices, never written broken.
+// Spec: EX-18, RS-108
+// Why: a key no XML element can bear is left out and counted on RS-108 with the chars EX-20 leaves out.
 /** @purity pure */
 function tellUnwritableKeys(scheduleData: ScheduleData, run: ExportRun): void {
   for (const [held, path] of carriedValuesOf(scheduleData)) {
     if (held === undefined) continue
-    for (const at of unwritableKeysOf(held, `/${path}`)) run.notices.push(notice(at, 'is no XML element name, so it is not written'))
+    for (const at of unwritableKeysOf(held, `/${path}`)) run.leftOut.push(notice(at, 'is no XML element name, so it is not written'))
   }
 }
 
@@ -935,13 +937,14 @@ function tellUnwritableKeys(scheduleData: ScheduleData, run: ExportRun): void {
 
 export interface ExportRun {
   readonly notices: MspdiNotice[]
+  readonly leftOut: MspdiNotice[]
 }
 
 // Spec: FR-021, DV-12, IO-1
 // Why: the moment of the write is handed in (local wall time, no zone, to the second), so this stays pure.
 /** @purity pure */
 export function mspdiFromDocument(document: Document, lastSaved: string): MspdiEncoding {
-  const run: ExportRun = { notices: [] }
+  const run: ExportRun = { notices: [], leftOut: [] }
   const scheduleData = document.scheduleData
   tellUnwritableKeys(scheduleData, run)
   const root: XmlElement = {
@@ -951,9 +954,9 @@ export function mspdiFromDocument(document: Document, lastSaved: string): MspdiE
   }
   const namespace = scheduleData.project?.grs?.passthrough?.[GRS_NOTE_KEYS.importedNamespace]
   const written = writtenXml(root, typeof namespace === 'string' ? namespace : MSPDI_NAMESPACE)
-  // Spec: EX-20, RS-15
-  for (const at of written.strippedAt) run.notices.push(notice(at, 'held a char XML 1.0 cannot hold, left out of the file'))
-  return { text: written.text, notices: run.notices }
+  // Spec: EX-20, RS-108
+  for (const at of written.strippedAt) run.leftOut.push(notice(at, 'held a char XML 1.0 cannot hold, left out of the file'))
+  return { text: written.text, notices: run.notices, leftOut: run.leftOut }
 }
 
 const GRS_SAVE_VERSION = '12'

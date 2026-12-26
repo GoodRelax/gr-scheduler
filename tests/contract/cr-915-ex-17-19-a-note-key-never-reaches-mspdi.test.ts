@@ -126,7 +126,7 @@ describe('CR-915 table T-748: the code holds its notes in one roster, and the ro
     }
   })
 
-  // Spec: EX-18, RS-15
+  // Spec: EX-18, RS-108
   it('③ notes and the keys #x, a b and a:b are left out, the file reads as XML, and the two unwritable keys are told', () => {
     const document = imported()
     const task = taskByOutline(document, '1.1')
@@ -139,7 +139,8 @@ describe('CR-915 table T-748: the code holds its notes in one roster, and the ro
     }
     const written = mspdiFromDocument(withTaskPassthrough(document, task.uid, carried), LAST_SAVED)
     expectNoNoteElement(written.text, 'export')
-    const told = written.notices.map((one) => one.at)
+    const told = written.leftOut.map((one) => one.at)
+    expect(written.notices, 'RS-108, not RS-15: nothing failed').toEqual([])
     expect(told.filter((at) => at.endsWith('/a b') || at.endsWith('/a:b')), 'EX-18: each unwritable key is told once').toHaveLength(2)
     expect(told.filter((at) => at.includes('#')), 'EX-18: a note is left out silently').toEqual([])
     const element = writtenTask(written.text, task.uid)

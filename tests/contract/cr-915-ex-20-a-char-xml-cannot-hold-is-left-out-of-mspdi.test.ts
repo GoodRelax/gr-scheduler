@@ -50,8 +50,8 @@ const withFirstTask = (document: Document, change: (task: Task) => Task): Docume
 
 const namesOf = (xml: string): readonly string[] => [...xml.matchAll(/<Name>([^<]*)<\/Name>/g)].map((found) => found[1] ?? '')
 
-const strippedNotices = (written: MspdiEncoding): readonly string[] =>
-  written.notices.filter((one) => one.what.includes('XML 1.0')).map((one) => one.at)
+const leftOutPlaces = (written: MspdiEncoding): readonly string[] =>
+  written.leftOut.map((one) => one.at)
 
 const expectReadable = (written: MspdiEncoding): void => {
   expect(written.text, 'every char of the file is an XML 1.0 Char').not.toMatch(NOT_XML_CHAR)
@@ -59,14 +59,14 @@ const expectReadable = (written: MspdiEncoding): void => {
 }
 
 describe('CR-915 EX-20: a task name with a control char is written without it and counted once', () => {
-  // Spec: EX-20, RS-15, IMPS-1126
-  it('writes Name ab for a\\u0001b, counts one export notice, and keeps the name in the document and in GRS JSON', () => {
+  // Spec: EX-20, RS-108
+  it('writes Name ab for a\\u0001b, counts one left-out place, and keeps the name in the document and in GRS JSON', () => {
     const document = withFirstTask(imported(), (task) => ({ ...task, name: 'a\u0001b' }))
     const written = mspdiFromDocument(document, LAST_SAVED)
     expectReadable(written)
     expect(namesOf(written.text)).toContain('ab')
-    expect(strippedNotices(written)).toHaveLength(1)
-    expect(strippedNotices(written)[0]).toMatch(/\/Project\/Tasks\/Task\[\d+\]\/Name$/)
+    expect(leftOutPlaces(written)).toHaveLength(1)
+    expect(leftOutPlaces(written)[0]).toMatch(/\/Project\/Tasks\/Task\[\d+\]\/Name$/)
     expect(firstTask(document).name, 'the document value is not changed').toBe('a\u0001b')
     const reopened = opened(jsonFromDocument(document, { grsJsonVersion: KNOWN_VERSION }))
     expect(firstTask(reopened).name, 'GRS JSON keeps the char').toBe('a\u0001b')
@@ -82,7 +82,7 @@ describe('CR-915 EX-20: a task name with a control char is written without it an
     const written = mspdiFromDocument(withFirstTask(imported(), (task) => ({ ...task, name })), LAST_SAVED)
     expectReadable(written)
     expect(namesOf(written.text)).toContain(expected)
-    expect(strippedNotices(written)).toHaveLength(1)
+    expect(leftOutPlaces(written)).toHaveLength(1)
   })
 
   // Spec: EX-20
@@ -91,12 +91,12 @@ describe('CR-915 EX-20: a task name with a control char is written without it an
     const written = mspdiFromDocument(withFirstTask(imported(), (task) => ({ ...task, name })), LAST_SAVED)
     expectReadable(written)
     expect(namesOf(written.text)).toContain(name)
-    expect(strippedNotices(written)).toEqual([])
+    expect(leftOutPlaces(written)).toEqual([])
   })
 })
 
 describe('CR-915 EX-20: carried MSPDI children and the root namespace are cleaned on the same road', () => {
-  // Spec: EX-20, RS-15
+  // Spec: EX-20, RS-108
   it('leaves the char out of a carried child text and counts it under the element path', () => {
     const document = withFirstTask(imported(), (task) => ({
       ...task, grs: { ...task.grs, passthrough: { ...(task.grs.passthrough ?? {}), Hyperlink: 'see\u0007this' } },
@@ -104,7 +104,7 @@ describe('CR-915 EX-20: carried MSPDI children and the root namespace are cleane
     const written = mspdiFromDocument(document, LAST_SAVED)
     expectReadable(written)
     expect(written.text).toContain('<Hyperlink>seethis</Hyperlink>')
-    expect(strippedNotices(written)).toEqual([expect.stringMatching(/\/Project\/Tasks\/Task\[\d+\]\/Hyperlink$/)])
+    expect(leftOutPlaces(written)).toEqual([expect.stringMatching(/\/Project\/Tasks\/Task\[\d+\]\/Hyperlink$/)])
   })
 
   // Spec: EX-20, EX-15
@@ -118,7 +118,7 @@ describe('CR-915 EX-20: carried MSPDI children and the root namespace are cleane
     }, LAST_SAVED)
     expectReadable(written)
     expect(written.text).toContain('<Project xmlns="urn:ab">')
-    expect(strippedNotices(written)).toEqual(['/Project/@xmlns'])
+    expect(leftOutPlaces(written)).toEqual(['/Project/@xmlns'])
   })
 })
 

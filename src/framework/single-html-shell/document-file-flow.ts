@@ -264,6 +264,7 @@ interface WriteMoment {
 interface ExportedText {
   readonly text: string
   readonly unlistedNoticeCount: number
+  readonly leftOutCount: number
 }
 
 // Spec: FR-096, AT-140, DV-12, EX-6, IMPS-994
@@ -271,10 +272,10 @@ interface ExportedText {
 function exportedText(form: SaveFileForm, document: Document, moment: WriteMoment): ExportedText | null {
   switch (form) {
     case 'IO-2':
-      return { text: savedDocumentText(document, moment.savedAt), unlistedNoticeCount: 0 }
+      return { text: savedDocumentText(document, moment.savedAt), unlistedNoticeCount: 0, leftOutCount: 0 }
     case 'IO-1': {
       const encoded = mspdiFromDocument(document, moment.savedLocalAt)
-      return { text: encoded.text, unlistedNoticeCount: encoded.notices.length }
+      return { text: encoded.text, unlistedNoticeCount: encoded.notices.length, leftOutCount: encoded.leftOut.length }
     }
     case 'IO-3':
     case 'IO-4':
@@ -1123,17 +1124,18 @@ async function exportHeldDocumentToFile(
   if (saving.ok) {
     // Trap: leave stackSafetyCapToldFor alone; it is the frame's, and touching it silences the screen.
     if (picture.capStopTaskGroupId !== null) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
-    if (form === 'IO-1') tellMspdiWritten(hands, written, exported?.unlistedNoticeCount ?? 0)
+    if (form === 'IO-1') tellMspdiWritten(hands, written, exported)
     return
   }
   hands.raiseFileFault(saving.fault)
 }
 
-// Spec: EX-3, EX-6, RS-77, RS-15
+// Spec: EX-3, EX-6, EX-18, EX-20, RS-77, RS-15, RS-108
 /** @purity non-pure */
-function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, written: Document, noticeCount: number): void {
+function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, written: Document, exported: ExportedText | null): void {
   if (holdsWorkValues(written)) hands.raiseNotice(WORK_NOT_REWRITTEN_REASON, null)
-  tellUnlisted(hands, noticeCount)
+  tellUnlisted(hands, exported?.unlistedNoticeCount ?? 0)
+  if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotice('RS-108', exported?.leftOutCount ?? null)
 }
 
 // Spec: IO-3, IO-4, IO-7, ST-7, IX-6, IX-7
