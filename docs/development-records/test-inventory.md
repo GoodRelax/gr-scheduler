@@ -539,7 +539,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-731-rw-13-s-573-a-jump-from-a-row-opens-its-field-and-marks-the-related.contract.test.ts` | 12 | - | - | - | EL-17, FA-11, FA-22, PR-4, RW-13, S-573, S-587, SJ-4, VO-3 | - | - | - | - |
 | `tests/contract/cr-731-sx-3-fr-155-the-file-is-written-before-the-fix.contract.test.ts` | 20 | FR-100, FR-130, FR-155 | VT-2 | T-290, T-340 | IC-156, IC-157, IC-158, RW-16, SX-1, SX-2, SX-3, UN-21 | - | - | - | - |
 | `tests/contract/cr-731-t-373-the-rows-a-person-chooses-or-dates.contract.test.ts` | 11 | - | - | T-373 | CM-93, FA-1, FA-3, FA-22, FA-24, VC-1, VO-3 | - | - | - | - |
-| `tests/contract/cr-731-t-373-the-rows-that-mend-themselves.contract.test.ts` | 25 | FR-155 | - | T-310, T-311, T-312, T-373 | FA-1, FA-2, FA-3, FA-8, FA-9, FA-10, FA-11, FA-12, FA-26, RW-16, VC-9, VC-11, VC-12 | - | - | - | - |
+| `tests/contract/cr-731-t-373-the-rows-that-mend-themselves.contract.test.ts` | 25 | FR-155 | - | T-310, T-311, T-312, T-373 | FA-1, FA-2, FA-3, FA-8, FA-9, FA-10, FA-11, FA-12, FA-26, RW-16, VC-8, VC-9, VC-11, VC-12 | - | - | - | - |
 | `tests/contract/cr-731-un-21-one-bundle-is-all-or-nothing-and-one-undo-step.contract.test.ts` | 9 | FR-130, FR-155 | - | - | GP-1, UN-20, UN-21 | - | - | 2: none, none | - |
 | `tests/contract/cr-735-one-named-dependency-line.contract.test.ts` | 33 | FR-032, FR-135, FR-155 | - | T-064, T-108, T-310, T-373 | CD-3, CM-37, CM-93, FA-3, FA-9, FA-12, PI-1, RW-16, UN-6a, VC-1, VC-3, VC-9, VC-12, X-3 | - | - | - | - |
 | `tests/contract/cr-736-if-1-the-marquee-overlay-svg.contract.test.ts` | 24 | - | - | T-020, T-064, T-065, T-075 | IF-1, PI-19, SL-3, UF-32, ZO-6 | - | - | - | - |
@@ -587,7 +587,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-765-the-agent-api-type-and-the-relayed-params.contract.test.ts` | 17 | - | - | T-107, T-400 | AG-1, AG-12, AM-1, AM-2, AM-3, AM-25, AM-30, AM-36, AM-37, AV-3, AV-4 | - | - | - | - |
 | `tests/contract/cr-765-the-clauses-that-point-at-t-107.contract.test.ts` | 7 | - | - | T-064, T-107, T-400 | AM-8, AV-7, OP-16, PI-17 | - | - | - | - |
 | `tests/contract/cr-765-the-generators-check-the-tree-against-the-manuscript.contract.test.ts` | 10 | - | - | T-107, T-400 | - | - | - | - | - |
-| `tests/contract/cr-765-the-mcp-tool-inputs-are-the-printed-arguments.contract.test.ts` | 15 | - | - | T-107, T-108 | AG-12, AM-7, AM-11, AM-12, AM-13, AM-14, AM-15, AM-17, AM-19, AM-25, AM-33 | - | - | - | - |
+| `tests/contract/cr-765-the-mcp-tool-inputs-are-the-printed-arguments.contract.test.ts` | 15 | - | - | T-107, T-108, T-400 | AG-12, AG-15, AM-7, AM-11, AM-12, AM-13, AM-14, AM-15, AM-17, AM-19, AM-25, AM-33, AV-42, AV-43 | - | - | - | - |
 | `tests/contract/cr-766-t-108-the-printed-commands-and-the-values-they-carry.contract.test.ts` | 19 | - | - | T-058, T-064, T-108, T-202, T-203 | AT-144, CM-107, CM-112, PI-8 | - | - | - | - |
 | `tests/contract/cr-766-the-applycommands-input-is-one-choice-per-command.contract.test.ts` | 17 | - | - | T-019, T-108 | AG-12, AM-7, CM-13 | - | - | - | - |
 | `tests/contract/cr-766-the-clauses-that-point-at-t-108.contract.test.ts` | 8 | FR-019, FR-057 | - | T-075, T-108 | CM-39, CM-46, UF-16, WT-6, WT-7 | - | - | - | - |

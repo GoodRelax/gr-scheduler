@@ -262,7 +262,7 @@ AI は画面を読めないので、案は値で渡す（`FR-134` の理由）�
 | FA-5 | `VC-5` | 日付の候補 | `actualStart` を置く —— 候補は `start`、`actualFinish` があって `start` より前なら `actualFinish` の日 | `CM-13` | `PR-4` | FR-155 |
 | FA-6 | `VC-6` | 日付の候補 | `actualStart` を置く —— 候補は `start`、`actualFinish` より後なら `actualFinish` の日 | `CM-13` | `PR-4` | FR-155 |
 | FA-7 | `VC-7` | 選ぶ | 択は 2 つ: 中断の値（`stop` ・ `resume` ・ `resumeValid`）を外す ／ 着手したことにする（`actualStart` を `start` に置き、`stop` があって `start` より前なら `stop` の日に置く） | `CM-13` | `PR-4` | FR-155 |
-| FA-8 | `VC-8` | 機械 | `resumeValid` を偽にする | `CM-13` | — | FR-155 |
+| FA-8 | （欠番 —— CR-919 で消した —— 直す元の指摘 表 T-310 の `VC-8` を消した（JDG-4786）） | — | — | — | — | — |
 | FA-9 | `VC-9` | 選ぶ | 択は 2 つ: 親の `actualFinish` を外す ／ 未完了の子をすべて、親の `actualFinish` の日で完了にする（`actualStart` の無い子は `start` を置き、親の `actualFinish` より後なら親の `actualFinish` の日） | `CM-13` | `PR-6` | FR-155 |
 | FA-10 | `VC-10` | 機械 | 親の `actualFinish` を子の最も遅い `actualFinish` にする。<br>親に `actualStart` が無いときは、子の最も早い `actualStart` も置く | `CM-13` | — | FR-155 |
 | FA-11 | `VC-11` | 機械 | 親の `start` を子の最も早い `start` に、`finish` を子の最も遅い `finish` にする | `CM-11` | — | FR-155 |

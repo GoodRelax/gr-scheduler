@@ -386,10 +386,10 @@
      },
      {
       "name": "parts",
-      "type": "readonly string[]",
+      "type": "readonly DocumentPartName[]",
       "meaning": {
-       "ja": "残す部分の名 —— スケジュールデータの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLogEntries` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803）",
-       "en": "Names of the parts to keep: keys of scheduleData (tasks, calendars, resources, assignments, taskGroups, baselineTasks and the rest) and documentSettings, changeLogEntries; an empty list keeps everything. project and documentStamp are always kept; a part left out is absent from the answer"
+       "ja": "残す部分の名 —— スケジュールデータの群の鍵（`tasks`・`calendars`・`resources`・`assignments`・`taskGroups` ほか）と `documentSettings`・`changeLogEntries` —— 空なら全部、`project`・`documentStamp` はいつも残す（CR-803） —— 並びに無い名は `malformedRequest` で断る（`AG-15`、CR-919）",
+       "en": "Names of the parts to keep: keys of scheduleData (tasks, calendars, resources, assignments, taskGroups, baselineTasks and the rest) and documentSettings, changeLogEntries; an empty list keeps everything. project and documentStamp are always kept; a part left out is absent from the answer; a name outside the list is refused as malformedRequest"
       }
      }
     ],
@@ -641,10 +641,10 @@
     "arguments": [
      {
       "name": "parts",
-      "type": "readonly string[]",
+      "type": "readonly DelayDiagnosisPartName[]",
       "meaning": {
        "ja": "残す部分の名（`findings`・`bottlenecks`・`endTaskDelays`・`diagnosisBlockers`・`diagnosisMarks`・`finishedDelayContributions`・`derivedParentTasks`・`delays`・`fixProposals`・`fixLog`）—— 空なら全部、`isDiagnosed`・`statusDate`・`unreliableCount` はいつも残す（CR-803）",
-       "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLog); an empty list keeps everything. isDiagnosed, statusDate and unreliableCount are always kept"
+       "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLog); an empty list keeps everything. isDiagnosed, statusDate and unreliableCount are always kept; a name outside the list is refused as malformedRequest"
       }
      },
      {
@@ -2975,7 +2975,7 @@
       "name": "findingReason",
       "type": "string",
       "meaning": {
-       "ja": "指摘の観点の名 —— `dependencyCycle`・`selfDependency`・`duplicateDependency`・`milestoneStartDiffersFromFinish`・`percentCompleteWithoutActualStart`・`actualFinishWithoutActualStart`・`stopOrResumeWithoutActualStart`・`parentFinishedChildUnfinished`・`childrenFinishedParentUnfinished`・`parentPlanDatesDifferFromChildren`・`parentActualDatesDifferFromChildren`・`successorFinishedPredecessorUnfinished`・`successorFinishedPredecessorNotStarted`・`milestoneFinishedPredecessorUnfinished`・`planDatesViolateDependency`（表 T-310 の `VC-1`〜`VC-15`、`VC-8` を除く —— `VC-8` は指摘しない、JDG-4786）、`dependencyBetweenParentAndChild`・`milestoneHasChildren`・`successorStartedPredecessorNotStarted`・`actualDatesViolateDependency`・`actualDateAfterStatusDate`・`parentProgressPointOutsideLeafDescendants`（表 T-311 の `VS-1`〜`VS-6`）、`actualStartMissing`・`finishPassedWithoutActualFinishOrStop`・`successorStartedPredecessorUnfinished`・`derivedParentUndetermined`・`milestoneAchievedWithoutActualFinish`（表 T-312 の `VO-1`〜`VO-5`）（JDG-4475）"
+       "ja": "指摘の観点の名 —— `dependencyCycle`・`selfDependency`・`duplicateDependency`・`milestoneStartDiffersFromFinish`・`percentCompleteWithoutActualStart`・`actualFinishWithoutActualStart`・`stopOrResumeWithoutActualStart`・`parentFinishedChildUnfinished`・`childrenFinishedParentUnfinished`・`parentPlanDatesDifferFromChildren`・`parentActualDatesDifferFromChildren`・`successorFinishedPredecessorUnfinished`・`successorFinishedPredecessorNotStarted`・`milestoneFinishedPredecessorUnfinished`・`planDatesViolateDependency`（表 T-310 の `VC-1`〜`VC-15`、`VC-8` は欠番 —— JDG-4786）、`dependencyBetweenParentAndChild`・`milestoneHasChildren`・`successorStartedPredecessorNotStarted`・`actualDatesViolateDependency`・`actualDateAfterStatusDate`・`parentProgressPointOutsideLeafDescendants`（表 T-311 の `VS-1`〜`VS-6`）、`actualStartMissing`・`finishPassedWithoutActualFinishOrStop`・`successorStartedPredecessorUnfinished`・`derivedParentUndetermined`・`milestoneAchievedWithoutActualFinish`（表 T-312 の `VO-1`〜`VO-5`）（JDG-4475）"
       }
      },
      {
@@ -3703,7 +3703,7 @@
       "name": "selectedItems",
       "type": "readonly SelectedItem[]",
       "meaning": {
-       "ja": "選んだ物の並び —— どの物も判別子 `type`（`task` は `taskUid`、`dependency` は `successorTaskUid` と `index`（後続の依存の並びの何番目か、0 から）、`highlightBox` は `highlightBoxId`、`commentBox` は `commentBoxId`、`statusLine` は欄なし、`parentTaskLink` は `childTaskUid`）を持つ（優先 8・優先 11・JDG-3776、BGQA97）"
+       "ja": "選んだ物の並び —— どの物も判別子 `type`（`task` は `taskUid`、`dependency` は `successorUid` と `index`（後続の依存の並びの何番目か、0 から）、`highlightBox` は `highlightBoxId`、`commentBox` は `commentBoxId`、`statusLine` は欄なし、`parentTaskLink` は `childTaskUid`）を持つ（優先 8・優先 11・JDG-3776、BGQA97）"
       }
      },
      {
@@ -3864,6 +3864,206 @@
     ],
     "source": {
      "ja": "`AM-25` ／ `FR-151` の 表 T-331"
+    }
+   },
+   {
+    "id": "AV-42",
+    "name": "DocumentPartName",
+    "shape": "union",
+    "lead": {
+     "ja": "`AM-3` の `parts` が名指せる部分の名 —— 次のどれか 1 つ —— 名は `GRS JSON` のキーと同じで、いつも残す部分（`$schema`・`grsJsonVersion`・`writerBuiltAt`・`documentStamp`・`project`・`scheduleDataTimeZone`）を除く —— 生成器がスキーマのキーと照らす（CR-919）"
+    },
+    "variants": [
+     {
+      "type": "'documentSettings'",
+      "meaning": {
+       "ja": "`GRS JSON` のルートの `documentSettings`"
+      }
+     },
+     {
+      "type": "'changeLogEntries'",
+      "meaning": {
+       "ja": "`GRS JSON` のルートの `changeLogEntries`"
+      }
+     },
+     {
+      "type": "'sourceFormat'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `sourceFormat`"
+      }
+     },
+     {
+      "type": "'importedTopTaskOutlineLevel'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `importedTopTaskOutlineLevel`"
+      }
+     },
+     {
+      "type": "'mspdiImportCount'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `mspdiImportCount`"
+      }
+     },
+     {
+      "type": "'lastMspdiImport'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `lastMspdiImport`"
+      }
+     },
+     {
+      "type": "'highestIssuedUid'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `highestIssuedUid`"
+      }
+     },
+     {
+      "type": "'calendars'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `calendars`"
+      }
+     },
+     {
+      "type": "'passthroughCalendars'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `passthroughCalendars`"
+      }
+     },
+     {
+      "type": "'tasks'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `tasks`"
+      }
+     },
+     {
+      "type": "'passthroughTasks'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `passthroughTasks`"
+      }
+     },
+     {
+      "type": "'resources'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `resources`"
+      }
+     },
+     {
+      "type": "'passthroughResources'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `passthroughResources`"
+      }
+     },
+     {
+      "type": "'assignments'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `assignments`"
+      }
+     },
+     {
+      "type": "'passthroughAssignments'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `passthroughAssignments`"
+      }
+     },
+     {
+      "type": "'taskGroups'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `taskGroups`"
+      }
+     },
+     {
+      "type": "'baselineTasks'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `baselineTasks`"
+      }
+     },
+     {
+      "type": "'highlightBoxes'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `highlightBoxes`"
+      }
+     },
+     {
+      "type": "'commentBoxes'",
+      "meaning": {
+       "ja": "`GRS JSON` の `scheduleData` の `commentBoxes`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-3` ／ 表 T-035 の `AG-15`"
+    }
+   },
+   {
+    "id": "AV-43",
+    "name": "DelayDiagnosisPartName",
+    "shape": "union",
+    "lead": {
+     "ja": "`AM-19` の `parts` が名指せる部分の名 —— 次のどれか 1 つ —— 名は `AV-9` の欄の名と同じで、いつも残す欄（`isDiagnosed`・`statusDate`・`unreliableCount`）を除く —— 生成器が `AV-9` と照らす（CR-919）"
+    },
+    "variants": [
+     {
+      "type": "'findings'",
+      "meaning": {
+       "ja": "`AV-9` の `findings`"
+      }
+     },
+     {
+      "type": "'bottlenecks'",
+      "meaning": {
+       "ja": "`AV-9` の `bottlenecks`"
+      }
+     },
+     {
+      "type": "'endTaskDelays'",
+      "meaning": {
+       "ja": "`AV-9` の `endTaskDelays`"
+      }
+     },
+     {
+      "type": "'diagnosisBlockers'",
+      "meaning": {
+       "ja": "`AV-9` の `diagnosisBlockers`"
+      }
+     },
+     {
+      "type": "'diagnosisMarks'",
+      "meaning": {
+       "ja": "`AV-9` の `diagnosisMarks`"
+      }
+     },
+     {
+      "type": "'finishedDelayContributions'",
+      "meaning": {
+       "ja": "`AV-9` の `finishedDelayContributions`"
+      }
+     },
+     {
+      "type": "'derivedParentTasks'",
+      "meaning": {
+       "ja": "`AV-9` の `derivedParentTasks`"
+      }
+     },
+     {
+      "type": "'delays'",
+      "meaning": {
+       "ja": "`AV-9` の `delays`"
+      }
+     },
+     {
+      "type": "'fixProposals'",
+      "meaning": {
+       "ja": "`AV-9` の `fixProposals`"
+      }
+     },
+     {
+      "type": "'fixLog'",
+      "meaning": {
+       "ja": "`AV-9` の `fixLog`"
+      }
+     }
+    ],
+    "source": {
+     "ja": "`AM-19` ／ 表 T-035 の `AG-15`"
     }
    }
   ]
