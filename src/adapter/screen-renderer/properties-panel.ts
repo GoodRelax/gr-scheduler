@@ -2161,7 +2161,7 @@ const READ_ONLY_GROUPS: readonly ReadOnlyGroupRows[] = [
 
 const PERCENT_SCALE = 100
 
-const DAY_WIDTH_PATH: SettingPath = 'dayWidthPx'
+const PIXEL_DECIMALS_SCALE = 100
 
 const PERCENT_SLOT = '{percent}'
 
@@ -2240,8 +2240,8 @@ const READ_ONLY_FORMATS: Readonly<Record<ReadOnlyShape, ReadOnlyFormat>> = {
   monochrome: either('monochrome', 'color'),
   filter: either('filterOn', 'filterOff'),
   percent: (value, _schedule, language) => percentText(Number(value), language),
-  // Why: T-380 RN-3 shows the day width as its ratio to S-75's default width, so the default width reads as 100%.
-  dayWidth: (value, _schedule, language) => percentText(Number(value) / settingDefaultOf<number>(DAY_WIDTH_PATH), language),
+  // Why: T-380 RN-3 shows dayWidthPx itself in px to two decimals, not a ratio (JDG-3707, JDG-3292); Zoom to Fit leaves many more.
+  dayWidth: (value, _schedule, language) => counted('pixels', Math.round(Number(value ?? settingDefaultOf<number>('dayWidthPx')) * PIXEL_DECIMALS_SCALE) / PIXEL_DECIMALS_SCALE, language),
   leftEdge: (_value, _schedule, language, settings) => leftEdgeText(settings, language),
   topEdge: (_value, schedule, language, settings) => topEdgeText(settings, schedule, language),
   count: countOrNone('itemCount'),

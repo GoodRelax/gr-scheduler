@@ -172,6 +172,10 @@ const DAY_WIDTH_PX_AT_ZOOM_ONE = 3.75
 /** @purity pure */
 const percentOf = (ratio: number): string => String(Math.round(ratio * 100))
 
+// Why: RN-3 shows dayWidthPx itself in px, rounded to two decimals (JDG-3707, JDG-3292, CR-918).
+/** @purity pure */
+const pixelsOf = (px: number): string => String(Math.round(px * 100) / 100)
+
 /** @purity pure */
 const twoDigits = (n: number): string => String(n).padStart(2, '0')
 
@@ -194,7 +198,7 @@ function expectedValue(key: string, settings: Loose, language: DisplayLanguage):
   // Spec: RN-7
   if (leaf === 'isUnassignedChecked') return word(value === true ? 'shown' : 'hidden', language)
   if (typeof value === 'boolean') return word(value ? 'shown' : 'hidden', language)
-  if (leaf === 'dayWidthPx') return word('percent', language, { n: percentOf((value as number) / DAY_WIDTH_PX_AT_ZOOM_ONE) })
+  if (leaf === 'dayWidthPx') return word('pixels', language, { n: pixelsOf(value as number) })
   if (leaf === 'ratio') return word('percent', language, { n: percentOf(value as number) })
   const place = settings['scrollPosition'] as Loose | undefined
   const isPlaced = place?.['type'] === 'fixed'

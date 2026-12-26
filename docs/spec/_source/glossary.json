@@ -1616,6 +1616,30 @@
    ]
   },
   {
+   "key": "version",
+   "label": {
+    "en": "Version",
+    "ja": "バージョン"
+   },
+   "definition": {
+    "en": "Version: the number that tells one release of GRS, of GRS Relay, of the Agent API or of the GRS JSON format from another. In Japanese the word is バージョン, never 版; the set phrases α 版, β 版 and 最新版 stay as they are (JDG-4658).",
+    "ja": "バージョン: GRS・GRS Relay・Agent API・GRS JSON の形式の、ある出し方をほかの出し方から見分ける番号。日本語では「版」と書かず「バージョン」と書く。慣用句の「α 版」「β 版」「最新版」はそのまま残す（JDG-4658）。"
+   },
+   "avoid": {
+    "ja": [
+     "版"
+    ]
+   },
+   "xGroup": "designPrinciples",
+   "xParent": "namingRules",
+   "checkedBasis": [
+    "JDG-4658"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "versionKeys",
    "label": {
     "en": "Version Keys",
@@ -18848,7 +18872,7 @@
    },
    "definition": {
     "en": "Milestone (File): drag on empty space to create one",
-    "ja": "ファイル のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "ファイルのマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -18868,7 +18892,7 @@
    },
    "definition": {
     "en": "Milestone (Box): drag on empty space to create one",
-    "ja": "箱 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "箱のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-84",
@@ -18904,7 +18928,7 @@
    },
    "definition": {
     "en": "Milestone (Floppy Disk): drag on empty space to create one",
-    "ja": "フロッピーディスク のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "フロッピーディスクのマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-85",
@@ -18940,7 +18964,7 @@
    },
    "definition": {
     "en": "Milestone (Cylinder): drag on empty space to create one",
-    "ja": "円筒 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "円筒のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -18960,7 +18984,7 @@
    },
    "definition": {
     "en": "Milestone (Meeting People): drag on empty space to create one",
-    "ja": "会議の人 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "会議の人のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -18980,7 +19004,7 @@
    },
    "definition": {
     "en": "Milestone (Smiling Face): drag on empty space to create one",
-    "ja": "笑顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "笑顔のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-88",
@@ -19016,7 +19040,7 @@
    },
    "definition": {
     "en": "Milestone (Beer Mug): drag on empty space to create one",
-    "ja": "ビールジョッキ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
+    "ja": "ビールジョッキのマイルストーンを構える。何にも当たらない場所をドラッグすると作る"
    },
    "xGroup": "icons",
    "checkedBasis": [
@@ -24677,7 +24701,7 @@
    },
    "definition": {
     "en": "The question that asks: \"Run the Whole Schedule Shift and move the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings it back.\"",
-    "ja": "次を問う問い: 「全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます」"
+    "ja": "次を問う問い: 「全体日程シフトを実行して、スケジュール全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます」"
    },
    "xGroup": "questions",
    "xSpecTableRowId": "QN-15",
@@ -25930,7 +25954,7 @@
    },
    "definition": {
     "en": "Whether a new start date for the whole schedule has been entered.",
-    "ja": "日程全体の新しい開始日を入れたか。"
+    "ja": "スケジュール全体の新しい開始日を入れたか。"
    },
    "xGroup": "stateMachines",
    "xUses": [
@@ -35207,7 +35231,7 @@
    },
    "definition": {
     "en": "Moves the whole schedule so that its earliest task start falls on `newStartDay` (YYYY-MM-DD). Every date-time moves by the same number of working days, so tasks keep their working-day lengths and gaps; the calendar does not move. A `newStartDay` that is a day off is moved back to the previous working day. It is one write, and it is applied without asking when it comes from the Agent API, as for `shiftScheduleByMinutes`.",
-    "ja": "日程全体を、いちばん早いタスクの開始が newStartDay（YYYY-MM-DD）に来るように動かす。どの日時も同じ稼働日数だけ動くので、タスクの稼働日での長さと間は保たれ、カレンダーは動かない。休みの日の newStartDay は前の稼働日へ戻す。1 回の書き込みであり、shiftScheduleByMinutes と同じく Agent API から来たときは問わずに当てる。"
+    "ja": "スケジュール全体を、いちばん早いタスクの開始が newStartDay（YYYY-MM-DD）に来るように動かす。どの日時も同じ稼働日数だけ動くので、タスクの稼働日での長さと間は保たれ、カレンダーは動かない。休みの日の newStartDay は前の稼働日へ戻す。1 回の書き込みであり、shiftScheduleByMinutes と同じく Agent API から来たときは問わずに当てる。"
    },
    "renames": [
     {
@@ -37409,7 +37433,7 @@
    },
    "definition": {
     "en": "Fits the whole schedule to the screen of the page, as the Zoom to Fit button does; the page works out the zoom and the scroll position. Send `zoomToFit` in a separate batch, after the edits that change the rows, because `zoomToFit` measures the screen as drawn before the current batch. Unlike the button, `zoomToFit` does not unfold task groups; to unfold task groups, send setTaskGroupShowModesToAutomaticExceptHidden in an earlier batch. GRS refuses `zoomToFit` while the page has not drawn the screen yet.",
-    "ja": "全体表示のボタンと同じく、日程全体をページの画面に収める。ズームとスクロールの位置はページが自分で決める。バッチの前に描いた画面を測るので、行を変える編集の後に、それだけのバッチで送る。ボタンと違ってタスクグループを開かないので、そのためには前のバッチで setTaskGroupShowModesToAutomaticExceptHidden を送る。ページがまだ画面を描いていないあいだは断る。"
+    "ja": "全体表示のボタンと同じく、スケジュール全体をページの画面に収める。ズームとスクロールの位置はページが自分で決める。バッチの前に描いた画面を測るので、行を変える編集の後に、それだけのバッチで送る。ボタンと違ってタスクグループを開かないので、そのためには前のバッチで setTaskGroupShowModesToAutomaticExceptHidden を送る。ページがまだ画面を描いていないあいだは断る。"
    },
    "renames": [
     {
@@ -39142,7 +39166,7 @@
    },
    "definition": {
     "en": "How date-times move, by working days, when the whole schedule is shifted to a new start day.",
-    "ja": "日程全体を新しい開始日へ移すとき、日時が稼働日でどう動くか。"
+    "ja": "スケジュール全体を新しい開始日へ移すとき、日時が稼働日でどう動くか。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
@@ -39501,7 +39525,7 @@
    },
    "definition": {
     "en": "The zoom and scroll that fit the whole schedule, or the fixed Fit Span, into the screen.",
-    "ja": "日程全体（または固定した全体表示期間）を画面に収めるズームとスクロール。"
+    "ja": "スケジュール全体（または固定した全体表示期間）を画面に収めるズームとスクロール。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",

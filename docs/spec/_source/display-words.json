@@ -447,7 +447,7 @@
     "en": "Milestone (File)"
    },
    "hint": {
-    "ja": "ファイル のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "ファイルのマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (File): drag on empty space to create one"
    }
   },
@@ -458,7 +458,7 @@
     "en": "Milestone (Box)"
    },
    "hint": {
-    "ja": "箱 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "箱のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Box): drag on empty space to create one"
    }
   },
@@ -469,7 +469,7 @@
     "en": "Milestone (Floppy Disk)"
    },
    "hint": {
-    "ja": "フロッピーディスク のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "フロッピーディスクのマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Floppy Disk): drag on empty space to create one"
    }
   },
@@ -480,7 +480,7 @@
     "en": "Milestone (Cylinder)"
    },
    "hint": {
-    "ja": "円筒 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "円筒のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Cylinder): drag on empty space to create one"
    }
   },
@@ -491,7 +491,7 @@
     "en": "Milestone (Meeting People)"
    },
    "hint": {
-    "ja": "会議の人 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "会議の人のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Meeting People): drag on empty space to create one"
    }
   },
@@ -502,7 +502,7 @@
     "en": "Milestone (Smiling Face)"
    },
    "hint": {
-    "ja": "笑顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "笑顔のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Smiling Face): drag on empty space to create one"
    }
   },
@@ -513,7 +513,7 @@
     "en": "Milestone (Beer Mug)"
    },
    "hint": {
-    "ja": "ビールジョッキ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "ビールジョッキのマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Beer Mug): drag on empty space to create one"
    }
   },
@@ -3237,7 +3237,7 @@
    "specTableRowId": "RS-21",
    "text": {
     "ja": "稼働する曜日が 1 つも無いカレンダーなので、このプロジェクトカレンダーにできません",
-    "en": "The calendar has no working weekday, so the calendar cannot be the calendar of the open document."
+    "en": "The calendar has no working weekday, so the calendar cannot be the Project Calendar."
    },
    "nextStep": {
     "ja": "稼働する曜日を 1 つ以上選んでください",
@@ -4089,7 +4089,7 @@
   {
    "specTableRowId": "QN-15",
    "text": {
-    "ja": "全体日程シフトを実行して、日程全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
+    "ja": "全体日程シフトを実行して、スケジュール全体を新しい開始日へ移しますか？ 書き換える内容は下に示します。元に戻す 1 回で直せます",
     "en": "Run the Whole Schedule Shift and move the whole schedule to the new start date? What will be rewritten is shown below. One Undo brings the schedule back."
    }
   },
@@ -6185,6 +6185,13 @@
    "text": {
     "ja": "{n}%",
     "en": "{n}%"
+   }
+  },
+  {
+   "part": "pixels",
+   "text": {
+    "ja": "{n} px",
+    "en": "{n} px"
    }
   },
   {
