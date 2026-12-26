@@ -287,11 +287,11 @@ describe('CR-918 W4a leaves the reading of a time of day and of a fraction of a 
     expect(textsOf(mspdiFromDocument(document, LAST_SAVED).text, 'FromTime')).toEqual(['08:00:00+09:00'])
   })
 
-  // Spec: IMPS-764
-  it('drops the zone of a start with a fraction of a second and keeps the fraction as it came (CR-918 decision 9)', () => {
+  // Spec: IMPS-764, IMPS-2110
+  // Why: CR-920 refuses the opening of a non-zero fraction and tells the value as the file writes it, so the zone stays with it.
+  it('keeps a start with a fraction of a second as it came, its zone included (CR-918 decision 9, CR-920)', () => {
     const document = imported(fileOf({ tasks: [{ uid: 1, name: '基本設計', start: '2027-01-04T09:00:00.500+09:00', finish: '2027-01-08T17:00:00' }] }))
-    expect(taskNamed(document, '基本設計').start).toBe('2027-01-04T09:00:00.500')
-    expect(textsOf(writtenTask(mspdiFromDocument(document, LAST_SAVED).text, 1), 'Start')).toEqual(['2027-01-04T09:00:00.500'])
+    expect(taskNamed(document, '基本設計').start).toBe('2027-01-04T09:00:00.500+09:00')
   })
 })
 

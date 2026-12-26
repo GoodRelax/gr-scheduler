@@ -528,11 +528,11 @@ const mspdiOf = (start: string): string => `<?xml version="1.0" encoding="UTF-8"
 `
 
 describe('IMPS-2110 for MSPDI: an offset outside xsd:dateTime or non-zero fractional seconds keeps the file closed, told by RS-112', () => {
-  // Why: IMPS-764 drops a well-formed zone on reading first, so the third value reaches IV-14 as .500 without its zone.
+  // Why: IMPS-764 drops a well-formed zone only with no fraction left, so the third value is told as the file writes it.
   it.each([
     ['2027-01-04T09:00:00+0900', '2027-01-04T09:00:00+0900'],
     ['2027-01-04T09:00:00.500', '2027-01-04T09:00:00.500'],
-    ['2027-01-04T09:00:00.500+09:00', '2027-01-04T09:00:00.500'],
+    ['2027-01-04T09:00:00.500+09:00', '2027-01-04T09:00:00.500+09:00'],
   ])('a Start of %s names the place and the value %s, and shows the corrected value', async (start, told) => {
     const stage = stageOf('en')
     await handOverFile(stage, mspdiOf(start), 'master.xml')
