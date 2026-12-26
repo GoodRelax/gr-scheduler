@@ -19,7 +19,7 @@ A screenshot or the file you were working on helps a lot, if you can share it.
 
 ## Pull requests: not yet
 
-During the alpha, pull requests are not accepted yet. The design is still moving quickly, and changes are made against the specification first. Ideas and bug reports in issues are the best way to help for now.
+During the beta, the GRS repository does not accept pull requests yet. Every change to GRS starts from the specification. Ideas and bug reports in issues help most for now.
 
 ## For developers
 
@@ -46,7 +46,7 @@ GoodRelax Scheduler（GRS）を試していただき、ありがとうござい�
 
 ### プルリクエスト: まだ受け付けていません
 
-α 版のあいだは、プルリクエストはまだ受け付けていません。設計がまだ大きく動いていて、変更はまず仕様に対して行うためです。いまは Issue での要望や不具合の報告がいちばんの助けになります。
+β 版のあいだは、GRS のリポジトリはプルリクエストを受け付けていません。GRS の変更は、先に仕様書を直してから行うためです。いまは、Issue での要望と不具合の報告が、いちばんの助けになります。
 
 ### 開発する人へ
 
