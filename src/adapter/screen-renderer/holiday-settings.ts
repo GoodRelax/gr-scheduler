@@ -155,13 +155,14 @@ function holidayWord(part: string, language: DisplayLanguage): string {
   return HOLIDAY_WORDS.get(part)?.[language] ?? ''
 }
 
-// Spec: RS-114, S-580, WC-8
-// Why: the ranges are shown as the working-time fields show them (8:00-12:00), joined as the weekdays are joined.
+// Spec: RS-114, S-580
+// Why: the clocks are shown as the working-time fields show them (8:00); the joins are the words BGQA107 showed.
 /** @purity pure */
 export function defaultWorkingTimesText(language: DisplayLanguage): string {
   const clockOf = (stored: string): string => stored.slice(0, 'HH:MM'.length).replace(/^0(?=\d:)/, '')
-  return DEFAULT_CALENDAR_VALUES['S-580'].map(([from, to]) => `${clockOf(from)}${RANGE_JOIN}${clockOf(to)}`)
-    .join(holidayWord('weekdaySeparator', language))
+  const join = holidayWord('defaultRangeJoin', language)
+  return DEFAULT_CALENDAR_VALUES['S-580'].map(([from, to]) => `${clockOf(from)}${join}${clockOf(to)}`)
+    .join(holidayWord('defaultRangeSeparator', language))
 }
 
 /** @purity pure */

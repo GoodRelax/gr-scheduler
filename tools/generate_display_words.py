@@ -454,6 +454,8 @@ BREAK_SEGMENTS_FIELD = 'labelBreakSegments'
 # CR-743: the words of Holiday Settings (U-65) no table holds as rows -- the
 # section headings, the column headings, the WC-9 line and the refusals of
 # table T-344's WC-10 (exceptionsOverlap is JDG-1984). KEYS, not words.
+# CR-923 added the two joins RS-114 fills {defaultWorkingTimes} with (the S-580
+# ranges in the form BGQA107 showed the owner).
 HOLIDAY_SETTINGS_PARTS = ('workingWeekdays', 'weekStart', 'workingHours',
                           'rangeFrom', 'rangeTo', 'exceptionDays',
                           'exceptionName', 'exceptionFrom', 'exceptionTo',
@@ -461,7 +463,8 @@ HOLIDAY_SETTINGS_PARTS = ('workingWeekdays', 'weekStart', 'workingHours',
                           'otherHoursWeekdays', 'weekdaySeparator',
                           'timeNotReadable', 'startNotBeforeEnd',
                           'rangesOverlap', 'noWorkingWeekday',
-                          'exceptionFromAfterTo', 'exceptionsOverlap')
+                          'exceptionFromAfterTo', 'exceptionsOverlap',
+                          'defaultRangeJoin', 'defaultRangeSeparator')
 
 # CR-571: the search panel (FR-151). The column headings are READ from table
 # T-331 and the state words from table T-019a, the move `reasons` makes with

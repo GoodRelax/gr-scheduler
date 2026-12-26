@@ -16,6 +16,7 @@ import {
   withExceptionNameTyped,
   withRangeTimeTyped,
 } from '../../src/use-case/advance-screen-session/calendar-draft'
+import { defaultWorkingTimesText } from '../../src/adapter/screen-renderer/holiday-settings'
 import { emptyFileFlowValues, stepFileFlowValues } from '../../src/use-case/advance-screen-session/file-flow-values'
 import { editCalendar } from '../../src/use-case/edit-document/edit-calendar'
 import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
@@ -401,8 +402,12 @@ describe('RS-114 -- the person is shown each exception day element counted with 
     const line = unreadTimesLine(built)
     // Why: IMPS-2117 shows the start day as the start-day field of WC-4 shows it (2027/01/04).
     expect(line?.names).toEqual(['2027/01/04 Inventory', '2027/01/11'])
-    expect(line?.text).toContain('8:00-12:00')
-    expect(line?.text).not.toContain('{defaultWorkingTimes}')
+    expect(line?.text).toBe('時間帯を読めなかった下記の例外日を、8:00〜12:00 と 13:00〜17:00 の時間帯で数えます')
+  })
+
+  it('RS-114: the English words fill the S-580 ranges in the form BGQA107 showed', () => {
+    expect(defaultWorkingTimesText('en')).toBe('8:00–12:00 and 13:00–17:00')
+    expect(defaultWorkingTimesText('ja')).toBe('8:00〜12:00 と 13:00〜17:00')
   })
 
   it('S-5: the carried days add no RS-15; the repeating day tells only what it told before (IMPS-758)', async () => {
