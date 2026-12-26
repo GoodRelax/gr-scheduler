@@ -4850,7 +4850,8 @@
      "const": "verticalZoomTo"
     },
     "targetRatio": {
-     "type": "number"
+     "type": "number",
+     "description": "The vertical ratio after the command."
     }
    },
    "required": [

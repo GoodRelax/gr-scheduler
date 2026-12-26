@@ -851,7 +851,10 @@ def object_schema(values, doc, columns, schema, description, first=None):
     required = list(properties)
     for value in values:
         node = value_schema(value, doc, columns, schema)
-        told = column_description(value, columns, schema)
+        # CR-919: a value's own English (meaning.en) comes first; else its column's description.
+        own = value.get('meaning', {})
+        told = (english(own, 'value %s' % value['name']) if own.get('en')
+                else column_description(value, columns, schema))
         if told:
             node['description'] = told
         properties[value['name']] = node
