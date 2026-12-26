@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 300 | 5174 | 1 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 300 | 5174 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1114 | 14054 | 13 | 1 | 14 | 7 |
+| **all** | | | 1114 | 14054 | 12 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -54,12 +54,12 @@ Nodes with the prefixes `FR`, `NFR`, `UC`, `SWS`. A node named only in a test of
 | `tests/system/press/press-a5-about-page.test.ts` | DFC-3110 |
 | `tests/unit/dfc-4048-a-clock-reading-is-not-found-inside-another-reading.test.ts` | DFC-4048 |
 
-## 5. Expected-to-fail cases (13)
+## 5. Expected-to-fail cases (12)
 
 `it.fails` / `test.fail` / `specMismatch(...)`. The ledger row is a `DFC-` ID on the mark's
 line, the three lines above it, or its title; failing that, the `known-red.txt` lines of the
 file whose case text the title contains ("via known-red"). "none" means no ledger row is
-named either way: 10 of 13.
+named either way: 9 of 12.
 
 | file | case or reason | ledger row |
 | --- | --- | --- |
@@ -75,7 +75,6 @@ named either way: 10 of 13.
 | `tests/contract/usecase-one-to-one.contract.test.ts` | T-062 | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
-| `tests/unit/cr-439-notices-and-confirmation.test.ts` | NT-5 NT-1 と見分けがつく形にすること（MUST） -- an accepted-with-caution notice does not look like a r... | none |
 
 ## 6. The unit files kept for now (300) -- listing only
 
@@ -110,7 +109,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-430-table-go-the-values-a-release-puts.test.ts` | dayOf (pure), isWorkingDay (pure), workingCalendarOf (pure) | yes | FR-011, T-245, T-266 |
 | `tests/unit/cr-439-app-header-file-status-and-entrances.test.ts` | domScreenSurface (non-pure) | - | FR-029, FR-035, FR-101 |
 | `tests/unit/cr-439-command-palette-armed-and-grab-band.test.ts` | domScreenSurface (non-pure) | - | FR-053, T-109 |
-| `tests/unit/cr-439-notices-and-confirmation.test.ts` | domScreenSurface (non-pure) | - | T-037 |
+| `tests/unit/cr-439-notices-and-confirmation.test.ts` | domScreenSurface (non-pure), reasonHeadMark (pure) | - | T-037, T-233, T-747 |
 | `tests/unit/cr-439-open-modals-help-roster-report-export.test.ts` | domScreenSurface (non-pure) | - | FR-023, FR-036, FR-099, T-024 |
 | `tests/unit/cr-439-properties-panel-fields.test.ts` | domScreenSurface (non-pure) | - | FR-006, FR-007, T-016, T-017, T-294 |
 | `tests/unit/cr-439-screen-frame-divider-and-scrollbars.test.ts` | domScreenSurface (non-pure) | - | FR-052, T-065, T-103 |
@@ -1208,7 +1207,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-430-table-go-the-values-a-release-puts.test.ts` | 18 | FR-011 | - | T-245, T-266 | GO-5, GO-6, GO-7, GO-8, GO-9, GO-10, GO-11, PE-8, S-63, S-129, S-130 | - | - | - | - |
 | `tests/unit/cr-439-app-header-file-status-and-entrances.test.ts` | 10 | FR-029, FR-035, FR-101 | - | - | IF-9, S-149, S-210, U-27 | - | - | - | - |
 | `tests/unit/cr-439-command-palette-armed-and-grab-band.test.ts` | 8 | FR-053 | - | T-109 | EN-1, IC-53, S-183, S-235, SC-6 | - | - | - | - |
-| `tests/unit/cr-439-notices-and-confirmation.test.ts` | 10 | - | - | T-037 | NT-1, NT-3, NT-5, NT-7, NT-8, NT-9, U-55, U-57 | - | - | 1: none | - |
+| `tests/unit/cr-439-notices-and-confirmation.test.ts` | 10 | - | - | T-037, T-233, T-747 | NT-1, NT-3, NT-5, NT-7, NT-8, NT-9, U-55, U-57 | - | - | - | - |
 | `tests/unit/cr-439-open-modals-help-roster-report-export.test.ts` | 8 | FR-023, FR-036, FR-099 | - | T-024 | IF-9, U-30, U-54, U-62 | - | - | - | - |
 | `tests/unit/cr-439-properties-panel-fields.test.ts` | 8 | FR-006, FR-007 | - | T-016, T-017, T-294 | CL-1, CV-9, IF-9, PR-1, PR-9, PR-17 | - | - | - | - |
 | `tests/unit/cr-439-screen-frame-divider-and-scrollbars.test.ts` | 8 | FR-052 | - | T-065, T-103 | IF-9, SC-4, U-21, U-24 | - | - | - | - |
