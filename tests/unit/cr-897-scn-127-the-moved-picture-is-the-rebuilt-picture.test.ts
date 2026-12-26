@@ -70,7 +70,7 @@ const framesOf = (places: readonly ViewPlace[], extra: Partial<DocumentSettings>
   const selection = emptySelection()
   return places.map((place) => {
     const settings = settingsAt(place, extra)
-    const regions = regionsFromScreen(FULL_HD, settings)
+    const regions = regionsFromScreen(FULL_HD, settings, 0)
     const drawn = drawnPictureAt({
       schedule: SCHEDULE, settings, regions, taskGroupControlsHeightPx: undefined, selection, dualCursor: null,
       delayDiagnostics: undefined, parentTaskFamilies: null, shownTaskUids: null,
@@ -231,7 +231,7 @@ const STEP_PX = 90
 
 const acrossPlaces = (): readonly ViewPlace[] => {
   const pxPerDay = DAY_WIDTH_PX
-  const regions = regionsFromScreen(FULL_HD, settingsAt({ days: 0, topAt: 0, percent: 0 }))
+  const regions = regionsFromScreen(FULL_HD, settingsAt({ days: 0, topAt: 0, percent: 0 }), 0)
   const steps = Math.ceil((regions.taskGroupArea.width * 1.5) / STEP_PX) + 2
   return Array.from({ length: steps }, (_none, at) => ({ days: (at * STEP_PX) / pxPerDay, topAt: 0, percent: 0 }))
 }

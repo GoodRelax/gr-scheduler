@@ -139,7 +139,7 @@ const STAGE: Stage = (() => {
   if (!decoded.ok) throw new Error(`the stage does not decode: ${JSON.stringify(decoded.faults)}`)
   const schedule = decoded.document.scheduleData
   const settings = decoded.document.documentSettings ?? {}
-  const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings)
+  const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return { schedule, settings, regions, layout, geometry }

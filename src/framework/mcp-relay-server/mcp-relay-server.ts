@@ -18,13 +18,15 @@ import {
   mcpToolList,
   mcpToolResultOf,
   pageNotConnectedResult,
+  pageReconnectedNote,
   relayedCallOf,
   relayRefusalResult,
   relayTimedOutResult,
   schemaNotes,
 } from '../../adapter/mcp-tool-translator/mcp-tool-translator'
 import { openPageResultOf, type DefaultBrowserOptions } from './default-browser'
-import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent, FIRST_ADMISSION_MEMORY, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, refusalLogLineOf, type AdmissionMemory } from './page-admission'
+import { CLOSE_GOING_AWAY, CLOSE_POLICY_VIOLATION, closeWebSocket, openWebSocket, receiveChunk, sendPing, sendText, type WebSocketLink } from './web-socket-link'
+import { isPlainRecord, isTakenOrigin, pageAdmissionOf, parsedJsonOf, presentedKeyOf, grsJsonVersionOf, requestedVersionReading, versionNoteContent, FIRST_ADMISSION_MEMORY, admissionMemoryAfter, admittedParamsOf, connectionStatusOf, localIsoTimeOf, refusalLogLineOf, type AdmissionMemory, type PageAdmission, type PresentedKey, type RelayVersions } from './page-admission'
 
 export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly input: NodeJS.ReadableStream
@@ -34,6 +36,9 @@ export interface McpRelayOptions extends DefaultBrowserOptions {
   readonly commandsSchema: string
   readonly callDeadlineMs?: number
   readonly firstMessageDeadlineMs?: number
+  readonly pageLivenessIntervalMs?: number
+  readonly heldPageProbeMs?: number
+  readonly now?: () => Date
   readonly saveFolder?: string
   readonly confirmsBeforeOverwrite?: boolean
 }
@@ -120,6 +125,11 @@ const DEFAULT_CALL_DEADLINE_MS = 45_000
 const LONGEST_WATCH_WAIT_MS = 40_000
 // Why: a socket that never presents the key is closed, so a stray page cannot hold the slot (design-mcp-relay.md 3.2).
 const FIRST_MESSAGE_DEADLINE_MS = 10_000
+// Why: a page whose browser vanished without a close frame would hold the slot until the relay restarts; a ping every
+// 15 s, two unanswered in a row, lets the page go, and a second page waits 5 s on one ping (AG-12 (3), CR-916).
+const PAGE_LIVENESS_INTERVAL_MS = 15_000
+const UNANSWERED_PINGS_TO_DROP = 2
+const HELD_PAGE_PROBE_MS = 5_000
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (table T-107, the members AM-36, AM-37, AM-30 the relay answers, the MCP-only keys of AM-17 and AM-11, AM-12, AM-13, AM-14, AM-15, AM-34).
@@ -151,53 +161,13 @@ const RECOMMENDED_PAGE_AGENT_API_VERSION = '1.0.0'
 
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 const WEBSOCKET_VERSION = '13'
-const FIN_BIT = 0x80
-const RSV_BITS = 0x70
-const OPCODE_BITS = 0x0f
-const MASK_BIT = 0x80
-const LENGTH_BITS = 0x7f
-const LENGTH_16_MARK = 126
-const LENGTH_64_MARK = 127
-const BASE_HEADER_BYTES = 2
-const LENGTH_16_BYTES = 2
-const LENGTH_64_BYTES = 8
-const MASK_KEY_BYTES = 4
-const LONGEST_16_LENGTH = 0xffff
-const LONGEST_CONTROL_PAYLOAD = 125
-const CLOSE_CODE_BYTES = 2
-const OPCODE_CONTINUATION = 0x0
-const OPCODE_TEXT = 0x1
-const OPCODE_BINARY = 0x2
-const OPCODE_CLOSE = 0x8
-const OPCODE_PING = 0x9
-const OPCODE_PONG = 0xa
-const CLOSE_NORMAL = 1000
-const CLOSE_GOING_AWAY = 1001
-const CLOSE_PROTOCOL_ERROR = 1002
-const CLOSE_UNSUPPORTED_DATA = 1003
-const CLOSE_INVALID_PAYLOAD = 1007
-const CLOSE_POLICY_VIOLATION = 1008
-const CLOSE_MESSAGE_TOO_BIG = 1009
-// Why: the largest answer a page sends is exportEmbeddedHtml -- the 2 MB page plus the document -- or a PNG;
-// 64 MiB holds either many times over and still stops a page from filling the relay's memory (RVF-70).
-const LONGEST_PAGE_MESSAGE_BYTES = 64 * 1024 * 1024
 // Why: notices wait only until the next watchChanges; a client that never watches must not grow the list for ever.
 const MOST_HELD_NOTICES = 1000
 
-interface Frame {
-  readonly fin: boolean
-  readonly opcode: number
-  readonly payload: Buffer
-}
-
-type FrameRead = { readonly frame: Frame; readonly used: number } | 'incomplete' | 'protocolError' | 'tooBig'
-
-interface WebSocketLink {
-  readonly socket: Socket
-  readonly onText: (text: string) => void
-  buffered: Buffer
-  fragments: Buffer[] | null
-  isClosing: boolean
+interface PageLiveness {
+  readonly timer: ReturnType<typeof setInterval>
+  heardAtPing: number | null
+  unansweredPings: number
 }
 
 interface RelayState {
@@ -210,6 +180,11 @@ interface RelayState {
   admissions: AdmissionMemory
   // Why: the name the MCP client gave in initialize (clientInfo.name); the page writes under it (ED-2).
   callerName: string | null
+  liveness: PageLiveness | null
+  readonly probeTimers: Set<ReturnType<typeof setTimeout>>
+  // Why: a page taken after an earlier one in the same run is a reconnect; the next tool answer tells the AI (CR-916).
+  hasTakenPage: boolean
+  pageReconnectedAt: Date | null
   nextPageCallId: number
   readonly pageCalls: Map<number, (answer: RelayedAnswer | null) => void>
   isWatchSubscribed: boolean
@@ -222,149 +197,6 @@ interface RelayState {
 
 // Why: an MCP reply has the same JSON-RPC result-or-error shape as a relayed answer.
 type McpReply = RelayedAnswer
-
-/** @purity pure */
-function payloadLengthOf(buffer: Buffer): { length: number; offset: number } | 'incomplete' | 'protocolError' {
-  const mark = buffer[1]! & LENGTH_BITS
-  if (mark < LENGTH_16_MARK) return { length: mark, offset: BASE_HEADER_BYTES }
-  if (mark === LENGTH_16_MARK) {
-    if (buffer.length < BASE_HEADER_BYTES + LENGTH_16_BYTES) return 'incomplete'
-    return { length: buffer.readUInt16BE(BASE_HEADER_BYTES), offset: BASE_HEADER_BYTES + LENGTH_16_BYTES }
-  }
-  if (buffer.length < BASE_HEADER_BYTES + LENGTH_64_BYTES) return 'incomplete'
-  const length = buffer.readBigUInt64BE(BASE_HEADER_BYTES)
-  if (length > BigInt(Number.MAX_SAFE_INTEGER)) return 'protocolError'
-  return { length: Number(length), offset: BASE_HEADER_BYTES + LENGTH_64_BYTES }
-}
-
-/** @purity pure */
-function frameOf(buffer: Buffer): FrameRead {
-  if (buffer.length < BASE_HEADER_BYTES) return 'incomplete'
-  const first = buffer[0]!
-  if ((first & RSV_BITS) !== 0 || (buffer[1]! & MASK_BIT) === 0) return 'protocolError'
-  const measured = payloadLengthOf(buffer)
-  if (typeof measured === 'string') return measured
-  if (measured.length > LONGEST_PAGE_MESSAGE_BYTES) return 'tooBig'
-  const payloadStart = measured.offset + MASK_KEY_BYTES
-  const used = payloadStart + measured.length
-  if (buffer.length < used) return 'incomplete'
-  const mask = buffer.subarray(measured.offset, payloadStart)
-  const payload = Buffer.alloc(measured.length)
-  for (let index = 0; index < measured.length; index += 1) {
-    payload[index] = buffer[payloadStart + index]! ^ mask[index % MASK_KEY_BYTES]!
-  }
-  return { frame: { fin: (first & FIN_BIT) !== 0, opcode: first & OPCODE_BITS, payload }, used }
-}
-
-/** @purity pure */
-function encodedFrameOf(opcode: number, payload: Buffer): Buffer {
-  const length = payload.length
-  const extendedBytes =
-    length < LENGTH_16_MARK ? 0 : length <= LONGEST_16_LENGTH ? LENGTH_16_BYTES : LENGTH_64_BYTES
-  const header = Buffer.alloc(BASE_HEADER_BYTES + extendedBytes)
-  header[0] = FIN_BIT | opcode
-  if (extendedBytes === 0) {
-    header[1] = length
-  } else if (extendedBytes === LENGTH_16_BYTES) {
-    header[1] = LENGTH_16_MARK
-    header.writeUInt16BE(length, BASE_HEADER_BYTES)
-  } else {
-    header[1] = LENGTH_64_MARK
-    header.writeBigUInt64BE(BigInt(length), BASE_HEADER_BYTES)
-  }
-  return Buffer.concat([header, payload])
-}
-
-/** @purity non-pure */
-function sendText(link: WebSocketLink, text: string): void {
-  if (link.isClosing) return
-  link.socket.write(encodedFrameOf(OPCODE_TEXT, Buffer.from(text, 'utf8')))
-}
-
-/** @purity non-pure */
-function closeWebSocket(link: WebSocketLink, code: number): void {
-  if (link.isClosing) return
-  link.isClosing = true
-  const payload = Buffer.alloc(CLOSE_CODE_BYTES)
-  payload.writeUInt16BE(code)
-  link.socket.end(encodedFrameOf(OPCODE_CLOSE, payload))
-}
-
-/** @purity non-pure */
-function deliverMessage(link: WebSocketLink, bytes: Buffer): void {
-  let text: string
-  try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-  } catch {
-    closeWebSocket(link, CLOSE_INVALID_PAYLOAD)
-    return
-  }
-  link.onText(text)
-}
-
-/** @purity non-pure */
-function handleControlFrame(link: WebSocketLink, frame: Frame): void {
-  if (!frame.fin || frame.payload.length > LONGEST_CONTROL_PAYLOAD) {
-    closeWebSocket(link, CLOSE_PROTOCOL_ERROR)
-  } else if (frame.opcode === OPCODE_PING) {
-    link.socket.write(encodedFrameOf(OPCODE_PONG, frame.payload))
-  } else if (frame.opcode === OPCODE_CLOSE) {
-    const code = frame.payload.length >= CLOSE_CODE_BYTES ? frame.payload.readUInt16BE(0) : CLOSE_NORMAL
-    closeWebSocket(link, code)
-  } else if (frame.opcode !== OPCODE_PONG) {
-    closeWebSocket(link, CLOSE_PROTOCOL_ERROR)
-  }
-}
-
-/** @purity non-pure */
-function handleDataFrame(link: WebSocketLink, frame: Frame): void {
-  if (frame.opcode === OPCODE_BINARY) {
-    closeWebSocket(link, CLOSE_UNSUPPORTED_DATA)
-    return
-  }
-  const starts = frame.opcode === OPCODE_TEXT
-  const continues = frame.opcode === OPCODE_CONTINUATION
-  if ((starts && link.fragments !== null) || (continues && link.fragments === null) || (!starts && !continues)) {
-    closeWebSocket(link, CLOSE_PROTOCOL_ERROR)
-    return
-  }
-  const fragments = [...(link.fragments ?? []), frame.payload]
-  if (fragments.reduce((bytes, one) => bytes + one.length, 0) > LONGEST_PAGE_MESSAGE_BYTES) {
-    closeWebSocket(link, CLOSE_MESSAGE_TOO_BIG)
-    return
-  }
-  link.fragments = frame.fin ? null : fragments
-  if (frame.fin) deliverMessage(link, Buffer.concat(fragments))
-}
-
-/** @purity non-pure */
-function receiveChunk(link: WebSocketLink, chunk: Buffer): void {
-  link.buffered = link.buffered.length === 0 ? chunk : Buffer.concat([link.buffered, chunk])
-  while (!link.isClosing) {
-    const read = frameOf(link.buffered)
-    if (read === 'incomplete') return
-    if (read === 'protocolError' || read === 'tooBig') {
-      closeWebSocket(link, read === 'tooBig' ? CLOSE_MESSAGE_TOO_BIG : CLOSE_PROTOCOL_ERROR)
-      return
-    }
-    link.buffered = link.buffered.subarray(read.used)
-    if (read.frame.opcode >= OPCODE_CLOSE) handleControlFrame(link, read.frame)
-    else handleDataFrame(link, read.frame)
-  }
-}
-
-/** @purity non-pure */
-function openWebSocket(socket: Socket, onText: (text: string) => void, onClosed: () => void): WebSocketLink {
-  const link: WebSocketLink = { socket, onText, buffered: Buffer.alloc(0), fragments: null, isClosing: false }
-  socket.setNoDelay(true)
-  socket.on('data', (chunk: Buffer) => receiveChunk(link, chunk))
-  // Trap: the http server keeps its sockets half-open, so without this a page that goes
-  // away with no close frame never fires 'close' and stays the connected page.
-  socket.on('end', () => socket.destroy())
-  socket.on('error', () => socket.destroy())
-  socket.on('close', onClosed)
-  return link
-}
 
 type RelayLogLevel = 'error' | 'warn' | 'info'
 
@@ -423,32 +255,113 @@ function handlePageMessage(state: RelayState, text: string): void {
   settle(relayedAnswerOf(message))
 }
 
+type TakenAdmission = Extract<PageAdmission, { readonly kind: 'taken' }>
+
 // Spec: AG-12
 /** @purity non-pure */
 function presentKey(state: RelayState, link: WebSocketLink, text: string): void {
   const presented = presentedKeyOf(text)
   const versions = { relayAgentApiVersion: AGENT_API_VERSION, minimumPageAgentApiVersion: MINIMUM_PAGE_AGENT_API_VERSION, recommendedPageAgentApiVersion: RECOMMENDED_PAGE_AGENT_API_VERSION }
   const admission = pageAdmissionOf(state.key, presented, versions)
-  state.admissions = admissionMemoryAfter(state.admissions, admission, state.page !== null)
   if (admission.kind === 'wrongKey' || presented === null) {
     logAt(state, 'warn', 'refused a page link without the right key')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
   } else if (admission.kind === 'refusedForVersion') {
+    state.admissions = admissionMemoryAfter(state.admissions, admission, state.page !== null)
     logAt(state, 'warn', refusalLogLineOf(admission, presented, versions))
     closeWebSocket(link, admission.closeCode)
   } else if (state.page !== null) {
+    probeHeldPage(state, state.page, link, admission, presented, versions)
+  } else {
+    takePage(state, link, admission, presented, versions)
+  }
+}
+
+// Spec: AG-12, ED-2, RS-106
+/** @purity non-pure */
+function takePage(state: RelayState, link: WebSocketLink, admission: TakenAdmission, presented: PresentedKey, versions: RelayVersions): void {
+  state.admissions = admissionMemoryAfter(state.admissions, admission, false)
+  state.page = link
+  if (state.hasTakenPage) state.pageReconnectedAt = (state.options.now ?? (() => new Date()))()
+  state.hasTakenPage = true
+  const params = admittedParamsOf(admission, versions, state.callerName)
+  sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params }))
+  watchPageLiveness(state, link)
+  logAt(state, 'info', `a page connected (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}, pageBuiltAt ${String(presented.pageBuiltAt)})`)
+}
+
+// Spec: AG-12
+// Why: a page that answers nothing is gone; its socket is cut at once, since a vanished browser never ends it (CR-916).
+/** @purity non-pure */
+function dropSilentPage(state: RelayState, link: WebSocketLink, why: string): void {
+  logAt(state, 'warn', why)
+  closeWebSocket(link, CLOSE_GOING_AWAY)
+  link.socket.destroy()
+  dropPage(state, link)
+}
+
+// Spec: AG-12
+// Why: the browser answers a ping itself, so the page's script adds no word to the link (design-mcp-relay.md 5, CR-916).
+/** @purity non-pure */
+function watchPageLiveness(state: RelayState, link: WebSocketLink): void {
+  const liveness: PageLiveness = {
+    timer: setInterval(/** @purity non-pure */ () => {
+      if (state.page !== link) return
+      const isUnanswered = liveness.heardAtPing !== null && link.heardChunks === liveness.heardAtPing
+      liveness.unansweredPings = isUnanswered ? liveness.unansweredPings + 1 : 0
+      if (liveness.unansweredPings >= UNANSWERED_PINGS_TO_DROP) {
+        dropSilentPage(state, link, `the page answered no ping ${String(UNANSWERED_PINGS_TO_DROP)} times in a row; the page is let go`)
+        return
+      }
+      liveness.heardAtPing = link.heardChunks
+      sendPing(link)
+    }, state.options.pageLivenessIntervalMs ?? PAGE_LIVENESS_INTERVAL_MS),
+    heardAtPing: null,
+    unansweredPings: 0,
+  }
+  state.liveness = liveness
+}
+
+// Spec: AG-12
+// Why: a second page with the right key and version asks first whether the held page lives: a tab that is open
+// answers and the second page is refused as before; a page that vanished answers nothing and the second one is taken.
+/** @purity non-pure */
+function probeHeldPage(
+  state: RelayState,
+  held: WebSocketLink,
+  link: WebSocketLink,
+  admission: TakenAdmission,
+  presented: PresentedKey,
+  versions: RelayVersions,
+): void {
+  /** @purity non-pure */
+  const decide = (isHeard: boolean): void => {
+    clearTimeout(timer)
+    state.probeTimers.delete(timer)
+    held.heardWaiters.delete(onHeard)
+    if (link.isClosing || link.socket.destroyed) return
+    if (!isHeard && state.page === held) {
+      dropSilentPage(state, held, 'the connected page answered no ping while a second page asked to connect; the second page is taken')
+    }
+    if (state.page === null) {
+      takePage(state, link, admission, presented, versions)
+      return
+    }
     logAt(state, 'warn', 'refused a second page; the first one stays connected')
     closeWebSocket(link, CLOSE_POLICY_VIOLATION)
-  } else {
-    state.page = link
-    sendText(link, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, method: PAGE_ADMITTED, params: admittedParamsOf(admission, versions) }))
-    logAt(state, 'info', `a page connected (pageAgentApiVersion ${String(presented.pageAgentApiVersion)}, pageBuiltAt ${String(presented.pageBuiltAt)})`)
   }
+  const onHeard = (): void => decide(true)
+  const timer = setTimeout(() => decide(false), state.options.heldPageProbeMs ?? HELD_PAGE_PROBE_MS)
+  state.probeTimers.add(timer)
+  held.heardWaiters.add(onHeard)
+  sendPing(held)
 }
 
 /** @purity non-pure */
 function dropPage(state: RelayState, link: WebSocketLink): void {
   if (state.page !== link) return
+  if (state.liveness !== null) clearInterval(state.liveness.timer)
+  state.liveness = null
   state.page = null
   state.isWatchSubscribed = false
   state.notices = []
@@ -941,7 +854,7 @@ function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unkn
     case 'tools/list':
       return { result: { tools: mcpToolList() } }
     case 'tools/call':
-      return toolCallReplyOf(state, id, params)
+      return toolCallReplyOf(state, id, params).then((reply) => withReconnectNote(state, reply))
     case 'resources/list':
       return { result: { resources: SCHEMA_RESOURCES.map((one) => schemaResourceOf(one, state.options)) } }
     case 'resources/templates/list':
@@ -951,6 +864,20 @@ function mcpReplyOf(state: RelayState, id: unknown, method: string, params: unkn
     default:
       return { error: { code: METHOD_NOT_FOUND, message: `Unknown method: ${method}` } }
   }
+}
+
+// Spec: AG-12
+// Why: GRS Relay cannot write in the person's chat, so the first tool answer after a reconnect asks the AI to say so,
+// once; the address leaves out the key, which would stay in the chat (design-mcp-relay.md 3.1, CR-916).
+/** @purity non-pure */
+function withReconnectNote(state: RelayState, reply: McpReply | null): McpReply | null {
+  const reconnectedAt = state.pageReconnectedAt
+  if (reconnectedAt === null || reply === null || !('result' in reply) || !isPlainRecord(reply.result)) return reply
+  const result = reply.result as unknown as McpToolResult
+  if (!Array.isArray(result.content)) return reply
+  state.pageReconnectedAt = null
+  const note = pageReconnectedNote(localIsoTimeOf(reconnectedAt), `${state.origin}/`)
+  return { result: { ...result, content: [...result.content, { type: 'text', text: note }] } }
 }
 
 /** @purity non-pure */
@@ -1025,6 +952,8 @@ function listenOnLoopback(server: Server): Promise<number> {
 /** @purity non-pure */
 function closeRelay(state: RelayState, server: Server, stopReading: () => void): Promise<void> {
   stopReading()
+  for (const timer of state.probeTimers) clearTimeout(timer)
+  state.probeTimers.clear()
   const page = state.page
   if (page !== null) {
     closeWebSocket(page, CLOSE_GOING_AWAY)
@@ -1050,6 +979,10 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     page: null,
     admissions: FIRST_ADMISSION_MEMORY,
     callerName: null,
+    liveness: null,
+    probeTimers: new Set(),
+    hasTakenPage: false,
+    pageReconnectedAt: null,
     nextPageCallId: 1,
     pageCalls: new Map(),
     isWatchSubscribed: false,

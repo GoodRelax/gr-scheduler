@@ -321,7 +321,7 @@ const sceneOf = (wish: SceneWish): Scene => {
     ...(wish.settings ?? {}),
   })
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(SCREEN as never, settings)
+  const regions = regionsFromScreen(SCREEN as never, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const lines = (geometry as unknown as { readonly dependencies: readonly Line[] }).dependencies

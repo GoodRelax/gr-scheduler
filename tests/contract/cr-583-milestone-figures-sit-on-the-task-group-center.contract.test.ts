@@ -520,7 +520,7 @@ const stageOf = (glyph: string, fillColor: Color | null = null): Stage => {
     },
     taskPlacementDirection: 'topToBottom',
   } as unknown as DocumentSettings
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = emptySelection()
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)

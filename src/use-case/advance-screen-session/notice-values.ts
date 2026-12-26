@@ -10,6 +10,7 @@ import { NO_EFFECTS, unchanged, type Step } from './session-step'
 export interface StandingNotice {
   readonly reason: string
   readonly affectedCount: number | null
+  readonly callerName?: string | null
 }
 
 export interface NoticeValuesStateCarried {
@@ -19,6 +20,7 @@ export interface NoticeValuesStateCarried {
 export interface NoticeValuesEventCarried {
   readonly reason: string
   readonly affectedCount: number | null
+  readonly callerName: string | null
   readonly silentWatchers: number
 }
 
@@ -57,10 +59,10 @@ export interface NoticeValues {
 export type NoticeValuesAxes = Omit<NoticeValues, never>
 
 export type NoticeValuesEvent =
-  | { readonly type: 'noticeRaised'; readonly reason: NoticeValuesEventCarried['reason']; readonly affectedCount: NoticeValuesEventCarried['affectedCount'] }
+  | { readonly type: 'noticeRaised'; readonly reason: NoticeValuesEventCarried['reason']; readonly affectedCount: NoticeValuesEventCarried['affectedCount']; readonly callerName: NoticeValuesEventCarried['callerName'] }
   | { readonly type: 'noticeTimeElapsed'; readonly reason: NoticeValuesEventCarried['reason'] }
   | { readonly type: 'newestNoticeDismissAsked' }
-  | { readonly type: 'noticeDismissPressed'; readonly reason: NoticeValuesEventCarried['reason'] }
+  | { readonly type: 'noticeDismissPressed'; readonly reason: NoticeValuesEventCarried['reason']; readonly callerName: NoticeValuesEventCarried['callerName'] }
   | { readonly type: 'documentReplaced' }
   | { readonly type: 'changeDelivered'; readonly silentWatchers: NoticeValuesEventCarried['silentWatchers'] }
 
@@ -118,7 +120,7 @@ const NOTICE_VALUES_GUARDS = {
     const noticeDisplayStanding =
       values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
       : null
-    return (wordsRowsOf(noticeDisplayStanding) as readonly unknown[]).includes(wordsRow(event.reason))
+    return (standingKeysOf(noticeDisplayStanding) as readonly unknown[]).includes(standingKey(event.reason, event.callerName))
   },
   isTimedCard: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeTimeElapsed' }>): boolean => {
     const noticeDisplayStanding =
@@ -716,17 +718,17 @@ function reasonsOf(standing: readonly StandingNotice[] | null): readonly string[
   return standing === null ? [] : standing.map((one) => one.reason)
 }
 
-// Spec: NT-3
+// Spec: NT-3, FR-076, AG-12
+// Why: reasons sharing one row's words are one notice (CR-712 X-2); RS-106 and RS-107 stand once per caller name.
 /** @purity pure */
-function wordsRowsOf(standing: readonly StandingNotice[] | null): readonly string[] {
-  return reasonsOf(standing).map(wordsRow)
+function standingKey(reason: string, callerName: string | null | undefined): string {
+  return JSON.stringify([wordsRow(reason), callerName ?? null])
 }
 
-// Spec: NT-3, T-233
-// Why: reasons that share one row's words are one reason to the person reading them (CR-712 X-2).
+// Spec: NT-3, AG-12
 /** @purity pure */
-function isSameReason(a: string, b: string): boolean {
-  return wordsRow(a) === wordsRow(b)
+function standingKeysOf(standing: readonly StandingNotice[] | null): readonly string[] {
+  return standing === null ? [] : standing.map((one) => standingKey(one.reason, one.callerName))
 }
 
 /** @purity pure */
@@ -735,20 +737,23 @@ function standingOf(values: NoticeValues): readonly StandingNotice[] {
 }
 
 /** @purity pure */
-function withoutReason(values: NoticeValues, reason: string): NoticeStep {
-  return withStanding(values, standingOf(values).filter((one) => one.reason !== reason))
+function withoutReason(values: NoticeValues, reason: string, callerName?: string | null): NoticeStep {
+  const isGoing = (one: StandingNotice): boolean => one.reason === reason && (callerName === undefined || (one.callerName ?? null) === callerName)
+  return withStanding(values, standingOf(values).filter((one) => !isGoing(one)))
 }
 
 // Spec: T-286, NT-3, FR-076, IMPS-1132
 /** @purity pure */
 function onNoticeRaised(values: NoticeValues, event: EventOf<'noticeRaised'>): NoticeStep {
   if (NOTICE_VALUES_GUARDS.isHiddenReason(event)) return unchanged(values)
-  const raised = { reason: event.reason, affectedCount: event.affectedCount }
+  const named = event.callerName == null ? {} : { callerName: event.callerName }
+  const raised = { reason: event.reason, affectedCount: event.affectedCount, ...named }
   const standing = standingOf(values)
-  const same = standing.find((one) => isSameReason(one.reason, event.reason))
+  const key = standingKey(event.reason, event.callerName)
+  const same = standing.find((one) => standingKey(one.reason, one.callerName) === key)
   if (!NOTICE_VALUES_GUARDS.isSameReasonStanding(values, event) || same === undefined) return withStanding(values, [...standing, raised])
   // Why: the gathered notice moves to the end, so newest-first dismissal (NT-8) meets it first.
-  const gathered = { reason: same.reason, affectedCount: (same.affectedCount ?? 1) + (event.affectedCount ?? 1) }
+  const gathered = { reason: same.reason, affectedCount: (same.affectedCount ?? 1) + (event.affectedCount ?? 1), ...named }
   return withStanding(values, [...standing.filter((one) => one !== same), gathered])
 }
 
@@ -763,7 +768,7 @@ function onNewestNoticeDismissAsked(values: NoticeValues): NoticeStep {
 /** @purity pure */
 function onNoticeDismissPressed(values: NoticeValues, event: EventOf<'noticeDismissPressed'>): NoticeStep {
   if (NOTICE_VALUES_GUARDS.isLeavingNone(values, event)) return withStanding(values, [])
-  return NOTICE_VALUES_GUARDS.isLeavingSome(values, event) ? withoutReason(values, event.reason) : unchanged(values)
+  return NOTICE_VALUES_GUARDS.isLeavingSome(values, event) ? withoutReason(values, event.reason, event.callerName) : unchanged(values)
 }
 
 // Spec: T-286, NT-2

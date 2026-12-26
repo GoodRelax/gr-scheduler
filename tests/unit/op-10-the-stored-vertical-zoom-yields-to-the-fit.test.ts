@@ -56,7 +56,7 @@ const documentOf = (settings: Loose): Document =>
     scheduleData: TEMPLATE.scheduleData,
   }) as unknown as Document
 
-const REGIONS = regionsFromScreen(ENVIRONMENT, UNZOOMED as unknown as DocumentSettings)
+const REGIONS = regionsFromScreen(ENVIRONMENT, UNZOOMED as unknown as DocumentSettings, 0)
 
 const openedView = (settings: Loose): DocumentSettings => {
   const shell = heldViewPlaceOf({ readEnvironment: () => FRAME_ENVIRONMENT }, false)

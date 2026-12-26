@@ -1638,9 +1638,21 @@ for (const section of ['fileStatus', 'exportFormats']) {
   }
 }
 
+// Spec: AG-12, RS-106, RS-107
+// Why: a telling of a link the person did not press names the caller; with no name in the frame the word stands in.
+const UNNAMED_CALLER_USE = 'caller'
+const CALLER_NAME_SLOT = '{name}'
+const unnamedCallerWord = (language: string): string =>
+  ((GENERATED['defaultNames'] ?? []).find((entry) => keyOf('defaultNames', entry) === UNNAMED_CALLER_USE) as
+    { readonly text: Readonly<Record<string, string>> } | undefined)?.text[language] ?? CALLER_NAME_SLOT
+
 // Why: FR-032 writes this word into TaskGroup.name, so no frame prints it as screen text, and a
 // frame that did would find its own input; which language is written is not settled by the spec.
 for (const entry of GENERATED['defaultNames'] ?? []) {
+  if (keyOf('defaultNames', entry) === UNNAMED_CALLER_USE) {
+    drop('defaultNames', UNNAMED_CALLER_USE, 'AG-12 (2) puts it in for {name} of RS-106 and RS-107; the reasons case holds it on those tellings (CR-916)')
+    continue
+  }
   drop(
     'defaultNames',
     keyOf('defaultNames', entry),
@@ -3114,6 +3126,8 @@ describe('CR-194 section 5 / PND-160 -- fill one word of the manuscript and it r
                 ? countSlottedFramesShowing(cell.word, cell.language)
                 : cell.section === 'settings' && NUMBERED_SETTINGS_ROWS.has(cell.key)
                 ? framesShowing(`${printed}${FIRST_ROW_NUMBER}`, cell.language)
+                : cell.section === 'reasons' && printed.includes(CALLER_NAME_SLOT)
+                ? framesShowing(printed.split(CALLER_NAME_SLOT).join(unnamedCallerWord(cell.language)), cell.language)
                 : framesShowing(printed, cell.language)
       expect(
         on.length,

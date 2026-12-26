@@ -14,8 +14,8 @@ type Listener = (event: unknown) => void
 const ADDRESS = 'ws://127.0.0.1:54690/'
 const PLACE = { hash: '#a-key', host: '127.0.0.1:54690' }
 
-// Why: design 5 gives the waits before the 1st, 2nd, 3rd and 4th reconnect try.
-const WAITS_MS = [1000, 2000, 4000, 8000]
+// Why: design 5 gives the waits before the 1st, 2nd, 3rd and 4th reconnect try (15 s each, CR-916).
+const WAITS_MS = [15_000, 15_000, 15_000, 15_000]
 const ALL_WAITS_MS = WAITS_MS.reduce((sum, one) => sum + one, 0)
 
 class FakeSocket {
@@ -179,9 +179,9 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
     expect(harness.sockets).toHaveLength(1)
   })
 
-  it('design 5: the first reconnect try opens a new socket at 1 s, not before, to the same address', () => {
+  it('design 5: the first reconnect try opens a new socket at 15 s, not before, to the same address', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(999)
+    vi.advanceTimersByTime(14_999)
     expect(harness.sockets).toHaveLength(1)
     vi.advanceTimersByTime(1)
     expect(harness.sockets).toHaveLength(2)
@@ -191,7 +191,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
 
   it('AG-12 (2): a reconnect that opens presents the key again and onLost is never called', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     const second = latest(harness)
     second.connect()
     expect(second.sent[0]).toMatchObject({ jsonrpc: '2.0', method: 'relayKeyPresented', params: { key: 'a-key' } })
@@ -202,7 +202,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
 
   it('AG-12 (2): requests on the reconnected socket are answered on that socket', async () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     const second = latest(harness)
     second.connect()
     second.deliver({ jsonrpc: '2.0', id: 7, method: 'readStamp', params: {} })
@@ -215,7 +215,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
     expect(harness.lost).toEqual([])
   })
 
-  it('design 5: four tries that never open -> onLost exactly once after 1+2+4+8 s, and not before', () => {
+  it('design 5: four tries that never open -> onLost exactly once after 15+15+15+15 s, and not before', () => {
     const harness = heldThenDropped(1006)
     for (const [index, wait] of WAITS_MS.entries()) {
       vi.advanceTimersByTime(wait - 1)
@@ -229,7 +229,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
     expect(harness.lost).toEqual([1])
   })
 
-  it('design 5: onLost is not called before the 4th try has failed, even after 15 s have passed since the drop', () => {
+  it('design 5: onLost is not called before the 4th try has failed, even after 45 s have passed since the drop', () => {
     const harness = heldThenDropped(1006)
     failEveryTryExceptTheLast(harness)
     expect(harness.sockets).toHaveLength(5)
@@ -261,11 +261,11 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
 
   it('design 5: a refused try is only one failed try -- the next try still comes after its own wait', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).connect()
     latest(harness).drop(1008)
     expect(harness.lost).toEqual([])
-    vi.advanceTimersByTime(1999)
+    vi.advanceTimersByTime(14_999)
     expect(harness.sockets).toHaveLength(2)
     vi.advanceTimersByTime(1)
     expect(harness.sockets).toHaveLength(3)
@@ -292,7 +292,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
     expect(harness.lost).toEqual([1])
   })
 
-  it('design 5: openSocket throwing on every reconnect try counts as four failed tries -> onLost once after 15 s', () => {
+  it('design 5: openSocket throwing on every reconnect try counts as four failed tries -> onLost once after 60 s', () => {
     const harness = heldThenDropped(1006)
     harness.throwNext(4)
     for (const [index, wait] of WAITS_MS.entries()) {
@@ -311,9 +311,9 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
   it('design 5: a throw on the 1st try followed by a connecting 2nd try -> no RS-90', () => {
     const harness = heldThenDropped(1006)
     harness.throwNext(1)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     expect(harness.sockets).toHaveLength(2)
-    vi.advanceTimersByTime(2000)
+    vi.advanceTimersByTime(15_000)
     expect(harness.sockets).toHaveLength(3)
     latest(harness).connect()
     vi.advanceTimersByTime(ALL_WAITS_MS * 2)
@@ -323,40 +323,40 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
 
   it('design 5: a later try connects after earlier failures -> no RS-90', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).drop(1006)
-    vi.advanceTimersByTime(2000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).drop(1006)
-    vi.advanceTimersByTime(4000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).connect()
     vi.advanceTimersByTime(ALL_WAITS_MS * 2)
     expect(harness.lost).toEqual([])
     expect(harness.sockets).toHaveLength(4)
   })
 
-  it('design 5: a reconnected link that drops again starts counting from 1 s again', () => {
+  it('design 5: a reconnected link that drops again starts counting from the first try again', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).admit()
     latest(harness).drop(1006)
     expect(harness.lost).toEqual([])
-    vi.advanceTimersByTime(999)
+    vi.advanceTimersByTime(14_999)
     expect(harness.sockets).toHaveLength(2)
     vi.advanceTimersByTime(1)
     expect(harness.sockets).toHaveLength(3)
   })
 
-  it('design 5: counting restarts from 1 s even after earlier failed tries (1 s, 2 s used, 3rd connects, drops again)', () => {
+  it('design 5: counting restarts from the first try even after earlier failed tries (1st, 2nd used, 3rd connects, drops again)', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).drop(1006)
-    vi.advanceTimersByTime(2000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).drop(1006)
-    vi.advanceTimersByTime(4000)
+    vi.advanceTimersByTime(15_000)
     expect(harness.sockets).toHaveLength(4)
     latest(harness).admit()
     latest(harness).drop(1006)
-    vi.advanceTimersByTime(999)
+    vi.advanceTimersByTime(14_999)
     expect(harness.sockets).toHaveLength(4)
     vi.advanceTimersByTime(1)
     expect(harness.sockets).toHaveLength(5)
@@ -365,7 +365,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
 
   it('design 5: the full run after a re-drop is again 4 tries then one RS-90', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).admit()
     latest(harness).drop(1006)
     let expected = 3
@@ -391,7 +391,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
 
   it('AG-12 (2): close() while a reconnect socket is still connecting is not a loss and starts no further try', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     expect(harness.sockets).toHaveLength(2)
     harness.link?.close()
     vi.advanceTimersByTime(10 * 60 * 1000)
@@ -401,7 +401,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
 
   it('AG-12 (2): close() between two failed tries stops the rest of the run -- no onLost', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).drop(1006)
     harness.link?.close()
     vi.advanceTimersByTime(10 * 60 * 1000)
@@ -411,7 +411,7 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
 
   it('AG-12 (2): close() after a successful reconnect closes that socket and is not a loss', () => {
     const harness = heldThenDropped(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     latest(harness).connect()
     harness.link?.close()
     expect(latest(harness).closeCalls).toBeGreaterThan(0)
@@ -426,9 +426,9 @@ describe('CR-808 AG-12 (2): the page reconnects by itself, same address, and tel
     first(harness).emit('error')
     first(harness).drop(1006)
     first(harness).drop(1006)
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(15_000)
     expect(harness.sockets).toHaveLength(2)
-    vi.advanceTimersByTime(999)
+    vi.advanceTimersByTime(14_999)
     expect(harness.sockets).toHaveLength(2)
   })
 

@@ -246,7 +246,7 @@ describe('T-444 the tiers of table T-271', () => {
   // Spec: IMPS-1706
   it('arrow in the top task group: the f box of tier 1 stays inside the lanes and the ruler is drawn over it', () => {
     const scene = one('arrow', WIDE)
-    const regions = regionsFromScreen(SCREEN, scene.settings) as unknown as {
+    const regions = regionsFromScreen(SCREEN, scene.settings, 0) as unknown as {
       readonly taskGroupArea: { readonly y: number }
       readonly timeRuler: { readonly y: number; readonly height: number }
     }

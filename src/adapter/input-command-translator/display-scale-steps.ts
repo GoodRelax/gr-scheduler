@@ -6,9 +6,9 @@
 import { taskGroupAnchorIn, taskGroupPlacesAtZoomY } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   displayRatioOf,
-  drawnSettingsOf,
   regionsAtDisplayScale,
   type ScreenRect,
+  type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   DISPLAY_SCALE_STEPS,
@@ -69,11 +69,8 @@ function centerOf(area: ScreenRect): { readonly x: number; readonly y: number } 
 
 // Spec: FR-039, DS-9
 /** @purity pure */
-function taskGroupAreaWidthAt(context: InputContext, next: DisplayScale): number {
-  const settings = settingsOf(context.document)
-  const held = settingOr(drawnSettingsOf(settings), 'taskGroupPanelWidthPx')
-  const moved = settingOr(drawnSettingsOf({ ...settings, displayScaleRatio: next }), 'taskGroupPanelWidthPx')
-  return context.regions.taskGroupArea.width + held - moved
+function taskGroupAreaWidthAt(context: InputContext, afterRegions: ScreenRegions): number {
+  return context.regions.taskGroupArea.width + context.regions.taskGroupPanel.width - afterRegions.taskGroupPanel.width
 }
 
 // Spec: FR-039, DS-1, IMPS-1234, IMPS-1255, IMPS-1256, IMPS-1257
@@ -91,9 +88,9 @@ function displayScaleWrites(
   const area = context.regions.taskGroupArea
   const { x: centerX, y: centerY } = centerOf(area)
   const seat = scrolledAnchor(context, 0, 0)
-  const day = dayAnchorAt(context, centerX - taskGroupAreaWidthAt(context, next) / 2 / (after / before))
+  const afterRegions = regionsAtDisplayScale(context.regions, settings, next, (context.document.scheduleData.taskGroups ?? []).length)
+  const day = dayAnchorAt(context, centerX - taskGroupAreaWidthAt(context, afterRegions) / 2 / (after / before))
   const held = taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), centerY, seat)
-  const afterRegions = regionsAtDisplayScale(context.regions, settings, next)
   // Trap: ask PI-5 at the new ratio; the band is not linear in it, so no arithmetic answers.
   const on = zoomOnScreen(context)
   const afterTaskGroups = taskGroupPlacesAtZoomY(

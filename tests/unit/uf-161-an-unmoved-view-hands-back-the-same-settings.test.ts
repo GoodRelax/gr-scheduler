@@ -36,7 +36,7 @@ const documentOf = (settings: Loose): Document =>
     scheduleData: TEMPLATE.scheduleData,
   }) as unknown as Document
 
-const REGIONS = regionsFromScreen(ENVIRONMENT, UNPLACED as unknown as DocumentSettings)
+const REGIONS = regionsFromScreen(ENVIRONMENT, UNPLACED as unknown as DocumentSettings, 0)
 
 const viewOf = () => {
   const place = heldViewPlaceOf({ readEnvironment: () => FRAME_ENVIRONMENT }, false)

@@ -1750,6 +1750,12 @@ NOT_STORED_TARGETS = {
     # drawn settings are made. ⛔ That unit may not import the Adapter or the
     # Framework one this row already stands in (Chapter 5.3).
     'NOT_STORED_CHROME_SCALE': (['S-235'], DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
+    # CR-916 (IMPS-1253): the head run's right gap and the two coefficients that
+    # estimate the folded count's width stand where the drawn settings are made,
+    # so the floor under the drawn Task Group Panel is known before anything is
+    # drawn and is the same for the screen and the export. ⛔ Not measured in a
+    # browser: the floor is needed before the first frame.
+    'NOT_STORED_PANEL_HEAD_RUN_SIZES': (['S-313', 'S-652', 'S-653'], DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
     # ⭐ THE SAME GAP, ON THE SIDE THAT DRAWS IT. S-218 stands twice because two
     # units read it and neither may import the other (Chapter 5.3): the Adapter
     # SUBTRACTS it before cutting the name and this unit LAYS it between the
@@ -3805,7 +3811,8 @@ TARGETS = [
     (os.path.join(LAYOUT, 'screen-regions', 'screen-regions.ts'),
      lambda _erd: not_stored_block('NOT_STORED_DISPLAY_SCALE_BASE') + NEWLINE * 2
      + not_stored_block('NOT_STORED_ENTRANCE_SIZES') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_CHROME_SCALE'),
+     + not_stored_block('NOT_STORED_CHROME_SCALE') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_PANEL_HEAD_RUN_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # NOT_STORED_TASK_GROUP_CONTROL_OUTER_SIZES used to lead this entry. CR-397 moved
     # the task-group-control floor to `screen-regions.ts`, which composes it from

@@ -309,7 +309,9 @@ BRANDING_PARTS = ('logo',)
 # of "a task group CM-7 settled" -- FR-032's settle and the task group a document with no task groups
 # raises want the same word, and two keys would let them drift apart.
 # ⚠️ These are KEYS, not words.
-DEFAULT_NAMES = ('taskGroup',)
+# `caller` is the name of a caller that gave GRS Relay no name, put in for {name} in RS-106 and
+# RS-107 (AG-12 (2), CR-916); the words are the owner's (BGQA84 Q1).
+DEFAULT_NAMES = ('taskGroup', 'caller')
 
 # The seven weekdays the fourth ruler tier prints beside the day number
 # (FR-017, MUST). ⛔ HELD HERE RATHER THAN READ FROM A TABLE, and Chapter 6.2
