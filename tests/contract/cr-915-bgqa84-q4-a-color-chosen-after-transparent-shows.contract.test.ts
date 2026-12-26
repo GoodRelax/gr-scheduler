@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { FieldCommit, PropertyControl } from '../../src/adapter/screen-renderer/screen-renderer'
 import { colorFieldElements, forgetCustomColor } from '../../src/framework/dom-screen-surface/color-field-drawing'
+import { fieldMarksOf } from '../../src/framework/dom-screen-surface/field-editing'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { Paint } from '../../src/entity/document-model/schedule/schedule'
 import { commandsOf, commentBoxOf, documentOf, highlightBoxOf, panelOf, recordOf } from './cr-606-stage'
@@ -63,7 +64,7 @@ const fillControlOf = (holder: Holder, opacityPercent: number): PropertyControl 
 function chosenSwatches(control: PropertyControl): readonly string[] {
   forgetCustomColor()
   const built = stage()
-  const drawn = colorFieldElements(built.host, 'PR-fill', control, null) as unknown as readonly FakeElement[]
+  const drawn = colorFieldElements(built.host, 'PR-fill', control, null, fieldMarksOf()) as unknown as readonly FakeElement[]
   return drawn.flatMap((one) => descendants(one))
     .filter((one) => one.getAttribute('aria-pressed') === 'true')
     .map((one) => one.getAttribute('data-color-choice') ?? 'not a named swatch')

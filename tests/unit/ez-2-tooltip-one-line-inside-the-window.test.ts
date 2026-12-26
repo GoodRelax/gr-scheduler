@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import type { Tooltip } from '../../src/adapter/screen-renderer/screen-renderer'
-import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { keepTooltipsInside, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
@@ -64,11 +64,12 @@ const drawn = (anchorLeft: number, windowWidth: number): { tip: FakeNode; anchor
   const anchor = nodeOf(24)
   anchor.rect = { left: anchorLeft, top: 10, right: anchorLeft + 24, bottom: 34 }
   const tip: Tooltip = { anchor: { kind: 'icon', icon: 'help' as never }, text: 'a long description of the icon', assignment: null }
-  const element = tooltipElement(host as unknown as Document, tip, () => anchor as unknown as HTMLElement) as unknown as FakeNode
+  const marks = tooltipMarksOf()
+  const element = tooltipElement(host as unknown as Document, tip, () => anchor as unknown as HTMLElement, marks) as unknown as FakeNode
   const layer = nodeOf(windowWidth)
   layer.rect = { left: 0, top: 0, right: windowWidth, bottom: 700 }
   layer.children = [element]
-  keepTooltipsInside(layer as unknown as HTMLElement)
+  keepTooltipsInside(layer as unknown as HTMLElement, marks)
   return { tip: element, anchorRight: anchorLeft + 24 }
 }
 
@@ -138,13 +139,14 @@ const drawnInNarrow = (anchorLeft: number, natural: number): { left: number; rig
   const anchor = nodeOf(24)
   anchor.rect = { left: anchorLeft, top: 10, right: anchorLeft + 24, bottom: 34 }
   const tip: Tooltip = { anchor: { kind: 'icon', icon: 'IC-115' as never }, text: 'a description', assignment: null }
-  const element = tooltipElement(host as unknown as Document, tip, () => anchor as unknown as HTMLElement) as unknown as FakeNode & {
+  const marks = tooltipMarksOf()
+  const element = tooltipElement(host as unknown as Document, tip, () => anchor as unknown as HTMLElement, marks) as unknown as FakeNode & {
     getBoundingClientRect: () => { left: number; right: number }
   }
   const layer = nodeOf(NARROW_WIDTH)
   layer.rect = { left: 0, top: 0, right: NARROW_WIDTH, bottom: 600 }
   layer.children = [element]
-  keepTooltipsInside(layer as unknown as HTMLElement)
+  keepTooltipsInside(layer as unknown as HTMLElement, marks)
   const box = element.getBoundingClientRect()
   return { left: box.left, right: box.right }
 }

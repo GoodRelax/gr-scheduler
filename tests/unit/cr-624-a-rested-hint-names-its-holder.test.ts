@@ -17,7 +17,7 @@ import {
 import type { ScheduleData as Schedule, Task } from '../../src/entity/document-model/schedule/schedule'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { PAINT, anchorKey } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { keepTooltipsInside, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 
@@ -146,10 +146,11 @@ describe('TL-3 -- the outline tip is drawn in S-148', () => {
   const drawn = (kind: 'baseline' | 'task'): FakeElement => {
     const built = stage()
     const tip: Tooltip = { anchor: { kind, taskUid: 7 }, text: 'a\nb', assignment: null, at: POINTER }
-    const element = tooltipElement(built.host, tip, () => undefined) as unknown as FakeElement
+    const marks = tooltipMarksOf()
+    const element = tooltipElement(built.host, tip, () => undefined, marks) as unknown as FakeElement
     const layer = built.host.createElement('div') as unknown as FakeElement
     layer.append(element)
-    keepTooltipsInside(layer as unknown as HTMLElement)
+    keepTooltipsInside(layer as unknown as HTMLElement, marks)
     return element
   }
 
