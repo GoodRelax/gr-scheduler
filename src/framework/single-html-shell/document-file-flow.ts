@@ -631,6 +631,12 @@ type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLa
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
 type LandingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
 
+/** @purity pure */
+function landingReadingOf(decoded: DecodedIntake): LandingReading {
+  const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
+  return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
+}
+
 interface ReadingTally {
   readonly hands: DocumentFileFlowHands
   readonly counted: () => ReportedLines['reportedCounts']
@@ -786,8 +792,7 @@ export async function openDocumentIntoHold(
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
     incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
     tellDecodedIntake(hands, decoded)
-    const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
-    newer = { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
+    newer = landingReadingOf(decoded)
   }
   const readIn = handedIn
 

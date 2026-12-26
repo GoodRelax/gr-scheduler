@@ -331,10 +331,11 @@ const CANDIDATES = [{ currentUid: 1, currentName: 'Task A', incomingUid: 7, inco
 const asked = (row: string, owedAction: unknown): Loose => ({ currentConfirmationState: { kind: 'questionAsked', question: question(row), owedAction } })
 const reading = (openRoute: string): Loose => ({ currentFileOperationState: { kind: 'readingDocumentFile', openRoute } })
 const fileRead = (): Loose => ({ type: 'documentFileRead', question: question('QN-5'), incomingFile: INCOMING })
-const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge'): Loose => ({
+const landed = (dropped: readonly unknown[], missing: readonly unknown[], counts: readonly unknown[], openChoice = 'merge', days: readonly unknown[] = []): Loose => ({
   type: 'documentOpenLanded',
   droppedTaskNames: dropped,
   missingTaskNames: missing,
+  exceptionDaysWithUnreadTimes: days,
   reportedCounts: counts,
   openedFileName: null,
   openChoice,
@@ -343,7 +344,7 @@ const UNSAVED = { currentUnsavedEditsState: { kind: 'editsUnsaved' } }
 const SAVED = { currentUnsavedEditsState: { kind: 'nothingUnsaved' } }
 const MAPPING = { currentFileOperationState: { kind: 'awaitingMergeMapping', mergeCandidates: CANDIDATES, unreadColumns: ['Cost'] } }
 const CHOOSING = { currentFileOperationState: { kind: 'awaitingOpenChoice', incomingFile: INCOMING } }
-const REPORTED = { droppedTaskNames: ['Task B'], missingTaskNames: ['Task M'], reportedCounts: [{ reason: 'RS-14', count: 3 }] }
+const REPORTED = { droppedTaskNames: ['Task B'], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [{ fromDate: '2027-01-11T00:00:00', name: null }], reportedCounts: [{ reason: 'RS-14', count: 3 }] }
 
 const SCREEN = 'screen'
 const LINKED = { currentAgentApiRelayLinkState: { kind: 'linked' } }
@@ -550,6 +551,7 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('1 dropped name', {}, landed(['Task C'], [], [])),
     sc('2 missing names', {}, landed([], ['Task M', 'Task N'], [])),
     sc('1 reported count', {}, landed([], [], [{ reason: 'RS-51', count: 2 }])),
+    sc('1 exception day (RS-114)', {}, landed([], [], [], 'replace', [{ fromDate: '2027-01-11T00:00:00', name: null }])),
   ] },
   { region: 'fileFlow', guard: 'isBackToSavedDocument', machine: 'unsavedEditsStateMachine', state: 'editsUnsaved', scenes: [
     sc('back to the saved document', UNSAVED, { type: 'documentEditLanded', isBackToSavedDocument: true }),
@@ -584,7 +586,7 @@ const GUARD_CASES: readonly GuardCase[] = [
   { region: 'fileFlow', guard: 'isImportReportSurface', machine: null, state: null, scenes: [
     ...['U-62', 'U-56'].map((surfaceName) =>
       sc(`${surfaceName} closed`, REPORTED, { type: 'flowSurfaceClosed', surfaceName }, (b, a, truth) => {
-        for (const key of ['droppedTaskNames', 'missingTaskNames', 'reportedCounts']) {
+        for (const key of ['droppedTaskNames', 'missingTaskNames', 'exceptionDaysWithUnreadTimes', 'reportedCounts']) {
           expect(a[key], `${key}: emptied only when the report closes (T-290 note)`).toEqual(truth ? [] : b[key])
         }
       })),

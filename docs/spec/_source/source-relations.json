@@ -1603,13 +1603,6 @@
    "token": "S-572",
    "status": "retired",
    "count": 1
-  },
-  {
-   "from": "docs/spec/_source/state-machines.json",
-   "field": "rows",
-   "token": "IMPS-2117",
-   "status": "malformed",
-   "count": 1
   }
  ],
  "definedRows": {
