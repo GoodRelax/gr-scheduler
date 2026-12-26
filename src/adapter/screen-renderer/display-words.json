@@ -3929,6 +3929,28 @@
    }
   },
   {
+   "specTableRowId": "RS-112",
+   "text": {
+    "ja": "{place} {value} には時差か小数秒が付いているので、このファイルを開けません",
+    "en": "GRS cannot open this file because {place}, {value}, has a time zone offset or fractional seconds."
+   },
+   "nextStep": {
+    "ja": "その値を {corrected} に直してから、もう一度開いてください",
+    "en": "Change the value to {corrected}, then open the file again."
+   }
+  },
+  {
+   "specTableRowId": "RS-113",
+   "text": {
+    "ja": "{place} {value} には時差か小数秒が付いているので、このファイルを開けません",
+    "en": "GRS cannot open this file because {place}, {value}, has a time zone offset or fractional seconds."
+   },
+   "nextStep": {
+    "ja": "日時を文書のタイムゾーン（{zone}）の時刻に直し、末尾の時差（{offset}）を消してから、もう一度開いてください",
+    "en": "Change the date and time to the time zone of the document ({zone}), remove the offset ({offset}), then open the file again."
+   }
+  },
+  {
    "specTableRowId": "RS-16",
    "text": {
     "ja": "重ねたファイルの一部のタスクは、現在の文書に対応するものが無いので描いていません",

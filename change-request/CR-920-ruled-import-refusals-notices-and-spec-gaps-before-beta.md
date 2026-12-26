@@ -2,8 +2,8 @@
 
 > 状態: ⭐ **仕様（Designer の PR）を当てた。** 手で書く src と試験は 8 節の波 C1〜C7 の Implementer が当てる。2026-12-26、Projects の Designer のスレッド。
 > 枝: `claude/project-thread-l5wa4z`。PR 198（`CR-921`、頭 `a55ff2a4`）の上に切り、PR 199（`CR-918` の W1・W2、頭 `277fe54a`）を合わせた（合わせの commit `8691a344`。衝突 6 ファイルは、`CR-919` の「疑義」と「記載漏れ」の分けと `CR-921` の行を残し、`CR-918` の語（マーク・バージョン）を当てて解いた）。
-> 決まり: 0.1 節の 22 行（裁定 15 件、Reviewer の報告 2 件、BGQA101 と BGQA103 の答え 5 問。#15・#16 は本 PR で当てる物が無い）。**残る問いは 1（❓ OPQ-84: 帯か小数秒の日時で断る知らせの語 4 つ。BGQA103 の問 1。オーナーが UTC から 30 分単位でずれる帯（インドの `+05:30` など）をどう扱うかを問い返したので、BOSS-Coordinator が答えて決める。本 PR は問 1 の文を仕様に入れていない）。** 席が決めたことは 0 の ③（覆してよい）。
-> 新しい ID: 表 T-646 の `IMPS-2108`・`IMPS-2109`、表 T-241 の `IX-18`、表 T-106 の `VK-5`〜`VK-8`、表 T-105 の `X-6`、付録 A.3 の `OPQ-84`、表 T-647 の `IMPS-2110`、表 T-233 の `RS-109`・`RS-110`、表 T-606 の `IMPS-2116`。`OPQ-83` は本 PR が開け、BGQA101 の答えで閉じた（付録 A.3 の番号は使い回さないので、空けたままにする）。当てる前に、本枝の木と開いている PR の頭（`RS-109`・`RS-110` は 2026-12-26 の 11:30Z、`IMPS-2116` は 12:10Z に開いていたすべての PR。開いた PR は `IMPS-2115` まで使う）で、どの ID も docs・src・tests・tools・change-request に書かれていないことを `git grep` で確かめた（`IX-17` は `retired.py` が退かせた番号、`OPQ-81`・`OPQ-82` は台帳が使うので避けた）。
+> 決まり: 0.1 節の 23 行（裁定 15 件、Reviewer の報告 2 件、BGQA101 と BGQA103 の答え 6 問。#15・#16 は本 PR で当てる物が無い）。**残る問いは 0。** BGQA103 の問 1 はオーナーが a2 を選んだ（帯の差が文書のタイムゾーンと違うときの次の一手を足した案。7 節）。`OPQ-84` は本 PR が開け、a2 で閉じた。 席が決めたことは 0 の ③（覆してよい）。
+> 新しい ID: 表 T-646 の `IMPS-2108`・`IMPS-2109`、表 T-241 の `IX-18`、表 T-106 の `VK-5`〜`VK-8`、表 T-105 の `X-6`、表 T-647 の `IMPS-2110`、表 T-233 の `RS-109`・`RS-110`・`RS-112`・`RS-113`、表 T-606 の `IMPS-2116`。`OPQ-83`・`OPQ-84` は本 PR が開け、BGQA101 と BGQA103 の答えで閉じた（付録 A.3 の番号は使い回さないので、空けたままにする）。`RS-111` は開いた PR が使うので避けた（16:45Z に確かめた）。当てる前に、本枝の木と開いている PR の頭（`RS-109`・`RS-110` は 2026-12-26 の 11:30Z、`IMPS-2116` は 12:10Z に開いていたすべての PR。開いた PR は `IMPS-2115` まで使う）で、どの ID も docs・src・tests・tools・change-request に書かれていないことを `git grep` で確かめた（`IX-17` は `retired.py` が退かせた番号、`OPQ-81`・`OPQ-82` は台帳が使うので避けた）。
 > 材料: `/mnt/project-files/b-unapplied-rulings/beta-before-appliers.md`（1 節の「どこにも無い 14 件」）、`/mnt/project-files/b-pr189-191-193-verify/findings.md`（CD-7 と帯）、`/mnt/project-files/b-jdg320-comment-box/findings.md`（IMPS-830）、`/mnt/project-files/b-cr918-w1-w2/report.md`（2 節と 8 節）、`/mnt/project-files/b-pr192-review/pr192-prompt-review.md`（2 節と 3 節）、PR 197 の本文。
 
 **触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/spec/spec-ch1-3.md`・`spec-ch4-01.md`・`spec-ch4-04.md`・`spec-ch4-06.md`・`spec-ch4-07.md`・`spec-ch4-11.md`・`spec-ch4-12.md`・`spec-ch4-13.md`・`spec-ch4-14.md`・`spec-ch4-17.md`・`spec-ch5-01.md`・`spec-ch6-7.md`・`08-10-test.md`・`A-appendix.md`・`spec-ch4-03.md`、原稿 `published-entries.json`・ `docs/spec/_source/erd.json`・`display-words.json`・`notice-reasons.json`・`glossary.json`・`glossary-tables.json`・`settings.json`・`row-id-prefixes.json`、`npm run gen` と `npm run words` の出力（`docs/spec/_assets/fig-erd-detail.md`・`tbl-glossary.md`・`tbl-row-id-prefixes.md`・`tbl-settings.md`・`tbl-notice-reasons.md`・`tbl-published-entries.md`、`src/use-case/advance-screen-session/notice-values.ts` の生成の区画、`docs/spec/_source/grs-document.schema.json`、`src/adapter/screen-renderer/display-words.json`、`studies/82-anms-ndd-apply-plan/glossary-review/glossary-terms.tsv`）、`npm run gen:relations` の `docs/spec/_source/source-relations.json`、`tools/generate_image_to_grs_json_prompt.py` の `src/adapter/screen-renderer/image-to-grs-json-prompt.json`、仕様の文を引く試験 9 本（`cr-561`・`dfc-2458`・`cr-699`・`cr-860`・`t-239`・`cr-863`・`dfc-1620`・`cr-670`・`cr-856`）・`cr-755`、表 T-233 の行の数と語の照らしを留める試験 2 本（`t-233-reason-words-tell-the-row`・`cr-712-the-display-manner-of-every-task-group`）、`npm run gen:tests` の `docs/development-records/test-inventory.md`。
@@ -38,6 +38,7 @@
 | 20 | BGQA101 の問 1 の a・問 2 の a（JDG の番号は統合役が振る） | 2 つの知らせの語のうち決まっていなかった 6 つを、席の案のとおりにする。作法は、MSPDI の値を断る行が `NT-1`・出す、引出し線を外した行が `NT-5`・時間で消す | 表 T-233 に `RS-109`（MSPDI の値を断る）・`RS-110`（引出し線を外した）、`display-words.json` の `reasons` に 2 行の日英 8 つ。付録 A.3 の `OPQ-83` を消し、`IMPS-2108`・`IMPS-2109` の未決の印を行の名に替えた | 本 PR（行と語）・C3（告げるコード） |
 | 21 | BGQA101 の問 3 の a（同） | 番号の付いた追加のタイムゾーンの 4 行の英語の名は、単数の `Additional Time Zone 1` 〜 `Additional Time Zone 4`。GRS JSON のキー `additionalTimeZones` と、設定の全体を指す `K-145` の名 `Additional Time Zones` は変えない | 表 T-369 の `FO-15` | C6 |
 | 22 | BGQA103 の問 2 の a・問 3 の a（同） | 問 2: MSPDI の値を断るとき、告げるのはファイルの中で最初に現れる要素 1 つだけ。問 3: `Agent API` の `importDocument` に渡された文書と起動の文書（`BT-1`）は、引出し線を外さずに `IV-2` で拒む | 問 2 は `IMPS-2108`（「1 つだけ」と、2 つ目からを並べない文を足した）。問 3 は `IMPS-2109` の最後の文が前から言うとおり（文は変えていない）。③ の 2 と 4 は席の決めでなくなった | C3 |
+| 23 | BGQA103 の問 1 の a2（JDG の番号は統合役が振る） | 帯か小数秒の日時でファイルを開かないときの知らせの文と次の一手。帯の差が文書のタイムゾーンと違うときは、直した値を見せず、文書のタイムゾーンへ直す手順を言う | 表 T-233 の `RS-112`・`RS-113` と語、`IMPS-2110` の告げ方。付録 A.3 の `OPQ-84` を消した | 本 PR（行と語）・C1（告げるコード） |
 
 ### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
 
@@ -103,7 +104,8 @@
 | `spec-ch1-3.md` | 表 T-006b の `A-5`、表 T-054 の `CH-1`・`CH-5`・`CH-8` |
 | `spec-ch4-01.md` | `ST-5` のキー名 `stackDirection` → `taskPlacementDirection` |
 | `spec-ch4-06.md`・`spec-ch4-07.md`・`spec-ch4-17.md`・`spec-ch5-01.md`・`spec-ch6-7.md`・`08-10-test.md`・`settings.json` | 「押し出し」→「遅延寄与」（#18） |
-| `A-appendix.md` | 付録 A.3 に `OPQ-84`（`OPQ-83` は開けて、BGQA101 の答えで消した） |
+| `A-appendix.md` | 付録 A.3 の行は 0（`OPQ-83`・`OPQ-84` は開けて、BGQA101・BGQA103 の答えで消した） |
+| `notice-reasons.json`・`display-words.json`（a2） | 表 T-233 に `RS-112`・`RS-113`（`NT-1`・出す）と語。`IMPS-2110` の告げ方（場所・値・2 つの次の一手） |
 | `notice-reasons.json`・`display-words.json`（`reasons`） | 表 T-233 に `RS-109`（`NT-1`・出す）・`RS-110`（`NT-5`・時間で消す）と、2 行の日英の語（#20）。生成物 `tbl-notice-reasons.md`・`notice-values.ts` の生成の区画・`src` の `display-words.json` |
 | `spec-ch4-03.md` | 表 T-369 の `FO-15` に英語の単数の名（#21） |
 | `spec-ch4-11.md` | `IMPS-735` が `FO-15` の名を指す（Reviewer の M7）。試験 `cr-755` の引用も同じ文に。表 T-606 に `IMPS-2116`（曜日の行に書いた例外日と、例外日の書き出し）と RATIONALE の 7 行 |
@@ -112,7 +114,7 @@
 | `published-entries.json` | 表 T-064 の `PI-9` に `withLostLeaderLinesRemoved`（③ の 16）、`PI-1` に `rowsInTreeOrder`・`tasksInTreeOrder`（波 C4）。生成物 `tbl-published-entries.md` |
 | `spec-ch4-04.md`（追加） | `CD-7` に、同じ実体を指すことになった持ち越しの要素の並びを保つ文（波 C4） |
 | `spec-ch5-01.md`（追加） | `UF-131`（`schedule-invariants.ts`）の説明に木の順を足した |
-| 試験 2 本（行の数と語の照らし） | `t-233-reason-words-tell-the-row` に 2 行の照らしの指紋（`RS-109` の場面はスキーマの集合と毎日の例外の間隔、`RS-110` の場面は重ねるときに出さないことを書き足したので、指紋を取り直した。語は変えていない）、`cr-712-the-display-manner-of-every-task-group` に行の数（95 → 97、出す 47 → 48、時間で消す 23 → 24、語を持つ行 90 → 92）と `RS-110` を時間で消す行に。どちらも行を足す CR が毎回書き足す留め金で、弱めていない |
+| 試験 2 本（行の数と語の照らし） | `t-233-reason-words-tell-the-row` に 4 行（`RS-109`・`RS-110`・`RS-112`・`RS-113`）の照らしの指紋（`RS-109` の場面はスキーマの集合と毎日の例外の間隔、`RS-110` の場面は重ねるときに出さないことを書き足したので、指紋を取り直した。語は変えていない）、`cr-712-the-display-manner-of-every-task-group` に行の数（95 → 99、出す 47 → 50、時間で消す 23 → 24、語を持つ行 90 → 94）と `RS-110` を時間で消す行に。どちらも行を足す CR が毎回書き足す留め金で、弱めていない |
 | `erd.json` | 頭の注に 3 文、`AT-100`・`AT-101` の意味の欄 |
 | `display-words.json` | `delayReportReasons` の `settled`・`settledWhenTimeShown` の日英 |
 | `glossary.json`・`glossary-tables.json` | 4 語に `xSpecTableRowId`（`VK-5`〜`VK-8`）、表 T-106 の 4 行、表 T-105 の `X-6` |
@@ -259,7 +261,7 @@
 - `IX-18`: While the page holds no build time, GRS shall write neither field.
 - `CD-7`: When GRS deletes a `Task`, GRS shall rewrite a position key to the nearest remaining task before the deleted task in the task tree order.
 
-## 7. 告げる語（✅ BGQA101 で決まった 2 行。❓ OPQ-84 は残る）
+## 7. 告げる語（✅ BGQA101 で決まった 2 行と、BGQA103 の問 1 で決まった 2 行）
 
 BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの語 8 つが決まった。本 PR が表 T-233 の行と `display-words.json` の `reasons` に入れた（2 節の前と後の表）。
 
@@ -277,13 +279,22 @@ BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの
 
 推奨の理由: 1 の a は今の「読めない物は原形のまま持ち回る」（`EX-4`）と同じ筋である。捨てるのは、写しが例外日と食い違い始める時（例外日を書き換えた時）だけにした。2 の a は、GRS が書く形（2007 から）にそろい、同じ例外日を 2 か所に書かない。
 
-**OPQ-84（帯か小数秒の日時で断る知らせ）**: 4 つとも決まっていない。BGQA103 の問 1 に、オーナーは「インドはどうする？ UTC から 30 分単位のずれがあるだろ？」と問い返した。BOSS-Coordinator が答えて決めるので、本 PR は問 1 の文を仕様に入れていない。今ある `IV-14` の語（「日付として読めない値か、扱える範囲の外の日付です」／「正しい日付を入れてください」）は、どの場所のどの値かを言えない。要るのは、実体（`Task` ほか）・`uid` か `id`・列の名・値の字を差し込める 1 行（`text` と `nextStep` の日英）である。⚠️ 30 分単位の帯（`+05:30`・`+09:30`）と 45 分単位の帯（`+05:45`）は、`IV-14` と `IMPS-2110` では、ほかの帯と同じく「帯と小数秒を外せば読める値」に当たる（文書を開かずに告げる）。MSPDI の正しい帯は、時差の大きさによらず `JDG-3261` のとおり落として取り込む。答えがこの扱いを変えるなら、`IV-14` と `IMPS-2110` の文も変わる。
+**✅ 帯か小数秒の日時で開かない知らせ（BGQA103 の問 1 = a2）**: 本 PR が表 T-233 の 2 行と `IMPS-2110` に入れた。
+
+| 行 | いつ | 文（2 行で同じ） | 次の一手 |
+|:---|:---|:---|:---|
+| `RS-112` | 値が帯を持たない（小数秒だけ）か、帯の差が文書のスケジュールデータのタイムゾーンのその日時の差と同じ | ja「{place} {value} には時差か小数秒が付いているので、このファイルを開けません」／ en「GRS cannot open this file because {place}, {value}, has a time zone offset or fractional seconds.」 | ja「その値を {corrected} に直してから、もう一度開いてください」／ en「Change the value to {corrected}, then open the file again.」 |
+| `RS-113` | 帯の差が文書のタイムゾーンの差と違う（例 `+05:30` の値を `UTC+09:00` の文書で開く） | 同上 | ja「日時を文書のタイムゾーン（{zone}）の時刻に直し、末尾の時差（{offset}）を消してから、もう一度開いてください」／ en「Change the date and time to the time zone of the document ({zone}), remove the offset ({offset}), then open the file again.」 |
+
+差し込む値: `{place}` は場所（下）、`{value}` は読んだ字のまま、`{corrected}` は帯と小数秒を外した字（日付だけの字では日付）、`{zone}` は文書のタイムゾーンのその日時の差を `UTC+09:00` の形で、`{offset}` は値の帯の字（`Z` を含む）。場所は GQA の表のとおり —— タスク「基本設計」（UID 12）の予定開始日／ the Planned Start of the task "Basic Design" (UID 12)、プロジェクトの開始日／ the start date of the project、コメントボックス「レビュー待ち」の線先の日時／ the Leader Target date of the Comment Box "Waiting for review"。欄の名はプロパティパネルの語（表 T-102）、名の無い物は本文の頭の 20 字。
+
+⭐ 席の決め（覆してよい）: GQA の表に無い実体（ハイライトボックス・担当・割当・カレンダーの例外日など）も同じ形（実体の語・名か本文の頭の 20 字・`uid`・欄の名）で言う。プロパティパネルに欄の無い列は表 T-104 の列の名を使う。帯の差が違い、しかも小数秒も持つ値は `RS-113` で告げる（直して開き直すと、残った小数秒を `RS-112` で告げる）。日付だけの字の帯は、その日の `00:00` の差と比べる。
 
 ## 8. 波（Implementer が並べて直せる形）
 
 | 波 | 中身 | 触るファイル（ほかは読むだけ） | 前に入っているべき物 | 見積もり（推測） |
 |:---|:---|:---|:---|:---|
-| C1 帯と小数秒 | 日時の路（`dayWithTimeOf`）だけ、帯と小数秒を読めない値にする（正規表現を日時用と時刻だけ用の 2 つに分ける）。⚠️ `TIME_TAIL` は `working-calendar.ts` の `minuteOfClock` を通して `WorkingTime` の `fromTime`・`toTime` も読むので、時刻だけの路は今のまま読む。`IMPS-2110`: 帯か小数秒で読めない日付の値は、`withUnusableDatesDropped` で行を落とさず、開く路を断り、最初に現れる値の実体・`uid`・列・値を `OPQ-84` の行で告げる（表 T-233 の行と語）。試験は GRS JSON の帯 4 通りと小数秒、MSPDI の形の崩れた帯 6 通りと小数秒。命令の日時は PR 197 の `isCommandDateTime` がもう断っているので、命令の試験は書かず PR 197 の試験を指す | `src/entity/document-model/schedule/calendar-day.ts`、`document-intake.ts`（`CR-921` の 2a の後は `opened-file-decoding.ts`）、`notice-reasons.json`・`display-words.json`（`reasons` だけ。OPQ-84 の行を足す）と生成物、試験 | 本 PR、PR 193（MSPDI の正しい帯を先に落とす）、PR 197、**OPQ-84 の答え** | 3 時間 |
+| C1 帯と小数秒 | 要求: `IV-14`（帯と小数秒）・表 T-647 の `IMPS-2110`・`FR-341`・表 T-606 の `IMPS-764`。日時の路（`dayWithTimeOf`）だけ、帯と小数秒を読めない値にする（正規表現を日時用と時刻だけ用の 2 つに分ける）。⚠️ `TIME_TAIL` は `working-calendar.ts` の `minuteOfClock` を通して `WorkingTime` の `fromTime`・`toTime` も読むので、時刻だけの路は今のまま読む（時刻の小数秒は `CR-923` の持ち物）。`IMPS-2110`: 帯か小数秒だけで読めない日付の値は、`withUnusableDatesDropped` で行を落とさず、開く路を断り、入力の中で最初に現れる値 1 つを `RS-112` か `RS-113` で告げる（行と語は本 PR が足した）。どちらの行かは、値の帯の差と、文書のスケジュールデータのタイムゾーン（`FR-156`）のその日時の差を比べて決める（日付だけの字はその日の `00:00`、`Z` は `+00:00`）。`{place}` の語（「タスク「{名}」（UID {uid}）の{欄}」ほか、7 節）は画面の語の辞書に足す —— 欄の名はプロパティパネルの語（表 T-102）を引き、実体の語と並べ方の型を辞書の新しい部品に置く。試験は GRS JSON の帯 4 通りと小数秒（`RS-112` の `{corrected}`）、`+05:30` を `UTC+09:00` の文書で開く（`RS-113` の `{zone}`・`{offset}`）、夏時間のある文書の帯、日付だけの字の帯、プロジェクトとコメントボックスの場所、MSPDI の形の崩れた帯 6 通りと小数秒。命令の日時は PR 197 の `isCommandDateTime` がもう断っているので、命令の試験は書かず PR 197 の試験を指す | `src/entity/document-model/schedule/calendar-day.ts`、`document-intake.ts`（`CR-921` の 2a の後は `opened-file-decoding.ts`）、`src/adapter/screen-renderer/notices.ts`（語の差し込み）、`docs/spec/_source/display-words.json`（場所の語の部品だけ）と生成物、`tools/generate_display_words.py`（部品の名の並び）、試験 | 本 PR、PR 193（MSPDI の正しい帯を先に落とす）、PR 197 | 4 時間 |
 | C2 PNG と SVG の版 | `ExportScene` にビルドの時刻を持たせ、PNG の `IEND` の前に `tEXt`（鍵 `grs-built-at`）、SVG の `<metadata>` に `<meta name="grs-built-at" content="…"/>`。時刻は `document-file-flow.ts` の `pageBuiltAt()` を読む（読むだけ） | `src/adapter/image-exporter/image-exporter.ts`、`src/framework/single-html-shell/export-scene.ts`、試験 | 本 PR | 3 時間 |
 | C3 2 つの知らせ | `IMPS-2108`（断る 7 要素。集合は 4 節の表のスキーマの集合で、`erd.json` の列の集合ではない。`DayType` `0`・`LagFormat` `53` は断らない。`Period` は `Type` が `1` の例外で `1` より小さいか持てない整数のときだけ断る。字を持たない要素は要素が無いのと同じ、`MspdiRefusalReason` に 1 つ、断りから行への写し）と `IMPS-2109`（いつも外し、前回予定として重ねる（`FR-015`）ときだけ `RS-110` を出さない —— 重ねるかは確かめた後に問うので、確かめる前に外す。重ねるときはコメントボックスを取り込まない。線先を外す純粋な関数を `edit-annotation.ts` に置き、開く流れで `validateImportedDocument` の前に呼ぶ）。表 T-233 の `RS-109`・`RS-110` はもう本 PR が足した（語も入っている）。波は、断りを `RS-109` に、外した本数を `RS-110` に写すだけで、`notice-reasons.json`・`display-words.json` を触らない | `mspdi-codec.ts`（`CR-921` の 1b の後は `mspdi-tasks.ts`・`mspdi-calendars.ts`）、`mspdi-xml.ts`、`document-intake.ts`（2a の後は `opened-file-decoding.ts`）、`document-file-flow.ts`（2a の後は `document-open-flow.ts`）、`src/use-case/edit-document/edit-annotation.ts`、`edit-document.ts`（`withLostLeaderLinesRemoved` を書き出す。表 T-064 の `PI-9` は本 PR が足した）、試験 | 本 PR。`CR-921` の 1b・2a より先でも後でもよい（後に入る側が関数の名で範囲を引き直す）| 5 時間 |
 | C4 CD-7 の木の順 | `keysAfterDeletion` に渡す `tasks` を木の順にする。`rowsInTreeOrder`・`tasksInTreeOrder` を `Adapter` の `mspdi-imported-task-groups.ts` から `Entity` の `schedule-invariants.ts` へ移し、`schedule.ts` から書き出す（表 T-064 の `PI-1` に 2 行を本 PR が足した。`UF-131` の説明も合わせた）。MSPDI の書き出し（`mspdi-codec.ts`・`json-codec.ts` の取り込み）と `CD-7` が同じ関数を読む（`LR-1` を破らない）。`CD-7` の新しい文: キーを書き換えて 2 つ以上の持ち越しの要素が同じ実体を指すときは、書き換える前に MSPDI に書いた順のまま並べる（実測: 書き出し `1`・`3`・`9`・`2`・`8` で `2` を消すと、今は `1`・`3`・`8`・`9`、正しくは `1`・`3`・`9`・`8`）。試験: 木の順で数える場面（配列の順と木の順が違う文書）と、上の例。⚠️ 移した後、検査 26b の逆向きの基線（`crossing-names-baseline.txt`）に `tasksInTreeOrder` の行があれば Integrator が直す | `src/entity/document-model/schedule/schedule-invariants.ts`・`schedule.ts`、`src/adapter/document-codec/mspdi-imported-task-groups.ts`・`mspdi-codec.ts`・`json-codec.ts`、`src/use-case/edit-document/edit-document.ts`、試験 | 本 PR、PR 189（`withCarriedPositionsKept`）、`CR-919` の波 B（同じ `edit-document.ts`） | 3 時間 |
@@ -304,7 +315,7 @@ BGQA101 の問 1・問 2 の答え（どちらも a）で、2 つの知らせの
 | C7 | — | `mspdi-codec.ts` | — | — | — | — | — | — | C3（`mspdi-codec.ts`）、PR 193（`mspdi-codec.ts`） |
 | C6 | — | — | `properties-panel.ts` | — | — | — | `display-words.json`（別の鍵） | — | C5（`properties-panel.ts`） |
 
-⭐ 並べ方: C2 は本 PR の後すぐに始められる（どの波とも重ならない）。C1 は OPQ-84 の答えと PR 193・PR 197 を待つ（Reviewer は C1 を「始めてよい」と答えたが、その後に `IMPS-2110` を足したので、告げる語が要る）。C3 も本 PR の後すぐに始められる（語は本 PR が入れた）。C4 は PR 189 と `CR-919` の波 B の後。C5 は `CR-921` の 1b・1c と PR 196 の後。C6 は `CR-921` の 1c の後（C5 と 1 本にまとめてよい）。C7 は本 PR の後すぐに始められるが、C3 と同じ `mspdi-codec.ts` を触るので C3 とまとめるか続ける（β の前に入れる）。
+⭐ 並べ方: C2 は本 PR の後すぐに始められる（どの波とも重ならない）。C1 は PR 193・PR 197 の後（告げる語は本 PR が入れた）。C3 も本 PR の後すぐに始められる（語は本 PR が入れた）。C4 は PR 189 と `CR-919` の波 B の後。C5 は `CR-921` の 1b・1c と PR 196 の後。C6 は `CR-921` の 1c の後（C5 と 1 本にまとめてよい）。C5・C6 は C1 を待たない —— C1 と重なるのは `display-words.json` と `generate_display_words.py` だけで、鍵（C1 は場所の語、C6 は `timeZoneField`）と行が違うので git が合わせる。C7 は本 PR の後すぐに始められるが、C3 と同じ `mspdi-codec.ts` を触るので C3 とまとめるか続ける（β の前に入れる）。
 
 ## 9. 場面（Gherkin。波の試験と Verifier が照らす場面）
 
@@ -525,20 +536,36 @@ Feature: A date-time with an offset or fractional seconds is unreadable in GRS J
     When the person opens the file
     Then GRS does not open the document
     And GRS keeps the document that was open before
-    And GRS tells the entity Task, the uid 12, the column start and the value "2027-01-04T09:00:00<tail>" in the words of the row that OPQ-84 decides
+    And GRS tells the place "the Planned Start of the task \"Design\" (UID 12)" and the value "2027-01-04T09:00:00<tail>" in the words of <row>
+
+    And the document's schedule data time zone is UTC+09:00
 
     Examples:
-      | tail   |
-      | +09:00 |
-      | Z      |
-      | -05:00 |
-      | +0900  |
-      | .500   |
+      | tail   | row    |
+      | +09:00 | RS-112 |
+      | Z      | RS-113 |
+      | -05:00 | RS-113 |
+      | +0900  | RS-112 |
+      | .500   | RS-112 |
+
+  Scenario: An offset equal to the document's time zone shows the corrected value
+    Given a GRS JSON whose schedule data time zone is UTC+09:00
+    And whose task "Basic Design" with uid 12 has the start "2027-01-04T09:00:00+09:00"
+    When the person opens the file
+    Then GRS tells "タスク「基本設計」（UID 12）の予定開始日 2027-01-04T09:00:00+09:00 には時差か小数秒が付いているので、このファイルを開けません" in Japanese
+    And the next step reads "その値を 2027-01-04T09:00:00 に直してから、もう一度開いてください"
+
+  Scenario: An offset that differs from the document's time zone tells how to convert, not the value
+    Given a GRS JSON whose schedule data time zone is UTC+09:00
+    And whose task "Basic Design" with uid 12 has the start "2027-01-04T09:00:00+05:30"
+    When the person opens the file
+    Then the next step reads "Change the date and time to the time zone of the document (UTC+09:00), remove the offset (+05:30), then open the file again."
+    And the next step shows no corrected value
 
   Scenario: A project start date with an offset refuses the document and names the value
-    Given a GRS JSON whose project startDate is "2027-01-04T08:00:00Z"
+    Given a GRS JSON whose schedule data time zone is UTC+09:00 and whose project startDate is "2027-01-04T08:00:00Z"
     When the person opens the file
-    Then GRS does not open the document and tells the entity Project, the column startDate and the value
+    Then GRS does not open the document and tells the place "the start date of the project" and the value in the words of RS-113
 
   Scenario: A date-only text with an offset refuses the document as well
     Given a GRS JSON whose task "Design" with uid 12 has the start "2027-01-04+09:00"
@@ -620,7 +647,7 @@ Feature: The glossary and the settings face name the task placement direction by
 - `npm run gen:check`、`npm run typecheck`、`bash .claude/skills/spec-graph-check/check.sh` を本 PR の頭で走らせた（PR の本文に行）。
 - `check.sh` の赤: 前（PR 199 を合わせた木）`23 37 58 66 85 97` → 後 `23 37 58 66 85 97`（同じ組。増えも減りもしない）。58 は `msedge` が無い環境の赤（CLAUDE.md の 3.4）。
 - `npx vitest run`（全体）: 失敗 48 件・13 ファイルは、PR 199 を合わせた木（`8691a344`）で同じ 13 ファイルを走らせた 48 件と 1 件ずつ同じ（`CR-921` の縦ズームの命令をコードがまだ持たない）。本 PR が足した失敗は 0。#18 の後に、遅延診断の表と設定 `S-397` と `SCN` を読む試験 58 ファイルを走らせ直し、失敗は基の組の `cr-765-t-107` の 2 件だけだった。
-- 数の行（前 → 後）: `rows` 3791 → 3800（`IX-18`・`VK-5`〜`VK-8`・`X-6`・`OPQ-84`・`RS-109`・`RS-110` の 9 行。`IMPS-` の 2 行は `rows` に数えない）、`tables=408 figures=33 uids=238`。
+- 数の行（前 → 後）: `rows` 3791 → 3801（`IX-18`・`VK-5`〜`VK-8`・`X-6`・`RS-109`・`RS-110`・`RS-112`・`RS-113` の 10 行。`IMPS-` の 2 行は `rows` に数えない）、`tables=408 figures=33 uids=238`。
 - BGQA101・BGQA103 の答えを入れた後: 表 T-233 と画面の語の辞書を読む試験 47 ファイル（3860 件が通り、予期した失敗 1 件）と、`FO-15`・`IMPS-2108`・`IMPS-2109`・付録 A.3 と時差の欄の試験 12 ファイル（3201 件が通り、予期した失敗 25 件）を走らせ、失敗は 0。
 - `npm run typecheck` の 92 件の誤りは PR 198 の頭（`a55ff2a4`）と同じ 92 件で、本 PR は 1 件も足していない（`CR-921` の命令の名をコードがまだ持たない。波 1a〜3b が当てる）。
 
@@ -636,7 +663,8 @@ Feature: The glossary and the settings face name the task placement direction by
 | `defects.md`（新しい行の候補） | `IMPS-1385` と `AT-100`・`AT-101`・`IV-22` の注の食い違い（PR 192 の Reviewer の 2 節・3 節）—— 仕様を当てた（CR-920） |
 | 名簿（CR の一覧） | `CR-920` を open で足す。波 C1〜C7 が当てる |
 | `rulings.md`（BGQA101 の問 1〜3、BGQA103 の問 2・問 3） | 新しい JDG を 5 つ（または問ごとに）振り、`適用済 —— CR-920`（問 1・2 は表 T-233 の `RS-109`・`RS-110`、問 3 は `FO-15`、BGQA103 の問 2・3 は `IMPS-2108`・`IMPS-2109`）。コードは波 C3・C6 |
-| `pending-decisions.md` | ③ の 1・3・5〜15 は席が決めた（覆してよい）。③ の 4 と ③ の 2 の `IV-2` の文は BGQA103 で決まった。OPQ-84 は BGQA103 の問 1 として BOSS-Coordinator が答えを決める |
+| `pending-decisions.md` | ③ の 1・3・5〜15 と 7 節の a2 の席の決め（表に無い実体の場所の言い方ほか）は席が決めた（覆してよい）。③ の 4 と ③ の 2 の `IV-2` の文は BGQA103 で決まった |
+| `rulings.md`（BGQA103 の問 1） | `a2` —— `適用済 —— CR-920`（表 T-233 の `RS-112`・`RS-113`、`IMPS-2110`）。コードは波 C1 |
 | `defects.md`（新しい行の候補） | develop の MSPDI の書き手は、空の `Exceptions` を持ち回るカレンダーに例外日があると `Exceptions` を 2 つ書き、開き直すと空のほうを読んで例外日が消える（Reviewer の H-2）。休日の設定で足した祝日も消える。仕様は `CR-920` の `IMPS-2116`、コードは波 C7 |
 | `defects.md`（新しい行の候補） | develop の MSPDI の書き手は、例外日を配列の順に書き、日付の順に並べない（Reviewer の M-4）。MPXJ の注は「並べないと無視される」と言う。MS Project での動きは確かめていない。仕様は `IMPS-2116`、コードは波 C7 |
 | `defects.md`（新しい行の候補） | MSPDI の読み手は、`Exceptions` が XML の `Exception` を持つが `GRS` がそのどれかを読めない（例 `WorkingTime` が 6 本の `Exception`）カレンダーで、`Exceptions` を丸ごと持ち回り、その祝日を稼働日の数えに使わない。人には何も告げないので、祝日が稼働日として数えられたまま日程が出る。`CR-920` の `IMPS-2116` は、このカレンダーの `DayType` `0` の行を写しとして持ち回ると決めたが（4.1 節の 2）、告げるかどうかは決めていない。直し方の候補: 読めない `Exception` の道すじを、繰り返しの例外日と同じ知らせ（`IMPS-758`）で告げる |
@@ -644,7 +672,7 @@ Feature: The glossary and the settings face name the task placement direction by
 | `pending-decisions.md` | `IMPS-2116` の写しの扱い（7 節の 1）と 2003 の形の書き出し（7 節の 2）は、BOSS-Coordinator が a で進めると決め、オーナーに知らせる（後で変えられる） |
 | `perf-pending.md` | `CR-920`（仕様の PR）は画面の語（`delayReportReasons` の 2 つと `reasons` の 2 行）と説明の文だけを変え、フレームごとの道を変えない。`src/adapter/screen-renderer/display-words.json` に触れたので、検査 66 の 8 件目になる（Reviewer の注） |
 | `.claude/skills/spec-graph-check/source-names-allow.txt`（検査 84 の許可リスト） | 波 C5 が入ったときに `screen \| K-73 \| stackDirection \| Task Placement Direction` の行を消す（C5 の後は何にも当たらず、検査 84 がそう言って赤になる）。本 PR では消さない |
-| `handoff.md` | C2・C3 は本 PR の後すぐ。C1 は OPQ-84 の答えと PR 193・PR 197 の後。C4 は PR 189 と `CR-919` の波 B の後。C5・C6 は `CR-921` の 1b・1c の後。C7 は C3 とまとめるか続ける（β の前） |
+| `handoff.md` | C2・C3 は本 PR の後すぐ。C1 は PR 193・PR 197 の後。C4 は PR 189 と `CR-919` の波 B の後。C5・C6 は `CR-921` の 1b・1c の後。C7 は C3 とまとめるか続ける（β の前） |
 
 ## 12. 本 CR の持ち物でない物
 

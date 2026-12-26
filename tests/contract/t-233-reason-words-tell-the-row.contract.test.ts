@@ -181,6 +181,10 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // the leader lines removed), read with their scenes (2026-12-26).
   'RS-109': '3e841b4a0eaeb0d5',
   'RS-110': '24214d5f5a29f2c8',
+  // Why: CR-920 -- words of BGQA103 Q1 = a2 (RS-112 shows the corrected value, RS-113 tells how to convert an offset
+  // that differs from the document's zone), read with their scenes (2026-12-26).
+  'RS-112': '38ac6f5b300a631a',
+  'RS-113': 'ef337231151c849c',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
