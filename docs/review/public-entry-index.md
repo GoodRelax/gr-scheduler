@@ -2214,6 +2214,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isWorkingFilter` | file only | function | `src/adapter/screen-renderer/table-window.ts#isWorkingFilter` | -- | function isWorkingFilter(filter: ColumnFilter): boolean |
 | `openFilterIn` | file only | function | `src/adapter/screen-renderer/table-window.ts#openFilterIn` | -- | function openFilterIn(panel: TableWindowSession, shown: WindowShown \| null, table: WindowTable): SearchColumn \| null |
 | `panelWithFilterShut` | file only | function | `src/adapter/screen-renderer/table-window.ts#panelWithFilterShut` | -- | function panelWithFilterShut<P extends TableWindowSession>(panel: P): P |
+| `scheduleFilterBarIn` | file only | function | `src/adapter/screen-renderer/table-window.ts#scheduleFilterBarIn` | -- | function scheduleFilterBarIn( schedule: ScheduleData, settings: DocumentSettings, drawn: ReadonlySet<number> \| null, language: DisplayLanguage, ): ScheduleFi... |
 | `scheduleFilterEntryOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#scheduleFilterEntryOf` | -- | function scheduleFilterEntryOf(visibility: TableVisibility, readiness: ScheduleFilterReadiness, language: DisplayLanguage): CommandItem |
 | `ScheduleFilterReadiness` | file only | type | `src/adapter/screen-renderer/table-window.ts#ScheduleFilterReadiness` | -- | type ScheduleFilterReadiness = 'ready' \| 'nothingChecked' |
 | `scheduleFilterReadinessOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#scheduleFilterReadinessOf` | -- | function scheduleFilterReadinessOf( table: VisibilityTable, visibility: TableVisibility, rowKeysOf: () => ReadonlySet<number>, ): ScheduleFilterReadiness |
@@ -2907,4 +2908,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1310 name(s) leave through a public entry (680 of them published by table T-064), 1322 more are exported by a file and not by its entry.
+Totals: 1310 name(s) leave through a public entry (680 of them published by table T-064), 1323 more are exported by a file and not by its entry.
