@@ -842,7 +842,7 @@ export function frameLoop(
 // Spec: IMPS-2092, IMPS-1837
 // Why: the same step the IC-75 press takes, sent only to a palette shown expanded; true when it moved.
 /** @purity non-pure */
-function openingPaletteMembersOf(hands: FrameLoopHands): Pick<FrameLoop, 'minimizeOpeningPalette'> {
+function openingPaletteMembersOf(hands: Pick<FrameLoopHands, 'readSession' | 'sendToSession' | 'readValues' | 'ask'>): Pick<FrameLoop, 'minimizeOpeningPalette'> {
   return {
     /** @purity non-pure */
     minimizeOpeningPalette(): boolean {
