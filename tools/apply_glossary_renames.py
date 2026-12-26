@@ -27,7 +27,9 @@ record <rows.tsv>
     {from: the old label, version: CR-855, reason, basis, xAppliedToSpec: false}
     (xLanguage: en or ja says which label it was). Refused, with nothing written:
     an unknown key, a new name equal to the old one, a new name that is a
-    former name of a term (A.2: a former name is never reused), a term in
+    former name of a term while a risk of collision or confusion remains (a
+    former name is not reused for another term until no such risk remains:
+    JDG-4817, rule 02 section 2.6; see REUSE below), a term in
     a frozen contract group (GRS JSON, document commands, Agent API: JDG-3807),
     a new name that writes a spelling the notation table stops (section 5
     of rule 02, the table check 32 reads; JDG-4641 -- ask the owner instead),
@@ -35,6 +37,18 @@ record <rows.tsv>
     another) missing from tools/name-head-pairs-baseline.tsv (tools/name_heads.py).
     The frozen contracts are renamed by tools/apply_contract_renames.py, only
     after the owner's ruling; it shares this tool's replacement code.
+
+REUSE (JDG-4817; the worked case is JDG-4826, the pointer shape 円 made 0
+    before the milestone shape takes 円 again)
+    record takes a former name as a new name only when no risk of collision
+    or confusion remains, read from the dictionary and the tree:
+      - every rename away from the former name is applied (no
+        xAppliedToSpec: false), so the old meaning is no longer pending;
+      - no other term carries the former name as a label or written name;
+      - the former name stands delimited in 0 places of the files below and
+        of src/ (the old meaning is written nowhere);
+      - the row gives the reason for the reuse in reasonEn and reasonJa.
+    Otherwise the row is refused with each reason that is left.
 
 apply
     Replaces every former name of a pending rename in the files below, all
@@ -359,8 +373,47 @@ def gated_in(name, pairs):
     return found
 
 
-def plan_records(doc, rows, pairs=None):
-    """(problems, planned) for record rows; nothing is changed here."""
+def former_name_left(name):
+    """How many delimited places of the files apply edits, and of src/, still
+    write name (the keep list is read, as --check reads it)."""
+    names = OrderedDict([(name, name)])
+    per_file, _loose = scan(names, list(target_files()), edit=False)
+    in_src, _src_loose = scan(names, report_files(), edit=False)
+    return sum(per_file.values()) + sum(in_src.values())
+
+
+def reuse_refusal(doc, term, new, row, count_left=None):
+    """None when the former name `new` may name `term` again, else why not.
+    The owner (JDG-4817): a former name is not reused for another term until
+    no risk of collision or confusion remains. The risk is read from the
+    dictionary and the tree (REUSE in the head of this file)."""
+    retiring = [(t, r) for t in doc['terms'] for r in t.get('renames', []) if r['from'] == new]
+    if not retiring:
+        return None
+    reasons = []
+    pending = sorted({t['key'] for t, r in retiring if r.get('xAppliedToSpec') is False})
+    if pending:
+        reasons.append('the rename away from it is still pending (%s)' % ', '.join(pending))
+    holders = sorted(t['key'] for t in doc['terms'] if t is not term and new in
+                     {t['label'].get('en'), t['label'].get('ja'), written_name(t)})
+    if holders:
+        reasons.append('%s still carries it' % ', '.join(holders))
+    left = (count_left or former_name_left)(new)
+    if left:
+        reasons.append('%d delimited place(s) still write it' % left)
+    if not ((row.get('reasonEn') or '').strip() and (row.get('reasonJa') or '').strip()):
+        reasons.append('the row gives no reason for the reuse in reasonEn and reasonJa (JDG-4826)')
+    if not reasons:
+        return None
+    return ('%r is a former name of %s; a former name is reused only once no risk of collision '
+            'or confusion remains (JDG-4817): %s' % (
+                new, ', '.join(sorted({t['key'] for t, _r in retiring})), '; '.join(reasons)))
+
+
+def plan_records(doc, rows, pairs=None, count_left=None):
+    """(problems, planned) for record rows; nothing is changed here.
+    count_left(name) counts the delimited places still writing a former name
+    (former_name_left by default; the self-test passes its own)."""
     by_key = {t['key']: t for t in doc['terms']}
     former = {r['from'] for t in doc['terms'] for r in t.get('renames', [])}
     problems, planned = [], []
@@ -395,8 +448,10 @@ def plan_records(doc, rows, pairs=None):
                             % (number, key, old))
             continue
         if new in former:
-            problems.append('line %d: %s: %r is a former name of a term (A.2)' % (number, key, new))
-            continue
+            refusal = reuse_refusal(doc, term, new, row, count_left)
+            if refusal:
+                problems.append('line %d: %s: %s' % (number, key, refusal))
+                continue
         if not basis or not all(re.match(r'^JDG-\d+$', b) for b in basis):
             problems.append('line %d: %s: basis needs ruling ids JDG-n' % (number, key))
             continue
@@ -766,8 +821,9 @@ def planned_rows(doc, rows):
             notes.append('line %d: old and new are both needed' % number)
             continue
         if not key and new in former:
-            notes.append('the new name %r is a former name of a term (A.2: a former name is '
-                         'never reused)' % new)
+            refusal = reuse_refusal(doc, term, new, row)
+            if refusal:
+                notes.append('the new name ' + refusal)
         if new != old and old in new:
             keeps.append(new)
             notes.append('the new name contains the former name; a loose search finds %r too'
@@ -1003,7 +1059,30 @@ def self_test():
     if n != 1 or got != kept_text.replace(u"y('Fit All')", u"y('Show All')"):
         bad += 1
         say('FAIL     a row of the keep list: %r' % got)
-    say('%s self-test: %d case(s)' % ('OK      ' if not bad else 'FAIL    ', len(cases) + 11))
+    # JDG-4817: a former name is reused only once no risk of collision or
+    # confusion remains (JDG-4826: the pointer shape 円 made 0, then the
+    # milestone shape takes 円 again, with the reason written).
+    pointer = {'key': 'pointerShape', 'label': {'en': 'Pointer', 'ja': u'\u767d\u629c\u304d\u306e\u5186'},
+               'xUses': ['spec'], 'renames': [{'from': u'\u5186', 'xLanguage': 'ja'}]}
+    milestone = {'key': 'milestoneShape', 'label': {'en': 'Milestone', 'ja': u'\u4e38'}, 'xUses': ['spec']}
+    rdoc = {'terms': [pointer, milestone]}
+    rrow = {'key': 'milestoneShape', 'language': 'ja', 'new': u'\u5186', 'basis': 'JDG-4826',
+            'reasonEn': 'The pointer shape no longer uses it.', 'reasonJa': u'\u7a7a\u3044\u305f'}
+    none_left, two_left = (lambda _n: 0), (lambda _n: 2)
+    reused, planned_reuse = plan_records(rdoc, [rrow], count_left=none_left)
+    still_written, _p = plan_records(rdoc, [rrow], count_left=two_left)
+    no_reason, _p = plan_records(rdoc, [dict(rrow, reasonJa='')], count_left=none_left)
+    pointer['renames'][0]['xAppliedToSpec'] = False
+    still_pending, _p = plan_records(rdoc, [rrow], count_left=none_left)
+    del pointer['renames'][0]['xAppliedToSpec']
+    other = {'key': 'otherCircle', 'label': {'en': 'Other', 'ja': u'\u5186'}, 'xUses': ['spec']}
+    carried, _p = plan_records({'terms': [pointer, milestone, other]}, [rrow], count_left=none_left)
+    if (reused or len(planned_reuse) != 1 or not still_written or not no_reason
+            or not still_pending or not carried):
+        bad += 1
+        say('FAIL     the reuse of a former name (JDG-4817): %r %r %r %r %r' % (
+            reused, still_written, no_reason, still_pending, carried))
+    say('%s self-test: %d case(s)' % ('OK      ' if not bad else 'FAIL    ', len(cases) + 12))
     return 1 if bad else 0
 
 

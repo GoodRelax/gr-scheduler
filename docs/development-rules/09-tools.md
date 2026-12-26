@@ -144,6 +144,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 | 104 | `check-role-only-names.py` | 表 T-062 の層とコンポーネントの名、`src/` の追跡しているフォルダ・ファイル・型（class・interface・type・enum）の名のうち、役割だけの語（Controller・Manager・Handler・Helper・Service・Engine・Orchestrator・Util・Utility・Processor・Coordinator・Dispatcher・Wrapper・Facade。複数形も）を語として持ち、名簿 `role-only-names-roster.txt` に理由つきで無いものを赤にする。名簿の行の名が消えても赤にする（改名と同じコミットで行を外す）。規則 07 R2「Naming」のレイヤー別の表、層と名の点検 N-4（2026-12-25） | 関数と変数の名。長い語の中の綴り（`Servicing`）。役割の語を持たない名が中身を言うか（NEIM。人が読む） | `check.sh` | 名簿 3（2026-12-26） |
 | 105 | `check-framework-pure-units.py` | 層 `Framework` のユニットのうち、表 T-075 の純粋性の欄か、ファイルの頭の注が `pure` のもので、名簿 `framework-pure-units-roster.txt` に点検の番号と理由つきで無いものを赤にする。名簿の行のユニットが pure でなくなっても赤にする（移しと同じコミットで行を外す。名簿は減るだけ）。名簿の各行は、いつ移すかを理由に書く。`src/framework` の一番外の段で `@purity pure` の関数の数を知らせる（赤にしない）。規則 07 R2「CA」「SoC」、表 T-060 の `LY-3`・`LY-5`、層と名の点検 A-2〜A-4・A-6（2026-12-25） | pure でない Framework のユニットの中の決まり（A-2 の 4 ユニット。知らせる数だけが手がかり）。ほかの層の pure のユニットが正しい層にあるか | `check.sh` | 名簿 4（2026-12-26） |
 | 106 | `check-display-word-ids.py` | 画面の文言の原本 `docs/spec/_source/display-words.json` の各行の文言 ID（行 ID `specTableRowId` を持つ行はその行 ID、持たない行は群の名とキーの組。例: `delayFixes.suggestedDate`）が読めない行（文字の欄が無い、行 ID が無いのに文字の欄が 2 つ）と、同じ群に同じ ID の行が 2 つあることを赤にする。規則 07 NDD「文言 ID」、持ち主の裁定 BGQA87 の問 3 の a（2026-12-26） | `src/` が文言を ID で引くか（検査 98 の持ち場）。キーが文言の中身を言うか（人が読む） | `check.sh` | なし |
+| 108 | `check-outward-pronouns.py` | 外に出る文（規則 07 の「外に出る文にも当てる指示代名詞の決まり（GRS）」の表の置き場: `display-words.json` と `agent-api-members.json` の `en`・`ja` の文、刊行するスキーマ `grs-document.schema.json` の `title`・`description`、`src/framework/mcp-relay-server/` の文字列、README と README-ja とリリースノートの地の文、ダウンロードページと紹介ページの地の文とスクリプトの文字列、変換のページの表 4 の語）の代名詞（英語の it・its・itself・this・these・they・them・their・those、日本語のこれ・それ・あれ・ここ・そこ・その。規則 07 が許す決まった言い回しを除く）をファイルごとに数え、`outward-pronouns-baseline.txt` の数より増えたファイルを赤にする（行の無いファイルは 0。新しいリリースノートは 0 から）。減ったら `--update` で下げよと告げる。持ち主の裁定 `JDG-4586`（2026-12-09） | 指示語の that（関係代名詞・接続詞と綴りが同じ）。指す先が同じ文にある代名詞（規則 07 では Medium のまま。人が読む） | `check.sh` | `--update`（下げるだけ）・`--update --first`（基準線を一から書く） |
 | — | `check.mjs` | サンプル(studies/11-row-controls/row-controls-sample.html)と dist/index.html の両方に同じ 75 手を打ち、1 手ごとに rows / counts / arming / pinned の 4 読みを比べて、KNOWN_DIVERGENCES(仕様が勝つ差)にも KNOWN_DEFECTS(開いている不具合)にも載っていない食い違い、押せなかった手、盤が組み上がらないこと、名前が省略されたまま比べられないこと、そして『もう落ちなくなった KNOWN_DEFECTS の行』を赤にする。 | 問えるのはタスクグループ操作の 4 読みだけで、サンプルが持たないもの —— タスクバー、スケジュール画布、透かし —— は原理的に比べられず、S-127(pinnedTaskGroupMax=5)のピン上限も『読み単位でしか効かない除外では表せない』として意図的に問わない(最大 4 本まで)。さらに比べる相手は `file://` で開いた dist/index.html なので、ビルドし直していなければ古い成果物を測る。 | `npm run parity` | — |
 
 ---
@@ -400,6 +401,7 @@ hook は `sweep` と `stats` を自動で走らせるので、Claude のセッ�
 ⭐ 2026-10-22 に、`JDG-3040`〜`3042` の 3 行（`guard.py`・検査 87・88）を本表へ足した。
 ⭐ 2026-10-24 に、`JDG-3251`〜`3253` の 3 行（検査 91・92・93）を本表へ足した。
 ⭐ 2026-12-26 に、検査 106 の 1 行（画面の文言の ID、BGQA87 の問 3）を第 4 節の表へ足した。
+⭐ 2026-12-26 に、検査 108 の 1 行（外に出る文の代名詞の数、`JDG-4586`）を第 4 節の表へ足した。107 は PR 176 の枝が持つ。
 ⭐ 2026-12-26 に、検査 103〜105 の 3 行（原本の新しい版の知らせ、役割だけの名、pure の Framework のユニット。層と名の点検の 1.3 節の 1 行目・N-4・A-6）を第 4 節の表へ足した。
 
 ### 検査 92 の写しを作り直す手順（原本を直したとき）

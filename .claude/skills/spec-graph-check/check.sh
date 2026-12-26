@@ -10,7 +10,8 @@
 #
 # then add up the ranges in the headings (1-4 is four, 5-10 is six, and so
 # on). A heading may carry several numbers because one script answers them.
-# The ranges today are 1 + 4 + 8 + 4 + 85. (Recounted 2026-12-26 at check 106
+# The ranges today are 1 + 4 + 8 + 4 + 86. (Recounted 2026-12-26 at check 108
+# (the pronouns of the outward texts, JDG-4586): 85 + 1 -- 107 is held by PR 176. Recounted 2026-12-26 at check 106
 # (the word IDs of display-words.json, BGQA87 question 3): 84 + 1. Recounted 2026-12-26 at checks 103-105
 # (rule 07's master upstream, role-only names, pure Framework units; the layer and
 # name audit of 2026-12-25): 81 + 3. Recounted 2026-12-12 at check 102
@@ -1534,6 +1535,15 @@ PYTHONIOENCODING=utf-8 python "$HERE/check-display-word-ids.py" --self-test || f
 PYTHONIOENCODING=utf-8 python "$HERE/check-display-word-ids.py" || failed
 
 echo ""
+section "108 the pronouns of the outward texts do not grow"
+# Rule 07, the GRS section on pronouns in outward texts; the owner ruled
+# (JDG-4586, 2026-12-09) to count them, hold today's count, and turn red on
+# growth. MEASURED 2026-12-26 on 310cdba2 (develop 4771f1b4 with PR 179): 164
+# pronouns in 13 of 18 files, all on outward-pronouns-baseline.txt.
+PYTHONIOENCODING=utf-8 python "$HERE/check-outward-pronouns.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-outward-pronouns.py" || failed
+
+echo ""
 section "NOT COVERED  what this run did not look at"
 # ⛔ Printed on every run, green or red. A suite that names only what it
 # checked gets read as having checked everything, so a gate that sees only
@@ -1561,6 +1571,9 @@ echo "   and says SKIP when it cannot reach the master. Check 105 does not see a
 echo "   rule inside a non-pure Framework unit. Check 93 does not ask whether a locked"
 echo "   package has a known vulnerability: npm audit needs the network, so it"
 echo "   is run by hand before each publish (10-versions.md, 2.1, step 2a)."
+echo "   Check 108 counts pronouns in the outward texts but not \"that\" (the"
+echo "   demonstrative shares its spelling with the relative pronoun), and it does"
+echo "   not tell whether a pronoun's target stands in the same sentence."
 
 # ⛔ A WARNING, NEVER A FAILURE -- `fail` is untouched on purpose. The tree
 # below appears because somebody OPENED the specification, and a gate that goes

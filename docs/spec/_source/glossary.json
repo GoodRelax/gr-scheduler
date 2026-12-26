@@ -3,7 +3,8 @@
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
   "The names dictionary (CR-857; JDG-3411, JDG-3419): every name GRS uses, one entry of terms[] per term. English is the primary text and Japanese its translation (JDG-3422, JDG-3825). Order is array position only (JDG-3423): a definition uses only names defined earlier, and a child term follows its parent. Within a group, a term follows the screen's order where the screen has one (the print order of the Properties Panel, the column order of each table, the row order of the manuscript that holds an icon, a notice, a question or a setting), else the row order of the specification table that holds it; the GRS JSON groups run from the leaves to the root. A generated table and a table shown to the owner print this order and never sort by name (JDG-4110).",
-  "checkedBasis lists the rulings that record a person's check of the term (NDD review standard, Glossary). A term without checkedBasis waits for the owner's check (study 82, stage B3). A key the project adds starts with x, as the standard asks.",
+  "One name for one idea (JDG-4160): a screen field, a table column, an icon or a state that shows or operates an idea may use the same name as that idea; only a word whose idea itself differs takes another name. A former name is not reused for another term until no risk of collision or confusion remains (JDG-4817; rule 02, section 2.6).",
+ "checkedBasis lists the rulings that record a person's check of the term (NDD review standard, Glossary). A term without checkedBasis waits for the owner's check (study 82, stage B3). A key the project adds starts with x, as the standard asks.",
   "Validated by docs/development-rules/manuscript-schemas/glossary.schema.json and by docs/spec/_source/glossary_json_to_md.py, which also prints the review tables. Check: npm run glossary:check."
  ],
  "xGroups": [
