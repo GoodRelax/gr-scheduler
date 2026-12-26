@@ -27,7 +27,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Assignment` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Assignment` | -- | interface Assignment |
 | `BaselineTask` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#BaselineTask` | -- | interface BaselineTask |
 | `blankTaskStyle` | entry | function | `src/entity/document-model/schedule/schedule.ts#blankTaskStyle` | PI-1 | 色も形も誰も選んでいない `Task` の見た目 —— テーマの塗りと線、1 px の線、その種の既定の形（`AT-100`・`AT-101`） |
-| `blockerRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#blockerRowOf` | -- | function blockerRowOf(cause: DiagnosisBlockerCause): 'DW-1' \| 'DW-2' \| 'DW-3' |
+| `blockerRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#blockerRowOf` | PI-1 | 診断阻害の原因の別（`AV-30` の `causeType`）から 表 T-316 の行（`DW-1`〜`DW-3`）を返す。 |
+| `Bottleneck` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#Bottleneck` | -- | interface Bottleneck extends DelayQuantities |
 | `bySiblingIndex` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#bySiblingIndex` | PI-1 | 兄弟のタスクグループの並びの比べ方 —— `siblingIndex` の小さい順、持たないものは後ろに配列の順（`AT-55`） |
 | `Calendar` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Calendar` | -- | interface Calendar |
 | `CalendarDay` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#CalendarDay` | -- | interface CalendarDay |
@@ -68,12 +69,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `defaultStartTimeOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#defaultStartTimeOf` | PI-1 | 文書の既定の開始時刻。 |
 | `DELAY_FIX_KINDS` | entry | const | `src/entity/document-model/schedule/delay-fixes.ts#DELAY_FIX_KINDS` | PI-1 | 表 T-373 の修正方法を、表 T-374 の既定の並びの順に並べたもの |
 | `DELAY_REPORT_STATUSES` | entry | const | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DELAY_REPORT_STATUSES` | PI-1 | 表 T-347 の `DT-1` のステータスを、表の順に並べたもの。 |
+| `DelayContribution` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayContribution` | -- | interface DelayContribution |
 | `DelayDiagnosticsReport` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayDiagnosticsReport` | PI-1 | 型。 |
 | `delayDiagnosticsReportMarkdown` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayDiagnosticsReportMarkdown` | PI-1 | 遅延診断レポートを Markdown の文字列 1 つにする（表 T-346 の `RW-6`）。 |
 | `delayDiagnosticsReportRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayDiagnosticsReportRows` | PI-1 | 遅延診断レポートの表（表 T-347）の行を、`AM-19` と同じレポートから、`DT-1` の順・`Task.start`・`Task.uid` の既定の並びで作る（`FR-134`）。 |
+| `DelayFinding` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayFinding` | -- | interface DelayFinding |
 | `DelayFixCheck` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixCheck` | PI-1 | 型。 |
 | `DelayFixChoice` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoice` | PI-1 | 型。 |
-| `DelayFixChoiceWord` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoiceWord` | -- | type DelayFixChoiceWord = \| 'deleteDependency' \| 'keepDependencyDeleteDuplicates' \| 'setPlannedDate' \| 'clearSuspensionValues' \| 'markStarted' \| 'clearParent... |
+| `DelayFixChoiceWord` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoiceWord` | PI-1 | 型。 |
 | `delayFixColumnsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixColumnsOf` | PI-1 | 修正案の表と修正の記録の表それぞれの欄（表 T-374 の行 ID）を、左からの順で返す |
 | `DelayFixCommand` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixCommand` | PI-1 | 型。 |
 | `delayFixCommands` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixCommands` | PI-1 | チェックの入った修正案の行から、1 つのバッチとして発行する命令の列を作る（`FR-155`、表 T-027 の `UN-21`） |
@@ -94,6 +97,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayFixValue` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixValue` | PI-1 | 型。 |
 | `delayFixValueText` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixValueText` | PI-1 | 表 T-374 の `FM-7` の書き方で値を文字列にする |
 | `DelayFixWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixWords` | PI-1 | 型。 |
+| `DelayQuantities` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayQuantities` | -- | interface DelayQuantities |
 | `DelayReportDates` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportDates` | -- | interface DelayReportDates |
 | `DelayReportFilter` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportFilter` | -- | interface DelayReportFilter |
 | `DelayReportReason` | entry | type | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportReason` | PI-1 | 表 T-347 の `DT-7`（理由）に入れる値の型 |
@@ -103,17 +107,21 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayReportWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportWords` | PI-1 | `delayDiagnosticsReportMarkdown` に渡す語の型（表 T-346 の `RW-6`） |
 | `delayStart` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayStart` | -- | function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string \| undefined } \| null |
 | `delayWorkingDays` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayWorkingDays` | PI-1 | 表 T-021b の起点と終点 |
+| `DerivedParentTask` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DerivedParentTask` | -- | interface DerivedParentTask |
 | `diagnoseDelay` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#diagnoseDelay` | PI-1 | 遅延診断のレポート（表 T-317）を作る。 |
 | `diagnosedMarkerRowsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#diagnosedMarkerRowsOf` | PI-1 | 遅延診断を出しているあいだタスクグループレーンズに描く 表 T-315 の行（`DG-1` 〜 `DG-3`）を、`Task.uid` ごとに求める（`FR-133`）。 |
+| `DiagnosisBlocker` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisBlocker` | -- | interface DiagnosisBlocker |
 | `earliestPlanStartDayOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#earliestPlanStartDayOf` | PI-1 | 全体日程シフトの最初のタスクの開始日（表 T-379 の `WH-1`）—— `Task` の予定の開始を開始の側で読んだ、いちばん早い日。 |
 | `edgeInstantOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#edgeInstantOf` | PI-1 | タスクグループレーンズに描く端（予定バー・実績バーの左右の端、期限、変更前の予定の輪郭の左右の端）が時間軸に立つ瞬間（分）。 |
+| `EndTaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EndTaskDelay` | -- | interface EndTaskDelay |
 | `EntityRows` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#EntityRows` | -- | interface EntityRows |
 | `Exception` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Exception` | -- | interface Exception |
-| `FindingReason` | entry | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingReason` | -- | type FindingReason = keyof typeof FINDING_ROW_OF_REASON |
-| `findingRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#findingRowOf` | -- | function findingRowOf(reason: FindingReason): FindingRow |
+| `FindingReason` | entry | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingReason` | PI-1 | 型。 |
+| `findingRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#findingRowOf` | PI-1 | 指摘の観点の名から 表 T-310・T-311・T-312 の行を返す。 |
 | `finishSideDayFrom` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#finishSideDayFrom` | PI-1 | `finishSideDayOf` と同じ日を、読み手が既に読んだその字の日（`dayOf` の答え）から数える。 |
 | `finishSideDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#finishSideDayOf` | PI-1 | 終了の側の日時が落ちる日。 |
 | `FixLogRow` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogRow` | PI-1 | 型。 |
+| `FixLogWriter` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | -- | interface FixLogWriter |
 | `FixProposalRow` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixProposalRow` | PI-1 | 型。 |
 | `ForeignKeyColumn` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ForeignKeyColumn` | -- | interface ForeignKeyColumn |
 | `HighlightBox` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#HighlightBox` | -- | interface HighlightBox |
@@ -175,7 +183,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `progressPointDayOf` | entry | function | `src/entity/document-model/schedule/plan-actual-state.ts#progressPointDayOf` | PI-1 | 表 T-022 の頂点を打つ日。 |
 | `Project` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Project` | -- | interface Project |
 | `projectOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#projectOf` | PI-1 | スケジュールデータの `project` を読む |
-| `propertyRowOf` | entry | function | `src/entity/document-model/schedule/delay-fix-methods.ts#propertyRowOf` | -- | function propertyRowOf(propertyField: DelayFixPropertyField): (typeof PROPERTY_ROW_OF_FIELD)[DelayFixPropertyField] |
+| `propertyRowOf` | entry | function | `src/entity/document-model/schedule/delay-fix-methods.ts#propertyRowOf` | PI-1 | 修正案のプロパティの名（`AV-34` の `propertyField`）から 表 T-016 の行を返す。 |
 | `proposeDelayFixes` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#proposeDelayFixes` | PI-1 | 遅延診断の指摘（表 T-317 の `DX-3`）ごとに、表 T-373 の修正方法で修正案の行を作る（`FR-155`）。 |
 | `Resource` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Resource` | -- | interface Resource |
 | `reversedActualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#reversedActualMinutesOf` | PI-1 | 終わりが始まりより前の実績の長さ（分、`FR-011` の数え方）。 |
@@ -199,6 +207,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SystemTimeZone` | entry | interface | `src/entity/document-model/schedule/time-zone.ts#SystemTimeZone` | PI-1 | 型。 |
 | `Task` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Task` | -- | interface Task |
 | `taskByUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskByUid` | PI-1 | `uid` で引く。 |
+| `TaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TaskDelay` | -- | interface TaskDelay |
+| `TaskDiagnosisMark` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TaskDiagnosisMark` | -- | interface TaskDiagnosisMark |
 | `TaskGroup` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroup` | -- | interface TaskGroup |
 | `TaskGroupColor` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroupColor` | -- | type TaskGroupColor = Color |
 | `taskGroupDepthOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskGroupDepthOf` | PI-1 | タスクグループの深さ（最上位が 1）。 |
@@ -256,16 +266,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `textOfDayAt` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#textOfDayAt` | -- | function textOfDayAt(day: CalendarDay, time: string): string |
 | `utcWeekdayIndexOfSerial` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#utcWeekdayIndexOfSerial` | -- | function utcWeekdayIndexOfSerial(value: number): number |
 | `DelayReportWall` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportWall` | -- | interface DelayReportWall |
-| `Bottleneck` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#Bottleneck` | -- | interface Bottleneck extends DelayQuantities |
-| `DelayContribution` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayContribution` | -- | interface DelayContribution |
-| `DelayFinding` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayFinding` | -- | interface DelayFinding |
 | `DelayMarkerRow` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayMarkerRow` | -- | type DelayMarkerRow = 'DG-1' \| 'DG-2' \| 'DG-3' \| 'DG-4' |
-| `DelayQuantities` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayQuantities` | -- | interface DelayQuantities |
-| `DerivedParentTask` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DerivedParentTask` | -- | interface DerivedParentTask |
-| `DiagnosisBlocker` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisBlocker` | -- | interface DiagnosisBlocker |
 | `DiagnosisBlockerCause` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisBlockerCause` | -- | type DiagnosisBlockerCause = 'contradiction' \| 'derivedParentUndetermined' \| 'milestoneWithoutPredecessor' |
 | `DiagnosisMark` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisMark` | -- | type DiagnosisMark = 'unreliable' \| 'bottleneck' \| 'bottleneckPath' \| 'delay' |
-| `EndTaskDelay` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EndTaskDelay` | -- | interface EndTaskDelay |
 | `EstimatedDelayDiagnosticsReport` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EstimatedDelayDiagnosticsReport` | -- | interface EstimatedDelayDiagnosticsReport extends DelayDiagnosticsReport |
 | `estimatedFinishesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#estimatedFinishesOf` | -- | function estimatedFinishesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, string> |
 | `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], isLatest: boolean, dayAt: (text: StoredText) => CalendarDay \| null = dayOf): string \| null |
@@ -279,8 +282,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `lagMinutesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#lagMinutesOf` | -- | function lagMinutesOf(dependency: PredecessorLink): number \| null |
 | `markerRowOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#markerRowOf` | -- | function markerRowOf(mark: DiagnosisMark): DelayMarkerRow |
 | `parentTaskProgressToleranceOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#parentTaskProgressToleranceOf` | -- | function parentTaskProgressToleranceOf(settings: Pick<DocumentSettings, 'delayDiagnosisSettings'> \| undefined): number |
-| `TaskDelay` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TaskDelay` | -- | interface TaskDelay |
-| `TaskDiagnosisMark` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TaskDiagnosisMark` | -- | interface TaskDiagnosisMark |
 | `WorkingTimeWalk` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#WorkingTimeWalk` | -- | type WorkingTimeWalk = (from: number, minutes: number) => number |
 | `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar, spansOf: (atSerial: number) => readonly MinuteSpan[] = workingSpansReader(calendar)): WorkingTimeWalk |
 | `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
@@ -295,7 +296,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `numberIn` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#numberIn` | -- | function numberIn(finding: DelayFinding, name: string): number \| null |
 | `numbersIn` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#numbersIn` | -- | function numbersIn(finding: DelayFinding, name: string): readonly number[] |
 | `DelayFixSubject` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixSubject` | -- | interface DelayFixSubject |
-| `FixLogWriter` | file only | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | -- | interface FixLogWriter |
 | `ENTITY_ROWS` | file only | const | `src/entity/document-model/schedule/schedule-entities.ts#ENTITY_ROWS` | -- | const ENTITY_ROWS: readonly EntityRows[] = [ |
 | `assigneeNamesByTaskUid` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#assigneeNamesByTaskUid` | -- | function assigneeNamesByTaskUid(schedule: ScheduleData): ReadonlyMap<number, readonly string[]> |
 | `compareDates` | file only | function | `src/entity/document-model/schedule/schedule-search.ts#compareDates` | -- | function compareDates(left: string \| null, right: string \| null): number |
@@ -983,6 +983,20 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TableColumn` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableColumn` | -- | interface TableColumn |
 | `TableRow` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableRow` | -- | interface TableRow |
 | `TableRowsOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#TableRowsOutcome` | -- | type TableRowsOutcome = \| |
+| `ExpandedBatch` | file only | type | `src/adapter/agent-api-endpoint/planned-batch.ts#ExpandedBatch` | -- | type ExpandedBatch = { readonly ok: true; readonly batch: PlannedBatch } \| { readonly ok: false; readonly undrawnIndex: number } |
+| `PageExpansions` | file only | interface | `src/adapter/agent-api-endpoint/planned-batch.ts#PageExpansions` | -- | interface PageExpansions |
+| `plannedAsSent` | file only | function | `src/adapter/agent-api-endpoint/planned-batch.ts#plannedAsSent` | -- | function plannedAsSent(commands: readonly DocumentCommand[]): PlannedBatch |
+| `PlannedBatch` | file only | interface | `src/adapter/agent-api-endpoint/planned-batch.ts#PlannedBatch` | -- | interface PlannedBatch |
+| `VerticalZoomCommand` | file only | type | `src/adapter/agent-api-endpoint/planned-batch.ts#VerticalZoomCommand` | -- | type VerticalZoomCommand = Extract<DocumentCommand, { readonly type: 'verticalZoomIn' \| 'verticalZoomOut' \| 'verticalZoomTo' }> |
+| `withPageExpansions` | file only | function | `src/adapter/agent-api-endpoint/planned-batch.ts#withPageExpansions` | -- | function withPageExpansions(page: PageExpansions, commands: readonly DocumentCommand[]): ExpandedBatch |
+| `agentColumnKeyOf` | file only | function | `src/adapter/agent-api-endpoint/search-answer.ts#agentColumnKeyOf` | -- | function agentColumnKeyOf(column: string): string |
+| `CommentBoxSearchRow` | file only | interface | `src/adapter/agent-api-endpoint/search-answer.ts#CommentBoxSearchRow` | -- | interface CommentBoxSearchRow |
+| `searchAnswerOf` | file only | function | `src/adapter/agent-api-endpoint/search-answer.ts#searchAnswerOf` | -- | function searchAnswerOf(held: HeldSearchRows): SearchRows |
+| `SearchRows` | file only | interface | `src/adapter/agent-api-endpoint/search-answer.ts#SearchRows` | -- | interface SearchRows |
+| `TaskSearchRow` | file only | type | `src/adapter/agent-api-endpoint/search-answer.ts#TaskSearchRow` | -- | type TaskSearchRow = Pick<HeldTaskRow, 'taskUid' \| 'percentComplete' \| 'actualStart' \| 'actualFinish' \| 'milestone' \| 'taskGroupId'> & |
+| `SelectedItem` | file only | type | `src/adapter/agent-api-endpoint/selection-answer.ts#SelectedItem` | -- | type SelectedItem = \| { readonly type: 'task'; readonly taskUid: number } \| { readonly type: 'dependency'; readonly successorUid: number; readonly index: num... |
+| `Selection` | file only | interface | `src/adapter/agent-api-endpoint/selection-answer.ts#Selection` | -- | interface Selection |
+| `selectionAnswerOf` | file only | function | `src/adapter/agent-api-endpoint/selection-answer.ts#selectionAnswerOf` | -- | function selectionAnswerOf(held: HeldSelection): Selection |
 
 ## InputCommandTranslator (PI-18, `src/adapter/input-command-translator/input-command-translator.ts`)
 
@@ -990,6 +1004,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `acted` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#acted` | -- | function acted(action: InputAction): TranslatedInput |
 | `ActualEndHold` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#ActualEndHold` | -- | type ActualEndHold = 'GA-3' \| 'GA-4' \| 'GA-12' \| 'GA-13' \| 'GA-16' |
+| `AgentVerticalZoomCommand` | entry | type | `src/adapter/input-command-translator/zoom-and-fit.ts#AgentVerticalZoomCommand` | -- | type AgentVerticalZoomCommand = \| { readonly type: 'verticalZoomIn' } \| { readonly type: 'verticalZoomOut' } \| { readonly type: 'verticalZoomTo'; readonly ta... |
+| `agentVerticalZoomWrites` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#agentVerticalZoomWrites` | -- | function agentVerticalZoomWrites(context: InputContext, command: AgentVerticalZoomCommand): readonly DocumentCommand[] |
 | `Armed` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#Armed` | -- | type Armed = ArmModeArmedState |
 | `armedByEntry` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#armedByEntry` | -- | function armedByEntry(entry: string): Armed \| null |
 | `boxById` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#boxById` | -- | function boxById<Box extends { readonly id: string }>(boxes: readonly Box[], id: string): Box \| undefined |
@@ -1156,12 +1172,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `unstoredZoomWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#unstoredZoomWrites` | -- | function unstoredZoomWrites(context: InputContext): readonly DocumentCommand[] |
 | `verticalZoomAnswer` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#verticalZoomAnswer` | -- | function verticalZoomAnswer( context: InputContext, factor: number, pointerX: number \| null, pointerY: number \| null, ): TranslatedInput |
 | `VerticalZoomPlace` | file only | interface | `src/adapter/input-command-translator/zoom-and-fit.ts#VerticalZoomPlace` | -- | interface VerticalZoomPlace |
-| `verticalZoomSetOf` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#verticalZoomSetOf` | -- | function verticalZoomSetOf(zoomX: number, to: VerticalZoomPlace): DocumentCommand |
+| `verticalZoomSetOf` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#verticalZoomSetOf` | -- | function verticalZoomSetOf(zoomX: number, to: VerticalZoomPlace): readonly DocumentCommand[] |
 | `WheelZoomNotchesAnswer` | file only | interface | `src/adapter/input-command-translator/zoom-and-fit.ts#WheelZoomNotchesAnswer` | -- | interface WheelZoomNotchesAnswer |
 | `ZoomEntranceEnds` | file only | interface | `src/adapter/input-command-translator/zoom-and-fit.ts#ZoomEntranceEnds` | -- | interface ZoomEntranceEnds |
 | `ZoomOnScreen` | file only | interface | `src/adapter/input-command-translator/zoom-and-fit.ts#ZoomOnScreen` | -- | interface ZoomOnScreen |
 | `zoomOnScreen` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomOnScreen` | -- | function zoomOnScreen(context: InputContext): ZoomOnScreen |
-| `zoomSetOf` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomSetOf` | -- | function zoomSetOf(zoomX: number, zoomY: number): DocumentCommand |
+| `zoomSetOf` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomSetOf` | -- | function zoomSetOf(zoomX: number, zoomY: number): readonly DocumentCommand[] |
 | `zoomTimes` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomTimes` | -- | function zoomTimes(context: InputContext, factor: number, axis: 'x' \| 'y'): number |
 | `zoomWrites` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomWrites` | -- | function zoomWrites(...asked: Parameters<typeof zoomWritesLaid>): readonly DocumentCommand[] |
 | `zoomXCeiling` | file only | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomXCeiling` | -- | function zoomXCeiling(context: InputContext, isTimeOfDayVisible: boolean): number \| null |
@@ -2077,6 +2093,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingDefaultOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#settingDefaultOf` | -- | function settingDefaultOf<TValue>(dottedKey: string): TValue |
 | `shiftAmountText` | entry | function | `src/adapter/screen-renderer/notices.ts#shiftAmountText` | -- | function shiftAmountText(minutes: number): string |
 | `statusGlyphSvg` | entry | function | `src/adapter/screen-renderer/table-window.ts#statusGlyphSvg` | PI-37 | 表のステータスの値の頭に描く絵（`SQ-5`・`DT-1`・`RW-4`）。 |
+| `storedColumnOf` | entry | function | `src/adapter/screen-renderer/search-table-filters.ts#storedColumnOf` | -- | function storedColumnOf(column: SearchColumn): StoredColumn |
 | `tableAfterVisibilityChange` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableAfterVisibilityChange` | PI-37 | 表示の列の印の入れ外しを、表の値の「表示」の行へ当てる（`FR-151` の 表 T-353 の `TV-2`）。 |
 | `TableRowCells` | entry | interface | `src/adapter/screen-renderer/search-table-filters.ts#TableRowCells` | -- | interface TableRowCells |
 | `tableViewsOnTheirColumns` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableViewsOnTheirColumns` | PI-37 | 表の見え方から、その表に無い列の行 ID（表 T-372 の `column`）を持つ列のフィルターと並べ替えを外す（表 T-024a の `OP-18`）。 |
@@ -2207,7 +2224,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `STORED_COLUMN_OF_ROW` | file only | const | `src/adapter/screen-renderer/search-table-filters.ts#STORED_COLUMN_OF_ROW` | -- | const STORED_COLUMN_OF_ROW: Readonly<Record<SearchColumn, StoredColumn>> = |
 | `StoredColumn` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#StoredColumn` | -- | type StoredColumn = StoredColumnFilter['column'] |
 | `StoredColumnFilter` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#StoredColumnFilter` | -- | type StoredColumnFilter = NonNullable<TableView['columnFilters']>[number] |
-| `storedColumnOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#storedColumnOf` | -- | function storedColumnOf(column: SearchColumn): StoredColumn |
 | `StoredColumnSort` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#StoredColumnSort` | -- | type StoredColumnSort = NonNullable<TableView['columnSort']> |
 | `storedFilterOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#storedFilterOf` | -- | function storedFilterOf(filter: ColumnFilter): StoredColumnFilter \| null |
 | `StoredLook` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#StoredLook` | -- | type StoredLook = Pick<TableView, 'columnFilters' \| 'columnSort'> |
@@ -2922,4 +2938,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1315 name(s) leave through a public entry (680 of them published by table T-064), 1332 more are exported by a file and not by its entry.
+Totals: 1328 name(s) leave through a public entry (685 of them published by table T-064), 1335 more are exported by a file and not by its entry.
