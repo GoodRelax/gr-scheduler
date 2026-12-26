@@ -3192,7 +3192,8 @@
       "kind": "effectResult",
       "rows": [
        "DI-4",
-       "QN-4"
+       "QN-4",
+       "QN-20"
       ],
       "note": {
        "ja": "`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
@@ -3202,7 +3203,8 @@
       {
        "name": "question",
        "rows": [
-        "QN-4"
+        "QN-4",
+        "QN-20"
        ]
       }
      ]
@@ -3395,10 +3397,11 @@
     },
     {
      "name": "isOverwriteQuestion",
-     "condition": "confirmationStateMachine.question.question == 'QN-4'",
+     "condition": "confirmationStateMachine.question.question in ['QN-4', 'QN-20']",
      "evidence": [
       "DI-4",
-      "QN-4"
+      "QN-4",
+      "QN-20"
      ]
     },
     {

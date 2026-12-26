@@ -16,6 +16,7 @@ import {
   type MspdiFault,
   type MspdiNotice,
 } from '../../src/adapter/document-codec/mspdi-codec'
+import { GRS_NOTE_KEYS } from '../../src/adapter/document-codec/mspdi-child-placement'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { DEFAULT_CALENDAR_VALUES, blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { validateDocument } from '../fixtures/grs-document'
@@ -878,6 +879,16 @@ describe('the ordinary case -- one MSPDI in', () => {
   })
 })
 
+// Spec: W-9, EX-17, T-748
+// Why: a # key is no MSPDI name, so W-9 does not judge its spelling; it must be a note table T-748 lists for the holder.
+const PROJECT_NOTE_KEYS: readonly string[] = [GRS_NOTE_KEYS.importedNamespace]
+
+const carriedNameFaults = (names: readonly string[], notes: readonly string[]): readonly string[] =>
+  names.flatMap((name) => {
+    if (name.startsWith('#')) return notes.includes(name) ? [] : [`${name}: a note key table T-748 does not list here`]
+    return name === name.toLowerCase() ? [`${name}: lowercased, not the partner spelling`] : []
+  })
+
 describe('table T-058 -- the column-by-column mapping', () => {
   // Spec: IMPS-418
   it('puts every exchanged column where its row says (one case, every row)', () => {
@@ -939,14 +950,18 @@ describe('table T-058 -- the column-by-column mapping', () => {
   it('keeps the partner spelling of a carried name (W-9 of table T-006a)', () => {
     const document = accepted(BASE_TEXT)
     const project = instanceOf(document, 'Project')
-    // Why: EX-15 keeps the source's namespace URI under the key xmlns, which is no carried element name.
-    const names = Object.keys(passthroughOfHolder(project)).filter((name) => name !== 'xmlns')
-    expect(names.length, 'the fixture brings scalars this software does not use').toBeGreaterThan(0)
-    for (const name of names) {
-      expect(name, 'a carried name is the partner spelling, not a lowercased one').not.toBe(
-        name.toLowerCase(),
-      )
-    }
+    const names = Object.keys(passthroughOfHolder(project))
+    expect(names.filter((name) => !name.startsWith('#')).length, 'the fixture brings scalars this software does not use').toBeGreaterThan(0)
+    expect(names, 'EX-15: the namespace URI is held under the note #xmlns').toContain(GRS_NOTE_KEYS.importedNamespace)
+    expect(carriedNameFaults(names, PROJECT_NOTE_KEYS)).toEqual([])
+  })
+
+  // Spec: W-9, EX-17, T-748
+  it('the W-9 judge goes red on a lowercased name and on a # key table T-748 does not list for the holder', () => {
+    expect(carriedNameFaults(['SaveVersion', GRS_NOTE_KEYS.importedNamespace], PROJECT_NOTE_KEYS)).toEqual([])
+    expect(carriedNameFaults(['saveversion'], PROJECT_NOTE_KEYS)).toEqual(['saveversion: lowercased, not the partner spelling'])
+    expect(carriedNameFaults(['#unlisted'], PROJECT_NOTE_KEYS)).toEqual(['#unlisted: a note key table T-748 does not list here'])
+    expect(carriedNameFaults([GRS_NOTE_KEYS.stopCountedFrom], PROJECT_NOTE_KEYS), 'a Task note is no Project note').toHaveLength(1)
   })
 })
 

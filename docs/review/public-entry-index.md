@@ -664,6 +664,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
+| `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 表示するタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
 | `AnnotationAnchor` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationAnchor` | PI-9 | 型。 |
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
 | `baseChangeCommandOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseChangeCommandOf` | PI-9 | 選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え） |
@@ -829,6 +830,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `newlyIssuedUidsOf` | file only | function | `src/use-case/edit-document/task-paste.ts#newlyIssuedUidsOf` | -- | function newlyIssuedUidsOf(data: ScheduleData, uids: readonly number[]): { readonly uidOf: ReadonlyMap<number, number>; readonly mark: number } |
 | `pasteTasks` | file only | function | `src/use-case/edit-document/task-paste.ts#pasteTasks` | -- | function pasteTasks( document: Document, command: TaskCommandOf<'pasteTasks'>, within: WorkingCalendar, ): EditResult |
 | `withInferredCopyParents` | file only | function | `src/use-case/edit-document/task-paste.ts#withInferredCopyParents` | -- | function withInferredCopyParents( after: ScheduleData, sources: readonly Task[], paired: readonly Task[], uidOf: ReadonlyMap<number, number>, ): readonly Task[] |
+| `actualOrderRefusalOf` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#actualOrderRefusalOf` | -- | function actualOrderRefusalOf(before: Document, after: Document, command: string): Refusal \| null |
 | `beginTaskActual` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#beginTaskActual` | -- | function beginTaskActual( document: Document, command: TaskCommandOf<'beginTaskActual'>, task: Task, within: WorkingCalendar, ): EditResult |
 | `cycleTaskProgressStatusInDocument` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskProgressStatusInDocument` | -- | function cycleTaskProgressStatusInDocument( document: Document, command: TaskCommandOf<'cycleTaskProgressStatus'>, task: Task, within: WorkingCalendar, ): Ed... |
 | `pastedCopyOf` | file only | function | `src/use-case/edit-document/task-plan-actual.ts#pastedCopyOf` | -- | function pastedCopyOf(task: Task, data: ScheduleData, within: WorkingCalendar): Task |
@@ -1309,18 +1311,22 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `comparedGrsJsonVersions` | file only | function | `src/adapter/document-codec/json-codec.ts#comparedGrsJsonVersions` | -- | function comparedGrsJsonVersions(left: GrsJsonVersionParts, right: GrsJsonVersionParts): number |
 | `GrsJsonVersionParts` | file only | interface | `src/adapter/document-codec/json-codec.ts#GrsJsonVersionParts` | -- | interface GrsJsonVersionParts |
 | `grsJsonVersionPartsOf` | file only | function | `src/adapter/document-codec/json-codec.ts#grsJsonVersionPartsOf` | -- | function grsJsonVersionPartsOf(version: unknown): GrsJsonVersionParts \| null |
+| `GRS_NOTE_KEYS` | file only | const | `src/adapter/document-codec/mspdi-child-placement.ts#GRS_NOTE_KEYS` | -- | const GRS_NOTE_KEYS = |
 | `HeldValues` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#HeldValues` | -- | type HeldValues = Readonly<Record<string, MspdiValue>> |
 | `holdsPj15Only` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#holdsPj15Only` | -- | function holdsPj15Only(held: HeldValues, path: string): boolean |
+| `isGrsNoteKey` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#isGrsNoteKey` | -- | function isGrsNoteKey(name: string): boolean |
 | `isHeldValues` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#isHeldValues` | -- | function isHeldValues(value: MspdiValue \| undefined): value is HeldValues |
+| `isXmlElementName` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#isXmlElementName` | -- | function isXmlElementName(name: string): boolean |
 | `mspdiElementOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#mspdiElementOf` | -- | function mspdiElementOf(element: XmlElement, path: string): MspdiElement \| undefined |
 | `PARENT_ORDERS` | file only | const | `src/adapter/document-codec/mspdi-child-placement.ts#PARENT_ORDERS` | -- | const PARENT_ORDERS: ReadonlyMap<string, ParentOrder> = new Map( |
 | `ParentPath` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#ParentPath` | -- | type ParentPath = keyof typeof childOrder.parents |
 | `passthroughOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#passthroughOf` | -- | function passthroughOf(element: XmlElement, path: string, consumed: readonly string[]): Passthrough \| undefined |
 | `PlacedChild` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#PlacedChild` | -- | interface PlacedChild |
 | `projectPassthroughOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#projectPassthroughOf` | -- | function projectPassthroughOf(root: XmlElement, consumed: readonly string[]): Passthrough \| undefined |
+| `unwritableKeysOf` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#unwritableKeysOf` | -- | function unwritableKeysOf(held: HeldValues, path: string): readonly string[] |
 | `writtenChildren` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenChildren` | -- | function writtenChildren( path: string, named: readonly PlacedChild[], passthrough: Passthrough \| undefined, ): readonly XmlElement[] |
 | `WrittenLists` | file only | interface | `src/adapter/document-codec/mspdi-child-placement.ts#WrittenLists` | -- | interface WrittenLists |
-| `writtenLists` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenLists` | -- | function writtenLists( lists: readonly (readonly [string, readonly XmlElement[]])[], carried: Passthrough \| undefined, namespaceKey: string, ): WrittenLists |
+| `writtenLists` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenLists` | -- | function writtenLists( lists: readonly (readonly [string, readonly XmlElement[]])[], carried: Passthrough \| undefined, ): WrittenLists |
 | `writtenMspdiElement` | file only | function | `src/adapter/document-codec/mspdi-child-placement.ts#writtenMspdiElement` | -- | function writtenMspdiElement(name: string, element: MspdiElement, path: string): XmlElement |
 | `BYTE_ORDER_MARK` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#BYTE_ORDER_MARK` | -- | const BYTE_ORDER_MARK = '\uFEFF' |
 | `childOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#childOf` | -- | function childOf(element: XmlElement, name: string): XmlElement \| null |
@@ -1333,8 +1339,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `mspdiVersionOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#mspdiVersionOf` | -- | function mspdiVersionOf(scheduleData: ScheduleData): 'mspdi12' \| 'mspdi15' |
 | `notice` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#notice` | -- | function notice(at: string, what: string): MspdiNotice |
 | `PATHS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#PATHS` | -- | const PATHS = |
-| `rowsInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#rowsInTreeOrder` | -- | function rowsInTreeOrder<Row, Key>( rows: readonly Row[], keyOf: (row: Row) => Key, parentOf: (row: Row) => Key \| undefined, rankOf: (row: Row) => number \| u... |
-| `tasksInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#tasksInTreeOrder` | -- | function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] |
 | `textColumn` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#textColumn` | -- | function textColumn(element: XmlElement, name: string): string \| null |
 | `wholeNumberOf` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#wholeNumberOf` | -- | function wholeNumberOf(raw: string \| null \| undefined): number \| null |
 | `withoutLeadingByteOrderMark` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#withoutLeadingByteOrderMark` | -- | function withoutLeadingByteOrderMark(text: string): string |
@@ -1349,7 +1353,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WrittenFadeValues` | file only | interface | `src/adapter/document-codec/mspdi-fade-frames.ts#WrittenFadeValues` | -- | interface WrittenFadeValues |
 | `writtenFadeValues` | file only | function | `src/adapter/document-codec/mspdi-fade-frames.ts#writtenFadeValues` | -- | function writtenFadeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenFadeValues |
 | `ImportedTaskGroups` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#ImportedTaskGroups` | -- | interface ImportedTaskGroups |
+| `rowsInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#rowsInTreeOrder` | -- | function rowsInTreeOrder<Row, Key>( rows: readonly Row[], keyOf: (row: Row) => Key, parentOf: (row: Row) => Key \| undefined, rankOf: (row: Row) => number \| u... |
 | `taskGroupsFromTasks` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#taskGroupsFromTasks` | -- | function taskGroupsFromTasks(rows: readonly WbsRow[], maxGroupDepth: number): ImportedTaskGroups |
+| `tasksInTreeOrder` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#tasksInTreeOrder` | -- | function tasksInTreeOrder(tasks: readonly Task[]): readonly Task[] |
 | `WbsRow` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WbsRow` | -- | interface WbsRow |
 | `mspdiFault` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#mspdiFault` | -- | function mspdiFault(at: string, what: string): MspdiFault |
 | `readXml` | file only | function | `src/adapter/document-codec/mspdi-xml.ts#readXml` | -- | function readXml(text: string): XmlReading |
@@ -1669,6 +1675,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `NOTICE_REASON_OF_FILE_FAULT` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_FILE_FAULT` | -- | const NOTICE_REASON_OF_FILE_FAULT: Readonly< Record<DocumentFileFaultReason, NoticeReason \| null> > = |
 | `NOTICE_REASON_OF_SPENT_ENTRANCE` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#NOTICE_REASON_OF_SPENT_ENTRANCE` | -- | const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly< Record<SpentEntranceSituation, NoticeReason> > = |
 | `noticeCountsOfImportRefusals` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#noticeCountsOfImportRefusals` | -- | function noticeCountsOfImportRefusals( refusals: readonly { readonly rule: string }[], ): ReadonlyMap<ImportRefusalRow, number> |
+| `overwriteQuestionAskersOf` | file only | function | `src/framework/single-html-shell/outcome-notices-and-questions.ts#overwriteQuestionAskersOf` | -- | function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) |
 | `PAGE_VERSION_QUESTION_ASKED` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PAGE_VERSION_QUESTION_ASKED` | -- | const PAGE_VERSION_QUESTION_ASKED: SessionEvent = |
 | `PICTURE_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PICTURE_COPIED_REASON` | -- | const PICTURE_COPIED_REASON: NoticeReason = 'RS-68' |
 | `PROMPT_COPIED_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#PROMPT_COPIED_REASON` | -- | const PROMPT_COPIED_REASON: NoticeReason = 'RS-65' |
@@ -2873,4 +2880,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1308 name(s) leave through a public entry (678 of them published by table T-064), 1290 more are exported by a file and not by its entry.
+Totals: 1309 name(s) leave through a public entry (679 of them published by table T-064), 1296 more are exported by a file and not by its entry.

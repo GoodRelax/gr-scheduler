@@ -18,12 +18,13 @@ import type {
   ScreenSession,
   SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { DocumentFileFaultReason } from '../../adapter/file-gateway/file-gateway'
+import type { ChosenWriteDestination, DocumentFileFaultReason } from '../../adapter/file-gateway/file-gateway'
 import type { RasterFaultReason } from '../../adapter/image-exporter/image-exporter'
 import type { InputAction, SpentEntranceSituation } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId } from '../../adapter/screen-renderer/screen-renderer'
 import type { importDocument } from '../../use-case/import-document/import-document'
 import { NOTICE_DISPLAY_OF_REASON } from '../../use-case/advance-screen-session/advance-screen-session'
+import type { DocumentFileFlowHands } from './document-file-flow'
 import type { ImportRefusalRow, MergeCandidateLine, StartupNoticeReason } from './frame-loop'
 
 export const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92'
@@ -244,4 +245,40 @@ export function mergeCandidateLineOf(candidate: MappingRefusal['candidates'][num
       ? {}
       : { originMatchedName: candidate.alsoMatchedByOrigin.incomingTaskName }),
   }
+}
+
+const OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-4'
+const OTHER_FILE_OVERWRITE_QUESTION: ConfirmationQuestion = 'QN-20'
+
+// Why: continuations, not states: the machine's effects settle them (CR-460 decision 5).
+/** @purity non-pure */
+export function overwriteQuestionAskersOf(hands: Pick<DocumentFileFlowHands, 'sendFromFlow'>) {
+  let settleOverwrite: ((isProceeding: boolean) => void) | null = null
+
+  /** @purity non-pure */
+  function askToWriteOver(asked: ConfirmationQuestion): Promise<boolean> {
+    return new Promise<boolean>(/** @purity non-pure */ (answer) => {
+      settleOverwrite = answer
+      const question: FileFlowQuestion = { manner: CONFIRMATION_MANNER, question: asked, items: [] }
+      hands.sendFromFlow({ type: 'overwriteQuestionRaised', question })
+    })
+  }
+
+  // Spec: DI-4, QN-4, T-290
+  /** @purity non-pure */
+  const askToWriteOverDestination = (): Promise<boolean> => askToWriteOver(OVERWRITE_QUESTION)
+
+  // Spec: DI-4, QN-20
+  /** @purity non-pure */
+  const askToWriteOverOtherFile = async (there: ChosenWriteDestination): Promise<boolean> =>
+    there.kind === 'empty' || (await askToWriteOver(OTHER_FILE_OVERWRITE_QUESTION))
+
+  /** @purity non-pure */
+  function answerOverwriteQuestion(isProceeding: boolean): void {
+    const settle = settleOverwrite
+    settleOverwrite = null
+    settle?.(isProceeding)
+  }
+
+  return { askToWriteOverDestination, askToWriteOverOtherFile, answerOverwriteQuestion }
 }
