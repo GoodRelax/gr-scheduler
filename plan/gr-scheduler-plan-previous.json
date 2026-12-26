@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-26T09:00:00"
+      "statusDate": "2026-12-26T09:45:00"
     },
     "calendars": [
       {
@@ -18857,7 +18857,7 @@
         "start": "2026-12-26T16:30:00",
         "finish": "2026-12-27T02:05:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table D 19 h x 0.5. The narrowest seat.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): table D 19 h x 0.5. The narrowest seat. pmo-10 2026-12-26T09:45: the spec of the 31 + 22 omitted rulings (898) rides with this CR.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19301,11 +19301,11 @@
       },
       {
         "uid": 898,
-        "name": "🌑 閉じていない裁定(指示のまま 731 行)を全部当てる(量は未定、段 C の報告の後)",
+        "name": "🌑 閉じていない裁定を当てる(入れ忘れ: 見える物 22 行・仕様の文 31 行、BGQA89 の答え次第で小さなコード 3 つ。台帳だけ古い 462 行は統合役の文の案で)",
         "start": "2026-12-27T12:05:00",
         "finish": "2026-12-28T00:05:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the amount is not known until the stage C report; 12 h placeholder, the forecast carries this range.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): the amount is not known until the stage C report; 12 h placeholder, the forecast carries this range. pmo-10 2026-12-26T09:45: stage C counted (BOSS-Coordinator 09:42): ledger-only 462 rows (the integrator fixes them by a TSV of sentences; 203 need a decision first); real omissions before the beta: 22 rows visible to people or AI and 31 spec-only rows; 11 rows wait for the owner (BGQA89, 9 questions; recommended answers add 3 small code jobs); 23 rows were already after the beta (uids 211, 212, 213, 243, 245, 246, 298, 46, 35, 29, 30, 297, 19) and stay. About one Designer spec pass and two Implementer waves; goes with the Agent API names of stage 1. The 12 h placeholder stays; the extra Designer time (about 2.5 h) fits in the 2.9 h before the owner slot of 12-28 09:00.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -37043,6 +37043,14 @@
         "name": "PMO child session"
       },
       "changeDescription": "Plan change, plan A (owner BGQA87 q2 b: the 13 SHOULD items too, before the beta). Previous plan saved (af990143e). Deadline 2027-01-03 23:59 (owner BGQA86 q4: 01-03 is a must, at the latest 01-04 by 12:00; owner holidays to 01-04, nothing on 01-04 afternoon); the plan calendar treats 12-26 to 01-04 as holidays. New 881-903 in stages: 0 spec wording and tools (now), 1 all decided Agent API names with Agent API 2.0.0 and the spec CR for the layer moves and splits, 2-3 layer moves, 13 file splits and the SHOULD items, 4 RVF-48 and RVF-52 last; 897-898 cause analysis and prevention: a check for unclosed rulings and applying the 731 open rows (amount unknown until the stage C report). External items first, RVF-69, 49, 48, 52 last. Durations are the audit table times scaled by the PR 160-170 actuals (Implementer and checks x0.4, Designer x0.5). Forecast beta 12-28 16:32 if the AI seats run without stopping; as late as 01-03 evening with the token budget short until 12-30 19:00 and the open amount of 898. Consult points with the owner: 12-31 21:00 (stage 3 not merged: drop RVF-69, 49, 48, 52?) and 01-02 21:00 (final merge not done). Delay Diagnosis: unreliable 0, findings 0."
+    },
+    {
+      "changedAt": "2026-12-26T00:45:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (task name): 898 now names the counted omissions (22 visible rows, 31 spec rows, 3 small code jobs if BGQA89 goes as recommended; 462 ledger-only rows by the integrator). Previous plan saved (7dbf97b5f). CR-833 and CR-837 belong to uid 35 (uid 18 notes: CR-833..838 drafted, applied by 35). The second merge starts its GT-2 about 11:00 at the earliest, inside 859 (11:41-12:41), so the UAT at 13:26 and the forecast 12-28 16:32 do not move."
     }
   ]
 }
