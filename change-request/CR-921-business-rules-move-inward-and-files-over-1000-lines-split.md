@@ -207,7 +207,7 @@
 
 ## 7. RVF-49: pure と non-pure を分ける（61 ファイルの全部）
 
-オーナーは期限切れの SHOULD を全部直すと決めた（BGQA86 の問 4）。最初の版の `UD-6`（純粋な側を残してよいとき）は取り下げ、61 ファイルの全部を波に入れる。
+オーナーは期限切れの SHOULD を全部直すと決めた（BGQA86 の問 4）。61 ファイルの全部を波に入れる。内へ出せない純粋な関数は、BGQA102 の問 1 の a で今のファイルに残すと決まり、表 T-276 の `UD-6` に書いた（最初の版の `UD-6` は、レビューの H4・H5 で一度取り下げ、BGQA102 の答えで書き直した）。
 
 - 数え方: 13 節の `both.py` が両方を持つ 61 ファイルを出し、`purefw.mjs`（`/mnt/project-files/b-cr921/`）が `Framework` の 57 ファイルの純粋な関数 515 を 1 つずつ見る。関数が `Framework` の名・`node:` の名・ブラウザーの型（`HTMLElement`・`KeyboardEvent`・`WebSocket` ほか）か、3 種の名を読む同じファイルの宣言を読めば「内へ出せない」、読まなければ「内へ出せる」とした。出力は `purefw-head.tsv`。
 - ⚠️ 機械の見立ては「内へ出せる」の下限である。殻の別名（`ResourceListWindow` ほか）を読むだけの関数は「内へ出せない」に数えたが、5.1 のとおり元の型で書けば出せる。波の席は関数ごとに 5.1 の 3 つの解き方を当て直す。
@@ -243,6 +243,7 @@
 | `UF-167` | `task-group-band-ceiling-cache.ts` | `isSameBandSettings`・`isSameBand`・`heldCeilingOf` | 殻が保持する帯の値を比べる |
 | `UF-229` | `task-group-grab-scroll.ts` | `turnedGrabScrollPlace` | 殻の書き込みの門（`placeWithTop`）を読む |
 
+- ⚠️ 上の表の `isSameBandSettings`（引数は `DocumentSettings` だけ）と `turnedGrabScrollPlace`（読む `placeWithTop` も純粋な関数で、引数は `DocumentSettings` と表示の位置）は、`UD-6` の条件（内へ出すと内の層が外の言葉を読む）に当たらない見込みがある（レビューの M6）。波 3c は 2 つに 5.1 の解き方を当て直し、内へ出せるなら出して、Designer が表 T-075 の 2 行から名を消す。
 - ほかの 39 ファイルの内へ出せない関数は、波 2a・2b・2c・3a・3b・3c が 5.1 の解き方を当てた後に決まる。各波の報告の名と理由を、Designer が表 T-075 の行に書き足す。
 
 ## 8. 波（3 本の Implementer が並べて直せる形）
@@ -306,7 +307,7 @@
 
 **波 3b の範囲の引き直し**: `CR-919` の波 A（PR 201）は、`UF-272` `implied-parent-derivation.ts` と `UF-258` `delay-fix-tables.ts` へ一部を先に出す。3b の席は、PR 201 が入った木で 6 節の `delay-diagnostics.ts`・`delay-diagnostics-report.ts` の範囲を関数の名で引き直し、`UF-272`・`UF-258` に既にある関数を範囲から引く。先に出した関数の名は PR 201 の本文か波 A の報告から写す（本 CR を書いた頭 `3d734d68` では、PR 201 の説明にも差分にも、先に出した関数はまだ無い）。
 
-**波 2c・3c の指示**: 関数ごとに 5.1 の 3 つの解き方を当てる。行き先に合うユニットが表 T-075 に無いときは、新しいファイルを作らずに止まり、BOSS-Coordinator に頼む（表 T-075 の行は Designer が足す）。内へ出せない関数は名と行と理由を報告に書く。⚠️ 移した関数に注を足して木の注の割合（検査 55、今 6,653 行で許す上限は 6,687 行）を超えるときは、基準線を上げずに BOSS-Coordinator に問う（`JDG-4777`）。
+**波 2c・3c の指示**: 関数ごとに 5.1 の 3 つの解き方を当てる。行き先に合うユニットが表 T-075 に無いときは、新しいファイルを作らずに止まり、BOSS-Coordinator に頼む（表 T-075 の行は Designer が足す）。内へ出せない関数は名と行と理由を報告に書く。3c は、`UD-6` で残した `isSameBandSettings`・`turnedGrabScrollPlace` にも解き方を当て直す（7 節の ⚠️）。⚠️ 移した関数に注を足して木の注の割合（検査 55、今 6,653 行で許す上限は 6,687 行）を超えるときは、基準線を上げずに BOSS-Coordinator に問う（`JDG-4777`）。
 
 ⚠️ **どの筋も同じ時期に触る共有のファイル**（レビューの M5）: `file-size-baseline.txt`（1 ファイル 1 行）、`W4-adapter.md`・`W5-framework.md`、`spec-ch5-01.md` の表 T-075（1a・2a・3a が行を消す）、`retired.py`、`framework-pure-units-roster.txt`、`published-entries.json`、`test-inventory.md`、各コンポーネントの入口（`advance-screen-session.ts`・`screen-renderer.ts`・`input-command-translator.ts`・`document-codec.ts`・`mcp-tool-translator.ts`・`run-delay-diagnostics.ts`）。どの波も、共有のファイルには自分の行だけを足すか消す。行が隣り合って衝突したら、**後に入る波の席か Integrator が取り込みで解く**（どちらの行も残す）。生成物（`test-inventory.md`・`public-entry-index.md` ほか）は Integrator が作り直す。
 
@@ -501,4 +502,6 @@ print('files', len(rows), file=sys.stderr)
 | 2 回目 R6（`W4-adapter.md` の `UF-294`） | 当てた。波 2b | `W4-adapter.md` |
 | 取次の 2 ファイル | BGQA102 の答え a で、どの波も触らない | 7 節、8 節 |
 | BGQA102 の答え（問 1 の a） | 表 T-276 に `UD-6` を書き、7 ファイルの残す関数の名と理由を表 T-075 に書いた | 0 の ②、7 節、表 T-276・T-075 |
+| 3 回目 M6（`UD-6` に当たらない見込みの 2 関数） | 当てた。波 3c が解き方を当て直し、出せれば表 T-075 から名を消す | 7 節 |
+| 3 回目 L4（7 節の頭の文） | 当てた | 7 節 |
 | PR 197（`edit-task.ts`）・PR 201 | 2a の前提に PR 197。3b は PR 201 が先に出した分を引く | 4 節、8 節 |
