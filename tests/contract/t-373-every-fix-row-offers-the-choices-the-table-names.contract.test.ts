@@ -61,7 +61,7 @@ const MILESTONE_DONE_BEFORE_PREDECESSOR = (): Document =>
 
 interface RowCase {
   readonly fixRow: string
-  readonly findingRow: string
+  readonly viewpoint: string
   readonly taskUid: number
   readonly make: () => Document
   readonly choices?: number
@@ -72,26 +72,26 @@ interface RowCase {
 const CASES: readonly RowCase[] = [
   {
     fixRow: 'FA-1',
-    findingRow: 'VC-1',
+    viewpoint: 'VC-1',
     taskUid: 1,
     choices: 3,
     make: () => documentOf([span(1, '05-10', '05-11', { after: [[3, FS]] }), span(2, '05-12', '05-13', { after: [[1, FS]] }), span(3, '05-14', '05-17', { after: [[2, FS]] })], { statusDate: BEFORE_MAY }),
   },
-  { fixRow: 'FA-2', findingRow: 'VC-2', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-11', { after: [[1, FS]] })], { statusDate: BEFORE_MAY }) },
-  { fixRow: 'FA-3', findingRow: 'VC-3', taskUid: 2, make: () => documentOf([span(1, '05-10', '05-11'), span(2, '05-12', '05-13', { after: [[1, FS], [1, FS]] })], { statusDate: BEFORE_MAY }) },
-  { fixRow: 'FA-4', findingRow: 'VC-4', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { milestone: true })], { statusDate: BEFORE_MAY }) },
+  { fixRow: 'FA-2', viewpoint: 'VC-2', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-11', { after: [[1, FS]] })], { statusDate: BEFORE_MAY }) },
+  { fixRow: 'FA-3', viewpoint: 'VC-3', taskUid: 2, make: () => documentOf([span(1, '05-10', '05-11'), span(2, '05-12', '05-13', { after: [[1, FS], [1, FS]] })], { statusDate: BEFORE_MAY }) },
+  { fixRow: 'FA-4', viewpoint: 'VC-4', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { milestone: true })], { statusDate: BEFORE_MAY }) },
   {
     fixRow: 'FA-5',
-    findingRow: 'VC-5',
+    viewpoint: 'VC-5',
     taskUid: 1,
     // Why: a GRS JSON read recounts percentComplete (FR-012), so VC-5 stands on a zero-length task only (T-310).
     make: () => documentOf([{ uid: 1, start: S('05-10'), finish: S('05-10'), actualFinish: F('05-10'), percentComplete: 100 }], { statusDate: AFTER_MAY }),
   },
-  { fixRow: 'FA-6', findingRow: 'VC-6', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualFinish: F('05-14'), percentComplete: 100 })], { statusDate: AFTER_MAY }) },
-  { fixRow: 'FA-7', findingRow: 'VC-7', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { stop: F('05-12') })], { statusDate: AFTER_MAY }) },
+  { fixRow: 'FA-6', viewpoint: 'VC-6', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualFinish: F('05-14'), percentComplete: 100 })], { statusDate: AFTER_MAY }) },
+  { fixRow: 'FA-7', viewpoint: 'VC-7', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { stop: F('05-12') })], { statusDate: AFTER_MAY }) },
   {
     fixRow: 'FA-9',
-    findingRow: 'VC-9',
+    viewpoint: 'VC-9',
     taskUid: 1,
     make: () => documentOf([
       span(1, '05-10', '05-21', { actualStart: S('05-10'), actualFinish: F('05-21'), percentComplete: 100 }),
@@ -100,7 +100,7 @@ const CASES: readonly RowCase[] = [
   },
   {
     fixRow: 'FA-10',
-    findingRow: 'VC-10',
+    viewpoint: 'VC-10',
     taskUid: 1,
     make: () => documentOf([
       span(1, '05-10', '05-21'),
@@ -110,57 +110,57 @@ const CASES: readonly RowCase[] = [
   },
   {
     fixRow: 'FA-11',
-    findingRow: 'VC-11',
+    viewpoint: 'VC-11',
     taskUid: 1,
     make: () => documentOf([span(1, '05-10', '05-21'), span(2, '05-10', '05-14', { parent: 1 }), span(3, '05-17', '05-26', { parent: 1 })], { statusDate: BEFORE_MAY }),
   },
   {
     fixRow: 'FA-12',
-    findingRow: 'VC-12',
+    viewpoint: 'VC-12',
     taskUid: 1,
     make: () => documentOf([span(1, '05-10', '05-21', { actualStart: S('05-12') }), span(2, '05-10', '05-21', { parent: 1, actualStart: S('05-10') })], { statusDate: AFTER_MAY }),
   },
   {
     fixRow: 'FA-13',
-    findingRow: 'VC-13',
+    viewpoint: 'VC-13',
     taskUid: 2,
     make: () => documentOf([
       span(1, '05-10', '05-14', { actualStart: S('05-10'), percentComplete: 40 }),
       span(2, '05-17', '05-21', { actualStart: S('05-17'), actualFinish: F('05-21'), percentComplete: 100, after: [[1, FS]] }),
     ], { statusDate: AFTER_MAY }),
   },
-  { fixRow: 'FA-14', findingRow: 'VC-14', taskUid: 2, make: MILESTONE_DONE_BEFORE_PREDECESSOR },
-  { fixRow: 'FA-15', findingRow: 'VC-15', taskUid: 2, make: () => documentOf([span(1, '05-10', '05-14'), span(2, '05-10', '05-12', { after: [[1, FS]] })], { statusDate: BEFORE_MAY }) },
-  { fixRow: 'FA-16', findingRow: 'VS-1', taskUid: 2, make: () => documentOf([span(1, '05-10', '05-21'), span(2, '05-10', '05-14', { parent: 1, after: [[1, SS]] })], { statusDate: BEFORE_MAY }) },
-  { fixRow: 'FA-17', findingRow: 'VS-2', taskUid: 1, make: () => documentOf([milestoneOn(1, '05-10'), span(2, '05-10', '05-14', { parent: 1 })], { statusDate: BEFORE_MAY }) },
+  { fixRow: 'FA-14', viewpoint: 'VC-14', taskUid: 2, make: MILESTONE_DONE_BEFORE_PREDECESSOR },
+  { fixRow: 'FA-15', viewpoint: 'VC-15', taskUid: 2, make: () => documentOf([span(1, '05-10', '05-14'), span(2, '05-10', '05-12', { after: [[1, FS]] })], { statusDate: BEFORE_MAY }) },
+  { fixRow: 'FA-16', viewpoint: 'VS-1', taskUid: 2, make: () => documentOf([span(1, '05-10', '05-21'), span(2, '05-10', '05-14', { parent: 1, after: [[1, SS]] })], { statusDate: BEFORE_MAY }) },
+  { fixRow: 'FA-17', viewpoint: 'VS-2', taskUid: 1, make: () => documentOf([milestoneOn(1, '05-10'), span(2, '05-10', '05-14', { parent: 1 })], { statusDate: BEFORE_MAY }) },
   {
     fixRow: 'FA-18',
-    findingRow: 'VS-3',
+    viewpoint: 'VS-3',
     taskUid: 2,
     make: () => documentOf([span(1, '05-10', '05-14'), span(2, '05-17', '05-21', { actualStart: S('05-17'), percentComplete: 20, after: [[1, FS]] })], { statusDate: '2027-05-18T00:00:00' }),
   },
   {
     fixRow: 'FA-19',
-    findingRow: 'VS-4',
+    viewpoint: 'VS-4',
     taskUid: 2,
     make: () => documentOf([
       span(1, '05-03', '05-07', { actualStart: S('05-03'), actualFinish: F('05-20'), percentComplete: 100 }),
       span(2, '05-10', '05-14', { actualStart: S('05-12'), actualFinish: F('05-14'), percentComplete: 100, after: [[1, FS]] }),
     ], { statusDate: AFTER_MAY }),
   },
-  { fixRow: 'FA-20', findingRow: 'VS-5', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('06-05'), percentComplete: 10 })], { statusDate: '2027-05-31T17:00:00' }) },
+  { fixRow: 'FA-20', viewpoint: 'VS-5', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('06-05'), percentComplete: 10 })], { statusDate: '2027-05-31T17:00:00' }) },
   {
     fixRow: 'FA-21',
-    findingRow: 'VS-6',
+    viewpoint: 'VS-6',
     taskUid: 1,
     // Why: the parent's point is the day after its stop (05/27); the child's, with no vertex, is the status date (05/14).
     make: () => documentOf([span(1, '05-10', '05-28', { actualStart: S('05-10'), stop: F('05-26') }), span(2, '05-10', '05-28', { parent: 1 })], { statusDate: '2027-05-14T17:00:00' }),
   },
-  { fixRow: 'FA-22', findingRow: 'VO-1', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14')], { statusDate: AFTER_MAY }) },
-  { fixRow: 'FA-23', findingRow: 'VO-2', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10'), percentComplete: 50 })], { statusDate: AFTER_MAY }) },
+  { fixRow: 'FA-22', viewpoint: 'VO-1', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14')], { statusDate: AFTER_MAY }) },
+  { fixRow: 'FA-23', viewpoint: 'VO-2', taskUid: 1, make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10'), percentComplete: 50 })], { statusDate: AFTER_MAY }) },
   {
     fixRow: 'FA-24',
-    findingRow: 'VO-3',
+    viewpoint: 'VO-3',
     taskUid: 1,
     make: () => documentOf([
       span(1, '05-10', '05-14', { actualStart: S('05-10'), percentComplete: 50 }),
@@ -169,14 +169,14 @@ const CASES: readonly RowCase[] = [
   },
   {
     fixRow: 'FA-25',
-    findingRow: 'VO-4',
+    viewpoint: 'VO-4',
     taskUid: 3,
     // Why: uid 3 sits under uid 2's row with no parentTaskUid and runs past uid 2, so T-318 finds no candidate.
     make: () => documentOf([span(1, '05-10', '05-14'), span(2, '05-10', '05-12', { parent: 1 }), span(3, '05-11', '05-14', { derivedUnder: 2 })], { statusDate: BEFORE_MAY }),
   },
   {
     fixRow: 'FA-26',
-    findingRow: 'VO-5',
+    viewpoint: 'VO-5',
     taskUid: 2,
     make: () => documentOf([span(1, '05-10', '05-14', { actualStart: S('05-10'), actualFinish: F('05-14'), percentComplete: 100 }), milestoneOn(2, '05-17', { after: [[1, FS]] })], { statusDate: AFTER_MAY }),
   },
@@ -213,8 +213,8 @@ function choiceCountOf(one: RowCase): number {
 }
 
 function rowOf(rows: readonly FixRow[], one: RowCase): FixRow {
-  const found = rows.filter((row) => row.findingRow === one.findingRow && row.taskUid === one.taskUid)
-  expect(found.map((row) => row.fixRow), `${one.findingRow} on task ${String(one.taskUid)}`).toEqual([one.fixRow])
+  const found = rows.filter((row) => findingRowOfName(row['findingReason']) === one.viewpoint && row.taskUid === one.taskUid)
+  expect(found.map((row) => row.fixRow), `${one.viewpoint} on task ${String(one.taskUid)}`).toEqual([one.fixRow])
   return found[0] as FixRow
 }
 
@@ -229,9 +229,9 @@ describe('T-373 -- the cases cover every fix row of the table', () => {
 })
 
 describe('T-373 -- every fix row reaches the proposal table with its fix type and its choices', () => {
-  it.each(CASES)('$fixRow: given a document that raises $findingRow, the row is offered with the fix type of T-373', (one) => {
+  it.each(CASES)('$fixRow: given a document that raises $viewpoint, the row is offered with the fix type of T-373', (one) => {
     const document = one.make()
-    expect(findingRowsOf(document), 'the document premise').toContain(one.findingRow)
+    expect(findingRowsOf(document), 'the document premise').toContain(one.viewpoint)
     const row = rowOf(proposed(document), one)
     const kind = fixKindOf(one.fixRow)
     expect(row.fixKind, `${one.fixRow} was formed as ${row.fixKind}; T-373 says ${kind}`).toBe(kind)
@@ -266,7 +266,7 @@ describe('FA-15 -- every kind of link offers both choices', () => {
 
   it.each(KINDS)('%s: the VC-15 row offers the move and the deletion', (_name, predecessor, successor) => {
     const document = documentOf([predecessor, successor], { statusDate: BEFORE_MAY })
-    const row = rowOf(proposed(document), { fixRow: 'FA-15', findingRow: 'VC-15', taskUid: 2, make: () => document })
+    const row = rowOf(proposed(document), { fixRow: 'FA-15', viewpoint: 'VC-15', taskUid: 2, make: () => document })
     expect((row.choices ?? []).map((choice) => (choice as Loose)['action'])).toEqual(['moveSuccessorToEarliestDate', 'deleteDependency'])
   })
 })
@@ -347,7 +347,7 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
 describe('FA-7 -- pause values on a task that also has an actual finish and no actual start', () => {
   const PAUSED_AND_FINISHED = (): Document =>
     documentOf([span(1, '05-10', '05-14', { stop: F('05-12'), actualFinish: F('05-14') })], { statusDate: AFTER_MAY })
-  const FA_7: RowCase = { fixRow: 'FA-7', findingRow: 'VC-7', taskUid: 1, make: PAUSED_AND_FINISHED }
+  const FA_7: RowCase = { fixRow: 'FA-7', viewpoint: 'VC-7', taskUid: 1, make: PAUSED_AND_FINISHED }
 
   it('T-373 FA-7 makes the row by hand while VC-6 stands on the same task', () => {
     expect(cellOf('T-373', 'FA-7', '修正方法')).toMatch(/VC-6.*手で修正/)
@@ -361,7 +361,7 @@ describe('FA-7 -- pause values on a task that also has an actual finish and no a
     expect(row.choices ?? []).toEqual([])
     expect(commandListOf(row)).toEqual([])
     expect(row['isCheckable']).toBe(false)
-    expect(row.openField).toEqual({ taskUid: 1, field: 'PR-4' })
+    expect(row['manualEditTarget']).toEqual({ taskUid: 1, propertyField: 'actualStartField' })
     expect(row.before).toEqual({ type: 'dateTimes', dateTimes: [F('05-12'), null] })
   })
 
@@ -372,7 +372,7 @@ describe('FA-7 -- pause values on a task that also has an actual finish and no a
 
   it('when the person checks the FA-6 row, the task finishes on its actual finish, the stop goes, and VC-6 and VC-7 are gone', () => {
     const document = PAUSED_AND_FINISHED()
-    const key = rowOf(proposed(document), { fixRow: 'FA-6', findingRow: 'VC-6', taskUid: 1, make: PAUSED_AND_FINISHED }).key as string
+    const key = rowOf(proposed(document), { fixRow: 'FA-6', viewpoint: 'VC-6', taskUid: 1, make: PAUSED_AND_FINISHED }).key as string
     const rows = proposed(document, [{ key, checked: true, choice: null, date: null }])
     const next = written(heldOf(document), commandsOf(rows)).document
     const task = taskIn(next, 1)

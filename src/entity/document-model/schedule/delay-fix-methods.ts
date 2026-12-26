@@ -177,7 +177,7 @@ export interface FixDraft {
   readonly choices: readonly DelayFixChoice[]
   readonly suggested: CalendarDay | null
   readonly outcomeOn: ((day: CalendarDay) => FixOutcome | null) | null
-  readonly openField: ManualEditTarget | null
+  readonly manualEditTarget: ManualEditTarget | null
   readonly related: readonly number[]
 }
 
@@ -201,7 +201,7 @@ const BLANK_DRAFT: FixDraft = {
   choices: [],
   suggested: null,
   outcomeOn: null,
-  openField: null,
+  manualEditTarget: null,
   related: NO_UIDS,
 }
 
@@ -484,7 +484,7 @@ function milestoneDateDrafts(context: FixContext, finding: DelayFinding): readon
     return outcome === null ? [] : [choiceOf(at === 0 ? 'start' : 'finish', 'setPlannedDate', { dateTime: text }, outcome)]
   })
   const before = datesValue([task.start, task.finish])
-  return [draftOf({ fixKind: 'choose', column: 'plannedDateField', before, choices, openField: field(task.uid, 'plannedDateField') })]
+  return [draftOf({ fixKind: 'choose', column: 'plannedDateField', before, choices, manualEditTarget: field(task.uid, 'plannedDateField') })]
 }
 
 // Spec: FA-5, FA-6, FA-7, FA-18, FA-22, PR-4
@@ -516,7 +516,7 @@ function suggestedStartDraft(context: FixContext, task: Task, suggested: Calenda
     before: dateValue(task.actualStart),
     suggested,
     outcomeOn: (day) => actualStartOn(context, task, day),
-    openField: field(task.uid, 'actualStartField'),
+    manualEditTarget: field(task.uid, 'actualStartField'),
   })
 }
 
@@ -541,8 +541,8 @@ function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDr
   const task = context.byUid.get(finding.taskUid)
   if (task === undefined || task.actualStart !== undefined || (task.stop === undefined && task.resume === undefined)) return []
   const before = datesValue([task.stop, task.resume])
-  const openField = field(task.uid, 'actualStartField')
-  if (task.actualFinish !== undefined) return [draftOf({ column: 'actualStartField', before, openField })]
+  const manualEditTarget = field(task.uid, 'actualStartField')
+  if (task.actualFinish !== undefined) return [draftOf({ column: 'actualStartField', before, manualEditTarget })]
   const cleared = actualsOutcome(task, { actualStart: undefined }, datesValue([null, null]))
   const day = earlierDay(dayOf(task.start), dayOf(task.stop))
   const started = day === null ? null : actualStartOn(context, task, day)
@@ -550,7 +550,7 @@ function pauseDrafts(context: FixContext, finding: DelayFinding): readonly FixDr
     ...(cleared === null ? [] : [choiceOf('clearSuspensionValues', 'clearSuspensionValues', {}, cleared)]),
     ...(started === null ? [] : [choiceOf('markStarted', 'markStarted', {}, started)]),
   ]
-  return [draftOf({ fixKind: 'choose', column: 'actualStartField', before, choices, openField })]
+  return [draftOf({ fixKind: 'choose', column: 'actualStartField', before, choices, manualEditTarget })]
 }
 
 // Spec: FA-9, FA-14
@@ -591,8 +591,8 @@ function parentFinishedDrafts(context: FixContext, finding: DelayFinding): reado
       after: dateValue(finish), commands: finishOnCommands(context, open, finish, finishDay),
     })]),
   ]
-  const openField = field(parent.uid, 'actualFinishField')
-  return [draftOf({ fixKind: 'choose', column: 'actualFinishField', before: dateValue(finish), choices, openField, related: uidsOf(children) })]
+  const manualEditTarget = field(parent.uid, 'actualFinishField')
+  return [draftOf({ fixKind: 'choose', column: 'actualFinishField', before: dateValue(finish), choices, manualEditTarget, related: uidsOf(children) })]
 }
 
 // Spec: FA-10, VC-10
@@ -687,7 +687,7 @@ function bindingEndDrafts(context: FixContext, finding: DelayFinding): readonly 
     before: dateValue(isByPredecessorStart ? predecessor.actualStart : predecessor.actualFinish),
     suggested: dayOf(bindsSuccessorStart(linkType) ? successor.actualStart : successor.actualFinish),
     outcomeOn: (day) => (isByPredecessorStart ? actualStartOn(context, predecessor, day) : actualFinishOn(context, predecessor, day)),
-    openField: field(predecessor.uid, column),
+    manualEditTarget: field(predecessor.uid, column),
     related: [predecessor.uid],
   })]
 }
@@ -711,8 +711,8 @@ function milestoneActualDrafts(context: FixContext, finding: DelayFinding): read
     })]),
   ]
   const before = datesValue([milestone.actualStart, finish])
-  const openField = field(milestone.uid, 'actualDateField')
-  return [draftOf({ fixKind: 'choose', column: 'actualDateField', before, choices, openField, related: uidsOf(open) })]
+  const manualEditTarget = field(milestone.uid, 'actualDateField')
+  return [draftOf({ fixKind: 'choose', column: 'actualDateField', before, choices, manualEditTarget, related: uidsOf(open) })]
 }
 
 // Spec: VC-15, BD-2, FR-054
@@ -762,8 +762,8 @@ function planLinkDrafts(context: FixContext, finding: DelayFinding): readonly Fi
     ...(moved === null ? [] : [choiceOf('moveSuccessorToEarliestDate', 'moveSuccessorToEarliestDate', link, moved)]),
     deleteChoiceOf(link, EMPTY),
   ]
-  const openField = field(ends.successor.uid, 'plannedStartField')
-  return [draftOf({ fixKind: 'choose', other: link.predecessorUid, before: linksValue([link]), choices, openField, related: [link.predecessorUid] })]
+  const manualEditTarget = field(ends.successor.uid, 'plannedStartField')
+  return [draftOf({ fixKind: 'choose', other: link.predecessorUid, before: linksValue([link]), choices, manualEditTarget, related: [link.predecessorUid] })]
 }
 
 // Spec: FA-16, VS-1
@@ -781,7 +781,7 @@ function parentChildLinkDrafts(context: FixContext, finding: DelayFinding): read
 function milestoneChildrenDrafts(_context: FixContext, finding: DelayFinding): readonly FixDraft[] {
   const children = numbersIn(finding, 'childTaskUids')
   const only = children.length === 1 ? children[0] : undefined
-  return [draftOf({ openField: only === undefined ? null : field(only, 'parentTaskField'), related: children })]
+  return [draftOf({ manualEditTarget: only === undefined ? null : field(only, 'parentTaskField'), related: children })]
 }
 
 // Spec: FA-18, VS-3
@@ -801,7 +801,7 @@ function linkActualDrafts(_context: FixContext, finding: DelayFinding): readonly
   const predecessorUid = numberIn(finding, 'predecessorUid')
   const column = bindsSuccessorStart(numberIn(finding, 'linkType')) ? 'actualStartField' : 'actualFinishField'
   const related = predecessorUid === null ? NO_UIDS : [predecessorUid]
-  return [draftOf({ other: predecessorUid, openField: field(finding.taskUid, column), related })]
+  return [draftOf({ other: predecessorUid, manualEditTarget: field(finding.taskUid, column), related })]
 }
 
 // Spec: FA-20, VS-5, CM-104
@@ -844,8 +844,8 @@ function unfinishedDrafts(context: FixContext, finding: DelayFinding): readonly 
     ...(finished === null ? [] : [choiceOf('markFinished', 'markFinished', {}, finished)]),
     ...(working === null ? [] : [choiceOf('markStillInProgress', 'markStillInProgress', {}, working)]),
   ]
-  const openField = field(task.uid, 'actualFinishField')
-  return [draftOf({ fixKind: 'choose', column: 'actualFinishField', before: dateValue(task.actualFinish), choices, openField })]
+  const manualEditTarget = field(task.uid, 'actualFinishField')
+  return [draftOf({ fixKind: 'choose', column: 'actualFinishField', before: dateValue(task.actualFinish), choices, manualEditTarget })]
 }
 
 // Spec: FA-24, VO-3
@@ -866,7 +866,7 @@ function finishOmissionDrafts(context: FixContext, finding: DelayFinding): reado
     before: dateValue(task.actualFinish),
     suggested,
     outcomeOn: (day) => actualFinishOn(context, task, day),
-    openField: field(task.uid, 'actualFinishField'),
+    manualEditTarget: field(task.uid, 'actualFinishField'),
     related: successorUid === null ? NO_UIDS : [successorUid],
   })]
 }
@@ -875,7 +875,7 @@ function finishOmissionDrafts(context: FixContext, finding: DelayFinding): reado
 // Why: by hand only; a task whose parent row draws no span bar is a root (IP-5), so no row offers to make a parent (CR-863).
 /** @purity pure */
 function undecidedParentDrafts(_context: FixContext, finding: DelayFinding): readonly FixDraft[] {
-  return [draftOf({ openField: field(finding.taskUid, 'parentTaskField'), related: numbersIn(finding, 'candidateParentTaskUids') })]
+  return [draftOf({ manualEditTarget: field(finding.taskUid, 'parentTaskField'), related: numbersIn(finding, 'candidateParentTaskUids') })]
 }
 
 // Spec: FA-26, VO-5, MP-4, PR-36, IMPS-1437

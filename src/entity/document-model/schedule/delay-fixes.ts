@@ -382,7 +382,7 @@ function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFix
     isCheckable,
     causedBy: seed.causedBy,
     refusalReason: refusal,
-    manualEditTarget: draft.openField,
+    manualEditTarget: draft.manualEditTarget,
     relatedTaskUids: draft.related,
     fixStageIndex: finding.fixStageIndex,
     parentTaskDepth: depthOf(context, finding.taskUid),
