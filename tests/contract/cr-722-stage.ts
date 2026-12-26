@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import type { DisplayLanguage } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { TableVisibility, VisibilityTable } from '../../src/use-case/advance-screen-session/screen-values'
-import { drawnTaskUidsOf } from '../../src/framework/single-html-shell/shown-tasks-hold'
+import { drawnTaskUidsOf } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 import { unbroken } from './spec-table'
 

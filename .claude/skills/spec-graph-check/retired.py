@@ -73,6 +73,12 @@ RETIRED = {'FR-050', 'T-030',
            # the stored column AT-141. Change requests and the ledgers name
            # both, so the seats stay burned.
            'AT-35', 'DV-9',
+           # P-15 (the shapeKind value 'milestone') left table T-102 with
+           # CR-918 on the owner's ruling JDG-3311 of 2026-10-25: shapeKind
+           # was split into taskShape (4 values, never 'milestone') and
+           # milestoneShape, and Task.milestone alone says whether a task is
+           # a milestone. CR-918 names it, so the seat stays burned.
+           'P-15',
            'UF-43', 'UF-44', 'UF-52', 'PI-23', 'PI-29',
            'T-044', 'T-045', 'T-046', 'T-047',
            'F-002', 'F-003', 'F-004', 'F-005', 'F-006', 'F-007',
@@ -495,4 +501,10 @@ RETIRED = {'FR-050', 'T-030',
            # them, refused with the broken row's ID. The answer went into
            # FR-023 and the preamble of table T-220, and the row left
            # appendix A.3. The ledgers name it, so the number stays burned.
-           'OPQ-20'}
+           'OPQ-20',
+           # CR-921 wave 1a (2026-12-26): UF-226 screen-session-queries.ts
+           # emptied -- the session readers went to UF-292, the surface names
+           # to UF-285, raisedNoticesOf to UF-67, the key set to field-entry.ts
+           # and ScreenLink to frame-loop.ts. CR-921 and the records name it,
+           # so the seat stays burned.
+           'UF-226'}

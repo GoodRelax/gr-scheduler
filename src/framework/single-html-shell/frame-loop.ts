@@ -22,9 +22,17 @@ import {
   advanceScreenSession,
   savedDocumentAfter,
   emptyScreenSession,
+  isAgentApiEnabledIn,
+  isChangingDocumentIn,
+  isDeliveringNoticesIn,
+  isEditingFieldIn,
+  isQuestionAskedIn,
+  panelShowingIn,
+  selectedObjectsIn,
   type NoticeReason,
   type ScreenSession,
   type ScreenValues,
+  type ScreenValuesEvent,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
@@ -105,16 +113,6 @@ import {
   BROWSER_STORAGE_REFUSED_REASON,
   NOTICE_REASON_OF_FILE_FAULT,
 } from './outcome-notices-and-questions'
-import {
-  isAgentApiEnabledIn,
-  isChangingDocumentIn,
-  isDeliveringNoticesIn,
-  isEditingFieldIn,
-  isQuestionAskedIn,
-  panelShowingIn,
-  selectedObjectsIn,
-  type ScreenLink,
-} from './screen-session-queries'
 import { heldWindowsOf } from './tool-windows-hold'
 import { landingAgentHolder, owedJumpHolder } from './search-hit-jump'
 import { taskGroupGrabCarryOf } from './task-group-grab-scroll'
@@ -188,7 +186,7 @@ export {
   GREATEST_KNOWN_SCHEMA_VERSION,
   OPEN_ROUTE_FROM_DROP,
 } from './document-file-flow'
-export { CHOICE_MOVED, FIELD_FOCUS_WITHDRAWN } from './field-entry'
+export { CHOICE_MOVED, FIELD_FOCUS_WITHDRAWING_KEYS, FIELD_FOCUS_WITHDRAWN } from './field-entry'
 export { ENTRY_REPEAT_TIME_ELAPSED } from './frame-clock-wakes'
 export { WATERMARK_UNLOCK_ROW } from './watermark-unlock'
 export { readInstantOfWrite, readLocalMoment, readMonotonicMs, readSystemStandardTimeZone, readToday } from './clock-readers'
@@ -205,7 +203,6 @@ export {
 } from './outcome-notices-and-questions'
 export type { ConfirmationQuestion } from './outcome-notices-and-questions'
 export {
-  FIELD_FOCUS_WITHDRAWING_KEYS,
   OPEN_CHOOSER_ROW,
   dualCursorFollowingIn,
   isQuestionAskedIn,
@@ -213,12 +210,18 @@ export {
   panelShowingIn,
   selectedObjectsIn,
   standingNoticesIn,
-} from './screen-session-queries'
+} from '../../use-case/advance-screen-session/advance-screen-session'
 export { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 export { paletteCornerInWindow } from './command-palette-place'
 export { startedDocumentOf } from './action-carry-out'
 export { EDITED_BY_SCREEN, HISTORY_LIMITS } from './document-write-gate'
 export { isSameEnvironment, isSizeSettled } from './frame-run'
+
+// Why: a hold made before the frame loop's hands reads the screen machines and moves them through this link (T-280).
+export interface ScreenLink {
+  readonly read: () => ScreenValues
+  readonly send: (event: ScreenValuesEvent) => void
+}
 
 export interface FrameEnvironment {
   readonly width: number
@@ -549,6 +552,10 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     shownTasks: landingAgentHolder(parts.shownTasks.agentHolder(), parts.owedJump.owe, frameValues.read),
     delayFixLog: documentFileFlow,
     historySteps: historyStepsOf((call, expectedStamp) => replaceHeldDocumentAt(parts, call, expectedStamp)),
+    // Spec: LR-5, CM-27, BK-2
+    // Why: the id of the task group an Agent API write or step makes when it leaves none; read here, so the Adapter reads no random value (RVF-45).
+    /** @purity non-pure */
+    readNewTaskGroupId: () => crypto.randomUUID(),
     converterUrl: converterAddress(),
     // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
     /** @purity non-pure */
@@ -838,7 +845,7 @@ export function frameLoop(
 // Spec: IMPS-2092, IMPS-1837
 // Why: the same step the IC-75 press takes, sent only to a palette shown expanded; true when it moved.
 /** @purity non-pure */
-function openingPaletteMembersOf(hands: FrameLoopHands): Pick<FrameLoop, 'minimizeOpeningPalette'> {
+function openingPaletteMembersOf(hands: Pick<FrameLoopHands, 'readSession' | 'sendToSession' | 'readValues' | 'ask'>): Pick<FrameLoop, 'minimizeOpeningPalette'> {
   return {
     /** @purity non-pure */
     minimizeOpeningPalette(): boolean {

@@ -40,7 +40,7 @@ describe('OP-16 (MUST): a document handed over without a file shows no file row,
     const source = values.find((one) => one.id === 'AV-7')
     expect(source?.fieldsCell).toContain('`ScheduleDocument`')
     expect(source?.fieldsCell).toContain('`document`: `ScheduleDocument`')
-    expect(source?.fieldsCell).toContain('`text`: `string`')
+    expect(source?.fieldsCell).toContain('`grsJsonText`: `string`')
     expect(source?.fieldsCell.toLowerCase()).not.toContain('filename')
     expect(source?.fieldsCell).not.toContain('ファイルの名前')
   })

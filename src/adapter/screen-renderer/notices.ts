@@ -17,6 +17,7 @@ import { displayLanguageOf } from './screen-renderer'
 import {
   NOTICE_MANNER_OF_REASON,
   NOTICE_WORDS_ROW_OF_REASON,
+  standingNoticesIn,
   type NoticeReason,
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -530,6 +531,17 @@ function gatheredStartupNotice(pending: readonly Notice[], language: DisplayLang
     dismissKey: pending.map((notice) => notice.dismissKey).join(DISMISS_KEY_NOTICE_SEPARATOR),
     raisedNotices: pending.flatMap((notice) => notice.raisedNotices),
   }
+}
+
+// Spec: NT-5
+/** @purity pure */
+export function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[] {
+  return standingNoticesIn(session).map((one) => ({
+    manner: NOTICE_MANNER_OF_REASON[one.reason as NoticeReason],
+    reason: one.reason,
+    affectedCount: one.affectedCount,
+    ...(one.callerName == null ? {} : { callerName: one.callerName }),
+  }))
 }
 
 // Spec: FR-076, NT-4

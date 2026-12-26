@@ -22,7 +22,7 @@ import {
   selectionOfParentChoice,
   parentTaskHoldOf,
 } from '../../src/framework/single-html-shell/parent-task-hold'
-import type { ScreenLink } from '../../src/framework/single-html-shell/screen-session-queries'
+import type { ScreenLink } from '../../src/framework/single-html-shell/frame-loop'
 import { advanceScreenSession, emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable, unbroken } from '../contract/spec-table'
 import {

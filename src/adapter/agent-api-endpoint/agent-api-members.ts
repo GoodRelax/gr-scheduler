@@ -148,9 +148,7 @@ export interface Refusal {
   readonly waitedSeconds?: number
   readonly fileName?: string
   readonly existingFilePath?: string
-  readonly saveFolder?: string
-  readonly sentName?: string
-  readonly replacementName?: string
+  readonly saveFolderPath?: string
   readonly converterUrl?: string
   readonly newestKnownGrsJsonVersion?: string
   readonly oldestReadableGrsJsonVersion?: string
@@ -184,7 +182,6 @@ export type RefusalReason =
   | 'grsJsonVersionTooNew'
   | 'grsJsonVersionTooOld'
   | 'documentInvalid'
-  | 'retiredName'
   | 'pageNotConnected'
   | 'relayTimedOut'
   | 'browserNotOpened'
@@ -231,7 +228,7 @@ export type RefusalReason =
 
 // Spec: AV-5
 export type ExportOutcome<TValue> =
-  | { readonly isAccepted: true; readonly value: TValue }
+  | { readonly isAccepted: true; readonly exportedContent: TValue }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
 // Spec: AV-6
@@ -248,7 +245,7 @@ export type FocusOutcome =
 export type ImportSource =
   | ScheduleDocument
   | { readonly document: ScheduleDocument }
-  | { readonly text: string }
+  | { readonly grsJsonText: string }
 
 // Spec: AV-8
 export interface DrawnTasks {
@@ -257,7 +254,18 @@ export interface DrawnTasks {
 }
 
 // Spec: AV-9
-export interface DelayDiagnosisReport extends DelayDiagnosticsReport {
+export interface DelayDiagnosisReport {
+  readonly isDiagnosed: boolean
+  readonly statusDate: string | null
+  readonly findings: readonly DelayFinding[]
+  readonly bottlenecks: readonly Bottleneck[]
+  readonly endTaskDelays: readonly EndTaskDelay[]
+  readonly diagnosisBlockers: readonly DiagnosisBlocker[]
+  readonly unreliableCount: number
+  readonly diagnosisMarks: readonly TaskDiagnosisMark[]
+  readonly finishedDelayContributions: readonly DelayQuantities[]
+  readonly derivedParentTasks: readonly DerivedParentTask[]
+  readonly delays: readonly TaskDelay[]
   readonly fixProposals: readonly FixProposalRow[]
   readonly fixLog: readonly FixLogRow[]
 }
@@ -294,7 +302,7 @@ export interface SearchWindowPage {
 
 // Spec: AV-17
 export interface TableColumn {
-  readonly key: string
+  readonly columnKey: string
   readonly ja: string
   readonly en: string
   readonly valueType: 'text' | 'date'
@@ -315,13 +323,13 @@ export type TableRowsOutcome =
 
 // Spec: AV-19
 export interface TableRow {
-  readonly key: number | string
+  readonly rowKey: number | string
   readonly cells: readonly TableCell[]
 }
 
 // Spec: AV-20
 export interface TableCell {
-  readonly column: string
+  readonly columnKey: string
   readonly text: string
 }
 
@@ -329,7 +337,7 @@ export interface TableCell {
 export interface SavedFile {
   readonly isAccepted: true
   readonly savedFilePath: string
-  readonly bytes: number
+  readonly savedFileBytes: number
   readonly backupFilePath: string | null
 }
 
@@ -354,13 +362,48 @@ export type PageOpeningOutcome =
     }
   | { readonly isAccepted: false; readonly refusal: Refusal }
 
+// Spec: AV-42
+export type DocumentPartName =
+  | 'documentSettings'
+  | 'changeLogEntries'
+  | 'sourceFormat'
+  | 'importedTopTaskOutlineLevel'
+  | 'mspdiImportCount'
+  | 'lastMspdiImport'
+  | 'highestIssuedUid'
+  | 'calendars'
+  | 'passthroughCalendars'
+  | 'tasks'
+  | 'passthroughTasks'
+  | 'resources'
+  | 'passthroughResources'
+  | 'assignments'
+  | 'passthroughAssignments'
+  | 'taskGroups'
+  | 'baselineTasks'
+  | 'highlightBoxes'
+  | 'commentBoxes'
+
+// Spec: AV-43
+export type DelayDiagnosisPartName =
+  | 'findings'
+  | 'bottlenecks'
+  | 'endTaskDelays'
+  | 'diagnosisBlockers'
+  | 'diagnosisMarks'
+  | 'finishedDelayContributions'
+  | 'derivedParentTasks'
+  | 'delays'
+  | 'fixProposals'
+  | 'fixLog'
+
 // Spec: T-107
 export interface AgentApi {
   readonly pageAgentApiVersion: string
   readonly newestKnownGrsJsonVersion: string
 
   /** @purity semi-pure-mutable */
-  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly string[]): ScheduleDocument
+  readDocument(includesPassthrough: boolean, taskUids: readonly number[], parts: readonly DocumentPartName[]): ScheduleDocument
   /** @purity semi-pure-mutable */
   readStamp(): DocumentStamp
   /** @purity semi-pure-mutable */
@@ -372,7 +415,7 @@ export interface AgentApi {
   /** @purity semi-pure-mutable */
   readDrawnTasks(): DrawnTasks
   /** @purity semi-pure-mutable */
-  readDelayDiagnosis(parts: readonly string[], limit: number): DelayDiagnosisReport
+  readDelayDiagnosis(parts: readonly DelayDiagnosisPartName[], limit: number): DelayDiagnosisReport
 
   /** @purity non-pure */
   applyCommands(request: WriteRequest): WriteOutcome
@@ -416,19 +459,36 @@ export interface AgentApi {
   watchChanges(receive: ChangeReceiver): WatchOutcome
 }
 
-// Spec: AV-14, AV-22
+// Spec: AV-14, AV-22, AV-25, AV-26, AV-27, AV-28, AV-29, AV-30, AV-31, AV-32, AV-33, AV-34, AV-35, AV-36, AV-37, AV-38, AV-39, AV-40, AV-41
 // Why: declared by their own components; their field names are held against table T-400 here.
 type SameFieldNames<TValue, TNames extends PropertyKey> = [keyof TValue] extends [TNames]
   ? ([TNames] extends [keyof TValue] ? true : false)
   : false
 const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<ChangeNotice, 'watcher' | 'stamp'>,
-  SameFieldNames<CommandRefusal, 'commandIndex' | 'commandType' | 'jsonPointer' | 'reason' | 'message' | 'sentName' | 'replacementName' | 'min' | 'max'>,
-] = [true, true]
+  SameFieldNames<CommandRefusal, 'commandIndex' | 'commandType' | 'jsonPointer' | 'reason' | 'message' | 'min' | 'max'>,
+  SameFieldNames<DelayFinding, 'findingReason' | 'findingType' | 'fixStageIndex' | 'taskUid' | 'taskName' | 'values' | 'suggestedActualFinish'>,
+  SameFieldNames<DelayQuantities, 'taskUid' | 'taskName' | 'dependencyDelayMinutes' | 'internalDelayMinutes' | 'delayContributionMinutes' | 'reachedEndTaskCount'>,
+  SameFieldNames<Bottleneck, 'taskUid' | 'taskName' | 'dependencyDelayMinutes' | 'internalDelayMinutes' | 'delayContributionMinutes' | 'reachedEndTaskCount' | 'bottleneckAncestorTaskUids'>,
+  SameFieldNames<EndTaskDelay, 'taskUid' | 'taskName' | 'endTaskDelayMinutes' | 'delayContributions'>,
+  SameFieldNames<DelayContribution, 'taskUid' | 'delayContributionMinutes'>,
+  SameFieldNames<DiagnosisBlocker, 'causeType' | 'causeTaskUid' | 'stoppedTaskCount' | 'stoppedTaskUids'>,
+  SameFieldNames<TaskDiagnosisMark, 'taskUid' | 'diagnosisMark'>,
+  SameFieldNames<DerivedParentTask, 'taskUid' | 'parentTaskUid'>,
+  SameFieldNames<TaskDelay, 'taskUid' | 'progressStatus' | 'delayWorkingDays'>,
+  SameFieldNames<FixProposalRow, 'key' | 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixType' | 'choices' | 'chosenChoiceKey' | 'suggestedDay' | 'isChecked' | 'isCheckable' | 'causedBy' | 'refusalReason' | 'manualEditTarget' | 'relatedTaskUids' | 'fixStageIndex' | 'parentTaskDepth' | 'applyIndex' | 'commands'>,
+  SameFieldNames<FixLogRow, 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixedDateTime' | 'fixedBy' | 'applyIndex' | 'isCascade'>,
+  SameFieldNames<ManualEditTarget, 'taskUid' | 'propertyField'>,
+  SameFieldNames<DelayFixChoice, 'key' | 'word' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,
+  SameFieldNames<DelayFixLink, 'predecessorUid' | 'successorUid' | 'linkType' | 'linkLag'>,
+  SameFieldNames<Selection, 'selectedItems' | 'isInSelectionOrder'>,
+  SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'percentComplete' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'progressStatusMark' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
+  SameFieldNames<CommentBoxSearchRow, 'commentBoxId' | 'text' | 'taskGroupName' | 'leaderTargetDay' | 'taskGroupId'>,
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
 void ELSEWHERE_DECLARED_FIELDS_MATCH
 
 // Spec: AM-1, AG-1
-const AGENT_API_VERSION = '1.1.0'
+const AGENT_API_VERSION = '2.0.0'
 // </generated>
 
 export interface AgentApiWiring {
@@ -443,6 +503,7 @@ export interface AgentApiWiring {
     | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportLanding>)
     | undefined
   readonly shownTasks: ShownTasksHolder | undefined
+  readonly readNewTaskGroupId: () => string
   // Why: optional, unlike its siblings: the log is a screen value of the report window, and a page with no window has written none, so an absent source reads as an empty log.
   readonly delayFixLog?: DelayFixLogSource | undefined
   // Why: optional: absent, the holder is stepped through the same use case; the shell's steps also land the screen (FR-100).
@@ -770,9 +831,9 @@ function focusTaskThrough(wiring: AgentApiWiring, snapshot: AgentSnapshot, taskU
     return { isAccepted: false, refusal: { ...refusal, missingTaskUids: [taskUid] } }
   }
 
-  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupArea, task.grs.taskGroupId)
+  const hasRoom = hasRoomBelowPinsIn(frame.layout, frame.regions.taskGroupLanes, task.grs.taskGroupId)
   const target = { kind: 'task', taskUid } as const
-  const plan = searchJumpWrites(snapshot.document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupArea, target))
+  const plan = searchJumpWrites(snapshot.document, target, hasRoom, searchJumpReachOf(frame.layout, frame.geometry, frame.regions.taskGroupLanes, target))
   const commands = [...(wiring.shownTasks?.jumpViewWrites(taskUid) ?? []), ...searchJumpCommands(plan, frame.unstoredZoom ?? null)]
   // Why: WS-1 gets the stamp just read: the caller named a task, not a document it read, so a concurrent edit does not refuse it.
   const written = writeThroughTheOnePath(wiring, snapshot, 'focusTask', stampOf(snapshot.document), commands)
@@ -1014,8 +1075,7 @@ function historyStepsOnHolder(wiring: AgentApiWiring): HistoryStepper {
   /** @purity non-pure */
   const replaceAt = (call: ReplacementCall, expectedStamp: DocumentStamp): ReplaceOutcome => {
     const snapshot = wiring.source.readSnapshot()
-    const input = { expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName }
-    return replaceDocument({ ...input, newTaskGroupId: globalThis.crypto.randomUUID() }, wiring.holder, wiring.audience)
+    return replaceDocument({ expectedStamp, moment: writeMomentOf(snapshot), call, defaultTaskGroupName: snapshot.defaultTaskGroupName, newTaskGroupId: wiring.readNewTaskGroupId() }, wiring.holder, wiring.audience)
   }
   return {
     /** @purity non-pure */
@@ -1064,7 +1124,7 @@ function planAndApply(
       historyLimits: snapshot.historyLimits,
       settingsLimits: snapshot.settingsLimits,
       defaultTaskGroupName: snapshot.defaultTaskGroupName,
-      newTaskGroupId: globalThis.crypto.randomUUID(),
+      newTaskGroupId: wiring.readNewTaskGroupId(),
       editedBy: wiring.writerName,
       updatedAt: snapshot.readAt,
       ...drawnTipsOf(snapshot),

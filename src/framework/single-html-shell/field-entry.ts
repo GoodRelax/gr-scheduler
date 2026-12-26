@@ -3,8 +3,9 @@
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { ScreenSession, SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import { fieldFocusWantedIn, type ScreenSession, type SessionEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
+  KEY,
   commandFromFieldCommit,
   screenEventFromFieldCommit,
   type HumanInput,
@@ -24,10 +25,12 @@ import {
   CONFIRMATION_MANNER,
   WORKING_TIMES_UNLIKE_DAY_REASON,
 } from './outcome-notices-and-questions'
-import { FIELD_FOCUS_WITHDRAWING_KEYS, fieldFocusWantedIn } from './screen-session-queries'
 
 export const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' }
 export const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' }
+
+// Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
+export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab'])
 
 const TASK_NAME_FIELD_ROW = 'PR-1'
 
@@ -141,7 +144,6 @@ export function tryWantedFieldBeforeInput(
   else fieldFocusRetries.focusWantedField(hands.screen.focusPropertyField)
 }
 
-// Spec: IN-5a
 /** @purity semi-pure-mutable */
 export function isFieldFocusWanted(hands: FieldEntryHands): boolean {
   return fieldFocusWantedIn(hands.readSession()) !== null && hands.screen?.focusPropertyField !== undefined
@@ -149,7 +151,7 @@ export function isFieldFocusWanted(hands: FieldEntryHands): boolean {
 
 // Spec: IF-9, T-292
 /** @purity non-pure */
-export function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues | null): void {
+export function drainFieldEditNotices(hands: Pick<FieldEntryHands, 'screen' | 'sendToSession'>, frame: FrameValues | null): void {
   if (hands.screen === undefined) return
   for (const notice of hands.screen.surface.readFieldEditNotices?.() ?? []) {
     hands.sendToSession(fieldEditEventOf(notice), frame)
@@ -158,7 +160,7 @@ export function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues
 
 // Spec: IN-5a
 /** @purity non-pure */
-export function noteChoiceMoved(hands: FieldEntryHands, frame: FrameValues | null): void {
+export function noteChoiceMoved(hands: Pick<FieldEntryHands, 'sendToSession'>, frame: FrameValues | null): void {
   hands.sendToSession(CHOICE_MOVED, frame)
   hands.sendToSession(FIELD_FOCUS_WITHDRAWN, frame)
 }

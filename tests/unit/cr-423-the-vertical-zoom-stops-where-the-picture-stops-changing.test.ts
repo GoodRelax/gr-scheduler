@@ -70,9 +70,9 @@ describe('CR-423 -- the manuscript these cases are driven by', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  // Why: ZE-6 (CR-577) is the widening past the floor; this file holds the shrinking end only.
-  it('table T-262 holds ZE-1 .. ZE-5 ahead of ZE-6', () => {
-    expect(specTable('T-262').rows.map((row) => row.id)).toEqual(['ZE-1', 'ZE-2', 'ZE-3', 'ZE-4', 'ZE-5', 'ZE-6'])
+  // Why: ZE-6 (CR-577) is the widening past the floor and ZE-7 .. ZE-12 (CR-919) are the commands of the AI; this file holds the shrinking end only.
+  it('table T-262 holds ZE-1 .. ZE-5 ahead of ZE-6 and the AI commands', () => {
+    expect(specTable('T-262').rows.map((row) => row.id)).toEqual(['ZE-1', 'ZE-2', 'ZE-3', 'ZE-4', 'ZE-5', 'ZE-6', 'ZE-7', 'ZE-8', 'ZE-9', 'ZE-10', 'ZE-11', 'ZE-12'])
   })
 })
 
@@ -367,7 +367,7 @@ function bench(document: Document): Bench {
       drain()
     },
     wheel: (modifiers, notches) => {
-      const area = loop.current()?.regions.taskGroupArea
+      const area = loop.current()?.regions.taskGroupLanes
       if (area === undefined) throw new Error('the loop has drawn no frame')
       const input: WheelInput = {
         kind: 'wheel',

@@ -23,8 +23,8 @@ function cursorDateAtX(context: InputContext, x: number): string | null {
 // Spec: IC-45, DC-1, DC-4, DC-7, T-280
 /** @purity pure */
 export function screenEventFromDualCursorEntry(context: InputContext): ScreenValuesEvent {
-  const taskGroupArea = context.regions.taskGroupArea
-  const atCenter = cursorDateAtX(context, taskGroupArea.x + taskGroupArea.width / 2)
+  const taskGroupLanes = context.regions.taskGroupLanes
+  const atCenter = cursorDateAtX(context, taskGroupLanes.x + taskGroupLanes.width / 2)
   return {
     type: 'dualCursorEntryPressed',
     date: atCenter ?? '',

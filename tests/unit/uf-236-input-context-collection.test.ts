@@ -402,7 +402,7 @@ describe('UF-236 the drawn task groups, today, the minted ids and the band ceili
   })
 
   it('UF-236: every drawn task-group box lies inside the task-group area of the frame regions', () => {
-    const area = FRAME.regions.taskGroupArea
+    const area = FRAME.regions.taskGroupLanes
 
     for (const { box } of contextOf().drawnTaskGroupBoxes ?? []) {
       expect(box.y).toBeGreaterThanOrEqual(area.y)

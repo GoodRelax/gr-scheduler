@@ -22,11 +22,21 @@ import {
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
-import type {
-  ScreenSession,
-  ScreenValues,
-  SearchPanelSession,
-  SessionEvent,
+import {
+  dualCursorFollowingIn,
+  importReportLinesIn,
+  isAgentApiEnabledIn,
+  isRecordingInteractionsIn,
+  landedLinkIn,
+  mergeReviewIn,
+  panelShowingIn,
+  questionIn,
+  selectedObjectsIn,
+  standingNoticesIn,
+  type ScreenSession,
+  type ScreenValues,
+  type SearchPanelSession,
+  type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { watermarkOpenedByOf } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
 import {
@@ -35,10 +45,12 @@ import {
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
+  SEARCH_PANEL_SURFACE,
   displayLanguageOf,
   drawnTaskGroupBoxesOf,
   horizontalWholeOf,
   panelFaceOf,
+  raisedNoticesOf,
   rulerWeekdayWords,
   screenViewFromRegions,
   scrollExtentOf,
@@ -58,20 +70,6 @@ import type { ResourceListWindow } from './resource-list-window'
 import { recordFrame } from './interaction-record'
 import { readInstantOfWrite } from './clock-readers'
 import { STACK_SAFETY_CAP_REASON } from './outcome-notices-and-questions'
-import {
-  dualCursorFollowingIn,
-  importReportLinesIn,
-  isAgentApiEnabledIn,
-  isRecordingInteractionsIn,
-  landedLinkIn,
-  mergeReviewIn,
-  panelShowingIn,
-  questionIn,
-  raisedNoticesOf,
-  selectedObjectsIn,
-  standingNoticesIn,
-} from './screen-session-queries'
-import { SEARCH_PANEL_SURFACE } from './screen-session-queries'
 import { isSameScreenRegions, isSameSettingsApartFrom, type LentDocumentLayout } from './drawn-picture-hold'
 import { applyHeldZoomNotches } from './input-reception'
 import type { HeldShapes, ShownBeneathPicture } from './beneath-picture-hold'
@@ -147,7 +145,7 @@ function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): {
 /** @purity non-pure */
 export function toldStackSafetyCapStopHoldOf() {
   let stackSafetyCapToldFor: string | null = null
-  return /** @purity non-pure */ function tellNewCapStop(hands: FrameLoopHands, layout: ScheduleLayout): void {
+  return /** @purity non-pure */ function tellNewCapStop(hands: Pick<FrameLoopHands, 'raiseNotice'>, layout: ScheduleLayout): void {
     const capTold = stackSafetyCapToldAfter(stackSafetyCapToldFor, layout)
     stackSafetyCapToldFor = capTold.told
     if (capTold.isNew) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
@@ -324,7 +322,7 @@ export function screenViewReadingsOf(
 // Spec: FX-6
 /** @purity pure */
 function shownSpanTextsOf(layout: ScheduleLayout, regions: ScreenRegions): NonNullable<ScreenViewReadings['shownSpan']> | null {
-  const shown = shownSpanOf(layout, regions.taskGroupArea)
+  const shown = shownSpanOf(layout, regions.taskGroupLanes)
   return shown === null ? null : { start: textOfDayStart(shown.start), finish: textOfDayEnd(shown.finish) }
 }
 
@@ -386,7 +384,7 @@ function panelFaceWidthEventOf(session: ScreenSession, lastFace: PanelFace | nul
 /** @purity non-pure */
 export function panelFaceChangeWidthResetHoldOf() {
   let lastPanelFace: PanelFace | null = null
-  return /** @purity non-pure */ function followPanelFace(hands: FrameLoopHands): void {
+  return /** @purity non-pure */ function followPanelFace(hands: Pick<FrameLoopHands, 'readSession' | 'sendToSession'>): void {
     const event = panelFaceWidthEventOf(hands.readSession(), lastPanelFace)
     if (event === null) return
     lastPanelFace = panelFaceIn(hands.readSession())
@@ -434,7 +432,7 @@ function unstoredZoomOf(view: { readonly settings: DocumentSettings; readonly is
 // Spec: HF-17
 // Trap: the resolved day, not the stored null, or the fit undoes the write.
 /** @purity non-pure */
-function writeOwedSight(hands: FrameLoopHands, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
+function writeOwedSight(hands: Pick<FrameLoopHands, 'writeDocument'>, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
   if (taskGroupId === null || drawnTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
   writeScrollPlace(hands, placeWithTop(settings, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
   return true

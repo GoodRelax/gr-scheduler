@@ -13,11 +13,10 @@ import {
 } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
-import type { ScreenSession, ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
+import { dualCursorFollowingIn, landedLinkIn, type ScreenSession, type ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { PointerInput } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenPart, ScreenViewReadings } from '../../adapter/screen-renderer/screen-renderer'
 import type { Grabbed } from './pointer-shape'
-import { dualCursorFollowingIn, landedLinkIn } from './screen-session-queries'
 import type { FrameLoopParts, FrameValues } from './frame-loop'
 
 type PointerPoint = { readonly x: number; readonly y: number }
@@ -214,7 +213,7 @@ export function answersAtPointerOf(
   on: ScreenPart | null,
 ): PointerAnswers {
   if (on !== null) return NO_POINTER_ANSWERS
-  if (regionAtPointer(frame.regions, x, y) !== 'taskGroupArea') return NO_POINTER_ANSWERS
+  if (regionAtPointer(frame.regions, x, y) !== 'taskGroupLanes') return NO_POINTER_ANSWERS
   const session = parts.readSession()
   const answers = answersAtPointer(parts.underPointer.walkOver(frame.geometry, landedLinkIn(session)), x, y)
   return dualCursorFollowingIn(session) === null ? answers : { hit: null, hint: answers.hint }

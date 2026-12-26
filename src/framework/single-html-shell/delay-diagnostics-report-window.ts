@@ -30,7 +30,7 @@ import { COPY_REFUSED_REASON } from './outcome-notices-and-questions'
 import { jumpToSearchHit } from './search-hit-jump'
 import type { FrameLoopHands, FrameLoopParts } from './frame-loop'
 
-export { DELAY_DIAGNOSTICS_REPORT_SURFACE } from './screen-session-queries'
+export { DELAY_DIAGNOSTICS_REPORT_SURFACE } from '../../adapter/screen-renderer/screen-renderer'
 
 const COPY_ENTRY: IconId = 'IC-108'
 const EXPORT_ENTRY: IconId = 'IC-140'
@@ -162,7 +162,8 @@ export function delayFixTablesKeeper() {
   }
 }
 
-type ReportEntryParts = FrameLoopHands & Pick<FrameLoopParts, 'windows' | 'delayDiagnostics' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openField'>
+type ReportEntryParts = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'readValues' | 'sendToSession' | 'writeDocument' | 'raiseNotice' | 'clipboard'>
+  & Pick<FrameLoopParts, 'windows' | 'delayDiagnostics' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openField'>
 
 // Spec: FR-134, FR-155, T-346, RW-6, RW-7, RW-12, RW-14
 /** @purity non-pure */

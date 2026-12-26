@@ -15,6 +15,7 @@ import { settingsOf } from '../../use-case/edit-document/edit-document'
 import { tableViewOf, type ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
 import { delayDiagnosisOf } from '../../use-case/run-delay-diagnostics/run-delay-diagnostics'
 import {
+  DELAY_DIAGNOSTICS_REPORT_SURFACE,
   delayDiagnosticsReportShowingRow,
   displayLanguageOf,
   type DelayDiagnosticsReportWindow,
@@ -22,8 +23,7 @@ import {
   type IconId,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { DelayFixTables, DelayFixTelling } from './delay-diagnostics-report-window'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, type ScreenLink } from './screen-session-queries'
-import type { FrameLoopParts } from './frame-loop'
+import type { FrameLoopParts, ScreenLink } from './frame-loop'
 
 const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'
 const RE_DIAGNOSE_ENTRY: IconId = 'IC-168'

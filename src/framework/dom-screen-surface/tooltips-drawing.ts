@@ -18,10 +18,6 @@ import {
   made,
 } from './dom-screen-surface'
 
-const anchorRightOf = new WeakMap<Element, number>()
-
-const pointOf = new WeakMap<Element, { readonly at: Point; readonly ink: string }>()
-
 type Point = { readonly x: number; readonly y: number }
 
 type Size = { readonly width: number; readonly height: number }
@@ -36,7 +32,17 @@ const LABEL_STYLE = 'display:inline-block;text-align:right;white-space:pre;'
 
 const PART_STYLE = 'display:inline-block;white-space:pre;'
 
-const columnsOf = new WeakMap<Element, readonly (readonly HTMLElement[])[]>()
+export interface TooltipMarks {
+  readonly anchorRights: WeakMap<Element, number>
+  readonly points: WeakMap<Element, { readonly at: Point; readonly ink: string }>
+  readonly columns: WeakMap<Element, readonly (readonly HTMLElement[])[]>
+  readonly shownPointTips: WeakMap<Element, string>
+}
+
+/** @purity pure */
+export function tooltipMarksOf(): TooltipMarks {
+  return { anchorRights: new WeakMap(), points: new WeakMap(), columns: new WeakMap(), shownPointTips: new WeakMap() }
+}
 
 // Spec: EZ-2, IN-7
 // Why: border-box, so the cap holds the padding and the border too; content-box let a capped tip end past S-339 (DFC-1476).
@@ -54,19 +60,20 @@ export function tooltipElement(
   host: Document,
   tip: Tooltip,
   anchorFor: (key: string, anchor: TooltipAnchor) => HTMLElement | undefined,
+  marks: TooltipMarks,
 ): HTMLElement {
   const key = anchorKey(tip.anchor)
   const drawn = made(host, 'div', tooltipStyle())
   drawn.setAttribute('role', 'tooltip')
   drawn.setAttribute('data-anchor', key)
   if (tip.rows === undefined) appendTextLines(host, drawn, tip.assignment ? `${tip.text} ` : tip.text)
-  else columnsOf.set(drawn, appendTooltipRows(host, drawn, tip.rows))
+  else marks.columns.set(drawn, appendTooltipRows(host, drawn, tip.rows))
   if (tip.assignment) appendAssignment(host, drawn, tip.assignment, true)
 
   if (tip.at !== undefined) {
     const placed = { at: tip.at, ink: tipInkOf(tip.anchor) }
     drawn.setAttribute('style', pointTipStyle(tip.at.x, tip.at.y + NOT_STORED_HELP_SIZES['S-460'], placed.ink))
-    pointOf.set(drawn, placed)
+    marks.points.set(drawn, placed)
     return drawn
   }
 
@@ -77,7 +84,7 @@ export function tooltipElement(
   }
   const foundAt = anchored.getBoundingClientRect()
   drawn.setAttribute('style', tooltipStyle() + `left:${foundAt.left}px;top:${foundAt.bottom}px;`)
-  anchorRightOf.set(drawn, foundAt.right)
+  marks.anchorRights.set(drawn, foundAt.right)
   return drawn
 }
 
@@ -152,8 +159,8 @@ function valueOf(host: Document, row: { readonly value: string; readonly parts?:
 
 // Why: measured, not guessed from a character count: in a proportional face only the widest label's own width lines the colons up.
 /** @purity non-pure */
-function alignLabels(drawn: Element): void {
-  const columns = columnsOf.get(drawn) ?? []
+function alignLabels(drawn: Element, marks: TooltipMarks): void {
+  const columns = marks.columns.get(drawn) ?? []
   columns.forEach(/** @purity non-pure */ (cells, at) => {
     if (cells.length === 0) return
     const widest = Math.max(...cells.map((cell) => cell.getBoundingClientRect().width))
@@ -202,16 +209,16 @@ export function belowReadoutPlace(readout: Box, size: Size, room: Size): { reado
 }
 
 /** @purity non-pure */
-function placePointTipsBelowReadout(layer: HTMLElement, readoutLayer: HTMLElement): void {
+function placePointTipsBelowReadout(layer: HTMLElement, readoutLayer: HTMLElement, marks: TooltipMarks): void {
   const readout = readoutLayer.firstElementChild
   if (readout === null) return
-  const tips = Array.from(layer.children).filter((drawn) => pointOf.has(drawn))
+  const tips = Array.from(layer.children).filter((drawn) => marks.points.has(drawn))
   if (tips.length === 0) return
   const room = layer.getBoundingClientRect()
   const shown = readout.getBoundingClientRect()
   const box = { left: shown.left - room.left, top: shown.top - room.top, right: shown.right - room.left, bottom: shown.bottom - room.top }
   for (const drawn of tips) {
-    const point = pointOf.get(drawn)
+    const point = marks.points.get(drawn)
     if (point === undefined) continue
     const placed = belowReadoutPlace(box, drawn.getBoundingClientRect(), room)
     const style = pointTipStyle(placed.left, placed.top, point.ink)
@@ -222,20 +229,20 @@ function placePointTipsBelowReadout(layer: HTMLElement, readoutLayer: HTMLElemen
 // Spec: EZ-2, IN-7
 // Why: measured once, when shown: the surface places again only for a changed set, never for a resize (IN-7, JDG-728).
 /** @purity non-pure */
-export function keepTooltipsInside(layer: HTMLElement): void {
+export function keepTooltipsInside(layer: HTMLElement, marks: TooltipMarks): void {
   const tooltips = Array.from(layer.children)
-  if (!tooltips.some((drawn) => anchorRightOf.has(drawn) || pointOf.has(drawn))) return
+  if (!tooltips.some((drawn) => marks.anchorRights.has(drawn) || marks.points.has(drawn))) return
   const room = layer.getBoundingClientRect()
   const margin = NOT_STORED_HELP_SIZES['S-339']
   for (const drawn of tooltips) {
-    alignLabels(drawn)
-    const point = pointOf.get(drawn)
+    alignLabels(drawn, marks)
+    const point = marks.points.get(drawn)
     if (point !== undefined) {
       const placed = pointTipPlace(point.at, drawn.getBoundingClientRect(), room)
       drawn.setAttribute('style', pointTipStyle(placed.left, placed.top, point.ink))
       continue
     }
-    const anchorRight = anchorRightOf.get(drawn)
+    const anchorRight = marks.anchorRights.get(drawn)
     if (anchorRight === undefined) continue
     const size = drawn.getBoundingClientRect()
     const fitsRight = size.right <= room.right - margin
@@ -273,18 +280,17 @@ export function tooltipAnchorTable(root: HTMLElement) {
   return { anchorsOf, anchorFor }
 }
 
-const shownPointTipOf = new WeakMap<Element, string>()
-
 // Spec: DC-3, CU-3, IN-7, EZ-6
 /** @purity non-pure */
 export function showPointTip(
   host: Document,
   layer: HTMLElement,
   tip: { readonly lines: readonly string[]; readonly at: Point } | undefined,
+  marks: TooltipMarks,
   tipsLayer?: HTMLElement,
 ): void {
-  drawPointTip(host, layer, tip)
-  if (tipsLayer !== undefined) placePointTipsBelowReadout(tipsLayer, layer)
+  drawPointTip(host, layer, tip, marks)
+  if (tipsLayer !== undefined) placePointTipsBelowReadout(tipsLayer, layer, marks)
 }
 
 // Spec: DC-3, CU-3, IN-7
@@ -295,10 +301,11 @@ function drawPointTip(
   host: Document,
   layer: HTMLElement,
   tip: { readonly lines: readonly string[]; readonly at: Point } | undefined,
+  marks: TooltipMarks,
 ): void {
   const key = tip === undefined ? '' : JSON.stringify(tip)
-  if (shownPointTipOf.get(layer) === key) return
-  shownPointTipOf.set(layer, key)
+  if (marks.shownPointTips.get(layer) === key) return
+  marks.shownPointTips.set(layer, key)
   if (tip === undefined) {
     if (layer.firstElementChild !== null) layer.replaceChildren()
     return

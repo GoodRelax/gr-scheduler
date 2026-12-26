@@ -13,7 +13,7 @@ import type { ParentTaskFamilies } from '../../entity/layout-engine/schedule-geo
 import { KEY, type HumanInput } from '../../adapter/input-command-translator/input-command-translator'
 import type { IconId, ScreenViewReadings } from '../../adapter/screen-renderer/screen-renderer'
 import { armedOf, type ScreenSession, type ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { ScreenLink } from './screen-session-queries'
+import type { ScreenLink } from './frame-loop'
 
 const PARENT_TASK_LINKS_ENTRY: IconId = 'IC-141'
 

@@ -5,12 +5,11 @@
 
 import type { itemAtPointer } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import { regionAtPointer } from '../../entity/layout-engine/screen-regions/screen-regions'
-import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
+import { armedOf, dualCursorFollowingIn } from '../../use-case/advance-screen-session/advance-screen-session'
 import { hasDraggedPastThreshold, type PointerPress } from '../../adapter/input-command-translator/input-command-translator'
 import type { ScreenPart } from '../../adapter/screen-renderer/screen-renderer'
 import type { FrameLoopHands, FrameValues } from './frame-loop'
 import type { WindowGrab } from './tool-windows-hold'
-import { dualCursorFollowingIn } from './screen-session-queries'
 
 type PointerFallback = 'ew-resize' | 'move' | 'pointer' | 'grab'
 
@@ -419,7 +418,7 @@ function pointerShapeUnder(
   if (pressed !== null && pressed.pressRow === 'PTD-1') return CLOSED_HAND_POINTER
   if (pressed !== null && pressed.pressRow === 'PTD-7') return pointerImageOf('PK-16')
   if (on !== null) return null
-  if (regionAtPointer(frame.regions, point.x, point.y) !== 'taskGroupArea') return null
+  if (regionAtPointer(frame.regions, point.x, point.y) !== 'taskGroupLanes') return null
   if (dualCursorFollowingIn(session) !== null) return null
   const armed = armedOf(session.screen.currentArmModeState)
   if (armed?.kind === 'parentTaskArmed') return pointerImageOf('PK-17')

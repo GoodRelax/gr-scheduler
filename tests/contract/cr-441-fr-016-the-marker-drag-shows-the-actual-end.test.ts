@@ -41,7 +41,7 @@ const markerOf = (one: Stage, uid: number): { readonly x: number; readonly y: nu
   const frame = frameOf(one.loop)
   const marker = markerBoxOf(drawnTask(one.loop, uid))
   if (marker === null) throw new Error(`Task ${String(uid)} draws no progress marker`)
-  return pointAnswering(scanGrabAreas(frame.geometry, uid, stripAround(frame.taskGroupArea, marker.x0, marker.x1)), 'GA-18')
+  return pointAnswering(scanGrabAreas(frame.geometry, uid, stripAround(frame.taskGroupLanes, marker.x0, marker.x1)), 'GA-18')
 }
 
 const lastActualDayOf = (one: Stage, uid: number): string | null => {

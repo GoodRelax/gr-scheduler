@@ -4,7 +4,15 @@
 // @purity    non-pure
 
 import type { Document } from '../../entity/document-model/document/document'
-import type { ScreenSession, TableView } from '../../use-case/advance-screen-session/advance-screen-session'
+import {
+  dualCursorFollowingIn,
+  isAnySurfaceStanding,
+  isEditingFieldIn,
+  selectedObjectsIn,
+  standingNoticesIn,
+  type ScreenSession,
+  type TableView,
+} from '../../use-case/advance-screen-session/advance-screen-session'
 import type { InputContext } from '../../adapter/input-command-translator/input-command-translator'
 import {
   drawnTaskGroupBoxesOf,
@@ -16,7 +24,6 @@ import { readToday } from './clock-readers'
 import { drainFieldEditNotices, isFieldFocusWanted } from './field-entry'
 import { delayDiagnosticsNow } from './delay-diagnostics-hold'
 import type { ResourceListWindow } from './resource-list-window'
-import { dualCursorFollowingIn, isAnySurfaceStanding, isEditingFieldIn, selectedObjectsIn, standingNoticesIn } from './screen-session-queries'
 import { zoomStepAndBounds } from './view-place'
 import type { FrameLoopParts, FrameValues, ScreenWiring } from './frame-loop'
 

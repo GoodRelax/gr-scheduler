@@ -82,7 +82,7 @@ export type {
   TableVisibility,
   VisibilityTable,
 } from './screen-values'
-export type { WindowName } from '../../entity/document-model/screen-state/screen-state'
+export type { EscapeTarget, WindowName } from '../../entity/document-model/screen-state/screen-state'
 export type { CalendarDraft, CalendarDraftRange, CalendarDraftRangeSide, CalendarDraftRefusal } from './calendar-draft'
 export {
   calendarCommandOf,
@@ -130,6 +130,41 @@ export type {
 export type { PressedOn } from './gesture-values'
 export type { NoticeReason, StandingNotice } from './notice-values'
 export { NOTICE_DISPLAY_OF_REASON, NOTICE_MANNER_OF_REASON, NOTICE_WORDS_ROW_OF_REASON } from './notice-values'
+export type { TableViewChanges, TableViewsHeld } from './schedule-filter'
+export {
+  appliedTablesOf,
+  drawnTaskUidsOf,
+  isFilteredByChecks,
+  jumpViewChangesOf,
+  searchViewWithCreated,
+  tableViewWriteParts,
+  taskUidsOf,
+  viewWithFilterOff,
+} from './schedule-filter'
+export {
+  DIFFERENCE_REVIEW_ROW,
+  NO_OBJECTS_SELECTED,
+  OPEN_CHOOSER_ROW,
+  dualCursorFollowingIn,
+  fieldFocusWantedIn,
+  fileOperationKindIn,
+  importReportLinesIn,
+  isAgentApiEnabledIn,
+  isAnySurfaceStanding,
+  isChangingDocumentIn,
+  isDeliveringNoticesIn,
+  isEditingFieldIn,
+  isFlowSurface,
+  isQuestionAskedIn,
+  isRecordingInteractionsIn,
+  landedLinkIn,
+  mergeReviewIn,
+  openSurfaceNameIn,
+  panelShowingIn,
+  questionIn,
+  selectedObjectsIn,
+  standingNoticesIn,
+} from './session-readings'
 
 export interface ScreenSession {
   readonly screen: ScreenValues

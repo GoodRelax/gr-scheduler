@@ -6,8 +6,10 @@
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { DocumentCommand } from '../../use-case/apply-document-change/apply-document-change'
 import { confirmationOwedByResourceDeletion } from '../../use-case/edit-task-properties/edit-task-properties'
-import type { FileFlowOwedAction, TableView } from '../../use-case/advance-screen-session/advance-screen-session'
+import { isQuestionAskedIn, type FileFlowOwedAction, type TableView } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
+  DELAY_DIAGNOSTICS_REPORT_SURFACE,
+  RESOURCE_LIST_SURFACE,
   resourceListAfterEntry,
   type DisplayLanguage,
   type IconId,
@@ -16,7 +18,8 @@ import {
 import type { HeldTableWindows, ShownTasksHold } from './shown-tasks-hold'
 import type { FrameLoopHands, FrameValues } from './frame-loop'
 import { CONFIRMATION_MANNER, NOTHING_TO_DO_REASON } from './outcome-notices-and-questions'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE, RESOURCE_LIST_SURFACE, isQuestionAskedIn } from './screen-session-queries'
+
+type ResourceDeletionHands = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'writeDocument' | 'sendToSession' | 'raiseNotice'>
 
 const SCHEDULE_FILTER_BAR_SURFACE = 'Filtered by Checks Bar'
 
@@ -91,7 +94,7 @@ export function answerTableWindowEntry(
   pressed: TableWindowEntryPressed,
   windows: HeldResourceList,
   shownTasks: Pick<ShownTasksHold, 'turnOffEveryFilter' | 'views' | 'writeViews'>,
-  rows: ResourceListRows & { readonly hands: FrameLoopHands; readonly frame: FrameValues },
+  rows: ResourceListRows & { readonly hands: ResourceDeletionHands; readonly frame: FrameValues },
 ): boolean | null {
   const { entry, surface } = pressed
   if (entry === RESOURCE_DELETE_ENTRY) return answerResourceDeletion(rows.hands, rows.frame)
@@ -115,7 +118,7 @@ export function answerTableWindowEntry(
 
 // Spec: RO-10, FR-099, CD-5, IMPS-267, IMPS-273, IMPS-274
 /** @purity non-pure */
-function answerResourceDeletion(hands: FrameLoopHands, frame: FrameValues): boolean {
+function answerResourceDeletion(hands: ResourceDeletionHands, frame: FrameValues): boolean {
   const chosen = hands.readSession().selection.chosenResources
   if (chosen.length === 0) {
     hands.raiseNotice(NOTHING_TO_DO_REASON, null)

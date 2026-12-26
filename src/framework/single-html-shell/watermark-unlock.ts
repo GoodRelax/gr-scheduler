@@ -5,9 +5,8 @@
 
 import { readBrowserStored } from './browser-stored-values'
 import { isWatermarkUnlockMatched } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
-import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
+import { openSurfaceNameIn, type NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { FrameLoopHands } from './frame-loop'
-import { openSurfaceNameIn } from './screen-session-queries'
 
 export const WATERMARK_UNLOCK_ROW = 'U-60'
 

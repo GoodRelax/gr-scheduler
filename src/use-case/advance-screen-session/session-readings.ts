@@ -1,44 +1,14 @@
-// File: SingleHtmlShell frame loop: answers the values the shell reads from the current session (PI-39 ScreenSession).
-// @unit      UF-226  (docs/spec/05-07-design.md, table T-075)
-// @component SingleHtmlShell, layer Framework (table T-062)
+// File: AdvanceScreenSession: answers the values the shell reads from the current session (PI-39 ScreenSession).
+// @unit      UF-292  (docs/spec/05-07-design.md, table T-075)
+// @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
 import type { DualCursorSide } from '../../entity/document-model/screen-state/screen-state'
 import { emptySelection, type Selection } from '../../entity/document-model/selection/selection'
-import type { pointerWalkOf } from '../../entity/layout-engine/item-hit-area/item-hit-area'
-import {
-  NOTICE_MANNER_OF_REASON,
-  isHelpStandingIn,
-  type FileFlowQuestion,
-  type FileFlowSurfaceName,
-  type FileOperationState,
-  type NoticeReason,
-  type ScreenSession,
-  type ScreenValues,
-  type ScreenValuesEvent,
-  type StandingNotice,
-} from '../../use-case/advance-screen-session/advance-screen-session'
-import { KEY } from '../../adapter/input-command-translator/input-command-translator'
-import { UI_PART_NAMES, type RaisedNotice } from '../../adapter/screen-renderer/screen-renderer'
-import type { ScreenViewReadingsTaken } from './frame-run'
-
-// Why: siblings read these in top-level initializers; this file takes no folder value, so no cycle reaches them.
-export const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report'
-
-export const RESOURCE_LIST_SURFACE = UI_PART_NAMES['U-49']
-
-export const PROPERTIES_PANEL_SURFACE = 'Properties Panel'
-
-export const SEARCH_PANEL_SURFACE = 'Search Window'
-
-// Why: a hold made before the frame loop's hands reads the screen machines and moves them through this link (T-280).
-export interface ScreenLink {
-  readonly read: () => ScreenValues
-  readonly send: (event: ScreenValuesEvent) => void
-}
-
-// Trap: spelled as dom-input-source.ts delivers them; Tab moves the focus the person's way.
-export const FIELD_FOCUS_WITHDRAWING_KEYS: ReadonlySet<string> = new Set([KEY.escape, 'Tab'])
+import type { ScreenSession } from './advance-screen-session'
+import type { FileFlowQuestion, FileFlowSurfaceName, FileFlowValuesStateCarried, FileOperationState } from './file-flow-values'
+import type { StandingNotice } from './notice-values'
+import { isHelpStandingIn, type ScreenValuesStateCarried } from './screen-values'
 
 export const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56'
 
@@ -86,20 +56,9 @@ export function importReportLinesIn(session: ScreenSession) {
   return { droppedTaskNames, missingTaskNames, reportedCounts }
 }
 
-// Spec: NT-5
-/** @purity pure */
-export function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[] {
-  return standingNoticesIn(session).map((one) => ({
-    manner: NOTICE_MANNER_OF_REASON[one.reason as NoticeReason],
-    reason: one.reason,
-    affectedCount: one.affectedCount,
-    ...(one.callerName == null ? {} : { callerName: one.callerName }),
-  }))
-}
-
 // Spec: EL-16, EL-19, FR-098
 /** @purity pure */
-export function landedLinkIn(session: ScreenSession): Parameters<typeof pointerWalkOf>[2] {
+export function landedLinkIn(session: ScreenSession): ScreenValuesStateCarried['landedLink'] {
   const mark = session.screen.currentLandingMarkDisplayState
   return mark.kind === 'shown' ? mark.landedLink : null
 }
@@ -149,7 +108,7 @@ export function fileOperationKindIn(session: ScreenSession): FileOperationState[
 /** @purity pure */
 export function mergeReviewIn(
   session: ScreenSession,
-): Pick<ScreenViewReadingsTaken, 'mergeCandidates' | 'unreadColumns' | 'leftOutTaskNames'> {
+): Pick<FileFlowValuesStateCarried, 'mergeCandidates' | 'unreadColumns'> & { readonly leftOutTaskNames: FileFlowValuesStateCarried['leftOutTaskNames'] | null } {
   const operation = session.fileFlow.currentFileOperationState
   if (operation.kind === 'awaitingBrokenSpotsAnswer') {
     return { mergeCandidates: [], unreadColumns: operation.unreadColumns, leftOutTaskNames: operation.leftOutTaskNames }

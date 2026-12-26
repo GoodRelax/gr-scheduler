@@ -1373,7 +1373,7 @@
      "type": "integer"
     },
     "lagFormat": {
-     "description": "The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code as it is.",
+     "description": "The unit in which MSPDI shows the lag, as an MSPDI code, for example 3 for minutes, 5 for hours and 7 for days. linkLag holds the length in tenths of a minute whatever the unit. GRS understands only 3, 5 and 7, and keeps any other code unchanged.",
      "type": "integer",
      "enum": [
       3,
