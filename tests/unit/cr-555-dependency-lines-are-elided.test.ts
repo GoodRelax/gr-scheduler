@@ -176,7 +176,7 @@ const sceneOf = (spec: SceneSpec): Scene => {
     dayWidthPx: SETTINGS_DEFAULTS['dayWidthPx'],
     ...spec.settings,
   } as unknown as Settings
-  const regions = regionsFromScreen((spec.environment ?? ENVIRONMENT) as unknown as Environment, settings)
+  const regions = regionsFromScreen((spec.environment ?? ENVIRONMENT) as unknown as Environment, settings, 0)
   const schedule = {
     scheduleDataTimeZone: { utcOffset: '+00:00' },
     project: {},

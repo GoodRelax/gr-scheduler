@@ -104,7 +104,7 @@ function sceneOf(wish: SceneWish): Scene {
   } as unknown as DocumentSettings
   const base = scheduleOf({ tasks: [taskOf({ uid: 1, name: 'a', start: `${day}T08:00:00`, finish: `${day}T17:00:00` })] })
   const schedule: ScheduleData = { ...base, scheduleDataTimeZone: { utcOffset: (wish.data ?? '-08:00') as ScheduleData['scheduleDataTimeZone']['utcOffset'] } }
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const svg = svgFromSchedule(schedule, settings, layout, geometry, regions, emptySelection(), 'screen', {
@@ -276,7 +276,7 @@ describe(`FR-017 -- the screen view and the exported picture: ${FR_017_PICTURE}`
     const settings = { isTimeOfDayVisible: true } as DocumentSettings
     const picture = exportSvg({
       svg: '',
-      regions: regionsFromScreen(SCREEN, settings),
+      regions: regionsFromScreen(SCREEN, settings, 0),
       screenView: view,
       settings,
       themePreference: 'light',

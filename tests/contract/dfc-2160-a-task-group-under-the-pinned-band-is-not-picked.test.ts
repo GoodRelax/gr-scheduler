@@ -60,7 +60,7 @@ const build = () => {
     taskGroups: [group(PINNED_GROUP, 0), group(HIDDEN_GROUP, 1), group(SHOWN_GROUP, 2)],
   } as unknown as ScheduleData
   const settings = { ...SETTINGS_DEFAULTS, ...SCROLLED } as unknown as Parameters<typeof layoutFromSchedule>[1]
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return { regions, layout, geometry }

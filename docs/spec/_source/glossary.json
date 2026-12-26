@@ -14084,11 +14084,11 @@
    "key": "importReportDialog",
    "label": {
     "en": "Import Report Dialog",
-    "ja": "インポート報告ダイアログ"
+    "ja": "インポート結果ダイアログ"
    },
    "definition": {
     "en": "The Import Report Dialog: tells the results of one load, reason by reason, once the load has landed. It asks nothing; it has one OK.",
-    "ja": "インポート報告ダイアログ: 1 回のインポートの結果を、インポートが着地したときに理由ごとに並べて告げる。何も問わず、OK を 1 つだけ持つ。"
+    "ja": "インポート結果ダイアログ: 1 回のインポートの結果を、インポートが着地したときに理由ごとに並べて告げる。何も問わず、OK を 1 つだけ持つ。"
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
@@ -14096,7 +14096,8 @@
     "JDG-3356",
     "JDG-3363",
     "JDG-4283",
-    "JDG-4519"
+    "JDG-4519",
+    "JDG-4768"
    ],
    "xSpecTableRowId": "U-62",
    "xUses": [
@@ -14113,6 +14114,18 @@
      },
      "basis": [
       "JDG-4283"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "インポート報告ダイアログ",
+     "version": "CR-915",
+     "reason": {
+      "en": "The owner aligned the name with the surface heading (BGQA84 Q5-3).",
+      "ja": "持ち主が面の見出し「インポート結果」に揃えた（BGQA84 の問 5-3）。"
+     },
+     "basis": [
+      "JDG-4768"
      ],
      "xLanguage": "ja"
     }

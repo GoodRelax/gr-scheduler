@@ -4,7 +4,6 @@
 // @purity    pure
 
 import {
-  actualMinutesOf,
   dayOf,
   instantOnSide,
   MINUTES_PER_CALENDAR_DAY,
@@ -46,7 +45,7 @@ function actualEndPlacement(
 }
 
 // Spec: FR-011, IMPS-401, IMPS-402, IMPS-404, GO-3, GO-5, T-378
-// Why: a drag is floored at the snap unit in force; an end before the start is left for IV-21 to refuse (IMPS-403).
+// Why: a drag is floored at the snap unit in force; an end before the start, even one outside the working time, is left for IV-21 to refuse (IMPS-401, IMPS-403).
 /** @purity pure */
 function snapFlooredPlacement(context: InputContext, task: Task, place: PlacedPlanActual): PlacedPlanActual {
   const snap = snapMinutesOfView(context)
@@ -56,7 +55,7 @@ function snapFlooredPlacement(context: InputContext, task: Task, place: PlacedPl
   const within = workingCalendarOf(context.document.scheduleData)
   const from = instantOnSide(within, place.actualStart, 'start')
   const to = last === undefined ? null : instantOnSide(within, last, 'finish')
-  if (from === null || to === null || to >= from + snap || actualMinutesOf(within, from, to) < 0) return place
+  if (from === null || to === null || to < from || to >= from + snap) return place
   return { ...place, [column]: textOfInstant(from + snap) }
 }
 

@@ -68,7 +68,7 @@ const built = (showModes: Readonly<Record<string, string>> = {}): Built => {
   if (!noted.ok) throw new Error(`comment box refused: ${JSON.stringify(noted.refusals)}`)
   const document = noted.document
   const schedule = document.scheduleData as unknown as Parameters<typeof layoutFromSchedule>[0]
-  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings)
+  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings, 0)
   const layout = layoutFromSchedule(schedule, settings as unknown as Settings, regions)
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, emptySelection(), null)
   const frame = {

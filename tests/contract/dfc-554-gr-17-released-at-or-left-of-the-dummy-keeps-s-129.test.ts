@@ -34,7 +34,7 @@ const FR_011_FLOOR =
   '`GRS` は、着手しているタスクの実績の最後の日を、床の日より前に置かないこと'
 
 const FR_011_ZERO_LIFTED =
-  '`GRS` は、`IMPS-412` が数える長さが 0 になる置き方（最後の日が `actualStart` より前で、間に稼働日が無い）を、床の日へ持ち上げること。'
+  '`GRS` は、`IMPS-412` が数える長さが 0 になる置き方のうち、実績の終わりの瞬間が `actualStart` の瞬間と同じものを、床の日（時刻を表示している間は `IMPS-401` の床）へ持ち上げること。'
 
 const FR_011_NOT_TO_ZERO =
   '`GRS` は、実績を掴んで 0 稼働日まで縮められるようにしないこと。'
@@ -220,17 +220,14 @@ describe('DFC-554 table T-266 GA-6: released on the dummy day', () => {
 
 describe('DFC-554 table T-023d GA-6: released on a rest day left of the dummy day, zero by the FR-011 count', () => {
   for (const dropped of [ymd(11), ymd(10)]) {
-    // Spec: IMPS-402, IMPS-404
-    it(`掴んで 0 稼働日まで縮められるようにしてはならない（MUST NOT） -- GA-6 released on ${dropped} is lifted to the floor day`, () => {
+    // Spec: IMPS-402, IMPS-403
+    // Why: CR-915 (BGQA84 Q3): an end before the start is refused even at a zero length; only the same instant is lifted.
+    it(`IMPS-403 -- GA-6 released on ${dropped}, a rest day before the start day, is refused and writes nothing`, () => {
       expect(signedLength(DUMMY_DAY, dropped), 'premise: zero by the FR-011 count').toBe(0)
       const result = releasedFromGr17(dropped)
-      expect(result.ok, 'FR-011 (MUST): a zero length is lifted, not refused').toBe(true)
-      if (!result.ok) return
-      const task = taskOf(result.document)
-      expect(task.stop, 'FR-011 (MUST): the floor day').toBe(finishSide(DUMMY_DAY))
-      if (task.percentComplete !== undefined) {
-        expect(task.percentComplete, 'AT-39: integer, 0 or more').toBeGreaterThanOrEqual(0)
-      }
+      expect(result.ok, 'IMPS-403: an end before actualStart is refused, even at a zero length').toBe(false)
+      if (result.ok) return
+      expect(result.refusals[0]?.rule, 'IMPS-403 refuses by IV-21, which RS-88 tells').toBe('IV-21')
     })
   }
 })

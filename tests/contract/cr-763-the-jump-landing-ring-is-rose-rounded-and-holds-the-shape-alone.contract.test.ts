@@ -272,7 +272,7 @@ const merged = (...parts: readonly Loose[]): Loose =>
 
 const sceneOf = (spec: SceneSpec = {}, selection: Selection = emptySelection()): Scene => {
   const settings = merged(nestedOf(SETTINGS_DEFAULTS), BASE_SETTINGS, { themeHue: HUE_NAME_OF[spec.hue ?? 214] }, spec.settings ?? {})
-  const regions = regionsFromScreen(ENVIRONMENT as never, settings as never)
+  const regions = regionsFromScreen(ENVIRONMENT as never, settings as never, 0)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule as never, settings as never, regions)
   const geometry = geometryFromLayout(schedule as never, settings as never, layout, regions, selection, null)

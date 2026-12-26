@@ -53,7 +53,7 @@ const sceneWith = (hidden: readonly GroupId[], box: Readonly<Record<string, unkn
     scrollPosition: { type: 'fixed', leftEdgeDay: day(1).slice(0, 10), leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: GROUPS[0], topEdgeTaskGroupOffsetPercent: 0 },
     taskPlacementDirection: 'topToBottom',
   } as unknown as Parameters<typeof layoutFromSchedule>[1]
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const rows = (layout as unknown as { taskGroups: readonly TaskGroupAt[] }).taskGroups

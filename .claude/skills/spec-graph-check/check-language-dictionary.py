@@ -41,7 +41,7 @@ MANUSCRIPT = 'SINGLE SOURCE OF TRUTH'
 EXEMPT = {
     'glossary.json': {
         '/terms[]/renames[]/from': (
-            96, 'a NAME, not prose: a rename of a Japanese label keeps the former '
+            97, 'a NAME, not prose: a rename of a Japanese label keeps the former '
                 'label as written, and xLanguage ja says its language (NDD '
                 'review standard A.2 step 2). 29 on 2026-11-25: the BGQA11 '
                 'renames (JDG-3901, JDG-3903) applied by '
@@ -65,6 +65,9 @@ EXEMPT = {
                 '96 on 2026-12-13: JDG-4641 (BGQA57 question 4) recorded the former label '
                 '配下を折り畳み of the two Collapse Below buttons (IC-77, IC-78), '
                 'now spelled 配下を折りたたみ after JDG-1860. '
+                '97 on 2026-12-26: JDG-4768 (BGQA84 question 5-3) recorded the former '
+                'label インポート報告ダイアログ of the Import Report Dialog (U-62); '
+                'the owner allowed the raise (BGQA90, JDG-4796). '
                 'Each later Japanese label rename raises the count by one.'),
     },
     'erd.json': {
