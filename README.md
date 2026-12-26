@@ -21,7 +21,7 @@ Single-HTML-file Gantt chart scheduler with plan vs. actual, delay diagnostics, 
 
 ## Use with an AI (GRS Relay)
 
-GRS Relay is an MCP server that links an AI app to the GRS page. GRS Relay works with any AI app that supports MCP (the common way for AI apps to use outside tools). The AI can read the schedule you have open, change the schedule, run the Delay Diagnostics and save files, while you watch every change on the screen. The schedule stays in your browser; GRS Relay keeps no copy.
+GRS Relay is an MCP server that links an AI app to the GRS page. GRS Relay works with any AI app that supports MCP (the common way for AI apps to use outside tools). The AI can read the schedule you have open, change the schedule, run the Delay Diagnosis and save files, while you watch every change on the screen. The schedule stays in your browser; GRS Relay keeps no copy.
 
 - `grs-relay.mcpb` -- in an AI app that reads MCP bundles (.mcpb), install `grs-relay.mcpb` by drag and drop.
 - `grs-relay.mjs` -- in other MCP apps, register `grs-relay.mjs` as an MCP server; `grs-relay.mjs` needs Node.js 18 or later.
