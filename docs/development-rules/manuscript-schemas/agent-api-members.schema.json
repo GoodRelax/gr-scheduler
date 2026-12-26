@@ -17,6 +17,7 @@
   "mcpInstructions",
   "schemaNotes",
   "relayRefusalTexts",
+  "relayNoteTexts",
   "externalTypes",
   "members",
   "values"
@@ -532,6 +533,23 @@
      "$ref": "#/$defs/englishLines"
     },
     "browserNotOpened": {
+     "$ref": "#/$defs/englishLines"
+    }
+   }
+  },
+  "relayNoteTexts": {
+   "description": "The notes the relay adds once to a tool answer (AG-12 (2), design-mcp-relay.md 3.1, CR-916): a lead printed for the reader of the specification, and one English text per note. A name in braces ({time}, {address}) is filled by the relay.",
+   "type": "object",
+   "required": [
+    "lead",
+    "pageReconnected"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "lead": {
+     "$ref": "#/$defs/lines"
+    },
+    "pageReconnected": {
      "$ref": "#/$defs/englishLines"
     }
    }

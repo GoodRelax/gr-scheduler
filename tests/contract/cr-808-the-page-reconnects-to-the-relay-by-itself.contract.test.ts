@@ -475,13 +475,13 @@ describe('CR-808 spec text: AG-12 (2), design 5 and RS-90 say the page reconnect
     expect(two).toContain('`GRS` は、表 T-233 の `RS-90` を告げること')
   })
 
-  it('design 5: the bullet for a page that drops names the waits 1 s / 2 s / 4 s / 8 s and 4 tries', () => {
+  it('design 5: the bullet for a page that drops names the waits 15 s / 15 s / 15 s / 15 s and 4 tries', () => {
     const at = DESIGN.indexOf('呼び出しの途中でページが切れた')
     expect(at).toBeGreaterThan(-1)
     const rest = DESIGN.slice(at)
     const end = rest.indexOf('\n- **', 1)
     const bullet = end === -1 ? rest : rest.slice(0, end)
-    expect(bullet).toContain('1 秒・2 秒・4 秒・8 秒')
+    expect(bullet).toContain('15 秒・15 秒・15 秒・15 秒')
     expect(bullet).toContain('4 回')
     expect(bullet).toContain('繋ぎ直し')
     expect(bullet).toContain('RS-90')

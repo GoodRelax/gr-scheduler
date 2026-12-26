@@ -33,7 +33,7 @@
    "en": [
     "Call readPageUrl first when the person asks for the address (URL) of the GRS page and before any work starts. readPageUrl answers even before a GRS page connects, with pageUrl, the whole address the person opens to connect the GRS page to GRS Relay, and isPageConnected, which says whether a GRS page holds a connection to GRS Relay now.",
     "GRS Relay carries each tool call to the Agent API of the GoodRelax Scheduler (GRS) page a person has open in a browser. The page holds the only copy of the schedule document; the relay holds none.",
-    "Then read pageAgentApiVersion. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 15 s after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
+    "Then read pageAgentApiVersion. If readPageUrl answers isPageConnected false before any work, or readStamp still answers pageNotConnected 1 minute after a tool answered pageNotConnected, open pageUrl in the person's default browser with openPageInBrowser once, or ask the person to open pageUrl (the whole address, the part after # included); then ask the person to open a document in the GRS page at pageUrl and press the Agent API button in the page header. While you wait for the person, call readPageUrl to see isPageConnected; do not call openPageInBrowser again, since each call opens one more browser tab. A document open in another browser tab or window does not reach the relay and does not move to the relay's page: the person opens the file again in the page at the relay's address. pageUrl changes each time GRS Relay starts.",
     "Before you write, read the notes (readSchema with part 'notes') and pull only the definitions you need with readSchema and defs, for example ['Task', 'Dependency']; without defs readSchema returns a table of contents. For reading only, the column descriptions in the tool answers are enough.",
     "The whole schemas are the resources grs-document.schema.json and grs-commands.schema.json, or readSchema with returnsWholeSchema true; the whole schemas are large, so read the whole schemas only when the parts are not enough.",
     "Read in small pieces: readSearchRows returns one page of the Search Window as the person sees the Search Window (an empty word is the whole outline) and readTableRows does the same for the Delay Diagnosis Report and the Resource List; readDocument leaves out the MSPDI pass-through fields unless you ask, and can be narrowed to some tasks; readStamp is cheap. Write with applyCommands, handing over the stamp you last read as expectedStamp; the whole batch is applied or refused as one.",
@@ -86,7 +86,7 @@
   "pageNotConnected": {
    "en": [
     "No GRS page is connected to the relay.",
-    "If the page was connected a moment ago, the page reconnects automatically and retries for about 15 s while the relay keeps running: call readStamp again after 15 s, and ask the person only if readStamp still answers pageNotConnected.",
+    "If the page was connected a moment ago, the page reconnects automatically and retries for up to 1 minute while the relay keeps running: call readStamp again after 15 s, and ask the person only if readStamp still answers pageNotConnected after 1 minute.",
     "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
     "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
    ]
@@ -102,6 +102,22 @@
     "GRS Relay could not open {pageUrl} in the default browser of the person's computer.",
     "Ask the person to open {pageUrl} in a browser: the whole address, the part after # included.",
     "Then the person opens the document in the page at {pageUrl} (a document open in another tab or window does not count) and presses the Agent API button in the page header."
+   ]
+  }
+ },
+ "relayNoteTexts": {
+  "lead": {
+   "ja": [
+    "取次が道具の答えに 1 度だけ添える注の文である（表 T-035 の `AG-12` の ②、`_assets/design-mcp-relay.md` の 3.1、CR-916）。",
+    "読むのは AI なので英語で書き、1 つの文字列を 1 文として空白で繋ぐ。",
+    "波括弧の名（`{time}`・`{address}`）は、取次がその時の値で埋める —— `{address}` は鍵を除いたアドレスである。",
+    "文は持ち主が BGQA84 の問 1 で選んだ a のままである。"
+   ]
+  },
+  "pageReconnected": {
+   "en": [
+    "The GRS page reconnected to GRS Relay at {time}.",
+    "Tell the person: \"GRS reconnected to {address}.\""
    ]
   }
  },

@@ -212,12 +212,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 88
+    "specTableRowId": 90
    },
    "prefixes": [
     "RS"
    ],
-   "count": 88
+   "count": 90
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -280,12 +280,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 94
+    "manner": 96
    },
    "prefixes": [
     "NT"
    ],
-   "count": 94
+   "count": 96
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -348,9 +348,9 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 288,
+    "evidence": 291,
     "rows": 229,
-    "xEvidence": 437
+    "xEvidence": 438
    },
    "prefixes": [
     "AG",
@@ -402,7 +402,7 @@
     "WM",
     "ZE"
    ],
-   "count": 954
+   "count": 958
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -556,7 +556,7 @@
   {
    "from": "docs/development-rules/manuscript-schemas/agent-api-members.schema.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 5
+   "count": 6
   },
   {
    "from": "docs/development-rules/manuscript-schemas/agent-api-members.schema.json",
@@ -771,7 +771,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 250
+   "count": 252
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -1106,7 +1106,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 166
+   "count": 175
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1121,7 +1121,7 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 13
+   "count": 15
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1181,7 +1181,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 822
+   "count": 824
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1346,7 +1346,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 128
+   "count": 136
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1376,7 +1376,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 40
+   "count": 51
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1781,7 +1781,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 5,
-   "UF": 234,
+   "UF": 235,
    "UT": 19,
    "VM": 31,
    "WS": 7
@@ -1816,7 +1816,7 @@
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 17,
-   "RS": 93
+   "RS": 95
   },
   "docs/spec/_source/property-items.json": {
    "PR": 50

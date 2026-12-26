@@ -59,8 +59,8 @@
 | `noticeDisplay(reason)` | 表 T-233 の、その理由の表示の仕方（`_source/notice-reasons.json` の `display`。`'hide'` は「出さない」、`'autoDismiss'` は「時間で消す」）。表に無い理由なら `null` | `FR-076` ・ `NT-2` |
 | `reasonsOf(standing)` | 立っている通知の並びの、1 枚ずつの理由（表 T-233 の行）の並び。`null` を受けると空 | `NT-8` ・ `NT-2` |
 | `relayRetryDelayAfter(triesMade)` | 繋ぎ直しを `triesMade` 回始めた後、次の試みまで待つミリ秒 —— `_assets/design-mcp-relay.md` の 5 節の待ちの並びの、0 から数えて `triesMade` 番目。並びを使い切っていれば `null`。並びはコードが 1 か所に持つ | `AG-12` |
-| `wordsRow(reason)` | 表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」）。借りなければその理由自身 | `NT-3` ・ `FR-076` |
-| `wordsRowsOf(standing)` | 立っている通知の並びの、1 枚ずつの `wordsRow` の並び。`null` を受けると空 | `NT-3` |
+| `standingKey(reason, callerName)` | 立っている通知の 1 枚を見分ける組 —— 表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」。借りなければその理由自身）と、呼び手の名（`RS-106`・`RS-107` だけが持つ。無ければ `null`）の組（`AG-12` の ②、CR-916） | `NT-3` ・ `FR-076` ・ `AG-12` |
+| `standingKeysOf(standing)` | 立っている通知の並びの、1 枚ずつの `standingKey` の並び。`null` を受けると空 | `NT-3` ・ `AG-12` |
 
 ## 領域をまたぐ優先順
 
@@ -702,10 +702,10 @@
 
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
-| `notices/noticeRaised` | 副作用の結果（副作用 `raiseNotice` の実行。ほかの領域の遷移とシェルの流れが返す）: `FR-076` ・ `NT-3` | `reason`（表 T-233 の `RS-` の行、または 表 T-220 の行） ／ `affectedCount`（無いこともある） | `noticeDisplayStateMachine` |
+| `notices/noticeRaised` | 副作用の結果（副作用 `raiseNotice` の実行。ほかの領域の遷移とシェルの流れが返す）: `FR-076` ・ `NT-3` | `reason`（表 T-233 の `RS-` の行、または 表 T-220 の行） ／ `affectedCount`（無いこともある） ／ `callerName`（無いこともある。表 T-233 の `RS-106` と `RS-107` だけが持つ、取次が MCP の初期化で受けた呼び手の名（表 T-229 の `ED-2`、表 T-035 の `AG-12` の ②、CR-916）。名の無い呼び手では空であり、語は辞書の `defaultNames` の `caller` が補う） | `noticeDisplayStateMachine` |
 | `notices/noticeTimeElapsed` | 副作用の結果（シェルが数えた `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経った。ポインターが箱の上にある間の止めと、離れたときの数え直しはシェルの時計の仕事であり、本機械は期限が来たことだけを受ける）: `NT-2` ・ `FT-4` | `reason`（期限が来た 1 枚の理由） | `noticeDisplayStateMachine` |
 | `notices/newestNoticeDismissAsked` | 入力（`Esc`（`IN-4` の第 1 段）／ `Enter`（`SK-19` の第 1 段）。段は呼び手が決め、同じ入力のほかの何よりも先に進める）: `NT-8` ・ `IN-4` ・ `SK-19` | — | `noticeDisplayStateMachine` |
-| `notices/noticeDismissPressed` | 入力（1 つの通知の `OK` の入口を押して離した）: `NT-8` | `reason`（押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める） | `noticeDisplayStateMachine` |
+| `notices/noticeDismissPressed` | 入力（1 つの通知の `OK` の入口を押して離した）: `NT-8` | `reason`（押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める。ただし `RS-106` と `RS-107` は呼び手の名ごとに 1 枚なので、理由と `callerName` の組が決める（`AG-12` の ②、CR-916）） ／ `callerName`（押された通知が持つ呼び手の名。無いこともある（`noticeRaised` の `callerName` と同じ）） | `noticeDisplayStateMachine` |
 | `notices/documentReplaced` | 副作用の結果（`WS-6` の差し替えが済み、`WS-7` の配りが始まる）: `WS-6` ・ `WS-7` | — | `changeDeliveryStateMachine` |
 | `notices/changeDelivered` | 副作用の結果（`WS-7` の配りが終わった）: `WS-7` ・ `AG-6` | `silentWatchers`（答えを返さなかった配り先の数） | `changeDeliveryStateMachine` |
 
@@ -720,7 +720,7 @@
 | `isLeavingNone` | `event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length == 1` | `NT-8` |
 | `isLeavingSome` | `event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length > 1` | `NT-8` |
 | `isOnlyOneStanding` | `noticeDisplayStateMachine.standing.length == 1` | `NT-8` ・ `NT-2` |
-| `isSameReasonStanding` | `wordsRow(event.reason) in wordsRowsOf(noticeDisplayStateMachine.standing)` | `NT-3` ・ `FR-076` |
+| `isSameReasonStanding` | `standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)` | `NT-3` ・ `FR-076` ・ `AG-12` |
 | `isTimedCard` | `noticeDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(noticeDisplayStateMachine.standing)` | `NT-2` |
 
 ### 根 `notices` の値
@@ -743,13 +743,13 @@
 
 | 出来事 | `hidden` | `shown` |
 | --- | --- | --- |
-| `notices/noticeRaised` | → 自己 [`isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（立てない（表 T-233 の表示の仕方が「出さない」））<br>→ `shown` [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（1 枚） | → 自己 [`isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（変えない）<br>→ 自己 [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`） & `isSameReasonStanding`（`wordsRow(event.reason) in wordsRowsOf(noticeDisplayStateMachine.standing)`）]（その 1 枚の件数を増やし、いちばん新しい位置へ動かす。相乗りする理由どうし（表 T-233 のまとめ方）は同じ理由と数える）<br>→ 自己 [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`） & not `isSameReasonStanding`（`wordsRow(event.reason) in wordsRowsOf(noticeDisplayStateMachine.standing)`）]（いちばん新しいものとして足す。枚数に上限を置かない） |
+| `notices/noticeRaised` | → 自己 [`isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（立てない（表 T-233 の表示の仕方が「出さない」））<br>→ `shown` [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（1 枚） | → 自己 [`isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（変えない）<br>→ 自己 [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`） & `isSameReasonStanding`（`standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)`）]（その 1 枚の件数を増やし、いちばん新しい位置へ動かす。相乗りする理由どうし（表 T-233 のまとめ方）は同じ理由と数える。呼び手の名が違う `RS-106`・`RS-107` は同じ理由と数えず、立っている 1 枚の名を書き換えない（`AG-12` の ②、CR-916））<br>→ 自己 [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`） & not `isSameReasonStanding`（`standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)`）]（いちばん新しいものとして足す。枚数に上限を置かない） |
 | `notices/noticeTimeElapsed` | — | → `hidden` [`isTimedCard`（`noticeDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(noticeDisplayStateMachine.standing)`） & `isOnlyOneStanding`（`noticeDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [`isTimedCard`（`noticeDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(noticeDisplayStateMachine.standing)`） & not `isOnlyOneStanding`（`noticeDisplayStateMachine.standing.length == 1`）]（その 1 枚を除く）<br>それ以外 → — |
 | `notices/newestNoticeDismissAsked` | — | → `hidden` [`isOnlyOneStanding`（`noticeDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [not `isOnlyOneStanding`（`noticeDisplayStateMachine.standing.length == 1`）]（いちばん新しいものを除く） |
 | `notices/noticeDismissPressed` | — | → `hidden` [`isLeavingNone`（`event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [`isLeavingSome`（`event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length > 1`）]（押されたものを除く）<br>それ以外 → — |
 
 - `noticeDisplayStateMachine.hidden` —— 初期。根拠 `NT-8` ・ `IN-4`
-- `noticeDisplayStateMachine.shown` —— 運ぶ値 `standing`（出ている通知の列。古い順。1 つは理由と件数）。根拠 `FR-076` ・ `NT-3` ・ `NT-8` ・ `IN-4` ・ `SK-19` ・ `IR-3`
+- `noticeDisplayStateMachine.shown` —— 運ぶ値 `standing`（出ている通知の列。古い順。1 つは理由と件数と、`RS-106`・`RS-107` では立てたときの呼び手の名（`AG-12` の ②、CR-916））。根拠 `FR-076` ・ `NT-3` ・ `NT-8` ・ `IN-4` ・ `SK-19` ・ `IR-3`
 
 表に無い出来事は `noticeDisplayStateMachine` を変えない（同じ参照）。
 
