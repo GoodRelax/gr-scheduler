@@ -1116,12 +1116,12 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 85
+   "count": 83
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 183
+   "count": 185
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1191,12 +1191,12 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 236
+   "count": 235
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 829
+   "count": 828
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1226,7 +1226,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 29
+   "count": 27
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1687,7 +1687,7 @@
    "LM": 26,
    "LP": 8,
    "MC": 14,
-   "MG": 16,
+   "MG": 17,
    "MH": 5,
    "MK": 17,
    "MM": 4,
@@ -1812,7 +1812,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 25
+   "OPQ": 24
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 30,
