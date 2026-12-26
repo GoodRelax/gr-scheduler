@@ -7,6 +7,8 @@
 //                                                use-case tests (file://) and e2e, parity
 //   GRS_PERF=1 node tools/gate/run-gate.mjs PERF   performance: vite build, the two clock-reading
 //                                                files of tests/nfr with GRS_PERF=1 (JDG-605)
+//   node tools/gate/run-gate.mjs --self-test       the stops on a run that cannot be judged, on
+//                                                planted reports (no runner is started)
 //
 // GT-2 and PERF refuse to start while OneDrive.exe runs (JDG-2086; gate-queue.mjs says why);
 // --onedrive-running-ok after the gate name runs them anyway. While they run, load-recorder.mjs
@@ -18,13 +20,19 @@
 // runs only when it is named AND GRS_PERF=1 is set by the caller -- GT-1 and GT-2 never measure.
 //
 // The gate stops on the first step that fails, on a red that no line of tests/known-red.txt names,
-// and on a line whose case came out green (unless the line says flaky). It runs in the root checkout
+// and on a line whose case came out green (unless the line says flaky). Before it holds a runner's
+// reds against the list, it stops when that run cannot be judged: the runner wrote no report, or one
+// that is not JSON or lacks its list of cases; the report holds errors outside any case (playwright
+// puts a test file that throws while it loads there, and then runs no case at all); the run read 0
+// cases; or the runner exited non-zero with no red case to explain it (vitest does so on an
+// unhandled error). Every GT-1 and GT-2 first runs the self-test of these stops (--self-test runs it
+// alone), so a gate whose guard no longer goes red stops itself. It runs in the root checkout
 // only: the MSPDI schema is local-only (JDG-644), and without it the cases that read it are skipped,
 // which a gate must not take for green. It never sets GRS_PERF (JDG-640, JDG-643) and removes it,
 // with GRS_UC_SHOW_MISMATCH, from the environment the steps see.
 
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -157,6 +165,59 @@ export function judge(outcomes, lines) {
   return { problems, held, reds: reds.length, unnamed }
 }
 
+// ------------------------------------------------ whether a run can be judged ----
+
+const firstLine = (text) => String(text ?? '').split('\n').find((line) => line.trim() !== '')?.trim() ?? ''
+
+// Summary: the errors a report holds outside any case, one line each. Playwright lists there a test
+// file that throws while it loads, a global setup that fails and "no tests found" -- and runs no case
+// at all. Vitest has no such list: a file that fails to load is a red of its own (vitestOutcomes).
+// @purity pure
+export function errorsOutsideCases(report) {
+  return (Array.isArray(report.errors) ? report.errors : []).map((error) =>
+    firstLine(typeof error === 'string' ? error : error?.message ?? JSON.stringify(error)))
+}
+
+// Summary: why one runner's run cannot be judged against the known-red list; an empty list is a run
+// that can. Each line names its cause in one line and holds no path, since the first one becomes the
+// verdict of the committed test record (an error's own text may hold one, so it is printed apart).
+// @purity pure
+export function runFaults(label, status, outcomes, errors) {
+  const faults = []
+  if (errors.length > 0) {
+    faults.push(`${label} reported ${errors.length} error(s) outside any case (a test file that throws ` +
+      'while it loads, a failed global setup, no tests found) -- each is printed above')
+  }
+  if (outcomes.length === 0) faults.push(`${label} read 0 cases -- a run that ran nothing is not green`)
+  if (status !== 0 && !outcomes.some((one) => one.state === 'red')) {
+    faults.push(`${label} exited ${status} with no red case to explain it (an unhandled error, a crash or ` +
+      'an interrupted run) -- its output above says why')
+  }
+  return faults
+}
+
+// Summary: the parsed report of one runner, or a stop when the runner wrote none, wrote something
+// that is not JSON, or wrote JSON without its list of cases (`listKey`).
+// @purity non-pure
+export function readReport(path, label, listKey) {
+  if (!existsSync(path)) {
+    console.log(`    ⛔ ${label}: no file at ${path}`)
+    stop(`${label} wrote no report`)
+  }
+  let report
+  try {
+    report = JSON.parse(readFileSync(path, 'utf8'))
+  } catch (error) {
+    console.log(`    ⛔ ${label}: ${path} is not JSON: ${firstLine(error?.message)}`)
+    stop(`${label} wrote a report that is not JSON`)
+  }
+  if (report === null || typeof report !== 'object' || !Array.isArray(report[listKey])) {
+    console.log(`    ⛔ ${label}: ${path} has no "${listKey}" list`)
+    stop(`${label} wrote a report without its list of cases ("${listKey}")`)
+  }
+  return report
+}
+
 // ----------------------------------------------------------------- the steps ----
 
 function childEnvironment() {
@@ -194,6 +255,22 @@ function stop(why) {
   throw new GateStopped(why)
 }
 
+// Summary: stops when the run cannot be judged (runFaults), and otherwise holds its reds against the
+// known-red list. The run is judged first, so a run that read nothing never reads as a stale line.
+function holdTheRun(label, status, report, outcomesOf, lines, loadLog = null) {
+  const outcomes = outcomesOf(report)
+  const errors = errorsOutsideCases(report)
+  const faults = runFaults(label, status, outcomes, errors)
+  if (faults.length > 0) {
+    const reds = outcomes.filter((one) => one.state === 'red').length
+    console.log(`\n=== gate: ${label} -- ${outcomes.length} cases read, ${reds} red, exit status ${status}`)
+    for (const error of errors) console.log(`    ⛔ error outside any case: ${error}`)
+    for (const one of faults) console.log(`    ⛔ ${one}`)
+    stop(faults.join('; '))
+  }
+  holdAgainstTheList(label, outcomes, lines, loadLog)
+}
+
 function holdAgainstTheList(label, outcomes, lines, loadLog = null) {
   const { problems, held, reds, unnamed } = judge(outcomes, lines)
   console.log(`\n=== gate: ${label} -- ${outcomes.length} cases read, ${reds} red, ` +
@@ -218,15 +295,115 @@ function printLoadAround(reds, loadLines) {
   }
 }
 
-function readReport(path, label) {
-  if (!existsSync(path)) stop(`${label} wrote no report (${path})`)
-  return JSON.parse(readFileSync(path, 'utf8'))
+// ----------------------------------------------------------------- self-test ----
+
+// Summary: builds each way a run can fail to be judged, and each way a run passes today, and shows
+// that the gate stops on every one of the first and on none of the second. Returns the number of
+// cases that came out wrong. Rule 04 section 3.8: a check is broken on purpose before it is trusted.
+// @purity non-pure
+export function selfTest({ quiet = false } = {}) {
+  const say = (text) => { if (!quiet) console.log(text) }
+  const testDir = join(ROOT, 'tests')
+  const pwCase = (title, status, expectedStatus = 'passed') => ({
+    title, file: 'system/a.test.ts', tests: [{ expectedStatus, results: [{ status, errors: [] }] }],
+  })
+  const pw = (specs, errors = []) => ({
+    config: { rootDir: testDir },
+    suites: specs.length === 0 ? [] : [{ title: 'system/a.test.ts', file: 'system/a.test.ts', specs, suites: [] }],
+    errors,
+    stats: {},
+  })
+  const vtFile = (path, status, cases, message = '') => ({
+    name: join(ROOT, path), status, message,
+    assertionResults: cases.map(([title, state]) => ({ ancestorTitles: [], title, status: state, failureMessages: [] })),
+  })
+  const vt = (files) => ({ testResults: files, success: true })
+  const flakyLine = readKnownRed('DFC-1 | tests/unit/b.test.ts | slow one | - | flaky | a planted flaky line').lines
+  const pwRedLine = readKnownRed('DFC-2 | tests/system/a.test.ts | known | - | - | a planted known red').lines
+  const loadError = [{ message: 'Error: boom while loading\n    at b.test.ts:2', location: { file: 'b.test.ts' } }]
+  // [label, runner, exit status, report, known-red lines, should the gate stop]
+  const runs = [
+    ['playwright: one test file throws while it loads, so 0 cases ran (the incident)', 'playwright', 1, pw([], loadError), [], true],
+    ['playwright: 0 cases read, exit 0, no error', 'playwright', 0, pw([]), [], true],
+    ['playwright: every case skipped', 'playwright', 0, pw([pwCase('skipped one', 'skipped')]), [], true],
+    ['playwright: exit 1 with every case green', 'playwright', 1, pw([pwCase('ok', 'passed')]), [], true],
+    ['playwright: an error outside any case beside green cases', 'playwright', 1, pw([pwCase('ok', 'passed')], loadError), [], true],
+    ['playwright: an error outside any case beside a known red', 'playwright', 1, pw([pwCase('known', 'failed')], loadError), pwRedLine, true],
+    ['playwright: a known-red line while 0 cases ran', 'playwright', 1, pw([], loadError), pwRedLine, true],
+    ['vitest: 0 cases read (no test file found)', 'vitest', 0, vt([]), [], true],
+    ['vitest: a test file fails to load', 'vitest', 1, vt([vtFile('tests/unit/a.test.ts', 'passed', [['ok', 'passed']]), vtFile('tests/unit/c.test.ts', 'failed', [], 'boom while loading')]), [], true],
+    ['vitest: exit 1 with every case green (an unhandled error)', 'vitest', 1, vt([vtFile('tests/unit/a.test.ts', 'passed', [['ok', 'passed']])]), [], true],
+    ['vitest: a known-red line while 0 cases ran', 'vitest', 0, vt([]), flakyLine, true],
+    ['playwright: green cases, exit 0 (passes today)', 'playwright', 0, pw([pwCase('ok', 'passed'), pwCase('skipped one', 'skipped')]), [], false],
+    ['playwright: a known red named by its line, exit 1 (passes today)', 'playwright', 1, pw([pwCase('ok', 'passed'), pwCase('known', 'failed')]), pwRedLine, false],
+    ['playwright: a test.fail case failing as marked, exit 0, named by its line (passes today)', 'playwright', 0, pw([pwCase('ok', 'passed'), pwCase('known', 'failed', 'failed')]), pwRedLine, false],
+    ['vitest: green and skipped cases, exit 0 (passes today)', 'vitest', 0, vt([vtFile('tests/unit/a.test.ts', 'passed', [['ok', 'passed'], ['later', 'skipped']])]), [], false],
+    ['vitest: the flaky line red, exit 1 (passes today)', 'vitest', 1, vt([vtFile('tests/unit/a.test.ts', 'passed', [['ok', 'passed']]), vtFile('tests/unit/b.test.ts', 'failed', [['slow one', 'failed']])]), flakyLine, false],
+    ['vitest: the flaky line green, exit 0 (passes today)', 'vitest', 0, vt([vtFile('tests/unit/b.test.ts', 'passed', [['slow one', 'passed']])]), flakyLine, false],
+  ]
+  let wrong = 0
+  const verdictOf = (label, wantStop, stopped, why) => {
+    const right = stopped === wantStop
+    if (!right) wrong += 1
+    say(`${right ? 'OK  ' : 'FAIL'} self-test: ${label} -> ${stopped ? `stops (${firstLine(why)})` : 'passes'}`)
+  }
+  // Why: each case goes through holdTheRun itself, the code the gate runs, with its printing hushed.
+  const stopReason = (act) => {
+    const wasLog = console.log
+    console.log = () => {}
+    try {
+      act()
+      return undefined
+    } catch (error) {
+      if (!(error instanceof GateStopped)) throw error
+      return error.message
+    } finally {
+      console.log = wasLog
+    }
+  }
+  for (const [label, runner, status, report, lines, wantStop] of runs) {
+    const outcomesOf = runner === 'vitest' ? vitestOutcomes : playwrightOutcomes
+    const why = stopReason(() => holdTheRun(runner, status, report, outcomesOf, lines))
+    verdictOf(label, wantStop, why !== undefined, why)
+  }
+  const folder = mkdtempSync(join(tmpdir(), 'grs-gate-self-test-'))
+  const files = [
+    ['vitest: no report written', 'vitest', 'testResults', null, true],
+    ['playwright: no report written', 'playwright', 'suites', null, true],
+    ['playwright: a report cut off midway', 'playwright', 'suites', '{"config":{},"suites":[{"title"', true],
+    ['vitest: an empty report file', 'vitest', 'testResults', '', true],
+    ['playwright: a report that is JSON but not a report', 'playwright', 'suites', '[]', true],
+    ['vitest: a report without its list of cases', 'vitest', 'testResults', '{"success":true}', true],
+    ['playwright: a whole report (passes today)', 'playwright', 'suites', JSON.stringify(pw([pwCase('ok', 'passed')])), false],
+    ['vitest: a whole report (passes today)', 'vitest', 'testResults', JSON.stringify(vt([])), false],
+  ]
+  try {
+    files.forEach(([label, runner, listKey, text, wantStop], index) => {
+      const path = join(folder, `${index}.json`)
+      if (text !== null) writeFileSync(path, text)
+      const why = stopReason(() => readReport(path, runner, listKey))
+      verdictOf(label, wantStop, why !== undefined, why)
+    })
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+  say(`${wrong === 0 ? 'OK  ' : 'FAIL'} self-test of run-gate.mjs: ${runs.length + files.length} cases, ${wrong} wrong`)
+  return wrong
 }
 
 function main(gate, argv = []) {
+  if (gate === '--self-test') {
+    process.exitCode = selfTest() === 0 ? 0 : 1
+    return
+  }
   if (gate !== 'GT-1' && gate !== 'GT-2' && gate !== 'PERF') {
-    console.log('usage: node tools/gate/run-gate.mjs GT-1|GT-2|PERF [--onedrive-running-ok]')
+    console.log('usage: node tools/gate/run-gate.mjs GT-1|GT-2|PERF [--onedrive-running-ok] | --self-test')
     process.exit(2)
+  }
+  if (gate !== 'PERF') {
+    const wrong = selfTest({ quiet: true })
+    if (wrong > 0) stop(`the self-test of run-gate.mjs has ${wrong} wrong case(s) -- run it with --self-test`)
+    console.log('gate: the self-test of the stops on a run that cannot be judged passed')
   }
   const oneDrive = oneDriveRefusal(gate, argv)
   if (oneDrive !== undefined) stop(oneDrive)
@@ -267,11 +444,12 @@ function main(gate, argv = []) {
     mustPass('typecheck', 'npm run typecheck', env)
     mustPass('gen:check', 'npm run gen:check', env)
 
-    run('vitest', process.execPath, [
+    const vitestStatus = run('vitest', process.execPath, [
       findInNodeModules(join('vitest', 'vitest.mjs')), 'run', '--passWithNoTests',
       '--reporter=default', '--reporter=json', `--outputFile.json=${vitestReport}`,
     ], env)
-    holdAgainstTheList('vitest', vitestOutcomes(readReport(vitestReport, 'vitest')), inVitest, load.logPath)
+    holdTheRun('vitest', vitestStatus, readReport(vitestReport, 'vitest', 'testResults'), vitestOutcomes,
+      inVitest, load.logPath)
 
     mustPass('check.sh', 'npm run check', env)
     if (gate === 'GT-1') {
@@ -283,10 +461,11 @@ function main(gate, argv = []) {
     mustPass('relay build', 'npm run build:relay', env)
     // CR-820: the same commit packs the same grs-relay.mcpb and demo zip, built twice.
     mustPass('reproducible artifacts', 'node tools/check_reproducible_artifacts.mjs', env)
-    run('use-case tests (file://) and e2e', process.execPath, [
+    const playwrightStatus = run('use-case tests (file://) and e2e', process.execPath, [
       findInNodeModules(join('@playwright', 'test', 'cli.js')), 'test', '--reporter=list,json',
     ], env, { extraEnv: { PLAYWRIGHT_JSON_OUTPUT_NAME: playwrightReport } })
-    holdAgainstTheList('playwright', playwrightOutcomes(readReport(playwrightReport, 'playwright')), inPlaywright, load.logPath)
+    holdTheRun('playwright', playwrightStatus, readReport(playwrightReport, 'playwright', 'suites'),
+      playwrightOutcomes, inPlaywright, load.logPath)
 
     mustPass('parity', 'npm run parity', env)
     verdict = 'passed'
@@ -298,16 +477,25 @@ function main(gate, argv = []) {
     load.stop()
     // Why: JDG-3827 keeps one summary per GT-2 in git; the reports themselves are deleted with
     // the scratch folder, so the record is written first, and only once vitest has reported.
+    let recordFailed
     if (gate === 'GT-2' && existsSync(vitestReport)) {
-      const written = writeTestRecord({ gate, verdict, vitestReport, playwrightReport })
-      console.log(`test record: ${written.record} (full reports kept in ${written.reports})`)
-      if (load.logPath !== null && existsSync(load.logPath)) {
-        copyFileSync(load.logPath, join(ROOT, written.reports, 'load.jsonl'))
-        console.log(`gate load: the load log is kept beside them as load.jsonl`)
+      try {
+        const written = writeTestRecord({ gate, verdict, vitestReport, playwrightReport })
+        console.log(`test record: ${written.record} (full reports kept in ${written.reports})`)
+        if (load.logPath !== null && existsSync(load.logPath)) {
+          copyFileSync(load.logPath, join(ROOT, written.reports, 'load.jsonl'))
+          console.log(`gate load: the load log is kept beside them as load.jsonl`)
+        }
+      } catch (error) {
+        // Why: a report that is not JSON makes the record fail too; the reason the gate stopped, the
+        // scratch folder and the lock must not be lost with it. A passed gate still fails on it.
+        console.log(`test record: not written -- ${firstLine(error?.message)}`)
+        recordFailed = error
       }
     }
     rmSync(scratch, { recursive: true, force: true })
     release()
+    if (recordFailed !== undefined && verdict === 'passed') throw recordFailed
   }
 }
 
