@@ -190,7 +190,6 @@ const PARENT_PROGRESS_OUTSIDE_REASON: FindingReason = 'parentProgressPointOutsid
 
 const PARENT_PROGRESS_OUTSIDE_PART = 'parentProgressOutside'
 
-const OMISSION_ROW_HEAD = 'VO-'
 
 const DATE_RANGE = ' - '
 
@@ -484,7 +483,7 @@ function findingItemsText(one: ShownFinding, language: DisplayLanguage, times: S
   return items.join(partWordOf(REASON_WORDS, 'findingItemSeparator', language))
 }
 
-// Spec: DT-7, DX-3, T-312, T-751, VO-5, VS-6, IMPS-569, IMPS-581
+// Spec: DT-7, DX-3, T-312, T-751, VO-1, VO-2, VO-3, VO-4, VO-5, VS-6, IMPS-569, IMPS-581
 /** @purity pure */
 function findingText(
   one: ShownFinding,
@@ -497,7 +496,7 @@ function findingText(
   if (one.findingReason === PARENT_PROGRESS_OUTSIDE_REASON) {
     return `${filled(word(quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).part), parentProgressSlotsOf(one.values, times))}${proposal}`
   }
-  const aspect = one.findingType === 'omission' ? word('missingActual') : rowWordOf(ASPECT_WORDS, findingRowOf(one.findingReason), language)
+  const aspect = rowWordOf(ASPECT_WORDS, findingRowOf(one.findingReason), language)
   const values = findingItemsText(one, language, times)
   return `${values === '' ? aspect : filled(word('finding'), { aspect, values })}${proposal}`
 }
@@ -1068,9 +1067,7 @@ function fixFindingWordOf(report: DelayDiagnosticsReport | null, row: FixProposa
   const [text, ...others] = new Set((report?.findings ?? []).filter((one) => isFindingOfRow(one, row)).map((one) => findingText(one, language, times)))
   if (text !== undefined && others.length === 0) return text
   if (row.findingReason === MILESTONE_ACHIEVED_REASON) return partWordOf(REASON_WORDS, 'milestoneAchieved', language)
-  const findingRow = findingRowOf(row.findingReason)
-  if (!ASPECT_WORDS.has(findingRow) && findingRow.startsWith(OMISSION_ROW_HEAD)) return partWordOf(REASON_WORDS, 'missingActual', language)
-  return rowWordOf(ASPECT_WORDS, findingRow, language)
+  return rowWordOf(ASPECT_WORDS, findingRowOf(row.findingReason), language)
 }
 
 // Spec: FM-6, T-016

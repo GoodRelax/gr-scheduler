@@ -40,7 +40,7 @@ interface Told {
   readonly en: string
 }
 
-// Why: the finished sentences the owner accepted (BGQA104 table C), one per finding reason that shows values.
+// Why: the finished sentences the owner accepted (BGQA104 table C, the omission aspects by BGQA106), one per finding reason that shows values.
 const TOLD: readonly Told[] = [
   {
     findingReason: 'dependencyCycle',
@@ -165,26 +165,26 @@ const TOLD: readonly Told[] = [
   {
     findingReason: 'actualStartMissing',
     values: { start: S('03-01'), actualStart: null },
-    ja: '実績が入力されていない（予定開始日: 2027/03/01、実績開始日: （空白））',
-    en: 'Actual not entered (Planned Start: 2027/03/01; Actual Start: (Blanks))',
+    ja: '実績開始が入力されていない（予定開始日: 2027/03/01、実績開始日: （空白））',
+    en: 'Actual start not entered (Planned Start: 2027/03/01; Actual Start: (Blanks))',
   },
   {
     findingReason: 'finishPassedWithoutActualFinishOrStop',
     values: { finish: F('03-10'), actualStart: S('03-02'), actualFinish: null, stop: null },
-    ja: '実績が入力されていない（予定終了日: 2027/03/10、実績開始日: 2027/03/02、実績終了日: （空白）、中断日: （空白））',
-    en: 'Actual not entered (Planned Finish: 2027/03/10; Actual Start: 2027/03/02; Actual Finish: (Blanks); Stop Date: (Blanks))',
+    ja: '予定終了日を過ぎたのに、実績終了も中断も入力されていない（予定終了日: 2027/03/10、実績開始日: 2027/03/02、実績終了日: （空白）、中断日: （空白））',
+    en: 'Past the planned finish but no actual finish or stop entered (Planned Finish: 2027/03/10; Actual Start: 2027/03/02; Actual Finish: (Blanks); Stop Date: (Blanks))',
   },
   {
     findingReason: 'successorStartedPredecessorUnfinished',
     values: { actualFinish: null, successorUid: 8 },
-    ja: '実績が入力されていない（実績終了日: （空白）、後続: 試験（UID 8））',
-    en: 'Actual not entered (Actual Finish: (Blanks); Successor: Test (UID 8))',
+    ja: '後続が着手しているのに、実績終了が入力されていない（実績終了日: （空白）、後続: 試験（UID 8））',
+    en: 'A successor has started but no actual finish entered (Actual Finish: (Blanks); Successor: Test (UID 8))',
   },
   {
     findingReason: 'derivedParentUndetermined',
     values: { parentTaskUid: null, candidateParentTaskUids: [2, 4] },
-    ja: '実績が入力されていない（親タスク: （空白）、親タスクの候補: 開発（UID 2）、運用（UID 4））',
-    en: 'Actual not entered (Parent Task: (Blanks); Parent Task Candidates: Development (UID 2), Operation (UID 4))',
+    ja: '親タスクが 1 つに決まらない（親タスク: （空白）、親タスクの候補: 開発（UID 2）、運用（UID 4））',
+    en: 'The parent task cannot be determined (Parent Task: (Blanks); Parent Task Candidates: Development (UID 2), Operation (UID 4))',
   },
 ]
 
@@ -308,8 +308,8 @@ describe('T-751 -- the kinds of value', () => {
 
   it('an empty list of tasks is told as blank, and a task the document does not hold as (No name) with its UID', () => {
     const undetermined = reportOf({ findingReason: 'derivedParentUndetermined', values: { parentTaskUid: null, candidateParentTaskUids: [] } })
-    expect(reasonsOf('ja', undetermined, scheduleIn('ja'))).toEqual(['実績が入力されていない（親タスク: （空白）、親タスクの候補: （空白））'])
-    expect(reasonsOf('en', undetermined, scheduleIn('en'))).toEqual(['Actual not entered (Parent Task: (Blanks); Parent Task Candidates: (Blanks))'])
+    expect(reasonsOf('ja', undetermined, scheduleIn('ja'))).toEqual(['親タスクが 1 つに決まらない（親タスク: （空白）、親タスクの候補: （空白））'])
+    expect(reasonsOf('en', undetermined, scheduleIn('en'))).toEqual(['The parent task cannot be determined (Parent Task: (Blanks); Parent Task Candidates: (Blanks))'])
     const dangling = reportOf({ findingReason: 'duplicateDependency', values: { predecessorUid: 77 } })
     expect(reasonsOf('en', dangling, scheduleIn('en'))[0]).toContain('(Predecessor: (No name) (UID 77))')
   })

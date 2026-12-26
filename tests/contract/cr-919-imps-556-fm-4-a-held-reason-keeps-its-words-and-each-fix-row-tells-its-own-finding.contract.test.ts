@@ -137,7 +137,7 @@ describe('FM-4 -- a fix row tells the finding it mends when its task holds two o
     const texts = loggedTexts(document, rowsOfReason(document, 'successorStartedPredecessorUnfinished'))
     expect(texts.length).toBe(2)
     for (const text of texts) {
-      expect(text).toContain('実績が入力されていない')
+      expect(text).toContain('後続が着手しているのに、実績終了が入力されていない')
       expect(text).not.toContain('後続: ')
     }
   })

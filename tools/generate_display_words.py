@@ -578,7 +578,7 @@ DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
                              'bottleneckPath', 'late', 'settled',
                              'settledWhenTimeShown',
                              'finding', 'findingItemSeparator',
-                             'findingTaskSeparator', 'diagnosisBlocker', 'missingActual',
+                             'findingTaskSeparator', 'diagnosisBlocker',
                              'milestoneAchieved', 'parentProgressOutside',
                              'parentProgressOutsideWhenTimeShown',
                              'proposal')

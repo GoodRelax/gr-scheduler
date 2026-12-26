@@ -12,6 +12,7 @@ import { diagnoseDelay, workingCalendarOf, type DelayDiagnosticsReport } from '.
 import { estimatedFinishesOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { findingRowOfName } from './cr-919-rows-of-names'
+import { BEFORE_ALL, FINISH_OF, START_OF, documentOf as documentInRows } from './cr-731-stage'
 
 type Loose = Record<string, unknown>
 
@@ -173,9 +174,14 @@ describe('T-310 VC-7 -- an unstarted task with a stop or a resume date is a cont
   })
 })
 
-// Why: DT-7 tells an omission as the finding pattern of the dictionary, the aspect first; IMPS-581 fixes its aspect to the one word.
-describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by the missingActual word alone', () => {
-  const missingActual = wordOf('missingActual').ja
+// Why: DT-7 tells an omission as the finding pattern of the dictionary, the aspect first; each row of T-312 has its own aspect word (BGQA106).
+describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by the aspect word of its own row', () => {
+  const ASPECT_OF: Readonly<Record<string, string>> = {
+    'VO-1': '実績開始が入力されていない',
+    'VO-2': '予定終了日を過ぎたのに、実績終了も中断も入力されていない',
+    'VO-3': '後続が着手しているのに、実績終了が入力されていない',
+    'VO-4': '親タスクが 1 つに決まらない',
+  }
   const aspectOf = (reason: string): string => {
     const [head] = wordOf('finding').ja.split('{aspect}')
     const [, tail] = wordOf('finding').ja.split('{aspect}')
@@ -184,31 +190,42 @@ describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by th
   }
 
   // Spec: IMPS-569, IMPS-581
-  it('VO-1 (no actualStart after the start) is told as exactly the missingActual word', () => {
+  it('VO-1 (no actualStart after the start) is told as exactly its own aspect word', () => {
     const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-17', 8), finish: at('2027-05-28', 17) })])
     expect(count(diagnose(document), 'VO-1', 1), 'premise: VO-1 stands').toBe(1)
-    expect(aspectOf(reasonOf(document, 1))).toBe(missingActual)
+    expect(aspectOf(reasonOf(document, 1))).toBe(ASPECT_OF['VO-1'])
   })
 
   // Spec: IMPS-569, IMPS-581
-  it('VO-2 (started, finish passed, no end) is told as exactly the missingActual word', () => {
+  it('VO-2 (started, finish passed, no end) is told as exactly its own aspect word', () => {
     const document = documentOf(STATUS_AT_NOON, [taskOf(1, { start: at('2027-05-10', 8), finish: at('2027-05-14', 17), actualStart: at('2027-05-10', 8) })])
     expect(count(diagnose(document), 'VO-2', 1), 'premise: VO-2 stands').toBe(1)
-    expect(aspectOf(reasonOf(document, 1))).toBe(missingActual)
+    expect(aspectOf(reasonOf(document, 1))).toBe(ASPECT_OF['VO-2'])
   })
 
   // Spec: IMPS-569, IMPS-581
-  it('VO-3 (an FS successor started, the predecessor has no actualFinish) is told as the missingActual word', () => {
+  it('VO-3 (an FS successor started, the predecessor has no actualFinish) is told as exactly its own aspect word', () => {
     const document = documentOf(STATUS_AT_NOON, [
       taskOf(1, { start: at('2027-05-03', 8), finish: at('2027-05-07', 17), actualStart: at('2027-05-03', 8), stop: at('2027-05-07', 17) }),
       taskOf(2, { start: at('2027-05-10', 8), finish: at('2027-05-28', 17), actualStart: at('2027-05-10', 8), stop: at('2027-05-20', 17), predecessorLinks: [after(1)] }),
     ])
     expect(count(diagnose(document), 'VO-3', 1), 'premise: VO-3 stands on the predecessor').toBe(1)
-    expect(aspectOf(reasonOf(document, 1))).toBe(missingActual)
+    expect(aspectOf(reasonOf(document, 1))).toBe(ASPECT_OF['VO-3'])
+  })
+
+  // Spec: IMPS-569, IMPS-581, VO-4
+  it('VO-4 (the row above holds a bar the task does not fit in, so no parent stands) is told as exactly its own aspect word', () => {
+    const document = documentInRows([
+      { uid: 1, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-14') },
+      { uid: 2, start: START_OF('2027-05-10'), finish: FINISH_OF('2027-05-12'), parent: 1 },
+      { uid: 3, start: START_OF('2027-05-11'), finish: FINISH_OF('2027-05-14'), derivedUnder: 2 },
+    ], { statusDate: BEFORE_ALL })
+    expect(count(diagnose(document), 'VO-4', 3), 'premise: VO-4 stands').toBe(1)
+    expect(aspectOf(reasonOf(document, 3))).toBe(ASPECT_OF['VO-4'])
   })
 
   // Spec: IMPS-581
-  it('VO-5 is not told by the missingActual word', () => {
+  it('VO-5 is told by none of the four aspect words', () => {
     const document = documentOf(STATUS_AT_NOON, [
       taskOf(1, { start: at('2027-05-03', 8), finish: at('2027-05-07', 17), actualStart: at('2027-05-03', 8), actualFinish: at('2027-05-07', 17) }),
       taskOf(2, { milestone: true, start: at('2027-05-24', 17), finish: at('2027-05-24', 17), predecessorLinks: [after(1)] }),
@@ -216,7 +233,7 @@ describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by th
     expect(count(diagnose(document), 'VO-5', 2), 'premise: VO-5 stands on the milestone').toBe(1)
     expect(count(diagnose(document), 'VO-1', 2), 'premise: no other omission on the milestone').toBe(0)
     expect(reasonOf(document, 2)).not.toBe('')
-    expect(reasonOf(document, 2)).not.toContain(missingActual)
+    for (const aspect of Object.values(ASPECT_OF)) expect(reasonOf(document, 2)).not.toContain(aspect)
   })
 })
 
