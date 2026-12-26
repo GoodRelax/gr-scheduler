@@ -32,6 +32,7 @@ import type { EditResult, Refusal } from './edit-document'
 import {
   acceptedEdit,
   editedRecord,
+  isCommandDateTime,
   listsOf,
   refusedEdit,
   reject,
@@ -113,13 +114,13 @@ type ProjectRule = (project: Project) => Refusal | null
 // Spec: CM-104, FR-035, FR-046, PF-8, IV-14
 const PROJECT_RULES: Readonly<Partial<Record<string, ProjectRule>>> = {
   '/title': (project) => (project.title === '' ? reject('CM-104', 'FR-035', 'the document name may not be an empty string') : null),
-  '/startDate': (project) => (dayOf(project.startDate) === null ? reject('CM-104', 'PF-8', `startDate is not a date: ${String(project.startDate)}`) : null),
+  '/startDate': (project) => (isCommandDateTime(project.startDate) ? null : reject('CM-104', 'PF-8', `startDate is not a date: ${String(project.startDate)}`)),
   '/statusDate': statusDateRefusal,
 }
 
 /** @purity pure */
 function statusDateRefusal(project: Project): Refusal | null {
-  const statusDay = dayOf(project.statusDate)
+  const statusDay = isCommandDateTime(project.statusDate) ? dayOf(project.statusDate) : null
   if (statusDay === null) return reject('CM-104', 'FR-046', `not a date: ${String(project.statusDate)}`)
   if (isAcceptedDay(statusDay)) return null
   return reject('CM-104', 'IV-14', `the status date leaves the accepted days: ${String(project.statusDate)}`)

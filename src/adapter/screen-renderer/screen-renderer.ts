@@ -246,7 +246,7 @@ export interface TaskGroupTitle {
   readonly label: string | null
   readonly wholeLabel: string | null
   readonly isLabelTruncated: boolean
-  readonly expander: TaskGroupButtons
+  readonly taskGroupButtons: TaskGroupButtons
   readonly canOpenOneLevel?: boolean
   readonly canAddChildTaskGroup?: boolean
   // Why: every task group below that is not drawn, whatever keeps it out (HF-18, JDG-3692).

@@ -28,8 +28,9 @@ import type {
 } from '../../entity/document-model/schedule/schedule'
 import type { Document } from '../../entity/document-model/document/document'
 import type { EditReport, EditResult, Refusal } from './edit-document'
-import { acceptedEdit, isSameValue, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
+import { acceptedEdit, isCommandDay, isSameValue, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
 import { recountedPercentComplete } from './percent-complete'
+import { checkDateTime } from './edit-task'
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/document-commands.json (table T-108, CalendarCommand).
@@ -57,9 +58,9 @@ interface CalendarParts {
 // Spec: CM-39, FR-088, FR-012, IMPS-464, IMPS-466, IMPS-467, IMPS-722, IMPS-724, IMPS-725
 /** @purity pure */
 export function editCalendar(document: Document, command: CalendarCommand): EditResult {
-  const refusals = refusalsOf(command)
-  if (refusals.length > 0) return refusedEdit(refusals)
   const data = document.scheduleData
+  const refusals = [...refusalsOf(command), ...exceptionDateRefusals(command.exceptions, workingCalendarOf(data).calendar.exceptions ?? [])]
+  if (refusals.length > 0) return refusedEdit(refusals)
   const held: CalendarParts = { calendars: listsOf(data).calendars, project: data.project ?? NO_PROJECT, highestIssuedUid: data.highestIssuedUid }
   const placed = withWeekStartDay(calendarsAfter(data, held, command), command.weekStartDay)
   if (placed.calendars === held.calendars && placed.project === held.project) return acceptedEdit(document)
@@ -108,6 +109,25 @@ function refusalsOf(command: CalendarCommand): Refusal[] {
   if (breach !== null) refusals.push(reject('CM-39', 'IV-24', breach))
   if (workingTimes !== undefined && workingTimes.length === 0) {
     refusals.push(reject('CM-39', 'IV-24', 'the working time set holds no span'))
+  }
+  return refusals
+}
+
+const EXCEPTION_DATE_COLUMNS = ['fromDate', 'toDate'] as const
+
+// Spec: CM-39, IV-14, JDG-3261
+// Why: the stamp keeps an unreadable text as it came; a day alone gets its times (WT-6, WT-7); held texts come back.
+/** @purity pure */
+function exceptionDateRefusals(exceptions: readonly Exception[] | undefined, held: readonly Exception[]): Refusal[] {
+  const refusals: Refusal[] = []
+  for (const one of exceptions ?? []) {
+    for (const column of EXCEPTION_DATE_COLUMNS) {
+      const text = one[column]
+      if (text === undefined) continue
+      const isForm = isCommandDay(text) || held.some((each) => each[column] === text)
+      const checked = checkDateTime(text, isForm ? text : undefined)
+      if (!checked.ok) refusals.push(reject('CM-39', 'IV-14', `${column} ${checked.what}`))
+    }
   }
   return refusals
 }

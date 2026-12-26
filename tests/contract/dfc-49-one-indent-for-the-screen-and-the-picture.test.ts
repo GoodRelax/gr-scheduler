@@ -327,7 +327,7 @@ const sceneIndentedBy = (indentPx: number): ExportScene => {
           label: PICTURE_TASK_GROUP_NAME,
           wholeLabel: PICTURE_TASK_GROUP_NAME,
           isLabelTruncated: false,
-          expander: { canOpen: true, canClose: true, canCloseBelow: false },
+          taskGroupButtons: { canOpen: true, canClose: true, canCloseBelow: false },
           isPinned: false,
           isSelected: false,
         },

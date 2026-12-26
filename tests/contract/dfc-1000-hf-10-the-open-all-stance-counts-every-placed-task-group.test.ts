@@ -111,7 +111,7 @@ describe('DFC-1000 -- HF-2 the task group entrance counts the task groups under 
     const title = built.last().taskGroupPanel.titles.find((one) => one.taskGroupId === lastShown)
     expect(title, 'precondition: the task group is still the last one shown').toBeDefined()
     expect(built.last().taskGroupPanel.titles.map((one) => one.taskGroupId)).not.toContain(idOf(900))
-    expect(title?.expander.canOpen).toBe(true)
+    expect(title?.taskGroupButtons.canOpen).toBe(true)
   })
 
   it('pressing it opens the folded task group below the window and tells nothing', async () => {

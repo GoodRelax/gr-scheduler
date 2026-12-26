@@ -16,7 +16,7 @@ const taskGroupTitle = (taskGroupId: string, y: number, isPinned: boolean): Task
     label: taskGroupId,
     wholeLabel: taskGroupId,
     isLabelTruncated: false,
-    expander: { canOpen: false, canClose: false, canCloseBelow: false },
+    taskGroupButtons: { canOpen: false, canClose: false, canCloseBelow: false },
     isPinned,
     isSelected: false,
   }) as TaskGroupTitle

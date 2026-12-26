@@ -24,6 +24,7 @@ import {
   editedRecord,
   fieldOf,
   hyperlinkRefusals,
+  isCommandDateTime,
   keyOutsideOf,
   listsOf,
   refusedEdit,
@@ -151,6 +152,7 @@ function highlightBoxStyleOf(): HighlightBoxStyle {
 interface RuleContext {
   readonly command: string
   readonly data: ScheduleData
+  readonly heldDateTime?: unknown
 }
 
 type BoxRule<B> = (box: B, context: RuleContext) => readonly Refusal[]
@@ -198,10 +200,13 @@ function strokeRefusals(command: string, widthRow: BoundRow, stroke: unknown): r
 
 const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/
 
+// Spec: IV-14, AT-113, AT-117, AT-118, JDG-3261
+// Why: a new date-time must be a command date-time; a last day that is no day is refused under IV-14 (unusableDate).
 /** @purity pure */
-function dayRefusals(command: string, row: string, text: unknown, isDayOnly: boolean): readonly Refusal[] {
-  const day = typeof text === 'string' && (!isDayOnly || DAY_TEXT.test(text)) ? dayOf(text) : null
-  if (day === null) return [reject(command, row, `not a ${isDayOnly ? 'day' : 'date'}: ${String(text)}`)]
+function dayRefusals(command: string, row: string, text: unknown, isDayOnly: boolean, held?: unknown): readonly Refusal[] {
+  const isForm = isDayOnly ? typeof text === 'string' && DAY_TEXT.test(text) : text === held || isCommandDateTime(text)
+  const day = isForm ? dayOf(text as string) : null
+  if (day === null) return [reject(command, row === 'AT-118' ? 'IV-14' : row, `not a ${isDayOnly ? 'day' : 'date'}: ${String(text)}`)]
   return isAcceptedDay(day) ? [] : [reject(command, 'IV-14', `the day leaves the accepted days: ${text as string}`)]
 }
 
@@ -247,7 +252,7 @@ function freePointRefusals(target: Readonly<Record<string, unknown>>, context: R
   const offset = target['taskGroupTopOffsetPercent']
   const isOffset = typeof offset === 'number' && Number.isFinite(offset) && offset >= 0 && offset <= FULL_OPACITY
   return [
-    ...dayRefusals(context.command, 'AT-113', target['dateTime'], false),
+    ...dayRefusals(context.command, 'AT-113', target['dateTime'], false, context.heldDateTime),
     ...groupRefusals(context, target['taskGroupId'], 'RL-18'),
     ...(isOffset ? [] : [reject(context.command, 'AT-163', `not a height from 0 to 100 percent within the lane: ${String(offset)}`)]),
   ]
@@ -408,7 +413,8 @@ function boxEdited<B extends Box>(document: Document, kind: BoxKind<B>, command:
   if (held === undefined) return missingBox(command, kind, edit.id)
   const written = editedRecord(held, edit, kind.groups, kind.clears)
   if (!written.ok) return refusedEdit([unwrittenEditRefusal(command, written)])
-  const refusals = kind.refusalsOf(written.record, written.setPointers, { command, data: document.scheduleData })
+  const heldDateTime = fieldOf(fieldOf(held, 'leaderTarget'), 'dateTime')
+  const refusals = kind.refusalsOf(written.record, written.setPointers, { command, data: document.scheduleData, heldDateTime })
   return editResultOfWrittenRecord(document, held, written.record, refusals,
     (record) => withBoxes(document, kind, withRowReplaced(boxes, held, record)))
 }

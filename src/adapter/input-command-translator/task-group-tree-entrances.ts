@@ -51,12 +51,12 @@ function taskGroupPressed(taskGroupId: string): { readonly type: 'taskGroup'; re
 /** @purity pure */
 export function commandFromTaskGroupPanelEntry(entry: string, taskGroupId: string | null, context: InputContext): TranslatedInput | null {
   switch (entry) {
-    case ENTRY.taskGroupExpanderOpen:
-    case ENTRY.taskGroupExpanderClose:
-    case ENTRY.taskGroupExpanderCloseBelow:
-    case ENTRY.taskGroupExpanderOpenOneLevel:
+    case ENTRY.expandBelowButton:
+    case ENTRY.collapseButton:
+    case ENTRY.collapseBelowButton:
+    case ENTRY.expandOneLevelButton:
     case ENTRY.taskGroupAddChild:
-    case ENTRY.taskGroupPin:
+    case ENTRY.pinButton:
     case ENTRY.taskGroupDelete:
       return commandFromRowEntry(entry, taskGroupId, context)
     case ENTRY.taskGroupExpanderOpenAll:
@@ -131,11 +131,11 @@ export function commandFromRowEntry(
 ): TranslatedInput {
   if (taskGroupId === null) return CONSUMED_ELSEWHERE
 
-  if (entry === ENTRY.taskGroupPin) return pinToggled(context, taskGroupId)
+  if (entry === ENTRY.pinButton) return pinToggled(context, taskGroupId)
 
   if (entry === ENTRY.taskGroupDelete) return taskGroupDeleted(context, taskGroupId)
 
-  if (entry === ENTRY.taskGroupExpanderCloseBelow) {
+  if (entry === ENTRY.collapseBelowButton) {
     if (!hasATaskGroupToCollapseBelow(context, taskGroupId)) {
       return nothingToDo('noUnfoldedTaskGroupBelow')
     }
@@ -145,7 +145,7 @@ export function commandFromRowEntry(
     )
   }
 
-  if (entry === ENTRY.taskGroupExpanderOpenOneLevel) {
+  if (entry === ENTRY.expandOneLevelButton) {
     if (!isOpenOneLevelArmed(context, taskGroupId)) return nothingToDo('taskGroupIsOpenWithNoHiddenChild')
     return foldsOrNothing(
       treeWritesOf(context, { type: 'expandOneLevelPressed', pressedTarget: taskGroupPressed(taskGroupId) }),
@@ -161,7 +161,7 @@ export function commandFromRowEntry(
     return taskGroupStoodUp(context, taskGroupId)
   }
 
-  if (entry === ENTRY.taskGroupExpanderOpen) {
+  if (entry === ENTRY.expandBelowButton) {
     if (!isOpenAllBelowArmed(context, taskGroupId)) return nothingToDo('noFoldedTaskGroupBelow')
     return foldsOrNothing(
       treeWritesOf(context, { type: 'expandBelowPressed', pressedTarget: taskGroupPressed(taskGroupId) }),
