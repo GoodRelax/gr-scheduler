@@ -1014,7 +1014,7 @@ function minutesOfUnit(project: Project, length: LagUnitLength): number | null {
 
 // Spec: IMPS-350, IMPS-359, IMPS-361, IMPS-364
 /** @purity pure */
-function lagText(project: Project, dependency: PredecessorLink, inTime: InstantOnSide | null): string {
+export function lagText(project: Project, dependency: PredecessorLink, inTime: InstantOnSide | null): string {
   if (dependency.linkLag === undefined) return ''
   const spelled = typedLagTextOf(project, dependency, inTime)
   if (spelled !== null) return spelled

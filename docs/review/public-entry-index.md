@@ -2200,6 +2200,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RelayConnectionModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#RelayConnectionModal` | -- | interface RelayConnectionModal extends OpenSurface |
 | `WatermarkUnlockModal` | file only | interface | `src/adapter/screen-renderer/open-modals.ts#WatermarkUnlockModal` | -- | interface WatermarkUnlockModal extends OpenSurface, HeadMarked |
 | `assigneeCandidatesOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#assigneeCandidatesOf` | -- | function assigneeCandidatesOf( combo: Pick<AssigneeCombo, 'people' \| 'addWord'>, typed: string, isDescending: boolean, ): readonly AssigneeCandidate[] |
+| `lagText` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#lagText` | -- | function lagText(project: Project, dependency: PredecessorLink, inTime: InstantOnSide \| null): string |
 | `propertiesPanelFromSelection` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#propertiesPanelFromSelection` | -- | function propertiesPanelFromSelection( schedule: ScheduleData, settings: DocumentSettings, selection: Selection, session: ScreenSession, readings: ScreenView... |
 | `widthOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#widthOf` | -- | function widthOf(text: string, choices: readonly string[] \| null, labelCoef: number): number |
 | `RESOURCE_LIST_COLUMNS` | file only | const | `src/adapter/screen-renderer/resource-list.ts#RESOURCE_LIST_COLUMNS` | -- | const RESOURCE_LIST_COLUMNS: readonly string[] = displayWords.resourceListColumns.map((entry) => entry.specTableRowId) |
@@ -2958,4 +2959,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1330 name(s) leave through a public entry (699 of them published by table T-064), 1353 more are exported by a file and not by its entry.
+Totals: 1330 name(s) leave through a public entry (699 of them published by table T-064), 1354 more are exported by a file and not by its entry.

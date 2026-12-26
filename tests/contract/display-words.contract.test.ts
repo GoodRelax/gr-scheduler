@@ -201,6 +201,8 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   delayReportReasons: 'part',
   // Why: this keys DT-7's aspect words by their row of table T-310 / T-311 and its wall words by their row of T-316.
   delayReportAspects: 'specTableRowId',
+  // Why: this keys the item names of table T-751 by the value key, since FV-17 and FV-18 name several keys each.
+  delayReportFindingItems: 'part',
   delayReportWalls: 'specTableRowId',
   // Why: this keys the fix tables' headings by their row of table T-374 and the other fix words by part (FR-155).
   delayFixColumns: 'specTableRowId',
@@ -2459,7 +2461,7 @@ for (const section of ['resourceListColumns', 'resourceList']) {
   }
 }
 
-for (const section of ['delayReportColumns', 'delayReportStatuses', 'delayReportSummary', 'delayReportMarkdown', 'delayReportReasons', 'delayReportAspects', 'delayReportWalls', 'delayFixColumns', 'delayFixes']) {
+for (const section of ['delayReportColumns', 'delayReportStatuses', 'delayReportSummary', 'delayReportMarkdown', 'delayReportReasons', 'delayReportAspects', 'delayReportFindingItems', 'delayReportWalls', 'delayFixColumns', 'delayFixes']) {
   for (const entry of GENERATED[section] ?? []) {
     drop(
       section,

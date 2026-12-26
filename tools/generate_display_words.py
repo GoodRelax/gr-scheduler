@@ -577,7 +577,8 @@ DELAY_REPORT_MARKDOWN_PARTS = ('documentName', 'madeAt', 'filter', 'none')
 DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
                              'bottleneckPath', 'late', 'settled',
                              'settledWhenTimeShown',
-                             'finding', 'diagnosisBlocker', 'missingActual',
+                             'finding', 'findingItemSeparator',
+                             'findingTaskSeparator', 'diagnosisBlocker', 'missingActual',
                              'milestoneAchieved', 'parentProgressOutside',
                              'parentProgressOutsideWhenTimeShown',
                              'proposal')
@@ -591,6 +592,16 @@ DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
 DELAY_ASPECT_ROW = re.compile(r'^\| (V[CS]-\d+[a-z]?) \|')
 DELAY_ASPECT_TABLES = ('T-310', 'T-311')
 DELAY_ASPECTS_WITH_OWN_WORDS = ('VS-6',)
+# CR-919 (BGQA104): the item names a finding's values are told under. Table
+# T-751 is READ for both the keys and the names: a row may name several keys
+# (FV-17, FV-18), so an entry is keyed by the value key and not by the row, and
+# a row that writes no name (FV-8) asks for no word. finding_item_problems
+# holds each word against the table and against the property item it borrows.
+DELAY_FINDING_ITEM_ROW = re.compile(r'^\| (FV-\d+[a-z]?) \|')
+DELAY_FINDING_ITEM_TABLE = 'T-751'
+FINDING_ITEM_NAME = re.compile(u'\uff08([^\uff08\uff09]+?) \uff0f ([^\uff08\uff09]+?)'
+                               u'(?: \u2014\u2014 [^\uff08\uff09]*)?\uff09')
+PROPERTY_ROW_ID = re.compile(r'^PR-\d+[a-z]?$')
 DELAY_WALL_ROW = re.compile(r'^\| (DW-\d+[a-z]?) \|')
 DELAY_WALL_TABLE = 'T-316'
 # CR-731: the fix proposals and the fix log of the Delay Diagnosis Report
@@ -936,6 +947,31 @@ def hint_lines():
     return list(HINT_LINES)
 
 
+def delay_finding_items():
+    """Table T-751's named items in its order: key, words, property row or None.
+
+    @purity semi-pure-mutable
+    """
+    found = []
+    for row in table_rows(REL_REQUIREMENTS, DELAY_FINDING_ITEM_ROW,
+                          DELAY_FINDING_ITEM_TABLE):
+        if row[2].startswith(EM_DASH):
+            continue
+        keys = CODE_SPAN.findall(row[1])
+        names = FINDING_ITEM_NAME.findall(row[2])
+        if not keys or len(keys) != len(names):
+            raise SystemExit('%s: row %s of table %s names %d key(s) and %d '
+                             'item name(s)'
+                             % (REL_REQUIREMENTS, row[0],
+                                DELAY_FINDING_ITEM_TABLE, len(keys), len(names)))
+        borrowed = [one for one in CODE_SPAN.findall(row[2])
+                    if PROPERTY_ROW_ID.match(one)]
+        found.extend({'key': key, 'text': dict(zip(LANGUAGES, name)),
+                      'property': borrowed[0] if borrowed else None}
+                     for key, name in zip(keys, names))
+    return found
+
+
 def delay_report_statuses():
     """DT-1's statuses, after checking their rows still stand.
 
@@ -1059,6 +1095,7 @@ def roster():
                                # layer cells hold RETIRED_ROW_MARK, so no word.
                                if row[0] not in DELAY_ASPECTS_WITH_OWN_WORDS
                                and not row[1].startswith(RETIRED_ROW_MARK)],
+        'delayReportFindingItems': [one['key'] for one in delay_finding_items()],
         'delayReportWalls': [row[0] for row in
                              table_rows(REL_REQUIREMENTS, DELAY_WALL_ROW,
                                         DELAY_WALL_TABLE)],
@@ -1168,6 +1205,7 @@ SHAPE = {
     'delayReportMarkdown': ('part', ('text',)),
     'delayReportReasons': ('part', ('text',)),
     'delayReportAspects': ('specTableRowId', ('text',)),
+    'delayReportFindingItems': ('part', ('text',)),
     'delayReportWalls': ('specTableRowId', ('text',)),
     'delayFixColumns': ('specTableRowId', ('text',)),
     'delayFixes': ('part', ('text',)),
@@ -1294,6 +1332,33 @@ def help_link_row_problems(doc, wanted):
     return found
 
 
+# Spec: T-751
+def finding_item_problems(doc, items):
+    """Each item name is table T-751's, and the property item's it borrows.
+
+    @purity pure
+    """
+    found = []
+    words = dict((one['part'], one['text'])
+                 for one in doc['delayReportFindingItems'])
+    labels = dict((one['specTableRowId'], one['label'])
+                  for one in doc['properties'])
+    for item in items:
+        where = 'delayReportFindingItems/%s' % item['key']
+        if words[item['key']] != item['text']:
+            found.append('%s: the word %s is not the name %s that table %s '
+                         'writes' % (where, words[item['key']], item['text'],
+                                     DELAY_FINDING_ITEM_TABLE))
+        if item['property'] is None:
+            continue
+        label = dict((lang, labels[item['property']][lang].replace(BREAK_MARK, ''))
+                     for lang in LANGUAGES)
+        if label != item['text']:
+            found.append('%s: the name %s is not the word %s of %s'
+                         % (where, item['text'], label, item['property']))
+    return found
+
+
 # Spec: IMPS-1354
 def build(doc, keys_by_row, marks_by_row):
     """What reaches src/: the manuscript's own entries, under a banner.
@@ -1339,7 +1404,8 @@ def build(doc, keys_by_row, marks_by_row):
                     'delayReportColumns',
                     'delayReportStatuses', 'delayReportSummary',
                     'delayReportMarkdown', 'delayReportReasons',
-                    'delayReportAspects', 'delayReportWalls',
+                    'delayReportAspects', 'delayReportFindingItems',
+                    'delayReportWalls',
                     'delayFixColumns', 'delayFixes'):
         if section == 'settings':
             out[section] = [unmarked({'specTableRowId': entry['specTableRowId'],
@@ -1458,7 +1524,8 @@ def filled(doc):
 def main():
     wanted = roster()
     doc = json.load(io.open(path_of(REL_SOURCE), encoding='utf-8'))
-    found = problems(doc, wanted)
+    found = (problems(doc, wanted)
+             or finding_item_problems(doc, delay_finding_items()))
     if found:
         for problem in found:
             say('  %s' % problem)

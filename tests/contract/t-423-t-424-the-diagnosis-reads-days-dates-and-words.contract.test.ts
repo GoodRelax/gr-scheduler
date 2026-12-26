@@ -173,7 +173,7 @@ describe('T-310 VC-7 -- an unstarted task with a stop or a resume date is a cont
   })
 })
 
-// Why: DT-7 tells an omission as the finding pattern "{aspect}: {values}"; IMPS-581 fixes its aspect to the one word.
+// Why: DT-7 tells an omission as the finding pattern of the dictionary, the aspect first; IMPS-581 fixes its aspect to the one word.
 describe('T-423 IMPS-569 / IMPS-581 -- an omission other than VO-5 is told by the missingActual word alone', () => {
   const missingActual = wordOf('missingActual').ja
   const aspectOf = (reason: string): string => {

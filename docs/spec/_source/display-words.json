@@ -7080,8 +7080,22 @@
   {
    "part": "finding",
    "text": {
-    "ja": "{aspect}: {values}",
-    "en": "{aspect}: {values}"
+    "ja": "{aspect}（{values}）",
+    "en": "{aspect} ({values})"
+   }
+  },
+  {
+   "part": "findingItemSeparator",
+   "text": {
+    "ja": "、",
+    "en": "; "
+   }
+  },
+  {
+   "part": "findingTaskSeparator",
+   "text": {
+    "ja": "、",
+    "en": ", "
    }
   },
   {
@@ -7259,6 +7273,169 @@
    "text": {
     "ja": "実績の日付が基準日より後",
     "en": "An actual date is after the status date"
+   }
+  }
+ ],
+ "delayReportFindingItems": [
+  {
+   "part": "start",
+   "text": {
+    "ja": "予定開始日",
+    "en": "Planned Start"
+   }
+  },
+  {
+   "part": "finish",
+   "text": {
+    "ja": "予定終了日",
+    "en": "Planned Finish"
+   }
+  },
+  {
+   "part": "actualStart",
+   "text": {
+    "ja": "実績開始日",
+    "en": "Actual Start"
+   }
+  },
+  {
+   "part": "actualFinish",
+   "text": {
+    "ja": "実績終了日",
+    "en": "Actual Finish"
+   }
+  },
+  {
+   "part": "percentComplete",
+   "text": {
+    "ja": "完了率",
+    "en": "% Complete"
+   }
+  },
+  {
+   "part": "resume",
+   "text": {
+    "ja": "再開予定日",
+    "en": "Resume Date"
+   }
+  },
+  {
+   "part": "stop",
+   "text": {
+    "ja": "中断日",
+    "en": "Stop Date"
+   }
+  },
+  {
+   "part": "predecessorUid",
+   "text": {
+    "ja": "先行",
+    "en": "Predecessor"
+   }
+  },
+  {
+   "part": "predecessorUids",
+   "text": {
+    "ja": "先行タスク",
+    "en": "Predecessor Tasks"
+   }
+  },
+  {
+   "part": "successorUid",
+   "text": {
+    "ja": "後続",
+    "en": "Successor"
+   }
+  },
+  {
+   "part": "parentTaskUid",
+   "text": {
+    "ja": "親タスク",
+    "en": "Parent Task"
+   }
+  },
+  {
+   "part": "childTaskUids",
+   "text": {
+    "ja": "子タスク",
+    "en": "Child Tasks"
+   }
+  },
+  {
+   "part": "candidateParentTaskUids",
+   "text": {
+    "ja": "親タスクの候補",
+    "en": "Parent Task Candidates"
+   }
+  },
+  {
+   "part": "linkType",
+   "text": {
+    "ja": "種別",
+    "en": "Type"
+   }
+  },
+  {
+   "part": "linkLag",
+   "text": {
+    "ja": "ラグ",
+    "en": "Lag"
+   }
+  },
+  {
+   "part": "childStart",
+   "text": {
+    "ja": "子タスクの最も早い予定開始日",
+    "en": "Earliest Planned Start of the Child Tasks"
+   }
+  },
+  {
+   "part": "childFinish",
+   "text": {
+    "ja": "子タスクの最も遅い予定終了日",
+    "en": "Latest Planned Finish of the Child Tasks"
+   }
+  },
+  {
+   "part": "childActualStart",
+   "text": {
+    "ja": "子タスクの最も早い実績開始日",
+    "en": "Earliest Actual Start of the Child Tasks"
+   }
+  },
+  {
+   "part": "childActualFinish",
+   "text": {
+    "ja": "子タスクの最も遅い実績終了日",
+    "en": "Latest Actual Finish of the Child Tasks"
+   }
+  },
+  {
+   "part": "predecessorStart",
+   "text": {
+    "ja": "先行の予定開始日",
+    "en": "Predecessor's Planned Start"
+   }
+  },
+  {
+   "part": "predecessorFinish",
+   "text": {
+    "ja": "先行の予定終了日",
+    "en": "Predecessor's Planned Finish"
+   }
+  },
+  {
+   "part": "predecessorActualStart",
+   "text": {
+    "ja": "先行の実績開始日",
+    "en": "Predecessor's Actual Start"
+   }
+  },
+  {
+   "part": "predecessorActualFinish",
+   "text": {
+    "ja": "先行の実績終了日",
+    "en": "Predecessor's Actual Finish"
    }
   }
  ],
