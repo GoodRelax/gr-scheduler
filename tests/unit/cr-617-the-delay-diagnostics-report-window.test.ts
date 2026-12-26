@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import type { ChosenFileWrite, FileStore } from '../../src/adapter/file-gateway/file-gateway'
+import type { FileFlowWriteForm } from '../../src/use-case/advance-screen-session/file-flow-values'
 import type { Clipboard, ClipboardContent } from '../../src/adapter/clipboard-gateway/clipboard-gateway'
 import {
   OPENED_DELAY_DIAGNOSTICS_REPORT,
@@ -280,22 +280,15 @@ describe('RW-6 / RW-7 -- the Markdown string and the file name', () => {
 describe('IC-108 / IC-140 -- the shell hands the string out', () => {
   const held = { window: OPENED_DELAY_DIAGNOSTICS_REPORT, view: NO_VIEW, report: REPORT, schedule: SCHEDULE, documentName: 'Plan', language: 'ja' as const }
 
-  const outletsOf = (copied: ClipboardContent[], written: ChosenFileWrite[], kept: (DelayDiagnosticsReportWindow | null)[]) => ({
+  const outletsOf = (copied: ClipboardContent[], written: FileFlowWriteForm[], kept: (DelayDiagnosticsReportWindow | null)[]) => ({
     clipboard: {
       writeClipboardContent: async (content: ClipboardContent) => {
         copied.push(content)
         return { ok: true as const }
       },
     } satisfies Clipboard,
-    files: {
-      writeChosenFile: async (write: ChosenFileWrite) => {
-        written.push(write)
-        return { ok: true as const, openedFile: { kind: 'none' as const } }
-      },
-    } as unknown as FileStore,
-    confirmOverwrite: async () => false,
+    askFileWrite: (writeForm: FileFlowWriteForm) => void written.push(writeForm),
     raiseCopyRefused: () => undefined,
-    raiseFileFault: () => undefined,
     holdWindow: (window: DelayDiagnosticsReportWindow | null) => void kept.push(window),
     writeView: () => undefined,
   })
@@ -309,39 +302,16 @@ describe('IC-108 / IC-140 -- the shell hands the string out', () => {
     expect(copied[0]?.kind === 'document' ? copied[0].text : '').toMatch(/^# /)
   })
 
-  // Spec: IMPS-634
-  it('IC-140 writes a .md file under the RW-7 name, which never becomes the opened file', async () => {
-    const written: ChosenFileWrite[] = []
+  // Spec: IMPS-634, T-290
+  // Why: CR-915 moves the write onto documentFileWriteAsked; the .md, the never-opened file and QN-20 are tested
+  // where the write runs (cr-915-qn-20-...test.ts).
+  it('IC-140 hands the session the Markdown string under the RW-7 name, taken at the press', () => {
+    const written: FileFlowWriteForm[] = []
     expect(answerDelayDiagnosticsReportEntry('IC-140', null, held, outletsOf([], written, []))).toBe(true)
-    await Promise.resolve()
-    expect(written[0]?.suggestedFileName).toBe('Plan_delay-diagnostics_2026-01-02.md')
-    expect(written[0]?.extension).toBe('.md')
-    expect(written[0]?.isBecomingOpenedFile).toBe(false)
-  })
-
-  it('IC-140 asks before an occupied destination, and not before an empty one', async () => {
-    let asked = 0
-    const answers: boolean[] = []
-    const outlets = {
-      ...outletsOf([], [], []),
-      confirmOverwrite: async () => {
-        asked += 1
-        return false
-      },
-    }
-    const occupied = { kind: 'occupied' as const, fileName: 'a.md', bytes: new Uint8Array([1]) }
-    for (const there of [{ kind: 'empty' as const }, occupied]) {
-      const files = {
-        writeChosenFile: async (write: ChosenFileWrite) => {
-          answers.push(await write.askToWriteOver(there))
-          return { ok: true as const, openedFile: { kind: 'none' as const } }
-        },
-      } as unknown as FileStore
-      answerDelayDiagnosticsReportEntry('IC-140', null, held, { ...outlets, files })
-      await new Promise((done) => setTimeout(done, 0))
-    }
-    expect(answers).toEqual([true, false])
-    expect(asked).toBe(1)
+    expect(written).toHaveLength(1)
+    expect(written[0]?.kind).toBe('delayReportExport')
+    expect(written[0]?.kind === 'delayReportExport' ? written[0].suggestedFileName : '').toBe('Plan_delay-diagnostics_2026-01-02.md')
+    expect(written[0]?.kind === 'delayReportExport' ? written[0].text : '').toMatch(/^# /)
   })
 
   it('IC-52 hands the shell no window, and nothing is answered while no report is held', () => {

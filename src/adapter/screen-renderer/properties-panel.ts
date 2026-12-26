@@ -553,10 +553,13 @@ function betaPlaceOf(entity: PanelEntity, column: string): BetaPlace {
 // Temporary: CR-851 behaviour: CV-3, a custom color is spelled by its light side. Until: the color worker
 // settles the dark side's entrance.
 const TRANSPARENT = 'transparent'
+const BOX_FILL_COLUMN = 'style.fill.color'
 
+// Spec: CV-9
+// Why: a box fill (only a box holds style.fill.color) at opacity 0 keeps its color, yet shows transparent (BGQA84 Q4).
 /** @purity pure */
-function colorControlTextOf(value: unknown): string {
-  return colorTextOf(value instanceof Object ? (value as Color) : undefined, false) ?? ''
+function colorControlTextOf(value: unknown, isFillHidden: boolean): string {
+  return isFillHidden ? TRANSPARENT : (colorTextOf(value instanceof Object ? (value as Color) : undefined, false) ?? '')
 }
 
 const FULL_PERCENT = 100
@@ -572,7 +575,8 @@ function shownOpacityOf(opacity: unknown): number {
 function panelValueOf(entity: PanelEntity, column: string, held: object): unknown {
   const place = betaPlaceOf(entity, column)
   const value = place.path.reduce<unknown>((at, step) => (at instanceof Object ? (at as Record<string, unknown>)[step] : undefined), held)
-  if (place.isColor === true) return colorControlTextOf(value)
+  const fill = column === BOX_FILL_COLUMN ? (held as { readonly style?: { readonly fill?: { readonly opacityPercent?: number } } }).style?.fill : undefined
+  if (place.isColor === true) return colorControlTextOf(value, fill?.opacityPercent === 0)
   return place.isOpacity === true ? shownOpacityOf(value) : value
 }
 
@@ -2469,11 +2473,7 @@ function withColorField(control: PropertyControl, look: ColorLook): PropertyCont
 // Spec: CV-9, FR-006
 /** @purity pure */
 function withColorFields(fields: readonly PropertyField[], look: ColorLook): readonly PropertyField[] {
-  return fields.map((field) =>
-    field.controls.some((one) => one.kind === 'color')
-      ? { ...field, controls: field.controls.map((one) => withColorField(one, look)) }
-      : field,
-  )
+  return fields.map((field) => ({ ...field, controls: field.controls.map((one) => withColorField(one, look)) }))
 }
 
 // Why: keyed by column, so a box's outline width takes the same unit as a task's (CR-689 decision 11).

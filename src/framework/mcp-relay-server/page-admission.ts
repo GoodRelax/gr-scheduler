@@ -124,9 +124,29 @@ export function admissionMemoryAfter(memory: AdmissionMemory, admission: PageAdm
 }
 
 /** @purity pure */
-export function admittedParamsOf(admission: Taken, versions: RelayVersions): Readonly<Record<string, unknown>> {
+export function admittedParamsOf(admission: Taken, versions: RelayVersions, callerName: string | null = null): Readonly<Record<string, unknown>> {
   const { isRelayUpdateRecommended, isPageUpdateRecommended } = admission
-  return { relayAgentApiVersion: versions.relayAgentApiVersion, relayBuiltAt: RELAY_BUILT_AT, isRelayUpdateRecommended, isPageUpdateRecommended }
+  const caller = callerName === null ? {} : { callerName }
+  return { relayAgentApiVersion: versions.relayAgentApiVersion, relayBuiltAt: RELAY_BUILT_AT, isRelayUpdateRecommended, isPageUpdateRecommended, ...caller }
+}
+
+const TWO_DIGITS = 2
+const MINUTES_PER_HOUR = 60
+
+/** @purity pure */
+function twoDigits(value: number): string {
+  return String(value).padStart(TWO_DIGITS, '0')
+}
+
+// Why: the wall clock of the relay's PC with its offset, e.g. 2026-12-26T05:00:12+09:00 (design-mcp-relay.md 3.1).
+/** @purity pure */
+export function localIsoTimeOf(time: Date): string {
+  const offset = -time.getTimezoneOffset()
+  const sign = offset < 0 ? '-' : '+'
+  const away = Math.abs(offset)
+  const day = `${String(time.getFullYear())}-${twoDigits(time.getMonth() + 1)}-${twoDigits(time.getDate())}`
+  const clock = `${twoDigits(time.getHours())}:${twoDigits(time.getMinutes())}:${twoDigits(time.getSeconds())}`
+  return `${day}T${clock}${sign}${twoDigits(Math.floor(away / MINUTES_PER_HOUR))}:${twoDigits(away % MINUTES_PER_HOUR)}`
 }
 
 // Why: the versions may be logged; the key never is (design-mcp-relay.md 4).

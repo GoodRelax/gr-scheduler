@@ -21,7 +21,7 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, noticesFromSession } from './notices'
+import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type NoticeCallerName } from './notices'
 export { converterAddress, downloadPageAddress, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
@@ -558,7 +558,7 @@ export type OpenModal =
       readonly brokenSpots: BrokenSpotsWords | null
       readonly separateNote: string
     })
-  | (OpenSurface & {
+  | (OpenSurface & HeadMarked & {
       readonly surface: 'Import Report'
       readonly droppedTaskNames: readonly (string | null)[]
       readonly text: string
@@ -572,7 +572,7 @@ export type OpenModal =
   // Trap: this string member never narrows and lets a misspelled name compile; narrow by a carried member.
   | (OpenSurface & { readonly surface: string })
 
-export interface ImportReportLine {
+export interface ImportReportLine extends HeadMarked {
   readonly reason: string
   readonly text: string
   readonly nextStep: string
@@ -594,7 +594,7 @@ export interface DifferenceReviewLine extends MergeCandidateLine {
   readonly originMatchNote?: string
 }
 
-export interface RaisedNotice {
+export interface RaisedNotice extends NoticeCallerName {
   readonly manner: string
   readonly reason: string
   readonly affectedCount: number | null
@@ -606,7 +606,7 @@ export interface LinkedWords {
   readonly after: string
 }
 
-export interface Notice {
+export interface Notice extends HeadMarked {
   readonly manner: string
   readonly mannerText: string
   readonly text: string
@@ -624,7 +624,7 @@ export interface RaisedConfirmation {
   readonly items: readonly ConfirmationItem[]
 }
 
-export interface Confirmation extends RaisedConfirmation {
+export interface Confirmation extends RaisedConfirmation, HeadMarked {
   readonly mannerText: string
   readonly text: string
   readonly answers: readonly ConfirmationAnswer[]
@@ -956,7 +956,7 @@ export function screenViewFromRegions(
     frame: screenFrameFromRegions(regions, settings, session, readings),
     appHeaderItems: appHeaderItemsFromDocument(schedule, settings, session, readings),
     taskGroupPanel: withRulerAbbreviations(
-      taskGroupPanelFromSchedule(schedule, settings, selection, session, readings),
+      taskGroupPanelFromSchedule(schedule, settings, selection, session, readings, regions.taskGroupPanel.width),
       rulerAbbreviationsOf(regions, schedule, settings, language),
     ),
     propertiesPanel: propertiesPanelFromSelection(schedule, settings, selection, session, readings),

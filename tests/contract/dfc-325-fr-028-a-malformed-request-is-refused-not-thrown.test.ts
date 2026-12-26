@@ -131,6 +131,7 @@ function bench(): Bench {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: `agent under test ${benchCount}`,
     schemaVersion: TEMPLATE['grsJsonVersion'] as string,

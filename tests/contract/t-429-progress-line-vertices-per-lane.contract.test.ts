@@ -37,7 +37,7 @@ interface Drawn {
 
 function drawn(document: Document): Drawn {
   const settings = document.documentSettings ?? {}
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const geometry = geometryFromLayout(document.scheduleData, settings, layout, regions, emptySelection(), null)
   const half = layout.rectangleHeight / 2

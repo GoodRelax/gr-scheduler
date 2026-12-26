@@ -27,14 +27,14 @@ export interface Drawn {
 }
 
 export function drawnOf(schedule: ScheduleData, settings: DocumentSettings): Drawn {
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   return { layout, geometry: geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null) }
 }
 
 // Spec: IMPS-2034
 export function framedOf(schedule: ScheduleData, settings: DocumentSettings): Drawn {
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const shapes = scheduleGeometryOf(schedule, settings, layout, regions, emptySelection(), null)
   return { layout, geometry: screenPulledGeometryOf(geometryInView(shapes, layout, regions, null), layout, regions) }

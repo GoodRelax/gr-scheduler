@@ -116,6 +116,8 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '2026-11-25T00:00:00Z', fingerprint: '10f837491af6963bb3596850d4923556a958d4903a2ccf089a8419253ae9828f' },
   { version: '2026-11-29T06:07:34Z', fingerprint: '10f837491af6963bb3596850d4923556a958d4903a2ccf089a8419253ae9828f' },
   { version: '1.0.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
+  // Why: CR-915 adds the # note keys of grs.passthrough (EX-17 .. EX-19); no T-058 column moves, so the shape is the same.
+  { version: '1.1.0', fingerprint: '188b5782f37d77ec2940b23a384d096fb8836a807d77ef50de9bda13443198a4' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

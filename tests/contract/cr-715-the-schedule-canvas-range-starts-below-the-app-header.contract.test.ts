@@ -48,7 +48,7 @@ describe('CR-715 -- the manuscript these cases are driven by', () => {
 
 describe('U-32 -- the range the layout solves starts at the App Header lower edge', () => {
   it(`${U_32_THE_RANGE}: at 1280 x 627 the range is the window below the header, full width`, () => {
-    const regions = regionsFromScreen(SCREEN, emptySettings())
+    const regions = regionsFromScreen(SCREEN, emptySettings(), 0)
     const header = regions.appHeader
     const range = regions.scheduleCanvas
     expect(header.y, 'the App Header stands at the top of the window').toBe(0)
@@ -60,7 +60,7 @@ describe('U-32 -- the range the layout solves starts at the App Header lower edg
   })
 
   it(`${U_32_THE_BAND}: the range starts at the band lower edge`, () => {
-    const regions = regionsFromScreen({ ...SCREEN, topBandHeight: BAND_PX }, emptySettings())
+    const regions = regionsFromScreen({ ...SCREEN, topBandHeight: BAND_PX }, emptySettings(), 0)
     const header = regions.appHeader
     const range = regions.scheduleCanvas
     expect(range.y).toBe(header.y + header.height + BAND_PX)

@@ -577,6 +577,8 @@ function drawnLabelLayoutOf(inputs: GeometryInputs, task: Task,
     isCanvasElementVisible(settings, 'isProgressStatusMarkVisible'),
     outwardStartOf(reference.x + reference.width, task, placed.shapeKind, diameter),
     settings,
+    // Why: a hidden plan diamond is not drawn, so it is not weighed (LP-7 reads "drawn" as IMPS-1716 does).
+    inputs.isPlanVisible ? placed.x + placed.width : null,
   )
 }
 
@@ -772,7 +774,7 @@ function labelBoxOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement): 
   }
 }
 
-// Spec: OC-2, FR-090, XS-3, XS-4, XS-8, SH-5, F-024, IMPS-1714, IMPS-1715, IMPS-1716, IMPS-1718, IMPS-926, IMPS-927, IMPS-924, S-227
+// Spec: OC-2, FR-090, XS-3, XS-4, XS-8, SH-5, F-024, IMPS-1714, IMPS-1715, IMPS-1716, IMPS-1718, IMPS-926, IMPS-927, IMPS-924, S-227, IMPS-2106
 /** @purity pure */
 function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): ScreenRect | null {
   if (placed.outsideLabel === '') return null
@@ -790,7 +792,7 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
     inputs.isPlanVisible ? placed.x : null,
   )
   return {
-    x: anchor - settings.assigneeLabelGap - width,
+    x: anchor - settings.assigneeLabelGap - (height * settings.labelHaloOfFont) / 2 - width,
     y: labelTierMiddleOf(placed, settings) - height / 2,
     width,
     height,
@@ -832,7 +834,7 @@ function labelPullOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
     lead: unfloored.nameX - anchor,
     markerOffset: unfloored.markerLeft === null ? null : unfloored.markerLeft - anchor,
     assigneeLeft: assigneeLabel === null ? null : assigneeLabel.x,
-    assigneeRoom: assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGap,
+    assigneeRoom: assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGap + (placed.labelFontSize * settings.labelHaloOfFont) / 2,
     // Trap: the mark and S-32 count while the mark is not drawn too, or the label jumps where it appears (IMPS-2034).
     offset: settings.labelPad + markWidth + settings.labelGap,
     mark: { inset: settings.labelPad, width: markWidth, height: diameter, middleY: labelTierMiddleOf(placed, settings) },

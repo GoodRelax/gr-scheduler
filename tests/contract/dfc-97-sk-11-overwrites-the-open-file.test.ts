@@ -59,7 +59,7 @@ const assignmentsIn = (cell: string): readonly (readonly string[])[] =>
     .map((one) => [...one.matchAll(/`([^`]+)`/g)].map((span) => span[1] ?? ''))
     .filter((keys) => keys.length > 0)
 
-// Summary: keyOf() builds the first keystroke a T-036 row assigns, its last code span being the key.
+// Summary: `keyOf()` shall build the first keystroke a T-036 row assigns, the last code span being the key.
 function keyOf(id: string): KeyInput {
   const parts = assignmentsIn(rowOf(T_036, id).by['割当'] ?? '')[0] ?? []
   const last = parts[parts.length - 1]
@@ -112,7 +112,7 @@ afterEach(() => {
   else (globalThis as any).requestAnimationFrame = realRaf
 })
 
-// Summary: settle() drains the microtask queue and one macrotask turn, so a CS-4 file operation ends.
+// Summary: `settle()` shall drain the microtask queue and one macrotask turn, so a CS-4 file operation ends.
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 16; turn += 1) await Promise.resolve()
   await new Promise((resolve) => setTimeout(resolve, 0))

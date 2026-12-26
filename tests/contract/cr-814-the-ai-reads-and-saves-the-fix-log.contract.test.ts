@@ -356,6 +356,7 @@ function benchOf(withLogSource: boolean): Bench {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     ...(withLogSource ? { delayFixLog } : {}),
     writerName: 'cr-814 agent',

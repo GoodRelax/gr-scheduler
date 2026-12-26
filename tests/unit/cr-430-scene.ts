@@ -260,7 +260,7 @@ const demandSizes = (sizes: GrabSizes): GrabSizes => {
 const built = (shapeKind: ShapeKind, groups: readonly string[], part: Loose, startedPart: Loose): Scene => {
   const milestone = shapeKind === 'milestone'
   const settings = settingsOf(part)
-  const regions = regionsFromScreen(ENVIRONMENT, settings)
+  const regions = regionsFromScreen(ENVIRONMENT, settings, 0)
   const schedule = scheduleOf(
     [startedTask(milestone, startedPart), unstartedTask(milestone), downstreamTask(milestone)],
     shapeKind,

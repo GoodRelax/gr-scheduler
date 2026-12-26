@@ -91,6 +91,7 @@ function wiringFor(state: State, busy: Busy = {}, seams: Seams = {}): AgentApiWi
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     ...(landDelayFixes === undefined ? {} : { delayFixLog: { readDelayFixLog: () => [], landDelayFixes } }),
     ...windowSeams,

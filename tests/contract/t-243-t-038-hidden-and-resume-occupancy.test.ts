@@ -80,9 +80,23 @@ describe('T-243 IMPS-1949 / T-632 IMPS-866 -- hidden plan and actual keep their 
     ['both hidden', { [PLAN]: false, [ACTUAL]: false }],
   ] as const
 
-  // Spec: IMPS-1949, IMPS-866, OC-1
+  // Why: LP-7 stands a milestone's marker, and its name after it, off the drawn plan diamond; with the plan hidden the
+  // smaller basis diamond sets them (CR-915), so the milestone's name alone moves left, and OC-1 counts it where drawn.
+  // Spec: IMPS-1949, IMPS-866, OC-1, LP-7
   it('IMPS-1949 / IMPS-866: plan hidden -- the stacks, the occupied spans, the names and the band height are those drawn', () => {
-    expect(footprintOf(stageOf(schedule, { [PLAN]: false }))).toEqual(footprintOf(drawnAll))
+    const hidden = footprintOf(stageOf(schedule, { [PLAN]: false }))
+    const shown = footprintOf(drawnAll)
+    const MILESTONE = 4
+    const others = (one: ReturnType<typeof footprintOf>) => ({ ...one, placements: one.placements.filter((placed) => placed.uid !== MILESTONE) })
+    expect(others(hidden)).toEqual(others(shown))
+    const hiddenMilestone = hidden.placements.find((placed) => placed.uid === MILESTONE)
+    const shownMilestone = shown.placements.find((placed) => placed.uid === MILESTONE)
+    if (hiddenMilestone === undefined || shownMilestone === undefined) throw new Error('premise: the milestone is laid out')
+    expect(hiddenMilestone.stack, 'the milestone keeps its stack').toBe(shownMilestone.stack)
+    expect(hiddenMilestone.occupiedX0, 'IMPS-1949: the hidden plan diamond keeps its left end').toBeCloseTo(shownMilestone.occupiedX0, 6)
+    expect(hiddenMilestone.labelX, 'LP-7: the hidden plan diamond is not weighed').toBeLessThan(shownMilestone.labelX)
+    expect(hiddenMilestone.occupiedX1 - hiddenMilestone.labelX, 'OC-1: the name counts where drawn, with its room after it')
+      .toBeCloseTo(shownMilestone.occupiedX1 - shownMilestone.labelX, 6)
   })
 
   // Why: the right end is the drawn extent of what S-228 hid, or the moved name plus its room, whichever is farther.

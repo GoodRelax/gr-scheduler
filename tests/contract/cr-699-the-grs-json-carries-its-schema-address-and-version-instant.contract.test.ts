@@ -187,9 +187,9 @@ describe(`Chapter 6.2 -- ${CH_6_2_LEDGER}`, () => {
     expect(S_541).toBe('1.0.0')
     const rows = PUBLISHED_SCHEMA['x-grsChanges'] as readonly { readonly grsJsonVersion: string }[]
     const versions = [...new Set(rows.map((one) => one.grsJsonVersion))]
-    expect(versions, 'the pre-release CR-851 version, then the known version').toHaveLength(2)
+    expect(versions, 'the pre-release CR-851 version, 1.0.0, then the known version (CR-915)').toHaveLength(3)
     expect(versions[0]).toMatch(INSTANT_FORM)
-    expect(versions[1]).toBe(KNOWN_VERSION)
+    expect(versions.slice(1)).toEqual(['1.0.0', KNOWN_VERSION])
   })
 
   it(`FR-073 -- the ledger source holds the same CR-851 rows after the S-541 declaration (JDG-3262)`, () => {
@@ -233,8 +233,10 @@ describe(`FR-073 -- ${FR_073_NEWER_UNREADABLE}`, () => {
   })
 
   it(`FR-073 -- ${FR_073_NO_STRING_ORDER}: minor 10 is newer than minor 9, though it sorts lower as a string`, () => {
-    const nine = versionMoved(KNOWN_VERSION, 1, 9)
-    const ten = versionMoved(KNOWN_VERSION, 1, 10)
+    // Why: from the known major with minor 9 and 10, so the premise holds whatever the known minor is (1.1.0 from CR-915).
+    const major = KNOWN_VERSION.split('.')[0]
+    const nine = `${major}.9.0`
+    const ten = `${major}.10.0`
     expect(ten < nine, 'premise: minor 10 sorts lower as a string').toBe(true)
     const reading = documentFromJson(JSON.stringify({ ...TEMPLATE_ROOT, grsJsonVersion: ten }), nine)
     expect(reading.ok, ten).toBe(true)

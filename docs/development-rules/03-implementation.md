@@ -65,6 +65,7 @@ NOT_STORED_CONFIRMATION_RULE_SIZES   一覧を持つ確認の、見出し部と�
 NOT_STORED_DISPLAY_SCALE_BASE        表示の倍率が 100 のときの描く比（`S-236`）
 NOT_STORED_DOWNLOAD_ADDRESS          最新版を入手する所の URL（`S-350`。版が新しい文書の案内の `{downloadUrl}`）
 NOT_STORED_ABOUT_ADDRESS             概要紹介の頁の所（`S-583`。ヘルプの基本操作の塊の上のリンク、`FR-036`、`CR-748`）
+NOT_STORED_PANEL_HEAD_RUN_SIZES      タスクグループパネルの頭の並びの右の隔たりと、折りたたみ込んだ数の字の幅の概算の係数（`S-313` / `S-652` / `S-653`。パネルの幅の床、`IMPS-1253`、`CR-916`）
 NOT_STORED_SCHEMA_ADDRESS            刊行する GRS JSON のスキーマの所（`S-540`。書き出す文書の先頭の `"$schema"`、`DR-4`、`CR-699`）
 NOT_STORED_RELAY_CONVERTER_ADDRESS   GRS Relay が古い版を断るときに添える変換のページの所（`S-638`。`readSchema` の `grsJsonVersionTooOld` の `converterUrl`、取次の束は頁のユニットを読まないので、取次のユニット（`page-admission.ts`）に立つ。`CR-905`）
 NOT_STORED_DUAL_CURSOR_SIZES         2 連カーソルと基準日線の線の太さ（`S-194` / `S-333`）
@@ -93,7 +94,7 @@ NOT_STORED_PANEL_DIVIDER_SIZES       `Panel Divider` の掴み帯（`S-134`）
 NOT_STORED_PROPERTIES_PANEL_SIZES    `Properties Panel` が開く幅（`S-171`）
 NOT_STORED_PROPERTIES_PANEL_FLOOR    `Properties Panel` の幅の下限（`S-248`）
 NOT_STORED_PROPERTY_CONTROL_SIZES    操作子 1 つが値の外に要る場所（`S-199`）
-NOT_STORED_PROPERTY_FIELD_SIZES      プロパティパネルの欄の寸法（`S-186` 〜 `S-193` / `S-197` / `S-198` / `S-335` / `S-338`）
+NOT_STORED_PROPERTY_FIELD_SIZES      プロパティパネルの欄の寸法（`S-186` 〜 `S-193` / `S-189a` / `S-197` / `S-198` / `S-335` / `S-338`）
 NOT_STORED_REPEAT_TIMES              長押しの待ちと刻み（`S-172` / `S-173`）
 NOT_STORED_HOLIDAY_SETTINGS_LIST_SIZES 休日の設定の一覧の字の係数と罫線の太さ（`S-240` / `S-241`、表 T-257、`CR-722`）
 NOT_STORED_WHEEL_UNITS               ホイールの 1 行の長さと 1 ノッチの画素・行数（`S-514` 〜 `S-516`、表 T-023 の結び、`CR-681`）。写しは 2 つ —— 日程を送る `DomInputSource` と、名簿を送る `DomScreenSurface`

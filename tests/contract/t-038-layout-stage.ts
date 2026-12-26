@@ -144,7 +144,7 @@ export function stageOf(
   selection: Selection = emptySelection(),
 ): Stage {
   const settings = settingsOf(over)
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
   return {

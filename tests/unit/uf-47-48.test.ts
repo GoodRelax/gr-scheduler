@@ -244,7 +244,7 @@ function drawnPoints(svg: string): { readonly x: number; readonly y: number }[] 
 const labelsInOrder = (svg: string): readonly string[] =>
   [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((hit) => (hit[1] ?? '').trim())
 
-// Summary: the picture with every printed word taken out, which is the part FR-038 lets no language reach.
+// Summary: `withoutWords` shall return the picture with every printed word taken out, which is the part FR-038 lets no language reach.
 const withoutWords = (svg: string): string =>
   svg.replace(/(<text\b[^>]*>)[\s\S]*?(<\/text>)/g, '$1$2')
 
@@ -1179,7 +1179,7 @@ describe('表 T-230 -- the row the caller names settles the history, the stamp a
       draft.scheduleData.project.title = title
     })
 
-  // Summary: writeOneStep presses SK-20 and refuses to go on if it left no step behind.
+  // Summary: `writeOneStep` shall press SK-20 and refuse to go on if the press left no step behind.
   const writeOneStep = (loop: FrameLoop, what: string): void => {
     const before = stateOf(loop)
     loop.receiveInput(SK_20)

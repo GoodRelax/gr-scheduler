@@ -34,14 +34,14 @@ const placedAt = (leftEdgeDay: string, leftEdgeDayOffsetPercent: number, topAt: 
 
 const HERE = placedAt('2026-04-01', 0, 0, 0)
 const SCROLLED = placedAt('2026-05-13', 37, 9, 41)
-const REGIONS = regionsFromScreen(FULL_HD, HERE)
+const REGIONS = regionsFromScreen(FULL_HD, HERE, 0)
 
 const NOTHING_CHOSEN = emptySelection()
 
 const inputsAt = (settings: DocumentSettings): PictureInputs => ({
   schedule: SCHEDULE,
   settings,
-  regions: regionsFromScreen(FULL_HD, settings),
+  regions: regionsFromScreen(FULL_HD, settings, 0),
   taskGroupControlsHeightPx: undefined,
   selection: NOTHING_CHOSEN,
   dualCursor: null,

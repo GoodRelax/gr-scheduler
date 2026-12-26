@@ -93,6 +93,7 @@ export function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[]
     manner: NOTICE_MANNER_OF_REASON[one.reason as NoticeReason],
     reason: one.reason,
     affectedCount: one.affectedCount,
+    ...(one.callerName == null ? {} : { callerName: one.callerName }),
   }))
 }
 

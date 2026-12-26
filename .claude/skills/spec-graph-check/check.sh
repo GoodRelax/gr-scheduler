@@ -10,7 +10,10 @@
 #
 # then add up the ranges in the headings (1-4 is four, 5-10 is six, and so
 # on). A heading may carry several numbers because one script answers them.
-# The ranges today are 1 + 4 + 8 + 4 + 81. (Recounted 2026-12-12 at check 102
+# The ranges today are 1 + 4 + 8 + 4 + 85. (Recounted 2026-12-26 at check 106
+# (the word IDs of display-words.json, BGQA87 question 3): 84 + 1. Recounted 2026-12-26 at checks 103-105
+# (rule 07's master upstream, role-only names, pure Framework units; the layer and
+# name audit of 2026-12-25): 81 + 3. Recounted 2026-12-12 at check 102
 # (the GQA ID on line 1 of an owner GQA): 80 + 1. Recounted 2026-12-06 at check 101
 # (inline script and style hashes against the page's Content-Security-Policy): 79 + 1. Recounted 2026-11-27 at check 99
 # (the part files of the split documents, plan B9): 78 + 1. Recounted 2026-11-25 at check 98
@@ -483,6 +486,24 @@
 #   102    tools/gqa_id_check.py : an owner GQA that still holds an open
 #          question carries BGQA<N> on line 1, N equal to the number in
 #          its file name (owner 2026-12-12)
+#   103    check-review-standards-upstream.py : A NOTICE, NEVER A FAILURE --
+#          rule 07's master in gr-sw-maker has a version other than the copy
+#          check 92 reads. Reads GitHub (5 s) or a gr-sw-maker checkout beside
+#          this repository; prints SKIP when neither answers
+#   104    check-role-only-names.py : a layer or component of table T-062, or
+#          a folder, file or type of src/, holds a role word (Manager,
+#          Service, Handler, Engine ...; rule 07 R2 Naming) and is not on
+#          role-only-names-roster.txt with its reason, or a roster line
+#          names what is gone. Roster 3 on e2f13ed7
+#   105    check-framework-pure-units.py : a Framework unit is marked pure
+#          (table T-075 or its head comment; rule 07 R2 CA and SoC, table
+#          T-060 LY-3) and is not on framework-pure-units-roster.txt, or a
+#          roster line names a unit no longer pure. Roster 4 on e2f13ed7,
+#          shrink only
+#   106    check-display-word-ids.py : a row of display-words.json whose word
+#          ID (its row ID, or the group name and its key) cannot be read, or
+#          two rows of one group with the same ID (rule 07 NDD word ID,
+#          BGQA87 question 3)
 #
 # Green does NOT prove the specification is sound: defects of meaning have
 # appeared while all of these were green. They stop broken references, not
@@ -1335,7 +1356,8 @@ section "93  the lockfile pins package.json, and no installed package ships"
 # R8 "dependencies and OSS" of 07, the part checks 27 and 86 do not hold
 # (JDG-3253). MEASURED 2026-10-24: 119 locked packages, all build-only; 1132
 # import specifiers in 185 src files, none a package. Known vulnerabilities
-# are not looked at -- npm audit needs the network.
+# are not looked at here -- npm audit needs the network, so rule 10 (2.1,
+# step 2a) runs it by hand before each publish (BGQA87 question 5).
 PYTHONIOENCODING=utf-8 python "$HERE/check-dependencies-and-oss.py" --self-test || failed
 PYTHONIOENCODING=utf-8 python "$HERE/check-dependencies-and-oss.py" || failed
 
@@ -1474,6 +1496,44 @@ PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --self-test || failed
 PYTHONIOENCODING=utf-8 python tools/gqa_id_check.py --all || failed
 
 echo ""
+section "103 rule 07's master in gr-sw-maker has no version newer than the copy of check 92"
+# A NOTICE, NEVER A FAILURE: the master is in another repository, and a cloud
+# thread, CI or an offline PC may not reach it. Prints OK, NOTICE or SKIP and
+# exits 0 (the run itself never passes --strict). GRS_NO_NETWORK=1 leaves the
+# network out. Found by hand 2026-12-25 (audit table 1.3, row 1): the copy sat at
+# 20261123T131438Z for eleven days after 20261213T150146Z was published.
+PYTHONIOENCODING=utf-8 python "$HERE/check-review-standards-upstream.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-review-standards-upstream.py" || failed
+
+echo ""
+section "104 no layer, component, folder, file or type is named by a role word alone"
+# Rule 07 R2 Naming, the table by layer (audit N-4, 2026-12-25). MEASURED
+# 2026-12-26 on e2f13ed7: 3 names hold a role word -- the layer layoutEngine,
+# its folder layout-engine and the type TextEntrySurfaceHandlers -- all held
+# on role-only-names-roster.txt with a reason.
+PYTHONIOENCODING=utf-8 python "$HERE/check-role-only-names.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-role-only-names.py" || failed
+
+echo ""
+section "105 no Framework unit is marked pure"
+# Rule 07 R2 CA and SoC, table T-060 LY-3 and LY-5, ADR-001 (audit A-2, A-3,
+# A-4, A-6, 2026-12-25). MEASURED 2026-12-26 on e2f13ed7: 4 Framework units
+# marked pure (UF-243, UF-225, UF-226, UF-245), all on
+# framework-pure-units-roster.txt; 570 top-level pure functions in
+# src/framework, printed and not held.
+PYTHONIOENCODING=utf-8 python "$HERE/check-framework-pure-units.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-framework-pure-units.py" || failed
+
+echo ""
+section "106 every screen word has one word ID, and no two words of a group share one"
+# Rule 07 NDD "word ID" (MUST). The owner ruled (BGQA87 question 3 = a,
+# 2026-12-26) that a row without a row ID is named by its group and its key
+# ("delayFixes.suggestedDate"). MEASURED 2026-12-26: 893 words in 65 groups,
+# 629 by row ID and 264 by group and key, no shared ID.
+PYTHONIOENCODING=utf-8 python "$HERE/check-display-word-ids.py" --self-test || failed
+PYTHONIOENCODING=utf-8 python "$HERE/check-display-word-ids.py" || failed
+
+echo ""
 section "NOT COVERED  what this run did not look at"
 # ⛔ Printed on every run, green or red. A suite that names only what it
 # checked gets read as having checked everything, so a gate that sees only
@@ -1496,8 +1556,11 @@ echo "     python .claude/skills/spec-graph-check/list-asserted-claims.py"
 echo ""
 echo "   Check 92 compares rule 07 with a COPY of its gr-sw-maker master, so a"
 echo "   change to the master is not seen until somebody refreshes the copy"
-echo "   (09-tools.md, check 92 row). Check 93 does not ask whether a locked"
-echo "   package has a known vulnerability: npm audit needs the network."
+echo "   (09-tools.md, check 92 row). Check 103 only tells that the master moved,"
+echo "   and says SKIP when it cannot reach the master. Check 105 does not see a"
+echo "   rule inside a non-pure Framework unit. Check 93 does not ask whether a locked"
+echo "   package has a known vulnerability: npm audit needs the network, so it"
+echo "   is run by hand before each publish (10-versions.md, 2.1, step 2a)."
 
 # ⛔ A WARNING, NEVER A FAILURE -- `fail` is untouched on purpose. The tree
 # below appears because somebody OPENED the specification, and a gate that goes

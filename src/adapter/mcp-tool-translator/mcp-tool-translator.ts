@@ -145,6 +145,13 @@ export function relayTimedOutResult(member: string, deadlineMs: number): McpTool
   return relayRefusalResult('relayTimedOut', message, { member, waitedSeconds: deadlineMs / MS_PER_SECOND })
 }
 
+// Spec: AG-12
+// Why: printed from relayNoteTexts like the refusals (CR-916); the relay adds it once to a tool answer.
+/** @purity pure */
+export function pageReconnectedNote(time: string, address: string): string {
+  return filledText(toolDescriptions.relayNotes.pageReconnected, { time, address })
+}
+
 // Spec: AG-12, AM-37, AV-4
 /** @purity pure */
 export function browserNotOpenedResult(pageUrl: string, member: string): McpToolResult {

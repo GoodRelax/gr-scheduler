@@ -65,7 +65,7 @@ const dayAfter = (day: string, days: number): string => {
 // Why: SCN-124 -- down by one step (half a task group) until three band heights, across by half the lanes three times.
 export function viewPlacesOf(scene: Scene): readonly ViewPlace[] {
   const start = placedAt(scene, BASE_DAY, '', 0)
-  const regions = regionsFromScreen(FULL_HD, start)
+  const regions = regionsFromScreen(FULL_HD, start, 0)
   const laid = documentLayoutOf(scene.schedule, start, regions, undefined, undefined, scene.shownTaskUids)
   const bandHeight = laid.laidOut.pinnedBandHeight ?? 0
   const scrolling = laid.laidOut.taskGroups.filter((group) => group.isPinned !== true)
@@ -78,7 +78,7 @@ export function viewPlacesOf(scene: Scene): readonly ViewPlace[] {
       if (group.y - first > bandHeight * 3) break
       for (const percent of [0, 50]) {
         const settings = placedAt(scene, leftEdgeDay, group.taskGroupId, percent)
-        places.push({ name: `${leftEdgeDay}/${group.taskGroupId.slice(0, 8)}/${percent}`, settings, regions: regionsFromScreen(FULL_HD, settings) })
+        places.push({ name: `${leftEdgeDay}/${group.taskGroupId.slice(0, 8)}/${percent}`, settings, regions: regionsFromScreen(FULL_HD, settings, 0) })
       }
     }
   }

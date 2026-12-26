@@ -359,6 +359,8 @@ const viewOf = (
     {
       manner: 'NT-3a',
       mannerText: '',
+      mark: '⛔',
+      markName: 'Failed',
       text: NOTICE_TEXT,
       nextSteps: ['retry'],
       affectedCount: null,

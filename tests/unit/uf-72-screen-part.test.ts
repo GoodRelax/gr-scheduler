@@ -1115,6 +1115,8 @@ const HELP_MODAL: HelpModal = {
 const NOTICE: Notice = {
   manner: 'NT-3',
   mannerText: '',
+  mark: '⚠️',
+  markName: 'Warning',
   text: 'NoticeTextOne',
   nextSteps: ['NextStepOne'],
   affectedCount: 3,

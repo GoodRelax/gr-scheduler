@@ -480,7 +480,7 @@ const sceneOf = (spec: SceneSpec, override: Loose = {}, selection: Selection = e
     ...spec.settings,
     ...override,
   })
-  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings)
+  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings, 0)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule, settings as unknown as Settings, regions)
   const geometry = geometryFromLayout(schedule, settings as unknown as Settings, layout, regions, selection, null)

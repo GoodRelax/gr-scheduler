@@ -307,6 +307,14 @@ export interface FrameLoop {
   // Spec: AG-12, RS-102, RS-103
   /** @purity non-pure */
   recommendRelayUpdates(recommendation: RelayUpdateRecommendation): void
+  // Spec: AG-12, ED-2, RS-106, RS-107
+  // Why: the name GRS Relay took the page under, held for the notices of a link the person did not press (CR-916).
+  /** @purity non-pure */
+  holdRelayCallerName(callerName: string | null): void
+  // Spec: AG-12, RS-105, RS-107
+  // Why: the next first try comes from the startup enabling, which the person did not press (BGQA84 Q2).
+  /** @purity non-pure */
+  expectStartupRelayAdmission(): void
   /** @purity non-pure */
   raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null): void
   /** @purity non-pure */
@@ -460,6 +468,10 @@ function startupReadingLanded(reason: NoticeReason, count: number | null): Sessi
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
 
+// Spec: AG-12, RS-106, RS-107
+// Why: each card keeps the name it was raised under; a later link under another name stands its own card (CR-916).
+const CALLER_NAMED_REASONS: ReadonlySet<NoticeReason> = new Set<NoticeReason>(['RS-106', 'RS-107'])
+
 export type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number]
 export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']>
 export type MergeMapping = NonNullable<MergeChoices['mapping']>
@@ -537,6 +549,10 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
     shownTasks: landingAgentHolder(parts.shownTasks.agentHolder(), parts.owedJump.owe, frameValues.read),
     delayFixLog: documentFileFlow,
     historySteps: historyStepsOf((call, expectedStamp) => replaceHeldDocumentAt(parts, call, expectedStamp)),
+    // Spec: LR-5, CM-27, BK-2
+    // Why: the id of the task group an Agent API write or step makes when it leaves none; read here, so the Adapter reads no random value (RVF-45).
+    /** @purity non-pure */
+    readNewTaskGroupId: () => crypto.randomUUID(),
     converterUrl: converterAddress(),
     // Why: JDG-3691: the Agent API fit resets the show modes as the person's fit does; fitCommand measures the reset tree.
     /** @purity non-pure */
@@ -703,7 +719,7 @@ export function frameLoop(
   // Spec: FR-076, NT-3, T-233, T-286
   /** @purity non-pure */
   function raiseNotice(reason: NoticeReason, affectedCount: number | null): void {
-    sendToSession({ type: 'noticeRaised', reason, affectedCount }, null)
+    sendToSession({ type: 'noticeRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null }, null)
     if (isSizeSettled(environment)) ask(parts)
   }
 
@@ -826,7 +842,7 @@ export function frameLoop(
 // Spec: IMPS-2092, IMPS-1837
 // Why: the same step the IC-75 press takes, sent only to a palette shown expanded; true when it moved.
 /** @purity non-pure */
-function openingPaletteMembersOf(hands: FrameLoopHands): Pick<FrameLoop, 'minimizeOpeningPalette'> {
+function openingPaletteMembersOf(hands: Pick<FrameLoopHands, 'readSession' | 'sendToSession' | 'readValues' | 'ask'>): Pick<FrameLoop, 'minimizeOpeningPalette'> {
   return {
     /** @purity non-pure */
     minimizeOpeningPalette(): boolean {

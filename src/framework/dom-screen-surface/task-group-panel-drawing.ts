@@ -63,6 +63,8 @@ const HEAD_RUN = [
 
 type HeadIcon = (typeof HEAD_RUN)[number]
 
+const HEAD_COUNT_FONT_RATIO = 0.75
+
 export const DELETE_ROW_ENTRY = 'IC-82'
 
 export const ADD_CHILD_ROW_ENTRY = 'IC-91'
@@ -296,10 +298,10 @@ function foldedTaskGroupCountStyle(rightPx: string): string {
   const side = NOT_STORED_ICON_SIZES['S-138']
   return (
     'position:absolute;top:0;pointer-events:none;' +
-    rightPx +
     `min-width:${side}px;height:${side}px;line-height:${side}px;` +
     'text-align:center;font-size:0.75em;white-space:nowrap;' +
-    `color:${PAINT.caution};`
+    `color:${PAINT.caution};` +
+    rightPx
   )
 }
 
@@ -648,11 +650,11 @@ function headStepFromEdge(icon: HeadIcon): number {
   return HEAD_RUN.length - 1 - HEAD_RUN.indexOf(icon)
 }
 
-// Spec: HF-10, HF-12
-// Why: the count's right edge touches the left edge of the leftmost entry, one step past the run.
+// Spec: HF-10, HF-12, IMPS-1253
+// Why: the count's right edge touches the leftmost entry; its px size is the one the panel floor estimates.
 /** @purity pure */
-export function headFoldedTaskGroupCountRight(): string {
-  return `right:${panelCornerRightPx(HEAD_RUN.length)}px;`
+export function headFoldedTaskGroupCountPlace(): string {
+  return `right:${panelCornerRightPx(HEAD_RUN.length)}px;font-size:${NOT_STORED_ICON_SIZES['S-138'] * HEAD_COUNT_FONT_RATIO}px;`
 }
 
 /** @purity non-pure */
@@ -780,8 +782,13 @@ interface HeldTitleTree {
   readonly abbreviations: { readonly key: string; readonly element: HTMLElement }[]
 }
 
-// Why: per tree element, so two surfaces never share rows.
-const heldTitleTrees = new WeakMap<HTMLElement, HeldTitleTree>()
+// Why: one table per surface (RVF-51), made by domScreenSurface; keyed by the tree element, so two trees never share rows.
+export type TaskGroupTitleTreeHolds = WeakMap<HTMLElement, HeldTitleTree>
+
+/** @purity pure */
+export function taskGroupTitleTreeHoldsOf(): TaskGroupTitleTreeHolds {
+  return new WeakMap()
+}
 
 // Why: the box only places the row; theme and sizes stay out, as the row paints var(--gr-*) and fixed T-206 sizes.
 /** @purity pure */
@@ -869,10 +876,11 @@ export function fillTaskGroupTitleTree(
   tree: HTMLElement,
   panel: TaskGroupPanel,
   anchors: Map<string, HTMLElement>,
+  holds: TaskGroupTitleTreeHolds,
 ): void {
-  const found = heldTitleTrees.get(tree)
+  const found = holds.get(tree)
   const held: HeldTitleTree = found !== undefined && found.host === host ? found : { host, rows: new Map(), gridLines: [], abbreviations: [] }
-  heldTitleTrees.set(tree, held)
+  holds.set(tree, held)
   const kept = new Map<string, HeldTitleRow>()
   const drawn: HTMLElement[] = []
   for (const title of panel.pinnedTitles) drawn.push(shownTitleRow(host, held, kept, title, true, anchors))

@@ -47,6 +47,7 @@ import { drawnGroups } from './drawn-task-groups'
 import { groupDepthLimit, keptInViewByShowMode } from './group-level-of-detail'
 import {
   assigneeAnchorOf,
+  assigneeHaloReachOf,
   dummyBandOf,
   labelLayoutOf,
   labelReferenceOf,
@@ -589,13 +590,13 @@ function shownOutsideLabelOf(task: Task, settings: DrawnSettings, assigneeLabels
   return outsideLabelOf(assigneeLabel, percentLabel)
 }
 
-// Spec: LP-1, LP-2, LP-4
+// Spec: LP-1, LP-2, LP-4, LP-7
 /** @purity pure */
 function nameLabelLayoutOf(task: Task, kind: ShapeKind, reference: LabelReference, referenceEnd: number, text: number,
-                         markerDiameter: number, settings: DrawnSettings): LabelLayout {
+                         markerDiameter: number, settings: DrawnSettings, planDiamondRight: number | null): LabelLayout {
   const hasShownMarks = isCanvasElementVisible(settings, 'isProgressStatusMarkVisible')
   const outwardStart = outwardStartOf(referenceEnd, task, kind, markerDiameter)
-  return labelLayoutOf(kind, reference, text, markerDiameter, hasShownMarks, outwardStart, settings)
+  return labelLayoutOf(kind, reference, text, markerDiameter, hasShownMarks, outwardStart, settings, planDiamondRight)
 }
 
 // Spec: OC-1, OC-2, IMPS-1949, IMPS-1946, FR-383
@@ -678,6 +679,7 @@ export function documentLayoutOf(
   // Trap: S-232 alone decides; never tie it to isPlanBarVisible (S-227), or hiding the plan moves the name (FR-049).
   const isYearShownInDates = isCanvasElementVisible(settings, 'isPlanDatesVisible') ? isPlanSpanningYears(schedule, reader) : null
   const isActualShown = isCanvasElementVisible(settings, 'isActualBarVisible')
+  const isPlanShown = isCanvasElementVisible(settings, 'isPlanBarVisible')
   const placements: TaskPlacement[] = []
   const taskGroupPlacements: TaskGroupPlacement[] = []
 
@@ -729,7 +731,8 @@ export function documentLayoutOf(
       const planOnlyReference = labelReferenceOf(kind, { x, width }, fade, null, settings)
       const drawnReference = isActualShown ? heldReference : planOnlyReference
       const referenceEnd = drawnReference.x + drawnReference.width
-      const laid = nameLabelLayoutOf(task, kind, drawnReference, referenceEnd, text, markerDiameter, settings)
+      const laid = nameLabelLayoutOf(task, kind, drawnReference, referenceEnd, text, markerDiameter, settings,
+                                     isPlanShown ? planRight : null)
       const markerAnchorX = laid.markerLeft
       const placement: LabelPlacement = laid.isFitting ? 'inside' : 'right'
       const labelX = laid.nameX
@@ -740,7 +743,7 @@ export function documentLayoutOf(
       const outsideLabel = shownOutsideLabelOf(task, settings, assigneeLabels)
       const outsideLabelWidth = labelWidth(outsideLabel, font, settings)
       const outsideWidth =
-        outsideLabel === '' ? 0 : settings.assigneeLabelGap + outsideLabelWidth
+        outsideLabel === '' ? 0 : settings.assigneeLabelGap + assigneeHaloReachOf(font, settings) + outsideLabelWidth
       const deadlineX = deadlineXOf(task, kind, reader, originSerial, pxPerDay, originX)
       const references = { held: heldReference, planOnly: planOnlyReference }
       const labeledX0 = labeledLeftOf(kind, references, { x, actual, nameX: laid.nameX, outsideWidth })

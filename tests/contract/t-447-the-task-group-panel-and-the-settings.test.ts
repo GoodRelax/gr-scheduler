@@ -12,7 +12,7 @@ describe('T-447 IMPS-1757', () => {
   it('puts the Task Group Panel left of the Task Group Lanes and the Time Ruler, on any screen width', () => {
     const scene = sceneOf({ tasks: [taskOf({ name: 'ab', start: day(2), finish: day(9) })] })
     for (const width of [800, 1280, 2400]) {
-      const regions = regionsFromScreen({ ...SCREEN, width }, scene.settings)
+      const regions = regionsFromScreen({ ...SCREEN, width }, scene.settings, 0)
       const panel = regions.taskGroupPanel
       expect(panel.width, 'premise: the panel takes room').toBeGreaterThan(0)
       expect(panel.x + panel.width).toBeLessThanOrEqual(regions.taskGroupArea.x + 1e-6)

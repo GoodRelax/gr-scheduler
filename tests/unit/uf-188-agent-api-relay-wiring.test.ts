@@ -47,6 +47,7 @@ function bootOn(hash: string): Booted {
       watchPastedRelayAddress: (watch) => void (pastedWatch = watch),
       raiseRelayConnectionDialog: () => void calls.push('raiseRelayConnectionDialog'),
       withdrawRelayConnection: () => void calls.push('withdrawRelayConnection'),
+      expectStartupRelayAdmission: () => void calls.push('expectStartupRelayAdmission'),
     },
     relayLink,
     { apiOfNow: () => (() => api) as never, publish: (one) => void published.push(one) },
@@ -63,12 +64,20 @@ function bootOn(hash: string): Booted {
 
 // Spec: AG-12, AG-14, T-077
 describe('wireAgentApiRelayLink', () => {
-  it('a page opened with a key connects at once and raises no dialog', () => {
+  it('a page opened with a key connects at once and raises no dialog; the startup try waits to tell RS-107 (CR-916)', () => {
     const booted = bootOn(`#${KEY}`)
     booted.enable(true, false)
     expect(booted.linkEvents).toEqual([RELAY_LINK_CLOSE_ASKED, RELAY_LINK_OPEN_ASKED])
-    expect(booted.calls).toEqual([])
+    expect(booted.calls).toEqual(['expectStartupRelayAdmission'])
     expect(booted.published).toEqual([{ name: 'agent-api' }])
+  })
+
+  // Spec: AG-12, RS-107
+  it('a press that turns the Agent API on connects at once and does not wait to tell RS-107', () => {
+    const booted = bootOn(`#${KEY}`)
+    booted.enable(true, true)
+    expect(booted.linkEvents).toEqual([RELAY_LINK_CLOSE_ASKED, RELAY_LINK_OPEN_ASKED])
+    expect(booted.calls).toEqual([])
   })
 
   it('a page without a key raises the dialog on a press', () => {
@@ -87,7 +96,7 @@ describe('wireAgentApiRelayLink', () => {
 
   it('disabling takes the global away, drops the aim, and withdraws the dialog', () => {
     const booted = bootOn(`#${KEY}`)
-    booted.enable(true, false)
+    booted.enable(true, true)
     booted.enable(false, true)
     expect(booted.published.at(-1)).toBeNull()
     expect(booted.aims.at(-1)).toBeNull()

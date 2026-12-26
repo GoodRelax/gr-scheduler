@@ -562,7 +562,7 @@ const drawnWidth = (range: HighlightRange): { readonly box: ScreenRect; readonly
   const document = fixtureDocument({ range })
   const schedule = document.scheduleData as ScheduleData
   const settings = document.documentSettings as DocumentSettings
-  const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings)
+  const regions = regionsFromScreen({ ...SCREEN, propertyPanelWidth: 0 }, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const found = geometry.highlightBoxes.find((one) => one.id === HIGHLIGHT_ID)

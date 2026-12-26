@@ -281,7 +281,7 @@ const sceneOn = (screen: (typeof SCREENS)[number], preference: 'light' | 'dark' 
   svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
   regions: regionsFromScreen(
     { ...screen, scrollbarThickness: 8, propertyPanelWidth: 0 },
-    SETTINGS,
+    SETTINGS, 0,
   ),
   screenView: VIEW,
   settings: SETTINGS,

@@ -96,7 +96,7 @@ function stepped(session: ScreenSession, events: readonly SessionEvent[]): Scree
 
 /** @purity pure */
 function raised(reason: string): SessionEvent {
-  return { type: 'noticeRaised', reason, affectedCount: null }
+  return { type: 'noticeRaised', reason, affectedCount: null, callerName: null }
 }
 
 // Why: the event is new in CR-712 and the generated union may not hold it yet; the cast keeps a missing name a red case, not a compile stop.

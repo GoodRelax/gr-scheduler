@@ -760,6 +760,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "GK",
+   "standsFor": "GRS-held Key",
+   "meaning": {
+    "en": "One key that GRS keeps for itself in grs.passthrough, starting with #, and the value the key holds",
+    "ja": "GRS が自分のために grs.passthrough に持つ、# で始まる鍵の 1 つと、鍵が持つ値"
+   },
+   "section": "T-748",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "GO",
    "standsFor": "Grab outcome",
    "meaning": {
@@ -1232,6 +1242,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "NK",
+   "standsFor": "Notice Mark",
+   "meaning": {
+    "en": "One mark that heads a notification or a question, and the notifications and questions it heads",
+    "ja": "通知と問いの頭に置く印の 1 つと、その印を置く通知と問い"
+   },
+   "section": "T-747",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "NR",
    "standsFor": "",
    "meaning": {
@@ -1472,7 +1492,7 @@
    "standsFor": "",
    "meaning": {
     "en": "A step of the order that tells the plan-actual state",
-    "ja": "予実の状態を判別する順の段"
+    "ja": "進捗ステータスを判別する順の段"
    },
    "section": "T-019a",
    "xOwner": "spec"
@@ -1761,8 +1781,8 @@
    "prefix": "SH",
    "standsFor": "Shape",
    "meaning": {
-    "en": "The shape of a task (`shapeKind`)",
-    "ja": "タスクの形状（`shapeKind`）"
+    "en": "The shape of a task (`taskShape` / `milestoneShape`)",
+    "ja": "タスクの形状（`taskShape` ／ `milestoneShape`）"
    },
    "section": "T-012",
    "xOwner": "spec"

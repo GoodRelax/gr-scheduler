@@ -42,7 +42,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 
 
 const rowIdsIn = (text: string): readonly string[] => text.match(/GR-\d+/g) ?? []
 
-// Summary: The paragraph holding the words, its per-sentence line breaks joined with nothing between.
+// Summary: `paragraphHolding` shall return the paragraph holding the words, with the per-sentence line breaks of the paragraph joined with nothing between.
 function paragraphHolding(words: string): string | undefined {
   const at = REQUIREMENTS.findIndex((line) => line.includes(words))
   if (at < 0) return undefined
@@ -332,7 +332,7 @@ interface Host {
 
 const realRaf = (globalThis as any).requestAnimationFrame
 
-// Summary: The host drains the animation-frame queue node lacks and decides nothing about presses, pictures or documents.
+// Summary: The host shall drain the animation-frame queue node lacks and decide nothing about presses, pictures or documents.
 function host(): Host {
   const waiting: ((time: number) => void)[] = []
   let handle = 0

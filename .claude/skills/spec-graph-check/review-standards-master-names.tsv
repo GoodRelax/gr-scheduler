@@ -1,184 +1,198 @@
 # check 92: the perspective names of rule 07's master. Written by --refresh; never by hand.
 # kind TAB fields. version: language, source, the version on the master's head line.
-version	ja	review-standards-ja-20261123T131438Z.md	20261123T131438Z
-version	en	review-standards-en-20261123T131438Z.md	20261123T131438Z
+version	ja	gr-sw-maker:process-rules/review-standards-ja.md@d4ae5fd	20261213T150146Z
+version	en	gr-sw-maker:process-rules/review-standards-en.md@d4ae5fd	20261213T150146Z
 heading	## はじめに	## Introduction
 heading	### 目的	### Purpose
 heading	### 適用範囲	### Scope
 heading	### 使い方	### How to Use
 heading	### 構成	### Structure
 heading	### バージョン	### Version
+heading	### 用語	### Terms
 heading	## NDD（Naming Driven Development / 命名駆動開発）	## NDD (Naming Driven Development)
 heading	### NDD とは	### What NDD Is
 heading	### NDD の基本の考え方	### Basic Ideas of NDD
 heading	### NDD で重要となるレビュー観点	### Key Review Perspectives in NDD
-heading	## R1: 要求品質レビュー観点（仕様書の要求と、要求の上位の項目（例: 目的、ユースケース）が対象。文の決まりは仕様書の全章）	## R1: Requirements Quality Review Perspectives (Targeting the Requirements of the Spec and the Items above the Requirements, Example: Purposes and Use Cases; the Sentence Rules Cover All Chapters of the Spec)
+heading	#### 名前の原則	#### Principles of names
+heading	#### 名前の原本	#### Source of names
+heading	#### 命名の流れ	#### Flow of naming
+heading	## R1: 要求品質レビュー観点（仕様書の要求と上位の項目が対象。文の規則は仕様書の全章）	## R1: Requirements Quality Review Perspectives (Targeting the Requirements and the Higher Items of the Spec; the Sentence Rules Cover Every Chapter of the Spec)
 heading	### R1a: 要求構造品質	### R1a: Requirements Structural Quality
 heading	### R1b: 要求表現品質（要求工学的観点）	### R1b: Requirements Expression Quality (Requirements Engineering Perspective)
-heading	### R1c: ユースケース品質	### R1c: Use Case Quality
-heading	## R2: SW設計原則レビュー観点（仕様書のアーキテクチャ・仕様とコードが対象）	## R2: Software Design Principles Review Perspectives (Targeting the Spec Architecture, Specification, and Code)
-heading	### Naming（命名）— 設計とコードの命名規約（MUST・最重要）	### Naming — Naming Rules for Design and Code (MUST, Most Important)
+heading	### R1c: ユースケース品質（MUST）	### R1c: Use Case Quality (MUST)
+heading	## R2: SW設計原則レビュー観点（仕様書のアーキテクチャ・仕様とコードが対象）	## R2: Software Design Principles Review Perspectives (Targeting the Architecture and the Specification in the Spec, and Code)
+heading	### Naming（設計とコードの命名規約）（MUST）	### Naming — Naming Rules for Design and Code (MUST)
 heading	### SOLID 原則	### SOLID Principles
 heading	### ほかの設計原則	### Other Design Principles
 heading	## R3: コーディング品質レビュー観点（コード対象）	## R3: Coding Quality Review Perspectives (Targeting Code)
-heading	### エラーハンドリング	### Error Handling
-heading	### ログと観測	### Logging and Observability
-heading	### 防御的プログラミング	### Defensive Programming
-heading	### 境界とインデックス	### Boundaries and Indexes
-heading	### 資源の生存期間	### Resource Lifetime
-heading	### 時刻	### Time
-heading	### Null Trap（null の罠）	### Null Trap
+heading	### エラーハンドリング（Error Propagation）（MUST）	### Error Handling (Error Propagation) (MUST)
+heading	### エラーメッセージ（MUST）	### Error Messages (MUST)
+heading	### ログと観測（MUST）	### Logging and Observability (MUST)
+heading	### 防御的プログラミング（MUST）	### Defensive Programming (MUST)
+heading	### 境界とインデックス（MUST）	### Boundaries and Indexes (MUST)
+heading	### 資源の生存期間（Resource Lifecycle）（MUST）	### Resource Lifetime (Resource Lifecycle) (MUST)
+heading	### 時刻（MUST）	### Time (MUST)
+heading	### Null Trap（null の罠）（MUST）	### Null Trap (MUST)
+heading	### Null Trap の書き方（SHOULD）	### Null Trap: Writing Data Elements with No Value (SHOULD)
 heading	### コメント	### Comments
 heading	## R4: 並行性・状態遷移レビュー観点	## R4: Concurrency and State Transition Review Perspectives
-heading	### デッドロック	### Deadlock
-heading	### レースコンディション	### Race Condition
-heading	### グリッチ（状態遷移中の瞬間的な不正状態）	### Glitch (Momentary Invalid State During State Transition)
+heading	### デッドロック（Concurrency Safety）（MUST）	### Deadlock (Concurrency Safety) (MUST)
+heading	### レースコンディション（Concurrency Safety）（MUST）	### Race Condition (Concurrency Safety) (MUST)
+heading	### グリッチ（Concurrency Safety）（MUST）	### Glitch (Concurrency Safety) (MUST)
 heading	### ステートマシン（STM: State Machine）	### State Machine (STM)
 heading	#### 基本の考え方	#### Basic Ideas
-heading	#### 命名	#### Naming
-heading	#### 状態の定義	#### Defining States
-heading	#### 処理とタイマー	#### Actions and Timers
-heading	#### 複数のステートマシン	#### Multiple State Machines
-heading	#### 状態遷移表とテスト	#### State Transition Tables and Tests
-heading	#### 故障時	#### Faults
+heading	#### 命名（MUST）	#### Naming (MUST)
+heading	#### 状態の定義（MUST）	#### Defining States (MUST)
+heading	#### 処理とタイマー（MUST）	#### Actions and Timers (MUST)
+heading	#### 複数のステートマシン（MUST）	#### Multiple State Machines (MUST)
+heading	#### 状態遷移表とテスト（MUST）	#### State Transition Tables and Tests (MUST)
+heading	#### 状態遷移表の形式（SHOULD）	#### Format of the State Transition Table (SHOULD)
+heading	#### 故障時（MUST）	#### Faults (MUST)
+heading	#### 実装（SHOULD）	#### Implementation (SHOULD)
 heading	## R5: パフォーマンスレビュー観点	## R5: Performance Review Perspectives
-heading	### アルゴリズム・データ構造	### Algorithms and Data Structures
-heading	### データベース・I/O	### Database and I/O
-heading	### メモリ・リソース	### Memory and Resources
-heading	### ネットワーク・フロントエンド	### Network and Frontend
-heading	## R6: テスト品質レビュー観点（仕様書のテスト・テストコード・テスト記録が対象）	## R6: Test Quality Review Perspectives (Targeting the Spec Tests, Test Code, and Test Records)
-heading	## R7: 純粋性・構造レビュー観点（仕様書のアーキテクチャ・仕様とコードが対象）	## R7: Purity and Structure Review Perspectives (Targeting the Spec Architecture, Specification, and Code)
-heading	### 純粋性の分類	### Purity Classification
-heading	### 計算ロジックの純粋性	### Purity of Calculation Logic
-heading	### 外部読取の引き上げ	### Lifting External Reads
-heading	### 収集と処理の分離	### Separation of Collection and Processing
-heading	### 純粋側クラスの不変性	### Immutability of Pure-Side Classes
-heading	### `@purity` タグ	### `@purity` Tag
+heading	### アルゴリズム・データ構造（MUST）	### Algorithms and Data Structures (MUST)
+heading	### データベース・I/O（SHOULD）	### Database and I/O (SHOULD)
+heading	### メモリ・リソース（Resource Efficiency）（MUST）	### Memory and Resources (Resource Efficiency) (MUST)
+heading	### ネットワーク・フロントエンド（SHOULD）	### Network and Frontend (SHOULD)
+heading	## R6: テスト品質レビュー観点（仕様書のテスト・テストのコード・テスト記録が対象）	## R6: Test Quality Review Perspectives (Targeting the Spec Tests, Test Code, and Test Records)
+heading	## R7: 純粋性・構造レビュー観点（仕様書のアーキテクチャ・仕様とコードが対象）	## R7: Purity and Structure Review Perspectives (Targeting the Architecture and the Specification in the Spec, and Code)
+heading	### 純粋性の分類（Pure / Semi-pure-immutable / Semi-pure-mutable / Non-pure）（MUST）	### Purity Classification (Pure / Semi-pure-immutable / Semi-pure-mutable / Non-pure) (MUST)
+heading	### 計算ロジックの純粋性（functional core / imperative shell）（MUST）	### Purity of Calculation Logic (functional core / imperative shell) (MUST)
+heading	### 外部読取の引き上げ（SHOULD）	### Lifting External Reads (SHOULD)
+heading	### 収集と処理の分離（Collect-Process Separation / State Transition）（MUST）	### Separation of Collection and Processing (Collect-Process Separation / State Transition) (MUST)
+heading	### 純粋側クラスの不変性（Immutability）（MUST）	### Immutability of Pure-Side Classes (Immutability) (MUST)
+heading	### `@purity` タグ（MUST）	### `@purity` Tag (MUST)
 heading	### 構造の分離	### Structural Separation
-heading	### 失敗の表現	### Failure Representation
+heading	### 失敗の表現（SHOULD）	### Failure Representation (SHOULD)
 heading	## R8: セキュリティレビュー観点（仕様書・コード対象）	## R8: Security Review Perspectives (Targeting Spec and Code)
-heading	### 秘密情報	### Secrets
-heading	### 入力と注入	### Input and Injection
-heading	### 認証と認可	### Authentication and Authorization
-heading	### 依存と OSS	### Dependencies and OSS
+heading	### 秘密情報（MUST）	### Secrets (MUST)
+heading	### 入力と注入（MUST）	### Input and Injection (MUST)
+heading	### 認証と認可（Least Privilege: Principle of Least Privilege）（MUST）	### Authentication and Authorization (Least Privilege: Principle of Least Privilege) (MUST)
+heading	### 依存と OSS（MUST）	### Dependencies and OSS (MUST)
 heading	## 重大度	## Severity
-heading	## 総合レビューチェックリスト（NDD・R1〜R8・必須）	## Comprehensive Review Checklist (NDD, R1–R8, Mandatory)
+heading	## 総合レビューチェックリスト（NDD・R1〜R8・A.3）	## Comprehensive Review Checklist (NDD, R1–R8, A.3)
 heading	## 付録 A: 運用	## Appendix A: Operation
 heading	### A.1 レビュー指摘の対応	### A.1 Handling Review Findings
-heading	#### 対応フロー	#### Disposition Flow
-heading	#### 記録要求	#### Recording Requirements
-heading	#### 再レビュー時の動作	#### Re-review Behavior
-heading	### A.2 名前の選び方と改名	### A.2 Choosing Names and Renaming
-heading	#### 名前の選び方	#### Choosing Names
-heading	#### 改名の手順	#### Renaming Steps
-heading	### A.3 未決の問いの進め方と書き方	### A.3 Handling and Writing Open Questions
+heading	#### 流れ	#### Flow
+heading	#### 記録の形式	#### Format of records
+heading	#### 引き継ぎ	#### Carrying over
+heading	#### 再レビューの手順	#### Re-review steps
+heading	### A.2 命名の手順と改名の手順	### A.2 Procedures for Naming and for Renaming
+heading	#### 命名の手順	#### Procedure for naming
+heading	#### 敵対的レビューのやり方	#### How to run an adversarial review
+heading	#### 名前の一括置き換え	#### Bulk replacement of names
+heading	#### 改名の手順	#### Renaming steps
+heading	### A.3 未決事項の進め方と書き方	### A.3 Handling and Writing Open Items
 heading	#### 進め方	#### Procedure
-heading	#### 未決の問いの一覧	#### List of Open Questions
-heading	#### 印	#### Marks
-heading	#### 答えが出た後の閉じ方	#### Closing an Answered Question
+heading	#### 未決事項の一覧	#### List of open items
+heading	#### 未決マーク	#### Open-item marks
+heading	#### 答えが出た後の閉じ方	#### Closing an answered open item
 heading	### A.4 トレーサビリティの鎖の例	### A.4 Example of a Traceability Chain
 heading	### A.5 ユースケースと要求の書き方の例	### A.5 Example of Writing Use Cases and Requirements
 heading	### A.6 NDD の進め方	### A.6 Practicing NDD
 heading	#### SSOT の考え方	#### Idea of SSOT
-heading	#### 人と AI の役割	#### Roles of People and AI
-heading	#### 文型と図表の使い方	#### Use of Sentence Patterns, Diagrams, and Tables
-heading	#### 機械が読む原本の決まり	#### Rules for Machine-Readable Sources
-heading	#### JSON のキーの一覧	#### List of JSON Keys
+heading	#### 人と AI の役割	#### Roles of people and AI
+heading	#### 文型と図表の使い方	#### Use of sentence patterns, diagrams, and tables
+heading	#### JSON のキー	#### JSON keys
 heading	## 付録 B: 出典	## Appendix B: References
 heading	### B.1 出典	### B.1 References
 pair	NDD	NEIM（Name Explaining Its Meaning / 名は体を表す）	NEIM (Name Explaining Its Meaning)
 pair	NDD	OKPN（One Kind Per Name / 1つの名前に1種類の値）	OKPN (One Kind Per Name)
 pair	NDD	OMPV（One Meaning Per Value / 1つの値に1つの意味）	OMPV (One Meaning Per Value)
-pair	NDD	用語集（NDD で重要となるレビュー観点）	Glossary (Key Review Perspectives in NDD)
-pair	NDD	図と表（NDD で重要となるレビュー観点）	Diagrams and tables (Key Review Perspectives in NDD)
-pair	NDD	用語集と SSOT の形（NDD で重要となるレビュー観点）	Form of the glossary and the SSOT (Key Review Perspectives in NDD)
-pair	NDD	機械が読む原本（NDD で重要となるレビュー観点）	Machine-readable sources (Key Review Perspectives in NDD)
-pair	NDD	名前の選び方（NDD: Naming Driven Development）	Choosing names (NDD: Naming Driven Development)
+pair	NDD	用語集	Glossary
+pair	NDD	機械が読む原本	Machine-readable sources
+pair	NDD	文言 ID	Wording IDs
+pair	NDD	変わりやすい名前の ID	IDs for names which change often
+pair	NDD	用語集の英語	Glossary in English
+pair	NDD	機械が読む原本の JSON	Machine-readable sources in JSON
+pair	NDD	命名する人	Who does the naming
+pair	NDD	名前の候補と確かめ	Name candidates and checks
+pair	NDD	仮の名前と一括置き換え	Provisional names and bulk replacement
 pair	NDD	改名	Renaming
-pair	NDD	仕様が決めていない振る舞い	Behavior the spec does not decide
-pair	R1	要求構造品質	Requirements Structural Quality
-pair	R1	要求の書き方（R1a）	Writing requirements (R1a)
-pair	R1	曖昧性の排除	Elimination of ambiguity
-pair	R1	仕様の重複・競合の排除	Elimination of specification duplication and conflicts
-pair	R1	異常系・準正常系の網羅	Coverage of abnormal and semi-normal cases
-pair	R1	完全性の検証	Completeness verification
-pair	R1	文の決まり（仕様書の全章）	Sentence rules (all chapters of the spec)
-pair	R1	受動態の排除	Elimination of passive voice
-pair	R1	否定形の扱い	Handling of negation
+pair	R1	要求構造品質	Requirements structural quality
+pair	R1	要求の書き方	How requirements are written
+pair	R1	要求の根拠	Basis of requirements
+pair	R1	文の規則（仕様書の全章）	Sentence rules (all chapters of the spec)
+pair	R1	曖昧性の排除	Eliminating ambiguity
+pair	R1	受動態の排除	Eliminating the passive voice
+pair	R1	否定形の扱い	Handling negatives
+pair	R1	仕様の重複・競合の排除	Eliminating duplication and conflicts in the spec
 pair	R1	トレーサビリティ	Traceability
-pair	R1	要求の記法（EARS: Easy Approach to Requirements Syntax）	Requirements notation (EARS: Easy Approach to Requirements Syntax)
-pair	R1	ユースケース品質（R1c）	Use Case Quality (R1c)
-pair	R2	Naming（設計とコードの命名規約）	Naming (naming rules for design and code)
+pair	R1	要求の記法（EARS）	Requirements notation (EARS)
+pair	R1	異常系・準正常系の網羅	Covering abnormal and semi-normal cases
+pair	R1	完全性の検証	Checking completeness
+pair	R1	ユースケース品質	Use Case Quality
+pair	R2	Naming（設計とコードの命名規約）	Naming — Naming Rules for Design and Code
 pair	R2	SRP（Single Responsibility Principle / 単一責任原則）	SRP (Single Responsibility Principle)
-pair	R2	SRP（責務文）	SRP (responsibility sentence)
-pair	R2	SRP（上位の要素）	SRP (higher-level element)
+pair	R2	SRP（クラスの形）	SRP (class shape)
 pair	R2	OCP（Open-Closed Principle / 開放閉鎖原則）	OCP (Open-Closed Principle)
 pair	R2	LSP（Liskov Substitution Principle / リスコフ置換原則）	LSP (Liskov Substitution Principle)
 pair	R2	ISP（Interface Segregation Principle / インターフェース分離原則）	ISP (Interface Segregation Principle)
-pair	R2	DIP（Dependency Inversion Principle / 依存性逆転原則）・Testability	DIP (Dependency Inversion Principle), Testability
+pair	R2	DIP（Dependency Inversion Principle / 依存性逆転原則）・Testability	DIP (Dependency Inversion Principle) and Testability
 pair	R2	DRY（Don't Repeat Yourself / 繰り返しを避ける）	DRY (Don't Repeat Yourself)
-pair	R2	KISS（Keep It Simple, Stupid / シンプルに保つ）	KISS (Keep It Simple, Stupid)
-pair	R2	YAGNI（You Aren't Gonna Need It / 必要になるまで作らない）	YAGNI (You Aren't Gonna Need It)
+pair	R2	DRY（重複と定数）	DRY (duplication and constants)
+pair	R2	最小構成との比較（Minimal Comparison）	Comparison with the Minimum Configuration (Minimal Comparison)
 pair	R2	SoC（Separation of Concerns / 関心の分離）	SoC (Separation of Concerns)
 pair	R2	SLAP（Single Level of Abstraction Principle / 単一抽象レベル原則）	SLAP (Single Level of Abstraction Principle)
-pair	R2	LoD（Law of Demeter / デメテルの法則 / 最小知識の原則）	LoD (Law of Demeter / Principle of Least Knowledge)
-pair	R2	CQS（Command-Query Separation / コマンド・クエリ分離）	CQS (Command-Query Separation)
 pair	R2	POLA（Principle of Least Astonishment / 最小驚き原則）	POLA (Principle of Least Astonishment)
 pair	R2	PIE（Program Intently and Expressively / 意図を明確に表現する）	PIE (Program Intently and Expressively)
 pair	R2	CA（Clean Architecture / クリーンアーキテクチャ / レイヤードアーキテクチャ）・Dependency Direction・SDP（Stable Dependencies Principle）	CA (Clean Architecture / Layered Architecture), Dependency Direction, SDP (Stable Dependencies Principle)
-pair	R2	Prompt Engineering	Prompt Engineering
-pair	R2	最小構成との比較（Minimal Comparison）	Comparison with the Minimum Configuration (Minimal Comparison)
-pair	R2	デザインパターン（Design Patterns。使う条件）	Design Patterns (when to use)
-pair	R2	デザインパターン（シングルトン）	Design Patterns (singleton)
 pair	R2	コンポーネント境界	Component Boundaries
 pair	R2	キャッシュ方針	Cache Policy
-pair	R2	DRY（1 か所）	DRY (one place)
-pair	R2	DRY（公開面）	DRY (public interface)
 pair	R2	互換性とバージョン（Compatibility）	Compatibility and Versions (Compatibility)
 pair	R2	ビルドのバージョン	Build Versions
+pair	R2	ビルドのバージョンの形式	Format of build versions
+pair	R2	KISS（Keep It Simple, Stupid / シンプルに保つ）	KISS (Keep It Simple, Stupid)
+pair	R2	YAGNI（You Aren't Gonna Need It / 必要になるまで作らない）	YAGNI (You Aren't Gonna Need It)
+pair	R2	デザインパターン（使う条件）	Design Patterns (conditions of use)
+pair	R2	デザインパターン（シングルトン）	Design Patterns (singletons)
+pair	R2	LoD（Law of Demeter / デメテルの法則 / 最小知識の原則）	LoD (Law of Demeter / Principle of Least Knowledge)
+pair	R2	CQS（Command-Query Separation / コマンド・クエリ分離）	CQS (Command-Query Separation)
+pair	R2	Prompt Engineering	Prompt Engineering
 pair	R3	エラーハンドリング（Error Propagation）	Error Handling (Error Propagation)
 pair	R3	エラーメッセージ	Error Messages
+pair	R3	ログと観測	Logging and Observability
 pair	R3	防御的プログラミング	Defensive Programming
 pair	R3	境界とインデックス	Boundaries and Indexes
 pair	R3	資源の生存期間（Resource Lifecycle）	Resource Lifetime (Resource Lifecycle)
 pair	R3	時刻	Time
-pair	R3	Null Trap	Null Trap
-pair	R3	ログと観測	Logging and Observability
-pair	R3	コメント（種類）	Comments (kinds)
+pair	R3	Null Trap（null の罠）	Null Trap
+pair	R3	Null Trap の書き方	Null Trap: Writing Data Elements with No Value
+pair	R3	コメント（種類）	Comments (Kinds)
 pair	R3	コメント（Why と言い換え）	Comments (Why and restating)
 pair	R3	コメント（Spec）	Comments (Spec)
-pair	R3	コメント（Summary）	Comments (Summary)
 pair	R3	コメント（Temporary）	Comments (Temporary)
 pair	R3	コメント（Unimplemented と Provisional）	Comments (Unimplemented and Provisional)
+pair	R3	コメント（Summary）	Comments (Summary)
 pair	R4	デッドロック（Concurrency Safety）	Deadlock (Concurrency Safety)
 pair	R4	レースコンディション（Concurrency Safety）	Race Condition (Concurrency Safety)
 pair	R4	グリッチ（Concurrency Safety）	Glitch (Concurrency Safety)
-pair	R4	ステートマシン（State Machine。命名）	State Machine (naming)
-pair	R4	ステートマシン（状態の定義）	State Machine (defining states)
-pair	R4	ステートマシン（履歴擬似状態。状態の定義）	State Machine (history pseudostates; defining states)
-pair	R4	ステートマシン（処理とタイマー）	State Machine (actions and timers)
-pair	R4	ステートマシン（複数のステートマシン）	State Machine (multiple state machines)
-pair	R4	ステートマシン（状態遷移表とテスト）	State Machine (state transition tables and tests)
-pair	R4	ステートマシン（故障時）	State Machine (faults)
-pair	R4	ステートマシン（実装。ステートマシンの基本の考え方・命名）	State Machine (implementation; Basic Ideas and Naming of the state machine section)
-pair	R4	ステートマシン（状態遷移表の形。状態遷移表とテスト）	State Machine (form of the state transition table; State Transition Tables and Tests)
+pair	R4	ステートマシン（命名）	State Machine (Naming)
+pair	R4	ステートマシン（状態の定義）	State Machine (Defining States)
+pair	R4	ステートマシン（履歴擬似状態）	State Machine (History pseudostates)
+pair	R4	ステートマシン（処理とタイマー）	State Machine (Actions and Timers)
+pair	R4	ステートマシン（複数のステートマシン）	State Machine (Multiple State Machines)
+pair	R4	ステートマシン（状態遷移表とテスト）	State Machine (State Transition Tables and Tests)
+pair	R4	ステートマシン（状態遷移表の形式）	State Machine (Format of the State Transition Table)
+pair	R4	ステートマシン（故障時）	State Machine (Faults)
+pair	R4	ステートマシン（実装）	State Machine (Implementation)
 pair	R5	アルゴリズム・データ構造	Algorithms and Data Structures
 pair	R5	データベース・I/O	Database and I/O
 pair	R5	メモリ・リソース（Resource Efficiency）	Memory and Resources (Resource Efficiency)
 pair	R5	ネットワーク・フロントエンド	Network and Frontend
 pair	R6	独立性	Independence
 pair	R6	網羅	Coverage
-pair	R6	テストの名前	Test Names
+pair	R6	テストの名前	Test names
 pair	R6	Gherkin	Gherkin
-pair	R6	テスト記録と `@manual`	Test record and `@manual`
+pair	R6	テスト記録と `@manual`	Test records and `@manual`
 pair	R7	純粋性の分類（Pure / Semi-pure-immutable / Semi-pure-mutable / Non-pure）	Purity Classification (Pure / Semi-pure-immutable / Semi-pure-mutable / Non-pure)
 pair	R7	計算ロジックの純粋性（functional core / imperative shell）	Purity of Calculation Logic (functional core / imperative shell)
 pair	R7	外部読取の引き上げ	Lifting External Reads
-pair	R7	収集と処理の分離（Collect-Process Separation / 収集後処理・State Transition）	Separation of Collection and Processing (Collect-Process Separation / Collect, then process; State Transition)
+pair	R7	収集と処理の分離（Collect-Process Separation / State Transition）	Separation of Collection and Processing (Collect-Process Separation / State Transition)
 pair	R7	純粋側クラスの不変性（Immutability）	Immutability of Pure-Side Classes (Immutability)
 pair	R7	`@purity` タグ	`@purity` Tag
 pair	R7	構造の分離（並び順）	Structural Separation (order)
-pair	R7	構造の分離（状態と計算）	Structural Separation (state and computation)
+pair	R7	構造の分離（状態と計算）	Structural Separation (state and calculation)
 pair	R7	構造の分離（ファイル）	Structural Separation (files)
 pair	R7	失敗の表現	Failure Representation
 pair	R8	秘密情報	Secrets

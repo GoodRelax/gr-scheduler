@@ -263,7 +263,7 @@ interface PressAnswer {
 // and any openRoute in what they answer counts.
 function pressIc4(document: Document): PressAnswer {
   const settings = document.documentSettings as DocumentSettings
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   const down = pointerOf('down')
   const press: PointerPress = { at: down, hit: null, on: IC_4_PART, pressRow: 'PTD-5' }

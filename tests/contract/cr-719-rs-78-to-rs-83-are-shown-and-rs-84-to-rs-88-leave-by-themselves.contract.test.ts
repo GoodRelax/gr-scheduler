@@ -52,7 +52,7 @@ function standing(session: ScreenSession): readonly string[] {
 
 /** @purity pure */
 function raisedThenElapsed(reason: string): { readonly raised: readonly string[]; readonly later: readonly string[] } {
-  const raised: SessionEvent = { type: 'noticeRaised', reason, affectedCount: null }
+  const raised: SessionEvent = { type: 'noticeRaised', reason, affectedCount: null, callerName: null }
   const elapsed = { type: 'noticeTimeElapsed', reason } as unknown as SessionEvent
   const first = advanceScreenSession(emptyScreenSession, raised).state
   return { raised: standing(first), later: standing(advanceScreenSession(first, elapsed).state) }

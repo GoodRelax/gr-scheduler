@@ -238,7 +238,7 @@ const SCHEDULE = {
   })),
 } as unknown as ScheduleData
 
-const REGIONS = regionsFromScreen(ENV, SETTINGS)
+const REGIONS = regionsFromScreen(ENV, SETTINGS, 0)
 const LAYOUT = layoutFromSchedule(SCHEDULE, SETTINGS, REGIONS)
 const GEOMETRY = geometryFromLayout(SCHEDULE, SETTINGS, LAYOUT, REGIONS, emptySelection(), null)
 

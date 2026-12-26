@@ -11,7 +11,7 @@ import {
   delayDiagnosticsReportMarkdownOf,
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
-import { belowReadoutPlace, showPointTip, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { belowReadoutPlace, showPointTip, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { decodedDocument } from '../../src/framework/single-html-shell/document-intake'
 import { pressedPointerShapeOf } from '../../src/framework/single-html-shell/pointer-shape'
@@ -152,10 +152,11 @@ const placedPair = (at: { x: number; y: number }, room: { width: number; height:
   const tipsLayer = fakeNode(room)
   const tipHost = { createElement: () => fakeNode(TIP_SIZE) } as unknown as Document
   const shown = { anchor: { kind: 'task' as const, taskUid: G }, text: 'Basic design', assignment: null, at }
-  const tip = tooltipElement(tipHost, shown, () => undefined) as unknown as FakeNode
+  const marks = tooltipMarksOf()
+  const tip = tooltipElement(tipHost, shown, () => undefined, marks) as unknown as FakeNode
   tipsLayer.children = [tip]
   const host = { createElement: () => fakeNode(READOUT_SIZE) } as unknown as Document
-  showPointTip(host, readoutLayer as unknown as HTMLElement, { lines: ['a', 'b', 'c'], at }, tipsLayer as unknown as HTMLElement)
+  showPointTip(host, readoutLayer as unknown as HTMLElement, { lines: ['a', 'b', 'c'], at }, marks, tipsLayer as unknown as HTMLElement)
   const readout = readoutLayer.children[0]
   if (readout === undefined) throw new Error('premise: the readout is in its layer')
   const box = (node: FakeNode): Box => ({ left: px(node.style, 'left'), top: px(node.style, 'top'), ...node.size })
@@ -197,7 +198,7 @@ describe('SCN-96 -- while measuring with the Dual Cursor, a pointer rested on a 
     const tip = fakeNode(TIP_SIZE)
     tipsLayer.children = [tip]
     const host = { createElement: () => fakeNode(READOUT_SIZE) } as unknown as Document
-    showPointTip(host, readoutLayer as unknown as HTMLElement, { lines: ['a', 'b', 'c'], at: { x: 100, y: 120 } }, tipsLayer as unknown as HTMLElement)
+    showPointTip(host, readoutLayer as unknown as HTMLElement, { lines: ['a', 'b', 'c'], at: { x: 100, y: 120 } }, tooltipMarksOf(), tipsLayer as unknown as HTMLElement)
     expect(readoutLayer.children, 'the readout stays in its layer beside the tip').toHaveLength(1)
   })
 

@@ -638,7 +638,7 @@ describe(`(c) the shell -- ${EL_17_STAR}`, () => {
 const ENVIRONMENT = { width: 1600, height: 700, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 const REGIONS = regionsFromScreen(
   ENVIRONMENT as unknown as Parameters<typeof regionsFromScreen>[0],
-  SETTINGS_DEFAULTS as unknown as Parameters<typeof regionsFromScreen>[1],
+  SETTINGS_DEFAULTS as unknown as Parameters<typeof regionsFromScreen>[1], 0,
 ) as ScreenRegions
 const IN_TASK_GROUP_AREA = middleOf((REGIONS as unknown as { readonly taskGroupArea: Rect }).taskGroupArea)
 

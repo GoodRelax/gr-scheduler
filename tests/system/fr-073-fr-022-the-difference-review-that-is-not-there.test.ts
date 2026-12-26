@@ -239,7 +239,7 @@ async function sweep(page: Page): Promise<Measured> {
       const tasks = schedule?.tasks
       return Array.isArray(tasks) ? (tasks as Bag[]) : []
     }
-    // Summary: drops every array member that points at a UID this fixture removed.
+    // Summary: The helper shall drop every array member that points at a UID this fixture removed.
     const forget = (node: unknown, gone: number): unknown => {
       if (Array.isArray(node)) {
         return node

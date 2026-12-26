@@ -286,7 +286,7 @@ interface Stage {
   readonly loop: FrameLoop
   send(input: HumanInput): void
   wheel(modifiers: InputModifiers, sign?: 1 | -1): WheelInput
-  // Summary: stops() answers whether the browser default is stopped for one input, asked before the loop hears it.
+  // Summary: `stops()` shall answer whether the browser default is stopped for one input, asked before the loop hears the input.
   stops(input: HumanInput): boolean
   snapshot(): string
   modalIsUp(): boolean

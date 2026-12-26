@@ -49,7 +49,7 @@ function growthCeiling(smallestN: number): number {
   return 8 * (Math.log(8 * smallestN) / Math.log(smallestN))
 }
 
-// Summary: percentile() takes the nearest-rank value.
+// Summary: `percentile()` shall take the nearest-rank value.
 /** @purity pure */
 function percentile(values: readonly number[], fraction: number): number {
   if (values.length === 0) return Number.NaN

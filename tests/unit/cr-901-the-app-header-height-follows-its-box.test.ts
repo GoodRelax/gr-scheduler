@@ -171,7 +171,7 @@ describe('CR-901 / IMPS-1758 -- S-116 caps the box itself', () => {
   it('a box held at S-116 gives a region of the same height', () => {
     const regions = regionsFromScreen(
       { width: 1280, height: 627, appHeaderHeight: s116Px(), scrollbarThickness: 8, propertyPanelWidth: 0 },
-      SETTINGS_DEFAULTS,
+      SETTINGS_DEFAULTS, 0,
     )
     expect(regions.appHeader.height).toBe(s116Px())
   })

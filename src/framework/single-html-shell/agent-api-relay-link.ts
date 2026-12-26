@@ -110,10 +110,15 @@ export interface RelayUpdateRecommendation {
   readonly isPageUpdateRecommended: boolean
 }
 
+// Spec: AG-12, ED-2, RS-106, RS-107
+export interface RelayAdmission extends RelayUpdateRecommendation {
+  readonly callerName: string | null
+}
+
 // Spec: AG-12
-// Why: null when the text is not relayPageAdmitted; a recommendation GRS Relay did not send reads as false.
+// Why: null when the text is not relayPageAdmitted; a recommendation or a caller name GRS Relay did not send reads as none.
 /** @purity pure */
-export function relayPageAdmittedOf(text: unknown): RelayUpdateRecommendation | null {
+export function relayPageAdmittedOf(text: unknown): RelayAdmission | null {
   if (typeof text !== 'string') return null
   let read: unknown
   try {
@@ -125,9 +130,11 @@ export function relayPageAdmittedOf(text: unknown): RelayUpdateRecommendation | 
   const { method, id, params } = read as Record<string, unknown>
   if (method !== PAGE_ADMITTED || id !== undefined) return null
   const given = typeof params === 'object' && params !== null ? (params as Record<string, unknown>) : {}
+  const callerName = given['callerName']
   return {
     isRelayUpdateRecommended: given['isRelayUpdateRecommended'] === true,
     isPageUpdateRecommended: given['isPageUpdateRecommended'] === true,
+    callerName: typeof callerName === 'string' && callerName.trim() !== '' ? callerName : null,
   }
 }
 
@@ -204,6 +211,7 @@ interface RelaySockets {
   readonly openSocket: (address: string) => WebSocket
   readonly send: (event: RelayLinkEvent) => void
   readonly recommend: (recommendation: RelayUpdateRecommendation) => void
+  readonly holdCallerName: (callerName: string | null) => void
   readonly pageBuiltAt: string | null
   aim: RelayAim | null
   apiOf: AgentApiOfCaller | null
@@ -228,11 +236,13 @@ function watchRelaySocket(sockets: RelaySockets, opened: WebSocket, aimed: Relay
     sockets.send(RELAY_LINK_OPENED)
   })
   // Why: a word on a socket the page has dropped is not the relay taking the try of the moment (CR-890).
+  // The admission is held before the session hears of it, so RS-106 and RS-107 find the caller name (CR-916).
   opened.addEventListener('message', /** @purity non-pure */ (event: MessageEvent) => {
-    const recommendation = sockets.current === opened ? relayPageAdmittedOf(event.data) : null
-    if (recommendation === null) return
+    const admission = sockets.current === opened ? relayPageAdmittedOf(event.data) : null
+    if (admission === null) return
+    sockets.holdCallerName(admission.callerName)
     sockets.send(RELAY_LINK_ADMITTED)
-    sockets.recommend(recommendation)
+    sockets.recommend(admission)
   })
   opened.addEventListener('close', /** @purity non-pure */ (event: CloseEvent) => {
     // Why: one socket is one try: a repeated close, or the late close of a socket the page closed, counts nothing.
@@ -292,8 +302,11 @@ export function agentApiRelayLinkOf(
   send: (event: RelayLinkEvent) => void,
   recommend: (recommendation: RelayUpdateRecommendation) => void,
   pageBuiltAt: string | null,
+  holdCallerName: (callerName: string | null) => void = () => undefined,
 ): AgentApiRelayLink {
-  const sockets: RelaySockets = { openSocket, send, recommend, pageBuiltAt, aim: null, apiOf: null, current: null, retryTimer: null }
+  const sockets: RelaySockets = {
+    openSocket, send, recommend, holdCallerName, pageBuiltAt, aim: null, apiOf: null, current: null, retryTimer: null,
+  }
   return {
     hands: relayLinkHandsOf(sockets),
     /** @purity non-pure */
@@ -316,6 +329,7 @@ export function agentApiRelayLinkOf(
 const RELAY_CONNECTION_ROW = 'U-69'
 const RELAY_UPDATE_RECOMMENDED = 'RS-102'
 const PAGE_UPDATE_RECOMMENDED = 'RS-103'
+const STARTUP_LINK_ADMITTED = 'RS-107'
 
 export type RelayConnectionHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask'>
 
@@ -347,7 +361,7 @@ export function relayLinkSlotOf(): { readonly hands: RelayLinkHands; hold(hands:
 
 type RelayLoopMembers = Pick<
   FrameLoop, 'holdRelayLink' | 'sendRelayLinkEvent' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
-    | 'recommendRelayUpdates'
+    | 'recommendRelayUpdates' | 'holdRelayCallerName' | 'expectStartupRelayAdmission'
 >
 
 // Spec: AG-14, RS-99, RS-100
@@ -358,11 +372,12 @@ export function relayConnectionOf(
   slot: ReturnType<typeof relayLinkSlotOf>,
 ): {
   readonly checkRelayAddress: () => void; readonly readHeldAddress: () => string; readonly readRelayPageAddressTold: () => string | null
-  readonly loopMembers: RelayLoopMembers
+  readonly readRelayCallerName: () => string | null; readonly loopMembers: RelayLoopMembers
 } {
   let aim: ((text: string) => boolean) | null = null
   let held = ''
   let relayPageAddressTold: string | null = null
+  const admission = relayAdmissionTellerOf(parts)
   /** @purity non-pure */
   const raise = (): void => {
     parts.sendToSession({ type: 'relayConnectionAsked' }, null)
@@ -383,11 +398,14 @@ export function relayConnectionOf(
       const before = parts.readSession()
       const isDialogTryFailing = isDialogTryFailingOn(before, event)
       parts.sendToSession(event, null)
+      const after = parts.readSession()
+      admission.tell(before, after)
       if (isDialogTryFailing) raise()
-      else if (isAdmittedIn(before) !== isAdmittedIn(parts.readSession())) parts.ask()
+      else if (isAdmittedIn(before) !== isAdmittedIn(after)) parts.ask()
     },
     watchPastedRelayAddress: (next) => void (aim = next),
     recommendRelayUpdates: relayUpdateTellerOf(parts, () => void (relayPageAddressTold = relayPageAddressOf(held))),
+    holdRelayCallerName: admission.holdCallerName, expectStartupRelayAdmission: admission.expectStartup,
     /** @purity non-pure */
     raiseRelayConnectionDialog: () => {
       held = ''
@@ -400,7 +418,30 @@ export function relayConnectionOf(
       parts.ask()
     },
   }
-  return { checkRelayAddress, readHeldAddress: () => held, readRelayPageAddressTold: () => relayPageAddressTold, loopMembers }
+  return {
+    checkRelayAddress, readHeldAddress: () => held, readRelayPageAddressTold: () => relayPageAddressTold, readRelayCallerName: admission.readCallerName, loopMembers,
+  }
+}
+
+// Spec: AG-12, RS-105, RS-107
+// Why: the first try of an enabling the person did not press tells which AI took it (BGQA84 Q2); true while it may.
+/** @purity non-pure */
+function relayAdmissionTellerOf(parts: Pick<FrameLoopParts, 'raiseNotice'>) {
+  type Session = ReturnType<FrameLoopParts['readSession']>
+  let callerName: string | null = null
+  let isStartupExpected = false
+  return {
+    holdCallerName: (name: string | null) => void (callerName = name),
+    readCallerName: () => callerName,
+    expectStartup: () => void (isStartupExpected = true),
+    /** @purity non-pure */
+    tell: (before: Session, after: Session): void => {
+      if (!isStartupExpected) return
+      const to = after.agentApi.currentAgentApiRelayLinkState.kind
+      if (before.agentApi.currentAgentApiRelayLinkState.kind === 'linked' && to === 'admitted') parts.raiseNotice(STARTUP_LINK_ADMITTED, null)
+      isStartupExpected = to === 'opening' || to === 'linked'
+    },
+  }
 }
 
 // Spec: AG-12, RS-102, RS-103
@@ -439,6 +480,7 @@ function isDialogTryFailingOn(session: ReturnType<FrameLoopParts['readSession']>
 
 type RelayWiringLoop = Pick<
   FrameLoop, 'sendRelayLinkEvent' | 'watchAgentApiEnabling' | 'watchPastedRelayAddress' | 'raiseRelayConnectionDialog' | 'withdrawRelayConnection'
+    | 'expectStartupRelayAdmission'
 >
 
 // Why: the page's one global of the Agent API; publish(null) takes it away.
@@ -465,8 +507,10 @@ export function wireAgentApiRelayLink(
     }
     const apiOf = publication.apiOfNow()
     publication.publish(apiOf(null))
-    if (relayLink.aimAt(apiOf)) running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
-    else if (isPressed) running.raiseRelayConnectionDialog()
+    if (relayLink.aimAt(apiOf)) {
+      if (!isPressed) running.expectStartupRelayAdmission()
+      running.sendRelayLinkEvent(RELAY_LINK_OPEN_ASKED)
+    } else if (isPressed) running.raiseRelayConnectionDialog()
   })
   running.watchPastedRelayAddress(/** @purity non-pure */ (text) => {
     if (!relayLink.aimAtPasted(text)) return false

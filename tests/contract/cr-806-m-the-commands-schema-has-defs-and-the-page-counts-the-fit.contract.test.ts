@@ -276,6 +276,7 @@ function wiringFor(state: State, pageFitWrites?: (() => readonly DocumentCommand
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     ...(pageFitWrites === undefined ? {} : { pageFitWrites }),
     writerName: AI,
@@ -398,7 +399,7 @@ const ENV: ScreenEnvironment = { width: 1000, height: 700, appHeaderHeight: 56, 
 
 function inputContextOf(document: Document): InputContext {
   const settings = document.documentSettings ?? {}
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(document.scheduleData, settings, regions)
   return {
     document,

@@ -192,7 +192,7 @@ const panelWith = (rows: readonly string[]): PropertiesPanel =>
 const THEME: ScreenTheme = { preference: 'light', hue: 214 }
 const HEADER_HEIGHT = { 'App Header': 37 }
 
-// Summary: raise one event on a node and walk it up the parent chain through the listeners the unit registered.
+// Summary: `raise` shall walk one event on a node up the parent chain through the listeners the unit registered.
 function raise(
   built: Stage,
   node: FakeElement,

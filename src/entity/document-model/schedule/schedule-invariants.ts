@@ -353,12 +353,10 @@ function documentRowsOf(schedule: ScheduleData): DocumentRows {
     for (const nest of ROWS_OF_ENTITY.get(row.entity)?.nested ?? []) {
       const at = `${row.at}/${nest.column.split('.').join('/')}`
       const held = reachColumn(row.held, nest.column)
-      if (!nest.hasManyRows) {
-        const bag = rowOf(held)
-        if (bag !== null) all.push({ entity: nest.entity, at, held: bag })
-        continue
-      }
-      const rows = rowsIn(held, nest.entity, at)
+      // Why: a nest holds one row or a list of rows, never both, so at most one of bag and rows is found.
+      const bag = nest.hasManyRows ? null : rowOf(held)
+      if (bag !== null) all.push({ entity: nest.entity, at, held: bag })
+      const rows = nest.hasManyRows ? rowsIn(held, nest.entity, at) : null
       if (rows === null) continue
       arrays.push({ entity: nest.entity, at, rows })
       for (const one of rows) all.push(one)

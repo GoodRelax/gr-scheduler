@@ -541,28 +541,31 @@
     ]
    },
    {
-    "name": "wordsRow",
+    "name": "standingKey",
     "parameters": [
-     "reason"
+     "reason",
+     "callerName"
     ],
     "meaning": {
-     "ja": "表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」）。借りなければその理由自身"
+     "ja": "立っている通知の 1 枚を見分ける組 —— 表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」。借りなければその理由自身）と、呼び手の名（`RS-106`・`RS-107` だけが持つ。無ければ `null`）の組（`AG-12` の ②、CR-916）"
     },
     "evidence": [
      "NT-3",
-     "FR-076"
+     "FR-076",
+     "AG-12"
     ]
    },
    {
-    "name": "wordsRowsOf",
+    "name": "standingKeysOf",
     "parameters": [
      "standing"
     ],
     "meaning": {
-     "ja": "立っている通知の並びの、1 枚ずつの `wordsRow` の並び。`null` を受けると空"
+     "ja": "立っている通知の並びの、1 枚ずつの `standingKey` の並び。`null` を受けると空"
     },
     "evidence": [
-     "NT-3"
+     "NT-3",
+     "AG-12"
     ]
    }
   ]
@@ -2243,6 +2246,12 @@
        "note": {
         "ja": "無いこともある"
        }
+      },
+      {
+       "name": "callerName",
+       "note": {
+        "ja": "無いこともある。表 T-233 の `RS-106` と `RS-107` だけが持つ、取次が MCP の初期化で受けた呼び手の名（表 T-229 の `ED-2`、表 T-035 の `AG-12` の ②、CR-916）。名の無い呼び手では空であり、語は辞書の `defaultNames` の `caller` が補う"
+       }
       }
      ]
     },
@@ -2297,7 +2306,13 @@
       {
        "name": "reason",
        "note": {
-        "ja": "押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める"
+        "ja": "押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める。ただし `RS-106` と `RS-107` は呼び手の名ごとに 1 枚なので、理由と `callerName` の組が決める（`AG-12` の ②、CR-916）"
+       }
+      },
+      {
+       "name": "callerName",
+       "note": {
+        "ja": "押された通知が持つ呼び手の名。無いこともある（`noticeRaised` の `callerName` と同じ）"
        }
       }
      ]
@@ -2378,10 +2393,11 @@
     },
     {
      "name": "isSameReasonStanding",
-     "condition": "wordsRow(event.reason) in wordsRowsOf(noticeDisplayStateMachine.standing)",
+     "condition": "standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)",
      "evidence": [
       "NT-3",
-      "FR-076"
+      "FR-076",
+      "AG-12"
      ]
     },
     {
@@ -2757,10 +2773,13 @@
        "U-54",
        "IC-157",
        "IC-158",
-       "FR-155"
+       "FR-155",
+       "IC-140",
+       "FR-134",
+       "IC-169"
       ],
       "note": {
-       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した"
+       "ja": "`Ctrl` ＋ `S`、エクスポートフォーマットを選んだ、遅延診断の修正案の `IC-157` ・ `IC-158` を押した、遅延診断レポートの `IC-140`（`.md`）・`IC-169`（`.tsv`）を押した"
       }
      },
      "carries": [
@@ -2770,10 +2789,12 @@
         "FR-060",
         "FR-096",
         "FR-155",
-        "SX-3"
+        "SX-3",
+        "FR-134",
+        "RW-20"
        ],
        "note": {
-        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存 —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）"
+        "ja": "保存（`Ctrl` ＋ `S`）か、`U-54` で選んだエクスポートフォーマットか、直す前の保存 —— `beforeFixOverwrite`（`IC-157`。`SK-11` と同じ道で `GRS JSON` を書く）／ `beforeFixBackup`（`IC-158`。`RW-15` の選択面でバックアップを書く —— `SX-3`）／ `delayReportExport`（`IC-140`。遅延診断レポートを 表 T-024 の `IO-8` で書く —— 表 T-346 の `RW-7`）／ `delayFixRecordExport`（`IC-169`。修正の記録の表を `IO-9` で書く —— `RW-20`）。⭐ どの形も同じ書き込みの状態を通るので、上書きの問い（`QN-4`）への答えが書き込みに届き、答えの後に次の保存を受ける。⭐ `delayReportExport`・`delayFixRecordExport` が書く中身（レポートと修正の記録の表）は、入口を押した時点の窓の中身で取る —— 保存（`CS-4`）が押した時点の文書を書くのと同じであり、上書きの問いに答えるまでの間に窓が数え直しても、書く中身は変わらない"
        }
       },
       {
@@ -3187,17 +3208,19 @@
       "kind": "effectResult",
       "rows": [
        "DI-4",
-       "QN-4"
+       "QN-4",
+       "QN-20"
       ],
       "note": {
-       "ja": "`writeDocumentFile` の途中で、同じとみなせない相手を見つけた"
+       "ja": "`writeDocumentFile` の途中で、上書きを問う相手を見つけた（文書は作成者が同じとみなせない相手、文書でないファイルは中身がある相手 —— `DI-4`） —— `fileOperationStateMachine` が `writingDocumentFile` にいる間だけ来る（ファイルへ書くどの入口も `documentFileWriteAsked` を通る）"
       }
      },
      "carries": [
       {
        "name": "question",
        "rows": [
-        "QN-4"
+        "QN-4",
+        "QN-20"
        ]
       }
      ]
@@ -3249,10 +3272,13 @@
       "rows": [
        "FR-096",
        "CS-4",
-       "SX-2"
+       "SX-2",
+       "QN-4",
+       "IO-8",
+       "IO-9"
       ],
       "note": {
-       "ja": "`GRS JSON` 以外の形式のエクスポートが終わった（表 T-340 の `SX-2`）、または保存・エクスポートが書けなかった（告げるのは副作用の中身）"
+       "ja": "`GRS JSON` 以外の形式のエクスポート（遅延診断レポートの `IO-8` と修正の記録の `IO-9` を含む）が終わった（表 T-340 の `SX-2`）、保存・エクスポートが書けなかった（告げるのは副作用の中身）、または上書きの問い（`QN-4`）に `No` か `Esc` で答えて書くのを取りやめた（何も書かず、何も告げない）。⛔ `delayReportExport`・`delayFixRecordExport` の書き込みは、書けても書けなくても取りやめても、必ず本イベントで終わり、`documentFileSaved` を送らない —— `documentFileSaved` は `unsavedEditsStateMachine` を `nothingUnsaved` にするので、取り違えると文書の未保存の印が消える（`FR-100`）"
       }
      },
      "carries": []
@@ -3387,10 +3413,11 @@
     },
     {
      "name": "isOverwriteQuestion",
-     "condition": "confirmationStateMachine.question.question == 'QN-4'",
+     "condition": "confirmationStateMachine.question.question in ['QN-4', 'QN-20']",
      "evidence": [
       "DI-4",
-      "QN-4"
+      "QN-4",
+      "QN-20"
      ]
     },
     {
@@ -8247,7 +8274,7 @@
       {
        "name": "standing",
        "note": {
-        "ja": "出ている通知の列。古い順。1 つは理由と件数"
+        "ja": "出ている通知の列。古い順。1 つは理由と件数と、`RS-106`・`RS-107` では立てたときの呼び手の名（`AG-12` の ②、CR-916）"
        }
       }
      ],
@@ -8330,10 +8357,11 @@
       }
      ],
      "xEvidence": [
-      "NT-3"
+      "NT-3",
+      "AG-12"
      ],
      "xNote": {
-      "ja": "その 1 枚の件数を増やし、いちばん新しい位置へ動かす。相乗りする理由どうし（表 T-233 のまとめ方）は同じ理由と数える"
+      "ja": "その 1 枚の件数を増やし、いちばん新しい位置へ動かす。相乗りする理由どうし（表 T-233 のまとめ方）は同じ理由と数える。呼び手の名が違う `RS-106`・`RS-107` は同じ理由と数えず、立っている 1 枚の名を書き換えない（`AG-12` の ②、CR-916）"
      }
     },
     {
@@ -11627,10 +11655,17 @@
        "name": "isRememberedEnabled"
       }
      ],
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-105",
      "xEvidence": [
       "FR-065",
-      "S-99b"
-     ]
+      "S-99b",
+      "RS-105",
+      "NT-4"
+     ],
+     "xNote": {
+      "ja": "人が `IC-20` を押さずに有効になったことを告げる（BGQA83 の問 7）。`rememberedEnablingLoaded` はシェルが起動のときに 1 度だけ送り、ほかのときには来ない。加えて `enabled` の升は本イベントを捨てるので、`RS-105` は 1 つのページで高々 1 度である"
+     }
     }
    ],
    "unhandled": [
@@ -11927,10 +11962,10 @@
       }
      ],
      "effect": "raiseNotice",
-     "xEffectArgument": "RS-90",
+     "xEffectArgument": "RS-104",
      "xEvidence": [
       "AG-12",
-      "RS-90"
+      "RS-104"
      ],
      "xNote": {
       "ja": "最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）"
@@ -12142,12 +12177,15 @@
      "source": "relinked",
      "target": "admitted",
      "trigger": "relayLinkAdmitted",
+     "effect": "raiseNotice",
+     "xEffectArgument": "RS-106",
      "xEvidence": [
       "AG-12",
-      "FR-065"
+      "FR-065",
+      "RS-106"
      ],
      "xNote": {
-      "ja": "繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）"
+      "ja": "繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）。人が押さずに繋がったので、どの AI が繋がったかを告げる（BGQA83 の問 5、CR-916）"
      }
     },
     {

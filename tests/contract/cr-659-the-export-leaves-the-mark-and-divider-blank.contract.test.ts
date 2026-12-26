@@ -98,7 +98,7 @@ const S_81_WIDTH = Number(/\d+/.exec(bare(rowOf('T-204', 'S-81').by['既定'] ??
 
 const sceneOf = (preference: 'light' | 'dark'): ExportScene => ({
   svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
-  regions: regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 37, scrollbarThickness: 8, propertyPanelWidth: 0 }, SETTINGS),
+  regions: regionsFromScreen({ width: 1920, height: 1080, appHeaderHeight: 37, scrollbarThickness: 8, propertyPanelWidth: 0 }, SETTINGS, 0),
   screenView: VIEW,
   settings: SETTINGS,
   themePreference: preference,

@@ -79,6 +79,7 @@ export function outwardStartOf(
   return referenceEnd + markerDiameter + NOT_STORED_SIZES['S-286']
 }
 
+// Why: planDiamondRight is the drawn plan diamond's right end, or null when none is drawn; only a milestone reads it (LP-7).
 // Spec: LP-1, LP-2, LP-3, LP-4, LP-5, LP-6, LP-7, LP-8, S-584, IMPS-1951, IMPS-487, IMPS-1679, IMPS-1683, IMPS-1711, IMPS-1712, IMPS-1718, IMPS-1720, IMPS-1721, IMPS-1723, IMPS-1724, IMPS-1737, IMPS-1920, IMPS-1686, IMPS-1727, IMPS-1734, IMPS-1925
 /** @purity pure */
 export function labelLayoutOf(
@@ -89,10 +90,12 @@ export function labelLayoutOf(
   hasShownMarks: boolean,
   outwardStart: number,
   settings: DrawnSettings,
+  planDiamondRight: number | null = null,
 ): LabelLayout {
   const edgeGap = settings.progressMarkerEdgeGap
   if (shapeKind === 'milestone') {
-    const markerLeft = hasShownMarks ? reference.x + reference.width + edgeGap : null
+    const outerRight = Math.max(reference.x + reference.width, planDiamondRight ?? Number.NEGATIVE_INFINITY)
+    const markerLeft = hasShownMarks ? outerRight + edgeGap : null
     const nameX = markerLeft === null
       ? reference.x + reference.width * settings.milestoneNameStartOfWidth
       : markerLeft + markerDiameter + settings.milestoneNameMarkerGap
@@ -126,6 +129,13 @@ export function assigneeAnchorOf(
 ): number {
   if (shapeKind === 'milestone') return planDiamondLeft === null ? reference.x : Math.min(planDiamondLeft, reference.x)
   return isThinLineShape(shapeKind) ? reference.x : drawnStartX
+}
+
+// Spec: IMPS-2106, IMPS-1725, S-34
+// Why: the halo is drawn under the glyphs (paint-order=stroke), so half its width shows past the last glyph.
+/** @purity pure */
+export function assigneeHaloReachOf(fontSize: number, settings: DrawnSettings): number {
+  return (fontSize * settings.labelHaloOfFont) / 2
 }
 
 // <generated -- do not edit by hand>

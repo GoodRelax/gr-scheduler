@@ -55,6 +55,7 @@ function isGuardHeld(guard: string | null, input: ShowModeGuardInput): boolean {
   )
 }
 
+// Why: SHOW_MODE_TRANSITIONS below is generated; a guard or target it names outside this unit is a broken build (RVF-50).
 /** @purity pure */
 function isNamedGuardHeld(name: string, input: ShowModeGuardInput): boolean {
   if (!isShowModeGuardName(name)) throw new Error(`table T-328 names a guard this unit does not hold: ${name}`)

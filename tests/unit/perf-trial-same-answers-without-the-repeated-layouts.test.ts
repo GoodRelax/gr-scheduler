@@ -22,7 +22,7 @@ const MEASURING = JSON.parse(readFileSync('tests/fixtures/measuring-document.jso
 const SCHEDULE = MEASURING.scheduleData
 const STORED = MEASURING.documentSettings ?? ({} as DocumentSettings)
 const FULL_HD = { width: 1920, height: 1080, appHeaderHeight: 56, scrollbarThickness: 17, propertyPanelWidth: 0 }
-const REGIONS = regionsFromScreen(FULL_HD, STORED)
+const REGIONS = regionsFromScreen(FULL_HD, STORED, 0)
 
 const atDepth = (settings: DocumentSettings, depth: number | undefined): DocumentSettings => ({
   ...settings,

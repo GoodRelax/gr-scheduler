@@ -332,8 +332,8 @@ describe('receiveInput: a release on a notice dismiss button is spent on the not
     const rig = rigOf({ notice: true }, { partAt: button, shownNotices: shown })
     receiveInput(rig.parts, pointerAt('up', EMPTY))
     expect(rungEventsOf(rig)).toEqual([
-      { type: 'noticeDismissPressed', reason: 'RS-15' },
-      { type: 'noticeDismissPressed', reason: 'RS-21' },
+      { type: 'noticeDismissPressed', reason: 'RS-15', callerName: null },
+      { type: 'noticeDismissPressed', reason: 'RS-21', callerName: null },
     ])
     expect(rig.carryOutAction).not.toHaveBeenCalled()
     expect(rig.ask).toHaveBeenCalledTimes(1)

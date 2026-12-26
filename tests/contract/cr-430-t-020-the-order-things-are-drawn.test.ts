@@ -133,7 +133,7 @@ const RICH: SceneWish = {
 const richScene = (): { readonly svg: (draw?: DrawWish) => string } => {
   const scene = sceneOf(RICH)
   const schedule = { ...scheduleOf(RICH), baselineTasks: [BASELINE] } as unknown as ScheduleData
-  const regions = regionsFromScreen(SCREEN, scene.settings)
+  const regions = regionsFromScreen(SCREEN, scene.settings, 0)
   const layout = layoutFromSchedule(schedule, scene.settings, regions)
   const geometry = geometryFromLayout(schedule, scene.settings, layout, regions, scene.selection, null)
   return {

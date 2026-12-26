@@ -41,7 +41,7 @@ const SETTINGS: DocumentSettings = {
   },
 }
 const DOCUMENT: Document = { ...MEASURING, documentSettings: SETTINGS }
-const REGIONS = regionsFromScreen(FULL_HD, SETTINGS)
+const REGIONS = regionsFromScreen(FULL_HD, SETTINGS, 0)
 const LAYOUT = layoutFromSchedule(DOCUMENT.scheduleData, SETTINGS, REGIONS)
 const CONTEXT: InputContext = {
   document: DOCUMENT,
@@ -115,7 +115,7 @@ describe('CR-899 / IMPS-2080 -- held wheel zoom notches land as one write at the
     expect(settings.dayWidthPx).toBeCloseTo((SETTINGS.dayWidthPx ?? 0) * 1.25 * 1.25, 6)
     const laid = answer.laid
     if (laid === null) throw new Error('premise: a Ctrl zoom lays the document out')
-    const regions = regionsFromScreen(FULL_HD, settings)
+    const regions = regionsFromScreen(FULL_HD, settings, 0)
     const frameInputs = { schedule: after.scheduleData, settings, regions, taskGroupControlsHeightPx: undefined, shownTaskUids: null }
     expect(isSameDocumentLayoutInputs(laid.laidWith, frameInputs), 'the frame keeps the layout the notches laid out (CE-1)').toBe(true)
     const shown = layoutInView(laid.documentLayout, settings, regions)

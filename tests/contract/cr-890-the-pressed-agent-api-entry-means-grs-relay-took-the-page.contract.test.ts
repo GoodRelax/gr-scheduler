@@ -136,6 +136,8 @@ function pageEnd(port: number): Promise<PageEnd> {
         const payload = buffered.subarray(headerBytes, headerBytes + length)
         if (opcode === 0x1) texts.push(JSON.parse(payload.toString('utf8')))
         if (opcode === 0x8 && closeCode === null) closeCode = payload.readUInt16BE(0)
+        // Why: a browser answers a ping itself, and GRS Relay asks the held page so before it decides (CR-916).
+        if (opcode === 0x9) socket.write(Buffer.concat([Buffer.from([0x8a, 0x80]), randomBytes(4)]))
         buffered = buffered.subarray(headerBytes + length)
       }
     })

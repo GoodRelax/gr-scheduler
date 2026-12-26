@@ -243,7 +243,7 @@ const stageOf = (wish: StageWish): Stage => {
     ...(rows === 'secondPinned' ? { [PINNED_GROUP_IDS]: ['g2'] } : {}),
     ...(wish.settings ?? {}),
   }) as unknown as DocumentSettings
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const selection = emptySelection()
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)

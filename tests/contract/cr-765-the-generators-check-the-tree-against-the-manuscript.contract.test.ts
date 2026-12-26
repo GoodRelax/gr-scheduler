@@ -50,6 +50,11 @@ interface Ran {
 
 const scratches: string[] = []
 
+const nextMinorOf = (version: string): string => {
+  const [major, minor] = version.split('.').map(Number)
+  return `${major}.${(minor ?? 0) + 1}.0`
+}
+
 const run = (cwd: string, script: string): Ran => {
   const ran = spawnSync('python', [join(cwd, script), '--check'], {
     cwd,
@@ -166,13 +171,15 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
 
   it('raising the version of the manuscript leaves AGENT_API_VERSION drifted', () => {
     const copy = scratchCopy()
+    let raised = ''
     editManuscript(copy, (manuscript) => {
-      manuscript.version = '1.1.0'
+      raised = nextMinorOf(manuscript.version)
+      manuscript.version = raised
     })
     // Why: a raised version also adds its row to the revision ledger (10-versions.md, CR-905), or the generator stops on the ledger first.
     const ledger = join(copy, 'docs', 'spec', '_source', 'agent-api-revisions.json')
     const revisions = JSON.parse(readRepoFile(ledger, 'utf8')) as { revisions: { agentApiVersion: string }[] }
-    revisions.revisions.push({ agentApiVersion: '1.1.0' })
+    revisions.revisions.push({ agentApiVersion: raised })
     writeFileSync(ledger, JSON.stringify(revisions, null, 1), 'utf8')
     const ran = run(copy, GENERATOR)
     expect(ran.status).toBe(1)
@@ -186,7 +193,7 @@ describe('on a scratch copy outside the repository: an untouched copy is green, 
     const version = String((JSON.parse(readRepoFile(join(copy, 'docs', 'spec', '_source', 'agent-api-members.json'), 'utf8')) as { version: unknown }).version)
     const generated = `const AGENT_API_VERSION = '${version}'`
     expect(text).toContain(generated)
-    writeFileSync(unit, text.replace(generated, "const AGENT_API_VERSION = '1.1.0'"), 'utf8')
+    writeFileSync(unit, text.replace(generated, `const AGENT_API_VERSION = '${nextMinorOf(version)}'`), 'utf8')
     const ran = run(copy, GENERATOR)
     expect(ran.status).toBe(1)
     expect(ran.out).toContain(MEMBERS_UNIT)

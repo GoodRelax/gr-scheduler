@@ -145,7 +145,7 @@ const SCHEDULE: ScheduleData = {
 
 const pictureOf = (picture: SchedulePicture): string => {
   const settings = settingsOf()
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, settings, regions)
   const geometry = geometryFromLayout(SCHEDULE, settings, layout, regions, emptySelection(), null)
   return svgFromSchedule(SCHEDULE, settings, layout, geometry, regions, emptySelection(), picture, { themePreference: 'light', guideCursorMode: 'none' })

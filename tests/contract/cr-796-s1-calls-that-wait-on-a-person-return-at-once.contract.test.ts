@@ -83,6 +83,7 @@ function wiringWith(takeInDocument: TakeIn): AgentApiWiring {
     rasterizer: undefined,
     takeInDocument,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'agent under test',
     schemaVersion: String((TEMPLATE as unknown as Json)['grsJsonVersion']),
@@ -273,7 +274,7 @@ describe('CR-796 / CR-808 openAgentApiRelayLink(api, place, openSocket, onLost):
 
   // Why: a retry socket that never opens and closes is a try that did not connect (design 5).
   const failAllTries = (sockets: FakeSocket[]): void => {
-    for (const delayMs of [1000, 2000, 4000, 8000]) {
+    for (const delayMs of [15_000, 15_000, 15_000, 15_000]) {
       vi.advanceTimersByTime(delayMs)
       sockets[sockets.length - 1]?.emit('close', { code: 1006 })
     }

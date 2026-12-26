@@ -141,7 +141,7 @@ const ENV: ScreenEnvironment = { width: 1400, height: 4000, appHeaderHeight: 56,
 // Why: the band height of the task group, without taskGroupGap.
 function bandOf(document: Document, displayScale: number, zoomY: number, taskGroupId = FLOORED): number {
   const settings = { ...document.documentSettings, displayScaleRatio: displayScale } as DocumentSettings
-  const taskGroups = taskGroupPlacesAtZoomY(document.scheduleData, settings, regionsFromScreen(ENV, settings), zoomY)
+  const taskGroups = taskGroupPlacesAtZoomY(document.scheduleData, settings, regionsFromScreen(ENV, settings, 0), zoomY)
   const found = taskGroups.find((one) => one.taskGroupId === taskGroupId)
   if (found === undefined) throw new Error(`task group ${taskGroupId} is not placed at scale ${displayScale}, zoomY ${zoomY}`)
   return found.height

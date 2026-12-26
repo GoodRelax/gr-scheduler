@@ -37,7 +37,7 @@ const MARK_OF_DIAMETER = notStored('S-646')
 
 // Spec: IMPS-2034, IMPS-2041
 // Why: the left edge of the Task Group Lanes the scene draws, the edge a label is pulled to.
-const EDGE = regionsFromScreen(SCREEN, sceneOf({ tasks: [] }).settings).taskGroupArea.x
+const EDGE = regionsFromScreen(SCREEN, sceneOf({ tasks: [] }).settings, 0).taskGroupArea.x
 
 const MARKS_ON = { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }
 
@@ -131,7 +131,7 @@ const pinnedPicture = () => {
     ...viewFrom(day(10)),
     scrollPosition: { ...(viewFrom(day(10))['scrollPosition'] as object), topEdgeTaskGroupId: 'gs' },
   } as unknown as DocumentSettings
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   return { schedule, settings, layout, geometry, regions }
@@ -362,7 +362,7 @@ describe('CR-887 -- the name of a bar whose start is left of the lanes is pulled
   it('Scenario: an exported picture pulls the name to its own left edge', () => {
     const wish = wishOf([developmentPhase()], viewFrom(day(10)))
     const scene = sceneOf(wish)
-    const regions = regionsFromScreen(SCREEN, scene.settings)
+    const regions = regionsFromScreen(SCREEN, scene.settings, 0)
     const svg = svgFromSchedule(
       scheduleOf(wish), scene.settings, scene.layout, scene.geometry as never, regions, scene.selection,
       'export', { themePreference: 'light', guideCursorMode: 'none' },
@@ -453,7 +453,7 @@ describe('CR-894 -- the rest of the pulled label (BGQA68)', () => {
 // Spec: IMPS-2072, IMPS-2039, IMPS-2040, IMPS-1528, GR-10, GR-11
 describe('CR-894 -- where a pulled label answers (IMPS-2072)', () => {
   const pulledScene = (scene: Scene) => {
-    const regions = regionsFromScreen(SCREEN, scene.settings)
+    const regions = regionsFromScreen(SCREEN, scene.settings, 0)
     return screenPulledGeometryOf(scene.geometry as never, scene.layout, regions)
   }
   // Why: the same frame unpulled, whose hits are the ones IMPS-1521, PE-8 and PE-10 give.
@@ -531,7 +531,7 @@ describe('CR-894 -- where a pulled label answers (IMPS-2072)', () => {
   it('the frame and its picture pull once: a geometry pulled to the edge comes back as it is', () => {
     const scene = sceneOf(wishOf([developmentPhase()], viewFrom(day(10))))
     const geometry = pulledScene(scene)
-    const regions = regionsFromScreen(SCREEN, scene.settings)
+    const regions = regionsFromScreen(SCREEN, scene.settings, 0)
     expect(screenPulledGeometryOf(geometry, scene.layout, regions)).toBe(geometry)
     const once = svgFromSchedule(scheduleOf(wishOf([developmentPhase()], viewFrom(day(10)))), scene.settings, scene.layout,
       geometry, regions, scene.selection, 'screen', { themePreference: 'light', guideCursorMode: 'none' })

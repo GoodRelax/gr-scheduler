@@ -38,13 +38,14 @@ export type FileFlowWriteForm =
   | { readonly kind: 'export'; readonly format: string }
   | { readonly kind: 'beforeFixOverwrite' }
   | { readonly kind: 'beforeFixBackup' }
+  | { readonly kind: 'delayReportExport' | 'delayFixRecordExport'; readonly text: string; readonly suggestedFileName: string }
 
 // Why: the rows of the fix proposals (FR-155), carried opaquely; the shell issues them, so no edge to Schedule.
 export type FileFlowFixBundle = readonly { readonly fixRow: string }[]
 
 export interface FileFlowQuestion {
   readonly manner: string
-  readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17' | 'QN-18' | 'QN-19'
+  readonly question: 'QN-1' | 'QN-2' | 'QN-3' | 'QN-4' | 'QN-5' | 'QN-10' | 'QN-11' | 'QN-14' | 'QN-15' | 'QN-16' | 'QN-17' | 'QN-18' | 'QN-19' | 'QN-20'
   readonly items: readonly { readonly name: string | null; readonly isShownOnAnotherTaskGroup: boolean }[]
 }
 
@@ -288,7 +289,7 @@ const FILE_FLOW_VALUES_GUARDS = {
     const confirmationQuestion =
       values.currentConfirmationState.kind === 'questionAsked' ? values.currentConfirmationState.question
       : null
-    return confirmationQuestion?.question === 'QN-4'
+    return (['QN-4', 'QN-20'] as readonly unknown[]).includes(confirmationQuestion?.question)
   },
   isProceeding: (event: Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>): boolean =>
     event.isProceeding,

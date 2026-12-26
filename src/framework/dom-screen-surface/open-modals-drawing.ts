@@ -37,7 +37,9 @@ import { drawLanguageReading, spelledFileSize } from './app-header-drawing'
 import {
   confirmationAnswerElement,
   dismissButtonElement,
+  headMarkedLineElement,
   keepFromInput,
+  type HeadMarked,
   linkElement,
 } from './notices-drawing'
 import {
@@ -544,14 +546,13 @@ function columnLines(host: Document, columns: readonly string[]): HTMLElement[] 
   return lines
 }
 
-// Spec: WM-7
+// Spec: WM-7, IMPS-2104
 /** @purity non-pure */
 function watermarkUnlockElements(
   host: Document,
   modal: Extract<OpenModal, { readonly surface: 'Watermark Unlock' }>,
 ): { readonly elements: readonly HTMLElement[]; readonly watermarkUnlockEntry: TextEntryControl } {
-  const question = made(host, 'div', '')
-  question.textContent = modal.question
+  const question = headMarkedLineElement(host, modal, modal.question)
 
   // Why: type=password, not a painted mask, which would leave the characters in the DOM.
   const answerEntry = host.createElement('input')
@@ -746,10 +747,18 @@ function openChooserLine(host: Document, entry: HTMLElement, words: string): HTM
 
 type ImportReport = Extract<OpenModal, { readonly droppedTaskNames: readonly (string | null)[] }>
 
+// Spec: IMPS-2104
+// Why: a reason's line on the Import Report carries its mark; the broken spots heading of U-61 is no reason and has none.
 /** @purity non-pure */
-function reasonLines(host: Document, text: string, nextStep: string, taskNames: readonly (string | null)[]): HTMLElement[] {
-  const said = made(host, 'div', '')
-  said.textContent = text
+function reasonLines(
+  host: Document,
+  text: string,
+  nextStep: string,
+  taskNames: readonly (string | null)[],
+  marked: HeadMarked | null = null,
+): HTMLElement[] {
+  const said = marked === null ? made(host, 'div', '') : headMarkedLineElement(host, marked, text)
+  if (marked === null) said.textContent = text
   const lines: HTMLElement[] = [said]
   if (nextStep !== '') {
     const step = made(host, 'div', STYLE.reportNextStep)
@@ -785,14 +794,14 @@ function separateNoteElements(host: Document, note: string): HTMLElement[] {
   return [said]
 }
 
-// Spec: IMPS-1133
+// Spec: IMPS-1133, IMPS-2104
 /** @purity non-pure */
 function reportLineElements(host: Document, line: ImportReport['reportLines'][number]): HTMLElement[] {
-  if (line.count === null) return reasonLines(host, line.text, line.nextStep, line.names)
+  if (line.count === null) return reasonLines(host, line.text, line.nextStep, line.names, line)
   const row = made(host, 'div', STYLE.reportCountLine)
   row.setAttribute(REPORT_REASON_ATTRIBUTE, line.reason)
-  const parts = [line.text, String(line.count), line.nextStep].filter((part) => part !== '')
-  row.replaceChildren(...parts.map(/** @purity non-pure */ (part) => {
+  const parts = [String(line.count), line.nextStep].filter((part) => part !== '')
+  row.replaceChildren(headMarkedLineElement(host, line, line.text), ...parts.map(/** @purity non-pure */ (part) => {
     const span = made(host, 'span', '')
     span.textContent = part
     return span
@@ -805,7 +814,7 @@ function reportLineElements(host: Document, line: ImportReport['reportLines'][nu
 /** @purity non-pure */
 function importReportElements(host: Document, modal: ImportReport): readonly HTMLElement[] {
   const lines: HTMLElement[] = modal.reportLines.length === 0
-    ? reasonLines(host, modal.text, modal.nextStep, [])
+    ? reasonLines(host, modal.text, modal.nextStep, [], modal)
     : modal.reportLines.flatMap((one) => reportLineElements(host, one))
   const names = made(host, 'div', STYLE.confirmationNames)
   names.replaceChildren(...lines)

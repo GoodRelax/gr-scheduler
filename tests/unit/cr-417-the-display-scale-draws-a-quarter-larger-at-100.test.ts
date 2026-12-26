@@ -144,7 +144,7 @@ describe(`FR-039 (MUST) -- ${FR_039_THE_DRAWN_RATIO}`, () => {
   // Spec: IMPS-1226, IMPS-700
   it.each(DISPLAY_SCALE_STEPS)('draws one day at S-1 x zoomX x (step / 100 x S-236), at step %s', (scale) => {
     const settings = settingsOf({ displayScaleRatio: scale, dayWidthPx: DAY_WIDTH_AT_ZOOM_ONE })
-    const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings))
+    const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings, 0))
     const one = xFromDay(layout, dayOf('2026-01-06')!) - xFromDay(layout, dayOf('2026-01-05')!)
     expect(one, FR_039_THE_DRAWN_RATIO).toBeCloseTo(S_1 * (scale * S_236), 6)
   })
@@ -161,7 +161,7 @@ describe(`FR-077 (MUST) -- ${FR_077_THE_FLOOR}`, () => {
     const drawn = drawnSettingsOf(settingsOf({ verticalZoom: { ratio: VERTICAL_ZOOM_FLOOR } }))
     expect(labelFontSize('rectangle', { ...drawn, actualMin: 0, basePlanHeight: 0 }), FR_077_THE_FLOOR).toBeCloseTo(S_8 * S_236, 6)
     const settings = settingsOf({ verticalZoom: { ratio: VERTICAL_ZOOM_FLOOR } })
-    const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings))
+    const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings, 0))
     expect(taskPlacement(layout, 1)!.labelFontSize, FR_077_THE_FLOOR).toBeGreaterThanOrEqual(S_8 * S_236)
   })
 })

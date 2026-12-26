@@ -70,7 +70,7 @@ const framesOf = (places: readonly ViewPlace[], extra: Partial<DocumentSettings>
   const selection = emptySelection()
   return places.map((place) => {
     const settings = settingsAt(place, extra)
-    const regions = regionsFromScreen(FULL_HD, settings)
+    const regions = regionsFromScreen(FULL_HD, settings, 0)
     const drawn = drawnPictureAt({
       schedule: SCHEDULE, settings, regions, taskGroupControlsHeightPx: undefined, selection, dualCursor: null,
       delayDiagnostics: undefined, parentTaskFamilies: null, shownTaskUids: null,
@@ -127,28 +127,55 @@ const movesOf = (name: string, value: string): readonly ('x' | 'y' | null)[] | n
   return null
 }
 
+interface ParsedPiece {
+  readonly template: string
+  readonly values: readonly number[]
+  readonly moves: readonly ('x' | 'y' | null)[]
+}
+
+const ATTRIBUTE = /([\w:-]+)="([^"]*)"/g
+
+// Why: the markup with each moving number put as '#', and those numbers with the move each takes, read in one pass.
+const parse = (svg: string): ParsedPiece => {
+  const values: number[] = []
+  const moves: ('x' | 'y' | null)[] = []
+  const template = svg.replace(ATTRIBUTE, (all, name: string, value: string) => {
+    const movesHere = movesOf(name, value)
+    if (movesHere === null) return all
+    for (const [at, text] of (value.match(NUMBER) ?? []).entries()) {
+      values.push(Number(text))
+      moves.push(movesHere[at] ?? null)
+    }
+    return `${name}="${value.replace(NUMBER, '#')}"`
+  })
+  return { template, values, moves }
+}
+
+// Why: a held piece stands in many frames, and many a rebuilt piece has the markup of one built before, so each markup
+// is read once; each frame read it again, and the reading took most of the case's time.
+const PARSED = new Map<string, ParsedPiece>()
+const parsedOf = (svg: string): ParsedPiece => {
+  const known = PARSED.get(svg)
+  if (known !== undefined) return known
+  const parsed = parse(svg)
+  PARSED.set(svg, parsed)
+  return parsed
+}
+
 // Summary: mismatchOf() names the first coordinate of a moved piece that, with the shift added, is not the rebuilt one.
 const mismatchOf = (moved: PicturePiece, shift: PictureShift, rebuilt: PicturePiece): string | null => {
   const dx = moved.space === 'screen' ? 0 : shift.x
   const dy = moved.space === 'document' ? shift.y : 0
-  const template = (svg: string): string => svg.replace(/([\w:-]+)="([^"]*)"/g, (all, name: string, value: string) =>
-    movesOf(name, value) === null ? all : `${name}="${value.replace(NUMBER, '#')}"`)
-  if (template(moved.svg) !== template(rebuilt.svg)) return `the piece's markup differs:\n${moved.svg}\n${rebuilt.svg}`
-  const numbersOf = (svg: string): { readonly value: number; readonly move: 'x' | 'y' | null }[] => {
-    const out: { value: number; move: 'x' | 'y' | null }[] = []
-    for (const attribute of svg.matchAll(/([\w:-]+)="([^"]*)"/g)) {
-      const moves = movesOf(attribute[1] as string, attribute[2] as string)
-      if (moves === null) continue
-      for (const [at, text] of ((attribute[2] as string).match(NUMBER) ?? []).entries()) out.push({ value: Number(text), move: moves[at] ?? null })
-    }
-    return out
-  }
-  const before = numbersOf(moved.svg)
-  const after = numbersOf(rebuilt.svg)
-  for (const [at, one] of before.entries()) {
-    const added = one.move === 'x' ? dx : one.move === 'y' ? dy : 0
-    const other = after[at]?.value ?? Number.NaN
-    if (!(Math.abs(one.value + added - other) <= ALLOWED_PX)) return `number ${at} (${one.move ?? 'fixed'}): ${one.value} + ${added} is not ${other}`
+  // Why: the same markup with nothing to add holds each number to itself, so it matches without being read.
+  if (dx === 0 && dy === 0 && moved.svg === rebuilt.svg) return null
+  const before = parsedOf(moved.svg)
+  const after = parsedOf(rebuilt.svg)
+  if (before.template !== after.template) return `the piece's markup differs:\n${moved.svg}\n${rebuilt.svg}`
+  for (const [at, value] of before.values.entries()) {
+    const move = before.moves[at] ?? null
+    const added = move === 'x' ? dx : move === 'y' ? dy : 0
+    const other = after.values[at] ?? Number.NaN
+    if (!(Math.abs(value + added - other) <= ALLOWED_PX)) return `number ${at} (${move ?? 'fixed'}): ${value} + ${added} is not ${other}`
   }
   return null
 }
@@ -202,28 +229,44 @@ const shownKeysOf = (picture: BeneathPicture, shift: PictureShift, frame: Frame)
     return visible === null || visible.length > 0
   }).map((one) => [one.key, one]))
 
-// Summary: expectRebuiltPicture() holds a shown frame to the picture built afresh at that frame's view place.
-const expectRebuiltPicture = (frame: Frame, at: number): void => {
-  // Why: SCN-127 compares with the picture built afresh at this frame's view place, nothing held.
-  const rebuilt = beneathPictureFromSchedule(frame.inputs, null)
+// Summary: differencesOf() names each shown piece of a frame whose layer, clip or place is not the rebuilt piece's.
+const differencesOf = (frame: Frame, shown: ReadonlyMap<string, PicturePiece>, fresh: ReadonlyMap<string, PicturePiece>): readonly string[] => {
   const atAnchor = { x: 0, y: 0 }
-  const shown = shownKeysOf(frame.shown.picture, frame.shown.shift, frame)
-  const fresh = shownKeysOf(rebuilt, atAnchor, frame)
-  expect([...shown.keys()].sort(), `frame ${at}: the keys shown`).toEqual([...fresh.keys()].sort())
+  const differences: string[] = []
   for (const [key, piece] of shown) {
     const other = fresh.get(key) as PicturePiece
     // Why: a task pulled this frame is built on the screen (IMPS-2038), the rebuild holds it in the document; the place is the same.
-    expect({ layer: piece.layer, clip: piece.clip }, `frame ${at}: ${key}`).toEqual({ layer: other.layer, clip: other.clip })
+    if (piece.layer !== other.layer || piece.clip !== other.clip) {
+      differences.push(`${key}: layer ${piece.layer}, clip ${piece.clip} is not layer ${other.layer}, clip ${other.clip}`)
+      continue
+    }
     const clip = clipOf(piece, frame)
     if (SPANS_BUILT_RANGE.test(key) && clip !== null) {
       const shownPart = visibleOf(piece, frame.shown.shift, clip) ?? []
       const freshPart = visibleOf(other, atAnchor, clip) ?? []
-      expect(shownPart.length, `frame ${at}: ${key}`).toBe(freshPart.length)
-      for (const [index, value] of shownPart.entries()) expect(Math.abs(value - (freshPart[index] ?? Number.NaN)), `frame ${at}: ${key}`).toBeLessThanOrEqual(ALLOWED_PX)
+      const isSame = shownPart.length === freshPart.length &&
+        shownPart.every((value, index) => Math.abs(value - (freshPart[index] ?? Number.NaN)) <= ALLOWED_PX)
+      if (!isSame) differences.push(`${key}: the part shown ${shownPart.join(' ')} is not ${freshPart.join(' ')}`)
       continue
     }
-    expect(mismatchOf(piece, frame.shown.shift, other), `frame ${at}: ${key}`).toBeNull()
+    const mismatch = mismatchOf(piece, frame.shown.shift, other)
+    if (mismatch !== null) differences.push(`${key}: ${mismatch}`)
   }
+  return differences
+}
+
+// Summary: expectRebuiltPicture() holds a shown frame to the picture built afresh at that frame's view place.
+// Why: one expect a frame, not one a piece: about 940 pieces a frame made the expects alone take longer than the
+// comparing; the pieces compared and the tolerance are the same, and the message still names each piece that differs.
+const expectRebuiltPicture = (frame: Frame, at: number): void => {
+  // Why: SCN-127 compares with the picture built afresh at this frame's view place, nothing held.
+  const rebuilt = beneathPictureFromSchedule(frame.inputs, null)
+  const shown = shownKeysOf(frame.shown.picture, frame.shown.shift, frame)
+  const fresh = shownKeysOf(rebuilt, { x: 0, y: 0 }, frame)
+  expect([...shown.keys()].sort(), `frame ${at}: the keys shown`).toEqual([...fresh.keys()].sort())
+  const differences = differencesOf(frame, shown, fresh)
+  // Why: the count and the first five, so a broken run names the pieces in a message that can be read.
+  expect({ count: differences.length, first: differences.slice(0, 5) }, `frame ${at}: the pieces that differ from the rebuilt ones`).toEqual({ count: 0, first: [] })
 }
 
 // Why: one wheel notch moves 90 px; the lanes of a Full HD screen are about 1700 px wide and 990 px high.
@@ -231,7 +274,7 @@ const STEP_PX = 90
 
 const acrossPlaces = (): readonly ViewPlace[] => {
   const pxPerDay = DAY_WIDTH_PX
-  const regions = regionsFromScreen(FULL_HD, settingsAt({ days: 0, topAt: 0, percent: 0 }))
+  const regions = regionsFromScreen(FULL_HD, settingsAt({ days: 0, topAt: 0, percent: 0 }), 0)
   const steps = Math.ceil((regions.taskGroupArea.width * 1.5) / STEP_PX) + 2
   return Array.from({ length: steps }, (_none, at) => ({ days: (at * STEP_PX) / pxPerDay, topAt: 0, percent: 0 }))
 }
@@ -299,12 +342,24 @@ describe('SCN-127 a scroll across, a scroll down, a pan and a zoom show the pict
     expect((frames[0] as Frame).shown.picture.reach).toEqual({ x: area.width, y: area.height })
   })
 
-  it('with two task groups pinned, every frame across, down and back shows the picture built afresh', () => {
-    const back = Array.from({ length: 30 }, (_none, at) => ({ ...(down[down.length - 1] as ViewPlace), days: last.days - (at * STEP_PX) / DAY_WIDTH_PX }))
-    const pinned = framesOf([...across, ...down, ...back], PINNED)
+  // Why: the pinned frames run once, as the frames above do; each scene is held to the rebuild in a case of its own, so
+  // no one case carries all 109 rebuilds. The places, the one run through them and the comparing are unchanged.
+  const back = Array.from({ length: 30 }, (_none, at) => ({ ...(down[down.length - 1] as ViewPlace), days: last.days - (at * STEP_PX) / DAY_WIDTH_PX }))
+  const pinned = framesOf([...across, ...down, ...back], PINNED)
+  const pinnedScenes: readonly (readonly [string, number, number])[] = [
+    ['across', 0, across.length],
+    ['down', across.length, across.length + down.length],
+    ['back', across.length + down.length, pinned.length],
+  ]
+
+  it('with two task groups pinned, the picture has a scroll clip and pieces cut below the band', () => {
     expect(pinned[0]?.shown.picture.scrollClipId).not.toBeNull()
     expect(pinned.some((frame) => frame.shown.picture.pieces.some((one) => one.clip === 'belowBand'))).toBe(true)
-    pinned.forEach(expectRebuiltPicture)
+  })
+
+  it.each(pinnedScenes)('with two task groups pinned, every frame %s shows the picture built afresh', (_scene, from, to) => {
+    expect(to).toBeGreaterThan(from)
+    pinned.slice(from, to).forEach((frame, at) => expectRebuiltPicture(frame, from + at))
   })
 
   it('the ruler is not cut at the band: its pieces stand in no clip', () => {

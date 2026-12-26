@@ -10,7 +10,7 @@ import { oneByRole, surfaceOf, wire, type FakeElement } from '../fixtures/fake-b
 // Spec: SCN-112
 const BUILT_AT = '2026-12-12T09:29:01Z'
 const KNOWN_SCHEMA: string = startupTemplateManifest.grsJsonVersion
-const NEWER_DOCUMENT_SCHEMA = '1.1.0'
+const NEWER_DOCUMENT_SCHEMA = KNOWN_SCHEMA.replace(/^(\d+)\.(\d+)\.\d+$/, (_all, major: string, minor: string) => `${major}.${Number(minor) + 1}.0`)
 const META_SELECTOR = 'meta[name="grs-built-at"]'
 
 type VersionPart = 'buildVersion' | 'schemaVersion'

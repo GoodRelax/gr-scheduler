@@ -199,7 +199,7 @@ export const sceneOf = (
   spec: SceneSpec = FAMILY,
 ): Scene => {
   const settings = sceneSettingsOf(spec)
-  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings)
+  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings as unknown as Settings, 0)
   const schedule = scheduleOf(spec)
   const layout = layoutFromSchedule(schedule, settings as unknown as Settings, regions)
   const drawn = families === null ? null : familiesOf(schedule, families)

@@ -39,6 +39,8 @@ import {
 // Spec: S-584
 const EDGE_GAP = stored('S-584') * RATIO
 const ASSIGNEE_GAP = S_302 * RATIO
+// Spec: IMPS-2106, S-34
+const HALO_REACH_OF_FONT = stored('S-34') / 2
 
 const MARK = { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }
 const NO_MARK = { 'scheduleCanvasElements.isProgressStatusMarkVisible': false }
@@ -244,7 +246,7 @@ describe('T-444 the tiers of table T-271', () => {
   // Spec: IMPS-1706
   it('arrow in the top task group: the f box of tier 1 stays inside the lanes and the ruler is drawn over it', () => {
     const scene = one('arrow', WIDE)
-    const regions = regionsFromScreen(SCREEN, scene.settings) as unknown as {
+    const regions = regionsFromScreen(SCREEN, scene.settings, 0) as unknown as {
       readonly taskGroupArea: { readonly y: number }
       readonly timeRuler: { readonly y: number; readonly height: number }
     }
@@ -473,24 +475,25 @@ describe('T-444 the assignee and percent label', () => {
       settings: { ...MARK, ...LABELS, ...settings },
     })
   const assigneeOf = (scene: Scene): Band => bandOfRect(must(scene.taskOf(1).assigneeLabel, 'an assignee label'))
+  const gapOf = (scene: Scene): number => ASSIGNEE_GAP + placementOf(scene, 1).labelFontSize * HALO_REACH_OF_FONT
   const lastBendOf = (scene: Scene): { readonly x: number; readonly y: number } => {
     const line = must((scene.geometry as DrawnGeometry).dependencies.find((one) => one.successorUid === 1), 'a dependency line into the milestone')
     expect(line.points.length, 'premise: the line bends before the diamond').toBeGreaterThanOrEqual(3)
     return must(line.points[line.points.length - 2], 'the last bend')
   }
 
-  // Spec: IMPS-1716, SCN-94
+  // Spec: IMPS-1716, SCN-94, IMPS-2106
   it('milestone: a plan earlier than its actual hangs the label S-302 left of the left end of the plan diamond', () => {
     const scene = milestone(6, 8)
     expect(planBand(scene).right, 'premise: the plan diamond stands left of the actual one').toBeLessThan(actualBand(scene).left)
-    expect(assigneeOf(scene).right).toBeCloseTo(planBand(scene).left - ASSIGNEE_GAP, 6)
+    expect(assigneeOf(scene).right).toBeCloseTo(planBand(scene).left - gapOf(scene), 6)
   })
 
   // Spec: IMPS-1716
   it('milestone: an actual earlier than its plan hangs the label S-302 left of the left end of the basis diamond', () => {
     const scene = milestone(8, 6)
     expect(actualBand(scene).right, 'premise: the actual diamond stands left of the plan one').toBeLessThan(planBand(scene).left)
-    expect(assigneeOf(scene).right).toBeCloseTo(actualBand(scene).left - ASSIGNEE_GAP, 6)
+    expect(assigneeOf(scene).right).toBeCloseTo(actualBand(scene).left - gapOf(scene), 6)
   })
 
   // Spec: IMPS-1716
@@ -499,14 +502,14 @@ describe('T-444 the assignee and percent label', () => {
     const plan = planBand(scene)
     const actual = actualBand(scene)
     expect(Math.abs(plan.left - actual.left), 'premise: the two diamonds differ in size').toBeGreaterThan(1)
-    expect(assigneeOf(scene).right).toBeCloseTo(Math.min(plan.left, actual.left) - ASSIGNEE_GAP, 6)
+    expect(assigneeOf(scene).right).toBeCloseTo(Math.min(plan.left, actual.left) - gapOf(scene), 6)
   })
 
   // Spec: IMPS-1716, S-227
   it('milestone: with the plan hidden, a plan earlier than its actual is not weighed and the label hangs from the basis diamond', () => {
     const scene = milestone(6, 8, NO_PLAN)
     expect(scene.taskOf(1).plan, 'premise: the plan is not drawn').toBeNull()
-    expect(assigneeOf(scene).right).toBeCloseTo(actualBand(scene).left - ASSIGNEE_GAP, 6)
+    expect(assigneeOf(scene).right).toBeCloseTo(actualBand(scene).left - gapOf(scene), 6)
   })
 
   // Spec: IMPS-1716, IMPS-373, S-76
@@ -526,7 +529,7 @@ describe('T-444 the assignee and percent label', () => {
     it(`${shape}: stands on tier 1, S-302 left of the basis start`, () => {
       const scene = one(shape, { actualStart: day(4), actualFinish: day(20), percentComplete: 30 }, LABELS)
       const label = bandOfRect(must(scene.taskOf(1).assigneeLabel, 'an assignee label'))
-      expect(label.right).toBeCloseTo(actualBand(scene).left - ASSIGNEE_GAP, 6)
+      expect(label.right).toBeCloseTo(actualBand(scene).left - ASSIGNEE_GAP - placementOf(scene, 1).labelFontSize * HALO_REACH_OF_FONT, 6)
       expect(label.top).toBeCloseTo(tierTopOf(scene), 6)
       expect(label.bottom).toBeLessThanOrEqual(planBand(scene).top + EPS)
     })

@@ -19,9 +19,9 @@ export interface RelayLinkThroughSession {
   close(): void
 }
 
-// Spec: AG-12, RS-90, T-296
+// Spec: AG-12, RS-90, RS-104, T-296
 // Why: the shell sends the close before the open on every turn on (publishAgentApiWhileEnabled), and an
-// RS-90 notice effect is what used to be the onLost call; null when the URL gives nothing to open.
+// RS-90 or RS-104 notice effect is what used to be the onLost call; null when the URL gives nothing to open.
 export function openRelayLinkThroughSession(
   apiOf: AgentApiOfCaller,
   place: RelayPlace,
@@ -33,7 +33,7 @@ export function openRelayLinkThroughSession(
     if (effect.type === 'openRelaySocket') link.hands.openRelaySocket()
     else if (effect.type === 'startRelayRetryTimer') link.hands.startRelayRetryTimer(effect.delayMs)
     else if (effect.type === 'closeRelayLink') link.hands.closeRelayLink()
-    else if (effect.type === 'raiseNotice' && effect.reason === 'RS-90') onLost()
+    else if (effect.type === 'raiseNotice' && (effect.reason === 'RS-90' || effect.reason === 'RS-104')) onLost()
   }
   const send = (event: RelayLinkEvent): void => {
     const step = stepAgentApiValues(values, event)

@@ -378,7 +378,7 @@ function stage(document: Record<string, any>): Stage {
 const modeAmong = (groups: readonly any[], id: string): unknown => modeOfGroup(groups.find((one) => one.id === id))
 
 function layoutOf(doc: Record<string, any>, env = SCREEN): string[] {
-  const regions = regionsFromScreen({ ...(env as any), propertyPanelWidth: 0 }, doc.documentSettings)
+  const regions = regionsFromScreen({ ...(env as any), propertyPanelWidth: 0 }, doc.documentSettings, (doc.scheduleData.taskGroups ?? []).length)
   return layoutFromSchedule(doc.scheduleData, doc.documentSettings, regions).taskGroups.map((one) => one.taskGroupId)
 }
 
@@ -891,7 +891,7 @@ describe(`FR-016 -- ${FR_016_TALLEST_AMONG_DRAWN}`, () => {
 
   function ceilingOf(doc: Record<string, any>): number {
     const settings = doc.documentSettings
-    const regions = regionsFromScreen({ ...FULL_HD, propertyPanelWidth: 0 }, settings)
+    const regions = regionsFromScreen({ ...FULL_HD, propertyPanelWidth: 0 }, settings, 0)
     const layout = layoutFromSchedule(doc.scheduleData, settings, regions)
     return taskGroupBandCeilingOf({
       document: doc,

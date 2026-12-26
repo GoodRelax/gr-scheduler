@@ -30,7 +30,7 @@ import {
   tooltipsFromScreenView,
 } from '../../src/adapter/screen-renderer/tooltips'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
-import { showPointTip } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { showPointTip, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import {
   emptyScreenSession,
@@ -195,7 +195,7 @@ const readingsAt = (pointer: { x: number; y: number } | null, part: Record<strin
 
 const stageOf = (stored: Placed) => {
   const settings = settingsOf()
-  const regions = regionsFromScreen(ENV, settings)
+  const regions = regionsFromScreen(ENV, settings, 0)
   const layout = layoutFromSchedule(SCHEDULE, settings, regions)
   const axis = timeAxisOf(settings, regions)
   const middleY = regions.taskGroupArea.y + regions.taskGroupArea.height / 2
@@ -355,7 +355,7 @@ const drawnReadout = (at: { x: number; y: number }, room: { width: number; heigh
   }
   Object.defineProperty(layer, 'firstElementChild', { get: () => layer.children[0] ?? null })
   const readout: ScreenView['dualCursorReadout'] = { lines: ['a', 'b', 'c'], at }
-  showPointTip(host as unknown as Document, layer as unknown as HTMLElement, readout)
+  showPointTip(host as unknown as Document, layer as unknown as HTMLElement, readout, tooltipMarksOf())
   const shown = layer.children[0] as FakeNode | undefined
   expect(shown, 'premise: the readout is in the layer').toBeDefined()
   const style = shown!.style.replace(/\s/g, '')

@@ -80,7 +80,7 @@ const RS_52_NEVER_SILENTLY =
   '`GRS JSON` を読んだとき（`FR-012`）である。⭐ **件数を添えること** —— **値が変わった `Task` の数である。**⛔ **黙って数え直してはならない（MUST NOT）'
 
 const GR_21_LENGTH_IS_THE_VISIBLE_FRACTION =
-  '`GRS` は、`Scroll Thumb` の長さを、帯の長さに対する「見えている範囲 ÷ 全体」の割合にすること。'
+  '`GRS` は、`Scroll Thumb` の長さを、`Scroll Track` の長さに対する「見えている範囲 ÷ 全体」の割合にすること。'
 
 const GR_21_FLOOR_IS_S_205 =
   '`GRS` は、`Scroll Thumb` の長さの下限を `S-205` にすること。'
@@ -162,7 +162,7 @@ describe('DFC-355 -- the manuscript these cases are driven by', () => {
   })
 })
 
-// Summary: the stand-in handle holds one named file and nothing behind it but its bytes.
+// Summary: The stand-in handle shall hold one named file and nothing behind the file but the bytes of the file.
 function standInHandle(name: string): FileHandle {
   const file: ReadableFile = {
     name,

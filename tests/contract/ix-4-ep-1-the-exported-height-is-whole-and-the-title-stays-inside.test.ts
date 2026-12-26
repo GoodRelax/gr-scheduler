@@ -95,7 +95,7 @@ const sceneOn = (screen: Screen): ExportScene => {
   }
   return {
     svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
-    regions: regionsFromScreen(env, SETTINGS),
+    regions: regionsFromScreen(env, SETTINGS, 0),
     screenView: VIEW,
     settings: SETTINGS,
     themePreference: 'light',

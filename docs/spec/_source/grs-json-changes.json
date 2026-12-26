@@ -27,6 +27,13 @@
    "kind": "refused",
    "entity": "ScheduleDocument",
    "column": "buildVersionUtc"
+  },
+  {
+   "grsJsonVersion": "1.1.0",
+   "kind": "converted",
+   "entity": "Project",
+   "column": "xmlns",
+   "rule": "EX-19"
   }
  ]
 }

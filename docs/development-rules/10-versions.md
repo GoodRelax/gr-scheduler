@@ -53,6 +53,7 @@
 |---|---|---|---|
 | 1 | 出す sha の上で `node tools/release_version.mjs <段階>` を回す —— `package.json` と lock の版を書き、タグ名・リリースノートの 2 つのファイル名・打つ `git tag` を出す。出すものが前のリリースと同じ時刻なら止まる | 調整役 | 同じ道具 |
 | 2 | リリースノートの 2 本を書き、README と README-ja の版の行を直し、1 のファイルと同じコミットにする。変更は分野ごとの「CR ／ 何が変わったか」の表と、前のタグから閉じた DFC の「直した不具合」の表で、読者の言葉で 1 行ずつ（利用者に見えない修正は「内部の修正 N 件」、`JDG-2957`・`JDG-2959`） | 調整役 | 検査 86 |
+| 2a | 出す sha の上で、手元で `npm audit` を回し、要約の行を `develop` → `main` の PR の本文に貼る。件数が 0 でなければ、直す PR を先に通してから 1 へ戻る（直せない物は持ち主に問う）。⭐ CI では回さない —— 弱点の発表だけで PR が赤くなるのを避ける（持ち主の裁定、BGQA87 の問 5 の a、2026-12-26。規則 07 の R8「依存と OSS」） | 調整役 | — |
 | 3 | その sha に `GT-2` が通る | 調整役 | `tools/push_guard.py`（最後の `GT-2` が失敗なら push を拒む） |
 | 4 | `develop` → `main` の PR を開く（`gh pr create --base main --head develop`。本文に変更履歴の範囲・ビルド版・`GT-2` の結果） | 調整役 | ⛔ `main` へは push しない（`tools/push_guard.py`、`JDG-2930`） |
 | 5 | GitHub で見て合流する | 利用者 | GitHub の ruleset（`main` は PR のみ） |

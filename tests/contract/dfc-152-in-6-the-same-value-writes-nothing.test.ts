@@ -183,7 +183,7 @@ function drawnPanel(): Stage {
   return built
 }
 
-// Summary: raise() walks one event from the node up its ancestors to the listeners the unit itself registered.
+// Summary: `raise()` shall walk one event from the node up the ancestors to the listeners the unit registered.
 function raise(
   built: Stage,
   node: FakeElement,

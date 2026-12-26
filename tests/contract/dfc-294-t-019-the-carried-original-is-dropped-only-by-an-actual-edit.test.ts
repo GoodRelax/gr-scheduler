@@ -132,7 +132,7 @@ const TEMPLATE = JSON.parse(
   ),
 ) as Document
 
-// Summary: current() is the document documentFromMspdi starts from for everything MSPDI does not carry.
+// Summary: `current()` shall be the document documentFromMspdi starts from for everything MSPDI does not carry.
 const current = (): Document => structuredClone(TEMPLATE)
 
 function imported(file: string = SUSPENDED_FILE): Document {

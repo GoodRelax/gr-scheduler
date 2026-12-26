@@ -117,6 +117,8 @@ const PALETTE = {
 const NOTICE: Notice = {
   manner: 'NT-1',
   mannerText: 'Not accepted',
+  mark: '⛔',
+  markName: 'Failed',
   text: 'The finish is before the start',
   nextSteps: ['Move the finish after the start'],
   affectedCount: 3,
@@ -128,6 +130,8 @@ const NOTICE: Notice = {
 const CONFIRMATION: Confirmation = {
   manner: 'NT-7',
   mannerText: 'Confirm',
+  mark: '❓',
+  markName: 'Confirmation',
   question: 'Delete these task groups?',
   text: 'Delete these task groups?',
   items: [{ name: 'Task group alpha', isShownOnAnotherTaskGroup: false }],

@@ -18,7 +18,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { layoutFromSchedule, xOfInstant, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { fillTaskGroupTitleTree } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
+import { fillTaskGroupTitleTree, taskGroupTitleTreeHoldsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { tooltipAnchorTable } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { descendants, stage as browserStage, type FakeElement } from '../fixtures/fake-browser'
 import { S_236 } from '../fixtures/display-scale'
@@ -104,7 +104,7 @@ function sceneOf(wish: SceneWish): Scene {
   } as unknown as DocumentSettings
   const base = scheduleOf({ tasks: [taskOf({ uid: 1, name: 'a', start: `${day}T08:00:00`, finish: `${day}T17:00:00` })] })
   const schedule: ScheduleData = { ...base, scheduleDataTimeZone: { utcOffset: (wish.data ?? '-08:00') as ScheduleData['scheduleDataTimeZone']['utcOffset'] } }
-  const regions = regionsFromScreen(SCREEN, settings)
+  const regions = regionsFromScreen(SCREEN, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const svg = svgFromSchedule(schedule, settings, layout, geometry, regions, emptySelection(), 'screen', {
@@ -232,7 +232,7 @@ describe('FR-017 -- the DOM prints each abbreviation right-aligned in its box', 
     root.append(tree)
     const table = tooltipAnchorTable(root as unknown as HTMLElement)
     const panel = { pinnedTitles: [], titles: [], rulerAbbreviations: ABBREVIATIONS } as unknown as TaskGroupPanel
-    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, table.anchorsOf('Task Group Title Tree'))
+    fillTaskGroupTitleTree(built.host, tree as unknown as HTMLElement, panel, table.anchorsOf('Task Group Title Tree'), taskGroupTitleTreeHoldsOf())
     const marked = descendants(tree).filter((one) => one.getAttribute('data-ruler-abbreviation') !== null)
     expect(marked.map((one) => one.textContent)).toEqual(['PST', 'JST'])
     for (const [index, one] of marked.entries()) {
@@ -276,7 +276,7 @@ describe(`FR-017 -- the screen view and the exported picture: ${FR_017_PICTURE}`
     const settings = { isTimeOfDayVisible: true } as DocumentSettings
     const picture = exportSvg({
       svg: '',
-      regions: regionsFromScreen(SCREEN, settings),
+      regions: regionsFromScreen(SCREEN, settings, 0),
       screenView: view,
       settings,
       themePreference: 'light',

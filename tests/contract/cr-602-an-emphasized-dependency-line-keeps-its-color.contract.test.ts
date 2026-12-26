@@ -264,7 +264,7 @@ const svgOf = (wish: SceneWish, picture: 'screen' | 'export' = 'screen', theme: 
     ...wish.settings,
   }) as unknown as Settings
   const selection = wish.selection ?? emptySelection()
-  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings)
+  const regions = regionsFromScreen(ENVIRONMENT as unknown as Environment, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, selection, null)
   const landing =

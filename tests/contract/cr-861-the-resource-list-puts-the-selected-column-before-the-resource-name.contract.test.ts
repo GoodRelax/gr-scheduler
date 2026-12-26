@@ -198,6 +198,7 @@ function readerOf(): Reader {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: 'cr-861 reader',
     schemaVersion: String(TEMPLATE['grsJsonVersion']),

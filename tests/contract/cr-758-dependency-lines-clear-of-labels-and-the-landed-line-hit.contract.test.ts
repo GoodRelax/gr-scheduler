@@ -218,6 +218,11 @@ interface Scene {
 const FS = 1
 const SF = 2
 
+const NO_OUTSIDE_LABEL: Loose = {
+  'scheduleCanvasElements.isAssigneeLabelVisible': false,
+  'scheduleCanvasElements.isPercentCompleteLabelVisible': false,
+}
+
 const SCREEN = { width: 2400, height: 1400, appHeaderHeight: 48, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
 const BASE_DAY = Date.UTC(2026, 2, 1)
@@ -316,7 +321,7 @@ const sceneOf = (wish: SceneWish): Scene => {
     ...(wish.settings ?? {}),
   })
   const schedule = scheduleOf(wish)
-  const regions = regionsFromScreen(SCREEN as never, settings)
+  const regions = regionsFromScreen(SCREEN as never, settings, 0)
   const layout = layoutFromSchedule(schedule, settings, regions)
   const geometry = geometryFromLayout(schedule, settings, layout, regions, emptySelection(), null)
   const lines = (geometry as unknown as { readonly dependencies: readonly Line[] }).dependencies
@@ -589,6 +594,7 @@ describe('CR-758 case 3 -- T-222 RP-2 / RP-3 route through the corridor with fou
         { uid: 1, group: 'a', start: 0, finish: 5 },
         { uid: 2, group: 'a', start: 20, finish: 25, preds: [[1, FS]] },
       ],
+      settings: NO_OUTSIDE_LABEL,
     })
     expect(sameLane.line(1, 2).pattern, `premise: ${RP('RP-1')}`).toBe('RP-1')
     expect(bendsOf(sameLane.line(1, 2).points), 'T-018 DP-1: RP-1 has no bend').toBe(0)
@@ -769,7 +775,9 @@ describe('CR-758 case 5 -- a sample-50-like schedule: lines stay clear of their 
       return basis!
     }
     expect(leftOf(1), LP('LP-2')).toBeCloseTo(rightOfBar(basisOf(1)) + gap, 3)
-    expect(leftOf(5), LP('LP-7')).toBeCloseTo(rightOfBar(basisOf(5)) + gap, 3)
+    const planDiamond = one.task(5).plan ?? one.task(5).milestoneFigure
+    expect(planDiamond, 'premise: task 5 draws its plan diamond').not.toBeNull()
+    expect(leftOf(5), LP('LP-7')).toBeCloseTo(Math.max(rightOfBar(basisOf(5)), rightOfBar(planDiamond!)) + gap, 3)
     if (scale === 100) expect(leftOf(3), LP('LP-1')).toBeCloseTo(leftOfBar(basisOf(3)) + gap, 3)
   })
 })

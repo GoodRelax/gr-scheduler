@@ -38,7 +38,7 @@ type Region = {
   readonly transitions: readonly TnRow[]
 }
 type Loose = Record<string, unknown>
-type Notice = { readonly reason: string; readonly affectedCount: number | null }
+type Notice = { readonly reason: string; readonly affectedCount: number | null; readonly callerName?: string }
 type RawGuard = { readonly name: string; readonly not?: boolean } | { readonly in: string }
 type RawBranch = {
   readonly to?: string
@@ -194,16 +194,22 @@ function orthogonalSessions(): { name: string; session: ScreenSession }[] {
 
 const NOTICE_EVENT_VARIANTS: Record<string, readonly Loose[]> = {
   noticeRaised: [
-    { reason: OLDEST.reason, affectedCount: 2 },
-    { reason: OLDEST.reason, affectedCount: null },
-    { reason: ABSENT_REASON, affectedCount: 4 },
-    { reason: ABSENT_REASON, affectedCount: null },
-    { reason: 'RS-6', affectedCount: null },
-    { reason: HIDDEN_REASON, affectedCount: null },
+    { reason: OLDEST.reason, affectedCount: 2, callerName: null },
+    { reason: OLDEST.reason, affectedCount: null, callerName: null },
+    { reason: ABSENT_REASON, affectedCount: 4, callerName: null },
+    { reason: ABSENT_REASON, affectedCount: null, callerName: null },
+    { reason: 'RS-6', affectedCount: null, callerName: null },
+    { reason: HIDDEN_REASON, affectedCount: null, callerName: null },
+    // Why: RS-106 and RS-107 carry the caller name the card keeps (AG-12, CR-916).
+    { reason: 'RS-106', affectedCount: null, callerName: 'claude-ai' },
   ],
   noticeTimeElapsed: [{ reason: TIMED.reason }, { reason: OLDEST.reason }, { reason: ABSENT_REASON }],
   newestNoticeDismissAsked: [{}],
-  noticeDismissPressed: [{ reason: OLDEST.reason }, { reason: NEWEST.reason }, { reason: ABSENT_REASON }],
+  noticeDismissPressed: [
+    { reason: OLDEST.reason, callerName: null },
+    { reason: NEWEST.reason, callerName: null },
+    { reason: ABSENT_REASON, callerName: null },
+  ],
   documentReplaced: [{}],
   changeDelivered: [{ silentWatchers: 0 }, { silentWatchers: 2 }],
 }
@@ -247,11 +253,13 @@ function firingRows(notices: Loose, event: Loose): TnRow[] {
 // becomes the newest and its count grows, NT-8 says the newest goes first.
 function expectedStanding(row: TnRow, before: readonly Notice[], event: Loose): readonly Notice[] | undefined {
   const reason = event['reason'] as string
+  const callerName = (event['callerName'] ?? null) as string | null
+  const raised: Notice = { reason, affectedCount: event['affectedCount'] as number | null, ...(callerName === null ? {} : { callerName }) }
   switch (row.id) {
     case 'noticeDisplayStateMachine.hidden x notices/noticeRaised [not isHiddenReason]':
-      return [{ reason, affectedCount: event['affectedCount'] as number | null }]
+      return [raised]
     case 'noticeDisplayStateMachine.shown x notices/noticeRaised [not isHiddenReason & not isSameReasonStanding]':
-      return [...before, { reason, affectedCount: event['affectedCount'] as number | null }]
+      return [...before, raised]
     case 'noticeDisplayStateMachine.shown x notices/noticeRaised [isHiddenReason]':
       return before
     case 'noticeDisplayStateMachine.shown x notices/noticeTimeElapsed [isTimedCard & not isOnlyOneStanding]':
@@ -259,7 +267,7 @@ function expectedStanding(row: TnRow, before: readonly Notice[], event: Loose): 
     case 'noticeDisplayStateMachine.shown x notices/newestNoticeDismissAsked [not isOnlyOneStanding]':
       return before.slice(0, -1)
     case 'noticeDisplayStateMachine.shown x notices/noticeDismissPressed [isLeavingSome]':
-      return before.filter((n) => n.reason !== reason)
+      return before.filter((n) => n.reason !== reason || (n.callerName ?? null) !== callerName)
     default:
       return undefined
   }
@@ -328,12 +336,12 @@ describe('isSameReasonStanding (NT-3): a notice with a reason already standing i
   const session = withNotices({ currentNoticeDisplayState: { kind: 'shown', standing: [OLDEST, NEWEST] } })
 
   it('isSameReasonStanding: the bundled notice becomes the newest, and no second notice for the reason is stacked', () => {
-    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2 }).state))
+    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2, callerName: null }).state))
     expect(after.map((n) => n.reason)).toEqual([NEWEST.reason, OLDEST.reason])
   })
 
   it('isSameReasonStanding: with both counts given, the count grows by the raised count', () => {
-    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2 }).state))
+    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason: OLDEST.reason, affectedCount: 2, callerName: null }).state))
     expect(after.at(-1)?.affectedCount).toBe(5)
   })
 
@@ -342,7 +350,7 @@ describe('isSameReasonStanding (NT-3): a notice with a reason already standing i
     ['standing null, raised 4', NEWEST.reason, 4, null],
     ['standing null, raised null', NEWEST.reason, null, null],
   ] as const)('isSameReasonStanding: the count grows (%s)', (_, reason, raised, standingCount) => {
-    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason, affectedCount: raised }).state))
+    const after = standingOf(noticesOf(step(session, { type: 'noticeRaised', reason, affectedCount: raised, callerName: null }).state))
     const bundled = after.at(-1)
     expect(bundled?.reason).toBe(reason)
     expect(bundled?.affectedCount).toBeGreaterThan(standingCount ?? 0)
@@ -350,7 +358,7 @@ describe('isSameReasonStanding (NT-3): a notice with a reason already standing i
 
   it('not isSameReasonStanding (NT-3 MUST NOT): the count of standing notices has no ceiling', () => {
     let s = withNotices({})
-    for (let i = 1; i <= 50; i += 1) s = step(s, { type: 'noticeRaised', reason: `RS-${100 + i}`, affectedCount: null }).state
+    for (let i = 1; i <= 50; i += 1) s = step(s, { type: 'noticeRaised', reason: `RS-${100 + i}`, affectedCount: null, callerName: null }).state
     expect(standingOf(noticesOf(s))).toHaveLength(50)
   })
 })

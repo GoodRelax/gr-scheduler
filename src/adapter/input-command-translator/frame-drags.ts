@@ -5,7 +5,7 @@
 
 import {
   displayScaleFractionOf,
-  drawnSettingsOf,
+  regionsAtDisplayScale,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { ScreenValuesEvent } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -26,6 +26,7 @@ import {
   type TranslatedInput,
   settingsOf,
   settingOr,
+  scheduleDataOf,
 } from './input-command-translator'
 
 // Spec: FR-053, GR-19, IMPS-1802, IMPS-1810
@@ -117,7 +118,7 @@ export function commandFromPanelDivider(
 ): TranslatedInput {
   if (panel !== 'taskGroupPanel') return CONSUMED_ELSEWHERE
   const settings = settingsOf(context.document)
-  const taskGroupPanelWidthPx = taskGroupPanelWidthAfterDrag(settings, release.x - press.at.x)
+  const taskGroupPanelWidthPx = taskGroupPanelWidthAfterDrag(settings, release.x - press.at.x, context)
   if (taskGroupPanelWidthPx === settingOr(settings, 'taskGroupPanelWidthPx')) return CONSUMED_ELSEWHERE
   return changed([{ type: 'editDocumentSettings', set: { taskGroupPanelWidthPx } }])
 }
@@ -137,11 +138,13 @@ export function screenEventFromPanelDivider(
 }
 
 /** @purity pure */
-function taskGroupPanelWidthAfterDrag(settings: DocumentSettings, traveled: number): number {
+function taskGroupPanelWidthAfterDrag(settings: DocumentSettings, traveled: number, context: InputContext): number {
   const stored = settingOr(settings, 'taskGroupPanelWidthPx')
   const ratio = displayScaleFractionOf(settings)
-  const drawnAtPress = settingOr(drawnSettingsOf(settings), 'taskGroupPanelWidthPx')
-  const floor = settingOr(drawnSettingsOf({ ...settings, taskGroupPanelWidthPx: 0 }), 'taskGroupPanelWidthPx')
+  const drawnWidthOf = (at: DocumentSettings): number =>
+    regionsAtDisplayScale(context.regions, at, settingOr(at, 'displayScaleRatio'), (scheduleDataOf(context).taskGroups ?? []).length).taskGroupPanel.width
+  const drawnAtPress = drawnWidthOf(settings)
+  const floor = drawnWidthOf({ ...settings, taskGroupPanelWidthPx: 0 })
   const isWiderThanFloor = drawnAtPress + traveled > floor
   if (!isWiderThanFloor) return Math.min(stored, floor / ratio)
   const drawnTravel = drawnAtPress - stored * ratio + traveled

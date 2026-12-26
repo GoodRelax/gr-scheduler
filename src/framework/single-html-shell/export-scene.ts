@@ -67,7 +67,7 @@ function screenExportViewOf(
   shownTaskUids: ReadonlySet<number> | null,
   dualCursor: ScreenSession['screen']['dualCursor'],
 ): ExportView {
-  const regions = regionsFromScreen(environmentForRegionsOf(environment, 0, false), settingsOf(document))
+  const regions = regionsFromScreen(environmentForRegionsOf(environment, 0, false), settingsOf(document), (document.scheduleData.taskGroups ?? []).length)
   const settings = heldSettingsAt(regions)
   const layout = layoutFromSchedule(
     document.scheduleData,
@@ -112,6 +112,7 @@ function spanExportViewOf(
     regionsFromScreen(
       environmentForRegionsOf({ ...environment, width: SETTINGS_CONSTANTS.exportCanvas.width, height }, 0, false),
       stored,
+      (document.scheduleData.taskGroups ?? []).length,
     )
   const reach = regionsAt(SETTINGS_CONSTANTS.exportCanvasHeightCap)
   const top = { leftEdgeDay: dateTextOf(span.start), topEdgeTaskGroupId: firstRowIdOf(document) ?? '' }
