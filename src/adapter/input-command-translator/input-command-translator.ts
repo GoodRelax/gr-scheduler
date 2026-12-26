@@ -21,35 +21,20 @@ import {
   taskByUid,
   taskGroupDepthOf,
   taskGroupRankById,
-  textOfDayStart,
   textOfFinishSide,
   textOfStartSide,
   type CalendarDay,
-  type LeaderTarget,
   type ScheduleData,
   type Task,
   type TaskGroup,
   type TaskStyle,
 } from '../../entity/document-model/schedule/schedule'
-import { freeAnchorAt } from '../../use-case/annotate-schedule/annotate-schedule'
 import { isSelected, type Selection } from '../../entity/document-model/selection/selection'
+import { type GrabArea, type Hit } from '../../entity/layout-engine/item-hit-area/item-hit-area'
+import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
-  anchorSnapAt,
-  grabSizesOf,
-  type GrabArea,
-  type Hit,
-} from '../../entity/layout-engine/item-hit-area/item-hit-area'
-import type {
-  AnchorSnap,
-  Point,
-  DrawnGeometry,
-} from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import {
-  dateAtX,
   snapMinutesOf,
-  taskGroupAnchorIn,
   taskGroupPlacesAtZoomY,
-  xFromDay,
   zoomYAtRectangleLabelFont,
   type TaskGroupPlacement,
   type ScheduleLayout,
@@ -59,26 +44,16 @@ import {
   type ScreenRect,
   type ScreenRegions,
 } from '../../entity/layout-engine/screen-regions/screen-regions'
-import {
-  SETTINGS_DEFAULTS,
-  isCanvasElementVisible,
-  scrollPositionOf as storedScrollPositionOf,
-  storedTopEdgeOf,
-  storedViewPlaceOf,
-  type StoredTopEdge,
-  type CanvasElementKey,
-  type DocumentSettings,
-} from '../../entity/document-model/document-settings/document-settings'
+import { type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   taskGroupTitleFontPxOf,
   type HorizontalWhole,
   type ScreenPart,
   type VerticalWhole,
 } from '../screen-renderer/screen-renderer'
-import { settingsOf, type DocumentCommand, type VisibleElement } from '../../use-case/edit-document/edit-document'
+import { settingsOf, type DocumentCommand } from '../../use-case/edit-document/edit-document'
 import {
   armedOf,
-  type ArmModeArmedState,
   type CreatedSubject,
   type ScreenValues,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -89,39 +64,11 @@ import type {
   InputModifiers,
   PointerInput,
 } from './input-source'
-import {
-  commandFromArmed,
-  commandFromArmingEntry,
-  commandFromDependencyDrag,
-  commandFromParentTaskDrag,
-  commandFromParentTaskLinkRelease,
-} from './armed-placement'
-import { displayScaleStep } from './display-scale-steps'
-import {
-  commandFromPanelDivider,
-  commandFromScrollbar,
-  paletteFollow,
-  scrollbarFollow,
-} from './frame-drags'
-import { commandFromGrab, copyDragWrite } from './item-grab'
-import {
-  commandFromRowGrab,
-  grabbedTaskGroupId,
-  taskGroupGrabFollow,
-  taskGroupGrabWheel,
-} from './task-group-grab'
-import { commandFromTaskGroupPanelEntry } from './task-group-tree-entrances'
+import { commandFromArmed } from './armed-placement'
+import { copyDragWrite } from './item-grab'
+import { taskGroupGrabWheel } from './task-group-grab'
 import { commandFromKey, isViewScaleKey } from './shortcut-keys'
 import { commandFromWheel, isWheelBrowserDefaultStopped } from './wheel-input'
-import {
-  fitWrites,
-  keyZoomFactor,
-  verticalZoomAnswer,
-  statusLineWrites,
-  unstoredZoomWrites,
-  zoomTimes,
-  zoomWrites,
-} from './zoom-and-fit'
 
 export type {
   HumanInput,
@@ -134,7 +81,38 @@ export type {
   PointerPhase,
   WheelInput,
 } from './input-source'
-import { FONT_SIZE_PRESETS } from './field-commit'
+import { dayAtX, type ScrollAnchor } from './scroll-anchors'
+import { commandFromEntry, isTypedIntoSearchWord, VIEW_SCALE_ENTRIES } from './icon-entry-commands'
+import {
+  commandFromItemPress,
+  commandFromPointer,
+  panOnRelease,
+  pointerDownAssignment,
+  pointerMoveAssignment,
+} from './pointer-commands'
+export { isScrollPositionInForce, isSwallowedSecondPress } from './pointer-commands'
+export { type Armed, armedByEntry, ENTRY, guideCursorModeOfEntry, isTypedIntoSearchWord } from './icon-entry-commands'
+export {
+  commentAnchorAt,
+  dayAnchorAt,
+  dayAtX,
+  dayTextOf,
+  grabScrollTopOf,
+  heldScrollAnchorOf,
+  isElementVisible,
+  panTo,
+  type PlacedCommentAnchor,
+  pointerDaySerial,
+  type ScrollAnchor,
+  scrollAreaTopOf,
+  scrolledAnchor,
+  scrollingTaskGroupsOf,
+  type ScrollPosition,
+  scrollPositionOf,
+  scrollPositionWrite,
+  settingOr,
+  taskGroupAtY,
+} from './scroll-anchors'
 export { commandFromFieldCommit } from './field-commit'
 export { isScrollbarThumbPress } from './frame-drags'
 export { diagnosisRowAskedOf, isPointerRelease, markerOperatedTaskUidOf, screenEventFromFieldCommit, screenEventFromInput } from './screen-state-input'
@@ -330,7 +308,7 @@ export const UNASSIGNED: TranslatedInput = { action: null, isBrowserDefaultStopp
 
 export const CONSUMED_ELSEWHERE: TranslatedInput = { action: null, isBrowserDefaultStopped: true }
 
-const DOCUMENT_TITLE_PART = 'Project Title'
+export const DOCUMENT_TITLE_PART = 'Project Title'
 
 export type GrabTaskGroup = GrabArea
 
@@ -385,10 +363,9 @@ export function changedInOrder(writes: readonly (readonly DocumentCommand[])[]):
 }
 
 /** @purity pure */
-function browserKept(answer: TranslatedInput): TranslatedInput {
+export function browserKept(answer: TranslatedInput): TranslatedInput {
   return { action: answer.action, isBrowserDefaultStopped: false }
 }
-
 
 /** @purity pure */
 function isCtrlHeld(modifiers: InputModifiers): boolean {
@@ -406,7 +383,7 @@ export function isCombo(
 }
 
 /** @purity pure */
-function isAssignedPointerCombo(modifiers: InputModifiers): boolean {
+export function isAssignedPointerCombo(modifiers: InputModifiers): boolean {
   return (
     isCombo(modifiers, false, false, false) ||
     isCombo(modifiers, true, false, false) ||
@@ -433,7 +410,7 @@ export function isDateKeepingDrag(press: Pick<PointerPress, 'at'>): boolean {
 }
 
 /** @purity pure */
-function gestureModifiers(input: PointerInput, context: InputContext): InputModifiers {
+export function gestureModifiers(input: PointerInput, context: InputContext): InputModifiers {
   const press = context.pressed
   return input.phase === 'down' || press === null ? input.modifiers : press.at.modifiers
 }
@@ -473,7 +450,6 @@ export function isSingleCharacterKey(key: string): boolean {
   return key.length === 1
 }
 
-
 /** @purity pure */
 export function serialOfDay(day: CalendarDay): number {
   return serial(day)
@@ -508,199 +484,7 @@ export function isParentPickingCtrlClick(
   return kind === 'parentTaskLink' || (kind === 'task' && armedOf(context.screen.currentArmModeState)?.kind === 'parentTaskArmed')
 }
 
-/** @purity pure */
-export function dayAtX(layout: ScheduleLayout, x: number): CalendarDay | null {
-  return dateAtX(layout, x)
-}
-
-/** @purity pure */
-export function scrollingTaskGroupsOf(layout: ScheduleLayout): readonly TaskGroupPlacement[] {
-  return layout.taskGroups.filter((taskGroup) => taskGroup.isPinned !== true)
-}
-
-/** @purity pure */
-export function scrollAreaTopOf(context: InputContext): number {
-  return context.layout.scrollAreaY ?? context.regions.taskGroupLanes.y
-}
-
-/** @purity pure */
-export function taskGroupAtY(layout: ScheduleLayout, y: number): TaskGroupPlacement | null {
-  for (const taskGroup of layout.taskGroups) {
-    if (y >= taskGroup.y && y < taskGroup.y + taskGroup.height) return taskGroup
-  }
-  return null
-}
-
-export interface PlacedCommentAnchor {
-  readonly anchor: LeaderTarget
-  readonly at: Point
-}
-
-// Spec: GR-14, AR-5, FR-019, LF-15, RS-44, IMPS-1543, IMPS-1552, IMPS-1553, IMPS-1558, IMPS-843
-// Why: the release point, not the drag amount; a snap within S-292 wins, else the pointer itself is the free point.
-/** @purity pure */
-export function commentAnchorAt(
-  layout: ScheduleLayout,
-  snapsFrom: Pick<DrawnGeometry, 'tasks' | 'highlightBoxes'>,
-  x: number,
-  y: number,
-): PlacedCommentAnchor | TranslatedInput {
-  const snap = anchorSnapAt(snapsFrom, x, y, grabSizesOf())
-  const snapped = snap === null ? null : snappedAnchorOf(layout, snap)
-  if (snapped !== null) return snapped
-  const day = dayAtX(layout, x)
-  if (day === null) return CONSUMED_ELSEWHERE
-  const taskGroup = taskGroupAtY(layout, y)
-  if (taskGroup === null) return nothingToDo('noTaskGroupToPutTheAnnotationOn')
-  return { anchor: freeAnchorAt(layout, taskGroup, x, y), at: { x, y } }
-}
-
-// Spec: LF-15, FR-019, IMPS-1554, IMPS-831
-// Why: a snapped leader names its target only (ET-22); the band is read just inside for a highlight box's top or bottom row.
-/** @purity pure */
-function snappedAnchorOf(layout: ScheduleLayout, snap: AnchorSnap): PlacedCommentAnchor | null {
-  const { target, at } = snap
-  const inward = target.snapPoint.startsWith('top') ? 0.5 : target.snapPoint.startsWith('bottom') ? -0.5 : 0
-  const named = target.kind === 'task' ? target.taskGroupId : null
-  const taskGroup =
-    (named === null ? undefined : layout.taskGroups.find((one) => one.taskGroupId === named)) ??
-    taskGroupAtY(layout, at.y + inward)
-  if (taskGroup === null || taskGroup === undefined || dayAtX(layout, at.x) === null) return null
-  const anchor: LeaderTarget =
-    target.kind === 'task'
-      ? { type: 'task', taskUid: target.taskUid, snapPart: target.taskFigure, snapPoint: target.snapPoint }
-      : { type: 'highlightBox', highlightBoxId: target.highlightBoxId, snapPoint: target.snapPoint }
-  return { anchor, at }
-}
-
-// Why: the folder's view place, in fractions of a day and of a slab; the document holds it as scrollPosition.
-export interface ScrollAnchor {
-  readonly scrollDate: string | null
-  readonly scrollDateFraction: number
-  readonly scrollTaskGroupId: string | null
-  readonly scrollTaskGroupFraction: number
-}
-
-export type ScrollPosition = NonNullable<DocumentSettings['scrollPosition']>
-
 export { isWheelBrowserDefaultStopped, settingsOf }
-
-/** @purity pure */
-export function heldScrollAnchorOf(settings: DocumentSettings): ScrollAnchor {
-  const held = storedViewPlaceOf(settings)
-  return {
-    scrollDate: held.leftEdgeDay,
-    scrollDateFraction: held.leftEdgeDayFraction,
-    scrollTaskGroupId: held.topEdgeTaskGroupId,
-    scrollTaskGroupFraction: held.topEdgeTaskGroupFraction,
-  }
-}
-
-// Trap: the beta place names both edges or none, so an anchor missing either edge stores automatic (CR-851).
-/** @purity pure */
-export function scrollPositionOf(anchor: ScrollAnchor): ScrollPosition {
-  const day = dayOf(anchor.scrollDate)
-  return storedScrollPositionOf({
-    leftEdgeDay: day === null ? null : dayTextOf(day),
-    leftEdgeDayFraction: anchor.scrollDateFraction,
-    topEdgeTaskGroupId: anchor.scrollTaskGroupId,
-    topEdgeTaskGroupFraction: anchor.scrollTaskGroupFraction,
-  })
-}
-
-// Spec: HF-15, S-631
-// Why: the grab speaks this folder's anchor names; the stored place names its top edge in percent (CR-851).
-/** @purity pure */
-export function grabScrollTopOf(to: TaskGroupGrabScroll): StoredTopEdge | null {
-  return storedTopEdgeOf({ topEdgeTaskGroupId: to.scrollTaskGroupId, topEdgeTaskGroupFraction: to.scrollTaskGroupFraction })
-}
-
-/** @purity pure */
-export function scrollPositionWrite(anchor: ScrollAnchor): DocumentCommand {
-  return { type: 'editDocumentSettings', set: { scrollPosition: scrollPositionOf(anchor) } }
-}
-
-/** @purity pure */
-export function dayTextOf(day: CalendarDay): string {
-  return textOfDayStart(day).slice(0, DAY_TEXT_LENGTH)
-}
-
-const DAY_TEXT_LENGTH = 'YYYY-MM-DD'.length
-
-// Why: the generated defaults are untyped; one reader keeps the casts in one place.
-/** @purity pure */
-export function settingOr<K extends keyof DocumentSettings>(settings: DocumentSettings, key: K): NonNullable<DocumentSettings[K]> {
-  return (settings[key] ?? SETTINGS_DEFAULTS[key]) as NonNullable<DocumentSettings[K]>
-}
-
-/** @purity pure */
-export function isElementVisible(settings: DocumentSettings, element: VisibleElement): boolean {
-  return isCanvasElementVisible(settings, element.slice(element.indexOf('.') + 1) as CanvasElementKey)
-}
-
-/** @purity pure */
-function unitFraction(value: number): number {
-  if (!Number.isFinite(value)) return 0
-  // Why: dateAtX snaps a boundary within 1e-9 to the day it opens, so -1e-15 here is that edge, not 0.999... of a day.
-  if (value < 0 && value > -1e-9) return 0
-  const dropped = value - Math.floor(value)
-  return dropped < 1 ? dropped : 0
-}
-
-// Spec: GA-7, GA-8, HB-4
-/** @purity pure */
-export function pointerDaySerial(layout: ScheduleLayout, x: number): number | null {
-  const day = dayAtX(layout, x)
-  if (day === null) return null
-  return serialOfDay(day) + unitFraction((x - xFromDay(layout, day)) / layout.pxPerDay)
-}
-
-// Spec: WT-8
-/** @purity pure */
-export function dayAnchorAt(
-  context: InputContext,
-  x: number,
-): Pick<ScrollAnchor, 'scrollDate' | 'scrollDateFraction'> {
-  const settings = settingsOf(context.document)
-  const layout = context.layout
-  const day = dayAtX(layout, x)
-  if (day === null || !(layout.pxPerDay > 0)) {
-    const held = heldScrollAnchorOf(settings)
-    return { scrollDate: held.scrollDate, scrollDateFraction: held.scrollDateFraction }
-  }
-  return {
-    scrollDate: textOfDayStart(day),
-    scrollDateFraction: unitFraction((x - xFromDay(layout, day)) / layout.pxPerDay),
-  }
-}
-
-/** @purity pure */
-function taskGroupAnchorAt(
-  context: InputContext,
-  y: number,
-): Pick<ScrollAnchor, 'scrollTaskGroupId' | 'scrollTaskGroupFraction'> {
-  const held = heldScrollAnchorOf(settingsOf(context.document))
-  return taskGroupAnchorIn(scrollingTaskGroupsOf(context.layout), y, {
-    scrollTaskGroupId: held.scrollTaskGroupId,
-    scrollTaskGroupFraction: held.scrollTaskGroupFraction,
-  })
-}
-
-// Spec: IMPS-1755
-/** @purity pure */
-export function panTo(context: InputContext, dx: number, dy: number): TranslatedInput {
-  const moved = scrolledAnchor(context, dx, dy)
-  return changed([...unstoredZoomWrites(context), scrollPositionWrite(moved)])
-}
-
-/** @purity pure */
-export function scrolledAnchor(context: InputContext, dx: number, dy: number): ScrollAnchor {
-  const area = context.regions.taskGroupLanes
-  return {
-    ...dayAnchorAt(context, area.x + dx),
-    ...taskGroupAnchorAt(context, area.y + dy),
-  }
-}
 
 // Spec: PV-4, PV-5
 /** @purity pure */
@@ -752,7 +536,6 @@ export function pressedRowOf(
   return 'PTD-5'
 }
 
-
 export type TaskShapeKind = NonNullable<TaskStyle['taskShape']>
 export type TaskMilestoneGlyph = NonNullable<TaskStyle['milestoneShape']>
 
@@ -796,147 +579,7 @@ export function milestoneGlyphOf(name: string): TaskMilestoneGlyph | null {
     : null
 }
 
-
-export const ENTRY = {
-  openDocument: 'IC-1',
-  exportChooser: 'IC-2',
-  copyPicture: 'IC-3',
-  isBaselineVisible: 'IC-4',
-  undo: 'IC-5',
-  redo: 'IC-6',
-  palette: 'IC-7',
-  fitToScreen: 'IC-10',
-  fullScreen: 'IC-11',
-  zoomTimeOut: 'IC-12',
-  zoomTimeIn: 'IC-13',
-  zoomVerticalOut: 'IC-14',
-  zoomVerticalIn: 'IC-15',
-  displayScaleDown: 'IC-104',
-  displayScaleUp: 'IC-105',
-  themePreference: 'IC-16',
-  documentSettingsProperties: 'IC-17',
-  imageToJsonPrompt: 'IC-115',
-  agentApi: 'IC-20',
-  help: 'IC-22',
-  fontSizeStep: 'IC-99',
-  isThemeMonochrome: 'IC-100',
-  stackDirection: 'IC-101',
-  watermark: 'IC-41',
-  statusLine: 'IC-44',
-  alignStart: 'IC-37',
-  alignFinish: 'IC-38',
-  dualCursor: 'IC-45',
-  milestoneList: 'IC-50',
-  paletteMinimize: 'IC-75',
-  interactionRecord: 'IC-76',
-  closeSurface: 'IC-52',
-  paletteGrabBand: 'IC-53',
-  expandBelowButton: 'IC-58',
-  collapseButton: 'IC-59',
-  collapseBelowButton: 'IC-77',
-  expandOneLevelButton: 'IC-90',
-  taskGroupAddChild: 'IC-91',
-  taskGroupExpanderOpenAll: 'IC-74',
-  taskGroupExpanderCloseAll: 'IC-78',
-  taskGroupExpanderOpenLevelZero: 'IC-92',
-  taskGroupAddTopTaskGroup: 'IC-93',
-  pinButton: 'IC-60',
-  taskGroupDelete: 'IC-82',
-  taskGroupDeleteAll: 'IC-106',
-  resourceList: 'IC-62',
-  resourceListChooseAll: 'IC-63',
-  resourceListClearChosen: 'IC-64',
-  resourceListChooseUnreferenced: 'IC-65',
-  resourceListChosen: 'IC-67',
-  resourceListUnchosen: 'IC-68',
-  search: 'IC-117',
-  windowMinimize: 'IC-129',
-  windowMaximize: 'IC-130',
-  windowRestore: 'IC-131',
-  // Why: IC-134 and IC-165 of T-344 are fields, settled through screenEventFromFieldCommit, so they are not listed here;
-  // IC-132 and the window's title row are the shell's, which holds the window (S-639).
-  holidayWeekday: 'IC-133',
-  holidayExceptionAdd: 'IC-135',
-  holidayExceptionDelete: 'IC-136',
-  holidayExceptionWorking: 'IC-137',
-  holidayApply: 'IC-138',
-  holidayRangeAdd: 'IC-163',
-  holidayRangeDelete: 'IC-164',
-} as const
-
-/** @purity pure */
-function visibleElementOfEntry(entry: string): VisibleElement | null {
-  if (!Object.prototype.hasOwnProperty.call(VISIBLE_ELEMENT_BY_ENTRY, entry)) return null
-  return VISIBLE_ELEMENT_BY_ENTRY[entry] ?? null
-}
-
-type PressedGuideCursor = Exclude<ScreenValues['guideCursorMode'], 'none'>
-
-/** @purity pure */
-export function guideCursorModeOfEntry(entry: string): PressedGuideCursor | null {
-  if (!Object.prototype.hasOwnProperty.call(GUIDE_CURSOR_MODE_BY_ENTRY, entry)) return null
-  return GUIDE_CURSOR_MODE_BY_ENTRY[entry] ?? null
-}
-
-type FontSizeStep = NonNullable<DocumentSettings['fontSizePreset']>
-
-/** @purity pure */
-function nextFontSizeStep(current: FontSizeStep): FontSizeStep {
-  const at = FONT_SIZE_PRESETS.indexOf(current)
-  return FONT_SIZE_PRESETS[(at + 1) % FONT_SIZE_PRESETS.length] as FontSizeStep
-}
-
-export type Armed = ArmModeArmedState
-
-// Trap: the arm types shapeKind and glyph as bare strings; a misspelling here compiles and arms nothing.
-const ARMED_BY_ENTRY: Readonly<Record<string, Armed>> = {
-  'IC-23': { kind: 'taskShapeArmed', shapeKind: 'rectangle' },
-  'IC-24': { kind: 'taskShapeArmed', shapeKind: 'chevron' },
-  'IC-25': { kind: 'taskShapeArmed', shapeKind: 'arrow' },
-  'IC-26': { kind: 'taskShapeArmed', shapeKind: 'dumbbell' },
-  'IC-27': { kind: 'milestoneShapeArmed', glyph: 'circle' },
-  'IC-28': { kind: 'milestoneShapeArmed', glyph: 'hexagon' },
-  'IC-29': { kind: 'milestoneShapeArmed', glyph: 'pentagon' },
-  'IC-30': { kind: 'milestoneShapeArmed', glyph: 'diamond' },
-  'IC-31': { kind: 'milestoneShapeArmed', glyph: 'square' },
-  'IC-32': { kind: 'milestoneShapeArmed', glyph: 'star' },
-  'IC-33': { kind: 'milestoneShapeArmed', glyph: 'triangleUp' },
-  'IC-34': { kind: 'milestoneShapeArmed', glyph: 'triangleDown' },
-  'IC-83': { kind: 'milestoneShapeArmed', glyph: 'file' },
-  'IC-84': { kind: 'milestoneShapeArmed', glyph: 'box' },
-  'IC-85': { kind: 'milestoneShapeArmed', glyph: 'floppyDisk' },
-  'IC-86': { kind: 'milestoneShapeArmed', glyph: 'cylinder' },
-  'IC-87': { kind: 'milestoneShapeArmed', glyph: 'meetingPeople' },
-  'IC-88': { kind: 'milestoneShapeArmed', glyph: 'smilingFace' },
-  'IC-89': { kind: 'milestoneShapeArmed', glyph: 'beerMug' },
-  'IC-35': { kind: 'commentBoxArmed' },
-  'IC-36': { kind: 'highlightBoxArmed' },
-  'IC-61': { kind: 'dependencyArmed' },
-  'IC-142': { kind: 'parentTaskArmed' },
-}
-
-// Spec: IMPS-1881, IMPS-1882
-/** @purity pure */
-export function armedByEntry(entry: string): Armed | null {
-  return Object.prototype.hasOwnProperty.call(ARMED_BY_ENTRY, entry)
-    ? (ARMED_BY_ENTRY[entry] as Armed)
-    : null
-}
-
-
-
-const FIELD_CTRL_KEYS: ReadonlySet<string> = new Set([KEY.c, KEY.v, KEY.a])
-
-// Spec: IN-5a, SV-5, SK-2
-// Why: Enter too, while the word field holds the focus: SV-5 hands it to the browser, not SK-19.
-/** @purity pure */
-export function isTypedIntoSearchWord(input: HumanInput, context: InputContext): boolean {
-  if (input.kind !== 'key' || context.isSearchWordFocused !== true) return false
-  const key = input.key
-  if (isCombo(input.modifiers, true, false, false)) return FIELD_CTRL_KEYS.has(key)
-  if (!isCombo(input.modifiers, false, false, false) && !isCombo(input.modifiers, false, true, false)) return false
-  return isSingleCharacterKey(key) || key === KEY.del || key === KEY.backspace || key === KEY.enter
-}
+export const FIELD_CTRL_KEYS: ReadonlySet<string> = new Set([KEY.c, KEY.v, KEY.a])
 
 // Spec: SV-5, NT-8
 // Why: one reading of "Enter with no modifier" for the translator and the shell's notice rung.
@@ -989,95 +632,9 @@ export function placementAt(task: Task): PlacedPlanActual | null {
   }
 }
 
-// Spec: CM-111, S-77, S-78, S-176
-/** @purity pure */
-export function isScrollPositionInForce(context: InputContext, to: ScrollAnchor): boolean {
-  const held = settingsOf(context.document).scrollPosition ?? AUTOMATIC_PLACE
-  const owed = scrollPositionOf(to)
-  // Trap: compare every member the place writes; one left out reads a real movement as none.
-  if (owed.type !== 'fixed' || held.type !== 'fixed') return owed.type === held.type
-  return (
-    owed.leftEdgeDay === held.leftEdgeDay &&
-    owed.topEdgeTaskGroupId === held.topEdgeTaskGroupId &&
-    owed.leftEdgeDayOffsetPercent === held.leftEdgeDayOffsetPercent &&
-    owed.topEdgeTaskGroupOffsetPercent === held.topEdgeTaskGroupOffsetPercent
-  )
-}
-
-const AUTOMATIC_PLACE: ScrollPosition = { type: 'automatic' }
-
-// Spec: MK-12, T-023a
-/** @purity pure */
-function commandFromPointer(input: PointerInput, context: InputContext): TranslatedInput {
-  const press = context.pressed
-  const isSwallowed = input.phase === 'up' && press !== null && isSwallowedSecondPress(press, context)
-  const assigned = isSwallowed ? CONSUMED_ELSEWHERE : pointerAssignment(input, context)
-  // Trap: read MK-12 after table T-023a has decided; read before, it makes the gesture inert.
-  if (isAssignedPointerCombo(gestureModifiers(input, context))) return assigned
-  return isOnTheChart(context, input) ? browserStopped(assigned) : browserKept(assigned)
-}
-
-// Spec: PE-0
-// Why: the press point alone is not enough; a gesture that began on the chart keeps the browser
-// off for the whole drag, or the text under the pointer is taken once it leaves the task group area.
-/** @purity pure */
-function isOnTheChart(context: InputContext, input: PointerInput): boolean {
-  const press = context.pressed
-  const at = press === null || press.on !== null ? input : press.at
-  // Why: the right button is left alone; stopping it would take the context menu, which is
-  // not what PE-0 asks for -- the row that names text selection, not the browser's own menus.
-  if (at.button === 'right') return false
-  const region = regionAtPointer(context.regions, at.x, at.y)
-  return region === 'taskGroupLanes' || region === 'timeRuler'
-}
-
-// Spec: PE-0
-/** @purity pure */
-function browserStopped(answer: TranslatedInput): TranslatedInput {
-  return { action: answer.action, isBrowserDefaultStopped: true }
-}
-
-// Spec: MK-7
-/** @purity pure */
-function panOnRelease(release: PointerInput, press: PointerPress, context: InputContext): TranslatedInput {
-  if (isParentPickingCtrlClick(press, release, context)) return CONSUMED_ELSEWHERE
-  const by = followingTravel(release, press)
-  return panTo(context, -by.dx, -by.dy)
-}
-
-// Spec: MK-8, IMPS-329
-/** @purity pure */
-function commandFromItemPress(release: PointerInput, press: PointerPress, context: InputContext): TranslatedInput {
-  if (press.hit?.item.kind === 'parentTaskLink') return commandFromParentTaskLinkRelease(release, press)
-  const armed = armedOf(context.screen.currentArmModeState)?.kind
-  if (armed === 'parentTaskArmed') return commandFromParentTaskDrag(release, press, context)
-  if (armed === 'dependencyArmed') return commandFromDependencyDrag(release, press, context)
-  return commandFromGrab(release, press, context)
-}
-
-// Spec: T-023a, MK-10, IMPS-1491, IMPS-1624
-/** @purity pure */
-function pointerDownAssignment(input: PointerInput, context: InputContext): TranslatedInput {
-  if (input.button === 'right') return UNASSIGNED
-  const press = context.pressed
-  if (press !== null && press.on !== null) return CONSUMED_ELSEWHERE
-  return isOnTaskGroupLanes(context, input.x, input.y) ? CONSUMED_ELSEWHERE : UNASSIGNED
-}
-
-// Spec: T-023a, IN-1
-/** @purity pure */
-function pointerMoveAssignment(input: PointerInput, context: InputContext): TranslatedInput {
-  const panning = panFollow(input, context)
-  if (panning !== UNASSIGNED) return panning
-  const scrolling = scrollbarFollow(input, context)
-  if (scrolling !== UNASSIGNED) return scrolling
-  const palette = paletteFollow(input, context)
-  return palette === UNASSIGNED ? taskGroupGrabFollow(input, context) : palette
-}
-
 // Spec: T-023a, IN-1, IN-1a, MK-10, IMPS-1491, PTD-4a, DC-5, IMPS-1624
 /** @purity pure */
-function pointerAssignment(input: PointerInput, context: InputContext): TranslatedInput {
+export function pointerAssignment(input: PointerInput, context: InputContext): TranslatedInput {
   if (input.phase === 'down') return pointerDownAssignment(input, context)
   if (input.phase === 'move') return pointerMoveAssignment(input, context)
   // Trap: consumed so the shell drops the press; one left standing makes AG-9 refuse later writes.
@@ -1107,18 +664,8 @@ function pointerAssignment(input: PointerInput, context: InputContext): Translat
 
 const MODIFIER_ONLY_KEYS: readonly string[] = [KEY.control, KEY.shift, KEY.alt, KEY.meta]
 
-const VIEW_SCALE_ENTRIES: readonly string[] = [
-  ENTRY.zoomTimeOut,
-  ENTRY.zoomTimeIn,
-  ENTRY.zoomVerticalOut,
-  ENTRY.zoomVerticalIn,
-  ENTRY.displayScaleDown,
-  ENTRY.displayScaleUp,
-]
-
 // Spec: EL-17, EL-18, UN-8, FR-039, MK-1, PTD-1, SC-4
-// Why: the eye follows the landed line to its far end by scroll, pan and zoom; clearing the
-// mark on those loses which ends the line joins (JDG-900, JDG-902). Fit still clears it (UN-17).
+// Why: clearing the mark on scroll, pan or zoom loses which ends the landed line joins (JDG-900, JDG-902); Fit still clears it (UN-17).
 /** @purity pure */
 export function isLandingMarkKeptBy(
   input: HumanInput,
@@ -1136,13 +683,6 @@ export function isLandingMarkKeptBy(
   return on.entry !== null && VIEW_SCALE_ENTRIES.includes(on.entry)
 }
 
-// Spec: EL-18, MK-13, SJ-10
-/** @purity pure */
-export function isSwallowedSecondPress(press: PointerPress, context: InputContext): boolean {
-  const mark = context.screen.currentLandingMarkDisplayState
-  return press.at.clickCount >= 2 && mark.kind === 'shown' && mark.landedBy === 'continuationMark'
-}
-
 /** @purity pure */
 export function followingTravel(
   at: PointerInput,
@@ -1151,176 +691,6 @@ export function followingTravel(
   // Trap: measure from followedTo: a piece measured from the press overshoots after the first.
   const from = press.followedTo ?? press.at
   return { dx: at.x - from.x, dy: at.y - from.y }
-}
-
-// Spec: PTD-1, UN-8, MK-7
-/** @purity pure */
-function panFollow(input: PointerInput, context: InputContext): TranslatedInput {
-  const press = context.pressed
-  if (press === null) return UNASSIGNED
-  if (press.on !== null) return UNASSIGNED
-  if (press.pressRow !== 'PTD-1') return UNASSIGNED
-  // Trap: the same Task Group Lanes test as pointerAssignment's release; a Time Ruler press pans nothing (IMPS-1491).
-  if (!isPressedOnTaskGroupLanes(context, press)) return UNASSIGNED
-  // Trap: without followedTo the caller records no piece, so travels from the press add up.
-  if (press.followedTo === undefined) return UNASSIGNED
-  // Why: a write per move, not a preview settled on release: the anchor is read from the
-  // layout the preview drew, so the whole travel would be applied again each frame.
-  const by = followingTravel(input, press)
-  return panTo(context, -by.dx, -by.dy)
-}
-
-// Spec: T-109, IN-1, FR-085, OP-15, MK-9, IMPS-1452, IMPS-1943, IMPS-1114, IMPS-1214, IMPS-152, IMPS-177
-/** @purity pure */
-function commandFromEntry(
-  release: PointerInput,
-  press: PointerPress,
-  context: InputContext,
-): TranslatedInput {
-  const on = press.on
-  if (on === null) return CONSUMED_ELSEWHERE
-  // Trap: before the entry === null branch: divider, scrollbar and GR-20 presses carry no entry.
-  if (on.dividerPanel !== null) return commandFromPanelDivider(on.dividerPanel, release, press, context)
-  if (on.scrollbarAxis !== undefined) {
-    return commandFromScrollbar(on.scrollbarAxis, release, press, context)
-  }
-  const grabbed = grabbedTaskGroupId(press)
-  if (grabbed !== null) return commandFromRowGrab(release, press, context, grabbed)
-  if (on.entry === null) {
-    if (on.taskGroupId !== null) {
-      if (press.at.clickCount >= 2) {
-        return acted({ kind: 'editInPlace', target: { kind: 'taskGroupName', taskGroupId: on.taskGroupId } })
-      }
-      return acted({
-        kind: 'chooseTaskGroup',
-        taskGroupId: on.taskGroupId,
-        isExtending: press.at.modifiers.isShiftPressed,
-      })
-    }
-    if (on.part === DOCUMENT_TITLE_PART && press.at.clickCount >= 2) {
-      return acted({ kind: 'editInPlace', target: { kind: 'documentTitle' } })
-    }
-    // Trap: consuming this breaks caret placement in FR-035's name field, settled on pointerup.
-    return UNASSIGNED
-  }
-  const entry = on.entry
-  if (entry === ENTRY.isBaselineVisible && (scheduleDataOf(context).baselineTasks ?? []).length === 0) {
-    return acted({ kind: 'openDocumentFile', openRoute: 'baseline' })
-  }
-  const element = visibleElementOfEntry(entry)
-  if (element !== null) return commandFromVisibleElement(element, context)
-  // Why: screenStateFromInput answers a guide cursor entry; no document command follows it.
-  if (guideCursorModeOfEntry(entry) !== null) return CONSUMED_ELSEWHERE
-  const treeAnswer = commandFromTaskGroupPanelEntry(entry, on.taskGroupId, context)
-  if (treeAnswer !== null) return treeAnswer
-
-  switch (entry) {
-    case ENTRY.openDocument:
-      return acted({ kind: 'openDocumentFile' })
-    case ENTRY.copyPicture:
-      return acted({ kind: 'copyPictureToClipboard' })
-    case ENTRY.undo:
-      return acted({ kind: 'undoEdit' })
-    case ENTRY.redo:
-      return acted({ kind: 'redoEdit' })
-    case ENTRY.fitToScreen:
-      return changedInOrder(fitWrites(context))
-    // Trap: while held, the same press is answered again; these arms must not read the release.
-    case ENTRY.zoomTimeIn:
-    case ENTRY.zoomTimeOut: {
-      const factor = keyZoomFactor(context, entry === ENTRY.zoomTimeIn)
-      return changed(zoomWrites(context, zoomTimes(context, factor, 'x'), null, null, null))
-    }
-    // Trap: at an end the message alone tells it; an FR-029 notice beside it is forbidden.
-    case ENTRY.zoomVerticalIn:
-    case ENTRY.zoomVerticalOut:
-      return verticalZoomAnswer(context, keyZoomFactor(context, entry === ENTRY.zoomVerticalIn), null, null)
-    case ENTRY.displayScaleDown:
-    case ENTRY.displayScaleUp:
-      return displayScaleStep(context, entry === ENTRY.displayScaleUp ? 1 : -1)
-    case ENTRY.fontSizeStep:
-    case ENTRY.isThemeMonochrome:
-    case ENTRY.stackDirection:
-      return changed([lookToggleOf(entry, settingsOf(context.document))])
-    case ENTRY.statusLine:
-      return changed(statusLineWrites(context))
-    case ENTRY.paletteGrabBand:
-      return acted({ kind: 'moveCommandPalette', by: followingTravel(release, press) })
-    case ENTRY.alignStart:
-    case ENTRY.alignFinish:
-      // Trap: count chosen Tasks among drawn task groups (a fold hides one without changing Selection),
-      // and read Selection, not the drawn palette, which can be a skipped paint old.
-      if (context.selection.isOrdered && chosenDrawnTaskCount(context) >= 2) {
-        return changed(alignWrites(context, entry === ENTRY.alignStart))
-      }
-      return nothingToDo('noTaskChosenToAlignWith')
-    case ENTRY.documentSettingsProperties:
-      return acted({ kind: 'toggleDocumentSettingsProperties' })
-    case ENTRY.agentApi:
-      return acted({ kind: 'toggleAgentApi' })
-    case ENTRY.imageToJsonPrompt:
-      return acted({ kind: 'copyImageToJsonPrompt' })
-    case ENTRY.resourceListChooseAll:
-    case ENTRY.resourceListClearChosen:
-    case ENTRY.resourceListChooseUnreferenced:
-      return resourceListChoiceCommand(entry, context)
-    case ENTRY.resourceListChosen:
-    case ENTRY.resourceListUnchosen: {
-      if (on.resourceUid === null) return CONSUMED_ELSEWHERE
-      return acted({ kind: 'toggleChosenResource', uid: on.resourceUid })
-    }
-    default:
-      return commandFromArmingEntry(entry, context)
-  }
-}
-
-// Spec: IMPS-153
-// Why: the three header toggles of the look, each one step of its stored setting (FR-039, FR-041).
-/** @purity pure */
-function lookToggleOf(entry: string, settings: DocumentSettings): DocumentCommand {
-  if (entry === ENTRY.fontSizeStep) {
-    return { type: 'editDocumentSettings', set: { fontSizePreset: nextFontSizeStep(settingOr(settings, 'fontSizePreset')) } }
-  }
-  if (entry === ENTRY.isThemeMonochrome) {
-    return { type: 'editDocumentSettings', set: { isThemeMonochrome: !settingOr(settings, 'isThemeMonochrome') } }
-  }
-  const isUpNow = settingOr(settings, 'taskPlacementDirection') === 'bottomToTop'
-  return { type: 'editDocumentSettings', set: { taskPlacementDirection: isUpNow ? 'topToBottom' : 'bottomToTop' } }
-}
-
-// Spec: IMPS-861, IMPS-865
-/** @purity pure */
-function commandFromVisibleElement(element: VisibleElement, context: InputContext): TranslatedInput {
-  // Trap: read the document, not the drawn entry: a skipped paint leaves it stale and stuck.
-  const isVisibleNow = isElementVisible(settingsOf(context.document), element)
-  const name = element.slice(element.indexOf('.') + 1)
-  return changed([{ type: 'editDocumentSettings', set: { scheduleCanvasElements: { [name]: !isVisibleNow } } }])
-}
-
-// Spec: IMPS-1109, IMPS-1112
-// Why: a press that leaves the choice as it is, or finds no assignee to choose, changes nothing (FR-029).
-/** @purity pure */
-function resourceListChoiceCommand(entry: string, context: InputContext): TranslatedInput {
-  const schedule = scheduleDataOf(context)
-  const uids = resourceListChoiceOfEntry(entry, schedule, context.listedResourceUids)
-  const listed = new Set((schedule.resources ?? []).map((one) => one.uid))
-  const chosen = new Set((context.chosenResources ?? []).filter((uid) => listed.has(uid)))
-  const isSameChoice = uids.length === chosen.size && uids.every((uid) => chosen.has(uid))
-  const isIdle = entry === ENTRY.resourceListClearChosen ? chosen.size === 0 : uids.length === 0 || isSameChoice
-  return isIdle ? nothingToDo(null) : acted({ kind: 'chooseResources', uids })
-}
-
-/** @purity pure */
-function resourceListChoiceOfEntry(entry: string, schedule: ScheduleData, listedUids?: readonly number[]): readonly number[] {
-  if (entry === ENTRY.resourceListClearChosen) return []
-  const listed = listedUids === undefined ? null : new Set(listedUids)
-  const resources = (schedule.resources ?? []).filter((one) => listed === null || listed.has(one.uid))
-  if (entry === ENTRY.resourceListChooseAll) return resources.map((one) => one.uid)
-  const referred = new Set<number>()
-  for (const assignment of schedule.assignments ?? []) {
-    if (assignment.resourceUid !== undefined) referred.add(assignment.resourceUid)
-  }
-  return resources.filter((one) => !referred.has(one.uid)).map((one) => one.uid)
 }
 
 // Why: a top task group stores no parent (CR-851); this folder reads it as null.
@@ -1364,7 +734,7 @@ export function drawnTaskGroupsCrossed(taskGroups: readonly TaskGroupPlacement[]
 
 // Spec: IMPS-1109
 /** @purity pure */
-function chosenDrawnTaskCount(context: InputContext): number {
+export function chosenDrawnTaskCount(context: InputContext): number {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const drawnIds = context.drawnTaskGroupIds
   // Trap: absent means no picture was handed over (keep the wider count); an empty array is honored.
@@ -1379,7 +749,7 @@ function chosenDrawnTaskCount(context: InputContext): number {
 
 // Spec: FR-034, SL-7b, IMPS-310
 /** @purity pure */
-function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
+export function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
@@ -1508,26 +878,5 @@ export const NOT_STORED_PROPERTIES_PANEL_FLOOR: {
   readonly 'S-248': number
 } = {
   'S-248': 160,
-}
-
-// Spec: T-109, FR-049
-const VISIBLE_ELEMENT_BY_ENTRY: Readonly<Record<string, 'scheduleCanvasElements.isBaselineOutlineVisible' | 'scheduleCanvasElements.isPlanBarVisible' | 'scheduleCanvasElements.isActualBarVisible' | 'scheduleCanvasElements.isProgressLineVisible' | 'scheduleCanvasElements.isProgressStatusMarkVisible' | 'scheduleCanvasElements.isDateGridLinesVisible' | 'scheduleCanvasElements.isTaskGroupGridLinesVisible' | 'scheduleCanvasElements.isAssigneeLabelVisible' | 'scheduleCanvasElements.isPercentCompleteLabelVisible' | 'scheduleCanvasElements.isDependencyLineVisible' | 'scheduleCanvasElements.isPlanDatesVisible'>> = {
-  'IC-4': 'scheduleCanvasElements.isBaselineOutlineVisible',
-  'IC-8': 'scheduleCanvasElements.isPlanBarVisible',
-  'IC-9': 'scheduleCanvasElements.isActualBarVisible',
-  'IC-39': 'scheduleCanvasElements.isProgressLineVisible',
-  'IC-40': 'scheduleCanvasElements.isProgressStatusMarkVisible',
-  'IC-42': 'scheduleCanvasElements.isDateGridLinesVisible',
-  'IC-43': 'scheduleCanvasElements.isTaskGroupGridLinesVisible',
-  'IC-79': 'scheduleCanvasElements.isAssigneeLabelVisible',
-  'IC-80': 'scheduleCanvasElements.isPercentCompleteLabelVisible',
-  'IC-81': 'scheduleCanvasElements.isDependencyLineVisible',
-  'IC-103': 'scheduleCanvasElements.isPlanDatesVisible',
-}
-
-// Spec: T-109, FR-048
-const GUIDE_CURSOR_MODE_BY_ENTRY: Readonly<Record<string, 'crosshair' | 'single-vertical'>> = {
-  'IC-47': 'crosshair',
-  'IC-48': 'single-vertical',
 }
 // </generated>

@@ -775,11 +775,11 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-101 | `selection-input.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-102 | `screen-state-input.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-31 | `input-source.ts` | 内部 | n/a |  | 🧪 試験済 |
-| UF-282 | `annotation-grab.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1b —— `item-grab.ts` から割る） |
+| UF-282 | `annotation-grab.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-286 | `view-place-choice.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 2b —— `view-place.ts` から割る） |
-| UF-259 | `icon-entry-commands.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1b —— `input-command-translator.ts` から割る） |
-| UF-260 | `pointer-commands.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1b —— `input-command-translator.ts` から割る） |
-| UF-261 | `scroll-anchors.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 1b —— `input-command-translator.ts` から割る） |
+| UF-259 | `icon-entry-commands.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-260 | `pointer-commands.ts` | 内部 | pure |  | 🔧 実装済 |
+| UF-261 | `scroll-anchors.ts` | 内部 | pure |  | 🔧 実装済 |
 
 ### `mcp-tool-translator` —— McpToolTranslator（PI-40）
 
