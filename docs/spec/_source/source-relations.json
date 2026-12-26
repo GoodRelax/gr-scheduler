@@ -771,7 +771,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 322
+   "count": 321
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -801,7 +801,7 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/_source/published-entries.json",
-   "count": 16
+   "count": 14
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -1196,7 +1196,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 825
+   "count": 834
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1206,7 +1206,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/agent-api-members.json",
-   "count": 35
+   "count": 40
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1231,7 +1231,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/property-items.json",
-   "count": 1
+   "count": 2
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1803,7 +1803,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 5,
-   "UF": 235,
+   "UF": 237,
    "UT": 19,
    "VM": 31,
    "WS": 7

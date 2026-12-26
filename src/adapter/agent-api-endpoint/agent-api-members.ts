@@ -292,8 +292,8 @@ export type ImportOutcome =
 
 // Spec: AV-16
 export interface SearchWindowPage {
-  readonly taskRows: SearchRows['taskRows']
-  readonly commentBoxRows: SearchRows['commentBoxRows']
+  readonly taskRows: readonly TaskSearchRow[]
+  readonly commentBoxRows: readonly CommentBoxSearchRow[]
   readonly columns: readonly TableColumn[]
   readonly taskRowCount: number
   readonly offset: number

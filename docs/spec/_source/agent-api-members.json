@@ -128,9 +128,6 @@
   "DocumentStamp": {
    "ja": "表 T-064 の `PI-3`"
   },
-  "SearchRows": {
-   "ja": "表 T-064 の `PI-1`、表 T-331"
-  },
   "DocumentCommand": {
    "ja": "表 T-064 の `PI-8`、表 T-108"
   },
@@ -2520,16 +2517,16 @@
     "fields": [
      {
       "name": "taskRows",
-      "type": "SearchRows['taskRows']",
+      "type": "readonly TaskSearchRow[]",
       "meaning": {
-       "ja": "タスクの表の行のうち、`offset` から `limit` まで"
+       "ja": "タスクの表の行（`AV-40`）のうち、`offset` から `limit` まで"
       }
      },
      {
       "name": "commentBoxRows",
-      "type": "SearchRows['commentBoxRows']",
+      "type": "readonly CommentBoxSearchRow[]",
       "meaning": {
-       "ja": "コメントボックスの表の行（ページに分けない）"
+       "ja": "コメントボックスの表の行（`AV-41`、ページに分けない）"
       }
      },
      {
