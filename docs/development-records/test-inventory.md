@@ -1182,7 +1182,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/w3-t2-screen-clauses.test.ts` | 15 | FR-016, FR-036, FR-039, FR-046, FR-052, FR-096, FR-100 | - | T-012a, T-023, T-028, T-051, T-236, T-252, T-294, T-305, T-335, T-366, T-369 | CF-1, CF-2, CF-3, CV-6, DA-7, FO-3, FO-4, GA-7, GA-8, GR-25, HF-10, IN-6, IN-7, MK-1, MK-3, MK-13, OP-19, RV-6, S-73, S-155, S-321, S-514, S-515, S-516, S-522, TH-3, U-56, UN-13, WB-10 | - | - | - | - |
 | `tests/system/w3-t3-the-task-group-panel-head-row.test.ts` | 3 | - | - | T-025, T-103, T-109, T-206 | HF-10, HF-12, HF-16, HF-17, HF-20, HF-22, HF-23, MC-6, S-313 | - | - | - | - |
 | `tests/system/w3-t4-the-file-surfaces-and-the-title-on-the-built-page.test.ts` | 7 | FR-096 | - | T-103, T-330, T-335 | MK-13, SV-7, WB-10, WM-9 | - | - | - | - |
-| `tests/system/w3-t5-fr-039-the-panel-floor-compared-unrounded.test.ts` | 2 | FR-029, FR-039 | - | - | HF-4, OP-19, S-236, U-56 | - | - | - | - |
+| `tests/system/w3-t5-fr-039-the-panel-floor-compared-unrounded.test.ts` | 2 | FR-029, FR-039 | - | - | HF-4, HF-10, OP-19, S-236, U-56 | - | - | - | - |
 | `tests/system/w3-t5-header-palette-chooser-and-open-rules.test.ts` | 9 | FR-053, FR-055, FR-095, FR-096 | - | T-109, T-203 | HF-10, IC-10, OP-10, OP-19, S-75, S-77, S-78, U-56 | - | - | - | - |
 | `tests/unit/at-171-a-written-file-carries-the-build-version.test.ts` | 8 | - | - | - | AT-171, DR-4 | - | - | - | - |
 | `tests/unit/at-55-task-groups-without-a-sibling-index-stand-last.test.ts` | 15 | - | - | - | AT-55, CM-73, HF-15, IV-19, LC-9, OP-10, PI-1 | - | - | - | - |
