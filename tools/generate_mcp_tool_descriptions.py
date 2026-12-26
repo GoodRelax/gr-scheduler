@@ -69,7 +69,8 @@ BANNER = (
 )
 
 # CR-799, CR-880: the refusals the relay gives itself, without a page to ask (AG-12, design-mcp-relay.md 5).
-RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut', 'browserNotOpened')
+# CR-922: backupNotRestored is no reason of its own; its sentences follow the message of saveFolderUnavailable (IMPS-2112).
+RELAY_REFUSALS = ('pageNotConnected', 'relayTimedOut', 'backupNotRestored', 'browserNotOpened')
 # CR-916: the notes the relay adds once to a tool answer (AG-12 (2), design-mcp-relay.md 3.1).
 RELAY_NOTES = ('pageReconnected',)
 

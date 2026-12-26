@@ -2127,6 +2127,9 @@ NOT_STORED_TARGETS = {
     # fills. The relay bundle imports nothing of the page's units, so the row
     # stands again in a relay unit, page-admission.ts.
     'NOT_STORED_RELAY_CONVERTER_ADDRESS': (['S-638'], READ_WHERE_IT_STANDS),
+    # CR-922 (IMPS-2114): how long GRS Relay waits for the page's answer. Only
+    # the relay waits, and the document does not hold the relay's clocks.
+    'NOT_STORED_RELAY_CALL_DEADLINE': (['S-654'], READ_WHERE_IT_STANDS),
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
@@ -3882,6 +3885,10 @@ TARGETS = [
     # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
     (os.path.join(FRAMEWORK, 'mcp-relay-server', 'page-admission.ts'),
      lambda _erd: not_stored_block('NOT_STORED_RELAY_CONVERTER_ADDRESS'),
+     ['docs/spec/_source/settings.json (table T-206)']),
+    # CR-922: the call deadline stands in the relay unit that waits for the page.
+    (os.path.join(FRAMEWORK, 'mcp-relay-server', 'mcp-relay-server.ts'),
+     lambda _erd: not_stored_block('NOT_STORED_RELAY_CALL_DEADLINE'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-748: the about page's address stands in the unit that builds the
     # help's values and adds the help's language to it (FR-036).

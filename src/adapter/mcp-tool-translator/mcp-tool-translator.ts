@@ -97,14 +97,10 @@ function pngDataOf(member: string, result: unknown): string | null {
 // Spec: AG-9a, AG-12
 /** @purity pure */
 export function mcpToolResultOf(member: string, answer: RelayedAnswer): McpToolResult {
-  if ('error' in answer) {
-    return { content: [{ type: 'text', text: answer.error.message }], isError: true }
-  }
+  if ('error' in answer) return { content: [{ type: 'text', text: answer.error.message }], isError: true }
   const { result } = answer
   const pngData = pngDataOf(member, result)
-  if (pngData !== null) {
-    return { content: [{ type: 'image', data: pngData, mimeType: PNG_MIME_TYPE }] }
-  }
+  if (pngData !== null) return { content: [{ type: 'image', data: pngData, mimeType: PNG_MIME_TYPE }] }
   const text = JSON.stringify(result) ?? 'null'
   const structuredContent = structuredContentOf(result)
   return structuredContent === undefined
@@ -143,6 +139,13 @@ export function relayTimedOutResult(member: string, deadlineMs: number): McpTool
   const seconds = String(deadlineMs / MS_PER_SECOND)
   const message = filledText(toolDescriptions.relayRefusals.relayTimedOut, { member, seconds })
   return relayRefusalResult('relayTimedOut', message, { member, waitedSeconds: deadlineMs / MS_PER_SECOND })
+}
+
+// Spec: IMPS-2112, AG-12
+/** @purity pure */
+export function backupNotRestoredMessage(message: string, fileName: string, backupFilePath: string): string {
+  const sentences = filledText(toolDescriptions.relayRefusals.backupNotRestored, { fileName, backupFilePath })
+  return `${message}${message.endsWith('.') ? '' : '.'} ${sentences}`
 }
 
 // Spec: AG-12

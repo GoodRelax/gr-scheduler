@@ -14,6 +14,7 @@ import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import {
+  backupNotRestoredMessage,
   mcpInstructions,
   mcpToolList,
   mcpToolResultOf,
@@ -119,8 +120,6 @@ const CHANGE_NOTICED = 'changeNoticed'
 const PAGE_ADMITTED = 'relayPageAdmitted'
 const CANCELED = 'notifications/cancelled'
 const LONGEST_TIMER_MS = 2 ** 31 - 1
-// Why: shorter than the MCP client's request timeout, which restarts the relay and drops the page (DFC-3252).
-const DEFAULT_CALL_DEADLINE_MS = 45_000
 // Why: shorter than the call deadline, so a watch never runs into the client's timeout itself.
 const LONGEST_WATCH_WAIT_MS = 40_000
 // Why: a socket that never presents the key is closed, so a stray page cannot hold the slot (design-mcp-relay.md 3.2).
@@ -192,6 +191,7 @@ interface RelayState {
   isDroppingNotices: boolean
   readonly noticeWaiters: Set<() => void>
   readonly sockets: Set<Socket>
+  lastSave: Promise<unknown>
   readonly mcpCancels: Map<string, () => void>
 }
 
@@ -486,13 +486,14 @@ function pageAnswerOf(
 
 type PageReply = { readonly answer: RelayedAnswer } | { readonly unanswered: McpToolResult }
 
+// Spec: NFR-017, IMPS-2114, AG-12
 /** @purity non-pure */
 function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<null>): Promise<PageReply> {
   const page = state.page
   if (page === null) return Promise.resolve({ unanswered: pageNotConnectedResult(state.pageUrl) })
   const callId = state.nextPageCallId
   state.nextPageCallId += 1
-  const deadlineMs = state.options.callDeadlineMs ?? DEFAULT_CALL_DEADLINE_MS
+  const deadlineMs = state.options.callDeadlineMs ?? NOT_STORED_RELAY_CALL_DEADLINE['S-654']
   const answer = pageAnswerOf(state, callId, deadlineMs, canceled)
   const caller = state.callerName === null ? {} : { callerName: state.callerName }
   sendText(page, JSON.stringify({ jsonrpc: JSON_RPC_VERSION, id: callId, method: call.member, params: call.params, ...caller }))
@@ -606,26 +607,34 @@ async function lstatOrAbsent(path: string): Promise<Awaited<ReturnType<typeof ls
   }
 }
 
-// Spec: AG-12, AV-21
+// Spec: NFR-017, IMPS-2112, AG-12, AV-21
 // Why: the new bytes go to a temporary file first, so a write that stops half way leaves the old file whole.
 /** @purity non-pure */
 async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpToolResult> {
   const temporary = join(dirname(target.path), `.${basename(target.path)}.${randomBytes(TEMP_NAME_BYTES).toString('hex')}.tmp`)
+  const backup = `${target.path}${BAK_SUFFIX}`
+  let isMovedToBackup = false
   try {
     await writeFile(temporary, bytes, { flag: 'wx' })
-    if (target.isExisting) await rename(target.path, `${target.path}${BAK_SUFFIX}`)
+    if (target.isExisting) {
+      await rename(target.path, backup)
+      isMovedToBackup = true
+    }
     await rename(temporary, target.path)
   } catch (error) {
+    const isLeftInBackup = isMovedToBackup && (await rename(backup, target.path).then(() => false, () => true))
     // Why: the write's own error is the one told; a temporary that was never made has nothing to remove.
     await unlink(temporary).catch(() => undefined)
-    return relayRefusalResult('saveFolderUnavailable', `${target.path} could not be written: ${String(error)}`, { saveFolderPath: dirname(target.path) })
+    const failure = `${target.path} could not be written: ${String(error)}`
+    const message = isLeftInBackup ? backupNotRestoredMessage(failure, basename(target.path), backup) : failure
+    return relayRefusalResult('saveFolderUnavailable', message, { saveFolderPath: dirname(target.path) })
   }
-  const saved = { isAccepted: true, savedFilePath: target.path, savedFileBytes: bytes.length, backupFilePath: target.isExisting ? `${target.path}${BAK_SUFFIX}` : null }
+  const saved = { isAccepted: true, savedFilePath: target.path, savedFileBytes: bytes.length, backupFilePath: target.isExisting ? backup : null }
   return { content: [{ type: 'text', text: JSON.stringify(saved) }], structuredContent: saved }
 }
 
-// Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15
-// Trap: the target is judged again after the page answers; a file may have appeared in the meantime.
+// Spec: AG-12, AM-11, AM-12, AM-13, AM-14, AM-15, IMPS-2112
+// Trap: saves take turns, and the target is judged again in its turn: a file may have appeared, and a failing save puts its .bak back.
 /** @purity non-pure */
 async function saveResultOf(
   state: RelayState,
@@ -650,9 +659,12 @@ async function saveResultOf(
   const exported = 'result' in reply.answer && isPlainRecord(reply.answer.result) ? reply.answer.result : {}
   const value = exported['exportedContent']
   if (exported['isAccepted'] !== true || typeof value !== 'string') return mcpToolResultOf(call.member, reply.answer)
-  const target = await judged()
-  if (!('path' in target)) return target
-  return writeSaveTarget(target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8'))
+  const turn = state.lastSave.then(/** @purity non-pure */ async () => {
+    const target = await judged()
+    return 'path' in target ? writeSaveTarget(target, Buffer.from(value, extension === BASE64_EXTENSION ? 'base64' : 'utf8')) : target
+  })
+  state.lastSave = turn.catch(() => undefined)
+  return turn
 }
 
 /** @purity non-pure */
@@ -1016,6 +1028,7 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
     isDroppingNotices: false,
     noticeWaiters: new Set(),
     sockets: new Set(),
+    lastSave: Promise.resolve(),
     mcpCancels: new Map(),
   }
   server.on('connection', /** @purity non-pure */ (socket: Socket) => {
@@ -1030,3 +1043,15 @@ export async function startMcpRelay(options: McpRelayOptions): Promise<McpRelay>
   logAt(state, 'info', `open http://${host}/#... (readPageUrl answers the whole address)`)
   return { port, pageUrl: state.pageUrl, close: () => closeRelay(state, server, stopReading) }
 }
+
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/settings.json (table T-206)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-206
+const NOT_STORED_RELAY_CALL_DEADLINE: {
+  readonly 'S-654': number
+} = {
+  'S-654': 45000,
+}
+// </generated>
