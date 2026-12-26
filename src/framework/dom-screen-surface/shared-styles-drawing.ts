@@ -228,7 +228,8 @@ export const STYLE = {
     'position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;' +
     `font:inherit;color:${PAINT.ink};`,
   layer: 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;',
-  // Trap: unisolated, a hovered task group's raise lifts it over every later layer, the divider band and the modals included.
+  // Trap: isolate the Task Group Title Tree, so a hovered task group's raise stays inside it; unisolated it
+  // lifts the task group over every later layer, the divider band and the modals included.
   treeIsolation: 'isolation:isolate;',
   appHeader:
     'position:absolute;left:0;top:0;right:0;box-sizing:border-box;display:flex;' +
@@ -287,7 +288,8 @@ export const STYLE = {
   heading: 'font-weight:normal;margin:0 0 0.5em 0;',
   field: 'display:flex;gap:0.5em;line-height:1.6;',
   fieldName: `color:${PAINT.quiet};min-width:9em;`,
-  // Why: content decides the palette's size (S-135a note); only its band is clamped (paletteCornerInWindow).
+  // Why: the band stays clamped in command-palette-place.ts (paletteCornerInWindow); a palette wider or
+  // taller than the window is otherwise left alone, since content decides its size (S-135a note).
   commandPalette:
     `box-sizing:border-box;background:${PAINT.panel};color:${PAINT.ink};` +
     `border:1px solid ${PAINT.rule};border-radius:0.25em;` +
