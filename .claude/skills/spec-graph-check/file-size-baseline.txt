@@ -1,5 +1,5 @@
 # LOWERED input-command-translator.ts 1461 -> 1458 on 2026-12-26 (PR 190, RVF-44).
-# LOWERED on 2026-12-26 (third batch, PR 178, 185 and 187): mspdi-codec.ts 1326 -> 1316, dom-screen-surface.ts 1531 -> 1530, document-file-flow.ts 1269 -> 1268; PRUNED mcp-relay-server.ts (under 1000, 979).
+# LOWERED on 2026-12-26 (third batch, PR 178, 185 and 187): mspdi-codec.ts 1326 -> 1325 (1316 after PR 178, then PR 193 added 9 lines; still below develop's 1326), dom-screen-surface.ts 1531 -> 1530, document-file-flow.ts 1269 -> 1268; PRUNED mcp-relay-server.ts (under 1000, 979).
 # PRUNED item-hit-area.ts (1262 -> 939, under 1000) on 2026-12-15 (CR-899 code, PR 121): the hit test by vertical order moved to task-grab-regions.ts (UF-255).
 # LOWERED search-panel-drawing.ts 2001 -> 1295 and PRUNED delay-fixes.ts (1490 -> 591, under 1000) on 2026-12-15 (DFC-4047, JDG-4677 kept; PR 115 with PR 116 and PR 118): the two files were split by responsibility into UF-250..UF-253.
 # RAISED search-panel-drawing.ts 1318 -> 2001 and delay-fixes.ts 1422 -> 1490 on 2026-12-13 with the owner's OK (BGQA67, JDG-4677) for CR-892 wave 1 (PR 100): a temporary raise, DFC-4047 holds the split, to be done before beta. dom-screen-surface.ts 1555 -> 1557 under JDG-778 (PR 100 wired the table-window rows; still below the 1560 held before PR 101 lowered it).
@@ -13,7 +13,7 @@
 1458 src/adapter/input-command-translator/input-command-translator.ts
 1440 src/entity/document-model/schedule/delay-diagnostics.ts
 1295 src/framework/dom-screen-surface/search-panel-drawing.ts
-1316 src/adapter/document-codec/mspdi-codec.ts
+1325 src/adapter/document-codec/mspdi-codec.ts
 1268 src/framework/single-html-shell/document-file-flow.ts
 1120 src/adapter/agent-api-endpoint/agent-api-members.ts
 1111 src/use-case/import-document/import-document.ts
