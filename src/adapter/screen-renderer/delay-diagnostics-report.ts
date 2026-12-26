@@ -444,7 +444,7 @@ function findingLagText(one: ShownFinding, linkLag: number, language: DisplayLan
   return Number.isFinite(Number(text)) ? filled(wordOf(LAG_DAYS_WORD, language), { lag: text }) : text
 }
 
-// Spec: T-751
+// Spec: T-751, FV-5, FV-9, FV-10, FV-11, FV-12, FV-13, FV-14, FV-15
 /** @purity pure */
 function findingValueText(one: ShownFinding, key: string, language: DisplayLanguage, times: ShownTimesAndTasks): string {
   const value = one.values[key] ?? null
@@ -465,8 +465,8 @@ function findingValueText(one: ShownFinding, key: string, language: DisplayLangu
   }
 }
 
-// Spec: T-751, FV-8, SV-7
-// Why: a key with no item name is left out, so no key of the Agent API reaches the screen.
+// Spec: T-751, FV-8, SV-7, T-752, FK-1, FK-2, FK-3, FK-4, FK-5, FK-6, FK-7, FK-8, FK-9, FK-10, FK-11, FK-12, FK-13, FK-14, FK-15, FK-16, FK-17, FK-18, FK-19, FK-20, FK-21
+// Why: the values already stand in the order of T-752; a key with no item name is left out, so no key of the Agent API reaches the screen.
 /** @purity pure */
 function findingItemsText(one: ShownFinding, language: DisplayLanguage, times: ShownTimesAndTasks): string {
   const items = Object.keys(one.values).flatMap(/** @purity pure */ (key) => {

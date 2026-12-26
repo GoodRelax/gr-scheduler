@@ -239,7 +239,7 @@ const toldOf = (reason: FindingReason): Told => {
   return found
 }
 
-// Spec: T-751, DT-7
+// Spec: T-751, DT-7, FV-1, FV-2, FV-3, FV-4, FV-5, FV-6, FV-7, FV-8, FV-9, FV-10, FV-11, FV-12, FV-13, FV-14, FV-15, FV-16, FV-17, FV-18
 describe('T-751 -- every finding with values reads as the sentence the owner accepted', () => {
   it('the sentences cover every finding reason but the two told in their own words', () => {
     const covered = [...TOLD.map((one) => one.findingReason), ...TOLD_IN_OWN_WORDS]
@@ -331,7 +331,7 @@ const tableKeys = (): readonly string[] =>
 
 const codesIn = (cell: string): readonly string[] => [...cell.matchAll(/`([^`]+)`/g)].map((found) => found[1] ?? '')
 
-// Spec: T-752
+// Spec: T-752, FK-1, FK-2, FK-3, FK-4, FK-5, FK-6, FK-7, FK-8, FK-9, FK-10, FK-11, FK-12, FK-13, FK-14, FK-15, FK-16, FK-17, FK-18, FK-19, FK-20, FK-21
 describe('T-752 -- the order of the items', () => {
   const orders = specTable('T-752').rows.flatMap((row) =>
     codesIn(row.by['観点'] ?? '').map((aspectRow) => ({ aspectRow, keys: codesIn((row.by['項目の並び（値の鍵、左から）'] ?? '').split('（')[0] ?? '') })))
