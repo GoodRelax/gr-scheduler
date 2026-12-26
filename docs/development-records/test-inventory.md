@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 585 | 7447 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 585 | 7450 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 303 | 5189 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1131 | 14220 | 13 | 1 | 14 | 7 |
+| **all** | | | 1131 | 14223 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -541,7 +541,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-731-rw-13-s-573-a-jump-from-a-row-opens-its-field-and-marks-the-related.contract.test.ts` | 12 | - | - | - | EL-17, FA-11, FA-22, PR-4, RW-13, S-573, S-587, SJ-4, VO-3 | - | - | - | - |
 | `tests/contract/cr-731-sx-3-fr-155-the-file-is-written-before-the-fix.contract.test.ts` | 20 | FR-100, FR-130, FR-155 | VT-2 | T-290, T-340 | IC-156, IC-157, IC-158, RW-16, SX-1, SX-2, SX-3, UN-21 | - | - | - | - |
 | `tests/contract/cr-731-t-373-the-rows-a-person-chooses-or-dates.contract.test.ts` | 11 | - | - | T-373 | CM-93, FA-1, FA-3, FA-22, FA-24, VC-1, VO-3 | - | - | - | - |
-| `tests/contract/cr-731-t-373-the-rows-that-mend-themselves.contract.test.ts` | 26 | FR-155 | - | T-310, T-311, T-312, T-373 | FA-1, FA-2, FA-3, FA-8, FA-9, FA-10, FA-11, FA-12, FA-26, RW-16, VC-8, VC-9, VC-11, VC-12 | - | - | - | - |
+| `tests/contract/cr-731-t-373-the-rows-that-mend-themselves.contract.test.ts` | 26 | FR-155 | - | T-310, T-311, T-312, T-373 | FA-1, FA-2, FA-3, FA-7, FA-8, FA-9, FA-10, FA-11, FA-12, FA-26, RW-16, VC-6, VC-8, VC-9, VC-11, VC-12 | - | - | - | - |
 | `tests/contract/cr-731-un-21-one-bundle-is-all-or-nothing-and-one-undo-step.contract.test.ts` | 9 | FR-130, FR-155 | - | - | GP-1, UN-20, UN-21 | - | - | 2: none, none | - |
 | `tests/contract/cr-735-one-named-dependency-line.contract.test.ts` | 33 | FR-032, FR-135, FR-155 | - | T-064, T-108, T-310, T-373 | CD-3, CM-37, CM-93, FA-3, FA-9, FA-12, PI-1, RW-16, UN-6a, VC-1, VC-3, VC-9, VC-12, X-3 | - | - | - | - |
 | `tests/contract/cr-736-if-1-the-marquee-overlay-svg.contract.test.ts` | 24 | - | - | T-020, T-064, T-065, T-075 | IF-1, PI-19, SL-3, UF-32, ZO-6 | - | - | - | - |
@@ -920,7 +920,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-337-screen-z-order.contract.test.ts` | 12 | FR-152 | - | T-103, T-337 | S-99g, UZ-5, UZ-6, UZ-7, UZ-8, UZ-13 | - | - | - | - |
 | `tests/contract/t-339-the-baseline-holds-only-what-it-draws.contract.test.ts` | 1 | - | - | T-339 | AT-134, AT-138, ET-18 | - | - | - | - |
 | `tests/contract/t-373-date-candidate-and-by-hand-rows.contract.test.ts` | 10 | FR-012 | - | T-310, T-373 | FA-5, FA-6, FA-13, FA-17, FA-18, PR-15, VC-5, VC-6, VC-13, VS-2, VS-3 | - | - | - | - |
-| `tests/contract/t-373-every-fix-row-offers-the-choices-the-table-names.contract.test.ts` | 10 | FR-012 | - | T-019, T-310, T-318, T-373 | FA-1, FA-3, FA-7, FA-14, FA-15, FA-26, FM-7, PR-36, VC-5, VC-6, VC-7, VC-14, VC-15 | - | - | - | - |
+| `tests/contract/t-373-every-fix-row-offers-the-choices-the-table-names.contract.test.ts` | 13 | FR-012 | - | T-019, T-310, T-318, T-373 | FA-1, FA-3, FA-6, FA-7, FA-8, FA-14, FA-15, FA-26, FM-7, PR-4, PR-36, VC-5, VC-6, VC-7, VC-8, VC-14, VC-15 | - | - | - | - |
 | `tests/contract/t-394-the-lag-and-the-kind-of-a-dependency.contract.test.ts` | 9 | FR-038 | - | T-018, T-109, T-394 | AT-48, VC-15 | - | - | - | - |
 | `tests/contract/t-395-the-plan-actual-state.contract.test.ts` | 3 | - | - | T-019, T-395 | - | - | - | - | - |
 | `tests/contract/t-398-the-completion-rate-counts-the-dates.contract.test.ts` | 4 | FR-011, FR-023 | - | T-398 | - | - | - | - | - |
