@@ -492,7 +492,6 @@ function pageReplyOf(state: RelayState, call: RelayedCall, canceled: Promise<nul
   if (page === null) return Promise.resolve({ unanswered: pageNotConnectedResult(state.pageUrl) })
   const callId = state.nextPageCallId
   state.nextPageCallId += 1
-  // Why: S-654 is shorter than the MCP client's request timeout, which restarts the relay and drops the page (DFC-3252).
   const deadlineMs = state.options.callDeadlineMs ?? NOT_STORED_RELAY_CALL_DEADLINE['S-654']
   const answer = pageAnswerOf(state, callId, deadlineMs, canceled)
   const caller = state.callerName === null ? {} : { callerName: state.callerName }
@@ -607,16 +606,6 @@ async function lstatOrAbsent(path: string): Promise<Awaited<ReturnType<typeof ls
   }
 }
 
-/** @purity non-pure */
-async function tryRename(from: string, to: string): Promise<boolean> {
-  try {
-    await rename(from, to)
-    return true
-  } catch {
-    return false
-  }
-}
-
 // Spec: NFR-017, IMPS-2112, AG-12, AV-21
 // Why: the new bytes go to a temporary file first, so a write that stops half way leaves the old file whole.
 /** @purity non-pure */
@@ -632,8 +621,7 @@ async function writeSaveTarget(target: SaveTarget, bytes: Buffer): Promise<McpTo
     }
     await rename(temporary, target.path)
   } catch (error) {
-    // Trap: only a .bak this save made goes back; a new name may stand beside an older .bak.
-    const isLeftInBackup = isMovedToBackup && !(await tryRename(backup, target.path))
+    const isLeftInBackup = isMovedToBackup && (await rename(backup, target.path).then(() => false, () => true))
     // Why: the write's own error is the one told; a temporary that was never made has nothing to remove.
     await unlink(temporary).catch(() => undefined)
     const failure = `${target.path} could not be written: ${String(error)}`

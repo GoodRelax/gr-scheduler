@@ -97,14 +97,10 @@ function pngDataOf(member: string, result: unknown): string | null {
 // Spec: AG-9a, AG-12
 /** @purity pure */
 export function mcpToolResultOf(member: string, answer: RelayedAnswer): McpToolResult {
-  if ('error' in answer) {
-    return { content: [{ type: 'text', text: answer.error.message }], isError: true }
-  }
+  if ('error' in answer) return { content: [{ type: 'text', text: answer.error.message }], isError: true }
   const { result } = answer
   const pngData = pngDataOf(member, result)
-  if (pngData !== null) {
-    return { content: [{ type: 'image', data: pngData, mimeType: PNG_MIME_TYPE }] }
-  }
+  if (pngData !== null) return { content: [{ type: 'image', data: pngData, mimeType: PNG_MIME_TYPE }] }
   const text = JSON.stringify(result) ?? 'null'
   const structuredContent = structuredContentOf(result)
   return structuredContent === undefined
@@ -146,7 +142,6 @@ export function relayTimedOutResult(member: string, deadlineMs: number): McpTool
 }
 
 // Spec: IMPS-2112, AG-12
-// Why: the message ends in the operating system's error text, which has no period of its own.
 /** @purity pure */
 export function backupNotRestoredMessage(message: string, fileName: string, backupFilePath: string): string {
   const sentences = filledText(toolDescriptions.relayRefusals.backupNotRestored, { fileName, backupFilePath })

@@ -95,7 +95,7 @@ function textsOf(held: Buffer): { readonly texts: string[]; readonly rest: Buffe
   return { texts, rest }
 }
 
-/** Connects a page that answers every call with `exportedContent`; a page without content never answers. */
+// Why: null stands for a silent page, which never answers a call.
 async function connectPage(relay: McpRelay, exportedContent: string | null): Promise<void> {
   const socket: Socket = connect(relay.port, '127.0.0.1')
   cleanups.push(() => void socket.destroy())
@@ -173,7 +173,7 @@ async function relayed(exportedContent: string | null): Promise<Relayed> {
   }
 }
 
-/** The files of a folder by name, so one comparison sees a lost, a changed and a left-over file alike. */
+// Why: one comparison of the whole folder sees a lost, a changed and a left-over file alike.
 function filesOf(folder: string): Record<string, string> {
   return Object.fromEntries(readdirSync(folder).map((name) => [name, readRepoFile(join(folder, name), 'utf8')]))
 }
