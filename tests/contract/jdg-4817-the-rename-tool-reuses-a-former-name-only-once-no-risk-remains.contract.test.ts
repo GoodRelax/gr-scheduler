@@ -108,6 +108,22 @@ describe('JDG-4817: a former name is not reused for another term until no risk o
     expect(termOf(root, 'milestoneShape')?.label.ja, 'nothing is written on a refusal').toBe('丸')
   })
 
+  it('Given the old meaning still stands in the outward texts and the frozen contracts, When the reuse is recorded, Then record refuses it', () => {
+    const quoted = `the shape \`${FORMER}\``
+    const root = treeWith([pointerShape(true), MILESTONE], {
+      'docs/spec/_source/agent-api-members.json': `${JSON.stringify({ note: quoted })}\n`,
+      'docs/spec/_source/grs-document.schema.json': `${JSON.stringify({ description: quoted })}\n`,
+      'README.md': `${quoted}\n`,
+      'docs/about/index.html': `<p>${quoted}</p>\n`,
+      'docs/guides/schedule-to-grs-json/prompt-ja.md': `${quoted}\n`,
+      'docs/release-notes/Beta-1.md': `${quoted}\n`,
+    })
+    const ran = record(root)
+    expect(ran.status, ran.out).toBe(1)
+    // Why: a published release note keeps the name it shipped with, so 5 places count and the note does not.
+    expect(ran.out).toContain('5 delimited place(s) still write it')
+  })
+
   it('Given the rename away from the former name is still pending, When the reuse is recorded, Then record refuses it', () => {
     const ran = record(treeWith([pointerShape(false), MILESTONE], {}))
     expect(ran.status, ran.out).toBe(1)

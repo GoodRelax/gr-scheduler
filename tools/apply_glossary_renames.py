@@ -45,8 +45,11 @@ REUSE (JDG-4817; the worked case is JDG-4826, the pointer shape 円 made 0
       - every rename away from the former name is applied (no
         xAppliedToSpec: false), so the old meaning is no longer pending;
       - no other term carries the former name as a label or written name;
-      - the former name stands delimited in 0 places of the files below and
-        of src/ (the old meaning is written nowhere);
+      - the former name stands delimited in 0 places of the files below, of
+        src/, of the frozen contracts, of README.md and README-ja.md, and of
+        docs/guides, docs/about, docs/download, docs/grs-json-converter and
+        tools/grs-json-converter/spec (the old meaning is written nowhere a
+        person or an AI reads; the published release notes keep old names);
       - the row gives the reason for the reuse in reasonEn and reasonJa.
     Otherwise the row is refused with each reason that is left.
 
@@ -373,13 +376,38 @@ def gated_in(name, pairs):
     return found
 
 
+OUTWARD_FOLDERS = (('docs', 'guides'), ('docs', 'about'), ('docs', 'download'),
+                   ('docs', 'grs-json-converter'), ('tools', 'grs-json-converter', 'spec'))
+OUTWARD_SUFFIXES = ('.md', '.html', '.json', '.xml')
+
+
+def reuse_files():
+    """The files a reuse reads beyond the files apply edits and src/: the
+    frozen contracts (apply never replaces in them, yet a person and an AI
+    read them), README.md, README-ja.md and the public pages and guides.
+    glossary.json (it records the former names) and the release notes (a
+    published note keeps the name it shipped with) are left out."""
+    source = os.path.join(ROOT, 'docs', 'spec', '_source')
+    files = [os.path.join(source, n) for n in sorted(FROZEN - {'glossary.json'})
+             if os.path.isfile(os.path.join(source, n))]
+    files += [os.path.join(ROOT, n) for n in ('README.md', 'README-ja.md')
+              if os.path.isfile(os.path.join(ROOT, n))]
+    for parts in OUTWARD_FOLDERS:
+        top = os.path.join(ROOT, *parts)
+        if os.path.isdir(top):
+            files.extend(walk(top, OUTWARD_SUFFIXES))
+    return files
+
+
 def former_name_left(name):
-    """How many delimited places of the files apply edits, and of src/, still
-    write name (the keep list is read, as --check reads it)."""
+    """How many delimited places still write name: the files apply edits,
+    src/, and reuse_files() (the keep list is read, as --check reads it)."""
     names = OrderedDict([(name, name)])
-    per_file, _loose = scan(names, list(target_files()), edit=False)
-    in_src, _src_loose = scan(names, report_files(), edit=False)
-    return sum(per_file.values()) + sum(in_src.values())
+    total = 0
+    for files in (list(target_files()), report_files(), reuse_files()):
+        per_file, _loose = scan(names, files, edit=False)
+        total += sum(per_file.values())
+    return total
 
 
 def reuse_refusal(doc, term, new, row, count_left=None):
