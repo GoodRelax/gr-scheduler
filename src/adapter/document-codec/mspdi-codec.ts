@@ -59,6 +59,8 @@ export interface MspdiEncoding {
 // Why: the XSD's namespace, written for a document not imported; reading matches local names in any namespace.
 export const MSPDI_NAMESPACE = 'http://schemas.microsoft.com/project/2007'
 
+export const TASKS_ELEMENT = 'Tasks'
+
 // Why: element paths, not names; the table keys by path because one name changes shape with its parent.
 export const PATHS = {
   project: 'Project',

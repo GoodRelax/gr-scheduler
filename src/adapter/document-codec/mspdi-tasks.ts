@@ -63,6 +63,7 @@ import {
   summaryTargetOf,
   TASK_COLUMNS,
   TASK_REBUILT,
+  TASKS_ELEMENT,
   textColumn,
   writtenColumns,
 } from './mspdi-codec'
@@ -87,12 +88,12 @@ interface TaskTree {
 // Spec: DF-3, FR-021, MR-4, FR-058, IMPS-874, IMPS-914, IMPS-1975, IMPS-1976
 /** @purity pure */
 export function tasksFromRoot(root: XmlElement, run: ImportRun): TasksReading {
-  const collection = childOf(root, 'Tasks')
+  const collection = childOf(root, TASKS_ELEMENT)
   if (collection === null) return { rows: [], carried: [], outlineBase: 1, taskGroups: [] }
   const outlineBase = outlineBaseOf(collection)
   const ofFile: TaskColumnsOfFile = { fadeColumns: fadeColumnsByFieldId(root), summaryTarget: summaryTargetOf(root) }
   const tree: TaskTree = { levels: [], uids: [] }
-  const drafts = rowsFromRoot<TaskDraft['row']>(root, 'Tasks', PATHS.task, run, /** @purity non-pure */ (element, path) => {
+  const drafts = rowsFromRoot<TaskDraft['row']>(root, TASKS_ELEMENT, PATHS.task, run, /** @purity non-pure */ (element, path) => {
     // Why: the summary is not stacked on levels, so the file's OutlineLevel 1 tasks find no parent.
     if (isTrue(element, 'IsNull') || isProjectSummary(element)) return { kind: 'carried' }
     const draft = taskDraftOf(element, path, ofFile)
