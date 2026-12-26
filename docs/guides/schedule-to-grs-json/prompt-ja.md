@@ -35,7 +35,7 @@
   - 自由: パレットの色に加えて {"type": "custom", "light": {"hexColor": "#rrggbb"} } の形の色も使ってよい（16 進は小文字。明るいテーマの色だけを書く。暗いテーマの色は GRS が計算する）。原本に近くなるが、GRS の色の選び肢には無い色になる
 
 # 作り方
-1. grs-skeleton.json を丸ごと写し、次の所だけを書き換える。それ以外の値（"$schema"・calendars・grsJsonVersion など）は変えず、"$schema" を先頭の鍵のまま残す。"$schema" の無い文書を GRS は開かない。
+1. grs-skeleton.json を丸ごと写し、次の所だけを書き換える。それ以外の値（"$schema"・calendars・grsJsonVersion など）は変えず、"$schema" を GRS が書く先頭の鍵のまま残す。
    - scheduleData.project の name / title / startDate / statusDate
    - scheduleData.highestIssuedUid: 消す（GRS が開くときに文書の uid の最大値を取る）
    - scheduleData.tasks / taskGroups
@@ -73,6 +73,7 @@
      - 完了: actualStart と actualFinish に日付、percentComplete は 100。
      - 進行中: actualStart と stop（いま実績が届いている最後の日）に日付、percentComplete は読み取れた値（読めなければ書かない）。
      - 未着手・実績が描かれていない: actualStart・stop・actualFinish・percentComplete を書かない。
+     - GRS は、文書を開くときに percentComplete をこれらの日付と予定から数え直し、違う値を置き換える（置き換えたタスクの数を GRS が知らせる）。
      - 実績の最後の日を actualStart より前にしない。
    - resume・resumeValid・deadline・notes・calendarUid は書かない。
    - 依存（矢印でタスクどうしがつながっている）は、後のタスクの predecessorLinks に {"predecessorUid": 前のタスクの uid, "type": 1, "linkLag": 0, "lagFormat": 7} を入れる。type は 0 = 終了→終了、1 = 終了→開始、2 = 開始→終了、3 = 開始→開始。linkLag の単位は、lagFormat が何であっても 0.1 分である（lagFormat 7 は、日で表示することだけを言う）。1 日は project.minutesPerDay 分で、無ければ 480 分 —— ラグが無ければ 0、2 日のラグは 2 × 1 日の分数 × 10（project.minutesPerDay が無ければ 2 × 480 × 10）。矢印が入ってこないタスクは predecessorLinks を持たない。
@@ -92,7 +93,7 @@
      - 矢羽根の形（>===>）: "chevron"
      - 細い線の矢印（--->）: "arrow"
      - 両端に点がある線（*----*）: "dumbbell"
-   - マイルストーンは taskShape を持たない。milestoneShape を "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug" から最も近いものにする。どれにも当たらない記号では milestoneShape を書かない。
+   - マイルストーンは taskShape を持たない。milestoneShape を "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug" から最も近いものにする。どれにも当たらない記号でも最も近いものを選び、「合わせきれなかったこと」に書く。マイルストーンは必ず milestoneShape を持つ。milestoneShape の無いマイルストーンを GRS は開かない。
    - fill は {"color": 塗りの色}、stroke は {"color": 輪郭の線の色, "widthPx": 輪郭の太さ}。どちらも原本の色から「色の合わせ方」に従って選ぶ。塗りが無い（輪郭だけの）バーは fill を、輪郭が無いバーは stroke を書かない。fill と stroke を両方とも書かないことはしない。
    - 色のグラデーションは元のスケジュールに合わせる:
      - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. の傾きで表す。
@@ -122,7 +123,7 @@
    - どのタスクも grs.taskGroupId と grs.style を持つ
    - predecessorUid、grs.taskGroupId、parentTaskUid、parentTaskGroupId、assignments の taskUid / resourceUid がすべて実在する
    - どのタスクグループも name を持つ
-   - finish が start より前のタスクが無い。マイルストーンは start と finish が同じで、taskShape を持たない
+   - finish が start より前のタスクが無い。マイルストーンは start と finish が同じで、milestoneShape を持ち、taskShape を持たない
    - 傾きを持つタスクは rectangle か chevron で、finish を持ち、2 つの傾きの和が期間の暦日を超えない
    - 原本で同じ高さに横一列に並んでいた物（形状が違っても）は、その物だけが載る 1 つのタスクグループに入っている（その並びしか無い見出しのタスクグループを除く）。子のタスクグループの name は日本語 2 語まで・英語 3 語まで。タスクグループの深さは 3 まで
    - 色は「色の合わせ方」で許した形だけで、fill と stroke を両方とも書いていないものが無い
@@ -131,12 +132,12 @@
 
 ## 形の例
 
-原本が英語のスケジュールで、見出しのタスクグループ 1 つと、その下の子のタスクグループ 1 つ、タスク 4 つのときの、`schedule` の書き換える部分です。
+原本が英語のスケジュールで、見出しのタスクグループ 1 つと、その下の子のタスクグループ 1 つ、タスク 4 つのときの、`scheduleData` の書き換える部分です。
 
 - 「Draft the plan」: 終了側がグラデーションで薄れていくオレンジのバー（完了）。濃い側のオレンジを塗りにし、薄れる 5 日を終了側の傾き（finishSlopeCalendarDays）にした
 - 「Plan approved」・「Budget review」・「Budget approved」: 同じ高さに並んだ ◇・灰色のバー・◇。形状は混ざっているが 1 本の並びなので、3 つを 1 つの子のタスクグループに載せ、見出しを "Approvals" とした。見出しのタスクグループには「Draft the plan」もあるので、子のタスクグループを作った
 
-これを `grs-skeleton.json` の `scheduleData` に差し込むと、スキーマに照らして通ります（2026-11-28 に照合）。原本で最も多い色が青なら、`documentSettings.themeHue` は `"blue"` のままです。
+これを `grs-skeleton.json` の `scheduleData` に差し込むと、スキーマに照らして通り、GRS で開けます（2026-12-26 に GRS JSON 1.1.0 で照合）。原本で最も多い色が青なら、`documentSettings.themeHue` は `"blue"` のままです。
 
 ```json
 {
@@ -147,7 +148,7 @@
       "start": "2026-04-06T08:00:00",
       "finish": "2026-04-24T17:00:00",
       "actualStart": "2026-04-06T08:00:00",
-      "actualFinish": "2026-04-27T17:00:00",
+      "actualFinish": "2026-04-24T17:00:00",
       "percentComplete": 100,
       "siblingIndex": 0,
       "grs": {
