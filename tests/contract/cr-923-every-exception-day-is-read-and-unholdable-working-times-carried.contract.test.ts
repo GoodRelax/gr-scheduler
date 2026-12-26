@@ -196,6 +196,51 @@ describe('IMPS-2117 -- GRS reads every exception day of a calendar in which one 
     expect(row).toContain(SIX_SPANS)
   })
 
+  it('S-6c: deleting a day off does not drop the carried working times of a working day that carries the same text', async () => {
+    const saturday = exceptionRow('2027-01-02', '1', SIX_SPANS, 'Shift')
+    const built = await openedWith(mspdiFile(listed(UNREADABLE + saturday + READABLE)))
+    const deleted = draftApplied(built.loop.document(), (draft) => withExceptionDeleted(draft, placeOf(draft, NEW_YEAR)))
+    expect(carriesWorkingTimes(exceptionOn(deleted, '2027-01-02'))).toBe(true)
+    const row = writtenExceptionOn(written(deleted), '2027-01-02')
+    expect(row).toContain('<DayWorking>1</DayWorking>')
+    expect(row).toContain(SIX_SPANS)
+  })
+
+  it('S-6d: a day off switched to working in the same apply as a rename and a move still drops the carried working times', async () => {
+    const built = await openedWith(BACKGROUND)
+    const edited = draftApplied(built.loop.document(), (draft) => {
+      const place = placeOf(draft, NEW_YEAR)
+      const named = withExceptionNameTyped(withExceptionKindToggled(draft, place), place, 'Shift')
+      const friday = dayAt('2027-01-08')
+      return withExceptionDayTyped(withExceptionDayTyped(named, place, 'start', friday), place, 'end', friday)
+    })
+    const moved = exceptionOn(edited, '2027-01-08')
+    expect(moved.name).toBe('Shift')
+    expect(isWorkingOn(edited, '2027-01-08')).toBe(true)
+    expect(spansOn(edited, '2027-01-08')).toEqual(DEFAULT_SPANS)
+    expect(carriesWorkingTimes(moved)).toBe(false)
+  })
+
+  it('S-6e: a day off switched to working and back before the apply keeps the carried working times', async () => {
+    const built = await openedWith(BACKGROUND)
+    const back = draftApplied(built.loop.document(), (draft) => {
+      const place = placeOf(draft, NEW_YEAR)
+      return withExceptionNameTyped(withExceptionKindToggled(withExceptionKindToggled(draft, place), place), place, 'Kept')
+    })
+    expect(isWorkingOn(back, NEW_YEAR)).toBe(false)
+    expect(carriesWorkingTimes(exceptionOn(back, NEW_YEAR))).toBe(true)
+  })
+
+  it('IMPS-2117: the Agent API command switching a day to working without spans keeps the carry', async () => {
+    const built = await openedWith(BACKGROUND)
+    const document = built.loop.document()
+    const exceptions = exceptionsOf(document).map((one) => (one.fromDate?.startsWith(NEW_YEAR) === true ? { ...one, dayWorking: true } : one))
+    const given = editCalendar(document, { type: 'replaceCalendarRules', exceptions })
+    if (!given.ok) throw new Error('premise: the command was refused')
+    expect(isWorkingOn(given.document, NEW_YEAR)).toBe(true)
+    expect(carriesWorkingTimes(exceptionOn(given.document, NEW_YEAR))).toBe(true)
+  })
+
   it('S-7: a new working-time set applied with a renamed and moved working exception day does not reach the carried day', async () => {
     const built = await openedWith(mspdiFile(listed(READABLE + UNREADABLE + WORKING_UNREADABLE)))
     const edited = draftApplied(built.loop.document(), (draft) => {
@@ -288,6 +333,15 @@ describe('IMPS-2117 -- GRS reads working times written in forms GRS did not read
     const xml = written(built.loop.document())
     expect(xml).not.toContain('+09:00')
     expect(spansOn(built.loop.document(), MONDAY)).toEqual(DEFAULT_SPANS)
+  })
+
+  it('IMPS-2117: a weekday WorkingTime with one side missing still refuses the file with IV-24', async () => {
+    const built = await shellStage()
+    const text = mspdiFile('').replace(/<ToTime>12:00:00<\/ToTime>/, '')
+    expect(text).not.toBe(mspdiFile(''))
+    await built.open(built.file('partner.xml', UTF8.encode(text)))
+    expect(built.last().openModal).toBeNull()
+    expect(toldOf(built)).toEqual(['IV-24'])
   })
 
   it.each([

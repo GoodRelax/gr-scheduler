@@ -216,7 +216,9 @@ function workingTimesOf(day: XmlElement, path: string): readonly WorkingTime[] |
     if (one.name !== 'WorkingTime') return null
     const settled = withSettledTimes(one)
     const columns = readColumns(settled, 'WorkingTime', WORKING_TIME_COLUMNS)
-    if (columns.consumed.length < WORKING_TIME_COLUMNS.length || passthroughOf(settled, path, columns.consumed) !== undefined) return null
+    // Why: a weekday time with one side missing stays read, so IV-24 refuses it as before (IMPS-2117).
+    const isOneSided = columns.consumed.length < WORKING_TIME_COLUMNS.length && path === PATHS.exceptionWorkingTime
+    if (isOneSided || passthroughOf(settled, path, columns.consumed) !== undefined) return null
     times.push(columns.values as WorkingTime)
   }
   return times
@@ -269,12 +271,12 @@ export interface ExceptionDayWithUnreadTimes {
 }
 
 // Spec: IMPS-2117, RS-114, IMPS-762
-// Why: a WorkingTimes GRS cannot hold always holds a child, so an empty carried one is told apart and not listed.
+// Why: an empty carried WorkingTimes is held as text, not as elements, so it is not listed.
 /** @purity pure */
 export function exceptionDaysWithUnreadTimes(scheduleData: ScheduleData): readonly ExceptionDayWithUnreadTimes[] {
   const listed = workingCalendarOf(scheduleData).exceptions.filter(/** @purity pure */ (one) => {
     const carried = one.grs?.passthrough[WORKING_TIMES]
-    return one.dayWorking === true && isNonRecurringException(one) && isHeldValues(carried) && Object.keys(carried).length > 0
+    return one.dayWorking === true && isNonRecurringException(one) && isHeldValues(carried)
   })
   const lines = listed.map((one) => ({ fromDate: one.fromDate ?? '', name: one.name === undefined || one.name === '' ? null : one.name }))
   return [...lines].sort((a, b) => (instantOf(a.fromDate) ?? 0) - (instantOf(b.fromDate) ?? 0))

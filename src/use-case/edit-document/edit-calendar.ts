@@ -231,15 +231,10 @@ function carriedWorkingTimesOf(exception: Exception | undefined): unknown {
   return carried !== undefined && Object.hasOwn(carried, WORKING_TIMES) ? carried[WORKING_TIMES] : undefined
 }
 
-// Spec: IMPS-2117, IMPS-910
-// Why: the value set later wins; a switch needs the same carried times at the same place, so a moved-up row keeps its own.
+// Why: spans set as columns win (IMPS-2117); a switch to working is told by the Holiday Settings draft, not here.
 /** @purity pure */
-function withCarriedWorkingTimesSettled(one: Exception, before: Exception | undefined): Exception {
-  const carried = carriedWorkingTimesOf(one)
-  if (carried === undefined) return one
-  const isSwitchedToWorking = one.dayWorking === true && before !== undefined && before.dayWorking !== true
-    && isSameValue(carriedWorkingTimesOf(before), carried)
-  if (!isSwitchedToWorking && spansOf(one).length === 0) return one
+function withCarriedWorkingTimesSettled(one: Exception): Exception {
+  if (carriedWorkingTimesOf(one) === undefined || spansOf(one).length === 0) return one
   const { [WORKING_TIMES]: _dropped, ...kept } = one.grs?.passthrough ?? {}
   return withOptional(one, 'grs', Object.keys(kept).length === 0 ? undefined : { ...one.grs, passthrough: kept })
 }
@@ -251,7 +246,7 @@ function withCarriedWorkingTimesSettled(one: Exception, before: Exception | unde
 function stampedExceptions(held: readonly Exception[], incoming: readonly Exception[]): Exception[] {
   return incoming.map(/** @purity pure */ (given, index) => {
     const before = held[index]
-    const one = withCarriedWorkingTimesSettled(given, before)
+    const one = withCarriedWorkingTimesSettled(given)
     const fromDate = writtenDayText(before?.fromDate, one.fromDate, textOfDayStart)
     const toDate = writtenDayText(before?.toDate, one.toDate, textOfDayEnd)
     return fromDate === one.fromDate && toDate === one.toDate ? one : withOptional(withOptional(one, 'fromDate', fromDate), 'toDate', toDate)

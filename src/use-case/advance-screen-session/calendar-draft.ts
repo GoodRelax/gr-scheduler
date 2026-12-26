@@ -35,6 +35,8 @@ export interface CalendarDraft {
   readonly weekStartDay: number
   readonly ranges: readonly CalendarDraftRange[]
   readonly exceptions: readonly Exception[]
+  // Why: AT-81 of each row as the draft opened (IMPS-2117) moves with its row; a row the draft added holds undefined.
+  readonly dayWorkingWhenOpened?: readonly (boolean | undefined)[]
 }
 
 export type CalendarDraftRangeSide = 'start' | 'end'
@@ -120,6 +122,7 @@ export function calendarDraftOf(schedule: ScheduleData): CalendarDraft {
     weekStartDay: within.weekStartDay ?? DEFAULT_CALENDAR_VALUES['S-108'],
     ranges: workingTimeSetOf(within).workingTimes.map(rangeOfStored),
     exceptions: within.exceptions,
+    dayWorkingWhenOpened: within.exceptions.map((one) => one.dayWorking === true),
   }
 }
 
@@ -224,7 +227,8 @@ export function withExceptionAdded(draft: CalendarDraft, _schedule: ScheduleData
     dayWorking: false,
     type: DAILY_RECURRENCE_KIND,
   }
-  return { ...draft, exceptions: [...draft.exceptions, added] }
+  const remembered = draft.dayWorkingWhenOpened
+  return { ...draft, exceptions: [...draft.exceptions, added], ...(remembered === undefined ? {} : { dayWorkingWhenOpened: [...remembered, undefined] }) }
 }
 
 /** @purity pure */
@@ -242,7 +246,9 @@ function withException(draft: CalendarDraft, ordinal: number, edit: (held: Excep
 /** @purity pure */
 export function withExceptionDeleted(draft: CalendarDraft, ordinal: number): CalendarDraft {
   const exceptions = draft.exceptions.filter((_, place) => place !== ordinal)
-  return exceptions.length === draft.exceptions.length ? draft : { ...draft, exceptions }
+  if (exceptions.length === draft.exceptions.length) return draft
+  const remembered = draft.dayWorkingWhenOpened?.filter((_, place) => place !== ordinal)
+  return { ...draft, exceptions, ...(remembered === undefined ? {} : { dayWorkingWhenOpened: remembered }) }
 }
 
 // Spec: IC-137, WC-4, AT-81, IMPS-728
@@ -381,9 +387,28 @@ export function calendarCommandOf(draft: CalendarDraft, schedule: ScheduleData):
     type: 'replaceCalendarRules',
     ...(isSameDayTypes(draft.workingDayTypes, held.workingDayTypes) ? {} : { workingDayTypes: draft.workingDayTypes.filter(isDayType) }),
     ...(draft.weekStartDay === held.weekStartDay || !isWeekStartDay(draft.weekStartDay) ? {} : { weekStartDay: draft.weekStartDay }),
-    exceptions: draft.exceptions,
+    exceptions: exceptionsAsApplied(draft),
     ...(isSameSet && !startsWorking ? {} : { workingTimes }),
   }
+}
+
+const CARRIED_WORKING_TIMES = 'WorkingTimes'
+
+// Spec: IMPS-2117
+// Why: only the draft knows a row's past, so a row the person switched from off to working drops the working times it
+// carried here; an added row, or one switched and back, is no switch.
+/** @purity pure */
+function exceptionsAsApplied(draft: CalendarDraft): readonly Exception[] {
+  const remembered = draft.dayWorkingWhenOpened ?? []
+  const isSwitched = /** @purity pure */ (one: Exception, place: number): boolean => remembered[place] === false && one.dayWorking === true
+    && one.grs !== undefined && Object.hasOwn(one.grs.passthrough, CARRIED_WORKING_TIMES)
+  if (!draft.exceptions.some(isSwitched)) return draft.exceptions
+  return draft.exceptions.map(/** @purity pure */ (one, place) => {
+    if (!isSwitched(one, place)) return one
+    const { [CARRIED_WORKING_TIMES]: _dropped, ...kept } = one.grs?.passthrough ?? {}
+    const { grs: _held, ...rest } = one
+    return Object.keys(kept).length === 0 ? rest : { ...rest, grs: { ...one.grs, passthrough: kept } }
+  })
 }
 
 type CalendarRulesCommand = Extract<DocumentCommand, { readonly type: 'replaceCalendarRules' }>
