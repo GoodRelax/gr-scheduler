@@ -161,7 +161,7 @@ order	key	section	group	parent	identifier	owner	labelEn	labelJa	expansion	basis	
 160	colorName	checked	sharedTypes			Color	name	name		JDG-3781 JDG-3807	grsJsonSchema spec src commandSchema mcpText			The palette color, by the stored name.	保存する名前で示すパレットの色。
 161	colorWhite	checked	sharedTypes	colorName		Color	white	white		JDG-3807	grsJsonSchema spec src			The palette color of the paper: white in the light theme.	紙の色のパレット色。明るいテーマでは白。
 162	colorBlack	checked	sharedTypes	colorName		Color	black	black		JDG-3807	grsJsonSchema spec src			The palette color of the ink: black in the light theme.	インクの色のパレット色。明るいテーマでは黒。
-163	colorDimGray	checked	sharedTypes	colorName		Color	dimGray	dimGray		JDG-3807	grsJsonSchema spec src			The palette color dim gray, darker than gray. The CSS color darkgray is lighter than gray, so dimGray is not darkgray.	パレット色の暗い灰色。灰色より暗い。CSS の darkgray は灰色より明るいので、取り違えない。
+163	colorDimGray	checked	sharedTypes	colorName		Color	dimGray	dimGray		JDG-3807	grsJsonSchema spec src			The palette color dim gray, darker than gray. The CSS color darkgray is lighter than gray, so dimGray is not darkgray.	パレット色の暗い灰色。灰色より暗い。CSS の darkgray は灰色より明るいので、dimGray を CSS の darkgray と取り違えない。
 164	colorLightGray	checked	sharedTypes	colorName		Color	lightGray	lightGray		JDG-3807	grsJsonSchema spec src			The palette color light gray.	パレット色の明るい灰色。
 165	colorRed	checked	sharedTypes	colorName		Color	red	red		JDG-3807	grsJsonSchema spec src			The palette color red.	パレット色の赤。
 166	colorBlue	checked	sharedTypes	colorName		Color	blue	blue		JDG-3807	grsJsonSchema spec src			The palette color blue.	パレット色の青。
