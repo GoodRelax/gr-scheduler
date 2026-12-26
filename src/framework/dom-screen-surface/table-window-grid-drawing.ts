@@ -193,7 +193,7 @@ function shownRowBox(host: Document, key: VisibilityKey, isShown: boolean): HTML
 function markJumpCell(cell: HTMLElement, target: Extract<NonNullable<DrawnRow['target']>, { readonly kind: 'task' }>): void {
   cell.setAttribute(SEARCH_JUMP_TASK_ATTRIBUTE, String(target.taskUid))
   if ((target.relatedTaskUids ?? []).length > 0) cell.setAttribute(SEARCH_JUMP_RELATED_ATTRIBUTE, (target.relatedTaskUids ?? []).join(UID_JOIN))
-  if (typeof target.openField === 'string') cell.setAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE, target.openField)
+  if (typeof target.propertyRowToOpen === 'string') cell.setAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE, target.propertyRowToOpen)
 }
 
 // Spec: SJ-1, SV-17, SQ-1, SQ-5, DT-1, DT-4, IMPS-2059, IMPS-2060

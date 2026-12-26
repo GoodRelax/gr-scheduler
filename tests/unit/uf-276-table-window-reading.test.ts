@@ -21,7 +21,7 @@ const column = (id: string, heading: string, isFixed: boolean) =>
 const COLUMNS = [column('SQ-1', 'Status', true), column('SQ-3', 'Task', false)]
 
 const ROWS = [
-  { cells: ['a', 'Alpha'], glyph: null, target: { kind: 'task', taskUid: 7, relatedTaskUids: [3, 4], openField: 'PR-5' } },
+  { cells: ['a', 'Alpha'], glyph: null, target: { kind: 'task', taskUid: 7, relatedTaskUids: [3, 4], propertyRowToOpen: 'PR-5' } },
   { cells: ['b', 'Beta'], glyph: null, target: { kind: 'commentBox', commentBoxId: 'box-1' } },
 ]
 
@@ -73,7 +73,7 @@ describe('tableWindowPartAt', () => {
     const cell = cellsOf(window, 'TD').find((one) => one.textContent === 'a') ?? null
     const part = tableWindowPartAt(asElement(window), PLACED, askedAt(cell), ROLE, 40)
     expect(part?.part).toBe(ROLE)
-    expect(part?.searchJumpTarget).toEqual({ kind: 'task', taskUid: 7, relatedTaskUids: [3, 4], openField: 'PR-5' })
+    expect(part?.searchJumpTarget).toEqual({ kind: 'task', taskUid: 7, relatedTaskUids: [3, 4], propertyRowToOpen: 'PR-5' })
   })
 
   it('SJ-1: a press on a comment box\'s jump cell answers the comment box', () => {

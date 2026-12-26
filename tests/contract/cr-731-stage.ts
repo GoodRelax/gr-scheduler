@@ -72,7 +72,7 @@ export function seam(name: string): (...args: any[]) => unknown {
 
 export interface FixRow {
   readonly fixRow: string
-  readonly findingRow: string
+  readonly findingReasonRow: string
   readonly taskUid: number
   readonly column: unknown
   readonly before: unknown
@@ -221,14 +221,15 @@ function withRowsOf(row: Readonly<Record<string, unknown>>): FixRow {
   return {
     ...row,
     fixRow: fixRowOfName(row['findingReason']),
-    findingRow: findingRowOfName(row['findingReason']),
+    findingReasonRow: findingRowOfName(row['findingReason']),
     column: row['propertyField'] === null ? null : propertyRowOfName(row['propertyField']),
     fixKind: row['fixType'],
     chosen: row['chosenChoiceKey'],
     suggested: row['suggestedDay'],
     checked: row['isChecked'],
     refusal: row['refusalReason'],
-    openField: target === null || target === undefined ? null : { taskUid: target.taskUid, field: propertyRowOfName(target.propertyField) },
+    // Why: the T-016 row form of manualEditTarget; the spread above keeps manualEditTarget itself as AV-34 gives it.
+    manualEditTargetRow: target === null || target === undefined ? null : { taskUid: target.taskUid, field: propertyRowOfName(target.propertyField) },
     layer: typeof row['fixStageIndex'] === 'number' ? row['fixStageIndex'] + 1 : null,
     depth: row['parentTaskDepth'],
     applyOrder: row['applyIndex'],
@@ -263,17 +264,17 @@ export function proposed(document: Document, checks?: unknown): readonly FixRow[
 export const machineRows = (rows: readonly FixRow[]): readonly FixRow[] =>
   rows.filter((one) => one.fixKind === 'automatic' && (one.refusal === null || one.refusal === undefined))
 
-export const rowsFor = (rows: readonly FixRow[], findingRow: string): readonly FixRow[] =>
-  rows.filter((one) => one.findingRow === findingRow)
+export const rowsFor = (rows: readonly FixRow[], findingReasonRow: string): readonly FixRow[] =>
+  rows.filter((one) => one.findingReasonRow === findingReasonRow)
 
 export const rowsOfFix = (rows: readonly FixRow[], fixRow: string): readonly FixRow[] => rows.filter((one) => one.fixRow === fixRow)
 
-export function oneRow(rows: readonly FixRow[], findingRow: string, taskUid?: number): FixRow {
-  const found = rows.filter((one) => one.findingRow === findingRow && (taskUid === undefined || one.taskUid === taskUid))
+export function oneRow(rows: readonly FixRow[], findingReasonRow: string, taskUid?: number): FixRow {
+  const found = rows.filter((one) => one.findingReasonRow === findingReasonRow && (taskUid === undefined || one.taskUid === taskUid))
   if (found.length !== 1) {
     throw new Error(
-      `expected one proposal row for ${findingRow}${taskUid === undefined ? '' : ` on task ${String(taskUid)}`}, got ${String(found.length)}: ` +
-        JSON.stringify(rows.map((one) => [one.fixRow, one.findingRow, one.taskUid])),
+      `expected one proposal row for ${findingReasonRow}${taskUid === undefined ? '' : ` on task ${String(taskUid)}`}, got ${String(found.length)}: ` +
+        JSON.stringify(rows.map((one) => [one.fixRow, one.findingReasonRow, one.taskUid])),
     )
   }
   return found[0] as FixRow

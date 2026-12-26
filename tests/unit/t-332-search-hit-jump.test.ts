@@ -131,8 +131,8 @@ const reportSpy = (shown: 'normal' | 'maximized' | null, views: readonly Documen
 const showModeWritesIn = (commands: readonly DocumentCommand[]): Loose[] =>
   (commands as unknown as Loose[]).filter((one) => one['type'] === 'setTaskGroupShowMode')
 
-const taskCell = (taskUid: number, openField?: string | null): Cell =>
-  (openField === undefined ? { kind: 'task', taskUid } : { kind: 'task', taskUid, openField }) as Cell
+const taskCell = (taskUid: number, propertyRowToOpen?: string | null): Cell =>
+  (propertyRowToOpen === undefined ? { kind: 'task', taskUid } : { kind: 'task', taskUid, propertyRowToOpen }) as Cell
 
 // Spec: EL-21, SJ-0, SJ-2, UN-20
 describe('actionWithJumpViews: the view writes of a continuation-mark landing (EL-21, SJ-0, UN-20)', () => {

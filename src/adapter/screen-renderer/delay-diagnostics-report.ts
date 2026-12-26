@@ -1300,7 +1300,7 @@ function fixTargetOf(shown: ShownFixRow): SearchRowView['target'] {
     kind: 'task',
     taskUid: jumpUid,
     relatedTaskUids: row.relatedTaskUids.filter((uid) => uid !== jumpUid),
-    openField: row.manualEditTarget === null ? null : propertyRowOf(row.manualEditTarget.propertyField),
+    propertyRowToOpen: row.manualEditTarget === null ? null : propertyRowOf(row.manualEditTarget.propertyField),
   }
 }
 

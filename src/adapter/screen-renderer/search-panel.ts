@@ -158,7 +158,7 @@ export interface SearchRowView {
         readonly kind: 'task'
         readonly taskUid: TaskSearchRow['taskUid']
         readonly relatedTaskUids?: readonly number[]
-        readonly openField?: string | null
+        readonly propertyRowToOpen?: string | null
       }
     | { readonly kind: 'commentBox'; readonly commentBoxId: CommentBoxSearchRow['commentBoxId'] }
 }
