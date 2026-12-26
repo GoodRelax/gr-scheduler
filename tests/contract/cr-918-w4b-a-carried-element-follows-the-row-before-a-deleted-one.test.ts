@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
+import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import { MSPDI_NAMESPACE, documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { emptyHistory, NOT_STORED_LIMITS } from '../../src/entity/document-model/edit-history/edit-history'
@@ -24,7 +24,11 @@ import { specTable } from './spec-table'
 const CD_7 = (specTable('T-050').rows.find((row) => row.id === 'CD-7')?.cells ?? []).join(' ')
 
 const CD_7_REWRITES =
-  '`Task`・`Resource`・`Assignment`・`Calendar` を消すとき、`GRS` は、同じ命令の中で、消す実体の `uid` を持つ位置のキーを、同じ配列（`tasks`・`resources`・`assignments`・`calendars`）で消す実体より前にあって消えずに残る実体のうち、いちばん近い実体の `uid` に書き換えること。'
+  '`Task`・`Resource`・`Assignment`・`Calendar` を消すとき、`GRS` は、同じ命令の中で、消す実体の `uid` を持つ位置のキーを、MSPDI に書く順で消す実体より前にあって消えずに残る実体のうち、いちばん近い実体の `uid` に書き換えること。'
+const CD_7_WRITE_ORDER = [
+  '`GRS` は、MSPDI に書く順を、`Task` ではタスクの木の順（',
+  '）とし、`Resource`・`Assignment`・`Calendar` では配列（`resources`・`assignments`・`calendars`）の順とすること',
+]
 const CD_7_NONE_BEFORE =
   '前に残る実体が無いとき、`GRS` は、消す実体の `uid` を持っていた持ち越しの要素から、位置のキーを消すこと —— 位置のキーの無い要素は、一覧の先頭に来る'
 const CD_7_MOVED = '⭐ 指す先の実体を動かしたとき、`GRS` は、位置のキーを書き換えないこと'
@@ -151,6 +155,10 @@ describe('CR-918 W4b -- the manuscript these cases are driven by', () => {
   ])('CD-7 of table T-050 still says %s', (_what, clause) => {
     expect(CD_7).toContain(clause)
   })
+
+  it('CD-7 of table T-050 still says the MSPDI write order: the task tree for tasks, the array for the other three', () => {
+    for (const clause of CD_7_WRITE_ORDER) expect(CD_7).toContain(clause)
+  })
 })
 
 // Spec: CD-7, SCN-175, FR-032
@@ -262,6 +270,49 @@ describe('CD-7 -- the nearest row left before, not the first', () => {
 
   it('When a task E does not follow is deleted, Then the key stays', () => {
     expect(keyOf(edited(imported(), { type: 'deleteTask', taskUid: DETAILED_DESIGN_UID }), 'passthroughTasks')).toBe(BASIC_DESIGN_UID)
+  })
+})
+
+// Spec: CD-7, DV-4, FR-021
+// Why: E follows task 2, then task 3 goes under task 1: the tasks array still reads 1, 2, 3 while MSPDI is written 1, 3, 2, E.
+describe('CD-7 -- before a deleted task is read in the task tree order MSPDI is written in, not in the array order', () => {
+  const underRequirements = edited(imported(), {
+    type: 'editTask', taskUid: DETAILED_DESIGN_UID, set: { parentTaskUid: REQUIREMENTS_UID }, clear: [],
+  })
+  const reopened = (document: Document): Document => {
+    const read = documentFromJson(jsonFromDocument(document))
+    if (!read.ok) throw new Error('the saved document did not open')
+    return read.document
+  }
+  const readBack = (document: Document): Document => imported(exported(document).text)
+  const deleteBasicDesign: DocumentCommand = { type: 'deleteTask', taskUid: BASIC_DESIGN_UID }
+
+  it('Given 詳細設計 moved under 要件, Then the array and the written order differ (precondition)', () => {
+    expect(underRequirements.scheduleData.tasks?.map((task) => task.uid)).toEqual([1, 2, 3])
+    expect(taskOrderIn(exported(underRequirements).text)).toEqual(['1', '3', '2', '9'])
+  })
+
+  it('When 基本設計 is deleted, Then E names 詳細設計, the task written right before 基本設計', () => {
+    expect(keyOf(edited(underRequirements, deleteBasicDesign), 'passthroughTasks')).toBe(DETAILED_DESIGN_UID)
+  })
+
+  it('When the document is written to MSPDI and read back, Then the elements around the deleted task keep their order', () => {
+    const deleted = edited(underRequirements, deleteBasicDesign)
+    expect(taskOrderIn(exported(deleted).text)).toEqual(['1', '3', '9'])
+    expect(keyOf(readBack(deleted), 'passthroughTasks')).toBe(DETAILED_DESIGN_UID)
+    expect(taskOrderIn(exported(readBack(deleted)).text)).toEqual(['1', '3', '9'])
+  })
+
+  it('When the document is saved and opened before the delete, Then E is written at the same place', () => {
+    const deleted = edited(reopened(underRequirements), deleteBasicDesign)
+    expect(taskOrderIn(exported(deleted).text)).toEqual(['1', '3', '9'])
+  })
+
+  it('When 要件 goes with 詳細設計 under it, Then E keeps 基本設計 and comes last', () => {
+    const deleted = edited(underRequirements, { type: 'deleteTask', taskUid: REQUIREMENTS_UID })
+    expect(deleted.scheduleData.tasks?.map((task) => task.uid), 'precondition').toEqual([BASIC_DESIGN_UID])
+    expect(keyOf(deleted, 'passthroughTasks')).toBe(BASIC_DESIGN_UID)
+    expect(taskOrderIn(exported(readBack(deleted)).text)).toEqual(['2', '9'])
   })
 })
 
