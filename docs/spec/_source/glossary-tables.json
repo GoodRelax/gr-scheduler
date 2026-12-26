@@ -2411,6 +2411,42 @@
      "meaning": {
       "ja": "目標 `GL-009` が述べる状態を指すことば"
      }
+    },
+    {
+     "id": "VK-5",
+     "name": {
+      "ja": "**{ja:intuitiveInteraction}**"
+     },
+     "meaning": {
+      "ja": "目標 `GL-008` が述べる状態を指すことば"
+     }
+    },
+    {
+     "id": "VK-6",
+     "name": {
+      "ja": "**{ja:structuredData}**"
+     },
+     "meaning": {
+      "ja": "目標 `GL-004` が述べる状態を指すことば"
+     }
+    },
+    {
+     "id": "VK-7",
+     "name": {
+      "ja": "**{ja:singleHtml}**"
+     },
+     "meaning": {
+      "ja": "目標 `GL-005` が述べる状態を指すことば"
+     }
+    },
+    {
+     "id": "VK-8",
+     "name": {
+      "ja": "**{ja:aiInteraction}**"
+     },
+     "meaning": {
+      "ja": "目標 `GL-010` が述べる状態を指すことば"
+     }
     }
    ]
   },
@@ -2517,6 +2553,16 @@
      },
      "reason": {
       "ja": "**直訳の「状態線」では意味が取れない。<br>**「基準線」は表 T-006b の `A-9` が前回予定の訳語として予約しているので使えない"
+     }
+    },
+    {
+     "id": "X-6",
+     "name": "`{label:zoomToFitIcon}`",
+     "japanese": {
+      "ja": "{ja:zoomToFitIcon}"
+     },
+     "reason": {
+      "ja": "命令の働き（スケジュールの全体を 1 画面に収める）を、短い入口の語で言う。<br>直訳の「収まるようにズーム」は入口の語として長い"
      }
     }
    ]

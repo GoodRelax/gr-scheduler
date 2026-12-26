@@ -515,6 +515,9 @@
      "A key that starts with # is a note that GRS keeps for itself, not an MSPDI element. No XML element name can contain #, so the key never collides with an MSPDI element. GRS never writes a key that starts with # to MSPDI. Do not add, rename, change or delete a key that starts with # or the value of the key.",
      "Actual date-times are the authoritative source of task progress. GRS decides from the actual date-times of a task, together with resume and resumeValid, whether the task is not started, in progress, suspended, or finished. GRS recalculates percentComplete from the actual date-times when GRS opens a GRS JSON file.",
      "Delay Diagnosis: GRS never stores Delay Diagnosis results in a GRS JSON file, because a stored result goes out of date as soon as the Schedule Document changes.",
+     "A key whose name ends in Px holds a length in screen pixels (CSS pixels).",
+     "A key whose name ends in Percent holds a percentage.",
+     "A key whose name ends in Ratio holds a scale factor, where 1 means the same size.",
      "The shape of GRS JSON:",
      "$schema           Address of the GRS JSON Schema",
      "grsJsonVersion    Version of the GRS JSON format",
@@ -5083,7 +5086,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）。**省いたタスクは `'rectangle'` で描く**"
+      "ja": "バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。\"dumbbell\"（両端に点のある細い線）。マイルストーンでないタスクは必ず持ち、マイルストーンのタスクは持たない（`Task` の `allOf`）。キーを持たないタスクをバーとして描くとき（表 T-339 の `BL-2`）、GRS は `'rectangle'` で描く"
      },
      "schemaNote": {
       "en": "The shape of the Plan Bar and the Actual Bar of a task that is not a milestone. \"dumbbell\": a thin line with a dot at each end."
@@ -5107,7 +5110,7 @@
      "origin": "GRS",
      "exchange": "",
      "meaning": {
-      "ja": "マイルストーンマークの形（マイルストーンのときだけ）。**省いたマイルストーンは `'diamond'` で描く**"
+      "ja": "マイルストーンマークの形（マイルストーンのときだけ）。マイルストーンのタスクは必ず持ち、マイルストーンでないタスクは持たない（`Task` の `allOf`）。キーを持たないタスクをマイルストーンとして描くとき（表 T-339 の `BL-2`）、GRS は `'diamond'` で描く"
      },
      "schema": {
       "type": "string",

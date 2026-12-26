@@ -580,8 +580,8 @@ erDiagram
 | AT-104 | `Stroke` | `widthPx` | 整数（1〜10） | 否 | — | GRS | — | 太さ。横と縦のズームは、この太さを変えない |
 | AT-240 | `ShapeStyle` | `fill` | `Paint` | 可 | — | GRS | — | 塗り |
 | AT-241 | `ShapeStyle` | `stroke` | `Stroke` | 可 | — | GRS | — | 線。キーが無いとき、GRS は枠線を描かない |
-| AT-100 | `TaskStyle` | `taskShape` | 列挙（4 値） | 可 | — | GRS | — | バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。"dumbbell"（両端に点のある細い線）。**省いたタスクは `'rectangle'` で描く** |
-| AT-101 | `TaskStyle` | `milestoneShape` | 列挙（15 値） | 可 | — | GRS | — | マイルストーンマークの形（マイルストーンのときだけ）。**省いたマイルストーンは `'diamond'` で描く** |
+| AT-100 | `TaskStyle` | `taskShape` | 列挙（4 値） | 可 | — | GRS | — | バーの形（マイルストーンでないときだけ）。マイルストーンでないタスクの予定バーと実績バーの形。"dumbbell"（両端に点のある細い線）。マイルストーンでないタスクは必ず持ち、マイルストーンのタスクは持たない（`Task` の `allOf`）。キーを持たないタスクをバーとして描くとき（表 T-339 の `BL-2`）、GRS は `'rectangle'` で描く |
+| AT-101 | `TaskStyle` | `milestoneShape` | 列挙（15 値） | 可 | — | GRS | — | マイルストーンマークの形（マイルストーンのときだけ）。マイルストーンのタスクは必ず持ち、マイルストーンでないタスクは持たない（`Task` の `allOf`）。キーを持たないタスクをマイルストーンとして描くとき（表 T-339 の `BL-2`）、GRS は `'diamond'` で描く |
 | AT-102 | `TaskStyle` | `fill` | `Paint` | 可 | — | GRS | — | 塗り。予定バー（マイルストーンではマイルストーンマーク）の塗り。キーが無いと塗りは無い |
 | AT-103 | `TaskStyle` | `stroke` | `Stroke` | 可 | — | GRS | — | 縁。予定バーと実績バー（マイルストーンではマイルストーンマーク）の枠線 |
 | AT-242 | `TaskGroupStyle` | `color` | `TaskGroupColor` | 否 | — | GRS | — | 帯の色 |

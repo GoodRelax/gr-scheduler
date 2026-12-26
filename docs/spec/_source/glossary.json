@@ -2478,6 +2478,7 @@
     "JDG-3509",
     "JDG-3513"
    ],
+   "xSpecTableRowId": "VK-5",
    "xUses": [
     "spec"
    ]
@@ -2499,6 +2500,7 @@
     "JDG-3509",
     "JDG-3513"
    ],
+   "xSpecTableRowId": "VK-6",
    "xUses": [
     "spec"
    ]
@@ -2520,6 +2522,7 @@
     "JDG-3509",
     "JDG-3513"
    ],
+   "xSpecTableRowId": "VK-7",
    "xUses": [
     "spec"
    ]
@@ -2540,6 +2543,7 @@
     "JDG-3509",
     "JDG-3513"
    ],
+   "xSpecTableRowId": "VK-8",
    "xUses": [
     "spec"
    ]

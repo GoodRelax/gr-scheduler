@@ -946,7 +946,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 32
+   "count": 36
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -986,7 +986,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec UIDs",
-   "count": 50
+   "count": 54
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1682,7 +1682,7 @@
    "IP": 5,
    "IR": 4,
    "ISS": 1,
-   "IX": 16,
+   "IX": 17,
    "L": 2,
    "LM": 26,
    "LP": 8,
@@ -1812,7 +1812,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 24
+   "OPQ": 25
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 30,
@@ -1833,8 +1833,8 @@
    "N": 15,
    "P": 21,
    "U": 68,
-   "VK": 4,
-   "X": 5
+   "VK": 8,
+   "X": 6
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 17,

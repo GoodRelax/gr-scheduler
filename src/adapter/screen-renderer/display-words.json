@@ -7660,15 +7660,15 @@
   {
    "part": "settled",
    "text": {
-    "ja": "全体のスケジュールを {days} 日押し出した（完了済み）",
-    "en": "Pushed the whole schedule out by {days} working days (finished)"
+    "ja": "完了済みのタスクが、全体のスケジュールを {days} 日遅らせた",
+    "en": "The finished task delayed the whole schedule by {days} working days"
    }
   },
   {
    "part": "settledWhenTimeShown",
    "text": {
-    "ja": "全体のスケジュールを {amount} 押し出した（完了済み）",
-    "en": "Pushed the whole schedule out by {amount} (finished)"
+    "ja": "完了済みのタスクが、全体のスケジュールを {amount} 遅らせた",
+    "en": "The finished task delayed the whole schedule by {amount}"
    }
   },
   {

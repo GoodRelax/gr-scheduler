@@ -29,7 +29,7 @@ const CH_6_2_ID = '刊行するスキーマの `$id` は、`_assets/tbl-settings
 // Spec: IMPS-1384
 const CH_6_2_WRITTEN_FIRST =
   '`GRS JSON` をエクスポートするとき、`GRS` は、ルートの先頭の鍵に `"$schema"` を書くこと。`GRS` は、`"$schema"` の値を `S-540` の所とすること。'
-const CH_6_2_ROOT_ACCEPTS = '刊行するスキーマのルートは、`"$schema"` を必須の鍵として受けること。'
+const CH_6_2_ROOT_ACCEPTS = '刊行するスキーマのルートは、`"$schema"` を鍵として受けること。'
 const CH_6_2_NOT_REFUSED_BY_VALUE = '`GRS JSON` を読むとき、`GRS` は、`"$schema"` の値を理由に文書を拒まないこと。'
 const CH_6_2_LEDGER = '刊行するスキーマは、ルートの注釈の語 `x-grsChanges` に、変更の台帳を配列で持つこと。'
 const CH_6_2_NO_LEDGER_WRITTEN = '`GRS JSON` をエクスポートするとき、`GRS` は、変更の台帳を載せないこと。'
