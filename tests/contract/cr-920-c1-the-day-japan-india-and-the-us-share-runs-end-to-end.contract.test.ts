@@ -203,7 +203,7 @@ describe('MG-15 end to end: the US results merged into the Japan plan land in Ja
     const told = await takenIn(built, 'us-results.json', jsonBytes(file), 'IC-72')
     const test = taskNamed(built, 'Integration Test')
     expect([test?.start, test?.finish]).toEqual(['2027-01-12T12:30:00', '2027-01-13T10:00:00'])
-    expect(told).toContain('時差か小数秒の付いた日時 1 個を、文書のタイムゾーン（UTC+09:00）の時刻に直して')
+    expect(told).toContain('時差か小数秒の付いた日時 1 個を、文書のタイムゾーン（UTC+09:00）の時刻に直しました')
     expect(told).toContain(RS_113_JA)
   })
 
@@ -233,16 +233,17 @@ describe('MG-15 end to end: the US plan overlaid as the baseline lands in Japan 
 })
 
 describe('MG-15 for MSPDI: a merged MSPDI holds no time zone, so its values read in the current document', () => {
-  it('on a PC in UTC+05:30, a start of 09:00 lands at 09:00 and a start of 09:00-08:00 lands at 02:00 the next day in Japan', async () => {
-    vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-330)
+  it('in a UTC+05:30 document on a PC in UTC+09:00, A at 09:00 stays 09:00 and B at 09:00+09:00 lands 05:30, with RS-112 1 and no RS-113', async () => {
+    vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-540)
     try {
-      const built = await shellStage({ document: japan() })
+      const built = await shellStage({ document: documentIn('+05:30', 'India plan', [{ name: 'Fix', start: '2027-01-13T09:00:00', finish: '2027-01-15T18:00:00' }]) })
       // Why: a project name or start date of its own would ask the profile question the shell does not ask yet (MG-4, OPQ-25).
-      const xml = mspdiText({ tasks: mspdiTask(31, '2027-01-12T09:00:00', '2027-01-12T17:00:00') + mspdiTask(32, '2027-01-12T09:00:00-08:00', '2027-01-13T17:00:00') })
+      const xml = mspdiText({ tasks: mspdiTask(31, '2027-01-04T09:00:00', '2027-01-04T17:00:00') + mspdiTask(32, '2027-01-04T09:00:00+09:00', '2027-01-04T17:00:00') })
         .replace('<Name>Side times</Name>', '').replace('<StartDate>2026-04-06T08:00:00</StartDate>', '')
-      const told = await takenIn(built, 'us.xml', new TextEncoder().encode(xml), 'IC-72')
-      const startOf = (uid: number) => built.loop.document().scheduleData.tasks?.find((one) => one.uid === uid || one.name === `M${uid}`)?.start
-      expect([startOf(31), startOf(32)]).toEqual(['2027-01-12T09:00:00', '2027-01-13T02:00:00'])
+      const told = await takenIn(built, 'master.xml', new TextEncoder().encode(xml), 'IC-72')
+      const startOf = (uid: number) => built.loop.document().scheduleData.tasks?.find((one) => one.name === `M${uid}`)?.start
+      expect([startOf(31), startOf(32)]).toEqual(['2027-01-04T09:00:00', '2027-01-04T05:30:00'])
+      expect(told).toContain('時差か小数秒の付いた日時 1 個を、文書のタイムゾーン（UTC+05:30）の時刻に直しました')
       expect(told).not.toContain('取り込んだ文書の時刻を')
     } finally {
       vi.restoreAllMocks()
@@ -250,3 +251,116 @@ describe('MG-15 for MSPDI: a merged MSPDI holds no time zone, so its values read
   })
 })
 
+const COMMENT = 'c9200000-0000-4000-8000-000000000001'
+const HIGHLIGHT = 'c9200000-0000-4000-8000-0000000000a1'
+const THEME = { type: 'theme' } as const
+
+describe('IMPS-2110 with MG-15: a US document with offsets merged into Japan converts each value once and counts it once', () => {
+  it('Integration Test runs 02:00 to 10:00, Report starts 13:30, the Highlight Box keeps its day, the Leader Target lands 08:00', async () => {
+    const built = await shellStage({ document: japan() })
+    const base = usFile([
+      { uid: 11, name: 'Integration Test', start: '2027-01-12T09:00:00', finish: '2027-01-12T17:00:00-08:00' },
+      { uid: 12, name: 'Report', start: '2027-01-12T10:00:00+05:30', finish: '2027-01-14T17:00:00' },
+    ])
+    const file = {
+      ...base,
+      scheduleData: {
+        ...base.scheduleData,
+        commentBoxes: [{
+          id: COMMENT, text: 'Waiting', style: { fill: { color: THEME }, font: { color: THEME, sizePx: 12 } },
+          leaderTarget: { type: 'freePoint', dateTime: '2027-01-12T15:00:00', taskGroupId: THERE_TASK_GROUP, taskGroupTopOffsetPercent: 50 },
+          bodyOffsetPx: { dx: 10, dy: -10 },
+        }],
+        highlightBoxes: [{
+          id: HIGHLIGHT, style: { fill: { color: THEME, opacityPercent: 50 } }, firstDay: '2027-01-12', lastDay: '2027-01-14',
+          firstTaskGroupId: THERE_TASK_GROUP, lastTaskGroupId: THERE_TASK_GROUP,
+        }],
+      },
+    } as Document
+    const told = await takenIn(built, 'us-results.json', jsonBytes(file), 'IC-72')
+    const test = taskNamed(built, 'Integration Test')
+    expect([test?.start, test?.finish]).toEqual(['2027-01-13T02:00:00', '2027-01-13T10:00:00'])
+    expect(taskNamed(built, 'Report')?.start).toBe('2027-01-12T13:30:00')
+    const held = built.loop.document().scheduleData
+    expect(held.highlightBoxes?.find((one) => one.id === HIGHLIGHT)?.firstDay).toBe('2027-01-12')
+    const leader = held.commentBoxes?.find((one) => one.id === COMMENT)?.leaderTarget
+    expect(leader?.type === 'freePoint' ? leader.dateTime : null).toBe('2027-01-13T08:00:00')
+    expect(told.split('時差か小数秒の付いた日時 2 個を').length - 1, 'RS-112 once, counting 2').toBe(1)
+    expect(told.split(RS_113_JA).length - 1, 'RS-113 once').toBe(1)
+  })
+})
+
+describe('IMPS-764: a conversion crosses a day, a month and a year', () => {
+  it.each([
+    ['+09:00', '2026-12-31T20:00:00-08:00', '2027-01-01T13:00:00'],
+    ['+09:00', '2027-01-31T23:00:00Z', '2027-02-01T08:00:00'],
+    ['-08:00', '2027-03-01T05:00:00+09:00', '2027-02-28T12:00:00'],
+    ['+05:30', '2027-01-04T09:00:00+05:45', '2027-01-04T08:45:00'],
+    ['+09:00', '2027-01-04T09:00:00-00:00', '2027-01-04T18:00:00'],
+  ])('a GRS JSON of UTC%s opened with Close starting %s starts %s', async (zone, value, converted) => {
+    const built = await shellStage({ document: documentIn(zone, 'Held', [{ name: 'Kept' }]) })
+    const file = documentIn(zone, 'Close plan', [{ name: 'Close', start: value, finish: '2027-03-31T18:00:00' }])
+    await replacedBy(built, 'close.json', jsonBytes(file))
+    expect(taskNamed(built, 'Close')?.start).toBe(converted)
+  })
+})
+
+describe('IMPS-764 with FR-341: a converted value is judged where it lands', () => {
+  const droppedNames = (built: ShellStage): readonly unknown[] => {
+    const found: unknown[] = []
+    const walk = (value: unknown): void => {
+      if (value === null || typeof value !== 'object') return
+      const row = value as Record<string, unknown>
+      if (Array.isArray(row['droppedTaskNames'])) found.push(...row['droppedTaskNames'])
+      for (const inner of Object.values(row)) walk(inner)
+    }
+    walk(built.last())
+    return found
+  }
+
+  it('Old, converted out of the accepted range, drops under RS-50 uncounted; Edge, converted into it, opens at 1984-01-01 00:00', async () => {
+    const built = await shellStage({ document: documentIn('-08:00', 'Held', [{ name: 'Kept' }]) })
+    const file = documentIn('-08:00', 'Range plan', [
+      { name: 'Old', start: '1984-01-01T05:00:00+09:00', finish: '1984-02-01T17:00:00' },
+      { name: 'Edge', start: '1983-12-31T23:00:00-09:00', finish: '1984-02-01T17:00:00' },
+    ])
+    await built.open(built.file('range.json', jsonBytes(file)))
+    await built.press(OPEN_CHOOSER(), 'IC-71')
+    if (built.last().confirmation !== null) await built.answer('proceed')
+    expect(droppedNames(built)).toContain('Old')
+    const told = toldTexts(built)
+    await closeImportReport(built)
+    expect(taskNamed(built, 'Old')).toBeUndefined()
+    expect(taskNamed(built, 'Edge')?.start).toBe('1984-01-01T00:00:00')
+    expect(told).toContain('時差か小数秒の付いた日時 1 個を')
+  })
+
+  it('Swap, whose converted start falls after its finish, is handled as any task whose finish is before its start (IV-10)', async () => {
+    const zoned = documentIn('+09:00', 'Swap plan', [{ name: 'Swap', start: '2027-01-12T09:00:00-08:00', finish: '2027-01-12T17:00:00' }])
+    const plain = documentIn('+09:00', 'Swap plan', [{ name: 'Swap', start: '2027-01-13T02:00:00', finish: '2027-01-12T17:00:00' }])
+    const toldFor = async (file: Document): Promise<string> => {
+      const built = await shellStage({ document: japan() })
+      await built.open(built.file('swap.json', jsonBytes(file)))
+      return toldTexts(built)
+    }
+    const told = await toldFor(zoned)
+    expect(told).not.toBe('')
+    expect(told).toBe(await toldFor(plain))
+  })
+})
+
+describe('IMPS-764: a command batch that switches the time zone converts each command in the zone it is applied in', () => {
+  it('setScheduleDataTimeZone to UTC+05:30, then editTask Fix 09:00Z, gives the start 14:30', async () => {
+    const built = await shellStage({ document: japan() })
+    const api = agentOf(built)
+    const outcome = api.applyCommands({
+      expectedStamp: api.readStamp(),
+      commands: [
+        { type: 'setScheduleDataTimeZone', scheduleDataTimeZone: { utcOffset: '+05:30' } },
+        { type: 'editTask', taskUid: 1, set: { start: '2027-01-13T09:00:00Z' } },
+      ],
+    } as never)
+    expect(outcome.isAccepted, JSON.stringify(outcome)).toBe(true)
+    expect(api.readDocument(false, [], []).scheduleData.tasks?.find((one) => one.uid === 1)?.start).toBe('2027-01-13T14:30:00')
+  })
+})
