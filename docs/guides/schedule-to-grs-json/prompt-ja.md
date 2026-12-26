@@ -1,7 +1,7 @@
-# 日程の画像・スライド・表を GRS JSON に変える AI プロンプト
+# スケジュールの画像・スライド・表を GRS JSON に変える AI プロンプト
 
 作図ソフト（PowerPoint など）や表計算ソフト（Excel など）で描いたスケジュール、またはその画面の画像を AI に渡し、GRS で開ける `GRS JSON` を作らせるためのプロンプトです。
-色・グラデーション・形状・端の傾き・横並びを、できるだけ元の日程に合わせます。
+色・グラデーション・形状・端の傾き・横並びを、できるだけ元のスケジュールに合わせます。
 英語版は [prompt-en.md](prompt-en.md) です。
 
 ## 使い方
@@ -9,7 +9,7 @@
 1. 次の 2 つのファイルをダウンロードします。リンクを開き、ファイルの画面にあるダウンロードのボタン（Download raw file）を押します。git は要りません。
    - [grs-skeleton.json](grs-skeleton.json)（空の GRS 文書。スキーマに照らして通ることを確かめてある）
    - [grs-document.schema.json](../../spec/_source/grs-document.schema.json)（GRS JSON の形の正）
-2. AI（画像とファイルを読めるもの）に、変えたい日程（画像・スライドのファイル・表のファイル、どれでも可。複数でも可）と、1. の 2 つのファイルを添付します。
+2. AI（画像とファイルを読めるもの）に、変えたいスケジュール（画像・スライドのファイル・表のファイル、どれでも可。複数でも可）と、1. の 2 つのファイルを添付します。
 3. 下の「プロンプト」のブロックをそのまま貼ります。`［ ］` の所は書き換えます。
 4. AI が返した JSON を `〜.json` として保存し、GRS の開く操作で開きます。
 5. AI が挙げた「推定したこと」の表を見て、主な日付・色・タスクグループの分け方を原本と照らします。
@@ -19,10 +19,10 @@
 ## プロンプト
 
 ````text
-あなたは日程の読み取りと変換の専門家です。添付した日程（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端の傾き・横並びも、できるだけ元の日程に合わせてください。
+あなたはスケジュールの読み取りと変換の専門家です。添付したスケジュール（画像・スライド・表）を読み、GRS というガントチャートのツールで開ける「GRS JSON」を 1 つ作ってください。日付だけでなく、色・グラデーション・形状・端の傾き・横並びも、できるだけ元のスケジュールに合わせてください。
 
 # 添付
-- 日程の原本: ［ファイル名。複数なら全部］
+- スケジュールの原本: ［ファイル名。複数なら全部］
 - grs-skeleton.json: 空の GRS 文書。これを土台にする
 - grs-document.schema.json: 形の正（JSON Schema 2020-12）。添付があればこれに厳密に従う
 
@@ -94,7 +94,7 @@
      - 両端に点がある線（*----*）: "dumbbell"
    - マイルストーンは taskShape を持たない。milestoneShape を "circle" / "hexagon" / "pentagon" / "diamond" / "square" / "star" / "triangleUp" / "triangleDown" / "file" / "box" / "floppyDisk" / "cylinder" / "meetingPeople" / "smilingFace" / "beerMug" から最も近いものにする。どれにも当たらない記号では milestoneShape を書かない。
    - fill は {"color": 塗りの色}、stroke は {"color": 輪郭の線の色, "widthPx": 輪郭の太さ}。どちらも原本の色から「色の合わせ方」に従って選ぶ。塗りが無い（輪郭だけの）バーは fill を、輪郭が無いバーは stroke を書かない。fill と stroke を両方とも書かないことはしない。
-   - 色のグラデーションは元の日程に合わせる:
+   - 色のグラデーションは元のスケジュールに合わせる:
      - 背景の色や透明へ薄れていくグラデーションは、濃い側の色を塗りにし、薄れる部分を 6. の傾きで表す。
      - 2 つの色のあいだのグラデーションは、バーの面積の広いほうの色（半々なら中央の色）を塗りにし、「合わせきれなかったこと」に書く。
    - 原本で最も多く使われているバーの色は、パレットの色の代わりに {"type": "theme"} にし、documentSettings.themeHue をその色に最も近い色相の名にする。名は "blue" "blueGreen" "green" "yellowGreen" "yellow" "orange" "red" "redPurple" "purple" "indigo" の 10 語。テーマの色はテーマの色相で描かれ、実績のバーや印の色もそれに揃う。原本がほぼ無彩色なら themeHue は "blue" のままにする。
@@ -103,7 +103,7 @@
 9. 担当（読み取れたときだけ）
    - scheduleData.resources に {"uid": 整数, "name": 担当名, "type": 1, "isCostResource": false}、scheduleData.assignments に {"uid": 整数, "taskUid": uid, "resourceUid": 担当の uid}。uid はタスクと別に 1 から振ってよい。
 10. project
-   - scheduleData.project の name と title に元の日程の題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。
+   - scheduleData.project の name と title に元のスケジュールの題名、startDate に最も早い予定の開始日、statusDate に原本の「今日」の線の日（無ければ書かない）を入れる。
    - documentSettings.themeHue は 8. のとおり。
 
 # 画像を読むときの決まり
@@ -131,7 +131,7 @@
 
 ## 形の例
 
-原本が英語の日程で、見出しのタスクグループ 1 つと、その下の子のタスクグループ 1 つ、タスク 4 つのときの、`schedule` の書き換える部分です。
+原本が英語のスケジュールで、見出しのタスクグループ 1 つと、その下の子のタスクグループ 1 つ、タスク 4 つのときの、`schedule` の書き換える部分です。
 
 - 「Draft the plan」: 終了側がグラデーションで薄れていくオレンジのバー（完了）。濃い側のオレンジを塗りにし、薄れる 5 日を終了側の傾き（finishSlopeCalendarDays）にした
 - 「Plan approved」・「Budget review」・「Budget approved」: 同じ高さに並んだ ◇・灰色のバー・◇。形状は混ざっているが 1 本の並びなので、3 つを 1 つの子のタスクグループに載せ、見出しを "Approvals" とした。見出しのタスクグループには「Draft the plan」もあるので、子のタスクグループを作った
@@ -320,4 +320,4 @@ python -c "import json,sys,jsonschema; s=json.load(open('grs-document.schema.jso
 
 - 形の正は `docs/spec/_source/grs-document.schema.json`（`docs/spec/05-07-design.md` の 6.2）。本書の決まりはそこと、同じ 6.1 の `IV-` の行、`docs/spec/01-04-requirements.md` の表 T-052（4.1）、表 T-012a の傾き（`FD-`）、表 T-014 の積み方（`ST-`）、表 T-017 のパレット（`CL-`）から写した。仕様が変わったら本書・英語版・`grs-skeleton.json` を見直すこと。
 - パレットの色の綴り（`dimGray` など）とテーマの色相の名は、ベータ版のスキーマが決めたものに合わせた。ベータ版の形は凍結されている（JDG-3807）ので、アルファ版の鍵（`taskVisuals`・`fadeInDays`・`carry` など）を名指すプロンプトは古い。
-- `grs-skeleton.json` は同じ雛形から、日程の中身を空にしタスクグループを 1 つだけ残して作った。ベータ版の文書である（`tools/grs-json-converter/alpha-to-beta.mjs` で書き出した）。⚠️ 生成物ではないので、`npm run gen:check` はずれを見ない。見るのは `.claude/skills/spec-graph-check/check.sh` の検査 75（`check-guide-grs-json.py`）である —— `grs-skeleton.json` と、それに各プロンプトの形の例を差し込んだものをスキーマに照らし、プロンプトがスキーマに無い鍵を名指すか、AI が一から書く `Task` ・ `TaskGroup` の必須の鍵を書き落とすと赤にする。許す値について本文が言うことは読まない。
+- `grs-skeleton.json` は同じ雛形から、スケジュールの中身を空にしタスクグループを 1 つだけ残して作った。ベータ版の文書である（`tools/grs-json-converter/alpha-to-beta.mjs` で書き出した）。⚠️ 生成物ではないので、`npm run gen:check` はずれを見ない。見るのは `.claude/skills/spec-graph-check/check.sh` の検査 75（`check-guide-grs-json.py`）である —— `grs-skeleton.json` と、それに各プロンプトの形の例を差し込んだものをスキーマに照らし、プロンプトがスキーマに無い鍵を名指すか、AI が一から書く `Task` ・ `TaskGroup` の必須の鍵を書き落とすと赤にする。許す値について本文が言うことは読まない。
