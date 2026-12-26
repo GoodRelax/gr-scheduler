@@ -56,7 +56,7 @@ const ENTRANCE_OUTER_WIDTH = S_138 + S_243 * 2 + S_237 * 2
 // Spec: HF-10
 const HEAD_RUN_ENTRANCES = (() => {
   const run = /左から\s*(.+?)の順に/.exec(unbroken(cellOf('T-051', 'HF-10', '規則')))
-  if (run === null) throw new Error('HF-10 names no head run order')
+  if (run?.[1] === undefined) throw new Error('HF-10 names no head run order')
   return run[1].split('・').length
 })()
 
