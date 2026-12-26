@@ -108,18 +108,27 @@ const VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY: readonly VerticalZoomKey[] = ['ratio',
 
 /** @purity pure */
 function writesOnly(command: EditSettingsCommand, keys: readonly SettingsKey[]): boolean {
-  const set = command.set ?? {}
-  const zoom = set.verticalZoom
-  const isOnlyZoomOutsideHistory = zoom === undefined || (Object.keys(zoom) as VerticalZoomKey[]).every((key) => VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.includes(key))
-  const setKeys = (Object.keys(set) as SettingsKey[]).filter((key) => key !== 'verticalZoom')
-  return isOnlyZoomOutsideHistory && setKeys.every((key) => keys.includes(key)) && command.clear === undefined
+  const setKeys = Object.keys(command.set ?? {}) as SettingsKey[]
+  return setKeys.every((key) => keys.includes(key)) && command.clear === undefined
 }
 
-// Spec: T-027, AG-10, IMPS-205, IMPS-218, UN-1, UN-2, UN-4, UN-6a, UN-15, UN-17, IMPS-1403, IMPS-157, IMPS-724
+// Spec: CM-120, UN-8, ZE-12
+// Why: CM-120 writes only the vertical zoom, which stays outside the history (JDG-3676).
+/** @purity pure */
+function isVerticalZoomOnly(command: Extract<DocumentCommand, { readonly type: 'editVerticalZoom' }>): boolean {
+  const zoom = command.set?.verticalZoom ?? {}
+  return (Object.keys(zoom) as VerticalZoomKey[]).every((key) => VERTICAL_ZOOM_KEYS_OUTSIDE_HISTORY.includes(key))
+}
+
+// Why: CM-102 and CM-117 to CM-119 are put in place by the page before the plan (CR-806, CR-919); reaching here, they write nothing.
+const PAGE_EXPANDED_COMMANDS: ReadonlySet<DocumentCommand['type']> = new Set(['zoomToFit', 'verticalZoomIn', 'verticalZoomOut', 'verticalZoomTo'])
+
+// Spec: T-027, AG-10, IMPS-205, IMPS-218, UN-1, UN-2, UN-4, UN-6a, UN-15, UN-17, IMPS-1403, IMPS-157, IMPS-724, ZE-12
 // Trap: change with KEYS_OUTSIDE_HISTORY; FR-031's zoomToFit (no step) and CM-72 (a step) stay apart (UN-8).
 /** @purity pure */
 function isUndoable(command: DocumentCommand): boolean {
-  if (command.type === 'zoomToFit') return false
+  if (PAGE_EXPANDED_COMMANDS.has(command.type)) return false
+  if (command.type === 'editVerticalZoom') return !isVerticalZoomOnly(command)
   return command.type !== 'editDocumentSettings' || !writesOnly(command, KEYS_OUTSIDE_HISTORY)
 }
 
@@ -205,11 +214,13 @@ function refusalOfStamp(declared: DocumentStamp | null | undefined, current: Doc
   return isMatched ? null : { step: 'WS-1', reason: 'staleStamp' }
 }
 
-// Spec: WS-2, UN-8, MH-4
+// Spec: WS-2, UN-8, MH-4, ZE-12
 /** @purity pure */
 function isViewOnly(commands: readonly DocumentCommand[]): boolean {
   return commands.length > 0 && commands.every((command) =>
-    command.type === 'zoomToFit' || (command.type === 'editDocumentSettings' && writesOnly(command, VIEW_PLACE_KEYS)))
+    PAGE_EXPANDED_COMMANDS.has(command.type)
+    || (command.type === 'editVerticalZoom' && isVerticalZoomOnly(command))
+    || (command.type === 'editDocumentSettings' && writesOnly(command, VIEW_PLACE_KEYS)))
 }
 
 // Spec: AG-9, WS-2, NT-7, RS-74

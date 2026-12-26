@@ -96,22 +96,36 @@ export function settingsAtDepth(settings: DocumentSettings, depth: number): Docu
   return { ...settings, verticalZoom: { ...settings.verticalZoom, automaticallyShownDepth: depth } }
 }
 
+// Spec: CM-111, CM-120, ZE-12
 // Why: only a vertical zoom step and the fit write the depth (JDG-3675); every other zoom write keeps the stored one.
+// The date axis goes in editDocumentSettings and the vertical axis in editVerticalZoom (CR-919).
 /** @purity pure */
-export function zoomSetOf(zoomX: number, zoomY: number): DocumentCommand {
-  return { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom: { ratio: zoomY } } }
+export function zoomSetOf(zoomX: number, zoomY: number): readonly DocumentCommand[] {
+  return [
+    { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE } },
+    { type: 'editVerticalZoom', set: { verticalZoom: { ratio: zoomY } } },
+  ]
 }
 
+// Spec: CM-111, CM-120, ZE-12
 /** @purity pure */
-export function verticalZoomSetOf(zoomX: number, to: VerticalZoomPlace): DocumentCommand {
-  const verticalZoom = { ratio: to.ratio, automaticallyShownDepth: to.depth }
-  return { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE, verticalZoom } }
+export function verticalZoomSetOf(zoomX: number, to: VerticalZoomPlace): readonly DocumentCommand[] {
+  return [
+    { type: 'editDocumentSettings', set: { dayWidthPx: zoomX * DAY_WIDTH_AT_ZOOM_ONE } },
+    verticalZoomWriteOf(to),
+  ]
+}
+
+// Spec: CM-120
+/** @purity pure */
+function verticalZoomWriteOf(to: VerticalZoomPlace): DocumentCommand {
+  return { type: 'editVerticalZoom', set: { verticalZoom: { ratio: to.ratio, automaticallyShownDepth: to.depth } } }
 }
 
 // Spec: FR-031, FR-055, HF-8, CM-72, T-328, IMPS-219, IMPS-220, IMPS-221, UN-17
 /** @purity pure */
 export function fitWrites(context: InputContext): readonly (readonly DocumentCommand[])[] {
-  return [[fitCommand(context)], [{ type: 'setTaskGroupShowModesToAutomaticExceptHidden' }]]
+  return [fitCommands(context), [{ type: 'setTaskGroupShowModesToAutomaticExceptHidden' }]]
 }
 
 const ZOOM_IN_ASKED: ShowModeEvent = { type: 'verticalZoomInRequested' }
@@ -265,6 +279,52 @@ export function verticalZoomAnswer(
   if (stepped === null && factor < 1) return { ...CONSUMED_ELSEWHERE, verticalZoomEndShown: { end: 'min', zoomY: on.y } }
   if (stepped === null) return { ...changedInOrder([conversion]), verticalZoomEndShown: { end: 'max', zoomY: on.y } }
   return zoomedAfter(conversion, factor, zoomWrites(context, null, stepped, pointerX, pointerY))
+}
+
+export type AgentVerticalZoomCommand =
+  | { readonly type: 'verticalZoomIn' }
+  | { readonly type: 'verticalZoomOut' }
+  | { readonly type: 'verticalZoomTo'; readonly targetRatio: number }
+
+/** @purity pure */
+function writesOfAnswer(answer: TranslatedInput): readonly DocumentCommand[] {
+  const action = answer.action
+  return action !== null && action.kind === 'changeDocument' ? action.writes.flat() : []
+}
+
+// Spec: ZE-9, ZE-6, FR-018
+// Why: every depth step of ZE-6's first sentence, until no deeper depth changes the drawn task groups.
+/** @purity pure */
+function deepestEffectiveDepthFrom(context: InputContext, on: ZoomOnScreen): number {
+  let depth = on.depth
+  for (let next = effectiveDepthFrom(context, { ...on, depth }, 1); next !== null; next = effectiveDepthFrom(context, { ...on, depth }, 1)) depth = next
+  return depth
+}
+
+// Spec: ZE-9, ZE-10, ZE-11, ZE-12, IMPS-1469, S-76
+/** @purity pure */
+function verticalZoomToWrites(context: InputContext, targetRatio: number): readonly DocumentCommand[] {
+  const on = zoomOnScreen(context)
+  if (targetRatio === on.y) return []
+  if (targetRatio < on.y) {
+    const ratio = verticalRatioWithinBounds(context, targetRatio)
+    return ratio === on.y ? [] : zoomWrites(context, null, { ratio, depth: on.depth }, null, null)
+  }
+  const conversion = zoomInConversionWrites(context)
+  const converted = convertedForZoomIn(context, conversion)
+  const depth = deepestEffectiveDepthFrom(converted, on)
+  const ratio = verticalRatioWithinBounds(converted, zoomYWithinCeiling(converted, on.x, targetRatio))
+  if (ratio === on.y && depth === on.depth) return conversion
+  return [...conversion, ...zoomWrites(context, null, { ratio, depth }, null, null)]
+}
+
+// Spec: CM-117, CM-118, CM-119, ZE-7, ZE-8, ZE-9, ZE-10, ZE-11, ZE-12
+// Why: the Agent API's vertical zoom takes the road of the vertical (+) and (-) buttons (JDG-3675), counted from the
+// screen drawn before the batch; the ZE-5 message is left out, since no person pressed (ZE-12).
+/** @purity pure */
+export function agentVerticalZoomWrites(context: InputContext, command: AgentVerticalZoomCommand): readonly DocumentCommand[] {
+  if (command.type === 'verticalZoomTo') return verticalZoomToWrites(context, command.targetRatio)
+  return writesOfAnswer(verticalZoomAnswer(context, keyZoomFactor(context, command.type === 'verticalZoomIn'), null, null))
 }
 
 // Spec: FR-016, MK-2, FR-018, FR-031, T-328, IMPS-222, IMPS-223
@@ -441,7 +501,7 @@ function zoomYWithinCeiling(context: InputContext, drawnZoomX: number, stepped: 
 }
 
 /** @purity pure */
-function zoomCommand(context: InputContext, zoomX: number | null, vertical: VerticalZoomPlace | null): DocumentCommand {
+function zoomCommands(context: InputContext, zoomX: number | null, vertical: VerticalZoomPlace | null): readonly DocumentCommand[] {
   const on = zoomOnScreen(context)
   const x = zoomX === null ? on.x : zoomX
   return vertical === null ? zoomSetOf(x, on.y) : verticalZoomSetOf(x, vertical)
@@ -621,7 +681,7 @@ function zoomWritesLaid(
   pointerY: number | null,
 ): ZoomWritesLaid {
   const place = placeHeldStill(context, zoomX, vertical, zoomCenterX(context, pointerX), zoomCenterY(context, pointerY))
-  return { writes: [...place.writes, zoomCommand(context, zoomX, vertical)], laid: place.laid }
+  return { writes: [...place.writes, ...zoomCommands(context, zoomX, vertical)], laid: place.laid }
 }
 
 // Spec: FR-016
@@ -770,7 +830,7 @@ export function statusLineWrites(context: InputContext): readonly DocumentComman
 // Why: a picture drawn at the fit stores no zoom; a place written alone moves the next picture to the stored zoom (DFC-2410).
 /** @purity pure */
 export function unstoredZoomWrites(context: InputContext): readonly DocumentCommand[] {
-  return (context.isPictureAtStoredZoom ?? isPlaceSeatedIn(context)) ? [] : [zoomCommand(context, null, null)]
+  return (context.isPictureAtStoredZoom ?? isPlaceSeatedIn(context)) ? [] : zoomCommands(context, null, null)
 }
 
 /** @purity pure */
@@ -798,9 +858,9 @@ export function statusLineCentered(context: InputContext, date: string): readonl
   return isScrollPositionInForce(context, to) ? [] : [scrollPositionWrite(to)]
 }
 
-// Spec: SK-18, FR-055
+// Spec: SK-18, FR-055, CM-120
 /** @purity pure */
-function fitCommand(context: InputContext): DocumentCommand {
+function fitCommands(context: InputContext): readonly DocumentCommand[] {
   const schedule = scheduleDataOf(context)
   const fitted = fittedNow(context, context.layout.shownTaskUids ?? null)
   const fittedPlace = heldScrollAnchorOf({ scrollPosition: fitted.scrollPosition })
@@ -817,14 +877,16 @@ function fitCommand(context: InputContext): DocumentCommand {
     scrollDateFraction: fixed === null ? place.scrollDateFraction : 0,
     scrollTaskGroupFraction: 0,
   }
-  return {
-    type: 'editDocumentSettings',
-    set: {
-      dayWidthPx: fixed === null ? fitted.dayWidthPx : fixed.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
-      verticalZoom: { ratio: fitted.verticalZoomRatio, automaticallyShownDepth: fitted.automaticallyShownDepth },
-      scrollPosition: scrollPositionOf(placed),
+  return [
+    {
+      type: 'editDocumentSettings',
+      set: {
+        dayWidthPx: fixed === null ? fitted.dayWidthPx : fixed.zoomX * DAY_WIDTH_AT_ZOOM_ONE,
+        scrollPosition: scrollPositionOf(placed),
+      },
     },
-  }
+    verticalZoomWriteOf({ ratio: fitted.verticalZoomRatio, depth: fitted.automaticallyShownDepth }),
+  ]
 }
 
 // Spec: FX-3, FX-1, S-75

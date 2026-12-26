@@ -26,7 +26,7 @@ const memberNamed = (name: string): PrintedMember => {
 const GLOSSARY = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-glossary.md'), 'utf8'))
 
 const GLOSSARY_POINTER = '表 T-107（`Agent API` のメンバ）と、その呼び方（引数・型・戻り値）は `_assets/tbl-agent-api-members.md` が持つ'
-const VERSION_SENTENCE = 'いまの版は `1.1.0` である（`AM-1` が返す値）。'
+const VERSION_SENTENCE = 'いまの版は `2.0.0` である（`AM-1` が返す値）。'
 // Why: CR-822 (JDG-2985) keeps the promise here; when and how the version is raised is docs/development-rules/10-versions.md.
 const CHANGE_RAISES_VERSION =
   '版は、文書の形式の版（`FR-073`）と同じ書式の semver（`MAJOR.MINOR.PATCH`）である —— 呼び方が変われば、版はそれまでのどの版よりも大きくなる（表 T-035 の `AG-1`）。'
@@ -34,7 +34,8 @@ const TWENTY_TWO = '**`Agent API` は 1 つの面に 30 のメンバをフラッ
 const CALL_SHAPES_ARE_GENERATED =
   '呼び方（引数の名・型・意味と戻り値）は本表と 表 T-400 が持つ** —— コードの `AgentApi` の型と、MCP の道具の入力の形は本表の原稿から生成し、手で書かない'
 
-const AM_25_STATUS = 'ステータス（`SQ-5`）は、遅延診断を出していないときの値（`PM-4` か 表 T-019a の状態）で返す'
+// Spec: AM-25, AV-40 (CR-919)
+const AM_25_STATUS = 'ステータスの列（`SQ-5`）は、遅延診断を出していないときの値（行の `progressStatus` と `progressStatusMark` —— `AV-40`）で返す'
 const AM_25_DIAGNOSIS_ELSEWHERE = '診断の値（表 T-315 の `DG-1` 〜 `DG-3`）は `AM-19` の 表 T-317 の `DX-8` が返す'
 const AM_25_NO_DIAGNOSIS = '遅延診断はしない'
 const AM_25_POINTS_AT_19 = '正確な遅延の解析には遅延診断（`readDelayDiagnosis`、`AM-19`）が要る'
@@ -48,7 +49,7 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
   ['AM-36', 'readPageUrl', [], 'PageConnection'],
   ['AM-37', 'openPageInBrowser', [], 'PageOpeningOutcome'],
   ['AM-30', 'readSchema', ["part: 'document' | 'commands' | 'notes'", 'defs: readonly string[]', 'returnsWholeSchema: boolean', 'requestedGrsJsonVersion: string'], 'string'],
-  ['AM-3', 'readDocument', ['includesPassthrough: boolean', 'taskUids: readonly number[]', 'parts: readonly string[]'], 'ScheduleDocument'],
+  ['AM-3', 'readDocument', ['includesPassthrough: boolean', 'taskUids: readonly number[]', 'parts: readonly DocumentPartName[]'], 'ScheduleDocument'],
   ['AM-4', 'readStamp', [], 'DocumentStamp'],
   ['AM-5', 'readSelection', [], 'Selection'],
   ['AM-25', 'readSearchRows', ['word: string', 'followsScreenFiltersAndSort: boolean', 'offset: number', 'limit: number'], 'SearchWindowPage'],
@@ -65,7 +66,7 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
     'TableRowsOutcome',
   ],
   ['AM-26', 'readDrawnTasks', [], 'DrawnTasks'],
-  ['AM-19', 'readDelayDiagnosis', ['parts: readonly string[]', 'limit: number'], 'DelayDiagnosisReport'],
+  ['AM-19', 'readDelayDiagnosis', ['parts: readonly DelayDiagnosisPartName[]', 'limit: number'], 'DelayDiagnosisReport'],
   ['AM-7', 'applyCommands', ['request: WriteRequest'], 'WriteOutcome'],
   ['AM-8', 'importDocument', ['source: ImportSource'], 'Promise<ImportOutcome>'],
   ['AM-29', 'requestOpenFile', [], 'ImportOutcome'],

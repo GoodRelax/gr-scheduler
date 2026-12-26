@@ -33,14 +33,28 @@ const descriptionOf = (name: string): string => {
 
 interface Row {
   readonly taskUid: number
-  readonly progressMarker: unknown
+  readonly progressStatusMark: unknown
   readonly milestone: unknown
 }
+
+// Spec: AV-40, T-021, T-315
+// Why: AV-40 names each mark by a word, not by its row id (BGQA97 Q1, CR-919).
+const MARK_WORD_OF_ROW: Readonly<Record<string, string>> = {
+  'PM-1a': 'notStarted',
+  'PM-1': 'inProgress',
+  'PM-2': 'finished',
+  'PM-3': 'suspended',
+  'PM-4': 'delay',
+  'DG-1': 'unreliable',
+  'DG-2': 'bottleneck',
+  'DG-3': 'bottleneckPath',
+}
+const DIAGNOSIS_MARK_WORDS = ['DG-1', 'DG-2', 'DG-3'].map((row) => MARK_WORD_OF_ROW[row])
 
 const rowsOf = (stage: WindowStage): readonly Row[] =>
   readSearchRowsOf(agentApiOf(stage), '').taskRows.map((one) => ({
     taskUid: Number(one['taskUid']),
-    progressMarker: one['progressMarker'],
+    progressStatusMark: one['progressStatusMark'],
     milestone: one['milestone'],
   }))
 
@@ -48,7 +62,7 @@ function expectMarkersWithoutDiagnosis(rows: readonly Row[]): void {
   expect(rows.map((one) => one.taskUid).sort((a, b) => a - b)).toEqual(MARKER_TASKS.map((one) => one.uid).sort((a, b) => a - b))
   for (const row of rows) {
     const task = markerTask(row.taskUid)
-    expect(row.progressMarker, `${task.name}: the marker without the diagnosis`).toBe(markerWithoutDiagnosis(task))
+    expect(row.progressStatusMark, `${task.name}: the marker without the diagnosis`).toBe(MARK_WORD_OF_ROW[markerWithoutDiagnosis(task)])
     expect(row.milestone, `${task.name}: Task.milestone`).toBe(task.spec.milestone === true)
   }
 }
@@ -74,7 +88,7 @@ describe('T-107 AM-25 / AM-19 -- the manuscript these cases read', () => {
 
 // Spec: T-107, AM-25, PM-4, DG-1, DG-2, DG-3
 describe(`T-107 AM-25 readSearchRows -- ${AM_25_STATUS}`, () => {
-  it('without the diagnosis each task row carries progressMarker (PM-4 when late) and milestone', async () => {
+  it('without the diagnosis each task row carries progressStatusMark (delay when late, PM-4) and milestone', async () => {
     expectMarkersWithoutDiagnosis(rowsOf(await stageIn(markerDocument(), 'ja')))
   })
 
@@ -83,7 +97,7 @@ describe(`T-107 AM-25 readSearchRows -- ${AM_25_STATUS}`, () => {
     await stage.press('IC-107')
     expect(stage.last().searchPanel ?? null, 'premise: the Search Window is not needed for AM-25').toBeNull()
     const rows = rowsOf(stage)
-    expect(rows.filter((one) => String(one.progressMarker).startsWith('DG-'))).toEqual([])
+    expect(rows.filter((one) => DIAGNOSIS_MARK_WORDS.includes(String(one.progressStatusMark)))).toEqual([])
     expectMarkersWithoutDiagnosis(rows)
   })
 

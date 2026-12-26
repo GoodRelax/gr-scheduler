@@ -314,10 +314,10 @@ function farEndZoomWrites(
   // Why: a picture drawn at the fit (OP-10) stores no zoom; the drawn zoom goes with the place so it stays.
   if (undrawnTaskGroupDepth === null && isAtStoredZoom) return []
   const drawnZoom = zoomOnScreen(context)
-  if (undrawnTaskGroupDepth === null) return [zoomSetOf(drawnZoom.x, drawnZoom.y)]
+  if (undrawnTaskGroupDepth === null) return zoomSetOf(drawnZoom.x, drawnZoom.y)
   const depth = Math.max(drawnZoom.depth, undrawnTaskGroupDepth)
   const to = { ratio: drawnZoom.y, depth }
-  return [verticalZoomSetOf(drawnZoom.x, to)]
+  return verticalZoomSetOf(drawnZoom.x, to)
 }
 
 // Spec: PE-8, PE-10

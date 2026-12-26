@@ -40,7 +40,15 @@ const PAGE_HTML = new Uint8Array(Buffer.from('<!doctype html><html><body>page</b
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-// Why: the confirmed names of table T-108 are read from the printed table, in table order, never typed here.
+// Why: a row whose manuscript says agent: false (CM-120) is a screen-only command, kept out of every AI input (CR-919).
+function screenOnlyCommandNames(): ReadonlySet<string> {
+  const manuscript = JSON.parse(readRepoFile(join(SPEC, '_source', 'document-commands.json'), 'utf8')) as {
+    rows: { name: string; agent?: boolean }[]
+  }
+  return new Set(manuscript.rows.filter((row) => row.agent === false).map((row) => row.name))
+}
+
+// Why: the confirmed names of table T-108 that the AI may send are read from the printed table, in table order, never typed here.
 function commandNamesOfT108(): string[] {
   const text = readRepoFile(join(SPEC, '_assets', 'tbl-document-commands.md'), 'utf8')
   const names: string[] = []
@@ -51,7 +59,8 @@ function commandNamesOfT108(): string[] {
     if (name === undefined) throw new Error(`no confirmed name in the row: ${line.slice(0, 60)}`)
     names.push(name)
   }
-  return names
+  const screenOnly = screenOnlyCommandNames()
+  return names.filter((name) => !screenOnly.has(name))
 }
 
 interface Tool {

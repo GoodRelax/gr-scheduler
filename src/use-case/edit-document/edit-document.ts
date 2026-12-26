@@ -200,15 +200,14 @@ export type CommandRefusalReason =
   | 'notImplemented'
   | 'fieldSetAndCleared'
 
-// Spec: AV-22, AG-3
+// Spec: AV-22, AG-3, AG-15
+// Why: no field names a retired name: a retired name is refused by the schema check like any other fault (JDG-4836).
 export interface CommandRefusal {
   readonly commandIndex: number
   readonly commandType: string
   readonly jsonPointer?: string
   readonly reason: CommandRefusalReason
   readonly message: string
-  readonly sentName?: string
-  readonly replacementName?: string
   readonly min?: number
   readonly max?: number
 }

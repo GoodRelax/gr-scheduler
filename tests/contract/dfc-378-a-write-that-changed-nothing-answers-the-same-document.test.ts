@@ -220,12 +220,11 @@ describe('EditDocumentSettings -- the presentation arms answer the same document
     // Trap: an arm comparing the value it was handed, not the clamped result,
     // would answer a new document even though the clamp writes nothing.
     const document = documentOf({ documentSettings: { dayWidthPx: DAY_WIDTH_MAX, verticalZoom: { ratio: 1 } } })
-    const result = editDocumentSettings(
-      document,
-      { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_MAX * 2, verticalZoom: { ratio: 1 } } },
-      LIMITS,
-    )
+    const result = editDocumentSettings(document, { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_MAX * 2 } }, LIMITS)
     expect(result.ok && result.document === document).toBe(true)
+    // Spec: CM-120 (CR-919): the vertical zoom's own command answers the same document alike
+    const vertical = editDocumentSettings(document, { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 1 } } }, LIMITS)
+    expect(vertical.ok && vertical.document === document).toBe(true)
   })
 
   it('CM-111 editDocumentSettings -- the anchor pair and its two fractions', () => {

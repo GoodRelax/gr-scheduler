@@ -58,7 +58,7 @@ export interface SearchJumpLanding {
 }
 
 // Spec: SJ-5, OP-10
-// Why: the zoom the screen shows but has not stored rides in the same editDocumentSettings as the jump's place.
+// Why: the zoom the screen shows but has not stored rides in the same write as the jump's place.
 export interface UnstoredZoom {
   readonly dayWidthPx: number
   readonly verticalZoom: { readonly ratio: number }
@@ -283,13 +283,15 @@ export function searchJumpWrites(
   return { showModeWrites, scrollWrite: scrollWriteTo(document, place, reach), isBlockedByPinnedTaskGroups: false }
 }
 
-// Spec: SJ-5, OP-10
+// Spec: SJ-5, OP-10, CM-120
 /** @purity pure */
 export function searchJumpCommands(plan: SearchJumpPlan, unstoredZoom: UnstoredZoom | null): readonly DocumentCommand[] {
   const scroll = plan.scrollWrite
   if (scroll === null) return plan.showModeWrites
-  const write: SettingsEdit = unstoredZoom === null ? scroll : { ...scroll, set: { ...unstoredZoom, ...scroll.set } }
-  return [...plan.showModeWrites, write]
+  if (unstoredZoom === null) return [...plan.showModeWrites, scroll]
+  // Why: the date axis rides in the jump's editDocumentSettings, the vertical axis in editVerticalZoom (CM-120, CR-919).
+  const write: SettingsEdit = { ...scroll, set: { dayWidthPx: unstoredZoom.dayWidthPx, ...scroll.set } }
+  return [...plan.showModeWrites, write, { type: 'editVerticalZoom', set: { verticalZoom: unstoredZoom.verticalZoom } }]
 }
 
 // <generated -- do not edit by hand>

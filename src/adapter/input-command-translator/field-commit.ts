@@ -784,7 +784,7 @@ function commandsFromShowsTimeOfDay(text: string, context: InputContext): readon
   const stored = storedZoomOf(settingsOf(context.document))
   const ceiling = isTimeOfDayVisible ? null : zoomXCeiling(context, false)
   if (ceiling === null || stored.x <= ceiling) return [set]
-  return [set, zoomSetOf(ceiling, stored.y)]
+  return [set, ...zoomSetOf(ceiling, stored.y)]
 }
 
 // Spec: IMPS-1239, IMPS-1242

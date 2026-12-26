@@ -1,4 +1,5 @@
-// CR-765 spec-only tests: table T-400, the value types AV-1 to AV-24 the members of T-107 hand over, and the reasons of AV-4.
+// CR-765 spec-only tests: table T-400, the value types AV-1 to AV-43 the members of T-107 hand over, and the reasons of AV-4.
+// CR-919: the names of Agent API 2.0.0, held one by one against the names the owner ruled (CR-919 sections 0.1 and 5).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -32,6 +33,10 @@ const valueRow = (id: string) => {
   return found
 }
 
+const MANUSCRIPT_EXTERNAL_TYPES = (
+  JSON.parse(readRepoFile(join(SPEC, '_source', 'agent-api-members.json'), 'utf8')) as { externalTypes: Record<string, { ja: string }> }
+).externalTypes
+
 const PREFIXES = readRepoFile(join(SPEC, '_assets', 'tbl-row-id-prefixes.md'), 'utf8')
 const DESIGN = readRepoFile(join(SPEC, '_assets', 'design-mcp-relay.md'), 'utf8').replace(/\s+/g, ' ')
 
@@ -59,6 +64,25 @@ const EXPECTED_TYPES = [
   ['AV-22', 'CommandRefusal'],
   ['AV-23', 'PageConnection'],
   ['AV-24', 'PageOpeningOutcome'],
+  ['AV-25', 'DelayFinding'],
+  ['AV-26', 'DelayQuantities'],
+  ['AV-27', 'Bottleneck'],
+  ['AV-28', 'EndTaskDelay'],
+  ['AV-29', 'DelayContribution'],
+  ['AV-30', 'DiagnosisBlocker'],
+  ['AV-31', 'TaskDiagnosisMark'],
+  ['AV-32', 'DerivedParentTask'],
+  ['AV-33', 'TaskDelay'],
+  ['AV-34', 'FixProposalRow'],
+  ['AV-35', 'FixLogRow'],
+  ['AV-36', 'ManualEditTarget'],
+  ['AV-37', 'DelayFixChoice'],
+  ['AV-38', 'DelayFixLink'],
+  ['AV-39', 'Selection'],
+  ['AV-40', 'TaskSearchRow'],
+  ['AV-41', 'CommentBoxSearchRow'],
+  ['AV-42', 'DocumentPartName'],
+  ['AV-43', 'DelayDiagnosisPartName'],
 ] as const
 
 // Spec: T-400
@@ -82,9 +106,7 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
       'waitedSeconds',
       'fileName',
       'existingFilePath',
-      'saveFolder',
-      'sentName',
-      'replacementName',
+      'saveFolderPath',
       'converterUrl',
       'newestKnownGrsJsonVersion',
       'oldestReadableGrsJsonVersion',
@@ -97,16 +119,33 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   ],
   'AV-4': [],
   'AV-5': [
-    ['isAccepted', 'value'],
+    ['isAccepted', 'exportedContent'],
     ['isAccepted', 'refusal'],
   ],
   'AV-6': [
     ['isAccepted', 'stamp', 'isScheduleDataUpdated', 'isScrolled'],
     ['isAccepted', 'refusal'],
   ],
-  'AV-7': [['document'], ['text']],
+  'AV-7': [['document'], ['grsJsonText']],
   'AV-8': [['drawnTaskUids', 'filteringTableWindows']],
-  'AV-9': [['fixProposals', 'fixLog']],
+  // Spec: AV-9 (JDG-3473, JDG-4396 to JDG-4398, JDG-4475, JDG-3564)
+  'AV-9': [
+    [
+      'isDiagnosed',
+      'statusDate',
+      'findings',
+      'bottlenecks',
+      'endTaskDelays',
+      'diagnosisBlockers',
+      'unreliableCount',
+      'diagnosisMarks',
+      'finishedDelayContributions',
+      'derivedParentTasks',
+      'delays',
+      'fixProposals',
+      'fixLog',
+    ],
+  ],
   'AV-10': [['notice']],
   'AV-11': [['isEarlierWatchReplaced', 'stopWatching']],
   // Why: a notice carries the stamp, not the document (see AV-14, AG-6)
@@ -119,18 +158,18 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
   ],
   // Spec: AV-16, AV-17
   'AV-16': [['taskRows', 'commentBoxRows', 'columns', 'taskRowCount', 'offset', 'nextOffset']],
-  'AV-17': [['key', 'ja', 'en', 'valueType']],
+  'AV-17': [['columnKey', 'ja', 'en', 'valueType']],
   // Spec: AV-18, AV-19, AV-20
   'AV-18': [
     ['isAccepted', 'table', 'columns', 'rows', 'rowCount', 'offset', 'nextOffset'],
     ['isAccepted', 'refusal'],
   ],
-  'AV-19': [['key', 'cells']],
-  'AV-20': [['column', 'text']],
+  'AV-19': [['rowKey', 'cells']],
+  'AV-20': [['columnKey', 'text']],
   // Spec: AV-21
-  'AV-21': [['isAccepted', 'savedFilePath', 'bytes', 'backupFilePath']],
-  // Spec: AV-22
-  'AV-22': [['commandIndex', 'commandType', 'jsonPointer', 'reason', 'message', 'sentName', 'replacementName', 'min', 'max']],
+  'AV-21': [['isAccepted', 'savedFilePath', 'savedFileBytes', 'backupFilePath']],
+  // Spec: AV-22 (JDG-4836: no field names a retired name)
+  'AV-22': [['commandIndex', 'commandType', 'jsonPointer', 'reason', 'message', 'min', 'max']],
   // Spec: AV-23
   'AV-23': [['pageUrl', 'isPageConnected', 'isRelayUpdateRecommended', 'isPageUpdateRecommended', 'connectionRefusalReason']],
   // Spec: AV-24
@@ -138,6 +177,68 @@ const EXPECTED_FIELDS: Readonly<Record<string, readonly (readonly string[])[]>> 
     ['isAccepted', 'pageUrl', 'isPageConnected', 'isRelayUpdateRecommended', 'isPageUpdateRecommended', 'connectionRefusalReason'],
     ['isAccepted', 'refusal'],
   ],
+  // Spec: AV-25 to AV-38 (BGQA88, BGQA91, JDG-4797 to JDG-4812)
+  'AV-25': [['findingReason', 'findingType', 'fixStageIndex', 'taskUid', 'taskName', 'values', 'suggestedActualFinish']],
+  'AV-26': [['taskUid', 'taskName', 'dependencyDelayMinutes', 'internalDelayMinutes', 'delayContributionMinutes', 'reachedEndTaskCount']],
+  'AV-27': [['taskUid', 'taskName', 'dependencyDelayMinutes', 'internalDelayMinutes', 'delayContributionMinutes', 'reachedEndTaskCount', 'bottleneckAncestorTaskUids']],
+  'AV-28': [['taskUid', 'taskName', 'endTaskDelayMinutes', 'delayContributions']],
+  'AV-29': [['taskUid', 'delayContributionMinutes']],
+  'AV-30': [['causeType', 'causeTaskUid', 'stoppedTaskCount', 'stoppedTaskUids']],
+  'AV-31': [['taskUid', 'diagnosisMark']],
+  'AV-32': [['taskUid', 'parentTaskUid']],
+  'AV-33': [['taskUid', 'progressStatus', 'delayWorkingDays']],
+  'AV-34': [
+    [
+      'key',
+      'findingReason',
+      'taskUid',
+      'taskName',
+      'propertyField',
+      'before',
+      'after',
+      'fixType',
+      'choices',
+      'chosenChoiceKey',
+      'suggestedDay',
+      'isChecked',
+      'isCheckable',
+      'causedBy',
+      'refusalReason',
+      'manualEditTarget',
+      'relatedTaskUids',
+      'fixStageIndex',
+      'parentTaskDepth',
+      'applyIndex',
+      'commands',
+    ],
+  ],
+  'AV-35': [['findingReason', 'taskUid', 'taskName', 'propertyField', 'before', 'after', 'fixedDateTime', 'fixedBy', 'applyIndex', 'isCascade']],
+  'AV-36': [['taskUid', 'propertyField']],
+  'AV-37': [['key', 'word', 'predecessorUid', 'successorUid', 'dateTime', 'taskGroupName', 'after', 'commands']],
+  'AV-38': [['predecessorUid', 'successorUid', 'linkType', 'linkLag']],
+  // Spec: AV-39 to AV-41 (BGQA97)
+  'AV-39': [['selectedItems', 'isInSelectionOrder']],
+  'AV-40': [
+    [
+      'taskUid',
+      'taskName',
+      'resourceNames',
+      'start',
+      'finish',
+      'percentComplete',
+      'actualStart',
+      'actualFinish',
+      'progressStatus',
+      'progressStatusMark',
+      'milestone',
+      'taskGroupPath',
+      'taskGroupId',
+    ],
+  ],
+  'AV-41': [['commentBoxId', 'text', 'taskGroupName', 'leaderTargetDay', 'taskGroupId']],
+  // Spec: AV-42, AV-43: lists of string values, no fields
+  'AV-42': [],
+  'AV-43': [],
 }
 
 // Spec: AV-4
@@ -163,7 +264,6 @@ const FIXED_REASONS = [
   'grsJsonVersionTooNew',
   'grsJsonVersionTooOld',
   'documentInvalid',
-  'retiredName',
   'pageNotConnected',
   'relayTimedOut',
   'browserNotOpened',
@@ -234,23 +334,23 @@ const inClosure = (): Set<string> => {
   return seen
 }
 
-describe('T-400 is printed beside T-107 with twenty-two rows, AV-1 to AV-11 and AV-14 to AV-24 (CR-796, CR-846, CR-880)', () => {
+describe('T-400 is printed beside T-107 with forty-one rows, AV-1 to AV-11 and AV-14 to AV-43 (CR-796, CR-846, CR-880, CR-919)', () => {
   it('the shared table reader finds it in tbl-agent-api-members.md; the columns are row id, type name, fields, source', () => {
     expect(specTable('T-400').file).toBe(join('_assets', 'tbl-agent-api-members.md'))
     expect(headings).toEqual([...T_400_HEADINGS])
     expect(caption).toContain('表 T-400 — `Agent API` が受け渡す値の型')
   })
 
-  it('the rows are AV-1 to AV-11 and AV-14 to AV-24 in order, each a distinct type name', () => {
+  it('the rows are AV-1 to AV-11 and AV-14 to AV-43 in order, each a distinct type name', () => {
     expect(values.map((one) => [one.id, one.bareName])).toEqual(EXPECTED_TYPES.map((one) => [...one]))
-    expect(new Set(values.map((one) => one.bareName)).size).toBe(22)
+    expect(new Set(values.map((one) => one.bareName)).size).toBe(41)
     expect(valueRow('AV-5').typeName).toBe('ExportOutcome<TValue>')
   })
 
-  it('the prefix AV is registered for table T-400 with its 22 rows', () => {
+  it('the prefix AV is registered for table T-400 with its 41 rows', () => {
     const registered = PREFIXES.split('\n').find((line) => line.startsWith('| `AV` |')) ?? ''
     expect(registered).toContain('`T-400`')
-    expect(registered.trim().endsWith('| 22 |')).toBe(true)
+    expect(registered.trim().endsWith('| 41 |')).toBe(true)
   })
 
   it('AV-14 is declared by another component and printed here with the field names of this table', () => {
@@ -267,14 +367,18 @@ describe('T-400 fields, row by row', () => {
 
 describe('every row of T-400 is used by a member, and every type a member names is a row of T-400', () => {
   // Why: AV-21 is the one value no member's type names; only the relay answers it (see AV-21)
-  it('the rows a member reaches, directly or through the rows it points at, are all twenty-two but AV-21, which only the relay answers', () => {
+  it('the rows a member reaches, directly or through the rows it points at, are all forty-one but AV-21, which only the relay answers', () => {
+    // Temporary: AV-16 still types taskRows and commentBoxRows as SearchRows['taskRows'] / ['commentBoxRows'] (PI-1),
+    // so no member reaches AV-40 and AV-41 through a pointer. Until: the Designer points AV-16 at AV-40 and AV-41
+    // (reported from CR-919 wave B); then AV-40 and AV-41 leave this list.
+    const notReachedYet = ['AV-21', 'AV-40', 'AV-41']
     expect([...inClosure()].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))).toEqual(
-      values.map((one) => one.id).filter((id) => id !== 'AV-21'),
+      values.map((one) => one.id).filter((id) => !notReachedYet.includes(id)),
     )
     expect(valueRow('AV-21').sourceCell).toContain('取次だけが返す')
   })
 
-  it('the rows a member points at directly are AV-1, AV-2, AV-5 to AV-11, AV-15, AV-16, AV-18, AV-23 and AV-24 (CR-796, CR-846, CR-880)', () => {
+  it('the rows a member points at directly are AV-1, AV-2, AV-5 to AV-11, AV-15, AV-16, AV-18, AV-23, AV-24, AV-39, AV-42 and AV-43 (CR-796, CR-846, CR-880, CR-919)', () => {
     const direct = new Set(
       members.flatMap((one) => [...one.arguments.flatMap((argument) => argument.pointsAt), ...one.returnsPointsAt]).filter((id) => id.startsWith('AV-')),
     )
@@ -293,6 +397,9 @@ describe('every row of T-400 is used by a member, and every type a member names 
       'AV-18',
       'AV-23',
       'AV-24',
+      'AV-39',
+      'AV-42',
+      'AV-43',
     ])
   })
 
@@ -335,10 +442,18 @@ describe('every row of T-400 is used by a member, and every type a member names 
 
   it('every type a row of T-400 writes is another row, or points at its publishing row, or at a table that exists', () => {
     const published = specTable('T-064').rows
-    const bare = new Set(values.map((one) => one.bareName))
+    // Why: CR-919 section 0.1 item 2 of ③: a sum shape no field check can hold (DelayFixValue, SelectedItem) and the
+    // values map FindingValues have their shape in the meaning of the field that names them, and their name in externalTypes.
+    const shapedInAField = new Set(Object.entries(MANUSCRIPT_EXTERNAL_TYPES).filter(([, note]) => /`AV-\d+` の `\w+`/.test(note.ja)).map(([name]) => name))
+    const bare = new Set([...values.map((one) => one.bareName), ...shapedInAField])
+    const UNDER_REPORT: ReadonlySet<string> = new Set(['FixLogWriter'])
     for (const value of values) {
       const parameters = /<(.*)>$/.exec(value.typeName)?.[1]?.split(',') ?? []
       for (const line of typedLinesOf(value.fieldsCell)) {
+        // Why: a type shaped in a field's meaning prints its externalTypes note as its pointer; the note is no type.
+        // Temporary: the same for FixLogWriter, which PI-1 does not name. Until: the Designer points FixLogWriter at a
+        // row that names it (reported from CR-919 wave B); then UNDER_REPORT goes.
+        if (line.named.some((type) => shapedInAField.has(type) || UNDER_REPORT.has(type))) continue
         for (const type of line.named) {
           if (bare.has(type) || parameters.includes(type)) continue
           const row = line.pointsAt.find((id) => id.startsWith('PI-'))
@@ -362,7 +477,7 @@ describe('AV-4: the reasons a refusal carries, and what the relay returns of the
 
   it('the quoted reasons are the whole list, one name space with no row-id family', () => {
     expect(printed).toEqual([...FIXED_REASONS])
-    expect(new Set(printed).size).toBe(63)
+    expect(new Set(printed).size).toBe(62)
     const rest = valueRow('AV-4').fieldsCell.split(/<br\s*\/?>/i).map((line) => line.trim())
     expect(rest[0]).toContain('⛔ 1 つの値へ潰さない（`AG-9a`）')
   })

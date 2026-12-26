@@ -40,7 +40,14 @@ const REQUEST_IS_PRINTED = [
 
 // Why: the resource holds every row of table T-108 (setTaskGroupEditPermission too -- the Agent API refuses it at run time, the resource does not hide it).
 const { commands } = printedCommands()
-const offered = commands
+// Spec: CM-120, JDG-3671, JDG-3691 (CR-919): a row the manuscript marks agent: false is a command of the screen only,
+// and leaves every shape the AI sees.
+const SCREEN_ONLY = new Set(
+  (JSON.parse(readRepoFile(join(ROOT, 'docs', 'spec', '_source', 'document-commands.json'), 'utf8')) as { rows: { name: string; agent?: boolean }[] }).rows
+    .filter((row) => row.agent === false)
+    .map((row) => row.name),
+)
+const offered = commands.filter((command) => !SCREEN_ONLY.has(command.name))
 
 const tool = DESCRIPTIONS.tools.find((one) => one.name === 'applyCommands')
 const request = ((tool?.inputSchema['properties'] ?? {}) as Record<string, Json>)['request'] ?? {}
@@ -136,17 +143,19 @@ describe('AM-7: the request is the stamp and the bundle of commands', () => {
     expect(new Set(kind['enum'] as string[])).toEqual(new Set(alternatives.map(kindOf)))
   })
 
-  it('the resource holds 51 alternatives -- one branch per command, editTableWindow three times once its choice is opened', () => {
-    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(49)
-    expect(alternatives).toHaveLength(51)
+  it('the resource holds 54 alternatives -- one branch per command the AI takes, editTableWindow three times once its choice is opened', () => {
+    expect([...SCREEN_ONLY]).toEqual(['editVerticalZoom'])
+    expect(COMMANDS_SCHEMA.oneOf).toHaveLength(52)
+    expect(alternatives).toHaveLength(54)
   })
 })
 
 describe('one alternative per command the Agent API takes, in the order of table T-108', () => {
-  it('the types are the 49 command names of the table, editTableWindow holding a choice of its three windows', () => {
+  it('the types are the 52 command names of the table the AI takes, editTableWindow holding a choice of its three windows', () => {
     const expected = offered.flatMap((command) => waysOf(command).map(() => command.name))
     expect(alternatives.map(kindOf)).toEqual(expected)
-    expect(offered).toHaveLength(49)
+    expect(offered).toHaveLength(52)
+    expect(alternatives.map(kindOf)).not.toContain('editVerticalZoom')
     expect(alternativesOf('editTableWindow')).toHaveLength(3)
     expect(COMMANDS_SCHEMA.oneOf.map(kindOf)).toEqual(offered.map((command) => command.name))
   })

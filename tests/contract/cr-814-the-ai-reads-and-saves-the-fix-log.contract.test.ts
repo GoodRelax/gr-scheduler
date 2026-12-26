@@ -24,6 +24,7 @@ import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-docume
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { ONE_PARENT } from './cr-731-documents'
 import { TEMPLATE } from './cr-731-stage'
+import { columnKeyOf } from './cr-919-column-keys'
 import { RELAY_PAGE_VERSIONS } from './relay-page-versions'
 
 type Json = Record<string, unknown>
@@ -413,7 +414,7 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
     expect(answer['table']).toBe('fixProposals')
     expect(columnsOf(answer).length).toBeGreaterThan(0)
     for (const column of columnsOf(answer)) {
-      expect(typeof column['key']).toBe('string')
+      expect(typeof column['columnKey']).toBe('string')
       expect(typeof column['ja']).toBe('string')
       expect(typeof column['en']).toBe('string')
     }
@@ -426,17 +427,17 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
     const answer = benchOf(true).api.readTableRows('fixProposals', '', true, 0, 100)
 
     for (const column of columnsOf(answer)) {
-      expect(column['en'], String(column['key'])).not.toBe(column['key'])
-      expect(column['ja'], String(column['key'])).not.toBe(column['key'])
+      expect(column['en'], String(column['columnKey'])).not.toBe(column['columnKey'])
+      expect(column['ja'], String(column['columnKey'])).not.toBe(column['columnKey'])
     }
   })
 
   it('every row carries one cell per column, in the order of the columns', () => {
     const answer = benchOf(true).api.readTableRows('fixProposals', '', true, 0, 100)
 
-    const ids = columnsOf(answer).map((one) => one['key'])
+    const ids = columnsOf(answer).map((one) => one['columnKey'])
     for (const row of rowsOf(answer)) {
-      expect((row['cells'] as readonly Loose[]).map((cell) => cell['column'])).toEqual(ids)
+      expect((row['cells'] as readonly Loose[]).map((cell) => cell['columnKey'])).toEqual(ids)
     }
   })
 
@@ -452,7 +453,7 @@ describe('AM-28 readTableRows delayFixProposals -- the fix proposals table, as t
   it('a word taken from a shown cell keeps at least that row', () => {
     const { api } = benchOf(true)
     const whole = api.readTableRows('fixProposals', '', true, 0, 100)
-    const cell = (rowsOf(whole)[0]?.['cells'] as readonly Loose[]).find((one) => one['column'] === 'FM-5')
+    const cell = (rowsOf(whole)[0]?.['cells'] as readonly Loose[]).find((one) => one['columnKey'] === columnKeyOf('FM-5'))
     expect(cell, 'premise: the Task cell').toBeDefined()
 
     const kept = api.readTableRows('fixProposals', String(cell?.['text']), true, 0, 100)
@@ -529,7 +530,7 @@ describe('AM-28 readTableRows delayFixLog -- the fix log table', () => {
     const log = api.readTableRows('fixLog', '', true, 0, 100)
     const proposals = api.readTableRows('fixProposals', '', true, 0, 100)
 
-    expect(columnsOf(log).map((one) => one['key'])).not.toEqual(columnsOf(proposals).map((one) => one['key']))
+    expect(columnsOf(log).map((one) => one['columnKey'])).not.toEqual(columnsOf(proposals).map((one) => one['columnKey']))
     for (const row of rowsOf(log)) expect(row['cells'] as readonly unknown[]).toHaveLength(columnsOf(log).length)
   })
 
@@ -565,27 +566,27 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
     const answer = benchWithIssuedFixes().api.exportFixLogTsv()
 
     expect(answer['isAccepted']).toBe(true)
-    expect(typeof answer['value']).toBe('string')
+    expect(typeof answer['exportedContent']).toBe('string')
   })
 
   it('with an empty log the value holds only the heading line', () => {
     const answer = benchOf(true).api.exportFixLogTsv()
 
     expect(answer['isAccepted']).toBe(true)
-    expect(tsvLinesOf(answer['value'])).toHaveLength(1)
+    expect(tsvLinesOf(answer['exportedContent'])).toHaveLength(1)
   })
 
   it('with no log source wired the value holds only the heading line too', () => {
     const answer = benchOf(false).api.exportFixLogTsv()
 
     expect(answer['isAccepted']).toBe(true)
-    expect(tsvLinesOf(answer['value'])).toHaveLength(1)
+    expect(tsvLinesOf(answer['exportedContent'])).toHaveLength(1)
   })
 
   it('the first line holds the table column words, then the three UID headings of the dictionary', () => {
     const { api } = benchWithIssuedFixes()
     const columns = columnsOf(api.readTableRows('fixLog', '', true, 0, 100))
-    const heading = (tsvLinesOf(api.exportFixLogTsv()['value'])[0] ?? '').split('\t')
+    const heading = (tsvLinesOf(api.exportFixLogTsv()['exportedContent'])[0] ?? '').split('\t')
 
     const head = heading.slice(0, columns.length).join('\t')
     const isEnglish = head === columns.map((one) => one['en']).join('\t')
@@ -599,7 +600,7 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
   it('one line per log row after the heading, tab-separated with the same count of cells as the heading', () => {
     const { api, logged } = benchWithIssuedFixes()
 
-    const lines = tsvLinesOf(api.exportFixLogTsv()['value'])
+    const lines = tsvLinesOf(api.exportFixLogTsv()['exportedContent'])
     const widths = lines.map((line) => line.split('\t').length)
 
     expect(lines).toHaveLength(1 + logged.rows.length)
@@ -608,7 +609,7 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
   })
 
   it('the text starts with a BOM and every line break is CRLF', () => {
-    const value = String(benchWithIssuedFixes().api.exportFixLogTsv()['value'])
+    const value = String(benchWithIssuedFixes().api.exportFixLogTsv()['exportedContent'])
 
     expect(value.startsWith(BOM)).toBe(true)
     expect(value.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/)
@@ -617,7 +618,7 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
   it('the Task UID cell of the lines names the tasks the log rows are about', () => {
     const { api, logged } = benchWithIssuedFixes()
 
-    const lines = tsvLinesOf(api.exportFixLogTsv()['value']).slice(1)
+    const lines = tsvLinesOf(api.exportFixLogTsv()['exportedContent']).slice(1)
     const uids = lines.map((line) => {
       const cells = line.split('\t')
       return cells[cells.length - 3]
@@ -631,8 +632,8 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
     const { api } = benchWithIssuedFixes()
     const stamp = structuredClone(api.readStamp())
 
-    const first = api.exportFixLogTsv()['value']
-    const second = api.exportFixLogTsv()['value']
+    const first = api.exportFixLogTsv()['exportedContent']
+    const second = api.exportFixLogTsv()['exportedContent']
 
     expect(second).toBe(first)
     expect(api.readStamp()).toEqual(stamp)
@@ -642,7 +643,7 @@ describe('AM-34 exportFixLogTsv -- the fix log as a .tsv string, as RW-20 writes
     const { api } = benchWithIssuedFixes()
     const total = api.readTableRows('fixLog', '', false, 0, 100)['rowCount'] as number
 
-    expect(tsvLinesOf(api.exportFixLogTsv()['value'])).toHaveLength(1 + total)
+    expect(tsvLinesOf(api.exportFixLogTsv()['exportedContent'])).toHaveLength(1 + total)
   })
 })
 
@@ -656,7 +657,7 @@ describe('AM-34 the relay: exportFixLogTsv is a tool and saves a .tsv into the s
     const started = await startRelay({ saveFolder: folder })
     const page = await connectPage(started, (call) => {
       if (String(call['method']) === 'pageAgentApiVersion') return { result: '1.0-fake' }
-      return { result: { isAccepted: true, value: 'Heading\r\nrow\r\n' } }
+      return { result: { isAccepted: true, exportedContent: 'Heading\r\nrow\r\n' } }
     })
     return { started, folder, page }
   }

@@ -69,17 +69,23 @@ const SCROLL_POSITION = {
   topEdgeTaskGroupId: FIRST_TASK_GROUP,
   topEdgeTaskGroupOffsetPercent: 0,
 } as const
-const ZOOMED = { dayWidthPx: 2 * SETTINGS_CONSTANTS.pxPerDayAt1x, verticalZoom: { ratio: 2 } }
+const DAY_WIDTH_ZOOMED = 2 * SETTINGS_CONSTANTS.pxPerDayAt1x
+// Spec: CM-120, UN-8
+// Why: the screen writes the vertical zoom with CM-120, never with CM-111 (CR-919).
+const VERTICAL_ZOOM = { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 2 } } } as unknown as DocumentCommand
 
-// Spec: CM-111, UN-8
-const ZOOM = { type: 'editDocumentSettings', set: ZOOMED } as unknown as DocumentCommand
+// Spec: CM-111, CM-120, UN-8
+const ZOOM: readonly DocumentCommand[] = [
+  { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_ZOOMED } } as unknown as DocumentCommand,
+  VERTICAL_ZOOM,
+]
 // Spec: CM-111, UN-8
 const SCROLL = { type: 'editDocumentSettings', set: { scrollPosition: SCROLL_POSITION } } as unknown as DocumentCommand
-// Spec: CM-111, UN-8
-const FIT = {
-  type: 'editDocumentSettings',
-  set: { ...ZOOMED, scrollPosition: SCROLL_POSITION },
-} as unknown as DocumentCommand
+// Spec: CM-111, CM-120, UN-8
+const FIT: readonly DocumentCommand[] = [
+  { type: 'editDocumentSettings', set: { dayWidthPx: DAY_WIDTH_ZOOMED, scrollPosition: SCROLL_POSITION } } as unknown as DocumentCommand,
+  VERTICAL_ZOOM,
+]
 
 // Why: not UN-8, each one a write a widened exemption might admit: the view group, UN-7, the document name.
 const NOT_UN_8: readonly (readonly [string, DocumentCommand])[] = [
@@ -134,7 +140,7 @@ const EDITING_REFUSAL = { ok: false, refusal: { step: 'WS-2', reason: 'inPlaceEd
 
 describe(`T-067 WS-2 "${WS_2_EXEMPT}"`, () => {
   it('[setZoom] passes while an edit in place is unsettled', () => {
-    passesAsWhenCalm([ZOOM])
+    passesAsWhenCalm(ZOOM)
   })
 
   it('[setScrollPosition] passes while an edit in place is unsettled', () => {
@@ -142,11 +148,11 @@ describe(`T-067 WS-2 "${WS_2_EXEMPT}"`, () => {
   })
 
   it('[setZoom, setScrollPosition] passes: every command of the batch is UN-8', () => {
-    passesAsWhenCalm([ZOOM, SCROLL])
+    passesAsWhenCalm([...ZOOM, SCROLL])
   })
 
   it(`[fitScheduleToScreen] passes: "${CM_71_IS_UN_8}"`, () => {
-    passesAsWhenCalm([FIT])
+    passesAsWhenCalm(FIT)
   })
 })
 
@@ -158,10 +164,10 @@ describe(`T-067 WS-2 "${WS_2_REFUSES}" -- AG-9 "${AG_9_EDITING}" still holds for
   })
 
   it.each(NOT_UN_8)('[setZoom, %s] is refused: one command outside UN-8 is enough', (_name, command) => {
-    expect(planOf([ZOOM, command], CALM).ok, 'premise: the batch is accepted when calm').toBe(true)
-    expect(planOf([ZOOM, command], EDITING)).toEqual(EDITING_REFUSAL)
-    expect(planOf([command, ZOOM], EDITING), 'the order of the batch does not matter').toEqual(EDITING_REFUSAL)
-    expect(planOf([ZOOM, SCROLL, command], EDITING)).toEqual(EDITING_REFUSAL)
+    expect(planOf([...ZOOM, command], CALM).ok, 'premise: the batch is accepted when calm').toBe(true)
+    expect(planOf([...ZOOM, command], EDITING)).toEqual(EDITING_REFUSAL)
+    expect(planOf([command, ...ZOOM], EDITING), 'the order of the batch does not matter').toEqual(EDITING_REFUSAL)
+    expect(planOf([...ZOOM, SCROLL, command], EDITING)).toEqual(EDITING_REFUSAL)
   })
 
   // Why: the seam keeps the empty batch as it was; an empty batch was refused while editing.
@@ -175,9 +181,9 @@ describe(`T-067 WS-2 "${WS_2_REFUSES}" -- the exemption belongs to the unsettled
     ['a gesture in flight (RS-7)', GESTURE, 'dragInProgress'],
     ['notice delivery (RS-9)', DELIVERING, 'noticeDeliveryInProgress'],
   ] as const)('%s still refuses [setZoom] and [setZoom, setScrollPosition]', (_name, moment, reason) => {
-    expect(planOf([ZOOM], CALM).ok, 'premise').toBe(true)
-    expect(planOf([ZOOM], moment)).toEqual({ ok: false, refusal: { step: 'WS-2', reason } })
-    expect(planOf([ZOOM, SCROLL], moment)).toEqual({ ok: false, refusal: { step: 'WS-2', reason } })
+    expect(planOf(ZOOM, CALM).ok, 'premise').toBe(true)
+    expect(planOf(ZOOM, moment)).toEqual({ ok: false, refusal: { step: 'WS-2', reason } })
+    expect(planOf([...ZOOM, SCROLL], moment)).toEqual({ ok: false, refusal: { step: 'WS-2', reason } })
   })
 
   // Why: WS-2 does not say which reason wins when two moments hold at once, so only the refusal is read.
@@ -185,7 +191,7 @@ describe(`T-067 WS-2 "${WS_2_REFUSES}" -- the exemption belongs to the unsettled
     ['a gesture in flight with an unsettled edit', { ...GESTURE, isEditingInPlace: true }],
     ['notice delivery with an unsettled edit', { ...DELIVERING, isEditingInPlace: true }],
   ] as const)('%s still refuses [setZoom]', (_name, moment) => {
-    const plan = planOf([ZOOM], moment)
+    const plan = planOf(ZOOM, moment)
     expect(plan.ok).toBe(false)
     expect(plan.ok ? null : plan.refusal.step).toBe('WS-2')
   })
