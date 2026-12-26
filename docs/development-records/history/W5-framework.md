@@ -1221,7 +1221,7 @@ CR-212  05 の 1 文   FR-031 の「保存形」を「詰めた GRS JSON」と�
 | UF-240 | `frame-run.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9a） |
 | UF-241 | `export-scene.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-578` の波 W9b） |
 | UF-206 | `beneath-picture-hold.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-740`） |
-| UF-277 | `document-open-flow.ts` | 内部 | non-pure |  | ⬜ 未着手（`CR-921` の波 2a —— `document-file-flow.ts` から割る） |
+| UF-277 | `document-open-flow.ts` | 内部 | non-pure |  | 🔧 実装済（`CR-920` の波 C3 —— 断った MSPDI の値の保持と、開いた後の知らせ。`CR-921` の波 2a が `document-file-flow.ts` から割る分はこれから） |
 
 ---
 
