@@ -1,7 +1,7 @@
 {
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
-  "The words the screen prints: every entry of table T-109 and the explanation EZ-2 shows beside it, the group names of the command palette, the headings of the surfaces table T-103 has named, the manner of every row of table T-037, the words and the next step for every reason of table T-233 and for every row of table T-220 an import refusal carries (FR-076), the sentence every question of table T-234 shows, the two answers NT-7 asks for, the three headings FR-072 asks for, and the assignments of table T-023 that FR-037 offers, and the word for every arm of table T-023b that FR-053 lets the palette put the pointer in, and the seven weekdays the fourth ruler tier prints (FR-017), and the four parts of a task group's min height field that table T-338 asks for (FR-042), and the two words FR-036 prints around the keys (CR-770): the join between two assignments and the plus key.",
+  "The words the screen prints: every entry of table T-109 and the explanation EZ-2 shows beside it, the group names of the command palette, the headings of the surfaces table T-103 has named, the manner of every row of table T-037, the words and the next step for every reason of table T-233 and for every row of table T-220 an import refusal carries (FR-076), the sentence every question of table T-234 shows, the two answers NT-7 asks for, the three headings FR-072 asks for, and the assignments of table T-023 that FR-037 offers, and the word for every arm of table T-023b that FR-053 lets the palette put the pointer in, and the seven weekdays the fourth ruler tier prints (FR-017), and the four parts of a task group's min height field that table T-338 asks for (FR-042), and the two words FR-036 prints around the keys (CR-770): the join between two assignments and the plus key, and the name of every head mark of table T-747 (IMPS-2105, CR-915): the tooltip of the mark, never printed as text.",
   "Generated FROM this file: src/adapter/screen-renderer/display-words.json (tools/generate_display_words.py).",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
   "EVERY ENTRY IS WRITTEN BY THE USER AND AN AGENT MUST NOT INVENT ONE. Table T-109 refuses an English column in as many words, and a word invented by an agent would settle the very names that refusal protects. Fill ja and en here for anything added; nothing else has to change for a word to appear, and the generator counts the written cells on every run.",
@@ -2921,6 +2921,27 @@
     "ja": "休日の設定",
     "en": "Working Time"
    }
+  },
+  {
+   "name": "Watermark Unlock",
+   "heading": {
+    "ja": "透かし解除",
+    "en": "Watermark Unlock"
+   }
+  },
+  {
+   "name": "Difference Review",
+   "heading": {
+    "ja": "差分確認",
+    "en": "Difference Review"
+   }
+  },
+  {
+   "name": "Import Report",
+   "heading": {
+    "ja": "インポート結果",
+    "en": "Import Report"
+   }
   }
  ],
  "notices": [
@@ -4359,6 +4380,43 @@
    "text": {
     "ja": "OK",
     "en": "OK"
+   }
+  }
+ ],
+ "noticeMarks": [
+  {
+   "specTableRowId": "NK-3",
+   "name": {
+    "ja": "完了",
+    "en": "Done"
+   }
+  },
+  {
+   "specTableRowId": "NK-4",
+   "name": {
+    "ja": "更新",
+    "en": "Updated"
+   }
+  },
+  {
+   "specTableRowId": "NK-1",
+   "name": {
+    "ja": "失敗",
+    "en": "Failed"
+   }
+  },
+  {
+   "specTableRowId": "NK-2",
+   "name": {
+    "ja": "警告",
+    "en": "Warning"
+   }
+  },
+  {
+   "specTableRowId": "NK-5",
+   "name": {
+    "ja": "確認",
+    "en": "Confirmation"
    }
   }
  ],

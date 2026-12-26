@@ -209,6 +209,47 @@ CLOSE_SURFACE_ROW = 'IC-52'
 # FR-072 (MUST NOT) puts no heading row at the head of the properties panel, so
 # a word kept for it would be a word no screen prints (CR-711).
 SURFACES_WITHOUT_HEADING = ('Properties Panel',)
+# CR-915 (BGQA83 question 9): a surface no entry of IC-52 closes can still
+# carry a heading. Its row of table T-103 says so by naming this dictionary's
+# `surfaces` as the holder of the word (U-60, U-61, U-62), so the roster reads
+# that cell rather than a list typed here. ⚠️ The name is the row's first code
+# span, the same name IC-52's cell spells.
+SURFACE_TABLE = 'T-103'
+SURFACE_ROW = re.compile(r'^\| (U-\d+[a-z]?) \|')
+SURFACE_HEADING_HOLDER = u'辞書の `surfaces`'
+
+# CR-915 (BGQA83 question 8, IMPS-2104, IMPS-2105): the head marks of a notice,
+# a line of the Import Report and a question. Table T-747 is the roster and the
+# rule at once: a reason takes the mark of the topmost row that names the
+# reason or the reason's manner (table T-037), and the row on table T-234 marks
+# every question. ⭐ The dictionary holds only the NAME of each mark (the
+# tooltip and the name for assistive technology). The mark itself and what the
+# row covers are joined in from the table every run, the move settings_keys
+# makes, so a row the specification changes reaches src/ without a hand copy.
+REL_NOTICE_MARKS = 'docs/spec/spec-ch4-16.md'
+NOTICE_MARK_ROW = re.compile(r'^\| (NK-\d+) \|')
+NOTICE_MARK_TABLE = 'T-747'
+REASON_ID = re.compile(r'^RS-\d+$')
+MANNER_ID = re.compile(r'^NT-\d+[a-z]?$')
+CODE_POINT = re.compile(r'U\+([0-9A-F]{4,6})')
+QUESTION_TABLE_NEEDLE = u'表 T-234'
+# The columns of table T-747, read by heading so a new column moves nothing.
+MARK_COLUMN = u'印'
+MARK_NAME_COLUMN = u'印の名（ja ／ en）'
+MARK_COVERS_COLUMN = u'印を置くもの'
+MARK_NAME_JOIN = u' ／ '
+# The cell says what the row covers before the em-dash pair and why after it.
+COVERAGE_END = u' —— '
+# The order in which a card gathering reasons of different marks (NT-4) keeps
+# one mark: the clause of IMPS-2104 (table T-681) that names NT-4 and an order.
+# ⭐ Read every run, so the order the specification writes reaches src/ and no
+# hand copy of it stands in the code.
+GATHERED_TABLE = 'T-681'
+GATHERED_ROW = 'IMPS-2104'
+GATHERED_COLUMN = u'実装仕様'
+GATHERED_CLAUSE_BREAK = '<br>'
+GATHERED_CLAUSE_NEEDLES = (u'`NT-4`', u'の順で')
+MARK_ROW_ID = re.compile(r'^NK-\d+$')
 
 # Table T-109 writes an em dash in the 群 column for a row that belongs to no
 # group, the same convention tools/generate_icon_roster.py reads.
@@ -686,6 +727,128 @@ def notice_roster(key):
     return found
 
 
+# Spec: T-103, U-60, U-61, U-62
+def surfaces_headed_outside_close_row(closed):
+    """The surfaces whose row of table T-103 gives this dictionary the heading.
+
+    ⭐ In the table's order, after the surfaces IC-52 closes, and without a
+    name IC-52 already lists (CR-915).
+
+    @purity semi-pure-mutable
+    """
+    found = []
+    for row in spec_tables.read(REL_GLOSSARY, SURFACE_TABLE):
+        if not SURFACE_ROW.match('| %s |' % row.id):
+            continue
+        if SURFACE_HEADING_HOLDER not in ' '.join(row.cells[2:]):
+            continue
+        names = CODE_SPAN.findall(row.cells[1])
+        if not names:
+            raise SystemExit('%s: row %s of table %s names no surface'
+                             % (REL_GLOSSARY, row.id, SURFACE_TABLE))
+        if names[0] not in closed:
+            found.append(names[0])
+    return found
+
+
+# Spec: T-747, IMPS-2104, IMPS-2105
+def notice_marks():
+    """Table T-747, row by row in its order: the mark and what the row covers.
+
+    ⛔ The mark is checked against the code points the row writes beside it,
+    so a glyph lost to an editor or a font fails here instead of on the screen.
+    ⛔ Every reason and manner a row names must be one the notice roster has,
+    and exactly one row covers the questions.
+
+    @purity semi-pure-mutable
+    """
+    with io.open(path_of(REL_NOTICE_REASONS), encoding='utf-8') as handle:
+        notices = json.load(handle)
+    known_reasons = set(one['id'] for one in notices['reasons'])
+    known_manners = set(one['manner'] for one in notices['reasons'])
+    known_manners.add(notices['invariantRefusals']['manner'])
+    marks = []
+    for row in spec_tables.read(REL_NOTICE_MARKS, NOTICE_MARK_TABLE):
+        if not NOTICE_MARK_ROW.match('| %s |' % row.id):
+            continue
+        row_id, glyph_cell = row.id, row.cell(MARK_COLUMN)
+        covers = row.cell(MARK_COVERS_COLUMN)
+        names = row.cell(MARK_NAME_COLUMN).split(MARK_NAME_JOIN)
+        if len(names) != len(LANGUAGES):
+            raise SystemExit('%s: row %s of table %s does not name the mark in '
+                             'each language' % (REL_NOTICE_MARKS, row_id,
+                                                NOTICE_MARK_TABLE))
+        glyphs = CODE_SPAN.findall(glyph_cell)
+        points = ''.join(chr(int(point, 16))
+                         for point in CODE_POINT.findall(glyph_cell))
+        if not glyphs or glyphs[0] != points:
+            raise SystemExit('%s: row %s of table %s writes a mark that is not '
+                             'the code points beside it'
+                             % (REL_NOTICE_MARKS, row_id, NOTICE_MARK_TABLE))
+        named = CODE_SPAN.findall(covers.split(COVERAGE_END)[0])
+        reasons = [one for one in named if REASON_ID.match(one)]
+        manners = [one for one in named if MANNER_ID.match(one)]
+        unknown = [one for one in reasons if one not in known_reasons] + \
+                  [one for one in manners if one not in known_manners]
+        if unknown:
+            raise SystemExit('%s: row %s of table %s names %s, which the notice '
+                             'roster %s does not hold'
+                             % (REL_NOTICE_MARKS, row_id, NOTICE_MARK_TABLE,
+                                ', '.join(unknown), REL_NOTICE_REASONS))
+        marks.append({'specTableRowId': row_id, 'mark': glyphs[0],
+                      'reasons': reasons, 'manners': manners,
+                      'questions': QUESTION_TABLE_NEEDLE in covers,
+                      'tableName': dict(zip(LANGUAGES, (one.strip()
+                                                         for one in names)))})
+    asking = [one['specTableRowId'] for one in marks if one['questions']]
+    if len(asking) != 1:
+        raise SystemExit('%s: table %s has %d row(s) that mark the questions, '
+                         'and needs exactly one'
+                         % (REL_NOTICE_MARKS, NOTICE_MARK_TABLE, len(asking)))
+    uncovered = sorted(known_manners - set(manner for one in marks
+                                           for manner in one['manners']))
+    if uncovered:
+        raise SystemExit('%s: table %s gives no mark to a reason of manner %s'
+                         % (REL_NOTICE_MARKS, NOTICE_MARK_TABLE,
+                            ', '.join(uncovered)))
+    order = gathered_mark_order(marks)
+    for one in marks:
+        one['gatheredRank'] = (order.index(one['specTableRowId'])
+                               if one['specTableRowId'] in order else None)
+    return marks
+
+
+# Spec: IMPS-2104, NT-4, T-747
+def gathered_mark_order(marks):
+    """The rows of table T-747 in the order IMPS-2104 keeps one mark by (NT-4).
+
+    ⛔ The clause must be one, must name each row once, and must name every
+    row that marks a reason (all but the row of the questions); a row added to
+    table T-747 and left out of the order fails here instead of ranking last.
+
+    @purity semi-pure-mutable
+    """
+    cell = spec_tables.read(REL_NOTICE_MARKS, GATHERED_TABLE).by_id(
+        GATHERED_ROW).cell(GATHERED_COLUMN)
+    clauses = [one for one in cell.split(GATHERED_CLAUSE_BREAK)
+               if all(needle in one for needle in GATHERED_CLAUSE_NEEDLES)]
+    if len(clauses) != 1:
+        raise SystemExit('%s: row %s of table %s has %d clause(s) that order '
+                         'the marks of a gathered card, and needs exactly one'
+                         % (REL_NOTICE_MARKS, GATHERED_ROW, GATHERED_TABLE,
+                            len(clauses)))
+    order = [one for one in CODE_SPAN.findall(clauses[0].split(COVERAGE_END)[0])
+             if MARK_ROW_ID.match(one)]
+    marking = sorted(one['specTableRowId'] for one in marks
+                     if not one['questions'])
+    if len(set(order)) != len(order) or sorted(order) != marking:
+        raise SystemExit('%s: row %s orders %s, which is not each of the rows '
+                         '%s of table %s once'
+                         % (REL_NOTICE_MARKS, GATHERED_ROW, ', '.join(order),
+                            ', '.join(marking), NOTICE_MARK_TABLE))
+    return order
+
+
 def invariants_sharing_words():
     """The rows of table T-220 whose words are a reason's (CR-712).
 
@@ -842,11 +1005,13 @@ def roster():
         # every run, so the manuscript is told rather than left wrong.
         'paletteGroups': [first for _group, first in groups],
         'surfaces': [name for name in surfaces
-                     if name not in SURFACES_WITHOUT_HEADING],
+                     if name not in SURFACES_WITHOUT_HEADING]
+                    + surfaces_headed_outside_close_row(surfaces),
         'notices': [row[0] for row in
                     table_rows(REL_REQUIREMENTS, NOTICE_ROW, NOTICE_TABLE)],
         'confirmation': list(CONFIRMATION_ANSWERS),
         'noticeDismiss': list(NOTICE_DISMISS),
+        'noticeMarks': [one['specTableRowId'] for one in notice_marks()],
         'confirmationMarks': list(CONFIRMATION_MARKS),
         'fileStatus': list(FILE_STATUS),
         'branding': list(BRANDING_PARTS),
@@ -956,6 +1121,7 @@ SHAPE = {
     'notices': ('specTableRowId', ('manner',)),
     'confirmation': ('answer', ('text',)),
     'noticeDismiss': ('answer', ('text',)),
+    'noticeMarks': ('specTableRowId', ('name',)),
     'confirmationMarks': ('mark', ('text',)),
     'fileStatus': ('state', ('text',)),
     'branding': ('part', ('text',)),
@@ -1118,18 +1284,20 @@ def help_link_row_problems(doc, wanted):
 
 
 # Spec: IMPS-1354
-def build(doc, keys_by_row):
+def build(doc, keys_by_row, marks_by_row):
     """What reaches src/: the manuscript's own entries, under a banner.
 
     ⭐ Nothing is translated, re-ordered or filled in here. What the generator
     adds is the guarantee that the roster still matches the specification, and a
     signpost back to the manuscript (Chapter 6.2, MUST).
 
-    ⚠️ ONE SECTION LEAVES WITH MORE THAN THE MANUSCRIPT WROTE. A settings entry
+    ⚠️ TWO SECTIONS LEAVE WITH MORE THAN THE MANUSCRIPT WROTE. A settings entry
     carries the KEYS its row of table T-104 names beside its word, for the reason
     `settings_keys` gives: the surface holds a settings key and this dictionary
     is keyed by a row, and that join belongs to the table rather than to either
-    side. ⛔ The WORD is still the manuscript's alone -- nothing here writes one.
+    side. A notice mark entry carries its mark and what its row of table T-747
+    covers beside its name, for the reason `notice_marks` gives (CR-915).
+    ⛔ The WORD is still the manuscript's alone -- nothing here writes one.
     """
     out = {'$comment': BANNER}
     for section in ('icons', 'properties', 'settings', 'paletteGroups',
@@ -1138,7 +1306,7 @@ def build(doc, keys_by_row):
                     'helpBlockNotes', 'helpLinks',
                     'browserFunctions',
                     'reasons', 'invariants', 'questions', 'confirmation',
-                    'noticeDismiss',
+                    'noticeDismiss', 'noticeMarks',
                     'confirmationMarks', 'fileStatus', 'branding',
                     'defaultNames',
                     'exportFormats', 'fitSpanField', 'exportChooser', 'openChooser',
@@ -1168,8 +1336,33 @@ def build(doc, keys_by_row):
                                       'label': entry['label']}, section)
                             for entry in doc[section]]
             continue
+        if section == 'noticeMarks':
+            out[section] = [mark_entry(marks_by_row[entry['specTableRowId']],
+                                       entry['name'])
+                            for entry in doc[section]]
+            continue
         out[section] = [unmarked(entry, section) for entry in doc[section]]
     return json.dumps(out, ensure_ascii=False, indent=1) + '\n'
+
+
+# Spec: T-747, IMPS-2105
+def mark_entry(mark, name):
+    """One noticeMarks entry for src/: the joins of table T-747 and the name.
+
+    ⛔ The manuscript's name must be the name column of table T-747 letter for
+    letter (the note under the table); a drift is refused, not carried.
+
+    @purity pure
+    """
+    if name != mark['tableName']:
+        raise ValueError('noticeMarks/%s: the name %s is not the name %s that '
+                         'table %s writes' % (mark['specTableRowId'], name,
+                                               mark['tableName'],
+                                               NOTICE_MARK_TABLE))
+    out = dict((key, value) for key, value in mark.items()
+               if key != 'tableName')
+    out['name'] = name
+    return out
 
 
 # Spec: IMPS-1194, FR-381
@@ -1274,7 +1467,8 @@ def main():
         return 0
 
     try:
-        built = build(doc, settings_keys())
+        built = build(doc, settings_keys(),
+                      dict((one['specTableRowId'], one) for one in notice_marks()))
     except ValueError as refused:
         say('  %s' % refused)
         say('%s does not match the specification; nothing was written'

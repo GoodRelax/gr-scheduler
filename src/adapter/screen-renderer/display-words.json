@@ -3455,6 +3455,27 @@
     "ja": "休日の設定",
     "en": "Working Time"
    }
+  },
+  {
+   "name": "Watermark Unlock",
+   "heading": {
+    "ja": "透かし解除",
+    "en": "Watermark Unlock"
+   }
+  },
+  {
+   "name": "Difference Review",
+   "heading": {
+    "ja": "差分確認",
+    "en": "Difference Review"
+   }
+  },
+  {
+   "name": "Import Report",
+   "heading": {
+    "ja": "インポート結果",
+    "en": "Import Report"
+   }
   }
  ],
  "notices": [
@@ -5090,6 +5111,86 @@
    "text": {
     "ja": "OK",
     "en": "OK"
+   }
+  }
+ ],
+ "noticeMarks": [
+  {
+   "specTableRowId": "NK-3",
+   "mark": "✅",
+   "reasons": [
+    "RS-65",
+    "RS-68"
+   ],
+   "manners": [],
+   "questions": false,
+   "gatheredRank": 3,
+   "name": {
+    "ja": "完了",
+    "en": "Done"
+   }
+  },
+  {
+   "specTableRowId": "NK-4",
+   "mark": "🔄",
+   "reasons": [
+    "RS-51",
+    "RS-52",
+    "RS-60",
+    "RS-98"
+   ],
+   "manners": [],
+   "questions": false,
+   "gatheredRank": 2,
+   "name": {
+    "ja": "更新",
+    "en": "Updated"
+   }
+  },
+  {
+   "specTableRowId": "NK-1",
+   "mark": "⛔",
+   "reasons": [
+    "RS-90"
+   ],
+   "manners": [
+    "NT-1",
+    "NT-3a",
+    "NT-6"
+   ],
+   "questions": false,
+   "gatheredRank": 0,
+   "name": {
+    "ja": "失敗",
+    "en": "Failed"
+   }
+  },
+  {
+   "specTableRowId": "NK-2",
+   "mark": "⚠️",
+   "reasons": [],
+   "manners": [
+    "NT-3",
+    "NT-4",
+    "NT-5"
+   ],
+   "questions": false,
+   "gatheredRank": 1,
+   "name": {
+    "ja": "警告",
+    "en": "Warning"
+   }
+  },
+  {
+   "specTableRowId": "NK-5",
+   "mark": "❓",
+   "reasons": [],
+   "manners": [],
+   "questions": true,
+   "gatheredRank": null,
+   "name": {
+    "ja": "確認",
+    "en": "Confirmation"
    }
   }
  ],

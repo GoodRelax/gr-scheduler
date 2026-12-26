@@ -114,6 +114,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   questions: 'specTableRowId',
   confirmation: 'answer',
   noticeDismiss: 'answer',
+  noticeMarks: 'specTableRowId',
   confirmationMarks: 'mark',
   // Why: fileStatus is keyed by the state before the first write, which no table numbers (FR-101);
   // exportFormats by its row of T-024, as FR-038 bars the format column from the screen.
@@ -292,6 +293,15 @@ const isEntry = (specTableRowId: string): boolean =>
   !/ボタンではない/.test(t109Row(specTableRowId)?.by['何の入口か'] ?? '')
 
 const SURFACE_NAMES = surfacesOf('IC-52')
+
+// Spec: U-60, U-61, U-62
+// Why: a surface IC-52 does not close still heads itself when its T-103 row gives the word to this dictionary (CR-915).
+const HEADED_SURFACE_NAMES = [
+  ...SURFACE_NAMES,
+  ...specTable('T-103')
+    .rows.filter((row) => row.cells.slice(1).join(' ').includes('辞書の `surfaces`'))
+    .map((row) => bare(row.cells[0] ?? '')),
+]
 
 // Why: AT-17's cell is read raw, not through `bare`, because the numbering is in its prose
 // and `bare` would return the first code span instead.
@@ -1045,8 +1055,8 @@ for (const entry of GENERATED['paletteGroups'] ?? []) {
 
 for (const entry of GENERATED['surfaces'] ?? []) {
   const name = keyOf('surfaces', entry)
-  if (!SURFACE_NAMES.includes(name)) {
-    drop('surfaces', name, 'IC-52 of table T-109 does not name that surface')
+  if (!HEADED_SURFACE_NAMES.includes(name)) {
+    drop('surfaces', name, 'neither IC-52 of table T-109 nor the surface s row of table T-103 names that surface')
     continue
   }
   const heading = sceneOf(name).heading
@@ -1604,7 +1614,7 @@ for (const entry of GENERATED['arms'] ?? []) {
   })
 }
 
-for (const section of ['notices', 'reasons', 'questions', 'confirmation', 'noticeDismiss', 'confirmationMarks', 'parentTaskChoice']) {
+for (const section of ['notices', 'reasons', 'questions', 'confirmation', 'noticeDismiss', 'noticeMarks', 'confirmationMarks', 'parentTaskChoice']) {
   for (const entry of GENERATED[section] ?? []) {
     drop(
       section,

@@ -15,6 +15,7 @@ import type {
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
 import {
+  NOTICE_MANNER_OF_REASON,
   NOTICE_WORDS_ROW_OF_REASON,
   type NoticeReason,
   type ScreenSession,
@@ -229,6 +230,66 @@ const DISMISS_KEY_NOTICE_SEPARATOR = '+'
 
 const NO_WORDS = ''
 
+export interface HeadMarked {
+  readonly mark: string
+  readonly markName: string
+}
+
+interface NoticeMarkRow {
+  readonly specTableRowId: string
+  readonly mark: string
+  readonly reasons: readonly string[]
+  readonly manners: readonly string[]
+  readonly questions: boolean
+  readonly gatheredRank: number | null
+  readonly name: Readonly<Record<DisplayLanguage, string>>
+}
+
+const NOTICE_MARK_ROWS: readonly NoticeMarkRow[] = displayWords.noticeMarks
+
+const NO_HEAD_MARK: HeadMarked = { mark: NO_WORDS, markName: NO_WORDS }
+
+type MarkedReason = Pick<RaisedNotice, 'reason' | 'manner'>
+
+/** @purity pure */
+function headMarkOfRow(row: NoticeMarkRow | undefined, language: DisplayLanguage): HeadMarked {
+  if (row === undefined) return NO_HEAD_MARK
+  return { mark: row.mark, markName: row.name[language] }
+}
+
+/** @purity pure */
+function isMarkedBy(row: NoticeMarkRow, reason: MarkedReason): boolean {
+  return row.reasons.includes(reason.reason) || row.manners.includes(reason.manner)
+}
+
+/** @purity pure */
+function gatheredRank(row: NoticeMarkRow): number {
+  return row.gatheredRank ?? NOTICE_MARK_ROWS.length
+}
+
+// Spec: T-747, NK-1, NK-2, NK-3, NK-4, IMPS-2104, IMPS-2105
+// Why: each reason takes the topmost row naming it; a card gathering several (NT-4) keeps the lowest gatheredRank, IMPS-2104's order read by the generator.
+/** @purity pure */
+export function reasonsHeadMark(reasons: readonly MarkedReason[], language: DisplayLanguage): HeadMarked {
+  const rows = reasons
+    .map((reason) => NOTICE_MARK_ROWS.find((row) => isMarkedBy(row, reason)))
+    .filter((row): row is NoticeMarkRow => row !== undefined)
+  return headMarkOfRow([...rows].sort((a, b) => gatheredRank(a) - gatheredRank(b))[0], language)
+}
+
+// Spec: T-747, IMPS-2104
+/** @purity pure */
+export function reasonHeadMark(reason: string, language: DisplayLanguage): HeadMarked {
+  const mannerOf: Readonly<Partial<Record<string, string>>> = NOTICE_MANNER_OF_REASON
+  return reasonsHeadMark([{ reason, manner: mannerOf[reason] ?? NO_WORDS }], language)
+}
+
+// Spec: T-747, NK-5, IMPS-2104
+/** @purity pure */
+export function questionHeadMark(language: DisplayLanguage): HeadMarked {
+  return headMarkOfRow(NOTICE_MARK_ROWS.find((row) => row.questions), language)
+}
+
 /** @purity pure */
 export function converterAddress(): string {
   return NOT_STORED_DOWNLOAD_ADDRESS['S-638']
@@ -420,6 +481,7 @@ function toldNotice(raised: RaisedNotice, language: DisplayLanguage, relayPageAd
   return {
     manner: raised.manner,
     mannerText: mannerText(raised.manner, language),
+    ...reasonsHeadMark([raised], language),
     ...countedText(reasonWord(raised.reason, 'text', language), raised.affectedCount),
     nextSteps: nextStep === NO_WORDS ? NO_NEXT_STEPS : [nextStep],
     ...(link === null ? {} : { nextStepLinks: [link] }),
@@ -443,6 +505,7 @@ function gatheredStartupNotice(pending: readonly Notice[], language: DisplayLang
   return {
     manner: STARTUP_PENDING_MANNER,
     mannerText: mannerText(STARTUP_PENDING_MANNER, language),
+    ...reasonsHeadMark(pending.flatMap((notice) => notice.raisedNotices), language),
     text: pending.map((notice) => notice.text).join(GATHERED_TEXT_SEPARATOR),
     nextSteps: pending.flatMap((notice) => notice.nextSteps),
     ...gatheredNextStepLinks(pending),
@@ -488,6 +551,7 @@ function parentTaskChoiceOf(choice: ParentTaskChoice, language: DisplayLanguage)
     question: PARENT_TASK_CHOICE_QUESTION,
     items: [],
     mannerText: NO_WORDS,
+    ...questionHeadMark(language),
     text: questionText(PARENT_TASK_CHOICE_QUESTION, language),
     answers: parts.map((part) => ({ answer: part, text: CHOICES_BY_PART.get(part)?.text[language] ?? NO_WORDS, isKeyAnswered: false })),
     shownOnAnotherTaskGroupMark: NO_WORDS,
@@ -508,6 +572,7 @@ export function confirmationFromSession(
   return {
     ...raised,
     mannerText: mannerText(raised.manner, language),
+    ...questionHeadMark(language),
     text: questionText(raised.question, language),
     answers: confirmationAnswers(language, true),
     shownOnAnotherTaskGroupMark: shownOnAnotherTaskGroupMark(language),
