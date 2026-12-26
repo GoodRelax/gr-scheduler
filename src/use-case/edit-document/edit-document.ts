@@ -669,7 +669,68 @@ export function editDocument(
     ])
   }
   const result = run(document, command, limits, defaultTaskGroupName, drawnTips)
-  return withinUidCeiling(command, withinActualOrder(document, command, result))
+  return withCarriedPositionsKept(document, withinUidCeiling(command, withinActualOrder(document, command, result)))
+}
+
+// Spec: CD-7, AT-183, AT-187, AT-191, AT-195
+// Why: each list a carried element may follow, with the key that names the row it follows.
+const CARRIED_POSITIONS = [
+  { rows: 'calendars', carried: 'passthroughCalendars', key: 'precedingCalendarUid' },
+  { rows: 'tasks', carried: 'passthroughTasks', key: 'precedingTaskUid' },
+  { rows: 'resources', carried: 'passthroughResources', key: 'precedingResourceUid' },
+  { rows: 'assignments', carried: 'passthroughAssignments', key: 'precedingAssignmentUid' },
+] as const
+
+type CarriedElement = Readonly<Record<string, unknown>>
+
+// Spec: CD-7, JDG-3613
+// Why: one place after every command, so each way a row goes (a cascade, a whole subtree, a bundle) is covered, and
+// the undo step holds the keys as they were. A moved row keeps its uid, so its key is never rewritten.
+/** @purity pure */
+function withCarriedPositionsKept(before: Document, result: EditResult): EditResult {
+  if (!result.ok || result.document.scheduleData === before.scheduleData) return result
+  const parts: Record<string, readonly CarriedElement[]> = {}
+  for (const position of CARRIED_POSITIONS) {
+    const held = before.scheduleData[position.rows] as readonly { readonly uid: number }[] | undefined
+    const rows = result.document.scheduleData[position.rows] as readonly { readonly uid: number }[] | undefined
+    const carried = result.document.scheduleData[position.carried] as readonly CarriedElement[] | undefined
+    if (held === undefined || held === rows || carried === undefined || carried.length === 0) continue
+    const moved = keysAfterDeletion(held, rows ?? NO_ROWS)
+    if (moved.size === 0) continue
+    const rewritten = carried.map((element) => carriedElementRekeyed(element, position.key, moved))
+    if (rewritten.some((element, index) => element !== carried[index])) parts[position.carried] = rewritten
+  }
+  if (Object.keys(parts).length === 0) return result
+  return acceptedEdit(withScheduleData(result.document, parts), result.report)
+}
+
+// Spec: CD-7
+// Why: each deleted uid maps to the nearest row before it that stays, or to undefined when none stays before it.
+/** @purity pure */
+function keysAfterDeletion(
+  held: readonly { readonly uid: number }[],
+  rows: readonly { readonly uid: number }[],
+): ReadonlyMap<number, number | undefined> {
+  const kept = new Set(rows.map((row) => row.uid))
+  const moved = new Map<number, number | undefined>()
+  let nearest: number | undefined
+  for (const row of held) {
+    if (kept.has(row.uid)) nearest = row.uid
+    else moved.set(row.uid, nearest)
+  }
+  return moved
+}
+
+// Spec: CD-7
+/** @purity pure */
+function carriedElementRekeyed(
+  element: CarriedElement,
+  key: string,
+  moved: ReadonlyMap<number, number | undefined>,
+): CarriedElement {
+  const named = element[key]
+  if (typeof named !== 'number' || !moved.has(named)) return element
+  return withOptional(element, key, moved.get(named))
 }
 
 // Spec: IMPS-403
