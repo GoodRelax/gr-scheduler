@@ -212,12 +212,12 @@
    "to": "docs/spec/_source/notice-reasons.json",
    "family": "RS",
    "fields": {
-    "specTableRowId": 90
+    "specTableRowId": 92
    },
    "prefixes": [
     "RS"
    ],
-   "count": 90
+   "count": 92
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -280,12 +280,12 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "manner": 96
+    "manner": 98
    },
    "prefixes": [
     "NT"
    ],
-   "count": 96
+   "count": 98
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -946,7 +946,7 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 36
+   "count": 37
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1116,12 +1116,12 @@
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec UIDs",
-   "count": 76
+   "count": 81
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 175
+   "count": 179
   },
   {
    "from": "docs/spec/_source/notice-reasons.json",
@@ -1191,17 +1191,17 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 234
+   "count": 235
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 825
+   "count": 828
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 117
+   "count": 118
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1216,7 +1216,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 66
+   "count": 68
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1812,7 +1812,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 26
+   "OPQ": 25
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 30,
@@ -1838,7 +1838,7 @@
   },
   "docs/spec/_source/notice-reasons.json": {
    "QN": 17,
-   "RS": 95
+   "RS": 97
   },
   "docs/spec/_source/property-items.json": {
    "PR": 50

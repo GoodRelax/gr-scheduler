@@ -3190,6 +3190,17 @@
    }
   },
   {
+   "specTableRowId": "RS-109",
+   "text": {
+    "ja": "{element} の {value} は GRS が使えない値なので、このファイルを取り込めません",
+    "en": "GRS cannot import this file because {element} holds {value}, which GRS cannot use."
+   },
+   "nextStep": {
+    "ja": "MS Project でその値を直してから、もう一度取り込んでください",
+    "en": "Correct the value in MS Project, then import the file again."
+   }
+  },
+  {
    "specTableRowId": "RS-16",
    "text": {
     "ja": "重ねたファイルの一部のタスクは、現在の文書に対応するものが無いので描いていません",
@@ -3946,6 +3957,17 @@
    "nextStep": {
     "ja": "ハイパーリンクが要るときは、MS Project で http か https に直してから取り込み直してください",
     "en": "If you need the hyperlinks, change the hyperlinks to http or https in MS Project, then import again."
+   }
+  },
+  {
+   "specTableRowId": "RS-110",
+   "text": {
+    "ja": "引出し線の先が見つからないので、{count} 本の引出し線を外しました",
+    "en": "Removed {count} Leader Lines because the targets of the Leader Lines were not found."
+   },
+   "nextStep": {
+    "ja": "外したコメントボックスはプロジェクトの開始日の位置にあります。引き直すときは、コメントボックスを選んで線先を動かしてください",
+    "en": "The Comment Boxes now stand at the project start date. Select a Comment Box and move the Leader Target to draw the Leader Line again."
    }
   },
   {

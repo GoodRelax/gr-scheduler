@@ -1817,7 +1817,7 @@
      "origin": "Consume",
      "exchange": "Calendars/Calendar/Exceptions/Exception",
      "meaning": {
-      "ja": "**例外日**（表 T-053 の `DF-1`）"
+      "ja": "**例外日**（表 T-053 の `DF-1`）。`Exceptions` の無い MSPDI では `WeekDays/WeekDay`（`DayType` が `0`）からも読む（表 T-606 の `IMPS-2116`）"
      },
      "schema": {
       "type": "array",

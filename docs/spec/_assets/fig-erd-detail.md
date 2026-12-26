@@ -449,7 +449,7 @@ erDiagram
 | AT-202 | `Calendar` | `grs` | オブジェクト | 可 | — | GRS | — | GRS の値 |
 | AT-68 | `Calendar` | `grs.passthrough` | `Passthrough` | 否 | — | Carry | — | 持ち越した MSPDI の値 |
 | AT-70 | `Calendar` | `weekDays` | `WeekDay[]` | 可 | — | Consume | `Calendars/Calendar/WeekDays/WeekDay` | **曜日ごとの稼働**（表 T-053 の `DF-1`） |
-| AT-71 | `Calendar` | `exceptions` | `Exception[]` | 可 | — | Consume | `Calendars/Calendar/Exceptions/Exception` | **例外日**（表 T-053 の `DF-1`） |
+| AT-71 | `Calendar` | `exceptions` | `Exception[]` | 可 | — | Consume | `Calendars/Calendar/Exceptions/Exception` | **例外日**（表 T-053 の `DF-1`）。`Exceptions` の無い MSPDI では `WeekDays/WeekDay`（`DayType` が `0`）からも読む（表 T-606 の `IMPS-2116`） |
 | AT-73 | `WeekDay` | `dayType` | 整数（列挙 7 値） | 否 | — | Own | `Calendars/Calendar/WeekDays/WeekDay/DayType` | 曜日。**`1` が日曜で、土曜の `7` まで 1 ずつ増える**（正は Chapter 6.2 が指す公式 XSD）。⚠️ **`0` は例外日を表すので本列は採らない** —— 例外日は `Exception` が持つ。⛔ **`Project.weekStartDay` とは番号が 1 ずれる** —— 交換相手が列ごとに別の体系を使っている。 |
 | AT-74 | `WeekDay` | `dayWorking` | 真偽 | 可 | — | Own | `Calendars/Calendar/WeekDays/WeekDay/DayWorking` | 稼働日か。**既定は `false`** |
 | AT-203 | `WeekDay` | `grs` | オブジェクト | 可 | — | GRS | — | GRS の値 |
