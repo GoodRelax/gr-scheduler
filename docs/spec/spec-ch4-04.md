@@ -397,6 +397,7 @@
 | CD-5 | 担当（`Resource`） | 担当を消すとき、`GRS` は、消す担当を指す割当（`Assignment`）と、表の見え方で消す担当を「表示」とする値（`_assets/tbl-settings.md` の 表 T-203 の `S-637` の `checkedResourceUids`）も一緒に消すこと。<br>担当を消すとき、`GRS` は、消す担当の割当を持つ `Task` を残すこと。 | FR-032, FR-099 |
 | CD-3 | 依存線 | 依存線を消すとき、`GRS` は、依存線だけを消すこと。 | FR-032 |
 | CD-4 | 注記 | 注記を消すとき、`GRS` は、注記だけを消すこと。 | FR-032 |
+| CD-7 | 持ち越した要素の位置のキー（`passthroughTasks` の `precedingTaskUid`・`passthroughResources` の `precedingResourceUid`・`passthroughAssignments` の `precedingAssignmentUid`・`passthroughCalendars` の `precedingCalendarUid`） | `Task`・`Resource`・`Assignment`・`Calendar` を消すとき、`GRS` は、同じ命令の中で、消す実体の `uid` を持つ位置のキーを、同じ配列（`tasks`・`resources`・`assignments`・`calendars`）で消す実体より前にあって消えずに残る実体のうち、いちばん近い実体の `uid` に書き換えること。<br>前に残る実体が無いとき、`GRS` は、その要素から位置のキーを消すこと —— 位置のキーの無い要素は、一覧の先頭に来る（`_assets/fig-erd-detail.md` の `AT-183`・`AT-187`・`AT-191`・`AT-195`）。<br>⭐ 指す先の実体を動かしたとき、`GRS` は、位置のキーを書き換えないこと —— 要素は指す先に付いて行く（利用者の判断）。 | FR-032 |
 
 ⭐ 文書が `TaskGroup` を必ず 1 つ以上持つ不変条件と、タスクグループが 0 になったときに作る 1 つのタスクグループの規則は、表 T-389 の `IMPS-2001` が持つ。  
 ⚠️ **`IMPS-2001` が作るタスクグループの名前は、日本語で表示していても綴りを変えない**。  

@@ -1006,7 +1006,7 @@
   {
    "from": "docs/spec/_source/glossary-tables.json",
    "to": "docs/spec/_source/glossary.json",
-   "count": 60
+   "count": 61
   },
   {
    "from": "docs/spec/_source/glossary-tables.json",
@@ -1611,7 +1611,7 @@
    "BR": 7,
    "BS": 4,
    "BT": 3,
-   "CD": 6,
+   "CD": 7,
    "CF": 6,
    "CH": 12,
    "CHN": 14,
@@ -1821,7 +1821,7 @@
    "IC": 142,
    "K": 129,
    "N": 15,
-   "P": 22,
+   "P": 21,
    "U": 66,
    "VK": 4,
    "X": 5

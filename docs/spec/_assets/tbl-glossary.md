@@ -31,7 +31,7 @@
 
 | 行 ID | 確定名（英） | 日本語 |
 | --- | --- | --- |
-| N-1 | `Task` | タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskVisual.shapeKind` が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`） |
+| N-1 | `Task` | タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskStyle.taskShape`（マイルストーンでは `TaskStyle.milestoneShape`）が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`） |
 | N-2 | `TaskGroup` | タスクグループ |
 | N-3 | `TaskGroupMember` | タスクグループメンバー |
 | N-4a | `item` | **選択対象**。<br>**当たり判定と選択の対象となるものの総称。<br>** 全数は表 T-023c の `SL-1` が持つ。<br>⚠️ **`Task` の別名ではない** —— 外延が広いので 1.12 の命名の規約（同じものを 2 つの語で呼ばない）には当たらない。<br>**`Task` 1 つを指すときは「タスク」と書く** |
@@ -64,14 +64,13 @@
 | P-7 | `resumeValid` | 再開日確定 |
 | P-8 | `percentComplete` | 完了率 |
 | P-9 | `deadline` | 期限 |
-| P-10 | `shapeKind` | タスク形状（5 値。<br>`'milestone'` のときだけ `milestoneGlyph` を見る） |
+| P-10 | `taskShape` | タスク形状（4 値）。<br>マイルストーンでないタスクだけが持つ。<br>マイルストーンは `milestoneShape`（`P-16`）を持つ |
 | P-11 | `'rectangle'` | 矩形（`===`）。<br>**ASCII 表記の正は本表である** |
 | P-12 | `'chevron'` | 矢羽根（`>===>`）。<br>直訳ではない。<br>例外は表 T-105 |
 | P-13 | `'arrow'` | 矢印（`--->`） |
 | P-14 | `'endpointSpan'` | 端点スパン（`*----*`）。<br>「端点」と略さない |
-| P-15 | `'milestone'` | マイルストーン（◇ ほか） |
-| P-16 | `milestoneGlyph` | マイルストーン形状（〇 六角形 五角形 ◇ □ ☆ △ ▽） |
-| P-17 | `actualPlacement` | 実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`shapeKind` から導出する |
+| P-16 | `milestoneShape` | マイルストーン形状（〇 六角形 五角形 ◇ □ ☆ △ ▽） |
+| P-17 | `actualPlacement` | 実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`Task.milestone` と `taskShape` から導出する |
 | P-18 | `strokeColor` / `fillColor` / `strokeWidthPx` | 線色 / 塗り色 / 線の太さ |
 | P-19 | `'transparent'` | 透明。<br>`strokeColor` / `fillColor` / `TaskGroup.color` が取りうる値であり、`tbl-settings.md` の 表 T-294 の保存する綴りの 1 つである（`S-324`）。<br>`null`（選んでいない）とは別物である |
 | P-21 | `startSlopeCalendarDays` / `finishSlopeCalendarDays` | 開始のスロープ（暦日） / 終了のスロープ（暦日） |
