@@ -305,7 +305,7 @@ const HISTORY_LIMITS = {
   maxSteps: NOT_STORED_LIMITS['S-94'],
   maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
 }
-const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const CHANGE_WATCHERS = emptyChangeWatchers()
 const FIXED_AT = '2026-10-19T09:00:00'
 
@@ -356,6 +356,7 @@ function benchOf(withLogSource: boolean): Bench {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     ...(withLogSource ? { delayFixLog } : {}),
     writerName: 'cr-814 agent',

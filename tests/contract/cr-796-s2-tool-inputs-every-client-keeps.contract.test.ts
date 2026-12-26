@@ -259,7 +259,7 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
     maxSteps: NOT_STORED_LIMITS['S-94'],
     maxTotalSizeBytes: NOT_STORED_LIMITS['S-95'] * 1024 * 1024,
   }
-  const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+  const SETTINGS_LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
   function build(): { wiring: AgentApiWiring; read: () => Document } {
     const state = {
@@ -304,6 +304,7 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
       rasterizer: undefined,
       takeInDocument: (async () => true) as unknown as AgentApiWiring['takeInDocument'],
       shownTasks: undefined,
+      readNewTaskGroupId: () => crypto.randomUUID(),
       appShell: undefined,
       writerName: 'agent under test',
       schemaVersion: String((template as unknown as Json)['grsJsonVersion']),

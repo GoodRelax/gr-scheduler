@@ -440,6 +440,16 @@
    "xOwner": "spec"
   },
   {
+   "prefix": "DK",
+   "standsFor": "Diagnosis Kind",
+   "meaning": {
+    "en": "A status of the Delay Diagnosis Report that its findings decide (table T-750)",
+    "ja": "指摘から決まる遅延診断のステータス（表 T-750）"
+   },
+   "section": "T-750",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "DL",
    "standsFor": "Delay",
    "meaning": {
@@ -1492,7 +1502,7 @@
    "standsFor": "",
    "meaning": {
     "en": "A step of the order that tells the plan-actual state",
-    "ja": "予実の状態を判別する順の段"
+    "ja": "進捗ステータスを判別する順の段"
    },
    "section": "T-019a",
    "xOwner": "spec"
@@ -1781,8 +1791,8 @@
    "prefix": "SH",
    "standsFor": "Shape",
    "meaning": {
-    "en": "The shape of a task (`shapeKind`)",
-    "ja": "タスクの形状（`shapeKind`）"
+    "en": "The shape of a task (`taskShape` / `milestoneShape`)",
+    "ja": "タスクの形状（`taskShape` ／ `milestoneShape`）"
    },
    "section": "T-012",
    "xOwner": "spec"
@@ -2059,6 +2069,16 @@
    "xMirroredIn": [
     "records"
    ]
+  },
+  {
+   "prefix": "UK",
+   "standsFor": "Unstored column Key",
+   "meaning": {
+    "en": "The Agent API column key of a column that GRS JSON does not store (table T-749)",
+    "ja": "GRS JSON が保存しない列の Agent API の列の鍵（表 T-749）"
+   },
+   "section": "T-749",
+   "xOwner": "spec"
   },
   {
    "prefix": "UN",

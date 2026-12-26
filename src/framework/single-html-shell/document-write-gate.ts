@@ -134,7 +134,7 @@ export function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 't
 // Spec: HF-15, HF-17, OP-10, CM-111
 // Why: a zoom the picture holds unstored goes with the place, or the write snaps the picture back.
 /** @purity non-pure */
-export function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void {
+export function writeScrollPlace(hands: Pick<FrameLoopHands, 'writeDocument'>, place: ScrollPlace, frame: FrameValues): void {
   hands.writeDocument([{ type: 'editDocumentSettings', set: { ...frame.unstoredZoom, scrollPosition: place } }], frame)
 }
 
@@ -187,7 +187,7 @@ export function changeAudienceOf(partsOf: () => FrameLoopParts, changeWatchers: 
 }
 
 /** @purity non-pure */
-function raiseWriteRefusal(hands: FrameLoopHands, refusal: PlanRefusal | ReplacementRefusal): void {
+function raiseWriteRefusal(hands: Pick<FrameLoopHands, 'raiseNotice'>, refusal: PlanRefusal | ReplacementRefusal): void {
   const reason = reasonOfWriteRefusal(refusal)
   if (reason === null) return
   hands.raiseNotice(reason, null)
@@ -200,17 +200,17 @@ export function settingsLimitsOf(frame: FrameValues | null): SettingsLimits {
   return {
     zoomMin,
     zoomMax,
-    taskGroupAreaWidthWithoutTaskGroupPanel:
+    taskGroupLanesWidthWithoutTaskGroupPanel:
       frame === null
         ? 0
         // Trap: the frame's DRAWN panel widths, as the regions are: a stored one drifts the sum by a held divider's
       // travel, and FR-039 scales S-79 on the way into a drawing, so it would not add back up to the canvas.
-      : frame.regions.taskGroupArea.width + frame.regions.taskGroupPanel.width,
+      : frame.regions.taskGroupLanes.width + frame.regions.taskGroupPanel.width,
   }
 }
 
 /** @purity non-pure */
-export function pruneChoiceTo(hands: FrameLoopHands, remainingObjects: Selection, chosenTaskGroups = hands.readSession().selection.chosenTaskGroups): Selection {
+export function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' | 'sendToSession'>, remainingObjects: Selection, chosenTaskGroups = hands.readSession().selection.chosenTaskGroups): Selection {
   const session = hands.readSession()
   if (remainingObjects !== selectedObjectsIn(session) || chosenTaskGroups !== session.selection.chosenTaskGroups) {
     hands.sendToSession({ type: 'selectionPruned', remainingObjects, chosenTaskGroups }, null)
@@ -221,7 +221,7 @@ export function pruneChoiceTo(hands: FrameLoopHands, remainingObjects: Selection
 
 // Spec: WS-2, AG-9
 /** @purity non-pure */
-function collectWriteMoment(hands: FrameLoopHands, isSettlingFieldCommit = false): WriteMoment {
+function collectWriteMoment(hands: Pick<FrameLoopHands, 'readSession' | 'readValues' | 'screen' | 'sendToSession'>, isSettlingFieldCommit = false): WriteMoment {
   if (!isSettlingFieldCommit) drainFieldEditNotices(hands, hands.readValues())
   const session = hands.readSession()
   return {

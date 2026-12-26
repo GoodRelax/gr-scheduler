@@ -72,12 +72,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `delayDiagnosticsReportRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayDiagnosticsReportRows` | PI-1 | 遅延診断レポートの表（表 T-347）の行を、`AM-19` と同じレポートから、`DT-1` の順・`Task.start`・`Task.uid` の既定の並びで作る（`FR-134`）。 |
 | `DelayFixCheck` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixCheck` | PI-1 | 型。 |
 | `DelayFixChoice` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoice` | PI-1 | 型。 |
-| `DelayFixChoiceWord` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoiceWord` | -- | type DelayFixChoiceWord = \| 'deleteLinkBetween' \| 'deleteLink' \| 'keepThisLink' \| 'setPlannedDate' \| 'clearPauseValues' \| 'markAsStarted' \| 'clearParentActua... |
+| `DelayFixChoiceWord` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoiceWord` | PI-1 | 型。 |
 | `delayFixColumnsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixColumnsOf` | PI-1 | 修正案の表と修正の記録の表それぞれの欄（表 T-374 の行 ID）を、左からの順で返す |
 | `DelayFixCommand` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixCommand` | PI-1 | 型。 |
 | `delayFixCommands` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixCommands` | PI-1 | チェックの入った修正案の行から、1 つのバッチとして発行する命令の列を作る（`FR-155`、表 T-027 の `UN-21`） |
 | `DelayFixKind` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixKind` | PI-1 | 型。 |
-| `DelayFixLink` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixLink` | -- | interface DelayFixLink |
+| `DelayFixLink` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixLink` | PI-1 | 型。 |
 | `delayFixLogCells` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogCells` | PI-1 | 修正の記録の 1 行を、表 T-374 の書き方の文字列の列にする |
 | `delayFixLogRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogRowsInOrder` | PI-1 | 修正の記録の行を 表 T-374 の既定の並び（直した日時の新しい順 → バッチの中の順）にする |
 | `delayFixLogRowsOf` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixLogRowsOf` | PI-1 | 発行したバッチの行から、修正の記録の行（表 T-317 の `DX-12`）を作る |
@@ -380,7 +380,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dummyInkWidthOf` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#dummyInkWidthOf` | -- | function dummyInkWidthOf( markerDiameter: number, axis: { readonly pxPerDay: number; readonly isTimeOfDayVisible: boolean }, ): number |
 | `FitToScreen` | entry | interface | `src/entity/layout-engine/schedule-layout/fit-zoom.ts#FitToScreen` | -- | interface FitToScreen |
 | `fitZoom` | entry | function | `src/entity/layout-engine/schedule-layout/fit-zoom.ts#fitZoom` | PI-5 | `FR-055` |
-| `fixedFitSpanOf` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#fixedFitSpanOf` | PI-5 | 文書が全体表示時の期間を固定しているときだけ、その 2 つの日と暦日の数を返す。 |
+| `fixedFitSpanOf` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#fixedFitSpanOf` | PI-5 | 文書が全体表示期間を固定しているときだけ、その 2 つの日と暦日の数を返す。 |
 | `groupDepthLimit` | entry | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#groupDepthLimit` | PI-5 | いまの詳しさの段が描く最も深い段。 |
 | `groupDepthThresholdOf` | entry | function | `src/entity/layout-engine/schedule-layout/group-level-of-detail.ts#groupDepthThresholdOf` | PI-5 | その段を描くのに要る倍率。 |
 | `hasRoomBelowPinsIn` | entry | function | `src/entity/layout-engine/schedule-layout/pinned-band.ts#hasRoomBelowPinsIn` | PI-5 | タスクグループの領域の中で、固定したタスクグループの帯の下に、そのタスクグループを描く余地が残るか。 |
@@ -465,7 +465,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoomYAtPlanHeightFloor` | file only | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#zoomYAtPlanHeightFloor` | -- | function zoomYAtPlanHeightFloor(settings: DrawnSettings): number |
 | `scrolledPlacements` | file only | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#scrolledPlacements` | -- | function scrolledPlacements( placements: readonly TaskPlacement[], offsetY: number, pinnedIdsPlaced: ReadonlySet<string>, ): readonly TaskPlacement[] |
 | `scrolledTaskGroups` | file only | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#scrolledTaskGroups` | -- | function scrolledTaskGroups(taskGroups: readonly TaskGroupPlacement[], offsetY: number): readonly TaskGroupPlacement[] |
-| `scrollOffsetOf` | file only | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#scrollOffsetOf` | -- | function scrollOffsetOf( taskGroups: readonly TaskGroupPlacement[], settings: DocumentSettings, taskGroupAreaY: number, ): number |
+| `scrollOffsetOf` | file only | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#scrollOffsetOf` | -- | function scrollOffsetOf( taskGroups: readonly TaskGroupPlacement[], settings: DocumentSettings, taskGroupLanesY: number, ): number |
 | `serialOf` | file only | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#serialOf` | -- | function serialOf(day: CalendarDay): number |
 | `xOnTimeAxis` | file only | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#xOnTimeAxis` | -- | function xOnTimeAxis(originSerial: number, pxPerDay: number, originX: number, day: CalendarDay): number |
 
@@ -665,7 +665,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `acceptedEdit` | entry | function | `src/use-case/edit-document/edit-document.ts#acceptedEdit` | -- | function acceptedEdit(document: Document, report: EditReport = NOTHING_TO_TELL): EditResult |
 | `ActualGrabHold` | entry | type | `src/use-case/edit-document/edit-task.ts#ActualGrabHold` | -- | type ActualGrabHold = TaskCommandOf<'beginTaskActual'>['grabbedPoint'] |
-| `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 表示するタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
+| `additionalTimeZonesKeptIn` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#additionalTimeZonesKeptIn` | PI-9 | 追加のタイムゾーン（`additionalTimeZones`）を、初めの 4 つまでに切る（`FR-156` の 表 T-603 の `IMPS-738`）。 |
 | `AnnotationAnchor` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationAnchor` | PI-9 | 型。 |
 | `AnnotationCommand` | entry | type | `src/use-case/edit-document/edit-annotation.ts#AnnotationCommand` | -- | type AnnotationCommand = \| |
 | `baseChangeCommandOf` | entry | function | `src/use-case/edit-document/edit-document-settings.ts#baseChangeCommandOf` | PI-9 | 選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え） |
@@ -777,6 +777,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EditTableWindowResourceListWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowResourceListWindowSet` | -- | interface EditTableWindowResourceListWindowSet |
 | `EditTableWindowSearchWindowClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowSearchWindowClear` | -- | type EditTableWindowSearchWindowClear = '/checkedTaskUids' \| '/columnFilters' \| '/columnSort' |
 | `EditTableWindowSearchWindowSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditTableWindowSearchWindowSet` | -- | interface EditTableWindowSearchWindowSet |
+| `EditVerticalZoomClear` | file only | type | `src/use-case/edit-document/edit-document-settings.ts#EditVerticalZoomClear` | -- | type EditVerticalZoomClear = never |
+| `EditVerticalZoomSet` | file only | interface | `src/use-case/edit-document/edit-document-settings.ts#EditVerticalZoomSet` | -- | interface EditVerticalZoomSet |
 | `EditProjectClear` | file only | type | `src/use-case/edit-document/edit-project.ts#EditProjectClear` | -- | type EditProjectClear = \| '/title' \| '/name' \| '/subject' \| '/category' \| '/company' \| '/manager' \| '/author' \| '/revision' \| '/startDate' \| '/statusDate' co... |
 | `EditProjectSet` | file only | interface | `src/use-case/edit-document/edit-project.ts#EditProjectSet` | -- | interface EditProjectSet |
 | `isAcceptedDay` | file only | function | `src/use-case/edit-document/edit-project.ts#isAcceptedDay` | -- | function isAcceptedDay(day: CalendarDay): boolean |
@@ -934,10 +936,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `answerRelayedCall` | entry | function | `src/adapter/agent-api-endpoint/relayed-call.ts#answerRelayedCall` | PI-17 | `non-pure`。 |
 | `ChangeReceiver` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ChangeReceiver` | -- | type ChangeReceiver = (notice: ChangeNotice) => void |
 | `DrawnTasks` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DrawnTasks` | -- | interface DrawnTasks |
-| `ExportOutcome` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ExportOutcome` | -- | type ExportOutcome<TValue> = \| { readonly isAccepted: true; readonly value: TValue } \| { readonly isAccepted: false; readonly refusal: Refusal } // Spec: AV-... |
+| `ExportOutcome` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ExportOutcome` | -- | type ExportOutcome<TValue> = \| { readonly isAccepted: true; readonly exportedContent: TValue } \| { readonly isAccepted: false; readonly refusal: Refusal } //... |
 | `FocusOutcome` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#FocusOutcome` | -- | type FocusOutcome = \| |
 | `FrameSnapshot` | entry | interface | `src/adapter/agent-api-endpoint/snapshot-source.ts#FrameSnapshot` | -- | interface FrameSnapshot |
-| `ImportSource` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportSource` | -- | type ImportSource = \| ScheduleDocument \| { readonly document: ScheduleDocument } \| { readonly text: string } // Spec: AV-8 export interface DrawnTasks |
+| `ImportSource` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportSource` | -- | type ImportSource = \| ScheduleDocument \| { readonly document: ScheduleDocument } \| { readonly grsJsonText: string } // Spec: AV-8 export interface DrawnTasks |
 | `installAgentApi` | entry | function | `src/adapter/agent-api-endpoint/agent-api-endpoint.ts#installAgentApi` | PI-17 | `non-pure`。 |
 | `Refusal` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#Refusal` | -- | interface Refusal |
 | `RefusalReason` | entry | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#RefusalReason` | -- | type RefusalReason = \| 'staleStamp' \| 'notOwnEdit' \| 'dragInProgress' \| 'inPlaceEditInProgress' \| 'questionInProgress' \| 'noticeDeliveryInProgress' \| 'comman... |
@@ -952,8 +954,10 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `WriteRequest` | entry | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#WriteRequest` | -- | interface WriteRequest |
 | `agentApiMembers` | file only | function | `src/adapter/agent-api-endpoint/agent-api-members.ts#agentApiMembers` | -- | function agentApiMembers(wiring: AgentApiWiring): AgentApi |
 | `AskedSurface` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#AskedSurface` | -- | type AskedSurface = 'U-61' |
-| `DelayDiagnosisReport` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisReport` | -- | interface DelayDiagnosisReport extends DelayDiagnosticsReport |
+| `DelayDiagnosisPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisPartName` | -- | type DelayDiagnosisPartName = \| 'findings' \| 'bottlenecks' \| 'endTaskDelays' \| 'diagnosisBlockers' \| 'diagnosisMarks' \| 'finishedDelayContributions' \| 'deriv... |
+| `DelayDiagnosisReport` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayDiagnosisReport` | -- | interface DelayDiagnosisReport |
 | `DelayFixLogSource` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#DelayFixLogSource` | -- | interface DelayFixLogSource |
+| `DocumentPartName` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#DocumentPartName` | -- | type DocumentPartName = \| 'documentSettings' \| 'changeLogEntries' \| 'sourceFormat' \| 'importedTopTaskOutlineLevel' \| 'mspdiImportCount' \| 'lastMspdiImport' \|... |
 | `HistoryStepper` | file only | interface | `src/adapter/agent-api-endpoint/agent-api-members.ts#HistoryStepper` | -- | interface HistoryStepper |
 | `ImportLanding` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportLanding` | -- | type ImportLanding = \| boolean \| { readonly landed: false; readonly refusals: readonly InvariantRefusal[] } // <generated -- do not edit by hand> // From doc... |
 | `ImportOutcome` | file only | type | `src/adapter/agent-api-endpoint/agent-api-members.ts#ImportOutcome` | -- | type ImportOutcome = \| |
@@ -1016,11 +1020,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isDateKeepingDrag` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isDateKeepingDrag` | -- | function isDateKeepingDrag(press: Pick<PointerPress, 'at'>): boolean |
 | `isElementVisible` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isElementVisible` | -- | function isElementVisible(settings: DocumentSettings, element: VisibleElement): boolean |
 | `isLandingMarkKeptBy` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isLandingMarkKeptBy` | PI-18 | 着地の印が出ているとき、その入力が印を残すものか（表 T-303 の `EL-17` ・ `EL-18`）。 |
-| `isOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isOnTaskGroupArea` | -- | function isOnTaskGroupArea(context: InputContext, x: number, y: number): boolean |
+| `isOnTaskGroupLanes` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isOnTaskGroupLanes` | -- | function isOnTaskGroupLanes(context: InputContext, x: number, y: number): boolean |
 | `isParentPickingCtrlClick` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isParentPickingCtrlClick` | -- | function isParentPickingCtrlClick( press: PointerPress, release: { readonly x: number; readonly y: number }, context: Pick<InputContext, 'screen'>, ): boolean |
 | `isPlainEnterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPlainEnterKey` | PI-18 | 修飾なしの Enter のキー入力かを返す。 |
 | `isPointerRelease` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#isPointerRelease` | PI-18 | 入力がポインターを離したもの（`phase` が `up`）かを答え、真なら型を `PointerInput` に絞る。 |
-| `isPressedOnTaskGroupArea` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPressedOnTaskGroupArea` | -- | function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean |
+| `isPressedOnTaskGroupLanes` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isPressedOnTaskGroupLanes` | -- | function isPressedOnTaskGroupLanes(context: InputContext, press: Pick<PointerPress, 'at'>): boolean |
 | `isScrollbarThumbPress` | entry | function | `src/adapter/input-command-translator/frame-drags.ts#isScrollbarThumbPress` | PI-18 | 押下がスクロールバーのつまみ（表 T-289 の `scrollbarThumb`）で始まったかを答え、真なら押下の `on` に軸が在る形へ絞る。 |
 | `isScrollPositionInForce` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isScrollPositionInForce` | -- | function isScrollPositionInForce(context: InputContext, to: ScrollAnchor): boolean |
 | `isSingleCharacterKey` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isSingleCharacterKey` | -- | function isSingleCharacterKey(key: string): boolean |
@@ -1031,7 +1035,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `KeyInput` | entry | interface | `src/adapter/input-command-translator/input-source.ts#KeyInput` | -- | interface KeyInput |
 | `markerOperatedTaskUidOf` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#markerOperatedTaskUidOf` | PI-18 | 進捗ステータスマーク（表 T-266 の `GA-18`）を押して離した入力が状態を巡らせたか、引いて実績の終了を動かした入力なら、その `Task` の `uid` を答える（`FR-130`、表 T-270 の `PE-8`・`PE-10`）。 |
 | `milestoneGlyphOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#milestoneGlyphOf` | -- | function milestoneGlyphOf(name: string): TaskMilestoneGlyph \| null |
-| `NO_PROJECT` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NO_PROJECT` | -- | const NO_PROJECT: Project = {} |
 | `NOT_STORED_HOUR_WIDTH_CEILING` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NOT_STORED_HOUR_WIDTH_CEILING` | -- | const NOT_STORED_HOUR_WIDTH_CEILING: |
 | `NOT_STORED_PROPERTIES_PANEL_FLOOR` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NOT_STORED_PROPERTIES_PANEL_FLOOR` | -- | const NOT_STORED_PROPERTIES_PANEL_FLOOR: |
 | `NOT_STORED_ROW_BAND_CEILING_SEARCH` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#NOT_STORED_ROW_BAND_CEILING_SEARCH` | -- | const NOT_STORED_ROW_BAND_CEILING_SEARCH: |
@@ -1052,6 +1055,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pressedRowOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#pressedRowOf` | PI-18 | 押下がどの行で始まったかを答える。 |
 | `PressRow` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#PressRow` | PI-18 | 型。 |
 | `rememberedActualIn` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#rememberedActualIn` | -- | function rememberedActualIn(context: InputContext, taskUid: number): RememberedActual \| null |
+| `scheduleDataOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#scheduleDataOf` | -- | function scheduleDataOf(context: Pick<InputContext, 'document'>): ScheduleData |
 | `screenEventFromFieldCommit` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#screenEventFromFieldCommit` | PI-18 | 確定した欄のうち、画面の値の下書き（表 T-280 の `baseTimeZoneDraftStateMachine`・`timeShiftDraftStateMachine`・`calendarDraftStateMachine`）へ行くものの出来事 —— `FO-14`・`FO-16`・表 T-344 の `...` |
 | `screenEventFromInput` | entry | function | `src/adapter/input-command-translator/screen-state-input.ts#screenEventFromInput` | PI-18 | 入力から画面の値の出来事を 1 つ作る。 |
 | `ScrollAnchor` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#ScrollAnchor` | -- | interface ScrollAnchor |
@@ -1200,7 +1204,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pointsOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#pointsOf` | -- | function pointsOf(path: Path): string |
 | `rounded` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rounded` | PI-19 | 座標を小数 2 桁へ丸めた文字にする（`NS-3`）。 |
 | `RulerClockRow` | entry | interface | `src/adapter/svg-renderer/schedule-grid.ts#RulerClockRow` | PI-19 | 型。 |
-| `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、表示するタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
+| `rulerClockRowsOf` | entry | function | `src/adapter/svg-renderer/schedule-grid.ts#rulerClockRowsOf` | PI-19 | 目盛の時計の段（見せる基準の時の段は `TM-5` のときだけ、追加のタイムゾーンの段は時刻を表示しているあいだ）と、各段のタイムゾーンの鍵・上端・高さ・ラベルの基線（`FR-017`、`FR-156`）。 |
 | `rulerPlanFor` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#rulerPlanFor` | -- | function rulerPlanFor(inputs: SvgInputs, drawn: PictureDrawing): ReturnType<typeof rulerPlanOf> |
 | `SchedulePicture` | entry | type | `src/adapter/svg-renderer/svg-renderer.ts#SchedulePicture` | -- | type SchedulePicture = 'screen' \| 'export' |
 | `screenPulledGeometryOf` | entry | function | `src/adapter/svg-renderer/pulled-labels.ts#screenPulledGeometryOf` | PI-19 | 画面の絵の左端と描く範囲で、表示位置へ動かした幾何（`PI-6` の `geometryInView` の答え）の中の寄せたラベル（表 T-444）を `Task Group Lanes` の左端へ寄せた幾何を返す（`FR-109` の 表 T-444 の `IMPS-2034`〜`IMPS-2043`）。 |
@@ -1545,13 +1549,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HISTORY_LIMITS` | file only | const | `src/framework/single-html-shell/document-write-gate.ts#HISTORY_LIMITS` | -- | const HISTORY_LIMITS: HistoryLimits = |
 | `historyStepsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#historyStepsOf` | -- | function historyStepsOf( replaceAt: (call: ReplacementCall, expectedStamp: Document['documentStamp']) => ReplaceOutcome, ): NonNullable<AgentApiWiring['histo... |
 | `placeWithTop` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#placeWithTop` | -- | function placeWithTop(stored: DocumentSettings, top: Pick<ScrollPlace, 'topEdgeTaskGroupId' \| 'topEdgeTaskGroupOffsetPercent'>): ScrollPlace |
-| `pruneChoiceTo` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#pruneChoiceTo` | -- | function pruneChoiceTo(hands: FrameLoopHands, remainingObjects: Selection, chosenTaskGroups = hands.readSession().selection.chosenTaskGroups): Selection |
+| `pruneChoiceTo` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#pruneChoiceTo` | -- | function pruneChoiceTo(hands: Pick<FrameLoopHands, 'readSession' \| 'sendToSession'>, remainingObjects: Selection, chosenTaskGroups = hands.readSession().sele... |
 | `replaceHeldDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocument` | -- | function replaceHeldDocument(parts: FrameLoopParts, call: ReplacementCall): boolean |
 | `replaceHeldDocumentAt` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#replaceHeldDocumentAt` | -- | function replaceHeldDocumentAt(parts: FrameLoopParts, call: ReplacementCall, expectedStamp: Document['documentStamp']): ReplaceOutcome |
 | `settingsLimitsOf` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#settingsLimitsOf` | -- | function settingsLimitsOf(frame: FrameValues \| null): SettingsLimits |
 | `undoneStepCount` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#undoneStepCount` | -- | function undoneStepCount<TStep>(history: EditHistory<TStep>): number |
 | `writeDocument` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeDocument` | -- | function writeDocument( parts: FrameLoopParts, commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit = false, |
-| `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: FrameLoopHands, place: ScrollPlace, frame: FrameValues): void |
+| `writeScrollPlace` | file only | function | `src/framework/single-html-shell/document-write-gate.ts#writeScrollPlace` | -- | function writeScrollPlace(hands: Pick<FrameLoopHands, 'writeDocument'>, place: ScrollPlace, frame: FrameValues): void |
 | `DocumentLayoutInputs` | file only | type | `src/framework/single-html-shell/drawn-picture-hold.ts#DocumentLayoutInputs` | -- | type DocumentLayoutInputs = Pick<PictureInputs, 'schedule' \| 'settings' \| 'regions' \| 'taskGroupControlsHeightPx' \| 'shownTaskUids'> |
 | `DrawnPicture` | file only | interface | `src/framework/single-html-shell/drawn-picture-hold.ts#DrawnPicture` | -- | interface DrawnPicture |
 | `drawnPictureHoldOf` | file only | function | `src/framework/single-html-shell/drawn-picture-hold.ts#drawnPictureHoldOf` | -- | function drawnPictureHoldOf() |
@@ -1569,7 +1573,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `askWholeScheduleShift` | file only | function | `src/framework/single-html-shell/field-entry.ts#askWholeScheduleShift` | -- | function askWholeScheduleShift( hands: Pick<FieldEntryHands, 'readHeld' \| 'readSession' \| 'sendToSession'>, frame: FrameValues, newStartDay: string, ): void |
 | `baseChangeCommandsOf` | file only | function | `src/framework/single-html-shell/field-entry.ts#baseChangeCommandsOf` | -- | function baseChangeCommandsOf( draft: { readonly chosenRegion: string; readonly chosenWay: Parameters<typeof baseChangeCommandOf>[2] }, document: Document, )... |
 | `CHOICE_MOVED` | file only | const | `src/framework/single-html-shell/field-entry.ts#CHOICE_MOVED` | -- | const CHOICE_MOVED: SessionEvent = { type: 'choiceMoved' } |
-| `drainFieldEditNotices` | file only | function | `src/framework/single-html-shell/field-entry.ts#drainFieldEditNotices` | -- | function drainFieldEditNotices(hands: FieldEntryHands, frame: FrameValues \| null): void |
+| `drainFieldEditNotices` | file only | function | `src/framework/single-html-shell/field-entry.ts#drainFieldEditNotices` | -- | function drainFieldEditNotices(hands: Pick<FieldEntryHands, 'screen' \| 'sendToSession'>, frame: FrameValues \| null): void |
 | `FIELD_FOCUS_WITHDRAWN` | file only | const | `src/framework/single-html-shell/field-entry.ts#FIELD_FOCUS_WITHDRAWN` | -- | const FIELD_FOCUS_WITHDRAWN: SessionEvent = { type: 'fieldFocusWithdrawn' } |
 | `FIELD_ROW_OF_IN_PLACE_TARGET` | file only | const | `src/framework/single-html-shell/field-entry.ts#FIELD_ROW_OF_IN_PLACE_TARGET` | -- | const FIELD_ROW_OF_IN_PLACE_TARGET: Readonly<Record<InPlaceKind, string>> = |
 | `FieldEntryHands` | file only | type | `src/framework/single-html-shell/field-entry.ts#FieldEntryHands` | -- | type FieldEntryHands = Pick< |
@@ -1580,7 +1584,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `issueCalendarCommand` | file only | function | `src/framework/single-html-shell/field-entry.ts#issueCalendarCommand` | -- | function issueCalendarCommand(hands: CalendarCommandHands, command: CalendarCommand, frame: FrameValues): void |
 | `isTimeShiftWrite` | file only | function | `src/framework/single-html-shell/field-entry.ts#isTimeShiftWrite` | -- | function isTimeShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean |
 | `isWholeScheduleShiftWrite` | file only | function | `src/framework/single-html-shell/field-entry.ts#isWholeScheduleShiftWrite` | -- | function isWholeScheduleShiftWrite(writes: readonly (readonly DocumentCommand[])[]): boolean |
-| `noteChoiceMoved` | file only | function | `src/framework/single-html-shell/field-entry.ts#noteChoiceMoved` | -- | function noteChoiceMoved(hands: FieldEntryHands, frame: FrameValues \| null): void |
+| `noteChoiceMoved` | file only | function | `src/framework/single-html-shell/field-entry.ts#noteChoiceMoved` | -- | function noteChoiceMoved(hands: Pick<FieldEntryHands, 'sendToSession'>, frame: FrameValues \| null): void |
 | `spendFieldCommit` | file only | function | `src/framework/single-html-shell/field-entry.ts#spendFieldCommit` | -- | function spendFieldCommit(hands: FieldEntryHands, frame: FrameValues): boolean |
 | `tryWantedFieldBeforeInput` | file only | function | `src/framework/single-html-shell/field-entry.ts#tryWantedFieldBeforeInput` | -- | function tryWantedFieldBeforeInput( hands: FieldEntryHands, fieldFocusRetries: Pick<FieldFocusRetries, 'focusWantedField'>, input: HumanInput, ): void |
 | `ENTRY_REPEAT_TIME_ELAPSED` | file only | const | `src/framework/single-html-shell/frame-clock-wakes.ts#ENTRY_REPEAT_TIME_ELAPSED` | -- | const ENTRY_REPEAT_TIME_ELAPSED: SessionEvent = { type: 'entryRepeatTimeElapsed' } |
@@ -1654,7 +1658,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `zoomEntranceEndsHoldOf` | file only | function | `src/framework/single-html-shell/frame-run.ts#zoomEntranceEndsHoldOf` | -- | function zoomEntranceEndsHoldOf() |
 | `HeldPressPreviewHands` | file only | type | `src/framework/single-html-shell/held-press-preview.ts#HeldPressPreviewHands` | -- | type HeldPressPreviewHands = Pick<FrameLoopHands, 'readSession' \| 'readHeld' \| 'readValues' \| 'settingsLimitsOf'> |
 | `heldPropertyPanelWidthOf` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#heldPropertyPanelWidthOf` | -- | function heldPropertyPanelWidthOf( press: PointerPress \| null, at: Point \| null, context: InputContext, ): number \| null |
-| `isLeavingTaskGroupArea` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#isLeavingTaskGroupArea` | -- | function isLeavingTaskGroupArea(propertyPanelWidth: number, regions: ScreenRegions): boolean |
+| `isLeavingTaskGroupLanes` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#isLeavingTaskGroupLanes` | -- | function isLeavingTaskGroupLanes(propertyPanelWidth: number, regions: ScreenRegions): boolean |
 | `marqueeRect` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#marqueeRect` | -- | function marqueeRect( press: PointerPress \| null, at: Point \| null, ): ScreenRect \| null |
 | `previewOfHeldPress` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#previewOfHeldPress` | -- | function previewOfHeldPress( hands: HeldPressPreviewHands, press: PointerPress \| null, at: Point \| null, context: InputContext, frame: FrameValues, ): Docume... |
 | `tentativeDependencyOf` | file only | function | `src/framework/single-html-shell/held-press-preview.ts#tentativeDependencyOf` | -- | function tentativeDependencyOf( hands: HeldPressPreviewHands, press: PointerPress \| null, at: Point \| null, document: Document, settings: DocumentSettings, l... |
@@ -1737,7 +1741,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ScreenLink` | file only | interface | `src/framework/single-html-shell/screen-session-queries.ts#ScreenLink` | -- | interface ScreenLink |
 | `SEARCH_PANEL_SURFACE` | file only | const | `src/framework/single-html-shell/screen-session-queries.ts#SEARCH_PANEL_SURFACE` | -- | const SEARCH_PANEL_SURFACE = 'Search Window' |
 | `actionWithJumpViews` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#actionWithJumpViews` | -- | function actionWithJumpViews( translated: ReturnType<typeof commandFromInput>, jumpViewWrites: (taskUid: number) => readonly DocumentCommand[], ): InputActio... |
-| `jumpToSearchHit` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#jumpToSearchHit` | -- | function jumpToSearchHit(hands: FrameLoopHands, cell: SearchJumpCell \| null, frame: FrameValues, report: ReportBeforeJump): void |
+| `jumpToSearchHit` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#jumpToSearchHit` | -- | function jumpToSearchHit(hands: SearchJumpHands, cell: SearchJumpCell \| null, frame: FrameValues, report: ReportBeforeJump): void |
 | `landingAgentHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#landingAgentHolder` | -- | function landingAgentHolder( holder: AgentApiWiring['shownTasks'], oweLanding: JumpLandingHold['owe'], readFrame: () => FrameValues \| null, ): AgentApiWiring... |
 | `owedJumpHolder` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#owedJumpHolder` | -- | function owedJumpHolder(ask: () => void): JumpLandingHold |
 | `searchJumpOnRelease` | file only | function | `src/framework/single-html-shell/search-hit-jump.ts#searchJumpOnRelease` | -- | function searchJumpOnRelease(input: HumanInput, press: PointerPress \| null, on: ScreenPart \| null): SearchJumpCell \| null |
@@ -1764,12 +1768,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HeldTableWindows` | file only | interface | `src/framework/single-html-shell/shown-tasks-hold.ts#HeldTableWindows` | -- | interface HeldTableWindows |
 | `isFilteredByChecks` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#isFilteredByChecks` | -- | function isFilteredByChecks(window: TableVisibility): boolean |
 | `ShownTasksHold` | file only | type | `src/framework/single-html-shell/shown-tasks-hold.ts#ShownTasksHold` | -- | type ShownTasksHold = ReturnType<typeof shownTasksHoldOf> |
-| `shownTasksHoldOf` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#shownTasksHoldOf` | -- | function shownTasksHoldOf(hands: FrameLoopHands, windows: HeldTableWindows, diagnosis: Diagnosis) |
+| `shownTasksHoldOf` | file only | function | `src/framework/single-html-shell/shown-tasks-hold.ts#shownTasksHoldOf` | -- | function shownTasksHoldOf(hands: ShownTasksHoldHands, windows: HeldTableWindows, diagnosis: Diagnosis) |
 | `TableViewChanges` | file only | type | `src/framework/single-html-shell/shown-tasks-hold.ts#TableViewChanges` | -- | type TableViewChanges = { readonly [T in VisibilityTable]?: TableView } |
 | `TableViewsHeld` | file only | type | `src/framework/single-html-shell/shown-tasks-hold.ts#TableViewsHeld` | -- | type TableViewsHeld = { readonly [T in VisibilityTable]: TableView } |
 | `TaskGroupBandCeilingCache` | file only | type | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#TaskGroupBandCeilingCache` | -- | type TaskGroupBandCeilingCache = ReturnType<typeof taskGroupBandCeilingCacheOf> |
 | `taskGroupBandCeilingCacheOf` | file only | function | `src/framework/single-html-shell/task-group-band-ceiling-cache.ts#taskGroupBandCeilingCacheOf` | -- | function taskGroupBandCeilingCacheOf() |
-| `taskGroupGrabCarryOf` | file only | function | `src/framework/single-html-shell/task-group-grab-scroll.ts#taskGroupGrabCarryOf` | -- | function taskGroupGrabCarryOf(hands: FrameLoopHands) |
+| `taskGroupGrabCarryOf` | file only | function | `src/framework/single-html-shell/task-group-grab-scroll.ts#taskGroupGrabCarryOf` | -- | function taskGroupGrabCarryOf(hands: TaskGroupGrabCarryHands) |
 | `heldWindowsOf` | file only | function | `src/framework/single-html-shell/tool-windows-hold.ts#heldWindowsOf` | -- | function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, screen: ScreenLink) |
 | `TABLE_WINDOW_OF_SURFACE` | file only | const | `src/framework/single-html-shell/tool-windows-hold.ts#TABLE_WINDOW_OF_SURFACE` | -- | const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow \| undefined } = |
 | `WindowGrab` | file only | type | `src/framework/single-html-shell/tool-windows-hold.ts#WindowGrab` | -- | type WindowGrab = NonNullable<ScreenPart['windowGrab']> |
@@ -1887,7 +1891,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rulerFontSizePxOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerFontSizePxOf` | PI-35 | ルーラーの字の大きさ（px） |
 | `rulerHeightPxOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerHeightPxOf` | -- | function rulerHeightPxOf(drawn: DrawnSettings): number |
 | `rulerZoneRowHeightOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerZoneRowHeightOf` | PI-35 | タイムゾーンの段 1 つの高さ（3 段の帯の 1 段ぶん） |
-| `rulerZoneRowsOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerZoneRowsOf` | PI-35 | 目盛の帯の下に段を足す表示するタイムゾーン（時刻を表示しているあいだだけ、`FR-017`・`FR-156`） |
+| `rulerZoneRowsOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerZoneRowsOf` | PI-35 | 目盛の帯の下に段を足す追加のタイムゾーン（時刻を表示しているあいだだけ、`FR-017`・`FR-156`） |
 | `ScreenEnvironment` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenEnvironment` | -- | interface ScreenEnvironment |
 | `ScreenRect` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenRect` | PI-35 | 型。 |
 | `ScreenRegions` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenRegions` | PI-35 | 型。 |
@@ -1953,7 +1957,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `delayReportTableRows` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayReportTableRows` | PI-37 | 遅延診断レポートの表に語と列のフィルターと並べ替えを当てた行を、画面に出す文字で答える。 |
 | `DifferenceReviewLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DifferenceReviewLine` | -- | interface DifferenceReviewLine extends MergeCandidateLine |
 | `dismissKeyOf` | entry | function | `src/adapter/screen-renderer/notices.ts#dismissKeyOf` | PI-37 | 表 T-037 の `NT-8` で人が消した告げを名指す鍵 |
-| `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 表示するタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
+| `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 追加のタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
 | `DisplayLanguage` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#DisplayLanguage` | -- | type DisplayLanguage = 'ja' \| 'en' |
 | `displayLanguageOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#displayLanguageOf` | PI-37 | 画面の言語（`S-99`、`screenLanguage`）を答える。 |
 | `downloadPageAddress` | entry | function | `src/adapter/screen-renderer/notices.ts#downloadPageAddress` | PI-37 | ダウンロードページ（`S-350`）の宛先。 |
@@ -2066,8 +2070,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TableWindowState` | entry | interface | `src/adapter/screen-renderer/table-window.ts#TableWindowState` | PI-37 | 型。 |
 | `tableWithScheduleFilterOff` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableWithScheduleFilterOff` | -- | function tableWithScheduleFilterOff(view: TableView): TableView |
 | `tableWithScheduleFilterToggled` | entry | function | `src/adapter/screen-renderer/table-window.ts#tableWithScheduleFilterToggled` | PI-37 | 表の日程抽出の入切を返す（表 T-353 の `TV-5`・`TV-8`）。 |
+| `TaskGroupButtons` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupButtons` | -- | interface TaskGroupButtons |
 | `TaskGroupDropCue` | entry | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupDropCue` | -- | interface TaskGroupDropCue |
-| `TaskGroupExpander` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupExpander` | -- | interface TaskGroupExpander |
 | `TaskGroupGrabCopy` | entry | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupGrabCopy` | -- | interface TaskGroupGrabCopy |
 | `TaskGroupPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupPanel` | -- | interface TaskGroupPanel |
 | `TaskGroupTitle` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupTitle` | -- | interface TaskGroupTitle |
@@ -2905,4 +2909,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1310 name(s) leave through a public entry (680 of them published by table T-064), 1320 more are exported by a file and not by its entry.
+Totals: 1310 name(s) leave through a public entry (682 of them published by table T-064), 1324 more are exported by a file and not by its entry.

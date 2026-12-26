@@ -286,7 +286,7 @@ describe('FR-052 (MUST / MUST NOT) -- the property panel width counts from the w
   it('a pull left past the Task Group Lanes never leaves the Task Group Lanes at 0 or less', () => {
     const built = withThePanelOpen()
     drag(built, -SCREEN.width)
-    expect(frameOf(built.loop).regions.taskGroupArea.width).toBeGreaterThan(0)
+    expect(frameOf(built.loop).regions.taskGroupLanes.width).toBeGreaterThan(0)
   })
 })
 

@@ -16,6 +16,7 @@ import {
   dayFromSerial as dayFromCalendarSerial,
   dayOf,
   planActualState,
+  projectOf,
   serial,
   taskByUid,
   taskGroupDepthOf,
@@ -25,7 +26,6 @@ import {
   textOfStartSide,
   type CalendarDay,
   type LeaderTarget,
-  type Project,
   type ScheduleData,
   type Task,
   type TaskGroup,
@@ -229,6 +229,12 @@ export interface InputContext {
   readonly isNoticeStanding?: boolean
   readonly drawnTaskGroupIds?: readonly string[]
   readonly drawnTaskGroupBoxes?: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]
+}
+
+// Why: the one place in the translator that knows where the schedule sits in the document (RVF-44).
+/** @purity pure */
+export function scheduleDataOf(context: Pick<InputContext, 'document'>): ScheduleData {
+  return context.document.scheduleData
 }
 
 export type InPlaceTarget =
@@ -513,7 +519,7 @@ export function scrollingTaskGroupsOf(layout: ScheduleLayout): readonly TaskGrou
 
 /** @purity pure */
 export function scrollAreaTopOf(context: InputContext): number {
-  return context.layout.scrollAreaY ?? context.regions.taskGroupArea.y
+  return context.layout.scrollAreaY ?? context.regions.taskGroupLanes.y
 }
 
 /** @purity pure */
@@ -688,7 +694,7 @@ export function panTo(context: InputContext, dx: number, dy: number): Translated
 
 /** @purity pure */
 export function scrolledAnchor(context: InputContext, dx: number, dy: number): ScrollAnchor {
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   return {
     ...dayAnchorAt(context, area.x + dx),
     ...taskGroupAnchorAt(context, area.y + dy),
@@ -702,14 +708,14 @@ export function rememberedActualIn(context: InputContext, taskUid: number): Reme
 }
 
 /** @purity pure */
-export function isOnTaskGroupArea(context: InputContext, x: number, y: number): boolean {
-  return regionAtPointer(context.regions, x, y) === 'taskGroupArea'
+export function isOnTaskGroupLanes(context: InputContext, x: number, y: number): boolean {
+  return regionAtPointer(context.regions, x, y) === 'taskGroupLanes'
 }
 
 // Spec: IMPS-1491
 /** @purity pure */
-export function isPressedOnTaskGroupArea(context: InputContext, press: Pick<PointerPress, 'at'>): boolean {
-  return isOnTaskGroupArea(context, press.at.x, press.at.y)
+export function isPressedOnTaskGroupLanes(context: InputContext, press: Pick<PointerPress, 'at'>): boolean {
+  return isOnTaskGroupLanes(context, press.at.x, press.at.y)
 }
 
 const COPY_DRAG_GRABS: readonly string[] = ['GA-9', 'GA-14', 'GA-15']
@@ -1021,7 +1027,7 @@ function isOnTheChart(context: InputContext, input: PointerInput): boolean {
   // not what PE-0 asks for -- the row that names text selection, not the browser's own menus.
   if (at.button === 'right') return false
   const region = regionAtPointer(context.regions, at.x, at.y)
-  return region === 'taskGroupArea' || region === 'timeRuler'
+  return region === 'taskGroupLanes' || region === 'timeRuler'
 }
 
 // Spec: PE-0
@@ -1054,7 +1060,7 @@ function pointerDownAssignment(input: PointerInput, context: InputContext): Tran
   if (input.button === 'right') return UNASSIGNED
   const press = context.pressed
   if (press !== null && press.on !== null) return CONSUMED_ELSEWHERE
-  return isOnTaskGroupArea(context, input.x, input.y) ? CONSUMED_ELSEWHERE : UNASSIGNED
+  return isOnTaskGroupLanes(context, input.x, input.y) ? CONSUMED_ELSEWHERE : UNASSIGNED
 }
 
 // Spec: T-023a, IN-1
@@ -1081,7 +1087,7 @@ function pointerAssignment(input: PointerInput, context: InputContext): Translat
   if (press.on !== null) return commandFromEntry(input, press, context)
   // Trap: judge the region only for a press with no hit; judged by coordinates, AS-1's double
   // click on an assignee label is lost.
-  if (press.hit === null && !isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
+  if (press.hit === null && !isPressedOnTaskGroupLanes(context, press)) return UNASSIGNED
 
   switch (pressedRowOf(press, context)) {
     case 'PTD-7': return copyDragWrite(context, press, input)
@@ -1124,7 +1130,7 @@ export function isLandingMarkKeptBy(
   if (press === null) return false
   const on = press.on
   // Trap: the Task Group Lanes test matches pointerAssignment; a PTD-1 press elsewhere pans nothing.
-  if (on === null) return press.pressRow === 'PTD-1' && regionAtPointer(regions, input.x, input.y) === 'taskGroupArea'
+  if (on === null) return press.pressRow === 'PTD-1' && regionAtPointer(regions, input.x, input.y) === 'taskGroupLanes'
   if (on.scrollbarAxis !== undefined) return true
   return on.entry !== null && VIEW_SCALE_ENTRIES.includes(on.entry)
 }
@@ -1154,7 +1160,7 @@ function panFollow(input: PointerInput, context: InputContext): TranslatedInput 
   if (press.on !== null) return UNASSIGNED
   if (press.pressRow !== 'PTD-1') return UNASSIGNED
   // Trap: the same Task Group Lanes test as pointerAssignment's release; a Time Ruler press pans nothing (IMPS-1491).
-  if (!isPressedOnTaskGroupArea(context, press)) return UNASSIGNED
+  if (!isPressedOnTaskGroupLanes(context, press)) return UNASSIGNED
   // Trap: without followedTo the caller records no piece, so travels from the press add up.
   if (press.followedTo === undefined) return UNASSIGNED
   // Why: a write per move, not a preview settled on release: the anchor is read from the
@@ -1197,7 +1203,7 @@ function commandFromEntry(
     return UNASSIGNED
   }
   const entry = on.entry
-  if (entry === ENTRY.isBaselineVisible && (context.document.scheduleData.baselineTasks ?? []).length === 0) {
+  if (entry === ENTRY.isBaselineVisible && (scheduleDataOf(context).baselineTasks ?? []).length === 0) {
     return acted({ kind: 'openDocumentFile', openRoute: 'baseline' })
   }
   const element = visibleElementOfEntry(entry)
@@ -1294,7 +1300,7 @@ function commandFromVisibleElement(element: VisibleElement, context: InputContex
 // Why: a press that leaves the choice as it is, or finds no assignee to choose, changes nothing (FR-029).
 /** @purity pure */
 function resourceListChoiceCommand(entry: string, context: InputContext): TranslatedInput {
-  const schedule = context.document.scheduleData
+  const schedule = scheduleDataOf(context)
   const uids = resourceListChoiceOfEntry(entry, schedule, context.listedResourceUids)
   const listed = new Set((schedule.resources ?? []).map((one) => one.uid))
   const chosen = new Set((context.chosenResources ?? []).filter((uid) => listed.has(uid)))
@@ -1329,7 +1335,7 @@ export function taskGroupsById(taskGroups: readonly TaskGroup[]): ReadonlyMap<st
 
 /** @purity pure */
 export function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number {
-  const byId = taskGroupsById(context.document.scheduleData.taskGroups ?? [])
+  const byId = taskGroupsById(scheduleDataOf(context).taskGroups ?? [])
   const found = byId.get(taskGroupId)
   return found === undefined ? 1 : taskGroupDepthOf(byId, found)
 }
@@ -1364,7 +1370,7 @@ function chosenDrawnTaskCount(context: InputContext): number {
   if (drawnIds === undefined) return chosen.length
   const drawn = new Set(drawnIds)
   const drawnTaskUids = new Set<number>()
-  for (const task of context.document.scheduleData.tasks ?? []) {
+  for (const task of scheduleDataOf(context).tasks ?? []) {
     if (drawn.has(task.grs.taskGroupId)) drawnTaskUids.add(task.uid)
   }
   return chosen.filter((one) => one.kind === 'task' && drawnTaskUids.has(one.uid)).length
@@ -1376,15 +1382,15 @@ function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
-  const anchor = taskByUid(context.document.scheduleData, anchorRef.uid)
+  const anchor = taskByUid(scheduleDataOf(context), anchorRef.uid)
   const anchorDay = anchor === null ? null : dayOf(isAlignedByStart ? anchor.start : anchor.finish)
   if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []
-  const project = context.document.scheduleData.project ?? NO_PROJECT
+  const project = projectOf(scheduleDataOf(context))
   for (const one of chosen) {
     if (one.kind !== 'task' || one.uid === anchorRef.uid) continue
-    const task = taskByUid(context.document.scheduleData, one.uid)
+    const task = taskByUid(scheduleDataOf(context), one.uid)
     if (task === null) continue
     const start = dayOf(task.start)
     const finish = dayOf(task.finish)
@@ -1405,9 +1411,6 @@ function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly
 
 export type PlacedPlanActual = Omit<Extract<DocumentCommand, { type: 'setTaskProgressStatus' }>, 'type' | 'taskUid'>
 
-// Why: every Project property is optional (ET-1), so a document without one reads as an empty one.
-export const NO_PROJECT: Project = {}
-
 export type ActualEndHold = 'GA-3' | 'GA-4' | 'GA-12' | 'GA-13' | 'GA-16'
 
 // Spec: IV-19, AT-55
@@ -1415,7 +1418,7 @@ export type ActualEndHold = 'GA-3' | 'GA-4' | 'GA-12' | 'GA-13' | 'GA-16'
 // comparing y writes pairs IV-19 refuses.
 /** @purity pure */
 export function isAtOrAboveInTreeOrder(context: InputContext, taskGroupId: string, otherTaskGroupId: string): boolean {
-  const rankById = taskGroupRankById(context.document.scheduleData.taskGroups ?? [])
+  const rankById = taskGroupRankById(scheduleDataOf(context).taskGroups ?? [])
   return (rankById.get(taskGroupId) ?? 0) <= (rankById.get(otherTaskGroupId) ?? 0)
 }
 
@@ -1450,13 +1453,7 @@ export function taskGroupsAtZoomY(
   measuredWith: DocumentSettings,
   zoomY: number,
 ): readonly TaskGroupPlacement[] {
-  return taskGroupPlacesAtZoomY(
-    context.document.scheduleData,
-    measuredWith,
-    context.regions,
-    zoomY,
-    context.taskGroupControlsHeightPx,
-  )
+  return taskGroupPlacesAtZoomY(scheduleDataOf(context), measuredWith, context.regions, zoomY, context.taskGroupControlsHeightPx)
 }
 
 // <generated -- do not edit by hand>

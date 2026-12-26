@@ -158,7 +158,7 @@ export function placedOfLayout(layout: ScheduleLayout): ReadonlyMap<number, Plac
 // Why: the frame pulls with the screen picture's own edge and culling, so a press meets the labels where they are drawn.
 /** @purity pure */
 export function screenPulledGeometryOf(geometry: DrawnGeometry, layout: ScheduleLayout, regions: ScreenRegions): DrawnGeometry {
-  const area = regions.taskGroupArea
+  const area = regions.taskGroupLanes
   return pulledGeometryOf({ geometry, placedOf: placedOfLayout(layout), pullEdge: area.x, ...drawnBoundsOf(area, 'screen') })
 }
 
