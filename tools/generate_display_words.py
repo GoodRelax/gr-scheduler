@@ -585,12 +585,14 @@ DELAY_REPORT_REASON_PARTS = ('bottleneck', 'bottleneckWhenTimeShown',
 # that shows the time of day uses (TX-8): the amount carries its own unit
 # (TX-10), so these words put no unit word after it.
 # CR-670: the aspect word DT-7 prints for a finding (one per row of tables
-# T-310 and T-311) and the wall word it prints for a wall (one per row of table
-# T-316). READ from the tables, the move `delayReportColumns` makes. VS-6 is
-# left out: it speaks in its own told words, `parentProgressOutside` above.
-DELAY_ASPECT_ROW = re.compile(r'^\| (V[CS]-\d+[a-z]?) \|')
-DELAY_ASPECT_TABLES = ('T-310', 'T-311')
-DELAY_ASPECTS_WITH_OWN_WORDS = ('VS-6',)
+# T-310, T-311 and T-312) and the wall word it prints for a wall (one per row
+# of table T-316). READ from the tables, the move `delayReportColumns` makes.
+# VS-6 and VO-5 are left out: they speak in their own told words,
+# `parentProgressOutside` and `milestoneAchieved` above. CR-919 gave each
+# omission of table T-312 its own aspect word (BGQA106).
+DELAY_ASPECT_ROW = re.compile(r'^\| (V[CSO]-\d+[a-z]?) \|')
+DELAY_ASPECT_TABLES = ('T-310', 'T-311', 'T-312')
+DELAY_ASPECTS_WITH_OWN_WORDS = ('VS-6', 'VO-5')
 DELAY_WALL_ROW = re.compile(r'^\| (DW-\d+[a-z]?) \|')
 DELAY_WALL_TABLE = 'T-316'
 # CR-731: the fix proposals and the fix log of the Delay Diagnosis Report
