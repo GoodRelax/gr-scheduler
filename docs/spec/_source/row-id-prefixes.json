@@ -724,7 +724,7 @@
    "standsFor": "Fit span fiXed",
    "meaning": {
     "en": "The rules of the Fit Span value, when it is applied, and its field (table T-367)",
-    "ja": "全体表示時の期間の値・当てる時・欄の規則（表 T-367）"
+    "ja": "全体表示期間の値・当てる時・欄の規則（表 T-367）"
    },
    "section": "T-367",
    "xOwner": "spec"

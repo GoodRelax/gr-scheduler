@@ -10178,13 +10178,42 @@
   {
    "key": "dayWidthPx",
    "label": {
-    "en": "Horizontal Zoom",
-    "ja": "横のズーム倍率"
+    "en": "Day Width",
+    "ja": "1 日の幅"
    },
    "definition": {
     "en": "Width of one calendar day on the Time Axis, in CSS pixels at displayScaleRatio 1. When GRS runs Zoom to Fit, GRS sets this value to fit everything that GRS draws (or the fixed Fit Span) into the width of the Task Group Lanes.",
-    "ja": "時間軸の上の暦日 1 日の幅。displayScaleRatio が 1 のときの CSS ピクセルで表す。全体表示をすると、GRS は描くものすべて（または固定した全体表示時の期間）がタスクグループレーンの幅に収まるようにこの値を決める。"
+    "ja": "時間軸の上の暦日 1 日の幅。displayScaleRatio が 1 のときの CSS ピクセルで表す。全体表示をすると、GRS は描くものすべて（または固定した全体表示期間）がタスクグループレーンの幅に収まるようにこの値を決める。"
    },
+   "renames": [
+    {
+     "from": "横のズーム倍率",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Horizontal Zoom",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3519",
@@ -10548,11 +10577,11 @@
    "key": "fitDayRangeType",
    "label": {
     "en": "Fix the fit span",
-    "ja": "全体表示時の期間を固定する"
+    "ja": "全体表示期間を固定する"
    },
    "definition": {
     "en": "\"fixed\": the Fit Span runs from firstDay to lastDay with no margin. \"automatic\": the Fit Span covers everything that GRS draws, plus a margin that GRS fixes and does not save.",
-    "ja": "\"fixed\": 全体表示時の期間は firstDay から lastDay まで余白なしで続く。\"automatic\": 全体表示時の期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。"
+    "ja": "\"fixed\": 全体表示期間は firstDay から lastDay まで余白なしで続く。\"automatic\": 全体表示期間は、GRS が描くものすべてと余白を覆う。GRS は余白を決めるが、保存しない。"
    },
    "renames": [
     {
@@ -10565,6 +10594,20 @@
      "basis": [
       "JDG-3708"
      ]
+    },
+    {
+     "from": "全体表示時の期間を固定する",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "documentSettings",
@@ -10636,11 +10679,11 @@
    "key": "fitDayRange",
    "label": {
     "en": "Fit Span",
-    "ja": "全体表示時の期間"
+    "ja": "全体表示期間"
    },
    "definition": {
     "en": "The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show.",
-    "ja": "全体表示時の期間。全体表示時の期間は、「全体を収める」と PNG・SVG の画像が見せる日々である。"
+    "ja": "全体表示期間。全体表示期間は、「全体を収める」と PNG・SVG の画像が見せる日々である。"
    },
    "renames": [
     {
@@ -10653,6 +10696,20 @@
      "basis": [
       "JDG-3623"
      ]
+    },
+    {
+     "from": "全体表示時の期間",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "documentSettings",
@@ -10782,13 +10839,42 @@
   {
    "key": "viewTimeZone",
    "label": {
-    "en": "Project Base Time Zone",
-    "ja": "本プロジェクトの基準タイムゾーン"
+    "en": "Display Base Time Zone",
+    "ja": "表示の基準タイムゾーン"
    },
    "definition": {
     "en": "The time zone that the Time Ruler and the shown date-times use: sameAsScheduleData follows project.scheduleDataTimeZone, fixed uses the offset given here.",
     "ja": "タイムルーラーと、出す日時が使うタイムゾーン。sameAsScheduleData は project.scheduleDataTimeZone に従い、fixed はここで与えたオフセットを使う。"
    },
+   "renames": [
+    {
+     "from": "本プロジェクトの基準タイムゾーン",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Project Base Time Zone",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3519",
@@ -10927,8 +11013,8 @@
   {
    "key": "additionalTimeZones",
    "label": {
-    "en": "Display Time Zone",
-    "ja": "表示するタイムゾーン"
+    "en": "Additional Time Zones",
+    "ja": "追加のタイムゾーン"
    },
    "definition": {
     "en": "While GRS shows times of day, each clock adds a row under the Time Ruler.",
@@ -10946,6 +11032,32 @@
       "JDG-3741"
      ],
      "xAppliedToSpec": false
+    },
+    {
+     "from": "表示するタイムゾーン",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3741",
+      "JDG-4827"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Display Time Zone",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3741",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
     }
    ],
    "xGroup": "documentSettings",
@@ -10991,13 +11103,42 @@
   {
    "key": "isPlanBarVisible",
    "label": {
-    "en": "Plan",
-    "ja": "予定の表示"
+    "en": "Plan Bar",
+    "ja": "予定バー"
    },
    "definition": {
     "en": "Whether GRS shows Plan Bars, apart from isActualBarVisible. A new Schedule Document starts with true.",
     "ja": "GRS が予定バーを出すかどうか。isActualBarVisible とは別に決める。新しいスケジュール文書は真で始まる。"
    },
+   "renames": [
+    {
+     "from": "予定の表示",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Plan",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3781",
@@ -11040,13 +11181,42 @@
   {
    "key": "isActualBarVisible",
    "label": {
-    "en": "Actual",
-    "ja": "実績の表示"
+    "en": "Actual Bar",
+    "ja": "実績バー"
    },
    "definition": {
     "en": "Whether GRS shows Actual Bars, apart from isPlanBarVisible. A new Schedule Document starts with true.",
     "ja": "GRS が実績バーを出すかどうか。isPlanBarVisible とは別に決める。新しいスケジュール文書は真で始まる。"
    },
+   "renames": [
+    {
+     "from": "実績の表示",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    },
+    {
+     "from": "Actual",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3781",
@@ -11176,13 +11346,28 @@
   {
    "key": "isDependencyLineVisible",
    "label": {
-    "en": "Dependency Lines",
+    "en": "Dependency Line",
     "ja": "依存線"
    },
    "definition": {
     "en": "Whether GRS draws Dependency Lines. A new Schedule Document starts with true.",
     "ja": "GRS が依存線を描くかどうか。新しいスケジュール文書は真で始まる。"
    },
+   "renames": [
+    {
+     "from": "Dependency Lines",
+     "version": "CR-918",
+     "reason": {
+      "en": "Names are singular (JDG-3375 b, CR-918 W2).",
+      "ja": "名は単数にする（JDG-3375 の b、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3375",
+      "JDG-4828"
+     ],
+     "xLanguage": "en"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3781",
@@ -11250,11 +11435,11 @@
    "key": "isTaskGroupGridLinesVisible",
    "label": {
     "en": "Task Group Grid Lines",
-    "ja": "グループ罫線（TaskGroup 境界の横線）"
+    "ja": "タスクグループ罫線"
    },
    "definition": {
-    "en": "Whether GRS draws the Group Grid Lines between task groups, in the Task Group Lanes and in the Task Group Panel. A new Schedule Document starts with true.",
-    "ja": "GRS が、タスクグループレーンとタスクグループパネルで、タスクグループのあいだにグループ罫線を描くかどうか。新しいスケジュール文書は真で始まる。"
+    "en": "Whether GRS draws the Task Group Grid Lines between task groups, in the Task Group Lanes and in the Task Group Panel. A new Schedule Document starts with true.",
+    "ja": "GRS が、タスクグループレーンとタスクグループパネルで、タスクグループのあいだにタスクグループ罫線を描くかどうか。新しいスケジュール文書は真で始まる。"
    },
    "renames": [
     {
@@ -11268,6 +11453,20 @@
       "JDG-3745"
      ],
      "xAppliedToSpec": false
+    },
+    {
+     "from": "グループ罫線（TaskGroup 境界の横線）",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3745",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
     }
    ],
    "xGroup": "documentSettings",
@@ -11818,12 +12017,28 @@
    "key": "pinnedTaskGroupIds",
    "label": {
     "en": "Pinned Task Groups",
-    "ja": "ピン止めの対象"
+    "ja": "ピン止めしたタスクグループ"
    },
    "definition": {
     "en": "The Pinned Task Groups: task groups that stay together at the top of the Task Group Lanes, to compare them with task groups far away. Absent means no pinned task group.",
     "ja": "ピン止めしたタスクグループ。遠くのタスクグループと比べるために、タスクグループレーンの上にまとまって残るタスクグループ。無ければピン止めしたタスクグループは無い。"
    },
+   "renames": [
+    {
+     "from": "ピン止めの対象",
+     "version": "CR-918",
+     "reason": {
+      "en": "The owner ruled the settings panel names outside the frozen GRS JSON contract; the keys, values and schema descriptions do not change (BGQA93 question 2 a, CR-918 W2).",
+      "ja": "持ち主が、設定パネルの欄の名を GRS JSON の凍結の外として直すと決めた。キー・値・スキーマの説明は変わらない（BGQA93 の問 2 の a、CR-918 の W2）。"
+     },
+     "basis": [
+      "JDG-3707",
+      "JDG-4827",
+      "JDG-4829"
+     ],
+     "xLanguage": "ja"
+    }
+   ],
    "xGroup": "documentSettings",
    "checkedBasis": [
     "JDG-3519",
@@ -15382,8 +15597,8 @@
     "ja": "タスクグループ罫線"
    },
    "definition": {
-    "en": "The Group Grid Lines: horizontal lines between task groups.",
-    "ja": "グループ罫線: タスクグループのあいだの横の線。"
+    "en": "The Task Group Grid Lines: horizontal lines between task groups.",
+    "ja": "タスクグループ罫線: タスクグループのあいだの横の線。"
    },
    "xGroup": "drawnParts",
    "xParent": "graphics",
@@ -19066,8 +19281,8 @@
     "ja": "タスクグループ罫線"
    },
    "definition": {
-    "en": "Show or hide the Group Grid Lines",
-    "ja": "グループ罫線を表示する。もう一度押すと非表示にする"
+    "en": "Show or hide the Task Group Grid Lines",
+    "ja": "タスクグループ罫線を表示する。もう一度押すと非表示にする"
    },
    "xGroup": "icons",
    "xSpecTableRowId": "IC-43",

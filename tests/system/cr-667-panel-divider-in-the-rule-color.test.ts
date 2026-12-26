@@ -1,4 +1,4 @@
-// CR-667 on the shipped build: EP-9 draws the Panel Divider as thick as the Group Grid Lines and in S-149, not in S-165.
+// CR-667 on the shipped build: EP-9 draws the Panel Divider as thick as the Task Group Grid Lines and in S-149, not in S-165.
 
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { existsSync } from 'node:fs'
@@ -117,8 +117,8 @@ for (const theme of ['light', 'dark'] as const) {
       if (line === undefined) throw new Error('no divider line')
       expect(line.color, 'the line is S-149').toBe(read.s149)
       expect(line.color, 'the line is not S-165').not.toBe(read.s165)
-      expect(read.ruleWidthsPx.length, 'premise: the canvas draws Group Grid Lines').toBeGreaterThan(0)
-      for (const width of read.ruleWidthsPx) expect(line.width, 'as thick as the Group Grid Lines').toBeCloseTo(width, 1)
+      expect(read.ruleWidthsPx.length, 'premise: the canvas draws Task Group Grid Lines').toBeGreaterThan(0)
+      for (const width of read.ruleWidthsPx) expect(line.width, 'as thick as the Task Group Grid Lines').toBeCloseTo(width, 1)
     } finally {
       await context.close()
     }

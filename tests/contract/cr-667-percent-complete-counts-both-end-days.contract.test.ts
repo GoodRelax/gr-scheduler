@@ -33,7 +33,7 @@ const FR_011_ENDS_COUNT =
   '`GRS` は、端（`actualStart` か終わり）を持つ日が非稼働日であるとき、端を持つ日を稼働日の時間帯（`FR-088` の 表 T-344 の `WC-8` の 1 組）で稼働したものとして数えること。'
 const EP_9_S_149 =
   ' | 操作の入口としては描かない。境界の線を描く | 境界が消えるとタスクグループ見出しと日程の境目が読めない。`GRS` は、境界に、`Task Group Grid Lines`（`U-18`）と同じ太さの線を 1 本、表 T-236 の `S-149`（罫の色）で引くこと'
-const EP_9_NOT_S_165 = '⚠️ 色はグループ罫線の `S-165` ではない'
+const EP_9_NOT_S_165 = '⚠️ 色はタスクグループ罫線の `S-165` ではない'
 
 const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-012 (MUST) the plan is counted by FR-011', FR_012_PLAN_BY_FR_011],

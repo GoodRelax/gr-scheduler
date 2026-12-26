@@ -620,7 +620,7 @@
     "Command Palette"
    ],
    "group": "表示",
-   "entryTo": "グループ罫線を表示する・非表示にする",
+   "entryTo": "タスクグループ罫線を表示する・非表示にする",
    "authority": "`FR-049`（`FR-042`）",
    "arms": null,
    "armsShape": null

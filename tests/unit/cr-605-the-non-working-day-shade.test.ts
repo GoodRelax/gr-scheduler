@@ -50,7 +50,7 @@ const OD_3_EXTENT = '`GRS` は、`Task Group Lanes`（`_assets/tbl-glossary.md` 
 const OD_3_PINNED = 'ピン止めしたタスクグループ（`U-46`）の上も塗る。'
 const OD_3_NOT_RULER = '`GRS` は、`Time Ruler`（`U-19`）の帯を塗らないこと'
 // Spec: OD-4
-const OD_4_ORDER = '`GRS` は、非稼働日の塗りを、タスクグループの帯とタスクグループの色（`FR-042`）の上、日付罫線（`U-17`）・グループ罫線（`U-18`）と日程の図形の下に描くこと'
+const OD_4_ORDER = '`GRS` は、非稼働日の塗りを、タスクグループの帯とタスクグループの色（`FR-042`）の上、日付罫線（`U-17`）・タスクグループ罫線（`U-18`）と日程の図形の下に描くこと'
 // Spec: OD-5
 const OD_5_COLOR = '`GRS` は、非稼働日を `_assets/tbl-settings.md` の 表 T-236 の `S-450` で塗ること。'
 // Spec: OD-6

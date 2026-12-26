@@ -613,8 +613,8 @@
     "en": "Task Group Grid Lines"
    },
    "hint": {
-    "ja": "グループ罫線を表示する。もう一度押すと非表示にする",
-    "en": "Show or hide the Group Grid Lines"
+    "ja": "タスクグループ罫線を表示する。もう一度押すと非表示にする",
+    "en": "Show or hide the Task Group Grid Lines"
    }
   },
   {
@@ -2633,14 +2633,13 @@
     "zoomX"
    ],
    "label": {
-    "ja": "横のズーム倍率",
-    "en": "Horizontal Zoom"
+    "ja": "1 日の幅",
+    "en": "Day Width"
    },
    "labelBreakSegments": {
     "ja": [
-     "横の",
-     "ズーム",
-     "倍率"
+     "1 日の",
+     "幅"
     ]
    }
   },
@@ -2748,13 +2747,13 @@
     "pinnedTaskGroupIds"
    ],
    "label": {
-    "ja": "ピン止めの対象",
+    "ja": "ピン止めしたタスクグループ",
     "en": "Pinned Task Groups"
    },
    "labelBreakSegments": {
     "ja": [
-     "ピン止めの",
-     "対象"
+     "ピン止めした",
+     "タスクグループ"
     ]
    }
   },
@@ -2784,8 +2783,8 @@
     "isPlanVisible"
    ],
    "label": {
-    "ja": "予定の表示",
-    "en": "Plan"
+    "ja": "予定バー",
+    "en": "Plan Bar"
    }
   },
   {
@@ -2794,8 +2793,8 @@
     "isActualVisible"
    ],
    "label": {
-    "ja": "実績の表示",
-    "en": "Actual"
+    "ja": "実績バー",
+    "en": "Actual Bar"
    }
   },
   {
@@ -2842,7 +2841,7 @@
    ],
    "label": {
     "ja": "依存線",
-    "en": "Dependency Lines"
+    "en": "Dependency Line"
    }
   },
   {
@@ -2908,14 +2907,13 @@
     "isGroupGridLinesVisible"
    ],
    "label": {
-    "ja": "グループ罫線（TaskGroup 境界の横線）",
+    "ja": "タスクグループ罫線",
     "en": "Task Group Grid Lines"
    },
    "labelBreakSegments": {
     "ja": [
-     "グループ罫線",
-     "（TaskGroup 境界の",
-     "横線）"
+     "タスクグループ",
+     "罫線"
     ]
    }
   },
@@ -2925,13 +2923,12 @@
     "isBaselineVisible"
    ],
    "label": {
-    "ja": "変更前の予定を重ねるか",
+    "ja": "前回予定を重ねるか",
     "en": "Baseline"
    },
    "labelBreakSegments": {
     "ja": [
-     "変更前の",
-     "予定を",
+     "前回予定を",
      "重ねるか"
     ]
    }
@@ -2989,12 +2986,12 @@
     "fitSpanFinish"
    ],
    "label": {
-    "ja": "全体表示時の期間",
+    "ja": "全体表示期間",
     "en": "Fit Span"
    },
    "labelBreakSegments": {
     "ja": [
-     "全体表示時の",
+     "全体表示",
      "期間"
     ]
    }
@@ -3005,12 +3002,12 @@
     "isFitSpanFixed"
    ],
    "label": {
-    "ja": "全体表示時の期間を固定する",
+    "ja": "全体表示期間を固定する",
     "en": "Fix the fit span"
    },
    "labelBreakSegments": {
     "ja": [
-     "全体表示時の",
+     "全体表示",
      "期間を",
      "固定する"
     ]
@@ -3022,12 +3019,12 @@
     "viewTimeZone"
    ],
    "label": {
-    "ja": "本プロジェクトの基準タイムゾーン",
-    "en": "Project Base Time Zone"
+    "ja": "表示の基準タイムゾーン",
+    "en": "Display Base Time Zone"
    },
    "labelBreakSegments": {
     "ja": [
-     "本プロジェクトの",
+     "表示の",
      "基準",
      "タイムゾーン"
     ]
@@ -3039,12 +3036,12 @@
     "displayTimeZones"
    ],
    "label": {
-    "ja": "表示するタイムゾーン",
-    "en": "Display Time Zone"
+    "ja": "追加のタイムゾーン",
+    "en": "Additional Time Zones"
    },
    "labelBreakSegments": {
     "ja": [
-     "表示する",
+     "追加の",
      "タイムゾーン"
     ]
    }
@@ -5320,7 +5317,7 @@
   {
    "part": "copyCurrent",
    "text": {
-    "ja": "全体表示時の期間に設定",
+    "ja": "全体表示期間に設定",
     "en": "Use as Fit Span"
    }
   }
@@ -5329,7 +5326,7 @@
   {
    "part": "fitSpan",
    "text": {
-    "ja": "全体表示時の期間 {start} - {finish}",
+    "ja": "全体表示期間 {start} - {finish}",
     "en": "Fit span {start} - {finish}"
    }
   }

@@ -59,7 +59,7 @@ const FR_156_ONLY_ON_ANSWER = '作成者が答えを押したときだけ、`GRS
 const FR_156_ONE_UNDO = '作成者が答えを押したとき、`GRS` は、確認を取らずに答えを当てること。`GRS` は、答えで当てた変更を、「元に戻す」1 回で戻せるようにすること'
 const FR_156_ONE_WRITE = '換算しない の 2 つの書き換えも 1 回の書き込みとする。'
 const FR_156_DISPLAY_ROWS =
-  '表示するタイムゾーンの欄は、基準の欄の下に、`K-145` の名に番号（1 〜 4）を添えた選ぶ欄を 1 行に 1 つずつ 4 行置き、どれも「なし」と 表 T-376 のすべての行を選べる（利用者の判断）。'
+  '追加のタイムゾーンの欄は、基準の欄の下に、`K-145` の名に番号（1 〜 4）を添えた選ぶ欄を 1 行に 1 つずつ 4 行置き、どれも「なし」と 表 T-376 のすべての行を選べる（利用者の判断）。'
 
 describe('FR-156 / FO-14 / FO-15 -- the manuscript these cases are built from still reads as quoted', () => {
   it.each([
@@ -92,9 +92,9 @@ describe('FR-156 / FO-14 / FO-15 -- the manuscript these cases are built from st
 
   it('T-369: FO-14 and FO-15 name the field and the four numbered rows', () => {
     const cellsOf = (id: string): string => unbroken(specTable('T-369').rows.find((one) => one.id === id)?.cells.join(' | ') ?? '')
-    expect(cellsOf('FO-14')).toContain('本プロジェクトの基準タイムゾーン')
+    expect(cellsOf('FO-14')).toContain('表示の基準タイムゾーン')
     expect(cellsOf('FO-14')).toContain('スケジュールデータの時刻:')
-    expect(cellsOf('FO-15')).toContain('表示するタイムゾーン 1 〜 4')
+    expect(cellsOf('FO-15')).toContain('追加のタイムゾーン 1 〜 4')
   })
 })
 
@@ -167,9 +167,9 @@ describe(`FO-14 -- ${FR_156_FIELD}`, () => {
     expect(field.controls).toHaveLength(1)
   })
 
-  it('the K-144 word is the one CR-755 named: ja and en', () => {
-    expect(settingWord('K-144', 'ja')).toBe('本プロジェクトの基準タイムゾーン')
-    expect(settingWord('K-144', 'en')).toBe('Project Base Time Zone')
+  it('the K-144 word is the one JDG-4827 ruled (CR-918 W2): ja and en', () => {
+    expect(settingWord('K-144', 'ja')).toBe('表示の基準タイムゾーン')
+    expect(settingWord('K-144', 'en')).toBe('Display Base Time Zone')
   })
 
   // Spec: IMPS-737
@@ -356,8 +356,8 @@ describe(`FO-15 -- ${FR_156_DISPLAY_ROWS}`, () => {
     }
   })
 
-  it('the K-145 word reads Display Time Zone in en', () => {
-    expect(settingWord('K-145', 'en')).toBe('Display Time Zone')
+  it('the K-145 word reads Additional Time Zones in en', () => {
+    expect(settingWord('K-145', 'en')).toBe('Additional Time Zones')
   })
 
   it('the four rows stand below the base field, in order', async () => {

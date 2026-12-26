@@ -43,7 +43,7 @@ const BL_1_FOLDED =
   '人が折りたたんだタスクグループ・格納したタスクグループ（表 T-015 の `HR-1a` / `HR-6`）と、グループ詳細度（表 T-005a の `L-3`）が描かないタスクグループの `Task` には描かない'
 const BL_1_DATES = '② `start`（`AT-136`）と `finish`（`AT-137`）の両方を持つ。'
 const BL_1_S69 = '③ `_assets/tbl-settings.md` の 表 T-202 の `S-69` が真である（`FR-049`）。'
-const BL_1_NOT_S227 = '`GRS` は、輪郭を予定の表示（表 T-202 の `S-227`）で止めないこと。'
+const BL_1_NOT_S227 = '`GRS` は、輪郭を予定バー（表 T-202 の `S-227`）で止めないこと。'
 const BL_2_X = '`GRS` は、輪郭の横を、`start` から `finish` までを、予定バーと同じ日付から位置への換算で置くこと。'
 const BL_2_Y = '`GRS` は、輪郭の縦を、一致する `Task` の予定の形が占める縦の範囲とすること。'
 const BL_2_NOT_S227 =

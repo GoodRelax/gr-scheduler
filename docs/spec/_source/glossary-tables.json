@@ -1934,7 +1934,7 @@
      },
      "name": "`{written:isTaskGroupGridLinesVisible}`",
      "japanese": {
-      "ja": "グループ罫線（`TaskGroup` 境界の横線）"
+      "ja": "タスクグループ罫線"
      }
     },
     {
@@ -1944,7 +1944,7 @@
      },
      "name": "`isBaselineVisible`",
      "japanese": {
-      "ja": "変更前の予定を重ねるか"
+      "ja": "前回予定を重ねるか"
      }
     },
     {

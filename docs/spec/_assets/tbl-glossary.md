@@ -262,18 +262,18 @@
 | K-63 | ズーム | `zoomMin` ⛔ | 下限 |
 | K-64 | ズーム | `zoomMax` ⛔ | 上限 |
 | K-65 | ズーム | `canvasPadding` | キャンバスの余白 |
-| K-67 | 画面の状態 | `zoomX` | 横のズーム倍率 |
+| K-67 | 画面の状態 | `zoomX` | 1 日の幅 |
 | K-68 | 画面の状態 | `zoomY` | 縦のズーム倍率 |
 | K-69 | 画面の状態 | `leftEdgeDay` | 表示の左端が指す日付 |
 | K-70 | 画面の状態 | `topEdgeTaskGroupId` | 表示の上端が指すタスクグループ |
 | K-71 | 画面の状態 | `taskGroupPanelWidthPx` | タスクグループパネルの幅 |
 | K-143 | 画面の状態 | `isTaskGroupPanelWidthFixed` | タスクグループパネルの幅を固定する |
 | K-72 | 画面の状態 | `propertyPanelWidth` ⛔ | `Properties Panel` の幅 |
-| K-110 | 画面の状態 | `pinnedTaskGroupIds` | ピン止めの対象 |
+| K-110 | 画面の状態 | `pinnedTaskGroupIds` | ピン止めしたタスクグループ |
 | K-111 | 画面の状態 | `pinnedTaskGroupMax` | ピン止めの件数の上限 |
 | K-73 | 表示の切り替え | `stackDirection` | タスク配置方向 |
-| K-122 | 表示の切り替え | `isPlanVisible` | 予定の表示 |
-| K-123 | 表示の切り替え | `isActualVisible` | 実績の表示 |
+| K-122 | 表示の切り替え | `isPlanVisible` | 予定バー |
+| K-123 | 表示の切り替え | `isActualVisible` | 実績バー |
 | K-75 | 表示の切り替え | `isAssigneeVisible` | 担当ラベル |
 | K-76 | 表示の切り替え | `isPercentCompleteVisible` | 完了率ラベル |
 | K-124 | 表示の切り替え | `isPlanDatesVisible` | 名称ラベルに添える予定日 |
@@ -283,16 +283,16 @@
 | K-80 | 表示の切り替え | `dualCursor` ⛔ | デュアルカーソル |
 | K-81 | 表示の切り替え | `guideCursorMode` ⛔ | ガイドカーソル |
 | K-82 | 表示の切り替え | `isDateGridLinesVisible` | 日付罫線（日付ごとの縦線） |
-| K-83 | 表示の切り替え | `isGroupGridLinesVisible` | グループ罫線（`TaskGroup` 境界の横線） |
-| K-84 | 表示の切り替え | `isBaselineVisible` | 変更前の予定を重ねるか |
+| K-83 | 表示の切り替え | `isGroupGridLinesVisible` | タスクグループ罫線 |
+| K-84 | 表示の切り替え | `isBaselineVisible` | 前回予定を重ねるか |
 | K-85 | 表示の切り替え | `fontSizeStep` | 文字サイズ |
 | K-125 | 表示の切り替え | `displayScale` | 表示の倍率 |
 | K-86 | 表示の切り替え | `importSequence` | インポートの連番 |
 | K-87 | 出力 | `exportCanvas` | SVG / PNG の出力サイズ |
-| K-141 | 表示の切り替え | `fitSpanStart` / `fitSpanFinish` | 全体表示時の期間（開始日 / 終了日） |
-| K-142 | 画面の状態 | `isFitSpanFixed` | 全体表示時の期間を固定する |
-| K-144 | 表示の切り替え | `viewTimeZone` | 本プロジェクトの基準タイムゾーン |
-| K-145 | 表示の切り替え | `displayTimeZones` | 表示するタイムゾーン |
+| K-141 | 表示の切り替え | `fitSpanStart` / `fitSpanFinish` | 全体表示期間（開始日 / 終了日） |
+| K-142 | 画面の状態 | `isFitSpanFixed` | 全体表示期間を固定する |
+| K-144 | 表示の切り替え | `viewTimeZone` | 表示の基準タイムゾーン |
+| K-145 | 表示の切り替え | `displayTimeZones` | 追加のタイムゾーン |
 | K-146 | 表示の切り替え | `isTimeOfDayVisible` | 時刻を表示する |
 | K-91 | 予実の補助線 | `planActualGuideWeight` | 補助線の太さ |
 | K-92 | 予実の補助線 | `planActualGuidePattern` | 補助線の破線の刻み |
@@ -469,7 +469,7 @@
 | IC-40 | `Command Palette` | 表示 | 進捗ステータスマークを表示する・非表示にする | `FR-049`（`FR-013`）| `S-63` | — |
 | IC-41 | `Command Palette` | 表示 | 透かしの表示を切り替える。<br>⛔ **出ているときだけ解除パスワードを求める** —— 戻す側は問わない（`FR-020`）| `FR-020` | — | — |
 | IC-42 | `Command Palette` | 表示 | 日付罫線を表示する・非表示にする | `FR-049`（`FR-089`）| `S-67` | — |
-| IC-43 | `Command Palette` | 表示 | グループ罫線を表示する・非表示にする | `FR-049`（`FR-042`）| `S-68` | — |
+| IC-43 | `Command Palette` | 表示 | タスクグループ罫線を表示する・非表示にする | `FR-049`（`FR-042`）| `S-68` | — |
 | IC-79 | `Command Palette` | 表示 | 担当ラベルを表示する・非表示にする | `FR-049` | `S-60` | — |
 | IC-80 | `Command Palette` | 表示 | 完了率ラベルを表示する・非表示にする | `FR-049`（`FR-090`）| `S-61` | — |
 | IC-81 | `Command Palette` | 表示 | 依存線を表示する・非表示にする。<br>⚠️ **隠しているあいだは、依存線を選ぶことも、ラグを編集することも、削除することもできない** —— 表示に戻してから行う。<br>規則と理由は `FR-049` が持つ | `FR-049`（`FR-009`）| `S-62` | — |
