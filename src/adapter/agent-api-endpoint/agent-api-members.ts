@@ -270,13 +270,13 @@ export interface DelayDiagnosisReport {
   readonly bottlenecks: readonly Bottleneck[]
   readonly endTaskDelays: readonly EndTaskDelay[]
   readonly diagnosisBlockers: readonly DiagnosisBlocker[]
-  readonly unreliableCount: number
+  readonly unreliableTaskCount: number
   readonly diagnosisMarks: readonly TaskDiagnosisMark[]
   readonly finishedDelayContributions: readonly DelayQuantities[]
   readonly derivedParentTasks: readonly DerivedParentTask[]
   readonly delays: readonly TaskDelay[]
   readonly fixProposals: readonly FixProposalRow[]
-  readonly fixLog: readonly FixLogRow[]
+  readonly fixLogEntries: readonly FixLogRow[]
 }
 
 // Spec: AV-10
@@ -404,7 +404,7 @@ export type DelayDiagnosisPartName =
   | 'derivedParentTasks'
   | 'delays'
   | 'fixProposals'
-  | 'fixLog'
+  | 'fixLogEntries'
 
 // Spec: T-107
 export interface AgentApi {
@@ -488,8 +488,8 @@ const ELSEWHERE_DECLARED_FIELDS_MATCH: [
   SameFieldNames<FixProposalRow, 'key' | 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixType' | 'choices' | 'chosenChoiceKey' | 'suggestedDay' | 'isChecked' | 'isCheckable' | 'causedBy' | 'refusalReason' | 'manualEditTarget' | 'relatedTaskUids' | 'fixStageIndex' | 'parentTaskDepth' | 'applyIndex' | 'commands'>,
   SameFieldNames<FixLogRow, 'findingReason' | 'taskUid' | 'taskName' | 'propertyField' | 'before' | 'after' | 'fixedDateTime' | 'fixedBy' | 'applyIndex' | 'isCascade'>,
   SameFieldNames<ManualEditTarget, 'taskUid' | 'propertyField'>,
-  SameFieldNames<DelayFixChoice, 'key' | 'word' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,
-  SameFieldNames<DelayFixLink, 'predecessorUid' | 'successorUid' | 'linkType' | 'linkLag'>,
+  SameFieldNames<DelayFixChoice, 'key' | 'action' | 'predecessorUid' | 'successorUid' | 'dateTime' | 'taskGroupName' | 'after' | 'commands'>,
+  SameFieldNames<DelayFixLink, 'predecessorUid' | 'successorUid' | 'type' | 'linkLag'>,
   SameFieldNames<Selection, 'selectedItems' | 'isInSelectionOrder'>,
   SameFieldNames<TaskSearchRow, 'taskUid' | 'taskName' | 'resourceNames' | 'start' | 'finish' | 'percentComplete' | 'actualStart' | 'actualFinish' | 'progressStatus' | 'progressStatusMark' | 'milestone' | 'taskGroupPath' | 'taskGroupId'>,
   SameFieldNames<CommentBoxSearchRow, 'commentBoxId' | 'text' | 'taskGroupName' | 'leaderTargetDay' | 'taskGroupId'>,

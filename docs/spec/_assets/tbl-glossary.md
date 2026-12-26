@@ -37,7 +37,7 @@
 | N-4a | `item` | **選択対象**。<br>**当たり判定と選択の対象となるものの総称。<br>** 全数は表 T-023c の `SL-1` が持つ。<br>⚠️ **`Task` の別名ではない** —— 外延が広いので 1.12 の命名の規約（同じものを 2 つの語で呼ばない）には当たらない。<br>**`Task` 1 つを指すときは「タスク」と書く** |
 | N-5 | `CommentBox` / `commentBoxes` | コメントボックス 1 つ分の型と、文書が持つその配列の鍵。<br>UI パーツ名は `Comment Box`（`U-14`） |
 | N-6 | `HighlightBox` / `highlightBoxes` | ハイライトボックス 1 つ分の型と、文書が持つその配列の鍵。<br>UI パーツ名は `Highlight Boxes`（`U-15`） |
-| N-7 | `carry` / `carryElements` | インポートした交換形式の項目を、解釈せずにそのまま持ち回るための入れ物 |
+| N-7 | `grs.passthrough` / `passthroughCalendars` / `passthroughTasks` / `passthroughResources` / `passthroughAssignments` | インポートした交換形式の項目を、解釈せずにそのまま持ち回るための入れ物 |
 | N-8 | `Project` | プロジェクト。<br>文書が表す 1 件 |
 | N-9 | `Calendar` | 暦 |
 | N-10 | `Resource` | 担当。<br>⚠️ 「資源」という日本語は、範囲の記述（表 T-002 の `SO-8` / `SO-9`）と外部通信（表 T-003 の `CN-6`）では別の意味である |

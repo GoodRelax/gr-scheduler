@@ -21,7 +21,7 @@ const EX_15_GRS_MADE =
 const EX_16_SAME_PLACE =
   '`GRS` は、インポートしたスロープの日数の値（`Task` の子の `ExtendedAttribute` のうち、`EX-6` の見分け方でスロープの枠と分かったもの）を、インポートしたときの位置へ書き戻すこと'
 const EX_16_MARKER =
-  '`GRS` は、スロープの日数の位置を、値を解釈した要素の代わりに、値（`Value`）を持たない同じ名前の印としてその `Task` の `carryElements` に残すこと'
+  '`GRS` は、スロープの日数の位置を、値を解釈した要素の代わりに、値（`Value`）を持たない同じ名前の印としてその `Task` の `grs.passthrough` に残すこと'
 
 // Spec: FR-021
 const NO_STOP_UNTIL_EDITED =
