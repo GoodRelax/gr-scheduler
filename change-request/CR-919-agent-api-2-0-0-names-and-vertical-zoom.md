@@ -146,7 +146,7 @@ BGQA100 の答え（`JDG-4842`、2026-12-26。オーナーが a を選んだ）�
 
 37. ⭐ （`AV-4`、`JDG-4473`）断りの理由に `actualFinishBeforeActualStart`（実績の最後の日が `actualStart` より前、表 T-220 の `IV-21`）を足し、`finishBeforeStart` の意味を予定だけ（`IV-10`）にした。`JDG-4473` は日の前後が逆の断りを `finishBeforeStart`・`actualFinishBeforeActualStart`・`lastDayBeforeFirstDay` の 3 つに分けたが、原稿は 2 つで、`IV-21` も `finishBeforeStart` を返していた。用語集の `reasonEndBeforeStart`（ラベル `endBeforeStart`、`JDG-4473` で無くした名）を、`reasonFinishBeforeStart`・`reasonActualFinishBeforeActualStart`・`reasonLastDayBeforeFirstDay` の 3 語に分け、前の名を `renames` に残した。当てるのは**波 B**（`edit-document.ts` の `IV-21` の理由を `actualFinishBeforeActualStart` にする。`agent-api-members.ts` の和は生成）。画面の知らせ `RS-88` は語が別で、変わらない。
 38. ⭐ （波 B の PR 202 の頼み）表 T-075 に `UF-297` `planned-batch.ts`（`AgentApiEndpoint`、`semi-pure-mutable`）を足した。`applyCommands` がページで展開する命令（`zoomToFit` と縦ズーム）と、展開した命令ごとの送った命令の位置（`AV-22`）を持つ。番号は PR 198・200 の `UF-258`〜`UF-294` と、本 PR の `UF-295`・`UF-296` の次。表 T-063 の `UT-4` を 6 ファイルに、`SU-3` を 238 に、変更履歴の `AgentApiEndpoint` を 7 にし、`W4-adapter.md` に 1 行を足した。表 T-064 に、波 B のコードが部品の外から読む名を足した: `PI-1`（`Schedule`）に型 12 個（`DelayFinding`・`DelayQuantities`・`Bottleneck`・`EndTaskDelay`・`DelayContribution`・`DiagnosisBlocker`・`TaskDiagnosisMark`・`DerivedParentTask`・`TaskDelay`・`ManualEditTarget`・`DelayFixLink`・`FixLogWriter`）、`PI-18`（`InputCommandTranslator`）に `agentVerticalZoomWrites`、`PI-37`（`ScreenRenderer`）に `storedColumnOf`。
-39. ⭐ （検査 69、波 B の `COLUMN_KEY_OF_UNSTORED_ROW`）保存しない列の行 ID と `Agent API` の列の鍵の対を、表 T-331・T-347・T-371・T-374 の新しい列「保存しない列の鍵」に書いた（`SQ-10`・`DT-8`・`RQ-1`・`FM-1` は `isChecked`、`FM-2` `fixedDateTime`、`FM-3` `fixType`、`FM-4` `findingReason`、`FM-5` `taskName`、`FM-6` `propertyField`、`FM-7` `before`、`FM-8` `after`、`FM-9` `taskType`、`FM-10` `fixedBy`）。名は決まった `columnKey`（`AV-17`・`AV-34`・`AV-35`）を写しただけで、新しい名は無い。保存する列は列のフィルターの `column` の名なので `—`。波 B はこの列から対を生成し、手で書いた表を消す。⚠️ 4 つの表の見出しの行が似るので、検査 11（重なりの検出）が新しい 1 組を出す。表の形が同じなのは本当なので、Integrator が基準線（`docs/review/duplication-baseline.txt`）に預ける（10 節）。仕様の文を一字一句で持つ試験 `cr-800`・`cr-856-c`・`cr-856-d` は、新しい列に合わせた。
+39. ⭐ （検査 69、波 B の `COLUMN_KEY_OF_UNSTORED_ROW`）保存しない列の行 ID と `Agent API` の列の鍵の対を、新しい表 T-749（`spec-ch4-07.md`、表 T-374 の後。行 `UK-1`〜`UK-13`、欄は `列` と `列の鍵`）に 1 つにまとめた: `SQ-10`・`DT-8`・`RQ-1`・`FM-1` は `isChecked`、`FM-2` `fixedDateTime`、`FM-3` `fixType`、`FM-4` `findingReason`、`FM-5` `taskName`、`FM-6` `propertyField`、`FM-7` `before`、`FM-8` `after`、`FM-9` `taskType`、`FM-10` `fixedBy`。名は決まった `columnKey`（`AV-17`・`AV-34`・`AV-35`）を写しただけで、新しい名は無い。保存する列は列のフィルターの `column` の名なので載せない。行の頭 `UK`（Unstored column Key）を `row-id-prefixes.json` に足した。波 B は表 T-749 の `列` と `列の鍵` の欄から対を生成し、手で書いた表を消す。⭐ 初めは 4 つの表（T-331・T-347・T-371・T-374）に列を足したが、見出しの行が似て検査 11 が赤になったので、1 つの表にまとめて 4 つの表を元に戻した（基準線は上げない）。
 40. ⭐ （`cr-822`）Agent API の呼び出しの形の指紋の 2.0.0 の組を、本 PR の最後の形（`AV-16`・`AV-4` の後）の指紋にした。2.0.0 は出していないので、組を足さずに直した（1.0.0 と同じ扱い。試験の注に書いた）。
 
 ---
@@ -247,11 +247,10 @@ BGQA100 の答え（`JDG-4842`、2026-12-26。オーナーが a を選んだ）�
 検査の要約の行は PR の本文に貼る。③ の 29〜40 の後の頭で測り直した（2026-12-26）。
 
 - 生成: `npm run gen:check` は**赤**で、出るのは `MISSING` の 3 行だけ（表 T-075 の `planned-batch.ts`・`search-answer.ts`・`selection-answer.ts` が src に無い）。3 つは波 B（PR 202）が作る。`npm run gen` は空のファイルを作るが、本枝には入れない（波 B のファイルと重ならないため）。
-- 仕様の検査: `bash .claude/skills/spec-graph-check/check.sh` は `FAILURES ABOVE -- red: 11 24 18 26b 37 58 66 85 97`。本 PR の前の基準は `red: 37 58 66 85 97`。増えた 4 つの理由:
+- 仕様の検査: `bash .claude/skills/spec-graph-check/check.sh` は `FAILURES ABOVE -- red: 24 18 26b 37 58 66 85 97`。本 PR の前の基準は `red: 37 58 66 85 97`。増えた 3 つの理由:
   - 18: 表 T-075 の 3 ファイルが src に無い（上の `MISSING` と同じ）。波 B が入ると消える。
   - 24: `check-development-record.py` が、表 T-075 にあって src に無い `search-answer.ts` を読もうとして `FileNotFoundError` で止まる。波 B が入ると消える。道具が報告せずに止まるのは道具の欠陥（10 節の `defects.md` 候補）。
   - 26b: 表 T-064 の `PI-1` に足した名（`FindingReason`・`blockerRowOf`・`findingRowOf`・`propertyRowOf`・遅延診断の型 12 個）を、本枝の `schedule.ts` がまだ export しない。波 A（PR 201）と波 B が入ると消える。
-  - 11: 表 T-331・T-347・T-371・T-374 の見出しの行が、新しい列「保存しない列の鍵」で似た（③ の 39）。形が同じ表なので、Integrator が基準線に預ける（10 節）。
   - 37・58・66・85・97 は前からの赤（58 はクラウドに msedge が無い）。
 - 型検査は**赤**: `npx tsc --noEmit` で `error TS` 102 件。どれも波 B のファイル（`agent-api-members.ts` 58・`relayed-call.ts` 3・`zoom-and-fit.ts` 3・`edit-document-settings.ts` 3・`document-change-plan.ts` 1、試験 14 本 34）で、波 A・B を合わせて 0 にする。
 - 単体と契約の試験: `npx vitest run` で `Test Files 16 failed | 846 passed (862)`、`Tests 60 failed | 65218 passed | 53 expected fail | 24 skipped | 10 todo`。落ちる 16 本の内訳:
@@ -259,7 +258,7 @@ BGQA100 の答え（`JDG-4842`、2026-12-26。オーナーが a を選んだ）�
   - `units.contract`（9 件）: 表 T-075 の 3 ファイルが無い。波 B が入ると消える。
   - `cr-593-a-held-field-keeps-its-text-while-the-zoom-moves`・`w3-t4-a-saved-export-span-draws-one-picture`: `editDocumentSettings` が縦ズームを書かなくなった命令を、波 B の前の `edit-document-settings.ts` が `malformedRequest` で断る。前の頭 `163f43e4` でも同じ 4 件が落ちる。波 B のファイルで直る。
   - `cr-618`: 波 A まで赤（③ の 24）。
-- ⭐ 仕様の文を一字一句で持つ試験は、本 PR が新しい文に合わせた（弱めていない。`cr-660`・`cr-670`・`cr-716`・`cr-561`・`cr-760-clauses`・`cr-856-f`・`cr-765-the-clauses`・`cr-423`・`uf-27-28-29` の版、`cr-882`・`uf-185` の下限の版、`cr-765-the-mcp-tool-inputs-are-the-printed-arguments` の 3.1 の文と導き方、`cr-731-t-373` の欠番の行、`cr-800`・`cr-856-c`・`cr-856-d` の新しい列、`cr-822` の 2.0.0 の指紋）。
+- ⭐ 仕様の文を一字一句で持つ試験は、本 PR が新しい文に合わせた（弱めていない。`cr-660`・`cr-670`・`cr-716`・`cr-561`・`cr-760-clauses`・`cr-856-f`・`cr-765-the-clauses`・`cr-423`・`uf-27-28-29` の版、`cr-882`・`uf-185` の下限の版、`cr-765-the-mcp-tool-inputs-are-the-printed-arguments` の 3.1 の文と導き方、`cr-731-t-373` の欠番の行、`cr-822` の 2.0.0 の指紋）。
 - 合流で入れた 2 本の試験（PR 185 の `rvf-45-…`、PR 189 の `cr-918-w4b-…`）は、PR 196 が改めた `taskGroupLanesWidthWithoutTaskGroupPanel` の名に合わせた（合流のコミット）。
 
 ## 7. 分け方（Implementer 2 人が並べて直せる形）
@@ -475,7 +474,6 @@ diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark 
 | `defects.md` 候補（Integrator が番号を付ける） | 「仕様がコードより古かった 4 つ: 表 T-314 の英（コード）の列、表 T-316 の `DW-2` の `stoppedUids`、`AV-34` の鍵の 4 つ目、命令の形のスキーマの `exceptions[].fromDate`・`toDate` の `pattern`（PR 197 と波 A が見つけた）。PR 195 が仕様を直した」。「`scrollPosition.leftEdgeDay` の読めない日を `commandRefused` で断る（ほかの日付は `unusableDate`）。仕様は PR 195 が `unusableDate` に決めた。波 B がコードを直す」 |
 | `rulings.md`（JDG-4842 の注） | 指摘の根拠の値 `values` の鍵は `linkType` のまま残す —— `values` は指摘の証拠を寄せ集めた値で、裸の `type` にすると何の種類かを鍵が言わなくなる。依存の種類は答えの中で `AV-38` の `type` と `values.linkType` の 2 つの形になる。代わりの名は `predecessorLinkType`（③ の 26） |
 | `rulings.md`（JDG-4473 の当てた所） | `CR-919`（PR 195）: `AV-4` に `actualFinishBeforeActualStart` を足し、`finishBeforeStart` を予定だけにした。用語集の `endBeforeStart` を 3 語に分けた。src は波 B（`edit-document.ts` の `IV-21`、③ の 37） |
-| 検査の基準線 `docs/review/duplication-baseline.txt` | 表 T-331・T-347・T-371・T-374 の見出しの行の重なり（列「保存しない列の鍵」を足した後。4 つの表は形が同じ表である、③ の 39）を預ける |
 | `defects.md` 候補（再レビュー、Integrator が番号を付ける） | 「`check-development-record.py`（spec-graph-check の 24）は、表 T-075 に載って src に無いファイルで `FileNotFoundError` を出して落ちる。報告して続けるべき」 |
 | 名簿（CR の一覧） | `CR-919` を open で足し、0.1 の表の 29 行の裁定を「`CR-919` が当てる」に写す |
 | `handoff.md` | 本 PR と波 A・B は同じ取り込みで入れる（型検査）。`grsApp`・`grsRelay` の BuiltAt を上げる |

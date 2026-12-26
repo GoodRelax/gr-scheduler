@@ -2061,6 +2061,16 @@
    ]
   },
   {
+   "prefix": "UK",
+   "standsFor": "Unstored column Key",
+   "meaning": {
+    "en": "The Agent API column key of a column that GRS JSON does not store (table T-749)",
+    "ja": "GRS JSON が保存しない列の Agent API の列の鍵（表 T-749）"
+   },
+   "section": "T-749",
+   "xOwner": "spec"
+  },
+  {
    "prefix": "UN",
    "standsFor": "Undo",
    "meaning": {
