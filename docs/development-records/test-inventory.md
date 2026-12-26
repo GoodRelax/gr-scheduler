@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 567 | 7237 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 567 | 7244 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 299 | 5160 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1109 | 13981 | 13 | 1 | 14 | 7 |
+| **all** | | | 1109 | 13988 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -703,9 +703,9 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-910-lowered-actual-counts-across.test.ts` | 8 | FR-003, FR-049, FR-383 | - | - | OC-5, OC-6, S-228, ST-3 | - | - | - | - |
 | `tests/contract/cr-911-scn-166-task-group-panel-name-cut.test.ts` | 6 | FR-085, FR-093 | - | - | S-30, S-650, S-652, S-653 | - | - | - | - |
 | `tests/contract/cr-913-scn-168-172-the-head-expands-and-collapses-every-task-group-one-level.test.ts` | 22 | - | - | - | HF-12, HF-22, HF-23, HR-1a, HR-4, HR-7, HR-9, HR-10, IC-172, IC-173, TD-2, TD-3, TD-6, UN-14 | - | - | - | - |
-| `tests/contract/cr-915-ex-17-19-a-note-key-never-reaches-mspdi.test.ts` | 13 | - | - | T-748 | AG-3, CN-5, DV-16, DV-17, EX-2, EX-15, EX-17, EX-18, EX-19, GK-1, GK-2, GK-3, RS-15 | - | - | - | - |
-| `tests/contract/cr-915-ex-2-a-wbs-is-kept-while-tree-parent-and-level-hold.test.ts` | 6 | - | - | - | DV-16, DV-17, EX-2 | - | - | - | - |
-| `tests/contract/cr-915-ex-20-a-char-xml-cannot-hold-is-left-out-of-mspdi.test.ts` | 5 | - | - | - | EX-15, EX-20, RS-15 | - | - | - | - |
+| `tests/contract/cr-915-ex-17-19-a-note-key-never-reaches-mspdi.test.ts` | 13 | - | - | T-748 | AG-3, CN-5, DV-16, DV-17, EX-2, EX-15, EX-17, EX-18, EX-19, GK-1, GK-2, GK-3, RS-108 | - | - | - | - |
+| `tests/contract/cr-915-ex-2-a-wbs-is-kept-while-tree-parent-and-level-hold.test.ts` | 10 | - | - | - | DV-16, DV-17, EX-2 | - | - | - | - |
+| `tests/contract/cr-915-ex-20-a-char-xml-cannot-hold-is-left-out-of-mspdi.test.ts` | 8 | - | - | - | EX-15, EX-18, EX-20, NT-5, RS-15, RS-108 | - | - | - | - |
 | `tests/contract/cr-915-imps-403-an-end-before-the-start-is-refused-at-either-end.test.ts` | 11 | - | - | - | AG-3, AV-4, GO-7, IV-21, RS-88 | - | - | - | - |
 | `tests/contract/cr-915-qn-20-a-file-that-is-no-document-asks-its-own-overwrite-question.test.ts` | 6 | FR-100 | VT-2 | T-234, T-290 | DI-4, IC-140, IC-158, IC-169, QN-20 | - | - | - | - |
 | `tests/contract/cr-915-rs-105-pv-1-imps-738-startup-notice-actual-start-and-four-zones.test.ts` | 6 | FR-065, FR-158 | - | T-350 | NT-4, OP-6, PV-1, RS-51, RS-105, S-482, S-575 | - | - | - | - |
