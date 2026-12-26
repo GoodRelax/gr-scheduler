@@ -134,14 +134,15 @@ describe('CR-649 the manuscript as these cases read it', () => {
 describe('CM-39 / WT-6 / WT-7: the calendar edit stamps the times of the exception days it writes', () => {
   it('CM-39 + WT-6 / WT-7: an added row gets 00:00:00 on fromDate and 23:59:00 on toDate', () => {
     const added = exceptionRow({ ordinal: 1, fromDate: april(20, '09:30:00'), toDate: april(21) })
-    const [, written] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [IMPORTED_TASK_GROUP, added])
+    // Spec: IMPS-2116
+    const [written] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [IMPORTED_TASK_GROUP, added])
     expect(written?.fromDate).toBe(april(20, DAY_START))
     expect(written?.toDate).toBe(april(21, DAY_END))
   })
 
   it('CM-39 + WT-6 / WT-7: a row carried by a date only (no time) is written with both times', () => {
     const added = exceptionRow({ ordinal: 1, fromDate: '2026-04-20', toDate: '2026-04-22' })
-    const [, written] = exceptionsAfter(documentHolding([]), [IMPORTED_TASK_GROUP, added])
+    const [written] = exceptionsAfter(documentHolding([]), [IMPORTED_TASK_GROUP, added])
     expect([written?.fromDate, written?.toDate]).toEqual([april(20, DAY_START), april(22, DAY_END)])
   })
 
@@ -159,7 +160,7 @@ describe('CM-39 / WT-6 / WT-7: the calendar edit stamps the times of the excepti
 
   it('CM-39 + WT-10: a row unchanged by day keeps both imported spellings while another row is added', () => {
     const added = exceptionRow({ ordinal: 1 })
-    const [kept] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [IMPORTED_TASK_GROUP, added])
+    const [, kept] = exceptionsAfter(documentHolding([IMPORTED_TASK_GROUP]), [IMPORTED_TASK_GROUP, added])
     expect([timeOf(kept?.fromDate), timeOf(kept?.toDate)]).toEqual(['08:00:00', '17:00:00'])
   })
 

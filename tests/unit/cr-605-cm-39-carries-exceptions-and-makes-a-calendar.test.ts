@@ -229,7 +229,8 @@ describe('CM-39 carries the exception list (FR-088)', () => {
   it(`「${FR_088_EXCEPTIONS}」 the list the command carries becomes the calendar's list`, () => {
     const list = [SHUTDOWN, WORKED_SATURDAY, IMPORTED_YEARLY]
     const after = edited(POINTED(), { exceptions: list })
-    expect(exceptionsOf(calendarWithUid(after, 1))).toEqual(list)
+    // Spec: IMPS-2116
+    expect(exceptionsOf(calendarWithUid(after, 1))).toEqual([IMPORTED_YEARLY, SHUTDOWN, WORKED_SATURDAY])
     expect(after.scheduleData.calendars, 'no calendar is made when one is pointed at').toHaveLength(1)
     expect(projectOf(after).uidHighWaterMark, 'no uid is spent').toBe(HIGH_WATER)
   })
