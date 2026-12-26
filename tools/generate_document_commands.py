@@ -815,8 +815,36 @@ def value_schema(value, doc, columns, schema):
         node = own_schema(value, doc, columns, schema)
     else:
         node = column_schema(manuscript.pointers(value)[0], columns, schema)
+    node = with_text_patterns(node, value)
     if value.get('list'):
         node = {'type': 'array', 'items': node}
+    return node
+
+
+def with_text_patterns(node, value):
+    """The node with the text forms a command takes where the saved column is narrower (CR-919).
+
+    `textPattern` is the form of a string value; `fieldPatterns` gives the form of
+    named string fields of the objects a column value holds (calendar exceptions take
+    a day alone, which GRS writes with the times of WT-6 and WT-7). The run-time shape
+    check does not judge a pattern (SHAPE_NOT_JUDGED): the planning refuses a bad text
+    with a reason of its own; the pattern tells the AI the form.
+
+    @purity pure
+    """
+    if 'textPattern' not in value and 'fieldPatterns' not in value:
+        return node
+    node = copy.deepcopy(node)
+    if 'textPattern' in value:
+        if node.get('type') != 'string':
+            stop('value %s has textPattern, but its schema is not a string' % value['name'])
+        node['pattern'] = value['textPattern']
+    for field, pattern in value.get('fieldPatterns', {}).items():
+        holder = node['items'] if node.get('type') == 'array' else node
+        inner = holder.get('properties', {}).get(field)
+        if inner is None or inner.get('type') != 'string':
+            stop('value %s names fieldPatterns.%s, which is no string field of its schema' % (value['name'], field))
+        inner['pattern'] = pattern
     return node
 
 

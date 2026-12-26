@@ -64,9 +64,9 @@ describe('the manuscript these cases read', () => {
     expect(specTable('T-317').rows.map((one) => one.id)).toContain('DX-12')
   })
 
-  it('the fixLog field of DelayDiagnosisReport says each row carries fixedBy, the writer', () => {
+  it('the fixLogEntries field of DelayDiagnosisReport says each row carries fixedBy, the writer', () => {
     const report = valueRows().find((one) => one.name === 'DelayDiagnosisReport')
-    const field = report?.fields?.find((one) => one.name === 'fixLog')
+    const field = report?.fields?.find((one) => one.name === 'fixLogEntries')
     expect(field?.meaning?.ja).toBe(FIX_LOG_FIELD_JA)
   })
 

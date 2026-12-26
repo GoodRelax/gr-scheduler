@@ -512,9 +512,9 @@ describe('CR-561 -- the clauses these cases are driven by', () => {
     expect(specTable('T-313').rows.map((row) => row.id)).toEqual(['BD-1', 'BD-2', 'BD-3', 'BD-4'])
     expect(specTable('T-314').rows.map((row) => bare(row.by['英（コード）'] ?? ''))).toEqual([
       'estimatedFinish',
-      'inheritedDelayMinutes',
-      'selfDelayMinutes',
-      'pushOutMinutes',
+      'dependencyDelayMinutes',
+      'internalDelayMinutes',
+      'delayContributionMinutes',
     ])
     expect(specTable('T-317').rows.map((row) => row.id)).toEqual([
       'DX-1',
