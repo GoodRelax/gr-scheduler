@@ -1530,13 +1530,13 @@
      "column": "AT-71",
      "optional": true,
      "meaning": {
-      "ja": "編集の後の例外日の全部（表 T-344 の `WC-4` 〜 `WC-6`） —— `fromDate`・`toDate` は、日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはその暦の例外日が同じ列に今持っている字のどれか —— 日だけのときは表 T-350 の `WT-6`・`WT-7` の時刻で書く —— ほかは `unusableDate` で断る（CR-919）",
-      "en": "The complete list of exception days after the edit. fromDate and toDate each take a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or the text that an exception of the calendar already holds in the same property. GRS writes a day alone as 00:00:00 for fromDate and 23:59:00 for toDate. Any other text is refused with unusableDate."
+      "ja": "編集の後の例外日の全部（表 T-344 の `WC-4` 〜 `WC-6`） —— `fromDate`・`toDate` は、日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはその暦の例外日が同じ列に今持っている字のどれか —— `fromDate` はその日の 00:00:00、`toDate` はその日の 23:59:00 で書き、命令が時刻を書いても時刻は使わない（表 T-350 の `WT-6`・`WT-7`） —— 一覧の同じ位置の例外日が今持っている字と日が同じなら、持っている字を残す —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "The complete list of exception days after the edit. fromDate and toDate each take a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or the text that an exception of the calendar already holds in the same property. GRS writes fromDate as 00:00:00 and toDate as 23:59:00 of the given day, whatever time the command gives. When the day equals the day of the text that the exception at the same place in the list already holds, GRS keeps that text. Any other text is refused with unusableDate."
      },
-     "fieldPatterns": {
-      "fromDate": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$",
-      "toDate": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$"
-     }
+     "unpatternedFields": [
+      "fromDate",
+      "toDate"
+     ]
     },
     {
      "name": "workingTimes",

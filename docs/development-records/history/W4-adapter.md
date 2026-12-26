@@ -711,6 +711,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-185 | `relayed-call.ts` | 内部 | non-pure |  | 🧪 試験済 |
 | UF-295 | `selection-answer.ts` | 内部 | pure |  | 🧪 試験済 |
 | UF-296 | `search-answer.ts` | 内部 | pure |  | 🧪 試験済 |
+| UF-297 | `planned-batch.ts` | 内部 | semi-pure-mutable |  | 🧪 試験済 |
 
 ### `clipboard-gateway` —— ClipboardGateway（PI-24）
 

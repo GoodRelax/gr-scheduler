@@ -822,29 +822,31 @@ def value_schema(value, doc, columns, schema):
 
 
 def with_text_patterns(node, value):
-    """The node with the text forms a command takes where the saved column is narrower (CR-919).
+    """The node with the text forms a command takes where the saved column differs (CR-919).
 
-    `textPattern` is the form of a string value; `fieldPatterns` gives the form of
-    named string fields of the objects a column value holds (calendar exceptions take
-    a day alone, which GRS writes with the times of WT-6 and WT-7). The run-time shape
-    check does not judge a pattern (SHAPE_NOT_JUDGED): the planning refuses a bad text
-    with a reason of its own; the pattern tells the AI the form.
+    `textPattern` is the form of a string value. `unpatternedFields` names string
+    fields of the objects a column value holds whose saved pattern the command does
+    not keep: calendar exceptions take a day, a date-time or the text the calendar
+    already holds, so a pattern would stop an AI from sending the held list back.
+    The run-time shape check does not judge a pattern (SHAPE_NOT_JUDGED): the
+    planning refuses a bad text with a reason of its own; the pattern tells the AI
+    the form.
 
     @purity pure
     """
-    if 'textPattern' not in value and 'fieldPatterns' not in value:
+    if 'textPattern' not in value and 'unpatternedFields' not in value:
         return node
     node = copy.deepcopy(node)
     if 'textPattern' in value:
         if node.get('type') != 'string':
             stop('value %s has textPattern, but its schema is not a string' % value['name'])
         node['pattern'] = value['textPattern']
-    for field, pattern in value.get('fieldPatterns', {}).items():
+    for field in value.get('unpatternedFields', []):
         holder = node['items'] if node.get('type') == 'array' else node
         inner = holder.get('properties', {}).get(field)
         if inner is None or inner.get('type') != 'string':
-            stop('value %s names fieldPatterns.%s, which is no string field of its schema' % (value['name'], field))
-        inner['pattern'] = pattern
+            stop('value %s names unpatternedFields %s, which is no string field of its schema' % (value['name'], field))
+        inner.pop('pattern', None)
     return node
 
 

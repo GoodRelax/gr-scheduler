@@ -1878,7 +1878,13 @@
      {
       "type": "'finishBeforeStart'",
       "meaning": {
-       "ja": "（文書の欠陥）タスクの予定か実績の終わりが始まりより前"
+       "ja": "（文書の欠陥）タスクの予定の終わり（`finish`）が予定の始まり（`start`）より前（Chapter 6.1 の 表 T-220 の `IV-10`、JDG-4473）"
+      }
+     },
+     {
+      "type": "'actualFinishBeforeActualStart'",
+      "meaning": {
+       "ja": "（文書の欠陥）タスクの実績の最後の日（完了なら `actualFinish`、それ以外は `stop`）が実績の始まり（`actualStart`）より前（表 T-220 の `IV-21`、JDG-4473、CR-919）"
       }
      },
      {

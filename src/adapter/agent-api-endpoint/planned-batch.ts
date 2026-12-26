@@ -1,5 +1,5 @@
 // File: AgentApiEndpoint: the batch applyCommands plans, with zoomToFit and the vertical zoom expanded by the page.
-// @unit      UF-28   (docs/spec/05-07-design.md, table T-075)
+// @unit      UF-297  (docs/spec/05-07-design.md, table T-075)
 // @component AgentApiEndpoint, layer Adapter (table T-062)
 // @purity    semi-pure-mutable
 
