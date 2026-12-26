@@ -81,7 +81,7 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   { version: '1.0.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
   { version: '1.1.0', fingerprint: '1d4fda3b260cf1ccdc8ff68b538c299241e11d4f2baa13b7ec8d42cbb61d855e' },
   // Why: CR-919 puts in the decided names, the vertical zoom commands and the written-out answer types (JDG-4780).
-  { version: '2.0.0', fingerprint: 'f162a5c86219abba44b897f13492791bd7dbd62e6bc8e9628e6311a1188e7091' },
+  { version: '2.0.0', fingerprint: '1ceb7beea9d5927f4d1ed8b78be4dde619628e9e13c9817f3e89aa0554aa8a5f' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!

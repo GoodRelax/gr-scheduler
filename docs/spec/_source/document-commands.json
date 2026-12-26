@@ -123,14 +123,16 @@
      "name": "start",
      "type": "string",
      "meaning": {
-      "ja": "離した所の開始の側で読んだ日時"
+      "ja": "離した所の開始の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはそのタスクが日付の列に今持っている字のどれか —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "Where the start side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or a text that a date property of the task already holds. Any other text is refused with unusableDate."
      }
     },
     {
      "name": "finish",
      "type": "string",
      "meaning": {
-      "ja": "離した所の終了の側で読んだ日時"
+      "ja": "離した所の終了の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはそのタスクが日付の列に今持っている字のどれか —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "Where the finish side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or a text that a date property of the task already holds. Any other text is refused with unusableDate."
      }
     }
    ]
@@ -425,8 +427,10 @@
      "name": "newStartDay",
      "type": "string",
      "meaning": {
-      "ja": "新しい開始日（`YYYY-MM-DD`）"
-     }
+      "ja": "新しい開始日（`YYYY-MM-DD`、時刻を持たない日 —— 日時や読めない日は `unusableDate` で断る、CR-919）",
+      "en": "The new first day of the schedule, as a day without a time (YYYY-MM-DD). A date-time or a day that cannot be read is refused with unusableDate."
+     },
+     "textPattern": "^\\d{4}-\\d{2}-\\d{2}$"
     }
    ],
    "carries": {
@@ -1526,7 +1530,12 @@
      "column": "AT-71",
      "optional": true,
      "meaning": {
-      "ja": "編集の後の例外日の全部（表 T-344 の `WC-4` 〜 `WC-6`）"
+      "ja": "編集の後の例外日の全部（表 T-344 の `WC-4` 〜 `WC-6`） —— `fromDate`・`toDate` は、日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはその暦の例外日が同じ列に今持っている字のどれか —— 日だけのときは表 T-350 の `WT-6`・`WT-7` の時刻で書く —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "The complete list of exception days after the edit. fromDate and toDate each take a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or the text that an exception of the calendar already holds in the same property. GRS writes a day alone as 00:00:00 for fromDate and 23:59:00 for toDate. Any other text is refused with unusableDate."
+     },
+     "fieldPatterns": {
+      "fromDate": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$",
+      "toDate": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$"
      }
     },
     {

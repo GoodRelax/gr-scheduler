@@ -138,7 +138,7 @@
     },
     {
      "id": "N-7",
-     "name": "`carry` / `carryElements`",
+     "name": "`grs.passthrough` / `passthroughCalendars` / `passthroughTasks` / `passthroughResources` / `passthroughAssignments`",
      "japanese": {
       "ja": "インポートした交換形式の項目を、解釈せずにそのまま持ち回るための入れ物"
      }
