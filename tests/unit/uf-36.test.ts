@@ -1083,12 +1083,14 @@ describe('FR-054 -- a date column takes the literal text', () => {
     expect(String(task['start'])).toContain('T09:30:00')
   })
 
-  it('keeps a date whose text carries a zone offset, character for character', () => {
+  // Spec: IMPS-764
+  // Why: JDG-3261 (CR-918 W4a) drops the zone on reading and writes none back; this case kept the offset before.
+  it('drops the zone offset of a date, keeps the wall clock unshifted, and writes no zone back', () => {
     const offset = '2026-04-01T09:30:00+09:00'
     const text = BASE_TEXT.replace(SAMPLE.taskStart, offset)
     const document = accepted(text)
-    expect(instanceOf(document, 'Task')['start']).toBe(offset)
-    expect(textAt(writtenInstance(written(document), 'Task'), 'Start')).toBe(offset)
+    expect(instanceOf(document, 'Task')['start']).toBe('2026-04-01T09:30:00')
+    expect(textAt(writtenInstance(written(document), 'Task'), 'Start')).toBe('2026-04-01T09:30:00')
   })
 
   it('reads the working days of an actual duration through minutesPerDay', () => {
