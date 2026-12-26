@@ -10312,7 +10312,7 @@
    },
    "definition": {
     "en": "When the key is absent, GRS chooses both values as Zoom to Fit does; when only automaticallyShownDepth is absent, GRS chooses automaticallyShownDepth as Zoom to Fit does.",
-    "ja": "このキーが無いとき、GRS は「全体を収める」と同じように両方の値を選ぶ。automaticallyShownDepth だけが無いときは、GRS はその値を「全体を収める」と同じように選ぶ。"
+    "ja": "このキーが無いとき、GRS は「全体表示」と同じように両方の値を選ぶ。automaticallyShownDepth だけが無いときは、GRS はその値を「全体表示」と同じように選ぶ。"
    },
    "xGroup": "documentSettings",
    "checkedBasis": [
@@ -10683,7 +10683,7 @@
    },
    "definition": {
     "en": "The Fit Span: the days that Zoom to Fit and PNG and SVG pictures show.",
-    "ja": "全体表示期間。全体表示期間は、「全体を収める」と PNG・SVG の画像が見せる日々である。"
+    "ja": "全体表示期間。全体表示期間は、「全体表示」と PNG・SVG の画像が見せる日々である。"
    },
    "renames": [
     {
