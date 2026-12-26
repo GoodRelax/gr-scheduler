@@ -26,7 +26,7 @@
 | 行 ID | 何についてか | 規則 | traces |
 | --- | --- | --- | --- |
 | TC-1 | 形状と `milestone` | `GRS` は、構えている図形がマイルストーンのとき `Task.milestone` を真に、ほかの形状のとき偽にしてタスクを作ること。<br>`GRS` は、作ったタスクの `Task.milestone` の真偽値だけを変える入口を持たないこと。 | FR-001 |
-| TC-2 | 新しい `UID` の採り方 | `GRS` は、新しい `Task` の `UID` を `Project.uidHighWaterMark` に従って採ること。 | FR-001 |
+| TC-2 | 新しい `UID` の採り方 | `GRS` は、新しい `Task` の `uid` を `ScheduleData.highestIssuedUid`（表 T-058 の `AT-20`）に 1 を足した値とし、`highestIssuedUid` をその値へ進めること。<br>`GRS` は、一度発番した `uid` を使い回さないこと —— ただし、`highestIssuedUid` を持たない文書を開くときを除く。<br>`highestIssuedUid` を持たない文書を開くとき、`GRS` は、`tasks`・`resources`・`assignments`・`calendars` の `uid` の最大を `highestIssuedUid` とし、文書を断らないこと。<br>もし `highestIssuedUid` が `uid` の上限（2147483647）に届いている場合、`GRS` は、新しい `Task`・`Resource`・`Assignment`・`Calendar` を足す操作を断ること。 | FR-001 |
 | TC-3 | 載せるタスクグループ | `GRS` は、作ったタスクを、ドラッグを始めた縦位置が指す `TaskGroup` に載せること。<br>もしドラッグを始めた縦位置が `TaskGroup` を指さない場合、`GRS` はタスクグループを 1 つ作って、作ったタスクグループへ作ったタスクを載せること。<br>`GRS` は、縦位置が `TaskGroup` を指さないときに作るタスクグループを最も浅い段の末子にすること。 | FR-001 |
 | TC-4 | 形状の全数 | `GRS` は、タスク形状の全数を表 T-012 に従わせること。 | FR-001 |
 | TC-5 | ドラッグとクリックの境目 | `GRS` は、`_assets/tbl-settings.md` の 表 T-206 の `S-208` を超えて動いた押下をドラッグとし、超えない押下をクリックとすること。<br>`GRS` は、`S-208` の境目（引いた／押しただけ）を、「引いたか」を判じるためだけに使うこと。 | FR-001 |

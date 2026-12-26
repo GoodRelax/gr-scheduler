@@ -1696,8 +1696,8 @@
     "ja": "名は指すものを言う"
    },
    "definition": {
-    "en": "Priority 9: a name says what it points at. The only abbreviations are `uid`, `id`, Px and Utc, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
-    "ja": "優先 9: 名は、指すものを言う。略は `uid`・`id`・Px・Utc と、Web の決まりが使う語 dx・dy・min・max・hex だけ。形式の名 MSPDI は固有の名で、略に数えない。`ownerFreeKeys` に勝つ: `scheduleDataTimeZone` は、読み違えないよう持ち主の名を残す。"
+    "en": "Priority 9: a name says what it points at. The rule applies NEIM (Name Explaining Its Meaning, rule 07) to the names of GRS JSON. The only abbreviations are `uid`, `id`, Px, Utc and Url, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
+    "ja": "優先 9: 名は、指すものを言う。規則 07 の NEIM（名前から意味を読み取れること）を GRS JSON の名に当てた決まり。略は `uid`・`id`・Px・Utc・Url と、Web の決まりが使う語 dx・dy・min・max・hex だけ。形式の名 MSPDI は固有の名で、略に数えない。`ownerFreeKeys` に勝つ: `scheduleDataTimeZone` は、読み違えないよう持ち主の名を残す。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -1737,8 +1737,8 @@
     "ja": "判別子は type"
    },
    "definition": {
-    "en": "Priority 11: the discriminator that selects the set of keys of its object is `type`. A name that ends in Type serves only a classification that would otherwise take the name type. An enumeration of a state, a direction or a level takes a name that says what it is (`showMode`, `taskPlacementDirection`, `fontSizePreset`). The word kind names no key.",
-    "ja": "優先 11: 自分の欄の組を選ぶ判別子は `type`。Type で終わる名は、名が type になりそうな分類だけに使う。状態・向き・段などの列挙は、それが何かを言う名にする（`showMode`・`taskPlacementDirection`・`fontSizePreset`）。kind は使わない。"
+    "en": "Priority 11: the discriminator that selects the set of keys of its object is `type`. A name that ends in Type serves only a classification that would otherwise take the name type. An enumeration of a state, a direction or a level takes a name that says what it is (`showMode`, `taskPlacementDirection`, `fontSizePreset`). The word kind names no key. The discriminator `type` is required in the object that has it.",
+    "ja": "優先 11: 自分の欄の組を選ぶ判別子は `type`。Type で終わる名は、名が type になりそうな分類だけに使う。状態・向き・段などの列挙は、それが何かを言う名にする（`showMode`・`taskPlacementDirection`・`fontSizePreset`）。kind は使わない。判別子 `type` は、`type` を持つ物の中で必須。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -1821,8 +1821,8 @@
     "ja": "量は単位で終える"
    },
    "definition": {
-    "en": "Priority 15: a quantity ends in its unit (Px, Percent, Minutes, WorkingDays and so on). An object that holds only quantities of one unit puts the unit on the object name and leaves it off its inner keys (`bodyOffsetPx` with `dx` and `dy`).",
-    "ja": "優先 15: 量は単位で終える（Px・Percent・Minutes・WorkingDays など）。同じ単位の量だけを持つ物は、物の名に単位を付け、中のキーには付けない（`bodyOffsetPx` の `dx`・`dy`）。"
+    "en": "Priority 15: a quantity ends in its unit (Px, Percent, Minutes, WorkingDays and so on). An object that holds only quantities of one unit puts the unit on the object name and leaves it off its inner keys (`bodyOffsetPx` with `dx` and `dy`). A number with no unit ends in what it counts: a count ends in Count, the depth of a tree in Depth, and a position counts from 0 and ends in Index (`siblingIndex`); no key ends in Order. The three paging words `offset`, `nextOffset` and `limit` keep their common names and also count from 0.",
+    "ja": "優先 15: 量は単位で終える（Px・Percent・Minutes・WorkingDays など）。同じ単位の量だけを持つ物は、物の名に単位を付け、中のキーには付けない（`bodyOffsetPx` の `dx`・`dy`）。単位の無い数は、何を数えるかで終える: 個数は Count、木の深さは Depth、何番目かは 0 から数えて Index で終える（`siblingIndex`）。Order で終えるキーは使わない。ページ送りの 3 語 `offset`・`nextOffset`・`limit` は通り名のままで、0 から数える。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -3043,7 +3043,7 @@
      "version": "CR-881",
      "reason": {
       "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
-      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの名 Expand Below・Collapse Below は Below のまま残す。"
      },
      "basis": [
       "JDG-4557",
@@ -3055,7 +3055,7 @@
      "version": "CR-881",
      "reason": {
       "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
-      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの名 Expand Below・Collapse Below は Below のまま残す。"
      },
      "basis": [
       "JDG-4557",
@@ -3098,9 +3098,12 @@
    },
    "definition": {
     "en": "Collapsed: the picture that a person's folds and retracts, the vertical zoom and the pins decide does not draw the task group (rows TD-1 to TD-7 of table T-329). The levels the vertical zoom leaves out are collapsed too; a row drawn because of a pin is not. A task group that the schedule filter does not draw (TD-8), or that is only scrolled off the screen, is not collapsed. The folding controls are faint by this term. Where only a person's own fold is meant, write \"collapsed by a person\".",
-    "ja": "折りたたまれている: 人の折りたたみと格納・縦の倍率・ピン止めの 3 つで決まる絵が、そのタスクグループを描かないこと（表 T-329 の TD-1 〜 TD-7）。縦の倍率で省いた段も含み、ピン止めで描いている行は含まない。日程抽出で描かないこと（TD-8）と、スクロールで画面の外にあるだけのことは含まない。折りたたみの操作子の濃さは、この語で決める。人が手でたたんだことだけを言うときは「人が折りたたんだ」と書く。"
+    "ja": "折りたたまれている: 人の折りたたみと格納・縦の倍率・ピン止めの 3 つで決まる絵が、そのタスクグループを描かないこと（表 T-329 の TD-1 〜 TD-7）。縦の倍率で省いた段も含み、ピン止めで描いている行は含まない。日程抽出で描かないこと（TD-8）と、スクロールで画面の外にあるだけのことは含まない。折りたたみのボタンの濃さは、この語で決める。人が手でたたんだことだけを言うときは「人が折りたたんだ」と書く。"
    },
    "xGroup": "scheduleConcepts",
+   "checkedBasis": [
+    "JDG-4555"
+   ],
    "xUses": [
     "spec",
     "screen"
@@ -3893,7 +3896,7 @@
   {
    "key": "fixProposal",
    "label": {
-    "en": "Fix Proposals",
+    "en": "Fix Proposal",
     "ja": "修正案"
    },
    "definition": {
@@ -4136,8 +4139,8 @@
     "ja": "hexColor"
    },
    "definition": {
-    "en": "The color value for this theme.",
-    "ja": "このテーマでの色の値。"
+    "en": "The color value for this theme, written as # and six lowercase hexadecimal digits (#rrggbb).",
+    "ja": "このテーマで使う色を、# と小文字の 16 進の 6 桁（#rrggbb）で書いた値。"
    },
    "renames": [
     {
@@ -4422,8 +4425,8 @@
     "ja": "dimGray"
    },
    "definition": {
-    "en": "The palette color dim gray.",
-    "ja": "パレット色の暗い灰色。"
+    "en": "The palette color dim gray, darker than gray. The CSS color darkgray is lighter than gray, so dimGray is not darkgray.",
+    "ja": "パレット色の暗い灰色。灰色より暗い。CSS の darkgray は灰色より明るいので、dimGray を CSS の darkgray と取り違えない。"
    },
    "xGroup": "sharedTypes",
    "xParent": "colorName",
@@ -4810,6 +4813,9 @@
     "ja": "表の列の、変わらない英語の名前。各表は、その表にある列の名前だけを取る。"
    },
    "xGroup": "sharedTypes",
+   "checkedBasis": [
+    "JDG-3514"
+   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "grsJsonSchema",
@@ -7474,6 +7480,25 @@
    ]
   },
   {
+   "key": "taskGroupVisibility",
+   "label": {
+    "en": "taskGroupVisibility",
+    "ja": "taskGroupVisibility"
+   },
+   "definition": {
+    "en": "The result that GRS derives for each task group from showMode, automaticallyShownDepth, the pins and the path to a shown task group below: visible (GRS draws the task group) or invisible (GRS does not draw it). The Schedule Document does not hold the result. The name visibility stays for this derived result, so no key of the document starts with visibility.",
+    "ja": "GRS が、showMode、automaticallyShownDepth、ピン、出ている配下への道から、タスクグループごとに導く結果。visible（GRS はそのタスクグループを描く）か invisible（描かない）。スケジュール文書は結果を持たない。visibility の名はこの導いた結果に取っておき、文書のキーを visibility で始めない。"
+   },
+   "xGroup": "taskGroup",
+   "xParent": "showMode",
+   "checkedBasis": [
+    "JDG-3662"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "allowedEditorGroupName",
    "label": {
     "en": "allowedEditorGroupName",
@@ -7699,7 +7724,7 @@
    "xSince": "2026-11-01T00:00:00Z",
    "xNonLiteral": {
     "en": "The Japanese word is the one schedule makers already use; the literal shape name would not read in a schedule. The English side keeps the shape name chevron.",
-    "ja": "日本語は日程表を作る人が既に使っている語である。図形名の直訳は日程表の文脈で通じない。英語は図形名の chevron のままにする。"
+    "ja": "日本語はスケジュールを作る人が既に使っている語である。図形名の直訳はスケジュールの文脈で通じない。英語は図形名の chevron のままにする。"
    },
    "xUses": [
     "grsJsonSchema",
@@ -13552,6 +13577,48 @@
    ]
   },
   {
+   "key": "view",
+   "label": {
+    "en": "View",
+    "ja": "見えている範囲"
+   },
+   "definition": {
+    "en": "The View: the part of the Schedule Canvas that the window shows now. Scrolling and zooming move the View; the Schedule Document does not change.",
+    "ja": "見えている範囲: スケジュールキャンバスのうち、ウィンドウにいま見えている部分。スクロールとズームで動き、スケジュール文書は変わらない。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "scheduleCanvas",
+   "checkedBasis": [
+    "JDG-3348"
+   ],
+   "xSpecTableRowId": "U-70",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "timeAxis",
+   "label": {
+    "en": "Time Axis",
+    "ja": "時間軸"
+   },
+   "definition": {
+    "en": "The Time Axis: the horizontal axis of the Schedule Canvas on which GRS places days and times. The Time Ruler is the band of time scale over the Time Axis, not the Time Axis itself.",
+    "ja": "時間軸: スケジュールキャンバスの横の軸で、GRS が日と時刻を置く軸。タイムルーラーは時間軸の上の目盛の帯であり、時間軸そのものではない。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "scheduleCanvas",
+   "checkedBasis": [
+    "JDG-3348"
+   ],
+   "xSpecTableRowId": "U-71",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "scrollbars",
    "label": {
     "en": "Scrollbars",
@@ -14052,6 +14119,9 @@
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
+   "checkedBasis": [
+    "JDG-4627"
+   ],
    "xSpecTableRowId": "U-69",
    "xUses": [
     "screen",
@@ -16833,7 +16903,7 @@
    },
    "definition": {
     "en": "The Armed Shape: what the next drag will create or link, chosen on the palette. It is not the Selection, which is what is chosen on the schedule.",
-    "ja": "構えている図形: パレットで選んでいて、次に引いたら作られる、または結ばれるもの。日程表で選んだもの（選択）とは別。"
+    "ja": "構えている図形: パレットで選んでいて、次に引いたら作られる、または結ばれるもの。スケジュールキャンバスで選んだもの（選択）とは別。"
    },
    "xGroup": "otherUiParts",
    "xSpecTableRowId": "U-38",
@@ -16903,7 +16973,7 @@
     "ja": "カーソル"
    },
    "definition": {
-    "en": "The Cursors: the lines that point at dates, as a group. The point of the mouse is the pointer, not a cursor.",
+    "en": "The Cursor: the lines that point at dates, as a group. The point of the mouse is the pointer, not a cursor.",
     "ja": "カーソル: 日付を指す線の総称。マウスが指す点はポインターであって、カーソルではない。"
    },
    "xGroup": "otherUiParts",
@@ -21011,6 +21081,9 @@
     "ja": "壊れた所を捨てて、残りを開く"
    },
    "xGroup": "icons",
+   "checkedBasis": [
+    "JDG-4514"
+   ],
    "xSpecTableRowId": "IC-170",
    "xUses": [
     "screen",
@@ -21028,6 +21101,9 @@
     "ja": "ハイパーリンクを新しいタブで開く"
    },
    "xGroup": "icons",
+   "checkedBasis": [
+    "JDG-4569"
+   ],
    "xSpecTableRowId": "IC-171",
    "xUses": [
     "screen",
@@ -37268,6 +37344,9 @@
     "ja": "grs-document.schema.json: 公開する GRS JSON の JSON Schema。"
    },
    "xGroup": "deliverables",
+   "checkedBasis": [
+    "JDG-3489"
+   ],
    "xUses": [
     "spec",
     "grsJsonSchema"
@@ -37287,6 +37366,9 @@
     "ja": "grs-commands.schema.json: applyCommands が受け取る文書の命令の JSON Schema。"
    },
    "xGroup": "deliverables",
+   "checkedBasis": [
+    "JDG-3489"
+   ],
    "xUses": [
     "spec",
     "commandSchema"
