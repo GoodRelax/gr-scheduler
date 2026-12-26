@@ -137,7 +137,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     heldViewPlace: { viewSettingsOnce: (_held: Document, stored: unknown) => ({ settings: stored, isAtStoredZoom: true }) },
     delayDiagnostics: { isShown: () => false },
     windows: { readings: () => ({}), report: () => null, takeTypedInput: () => null, fixTablesNow: vi.fn() },
-    documentFileFlow: { readFileSaved: () => ({ fileSavedAt: null, fileSavedByteLength: null }), readOffsetDateValue: () => null },
+    documentFileFlow: { readFileSaved: () => ({ fileSavedAt: null, fileSavedByteLength: null }) },
     parentTasks: { familiesFor: () => null, readings: () => ({}) },
     owedJump: { land: () => false, rippleOf: () => null },
     palettePlace: { corner: () => null },
