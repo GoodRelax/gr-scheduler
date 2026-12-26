@@ -147,7 +147,7 @@ function stackSafetyCapToldAfter(told: string | null, layout: ScheduleLayout): {
 /** @purity non-pure */
 export function toldStackSafetyCapStopHoldOf() {
   let stackSafetyCapToldFor: string | null = null
-  return /** @purity non-pure */ function tellNewCapStop(hands: FrameLoopHands, layout: ScheduleLayout): void {
+  return /** @purity non-pure */ function tellNewCapStop(hands: Pick<FrameLoopHands, 'raiseNotice'>, layout: ScheduleLayout): void {
     const capTold = stackSafetyCapToldAfter(stackSafetyCapToldFor, layout)
     stackSafetyCapToldFor = capTold.told
     if (capTold.isNew) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
@@ -386,7 +386,7 @@ function panelFaceWidthEventOf(session: ScreenSession, lastFace: PanelFace | nul
 /** @purity non-pure */
 export function panelFaceChangeWidthResetHoldOf() {
   let lastPanelFace: PanelFace | null = null
-  return /** @purity non-pure */ function followPanelFace(hands: FrameLoopHands): void {
+  return /** @purity non-pure */ function followPanelFace(hands: Pick<FrameLoopHands, 'readSession' | 'sendToSession'>): void {
     const event = panelFaceWidthEventOf(hands.readSession(), lastPanelFace)
     if (event === null) return
     lastPanelFace = panelFaceIn(hands.readSession())
@@ -434,7 +434,7 @@ function unstoredZoomOf(view: { readonly settings: DocumentSettings; readonly is
 // Spec: HF-17
 // Trap: the resolved day, not the stored null, or the fit undoes the write.
 /** @purity non-pure */
-function writeOwedSight(hands: FrameLoopHands, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
+function writeOwedSight(hands: Pick<FrameLoopHands, 'writeDocument'>, taskGroupId: string | null, settings: DocumentSettings, frame: FrameValues): boolean {
   if (taskGroupId === null || drawnTaskGroupBoxesOf(frame.layout, frame.regions).some((one) => one.taskGroupId === taskGroupId)) return false
   writeScrollPlace(hands, placeWithTop(settings, { topEdgeTaskGroupId: taskGroupId, topEdgeTaskGroupOffsetPercent: 0 }), frame)
   return true
