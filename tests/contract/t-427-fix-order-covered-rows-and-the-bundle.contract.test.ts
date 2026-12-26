@@ -182,14 +182,14 @@ describe('IMPS-682 / IMPS-683 / IMPS-684 -- the order of the proposals table', (
   // Spec: IMPS-682
   it('among machine rows: the lower layer first, then the deeper parent', () => {
     const machine = ordered().filter((one) => one.fixType === 'automatic' && one.causedBy === null)
-    expect(machine[0]?.findingReason).toBe('VC-2')
-    const depths = machine.filter((one) => one.findingReason === 'VC-11').map((one) => one.parentTaskDepth)
+    expect(machine[0]?.findingReason).toBe('selfDependency')
+    const depths = machine.filter((one) => one.findingReason === 'parentPlanDatesDifferFromChildren').map((one) => one.parentTaskDepth)
     expect(depths).toEqual([...depths].sort((a, b) => b - a))
   })
 
   // Spec: IMPS-682
   it('among date candidates of one viewpoint: the older start first, then the lower uid', () => {
-    const uids = ordered().filter((one) => one.findingReason === 'VO-1').map((one) => one.taskUid)
+    const uids = ordered().filter((one) => one.findingReason === 'actualStartMissing').map((one) => one.taskUid)
     expect(uids).toEqual([62, 63, 68, 69])
   })
 

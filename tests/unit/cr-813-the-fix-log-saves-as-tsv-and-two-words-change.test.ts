@@ -63,7 +63,7 @@ const SCHEDULE = {
 } as unknown as ScheduleData
 
 const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2027-06-04T00:00:00',
   findings: [],
   bottlenecks: [],
@@ -80,13 +80,12 @@ const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 const LAYOUT = { canvas: { x: 0, y: 40, width: 1000, height: 600 }, textSizeStep: 0 }
 
-const logRow = (over: Partial<DelayFixLogRow> & Pick<DelayFixLogRow, 'fixedAt' | 'order' | 'taskUid' | 'taskName'>): DelayFixLogRow => ({
-  fixRow: 'FA-11',
-  findingReason: 'VC-11',
-  propertyField: 'PR-4',
+const logRow = (over: Partial<DelayFixLogRow> & Pick<DelayFixLogRow, 'fixedDateTime' | 'applyIndex' | 'taskUid' | 'taskName'>): DelayFixLogRow => ({
+  findingReason: 'parentPlanDatesDifferFromChildren',
+  propertyField: 'actualStartField',
   fixedBy: { type: 'user' },
-  before: { kind: 'date', text: '2027-05-20' },
-  after: { kind: 'date', text: '2027-05-22' },
+  before: { type: 'dateTime', dateTime: '2027-05-20' },
+  after: { type: 'dateTime', dateTime: '2027-05-22' },
   isCascade: false,
   ...over,
 })
@@ -99,9 +98,9 @@ const NEWEST_SECOND_IN_BUNDLE = logRow({
   applyIndex: 1,
   taskUid: 3,
   taskName: 'Gamma\tTab',
-  propertyField: 'PR-8',
-  before: { kind: 'flag', value: true },
-  after: { kind: 'flag', value: false },
+  propertyField: 'resumeDateConfirmedField',
+  before: { type: 'flag', isResumeDateConfirmed: true },
+  after: { type: 'flag', isResumeDateConfirmed: false },
 })
 const LOG = [OLDEST, NEWEST_SECOND_IN_BUNDLE, NEWEST_FIRST_IN_BUNDLE]
 const FIX_TABLES = { proposals: [], log: LOG }

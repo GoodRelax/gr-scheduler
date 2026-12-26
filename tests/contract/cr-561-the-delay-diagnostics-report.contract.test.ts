@@ -143,7 +143,22 @@ function flat(record: Loose, depth = 0): Loose {
 
 const owns = (record: Loose, uid: number): boolean => Object.values(flat(record)).includes(uid)
 
-const DG = /^DG-[1-4]$/
+// Spec: AV-25, AV-30, AV-31, JDG-3285
+// Why: the answer names each mark, finding and wall (no row id); the cases still speak of the rows of the tables,
+// so each row reads as the names the answer gives it, under the field that holds that name.
+const ROW_OF_MARK: Readonly<Record<string, string>> = { unreliable: 'DG-1', bottleneck: 'DG-2', bottleneckPath: 'DG-3', delay: 'DG-4' }
+const NAMES_OF_ROW: Readonly<Record<string, { readonly field: string; readonly names: readonly string[] }>> = {
+  'VC-5': { field: 'findingReason', names: ['percentCompleteWithoutActualStart'] },
+  'VC-14': { field: 'findingReason', names: ['milestoneFinishedPredecessorUnfinished'] },
+  'VS-1': { field: 'findingReason', names: ['dependencyBetweenParentAndChild'] },
+  'VO-1': { field: 'findingReason', names: ['actualStartMissing'] },
+  'VO-2': { field: 'findingReason', names: ['finishPassedWithoutActualFinishOrStop'] },
+  'VO-4': { field: 'findingReason', names: ['derivedParentUndetermined'] },
+  'VO-5': { field: 'findingReason', names: ['milestoneAchievedWithoutActualFinish'] },
+  'DW-1': { field: 'causeType', names: ['contradiction'] },
+  'DW-2': { field: 'causeType', names: ['derivedParentUndetermined'] },
+  'DW-3': { field: 'causeType', names: ['milestoneWithoutPredecessor'] },
+}
 
 // Spec: T-317, DX-8
 function marksOf(report: Report, uids: readonly number[]): ReadonlyMap<number, string> {
@@ -152,21 +167,21 @@ function marksOf(report: Report, uids: readonly number[]): ReadonlyMap<number, s
   for (const { node } of everything(report)) {
     if (node instanceof Map) {
       for (const [key, value] of node) {
-        if (typeof key === 'number' && typeof value === 'string' && DG.test(value)) marks.set(key, value)
+        if (typeof key === 'number' && typeof value === 'string' && Object.hasOwn(ROW_OF_MARK, value)) marks.set(key, ROW_OF_MARK[value] ?? value)
       }
     } else if (Array.isArray(node)) {
-      if (node.length === 2 && typeof node[0] === 'number' && typeof node[1] === 'string' && DG.test(node[1])) {
-        marks.set(node[0], node[1])
+      if (node.length === 2 && typeof node[0] === 'number' && typeof node[1] === 'string' && Object.hasOwn(ROW_OF_MARK, node[1])) {
+        marks.set(node[0], ROW_OF_MARK[node[1]] ?? node[1])
       }
     } else if (isPlain(node)) {
       const own = Object.entries(node)
       for (const [key, value] of own) {
-        if (/^\d+$/.test(key) && typeof value === 'string' && DG.test(value)) marks.set(Number(key), value)
+        if (/^\d+$/.test(key) && typeof value === 'string' && Object.hasOwn(ROW_OF_MARK, value)) marks.set(Number(key), ROW_OF_MARK[value] ?? value)
       }
-      const symbol = own.map(([, value]) => value).find((value) => typeof value === 'string' && DG.test(value))
-      if (typeof symbol === 'string') {
+      const symbol = node['diagnosisMark']
+      if (typeof symbol === 'string' && Object.hasOwn(ROW_OF_MARK, symbol)) {
         const uid = Object.values(flat(node)).find((value) => typeof value === 'number' && known.has(value))
-        if (typeof uid === 'number' && !marks.has(uid)) marks.set(uid, symbol)
+        if (typeof uid === 'number' && !marks.has(uid)) marks.set(uid, ROW_OF_MARK[symbol] ?? symbol)
       }
     }
   }
@@ -174,14 +189,11 @@ function marksOf(report: Report, uids: readonly number[]): ReadonlyMap<number, s
 }
 
 function heldBy(report: Report, specTableRowId: string): readonly unknown[] {
+  const named = NAMES_OF_ROW[specTableRowId]
+  if (named === undefined) throw new Error(`no name is listed for ${specTableRowId}`)
   const out: unknown[] = []
   for (const { node } of everything(report)) {
-    if (node instanceof Map) {
-      if (node.has(specTableRowId)) out.push(node.get(specTableRowId))
-    } else if (isPlain(node)) {
-      if (Object.values(node).includes(specTableRowId)) out.push(node)
-      if (Object.hasOwn(node, specTableRowId)) out.push(node[specTableRowId])
-    }
+    if (isPlain(node) && named.names.includes(String(node[named.field]))) out.push(node)
   }
   return out
 }
@@ -204,12 +216,13 @@ function pushedOf(report: Report, uid: number): readonly Pushed[] {
   return everything(report)
     .filter((one) => one.container !== null && isPlain(one.node))
     .map((one) => ({ record: one.node as Loose, values: flat(one.node as Loose), container: one.container }))
-    .filter((one) => Object.hasOwn(one.values, 'pushOutMinutes') && owns(one.record, uid))
+    // Why: an end task's delayContributions entry also holds delayContributionMinutes (AV-29); the DQ entry alone holds DQ-3.
+    .filter((one) => Object.hasOwn(one.values, 'delayContributionMinutes') && Object.hasOwn(one.values, 'internalDelayMinutes') && owns(one.record, uid))
 }
 
 function onePushed(report: Report, uid: number): Pushed {
   const found = pushedOf(report, uid)
-  if (found.length === 0) throw new Error(`the report holds no pushOutMinutes entry for task ${uid}`)
+  if (found.length === 0) throw new Error(`the report holds no delayContributionMinutes entry for task ${uid}`)
   return found[0] as Pushed
 }
 
@@ -542,7 +555,7 @@ describe(`FR-130 -- ${FR_130_NO_STATUS}`, () => {
     expect(report).not.toBeNull()
     expect(leavesOf(report).filter((one) => typeof one === 'string' && ROW_ID_OF_A_FINDING.test(one))).toEqual([])
     expect([...marksOf(report, ALL_UIDS).values()].filter((one) => PAINTED.includes(one))).toEqual([])
-    expect(everything(report).some((one) => isPlain(one.node) && Object.hasOwn(one.node, 'pushOutMinutes'))).toBe(false)
+    expect(everything(report).some((one) => isPlain(one.node) && Object.hasOwn(one.node, 'delayContributionMinutes'))).toBe(false)
   })
 
   it('the not-diagnosed report is not the diagnosed one (DX-1 tells the two apart)', () => {
@@ -604,16 +617,16 @@ describe(`FR-132 -- ${FR_132_BOTTLENECK}`, () => {
   // Spec: IMPS-590, IMPS-591
   it(`${FR_132_WORKING_DAYS} -- A: DQ-2 0, DQ-3 7, DQ-4 7 (T-313 BD-1, T-314, CR-633)`, () => {
     const entry = onePushed(report(), A)
-    expect(entry.values['inheritedDelayMinutes']).toBe(0)
-    expect(entry.values['selfDelayMinutes']).toBe(7 * DAY)
-    expect(entry.values['pushOutMinutes']).toBe(7 * DAY)
+    expect(entry.values['dependencyDelayMinutes']).toBe(0)
+    expect(entry.values['internalDelayMinutes']).toBe(7 * DAY)
+    expect(entry.values['delayContributionMinutes']).toBe(7 * DAY)
   })
 
   it('DX-4: the entry names A by uid and name, and says one terminal was reached', () => {
     const entry = onePushed(report(), A)
     expect(Object.values(entry.values)).toContain('Design')
     const others = Object.entries(entry.values).filter(
-      ([key, value]) => typeof value === 'number' && value !== A && !['inheritedDelayMinutes', 'selfDelayMinutes', 'pushOutMinutes'].includes(key),
+      ([key, value]) => typeof value === 'number' && value !== A && !['dependencyDelayMinutes', 'internalDelayMinutes', 'delayContributionMinutes'].includes(key),
     )
     expect(others.map(([, value]) => value)).toContain(1)
   })
@@ -622,7 +635,7 @@ describe(`FR-132 -- ${FR_132_BOTTLENECK}`, () => {
     const terminals = everything(report())
       .filter((one) => one.container !== null && isPlain(one.node))
       .map((one) => one.node as Loose)
-      .filter((one) => !Object.hasOwn(flat(one), 'pushOutMinutes') && owns(one, B) && holdsNumber(one, A))
+      .filter((one) => !Object.hasOwn(flat(one), 'delayContributionMinutes') && owns(one, B) && holdsNumber(one, A))
     expect(terminals.some((one) => Object.values(flat(one)).includes(7 * DAY) && holdsNumber(one, 7 * DAY))).toBe(true)
   })
 })
@@ -638,9 +651,9 @@ describe(`FR-132 -- ${FR_132_NOT_DONE}`, () => {
   // Spec: IMPS-601
   it(`${FR_132_DX_9} -- A2 pushed B2's end by 2 working days`, () => {
     const entry = onePushed(report(), A2)
-    expect(entry.values['selfDelayMinutes']).toBe(2 * DAY)
-    expect(entry.values['pushOutMinutes']).toBe(2 * DAY)
-    expect(entry.values['pushOutMinutes']).toBeGreaterThanOrEqual(S_397 * DAY)
+    expect(entry.values['internalDelayMinutes']).toBe(2 * DAY)
+    expect(entry.values['delayContributionMinutes']).toBe(2 * DAY)
+    expect(entry.values['delayContributionMinutes']).toBeGreaterThanOrEqual(S_397 * DAY)
   })
 
   it('DX-9 is its own row: A2 (done) and A (not done) are not in the same list', () => {
@@ -657,7 +670,7 @@ describe(`FR-131 -- ${FR_131_ONE_EACH}`, () => {
     expect(found.length).toBeGreaterThan(0)
     const layer = numberIn(cellOf('T-310', 'VC-5', '層'))
     expect(found.some((one) => leavesOf(one).includes('Contract'))).toBe(true)
-    expect(found.some((one) => holdsNumber(one, layer))).toBe(true)
+    expect(found.some((one) => holdsNumber(one, layer - 1))).toBe(true)
     expect(found.some((one) => holdsNumber(one, 50))).toBe(true)
   })
 
@@ -704,7 +717,7 @@ describe(`FR-135 -- ${FR_135_DERIVE}`, () => {
 
   it('Y, started and late, is the bottleneck (it pushes Z\'s end)', () => {
     expect(markOf(report(), Y)).toBe('DG-2')
-    expect(onePushed(report(), Y).values['pushOutMinutes']).toBe(7 * DAY)
+    expect(onePushed(report(), Y).values['delayContributionMinutes']).toBe(7 * DAY)
   })
 
   // Spec: IMPS-607

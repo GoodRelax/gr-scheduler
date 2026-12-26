@@ -22,6 +22,7 @@ import {
 import { descendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { bare, specTable, unbroken } from './spec-table'
+import { FINDING_REASONS, findingRowOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -71,7 +72,14 @@ const wordIn = (section: string, keyField: string, key: string): Word => {
 }
 
 // Spec: T-310, T-311
-const ASPECT_ROWS = [...specTable('T-310').rows, ...specTable('T-311').rows].map((one) => one.id).filter((id) => id !== 'VS-6')
+// Why: a row the CR struck out (VC-8, by JDG-4786) has no finding and no word to print.
+const ASPECT_ROWS = [...specTable('T-310').rows, ...specTable('T-311').rows]
+  .filter((one) => !one.cells.some((cell) => cell.includes('欠番')))
+  .map((one) => one.id)
+  .filter((id) => id !== 'VS-6')
+// Spec: AV-25
+// Why: AV-25 names each finding (JDG-3285); VC-13 splits into two names that speak the one VC-13 word.
+const ASPECT_REASONS = FINDING_REASONS.filter((reason) => (ASPECT_ROWS as readonly string[]).includes(findingRowOf(reason)))
 // Spec: T-316
 const WALL_ROWS = specTable('T-316').rows.map((one) => one.id)
 
@@ -99,7 +107,7 @@ const cellFor = (view: ReturnType<typeof viewOf>, uid: number, column: string): 
 }
 
 const EMPTY_REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2027-06-04T00:00:00',
   findings: [],
   bottlenecks: [],
@@ -139,7 +147,7 @@ describe(`CR-670 DT-5 / DT-6 "${DT_5_JOIN}"`, () => {
   ]
   const report: DelayDiagnosticsReport = {
     ...EMPTY_REPORT,
-    diagnosisMarks: tasks.map((one) => ({ uid: one.uid, row: 'DG-4' as const })),
+    diagnosisMarks: tasks.map((one) => ({ taskUid: one.uid, diagnosisMark: 'delay' as const })),
   }
   const pattern = DT_5_JOIN.split(' —— ')[0] ?? ''
   const range = (from: string, to: string): string => pattern.replace('yyyy/mm/dd', slash(from)).replace('yyyy/mm/dd', slash(to))
@@ -174,26 +182,28 @@ describe(`CR-670 DT-7 "${DT_7_ASPECT}"`, () => {
     for (const row of WALL_ROWS) expect(wordIn('delayReportWalls', 'specTableRowId', row).ja.trim(), row).not.toBe('')
   })
 
-  const tasks = ASPECT_ROWS.map((row, index) => plainTask(100 + index, `Task ${row}`))
-  const findings: DelayDiagnosticsReport['findings'] = ASPECT_ROWS.map((row, index) => ({
-    row,
-    kind: row.startsWith('VC') ? 'contradiction' : 'suspicion',
-    layer: 1,
-    uid: 100 + index,
-    name: `Task ${row}`,
+  const tasks = ASPECT_REASONS.map((reason, index) => plainTask(100 + index, `Task ${reason}`))
+  const findings: DelayDiagnosticsReport['findings'] = ASPECT_REASONS.map((reason, index) => ({
+    findingReason: reason,
+    findingType: findingRowOf(reason).startsWith('VC') ? 'contradiction' : 'suspicion',
+    fixStageIndex: 0,
+    taskUid: 100 + index,
+    taskName: `Task ${reason}`,
     values: {},
-    proposedActualFinish: null,
-  })) as unknown as DelayDiagnosticsReport['findings']
+    suggestedActualFinish: null,
+  }))
   const report: DelayDiagnosticsReport = {
     ...EMPTY_REPORT,
     findings,
-    diagnosisMarks: findings.filter((one) => one.findingReason.startsWith('VC')).map((one) => ({ uid: one.taskUid, row: 'DG-1' as const })),
+    diagnosisMarks: findings.filter((one) => one.findingType === 'contradiction').map((one) => ({ taskUid: one.taskUid, diagnosisMark: 'unreliable' as const })),
   }
 
   for (const language of LANGUAGES) {
     it(`${language}: every T-310 / T-311 finding but VS-6 prints its aspect word and never a row id`, () => {
       const view = viewOf(report, scheduleOf(tasks), language)
-      ASPECT_ROWS.forEach((row, index) => {
+      expect(new Set(ASPECT_REASONS.map(findingRowOf)), 'premise: every T-310 / T-311 row but VS-6 has a name').toEqual(new Set(ASPECT_ROWS))
+      ASPECT_REASONS.forEach((reason, index) => {
+        const row = findingRowOf(reason)
         const cell = cellFor(view, 100 + index, 'DT-7')
         expect(cell, `${row}`).toContain(wordIn('delayReportAspects', 'specTableRowId', row)[language])
         expect(cell, `${row} prints no row id`).not.toMatch(ROW_ID)
@@ -248,7 +258,7 @@ describe(`CR-670 DX-6 / DT-7 "${DT_7_WALL}"`, () => {
 
   it('DX-6: the wall carries the uids it stopped, the cause among them', () => {
     const wall = report.diagnosisBlockers.find((one) => one.causeTaskUid === CAUSE)
-    expect(wall?.causeType, 'premise: a contradiction makes a DW-1 wall').toBe('DW-1')
+    expect(wall?.causeType, 'premise: a contradiction makes a DW-1 wall').toBe('contradiction')
     expect([...(wall?.stoppedTaskUids ?? [])].sort((a, b) => a - b)).toEqual([CAUSE, NEXT, LAST])
     expect(wall?.stoppedTaskCount).toBe(3)
   })
@@ -280,11 +290,11 @@ const LATE = flatDocument(STATUS, [
 describe(`CR-670 DX-10 "${DX_10_DAYS}"`, () => {
   const report = diagnose(LATE)
 
-  it('each PM-4 Task has one lateDays entry with its T-021b row and a count of working days', () => {
+  it('each PM-4 Task has one delays entry with its T-021b row and a count of working days', () => {
     const early = report.delays.find((one) => one.taskUid === EARLY)
     const later = report.delays.find((one) => one.taskUid === LATER)
-    expect(early?.progressStatus).toBe('DL-2')
-    expect(later?.progressStatus).toBe('DL-2')
+    expect(early?.progressStatus).toBe('notStarted')
+    expect(later?.progressStatus).toBe('notStarted')
     expect(Number.isInteger(early?.delayWorkingDays)).toBe(true)
     expect(later?.delayWorkingDays ?? 0).toBeGreaterThan(0)
     expect((early?.delayWorkingDays ?? 0) - (later?.delayWorkingDays ?? 0), 'one working week apart').toBe(DAYS_BETWEEN)
@@ -294,8 +304,8 @@ describe(`CR-670 DX-10 "${DX_10_DAYS}"`, () => {
     it(`${language}: a DG-4 row tells its days through the dictionary's late pattern`, () => {
       const handed: DelayDiagnosticsReport = {
         ...EMPTY_REPORT,
-        diagnosisMarks: [{ taskUid: EARLY, diagnosisMark: 'DG-4' }],
-        delays: [{ taskUid: EARLY, progressStatus: 'DL-2', delayWorkingDays: 7 }],
+        diagnosisMarks: [{ taskUid: EARLY, diagnosisMark: 'delay' }],
+        delays: [{ taskUid: EARLY, progressStatus: 'notStarted', delayWorkingDays: 7 }],
       }
       const view = viewOf(handed, LATE.scheduleData, language)
       const pattern = (DICTIONARY['delayReportReasons']?.find((one) => one['part'] === 'late')?.text as Word)[language]
@@ -306,7 +316,7 @@ describe(`CR-670 DX-10 "${DX_10_DAYS}"`, () => {
 
 describe(`CR-670 RW-4 "${RW_4_BLANK}"`, () => {
   const tasks = [plainTask(1, 'One')]
-  const report: DelayDiagnosticsReport = { ...EMPTY_REPORT, diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'DG-4' }] }
+  const report: DelayDiagnosticsReport = { ...EMPTY_REPORT, diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'delay' }] }
 
   it('the status items carry a picture slot (blank for the doubtful and the settled); the base date and not-analyzed items carry none', () => {
     const summary = viewOf(report, scheduleOf(tasks), 'ja').summary

@@ -67,11 +67,11 @@ describe('DX-11, DX-12, RW-6 -- the manuscript these cases read', () => {
 
 // Spec: AM-19, DX-11, DX-12, AG-4
 describe('item 14 -- AM-19: the value carries the proposal (DX-11) and, after a fix, the log (DX-12)', () => {
-  it('DX-11: the rows name the fix row, the finding row, the task and the days before and after', async () => {
+  it('DX-11: the rows name the finding (AV-34 findingReason), the task and the days before and after', async () => {
     const stage = await windowStage(ONE_PARENT())
     await stage.press('IC-107')
     const text = JSON.stringify(readValue(apiOf(stage)))
-    for (const word of ['FA-11', 'VC-11', 'Task 1']) expect(text, word).toContain(word)
+    for (const word of ['"findingReason":"parentPlanDatesDifferFromChildren"', 'Task 1']) expect(text, word).toContain(word)
     expect(dayTextIn(text)).toEqual(expect.arrayContaining(['2027-05-21', '2027-05-26']))
   })
 
@@ -79,14 +79,14 @@ describe('item 14 -- AM-19: the value carries the proposal (DX-11) and, after a 
     const stage = await windowStage(FS_SUCCESSOR_STARTED())
     await stage.press('IC-107')
     const text = JSON.stringify(readValue(apiOf(stage)))
-    expect(text).toContain('FA-24')
+    expect(text).toContain('"findingReason":"successorStartedPredecessorUnfinished"')
     expect(dayTextIn(text)).toContain('2027-05-28')
   })
 
   it('DX-12: once mended, the fix row is in the value as a log row with the days it changed, and out of the proposal', async () => {
     const stage = await mendedOver(ONE_PARENT())
     const text = JSON.stringify(readValue(apiOf(stage)))
-    expect(text).toContain('FA-11')
+    expect(text).toContain('"findingReason":"parentPlanDatesDifferFromChildren"')
     expect(dayTextIn(text)).toEqual(expect.arrayContaining(['2027-05-21', '2027-05-26']))
   })
 

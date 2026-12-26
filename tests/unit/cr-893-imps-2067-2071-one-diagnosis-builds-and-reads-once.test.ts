@@ -29,7 +29,7 @@ const withIndexBuildsCounted = (calendar: WorkingCalendar): { readonly calendar:
 
 const findingsOf = (document: DiagnosedFixture, calendar = workingCalendarOf(document.scheduleData)): readonly DelayFinding[] => {
   const report = diagnoseDelay(document, calendar)
-  if (report.outcome !== 'diagnosed') throw new Error('the document carries no status date')
+  if (!report.isDiagnosed) throw new Error('the document carries no status date')
   return report.findings
 }
 
@@ -92,7 +92,7 @@ describe('IMPS-2069 -- the predecessors of a milestone that has none are found f
       taskOf(4, 'top', '2026-06-01T17:00:00', '2026-06-01T17:00:00', { milestone: true }),
       taskOf(5, 'top', '2026-06-03T08:00:00', '2026-06-08T17:00:00'),
     ]
-    const vc14 = findingsOf({ scheduleData: scheduleOf(tasks) }).find((finding) => finding.findingReason === 'VC-14' && finding.taskUid === 3)
+    const vc14 = findingsOf({ scheduleData: scheduleOf(tasks) }).find((finding) => finding.findingReason === 'milestoneFinishedPredecessorUnfinished' && finding.taskUid === 3)
     expect(vc14?.values.predecessorUids).toEqual([4, 2, 5, 1])
   })
 })
@@ -104,7 +104,7 @@ describe('IMPS-2070 -- VO-3 is answered from one index of the pairs and their li
     const milestone = taskOf(5000, 'top', '2026-06-10T17:00:00', '2026-06-10T17:00:00', { milestone: true, actualStart: '2026-06-10T17:00:00' })
     const bySs = taskOf(5001, 'below', '2026-05-04T08:00:00', '2026-06-26T17:00:00', { actualStart: '2026-05-05T08:00:00', predecessorLinks: [{ predecessorUid: 5002, type: 3 }] })
     const ssOpen = taskOf(5002, 'below', '2026-05-04T08:00:00', '2026-06-26T17:00:00')
-    const vo3 = findingsOf({ scheduleData: scheduleOf([...peers, milestone, bySs, ssOpen]) }).filter((finding) => finding.findingReason === 'VO-3')
+    const vo3 = findingsOf({ scheduleData: scheduleOf([...peers, milestone, bySs, ssOpen]) }).filter((finding) => finding.findingReason === 'successorStartedPredecessorUnfinished')
     expect(vo3.filter((finding) => finding.values.successorUid === 5000).map((finding) => finding.taskUid)).toEqual(peers.map((task) => task.uid))
     expect(vo3.some((finding) => finding.taskUid === 5002)).toBe(false)
   })

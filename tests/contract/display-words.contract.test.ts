@@ -656,7 +656,7 @@ const SEARCH_TASKS_CHECKED = searchFrame('normal', { filters: { open: ASSIGNEE_C
 // Spec: S-451, RW-1
 // Why: the shell holds the report and hands it in as a reading; an empty diagnosis still raises the window.
 const NO_DELAY_FOUND: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: null,
   findings: [],
   bottlenecks: [],
@@ -692,16 +692,15 @@ const FIX_LOG_FOOTER_ENTRIES: readonly string[] = ['IC-169']
 const ONE_FIX_LOGGED = {
   proposals: [],
   log: [{
-    fixedAt: '2027-05-02T09:00:00',
+    fixedDateTime: '2027-05-02T09:00:00',
     fixedBy: { type: 'user' as const },
-    order: 0,
-    fixRow: 'FA-11',
-    findingRow: 'VC-11',
+    applyIndex: 0,
+    findingReason: 'parentPlanDatesDifferFromChildren' as const,
     taskUid: 1,
     taskName: null,
-    column: null,
-    before: { kind: 'empty' as const },
-    after: { kind: 'empty' as const },
+    propertyField: null,
+    before: { type: 'empty' as const },
+    after: { type: 'empty' as const },
     isCascade: false,
   }],
 }
