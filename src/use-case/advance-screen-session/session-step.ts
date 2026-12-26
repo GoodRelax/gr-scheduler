@@ -14,6 +14,7 @@ export function unchanged<S, E>(state: S): Step<S, E> {
 }
 
 // Spec: SF-4
+// Why: the type system already proves the call unreachable; the throw only meets a value that left the union at run time.
 /** @purity pure */
 export function assertNever(x: never): never {
   throw new Error(`unhandled case: ${String(x)}`)
