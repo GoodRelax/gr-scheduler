@@ -73,14 +73,14 @@ const REGIONS: ScreenRegions = (() => {
   const titleWidth = SETTINGS.taskGroupPanelWidthPx
   const padding = SETTINGS_CONSTANTS.canvasPadding
   const canvas = rect(0, headerHeight, width, height - headerHeight)
-  const taskGroupAreaWidth = canvas.width - padding - titleWidth - 8
+  const taskGroupLanesWidth = canvas.width - padding - titleWidth - 8
   return {
     appHeader: rect(0, 0, width, headerHeight),
     scheduleCanvas: canvas,
     taskGroupPanel: rect(canvas.x, canvas.y, titleWidth, canvas.height),
-    timeRuler: rect(canvas.x + titleWidth, canvas.y, taskGroupAreaWidth, rulerHeightPx),
+    timeRuler: rect(canvas.x + titleWidth, canvas.y, taskGroupLanesWidth, rulerHeightPx),
     propertiesPanel: rect(canvas.x + canvas.width, canvas.y, 0, canvas.height),
-    taskGroupArea: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, taskGroupAreaWidth, canvas.height - rulerHeightPx - padding - 8),
+    taskGroupLanes: rect(canvas.x + titleWidth, canvas.y + rulerHeightPx, taskGroupLanesWidth, canvas.height - rulerHeightPx - padding - 8),
   }
 })()
 

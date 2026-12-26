@@ -344,7 +344,7 @@ async function savingSetup(options: Json = {}, isFolderMade: boolean = true, ref
     const refused = refusals[method]
     if (refused !== undefined) return { result: refused }
     const value = content[method]
-    if (value !== undefined) return { result: { isAccepted: true, value } }
+    if (value !== undefined) return { result: { isAccepted: true, exportedContent: value } }
     return { result: { isAccepted: true, stamp: 'stamp-1', value: { method } } }
   })
   return { started, page, place, content }
@@ -367,7 +367,7 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
     const result = await started.client.callTool(method, { fileName: name })
     expect(result['isError']).not.toBe(true)
     const expected = bytesOfValue(method, content[method] ?? '')
-    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, name), bytes: expected.length, backupFilePath: null })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, name), savedFileBytes: expected.length, backupFilePath: null })
     expect(filesUnder(place.folder)).toEqual([name])
     expect(readRepoFile(join(place.folder, name)).equals(expected)).toBe(true)
   })
@@ -377,7 +377,7 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
     const result = await started.client.callTool('exportPng', { fileName: 'picture.png' })
     const onDisk = readRepoFile(join(place.folder, 'picture.png'))
     expect(onDisk.equals(PNG_BYTES)).toBe(true)
-    expect(structuredOf(result)['bytes']).toBe(PNG_BYTES.length)
+    expect(structuredOf(result)['savedFileBytes']).toBe(PNG_BYTES.length)
   })
 
   it('design 5: the save folder is made on the first save when it does not exist yet', async () => {
@@ -417,7 +417,7 @@ describe('AG-12 (9): a save writes the page value into the save folder and answe
   it('AM-11: without fileName the export answers the value as before and no file is written', async () => {
     const { started, place, content } = await savingSetup()
     const result = await started.client.callTool('exportJson')
-    expect(structuredOf(result)).toEqual({ isAccepted: true, value: content['exportJson'] })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, exportedContent: content['exportJson'] })
     expect(filesUnder(place.base)).toEqual([])
   })
 
@@ -454,7 +454,7 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
   it.each(bad)(`${CLAUSE_OUTSIDE} -- %s`, async (_label, make) => {
     const here = place()
     const started = await startRelay({ saveFolder: here.folder })
-    await connectPage(started, () => ({ result: { isAccepted: true, value: 'x' } }))
+    await connectPage(started, () => ({ result: { isAccepted: true, exportedContent: 'x' } }))
     const result = await started.client.callTool('exportJson', { fileName: make(here.base) })
     expect(result['isError']).not.toBe(true)
     expect(structuredOf(result)['isAccepted']).toBe(false)
@@ -473,7 +473,7 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
       return
     }
     const started = await startRelay({ saveFolder: here.folder })
-    await connectPage(started, () => ({ result: { isAccepted: true, value: 'x' } }))
+    await connectPage(started, () => ({ result: { isAccepted: true, exportedContent: 'x' } }))
     const result = await started.client.callTool('exportJson', { fileName: 'link/a.json' })
     expect(reasonOf(result)).toBe('badFileName')
     expect(filesUnder(outside)).toEqual([])
@@ -488,7 +488,7 @@ describe('AG-12 (9) / design 7: a name that leaves the folder, or is not the for
   it.each(wrongExtensions)('design 5: %s refuses the name %s (the one extension is %s)', async (method, name) => {
     const here = place()
     const started = await startRelay({ saveFolder: here.folder })
-    await connectPage(started, () => ({ result: { isAccepted: true, value: 'x' } }))
+    await connectPage(started, () => ({ result: { isAccepted: true, exportedContent: 'x' } }))
     const result = await started.client.callTool(method, { fileName: name })
     expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('badFileName')
@@ -513,7 +513,7 @@ describe('AG-12 (9) / design 5: saveFolderUnavailable when the folder cannot be 
     const blocker = join(here.base, 'blocker')
     writeFileSync(blocker, 'a plain file')
     const started = await startRelay({ saveFolder: join(blocker, 'sub') })
-    await connectPage(started, () => ({ result: { isAccepted: true, value: 'x' } }))
+    await connectPage(started, () => ({ result: { isAccepted: true, exportedContent: 'x' } }))
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })
     expect(structuredOf(result)['isAccepted']).toBe(false)
     expect(reasonOf(result)).toBe('saveFolderUnavailable')
@@ -548,7 +548,7 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
     const result = await started.client.callTool('exportJson', { fileName: 'a.json', canOverwrite: true })
-    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'a.json'), bytes: 6, backupFilePath: placeIn(place.folder, 'a.json.bak') })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'a.json'), savedFileBytes: 6, backupFilePath: placeIn(place.folder, 'a.json.bak') })
     expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe('second')
     expect(readRepoFile(join(place.folder, 'a.json.bak'), 'utf8')).toBe(FIRST_TEXT)
     expect(filesUnder(place.folder)).toEqual(['a.json', 'a.json.bak'])
@@ -570,7 +570,7 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
   it('AV-21: canOverwrite true on a name that is not there writes it, backedUpTo is null and no .bak appears', async () => {
     const { started, place } = await savingSetup()
     const result = await started.client.callTool('exportJson', { fileName: 'new.json', canOverwrite: true })
-    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'new.json'), bytes: Buffer.byteLength(FIRST_TEXT), backupFilePath: null })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'new.json'), savedFileBytes: Buffer.byteLength(FIRST_TEXT), backupFilePath: null })
     expect(filesUnder(place.folder)).toEqual(['new.json'])
   })
 
@@ -590,7 +590,7 @@ describe('AG-12 (9): a file that exists is not replaced unless canOverwrite is t
     await started.client.callTool('exportJson', { fileName: 'a.json' })
     content['exportJson'] = 'second'
     const result = await started.client.callTool('exportJson', { fileName: 'a.json' })
-    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'a.json'), bytes: 6, backupFilePath: placeIn(place.folder, 'a.json.bak') })
+    expect(structuredOf(result)).toEqual({ isAccepted: true, savedFilePath: placeIn(place.folder, 'a.json'), savedFileBytes: 6, backupFilePath: placeIn(place.folder, 'a.json.bak') })
     expect(readRepoFile(join(place.folder, 'a.json'), 'utf8')).toBe('second')
     expect(readRepoFile(join(place.folder, 'a.json.bak'), 'utf8')).toBe(FIRST_TEXT)
   })

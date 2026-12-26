@@ -27,8 +27,8 @@ import { fillCappedAppHeader, fillScreenFrame, horizontalScrollbar, panelEdge, s
 import { appHeaderStyle, headerCommandsCss, markSurfaceStanding } from './app-header-drawing'
 import { confirmationElement, noticeElement } from './notices-drawing'
 import { fillCommandPalette, paletteBandWatch, type PaletteOpeningJudge } from './command-palette-drawing'
-import { fieldEditingOf } from './field-editing'
-import { hyperlinkMarkPartOf, keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement } from './tooltips-drawing'
+import { fieldEditingOf, fieldMarksOf } from './field-editing'
+import { hyperlinkMarkPartOf, keepTooltipsInside, showPointTip, tooltipAnchorTable, tooltipElement, tooltipMarksOf, type TooltipMarks } from './tooltips-drawing'
 import {
   fillPropertiesPanel,
   fitPanelFields,
@@ -51,7 +51,7 @@ import {
   markFoldedTaskGroupCount,
   markHeadEntries,
   taskGroupControlsHeightWatch, watchTaskGroupLinkDrags,
-  taskGroupGrabCuesOf,
+  taskGroupGrabCuesOf, taskGroupTitleTreeHoldsOf,
   taskGroupRowsOf,
   taskGroupsTopPx,
 } from './task-group-panel-drawing'
@@ -86,8 +86,8 @@ export const ROLE = {
   taskGroupPanel: 'Task Group Panel',
   taskGroupTitleTree: 'Task Group Title Tree',
   pinnedTaskGroup: 'Pinned Task Group',
-  taskGroupExpander: 'Task Group Buttons',
-  taskGroupPin: 'Pin Button',
+  taskGroupButtons: 'Task Group Buttons',
+  pinButton: 'Pin Button',
   propertiesPanel: 'Properties Panel',
   commandPalette: UI_PART_NAMES['U-26'],
   paletteGroups: 'Palette Groups',
@@ -597,14 +597,14 @@ function markZOrder(element: HTMLElement, specTableRowId: string): void {
 const TASK_GROUP_TREE_NOT_CARRIED = `[data-unit="${UNIT_ROW}"] [${TASK_GROUP_CARRIED_MARK}="false"]`
 
 const TASK_GROUP_CONTROL_SHOWN_CSS =
-  `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.taskGroupExpander}"],` +
-  `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.taskGroupPin}"],` +
+  `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.taskGroupButtons}"],` +
+  `[data-unit="${UNIT_ROW}"] [data-role="${ROLE.pinButton}"],` +
   `[data-unit="${UNIT_ROW}"] [${TASK_GROUP_CONTROL_GROUND_MARK}],` +
   `[data-unit="${UNIT_ROW}"] [data-icon="${ADD_CHILD_ROW_ENTRY}"],` +
   `[data-unit="${UNIT_ROW}"] [data-icon="${DELETE_ROW_ENTRY}"]` +
   '{visibility:hidden;}' +
-  `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-role="${ROLE.taskGroupExpander}"],` +
-  `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-role="${ROLE.taskGroupPin}"],` +
+  `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-role="${ROLE.taskGroupButtons}"],` +
+  `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-role="${ROLE.pinButton}"],` +
   `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [${TASK_GROUP_CONTROL_GROUND_MARK}],` +
   `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-icon="${ADD_CHILD_ROW_ENTRY}"],` +
   `${TASK_GROUP_TREE_NOT_CARRIED} [data-group-id]:hover [data-icon="${DELETE_ROW_ENTRY}"]` +
@@ -1147,6 +1147,10 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   let headerHeightPx: number | null = null
   let headerPlacedPx: number | null = null
   const { anchorsOf, anchorFor } = tooltipAnchorTable(root)
+  // Why: made before the painters, so the panel, the Holiday Settings window and fieldEditing share this surface's marks.
+  const fieldMarks = fieldMarksOf()
+  const tooltipMarks = tooltipMarksOf()
+  const titleTreeHolds = taskGroupTitleTreeHoldsOf()
 
   /** @purity non-pure */
   function settleHeaderHeight(heightPx: number): void {
@@ -1173,6 +1177,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   // Why: read through closures, since fieldEditing is made after the painters.
   const holidaySettings = holidaySettingsWindowPainter(host, holidaySettingsLayer, {
+    marks: fieldMarks,
     isFieldHeld: () => fieldEditing.isFieldHeld(),
     isHeldTextUntouched: () => fieldEditing.isHeldTextUntouched(),
     watchSurfaceFields: (drawn) => fieldEditing.watchSurfaceFields(drawn),
@@ -1253,7 +1258,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
     drawTaskGroupGrabCues(view.taskGroupPanel, changed('taskGroupGrabCues'))
     if (changed('taskGroupPanel')) {
-      fillTaskGroupTitleTree(host, taskGroupTitleTree, view.taskGroupPanel, anchorsOf('taskGroupPanel'))
+      fillTaskGroupTitleTree(host, taskGroupTitleTree, view.taskGroupPanel, anchorsOf('taskGroupPanel'), titleTreeHolds)
       rewatchTaskGroupControls()
       const taskGroupsTop = taskGroupsTopPx(view.taskGroupPanel)
       for (const corner of head) {
@@ -1273,13 +1278,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       if (fieldEditing.isFieldHeld()) {
         drawnKeys.propertiesPanel = lastKeys.propertiesPanel ?? ''
       } else {
-        fillPropertiesPanel(
-          host,
-          propertiesPanel,
-          view.propertiesPanel,
-          anchorsOf('propertiesPanel'),
-          fieldEditing.typedControlsByTaskGroup,
-        )
+        fillPropertiesPanel(host, propertiesPanel, view.propertiesPanel, anchorsOf('propertiesPanel'), fieldEditing.typedControlsByTaskGroup, fieldMarks)
       }
     }
     if (view.propertiesPanel !== null) rewritePanelReadouts(propertiesPanel, view.propertiesPanel)
@@ -1307,19 +1306,19 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
 
     if (changed('tooltips')) {
-      tooltipLayer.replaceChildren(...view.tooltips.map((one) => tooltipElement(host, one, anchorFor)))
-      keepTooltipsInside(tooltipLayer)
+      tooltipLayer.replaceChildren(...view.tooltips.map((one) => tooltipElement(host, one, anchorFor, tooltipMarks)))
+      keepTooltipsInside(tooltipLayer, tooltipMarks)
     }
 
     lastKeys = drawnKeys
-    showUnpressableWords(host, scaleMessageLayer, { readout: readoutLayer, tips: tooltipLayer }, view)
+    showUnpressableWords(host, scaleMessageLayer, { readout: readoutLayer, tips: tooltipLayer, marks: tooltipMarks }, view)
     showDropCue(host, dropCueLayer, view.dropCue)
     showJumpRipple(host, jumpRippleLayer, view.jumpRipple, readTheme().isMonochrome === true)
     // Trap: shown synchronously, never inside a frame callback: a first paint that waits for one leaves a white screen until an input arrives.
     root.setAttribute('style', STYLE.rootShown + typefaceStyle() + themeStyle(readTheme()))
   }
 
-  const fieldEditing = fieldEditingOf(host, propertiesPanel)
+  const fieldEditing = fieldEditingOf(host, propertiesPanel, fieldMarks)
 
   // Spec: IF-9, GR-20, GR-21, IMPS-1750
   /** @purity semi-pure-mutable */
@@ -1407,12 +1406,12 @@ function showScaleMessage(host: Document, layer: HTMLElement, text: string | und
 function showUnpressableWords(
   host: Document,
   scaleMessageLayer: HTMLElement,
-  pointLayers: { readonly readout: HTMLElement; readonly tips: HTMLElement },
+  pointLayers: { readonly readout: HTMLElement; readonly tips: HTMLElement; readonly marks: TooltipMarks },
   view: ScreenView,
 ): void {
   showScaleMessage(host, scaleMessageLayer, view.scaleMessage)
   const label = view.guideCursorLabel
-  showPointTip(host, pointLayers.readout, view.dualCursorReadout ?? (label === undefined ? undefined : { lines: [label.text], at: label.at }), pointLayers.tips)
+  showPointTip(host, pointLayers.readout, view.dualCursorReadout ?? (label === undefined ? undefined : { lines: [label.text], at: label.at }), pointLayers.marks, pointLayers.tips)
 }
 
 // Spec: OP-17, U-68, S-214, S-553

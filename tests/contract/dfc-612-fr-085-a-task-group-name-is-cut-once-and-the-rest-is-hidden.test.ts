@@ -33,7 +33,7 @@ const viewWith = (label: string, isLabelTruncated: boolean): ScreenView =>
           label,
           wholeLabel: WHOLE_LABEL,
           isLabelTruncated,
-          expander: { canOpen: false, canClose: false, canCloseBelow: false },
+          taskGroupButtons: { canOpen: false, canClose: false, canCloseBelow: false },
           isPinned: false,
           isSelected: false,
         },

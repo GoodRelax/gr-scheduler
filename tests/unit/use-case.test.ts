@@ -82,14 +82,14 @@ const documentOf = (part: Record<string, unknown> = {}): Document =>
     },
   }) as unknown as Document
 
-// Why: taskGroupAreaWidthWithoutTaskGroupPanel is what the caller reads off the frame's
+// Why: taskGroupLanesWidthWithoutTaskGroupPanel is what the caller reads off the frame's
 // ScreenRegions (CS-1) and hands over; the arithmetic is layoutEngine's.
 const COLLAPSED_G1 = [
   { id: 'g1', showMode: 'automatic' },
   { id: 'g1a', parentTaskGroupId: 'g1', showMode: 'hiddenUntilZoomIn' },
 ]
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 const CALM: WriteMoment = { isGestureInFlight: false, isEditingInPlace: false, isQuestionAsked: false, isDeliveringNotices: false }
 const HISTORY_LIMITS = { maxSteps: 50, maxTotalSizeBytes: 64 * 1024 * 1024 }
 const EMPTY_HISTORY: EditHistory<ChangeStep> = { done: [], undone: [] }
@@ -156,7 +156,7 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
   it('T-224 writes the eight editable columns and cannot reach the document name', () => {
     const result = editProject(documentOf(), {
       type: 'editProject',
-      set: { author: 'yamada', company: 'acme', revision: 7, startDate: '2026-01-01' },
+      set: { author: 'yamada', company: 'acme', revision: 7, startDate: '2026-01-01T00:00:00' },
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
@@ -176,8 +176,8 @@ describe('EditDocument (PI-9) -- the Project aggregate', () => {
   })
 
   it('FR-046 makes erasing the status line a null, with no separate flag', () => {
-    const set = editProject(documentOf(), { type: 'editProject', set: { statusDate: '2026-06-01' } })
-    expect(set.ok && set.document.scheduleData.project?.statusDate).toBe('2026-06-01')
+    const set = editProject(documentOf(), { type: 'editProject', set: { statusDate: '2026-06-01T00:00:00' } })
+    expect(set.ok && set.document.scheduleData.project?.statusDate).toBe('2026-06-01T00:00:00')
     const cleared = editProject(documentOf(), { type: 'editProject', clear: ['/statusDate'] })
     expect(cleared.ok && cleared.document.scheduleData.project?.statusDate).toBeUndefined()
   })
@@ -192,15 +192,15 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
   const settingsOf = (document: Document) => document.documentSettings!
 
   it('FR-016 clamps the zoom into what S-75 and S-76 allow rather than refusing', () => {
-    const result = editDocumentSettings(
-      documentOf(),
-      { type: 'editDocumentSettings', set: { dayWidthPx: 1000 * 3.75, verticalZoom: { ratio: 0.0001 } } },
-      LIMITS,
-    )
+    const result = editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { dayWidthPx: 1000 * 3.75 } }, LIMITS)
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(settingsOf(result.document).dayWidthPx).toBe(900)
-    expect(settingsOf(result.document).verticalZoom?.ratio).toBe(1)
+    const vertical = editDocumentSettings(result.document, { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 0.0001 } } }, LIMITS)
+    expect(vertical.ok).toBe(true)
+    if (!vertical.ok) return
+    expect(settingsOf(vertical.document).dayWidthPx).toBe(900)
+    expect(settingsOf(vertical.document).verticalZoom?.ratio).toBe(1)
   })
 
   // Spec: IMPS-1781
@@ -324,7 +324,8 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     for (const command of [
       { type: 'editDocumentSettings', set: { scheduleCanvasElements: { isDependencyLineVisible: false } } },
       { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: 210 } },
-      { type: 'editDocumentSettings', set: { dayWidthPx: 2 * 3.75, verticalZoom: { ratio: 2 } } },
+      { type: 'editDocumentSettings', set: { dayWidthPx: 2 * 3.75 } },
+      { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 2 } } },
     ] as const) {
       const plan = planOf(document, [command as DocumentCommand])
       expect(plan.ok && plan.history.done).toHaveLength(0)
@@ -367,7 +368,6 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
         type: 'editDocumentSettings',
         set: {
           dayWidthPx: 2 * 3.75,
-          verticalZoom: { ratio: 2 },
           scrollPosition: {
             type: 'fixed',
             leftEdgeDay: '2026-03-01',
@@ -377,6 +377,8 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
           },
         },
       },
+      // Spec: CM-120
+      { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 2 } } },
     ])
     expect(plan.ok).toBe(true)
     if (!plan.ok) return
@@ -447,8 +449,10 @@ describe('ApplyDocumentChange (PI-8) -- the seven steps of table T-067', () => {
     const first = planOf(start, [
       {
         type: 'editDocumentSettings',
-        set: { dayWidthPx: 4 * 3.75, verticalZoom: { ratio: 4 }, scrollPosition: { type: 'automatic' } },
+        set: { dayWidthPx: 4 * 3.75, scrollPosition: { type: 'automatic' } },
       },
+      // Spec: CM-120
+      { type: 'editVerticalZoom', set: { verticalZoom: { ratio: 4 } } },
     ])
     expect(first.ok).toBe(true)
     if (!first.ok) return

@@ -158,7 +158,7 @@ describe('FR-360 -- every road refuses a newer document with an unread column', 
     } as never)
     const root = rootOf(there(), NEWER)
     firstTaskOf(root)[COLUMN_FROM_THE_FUTURE] = 1
-    const outcome = await api.importDocument({ text: JSON.stringify(root) } as never)
+    const outcome = await api.importDocument({ grsJsonText: JSON.stringify(root) })
     await settle()
     expect(outcome.isAccepted, FR_360_MUST).toBe(false)
     expect(JSON.stringify(outcome), FR_360_MUST).toContain('grsJsonVersionTooNew')
@@ -174,7 +174,7 @@ describe('FR-360 -- every road refuses a newer document with an unread column', 
     } as never)
     const root = rootOf(there(), THIS_BUILD)
     firstTaskOf(root)[COLUMN_FROM_THE_FUTURE] = 1
-    const outcome = await api.importDocument({ text: JSON.stringify(root) } as never)
+    const outcome = await api.importDocument({ grsJsonText: JSON.stringify(root) })
     await settle()
     expect(outcome.isAccepted, 'IMPS-2019: the Agent API is not asked, it is refused').toBe(false)
     expect(built.last().openModal, 'IMPS-2019: no question is raised').toBeNull()

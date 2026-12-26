@@ -13,7 +13,7 @@ import {
 } from '../../src/use-case/edit-document/edit-document'
 import { documentOf, RULER_UID, TIMED_MILESTONE_UID, TIMED_UID } from './cr-756-stage'
 
-const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupAreaWidthWithoutTaskGroupPanel: 1000 }
+const LIMITS: SettingsLimits = { zoomMin: 0.02, zoomMax: 240, taskGroupLanesWidthWithoutTaskGroupPanel: 1000 }
 
 const DAY = '2026-04-07'
 
@@ -50,14 +50,14 @@ const minutesBetween = (from: string, to: string): number => (Date.parse(`${to}Z
 
 describe('CR-915 IMPS-403: moving the start later until the end lies before it is refused', () => {
   // Spec: IMPS-403, RS-88, AV-4
-  it('refuses actualStart 18:00 over a stop at 17:30, on the screen by IV-21 and through the Agent API as finishBeforeStart', () => {
+  it('refuses actualStart 18:00 over a stop at 17:30, on the screen by IV-21 and through the Agent API as actualFinishBeforeActualStart', () => {
     const document = timed(true, { actualStart: at('17:00'), stop: at('17:30'), resumeValid: true })
     const result = edited(document, inProgress(at('18:00'), at('17:30')))
     expect(refusedRules(result), 'IMPS-403: refused by IV-21, which RS-88 tells').toEqual(['IV-21'])
     if (result.ok) return
     const [refusal] = result.refusals
     if (refusal === undefined) throw new Error('no refusal')
-    expect(commandRefusalOf(refusal, 0, 'setTaskProgressStatus').reason, 'AV-4: finishBeforeStart').toBe('finishBeforeStart')
+    expect(commandRefusalOf(refusal, 0, 'setTaskProgressStatus').reason, 'AV-4: actualFinishBeforeActualStart').toBe('actualFinishBeforeActualStart')
   })
 
   // Spec: IMPS-403
@@ -113,13 +113,13 @@ describe('CR-915 IMPS-402 and IMPS-403: a zero working length outside the workin
 
 describe('CR-915 IMPS-403 (13.3): a task with no actual before the edit has no gap to compare', () => {
   // Spec: IMPS-403, AV-4
-  it('refuses the first actual 17:30 to 17:00 through setTaskProgressStatus, as finishBeforeStart', () => {
+  it('refuses the first actual 17:30 to 17:00 through setTaskProgressStatus, as actualFinishBeforeActualStart', () => {
     const result = edited(timed(true, {}), inProgress(at('17:30'), at('17:00')))
     expect(refusedRules(result)).toEqual(['IV-21'])
     if (result.ok) return
     const [refusal] = result.refusals
     if (refusal === undefined) throw new Error('no refusal')
-    expect(commandRefusalOf(refusal, 0, 'setTaskProgressStatus').reason).toBe('finishBeforeStart')
+    expect(commandRefusalOf(refusal, 0, 'setTaskProgressStatus').reason).toBe('actualFinishBeforeActualStart')
   })
 
   // Spec: IMPS-403

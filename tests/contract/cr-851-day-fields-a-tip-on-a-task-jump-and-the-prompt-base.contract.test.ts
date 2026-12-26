@@ -173,7 +173,7 @@ const decoded = (json: Loose): Document => {
 const writtenOf = (stage: Stage): Loose => {
   const outcome = stage.api().exportJson()
   if (!outcome.isAccepted) throw new Error('premise: exportJson is accepted')
-  return JSON.parse(outcome.value) as Loose
+  return JSON.parse(outcome.exportedContent) as Loose
 }
 
 const settingsOf = (stage: Stage): Loose => stage.loop.document().documentSettings as unknown as Loose
@@ -346,7 +346,7 @@ describe('Day -- every Day field the page writes is YYYY-MM-DD, and the written 
     ['MK-5 (Ctrl+Shift+wheel, sideways)', { ...NO_MODS, isCtrlPressed: true, isShiftPressed: true }, { x: 0, y: 300 }],
   ] as const)('after a scroll by %s: the written file holds days and validates', async (_name, modifiers, scrollPx) => {
     const stage = stageOf(jumpScene(FAR_PLACE))
-    const area = stage.loop.current()?.regions.taskGroupArea
+    const area = stage.loop.current()?.regions.taskGroupLanes
     if (area === undefined) throw new Error('premise: a frame is drawn')
     const before = JSON.stringify(settingsOf(stage)['scrollPosition'])
     for (let turn = 0; turn < 3; turn += 1) {
@@ -425,7 +425,7 @@ const landedBox = (stage: Stage): Landing => {
   return {
     place: settingsOf(stage)['scrollPosition'] ?? {},
     boxMiddle: { x: body.x + body.width / 2, y: body.y + body.height / 2 },
-    lanes: frame['regions']['taskGroupArea'],
+    lanes: frame['regions']['taskGroupLanes'],
     pinnedBandHeight: Number(frame['layout']['pinnedBandHeight'] ?? 0),
   }
 }

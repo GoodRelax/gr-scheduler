@@ -58,7 +58,7 @@ export interface SearchJumpLanding {
 }
 
 // Spec: SJ-5, OP-10
-// Why: the zoom the screen shows but has not stored rides in the same editDocumentSettings as the jump's place.
+// Why: the zoom the screen shows but has not stored rides in the same write as the jump's place.
 export interface UnstoredZoom {
   readonly dayWidthPx: number
   readonly verticalZoom: { readonly ratio: number }
@@ -142,15 +142,15 @@ function dateXOf(layout: ScheduleLayout, geometry: DrawnCommentBoxes, target: Se
 }
 
 /** @purity pure */
-function landingOf(layout: ScheduleLayout, box: ScreenRect | null, dateX: number | null, taskGroupArea: ScreenRect): SearchJumpLanding | null {
+function landingOf(layout: ScheduleLayout, box: ScreenRect | null, dateX: number | null, taskGroupLanes: ScreenRect): SearchJumpLanding | null {
   if (box === null || dateX === null) return null
-  const roomTop = layout.scrollAreaY ?? taskGroupArea.y
+  const roomTop = layout.scrollAreaY ?? taskGroupLanes.y
   return {
     shapeFromDatePx: box.x - dateX,
     shapeWidthPx: box.width,
     shapeMiddleY: box.y + box.height / 2,
     roomTop,
-    roomHeight: taskGroupArea.y + taskGroupArea.height - roomTop,
+    roomHeight: taskGroupLanes.y + taskGroupLanes.height - roomTop,
     scrollingTaskGroups: layout.taskGroups.filter((taskGroup) => taskGroup.isPinned !== true),
   }
 }
@@ -160,7 +160,7 @@ function landingOf(layout: ScheduleLayout, box: ScreenRect | null, dateX: number
 export function searchJumpReachOf(
   layout: ScheduleLayout,
   geometry: DrawnCommentBoxes,
-  taskGroupArea: ScreenRect,
+  taskGroupLanes: ScreenRect,
   target: SearchJumpTarget,
 ): SearchJumpReach {
   const placed = target.kind === 'task' ? taskPlacement(layout, target.taskUid) : null
@@ -169,8 +169,8 @@ export function searchJumpReachOf(
     pxPerDay: layout.pxPerDay,
     leftReachPx: placed === null || dateX === null ? 0 : Math.max(0, dateX - placed.occupiedX0),
     drawnTaskGroups: layout.taskGroups,
-    areaWidth: taskGroupArea.width,
-    landing: landingOf(layout, landedShapeBoxOf(layout, geometry, target), dateX, taskGroupArea),
+    areaWidth: taskGroupLanes.width,
+    landing: landingOf(layout, landedShapeBoxOf(layout, geometry, target), dateX, taskGroupLanes),
   }
 }
 
@@ -283,13 +283,14 @@ export function searchJumpWrites(
   return { showModeWrites, scrollWrite: scrollWriteTo(document, place, reach), isBlockedByPinnedTaskGroups: false }
 }
 
-// Spec: SJ-5, OP-10
+// Spec: SJ-5, OP-10, CM-120
 /** @purity pure */
 export function searchJumpCommands(plan: SearchJumpPlan, unstoredZoom: UnstoredZoom | null): readonly DocumentCommand[] {
   const scroll = plan.scrollWrite
   if (scroll === null) return plan.showModeWrites
-  const write: SettingsEdit = unstoredZoom === null ? scroll : { ...scroll, set: { ...unstoredZoom, ...scroll.set } }
-  return [...plan.showModeWrites, write]
+  if (unstoredZoom === null) return [...plan.showModeWrites, scroll]
+  const write: SettingsEdit = { ...scroll, set: { dayWidthPx: unstoredZoom.dayWidthPx, ...scroll.set } }
+  return [...plan.showModeWrites, write, { type: 'editVerticalZoom', set: { verticalZoom: unstoredZoom.verticalZoom } }]
 }
 
 // <generated -- do not edit by hand>

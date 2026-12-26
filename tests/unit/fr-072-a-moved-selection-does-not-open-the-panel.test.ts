@@ -322,7 +322,7 @@ function middleOfTheBar(built: Stage, uid: number): { readonly x: number; readon
   const xs = drawn.plan.points.map((one) => one.x)
   const ys = drawn.plan.points.map((one) => one.y)
   // Why: only the part the Task Group Lanes shows can be pressed; a shown panel covers the rest.
-  const area = values.regions.taskGroupArea
+  const area = values.regions.taskGroupLanes
   const right = Math.min(Math.max(...xs), area.x + area.width - 1)
   const marker = drawn.marker
   const left =

@@ -96,7 +96,7 @@ interface Anchored {
   readonly hasLabelBeforeEdge: boolean
 }
 
-interface LaneSpan {
+interface StackTierSpan {
   readonly top: number
   readonly bottom: number
   readonly order: number
@@ -104,50 +104,50 @@ interface LaneSpan {
 
 // Spec: LF-5, IMPS-2074, IMPS-2075
 // Why: sorted by top, as LF-5 reads them; tallest bounds how far below a bottom its top may sit.
-export interface LaneIndex {
-  readonly spans: readonly LaneSpan[]
+export interface StackTierIndex {
+  readonly spans: readonly StackTierSpan[]
   readonly tallest: number
 }
 
-export interface ShiftedLanes {
-  readonly index: LaneIndex
+export interface ShiftedStackTiers {
+  readonly index: StackTierIndex
   readonly shiftY: number
 }
 
-export type Lanes = readonly ShiftedLanes[]
+export type StackTiers = readonly ShiftedStackTiers[]
 
 // Spec: LF-5, LF-2, IMPS-2074
-// Why: its Tasks' own edges, as LF-5 reads an adjacent successor's; an empty lane is a rectangle laid on its top.
+// Why: its Tasks' own edges, as LF-5 reads an adjacent successor's; an empty Stack Tier is a rectangle laid on its top.
 /** @purity pure */
-export function laneIndexesOf(layout: ScheduleLayout, settings: DrawnSettings): { readonly band: LaneIndex; readonly scrolling: LaneIndex } {
-  const byLane = new Map<string, Omit<LaneSpan, 'order'>>()
+export function stackTierIndexesOf(layout: ScheduleLayout, settings: DrawnSettings): { readonly band: StackTierIndex; readonly scrolling: StackTierIndex } {
+  const byStackTier = new Map<string, Omit<StackTierSpan, 'order'>>()
   for (const placed of layout.placements) {
     const key = `${placed.taskGroupId}#${placed.stack}`
     const end = placedEndOf(placed, settings)
-    const held = byLane.get(key) ?? end
-    byLane.set(key, { top: Math.min(held.top, end.top), bottom: Math.max(held.bottom, end.bottom) })
+    const held = byStackTier.get(key) ?? end
+    byStackTier.set(key, { top: Math.min(held.top, end.top), bottom: Math.max(held.bottom, end.bottom) })
   }
-  const band: LaneSpan[] = []
-  const scrolling: LaneSpan[] = []
+  const band: StackTierSpan[] = []
+  const scrolling: StackTierSpan[] = []
   for (const taskGroup of layout.taskGroups) {
-    taskGroup.stackTops.forEach(/** @purity non-pure */ (laneTop, lane) => {
-      const top = laneTop + settings.planStroke / 2
-      const span = byLane.get(`${taskGroup.taskGroupId}#${lane}`) ?? { top, bottom: top + layout.rectangleHeight }
+    taskGroup.stackTops.forEach(/** @purity non-pure */ (stackTierTop, stackTier) => {
+      const top = stackTierTop + settings.planStroke / 2
+      const span = byStackTier.get(`${taskGroup.taskGroupId}#${stackTier}`) ?? { top, bottom: top + layout.rectangleHeight }
       const into = taskGroup.isPinned === true ? band : scrolling
       into.push({ ...span, order: band.length + scrolling.length })
     })
   }
-  return { band: laneIndexOf(band), scrolling: laneIndexOf(scrolling) }
+  return { band: stackTierIndexOf(band), scrolling: stackTierIndexOf(scrolling) }
 }
 
 /** @purity pure */
-function laneIndexOf(spans: LaneSpan[]): LaneIndex {
+function stackTierIndexOf(spans: StackTierSpan[]): StackTierIndex {
   spans.sort((one, other) => one.top - other.top || one.order - other.order)
   return { spans, tallest: spans.reduce((most, one) => Math.max(most, one.bottom - one.top), 0) }
 }
 
 /** @purity pure */
-function firstAtLeast(spans: readonly LaneSpan[], top: number, isStrict = false): number {
+function firstAtLeast(spans: readonly StackTierSpan[], top: number, isStrict = false): number {
   let low = 0
   let high = spans.length
   while (low < high) {
@@ -161,16 +161,16 @@ function firstAtLeast(spans: readonly LaneSpan[], top: number, isStrict = false)
 
 interface Found {
   readonly count: number
-  readonly span: LaneSpan | null
+  readonly span: StackTierSpan | null
 }
 
 // Spec: LF-5, IMPS-2075
-// Why: LF-5 asks only whether two or more lanes lie between, so the walk stops at the second.
+// Why: LF-5 asks only whether two or more Stack Tiers lie between, so the walk stops at the second.
 /** @purity pure */
-function lanesDownOf(lanes: Lanes, low: number, high: number): Found {
+function stackTiersDownOf(stackTiers: StackTiers, low: number, high: number): Found {
   let count = 0
-  let span: LaneSpan | null = null
-  for (const { index, shiftY } of lanes) {
+  let span: StackTierSpan | null = null
+  for (const { index, shiftY } of stackTiers) {
     for (let at = firstAtLeast(index.spans, low - shiftY), seen = 0; at < index.spans.length && seen < 2; at += 1, seen += 1) {
       const one = index.spans[at]!
       if (one.top + shiftY > high) break
@@ -182,12 +182,12 @@ function lanesDownOf(lanes: Lanes, low: number, high: number): Found {
 }
 
 // Spec: LF-5, IMPS-2075
-// Why: the last lane by top whose bottom lies between; ties go to the later lane, as the one sorted list ordered them.
+// Why: the last Stack Tier by top whose bottom lies between; ties go to the later Stack Tier, as the one sorted list ordered them.
 /** @purity pure */
-function lanesUpOf(lanes: Lanes, low: number, high: number): Found {
+function stackTiersUpOf(stackTiers: StackTiers, low: number, high: number): Found {
   let count = 0
-  let span: LaneSpan | null = null
-  for (const { index, shiftY } of lanes) {
+  let span: StackTierSpan | null = null
+  for (const { index, shiftY } of stackTiers) {
     const floor = firstAtLeast(index.spans, low - index.tallest - shiftY)
     for (let at = firstAtLeast(index.spans, high - shiftY, true) - 1, found = 0; at >= floor && found < 2; at -= 1) {
       const one = index.spans[at]!
@@ -206,15 +206,15 @@ const SAME_HEIGHT_PX = 0.5
 
 // Spec: LF-5, VG-2, VG-5, IMPS-1335
 /** @purity pure */
-function corridorY(from: Anchored, to: Anchored, course: 'sameLane' | 'down' | 'up', settings: DrawnSettings,
-                   lanes: Lanes): number {
+function corridorY(from: Anchored, to: Anchored, course: 'sameStackTier' | 'down' | 'up', settings: DrawnSettings,
+                   stackTiers: StackTiers): number {
   const gap = settings.stackGap + settings.dependencyWidth + settings.stackGap
-  if (course === 'sameLane') return from.drawnBottom + gap / 2
+  if (course === 'sameStackTier') return from.drawnBottom + gap / 2
   if (course === 'down') {
-    const below = lanesDownOf(lanes, from.bottom - SAME_HEIGHT_PX, to.top + SAME_HEIGHT_PX)
+    const below = stackTiersDownOf(stackTiers, from.bottom - SAME_HEIGHT_PX, to.top + SAME_HEIGHT_PX)
     return (from.bottom + (below.count <= 1 || below.span === null ? to.top : below.span.top)) / 2
   }
-  const above = lanesUpOf(lanes, to.bottom - SAME_HEIGHT_PX, from.top + SAME_HEIGHT_PX)
+  const above = stackTiersUpOf(stackTiers, to.bottom - SAME_HEIGHT_PX, from.top + SAME_HEIGHT_PX)
   return (from.top + (above.count <= 1 || above.span === null ? to.bottom : above.span.bottom)) / 2
 }
 
@@ -234,21 +234,21 @@ type Route = { readonly pattern: DrawnDependency['pattern']; readonly points: Pa
 
 // Spec: RP-2, RP-3, RP-4, RP-5
 /** @purity pure */
-function opposedPatternOf(isSameLane: boolean, isBelow: boolean, isX2ReachingX1: boolean): DrawnDependency['pattern'] {
-  if (isSameLane) return 'RP-4'
+function opposedPatternOf(isSameStackTier: boolean, isBelow: boolean, isX2ReachingX1: boolean): DrawnDependency['pattern'] {
+  if (isSameStackTier) return 'RP-4'
   if (isX2ReachingX1) return isBelow ? 'RP-2' : 'RP-3'
   return isBelow ? 'RP-4' : 'RP-5'
 }
 
 // Spec: IMPS-1326, IMPS-1335, RP-6, RP-7, RP-8, RT-2
 /** @purity pure */
-function sameSideRouteOf(from: Anchored, to: Anchored, x1: number, course: 'sameLane' | 'down' | 'up',
-                         settings: DrawnSettings, lanes: Lanes): Route {
+function sameSideRouteOf(from: Anchored, to: Anchored, x1: number, course: 'sameStackTier' | 'down' | 'up',
+                         settings: DrawnSettings, stackTiers: StackTiers): Route {
   const exitRun = settings.dependencyLeadOut
   const x2 = to.edge + settings.dependencyLeadIn
-  if (course === 'sameLane') {
+  if (course === 'sameStackTier') {
     const outward = isAtLeastDrawnPx(Math.abs(x1 - x2), exitRun) ? x1 : x2 + exitRun
-    const corridor = corridorY(from, to, course, settings, lanes)
+    const corridor = corridorY(from, to, course, settings, stackTiers)
     return {
       pattern: 'RP-8',
       points: [
@@ -276,23 +276,23 @@ function sameSideRouteOf(from: Anchored, to: Anchored, x1: number, course: 'same
 // Spec: IMPS-1326, IMPS-1335, IMPS-315, IMPS-374, IMPS-383, RP-1, RP-6, RP-7, RP-8, RT-2, RT-3, SWS-3, RT-1, IMPS-371
 /** @purity pure */
 function routeOf(from: Anchored, to: Anchored, linkType: number, settings: DrawnSettings,
-                 lanes: Lanes): Route {
+                 stackTiers: StackTiers): Route {
   const entryRun = settings.dependencyLeadIn
   const exitRun = settings.dependencyLeadOut
   const x1 = from.edge + exitRun
-  const isSameLane = Math.abs(from.middle - to.middle) < SAME_HEIGHT_PX
+  const isSameStackTier = Math.abs(from.middle - to.middle) < SAME_HEIGHT_PX
   const below = to.middle > from.middle
-  const course = isSameLane ? 'sameLane' : below ? 'down' : 'up'
+  const course = isSameStackTier ? 'sameStackTier' : below ? 'down' : 'up'
 
-  if (sameSide(linkType)) return sameSideRouteOf(from, to, x1, course, settings, lanes)
+  if (sameSide(linkType)) return sameSideRouteOf(from, to, x1, course, settings, stackTiers)
 
   const x2 = to.edge - entryRun
-  if (isSameLane && !to.hasLabelBeforeEdge && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {
+  if (isSameStackTier && !to.hasLabelBeforeEdge && isAtLeastDrawnPx(to.edge - from.edge, entryRun)) {
     return { pattern: 'RP-1', points: [point(from.edge, from.middle), point(to.edge, to.middle)] }
   }
-  const corridor = corridorY(from, to, course, settings, lanes)
+  const corridor = corridorY(from, to, course, settings, stackTiers)
   return {
-    pattern: opposedPatternOf(isSameLane, below, isAtLeastDrawnPx(x2, x1)),
+    pattern: opposedPatternOf(isSameStackTier, below, isAtLeastDrawnPx(x2, x1)),
     points: [
       point(from.edge, from.middle),
       point(x1, from.middle),
@@ -464,7 +464,7 @@ interface Course {
 
 // Spec: IMPS-1325, IMPS-384, RT-1
 /** @purity pure */
-function courseOf(settings: DrawnSettings, from: LinkEnd, to: LinkEnd, linkType: number, lanes: Lanes): Course {
+function courseOf(settings: DrawnSettings, from: LinkEnd, to: LinkEnd, linkType: number, stackTiers: StackTiers): Course {
   const right = exitsRight(linkType)
   const sign = right ? 1 : -1
   const entryRight = sameSide(linkType) ? right : !right
@@ -477,7 +477,7 @@ function courseOf(settings: DrawnSettings, from: LinkEnd, to: LinkEnd, linkType:
     drawnBottom: end.drawnBottom,
     hasLabelBeforeEdge: end.hasLabelBeforeStart && !isRightEdge,
   })
-  const route = routeOf(anchor(from, right), anchor(to, entryRight), linkType, settings, lanes)
+  const route = routeOf(anchor(from, right), anchor(to, entryRight), linkType, settings, stackTiers)
   return { sign, entryRight, pattern: route.pattern, points: route.points.map((vertex) => point(sign * vertex.x, vertex.y)) }
 }
 
@@ -491,9 +491,9 @@ function strokeWidthOf(inputs: RouteReading, predecessorUid: number, successorUi
 // Spec: IMPS-1325, IMPS-384, RT-1, IMPS-2075
 /** @purity pure */
 export function routedDependency(inputs: RouteReading, predecessor: SightedEnd, successor: SightedEnd,
-                          linkType: number, elision: Elision, lanes: Lanes): DrawnDependency {
+                          linkType: number, elision: Elision, stackTiers: StackTiers): DrawnDependency {
   const settings = inputs.settings
-  const course = courseOf(settings, predecessor.end, successor.end, linkType, lanes)
+  const course = courseOf(settings, predecessor.end, successor.end, linkType, stackTiers)
   const points = course.points
   return {
     predecessorUid: predecessor.end.taskUid,
@@ -518,12 +518,12 @@ export function routedDependency(inputs: RouteReading, predecessor: SightedEnd, 
 // Why: only a line with both ends in the document holds a route here; a band line is routed by the drawing frame.
 /** @purity pure */
 export function dependencyShapeOf(inputs: RouteReading, predecessor: DependencyEndGeometry, successor: DependencyEndGeometry,
-                                  linkType: number, documentLanes: Lanes): DependencyGeometry {
+                                  linkType: number, documentStackTiers: StackTiers): DependencyGeometry {
   const settings = inputs.settings
   const strokeWidth = strokeWidthOf(inputs, predecessor.taskUid, successor.taskUid)
   const shape = { predecessorUid: predecessor.taskUid, successorUid: successor.taskUid, linkType, strokeWidth, predecessor, successor }
   if (predecessor.standsIn === 'band' || successor.standsIn === 'band') return { ...shape, documentLine: null }
-  const course = courseOf(settings, predecessor.box, successor.box, linkType, documentLanes)
+  const course = courseOf(settings, predecessor.box, successor.box, linkType, documentStackTiers)
   const isLevel = course.pattern === 'RP-1'
   return {
     ...shape,
@@ -572,7 +572,7 @@ export function farEndIn(end: LinkEnd, facts: DependencyEndGeometry, area: Scree
   const top = isPinned ? area.y : floor
   const bottom = isPinned ? floor : area.y + area.height
   return {
-    isAcrossInTaskGroupArea: overlapOf(end.x, end.x + end.width, area.x, area.x + area.width) > 0,
+    isAcrossInTaskGroupLanes: overlapOf(end.x, end.x + end.width, area.x, area.x + area.width) > 0,
     isDownInTaskGroupPlace: overlapOf(end.top, end.bottom, top, bottom) > 0,
     taskGroupId: facts.taskGroupId,
     middleX: (end.x + (end.x + end.width)) / 2,
@@ -584,7 +584,7 @@ export function farEndIn(end: LinkEnd, facts: DependencyEndGeometry, area: Scree
 // Spec: EL-1
 /** @purity pure */
 export function isSeen(far: FarEndGeometry): boolean {
-  return far.isAcrossInTaskGroupArea && far.isDownInTaskGroupPlace
+  return far.isAcrossInTaskGroupLanes && far.isDownInTaskGroupPlace
 }
 
 // Spec: IMPS-316
@@ -608,7 +608,7 @@ export interface LineFrame {
   readonly floor: number
   readonly shiftX: number
   readonly shiftY: number
-  readonly lanes: Lanes
+  readonly stackTiers: StackTiers
 }
 
 /** @purity pure */
@@ -626,7 +626,7 @@ function drawnDependencyOf(frame: LineFrame, shape: DependencyGeometry, isLanded
   const successor = sightedIn(frame, shape.successor)
   const elision = elisionOf(isEndSeen(0, predecessor), isEndSeen(1, successor))
   const line = shape.documentLine
-  if (line === null || isLanded) return routedDependency(frame.inputs, predecessor, successor, shape.linkType, elision, frame.lanes)
+  if (line === null || isLanded) return routedDependency(frame.inputs, predecessor, successor, shape.linkType, elision, frame.stackTiers)
   /** @purity pure */
   const moved = (path: Path): Path => movedPath(path, frame.shiftX, frame.shiftY)
   const points = moved(line.points)
@@ -660,8 +660,8 @@ interface EndIndex {
 export interface LineIndex {
   readonly bandEnds: EndIndex
   readonly documentEnds: EndIndex
-  readonly bandLanes: LaneIndex
-  readonly scrollingLanes: LaneIndex
+  readonly bandStackTiers: StackTierIndex
+  readonly scrollingStackTiers: StackTierIndex
   readonly linesByKey: ReadonlyMap<string, readonly number[]>
 }
 
@@ -674,7 +674,7 @@ function endIndexOf(ends: IndexedEnd[]): EndIndex {
 // Spec: IMPS-2075, IMPS-2076, EL-1, EL-2
 // Why: placed ends sorted by y stand in for IMPS-2075's band-line list; a standing end has no height, so EL-1 never sees it.
 /** @purity pure */
-export function lineIndexOf(shapes: readonly DependencyGeometry[], lanes: { readonly band: LaneIndex; readonly scrolling: LaneIndex }): LineIndex {
+export function lineIndexOf(shapes: readonly DependencyGeometry[], stackTiers: { readonly band: StackTierIndex; readonly scrolling: StackTierIndex }): LineIndex {
   const band: IndexedEnd[] = []
   const scrolling: IndexedEnd[] = []
   const linesByKey = new Map<string, number[]>()
@@ -687,7 +687,7 @@ export function lineIndexOf(shapes: readonly DependencyGeometry[], lanes: { read
       ;(end.standsIn === 'band' ? band : scrolling).push({ key: at * 2 + side, top: box.top, bottom: box.bottom, x: box.x, width: box.width })
     })
   })
-  return { bandEnds: endIndexOf(band), documentEnds: endIndexOf(scrolling), bandLanes: lanes.band, scrollingLanes: lanes.scrolling, linesByKey }
+  return { bandEnds: endIndexOf(band), documentEnds: endIndexOf(scrolling), bandStackTiers: stackTiers.band, scrollingStackTiers: stackTiers.scrolling, linesByKey }
 }
 
 // Why: a pixel of room each way: the stored box moved by the shift may differ from the placed box in the last bit.

@@ -50,7 +50,7 @@ const documentWith = (fadeInDays: number, fadeOutDays: number): ReturnType<typeo
 
 const handleAt = (one: Stage, grabArea: string): Point => {
   const frame = frameOf(one.loop)
-  return pointAnswering(scanGrabAreas(frame.geometry, FADED_UID, frame.taskGroupArea), grabArea)
+  return pointAnswering(scanGrabAreas(frame.geometry, FADED_UID, frame.taskGroupLanes), grabArea)
 }
 
 const fadesOf = (one: Stage): { fadeIn: number; fadeOut: number } => {

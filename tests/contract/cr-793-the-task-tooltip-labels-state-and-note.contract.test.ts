@@ -15,7 +15,7 @@ import {
 } from '../../src/entity/document-model/document-settings/document-settings'
 import { diagnoseDelay, workingCalendarOf, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { keepTooltipsInside, tooltipElement } from '../../src/framework/dom-screen-surface/tooltips-drawing'
+import { keepTooltipsInside, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { selfAndDescendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
@@ -176,7 +176,7 @@ const progressLineOf = (wish: Wish, language: Language): string | undefined =>
 // Spec: DX-10
 const lateDaysOf = (wish: Wish): number | undefined => {
   const schedule = scheduleFor(wish)
-  return diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).lateDays.find((one) => one.uid === THE_UID)?.days
+  return diagnoseDelay({ scheduleData: schedule }, workingCalendarOf(schedule)).delays.find((one) => one.taskUid === THE_UID)?.delayWorkingDays
 }
 
 
@@ -466,7 +466,7 @@ describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels alig
 
   const drawn = (tip: Tooltip): FakeElement => {
     const built = stage()
-    return tooltipElement(built.host, tip, () => undefined) as unknown as FakeElement
+    return tooltipElement(built.host, tip, () => undefined, tooltipMarksOf()) as unknown as FakeElement
   }
   const cellWith = (root: FakeElement, text: string): FakeElement => {
     const found = selfAndDescendants(root).filter(
@@ -501,7 +501,8 @@ describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels alig
 
   it('after keepTooltipsInside every label box of one tip gets the width of the widest label, and stays right-aligned', () => {
     const built = stage()
-    const root = tooltipElement(built.host, EN, () => undefined) as unknown as FakeElement
+    const marks = tooltipMarksOf()
+    const root = tooltipElement(built.host, EN, () => undefined, marks) as unknown as FakeElement
     const layer = built.host.createElement('div') as unknown as FakeElement
     layer.append(root)
     const widths: Record<string, number> = { 'Plan:': 40, 'Assignee:': 72, '% Complete:': 64 }
@@ -512,7 +513,7 @@ describe('CR-793 TL-13 -- tooltipElement draws one box per line, the labels alig
         x: 0, y: 0, width, height: 10, top: 0, left: 0, right: width, bottom: 10,
       })
     })
-    keepTooltipsInside(layer as unknown as HTMLElement)
+    keepTooltipsInside(layer as unknown as HTMLElement, marks)
     for (const label of labels) {
       expect(styleMap(label).get('width'), (label.textContent ?? '').trim()).toBe('72px')
       expect(styleMap(label).get('text-align')).toBe('right')

@@ -74,7 +74,7 @@ const HISTORY_LIMITS = {
 const SETTINGS_LIMITS: SettingsLimits = {
   zoomMin: 0.02,
   zoomMax: 64,
-  taskGroupAreaWidthWithoutTaskGroupPanel: 982,
+  taskGroupLanesWidthWithoutTaskGroupPanel: 982,
 }
 
 const READ_AT = '2026-08-20T08:30:00Z'
@@ -131,6 +131,7 @@ function bench(): Bench {
     rasterizer: undefined,
     takeInDocument: undefined,
     shownTasks: undefined,
+    readNewTaskGroupId: () => crypto.randomUUID(),
     appShell: undefined,
     writerName: `agent under test ${benchCount}`,
     schemaVersion: TEMPLATE['grsJsonVersion'] as string,

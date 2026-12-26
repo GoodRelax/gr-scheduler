@@ -80,7 +80,7 @@ describe('IMPS-2038 -- a frame that only scrolls pulls the labels on the view, n
     const drawnPictureAt = drawnPictureHoldOf()
     drawnPictureAt(inputsAt(HERE))
     const scrolled = drawnPictureAt(inputsAt(SCROLLED))
-    expect(scrolled.geometry.pulledTo).toBe(scrolled.inputs.regions.taskGroupArea.x)
+    expect(scrolled.geometry.pulledTo).toBe(scrolled.inputs.regions.taskGroupLanes.x)
   })
 
   it('every pulled label of the scrolled frame stands where a fresh picture at that view place pulls it', () => {

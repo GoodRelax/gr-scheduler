@@ -41,7 +41,7 @@ export type FileFlowWriteForm =
   | { readonly kind: 'delayReportExport' | 'delayFixRecordExport'; readonly text: string; readonly suggestedFileName: string }
 
 // Why: the rows of the fix proposals (FR-155), carried opaquely; the shell issues them, so no edge to Schedule.
-export type FileFlowFixBundle = readonly { readonly fixRow: string }[]
+export type FileFlowFixBundle = readonly { readonly key: string }[]
 
 export interface FileFlowQuestion {
   readonly manner: string

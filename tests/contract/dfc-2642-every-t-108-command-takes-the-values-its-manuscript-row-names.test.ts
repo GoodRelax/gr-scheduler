@@ -52,6 +52,7 @@ interface ManuscriptRow {
   readonly id: string
   readonly name: string
   readonly union: string
+  readonly agent?: boolean
   readonly values?: readonly ManuscriptValue[]
   readonly edit?: { readonly set: readonly string[]; readonly clear: readonly string[] }
 }
@@ -68,7 +69,10 @@ const SHAPES: readonly ManuscriptShape[] = MANUSCRIPT.shapes
 const EXTERNAL_TYPES = new Set(Object.keys(MANUSCRIPT.externalTypes))
 const shapeNamed = (name: string): ManuscriptShape | undefined => SHAPES.find((shape) => shape.name === name)
 const isUnimplemented = (row: ManuscriptRow): boolean => row.union === 'UnimplementedDocumentCommand'
-const IMPLEMENTED = ROWS.filter((row) => !isUnimplemented(row))
+// Why: a row whose manuscript says agent: false (CM-120) is a screen-only command; the AI never sends it (CR-919).
+const isScreenOnly = (row: ManuscriptRow): boolean => row.agent === false
+const SCREEN_ONLY = ROWS.filter(isScreenOnly)
+const IMPLEMENTED = ROWS.filter((row) => !isUnimplemented(row) && !isScreenOnly(row))
 
 // Spec: T-058
 // Why: the AT- row id gives the entity and the column; the document schema generated from erd.json holds the column's shape.
@@ -334,8 +338,8 @@ describe('DFC-2642 -- the specification these cases are driven by', () => {
     expect(REQUIREMENTS_TEXT).toContain(AG_3_ATOMIC)
   })
 
-  it('the manuscript holds 49 commands, none of them in the not-implemented union, and no value is named notCarriedByT108', () => {
-    expect(ROWS).toHaveLength(49)
+  it('the manuscript holds 53 commands, none of them in the not-implemented union, and no value is named notCarriedByT108', () => {
+    expect(ROWS).toHaveLength(53)
     expect(ROWS.filter(isUnimplemented).map((row) => row.id)).toEqual([])
     expect(allValueNames().has(NOT_CARRIED)).toBe(false)
   })
@@ -346,6 +350,31 @@ describe('DFC-2642 -- the specification these cases are driven by', () => {
       for (const name of requiredNames(row)) expect(Object.keys(built), `${row.id} ${row.name}`).toContain(name)
     }
   })
+})
+
+describe('CM-120, the one screen-only row, is never taken from the AI (CR-919)', () => {
+  it('the manuscript marks exactly CM-120 editVerticalZoom as agent: false', () => {
+    expect(SCREEN_ONLY.map((row) => [row.id, row.name])).toEqual([['CM-120', 'editVerticalZoom']])
+  })
+
+  it.each(SCREEN_ONLY.map((row) => [row.id, row.name, row] as const))(
+    '%s %s (PI-20): the command its row prints is a fault at /type',
+    (_id, _name, row) => {
+      const faults = commandShapeFaults(minimalCommand(row))
+      expect(faults.map((fault) => fault.at)).toContain('/type')
+    },
+  )
+
+  it.each(SCREEN_ONLY.map((row) => [row.id, row.name, row] as const))(
+    '%s %s (AV-4, AG-3): applyCommands refuses the command its row prints as malformedRequest and nothing changes',
+    (_id, _name, row) => {
+      const { api, bench } = stage()
+      const documentBefore = JSON.stringify(bench.loop.document())
+      const outcome = write(api, [minimalCommand(row)])
+      expect(outcome.isAccepted ? null : outcome.refusal.reason).toBe('malformedRequest')
+      expect(JSON.stringify(bench.loop.document())).toBe(documentBefore)
+    },
+  )
 })
 
 describe('PI-20 commandShapeFaults, T-108 row by row', () => {

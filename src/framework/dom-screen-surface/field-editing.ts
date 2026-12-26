@@ -6,8 +6,6 @@
 import type { FieldCommit, FieldEditNotice, PropertyControl, PropertyFieldKey } from '../../adapter/screen-renderer/screen-renderer'
 import { HOST_ENTER, STYLE, made } from './dom-screen-surface'
 
-// Why: not an attribute: a key spelled into one must be parsed back, and a separator breaks that.
-export const CONTROL_KEYS = new WeakMap<object, { row: string; key: PropertyFieldKey }>()
 
 const HOST_ESCAPE_KEY = 'Escape'
 
@@ -32,11 +30,19 @@ export interface TextEntryControl {
   select?: () => void
 }
 
-export const TYPED_CONTROLS = new WeakSet<object>()
+// Why: one set per surface (RVF-51), lent to the units that draw fields; each entry goes with its control.
+export interface FieldMarks {
+  // Why: not an attribute: a key spelled into one must be parsed back, and a separator breaks that.
+  readonly controlKeys: WeakMap<object, { row: string; key: PropertyFieldKey }>
+  readonly typedControls: WeakSet<object>
+  readonly typedRows: WeakMap<object, string>
+  readonly controlPicks: WeakMap<Element, NonNullable<FieldCommit['pick']>>
+}
 
-export const TYPED_ROWS = new WeakMap<object, string>()
-
-export const CONTROL_PICKS = new WeakMap<Element, NonNullable<FieldCommit['pick']>>()
+/** @purity pure */
+export function fieldMarksOf(): FieldMarks {
+  return { controlKeys: new WeakMap(), typedControls: new WeakSet(), typedRows: new WeakMap(), controlPicks: new WeakMap() }
+}
 
 export const HOST_CHANGE = 'change'
 export const HOST_CLICK = 'click'
@@ -81,9 +87,9 @@ export function commitOnPress(entry: HTMLElement, beforeCommit: () => void): voi
 }
 
 /** @purity pure */
-function textEntryControlOf(target: unknown): TextEntryControl | null {
+function textEntryControlOf(marks: FieldMarks, target: unknown): TextEntryControl | null {
   if (target === null || typeof target !== 'object') return null
-  if (!TYPED_CONTROLS.has(target)) return null
+  if (!marks.typedControls.has(target)) return null
   const drawn = target as Partial<TextEntryControl>
   return typeof drawn.value === 'string' ? (target as TextEntryControl) : null
 }
@@ -121,11 +127,11 @@ function isSeatedNameChosenWhole(target: unknown, key: PropertyFieldKey): boolea
 
 // Why: AS-3, SK-3; a delete key would otherwise reach FR-046 and delete the task.
 /** @purity non-pure */
-function assigneeLineDeleted(event: Event): FieldCommit | null {
+function assigneeLineDeleted(marks: FieldMarks, event: Event): FieldCommit | null {
   const key = event as Partial<KeyboardEvent>
   if (!isUnchordedDeleteKey(key)) return null
-  const named = CONTROL_KEYS.get(event.target as Element)
-  const isTyped = textEntryControlOf(event.target) !== null
+  const named = marks.controlKeys.get(event.target as Element)
+  const isTyped = textEntryControlOf(marks, event.target) !== null
   const drawn = named !== undefined && (!isTyped || isSeatedNameChosenWhole(event.target, named.key)) ? named : undefined
   if (drawn === undefined || drawn.key.holder !== 'assignment' || key.shiftKey === true) return null
   if (typeof event.preventDefault === 'function') event.preventDefault()
@@ -135,19 +141,19 @@ function assigneeLineDeleted(event: Event): FieldCommit | null {
 }
 
 /** @purity pure */
-function rowOf(control: TextEntryControl): string {
-  return CONTROL_KEYS.get(control)?.row ?? TYPED_ROWS.get(control) ?? ''
+function rowOf(marks: FieldMarks, control: TextEntryControl): string {
+  return marks.controlKeys.get(control)?.row ?? marks.typedRows.get(control) ?? ''
 }
 
 /** @purity pure */
-function fieldCommitOf(target: unknown): FieldCommit | null {
+function fieldCommitOf(marks: FieldMarks, target: unknown): FieldCommit | null {
   if (target === null || typeof target !== 'object') return null
-  const named = CONTROL_KEYS.get(target as Element)
+  const named = marks.controlKeys.get(target as Element)
   if (named === undefined) return null
   const input = target as HTMLInputElement
   const text = input.type === 'checkbox' ? String(input.checked) : input.value
-  const pick = CONTROL_PICKS.get(target as Element)
-  CONTROL_PICKS.delete(target as Element)
+  const pick = marks.controlPicks.get(target as Element)
+  marks.controlPicks.delete(target as Element)
   return pick === undefined ? { row: named.row, key: named.key, text } : { row: named.row, key: named.key, text, pick }
 }
 
@@ -158,14 +164,14 @@ export const SETTLED_AS_ONE_ATTRIBUTE = 'data-settled-as-one'
 
 // Spec: FX-5
 /** @purity semi-pure-mutable */
-function rowEntrancesOf(target: unknown): readonly TextEntryControl[] {
-  const control = textEntryControlOf(target)
-  const named = control === null ? undefined : CONTROL_KEYS.get(target as Element)
+function rowEntrancesOf(marks: FieldMarks, target: unknown): readonly TextEntryControl[] {
+  const control = textEntryControlOf(marks, target)
+  const named = control === null ? undefined : marks.controlKeys.get(target as Element)
   const line = (target as Partial<Element>).parentElement?.closest?.(FIELD_ROW_SELECTOR)
   if (named === undefined || line === null || line === undefined) return []
   if (line.getAttribute(SETTLED_AS_ONE_ATTRIBUTE) !== 'true') return []
-  const drawn = [...line.querySelectorAll(FIELD_ROW_SELECTOR)].filter((one) => CONTROL_KEYS.get(one)?.row === named.row)
-  const entrances = drawn.map(textEntryControlOf).filter((one): one is TextEntryControl => one !== null)
+  const drawn = [...line.querySelectorAll(FIELD_ROW_SELECTOR)].filter((one) => marks.controlKeys.get(one)?.row === named.row)
+  const entrances = drawn.map((one) => textEntryControlOf(marks, one)).filter((one): one is TextEntryControl => one !== null)
   return entrances.length > 1 ? entrances : []
 }
 
@@ -178,7 +184,7 @@ function isDateEntry(control: unknown): boolean {
 // Spec: IN-6, FR-031
 // Why: a keyed date changes at every digit (year 2 is 0002), so it waits; a calendar pick or an emptying does not.
 /** @purity non-pure */
-function keyedDateOf() {
+function keyedDateOf(marks: FieldMarks) {
   let isKeyed = false
   return {
     /** @purity non-pure */
@@ -195,7 +201,7 @@ function keyedDateOf() {
     settle: (held: TextEntryControl | null, valueAtFocus: string): FieldCommit | null => {
       const wasKeyed = isKeyed
       isKeyed = false
-      const commit = wasKeyed && held !== null ? fieldCommitOf(held) : null
+      const commit = wasKeyed && held !== null ? fieldCommitOf(marks, held) : null
       return commit !== null && commit.text !== valueAtFocus ? commit : null
     },
   }
@@ -205,7 +211,7 @@ function keyedDateOf() {
 // Why: a row of several entrances settles once, on Enter or when the focus leaves the row: a
 // commit on each entrance's change made one settle two commands and two undo steps (DFC-2223).
 /** @purity non-pure */
-function jointRowOf() {
+function jointRowOf(marks: FieldMarks) {
   let entrances: readonly TextEntryControl[] = []
   let textsAtStart: readonly string[] = []
   const holds = (target: unknown): boolean => entrances.includes(target as TextEntryControl)
@@ -214,7 +220,7 @@ function jointRowOf() {
     /** @purity non-pure */
     enter: (target: unknown): void => {
       if (holds(target)) return
-      entrances = rowEntrancesOf(target)
+      entrances = rowEntrancesOf(marks, target)
       textsAtStart = entrances.map((one) => one.value)
     },
     restore: (): void => entrances.forEach((one, at) => (one.value = textsAtStart[at] ?? '')),
@@ -224,7 +230,7 @@ function jointRowOf() {
       const isMoved = settled.some((one, at) => one.value !== textsAtStart[at])
       entrances = []
       textsAtStart = []
-      const commits = settled.map(fieldCommitOf).filter((one): one is FieldCommit => one !== null)
+      const commits = settled.map((one) => fieldCommitOf(marks, one)).filter((one): one is FieldCommit => one !== null)
       const [first] = commits
       if (!isMoved || first === undefined) return null
       return { ...first, entrances: commits.map(({ key, text }) => ({ key, text })) }
@@ -280,13 +286,10 @@ function documentTitleEntryOf(field: SurfaceDocumentTitleFieldState): TextEntryC
   return field.kind === 'closed' ? null : field.entry
 }
 
-// Why: the surfaces whose fields settle as the panel's do; the IN-4 field rung leaves a field for its holder.
-const HOLDERS_OF_FIELDS = new WeakSet<object>()
-
 // Spec: IN-6, SK-19, FR-088, WC-4, WC-8
 // Why: a surface's fields settle as the panel's do (T-344): every listener set on the panel is set on it too.
 /** @purity non-pure */
-function fieldListenersOf(propertiesPanel: HTMLElement) {
+function fieldListenersOf(propertiesPanel: HTMLElement, holdersOfFields: WeakSet<object>) {
   const listened: (readonly [string, (event: Event) => void])[] = []
   return {
     /** @purity non-pure */
@@ -297,7 +300,7 @@ function fieldListenersOf(propertiesPanel: HTMLElement) {
     /** @purity non-pure */
     watchAlso: (fields: HTMLElement): void => {
       listened.forEach(([type, listener]) => fields.addEventListener(type, listener))
-      HOLDERS_OF_FIELDS.add(fields)
+      holdersOfFields.add(fields)
     },
   }
 }
@@ -314,6 +317,9 @@ const DOCUMENT_TITLE_KEY: PropertyFieldKey = { holder: 'project', column: 'title
 interface FieldEditingHands {
   readonly host: Document
   readonly propertiesPanel: HTMLElement
+  readonly marks: FieldMarks
+  // Why: the surfaces whose fields settle as the panel's do; the IN-4 field rung leaves a field for its holder.
+  readonly holdersOfFields: WeakSet<object>
   readonly listen: (type: string, listener: (event: Event) => void) => void
   readonly noteFieldEdit: (kind: FieldEditNotice['kind'], row: string) => void
   readonly keepFieldCommit: (commit: FieldCommit | null) => void
@@ -321,9 +327,11 @@ interface FieldEditingHands {
   readonly isPressTakenByStandingNotice: (key: unknown) => boolean
 }
 
+type FieldHolds = Pick<FieldEditingHands, 'marks' | 'holdersOfFields'>
+
 // Spec: NT-8
 /** @purity non-pure */
-function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, listen: FieldEditingHands['listen']) {
+function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, listen: FieldEditingHands['listen'], fieldHolds: FieldHolds) {
   let fieldCommit: FieldCommit | null = null
   // Why: its own slot, so the URL settled later on the same row does not overwrite the title the paste filled.
   let pastedTitleCommit: FieldCommit | null = null
@@ -334,6 +342,7 @@ function fieldEditingHandsOf(host: Document, propertiesPanel: HTMLElement, liste
   const hands: FieldEditingHands = {
     host,
     propertiesPanel,
+    ...fieldHolds,
     listen,
     /** @purity non-pure */
     noteFieldEdit: (kind: FieldEditNotice['kind'], row: string): void => {
@@ -398,8 +407,8 @@ interface PastedTitle {
 function panelFieldHoldOf(hands: FieldEditingHands): PanelFieldHold {
   return {
     hands,
-    jointRow: jointRowOf(),
-    keyedDate: keyedDateOf(),
+    jointRow: jointRowOf(hands.marks),
+    keyedDate: keyedDateOf(hands.marks),
     typedControlsByTaskGroup: new Map<string, TextEntryControl>(),
     currentSurfacePanelFieldHoldState: surfacePanelFieldHoldStateMachine.initial,
     takenBack: null,
@@ -414,8 +423,8 @@ function movePanelFieldHold(panel: PanelFieldHold, next: SurfacePanelFieldHoldSt
   panel.currentSurfacePanelFieldHoldState = next
   if (was === now) return
   if (was !== null) settlePastedTitle(panel, was)
-  if (was !== null) panel.hands.noteFieldEdit('ended', rowOf(was))
-  if (now !== null) panel.hands.noteFieldEdit('began', rowOf(now))
+  if (was !== null) panel.hands.noteFieldEdit('ended', rowOf(panel.hands.marks, was))
+  if (now !== null) panel.hands.noteFieldEdit('began', rowOf(panel.hands.marks, now))
 }
 
 /** @purity non-pure */
@@ -448,7 +457,7 @@ function focusHolder(holder: HTMLElement): void {
 function holderOf(panel: PanelFieldHold, control: TextEntryControl): HTMLElement {
   let node = (control as Partial<HTMLElement>).parentElement ?? null
   for (; node !== null && node !== undefined; node = node.parentElement) {
-    if (node === panel.hands.propertiesPanel || HOLDERS_OF_FIELDS.has(node)) return node
+    if (node === panel.hands.propertiesPanel || panel.hands.holdersOfFields.has(node)) return node
   }
   return panel.hands.propertiesPanel
 }
@@ -456,7 +465,7 @@ function holderOf(panel: PanelFieldHold, control: TextEntryControl): HTMLElement
 // Spec: FR-031, UN-3
 /** @purity non-pure */
 function keepFieldChange(panel: PanelFieldHold, event: Event): void {
-  const commit = fieldCommitOf(event.target)
+  const commit = fieldCommitOf(panel.hands.marks, event.target)
   if (commit === null || panel.jointRow.holds(event.target)) return
   const target: unknown = event.target
   const back = panel.takenBack
@@ -483,11 +492,11 @@ function holdPanelFieldOnFocus(panel: PanelFieldHold, event: Event): void {
   panel.takenBack = null
   panel.jointRow.enter(event.target)
   // Why: the holder itself takes the focus after the IN-4 field rung; it holds no control.
-  if (event.target === panel.hands.propertiesPanel || HOLDERS_OF_FIELDS.has(event.target as object)) {
+  if (event.target === panel.hands.propertiesPanel || panel.hands.holdersOfFields.has(event.target as object)) {
     movePanelFieldHold(panel, surfacePanelFieldHoldStateMachine.initial)
     return
   }
-  const control = textEntryControlOf(event.target)
+  const control = textEntryControlOf(panel.hands.marks, event.target)
   const isSameEdit = control !== null && control === heldTextOf(panel.currentSurfacePanelFieldHoldState)?.control
   if (isSameEdit) return
   movePanelFieldHold(panel, panelFieldHoldOnFocus(control))
@@ -530,7 +539,7 @@ function takeBackPastedTitle(panel: PanelFieldHold, addressControl: TextEntryCon
 // commits nothing; one press empties the whole field, which commits as an emptied field does.
 /** @purity non-pure */
 function answerPanelDeleteOrDateKey(panel: PanelFieldHold, event: Event): void {
-  panel.hands.keepFieldCommit(assigneeLineDeleted(event))
+  panel.hands.keepFieldCommit(assigneeLineDeleted(panel.hands.marks, event))
   const held = heldTextOf(panel.currentSurfacePanelFieldHoldState)
   if (held === null || !isDateEntry(held.control)) return
   const key = event as Partial<KeyboardEvent>
@@ -546,7 +555,7 @@ function settlePanelFieldOnEnter(panel: PanelFieldHold, event: Event): void {
   const held = heldTextOf(panel.currentSurfacePanelFieldHoldState)
   if (held === null || !isPlainEnter(event)) return
   if (panel.hands.isPressTakenByStandingNotice(HOST_ENTER)) return
-  const commit = fieldCommitOf(event.target)
+  const commit = fieldCommitOf(panel.hands.marks, event.target)
   if (commit === null) return
   settleHeldCommit(panel, held, commit)
   movePanelFieldHold(panel, heldTextAs(held, commit.text))
@@ -560,12 +569,12 @@ function settlePanelFieldOnPressOutside(panel: PanelFieldHold, event: Event): vo
   const pressedOn: unknown = (event as { target?: unknown }).target
   if (pressedOn === (held.control as unknown) || panel.jointRow.holds(pressedOn)) return
 
-  const commit = fieldCommitOf(held.control)
+  const commit = fieldCommitOf(panel.hands.marks, held.control)
   const isJointRow = settleHeldCommit(panel, held, commit)
   const valueAtFocus = !isJointRow && commit !== null ? commit.text : held.valueAtFocus
   movePanelFieldHold(panel, heldTextAs(held, valueAtFocus))
 
-  if (textEntryControlOf(pressedOn) !== null) return
+  if (textEntryControlOf(panel.hands.marks, pressedOn) !== null) return
 
   letGoOfHeldText(panel, held.control)
 }
@@ -601,7 +610,7 @@ function keyWithoutColumnOf(key: PropertyFieldKey): string {
 function titleControlOf(panel: PanelFieldHold, address: PropertyFieldKey): { readonly control: HTMLInputElement; readonly row: string; readonly key: PropertyFieldKey } | null {
   const holder = keyWithoutColumnOf(address)
   for (const drawn of panel.hands.propertiesPanel.querySelectorAll(FIELD_ROW_SELECTOR)) {
-    const named = CONTROL_KEYS.get(drawn)
+    const named = panel.hands.marks.controlKeys.get(drawn)
     if (named === undefined || named.key.column !== HYPERLINK_TITLE_COLUMN || keyWithoutColumnOf(named.key) !== holder) continue
     return { control: drawn as HTMLInputElement, row: named.row, key: named.key }
   }
@@ -621,8 +630,8 @@ function typeIntoControl(host: Document, control: TextEntryControl, text: string
 // Why: a copied link carries its page name as its words; it replaces the whole address but keeps a written title.
 /** @purity non-pure */
 function fillHyperlinkOnPaste(panel: PanelFieldHold, event: Event): void {
-  const control = textEntryControlOf(event.target)
-  const named = control === null ? undefined : CONTROL_KEYS.get(event.target as Element)
+  const control = textEntryControlOf(panel.hands.marks, event.target)
+  const named = control === null ? undefined : panel.hands.marks.controlKeys.get(event.target as Element)
   if (control === null || named === undefined || named.key.column !== HYPERLINK_ADDRESS_COLUMN) return
   const pasted = pastedHyperlinkOf(event)
   if (pasted === null) return
@@ -719,8 +728,8 @@ function openDocumentTitleField(documentTitle: DocumentTitleField): void {
   drawn.setAttribute('data-field-row', DOCUMENT_TITLE_TASK_GROUP)
   const entry = drawn as HTMLElement & TextEntryControl
   entry.value = documentTitle.documentTitleShown
-  CONTROL_KEYS.set(drawn, { row: DOCUMENT_TITLE_TASK_GROUP, key: DOCUMENT_TITLE_KEY })
-  TYPED_CONTROLS.add(drawn)
+  documentTitle.hands.marks.controlKeys.set(drawn, { row: DOCUMENT_TITLE_TASK_GROUP, key: DOCUMENT_TITLE_KEY })
+  documentTitle.hands.marks.typedControls.add(drawn)
   // Trap: the field goes inside the box, not in its place, or a point on the name answers no part.
   box.replaceChildren(drawn)
   documentTitle.currentSurfaceDocumentTitleFieldState = { kind: 'open', entry, valueAtFocus: documentTitle.documentTitleShown }
@@ -750,7 +759,7 @@ function settleDocumentTitle(documentTitle: DocumentTitleField): void {
     return
   }
   if (field.entry.value === field.valueAtFocus) return
-  const commit = fieldCommitOf(field.entry)
+  const commit = fieldCommitOf(documentTitle.hands.marks, field.entry)
   if (commit === null) return
   documentTitle.hands.keepFieldCommit(commit)
   documentTitle.currentSurfaceDocumentTitleFieldState = { ...field, valueAtFocus: commit.text }
@@ -903,9 +912,10 @@ function settleFieldsOnPressOutside(unlock: WatermarkUnlockHold, documentTitle: 
 
 // Spec: IMPS-3
 /** @purity non-pure */
-export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
-  const { listen, watchAlso } = fieldListenersOf(propertiesPanel)
-  const shared = fieldEditingHandsOf(host, propertiesPanel, listen)
+export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement, marks: FieldMarks) {
+  const holdersOfFields = new WeakSet<object>()
+  const { listen, watchAlso } = fieldListenersOf(propertiesPanel, holdersOfFields)
+  const shared = fieldEditingHandsOf(host, propertiesPanel, listen, { marks, holdersOfFields })
   const panel = panelFieldHoldOf(shared.hands)
   const documentTitle = documentTitleFieldOf(shared.hands)
   const unlock = watermarkUnlockHoldOf(shared.hands)
@@ -936,7 +946,7 @@ export function fieldEditingOf(host: Document, propertiesPanel: HTMLElement) {
     /** @purity semi-pure-mutable */
     isTextEntryFocused: (): boolean => {
       const active = activeElementOf(host)
-      return textEntryControlOf(active) !== null || (active !== undefined && active !== null && active === (unlock.watermarkUnlockEntry as unknown))
+      return textEntryControlOf(marks, active) !== null || (active !== undefined && active !== null && active === (unlock.watermarkUnlockEntry as unknown))
     },
     takeBackTextEntry: (): boolean => takeBackPanelField(panel) || takeBackDocumentTitle(documentTitle) || takeBackWatermarkUnlock(unlock),
   }

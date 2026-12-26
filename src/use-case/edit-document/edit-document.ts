@@ -10,6 +10,8 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
+  dayOf,
+  instantOf,
   scheduleViolations,
   type Assignment,
   type BaselineTask,
@@ -174,6 +176,7 @@ export type CommandRefusalReason =
   | 'noCalendar'
   | 'fillAndStrokeBothInvisible'
   | 'finishBeforeStart'
+  | 'actualFinishBeforeActualStart'
   | 'lastDayBeforeFirstDay'
   | 'slopeWithoutFinish'
   | 'slopeLongerThanTask'
@@ -200,15 +203,14 @@ export type CommandRefusalReason =
   | 'notImplemented'
   | 'fieldSetAndCleared'
 
-// Spec: AV-22, AG-3
+// Spec: AV-22, AG-3, AG-15
+// Why: no field names a retired name: a retired name is refused by the schema check like any other fault (JDG-4836).
 export interface CommandRefusal {
   readonly commandIndex: number
   readonly commandType: string
   readonly jsonPointer?: string
   readonly reason: CommandRefusalReason
   readonly message: string
-  readonly sentName?: string
-  readonly replacementName?: string
   readonly min?: number
   readonly max?: number
 }
@@ -232,7 +234,7 @@ const REASON_OF_INVARIANT: Readonly<Record<string, CommandRefusalReason>> = {
   'IV-18': 'taskGroupParentCycle',
   'IV-19': 'lastTaskGroupBeforeFirst',
   'IV-20': 'noTaskGroup',
-  'IV-21': 'finishBeforeStart',
+  'IV-21': 'actualFinishBeforeActualStart',
   'IV-22': 'milestoneShapeMismatch',
   'IV-24': 'invalidWorkingTimes',
   'IV-25': 'hyperlinkSchemeNotAllowed',
@@ -248,7 +250,7 @@ export function reasonOfInvariant(rule: InvariantRow): CommandRefusalReason {
 const REASON_OF_RULE: Readonly<Record<string, CommandRefusalReason>> = {
   'IV-1': 'duplicateKey', 'IV-2': 'notFound', 'IV-9': 'fillAndStrokeBothInvisible', 'IV-11': 'slopeWithoutFinish',
   'IV-12': 'slopeLongerThanTask', 'IV-14': 'unusableDate', 'IV-19': 'lastTaskGroupBeforeFirst',
-  'IV-21': 'finishBeforeStart', 'IV-24': 'invalidWorkingTimes', 'IV-25': 'hyperlinkSchemeNotAllowed',
+  'IV-21': 'actualFinishBeforeActualStart', 'IV-24': 'invalidWorkingTimes', 'IV-25': 'hyperlinkSchemeNotAllowed',
   'AT-110': 'notFound', 'AT-116': 'notFound', 'FR-004': 'notFound', 'FR-005': 'notFound', 'FR-007': 'notFound',
   'FR-008': 'notFound', 'FR-009': 'notFound', 'FR-032': 'notFound', 'FR-042': 'notFound', 'FR-099': 'notFound',
   'FR-155': 'notFound', 'FR-046': 'unusableDate', 'FR-159': 'unusableDate', 'PF-8': 'unusableDate',
@@ -510,6 +512,22 @@ export function unwrittenEditRefusal(command: string, unwritten: { readonly poin
   return reject(command, 'T-108', `${unwritten.pointer} ${what}`, unwritten.fault)
 }
 
+// Spec: IV-14, T-108, JDG-3261
+// Why: a command's date-time is the one GRS JSON form (seconds written, no zone) and names an instant as IV-14 reads it;
+// the read of a file keeps its own reading (CR-920 settles zones there), so only the command side is this strict.
+const COMMAND_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/
+const COMMAND_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+/** @purity pure */
+export function isCommandDateTime(value: unknown): value is string {
+  return typeof value === 'string' && COMMAND_DATE_TIME.test(value) && instantOf(value) !== null
+}
+
+/** @purity pure */
+export function isCommandDay(value: unknown): value is string {
+  return typeof value === 'string' && COMMAND_DAY.test(value) && dayOf(value) !== null
+}
+
 // Spec: AV-4, IV-25, JDG-3185, JDG-3314
 // Why: the command reads the address as the document invariant IV-25 reads it, through T-220 itself.
 /** @purity pure */
@@ -596,6 +614,10 @@ const COMMAND_KINDS_BY_UNION = {
     'pinTaskGroup',
     'unpinTaskGroup',
     'zoomToFit',
+    'verticalZoomIn',
+    'verticalZoomOut',
+    'verticalZoomTo',
+    'editVerticalZoom',
   ],
 } as const
 // </generated>
@@ -669,7 +691,68 @@ export function editDocument(
     ])
   }
   const result = run(document, command, limits, defaultTaskGroupName, drawnTips)
-  return withinUidCeiling(command, withinActualOrder(document, command, result))
+  return withCarriedPositionsKept(document, withinUidCeiling(command, withinActualOrder(document, command, result)))
+}
+
+// Spec: CD-7, AT-183, AT-187, AT-191, AT-195
+// Why: each list a carried element may follow, with the key that names the row it follows.
+const CARRIED_POSITIONS = [
+  { rows: 'calendars', carried: 'passthroughCalendars', key: 'precedingCalendarUid' },
+  { rows: 'tasks', carried: 'passthroughTasks', key: 'precedingTaskUid' },
+  { rows: 'resources', carried: 'passthroughResources', key: 'precedingResourceUid' },
+  { rows: 'assignments', carried: 'passthroughAssignments', key: 'precedingAssignmentUid' },
+] as const
+
+type CarriedElement = Readonly<Record<string, unknown>>
+
+// Spec: CD-7, JDG-3613
+// Why: one place after every command, so each way a row goes (a cascade, a whole subtree, a bundle) is covered, and
+// the undo step holds the keys as they were. A moved row keeps its uid, so its key is never rewritten.
+/** @purity pure */
+function withCarriedPositionsKept(before: Document, result: EditResult): EditResult {
+  if (!result.ok || result.document.scheduleData === before.scheduleData) return result
+  const parts: Record<string, readonly CarriedElement[]> = {}
+  for (const position of CARRIED_POSITIONS) {
+    const held = before.scheduleData[position.rows] as readonly { readonly uid: number }[] | undefined
+    const rows = result.document.scheduleData[position.rows] as readonly { readonly uid: number }[] | undefined
+    const carried = result.document.scheduleData[position.carried] as readonly CarriedElement[] | undefined
+    if (held === undefined || held === rows || carried === undefined || carried.length === 0) continue
+    const moved = keysAfterDeletion(held, rows ?? NO_ROWS)
+    if (moved.size === 0) continue
+    const rewritten = carried.map((element) => carriedElementRekeyed(element, position.key, moved))
+    if (rewritten.some((element, index) => element !== carried[index])) parts[position.carried] = rewritten
+  }
+  if (Object.keys(parts).length === 0) return result
+  return acceptedEdit(withScheduleData(result.document, parts), result.report)
+}
+
+// Spec: CD-7
+// Why: each deleted uid maps to the nearest row before it that stays, or to undefined when none stays before it.
+/** @purity pure */
+function keysAfterDeletion(
+  held: readonly { readonly uid: number }[],
+  rows: readonly { readonly uid: number }[],
+): ReadonlyMap<number, number | undefined> {
+  const kept = new Set(rows.map((row) => row.uid))
+  const moved = new Map<number, number | undefined>()
+  let nearest: number | undefined
+  for (const row of held) {
+    if (kept.has(row.uid)) nearest = row.uid
+    else moved.set(row.uid, nearest)
+  }
+  return moved
+}
+
+// Spec: CD-7
+/** @purity pure */
+function carriedElementRekeyed(
+  element: CarriedElement,
+  key: string,
+  moved: ReadonlyMap<number, number | undefined>,
+): CarriedElement {
+  const named = element[key]
+  if (typeof named !== 'number' || !moved.has(named)) return element
+  return withOptional(element, key, moved.get(named))
 }
 
 // Spec: IMPS-403

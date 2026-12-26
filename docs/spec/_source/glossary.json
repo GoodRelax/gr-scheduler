@@ -1696,8 +1696,8 @@
     "ja": "名は指すものを言う"
    },
    "definition": {
-    "en": "Priority 9: a name says what it points at. The only abbreviations are `uid`, `id`, Px and Utc, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
-    "ja": "優先 9: 名は、指すものを言う。略は `uid`・`id`・Px・Utc と、Web の決まりが使う語 dx・dy・min・max・hex だけ。形式の名 MSPDI は固有の名で、略に数えない。`ownerFreeKeys` に勝つ: `scheduleDataTimeZone` は、読み違えないよう持ち主の名を残す。"
+    "en": "Priority 9: a name says what it points at. The rule applies NEIM (Name Explaining Its Meaning, rule 07) to the names of GRS JSON. The only abbreviations are `uid`, `id`, Px, Utc and Url, and the words of web standards dx, dy, min, max and hex. The format name MSPDI is a proper name and counts as no abbreviation. The rule wins over `ownerFreeKeys`: `scheduleDataTimeZone` keeps the owner name so that a reader reads it right.",
+    "ja": "優先 9: 名は、指すものを言う。規則 07 の NEIM（名前から意味を読み取れること）を GRS JSON の名に当てた決まり。略は `uid`・`id`・Px・Utc・Url と、Web の決まりが使う語 dx・dy・min・max・hex だけ。形式の名 MSPDI は固有の名で、略に数えない。`ownerFreeKeys` に勝つ: `scheduleDataTimeZone` は、読み違えないよう持ち主の名を残す。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -1737,8 +1737,8 @@
     "ja": "判別子は type"
    },
    "definition": {
-    "en": "Priority 11: the discriminator that selects the set of keys of its object is `type`. A name that ends in Type serves only a classification that would otherwise take the name type. An enumeration of a state, a direction or a level takes a name that says what it is (`showMode`, `taskPlacementDirection`, `fontSizePreset`). The word kind names no key.",
-    "ja": "優先 11: 自分の欄の組を選ぶ判別子は `type`。Type で終わる名は、名が type になりそうな分類だけに使う。状態・向き・段などの列挙は、それが何かを言う名にする（`showMode`・`taskPlacementDirection`・`fontSizePreset`）。kind は使わない。"
+    "en": "Priority 11: the discriminator that selects the set of keys of its object is `type`. A name that ends in Type serves only a classification that would otherwise take the name type. An enumeration of a state, a direction or a level takes a name that says what it is (`showMode`, `taskPlacementDirection`, `fontSizePreset`). The word kind names no key. The discriminator `type` is required in the object that has it.",
+    "ja": "優先 11: 自分の欄の組を選ぶ判別子は `type`。Type で終わる名は、名が type になりそうな分類だけに使う。状態・向き・段などの列挙は、それが何かを言う名にする（`showMode`・`taskPlacementDirection`・`fontSizePreset`）。kind は使わない。判別子 `type` は、`type` を持つ物の中で必須。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -1821,8 +1821,8 @@
     "ja": "量は単位で終える"
    },
    "definition": {
-    "en": "Priority 15: a quantity ends in its unit (Px, Percent, Minutes, WorkingDays and so on). An object that holds only quantities of one unit puts the unit on the object name and leaves it off its inner keys (`bodyOffsetPx` with `dx` and `dy`).",
-    "ja": "優先 15: 量は単位で終える（Px・Percent・Minutes・WorkingDays など）。同じ単位の量だけを持つ物は、物の名に単位を付け、中のキーには付けない（`bodyOffsetPx` の `dx`・`dy`）。"
+    "en": "Priority 15: a quantity ends in its unit (Px, Percent, Minutes, WorkingDays and so on). An object that holds only quantities of one unit puts the unit on the object name and leaves it off its inner keys (`bodyOffsetPx` with `dx` and `dy`). A number with no unit ends in what it counts: a count ends in Count, the depth of a tree in Depth, and a position counts from 0 and ends in Index (`siblingIndex`); no key ends in Order. The three paging words `offset`, `nextOffset` and `limit` keep their common names and also count from 0.",
+    "ja": "優先 15: 量は単位で終える（Px・Percent・Minutes・WorkingDays など）。同じ単位の量だけを持つ物は、物の名に単位を付け、中のキーには付けない（`bodyOffsetPx` の `dx`・`dy`）。単位の無い数は、何を数えるかで終える: 個数は Count、木の深さは Depth、何番目かは 0 から数えて Index で終える（`siblingIndex`）。Order で終えるキーは使わない。ページ送りの 3 語 `offset`・`nextOffset`・`limit` は通り名のままで、0 から数える。"
    },
    "xGroup": "designPrinciples",
    "xParent": "namingRules",
@@ -3043,7 +3043,7 @@
      "version": "CR-881",
      "reason": {
       "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
-      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの名 Expand Below・Collapse Below は Below のまま残す。"
      },
      "basis": [
       "JDG-4557",
@@ -3055,7 +3055,7 @@
      "version": "CR-881",
      "reason": {
       "en": "The specification writes the same word as the screen (BGQA33 question 4). The English label names what the term holds; the button labels Expand Below and Collapse Below keep Below.",
-      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの札 Expand Below・Collapse Below は Below のまま残す。"
+      "ja": "仕様書も画面と同じ語で書く（BGQA33 の問 4）。英語の名は語が指すものを言う。ボタンの名 Expand Below・Collapse Below は Below のまま残す。"
      },
      "basis": [
       "JDG-4557",
@@ -3098,9 +3098,12 @@
    },
    "definition": {
     "en": "Collapsed: the picture that a person's folds and retracts, the vertical zoom and the pins decide does not draw the task group (rows TD-1 to TD-7 of table T-329). The levels the vertical zoom leaves out are collapsed too; a row drawn because of a pin is not. A task group that the schedule filter does not draw (TD-8), or that is only scrolled off the screen, is not collapsed. The folding controls are faint by this term. Where only a person's own fold is meant, write \"collapsed by a person\".",
-    "ja": "折りたたまれている: 人の折りたたみと格納・縦の倍率・ピン止めの 3 つで決まる絵が、そのタスクグループを描かないこと（表 T-329 の TD-1 〜 TD-7）。縦の倍率で省いた段も含み、ピン止めで描いている行は含まない。日程抽出で描かないこと（TD-8）と、スクロールで画面の外にあるだけのことは含まない。折りたたみの操作子の濃さは、この語で決める。人が手でたたんだことだけを言うときは「人が折りたたんだ」と書く。"
+    "ja": "折りたたまれている: 人の折りたたみと格納・縦の倍率・ピン止めの 3 つで決まる絵が、そのタスクグループを描かないこと（表 T-329 の TD-1 〜 TD-7）。縦の倍率で省いた段も含み、ピン止めで描いている行は含まない。日程抽出で描かないこと（TD-8）と、スクロールで画面の外にあるだけのことは含まない。折りたたみのボタンの濃さは、この語で決める。人が手でたたんだことだけを言うときは「人が折りたたんだ」と書く。"
    },
    "xGroup": "scheduleConcepts",
+   "checkedBasis": [
+    "JDG-4555"
+   ],
    "xUses": [
     "spec",
     "screen"
@@ -3665,7 +3668,7 @@
    },
    "definition": {
     "en": "End Task: the place where GRS measures the delay of the schedule. End tasks are the tasks and milestones at the ends of the dependency chains.",
-    "ja": "末端タスク: 日程の遅れを測る所。依存の連なりの最後にあるタスクとマイルストーン。"
+    "ja": "末端タスク: スケジュールの遅れを測る所。依存の連なりの最後にあるタスクとマイルストーン。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -3759,8 +3762,8 @@
     "ja": "ボトルネック経路"
    },
    "definition": {
-    "en": "Bottleneck path: the ancestor tasks of a bottleneck, from the top of the WBS down to the bottleneck.",
-    "ja": "ボトルネック経路: WBS の上からボトルネックまでの、ボトルネックの祖先のタスク。"
+    "en": "Bottleneck path: the ancestor tasks of a bottleneck, from the top of the WBS down to the bottleneck. readDelayDiagnosis marks the tasks of a bottleneck path with the diagnosis mark bottleneckPath in diagnosisMarks. The list bottleneckAncestorTaskUids of a bottleneck is a separate list: the ancestor tasks from the parent of the bottleneck up to the top.",
+    "ja": "ボトルネック経路: WBS の上からボトルネックまでの、ボトルネックの祖先のタスク。readDelayDiagnosis は、ボトルネック経路のタスクに diagnosisMarks の診断の印 bottleneckPath を付ける。ボトルネックの bottleneckAncestorTaskUids は別の並びで、ボトルネックの親から最上位までの祖先のタスクを持つ。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -3805,8 +3808,8 @@
     "ja": "疑義"
    },
    "definition": {
-    "en": "Suspicion: a task that holds a set of values that fit together but look unlikely against the dependencies, the parent-child links or the status date. GRS stops short of calling this set an error. The Unreliable finding handles contradictions between values.",
-    "ja": "疑義: 両立はするが、依存・親子・基準日と照らすとありそうにない値の組を持つタスク。GRS は、これを誤りと断定しない。値どうしの矛盾は「信用できない」が扱う。"
+    "en": "Suspicion: a task that holds a set of values that fit together but look unlikely against the dependencies, the parent-child links or the status date. GRS stops short of calling this set an error. The Unreliable finding handles contradictions between values. Suspicion is also one status of the Delay Diagnosis Report table, apart from Omission.",
+    "ja": "疑義: 両立はするが、依存・親子・基準日と照らすとありそうにない値の組を持つタスク。GRS は、これを誤りと断定しない。値どうしの矛盾は「信用できない」が扱う。疑義は、遅延診断レポートの表のステータスの 1 つでもあり、記載漏れとは別のステータスである。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -3828,8 +3831,8 @@
     "ja": "記載漏れ"
    },
    "definition": {
-    "en": "Omission: a task that leaves empty an actual date-time or a parent that it should have. One example is a task whose actual start is empty, although all the dependency ends that gate its start have occurred and its planned start comes before the status date.",
-    "ja": "記載漏れ: 書くべき実績の日時、または親が空のままのタスク。たとえば、着手を縛る依存の端がすべて起きていて、予定の開始が基準日より前なのに、実績の開始が空のタスク。"
+    "en": "Omission: a task that leaves empty an actual date-time or a parent that it should have. One example is a task whose actual start is empty, although all the dependency ends that gate its start have occurred and its planned start comes before the status date. Omission is also one status of the Delay Diagnosis Report table, apart from Suspicion.",
+    "ja": "記載漏れ: 書くべき実績の日時、または親が空のままのタスク。たとえば、着手を縛る依存の端がすべて起きていて、予定の開始が基準日より前なのに、実績の開始が空のタスク。記載漏れは、遅延診断レポートの表のステータスの 1 つでもあり、疑義とは別のステータスである。"
    },
    "xGroup": "scheduleConcepts",
    "xParent": "delayDiagnosis",
@@ -3893,7 +3896,7 @@
   {
    "key": "fixProposal",
    "label": {
-    "en": "Fix Proposals",
+    "en": "Fix Proposal",
     "ja": "修正案"
    },
    "definition": {
@@ -4136,8 +4139,8 @@
     "ja": "hexColor"
    },
    "definition": {
-    "en": "The color value for this theme.",
-    "ja": "このテーマでの色の値。"
+    "en": "The color value for this theme, written as # and six lowercase hexadecimal digits (#rrggbb).",
+    "ja": "このテーマで使う色を、# と小文字の 16 進の 6 桁（#rrggbb）で書いた値。"
    },
    "renames": [
     {
@@ -4422,8 +4425,8 @@
     "ja": "dimGray"
    },
    "definition": {
-    "en": "The palette color dim gray.",
-    "ja": "パレット色の暗い灰色。"
+    "en": "The palette color dim gray, darker than gray. The CSS color darkgray is lighter than gray, so dimGray is not darkgray.",
+    "ja": "パレット色の暗い灰色。灰色より暗い。CSS の darkgray は灰色より明るいので、dimGray を CSS の darkgray と取り違えない。"
    },
    "xGroup": "sharedTypes",
    "xParent": "colorName",
@@ -4810,6 +4813,9 @@
     "ja": "表の列の、変わらない英語の名前。各表は、その表にある列の名前だけを取る。"
    },
    "xGroup": "sharedTypes",
+   "checkedBasis": [
+    "JDG-3514"
+   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "grsJsonSchema",
@@ -7474,6 +7480,25 @@
    ]
   },
   {
+   "key": "taskGroupVisibility",
+   "label": {
+    "en": "taskGroupVisibility",
+    "ja": "taskGroupVisibility"
+   },
+   "definition": {
+    "en": "The result that GRS derives for each task group from showMode, automaticallyShownDepth, the pins and the path to a shown task group below: visible (GRS draws the task group) or invisible (GRS does not draw it). The Schedule Document does not hold the result. The name visibility stays for this derived result, so no key of the document starts with visibility.",
+    "ja": "GRS が、showMode、automaticallyShownDepth、ピン、出ている配下への道から、タスクグループごとに導く結果。visible（GRS はそのタスクグループを描く）か invisible（描かない）。スケジュール文書は結果を持たない。visibility の名はこの導いた結果に取っておき、文書のキーを visibility で始めない。"
+   },
+   "xGroup": "taskGroup",
+   "xParent": "showMode",
+   "checkedBasis": [
+    "JDG-3662"
+   ],
+   "xUses": [
+    "spec"
+   ]
+  },
+  {
    "key": "allowedEditorGroupName",
    "label": {
     "en": "allowedEditorGroupName",
@@ -7699,7 +7724,7 @@
    "xSince": "2026-11-01T00:00:00Z",
    "xNonLiteral": {
     "en": "The Japanese word is the one schedule makers already use; the literal shape name would not read in a schedule. The English side keeps the shape name chevron.",
-    "ja": "日本語は日程表を作る人が既に使っている語である。図形名の直訳は日程表の文脈で通じない。英語は図形名の chevron のままにする。"
+    "ja": "日本語はスケジュールを作る人が既に使っている語である。図形名の直訳はスケジュールの文脈で通じない。英語は図形名の chevron のままにする。"
    },
    "xUses": [
     "grsJsonSchema",
@@ -12944,7 +12969,7 @@
    },
    "definition": {
     "en": "The version of the GRS JSON format the document is written in, a semver version of three numbers (for example 1.0.0). The major goes up when a change breaks the shape, the minor when a change adds an optional key or widens the values of a key, and the patch when only the description of the schema changes.",
-    "ja": "文書が書かれた GRS JSON の形式の版。3 つの数の semver（例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すかキーの値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる。"
+    "ja": "文書が書かれた GRS JSON の形式のバージョン。3 つの数の semver（例 1.0.0）。形を壊す変更でメジャー、任意のキーを足すかキーの値の幅を広げる変更でマイナー、スキーマの説明だけの変更でパッチを上げる。"
    },
    "renames": [
     {
@@ -13552,6 +13577,48 @@
    ]
   },
   {
+   "key": "view",
+   "label": {
+    "en": "View",
+    "ja": "見えている範囲"
+   },
+   "definition": {
+    "en": "The View: the part of the Schedule Canvas that the window shows now. Scrolling and zooming move the View; the Schedule Document does not change.",
+    "ja": "見えている範囲: スケジュールキャンバスのうち、ウィンドウにいま見えている部分。スクロールとズームで動き、スケジュール文書は変わらない。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "scheduleCanvas",
+   "checkedBasis": [
+    "JDG-3348"
+   ],
+   "xSpecTableRowId": "U-70",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
+   "key": "timeAxis",
+   "label": {
+    "en": "Time Axis",
+    "ja": "時間軸"
+   },
+   "definition": {
+    "en": "The Time Axis: the horizontal axis of the Schedule Canvas on which GRS places days and times. The Time Ruler is the band of time scale over the Time Axis, not the Time Axis itself.",
+    "ja": "時間軸: スケジュールキャンバスの横の軸で、GRS が日と時刻を置く軸。タイムルーラーは時間軸の上の目盛の帯であり、時間軸そのものではない。"
+   },
+   "xGroup": "screenAreas",
+   "xParent": "scheduleCanvas",
+   "checkedBasis": [
+    "JDG-3348"
+   ],
+   "xSpecTableRowId": "U-71",
+   "xUses": [
+    "screen",
+    "spec"
+   ]
+  },
+  {
    "key": "scrollbars",
    "label": {
     "en": "Scrollbars",
@@ -14052,6 +14119,9 @@
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
+   "checkedBasis": [
+    "JDG-4627"
+   ],
    "xSpecTableRowId": "U-69",
    "xUses": [
     "screen",
@@ -16833,7 +16903,7 @@
    },
    "definition": {
     "en": "The Armed Shape: what the next drag will create or link, chosen on the palette. It is not the Selection, which is what is chosen on the schedule.",
-    "ja": "構えている図形: パレットで選んでいて、次に引いたら作られる、または結ばれるもの。日程表で選んだもの（選択）とは別。"
+    "ja": "構えている図形: パレットで選んでいて、次に引いたら作られる、または結ばれるもの。スケジュールキャンバスで選んだもの（選択）とは別。"
    },
    "xGroup": "otherUiParts",
    "xSpecTableRowId": "U-38",
@@ -16903,7 +16973,7 @@
     "ja": "カーソル"
    },
    "definition": {
-    "en": "The Cursors: the lines that point at dates, as a group. The point of the mouse is the pointer, not a cursor.",
+    "en": "The Cursor: the lines that point at dates, as a group. The point of the mouse is the pointer, not a cursor.",
     "ja": "カーソル: 日付を指す線の総称。マウスが指す点はポインターであって、カーソルではない。"
    },
    "xGroup": "otherUiParts",
@@ -21011,6 +21081,9 @@
     "ja": "壊れた所を捨てて、残りを開く"
    },
    "xGroup": "icons",
+   "checkedBasis": [
+    "JDG-4514"
+   ],
    "xSpecTableRowId": "IC-170",
    "xUses": [
     "screen",
@@ -21028,6 +21101,9 @@
     "ja": "ハイパーリンクを新しいタブで開く"
    },
    "xGroup": "icons",
+   "checkedBasis": [
+    "JDG-4569"
+   ],
    "xSpecTableRowId": "IC-171",
    "xUses": [
     "screen",
@@ -28726,18 +28802,20 @@
   {
    "key": "exportOutcomeValue",
    "label": {
-    "en": "value",
-    "ja": "value"
+    "en": "exportedContent",
+    "ja": "exportedContent"
    },
    "definition": {
-    "en": "The exported value.",
-    "ja": "エクスポートした値。"
+    "en": "The exported content.",
+    "ja": "エクスポートした中身。"
    },
    "xGroup": "valueTypes",
    "xOwner": "ExportOutcome",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -28745,6 +28823,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "value",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -28845,8 +28937,8 @@
   {
    "key": "importSourceText",
    "label": {
-    "en": "text",
-    "ja": "text"
+    "en": "grsJsonText",
+    "ja": "grsJsonText"
    },
    "definition": {
     "en": "GRS JSON given as one string.",
@@ -28856,7 +28948,9 @@
    "xOwner": "ImportSource",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -28864,6 +28958,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "text",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -29108,8 +29216,8 @@
     "ja": "DelayDiagnosisReport"
    },
    "definition": {
-    "en": "The delay diagnosis report as a frozen value, with the fix proposals and the fix log.",
-    "ja": "遅延診断のレポートを凍結した値。修正案と修正の記録を含む。"
+    "en": "The delay diagnosis report as a frozen value: whether GRS diagnosed the schedule (isDiagnosed), the status date and the lists of the diagnosis, with the fix proposals and the fix log.",
+    "ja": "遅延診断のレポートを凍結した値。診断したか（isDiagnosed）、基準日、診断の並びと、修正案と修正の記録を含む。"
    },
    "renames": [
     {
@@ -29537,12 +29645,12 @@
   {
    "key": "tableColumnKey",
    "label": {
-    "en": "key",
-    "ja": "key"
+    "en": "columnKey",
+    "ja": "columnKey"
    },
    "definition": {
-    "en": "The row ID of the column.",
-    "ja": "列の行 ID。"
+    "en": "The key of the column: the name GRS JSON stores the column under (for example taskName); isChecked for the check column of a row.",
+    "ja": "列の鍵。GRS JSON がその列を保存する名（例 taskName）。行のチェックの列は isChecked。"
    },
    "renames": [
     {
@@ -29555,13 +29663,29 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "key",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807",
+      "JDG-3285"
+     ]
     }
    ],
    "xGroup": "valueTypes",
    "xOwner": "TableColumn",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807",
+    "JDG-3285"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -29902,18 +30026,20 @@
   {
    "key": "key",
    "label": {
-    "en": "key",
-    "ja": "key"
+    "en": "rowKey",
+    "ja": "rowKey"
    },
    "definition": {
-    "en": "What the row is about: the uid of a task in the Delay Diagnosis Report, the uid of a resource in the Resource List (unassigned for the row with no resource).",
-    "ja": "行が何についての行か。遅延診断レポートではタスクの uid、担当リストでは担当の uid（担当の無い行は unassigned）。"
+    "en": "What the row is about: the uid of a task in the Delay Diagnosis Report table, the uid of a resource in the Resource List table (unassigned for the row with no resource).",
+    "ja": "行の対象。遅延診断レポートの表はタスクの uid、担当リストの表は担当の uid（担当の無い行は unassigned）。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3512",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -29921,6 +30047,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "key",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -29986,19 +30126,22 @@
   {
    "key": "tableCellColumn",
    "label": {
-    "en": "column",
-    "ja": "column"
+    "en": "columnKey",
+    "ja": "columnKey"
    },
    "definition": {
-    "en": "The row ID of the column of this cell.",
-    "ja": "このセルの列の行 ID。"
+    "en": "The key of the column of this cell: the same value as the columnKey of the column list.",
+    "ja": "このセルが入る列の鍵。列の一覧の columnKey と同じ値。"
    },
    "xGroup": "valueTypes",
    "xOwner": "TableCell",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3781",
-    "JDG-3782"
+    "JDG-3782",
+    "JDG-4780",
+    "JDG-4807",
+    "JDG-3285"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30006,6 +30149,21 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "column",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807",
+      "JDG-3285"
+     ]
+    }
    ]
   },
   {
@@ -30096,17 +30254,19 @@
   {
    "key": "bytes",
    "label": {
-    "en": "bytes",
-    "ja": "bytes"
+    "en": "savedFileBytes",
+    "ja": "savedFileBytes"
    },
    "definition": {
-    "en": "How many bytes were written.",
-    "ja": "書いたバイト数。"
+    "en": "How many bytes the saved file holds.",
+    "ja": "保存したファイルのバイト数。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -30114,6 +30274,20 @@
     "mcpText",
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "bytes",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
+    }
    ]
   },
   {
@@ -30185,6 +30359,9 @@
     "ja": "いま GRS のページが取次につながっているか。人が pageUrl を開く前と、ページがつなぎ直している間は偽。"
    },
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4582"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -30201,7 +30378,7 @@
    },
    "definition": {
     "en": "Whether the Agent API version of GRS Relay was older than recommendedRelayAgentApiVersion of the GRS page that GRS Relay took last. The message relayPageAdmitted and the answers of readPageUrl and openPageInBrowser carry the value; the answers carry false while no GRS page holds a connection. When the value is true, ask the person to download the latest GRS Relay from the download page and reinstall GRS Relay.",
-    "ja": "GRS Relay が最後に受け入れた GRS のページについて、GRS Relay の Agent API の版が、そのページの recommendedRelayAgentApiVersion より古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、ダウンロードページから新しい GRS Relay をダウンロードして再インストールするよう人に勧める。"
+    "ja": "GRS Relay が最後に受け入れた GRS のページについて、GRS Relay の Agent API のバージョンが、そのページの recommendedRelayAgentApiVersion より古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、ダウンロードページから新しい GRS Relay をダウンロードして再インストールするよう人に勧める。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -30224,7 +30401,7 @@
    },
    "definition": {
     "en": "Whether the Agent API version of the GRS page that GRS Relay took last was older than the Agent API version that GRS Relay recommends for a GRS page. The message relayPageAdmitted and the answers of readPageUrl and openPageInBrowser carry the value; the answers carry false while no GRS page holds a connection. When the value is true, ask the person to save the document on the GRS page, open pageUrl, and open the document again on the GRS page at pageUrl.",
-    "ja": "GRS Relay が最後に受け入れた GRS のページの Agent API の版が、GRS Relay の勧めるページの版より古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、GRS のページで文書を保存し、pageUrl を開いて、文書を開き直すよう人に勧める。"
+    "ja": "GRS Relay が最後に受け入れた GRS のページの Agent API のバージョンが、GRS Relay の勧めるページのバージョンより古かったか。受け入れの文 relayPageAdmitted と、readPageUrl・openPageInBrowser の答えが持つ。GRS のページが繋がっていない間、答えは偽を持つ。真のとき、AI は、GRS のページで文書を保存し、pageUrl を開いて、文書を開き直すよう人に勧める。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -30247,7 +30424,7 @@
    },
    "definition": {
     "en": "Why GRS Relay refused a connection because of an Agent API version while no GRS page held a connection: relayAgentApiVersionTooOld or pageAgentApiVersionTooOld. The answers of readPageUrl and openPageInBrowser carry connectionRefusalReason only while no GRS page has connected after the refusal.",
-    "ja": "GRS のページが繋がっていない間に、GRS Relay が接続を版で断った理由。relayAgentApiVersionTooOld か pageAgentApiVersionTooOld。readPageUrl・openPageInBrowser の答えは、断った後に GRS のページが繋がるまでの間だけ connectionRefusalReason を持つ。"
+    "ja": "GRS のページが繋がっていない間に、GRS Relay が接続をバージョンで断った理由。relayAgentApiVersionTooOld か pageAgentApiVersionTooOld。readPageUrl・openPageInBrowser の答えは、断った後に GRS のページが繋がるまでの間だけ connectionRefusalReason を持つ。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -30273,6 +30450,9 @@
     "ja": "readPageUrl への答え。開くアドレスの全部 pageUrl と、isPageConnected を持つ。"
    },
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4587"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -30296,6 +30476,1406 @@
    "xUses": [
     "agentApi",
     "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "isDiagnosed",
+   "label": {
+    "en": "isDiagnosed",
+    "ja": "isDiagnosed"
+   },
+   "definition": {
+    "en": "Whether GRS ran the delay diagnosis; false when the document has no status date, and then every list is empty.",
+    "ja": "遅延診断をしたか。文書に基準日が無いと偽で、そのときどの並びも空。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4396",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "findings",
+   "label": {
+    "en": "findings",
+    "ja": "findings"
+   },
+   "definition": {
+    "en": "The findings of the diagnosis: one row for each pair of task and finding reason.",
+    "ja": "診断の指摘。タスクと指摘の観点の組ごとに 1 行。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "bottlenecks",
+   "label": {
+    "en": "bottlenecks",
+    "ja": "bottlenecks"
+   },
+   "definition": {
+    "en": "The bottleneck tasks: the tasks whose delay contribution reaches the bottleneck threshold.",
+    "ja": "ボトルネックのタスク。遅延寄与がボトルネックのしきい値に届くタスク。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "endTaskDelays",
+   "label": {
+    "en": "endTaskDelays",
+    "ja": "endTaskDelays"
+   },
+   "definition": {
+    "en": "The delay of each end task (a task with no successor, or a milestone) and the tasks that contribute to the delay.",
+    "ja": "末端タスク（後続を持たないタスクかマイルストーン）ごとの遅れと、遅れに寄与したタスク。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-3473",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "diagnosisBlockers",
+   "label": {
+    "en": "diagnosisBlockers",
+    "ja": "diagnosisBlockers"
+   },
+   "definition": {
+    "en": "What stopped the diagnosis from reaching some tasks, with the cause and the tasks that the diagnosis could not reach.",
+    "ja": "診断が一部のタスクへ届かなかった原因と、届かなかったタスク。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4475",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "unreliableTaskCount",
+   "label": {
+    "en": "unreliableTaskCount",
+    "ja": "unreliableTaskCount"
+   },
+   "definition": {
+    "en": "How many tasks have figures that the diagnosis cannot trust.",
+    "ja": "診断が数を信用できないタスクの数。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "diagnosisMarks",
+   "label": {
+    "en": "diagnosisMarks",
+    "ja": "diagnosisMarks"
+   },
+   "definition": {
+    "en": "The diagnosis mark of each task, as the Schedule Canvas draws the mark.",
+    "ja": "タスクごとの診断マーク。スケジュールキャンバスが描くとおり。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4398",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "finishedDelayContributions",
+   "label": {
+    "en": "finishedDelayContributions",
+    "ja": "finishedDelayContributions"
+   },
+   "definition": {
+    "en": "The delay contributions of finished tasks.",
+    "ja": "完了したタスクの遅延寄与。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "derivedParentTasks",
+   "label": {
+    "en": "derivedParentTasks",
+    "ja": "derivedParentTasks"
+   },
+   "definition": {
+    "en": "The parent tasks that the diagnosis derived for tasks without a parent in the task tree.",
+    "ja": "タスクの木に親を持たないタスクに、診断が導いた親タスク。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delays",
+   "label": {
+    "en": "delays",
+    "ja": "delays"
+   },
+   "definition": {
+    "en": "The delay of each delayed task in working days, with the progress status of the task.",
+    "ja": "遅れているタスクごとの遅れ（稼働日）と、タスクの進捗状態。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-3916",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "fixLogEntries",
+   "label": {
+    "en": "fixLogEntries",
+    "ja": "fixLogEntries"
+   },
+   "definition": {
+    "en": "The entries of the fix log: one entry for each fix proposal that GRS applied.",
+    "ja": "修正の記録の行。当てた修正案ごとに 1 行。"
+   },
+   "xGroup": "valueTypes",
+   "xOwner": "DelayDiagnosisReport",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delayFinding",
+   "label": {
+    "en": "DelayFinding",
+    "ja": "DelayFinding"
+   },
+   "definition": {
+    "en": "One finding of the delay diagnosis: the finding reason, the finding type, the fix stage, the task and the evidence values.",
+    "ja": "遅延診断の指摘 1 つ。指摘の観点・指摘の種別・直す段階・タスク・根拠の値。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "findingReason",
+   "label": {
+    "en": "findingReason",
+    "ja": "findingReason"
+   },
+   "definition": {
+    "en": "The name of the finding reason, for example dependencyCycle.",
+    "ja": "指摘の観点の名（例 dependencyCycle）。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4803"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "findingType",
+   "label": {
+    "en": "findingType",
+    "ja": "findingType"
+   },
+   "definition": {
+    "en": "The type of the finding: contradiction, suspicion or omission.",
+    "ja": "指摘の種別。矛盾・疑義・記載漏れのどれか。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3564",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "fixStageIndex",
+   "label": {
+    "en": "fixStageIndex",
+    "ja": "fixStageIndex"
+   },
+   "definition": {
+    "en": "The order in which to fix the findings, from 0; a finding with a smaller index is fixed first.",
+    "ja": "指摘を直す順の目安で、0 から数える。小さい方を先に直す。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4808"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "taskName",
+   "label": {
+    "en": "taskName",
+    "ja": "taskName"
+   },
+   "definition": {
+    "en": "The name of the task, or null when the task has no name.",
+    "ja": "タスクの名。名が無ければ null。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "suggestedActualFinish",
+   "label": {
+    "en": "suggestedActualFinish",
+    "ja": "suggestedActualFinish"
+   },
+   "definition": {
+    "en": "The actual finish that GRS suggests for the task, or null.",
+    "ja": "GRS が勧めるタスクの実績の終了。無ければ null。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delayQuantities",
+   "label": {
+    "en": "DelayQuantities",
+    "ja": "DelayQuantities"
+   },
+   "definition": {
+    "en": "The delay of one task in working minutes: the dependency delay, the internal delay and the delay contribution.",
+    "ja": "タスク 1 つの遅れ（稼働の分）。依存遅れ・内部遅れ・遅延寄与。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3476",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reachedEndTaskCount",
+   "label": {
+    "en": "reachedEndTaskCount",
+    "ja": "reachedEndTaskCount"
+   },
+   "definition": {
+    "en": "How many end tasks the delay of the task reaches.",
+    "ja": "タスクの遅れが届く末端タスクの数。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4397",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "bottleneckAncestorTaskUids",
+   "label": {
+    "en": "bottleneckAncestorTaskUids",
+    "ja": "bottleneckAncestorTaskUids"
+   },
+   "definition": {
+    "en": "The uids of the tasks from the parent of the bottleneck task up to the root of the task tree.",
+    "ja": "ボトルネックのタスクの親から、タスクの木の根までのタスクの uid。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4802"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "endTaskDelay",
+   "label": {
+    "en": "EndTaskDelay",
+    "ja": "EndTaskDelay"
+   },
+   "definition": {
+    "en": "The delay of one end task and the tasks that contribute to the delay.",
+    "ja": "末端タスク 1 つの遅れと、遅れに寄与したタスク。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3473",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delayContributions",
+   "label": {
+    "en": "delayContributions",
+    "ja": "delayContributions"
+   },
+   "definition": {
+    "en": "The tasks that contribute to the delay of the end task, each with the contribution in working minutes.",
+    "ja": "末端タスクの遅れに寄与したタスクと、それぞれの寄与（稼働の分）。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3473",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delayContribution",
+   "label": {
+    "en": "DelayContribution",
+    "ja": "DelayContribution"
+   },
+   "definition": {
+    "en": "One task and the working minutes that the task contributes to the delay of an end task.",
+    "ja": "タスク 1 つと、そのタスクが末端タスクの遅れに寄与した稼働の分。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3473",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "diagnosisBlockerShape",
+   "label": {
+    "en": "DiagnosisBlocker",
+    "ja": "DiagnosisBlocker"
+   },
+   "definition": {
+    "en": "One cause that stopped the diagnosis, and the tasks that the diagnosis could not reach because of the cause.",
+    "ja": "診断を止めた原因 1 つと、その原因で診断が届かなかったタスク。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4475",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "causeType",
+   "label": {
+    "en": "causeType",
+    "ja": "causeType"
+   },
+   "definition": {
+    "en": "The type of the cause that stopped the diagnosis.",
+    "ja": "診断を止めた原因の種別。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "causeTaskUid",
+   "label": {
+    "en": "causeTaskUid",
+    "ja": "causeTaskUid"
+   },
+   "definition": {
+    "en": "The uid of the task that causes the stop.",
+    "ja": "止めた原因のタスクの uid。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "stoppedTaskCount",
+   "label": {
+    "en": "stoppedTaskCount",
+    "ja": "stoppedTaskCount"
+   },
+   "definition": {
+    "en": "How many tasks the diagnosis could not reach because of the cause.",
+    "ja": "その原因で診断が届かなかったタスクの数。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "stoppedTaskUids",
+   "label": {
+    "en": "stoppedTaskUids",
+    "ja": "stoppedTaskUids"
+   },
+   "definition": {
+    "en": "The uids of the tasks that the diagnosis could not reach because of the cause.",
+    "ja": "その原因で診断が届かなかったタスクの uid。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "taskDiagnosisMark",
+   "label": {
+    "en": "TaskDiagnosisMark",
+    "ja": "TaskDiagnosisMark"
+   },
+   "definition": {
+    "en": "One task and the diagnosis mark that the Schedule Canvas draws on the task.",
+    "ja": "タスク 1 つと、スケジュールキャンバスがそのタスクに描く診断マーク。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4398",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "diagnosisMark",
+   "label": {
+    "en": "diagnosisMark",
+    "ja": "diagnosisMark"
+   },
+   "definition": {
+    "en": "The diagnosis mark: unreliable, bottleneck, bottleneckPath or delay.",
+    "ja": "診断マーク。unreliable・bottleneck・bottleneckPath・delay のどれか。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4398",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "derivedParentTask",
+   "label": {
+    "en": "DerivedParentTask",
+    "ja": "DerivedParentTask"
+   },
+   "definition": {
+    "en": "One task and the parent task that the diagnosis derived for the task.",
+    "ja": "タスク 1 つと、診断がそのタスクに導いた親タスク。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "taskDelay",
+   "label": {
+    "en": "TaskDelay",
+    "ja": "TaskDelay"
+   },
+   "definition": {
+    "en": "One delayed task, the progress status of the task and the delay in working days.",
+    "ja": "遅れているタスク 1 つと、その進捗状態と、遅れ（稼働日）。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3916",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delayWorkingDays",
+   "label": {
+    "en": "delayWorkingDays",
+    "ja": "delayWorkingDays"
+   },
+   "definition": {
+    "en": "The delay of the task in working days.",
+    "ja": "タスクの遅れ（稼働日）。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3738",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "propertyField",
+   "label": {
+    "en": "propertyField",
+    "ja": "propertyField"
+   },
+   "definition": {
+    "en": "The property of the task that the fix changes, for example actualStartField.",
+    "ja": "修正が直すタスクのプロパティ（例 actualStartField）。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "before",
+   "label": {
+    "en": "before",
+    "ja": "before"
+   },
+   "definition": {
+    "en": "The value before the fix.",
+    "ja": "修正前の値。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "after",
+   "label": {
+    "en": "after",
+    "ja": "after"
+   },
+   "definition": {
+    "en": "The value after the fix, or null while no choice is made.",
+    "ja": "修正後の値。択が決まっていなければ null。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "fixType",
+   "label": {
+    "en": "fixType",
+    "ja": "fixType"
+   },
+   "definition": {
+    "en": "How the fix proposal fixes the value: automatically, by a choice, by a suggested date, or by hand.",
+    "ja": "修正案の直し方。機械・択を選ぶ・勧める日・手で直す、のどれか。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "choices",
+   "label": {
+    "en": "choices",
+    "ja": "choices"
+   },
+   "definition": {
+    "en": "The choices of the fix proposal.",
+    "ja": "修正案の択。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "chosenChoiceKey",
+   "label": {
+    "en": "chosenChoiceKey",
+    "ja": "chosenChoiceKey"
+   },
+   "definition": {
+    "en": "The key of the chosen choice, or null.",
+    "ja": "選んだ択のキー。無ければ null。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "suggestedDay",
+   "label": {
+    "en": "suggestedDay",
+    "ja": "suggestedDay"
+   },
+   "definition": {
+    "en": "The day that GRS suggests, or null.",
+    "ja": "GRS が勧める日。無ければ null。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "isChecked",
+   "label": {
+    "en": "isChecked",
+    "ja": "isChecked"
+   },
+   "definition": {
+    "en": "Whether the row is checked: a checked fix proposal row is applied, and a checked task row is shown on the schedule.",
+    "ja": "行をチェックしたか。チェックした修正案の行は当て、チェックしたタスクの行はスケジュールに出す。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4838"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "isCheckable",
+   "label": {
+    "en": "isCheckable",
+    "ja": "isCheckable"
+   },
+   "definition": {
+    "en": "Whether the fix proposal row can be checked.",
+    "ja": "修正案の行をチェックできるか。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "causedBy",
+   "label": {
+    "en": "causedBy",
+    "ja": "causedBy"
+   },
+   "definition": {
+    "en": "The key of the other fix proposal that produced this row, or null.",
+    "ja": "この行を生んだ別の修正案のキー。無ければ null。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "refusalReason",
+   "label": {
+    "en": "refusalReason",
+    "ja": "refusalReason"
+   },
+   "definition": {
+    "en": "Why the fix proposal cannot be applied, or null.",
+    "ja": "修正案を当てられない訳。無ければ null。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "manualEditTarget",
+   "label": {
+    "en": "manualEditTarget",
+    "ja": "manualEditTarget"
+   },
+   "definition": {
+    "en": "The place where the person fixes the value by hand, or null.",
+    "ja": "人が手で直す所。無ければ null。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "relatedTaskUids",
+   "label": {
+    "en": "relatedTaskUids",
+    "ja": "relatedTaskUids"
+   },
+   "definition": {
+    "en": "The uids of the tasks that the fix proposal concerns.",
+    "ja": "修正案が関わるタスクの uid。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "parentTaskDepth",
+   "label": {
+    "en": "parentTaskDepth",
+    "ja": "parentTaskDepth"
+   },
+   "definition": {
+    "en": "The depth of the parent task in the task tree.",
+    "ja": "タスクの木の中の、親タスクの深さ。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "applyIndex",
+   "label": {
+    "en": "applyIndex",
+    "ja": "applyIndex"
+   },
+   "definition": {
+    "en": "The order in which GRS applies the fix proposals, from 0.",
+    "ja": "GRS が修正案を当てる順で、0 から数える。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3776",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "fixedDateTime",
+   "label": {
+    "en": "fixedDateTime",
+    "ja": "fixedDateTime"
+   },
+   "definition": {
+    "en": "The date-time when GRS applied the fix.",
+    "ja": "GRS が修正を当てた日時。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "fixedBy",
+   "label": {
+    "en": "fixedBy",
+    "ja": "fixedBy"
+   },
+   "definition": {
+    "en": "The editor that applied the fix: the person or an AI agent.",
+    "ja": "修正を当てた編集者。人か AI エージェント。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "isCascade",
+   "label": {
+    "en": "isCascade",
+    "ja": "isCascade"
+   },
+   "definition": {
+    "en": "Whether the fix came along with another fix instead of being chosen directly.",
+    "ja": "別の修正に連れて直ったか（直に選んだ修正でないか）。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "manualEditTargetShape",
+   "label": {
+    "en": "ManualEditTarget",
+    "ja": "ManualEditTarget"
+   },
+   "definition": {
+    "en": "The task and the property that the person fixes by hand.",
+    "ja": "人が手で直すタスクとプロパティ。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4294",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delayFixChoice",
+   "label": {
+    "en": "DelayFixChoice",
+    "ja": "DelayFixChoice"
+   },
+   "definition": {
+    "en": "One choice of a fix proposal: the action, the values that the action uses, the value after the fix and the commands.",
+    "ja": "修正案の択 1 つ。直し・直しに使う値・修正後の値・命令。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4797"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "action",
+   "label": {
+    "en": "action",
+    "ja": "action"
+   },
+   "definition": {
+    "en": "The action of the choice, for example deleteDependency or markStarted.",
+    "ja": "択がする直し（例 deleteDependency・markStarted）。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delayFixLink",
+   "label": {
+    "en": "DelayFixLink",
+    "ja": "DelayFixLink"
+   },
+   "definition": {
+    "en": "One dependency line in the value before or after a fix: the predecessor, the successor, the dependency type and the lag.",
+    "ja": "修正前か修正後の値の中の依存線 1 本。先行・後続・依存の種類・ラグ。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4842"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "selectedItems",
+   "label": {
+    "en": "selectedItems",
+    "ja": "selectedItems"
+   },
+   "definition": {
+    "en": "The items that the person has selected now.",
+    "ja": "人が今選んでいる物。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4838"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "isInSelectionOrder",
+   "label": {
+    "en": "isInSelectionOrder",
+    "ja": "isInSelectionOrder"
+   },
+   "definition": {
+    "en": "Whether selectedItems is in the order that the person selected the items.",
+    "ja": "selectedItems が、人が選んだ順か。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4838"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "taskSearchRow",
+   "label": {
+    "en": "TaskSearchRow",
+    "ja": "TaskSearchRow"
+   },
+   "definition": {
+    "en": "One task row of the Search Window, with the values as GRS JSON names the columns.",
+    "ja": "検索ウィンドウのタスクの行 1 つ。値は GRS JSON の列の名で持つ。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3776",
+    "JDG-4780",
+    "JDG-4838"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "resourceNames",
+   "label": {
+    "en": "resourceNames",
+    "ja": "resourceNames"
+   },
+   "definition": {
+    "en": "The names of the resources assigned to the task.",
+    "ja": "タスクに割り当てた担当の名。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4780",
+    "JDG-4838"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "progressStatusMark",
+   "label": {
+    "en": "progressStatusMark",
+    "ja": "progressStatusMark"
+   },
+   "definition": {
+    "en": "The Progress Status Mark that the screen shows for the task: notStarted, inProgress, finished, suspended or delay.",
+    "ja": "画面がタスクに出す進捗ステータスマーク。notStarted・inProgress・finished・suspended・delay のどれか。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3742",
+    "JDG-4780",
+    "JDG-4838"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "commentBoxSearchRow",
+   "label": {
+    "en": "CommentBoxSearchRow",
+    "ja": "CommentBoxSearchRow"
+   },
+   "definition": {
+    "en": "One comment box row of the Search Window.",
+    "ja": "検索ウィンドウのコメントボックスの行 1 つ。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-3776",
+    "JDG-4780",
+    "JDG-4838"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "documentPartName",
+   "label": {
+    "en": "DocumentPartName",
+    "ja": "DocumentPartName"
+   },
+   "definition": {
+    "en": "A part name that readDocument takes in parts: a key of the document root or of scheduleData.",
+    "ja": "readDocument の parts が名指せる部分の名。文書の根か scheduleData のキー。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4294",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "delayDiagnosisPartName",
+   "label": {
+    "en": "DelayDiagnosisPartName",
+    "ja": "DelayDiagnosisPartName"
+   },
+   "definition": {
+    "en": "A part name that readDelayDiagnosis takes in parts: a list of the delay diagnosis report.",
+    "ja": "readDelayDiagnosis の parts が名指せる部分の名。遅延診断のレポートの並び。"
+   },
+   "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4294",
+    "JDG-4780"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
     "spec",
     "src"
    ]
@@ -30973,7 +32553,7 @@
    },
    "definition": {
     "en": "The major of the grsJsonVersion of the document is greater than the major of the newest version this build knows; or the major is the same, the version is newer, and the document holds a key this build cannot read.",
-    "ja": "文書の grsJsonVersion のメジャーが、このビルドの知る最新の版のメジャーより大きい。または、メジャーが同じで版が新しく、文書がこのビルドの読めないキーを持つ。"
+    "ja": "文書の grsJsonVersion のメジャーが、このビルドの知る最新のバージョンのメジャーより大きい。または、メジャーが同じでバージョンが新しく、文書がこのビルドの読めないキーを持つ。"
    },
    "renames": [
     {
@@ -31014,7 +32594,7 @@
    },
    "definition": {
     "en": "The major of the grsJsonVersion of the document is less than the major of the oldest version this build reads, or the document has no grsJsonVersion. This build has no conversion for old versions; the converter page converts the document.",
-    "ja": "文書の grsJsonVersion のメジャーが、このビルドの読む最も古い版のメジャーより小さいか、文書が grsJsonVersion を持たない。このビルドは古い版の変換を持たず、変換のページが文書を変換する。"
+    "ja": "文書の grsJsonVersion のメジャーが、このビルドの読む最も古いバージョンのメジャーより小さいか、文書が grsJsonVersion を持たない。このビルドは古いバージョンの変換を持たず、変換のページが文書を変換する。"
    },
    "renames": [
     {
@@ -31055,7 +32635,7 @@
    },
    "definition": {
     "en": "A value of connectionRefusalReason: the Agent API version of GRS Relay is older than minimumRelayAgentApiVersion of the GRS page, so GRS Relay refused the GRS page with the close code 4000.",
-    "ja": "connectionRefusalReason の値。GRS Relay の Agent API の版が GRS のページの minimumRelayAgentApiVersion より古いので、GRS Relay は閉じる符号 4000 で GRS のページを断った。"
+    "ja": "connectionRefusalReason の値。GRS Relay の Agent API のバージョンが GRS のページの minimumRelayAgentApiVersion より古いので、GRS Relay は閉じる符号 4000 で GRS のページを断った。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -31080,7 +32660,7 @@
    },
    "definition": {
     "en": "A value of connectionRefusalReason: the Agent API version of the GRS page is older than the oldest Agent API version that GRS Relay takes, or the first message of the GRS page lacks pageAgentApiVersion or a lower bound of GRS Relay (a GRS page built before Agent API 1.0.0), so GRS Relay refused the GRS page.",
-    "ja": "connectionRefusalReason の値。GRS のページの Agent API の版が GRS Relay の受け入れる最も古い版より古いか、GRS のページの最初の文が pageAgentApiVersion か GRS Relay の下限を持たない（Agent API 1.0.0 より前のページ）ので、GRS Relay は GRS のページを断った。"
+    "ja": "connectionRefusalReason の値。GRS のページの Agent API のバージョンが GRS Relay の受け入れる最も古いバージョンより古いか、GRS のページの最初の文が pageAgentApiVersion か GRS Relay の下限を持たない（Agent API 1.0.0 より前のページ）ので、GRS Relay は GRS のページを断った。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -31105,7 +32685,7 @@
    },
    "definition": {
     "en": "The oldest GRS JSON version this build reads: the major of newestKnownGrsJsonVersion followed by .0.0 (for example 1.0.0). A refusal grsJsonVersionTooOld carries the value.",
-    "ja": "このビルドが読む最も古い GRS JSON の版。newestKnownGrsJsonVersion のメジャーに .0.0 を付けた版（例 1.0.0）。拒否 grsJsonVersionTooOld がこの値を添える。"
+    "ja": "このビルドが読む最も古い GRS JSON のバージョン。newestKnownGrsJsonVersion のメジャーに .0.0 を付けたバージョン（例 1.0.0）。拒否 grsJsonVersionTooOld がこの値を添える。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -31129,31 +32709,6 @@
    "definition": {
     "en": "The imported document did not pass the import checks. documentFaults lists each fault.",
     "ja": "インポートした文書がインポートの検査を通らなかった。documentFaults が誤りを 1 つずつ並べる。"
-   },
-   "xGroup": "refusals",
-   "xParent": "agentApiReason",
-   "xOwner": "reason",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
-   "key": "reasonRetiredName",
-   "label": {
-    "en": "retiredName",
-    "ja": "retiredName"
-   },
-   "definition": {
-    "en": "A retired name was sent (a command type, a member name, an argument name or an edit field name).",
-    "ja": "退けた名前を送った（命令の種類、メンバの名、引数の名、編集の欄の名）。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
@@ -31233,6 +32788,9 @@
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-4608"
+   ],
    "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -31521,23 +33079,126 @@
    ]
   },
   {
-   "key": "reasonEndBeforeStart",
+   "key": "reasonFinishBeforeStart",
    "label": {
-    "en": "endBeforeStart",
-    "ja": "endBeforeStart"
+    "en": "finishBeforeStart",
+    "ja": "finishBeforeStart"
    },
    "definition": {
-    "en": "An end comes before its start (a finish before its start, or a lastDay before its firstDay).",
-    "ja": "終わりが始まりより前にある（開始より前の終了、firstDay より前の lastDay）。"
+    "en": "A task finishes before it starts in its plan: finish comes before start.",
+    "ja": "タスクの予定で、終わりが始まりより前にある。finish が start より前。"
    },
+   "renames": [
+    {
+     "from": "endBeforeStart",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner split the reversed-date refusal into three names, each naming the property to fix (JDG-4473).",
+      "ja": "持ち主が、日の前後が逆の断りを、直すプロパティを名で言う 3 つの名に分けた（JDG-4473）。"
+     },
+     "basis": [
+      "JDG-4473"
+     ]
+    }
+   ],
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4473"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonActualFinishBeforeActualStart",
+   "label": {
+    "en": "actualFinishBeforeActualStart",
+    "ja": "actualFinishBeforeActualStart"
+   },
+   "definition": {
+    "en": "A task finishes before it starts in its actuals: the last actual day (actualFinish when finished, else stop) comes before actualStart.",
+    "ja": "タスクの実績で、終わりが始まりより前にある。実績の最後の日（完了なら actualFinish、それ以外は stop）が actualStart より前。"
+   },
+   "renames": [
+    {
+     "from": "endBeforeStart",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner split the reversed-date refusal into three names, each naming the property to fix (JDG-4473).",
+      "ja": "持ち主が、日の前後が逆の断りを、直すプロパティを名で言う 3 つの名に分けた（JDG-4473）。"
+     },
+     "basis": [
+      "JDG-4473"
+     ]
+    },
+    {
+     "from": "negativeActualLength",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner split the reversed-date refusal into three names, each naming the property to fix (JDG-4473).",
+      "ja": "持ち主が、日の前後が逆の断りを、直すプロパティを名で言う 3 つの名に分けた（JDG-4473）。"
+     },
+     "basis": [
+      "JDG-4473"
+     ]
+    }
+   ],
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-3427",
+    "JDG-3781",
+    "JDG-4473"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "reasonLastDayBeforeFirstDay",
+   "label": {
+    "en": "lastDayBeforeFirstDay",
+    "ja": "lastDayBeforeFirstDay"
+   },
+   "definition": {
+    "en": "A range ends before it begins: lastDay comes before firstDay (a highlight box or the whole display range).",
+    "ja": "範囲の終わりが始まりより前にある。lastDay が firstDay より前（ハイライトボックスか全体表示期間）。"
+   },
+   "renames": [
+    {
+     "from": "endBeforeStart",
+     "version": "2.0.0",
+     "reason": {
+      "en": "The owner split the reversed-date refusal into three names, each naming the property to fix (JDG-4473).",
+      "ja": "持ち主が、日の前後が逆の断りを、直すプロパティを名で言う 3 つの名に分けた（JDG-4473）。"
+     },
+     "basis": [
+      "JDG-4473"
+     ]
+    }
+   ],
+   "xGroup": "refusals",
+   "xParent": "agentApiReason",
+   "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-3427",
+    "JDG-3781",
+    "JDG-4473"
+   ],
+   "xSince": "2.0.0",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -32653,6 +34314,9 @@
     }
    ],
    "xGroup": "refusals",
+   "checkedBasis": [
+    "JDG-4482"
+   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "mcpText",
@@ -32699,12 +34363,12 @@
   {
    "key": "saveFolder",
    "label": {
-    "en": "saveFolder",
-    "ja": "saveFolder"
+    "en": "saveFolderPath",
+    "ja": "saveFolderPath"
    },
    "definition": {
-    "en": "The save folder that cannot be used.",
-    "ja": "使えない保存先のフォルダ。"
+    "en": "The path of the save folder that cannot be used.",
+    "ja": "使えない保存先のフォルダの所。"
    },
    "renames": [
     {
@@ -32717,12 +34381,26 @@
      "basis": [
       "JDG-3781"
      ]
+    },
+    {
+     "from": "saveFolder",
+     "version": "Agent API 2.0.0",
+     "reason": {
+      "en": "The owner settled this name for Agent API 2.0.0 (one name says what the value is; the same thing has the same name).",
+      "ja": "持ち主が Agent API 2.0.0 の名に決めた（名が値を言い、同じ物に同じ名を付ける）。"
+     },
+     "basis": [
+      "JDG-4780",
+      "JDG-4807"
+     ]
     }
    ],
    "xGroup": "refusals",
    "checkedBasis": [
     "JDG-3427",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4780",
+    "JDG-4807"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
@@ -32904,79 +34582,6 @@
    ]
   },
   {
-   "key": "refusalSentName",
-   "label": {
-    "en": "sentName",
-    "ja": "sentName"
-   },
-   "definition": {
-    "en": "The retired name that was sent.",
-    "ja": "送った、退けた名前。"
-   },
-   "renames": [
-    {
-     "from": "name",
-     "version": "GRS JSON beta / Agent API names",
-     "reason": {
-      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
-      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
-     },
-     "basis": [
-      "JDG-3781"
-     ]
-    }
-   ],
-   "xGroup": "refusals",
-   "xOwner": "Refusal",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
-   "key": "replacementName",
-   "label": {
-    "en": "replacementName",
-    "ja": "replacementName"
-   },
-   "definition": {
-    "en": "The name to use instead of a retired name; absent when there is none.",
-    "ja": "退けた名前の代わりに使う名前。無ければ書かない。"
-   },
-   "renames": [
-    {
-     "from": "replacement",
-     "version": "GRS JSON beta / Agent API names",
-     "reason": {
-      "en": "The owner settled this name in the frozen contract (GRS JSON beta or the Agent API names) after the draft was written.",
-      "ja": "下書きの後に、持ち主が凍結した契約（GRS JSON の beta、または Agent API の名）でこの名に決めた。"
-     },
-     "basis": [
-      "JDG-3781"
-     ]
-    }
-   ],
-   "xGroup": "refusals",
-   "checkedBasis": [
-    "JDG-3427",
-    "JDG-3781"
-   ],
-   "xSince": "2026-11-01T00:00:00Z",
-   "xUses": [
-    "agentApi",
-    "mcpText",
-    "spec",
-    "src"
-   ]
-  },
-  {
    "key": "min",
    "label": {
     "en": "min",
@@ -33069,7 +34674,7 @@
    },
    "definition": {
     "en": "The Agent API version of the page, a semver version of three numbers (for example 1.0.0). Read pageAgentApiVersion right after readPageUrl.",
-    "ja": "ページの Agent API の版。3 つの数の semver（例 1.0.0）。readPageUrl の次に読む。"
+    "ja": "ページの Agent API のバージョン。3 つの数の semver（例 1.0.0）。readPageUrl の次に読む。"
    },
    "renames": [
     {
@@ -33118,7 +34723,7 @@
    },
    "definition": {
     "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of the page, the value of pageAgentApiVersion.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページの Agent API の版で、pageAgentApiVersion の値。"
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページの Agent API のバージョンで、pageAgentApiVersion の値。"
    },
    "xGroup": "members",
    "xParent": "pageAgentApiVersion",
@@ -33140,7 +34745,7 @@
    },
    "definition": {
     "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the oldest Agent API version of GRS Relay that the page connects to, a semver version of three numbers (for example 1.0.0). When the Agent API version of GRS Relay is older, GRS Relay refuses the page with the close code 4000.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GRS Relay の Agent API の最も古い版で、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API の版がこの版より古いとき、GRS Relay は閉じる符号 4000 でページを断る。"
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが接続する GRS Relay の Agent API の最も古いバージョンで、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API のバージョンがこのバージョンより古いとき、GRS Relay は閉じる符号 4000 でページを断る。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33161,7 +34766,7 @@
    },
    "definition": {
     "en": "A parameter of the first message relayKeyPresented that the page sends to GRS Relay: the Agent API version of GRS Relay that the page recommends, a semver version of three numbers (for example 1.0.0). When the Agent API version of GRS Relay is older, GRS Relay takes the page and sets isRelayUpdateRecommended to true.",
-    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GRS Relay の Agent API の版で、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API の版がこの版より古いとき、GRS Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
+    "ja": "ページが GRS Relay へ送る最初の文 relayKeyPresented の引数。ページが勧める GRS Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。GRS Relay の Agent API のバージョンがこのバージョンより古いとき、GRS Relay はページを受け入れ、isRelayUpdateRecommended を真にする。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33203,7 +34808,7 @@
    },
    "definition": {
     "en": "A parameter of the message relayPageAdmitted that GRS Relay sends to the page when GRS Relay takes the page: the Agent API version of GRS Relay, a semver version of three numbers (for example 1.0.0).",
-    "ja": "GRS Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GRS Relay の Agent API の版で、3 つの数の semver（例 1.0.0）。"
+    "ja": "GRS Relay がページを受け入れたときにページへ送る文 relayPageAdmitted の引数。GRS Relay の Agent API のバージョンで、3 つの数の semver（例 1.0.0）。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33245,7 +34850,7 @@
    },
    "definition": {
     "en": "The newest GRS JSON version the GRS of the page knows, a semver version of three numbers (for example 1.0.0). A refusal grsJsonVersionTooNew carries the same value. The open document carries the grsJsonVersion of the document, and readDocument returns that grsJsonVersion.",
-    "ja": "ページの GRS が知る最新の GRS JSON の版。3 つの数の semver（例 1.0.0）。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は文書の grsJsonVersion を持ち、readDocument がその grsJsonVersion を返す。"
+    "ja": "ページの GRS が知る最新の GRS JSON のバージョン。3 つの数の semver（例 1.0.0）。拒否 grsJsonVersionTooNew も同じ値を添える。開いている文書は文書の grsJsonVersion を持ち、readDocument がその grsJsonVersion を返す。"
    },
    "renames": [
     {
@@ -33321,6 +34926,9 @@
     "ja": "取次が配る GRS のページのアドレスと、いまページが取次につながっているかを返す。取次が自分で答え、ページがつながる前でも答える。人がアドレスを尋ねたときと、作業を始める前に呼ぶ。"
    },
    "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4581"
+   ],
    "xSince": "2026-12-08T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -33340,6 +34948,9 @@
     "ja": "人の PC の既定のブラウザーで pageUrl を開き、pageUrl と isPageConnected を返す。取次が自分で答え、ページが取次につながっている間は何も開かない。"
    },
    "xGroup": "members",
+   "checkedBasis": [
+    "JDG-4607"
+   ],
    "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -33356,7 +34967,7 @@
    },
    "definition": {
     "en": "Returns a JSON Schema the relay carries, in parts. With neither defs nor full it returns a table of contents: the top-level keys and every definition name with one line about it, and the GRS JSON version of the schema (grsJsonVersion). With defs it returns only those definitions, with the names of the other definitions they refer to; with full true it returns the whole text, the same as the resource grs-document.schema.json or grs-commands.schema.json. With part 'notes' it returns the short notes to read before writing. It works even before a page is connected; the schemas are those of the page the relay serves. With requestedGrsJsonVersion, the grsJsonVersion of the file the AI edits, GRS Relay compares the major of requestedGrsJsonVersion with the major of the schema GRS Relay holds: a greater major is refused with grsJsonVersionTooNew, a smaller major with grsJsonVersionTooOld, and a newer minor or patch returns the schema with a note.",
-    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も full も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、スキーマの GRS JSON の版（grsJsonVersion）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。full が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。requestedGrsJsonVersion（AI が編集するファイルの grsJsonVersion）を渡せば、GRS Relay は requestedGrsJsonVersion のメジャーを GRS Relay が持つスキーマのメジャーと比べ、大きければ grsJsonVersionTooNew で、小さければ grsJsonVersionTooOld で拒み、マイナーかパッチだけが新しければ注を添えてスキーマを返す。"
+    "ja": "取次が持つ JSON Schema を部分ごとに返す。defs も full も無ければ目次を返す。目次は、いちばん上のキーと、すべての定義の名前とその 1 行の説明、スキーマの GRS JSON のバージョン（grsJsonVersion）。defs を渡せばその定義だけを、それが指すほかの定義の名前と一緒に返す。full が真なら本文の全部を返し、資源 grs-document.schema.json か grs-commands.schema.json と同じになる。part が notes なら、書く前に読む短い注意を返す。ページがつながる前でも動き、スキーマは取次が配るページのものである。requestedGrsJsonVersion（AI が編集するファイルの grsJsonVersion）を渡せば、GRS Relay は requestedGrsJsonVersion のメジャーを GRS Relay が持つスキーマのメジャーと比べ、大きければ grsJsonVersionTooNew で、小さければ grsJsonVersionTooOld で拒み、マイナーかパッチだけが新しければ注を添えてスキーマを返す。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33382,7 +34993,7 @@
    },
    "definition": {
     "en": "An optional argument of readSchema: the grsJsonVersion of the file the AI edits, a semver version of three numbers (for example 1.0.0). GRS Relay compares the value with the version of the schema GRS Relay holds.",
-    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GRS Relay はこの値を GRS Relay が持つスキーマの版と比べる。"
+    "ja": "readSchema の任意の引数。AI が編集するファイルの grsJsonVersion で、3 つの数の semver（例 1.0.0）。GRS Relay はこの値を GRS Relay が持つスキーマのバージョンと比べる。"
    },
    "xGroup": "members",
    "xParent": "readSchema",
@@ -33406,7 +35017,7 @@
    },
    "definition": {
     "en": "The head of a readSchema answer: the GRS JSON version of the schema GRS Relay holds, a semver version of three numbers (for example 1.0.0).",
-    "ja": "readSchema の答えの頭。GRS Relay が持つスキーマの GRS JSON の版で、3 つの数の semver（例 1.0.0）。"
+    "ja": "readSchema の答えの頭。GRS Relay が持つスキーマの GRS JSON のバージョンで、3 つの数の semver（例 1.0.0）。"
    },
    "xGroup": "members",
    "xParent": "readSchema",
@@ -33809,8 +35420,8 @@
     "ja": "readTableRows"
    },
    "definition": {
-    "en": "Returns the rows of the Delay Diagnosis Report table or the Resource List table, one page at a time, with every cell as the person sees it. With filters 'asShown' (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed. The Delay Diagnosis Report table is built from a fresh diagnosis, as readDelayDiagnosis does; nothing on the screen or in the document changes. Up to limit rows (at most 100) are returned from offset; the answer lists the columns, the total row count and the next offset. To change a table's column filters or sort as the person would, send editTableWindow through applyCommands. The Search Window is read with readSearchRows. The fix proposals and fix log tables list the same rows readDelayDiagnosis returns in fixProposals and fixLog, as the report window shows them, a page at a time.",
-    "ja": "遅延診断レポートの表か担当リストの表の行を、1 ページずつ、人が見るとおりのセルで返す。filters が 'asShown'（既定）なら、人がその表に掛けた列のフィルタと並べ替えを当てるので、画面と同じ行が同じ順に返る。表自身の入力欄は読みも変えもしない。遅延診断レポートの表は、readDelayDiagnosis と同じく新しい診断から作り、画面も文書も変えない。offset から limit 個まで（多くても 100）の行を返し、答えは列、行の総数、次の offset を並べる。人と同じように表の列のフィルタや並べ替えを変えるには、applyCommands で editTableWindow を送る。検索ウィンドウは readSearchRows で読む。修正案の表と修正の記録の表は、readDelayDiagnosis が fixProposals と fixLog で返すのと同じ行を、レポートのウィンドウが見せるとおりに 1 ページずつ並べる。"
+    "en": "Returns the rows of the Delay Diagnosis Report table or the Resource List table, one page at a time, with every cell as the person sees it. With filters 'asShown' (the default) the column filters and sort the person has set on that table are applied, so you get the same rows in the same order as on screen. The table's own search field is neither read nor changed. The Delay Diagnosis Report table is built from a fresh diagnosis, as readDelayDiagnosis does; nothing on the screen or in the document changes. Up to limit rows (at most 100) are returned from offset; the answer lists the columns, the total row count and the next offset. To change a table's column filters or sort as the person would, send editTableWindow through applyCommands. The Search Window is read with readSearchRows. The fix proposals and fix log tables list the same rows readDelayDiagnosis returns in fixProposals and fixLogEntries, as the report window shows them, a page at a time.",
+    "ja": "遅延診断レポートの表か担当リストの表の行を、1 ページずつ、人が見るとおりのセルで返す。filters が 'asShown'（既定）なら、人がその表に掛けた列のフィルタと並べ替えを当てるので、画面と同じ行が同じ順に返る。表自身の入力欄は読みも変えもしない。遅延診断レポートの表は、readDelayDiagnosis と同じく新しい診断から作り、画面も文書も変えない。offset から limit 個まで（多くても 100）の行を返し、答えは列、行の総数、次の offset を並べる。人と同じように表の列のフィルタや並べ替えを変えるには、applyCommands で editTableWindow を送る。検索ウィンドウは readSearchRows で読む。修正案の表と修正の記録の表は、readDelayDiagnosis が fixProposals と fixLogEntries で返すのと同じ行を、レポートのウィンドウが見せるとおりに 1 ページずつ並べる。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -33856,8 +35467,8 @@
     "ja": "readDelayDiagnosis"
    },
    "definition": {
-    "en": "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log. Changes neither the screen nor the document. This is the only exact delay analysis. All amounts are working minutes. dependencyDelayMinutes is how far predecessors push the task's start; internalDelayMinutes is how far its estimated finish runs past its start plus its planned length (0 for a parent task); delayContributionMinutes is the part of the delay of end tasks (milestones and tasks with no successor) that this task causes, summed over the endTasksReached end tasks it reaches. endTaskDelays holds, for each end task, endTaskDelayMinutes (its estimated finish past its planned finish) and givenTo (the tasks that caused it, with their minutes). To turn minutes into days, divide by the document's project.minutesPerDay (480 when it is absent); the screen shows a delay contribution rounded up to whole days. diagnosisBlockers lists where the diagnosis stopped, one diagnosis blocker per cause task: row is its kind, told by the number it ends in (1 a task whose own values contradict each other, 2 a task whose parent GRS cannot infer, 3 a milestone with no predecessor); causeUid is the cause task; stoppedUids are the tasks left undiagnosed, the cause first. A milestone that heads its own task group (no task of that task group starts on an earlier day) is the origin of the schedule: it needs no predecessor and is no diagnosis blocker. Two diagnosis blockers of the same kind differ by causeUid; their stoppedUids can be the same list, as for tasks whose dependencies form a loop.",
-    "ja": "遅延診断のレポートを凍結した値で返す。指摘、信用できない値、ボトルネックとボトルネック経路、修正案と修正の記録。画面も文書も変えない。正確な遅れの解析はこれだけである。量はすべて稼働の分。dependencyDelayMinutes は先行がタスクの開始をどれだけ押したか。internalDelayMinutes は終了見込みが、開始に予定の長さを足した時をどれだけ過ぎるか（親タスクは 0）。delayContributionMinutes は、このタスクが引き起こす末端タスク（マイルストーンと後続の無いタスク）の遅れの分で、届く endTasksReached 個の末端タスクについて足す。endTaskDelays は末端タスクごとに endTaskDelayMinutes（終了見込みが予定の終了を過ぎる分）と givenTo（それを引き起こしたタスクとその分）を持つ。分を日にするには、文書の project.minutesPerDay で割る（無ければ 480 で割る）。画面は遅延寄与を日に切り上げて見せる。diagnosisBlockers は診断が止まった所を、原因のタスクごとに 1 つの診断阻害として並べる。row は診断阻害の種類で、末尾の数で分かる（1 は自分の値が食い違うタスク、2 は親を推せないタスク、3 は先行の無いマイルストーン）。causeUid は原因のタスク、stoppedUids は診断せずに残ったタスクで、原因が先頭。自分のタスクグループの頭に立つマイルストーン（そのタスクグループのどのタスクもそれより前の日に始まらない）は日程の起点であり、先行が要らず、診断阻害ではない。同じ種類の 2 つの診断阻害は causeUid で違い、依存が循環したタスクのように stoppedUids は同じ並びになりうる。"
+    "en": "The delay diagnosis report as a frozen value: findings, unreliable values, bottlenecks and bottleneck paths, with the proposed fixes and the fix log; each fix log row says who made the fix (fixedBy: the person, or the AI and the name the AI gave when the AI connected). Changes neither the screen nor the document. readDelayDiagnosis is the only exact delay analysis. All amounts are working minutes. dependencyDelayMinutes is how far predecessors push the task's start; internalDelayMinutes is how far the task's projected finish runs past the task's start plus the task's planned length (0 for a parent task); delayContributionMinutes is the part of the delay of end tasks (milestones and tasks with no successor) the task causes, summed over the reachedEndTaskCount end tasks the task reaches. endTaskDelays holds, for each end task, endTaskDelayMinutes (the end task's projected finish past the end task's planned finish) and delayContributions (the tasks that caused the delay, with the minutes of each task). To turn minutes into days, divide by the document's project.minutesPerDay (when project.minutesPerDay is null, the value the description of project.minutesPerDay in the document schema gives); the screen shows a delay contribution rounded up to whole days. diagnosisBlockers lists where the diagnosis stopped, one entry per cause task: causeType tells why (contradiction: a task whose own values contradict each other; derivedParentUndetermined: a task whose parent cannot be inferred; milestoneWithoutPredecessor: a milestone with no predecessor); causeTaskUid is the cause task; stoppedTaskUids are the tasks left undiagnosed, the cause first. A milestone that heads the milestone's own task group (no task of the task group starts on an earlier day) is the schedule's origin: the milestone needs no predecessor and is no diagnosis blocker. Two diagnosis blockers of the same causeType differ by causeTaskUid; the stoppedTaskUids of the two diagnosis blockers can be the same list, as for tasks whose dependencies form a loop. delays lists every task that is Delayed against the status date, one entry per task: taskUid, delayWorkingDays (the working days of the delay) and progressStatus (inProgress: In progress past the planned finish; notStarted: Not started past the planned start; suspendedWithResumeDate: suspended past the planned resume date). diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark (unreliable: Unreliable, fix needed; bottleneck: Bottleneck; bottleneckPath: Bottleneck path; delay: Delayed). In findings, findingType says contradiction, suspicion or omission, and findingReason names the viewpoint. delays, diagnosisMarks, diagnosisBlockers, delayContributions and bottleneckAncestorTaskUids name a task by uid alone. To show tasks to the person, for example the Delayed tasks, read readTableRows with table delayDiagnosisReport: each row of the Delay Diagnosis Report table carries the task name, the status and the reason in the words the person sees. To list every Delayed task, pass followsScreenFiltersAndSort false, because the column filters the person set can hide rows. Otherwise read the task names with readDocument and taskUids. Show the person task names, never a uid alone. When you show only part of a long list, say how many entries the whole list holds.",
+    "ja": "遅延診断のレポートを凍結した値で返す。指摘・信用できない値・ボトルネック・ボトルネック経路と、修正案と修正の記録を含み、修正の記録の行は直した書き手（fixedBy）を持つ。画面も文書も変えない。正確な遅延の解析は readDelayDiagnosis だけが返す。量はすべて稼働の分である。dependencyDelayMinutes は先行タスクに押された開始の遅れ、internalDelayMinutes は開始に予定の長さを足した時より見込みの終了が遅れる分（親タスクは 0）、delayContributionMinutes は各タスクが末端のタスク（マイルストーンと後続の無いタスク）の遅れに占める分を、届く reachedEndTaskCount 個の末端について足したもの。endTaskDelays は末端のタスクごとに endTaskDelayMinutes と delayContributions を持つ。diagnosisBlockers は診断が止まった所の並びで、causeType（止まった訳）・causeTaskUid（原因のタスク）・stoppedTaskUids（診断しなかったタスク）を持つ。delays は基準日に対して遅れたタスクを並べ、diagnosisMarks はタスクごとの診断の印を持つ。findings の findingType は矛盾・疑義・記載漏れを言い、findingReason は観点の名である。uid だけで指すタスクを人に見せるときは、readTableRows か readDocument で名を読む。"
    },
    "renames": [
     {
@@ -33896,8 +35507,8 @@
     "ja": "parts"
    },
    "definition": {
-    "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, markerStates, finishedDelayContributions, derivedParentTasks, lateDays, fixProposals, fixLog); an empty list keeps everything. outcome, statusDate and unreliableCount are always kept",
-    "ja": "残す部分の名前（findings、bottlenecks、endTaskDelays、diagnosisBlockers、markerStates、finishedDelayContributions、derivedParentTasks、lateDays、fixProposals、fixLog）。空ならすべて残す。outcome、statusDate、unreliableCount はいつも残す。"
+    "en": "Names of the parts to keep (findings, bottlenecks, endTaskDelays, diagnosisBlockers, diagnosisMarks, finishedDelayContributions, derivedParentTasks, delays, fixProposals, fixLogEntries); an empty list keeps everything. isDiagnosed, statusDate and unreliableTaskCount are always kept",
+    "ja": "残す部分の名前（findings、bottlenecks、endTaskDelays、diagnosisBlockers、diagnosisMarks、finishedDelayContributions、derivedParentTasks、delays、fixProposals、fixLogEntries）。空ならすべて残す。isDiagnosed、statusDate、unreliableTaskCount はいつも残す。"
    },
    "xGroup": "members",
    "xParent": "readDelayDiagnosis",
@@ -34045,8 +35656,8 @@
     "ja": "applyFixProposals"
    },
    "definition": {
-    "en": "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLog of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made.",
-    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つのバッチとして当てる。バッチは「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLog）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。"
+    "en": "Issues fix proposals of the Delay Diagnosis as one batch, as the screen's Fix does: the batch is one undo step, and if any row is refused nothing is applied. Issued rows are recorded in the fix log (fixLogEntries of readDelayDiagnosis) and leave the proposals table. Unlike the screen it does not save first: the step is yours, so undoEdit takes it back; save with an export tool's fileName. Issuing does not run the diagnosis again; call runDelayDiagnosis for that. A recommended row can make a parent task from a task group whose tasks have none; createdUids in the answer lists the tasks it made. A row is named by the key fixProposals gives it (findingReason, taskUid, propertyField and the word of the choice, joined with colons).",
+    "ja": "遅延診断の修正案を、画面の修正と同じく 1 つのバッチとして当てる。バッチは「元に戻す」の 1 段であり、どれかの行が断られれば何も当てない。当てた行は修正の記録（readDelayDiagnosis の fixLogEntries）に残り、修正案の表から外れる。画面と違って先に保存しない。段は呼んだ側のものなので undoEdit で戻せる。保存はエクスポートの道具の fileName でする。当てても診断はやり直さないので、やり直すには runDelayDiagnosis を呼ぶ。推奨の行は、タスクが親タスクを持たないタスクグループから親タスクを作ることがある。答えの createdUids が作ったタスクを並べる。行は fixProposals が付けるキー（findingReason・taskUid・propertyField・択の語をコロンでつないだ形）で名指す。"
    },
    "renames": [
     {
@@ -34082,8 +35693,8 @@
     "ja": "fixProposalKeys"
    },
    "definition": {
-    "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists them in fixProposals; an empty list issues the recommended rows, as the screen's adopt-all button picks them",
-    "ja": "当てる修正案の行のキー。readDelayDiagnosis が fixProposals に並べるとおりに書く。空の並びは、画面の「推奨案をすべてチェック」が選ぶのと同じ推奨の行を当てる。"
+    "en": "Keys of the fix proposal rows to issue, as readDelayDiagnosis lists them in fixProposals. A key joins four parts with colons: findingReason, taskUid, propertyField, and the uid of the task at the other end of the dependency line; a part that the row does not have is - (for example actualFinishWithoutActualStart:7:actualStartField:- and dependencyBetweenParentAndChild:12:-:15). An empty list issues the recommended rows, as the screen's adopt-all button picks them",
+    "ja": "当てる修正案の行のキー。readDelayDiagnosis が fixProposals に並べるとおりに書く。キーは findingReason・taskUid・propertyField・依存線のもう一方の端のタスクの uid の 4 つをコロンでつないだ形で、行が持たない所は -（例 actualFinishWithoutActualStart:7:actualStartField:-、dependencyBetweenParentAndChild:12:-:15）。空の並びは、画面の「推奨案をすべてチェック」が選ぶのと同じ推奨の行を当てる。"
    },
    "renames": [
     {
@@ -34700,7 +36311,7 @@
    },
    "definition": {
     "en": "Moves every schedule date-time by `minutes`: positive is later, negative is earlier. It moves the planned and actual date-times of tasks and baseline tasks, deadlines, and the project's `startDate` and `statusDate`; whole-day ranges and the calendar do not move. It is one write, and it is applied without asking the person when it comes from the Agent API.",
-    "ja": "日程のすべての日時を minutes だけずらす。正は後へ、負は前へ。タスクと前回予定のタスクの予定と実績の日時、期限、プロジェクトの startDate と statusDate を動かし、日単位の範囲とカレンダーは動かさない。1 回の書き込みであり、Agent API から来たときは人に問わずに当てる。"
+    "ja": "スケジュールのすべての日時を minutes だけずらす。正は後へ、負は前へ。タスクと前回予定のタスクの予定と実績の日時、期限、プロジェクトの startDate と statusDate を動かし、日単位の範囲とカレンダーは動かさない。1 回の書き込みであり、Agent API から来たときは人に問わずに当てる。"
    },
    "renames": [
     {
@@ -34740,7 +36351,7 @@
    },
    "definition": {
     "en": "How far to move every schedule date-time, in minutes: positive is later, negative is earlier.",
-    "ja": "日程の日時をずらす量（分）。正は後へ、負は前へ。"
+    "ja": "スケジュールの日時をずらす量（分）。正は後へ、負は前へ。"
    },
    "xGroup": "projectCommands",
    "xParent": "shiftScheduleByMinutes",
@@ -36889,7 +38500,7 @@
    },
    "definition": {
     "en": "Edits the document settings, which say how the schedule is shown. `set` writes the listed properties and `clear` removes the listed optional ones; a property in both is refused (`fieldSetAndCleared`). Pins and table windows have their own commands (`pinTaskGroup`, `unpinTaskGroup` and `editTableWindow`). `fitDayRange` is written whole: its `type`, and for `fixed` its `firstDay` and `lastDay`. Setting `viewTimeZone` converts only the shown times; the stored values stay the same.",
-    "ja": "日程の見せ方を言う文書設定を編集する。set は並べたプロパティを書き、clear は並べた省けるプロパティを取り除く。両方にあるプロパティは断る（fieldSetAndCleared）。ピン止めと表の見え方には自分の命令がある（pinTaskGroup・unpinTaskGroup・editTableWindow）。fitDayRange は、type と、fixed なら firstDay・lastDay と一緒にまるごと書く。viewTimeZone を設定しても換算するのは見せる時刻だけで、保存した値は変わらない。"
+    "ja": "スケジュールの見せ方を言う文書設定を編集する。set は並べたプロパティを書き、clear は並べた省けるプロパティを取り除く。両方にあるプロパティは断る（fieldSetAndCleared）。ピン止めと表の見え方には自分の命令がある（pinTaskGroup・unpinTaskGroup・editTableWindow）。fitDayRange は、type と、fixed なら firstDay・lastDay と一緒にまるごと書く。viewTimeZone を設定しても換算するのは見せる時刻だけで、保存した値は変わらない。縦の倍率と深さは書かない。AI は verticalZoomIn・verticalZoomOut・verticalZoomTo を送り、画面は editVerticalZoom で書く。"
    },
    "xGroup": "settingsCommands",
    "checkedBasis": [
@@ -36993,6 +38604,131 @@
     "commandSchema",
     "agentApi",
     "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomIn",
+   "label": {
+    "en": "verticalZoomIn",
+    "ja": "verticalZoomIn"
+   },
+   "definition": {
+    "en": "Zooms the vertical axis in by one press of the vertical (+) button.",
+    "ja": "縦の (+) ボタンの 1 押しと同じだけ、縦軸を拡げる。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomOut",
+   "label": {
+    "en": "verticalZoomOut",
+    "ja": "verticalZoomOut"
+   },
+   "definition": {
+    "en": "Zooms the vertical axis out by one press of the vertical (-) button.",
+    "ja": "縦の (-) ボタンの 1 押しと同じだけ、縦軸を縮める。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomTo",
+   "label": {
+    "en": "verticalZoomTo",
+    "ja": "verticalZoomTo"
+   },
+   "definition": {
+    "en": "Presses the vertical (+) or (-) button until the vertical ratio reaches targetRatio, and ends with the vertical ratio at exactly targetRatio, or at the end of the range.",
+    "ja": "縦の倍率が targetRatio に着くまで縦の (+) か (-) のボタンを押したときと同じにし、縦の倍率をちょうど targetRatio（範囲の外なら端）にする。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "verticalZoomToTargetRatio",
+   "label": {
+    "en": "targetRatio",
+    "ja": "targetRatio"
+   },
+   "definition": {
+    "en": "The vertical ratio after the command.",
+    "ja": "命令の後の縦の倍率。"
+   },
+   "xGroup": "settingsCommands",
+   "xParent": "verticalZoomTo",
+   "xOwner": "verticalZoomTo",
+   "checkedBasis": [
+    "JDG-4811",
+    "JDG-4812",
+    "JDG-4833",
+    "JDG-3674"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
+    "commandSchema",
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "editVerticalZoom",
+   "label": {
+    "en": "editVerticalZoom",
+    "ja": "editVerticalZoom"
+   },
+   "definition": {
+    "en": "Writes the vertical ratio and the automatically shown depth for the screen; the Agent API does not take editVerticalZoom.",
+    "ja": "画面が縦の倍率と自動で出す深さを書く内の命令。Agent API は受けない。"
+   },
+   "xGroup": "settingsCommands",
+   "checkedBasis": [
+    "JDG-3671",
+    "JDG-3691",
+    "JDG-4294"
+   ],
+   "xSince": "2.0.0",
+   "xUses": [
     "spec",
     "src"
    ]
@@ -37268,6 +39004,9 @@
     "ja": "grs-document.schema.json: 公開する GRS JSON の JSON Schema。"
    },
    "xGroup": "deliverables",
+   "checkedBasis": [
+    "JDG-3489"
+   ],
    "xUses": [
     "spec",
     "grsJsonSchema"
@@ -37287,6 +39026,9 @@
     "ja": "grs-commands.schema.json: applyCommands が受け取る文書の命令の JSON Schema。"
    },
    "xGroup": "deliverables",
+   "checkedBasis": [
+    "JDG-3489"
+   ],
    "xUses": [
     "spec",
     "commandSchema"
@@ -37404,8 +39146,8 @@
     "ja": "DelayDiagnosisReport"
    },
    "definition": {
-    "en": "The result of the Delay Diagnosis: the outcome, the status date, the findings, the bottlenecks, the end task delays and the diagnosis blockers.",
-    "ja": "遅延診断の結果。結果の別、基準日、指摘、ボトルネック、末端タスクごとの遅れ、診断阻害。"
+    "en": "The result of the Delay Diagnosis: whether GRS diagnosed the schedule (isDiagnosed), the status date, the findings, the bottlenecks, the end task delays and the diagnosis blockers.",
+    "ja": "遅延診断の結果。診断したか（isDiagnosed）、基準日、指摘、ボトルネック、末端タスクごとの遅れ、診断阻害。"
    },
    "renames": [
     {
