@@ -187,9 +187,6 @@ const ARGUMENTS: readonly Argument[] = [
   { name: 'shiftScheduleToStartDay newStartDay', accepted: [DAY], refused: REFUSED_DAYS, commands: (v) => [{ type: 'shiftScheduleToStartDay', newStartDay: v }] },
 ]
 
-// Why: a scroll position out of shape is refused whole by its own row (CM-111), before any of its days is read.
-const REASON_OF: Readonly<Record<string, string>> = { 'editDocumentSettings set.scrollPosition.leftEdgeDay': 'commandRefused' }
-
 describe('JDG-3261: the command date forms', () => {
   it('a date-time is the GRS JSON form with seconds and no zone, naming an instant', () => {
     expect(isCommandDateTime('2026-12-09T08:00:00')).toBe(true)
@@ -213,10 +210,10 @@ describe('each date argument refuses a value the file could not hold, and the sa
   })
 
   for (const one of ARGUMENTS) {
-    it.each(one.refused)(`${one.name} refuses %s as ${REASON_OF[one.name] ?? 'unusableDate'}`, (value) => {
+    it.each(one.refused)(`${one.name} refuses %s as unusableDate`, (value) => {
       const outcome = written(one.commands(value))
       expect(outcome.isAccepted).toBe(false)
-      expect(outcome.reasons).toContain(REASON_OF[one.name] ?? 'unusableDate')
+      expect(outcome.reasons).toContain('unusableDate')
     })
 
     it.each(one.accepted)(`${one.name} accepts %s, and the saved file opens again with every task`, (value) => {

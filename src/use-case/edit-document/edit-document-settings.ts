@@ -485,6 +485,16 @@ function isScrollPosition(value: unknown): boolean {
   return fieldOf(value, 'type') === 'fixed' && isPlace && isOffsets
 }
 
+// Spec: S-630, S-77, AV-4
+/** @purity pure */
+const scrollPositionRule: SettingsRule = (value) => {
+  const day = fieldOf(value, 'leftEdgeDay')
+  if (fieldOf(value, 'type') === 'fixed' && day !== undefined && !isCommandDay(day)) {
+    return reject('CM-111', 'S-77', `not a day: ${JSON.stringify(day)}`)
+  }
+  return isScrollPosition(value) ? null : reject('CM-111', 'S-630', `not a scroll position of the shape the schema gives: ${JSON.stringify(value)}`)
+}
+
 // Spec: S-627, S-532, S-518, S-519, FX-1
 // Trap: refused, never pulled to the first day; only a document read is settled that way (FX-1).
 /** @purity pure */
@@ -527,7 +537,7 @@ const SETTINGS_RULES: Readonly<Partial<Record<string, SettingsRule>>> = {
   '/dayWidthPx': ruleOf('FR-016', Number.isFinite, 'zoom must be a finite number'),
   '/taskGroupPanelWidthPx': panelWidthRule,
   '/fitDayRange': fitDayRangeRule,
-  '/scrollPosition': ruleOf('S-630', isScrollPosition, 'not a scroll position of the shape the schema gives'),
+  '/scrollPosition': scrollPositionRule,
   '/delayDiagnosisSettings/parentTaskProgressToleranceWorkingDays': ruleOf('S-487', isWholeAtLeast(0, Infinity), 'not an integer of 0 or more'),
 }
 
