@@ -557,8 +557,8 @@
 | U-5 | `Progress Status Mark` | `progressMark`: `progressMark` |
 | U-6 | `Resume Mark` | `resumeMark`: `resumeMark` |
 | U-14 | `Comment Box` | `commentBoxGraphic`: `commentBoxGraphic` |
-| U-15 | `Highlight Boxes` | `highlightBoxGraphic`: `highlightBoxGraphic` |
-| U-15a | `Annotations` | `annotation`: `Annotation` |
+| U-15 | `Highlight Box` | `highlightBoxGraphic`: `highlightBoxGraphic` |
+| U-15a | `Annotation` | `annotation`: `Annotation` |
 | U-27 | `Project Title` | `projectTitle`: `projectTitle` |
 | U-30 | `Help Window` | `helpWindow`: `helpWindow` |
 | U-34 | `Palette Commands` | `paletteGroups`: `paletteGroups` |

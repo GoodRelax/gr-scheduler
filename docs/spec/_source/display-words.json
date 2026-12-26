@@ -73,7 +73,7 @@
     "en": "Baseline"
    },
    "hint": {
-    "ja": "変更前の予定の表示切替。変更前の予定が無いときは、変更前の予定のファイルを選ぶ",
+    "ja": "前回予定の表示切替。前回予定が無いときは、前回予定のファイルを選ぶ",
     "en": "Show or hide the baseline. With no baseline yet, choose the baseline file."
    }
   },
@@ -348,7 +348,7 @@
     "en": "Dumbbell"
    },
    "hint": {
-    "ja": "端点スパンを構える。何にも当たらない場所をドラッグすると端点スパンのタスクを作る",
+    "ja": "ダンベルを構える。何にも当たらない場所をドラッグするとダンベルのタスクを作る",
     "en": "Endpoint Span: drag on empty space to create an endpoint span task"
    }
   },
@@ -359,7 +359,7 @@
     "en": "Milestone (Circle)"
    },
    "hint": {
-    "ja": "〇 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "円のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Circle): drag on empty space to create one"
    }
   },
@@ -392,7 +392,7 @@
     "en": "Milestone (Diamond)"
    },
    "hint": {
-    "ja": "◇ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "ひし形のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Diamond): drag on empty space to create one"
    }
   },
@@ -403,7 +403,7 @@
     "en": "Milestone (Square)"
    },
    "hint": {
-    "ja": "□ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "正方形のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Square): drag on empty space to create one"
    }
   },
@@ -414,7 +414,7 @@
     "en": "Milestone (Star)"
    },
    "hint": {
-    "ja": "☆ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "星のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Star): drag on empty space to create one"
    }
   },
@@ -425,7 +425,7 @@
     "en": "Milestone (Triangle Up)"
    },
    "hint": {
-    "ja": "△ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "上向き三角のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Triangle Up): drag on empty space to create one"
    }
   },
@@ -436,7 +436,7 @@
     "en": "Milestone (Triangle Down)"
    },
    "hint": {
-    "ja": "▽ のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "下向き三角のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Triangle Down): drag on empty space to create one"
    }
   },
@@ -458,7 +458,7 @@
     "en": "Milestone (Box)"
    },
    "hint": {
-    "ja": "ボックス のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "箱 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Box): drag on empty space to create one"
    }
   },
@@ -469,7 +469,7 @@
     "en": "Milestone (Floppy Disk)"
    },
    "hint": {
-    "ja": "フロッピー のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "フロッピーディスク のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Floppy Disk): drag on empty space to create one"
    }
   },
@@ -502,7 +502,7 @@
     "en": "Milestone (Smiling Face)"
    },
    "hint": {
-    "ja": "嬉しい顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
+    "ja": "笑顔 のマイルストーンを構える。何にも当たらない場所をドラッグすると作る",
     "en": "Milestone (Smiling Face): drag on empty space to create one"
    }
   },
@@ -1415,7 +1415,7 @@
     "en": "Overlay as Baseline"
    },
    "hint": {
-    "ja": "開くファイルの内容を変更前の予定として重ねる",
+    "ja": "開くファイルの内容を前回予定として重ねる",
     "en": "Overlay the contents of the file being opened as the baseline"
    }
   },
@@ -2095,7 +2095,7 @@
   {
    "specTableRowId": "K-22",
    "label": {
-    "ja": "マーカー径",
+    "ja": "マーク径",
     "en": "markerSize"
    }
   },
@@ -2116,14 +2116,14 @@
   {
    "specTableRowId": "K-26",
    "label": {
-    "ja": "再開マークの腕の長さ ÷ マーカー",
+    "ja": "再開マークの腕の長さ ÷ マーク",
     "en": "resumeArmOfMarker"
    }
   },
   {
    "specTableRowId": "K-27",
    "label": {
-    "ja": "再開マークの矢じり ÷ マーカー",
+    "ja": "再開マークの矢じり ÷ マーク",
     "en": "resumeHeadOfMarker"
    }
   },
@@ -2172,14 +2172,14 @@
   {
    "specTableRowId": "K-32",
    "label": {
-    "ja": "タスク名をマーカーから離す隙間",
+    "ja": "タスク名をマークから離す隙間",
     "en": "labelGap"
    }
   },
   {
    "specTableRowId": "K-131",
    "label": {
-    "ja": "マイルストーン名をマーカーから離す隙間",
+    "ja": "マイルストーン名をマークから離す隙間",
     "en": "milestoneNameMarkerGap"
    }
   },
@@ -2298,14 +2298,14 @@
   {
    "specTableRowId": "K-137",
    "label": {
-    "ja": "端点スパンの点の径",
+    "ja": "ダンベルの点の径",
     "en": "spanDotSize"
    }
   },
   {
    "specTableRowId": "K-48",
    "label": {
-    "ja": "☆ の内接半径 ÷ 外接半径",
+    "ja": "星の内接半径 ÷ 外接半径",
     "en": "starInnerOfOuter"
    }
   },
@@ -3236,7 +3236,7 @@
   {
    "specTableRowId": "RS-21",
    "text": {
-    "ja": "稼働する曜日が 1 つも無い暦なので、この文書の暦にできません",
+    "ja": "稼働する曜日が 1 つも無いカレンダーなので、このプロジェクトカレンダーにできません",
     "en": "The calendar has no working weekday, so the calendar cannot be the calendar of the open document."
    },
    "nextStep": {
@@ -3280,7 +3280,7 @@
   {
    "specTableRowId": "RS-25",
    "text": {
-    "ja": "開いたファイルの中身が、この版のスキーマに合いません",
+    "ja": "開いたファイルの中身が、このバージョンのスキーマに合いません",
     "en": "The contents of the file that was read do not match the schema of the running version of GRS."
    },
    "nextStep": {
@@ -3445,7 +3445,7 @@
   {
    "specTableRowId": "RS-63",
    "text": {
-    "ja": "この文書は、この版より新しい形式で書かれています",
+    "ja": "この文書は、このバージョンより新しい形式で書かれています",
     "en": "The document is in a newer format than the running version of GRS."
    },
    "nextStep": {
@@ -3456,7 +3456,7 @@
   {
    "specTableRowId": "RS-64",
    "text": {
-    "ja": "この文書は新しい形式で書かれており、この版では開けません",
+    "ja": "この文書は新しい形式で書かれており、このバージョンでは開けません",
     "en": "The document is in a newer format, and the running version of GRS cannot open the document."
    },
    "nextStep": {
@@ -3467,7 +3467,7 @@
   {
    "specTableRowId": "RS-91",
    "text": {
-    "ja": "この文書は古い形式で書かれており、この版では開けません",
+    "ja": "この文書は古い形式で書かれており、このバージョンでは開けません",
     "en": "The document is in an older format, and the running version of GRS cannot open the document."
    },
    "nextStep": {
@@ -3515,7 +3515,7 @@
     "en": "The percent complete was counted again from the dates."
    },
    "nextStep": {
-    "ja": "暦を変えたときは、「元に戻す」で暦ごと戻せます。ファイルを開いたときは、元の値が日付と食い違っていました",
+    "ja": "カレンダーを変えたときは、「元に戻す」でカレンダーごと戻せます。ファイルを開いたときは、元の値が日付と食い違っていました",
     "en": "After a calendar change, Undo restores the calendar and the percent complete together. After opening a file, the percent complete stored in the file disagreed with the task dates."
    }
   },
@@ -3526,7 +3526,7 @@
     "en": "The working-time ranges of some working days do not add up to the length of 1d."
    },
    "nextStep": {
-    "ja": "「1d」と打った長さは、時間帯の合計ではなく文書が決めた 1 日の長さで数えます。そろえたいときは、休日の設定で時間帯を直してください",
+    "ja": "「1d」と打った長さは、時間帯の合計ではなく文書が決めた 1 日の長さで数えます。そろえたいときは、休日設定で時間帯を直してください",
     "en": "1d is counted as the day length the document sets, not as the sum of the ranges. To make the two lengths agree, fix the ranges in Working Time."
    }
   },
@@ -3977,14 +3977,14 @@
     "en": "GRS could not connect to GRS Relay."
    },
    "nextStep": {
-    "ja": "1. アドレス バーの左のボタンを押し、「デバイス上のアプリ」を許可してください。\n2. GRS Relay 接続ダイアログの「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを GRS Relay 接続ダイアログに貼り直してください。\n4. それでも接続できないときは、GRS Relay が古いかもしれません。{downloadUrl} から GRS Relay の新しい版をダウンロードし、GRS Relay を起動し直してください。GRS Relay を起動し直すと、アドレスが変わります。その後、手順 3 をもう一度行ってください。",
+    "ja": "1. アドレス バーの左のボタンを押し、「デバイス上のアプリ」を許可してください。\n2. GRS Relay 接続ダイアログの「接続する」をもう一度押してください。\n3. それでも接続できないときは、AI に「GRS Relay のアドレスを教えて」と頼み、AI が答えたアドレスを GRS Relay 接続ダイアログに貼り直してください。\n4. それでも接続できないときは、GRS Relay が古いかもしれません。{downloadUrl} から GRS Relay の新しいバージョンをダウンロードし、GRS Relay を起動し直してください。GRS Relay を起動し直すと、アドレスが変わります。その後、手順 3 をもう一度行ってください。",
     "en": "1. Press the button at the left of the address bar, and allow \"Apps on device\".\n2. Press Connect in the GRS Relay Connection Dialog again.\n3. If GRS still cannot connect, ask the AI \"Tell me the GRS Relay address\", and paste the address that the AI answers into the GRS Relay Connection Dialog.\n4. If GRS still cannot connect, GRS Relay may be old. Download the latest GRS Relay from {downloadUrl}, and start GRS Relay again. Starting GRS Relay again changes the address. Then do step 3 again."
    }
   },
   {
    "specTableRowId": "RS-102",
    "text": {
-    "ja": "新しい版の GRS Relay があります",
+    "ja": "新しいバージョンの GRS Relay があります",
     "en": "A newer version of GRS Relay is available."
    },
    "nextStep": {
@@ -3995,7 +3995,7 @@
   {
    "specTableRowId": "RS-103",
    "text": {
-    "ja": "GRS Relay が、このページより新しい版のページを配っています",
+    "ja": "GRS Relay が、このページより新しいバージョンのページを配っています",
     "en": "GRS Relay serves a newer version of this page."
    },
    "nextStep": {
@@ -4110,14 +4110,14 @@
   {
    "specTableRowId": "QN-18",
    "text": {
-    "ja": "GRS Relay の版が古いので、このページは GRS Relay に接続できません。ダウンロードページを開きますか？ ダウンロードページで新しい GRS Relay をダウンロードして、再インストールしてください",
+    "ja": "GRS Relay のバージョンが古いので、このページは GRS Relay に接続できません。ダウンロードページを開きますか？ ダウンロードページで新しい GRS Relay をダウンロードして、再インストールしてください",
     "en": "GRS Relay is an older version, so this page cannot connect to GRS Relay. Open the download page? On the download page, download the latest GRS Relay and reinstall GRS Relay."
    }
   },
   {
    "specTableRowId": "QN-19",
    "text": {
-    "ja": "このページの版が古いので、GRS Relay に接続できません。GRS Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
+    "ja": "このページのバージョンが古いので、GRS Relay に接続できません。GRS Relay が配る新しいページを開きますか？ 新しいページは別のタブで開きます。このページで文書を保存してから、新しいページで文書を開き直してください",
     "en": "This page is an older version, so this page cannot connect to GRS Relay. Open the newer page that GRS Relay serves? The newer page opens in another tab. Save the document on this page, and then open the document again on the newer page."
    }
   },
@@ -4217,7 +4217,7 @@
   {
    "specTableRowId": "IV-7",
    "text": {
-    "ja": "暦が 1 つも無いので、このファイルは開けません",
+    "ja": "カレンダーが 1 つも無いので、このファイルは開けません",
     "en": "The file has no calendar, so GRS cannot open the file."
    },
    "nextStep": {
@@ -4641,7 +4641,7 @@
   {
    "part": "brokenSpotsText",
    "text": {
-    "ja": "開いたファイルに、この版のスキーマに合わない所があります",
+    "ja": "開いたファイルに、このバージョンのスキーマに合わない所があります",
     "en": "Parts of the file that was read do not match the schema of the running version of GRS."
    }
   },
@@ -6392,14 +6392,14 @@
   {
    "part": "repeating",
    "text": {
-    "ja": "繰り返し —— 休日の設定では直せない",
+    "ja": "繰り返し —— 休日設定では直せない",
     "en": "Repeats; cannot be edited in Working Time"
    }
   },
   {
    "part": "otherHoursWeekdays",
    "text": {
-    "ja": "{weekdays}は別の時間帯を持つ —— インポートしたまま保ち、休日の設定では直さない",
+    "ja": "{weekdays}は別の時間帯を持つ —— インポートしたまま保ち、休日設定では直さない",
     "en": "{weekdays} hold other working hours; kept as imported, not edited in Working Time"
    }
   },

@@ -38,7 +38,7 @@ const CS_4_QUESTION_FRAME =
 const OP_2_ROUTES = '`GRS` は、開く経路を、ファイル選択とドラッグ＆ドロップ（表 T-008 の CHN-1）とすること。'
 const OP_2_ONE_ENTRANCE = '`GRS` は、インポート（合流）の入口も本要求の「開く」1 つとすること'
 const OP_3_ASK = '`GRS` は、読んだ内容をどう扱うかを人に選ばせること'
-const OP_3_NOT_BY_ITSELF = '`GRS` は、読んだ内容をどう扱うかを人に選ばせること —— 置き換える（現在の文書を捨てて新しい日程を出す）か、合流させる（現在の文書へ足す）か、重ねる（`FR-015`、現在の文書を変えずに変更前の予定として重ねて描く）かの 3 つとする。'
+const OP_3_NOT_BY_ITSELF = '`GRS` は、読んだ内容をどう扱うかを人に選ばせること —— 置き換える（現在の文書を捨てて新しい日程を出す）か、合流させる（現在の文書へ足す）か、重ねる（`FR-015`、現在の文書を変えずに前回予定として重ねて描く）かの 3 つとする。'
 
 const DESIGN_CLAUSES: readonly (readonly [string, string])[] = [
   ['T-078 FT-1 -- a file drop is an input that wakes a frame', FT_1_DROP],

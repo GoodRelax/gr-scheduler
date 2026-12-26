@@ -36,7 +36,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 // Spec: FR-054
 const FR_054_POINTER = '`GRS` は、非稼働日を 表 T-343 に従って描くこと。'
 // Spec: OD-1
-const OD_1_RULE = '`GRS` は、本要求が決める文書の暦で、稼働日でない日を塗ること。'
+const OD_1_RULE = '`GRS` は、本要求が決めるプロジェクトカレンダーで、稼働日でない日を塗ること。'
 const OD_1_BOTH = '曜日の稼働（`WeekDay`）と、繰り返しの無い例外日（`Exception`、`_assets/fig-erd-detail.md` の `AT-82`）の両方に従う。'
 const OD_1_RECURRING = '⚠️ 繰り返しの例外日は実日付へ展開しない（表 T-606 の `IMPS-758`）ので、塗らない。'
 const OD_1_WORKING = '⭐ 稼働にする例外日（`dayWorking` が真）は、週末でも塗らない'

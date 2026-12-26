@@ -92,15 +92,15 @@ TABLES = [
         'conditions': [
             # 形: THREE notations, not the five `shapeKind` values of 表 T-012.
             # READ FROM 表 T-267's `HT-1`, which groups the five exactly this
-            # way -- 「矩形と矢羽根」 / 「線だけの形と端点スパン」 /
+            # way -- 「矩形と矢羽根」 / 「線だけの形とダンベル」 /
             # 「マイルストーン」 -- and from 表 T-271's closing MUST, which
-            # extends the 線だけの形 rows to 端点スパン (`SH-4`).
+            # extends the 線だけの形 rows to ダンベル (`SH-4`).
             # ⚠️ So `===` stands for SH-1 and SH-2, `--->` for SH-3 and SH-4,
             # and ◆ for SH-5.
             (u'形', [u'`===`', u'`--->`', u'◆']),
-            # マーカー: the progress marker is drawn or it is not.
+            # マーク: the progress mark is drawn or it is not (JDG-3372, CR-918).
             # READ FROM 表 T-273's own column and 表 T-270's `PE-8` and `PE-10`.
-            (u'マーカー', [u'出す', u'出さない']),
+            (u'マーク', [u'出す', u'出さない']),
             # 入る: the predicate 表 T-273's closing defines as a MUST
             # (「入る」とは ... 基準の幅以下であることとすること) -- true or false.
             (u'入る', [u'入る', u'入らない']),

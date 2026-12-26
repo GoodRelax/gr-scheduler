@@ -270,7 +270,7 @@ const SJ_2_TARGET = '`GRS` は、飛ぶ先のタスクグループ（タスク�
 const SJ_5_MIDDLE = '`GRS` は、飛ぶ先の予定の形（タスクは描いた予定の図形、コメントボックスは箱）の縦の中点が'
 const SJ_6_MIDDLE = '`GRS` は、形の横の中点が `Task Group Lanes` の横の中点に来るよう、`S-77` と `S-177` を置くこと。'
 const AT_114_SNAPPED = '吸着しているあいだも、吸着した点が描かれた帯のタスクグループを持つ'
-const IMPS_1082 = '`GRS` は、土台の文書を、初期テンプレートと同じ版と同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。'
+const IMPS_1082 = '`GRS` は、土台の文書を、初期テンプレートと同じバージョンと同じ `documentSettings` を持ち、タスクを 1 つも持たない `GRS JSON` とすること。'
 const IMPS_1079_NO_SCHEMA = '`GRS` は、コピーするプロンプトを、(1) 画面の言語の原稿、(2) 版の 1 行（`grsJsonVersion:` と 1 字の空白に、初期テンプレート（`FR-027`）の `grsJsonVersion` の値を続けたもの）、(3) 土台の文書、の 3 つを (1)・(2)・(3) の順に空行で区切って連ねた 1 つの文字列とすること。'
 const TP_9 = '`GRS` は、縦のズームに、表示する深さ `automaticallyShownDepth`（`S-629`）を保存すること'
 

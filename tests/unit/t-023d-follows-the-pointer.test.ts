@@ -528,7 +528,7 @@ const FOLLOWERS: readonly Follower[] = [
   },
   {
     row: 'GA-20',
-    area: '再開マーク -- マーカーのさらに外側',
+    area: '再開マーク -- マークのさらに外側',
     press: (loop) => resumePoint(loop, SUSPENDED_UID),
     reads: (loop) => centroid(resumeOf(loop, SUSPENDED_UID).head, 'the resume icon head').x,
   },
@@ -682,7 +682,7 @@ describe('the fixture draws every figure the nine rows are grabbed on', () => {
     expect(icon.head.length).toBeGreaterThan(0)
     const at = resumePoint(built.loop, SUSPENDED_UID)
     const away = Math.hypot(at.x - marker.center.x, at.y - marker.center.y)
-    expect(away, 'table T-023d GA-20: 再開マークはマーカーのさらに外側').toBeGreaterThan(
+    expect(away, 'table T-023d GA-20: 再開マークはマークのさらに外側').toBeGreaterThan(
       marker.radius,
     )
   })

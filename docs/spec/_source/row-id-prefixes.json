@@ -154,7 +154,7 @@
    "standsFor": "Baseline",
    "meaning": {
     "en": "The rules for drawing the outline of the Baseline (the plan before the change)",
-    "ja": "変更前の予定の輪郭を描く規則"
+    "ja": "前回予定の輪郭を描く規則"
    },
    "section": "T-339",
    "xOwner": "spec"
@@ -1070,7 +1070,7 @@
    "standsFor": "Label Placement",
    "meaning": {
     "en": "The placement of labels (marker, name, assignee and progress)",
-    "ja": "ラベル（マーカー・名前・担当と進捗）の配置"
+    "ja": "ラベル（マーク・名前・担当と進捗）の配置"
    },
    "section": "T-273",
    "xOwner": "spec"
@@ -1652,7 +1652,7 @@
    "standsFor": "",
    "meaning": {
     "en": "The font size, scrolling, rule lines and close entry point of the holiday settings list",
-    "ja": "休日の設定の一覧の字の大きさ・スクロール・罫線・閉じる入口"
+    "ja": "休日設定の一覧の字の大きさ・スクロール・罫線・閉じる入口"
    },
    "section": "T-257",
    "xOwner": "spec"
@@ -2215,7 +2215,7 @@
    "standsFor": "Working Calendar",
    "meaning": {
     "en": "The fields and entry points of the holiday settings (table T-344)",
-    "ja": "休日の設定の欄と入口（表 T-344）"
+    "ja": "休日設定の欄と入口（表 T-344）"
    },
    "section": "T-344",
    "xOwner": "spec"

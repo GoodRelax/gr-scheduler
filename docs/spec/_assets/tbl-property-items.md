@@ -44,7 +44,7 @@
 | PR-9 | `percentComplete` | 数値（読み取り専用） | `Task` | `task` | **読み取り専用。<br>** 型と算出は `FR-012` | `Task/PercentComplete` |
 | PR-7 | `resume` | 日時 | `Task` | `task` | 中断したときだけ入る | `Task/Resume` |
 | PR-8 | `resumeValid` | 真偽 | `Task` | `task` | `false` = 再開日未定の中断 | `Task/ResumeValid` |
-| PR-10 | `deadline` | 日時 | `Task` | `both` | 終了日とは別の独立マーカー | `Task/Deadline` |
+| PR-10 | `deadline` | 日時 | `Task` | `both` | 終了日とは別の独立マーク | `Task/Deadline` |
 | PR-17 | `grs.style.milestoneShape` | 選択 | `Task` | `milestone` | マイルストーンの図形（`_assets/fig-erd-detail.md` の `AT-101`）。<br>置いた後も変えられること（`FR-078`） | 無い（`GRS JSON` のみ） |
 | PR-14 | `grs.startSlopeCalendarDays` / `grs.finishSlopeCalendarDays` | 数値 / 数値 | `Task` | `task` | 日付の曖昧さを端のぼかしで表す。<br>**適用する形状は表 T-012a の `FD-5` が限る** | `Task/ExtendedAttribute`（通常の列は無い。<br>拡張領域を使うのはこの 2 つだけである。<br>枠の選び方は 表 T-033 の `EX-6`） |
 | PR-15 | `parentTaskUid` | タスクの参照 | `Task` | `both` | 階層の深さはここから導出する。<br>出し方と押した先は 表 T-351 の `PTL-15` 〜 `PTL-17` に従う | `Task/OutlineLevel` へ導出 |

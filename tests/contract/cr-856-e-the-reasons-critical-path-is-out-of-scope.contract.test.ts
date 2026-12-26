@@ -13,12 +13,12 @@ const PART_ONE = readRepoFile(join(SPEC, 'spec-ch1-3.md'), 'utf8').replace(/\r\n
 
 // Why: the rows quoted byte for byte from docs/spec/spec-ch1-3.md (CR-856 section 4).
 const SO_10_ROW =
-  '| SO-10 | Out-of-scope | クリティカルパス計算とスケジューラ。<br>日付は人が決める。<br>クリティカルパスを計算しない理由は 3 つある —— 日付は人が決める・`GRS` は文書に暦を 1 つだけ使い、担当ごとの暦を使わない（`FR-054`）・工数を持たない（`SO-8`）。<br>この 3 つの下で計算したクリティカルパスは、本物の日程の連なりとずれる。<br>遅れの元は、遅延診断のボトルネック経路（`FR-133`）で見る |'
+  '| SO-10 | Out-of-scope | クリティカルパス計算とスケジューラ。<br>日付は人が決める。<br>クリティカルパスを計算しない理由は 3 つある —— 日付は人が決める・`GRS` は文書にカレンダーを 1 つだけ使い、担当ごとのカレンダーを使わない（`FR-054`）・工数を持たない（`SO-8`）。<br>この 3 つの下で計算したクリティカルパスは、本物の日程の連なりとずれる。<br>遅れの元は、遅延診断のボトルネック経路（`FR-133`）で見る |'
 const XO_5_ROW =
   '| XO-5 | 日付を自動で決める計算系 | 日付は人が決める。<br>クリティカルパス計算は範囲外であり（表 T-002 の `SO-10` —— 理由もそこに書く）、資源平準化も範囲外である（表 T-002 の `SO-9`） |'
 
 const REASON_PEOPLE_DECIDE = '日付は人が決める'
-const REASON_ONE_CALENDAR = '`GRS` は文書に暦を 1 つだけ使い、担当ごとの暦を使わない（`FR-054`）'
+const REASON_ONE_CALENDAR = '`GRS` は文書にカレンダーを 1 つだけ使い、担当ごとのカレンダーを使わない（`FR-054`）'
 const REASON_NO_EFFORT = '工数を持たない（`SO-8`）'
 const REASONS_LEAD = 'クリティカルパスを計算しない理由は 3 つある —— '
 const WHERE_TO_LOOK = '遅れの元は、遅延診断のボトルネック経路（`FR-133`）で見る'
