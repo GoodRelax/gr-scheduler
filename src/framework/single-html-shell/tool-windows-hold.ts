@@ -414,9 +414,9 @@ function windowPlacesAfterTyping(
 
 // Spec: WB-6, RW-1, S-451, SQ-5
 /** @purity pure */
-function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'drawing'> | null, drawnTaskUids: ReadonlySet<number> | null, fixTablesOf: () => DelayFixTables | undefined) {
+function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnostics, 'toldReport' | 'drawing'> | null, drawnTaskUids: ReadonlySet<number> | null, fixTablesOf: () => DelayFixTables | undefined) {
   const window = held.delayDiagnosisReport
-  const report = diagnostics?.report ?? null
+  const report = diagnostics?.toldReport ?? null
   return {
     searchPanel: held.searchPanel,
     resourceList: held.resourceList,
@@ -554,7 +554,7 @@ export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, s
       return typed.views
     },
     /** @purity non-pure */
-    readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
+    readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'toldReport' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
       const isSearchPanelShown = session.screen.currentSearchPanelDisplayState.kind !== 'hidden'
       write(withFrontTableWindowSettled(read(), isSearchPanelShownBefore, isSearchPanelShown))
       isSearchPanelShownBefore = isSearchPanelShown

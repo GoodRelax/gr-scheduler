@@ -161,7 +161,6 @@ function rowOf(task: Task, status: DelayReportStatus, report: DelayDiagnosticsRe
   }
 }
 
-// Why: the shell holds the report with the document it diagnosed, so an edit after the run changes no reason; absent reads as the document given.
 interface ReportAsHeld extends DelayDiagnosticsReport {
   readonly diagnosedSchedule?: ScheduleData
 }

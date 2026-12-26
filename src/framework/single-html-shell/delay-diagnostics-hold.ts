@@ -35,7 +35,8 @@ export type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFrom
 
 export interface HeldDelayDiagnostics {
   readonly of: Document
-  readonly report: Parameters<typeof delayDiagnosticsReportRows>[0]
+  readonly report: DelayDiagnosticsReport
+  readonly toldReport: Parameters<typeof delayDiagnosticsReportRows>[0]
   readonly drawing: DelayDiagnosticsDrawing
   readonly reportTaskUids: ReadonlySet<number>
   readonly markedTaskUids: ReadonlySet<number>
@@ -46,10 +47,11 @@ export interface HeldDelayDiagnostics {
 // Why: made only on a run (IC-107, IC-168), never on an edit.
 /** @purity pure */
 function delayDiagnosticsOf(document: Document, fixLogAtRun: ReadonlySet<FixLogRow>): HeldDelayDiagnostics {
-  const report: HeldDelayDiagnostics['report'] = { ...delayDiagnosisOf(document), diagnosedSchedule: document.scheduleData }
+  const report = delayDiagnosisOf(document)
+  const toldReport = { ...report, diagnosedSchedule: document.scheduleData }
   const symbolByUid = new Map(diagnosedMarkerRowsOf(report, document.scheduleData))
   const reportTaskUids = new Set(delayDiagnosticsReportRows(report, document.scheduleData).map((row) => row.taskUid))
-  return { of: document, report, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
+  return { of: document, report, toldReport, drawing: { isShown: true, symbolByUid }, reportTaskUids, markedTaskUids: new Set(symbolByUid.keys()), fixLogAtRun }
 }
 
 // Spec: IMPS-560
@@ -103,7 +105,7 @@ export function answerDelayDiagnosticsEntry(entry: IconId, surface: string | nul
 /** @purity pure */
 function reportHeldOf(
   window: DelayDiagnosticsReportWindow | null,
-  diagnostics: { readonly report: DelayDiagnosticsReport } | null,
+  diagnostics: Pick<HeldDelayDiagnostics, 'toldReport'> | null,
   document: Document,
   language: DisplayLanguage,
   fixTables?: DelayFixTables,
@@ -114,7 +116,7 @@ function reportHeldOf(
   const view = tableViewOf(settings, 'delayDiagnosisReportWindow')
   const isTimeOfDayVisible = settings.isTimeOfDayVisible === true
   const viewTimeZone = settings.viewTimeZone
-  return { window, view, report: diagnostics.report, schedule: document.scheduleData, documentName, language, isTimeOfDayVisible, viewTimeZone, ...(fixTables === undefined ? {} : { fixTables }) }
+  return { window, view, report: diagnostics.toldReport, schedule: document.scheduleData, documentName, language, isTimeOfDayVisible, viewTimeZone, ...(fixTables === undefined ? {} : { fixTables }) }
 }
 
 export interface FixLogSource {

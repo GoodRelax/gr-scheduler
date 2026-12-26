@@ -101,7 +101,6 @@ export interface DelayFixHoldingWindow {
 }
 
 // Spec: FM-4, AV-34
-// Why: a log row keeps no other end but the dependencies it changed, so a row without them fits every finding of its reason.
 /** @purity pure */
 export function isFindingOfRow(one: DelayFinding, row: FixProposalRow | FixLogRow): boolean {
   if (one.findingReason !== row.findingReason || one.taskUid !== row.taskUid) return false
