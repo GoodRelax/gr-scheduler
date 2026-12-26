@@ -62,24 +62,24 @@ const SCHEDULE = {
 } as unknown as Schedule
 
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
-const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 3 }
+const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 3 }
 
 const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2027-06-04T00:00:00',
   findings: [
-    { findingReason: 'VS-1', findingType: 'suspicion', fixStageIndex: 1, taskUid: 2, taskName: 'Bravo', values: { percentComplete: 0 }, suggestedActualFinish: null },
-    { findingReason: 'VO-5', findingType: 'omission', fixStageIndex: 1, taskUid: 3, taskName: 'Milestone', values: {}, suggestedActualFinish: '2027-05-07T17:00:00' },
+    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 2, taskName: 'Bravo', values: { percentComplete: 0 }, suggestedActualFinish: null },
+    { findingReason: 'milestoneAchievedWithoutActualFinish', findingType: 'omission', fixStageIndex: 0, taskUid: 3, taskName: 'Milestone', values: {}, suggestedActualFinish: '2027-05-07T17:00:00' },
   ],
   bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [2] }, { taskUid: 1, taskName: 'Alpha', ...QUANTITIES, bottleneckAncestorTaskUids: [1] }],
   endTaskDelays: [],
   diagnosisBlockers: [],
   unreliableCount: 0,
   diagnosisMarks: [
-    { taskUid: 1, diagnosisMark: 'DG-2' },
-    { taskUid: 2, diagnosisMark: 'DG-2' },
-    { taskUid: 3, diagnosisMark: 'DG-1' },
-    { taskUid: 4, diagnosisMark: 'DG-4' },
+    { taskUid: 1, diagnosisMark: 'bottleneck' },
+    { taskUid: 2, diagnosisMark: 'bottleneck' },
+    { taskUid: 3, diagnosisMark: 'unreliable' },
+    { taskUid: 4, diagnosisMark: 'delay' },
   ],
   finishedDelayContributions: [],
   derivedParentTasks: [],
@@ -149,18 +149,18 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
 
   it('DT-7 / T-311 / VS-6: the parent-progress doubt prints its told words, filled with the points, the days and the tolerance', () => {
     const values = {
-      parentPoint: '2027-05-03T08:00:00',
-      leftmostPoint: '2027-05-10T08:00:00',
-      leftmostUid: 1,
-      rightmostPoint: '2027-05-12T08:00:00',
-      rightmostUid: 2,
+      parentPointDay: '2027-05-03T08:00:00',
+      leftmostPointDay: '2027-05-10T08:00:00',
+      leftmostTaskUid: 1,
+      rightmostPointDay: '2027-05-12T08:00:00',
+      rightmostTaskUid: 2,
       // Why: CR-710 holds the VS-6 distance in working minutes; 5 working days of 480 minutes read back as 5 (TX-8).
       outsideMinutes: 2400,
-      parentTaskProgressToleranceDays: 1,
+      parentTaskProgressToleranceWorkingDays: 1,
     }
     const report: DelayDiagnosticsReport = {
       ...REPORT,
-      findings: [{ findingReason: 'VS-6', findingType: 'suspicion', fixStageIndex: 4, taskUid: 4, taskName: 'Delta', values, suggestedActualFinish: null }],
+      findings: [{ findingReason: 'parentProgressPointOutsideLeafDescendants', findingType: 'suspicion', fixStageIndex: 3, taskUid: 4, taskName: 'Delta', values, suggestedActualFinish: null }],
     }
     const slots = { parent: '2027/05/03', leftmost: '2027/05/10', rightmost: '2027/05/12', days: '5', tolerance: '1' }
     for (const language of ['ja', 'en'] as const) {

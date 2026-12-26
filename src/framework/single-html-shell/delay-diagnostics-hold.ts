@@ -61,7 +61,7 @@ function heldAfterMarkerOperated(held: HeldDelayDiagnostics | null, taskUid: num
   return { ...held, drawing: { ...held.drawing, symbolByUid }, markedTaskUids: new Set(symbolByUid.keys()) }
 }
 
-type DelayFixSubjectKey = Pick<FixLogRow, 'fixRow' | 'findingRow' | 'taskUid' | 'column'>
+type DelayFixSubjectKey = Pick<FixLogRow, 'findingReason' | 'taskUid' | 'propertyField'>
 
 // Spec: RW-16, FR-130, FR-155
 /** @purity pure */
@@ -69,7 +69,7 @@ export function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposa
   const issued = log.filter((one) => !logAtRun.has(one))
   if (issued.length === 0) return proposals
   const isIssued = (row: R): boolean =>
-    issued.some((one) => one.fixRow === row.fixRow && one.findingReason === row.findingReason && one.taskUid === row.taskUid && one.propertyField === row.propertyField)
+    issued.some((one) => one.findingReason === row.findingReason && one.taskUid === row.taskUid && one.propertyField === row.propertyField)
   return proposals.filter((row) => !isIssued(row))
 }
 

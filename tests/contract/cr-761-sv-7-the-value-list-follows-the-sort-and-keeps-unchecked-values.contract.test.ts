@@ -436,28 +436,28 @@ const REPORT_SCHEDULE = {
   ],
 } as unknown as ScheduleData
 
-const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
+const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 2 }
 
 const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [
-    { row: 'VC-3', kind: 'contradiction', layer: 1, uid: 1, name: 'Alpha', values: { start: '2026-03-02' }, proposedActualFinish: null },
-    { row: 'VS-1', kind: 'suspicion', layer: 1, uid: 6, name: '', values: { percentComplete: 0 }, proposedActualFinish: null },
+    { findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
+    { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: '', values: { percentComplete: 0 }, suggestedActualFinish: null },
   ],
-  bottlenecks: [{ uid: 2, name: 'Bravo', ...QUANTITIES, path: [3, 2] }],
-  terminalPushOuts: [],
-  walls: [],
+  bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 1,
-  markerStates: [
-    { uid: 1, row: 'DG-1' },
-    { uid: 2, row: 'DG-2' },
-    { uid: 3, row: 'DG-3' },
-    { uid: 4, row: 'DG-4' },
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'unreliable' },
+    { taskUid: 2, diagnosisMark: 'bottleneck' },
+    { taskUid: 3, diagnosisMark: 'bottleneckPath' },
+    { taskUid: 4, diagnosisMark: 'delay' },
   ],
-  settledPushOuts: [{ uid: 5, name: 'Echo', ...QUANTITIES }],
+  finishedDelayContributions: [{ taskUid: 5, taskName: 'Echo', ...QUANTITIES }],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 } as unknown as DelayDiagnosticsReport
 
 // Spec: DT-1

@@ -11,6 +11,7 @@ import type { DelayDiagnosticsReport } from '../../src/entity/document-model/sch
 import { readRepoFile } from '../spec-files'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -126,10 +127,10 @@ const candidatesOf = (document: Document, uid: number): readonly number[] =>
   scheduleEntry.parentCandidatesOf(document as unknown as Parameters<typeof scheduleEntry.parentCandidatesOf>[0], uid)
 
 const findingUids = (report: DelayDiagnosticsReport, row: string): readonly number[] =>
-  report.findings.filter((one) => one.findingReason === row).map((one) => one.taskUid)
+  report.findings.filter((one) => findingRowOfName(one.findingReason) === row).map((one) => one.taskUid)
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
-const dw2WallsOf = (report: DelayDiagnosticsReport) => report.diagnosisBlockers.filter((one) => one.causeType === 'DW-2')
+  ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
+const dw2WallsOf = (report: DelayDiagnosticsReport) => report.diagnosisBlockers.filter((one) => one.causeType === 'derivedParentUndetermined')
 const sorted = (uids: readonly number[]): number[] => [...uids].sort((a, b) => a - b)
 
 const done = (from: number, to: number): Loose => ({
@@ -182,7 +183,7 @@ describe('CR-863 IP-5 (2) -- a plan of rows only, two levels deep, is not "unrel
 
   it('no DW-2 wall stands, and the report counts no unreliable Task (DX-7)', () => {
     const report = diagnose(ROWS_ONLY())
-    expect(report.outcome).toBe('diagnosed')
+    expect(report.isDiagnosed).toBe(true)
     expect(dw2WallsOf(report)).toEqual([])
     expect(report.unreliableCount).toBe(0)
     for (const uid of [A1, A2, B1, B2]) expect(markOf(report, uid), `task ${String(uid)}`).not.toBe('DG-1')
@@ -220,7 +221,7 @@ describe('CR-863 IP-5 (2) -- a parent row with only milestones draws no span bar
 
   it('the root T still is a parent: K below it, enclosed by T alone, derives T (IP-1, IP-2)', () => {
     expect(resolutionsOf(MILESTONE_ROW()).get(K)).toEqual({ kind: 'derived', parentUid: T })
-    expect(diagnose(MILESTONE_ROW()).derivedParentTasks).toContainEqual({ uid: K, parentUid: T })
+    expect(diagnose(MILESTONE_ROW()).derivedParentTasks).toContainEqual({ taskUid: K, parentTaskUid: T })
   })
 
   it('the whole plan counts no unreliable Task', () => {
@@ -270,7 +271,7 @@ describe(`CR-863 IP-1 -- ${IP_1_NOT_OTHER_BRANCH}`, () => {
     const report = diagnose(BRANCHES())
     expect(findingUids(report, 'VO-4')).not.toContain(CA)
     expect(dw2WallsOf(report).filter((one) => one.causeTaskUid === CA)).toEqual([])
-    expect(report.derivedParentTasks).toContainEqual({ uid: CA, parentUid: PA })
+    expect(report.derivedParentTasks).toContainEqual({ taskUid: CA, parentTaskUid: PA })
   })
 
   it('CO, past PA, finds no candidate on its own row (VO-4), and PB is not one of its candidates', () => {

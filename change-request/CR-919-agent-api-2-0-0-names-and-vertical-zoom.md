@@ -91,6 +91,11 @@ AI と画面から見て何が起きるかで書く。
 13. ⭐ （M1）`JDG-4786`（再開日確定を指摘しない、名も外す）は全部を本 CR が持つ。本 PR は 表 T-310 の `VC-8` と、直し方の 表 T-373 の `FA-8` を欠番にした（`tools/generate_entity_types.py` は欠番の行を指摘の層の表から外す）。波 A が `delay-diagnostics.ts` の指摘、`delay-fix-methods.ts` の `FA-8`、`delay-fixes.ts` の `CHAINING_FINDING_ROWS` の `VC-8`、`display-words.json` の `VC-8` の語と、それらの試験を消す。画面も Agent API も、実績の終了を持つ `Task` の `resumeValid` を指摘しなくなる。
 14. ⭐ （H4）波 A と波 B は 2 人が並べて動かす。土台は本枝の頭（6 本の PR を合流した後）。触ってよいファイルを 7 節に名で並べ、2 つの波が受け渡す型の名と、どのファイルが export するかを表にした。`delay-diagnostics-report.ts` は波 A だけが持つ。⭐ 選択と検索の答え（`AV-39`〜`AV-41`）は、画面が使う中の型（`selection.ts` の `Selection`・`ItemRef`、`schedule-search.ts` の行）を改めずに、Agent API の口で答えの形に写す（波 B が新しいファイル 2 つを足す）。中の名の改めは `CR-918` の W5 の持ち分である。これで波 B は選択を読む画面のファイル（PR 196・190 と重なる 9 ファイルの多く）を触らない。
 15. ⭐ （H4-5）波 A の `display-words.json` の直し（`delayReportStatuses` を 2 行に分ける、`VC-8` の語を消す）と生成物は、`CR-918` の W1・W2（枝 `claude/project-thread-11di7n`）を取り込んだ後に当てる。W1・W2 が同じ原稿と生成物を触るからである。波 A は、それより前に当てられる src の直しを先に進める。
+16. ⭐ （M3）`readDocument` の `includesPassthrough` の英語の説明に、落とす 4 つの群（`passthroughCalendars`・`passthroughTasks`・`passthroughResources`・`passthroughAssignments`）と要素ごとの `grs.passthrough` を名で書いた。偽のとき答えはどれも持たず、文書は持ち続けることも書いた。GRS を知らない AI は、群が無い答えを「文書に無い」と取り違えない。
+17. ⭐ （M4）`CR-918` の 1.4 が渡した用語集の鍵のうち、`readDelayDiagnosis`（`AM-19` の新しい英語の文と同じにした。日本語は短く）・`documentModelDelayDiagnosisReport`・`delayDiagnosisReport`（結果の別を `isDiagnosed` に）・`applyFixProposals`・`fixProposalKeys`（鍵の形 `findingReason:taskUid:propertyField:択の語`）・`bottleneckPath`（`bottleneckAncestorTaskUids` との違い）・`suspicion`・`omission`（レポートの表の別のステータスでもある）・`editDocumentSettings`（日本語だけ。縦の倍率と深さを書かない）を直した。⚠️ 用語集に語の無い新しい名は 78 個ある（`AV-9`・`AV-25`〜`AV-43` の名と欄の名。`python3` で用語集の `key` と英語の見出しに無い名を数えた）。足すのは BGQA100 で名が決まった後にする —— 名を問う前に語を足すと、問いの答えで書き直しになる。
+18. ⭐ （M6）表 T-108 の値に英語の欄（`meaning.en`）を書けるようにし、命令の形のスキーマ（`grs-commands.schema.json`）に値の説明として刷る（`tools/generate_document_commands.py`。値の英語が無ければ、今までどおり列の説明）。`verticalZoomTo` の `targetRatio` に、オーナーが選んだ文「The vertical ratio after the command.」を入れた。`verticalZoomTo` の 1 文目の「and ends with the vertical ratio at exactly targetRatio, …」は、BGQA95 が「案 b を選ぶときは書き足す見込み」と書いた文で、そのまま残す（初見の AI の 3 体が「ちょうど止まるか、越えるか」を挙げた所への答え）。オーナーが確定の形で見ていないので、台帳の注に残す（10 節）。
+19. ⭐ （L1・L3〜L7）用語集 `verticalZoomToTargetRatio` の `checkedBasis` に `JDG-4812` を足した。8 節に「AI が `editVerticalZoom` を送ると断る」「1 つのバッチに 2 つ」「バッチの前の画面から数える」の場面を足した。`AV-40` の `progressStatusMark` の意味に、Agent API の答えは 5 つだけと書いた。`AM-5` の説明（日本語と英語）を、`isInSelectionOrder` が偽のとき（範囲選択と全選択）と食い違わない文にした。`AV-40`・`AV-41` の `taskGroupId` と `AV-41` の `leaderTargetDay` を `string | null` にした（src の型と同じ）。6 節の試験の数を測り直した。
+20. ⚠️ （M2）GRS JSON の版は **1.1.0 のまま**にした（BOSS-Coordinator の決めは 1.1.1。覆した訳を書く。BOSS-Coordinator が改めて決める）。訳は 2 つ。(1) 版の置き場は変更の台帳 `grs-json-changes.json` の最後の要素で、要素の `kind`（`added`・`removed`・`renamed`・`converted`・`refused`）に「説明だけを変えた」が無い。1.1.1 にするには、台帳の手書きの契約（`docs/development-rules/manuscript-schemas/grs-json-changes.schema.json`）・検査 76・Chapter 6.2 の文に新しい `kind` を足す仕様の変更が要り、本 CR の外に広がる。(2) 1.1.0 は `main` に出ていない（`git show origin/main:docs/spec/_source/grs-json-changes.json` に `1.1.0` の要素が無い）。`IMPS-1014` の「刊行するスキーマの説明が変わったとき」の刊行は `main` への合流であり、1.1.0 を刊行する前の説明の直しは 1.1.0 に乗る。保存済みの文書はどちらでも読める（メジャーが同じ。8 節に場面を足した）。⭐ 1.1.1 にすると決めるなら、台帳の `kind` を足す CR を先に立てる。
 
 ---
 
@@ -99,7 +104,7 @@ AI と画面から見て何が起きるかで書く。
 | 何 | 今 | 後 | 理由 |
 |:---|:---|:---|:---|
 | Agent API | 1.1.0 | **2.0.0** | 答えのキーと値を改め、`CM-111` の書ける所を減らし、理由と欄を外す壊れる変更（規則 10、`JDG-4780`）。`agent-api-revisions.json` の 2.0.0 の行は `whenRelayIsOlder` と `whenPageIsOlder` を `refuse` にした（メジャーが違う取次とページはつながない） |
-| `CR-822` の試験 | 1.1.0 の組まで | 2.0.0 の組を 1 つ足した（指紋 `de524e5f…68ee17`） | 1 つの CR で版を上げるのは 1 回（規則 10 の 2 節） |
+| `CR-822` の試験 | 1.1.0 の組まで | 2.0.0 の組を 1 つ足した（指紋 `f162a5c8…8e7091`） | 1 つの CR で版を上げるのは 1 回（規則 10 の 2 節） |
 | GRS JSON | 1.1.0 | 1.1.0 のまま | キーと値を変えない。スキーマの説明の文 1 か所（#18）だけ。説明の文の直しが版に効くかは Integrator が規則 10 で決める |
 | `grsApp`・`grsRelay` の BuiltAt | — | Integrator が上げる | 生成物（`mcp-tool-descriptions.json`・`grs-commands.schema.json` ほか）が変わる |
 
@@ -190,7 +195,7 @@ AI と画面から見て何が起きるかで書く。
 検査の要約の行は PR の本文に貼る。レビューの後の頭（6 本の PR を合流した木）で測り直した。
 
 - 型検査は**赤**（`npx tsc --noEmit` で `error TS` 97 件）: 手で書いた src と試験が古い名のまま（規則 02 の 3.5、② の最後）。56 件が `agent-api-members.ts` と `relayed-call.ts`、7 件が `edit-document-settings.ts`・`zoom-and-fit.ts`・`document-change-plan.ts`、ほかは試験 14 本（7.2 の一覧）。どれも波 B のファイルで、7 節の波 A・B を合わせて 0 にする。
-- 単体と契約の試験: `npx vitest run` で `Test Files 14 failed | 848 passed (862)`、`Tests 51 failed | 65218 passed | 53 expected fail | 24 skipped | 10 todo`。その後に `CR-822` の 2.0.0 の指紋を直して（`Tests 10 passed`）落ちるのは 13 本。13 本は、型検査の 3 本（`cr-765-t-400`・`cr-765-the-agent-api-type-and-the-relayed-params`・`cr-766-the-command-unions-carry-the-printed-values`）と、7.2 の「型検査は通るが落ちる 10 本」で、どれも波 B の一覧にある。命令の数・名の並び・答えの型の欄を src と照らす試験で、命令の展開と型の名がそろうまで赤のままになる。⭐ 仕様の文を一字一句で持つ試験は、本 PR が新しい文に合わせた（弱めていない。`cr-660`・`cr-670`・`cr-716`・`cr-561`・`cr-760-clauses`・`cr-856-f`・`cr-765-the-clauses`・`cr-423`・`uf-27-28-29` の版、`cr-882`・`uf-185` の下限の版、`cr-765-the-mcp-tool-inputs-are-the-printed-arguments` の 3.1 の文と導き方、`cr-731-t-373` の欠番の行）。
+- 単体と契約の試験: `npx vitest run` で `Test Files 13 failed | 849 passed (862)`、`Tests 50 failed | 65219 passed | 53 expected fail | 24 skipped | 10 todo`（M2〜M6・Low を当てた後の頭）。落ちる 13 本は、型検査の 3 本（`cr-765-t-400`・`cr-765-the-agent-api-type-and-the-relayed-params`・`cr-766-the-command-unions-carry-the-printed-values`）と、7.2 の「型検査は通るが落ちる 10 本」で、どれも波 B の一覧にある。命令の数・名の並び・答えの型の欄を src と照らす試験で、命令の展開と型の名がそろうまで赤のままになる。⭐ 仕様の文を一字一句で持つ試験は、本 PR が新しい文に合わせた（弱めていない。`cr-660`・`cr-670`・`cr-716`・`cr-561`・`cr-760-clauses`・`cr-856-f`・`cr-765-the-clauses`・`cr-423`・`uf-27-28-29` の版、`cr-882`・`uf-185` の下限の版、`cr-765-the-mcp-tool-inputs-are-the-printed-arguments` の 3.1 の文と導き方、`cr-731-t-373` の欠番の行）。
 - 合流で入れた 2 本の試験（PR 185 の `rvf-45-…`、PR 189 の `cr-918-w4b-…`）は、PR 196 が改めた `taskGroupLanesWidthWithoutTaskGroupPanel` の名に合わせた（合流のコミット）。
 
 ## 7. 分け方（Implementer 2 人が並べて直せる形）
@@ -339,6 +344,27 @@ Feature: The AI zooms the vertical axis the way a person does
     When the AI reads the commands schema
     Then no command has the type editVerticalZoom
 
+  Scenario: The AI sends the screen command
+    When the AI sends applyCommands with a command of the type editVerticalZoom
+    Then the batch is refused with the reason malformedRequest
+    And the vertical ratio and the depth do not change
+
+  Scenario: Two vertical zooms in one batch
+    Given a drawn page with the vertical ratio 1
+    When the AI sends verticalZoomIn and verticalZoomIn in one batch
+    Then the vertical ratio and the depth are those of one verticalZoomIn
+    And verticalZoomInRequested happened twice
+
+  Scenario: A vertical zoom counts from the screen drawn before the batch
+    Given a drawn page whose task groups show no deeper level
+    When the AI sends createTask under a new task group and verticalZoomIn in one batch
+    Then the depth step of verticalZoomIn reads the task groups drawn before the batch
+
+  Scenario: A document saved before the change still opens
+    Given a GRS JSON document saved with grsJsonVersion 1.1.0
+    When the person opens the document
+    Then GRS opens the document without a question
+
   Scenario: Undo after a zoom in that showed hidden task groups
     Given task groups A1 and A2 that are hiddenUntilZoomIn
     When the AI sends verticalZoomIn
@@ -374,6 +400,8 @@ diagnosisMarks gives the diagnosis mark of each task: taskUid and diagnosisMark 
 | `rulings.md`（BGQA97 の問 1 の a） | ⭐ 「97OK」（2026-12-26 14:54 JST。GQA BGQA97 の問 1「新しい名 17 個」。`docs/development-records/owner-qa/goodrelax-qa-b97-agent-api-answer-names.md`）: 表のとおり全部。`columns[].key` と `cells[].column` はどちらも `columnKey`（同じ値に同じ名）。当てる所 `agent-api-members.json`（`CR-919`）。JDG の番号が付いたら、用語集の 7 語の `checkedBasis` と改名の記録の `basis`（今は `JDG-4780`・`JDG-4807`）に足す |
 | `rulings.md`（JDG-4833〜4835 の注） | ⭐ BGQA95 の問 1 の b で、`JDG-3675` の「向きに逆らう数は断る」は無くなり、「今と同じ数は断らず、何も変えない（帯も出さない）」に改まった。目標が小さい `verticalZoomTo` は下限で止まり、段を減らさない |
 | `rulings.md`（JDG-4836・4837 の注） | ⭐ `JDG-3301` の「やめた名は専用の理由で断り代わりの名を返す」の 1 文を改めた（表 T-035 の `AG-15`）。ほかの決まりは残す |
-| `rulings.md`（JDG-4786 の注） | ⚠️ `CR-919` は名 `actualFinishWithResumeValid` を Agent API から外した。表 T-310 の `VC-8` の行と src の `VC-8` を消す CR は、まだ無い |
+| `rulings.md`（JDG-4786 の注） | ⭐ `CR-919` が全部を当てる: 名 `actualFinishWithResumeValid` を Agent API から外し、表 T-310 の `VC-8` と 表 T-373 の `FA-8` を欠番にした（PR 195）。src の `VC-8` と `FA-8` は波 A が消す |
+| `rulings.md`（JDG-4833 の注） | ⚠️ `verticalZoomTo` の英語の 1 文目に「and ends with the vertical ratio at exactly targetRatio, or at the end of the range when targetRatio is outside the range」を足した（BGQA95 が「案 b を選ぶときは書き足す見込み」と書いた文。オーナーは確定の形を見ていない）。`targetRatio` の説明「The vertical ratio after the command.」は案 b のとおりスキーマに出る（CR-919 の ③ の 18） |
+| `defects.md` 候補（Reviewer の判断。Integrator が番号を付ける） | 「`CR-918` の 1.3 の『W5 ②〜⑤ はほかの波と同じファイルを触らない』は、`CR-919` の波 B と 9 ファイル重なる（PR 196 と PR 195 の 7 節、2026-12-26 の Reviewer）」。⭐ PR 195 は PR 196 を合流し、選択と検索の答えを Agent API の口で写すので、波 B が重なるのは `agent-api-members.ts`・`zoom-and-fit.ts`・`edit-document-settings.ts` の 3 ファイルで、合流した後の木の上で書く |
 | 名簿（CR の一覧） | `CR-919` を open で足し、0.1 の表の 28 行の裁定を「`CR-919` が当てる」に写す |
 | `handoff.md` | 本 PR と波 A・B は同じ取り込みで入れる（型検査）。`grsApp`・`grsRelay` の BuiltAt を上げる |

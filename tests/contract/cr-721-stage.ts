@@ -212,25 +212,25 @@ export const REPORT_SCHEDULE = {
 } as unknown as ScheduleData
 
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
-const QUANTITIES = { inheritedDelayMinutes: 480, selfDelayMinutes: 960, pushOutMinutes: 2400, terminalsReached: 2 }
+const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 2 }
 
 export const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [
-    { row: 'VC-3', kind: 'contradiction', layer: 1, uid: 1, name: 'Alpha', values: { start: '2026-03-02' }, proposedActualFinish: null },
+    { findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
   ],
-  bottlenecks: [{ uid: 2, name: 'Bravo', ...QUANTITIES, path: [3, 2] }],
-  terminalPushOuts: [],
-  walls: [],
+  bottlenecks: [{ taskUid: 2, taskName: 'Bravo', ...QUANTITIES, bottleneckAncestorTaskUids: [3, 2] }],
+  endTaskDelays: [],
+  diagnosisBlockers: [],
   unreliableCount: 0,
-  markerStates: [
-    { uid: 1, row: 'DG-1' },
-    { uid: 2, row: 'DG-2' },
+  diagnosisMarks: [
+    { taskUid: 1, diagnosisMark: 'unreliable' },
+    { taskUid: 2, diagnosisMark: 'bottleneck' },
   ],
-  settledPushOuts: [],
+  finishedDelayContributions: [],
   derivedParentTasks: [],
-  lateDays: [],
+  delays: [],
 } as unknown as DelayDiagnosticsReport
 
 const REPORT_SESSION = { screen: { screenLanguage: 'ja' } } as unknown as ScreenSession

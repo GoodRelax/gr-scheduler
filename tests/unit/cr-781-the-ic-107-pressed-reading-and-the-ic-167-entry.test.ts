@@ -110,14 +110,14 @@ describe('T-109 -- IC-168 is a row of the report window, standing just before IC
 
 // Why: the smallest report that gives the window something to draw; the cases below read only the entries of the RW-3 line.
 const REPORT: DelayDiagnosticsReport = {
-  outcome: 'diagnosed',
+  isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [],
   bottlenecks: [],
   endTaskDelays: [],
   diagnosisBlockers: [],
   unreliableCount: 0,
-  diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'DG-4' }],
+  diagnosisMarks: [{ taskUid: 1, diagnosisMark: 'delay' }],
   finishedDelayContributions: [],
   derivedParentTasks: [],
   delays: [],

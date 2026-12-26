@@ -67,8 +67,15 @@ function nodesOf(root: unknown): readonly unknown[] {
   return out
 }
 
-const MARK_ROW = /^DG-[1-4]$/
-const FINDING_ROW = /^V[COS]-\d+$/
+// Spec: AV-25, AV-31, JDG-3285
+// Why: the answer names each mark and finding (no row id); the sample tables count by the rows of T-310 .. T-315,
+// so each name reads back as its row.
+const ROW_OF_MARK: Readonly<Record<string, string>> = { unreliable: 'DG-1', bottleneck: 'DG-2', bottleneckPath: 'DG-3', delay: 'DG-4' }
+const ROW_OF_FINDING: Readonly<Record<string, string>> = {
+  percentCompleteWithoutActualStart: 'VC-5',
+  parentActualDatesDifferFromChildren: 'VC-12',
+  parentProgressPointOutsideLeafDescendants: 'VS-6',
+}
 
 // Spec: T-317, DX-8
 function marksOf(report: Report): ReadonlyMap<number, string> {
@@ -76,15 +83,12 @@ function marksOf(report: Report): ReadonlyMap<number, string> {
   for (const node of nodesOf(report)) {
     if (node instanceof Map) {
       for (const [key, value] of node) {
-        if (typeof key === 'number' && typeof value === 'string' && MARK_ROW.test(value)) marks.set(key, value)
+        if (typeof key === 'number' && typeof value === 'string' && Object.hasOwn(ROW_OF_MARK, value)) marks.set(key, ROW_OF_MARK[value] ?? value)
       }
     } else if (isPlain(node)) {
-      const symbol = Object.values(node).find((value) => typeof value === 'string' && MARK_ROW.test(value))
+      const symbol = node['diagnosisMark']
       const numbers = Object.values(node).filter((value): value is number => typeof value === 'number')
-      if (typeof symbol === 'string' && numbers.length === 1) marks.set(numbers[0] as number, symbol)
-      for (const [key, value] of Object.entries(node)) {
-        if (/^\d+$/.test(key) && typeof value === 'string' && MARK_ROW.test(value)) marks.set(Number(key), value)
-      }
+      if (typeof symbol === 'string' && Object.hasOwn(ROW_OF_MARK, symbol) && numbers.length === 1) marks.set(numbers[0] as number, ROW_OF_MARK[symbol] ?? symbol)
     }
   }
   return marks
@@ -95,8 +99,9 @@ function findingRows(report: Report): readonly string[] {
   return nodesOf(report)
     .filter(isPlain)
     .flatMap((record) => {
-      const row = Object.values(record).find((value): value is string => typeof value === 'string' && FINDING_ROW.test(value))
-      return row === undefined ? [] : [row]
+      const reason = record['findingReason']
+      if (typeof reason !== 'string' || !('findingType' in record)) return []
+      return [ROW_OF_FINDING[reason] ?? reason]
     })
 }
 
@@ -289,9 +294,9 @@ function fixRowsOf(file: string): readonly Loose[] {
 // Why: CR-790 table S' and its three-finding table: two FA-12 machine fixes (VC-12 on Task uid 48 and 153,
 // initially checked) and one FA-21 by-hand fix (VS-6 on Task uid 200).
 const LARGE_FIX_ROWS = [
-  { fixRow: 'FA-12', findingRow: 'VC-12', taskUid: 48, fixKind: 'automatic', checked: true },
-  { fixRow: 'FA-12', findingRow: 'VC-12', taskUid: 153, fixKind: 'automatic', checked: true },
-  { fixRow: 'FA-21', findingRow: 'VS-6', taskUid: 200, fixKind: 'byHand' },
+  { findingReason: 'parentActualDatesDifferFromChildren', taskUid: 48, fixType: 'automatic', isChecked: true },
+  { findingReason: 'parentActualDatesDifferFromChildren', taskUid: 153, fixType: 'automatic', isChecked: true },
+  { findingReason: 'parentProgressPointOutsideLeafDescendants', taskUid: 200, fixType: 'byHand' },
 ] as const
 
 describe('CR-790 -- the large sample proposes two machine fixes and one by-hand fix (table T-373)', () => {
@@ -299,7 +304,7 @@ describe('CR-790 -- the large sample proposes two machine fixes and one by-hand 
     '%s: exactly the three fix proposals of CR-790 table S prime',
     (file) => {
       const rows = [...fixRowsOf(file)].sort((a, b) => Number(a['taskUid']) - Number(b['taskUid']))
-      expect(rows, JSON.stringify(rows.map((one) => [one['fixRow'], one['taskUid']]))).toHaveLength(LARGE_FIX_ROWS.length)
+      expect(rows, JSON.stringify(rows.map((one) => [one['findingReason'], one['taskUid']]))).toHaveLength(LARGE_FIX_ROWS.length)
       LARGE_FIX_ROWS.forEach((want, at) => {
         expect(rows[at], `row ${at}`).toMatchObject(want)
       })

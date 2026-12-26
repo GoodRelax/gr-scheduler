@@ -85,7 +85,7 @@ describe('FR-133: ⛔ 外すのは日程表の印だけとし、診断の結果�
 
   it('DX-6: the DW-1 wall still stops the not-due tasks', () => {
     const report = diagnose(dw1Document())
-    const wall = report.diagnosisBlockers.find((one) => one.causeType === 'DW-1' && one.causeTaskUid === CAUSE)
+    const wall = report.diagnosisBlockers.find((one) => one.causeType === 'contradiction' && one.causeTaskUid === CAUSE)
     expect(wall).toBeDefined()
     expect(wall?.stoppedTaskUids).toEqual(expect.arrayContaining([NOT_DUE, NOT_DUE_MILESTONE, STARTED_EARLY, DUE_BEFORE]))
     expect(wall?.stoppedTaskCount).toBe(wall?.stoppedTaskUids.length)

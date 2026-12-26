@@ -8,6 +8,7 @@ import * as scheduleEntry from '../../src/entity/document-model/schedule/schedul
 import type { DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
+import { findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 // Spec: AT-46
 const FF = 0
@@ -67,9 +68,9 @@ function diagnose(document: Document): DelayDiagnosticsReport {
 }
 
 const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
-  report.findings.filter((one) => one.findingReason === row && one.taskUid === uid).length
+  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && one.taskUid === uid).length
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark
+  ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 // Why: CR-710 counts the quantities in working minutes (T-314); these cases read them as working days of S-128 minutes.
 const MINUTES_PER_WORKING_DAY = 480
 const inDays = (minutes: number | undefined): number | undefined => (minutes === undefined ? undefined : minutes / MINUTES_PER_WORKING_DAY)
@@ -329,7 +330,7 @@ describe('CR-633 FR-135 -- a milestone is never a parent task, even when parentT
   it('T-318 IP-5: M\'s task group draws no span bar, so C1 is a root -- no VO-4 and no DW-2 wall', () => {
     const report = diagnose(make())
     expect(findingCount(report, 'VO-4', C1)).toBe(0)
-    expect(report.diagnosisBlockers.some((one) => one.causeType === 'DW-2' && one.causeTaskUid === C1)).toBe(false)
+    expect(report.diagnosisBlockers.some((one) => one.causeType === 'derivedParentUndetermined' && one.causeTaskUid === C1)).toBe(false)
   })
 
   it('DG-3: no bottleneck path climbs through M', () => {

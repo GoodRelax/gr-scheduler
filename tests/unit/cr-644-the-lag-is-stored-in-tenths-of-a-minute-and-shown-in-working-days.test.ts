@@ -236,7 +236,7 @@ function planDocument(plan: Plan): Document {
 
 const contradictionsOn = (document: Document): readonly string[] =>
   diagnoseDelay(document, workingCalendarOf(document.scheduleData)).findings
-    .filter((one) => one.findingReason === 'VC-15' && one.taskUid === B).map((one) => one.findingReason)
+    .filter((one) => one.findingReason === 'planDatesViolateDependency' && one.taskUid === B).map((one) => one.findingReason)
 
 // Why: the status date sits before both tasks, so no omission and no projected delay can arise.
 const BEFORE = day(3, 17)
@@ -245,7 +245,7 @@ const planned = (bStart: string, lag: number, lagFormat: number, minutesPerDay: 
 
 describe(`VC-15 -- ${VC_15_LAG}`, () => {
   it('VC-15 A ends Tuesday the 7th; with a lag of 2 working days B may not start on the 8th', () => {
-    expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2), WORKING_DAYS))).toEqual(['VC-15'])
+    expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2), WORKING_DAYS))).toEqual(['planDatesViolateDependency'])
   })
 
   // Why: the lag advances from A's instant (Tue 7th 17:00) by working minutes: two working days end Thu 9th 17:00,
@@ -255,7 +255,7 @@ describe(`VC-15 -- ${VC_15_LAG}`, () => {
   })
 
   it('VC-15 the working day is Project.minutesPerDay when it is set', () => {
-    expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2, 450), WORKING_DAYS, 450))).toEqual(['VC-15'])
+    expect(contradictionsOn(planned(day(8, 8), tenthsOfDays(2, 450), WORKING_DAYS, 450))).toEqual(['planDatesViolateDependency'])
   })
 
   // Why: the lag is counted in working minutes, not rounded to whole days: 1.5 days end at noon on the 9th.

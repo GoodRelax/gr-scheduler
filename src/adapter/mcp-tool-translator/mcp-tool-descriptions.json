@@ -84,7 +84,7 @@
     "properties": {
      "includesPassthrough": {
       "type": "boolean",
-      "description": "Whether to keep the MSPDI pass-through fields (grs.passthrough); false when omitted"
+      "description": "Whether to keep the data GRS carries over from MSPDI unread: the scheduleData groups passthroughCalendars, passthroughTasks, passthroughResources and passthroughAssignments, and the grs.passthrough key of each element. false when omitted; the answer then has none of them, though the document keeps them"
      },
      "taskUids": {
       "type": "array",
@@ -134,7 +134,7 @@
   },
   {
    "name": "readSelection",
-   "description": "What the person has selected now, in the order the person selected the items.",
+   "description": "What the person has selected now.\nisInSelectionOrder is true when selectedItems is in the order the person selected the items, and false when the order is not known, for example after a range selection or after selecting everything.",
    "inputSchema": {
     "type": "object",
     "properties": {}

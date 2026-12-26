@@ -14,6 +14,7 @@ import {
   type FixProposalRow as DelayFixRow,
 } from '../../src/entity/document-model/schedule/schedule'
 import { BUILT_VERSION, TEMPLATE } from './cr-731-stage'
+import { causeRowOfName, findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 type Loose = Record<string, unknown>
 
@@ -109,11 +110,11 @@ const diagnose = (document: Document): DelayDiagnosticsReport => diagnoseDelay(d
 const proposalsOf = (document: Document, checks: readonly DelayFixCheck[] = []): readonly DelayFixRow[] =>
   proposeDelayFixes(document, diagnose(document), checks)
 
-const wallsOf = (report: DelayDiagnosticsReport, row: string) => report.diagnosisBlockers.filter((one) => one.causeType === row)
-const markerOf = (report: DelayDiagnosticsReport, uid: number) => report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark ?? null
+const wallsOf = (report: DelayDiagnosticsReport, row: string) => report.diagnosisBlockers.filter((one) => causeRowOfName(one.causeType) === row)
+const markerOf = (report: DelayDiagnosticsReport, uid: number) => ((mark) => (mark === undefined ? null : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 const findingsOf = (report: DelayDiagnosticsReport, row: string, uid?: number) =>
-  report.findings.filter((one) => one.findingReason === row && (uid === undefined || one.taskUid === uid))
-const fixRowsOf = (rows: readonly DelayFixRow[], fixRow: string) => rows.filter((one) => one.fixRow === fixRow)
+  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && (uid === undefined || one.taskUid === uid))
+const fixRowsOf = (rows: readonly DelayFixRow[], findingReason: string) => rows.filter((one) => one.findingReason === findingReason)
 
 // Spec: DW-3, FR-136, DG-1, MP-1, MP-2
 describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not a wall', () => {
@@ -122,7 +123,7 @@ describe('CR-810 DW-3 / FR-136 -- a milestone heading its row is an origin, not 
   it('DW-3: a lone milestone with no predecessor and no earlier Task on its row gets no DW-3 wall and is not DG-1', () => {
     const document = documentOf(TOP, [{ uid: 1, group: 'row', start: '2027-05-12', finish: '2027-05-12', milestone: true }])
     const report = diagnose(document)
-    expect(report.outcome).toBe('diagnosed')
+    expect(report.isDiagnosed).toBe(true)
     expect(wallsOf(report, 'DW-3').filter((one) => one.causeTaskUid === 1)).toEqual([])
     expect(markerOf(report, 1)).not.toBe('DG-1')
   })
@@ -207,7 +208,7 @@ describe('CR-810 / CR-863 VO-4 -- a Task whose parent task group draws no span b
   it('IP-5: a Task of a child task group whose parent task group draws nothing gets no VO-4 and no FA-25 row', () => {
     const document = documentOf(NESTED, [{ uid: 5, group: 'child', start: '2027-05-10', finish: '2027-05-14' }])
     expect(findingsOf(diagnose(document), 'VO-4', 5)).toEqual([])
-    expect(fixRowsOf(proposalsOf(document), 'FA-25')).toEqual([])
+    expect(fixRowsOf(proposalsOf(document), 'derivedParentUndetermined')).toEqual([])
   })
 
   it('IP-5: a parent task group that draws only milestones still draws no span bar -- no VO-4', () => {
@@ -216,7 +217,7 @@ describe('CR-810 / CR-863 VO-4 -- a Task whose parent task group draws no span b
       { uid: 5, group: 'child', start: '2027-05-10', finish: '2027-05-14' },
     ])
     expect(findingsOf(diagnose(document), 'VO-4', 5)).toEqual([])
-    expect(fixRowsOf(proposalsOf(document), 'FA-25')).toEqual([])
+    expect(fixRowsOf(proposalsOf(document), 'derivedParentUndetermined')).toEqual([])
   })
 
   it('VO-4: a span bar above that does not enclose the Task (candidates 0) keeps the finding, with no taskGroupAboveWithoutSpanBar', () => {
@@ -256,7 +257,7 @@ describe('CR-810 / CR-863 VO-4 -- a Task whose parent task group draws no span b
     const report = diagnose(document)
     expect(findingsOf(report, 'VO-4')).toEqual([])
     const rows = proposalsOf(document)
-    expect(fixRowsOf(rows, 'FA-25')).toEqual([])
+    expect(fixRowsOf(rows, 'derivedParentUndetermined')).toEqual([])
     expect(rows.flatMap((one) => one.choices).filter((one) => (one.word as string) === 'makeParentTaskFromTaskGroup')).toEqual([])
   })
 })
@@ -282,8 +283,8 @@ describe('CR-810 / CR-863 FA-25 -- by hand only: rows with no parent task above 
 
   it('FA-25: no row, no choose row and no makeParentTaskFromTaskGroup choice', () => {
     const rows = proposalsOf(documentOf(GROUPS, TASKS))
-    expect(fixRowsOf(rows, 'FA-25')).toEqual([])
-    expect(rows.filter((one) => one.fixType === 'choose' && one.findingReason === 'VO-4')).toEqual([])
+    expect(fixRowsOf(rows, 'derivedParentUndetermined')).toEqual([])
+    expect(rows.filter((one) => one.fixType === 'choose' && one.findingReason === 'derivedParentUndetermined')).toEqual([])
     expect(rows.flatMap((one) => one.choices).filter((one) => (one.word as string) === 'makeParentTaskFromTaskGroup')).toEqual([])
   })
 
@@ -291,7 +292,7 @@ describe('CR-810 / CR-863 FA-25 -- by hand only: rows with no parent task above 
     const document = documentOf(GROUPS, TASKS)
     const checks = proposalsOf(document).map((one) => ({ key: one.key, checked: true, choice: null, date: null }))
     const commands = delayFixCommands(proposalsOf(document, checks))
-    expect(commands.filter((one) => one.type === 'createTask')).toEqual([])
+    expect(commands.filter((one) => (one.type as string) === 'createTask')).toEqual([])
     expect(commands.filter((one) => one.type === 'editTask' && 'parentTaskUid' in one.set)).toEqual([])
   })
 })
@@ -316,19 +317,19 @@ describe('CR-810 / CR-863 FA-25 -- a VO-4 that remains gets one by-hand row that
   })
 
   it('FA-25: one by-hand row per VO-4, with no choice, opening PR-15 of its Task', () => {
-    const rows = fixRowsOf(proposalsOf(documentOf(GROUPS, TASKS)), 'FA-25')
+    const rows = fixRowsOf(proposalsOf(documentOf(GROUPS, TASKS)), 'derivedParentUndetermined')
     expect(rows.map((one) => one.taskUid).sort()).toEqual([11, 12])
     for (const one of rows) {
-      expect(one.findingReason).toBe('VO-4')
+      expect(one.findingReason).toBe('derivedParentUndetermined')
       expect(one.fixType).toBe('byHand')
       expect(one.choices).toEqual([])
-      expect(one.manualEditTarget).toEqual({ taskUid: one.taskUid, field: 'PR-15' })
+      expect(one.manualEditTarget).toEqual({ taskUid: one.taskUid, propertyField: 'parentTaskField' })
     }
   })
 
   it('FA-25: a by-hand row cannot be checked into a bundle', () => {
     const document = documentOf(GROUPS, TASKS)
-    const keys = fixRowsOf(proposalsOf(document), 'FA-25').map((one) => ({ key: one.key, checked: true, choice: null, date: null }))
+    const keys = fixRowsOf(proposalsOf(document), 'derivedParentUndetermined').map((one) => ({ key: one.key, checked: true, choice: null, date: null }))
     expect(delayFixCommands(proposalsOf(document, keys))).toEqual([])
   })
 })

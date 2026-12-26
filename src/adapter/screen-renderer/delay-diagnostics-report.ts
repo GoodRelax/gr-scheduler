@@ -18,9 +18,14 @@ import {
   isSearchWordFound,
   type Project,
   minutesPerWorkingDayOf,
+  blockerRowOf,
+  findingRowOf,
+  propertyRowOf,
   type DelayDiagnosticsReport,
   type DelayFixCheck,
   type DelayFixChoice,
+  type DelayFixChoiceWord,
+  type FindingReason,
   type FixLogRow,
   type DelayFixMarkdown,
   type DelayFixMarkdownSection,
@@ -157,8 +162,8 @@ const MEASURED_COLUMNS: readonly string[] = ['DT-1', 'DT-3', TASK_TYPE_COLUMN, '
 
 const WORD_COLUMNS_AT: readonly number[] = DELAY_REPORT_COLUMNS.flatMap((column, at) => (UNSEARCHED_COLUMNS.includes(column) ? [] : [at]))
 
-const MILESTONE_ACHIEVED_ROW = 'VO-5'
-const PARENT_PROGRESS_OUTSIDE_ROW = 'VS-6'
+const MILESTONE_ACHIEVED_REASON: FindingReason = 'milestoneAchievedWithoutActualFinish'
+const PARENT_PROGRESS_OUTSIDE_REASON: FindingReason = 'parentProgressPointOutsideLeafDescendants'
 
 const PARENT_PROGRESS_OUTSIDE_PART = 'parentProgressOutside'
 
@@ -355,11 +360,11 @@ function parentProgressSlotsOf(
   const day = (key: string) => dateText(typeof values[key] === 'string' ? values[key] : null)
   const outside = values['outsideMinutes']
   return {
-    parent: day('parentPoint'),
-    leftmost: day('leftmostPoint'),
-    rightmost: day('rightmostPoint'),
+    parent: day('parentPointDay'),
+    leftmost: day('leftmostPointDay'),
+    rightmost: day('rightmostPointDay'),
     [quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).slot]: typeof outside === 'number' ? quantityText(outside, times) : String(outside),
-    tolerance: String(values['parentTaskProgressToleranceDays']),
+    tolerance: String(values['parentTaskProgressToleranceWorkingDays']),
   }
 }
 
@@ -372,11 +377,11 @@ function findingText(
 ): string {
   const word = partWordsIn(REASON_WORDS, language)
   const proposal = one.suggestedActualFinish === null ? '' : filled(word('proposal'), { date: dateText(one.suggestedActualFinish) })
-  if (one.findingReason === MILESTONE_ACHIEVED_ROW) return `${word('milestoneAchieved')}${proposal}`
-  if (one.findingReason === PARENT_PROGRESS_OUTSIDE_ROW) {
+  if (one.findingReason === MILESTONE_ACHIEVED_REASON) return `${word('milestoneAchieved')}${proposal}`
+  if (one.findingReason === PARENT_PROGRESS_OUTSIDE_REASON) {
     return `${filled(word(quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).part), parentProgressSlotsOf(one.values, times))}${proposal}`
   }
-  const aspect = one.findingType === 'omission' ? word('missingActual') : rowWordOf(ASPECT_WORDS, one.findingReason, language)
+  const aspect = one.findingType === 'omission' ? word('missingActual') : rowWordOf(ASPECT_WORDS, findingRowOf(one.findingReason), language)
   const values = Object.entries(one.values).map(([key, value]) => `${key}=${String(value)}`).join(' ')
   return `${values === '' ? aspect : filled(word('finding'), { aspect, values })}${proposal}`
 }
@@ -389,7 +394,7 @@ function reasonText(row: DelayReportRow, language: DisplayLanguage, times: Shown
   switch (reason.kind) {
     case 'unreliable': {
       const findings = reason.findings.map((one) => findingText(one, language, times))
-      const walls = reason.walls.map((one) => filled(word('wall'), { wall: rowWordOf(WALL_WORDS, one.row, language), cause: one.causeName }))
+      const walls = reason.walls.map((one) => filled(word('wall'), { wall: rowWordOf(WALL_WORDS, blockerRowOf(one.row), language), cause: one.causeName }))
       return [...findings, ...walls].join(WORD_JOIN)
     }
     case 'bottleneck': {
@@ -555,7 +560,7 @@ function summaryOf(
   isWindow: boolean,
 ): readonly DelayReportLine[] {
   const word = partWordsIn(SUMMARY_WORDS, language)
-  if (report.outcome === 'notDiagnosed') return [{ status: null, text: word('notDiagnosed') }]
+  if (!report.isDiagnosed) return [{ status: null, text: word('notDiagnosed') }]
   const counts = DELAY_REPORT_STATUSES.map((status) => ({
     status,
     ...(isWindow ? { glyph: STATUS_GLYPHS[status] } : {}),
@@ -864,7 +869,7 @@ export function delayDiagnosticsReportMarkdownOf(
   }))
   const dates = {
     documentName: stamp.documentName,
-    statusDateLine: report.outcome === 'notDiagnosed' ? null : filled(partWordsIn(SUMMARY_WORDS, language)('statusDate'), { date: dateText(report.statusDate) }),
+    statusDateLine: !report.isDiagnosed ? null : filled(partWordsIn(SUMMARY_WORDS, language)('statusDate'), { date: dateText(report.statusDate) }),
     madeAt: stamp.madeAt,
     summaryLine: summaryLineOf(summaryOf(report, all, language, false), language),
   }
@@ -1021,10 +1026,11 @@ function fixWordOf(part: string, language: DisplayLanguage): string {
 // Spec: FM-4, DT-7, VO-5
 // Why: a finding of the report reads as its DT-7 text; a chain row's finding is no finding of the report, so it reads as its aspect.
 /** @purity pure */
-function fixFindingWordOf(report: DelayDiagnosticsReport | null, findingRow: string, taskUid: number, language: DisplayLanguage, times: ShownTimes): string {
-  const finding = report?.findings.find((one) => one.findingReason === findingRow && one.taskUid === taskUid)
+function fixFindingWordOf(report: DelayDiagnosticsReport | null, findingReason: FindingReason, taskUid: number, language: DisplayLanguage, times: ShownTimes): string {
+  const finding = report?.findings.find((one) => one.findingReason === findingReason && one.taskUid === taskUid)
   if (finding !== undefined) return findingText(finding, language, times)
-  if (findingRow === MILESTONE_ACHIEVED_ROW) return partWordOf(REASON_WORDS, 'milestoneAchieved', language)
+  if (findingReason === MILESTONE_ACHIEVED_REASON) return partWordOf(REASON_WORDS, 'milestoneAchieved', language)
+  const findingRow = findingRowOf(findingReason)
   if (!ASPECT_WORDS.has(findingRow) && findingRow.startsWith(OMISSION_ROW_HEAD)) return partWordOf(REASON_WORDS, 'missingActual', language)
   return rowWordOf(ASPECT_WORDS, findingRow, language)
 }
@@ -1036,10 +1042,34 @@ function fixColumnWordOf(column: string, language: DisplayLanguage): string {
   return item === undefined ? column : rowWordOf(ITEM_WORDS, item, language)
 }
 
+// Spec: FM-8, T-373, AV-37
+// Why: the words keep one part per wording the screen shows; the Agent API's choice word names the act (JDG-4475), so
+// deleteDependency reads "Delete A -> B" among the lines of a dependency loop (FA-1) and "Delete the Dependency Line" elsewhere.
+const FIX_WORD_PART_OF_CHOICE: Readonly<Record<DelayFixChoiceWord, string>> = {
+  deleteDependency: 'deleteLink',
+  keepDependencyDeleteDuplicates: 'keepThisLink',
+  setPlannedDate: 'setPlannedDate',
+  clearSuspensionValues: 'clearPauseValues',
+  markStarted: 'markAsStarted',
+  clearParentActualFinish: 'clearParentActualFinish',
+  finishChildrenAtParentActualFinish: 'finishChildrenOnParentFinish',
+  clearMilestoneActuals: 'clearMilestoneActuals',
+  finishPredecessorsAtMilestoneActualFinish: 'finishPredecessorsOnMilestoneDate',
+  moveSuccessorToEarliestDate: 'moveSuccessorToEarliestDate',
+  moveStatusDateToActual: 'moveStatusDateToActual',
+  markFinished: 'markAsFinished',
+  markStillInProgress: 'markAsStillInProgress',
+}
+
+/** @purity pure */
+function fixWordPartOf(word: DelayFixChoiceWord, findingReason: FindingReason): string {
+  return word === 'deleteDependency' && findingReason === 'dependencyCycle' ? 'deleteLinkBetween' : FIX_WORD_PART_OF_CHOICE[word]
+}
+
 // Spec: FM-8, T-373
 /** @purity pure */
-function fixChoiceWordOf(choice: DelayFixChoice, nameOf: (taskUid: number) => string, language: DisplayLanguage): string {
-  return filled(fixWordOf(choice.word, language), {
+function fixChoiceWordOf(choice: DelayFixChoice, findingReason: FindingReason, nameOf: (taskUid: number) => string, language: DisplayLanguage): string {
+  return filled(fixWordOf(fixWordPartOf(choice.word, findingReason), language), {
     predecessor: choice.predecessorUid === null ? '' : nameOf(choice.predecessorUid),
     successor: choice.successorUid === null ? '' : nameOf(choice.successorUid),
     date: dateText(choice.dateTime),
@@ -1081,7 +1111,7 @@ function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: D
       fixKindOf: word,
       findingOf: (findingRow, taskUid) => fixFindingWordOf(report, findingRow, taskUid, language, times),
       columnOf: (column) => fixColumnWordOf(column, language),
-      choiceOf: (choice) => fixChoiceWordOf(choice, nameOf, language),
+      choiceOf: (choice, findingReason) => fixChoiceWordOf(choice, findingReason, nameOf, language),
       taskNameOf: nameOf,
       taskTypeWordOf: (taskUid) => taskTypeWordOf(taskTypeOf(milestones.has(taskUid)), language),
       linkTypeOf: (linkType) => LINK_TYPE_ABBREVIATIONS.get(linkType) ?? String(linkType),
@@ -1251,7 +1281,7 @@ function fixTargetOf(shown: ShownFixRow): SearchRowView['target'] {
     kind: 'task',
     taskUid: jumpUid,
     relatedTaskUids: row.relatedTaskUids.filter((uid) => uid !== jumpUid),
-    openField: row.manualEditTarget?.propertyField ?? null,
+    openField: row.manualEditTarget === null ? null : propertyRowOf(row.manualEditTarget.propertyField),
   }
 }
 
@@ -1264,10 +1294,10 @@ function fixCellViewOf(shown: ShownFixRow, row: FixProposalRow, values: DelayFix
     key: row.key,
     check: fixCheckOf(row),
     choices: isOpen && row.fixType === 'choose' && row.choices.length > 1
-      ? row.choices.map((choice) => ({ key: choice.key, label: words.cells.choiceOf(choice), isChosen: row.chosenChoiceKey === choice.key }))
+      ? row.choices.map((choice) => ({ key: choice.key, label: words.cells.choiceOf(choice, row.findingReason), isChosen: row.chosenChoiceKey === choice.key }))
       : null,
     blankChoice: words.cells.choosePlaceholder,
-    date: isDated ? (row.after?.kind === 'date' ? row.after.text : row.suggestedDay) : null,
+    date: isDated ? (row.after?.type === 'dateTime' ? row.after.dateTime : row.suggestedDay) : null,
     dateNote: isDated ? fixCellOf(shown, FIX_AFTER_COLUMN) : null,
     isCurrent: values.at === row.key,
   }
@@ -1418,14 +1448,14 @@ function fixMarkdownSectionOf(table: FixTable, window: DelayDiagnosticsReportWin
 }
 
 // Spec: RW-20
-// Why: no DelayFixValue kind names a Task yet, so the two uid cells stay empty until one does.
+// Why: no DelayFixValue type names a Task yet, so the two uid cells stay empty until one does.
 /** @purity pure */
 function taskUidCellOf(value: DelayFixValue | null): string {
   if (value === null) return ''
-  switch (value.kind) {
+  switch (value.type) {
     case 'empty':
-    case 'date':
-    case 'dates':
+    case 'dateTime':
+    case 'dateTimes':
     case 'flag':
     case 'links':
       return ''

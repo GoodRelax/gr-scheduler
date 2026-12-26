@@ -4,16 +4,16 @@
 // @purity    pure
 
 import { dayOf, textOfDay } from './calendar-day'
-import { diagnoseDelay, groupBy, type DelayDiagnosticsReport, type DelayFinding } from './delay-diagnostics'
+import { diagnoseDelay, groupBy, type DelayDiagnosticsReport, type DelayFinding, type FindingReason } from './delay-diagnostics'
 import type { DocumentSettings } from '../document-settings/document-settings'
-import { blankTaskStyle, nextIssuedUid, taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
+import { taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
 import type { Project, ScheduleData, Task } from './schedule-entities'
 import { projectOf, workingCalendarOf, type WorkingCalendar } from './working-calendar'
 import {
   EMPTY,
   NO_ROWS,
   NO_UIDS,
-  fixWayOf,
+  fixBuilderOf,
   linksOf,
   numberIn,
   numbersIn,
@@ -22,6 +22,7 @@ import {
   type DelayFixKind,
   type ManualEditTarget,
   type DelayFixPlacement,
+  type DelayFixPropertyField,
   type DelayFixValue,
   type FixContext,
   type FixDraft,
@@ -33,14 +34,14 @@ export const DELAY_FIX_KINDS: readonly DelayFixKind[] = ['automatic', 'choose', 
 export type DelayFixRefusal = 'readOnly'
 
 export interface DelayFixSubject {
-  readonly findingReason: string
+  readonly findingReason: FindingReason
   readonly taskUid: number
   readonly taskName: string | null
-  readonly propertyField: string | null
+  readonly propertyField: DelayFixPropertyField | null
   readonly before: DelayFixValue
 }
 
-// Spec: AV-34
+// Spec: AV-34, AV-35
 export interface FixProposalRow extends DelayFixSubject {
   readonly key: string
   readonly after: DelayFixValue | null
@@ -76,7 +77,6 @@ export interface FixLogWriter {
   readonly name?: string
 }
 
-// Spec: AV-35
 export interface FixLogRow extends DelayFixSubject {
   readonly fixedDateTime: string
   readonly fixedBy: FixLogWriter
@@ -138,18 +138,6 @@ function withTaskEdited(schedule: ScheduleData, uid: number, edit: (task: Task) 
   return { ...schedule, tasks: (schedule.tasks ?? NO_ROWS).map((task) => (task.uid === uid ? edit(task) : task)) }
 }
 
-// Spec: CM-6, FA-25
-// Why: the Task CM-6 makes, with the uid CM-6 gives it, so a later row of the same bundle names the next uid.
-/** @purity pure */
-function scheduleWithCreatedTask(schedule: ScheduleData, command: Extract<DelayFixCommand, { readonly type: 'createTask' }>): ScheduleData {
-  const uid = nextIssuedUid(schedule)
-  const created: Task = {
-    uid, start: command.start, finish: command.finish, milestone: false,
-    grs: { style: blankTaskStyle(false), taskGroupId: command.taskGroupId },
-  }
-  return { ...schedule, highestIssuedUid: uid, tasks: [...(schedule.tasks ?? NO_ROWS), created] }
-}
-
 /** @purity pure */
 function withProjectStatusDate(project: Project, statusDate: string): Project {
   return { ...project, statusDate }
@@ -171,8 +159,6 @@ function scheduleAfter(schedule: ScheduleData, command: DelayFixCommand): Schedu
       return withTaskEdited(schedule, command.taskUid, (task) => ({ ...task, ...command.set }))
     case 'setTaskProgressStatus':
       return withTaskEdited(schedule, command.taskUid, (task) => taskAfterPlacement(task, command))
-    case 'createTask':
-      return scheduleWithCreatedTask(schedule, command)
   }
 }
 
@@ -187,8 +173,6 @@ function writtenUidsOf(command: DelayFixCommand): readonly number[] {
     case 'editTask':
     case 'setTaskProgressStatus':
       return [command.taskUid]
-    case 'createTask':
-      return []
   }
 }
 
@@ -235,7 +219,6 @@ function contextOf(schedule: ScheduleData, calendar: WorkingCalendar): FixContex
 function contextAfter(context: FixContext, command: DelayFixCommand): FixContext {
   const schedule = scheduleAfter(context.schedule, command)
   if (command.type === 'editProject') return { ...context, schedule }
-  if (command.type === 'createTask') return withCreatedTaskIndexed(context, schedule)
   const uid = command.type === 'editTask' || command.type === 'setTaskProgressStatus' ? command.taskUid : command.successorUid
   const before = context.byUid.get(uid)
   const after = (schedule.tasks ?? NO_ROWS).find((task) => task.uid === uid)
@@ -246,19 +229,6 @@ function contextAfter(context: FixContext, command: DelayFixCommand): FixContext
     byUid: new Map(context.byUid).set(uid, after),
     childrenOf: childrenAfter(context.childrenOf, schedule, before, after),
     successorsOf: successorsAfter(context.successorsOf, before, after),
-  }
-}
-
-/** @purity pure */
-function withCreatedTaskIndexed(context: FixContext, schedule: ScheduleData): FixContext {
-  const created = (schedule.tasks ?? NO_ROWS).at(-1)
-  if (created === undefined) return { ...context, schedule }
-  const isClosed = (schedule.taskGroups ?? NO_ROWS).some((group) => group.id === created.grs.taskGroupId && group.allowedEditorGroupName !== undefined)
-  return {
-    ...context,
-    schedule,
-    byUid: new Map(context.byUid).set(created.uid, created),
-    readOnlyUids: isClosed ? new Set([...context.readOnlyUids, created.uid]) : context.readOnlyUids,
   }
 }
 
@@ -301,7 +271,10 @@ function successorsAfter(successorsOf: FixContext['successorsOf'], before: Task,
 }
 
 // Why: only a finding whose fix can be 'automatic' joins a chain; the person fixes the rest after a new diagnosis.
-const CHAINING_FINDING_ROWS: ReadonlySet<string> = new Set(['VC-2', 'VC-3', 'VC-8', 'VC-10', 'VC-11', 'VC-12', 'VO-5'])
+const CHAINING_FINDING_REASONS: ReadonlySet<FindingReason> = new Set<FindingReason>([
+  'selfDependency', 'duplicateDependency', 'childrenFinishedParentUnfinished', 'parentPlanDatesDifferFromChildren',
+  'parentActualDatesDifferFromChildren', 'milestoneAchievedWithoutActualFinish',
+])
 
 /** @purity pure */
 function otherEndOf(finding: DelayFinding): number | null {
@@ -380,7 +353,7 @@ function depthOf(context: FixContext, uid: number): number {
 
 // Spec: T-373, FM-1, RW-16, IMPS-663, IMPS-668, IMPS-669, FM-5
 /** @purity pure */
-function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFixCheck | null): Omit<FixProposalRow, 'applyOrder'> {
+function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFixCheck | null): Omit<FixProposalRow, 'applyIndex'> {
   const { finding } = seed
   const chosen = chosenOf(draft, check)
   const outcome = outcomeOf(draft, chosen, check)
@@ -388,7 +361,6 @@ function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFix
   const isCheckable = refusal === null && outcome !== null
   return {
     key: rowKeyOf(finding, draft),
-    fixRow: fixWayOf(finding.findingReason)?.fixRow ?? '',
     findingReason: finding.findingReason,
     taskUid: finding.taskUid,
     taskName: context.byUid.get(finding.taskUid)?.name ?? null,
@@ -413,7 +385,7 @@ function rowOf(context: FixContext, seed: Seed, draft: FixDraft, check: DelayFix
 
 /** @purity pure */
 function draftsOf(context: FixContext, seed: Seed): readonly FixDraft[] {
-  return fixWayOf(seed.finding.findingReason)?.build(context, seed.finding) ?? []
+  return fixBuilderOf(seed.finding.findingReason)(context, seed.finding)
 }
 
 /** @purity pure */
@@ -446,7 +418,7 @@ function settleCovered(rules: SettleRules, settled: Settled, seed: Seed): Settle
   const original = rules.original
   const draft = draftsOf(original, seed)[0]
   if (draft === undefined || draft.fixKind !== 'automatic') return settled
-  const row = { ...rowOf(original, seed, draft, null), causedBy: cause, checked: true, isCheckable: false, commands: [] }
+  const row = { ...rowOf(original, seed, draft, null), causedBy: cause, isChecked: true, isCheckable: false, commands: [] }
   return withRowShown(settled, { ...row, applyIndex: settled.rows.length })
 }
 
@@ -489,7 +461,7 @@ function chainSeedsOf(rules: SettleRules, settled: Settled, seen: ReadonlySet<st
   const diagnosed = rules.settings === undefined
     ? { scheduleData: settled.context.schedule } : { scheduleData: settled.context.schedule, documentSettings: rules.settings }
   const found = diagnoseDelay(diagnosed, rules.calendar).findings
-    .filter((finding) => CHAINING_FINDING_ROWS.has(finding.findingReason) && !seen.has(findingKeyOf(finding)))
+    .filter((finding) => CHAINING_FINDING_REASONS.has(finding.findingReason) && !seen.has(findingKeyOf(finding)))
   const seeds = found.map((finding) => ({ finding, causedBy: causeOf(finding, settled.applied) }))
   return inApplyOrder(seeds, settled.context)
 }
@@ -531,7 +503,7 @@ function withheldChainsOf(settled: readonly FixProposalRow[], discovered: readon
   const keys = new Set(settled.map((row) => row.key))
   return discovered
     .filter((row) => row.causedBy !== null && !keys.has(row.key))
-    .map((row, at) => ({ ...row, checked: false, isCheckable: false, commands: [], applyOrder: settled.length + at }))
+    .map((row, at) => ({ ...row, isChecked: false, isCheckable: false, commands: [], applyIndex: settled.length + at }))
 }
 
 // Spec: FR-155, T-373, DX-11, RW-16, IMPS-644, IMPS-677, IMPS-2065
@@ -541,7 +513,7 @@ export function proposeDelayFixes(
   report: DelayDiagnosticsReport,
   checks: readonly DelayFixCheck[],
 ): readonly FixProposalRow[] {
-  if (report.outcome !== 'diagnosed') return []
+  if (!report.isDiagnosed) return []
   const schedule = document.scheduleData
   const calendar = workingCalendarOf(schedule)
   const rules = {
@@ -578,13 +550,12 @@ export function delayFixLogRowsOf(rows: readonly FixProposalRow[], fixedAt: stri
 /** @purity pure */
 function issuedLogRowsOf(rows: readonly FixProposalRow[], fixedAt: string): readonly Omit<FixLogRow, 'fixedBy'>[] {
   return rows.filter(isIssued).sort((a, b) => a.applyIndex - b.applyIndex).map((row, order) => ({
-    fixedAt,
-    order,
-    fixRow: row.fixRow,
-    findingRow: row.findingReason,
+    fixedDateTime: fixedAt,
+    applyIndex: order,
+    findingReason: row.findingReason,
     taskUid: row.taskUid,
     taskName: row.taskName,
-    column: row.propertyField,
+    propertyField: row.propertyField,
     before: row.before,
     after: row.after ?? EMPTY,
     isCascade: row.causedBy !== null,

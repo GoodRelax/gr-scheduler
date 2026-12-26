@@ -160,8 +160,8 @@ export {
 export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from './time-zone'
 export { delayStart, delayWorkingDays, isDelayed, progressMarkerOf } from './task-delay'
 export type { ProgressMarker } from './task-delay'
-export { diagnoseDelay, diagnosedMarkerRowsOf, parentCandidatesOf, parentTaskResolutionsOf } from './delay-diagnostics'
-export type { DelayDiagnosticsReport, ParentTaskResolution } from './delay-diagnostics'
+export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingRowOf, parentCandidatesOf, parentTaskResolutionsOf } from './delay-diagnostics'
+export type { DelayDiagnosticsReport, FindingReason, ParentTaskResolution } from './delay-diagnostics'
 export {
   DELAY_REPORT_STATUSES,
   compareDelayFixRows,
@@ -186,8 +186,10 @@ export type {
   ManualEditTarget,
   DelayFixPlacement,
   DelayFixKind,
+  DelayFixPropertyField,
   DelayFixValue,
 } from './delay-fix-methods'
+export { propertyRowOf } from './delay-fix-methods'
 export type {
   DelayFixMarkdown,
   DelayFixMarkdownSection,

@@ -2277,7 +2277,8 @@
      "name": "targetRatio",
      "type": "number",
      "meaning": {
-      "ja": "命令の後の縦の倍率（`_assets/tbl-settings.md` の 表 T-203 の `S-76` と同じ尺度、1 が既定の大きさ） —— 範囲の外なら範囲の端（表 T-262 の `ZE-9`・`ZE-10`）"
+      "ja": "命令の後の縦の倍率（`_assets/tbl-settings.md` の 表 T-203 の `S-76` と同じ尺度、1 が既定の大きさ） —— 範囲の外なら範囲の端（表 T-262 の `ZE-9`・`ZE-10`）",
+      "en": "The vertical ratio after the command."
      }
     }
    ],

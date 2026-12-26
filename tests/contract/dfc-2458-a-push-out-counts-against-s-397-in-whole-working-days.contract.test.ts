@@ -72,7 +72,7 @@ describe('DFC-2458 FR-132: an open task that pushes its end by 30 working minute
   const report = diagnose(startedOpen(may(7, '08:30')))
 
   it('premise: the report is diagnosed and the push-out is counted in minutes, 30', () => {
-    expect(report.outcome).toBe('diagnosed')
+    expect(report.isDiagnosed).toBe(true)
     expect(pushOutOf(report)).toBe(30)
   })
 
