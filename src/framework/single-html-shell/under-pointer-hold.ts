@@ -214,7 +214,7 @@ export function answersAtPointerOf(
   on: ScreenPart | null,
 ): PointerAnswers {
   if (on !== null) return NO_POINTER_ANSWERS
-  if (regionAtPointer(frame.regions, x, y) !== 'taskGroupArea') return NO_POINTER_ANSWERS
+  if (regionAtPointer(frame.regions, x, y) !== 'taskGroupLanes') return NO_POINTER_ANSWERS
   const session = parts.readSession()
   const answers = answersAtPointer(parts.underPointer.walkOver(frame.geometry, landedLinkIn(session)), x, y)
   return dualCursorFollowingIn(session) === null ? answers : { hit: null, hint: answers.hint }

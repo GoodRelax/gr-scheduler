@@ -122,7 +122,7 @@ describe('DFC-1353: the Project Title is drawn S-463 bold on the screen and in t
       taskGroupPanel: { x: 0, y: 56, width: panelWidthPx, height: 744 },
       timeRuler: { x: panelWidthPx, y: 56, width: 1000 - panelWidthPx, height: rulerHeightPx },
       propertiesPanel: { x: 1000, y: 56, width: 0, height: 744 },
-      taskGroupArea: { x: panelWidthPx, y: 56 + rulerHeightPx, width: 1000 - panelWidthPx, height: 700 },
+      taskGroupLanes: { x: panelWidthPx, y: 56 + rulerHeightPx, width: 1000 - panelWidthPx, height: 700 },
     }
     const scene = {
       svg: '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="11" r="3"/></svg>',

@@ -37,7 +37,7 @@ export const SNAP_ORDER = [
   'leftMiddle',
 ] as const
 
-export const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupAreaWidthWithoutTaskGroupPanel: 982 }
+export const LIMITS = { zoomMin: 0.02, zoomMax: 64, taskGroupLanesWidthWithoutTaskGroupPanel: 982 }
 
 /** @purity pure */
 export function groupOf(uid: number): string {
@@ -194,8 +194,8 @@ export function snapsOfFigure(
 export function columnLeft(loop: FrameLoop, isoDay: string): number {
   const { regions, layout } = frameOf(loop)
   const wanted = isoDay.slice(0, 10)
-  let high = regions.taskGroupArea.x + regions.taskGroupArea.width
-  let low = regions.taskGroupArea.x
+  let high = regions.taskGroupLanes.x + regions.taskGroupLanes.width
+  let low = regions.taskGroupLanes.x
   for (let x = low + 1; x < high; x += layout.pxPerDay / 4) {
     if (dayUnder(loop, x) === wanted) {
       high = x

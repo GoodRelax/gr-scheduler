@@ -387,7 +387,7 @@ function regionsOf(appHeaderHeight: number): ScreenRegions {
       width: panelWidth,
       height: canvas.height,
     },
-    taskGroupArea: {
+    taskGroupLanes: {
       x: canvas.x + PANEL_WIDTH_PX,
       y: canvas.y + RULER_HEIGHT_PX,
       width: canvas.width - PANEL_WIDTH_PX - panelWidth,

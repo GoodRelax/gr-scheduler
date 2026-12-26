@@ -636,7 +636,7 @@ describe(`DC-8 -- ${DC_8_WIDTH}`, () => {
     send(pointerAt('down', 80, 120))
     send(pointerAt('up', 80, 120))
     aimed = null
-    const area = loop.current()!.regions.taskGroupArea as unknown as { readonly x: number; readonly y: number }
+    const area = loop.current()!.regions.taskGroupLanes as unknown as { readonly x: number; readonly y: number }
     send(pointerAt('move', area.x + 200, area.y + 40))
     send(pointerAt('down', area.x + 200, area.y + 40))
     send(pointerAt('up', area.x + 200, area.y + 40))

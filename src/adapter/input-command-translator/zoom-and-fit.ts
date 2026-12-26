@@ -162,7 +162,7 @@ const HOURS_PER_DAY = 24
 /** @purity pure */
 export function zoomXCeiling(context: InputContext, isTimeOfDayVisible: boolean): number | null {
   if (isTimeOfDayVisible) return (HOURS_PER_DAY * NOT_STORED_HOUR_WIDTH_CEILING['S-579']) / SETTINGS_CONSTANTS.pxPerDayAt1x
-  const width = context.regions.taskGroupArea.width
+  const width = context.regions.taskGroupLanes.width
   const pxPerDayAt1x = drawnSettingsOf(settingsOf(context.document)).pxPerDayAt1x
   const ceiling = width / (NOT_STORED_VISIBLE_DAY_FLOOR['S-229'] * pxPerDayAt1x)
   if (!Number.isFinite(ceiling) || ceiling <= 0) return null
@@ -357,7 +357,7 @@ function tallestBandAtZoomY(
 // where the zoom stops with the zoom it started from (DFC-628).
 /** @purity pure */
 function zoomYWithinBand(context: InputContext, drawnZoomX: number, wanted: number, upTo: number): number {
-  if (!(context.regions.taskGroupArea.height > 0) || !Number.isFinite(wanted)) return wanted
+  if (!(context.regions.taskGroupLanes.height > 0) || !Number.isFinite(wanted)) return wanted
   const remembered = context.taskGroupBandCeiling?.(drawnZoomX, upTo, wanted)
   const ceiling =
     remembered !== undefined && Number.isFinite(remembered)
@@ -385,7 +385,7 @@ function bandCeilingUpTo(
   upTo: number,
   enough: number = Number.POSITIVE_INFINITY,
 ): number {
-  const height = context.regions.taskGroupArea.height
+  const height = context.regions.taskGroupLanes.height
   if (!(height > 0)) return context.zoomMax
   const search = NOT_STORED_ROW_BAND_CEILING_SEARCH
   const reaches = tallestBandAtZoomY(context, drawnZoomX, height)
@@ -460,13 +460,13 @@ function placeSeated(context: InputContext): readonly DocumentCommand[] {
 
 /** @purity pure */
 function zoomCenterX(context: InputContext, pointerX: number | null): number {
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   return pointerX === null ? area.x + area.width / 2 : pointerX
 }
 
 /** @purity pure */
 function zoomCenterY(context: InputContext, pointerY: number | null): number {
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   return pointerY === null ? area.y + area.height / 2 : pointerY
 }
 
@@ -512,7 +512,7 @@ function dayHeldStill(
   centerX: number,
 ): Pick<ScrollAnchor, 'scrollDate' | 'scrollDateFraction'> | null {
   if (zoomX === null) return null
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   const factor = zoomWithinBounds(context, zoomX) / zoomOnScreen(context).x
   if (!Number.isFinite(factor) || factor <= 0) return null
   return dayAnchorAt(context, centerX - (centerX - area.x) / factor)
@@ -784,7 +784,7 @@ export function isPlaceSeatedIn(context: InputContext): boolean {
 export function statusLineCentered(context: InputContext, date: string): readonly DocumentCommand[] {
   const day = dayOf(date)
   if (day === null) return []
-  const area = context.regions.taskGroupArea
+  const area = context.regions.taskGroupLanes
   const onDay = dayAnchorAt(context, xFromDay(context.layout, day) - area.width / 2)
   const rows = isPlaceSeatedIn(context) ? heldScrollAnchorOf(settingsOf(context.document)) : scrolledAnchor(context, 0, 0)
   const to: ScrollAnchor = {
@@ -833,6 +833,6 @@ function fixedSpanAcrossOf(context: InputContext): { readonly zoomX: number; rea
   const settings = settingsOf(context.document)
   const span = fixedFitSpanOf(settings)
   if (span === null) return null
-  const zoomX = context.regions.taskGroupArea.width / span.days / drawnSettingsOf(settings).pxPerDayAt1x
+  const zoomX = context.regions.taskGroupLanes.width / span.days / drawnSettingsOf(settings).pxPerDayAt1x
   return { zoomX: Math.max(context.zoomMin, Math.min(context.zoomMax, zoomX)), scrollDate: dayTextOf(span.start) }
 }

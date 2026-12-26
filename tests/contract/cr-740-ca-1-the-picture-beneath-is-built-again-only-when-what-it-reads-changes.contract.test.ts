@@ -108,13 +108,13 @@ describe(`T-071 CA-1 (3) -- the pointer moving over empty ground reads nothing n
 describe(`T-071 CA-1 (3) -- ${CA_1_KEY}; ${CA_1_KEY_IS_ALL}`, () => {
   it('FR-048 IC-47: with the guide cursor on, each pointer move builds the picture again and moves the cursor', () => {
     const one = stage()
-    const start = one.taskGroupAreaPoint(0.3)
+    const start = one.taskGroupLanesPoint(0.3)
     one.send(pointer('move', start.x, start.y))
     one.press('IC-47')
     one.send(pointer('move', start.x, start.y))
     const before = one.beneathNow()
     for (const share of [0.45, 0.6]) {
-      const at = one.taskGroupAreaPoint(share)
+      const at = one.taskGroupLanesPoint(share)
       const was = one.beneathNow()
       expect(screenBuildsDuring(() => one.send(pointer('move', at.x, at.y))), 'the guide cursor point changed').toBeGreaterThan(0)
       expect(one.beneathNow(), 'ZO-8: the guide cursor follows the pointer').not.toBe(was)
@@ -146,12 +146,12 @@ describe(`T-071 CA-1 (3) -- ${CA_1_KEY}; ${CA_1_KEY_IS_ALL}`, () => {
 
   it('FR-082 IC-45 / T-029a DC-1: in Dual Cursor mode the following cursor moves with the pointer, and each move builds the picture again', () => {
     const one = stage()
-    const start = one.taskGroupAreaPoint(0.3)
+    const start = one.taskGroupLanesPoint(0.3)
     one.send(pointer('move', start.x, start.y))
     one.press('IC-45')
     one.send(pointer('move', start.x, start.y))
     for (const share of [0.45, 0.6]) {
-      const at = one.taskGroupAreaPoint(share)
+      const at = one.taskGroupLanesPoint(share)
       const was = one.beneathNow()
       expect(screenBuildsDuring(() => one.send(pointer('move', at.x, at.y))), 'the dual cursor follow changed').toBeGreaterThan(0)
       expect(one.beneathNow(), 'DC-1: cursorADate follows the pointer').not.toBe(was)

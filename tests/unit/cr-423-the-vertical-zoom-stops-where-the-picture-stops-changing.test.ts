@@ -367,7 +367,7 @@ function bench(document: Document): Bench {
       drain()
     },
     wheel: (modifiers, notches) => {
-      const area = loop.current()?.regions.taskGroupArea
+      const area = loop.current()?.regions.taskGroupLanes
       if (area === undefined) throw new Error('the loop has drawn no frame')
       const input: WheelInput = {
         kind: 'wheel',

@@ -10,7 +10,7 @@ import type {
   CommandItem,
   CommandPalette,
   PaletteGroup,
-  TaskGroupExpander,
+  TaskGroupButtons,
   TaskGroupTitle,
   ScreenFrame,
   ScreenSurface,
@@ -697,11 +697,11 @@ const taskGroupTitle = (patch: Partial<TaskGroupTitle> & { taskGroupId: string }
   ...patch,
 })
 
-const EVERY_CONTROL: TaskGroupExpander = { canOpen: true, canClose: true, canCloseBelow: true }
+const EVERY_CONTROL: TaskGroupButtons = { canOpen: true, canClose: true, canCloseBelow: true }
 
-const NOTHING_TO_OPEN: TaskGroupExpander = { canOpen: false, canClose: true, canCloseBelow: true }
+const NOTHING_TO_OPEN: TaskGroupButtons = { canOpen: false, canClose: true, canCloseBelow: true }
 
-const NOTHING_TO_FOLD: TaskGroupExpander = { canOpen: false, canClose: false, canCloseBelow: false }
+const NOTHING_TO_FOLD: TaskGroupButtons = { canOpen: false, canClose: false, canCloseBelow: false }
 
 const paletteWith = (commands: readonly CommandItem[]): CommandPalette =>
   ({
@@ -721,7 +721,7 @@ function drawn(view: ScreenView): Stage {
   return built
 }
 
-const oneTaskGroup = (expander: TaskGroupExpander = EVERY_CONTROL, taskGroupId = 'TaskGroupAlpha'): ScreenView =>
+const oneTaskGroup = (expander: TaskGroupButtons = EVERY_CONTROL, taskGroupId = 'TaskGroupAlpha'): ScreenView =>
   viewWith({
     taskGroupPanel: { pinnedTitles: [], titles: [taskGroupTitle({ taskGroupId, expander })] },
   })
