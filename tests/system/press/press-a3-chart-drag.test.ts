@@ -76,7 +76,7 @@ const isArmed = async (id: string): Promise<boolean> => (await page.getAttribute
 const fresh = async (): Promise<string> => {
   await page.keyboard.press('Escape')
   await press(page, 'IC-98')
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
   let group = String((await readDocument(page)).scheduleData.taskGroups[0]?.['id'] ?? '')
   if (group === '') {
     group = 'a3d00000-0000-4000-8000-000000000001'

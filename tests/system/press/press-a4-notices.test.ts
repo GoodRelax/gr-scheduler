@@ -50,7 +50,7 @@ test('DFC-2311 DFC-2305: a task copied, deleted, then pasted tells RS-82, which 
   await page.keyboard.press('Control+c')
   await page.keyboard.press('Delete')
   await settle(page)
-  if ((await page.locator('[data-role="Confirmation"]').count()) > 0) await answerConfirmation(page, 'proceed')
+  if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
   const gone = !(await taskUids()).includes(copiedUid)
   const before = await stamp()
   await page.keyboard.press('Control+v')

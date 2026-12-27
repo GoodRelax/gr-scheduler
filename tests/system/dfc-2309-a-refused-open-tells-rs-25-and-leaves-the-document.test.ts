@@ -43,7 +43,7 @@ const openThroughIc1 = async (page: Page, name: string, text: string): Promise<v
     await page.click(icon('IC-71', '[data-role="Open As Dialog"]'))
     await settle(page)
   }
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
 }
 

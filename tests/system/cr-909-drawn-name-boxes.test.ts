@@ -120,7 +120,7 @@ async function sheetsOnPage(given: { readonly batch: readonly Sheet[]; readonly 
     let isOpened = false
     for (let wait = 0; wait < given.frames && !isOpened; wait += 1) {
       await frame()
-      ;(document.querySelector('[data-role="Confirmation"] [data-confirmation-answer="proceed"]') as HTMLElement | null)?.click()
+      ;(document.querySelector('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]') as HTMLElement | null)?.click()
       isOpened = api.readDocument().scheduleData.project.title === sheet.what
     }
     await frame()

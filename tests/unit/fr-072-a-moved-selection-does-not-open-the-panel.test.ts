@@ -73,7 +73,7 @@ const FR_072_MUST_NOT_ENUMERATE = 'その入口を本要求は数え上げない
 const FR_072_MOVES_WITH_THE_SELECTION = 'プロパティパネルを出している間、選択が動いたとき、`GRS` は、中身を動いた先の選択へ移すこと（STATEMENT の「最後の操作」）。'
 const FR_072_KEEPS_THE_SELECTION =
   'プロパティパネルを出すのをやめたとき、`GRS` は、選択を解除しないこと。'
-const T_036_NOT_WHILE_A_SURFACE_STANDS = '`Confirmation`（`U-55`）または `ScreenState` が持つ面（`S-99g`）が立っている間、`GRS` は、`SK-19` の 2 段目（プロパティパネルを出すのをやめる）を当てないこと。'
+const T_036_NOT_WHILE_A_SURFACE_STANDS = '`Confirmation Message`（`U-55`）または `ScreenState` が持つ面（`S-99g`）が立っている間、`GRS` は、`SK-19` の 2 段目（プロパティパネルを出すのをやめる）を当てないこと。'
 
 
 const TEMPLATE_PATH = join(
@@ -407,7 +407,7 @@ describe('the manuscript still says what these cases read', () => {
 
   it('⛔ table T-036 still keeps SK-19’s second stage off while a 面 stands', () => {
     expect(REQUIREMENTS).toContain(T_036_NOT_WHILE_A_SURFACE_STANDS)
-    expect(REQUIREMENTS).toContain('`Confirmation`（`U-55`）または `ScreenState` が持つ面（`S-99g`）が立っている間も、`GRS` は、`SK-19` の 1 段目（その場の編集の確定）を当てること。')
+    expect(REQUIREMENTS).toContain('`Confirmation Message`（`U-55`）または `ScreenState` が持つ面（`S-99g`）が立っている間も、`GRS` は、`SK-19` の 1 段目（その場の編集の確定）を当てること。')
   })
 
   it('table T-109 still puts IC-17 on the App Header, on FR-072’s authority', () => {

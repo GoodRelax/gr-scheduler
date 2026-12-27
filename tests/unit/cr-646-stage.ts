@@ -367,7 +367,7 @@ export function stage(document: Document, emptyDocument?: Document): Stage {
     },
     answer: (answer) => {
       part = {
-        part: 'Confirmation',
+        part: 'Confirmation Message',
         entry: null,
         confirmationAnswer: answer,
         format: null,

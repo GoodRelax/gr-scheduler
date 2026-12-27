@@ -68,7 +68,7 @@ async function newDocument(page: Page): Promise<void> {
   await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
   await page.keyboard.press('n')
   await settle(page)
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await expect.poll(async () => ((await readDoc(page)).scheduleData.tasks ?? []).length, { message: 'premise: N leaves the empty document' }).toBe(0)
 }
 

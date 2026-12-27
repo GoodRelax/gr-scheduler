@@ -124,7 +124,7 @@ test('DFC-3846: deleting a parent task marks its child shown on another task gro
   ])
   const childRow = async (): Promise<string> =>
     page.evaluate(() => {
-      const box = document.querySelector('[data-role="Confirmation"]')
+      const box = document.querySelector('[data-role="Confirmation Message"]')
       if (!box) return 'no confirmation'
       const rows = [...box.querySelectorAll('li, tr, p, div')].filter((one) => one.children.length === 0 || one.tagName === 'LI' || one.tagName === 'TR')
       return rows.map((one) => (one.textContent ?? '').trim()).filter((t) => t.includes('Task 2')).join(' / ') || (box.textContent ?? '').trim()

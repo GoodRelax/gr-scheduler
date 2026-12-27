@@ -2930,14 +2930,14 @@
    }
   },
   {
-   "name": "Difference Review",
+   "name": "Difference Review Dialog",
    "heading": {
     "ja": "差分確認",
     "en": "Difference Review"
    }
   },
   {
-   "name": "Import Report",
+   "name": "Import Report Dialog",
    "heading": {
     "ja": "インポート結果",
     "en": "Import Report"

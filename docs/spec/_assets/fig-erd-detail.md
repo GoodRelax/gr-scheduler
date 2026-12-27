@@ -291,7 +291,7 @@ erDiagram
 
 **表 T-056 — エンティティ**
 
-| 行 ID | 名前 | 何を表すか | 鍵 | `MSPDI` へエクスポートするか | `carry` の器 | traces |
+| 行 ID | 名前 | 何を表すか | 鍵 | `MSPDI` へエクスポートするか | `passthrough` の器 | traces |
 | --- | --- | --- | --- | --- | --- | --- |
 | ET-20 | `ScheduleDocument` | GRS JSON の 1 ファイル。根の鍵の並びと必須を持つ | — （1 ファイルに 1 つ） | **エクスポートしない** | — | FR-024, FR-073 |
 | ET-21 | `ScheduleData` | スケジュールデータ。頭の値、MSPDI と同じ 5 つのリスト、通過のリスト、GRS だけの 4 つのリスト | — （文書に 1 つしか無い） | **エクスポートしない** | — | FR-021, FR-024 |
@@ -605,7 +605,7 @@ erDiagram
 | DV-1 | `Project` | `finishDate` | `Project/FinishDate` | 最も遅い `Task.finish` の字面をそのまま書く —— 終了の側の時刻（`01-04-requirements.md` の 表 T-350）を継ぐ |
 | DV-12 | `Project` | `lastSaved` | `Project/LastSaved` | エクスポートするその瞬間の、その場所の時刻（帯を持たず秒まで）。文書には持たない —— ファイルへ書けた時刻は `AT-140` だけが持つ（`FR-101`）。往復の突き合わせでは比べない（`05-07-design.md` の 表 T-228 の `NR-7`） |
 | DV-2 | `Project` | `saveVersion` | `Project/SaveVersion` | インポートした値をそのまま返す。インポートせずに作った文書は `12`（`EX-1`） |
-| DV-3 | `Project` | `currencyCode` | `Project/CurrencyCode` | `carry` に控えた原値 |
+| DV-3 | `Project` | `currencyCode` | `Project/CurrencyCode` | `passthrough` に控えた原値 |
 | DV-4 | `Task` | `id` | `Task/ID` | エクスポートする順に振り直す。**`uid` とは別物で、可変である** |
 | DV-5 | `Task` | `outlineLevel` | `Task/OutlineLevel` | `parentTaskUid` の木の深さ。**浅く丸めない**（`FR-004`） |
 | DV-6 | `Task` | `outlineNumber` | `Task/OutlineNumber` | 木の道すじ。**照合の鍵にしない** |
@@ -615,6 +615,6 @@ erDiagram
 | DV-8 | `Task` | `duration` | `Task/Duration` | `start` から `finish` までの、プロジェクトカレンダーの稼働時間の合計（分、`01-04-requirements.md` の `FR-054`）を `PTnHnMnS` で書く。マイルストーン（`Task.milestone` が真）は `PT0H0M0S`。⭐ 交換相手の `Duration` の定義（稼働する時間の合計）と同じであり、公式の例は、水曜の `08:00:00` に始まり木曜の `17:00:00` に終わるタスクを `PT16H0M0S` と書く（Microsoft Learn の Project XML の `Task` の要素の例）。**人が編集していないタスクは受け取った値をそのまま返す** |
 | DV-11 | `Task` | `actualDuration` | `Task/ActualDuration` | `FR-011` が日時から数えた実績の長さ（分）。**人がそのタスクの実績を編集していないあいだは、インポートした原値をそのまま返す**（表 T-019 の注記） |
 | DV-10 | `Resource` | `id` | `Resource/ID` | エクスポートする順に振り直す。**`uid` とは別物** |
-| DV-13 | `Exception` | `occurrences` | `…/Exception/Occurrences` | `carry` に控えた原値。無く、行が `01-04-requirements.md` の 表 T-033 の `EX-13` に当たるときは `1` |
-| DV-14 | `Exception` | `enteredByOccurrences` | `…/Exception/EnteredByOccurrences` | `carry` に控えた原値。無く、行が `EX-13` に当たるときは `0`（範囲を終わりの日で決める） |
-| DV-15 | `Assignment` | `units` | `Assignment/Units` | `carry` に控えた原値。無いときは `1`（`01-04-requirements.md` の 表 T-033 の `EX-14`）。`GRS` は解釈しない |
+| DV-13 | `Exception` | `occurrences` | `…/Exception/Occurrences` | `passthrough` に控えた原値。無く、行が `01-04-requirements.md` の 表 T-033 の `EX-13` に当たるときは `1` |
+| DV-14 | `Exception` | `enteredByOccurrences` | `…/Exception/EnteredByOccurrences` | `passthrough` に控えた原値。無く、行が `EX-13` に当たるときは `0`（範囲を終わりの日で決める） |
+| DV-15 | `Assignment` | `units` | `Assignment/Units` | `passthrough` に控えた原値。無いときは `1`（`01-04-requirements.md` の 表 T-033 の `EX-14`）。`GRS` は解釈しない |

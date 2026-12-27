@@ -677,7 +677,7 @@
    "target": "Schedule",
    "arrow": "dependency",
    "label": "colors + theme color",
-   "description": "reads themeHue (AT-19), the per-Task colors and the task group color, none of which the geometry carries"
+   "description": "reads documentSettings.themeHue (S-73), the per-Task colors and the task group color, none of which the geometry carries"
   },
   {
    "source": "SvgRenderer",
@@ -789,7 +789,7 @@
    "target": "ImageExporter",
    "arrow": "dependency",
    "label": "image out",
-   "description": "writes the image out for a person, and hands over the document's theme color (Project.themeHue, AT-19) with the request"
+   "description": "writes the image out for a person, and hands over the document's theme color (documentSettings.themeHue, S-73) with the request"
   },
   {
    "source": "SingleHtmlShell",

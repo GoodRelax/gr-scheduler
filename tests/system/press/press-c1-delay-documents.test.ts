@@ -335,7 +335,7 @@ const linksOf = async (uid: number): Promise<Record<string, unknown>[]> => {
 // Spec: FR-155, IMPS-646, IMPS-647, IC-157
 const overwriteAndFix = async (): Promise<void> => {
   await pressSelector(`${REPORT} [data-icon="IC-157"]`)
-  const proceed = page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  const proceed = page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
   if ((await proceed.count()) > 0) {
     await proceed.first().click()
     await settle(page)

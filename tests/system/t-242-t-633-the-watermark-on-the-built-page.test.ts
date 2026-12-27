@@ -45,7 +45,7 @@ test('premise: the spec gives a default name and a default password', () => {
 // Spec: IMPS-867, IMPS-868
 test('IMPS-867 / IMPS-868: a first opening asks for no name and draws every watermark with the S-99a default', async ({ page }) => {
   await launch(page)
-  await expect(page.locator('[data-role="Confirmation"]'), 'no question stands before the Schedule Canvas').toHaveCount(0)
+  await expect(page.locator('[data-role="Confirmation Message"]'), 'no question stands before the Schedule Canvas').toHaveCount(0)
   await expect(page.locator(UNLOCK)).toHaveCount(0)
   const texts = await markTexts(page)
   expect(texts.length, 'premise: the watermark is drawn').toBeGreaterThan(0)
@@ -93,6 +93,6 @@ test('WM-3: taking a picture with the watermark shown raises no question about i
   await exportedSvg(page)
   await press(page, 'IC-3')
   await settle(page)
-  await expect(page.locator('[data-role="Confirmation"]')).toHaveCount(0)
+  await expect(page.locator('[data-role="Confirmation Message"]')).toHaveCount(0)
   await expect(page.locator(UNLOCK)).toHaveCount(0)
 })

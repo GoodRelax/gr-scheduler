@@ -3000,7 +3000,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ConfirmationQuestion` | entry | type | `src/use-case/advance-screen-session/outcome-notice-reasons.ts#ConfirmationQuestion` | PI-39 | 型。 |
 | `COPY_REFUSED_REASON` | entry | const | `src/use-case/advance-screen-session/outcome-notice-reasons.ts#COPY_REFUSED_REASON` | PI-39 | コピーを行えなかったときの理由（`RS-15`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `CreatedSubject` | entry | type | `src/use-case/advance-screen-session/file-flow-values.ts#CreatedSubject` | PI-39 | 型。 |
-| `DIFFERENCE_REVIEW_ROW` | entry | const | `src/use-case/advance-screen-session/session-readings.ts#DIFFERENCE_REVIEW_ROW` | PI-39 | 差分の確認の面の行 ID（`U-61`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
+| `DIFFERENCE_REVIEW_ROW` | entry | const | `src/use-case/advance-screen-session/session-readings.ts#DIFFERENCE_REVIEW_ROW` | PI-39 | 差分確認ダイアログの行 ID（`U-61`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `discardQuestionOf` | entry | function | `src/use-case/advance-screen-session/outcome-notice-reasons.ts#discardQuestionOf` | PI-39 | `pure`。 |
 | `draftClockMinuteOf` | entry | function | `src/use-case/advance-screen-session/calendar-draft.ts#draftClockMinuteOf` | -- | function draftClockMinuteOf(text: string, side: CalendarDraftRangeSide): number \| null |
 | `dualCursorDatesIn` | entry | function | `src/use-case/advance-screen-session/session-readings.ts#dualCursorDatesIn` | PI-39 | デュアルカーソルが置いた 2 つの日付（`_assets/tbl-settings.md` の `S-65`）、切っていれば `null` ⭐ `SingleHtmlShell` と `ScreenRenderer` が読むために公開した（CR-928） |

@@ -101,7 +101,7 @@ test.describe('T-451 -- the shortcut keys on the shipped build', () => {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
     await page.keyboard.press('n')
     await settle(page)
-    await expect(page.locator('[data-role="Confirmation"]'), 'premise: SK-25 asks before the unsaved edit is dropped').toHaveCount(1)
+    await expect(page.locator('[data-role="Confirmation Message"]'), 'premise: SK-25 asks before the unsaved edit is dropped').toHaveCount(1)
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
     await page.keyboard.press('Enter')
     await settle(page)

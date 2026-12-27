@@ -6,7 +6,7 @@ import { NAME, scenarioDocument } from './uc-scenario-document'
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const NOW = new Date('2027-01-08T10:00:00')
-const REVIEW = '[data-role="Difference Review"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
 const NOTE = 'Review the interface list'
 const ASSIGNEE = 'Planner B'
 

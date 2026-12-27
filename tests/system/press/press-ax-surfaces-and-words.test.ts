@@ -169,8 +169,8 @@ test('DFC-1780: a document without a title shows Untitled in the Open As Dialog 
   const rowJa = (await page.locator(OPEN_AS).innerText()).split('\n').map((one) => one.trim())
   await page.click(`${OPEN_AS} [data-icon="IC-71"]`)
   await settle(page)
-  if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   await enableAgentApi(page)
@@ -216,8 +216,8 @@ test('DFC-541: after a resource is deleted from the Resource List, a second IC-6
   await pressSelector(`${ROSTER} [data-icon="IC-63"]`)
   const before = ((await readDocument(page)).scheduleData.resources ?? []).map((one) => String(one['name']))
   await pressSelector(`${ROSTER} [data-icon="IC-66"]`)
-  if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) {
-    await page.click('[data-role="Confirmation"] [data-confirmation-answer="proceed"]')
+  if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) {
+    await page.click('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]')
     await settle(page)
   }
   const afterFirst = ((await readDocument(page)).scheduleData.resources ?? []).map((one) => String(one['name']))

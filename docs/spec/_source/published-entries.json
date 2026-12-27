@@ -8712,7 +8712,7 @@
      "name": "DIFFERENCE_REVIEW_ROW",
      "note": {
       "ja": [
-       "差分の確認の面の行 ID（`U-61`）",
+       "差分確認ダイアログの行 ID（`U-61`）",
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }

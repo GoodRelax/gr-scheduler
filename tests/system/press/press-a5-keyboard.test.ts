@@ -4,7 +4,7 @@ import { VIEWPORT, enableAgentApi, launch, nextPaint, readDocument, settle } fro
 
 const PANEL = '[data-role="Properties Panel"]'
 const TREE = '[data-role="Task Group Title Tree"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 
 const isShown = (page: Page, selector: string): Promise<boolean> =>
   page.evaluate((wanted) => {

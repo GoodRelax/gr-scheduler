@@ -44,7 +44,7 @@ const CLAUSES: readonly (readonly [string, string])[] = [
   ['NT-2 (MUST) counted again after leaving', NT_2_COUNTED_AGAIN_AFTER_LEAVING],
   ['NT-2 (MUST) counted again when bundled', NT_2_COUNTED_AGAIN_WHEN_BUNDLED],
   ['NT-2 the NT-8 dismissal stays', NT_2_OK_STILL_DISMISSES],
-  ['NT-2 the Import Report is not a notice', NT_2_THE_REPORT_IS_NOT_A_NOTICE],
+  ['NT-2 the Import Report Dialog is not a notice', NT_2_THE_REPORT_IS_NOT_A_NOTICE],
 ]
 
 interface Branch {

@@ -173,7 +173,7 @@ function agentOn(built: ShellStage) {
 async function choose(built: ShellStage, control: string): Promise<void> {
   await built.press(OPEN_CHOOSER(), control)
   if (built.last().confirmation !== null) await built.answer('proceed')
-  if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review') await built.press('Difference Review', 'IC-95')
+  if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
   await settle()
   await built.repaint()
 }

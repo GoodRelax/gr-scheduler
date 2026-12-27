@@ -349,9 +349,9 @@ async function openedByReplacing(text: string, fileName: string): Promise<Opened
   }
 }
 
-describe('RS-52 (NT-3): opening a GRS JSON that disagrees with its dates tells the recount on the Import Report (CR-712)', () => {
+describe('RS-52 (NT-3): opening a GRS JSON that disagrees with its dates tells the recount on the Import Report Dialog (CR-712)', () => {
   // Spec: IMPS-470
-  it('the Import Report line carries the number of Tasks whose value moved, and the opened document holds the recount', async () => {
+  it('the Import Report Dialog line carries the number of Tasks whose value moved, and the opened document holds the recount', async () => {
     const { loop, notices, reportLines } = await openedByReplacing(disagreeingText(), 'incoming.json')
     expect(taskOf(loop.document(), 1).percentComplete).toBe(0)
     expect(notices().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()

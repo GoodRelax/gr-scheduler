@@ -12,9 +12,9 @@ const WORDS = JSON.parse(readFileSync(join(process.cwd(), 'src', 'adapter', 'scr
 }
 const RS_115 = WORDS.reasons.find((one) => one.specTableRowId === 'RS-115')?.text ?? { ja: '', en: '' }
 
-const REVIEW = '[data-role="Difference Review"]'
+const REVIEW = '[data-role="Difference Review Dialog"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 
 // Why: the Japan plan and the US plan share the start day; the US one has its own name, creation, time zone and day width.
 /** @purity pure */
@@ -56,7 +56,7 @@ for (const { locale, said } of CASES) {
     test.use({ viewport: VIEWPORT, locale })
     test.setTimeout(120_000)
 
-    test('the US plan merges into the Japan plan, the Import Report tells RS-115 naming the project name, and Undo takes it back', async ({ page }) => {
+    test('the US plan merges into the Japan plan, the Import Report Dialog tells RS-115 naming the project name, and Undo takes it back', async ({ page }) => {
       const before = await mergedUs(page).then(async (report) => {
         expect(report.replace(/\s+/g, ' '), 'RS-115 in the words of the language drawn').toContain(said)
         return report
@@ -93,7 +93,7 @@ test.describe('CR-924 S-7 in ja-JP: a document the AI hands over merges when the
     await page.click(icon('IC-72', OPEN_AS))
     await settle(page)
     const report = await treatedAllAsSame(page)
-    expect(report.replace(/\s+/g, ' '), 'RS-115 in the Import Report').toContain(RS_115.ja.replace('{items}', 'プロジェクト名'))
+    expect(report.replace(/\s+/g, ' '), 'RS-115 in the Import Report Dialog').toContain(RS_115.ja.replace('{items}', 'プロジェクト名'))
     const answer = (await page.evaluate(() => (window as any).cr924Asked)) as { isAccepted: boolean; pendingQuestion?: string }
     expect(answer, 'the AI is told only that the person is asked').toEqual(expect.objectContaining({ isAccepted: true, pendingQuestion: 'openAsQuestion' }))
     await dismissImportReport(page)

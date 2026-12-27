@@ -1,4 +1,4 @@
-// DFC-3773: the note under a Difference Review line that another incoming task also reaches by origin (MG-3, JDG-4290).
+// DFC-3773: the note under a Difference Review Dialog line that another incoming task also reaches by origin (MG-3, JDG-4290).
 
 import { describe, expect, it } from 'vitest'
 
@@ -53,7 +53,7 @@ const readingsWith = (lines: readonly MergeCandidateLine[]): ScreenViewReadings 
 
 const linesShown = (language: DisplayLanguage, lines: readonly MergeCandidateLine[]): readonly DifferenceReviewLine[] => {
   const modal = openModalFromSession(sessionOn(language), readingsWith(lines), SETTINGS)
-  if (modal === null || !('candidates' in modal)) throw new Error('the Difference Review did not open')
+  if (modal === null || !('candidates' in modal)) throw new Error('the Difference Review Dialog did not open')
   return modal.candidates
 }
 

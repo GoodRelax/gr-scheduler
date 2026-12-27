@@ -36,7 +36,7 @@ const AGENT_API_ENTRANCE = 'IC-20'
 const AGENT_API_GLOBAL = 'grSchedulerAgentApi'
 const DOCUMENT_TITLE = '[data-role="Project Title"]'
 const OPEN_CHOOSER = '[data-role="Open As Dialog"]'
-const PROCEED = '[data-role="Confirmation"] [data-confirmation-answer="proceed"]'
+const PROCEED = '[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]'
 const SCHEDULE_CANVAS = '[data-role="Schedule Canvas"]'
 
 const COMPARED_FIELDS = ['percentComplete', 'start', 'finish', 'actualStart', 'actualFinish', 'stop']

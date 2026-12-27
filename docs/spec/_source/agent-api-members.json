@@ -1485,7 +1485,7 @@
         "name": "createdUids",
         "type": "readonly number[]",
         "meaning": {
-         "ja": "この書き込みで作ったものの `uid`（タスク・担当・割り当て・カレンダーが分け合う 1 つの数え —— `uidHighWaterMark` が進んだ分）を小さい順に —— 作らなければ空（CR-803）"
+         "ja": "この書き込みで作ったものの `uid`（タスク・担当・割り当て・カレンダーが分け合う 1 つの数え —— `ScheduleData.highestIssuedUid` が進んだ分）を小さい順に —— 作らなければ空（CR-803）"
         }
        }
       ]

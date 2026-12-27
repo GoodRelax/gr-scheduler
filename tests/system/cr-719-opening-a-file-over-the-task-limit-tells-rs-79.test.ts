@@ -58,7 +58,7 @@ test(`${FR_023_NO_PARTIAL_APPLY}: a GRS JSON of ${LIMIT + 1} tasks opened throug
     await page.click(icon('IC-71', '[data-role="Open As Dialog"]'))
     await settle(page)
   }
-  if (await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
+  if (await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) await answerConfirmation(page, 'proceed')
   await settle(page)
   const told = await notificationText(page)
   expect(told, `${NT_1_SAYS_WHY_IN_WORDS} -- what stands: ${told.slice(0, 200)}`).toContain(spelled(RS_79?.text.en ?? ''))

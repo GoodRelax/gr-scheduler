@@ -102,25 +102,25 @@ const LF_15 =
   '⭐ 自由点（`01-04-requirements.md` の `FR-019` の ①） —— 横は `dateTime` の日時（分まで）を時間軸に置いた位置'
 const LF_15_BODY_FOLLOWS = '⚠️ 本文の箱は線先からのずれで置く（`FR-019`）ので、ずれを書かずに線先だけを書くと、箱も線先と共に動く'
 
-const IV_19 ='ハイライトボックスの `start` が `finish` より後でないこと、および `topTaskGroupId` が `bottomTaskGroupId` より下でないこと。'
+const IV_19 ='ハイライトボックスの `firstDay` が `lastDay` より後でないこと、および `firstTaskGroupId` が `lastTaskGroupId` より下でないこと。'
 
 const HB_1_ROW =
   '| HB-1 | 四隅を向かいの隅へ寄せて縮める | `GRS` は、開始日 ＝ 終了日、上端のタスクグループ ＝ 下端のタスクグループまで縮めさせ、別の下限を置かないこと。 |'
 const HB_1 = '`GRS` は、開始日 ＝ 終了日、上端のタスクグループ ＝ 下端のタスクグループまで縮めさせ、別の下限を置かないこと。'
 const HB_2_ROW =
-  '| HB-2 | 隅を向かいの隅の先まで引く | `GRS` は、隅を向かいの隅の先まで引く置き方を拒まないこと。<br>`GRS` は、`start` と `finish`、`topTaskGroupId` と `bottomTaskGroupId` を入れ替えて持つこと。<br>上下は `FR-019` の「タスクグループの木における順位で判ずる」規則で判ずる。 |'
-const HB_2 = '`GRS` は、`start` と `finish`、`topTaskGroupId` と `bottomTaskGroupId` を入れ替えて持つこと。'
+  '| HB-2 | 隅を向かいの隅の先まで引く | `GRS` は、隅を向かいの隅の先まで引く置き方を拒まないこと。<br>`GRS` は、`firstDay` と `lastDay`、`firstTaskGroupId` と `lastTaskGroupId` を入れ替えて持つこと。<br>上下は `FR-019` の「タスクグループの木における順位で判ずる」規則で判ずる。 |'
+const HB_2 = '`GRS` は、`firstDay` と `lastDay`、`firstTaskGroupId` と `lastTaskGroupId` を入れ替えて持つこと。'
 const HB_2_TREE = '上下は `FR-019` の「タスクグループの木における順位で判ずる」規則で判ずる'
 const HB_3_ROW =
-  '| HB-3 | 本体を縦に動かす | `GRS` は、`topTaskGroupId` と `bottomTaskGroupId` を、画面に描かれたタスクグループを単位に、同じ数だけずらすこと。<br>離した時点で、`GRS` は `HB-2` と同じく木の順位で持ち直すこと。<br>もしずらした先に描かれたタスクグループが無い場合、`GRS` は箱を動かさず、`RS-44` を運ぶこと。 |'
-const HB_3 = '`GRS` は、`topTaskGroupId` と `bottomTaskGroupId` を、画面に描かれたタスクグループを単位に、同じ数だけずらすこと。'
+  '| HB-3 | 本体を縦に動かす | `GRS` は、`firstTaskGroupId` と `lastTaskGroupId` を、画面に描かれたタスクグループを単位に、同じ数だけずらすこと。<br>離した時点で、`GRS` は `HB-2` と同じく木の順位で持ち直すこと。<br>もしずらした先に描かれたタスクグループが無い場合、`GRS` は箱を動かさず、`RS-44` を運ぶこと。 |'
+const HB_3 = '`GRS` は、`firstTaskGroupId` と `lastTaskGroupId` を、画面に描かれたタスクグループを単位に、同じ数だけずらすこと。'
 const HB_3_NO_TASK_GROUP = 'もしずらした先に描かれたタスクグループが無い場合、`GRS` は箱を動かさず、`RS-44` を運ぶこと。'
 const HB_3_FOLDED =
   '⚠️ 折りたたんだタスクグループやピン留めしたタスクグループ（`FR-098`）をまたぐと、保存される範囲が文書のタスクグループの数で伸び縮みする'
 const HB_4_HEAD = '| HB-4 | 四隅を横に動かす |'
 const HB_4_NEAREST = '`GRS` は、離した点に一番近い日の列の境目へ、掴んだ隅を合わせること。'
 const HB_4_TIE = '左右の 2 つの境目から等しい距離のときは、後の日の側の境目を採る。'
-const HB_4_DAYS = '`GRS` は、左の隅を合わせた境目の右の日を `start` に、右の隅を合わせた境目の左の日を `finish` に置くこと。'
+const HB_4_DAYS = '`GRS` は、左の隅を合わせた境目の右の日を `firstDay` に、右の隅を合わせた境目の左の日を `lastDay` に置くこと。'
 const HB_4_KEEP = '`GRS` は、向かいの辺の日を据え置くこと。'
 const HB_4_REACH = '境目が向かいの辺に届いたとき、`GRS` は `HB-6` に従うこと。'
 const HB_5_HEAD = '| HB-5 | 四隅を縦に動かす |'
@@ -130,18 +130,18 @@ const HB_5_DISTANCE = '境目までの距離は隙間の範囲までの距離と
 const HB_5_ENDS = '最初に描かれた帯より上は最初のタスクグループの上の境目、最後に描かれた帯より下は最後のタスクグループの下の境目とする。'
 const HB_5_TIE = '上下の 2 つの境目から等しい距離のときは、下の境目を採る。'
 const HB_5_TASK_GROUPS =
-  '`GRS` は、上の隅を合わせた境目のすぐ下に描かれたタスクグループを `topTaskGroupId` に、下の隅を合わせた境目のすぐ上に描かれたタスクグループを `bottomTaskGroupId` に置くこと。'
+  '`GRS` は、上の隅を合わせた境目のすぐ下に描かれたタスクグループを `firstTaskGroupId` に、下の隅を合わせた境目のすぐ上に描かれたタスクグループを `lastTaskGroupId` に置くこと。'
 const HB_5_HORIZONTAL = '横にだけ引いて離したときはタスクグループが変わらない'
 const HB_5_NO_REFUSAL = 'タスクグループが 1 つでも描かれていれば、どこで離しても一番近い境目が在るので、`RS-44` で拒む場面は生じない。'
 const HB_6_HEAD = '| HB-6 | 隅を向かいの辺に届くまで、または越えて引く |'
 const HB_6_RIGHT =
-  '右の隅を合わせた境目 b が s の左の境目か、s の左の境目より左に在るときは、`start` ＝ b の右の日、`finish` ＝ s とする。'
+  '右の隅を合わせた境目 b が s の左の境目か、s の左の境目より左に在るときは、`firstDay` ＝ b の右の日、`lastDay` ＝ s とする。'
 const HB_6_LEFT =
-  '左の隅を合わせた境目 b が e の右の境目か、e の右の境目より右に在るときは、`start` ＝ e、`finish` ＝ b の左の日とする。'
+  '左の隅を合わせた境目 b が e の右の境目か、e の右の境目より右に在るときは、`firstDay` ＝ e、`lastDay` ＝ b の左の日とする。'
 const HB_6_BOTTOM_UP =
-  '下の隅を合わせた境目が `topTaskGroupId` のタスクグループの上の境目か、境目より上に在るときは、`topTaskGroupId` ＝ 合わせた境目のすぐ下のタスクグループ、`bottomTaskGroupId` ＝ 元の `topTaskGroupId` のタスクグループとする。'
+  '下の隅を合わせた境目が `firstTaskGroupId` のタスクグループの上の境目か、境目より上に在るときは、`firstTaskGroupId` ＝ 合わせた境目のすぐ下のタスクグループ、`lastTaskGroupId` ＝ 元の `firstTaskGroupId` のタスクグループとする。'
 const HB_6_TOP_DOWN =
-  '上の隅を合わせた境目が `bottomTaskGroupId` のタスクグループの下の境目か、境目より下に在るときは、`topTaskGroupId` ＝ 元の `bottomTaskGroupId` のタスクグループ、`bottomTaskGroupId` ＝ 合わせた境目のすぐ上のタスクグループとする。'
+  '上の隅を合わせた境目が `lastTaskGroupId` のタスクグループの下の境目か、境目より下に在るときは、`firstTaskGroupId` ＝ 元の `lastTaskGroupId` のタスクグループ、`lastTaskGroupId` ＝ 合わせた境目のすぐ上のタスクグループとする。'
 const HB_6_NORMALIZE = '離した時点で、`GRS` は、`HB-2` の上下の規則を `HB-6` の箱にも当てること'
 const HB_6_EXAMPLE =
   '例: 箱の日が 5 日 〜 7 日のとき、右の隅を 9 日の左の境目で離すと 5 日 〜 8 日、8 日の左で 5 日 〜 7 日、6 日の左で 5 日 〜 5 日、5 日の左で 5 日 〜 5 日、4 日の左で 4 日 〜 5 日、3 日の左で 3 日 〜 5 日となる。'
@@ -160,7 +160,7 @@ const specRowLine = (head: string): string => {
 const FR_019_TREE_ORDER = '`GRS` は、3 文目の「下」を、タスクグループの木における順位で判ずること。'
 // Spec: IMPS-842
 const FR_019_WIDTH =
-  '`GRS` は、ハイライトボックスの横を日の列で囲み、箱の左端を `start` の日の列の左端、右端を `finish` の日の列の右端として描くこと。`GRS` は、`start` ＝ `finish` の箱を 1 日の幅で描くこと。'
+  '`GRS` は、ハイライトボックスの横を日の列で囲み、箱の左端を `firstDay` の日の列の左端、右端を `lastDay` の日の列の右端として描くこと。`GRS` は、`firstDay` ＝ `lastDay` の箱を 1 日の幅で描くこと。'
 const FR_019_ZERO_WIDTH = '⚠️ **幅 0 で描くと、本体（表 T-023d の `GR-14`）を掴む所が消える**'
 
 const CM_54_ROW = '| CM-110 | `HighlightBox` | `editHighlightBox` |'

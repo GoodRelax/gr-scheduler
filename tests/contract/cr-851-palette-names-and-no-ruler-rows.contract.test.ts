@@ -113,9 +113,9 @@ const THEMES: readonly Theme[] = ['light', 'dark']
 
 // Spec: CV-1, CV-6, IMPS-1316, IMPS-1314, OP-6, JDG-3294, RN-5
 const CV_6_PALETTE = '`GRS` は、パレット色を、表 T-294 が選んだ名に持つ、いま描いている明暗の値で描くこと。'
-const CV_6_FILL = '`GRS` は、`fillColor` の色で、予定バーの塗りを塗りの値で、実績バーの塗りを実績の塗りの値で描くこと。'
-const CV_6_STROKE = '`GRS` は、`strokeColor` の色で予定バーと実績バーの縁を、`HighlightBox.strokeColor` の色で枠の線を、縁の値で描くこと。'
-const CV_6_BAND = '`GRS` は、`TaskGroup.color` の色を、タスクグループの帯の値で描くこと。'
+const CV_6_FILL = '`GRS` は、`TaskStyle.fill.color` の色で、予定バーの塗りを塗りの値で、実績バーの塗りを実績の塗りの値で描くこと。'
+const CV_6_STROKE = '`GRS` は、`TaskStyle.stroke.color` の色で予定バーと実績バーの縁を、`HighlightBox.style.stroke.color` の色で枠の線を、縁の値で描くこと。'
+const CV_6_BAND = '`GRS` は、`TaskGroup.style.color` の色を、タスクグループの帯の値で描くこと。'
 const IMPS_1316 = 'もしスケジュールデータの群がスキーマに合わない場合、`GRS` は文書ごと拒むこと'
 const IMPS_1314 = '`GRS JSON` を読むとき、`GRS` は、`documentSettings` の群の鍵を理由に文書を拒まないこと。'
 const OP_6_NO_WRITE_BACK = '`GRS` は、捨てた鍵を書き戻さないこと'

@@ -923,7 +923,7 @@ async function calm(page: Page): Promise<void> {
   // Spec: NT-7, U-55, W-4, FR-038
   for (const selector of [
     '[data-notice]',
-    `[data-role="Confirmation"] button:text-is("No")`,
+    `[data-role="Confirmation Message"] button:text-is("No")`,
     '[data-icon="IC-52"]',
   ]) {
     for (let guard = 0; guard < 4; guard += 1) {
@@ -1476,7 +1476,7 @@ const PROBES: readonly Probe[] = [
       // Why: a question is owed only where T-234 has a row, so its absence is
       // Why: not a failure; an answered question that still stands is.
       // Spec: NT-7, U-55, T-234
-      const asked = '[data-role="Confirmation"]'
+      const asked = '[data-role="Confirmation Message"]'
       const yes = await p.$(`${asked} button:text-is("Yes")`)
       if (yes !== null) {
         await yes.click({ timeout: 3_000 })
@@ -1991,7 +1991,7 @@ const PROBES: readonly Probe[] = [
           await p.waitForSelector('[data-icon="IC-71"]', { timeout: 8_000 })
           await press(p, 'IC-71')
           const proceed = await p
-            .waitForSelector('[data-role="Confirmation"] [data-confirmation-answer="proceed"]', { timeout: 4_000 })
+            .waitForSelector('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]', { timeout: 4_000 })
             .catch(() => null)
           if (proceed !== null) await proceed.click({ timeout: 3_000 })
           await p.waitForFunction(() => document.title.startsWith('Span plan'), undefined, { timeout: 8_000 })
@@ -2025,7 +2025,7 @@ const PROBES: readonly Probe[] = [
             dateInputs: document.querySelectorAll('[data-role="Delay Fix Proposals"] input[type="date"]').length,
             rows: document.querySelectorAll('[data-role="Delay Fix Proposals"] tr').length,
             roles: [...new Set([...document.querySelectorAll('[data-role]')].map((one) => one.getAttribute('data-role')))].filter((role) => /Confirm|Chooser|Delay|Report/.test(String(role))),
-            notices: [...document.querySelectorAll('[data-role="Notification Area"],[data-role="Confirmation"]')].map((one) => (one.textContent ?? '').slice(0, 80)),
+            notices: [...document.querySelectorAll('[data-role="Notification Area"],[data-role="Confirmation Message"]')].map((one) => (one.textContent ?? '').slice(0, 80)),
           }),
         )
         throw new Error(`stage "${stage}" ${onScreen} -- ${String(thrown).replace(/\s+/g, ' ').slice(0, 60)}`)

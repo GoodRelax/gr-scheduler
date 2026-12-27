@@ -22,7 +22,7 @@ async function openSmallSample(page: Page): Promise<void> {
   await press(page, 'IC-1')
   for (let i = 0; i < 3; i += 1) {
     if ((await page.locator('[data-role="Open As Dialog"] [data-icon="IC-71"]').count()) > 0) await press(page, 'IC-71', '[data-role="Open As Dialog"]')
-    if ((await page.locator('[data-role="Confirmation"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')
+    if ((await page.locator('[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]').count()) > 0) await answerConfirmation(page, 'proceed')
   }
   await expect(page.locator('[data-role="Opened File Name"]'), 'premise: the small sample is open').toHaveText('small.xml')
 }

@@ -19,9 +19,9 @@ const reasonOf = (id: string): string => WORDS.reasons.find((one) => one.specTab
 
 const CANVAS = '[data-role="Schedule Canvas"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
-const CONFIRMATION = '[data-role="Confirmation"]'
+const CONFIRMATION = '[data-role="Confirmation Message"]'
 const NOTICES = '[data-role="Notification Area"]'
-const IMPORT_REPORT = '[data-role="Import Report"]'
+const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 const DROP_CUE = '[data-role="Drop Cue"]'
 const TOOLTIP = '[data-role="Tooltip"]'
 const PROJECT_TITLE = '[data-role="Project Title"]'

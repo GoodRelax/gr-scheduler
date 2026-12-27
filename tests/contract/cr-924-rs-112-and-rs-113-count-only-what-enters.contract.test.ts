@@ -34,7 +34,7 @@ const japan = (commentBoxes: readonly Record<string, unknown>[] = []): Document 
   documentIn('+09:00', { startDate: '2027-01-04T00:00:00', creationDate: '2026-12-01T10:00:00' }, JAPAN_TASKS, commentBoxes)
 
 /** @purity pure */
-// Why: RS-112 and RS-113 are lines of the Import Report (U-62), not notices; only the open U-62 is read.
+// Why: RS-112 and RS-113 are lines of the Import Report Dialog (U-62), not notices; only the open U-62 is read.
 function toldTexts(built: ShellStage): string {
   const modal = built.last().openModal as { readonly surface?: string } | null
   if (modal?.surface !== partName('U-62')) return ''
@@ -53,7 +53,7 @@ function toldTexts(built: ShellStage): string {
 async function merged(built: ShellStage, file: Document, entry: 'IC-72' | 'IC-73' = 'IC-72'): Promise<string> {
   await built.open(built.file('incoming.json', jsonBytes(file)))
   await built.press(OPEN_CHOOSER(), entry)
-  if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review') await built.press('Difference Review', 'IC-95')
+  if ((built.last().openModal as { surface?: string } | null)?.surface === 'Difference Review Dialog') await built.press('Difference Review Dialog', 'IC-95')
   const told = toldTexts(built)
   await closeImportReport(built)
   return told
@@ -118,7 +118,7 @@ describe('RS-112 and RS-113 on an overlay: only the start and finish of a task t
     const file = documentIn('-08:00', {}, [{ uid: 1, name: 'Fix', start: '2027-01-12T09:00:00', finish: '2027-01-12T17:00:00' }])
     const told = await merged(built, file, 'IC-73')
     expect(built.loop.document().scheduleData.baselineTasks?.find((one) => one.uid === 1)?.start).toBe('2027-01-13T02:00:00')
-    expect(told, 'RS-113 is a line of the Import Report (U-62)').toContain('インポートした文書の時刻を、UTC-08:00 から、開いている文書のタイムゾーン（UTC+09:00）の時刻に直しました')
+    expect(told, 'RS-113 is a line of the Import Report Dialog (U-62)').toContain('インポートした文書の時刻を、UTC-08:00 から、開いている文書のタイムゾーン（UTC+09:00）の時刻に直しました')
   })
 })
 

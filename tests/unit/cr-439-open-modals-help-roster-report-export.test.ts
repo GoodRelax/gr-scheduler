@@ -138,7 +138,7 @@ const HELP = {
 const HOSTILE_NAME = '<img src=x onerror=alert(1)>'
 
 const REPORT: OpenModal = {
-  surface: 'Import Report',
+  surface: 'Import Report Dialog',
   heading: 'Report heading',
   mark: '⛔',
   markName: 'Failed',
@@ -181,7 +181,7 @@ describe('CR-439 open surfaces -- the clauses still stand', () => {
     expect([HELP_MODAL, RESOURCE_LIST, IMPORT_REPORT, EXPORT_CHOOSER]).toEqual([
       'Help Window',
       'Resource List',
-      'Import Report',
+      'Import Report Dialog',
       'Save As Dialog',
     ])
   })
@@ -206,7 +206,7 @@ describe('Help Window (U-30) -- FR-036', () => {
   })
 })
 
-describe('Import Report (U-62) -- U-62 and FR-023', () => {
+describe('Import Report Dialog (U-62) -- U-62 and FR-023', () => {
   it('U-62 インポートが落とした Task の名前を理由ごとに並べて告げる面 -- every dropped name is listed, with the text and the next step', () => {
     const { built } = drawn(REPORT)
     const report = oneByRole(built.root(), IMPORT_REPORT)

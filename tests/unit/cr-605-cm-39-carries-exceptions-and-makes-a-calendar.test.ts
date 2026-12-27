@@ -29,7 +29,7 @@ const ERD = unbroken(readRepoFile(join(SPEC, '_assets', 'fig-erd-detail.md'), 'u
 const FR_088_MAKE =
   'プロジェクトカレンダーが 表 T-209 の既定に解けるとき、`GRS` は、`CM-39` の書き込みの中で `Calendar` を 1 行作ること。プロジェクトカレンダーが 表 T-209 の既定に解けるとき、`GRS` は、`CM-39` の同じ書き込みの中で、作った `Calendar` を `Project.calendarUid` に指させること。プロジェクトカレンダーが 表 T-209 の既定に解けるとき、`GRS` は、`CM-39` の同じ書き込みの中で、`Project.calendarUid` に指させた後に曜日と例外日を書くこと。'
 // Spec: IMPS-733
-const FR_088_UID = '`GRS` は、作るカレンダーの `uid` を `Project.uidHighWaterMark`（`AT-20`）に従って採ること。`GRS` は、作るカレンダーの `isBaseCalendar` を真とすること。'
+const FR_088_UID = '`GRS` は、作るカレンダーの `uid` を `ScheduleData.highestIssuedUid`（`AT-20`）に従って採ること。`GRS` は、作るカレンダーの `isBaseCalendar` を真とすること。'
 const FR_088_EXCEPTIONS = '`GRS` は、繰り返しの無い例外日（表 T-058 の `AT-82` が言う繰り返しの無い例外日）を、足し、直し、消せるようにすること。'
 // Spec: IMPS-728
 const FR_088_DAY_WORKING = '`GRS` は、例外日の行ごとに休みか稼働か（`AT-81`）を選べるようにすること —— 交換相手の `Exception` が休みと稼働の両方を持つ。'
