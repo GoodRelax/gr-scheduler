@@ -187,19 +187,24 @@ describe('IX-18 the picture road carries the build time of the page it was drawn
 })
 
 // Spec: IX-18, IO-3
-describe('IX-18 the SVG holds one <metadata><meta name="grs-built-at"/></metadata>', () => {
-  it('IX-18: the written SVG, read back, names the build time once, inside <metadata>', async () => {
+// Why: a <meta> inside the svg closes the svg when the SVG text is pasted into HTML (BGQA114 question 4), so the field is an attribute.
+const STAMP = /<metadata data-grs-built-at="[^"]*"\/>/
+
+describe('IX-18 the SVG holds one <metadata data-grs-built-at="..."/>', () => {
+  it('IX-18: the written SVG, read back, names the build time once, as the data-grs-built-at of one empty <metadata>', async () => {
     const svg = svgOf(await sceneFromPageWith(BUILT_AT))
-    const metadata = [...svg.matchAll(/<metadata>([\s\S]*?)<\/metadata>/g)]
+    const metadata = [...svg.matchAll(/<metadata\b([^>]*?)(\/?)>/g)]
     expect(metadata, 'the SVG holds not exactly one <metadata>').toHaveLength(1)
-    const metas = [...(metadata[0]?.[1] ?? '').matchAll(/<meta\s+name="([^"]*)"\s+content="([^"]*)"\s*\/>/g)]
-    expect(metas.map((one) => [one[1], one[2]])).toEqual([[FIELD, BUILT_AT]])
-    expect(svg.match(/grs-built-at/g), 'the key is written somewhere besides the one <meta>').toHaveLength(1)
+    expect(metadata[0]?.[2], 'the <metadata> is not self-closing').toBe('/')
+    const attributes = [...(metadata[0]?.[1] ?? '').matchAll(/\s([\w-]+)="([^"]*)"/g)]
+    expect(attributes.map((one) => [one[1], one[2]])).toEqual([[`data-${FIELD}`, BUILT_AT]])
+    expect(svg, 'the SVG holds a <meta> element').not.toMatch(/<meta[\s/>]/)
+    expect(svg.match(/grs-built-at/g), 'the key is written somewhere besides the one <metadata>').toHaveLength(1)
   })
 
   it('IX-18: the <metadata> sits directly inside the root <svg>, before anything drawn', async () => {
     const svg = svgOf(await sceneFromPageWith(BUILT_AT))
-    expect(svg).toMatch(/^<svg [^>]*><metadata><meta name="grs-built-at" content="2026-12-20T19:06:32Z"\/><\/metadata><defs>/)
+    expect(svg).toMatch(/^<svg [^>]*><metadata data-grs-built-at="2026-12-20T19:06:32Z"\/><defs>/)
   })
 
   it('IX-18: a page without a build time writes no <metadata> and the same SVG as a scene without the field', async () => {
@@ -213,8 +218,8 @@ describe('IX-18 the SVG holds one <metadata><meta name="grs-built-at"/></metadat
   it('IX-18: taking the <metadata> out leaves the SVG of the same scene without a build time, byte for byte (the picture is unchanged)', async () => {
     const scene = await sceneFromPageWith(BUILT_AT)
     const stamped = svgOf(scene)
-    expect(stamped.replace(/<metadata>[\s\S]*?<\/metadata>/, '')).toBe(svgOf(sceneWithout(scene)))
-    expect(stamped.replace(/<metadata>[\s\S]*?<\/metadata>/, '')).toBe(svgOf({ ...scene, builtAt: null }))
+    expect(stamped.replace(STAMP, '')).toBe(svgOf(sceneWithout(scene)))
+    expect(stamped.replace(STAMP, '')).toBe(svgOf({ ...scene, builtAt: null }))
   })
 })
 

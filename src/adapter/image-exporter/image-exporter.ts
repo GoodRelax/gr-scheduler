@@ -188,7 +188,8 @@ const BUILT_AT_FIELD = 'grs-built-at'
 /** @purity pure */
 function builtAtMetadataSvg(builtAt: string | null | undefined): string {
   if (builtAt === null || builtAt === undefined) return ''
-  return `<metadata><meta name="${BUILT_AT_FIELD}" content="${escaped(builtAt)}"/></metadata>`
+  // Why: a <meta> inside the svg makes the HTML parser close the svg when the SVG text is pasted into a web page (BGQA114 question 4).
+  return `<metadata data-${BUILT_AT_FIELD}="${escaped(builtAt)}"/>`
 }
 
 // Why: the PNG chunk CRC of ISO/IEC 15948 annex D, one table built once.

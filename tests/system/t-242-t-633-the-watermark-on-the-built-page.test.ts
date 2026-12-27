@@ -26,8 +26,8 @@ const exportedSvg = (page: Page): Promise<string> =>
     return made.isAccepted ? String(made.exportedContent ?? '') : ''
   })
 
-// Why: IX-18 writes the build time into the picture's <metadata>, a UTC stamp that is not the watermark, so the watermark is looked for outside it.
-const withoutBuildTime = (svg: string): string => svg.replace(/<metadata>[\s\S]*?<\/metadata>/, '')
+// Why: IX-18 writes the build time into the picture's <metadata data-grs-built-at="..."/>, a UTC stamp that is not the watermark, so the watermark is looked for outside it.
+const withoutBuildTime = (svg: string): string => svg.replace(/<metadata data-grs-built-at="[^"]*"\/>/, '')
 
 const unlockWith = async (page: Page, password: string): Promise<void> => {
   await press(page, 'IC-41')
