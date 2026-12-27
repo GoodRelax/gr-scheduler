@@ -1,4 +1,4 @@
-// File: cr-796-s3-the-ai-reads-english-without-row-ids.contract.test: contract cases that every MCP tool description is English and holds no row id
+// File: cr-796-s3-the-ai-reads-english-without-row-ids.contract.test: contract cases that every MCP tool description is English and holds no row id (design-mcp-relay 3.1, tool list)
 
 import { readRepoFile } from '../spec-files'
 import { dirname, resolve } from 'node:path'
