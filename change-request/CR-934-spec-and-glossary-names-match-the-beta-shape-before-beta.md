@@ -104,7 +104,7 @@ DFC-3780 の①は「`glossary-tables.json` の placeholder で刷る」と書�
 
 ### 2.4 持ち越す MSPDI の値（`carry` → `passthrough`）
 
-`spec-ch4-13.md`（`EX-13`、`EX-14`）、`spec-ch6-7.md`（6.2 の注、`IMPS-1339`、`IMPS-1379`）。
+`spec-ch4-13.md`（`EX-10`、`EX-13`、`EX-14`）、`spec-ch5-01.md`（`UF-36`）、`spec-ch6-7.md`（6.2 の注、`IMPS-1339`、`IMPS-1379`）、`erd.json`（表の見出し「`passthrough` の器」と `DV-3`・`DV-13`〜`DV-15` の「`passthrough` に控えた原値」。`fig-erd-detail.md` を刷った）。
 
 ### 2.5 `erd.json` に無い欄
 
@@ -120,7 +120,9 @@ DFC-3780 の①は「`glossary-tables.json` の placeholder で刷る」と書�
 | `Project.uidHighWaterMark` | `ScheduleData.highestIssuedUid`（`AT-20`） | `IMPS-733` |
 | `Project.scheduleDataTimeZone` | `ScheduleData.scheduleDataTimeZone`（`AT-157`） | `FR-` の STATEMENT（`spec-ch4-11.md`） |
 | `Project.themeHue` | `documentSettings.themeHue` | `IMPS-1377` |
-| ハイライトボックスの `start`・`finish`・`topTaskGroupId`・`bottomTaskGroupId` | `firstDay`・`lastDay`・`firstTaskGroupId`・`lastTaskGroupId` | 表 T-246 の `HB-3`・`HB-4`・`HB-6`、`IMPS-840`・`IMPS-841`、`IV-19`、`WT-6`・`WT-7` |
+| `importSequence`・`uidHighWaterMark`・`outlineBase` | `mspdiImportCount`（`ScheduleData.mspdiImportCount`）・`highestIssuedUid`・`importedTopTaskOutlineLevel` | `MG-13`、`FR-095` の注（`spec-ch4-15.md`）、`agent-api-members.json` の `createdUids` の意味（名だけ） |
+| `components.json` の `Project.themeHue, AT-19`・`themeHue (AT-19)` | `documentSettings.themeHue, S-73` | 2 本の辺の説明（`AT-19` の行は無い） |
+| ハイライトボックスの `start`・`finish`・`topTaskGroupId`・`bottomTaskGroupId` | `firstDay`・`lastDay`・`firstTaskGroupId`・`lastTaskGroupId` | 表 T-246 の `HB-3`・`HB-4`・`HB-6`、`IMPS-840`・`IMPS-841`・`IMPS-842`、`IV-19`、`WT-6`・`WT-7` |
 
 ### 2.6 用語集（`glossary.json`・`glossary-tables.json`）
 
@@ -177,8 +179,6 @@ DFC-3780 の①は「`glossary-tables.json` の placeholder で刷る」と書�
 
 - 表 T-005 を辞書から刷る仕組み（DFC-3780 の①の後半）。  
 生成器が `spec-ch1-3.md` の中へ書くか、表 T-005 を `_assets/` へ移すかの設計が要る。
-- `spec-ch5-01.md` の `UF-36` の「`carry` に控えて」（1 か所）。  
-宣言したファイルに入れなかった。
 - 番号の登録簿の接頭辞 `UC`・`FR`・`NFR`・`GL`・`SWS`・`ADR`（RVF-6）。  
 今の生成器は表の行（`| XX-n |`）だけを数えるので、`**UID**: FR-016` の形を数える手直しが要る。  
 登録簿を読む試験（`tests/contract/cr-751-…`・`tests/system/press/press-b5-relay.test.ts` ほか）が、足した接頭辞で変わるかを見る要がある。
@@ -234,6 +234,15 @@ B9 でファイルを分けた後も、`spec-files.json` は 2 つの名を「�
 - 外に出る文の候補: `display-words.json` の `IV-6` の語から「（または 2 つ以上に載っている）」「(or on more than one)」を外す（Opus 5.5 high の確かめと、要ればオーナーの裁定）。
 
 ---
+
+## 6a. 確かめの所見を当てた（2026-12-27、PR 278 の 2 つ目の commit）
+
+確かめの席が、α の名の残り 4 か所（`MG-13` の `importSequence`、`erd.json` の `carry`、`components.json` の `Project.themeHue`・`AT-19`、`agent-api-members.json` の `uidHighWaterMark`）を挙げた。  
+4 か所と、同じ名が残っていた `FR-095` の注・`EX-10`・`UF-36`、試験の席が挙げた `IMPS-842`（ハイライトボックスの `start`・`finish`）を当てた（2.4・2.5 の表）。  
+`agent-api-members.json` は Agent API の説明に入る文なので、名だけを替え、ほかの字は変えていない（英語の文には古い名が無かった）。  
+残りの数: `grep -rnow 'importSequence\|uidHighWaterMark\|Project\.themeHue\|AT-19\|TaskGroupMember\|TaskOrigin\|topTaskGroupId\|bottomTaskGroupId\|outlineBase\|Project\.id\|TaskGroup\.parentId\|lastSeenImportSequence' docs/spec`（`glossary.json`・`grs-json-changes.json` を除く）は 3。  
+3 つは表 T-104 の `K-86` の名 `importSequence`（`glossary-tables.json`・刷った `tbl-glossary.md`・画面の語 `display-words.json`）で、4.1 の設定の名の群として残す。  
+`` `carry` ``・「carry に控え」・「carry の器」は 0。
 
 ## 7. 確かめ（本 CR の Designer が走らせた）
 

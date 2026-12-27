@@ -858,7 +858,7 @@
   {
    "from": "docs/spec/_source/components.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 5
+   "count": 7
   },
   {
    "from": "docs/spec/_source/display-words.json",
@@ -1445,13 +1445,6 @@
    "token": "S-90",
    "status": "retired",
    "count": 1
-  },
-  {
-   "from": "docs/spec/_source/components.json",
-   "field": "description",
-   "token": "AT-19",
-   "status": "retired",
-   "count": 2
   },
   {
    "from": "docs/spec/_source/glossary.json",
