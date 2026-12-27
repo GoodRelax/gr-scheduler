@@ -50,7 +50,7 @@ describe('FR-159 / T-280 -- the manuscript still says what these cases press', (
       ((EVENTS.find((one) => one['key'] === key)?.['carries'] ?? []) as readonly Loose[]).map((one) => one['name'] as string)
     expect(carried('wholeScheduleShiftDateSettled')).toEqual(['newStartDate'])
     expect(carried('wholeScheduleShiftEntryPressed')).toEqual([])
-    expect(carried('wholeScheduleShiftLanded')).toEqual([])
+    expect(carried('wholeScheduleShiftApplied')).toEqual([])
   })
 
   // Why: DFC-3742 (rule 07 R4): the date drops on documentSettingsLeft, which the exit of the panel's
@@ -119,9 +119,9 @@ describe(`T-280 ${MACHINE_NAME} -- against advanceScreenSession`, () => {
     expect(draftOf(result.state)).toEqual({ kind: 'empty' })
   })
 
-  it('the write accepted (wholeScheduleShiftLanded) empties the draft', () => {
+  it('the write accepted (wholeScheduleShiftApplied) empties the draft', () => {
     const held = settled(settingsShown(), '2029-03-05')
-    expect(draftOf(step(held, { type: 'wholeScheduleShiftLanded' }).state)).toEqual({ kind: 'empty' })
+    expect(draftOf(step(held, { type: 'wholeScheduleShiftApplied' }).state)).toEqual({ kind: 'empty' })
   })
 
   it('pressing the settings entry again leaves the settings face and drops the date', () => {

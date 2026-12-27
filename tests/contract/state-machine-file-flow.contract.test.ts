@@ -198,7 +198,7 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   mergeMappingAsked: [{ mergeCandidates: CANDIDATES, unreadColumns: ['Notes'] }],
   brokenSpotsAsked: [{ unreadColumns: ['colour'], leftOutTaskNames: ['Design'] }, { unreadColumns: [], leftOutTaskNames: [null] }],
   brokenSpotsAccepted: [{}],
-  documentOpenLanded: [
+  documentOpenApplied: [
     { droppedTaskNames: ['Task C', null], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: 'next.xml', openChoice: 'replace' },
     { droppedTaskNames: ['Task C'], missingTaskNames: ['Task M'], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
     { droppedTaskNames: [], missingTaskNames: ['Task M', null], exceptionDaysWithUnreadTimes: [], reportedCounts: [], openedFileName: null, openChoice: 'merge' },
@@ -211,8 +211,8 @@ const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   documentFileSaved: [{ openedFileName: 'saved.xml' }, { openedFileName: null }],
   diagnosticFixBackupSaved: [{}],
   documentFileWriteEnded: [{}],
-  documentEditLanded: [{}],
-  newDocumentLanded: [{}],
+  documentEditApplied: [{}],
+  newDocumentApplied: [{}],
   startupDocumentHeld: [{}],
 }
 
@@ -362,7 +362,7 @@ function expectedRoot(root: RawBranch | undefined, flow: Loose, event: Loose): L
   switch (event['type']) {
     case 'documentFileSaved':
       return { ...kept, openedFileName: name }
-    case 'documentOpenLanded':
+    case 'documentOpenApplied':
       return root.effect === 'raiseFlowSurface'
         ? {
             openedFileName: name, droppedTaskNames: event['droppedTaskNames'], missingTaskNames: event['missingTaskNames'],
@@ -371,7 +371,7 @@ function expectedRoot(root: RawBranch | undefined, flow: Loose, event: Loose): L
         : { ...kept, openedFileName: name }
     case 'flowSurfaceClosed':
       return { ...kept, droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts: [] }
-    case 'newDocumentLanded':
+    case 'newDocumentApplied':
       return { ...kept, openedFileName: null }
     default:
       throw new Error(`root cell for ${String(event['type'])} has no oracle`)
@@ -503,7 +503,7 @@ describe('SS-5: screen, notices and gesture events leave the fileFlow region at 
 
 describe('SF-3 (T-290): the one landing the generated sweep does not reach (the safety net before the hand-written ifs move into a table)', () => {
   // Spec: T-290, FR-023, MG-14, U-62, RS-114
-  // Why: the row is fileOperationStateMachine / unsavedEditsStateMachine x documentOpenLanded [hasAnythingToReport] -> raiseFlowSurface U-62.
+  // Why: the row is fileOperationStateMachine / unsavedEditsStateMachine x documentOpenApplied [hasAnythingToReport] -> raiseFlowSurface U-62.
   // Why: a landing that carries the very lists the region already holds moves no axis and no carried value (SF-3), yet the report surface is still raised.
   it('FR-023: a landing that reports the lists already held keeps the same fileFlow reference and still raises U-62', () => {
     const dropped = ['Task A']
@@ -520,7 +520,7 @@ describe('SF-3 (T-290): the one landing the generated sweep does not reach (the 
     })
     expect(kindOf(flowOf(session)['currentFileOperationState'])).toBe('idle')
     const event = {
-      type: 'documentOpenLanded',
+      type: 'documentOpenApplied',
       droppedTaskNames: dropped,
       missingTaskNames: missing,
       exceptionDaysWithUnreadTimes: exceptionDays,

@@ -72,7 +72,7 @@ export type FieldEntryValuesAxes = Omit<FieldEntryValues, never>
 
 export type FieldEntryValuesEvent =
   | { readonly type: 'fieldFocusAsked'; readonly fieldRow: FieldEntryValuesEventCarried['fieldRow'] }
-  | { readonly type: 'creationLanded'; readonly created: FieldEntryValuesEventCarried['created'] }
+  | { readonly type: 'creationApplied'; readonly created: FieldEntryValuesEventCarried['created'] }
   | { readonly type: 'fieldFocusWithdrawn' }
   | { readonly type: 'fieldEditBegan'; readonly fieldRow: FieldEntryValuesEventCarried['fieldRow'] }
   | { readonly type: 'fieldEditEnded'; readonly fieldRow: FieldEntryValuesEventCarried['fieldRow'] }
@@ -100,7 +100,7 @@ const FIELD_ENTRY_VALUES_INITIAL_AXES: FieldEntryValuesAxes = {
 }
 
 const FIELD_ENTRY_VALUES_GUARDS = {
-  isCreatedTask: (event: Extract<FieldEntryValuesEvent, { readonly type: 'creationLanded' }>): boolean =>
+  isCreatedTask: (event: Extract<FieldEntryValuesEvent, { readonly type: 'creationApplied' }>): boolean =>
     event.created?.kind === 'task',
   isEditedField: (values: FieldEntryValues, event: Extract<FieldEntryValuesEvent, { readonly type: 'fieldFocusAsked' | 'fieldEditEnded' }>): boolean => {
     const fieldEditFieldRow =
@@ -124,7 +124,7 @@ const REGION_TABLE = regionTable<FieldEntryValues, FieldEntryValuesEvent, FieldE
         createdNameEnded: { carries: ['createdTaskUid'] },
       },
       cells: {
-        creationLanded: {
+        creationApplied: {
           idle: [
             { guard: [{ name: 'isCreatedTask' }], to: 'namingCreatedTask' },
           ],
@@ -175,7 +175,7 @@ const REGION_TABLE = regionTable<FieldEntryValues, FieldEntryValuesEvent, FieldE
             { guard: [{ name: 'isEditedField', not: true }], to: 'fieldFocusWanted' },
           ],
         },
-        creationLanded: {
+        creationApplied: {
           idle: [
             { to: 'fieldFocusWanted' },
           ],
@@ -211,12 +211,12 @@ const REGION_TABLE = regionTable<FieldEntryValues, FieldEntryValuesEvent, FieldE
     },
   ],
   root: {
-    creationLanded: [
+    creationApplied: [
       { guard: [{ name: 'isCreatedTask', not: true }], effect: 'bringCreatedTaskGroupIntoSight' },
     ],
   },
   guards: {
-    isCreatedTask: (_values, event) => FIELD_ENTRY_VALUES_GUARDS.isCreatedTask(event as Extract<FieldEntryValuesEvent, { readonly type: 'creationLanded' }>),
+    isCreatedTask: (_values, event) => FIELD_ENTRY_VALUES_GUARDS.isCreatedTask(event as Extract<FieldEntryValuesEvent, { readonly type: 'creationApplied' }>),
     isEditedField: (values, event) => FIELD_ENTRY_VALUES_GUARDS.isEditedField(values, event as Extract<FieldEntryValuesEvent, { readonly type: 'fieldFocusAsked' | 'fieldEditEnded' }>),
     isNameField: (_values, event) => FIELD_ENTRY_VALUES_GUARDS.isNameField(event as Extract<FieldEntryValuesEvent, { readonly type: 'fieldEditEnded' }>),
   },
@@ -224,11 +224,11 @@ const REGION_TABLE = regionTable<FieldEntryValues, FieldEntryValuesEvent, FieldE
 
 type FieldEntryValuesTableParts = {
   readonly carried: {
-    readonly 'createdTaskNamingStateMachine.namingCreatedTask': (values: FieldEntryValues, event: Extract<FieldEntryValuesEvent, { readonly type: 'creationLanded' | 'fieldEditBegan' }>) => Pick<FieldEntryValuesStateCarried, 'createdTaskUid'>
-    readonly 'fieldEditStateMachine.fieldFocusWanted': (values: FieldEntryValues, event: Extract<FieldEntryValuesEvent, { readonly type: 'fieldFocusAsked' | 'creationLanded' }>) => Pick<FieldEntryValuesStateCarried, 'fieldRow'>
+    readonly 'createdTaskNamingStateMachine.namingCreatedTask': (values: FieldEntryValues, event: Extract<FieldEntryValuesEvent, { readonly type: 'creationApplied' | 'fieldEditBegan' }>) => Pick<FieldEntryValuesStateCarried, 'createdTaskUid'>
+    readonly 'fieldEditStateMachine.fieldFocusWanted': (values: FieldEntryValues, event: Extract<FieldEntryValuesEvent, { readonly type: 'fieldFocusAsked' | 'creationApplied' }>) => Pick<FieldEntryValuesStateCarried, 'fieldRow'>
   }
   readonly effects: EffectBuilders<FieldEntryValues, FieldEntryValuesEvent, FieldEntryValuesEffect, {
-    readonly bringCreatedTaskGroupIntoSight: 'creationLanded'
+    readonly bringCreatedTaskGroupIntoSight: 'creationApplied'
   }>
   readonly root: Record<never, never>
 }
@@ -250,7 +250,7 @@ const FIELD_ENTRY_PARTS: FieldEntryValuesTableParts = {
     /** @purity pure */
     'createdTaskNamingStateMachine.namingCreatedTask': (values, event) => {
       const naming = values.currentCreatedTaskNamingState
-      if (event.type === 'creationLanded') return { createdTaskUid: (event.created as FieldEntryCreatedTask).uid }
+      if (event.type === 'creationApplied') return { createdTaskUid: (event.created as FieldEntryCreatedTask).uid }
       // Why: idle never reaches this cell (fieldEditBegan has a row only from createdNameEnded); the 0 only satisfies the type.
       return { createdTaskUid: naming.kind === 'idle' ? 0 : naming.createdTaskUid }
     },

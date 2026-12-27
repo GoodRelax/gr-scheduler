@@ -13,7 +13,7 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult } from './edit-document'
 import { acceptedEdit, listsOf, refusedEdit, reject, withOptional, withScheduleData } from './edit-document'
-import type { PasteLanding, TaskCommandOf } from './edit-task'
+import type { PastePlacement, TaskCommandOf } from './edit-task'
 import { wbsSubtreesOf } from './edit-task-group'
 import { nearestDerivedTaskUid } from './task-group-order'
 import { pastedCopyOf } from './task-plan-actual'
@@ -40,7 +40,7 @@ export function pastedUidsOf(data: ScheduleData, sourceUids: readonly number[]):
 // Spec: CY-5, FR-054
 // Why: both instants move by the same minutes, so the copy keeps the source's time of day and length.
 /** @purity pure */
-function shiftedPlan(task: Task, placement: PasteLanding | undefined, within: WorkingCalendar): Task {
+function shiftedPlan(task: Task, placement: PastePlacement | undefined, within: WorkingCalendar): Task {
   const plan = plannedInstantsOf(within, task)
   if (placement === undefined || placement.shiftMinutes === 0 || plan === null) return task
   const minutes = placement.shiftMinutes
@@ -88,8 +88,8 @@ export function withInferredCopyParents(
 
 // Spec: CM-8, CY-6
 /** @purity pure */
-function landedCopyOf(source: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>,
-                      placement: PasteLanding | undefined, within: WorkingCalendar): Task {
+function placedCopyOf(source: Task, chosen: ReadonlySet<number>, uidOf: ReadonlyMap<number, number>,
+                      placement: PastePlacement | undefined, within: WorkingCalendar): Task {
   const copy = shiftedPlan(copiedTask(source, chosen, uidOf), placement, within)
   const taskGroupId = placement?.taskGroupIdBySourceTaskUid[source.uid] ?? source.grs.taskGroupId
   return { ...copy, grs: { ...copy.grs, taskGroupId } }
@@ -114,7 +114,7 @@ export function pasteTasks(
 
   const sources = lists.tasks.filter((one) => chosen.has(one.uid))
   const paired = sources.map((one) =>
-    pastedCopyOf(landedCopyOf(one, chosen, uidOf, command.placement, within), data, within))
+    pastedCopyOf(placedCopyOf(one, chosen, uidOf, command.placement, within), data, within))
   const assignmentCopies: Assignment[] = lists.assignments
     .filter((one) => one.taskUid !== undefined && chosen.has(one.taskUid))
     .map((one) => ({ ...one, uid: ++mark, taskUid: uidOf.get(one.taskUid as number) as number }))

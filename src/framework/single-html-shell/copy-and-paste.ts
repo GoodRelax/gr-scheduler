@@ -99,7 +99,7 @@ function isStackSafetyCapReachedBy(
 
 // Spec: PTD-7, CY-8, CY-10, IMPS-304, IMPS-306, FR-033, ST-7, IMPS-288
 /** @purity non-pure */
-export function landCopyDrag(
+export function placeCopyDrag(
   hands: CopyAndPasteHands,
   bundle: readonly DocumentCommand[],
   picked: Selection,

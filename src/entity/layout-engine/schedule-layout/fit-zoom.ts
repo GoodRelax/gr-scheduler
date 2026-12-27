@@ -135,7 +135,7 @@ function widthFittedRun(
 
 // Spec: IMPS-804, IMPS-808, IMPS-809
 /** @purity pure */
-function landedFit(
+function reachedFit(
   deepestFitting: number,
   solveAt: (depth: number, zoomY: number) => FitRun,
   fits: (run: ScheduleLayout) => boolean,
@@ -173,7 +173,7 @@ function fitOfEmpty(stored: StoredViewPlace, deepest: number, floorZoomY: number
 }
 
 /** @purity pure */
-function fitOfLanded(
+function fitOfReached(
   landed: { readonly zoomY: number; readonly depth: number; readonly fitted: FitRun },
   margin: number,
   stored: StoredViewPlace,
@@ -227,13 +227,13 @@ export function fitZoom(
   const room = regions.taskGroupLanes.width - FIT_MARGIN_SIDES * margin
   const from = atUnity.contentWidth <= 0 ? 1 : clampedZoom(room / atUnity.contentWidth, zoom)
   const fits = (run: ScheduleLayout): boolean => fitsTaskGroupLanes(run, regions)
-  const landed = landedFit(
+  const landed = reachedFit(
     deepestFittingDepth(deepest, (cap) => runAt(from, floorZoomY, cap), fits),
     (depth, zoomY) =>
       widthFittedRun((zoomX) => runAt(zoomX, Math.max(zoomY, floorZoomY), depth), from, room, zoom),
     fits,
   )
-  return fitOfLanded(landed, margin, stored, floorZoomY)
+  return fitOfReached(landed, margin, stored, floorZoomY)
 }
 
 // <generated -- do not edit by hand>

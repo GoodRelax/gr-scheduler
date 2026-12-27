@@ -22,7 +22,7 @@ import {
   documentOf,
   groupsOf,
   idsDeeperThan,
-  landingAt,
+  grabPlacementAt,
   releaseAt,
   under,
   type MoveCommand,
@@ -141,7 +141,7 @@ const releasedBundle = (): readonly MoveCommand[] => {
 // Spec: QN-16, HF-15
 describe('QN-16 / HF-15 -- the Yes batch lifts first and moves last, so every command is within the cap when it lands', () => {
   it('the release is one bundle asked as QN-16: the lifts of the too-deep groups first, the held group move last', () => {
-    expect(landingAt('H', 1, under('P1'))?.isPastDepthCap).toBe(true)
+    expect(grabPlacementAt('H', 1, under('P1'))?.isPastDepthCap).toBe(true)
     const result = releaseAt('H', 1, under('P1'))
     expect(actionOf(result)?.kind).toBe('changeDocument')
     expect(actionOf(result)?.question).toBe('QN-16')

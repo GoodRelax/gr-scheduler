@@ -19,7 +19,7 @@ const SEVERAL_TARGET_TASK_GROUPS_REFUSED =
   'もし貼り付け先の選択にタスクグループが 2 つ以上ある場合、`GRS` は、貼り付けを受け付けないこと。'
 const TARGET_IS_THE_CHOSEN_TASK_GROUP = '`GRS` は、貼り付け先を、選んでいるタスクグループの子にすること。'
 const SAME_TASK_GROUP = '`Task` を単独で（タスクグループごとではなく）貼り付けたとき、`GRS` は、複製した各 `Task` を、複製元と同じタスクグループに載せること。複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、`IMPS-286` に代えて `IMPS-287` に従うこと。'
-const EDIT_PERMISSION_LANDS_ON_CHOSEN_TASK_GROUP =
+const EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP =
   '複製元のタスクグループが `allowedEditorGroupName` を名乗っている間、`Task` を貼り付けたとき、`GRS` は、複製した `Task` を、複製元のタスクグループに代えて、選んでいる自分のタスクグループに載せること（`IMPS-286` のただ 1 つの例外）。'
 const MANY_TASKS_ALL_COPIED =
   '選択に `Task` が 2 つ以上ある間、コピーし貼り付けたとき、`GRS` は、選ばれた `Task` をすべて複製すること。'
@@ -34,7 +34,7 @@ describe('FR-033 / T-233 -- the clauses this file is driven by still stand', () 
     SEVERAL_TARGET_TASK_GROUPS_REFUSED,
     TARGET_IS_THE_CHOSEN_TASK_GROUP,
     SAME_TASK_GROUP,
-    EDIT_PERMISSION_LANDS_ON_CHOSEN_TASK_GROUP,
+    EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP,
     MANY_TASKS_ALL_COPIED,
     PARENT_FROM_THE_TASK_GROUP,
     NO_SAME_UID,
@@ -154,7 +154,7 @@ describe('E-24 -- a copied Task pasted while two task groups are chosen is refus
     expectRefused(copiedThenTwoTaskGroupsPicked(() => threeTaskGroups(false), [1, 2]))
   })
 
-  // Why: here EDIT_PERMISSION_LANDS_ON_CHOSEN_TASK_GROUP makes the chosen task group the landing task group, so two
+  // Why: here EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP makes the chosen task group the landing task group, so two
   // chosen task groups leave the landing task group undecided -- the reading of E-24 least open to doubt.
   it(`${SEVERAL_TARGET_TASK_GROUPS_REFUSED} -- one Task copied from an editPermission task group`, () => {
     expectRefused(copiedThenTwoTaskGroupsPicked(() => threeTaskGroups(true), [1]))
@@ -205,7 +205,7 @@ describe('controls -- one task group or no task group chosen, the Task paste goe
 // E-24, so hoisting the E-24 refusal alone does not turn it green.
 describe('FR-033 editPermission exception -- one task group chosen, the copy lands on it', () => {
   // Temporary: spec says a copy from an editPermission task group lands on the chosen task group (FR-033); here it lands on its source task group (DFC-730). Until: DFC-730 is fixed.
-  it.fails(`${EDIT_PERMISSION_LANDS_ON_CHOSEN_TASK_GROUP} -- one Task from an editPermission task group, ONE task group chosen`, () => {
+  it.fails(`${EDIT_PERMISSION_FOLLOWS_THE_CHOSEN_TASK_GROUP} -- one Task from an editPermission task group, ONE task group chosen`, () => {
     const stage = stageOf(threeTaskGroups(true), 'isCtrlPressed')
     copyTasks(stage, [1])
     stage.pickTaskGroup('task-group-2', false)

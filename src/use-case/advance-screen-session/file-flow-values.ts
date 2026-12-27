@@ -211,13 +211,13 @@ export type FileFlowValuesEvent =
   | { readonly type: 'mergeMappingAsked'; readonly mergeCandidates: FileFlowValuesEventCarried['mergeCandidates']; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns'] }
   | { readonly type: 'brokenSpotsAsked'; readonly unreadColumns: FileFlowValuesEventCarried['unreadColumns']; readonly leftOutTaskNames: FileFlowValuesEventCarried['leftOutTaskNames'] }
   | { readonly type: 'brokenSpotsAccepted' }
-  | { readonly type: 'documentOpenLanded'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice'] }
+  | { readonly type: 'documentOpenApplied'; readonly droppedTaskNames: FileFlowValuesEventCarried['droppedTaskNames']; readonly missingTaskNames: FileFlowValuesEventCarried['missingTaskNames']; readonly exceptionDaysWithUnreadTimes: FileFlowValuesEventCarried['exceptionDaysWithUnreadTimes']; readonly reportedCounts: FileFlowValuesEventCarried['reportedCounts']; readonly openedFileName: FileFlowValuesEventCarried['openedFileName']; readonly openChoice: FileFlowValuesEventCarried['openChoice'] }
   | { readonly type: 'overwriteQuestionRaised'; readonly question: FileFlowValuesEventCarried['question'] }
   | { readonly type: 'documentFileSaved'; readonly openedFileName: FileFlowValuesEventCarried['openedFileName'] }
   | { readonly type: 'diagnosticFixBackupSaved' }
   | { readonly type: 'documentFileWriteEnded' }
-  | { readonly type: 'documentEditLanded'; readonly isBackToSavedDocument: FileFlowValuesEventCarried['isBackToSavedDocument'] }
-  | { readonly type: 'newDocumentLanded' }
+  | { readonly type: 'documentEditApplied'; readonly isBackToSavedDocument: FileFlowValuesEventCarried['isBackToSavedDocument'] }
+  | { readonly type: 'newDocumentApplied' }
   | { readonly type: 'startupDocumentHeld' }
 
 export type FileFlowValuesEffectName =
@@ -269,12 +269,12 @@ const FILE_FLOW_VALUES_INITIAL_AXES: FileFlowValuesAxes = {
 }
 
 const FILE_FLOW_VALUES_GUARDS = {
-  hasAnythingToReport: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenLanded' }>): boolean =>
+  hasAnythingToReport: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>): boolean =>
     (event.droppedTaskNames?.length ?? NaN) > 0
       || (event.missingTaskNames?.length ?? NaN) > 0
       || (event.exceptionDaysWithUnreadTimes?.length ?? NaN) > 0
       || (event.reportedCounts?.length ?? NaN) > 0,
-  isBackToSavedDocument: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentEditLanded' }>): boolean =>
+  isBackToSavedDocument: (event: Extract<FileFlowValuesEvent, { readonly type: 'documentEditApplied' }>): boolean =>
     event.isBackToSavedDocument,
   isBaselineRoute: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
@@ -306,7 +306,7 @@ const FILE_FLOW_VALUES_GUARDS = {
   },
   isProceeding: (event: Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>): boolean =>
     event.isProceeding,
-  isReplaceChoice: (event: Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenLanded' }>): boolean =>
+  isReplaceChoice: (event: Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>): boolean =>
     event.openChoice === 'replace',
   isReplaceWithoutChooser: (values: FileFlowValues): boolean => {
     const fileOperationOpenRoute =
@@ -466,7 +466,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
             { guard: [{ name: 'isDifferenceReviewSurface' }], to: 'idle', effect: 'discardIncomingDocument' },
           ],
         },
-        documentOpenLanded: {
+        documentOpenApplied: {
           importingDocument: [
             { to: 'idle' },
           ],
@@ -571,7 +571,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         editsUnsaved: {},
       },
       cells: {
-        documentEditLanded: {
+        documentEditApplied: {
           nothingUnsaved: [
             { to: 'editsUnsaved' },
           ],
@@ -579,7 +579,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
             { guard: [{ name: 'isBackToSavedDocument' }], to: 'nothingUnsaved' },
           ],
         },
-        documentOpenLanded: {
+        documentOpenApplied: {
           nothingUnsaved: [
             { guard: [{ name: 'isReplaceChoice', not: true }], to: 'editsUnsaved' },
           ],
@@ -592,7 +592,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
             { to: 'nothingUnsaved' },
           ],
         },
-        newDocumentLanded: {
+        newDocumentApplied: {
           editsUnsaved: [
             { to: 'nothingUnsaved' },
           ],
@@ -609,20 +609,20 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
     documentFileSaved: [
       {},
     ],
-    documentOpenLanded: [
+    documentOpenApplied: [
       { guard: [{ name: 'hasAnythingToReport' }], effect: { type: 'raiseFlowSurface', surfaceName: 'U-62' } },
       { guard: [{ name: 'hasAnythingToReport', not: true }] },
     ],
     flowSurfaceClosed: [
       { guard: [{ name: 'isImportReportSurface' }] },
     ],
-    newDocumentLanded: [
+    newDocumentApplied: [
       {},
     ],
   },
   guards: {
-    hasAnythingToReport: (_values, event) => FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event as Extract<FileFlowValuesEvent, { readonly type: 'documentOpenLanded' }>),
-    isBackToSavedDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isBackToSavedDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentEditLanded' }>),
+    hasAnythingToReport: (_values, event) => FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event as Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>),
+    isBackToSavedDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isBackToSavedDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentEditApplied' }>),
     isBaselineRoute: (values, _event) => FILE_FLOW_VALUES_GUARDS.isBaselineRoute(values),
     isDifferenceReviewSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isDifferenceReviewSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
     isFileOperationQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isFileOperationQuestion(values),
@@ -631,7 +631,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
     isOpenChooserSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isOpenChooserSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
     isOverwriteQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isOverwriteQuestion(values),
     isProceeding: (_values, event) => FILE_FLOW_VALUES_GUARDS.isProceeding(event as Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>),
-    isReplaceChoice: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event as Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenLanded' }>),
+    isReplaceChoice: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event as Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenApplied' }>),
     isReplaceWithoutChooser: (values, _event) => FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values),
   },
 })
@@ -655,9 +655,9 @@ type FileFlowValuesTableParts = {
   }>
   readonly root: {
     readonly documentFileSaved: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileSaved' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
-    readonly documentOpenLanded: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenLanded' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly documentOpenApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
     readonly flowSurfaceClosed: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
-    readonly newDocumentLanded: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'newDocumentLanded' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly newDocumentApplied: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'newDocumentApplied' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
   }
 }
 // </generated>
@@ -783,7 +783,7 @@ function writtenFixBundleOf(
 /** @purity pure */
 function landedRootOf(
   values: FileFlowValues,
-  event: Parameters<FileFlowValuesTableParts['root']['documentOpenLanded']>[2],
+  event: Parameters<FileFlowValuesTableParts['root']['documentOpenApplied']>[2],
 ): Partial<FileFlowValues> {
   const openedFileName = event.openedFileName ?? values.openedFileName
   if (!FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event)) return { openedFileName }
@@ -818,14 +818,14 @@ const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
   root: {
     // Why: a save that carries no name keeps the one shown (DFC-574).
     documentFileSaved: (_branch, values, event) => ({ openedFileName: event.openedFileName ?? values.openedFileName }),
-    documentOpenLanded: (_branch, values, event) => landedRootOf(values, event),
+    documentOpenApplied: (_branch, values, event) => landedRootOf(values, event),
     flowSurfaceClosed: (_branch, values) => ({
       droppedTaskNames: emptied(values.droppedTaskNames, NO_TASK_NAMES),
       missingTaskNames: emptied(values.missingTaskNames, NO_TASK_NAMES),
       exceptionDaysWithUnreadTimes: emptied(values.exceptionDaysWithUnreadTimes, NO_EXCEPTION_DAYS),
       reportedCounts: emptied(values.reportedCounts, NO_REPORTED_COUNTS),
     }),
-    newDocumentLanded: () => ({ openedFileName: null }),
+    newDocumentApplied: () => ({ openedFileName: null }),
   },
 }
 

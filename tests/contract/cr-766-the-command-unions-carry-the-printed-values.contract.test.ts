@@ -29,7 +29,7 @@ import {
 } from '../../src/use-case/edit-document/edit-document'
 import type { SettingsLimits, TableWindow } from '../../src/use-case/edit-document/edit-document-settings'
 import type { ProjectProfileFields } from '../../src/use-case/edit-document/edit-project'
-import type { PasteLanding, ProgressStatusPlacement } from '../../src/use-case/edit-document/edit-task'
+import type { PastePlacement, ProgressStatusPlacement } from '../../src/use-case/edit-document/edit-task'
 import { taskGroupDocument } from '../unit/cr-541-stage'
 import { isUnimplemented, printedCommands, type PrintedCommand, type PrintedValue } from './cr-766-printed-commands'
 
@@ -284,7 +284,7 @@ describe('DocumentCommand is the union of the 53 commands of table T-108', () =>
     expectTypeOf<AnnotationAnchor>().toEqualTypeOf<FieldOf<CommandOf<'createCommentBox'>, 'leaderTarget'>>()
     expectTypeOf<AnnotationAnchor>().toEqualTypeOf<LeaderTarget>()
     expectTypeOf<HighlightRange>().toEqualTypeOf<Pick<CommandOf<'createHighlightBox'>, keyof HighlightRange>>()
-    expectTypeOf<PasteLanding>().toEqualTypeOf<FieldOf<CommandOf<'pasteTasks'>, 'placement'>>()
+    expectTypeOf<PastePlacement>().toEqualTypeOf<FieldOf<CommandOf<'pasteTasks'>, 'placement'>>()
     expectTypeOf<ProgressStatusPlacement>().toEqualTypeOf<Omit<CommandOf<'setTaskProgressStatus'>, 'type' | 'taskUid'>>()
     expectTypeOf<ProjectProfileFields>().toEqualTypeOf<FieldOf<CommandOf<'editProject'>, 'set'>>()
     expectTypeOf<TableWindow>().toEqualTypeOf<FieldOf<CommandOf<'editTableWindow'>, 'set'>>()

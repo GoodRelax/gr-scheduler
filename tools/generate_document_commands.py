@@ -65,7 +65,7 @@ of TypedLag.lagUnit are printed into each unit that uses them -- the length
 speller of ScheduleLayout and the Properties Panel of ScreenRenderer -- since
 neither may import EditDocument (no declared edge).
 
-⭐ A SHAPE IS DECLARED HERE TOO. The shapes a command carries (PasteLanding,
+⭐ A SHAPE IS DECLARED HERE TOO. The shapes a command carries (PastePlacement,
 TableView ...) are declared in the region of the first unit that uses one. A
 shape marked `inline` is declared nowhere and printed where it is used. A shape
 marked `elsewhere` is declared by hand by another component (RememberedActual,
@@ -1210,7 +1210,7 @@ def shape_check_node(node, at):
         if extra is False:
             out['closed'] = True
         elif isinstance(extra, dict):
-            # A map whose keys are free and whose values have one shape (PasteLanding.taskGroupIdOf).
+            # A map whose keys are free and whose values have one shape (PastePlacement.taskGroupIdOf).
             out['values'] = shape_check_node(extra, at + '/{}')
         else:
             stop('%s of a command schema gives additionalProperties the value %r' % (at, extra))

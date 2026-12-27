@@ -20,7 +20,7 @@ import {
   depthIn,
   documentOf,
   groupsOf,
-  landingAt,
+  grabPlacementAt,
   releaseAt,
   under,
   type PastCapLanding,
@@ -90,7 +90,7 @@ describe('HF-15 -- the grabbed task group itself never goes past the limit: the 
   const bottom = under('T4')
 
   it.each([9, 20, 40])('a leaf pulled %i indents sideways stops at the limit, under the last row of the chain, not past it', (steps) => {
-    const landing = landingAt('P1', steps, bottom)
+    const landing = grabPlacementAt('P1', steps, bottom)
     expect(landing).toMatchObject({ parentId: 'T3', depth: S_125 })
     expect(landing?.isPastDepthCap, 'a leaf has nothing below it to go past the limit').not.toBe(true)
   })
@@ -106,12 +106,12 @@ describe('HF-15 -- the grabbed task group itself never goes past the limit: the 
   })
 
   it('a group of S_125 levels is not held shallower any more: the limit it meets is its own', () => {
-    expect(landingAt('H', 40, bottom)?.depth).toBe(S_125)
-    expect(landingAt('S', 40, bottom)?.depth).toBe(S_125)
+    expect(grabPlacementAt('H', 40, bottom)?.depth).toBe(S_125)
+    expect(grabPlacementAt('S', 40, bottom)?.depth).toBe(S_125)
   })
 
   it('a gap never offers a depth deeper than the row above it plus one', () => {
-    const underP1 = landingAt('H', 40, under('P1'))
+    const underP1 = grabPlacementAt('H', 40, under('P1'))
     expect(underP1?.depth).toBe(depthIn(groupsOf(), 'P1') + 1)
   })
 })
@@ -131,27 +131,27 @@ describe('HF-15 -- a depth that puts the descendants past the limit is chosen, a
     ['S', 'T4', 9, S_125],
     ['P1', 'T4', 9, S_125],
   ] as const)('%s pulled to the gap under %s by %i indents lands at depth %i, past the limit exactly when depth + levels - 1 > limit', (held, above, steps, depth) => {
-    const landing = landingAt(held, steps, under(above))
+    const landing = grabPlacementAt(held, steps, under(above))
     expect(landing).not.toBeNull()
     expect(landing?.depth).toBe(depth)
     expect(landing?.isPastDepthCap).toBe(depth + (HEIGHT_OF[held] ?? 1) - 1 > S_125)
   })
 
   it('the gap the old reading had no place for (under the row above a deeper row) now has one', () => {
-    const landing = landingAt('H', 9, under('P'))
+    const landing = grabPlacementAt('H', 9, under('P'))
     expect(landing).toMatchObject({ parentId: 'P', depth: 2, isPastDepthCap: true })
   })
 
   it('moving the pointer to a depth that fits again clears the flag', () => {
-    expect(landingAt('H', 1, under('P1'))?.isPastDepthCap).toBe(true)
-    expect(landingAt('H', 0, under('P1'))?.isPastDepthCap).toBe(false)
+    expect(grabPlacementAt('H', 1, under('P1'))?.isPastDepthCap).toBe(true)
+    expect(grabPlacementAt('H', 0, under('P1'))?.isPastDepthCap).toBe(false)
   })
 
   it('the gap, the parent and the order are the same as for a plain landing of the same depth', () => {
-    const past = landingAt('S', 1, under('P1'))
+    const past = grabPlacementAt('S', 1, under('P1'))
     expect(past).toMatchObject({ parentId: 'P', depth: 2 })
     expect(past?.gapY).toBe(under('P1'))
-    const plain = landingAt('P1', 1, under('S4'))
+    const plain = grabPlacementAt('P1', 1, under('S4'))
     expect(plain?.isPastDepthCap).toBe(false)
   })
 })
@@ -193,8 +193,8 @@ function lineOf(panel: TaskGroupPanel): FakeElement[] {
 
 // Spec: HF-15
 describe('HF-15 -- the drop line is drawn dashed where the descendants go past the limit', () => {
-  const past = landingAt('S', 1, under('P1'))
-  const plain = landingAt('P1', 1, under('S4'))
+  const past = grabPlacementAt('S', 1, under('P1'))
+  const plain = grabPlacementAt('P1', 1, under('S4'))
 
   it('premise: one landing is past the limit and the other is not', () => {
     expect(past?.isPastDepthCap).toBe(true)

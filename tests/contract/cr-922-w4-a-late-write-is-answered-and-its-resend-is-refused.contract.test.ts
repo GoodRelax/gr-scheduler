@@ -370,14 +370,14 @@ describe('IMPS-2114: a write the page confirms after the relay gave up is not un
     const first = api.applyCommands({ expectedStamp: stamp, commands: [rename('written once')] })
     expect(first.isAccepted, 'premise: the first write landed and moved the stamp').toBe(true)
     const landed = state.document
-    const historyLanded = state.history
+    const historyApplied = state.history
 
     const again = api.applyCommands({ expectedStamp: stamp, commands: [rename('written once')] })
 
     expect(again.isAccepted).toBe(false)
     expect((again as unknown as { refusal: Loose }).refusal['reason']).toBe('staleStamp')
     expect(state.document).toBe(landed)
-    expect(state.history).toBe(historyLanded)
+    expect(state.history).toBe(historyApplied)
     expect(stepCount(state.history)).toBe(1)
     expect(nameOfFirst(state)).toBe('written once')
   })

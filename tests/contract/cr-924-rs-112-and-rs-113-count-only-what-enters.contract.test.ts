@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { DatePlace } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
-import { landingPlacesOf, withDateTimesConverted } from '../../src/framework/single-html-shell/document-open-flow'
+import { appliedPlacesOf, withDateTimesConverted } from '../../src/framework/single-html-shell/document-open-flow'
 import { HERE_TASK_GROUP, OPEN_CHOOSER, closeImportReport, jsonBytes, oneTaskGroupDocument, partName, shellStage, type ShellStage } from './cr-610-file-flow-stage'
 
 const COMMENT = 'c9240000-0000-4000-8000-000000000001'
@@ -122,7 +122,7 @@ describe('RS-112 and RS-113 on an overlay: only the start and finish of a task t
   })
 })
 
-describe('landingPlacesOf: the places each choice takes in', () => {
+describe('appliedPlacesOf: the places each choice takes in', () => {
   const current = japan([commentBox(COMMENT, '2027-01-13T09:00:00')]).scheduleData
   const incoming = { ...current, commentBoxes: [commentBox(OTHER_COMMENT, '2027-01-12T10:00:00'), commentBox(COMMENT, '2027-01-12T09:00:00')] } as unknown as ScheduleData
   const place = (part: Partial<DatePlace>): DatePlace => ({ entity: 'task', name: null, uid: 1, column: 'start', at: '/scheduleData/tasks/0/start', ...part })
@@ -139,22 +139,22 @@ describe('landingPlacesOf: the places each choice takes in', () => {
     ['an overlay takes no actual start', 'baseline', place({ column: 'actualStart' }), false],
     ['an overlay takes no task the document lacks', 'baseline', place({ uid: 99 }), false],
   ] as const)('%s', (_name, choice, where, isEntering) => {
-    expect(landingPlacesOf(current, choice)(where, incoming)).toBe(isEntering)
+    expect(appliedPlacesOf(current, choice)(where, incoming)).toBe(isEntering)
   })
 
   it('a merge into a document with no start date, or an empty one, takes the incoming one', () => {
     const { startDate: _start, ...project } = current.project ?? {}
     const startDate = place({ entity: 'project', column: 'startDate', at: '/scheduleData/project/startDate' })
-    expect(landingPlacesOf({ ...current, project }, 'merge')(startDate, incoming)).toBe(true)
-    expect(landingPlacesOf({ ...current, project: { ...project, startDate: '' } }, 'merge')(startDate, incoming)).toBe(true)
+    expect(appliedPlacesOf({ ...current, project }, 'merge')(startDate, incoming)).toBe(true)
+    expect(appliedPlacesOf({ ...current, project: { ...project, startDate: '' } }, 'merge')(startDate, incoming)).toBe(true)
   })
 
   it('MG-4: a merge takes no comment box it drops, as the task its leader points at is in neither document (IV-2)', () => {
     const lost = { ...commentBox('cccccccc-0000-4000-8000-000000000404', '2027-01-12T10:00:00'), leaderTarget: { type: 'task', taskUid: 404, dateTime: '2027-01-12T10:00:00' } }
     const dropping = { ...incoming, commentBoxes: [lost] } as unknown as ScheduleData
     const box = place({ entity: 'commentBox', at: '/scheduleData/commentBoxes/0/leaderTarget/dateTime', column: 'dateTime' })
-    expect(landingPlacesOf(current, 'merge')(box, dropping)).toBe(false)
-    expect(landingPlacesOf(current, 'replace')(box, dropping), 'a replacement takes the file as it is').toBe(true)
+    expect(appliedPlacesOf(current, 'merge')(box, dropping)).toBe(false)
+    expect(appliedPlacesOf(current, 'replace')(box, dropping), 'a replacement takes the file as it is').toBe(true)
   })
 
   it('MG-5: a merge takes no exception day of a calendar whose content the document already holds, and takes one of new content', () => {
@@ -163,8 +163,8 @@ describe('landingPlacesOf: the places each choice takes in', () => {
     const day = place({ entity: 'exceptionDay', uid: null, column: 'fromDate', at: '/scheduleData/calendars/0/exceptions/0/fromDate' })
     const same = { ...incoming, calendars: [calendar] } as unknown as ScheduleData
     const other = { ...incoming, calendars: [{ ...calendar, exceptions: [{ fromDate: '2027-01-12', toDate: '2027-01-12' }] }] } as unknown as ScheduleData
-    expect(landingPlacesOf(held, 'merge')(day, same)).toBe(false)
-    expect(landingPlacesOf(held, 'merge')(day, other)).toBe(true)
+    expect(appliedPlacesOf(held, 'merge')(day, same)).toBe(false)
+    expect(appliedPlacesOf(held, 'merge')(day, other)).toBe(true)
   })
 
   it('withDateTimesConverted with no filter counts every converted value, as an opened file does', () => {

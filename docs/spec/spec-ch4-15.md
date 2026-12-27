@@ -473,7 +473,7 @@
 | IMPS-1053 | 保存していない編集があるとき | 保存していない編集がある間、作成者が新しく始めることを選んだとき、`GRS` は、開いている文書を捨てる前に、表 T-024a の `OP-4` と同じ確認を求めること。 | FR-095 |
 | IMPS-1054 | 保存していない編集が無いとき | 保存していない編集が無い間、作成者が新しく始めることを選んだとき、`GRS` は問わずに進めること。<br>保存していない編集が無い間、`GRS` は、新しく始めることをそのまま行うこと（`_assets/tbl-state-machines.md` の 表 T-290 の `carryOutOwedAction`）。<br>保存していない編集が無い間、`GRS` は、開く道の置き換えと読み直しをそのままインポートすること（同表の `importingDocument` へ進み `importIncomingDocument` を行う）。 | FR-095 |
 | IMPS-1055 | 上書きする先 | 新しく始めた後、`GRS` は、上書きする先を持たないこと。 | FR-095 |
-| IMPS-1056 | ファイルの状態 | 新しく始めた後、`GRS` は、`FR-101` のファイルの状態を 2 段ともまだ書いていない側へ戻すこと —— 上段の名前を空にするのは `_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/newDocumentLanded`、下段は 表 T-341 の `HS-5` である。 | FR-095 |
+| IMPS-1056 | ファイルの状態 | 新しく始めた後、`GRS` は、`FR-101` のファイルの状態を 2 段ともまだ書いていない側へ戻すこと —— 上段の名前を空にするのは `_assets/tbl-state-machines.md` の 表 T-290 の `fileFlow/newDocumentApplied`、下段は 表 T-341 の `HS-5` である。 | FR-095 |
 
 **ORIGIN**: UC-018.OK
 

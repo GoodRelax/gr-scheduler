@@ -11,7 +11,7 @@ import { emptyScreenSession } from '../../src/use-case/advance-screen-session/ad
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 import { numberIn, rowOf } from '../unit/cr-541-stage'
 import * as clause from './cr-772-clauses'
-import { REQUIREMENTS, S_213, S_599, boxesOf, documentOf, landingAt, under } from './cr-772-stage'
+import { REQUIREMENTS, S_213, S_599, boxesOf, documentOf, grabPlacementAt, under } from './cr-772-stage'
 
 const S_215 = numberIn(rowOf('T-206', 'S-215').by['既定'] ?? '')
 const DROP_LINE_ROLE = 'Drop Line'
@@ -51,7 +51,7 @@ const READINGS = {
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
 } as unknown as ScreenViewReadings
 
-type Landing = ReturnType<typeof landingAt>
+type Landing = ReturnType<typeof grabPlacementAt>
 
 function panelFor(heldId: string | null, landing: Landing): TaskGroupPanel {
   const document = documentOf()
@@ -69,7 +69,7 @@ const NAME_OF_A2 = 'row 5'
 
 // Spec: HF-15
 describe('HF-15 -- the panel describes the drop while a task group is carried', () => {
-  const landing = landingAt('A2', 1, under('B1'))
+  const landing = grabPlacementAt('A2', 1, under('B1'))
 
   it('marks the held task group and its drawn descendants, and no other row, as held', () => {
     expect(heldIdsOf(panelFor('A2', landing))).toEqual(['A2', 'A2a'])
@@ -128,7 +128,7 @@ const styleOf = (element: FakeElement): string => element.getAttribute('style') 
 
 // Spec: HF-15, S-213, S-215, S-599
 describe('HF-15 -- the drop is drawn: line, ground, copy', () => {
-  const landing = landingAt('B', 2, under('A2a'))
+  const landing = grabPlacementAt('B', 2, under('A2a'))
   const panel = panelFor('B', landing)
   const tree = treeOf(panel)
   const panelBox = panel.titles[0]?.box
