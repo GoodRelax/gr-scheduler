@@ -2,10 +2,10 @@
  "$schema": "../../development-rules/manuscript-schemas/state-machines.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
-  "The unsaved screen and session values as state machines (ADR-002 of Chapter 5.6), plus the task group tree (TaskGroup.showMode, the alpha TaskGroup.treeState), the one saved value this file holds (SD-5 of table T-250). The keys are the state transition table keys of the NDD review standard, appendix A.6 'List of JSON Keys': `stateMachines[]`, one machine per orthogonal concern, each with `name`, `states` (state names, without `initial`), `transitions[]` and `unhandled[]`. Every key the project adds starts with `x`: per region (`xRegions[]`) the events it receives (defined once), the values its root carries and its guards; at the top `xGuardLanguage` and `xPriorities`; per machine its region (`xRegion`) and the facts of each state (`xStates`: the values it carries, its evidence, and an `entry` and an `exit` effect, run as UML runs them: exit, the transition's effect, entry; a transition to itself runs neither); per transition `xEffectArgument`, `xEvidence` and `xNote`. Inside the value of a project key the keys carry no `x`. What the manuscript holds and does not hold is table T-250 of docs/spec/05-07-design.md; the form of the machine is table T-249. state_machine_source.py is the one reader: it checks the shape the standard asks for and hands every generator the same region view.",
+  "The unsaved screen and session values as state machines (ADR-002 of Chapter 5.6), plus the task group tree (TaskGroup.showMode, the alpha TaskGroup.treeState), the one saved value this file holds (SD-5 of table T-250). The keys are the state transition table keys of the NDD review standard, appendix A.6 'List of JSON Keys': `stateMachines[]`, one machine per orthogonal concern, each with `name`, `states` (state names, without `initial`), `transitions[]` and `unhandled[]`. Every key the project adds starts with `x`: per region (`xRegions[]`) the events it receives (defined once), the values its root carries and its guards; at the top `xGuardLanguage` and `xPriorities`; per machine its region (`xRegion`) and the facts of each state (`xStates`: the values it carries, its evidence, and an `entry` and an `exit` effect, run as UML runs them: exit, the transition's effect, entry; a transition to itself runs neither); per transition `xEffectArgument`, `xBuiltCarries` (the carried values the transition does not copy although the event or the source holds that name: SF-15), `xEvidence` and `xNote`. Inside the value of a project key the keys carry no `x`. What the manuscript holds and does not hold is table T-250 of docs/spec/05-07-design.md; the form of the machine is table T-249. state_machine_source.py is the one reader: it checks the shape the standard asks for and hands every generator the same region view.",
   "NAMES, NOT NUMBERS (JDG-286, R4.4 of docs/development-rules/07-review-standards.md). A machine -- the definition -- is a noun phrase of what it tracks plus `StateMachine`, unique across every region (armModeStateMachine), and the code defines it under the same name (a const holding its initial state); the code holds its CURRENT state in a field named `current` plus the noun phrase plus `State` (currentArmModeState), typed the noun phrase plus `State` (ArmModeState). A state reads 'the machine is now <state>': a past participle or adjective (taskShapeArmed, hidden, idle) or a present participle with its object (delivering, placingCursorA), never a bare noun; its id is machine.state (paletteDisplayStateMachine.shown.expanded). An event is subject plus past tense, defined once per region, id region/key (screen/armEntryPressed). A transition is named by its machine, source state and trigger.",
   "A TRANSITION IS {source, target, trigger, guard?, effect?, xEffectArgument?, xEvidence, xNote?}; two or more with the same source and trigger are told apart by their guards. A transition from `initial` is the initial transition (source and target only): its target is the initial state at its level. A composite every transition enters by naming a child (armModeStateMachine.armed) has no initial child. The parent of a state is its name without the last word. EVERY PAIR OF A LEAF STATE AND AN EVENT THE MACHINE NAMES IS ANSWERED ONCE: by a transition from the leaf or from one of its composites (a transition on a composite answers for every state below it), or by an `unhandled[]` entry {source, trigger, handling} whose `handling` is `ignore` (the machine does not change and keeps the same reference, SD-3) or `error` (the pair must not occur). `target` equal to `source` is a transition to itself. A guard term is the name of a guard in the region's `guards` -- {name, condition, evidence, note?}, defined once per region, every one named by some transition or root cell -- or {in: <state id>} of ANOTHER machine of the region. `target` may be {name}: a value the event carries, standing for any top-level kind of the machine but its initial one; parent.{name} stands for any kind of that composite state but its initial one.",
-  "Generated FROM this file: _assets/tbl-state-machines.md (state_machines_json_to_md.py) -- per region the event definitions, the root's values and, per machine, its state diagram, its state transition table and its states; and, in the generated region of the unit each region names (`unit`; tools/generate_state_machine_types.py), the discriminated unions, the initial values, the guard names and, compiled from each guard's condition, one judgment per guard (SD-3; the unit writes by hand only the named functions of `xGuardLanguage` a condition calls, under the same names). The transition-table constant is printed only where code reads it -- the unit itself or another file (JDG-139; the generator's TRANSITIONS_READ) -- today task-group-folding.ts alone (TREE_STATE_TRANSITIONS, table T-328); CR-573 removed the tests that were the only readers of the others. A region that holds documentData (SD-5) gets only its events, its guard names and judgments and, where it is read, its transition-table constant; each of its judgments takes one input -- the task group the cell decides (null in a root cell), the values the event carries and the named functions -- so the transition function looks a cell's guard up by name; and its state keys must be the enum values of the erd.json column it names, in the same order.",
+  "Generated FROM this file: _assets/tbl-state-machines.md (state_machines_json_to_md.py) -- per region the event definitions, the root's values and, per machine, its state diagram, its state transition table and its states; and, in the generated region of the unit each region names (`unit`; tools/generate_state_machine_types.py), the discriminated unions, the initial values, the guard names and, compiled from each guard's condition, one judgment per guard (SD-3; the unit writes by hand only the named functions of `xGuardLanguage` a condition calls, under the same names). Two transition-table constants are printed, each only where code reads it (JDG-139): REGION_TABLE, the table the shared step stepByTable reads (table T-249 SF-12, step-by-table.ts), printed in every unit whose hand-written half names it -- no roster, so a region moved onto the shared step edits nothing else; and the row list <STEM>_TRANSITIONS, printed for the units the generator's TRANSITIONS_READ names -- today task-group-folding.ts alone (SHOW_MODE_TRANSITIONS, table T-328). A region that holds documentData (SD-5) gets only its events, its guard names and judgments and, where it is read, its transition-table constant; each of its judgments takes one input -- the task group the cell decides (null in a root cell), the values the event carries and the named functions -- so the transition function looks a cell's guard up by name; and its state keys must be the enum values of the erd.json column it names, in the same order.",
   "Rebuild: npm run gen   |   npm run gen:check fails if anything has drifted.",
   "Validated by docs/development-rules/manuscript-schemas/state-machines.schema.json before a byte is written. state_machine_source.py and both generators also refuse: a key of the standard's levels that is neither the standard's nor starts with `x`, a pair of a leaf state and an event answered twice or not at all, an `initial` that is not the initial transition's source, an evidence id docs/spec does not define, a transition whose source or target is not a state of its machine, an event a table uses that its region does not define, a union without exactly one initial state (none in a composite entered only by naming a child), a machine name or event key used twice, a machine name that does not end in StateMachine, a guard a transition names that its region does not define (or one defined but never named), and a condition the guard language cannot read or whose terms do not resolve.",
   "Guard conditions are here (each region's `guards`, in the language of `xGuardLanguage`), and the code's judgments are generated from them; effect bodies and the bodies of the named functions are NOT -- the code holds them (SD-3). Every string that is printed prose is a language dictionary.",
@@ -5213,6 +5213,9 @@
      ],
      "effect": "raiseNotice",
      "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "surfaceName"
+     ],
      "xEvidence": [
       "S-99g",
       "OP-3",
@@ -5330,6 +5333,9 @@
       }
      ],
      "effect": "tellFlowSurfaceClosed",
+     "xBuiltCarries": [
+      "surfaceName"
+     ],
      "xEvidence": [
       "WM-10",
       "S-99g"
@@ -5460,6 +5466,9 @@
       }
      ],
      "effect": "tellFlowSurfaceClosed",
+     "xBuiltCarries": [
+      "surfaceName"
+     ],
      "xEvidence": [
       "AG-14",
       "S-99g"
@@ -6818,6 +6827,10 @@
      "source": "shown",
      "target": "shown",
      "trigger": "continuationMarkClicked",
+     "xBuiltCarries": [
+      "landedBy",
+      "landedRelatedTasks"
+     ],
      "xEvidence": [
       "EL-16"
      ],
@@ -6845,6 +6858,10 @@
      "source": "shown",
      "target": "shown",
      "trigger": "searchJumpLanded",
+     "xBuiltCarries": [
+      "landedBy",
+      "landedLink"
+     ],
      "xEvidence": [
       "SJ-10"
      ],
@@ -8376,6 +8393,9 @@
        "name": "isSameReasonStanding"
       }
      ],
+     "xBuiltCarries": [
+      "standing"
+     ],
      "xEvidence": [
       "NT-3",
       "AG-12"
@@ -8397,6 +8417,9 @@
        "name": "isSameReasonStanding",
        "not": true
       }
+     ],
+     "xBuiltCarries": [
+      "standing"
      ],
      "xEvidence": [
       "NT-3",
@@ -8435,6 +8458,9 @@
        "not": true
       }
      ],
+     "xBuiltCarries": [
+      "standing"
+     ],
      "xEvidence": [
       "NT-2"
      ],
@@ -8465,6 +8491,9 @@
        "not": true
       }
      ],
+     "xBuiltCarries": [
+      "standing"
+     ],
      "xEvidence": [
       "NT-8"
      ],
@@ -8493,6 +8522,9 @@
       {
        "name": "isLeavingSome"
       }
+     ],
+     "xBuiltCarries": [
+      "standing"
      ],
      "xEvidence": [
       "NT-8"
@@ -9214,6 +9246,9 @@
      "trigger": "documentOpenAsked",
      "effect": "raiseNotice",
      "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "openRoute"
+     ],
      "xEvidence": [
       "OP-8"
      ]
@@ -9295,6 +9330,9 @@
       }
      ],
      "effect": "writeDocumentFile",
+     "xBuiltCarries": [
+      "fixBundle"
+     ],
      "xEvidence": [
       "FR-060",
       "FR-096",
@@ -9373,6 +9411,9 @@
      "trigger": "documentFileWriteAsked",
      "effect": "raiseNotice",
      "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "fixBundle"
+     ],
      "xEvidence": [
       "OP-8"
      ]
@@ -9751,6 +9792,9 @@
      "trigger": "documentOpenAsked",
      "effect": "raiseNotice",
      "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "openRoute"
+     ],
      "xEvidence": [
       "OP-8"
      ]
@@ -9771,6 +9815,9 @@
      "trigger": "documentOpenAsked",
      "effect": "raiseNotice",
      "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "openRoute"
+     ],
      "xEvidence": [
       "OP-8",
       "FR-382"
@@ -10515,6 +10562,9 @@
      "trigger": "newDocumentEntryPressed",
      "effect": "raiseNotice",
      "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "question"
+     ],
      "xEvidence": [
       "RS-27"
      ]
@@ -10534,6 +10584,9 @@
      "trigger": "grsResetEntryPressed",
      "effect": "raiseNotice",
      "xEffectArgument": "RS-27",
+     "xBuiltCarries": [
+      "question"
+     ],
      "xEvidence": [
       "RS-27"
      ]
@@ -10572,6 +10625,9 @@
       {
        "in": "unsavedEditsStateMachine.editsUnsaved"
       }
+     ],
+     "xBuiltCarries": [
+      "owedAction"
      ],
      "xEvidence": [
       "OP-4",
@@ -10613,6 +10669,9 @@
       {
        "in": "unsavedEditsStateMachine.editsUnsaved"
       }
+     ],
+     "xBuiltCarries": [
+      "owedAction"
      ],
      "xEvidence": [
       "OP-13",
@@ -10633,6 +10692,9 @@
      "source": "questionAsked",
      "target": "questionAsked",
      "trigger": "overwriteQuestionRaised",
+     "xBuiltCarries": [
+      "owedAction"
+     ],
      "xEvidence": [
       "DI-4",
       "QN-4"
@@ -10921,6 +10983,9 @@
        "name": "isCreatedTask"
       }
      ],
+     "xBuiltCarries": [
+      "createdTaskUid"
+     ],
      "xEvidence": [
       "FR-091",
       "TC-9"
@@ -10937,6 +11002,9 @@
       {
        "name": "isCreatedTask"
       }
+     ],
+     "xBuiltCarries": [
+      "createdTaskUid"
      ],
      "xEvidence": [
       "FR-091",
@@ -11152,6 +11220,9 @@
      "source": "fieldFocusWanted",
      "target": "fieldFocusWanted",
      "trigger": "creationLanded",
+     "xBuiltCarries": [
+      "fieldRow"
+     ],
      "xEvidence": [
       "FR-091",
       "HF-14",
@@ -11165,6 +11236,9 @@
      "source": "editingField",
      "target": "fieldFocusWanted",
      "trigger": "creationLanded",
+     "xBuiltCarries": [
+      "fieldRow"
+     ],
      "xEvidence": [
       "FR-091",
       "HF-14",
@@ -11320,6 +11394,9 @@
        "name": "hasPickedObjects"
       }
      ],
+     "xBuiltCarries": [
+      "selectedObjects"
+     ],
      "xEvidence": [
       "SL-2",
       "SL-3",
@@ -11393,6 +11470,9 @@
        "name": "hasRemainingObjects"
       }
      ],
+     "xBuiltCarries": [
+      "selectedObjects"
+     ],
      "xEvidence": [
       "FR-081",
       "UN-9"
@@ -11432,6 +11512,9 @@
      "source": "objectsSelected",
      "target": "objectsSelected",
      "trigger": "createdTaskSelected",
+     "xBuiltCarries": [
+      "selectedObjects"
+     ],
      "xEvidence": [
       "FR-001",
       "FR-091"
@@ -11456,6 +11539,9 @@
      "source": "objectsSelected",
      "target": "objectsSelected",
      "trigger": "createdCommentBoxSelected",
+     "xBuiltCarries": [
+      "selectedObjects"
+     ],
      "xEvidence": [
       "FR-019",
       "AR-5"
@@ -11995,6 +12081,9 @@
      "source": "waitingToRetry",
      "target": "retrying",
      "trigger": "relayRetryDelayPassed",
+     "xBuiltCarries": [
+      "triesMade"
+     ],
      "xEvidence": [
       "AG-12"
      ],

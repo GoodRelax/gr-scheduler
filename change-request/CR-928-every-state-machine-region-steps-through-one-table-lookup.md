@@ -49,6 +49,8 @@
 7. ⭐ **1 段の副作用の並びを「根の升 → ステートマシン → 続けて当てた出来事」にした**（Reviewer の H1）。根の升と升の両方に副作用を持つ出来事は原稿に 2 つだけで、`agentApiEntryPressed` は今の並びを保ち、`guideCursorEntryPressed` は並びが入れ替わるが、2 つの副作用を実行する手がどちらも何もしないので利用者に見える違いは無い（5.1 の違い 5）。
 8. ⭐ **立つ升が 2 つあるときは原稿の順で最初の升を取る、と決めた**（Reviewer の M3）。今の木の `SHOW_MODE_TRANSITIONS.find` と同じ決め方である。条件の式が排他かは検査が確かめていない。
 9. ⭐ **画面の値の 2 つ以上の組に升を持つ出来事は、組の順（面とパネル → 構えとカーソル → 下書き → ウィンドウ → 表示）で置く、と決めた**（Reviewer の M6。5.3 節）。
+10. ⭐ **根の値を書く出来事には、どれも根の升を置く、と決めた。あるステートマシンの状態にいる間だけ値を持つ `dualCursor` は、根の値から `dualCursorModeStateMachine.on` の運ぶ値へ移す**（P1 の確かめの高 1 件。5.5 節）。根の升を 3 つ足して升の動きを写す案は、同じ遷移を根と升の 2 か所に書くことになり（`R4`）、取らなかった。
+11. ⭐ **共通の関数を、`UseCase` 層の新しいコンポーネント `StepByTable` に置く、と決めた**（T1 が当たった `LR-2`・`LR-3`。5.6 節）。`Entity` に置く案は、読む物が無いので形の上では置けるが、表 T-060 の `LY-3` が「出来事から次の状態と副作用を決める遷移」を `UseCase` に割り、`LY-1` の `documentModel` は文書と実行時の値を持つ層なので、取らなかった。
 
 ---
 
@@ -58,10 +60,10 @@
 
 | 行 | 約束 | 今の手書きのどこに当たるか |
 | --- | --- | --- |
-| `SF-12` | 表を共有の関数で引く。手で書くのは 3 つの表と名の付いた関数だけ。要る関数が無ければ型の検査で止める | 各領域の `HANDLERS` と `onX` の関数の全部 |
+| `SF-12` | 表を共有の関数で引く。手で書くのは 3 つの表と名の付いた関数だけ。要る関数が無ければ型の検査で止める。根の値を書く出来事は、どれも根の升を持つ。状態にいる間だけ持つ値は、その状態が運ぶ値にする | 各領域の `HANDLERS` と `onX` の関数の全部 |
 | `SF-13` | すべてのステートマシンの升と根の升を、出来事を受ける前の状態で選ぶ。原稿の順に回す。立つ升が 2 つあれば原稿の順で最初 | `onConfirmationAnswered`（`file-flow-values.ts:492`）、木の `SHOW_MODE_TRANSITIONS.find` |
 | `SF-14` | ガードは項の論理積。ほかのステートマシンがいる状態も前の状態で読む | `isQuestionAsked` を読む 6 か所 |
-| `SF-15` | 運ぶ値は、出来事から、無ければ元の状態から写す | `fixBundle`（`file-flow-values.ts:416`）、`required`（`screen-values.ts:1024`） |
+| `SF-15` | 運ぶ値は、出来事から、無ければ元の状態から写す。子を持つ状態の運ぶ値も、先の葉までの道の上で同じ決まりで写すか組む | `fixBundle`（`file-flow-values.ts:416`）、`required`（`screen-values.ts:1024`） |
 | `SF-16` | 副作用の既定と引数の欄、引数を組む関数が受ける物（前の状態・出来事・移った後の状態）、1 段の副作用の並び（根の升 → ステートマシン → 続けて当てた出来事） | `refused`、`tellFlowSurfaceClosed` の引数（前の状態から）、`startRelayRetryTimer` の `delayMs`（移った後の状態から）、`onAgentApiEntryPressed` の並び |
 | `SF-17` | exit と entry の UML の順。子を持つ先は初期の子まで下りる。exit・entry が起こす出来事を同じ 1 段で続けて当てる | `EXIT_EFFECTS_OF_SHOWN`（`screen-values.ts:989`）、`withDocumentSettingsLeft`（`screen-values.ts:1465`） |
 | `SF-18` | 変わらない物は受け取った参照を保つ。運ぶ値の無い状態は凍結した 1 つの値 | 参照を保つ if 13 個（`combined`・`unsavedEditsMoved` ほか） |
@@ -102,11 +104,14 @@
 ## 4. 足した約束の EARS の形（Implementer と Verifier の照らす文）
 
 - **SF-12** —— The `step` of every state-machine region shall determine the next state and the effect list by looking up the region's generated transition table through the one shared table-step function.
+- **SF-12（根の値）** —— When an event has no root cell that stands, the shared table-step function shall leave every root value unchanged.
 - **SF-13** —— When an event arrives, the shared table-step function shall select the cell of every state machine of the region and the root cell from the state before the event, in manuscript order, taking the first standing cell in manuscript order.
 - **SF-14** —— When a cell's guard names another state machine's state, the shared table-step function shall hold the term true if that state machine was in that state or a state below it before the event.
 - **SF-15** —— When a cell moves a state machine to a state that carries values, the shared table-step function shall copy each carried value from the event's value of the same name, and otherwise from the source state, and shall pass the state before the event and the event to a carried-value builder for any value it cannot copy.
+- **SF-15（親の運ぶ値）** —— When a cell moves a state machine to a leaf below a state that carries values, the shared table-step function shall build the carried values of every state on the path to that leaf by the same rule, including a parent the transition does not leave.
 - **SF-16** —— The shared table-step function shall order the effects of one step as the root cell's effect, then by state machine in manuscript order (exit, cell effect, entry), then the effects of events raised by an exit or an entry, and shall pass the state before the event, the event and the state after the state machines moved to an effect-argument builder.
-- **SF-17** —— When a cell moves a state machine to a state that has children, the shared table-step function shall descend to the child the initial transition names and apply the entries along that path; when an exit or an entry raises an event of the same region, the shared table-step function shall apply that event within the same step to the state after every state machine has moved.
+- **SF-17** —— When a cell moves a state machine to a state that has children, the shared table-step function shall descend to the child the initial transition names and apply the entries along that path.
+- **SF-17（続けて当てる出来事）** —— When an exit or an entry raises an event of the same region, the shared table-step function shall apply that event within the same step to the state after every state machine has moved.
 - **SF-18** —— When no state machine, carried value or root value changes and no effect is produced, the shared table-step function shall return the received state and the shared empty effect list.
 
 ---
@@ -122,6 +127,7 @@
 | 3 | ファイルの流れの `isAskedNow` の `ask` の枝（② の 1）。⭐ 原稿は既に 3 つの出来事（`documentFileRead`・`openChoiceAnswered`・`newDocumentEntryPressed`）の運ぶ値 `question` を `rows: ["QN-5"]` に狭めている。違いはコードの共有の型 `FileFlowQuestion`（14 行を許す）と、表に無い `ask` の枝だけである。仕様は直さない | F1（`isAskedNow` と `QUESTION_DISPLAY_OF_ROW` の import を消す。表どおりの動きになり、今の呼び手 `QN-5` での動きは変わらない） |
 | 4 | 副作用の並びを試験が確かめない（② の 2） | 各 PR の前と後を比べる試験（7 節） |
 | 5 | ⚠️ **副作用の並びが入れ替わる組が 1 つある**: 画面の値の `guideCursorEntryPressed`（二重カーソルが `on` のとき）。今は `[storeClearedDualCursor（exit）, storeGuideCursorMode（根の升）]`、`SF-16` の後は `[storeGuideCursorMode, storeClearedDualCursor]`。⭐ 利用者に見える違いは無い —— 2 つの副作用を実行する手はどちらも何もしない（`session-effects.ts:195`・`:200` の `() => undefined`）。根の升と升の両方に副作用を持つ出来事は、原稿にこの組と `agentApiEntryPressed` の 2 つだけである（13 節の命令）。`agentApiEntryPressed` は `SF-16` の後も今と同じ `[storeAgentApiEnabling, raiseNotice RS-20]` の並びになる（14 節の H1） | S4 の前と後を比べる試験は、この 1 組だけ副作用の列を並べ替えてから比べてよい。ほかの組は並びまで比べる |
+| 6 | 運ぶ値を写さずに組む遷移（足す・除く・決まった値を書くもの、断る自分への遷移が出来事の同じ名の値より元の値を保つもの）を、原稿は注にしか書いていなかった。そのため、出来事か元の状態が同じ名を持つと、生成器は部品を求めず、表が黙って写していた（`SF-15`）。⭐ 遷移の欄 `xBuiltCarries`（組む運ぶ値の名の列。`xEffectArgument` と同じく遷移に置く）で示し、生成器は印のある値を、先の状態の運ぶ値を組む関数に必ず求める。今の手書きと表の既定を全部の試験の入力で突き合わせ、29 の遷移に付けた | P1（原稿・読み手・スキーマ・生成器）。A1〜A4・F1・S1〜S5 は、印の付いた値を組む関数を書く |
 
 ### 5.2 P1 が同じコミットで足す仕様の文（字のまま）
 
@@ -132,6 +138,8 @@
 ```
 | UF-<次> | `AdvanceScreenSession` | `step-by-table.ts` | `pure` | 全領域が共有する、遷移表を引いて 1 段を進める関数（`transitionCellOf` ・ `stepByTable`）と、領域が手で書く 3 つの表の型（`TableParts`） | — |
 ```
+
+⚠️ **この行のコンポーネントの欄と、下の `UT-11` の直しは、5.6 節が置き換える**（P1 は `UF-298` として当てた。5.6 節で `StepByTable` へ移す）。
 
 **表 T-284（`docs/spec/spec-ch5-02.md`）に 3 行（`SS-7`〜`SS-9`）**
 
@@ -190,12 +198,95 @@
 
 **表 T-074 の `SU-3`**: ユニットの数を 5 足す（P1 との合わせ方は 5.2 節）。
 
+### 5.5 根の升の無い出来事で根の値を書く 4 か所（S4 と S1 が同じコミットで当てる。P1 の確かめの高 1 件）
+
+**数えた結果**: 根の値を持つ領域は 3 つ（画面の値 7 つ、ファイル操作と問い 4 つ、選択 3 つ）。手書きの `step` が根の値を書く出来事のうち、根の升の無い出来事は画面の値の 4 つだけだった。ファイル操作と問いと選択は 0（13 節の命令）。
+
+| 出来事 | 今の手書きが書く根の値 | 直し | 当てる PR |
+| --- | --- | --- | --- |
+| `dualCursorEntryPressed` | `dualCursor`（置く日付を 2 つ）・`guideCursorMode`（`'none'`）。`on` で押せば `dualCursor` を `null` | `dualCursor` は運ぶ値へ移す（下の 1）。`guideCursorMode` は根の升を足す（下の 2） | S4 |
+| `dualCursorPlaced` | `dualCursor` の A か B の日付 | 運ぶ値へ移す（下の 1） | S4 |
+| `escapePressed`（`on` の exit） | `dualCursor` を `null` | 運ぶ値へ移すと、`on` を出れば値が消える。手書きは要らない | 原稿は S4。`escapePressed` を表で動かすのは S6（下の「順の決め」） |
+| `helpEntryPressed`（`hidden` から） | `helpLanguage` に `screenLanguage` を写す（`onHelpEntryPressed`、`screen-values.ts:1311`） | 根の升を足す（下の 3） | S1 |
+
+⛔ **順の決め（Reviewer の H3）**: `on` を出る出来事（`escapePressed`・`dualCursorEntryPressed`・`guideCursorEntryPressed`）を表で動かす PR は、下の原稿の直し 1 と読む所の付け替えと同じ PR か、その後に入る。直し 1 より先に `escapePressed` だけを表で動かすと、根に残った `dualCursor` を消す升が無く、モードを出た後も 2 本のカーソルと読み出しが描かれ続ける（`DC-7` に反する）。
+- `dualCursorEntryPressed` と `guideCursorEntryPressed` は構えとカーソルの組なので、S4 が直し 1 と同じ PR で動かす。
+- ⭐ **`escapePressed` は、S0 が置くファイル（`screen-surfaces.ts`）はそのままに、表で動かす持ち分を S2 から S6 へ移す。** S6 は S1〜S5 の後に入るので、S4 の直し 1 の後になる。S2 と S4 は順を気にせず並べて進められる。S2 の間、`escapePressed` は手書きのまま残り、動きは今と同じである。S6 の重さは出来事 1 つ分増える（`escapePressed` は 9 つのステートマシンに升と exit を持つ、段の出来事である）。
+- 取らなかった案: S4 に `escapePressed` を持たせる案は、S4 が S2 のファイル（`screen-surfaces.ts`）を直すことになり、並べた 2 本がぶつかる。直し 1 だけを小さい PR で先に出す案は、直し 1 が生成した型を変えて手書きの 4 つの関数と読む所を同時に直させるので、S4 の半分を前へ出すことになり、PR が 1 本増える。
+
+⭐ `guideCursorEntryPressed` は既に根の升を持つ。今の手書きは `on` のときに `dualCursor` も `null` にするが、下の 1 の後は `on` を出れば値が消えるので、根の値を書く関数は `guideCursorMode` だけを書く。
+
+**原稿 `docs/spec/_source/state-machines.json` の直し（字のまま）**:
+
+1. 領域 `screen` の `root.carries` から `{"name": "dualCursor"}` を消し、`root.evidence` から `"S-65"` を消す。`dualCursorModeStateMachine` の `xStates.on` を `{"carries": [{"name": "dualCursor"}], "evidence": ["DC-1", "PTD-2", "S-65"], "exit": …今のまま…}` にする。
+2. 領域 `screen` の `root.transitions` に、次の根の升を足す:
+   `"dualCursorEntryPressed": {"guard": [{"in": "dualCursorModeStateMachine.off"}, {"name": "hasDaysToPlace"}], "evidence": ["DC-9", "S-66"], "note": {"ja": "`guideCursorMode` を `'none'` に書き換える —— 本モードに入るとき、ガイドカーソルを消す。残すのは升の副作用 `storePlacedDualCursorClearingGuide`"}}`
+3. 同じく、次の根の升を足す（S1）:
+   `"helpEntryPressed": {"guard": [{"in": "helpDisplayStateMachine.hidden"}], "evidence": ["FR-036", "FR-038", "S-434"], "note": {"ja": "`helpLanguage` に `screenLanguage` を写す —— ヘルプを開くたびに、画面の言語から始める。残すのは升の副作用 `seedHelpLanguage`"}}`
+
+ガードの項 `in` は根の升にも書ける（原稿の頭の注「a guard term is … or {in: <state id>} of ANOTHER machine of the region」。根にとってはどのステートマシンもほか）。P1 の `stepByTable` は根の升のガードも同じ判定で読む。
+
+**手で書く物（S4）**:
+
+- 運ぶ値を組む関数 `dualCursorModeStateMachine.on` —— 前の状態と出来事を受け、`dualCursorEntryPressed` では `{ cursorADate: date, cursorBDate: date }`、`dualCursorPlaced` では前の状態の `on` が運ぶ `dualCursor` の、前の子が `placingCursorA` なら `cursorADate`、`placingCursorB` なら `cursorBDate` を、出来事の `date` に替えた値を返す。今の `values.dualCursor ?? { … }` の逃げ道は要らない —— `on` は必ず `dualCursor` を運ぶ。
+- 手で書いた型 `ScreenValuesStateCarried` の `dualCursor`（`screen-values.ts:117`、今は `DualCursorDates | null`）を `DualCursorDates` に狭める（Reviewer の M12）。狭めて初めて、`on` が `dualCursor: null` を運ぶ形が型の上で作れなくなる。
+- 根の値を書く関数 `dualCursorEntryPressed` —— `{ guideCursorMode: 'none' }` を返す。`guideCursorEntryPressed` の関数は `dualCursor` を書かない。
+- `session-readings.ts`（`UF-292`。責務の欄が既に「デュアルカーソル」を持つので、仕様の行は直さない）に `dualCursorDatesIn(session): DualCursorDates | null` を足す。`currentDualCursorModeState` が `on` なら運ぶ `dualCursor` を写さず同じ参照で、`off` なら `null` を返す —— `drawn-picture-hold.ts:132` が `a.dualCursor === b.dualCursor` で絵を使い回すかを決めるので、写しを返すと毎回描き直す（Reviewer の L13）。`dualCursorFollowingIn` の隣に置く。
+
+**表 T-064 の `PI-39`（`docs/spec/_source/published-entries.json`。S4 が同じコミットで直す）**:
+- `ScreenSession` の注「⭐ 画面の値の領域の根は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（…）」を、「⭐ 画面の値の領域は、文書に保存しない読む人の 4 つの値 —— `themePreference` ・ `guideCursorMode` ・ `dualCursor` ・ `propertyPanelWidth` —— を運ぶ（`dualCursor` は `dualCursorModeStateMachine.on` が運び、ほかの 3 つは根が運ぶ。…以下今のまま）」にする。⛔ の文（4 つとも書かない）は変えない。
+- `dualCursorFollowingIn` の後に、名 `dualCursorDatesIn`、注「デュアルカーソルが置いた 2 つの日付（`_assets/tbl-settings.md` の `S-65`）、切っていれば `null`」「⭐ `SingleHtmlShell` と `ScreenRenderer` が読むために公開した（CR-928）」を足す。
+
+**外の部品が読む所（S4 が同じコミットで `dualCursorDatesIn` に替える）**: コードは 3 か所 —— `src/framework/single-html-shell/export-scene.ts:146`、`src/framework/single-html-shell/frame-run.ts:475`、`src/adapter/screen-renderer/tooltips.ts:670`。型の参照は `export-scene.ts:58`・`:68` の 2 つ（`ScreenSession['screen']['dualCursor']` を `DualCursorDates | null` にする）。試験は 7 ファイル 10 か所 —— `tests/contract/dfc-295-entering-the-dual-cursor-drops-the-arm.test.ts:201`・`:270`・`:375`、`tests/integration/cr-572-viewer-values-stay-off-the-document.test.ts:553`・`:562`、`tests/unit/uf-241-export-scene.test.ts:56`、`tests/unit/cr-550-dual-cursor-readout.test.ts:169`〜`:170`、`tests/unit/cr-850-stage.ts:447`〜`:448`（この 2 つは日付を `on` の運ぶ値へ移す）、`tests/unit/uf-235-input-reception.test.ts:66`、`tests/unit/uf-236-input-context-collection.test.ts:63`（この 2 つは `{ kind: 'on', child }` に `dualCursor` を足す。`Loose` の型なので型の検査は止めない）（Reviewer の M11）。期待する値は変えず、値の置き場所だけを替える。
+⭐ 文書に保存しない値の試験（`cr-572-the-file-holds-tables-t-202-and-t-203-only` の 98 行、`cr-572-viewer-values-stay-off-the-document` の 354 行・577 行）は、ファイルに `dualCursor` の鍵が無いことを見ており、直さない。表 T-206 の `S-65`（`_assets/tbl-settings.md`）と `DC-7` の文「`dualCursor` を `null` へ戻す」も直さない —— `<machine>.<carry>` は運ばない状態で `null` を読む（原稿の `xGuardLanguage`）ので、値の意味は同じである。
+
+**選んだ理由**: 根の升を足して升の動きを写す案は、根の升が 5 つ（`dualCursorEntryPressed` の 2 つ、`dualCursorPlaced` の 2 つ、`escapePressed` の 1 つ）と、`guideCursorEntryPressed` の書き足しが要り、`on` を出る 3 つの道（`DC-7` の「どの出方でも」）を根の側にもう一度書くことになる（`R4`）。運ぶ値へ移す案は、外の部品の読む所 3 か所と試験 6 か所を替えるが、「`on` なのに `dualCursor` が無い」「`off` なのに日付が残る」形が型の上で作れなくなり、P1 の比べで食い違った 128 件（`dualCursorEntryPressed` 126 件・`dualCursorPlaced` 2 件）の元が消える。動きと、保存するデータの形は変わらない —— `dualCursor` は今も文書にも保存の場所にも書かない（`session-effects.ts:197`〜`:200` の 4 つの手は何もしない）。
+
+**契約試験の見本（Reviewer の M9）**: 直し 1 の後、`tests/contract/state-machine-screen-values.contract.test.ts` は `STATE_CARRIED_VARIANTS`（179 行）に `dualCursor` の見本が無いので、読み込みで落ちる（`no sample for carried value dualCursor`）。表 T-285 の `RA-6` に従い、見本は S4 を書かない席（S4 の Verifier か、コーディネーターが割る別の席）が、仕様（表 T-206 の `S-65`）だけを読んで足す。足すのは S4 の枝の、直し 1 より前の commit とし、見本だけを先に足しても今の試験が通ることを、足す席が走らせて確かめる。見本の例: `dualCursor: [{ cursorADate: '2026-03-02', cursorBDate: '2026-03-05' }]`。
+
+**`helpEntryPressed` の確かめ（S1。Reviewer の L12）**: 今の試験はどれも `helpLanguage` と `screenLanguage` が同じ値で始まるので、根の升を足しても足さなくても答えが同じになる。S1 の前と後を比べる試験の状態に、`helpLanguage` と `screenLanguage` が違い、ヘルプが `hidden` の組を入れる。
+
+**前と後を比べる試験（S4）**: 手書きの `values.dualCursor` と、表の `dualCursorDatesIn` を突き合わせて比べる。`dualCursorPlaced` の 2 件は、手書きが `on` で `dualCursor` が `null` の形（今の型では作れるが、どの出来事の列でも届かない）から来る。比べる状態の組からその形を外してよい —— 外した組の数を試験の名に書く。
+
 ### 5.4 P1 が決めてよいこと（仕様は縛らない）
 
-- 移す途中（S1〜S5 のあいだと、A1〜A4・F1 が 1 つずつ移るあいだ）は、`SF-12` の「要る名に関数が無ければ型の検査で止める」を、表で動かす出来事が要る名だけに当ててよい。1 つの出来事を表で動かすと、その出来事が升を持つ全部のステートマシンが表で動く（例: S2 が `escapePressed` を移すと、ウィンドウの exit の `letDelayDiagnosisReportScheduleFilterGo` も表が出す）。その出来事が要る関数は、出来事を受け持つ PR が書く。S6 と各領域の最後の PR で、型の検査を領域の全部に当てる。
+- 移す途中（S1〜S5 のあいだと、A1〜A4・F1 が 1 つずつ移るあいだ）は、`SF-12` の「要る名に関数が無ければ型の検査で止める」を、表で動かす出来事が要る名だけに当ててよい。1 つの出来事を表で動かすと、その出来事が升を持つ全部のステートマシンが表で動く（例: S6 が `escapePressed` を移すと、ウィンドウの exit の `letDelayDiagnosisReportScheduleFilterGo` も表が出す。`escapePressed` を S6 が持つ理由は 5.5 節の「順の決め」）。その出来事が要る関数は、出来事を受け持つ PR が書く。S6 と各領域の最後の PR で、型の検査を領域の全部に当てる。
 
 - 遷移表の定数の形（配列か、出来事 → ステートマシン → 升の索引か）と、生成器の名簿 `TRANSITIONS_READ` の持ち方。`JDG-139` を守る限り、名簿を手で書かずに「ユニットの手書きの部分が定数の名を読むか」で決めてもよい。後の PR が名簿の同じ行の並びを直さずに済む形を勧める（並べて走る PR のぶつかりを減らす）。
 - ガードの判定の呼び方のそろえ方（設計の案は、今の判定の表を変えずに `(values, event)` で呼ぶ包みを足す形を勧める）。
+
+### 5.6 共通の関数の置き場（P1 が同じコミットで当てる。T1 が当たった `LR-2`・`LR-3`）
+
+**何が起きたか**: 木（`EditDocument` の `task-group-folding.ts`）が `advance-screen-session/step-by-table.ts` を読むと、2 つの決まりに当たる。表 T-061 の `LR-2`（ほかのコンポーネントは公開エントリからだけ読む）と、`LR-3`（`AdvanceScreenSession` が既に `EditDocument` を読むので、輪になる）である。差分は `/mnt/project-files/b-state-table-a1-t1/t1-blocked-by-layer-check.patch`。
+
+**決め**: `UseCase` 層に新しいコンポーネント `StepByTable` を立て、共通の関数と、全領域が共有する 1 段の形を置く。
+
+| 項 | 決め |
+| --- | --- |
+| 層 | `UseCase`（表 T-060 の `LY-3` の「遷移（出来事から次の状態と副作用を決める）」。`pure`） |
+| コンポーネント | `StepByTable`（`CP-57`）。⭐ `UseCase` の公開する操作は、コンポーネント名を camelCase にした名とする決まり（5.2 の「`UseCase` のコンポーネント名は動詞句であり」）に、操作 `stepByTable` がそのまま当たる |
+| フォルダと公開エントリ | `src/use-case/step-by-table/`、公開エントリ `step-by-table.ts` |
+| ユニット | `step-by-table.ts`（`UF-298` をそのまま残し、コンポーネントの欄を `StepByTable` にする。公開エントリとして `session-step.ts` の名も束ねて公開する）と、`session-step.ts`（`UF-85` をそのまま残し、コンポーネントの欄を `StepByTable` にする）。表 T-074 の `SU-3` は変わらない —— ユニットは移るだけである |
+| 依存の向き | `AdvanceScreenSession` → `StepByTable`、`EditDocument` → `StepByTable`。`StepByTable` はほかのコンポーネントを読まない。今の `AdvanceScreenSession` → `EditDocument` と合わせても輪にならない |
+| 生成した表の型 | 表の型（`RegionTable` ほか）と `TableParts` は `step-by-table.ts` が持つ。生成器が各ユニットへ刷る `REGION_TABLE` の型は `../step-by-table/step-by-table` から読む（`advance-screen-session/` と `edit-document/` のどちらからも同じ道） |
+| 木の状態の持ち主 | `EditDocument` のまま。`TaskGroup.showMode` は文書に保存する値（表 T-250 の `SD-5`）であり、`task-group-folding.ts`（`UF-79`）は共通の関数を読むだけである |
+
+⭐ `session-step.ts` を一緒に移すのは、`step-by-table.ts` が `Step`・`NO_EFFECTS`・`unchanged` を読むからである。`session-step.ts` を `AdvanceScreenSession` に残すと、`StepByTable` → `AdvanceScreenSession` → `EditDocument` → `StepByTable` の輪が残る。`NO_EFFECTS` は全領域と共通の関数が同じ参照を返す（表 T-249 の `SF-3`・`SF-18`）ので、写しは作らない。
+
+**直すコード（P1）**: `step-by-table.ts` と `session-step.ts` を `src/use-case/step-by-table/` へ移す。`./session-step` を読む 20 ファイル（`src` 11・`tests` 9）と `./step-by-table` を読むファイルを、`src` は公開エントリ `../step-by-table/step-by-table` に、`tests` は移った先のパスに替える。生成器が刷る import の道も替える。
+
+**同じコミットで足す・直す仕様の文（字のまま。番号は当てる直前に表ごとの最大の次を測って取る）**:
+
+1. 表 T-062（`docs/spec/spec-ch5-01.md`）に 1 行（`CP-56` の後）:
+   `| CP-57 | `UseCase` | `StepByTable` | ステートマシンの領域の遷移表を引いて、1 段を進める共有の手順と、全領域が共有する 1 段の形。<br>領域の意味を知らず、副作用を実行しない | 表 T-064 の `PI-57` | 5.6 の ADR-002 / 表 T-249 の `SF-2` 〜 `SF-4` ・ `SF-12` 〜 `SF-18` / 表 T-284 | NFR-010 |`
+   （traces の欄は `CP-39` の 1 つ目にそろえた。P1 の確かめで、遷移の要求を持つ行が別にあれば直してよい）
+2. 表 T-064（`docs/spec/_source/published-entries.json` から生成）に `PI-57`（層 `UseCase`、コンポーネント `StepByTable`）を足す。公開する名: `stepByTable`（1 段進める。表 T-284 の `SS-8`）／ `transitionCellOf`（`SS-7`）／ `TableParts`（`SS-9`）／ 生成した表の型 ／ `Step` ・ `NO_EFFECTS` ・ `unchanged` ・ `assertNever`（`SS-1` 〜 `SS-4`）。
+3. 表 T-075 の `UF-85` と `UF-298` の行の、コンポーネントの欄を `StepByTable` にする。
+4. 表 T-063 の `UT-11` のユニットの欄から `session-step.ts` と `step-by-table.ts` を外し、理由の欄から `session-step.ts` の句（「`session-step.ts` は全領域が共有する 1 段の形を負い（…）」）と、P1 が足した `step-by-table.ts` の句を外す。理由の数（「変更の理由が 4 つある」）は外した後に数え直す。`UT-<次>` を 1 行足す:
+   `| UT-<次> | `StepByTable` | `step-by-table.ts` ／ `session-step.ts` | **変更の理由が 2 つある**（表 T-276 の `UD-1`）—— `session-step.ts` は全領域と手書きの領域が返す 1 段の形を負い（表 T-249 の `SF-2` ・ `SF-3` ・ `SF-4`）、公開エントリは遷移表を引いて 1 段を進める手順を負う（表 T-249 の `SF-12` 〜 `SF-18`）。<br>**純粋性ではない** —— 2 つとも `pure` である（`UD-3`） |`
+5. 表 T-074 の `SU-1` の数 `52` を `53` に、5.2 の「52 のフォルダは 表 T-062 の 52 コンポーネントと 1 対 1 である。」を 53 に、「52 コンポーネントの公開インターフェース」を 53 にする。ディレクトリの図の `use-case/` の並びに `step-by-table/` を足す（`advance-screen-session/` の後）。
+6. `docs/spec/_source/components.json` にノード `{"name": "StepByTable", "shape": "component", "description": "Steps a state-machine region by one event through its generated transition table, and holds the one-step shape every region shares; it knows no region and runs no effect.", "remark": "ADR-002 / T-249 / T-284"}` を `use-case` の束に足し、辺を 2 本足す: `AdvanceScreenSession → StepByTable`（label `steps regions`）、`EditDocument → StepByTable`（label `tree cells`）。⚠️ `build.py` は draw.io の CLI が要る。クラウドの席に無ければ、`components.json` までを直し、図の組み直しは Integrator に頼む（報告に書く）。
+7. 表 T-284 の `SS` 行は直さない —— ユニットの欄はファイルの名だけで、ファイルの名は変わらない。
 
 ---
 
@@ -205,9 +296,10 @@
 | --- | --- | --- | --- |
 | 1 | P1（共有の関数・生成器・身振りの領域を見本に） | 本 CR の draft | Opus |
 | 1 と並べる | S0（画面の値の手書きを 5 つのファイルへ動かす。5.3 節の文を足す） | 本 CR の draft | Sonnet |
+| 1 の続き | P1 が 5.6 節（共通の関数を `StepByTable` へ移す）を当てる。T1・A1〜A4・S0 は、その後の頭に積み直す | — | — |
 | 2（P1 の枝の上に積む） | T1（木）・A1（選択）・A2（操作の記録と欄の編集）・A3（AI の接続）・S1（窓）・S3（下書き）・S5（表示と好み） | P1（S1〜S5 は S0 も） | Sonnet |
-| 2 | S2（面とパネル）・S4（構えとカーソル） | P1・S0 | Opus |
-| 3 | S6（画面の値の仕上げ） | S1〜S5 | Opus |
+| 2 | S2（面とパネル。`escapePressed` は S6 へ）・S4（構えとカーソル） | P1・S0 | Opus |
+| 3 | S6（画面の値の仕上げと `escapePressed`） | S1〜S5 | Opus |
 | 5 回目の積みの後 | A4（通知）・F1（ファイルの流れ） | P1、PR 218 | A4 Sonnet・F1 Opus |
 
 ---
@@ -264,6 +356,24 @@ Feature: 表を引く 1 つの関数で、領域の状態を進める（表 T-24
     Given 状態 q が exit の副作用と entry の副作用を持つ
     When q から q への升を当てる
     Then 副作用の列に q の exit と entry の副作用は無い
+
+  Scenario: 根の升の無い出来事では、根の値は変わらない（SF-12）
+    Given 画面の値の根の guideCursorMode が crosshair である
+    And dualCursorModeStateMachine が on.placingCursorA にいる
+    When 出来事 dualCursorPlaced を当てる
+    Then 根の guideCursorMode は crosshair のままである
+
+  Scenario: 状態にいる間だけ持つ値は、その状態を出ると消える（SF-12・SF-15）
+    Given dualCursorModeStateMachine が on.placingCursorB にいて、dualCursor を運ぶ
+    When 出来事 escapePressed を段 dualCursorMode で当てる
+    Then dualCursorModeStateMachine は off にいる
+    And dualCursorDatesIn は null を返す
+
+  Scenario: 子から子へ移るときも、親の運ぶ値を組む（SF-15）
+    Given dualCursorModeStateMachine が on.placingCursorA にいて、dualCursor の cursorBDate が 2026-03-05 である
+    When 出来事 dualCursorPlaced を日付 2026-03-02 で当てる
+    Then dualCursorModeStateMachine は on.placingCursorB にいる
+    And dualCursor は cursorADate 2026-03-02、cursorBDate 2026-03-05 である
 
   Scenario: 何も変わらない出来事は、受け取った参照と共有の空の列を返す（SF-18）
     Given どのステートマシンにも、その出来事の升が無い
@@ -344,6 +454,34 @@ grep -n "storeGuideCursorMode\|storeClearedDualCursor" src/framework/single-html
 sed -n 135,147p src/use-case/advance-screen-session/agent-api-values.ts                                     # [storeAgentApiEnabling, raiseNotice RS-20]
 grep -n "storeAgentApiEnabling\|'raiseNotice'" src/framework/single-html-shell/session-effects.ts          # どちらも番として積む（TURN_TAKING_EFFECTS）
 
+# 根の升の無い出来事で根の値を書く所（5.5 節）—— 領域ごとに根の値の名を原稿から取り、手書きの HANDLERS から
+#   出来事の関数をたどって、根の値の名を書く関数に届く出来事のうち、原稿の root.transitions に無い物を出した
+#   （画面の値は text-entry-surfaces.ts の 9 つを下の grep で別に見た: 根の値を書く所は 0）
+python3 - <<'PY'
+import json,re
+d=json.load(open('docs/spec/_source/state-machines.json',encoding='utf-8'))
+for r in d['xRegions']:
+    carries=[c['name'] for c in r['root']['carries']]
+    if not carries: continue
+    src=open(r['unit'],encoding='utf-8').read()
+    heads=list(re.finditer(r'^(?:export )?function (\w+)\(',src,re.M))
+    funcs={m.group(1):src[m.start():(heads[i+1].start() if i+1<len(heads) else len(src))] for i,m in enumerate(heads)}
+    def writes(f,seen):
+        if f in seen or f not in funcs: return set()
+        seen.add(f); out={c for c in carries if re.search(r'[{,]\s*'+c+r'\s*[:,}]',funcs[f])}
+        for g in re.findall(r'\b(\w+)\(',funcs[f]): out|=writes(g,seen)
+        return out
+    for e in [x['key'] for x in r['events']]:
+        entry=' '.join(re.findall(r'^\s+'+e+r': (.+)$',src,re.M))
+        w=set().union(*[writes(n,set()) for n in re.findall(r'\b(\w+)\b',entry)]) if entry else set()
+        if w and e not in r['root']['transitions']: print(r['region'],e,sorted(w))
+PY
+#   結果: screen escapePressed [dualCursor] / dualCursorEntryPressed [dualCursor, guideCursorMode] /
+#         dualCursorPlaced [dualCursor] / helpEntryPressed [helpLanguage]。fileFlow 0、selection 0
+grep -nE "\b(screenLanguage|helpLanguage|rememberedActuals|themePreference|guideCursorMode|dualCursor|propertyPanelWidth)\b" src/use-case/advance-screen-session/text-entry-surfaces.ts   # 0 行
+grep -rnE "screen\.dualCursor|ScreenSession\['screen'\]\['dualCursor'\]" src            # 外の部品の読む所
+grep -rnE "screen\.dualCursor|screen: \{[^}]*dualCursor|after\.dualCursor" tests          # 試験の読む所（dfc-295 の 201・270 行は別に読んだ）
+
 # 影響
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py T-249
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py SD-3
@@ -384,4 +522,12 @@ npm run test
 | L5 ADR の前の決め・「束」・`RA-8` | ADR の文に前の決めと「束」の中身（`develop` への 1 回の push、GT-2 を 1 回通す単位）を書き、`RA-8` に足すときと移すときの違いを書いた |
 | L6 EARS の形 | 4 節の `SF-14` を `When`、`SF-18` を `When` にした |
 | L7 `cellOf` | `transitionCellOf` にした（5.2） |
-
+| H3（3 回目）`escapePressed` と直し 1 の順 | 5.5 節に「順の決め」を書いた。`escapePressed` を表で動かす持ち分を S2 から S6 へ移し、S2 と S4 を並べて進められるようにした |
+| M9 契約試験の見本 | 5.5 節に、`RA-6` に従って S4 を書かない席が、直し 1 より前の commit で見本を足す、と書いた |
+| M10 `ScreenSession` の注の「根の 4 つの値」 | 5.5 節の「表 T-064 の `PI-39`」に、直す文を字のまま置いた |
+| M11 直す試験 | 5.5 節の並べを 7 ファイル 10 か所にした |
+| M12 手で書いた型 | 5.5 節の手で書く物に、`screen-values.ts:117` を `DualCursorDates` に狭める、を足した |
+| L12 `helpEntryPressed` の確かめ | 5.5 節に、S1 の比べに `helpLanguage` と `screenLanguage` が違う組を入れる、と書いた |
+| L13 同じ参照 | 5.5 節の `dualCursorDatesIn` に「写さず同じ参照で返す」と理由を書いた |
+| L14 EARS の 2 つの要求 | 4 節の `SF-15` と `SF-17` を、それぞれ 2 つの文に分けた |
+| F1 で見つかった原稿の抜け（2026-12-27） | 壊れた所を捨てて開く途中（`fileOperationStateMachine.leavingOutBrokenSpots`）に `documentFileRead` が来て、落とすか読み直しの道で保存していない編集があるとき、手書きは `QN-5` を問うが、`confirmationStateMachine` の升は `readingDocumentFile` しか見ていなかった。手書きが正しい（`IMPS-2015` の「開く手順の残り」に `OP-4` の確認が入り、ファイル操作の升は既に `awaitingDiscardAnswer` へ移る）。`in fileOperationStateMachine.leavingOutBrokenSpots` をガードに持つ升を 2 本足した（F1 の枝 `claude/project-thread-63tcjn` の `9ab0304f`）。同じ形の抜け（一方のステートマシンだけが状態を見る所）を、`in` の項を持つ升の全部で探し、ほかに無いことを確かめた |

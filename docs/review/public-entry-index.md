@@ -3170,10 +3170,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SelectionValuesKey` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesKey` | -- | type SelectionValuesKey = \| 'selection' \| 'selectionStateMachine.nothingSelected' \| 'selectionStateMachine.objectsSelected' export type SelectionState = \| { ... |
 | `SelectionValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesStateCarried` | -- | interface SelectionValuesStateCarried |
 | `stepSelectionValues` | file only | function | `src/use-case/advance-screen-session/selection-values.ts#stepSelectionValues` | -- | function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep |
-| `assertNever` | file only | function | `src/use-case/advance-screen-session/session-step.ts#assertNever` | -- | function assertNever(x: never): never |
-| `NO_EFFECTS` | file only | const | `src/use-case/advance-screen-session/session-step.ts#NO_EFFECTS` | -- | const NO_EFFECTS: readonly never[] = Object.freeze([]) |
-| `Step` | file only | type | `src/use-case/advance-screen-session/session-step.ts#Step` | -- | type Step<S, E> = { readonly state: S; readonly effects: readonly E[] } |
-| `unchanged` | file only | function | `src/use-case/advance-screen-session/session-step.ts#unchanged` | -- | function unchanged<S, E>(state: S): Step<S, E> |
 | `TextEntrySurfaceHandlers` | file only | type | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceHandlers` | -- | type TextEntrySurfaceHandlers = |
 | `textEntrySurfaceHandlersOf` | file only | function | `src/use-case/advance-screen-session/text-entry-surfaces.ts#textEntrySurfaceHandlersOf` | -- | function textEntrySurfaceHandlersOf(tools: TextEntrySurfaceTools): TextEntrySurfaceHandlers |
 | `TextEntrySurfaceTools` | file only | interface | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TextEntrySurfaceTools` | -- | interface TextEntrySurfaceTools |
@@ -3352,4 +3348,23 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1437 name(s) leave through a public entry (779 of them published by table T-064), 1640 more are exported by a file and not by its entry.
+## StepByTable (PI-57, `src/use-case/step-by-table/step-by-table.ts`)
+
+| name | reach | kind | declared in | T-064 | what it is for / its declaration |
+| --- | --- | --- | --- | --- | --- |
+| `assertNever` | entry | function | `src/use-case/step-by-table/session-step.ts#assertNever` | PI-57 | 出来事の型の漏れを型の検査で止める（`SS-4`） |
+| `EffectBuilders` | entry | type | `src/use-case/step-by-table/step-by-table.ts#EffectBuilders` | PI-57 | 型。 |
+| `GuardTerm` | entry | type | `src/use-case/step-by-table/step-by-table.ts#GuardTerm` | PI-57 | 型。 |
+| `NO_EFFECTS` | entry | const | `src/use-case/step-by-table/session-step.ts#NO_EFFECTS` | PI-57 | 共有の空の副作用の列（`SS-2`、表 T-249 の `SF-3`） |
+| `regionTable` | entry | function | `src/use-case/step-by-table/step-by-table.ts#regionTable` | PI-57 | 生成器が各領域へ刷る遷移表の定数を組む（運ぶ値の無い状態の凍結した値を前もって作る、`SF-18`） |
+| `RegionTableSource` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#RegionTableSource` | PI-57 | 型。 |
+| `RootBranch` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#RootBranch` | PI-57 | 型。 |
+| `Step` | entry | type | `src/use-case/step-by-table/session-step.ts#Step` | PI-57 | 型。 |
+| `stepByTable` | entry | function | `src/use-case/step-by-table/step-by-table.ts#stepByTable` | PI-57 | 領域の遷移表と手で書く 3 つの表で、出来事を 1 段進め、次の状態と副作用の列を返す（表 T-284 の `SS-8`、表 T-249 の `SF-12` 〜 `SF-18`） |
+| `TableMachine` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#TableMachine` | PI-57 | 型。 |
+| `TableParts` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#TableParts` | PI-57 | 型。 |
+| `TablePartsFor` | entry | type | `src/use-case/step-by-table/step-by-table.ts#TablePartsFor` | PI-57 | 型。 |
+| `transitionCellOf` | entry | function | `src/use-case/step-by-table/step-by-table.ts#transitionCellOf` | PI-57 | 1 つのステートマシンの表で、葉から外側の親へ升を探し、立つ升を返す（`SS-7`） |
+| `unchanged` | entry | function | `src/use-case/step-by-table/session-step.ts#unchanged` | PI-57 | 受け取った状態と共有の空の副作用の列を返す（`SS-3`） |
+
+Totals: 1451 name(s) leave through a public entry (793 of them published by table T-064), 1636 more are exported by a file and not by its entry.
