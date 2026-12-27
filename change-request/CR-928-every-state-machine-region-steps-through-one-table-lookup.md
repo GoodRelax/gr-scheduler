@@ -1,6 +1,6 @@
 # CR-928 —— 状態の動きの全部の領域を、表を引く 1 つの関数で進める（`RVF-69`、ADR-002）
 
-> 状態: ⭐ **仕様を当てた（コードは変えない）** —— 2026-12-27、Projects の Designer のスレッド「状態の動きを表で動かす全体設計をする」（枝 `claude/project-thread-ai8tuk`、`integ/batch-4` の頭 `b3e30d29` から）。
+> 状態: ⭐ **仕様を当てた（コードは変えない）**。Reviewer の所見（H1・H2、M1〜M7、L1〜L7）を当てた（14 節）。 —— 2026-12-27、Projects の Designer のスレッド「状態の動きを表で動かす全体設計をする」（枝 `claude/project-thread-ai8tuk`、`integ/batch-4` の頭 `b3e30d29` から）。
 > 設計の案: `/mnt/project-files/b-beta-plan/state-table-design.md`（段 1。BOSS-Coordinator が 2026-12-27 に見て、問 1・3・4 を推奨どおりに決めた）。診断: `/mnt/project-files/b-beta-plan/state-areas-diagnosis.md`。
 > 新しい ID: 表 T-249 の行 `SF-12`〜`SF-18`。当てる直前（2026-12-27、木 `b3e30d29` と、GitHub の全部の枝の頭）に、`SF-12`〜`SF-19` をどの枝の `docs/`・`change-request/` も使っていないことを測った（13 節の命令）。CR の番号 `CR-928` も同じ時に測った（`CR-927` まで使われている）。
 > 段 1 の案は CR を 3 本に分けると書いたが、1 本にまとめた。ファイルの流れの「問うか」は、原稿が既に `QN-5` に狭めていて仕様の直しが要らない（5.1 の違い 3）。画面の値の 5 つのファイルは、表 T-075 の行をファイルと同じコミットで足す（表 T-285 の `RA-3`）ので、本 CR は S0 が足す文を 5.3 節に置くだけになる。
@@ -46,6 +46,9 @@
 4. ⭐ **`unhandled` の `error` の扱いは `SF-18` に書かなかった。** 今の原稿の `unhandled` 260 件は全部 `ignore` で、`error` は 0 件である（13 節の命令）。`error` の組を足す CR が、その時に扱いを決める。
 5. ⭐ **速さの測り（ADR-002 の Consequences）を、領域ごとから取り込みの束ごとに変えた。** 8 節。
 6. ⭐ **共有の関数へまだ移していない領域がある間の書き方を、169〜176 行の ⚠️ の 1 文にした。** 領域が全部移った後、その 1 文を消すのは最後の PR（画面の値の仕上げ）の後の CR の仕事である（12 節）。
+7. ⭐ **1 段の副作用の並びを「根の升 → ステートマシン → 続けて当てた出来事」にした**（Reviewer の H1）。根の升と升の両方に副作用を持つ出来事は原稿に 2 つだけで、`agentApiEntryPressed` は今の並びを保ち、`guideCursorEntryPressed` は並びが入れ替わるが、2 つの副作用を実行する手がどちらも何もしないので利用者に見える違いは無い（5.1 の違い 5）。
+8. ⭐ **立つ升が 2 つあるときは原稿の順で最初の升を取る、と決めた**（Reviewer の M3）。今の木の `SHOW_MODE_TRANSITIONS.find` と同じ決め方である。条件の式が排他かは検査が確かめていない。
+9. ⭐ **画面の値の 2 つ以上の組に升を持つ出来事は、組の順（面とパネル → 構えとカーソル → 下書き → ウィンドウ → 表示）で置く、と決めた**（Reviewer の M6。5.3 節）。
 
 ---
 
@@ -56,11 +59,11 @@
 | 行 | 約束 | 今の手書きのどこに当たるか |
 | --- | --- | --- |
 | `SF-12` | 表を共有の関数で引く。手で書くのは 3 つの表と名の付いた関数だけ。要る関数が無ければ型の検査で止める | 各領域の `HANDLERS` と `onX` の関数の全部 |
-| `SF-13` | すべてのステートマシンの升を、出来事を受ける前の状態で選ぶ。原稿の順に回す | `onConfirmationAnswered`（`file-flow-values.ts:492`） |
+| `SF-13` | すべてのステートマシンの升と根の升を、出来事を受ける前の状態で選ぶ。原稿の順に回す。立つ升が 2 つあれば原稿の順で最初 | `onConfirmationAnswered`（`file-flow-values.ts:492`）、木の `SHOW_MODE_TRANSITIONS.find` |
 | `SF-14` | ガードは項の論理積。ほかのステートマシンがいる状態も前の状態で読む | `isQuestionAsked` を読む 6 か所 |
 | `SF-15` | 運ぶ値は、出来事から、無ければ元の状態から写す | `fixBundle`（`file-flow-values.ts:416`）、`required`（`screen-values.ts:1024`） |
-| `SF-16` | 副作用の既定と引数の欄、1 段の副作用の並び | `refused`、`tellFlowSurfaceClosed` の引数 |
-| `SF-17` | exit と entry の UML の順。exit が起こす出来事を同じ 1 段で続けて当てる | `EXIT_EFFECTS_OF_SHOWN`（`screen-values.ts:989`）、`withDocumentSettingsLeft`（`screen-values.ts:1465`） |
+| `SF-16` | 副作用の既定と引数の欄、引数を組む関数が受ける物（前の状態・出来事・移った後の状態）、1 段の副作用の並び（根の升 → ステートマシン → 続けて当てた出来事） | `refused`、`tellFlowSurfaceClosed` の引数（前の状態から）、`startRelayRetryTimer` の `delayMs`（移った後の状態から）、`onAgentApiEntryPressed` の並び |
+| `SF-17` | exit と entry の UML の順。子を持つ先は初期の子まで下りる。exit・entry が起こす出来事を同じ 1 段で続けて当てる | `EXIT_EFFECTS_OF_SHOWN`（`screen-values.ts:989`）、`withDocumentSettingsLeft`（`screen-values.ts:1465`） |
 | `SF-18` | 変わらない物は受け取った参照を保つ。運ぶ値の無い状態は凍結した 1 つの値 | 参照を保つ if 13 個（`combined`・`unsavedEditsMoved` ほか） |
 
 ---
@@ -99,12 +102,12 @@
 ## 4. 足した約束の EARS の形（Implementer と Verifier の照らす文）
 
 - **SF-12** —— The `step` of every state-machine region shall determine the next state and the effect list by looking up the region's generated transition table through the one shared table-step function.
-- **SF-13** —— When an event arrives, the shared table-step function shall select the cell of every state machine of the region from the state before the event, in manuscript order.
-- **SF-14** —— Where a cell's guard names another state machine's state, the shared table-step function shall read that state from the state before the event.
-- **SF-15** —— When a cell moves a state machine to a state that carries values, the shared table-step function shall copy each carried value from the event's value of the same name, and otherwise from the source state.
-- **SF-16** —— The shared table-step function shall order the effects of one step by state machine in manuscript order (exit, cell effect, entry), then the effects of events raised by an exit, then the root cell's effect.
-- **SF-17** —— When an exit raises an event of the same region, the shared table-step function shall apply that event within the same step to the state after every state machine has moved.
-- **SF-18** —— If no state machine, carried value or root value changes and no effect is produced, then the shared table-step function shall return the received state and the shared empty effect list.
+- **SF-13** —— When an event arrives, the shared table-step function shall select the cell of every state machine of the region and the root cell from the state before the event, in manuscript order, taking the first standing cell in manuscript order.
+- **SF-14** —— When a cell's guard names another state machine's state, the shared table-step function shall hold the term true if that state machine was in that state or a state below it before the event.
+- **SF-15** —— When a cell moves a state machine to a state that carries values, the shared table-step function shall copy each carried value from the event's value of the same name, and otherwise from the source state, and shall pass the state before the event and the event to a carried-value builder for any value it cannot copy.
+- **SF-16** —— The shared table-step function shall order the effects of one step as the root cell's effect, then by state machine in manuscript order (exit, cell effect, entry), then the effects of events raised by an exit or an entry, and shall pass the state before the event, the event and the state after the state machines moved to an effect-argument builder.
+- **SF-17** —— When a cell moves a state machine to a state that has children, the shared table-step function shall descend to the child the initial transition names and apply the entries along that path; when an exit or an entry raises an event of the same region, the shared table-step function shall apply that event within the same step to the state after every state machine has moved.
+- **SF-18** —— When no state machine, carried value or root value changes and no effect is produced, the shared table-step function shall return the received state and the shared empty effect list.
 
 ---
 
@@ -118,38 +121,49 @@
 | 2 | 共有の関数が無い（`SF-12`〜`SF-18`） | P1 |
 | 3 | ファイルの流れの `isAskedNow` の `ask` の枝（② の 1）。⭐ 原稿は既に 3 つの出来事（`documentFileRead`・`openChoiceAnswered`・`newDocumentEntryPressed`）の運ぶ値 `question` を `rows: ["QN-5"]` に狭めている。違いはコードの共有の型 `FileFlowQuestion`（14 行を許す）と、表に無い `ask` の枝だけである。仕様は直さない | F1（`isAskedNow` と `QUESTION_DISPLAY_OF_ROW` の import を消す。表どおりの動きになり、今の呼び手 `QN-5` での動きは変わらない） |
 | 4 | 副作用の並びを試験が確かめない（② の 2） | 各 PR の前と後を比べる試験（7 節） |
+| 5 | ⚠️ **副作用の並びが入れ替わる組が 1 つある**: 画面の値の `guideCursorEntryPressed`（二重カーソルが `on` のとき）。今は `[storeClearedDualCursor（exit）, storeGuideCursorMode（根の升）]`、`SF-16` の後は `[storeGuideCursorMode, storeClearedDualCursor]`。⭐ 利用者に見える違いは無い —— 2 つの副作用を実行する手はどちらも何もしない（`session-effects.ts:195`・`:200` の `() => undefined`）。根の升と升の両方に副作用を持つ出来事は、原稿にこの組と `agentApiEntryPressed` の 2 つだけである（13 節の命令）。`agentApiEntryPressed` は `SF-16` の後も今と同じ `[storeAgentApiEnabling, raiseNotice RS-20]` の並びになる（14 節の H1） | S4 の前と後を比べる試験は、この 1 組だけ副作用の列を並べ替えてから比べてよい。ほかの組は並びまで比べる |
 
 ### 5.2 P1 が同じコミットで足す仕様の文（字のまま）
 
-`UF-<次>` は、P1 が当てる直前に表 T-075 の最大の次を測って取る（規則 02 の 2.5）。ユニットの名 `step-by-table.ts` と関数の名 `stepByTable`・`cellOf`、型の名 `TableParts` は、P1 の Opus の確かめで直してよい。直したときは 3 つの文を同じ名にそろえる。
+`UF-<次>` は、P1 が当てる直前に表 T-075 の最大の次を測って取る（規則 02 の 2.5）。ユニットの名 `step-by-table.ts` と関数の名 `stepByTable`・`transitionCellOf`、型の名 `TableParts` は、P1 の Opus の確かめで直してよい。直したときは下の文を同じ名にそろえる。`cellOf` は手元の関数の名として既に 3 ファイルにある（`holiday-settings.ts:182`・`delay-diagnostics-report.ts:561`・`svg-renderer.ts:450`）ので使わない。
 
 **表 T-075（`docs/spec/spec-ch5-01.md`）に 1 行**
 
 ```
-| UF-<次> | `AdvanceScreenSession` | `step-by-table.ts` | `pure` | 全領域が共有する、遷移表を引いて 1 段を進める関数（`cellOf` ・ `stepByTable`）と、領域が手で書く 3 つの表の型（`TableParts`） | — |
+| UF-<次> | `AdvanceScreenSession` | `step-by-table.ts` | `pure` | 全領域が共有する、遷移表を引いて 1 段を進める関数（`transitionCellOf` ・ `stepByTable`）と、領域が手で書く 3 つの表の型（`TableParts`） | — |
 ```
 
 **表 T-284（`docs/spec/spec-ch5-02.md`）に 3 行（`SS-7`〜`SS-9`）**
 
 ```
-| SS-7 | `cellOf` | `step-by-table.ts`（`UF-<次>`） | 1 つのステートマシンの表と、いまの葉の状態と、出来事の名と、ガードが立つかを答える関数を受け、葉から根の側へ升を探して、立つ升を 1 つ返す。<br>無ければ無しを返す | 表 T-249 の `SF-13` ・ `SF-14`、表 T-250 の `SD-3` |
+| SS-7 | `transitionCellOf` | `step-by-table.ts`（`UF-<次>`） | 1 つのステートマシンの表と、いまの葉の状態と、出来事の名と、ガードが立つかを答える関数を受け、葉から外側の親へ升を探して、立つ升のうち原稿の順で最初の 1 つを返す。<br>無ければ無しを返す | 表 T-249 の `SF-13` ・ `SF-14`、表 T-250 の `SD-3` |
 | SS-8 | `stepByTable` | `step-by-table.ts`（`UF-<次>`） | 領域の遷移表の定数と、領域が手で書く 3 つの表と、いまの状態と、出来事を受け、`Step` を返す | 表 T-249 の `SF-12` 〜 `SF-18` |
-| SS-9 | `TableParts` | `step-by-table.ts`（`UF-<次>`） | 領域が手で書く 3 つの表 —— 運ぶ値を組む関数（状態の名で引く）・副作用の引数を組む関数（副作用の名で引く）・根の値を書く関数（出来事の名で引く） —— と、ガードの判定の表を 1 つの値で運ぶ | `SF-12` |
+| SS-9 | `TableParts` | `step-by-table.ts`（`UF-<次>`） | 領域が手で書く 3 つの表 —— 運ぶ値を組む関数（状態の名で引き、出来事を受ける前の状態と出来事を受ける）・副作用の引数を組む関数（副作用の名で引き、出来事を受ける前の状態と出来事とステートマシンが移った後の状態を受ける）・根の値を書く関数（出来事の名で引き、立った根の升と、出来事を受ける前の状態と出来事とステートマシンが移った後の状態を受ける） —— と、ガードの判定の表を 1 つの値で運ぶ | `SF-12` 、`SF-15` 、`SF-16` |
 ```
 
 **表 T-063 の `UT-11`（`docs/spec/spec-ch5-01.md`）のユニットの欄**: `session-step.ts` の後に ` ／ `step-by-table.ts`` を足し、理由の欄の「`session-step.ts` は全領域が共有する 1 段の形を負い」を「`session-step.ts` と `step-by-table.ts` は全領域が共有する 1 段の形と、遷移表を引いて 1 段を進める手順を負い（`step-by-table.ts` は 表 T-249 の `SF-12` 〜 `SF-18`）」にする。
+
+**表 T-074 の `SU-3`（`docs/spec/spec-ch5-01.md`）**: ユニットの数を 1 足す（`audit-ch5.py` が表 T-075 の行の数と比べる）。S0 も同じ欄を 5 足し、`UT-11` の同じ行も直すので、P1 と S0 のぶつかりは Integrator が取り込みで解く（数は取り込んだ後の表 T-075 の行の数に合わせる）。
 
 **原稿 `docs/spec/_source/state-machines.json` の頭の注**: 「today task-group-folding.ts alone (TREE_STATE_TRANSITIONS, table T-328); CR-573 removed the tests that were the only readers of the others」を、生成器の名簿が実際に名指すユニットの並びに合わせて書き直す。P1 の後の各 PR が名簿に領域を足すときも、同じ注を直す。
 
 ### 5.3 S0 が同じコミットで足す仕様の文（画面の値の手書きを 5 つのファイルに分ける）
 
-画面の値の領域は割らない（BOSS-Coordinator、段 1 の問 1）。原稿・状態の形・出来事・`stepScreenValues` は変えない。S0 は手書きの関数を中身を変えずに動かし、各ファイルが自分の出来事の関数の表を出し、`screen-values.ts` がそれを合わせて引く。`UF-<次>` は S0 が当てる直前に測って取る。
+画面の値の領域は割らない（BOSS-Coordinator、段 1 の問 1）。原稿・状態の形・出来事・`stepScreenValues` は変えない。S0 は手書きの関数を中身を変えずに動かす。`UF-<次>` は S0 が当てる直前に測って取る。
+
+**import の輪を作らない形**（今の `text-entry-surfaces.ts` と同じ形。`screen-values.ts:1048`）:
+
+- 5 つのファイルは、それぞれ「道具を引数で受けて、自分の出来事の関数の表を返す関数」を 1 つ出す（`textEntrySurfaceHandlersOf({ guards, moved, stayed, surfaceOpenedOver })` と同じ形）。
+- 5 つのファイルが `screen-values.ts` から読んでよいのは型だけ（`import type`）とする。値（ガードの判定の表 `SCREEN_VALUES_GUARDS`・生成した初期値・共有の関数）は引数で受ける。型だけの import は実行の時に読み込まれないので、輪にならない。
+- `screen-values.ts` が 5 つのファイルと `text-entry-surfaces.ts` の 6 つの表を合わせて `HANDLERS` を組む。
+- 共有の関数（S6 まで `screen-values.ts` に残し、引数で渡す）: `moved` ・ `stayed` ・ `surfaceOpenedOver` ・ `windowHidden`（と、`windowHidden` が読む `EXIT_EFFECTS_OF_SHOWN`）。`windowHidden` はウィンドウの段（`searchPanelClosePressed` ほか）と面の段（`onSurfaceCloseAsked`・`windowRungConsumed`）の両方が呼ぶ。`withDocumentSettingsLeft` も S6 まで `screen-values.ts` に残す。
+- 外へ出している読む関数（`isWindowStandingIn`・`isHelpStandingIn` ほか、`screen-values.ts` の `export`）は `screen-values.ts` に残す。外から読む所を変えない。
 
 **表 T-075（`docs/spec/spec-ch5-01.md`）に 5 行**
 
 ```
 | UF-<次> | `AdvanceScreenSession` | `screen-windows.ts` | `pure` | 画面の値の領域（表 T-280）のうち、ウィンドウの 6 つのステートマシン（`searchPanelDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` ・ `holidaySettingsWindowDisplayStateMachine`）が受ける出来事の段 | — |
-| UF-<次+1> | `AdvanceScreenSession` | `screen-surfaces.ts` | `pure` | 画面の値の領域（表 T-280）のうち、面・透かし・プロパティパネルの 3 つのステートマシン（`openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` ・ `propertiesPanelContentStateMachine`）が受ける出来事の段と、`escapePressed` ・ `surfaceCloseAsked` の段。<br>文字を照らす 2 つの面の段は `text-entry-surfaces.ts` が持つ | — |
+| UF-<次+1> | `AdvanceScreenSession` | `screen-surfaces.ts` | `pure` | 画面の値の領域（表 T-280）のうち、面・透かし・プロパティパネルの 3 つのステートマシン（`openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` ・ `propertiesPanelContentStateMachine`）が受ける出来事の段と、`escapePressed` ・ `surfaceCloseAsked` の段。<br>文字を照らす 2 つの面（`U-60` ・ `U-69`）の 9 つの出来事の段は `text-entry-surfaces.ts` が持つ | — |
 | UF-<次+2> | `AdvanceScreenSession` | `screen-drafts.ts` | `pure` | 画面の値の領域（表 T-280）のうち、4 つの下書きのステートマシン（`baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine`）が受ける出来事の段と、`holidaySettingsWindowClosed` の段 | — |
 | UF-<次+3> | `AdvanceScreenSession` | `screen-arming-and-cursors.ts` | `pure` | 画面の値の領域（表 T-280）のうち、構えと二重カーソルの 2 つのステートマシン（`armModeStateMachine` ・ `dualCursorModeStateMachine`）が受ける出来事の段と、根の値 `dualCursor` ・ `guideCursorMode` を書く段 | — |
 | UF-<次+4> | `AdvanceScreenSession` | `screen-display.ts` | `pure` | 画面の値の領域（表 T-280）のうち、表示の 8 つのステートマシン（`paletteDisplayStateMachine` ・ `milestoneListDisplayStateMachine` ・ `fullScreenModeStateMachine` ・ `scaleMessageDisplayStateMachine` ・ `tooltipDisplayStateMachine` ・ `landingMarkDisplayStateMachine` ・ `dropCueDisplayStateMachine` ・ `parentTaskLinksDisplayStateMachine`）が受ける出来事の段と、根の値 `screenLanguage` ・ `helpLanguage` ・ `themePreference` ・ `propertyPanelWidth` ・ `rememberedActuals` を書く段 | — |
@@ -159,19 +173,26 @@
 
 **表 T-063 の `UT-11` のユニットの欄**: 「画面の値の下書きの規則（いまは `calendar-draft.ts`）」の前に「画面の値の段を分けたファイル（いまは `screen-windows.ts` ／ `screen-surfaces.ts` ／ `screen-drafts.ts` ／ `screen-arming-and-cursors.ts` ／ `screen-display.ts`）」を足す。理由の欄の「文字を照らす面の段のファイルは」の文の後に「画面の値の段を分けたファイルは、画面の値のファイルと変更の理由が同じであり、遷移を表で引いた後も手で書く 3 つの表（表 T-249 の `SF-12`）を、ステートマシンの組ごとに置く（`CR-928`）」を足す。
 
-**出来事の受け持ち**（原稿の画面の値の出来事 78 個。どの出来事も 1 つのファイルだけが持つ）
+**出来事の受け持ち**（原稿の画面の値の出来事 78 個。どの出来事も 6 つのファイルのどれか 1 つだけが持つ）
+
+⭐ **2 つ以上の組に升を持つ出来事の置き方**: 升を持つ組のうち、面とパネル → 構えとカーソル → 下書き → ウィンドウ → 表示 の順で先の組に置く。面とパネル・構えとカーソルは Opus の PR（S2・S4）が受け持ち、殻との往復・exit・行き先を運ぶ値で決める升のような難しい物をそこへ寄せる。下書きは運ぶ値を持つので、ウィンドウより先に置く。
 
 | ファイル | 出来事の数 | 決め方 |
 | --- | ---: | --- |
 | `screen-windows.ts` | 21 | 行を持つステートマシンがウィンドウの 6 つだけの出来事 |
-| `screen-surfaces.ts` | 19 | 行を持つステートマシンが面・透かし・パネルだけの 17 と、ほかの組にも行を持つ `escapePressed`（9 つのステートマシン）・`surfaceCloseAsked`（3 つ） |
+| `screen-surfaces.ts` | 10 | 行を持つステートマシンが面・透かし・パネルだけの 17 から下の 9 を除いた 8 と、ほかの組にも行を持つ `escapePressed`（4 つの組の 9 つのステートマシン）・`surfaceCloseAsked`（面とウィンドウの 3 つのステートマシン） |
+| `text-entry-surfaces.ts`（今あるファイル、`UF-246`） | 9 | 文字を照らす 2 つの面の出来事 —— `watermarkEntryPressed` ・ `watermarkUnlockAnswered` ・ `watermarkUnlockMatched` ・ `watermarkUnlockMismatched` ・ `relayConnectionAsked` ・ `relayConnectionAnswered` ・ `relayAddressMatched` ・ `relayAddressMismatched` ・ `relayConnectionWithdrawn`。表で動かすのは S2 |
 | `screen-drafts.ts` | 14 | 行を持つステートマシンが下書きだけの 13 と、`holidaySettingsWindowClosed`（ウィンドウと暦の下書き） |
 | `screen-arming-and-cursors.ts` | 4 | 行を持つステートマシンが構えと二重カーソルだけの出来事（`guideCursorEntryPressed` は根の升も持つ） |
 | `screen-display.ts` | 20 | 行を持つステートマシンが表示の 8 つだけの 15 と、根の升だけを持つ 5（`screenLanguageChosen` ・ `helpLanguageChosen` ・ `themePreferenceChosen` ・ `propertyPanelWidthSettled` ・ `progressMarkerPressed`） |
 
-数は 13 節の命令で数えた。`withDocumentSettingsLeft` と、5 つのファイルが共有する小さい関数（`moved` ・ `stayed` ・ `surfaceOpenedOver`）は、S6 まで `screen-values.ts` に残す。
+数は 13 節の命令で数えた（21 ＋ 10 ＋ 9 ＋ 14 ＋ 4 ＋ 20 ＝ 78）。
+
+**表 T-074 の `SU-3`**: ユニットの数を 5 足す（P1 との合わせ方は 5.2 節）。
 
 ### 5.4 P1 が決めてよいこと（仕様は縛らない）
+
+- 移す途中（S1〜S5 のあいだと、A1〜A4・F1 が 1 つずつ移るあいだ）は、`SF-12` の「要る名に関数が無ければ型の検査で止める」を、表で動かす出来事が要る名だけに当ててよい。1 つの出来事を表で動かすと、その出来事が升を持つ全部のステートマシンが表で動く（例: S2 が `escapePressed` を移すと、ウィンドウの exit の `letDelayDiagnosisReportScheduleFilterGo` も表が出す）。その出来事が要る関数は、出来事を受け持つ PR が書く。S6 と各領域の最後の PR で、型の検査を領域の全部に当てる。
 
 - 遷移表の定数の形（配列か、出来事 → ステートマシン → 升の索引か）と、生成器の名簿 `TRANSITIONS_READ` の持ち方。`JDG-139` を守る限り、名簿を手で書かずに「ユニットの手書きの部分が定数の名を読むか」で決めてもよい。後の PR が名簿の同じ行の並びを直さずに済む形を勧める（並べて走る PR のぶつかりを減らす）。
 - ガードの判定の呼び方のそろえ方（設計の案は、今の判定の表を変えずに `(values, event)` で呼ぶ包みを足す形を勧める）。
