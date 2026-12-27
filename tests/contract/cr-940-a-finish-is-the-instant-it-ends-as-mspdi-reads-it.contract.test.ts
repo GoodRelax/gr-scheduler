@@ -732,6 +732,34 @@ describe('Scenario: A paused milestone reads its resume on the finish side (WT-5
     expect(atFinishTime, 'premise: the milestone has an estimate').toBeDefined()
     expect(estimateOf('2027-01-12')).toBe(atFinishTime)
   })
+
+})
+
+const RESUMED_BAR = 11
+
+// Why: resumeOf reads the resume through startSideDayOf (task-figures.ts); a bar reads it on the start side, and a milestone,
+// whose resume is a finish-side column (WT-5), draws no resume icon at all, so no drawing reads its resume on the start side.
+// Spec: WT-5, IMPS-766, LF-13
+describe('Scenario: The resume icon reads its day on the side of its task (WT-5)', () => {
+  for (const kind of [NORMAL, MIDNIGHT]) {
+    it(`defaultStartTime ${kind.startTime}: the resume icon of a bar resumed at ${kind.startTime} on 2027-01-07 stands at the left edge of 2027-01-07, and a paused milestone draws no resume icon`, () => {
+      const built = stage(asDocument({
+        tasks: [
+          taskRow(RESUMED_BAR, { name: 'Resumed', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'),
+            actualStart: `2027-01-04T${kind.startTime}`, stop: endOf(kind, '2027-01-05'), resume: `2027-01-07T${kind.startTime}`, resumeValid: true }),
+          taskRow(PAUSED, { name: 'Paused', start: endOf(kind, '2027-01-11'), finish: endOf(kind, '2027-01-11'), milestone: true,
+            actualStart: endOf(kind, '2027-01-05'), stop: endOf(kind, '2027-01-06'), resume: endOf(kind, '2027-01-07'), resumeValid: true }),
+        ],
+        project: { startDate: `2027-01-01T${kind.startTime}`, defaultStartTime: kind.startTime, defaultFinishTime: kind.finishTime, statusDate: endOf(kind, ENTERED) },
+        scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
+        settings: { isTimeOfDayVisible: false, scrollPosition: JANUARY_SCROLL },
+      }))
+      const stem = drawnTask(built.loop, RESUMED_BAR).resume?.arm[0]
+      if (stem === undefined) throw new Error('premise: the resume icon of the bar is drawn')
+      expect(daysAround(built, stem.x)).toEqual(['2027-01-06', '2027-01-07'])
+      expect(drawnTask(built.loop, PAUSED).resume).toBeNull()
+    })
+  }
 })
 
 // Why: a release in the column of the press crosses no day, so the milestone keeps its day on either half (PE-6).
