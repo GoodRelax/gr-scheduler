@@ -290,8 +290,8 @@ function isSameCopy(a: SelectionCopied | null, b: SelectionCopied): boolean {
 // Why: rewriting a carried value with the one it already holds changes nothing, so the held reference stays (SF-3, SD-3).
 /** @purity pure */
 function selectedAs(values: SelectionValues, objects: Selection): Selection {
-  const current = values.currentSelectionState
-  return current.kind === 'objectsSelected' && isSameSelection(current.selectedObjects, objects) ? current.selectedObjects : objects
+  const held: Selection | undefined = 'selectedObjects' in values.currentSelectionState ? values.currentSelectionState.selectedObjects : undefined
+  return held !== undefined && isSameSelection(held, objects) ? held : objects
 }
 
 // Why: the objects a move into objectsSelected carries come from the event; the table copies none of these four by name.
