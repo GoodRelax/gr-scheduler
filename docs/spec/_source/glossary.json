@@ -30235,7 +30235,7 @@
     "ja": "drawnTaskUids"
    },
    "definition": {
-    "en": "The uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group, when a table filters the schedule; the answer leaves drawnTaskUids out when no table filters the schedule.",
+    "en": "The uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks in a folded task group, when a table filters the schedule; the answer leaves drawnTaskUids out when no table filters the schedule.",
     "ja": "日程抽出している表が 1 つでもあるとき、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並び。スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。日程抽出している表が 1 つも無いとき、GRS は drawnTaskUids を答えに書かない。"
    },
    "xGroup": "valueTypes",
@@ -36642,7 +36642,7 @@
     "ja": "readDrawnTasks"
    },
    "definition": {
-    "en": "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out. filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule. Reads only; changes neither the screen nor the document.",
+    "en": "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks in a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out. filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule. Reads only; changes neither the screen nor the document.",
     "ja": "日程抽出している表が 1 つでもあるとき、GRS は、日程抽出がスケジュールキャンバスに描かせるタスク全部の uid の並びを drawnTaskUids に入れて返す。スクロールで画面の外にあるタスクと、折りたたんだタスクグループの中のタスクも入る。日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。GRS は、日程抽出している表のウィンドウの名の並びを、空でも filteringTableWindows に入れて返す。読むだけで、画面も文書も変えない。"
    },
    "xGroup": "members",

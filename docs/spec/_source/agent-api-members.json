@@ -630,7 +630,7 @@
       "返すだけで、画面も文書も書かない"
      ],
      "en": [
-      "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks on a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out.",
+      "When a table filters the schedule, drawnTaskUids lists the uids of every task the filter lets the schedule draw, including tasks scrolled out of view and tasks in a folded task group; when no table filters the schedule, the answer leaves drawnTaskUids out.",
       "filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule.",
       "Reads only; changes neither the screen nor the document."
      ]
