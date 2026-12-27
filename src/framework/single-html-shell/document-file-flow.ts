@@ -925,7 +925,7 @@ function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: type
   }
 }
 
-// Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905
+// Spec: AM-8, FR-022, FR-073, IMPS-904, IMPS-905, OP-20, IMPS-1057
 // Trap: the handed document was read once already; a caller holding that reading passes it.
 /** @purity non-pure */
 export async function takeInHandedDocument(
@@ -938,6 +938,7 @@ export async function takeInHandedDocument(
   const before = hands.readSession()
   hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
   if (hands.readSession() === before) return false
+  const heldBefore = hands.readHeld().document
   try {
     const handedText = jsonFromDocument(incoming)
     const reread = documentFromJson(handedText, GREATEST_KNOWN_SCHEMA_VERSION)
@@ -950,6 +951,13 @@ export async function takeInHandedDocument(
       recountedCount: firstReading?.recountedCount ?? 0,
     })
     return landed
+  } catch (error: unknown) {
+    writePageLog('error', 'taking in a handed document broke', error)
+    // Why: a break after the replace leaves the document landed and heard by watchChanges; nothing in T-233 fits it.
+    // Trap: whether replaceHeldDocument answered true misses a break inside its own tail; compare the held document.
+    if (hands.readHeld().document !== heldBefore) return true
+    hands.raiseNotice(UNLISTED_REASON, null)
+    return false
   } finally {
     hands.endFileOperation(DOCUMENT_OPEN_FAILED)
   }
