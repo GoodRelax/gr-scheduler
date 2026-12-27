@@ -244,6 +244,22 @@ Feature: 表を引く 1 つの関数で、領域の状態を進める（表 T-24
     Then 返った 1 つの Step の中で、ステートマシン C は untouched である
     And 副作用の列は、p を出る出来事の分の後に e2 の分が並ぶ
 
+  Scenario: 子を持つ状態へ移ると、初期の子まで下りる（SF-17）
+    Given ステートマシン taskGroupGrabStateMachine が notGrabbed にいる
+    And 升が notGrabbed から子を持つ grabbed へ移る
+    When その升の出来事を当てる
+    Then ステートマシンは grabbed.grabPressed にいる
+
+  Scenario: 根の升の副作用を、ステートマシンの副作用より先に並べる（SF-16）
+    Given agentApiEnablingStateMachine が enabled にいる
+    When 出来事 agentApiEntryPressed を当てる
+    Then 副作用の列は storeAgentApiEnabling、raiseNotice RS-20 の順である
+
+  Scenario: 立つ升が 2 つあれば、原稿の順で最初の升を取る（SF-13）
+    Given 同じ元の状態と同じ出来事の升が 2 つあり、どちらのガードも立つ
+    When 出来事を当てる
+    Then 原稿の順で先の升の行き先へ移る
+
   Scenario: 自分への遷移では exit と entry を当てない（SF-17）
     Given 状態 q が exit の副作用と entry の副作用を持つ
     When q から q への升を当てる
@@ -264,10 +280,10 @@ Feature: 表を引く 1 つの関数で、領域の状態を進める（表 T-24
 ## 8. ADR-002 の Consequences の変更（前の決めと変える理由）
 
 - **前の決め**: 「性能は、領域を移すたびに `LM-19` の手順で測る」（ADR-002 の Consequences。表 T-285 の `RA-8` も同じ）。
-- **今の決め**: 「性能は、領域を移す取り込みの束ごとに `LM-19` の手順で測る —— 1 つの束に移した領域が複数あっても 1 回とする」。
+- **今の決め**: 「性能は、既にある領域を共有の関数へ移すとき、`develop` への 1 回の push（`04-verification.md` の GT-2 を 1 回通す束）ごとに `LM-19` の手順で測る —— 1 つの束に移した領域が複数あっても 1 回とする（CR-928 で、領域を移すたびに測る決めから変えた）」。ADR の文の中に前の決めを残し、ADR だけを読む人にも分かるようにした（Reviewer の L5）。
 - **変える理由**: (1) 本 CR の後、9 領域が 14 本の PR で表で動く形へ移る。領域ごとに測ると、手元の PC での測りが 9 回増える。(2) 取り込みは Integrator が束で行い、測りも束の頭で行う。束の中の 2 つの PR を別々に測っても、利用者に届く木は束の頭だけである。(3) 共有の関数は、出来事を受けたときだけ動き（表 T-249 の `SF-5`）、毎フレームの道に乗らない。束の中のどの PR が遅くしたかは、束の測りが悪くなったときに分けて測れば足りる。
 - **決めた者**: BOSS-Coordinator（2026-12-27 15:26 JST、段 1 の問 4。コードの内側の決めとして選んだ）。オーナーが覆したら、Consequences の文を前の決めに戻す。
-- 表 T-285 の `RA-8`（領域を 1 つ足すときの段）は「領域を足す」手順の段であり、本 CR は直さない。
+- 表 T-285 の `RA-8`（領域を 1 つ足すときの段）は、新しく足す領域は足すたびに測る、と残し、既にある領域を移すときは束ごと、と 1 文足した（Reviewer の L5）。
 
 ---
 
@@ -321,6 +337,13 @@ python3 -c "import json;from collections import Counter;d=json.load(open('docs/s
 python3 -c "import json;d=json.load(open('docs/spec/_source/state-machines.json'));r=[x for x in d['xRegions'] if x['region']=='fileFlow'][0];print([(e['key'],[c['rows'] for c in e['carries'] if c['name']=='question']) for e in r['events'] if e['key'] in ('documentFileRead','openChoiceAnswered','newDocumentEntryPressed')])"
 grep -n "DISCARD_QUESTION" src/framework/single-html-shell/outcome-notices-and-questions.ts
 
+# 根の升と升の両方に副作用を持つ出来事（guideCursorEntryPressed と agentApiEntryPressed の 2 つ）
+#   state-machines.json の xRegions[].root.transitions のうち effect を持つ出来事ごとに、同じ出来事の升の effect と、
+#   その升が出入りする状態の exit・entry を並べた
+grep -n "storeGuideCursorMode\|storeClearedDualCursor" src/framework/single-html-shell/session-effects.ts   # 195・200 行、() => undefined
+sed -n 135,147p src/use-case/advance-screen-session/agent-api-values.ts                                     # [storeAgentApiEnabling, raiseNotice RS-20]
+grep -n "storeAgentApiEnabling\|'raiseNotice'" src/framework/single-html-shell/session-effects.ts          # どちらも番として積む（TURN_TAKING_EFFECTS）
+
 # 影響
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py T-249
 PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py SD-3
@@ -338,3 +361,27 @@ npm run gen:relations
 bash .claude/skills/spec-graph-check/check.sh
 npm run test
 ```
+
+---
+
+## 14. Reviewer の所見と直し（2026-12-27、頭 `65afb728` の所見。所見の全文は `/mnt/project-files/b-pr237-review/review.md`）
+
+| 所見 | 直し |
+| --- | --- |
+| H1 `SF-16` の並びが `agentApiEntryPressed` で今と逆になる | `session-effects.ts` を読んで確かめた。`storeAgentApiEnabling` と `raiseNotice` はどちらも番として積む副作用で、並びが実行の順になる。`storeAgentApiEnabling` は保存を断られると、その番の中で断りの通知を上げる（`frame-loop.ts` の 746〜750 行、`writeBrowserStored` の 3 つ目の引数）。並びが逆になると、保存を断られたときに立つ 2 枚の通知の順が入れ替わる。⇒ 利用者に見える違いが出るので、`SF-16` を「根の升 → ステートマシン → 続けて当てた出来事」に変え、今の並びを保った。根の升と升の両方に副作用を持つ出来事はほかに `guideCursorEntryPressed` だけで、その並びは入れ替わるが、2 つの手はどちらも何もしない（5.1 の違い 5） |
+| H2 引数を組む関数・運ぶ値を組む関数の受ける物 | `SF-15`・`SF-16` と 5.2 の `SS-9` に書いた（引数: 前の状態・出来事・移った後の状態。運ぶ値: 前の状態・出来事） |
+| M1 初期の子へ下りる | `SF-17` に書いた（下りた道の entry も当てる） |
+| M2 根の升のガードと根の値を書く関数 | `SF-13`（根の升も前の状態で選ぶ）と `SF-12`（立った根の升があるときだけ呼び、立った升を渡す）に書いた |
+| M3 升が 2 つ立つとき・「根の側」 | `SF-13` と `SS-7` に「原稿の順で最初」を書いた。`SS-7` は「葉から外側の親へ」にした |
+| M4 `text-entry-surfaces.ts` の 9 個 | 5.3 の表を `screen-surfaces.ts` 10 個と `text-entry-surfaces.ts` 9 個に分け、6 つの表を `screen-values.ts` が合わせると書いた |
+| M5 import の輪・`windowHidden` | 5.3 に「道具を引数で受ける関数を出す・`screen-values.ts` から読むのは型だけ」と書き、共有の関数に `windowHidden` と `EXIT_EFFECTS_OF_SHOWN` を足した |
+| M6 置き方の決まり・移す途中の型の検査 | 5.3 に組の順の決まりを、5.4 に「移す途中は表で動かす出来事が要る名だけに型の検査を当ててよい」を書いた |
+| M7 `SU-3` | 5.2（1 足す）と 5.3（5 足す）に書いた。P1 と S0 のぶつかりは Integrator が解く |
+| L1 `in` は下の状態も | `SF-14` に書いた |
+| L2 entry が起こす出来事・続けて起こす出来事 | `SF-17` に「exit か entry が起こす」「続けて当てた出来事がまた起こすときも同じ 1 段の中で」を書いた |
+| L3 `RA-3` の「だけ」 | 「3 つの表と、ガードの式が呼ぶ名の付いた関数である」にした。試験が字のまま読む次の文は残した |
+| L4 `SD-3` の ⭐ | 頭に「共有の関数へ移した領域では」を足した |
+| L5 ADR の前の決め・「束」・`RA-8` | ADR の文に前の決めと「束」の中身（`develop` への 1 回の push、GT-2 を 1 回通す単位）を書き、`RA-8` に足すときと移すときの違いを書いた |
+| L6 EARS の形 | 4 節の `SF-14` を `When`、`SF-18` を `When` にした |
+| L7 `cellOf` | `transitionCellOf` にした（5.2） |
+
