@@ -36,8 +36,11 @@ const A_MOMENT = '2026-10-04T09:00:00'
 const FR_057_STAMPS =
   '`CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書くとき、`GRS` は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。'
 // Spec: IMPS-910
+// Why: CR-931 matches a command row to a held row by its days, not its place, so a deleted row moves no other row's time.
 const FR_057_KEEPS =
-  '`CM-39` を受けて文書へ書くとき、`GRS` は、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並びで同じ位置の行）と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
+  '`GRS` は、引き合わせた元の行と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
+const FR_057_MATCHES =
+  '`CM-39` を受けて文書へ書くとき、`GRS` は、命令の例外日を命令の並びの順に 1 つずつ、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並び）のうちまだ引き合わせていない行と引き合わせること'
 const CM_39_POINTS = '例外日の `fromDate` ／ `toDate` の時刻は、本命令を受けて文書へ書く側が揃える'
 // Spec: DV-8, T-059
 // Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
@@ -110,6 +113,7 @@ describe('CR-649 the manuscript as these cases read it', () => {
   it('FR-057 / CM-39 (T-108): the writer stamps added rows and moved columns, and keeps a same-day column', () => {
     expect(REQUIREMENTS).toContain(FR_057_STAMPS)
     expect(REQUIREMENTS).toContain(FR_057_KEEPS)
+    expect(REQUIREMENTS).toContain(FR_057_MATCHES)
     expect(cellsOf('T-108', 'CM-39')).toContain(CM_39_POINTS)
   })
 
