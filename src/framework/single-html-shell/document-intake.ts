@@ -261,16 +261,60 @@ function convertedDatesOf(schedule: ScheduleData, toMinutes: number, fromMinutes
 // Why: each value is converted once, to the time zone of the document it lands in (toZone), from its own offset or else
 // from fromMinutes; a value no conversion reads is left for IV-14 (FR-341). The first told value is the input's first.
 /** @purity pure */
-export function withDateTimesConverted(incoming: Document, toZone: string, fromMinutes: number): ConvertedDateTimes {
+export function withDateTimesConverted(
+  incoming: Document, toZone: string, fromMinutes: number, isLanding: (place: DatePlace) => boolean = isEveryPlaceLanding,
+): ConvertedDateTimes {
   const toMinutes = zoneClockOf(toZone).offsetMinutes
   const found = convertedDatesOf(incoming.scheduleData, toMinutes, fromMinutes)
   if (found.length === 0) return { document: incoming, count: 0, told: null, zoneConverted: 0 }
   const scheduleData = structuredClone(incoming.scheduleData)
   for (const one of convertedDatesOf(scheduleData, toMinutes, fromMinutes)) (one.row as Record<string, unknown>)[one.place.column] = one.converted
-  const told = found.filter((one) => one.isTold)
+  const told = found.filter((one) => one.isTold && isLanding(one.place))
   const first = told[0]
   const value = first === undefined ? null : { place: first.place, value: first.value, converted: first.converted, zone: toZone, fromZone: null }
-  return { document: { ...incoming, scheduleData }, count: told.length, told: value, zoneConverted: found.length - told.length }
+  return { document: { ...incoming, scheduleData }, count: told.length, told: value, zoneConverted: found.filter((one) => !one.isTold && isLanding(one.place)).length }
+}
+
+/** @purity pure */
+function isEveryPlaceLanding(): boolean {
+  return true
+}
+
+export type LandingChoice = 'replace' | 'merge' | 'baseline'
+
+const PROFILE_DATE_COLUMNS: ReadonlySet<string> = new Set(['creationDate', 'startDate'])
+
+const BASELINE_DATE_COLUMNS: ReadonlySet<string> = new Set(DATE_COLUMNS.BaselineTask)
+
+const ANNOTATION_AT = /^\/scheduleData\/(commentBoxes|highlightBoxes)\/(\d+)\//
+
+// Spec: RS-112, MG-4, MG-12, OP-9, FR-015
+// Why: RS-112 and RS-113 count, and RS-112 names, only a value that enters the document; a merge keeps the open project's dates, statusDate,
+// baseline and annotations of a shared id, and an overlay takes only the start and finish of a task the document holds.
+/** @purity pure */
+export function landingPlacesOf(current: ScheduleData, incoming: ScheduleData, choice: LandingChoice): (place: DatePlace) => boolean {
+  if (choice === 'replace') return isEveryPlaceLanding
+  const taskUids = new Set((current.tasks ?? []).map((task) => task.uid))
+  const project: Readonly<Record<string, unknown>> = { ...current.project }
+  const heldIds = {
+    commentBoxes: new Set((current.commentBoxes ?? []).map((box) => box.id)),
+    highlightBoxes: new Set((current.highlightBoxes ?? []).map((box) => box.id)),
+  }
+  /** @purity pure */
+  const isTaskPlace = (place: DatePlace): boolean => place.entity === 'task' || place.entity === 'milestone'
+  /** @purity pure */
+  const isOverlaid = (place: DatePlace): boolean => isTaskPlace(place) && taskUids.has(place.uid ?? Number.NaN) && BASELINE_DATE_COLUMNS.has(place.column)
+  /** @purity pure */
+  return (place) => {
+    if (choice === 'baseline') return isOverlaid(place)
+    if (place.entity === 'baselineTask') return false
+    if (place.entity === 'project') return PROFILE_DATE_COLUMNS.has(place.column) && project[place.column] === undefined
+    const listed = ANNOTATION_AT.exec(place.at)
+    if (listed === null) return true
+    const list = listed[1] as keyof typeof heldIds
+    const box = incoming[list]?.[Number(listed[2])]
+    return box === undefined || !heldIds[list].has(box.id)
+  }
 }
 
 // Spec: IMPS-764, IMPS-2110, BT-1

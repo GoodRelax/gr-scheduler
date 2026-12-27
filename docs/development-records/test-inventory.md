@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 581 | 7429 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 582 | 7436 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 218 | 1462 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1127 | 14192 | 13 | 1 | 14 | 7 |
+| **all** | | | 1128 | 14199 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -723,6 +723,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-920-c1-the-day-japan-india-and-the-us-share-runs-end-to-end.contract.test.ts` | 23 | FR-156, FR-341 | - | - | IC-71, IC-72, IC-73, IV-10, IV-14, MG-4, MG-15, RS-50, RS-112, RS-113, RS-115 | - | - | - | - |
 | `tests/contract/cr-924-a-merge-keeps-the-open-documents-profile-and-settings.contract.test.ts` | 12 | - | VT-2 | T-290 | AM-8, IC-72, IC-95, MG-4, MG-12, MG-14, MG-15, PF-1, PF-7, PF-8, PF-9, RS-115, S-1, S-2, S-3, S-4, S-5, S-6, S-7, U-62 | - | - | - | - |
 | `tests/contract/cr-924-mg-16-a-merge-that-does-not-land-is-told.contract.test.ts` | 5 | - | - | T-233 | IC-97, MG-4, MG-6, MG-12, MG-16, RS-15, S-8 | - | - | - | - |
+| `tests/contract/cr-924-rs-112-and-rs-113-count-only-what-enters.contract.test.ts` | 7 | - | - | - | RS-112, RS-113 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |

@@ -342,18 +342,14 @@ describe('IMPS-764: a settings day and a Column Filter day with an offset open w
 })
 
 describe('MG-15: a merge whose values all carry offsets converts them from their offsets and tells no RS-113', () => {
-  // Why: in the real shape the project's startDate and creationDate are date-times too, so they carry the US offset as well.
-  it('Probe +05:30 runs 12:30 to 20:30 in Japan, RS-112 counts 4 with the project dates and RS-113 is not listed', async () => {
+  // Why: the US project dates convert too, but the open document keeps its own, so RS-112 and RS-113 count none of them (CR-924).
+  it('Probe +05:30 runs 12:30 to 20:30 in Japan, RS-112 counts 2 and RS-113 is not listed', async () => {
     const built = await shellStage({ document: japan() })
-    const base = usFile([{ uid: 11, name: 'Probe', start: '2027-01-12T09:00:00+05:30', finish: '2027-01-12T17:00:00+05:30' }])
-    const project = base.scheduleData.project ?? {}
-    const offsetOf = (value: string | undefined): string | undefined => (value === undefined ? undefined : `${value}-08:00`)
-    const file = { ...base, scheduleData: { ...base.scheduleData, project: { ...project, startDate: offsetOf(project.startDate), creationDate: offsetOf(project.creationDate) } } } as Document
-    expect([project.startDate, project.creationDate].every((one) => one !== undefined), 'premise: the project writes both dates').toBe(true)
+    const file = usFile([{ uid: 11, name: 'Probe', start: '2027-01-12T09:00:00+05:30', finish: '2027-01-12T17:00:00+05:30' }])
     const told = await takenIn(built, 'probe.json', jsonBytes(file), 'IC-72')
     const probe = taskNamed(built, 'Probe')
     expect([probe?.start, probe?.finish]).toEqual(['2027-01-12T12:30:00', '2027-01-12T20:30:00'])
-    expect(told).toContain('時差か小数秒の付いた日時 4 個を')
+    expect(told).toContain('時差か小数秒の付いた日時 2 個を')
     expect(told).not.toContain('取り込んだ文書の時刻を')
   })
 })
