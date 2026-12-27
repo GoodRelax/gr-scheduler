@@ -24,11 +24,13 @@ import {
 
 // Why: no input makes the take-in throw on its own, so a stand-in breaks it at the chosen step (CR-927 section 4).
 type BreakAt = 'nowhere' | 'beforeQuestion' | 'beforeReplace' | 'replaceTail' | 'mergeTail'
-const standIn = vi.hoisted(() => ({ at: 'nowhere' as string }))
+const standIn = vi.hoisted(() => ({ at: 'nowhere' as string, breaks: 0 }))
 
 /** @purity non-pure */
 function breakIf(at: BreakAt): void {
-  if (standIn.at === at) throw new Error(`the stand-in of CR-927 broke the take-in at ${at}`)
+  if (standIn.at !== at) return
+  standIn.breaks += 1
+  throw new Error(`the stand-in of CR-927 broke the take-in at ${at}`)
 }
 
 vi.mock('../../src/use-case/validate-imported-document/validate-imported-document', async (importOriginal) => {
@@ -83,6 +85,7 @@ vi.mock('../../src/use-case/merge-schedules/merge-schedules', async (importOrigi
 
 afterEach(() => {
   standIn.at = 'nowhere'
+  standIn.breaks = 0
 })
 
 const SCHEMA_VERSION = (JSON.parse(TEMPLATE_TEXT) as { grsJsonVersion: string }).grsJsonVersion
@@ -161,6 +164,7 @@ describe('Scenario: SCN-183 a take-in that breaks after the question and before 
     standIn.at = 'beforeReplace'
     await choose(built, control)
     const view = built.last()
+    expect(standIn.breaks, 'premise: the stand-in broke the take-in').toBe(1)
     expect(view.openModal, 'the surface closed').toBeNull()
     expect(built.loop.document(), OP_20_KEEP).toBe(before)
     expect(built.loop.hasUnsavedEdits(), OP_20_KEEP).toBe(true)
@@ -184,6 +188,7 @@ describe('Scenario: SCN-184 a take-in that breaks before the question answers im
     const answering = handOver()
     await expect(answering, 'IMPS-1057: no exception').resolves.toBeDefined()
     const answer = await answering
+    expect(standIn.breaks, 'premise: the stand-in broke the take-in').toBe(1)
     expect(answer.isAccepted, OP_20_ANSWER).toBe(false)
     expect(answer.refusal?.reason, OP_20_ANSWER).toBe('importNotApplied')
     expect(answer.refusal?.cause, 'no cause of AV-3 fits').toBeUndefined()
@@ -201,6 +206,7 @@ describe('Scenario: SCN-185 a take-in that breaks after the replace tells no RS-
   it.each([
     ['replace, inside the tail of replaceHeldDocumentAt (RD-4)', 'IC-71', 'replaceTail'],
     ['merge, inside landImportedDocument (RD-3)', 'IC-72', 'mergeTail'],
+    ['overlay, inside landImportedDocument (RD-3)', 'IC-73', 'mergeTail'],
   ] as const)('a %s lands the document and tells neither RS-15 nor RS-75', async (_way, control, at) => {
     const built = await shellStage()
     const before = built.loop.document()
@@ -210,6 +216,7 @@ describe('Scenario: SCN-185 a take-in that breaks after the replace tells no RS-
     standIn.at = at
     await choose(built, control)
     const view = built.last()
+    expect(standIn.breaks, 'premise: the stand-in broke the take-in').toBe(1)
     expect(built.loop.document(), 'the document landed').not.toBe(before)
     expect(raisedReasons(view), OP_20_AFTER).not.toContain('RS-15')
     expect(raisedReasons(view), OP_20_NOT_RS_75).not.toContain('RS-75')
@@ -228,6 +235,7 @@ describe('IF-3 -- the same break on a file the person opened stays RS-75', () =>
     standIn.at = 'beforeReplace'
     await choose(built, control)
     const view = built.last()
+    expect(standIn.breaks, 'premise: the stand-in broke the take-in').toBe(1)
     expect(built.loop.document()).toBe(before)
     expect(raisedReasons(view)).toContain('RS-75')
     expect(raisedReasons(view)).not.toContain('RS-15')
