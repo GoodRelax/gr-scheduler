@@ -511,7 +511,7 @@ const SHOW_MODE_TRANSITIONS: readonly ShowModeTransition[] = [
 // Why: a guard or target the generated rows name outside this unit is a broken build (RVF-50), so it throws once, here, at load.
 /** @purity pure */
 function guardTermsOf(guard: string | null): readonly GuardTerm<ShowModeGuardName>[] {
-  return (guard === null ? [] : guard.split(' & ')).map((text): GuardTerm<ShowModeGuardName> => {
+  return (guard === null ? [] : guard.split(' & ')).map(/** @purity pure */ (text): GuardTerm<ShowModeGuardName> => {
     const name = text.startsWith('not ') ? text.slice('not '.length) : text
     if (!Object.hasOwn(SHOW_MODE_GUARDS, name)) throw new Error(`table T-328 names a guard this unit does not hold: ${name}`)
     return text === name ? { name: name as ShowModeGuardName } : { name: name as ShowModeGuardName, not: true }
