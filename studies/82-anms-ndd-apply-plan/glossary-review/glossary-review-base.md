@@ -480,7 +480,7 @@
 | 443 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
 | 444 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（24 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（23 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
@@ -508,7 +508,6 @@
 | U-66 | `delayDiagnosisReportWindow` | `Delay Diagnosis Report` | Delay Diagnosis Report Window | 遅延診断レポートウィンドウ | JDG-3512 JDG-3698 |
 | U-65 | `holidaySettingsWindow` | `Holiday Settings` | Holiday Settings Window | 休日設定ウィンドウ | JDG-3356 JDG-3365 JDG-3464 |
 | U-60 | `watermarkUnlockDialog` | `Watermark Unlock` | Watermark Unlock Dialog | 透かし解除ダイアログ | JDG-3356 |
-| U-62 | `importReportDialog` | `Import Report` | Import Report Dialog | インポート結果ダイアログ | JDG-3356 JDG-3363 JDG-4283 JDG-4519 JDG-4768 |
 | U-37 | `watermarkUnlockPassword` | `WatermarkUnlockPassword` | Watermark Unlock Password | 透かし解除パスワード | JDG-4280 |
 
 ## 前の名を別の語が名に使う例（4 件）
@@ -572,7 +571,7 @@
 | U-56 | `Open As Dialog` | `openFileDialog`: `openFileDialog` |
 | U-60 | `Watermark Unlock` | `watermarkUnlockDialog`: `watermarkUnlockDialog` |
 | U-61 | `Difference Review Dialog` | `differenceReviewDialog`: `differenceReviewDialog` |
-| U-62 | `Import Report` | `importReportDialog`: `importReportDialog` |
+| U-62 | `Import Report Dialog` | `importReportDialog`: `importReportDialog` |
 | U-64 | `Search Window` | `searchWindow`: `searchWindow` |
 | U-65 | `Holiday Settings` | `holidaySettingsWindow`: `holidaySettingsWindow` |
 | U-66 | `Delay Diagnosis Report` | `delayDiagnosisReportWindow`: `delayDiagnosisReportWindow` |
