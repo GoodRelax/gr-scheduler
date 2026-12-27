@@ -82,7 +82,7 @@ const EXPECTED_ROWS: readonly (readonly [string, string, readonly string[], stri
   ['AM-16', 'focusTask', ['taskUid: number'], 'FocusOutcome'],
   ['AM-27', 'showOnlyTasks', ['taskUids: readonly number[]'], 'WriteOutcome'],
   ['AM-31', 'runDelayDiagnosis', [], 'WriteOutcome'],
-  ["AM-33", 'closeWindow', ['tableWindow: TableWindowName'], 'WriteOutcome'],
+  ["AM-33", 'closeWindow', ["tableWindow: 'delayDiagnosisReportWindow'"], 'WriteOutcome'],
   ['AM-35', 'closePropertiesPanel', [], 'WriteOutcome'],
   ['AM-17', 'watchChanges', ['receive: ChangeReceiver'], 'WatchOutcome'],
 ]

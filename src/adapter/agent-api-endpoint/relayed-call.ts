@@ -12,7 +12,6 @@ import type {
   DocumentPartName,
   ExportOutcome,
   ImportSource,
-  TableWindowName,
   WriteRequest,
 } from './agent-api-members'
 
@@ -52,7 +51,7 @@ export interface RelayedParams {
   focusTask: { taskUid: number }
   showOnlyTasks: { taskUids: readonly number[] }
   runDelayDiagnosis: {}
-  closeWindow: { tableWindow: TableWindowName }
+  closeWindow: { tableWindow: 'delayDiagnosisReportWindow' }
   closePropertiesPanel: {}
   // Why: the relay reads waitMilliseconds itself; the page only subscribes.
   watchChanges: {}

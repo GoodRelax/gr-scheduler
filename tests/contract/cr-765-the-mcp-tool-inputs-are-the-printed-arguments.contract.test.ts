@@ -45,7 +45,7 @@ const WRITE_REQUEST_KEYS = ['expectedStamp', 'commands']
 
 const NUMBER_LIST = 'readonly number[]'
 const STRING_LIST = 'readonly string[]'
-const STRING_CHOICES = /^'[^']+'( \| '[^']+')+$/
+const STRING_CHOICES = /^'[^']+'( \| '[^']+')*$/
 
 // Spec: AM-33, PN-12
 const enumValueOf = (command: string, value: string): readonly string[] => {

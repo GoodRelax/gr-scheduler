@@ -27,7 +27,6 @@ import type {
   ImportOutcome,
   SearchWindowPage,
   WriteRequest,
-  TableWindowName,
 } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import type { RelayedParams } from '../../src/adapter/agent-api-endpoint/relayed-call'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -223,7 +222,7 @@ describe('RelayedParams: what the relay carries to each member is the argument c
     expectTypeOf<RelayedParams['readDelayDiagnosis']>().toEqualTypeOf<{ parts: readonly DelayDiagnosisPartName[]; limit: number }>()
     expectTypeOf<RelayedParams['applyFixProposals']>().toEqualTypeOf<{ expectedStamp: Stamp; fixProposalKeys: readonly string[] }>()
     expectTypeOf<RelayedParams['runDelayDiagnosis']>().toEqualTypeOf<{}>()
-    expectTypeOf<RelayedParams['closeWindow']>().toEqualTypeOf<{ tableWindow: TableWindowName }>()
+    expectTypeOf<RelayedParams['closeWindow']>().toEqualTypeOf<{ tableWindow: 'delayDiagnosisReportWindow' }>()
     expectTypeOf<RelayedParams['closePropertiesPanel']>().toEqualTypeOf<{}>()
   })
 

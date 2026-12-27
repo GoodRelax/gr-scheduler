@@ -6,6 +6,7 @@ import {
   type WriteOutcome,
 } from '../../src/adapter/agent-api-endpoint/agent-api-members'
 import type { AgentSnapshot } from '../../src/adapter/agent-api-endpoint/snapshot-source'
+import { mcpToolList } from '../../src/adapter/mcp-tool-translator/mcp-tool-translator'
 import { DEFAULT_TASK_GROUP_NAME } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { NOT_STORED_LIMITS, type EditHistory } from '../../src/entity/document-model/edit-history/edit-history'
@@ -194,6 +195,12 @@ describe('AM-33 closeWindow -- closes the report window or the properties panel 
     const refusal = refusalOf(apiOf(stateOf(ONE_PARENT())).closeWindow('delayDiagnosisReportWindow'))
 
     expect(refusal['reason']).toBe('notImplemented')
+  })
+
+  it('the MCP input offers delayDiagnosisReportWindow as the only tableWindow, so an AI is not shown a name the call refuses', () => {
+    const tool = mcpToolList().find((one) => one.name === 'closeWindow')
+
+    expect(tool?.inputSchema.properties['tableWindow']).toMatchObject({ type: 'string', enum: ['delayDiagnosisReportWindow'] })
   })
 })
 
