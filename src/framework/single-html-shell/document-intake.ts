@@ -304,8 +304,7 @@ export function landingPlacesOf(current: ScheduleData, incoming: ScheduleData, c
   const isTaskPlace = (place: DatePlace): boolean => place.entity === 'task' || place.entity === 'milestone'
   /** @purity pure */
   const isOverlaid = (place: DatePlace): boolean => isTaskPlace(place) && taskUids.has(place.uid ?? Number.NaN) && BASELINE_DATE_COLUMNS.has(place.column)
-  /** @purity pure */
-  return (place) => {
+  return /** @purity pure */ (place) => {
     if (choice === 'baseline') return isOverlaid(place)
     if (place.entity === 'baselineTask') return false
     if (place.entity === 'project') return PROFILE_DATE_COLUMNS.has(place.column) && project[place.column] === undefined
