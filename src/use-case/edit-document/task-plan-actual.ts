@@ -29,7 +29,6 @@ import {
   type DateTimeSide,
   type MspdiValue,
   type Passthrough,
-  type ProgressStatus,
   type Project,
   type ScheduleData,
   type Task,
@@ -300,6 +299,8 @@ export function planDatesEdited(task: Task, data: ScheduleData, within: WorkingC
   const kept = unslacked.map(([name, value]): [string, MspdiValue] => [name, rebuilt.get(name) ?? value])
   return pinnedToStart(withPassthrough(task, kept), data, span)
 }
+
+type ProgressStatus = ProgressStatusPlacement['progressStatus']
 
 type ProgressDate = 'actualStart' | 'stop' | 'resume' | 'actualFinish'
 

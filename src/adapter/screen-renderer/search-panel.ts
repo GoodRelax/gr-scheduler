@@ -12,7 +12,6 @@ import {
   type ScheduleData,
   type SearchRows,
   type Task,
-  type ProgressStatus,
   type TaskSearchRow,
 } from '../../entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
@@ -91,6 +90,8 @@ const TEXT_SIZE_ENTRY: IconId = 'IC-127'
 type SearchTable = SearchPanelSession['table']
 
 type SearchColumn = (typeof displayWords.searchColumns)[number]['specTableRowId']
+
+type ProgressStatus = TaskSearchRow['progressStatus']
 
 const STATUS_COLUMN: SearchColumn = 'SQ-5'
 
