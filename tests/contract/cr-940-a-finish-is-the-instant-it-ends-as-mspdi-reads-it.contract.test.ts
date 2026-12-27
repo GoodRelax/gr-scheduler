@@ -595,6 +595,27 @@ describe('Scenario Outline: A milestone dragged into a day column lands on that 
   }
 })
 
+// Why: a release in the column of the press crosses no day, so the milestone keeps its day on either half (PE-6).
+const STRAIGHT_DOWN_PX = 12
+
+describe('Scenario Outline: A milestone dragged straight down keeps its day, whichever half of the diamond the person grabs (IMPS-1603, PE-6)', () => {
+  for (const kind of [NORMAL, MIDNIGHT]) {
+    for (const half of ['left', 'right'] as const) {
+      it(`defaultFinishTime ${kind.finishTime}, the ${half} half grabbed, let go straight below in the same day column: the day stays 2027-01-05`, () => {
+        const built = stage(documentOf(kind))
+        const before = taskIn(built.loop.document(), SHIP)
+        const grab = grabPointOnHalf(built, SHIP, half)
+        expect(dayUnder(built.loop, grab.x), 'premise: the halves lie over two day columns')
+          .toBe(half === 'left' ? '2027-01-04' : '2027-01-05')
+        built.drag(grab.x, grab.y, grab.x, grab.y + STRAIGHT_DOWN_PX)
+        const ship = taskIn(built.loop.document(), SHIP)
+        expect(shownDay(ship.start, finishSideDayOf)).toBe('2027-01-05')
+        expect([ship.start, ship.finish], 'GRS writes no new start or finish').toEqual([before.start, before.finish])
+      })
+    }
+  }
+})
+
 // Why: in a normal document (finish 17:00:00) the finish-side day and the date text name the same day, so the
 // readers answer as before; only the two writers CR-940 section 5 names write another value (BGQA124).
 const NORMAL_DOCUMENT_BEFORE_AND_AFTER: readonly { readonly entry: string; readonly before: string; readonly after: string }[] = [
