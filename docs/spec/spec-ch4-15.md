@@ -42,8 +42,8 @@
 | IMPS-1015 | 公式運用の前 | `_assets/tbl-settings.md` の 表 T-206 の `S-541` が `null` の間（公式運用の前）、`GRS` は、バージョンを上げても古い形の文書を読み替えないこと —— スケジュールデータの群が合わない文書は、`IMPS-1007` のとおりバージョンによらず文書ごと拒み、`05-07-design.md` の 表 T-297 に行を足さない。<br>⚠️ `S-541` が `null` の間も、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）は、CR-851 が足した 1 行（α の文書を文書ごと拒む `refused` の行）から始まり、CR-851 の後に文書の形を変える変更が、変えた鍵 1 つにつき 1 行を足す —— `S-541` が `null` の間、`GRS` は台帳の行で古い形の文書を読み替えない（1 文目）。 | FR-073 |
 | IMPS-1016 | 公式運用の後 | ⚠️ `S-541` が `null` でない間（公式運用の後）、`GRS JSON` の形を変える変更は、変えた鍵ごとに、刊行するスキーマの変更の台帳（`05-07-design.md` の Chapter 6.2）へ 1 行を足す。<br>`S-541` が `null` でない間も、`GRS` は、台帳の行で古い形の文書を `GRS` の中で読み替えないこと（BGQA74 の問 4、JDG-4710） —— メジャーが下の文書は古すぎるバージョンとして断って変換のページへ案内し（`IMPS-2095`）、メジャーが同じでマイナーが古い文書はバージョンが同じ文書と同じに読む（`IMPS-2097`）。<br>台帳の行は、変換のページと AI が古い形を読み替えるために持つ。 | FR-073 |
 | IMPS-2094 | 新しすぎるバージョン | もし開いた文書の `grsJsonVersion` のメジャーが、動いている造りの知る最大のバージョン（`newestKnownGrsJsonVersion`）のメジャーより大きい場合、`GRS` は、中身を調べずに文書を拒み、表 T-233 の `RS-64` を告げること。<br>`Agent API` で拒むとき、`GRS` は、理由の区分を `grsJsonVersionTooNew` とし、`newestKnownGrsJsonVersion` を添え、`documentFaults` を添えないこと。 | FR-073 |
-| IMPS-2095 | 古すぎるバージョン | もし開いた文書の `grsJsonVersion` のメジャーが、動いている造りの読む最も古いバージョン（`oldestReadableGrsJsonVersion`）のメジャーより小さい場合か、文書が `grsJsonVersion` を持たない場合、`GRS` は、文書を拒み、表 T-233 の `RS-91` を告げること。<br>`Agent API` で拒むとき、`GRS` は、理由の区分を `grsJsonVersionTooOld` とし、`oldestReadableGrsJsonVersion` と `converterUrl`（`_assets/tbl-settings.md` の 表 T-206 の `S-638`）を添えること。<br>`GRS` は、`oldestReadableGrsJsonVersion` を、`newestKnownGrsJsonVersion` のメジャーに `.0.0` を付けたバージョンとすること。 | FR-073 |
-| IMPS-2096 | 書式に合わないバージョン | もし開いた文書の `grsJsonVersion` が `IMPS-1012` の書式に合わない場合、`GRS` は、バージョンを比べずに文書を拒み、表 T-233 の `RS-25` を告げること。<br>`Agent API` で拒むとき、`GRS` は、理由の区分を `schemaViolation` とすること。 | FR-073 |
+| IMPS-2095 | 古すぎるバージョン | もし開いた文書の `grsJsonVersion` のメジャーが、動いている造りの読む最も古いバージョン（`oldestReadableGrsJsonVersion`）のメジャーより小さい場合か、文書が `grsJsonVersion` を持たず、`schemaVersionUtc`（先行 β の印）か `schemaVersion`（α の印）を持つ場合、`GRS` は、文書を拒み、表 T-233 の `RS-91` を告げること。<br>`Agent API` で拒むとき、`GRS` は、理由の区分を `grsJsonVersionTooOld` とし、`oldestReadableGrsJsonVersion` と `converterUrl`（`_assets/tbl-settings.md` の 表 T-206 の `S-638`）を添えること。<br>`GRS` は、`oldestReadableGrsJsonVersion` を、`newestKnownGrsJsonVersion` のメジャーに `.0.0` を付けたバージョンとすること。 | FR-073 |
+| IMPS-2096 | 書式に合わないバージョンと、バージョンの印の無い文書 | もし開いた文書の `grsJsonVersion` が `IMPS-1012` の書式に合わない場合、`GRS` は、バージョンを比べずに文書を拒み、表 T-233 の `RS-25` を告げること。<br>もし開いた文書が `grsJsonVersion`・`schemaVersionUtc`・`schemaVersion` のどれも持たない場合、`GRS` は、文書を拒み、表 T-233 の `RS-25` を告げること。<br>`Agent API` で拒むとき、`GRS` は、理由の区分を `schemaViolation` とすること。 | FR-073 |
 | IMPS-2097 | 古いマイナーの文書 | `GRS` は、`grsJsonVersion` のメジャーが動いている造りの知る最大のバージョンと同じで、造りの知る最大のバージョンより古い文書を、バージョンが同じ文書（`IMPS-2012`）と同じに読むこと。 | FR-073, FR-382 |
 | IMPS-2012 | 壊れた所 | `GRS` は、バージョンが同じ文書（形式のバージョンが、動いている造りの知る最大のバージョンに等しい文書）のスケジュールデータの群のうち、次の 2 つを壊れた所として数えること。<br>① 知らない列 —— 動いている造りのスキーマ（`_source/grs-document.schema.json`）に無い鍵。<br>② 型の合わない値 —— `Task` の行（`scheduleData.tasks` の要素 1 つ）の中の、型か列挙がスキーマに合わない値。 | FR-382 |
 | IMPS-2013 | 壊れた所に数えないもの | `GRS` は、次のものを壊れた所に数えないこと —— 欠けている鍵、`Task` の行の外の型の合わない値、`uid` が整数として読めない `Task` の行の型の合わない値。<br>`GRS` は、壊れた所に数えない不一致を 1 つでも持つ文書を、`IMPS-1007` のとおり文書ごと拒むこと。 | FR-382 |
@@ -70,9 +70,10 @@
 `IMPS-1014` —— 同じバージョンのまま形が変わると、新しい形の文書を古い造りが理由の分からない `RS-25` で拒む。  
 バージョンが新しければ、古い造りはバージョンが新しいことを告げ、最新版を入手する所を案内できる（`FR-361`）。  
 `IMPS-2094` —— メジャーが上がった文書は、今ある項目の意味が変わっているので、古い造りが中身を調べても正しく読めたとは言えない（JDG-4702）。  
-`IMPS-2095` —— メジャーが下の文書と、`grsJsonVersion` を持たない文書（α の文書と、`1.0.0` より前の先行 β の文書）は、変換器で今の形に変える（JDG-4699・JDG-4702）。  
+`IMPS-2095` —— メジャーが下の文書と、`grsJsonVersion` を持たずに先行 β か α の印を持つ文書（`1.0.0` より前の先行 β の文書と、α の文書）は、変換器で今の形に変える（JDG-4699・JDG-4702）。  
 読む最も古いバージョンはメジャーから定まるので、人が別に決める値にしない。  
 `IMPS-2096` —— 書式に合わない値は、新しいとも古いとも言えない。  
+`IMPS-2096` —— 3 つの印のどれも持たない JSON は `GRS` の文書だと言えず、変換のページも同じファイルを「GRS JSON ではない」と断るので、`RS-91` で変換のページへ案内すると、利用者は行き止まりになる。  
 `IMPS-2097` —— マイナーは任意の鍵を足すだけなので、古いマイナーの文書は造りのスキーマにある鍵だけを持つ。  
 古いマイナーを古い形として断ると、壊さない変更でも開けなくなる（CR-905 の 0 節 ③ の 2）。  
 値の置き場は 表 T-052 の `DR-4` の 1 か所である —— バージョンの決め方と上げ方は `docs/development-rules/10-versions.md` の表が持つ（CR-822、CR-905）。  
