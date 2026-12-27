@@ -176,8 +176,8 @@ const usResults = (): Document => usFile([
   { uid: 12, name: 'Bug found', start: '2027-01-12T15:00:00', finish: '2027-01-12T15:00:00', milestone: true },
 ])
 
-const RS_113_JA = '取り込んだ文書の時刻を、UTC-08:00 から、開いている文書のタイムゾーン（UTC+09:00）の時刻に直しました'
-const RS_115_NAME_JA = '取り込んだ文書と値が違っていた プロジェクト名 は、開いている文書の値のままにしました'
+const RS_113_JA = 'インポートした文書の時刻を、UTC-08:00 から、開いている文書のタイムゾーン（UTC+09:00）の時刻に直しました'
+const RS_115_NAME_JA = 'インポートした文書と値が違っていた プロジェクト名 は、開いている文書の値のままにしました'
 const UNDO = keyOfRow('SK-6')
 
 describe('MG-15 end to end: the US results merged into the Japan plan land in Japan time', () => {
@@ -248,8 +248,8 @@ describe('MG-15 for MSPDI: a merged MSPDI holds no time zone, so its values read
       const startOf = (uid: number) => built.loop.document().scheduleData.tasks?.find((one) => one.name === `M${uid}`)?.start
       expect([startOf(31), startOf(32)]).toEqual(['2027-01-04T09:00:00', '2027-01-04T05:30:00'])
       expect(told).toContain('時差か小数秒の付いた日時 1 個を、文書のタイムゾーン（UTC+05:30）の時刻に直しました')
-      expect(told).not.toContain('取り込んだ文書の時刻を')
-      expect(told, 'MG-4: the MSPDI Name and StartDate differ, and the open document keeps its own').toMatch(/取り込んだ文書と値が違っていた プロジェクト名、プロジェクト開始 は/)
+      expect(told).not.toContain('インポートした文書の時刻を')
+      expect(told, 'MG-4: the MSPDI Name and StartDate differ, and the open document keeps its own').toMatch(/インポートした文書と値が違っていた プロジェクト名、プロジェクト開始 は/)
     } finally {
       vi.restoreAllMocks()
     }
@@ -350,7 +350,7 @@ describe('MG-15: a merge whose values all carry offsets converts them from their
     const probe = taskNamed(built, 'Probe')
     expect([probe?.start, probe?.finish]).toEqual(['2027-01-12T12:30:00', '2027-01-12T20:30:00'])
     expect(told).toContain('時差か小数秒の付いた日時 2 個を')
-    expect(told).not.toContain('取り込んだ文書の時刻を')
+    expect(told).not.toContain('インポートした文書の時刻を')
   })
 })
 

@@ -623,11 +623,14 @@
     "returns": "DrawnTasks",
     "carries": {
      "ja": [
-      "いまスケジュールキャンバスに描いているタスクの `uid` の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積 —— 日程抽出している表が 1 つも無ければ `null`）と、日程抽出している表の名（`searchWindow`・`delayDiagnosisReportWindow`・`resourceListWindow`）の並びを返す。",
+      "日程抽出している表が 1 つでもあるとき、GRS は、いまスケジュールキャンバスに描いているタスクの uid の並び（`01-04-requirements.md` の 表 T-353 の `TV-1` の積）を drawnTaskUids に入れて返す。",
+      "日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。",
+      "GRS は、日程抽出している表のウィンドウの名（`searchWindow`・`delayDiagnosisReportWindow`・`resourceListWindow`）の並びを、空でも filteringTableWindows に入れて返す。",
       "返すだけで、画面も文書も書かない"
      ],
      "en": [
-      "The uids of the tasks the schedule draws now, or null when no table filters the schedule, and the names of the tables that do.",
+      "When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out.",
+      "filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule.",
       "Reads only; changes neither the screen nor the document."
      ]
     },
@@ -760,18 +763,19 @@
       "インポートと合流。",
       "⭐ 人に合流の 3 択（`OP-3`、`U-61`）を出したときは、答えを待たずに `ImportOutcome`（`AV-15`）の「人に問うたとき」を返す（表 T-035 の `AG-12` の ⑥）。",
       "GRS は、人の選択の結果を AI へ送らない。",
-      "着地した取り込みは人自身の編集として書かれ、watchChanges が人自身の編集を知らせる。",
-      "人がやめたとき、または GRS が取り込みを断ったとき、GRS は何も書かず、watchChanges は何も知らせない。",
-      "だから watchChanges だけを待たない。",
-      "取り込みが着地したかどうかは、readStamp の刻印を呼び出しの前の刻印と比べ、readDocument で文書を読んで確かめる。"
+      "GRS が合流か前回予定の重ねを文書に反映したとき、GRS は結果を人自身の編集として書き、watchChanges が人自身の編集を知らせる。",
+      "GRS が置き換えを文書に反映したとき、文書は入ってきた文書の刻印をそのまま持つので、watchChanges は置き換えを知らせないことがある。",
+      "人がやめたとき、または GRS がインポートを断ったとき、GRS は何も書かず、watchChanges は何も知らせないので、AI は watchChanges だけを待たない。",
+      "GRS がインポートを文書に反映したかどうかは、AI が、readStamp の刻印を呼び出しの前の刻印と比べ、readDocument で文書を読んで確かめる。"
      ],
      "en": [
       "Imports a document into the open one.",
       "When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome.",
       "GRS does not send you the result of the person's choice.",
-      "A landed import is written as the person's own edit, and watchChanges reports the edit.",
+      "When GRS applies a merge or an overlay, GRS writes the result as the person's own edit, and watchChanges reports the edit.",
+      "When GRS applies a replace, the document keeps the stamp of the incoming document, so watchChanges may report nothing for the replace.",
       "When the person cancels, or GRS refuses the import, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone.",
-      "To see whether the import landed, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument."
+      "To see whether GRS applied the import, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument."
      ]
     },
     "source": {
@@ -792,15 +796,18 @@
      "ja": [
       "人にファイルを開いてもらう —— 問い `QN-17`（`NT-7`）を出し、答えを待たずに `ImportOutcome`（`AV-15`）の「人に問うたとき」を返す（表 T-035 の `AG-12` の ⑥）。",
       "人が続けるを押すと `IC-1` と同じ道（`FR-087`、`OP-3`）でファイルを選ぶダイアログが開く —— ファイルを選ぶのは人である。",
-      "開いた後の書き込みは人の書き込みとして `watchChanges` が知らせる。",
+      "GRS は、人の選択の結果を AI へ送らない。",
       "人がファイルを選ぶと、ページは開き方を人に問う（`OP-3` —— ボタンは `Replace`・`Merge`・`Overlay as Baseline`、`IC-71` 〜 `IC-73`） —— AI はその問いが出ることを人に告げる。",
-      "開き終えたかは `watchChanges` で待つ（か `readStamp` の刻印が変わるまで読む） —— どの文書が開いたかは `readDocument` の `project.title`（画面の文書名）で確かめる。"
+      "人がどちらかの問いでやめたとき、または GRS がファイルを断ったとき、GRS は何も書かず、watchChanges は何も知らせないので、AI は watchChanges だけを待たない。",
+      "ファイルが開いたかどうかは、AI が、readStamp の刻印を呼び出しの前の刻印と比べて確かめる。",
+      "どの文書が開いたかは、readDocument の project.title（画面の文書名）で確かめる。"
      ],
      "en": [
       "Asks the person to open a file: the page shows a question and the call returns at once.",
-      "If the person goes on, the person's own file window opens and the person picks the file; the document the person opens reaches you through watchChanges as the person's edit.",
+      "If the person goes on, the person's own file window opens and the person picks the file. GRS does not send you the result of the person's choice.",
       "After the person picks a file, the page asks the person how to open the file, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect the question.",
-      "To know when the file is in, call watchChanges (or call readStamp until the stamp changes); then read project.title with readDocument to see which document is open."
+      "When the person cancels at either question, or GRS refuses the file, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone.",
+      "To see whether a file was opened, compare the stamp from readStamp with the stamp before the call; then read project.title with readDocument to see which document is open."
      ]
     },
     "source": {
@@ -1640,7 +1647,7 @@
       "name": "cause",
       "type": "'openInProgress' | 'documentInvalid' | 'canceledByUser'",
       "meaning": {
-       "ja": "インポートが着かなかった訳（`importNotApplied` のとき）"
+       "ja": "GRS がインポートを文書に反映しなかった訳（`importNotApplied` のとき）"
       },
       "optional": true
      },
@@ -1786,7 +1793,7 @@
      {
       "type": "'importNotApplied'",
       "meaning": {
-       "ja": "インポートが着かなかった（人が取り消した・開く途中だった・検証を通らなかった）"
+       "ja": "GRS はインポートを文書に反映しなかった（人が取り消した・開く途中だった・検証を通らなかった）"
       }
      },
      {
@@ -2458,7 +2465,7 @@
     "variants": [
      {
       "label": {
-       "ja": "インポートが着いたとき"
+       "ja": "GRS がインポートを文書に反映したとき"
       },
       "fields": [
        {

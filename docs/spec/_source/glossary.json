@@ -13370,7 +13370,7 @@
     "ja": "grsJsonVersion"
    },
    "definition": {
-    "en": "The key of one row of x-grsChanges, the change ledger of the published GRS JSON schema: the GRS JSON version that landed the change. The rows before 1.0.0 carry the UTC time of the pre-release beta.",
+    "en": "The key of one row of x-grsChanges, the change ledger of the published GRS JSON schema: the GRS JSON version that brought in the change. The rows before 1.0.0 carry the UTC time of the pre-release beta.",
     "ja": "刊行する GRS JSON のスキーマの変更の台帳 x-grsChanges の 1 行のキー。その変更を入れた GRS JSON のバージョン。1.0.0 より前の行は、先行 β の UTC の時刻を持つ。"
    },
    "renames": [
@@ -14510,8 +14510,8 @@
     "ja": "インポート結果ダイアログ"
    },
    "definition": {
-    "en": "The Import Report Dialog: tells the results of one load, reason by reason, once the load has landed. It asks nothing; it has one OK.",
-    "ja": "インポート結果ダイアログ: 1 回のインポートの結果を、インポートが着地したときに理由ごとに並べて告げる。何も問わず、OK を 1 つだけ持つ。"
+    "en": "The Import Report Dialog: tells the results of one load, reason by reason, once GRS has applied the load. It asks nothing; it has one OK.",
+    "ja": "インポート結果ダイアログ: 1 回のインポートの結果を、GRS がインポートを文書に反映したときに理由ごとに並べて告げる。何も問わず、OK を 1 つだけ持つ。"
    },
    "xGroup": "screenAreas",
    "xParent": "dialog",
@@ -29665,8 +29665,8 @@
     "ja": "ImportOutcome"
    },
    "definition": {
-    "en": "The answer to an import: landed, with the stamp; pendingQuestion, when GRS gave the person a question and wrote nothing yet; or refused.",
-    "ja": "インポートへの答え。着地したなら刻印を、人に問いを出してまだ何も書いていないなら問うたことを、そうでなければ断りの値を持つ。"
+    "en": "The answer to an import: when GRS applied the import, the stamp; pendingQuestion, when GRS gave the person a question and wrote nothing yet; or refused.",
+    "ja": "インポートへの答え。GRS がインポートを文書に反映したなら刻印を、人に問いを出してまだ何も書いていないなら問うたことを、そうでなければ断りの値を持つ。"
    },
    "renames": [
     {
@@ -29702,8 +29702,8 @@
     "ja": "drawnTaskUids"
    },
    "definition": {
-    "en": "The uids of the tasks the schedule draws now, or null when no table filters the schedule.",
-    "ja": "いま日程表に描いているタスクの uid の並び。日程抽出している表が無ければ null。"
+    "en": "The uids of the tasks the schedule draws now, when a table filters the schedule; the answer leaves drawnTaskUids out when no table filters the schedule.",
+    "ja": "日程抽出している表が 1 つでもあるとき、いま日程表に描いているタスクの uid の並び。日程抽出している表が 1 つも無いとき、GRS は drawnTaskUids を答えに書かない。"
    },
    "xGroup": "valueTypes",
    "checkedBasis": [
@@ -29725,8 +29725,8 @@
     "ja": "filteringTableWindows"
    },
    "definition": {
-    "en": "The names of the tables whose Schedule Filter is on.",
-    "ja": "日程抽出している表の名の並び。"
+    "en": "The table windows that filter the schedule; empty when no table filters the schedule.",
+    "ja": "日程抽出している表のウィンドウの名の並び。日程抽出している表が 1 つも無ければ空。"
    },
    "renames": [
     {
@@ -35081,8 +35081,8 @@
     "ja": "cause"
    },
    "definition": {
-    "en": "Why an import did not land.",
-    "ja": "インポートが着地しなかった理由。"
+    "en": "Why GRS did not apply an import.",
+    "ja": "GRS がインポートを文書に反映しなかった理由。"
    },
    "xGroup": "refusals",
    "checkedBasis": [
@@ -36085,8 +36085,8 @@
     "ja": "readShownTasks"
    },
    "definition": {
-    "en": "The uids of the tasks the schedule draws now, or null when no table filters the schedule, and the names of the tables that do. Reads only; changes neither the screen nor the document.",
-    "ja": "日程表がいま描いているタスクの uid（どの表も日程抽出していなければ null）と、日程抽出している表の名前。読むだけで、画面も文書も変えない。"
+    "en": "When a table filters the schedule, drawnTaskUids lists the uids of the tasks the schedule draws now; when no table filters the schedule, the answer leaves drawnTaskUids out. filteringTableWindows always lists the table windows that filter the schedule, and is empty when no table filters the schedule. Reads only; changes neither the screen nor the document.",
+    "ja": "日程抽出している表が 1 つでもあるとき、GRS は、いま日程表に描いているタスクの uid の並びを drawnTaskUids に入れて返す。日程抽出している表が 1 つも無いとき、GRS は、drawnTaskUids を答えに書かない。GRS は、日程抽出している表のウィンドウの名の並びを、空でも filteringTableWindows に入れて返す。読むだけで、画面も文書も変えない。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36225,8 +36225,8 @@
     "ja": "importDocument"
    },
    "definition": {
-    "en": "Imports a document into the open one. When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome. GRS does not send you the result of the person's choice. A landed import is written as the person's own edit, and watchChanges reports the edit. When the person cancels, or GRS refuses the import, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone. To see whether the import landed, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument.",
-    "ja": "開いている文書へ文書をインポートする。人がインポートの仕方（置き換える、足す、前回予定として重ねる）を選ぶ必要があるときは、呼び出しは「問うた」という答えをすぐに返す。GRS は、人の選択の結果を AI へ送らない。着地した取り込みは人自身の編集として書かれ、watchChanges が人自身の編集を知らせる。人がやめたとき、または GRS が取り込みを断ったとき、GRS は何も書かず、watchChanges は何も知らせない。だから watchChanges だけを待たない。取り込みが着地したかどうかは、readStamp の刻印を呼び出しの前の刻印と比べ、readDocument で文書を読んで確かめる。"
+    "en": "Imports a document into the open one. When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome. GRS does not send you the result of the person's choice. When GRS applies a merge or an overlay, GRS writes the result as the person's own edit, and watchChanges reports the edit. When GRS applies a replace, the document keeps the stamp of the incoming document, so watchChanges may report nothing for the replace. When the person cancels, or GRS refuses the import, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone. To see whether GRS applied the import, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument.",
+    "ja": "開いている文書へ文書をインポートする。人がインポートの仕方（置き換える、足す、前回予定として重ねる）を選ぶ必要があるときは、呼び出しは「問うた」という答えをすぐに返す。GRS は、人の選択の結果を AI へ送らない。GRS が合流か前回予定の重ねを文書に反映したとき、GRS は結果を人自身の編集として書き、watchChanges が人自身の編集を知らせる。GRS が置き換えを文書に反映したとき、文書は入ってきた文書の刻印をそのまま持つので、watchChanges は置き換えを知らせないことがある。人がやめたとき、または GRS がインポートを断ったとき、GRS は何も書かず、watchChanges は何も知らせないので、AI は watchChanges だけを待たない。GRS がインポートを文書に反映したかどうかは、AI が、readStamp の刻印を呼び出しの前の刻印と比べ、readDocument で文書を読んで確かめる。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -36275,8 +36275,8 @@
     "ja": "requestOpenFile"
    },
    "definition": {
-    "en": "Asks the person to open a file: the page shows a question and the call returns at once. If the person goes on, their own file window opens and they pick the file; the document they open reaches you through watchChanges as their edit. After the person picks a file, the page asks them how to open it, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect that question. To know when the file is in, call watchChanges (or call readStamp until the stamp changes); then read project.title with readDocument to see which document is open.",
-    "ja": "人にファイルを開いてもらうよう頼む。ページが問いを出し、呼び出しはすぐに戻る。人が続ければ、人のファイルの窓が開いて人がファイルを選ぶ。人が開いた文書は、人の編集として watchChanges で届く。人がファイルを選ぶと、ページは開き方を「置き換える」「合流させる」「重ねる」のボタンで人に問う。その問いが出ることを人に伝えておく。ファイルが入ったかを知るには watchChanges を呼ぶ（または刻印が変わるまで readStamp を呼ぶ）。そのあと readDocument で project.title を読めば、どの文書が開いているか分かる。"
+    "en": "Asks the person to open a file: the page shows a question and the call returns at once. If the person goes on, the person's own file window opens and the person picks the file. GRS does not send you the result of the person's choice. After the person picks a file, the page asks the person how to open the file, with the buttons Replace, Merge and Overlay as Baseline. Tell the person to expect the question. When the person cancels at either question, or GRS refuses the file, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone. To see whether a file was opened, compare the stamp from readStamp with the stamp before the call; then read project.title with readDocument to see which document is open.",
+    "ja": "人にファイルを開いてもらうよう頼む。ページが問いを出し、呼び出しはすぐに戻る。人が続けるを押すと、人のファイルの窓が開き、人がファイルを選ぶ。GRS は、人の選択の結果を AI へ送らない。人がファイルを選ぶと、ページは開き方を「置き換える」「合流させる」「重ねる」のボタンで人に問う。その問いが出ることを人に伝えておく。人がどちらかの問いでやめたとき、または GRS がファイルを断ったとき、GRS は何も書かず、watchChanges は何も知らせないので、AI は watchChanges だけを待たない。ファイルが開いたかどうかは、AI が、readStamp の刻印を呼び出しの前の刻印と比べて確かめる。どの文書が開いたかは、readDocument の project.title で確かめる。"
    },
    "xGroup": "members",
    "checkedBasis": [
@@ -41217,7 +41217,7 @@
    },
    "definition": {
     "en": "Where a jump landed: a task or a Comment Box.",
-    "ja": "ジャンプが着いた先。タスクかコメントボックス。"
+    "ja": "ジャンプ先。タスクかコメントボックス。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",
@@ -41557,7 +41557,7 @@
    },
    "definition": {
     "en": "The box a jump lands on: the planned shape of a task or the body of a Comment Box.",
-    "ja": "ジャンプが着く箱。タスクの予定の形か、コメントボックスの本文。"
+    "ja": "ジャンプ先の箱。タスクの予定の形か、コメントボックスの本文。"
    },
    "xGroup": "entityComponents",
    "xParent": "layoutEngine",

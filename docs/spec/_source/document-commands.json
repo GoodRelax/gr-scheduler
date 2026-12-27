@@ -123,16 +123,16 @@
      "name": "start",
      "type": "string",
      "meaning": {
-      "ja": "離した所の開始の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはそのタスクが日付の列に今持っている字のどれか —— ほかは `unusableDate` で断る（CR-919）",
-      "en": "Where the start side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or a text that a date property of the task already holds. Any other text is refused with unusableDate."
+      "ja": "離した所の開始の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`）、またはそのタスクが日付の列に今持っている字のどれか —— 日時が `Z` か時差で終わるとき、`GRS` は日時を `scheduleData.scheduleDataTimeZone` の同じ瞬間に換算し、小数秒を捨てる（`IMPS-764`） —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "Where the start side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS), or a text that a date property of the task already holds. When the date-time ends in Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone and drops fractional seconds. Any other text is refused with unusableDate."
      }
     },
     {
      "name": "finish",
      "type": "string",
      "meaning": {
-      "ja": "離した所の終了の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはそのタスクが日付の列に今持っている字のどれか —— ほかは `unusableDate` で断る（CR-919）",
-      "en": "Where the finish side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or a text that a date property of the task already holds. Any other text is refused with unusableDate."
+      "ja": "離した所の終了の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`）、またはそのタスクが日付の列に今持っている字のどれか —— 日時が `Z` か時差で終わるとき、`GRS` は日時を `scheduleData.scheduleDataTimeZone` の同じ瞬間に換算し、小数秒を捨てる（`IMPS-764`） —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "Where the finish side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS), or a text that a date property of the task already holds. When the date-time ends in Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone and drops fractional seconds. Any other text is refused with unusableDate."
      }
     }
    ]
