@@ -306,7 +306,7 @@ const AGENT_API_PARTS: AgentApiValuesTableParts = {
   root: {},
 }
 
-// Spec: SF-2, SF-8, SF-12, T-296
+// Spec: SF-2, SF-8, SF-12, T-296, FR-365
 /** @purity pure */
 export function stepAgentApiValues(values: AgentApiValues, event: AgentApiValuesEvent): AgentApiStep {
   return stepByTable(REGION_TABLE, AGENT_API_PARTS, values, event)

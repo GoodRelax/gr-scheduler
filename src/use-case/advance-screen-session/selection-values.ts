@@ -341,7 +341,7 @@ const SELECTION_PARTS: SelectionValuesTableParts = {
   },
 }
 
-// Spec: SF-2, SF-8, T-293, UN-9
+// Spec: SF-2, SF-8, T-293, UN-9, TC-9, IMPS-1957, IMPS-2044
 /** @purity pure */
 export function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep {
   return stepByTable(REGION_TABLE, SELECTION_PARTS, values, event)

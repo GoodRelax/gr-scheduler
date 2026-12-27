@@ -247,6 +247,7 @@ const TASK_GROUP_NAME_FIELD_TASK_GROUP: FieldEntryFieldRow = 'AT-53'
 const FIELD_ENTRY_PARTS: FieldEntryValuesTableParts = {
   carried: {
     // Why: a landed task names its own uid; an edit begun again keeps the uid of the name that ended.
+    /** @purity pure */
     'createdTaskNamingStateMachine.namingCreatedTask': (values, event) => {
       const naming = values.currentCreatedTaskNamingState
       if (event.type === 'creationLanded') return { createdTaskUid: (event.created as FieldEntryCreatedTask).uid }
@@ -254,6 +255,7 @@ const FIELD_ENTRY_PARTS: FieldEntryValuesTableParts = {
       return { createdTaskUid: naming.kind === 'idle' ? 0 : naming.createdTaskUid }
     },
     // Why: a landed creation asks for the name field of what it made; a focus asked names its own row.
+    /** @purity pure */
     'fieldEditStateMachine.fieldFocusWanted': (_values, event) => {
       if (event.type === 'fieldFocusAsked') return { fieldRow: event.fieldRow }
       return { fieldRow: event.created.kind === 'task' ? TASK_NAME_FIELD_ROW : TASK_GROUP_NAME_FIELD_TASK_GROUP }

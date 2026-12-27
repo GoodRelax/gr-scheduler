@@ -97,7 +97,7 @@ export const emptyInteractionRecordValues: InteractionRecordValues = { ...INTERA
 // raises RS-15 (the table holds its fixed reason), and the record's lines stay with the shell.
 const INTERACTION_RECORD_PARTS: InteractionRecordValuesTableParts = { carried: {}, effects: {}, root: {} }
 
-// Spec: SF-2, SF-8, SF-12, T-295
+// Spec: SF-2, SF-8, SF-12, T-295, IMPS-819
 /** @purity pure */
 export function stepInteractionRecordValues(
   values: InteractionRecordValues,
