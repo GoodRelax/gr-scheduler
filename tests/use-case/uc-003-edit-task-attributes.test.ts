@@ -83,7 +83,7 @@ test('SCN-9 SCN-10 SCN-13 SCN-82 UC-003 edit the attributes of a task (FR-072, T
     await expect(tag).toHaveCount(0)
   })
 
-  await test.step('SCN-9 UC-003.OK: the author opens the display and format settings and sets toggles and theme (IC-17, IC-42, IC-16)', async () => {
+  await test.step('SCN-82 UC-016.OK: the author opens the display and format settings and sets toggles and theme (IC-17, IC-42, IC-16)', async () => {
     await press(page, 'IC-17')
     await expect(page.locator('[data-role="Properties Panel"]')).toHaveAttribute('data-showing', 'documentSettings')
     const before = (await readDocument(page)).documentSettings
