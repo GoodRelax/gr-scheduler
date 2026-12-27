@@ -29628,7 +29628,7 @@
     "ja": "pendingQuestion"
    },
    "definition": {
-    "en": "Which question GRS put to the person: openAsQuestion, the choice in the Open As Dialog of how to open the handed document, or aiOpenFileQuestion, the question about opening a file.",
+    "en": "Which question GRS put to the person: openAsQuestion, the choice in the Open As Dialog of how to open the document that the AI handed over, or aiOpenFileQuestion, the question about opening a file.",
     "ja": "GRS が人に出した問い。開き方の選択ダイアログで渡された文書の開き方を選ぶ問い openAsQuestion か、ファイルを開くことの問い aiOpenFileQuestion。"
    },
    "renames": [

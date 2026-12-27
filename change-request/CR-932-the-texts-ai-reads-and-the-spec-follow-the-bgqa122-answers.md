@@ -10,7 +10,7 @@
 > 新しい ID: `CR-932` だけ。  
 > `CR-932` は、2026-12-27 10:40 UTC に、開いているすべての PR の変わったファイルの名と、本枝の木の検索で 0 件だった。  
 > 新しい外の名: `openAsQuestion` の 1 つだけ（`importDocument` の答えの `pendingQuestion` の値。オーナーが BGQA122 の問 11 の a で認めた）。  
-> 表・行・要求・設定値・知らせの行は 1 つも足さない。付録 A.3 の `OPQ-23` を答えで閉じた。  
+> 表・行・要求・設定値・知らせの行は 1 つも足さない。付録 A.3 の `OPQ-23` は、AI が書く形を答えで決め、`GRS` が書く形だけに絞って残した（13 節）。  
 > スキーマの形とデータの形は変えない（`GRS JSON` のキーと型、命令の欄、`Agent API` の名と型。`pendingQuestion` の型は `string` のまま）。  
 > 残る問い: 0。
 
@@ -36,7 +36,7 @@ AI は、遅れの日数とイナズマ線の違いを言え、思いがけな�
 問 11 —— 表 T-400 の `AV-15` と `AM-8` と表 T-035 の `AG-12` の ⑥ は、`importDocument` が出す問いを「合流の 3 択 `U-61`」と書いていた。3 択を問う面は `Open As Dialog`（`U-56`）なので、3 か所とも直した（`_assets/design-mcp-relay.md` の同じ言い方も直した）。
 
 出たこと（一意に読める）:  
-問 7 の #1 —— 既定の終了時刻が `00:00:00` の文書の終了の書き方を、付録 A.3 の `OPQ-23` が未決にしていた。答え（翌日の `00:00:00`）を `IMPS-909` に書き、`OPQ-23` の行と `FR-054` の未決の印を消した（付録 A.3 の決まり「答えが出たら、答えを本文に書き、印と行を消す」）。  
+問 7 の #1 —— 既定の終了時刻が `00:00:00` の文書の終了の書き方を、付録 A.3 の `OPQ-23` が未決にしていた。答え（AI がタスクの終了を書くときは翌日の `00:00:00`）を `IMPS-909` とスキーマの説明に書いた。`GRS` 自身が日単位で書く終了は、日で読む読み手がずれるので今どおりとし、`OPQ-23` をその形だけに絞って残した（13 節）。  
 問 7 の #5 —— `IMPS-734` は「目盛と日時を見せる基準で見せる」とだけ書き、時刻を表示しないときの日の列を言わなかった。  
 問 7 の #7 —— `IMPS-833` の「タスクグループは対象のもの」は、2 つ以上の帯にまたがるハイライトボックスで 1 つに決まらなかった。
 
@@ -58,10 +58,9 @@ AI は、遅れの日数とイナズマ線の違いを言え、思いがけな�
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
-1. ⭐ **既定の終了時刻 `00:00:00` の読みを、マイルストーン（表 T-350 の `WT-5`）に当てない。**  
-マイルストーンの開始の側は瞬間の日に落ちる（`IMPS-766`）ので、翌日の `00:00:00` で書くと、マイルストーンが翌日へ動いて見える。  
-マイルストーンの開始と終了は、今どおり置いた日の `00:00:00` で書く。  
-問いの文は「AI が終了を書くとき」だったので、終了の側の列（`WT-2`・`WT-4`）だけに当てた。
+1. ⭐ **既定の終了時刻 `00:00:00` の読みは、AI が書くマイルストーンでないタスクの終了（`Task.finish`）だけに当てる**（13 節で絞った）。  
+マイルストーンの開始と終了は、マイルストーンの日の `00:00:00` で書く —— 開始の側は瞬間の日に落ちる（`IMPS-766`）ので、翌日の `00:00:00` で書くとマイルストーンが翌日へ動いて見える。  
+`GRS` が日単位で書く列（人が入れた日・基準日・実績・マイルストーン）は今どおりで、1 日も動かない。
 2. ⭐ **24 時間稼働のカレンダーの書き方（`00:00:00`〜`00:00:00` の 1 本）を、`toTime` の説明に 1 文足した。**  
 問 7 の #1 の「困ること」が挙げた 2 つ目の点で、`IV-24` とコードが既に 24 時間の 1 本と読む（動きは変わらない）。
 3. ⭐ **スロープの 2 列の英語の説明は、「1 日に満たないタスクには付かない」を、コードの判じ（開始の日付から終了の日付までの暦日、`IV-12`）に合わせて「同じ日付に始まり終わるタスクは 0 だけを持てる」と書いた。**  
@@ -73,6 +72,11 @@ AI は、遅れの日数とイナズマ線の違いを言え、思いがけな�
 6. ⭐ **問 12 の文の書式**: オーナーの答えの日本語の文で、バッククォートの無い名（`fromDate`・`toDate`・`WT-6`・`unusableDate`・`Z`）に、同じ文の前の部と同じくバッククォートを付けた。字は変えていない。  
 出典の括弧は、CR-931 の引き合わせの文を差し込んだので「CR-919・CR-920・CR-931」とした。
 7. ⭐ **`AG-12` の ⑥（表 T-035）と `_assets/design-mcp-relay.md` の「合流の 3 択」も直した。** 指示は `AV-15` だったが、同じ面を指す同じ誤りなので 1 回で直した。
+8. ⭐ **問 4 の答え「ずれなければ、継承は解かないに直して閉じる」を、MS Project が書く形の測りで読んだ**（BOSS-Coordinator の判断。オーナーには 2026-12-27 19:18 JST に知らせ、違えば言ってほしいと書いた。答えはまだ無い）。  
+測りの数: MS Project が書く形（プロジェクトカレンダーは基本カレンダー、派生カレンダーは資源のカレンダーだけ）では 14 日中 0 日のずれだった。  
+プロジェクトカレンダーが派生カレンダーを指す形では、子が曜日を 1 つだけ持つと 14 日中 7 日、子が 7 曜日を全部持つと 14 日中 1 日ずれる。子が曜日を持たないと `IV-17` で断る。  
+MS Project はこの形を書かない（材料の report の「根拠」の節）。  
+覆すとき: 派生を指すファイルも「ずれる」と読むなら、材料の report の案 1（インポートでプロジェクトカレンダーだけ継承を平らにする、仕様 1 行・コード 1 ファイル・試験で約 2 時間）を β に入れ、`IMPS-762` の 2 文目と `IV-17` の 3 つ目の ⚠️ を書き直す。
 
 ---
 
@@ -92,9 +96,9 @@ AI は、遅れの日数とイナズマ線の違いを言え、思いがけな�
 | 8 | 問 11 | ⑥ の「合流の 3 択 `U-61` —— 規則は `FR-022`」を「開き方の 3 択 `Open As Dialog`（`U-56`） —— 規則は `OP-3`」に替えた | 表 T-035 の `AG-12` | `docs/spec/spec-ch4-15.md`、`docs/spec/_assets/design-mcp-relay.md` |
 | 9 | 問 8・問 11 | `reasonImportNotApplied` と `pendingQuestion` の定義を直し、`openAsQuestion` の項を足した | — | `docs/spec/_source/glossary.json` |
 | 10 | 問 12 | `exceptions` の説明を答えの文に替え、「一覧の同じ位置の例外日」の所を CR-931 の 4 回の引き合わせの文に替えた | 表 T-108 の `CM-39` | `docs/spec/_source/document-commands.json` |
-| 11 | 問 7 #1（DFC-2697） | `defaultFinishTime` が `00:00:00` のときの書き方を 2 文足した | 表 T-641 の `IMPS-909` | `docs/spec/spec-ch4-13.md` |
-| 12 | 問 7 #1 | 未決の印の文を消した | `FR-054` | `docs/spec/spec-ch4-11.md` |
-| 13 | 問 7 #1 | 行を消した | `OPQ-23` | `docs/spec/A-appendix.md` |
+| 11 | 問 7 #1（DFC-2697） | `defaultFinishTime` が `00:00:00` の文書で、AI が書くタスクの終了の形と、`GRS` の読み方と、`GRS` が書く列は今どおりであることを 3 文足した（13 節で絞った） | 表 T-641 の `IMPS-909` | `docs/spec/spec-ch4-13.md` |
+| 12 | 問 7 #1 | 未決の印の文を消し、印を `IMPS-909` の 3 文目へ移した | `FR-054` | `docs/spec/spec-ch4-11.md` |
+| 13 | 問 7 #1 | 問いを「`GRS` が日単位で書く終了の形」に絞った（AI が書く形は決まった） | `OPQ-23` | `docs/spec/A-appendix.md` |
 | 14 | 問 7 #1 | `defaultFinishTime` と `toTime` の説明（日本語と英語）に 1 文ずつ足した | `AT-155`・`AT-162` | `docs/spec/_source/erd.json` |
 | 15 | 問 7 #2（DFC-2693） | スロープの 2 列の説明（日本語と英語）に暦日の数え方を足した | `AT-40`・`AT-41` | 同じ |
 | 16 | 問 7 #5（DFC-2766） | 時刻を表示しない間の日の列を 1 文足した | 表 T-603 の `IMPS-734` | `docs/spec/spec-ch4-11.md` |
@@ -131,14 +135,15 @@ AI は、遅れの日数とイナズマ線の違いを言え、思いがけな�
 
 頭の 4 文と最後の 1 文はオーナーの答えの文のまま、間の 3 文は CR-931 の文のままである（答えの文の「When the day equals the day of the text that the exception at the same place in the list already holds, GRS keeps the held text.」を替えた）。
 
-`IMPS-909` に足した 2 文:
+`IMPS-909` に足した 3 文（13 節で絞った後）:
 
-> `Project.defaultFinishTime` が `00:00:00` のとき、`GRS` は、既定の終了時刻を 24:00（その日の終わり）と読み、日単位で決める終了の側の列（表 T-350 の `WT-2`・`WT-4`）を、終わる日の翌日の `00:00:00` で書くこと —— 時間帯の `toTime`（`_assets/fig-erd-detail.md` の `AT-162`）の `00:00:00` を 24:00 と読む約束と同じであり、書いた終了は `FR-054` の 表 T-606 の `IMPS-766` のとおり終わる日の終わりに落ちる（利用者の判断）。  
-> `GRS` は、マイルストーンの開始と終了（`WT-5`）に前の文を当てず、今どおり置いた日の `00:00:00` で書くこと —— 翌日の `00:00:00` で書くと、開始の側が落ちる日（`IMPS-766`）が翌日へ動く。
+> `GRS` は、刊行するスキーマの `defaultFinishTime`（`_assets/fig-erd-detail.md` の `AT-155`）の説明で、`Project.defaultFinishTime` が `00:00:00` の文書に `GRS JSON` を書く者（AI）へ、マイルストーンでないタスクの終了（`Task.finish`）を終わる日の翌日の `00:00:00` で書き、マイルストーンの開始と終了をマイルストーンの日の `00:00:00` で書くよう言うこと —— `00:00:00` を 24:00（その日の終わり）と読む約束は、時間帯の `toTime`（`AT-162`）と同じである（利用者の判断）。  
+> `GRS` は、書く者が翌日の `00:00:00` で書いたタスクの終了を、`FR-054` の 表 T-606 の `IMPS-766` のとおり終わる日の終わりと読むこと。  
+> `GRS` は、`GRS` が日単位で決める列（人が入れた日・基準日・実績・マイルストーン）に前の 2 文を当てず、本行の 2 文目の既定の終了時刻を今どおり付けること —— `Project.defaultFinishTime` が `00:00:00` の文書で `GRS` が書く終了の形は、まだ決めていない（未決: OPQ-23）。
 
 スキーマの説明（英語、AI が読む。足した所だけ）:
 
-> `defaultFinishTime`: 00:00:00 means 24:00, the end of the day: GRS then writes a finish that GRS sets by the day as 00:00:00 of the next day, and writes the start and finish of a milestone as 00:00:00 of the milestone's day.  
+> `defaultFinishTime`: When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write the finish of a task that is not a milestone as 00:00:00 of the day after the last day, and GRS reads the finish as the end of the last day; write the start and finish of a milestone as 00:00:00 of the milestone's day.  
 > `toTime`: A working time from 00:00:00 to 00:00:00 covers the whole day, so a calendar that works around the clock gives each working weekday one working time from 00:00:00 to 00:00:00.  
 > `startSlopeCalendarDays`・`finishSlopeCalendarDays`: GRS counts calendar days from the start date to the finish date, and startSlopeCalendarDays plus finishSlopeCalendarDays stays within the calendar days, so a task that starts and finishes on the same date holds 0 in both keys.
 
@@ -194,17 +199,24 @@ Feature: CR-932 the texts the AI reads and the spec follow the BGQA122 answers
     When the person cancels the Open As Dialog of an import the AI handed over before GRS answers the AI
     Then the refusal message is "GRS did not apply the import: the person canceled the import, an open was in progress, or GRS held the import"
 
-  Scenario: A finish set by the day in a document whose default finish time is 00:00:00 ends at the end of the day (IMPS-909, BGQA122 Q7 #1)
-    Given the document holds Project.defaultFinishTime "00:00:00" and a task "Design" from "2027-01-04T00:00:00"
-    When the AI sets the finish of "Design" to the day "2027-01-08"
-    Then GRS writes the finish of "Design" as "2027-01-09T00:00:00"
-    And the Plan Bar of "Design" ends at the end of 2027-01-08
+  Scenario: A task finish the AI writes as next-day 00:00:00 ends at the end of the last day (IMPS-909, IMPS-766, BGQA122 Q7 #1)
+    Given the AI writes a GRS JSON document with Project.defaultFinishTime "00:00:00"
+    And a task "Design" from "2027-01-04T00:00:00" to "2027-01-09T00:00:00"
+    When the person opens the document
+    Then the Plan Bar of "Design" ends at the end of 2027-01-08
 
-  Scenario: A milestone in the same document stays on the milestone's day (IMPS-909, WT-5)
+  Scenario Outline: Days GRS writes by the day do not move in a document whose default finish time is 00:00:00 (IMPS-909, OPQ-23)
     Given the document holds Project.defaultFinishTime "00:00:00"
-    When the AI places a milestone "Review" on the day "2027-01-08"
-    Then GRS writes the start and finish of "Review" as "2027-01-08T00:00:00"
-    And GRS draws "Review" on 2027-01-08
+    When the person enters <what> as the day "2027-01-08"
+    Then GRS writes <column> as "2027-01-08T00:00:00", as before CR-932
+    And <shown> shows the same day as GRS showed before CR-932
+
+    Examples:
+      | what                       | column                         | shown                                       |
+      | the finish of a task       | Task.finish                    | the finish field of the Properties Panel    |
+      | the status date            | Project.statusDate             | the Status Line                             |
+      | the actual finish of a task| Task.actualFinish              | the finish field of the actual              |
+      | a milestone                | Task.start and Task.finish     | the milestone marker                        |
 
   Scenario: The day columns follow the schedule data time zone while the time of day is hidden (IMPS-734, BGQA122 Q7 #5)
     Given the schedule data time zone is UTC+09:00 and the project base time zone is UTC-08:00
@@ -268,7 +280,7 @@ Feature: CR-932 the texts the AI reads and the spec follow the BGQA122 answers
 | 1 | 問 4 | `src/entity/document-model/schedule/working-calendar.ts:123` | 注 `// Why: baseCalendarUid is not walked; the import resolves inheritance once instead of every frame.` を、`// Why: baseCalendarUid is not walked, and the import does not resolve it either: MS Project points the project at a base calendar.` の筋に替える（`IMPS-762`）。動きは変えない |
 | 2 | 問 8 | `src/adapter/agent-api-endpoint/agent-api-members.ts:1154`（`importLandingOutcome`） | `message` を 2 つに分ける。思いがけない失敗（人に問う前に取り込みが壊れた）のときは `'GRS did not apply the import: the import broke partway for an unexpected reason, and the import changed nothing in the document'`、ほかの 3 つの訳のときは `'GRS did not apply the import: the person canceled the import, an open was in progress, or GRS held the import'`。<br>⚠️ 今の道（CR-927）は、人に問う前の失敗でも `road(...)` が `false` を返し、取り消しと見分けない。`ImportLanding` に失敗を見分ける値を足すなど、内側だけで見分ける（外の型 `Refusal` は変えない、`cause` は付けない）。<br>CR-930 の 4.2 の同じ行の直し（`did not land` → `did not apply`）は、本行の 2 つの文で 1 回に当てる |
 | 3 | 問 11 | `src/adapter/agent-api-endpoint/agent-api-members.ts:117`（`AskedSurface`）・`:515`・`:1180`、`src/framework/single-html-shell/document-file-flow.ts:906`（`ASKED_MERGE_SURFACE`）・`:910`・`:916`・`:922`・`:936` | `pendingQuestion` に入る値を `'U-61'` から `'openAsQuestion'` に替える。定数の名 `ASKED_MERGE_SURFACE` は、面の名でなく問いの名を持つので、`OPEN_AS_QUESTION` の筋に替える（`requestOpenFile` の `OPEN_FILE_QUESTION` と対）。<br>試験: `tests/contract/cr-796-s1-calls-that-wait-on-a-person-return-at-once.contract.test.ts` の 94〜161 行（`'U-61'` を期待する 4 か所と型）、`tests/contract/cr-924-a-merge-keeps-the-open-documents-profile-and-settings.contract.test.ts:223`。1.4 節の初めの場面を足す |
-| 4 | 問 7 #1 | `src/entity/document-model/schedule/working-calendar.ts:967-984`（`defaultFinishTimeOf`・`textOfFinishSide`）と、終了の側の列（`WT-2`・`WT-4`）を書くほかの書き手 | `Project.defaultFinishTime` が `'00:00:00'` のとき、終了の側の列を、終わる日の翌日の `00:00:00` で書く（`IMPS-909`）。マイルストーンの開始と終了（`textOfStartSide` の `milestone`、`WT-5`）は今どおり置いた日の `00:00:00`。<br>`GRS JSON` へ書くときも MSPDI へエクスポートするときも同じ（`IMPS-908`）。1.4 節の 4・5 番目の場面を足す。⚠️ 終了の側を読み直す `finishSideDayFrom`（`calendar-day.ts:166`）は翌日の `00:00:00` を前の日の終わりと読むので、読みは直さなくてよい |
+| 4 | 問 7 #1 | （コードの書き手は変えない —— `textOfFinishSide` ほかはそのまま） | ⛔ `textOfFinishSide` を直さない（13 節）。<br>1.4 節の 4・5 番目の場面の試験を足す —— 4 番目は AI が書いた翌日の `00:00:00` の終了を予定バーが終わる日の終わりで描くこと、5 番目は `defaultFinishTime` が `00:00:00` の文書で、人が入れた終了・基準日（`field-commit.ts:669`）・実績の終了・マイルストーン（`place-task.ts:54`・`item-grab.ts:520`・`task-plan-actual.ts:519`）が今どおり入れた日の `00:00:00` で書かれ、見える日が動かないことを固める（動いてはならない所の試験） |
 | 5 | 問 7 #5 | （コードは今の動きのまま —— `schedule-layout.ts` の `dayReaderFor` が日程データの側で置く） | 1.4 節の 6 番目の場面の試験を 1 本足す |
 | 6 | 問 7 #7 | `src/use-case/edit-document/edit-task.ts:293` 付近と `edit-annotation.ts:435-455`（`IMPS-833`） | ⏸ 1/4 の後（オーナーの答えの推奨のとおり、決めるだけで、コードは 1/4 の後）。ハイライトボックスを消すとき、自由点のタスクグループを吸着した点が立つ帯のものにする。1.4 節の 7 番目の場面 |
 | 7 | 問 5・6・12、問 7 #2・#6 | — | コードは変えない（問 5 はコードが表 T-400 のとおり、問 6 は `mcp-tool-descriptions.json` を `npm run gen` が刷った、問 12 は CR-920 のコードが既に受ける、#2・#6 は説明と注だけ） |
@@ -288,11 +300,12 @@ Feature: CR-932 the texts the AI reads and the spec follow the BGQA122 answers
 
 - `rulings.md`: BGQA122 の問 4・5・6・7（#1・#2・#5・#6・#7）・8・11・12 の答え（a）を 1 行ずつ。`openAsQuestion` の名の裁定は問 11 の a。用語集の `openAsQuestion` の `checkedBasis` に、その JDG を足す。
 - `defects.md`: DFC-3583・DFC-3681・DFC-2214・DFC-3724・DFC-2697・DFC-2693・DFC-2766・DFC-2705 を「仕様を当てた（CR-932）」、DFC-3506 を「決めた。コードは 1/4 の後」。
-- `pending-decisions.md` の `PND-938`（`OPQ-23` と同じ問い）を閉じる。
+- `pending-decisions.md` の `PND-938`（`OPQ-23` と同じ問い）を、`OPQ-23` と同じく「AI が書く形は決めた。`GRS` が書く形は残す」に絞る。
+- `defects.md` に新しい行の候補: 「終了の側の列（`Task.finish`・`Task.actualFinish`・`Task.stop`・`Project.statusDate`）を字の日付（`dayOf`）で読む読み手が、`IMPS-766` の『終了の `00:00:00` は前の日の終わり』と合わない。MS Project から来た `00:00:00` の終了と、AI が `IMPS-909` で書く翌日の `00:00:00` の終了で、依存線の端・スロープの判じ・実績の長さ・基準日の検索が 1 日ずれる。場所: `working-calendar.ts:405`（`actualLastDay`）、`schedule-geometry.ts:517`・`540`・`553`・`694`、`item-grab.ts:193`・`540`、`input-command-translator.ts:767`、`task-appearance.ts:26`、`schedule-invariants.ts:715`、`delay-fix-methods.ts:584`・`701`・`838`、`schedule-search.ts:157`、`edit-project.ts:123`（PR 264 の Reviewer の M2）」。
 
 ---
 
-## 8. 確かめ（本 CR の Designer が走らせた）
+## 8. 確かめ（本 CR の Designer が走らせた、頭 `b9b85135`）
 
 | 検査 | 命令 | 要約の行 |
 | --- | --- | --- |
@@ -306,3 +319,31 @@ Feature: CR-932 the texts the AI reads and the spec follow the BGQA122 answers
 
 途中で出た赤 2 つは直した: 46（`FR-054` の注の括弧の中の文末）と 71（試験の写しを直した後の `npm run gen:tests`）。  
 25・37・55 は PR 243 の積みの赤、58 は基準のブラウザ `msedge` が無い席の赤、66 と 85 は性能の待ちと版の bump（Integrator の持ち場）で、CR-931 の記録と同じである。
+
+---
+
+## 13. Reviewer の所見への答え（PR 264、頭 `b9b85135`、`/mnt/project-files/b-pr264-review/findings.md`）
+
+| 所見 | 答え |
+| --- | --- |
+| 中 1 問 4 の読み | ③ の 8 に、BOSS-Coordinator の判断として、測りの数と覆し方を足した。`FR-054` の RATIONALE の「利用者の判断は『ずれなければ…』」を、測りの数（MS Project の形で 0 日、派生を指す形で 7 日、MS Project はこの形を書かない）に替えた |
+| 中 2 `IMPS-909` で日の読み手がずれる | `IMPS-909` を、AI が書くマイルストーンでないタスクの終了（`Task.finish`）だけに絞った。`GRS` が日単位で書く列（人が入れた日・基準日・実績・マイルストーン）は今どおりで、コードの書き手は直さない（5 節の 4）。スキーマの `defaultFinishTime` の説明も同じ範囲に絞った。`GRS` が書く形は `OPQ-23` に絞って残した。1.4 節に、動いてはならない所の場面（Scenario Outline の 4 行）を足した |
+| 低 1 スロープの日本語の 2 文 | 直さない。前の文はオーナーの文で、後の文が判じを言い切る。直すならオーナーに一言断る（BOSS-Coordinator へ渡す） |
+| 低 2 `S-360`・`S-361` の「利用者の判断」の位置 | 「値を保つ」の所だけに付け、理由の文は設計の読みとして後ろへ回した |
+| 低 3 `importDocument` の MCP の説明が `openAsQuestion` を名指さない | 直さない（前からの形で、説明の文を増やす直しになる）。β の後の候補 |
+| 低 4 `pendingQuestion` の「the handed document」 | `openAsQuestion` の定義と同じ「the document that the AI handed over」にそろえた |
+
+### 13.1 `GRS` が書く形を β に入れるときの作業量（入れない場合の案）
+
+- 入れるには、上の `defects.md` の候補の読み手（約 16 か所）を `finishSideDayFrom`（`IMPS-766`）へそろえ、その後で `textOfFinishSide` が `00:00:00` を翌日の `00:00:00` で書くようにし、マイルストーンの終了の 3 か所を `textOfStartSide` の時刻にそろえる。コードと試験で 3〜5 時間、全体試験に載せる要がある。
+- 入れない案（本 CR）: `GRS` が書く形は今どおりで、人が入れた日・基準日・実績・マイルストーンの見える日は 1 日も動かない。AI が書く翌日の `00:00:00` は、予定バーでは正しく終わる日に描くが、上の読み手ではずれが残る（MS Project から来た `00:00:00` の終了と同じ、前からのずれ）。
+
+### 13.2 確かめ（13 節を当てた後）
+
+| 検査 | 要約の行 |
+| --- | --- |
+| `bash .claude/skills/spec-graph-check/check.sh` | `FAILURES ABOVE -- red: 25 37 55 58 66 85`（直す前と同じ 6 つ） |
+| `npm run gen:check` | exit 0 |
+| `npx vitest run`（直した試験の写し 3 本と `cr-822`） | `Test Files  4 passed (4)`、`Tests  77 passed (77)` |
+| `npx vitest run`（付録・用語集・設定・スキーマ・プロンプト・既定の終了時刻を読む 59 本） | `Test Files  59 passed (59)`、`Tests  2142 passed (2142)` |
+
