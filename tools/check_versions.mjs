@@ -85,7 +85,7 @@ export function releaseProblems(notes, versions) {
     if (value !== newest.compact) out.push(`${where} is ${JSON.stringify(value)}, not the newest release ${newest.compact}`)
   }
   const english = `Version \`${newest.compact}\`, tag \`${newest.tag}\``
-  // Why: README-ja.md writes the word バージョン for a version (JDG-4658); the line is read word for word.
+  // Why: README-ja.md writes the word "version" (in Japanese) for a version (JDG-4658); the line is read word for word.
   const japanese = `バージョン \`${newest.compact}\`、タグ \`${newest.tag}\``
   if (!versions.readme.includes(english)) out.push(`README.md does not say: ${english}`)
   if (!versions.readmeJa.includes(japanese)) out.push(`README-ja.md does not say: ${japanese}`)

@@ -44,8 +44,8 @@ import spec_files  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-# `**表 T-nnn — …**`. Anchored on the em dash, which is what tells a caption
-# from the bold prose `**表 T-202 の…**` that merely mentions one.
+# `**<Table> T-nnn <em dash> ...**` (<Table> is the Japanese word for a table). Anchored on the em dash, which is what tells a caption
+# from the bold prose `**<Table> T-202 <of> ...**` that merely mentions one.
 CAPTION = re.compile(r'^\*\*表 (T-[0-9]+[a-z]?) —')
 SEPARATOR = re.compile(r'^\|[\s:|-]+\|\s*$')
 # A row id as the specification spells one: `IC-13`, `S-99a`, `RS-3a`.
@@ -92,7 +92,7 @@ class Table(object):
         self.id = tid
         self.file = rel
         self.headings = headings
-        #: 1-based line of the `**表 T-nnn —` caption. A reader that needs
+        #: 1-based line of the `**<Table> T-nnn <em dash>` caption. A reader that needs
         #: the prose ABOVE a table -- the sentence stating its height, say --
         #: has nowhere else to start from.
         self.caption_line = caption_line
@@ -165,7 +165,7 @@ def read(rel, table_id):
             elif table.headings != headings:
                 # ⭐ A SECOND PIPE BLOCK OF A DIFFERENT SHAPE IS AN ASIDE, NOT
                 # A FAULT. Table T-023a is the measured case: its caption owns
-                # the six PTD rows and then a 面 / 何が定めるか list that carries
+                # the six PTD rows and then a Surface / What-defines-it list (two Japanese headings) that carries
                 # no row id at all. Its rows are not this table's roster, and
                 # refusing here would stop a run over a document that is right.
                 # ⚠️ COUNTED RATHER THAN DROPPED IN SILENCE, so a block that
