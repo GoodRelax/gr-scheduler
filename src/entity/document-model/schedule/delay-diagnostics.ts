@@ -247,8 +247,8 @@ export interface Facts extends Structure {
 export interface Flow {
   readonly earliestStart: number
   readonly estimatedFinish: number
-  readonly inheritedDelayMinutes: number
-  readonly selfDelayMinutes: number
+  readonly dependencyDelayMinutes: number
+  readonly internalDelayMinutes: number
   readonly drivers: readonly number[]
 }
 

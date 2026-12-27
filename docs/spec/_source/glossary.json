@@ -42268,7 +42268,7 @@
    },
    "definition": {
     "en": "A request to import: the current and the incoming document, the format, the choice, and which checks passed.",
-    "ja": "インポートの依頼。今の文書と入ってくる文書、形式、選んだインポート方、通った検査。"
+    "ja": "インポートの依頼。今の文書と入ってくる文書、形式、選んだインポートの仕方、通った検査。"
    },
    "xGroup": "usecaseComponents",
    "xParent": "importDocumentType",

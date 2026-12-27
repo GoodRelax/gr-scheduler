@@ -1193,7 +1193,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 237
+   "count": 238
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1213,7 +1213,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/document-commands.json",
-   "count": 37
+   "count": 38
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1238,7 +1238,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 137
+   "count": 138
   },
   {
    "from": "docs/spec/_source/published-entries.json",

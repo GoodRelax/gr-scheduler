@@ -218,8 +218,8 @@ function flowOf(facts: Facts, task: Task, flows: ReadonlyMap<number, Flow>): Flo
   return {
     earliestStart,
     estimatedFinish,
-    inheritedDelayMinutes: facts.reader.minutesBetween(start, earliestStart),
-    selfDelayMinutes: children.length > 0 ? 0 : Math.max(0, facts.reader.minutesBetween(expected, estimatedFinish)),
+    dependencyDelayMinutes: facts.reader.minutesBetween(start, earliestStart),
+    internalDelayMinutes: children.length > 0 ? 0 : Math.max(0, facts.reader.minutesBetween(expected, estimatedFinish)),
     drivers,
   }
 }
@@ -245,7 +245,7 @@ function spreadFrom(terminalUid: number, delay: number, flows: ReadonlyMap<numbe
   for (let at = pending.pop(); at !== undefined; at = pending.pop()) {
     const flow = flows.get(at.uid)
     if (at.left <= 0 || given.has(at.uid) || flow === undefined) continue
-    const share = Math.min(flow.selfDelayMinutes, at.left)
+    const share = Math.min(flow.internalDelayMinutes, at.left)
     given.set(at.uid, share)
     for (const driver of flow.drivers) pending.push({ uid: driver, left: at.left - share })
   }
@@ -277,8 +277,8 @@ export function pushOutsOf(facts: Facts, flows: ReadonlyMap<number, Flow>, undia
     if (flow === undefined || undiagnosable.has(task.uid)) return []
     const total = totals.get(task.uid) ?? { minutes: 0, reached: 0 }
     return [{
-      taskUid: task.uid, taskName: task.name ?? null, dependencyDelayMinutes: flow.inheritedDelayMinutes,
-      internalDelayMinutes: flow.selfDelayMinutes, delayContributionMinutes: total.minutes, reachedEndTaskCount: total.reached,
+      taskUid: task.uid, taskName: task.name ?? null, dependencyDelayMinutes: flow.dependencyDelayMinutes,
+      internalDelayMinutes: flow.internalDelayMinutes, delayContributionMinutes: total.minutes, reachedEndTaskCount: total.reached,
     }]
   })
   return { terminals, quantities }
