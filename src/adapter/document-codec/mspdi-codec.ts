@@ -28,7 +28,7 @@ import {
   type ParentPath,
   type PlacedChild,
 } from './mspdi-child-placement'
-import { claimedFrames, writtenFadeDefinitions } from './mspdi-fade-frames'
+import { claimedFrames, writtenSlopeDefinitions } from './mspdi-slope-frames'
 import { firstUnusableScheduleValue, mspdiFault, parentsInFileOrder, readXml, writtenXml, type MspdiFault, type MspdiRefusalReason, type UnusableMspdiValue, type XmlElement } from './mspdi-xml'
 import { tasksFromRoot, withStopsFromActualDurations, writtenTasks } from './mspdi-tasks'
 import { calendarsFromRoot, exceptionDaysWithUnreadTimes, type ExceptionDayWithUnreadTimes, writtenCalendars } from './mspdi-calendars'
@@ -639,7 +639,7 @@ export function collection(name: string, rows: readonly XmlElement[]): PlacedChi
 function writtenProjectChildren(scheduleData: ScheduleData, lastSaved: string, run: ExportRun): readonly XmlElement[] {
   const project = scheduleData.project ?? {}
   const frames = claimedFrames(scheduleData, run)
-  const definitions = writtenFadeDefinitions(frames, project.grs?.passthrough)
+  const definitions = writtenSlopeDefinitions(frames, project.grs?.passthrough)
   const carried = definitions.passthrough
   const named: PlacedChild[] = [
     ...absentLeaf(carried, 'SaveVersion', GRS_SAVE_VERSION),

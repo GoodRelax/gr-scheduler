@@ -305,7 +305,7 @@ function stage(document: Document): Stage {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
     click(500, 300)
     pane.drawAt(null)

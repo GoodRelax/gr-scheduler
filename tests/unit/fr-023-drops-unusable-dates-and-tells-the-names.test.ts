@@ -297,7 +297,7 @@ function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: 
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
@@ -312,7 +312,7 @@ function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string): vo
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     confirmationAnswer: answer,
   } as unknown as ScreenPart)
   loop.receiveInput(pointer('down', 500, 300))

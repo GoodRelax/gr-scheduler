@@ -131,7 +131,7 @@ async function openTheApp(baseURL: string | undefined): Promise<Opened> {
 // Why: the same selector tests/system/live-app.ts leans on -- no spec row
 // fixes how a part is marked, so a change to it should break these cases.
 const CANVAS = '[data-role="Schedule Canvas"] svg'
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 const PANEL = '[data-role="Task Group Panel"]'
 
 interface Box {
@@ -142,10 +142,10 @@ interface Box {
 }
 
 /** @purity semi-pure-mutable */
-async function censusOf(page: Page): Promise<{ shapes: string; notice: string }> {
+async function censusOf(page: Page): Promise<{ shapes: string; notification: string }> {
   return page.evaluate(
     /** @purity semi-pure-mutable */
-    (asked: { canvas: string; notices: string }) => {
+    (asked: { canvas: string; notifications: string }) => {
       const svg = document.querySelector(asked.canvas)
       const counted = new Map<string, number>()
       if (svg !== null) {
@@ -159,29 +159,29 @@ async function censusOf(page: Page): Promise<{ shapes: string; notice: string }>
         .join(' ')
       return {
         shapes,
-        notice: (document.querySelector(asked.notices)?.textContent ?? '').trim(),
+        notification: (document.querySelector(asked.notifications)?.textContent ?? '').trim(),
       }
     },
-    { canvas: CANVAS, notices: NOTICES },
+    { canvas: CANVAS, notifications: NOTIFICATIONS },
   )
 }
 
 // Why: wider than censusOf on purpose -- a surface opened over the canvas
 // (S-99g) leaves every shape there untouched, so only the whole screen answers.
 /** @purity semi-pure-mutable */
-async function screenCensusOf(page: Page): Promise<{ parts: string; notice: string }> {
+async function screenCensusOf(page: Page): Promise<{ parts: string; notification: string }> {
   return page.evaluate(
     /** @purity semi-pure-mutable */
-    (notices: string) => {
+    (notifications: string) => {
       const named = Array.from(document.querySelectorAll('[data-role]'))
         .map((one) => one.getAttribute('data-role') ?? '')
         .sort((one, two) => (one < two ? -1 : 1))
       return {
         parts: named.join(' '),
-        notice: (document.querySelector(notices)?.textContent ?? '').trim(),
+        notification: (document.querySelector(notifications)?.textContent ?? '').trim(),
       }
     },
-    NOTICES,
+    NOTIFICATIONS,
   )
 }
 
@@ -410,7 +410,7 @@ test('DFC-147: pressing the entrance that hides the watermark either does someth
   const after = await screenCensusOf(app.page)
   try {
     expect(
-      after.parts !== before.parts || after.notice !== before.notice,
+      after.parts !== before.parts || after.notification !== before.notification,
       `${HIDE_WATERMARK} was pressed: the parts on screen are unchanged (${after.parts}) and the ` +
         'notification area is empty',
     ).toBe(true)

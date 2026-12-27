@@ -90,12 +90,12 @@ const ENABLING_EFFECTS = ['storeAgentApiEnabling']
 const RELAY_EFFECTS = ['openRelaySocket', 'startRelayRetryTimer', 'closeRelayLink', 'raiseRelayVersionQuestion', 'raisePageVersionQuestion']
 const AGENT_EFFECTS = [...ENABLING_EFFECTS, ...RELAY_EFFECTS]
 const STORE = { type: 'storeAgentApiEnabling' }
-const NOTICE_RS20 = { type: 'raiseNotice', reason: 'RS-20' }
-const NOTICE_RS90 = { type: 'raiseNotice', reason: 'RS-90' }
-const NOTICE_RS104 = { type: 'raiseNotice', reason: 'RS-104' }
-const NOTICE_RS100 = { type: 'raiseNotice', reason: 'RS-100' }
-const NOTICE_RS105 = { type: 'raiseNotice', reason: 'RS-105' }
-const NOTICE_RS106 = { type: 'raiseNotice', reason: 'RS-106' }
+const NOTIFICATION_RS20 = { type: 'raiseNotification', reason: 'RS-20' }
+const NOTIFICATION_RS90 = { type: 'raiseNotification', reason: 'RS-90' }
+const NOTIFICATION_RS104 = { type: 'raiseNotification', reason: 'RS-104' }
+const NOTIFICATION_RS100 = { type: 'raiseNotification', reason: 'RS-100' }
+const NOTIFICATION_RS105 = { type: 'raiseNotification', reason: 'RS-105' }
+const NOTIFICATION_RS106 = { type: 'raiseNotification', reason: 'RS-106' }
 const ASK_QN18 = { type: 'raiseRelayVersionQuestion' }
 const ASK_QN19 = { type: 'raisePageVersionQuestion' }
 const OPEN_SOCKET = { type: 'openRelaySocket' }
@@ -148,7 +148,7 @@ function withRelay(state: Loose, base: ScreenSession = emptyScreenSession): Scre
   return { ...regionsOf(base), [AGENT.region]: { ...agentOf(base), [RELAY_FIELD]: state } } as unknown as ScreenSession
 }
 
-const RUNGS = ['notice', 'textEntry', 'confirmation', 'surface', 'gesture', 'propertiesPanel', 'armed', 'selection', 'dualCursorMode', 'tooltip']
+const RUNGS = ['notification', 'textEntry', 'confirmation', 'surface', 'gesture', 'propertiesPanel', 'armed', 'selection', 'dualCursorMode', 'tooltip']
 const PICKED = { items: [{ kind: 'task', uid: 3 }], isOrdered: false }
 
 const SAMPLE: Record<string, unknown> = {
@@ -322,7 +322,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
   it('the cells are exactly those of T-296', () => {
     expect(MACHINE.transitions['agentApiEntryPressed']).toMatchObject({
       disabled: { to: 'enabled' },
-      enabled: { to: 'disabled', effect: 'raiseNotice', effectArgument: 'RS-20' },
+      enabled: { to: 'disabled', effect: 'raiseNotification', effectArgument: 'RS-20' },
     })
     expect((MACHINE.transitions['agentApiEntryPressed']?.['disabled'] as RawBranch | undefined)?.effect).toBeUndefined()
     expect(MACHINE.transitions['enablingAskedByDialogueField']).toBeUndefined()
@@ -330,7 +330,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
     expect(MACHINE.transitions['rememberedEnablingLoaded']?.['disabled']).toMatchObject({
       to: 'enabled',
       guard: [{ name: 'isRememberedEnabled' }],
-      effect: 'raiseNotice',
+      effect: 'raiseNotification',
       effectArgument: 'RS-105',
     })
     expect(MACHINE.transitions['relayLinkClosed']).toBeUndefined()
@@ -352,7 +352,7 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
     const pageVersion = { to: 'unlinked', guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], effect: 'raisePageVersionQuestion' }
     const notVersion = { name: 'isRefusedForVersion', not: true }
     expect(t['relayLinkClosed']?.['opening']).toMatchObject([
-      { to: 'unlinked', guard: [{ name: 'isTryAimedByDialog' }, notVersion], effect: 'raiseNotice', effectArgument: 'RS-100' },
+      { to: 'unlinked', guard: [{ name: 'isTryAimedByDialog' }, notVersion], effect: 'raiseNotification', effectArgument: 'RS-100' },
       { to: 'unlinked', guard: [{ name: 'isTryAimedByDialog', not: true }, notVersion] },
       version,
       pageVersion,
@@ -362,19 +362,19 @@ describe('T-296 manuscript: the agentApi region holds two orthogonal machines', 
       version,
       pageVersion,
       { to: 'waitingToRetry', guard: [notVersion, { name: 'isRefusedByRelay', not: true }] },
-      { to: 'unlinked', guard: [notVersion, { name: 'isRefusedByRelay' }], effect: 'raiseNotice', effectArgument: 'RS-104' },
+      { to: 'unlinked', guard: [notVersion, { name: 'isRefusedByRelay' }], effect: 'raiseNotification', effectArgument: 'RS-104' },
     ])
     expect(t['relayLinkClosed']?.['retrying']).toMatchObject([
       version,
       pageVersion,
       { to: 'waitingToRetry', guard: [notVersion, { name: 'hasRetryLeft' }] },
-      { to: 'unlinked', guard: [notVersion, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+      { to: 'unlinked', guard: [notVersion, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotification', effectArgument: 'RS-90' },
     ])
     expect(t['relayLinkClosed']?.['relinked']).toMatchObject([
       version,
       pageVersion,
       { to: 'waitingToRetry', guard: [notVersion, { name: 'hasRetryLeft' }] },
-      { to: 'unlinked', guard: [notVersion, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotice', effectArgument: 'RS-90' },
+      { to: 'unlinked', guard: [notVersion, { name: 'hasRetryLeft', not: true }], effect: 'raiseNotification', effectArgument: 'RS-90' },
     ])
     expect(t['relayLinkClosed']?.['relinked']).toHaveLength(4)
     expect(t['relayRetryDelayPassed']).toEqual({ waitingToRetry: expect.objectContaining({ to: 'retrying' }) })
@@ -420,12 +420,12 @@ describe('SD-3 (T-296): every cell of the table', () => {
     })
 
     // Spec: FR-365
-    it('enabled x agentApiEntryPressed -> disabled / raiseNotice(RS-20) and the root cell storeAgentApiEnabling', () => {
+    it('enabled x agentApiEntryPressed -> disabled / raiseNotification(RS-20) and the root cell storeAgentApiEnabling', () => {
       const session = withEnabling('enabled', base)
       const result = step(session, PRESS)
       expect(enablingOf(result.state)).toEqual({ kind: 'disabled' })
       expect(relayOf(result.state), 'the relay link is another machine').toBe(relayOf(session))
-      expect(effectsOf(result).sort(byType)).toEqual([NOTICE_RS20, STORE].sort(byType))
+      expect(effectsOf(result).sort(byType)).toEqual([NOTIFICATION_RS20, STORE].sort(byType))
     })
 
     it('disabled x rememberedEnablingLoaded [isRememberedEnabled] -> enabled, tells RS-105', () => {
@@ -433,7 +433,7 @@ describe('SD-3 (T-296): every cell of the table', () => {
       const result = step(session, loaded(true))
       expect(enablingOf(result.state)).toEqual({ kind: 'enabled' })
       expect(relayOf(result.state), 'the relay link is another machine').toBe(relayOf(session))
-      expect(result.effects).toEqual([NOTICE_RS105])
+      expect(result.effects).toEqual([NOTIFICATION_RS105])
     })
 
     it.each([
@@ -458,7 +458,7 @@ type RelayCell = readonly [label: string, from: Loose, event: Loose, lands: Loos
 const RELAY_CELLS: readonly RelayCell[] = [
   ['unlinked x relayLinkOpenAsked -> opening / entry openRelaySocket', relayState('unlinked'), OPEN_ASKED, relayState('opening'), [OPEN_SOCKET]],
   ['unlinked x relayLinkOpenAsked [by the dialog] -> opening(isAimedByDialog) / entry openRelaySocket', relayState('unlinked'), OPEN_ASKED_BY_DIALOG, OPENING_BY_DIALOG, [OPEN_SOCKET]],
-  ['opening(dialog) x relayLinkClosed [isTryAimedByDialog] -> unlinked / raiseNotice(RS-100), no retry', OPENING_BY_DIALOG, closed(false), relayState('unlinked'), [NOTICE_RS100]],
+  ['opening(dialog) x relayLinkClosed [isTryAimedByDialog] -> unlinked / raiseNotification(RS-100), no retry', OPENING_BY_DIALOG, closed(false), relayState('unlinked'), [NOTIFICATION_RS100]],
   ['opening(dialog) x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', OPENING_BY_DIALOG, CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
   ['opening x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', relayState('opening'), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
   ['opening(dialog) x relayLinkClosed [isRefusedForPageVersion] -> unlinked / raisePageVersionQuestion(QN-19)', OPENING_BY_DIALOG, CLOSED_FOR_PAGE_VERSION, relayState('unlinked'), [ASK_QN19]],
@@ -472,11 +472,11 @@ const RELAY_CELLS: readonly RelayCell[] = [
   ['retrying(2) x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', relayState('retrying', 2), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
   ['relinked(2) x relayLinkClosed [isRefusedForVersion] -> unlinked / raiseRelayVersionQuestion(QN-18)', relayState('relinked', 2), CLOSED_FOR_VERSION, relayState('unlinked'), [ASK_QN18]],
   ['opening x relayLinkOpened -> linked', relayState('opening'), OPENED, relayState('linked'), []],
-  ['opening x relayLinkClosed(false) -> unlinked, no notice, no retry', relayState('opening'), closed(false), relayState('unlinked'), []],
-  ['opening x relayLinkClosed(true) -> unlinked, no notice, no retry', relayState('opening'), closed(true), relayState('unlinked'), []],
+  ['opening x relayLinkClosed(false) -> unlinked, no notification, no retry', relayState('opening'), closed(false), relayState('unlinked'), []],
+  ['opening x relayLinkClosed(true) -> unlinked, no notification, no retry', relayState('opening'), closed(true), relayState('unlinked'), []],
   ['opening x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('opening'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ['linked x relayLinkClosed [not isRefusedByRelay] -> waitingToRetry(0) / entry startRelayRetryTimer(15 s)', relayState('linked'), closed(false), relayState('waitingToRetry', 0), [retryTimer(15_000)]],
-  ['linked x relayLinkClosed [isRefusedByRelay] -> unlinked / raiseNotice(RS-104)', relayState('linked'), closed(true), relayState('unlinked'), [NOTICE_RS104]],
+  ['linked x relayLinkClosed [isRefusedByRelay] -> unlinked / raiseNotification(RS-104)', relayState('linked'), closed(true), relayState('unlinked'), [NOTIFICATION_RS104]],
   ['linked x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('linked'), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ['waitingToRetry(0) x relayRetryDelayPassed -> retrying(1) / entry openRelaySocket', relayState('waitingToRetry', 0), DELAY_PASSED, relayState('retrying', 1), [OPEN_SOCKET]],
   ['waitingToRetry(1) x relayRetryDelayPassed -> retrying(2) / entry openRelaySocket', relayState('waitingToRetry', 1), DELAY_PASSED, relayState('retrying', 2), [OPEN_SOCKET]],
@@ -487,19 +487,19 @@ const RELAY_CELLS: readonly RelayCell[] = [
   ['retrying(1) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(15 s)', relayState('retrying', 1), closed(false), relayState('waitingToRetry', 1), [retryTimer(15_000)]],
   ['retrying(2) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(15 s)', relayState('retrying', 2), closed(false), relayState('waitingToRetry', 2), [retryTimer(15_000)]],
   ['retrying(3) x relayLinkClosed(true) [hasRetryLeft] -> waitingToRetry(3) / entry startRelayRetryTimer(15 s)', relayState('retrying', 3), closed(true), relayState('waitingToRetry', 3), [retryTimer(15_000)]],
-  ['retrying(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('retrying', 4), closed(false), relayState('unlinked'), [NOTICE_RS90]],
-  ['retrying(4) x relayLinkClosed(true) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('retrying', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
+  ['retrying(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotification(RS-90)', relayState('retrying', 4), closed(false), relayState('unlinked'), [NOTIFICATION_RS90]],
+  ['retrying(4) x relayLinkClosed(true) [not hasRetryLeft] -> unlinked / raiseNotification(RS-90)', relayState('retrying', 4), closed(true), relayState('unlinked'), [NOTIFICATION_RS90]],
   ['retrying(2) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('retrying', 2), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   // Why: CR-890 3 (9): a retry closed before admission is a failed try, refused or not.
   ['relinked(2) x relayLinkClosed(false) [hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(15 s)', relayState('relinked', 2), closed(false), relayState('waitingToRetry', 2), [retryTimer(15_000)]],
-  ['relinked(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('relinked', 4), closed(false), relayState('unlinked'), [NOTICE_RS90]],
+  ['relinked(4) x relayLinkClosed(false) [not hasRetryLeft] -> unlinked / raiseNotification(RS-90)', relayState('relinked', 4), closed(false), relayState('unlinked'), [NOTIFICATION_RS90]],
   ['relinked(1) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(1) / entry startRelayRetryTimer(15 s)', relayState('relinked', 1), closed(true), relayState('waitingToRetry', 1), [retryTimer(15_000)]],
   ['relinked(2) x relayLinkClosed [isRefusedByRelay & hasRetryLeft] -> waitingToRetry(2) / entry startRelayRetryTimer(15 s)', relayState('relinked', 2), closed(true), relayState('waitingToRetry', 2), [retryTimer(15_000)]],
-  ['relinked(4) x relayLinkClosed [isRefusedByRelay & not hasRetryLeft] -> unlinked / raiseNotice(RS-90)', relayState('relinked', 4), closed(true), relayState('unlinked'), [NOTICE_RS90]],
+  ['relinked(4) x relayLinkClosed [isRefusedByRelay & not hasRetryLeft] -> unlinked / raiseNotification(RS-90)', relayState('relinked', 4), closed(true), relayState('unlinked'), [NOTIFICATION_RS90]],
   ['relinked(1) x relayLinkCloseAsked -> unlinked / closeRelayLink', relayState('relinked', 1), CLOSE_ASKED, relayState('unlinked'), [CLOSE_LINK]],
   ['linked x relayLinkAdmitted -> admitted', relayState('linked'), ADMITTED, relayState('admitted'), []],
-  ['relinked(2) x relayLinkAdmitted -> admitted (triesMade dropped) / raiseNotice(RS-106)', relayState('relinked', 2), ADMITTED, relayState('admitted'), [NOTICE_RS106]],
-  ['relinked(4) x relayLinkAdmitted -> admitted (triesMade dropped) / raiseNotice(RS-106)', relayState('relinked', 4), ADMITTED, relayState('admitted'), [NOTICE_RS106]],
+  ['relinked(2) x relayLinkAdmitted -> admitted (triesMade dropped) / raiseNotification(RS-106)', relayState('relinked', 2), ADMITTED, relayState('admitted'), [NOTIFICATION_RS106]],
+  ['relinked(4) x relayLinkAdmitted -> admitted (triesMade dropped) / raiseNotification(RS-106)', relayState('relinked', 4), ADMITTED, relayState('admitted'), [NOTIFICATION_RS106]],
   ['admitted x relayLinkClosed(false) -> waitingToRetry(0) / entry startRelayRetryTimer(15 s)', relayState('admitted'), closed(false), relayState('waitingToRetry', 0), [retryTimer(15_000)]],
   ['admitted x relayLinkClosed(true) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), closed(true), relayState('waitingToRetry', 0), [retryTimer(15_000)]],
   ['admitted x relayLinkClosed(version) -> waitingToRetry(0): no refusal is read after admission', relayState('admitted'), CLOSED_FOR_VERSION, relayState('waitingToRetry', 0), [retryTimer(15_000)]],
@@ -567,14 +567,14 @@ describe('T-296 root cell: storeAgentApiEnabling fires on every press, from eith
   })
 })
 
-describe('RS-20 and RS-105: raiseNotice RS-20 only on enabled -> disabled by a press, RS-105 only on a remembered enabling', () => {
+describe('RS-20 and RS-105: raiseNotification RS-20 only on enabled -> disabled by a press, RS-105 only on a remembered enabling', () => {
   it.each(MACHINE.states.flatMap((s) => OWN_EVENTS.map(([label, event]) => [`${s.key} x ${label}`, s.key, event] as const)))(
     '%s',
     (_, kind, event) => {
-      const notices = effectsOf(step(withEnabling(kind), event)).filter((e) => e['type'] === 'raiseNotice')
+      const notifications = effectsOf(step(withEnabling(kind), event)).filter((e) => e['type'] === 'raiseNotification')
       const isRemembered = kind === 'disabled' && event['type'] === 'rememberedEnablingLoaded' && event['isRememberedEnabled'] === true
-      const expected = kind === 'enabled' && event['type'] === 'agentApiEntryPressed' ? [NOTICE_RS20] : isRemembered ? [NOTICE_RS105] : []
-      expect(notices).toEqual(expected)
+      const expected = kind === 'enabled' && event['type'] === 'agentApiEntryPressed' ? [NOTIFICATION_RS20] : isRemembered ? [NOTIFICATION_RS105] : []
+      expect(notifications).toEqual(expected)
     },
   )
 })
@@ -690,8 +690,8 @@ describe('FR-065: one entrance enables and disables, remembered per browser', ()
   // Spec: FR-365
   it('`GRS` は、`Agent API` を無効にしても既に渡した参照は取り消せないことを、利用者に示すこと。', () => {
     const on = step(emptyScreenSession, PRESS).state
-    expect(effectsOf(step(on, PRESS))).toContainEqual(NOTICE_RS20)
-    expect(effectsOf(step(emptyScreenSession, PRESS))).not.toContainEqual(NOTICE_RS20)
+    expect(effectsOf(step(on, PRESS))).toContainEqual(NOTIFICATION_RS20)
+    expect(effectsOf(step(emptyScreenSession, PRESS))).not.toContainEqual(NOTIFICATION_RS20)
   })
 })
 
@@ -719,7 +719,7 @@ function relayRun(start: Loose, events: readonly Loose[]): { readonly kinds: str
 }
 
 const delaysOf = (effects: readonly Loose[]): unknown[] => effects.filter((e) => e['type'] === 'startRelayRetryTimer').map((e) => e['delayMs'])
-const noticesOf = (effects: readonly Loose[]): Loose[] => effects.filter((e) => e['type'] === 'raiseNotice')
+const notificationsOf = (effects: readonly Loose[]): Loose[] => effects.filter((e) => e['type'] === 'raiseNotification')
 
 describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the relay link by itself', () => {
   // Spec: AG-12
@@ -742,15 +742,15 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
   it('もしどの試みも繋がらなかった場合、`GRS` は、表 T-233 の `RS-90` を告げること。', () => {
     const fail = [DELAY_PASSED, closed(false)]
     const run = relayRun(relayState('linked'), [closed(false), ...fail, ...fail, ...fail, ...fail])
-    expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
-    expect(noticesOf(effectsOf(step(withRelay(relayState('retrying', 3)), closed(false))))).toEqual([])
+    expect(notificationsOf(run.effects)).toEqual([NOTIFICATION_RS90])
+    expect(notificationsOf(effectsOf(step(withRelay(relayState('retrying', 3)), closed(false))))).toEqual([])
   })
 
   // Spec: AG-12, RS-90
   it('繋ぎ直せたとき、`GRS` は、`RS-90` を告げないこと。', () => {
     const run = relayRun(relayState('linked'), [closed(false), DELAY_PASSED, closed(false), DELAY_PASSED, OPENED])
     expect(run.last).toEqual({ kind: 'relinked', triesMade: 2 })
-    expect(noticesOf(run.effects)).toEqual([])
+    expect(notificationsOf(run.effects)).toEqual([])
   })
 
   // Spec: AG-12
@@ -774,7 +774,7 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
     const openThenDrop = [DELAY_PASSED, OPENED, closed(false)]
     const run = relayRun(relayState('linked'), [closed(false), ...openThenDrop, ...openThenDrop, ...openThenDrop, ...openThenDrop])
     expect(delaysOf(run.effects)).toEqual([15_000, 15_000, 15_000, 15_000])
-    expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
+    expect(notificationsOf(run.effects)).toEqual([NOTIFICATION_RS90])
     expect(run.last).toEqual({ kind: 'unlinked' })
   })
 
@@ -785,11 +785,11 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
     expect(delaysOf(refused.effects)).toEqual([15_000])
     const failedRetry = relayRun(relayState('waitingToRetry', 0), [DELAY_PASSED, closed(true)])
     expect(failedRetry.last).toEqual({ kind: 'waitingToRetry', triesMade: 1 })
-    expect(noticesOf(relayRun(relayState('relinked', 4), [closed(true)]).effects)).toEqual([NOTICE_RS90])
+    expect(notificationsOf(relayRun(relayState('relinked', 4), [closed(true)]).effects)).toEqual([NOTIFICATION_RS90])
   })
 
   // Spec: AG-12, RS-90
-  it('the first try that never opened neither notices nor retries; a first link the relay refused notices at once (T-296 notes, CR-796)', () => {
+  it('the first try that never opened neither notifications nor retries; a first link the relay refused notifications at once (T-296 notes, CR-796)', () => {
     for (const isRefusedByRelay of [false, true]) {
       const run = relayRun(relayState('unlinked'), [OPEN_ASKED, closed(isRefusedByRelay)])
       expect(run.kinds).toEqual(['opening', 'unlinked'])
@@ -797,7 +797,7 @@ describe('AG-12 (2) and design-mcp-relay.md section 5: the page retries the rela
     }
     const refused = relayRun(relayState('unlinked'), [OPEN_ASKED, OPENED, closed(true)])
     expect(refused.last).toEqual({ kind: 'unlinked' })
-    expect(refused.effects).toEqual([OPEN_SOCKET, NOTICE_RS104])
+    expect(refused.effects).toEqual([OPEN_SOCKET, NOTIFICATION_RS104])
   })
 
   // Spec: AG-12, FR-065
@@ -822,21 +822,21 @@ describe('CR-890 / AG-12 (2): the page counts as linked only after GRS Relay adm
   it('a second page the relay refuses with 1008 never reaches admitted and tells RS-104', () => {
     const run = relayRun(relayState('unlinked'), [OPEN_ASKED, OPENED, closed(true)])
     expect(run.kinds).not.toContain('admitted')
-    expect(noticesOf(run.effects)).toEqual([NOTICE_RS104])
+    expect(notificationsOf(run.effects)).toEqual([NOTIFICATION_RS104])
   })
 
   it('an admitted link that drops leaves admitted at once and is admitted again when a retry is admitted, telling RS-106', () => {
     const run = relayRun(relayState('admitted'), [closed(false), DELAY_PASSED, OPENED, ADMITTED])
     expect(run.kinds).toEqual(['waitingToRetry', 'retrying', 'relinked', 'admitted'])
     expect(run.last).toEqual({ kind: 'admitted' })
-    expect(noticesOf(run.effects)).toEqual([NOTICE_RS106])
+    expect(notificationsOf(run.effects)).toEqual([NOTIFICATION_RS106])
   })
 
   it('an admitted link whose every retry fails tells RS-90 and ends unlinked', () => {
     const fail = [DELAY_PASSED, closed(false)]
     const run = relayRun(relayState('admitted'), [closed(false), ...fail, ...fail, ...fail, ...fail])
     expect(delaysOf(run.effects)).toEqual([15_000, 15_000, 15_000, 15_000])
-    expect(noticesOf(run.effects)).toEqual([NOTICE_RS90])
+    expect(notificationsOf(run.effects)).toEqual([NOTIFICATION_RS90])
     expect(run.last).toEqual({ kind: 'unlinked' })
   })
 

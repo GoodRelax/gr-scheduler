@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { clearEntryOf, tableWithViewsCleared } from '../../src/adapter/screen-renderer/table-window'
-import { searchPanelWithColumnWidth, searchPanelWithTableViewsCleared } from '../../src/adapter/screen-renderer/search-panel'
+import { searchWindowWithColumnWidth, searchWindowWithTableViewsCleared } from '../../src/adapter/screen-renderer/search-window'
 import { delayDiagnosisReportAfterFilterChange, delayDiagnosisReportWithColumnWidth } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import {
   COMMENT_PANEL,
@@ -58,7 +58,7 @@ describe('CR-721 the manuscript these cases are driven by', () => {
 // Why: a word, a column width, one checked row and the Schedule Filter on stand for what the clear must leave alone (CR-722 TV-2, CR-798).
 const KEPT_VISIBILITY = { checkedTaskUids: [3], isScheduleFilteredByChecks: true }
 const KEPT: Pane = {
-  panel: searchPanelWithColumnWidth({ ...TASK_PANEL.panel, word: 'al' }, 'SQ-1', 333),
+  panel: searchWindowWithColumnWidth({ ...TASK_PANEL.panel, word: 'al' }, 'SQ-1', 333),
   view: { ...NO_VIEW, ...KEPT_VISIBILITY },
 }
 
@@ -70,7 +70,7 @@ const visibilityOf = (view: Pane['view']): Record<string, unknown> => {
   return { checkedTaskUids: held['checkedTaskUids'], isScheduleFilteredByChecks: held['isScheduleFilteredByChecks'] }
 }
 
-const cleared = (pane: Pane): Pane => searchPanelWithTableViewsCleared(pane.panel, pane.view)
+const cleared = (pane: Pane): Pane => searchWindowWithTableViewsCleared(pane.panel, pane.view)
 
 const filteredAndSorted = (): Pane => {
   const sorted = pressed(opened('SQ-1', KEPT), 'IC-123')

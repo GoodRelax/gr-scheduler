@@ -1168,7 +1168,7 @@ function laneStage(): LaneStage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
         scrollbarAxis: on.axis,
       }
     },

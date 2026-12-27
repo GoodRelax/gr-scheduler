@@ -5,7 +5,7 @@
 // Generated region below the carried-value types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 
 import {
-  NOT_STORED_SEARCH_PANEL_FONT_SIZES,
+  NOT_STORED_SEARCH_WINDOW_FONT_SIZES,
   type EscapeTarget,
   type RememberedActual,
 } from '../../entity/document-model/screen-state/screen-state'
@@ -83,7 +83,7 @@ export const NO_ROW_CHECKED: TableVisibility = {}
 
 export const VISIBILITY_TABLES: readonly VisibilityTable[] = TABLE_WINDOW_NAMES
 
-export interface SearchPanelSession {
+export interface SearchWindowSession {
   readonly word: string
   readonly table: SearchTable
   readonly filters: SearchFilters
@@ -93,22 +93,22 @@ export interface SearchPanelSession {
   readonly columnWidths: Readonly<Record<SearchColumn, number>>
 }
 
-export type SearchPanelTextSizeRow = keyof typeof NOT_STORED_SEARCH_PANEL_FONT_SIZES
+export type SearchWindowTextSizeRow = keyof typeof NOT_STORED_SEARCH_WINDOW_FONT_SIZES
 
 // Why: a step is a row's place in table T-333, so the rows are read in the table's order.
-export const SEARCH_PANEL_TEXT_SIZE_ROWS = Object.keys(
-  NOT_STORED_SEARCH_PANEL_FONT_SIZES,
-) as readonly SearchPanelTextSizeRow[]
+export const SEARCH_WINDOW_TEXT_SIZE_ROWS = Object.keys(
+  NOT_STORED_SEARCH_WINDOW_FONT_SIZES,
+) as readonly SearchWindowTextSizeRow[]
 
-const DEFAULT_TEXT_SIZE_ROW: SearchPanelTextSizeRow = 'S-430'
+const DEFAULT_TEXT_SIZE_ROW: SearchWindowTextSizeRow = 'S-430'
 
-export const emptySearchPanelSession: SearchPanelSession = {
+export const emptySearchWindowSession: SearchWindowSession = {
   word: '',
   table: 'tasks',
   filters: { open: null },
   at: null,
   size: null,
-  textSizeStep: SEARCH_PANEL_TEXT_SIZE_ROWS.indexOf(DEFAULT_TEXT_SIZE_ROW),
+  textSizeStep: SEARCH_WINDOW_TEXT_SIZE_ROWS.indexOf(DEFAULT_TEXT_SIZE_ROW),
   columnWidths: {},
 }
 
@@ -140,7 +140,7 @@ export interface ScreenValuesStateCarried {
 export interface ScreenValuesEventCarried {
   readonly isFullScreen: boolean
   readonly surfaceName: string
-  readonly target: 'surface' | 'panel' | 'helpModal'
+  readonly target: 'surface' | 'panel' | 'helpWindow'
   readonly rung: EscapeTarget
   readonly armKind: ArmKind
   readonly shapeKind: string | null
@@ -183,7 +183,7 @@ interface ScreenValuesEffectPayloads {
   readonly tellFlowSurfaceClosed: { readonly surfaceName: string }
   readonly matchWatermarkUnlock: NoPayload
   readonly checkRelayAddress: NoPayload
-  readonly raiseNotice: { readonly reason: 'RS-41' | 'RS-27' | 'RS-99' }
+  readonly raiseNotification: { readonly reason: 'RS-41' | 'RS-27' | 'RS-99' }
   readonly clearSelection: NoPayload
   readonly storePlacedDualCursorClearingGuide: { readonly date: string }
   readonly storeFixedCursorADate: { readonly date: string }
@@ -248,11 +248,11 @@ export type ScreenValuesKey =
   | 'scaleMessageDisplayStateMachine.shown'
   | 'tooltipDisplayStateMachine.allowed'
   | 'tooltipDisplayStateMachine.dismissed'
-  | 'searchPanelDisplayStateMachine.hidden'
-  | 'searchPanelDisplayStateMachine.shown'
-  | 'searchPanelDisplayStateMachine.shown.normal'
-  | 'searchPanelDisplayStateMachine.shown.minimized'
-  | 'searchPanelDisplayStateMachine.shown.maximized'
+  | 'searchWindowDisplayStateMachine.hidden'
+  | 'searchWindowDisplayStateMachine.shown'
+  | 'searchWindowDisplayStateMachine.shown.normal'
+  | 'searchWindowDisplayStateMachine.shown.minimized'
+  | 'searchWindowDisplayStateMachine.shown.maximized'
   | 'helpDisplayStateMachine.hidden'
   | 'helpDisplayStateMachine.shown'
   | 'helpDisplayStateMachine.shown.normal'
@@ -306,7 +306,7 @@ export type DualCursorModeOnState =
   | { readonly kind: 'placingCursorA' }
   | { readonly kind: 'placingCursorB' }
 
-export type SearchPanelDisplayShownState =
+export type SearchWindowDisplayShownState =
   | { readonly kind: 'normal' }
   | { readonly kind: 'minimized' }
   | { readonly kind: 'maximized' }
@@ -372,9 +372,9 @@ export type TooltipDisplayState =
   | { readonly kind: 'allowed' }
   | { readonly kind: 'dismissed' }
 
-export type SearchPanelDisplayState =
+export type SearchWindowDisplayState =
   | { readonly kind: 'hidden' }
-  | { readonly kind: 'shown'; readonly child: SearchPanelDisplayShownState }
+  | { readonly kind: 'shown'; readonly child: SearchWindowDisplayShownState }
 
 export type HelpDisplayState =
   | { readonly kind: 'hidden' }
@@ -441,7 +441,7 @@ export interface ScreenValues {
   readonly currentDualCursorModeState: DualCursorModeState
   readonly currentScaleMessageDisplayState: ScaleMessageDisplayState
   readonly currentTooltipDisplayState: TooltipDisplayState
-  readonly currentSearchPanelDisplayState: SearchPanelDisplayState
+  readonly currentSearchWindowDisplayState: SearchWindowDisplayState
   readonly currentHelpDisplayState: HelpDisplayState
   readonly currentLandingMarkDisplayState: LandingMarkDisplayState
   readonly currentDropCueDisplayState: DropCueDisplayState
@@ -498,9 +498,9 @@ export type ScreenValuesEvent =
   | { readonly type: 'progressMarkerPressed'; readonly taskUid: ScreenValuesEventCarried['taskUid']; readonly rememberedActual: ScreenValuesEventCarried['rememberedActual']; readonly writes: ScreenValuesEventCarried['writes'] }
   | { readonly type: 'hintTargetChanged' }
   | { readonly type: 'searchEntryPressed' }
-  | { readonly type: 'searchPanelMinimizeToggled' }
-  | { readonly type: 'searchPanelMaximizeToggled' }
-  | { readonly type: 'searchPanelClosePressed' }
+  | { readonly type: 'searchWindowMinimizeToggled' }
+  | { readonly type: 'searchWindowMaximizeToggled' }
+  | { readonly type: 'searchWindowClosePressed' }
   | { readonly type: 'searchHitJumped' }
   | { readonly type: 'helpEntryPressed' }
   | { readonly type: 'helpMinimizeToggled' }
@@ -547,7 +547,7 @@ export type ScreenValuesEffectName =
   | 'storePropertyPanelWidth'
   | 'askBrowserForFullScreen'
   | 'tellFlowSurfaceClosed'
-  | 'raiseNotice'
+  | 'raiseNotification'
   | 'matchWatermarkUnlock'
   | 'checkRelayAddress'
   | 'clearSelection'
@@ -587,7 +587,7 @@ export type ScreenValuesGuardName =
   | 'isRungHelp'
   | 'isRungPropertiesPanel'
   | 'isRungResourceList'
-  | 'isRungSearchPanel'
+  | 'isRungSearchWindow'
   | 'isRungSurface'
   | 'isRungTooltip'
   | 'isSameArm'
@@ -599,7 +599,7 @@ export type ScreenValuesGuardName =
 const SCREEN_VALUES_INITIAL_CHILDREN: {
   readonly 'paletteDisplayStateMachine.shown': PaletteDisplayShownState
   readonly 'dualCursorModeStateMachine.on': DualCursorModeOnState
-  readonly 'searchPanelDisplayStateMachine.shown': SearchPanelDisplayShownState
+  readonly 'searchWindowDisplayStateMachine.shown': SearchWindowDisplayShownState
   readonly 'helpDisplayStateMachine.shown': HelpDisplayShownState
   readonly 'delayDiagnosisReportWindowDisplayStateMachine.shown': DelayDiagnosisReportWindowDisplayShownState
   readonly 'resourceListWindowDisplayStateMachine.shown': ResourceListWindowDisplayShownState
@@ -607,7 +607,7 @@ const SCREEN_VALUES_INITIAL_CHILDREN: {
 } = {
   'paletteDisplayStateMachine.shown': { kind: 'expanded' },
   'dualCursorModeStateMachine.on': { kind: 'placingCursorA' },
-  'searchPanelDisplayStateMachine.shown': { kind: 'normal' },
+  'searchWindowDisplayStateMachine.shown': { kind: 'normal' },
   'helpDisplayStateMachine.shown': { kind: 'normal' },
   'delayDiagnosisReportWindowDisplayStateMachine.shown': { kind: 'normal' },
   'resourceListWindowDisplayStateMachine.shown': { kind: 'normal' },
@@ -654,7 +654,7 @@ const tooltipDisplayStateMachine: { readonly initial: TooltipDisplayState } = {
   initial: { kind: 'allowed' },
 }
 
-const searchPanelDisplayStateMachine: { readonly initial: SearchPanelDisplayState } = {
+const searchWindowDisplayStateMachine: { readonly initial: SearchWindowDisplayState } = {
   initial: { kind: 'hidden' },
 }
 
@@ -717,7 +717,7 @@ const SCREEN_VALUES_INITIAL_AXES: ScreenValuesAxes = {
   currentDualCursorModeState: dualCursorModeStateMachine.initial,
   currentScaleMessageDisplayState: scaleMessageDisplayStateMachine.initial,
   currentTooltipDisplayState: tooltipDisplayStateMachine.initial,
-  currentSearchPanelDisplayState: searchPanelDisplayStateMachine.initial,
+  currentSearchWindowDisplayState: searchWindowDisplayStateMachine.initial,
   currentHelpDisplayState: helpDisplayStateMachine.initial,
   currentLandingMarkDisplayState: landingMarkDisplayStateMachine.initial,
   currentDropCueDisplayState: dropCueDisplayStateMachine.initial,
@@ -763,7 +763,7 @@ const SCREEN_VALUES_GUARDS = {
   isFullScreen: (event: Extract<ScreenValuesEvent, { readonly type: 'fullScreenChanged' }>): boolean =>
     event.isFullScreen,
   isHelpTarget: (event: Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>): boolean =>
-    event.target === 'helpModal',
+    event.target === 'helpWindow',
   isNewStartDateEmpty: (event: Extract<ScreenValuesEvent, { readonly type: 'wholeScheduleShiftDateSettled' }>): boolean =>
     event.newStartDate === '',
   isOpenAccepted: (event: Extract<ScreenValuesEvent, { readonly type: 'fileDragEntered' }>): boolean =>
@@ -781,13 +781,13 @@ const SCREEN_VALUES_GUARDS = {
   isRungDualCursor: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'dualCursorMode',
   isRungHelp: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
-    event.rung === 'helpModal',
+    event.rung === 'helpWindow',
   isRungPropertiesPanel: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'propertiesPanel',
   isRungResourceList: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'resourceList',
-  isRungSearchPanel: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
-    event.rung === 'searchPanel',
+  isRungSearchWindow: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
+    event.rung === 'searchWindow',
   isRungSurface: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
     event.rung === 'surface',
   isRungTooltip: (event: Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>): boolean =>
@@ -947,7 +947,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
           ],
           open: [
             { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
-            { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         surfaceRaisedByFlow: {
@@ -979,7 +979,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
           ],
           open: [
             { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface', not: true }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
-            { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         watermarkUnlockAnswered: {
@@ -995,7 +995,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
         },
         watermarkUnlockMismatched: {
           open: [
-            { guard: [{ name: 'isWatermarkUnlockSurface' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-41' } },
+            { guard: [{ name: 'isWatermarkUnlockSurface' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-41' } },
           ],
         },
         relayConnectionAsked: {
@@ -1004,7 +1004,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
           ],
           open: [
             { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
-            { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         relayConnectionAnswered: {
@@ -1020,7 +1020,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
         },
         relayAddressMismatched: {
           open: [
-            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-99' } },
+            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-99' } },
           ],
         },
         relayConnectionWithdrawn: {
@@ -1216,8 +1216,8 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
       },
     },
     {
-      name: 'searchPanelDisplayStateMachine',
-      holder: 'currentSearchPanelDisplayState',
+      name: 'searchWindowDisplayStateMachine',
+      holder: 'currentSearchWindowDisplayState',
       states: {
         hidden: {},
         shown: { initialChild: 'normal' },
@@ -1240,7 +1240,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
             { to: 'shown.maximized', effect: 'focusSearchWord' },
           ],
         },
-        searchPanelMinimizeToggled: {
+        searchWindowMinimizeToggled: {
           'shown.normal': [
             { to: 'shown.minimized' },
           ],
@@ -1251,7 +1251,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
             { to: 'shown.minimized' },
           ],
         },
-        searchPanelMaximizeToggled: {
+        searchWindowMaximizeToggled: {
           'shown.normal': [
             { to: 'shown.maximized' },
           ],
@@ -1262,17 +1262,17 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
             { to: 'shown.normal' },
           ],
         },
-        searchPanelClosePressed: {
+        searchWindowClosePressed: {
           shown: [
             { to: 'hidden' },
           ],
         },
         escapePressed: {
           'shown.normal': [
-            { guard: [{ name: 'isRungSearchPanel' }], to: 'hidden' },
+            { guard: [{ name: 'isRungSearchWindow' }], to: 'hidden' },
           ],
           'shown.maximized': [
-            { guard: [{ name: 'isRungSearchPanel' }], to: 'hidden' },
+            { guard: [{ name: 'isRungSearchWindow' }], to: 'hidden' },
           ],
         },
         searchHitJumped: {
@@ -1788,7 +1788,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
     isRungHelp: (_values, event) => SCREEN_VALUES_GUARDS.isRungHelp(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
     isRungPropertiesPanel: (_values, event) => SCREEN_VALUES_GUARDS.isRungPropertiesPanel(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
     isRungResourceList: (_values, event) => SCREEN_VALUES_GUARDS.isRungResourceList(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
-    isRungSearchPanel: (_values, event) => SCREEN_VALUES_GUARDS.isRungSearchPanel(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungSearchWindow: (_values, event) => SCREEN_VALUES_GUARDS.isRungSearchWindow(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
     isRungSurface: (_values, event) => SCREEN_VALUES_GUARDS.isRungSurface(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
     isRungTooltip: (_values, event) => SCREEN_VALUES_GUARDS.isRungTooltip(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
     isSameArm: (values, event) => SCREEN_VALUES_GUARDS.isSameArm(values, event as Extract<ScreenValuesEvent, { readonly type: 'armEntryPressed' }>),
@@ -1870,7 +1870,7 @@ export const emptyScreenValues: ScreenValues = {
 }
 
 export type ToggleableWindowKey =
-  | 'currentSearchPanelDisplayState'
+  | 'currentSearchWindowDisplayState'
   | 'currentHelpDisplayState'
   | 'currentDelayDiagnosisReportWindowDisplayState'
   | 'currentResourceListWindowDisplayState'

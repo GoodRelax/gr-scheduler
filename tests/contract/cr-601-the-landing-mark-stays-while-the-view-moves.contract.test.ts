@@ -232,7 +232,7 @@ const partOf = (part: string, entry: string | null, extra: Loose = {}): ScreenPa
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     ...extra,
   }) as unknown as ScreenPart
 

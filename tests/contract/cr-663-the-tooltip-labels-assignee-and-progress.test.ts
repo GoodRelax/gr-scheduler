@@ -125,7 +125,7 @@ const VIEW: Omit<ScreenView, 'tooltips'> = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
 } as unknown as Omit<ScreenView, 'tooltips'>
 
@@ -150,7 +150,7 @@ const restingOn = (task: Task): ScreenViewReadings =>
     themeHue: THEME_HUE,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

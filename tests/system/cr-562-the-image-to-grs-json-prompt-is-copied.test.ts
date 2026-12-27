@@ -20,7 +20,7 @@ import {
 import { rowOf } from './sws-case'
 
 const ROOT = process.cwd()
-const NOTICE_ROSTER = readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'tbl-notice-reasons.md'), 'utf8')
+const NOTIFICATION_ROSTER = readRepoFile(join(ROOT, 'docs', 'spec', '_assets', 'tbl-notification-reasons.md'), 'utf8')
 
 // Why: CR-827 (JDG-3086) took the schema out of the copy; it goes to the download as IO-10 instead.
 const FR_068_ORDER =
@@ -35,7 +35,7 @@ const FR_068_BASE =
 // Spec: IMPS-1076
 const FR_068_OPENED_BY_OP_2 = '`GRS` は、AI から返った文書を、表 T-024a の `OP-2` の「開く」1 つから受けること。'
 // Spec: IMPS-1084
-// Why: CR-827 added the schema file to the same press and to what the notice tells next.
+// Why: CR-827 added the schema file to the same press and to what the notification tells next.
 const FR_068_NO_SURFACE =
   '`GRS` は、プロンプトをコピーする入口を、表 T-109 の `IC-115` とすること。作成者が `IC-115` を押したとき、`GRS` は、面を開かずにプロンプトをコピーすること（スキーマのファイルは `FR-367`）。'
 const FR_068_TELL =
@@ -245,7 +245,7 @@ async function roles(page: Page): Promise<readonly string[]> {
 test.describe('CR-562 -- the clauses and the generated seam these cases are driven by', () => {
   test('FR-068, FR-065 and RS-15 still read this way', () => {
     for (const clause of CLAUSES) expect(REQUIREMENTS, clause).toContain(clause)
-    expect(NOTICE_ROSTER, RS_15_ROW).toContain(RS_15_ROW)
+    expect(NOTIFICATION_ROSTER, RS_15_ROW).toContain(RS_15_ROW)
   })
 
   test(`表 T-109 puts exactly two entrances in the App Header's group AI, IC-115 and IC-20, and has no IC-19`, () => {

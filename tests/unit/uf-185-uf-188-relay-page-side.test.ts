@@ -22,12 +22,12 @@ const A_HOST = '127.0.0.1:54690'
 interface Fake {
   readonly api: AgentApi
   readonly calls: { member: string; args: unknown[] }[]
-  readonly receivers: ((notice: unknown) => void)[]
+  readonly receivers: ((notification: unknown) => void)[]
 }
 
 const fakeApi = (): Fake => {
   const calls: { member: string; args: unknown[] }[] = []
-  const receivers: ((notice: unknown) => void)[] = []
+  const receivers: ((notification: unknown) => void)[] = []
   const api: Record<string, unknown> = {}
   for (const member of MEMBERS) {
     if (PROPERTIES.has(member)) {
@@ -37,7 +37,7 @@ const fakeApi = (): Fake => {
     api[member] = (...args: unknown[]): unknown => {
       calls.push({ member, args })
       if (member === 'watchChanges') {
-        receivers.push(args[0] as (notice: unknown) => void)
+        receivers.push(args[0] as (notification: unknown) => void)
         return { isEarlierWatchReplaced: false }
       }
       if (member === 'applyCommands') {

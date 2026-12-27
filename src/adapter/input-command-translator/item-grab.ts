@@ -97,7 +97,7 @@ const MK_13_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set([
 
 const PRESS_ONLY_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set(['GA-1', 'GA-2', 'GA-10', 'GA-11'])
 
-// Why: T-270 parts a press from a pull by S-208; an end grab reaches past its day column (PE-3, PE-11); a fade grab has no threshold (IMPS-1587).
+// Why: T-270 parts a press from a pull by S-208; an end grab reaches past its day column (PE-3, PE-11); a slope grab has no threshold (IMPS-1587).
 /** @purity pure */
 function isPressInPlace(grab: string, press: PointerPress, release: PointerInput): boolean {
   const isPressOnly = MK_13_GRAB_TASK_GROUPS.has(grab) || PRESS_ONLY_GRAB_TASK_GROUPS.has(grab)
@@ -156,7 +156,7 @@ export function commandFromGrab(
       return CONSUMED_ELSEWHERE
     case 'GA-7':
     case 'GA-8':
-      return fadeEndWrite(context, release, uid, grab)
+      return slopeEndWrite(context, release, uid, grab)
     case 'GA-1':
     case 'GA-10':
     case 'GA-2':
@@ -809,7 +809,7 @@ function isSameLeaderTarget(held: LeaderTarget, placed: LeaderTarget): boolean {
 // Why: compared in days, not pixels -- the table forbids a drag threshold; an unset end released on the day it
 // stood on stays unset instead of turning into an explicit 0, which draws flat.
 /** @purity pure */
-function fadeEndWrite(context: InputContext, release: PointerInput, uid: number, grab: 'GA-7' | 'GA-8'): TranslatedInput {
+function slopeEndWrite(context: InputContext, release: PointerInput, uid: number, grab: 'GA-7' | 'GA-8'): TranslatedInput {
   const task = taskInContext(context, uid)
   const start = dayOf(task === null ? null : task.start)
   const finish = dayOf(task === null ? null : task.finish)
@@ -817,7 +817,7 @@ function fadeEndWrite(context: InputContext, release: PointerInput, uid: number,
   if (task === null || start === null || finish === null || atPointer === null) return CONSUMED_ELSEWHERE
   const pulled =
     grab === 'GA-7' ? Math.round(atPointer - serialOfDay(start)) : Math.round(serialOfDay(finish) + 1 - atPointer)
-  const days = clampedFadeDays(task, grab, pulled, serialOfDay(finish) - serialOfDay(start))
+  const days = clampedSlopeDays(task, grab, pulled, serialOfDay(finish) - serialOfDay(start))
   const stood = (grab === 'GA-7' ? task.grs.startSlopeCalendarDays : task.grs.finishSlopeCalendarDays) ?? 0
   if (days === stood) return CONSUMED_ELSEWHERE
   return changed([
@@ -829,7 +829,7 @@ function fadeEndWrite(context: InputContext, release: PointerInput, uid: number,
 
 // Spec: FD-6, IV-12, IMPS-1586
 /** @purity pure */
-function clampedFadeDays(task: Task, grab: 'GA-7' | 'GA-8', pulled: number, span: number): number {
+function clampedSlopeDays(task: Task, grab: 'GA-7' | 'GA-8', pulled: number, span: number): number {
   const other = grab === 'GA-7' ? task.grs.finishSlopeCalendarDays : task.grs.startSlopeCalendarDays
   const room = span - (other ?? 0)
   return Math.min(Math.max(0, pulled), Math.max(0, room))

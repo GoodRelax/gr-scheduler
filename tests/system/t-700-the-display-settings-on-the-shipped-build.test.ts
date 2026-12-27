@@ -89,7 +89,7 @@ test('IMPS-1224: doubling the display scale doubles the T-252 dimensions it name
       panelWidth: (await elementBox(page, '[data-role="Task Group Panel"]'))!.w,
       headerHeight: (await elementBox(page, '[data-role="App Header"]'))!.h,
       paletteWidth: (await elementBox(page, '[data-role="Command Palette"]'))!.w,
-      grabSquare: (await figureBox(page, `task-${uid}-fade-handle`))!.w,
+      grabSquare: (await figureBox(page, `task-${uid}-slope-handle`))!.w,
     }
   }
   await setDisplay(page, { displayScaleRatio: 1 })

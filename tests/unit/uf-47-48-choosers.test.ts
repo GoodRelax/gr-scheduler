@@ -179,7 +179,7 @@ const EXCHANGE_FORMATS: readonly ExchangeFormat[] = (
   ) as { formats: ExchangeFormat[] }
 ).formats
 
-// Why: a notice carries its words but not its reason, so a case pins the row by its words.
+// Why: a notification carries its words but not its reason, so a case pins the row by its words.
 interface ReasonWords {
   readonly specTableRowId: string
   readonly text: Readonly<Record<DisplayLanguage, string>>
@@ -210,7 +210,7 @@ function wordsFor(specTableRowId: string): ReasonWords {
   const found = REASON_WORDS.find((one) => one.specTableRowId === wordsRowOf(specTableRowId))
   if (found === undefined) {
     throw new Error(
-      `FR-076 (MUST): table T-233 row ${specTableRowId} has no entry in FR-038's dictionary, so a notice ` +
+      `FR-076 (MUST): table T-233 row ${specTableRowId} has no entry in FR-038's dictionary, so a notification ` +
         'carrying it cannot be told in words',
     )
   }
@@ -514,7 +514,7 @@ const pointer = (phase: PointerPhase, x: number, y: number): PointerInput => ({
 // it drew before the button goes down.
 /** @purity non-pure */
 function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: string): void {
-  screen.drawAt({ part: surface, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null })
+  screen.drawAt({ part: surface, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null })
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
   screen.drawAt(null)
@@ -524,7 +524,7 @@ function takeEntry(loop: FrameLoop, screen: ScreenPane, surface: string, entry: 
 // table T-024 is pressed through ScreenPart.format.
 /** @purity non-pure */
 function takeFormat(loop: FrameLoop, screen: ScreenPane, format: string): void {
-  screen.drawAt({ part: EXPORT_CHOOSER, entry: null, format, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null })
+  screen.drawAt({ part: EXPORT_CHOOSER, entry: null, format, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null })
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
   screen.drawAt(null)
@@ -534,7 +534,7 @@ function takeFormat(loop: FrameLoop, screen: ScreenPane, format: string): void {
 // reports ScreenPart.confirmationAnswer and never ScreenPart.entry.
 /** @purity non-pure */
 function answerQuestion(loop: FrameLoop, screen: ScreenPane, answer: string): void {
-  screen.drawAt({ part: CONFIRMATION, entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null, confirmationAnswer: answer })
+  screen.drawAt({ part: CONFIRMATION, entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null, confirmationAnswer: answer })
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
   screen.drawAt(null)
@@ -1091,7 +1091,7 @@ describe('CS-4 -- what the screen does while the person is being waited on', () 
       screen.screens(),
       '表 T-078 lists no trigger for waiting, so waiting may raise no frame',
     ).toBe(showing)
-    expect(screen.last().notices, 'a notice was raised to say the tool is waiting').toEqual([])
+    expect(screen.last().notifications, 'a notification was raised to say the tool is waiting').toEqual([])
     expect(screen.last().openModal).toBeNull()
   })
 
@@ -1468,7 +1468,7 @@ describe('FR-029 / DFC-173 -- a format that cannot be written says so', () => {
     for (const specTableRowId of offeredOnIc2Rows()) {
       const { written, view } = await press(specTableRowId)
       expect(
-        `${written} written, ${view.notices.length} told`,
+        `${written} written, ${view.notifications.length} told`,
         `FR-029 (MUST): table T-024 row ${specTableRowId} is offered on the ${EXPORT_CHOOSER}, and ` +
           'pressing it wrote nothing and said nothing -- which is the outcome DFC-173 names',
       ).not.toBe('0 written, 0 told')
@@ -1483,21 +1483,21 @@ describe('FR-029 / DFC-173 -- a format that cannot be written says so', () => {
     for (const specTableRowId of offeredOnIc2Rows()) {
       const { written, view } = await press(specTableRowId)
       if (written > 0) continue
-      for (const notice of view.notices) {
+      for (const notification of view.notifications) {
         told += 1
         expect(
           known,
           `FR-076 (MUST): table T-024 row ${specTableRowId} was refused with words FR-038's dictionary ` +
-            `does not hold: ${JSON.stringify(notice.text)}`,
-        ).toContain(notice.text)
+            `does not hold: ${JSON.stringify(notification.text)}`,
+        ).toContain(notification.text)
         expect(
           T_233.rows.map((row) => row.id).length,
           'table T-233 is empty, so nothing above can be a row of it',
         ).toBeGreaterThan(0)
         expect(
           T_037.rows.map((row) => row.id),
-          `the manner ${JSON.stringify(notice.manner)} is not a row of table T-037`,
-        ).toContain(notice.manner)
+          `the manner ${JSON.stringify(notification.manner)} is not a row of table T-037`,
+        ).toContain(notification.manner)
       }
     }
     expect(
@@ -1535,9 +1535,9 @@ describe('FR-076 / RS-40 -- an unwritable form carries its own row, not RS-15', 
       for (const specTableRowId of offeredOnIc2Rows()) {
         const { written, view } = await pressIn(specTableRowId, language)
         if (written > 0) continue
-        for (const notice of view.notices) {
+        for (const notification of view.notifications) {
           expect(
-            notice.text,
+            notification.text,
             `FR-076 (MUST NOT): table T-024 row ${specTableRowId} was refused with RS-15, the landing ` +
               'place for a reason table T-233 holds no row for -- and RS-40 is that row',
           ).not.toBe(fallbackWords.text[language])
@@ -1550,12 +1550,12 @@ describe('FR-076 / RS-40 -- an unwritable form carries its own row, not RS-15', 
       for (const specTableRowId of offeredOnIc2Rows()) {
         const { written, view } = await pressIn(specTableRowId, language)
         if (written > 0) continue
-        for (const notice of view.notices) {
-          const row = REASON_WORDS.find((one) => one.text[language] === notice.text)
+        for (const notification of view.notifications) {
+          const row = REASON_WORDS.find((one) => one.text[language] === notification.text)
           expect(
             row,
             `FR-076 (MUST NOT): table T-024 row ${specTableRowId} was refused in words FR-038's ` +
-              `dictionary holds for no row of table T-233 -- ${JSON.stringify(notice.text)}`,
+              `dictionary holds for no row of table T-233 -- ${JSON.stringify(notification.text)}`,
           ).toBeDefined()
           if (row === undefined) continue
           expect(
@@ -1565,11 +1565,11 @@ describe('FR-076 / RS-40 -- an unwritable form carries its own row, not RS-15', 
           ).not.toBe('RS-15')
           carried.push(row.specTableRowId)
           expect(
-            notice.manner,
+            notification.manner,
             `table T-233 makes ${row.specTableRowId}'s manner ${mannerFor(row.specTableRowId)}`,
           ).toBe(mannerFor(row.specTableRowId))
           expect(
-            notice.nextSteps,
+            notification.nextSteps,
             'NT-3a (MUST NOT): told it failed with nothing to do next',
           ).toContain(row.nextStep[language])
         }
@@ -1584,7 +1584,7 @@ describe('FR-076 / RS-40 -- an unwritable form carries its own row, not RS-15', 
 })
 
 // Spec: FR-076, RS-4, RS-14, OP-11, CN-5
-describe('FR-076 -- a notice raised while a file is opened carries a row of table T-233', () => {
+describe('FR-076 -- a notification raised while a file is opened carries a row of table T-233', () => {
   it('RS-4: bytes that are not UTF-8 are told in that row of the table, in its own words', async () => {
     const words = wordsFor('RS-4')
     const pane = host()
@@ -1600,14 +1600,14 @@ describe('FR-076 -- a notice raised while a file is opened carries a row of tabl
     await settle()
     pane.runAnimationFrames()
 
-    const notices = screen.last().notices
+    const notifications = screen.last().notifications
     expect(
-      notices.length,
+      notifications.length,
       'FR-076 (MUST): the file could not be read as characters and nobody was told',
     ).toBe(1)
-    expect(notices[0]?.manner, 'the manner table T-233 gives RS-4').toBe(mannerFor('RS-4'))
-    expect(notices[0]?.text, 'the words FR-038 holds for RS-4').toBe(words.text.ja)
-    expect(notices[0]?.nextSteps, 'NT-3a: the next step FR-038 holds for RS-4').toContain(
+    expect(notifications[0]?.manner, 'the manner table T-233 gives RS-4').toBe(mannerFor('RS-4'))
+    expect(notifications[0]?.text, 'the words FR-038 holds for RS-4').toBe(words.text.ja)
+    expect(notifications[0]?.nextSteps, 'NT-3a: the next step FR-038 holds for RS-4').toContain(
       words.nextStep.ja,
     )
     // Why: OP-5 puts FR-023's verification before OP-3's question, so nothing was read to ask about.
@@ -1632,7 +1632,7 @@ describe('FR-076 -- a notice raised while a file is opened carries a row of tabl
     await settle()
     pane.runAnimationFrames()
 
-    expect(screen.last().notices[0]?.text).toBe(words.text.en)
+    expect(screen.last().notifications[0]?.text).toBe(words.text.en)
   })
 
   it('⛔ canceled is owed nothing: IF-3 keeps it apart so that it is not reported', async () => {
@@ -1651,7 +1651,7 @@ describe('FR-076 -- a notice raised while a file is opened carries a row of tabl
     pane.runAnimationFrames()
 
     expect(
-      screen.last().notices,
+      screen.last().notifications,
       'the person stopped the chooser and was told they had failed at something',
     ).toEqual([])
     expect(screen.last().confirmation).toBeNull()
@@ -1677,12 +1677,12 @@ describe('FR-076 -- a notice raised while a file is opened carries a row of tabl
     expect(screen.last().openModal, 'OP-11 (MUST): a chooser stood for files that open none').toBeNull()
     expect(uidsOf(loop.document()), 'OP-11 (MUST): the current document changed').toEqual(before)
     expect(
-      screen.last().notices.map((notice) => notice.text),
+      screen.last().notifications.map((notification) => notification.text),
       'OP-11 (MUST): several files were refused and nobody was told',
     ).toContain(words.text.ja)
   })
 
-  it('⛔ no caution where none is owed: an ordinary open leaves the notices empty', async () => {
+  it('⛔ no caution where none is owed: an ordinary open leaves the notifications empty', async () => {
     // Why: the guard that keeps the case above from passing on a loop that cautions every time.
     const pane = host()
     const screen = screenPane()
@@ -1691,7 +1691,7 @@ describe('FR-076 -- a notice raised while a file is opened carries a row of tabl
 
     await openAFile(loop, pane, files)
 
-    expect(screen.last().notices).toEqual([])
+    expect(screen.last().notifications).toEqual([])
   })
 })
 
@@ -1731,9 +1731,9 @@ describe('FR-076 -- OP-12 of table T-024a tells its three refusals apart', () =>
     const readable = readableFormats()[0]
     const view = await openAndRead(`${readable?.firstCharacter ?? ''}}`, 'there.rtf')
 
-    expect(view.notices.length, 'OP-12 (MUST NOT): the file was read anyway').toBe(1)
-    expect(view.notices[0]?.manner).toBe(mannerFor('RS-11'))
-    expect(view.notices[0]?.text).toBe(words.text.ja)
+    expect(view.notifications.length, 'OP-12 (MUST NOT): the file was read anyway').toBe(1)
+    expect(view.notifications[0]?.manner).toBe(mannerFor('RS-11'))
+    expect(view.notifications[0]?.text).toBe(words.text.ja)
     expect(view.openModal?.surface).not.toBe(OPEN_CHOOSER)
   })
 
@@ -1742,9 +1742,9 @@ describe('FR-076 -- OP-12 of table T-024a tells its three refusals apart', () =>
     const readable = readableFormats()[0]
     const view = await openAndRead('zzz', `there${readable?.extension ?? ''}`)
 
-    expect(view.notices.length, 'OP-12 (MUST NOT): the file was read anyway').toBe(1)
-    expect(view.notices[0]?.manner).toBe(mannerFor('RS-12'))
-    expect(view.notices[0]?.text).toBe(words.text.ja)
+    expect(view.notifications.length, 'OP-12 (MUST NOT): the file was read anyway').toBe(1)
+    expect(view.notifications[0]?.manner).toBe(mannerFor('RS-12'))
+    expect(view.notifications[0]?.text).toBe(words.text.ja)
     expect(view.openModal?.surface).not.toBe(OPEN_CHOOSER)
   })
 
@@ -1757,15 +1757,15 @@ describe('FR-076 -- OP-12 of table T-024a tells its three refusals apart', () =>
       `there${one?.extension ?? ''}`,
     )
 
-    expect(view.notices.length, 'OP-12 (MUST NOT): the file was read anyway').toBe(1)
-    expect(view.notices[0]?.manner).toBe(mannerFor('RS-13'))
-    expect(view.notices[0]?.text).toBe(words.text.ja)
+    expect(view.notifications.length, 'OP-12 (MUST NOT): the file was read anyway').toBe(1)
+    expect(view.notifications[0]?.manner).toBe(mannerFor('RS-13'))
+    expect(view.notifications[0]?.text).toBe(words.text.ja)
     expect(view.openModal?.surface).not.toBe(OPEN_CHOOSER)
   })
 })
 
 // Spec: FR-076, RS-3, NT-3a, LM-14
-describe('FR-076 -- a notice raised while a document is written out', () => {
+describe('FR-076 -- a notification raised while a document is written out', () => {
   it('RS-3: a write the environment could not do is told with a next step', async () => {
     const words = wordsFor('RS-3')
     const pane = host()
@@ -1778,18 +1778,18 @@ describe('FR-076 -- a notice raised while a document is written out', () => {
     await settle()
     pane.runAnimationFrames()
 
-    const notices = screen.last().notices
-    expect(notices.length, 'FR-076 (MUST): the write failed and nobody was told').toBe(1)
-    expect(notices[0]?.manner, 'the manner table T-233 gives RS-3').toBe(mannerFor('RS-3'))
-    expect(notices[0]?.text).toBe(words.text.ja)
+    const notifications = screen.last().notifications
+    expect(notifications.length, 'FR-076 (MUST): the write failed and nobody was told').toBe(1)
+    expect(notifications[0]?.manner, 'the manner table T-233 gives RS-3').toBe(mannerFor('RS-3'))
+    expect(notifications[0]?.text).toBe(words.text.ja)
     expect(
-      notices[0]?.nextSteps,
+      notifications[0]?.nextSteps,
       'NT-3a (MUST NOT): told it failed with nothing to do next',
     ).toContain(words.nextStep.ja)
   })
 
   it('⛔ a write that lands tells nobody anything', async () => {
-    // Why: NT-3a is a failure notice, so a loop that raised one on the way past would tell a
+    // Why: NT-3a is a failure notification, so a loop that raised one on the way past would tell a
     // person that a save they watched succeed had failed.
     const pane = host()
     const screen = screenPane()
@@ -1802,7 +1802,7 @@ describe('FR-076 -- a notice raised while a document is written out', () => {
     pane.runAnimationFrames()
 
     expect(files.written.length, 'the write never reached the store').toBe(1)
-    expect(screen.last().notices).toEqual([])
+    expect(screen.last().notifications).toEqual([])
   })
 })
 
@@ -2040,18 +2040,18 @@ describe('table T-024 / FR-096 -- the three picture forms are written', () => {
           language,
         )
         expect(written, `${reason}: nothing may be written when the canvas refused`).toHaveLength(0)
-        const texts = view.notices.map((notice) => notice.text)
+        const texts = view.notifications.map((notification) => notification.text)
         expect(texts, `${reason} is owed table T-233 row ${specTableRowId}`).toContain(words.text[language])
         if (wordsRowOf(specTableRowId) !== 'RS-15') {
           expect(texts, 'FR-076 (MUST NOT): RS-15 is for a reason with no row').not.toContain(
             wordsFor('RS-15').text[language],
           )
         }
-        for (const notice of view.notices) {
-          if (notice.text !== words.text[language]) continue
-          expect(notice.manner).toBe(mannerFor(specTableRowId))
+        for (const notification of view.notifications) {
+          if (notification.text !== words.text[language]) continue
+          expect(notification.manner).toBe(mannerFor(specTableRowId))
           expect(
-            notice.nextSteps,
+            notification.nextSteps,
             'NT-3a (MUST): a failure is told with what can be done next',
           ).toContain(words.nextStep[language])
         }
@@ -2068,25 +2068,25 @@ describe('table T-024 / FR-096 -- the three picture forms are written', () => {
       )
       expect(written).toHaveLength(0)
       expect(
-        view.notices.length,
+        view.notifications.length,
         'FR-029 (MUST): the press could not act and said nothing',
       ).toBeGreaterThan(0)
-      for (const notice of view.notices) {
-        const carried = REASON_WORDS.find((one) => one.text[language] === notice.text)
+      for (const notification of view.notifications) {
+        const carried = REASON_WORDS.find((one) => one.text[language] === notification.text)
         expect(
           carried?.specTableRowId,
           `表 T-233 の閉じ（MUST NOT）: 同表に無い理由を運んではならない -- the words ` +
-            `${JSON.stringify(notice.text)} belong to no row of table T-233`,
+            `${JSON.stringify(notification.text)} belong to no row of table T-233`,
         ).toBeDefined()
         const specTableRowId = carried!.specTableRowId
         expect(
           T_233.rows.map((row) => row.id),
           `${specTableRowId} is not a row of table T-233`,
         ).toContain(specTableRowId)
-        expect(notice.manner, `the manner table T-233 gives ${specTableRowId}`).toBe(mannerFor(specTableRowId))
+        expect(notification.manner, `the manner table T-233 gives ${specTableRowId}`).toBe(mannerFor(specTableRowId))
         if (mannerFor(specTableRowId) === 'NT-3a') {
           expect(
-            notice.nextSteps,
+            notification.nextSteps,
             'NT-3a (MUST): 次に取れる手段を添えること',
           ).toContain(carried!.nextStep[language])
         }
@@ -2099,7 +2099,7 @@ describe('table T-024 / FR-096 -- the three picture forms are written', () => {
     for (const specTableRowId of ['IO-4', 'IO-7']) {
       const { written, view } = await pressWithSeams(specTableRowId)
       expect(written, `${specTableRowId} wrote a file with no seam to make it from`).toHaveLength(0)
-      expect(view.notices.map((notice) => notice.text), `${specTableRowId} said nothing`).toContain(
+      expect(view.notifications.map((notification) => notification.text), `${specTableRowId} said nothing`).toContain(
         words.text['ja'],
       )
     }
@@ -2221,16 +2221,16 @@ describe('FR-025 (MUST) -- a picture past the height ceiling is refused with RS-
       const { written, view } = await exportOn(SCREEN_TOO_TALL, 'IO-3', {}, language)
 
       expect(written, 'FR-025 (MUST NOT): 「一部だけを描いてはならない」 -- a picture was written').toHaveLength(0)
-      const texts = view.notices.map((notice) => notice.text)
+      const texts = view.notifications.map((notification) => notification.text)
       expect(texts, 'FR-025 (MUST): 「理由は 表 T-233 の `RS-43` とすること」').toContain(words.text[language])
       expect(texts, 'FR-076 (MUST NOT): RS-15 is for a reason with no row').not.toContain(
         wordsFor('RS-15').text[language],
       )
-      for (const notice of view.notices) {
-        if (notice.text !== words.text[language]) continue
-        expect(notice.manner).toBe(mannerFor('RS-43'))
+      for (const notification of view.notifications) {
+        if (notification.text !== words.text[language]) continue
+        expect(notification.manner).toBe(mannerFor('RS-43'))
         expect(
-          notice.nextSteps,
+          notification.nextSteps,
           'NT-3a (MUST): a failure is told with what can be done next',
         ).toContain(words.nextStep[language])
       }
@@ -2246,7 +2246,7 @@ describe('FR-025 (MUST) -- a picture past the height ceiling is refused with RS-
     })
 
     expect(written, 'FR-025 (MUST): the PNG road writes nothing either').toHaveLength(0)
-    expect(view.notices.map((notice) => notice.text)).toContain(words.text['ja'])
+    expect(view.notifications.map((notification) => notification.text)).toContain(words.text['ja'])
   })
 
   it('⛔ IO-2 / IO-1 / IO-7 are not pictures, so the same screen still writes them', async () => {
@@ -2264,7 +2264,7 @@ describe('FR-025 (MUST) -- a picture past the height ceiling is refused with RS-
       expect(written, `${specTableRowId} is not a picture, so no height ceiling applies to it`).toHaveLength(1)
       expect(written[0]?.extension, `table T-024 gives ${specTableRowId} its extension`).toBe(extension)
       expect(
-        view.notices.map((notice) => notice.text),
+        view.notifications.map((notification) => notification.text),
         `${specTableRowId} was told RS-43, which belongs to the picture rows`,
       ).not.toContain(rs43.text['ja'])
     }

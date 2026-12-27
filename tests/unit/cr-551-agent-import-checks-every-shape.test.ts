@@ -13,7 +13,7 @@ import { taskGroupDocument, shell, taskOf, TEMPLATE, type ShellBench } from './c
 const SPEC = join(process.cwd(), 'docs', 'spec')
 const REQUIREMENTS = unbroken(readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8'))
 const AGENT_API_MEMBERS = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-agent-api-members.md'), 'utf8'))
-const NOTICE_ROSTER = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-notice-reasons.md'), 'utf8'))
+const NOTIFICATION_ROSTER = unbroken(readRepoFile(join(SPEC, '_assets', 'tbl-notification-reasons.md'), 'utf8'))
 
 const AG_9A_REASON =
   'インポートの検証（`FR-023`）が拒んだとき、`GRS` は、理由の区分を、拒んだ `05-07-design.md` の 表 T-220 の行の行 ID とすること'
@@ -66,7 +66,7 @@ describe('AM-8 -- importDocument checks the document whatever shape it comes in'
   it('AG-9a / RS-25 / CV-1 / AM-8 still say: 表 T-220 の行の行 ID / 1 つの値へ潰さない / 決められた形に合わない / 描いた値を保存しない', () => {
     expect(REQUIREMENTS).toContain(AG_9A_REASON)
     expect(REQUIREMENTS).toContain(AG_9A_NOT_ONE)
-    expect(NOTICE_ROSTER).toContain(RS_25)
+    expect(NOTIFICATION_ROSTER).toContain(RS_25)
     expect(REQUIREMENTS).toContain(CV_1)
     expect(AGENT_API_MEMBERS).toContain(AM_8)
   })

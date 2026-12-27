@@ -72,7 +72,7 @@ const read = (root: Group) => documentFromJson(JSON.stringify(root), THIS_BUILD)
 const titleOf = (built: ShellStage): unknown =>
   (built.loop.document() as unknown as { scheduleData: { project: { title: unknown } } }).scheduleData.project.title
 
-const toldTexts = (built: ShellStage): readonly string[] => built.last().notices.map((one) => one.text)
+const toldTexts = (built: ShellStage): readonly string[] => built.last().notifications.map((one) => one.text)
 
 const NEWER_REFUSED_TEXT = (): string => reasonWords('RS-64').text.ja
 

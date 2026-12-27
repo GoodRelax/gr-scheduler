@@ -195,7 +195,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
       send(pointer('down', 700, 20))
       send(pointer('up', 700, 20))
@@ -209,7 +209,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
         confirmationAnswer: which,
       } as any)
       send(pointer('down', 700, 400))

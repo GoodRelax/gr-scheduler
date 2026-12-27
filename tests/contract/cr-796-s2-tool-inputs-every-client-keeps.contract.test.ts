@@ -321,9 +321,9 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
     return { wiring, read: () => state.document }
   }
 
-  const searchPanelOf = (document: Document): Json =>
+  const searchWindowOf = (document: Document): Json =>
     ((((document as unknown as Json)['documentSettings'] as Json | undefined)?.['tableWindows'] as Json | undefined)?.['searchWindow'] ?? {}) as Json
-  const isFilterOnIn = (document: Document): unknown => searchPanelOf(document)['isScheduleFilteredByChecks'] ?? false
+  const isFilterOnIn = (document: Document): unknown => searchWindowOf(document)['isScheduleFilteredByChecks'] ?? false
 
   it('a non-empty list puts the filter on, then an empty list takes it off and keeps the display column', async () => {
     const { wiring, read } = build()
@@ -334,13 +334,13 @@ describe('CR-796 s2 -- AM-27: an empty list turns the Search Window schedule fil
     expect(on['isAccepted'], JSON.stringify(on)).toBe(true)
     expect(isFilterOnIn(read())).toBe(true)
     // Why: the saved list is the checked tasks, so the named tasks are the ones held checked.
-    const checkedWhileOn = searchPanelOf(read())['checkedTaskUids']
+    const checkedWhileOn = searchWindowOf(read())['checkedTaskUids']
     expect(checkedWhileOn).toEqual([1, 2])
 
     const off = (await api.showOnlyTasks([])) as unknown as Json
     expect(off['isAccepted'], JSON.stringify(off)).toBe(true)
     expect(isFilterOnIn(read())).toBe(false)
-    expect(searchPanelOf(read())['checkedTaskUids']).toEqual(checkedWhileOn)
+    expect(searchWindowOf(read())['checkedTaskUids']).toEqual(checkedWhileOn)
   })
 
   it('an empty list on a filter that is already off leaves it off', async () => {

@@ -34,7 +34,7 @@ export interface ValidationRefusal {
   readonly rule: string
   readonly at: string
   readonly what: string
-  readonly notice: 'NT-1' | 'NT-6'
+  readonly notification: 'NT-1' | 'NT-6'
 }
 
 export type ImportVerdict =
@@ -63,8 +63,8 @@ const OVER_MAX_DEPTH_ROW = 'RS-80'
 const UNDATED_TASK_ROW = 'RS-81'
 
 /** @purity pure */
-function refusal(rule: string, at: string, what: string, notice: 'NT-1' | 'NT-6'): ValidationRefusal {
-  return { rule, at, what, notice }
+function refusal(rule: string, at: string, what: string, notification: 'NT-1' | 'NT-6'): ValidationRefusal {
+  return { rule, at, what, notification }
 }
 
 interface AcceptedDays {

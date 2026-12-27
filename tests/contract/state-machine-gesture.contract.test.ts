@@ -190,7 +190,7 @@ function expectGestureStep(session: ScreenSession, event: Loose): void {
   const result = step(session, event)
   const after = gestureOf(result.state)
 
-  for (const other of ['screen', 'notices']) {
+  for (const other of ['screen', 'notifications']) {
     expect(regionsOf(result.state)[other], `SS-5: a gesture event leaves ${other} at the same reference`).toBe(
       regionsOf(session)[other],
     )
@@ -296,7 +296,7 @@ describe('AG-9 (DFC-687): a press that changes no document stays out of changing
   })
 })
 
-describe('SS-5: screen and notice events leave the gesture region at the same reference', () => {
+describe('SS-5: screen and notification events leave the gesture region at the same reference', () => {
   const sample: Record<string, unknown> = {
     surfaceName: 'U-30',
     target: 'surface',
@@ -319,7 +319,7 @@ describe('SS-5: screen and notice events leave the gesture region at the same re
     currentPointerPressState: { kind: 'changingDocument', pressRow: 'PTD-3', pressedOn: PRESSED_ON['taskGroupGrabStrip'] },
     currentTaskGroupGrabState: { kind: 'grabbed', child: { kind: 'grabPressed' } },
   })
-  const cases = ['screen', 'notices'].flatMap((name) =>
+  const cases = ['screen', 'notifications'].flatMap((name) =>
     regionNamed(name).events.map((ev) => {
       const event: Loose = { type: ev.key }
       for (const c of ev.carries) event[c.name] = c.name in sample ? sample[c.name] : true

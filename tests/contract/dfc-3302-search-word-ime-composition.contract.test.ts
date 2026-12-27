@@ -5,20 +5,20 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
+import { searchWindowFromSession } from '../../src/adapter/screen-renderer/search-window'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
-  searchPanelPainter,
+  searchWindowPainter,
   SEARCH_WORD_FIELD_ATTRIBUTE,
   typedWordWatch,
   wordFieldElement,
   type TableWindowView,
-} from '../../src/framework/dom-screen-surface/search-panel-drawing'
+} from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
   type SessionEvent,
@@ -91,9 +91,9 @@ function paintedField(): Wired & { readonly draw: (word: string) => void } {
   const built = stage()
   const layer = built.host.createElement('div') as unknown as FakeElement
   const viewOf = (word: string): TableWindowView =>
-    searchPanelFromSession(SHOWN, { ...emptySearchPanelSession, table: 'tasks', word }, NO_VIEW, SCHEDULE, CANVAS) as unknown as TableWindowView
+    searchWindowFromSession(SHOWN, { ...emptySearchWindowSession, table: 'tasks', word }, NO_VIEW, SCHEDULE, CANVAS) as unknown as TableWindowView
   let typed = 0
-  const painter = searchPanelPainter(built.host, layer as unknown as HTMLElement, () => {
+  const painter = searchWindowPainter(built.host, layer as unknown as HTMLElement, () => {
     typed += 1
   })
   const draw = (word: string): void => painter.draw(viewOf(word), true, () => new Map<string, HTMLElement>())
@@ -114,7 +114,7 @@ function composeAll(wired: Wired, field: FakeElement): void {
 
 describe.each([
   ['typedWordWatch on a word field', watchedField],
-  ['searchPanelPainter on a drawn Search Window', paintedField],
+  ['searchWindowPainter on a drawn Search Window', paintedField],
 ] as const)('DFC-3302 SV-2 -- IME composition in the word field (%s)', (_name, build) => {
   it('SV-2: during composition the field stays the same node, keeps the composed text, and no word is sent', () => {
     const wired = build()

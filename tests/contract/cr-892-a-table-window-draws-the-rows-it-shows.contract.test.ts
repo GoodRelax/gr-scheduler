@@ -5,19 +5,19 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import type { SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
-import { searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
+import type { SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { searchWindowFromSession } from '../../src/adapter/screen-renderer/search-window'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { NOT_STORED_SEARCH_PANEL_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
-import { searchPanelBoxOf, searchPanelPainter } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { NOT_STORED_SEARCH_WINDOW_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
+import { searchWindowBoxOf, searchWindowPainter } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { FakeElement, selfAndDescendants, stage, styleMap, type Stage } from '../fixtures/fake-browser'
@@ -62,21 +62,21 @@ const SCHEDULE = {
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
-const RATIO = { width: NOT_STORED_SEARCH_PANEL_SIZES['S-421'], height: NOT_STORED_SEARCH_PANEL_SIZES['S-422'] }
+const RATIO = { width: NOT_STORED_SEARCH_WINDOW_SIZES['S-421'], height: NOT_STORED_SEARCH_WINDOW_SIZES['S-422'] }
 
 function shownSession(): ScreenSession {
   const shown = advanceScreenSession(emptyScreenSession, { type: 'searchEntryPressed' } as unknown as SessionEvent).state
   return { ...shown, screen: { ...shown.screen, screenLanguage: 'en', helpLanguage: 'en' } } as unknown as ScreenSession
 }
 
-function viewOf(panel: Partial<SearchPanelSession>): SearchPanelView {
-  const view = searchPanelFromSession(shownSession(), { ...emptySearchPanelSession, ...panel }, NO_ROW_CHECKED, SCHEDULE, CANVAS)
+function viewOf(panel: Partial<SearchWindowSession>): SearchWindowView {
+  const view = searchWindowFromSession(shownSession(), { ...emptySearchWindowSession, ...panel }, NO_ROW_CHECKED, SCHEDULE, CANVAS)
   if (view === null) throw new Error('premise: a shown panel has a view')
   return view
 }
 
 const VIEW = viewOf({})
-const FILTERED_VIEW = viewOf({ filters: { open: 'SQ-1' } as unknown as SearchPanelSession['filters'] })
+const FILTERED_VIEW = viewOf({ filters: { open: 'SQ-1' } as unknown as SearchWindowSession['filters'] })
 
 // Why: the fake element has no replaceWith; the host's one puts the new node where the old one stood.
 const fakeProto = FakeElement.prototype as unknown as { replaceWith?: (node: FakeElement) => void }
@@ -108,16 +108,16 @@ afterEach(() => {
 interface Drawn {
   readonly built: Stage
   readonly layer: FakeElement
-  readonly painter: ReturnType<typeof searchPanelPainter>
+  readonly painter: ReturnType<typeof searchWindowPainter>
   readonly moved: { count: number }
 }
 
-function drawnPanel(view: SearchPanelView = VIEW): Drawn {
+function drawnPanel(view: SearchWindowView = VIEW): Drawn {
   const built = stage()
   const layer = built.host.createElement('div') as unknown as FakeElement
   built.mount.append(layer)
   const moved = { count: 0 }
-  const painter = searchPanelPainter(built.host, layer as unknown as HTMLElement, () => undefined, undefined, () => {
+  const painter = searchWindowPainter(built.host, layer as unknown as HTMLElement, () => undefined, undefined, () => {
     moved.count += 1
   })
   painter.draw(view as never, true, () => new Map<string, HTMLElement>())
@@ -172,7 +172,7 @@ function scrolled(drawn: Drawn, box: FakeElement, topPx: number): void {
 
 // Spec: IMPS-2059, NFR-014, NFR-015, SCN-120
 describe('IMPS-2059 -- a table window draws the rows seen and as many above and below', () => {
-  const windowPx = searchPanelBoxOf(VIEW as never, RATIO).height
+  const windowPx = searchWindowBoxOf(VIEW as never, RATIO).height
 
   it('Given 10000 rows When the Search Window opens Then each pane draws no more than three times the rows its window can show', () => {
     expect(VIEW.rows.length, 'premise: the table lists every Task').toBe(TASK_COUNT)
@@ -310,7 +310,7 @@ describe('IMPS-2063 -- a column default width measures each different text once'
       sheets.push(...boxes.flatMap((node) => selfAndDescendants(node).filter((one) => one.tagName === 'TABLE')))
       append(...nodes)
     }) as typeof layer.append
-    searchPanelPainter(built.host, layer as unknown as HTMLElement, () => undefined).draw(VIEW as never, true, () => new Map<string, HTMLElement>())
+    searchWindowPainter(built.host, layer as unknown as HTMLElement, () => undefined).draw(VIEW as never, true, () => new Map<string, HTMLElement>())
     const measured = VIEW.columns.filter((column) => column.widthSamples !== null)
     expect(sheets.length, 'premise: some column is measured').toBe(measured.length)
     measured.forEach((column, at) => {
@@ -334,7 +334,7 @@ describe('IMPS-2064 -- the value list of a column filter draws the values seen a
     const below = selfAndDescendants(layer).find((one) => one.getAttribute('data-search-filter-spacer') === 'below')
     const linePx = Number.parseFloat(styleMap(below as FakeElement).get('height') ?? 'NaN') / (TASK_COUNT - lines.length)
     expect(lines.length).toBeGreaterThan(0)
-    expect(lines.length).toBeLessThanOrEqual(3 * Math.ceil(searchPanelBoxOf(FILTERED_VIEW as never, RATIO).height / linePx))
+    expect(lines.length).toBeLessThanOrEqual(3 * Math.ceil(searchWindowBoxOf(FILTERED_VIEW as never, RATIO).height / linePx))
   })
 
   it('Given a filter with 10000 values When it opens Then a hidden line of the longest label keeps the menu\'s width while the drawn values change', () => {
@@ -347,8 +347,8 @@ describe('IMPS-2064 -- the value list of a column filter draws the values seen a
   })
 
   it('Given values of different letters When the filter opens Then the hidden line holds the value drawn widest, not the one with most letters', () => {
-    const menu = FILTERED_VIEW.filterMenu as Extract<NonNullable<SearchPanelView['filterMenu']>, { kind: 'values' }>
-    const valuesOf = (labels: readonly string[]): SearchPanelView => ({ ...FILTERED_VIEW, filterMenu: { ...menu, values: labels.map((label) => ({ ...(menu.values[0] as (typeof menu.values)[number]), value: label, label })) } })
+    const menu = FILTERED_VIEW.filterMenu as Extract<NonNullable<SearchWindowView['filterMenu']>, { kind: 'values' }>
+    const valuesOf = (labels: readonly string[]): SearchWindowView => ({ ...FILTERED_VIEW, filterMenu: { ...menu, values: labels.map((label) => ({ ...(menu.values[0] as (typeof menu.values)[number]), value: label, label })) } })
     const widestIn = (layer: FakeElement): string | null => selfAndDescendants(layer).find((one) => one.getAttribute('data-search-filter-spacer') === 'widest')?.textContent ?? null
     expect(widestIn(drawnPanel(valuesOf(['abcdefghij', '日本語の長い名'])).layer), 'with no canvas, a wide letter counts as two').toBe('日本語の長い名')
     const built = stage()
@@ -357,7 +357,7 @@ describe('IMPS-2064 -- the value list of a column filter draws the values seen a
     built.host.createElement = ((tag: string) => (tag === 'canvas' ? { getContext: () => ({ font: '', measureText: (text: string) => ({ width: drawnWidth(text) }) }) } : create(tag))) as typeof built.host.createElement
     const layer = built.host.createElement('div') as unknown as FakeElement
     built.mount.append(layer)
-    searchPanelPainter(built.host, layer as unknown as HTMLElement, () => undefined).draw(valuesOf(['iiiiiiiiii', 'WWW']) as never, true, () => new Map<string, HTMLElement>())
+    searchWindowPainter(built.host, layer as unknown as HTMLElement, () => undefined).draw(valuesOf(['iiiiiiiiii', 'WWW']) as never, true, () => new Map<string, HTMLElement>())
     expect(widestIn(layer), 'the canvas measures the drawn width').toBe('WWW')
   })
 

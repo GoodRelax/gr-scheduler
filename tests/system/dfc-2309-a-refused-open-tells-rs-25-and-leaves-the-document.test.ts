@@ -8,7 +8,7 @@ test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
 const SPEC = resolve('docs', 'spec')
 const REQUIREMENTS = readRepoFile(resolve(SPEC, '01-04-requirements.md'), 'utf8').replace(/\r\n/g, '\n')
-const REASONS_TABLE = readRepoFile(resolve(SPEC, '_assets', 'tbl-notice-reasons.md'), 'utf8').replace(/\r\n/g, '\n')
+const REASONS_TABLE = readRepoFile(resolve(SPEC, '_assets', 'tbl-notification-reasons.md'), 'utf8').replace(/\r\n/g, '\n')
 const WORDS = JSON.parse(readRepoFile(resolve(SPEC, '_source', 'display-words.json'), 'utf8')) as {
   reasons: { specTableRowId: string; text: { ja: string; en: string }; nextStep: { ja: string; en: string } }[]
 }

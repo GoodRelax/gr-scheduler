@@ -16,7 +16,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 const MG_14 = '| MG-14 | 合流を文書に反映した | `GRS` が合流を文書に反映したとき、`GRS` は、上書きしたもの・残したもの・届かなかったものを、表 T-233 の行で告げること'
 
 const REVIEW = '[data-role="Difference Review Dialog"]'
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 
 // Why: a dropped GRS JSON opens as a replace (OP-19), so a merge opens through IC-1.
@@ -29,7 +29,7 @@ async function mergeThroughIc1(page: Page, name: string, text: string): Promise<
 async function toldText(page: Page): Promise<string> {
   return page.evaluate(
     (selectors: readonly string[]) => selectors.map((one) => document.querySelector(one)?.textContent ?? '').join(' | '),
-    [NOTICES, IMPORT_REPORT],
+    [NOTIFICATIONS, IMPORT_REPORT],
   )
 }
 

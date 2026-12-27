@@ -254,7 +254,7 @@ const recordPart = (): ScreenPart =>
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   }) as ScreenPart
 
 interface RecordBench {

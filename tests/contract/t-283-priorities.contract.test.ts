@@ -23,7 +23,7 @@ const IN_4_ORDER =
   '`GRS` は、消費する階層を 出ている通知 → 確定していないその場の編集 → 開いている面 → 進行中のドラッグ・引きかけの矢印 → 開いているウィンドウ → プロパティパネル → 構えている図形 → 選択 → `Dual Cursor` モード → 出ている説明 → 全画面表示 の順とすること'
 const IN_4_QUESTION_THEN_SURFACE =
   '⭐ 開いている面の段では、問いが先、立っている面が後である —— 手前のものから閉じる（`FR-152` の 表 T-337）。'
-const IN_4_SEARCH_PANEL_RUNG =
+const IN_4_SEARCH_WINDOW_RUNG =
   '⭐ 閉じる番の検索ウィンドウ（`FR-151`）は、列のフィルターが開いているときはフィルターだけを閉じ、次の `Esc` でパネルを閉じる（表 T-330 の `SV-14`）。'
 const IN_4_ONE_WINDOW =
   '`GRS` は、1 度の `Esc` で閉じるウィンドウを 1 つとすること。`GRS` は、焦点がその中にあるウィンドウを先に、ほかは `FR-152` の 表 T-337 の手前のものから閉じること。'
@@ -37,7 +37,7 @@ const NT_8_FIRST = '`GRS` は、この消去を、`Enter` と `Esc` のどの階
 const NT_8_NOTHING_TO_CLEAR = '消すものが 1 つも無いとき、`GRS` は、`Enter` と `Esc` をこの階層で消費せずに次の階層へ渡すこと'
 const NT_7_ORDER = '`GRS` は、この 2 つのキーを受ける順位を、`NT-8` の消去の次、表 T-028 の `IN-4` と 表 T-036 の `SK-19` の階層より先とすること'
 const NT_7_KEYS_HELD = '問いが立っている間、`GRS` は、この 2 つのキーをほかの何にも渡さないこと'
-const SK_19_NOTICE = '出ている通知がある間、 `Enter` を押したとき、`GRS` は、出ている通知を 1 つ消すこと（作法は 表 T-037 の `NT-8`）。'
+const SK_19_NOTIFICATION = '出ている通知がある間、 `Enter` を押したとき、`GRS` は、出ている通知を 1 つ消すこと（作法は 表 T-037 の `NT-8`）。'
 const SK_19_PANEL =
   '出ている通知も確定していないその場の編集も無く、プロパティパネルを出している間、 `Enter` を押したとき、`GRS` は、プロパティパネルを出すのをやめること（焦点が名称の欄の外にあるときも含む）。'
 const SK_19_SELECTION = '出ている通知も確定していないその場の編集も無く、プロパティパネルも出していない間、 `Enter` を押したとき、`GRS` は、選択しているものの選択を解除すること。'
@@ -159,13 +159,13 @@ describe(`table T-283, Esc (RG-1..RG-8, RG-14, RG-16 and RG-17) -- IN-4 (MUST): 
     ])
   })
 
-  it(`RG-16 is every window shown and not minimized, and cites SV-14 -- ${IN_4_SEARCH_PANEL_RUNG}`, () => {
-    expect(REQUIREMENTS).toContain(IN_4_SEARCH_PANEL_RUNG)
+  it(`RG-16 is every window shown and not minimized, and cites SV-14 -- ${IN_4_SEARCH_WINDOW_RUNG}`, () => {
+    expect(REQUIREMENTS).toContain(IN_4_SEARCH_WINDOW_RUNG)
     expect(REQUIREMENTS).toContain(SV_14_FILTER_FIRST)
     const rg16 = RUNGS.find((r) => r.id === 'RG-16')
     expect(rg16?.keys).toEqual(['Esc'])
     expect(rg16?.states).toEqual(
-      ['searchPanel', 'help'].flatMap((window) => [
+      ['searchWindow', 'help'].flatMap((window) => [
         { in: `${window}DisplayStateMachine.shown.normal` },
         { in: `${window}DisplayStateMachine.shown.maximized` },
       ]),
@@ -181,24 +181,24 @@ describe(`table T-283, Esc (RG-1..RG-8, RG-14, RG-16 and RG-17) -- IN-4 (MUST): 
   })
 })
 
-describe(`table T-283, notices first -- NT-8 (MUST): ${NT_8_FIRST}`, () => {
+describe(`table T-283, notifications first -- NT-8 (MUST): ${NT_8_FIRST}`, () => {
   it('the requirement still says it, word for word', () => {
     expect(REQUIREMENTS).toContain(NT_8_FIRST)
     expect(REQUIREMENTS).toContain(NT_8_NOTHING_TO_CLEAR)
   })
 
-  it('the first Esc rung and the first Enter rung are both the standing notice', () => {
+  it('the first Esc rung and the first Enter rung are both the standing notification', () => {
     for (const key of ['Esc', 'Enter']) {
       const first = rungsOf(key)[0]
-      expect(first?.states, key).toEqual([{ in: 'noticeDisplayStateMachine.shown' }])
+      expect(first?.states, key).toEqual([{ in: 'notificationDisplayStateMachine.shown' }])
       expect(first?.evidence, key).toContain('NT-8')
     }
   })
 
   it(NT_8_NOTHING_TO_CLEAR, () => {
     const rg1 = RUNGS.find((r) => r.id === 'RG-1')
-    expect(rg1?.states, 'the rung stands only while a notice is shown').toEqual([
-      { in: 'noticeDisplayStateMachine.shown' },
+    expect(rg1?.states, 'the rung stands only while a notification is shown').toEqual([
+      { in: 'notificationDisplayStateMachine.shown' },
     ])
     expect(rg1?.note?.ja ?? '').toContain('`NT-8`')
   })
@@ -206,7 +206,7 @@ describe(`table T-283, notices first -- NT-8 (MUST): ${NT_8_FIRST}`, () => {
 
 describe(`table T-283, Enter (RG-9..RG-12) -- SK-19 (MUST): ${SK_19_SELECTION}`, () => {
   it('the requirement still says each rung, word for word', () => {
-    expect(REQUIREMENTS).toContain(SK_19_NOTICE)
+    expect(REQUIREMENTS).toContain(SK_19_NOTIFICATION)
     expect(REQUIREMENTS).toContain(SK_19_PANEL)
     expect(REQUIREMENTS).toContain(SK_19_SELECTION)
   })
@@ -268,11 +268,11 @@ describe(`PI-36 -- ${PI_36_ESCAPE_TARGET.join(' ')}`, () => {
 type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosisReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
 
 const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
-  isNoticeStanding: false,
+  isNotificationStanding: false,
   isTextEntryUnsettled: false,
   isSurfaceOpen: false,
   isDragInProgress: false,
-  isSearchPanelStanding: false,
+  isSearchWindowStanding: false,
   isDelayDiagnosisReportStanding: false,
   isResourceListStanding: false,
   isHolidaySettingsStanding: false,
@@ -290,16 +290,16 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
 // Why: inside RG-16 the windows stand in the order of table T-337 (UZ-6, UZ-7) while no window
 // holds the focus; the search panel is in front of the report window until RW-5 says otherwise.
 const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
-  ['RG-1', 'notice', 'isNoticeStanding'],
+  ['RG-1', 'notification', 'isNotificationStanding'],
   ['RG-2', 'textEntry', 'isTextEntryUnsettled'],
   ['RG-3', 'confirmation', 'isConfirmationStanding'],
   ['RG-3', 'surface', 'isSurfaceOpen'],
   ['RG-4', 'gesture', 'isDragInProgress'],
-  ['RG-16', 'searchPanel', 'isSearchPanelStanding'],
+  ['RG-16', 'searchWindow', 'isSearchWindowStanding'],
   ['RG-16', 'delayDiagnosisReport', 'isDelayDiagnosisReportStanding'],
   ['RG-16', 'resourceList', 'isResourceListStanding'],
   ['RG-16', 'holidaySettings', 'isHolidaySettingsStanding'],
-  ['RG-16', 'helpModal', 'isHelpStanding'],
+  ['RG-16', 'helpWindow', 'isHelpStanding'],
   ['RG-14', 'propertiesPanel', 'isPropertiesPanelOpen'],
   ['RG-5', 'armed', 'isArmed'],
   ['RG-6', 'selection', 'isSelectionStanding'],
@@ -310,15 +310,15 @@ const LADDER: readonly (readonly [string, EscapeTarget, Flag])[] = [
 
 // Why: a word of EscapeTarget with no row here fails to compile, so the ladder cannot skip one.
 const EVERY_WORD: Record<EscapeTarget, true> = {
-  notice: true,
-  searchPanel: true,
+  notification: true,
+  searchWindow: true,
   delayDiagnosisReport: true,
   resourceList: true,
   holidaySettings: true,
   textEntry: true,
   confirmation: true,
   surface: true,
-  helpModal: true,
+  helpWindow: true,
   gesture: true,
   propertiesPanel: true,
   armed: true,
@@ -372,8 +372,8 @@ describe(`PI-36 escapeTarget against table T-283 -- IN-4 (MUST): ${IN_4_ORDER}`,
 
   it.each(pairs)('%s: both on, the earlier row wins', earlierRowWins)
 
-  it(`${NT_8_FIRST} -- everything on answers the notice`, () => {
-    expect(escapeTarget(on(...LADDER.map(([, , flag]) => flag)))).toBe('notice')
+  it(`${NT_8_FIRST} -- everything on answers the notification`, () => {
+    expect(escapeTarget(on(...LADDER.map(([, , flag]) => flag)))).toBe('notification')
   })
 
   const withEveryLower = LADDER.map(([id, word, flag], i) => [`${id} ${word}`, i, word, flag] as const)
@@ -390,7 +390,7 @@ describe(`PI-36 escapeTarget against table T-283 -- IN-4 (MUST): ${IN_4_ORDER}`,
 })
 
 describe(`RG-16, one window per Esc -- IN-4 (MUST): ${IN_4_ONE_WINDOW}`, () => {
-  const everyWindow = on('isSearchPanelStanding', 'isDelayDiagnosisReportStanding', 'isHelpStanding')
+  const everyWindow = on('isSearchWindowStanding', 'isDelayDiagnosisReportStanding', 'isHelpStanding')
 
   it('the requirement still says it, word for word', () => {
     expect(REQUIREMENTS).toContain(IN_4_ONE_WINDOW)
@@ -398,26 +398,26 @@ describe(`RG-16, one window per Esc -- IN-4 (MUST): ${IN_4_ONE_WINDOW}`, () => {
     expect(REQUIREMENTS).toContain(IN_4_PANEL_FOCUS_FIRST)
   })
 
-  it.each(['delayDiagnosisReport', 'helpModal'] as const)('the focused %s closes before the front-most window', (window) => {
+  it.each(['delayDiagnosisReport', 'helpWindow'] as const)('the focused %s closes before the front-most window', (window) => {
     expect(escapeTarget({ ...everyWindow, focusedWindow: window })).toBe(window)
   })
 
   it('a focused window that does not stand gives way to the front-most one', () => {
-    expect(escapeTarget({ ...on('isHelpStanding'), focusedWindow: 'searchPanel' })).toBe('helpModal')
+    expect(escapeTarget({ ...on('isHelpStanding'), focusedWindow: 'searchWindow' })).toBe('helpWindow')
   })
 
   it('RW-5: the report window opened after the search panel is in front of it', () => {
     expect(escapeTarget({ ...everyWindow, isDelayDiagnosisReportInFront: true })).toBe('delayDiagnosisReport')
-    expect(escapeTarget({ ...everyWindow, isDelayDiagnosisReportInFront: false })).toBe('searchPanel')
+    expect(escapeTarget({ ...everyWindow, isDelayDiagnosisReportInFront: false })).toBe('searchWindow')
   })
 
   it(`${IN_4_FOCUS_OUTSIDE} -- the panel open with the focus elsewhere, the window still goes first`, () => {
-    expect(escapeTarget(on('isSearchPanelStanding', 'isPropertiesPanelOpen'))).toBe('searchPanel')
+    expect(escapeTarget(on('isSearchWindowStanding', 'isPropertiesPanelOpen'))).toBe('searchWindow')
   })
 
   it(`${IN_4_PANEL_FOCUS_FIRST} -- the next Esc, focus out of the panel, closes the window`, () => {
-    const panelFocused = { ...on('isSearchPanelStanding', 'isPropertiesPanelOpen'), isFocusInPropertiesPanel: true }
+    const panelFocused = { ...on('isSearchWindowStanding', 'isPropertiesPanelOpen'), isFocusInPropertiesPanel: true }
     expect(escapeTarget(panelFocused)).toBe('propertiesPanel')
-    expect(escapeTarget(on('isSearchPanelStanding'))).toBe('searchPanel')
+    expect(escapeTarget(on('isSearchWindowStanding'))).toBe('searchWindow')
   })
 })

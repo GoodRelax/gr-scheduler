@@ -9,7 +9,7 @@ import {
   screenViewFromRegions,
   type DisplayLanguage,
   type HelpEntry,
-  type HelpModal,
+  type HelpWindow,
   type ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
@@ -104,7 +104,7 @@ const READINGS: ScreenViewReadings = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -121,10 +121,10 @@ const helpShown = (language: DisplayLanguage): ScreenSession => ({
   },
 })
 
-const helpOf = (language: DisplayLanguage): HelpModal => {
+const helpOf = (language: DisplayLanguage): HelpWindow => {
   const view = screenViewFromRegions(REGIONS, SCHEDULE, SETTINGS, emptySelection(), helpShown(language), READINGS)
-  if (view.helpModal === undefined || view.helpModal === null) throw new Error('the help is not in the view')
-  return view.helpModal
+  if (view.helpWindow === undefined || view.helpWindow === null) throw new Error('the help is not in the view')
+  return view.helpWindow
 }
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en'] as DisplayLanguage[]

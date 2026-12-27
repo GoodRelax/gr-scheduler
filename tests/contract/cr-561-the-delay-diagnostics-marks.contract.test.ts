@@ -97,7 +97,7 @@ const T_315_DG_4 = '`GRS` は、`DG-4` を 表 T-021 の `PM-4` の黄そのも�
 const T_315_ONLY_SHOWN = '`GRS` は、`DG-1` 〜 `DG-3` を、診断を出している間だけ描くこと。'
 const FR_013_PAINT =
   '遅延診断を出している間、`GRS` は、`FR-133` の 表 T-315 の `DG-1` 〜 `DG-3` の状態のマークを、表 T-315 が指す地と記号の色で塗ること。'
-const FR_013_NOT_FADED = '`GRS` は、表 T-315 の状態のマークを、未着手のタスクで薄くしないこと。'
+const FR_013_NOT_SLOPED = '`GRS` は、表 T-315 の状態のマークを、未着手のタスクで薄くしないこと。'
 
 const LATE = 1
 const GOING = 2
@@ -451,7 +451,7 @@ function delayBarWidth(theme: Theme): number {
 
 describe('CR-561 -- the clauses these cases quote are still in the specification', () => {
   it('FR-133, T-315 and FR-013 still say what the cases below read', () => {
-    for (const clause of [FR_133_HIGHEST, FR_133_OTHERS, FR_133_SHAPE, FR_133_SIZES, T_315_DG_4, T_315_ONLY_SHOWN, FR_013_PAINT, FR_013_NOT_FADED]) {
+    for (const clause of [FR_133_HIGHEST, FR_133_OTHERS, FR_133_SHAPE, FR_133_SIZES, T_315_DG_4, T_315_ONLY_SHOWN, FR_013_PAINT, FR_013_NOT_SLOPED]) {
       expect(REQUIREMENTS, clause).toContain(clause)
     }
   })
@@ -655,7 +655,7 @@ describe('FR-013 -- a DG mark on a Task not yet started is not faded', () => {
 
   for (const row of ['DG-1', 'DG-2', 'DG-3'] as const) {
     // Spec: IMPS-506
-    it(`${row}: ${FR_013_NOT_FADED}`, () => {
+    it(`${row}: ${FR_013_NOT_SLOPED}`, () => {
       const read = readingOf(LATER, shownWith(LATER, row), 'light', groundIdOf(row), inkIdOf(row))
       expect(read.grounds.length, `premise: the ${row} ground is drawn: ${read.mark}`).toBeGreaterThanOrEqual(1)
       expect(Math.min(1, ...opacities(read.mark)), read.mark).toBe(1)

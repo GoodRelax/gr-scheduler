@@ -15,7 +15,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
   DisplayLanguage,
-  FieldEditNotice,
+  FieldEditNotification,
   PropertiesPanel,
   ScreenPart,
   ScreenSurface,
@@ -176,7 +176,7 @@ interface ScreenPane {
   readonly wiring: ScreenWiring
   drawAt(part: ScreenPart | null): void
   // Why: starts or ends an edit in the name field, SK-19's own condition; IF-9 tells the
-  // shell by a begin or end notice.
+  // shell by a begin or end notification.
   leaveAnEditUnsettled(unsettled: boolean): void
   last(): ScreenView
 }
@@ -185,14 +185,14 @@ function screenPane(language: DisplayLanguage = 'ja'): ScreenPane {
   const views: ScreenView[] = []
   let part: ScreenPart | null = null
   let unsettled = false
-  // Why: IF-9's notices raised since the shell last read them, in order.
-  const pending: FieldEditNotice[] = []
+  // Why: IF-9's notifications raised since the shell last read them, in order.
+  const pending: FieldEditNotification[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => {
       views.push(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotices: () => pending.splice(0, pending.length),
+    readFieldEditNotifications: () => pending.splice(0, pending.length),
     readScreenPartAt: () => part,
   }
   return {
@@ -288,7 +288,7 @@ function stage(): Stage {
     send,
     panel: () => screen.last().propertiesPanel,
     panelIsUp: () => screen.last().propertiesPanel !== null,
-    modalIsUp: () => (screen.last().helpModal ?? null) !== null,
+    modalIsUp: () => (screen.last().helpWindow ?? null) !== null,
     taskUids: () => ((loop.document() as any).scheduleData.tasks ?? []).map((one: Task) => one.uid),
     aimAt: (part, entry) => {
       screen.drawAt({
@@ -298,7 +298,7 @@ function stage(): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
     },
     aimAtNothing: () => {

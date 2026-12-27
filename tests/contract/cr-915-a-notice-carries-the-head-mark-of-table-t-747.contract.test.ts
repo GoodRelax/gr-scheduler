@@ -1,4 +1,4 @@
-// Contract tests: the head mark of a notice, an Import Report Dialog line and a question, read against table T-747 (CR-915).
+// Contract tests: the head mark of a notification, an Import Report Dialog line and a question, read against table T-747 (CR-915).
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,10 +10,10 @@ import {
   questionHeadMark,
   reasonHeadMark,
   reasonsHeadMark,
-} from '../../src/adapter/screen-renderer/notices'
-import type { Notice } from '../../src/adapter/screen-renderer/screen-renderer'
+} from '../../src/adapter/screen-renderer/notifications'
+import type { Notification } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { headMarkElement, noticeElement } from '../../src/framework/dom-screen-surface/notices-drawing'
+import { headMarkElement, notificationElement } from '../../src/framework/dom-screen-surface/notifications-drawing'
 import { descendants, stage, type FakeElement } from '../fixtures/fake-browser'
 import { bare, specTable } from './spec-table'
 
@@ -23,7 +23,7 @@ type Language = (typeof LANGUAGES)[number]
 
 const MANUSCRIPT = JSON.parse(
   readFileSync(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8'),
-) as { readonly noticeMarks: readonly { readonly specTableRowId: string; readonly name: Readonly<Record<Language, string>> }[] }
+) as { readonly notificationMarks: readonly { readonly specTableRowId: string; readonly name: Readonly<Record<Language, string>> }[] }
 
 const T747 = specTable('T-747')
 
@@ -59,7 +59,7 @@ const expectedRowOf = (reason: string) =>
   MARK_ROWS.find((row) => row.covered.includes(reason) || row.covered.includes(MANNER_OF.get(reason) ?? ''))
 
 const nameOf = (rowId: string, language: Language): string | undefined =>
-  MANUSCRIPT.noticeMarks.find((one) => one.specTableRowId === rowId)?.name[language]
+  MANUSCRIPT.notificationMarks.find((one) => one.specTableRowId === rowId)?.name[language]
 
 // Spec: T-747, NK-1, NK-2, NK-3, NK-4, NK-5, IMPS-2104, IMPS-2105, NT-5
 describe('CR-915 -- the head mark of table T-747', () => {
@@ -121,21 +121,21 @@ describe('CR-915 -- the head mark of table T-747', () => {
     expect(questionHeadMark('en').markName).toBe(nameOf(asking[0]?.id ?? '', 'en'))
   })
 
-  it('IMPS-2105: a notice is drawn -> the mark stands first -> its name is the tooltip and the accessible name, never printed', () => {
+  it('IMPS-2105: a notification is drawn -> the mark stands first -> its name is the tooltip and the accessible name, never printed', () => {
     const host = stage().host
     const marked = reasonHeadMark('RS-20', 'ja')
-    const notice: Notice = {
+    const notification: Notification = {
       manner: 'NT-5',
       mannerText: '',
       ...marked,
-      text: 'NoticeTextOne',
+      text: 'NotificationTextOne',
       nextSteps: [],
       affectedCount: null,
       dismissText: 'OK',
       dismissKey: 'NT-5/RS-20',
-      raisedNotices: [],
+      raisedNotifications: [],
     }
-    const box = noticeElement(host, notice) as unknown as FakeElement
+    const box = notificationElement(host, notification) as unknown as FakeElement
     const head = descendants(box).find((one) => one.getAttribute('data-head-mark') !== null)
     expect(box.textContent.startsWith(marked.mark), 'the mark stands first').toBe(true)
     expect(head?.textContent).toBe(marked.mark)

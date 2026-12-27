@@ -24,7 +24,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
   DisplayLanguage,
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -136,7 +136,7 @@ function wordsFor(specTableRowId: string): ReasonWords {
   const found = REASON_WORDS.find((one) => one.specTableRowId === specTableRowId)
   if (found === undefined) {
     throw new Error(
-      `FR-076 (MUST): table T-233 row ${specTableRowId} has no entry in FR-038's dictionary, so a notice ` +
+      `FR-076 (MUST): table T-233 row ${specTableRowId} has no entry in FR-038's dictionary, so a notification ` +
         'carrying it cannot be told in words',
     )
   }
@@ -361,7 +361,7 @@ const partAt = (part: string, entry: string | null, format: string | null): Scre
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   }) as unknown as ScreenPart
 
 interface Stage {
@@ -371,8 +371,8 @@ interface Stage {
   press(input: HumanInput): Promise<void>
   take(entry: string): Promise<void>
   takeFormat(format: string): Promise<void>
-  notices(): readonly Notice[]
-  clearNotices(): Promise<void>
+  notifications(): readonly Notification[]
+  clearNotifications(): Promise<void>
 }
 
 function stage(document: Document, language: DisplayLanguage = 'ja'): Stage {
@@ -410,7 +410,7 @@ function stage(document: Document, language: DisplayLanguage = 'ja'): Stage {
     await settle()
     pen.runAnimationFrames()
   }
-  const notices = (): readonly Notice[] => screen.last().notices
+  const notifications = (): readonly Notification[] => screen.last().notifications
   return {
     loop,
     written: files.written,
@@ -418,15 +418,15 @@ function stage(document: Document, language: DisplayLanguage = 'ja'): Stage {
     press,
     take: (entry) => pressAt(partAt(surfaceOf(entry), entry, null)),
     takeFormat: (format) => pressAt(partAt(EXPORT_CHOOSER, null, format)),
-    notices,
-    clearNotices: async () => {
-      for (let turn = 0; turn < 8 && notices().length > 0; turn += 1) await press(SK_19)
+    notifications,
+    clearNotifications: async () => {
+      for (let turn = 0; turn < 8 && notifications().length > 0; turn += 1) await press(SK_19)
     },
   }
 }
 
-const isTheValve = (notice: Notice, language: DisplayLanguage): boolean =>
-  notice.text === wordsFor(RS_24).text[language]
+const isTheValve = (notification: Notification, language: DisplayLanguage): boolean =>
+  notification.text === wordsFor(RS_24).text[language]
 
 describe('表 T-014 の ST-7 -- the manuscript this file is driven by', () => {
   it('still asks for a VALUE and a TELLING, and still forbids the exception', () => {
@@ -477,7 +477,7 @@ describe('表 T-014 の ST-7 -- the manuscript this file is driven by', () => {
   it('nothing is told about a document that does not reach the valve', () => {
     // Why: the control every case leans on: a telling standing on any document would make
     // them all pass for nothing.
-    expect(stage(documentOfOverlaps(1)).notices()).toEqual([])
+    expect(stage(documentOfOverlaps(1)).notifications()).toEqual([])
   })
 })
 
@@ -488,7 +488,7 @@ describe('ST-7 (MUST) -- a task group that reaches the valve is TOLD, not merely
   it('⭐⭐ a document past the cap puts a telling carrying RS-24 on the screen', async () => {
     const built = stage(documentOfOverlaps(CAP + 1))
 
-    const told = built.notices()
+    const told = built.notifications()
     expect(
       told.length,
       'a task group went past the safety valve and the screen said nothing -- ST-7 (MUST) asks for the ' +
@@ -499,7 +499,7 @@ describe('ST-7 (MUST) -- a task group that reaches the valve is TOLD, not merely
 
   it('and it follows NT-3a: the manner is the row’s, and a next step travels with it', () => {
     const told = stage(documentOfOverlaps(CAP + 1))
-      .notices()
+      .notifications()
       .find((one) => isTheValve(one, 'ja'))
 
     expect(told, 'no telling carried RS-24, so its manner cannot be read').toBeDefined()
@@ -512,16 +512,16 @@ describe('ST-7 (MUST) -- a task group that reaches the valve is TOLD, not merely
 
   it('⭐ the boundary: exactly at S-89 nothing is told, and one stack past it something is', () => {
     expect(
-      stage(documentOfOverlaps(CAP)).notices(),
+      stage(documentOfOverlaps(CAP)).notifications(),
       'the screen told the person about a task group that stacked exactly to the cap, which ST-7 allows',
     ).toEqual([])
-    expect(stage(documentOfOverlaps(CAP + 1)).notices().length).toBeGreaterThan(0)
+    expect(stage(documentOfOverlaps(CAP + 1)).notifications().length).toBeGreaterThan(0)
   })
 
   it('⭐ the words follow the display language, so a ROW traveled and not a sentence', () => {
     // Why: a loop writing the Japanese sentence where it raises would pass the cases above;
     // the English words show the row travelled, not a sentence.
-    const told = stage(documentOfOverlaps(CAP + 1), 'en').notices()
+    const told = stage(documentOfOverlaps(CAP + 1), 'en').notifications()
     expect(told.some((one) => isTheValve(one, 'en'))).toBe(true)
   })
 })
@@ -535,12 +535,12 @@ describe('ST-7 (MUST NOT) -- the telling is not the screen road’s alone', () =
   it('the premise: SK-19 does take the screen road’s telling down', async () => {
     // Why: without this, every case below would pass on a screen that cannot be quietened.
     const built = stage(documentOfOverlaps(CAP + 1))
-    expect(built.notices().length).toBeGreaterThan(0)
+    expect(built.notifications().length).toBeGreaterThan(0)
 
-    await built.clearNotices()
+    await built.clearNotifications()
 
     expect(
-      built.notices(),
+      built.notifications(),
       'SK-19 (MUST): 「出ている通知があるときは、それを 1 つ消すこと」 -- the tellings would not go down',
     ).toEqual([])
   })
@@ -549,12 +549,12 @@ describe('ST-7 (MUST NOT) -- the telling is not the screen road’s alone', () =
     // Why: a drawing road raising the valve every frame would put RS-24 back during an export;
     // SK-16 makes frames and exports nothing, so it measures the drawing road alone.
     const built = stage(documentOfOverlaps(CAP + 1))
-    await built.clearNotices()
+    await built.clearNotifications()
 
     await built.press(keyOf('SK-16'))
 
     expect(
-      built.notices().some((one) => isTheValve(one, 'ja')),
+      built.notifications().some((one) => isTheValve(one, 'ja')),
       'the drawing road puts RS-24 back up on every frame, so the export cases below cannot tell ' +
         'the two roads apart -- report them rather than believe them',
     ).toBe(false)
@@ -562,7 +562,7 @@ describe('ST-7 (MUST NOT) -- the telling is not the screen road’s alone', () =
 
   it('⭐⭐ IO-6: after the picture goes to the clipboard, the valve is told again', async () => {
     const built = stage(documentOfOverlaps(CAP + 1))
-    await built.clearNotices()
+    await built.clearNotifications()
 
     await built.take('IC-3')
 
@@ -571,7 +571,7 @@ describe('ST-7 (MUST NOT) -- the telling is not the screen road’s alone', () =
       'IC-3 sent nothing to the clipboard, so no export finished and this case measured nothing',
     ).toBeGreaterThan(0)
     expect(
-      built.notices().some((one) => isTheValve(one, 'ja')),
+      built.notifications().some((one) => isTheValve(one, 'ja')),
       'the picture left by IO-6 with a task group past the safety valve and the person was told nothing ' +
         'afterwards -- ST-7 (MUST NOT) forbids the telling being the drawing road’s alone',
     ).toBe(true)
@@ -580,30 +580,30 @@ describe('ST-7 (MUST NOT) -- the telling is not the screen road’s alone', () =
   it('⭐ IO-6 control: a document under the cap sends the picture and tells nobody', async () => {
     // Why: keeps the case above from passing on an export that tells every time.
     const built = stage(documentOfOverlaps(CAP))
-    await built.clearNotices()
+    await built.clearNotifications()
 
     await built.take('IC-3')
 
     expect(built.clipped.length).toBeGreaterThan(0)
     expect(
-      built.notices().some((one) => isTheValve(one, 'ja')),
+      built.notifications().some((one) => isTheValve(one, 'ja')),
       'IO-6 told the person the valve was reached on a document that stacked exactly to the cap',
     ).toBe(false)
   })
 
   it('⭐ IO-6: the words are the dictionary’s in English too', async () => {
     const built = stage(documentOfOverlaps(CAP + 1), 'en')
-    await built.clearNotices()
+    await built.clearNotifications()
 
     await built.take('IC-3')
 
-    expect(built.notices().some((one) => isTheValve(one, 'en'))).toBe(true)
+    expect(built.notifications().some((one) => isTheValve(one, 'en'))).toBe(true)
   })
 
   it('⭐⭐ IO-3: after the picture is written to a file, the valve is told again', async () => {
     const built = stage(documentOfOverlaps(CAP + 1))
     await built.press(SK_12)
-    await built.clearNotices()
+    await built.clearNotifications()
 
     await built.takeFormat('IO-3')
 
@@ -612,7 +612,7 @@ describe('ST-7 (MUST NOT) -- the telling is not the screen road’s alone', () =
       'choosing IO-3 wrote no file, so no export finished and this case measured nothing',
     ).toBeGreaterThan(0)
     expect(
-      built.notices().some((one) => isTheValve(one, 'ja')),
+      built.notifications().some((one) => isTheValve(one, 'ja')),
       'a picture was written to a file with a task group past the safety valve and the person was told ' +
         'nothing afterwards -- ST-7 (MUST)',
     ).toBe(true)
@@ -621,13 +621,13 @@ describe('ST-7 (MUST NOT) -- the telling is not the screen road’s alone', () =
   it('⭐ IO-3 control: a document under the cap writes the picture and tells nobody', async () => {
     const built = stage(documentOfOverlaps(CAP))
     await built.press(SK_12)
-    await built.clearNotices()
+    await built.clearNotifications()
 
     await built.takeFormat('IO-3')
 
     expect(built.written.length).toBeGreaterThan(0)
     expect(
-      built.notices().some((one) => isTheValve(one, 'ja')),
+      built.notifications().some((one) => isTheValve(one, 'ja')),
       'IO-3 told the person the valve was reached on a document that stacked exactly to the cap',
     ).toBe(false)
   })

@@ -41,7 +41,7 @@ const OP_20_UNCHANGED = '`GRS` は、中身が変わらない取り込み（例 
 
 /** @purity pure */
 function raisedReasons(view: ScreenView): readonly string[] {
-  return view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
+  return view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
 }
 
 const taskNames = (document: { readonly scheduleData: { readonly tasks?: readonly { readonly name?: string }[] } }): readonly (string | undefined)[] =>
@@ -79,7 +79,7 @@ describe(`OP-20 -- ${OP_20_TELL}`, () => {
     expect(view.openModal, 'the surface closed').toBeNull()
     expect(built.loop.document(), 'nothing landed').toBe(before)
     expect(raisedReasons(view), OP_20_TELL).toContain('RS-15')
-    expect(JSON.stringify(view.notices), 'RS-15 in its words').toContain(reasonWords('RS-15').text.ja)
+    expect(JSON.stringify(view.notifications), 'RS-15 in its words').toContain(reasonWords('RS-15').text.ja)
   })
 
   it('S-10 merging the same document a second time changes nothing and tells no RS-15', async () => {

@@ -164,13 +164,13 @@ test.describe('the manuscript these cases are driven by', () => {
 test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () => {
   test.setTimeout(120_000)
 
-  test('a dropped file with a setting out of range lists RS-51 in U-62, with its next step, and raises no notice', async ({ page }) => {
+  test('a dropped file with a setting out of range lists RS-51 in U-62, with its next step, and raises no notification', async ({ page }) => {
     await launch(page)
     await openByDrop(page, 'cr-712-clamped.json', clampedDocument())
     expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-51')), 'RS-51 is a line of U-62').toBe(true)
     const report = await textOf(page, IMPORT_REPORT)
     if (nextStepWords('RS-51').length > 0) expect(saysAny(report, nextStepWords('RS-51')), 'the line carries the next step').toBe(true)
-    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not a notice').toBe(false)
+    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not a notification').toBe(false)
   })
 
   test('a document handed at start-up reports RS-51 in U-62 as well (JDG-1764)', async ({ page }) => {
@@ -187,7 +187,7 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
     await page.waitForSelector('[data-role="Schedule Canvas"]')
     await settle(page)
     expect(await waitForWords(page, IMPORT_REPORT, reasonWords('RS-51')), 'RS-51 is a line of U-62 at start-up').toBe(true)
-    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not in the start-up notice').toBe(false)
+    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-51')), 'RS-51 is not in the start-up notification').toBe(false)
   })
 
   // Spec: FR-012, RS-52, JDG-1196
@@ -215,7 +215,7 @@ test.describe(`FR-076 (MUST): ${FR_076_REPORT_ROWS_GO_TO_U_62.slice(-60)}`, () =
       `${IMPORT_REPORT} [data-report-reason="RS-52"]`,
     )
     expect(parts, 'the line carries the number of Tasks whose value moved').toContain('2')
-    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-52')), 'RS-52 is not in the start-up notice').toBe(false)
+    expect(saysAny(await textOf(page, NOTIFICATION_AREA), reasonWords('RS-52')), 'RS-52 is not in the start-up notification').toBe(false)
   })
 })
 

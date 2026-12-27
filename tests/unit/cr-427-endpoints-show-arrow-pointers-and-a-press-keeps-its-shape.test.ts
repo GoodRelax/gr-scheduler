@@ -20,7 +20,7 @@ import { bare, specTable, unbroken } from '../contract/spec-table'
 import { DEFAULT_DISPLAY_SCALE, DISPLAY_SCALE_STEPS } from '../fixtures/display-scale'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
 import {
-  FADED_UID,
+  SLOPED_UID,
   FRESH_MILESTONE_UID,
   MILESTONE_UID,
   benchDocument,
@@ -399,7 +399,7 @@ describe(`FR-106 (MUST NOT) -- ${FR_106_NO_DISPLAY_SCALE}`, () => {
 describe('CR-427 section 9 -- what the change request leaves open', () => {
   // Spec: IN-2, T-266
   // Why: PK-3 for GA-7 / GA-8 and PK-5 for GA-15 .. GA-17, so the case follows the manuscript as it stands.
-  it('GA-7 / GA-8 / GA-15 / GA-16 / GA-17: milestone figures and the fade corners show the T-269 shape table T-266 names (PK-3, PK-5) with their fallbacks, not the host default (CR-427 questions 1 and 2, DFC-3447)', () => {
+  it('GA-7 / GA-8 / GA-15 / GA-16 / GA-17: milestone figures and the slope corners show the T-269 shape table T-266 names (PK-3, PK-5) with their fallbacks, not the host default (CR-427 questions 1 and 2, DFC-3447)', () => {
     const T_269_PK_5_ON_MILESTONES = '`GRS` は、マイルストーンの上の「掴めることの合図」（表 T-028 の `IN-2`）を `PK-5` に置き換えること。'
     const T_269_FALLBACKS =
       '端の箱の矢印・スロープの三角・マイルストーンの実績とダミーの ●・再開の折れ矢印は `ew-resize`、マイルストーンの予定の ○ は `move`（横にも縦にも動く）'
@@ -436,10 +436,10 @@ describe('CR-427 section 9 -- what the change request leaves open', () => {
       'GA-7': null,
       'GA-8': null,
     }
-    // Why: FR-075 draws the fade grab points only on the selected Task.
-    pressAndRelease(built, middleOf(drawnTask(built.loop, FADED_UID).plan, 'the faded plan'))
-    const handles = [...drawnTask(built.loop, FADED_UID).fadeHandles].sort((a, b) => a.y - b.y)
-    expect(handles, 'premise (FR-075): the selected faded Task draws its two grab points').toHaveLength(2)
+    // Why: FR-075 draws the slope grab points only on the selected Task.
+    pressAndRelease(built, middleOf(drawnTask(built.loop, SLOPED_UID).plan, 'the sloped plan'))
+    const handles = [...drawnTask(built.loop, SLOPED_UID).slopeHandles].sort((a, b) => a.y - b.y)
+    expect(handles, 'premise (FR-075): the selected sloped Task draws its two grab points').toHaveLength(2)
     written['GA-7'] = shapeAt(handles[0]!)
     written['GA-8'] = shapeAt(handles[1]!)
 

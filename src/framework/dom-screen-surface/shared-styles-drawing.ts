@@ -32,9 +32,9 @@ const PAINT_ROW = {
   ink: 'S-147',
   quiet: 'S-148',
   rule: 'S-149',
-  noticeGround: 'S-641',
-  noticeRule: 'S-642',
-  noticeQuiet: 'S-643',
+  notificationGround: 'S-641',
+  notificationRule: 'S-642',
+  notificationQuiet: 'S-643',
   panel: 'S-150',
   grabStrip: 'S-231',
   shadow: 'S-170',
@@ -69,9 +69,9 @@ export const PAINT = {
   ink: painted('ink'),
   quiet: painted('quiet'),
   rule: painted('rule'),
-  noticeGround: painted('noticeGround'),
-  noticeRule: painted('noticeRule'),
-  noticeQuiet: painted('noticeQuiet'),
+  notificationGround: painted('notificationGround'),
+  notificationRule: painted('notificationRule'),
+  notificationQuiet: painted('notificationQuiet'),
   panel: painted('panel'),
   grabStrip: painted('grabStrip'),
   shadow: painted('shadow'),
@@ -322,20 +322,20 @@ export const STYLE = {
   helpLink: `color:${PAINT.link};text-decoration:underline;`,
   formatChoices: 'display:grid;grid-template-columns:max-content;grid-auto-rows:1fr;',
   // Trap: `left:50%` with a transform, or a `max-width`, shrinks or wraps the telling (NT-9).
-  notices:
+  notifications:
     'position:absolute;left:0;right:0;pointer-events:none;' +
     'display:flex;flex-direction:column;align-items:center;',
   // Spec: NT-10, S-641, S-642, S-643
-  notice:
-    `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.noticeGround};` +
-    `color:${PAINT.ink};border:1px solid ${PAINT.noticeRule};pointer-events:auto;` +
+  notification:
+    `box-sizing:border-box;margin:0.25em 0;padding:0.5em 0.75em;background:${PAINT.notificationGround};` +
+    `color:${PAINT.ink};border:1px solid ${PAINT.notificationRule};pointer-events:auto;` +
     'display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;',
-  noticeDismiss: 'flex:none;',
+  notificationDismiss: 'flex:none;',
   // Why: a next step may hold numbered steps on their own lines (RS-100); pre-line draws the line breaks.
-  noticeNextStep: `color:${PAINT.noticeQuiet};white-space:pre-line;`,
+  notificationNextStep: `color:${PAINT.notificationQuiet};white-space:pre-line;`,
   // Why: Import Report Dialog and Difference Review Dialog are not notification boxes, so NT-10 leaves their text on S-148.
   reportNextStep: `color:${PAINT.quiet};`,
-  noticeLink: `color:${PAINT.ink};text-decoration:underline;`,
+  notificationLink: `color:${PAINT.ink};text-decoration:underline;`,
   confirmation: STOPPING_BOX + 'display:flex;flex-direction:column;overflow:hidden;',
   confirmationHeader:
     'flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0.5em;',

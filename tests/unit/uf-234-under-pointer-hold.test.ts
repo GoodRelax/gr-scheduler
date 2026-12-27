@@ -44,7 +44,7 @@ const EMPTY = emptyPoint(SCENE)
 const HEADER = { x: 10, y: 10 }
 
 const partOf = (entry: string | null, extra: Loose = {}): ScreenPart =>
-  ({ part: 'commandPalette', entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null, ...extra }) as unknown as ScreenPart
+  ({ part: 'commandPalette', entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null, ...extra }) as unknown as ScreenPart
 
 const moveAt = (x: number, y: number): PointerInput => ({
   kind: 'pointer',

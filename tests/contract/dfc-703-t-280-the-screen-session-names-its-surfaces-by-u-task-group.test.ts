@@ -68,14 +68,14 @@ const eventOfPressOn = (entry: string) => {
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   } as unknown as ScreenPart
   const pressed: PointerPress = { at: { ...release, phase: 'down' }, hit: null, on, pressRow: 'PTD-5' }
   return screenEventFromInput(release, { ...context, pressed })
 }
 
 const toldReasons = (view: ScreenView): readonly string[] =>
-  view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
+  view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
 
 async function withOpenChooser(): Promise<PaletteStage> {
   const built = await paletteStage()

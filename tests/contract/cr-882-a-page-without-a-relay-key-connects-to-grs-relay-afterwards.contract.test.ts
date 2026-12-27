@@ -29,11 +29,11 @@ import {
   type AgentApiValuesEvent,
 } from '../../src/use-case/advance-screen-session/agent-api-values'
 import { openModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
-import { downloadPageAddress } from '../../src/adapter/screen-renderer/notices'
+import { downloadPageAddress } from '../../src/adapter/screen-renderer/notifications'
 import type { OpenModal } from '../../src/adapter/screen-renderer/screen-renderer'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import { readRepoFile } from '../spec-files'
-import { nextStepElement } from '../../src/framework/dom-screen-surface/notices-drawing'
+import { nextStepElement } from '../../src/framework/dom-screen-surface/notifications-drawing'
 import { stage, type FakeElement } from '../fixtures/fake-browser'
 import { GREATEST_KNOWN_SCHEMA_VERSION } from '../../src/framework/single-html-shell/document-file-flow'
 import { reasonWords, shellStage, surfaceOfEntrance } from './cr-610-file-flow-stage'
@@ -138,7 +138,7 @@ describe('AG-14 (1)-(4) / T-280: openSurfaceStateMachine raises and closes the G
     expect(openSurfaceOf(stepped(asked, { type: 'relayAddressMatched' }).session)).toBeNull()
     const mismatched = stepped(asked, { type: 'relayAddressMismatched' })
     expect(openSurfaceOf(mismatched.session)).toBe('U-69')
-    expect(mismatched.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-99' }])
+    expect(mismatched.effects).toEqual([{ type: 'raiseNotification', reason: 'RS-99' }])
   })
 
   it('U-69 replaces another surface (S-99g), and does not replace a flow surface awaiting its answer (RS-27)', () => {
@@ -148,7 +148,7 @@ describe('AG-14 (1)-(4) / T-280: openSurfaceStateMachine raises and closes the G
     const review = stepped(emptyScreenSession, { type: 'surfaceRaisedByFlow', surfaceName: 'U-61' }).session
     const kept = stepped(review, { type: 'relayConnectionAsked' })
     expect(openSurfaceOf(kept.session)).toBe('U-61')
-    expect(kept.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-27' }])
+    expect(kept.effects).toEqual([{ type: 'raiseNotification', reason: 'RS-27' }])
   })
 
   it('the answers and the check results do nothing while U-69 is not open', () => {
@@ -213,7 +213,7 @@ describe('AG-14 (5) / AG-12 (2): agentApiRelayLinkStateMachine tells RS-100 and 
     const closed = stepAgentApiValues(opening, CLOSED_BEFORE_OPEN)
     expect(closed.state.currentAgentApiRelayLinkState.kind).toBe('unlinked')
     expect(closed.state.currentAgentApiEnablingState.kind).toBe('enabled')
-    expect(closed.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-100' }])
+    expect(closed.effects).toEqual([{ type: 'raiseNotification', reason: 'RS-100' }])
   })
 
   it('the first try with the key of the URL still tells nothing and leaves the Agent API enabled (AG-12 (2), CR-796)', () => {
@@ -386,7 +386,7 @@ describe('AG-14 (1) (3) (4): the frame loop raises U-69 on a press of IC-20 and 
     await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
     expect(aimed).toEqual(['readPageUrl'])
     expect(built.last().openModal?.surface).toBe(RELAY_CONNECTION_DIALOG)
-    expect(built.last().notices.map((one) => one.text)).toContain(reasonWords('RS-99').text.ja)
+    expect(built.last().notifications.map((one) => one.text)).toContain(reasonWords('RS-99').text.ja)
 
     pasted = `http://127.0.0.1:52011/#${KEY}`
     await built.press(RELAY_CONNECTION_DIALOG, null, { confirmationAnswer: 'proceed' })
@@ -412,7 +412,7 @@ describe('AG-14 (1) (3) (4): the frame loop raises U-69 on a press of IC-20 and 
     const modal = built.last().openModal
     expect(modal?.surface).toBe(RELAY_CONNECTION_DIALOG)
     expect(modal !== null && 'address' in modal ? modal.address : null).toBe(pasted)
-    expect(built.last().notices.map((one) => one.text)).toContain(reasonWords('RS-100').text.ja)
+    expect(built.last().notifications.map((one) => one.text)).toContain(reasonWords('RS-100').text.ja)
     expect(told).toEqual([true])
   })
 })
@@ -732,11 +732,11 @@ describe('AG-12 (2) / RS-102 / RS-103 / SCN-154 / SCN-156: an admitted page tell
     const built = await pastedPageStage()
     for (let time = 0; time < 3; time++) built.loop.recommendRelayUpdates({ isRelayUpdateRecommended: true, isPageUpdateRecommended: true })
     await built.repaint()
-    const notices = built.last().notices
-    const texts = notices.map((one) => one.text)
+    const notifications = built.last().notifications
+    const texts = notifications.map((one) => one.text)
     expect(texts.filter((text) => text === reasonWords('RS-102').text.ja)).toHaveLength(1)
     expect(texts.filter((text) => text === reasonWords('RS-103').text.ja)).toHaveLength(1)
-    const steps = notices.flatMap((one) => one.nextSteps)
+    const steps = notifications.flatMap((one) => one.nextSteps)
     expect(steps).toContain(reasonNextStep('RS-103').replace('{relayPageUrl}', RELAY_PAGE))
     expect(steps.join('\n')).not.toContain('{relayPageUrl}')
   })
@@ -746,7 +746,7 @@ describe('AG-12 (2) / RS-102 / RS-103 / SCN-154 / SCN-156: an admitted page tell
     built.loop.recommendRelayUpdates({ isRelayUpdateRecommended: false, isPageUpdateRecommended: true })
     built.loop.raiseRelayConnectionDialog()
     await built.repaint()
-    const steps = built.last().notices.flatMap((one) => one.nextSteps)
+    const steps = built.last().notifications.flatMap((one) => one.nextSteps)
     expect(steps).toContain(reasonNextStep('RS-103').replace('{relayPageUrl}', RELAY_PAGE))
     expect(steps.join('\n')).not.toContain('{relayPageUrl}')
   })
@@ -755,7 +755,7 @@ describe('AG-12 (2) / RS-102 / RS-103 / SCN-154 / SCN-156: an admitted page tell
     const built = await pastedPageStage()
     built.loop.recommendRelayUpdates({ isRelayUpdateRecommended: false, isPageUpdateRecommended: false })
     await built.repaint()
-    const texts = built.last().notices.map((one) => one.text)
+    const texts = built.last().notifications.map((one) => one.text)
     expect(texts).not.toContain(reasonWords('RS-102').text.ja)
     expect(texts).not.toContain(reasonWords('RS-103').text.ja)
   })

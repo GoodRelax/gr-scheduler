@@ -86,7 +86,7 @@ function viewWith(palette: CommandPalette | null): ScreenView {
     propertiesPanel: null,
     commandPalette: palette,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }
@@ -150,9 +150,9 @@ describe('FR-053 -- the floating palette', () => {
     const rule = new RegExp(
       `\\[data-role=\\\\?"${COMMAND_PALETTE}\\\\?"\\]:not\\(:hover\\)\\s*\\{[^}]*opacity:\\s*(0?\\.\\d+|0)`,
     )
-    const fadedByRule = rule.test(sheetText(built))
-    const fadedInline = inline !== undefined && Number.parseFloat(inline) < 1
-    expect(fadedByRule || fadedInline).toBe(true)
+    const slopedByRule = rule.test(sheetText(built))
+    const slopedInline = inline !== undefined && Number.parseFloat(inline) < 1
+    expect(slopedByRule || slopedInline).toBe(true)
   })
 
   it('SC-6 流れない（画面に対して位置を保つ） -- the palette stands at the corner the description gives', () => {

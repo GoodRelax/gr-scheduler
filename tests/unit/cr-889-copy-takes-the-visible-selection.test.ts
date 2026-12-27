@@ -37,7 +37,7 @@ const opened = (document: Record<string, unknown>): ShellBench => {
 }
 
 const chooseTaskGroup = (bench: ShellBench, taskGroupId: string): void => {
-  bench.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as never)
+  bench.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as never)
   bench.click(60, 120)
   bench.aim(null)
 }

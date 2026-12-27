@@ -71,7 +71,7 @@ def path_of(rel):
 # table fails loudly instead of being read as the wrong one. Same guard as
 # tools/generate_icon_roster.py.
 ICON_ROW = re.compile(r'^\| (IC-\d+[a-z]?) \|')
-NOTICE_ROW = re.compile(r'^\| (NT-\d+[a-z]?) \|')
+NOTIFICATION_ROW = re.compile(r'^\| (NT-\d+[a-z]?) \|')
 ASSIGNMENT_ROW = re.compile(r'^\| (MK-\d+[a-z]?) \|')
 ARM_ROW = re.compile(r'^\| (AR-\d+[a-z]?) \|')
 THEME_HUE_ROW = re.compile(r'^\| (TH-\d+[a-z]?) \|')
@@ -82,7 +82,7 @@ INVARIANT_ROW = re.compile(r'^\| (IV-\d+[a-z]?) \|')
 CODE_SPAN = re.compile(r'`([^`]+)`')
 
 ICON_TABLE = 'T-109'
-NOTICE_TABLE = 'T-037'
+NOTIFICATION_TABLE = 'T-037'
 ASSIGNMENT_TABLE = 'T-023'
 # The first cell of a retired row: "(missing number -- ...)" (in Japanese) (rule 02 keeps the id).
 RETIRED_ROW_MARK = '（欠番'
@@ -145,7 +145,7 @@ HELP_BLOCK_NOTES = ('browser',)
 # CR-622: the two words of the license lines below the help's columns
 # (FR-069): the line naming the license, and the word that opens the folded
 # full text. No table holds them as rows, so they are HELD HERE, the same move
-# as SEARCH_PANEL_PARTS. The copyright line is not a word: it is NOTICE's own
+# as SEARCH_WINDOW_PARTS. The copyright line is not a word: it is NOTICE's own
 # spelling, carried by generate_license.py. These are KEYS, not words.
 # DFC-3737: buildVersion is the line naming the build the page was made from;
 # {version} is the page's grs-built-at (10-versions.md section 2).
@@ -190,12 +190,12 @@ INVARIANT_TABLE = 'T-220'
 # the column existed.
 # ⭐ The reasons a telling can carry (table T-233) and the sentences a question
 # shows (table T-234: the whole count of the places NT-7 lets GRS ask, so a
-# question with no row there cannot be raised) are read from the notice
+# question with no row there cannot be raised) are read from the notification
 # roster's manuscript, not from a printed table (CR-712, JDG-1751). The two
 # tables are printed from that manuscript, so the rows and their order are the
 # same; reading the manuscript keeps this generator independent of the order
 # `npm run gen` prints them in.
-REL_NOTICE_REASONS = 'docs/spec/_source/notice-reasons.json'
+REL_NOTIFICATION_REASONS = 'docs/spec/_source/notification-reasons.json'
 # The theme hues the document settings surface offers (FR-041, CR-557). The
 # rows hold a hue and no word, so the word is this dictionary's, keyed by the
 # row id exactly as a reason is.
@@ -218,7 +218,7 @@ SURFACE_TABLE = 'T-103'
 SURFACE_ROW = re.compile(r'^\| (U-\d+[a-z]?) \|')
 SURFACE_HEADING_HOLDER = u'辞書の `surfaces`'
 
-# CR-915 (BGQA83 question 8, IMPS-2104, IMPS-2105): the head marks of a notice,
+# CR-915 (BGQA83 question 8, IMPS-2104, IMPS-2105): the head marks of a notification,
 # a line of the Import Report Dialog and a question. Table T-747 is the roster and the
 # rule at once: a reason takes the mark of the topmost row that names the
 # reason or the reason's manner (table T-037), and the row on table T-234 marks
@@ -226,9 +226,9 @@ SURFACE_HEADING_HOLDER = u'辞書の `surfaces`'
 # tooltip and the name for assistive technology). The mark itself and what the
 # row covers are joined in from the table every run, the move settings_keys
 # makes, so a row the specification changes reaches src/ without a hand copy.
-REL_NOTICE_MARKS = 'docs/spec/spec-ch4-16.md'
-NOTICE_MARK_ROW = re.compile(r'^\| (NK-\d+) \|')
-NOTICE_MARK_TABLE = 'T-747'
+REL_NOTIFICATION_MARKS = 'docs/spec/spec-ch4-16.md'
+NOTIFICATION_MARK_ROW = re.compile(r'^\| (NK-\d+) \|')
+NOTIFICATION_MARK_TABLE = 'T-747'
 REASON_ID = re.compile(r'^RS-\d+$')
 MANNER_ID = re.compile(r'^NT-\d+[a-z]?$')
 CODE_POINT = re.compile(r'U\+([0-9A-F]{4,6})')
@@ -270,7 +270,7 @@ CONFIRMATION_ANSWERS = ('proceed', 'cancel')
 # written. ⛔ It is deliberately NOT a row of table T-109: that table is the roster
 # of ENTRANCES DRAWN AS SHAPES (FR-029), and this one is a word, the way NT-7's
 # two answers are.
-NOTICE_DISMISS = ('dismiss',)
+NOTIFICATION_DISMISS = ('dismiss',)
 
 # The caveat FR-032 (MUST) puts on a listed item: a `Task` that goes with the
 # task group being deleted but is DRAWN on another task group, which HM-10 of table T-015a is
@@ -492,19 +492,19 @@ SEARCH_COLUMN_ROW = re.compile(r'^\| (SQ-\d+[a-z]?) \|')
 SEARCH_COLUMN_TABLE = 'T-331'
 PROGRESS_STATUS_ROW = re.compile(r'^\| (PS-\d+[a-z]?) \|')
 PROGRESS_STATUS_TABLE = 'T-019a'
-SEARCH_PANEL_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
+SEARCH_WINDOW_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
                       'hideValue', 'nothingChecked', 'scheduleFilterBar', 'scheduleFilterOff',
                       'tableNameSeparator')
 # CR-760: the two values of the Task Type column (SQ-14 of table T-331, DT-9 of
 # table T-347, FM-9 of table T-374): a task or a milestone (AT-30). The three
 # tables share them and no table holds them as rows, so they are HELD HERE,
-# the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 TASK_TYPE_PARTS = ('task', 'milestone')
-# CR-920 C1: the place a notice of RS-112 or RS-113 names (IMPS-2110,
+# CR-920 C1: the place a notification of RS-112 or RS-113 names (IMPS-2110,
 # OPQ-86): the shapes the place is told in, the entity words and the date
 # columns that no field of the properties panel names (the rest are the
 # properties section's words). No table holds them as rows, so they are HELD
-# HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 DATE_PLACE_PARTS = ('namedWithUid', 'named', 'unnamed', 'inCalendarNamed',
                     'inCalendarNumbered', 'calendarOwner', 'overTaskGroups',
                     'overTaskGroup', 'task', 'project', 'commentBox',
@@ -518,14 +518,14 @@ DATE_PLACE_PARTS = ('namedWithUid', 'named', 'unnamed', 'inCalendarNamed',
 # table T-371, the move `delayReportColumns` makes with table T-347. The
 # name of the row that holds the tasks with no resource (RO-5) and the
 # separator between two task names in one cell (RQ-5) are no table's rows,
-# so they are HELD HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# so they are HELD HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 RESOURCE_LIST_COLUMN_ROW = re.compile(r'^\| (RQ-\d+[a-z]?) \|')
 RESOURCE_LIST_COLUMN_TABLE = 'T-371'
 RESOURCE_LIST_PARTS = ('unassigned', 'taskSeparator')
 # CR-623: the Open As Dialog (U-56, row OP-16 of table T-024a). The labels of
 # its file line and document-title line, and the word beside its cancel row,
 # are no table's rows, so they are HELD HERE, the same move as
-# SEARCH_PANEL_PARTS. KEYS, not words.
+# SEARCH_WINDOW_PARTS. KEYS, not words.
 OPEN_CHOOSER_PARTS = ('file', 'documentTitle', 'cancel')
 # CR-727: the one line the Drop Cue (U-68) shows while a file is dragged over
 # the window (OP-17 of table T-024a). No table holds it as a row, so it is
@@ -576,7 +576,7 @@ PARENT_TASK_CHOICE_PARTS = ('childTasks', 'tasks', 'links')
 # so no word of the code's vocabulary enters the manuscript. They are HELD HERE
 # and `delay_report_statuses` checks each still stands in its table. The summary line (RW-4), the Markdown labels
 # (RW-6) and the sentence patterns of DT-7 are no table's rows either: HELD
-# HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 DELAY_REPORT_COLUMN_ROW = re.compile(r'^\| (DT-\d+[a-z]?) \|')
 DELAY_REPORT_COLUMN_TABLE = 'T-347'
 DELAY_MARKER_ROW = re.compile(r'^\| (DG-\d+[a-z]?) \|')
@@ -628,7 +628,7 @@ DELAY_WALL_TABLE = 'T-316'
 # `delayReportColumns` makes with table T-347. The count beside the two
 # fix entrances (RW-12), the counter of RW-14, the four fix types of table
 # T-373, the suggested-date mark, the empty choice, the hint of a by-hand row,
-# the cascade prefix, the read-only reason (FM-8, FM-4) and the two notices
+# the cascade prefix, the read-only reason (FM-8, FM-4) and the two notifications
 # FR-155 tells are no table's rows: HELD HERE, the same move as
 # DELAY_REPORT_REASON_PARTS. KEYS, not words.
 DELAY_FIX_COLUMN_ROW = re.compile(r'^\| (FM-\d+[a-z]?) \|')
@@ -636,7 +636,7 @@ DELAY_FIX_COLUMN_TABLE = 'T-374'
 DELAY_FIX_PARTS = ('fixCount', 'humanCounter', 'automatic', 'choose',
                    'suggestedDate', 'byHand', 'suggested', 'choosePlaceholder',
                    'openPropertyRowHint', 'cascadePrefix', 'readOnlyReason',
-                   'fixedNotice', 'refusedNotice',
+                   'fixedTelling', 'refusedTelling',
                    # The words of the choices of table T-373's choose rows
                    # (JDG-1950), one per distinct choice word: FA-1, FA-3,
                    # FA-4 (twice, told apart by the date), FA-7, FA-9, FA-14,
@@ -742,8 +742,8 @@ def table_rows(rel, row_pattern, table):
 
 
 # Spec: IMPS-1356
-def notice_roster(key):
-    """The row ids of one list of the notice roster, in its printed order.
+def notification_roster(key):
+    """The row ids of one list of the notification roster, in its printed order.
 
     `reasons` is table T-233 and `questions` is table T-234 (CR-712).
 
@@ -753,11 +753,11 @@ def notice_roster(key):
 
     @purity semi-pure-mutable
     """
-    with io.open(path_of(REL_NOTICE_REASONS), encoding='utf-8') as handle:
+    with io.open(path_of(REL_NOTIFICATION_REASONS), encoding='utf-8') as handle:
         found = [one['id'] for one in json.load(handle)[key]
                  if 'wordsOf' not in one]
     if not found:
-        raise SystemExit('%s: the list %s has no rows' % (REL_NOTICE_REASONS, key))
+        raise SystemExit('%s: the list %s has no rows' % (REL_NOTIFICATION_REASONS, key))
     return found
 
 
@@ -786,49 +786,49 @@ def surfaces_headed_outside_close_row(closed):
 
 
 # Spec: T-747, IMPS-2104, IMPS-2105
-def notice_marks():
+def notification_marks():
     """Table T-747, row by row in its order: the mark and what the row covers.
 
     ⛔ The mark is checked against the code points the row writes beside it,
     so a glyph lost to an editor or a font fails here instead of on the screen.
-    ⛔ Every reason and manner a row names must be one the notice roster has,
+    ⛔ Every reason and manner a row names must be one the notification roster has,
     and exactly one row covers the questions.
 
     @purity semi-pure-mutable
     """
-    with io.open(path_of(REL_NOTICE_REASONS), encoding='utf-8') as handle:
-        notices = json.load(handle)
-    known_reasons = set(one['id'] for one in notices['reasons'])
-    known_manners = set(one['manner'] for one in notices['reasons'])
-    known_manners.add(notices['invariantRefusals']['manner'])
+    with io.open(path_of(REL_NOTIFICATION_REASONS), encoding='utf-8') as handle:
+        notifications = json.load(handle)
+    known_reasons = set(one['id'] for one in notifications['reasons'])
+    known_manners = set(one['manner'] for one in notifications['reasons'])
+    known_manners.add(notifications['invariantRefusals']['manner'])
     marks = []
-    for row in spec_tables.read(REL_NOTICE_MARKS, NOTICE_MARK_TABLE):
-        if not NOTICE_MARK_ROW.match('| %s |' % row.id):
+    for row in spec_tables.read(REL_NOTIFICATION_MARKS, NOTIFICATION_MARK_TABLE):
+        if not NOTIFICATION_MARK_ROW.match('| %s |' % row.id):
             continue
         row_id, glyph_cell = row.id, row.cell(MARK_COLUMN)
         covers = row.cell(MARK_COVERS_COLUMN)
         names = row.cell(MARK_NAME_COLUMN).split(MARK_NAME_JOIN)
         if len(names) != len(LANGUAGES):
             raise SystemExit('%s: row %s of table %s does not name the mark in '
-                             'each language' % (REL_NOTICE_MARKS, row_id,
-                                                NOTICE_MARK_TABLE))
+                             'each language' % (REL_NOTIFICATION_MARKS, row_id,
+                                                NOTIFICATION_MARK_TABLE))
         glyphs = CODE_SPAN.findall(glyph_cell)
         points = ''.join(chr(int(point, 16))
                          for point in CODE_POINT.findall(glyph_cell))
         if not glyphs or glyphs[0] != points:
             raise SystemExit('%s: row %s of table %s writes a mark that is not '
                              'the code points beside it'
-                             % (REL_NOTICE_MARKS, row_id, NOTICE_MARK_TABLE))
+                             % (REL_NOTIFICATION_MARKS, row_id, NOTIFICATION_MARK_TABLE))
         named = CODE_SPAN.findall(covers.split(COVERAGE_END)[0])
         reasons = [one for one in named if REASON_ID.match(one)]
         manners = [one for one in named if MANNER_ID.match(one)]
         unknown = [one for one in reasons if one not in known_reasons] + \
                   [one for one in manners if one not in known_manners]
         if unknown:
-            raise SystemExit('%s: row %s of table %s names %s, which the notice '
+            raise SystemExit('%s: row %s of table %s names %s, which the notification '
                              'roster %s does not hold'
-                             % (REL_NOTICE_MARKS, row_id, NOTICE_MARK_TABLE,
-                                ', '.join(unknown), REL_NOTICE_REASONS))
+                             % (REL_NOTIFICATION_MARKS, row_id, NOTIFICATION_MARK_TABLE,
+                                ', '.join(unknown), REL_NOTIFICATION_REASONS))
         marks.append({'specTableRowId': row_id, 'mark': glyphs[0],
                       'reasons': reasons, 'manners': manners,
                       'questions': QUESTION_TABLE_NEEDLE in covers,
@@ -838,12 +838,12 @@ def notice_marks():
     if len(asking) != 1:
         raise SystemExit('%s: table %s has %d row(s) that mark the questions, '
                          'and needs exactly one'
-                         % (REL_NOTICE_MARKS, NOTICE_MARK_TABLE, len(asking)))
+                         % (REL_NOTIFICATION_MARKS, NOTIFICATION_MARK_TABLE, len(asking)))
     uncovered = sorted(known_manners - set(manner for one in marks
                                            for manner in one['manners']))
     if uncovered:
         raise SystemExit('%s: table %s gives no mark to a reason of manner %s'
-                         % (REL_NOTICE_MARKS, NOTICE_MARK_TABLE,
+                         % (REL_NOTIFICATION_MARKS, NOTIFICATION_MARK_TABLE,
                             ', '.join(uncovered)))
     order = gathered_mark_order(marks)
     for one in marks:
@@ -862,14 +862,14 @@ def gathered_mark_order(marks):
 
     @purity semi-pure-mutable
     """
-    cell = spec_tables.read(REL_NOTICE_MARKS, GATHERED_TABLE).by_id(
+    cell = spec_tables.read(REL_NOTIFICATION_MARKS, GATHERED_TABLE).by_id(
         GATHERED_ROW).cell(GATHERED_COLUMN)
     clauses = [one for one in cell.split(GATHERED_CLAUSE_BREAK)
                if all(needle in one for needle in GATHERED_CLAUSE_NEEDLES)]
     if len(clauses) != 1:
         raise SystemExit('%s: row %s of table %s has %d clause(s) that order '
                          'the marks of a gathered card, and needs exactly one'
-                         % (REL_NOTICE_MARKS, GATHERED_ROW, GATHERED_TABLE,
+                         % (REL_NOTIFICATION_MARKS, GATHERED_ROW, GATHERED_TABLE,
                             len(clauses)))
     order = [one for one in CODE_SPAN.findall(clauses[0].split(COVERAGE_END)[0])
              if MARK_ROW_ID.match(one)]
@@ -878,8 +878,8 @@ def gathered_mark_order(marks):
     if len(set(order)) != len(order) or sorted(order) != marking:
         raise SystemExit('%s: row %s orders %s, which is not each of the rows '
                          '%s of table %s once'
-                         % (REL_NOTICE_MARKS, GATHERED_ROW, ', '.join(order),
-                            ', '.join(marking), NOTICE_MARK_TABLE))
+                         % (REL_NOTIFICATION_MARKS, GATHERED_ROW, ', '.join(order),
+                            ', '.join(marking), NOTIFICATION_MARK_TABLE))
     return order
 
 
@@ -888,7 +888,7 @@ def invariants_sharing_words():
 
     @purity semi-pure-mutable
     """
-    with io.open(path_of(REL_NOTICE_REASONS), encoding='utf-8') as handle:
+    with io.open(path_of(REL_NOTIFICATION_REASONS), encoding='utf-8') as handle:
         found = json.load(handle)['invariantRefusals'].get('wordsOf', {})
     return set(found)
 
@@ -1056,7 +1056,7 @@ def roster():
                              table_rows(REL_REQUIREMENTS, BROWSER_FUNCTION_ROW,
                                         BROWSER_FUNCTION_TABLE)],
         # ⛔ The same move for a row of table T-220 that shares the words of a
-        # reason (`invariantRefusals.wordsOf` of the notice roster, CR-712).
+        # reason (`invariantRefusals.wordsOf` of the notification roster, CR-712).
         'invariants': [row[0] for row in
                        table_rows(REL_DESIGN, INVARIANT_ROW, INVARIANT_TABLE)
                        if row[0] not in invariants_sharing_words()],
@@ -1070,11 +1070,11 @@ def roster():
         'surfaces': [name for name in surfaces
                      if name not in SURFACES_WITHOUT_HEADING]
                     + surfaces_headed_outside_close_row(surfaces),
-        'notices': [row[0] for row in
-                    table_rows(REL_REQUIREMENTS, NOTICE_ROW, NOTICE_TABLE)],
+        'notifications': [row[0] for row in
+                    table_rows(REL_REQUIREMENTS, NOTIFICATION_ROW, NOTIFICATION_TABLE)],
         'confirmation': list(CONFIRMATION_ANSWERS),
-        'noticeDismiss': list(NOTICE_DISMISS),
-        'noticeMarks': [one['specTableRowId'] for one in notice_marks()],
+        'notificationDismiss': list(NOTIFICATION_DISMISS),
+        'notificationMarks': [one['specTableRowId'] for one in notification_marks()],
         'confirmationMarks': list(CONFIRMATION_MARKS),
         'fileStatus': list(FILE_STATUS),
         'branding': list(BRANDING_PARTS),
@@ -1094,7 +1094,7 @@ def roster():
         'progressStatuses': [row[0] for row in
                              table_rows(REL_REQUIREMENTS, PROGRESS_STATUS_ROW,
                                         PROGRESS_STATUS_TABLE)],
-        'searchPanel': list(SEARCH_PANEL_PARTS),
+        'searchWindow': list(SEARCH_WINDOW_PARTS),
         'taskTypes': list(TASK_TYPE_PARTS),
         'datePlaces': list(DATE_PLACE_PARTS),
         'resourceListColumns': [row[0] for row in
@@ -1150,17 +1150,17 @@ def roster():
         # palette shows what is armed and "nothing" is one of the answers.
         'arms': [row[0] for row in
                  table_rows(REL_REQUIREMENTS, ARM_ROW, ARM_TABLE)],
-        # ⛔ The row id IS the key, the move `Notice.manner` already makes with
+        # ⛔ The row id IS the key, the move `Notification.manner` already makes with
         # table T-037: a reason then points at one line of the specification
         # (1.12, "the first column is the row id"), and no camelCase vocabulary of
         # the code's is copied into the manuscript. ⚠️ RS-15 is the row a reason
         # with no row of its own falls to -- without it NT-1 (MUST) and NT-3a
         # (MUST) cannot be kept for a reason nobody has written down yet.
-        'reasons': notice_roster('reasons'),
+        'reasons': notification_roster('reasons'),
         # ⛔ The same move for the question a confirmation shows. ⚠️ No
         # nextStep: what to do next is NT-3a's clause, and a question already
         # offers the two answers table T-037's NT-7 settles.
-        'questions': notice_roster('questions'),
+        'questions': notification_roster('questions'),
         'themeHues': [row[0] for row in
                       table_rows(REL_REQUIREMENTS, THEME_HUE_ROW,
                                  THEME_HUE_TABLE)],
@@ -1186,10 +1186,10 @@ SHAPE = {
     'exportFormats': ('specTableRowId', ('name',)),
     'paletteGroups': ('firstRow', ('name',)),
     'surfaces': ('name', ('heading',)),
-    'notices': ('specTableRowId', ('manner',)),
+    'notifications': ('specTableRowId', ('manner',)),
     'confirmation': ('answer', ('text',)),
-    'noticeDismiss': ('answer', ('text',)),
-    'noticeMarks': ('specTableRowId', ('name',)),
+    'notificationDismiss': ('answer', ('text',)),
+    'notificationMarks': ('specTableRowId', ('name',)),
     'confirmationMarks': ('mark', ('text',)),
     'fileStatus': ('state', ('text',)),
     'branding': ('part', ('text',)),
@@ -1215,7 +1215,7 @@ SHAPE = {
     'dualCursorReadout': ('line', ('text',)),
     'searchColumns': ('specTableRowId', ('text',)),
     'progressStatuses': ('specTableRowId', ('text',)),
-    'searchPanel': ('part', ('text',)),
+    'searchWindow': ('part', ('text',)),
     'taskTypes': ('part', ('text',)),
     'datePlaces': ('part', ('text',)),
     'resourceListColumns': ('specTableRowId', ('text',)),
@@ -1392,18 +1392,18 @@ def build(doc, keys_by_row, marks_by_row):
     carries the KEYS its row of table T-104 names beside its word, for the reason
     `settings_keys` gives: the surface holds a settings key and this dictionary
     is keyed by a row, and that join belongs to the table rather than to either
-    side. A notice mark entry carries its mark and what its row of table T-747
-    covers beside its name, for the reason `notice_marks` gives (CR-915).
+    side. A notification mark entry carries its mark and what its row of table T-747
+    covers beside its name, for the reason `notification_marks` gives (CR-915).
     ⛔ The WORD is still the manuscript's alone -- nothing here writes one.
     """
     out = {'$comment': BANNER}
     for section in ('icons', 'properties', 'settings', 'paletteGroups',
-                    'surfaces', 'notices',
+                    'surfaces', 'notifications',
                     'shortcuts', 'helpHeadings', 'helpLegal', 'helpNotes',
                     'helpBlockNotes', 'helpLinks',
                     'browserFunctions',
                     'reasons', 'invariants', 'questions', 'confirmation',
-                    'noticeDismiss', 'noticeMarks',
+                    'notificationDismiss', 'notificationMarks',
                     'confirmationMarks', 'fileStatus', 'branding',
                     'defaultNames',
                     'exportFormats', 'fitSpanField', 'exportChooser', 'openChooser',
@@ -1419,7 +1419,7 @@ def build(doc, keys_by_row, marks_by_row):
                     'holidaySettings',
                     'scaleEcho', 'keyNotation', 'dualCursorReadout',
                     'searchColumns',
-                    'progressStatuses', 'searchPanel', 'taskTypes',
+                    'progressStatuses', 'searchWindow', 'taskTypes',
                     'datePlaces',
                     'resourceListColumns',
                     'resourceList', 'parentTaskChoice',
@@ -1435,7 +1435,7 @@ def build(doc, keys_by_row, marks_by_row):
                                       'label': entry['label']}, section)
                             for entry in doc[section]]
             continue
-        if section == 'noticeMarks':
+        if section == 'notificationMarks':
             out[section] = [mark_entry(marks_by_row[entry['specTableRowId']],
                                        entry['name'])
                             for entry in doc[section]]
@@ -1446,7 +1446,7 @@ def build(doc, keys_by_row, marks_by_row):
 
 # Spec: T-747, IMPS-2105
 def mark_entry(mark, name):
-    """One noticeMarks entry for src/: the joins of table T-747 and the name.
+    """One notificationMarks entry for src/: the joins of table T-747 and the name.
 
     ⛔ The manuscript's name must be the name column of table T-747 letter for
     letter (the note under the table); a drift is refused, not carried.
@@ -1454,10 +1454,10 @@ def mark_entry(mark, name):
     @purity pure
     """
     if name != mark['tableName']:
-        raise ValueError('noticeMarks/%s: the name %s is not the name %s that '
+        raise ValueError('notificationMarks/%s: the name %s is not the name %s that '
                          'table %s writes' % (mark['specTableRowId'], name,
                                                mark['tableName'],
-                                               NOTICE_MARK_TABLE))
+                                               NOTIFICATION_MARK_TABLE))
     out = dict((key, value) for key, value in mark.items()
                if key != 'tableName')
     out['name'] = name
@@ -1556,8 +1556,8 @@ def main():
         return 1
 
     if '--report' in sys.argv:
-        for section in ('icons', 'paletteGroups', 'surfaces', 'notices',
-                        'reasons', 'questions', 'confirmation', 'noticeDismiss',
+        for section in ('icons', 'paletteGroups', 'surfaces', 'notifications',
+                        'reasons', 'questions', 'confirmation', 'notificationDismiss',
                         'confirmationMarks', 'fileStatus', 'defaultNames',
                         'exportFormats', 'assignments', 'arms'):
             say('%-14s %3d entr(ies): %s'
@@ -1568,7 +1568,7 @@ def main():
 
     try:
         built = build(doc, settings_keys(),
-                      dict((one['specTableRowId'], one) for one in notice_marks()))
+                      dict((one['specTableRowId'], one) for one in notification_marks()))
     except ValueError as refused:
         say('  %s' % refused)
         say('%s does not match the specification; nothing was written'

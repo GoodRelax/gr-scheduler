@@ -7,7 +7,7 @@ import { isSearchWordFound, searchRowsOf, type ScheduleData } from '../../entity
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   tableViewOf,
   type ScreenSession,
   type TableView,
@@ -16,7 +16,7 @@ import displayWords from './display-words.json'
 import iconRoster from './icon-roster.json'
 import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import type { SearchPanelView } from './search-panel'
+import type { SearchWindowView } from './search-window'
 import {
   BLANK_SEARCH_VALUE,
   HIDE_VALUE,
@@ -93,11 +93,11 @@ type LanguageWord = { readonly [L in DisplayLanguage]: string }
 const HEADING = displayWords.surfaces.find((entry) => entry.name === RESOURCE_LIST)?.heading
 const COLUMN_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.resourceListColumns.map((entry) => [entry.specTableRowId, entry.text]))
 const LIST_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.resourceList.map((entry) => [entry.part, entry.text]))
-const PANEL_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.searchPanel.map((entry) => [entry.part, entry.text]))
+const PANEL_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.searchWindow.map((entry) => [entry.part, entry.text]))
 
 export const OPENED_RESOURCE_LIST: TableWindowState = {
   shown: 'normal',
-  panel: emptySearchPanelSession,
+  panel: emptySearchWindowSession,
   isInFront: true,
 }
 
@@ -109,7 +109,7 @@ export interface ResourceListRowView {
   readonly chosenEntry: CommandItem | null
 }
 
-export interface ResourceListView extends Omit<SearchPanelView, 'table' | 'rows' | 'jumpAt' | 'glyphAt'> {
+export interface ResourceListView extends Omit<SearchWindowView, 'table' | 'rows' | 'jumpAt' | 'glyphAt'> {
   readonly isInFront: boolean
   readonly choiceEntries: readonly CommandItem[]
   readonly rows: readonly ResourceListRowView[]

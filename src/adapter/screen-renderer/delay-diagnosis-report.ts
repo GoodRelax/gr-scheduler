@@ -29,7 +29,7 @@ import { lengthTextOf } from '../../entity/layout-engine/schedule-layout/schedul
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   tableViewOf,
   type ScreenSession,
   type TableView,
@@ -71,7 +71,7 @@ export {
 export type { DelayFixView } from './delay-fix-tables'
 import { exportNameBodyOf } from './open-modals'
 import { lagText } from './dependency-fields'
-import { taskTypeWordOf, taskTypeWordsIn, type SearchPanelView, type SearchRowView } from './search-panel'
+import { taskTypeWordOf, taskTypeWordsIn, type SearchWindowView, type SearchRowView } from './search-window'
 import {
   ASSIGNEE_SEPARATOR,
   BLANK_SEARCH_VALUE,
@@ -146,10 +146,10 @@ export const REASON_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWo
 export const ASPECT_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.delayReportAspects.map((entry) => [entry.specTableRowId, entry.text]))
 const FINDING_ITEM_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.delayReportFindingItems.map((entry) => [entry.part, entry.text]))
 const WALL_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.delayReportWalls.map((entry) => [entry.specTableRowId, entry.text]))
-export const BLANK_WORD = displayWords.searchPanel.find((entry) => entry.part === 'blank')?.text
+export const BLANK_WORD = displayWords.searchWindow.find((entry) => entry.part === 'blank')?.text
 const TASK_WITH_UID_WORD = displayWords.propertyField.find((entry) => entry.part === 'dependencyEnd')?.text
 const LAG_DAYS_WORD = displayWords.propertyField.find((entry) => entry.part === 'lagDays')?.text
-const NO_NAME_WORD = displayWords.searchPanel.find((entry) => entry.part === 'noName')?.text
+const NO_NAME_WORD = displayWords.searchWindow.find((entry) => entry.part === 'noName')?.text
 
 export const LINK_TYPE_ABBREVIATIONS: ReadonlyMap<number, string> = new Map(
   dependencyKinds.dependencyKinds.map((kind) => [kind.linkType, kind.abbreviation]),
@@ -234,7 +234,7 @@ export interface DelayDiagnosisReportWindow extends TableWindowState {
 
 export const OPENED_DELAY_DIAGNOSIS_REPORT: DelayDiagnosisReportWindow = {
   shown: 'normal',
-  panel: emptySearchPanelSession,
+  panel: emptySearchWindowSession,
   isInFront: true,
 }
 
@@ -251,7 +251,7 @@ export interface DelayReportLine {
 }
 
 // Why: the fix members are optional, so a view built before FR-155 reads as the diagnosis table alone.
-export interface DelayDiagnosisReportView extends Omit<SearchPanelView, 'table' | 'rows'>, Partial<DelayFixView> {
+export interface DelayDiagnosisReportView extends Omit<SearchWindowView, 'table' | 'rows'>, Partial<DelayFixView> {
   readonly isInFront: boolean
   readonly toolEntries: readonly CommandItem[]
   readonly summary: readonly DelayReportLine[]

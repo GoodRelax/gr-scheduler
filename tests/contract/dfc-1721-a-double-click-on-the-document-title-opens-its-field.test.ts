@@ -72,7 +72,7 @@ const part = (name: string): ScreenPart => ({
   taskGroupId: null,
   resourceUid: null,
   dividerPanel: null,
-  noticeDismissKey: null,
+  notificationDismissKey: null,
 })
 
 // Why: the surface is a stub that answers the part under the pointer; the host seam records which field row it was asked to focus.
@@ -86,7 +86,7 @@ function bench(under: ScreenPart | null) {
   const surface = {
     showScreenView: () => undefined,
     readFieldCommit: () => null,
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => under,
   } as unknown as ScreenSurface
   const document = taskGroupDocument([{ id: 'g1', parentId: null }])
@@ -163,7 +163,7 @@ describe('IF-9 / MK-13: the surface answers the Project Title for a point on the
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }) as unknown as ScreenView

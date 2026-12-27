@@ -29,7 +29,7 @@
     },
     "states": [
      {
-      "in": "noticeDisplayStateMachine.shown"
+      "in": "notificationDisplayStateMachine.shown"
      }
     ],
     "evidence": [
@@ -117,10 +117,10 @@
     },
     "states": [
      {
-      "in": "searchPanelDisplayStateMachine.shown.normal"
+      "in": "searchWindowDisplayStateMachine.shown.normal"
      },
      {
-      "in": "searchPanelDisplayStateMachine.shown.maximized"
+      "in": "searchWindowDisplayStateMachine.shown.maximized"
      },
      {
       "in": "helpDisplayStateMachine.shown.normal"
@@ -142,7 +142,7 @@
      "WC-11"
     ],
     "note": {
-     "ja": "1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`）"
+     "ja": "1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchWindow` ・ `helpWindow` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`）"
     }
    },
    {
@@ -279,7 +279,7 @@
     },
     "states": [
      {
-      "in": "noticeDisplayStateMachine.shown"
+      "in": "notificationDisplayStateMachine.shown"
      }
     ],
     "evidence": [
@@ -503,12 +503,12 @@
     ]
    },
    {
-    "name": "noticeDisplay",
+    "name": "notificationDisplay",
     "parameters": [
      "reason"
     ],
     "meaning": {
-     "ja": "表 T-233 の、その理由の表示の仕方（`_source/notice-reasons.json` の `display`。`'hide'` は「出さない」、`'autoDismiss'` は「時間で消す」）。表に無い理由なら `null`"
+     "ja": "表 T-233 の、その理由の表示の仕方（`_source/notification-reasons.json` の `display`。`'hide'` は「出さない」、`'autoDismiss'` は「時間で消す」）。表に無い理由なら `null`"
     },
     "evidence": [
      "FR-076",
@@ -850,7 +850,7 @@
       {
        "name": "target",
        "note": {
-        "ja": "閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpModal`（ヘルプ、`U-30`）の 3 つ"
+        "ja": "閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpWindow`（ヘルプ、`U-30`）の 3 つ"
        }
       }
      ]
@@ -1367,7 +1367,7 @@
      "carries": []
     },
     {
-     "key": "searchPanelMinimizeToggled",
+     "key": "searchWindowMinimizeToggled",
      "source": {
       "kind": "input",
       "rows": [
@@ -1380,7 +1380,7 @@
      "carries": []
     },
     {
-     "key": "searchPanelMaximizeToggled",
+     "key": "searchWindowMaximizeToggled",
      "source": {
       "kind": "input",
       "rows": [
@@ -1394,7 +1394,7 @@
      "carries": []
     },
     {
-     "key": "searchPanelClosePressed",
+     "key": "searchWindowClosePressed",
      "source": {
       "kind": "input",
       "rows": [
@@ -1781,7 +1781,7 @@
        "RD-7"
       ],
       "note": {
-       "ja": "文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notices` の同じ鍵（書き込みの毎巡）とは別の出来事である"
+       "ja": "文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notifications` の同じ鍵（書き込みの毎巡）とは別の出来事である"
       }
      },
      "carries": []
@@ -2057,7 +2057,7 @@
     },
     {
      "name": "isHelpTarget",
-     "condition": "event.target == 'helpModal'",
+     "condition": "event.target == 'helpWindow'",
      "evidence": [
       "IC-52",
       "FR-036"
@@ -2134,7 +2134,7 @@
     },
     {
      "name": "isRungHelp",
-     "condition": "event.rung == 'helpModal'",
+     "condition": "event.rung == 'helpWindow'",
      "evidence": [
       "IN-4",
       "HN-2"
@@ -2156,8 +2156,8 @@
      ]
     },
     {
-     "name": "isRungSearchPanel",
-     "condition": "event.rung == 'searchPanel'",
+     "name": "isRungSearchWindow",
+     "condition": "event.rung == 'searchWindow'",
      "evidence": [
       "IN-4",
       "SV-14"
@@ -2224,12 +2224,12 @@
    ]
   },
   {
-   "region": "notices",
+   "region": "notifications",
    "name": {
     "ja": "通知"
    },
-   "unit": "src/use-case/advance-screen-session/notice-values.ts",
-   "typeStem": "NoticeValues",
+   "unit": "src/use-case/advance-screen-session/notification-values.ts",
+   "typeStem": "NotificationValues",
    "table": {
     "id": "T-286",
     "caption": {
@@ -2251,7 +2251,7 @@
    },
    "events": [
     {
-     "key": "noticeRaised",
+     "key": "notificationRaised",
      "source": {
       "kind": "effectResult",
       "rows": [
@@ -2259,7 +2259,7 @@
        "NT-3"
       ],
       "note": {
-       "ja": "副作用 `raiseNotice` の実行。ほかの領域の遷移とシェルの流れが返す"
+       "ja": "副作用 `raiseNotification` の実行。ほかの領域の遷移とシェルの流れが返す"
       }
      },
      "carries": [
@@ -2284,7 +2284,7 @@
      ]
     },
     {
-     "key": "noticeTimeElapsed",
+     "key": "notificationTimeElapsed",
      "source": {
       "kind": "effectResult",
       "rows": [
@@ -2305,7 +2305,7 @@
      ]
     },
     {
-     "key": "newestNoticeDismissAsked",
+     "key": "newestNotificationDismissAsked",
      "source": {
       "kind": "input",
       "rows": [
@@ -2320,7 +2320,7 @@
      "carries": []
     },
     {
-     "key": "noticeDismissPressed",
+     "key": "notificationDismissPressed",
      "source": {
       "kind": "input",
       "rows": [
@@ -2340,7 +2340,7 @@
       {
        "name": "callerName",
        "note": {
-        "ja": "押された通知が持つ呼び手の名。無いこともある（`noticeRaised` の `callerName` と同じ）"
+        "ja": "押された通知が持つ呼び手の名。無いこともある（`notificationRaised` の `callerName` と同じ）"
        }
       }
      ]
@@ -2392,28 +2392,28 @@
     },
     {
      "name": "isHiddenReason",
-     "condition": "noticeDisplay(event.reason) == 'hide'",
+     "condition": "notificationDisplay(event.reason) == 'hide'",
      "evidence": [
       "FR-076"
      ]
     },
     {
      "name": "isLeavingNone",
-     "condition": "event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length == 1",
+     "condition": "event.reason in reasonsOf(notificationDisplayStateMachine.standing) && notificationDisplayStateMachine.standing.length == 1",
      "evidence": [
       "NT-8"
      ]
     },
     {
      "name": "isLeavingSome",
-     "condition": "event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length > 1",
+     "condition": "event.reason in reasonsOf(notificationDisplayStateMachine.standing) && notificationDisplayStateMachine.standing.length > 1",
      "evidence": [
       "NT-8"
      ]
     },
     {
      "name": "isOnlyOneStanding",
-     "condition": "noticeDisplayStateMachine.standing.length == 1",
+     "condition": "notificationDisplayStateMachine.standing.length == 1",
      "evidence": [
       "NT-8",
       "NT-2"
@@ -2421,7 +2421,7 @@
     },
     {
      "name": "isSameReasonStanding",
-     "condition": "standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)",
+     "condition": "standingKey(event.reason, event.callerName) in standingKeysOf(notificationDisplayStateMachine.standing)",
      "evidence": [
       "NT-3",
       "FR-076",
@@ -2430,7 +2430,7 @@
     },
     {
      "name": "isTimedCard",
-     "condition": "noticeDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(noticeDisplayStateMachine.standing)",
+     "condition": "notificationDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(notificationDisplayStateMachine.standing)",
      "evidence": [
       "NT-2"
      ]
@@ -5239,7 +5239,7 @@
        "name": "isFlowAwaitingAnswer"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xBuiltCarries": [
       "surfaceName"
@@ -5388,7 +5388,7 @@
        "name": "isFlowAwaitingAnswer"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "S-99g",
@@ -5458,7 +5458,7 @@
        "name": "isWatermarkUnlockSurface"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-41",
      "xEvidence": [
       "WM-8",
@@ -5518,7 +5518,7 @@
        "name": "isFlowAwaitingAnswer"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "S-99g",
@@ -5594,7 +5594,7 @@
        "name": "isRelayConnectionSurface"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-99",
      "xEvidence": [
       "AG-14",
@@ -6342,7 +6342,7 @@
    ]
   },
   {
-   "name": "searchPanelDisplayStateMachine",
+   "name": "searchWindowDisplayStateMachine",
    "xRegion": "screen",
    "states": [
     "hidden",
@@ -6442,7 +6442,7 @@
     {
      "source": "shown.normal",
      "target": "shown.minimized",
-     "trigger": "searchPanelMinimizeToggled",
+     "trigger": "searchWindowMinimizeToggled",
      "xEvidence": [
       "SV-12",
       "IC-129"
@@ -6451,7 +6451,7 @@
     {
      "source": "shown.minimized",
      "target": "shown.normal",
-     "trigger": "searchPanelMinimizeToggled",
+     "trigger": "searchWindowMinimizeToggled",
      "xEvidence": [
       "SV-12",
       "IC-129"
@@ -6460,7 +6460,7 @@
     {
      "source": "shown.maximized",
      "target": "shown.minimized",
-     "trigger": "searchPanelMinimizeToggled",
+     "trigger": "searchWindowMinimizeToggled",
      "xEvidence": [
       "SV-12",
       "IC-129"
@@ -6469,7 +6469,7 @@
     {
      "source": "shown.normal",
      "target": "shown.maximized",
-     "trigger": "searchPanelMaximizeToggled",
+     "trigger": "searchWindowMaximizeToggled",
      "xEvidence": [
       "SV-13",
       "IC-130"
@@ -6478,7 +6478,7 @@
     {
      "source": "shown.minimized",
      "target": "shown.maximized",
-     "trigger": "searchPanelMaximizeToggled",
+     "trigger": "searchWindowMaximizeToggled",
      "xEvidence": [
       "SV-13",
       "IC-130"
@@ -6487,7 +6487,7 @@
     {
      "source": "shown.maximized",
      "target": "shown.normal",
-     "trigger": "searchPanelMaximizeToggled",
+     "trigger": "searchWindowMaximizeToggled",
      "xEvidence": [
       "SV-13",
       "IC-131"
@@ -6496,7 +6496,7 @@
     {
      "source": "shown",
      "target": "hidden",
-     "trigger": "searchPanelClosePressed",
+     "trigger": "searchWindowClosePressed",
      "xEvidence": [
       "SV-14",
       "IC-52"
@@ -6508,7 +6508,7 @@
      "trigger": "escapePressed",
      "guard": [
       {
-       "name": "isRungSearchPanel"
+       "name": "isRungSearchWindow"
       }
      ],
      "xEvidence": [
@@ -6522,7 +6522,7 @@
      "trigger": "escapePressed",
      "guard": [
       {
-       "name": "isRungSearchPanel"
+       "name": "isRungSearchWindow"
       }
      ],
      "xEvidence": [
@@ -6543,17 +6543,17 @@
    "unhandled": [
     {
      "source": "hidden",
-     "trigger": "searchPanelMinimizeToggled",
+     "trigger": "searchWindowMinimizeToggled",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "searchPanelMaximizeToggled",
+     "trigger": "searchWindowMaximizeToggled",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "searchPanelClosePressed",
+     "trigger": "searchWindowClosePressed",
      "handling": "ignore"
     },
     {
@@ -8325,8 +8325,8 @@
    ]
   },
   {
-   "name": "noticeDisplayStateMachine",
-   "xRegion": "notices",
+   "name": "notificationDisplayStateMachine",
+   "xRegion": "notifications",
    "states": [
     "hidden",
     "shown"
@@ -8366,7 +8366,7 @@
     {
      "source": "hidden",
      "target": "hidden",
-     "trigger": "noticeRaised",
+     "trigger": "notificationRaised",
      "guard": [
       {
        "name": "isHiddenReason"
@@ -8382,7 +8382,7 @@
     {
      "source": "hidden",
      "target": "shown",
-     "trigger": "noticeRaised",
+     "trigger": "notificationRaised",
      "guard": [
       {
        "name": "isHiddenReason",
@@ -8400,7 +8400,7 @@
     {
      "source": "shown",
      "target": "shown",
-     "trigger": "noticeRaised",
+     "trigger": "notificationRaised",
      "guard": [
       {
        "name": "isHiddenReason"
@@ -8416,7 +8416,7 @@
     {
      "source": "shown",
      "target": "shown",
-     "trigger": "noticeRaised",
+     "trigger": "notificationRaised",
      "guard": [
       {
        "name": "isHiddenReason",
@@ -8440,7 +8440,7 @@
     {
      "source": "shown",
      "target": "shown",
-     "trigger": "noticeRaised",
+     "trigger": "notificationRaised",
      "guard": [
       {
        "name": "isHiddenReason",
@@ -8465,7 +8465,7 @@
     {
      "source": "shown",
      "target": "hidden",
-     "trigger": "noticeTimeElapsed",
+     "trigger": "notificationTimeElapsed",
      "guard": [
       {
        "name": "isTimedCard"
@@ -8481,7 +8481,7 @@
     {
      "source": "shown",
      "target": "shown",
-     "trigger": "noticeTimeElapsed",
+     "trigger": "notificationTimeElapsed",
      "guard": [
       {
        "name": "isTimedCard"
@@ -8504,7 +8504,7 @@
     {
      "source": "shown",
      "target": "hidden",
-     "trigger": "newestNoticeDismissAsked",
+     "trigger": "newestNotificationDismissAsked",
      "guard": [
       {
        "name": "isOnlyOneStanding"
@@ -8517,7 +8517,7 @@
     {
      "source": "shown",
      "target": "shown",
-     "trigger": "newestNoticeDismissAsked",
+     "trigger": "newestNotificationDismissAsked",
      "guard": [
       {
        "name": "isOnlyOneStanding",
@@ -8537,7 +8537,7 @@
     {
      "source": "shown",
      "target": "hidden",
-     "trigger": "noticeDismissPressed",
+     "trigger": "notificationDismissPressed",
      "guard": [
       {
        "name": "isLeavingNone"
@@ -8550,7 +8550,7 @@
     {
      "source": "shown",
      "target": "shown",
-     "trigger": "noticeDismissPressed",
+     "trigger": "notificationDismissPressed",
      "guard": [
       {
        "name": "isLeavingSome"
@@ -8570,24 +8570,24 @@
    "unhandled": [
     {
      "source": "hidden",
-     "trigger": "noticeTimeElapsed",
+     "trigger": "notificationTimeElapsed",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "newestNoticeDismissAsked",
+     "trigger": "newestNotificationDismissAsked",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "noticeDismissPressed",
+     "trigger": "notificationDismissPressed",
      "handling": "ignore"
     }
    ]
   },
   {
    "name": "changeDeliveryStateMachine",
-   "xRegion": "notices",
+   "xRegion": "notifications",
    "states": [
     "idle",
     "delivering"
@@ -8645,7 +8645,7 @@
        "name": "hasSilentWatcher"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-23",
      "xEvidence": [
       "RS-23",
@@ -9266,7 +9266,7 @@
        "in": "confirmationStateMachine.questionAsked"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8",
@@ -9277,7 +9277,7 @@
      "source": "readingDocumentFile",
      "target": "readingDocumentFile",
      "trigger": "documentOpenAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xBuiltCarries": [
       "openRoute"
@@ -9290,7 +9290,7 @@
      "source": "awaitingOpenChoice",
      "target": "awaitingOpenChoice",
      "trigger": "documentOpenAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9300,7 +9300,7 @@
      "source": "awaitingDiscardAnswer",
      "target": "awaitingDiscardAnswer",
      "trigger": "documentOpenAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9310,7 +9310,7 @@
      "source": "importingDocument",
      "target": "importingDocument",
      "trigger": "documentOpenAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9320,7 +9320,7 @@
      "source": "awaitingMergeMapping",
      "target": "awaitingMergeMapping",
      "trigger": "documentOpenAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9330,7 +9330,7 @@
      "source": "writingDocumentFile",
      "target": "writingDocumentFile",
      "trigger": "documentOpenAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9381,7 +9381,7 @@
        "in": "confirmationStateMachine.questionAsked"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8",
@@ -9392,7 +9392,7 @@
      "source": "readingDocumentFile",
      "target": "readingDocumentFile",
      "trigger": "documentFileWriteAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9402,7 +9402,7 @@
      "source": "awaitingOpenChoice",
      "target": "awaitingOpenChoice",
      "trigger": "documentFileWriteAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9412,7 +9412,7 @@
      "source": "awaitingDiscardAnswer",
      "target": "awaitingDiscardAnswer",
      "trigger": "documentFileWriteAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9422,7 +9422,7 @@
      "source": "importingDocument",
      "target": "importingDocument",
      "trigger": "documentFileWriteAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9432,7 +9432,7 @@
      "source": "awaitingMergeMapping",
      "target": "awaitingMergeMapping",
      "trigger": "documentFileWriteAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9442,7 +9442,7 @@
      "source": "writingDocumentFile",
      "target": "writingDocumentFile",
      "trigger": "documentFileWriteAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xBuiltCarries": [
       "fixBundle"
@@ -9823,7 +9823,7 @@
      "source": "awaitingBrokenSpotsAnswer",
      "target": "awaitingBrokenSpotsAnswer",
      "trigger": "documentOpenAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xBuiltCarries": [
       "openRoute"
@@ -9836,7 +9836,7 @@
      "source": "awaitingBrokenSpotsAnswer",
      "target": "awaitingBrokenSpotsAnswer",
      "trigger": "documentFileWriteAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8"
@@ -9846,7 +9846,7 @@
      "source": "leavingOutBrokenSpots",
      "target": "leavingOutBrokenSpots",
      "trigger": "documentOpenAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xBuiltCarries": [
       "openRoute"
@@ -9860,7 +9860,7 @@
      "source": "leavingOutBrokenSpots",
      "target": "leavingOutBrokenSpots",
      "trigger": "documentFileWriteAsked",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xEvidence": [
       "OP-8",
@@ -10593,7 +10593,7 @@
      "source": "questionAsked",
      "target": "questionAsked",
      "trigger": "newDocumentEntryPressed",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xBuiltCarries": [
       "question"
@@ -10615,7 +10615,7 @@
      "source": "questionAsked",
      "target": "questionAsked",
      "trigger": "grsResetEntryPressed",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-27",
      "xBuiltCarries": [
       "question"
@@ -11762,7 +11762,7 @@
      "source": "notRecording",
      "target": "notRecording",
      "trigger": "interactionRecordHandOutFailed",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-15",
      "xEvidence": [
       "FR-102",
@@ -11776,7 +11776,7 @@
      "source": "recordingInteractions",
      "target": "recordingInteractions",
      "trigger": "interactionRecordHandOutFailed",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-15",
      "xEvidence": [
       "FR-102",
@@ -11829,7 +11829,7 @@
      "source": "enabled",
      "target": "disabled",
      "trigger": "agentApiEntryPressed",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-20",
      "xEvidence": [
       "FR-065",
@@ -11846,7 +11846,7 @@
        "name": "isRememberedEnabled"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-105",
      "xEvidence": [
       "FR-065",
@@ -12001,7 +12001,7 @@
        "not": true
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-100",
      "xEvidence": [
       "AG-14",
@@ -12152,7 +12152,7 @@
        "name": "isRefusedByRelay"
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-104",
      "xEvidence": [
       "AG-12",
@@ -12264,7 +12264,7 @@
        "not": true
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-90",
      "xEvidence": [
       "AG-12",
@@ -12348,7 +12348,7 @@
        "not": true
       }
      ],
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-90",
      "xEvidence": [
       "AG-12",
@@ -12371,7 +12371,7 @@
      "source": "relinked",
      "target": "admitted",
      "trigger": "relayLinkAdmitted",
-     "effect": "raiseNotice",
+     "effect": "raiseNotification",
      "xEffectArgument": "RS-106",
      "xEvidence": [
       "AG-12",

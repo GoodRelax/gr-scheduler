@@ -72,7 +72,7 @@ function withRecording(kind: string, base: ScreenSession = emptyScreenSession): 
   return { ...regionsOf(base), [RECORD.region]: { ...recordOf(base), [FIELD]: { kind } } } as unknown as ScreenSession
 }
 
-const RUNGS = ['notice', 'textEntry', 'confirmation', 'surface', 'gesture', 'propertiesPanel', 'armed', 'selection', 'dualCursorMode', 'tooltip']
+const RUNGS = ['notification', 'textEntry', 'confirmation', 'surface', 'gesture', 'propertiesPanel', 'armed', 'selection', 'dualCursorMode', 'tooltip']
 const PICKED = { items: [{ kind: 'task', uid: 3 }], isOrdered: false }
 
 const SAMPLE: Record<string, unknown> = {
@@ -172,8 +172,8 @@ describe('T-295 manuscript: interactionRecordingStateMachine holds two flat stat
       recordingInteractions: { to: 'notRecording', effect: 'handInteractionRecordToClipboard' },
     })
     expect(MACHINE.transitions['interactionRecordHandOutFailed']).toMatchObject({
-      notRecording: { to: 'notRecording', effect: 'raiseNotice' },
-      recordingInteractions: { to: 'recordingInteractions', effect: 'raiseNotice' },
+      notRecording: { to: 'notRecording', effect: 'raiseNotification' },
+      recordingInteractions: { to: 'recordingInteractions', effect: 'raiseNotification' },
     })
   })
 
@@ -206,7 +206,7 @@ describe('SD-3 (T-295): the two cells of interactionRecordToggled', () => {
   })
 })
 
-describe('T-295 / FR-102 / RS-15: the two cells of interactionRecordHandOutFailed keep the state and only tell the notice', () => {
+describe('T-295 / FR-102 / RS-15: the two cells of interactionRecordHandOutFailed keep the state and only tell the notification', () => {
   const cases = BASES.flatMap(([name, base]) =>
     MACHINE.states.map((s) => [`${name} & ${s.key} x interactionRecordHandOutFailed`, s.key, base] as const),
   )
@@ -216,7 +216,7 @@ describe('T-295 / FR-102 / RS-15: the two cells of interactionRecordHandOutFaile
     const result = step(session, { type: 'interactionRecordHandOutFailed' })
     expect(recordingOf(result.state)['kind'], 'the machine stays in the same state').toBe(kind)
     expect(recordOf(result.state), 'SD-3: the region is unchanged').toBe(recordOf(session))
-    expect(result.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-15' }])
+    expect(result.effects).toEqual([{ type: 'raiseNotification', reason: 'RS-15' }])
     for (const other of OTHER_REGIONS) {
       expect(regionsOf(result.state)[other], `SS-5: leaves ${other} at the same reference`).toBe(regionsOf(session)[other])
     }

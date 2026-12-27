@@ -14,7 +14,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NO_ROW_CHECKED, emptySearchPanelSession } from '../../src/use-case/advance-screen-session/screen-values'
+import { NO_ROW_CHECKED, emptySearchWindowSession } from '../../src/use-case/advance-screen-session/screen-values'
 import { G, emptyPoint, pressOf, sceneOf, type Loose, type Scene } from './cr-631-scene'
 
 const SCENE: Scene = sceneOf(null)
@@ -46,7 +46,7 @@ const DOCUMENT = {
 const SELECTED: Selection = selectionWith(emptySelection(), { kind: 'task', uid: G })
 
 interface Standing {
-  readonly notice?: boolean
+  readonly notification?: boolean
   readonly editing?: boolean
   readonly focusWanted?: boolean
   readonly selection?: boolean
@@ -57,13 +57,13 @@ interface Standing {
 }
 
 const sessionOf = (on: Standing): ScreenSession => {
-  const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notices: Loose; selection: Loose; fieldEntry: Loose }
+  const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notifications: Loose; selection: Loose; fieldEntry: Loose }
   const screen: Loose = { ...empty.screen }
   if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
   if (on.dualCursor !== undefined) screen['currentDualCursorModeState'] = { kind: 'on', dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-02' }, child: { kind: on.dualCursor } }
-  const notices = on.notice === true
-    ? { ...empty.notices, currentNoticeDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
-    : empty.notices
+  const notifications = on.notification === true
+    ? { ...empty.notifications, currentNotificationDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
+    : empty.notifications
   const selection = {
     ...empty.selection,
     ...(on.selection === true ? { currentSelectionState: { kind: 'objectsSelected', selectedObjects: SELECTED } } : {}),
@@ -74,7 +74,7 @@ const sessionOf = (on: Standing): ScreenSession => {
     ? { kind: 'editingField', fieldRow: 'PR-1' }
     : on.focusWanted === true ? { kind: 'fieldFocusWanted', fieldRow: 'PR-1' } : (empty.fieldEntry['currentFieldEditState'] as Loose)
   const fieldEntry = { ...empty.fieldEntry, currentFieldEditState }
-  return { ...empty, screen, notices, selection, fieldEntry } as unknown as ScreenSession
+  return { ...empty, screen, notifications, selection, fieldEntry } as unknown as ScreenSession
 }
 
 interface RigOptions {
@@ -134,7 +134,7 @@ const contextOf = (on: Standing = {}, options: RigOptions = {}) => {
 }
 
 const screenWith = (wiring: Loose): Loose => ({
-  surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditNotices: () => [] },
+  surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditNotifications: () => [] },
   language: 'en',
   ...wiring,
 })
@@ -249,14 +249,14 @@ describe('UF-236 the held screen session', () => {
     expect(contextOf().dualCursorFollowing).toBeNull()
   })
 
-  it('UF-236: isNoticeStanding is true while a notice stands, when the caller passes nothing', () => {
-    expect(contextOf({ notice: true }).isNoticeStanding).toBe(true)
-    expect(contextOf().isNoticeStanding).toBe(false)
+  it('UF-236: isNotificationStanding is true while a notification stands, when the caller passes nothing', () => {
+    expect(contextOf({ notification: true }).isNotificationStanding).toBe(true)
+    expect(contextOf().isNotificationStanding).toBe(false)
   })
 
-  it('UF-236: the isNoticeStanding the caller passes wins over the session', () => {
-    expect(collectInputContext(rigOf({ notice: true }).parts, FRAME, false).isNoticeStanding).toBe(false)
-    expect(collectInputContext(rigOf().parts, FRAME, true).isNoticeStanding).toBe(true)
+  it('UF-236: the isNotificationStanding the caller passes wins over the session', () => {
+    expect(collectInputContext(rigOf({ notification: true }).parts, FRAME, false).isNotificationStanding).toBe(false)
+    expect(collectInputContext(rigOf().parts, FRAME, true).isNotificationStanding).toBe(true)
   })
 
   it('UF-236: isPropertiesPanelShowing follows whether the Properties Panel is on screen', () => {
@@ -296,10 +296,10 @@ describe('UF-236 the field and search-field focus', () => {
     expect(contextOf().isSearchWordFocused).toBe(false)
   })
 
-  it('IF-9: field edit notices waiting on the screen are sent to the session before the context is gathered', () => {
-    const notices = [{ kind: 'began', row: 'PR-1' }, { kind: 'ended', row: 'PR-1' }]
+  it('IF-9: field edit notifications waiting on the screen are sent to the session before the context is gathered', () => {
+    const notifications = [{ kind: 'began', row: 'PR-1' }, { kind: 'ended', row: 'PR-1' }]
     const screen = screenWith({
-      surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditNotices: () => notices },
+      surface: { readScreenPartAt: () => null, readFieldCommit: () => null, readFieldEditNotifications: () => notifications },
     })
     const rig = rigOf({}, { screen })
 
@@ -323,7 +323,7 @@ describe('UF-236 the field and search-field focus', () => {
 // Spec: UF-236, PI-18, RW-19, FR-134
 describe('UF-236 the tool windows and their focus', () => {
   it('UF-236: focusedWindow is the window the screen reads as focused, and null without a screen', () => {
-    expect(contextOf({}, { screen: screenWith({ readFocusedWindow: () => 'searchPanel' }) }).focusedWindow).toBe('searchPanel')
+    expect(contextOf({}, { screen: screenWith({ readFocusedWindow: () => 'searchWindow' }) }).focusedWindow).toBe('searchWindow')
     expect(contextOf({}, { screen: screenWith({}) }).focusedWindow).toBeNull()
     expect(contextOf().focusedWindow).toBeNull()
   })
@@ -344,13 +344,13 @@ describe('UF-236 the tool windows and their focus', () => {
   })
 
   it('RW-19: an open Delay Diagnostics Report hands its shown, front and marked row task uid', () => {
-    const report = { shown: 'minimized', panel: emptySearchPanelSession, isInFront: false, markedRow: { taskUid: G, pressCount: 2 } }
+    const report = { shown: 'minimized', panel: emptySearchWindowSession, isInFront: false, markedRow: { taskUid: G, pressCount: 2 } }
 
     expect(contextOf({}, { report }).delayDiagnosisReport).toEqual({ shown: 'minimized', isInFront: false, markedRowTaskUid: G })
   })
 
   it('RW-19: an open Delay Diagnostics Report with no marked row hands a null marked row', () => {
-    const report = { shown: 'normal', panel: emptySearchPanelSession, isInFront: true }
+    const report = { shown: 'normal', panel: emptySearchWindowSession, isInFront: true }
 
     expect(contextOf({}, { report }).delayDiagnosisReport).toEqual({ shown: 'normal', isInFront: true, markedRowTaskUid: null })
   })
@@ -362,19 +362,19 @@ describe('UF-236 the tool windows and their focus', () => {
   })
 
   it('UF-236: an open Resource List hands its shown and front', () => {
-    const resourceList = { shown: 'normal', panel: emptySearchPanelSession, isInFront: false }
+    const resourceList = { shown: 'normal', panel: emptySearchWindowSession, isInFront: false }
 
     expect(contextOf({}, { resourceList }).resourceList).toEqual({ shown: 'normal', isInFront: false })
   })
 
   it('UF-236: an open Resource List with an empty word lists every resource of the document', () => {
-    const resourceList = { shown: 'normal', panel: emptySearchPanelSession, isInFront: true }
+    const resourceList = { shown: 'normal', panel: emptySearchWindowSession, isInFront: true }
 
     expect([...(contextOf({}, { resourceList }).listedResourceUids ?? [])].sort()).toEqual([ALPHA, BETA])
   })
 
   it('UF-236: an open Resource List lists only the resources its word finds', () => {
-    const resourceList = { shown: 'normal', panel: { ...emptySearchPanelSession, word: 'Alpha' }, isInFront: true }
+    const resourceList = { shown: 'normal', panel: { ...emptySearchWindowSession, word: 'Alpha' }, isInFront: true }
 
     expect(contextOf({}, { resourceList }).listedResourceUids).toEqual([ALPHA])
   })

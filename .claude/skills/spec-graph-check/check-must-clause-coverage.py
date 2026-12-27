@@ -176,7 +176,7 @@ FILES = (
     os.path.join('_assets', 'tbl-property-items.md'),
     os.path.join('_assets', 'tbl-published-entries.md'),
     # CR-712: tables T-233 / T-234 left 01-04-requirements.md for here.
-    os.path.join('_assets', 'tbl-notice-reasons.md'),
+    os.path.join('_assets', 'tbl-notification-reasons.md'),
     # CR-765: table T-107 left tbl-glossary.md for here, with table T-400.
     os.path.join('_assets', 'tbl-agent-api-members.md'),
     # CR-766: table T-108 left tbl-glossary.md for here, with the values each command carries.

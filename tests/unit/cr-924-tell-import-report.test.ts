@@ -2,17 +2,17 @@
 
 import { describe, expect, it } from 'vitest'
 
-import type { NoticeReason } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import type { NotificationReason } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import type { InsertedValues } from '../../src/adapter/screen-renderer/screen-renderer'
 import { tellImportReport } from '../../src/framework/single-html-shell/document-open-flow'
 import { emptyReport } from '../../src/use-case/import-document/import-report'
 import type { ImportReport } from '../../src/use-case/import-document/import-document'
 
 /** @purity non-pure */
-function told(report: ImportReport): { readonly raised: readonly (readonly [NoticeReason, number | null])[]; readonly inserted: readonly (readonly [NoticeReason, InsertedValues])[] } {
-  const raised: (readonly [NoticeReason, number | null])[] = []
-  const inserted: (readonly [NoticeReason, InsertedValues])[] = []
-  const hands = { raiseNotice: (reason: NoticeReason, count: number | null) => void raised.push([reason, count]) } as never
+function told(report: ImportReport): { readonly raised: readonly (readonly [NotificationReason, number | null])[]; readonly inserted: readonly (readonly [NotificationReason, InsertedValues])[] } {
+  const raised: (readonly [NotificationReason, number | null])[] = []
+  const inserted: (readonly [NotificationReason, InsertedValues])[] = []
+  const hands = { raiseNotification: (reason: NotificationReason, count: number | null) => void raised.push([reason, count]) } as never
   tellImportReport({ hands, insertValues: (reason, values) => void inserted.push([reason, values]) }, report)
   return { raised, inserted }
 }

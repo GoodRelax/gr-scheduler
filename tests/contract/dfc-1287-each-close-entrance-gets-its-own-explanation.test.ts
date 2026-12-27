@@ -47,7 +47,7 @@ afterEach(() => {
 })
 
 const partOn = (part: string, entry: string | null): ScreenPart =>
-  ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
+  ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null }) as unknown as ScreenPart
 
 // Why: the loop and the DOM surface are the real ones; only the pointer's part is aimed by the bench.
 function bench() {
@@ -66,7 +66,7 @@ function bench() {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const document = taskGroupDocument([{ id: 'g1', parentId: null }])
@@ -121,7 +121,7 @@ function bothStanding() {
 describe('IN-3 / UZ-7 / UZ-13 (MUST): the explanation of IC-52 is anchored to the surface the pointer is on (DFC-1287)', () => {
   it('premise: the Help and the Save As Dialog stand together, each with its own IC-52', () => {
     const { built, view } = bothStanding()
-    expect(view.helpModal, 'UZ-7: the Help stays when another surface opens').not.toBeNull()
+    expect(view.helpWindow, 'UZ-7: the Help stays when another surface opens').not.toBeNull()
     expect(view.openModal, 'UZ-13: the other surface stands').not.toBeNull()
     for (const surface of [HELP_SURFACE, OTHER_SURFACE]) {
       const root = byRole(built.built.root(), surface)[0] as FakeElement

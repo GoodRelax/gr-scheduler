@@ -49,7 +49,7 @@ interface Bench {
 }
 
 const partOn = (part: string, entry: string | null): ScreenPart =>
-  ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
+  ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null }) as unknown as ScreenPart
 
 function bench(document: Record<string, unknown>): Bench {
   const waiting: ((time: number) => void)[] = []
@@ -68,7 +68,7 @@ function bench(document: Record<string, unknown>): Bench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, {

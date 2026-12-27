@@ -9,8 +9,8 @@ import {
   type AppHeaderItems,
   type CommandItem,
   type CommandPalette,
-  type HelpModal,
-  type Notice,
+  type HelpWindow,
+  type Notification,
   type PropertiesPanel,
   type PropertyField,
   type TaskGroupTitle,
@@ -825,7 +825,7 @@ const EMPTY_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }
@@ -861,7 +861,7 @@ const taskGroupTitle = (patch: Partial<TaskGroupTitle> & { taskGroupId: string }
   ...patch,
 })
 
-const notice = (patch: Partial<Notice> & { manner: string; text: string }): Notice => ({
+const notification = (patch: Partial<Notification> & { manner: string; text: string }): Notification => ({
   mannerText: '',
   mark: '⚠️',
   markName: 'Warning',
@@ -869,7 +869,7 @@ const notice = (patch: Partial<Notice> & { manner: string; text: string }): Noti
   affectedCount: null,
   dismissText: 'OK',
   dismissKey: patch.manner,
-  raisedNotices: [],
+  raisedNotifications: [],
   ...patch,
 })
 
@@ -909,7 +909,7 @@ const PROPERTIES: PropertiesPanel = {
   commands: [],
 } as PropertiesPanel
 
-const HELP_MODAL: HelpModal = {
+const HELP_WINDOW: HelpWindow = {
   surface: 'Help Window',
   heading: 'HelpHeading',
   commands: [command({ icon: 'IC-52', label: 'CloseHelp' })],
@@ -977,8 +977,8 @@ const RICH_VIEW: ScreenView = viewWith({
   },
   propertiesPanel: PROPERTIES,
   commandPalette: PALETTE,
-  helpModal: HELP_MODAL,
-  notices: [notice({ manner: 'NT-6', text: 'NoticeTextOne' })],
+  helpWindow: HELP_WINDOW,
+  notifications: [notification({ manner: 'NT-6', text: 'NotificationTextOne' })],
   tooltips: [iconTooltip('IC-20', 'TooltipTextOne')],
 })
 
@@ -1004,7 +1004,7 @@ describe('IF-9 / PI-38 -- the seam is realized and not widened', () => {
   // and keys read off the surface under test agree with any surface.
   const IF_9_MEMBERS = [
     'readFieldCommit',
-    'readFieldEditNotices',
+    'readFieldEditNotifications',
     'readScreenPartAt',
     'showScreenView',
     'takeSearchWord',
@@ -1288,13 +1288,13 @@ describe('HF-14 of 表 T-051 (MUST) -- 既定の名前でタスクグループ�
       .map((one) => `${one.tagName}[value=${JSON.stringify(one.value)}]`)
       .join(' ; ')
 
-  // Why: notices are empty, since NT-8 puts the newest telling away before any
+  // Why: notifications are empty, since NT-8 puts the newest telling away before any
   // Enter or Esc rung and no case here is about that rung.
   const drawn = (): Stage => {
     const built = wire({ 'App Header': 37 })
     surfaceOf(built).showScreenView({
       ...RICH_VIEW,
-      notices: [],
+      notifications: [],
       propertiesPanel: panelWithName(),
     })
     return built
@@ -1328,7 +1328,7 @@ describe('HF-14 of 表 T-051 (MUST) -- 既定の名前でタスクグループ�
 
     surfaceOf(built).showScreenView({
       ...RICH_VIEW,
-      notices: [],
+      notifications: [],
       propertiesPanel: panelWithName(),
     })
     // Why: the premise without which a focus landing says nothing.
@@ -1348,7 +1348,7 @@ describe('HF-14 of 表 T-051 (MUST) -- 既定の名前でタスクグループ�
 
   it('DFC-805 IF-9 (MUST): the face answers a focus ask with false only when the field is drawn and the focus did not enter', () => {
     const built = wire({ 'App Header': 37 })
-    surfaceOf(built).showScreenView({ ...RICH_VIEW, notices: [], propertiesPanel: panelWithName() })
+    surfaceOf(built).showScreenView({ ...RICH_VIEW, notifications: [], propertiesPanel: panelWithName() })
     const ask = built.focusField as unknown as (row: string) => unknown
     expect(ask(NAME_TASK_GROUP), 'the focus entered the drawn field').toBe(true)
     expect(ask('no-such-row'), 'no such field in the panel drawn: the ask is answered as withdrawn').toBe(true)
@@ -1719,7 +1719,7 @@ describe('表 T-103 -- the settled names reach the DOM so the parts can be found
     // so the view opens nothing and the part is drawn all the same.
     const built = wire({ 'App Header': 37 })
     surfaceOf(built).showScreenView(
-      viewWith({ notices: [notice({ manner: 'NT-6', text: 'NoticeTextOne' })] }),
+      viewWith({ notifications: [notification({ manner: 'NT-6', text: 'NotificationTextOne' })] }),
     )
 
     expect(byRole(built.root(), partName('U-57')).length).toBeGreaterThan(0)
@@ -1962,14 +1962,14 @@ describe('SC-1 / SC-4 / SC-5 of 表 T-031 -- what is placed by what', () => {
 
 describe('NT-1 / NT-3 / NT-3a of 表 T-037', () => {
   // Spec: NT-1, NT-3, NT-3a, NT-5, FR-099
-  it('NT-1 / NT-3 / NT-3a: a notice draws its words, its manner, its next steps and its count', () => {
+  it('NT-1 / NT-3 / NT-3a: a notification draws its words, its manner, its next steps and its count', () => {
     const built = wire({ 'App Header': 37 })
     surfaceOf(built).showScreenView(
       viewWith({
-        notices: [
-          notice({
+        notifications: [
+          notification({
             manner: 'NT-3a',
-            text: 'NoticeWordsHere',
+            text: 'NotificationWordsHere',
             nextSteps: ['NextStepOne', 'NextStepTwo'],
             affectedCount: 12,
           }),
@@ -1978,19 +1978,19 @@ describe('NT-1 / NT-3 / NT-3a of 表 T-037', () => {
     )
 
     const box = oneByRole(built.root(), partName('U-57'))
-    expect(box.textContent).toContain('NoticeWordsHere')
+    expect(box.textContent).toContain('NotificationWordsHere')
     expect(box.textContent).toContain('NextStepOne')
     expect(box.textContent).toContain('NextStepTwo')
     expect(box.textContent).toContain('12')
     // Why: NT-5 tells a warning from an NT-1 refusal by the row, so the row travels
-    // with the notice.
+    // with the notification.
     expect(serialize(box)).toContain('NT-3a')
   })
 
   it('draws no count where the row does not ask for one', () => {
     const built = wire({ 'App Header': 37 })
     surfaceOf(built).showScreenView(
-      viewWith({ notices: [notice({ manner: 'NT-6', text: 'NoticeWordsHere' })] }),
+      viewWith({ notifications: [notification({ manner: 'NT-6', text: 'NotificationWordsHere' })] }),
     )
 
     const box = oneByRole(built.root(), partName('U-57'))
@@ -2000,14 +2000,14 @@ describe('NT-1 / NT-3 / NT-3a of 表 T-037', () => {
 })
 
 describe('FR-038 -- the words are carried, and the language is readable before the toggle', () => {
-  it('draws headings, labels and notice words exactly as they arrived', () => {
+  it('draws headings, labels and notification words exactly as they arrived', () => {
     const built = wire({ 'App Header': 37 })
     surfaceOf(built).showScreenView(RICH_VIEW)
 
     const text = built.root().textContent
     // Why: the panel's word is an item name, not a heading: FR-072 leaves the panel
     // without a heading and FR-006 still puts the item name on the screen.
-    for (const word of ['DocumentTitleHere', 'start', 'HelpHeading', 'NoticeTextOne']) {
+    for (const word of ['DocumentTitleHere', 'start', 'HelpHeading', 'NotificationTextOne']) {
       expect(text).toContain(word)
     }
     // Why: an entry's word is its accessible name, not its body (FR-029), and naming
@@ -2024,7 +2024,7 @@ describe('FR-038 -- the words are carried, and the language is readable before t
     expect(commandFor('IC-61').getAttribute('aria-label')).toBe('PaletteCommandOne')
   })
 
-  // Why: the view is in `ja` and HELP_MODAL carries helpLanguage `en`, so the two differ.
+  // Why: the view is in `ja` and HELP_WINDOW carries helpLanguage `en`, so the two differ.
   it('⭐ ヘルプの言語が画面の言語と違うあいだは、ヘルプの領域にヘルプの言語を名乗らせること（MUST）', () => {
     const requirements = unbroken(readRepoFile(
       join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
@@ -2171,18 +2171,18 @@ describe('showScreenView twice -- the whole description each time', () => {
     appHeaderItems: { ...EMPTY_HEADER, documentTitle: 'TitleOne' },
     propertiesPanel: PROPERTIES,
     commandPalette: PALETTE,
-    helpModal: HELP_MODAL,
-    notices: [
-      notice({ manner: 'NT-1', text: 'NoticeOne' }),
-      notice({ manner: 'NT-6', text: 'NoticeTwo' }),
-      notice({ manner: 'NT-3a', text: 'NoticeThree', nextSteps: ['StepOne'] }),
+    helpWindow: HELP_WINDOW,
+    notifications: [
+      notification({ manner: 'NT-1', text: 'NotificationOne' }),
+      notification({ manner: 'NT-6', text: 'NotificationTwo' }),
+      notification({ manner: 'NT-3a', text: 'NotificationThree', nextSteps: ['StepOne'] }),
     ],
     tooltips: [iconTooltip('IC-20', 'TooltipOne')],
   })
 
   const second = viewWith({
     appHeaderItems: { ...EMPTY_HEADER, documentTitle: 'TitleTwo' },
-    notices: [notice({ manner: 'NT-6', text: 'NoticeFour' })],
+    notifications: [notification({ manner: 'NT-6', text: 'NotificationFour' })],
   })
 
   it('leaves nothing of the first description that the second does not carry', () => {
@@ -2196,11 +2196,11 @@ describe('showScreenView twice -- the whole description each time', () => {
     const text = shownText(built.root())
     // Why: start stands where a heading once did: FR-072 leaves the panel no heading,
     // so the closed panel takes its field's item name away with it.
-    for (const gone of ['TitleOne', 'NoticeOne', 'NoticeTwo', 'NoticeThree', 'StepOne', 'HelpHeading', 'LicenseTextHere', 'PaletteCommandOne', 'start', 'TooltipOne']) {
+    for (const gone of ['TitleOne', 'NotificationOne', 'NotificationTwo', 'NotificationThree', 'StepOne', 'HelpHeading', 'LicenseTextHere', 'PaletteCommandOne', 'start', 'TooltipOne']) {
       expect(text, gone).not.toContain(gone)
     }
     expect(text).toContain('TitleTwo')
-    expect(text).toContain('NoticeFour')
+    expect(text).toContain('NotificationFour')
   })
 
   it('takes the closed parts off the screen rather than leaving them showing', () => {
@@ -2403,7 +2403,7 @@ const EVERY_SURFACE_VIEW: ScreenView = viewWith({
     commands: [command({ icon: 'IC-20', label: 'AgentApiOnOff' })],
   },
   commandPalette: PALETTE,
-  helpModal: HELP_MODAL,
+  helpWindow: HELP_WINDOW,
   taskGroupPanel: {
     pinnedTitles: [],
     titles: [
@@ -2773,7 +2773,7 @@ describe('FR-029 (MUST) -- the box a shape is drawn in is S-138, on whatever sur
     const built = wire({ 'App Header': 37 })
     const surface = surfaceOf(built)
 
-    surface.showScreenView(viewWith({ helpModal: HELP_MODAL }))
+    surface.showScreenView(viewWith({ helpWindow: HELP_WINDOW }))
     const onHelp = glyphBoxOf(iconEntry(built.root(), 'IC-52'))
 
     surface.showScreenView(

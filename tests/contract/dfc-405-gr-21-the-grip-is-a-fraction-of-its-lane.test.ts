@@ -81,7 +81,7 @@ const sessionWith = (extent: {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: extent,

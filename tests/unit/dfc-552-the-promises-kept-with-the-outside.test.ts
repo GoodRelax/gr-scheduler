@@ -23,7 +23,7 @@ const NO_UNREADABLE_COLUMN_REASON = 'RS-63'
 const later = (): Promise<void> => new Promise((done) => setTimeout(done, 30))
 
 const takeOnChooser = (built: ShellBench, icon: string): void => {
-  built.aim({ part: 'Open As Dialog', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart)
+  built.aim({ part: 'Open As Dialog', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart)
   built.click(80, 120)
   built.aim(null)
 }
@@ -64,7 +64,7 @@ describe('FR-073 / FR-022 / AM-8 (DFC-552 3) -- a newer version handed to import
     expect(outcome.isAccepted, JSON.stringify(outcome)).toBe(true)
     expect(built.loop.document().scheduleData.project?.title).toBe('A plan from a newer build')
     expect(
-      built.last().notices.some((one: any) => String(one.dismissKey).includes(NO_UNREADABLE_COLUMN_REASON)),
+      built.last().notifications.some((one: any) => String(one.dismissKey).includes(NO_UNREADABLE_COLUMN_REASON)),
       'FR-073: nothing unreadable, so it opens without asking and tells RS-63',
     ).toBe(true)
   })

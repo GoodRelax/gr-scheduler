@@ -1,4 +1,4 @@
-// File: ScreenRenderer: Fills the notices and the confirmation of the screen description.
+// File: ScreenRenderer: Fills the notifications and the confirmation of the screen description.
 // @unit      UF-67   (docs/spec/05-07-design.md, table T-075)
 // @component ScreenRenderer, layer Adapter (table T-062)
 // @purity    pure
@@ -8,17 +8,17 @@ import type {
   ConfirmationAnswer,
   DisplayLanguage,
   LinkedWords,
-  Notice,
-  RaisedNotice,
+  Notification,
+  RaisedNotification,
   ScreenViewReadings,
   ParentTaskChoice,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
 import {
-  NOTICE_MANNER_OF_REASON,
-  NOTICE_WORDS_ROW_OF_REASON,
-  standingNoticesIn,
-  type NoticeReason,
+  NOTIFICATION_MANNER_OF_REASON,
+  NOTIFICATION_WORDS_ROW_OF_REASON,
+  standingNotificationsIn,
+  type NotificationReason,
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
@@ -357,7 +357,7 @@ const CONFIRMATION_BY_ANSWER = new Map(
   displayWords.confirmation.map((entry) => [entry.answer, entry]),
 )
 
-const MANNERS_BY_ROW = new Map(displayWords.notices.map((entry) => [entry.specTableRowId, entry]))
+const MANNERS_BY_ROW = new Map(displayWords.notifications.map((entry) => [entry.specTableRowId, entry]))
 
 const REASONS_BY_ROW = new Map(displayWords.reasons.map((entry) => [entry.specTableRowId, entry]))
 
@@ -381,13 +381,13 @@ const SHOWN_ON_ANOTHER_TASK_GROUP = 'shownOnAnotherTaskGroup'
 
 const MARKS_BY_KEY = new Map(displayWords.confirmationMarks.map((entry) => [entry.mark, entry]))
 
-const NOTICE_DISMISS_ANSWER = 'dismiss'
+const NOTIFICATION_DISMISS_ANSWER = 'dismiss'
 
-const DISMISS_BY_ANSWER = new Map(displayWords.noticeDismiss.map((entry) => [entry.answer, entry]))
+const DISMISS_BY_ANSWER = new Map(displayWords.notificationDismiss.map((entry) => [entry.answer, entry]))
 
 const DISMISS_KEY_ROW_SEPARATOR = '/'
 
-const DISMISS_KEY_NOTICE_SEPARATOR = '+'
+const DISMISS_KEY_NOTIFICATION_SEPARATOR = '+'
 
 const NO_WORDS = ''
 
@@ -396,7 +396,7 @@ export interface HeadMarked {
   readonly markName: string
 }
 
-interface NoticeMarkRow {
+interface NotificationMarkRow {
   readonly specTableRowId: string
   readonly mark: string
   readonly reasons: readonly string[]
@@ -406,26 +406,26 @@ interface NoticeMarkRow {
   readonly name: Readonly<Record<DisplayLanguage, string>>
 }
 
-const NOTICE_MARK_ROWS: readonly NoticeMarkRow[] = displayWords.noticeMarks
+const NOTIFICATION_MARK_ROWS: readonly NotificationMarkRow[] = displayWords.notificationMarks
 
 const NO_HEAD_MARK: HeadMarked = { mark: NO_WORDS, markName: NO_WORDS }
 
-type MarkedReason = Pick<RaisedNotice, 'reason' | 'manner'>
+type MarkedReason = Pick<RaisedNotification, 'reason' | 'manner'>
 
 /** @purity pure */
-function headMarkOfRow(row: NoticeMarkRow | undefined, language: DisplayLanguage): HeadMarked {
+function headMarkOfRow(row: NotificationMarkRow | undefined, language: DisplayLanguage): HeadMarked {
   if (row === undefined) return NO_HEAD_MARK
   return { mark: row.mark, markName: row.name[language] }
 }
 
 /** @purity pure */
-function isMarkedBy(row: NoticeMarkRow, reason: MarkedReason): boolean {
+function isMarkedBy(row: NotificationMarkRow, reason: MarkedReason): boolean {
   return row.reasons.includes(reason.reason) || row.manners.includes(reason.manner)
 }
 
 /** @purity pure */
-function gatheredRank(row: NoticeMarkRow): number {
-  return row.gatheredRank ?? NOTICE_MARK_ROWS.length
+function gatheredRank(row: NotificationMarkRow): number {
+  return row.gatheredRank ?? NOTIFICATION_MARK_ROWS.length
 }
 
 // Spec: T-747, NK-1, NK-2, NK-3, NK-4, IMPS-2104, IMPS-2105
@@ -433,22 +433,22 @@ function gatheredRank(row: NoticeMarkRow): number {
 /** @purity pure */
 export function reasonsHeadMark(reasons: readonly MarkedReason[], language: DisplayLanguage): HeadMarked {
   const rows = reasons
-    .map((reason) => NOTICE_MARK_ROWS.find((row) => isMarkedBy(row, reason)))
-    .filter((row): row is NoticeMarkRow => row !== undefined)
+    .map((reason) => NOTIFICATION_MARK_ROWS.find((row) => isMarkedBy(row, reason)))
+    .filter((row): row is NotificationMarkRow => row !== undefined)
   return headMarkOfRow([...rows].sort((a, b) => gatheredRank(a) - gatheredRank(b))[0], language)
 }
 
 // Spec: T-747, IMPS-2104
 /** @purity pure */
 export function reasonHeadMark(reason: string, language: DisplayLanguage): HeadMarked {
-  const mannerOf: Readonly<Partial<Record<string, string>>> = NOTICE_MANNER_OF_REASON
+  const mannerOf: Readonly<Partial<Record<string, string>>> = NOTIFICATION_MANNER_OF_REASON
   return reasonsHeadMark([{ reason, manner: mannerOf[reason] ?? NO_WORDS }], language)
 }
 
 // Spec: T-747, NK-5, IMPS-2104
 /** @purity pure */
 export function questionHeadMark(language: DisplayLanguage): HeadMarked {
-  return headMarkOfRow(NOTICE_MARK_ROWS.find((row) => row.questions), language)
+  return headMarkOfRow(NOTIFICATION_MARK_ROWS.find((row) => row.questions), language)
 }
 
 /** @purity pure */
@@ -538,7 +538,7 @@ export function reasonNextStepLink(reason: string, language: DisplayLanguage, re
 // Why: a row that shares another row's words prints that row's (CR-712 X-3); an unknown row is itself.
 /** @purity pure */
 function wordsRowOf(reason: string): string {
-  const shared: Readonly<Partial<Record<string, NoticeReason>>> = NOTICE_WORDS_ROW_OF_REASON
+  const shared: Readonly<Partial<Record<string, NotificationReason>>> = NOTIFICATION_WORDS_ROW_OF_REASON
   return shared[reason] ?? reason
 }
 
@@ -582,14 +582,14 @@ function shownOnAnotherTaskGroupMark(language: DisplayLanguage): string {
 
 /** @purity pure */
 function dismissText(language: DisplayLanguage): string {
-  const word = DISMISS_BY_ANSWER.get(NOTICE_DISMISS_ANSWER)?.text[language]
+  const word = DISMISS_BY_ANSWER.get(NOTIFICATION_DISMISS_ANSWER)?.text[language]
   if (word === undefined) return NO_WORDS
   return word === '' ? NO_WORDS : word
 }
 
 // Spec: NT-8
 /** @purity pure */
-export function dismissKeyOf(raised: RaisedNotice): string {
+export function dismissKeyOf(raised: RaisedNotification): string {
   const name = raised.callerName ?? null
   return raised.manner + DISMISS_KEY_ROW_SEPARATOR + raised.reason + (name === null ? '' : DISMISS_KEY_ROW_SEPARATOR + name)
 }
@@ -623,15 +623,15 @@ const GATHERED_TEXT_SEPARATOR = '\n'
 const NO_NEXT_STEPS: readonly string[] = []
 
 /** @purity pure */
-function isStartupPending(notice: Notice): boolean {
-  return notice.manner === STARTUP_PENDING_MANNER
+function isStartupPending(notification: Notification): boolean {
+  return notification.manner === STARTUP_PENDING_MANNER
 }
 
 const COUNT_SLOT = '{count}'
 
 const CALLER_NAME_SLOT = '{name}'
 
-export interface NoticeCallerName {
+export interface NotificationCallerName {
   readonly callerName?: string | null
 }
 
@@ -654,13 +654,13 @@ function mspdiValueNamedText(word: string, unusable: ScreenViewReadings['unusabl
 
 // Spec: NT-3, IMPS-2033, RS-98, JDG-4568
 /** @purity pure */
-function countedText(word: string, affectedCount: number | null): Pick<Notice, 'text' | 'affectedCount'> {
+function countedText(word: string, affectedCount: number | null): Pick<Notification, 'text' | 'affectedCount'> {
   if (affectedCount === null || !word.includes(COUNT_SLOT)) return { text: word, affectedCount }
   return { text: word.split(COUNT_SLOT).join(String(affectedCount)), affectedCount: null }
 }
 
 /** @purity pure */
-function toldNotice(raised: RaisedNotice, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue'>): Notice {
+function toldNotification(raised: RaisedNotification, language: DisplayLanguage, readings: Pick<ScreenViewReadings, 'relayPageAddress' | 'unusableMspdiValue'>): Notification {
   const relayPageAddress = readings.relayPageAddress ?? null
   const nextStep = reasonWord(raised.reason, 'nextStep', language, relayPageAddress)
   const link = reasonNextStepLink(raised.reason, language, relayPageAddress)
@@ -675,40 +675,40 @@ function toldNotice(raised: RaisedNotice, language: DisplayLanguage, readings: P
     ...(link === null ? {} : { nextStepLinks: [link] }),
     dismissText: dismissText(language),
     dismissKey: dismissKeyOf(raised),
-    raisedNotices: [raised],
+    raisedNotifications: [raised],
   }
 }
 
 /** @purity pure */
-function gatheredNextStepLinks(pending: readonly Notice[]): Pick<Notice, 'nextStepLinks'> {
-  if (!pending.some((notice) => notice.nextStepLinks !== undefined)) return {}
+function gatheredNextStepLinks(pending: readonly Notification[]): Pick<Notification, 'nextStepLinks'> {
+  if (!pending.some((notification) => notification.nextStepLinks !== undefined)) return {}
   return {
-    nextStepLinks: pending.flatMap((notice) =>
-      notice.nextSteps.map((_step, index) => notice.nextStepLinks?.[index] ?? null)),
+    nextStepLinks: pending.flatMap((notification) =>
+      notification.nextSteps.map((_step, index) => notification.nextStepLinks?.[index] ?? null)),
   }
 }
 
 /** @purity pure */
-function gatheredStartupNotice(pending: readonly Notice[], language: DisplayLanguage): Notice {
+function gatheredStartupNotification(pending: readonly Notification[], language: DisplayLanguage): Notification {
   return {
     manner: STARTUP_PENDING_MANNER,
     mannerText: mannerText(STARTUP_PENDING_MANNER, language),
-    ...reasonsHeadMark(pending.flatMap((notice) => notice.raisedNotices), language),
-    text: pending.map((notice) => notice.text).join(GATHERED_TEXT_SEPARATOR),
-    nextSteps: pending.flatMap((notice) => notice.nextSteps),
+    ...reasonsHeadMark(pending.flatMap((notification) => notification.raisedNotifications), language),
+    text: pending.map((notification) => notification.text).join(GATHERED_TEXT_SEPARATOR),
+    nextSteps: pending.flatMap((notification) => notification.nextSteps),
     ...gatheredNextStepLinks(pending),
     affectedCount: null,
     dismissText: dismissText(language),
-    dismissKey: pending.map((notice) => notice.dismissKey).join(DISMISS_KEY_NOTICE_SEPARATOR),
-    raisedNotices: pending.flatMap((notice) => notice.raisedNotices),
+    dismissKey: pending.map((notification) => notification.dismissKey).join(DISMISS_KEY_NOTIFICATION_SEPARATOR),
+    raisedNotifications: pending.flatMap((notification) => notification.raisedNotifications),
   }
 }
 
 // Spec: NT-5
 /** @purity pure */
-export function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[] {
-  return standingNoticesIn(session).map((one) => ({
-    manner: NOTICE_MANNER_OF_REASON[one.reason as NoticeReason],
+export function raisedNotificationsOf(session: ScreenSession): readonly RaisedNotification[] {
+  return standingNotificationsIn(session).map((one) => ({
+    manner: NOTIFICATION_MANNER_OF_REASON[one.reason as NotificationReason],
     reason: one.reason,
     affectedCount: one.affectedCount,
     ...(one.callerName == null ? {} : { callerName: one.callerName }),
@@ -717,20 +717,20 @@ export function raisedNoticesOf(session: ScreenSession): readonly RaisedNotice[]
 
 // Spec: FR-076, NT-4
 /** @purity pure */
-export function noticesFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notice[] {
+export function notificationsFromSession(session: ScreenSession, readings: ScreenViewReadings): readonly Notification[] {
   const language = displayLanguageOf(session)
-  const told = readings.notices.map((raised) => toldNotice(raised, language, readings))
+  const told = readings.notifications.map((raised) => toldNotification(raised, language, readings))
   const startupPending = told.filter(isStartupPending)
 
   if (startupPending.length < 2) return told
 
-  const gathered = gatheredStartupNotice(startupPending, language)
-  const shown: Notice[] = []
+  const gathered = gatheredStartupNotification(startupPending, language)
+  const shown: Notification[] = []
   let isGatheredShown = false
 
-  for (const notice of told) {
-    if (!isStartupPending(notice)) {
-      shown.push(notice)
+  for (const notification of told) {
+    if (!isStartupPending(notification)) {
+      shown.push(notification)
       continue
     }
     if (isGatheredShown) continue

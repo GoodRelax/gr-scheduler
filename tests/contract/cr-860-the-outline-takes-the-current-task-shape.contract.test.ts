@@ -41,7 +41,7 @@ const BL_2_POINT_OR_SPAN =
   '`milestone`（`AT-138`）が真のとき、`GRS` は、輪郭を `start` の位置を中心とし縦の範囲の高さを一辺とする図形とすること。`milestone` が偽のとき、`GRS` は、輪郭を `start` から `finish` までの形とすること。'
 const BL_2_MISMATCH =
   'もし `milestone` と一致する `Task` の形とで、マイルストーンかどうかが食い違い、`milestone` が真である場合、`GRS` は、輪郭の形を `AT-101` の既定の図形とすること。もし `milestone` と一致する `Task` の形とで、マイルストーンかどうかが食い違い、`milestone` が偽である場合、`GRS` は、輪郭の形を矩形（`SH-1`）とすること。'
-const BL_2_NO_FADE =
+const BL_2_NO_SLOPE =
   '`GRS` は、輪郭にスロープ（`FR-075`）を継がないこと。`GRS` は、矢羽根の切り欠きと矢じりの横幅（`05-07-design.md` の 表 T-221 の `LF-6` / `LF-7`）を輪郭自身の横幅と縦幅から求めること。'
 const BL_3_NO_FILL = '`GRS` は、輪郭を塗らず、輪郭の線だけを描くこと。'
 // Spec: T-221, LF-6, LF-7, LF-10
@@ -299,7 +299,7 @@ const xOfStart = (texts: BaselineWish): number =>
 
 describe('CR-860 -- the clauses these cases quote still stand', () => {
   it('T-339 BL-2 sentences 1, 2, 4 .. 7, BL-3, T-221 LF-6 / LF-7 / LF-10, T-058 AT-101, T-023d GR-27, T-267 HT-1', () => {
-    for (const clause of [BL_2_X, BL_2_Y, BL_2_SHAPE, BL_2_POINT_OR_SPAN, BL_2_MISMATCH, BL_2_NO_FADE]) {
+    for (const clause of [BL_2_X, BL_2_Y, BL_2_SHAPE, BL_2_POINT_OR_SPAN, BL_2_MISMATCH, BL_2_NO_SLOPE]) {
       expect(blText('BL-2'), 'BL-2 no longer says this').toContain(clause)
     }
     expect(blText('BL-3')).toContain(BL_3_NO_FILL)
@@ -341,11 +341,11 @@ describe(`BL-2 「${BL_2_SHAPE}」 -- a chevron Task's outline is a chevron`, ()
     const depth = Math.min(width * S_44, outline.box.height * S_43)
     expect(depth, 'premise: a chevron end has a depth').toBeGreaterThan(1)
     const ends = endsOf(pointsOf(outline.bar))
-    expect(ends.start, `${BL_2_SHAPE} / ${BL_2_NO_FADE} (start notch)`).toBeCloseTo(depth, 2)
-    expect(ends.end, `${BL_2_SHAPE} / ${BL_2_NO_FADE} (end tip)`).toBeCloseTo(depth, 2)
+    expect(ends.start, `${BL_2_SHAPE} / ${BL_2_NO_SLOPE} (start notch)`).toBeCloseTo(depth, 2)
+    expect(ends.end, `${BL_2_SHAPE} / ${BL_2_NO_SLOPE} (end tip)`).toBeCloseTo(depth, 2)
   })
 
-  it(`BL-2 「${BL_2_NO_FADE}」: a narrow outline takes its depth from its own width, not from the long Task's`, () => {
+  it(`BL-2 「${BL_2_NO_SLOPE}」: a narrow outline takes its depth from its own width, not from the long Task's`, () => {
     const stage = stageOf(barTask(CHEVRON, {}, LONG_AT_NARROW), NARROW_SPAN, NARROW_ZOOM)
     const outline = stage.outline()
     const width = referenceBandOf(CHEVRON, NARROW_SPAN, NARROW_ZOOM).width
@@ -353,24 +353,24 @@ describe(`BL-2 「${BL_2_SHAPE}」 -- a chevron Task's outline is a chevron`, ()
     expect(width * S_44, 'premise: the outline is narrow enough that LF-6 takes its width').toBeLessThan(height * S_43 - 0.1)
     expect(stage.width() * S_44, 'premise: the Task is wide enough that LF-6 takes its height').toBeGreaterThan(height * S_43 + 0.1)
     const ends = endsOf(pointsOf(outline.bar))
-    expect(ends.start, BL_2_NO_FADE).toBeCloseTo(width * S_44, 2)
-    expect(ends.end, BL_2_NO_FADE).toBeCloseTo(width * S_44, 2)
+    expect(ends.start, BL_2_NO_SLOPE).toBeCloseTo(width * S_44, 2)
+    expect(ends.end, BL_2_NO_SLOPE).toBeCloseTo(width * S_44, 2)
   })
 
-  it(`BL-2 「${BL_2_NO_FADE}」: a Task with fades -- the outline keeps the depth of no fade, and is the same as without the fades`, () => {
-    const faded = stageOf(barTask(CHEVRON, { grs: { startSlopeCalendarDays: 3, finishSlopeCalendarDays: 2 } }), BASELINE_SPAN)
+  it(`BL-2 「${BL_2_NO_SLOPE}」: a Task with slopes -- the outline keeps the depth of no slope, and is the same as without the slopes`, () => {
+    const sloped = stageOf(barTask(CHEVRON, { grs: { startSlopeCalendarDays: 3, finishSlopeCalendarDays: 2 } }), BASELINE_SPAN)
     const plain = stageOf(barTask(CHEVRON), BASELINE_SPAN)
     const plainTaskEnds = endsOf(pointsOf(plain.drawn().plan as Bar))
-    const fadedTaskEnds = endsOf(pointsOf(faded.drawn().plan as Bar))
-    expect(fadedTaskEnds.start, 'premise: the fade-in moves the Task\'s own notch (FR-075)').not.toBeCloseTo(plainTaskEnds.start, 1)
-    expect(fadedTaskEnds.end, 'premise: the fade-out moves the Task\'s own tip (FR-075)').not.toBeCloseTo(plainTaskEnds.end, 1)
-    const outline = faded.outline()
+    const slopedTaskEnds = endsOf(pointsOf(sloped.drawn().plan as Bar))
+    expect(slopedTaskEnds.start, 'premise: the start-slope moves the Task\'s own notch (FR-075)').not.toBeCloseTo(plainTaskEnds.start, 1)
+    expect(slopedTaskEnds.end, 'premise: the finish-slope moves the Task\'s own tip (FR-075)').not.toBeCloseTo(plainTaskEnds.end, 1)
+    const outline = sloped.outline()
     const width = referenceBandOf(CHEVRON, BASELINE_SPAN).width
     const depth = Math.min(width * S_44, outline.box.height * S_43)
     const ends = endsOf(pointsOf(outline.bar))
-    expect(ends.start, `${BL_2_NO_FADE} (start notch)`).toBeCloseTo(depth, 2)
-    expect(ends.end, `${BL_2_NO_FADE} (end tip)`).toBeCloseTo(depth, 2)
-    expect(outline.bar, BL_2_NO_FADE).toEqual(plain.outline().bar)
+    expect(ends.start, `${BL_2_NO_SLOPE} (start notch)`).toBeCloseTo(depth, 2)
+    expect(ends.end, `${BL_2_NO_SLOPE} (end tip)`).toBeCloseTo(depth, 2)
+    expect(outline.bar, BL_2_NO_SLOPE).toEqual(plain.outline().bar)
   })
 
   it(`BL-3 「${BL_3_NO_FILL}」: the picture draws the chevron outline unfilled, with the outline's own points`, () => {
@@ -398,7 +398,7 @@ describe(`BL-2 「${BL_2_SHAPE}」 -- an arrow Task's outline is a line and an u
     expect(bar.from?.y, BL_2_Y).toBeCloseTo(own.from?.y as number, 6)
   })
 
-  it(`BL-2 「${BL_2_NO_FADE}」, LF-7 「${LF_7_HEAD}」: the head is as long as LF-7 says from the outline's own width`, () => {
+  it(`BL-2 「${BL_2_NO_SLOPE}」, LF-7 「${LF_7_HEAD}」: the head is as long as LF-7 says from the outline's own width`, () => {
     for (const [name, task, baseline, over] of [
       ['a wide outline', barTask(ARROW), BASELINE_SPAN, {}],
       ['a narrow outline beside a long Task', barTask(ARROW, {}, LONG_AT_NARROW), NARROW_SPAN, NARROW_ZOOM],

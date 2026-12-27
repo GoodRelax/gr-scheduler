@@ -72,7 +72,7 @@ afterEach(() => {
 })
 
 const partOn = (part: string, entry: string | null, extra: Record<string, unknown> = {}): ScreenPart =>
-  ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null, ...extra }) as unknown as ScreenPart
+  ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null, ...extra }) as unknown as ScreenPart
 
 interface Bench {
   readonly loop: FrameLoop
@@ -104,7 +104,7 @@ function bench(document: Record<string, unknown>): Bench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop(

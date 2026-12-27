@@ -1,6 +1,6 @@
 // Use-case test for UC-010 (exchange with an external WBS master), table T-334 row VT-1.
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWPORT, dismissNotice, enableAgentApi, type GrsDocument, figureBox, icon, launch, openThroughIc1, press, readDocument, readSample, savedFiles, settle } from './uc-harness'
+import { VIEWPORT, dismissStandingNotification, enableAgentApi, type GrsDocument, figureBox, icon, launch, openThroughIc1, press, readDocument, readSample, savedFiles, settle } from './uc-harness'
 
 test.use({ viewport: VIEWPORT, locale: 'en-US' })
 
@@ -118,9 +118,9 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     unedited = await mspdiDifferences(page, original, written, true)
     expect.soft(unedited).toEqual([])
     expect.soft(await mspdiDifferences(page, original, written)).toEqual([])
-    // Why: step 7 shows the write as done with the RS-77 notice; the author reads it and presses its OK (NT-8),
-    // else the Enter of the rename takes the notice down first (SK-19) and the name is not committed.
-    await dismissNotice(page, 'RS-77')
+    // Why: step 7 shows the write as done with the RS-77 notification; the author reads it and presses its OK (NT-8),
+    // else the Enter of the rename takes the notification down first (SK-19) and the name is not committed.
+    await dismissStandingNotification(page, 'RS-77')
   })
 
   await test.step('SCN-37 UC-010.OK: the author edits the schedule (MK-13, PR-1)', async () => {
@@ -178,7 +178,7 @@ test('SCN-90 UC-023 the author writes back an imported schedule after a finish e
   expect(held.scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.percentComplete, 'IMPS-469: reading MSPDI keeps the 100 Microsoft Project wrote').toBe(100)
   const unedited = await mspdiDifferences(page, original, await exportMspdiByUi(page), true)
   expect(unedited.filter((line) => line.includes('/PercentComplete')), 'IMPS-469: an unedited task writes its percent complete back as read').toEqual([])
-  await dismissNotice(page, 'RS-77')
+  await dismissStandingNotification(page, 'RS-77')
 
   await test.step('SCN-90 UC-023.OK: the author changes the finish of the task to 2027-01-11 in the Properties Panel (PR-47)', async () => {
     await press(page, 'IC-7')

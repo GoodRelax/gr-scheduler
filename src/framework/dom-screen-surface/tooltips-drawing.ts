@@ -352,6 +352,6 @@ export function hyperlinkMarkPartOf(first: Element | null): ScreenPart | null {
   if (figure === null) return null
   return {
     part: UI_PART_NAMES['U-32'], entry: HYPERLINK_ICON, format: null, taskGroupId: null, resourceUid: null,
-    dividerPanel: null, noticeDismissKey: null, hyperlinkFigure: figure,
+    dividerPanel: null, notificationDismissKey: null, hyperlinkFigure: figure,
   }
 }

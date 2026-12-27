@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { HumanInput, PointerInput, PointerPhase } from '../../src/adapter/input-command-translator/input-command-translator'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
-import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { Notification, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { grabSizesOf, itemAtPointer, type Hit } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
@@ -304,7 +304,7 @@ afterEach(() => {
 interface Stage {
   readonly loop: FrameLoop
   send(input: HumanInput): void
-  noticeTexts(): readonly string[]
+  notificationTexts(): readonly string[]
   lastSvg(): string
 }
 
@@ -335,7 +335,7 @@ function stageOf(document: Document): Stage {
       loop.receiveInput(input)
       drain()
     },
-    noticeTexts: () => (views[views.length - 1]?.notices ?? []).map((one: Notice) => one.text),
+    notificationTexts: () => (views[views.length - 1]?.notifications ?? []).map((one: Notification) => one.text),
     lastSvg: () => svg,
   }
 }
@@ -619,7 +619,7 @@ describe(`T-023d: ${BODY_OR_LEADER_MOVES_ALONE}`, () => {
     const by = Math.round(bottom - note.anchor.y + 2 * S_292)
     drag(built, note.anchor, 0, by)
     expect(storedNote(built.loop), 'a release with no task group under it moved something').toEqual(stored)
-    expect(built.noticeTexts(), 'RS-44 is hidden (表 T-233, CR-712)').not.toContain(RS_44_WORDS)
+    expect(built.notificationTexts(), 'RS-44 is hidden (表 T-233, CR-712)').not.toContain(RS_44_WORDS)
   })
 
   // Why: the pull is the release minus the press; how many moves the pointer reported on the way is not in it.

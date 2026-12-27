@@ -32,8 +32,8 @@ function tablesOn(on: readonly VisibilityTable[]): readonly VisibilityTable[] {
 
 function sentenceOf(on: readonly VisibilityTable[], total: number, shown: number, language: DisplayLanguage): string {
   const names = ORDER.filter((name) => on.includes(name)).map((name) => wordOf('surfaces', SURFACE_OF[name], language))
-  return wordOf('searchPanel', 'scheduleFilterBar', language)
-    .replace('{tables}', names.join(wordOf('searchPanel', 'tableNameSeparator', language)))
+  return wordOf('searchWindow', 'scheduleFilterBar', language)
+    .replace('{tables}', names.join(wordOf('searchWindow', 'tableNameSeparator', language)))
     .replace('{total}', String(total))
     .replace('{shown}', String(shown))
 }
@@ -54,7 +54,7 @@ describe(`FR-151 T-353 TV-11 -- ${TV_11_WORDS.slice(0, 40)}`, () => {
 
   it.each(['ja', 'en'] as const)('the bar carries the word entrance that turns every Schedule Filter off (%s)', (language) => {
     const view = scheduleFilterBarOf(tablesOn(['resourceListWindow']) as never, SCHEDULE, 3, language)
-    expect(said(view)).toContain(JSON.stringify(wordOf('searchPanel', 'scheduleFilterOff', language)).slice(1, -1))
+    expect(said(view)).toContain(JSON.stringify(wordOf('searchWindow', 'scheduleFilterOff', language)).slice(1, -1))
   })
 
   it.each(['ja', 'en'] as const)(`${TV_11_ORDER.slice(0, 30)} (%s) -- whatever order they are given in`, (language) => {

@@ -36,7 +36,7 @@ const DICTIONARY = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.
 
 const MG_10_ALWAYS_ON_U_61 =
   '`GRS` は、「別のものとしてインポートする」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、別のものとしてインポートするタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと'
-const MG_10_NOT_A_NOTICE = '`GRS` は、戻せなくなることを通知では告げないこと —— 選ぶ人が選ぶ前に読むものであり、`OK` を押させるものではない'
+const MG_10_NOT_A_NOTIFICATION = '`GRS` は、戻せなくなることを通知では告げないこと —— 選ぶ人が選ぶ前に読むものであり、`OK` を押させるものではない'
 const T_233_REFUSAL_CARRIES_THE_ROW =
   'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 const FR_029_CARRY_THE_REASON = '利用者が薄く描いた入口を押したときに限り、`GRS` は行えない理由を通知の仕組みへ運ぶこと'
@@ -79,7 +79,7 @@ const IMPORT_REFUSAL_WORDS: readonly (readonly [string, string, string, string, 
   // Why: retired by JDG-3315 (CR-851): the unnamed task group row left table T-220 and the dictionary, so it went.
   ["IV-9", "塗りと線の両方が透明なものがあるので、このファイルは開けません", "どちらかに色を付けてください", "An item has both a transparent fill and a transparent line, so GRS cannot open the file.", "Give the fill or the line a color."],
   ["IV-10", "終了の日が、開始の日より前になっているタスクがあるので、このファイルは開けません", "元のファイルで、終了が開始より前のタスクの日付を直してから開いてください", "A task finishes before the task starts, so GRS cannot open the file.", "In the original file, fix the dates of the task that finishes before the task starts, then open the file."],
-  // Why: DFC-4037 (JDG-3913, JDG-4550) renamed the fade to the slope in the IV-11 and IV-12 words; the sentences are otherwise CR-712's.
+  // Why: DFC-4037 (JDG-3913, JDG-4550) renamed the slope to the slope in the IV-11 and IV-12 words; the sentences are otherwise CR-712's.
   ["IV-11", "スロープが付いているのに終了日の無いタスクがあるので、このファイルは開けません", "元のファイルで終了日を入れるかスロープを外してから開いてください", "A task has a slope but no finish date, so GRS cannot open the file.", "In the original file, enter a finish date or remove the slope, then open the file."],
   ["IV-12", "スロープの日数の和がタスクの期間より長いタスクがあるので、このファイルは開けません", "元のファイルでスロープを短くするか期間を延ばしてから開いてください", "The slope days of a task add up to more than the span of the task, so GRS cannot open the file.", "In the original file, shorten the slopes or lengthen the span, then open the file."],
   ["IV-14", "日付として読めない値か、扱える範囲の外の日付です", "正しい日付を入れてください", "The value is not a date, or the date is outside the range that can be handled.", "Enter a valid date."],
@@ -154,7 +154,7 @@ describe(`MG-10 -- ${MG_10_ALWAYS_ON_U_61}`, () => {
     const mg10 = specTable('T-032').rows.find((one) => one.id === 'MG-10')
     const said = (mg10?.cells ?? []).join(' ').replace(/\*\*/g, '')
     expect(said).toContain(MG_10_ALWAYS_ON_U_61)
-    expect(said).toContain(MG_10_NOT_A_NOTICE)
+    expect(said).toContain(MG_10_NOT_A_NOTIFICATION)
   })
 })
 

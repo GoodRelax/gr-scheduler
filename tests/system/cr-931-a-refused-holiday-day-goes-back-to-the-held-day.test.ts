@@ -50,7 +50,7 @@ test.describe('WC-4 -- a refused day goes back to the held day', () => {
       // STEP: an emptied date is no day yet, so Enter keeps the field; the person leaves the field for the name beside it.
       if (typed === '') await page.locator(NAME_FIELDS).first().click()
       await settle(page)
-      await expect(page.locator('[data-notice-box~="RS-87"]')).toHaveCount(1)
+      await expect(page.locator('[data-notification-box~="RS-87"]')).toHaveCount(1)
       expect(await shownDays(page)).toEqual(['2027-02-11', '2027-02-11'])
       await press(page, 'IC-138', WINDOW)
       expect(await shownDays(page)).toEqual(['2027-02-11', '2027-02-11'])

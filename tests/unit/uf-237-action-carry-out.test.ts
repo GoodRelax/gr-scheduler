@@ -90,7 +90,7 @@ interface RigOptions {
 interface Rig {
   readonly parts: FrameLoopParts
   readonly sent: SessionEvent[]
-  readonly notices: string[]
+  readonly notifications: string[]
   readonly order: string[]
   readonly written: unknown[][]
   readonly copied: ClipboardContent[]
@@ -117,7 +117,7 @@ const VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView
@@ -139,7 +139,7 @@ const exportSceneOf = (capStopTaskGroupId: string | null, heightPx?: number) => 
 const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
   const session = sessionOf(on)
   const sent: SessionEvent[] = []
-  const notices: string[] = []
+  const notifications: string[] = []
   const order: string[] = []
   const written: unknown[][] = []
   const copied: ClipboardContent[] = []
@@ -185,7 +185,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     readPressed: () => options.pressed ?? null,
     sendToSession: (event: SessionEvent) => { sent.push(event) },
     readHeld: () => ({ document: DOCUMENT, history }),
-    raiseNotice: (reason: string) => { notices.push(reason) },
+    raiseNotification: (reason: string) => { notifications.push(reason) },
     writeDocument: (bundle: readonly unknown[]) => { written.push([...bundle]) },
     settingsLimitsOf: () => ({}),
     replaceHeldDocument,
@@ -205,7 +205,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     grabCarry: { scrollTo },
   } as unknown as FrameLoopParts
   return {
-    parts, sent, notices, order, written, copied, downloaded, replaceHeldDocument, ask, tickEntryRepeat,
+    parts, sent, notifications, order, written, copied, downloaded, replaceHeldDocument, ask, tickEntryRepeat,
     wantFieldFocused, resetFieldFocusRetries, moveBy, moveFollowedBy, markTaskGroupGrabCarried, scrollTo, pageReload,
   }
 }
@@ -285,7 +285,7 @@ describe('carryOutAction: a document change goes through the write gate, or rais
     const rig = rigOf()
     carryOutAction(rig.parts, null, FRAME)
     expect(rig.sent).toEqual([])
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
     expect(rig.written).toEqual([])
   })
 })
@@ -296,13 +296,13 @@ describe('carryOutAction: undo and redo replace the held document by RD-1 / RD-2
     const rig = rigOf({}, { done: 1 })
     carryOutAction(rig.parts, act({ kind: 'undoEdit' }), FRAME)
     expect(rig.replaceHeldDocument).toHaveBeenCalledWith({ row: 'RD-1' })
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
   })
 
   it('RS-27: undo with no step done tells the entry has nothing to do and replaces nothing', () => {
     const rig = rigOf()
     carryOutAction(rig.parts, act({ kind: 'undoEdit' }), FRAME)
-    expect(rig.notices).toEqual(['RS-27'])
+    expect(rig.notifications).toEqual(['RS-27'])
     expect(rig.replaceHeldDocument).not.toHaveBeenCalled()
   })
 
@@ -315,14 +315,14 @@ describe('carryOutAction: undo and redo replace the held document by RD-1 / RD-2
   it('RS-27: redo with no step undone tells the entry has nothing to do', () => {
     const rig = rigOf({}, { done: 3 })
     carryOutAction(rig.parts, act({ kind: 'redoEdit' }), FRAME)
-    expect(rig.notices).toEqual(['RS-27'])
+    expect(rig.notifications).toEqual(['RS-27'])
     expect(rig.replaceHeldDocument).not.toHaveBeenCalled()
   })
 
   it('RS-27: an entry spent with no situation tells RS-27', () => {
     const rig = rigOf()
     carryOutAction(rig.parts, act({ kind: 'tellEntryHasNothingToDo', situation: null }), FRAME)
-    expect(rig.notices).toEqual(['RS-27'])
+    expect(rig.notifications).toEqual(['RS-27'])
   })
 })
 
@@ -337,14 +337,14 @@ describe('carryOutAction: copy and paste go to the copy flow', () => {
   it('RS-27: with nothing selected, copy tells there is nothing to do', () => {
     const rig = rigOf()
     carryOutAction(rig.parts, act({ kind: 'copySelection' }), FRAME)
-    expect(rig.notices).toEqual(['RS-27'])
+    expect(rig.notifications).toEqual(['RS-27'])
     expect(rig.sent).toEqual([])
   })
 
   it('RS-27: with nothing copied, paste tells there is nothing to do and writes nothing', () => {
     const rig = rigOf()
     carryOutAction(rig.parts, act({ kind: 'pasteClipboard' }), FRAME)
-    expect(rig.notices).toEqual(['RS-27'])
+    expect(rig.notifications).toEqual(['RS-27'])
     expect(rig.written).toEqual([])
   })
 })
@@ -401,40 +401,40 @@ describe('carryOutAction: the picture copy puts one PNG on the clipboard and tel
     carryOutAction(rig.parts, act({ kind: 'copyPictureToClipboard' }), FRAME)
     await settled()
     expect(rig.copied).toEqual([{ kind: 'picture', pngBytes: PNG_BYTES }])
-    expect(rig.notices).toEqual(['RS-68'])
+    expect(rig.notifications).toEqual(['RS-68'])
   })
 
   it('RS-24: a picture that holds a task group stopped at the stack safety cap also tells RS-24', async () => {
     const rig = rigOf({}, { capStopTaskGroupId: 'top' })
     carryOutAction(rig.parts, act({ kind: 'copyPictureToClipboard' }), FRAME)
     await settled()
-    expect(rig.notices).toEqual(['RS-68', 'RS-24'])
+    expect(rig.notifications).toEqual(['RS-68', 'RS-24'])
   })
 
   it('FR-025: a clipboard that refuses the picture tells RS-15 alone, never RS-68', async () => {
     const rig = rigOf({}, { clipboardAnswer: BOARD_REFUSED, capStopTaskGroupId: 'top' })
     carryOutAction(rig.parts, act({ kind: 'copyPictureToClipboard' }), FRAME)
     await settled()
-    expect(rig.notices).toEqual(['RS-15'])
+    expect(rig.notifications).toEqual(['RS-15'])
   })
 
   it('RS-3: with no rasterizer in this environment, the copy tells RS-3 and writes nothing to the clipboard', async () => {
     const rig = rigOf({}, { rastering: 'absent' })
     carryOutAction(rig.parts, act({ kind: 'copyPictureToClipboard' }), FRAME)
     await settled()
-    expect(rig.notices).toEqual(['RS-3'])
+    expect(rig.notifications).toEqual(['RS-3'])
     expect(rig.copied).toEqual([])
   })
 
   it.each([
-    { reason: 'tooLarge', notice: 'RS-43' },
-    { reason: 'unsupported', notice: 'RS-42' },
-    { reason: 'rasterFailed', notice: 'RS-42' },
-  ] as { reason: RasterFaultReason; notice: string }[])('T-233: a rasterizer fault $reason tells $notice and puts nothing on the clipboard', async ({ reason, notice }) => {
+    { reason: 'tooLarge', notification: 'RS-43' },
+    { reason: 'unsupported', notification: 'RS-42' },
+    { reason: 'rasterFailed', notification: 'RS-42' },
+  ] as { reason: RasterFaultReason; notification: string }[])('T-233: a rasterizer fault $reason tells $notification and puts nothing on the clipboard', async ({ reason, notification }) => {
     const rig = rigOf({}, { rastering: { ok: false, fault: { reason, what: 'test' } } })
     carryOutAction(rig.parts, act({ kind: 'copyPictureToClipboard' }), FRAME)
     await settled()
-    expect(rig.notices).toEqual([notice])
+    expect(rig.notifications).toEqual([notification])
     expect(rig.copied).toEqual([])
   })
 
@@ -442,7 +442,7 @@ describe('carryOutAction: the picture copy puts one PNG on the clipboard and tel
     const rig = rigOf({}, { sceneHeightPx: 10_000_000 })
     carryOutAction(rig.parts, act({ kind: 'copyPictureToClipboard' }), FRAME)
     await settled()
-    expect(rig.notices).toEqual(['RS-43'])
+    expect(rig.notifications).toEqual(['RS-43'])
     expect(rig.copied).toEqual([])
   })
 })
@@ -457,7 +457,7 @@ describe('carryOutAction: the image-to-JSON prompt is copied and the schema file
     expect(rig.copied).toHaveLength(1)
     expect(rig.copied[0]!.kind).toBe('document')
     expect(rig.downloaded.map((one) => one.name)).toEqual(['grs-document.schema.json'])
-    expect(rig.notices).toEqual(['RS-65'])
+    expect(rig.notifications).toEqual(['RS-65'])
   })
 
   it('IMPS-1079: the copied prompt carries the version line "grsJsonVersion: "', async () => {
@@ -480,7 +480,7 @@ describe('carryOutAction: the image-to-JSON prompt is copied and the schema file
   it('RS-15: with no clipboard in this environment, the copy is told refused', () => {
     const rig = rigOf({}, { clipboardAnswer: 'absent', files: true })
     carryOutAction(rig.parts, act({ kind: 'copyImageToJsonPrompt' }), FRAME)
-    expect(rig.notices).toEqual(['RS-15'])
+    expect(rig.notifications).toEqual(['RS-15'])
     expect(rig.downloaded).toEqual([])
   })
 
@@ -488,12 +488,12 @@ describe('carryOutAction: the image-to-JSON prompt is copied and the schema file
     const rig = rigOf({}, { clipboardAnswer: BOARD_REFUSED, files: true })
     carryOutAction(rig.parts, act({ kind: 'copyImageToJsonPrompt' }), FRAME)
     await settled()
-    expect(rig.notices).toEqual(['RS-15'])
+    expect(rig.notifications).toEqual(['RS-15'])
   })
 })
 
 // Spec: UF-237, T-036, SK-19, FR-091, IMPS-1877, NT-8
-describe('carryOutAction: the settle key and the notice dismiss', () => {
+describe('carryOutAction: the settle key and the notification dismiss', () => {
   it('SK-19: with no surface standing, settling sends the settle key with the unsettled entry it saw', () => {
     const rig = rigOf({ editingField: true })
     carryOutAction(rig.parts, act({ kind: 'settleTextEntry' }), FRAME)
@@ -518,11 +518,11 @@ describe('carryOutAction: the settle key and the notice dismiss', () => {
     expect(rig.sent).toEqual([])
   })
 
-  it('NT-8: a notice dismiss reaching the action carries out nothing more (spent before)', () => {
+  it('NT-8: a notification dismiss reaching the action carries out nothing more (spent before)', () => {
     const rig = rigOf()
-    carryOutAction(rig.parts, act({ kind: 'dismissNotice' }), FRAME)
+    carryOutAction(rig.parts, act({ kind: 'dismissStandingNotification' }), FRAME)
     expect(rig.sent).toEqual([])
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
   })
 })
 

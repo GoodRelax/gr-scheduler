@@ -81,7 +81,7 @@ const T_051_NOT_INSIDE_WHAT_IS_COLLAPSED =
 const T_051_NO_CHANGE_MEANS_SPENT =
   '`IMPS-1979` の操作で、折りたたまれているタスクグループが 1 つも増減しないとき、`GRS` は、対象が 1 つも無いものとして扱うこと（数えるのは配下のタスクグループの数ではなく、操作の前後で折りたたまれているタスクグループの差である）。'
 
-// Why: a Notice carries words but not its reason, so a notice is pinned to a
+// Why: a Notification carries words but not its reason, so a notification is pinned to a
 // row of T-233 by the words the manuscript's dictionary holds for that row.
 interface ReasonWords {
   readonly specTableRowId: string
@@ -276,7 +276,7 @@ interface Stage {
   aimAt(entry: string, taskGroupId: string): void
   aimAtEntry(part: string, entry: string): void
   aimAtNothing(): void
-  notices(): ScreenView['notices']
+  notifications(): ScreenView['notifications']
 }
 
 function stage(part: Fixture = {}, language: DisplayLanguage = 'ja'): Stage {
@@ -292,7 +292,7 @@ function stage(part: Fixture = {}, language: DisplayLanguage = 'ja'): Stage {
       taskGroupId,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   }
   return {
@@ -305,7 +305,7 @@ function stage(part: Fixture = {}, language: DisplayLanguage = 'ja'): Stage {
     aimAtEntry: (surface, entry) => at(surface, entry, null),
     aimAt: (entry, taskGroupId) => at(TASK_GROUP_PANEL, entry, taskGroupId),
     aimAtNothing: () => screen.drawAt(null),
-    notices: () => screen.last().notices,
+    notifications: () => screen.last().notifications,
   }
 }
 
@@ -462,18 +462,18 @@ describe('the manuscript still says what these cases read', () => {
   })
 
   it('nothing is being told before anything is pressed', () => {
-    expect(stage().notices()).toEqual([])
+    expect(stage().notifications()).toEqual([])
   })
 })
 
 // Spec: FR-029, FR-076, T-233
 describe('FR-029 (MUST) -- a press on a spent entrance carries the row that matches it', () => {
-  it('⛔ MUST: every one of them carries a row table T-233 does not show, so no notice stands', () => {
+  it('⛔ MUST: every one of them carries a row table T-233 does not show, so no notification stands', () => {
     const shown: string[] = []
     for (const one of SPENT) {
-      if (pressed(one).notices().length !== 0) shown.push(`${one.icon} (${one.because})`)
+      if (pressed(one).notifications().length !== 0) shown.push(`${one.icon} (${one.because})`)
     }
-    expect(shown, 'FR-076: a hidden reason put a notice up').toEqual([])
+    expect(shown, 'FR-076: a hidden reason put a notification up').toEqual([])
   })
 
   it('⛔ MUST: the row each carries follows NT-1 and is 「出さない」', () => {
@@ -484,7 +484,7 @@ describe('FR-029 (MUST) -- a press on a spent entrance carries the row that matc
   it('⛔ MUST NOT: not one of them falls back to RS-27', () => {
     const fell: string[] = []
     for (const one of SPENT) {
-      const told = pressed(one).notices()[0]
+      const told = pressed(one).notifications()[0]
       if (told?.text === wordsFor(FALLBACK).text.ja) fell.push(`${one.icon} -> ${one.reason}`)
     }
     expect(fell, 'FR-029 (MUST NOT): 当たる行があるのに落ち先を運んではならない').toEqual([])
@@ -500,7 +500,7 @@ describe('FR-029 (MUST) -- a press on a spent entrance carries the row that matc
     const known = new Set(REASON_WORDS.map((one) => one.text.ja))
     const strange: string[] = []
     for (const one of SPENT) {
-      for (const told of pressed(one).notices()) {
+      for (const told of pressed(one).notifications()) {
         if (!known.has(told.text)) strange.push(`${one.icon}: ${told.text}`)
       }
     }
@@ -517,7 +517,7 @@ describe('FR-029 (MUST NOT) -- resting a pointer on it is not a press', () => {
     built.send(pointer('move', ON_THE_SURFACE.x, ON_THE_SURFACE.y))
 
     expect(
-      built.notices(),
+      built.notifications(),
       'FR-029 (MUST NOT): ポインターが乗っただけで理由を出してはならない',
     ).toEqual([])
   })
@@ -532,18 +532,18 @@ describe('FR-029 (MUST NOT) -- resting a pointer on it is not a press', () => {
       built.send(pointer('move', ON_THE_SURFACE.x, ON_THE_SURFACE.y))
     }
 
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
   })
 
   it('⭐ and the very same entrance, pressed, carries a row table T-233 does not show', () => {
     const built = stage()
     built.aimAt('IC-58', ALPHA)
     built.send(pointer('move', ON_THE_SURFACE.x, ON_THE_SURFACE.y))
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
 
     press(built)
 
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(displayOf('RS-28')).toBe(HIDDEN)
   })
 })
@@ -608,8 +608,8 @@ describe('FR-029 -- the telling belongs to an entrance that is spent, and to no 
       if (one.onTaskGroup === null) built.aimAtEntry(surfaceOf(one.icon), one.icon)
       else built.aimAt(one.icon, one.onTaskGroup)
       press(built)
-      for (const notice of built.notices()) {
-        if (reasons.has(notice.text)) told.push(`${one.icon}: ${one.because} -- ${notice.text}`)
+      for (const notification of built.notifications()) {
+        if (reasons.has(notification.text)) told.push(`${one.icon}: ${one.because} -- ${notification.text}`)
       }
     }
     expect(told, 'FR-029: an entrance with work to do is not told it has none').toEqual([])
@@ -621,7 +621,7 @@ describe('FR-029 -- the telling belongs to an entrance that is spent, and to no 
 
     press(built)
 
-    expect(built.notices().filter((one) => one.manner === 'NT-1').length).toBe(0)
+    expect(built.notifications().filter((one) => one.manner === 'NT-1').length).toBe(0)
   })
 })
 
@@ -654,7 +654,7 @@ describe('FR-029 -- every entrance the screen drew faint answers a press with a 
       const built = stage()
       built.aimAtEntry(entrance.surface, entrance.icon)
       press(built)
-      for (const one of built.notices()) {
+      for (const one of built.notifications()) {
         if (one.manner !== 'NT-1' || !known.has(one.text)) strange.push(`${entrance.icon}: ${one.text}`)
       }
     }
@@ -689,8 +689,8 @@ describe('FR-029 -- every entrance the screen drew faint answers a press with a 
       const built = stage(one.fixture)
       built.aimAtEntry(surfaceOf(icon), icon)
       press(built)
-      for (const notice of built.notices()) {
-        if (notice.text === fallback) fell.push(`${icon} -- wanted ${one.reason}`)
+      for (const notification of built.notifications()) {
+        if (notification.text === fallback) fell.push(`${icon} -- wanted ${one.reason}`)
       }
     }
     expect(fell, 'FR-029 (MUST NOT): 当たる行があるのに落ち先を運んではならない').toEqual([])

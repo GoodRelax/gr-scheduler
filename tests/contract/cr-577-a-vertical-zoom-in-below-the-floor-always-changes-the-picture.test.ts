@@ -456,7 +456,7 @@ function bench(document: Document): Bench {
     drain()
   }
   const aimAt = (icon: string): void => {
-    part = { part: 'App Header', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart
+    part = { part: 'App Header', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart
   }
   const frame = () => {
     const now = loop.current()

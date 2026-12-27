@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { KEY, type HumanInput } from '../../src/adapter/input-command-translator/input-command-translator'
 import { commandPaletteFromSession } from '../../src/adapter/screen-renderer/command-palette'
-import { confirmationFromSession } from '../../src/adapter/screen-renderer/notices'
+import { confirmationFromSession } from '../../src/adapter/screen-renderer/notifications'
 import type { ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import { parentTaskParts } from '../../src/adapter/svg-renderer/schedule-overlays'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
@@ -249,7 +249,7 @@ const READINGS: ScreenViewReadings = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

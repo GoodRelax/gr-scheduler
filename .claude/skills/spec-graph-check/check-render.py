@@ -57,7 +57,7 @@ WHAT IT CANNOT SEE
     meant: none of that is here. It compares strings for presence.
 
     That the export is CURRENT. It reads whatever is on disk. An export from
-    last week passes for last week's manuscript, and nothing here notices.
+    last week passes for last week's manuscript, and nothing here notifications.
     check.sh re-exports immediately before calling this; a hand run must.
 
     The `<table>` count it prints is printed only. Nothing faults it, so a

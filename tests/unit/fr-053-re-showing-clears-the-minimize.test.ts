@@ -215,7 +215,7 @@ function stage(): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
       send(pointer('down', 700, 20))
       send(pointer('up', 700, 20))

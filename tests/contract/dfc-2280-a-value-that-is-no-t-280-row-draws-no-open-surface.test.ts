@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { emptySearchPanelSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { emptySearchWindowSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { OPENED_DELAY_DIAGNOSIS_REPORT } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { specText } from './cr-727-stage'
@@ -22,11 +22,11 @@ const S_99G_PANEL_IS_NO_SURFACE = '⚠️ プロパティパネルは面では�
 const S_99G_HELP_IS_NO_SURFACE = '⭐ **ヘルプ（`U-30` の `Help Window`）は面ではない**'
 const FR_072_NO_TITLE_BAR = '`GRS` は、プロパティパネルの先頭にタイトルバーを置かないこと。'
 
-const SEARCH_PANEL = 'Search Window'
+const SEARCH_WINDOW = 'Search Window'
 const DELAY_REPORT = 'Delay Diagnosis Report'
 
 // Why: values the code once drew as surfaces (FR-074, FR-088) and window names the focus names; none is a T-280 row.
-const NAMED_NON_ROWS: readonly string[] = ['FR-074', 'FR-088', SEARCH_PANEL, DELAY_REPORT, 'Properties Panel', 'Dialogue Field']
+const NAMED_NON_ROWS: readonly string[] = ['FR-074', 'FR-088', SEARCH_WINDOW, DELAY_REPORT, 'Properties Panel', 'Dialogue Field']
 
 // Spec: T-280, T-103
 // Why: every U row T-280 does not carry, and the settled name of every T-103 row (a name is not a row id)
@@ -84,12 +84,12 @@ describe('DFC-2280 -- T-280 openSurfaceStateMachine.open: a value that is no car
 })
 
 describe('DFC-2280 -- T-280 / FR-038: the windows carry their headings through their own views', () => {
-  it('Search Window: shown by currentSearchPanelDisplayState, headed by its dictionary word in view.searchPanel, with no open surface', () => {
+  it('Search Window: shown by currentSearchWindowDisplayState, headed by its dictionary word in view.searchWindow, with no open surface', () => {
     for (const language of LANGUAGES) {
-      const view = viewOf(sessionWith(language, { currentSearchPanelDisplayState: { kind: 'shown', child: { kind: 'normal' } } }), {
-        searchPanel: emptySearchPanelSession,
+      const view = viewOf(sessionWith(language, { currentSearchWindowDisplayState: { kind: 'shown', child: { kind: 'normal' } } }), {
+        searchWindow: emptySearchWindowSession,
       })
-      expect(view.searchPanel?.heading, language).toBe(SURFACE_HEADINGS.get(SEARCH_PANEL)?.[language])
+      expect(view.searchWindow?.heading, language).toBe(SURFACE_HEADINGS.get(SEARCH_WINDOW)?.[language])
       expect(view.openModal, language).toBeNull()
     }
   })
@@ -110,7 +110,7 @@ describe('DFC-2280 -- T-280 / FR-038: the windows carry their headings through t
 
   it('control: with neither window shown, neither window view carries a heading', () => {
     const view = viewOf(sessionWith('ja', {}))
-    expect(view.searchPanel?.heading ?? null).toBeNull()
+    expect(view.searchWindow?.heading ?? null).toBeNull()
     expect(view.delayDiagnosisReport?.heading ?? null).toBeNull()
   })
 

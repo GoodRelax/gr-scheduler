@@ -297,7 +297,7 @@ test('DFC-3303: every Visibility box starts unchecked, SQ-10 has no IC-122, and 
   expect(boxes.head, 'SQ-10: the heading box starts empty').toBe(false)
   expect(funnelOnSq10, 'SV-7: no IC-122 on the Visibility column').toBe(0)
   expect(eyeOn, 'TV-5: IC-143 is off while no row is checked').toBe(false)
-  expect(reason, 'TV-5: the reason is in the hint').toContain(wordOf('searchPanel', 'nothingChecked').ja)
+  expect(reason, 'TV-5: the reason is in the hint').toContain(wordOf('searchWindow', 'nothingChecked').ja)
 })
 
 // Spec: SQ-10, TV-5
@@ -352,7 +352,7 @@ test('DFC-2076: only the checked tasks are drawn after IC-143, the bar shows, mi
   })
   expect(checked.length).toBeGreaterThan(0)
   expect(strays, 'TV-1: no unchecked task is drawn').toEqual([])
-  const expectedBand = wordOf('searchPanel', 'scheduleFilterBar')
+  const expectedBand = wordOf('searchWindow', 'scheduleFilterBar')
     .ja.replace('{tables}', wordOf('surfaces', 'Search Window').ja)
     .replace('{total}', String(total))
     .replace('{shown}', String(checked.length))
@@ -423,7 +423,7 @@ test('DFC-1470: the search words reach the screen -- headings, state words, (Bla
   for (const head of heads) expect(head.text, `${head.column} heading`).toBe(wordOf('searchColumns', head.column).ja)
   expect([...states].filter((one) => !known.has(one)), 'every state word is a dictionary word').toEqual([])
   expect(states.size).toBeGreaterThan(1)
-  expect(blank[blank.length - 1], 'SV-7: empty cells are one (Blanks) item').toBe(wordOf('searchPanel', 'blank').ja)
+  expect(blank[blank.length - 1], 'SV-7: empty cells are one (Blanks) item').toBe(wordOf('searchWindow', 'blank').ja)
   expect(restore, 'SV-13: IC-131 names itself').toBe(wordOf('icons', 'IC-131').ja)
 })
 
@@ -682,7 +682,7 @@ test('DFC-1291: each date input of a date filter has its word on its left, in ja
     const fields = await read()
     await closeFilterByEsc()
     seen.push(`${language} ${column}: ${fields.map((one) => `${one.word}(${(one.inputLeft - one.wordRight).toFixed(1)}px)`).join(', ')}`)
-    expect(fields.map((one) => one.word), `${language} ${column}`).toEqual([wordOf('searchPanel', 'dateFrom')[language], wordOf('searchPanel', 'dateTo')[language]])
+    expect(fields.map((one) => one.word), `${language} ${column}`).toEqual([wordOf('searchWindow', 'dateFrom')[language], wordOf('searchWindow', 'dateTo')[language]])
     for (const one of fields) expect(one.wordRight, 'the word is on the left of its input').toBeLessThanOrEqual(one.inputLeft + 0.5)
   }
   try {

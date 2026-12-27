@@ -103,7 +103,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
+    readFieldEditNotifications: () => (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
     readScreenPartAt: (x: number, y: number): ScreenPart | null => fakePart ?? drawn.readScreenPartAt(x, y),
   } as unknown as ScreenSurface
   let shown = ''
@@ -167,7 +167,7 @@ export async function windowStage(document: Document): Promise<WindowStage> {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart
       await send(pointerOf('down', 500, 300))
       await send(pointerOf('up', 500, 300))

@@ -30,8 +30,8 @@ function occupiedFile(bench: FixBench, name: string): StandInFile {
 
 const textOf = (file: StandInFile): string => new TextDecoder().decode(file.bytes())
 
-function noticeTexts(bench: FixBench): string[] {
-  return bench.built.last().notices.map((one) => JSON.stringify(one))
+function notificationTexts(bench: FixBench): string[] {
+  return bench.built.last().notifications.map((one) => JSON.stringify(one))
 }
 
 // Spec: QN-20, T-290, DI-4, IC-140, IC-158, IC-169
@@ -62,7 +62,7 @@ describe('IC-140 -- the report written over an occupied file (CR-915 1.2)', () =
     await bench.built.save()
     expect(bench.built.written, 'the next Ctrl+S writes the work file').toEqual(['mine.json'])
     for (const words of [NOT_AVAILABLE.ja, NOT_AVAILABLE.en]) {
-      expect(noticeTexts(bench).some((one) => one.includes(words)), `no "${words}"`).toBe(false)
+      expect(notificationTexts(bench).some((one) => one.includes(words)), `no "${words}"`).toBe(false)
     }
   })
 

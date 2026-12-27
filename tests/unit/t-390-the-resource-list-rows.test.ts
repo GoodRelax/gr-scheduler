@@ -26,7 +26,7 @@ const LIST_COLUMNS = specTable('T-371').rows.map((one) => one.id)
 const SMALL_SAMPLE = readFileSync(join(process.cwd(), 'sample-schedule', 'sample-small-website-renewal.en.xml'), 'utf8')
 
 const press = (built: ShellBench, part: string, entry: string, resourceUid: number | null = null): void => {
-  built.aim({ part, entry, format: null, taskGroupId: null, resourceUid, dividerPanel: null, noticeDismissKey: null } as ScreenPart)
+  built.aim({ part, entry, format: null, taskGroupId: null, resourceUid, dividerPanel: null, notificationDismissKey: null } as ScreenPart)
   built.click(80, 120)
   built.aim(null)
 }

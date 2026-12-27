@@ -35,7 +35,7 @@ export const FRESH_MILESTONE_UID = 4
 export const PAUSED_UID = 5
 export const DONE_UID = 6
 export const ARROW_UID = 7
-export const FADED_UID = 8
+export const SLOPED_UID = 8
 export const WIDE_UID = 9
 export const FRESH_ARROW_UID = 10
 
@@ -99,7 +99,7 @@ function benchTasks(): readonly Task[] {
     task({ uid: PAUSED_UID, name: LONG_NAME, start: april(6), finish: april(24), actualStart: april(8), stop: april(10), resume: april(20), resumeValid: true }),
     task({ uid: DONE_UID, name: 'F', start: april(6), finish: april(24), actualStart: april(8), actualFinish: april(14), resumeValid: false }),
     task({ uid: ARROW_UID, name: 'G', start: april(6), finish: april(24), actualStart: april(8), stop: april(14), resumeValid: true }),
-    task({ uid: FADED_UID, name: 'H', start: april(6), finish: april(24), grs: { startSlopeCalendarDays: 3, finishSlopeCalendarDays: 3 } }),
+    task({ uid: SLOPED_UID, name: 'H', start: april(6), finish: april(24), grs: { startSlopeCalendarDays: 3, finishSlopeCalendarDays: 3 } }),
     task({ uid: WIDE_UID, name: 'I', start: april(2), finish: april(28), actualStart: april(3), stop: april(26), resumeValid: true }),
     task({ uid: FRESH_ARROW_UID, name: 'J', start: april(6), finish: april(24) }),
   ]

@@ -106,7 +106,7 @@ describe('savedDocumentAfter: the document held when the unsaved edits end is th
     expect(savedDocumentAfter(eventOf(type), EDITS_UNSAVED, HELD, KEPT)).toBe(KEPT)
   })
 
-  it.each(['documentEditApplied', 'noticeRaised', 'objectsPicked'])(
+  it.each(['documentEditApplied', 'notificationRaised', 'objectsPicked'])(
     'after %s, an event that drops no unsaved mark, the kept document stays even with nothing unsaved',
     (type) => {
       expect(savedDocumentAfter(eventOf(type), NOTHING_UNSAVED, HELD, KEPT)).toBe(KEPT)

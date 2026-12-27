@@ -152,7 +152,7 @@ describe('IMPS-915 -- a task group with no name shows an empty title; only the M
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [{ taskGroupId: GROUP, box: BOX }],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

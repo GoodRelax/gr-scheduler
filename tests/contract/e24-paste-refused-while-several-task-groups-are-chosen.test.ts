@@ -106,7 +106,7 @@ function stageOf(document: Record<string, any>, modifier: 'isCtrlPressed' | 'isS
       bench.send(COPY)
     },
     pickTaskGroup: (taskGroupId, adding) => {
-      bench.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as never)
+      bench.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as never)
       bench.click(60, 120, adding ? { [modifier]: true } : {})
       bench.aim(null)
     },
@@ -131,15 +131,15 @@ function copiedThenTwoTaskGroupsPicked(document: () => Record<string, any>, uids
   throw new Error('premise: some modifier picks two task groups (FR-085)')
 }
 
-const toldAT233Reason = (notices: readonly string[]): boolean =>
-  notices.some((text) => T233_WORDS.some((words) => text.includes(words)))
+const toldAT233Reason = (notifications: readonly string[]): boolean =>
+  notifications.some((text) => T233_WORDS.some((words) => text.includes(words)))
 
 function expectRefused(stage: Stage): void {
   const before = JSON.stringify(stage.bench.loop.document())
-  const toldBefore = stage.bench.notices().length
+  const toldBefore = stage.bench.notifications().length
   stage.bench.send(PASTE)
   expect(JSON.stringify(stage.bench.loop.document()), 'the paste is not accepted: the document is unchanged').toBe(before)
-  const told = stage.bench.notices()
+  const told = stage.bench.notifications()
   const raised = told.slice(toldBefore)
   expect(raised.every((text) => toldAT233Reason([text])), `FR-076 (CR-712): a reason shown is a T-233 row, and RS-27 is not shown (told: ${JSON.stringify(told)})`).toBe(true)
 }

@@ -59,7 +59,7 @@ BOOKS = [
     'docs/spec/_assets/tbl-glossary.md',
     'docs/spec/_assets/tbl-property-items.md',
     'docs/spec/_assets/tbl-published-entries.md',
-    'docs/spec/_assets/tbl-notice-reasons.md',
+    'docs/spec/_assets/tbl-notification-reasons.md',
     'docs/spec/_assets/tbl-agent-api-members.md',
     'docs/spec/_assets/tbl-document-commands.md',
     'docs/spec/_assets/fig-erd-detail.md',

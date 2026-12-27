@@ -21,7 +21,7 @@ const ASSIGNEE_DELETE = 'IC-66'
 const DELETE_EVERY_TASK_GROUP = 'IC-106'
 
 const part = (name: string, entry: string | null, taskGroupId: string | null, resourceUid: number | null = null): ScreenPart =>
-  ({ part: name, entry, format: null, taskGroupId, resourceUid, dividerPanel: null, noticeDismissKey: null }) as ScreenPart
+  ({ part: name, entry, format: null, taskGroupId, resourceUid, dividerPanel: null, notificationDismissKey: null }) as ScreenPart
 
 const take = (built: ShellBench, name: string, entry: string | null, taskGroupId: string | null = null, resourceUid: number | null = null): void => {
   built.aim(part(name, entry, taskGroupId, resourceUid))
@@ -65,7 +65,7 @@ const rosterOf = (built: ShellBench): readonly { uid: number; isSelected: boolea
   (built.last().resourceList?.rows ?? []).flatMap((row) =>
     typeof row.key === 'number' ? [{ uid: row.key, isSelected: row.chosenEntry?.icon === 'IC-67', cells: row.cells }] : [],
   )
-const NO_NAME_WORDS = Object.values(displayWords.searchPanel.find((one) => one.part === 'noName')?.text ?? {})
+const NO_NAME_WORDS = Object.values(displayWords.searchWindow.find((one) => one.part === 'noName')?.text ?? {})
 
 describe('FR-099 (DFC-541 1) -- the roster\'s chosen assignees follow the document', () => {
   it('after the chosen assignee is deleted, a second press of IC-66 finds nobody chosen and carries RS-27 unseen (CR-712), not a refusal naming a gone assignee', () => {
@@ -77,7 +77,7 @@ describe('FR-099 (DFC-541 1) -- the roster\'s chosen assignees follow the docume
     expect(rosterOf(built).map((one) => one.uid), 'premise: Anna went').toEqual([42])
     take(built, ROSTER, ASSIGNEE_DELETE)
     expect(rosterOf(built).every((one) => !one.isSelected), 'nobody is chosen any more').toBe(true)
-    const keys = built.last().notices.map((one: any) => one.dismissKey as string)
+    const keys = built.last().notifications.map((one: any) => one.dismissKey as string)
     expect(keys, 'FR-029: a press with nobody chosen carries RS-27, which is not shown').toEqual([])
     expect(rosterOf(built).map((one) => one.uid), 'the other assignee is untouched').toEqual([42])
   })

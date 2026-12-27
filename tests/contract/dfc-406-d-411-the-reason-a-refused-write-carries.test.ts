@@ -107,7 +107,7 @@ afterEach(() => {
 
 interface Loop {
   settle(commit: { row: string; key: unknown; text: string }): void
-  notices(): readonly { readonly text: string; readonly manner: string }[]
+  notifications(): readonly { readonly text: string; readonly manner: string }[]
 }
 
 // Summary: The helper shall drive UF-48 with a surface that answers one settled value and then nothing.
@@ -146,7 +146,7 @@ function loopWith(document: Document): Loop {
       loop.receiveInput(SPENDING_HAPPENING)
       runFrames()
     },
-    notices: () => (views[views.length - 1]?.notices ?? []) as any,
+    notifications: () => (views[views.length - 1]?.notifications ?? []) as any,
   }
 }
 
@@ -214,7 +214,7 @@ describe('DFC-411 / table T-037: a write refusal is told its own row and not RS-
       text: String(task.uid),
     })
 
-    const told = one.notices().map((notice) => notice.text)
+    const told = one.notifications().map((notification) => notification.text)
     expect(told, 'DFC-411: the refusal fell back to RS-10').not.toContain(wordsOf(RS_10).ja)
     expect(told, 'RS-55 is hidden (表 T-233 の表示の仕方)').toEqual([])
     expect(mannerOf(RS_55)).toBe('NT-1')
@@ -232,7 +232,7 @@ describe('DFC-411 / table T-037: a write refusal is told its own row and not RS-
       text: aYearBefore(task.start as string),
     })
 
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf(RS_58).ja)
     expect(told[0]?.text).not.toBe(wordsOf(RS_10).ja)
@@ -251,7 +251,7 @@ describe('DFC-411 / table T-037: a write refusal is told its own row and not RS-
       text: task.finish as string,
     })
 
-    expect(one.notices().length).toBe(0)
+    expect(one.notifications().length).toBe(0)
   })
 })
 
@@ -273,7 +273,7 @@ describe('DFC-406 / table T-233: a write IV-2 refuses is told the row whose 正 
       text: String(absent),
     })
 
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf(RS_82).ja)
     expect(told[0]?.text).not.toBe(wordsOf(RS_10).ja)

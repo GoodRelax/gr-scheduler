@@ -28,7 +28,7 @@ const FILES = [
   join('_assets', 'tbl-settings.md'),
   join('_assets', 'tbl-property-items.md'),
   join('_assets', 'tbl-published-entries.md'),
-  join('_assets', 'tbl-notice-reasons.md'),
+  join('_assets', 'tbl-notification-reasons.md'),
   join('_assets', 'tbl-agent-api-members.md'),
   join('_assets', 'tbl-document-commands.md'),
   join('_assets', 'fig-erd-detail.md'),

@@ -11,7 +11,7 @@ import {
   VIEWPORT,
   answerConfirmation,
   dayAxis,
-  dismissNotice,
+  dismissStandingNotification,
   enableAgentApi,
   icon,
   openByDrop,
@@ -52,7 +52,7 @@ const reasonWords = (group: 'reasons' | 'invariants', id: string): Words => {
 
 const S_81 = { width: 1920, height: 1080 }
 const ERP = 'sample-large-erp-program.ja.xml'
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
 const CONFIRM = '[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]'
@@ -142,7 +142,7 @@ async function writeOut(page: Page, format: string, timeout = 30_000): Promise<S
   await page.click('[data-role="Save As Dialog"] [data-format="' + format + '"]')
   await expect.poll(async () => (await savedFiles(page)).length, { message: 'the ' + format + ' file is written', timeout }).toBe(before + 1)
   await settle(page)
-  await dismissNotice(page, 'RS-77')
+  await dismissStandingNotification(page, 'RS-77')
   return (await savedFiles(page))[before] as unknown as Saved
 }
 
@@ -420,8 +420,8 @@ test.describe('B7 -- Agent API commands and pictures on the startup document', (
     try {
       // Why: DFC-3932 -- with the Search Window open Save As may write nothing; the wait is bounded so the row reports it.
       const filtered = (await writeOut(page, 'IO-3', 15_000)).text
-      const bar = wordOf('searchPanel', 'scheduleFilterBar')
-      const off = wordOf('searchPanel', 'scheduleFilterOff')
+      const bar = wordOf('searchWindow', 'scheduleFilterBar')
+      const off = wordOf('searchWindow', 'scheduleFilterOff')
       const bandWords = [bar.ja, bar.en].flatMap((one) => one.split(/\{[^}]*\}/).map((part) => part.trim())).concat(off.ja, off.en).filter((one) => one.length >= 4)
       expect(bandWords.filter((one) => filtered.includes(one)), 'IX-11 (MUST NOT): no band words in the picture').toEqual([])
       const rulerTop = (svg: string): string => {
@@ -573,10 +573,10 @@ test.describe('B7 -- opening files and the new-document question', () => {
   let base: GrsDocument
 
   const shownNow = (): Promise<string> =>
-    page.evaluate((selectors: string[]) => selectors.map((one) => document.querySelector(one)?.textContent ?? '').join(' | '), [NOTICES, IMPORT_REPORT])
+    page.evaluate((selectors: string[]) => selectors.map((one) => document.querySelector(one)?.textContent ?? '').join(' | '), [NOTIFICATIONS, IMPORT_REPORT])
   const dismissAll = async (): Promise<void> => {
     for (let i = 0; i < 12; i++) {
-      const buttons = page.locator(`${NOTICES} button[data-notice], ${IMPORT_REPORT} button`)
+      const buttons = page.locator(`${NOTIFICATIONS} button[data-notification], ${IMPORT_REPORT} button`)
       if ((await buttons.count()) === 0) break
       await buttons.first().click()
       await settle(page)
@@ -645,11 +645,11 @@ test.describe('B7 -- opening files and the new-document question', () => {
       },
       { selector: IMPORT_REPORT, words: [rs51.en, rs51.ja] },
     )
-    const notices = await page.evaluate((s) => document.querySelector(s)?.textContent ?? '', NOTICES)
-    test.info().annotations.push({ type: 'measured item 3', description: JSON.stringify({ report, notices: notices.slice(0, 300) }) })
+    const notifications = await page.evaluate((s) => document.querySelector(s)?.textContent ?? '', NOTIFICATIONS)
+    test.info().annotations.push({ type: 'measured item 3', description: JSON.stringify({ report, notifications: notifications.slice(0, 300) }) })
     if (report.lines.length !== 1) failures.push('item 3: U-62 holds ' + report.lines.length + ' RS-51 lines, want 1: ' + report.all.slice(0, 300))
     else if (!/(^|\D)2(\D|$)/.test(report.lines[0]!)) failures.push('item 3: the RS-51 line carries no count 2: ' + report.lines[0])
-    if (notices.includes(rs51.en) || notices.includes(rs51.ja)) failures.push('item 3: RS-51 stands in the Notification Area')
+    if (notifications.includes(rs51.en) || notifications.includes(rs51.ja)) failures.push('item 3: RS-51 stands in the Notification Area')
     await dismissAll()
 
     const backwards = structuredClone(base) as any
@@ -784,7 +784,7 @@ test.describe('B7 -- the palette toggles and the picture copy without a clipboar
     const rs3 = reasonWords('reasons', 'RS-3')
     let told = ''
     await expect
-      .poll(async () => (told = (await bare.evaluate((s) => document.querySelector(s)?.textContent ?? '', NOTICES)) ?? ''), { timeout: 10_000 })
+      .poll(async () => (told = (await bare.evaluate((s) => document.querySelector(s)?.textContent ?? '', NOTIFICATIONS)) ?? ''), { timeout: 10_000 })
       .toContain(rs3.text.en)
       .catch(() => undefined)
     test.info().annotations.push({ type: 'measured IO-6', description: told.slice(0, 300) })

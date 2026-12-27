@@ -230,7 +230,7 @@ function bench(): Bench {
       if (divider === undefined) return null
       return {
         part: 'Panel Divider', entry: null, format: null, taskGroupId: null, resourceUid: null,
-        dividerPanel: divider.panel, noticeDismissKey: null,
+        dividerPanel: divider.panel, notificationDismissKey: null,
       } as unknown as ScreenPart
     },
   }
@@ -267,7 +267,7 @@ function bench(): Bench {
     },
     key: (which) => send({ kind: 'key', key: which, modifiers: NO_MODIFIERS }),
     pressIc17: () => {
-      aimed = { part: 'App Header', entry: IC_17, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
+      aimed = { part: 'App Header', entry: IC_17, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as unknown as ScreenPart
       send(pointer('down', { x: 700, y: 20 }))
       send(pointer('up', { x: 700, y: 20 }))
       aimed = null

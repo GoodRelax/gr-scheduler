@@ -400,7 +400,7 @@ async function bench(
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
         ...(answer === undefined ? {} : { confirmationAnswer: answer }),
       } as unknown as ScreenPart
       loop.receiveInput(pointer('down', 500, 300))
@@ -464,7 +464,7 @@ function drawn(part: Partial<ScreenView>, language: DisplayLanguage): DrawnStage
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
     ...part,
@@ -667,9 +667,9 @@ describe(`FR-153 "${FR_153_QUESTION}"`, () => {
 
   it('a second press while the question stands carries RS-27 (not shown) and leaves QN-11 standing', async () => {
     const built = await askedBench('ja')
-    expect(built.last().notices, 'premise: the first press raised no notice').toEqual([])
+    expect(built.last().notifications, 'premise: the first press raised no notification').toEqual([])
     await pressReset(built)
-    expect(built.last().notices, 'RS-27 is a hidden reason (表示の仕方「出さない」)').toEqual([])
+    expect(built.last().notifications, 'RS-27 is a hidden reason (表示の仕方「出さない」)').toEqual([])
     expect(bare(rowOf(T_233, RS_27).by['表示の仕方'] ?? '')).toBe('出さない')
     expect(built.last().confirmation?.question).toBe(QN_11)
   })

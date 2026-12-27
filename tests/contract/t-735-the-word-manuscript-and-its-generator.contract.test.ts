@@ -11,7 +11,7 @@ import { copyTree, type TreeCopy } from './t-735-tree-copy'
 const UNKNOWN_IC = ['IC', '999'].join('-')
 const UNKNOWN_QN = ['QN', '999'].join('-')
 const WORDS_SOURCE = join('docs', 'spec', '_source', 'display-words.json')
-const NOTICE_SOURCE = join('docs', 'spec', '_source', 'notice-reasons.json')
+const NOTIFICATION_SOURCE = join('docs', 'spec', '_source', 'notification-reasons.json')
 const GLOSSARY_TABLES = join('docs', 'spec', '_assets', 'tbl-glossary.md')
 const WORDS_GENERATOR = join('tools', 'generate_display_words.py')
 
@@ -78,15 +78,15 @@ describe('T-735 -- where the words go', () => {
   })
 
   // Spec: IMPS-1356
-  it('IMPS-1356: the generator raises the reason and question roster from notice-reasons.json -- a question added there and not to the words stops it', () => {
-    const notices = tree().read(NOTICE_SOURCE)
-    const parsed = JSON.parse(notices) as { questions: { id: string }[] }
+  it('IMPS-1356: the generator raises the reason and question roster from notification-reasons.json -- a question added there and not to the words stops it', () => {
+    const notifications = tree().read(NOTIFICATION_SOURCE)
+    const parsed = JSON.parse(notifications) as { questions: { id: string }[] }
     const fallback = parsed.questions.find((one) => one.id === 'QN-8')
     expect(fallback, 'premise: QN-8 is in the manuscript').toBeDefined()
     parsed.questions.push({ ...(fallback as { id: string }), id: UNKNOWN_QN })
-    tree().write(NOTICE_SOURCE, JSON.stringify(parsed, null, 2))
+    tree().write(NOTIFICATION_SOURCE, JSON.stringify(parsed, null, 2))
     const run = tree().check(WORDS_GENERATOR)
-    tree().write(NOTICE_SOURCE, notices)
+    tree().write(NOTIFICATION_SOURCE, notifications)
     expect(run.status).not.toBe(0)
     expect(run.said).toContain(UNKNOWN_QN)
   }, 120_000)

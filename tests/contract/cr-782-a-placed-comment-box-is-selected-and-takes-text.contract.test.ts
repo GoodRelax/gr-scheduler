@@ -196,7 +196,7 @@ function stageFor(document: Document): Bench {
     loop,
     asked,
     pressEntry: (surfaceName, entry) => {
-      part = { part: surfaceName, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
+      part = { part: surfaceName, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as unknown as ScreenPart
       send(pointerAt('down', 700, 20))
       send(pointerAt('up', 700, 20))
       part = null

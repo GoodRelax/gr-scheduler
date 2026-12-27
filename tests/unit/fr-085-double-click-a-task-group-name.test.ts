@@ -236,7 +236,7 @@ function stage(): Stage {
         taskGroupId: taskGroupId,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
     },
     aimAtNothing: () => {

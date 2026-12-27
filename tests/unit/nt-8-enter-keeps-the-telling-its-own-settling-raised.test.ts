@@ -1,6 +1,6 @@
 // Unit tests: SK-19's Enter keeps standing the telling its own settling just raised (NT-8).
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- the dictionary and the told notices are read as loose shapes */
+/* eslint-disable @typescript-eslint/no-explicit-any -- the dictionary and the told notifications are read as loose shapes */
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -154,7 +154,7 @@ function loopWith(document: Document): Loop {
       runFrames()
     },
     told: () =>
-      ((views[views.length - 1]?.notices ?? []) as any[]).map((one) => one.text as string),
+      ((views[views.length - 1]?.notifications ?? []) as any[]).map((one) => one.text as string),
   }
 }
 

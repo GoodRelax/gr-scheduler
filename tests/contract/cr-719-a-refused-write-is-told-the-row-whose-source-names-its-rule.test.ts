@@ -42,9 +42,9 @@ describe(`IV-9 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a fill and a line b
     const task = firstTask(document)
     const one = settleLoop(document)
     one.settle({ row: 'PR-12', key: { holder: 'taskVisual', uid: task.uid, column: 'grs.style.fill.color' }, text: 'transparent' })
-    expect(one.notices(), 'premise: the first transparent color is accepted').toEqual([])
+    expect(one.notifications(), 'premise: the first transparent color is accepted').toEqual([])
     one.settle({ row: 'PR-39', key: { holder: 'taskVisual', uid: task.uid, column: 'grs.style.stroke.color' }, text: 'transparent' })
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf('RS-84').ja)
     expect(told[0]?.text).not.toBe(wordsOf('RS-10').ja)
@@ -52,13 +52,13 @@ describe(`IV-9 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a fill and a line b
   })
 })
 
-describe('IV-12 -- the fade days longer than the task', () => {
-  it('a fade of more days than the task lasts is told RS-86 and not RS-10', () => {
+describe('IV-12 -- the slope days longer than the task', () => {
+  it('a slope of more days than the task lasts is told RS-86 and not RS-10', () => {
     const document = templateDocument()
     const task = firstTask(document)
     const one = settleLoop(document)
     one.settle({ row: 'PR-14', key: { holder: 'task', uid: task.uid, column: 'grs.startSlopeCalendarDays' }, text: '9999' })
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf('RS-86').ja)
     expect(told[0]?.text).not.toBe(wordsOf('RS-10').ja)
@@ -74,9 +74,9 @@ describe('IV-21 -- an actual finish before the actual start', () => {
     const before = `${Number(start.slice(0, 4)) - 1}${start.slice(4)}`
     const one = settleLoop(document)
     one.settle({ row: 'PR-4', key: { holder: 'task', uid: task.uid, column: 'actualStart' }, text: start })
-    expect(one.notices(), 'premise: an actual start is accepted').toEqual([])
+    expect(one.notifications(), 'premise: an actual start is accepted').toEqual([])
     one.settle({ row: 'PR-6', key: { holder: 'task', uid: task.uid, column: 'actualFinish' }, text: before })
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf('RS-88').ja)
     expect(told[0]?.text).not.toBe(wordsOf('RS-10').ja)
@@ -126,7 +126,7 @@ describe(`IV-2 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a write that points
     const absent = Math.max(...(document.scheduleData.tasks ?? []).map((one) => one.uid)) + 1000
     const one = settleLoop(document)
     one.settle({ row: 'PR-15', key: { holder: 'task', uid: task.uid, column: 'parentTaskUid' }, text: String(absent) })
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf('RS-82').ja)
     expect(told[0]?.text).not.toBe(wordsOf('RS-10').ja)
@@ -143,7 +143,7 @@ describe(`IV-2 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a write that points
     const before = JSON.stringify(bench.loop.document())
     bench.send(PASTE)
     expect(JSON.stringify(bench.loop.document()), 'the refused paste does not change the document').toBe(before)
-    const told = bench.notices()
+    const told = bench.notifications()
     expect(told, JSON.stringify(told)).toContain(wordsOf('RS-82').ja)
     expect(told).not.toContain(wordsOf('RS-10').ja)
   })
@@ -155,6 +155,6 @@ describe(`IV-2 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a write that points
     bench.send(COPY)
     bench.send(PASTE)
     expect((bench.loop.document() as any).scheduleData.tasks.length).toBe(3)
-    expect(bench.notices()).toEqual([])
+    expect(bench.notifications()).toEqual([])
   })
 })

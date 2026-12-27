@@ -158,7 +158,7 @@ describe(`AS-5 -- ${AS_5_OPENS}`, () => {
       propertiesPanel: panel,
       commandPalette: null,
       openModal: null,
-      notices: [],
+      notifications: [],
       confirmation: null,
       tooltips: [],
     }) as unknown as ScreenView

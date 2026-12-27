@@ -91,7 +91,7 @@ const TASK_GROUP_C = '5a000000-0000-4000-8000-000000000003'
 
 const PLAIN_UID = 1
 const MILESTONE_UID = 2
-const FADED_UID = 3
+const SLOPED_UID = 3
 
 const day = (d: number): string => `2026-04-${String(d).padStart(2, '0')}T00:00:00`
 // Why: an end is written at the day's close (WT-2, WT-4); at 00:00 FR-054 reads it as the day before (RV-1, RV-6).
@@ -188,7 +188,7 @@ const aprilDocument = (): Document =>
         resumeValid: true,
       }),
       task({
-        uid: FADED_UID,
+        uid: SLOPED_UID,
         name: 'Gamma',
         start: day(6),
         finish: endOfDay(24),
@@ -492,30 +492,30 @@ describe('table T-245 GO-2 -- the plan end', () => {
     expect(after.stop).toBe(before.stop)
   })
 
-  it('GO-2 on a Task with fades, while the fades still fit: `finish` ＝ 離した日そのもの', () => {
+  it('GO-2 on a Task with slopes, while the slopes still fit: `finish` ＝ 離した日そのもの', () => {
     const built = stage(aprilDocument())
-    const before = structuredClone(taskOf(built.loop, FADED_UID))
-    const releaseX = columnFrom(built.loop, planBox(built.loop, FADED_UID).x1, -5)
+    const before = structuredClone(taskOf(built.loop, SLOPED_UID))
+    const releaseX = columnFrom(built.loop, planBox(built.loop, SLOPED_UID).x1, -5)
     const released = dayUnder(built.loop, releaseX)
     expect(released >= '2026-04-17', 'premise: 11 or more calendar days still hold 5 + 5').toBe(true)
 
-    grab(built, planEndPress(built.loop, FADED_UID), releaseX)
+    grab(built, planEndPress(built.loop, SLOPED_UID), releaseX)
 
-    expect(dayPart(taskOf(built.loop, FADED_UID).finish)).toBe(released)
-    expect(taskOf(built.loop, FADED_UID).start).toBe(before.start)
+    expect(dayPart(taskOf(built.loop, SLOPED_UID).finish)).toBe(released)
+    expect(taskOf(built.loop, SLOPED_UID).start).toBe(before.start)
   })
 
-  it('IV-12: `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと -- a finish released inside the fades lands nothing', () => {
+  it('IV-12: `startSlopeCalendarDays` と `finishSlopeCalendarDays` の和が、その `Task` の期間を超えないこと -- a finish released inside the slopes lands nothing', () => {
     const built = stage(aprilDocument())
-    const before = structuredClone(taskOf(built.loop, FADED_UID))
-    const releaseX = columnFrom(built.loop, planBox(built.loop, FADED_UID).x1, -12)
+    const before = structuredClone(taskOf(built.loop, SLOPED_UID))
+    const releaseX = columnFrom(built.loop, planBox(built.loop, SLOPED_UID).x1, -12)
     const released = dayUnder(built.loop, releaseX)
     expect(released <= '2026-04-14', 'premise: at most 8 calendar days, under 5 + 5').toBe(true)
     expect(released > dayPart(before.start), 'premise: still after the start, so IV-10 is not what refuses').toBe(true)
 
-    grab(built, planEndPress(built.loop, FADED_UID), releaseX)
+    grab(built, planEndPress(built.loop, SLOPED_UID), releaseX)
 
-    const after = taskOf(built.loop, FADED_UID)
+    const after = taskOf(built.loop, SLOPED_UID)
     expect(after.finish, 'IV-12 refuses the finish').toBe(before.finish)
     expect(after.start).toBe(before.start)
     expect(after.grs.startSlopeCalendarDays).toBe(before.grs.startSlopeCalendarDays)

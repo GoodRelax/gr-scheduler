@@ -52,7 +52,7 @@ describe('DFC-3002 -- FR-069 the copyright link as drawn', () => {
     expect(targetOf(anchor)).toBe('_blank')
   })
 
-  it('FR-069: the notice is spelled the same in both help languages', () => {
+  it('FR-069: the notification is spelled the same in both help languages', () => {
     expect(copyrightOf('ja').anchor.textContent).toBe(copyrightOf('en').anchor.textContent)
   })
 

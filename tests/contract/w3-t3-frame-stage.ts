@@ -88,7 +88,7 @@ const partOf = (part: string, entry: string | null, format: string | null, taskG
     taskGroupId,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   }) as unknown as ScreenPart
 
 async function settle(): Promise<void> {
@@ -132,7 +132,7 @@ export function exportStage(
   }
   const views: ScreenView[] = []
   let drawnPart: ScreenPart | null = null
-  const editNotices: { readonly kind: 'began'; readonly row: string }[] = []
+  const editNotifications: { readonly kind: 'began'; readonly row: string }[] = []
   let nextCommit: FieldCommit | null = null
   const surface = {
     showScreenView: (view: ScreenView) => {
@@ -143,7 +143,7 @@ export function exportStage(
       nextCommit = null
       return held
     },
-    readFieldEditNotices: () => editNotices.splice(0, editNotices.length),
+    readFieldEditNotifications: () => editNotifications.splice(0, editNotifications.length),
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const written: ChosenFileWrite[] = []
@@ -239,7 +239,7 @@ export function exportStage(
       runFrames()
     },
     beginEditing: (row) => {
-      editNotices.push({ kind: 'began', row })
+      editNotifications.push({ kind: 'began', row })
     },
     commitNext: (commit) => {
       nextCommit = commit

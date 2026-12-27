@@ -107,13 +107,13 @@ const benchOf = (isProgressMarkerVisible: boolean) => {
     svg: () => shown,
     canvasElements: () => loop.document().documentSettings?.scheduleCanvasElements as unknown as Record<string, unknown>,
     pressEnd: (): void => {
-      aimed = { part: END_SURFACE, entry: END_ENTRY, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
+      aimed = { part: END_SURFACE, entry: END_ENTRY, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as unknown as ScreenPart
       send(pointer('down', 700, 20))
       send(pointer('up', 700, 20))
       aimed = null
     },
     pressDiagnose: (): void => {
-      aimed = { part: APP_HEADER, entry: DIAGNOSE_ENTRY, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as unknown as ScreenPart
+      aimed = { part: APP_HEADER, entry: DIAGNOSE_ENTRY, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as unknown as ScreenPart
       send(pointer('down', 700, 20))
       send(pointer('up', 700, 20))
       aimed = null

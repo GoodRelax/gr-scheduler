@@ -1,4 +1,4 @@
-// DFC-3479 spec-only cases: a press and release on a plan end or a fade grab point selects and writes nothing (T-270 PE-3 / PE-11, S-208).
+// DFC-3479 spec-only cases: a press and release on a plan end or a slope grab point selects and writes nothing (T-270 PE-3 / PE-11, S-208).
 
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -25,9 +25,9 @@ afterEach(restoreAnimationFrames)
 
 const BAR = 1
 const ARROW = 2
-const FADED = 3
+const SLOPED = 3
 
-const FADE_DAYS = 3
+const SLOPE_DAYS = 3
 
 // Spec: T-206
 // Why: the press / pull boundary is the settings row S-208, never a number held here.
@@ -36,9 +36,9 @@ const S_208 = sizePx('S-208')
 const TASKS = [
   taskRow(BAR),
   taskRow(ARROW),
-  taskRow(FADED, {
+  taskRow(SLOPED, {
     finish: april(20, '17:00:00'),
-    grs: { style: visualOf(false), taskGroupId: rowIdOf(2), startSlopeCalendarDays: FADE_DAYS, finishSlopeCalendarDays: FADE_DAYS },
+    grs: { style: visualOf(false), taskGroupId: rowIdOf(2), startSlopeCalendarDays: SLOPE_DAYS, finishSlopeCalendarDays: SLOPE_DAYS },
   }),
 ]
 
@@ -130,7 +130,7 @@ function tasksOf(built: Stage): readonly Task[] {
 }
 
 /** @purity pure */
-function fadesOf(task: Task): readonly [number | undefined, number | undefined] {
+function slopesOf(task: Task): readonly [number | undefined, number | undefined] {
   return [task.grs.startSlopeCalendarDays, task.grs.finishSlopeCalendarDays]
 }
 
@@ -142,7 +142,7 @@ describe('DFC-3479 -- the rows these cases are driven by', () => {
     expect(S_208, 'T-206 S-208 is 6px').toBe(6)
   })
 
-  it('T-270 PE-3 / PE-11: a press and release selects; a horizontal pull sets the end or the fade days', () => {
+  it('T-270 PE-3 / PE-11: a press and release selects; a horizontal pull sets the end or the slope days', () => {
     expect(specRow('T-270', 'PE-3').by['押して離す（動かさない）']).toBe('選ぶ')
     expect(specRow('T-270', 'PE-3').by['横に引く']).toContain('その端を離した所にする')
     expect(specRow('T-270', 'PE-11').by['掴んだもの']).toBe('スロープハンドル')
@@ -195,34 +195,34 @@ describe('DFC-3479 a: a press and release on a plan end grab writes no date and 
   }
 })
 
-describe('DFC-3479 b: a press and release on a fade grab point changes no fade value (PE-11)', () => {
+describe('DFC-3479 b: a press and release on a slope grab point changes no slope value (PE-11)', () => {
   /** @purity non-pure */
-  function selectedFaded(): Stage {
+  function selectedSloped(): Stage {
     const built = stage(endsDocument())
-    const box = planBox(built.loop, FADED)
+    const box = planBox(built.loop, SLOPED)
     built.click((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2)
-    expect(selectedItems(built), 'premise: the fade grab points show on the selected task only (FR-075)').toEqual([taskRef(FADED)])
+    expect(selectedItems(built), 'premise: the slope grab points show on the selected task only (FR-075)').toEqual([taskRef(SLOPED)])
     return built
   }
 
   for (const grabArea of ['GA-7', 'GA-8']) {
-    it(`${grabArea}: a release within S-208 of the press point keeps fadeInDays and fadeOutDays`, () => {
-      const from = middlemost(pointsAnswering(selectedFaded(), FADED, grabArea))
+    it(`${grabArea}: a release within S-208 of the press point keeps startSlopeDays and finishSlopeDays`, () => {
+      const from = middlemost(pointsAnswering(selectedSloped(), SLOPED, grabArea))
       for (const offset of PRESS_OFFSETS) {
-        const built = selectedFaded()
+        const built = selectedSloped()
         const before = structuredClone(tasksOf(built))
         built.drag(from.x, from.y, from.x + offset.dx, from.y + offset.dy)
         const where = `pressed at (${String(from.x)}, ${String(from.y)}), released ${String(offset.dx)}, ${String(offset.dy)} away`
-        const task = taskOf(built.loop.document(), FADED)
-        expect(fadesOf(task), `${where}: the fade days stay`).toEqual([FADE_DAYS, FADE_DAYS])
+        const task = taskOf(built.loop.document(), SLOPED)
+        expect(slopesOf(task), `${where}: the slope days stay`).toEqual([SLOPE_DAYS, SLOPE_DAYS])
         expect(tasksOf(built), `${where}: nothing is written`).toEqual(before)
-        expect(selectedItems(built), `${where}: the task stays selected`).toEqual([taskRef(FADED)])
+        expect(selectedItems(built), `${where}: the task stays selected`).toEqual([taskRef(SLOPED)])
       }
     })
   }
 })
 
-describe('DFC-3479 c: a pull farther than S-208 still moves the end and still changes the fade', () => {
+describe('DFC-3479 c: a pull farther than S-208 still moves the end and still changes the slope', () => {
   for (const one of END_CASES) {
     const toDay = one.column === 'start' ? 3 : 14
     it(`${one.grabArea} (GO-${one.column === 'start' ? '1' : '2'}): a pull to 2026-04-${String(toDay).padStart(2, '0')} sets the ${one.column} there`, () => {
@@ -245,25 +245,25 @@ describe('DFC-3479 c: a pull farther than S-208 still moves the end and still ch
   }
 
   // Spec: IMPS-1903
-  it('GA-7: a pull of two days changes fadeInDays and keeps fadeOutDays', () => {
+  it('GA-7: a pull of two days changes startSlopeDays and keeps finishSlopeDays', () => {
     const built = stage(endsDocument())
-    const box = planBox(built.loop, FADED)
+    const box = planBox(built.loop, SLOPED)
     built.click((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2)
-    const from = middlemost(pointsAnswering(built, FADED, 'GA-7'))
+    const from = middlemost(pointsAnswering(built, SLOPED, 'GA-7'))
     built.drag(from.x, from.y, from.x + 2 * frameOf(built.loop).pxPerDay, from.y)
-    const task = taskOf(built.loop.document(), FADED)
-    expect(fadesOf(task)[0]).not.toBe(FADE_DAYS)
-    expect(fadesOf(task)[1]).toBe(FADE_DAYS)
+    const task = taskOf(built.loop.document(), SLOPED)
+    expect(slopesOf(task)[0]).not.toBe(SLOPE_DAYS)
+    expect(slopesOf(task)[1]).toBe(SLOPE_DAYS)
   })
 
-  it('GA-8: a pull of two days changes fadeOutDays and keeps fadeInDays', () => {
+  it('GA-8: a pull of two days changes finishSlopeDays and keeps startSlopeDays', () => {
     const built = stage(endsDocument())
-    const box = planBox(built.loop, FADED)
+    const box = planBox(built.loop, SLOPED)
     built.click((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2)
-    const from = middlemost(pointsAnswering(built, FADED, 'GA-8'))
+    const from = middlemost(pointsAnswering(built, SLOPED, 'GA-8'))
     built.drag(from.x, from.y, from.x - 2 * frameOf(built.loop).pxPerDay, from.y)
-    const task = taskOf(built.loop.document(), FADED)
-    expect(fadesOf(task)[1]).not.toBe(FADE_DAYS)
-    expect(fadesOf(task)[0]).toBe(FADE_DAYS)
+    const task = taskOf(built.loop.document(), SLOPED)
+    expect(slopesOf(task)[1]).not.toBe(SLOPE_DAYS)
+    expect(slopesOf(task)[0]).toBe(SLOPE_DAYS)
   })
 })

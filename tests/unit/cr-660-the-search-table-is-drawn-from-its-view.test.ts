@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { CommandItem } from '../../src/adapter/screen-renderer/screen-renderer'
-import { searchTableElement, type DrawnTable } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { searchTableElement, type DrawnTable } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import { selfAndDescendants, stage, type FakeElement } from '../fixtures/fake-browser'
 
 const FONT_PX = 16

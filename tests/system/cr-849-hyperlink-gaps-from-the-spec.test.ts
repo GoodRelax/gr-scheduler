@@ -70,13 +70,13 @@ function anyOf(text: string, words: Partial<Words> | undefined, fill: (s: string
 }
 
 /** @purity semi-pure-mutable */
-async function noticesOf(page: Page): Promise<string> {
+async function notificationsOf(page: Page): Promise<string> {
   return page.evaluate((area: string) => Array.from(document.querySelectorAll(area)).map((one) => one.textContent ?? '').join(' | '), NOTIFICATION_AREA)
 }
 
-// Why: RS-98 is an NT-5 notice that leaves by itself, so every text the area shows is kept from before the import.
+// Why: RS-98 is an NT-5 notification that leaves by itself, so every text the area shows is kept from before the import.
 /** @purity non-pure */
-async function watchNotices(page: Page): Promise<void> {
+async function watchNotifications(page: Page): Promise<void> {
   await page.evaluate((area: string) => {
     const seen: string[] = []
     ;(window as unknown as { __grsTold: string[] }).__grsTold = seen
@@ -116,10 +116,10 @@ async function openFile(page: Page, name: string, text: string): Promise<void> {
   await page.evaluate((given: { name: string; text: string }) => {
     ;(window as unknown as { __grsNextOpen: unknown }).__grsNextOpen = given
   }, { name, text })
-  const toldBefore = await noticesOf(page)
+  const toldBefore = await notificationsOf(page)
   await press(page, 'IC-1')
   await expect
-    .poll(async () => (await page.locator('[data-role="Open As Dialog"]').count()) > 0 || (await noticesOf(page)) !== toldBefore, { timeout: 10_000 })
+    .poll(async () => (await page.locator('[data-role="Open As Dialog"]').count()) > 0 || (await notificationsOf(page)) !== toldBefore, { timeout: 10_000 })
     .toBe(true)
   if ((await page.locator('[data-role="Open As Dialog"]').count()) === 0) return
   await page.click('[data-role="Open As Dialog"] [data-icon="IC-71"]')
@@ -180,8 +180,8 @@ test.describe('SCN-110 IV-25: a GRS JSON carrying a running hyperlink is not ope
     const before = await readDocument(page)
     await openFile(page, 'shared.json', withAddress('task', ' JavaScript:alert(1)'))
     const iv25 = said('invariants', 'IV-25')
-    await expect.poll(async () => anyOf(await noticesOf(page), iv25.text), { message: 'IV-25 words are told', timeout: 5_000 }).toBe(true)
-    expect(anyOf(await noticesOf(page), iv25.nextStep), 'IV-25: the next step (http or https in the original file) is told').toBe(true)
+    await expect.poll(async () => anyOf(await notificationsOf(page), iv25.text), { message: 'IV-25 words are told', timeout: 5_000 }).toBe(true)
+    expect(anyOf(await notificationsOf(page), iv25.nextStep), 'IV-25: the next step (http or https in the original file) is told').toBe(true)
     const after = await readDocument(page)
     expect(after.scheduleData, 'SCN-110: the open document stays as it was').toEqual(before.scheduleData)
   })
@@ -199,7 +199,7 @@ test.describe('SCN-110 IV-25: a GRS JSON carrying a running hyperlink is not ope
       await opened(page, linkedDocument())
       const before = await readDocument(page)
       await openFile(page, 'shared.json', withAddress(holder, address))
-      await expect.poll(async () => anyOf(await noticesOf(page), said('invariants', 'IV-25').text), { message: 'IV-25 words are told', timeout: 5_000 }).toBe(true)
+      await expect.poll(async () => anyOf(await notificationsOf(page), said('invariants', 'IV-25').text), { message: 'IV-25 words are told', timeout: 5_000 }).toBe(true)
       expect((await readDocument(page)).scheduleData, 'the open document stays as it was').toEqual(before.scheduleData)
     })
   }
@@ -218,7 +218,7 @@ test.describe('SCN-110 IV-25: a GRS JSON carrying a running hyperlink is not ope
     expect(after.scheduleData.tasks[0]?.['hyperlinkAddress']).toBe(SAFE)
     expect(after.scheduleData.taskGroups[1]?.['hyperlinkAddress']).toBe(SAFE)
     expect(after.scheduleData.commentBoxes?.[0]?.['hyperlinkAddress']).toBe(SAFE)
-    expect(anyOf(await noticesOf(page), said('invariants', 'IV-25').text), 'no IV-25 words for a sound file').toBe(false)
+    expect(anyOf(await notificationsOf(page), said('invariants', 'IV-25').text), 'no IV-25 words for a sound file').toBe(false)
   })
 })
 
@@ -253,7 +253,7 @@ test.describe('RS-98 IMPS-2033: the number of dropped hyperlinks is told after a
   test('SCN-109 (RS-98 line): one running address is dropped with its title, the sound one stays, and RS-98 tells 1', async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
-    await watchNotices(page)
+    await watchNotifications(page)
     const xml = mspdiWithLinks({ 'Kickoff Meeting': { address: 'javascript:alert(1)', title: 'Run me' }, 'Current Site Analysis': { address: SAFE, title: 'Spec' } })
     await openFile(page, 'master.xml', xml)
     const doc = await readDocument(page)
@@ -271,7 +271,7 @@ test.describe('RS-98 IMPS-2033: the number of dropped hyperlinks is told after a
   test('IMPS-2033: two running addresses, in two spellings, are told as 2', async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
-    await watchNotices(page)
+    await watchNotifications(page)
     const xml = mspdiWithLinks({ 'Kickoff Meeting': { address: ' JavaScript:alert(1)' }, 'Competitor Benchmarking': { address: 'data:text/html,x' } })
     await openFile(page, 'master.xml', xml)
     const doc = await readDocument(page)
@@ -284,7 +284,7 @@ test.describe('RS-98 IMPS-2033: the number of dropped hyperlinks is told after a
   test('IMPS-2033: an MSPDI file with only sound hyperlinks raises no RS-98', async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
-    await watchNotices(page)
+    await watchNotifications(page)
     await openFile(page, 'master.xml', mspdiWithLinks({ 'Kickoff Meeting': { address: SAFE } }))
     expect(taskNamed(await readDocument(page), 'Kickoff Meeting')['hyperlinkAddress']).toBe(SAFE)
     await page.waitForTimeout(1_000)
@@ -401,7 +401,7 @@ for (const [label, holding] of [['comment box (PR-53, PR-54)', COMMENT_BOX], ['t
       await commitField(page, holding.url, SAFE)
       await commitField(page, holding.url, ' JavaScript:alert(1)')
       expect(holding.read(await readDocument(page))['hyperlinkAddress'], 'the running address is not set').toBe(SAFE)
-      await expect.poll(async () => anyOf(await noticesOf(page), said('reasons', 'RS-97').text), { message: 'RS-97 is told', timeout: 5_000 }).toBe(true)
+      await expect.poll(async () => anyOf(await notificationsOf(page), said('reasons', 'RS-97').text), { message: 'RS-97 is told', timeout: 5_000 }).toBe(true)
       await page.keyboard.press('Escape')
       await settle(page)
       await commitField(page, holding.url, '')

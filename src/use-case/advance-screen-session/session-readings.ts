@@ -7,7 +7,7 @@ import type { DualCursorSide } from '../../entity/document-model/screen-state/sc
 import { emptySelection, type Selection } from '../../entity/document-model/selection/selection'
 import type { ScreenSession } from './advance-screen-session'
 import type { FileFlowQuestion, FileFlowSurfaceName, FileFlowValuesStateCarried, FileOperationState } from './file-flow-values'
-import type { StandingNotice } from './notice-values'
+import type { StandingNotification } from './notification-values'
 import { isHelpStandingIn, type ScreenValuesStateCarried } from './screen-values'
 
 export const OPEN_CHOOSER_ROW: FileFlowSurfaceName = 'U-56'
@@ -48,14 +48,14 @@ export function panelShowingIn(session: ScreenSession): PanelShowing {
 
 // Spec: NT-3, T-286
 /** @purity pure */
-export function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] {
-  const onScreen = session.notices.currentNoticeDisplayState
+export function standingNotificationsIn(session: ScreenSession): readonly StandingNotification[] {
+  const onScreen = session.notifications.currentNotificationDisplayState
   return onScreen.kind === 'shown' ? onScreen.standing : []
 }
 
 /** @purity pure */
 export function isDeliveringNoticesIn(session: ScreenSession): boolean {
-  return session.notices.currentChangeDeliveryState.kind === 'delivering'
+  return session.notifications.currentChangeDeliveryState.kind === 'delivering'
 }
 
 /** @purity pure */

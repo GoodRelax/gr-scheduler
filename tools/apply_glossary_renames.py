@@ -1060,7 +1060,7 @@ def self_test():
     for name in ('Fit All', 'Search Panel'):
         inv.add('t', 'k', name)
     fresh = name_heads.new_pairs(['Fit', 'Search Panel Rows', 'Fixed'], inv, set())
-    if [name_heads.pair_line(p) for p in fresh] != ['fit\tfitAll', 'searchPanel\tsearchPanelRows']:
+    if [name_heads.pair_line(p) for p in fresh] != ['fit\tfitAll', 'searchWindow\tsearchPanelRows']:
         bad += 1
         say('FAIL     head pairs of new labels %r' % fresh)
     a, b, c = {'key': 'a'}, {'key': 'b'}, {'key': 'c'}

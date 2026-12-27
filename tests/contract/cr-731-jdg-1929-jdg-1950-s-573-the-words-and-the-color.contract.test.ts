@@ -52,8 +52,8 @@ const PARTS = [
   'openPropertyRowHint',
   'cascadePrefix',
   'readOnlyReason',
-  'fixedNotice',
-  'refusedNotice',
+  'fixedTelling',
+  'refusedTelling',
 ]
 
 const entryOf = (specTableRowId: string): Record<string, any> => {

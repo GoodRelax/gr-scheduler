@@ -25,7 +25,7 @@ const MERGE_REASONS = ['RS-71', 'RS-72', 'RS-73'] as const
 // Why: read from the raised rows and from the words anywhere in the description, so RS-73 on its own surface counts too.
 /** @purity pure */
 function toldReasons(view: ScreenView): readonly string[] {
-  const raised = view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
+  const raised = view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
   const spoken = JSON.stringify(view)
   const worded = MERGE_REASONS.filter((row) => spoken.includes(reasonWords(row).text.ja))
   return [...new Set([...raised.filter((row) => (MERGE_REASONS as readonly string[]).includes(row)), ...worded])].sort()
@@ -36,8 +36,8 @@ function countOf(view: ScreenView, reason: string): number | null {
   const report = view.openModal as { readonly reportLines?: readonly { reason: string; count: number | null }[] } | null
   const line = report?.reportLines?.find((one) => one.reason === reason)
   if (line !== undefined) return line.count
-  for (const one of view.notices) {
-    const found = one.raisedNotices.find((two) => two.reason === reason)
+  for (const one of view.notifications) {
+    const found = one.raisedNotifications.find((two) => two.reason === reason)
     if (found !== undefined) return found.affectedCount
   }
   return null

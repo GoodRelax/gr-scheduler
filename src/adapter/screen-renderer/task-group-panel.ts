@@ -35,7 +35,7 @@ import {
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenSession } from '../../use-case/advance-screen-session/advance-screen-session'
 import { GROUP_GRID_LINE_WIDTH_PX, rulerClockRowsOf } from '../svg-renderer/svg-renderer'
-import { timeZoneAbbreviationOf } from './notices'
+import { timeZoneAbbreviationOf } from './notifications'
 import type {
   DisplayLanguage,
   RulerAbbreviation,

@@ -9,15 +9,15 @@ import {
   windowNormalBoxOf,
   type CommandItem,
   type ScreenPart,
-  type SearchPanelView,
+  type SearchWindowView,
   type VisibilityKey,
   type WindowName,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   NOT_STORED_RE_DIAGNOSE_WEIGHT,
-  NOT_STORED_SEARCH_PANEL_FONT_SIZES,
-  NOT_STORED_SEARCH_PANEL_SIZES,
+  NOT_STORED_SEARCH_WINDOW_FONT_SIZES,
+  NOT_STORED_SEARCH_WINDOW_SIZES,
   PAINT,
   anchoredEntry,
   boxStyle,
@@ -65,9 +65,9 @@ export { measuredWidthFloor, unmeasuredSizing, columnWidthPx, searchTableElement
 
 export { searchFilterMenuElement }
 
-export type SearchColumnView = SearchPanelView['columns'][number]
+export type SearchColumnView = SearchWindowView['columns'][number]
 
-type SearchRowView = SearchPanelView['rows'][number]
+type SearchRowView = SearchWindowView['rows'][number]
 
 export interface DrawnRow {
   readonly cells: readonly string[]
@@ -88,7 +88,7 @@ interface EntryPlace {
   readonly role: string
 }
 
-export type TableWindowView = Omit<SearchPanelView, 'table' | 'rows'> & {
+export type TableWindowView = Omit<SearchWindowView, 'table' | 'rows'> & {
   readonly rows: readonly DrawnRow[]
   readonly chosenAt?: number
   readonly toolEntries?: readonly CommandItem[]
@@ -110,9 +110,9 @@ export interface TableWindowIdentity {
 
 export type DrawnTable = Pick<TableWindowView, 'columns' | 'rows' | 'jumpAt' | 'glyphAt' | 'showAt' | 'showHeading' | 'chosenAt' | 'fixTable'>
 
-const SEARCH_PANEL_ROLE = 'Search Window'
+const SEARCH_WINDOW_ROLE = 'Search Window'
 
-const SEARCH_PANEL_IDENTITY: TableWindowIdentity = { window: 'searchPanel', role: SEARCH_PANEL_ROLE, visibilityColumn: 'SQ-10' }
+const SEARCH_WINDOW_IDENTITY: TableWindowIdentity = { window: 'searchWindow', role: SEARCH_WINDOW_ROLE, visibilityColumn: 'SQ-10' }
 
 const TOOL_LINE_STYLE = 'display:flex;align-items:center;flex:none;'
 
@@ -136,9 +136,9 @@ export const FIX_TABLE_ROLES = { proposals: 'Delay Fix Proposals', log: 'Delay F
 
 const DELAY_FIX_FOOTER_ROLE = 'Delay Fix Footer'
 
-const DELAY_FIX_NOTICE_ROLE = 'Delay Fix Notice'
+const DELAY_FIX_TELLING_ROLE = 'Delay Fix Telling'
 
-// Why: the entries line wraps between items as RW-4's summary does; the RW-17 notice takes its own line under it (RW-12).
+// Why: the entries line wraps between items as RW-4's summary does; the RW-17 telling takes its own line under it (RW-12).
 const FIX_FOOTER_STYLE = 'flex:none;display:flex;flex-direction:column;row-gap:0.25em;padding:0.25em 0.5em;'
 
 const FIX_FOOTER_LINE_STYLE = 'display:flex;flex-wrap:wrap;align-items:center;column-gap:0.5em;row-gap:0.25em;'
@@ -147,7 +147,7 @@ const FIX_LINE_STYLE = 'flex:none;display:flex;align-items:center;column-gap:0.5
 
 export const UID_JOIN = ','
 
-export const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES } = {
+export const FIX_COLUMN_WIDTH_ROWS: { readonly [column: string]: keyof typeof NOT_STORED_SEARCH_WINDOW_SIZES } = {
   'FM-4': 'S-481',
   'FM-5': 'S-478',
 }
@@ -195,7 +195,7 @@ export function cellStyle(): string {
 // Why: no cell is fixed by the host; the panes are (tablePaneStyle), so a scroll re-places no single cell.
 /** @purity pure */
 export function headerCellStyle(isBordered: boolean): string {
-  const clear = isBordered ? `padding-right:calc(${CELL_PADDING_EM}em + ${NOT_STORED_SEARCH_PANEL_SIZES['S-465']}px);` : ''
+  const clear = isBordered ? `padding-right:calc(${CELL_PADDING_EM}em + ${NOT_STORED_SEARCH_WINDOW_SIZES['S-465']}px);` : ''
   return `${cellStyle()}${clear}font-weight:normal;background:${PAINT.panel};cursor:pointer;`
 }
 
@@ -265,12 +265,12 @@ type SizeRatio = { readonly width: number; readonly height: number }
 
 // Spec: SV-9, SV-12, SV-13
 /** @purity pure */
-export function searchPanelBoxOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect {
-  return windowBoxOf(view.shown, searchPanelPlaceOf(view, defaultRatio), view.canvas, entranceOuterHeightPx())
+export function searchWindowBoxOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect {
+  return windowBoxOf(view.shown, searchWindowPlaceOf(view, defaultRatio), view.canvas, entranceOuterHeightPx())
 }
 
 /** @purity pure */
-export function searchPanelPlaceOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect {
+export function searchWindowPlaceOf(view: TableWindowView, defaultRatio: SizeRatio): ScreenRect {
   const canvas = view.canvas
   const size = { width: canvas.width * defaultRatio.width, height: canvas.height * defaultRatio.height }
   const defaultBox = { x: canvas.x, y: canvas.y + canvas.height - size.height, ...size }
@@ -280,7 +280,7 @@ export function searchPanelPlaceOf(view: TableWindowView, defaultRatio: SizeRati
 // Spec: SV-16, T-333
 // Trap: a step is a key's place in sizes; sizes not written in table T-333's order pick the wrong size.
 /** @purity pure */
-export function searchPanelFontPxOf(textSizeStep: number, sizes: { readonly [row: string]: number }): number {
+export function searchWindowFontPxOf(textSizeStep: number, sizes: { readonly [row: string]: number }): number {
   const fontPx = Object.values(sizes)[textSizeStep]
   if (fontPx === undefined) throw new RangeError(`table T-333 holds no step ${textSizeStep}`)
   return fontPx
@@ -368,24 +368,24 @@ function fixFooterElements(host: Document, footer: FixFooter | null | undefined,
   count.textContent = footer.count
   const line = made(host, 'div', FIX_FOOTER_LINE_STYLE)
   line.replaceChildren(count, ...footer.entries.map((item) => wordedEntry(host, item, at.anchors, at.role)))
-  if (footer.notice === null) {
+  if (footer.telling === null) {
     band.replaceChildren(line)
     return [band]
   }
-  const notice = part(host, 'div', DELAY_FIX_NOTICE_ROLE, '')
-  notice.textContent = footer.notice
-  band.replaceChildren(line, notice)
+  const telling = part(host, 'div', DELAY_FIX_TELLING_ROLE, '')
+  telling.textContent = footer.telling
+  band.replaceChildren(line, telling)
   return [band]
 }
 
 // Spec: U-64, U-66, FR-134, FR-151, T-330, T-346
 /** @purity non-pure */
-export function searchPanelElement(
+export function searchWindowElement(
   host: Document,
   view: TableWindowView,
   placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing?: ColumnSizing; readonly rows?: RowsShown },
   anchors: Map<string, HTMLElement>,
-  role: string = SEARCH_PANEL_ROLE,
+  role: string = SEARCH_WINDOW_ROLE,
 ): HTMLElement {
   const panel = part(host, 'div', role, boxStyle(placed.box) + windowStyle())
   const entries = { before: view.tableEntries, titled: view.titleEntries }
@@ -551,7 +551,7 @@ interface PanelKeepers {
 function drawnAnew(host: Document, layer: HTMLElement, panel: TableWindowView, placed: { readonly box: ScreenRect; readonly fontPx: number; readonly sizing: ColumnSizing }, keepers: PanelKeepers): void {
   const menuPlace = panel.filterMenu === null ? null : filterMenuPlaceIn(layer.firstElementChild as HTMLElement | null, panel.filterMenu.column)
   const shown = keepers.rows.shownFor(panel, placed.fontPx, placed.box.height)
-  const drawn = searchPanelElement(host, panel, { ...placed, rows: shown }, keepers.anchors, keepers.role)
+  const drawn = searchWindowElement(host, panel, { ...placed, rows: shown }, keepers.anchors, keepers.role)
   keepers.filterLines.hold(drawn, panel.filterMenu, placed.fontPx)
   placeDrawnPanel(layer, drawn, panel, keepers.keepFilterSearch, menuPlace)
   const tableBox = panel.shown === 'minimized' ? null : drawn.querySelector<HTMLElement>(`[${TABLE_BOX_ATTRIBUTE}]`)
@@ -562,7 +562,7 @@ function drawnAnew(host: Document, layer: HTMLElement, panel: TableWindowView, p
 // Spec: FR-151, SV-5, SV-9, SV-16, SV-18, IF-9
 // Trap: the table alone when nothing else moved; a rebuilt word field loses the caret and the typed word.
 /** @purity non-pure */
-export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_PANEL_IDENTITY, onRowsMoved: () => void = () => undefined) {
+export function searchWindowPainter(host: Document, layer: HTMLElement, onWordTyped: () => void, identity = SEARCH_WINDOW_IDENTITY, onRowsMoved: () => void = () => undefined) {
   let frameDrawn = ''
   let tableDrawn = ''
   let placed: PlacedWindow | null = null
@@ -586,7 +586,7 @@ export function searchPanelPainter(host: Document, layer: HTMLElement, onWordTyp
       layer.replaceChildren()
       return
     }
-    const fontPx = searchPanelFontPxOf(panel.textSizeStep, NOT_STORED_SEARCH_PANEL_FONT_SIZES)
+    const fontPx = searchWindowFontPxOf(panel.textSizeStep, NOT_STORED_SEARCH_WINDOW_FONT_SIZES)
     const sizing = sizes.sizingOf(panel, fontPx)
     // Why: not the word: only typing changes it, and the typed field already holds it.
     const frameKey = JSON.stringify({ ...panel, rows: [], columns: [], at: null, size: null, canvas: null, word: null, rowRevealed: null })

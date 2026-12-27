@@ -75,12 +75,12 @@ describe('CR-666 -- the manuscript these cases are driven by', () => {
 type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosisReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
 
 const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
-  isNoticeStanding: false,
+  isNotificationStanding: false,
   isTextEntryUnsettled: false,
   isConfirmationStanding: false,
   isSurfaceOpen: false,
   isDragInProgress: false,
-  isSearchPanelStanding: false,
+  isSearchWindowStanding: false,
   isHelpStanding: false,
   isDelayDiagnosisReportStanding: false,
   isResourceListStanding: false,
@@ -101,13 +101,13 @@ const on = (...flags: readonly Flag[]): EscapeContext => {
 
 // Spec: IN-4
 const RUNGS_ABOVE_FULL_SCREEN: readonly (readonly [string, Flag, EscapeTarget])[] = [
-  ['a standing notice', 'isNoticeStanding', 'notice'],
+  ['a standing notification', 'isNotificationStanding', 'notification'],
   ['an unsettled text entry', 'isTextEntryUnsettled', 'textEntry'],
   ['a standing confirmation', 'isConfirmationStanding', 'confirmation'],
   ['an open surface', 'isSurfaceOpen', 'surface'],
   ['a gesture in flight', 'isDragInProgress', 'gesture'],
-  ['the search panel', 'isSearchPanelStanding', 'searchPanel'],
-  ['the help modal', 'isHelpStanding', 'helpModal'],
+  ['the search panel', 'isSearchWindowStanding', 'searchWindow'],
+  ['the help modal', 'isHelpStanding', 'helpWindow'],
   ['the delay diagnostics report', 'isDelayDiagnosisReportStanding', 'delayDiagnosisReport'],
   ['the properties panel', 'isPropertiesPanelOpen', 'propertiesPanel'],
   ['an armed tool', 'isArmed', 'armed'],
@@ -129,7 +129,7 @@ describe(`IN-4 (MUST): ${IN_4_ORDER}`, () => {
   it('full screen with every other rung on: full screen is still not the answer', () => {
     const all = RUNGS_ABOVE_FULL_SCREEN.map(([, flag]) => flag)
     expect(escapeTarget(on(...all, 'isFullScreen'))).not.toBe('fullScreen')
-    expect(escapeTarget(on(...all, 'isFullScreen'))).toBe('notice')
+    expect(escapeTarget(on(...all, 'isFullScreen'))).toBe('notification')
   })
 })
 

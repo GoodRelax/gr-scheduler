@@ -49,8 +49,8 @@ const BROKEN_WRITES: readonly { readonly why: string; readonly step: WriteStep; 
 ]
 
 const reasonsOf = (built: ShellStage): readonly string[] =>
-  built.last().notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
-const textsOf = (built: ShellStage): readonly string[] => built.last().notices.map((one) => one.text)
+  built.last().notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
+const textsOf = (built: ShellStage): readonly string[] => built.last().notifications.map((one) => one.text)
 const documentText = (built: ShellStage): string => jsonFromDocument(built.loop.document())
 
 function withHandle(file: StandInFile, changed: Partial<FileHandle>): StandInFile {

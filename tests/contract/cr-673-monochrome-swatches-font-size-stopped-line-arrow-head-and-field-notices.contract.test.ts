@@ -1,4 +1,4 @@
-// CR-673 spec-only cases: FR-041 gray hue swatches, the IC-127 word, FR-109 stopped actual line, PK-4 head width, IF-9 notices.
+// CR-673 spec-only cases: FR-041 gray hue swatches, the IC-127 word, FR-109 stopped actual line, PK-4 head width, IF-9 notifications.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -66,7 +66,7 @@ const FR_109_STOPPED =
   '`GRS` は、実績を隠しているときも実績が無いときも、3 段目を取っておくこと。'
 const FR_109_STOPPED_LINE =
   '`Task` が中断している間、`GRS` は、線だけの形の実績の線を、停止日で矢じり（ダンベルは終わりの点）を付けずに止めること。'
-const IF_9_NOTICES = '文字入力を受ける欄で編集が始まったことと終わったことを、その欄が名乗る行 ID とともに知らせ'
+const IF_9_NOTIFICATIONS = '文字入力を受ける欄で編集が始まったことと終わったことを、その欄が名乗る行 ID とともに知らせ'
 const IF_9_HAND_OVER =
   '`WS-2`）は、この状態を読み、宿主に問わない。⛔ 読む側は、状態を読む前に届いている知らせをすべてステートマシンへ渡すこと（MUST）'
 const PK_4_HEAD = '矢じりの幅（軸に直角の広さ）は一辺の 4 分の 1 とする（一辺を 24 に割った格子で 6）'
@@ -77,7 +77,7 @@ describe('CR-673 -- the clauses these cases are driven by', () => {
       expect(REQUIREMENTS, clause).toContain(clause)
     }
     expect(REQUIREMENTS, 'the retired FR-041 exception is gone').not.toContain('見本にモノクロ（`S-74`）を効かせてはならない')
-    for (const clause of [IF_9_NOTICES, IF_9_HAND_OVER]) expect(DESIGN, clause).toContain(clause)
+    for (const clause of [IF_9_NOTIFICATIONS, IF_9_HAND_OVER]) expect(DESIGN, clause).toContain(clause)
     expect(unbroken(rowOf('T-269', 'PK-4').cells.join(' '))).toContain(PK_4_HEAD)
   })
 })
@@ -158,7 +158,7 @@ const READINGS_BASE = {
   selectedResourceUids: [],
   propertiesSubject: null,
   propertiesShowing: 'documentSettings',
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -203,7 +203,7 @@ const EMPTY_VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView
@@ -550,12 +550,12 @@ function raise(built: Stage, node: FakeElement, type: string): void {
   }
 }
 
-describe(`CR-673 IF-9 "${IF_9_NOTICES}"`, () => {
-  it('the surface carries no unsettled-text question; the notices are its only word on an open field', () => {
+describe(`CR-673 IF-9 "${IF_9_NOTIFICATIONS}"`, () => {
+  it('the surface carries no unsettled-text question; the notifications are its only word on an open field', () => {
     const built = wire({ preference: 'light', hue: S_73_DEFAULT }, HEADER_HEIGHT)
     const surface = surfaceOf(built)
     expect('hasUnsettledTextEntry' in surface, 'the retired seam is gone').toBe(false)
-    expect(typeof surface.readFieldEditNotices).toBe('function')
+    expect(typeof surface.readFieldEditNotifications).toBe('function')
   })
 
   it('entering a field tells began with its row, leaving it tells ended with its row', () => {
@@ -563,7 +563,7 @@ describe(`CR-673 IF-9 "${IF_9_NOTICES}"`, () => {
     const surface = surfaceOf(built)
     surface.showScreenView({ ...EMPTY_VIEW, propertiesPanel: PANEL })
     const read = (): readonly { kind: string; row: string }[] =>
-      (surface.readFieldEditNotices?.() ?? []).map((one) => ({ kind: one.kind, row: one.row }))
+      (surface.readFieldEditNotifications?.() ?? []).map((one) => ({ kind: one.kind, row: one.row }))
     expect(read(), 'nothing open yet').toEqual([])
     const control = descendants(oneByRole(built.root(), U_25)).find(
       (one) => (one.tagName === 'INPUT' || one.tagName === 'TEXTAREA') && one.getAttribute('data-field-row') === TYPED_ROW,
@@ -574,6 +574,6 @@ describe(`CR-673 IF-9 "${IF_9_NOTICES}"`, () => {
     expect(read()).toEqual([{ kind: 'began', row: TYPED_ROW }])
     raise(built, control, 'focusout')
     expect(read()).toEqual([{ kind: 'ended', row: TYPED_ROW }])
-    expect(read(), 'a read takes the notices').toEqual([])
+    expect(read(), 'a read takes the notifications').toEqual([])
   })
 })

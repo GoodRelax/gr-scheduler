@@ -13,7 +13,7 @@ import {
   type InputContext,
   type PointerPress,
   type TranslatedInput,
-  NOTICE_REASON_OF_SPENT_ENTRANCE,
+  NOTIFICATION_REASON_OF_SPENT_ENTRANCE,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { parentTaskResolutionsOf } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection, selectionOfAll, type Selection } from '../../src/entity/document-model/selection/selection'
@@ -23,9 +23,9 @@ import {
   advanceScreenSession,
   emptyScreenSession,
   type ScreenSession,
-  noticeReasonOfRefusals,
+  notificationReasonOfRefusals,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NOTICE_DISPLAY_OF_REASON } from '../../src/use-case/advance-screen-session/notice-values'
+import { NOTIFICATION_DISPLAY_OF_REASON } from '../../src/use-case/advance-screen-session/notification-values'
 import {
   arrowOf,
   barOf,
@@ -324,18 +324,18 @@ describe('PTL-3 / PTL-5 .. PTL-8 -- armed, a release picks and a drag links', ()
     const scene = sceneOf(DRAWN, pick(task(P), task(C)), true)
     const done = gesture(scene, centerOf(barOf(scene, C)), centerOf(barOf(scene, F)))
     expect(actionOf(done.out)).toEqual({ kind: 'tellEntryHasNothingToDo', situation: 'childInBatchWouldFormALoop' })
-    expect(NOTICE_REASON_OF_SPENT_ENTRANCE.childInBatchWouldFormALoop).toBe('RS-95')
-    expect(NOTICE_DISPLAY_OF_REASON['RS-95']).toBe('autoDismiss')
+    expect(NOTIFICATION_REASON_OF_SPENT_ENTRANCE.childInBatchWouldFormALoop).toBe('RS-95')
+    expect(NOTIFICATION_DISPLAY_OF_REASON['RS-95']).toBe('autoDismiss')
     expect(writeGroupsOf(done.out)).toEqual([])
   })
 
   // Spec: IMPS-1422, RS-55
-  it('IMPS-1422 / RS-55: one child dragged under its own child goes on to CM-105, whose HM-4 refusal shows no notice', () => {
+  it('IMPS-1422 / RS-55: one child dragged under its own child goes on to CM-105, whose HM-4 refusal shows no notification', () => {
     const scene = sceneOf(DRAWN, pick(task(P)), true)
     const done = gesture(scene, centerOf(barOf(scene, P)), centerOf(barOf(scene, F)))
     expect(writeGroupsOf(done.out).flat()).toEqual([{ type: 'editTask', taskUid: P, set: { parentTaskUid: F } }])
     const refusal = { command: 'CM-105', rule: 'HM-4', reasonCategory: 'taskParentCycle' }
-    expect(noticeReasonOfRefusals([refusal] as never)).toBe('RS-55')
-    expect(NOTICE_DISPLAY_OF_REASON['RS-55']).toBe('hide')
+    expect(notificationReasonOfRefusals([refusal] as never)).toBe('RS-55')
+    expect(NOTIFICATION_DISPLAY_OF_REASON['RS-55']).toBe('hide')
   })
 })

@@ -10,7 +10,7 @@ import type {
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
-import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { Notification, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameLoop } from '../../src/framework/single-html-shell/frame-loop'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
@@ -355,7 +355,7 @@ function bench(): Bench {
   const loop = frameLoop({ showMarqueeOverlaySvg: () => undefined, showBeneathPicture: () => undefined }, templateCopy() as unknown as Document, { width: 1000, height: 700, appHeaderHeight: 56, scrollbarThickness: 8 }, { surface, language: 'ja' }, store)
   frames()
   const pressOn = async (at: Partial<ScreenPart> & { part: string }): Promise<void> => {
-    part = { entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null, ...at } as ScreenPart
+    part = { entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null, ...at } as ScreenPart
     loop.receiveInput(pointer('down'))
     loop.receiveInput(pointer('up'))
     part = null
@@ -405,8 +405,8 @@ const titled = (root: Group): void => {
 }
 const titleOf = (document: Document): unknown => (document.scheduleData.project as unknown as Group)['title']
 
-const toldOf = (view: ScreenView, row: string): Notice | undefined =>
-  view.notices.find((one) => one.text === wordsOf(row).text)
+const toldOf = (view: ScreenView, row: string): Notification | undefined =>
+  view.notifications.find((one) => one.text === wordsOf(row).text)
 
 describe('FR-073 through the shell -- a newer document opened and saved', () => {
   // Spec: IMPS-1000, IMPS-1003, FR-361

@@ -151,7 +151,7 @@ function bench(document: Document): Bench {
   return {
     loop,
     pressIc15: () => {
-      part = { part: 'App Header', entry: 'IC-15', format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart
+      part = { part: 'App Header', entry: 'IC-15', format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart
       loop.receiveInput(pointer('down'))
       loop.receiveInput(pointer('up'))
       part = null

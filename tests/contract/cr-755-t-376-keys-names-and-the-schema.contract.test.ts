@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
-import { timeZoneAbbreviationOf, timeZoneLinesOf, zoneOffsetTextOf } from '../../src/adapter/screen-renderer/notices'
+import { timeZoneAbbreviationOf, timeZoneLinesOf, zoneOffsetTextOf } from '../../src/adapter/screen-renderer/notifications'
 import {
   PRINTED_TIME_ZONE,
   TIME_ZONE_ROWS,

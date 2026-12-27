@@ -66,7 +66,7 @@ function boxesOf(built: ShellStage): readonly unknown[] {
 
 /** @purity pure */
 function toldOf(built: ShellStage, reason: string): readonly string[] {
-  return built.last().notices.filter((one) => one.raisedNotices.some((raised) => raised.reason === reason)).map((one) => one.text)
+  return built.last().notifications.filter((one) => one.raisedNotifications.some((raised) => raised.reason === reason)).map((one) => one.text)
 }
 
 /** @purity pure */

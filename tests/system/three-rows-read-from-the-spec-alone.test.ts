@@ -185,7 +185,7 @@ const TASK_GROUP_IS_NOT_A_TARGET = (() => {
 // Spec: IN-4
 // Why: read out of the cell, so the order asserted below is the manuscript's, not a copy.
 const ESC_TIERS: readonly { readonly key: string; readonly word: string }[] = [
-  { key: 'notice', word: String.fromCharCode(0x51fa, 0x3066, 0x3044, 0x308b, 0x901a, 0x77e5) },
+  { key: 'notification', word: String.fromCharCode(0x51fa, 0x3066, 0x3044, 0x308b, 0x901a, 0x77e5) },
   { key: 'face', word: String.fromCharCode(0x958b, 0x3044, 0x3066, 0x3044, 0x308b, 0x9762) },
   { key: 'holding', word: String.fromCharCode(0x69cb, 0x3048) },
 ]
@@ -435,9 +435,9 @@ async function readConfirmation(page: Page): Promise<string[]> {
 
 // Spec: T-037
 /** @purity semi-pure-mutable */
-async function readNotices(page: Page): Promise<string[]> {
+async function readNotifications(page: Page): Promise<string[]> {
   return page.evaluate(() =>
-    // Trap: the role is Notification Area; asking for a role called Notice finds none and a
+    // Trap: the role is Notification Area; asking for a role called Notification finds none and a
     // defect looks fixed.
     Array.from(document.querySelectorAll('[data-role]'))
       .filter((marked) => (marked.getAttribute('data-role') ?? '').includes('Notification'))
@@ -689,25 +689,25 @@ test('IN-4: with a face up and a holding armed, one Esc closes the face and leav
 
 // Spec: IN-4, NT-8, HF-10, IC-74, RS-31, FR-029, T-328, T-329
 // Why: HF-10 is dim only while no task group is undrawn (the zoom counts too), so one press
-// first draws every task group (T-328 expandBelowPressed); T-233 hides RS-31, so an unreadable drop raises the notice.
-test('IN-4: with a notice up and a holding armed, one Esc clears the notice only', async () => {
+// first draws every task group (T-328 expandBelowPressed); T-233 hides RS-31, so an unreadable drop raises the notification.
+test('IN-4: with a notification up and a holding armed, one Esc clears the notification only', async () => {
   test.setTimeout(180_000)
   expect(
-    escOrderOf('notice'),
-    'table T-028 row IN-4 still puts a raised notice ahead of a holding',
+    escOrderOf('notification'),
+    'table T-028 row IN-4 still puts a raised notification ahead of a holding',
   ).toBeLessThan(escOrderOf('holding'))
 
   const opened = await openTheApp()
   const page = opened.page
   try {
-    // Step: set up a picture in which every task group is drawn, then clear any notice it raised
+    // Step: set up a picture in which every task group is drawn, then clear any notification it raised
     expect(
       await pressEntrance(page, UNFOLD_ALL_ENTRANCE),
       `the entrance ${UNFOLD_ALL_ENTRANCE} is on the screen`,
     ).toBe(true)
-    if ((await readNotices(page)).length > 0) await page.keyboard.press('Escape')
+    if ((await readNotifications(page)).length > 0) await page.keyboard.press('Escape')
     await expect
-      .poll(async () => (await readNotices(page)).length, 'NT-8: the notice the set-up press may have raised is still standing')
+      .poll(async () => (await readNotifications(page)).length, 'NT-8: the notification the set-up press may have raised is still standing')
       .toBe(0)
 
     await arm(page, COMMENT_BOX_ENTRANCE)
@@ -721,7 +721,7 @@ test('IN-4: with a notice up and a holding armed, one Esc clears the notice only
       }
     })
     await expect
-      .poll(async () => (await readNotices(page)).length, 'FR-076 / RS-11: dropping notes.txt told no reason')
+      .poll(async () => (await readNotifications(page)).length, 'FR-076 / RS-11: dropping notes.txt told no reason')
       .toBeGreaterThan(0)
     expect(
       await armingOf(page, COMMENT_BOX_ENTRANCE),
@@ -729,7 +729,7 @@ test('IN-4: with a notice up and a holding armed, one Esc clears the notice only
     ).toBe('true')
 
     await page.keyboard.press('Escape')
-    await expect.poll(async () => (await readNotices(page)).length, 'IN-4 / NT-8: the first Esc cleared the notice').toBe(0)
+    await expect.poll(async () => (await readNotifications(page)).length, 'IN-4 / NT-8: the first Esc cleared the notification').toBe(0)
     expect(
       await armingOf(page, COMMENT_BOX_ENTRANCE),
       'IN-4: the first Esc consumed ONE tier, so the holding is still armed',

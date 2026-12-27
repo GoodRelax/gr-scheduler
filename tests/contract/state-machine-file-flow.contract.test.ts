@@ -56,7 +56,7 @@ function regionNamed(name: string): RawRegion {
 }
 
 const FLOW = regionNamed('fileFlow')
-const OTHER_REGIONS = ['screen', 'notices', 'gesture'] as const
+const OTHER_REGIONS = ['screen', 'notifications', 'gesture'] as const
 
 // Spec: T-290
 function fieldOf(machineName: string): string {
@@ -257,8 +257,8 @@ function expectedEffect(branch: StateEffect, flow: Loose, event: Loose): Loose {
   switch (branch.effect) {
     case 'raiseFlowSurface':
       return { type: 'raiseFlowSurface', surfaceName: branch.effectArgument }
-    case 'raiseNotice':
-      return { type: 'raiseNotice', reason: branch.effectArgument }
+    case 'raiseNotification':
+      return { type: 'raiseNotification', reason: branch.effectArgument }
     case 'readDocumentFile':
       return { type: 'readDocumentFile', openRoute: event['type'] === 'agentDocumentHanded' ? 'handed' : event['openRoute'] }
     case 'writeDocumentFile':
@@ -460,7 +460,7 @@ describe('SD-3 (T-290): every fileFlow state (both machines crossed, root values
   })
 })
 
-describe('SS-5: screen, notices and gesture events leave the fileFlow region at the same reference', () => {
+describe('SS-5: screen, notifications and gesture events leave the fileFlow region at the same reference', () => {
   const sample: Record<string, unknown> = {
     surfaceName: 'U-56',
     target: 'surface',

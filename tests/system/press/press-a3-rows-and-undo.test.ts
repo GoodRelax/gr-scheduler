@@ -39,7 +39,7 @@ const wouldWarn = (): Promise<boolean> =>
     return asking.defaultPrevented
   })
 
-const notices = (): Promise<string> => page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => (one.textContent ?? '').trim()).join(' | '))
+const notifications = (): Promise<string> => page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => (one.textContent ?? '').trim()).join(' | '))
 
 // Spec: GR-20
 const chooseRow = async (id: string): Promise<void> => {
@@ -74,18 +74,18 @@ test('DFC-1240: a row whose task has a WBS child on another row is copied withou
   await page.keyboard.press('Control+c')
   await page.keyboard.press('Escape')
   await settle(page)
-  const noticesBefore = await notices()
+  const notificationsBefore = await notifications()
   await page.keyboard.press('Control+v')
   await settle(page)
   const after = await readDocument(page)
   const newGroups = after.scheduleData.taskGroups.filter((g) => g['id'] !== a && g['id'] !== b)
   const newTasks = after.scheduleData.tasks.filter((t) => t['uid'] !== 1 && t['uid'] !== 2)
-  const said = await notices()
-  test.info().annotations.push({ type: 'measured', description: `after Ctrl+C on Row A and Ctrl+V with nothing chosen: task groups ${before.scheduleData.taskGroups.length} -> ${after.scheduleData.taskGroups.length} (new ${newGroups.map((g) => String(g['name'])).join(', ')}); new tasks ${newTasks.map((t) => `${String(t['name'])} on ${String(t['grs']?.['taskGroupId']).slice(-4)}`).join(', ') || 'none'}; notices before "${noticesBefore}" after "${said}"` })
+  const said = await notifications()
+  test.info().annotations.push({ type: 'measured', description: `after Ctrl+C on Row A and Ctrl+V with nothing chosen: task groups ${before.scheduleData.taskGroups.length} -> ${after.scheduleData.taskGroups.length} (new ${newGroups.map((g) => String(g['name'])).join(', ')}); new tasks ${newTasks.map((t) => `${String(t['name'])} on ${String(t['grs']?.['taskGroupId']).slice(-4)}`).join(', ') || 'none'}; notifications before "${notificationsBefore}" after "${said}"` })
   expect(newGroups.length, 'one row is pasted').toBe(1)
   expect(newTasks.map((t) => t['name']), 'only the copy of the row\'s own task is made').toEqual(['Parent work'])
   expect(newTasks[0]?.['grs']?.['taskGroupId'], 'the copy stands on the new row').toBe(newGroups[0]?.['id'])
-  expect(said, 'no refusal is told').toBe(noticesBefore)
+  expect(said, 'no refusal is told').toBe(notificationsBefore)
 })
 
 // Spec: DU-2, FR-033, AT-153

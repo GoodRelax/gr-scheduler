@@ -7,13 +7,13 @@ import type { PlanRefusal, ReplacementRefusal } from '../apply-document-change/a
 import type { Refusal } from '../edit-document/edit-document'
 import type { ScreenSession, SessionEvent } from './advance-screen-session'
 import type { FileFlowQuestion } from './file-flow-values'
-import { NOTICE_DISPLAY_OF_REASON, type NoticeReason } from './notice-values'
+import { NOTIFICATION_DISPLAY_OF_REASON, type NotificationReason } from './notification-values'
 
 // Why: what the FR-023 check refuses is told by the refusing row (table T-220, or a limit row of table T-233).
-export type ImportRefusalRow = Extract<NoticeReason, `IV-${string}` | 'RS-15' | 'RS-78' | 'RS-79' | 'RS-80' | 'RS-81'>
+export type ImportRefusalRow = Extract<NotificationReason, `IV-${string}` | 'RS-15' | 'RS-78' | 'RS-79' | 'RS-80' | 'RS-81'>
 
-export type StartupNoticeReason =
-  | Extract<NoticeReason, 'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-51' | 'RS-52' | 'RS-63' | 'RS-64' | 'RS-67' | 'RS-112'>
+export type StartupNotificationReason =
+  | Extract<NotificationReason, 'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-51' | 'RS-52' | 'RS-63' | 'RS-64' | 'RS-67' | 'RS-112'>
   | ImportRefusalRow
 
 export const CONFIRMATION_MANNER = 'NT-7'
@@ -24,8 +24,8 @@ const DISCARD_QUESTION: ConfirmationQuestion = 'QN-5'
 
 const GRS_RESET_QUESTION: ConfirmationQuestion = 'QN-11'
 
-const NOTICE_REASON_OF_WRITE_REFUSAL: Readonly<
-  Record<PlanRefusal['reason'] | ReplacementRefusal['reason'], NoticeReason | null>
+const NOTIFICATION_REASON_OF_WRITE_REFUSAL: Readonly<
+  Record<PlanRefusal['reason'] | ReplacementRefusal['reason'], NotificationReason | null>
 > = {
   staleStamp: 'RS-6',
   dragInProgress: 'RS-7',
@@ -40,7 +40,7 @@ const NOTICE_REASON_OF_WRITE_REFUSAL: Readonly<
 }
 
 interface RefusalSituation {
-  readonly reason: NoticeReason
+  readonly reason: NotificationReason
   readonly command: string | null
   readonly rule: string
   readonly reasonCategory?: Refusal['reasonCategory']
@@ -66,7 +66,7 @@ const REFUSAL_SITUATIONS: readonly RefusalSituation[] = [
 
 // Spec: IMPS-338, IMPS-1422, IMPS-1125, IMPS-1130
 /** @purity pure */
-function situationReasonOf(one: Refusal): NoticeReason | null {
+function situationReasonOf(one: Refusal): NotificationReason | null {
   for (const situation of REFUSAL_SITUATIONS) {
     if (situation.rule !== one.rule) continue
     if (situation.command !== null && situation.command !== one.command) continue
@@ -80,16 +80,16 @@ function situationReasonOf(one: Refusal): NoticeReason | null {
 
 // Spec: T-233, WS-3, RS-10, RW-17, IMPS-1130
 /** @purity pure */
-export function noticeReasonOfRefusals(refusals: readonly Refusal[]): NoticeReason {
+export function notificationReasonOfRefusals(refusals: readonly Refusal[]): NotificationReason {
   const first = refusals.length > 0 ? situationReasonOf(refusals[0] as Refusal) : null
   return first !== null && refusals.every((one) => situationReasonOf(one) === first) ? first : 'RS-10'
 }
 
 /** @purity pure */
-export function reasonOfWriteRefusal(refusal: PlanRefusal | ReplacementRefusal): NoticeReason | null {
-  if (refusal.step === 'WS-3' && refusal.reason === 'refused') return noticeReasonOfRefusals(refusal.refusals)
+export function reasonOfWriteRefusal(refusal: PlanRefusal | ReplacementRefusal): NotificationReason | null {
+  if (refusal.step === 'WS-3' && refusal.reason === 'refused') return notificationReasonOfRefusals(refusal.refusals)
   if (refusal.step === 'WS-3' && refusal.reason === 'importRefused') return reasonOfImportRefusal(refusal.refusal)
-  return NOTICE_REASON_OF_WRITE_REFUSAL[refusal.reason]
+  return NOTIFICATION_REASON_OF_WRITE_REFUSAL[refusal.reason]
 }
 
 type ImportRefusal = Extract<ReplacementRefusal, { readonly reason: 'importRefused' }>['refusal']
@@ -98,41 +98,41 @@ const IMPORT_CANCELED_RULE: ImportRefusal['rule'] = 'MG-6'
 
 // Spec: OP-20, MG-6, RS-15, IMPS-1134
 /** @purity pure */
-export function reasonOfImportRefusal(refusal: ImportRefusal): NoticeReason | null {
+export function reasonOfImportRefusal(refusal: ImportRefusal): NotificationReason | null {
   if (refusal.rule === IMPORT_CANCELED_RULE) return null
-  return Object.hasOwn(NOTICE_DISPLAY_OF_REASON, refusal.rule) ? (refusal.rule as NoticeReason) : UNLISTED_IMPORT_REFUSAL_ROW
+  return Object.hasOwn(NOTIFICATION_DISPLAY_OF_REASON, refusal.rule) ? (refusal.rule as NotificationReason) : UNLISTED_IMPORT_REFUSAL_ROW
 }
 
-export const RECOUNTED_PERCENT_COMPLETE_REASON: NoticeReason = 'RS-52'
+export const RECOUNTED_PERCENT_COMPLETE_REASON: NotificationReason = 'RS-52'
 
-export const HEIGHT_CEILING_REASON: NoticeReason = 'RS-43'
+export const HEIGHT_CEILING_REASON: NotificationReason = 'RS-43'
 
-export const PROMPT_COPIED_REASON: NoticeReason = 'RS-65'
+export const PROMPT_COPIED_REASON: NotificationReason = 'RS-65'
 
-export const COPY_REFUSED_REASON: NoticeReason = 'RS-15'
+export const COPY_REFUSED_REASON: NotificationReason = 'RS-15'
 
-export const PICTURE_COPIED_REASON: NoticeReason = 'RS-68'
+export const PICTURE_COPIED_REASON: NotificationReason = 'RS-68'
 
-export const SEAM_ABSENT_REASON: NoticeReason = 'RS-3'
+export const SEAM_ABSENT_REASON: NotificationReason = 'RS-3'
 
-const NO_WORKING_WEEKDAY_REASON: Extract<NoticeReason, 'RS-21'> = 'RS-21'
+const NO_WORKING_WEEKDAY_REASON: Extract<NotificationReason, 'RS-21'> = 'RS-21'
 
-export const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24'
+export const STACK_SAFETY_CAP_REASON: NotificationReason = 'RS-24'
 
-export const NOTHING_TO_DO_REASON: NoticeReason = 'RS-27'
+export const NOTHING_TO_DO_REASON: NotificationReason = 'RS-27'
 
-export const WORKING_TIMES_UNLIKE_DAY_REASON: NoticeReason = 'RS-89'
+export const WORKING_TIMES_UNLIKE_DAY_REASON: NotificationReason = 'RS-89'
 
 const UNLISTED_IMPORT_REFUSAL_ROW: ImportRefusalRow = 'RS-15'
 
 // Spec: IMPS-1134, FR-076
 /** @purity pure */
-export function noticeCountsOfImportRefusals(
+export function notificationCountsOfImportRefusals(
   refusals: readonly { readonly rule: string }[],
 ): ReadonlyMap<ImportRefusalRow, number> {
   const counts = new Map<ImportRefusalRow, number>()
   for (const one of refusals) {
-    const row = Object.hasOwn(NOTICE_DISPLAY_OF_REASON, one.rule) ? (one.rule as ImportRefusalRow) : UNLISTED_IMPORT_REFUSAL_ROW
+    const row = Object.hasOwn(NOTIFICATION_DISPLAY_OF_REASON, one.rule) ? (one.rule as ImportRefusalRow) : UNLISTED_IMPORT_REFUSAL_ROW
     counts.set(row, (counts.get(row) ?? 0) + 1)
   }
   return counts
@@ -140,7 +140,7 @@ export function noticeCountsOfImportRefusals(
 
 // Spec: FR-088, IV-17
 /** @purity pure */
-export function noWorkingWeekdayReason(hasNoWorkingWeekday: boolean): StartupNoticeReason | null {
+export function noWorkingWeekdayReason(hasNoWorkingWeekday: boolean): StartupNotificationReason | null {
   return hasNoWorkingWeekday ? NO_WORKING_WEEKDAY_REASON : null
 }
 

@@ -766,7 +766,7 @@
    "target": "ApplyDocumentChange",
    "arrow": "dependency",
    "label": "write refusals",
-   "description": "reads the write refusal types to name the notice reason each one raises (CR-921)"
+   "description": "reads the write refusal types to name the notification reason each one raises (CR-921)"
   },
   {
    "source": "AdvanceScreenSession",

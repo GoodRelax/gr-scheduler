@@ -59,7 +59,7 @@ describe('T-386 -- what an assignee edit leaves', () => {
     expect((data().assignments ?? []).map((one) => one['resourceUid']), 'premise: CD-1 took the assignment of Task 1').toEqual([42])
     expect(write({ type: 'editTask', taskUid: 2, set: { name: 'Integration test' } }).isAccepted).toBe(true)
     expect((data().resources ?? []).map((one) => one['uid']).sort()).toEqual([41, 42])
-    expect(built.notices(), 'nothing is told about Anna').toEqual([])
+    expect(built.notifications(), 'nothing is told about Anna').toEqual([])
   })
 
   // Spec: IMPS-199

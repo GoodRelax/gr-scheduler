@@ -155,7 +155,7 @@ function readingsOf(settings: DocumentSettings, showing: 'documentSettings' | 's
     selectedResourceUids: [],
     propertiesSubject: null,
     propertiesShowing: showing,
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -248,7 +248,7 @@ const EMPTY_VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView

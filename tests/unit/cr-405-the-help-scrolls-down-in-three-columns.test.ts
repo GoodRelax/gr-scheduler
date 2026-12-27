@@ -9,12 +9,12 @@ import type { HumanInput, KeyInput } from '../../src/adapter/input-command-trans
 import type { Document } from '../../src/entity/document-model/document/document'
 import type {
   DisplayLanguage,
-  HelpModal,
+  HelpWindow,
   OpenModal,
   ScreenSurface,
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { helpModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
+import { helpWindowFromSession } from '../../src/adapter/screen-renderer/open-modals'
 import { keysWords } from '../../src/adapter/screen-renderer/tooltips'
 import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
 import type { DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
@@ -256,13 +256,13 @@ const rootOf = (language: DisplayLanguage): ScreenSession => ({
 
 const HELP_SURFACE = 'Help Window'
 
-function helpModal(language: DisplayLanguage): HelpModal {
+function helpWindow(language: DisplayLanguage): HelpWindow {
   const root = rootOf(language)
   const opened = {
     ...root,
     screen: { ...root.screen, currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } },
   } as unknown as ScreenSession
-  const modal = helpModalFromSession(opened, { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
+  const modal = helpWindowFromSession(opened, { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
   if (modal === null) throw new Error('the help is open but nothing describes it')
   return modal
 }
@@ -292,14 +292,14 @@ const EMPTY_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }
 
 function helpStage(language: DisplayLanguage = 'en'): { readonly built: ReturnType<typeof wire>; readonly help: FakeElement } {
   const built = wire(THEME, { 'App Header': 37 })
-  surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language, helpModal: helpModal(language) })
+  surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language, helpWindow: helpWindow(language) })
   return { built, help: oneByRole(built.root(), HELP_SURFACE) }
 }
 
@@ -346,7 +346,7 @@ function columnsOf(help: FakeElement): Columns {
 describe('FR-036 + T-256 (MUST) -- the roster the help is described from', () => {
   let entries: readonly Entry[] = []
   beforeAll(() => {
-    entries = entriesOf(helpModal('en'))
+    entries = entriesOf(helpWindow('en'))
   })
 
   // Spec: IMPS-1150

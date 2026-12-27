@@ -64,13 +64,13 @@ ARTIFACTS = [
     ('docs/spec/_assets/tbl-published-entries.md', 'published-entries.json'),
     # Tables T-233 and T-234 of FR-076 (CR-712). The roster used to be typed
     # twice -- the table and the shell's hand copy -- and the second region of
-    # notice-values.ts below is where the hand copy went.
-    ('docs/spec/_assets/tbl-notice-reasons.md', 'notice-reasons.json'),
-    ('src/use-case/advance-screen-session/notice-values.ts',
-     'notice-reasons.json'),
+    # notification-values.ts below is where the hand copy went.
+    ('docs/spec/_assets/tbl-notification-reasons.md', 'notification-reasons.json'),
+    ('src/use-case/advance-screen-session/notification-values.ts',
+     'notification-reasons.json'),
     ('src/use-case/advance-screen-session/screen-values.ts',
      'state-machines.json'),
-    ('src/use-case/advance-screen-session/notice-values.ts',
+    ('src/use-case/advance-screen-session/notification-values.ts',
      'state-machines.json'),
     ('src/use-case/advance-screen-session/gesture-values.ts',
      'state-machines.json'),
@@ -155,7 +155,7 @@ ARTIFACTS = [
     # so this artifact drifts if a table moves and the manuscript does not.
     ('src/adapter/screen-renderer/display-words.json',
      'docs/spec/_source/display-words.json'),
-    # The two MSPDI custom-field frames GRS borrows for the fade day counts
+    # The two MSPDI custom-field frames GRS borrows for the slope day counts
     # (EX-6 / EX-8 of table T-033). ⚠️ The FieldID numbers are a quotation from
     # Microsoft's PjCustomField enumeration, so the manuscript has to say where
     # they came from as well as what it is -- rule 03 section 1 forbids typing

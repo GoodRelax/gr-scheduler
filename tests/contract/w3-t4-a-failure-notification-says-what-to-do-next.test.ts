@@ -1,4 +1,4 @@
-// W3 tester 4: FR-076 table T-037 NT-3a -- a failure notice carries the next thing the person can do.
+// W3 tester 4: FR-076 table T-037 NT-3a -- a failure notification carries the next thing the person can do.
 
 import { describe, expect, it } from 'vitest'
 
@@ -46,7 +46,7 @@ describe(`NT-3a -- ${NT_3A}`, () => {
       UNLOCK_SURFACE,
     )
     await built.press(UNLOCK_SURFACE, null, { confirmationAnswer: 'proceed' })
-    const told = built.last().notices as readonly { manner?: string; nextSteps?: readonly string[]; text?: string }[]
+    const told = built.last().notifications as readonly { manner?: string; nextSteps?: readonly string[]; text?: string }[]
     const failures = told.filter((one) => one.manner === 'NT-3a')
     expect(failures.length, `premise: the empty password was told as a failure (NT-3a): ${JSON.stringify(told)}`).toBeGreaterThan(0)
     for (const one of failures) {

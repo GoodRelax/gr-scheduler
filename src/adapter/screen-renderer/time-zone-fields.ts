@@ -30,7 +30,7 @@ import {
   DISPLAY_TIME_ZONE_SLOT_SEPARATOR,
 } from './screen-renderer'
 import { iconHint, iconLabel } from './tooltips'
-import { shiftAmountText, timeZoneAbbreviationOf, timeZoneFieldWord, timeZoneLinesOf } from './notices'
+import { shiftAmountText, timeZoneAbbreviationOf, timeZoneFieldWord, timeZoneLinesOf } from './notifications'
 import {
   widthOf,
   readoutLines,

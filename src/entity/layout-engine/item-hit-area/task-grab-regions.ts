@@ -338,17 +338,17 @@ function dummyRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region | 
 // Spec: GA-7, GA-8, IMPS-1903
 // Trap: never test the selection here; task-figures.ts already empties an unselected Task.
 /** @purity pure */
-function fadeRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region | null)[] {
+function slopeRegionsOf(shape: TaskShape, sizes: GrabSizes): readonly (Region | null)[] {
   const uid = shape.task.taskUid
   const rows: readonly (readonly ['GA-7' | 'GA-8', number])[] = [
     ['GA-7', sizes['S-268']],
     ['GA-8', sizes['S-269']],
   ]
   return rows.map(/** @purity pure */ ([grab, side], index) => {
-    const at = shape.task.fadeHandles[index]
+    const at = shape.task.slopeHandles[index]
     if (at === undefined) return null
     return taskRegion(
-      { grab, type: 'fade', taskUid: uid, anchorX: at.x },
+      { grab, type: 'slope', taskUid: uid, anchorX: at.x },
       centeredSpan(at.x, side),
       centeredSpan(at.y, side),
     )
@@ -417,7 +417,7 @@ function bodyRegionOf(shape: TaskShape): Region | null {
 /** @purity pure */
 export function regionsOfTask(shape: TaskShape, sizes: GrabSizes): readonly (Region | null)[] {
   return [
-    ...fadeRegionsOf(shape, sizes),
+    ...slopeRegionsOf(shape, sizes),
     markerRegionOf(shape, sizes),
     resumeRegionOf(shape, sizes),
     ...dummyRegionsOf(shape, sizes),
@@ -449,7 +449,7 @@ function isShapeNear(shape: TaskShape, x: number, y: number, sizes: GrabSizes, r
   const standsOff = shape.task.marker?.standsOffX ?? null
   const boxes = [plan === null ? null : grown(plan, widen, 0), shape.actualBand, shape.dummyInk, shape.resumeBox,
     marker === null || standsOff === null ? marker : merged(marker, { x: standsOff, y: marker.y, width: 0, height: marker.height }),
-    ...shape.task.fadeHandles.map(/** @purity pure */ (one) => ({ x: one.x, y: one.y, width: 0, height: 0 }))]
+    ...shape.task.slopeHandles.map(/** @purity pure */ (one) => ({ x: one.x, y: one.y, width: 0, height: 0 }))]
   return boxes.some(/** @purity pure */ (box) => box !== null && isInsideRect(x, y, grown(box, reach, reach)))
 }
 

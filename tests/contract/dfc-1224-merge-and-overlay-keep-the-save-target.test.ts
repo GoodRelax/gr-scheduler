@@ -252,7 +252,7 @@ async function stage(saveTo: RecordingHandle, openFrom: RecordingHandle): Promis
     take: async (at, entry, answer) => {
       part = {
         part: at, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null,
-        noticeDismissKey: null, ...(answer === undefined ? {} : { confirmationAnswer: answer }),
+        notificationDismissKey: null, ...(answer === undefined ? {} : { confirmationAnswer: answer }),
       } as unknown as ScreenPart
       loop.receiveInput(pointer('down'))
       loop.receiveInput(pointer('up'))

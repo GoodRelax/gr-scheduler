@@ -28,7 +28,7 @@ import {
   commandFromInput,
   type InputAction,
   type PointerInput,
-  NOTICE_REASON_OF_SPENT_ENTRANCE,
+  NOTIFICATION_REASON_OF_SPENT_ENTRANCE,
   changeQuestionRaisedBy,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
@@ -46,10 +46,10 @@ import {
   GREATEST_KNOWN_SCHEMA_VERSION,
   OPEN_ROUTE_FROM_CHOOSER,
   OPEN_ROUTE_REOPEN,
-  pngOrNotice,
+  pngOrNotification,
 } from './document-file-flow'
 import {
-  drainFieldEditNotices,
+  drainFieldEditNotifications,
   isCreatedNameEndedIn,
   isTimeShiftWrite,
   FIELD_FOCUS_WITHDRAWN,
@@ -164,7 +164,7 @@ function copyPromptAndHandSchema(seam: Clipboard, files: FileStore | undefined, 
 }
 
 // Spec: FR-039, SE-1, SE-2, SE-3, SE-4, SE-5, IMPS-1244
-// Trap: kept apart from the notices region, so notices= and the Esc / Enter levels never see it.
+// Trap: kept apart from the notifications region, so notifications= and the Esc / Enter levels never see it.
 // Trap: the number is the held value after the press was carried out, so a write refused (WS-2, a confirmation standing) shows the scale that really stands.
 /** @purity non-pure */
 export function showDisplayScaleMessage(parts: FrameLoopParts, shown: { readonly end: 'max' | 'min' | null }): void {
@@ -269,17 +269,17 @@ export function carryOutAction(parts: FrameLoopParts, action: InputAction | null
       if (parts.files === undefined) return
       parts.sendToSession({ type: 'documentFileWriteAsked', writeForm: SAVE_WRITE_FORM, fixBundle: null }, frame)
       return
-    case 'dismissNotice':
-      // Why: spent at the head of receiveInput (spendNoticeRungFirst), before any other rung (NT-8).
+    case 'dismissStandingNotification':
+      // Why: spent at the head of receiveInput (spendNotificationRungFirst), before any other rung (NT-8).
       return
     case 'settleTextEntry':
       settleOnScreen(parts, frame, hasSettledFieldEntry)
       return
     case 'tellEntryHasNothingToDo':
-      parts.raiseNotice(
+      parts.raiseNotification(
         action.situation === null
           ? NOTHING_TO_DO_REASON
-          : NOTICE_REASON_OF_SPENT_ENTRANCE[action.situation],
+          : NOTIFICATION_REASON_OF_SPENT_ENTRANCE[action.situation],
         null,
       )
       return
@@ -338,14 +338,14 @@ function carryOutDocumentChange(parts: FrameLoopParts, action: Extract<InputActi
 
 /** @purity non-pure */
 function undoLastEdit(parts: FrameLoopParts): void {
-  if (stepCount(parts.readHeld().history) === 0) return void parts.raiseNotice(NOTHING_TO_DO_REASON, null)
+  if (stepCount(parts.readHeld().history) === 0) return void parts.raiseNotification(NOTHING_TO_DO_REASON, null)
   logAgentChangeTakenBack(parts.readHeld().history)
   parts.replaceHeldDocument({ row: 'RD-1' })
 }
 
 /** @purity non-pure */
 function redoUndoneEdit(parts: FrameLoopParts): void {
-  if (undoneStepCount(parts.readHeld().history) === 0) return void parts.raiseNotice(NOTHING_TO_DO_REASON, null)
+  if (undoneStepCount(parts.readHeld().history) === 0) return void parts.raiseNotification(NOTHING_TO_DO_REASON, null)
   parts.replaceHeldDocument({ row: 'RD-2' })
 }
 
@@ -358,7 +358,7 @@ function resourcesToggledWith(chosen: readonly number[], uid: number): readonly 
 /** @purity non-pure */
 function settleOnScreen(parts: FrameLoopParts, frame: FrameValues, hasSettledFieldEntry: boolean): void {
   if (isAnySurfaceStanding(parts.readSession())) return
-  drainFieldEditNotices(parts, parts.readValues())
+  drainFieldEditNotifications(parts, parts.readValues())
   const isNameEnded = isCreatedNameEndedIn(parts.readSession())
   // Trap: the naming answer first; the guard after it would leave the panel up (FR-091).
   const hasUnsettledEntry = !isNameEnded && (hasSettledFieldEntry || isEditingFieldIn(parts.readSession()))
@@ -378,12 +378,12 @@ export function followChoiceOnPanel(parts: FrameLoopParts, frame: FrameValues): 
 function copyImageToJsonPrompt(parts: FrameLoopParts): void {
   const seam = parts.clipboard
   if (seam === undefined) {
-    parts.raiseNotice(COPY_REFUSED_REASON, null)
+    parts.raiseNotification(COPY_REFUSED_REASON, null)
     return
   }
   // Trap: started inside the input's own call; deferred, the browser can refuse the write and the download.
   void copyPromptAndHandSchema(seam, parts.files, displayLanguageOf(parts.readSession())).then(/** @purity non-pure */ (isCopied) => {
-    parts.raiseNotice(isCopied ? PROMPT_COPIED_REASON : COPY_REFUSED_REASON, null)
+    parts.raiseNotification(isCopied ? PROMPT_COPIED_REASON : COPY_REFUSED_REASON, null)
   })
 }
 
@@ -412,16 +412,16 @@ function standOnWhatWasCreated(parts: FrameLoopParts, created: CreatedSubject): 
 function copyPictureToClipboard(parts: FrameLoopParts): void {
   const seam = parts.clipboard
   const paint = parts.rasterizer
-  if (seam === undefined || paint === undefined) return void parts.raiseNotice(SEAM_ABSENT_REASON, null)
+  if (seam === undefined || paint === undefined) return void parts.raiseNotification(SEAM_ABSENT_REASON, null)
   const scene = parts.exportScene()
   if (scene === null) return
   const capStopInPicture = scene.capStopTaskGroupId
   // Trap: the PNG road of IO-4, never exportSvg (FR-025: one image/png); RS-68 only once the board took it; a host without a clipboard is RS-3, a refusal RS-15.
-  void pngOrNotice(parts, paint, scene).then(/** @purity non-pure */ async (pngBytes) => {
+  void pngOrNotification(parts, paint, scene).then(/** @purity non-pure */ async (pngBytes) => {
     if (pngBytes === null) return
     const writing = await writeClipboard(seam, { kind: 'picture', pngBytes })
-    if (!writing.ok) return void parts.raiseNotice(writing.fault === 'unsupported' ? SEAM_ABSENT_REASON : COPY_REFUSED_REASON, null)
-    parts.raiseNotice(PICTURE_COPIED_REASON, null)
-    if (capStopInPicture !== null) parts.raiseNotice(STACK_SAFETY_CAP_REASON, null)
+    if (!writing.ok) return void parts.raiseNotification(writing.fault === 'unsupported' ? SEAM_ABSENT_REASON : COPY_REFUSED_REASON, null)
+    parts.raiseNotification(PICTURE_COPIED_REASON, null)
+    if (capStopInPicture !== null) parts.raiseNotification(STACK_SAFETY_CAP_REASON, null)
   })
 }

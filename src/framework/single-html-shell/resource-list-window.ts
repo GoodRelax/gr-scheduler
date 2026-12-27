@@ -24,7 +24,7 @@ import {
 import type { HeldTableWindows, ShownTasksHold } from './shown-tasks-hold'
 import type { FrameLoopHands, FrameValues } from './frame-loop'
 
-type ResourceDeletionHands = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'writeDocument' | 'sendToSession' | 'raiseNotice'>
+type ResourceDeletionHands = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'writeDocument' | 'sendToSession' | 'raiseNotification'>
 
 const SCHEDULE_FILTER_BAR_SURFACE = 'Filtered by Checks Bar'
 
@@ -126,7 +126,7 @@ export function answerTableWindowEntry(
 function answerResourceDeletion(hands: ResourceDeletionHands, frame: FrameValues): boolean {
   const chosen = hands.readSession().selection.chosenResources
   if (chosen.length === 0) {
-    hands.raiseNotice(NOTHING_TO_DO_REASON, null)
+    hands.raiseNotification(NOTHING_TO_DO_REASON, null)
     return true
   }
   const writes: readonly DocumentCommand[] = [{ type: 'deleteResources', resourceUids: chosen }]

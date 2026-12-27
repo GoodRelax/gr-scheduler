@@ -265,7 +265,7 @@ function stage(document: Document, language: DisplayLanguage = 'ja'): Stage {
         taskGroupId: taskGroupId,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
       // Why: IN-1 settles a pointer operation on release, so a press is down then up.
       send(pointer('down', ON_THE_SURFACE.x, ON_THE_SURFACE.y))

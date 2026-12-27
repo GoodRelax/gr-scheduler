@@ -294,8 +294,8 @@ async function opened(scheme: 'light' | 'dark' = 'light'): Promise<Stage> {
 
 const sentencesOf = (names: readonly string[], total: number, shown: number): readonly string[] =>
   (['ja', 'en'] as const).map((language) =>
-    wordOf('searchPanel', 'scheduleFilterBar')
-      [language].replace('{tables}', names.map((name) => wordOf('surfaces', name)[language]).join(wordOf('searchPanel', 'tableNameSeparator')[language]))
+    wordOf('searchWindow', 'scheduleFilterBar')
+      [language].replace('{tables}', names.map((name) => wordOf('surfaces', name)[language]).join(wordOf('searchWindow', 'tableNameSeparator')[language]))
       .replace('{total}', String(total))
       .replace('{shown}', String(shown)),
   )
@@ -408,7 +408,7 @@ test.describe('CR-722 / FR-151 T-353 / FR-099 T-370 on the shipped build', () =>
       expect(await readShown(page)).toEqual({ drawnTaskUids: [DELTA], filteringTables: ['searchWindow', 'resourceListWindow'] })
       const two = (await textOf(page, BAND)) ?? ''
       expect(sentencesOf(['Search Window', 'Resource List'], ALL.length, 1).some((sentence) => two.includes(sentence)), `the bar reads ${two}`).toBe(true)
-      const off = wordOf('searchPanel', 'scheduleFilterOff')
+      const off = wordOf('searchWindow', 'scheduleFilterOff')
       await page.locator(BAND).getByText(new RegExp(`^(${off.ja}|${off.en})$`)).click()
       await settle(page)
       expect(await readShown(page)).toEqual({ drawnTaskUids: null, filteringTables: [] })

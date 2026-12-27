@@ -402,7 +402,7 @@ export async function shellStage(options: StageOptions = {}): Promise<ShellStage
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       ...extra,
     } as unknown as ScreenPart
     loop.receiveInput(pointerOf('down', 500, 300))

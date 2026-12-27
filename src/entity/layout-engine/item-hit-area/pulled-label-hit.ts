@@ -38,19 +38,19 @@ export function pulledLabelBoxesOf(task: TaskGeometry, sizes: GrabSizes): readon
 
 // Spec: GA-7, GA-8, TY-1, ZO-10
 /** @purity pure */
-function isOnFadeHandle(geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes): boolean {
+function isOnSlopeHandle(geometry: DrawnGeometry, x: number, y: number, sizes: GrabSizes): boolean {
   const sides = [sizes['S-268'], sizes['S-269']]
-  return geometry.tasks.some(/** @purity pure */ (task) => task.fadeHandles.some(/** @purity pure */ (at, index) =>
+  return geometry.tasks.some(/** @purity pure */ (task) => task.slopeHandles.some(/** @purity pure */ (at, index) =>
     Math.abs(x - at.x) <= (sides[index] ?? 0) / 2 && Math.abs(y - at.y) <= (sides[index] ?? 0) / 2))
 }
 
 // Spec: IMPS-2072, GR-10, GR-11, GA-18, PE-1, PE-8, PE-10, MK-13, IMPS-1520, IMPS-1521, IMPS-2040, IMPS-2052, FR-098
 // Why: inside the box the assignee label's text answers GR-11 and the marker's box the marker; the rest is GR-10.
-// Trap: the selected Task's fade handles are drawn in front (ZO-10), so they answer first (IMPS-2072).
+// Trap: the selected Task's slope handles are drawn in front (ZO-10), so they answer first (IMPS-2072).
 /** @purity pure */
 export function pulledLabelHitOf(geometry: DrawnGeometry, sizes: GrabSizes, x: number, y: number): Hit | null {
   const cut = geometry.pinnedBand ?? null
-  if (isOnFadeHandle(geometry, x, y, sizes)) return null
+  if (isOnSlopeHandle(geometry, x, y, sizes)) return null
   for (const task of geometry.tasks) {
     if (isCutAway(cut, isScrolling(cut, task.taskUid), y)) continue
     if (!pulledLabelBoxesOf(task, sizes).some(/** @purity pure */ (box) => isInsideRect(x, y, box))) continue

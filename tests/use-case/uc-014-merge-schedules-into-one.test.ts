@@ -8,20 +8,20 @@ const ERP = 'sample-large-erp-program.ja.xml'
 const EDITED_UID = 2
 const REVIEW = '[data-role="Difference Review Dialog"]'
 
-const NOTICES = '[data-role="Notification Area"] > *'
+const NOTIFICATIONS = '[data-role="Notification Area"] > *'
 
 // Spec: UZ-4, NT-8
-// Why: a notice stands in front of Difference Review Dialog; the ones a merge told are cleared before the next drop.
-const clearNotices = async (page: Page): Promise<void> => {
-  for (let i = 0; i < 20 && (await page.locator(NOTICES).count()) > 0; i++) {
+// Why: a notification stands in front of Difference Review Dialog; the ones a merge told are cleared before the next drop.
+const clearNotifications = async (page: Page): Promise<void> => {
+  for (let i = 0; i < 20 && (await page.locator(NOTIFICATIONS).count()) > 0; i++) {
     await page.keyboard.press('Escape')
     await settle(page)
   }
-  await expect(page.locator(NOTICES)).toHaveCount(0)
+  await expect(page.locator(NOTIFICATIONS)).toHaveCount(0)
 }
 
 const mergeByDrop = async (page: Page): Promise<void> => {
-  await clearNotices(page)
+  await clearNotifications(page)
   // Why: a dropped file opens as a replace (OP-19), so the merge opens through IC-1.
   await openThroughIc1(page, ERP, readSample(ERP), 'IC-72')
 }

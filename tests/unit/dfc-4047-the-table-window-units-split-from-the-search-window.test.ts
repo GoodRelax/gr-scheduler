@@ -1,10 +1,10 @@
-// DFC-4047: the units split from search-panel-drawing.ts keep their answers: the fix cells, the filter menu's place and press, the table box.
+// DFC-4047: the units split from search-window-drawing.ts keep their answers: the fix cells, the filter menu's place and press, the table box.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { fixControlOf, fixPickOf, refuseTick, unchosenListOfTick, type FixCell } from '../../src/framework/dom-screen-surface/delay-fix-cells-drawing'
-import { filterMenuPlaceIn, tableBoxIn } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { filterMenuPlaceIn, tableBoxIn } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   filterColumnAbove,
   filterMenuPlacedAfterDraw,

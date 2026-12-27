@@ -1,4 +1,4 @@
-// File: SingleHtmlShell frame loop: the questions and notices its siblings share, and the hands that ask whether to write over a file.
+// File: SingleHtmlShell frame loop: the questions and notifications its siblings share, and the hands that ask whether to write over a file.
 // @unit      UF-225  (docs/spec/05-07-design.md, table T-075)
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
@@ -7,7 +7,7 @@ import {
   CONFIRMATION_MANNER,
   type ConfirmationQuestion,
   type FileFlowQuestion,
-  type NoticeReason,
+  type NotificationReason,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { ChosenWriteDestination, DocumentFileFaultReason } from '../../adapter/file-gateway/file-gateway'
@@ -17,7 +17,7 @@ import type { importDocument } from '../../use-case/import-document/import-docum
 import type { DocumentFileFlowHands } from './document-file-flow'
 import type { MergeCandidateLine } from './frame-loop'
 
-export const BROWSER_STORAGE_REFUSED_REASON: NoticeReason = 'RS-92'
+export const BROWSER_STORAGE_REFUSED_REASON: NotificationReason = 'RS-92'
 
 export const GRS_RESET_ENTRY: IconId = 'IC-139'
 
@@ -41,8 +41,8 @@ export const PAGE_VERSION_QUESTION_ASKED: SessionEvent = {
   owedAction: { kind: 'openRelayPage' },
 }
 
-export const NOTICE_REASON_OF_FILE_FAULT: Readonly<
-  Record<DocumentFileFaultReason, NoticeReason | null>
+export const NOTIFICATION_REASON_OF_FILE_FAULT: Readonly<
+  Record<DocumentFileFaultReason, NotificationReason | null>
 > = {
   canceled: null,
   permissionLost: 'RS-1',
@@ -54,7 +54,7 @@ export const NOTICE_REASON_OF_FILE_FAULT: Readonly<
   notAnOverwriteTarget: 'RS-5',
 }
 
-export const NOTICE_REASON_OF_RASTER_FAULT: Readonly<Record<RasterFaultReason, NoticeReason>> = {
+export const NOTIFICATION_REASON_OF_RASTER_FAULT: Readonly<Record<RasterFaultReason, NotificationReason>> = {
   unsupported: 'RS-42',
   tooLarge: 'RS-43',
   rasterFailed: 'RS-42',

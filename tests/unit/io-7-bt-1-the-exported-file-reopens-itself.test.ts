@@ -148,7 +148,7 @@ describe('IO-7 / BT-1 -- the round trip the BT-2 note of table T-034 claims (FR-
 
       expect(choice.row, why).toBe('BT-1')
       expect(choice.document, why).toEqual(document)
-      expect(choice.notices, why).toEqual([])
+      expect(choice.notifications, why).toEqual([])
     }
   })
 
@@ -164,7 +164,7 @@ describe('IO-7 / BT-1 -- the round trip the BT-2 note of table T-034 claims (FR-
     expect(choice.row).toBe('BT-1')
     expect(choice.document).toEqual(SMALL)
     expect(choice.document).not.toEqual(HANDED)
-    expect(choice.notices).toEqual([])
+    expect(choice.notifications).toEqual([])
   })
 
   it('content hostile to HTML still comes back unchanged through the whole path', async () => {

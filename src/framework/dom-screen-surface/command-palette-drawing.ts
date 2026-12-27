@@ -143,7 +143,7 @@ export interface PaletteBandPx {
 }
 
 // Spec: IMPS-2092, S-535, S-649, IMPS-1814
-// Why: the palette's whole box, read in the same band notice (IMPS-2085); the band alone stops at the grip and holds no lower edge.
+// Why: the palette's whole box, read in the same band notification (IMPS-2085); the band alone stops at the grip and holds no lower edge.
 /** @purity pure */
 export function isPaletteOpenedMinimized(
   palettePx: PaletteBandPx,

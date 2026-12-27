@@ -61,7 +61,7 @@ describe('FR-095 (MUST) / QN-5 -- the question stands while an edit is unsaved',
     expect(confirmation['owedAction']).toEqual({ kind: 'startNewDocument' })
   })
 
-  it('FR-095: the press raises no RS-27 notice from notAsked', () => {
+  it('FR-095: the press raises no RS-27 notification from notAsked', () => {
     const result = step(emptyScreenSession, { type: 'newDocumentEntryPressed', question: QUESTION })
     expect(JSON.stringify(result.effects)).not.toContain('RS-27')
   })

@@ -51,7 +51,7 @@ const invariant = (id: string): Words => {
   return found
 }
 
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
 const CONFIRM = '[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]'
@@ -62,7 +62,7 @@ let page: Page
 let base: GrsDocument
 let groupId: string
 
-// Why: some notices leave by themselves (NT-5 "time"), so every text the two surfaces show is recorded as it appears.
+// Why: some notifications leave by themselves (NT-5 "time"), so every text the two surfaces show is recorded as it appears.
 const RECORDER = `(() => {
   window.__grsSeen = []
   const look = () => {
@@ -81,12 +81,12 @@ const resetSeen = async (): Promise<void> => {
 }
 const seen = (): Promise<string> => page.evaluate(() => ((window as any).__grsSeen as string[]).join(' | '))
 const shownNow = (): Promise<string> =>
-  page.evaluate((selectors: string[]) => selectors.map((one) => document.querySelector(one)?.textContent ?? '').join(' | '), [NOTICES, IMPORT_REPORT])
+  page.evaluate((selectors: string[]) => selectors.map((one) => document.querySelector(one)?.textContent ?? '').join(' | '), [NOTIFICATIONS, IMPORT_REPORT])
 
 // Spec: NT-8
 const dismissAll = async (): Promise<void> => {
   for (let i = 0; i < 12; i++) {
-    const buttons = page.locator(`${NOTICES} button[data-notice], ${IMPORT_REPORT} button`)
+    const buttons = page.locator(`${NOTIFICATIONS} button[data-notification], ${IMPORT_REPORT} button`)
     if ((await buttons.count()) === 0) break
     await buttons.first().click()
     await settle(page)
@@ -359,7 +359,7 @@ test('DFC-2310: a file holding a task with no start and no finish tells RS-81 wi
   const before = await documentText()
   const noDates = mspdiTask(52, 'No dates', '<Duration>PT40H0M0S</Duration><DurationFormat>7</DurationFormat>')
   await openFile('press-2310.xml', mspdi(mspdiTask(51, 'Has dates') + noDates))
-  // Why: NT-1 "show" stays until OK; a notice that leaves by time would be gone after this wait.
+  // Why: NT-1 "show" stays until OK; a notification that leaves by time would be gone after this wait.
   await page.waitForTimeout(6_000)
   const told = await shownNow()
   expect(told, `RS-81 is not standing; shown: ${told.slice(0, 300)}`).toContain(reason('RS-81').text.en)
@@ -471,7 +471,7 @@ test('DFC-720: Ctrl+S on a document opened from MSPDI writes GRS JSON and never 
 })
 
 // Spec: EX-3, EX-6, RS-77, RS-15, RS-96, IMPS-2022, SCN-76, IMPS-1126
-test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-96), a progress edit on a file with work (RS-77), no free fade frame (RS-15)', async () => {
+test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-96), a progress edit on a file with work (RS-77), no free slope frame (RS-15)', async () => {
   const before = await documentText()
   await openFile('press-557-broken.xml', '<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/project"><Tasks><Task></Project>')
   const toldBroken = await shownNow()
@@ -498,28 +498,28 @@ test('DFC-557: MSPDI reading and writing tell what the reader and writer report 
   const frame = (fieldId: number, name: string, alias: string): string =>
     `<ExtendedAttribute><FieldID>${fieldId}</FieldID><FieldName>${name}</FieldName><ElemType>20</ElemType><CFType>5</CFType><Alias>${alias}</Alias></ExtendedAttribute>`
   const held = `<ExtendedAttributes>${frame(188743767, 'Number1', 'theirOne')}${frame(188743768, 'Number2', 'theirTwo')}</ExtendedAttributes>`
-  await openFile('press-557-frames.xml', mspdi(mspdiTask(51, 'Fade task'), { extra: held }))
-  expect(await taskNames(), 'premise: the MSPDI with held frames opened').toEqual(['Fade task'])
-  const faded = await page.evaluate(() => {
+  await openFile('press-557-frames.xml', mspdi(mspdiTask(51, 'Slope task'), { extra: held }))
+  expect(await taskNames(), 'premise: the MSPDI with held frames opened').toEqual(['Slope task'])
+  const sloped = await page.evaluate(() => {
     const api = (window as any).grSchedulerAgentApi
     return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: 51, set: { grs: { startSlopeCalendarDays: 2 } } }] }).isAccepted
   })
-  expect(faded, 'premise: the fade edit was accepted').toBe(true)
+  expect(sloped, 'premise: the slope edit was accepted').toBe(true)
   await dismissAll()
   await resetSeen()
   const frameXml = (await writeOut('IO-1')).text
   expect(frameXml, 'EX-6: the frames of the import source were overwritten').toContain('theirOne')
   expect(frameXml, 'EX-6: the frames of the import source were overwritten').toContain('theirTwo')
-  expect(frameXml, 'EX-6: no free frame, yet the fade was written').not.toContain('startSlopeCalendarDays')
-  await expect.poll(seen, { timeout: 5_000, message: 'EX-6: the fade that was not written was not told (RS-15)' }).toContain(reason('RS-15').text.en)
+  expect(frameXml, 'EX-6: no free frame, yet the slope was written').not.toContain('startSlopeCalendarDays')
+  await expect.poll(seen, { timeout: 5_000, message: 'EX-6: the slope that was not written was not told (RS-15)' }).toContain(reason('RS-15').text.en)
 })
 
 // Spec: AT-82, WC-4, WC-5, FR-088
-test('DFC-1961: the shipped MSPDI sample opens with its one-off exception days editable in the Holiday Settings and no repeat notice', async () => {
+test('DFC-1961: the shipped MSPDI sample opens with its one-off exception days editable in the Holiday Settings and no repeat notification', async () => {
   const xml = readSample('sample-small-website-renewal.en.xml')
   await openFile('sample-small-website-renewal.en.xml', xml)
   const told = await shownNow()
-  expect(told, `a notice was raised on reading the sample; shown: ${told.slice(0, 300)}`).not.toContain(reason('RS-15').text.en)
+  expect(told, `a notification was raised on reading the sample; shown: ${told.slice(0, 300)}`).not.toContain(reason('RS-15').text.en)
   await dismissAll()
   await press(page, 'IC-132')
   await expect(page.locator(HOLIDAYS), 'premise: the Holiday Settings did not open').toHaveCount(1)

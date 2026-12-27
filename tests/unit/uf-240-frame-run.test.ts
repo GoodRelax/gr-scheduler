@@ -37,7 +37,7 @@ import {
   isSizeSettled,
   owedOnNextFrameHoldOf,
   runFrame,
-  shownTooltipAndNoticesHoldOf,
+  shownTooltipAndNotificationsHoldOf,
 } from '../../src/framework/single-html-shell/frame-run'
 import { drawnPictureHoldOf, type DrawnPicture, type PictureInputs } from '../../src/framework/single-html-shell/drawn-picture-hold'
 import { SEARCH_WORD_ROW } from '../../src/framework/single-html-shell/input-context-collection'
@@ -100,13 +100,13 @@ const rigOf = (options: RigOptions = {}): Rig => {
   const writeDocument = vi.fn(() => { order.push('writeDocument') })
   const frameValues = frameValuesHoldOf()
   const owedOnNextFrame = owedOnNextFrameHoldOf()
-  const shownTooltipAndNotices = shownTooltipAndNoticesHoldOf()
+  const shownTooltipAndNotifications = shownTooltipAndNotificationsHoldOf()
   const screen = options.screen === true
     ? {
         surface: {
           showScreenView,
           readFieldCommit: () => null,
-          readFieldEditNotices: () => [],
+          readFieldEditNotifications: () => [],
           readScreenPartAt: () => null,
         } as unknown as ScreenSurface,
         language: 'en',
@@ -120,12 +120,12 @@ const rigOf = (options: RigOptions = {}): Rig => {
     readValues: () => frameValues.read(),
     readHeld: () => ({ document, history: { done: [], undone: [] } }),
     sendToSession: (event: SessionEvent) => { sent.push(event) },
-    raiseNotice: vi.fn(),
+    raiseNotification: vi.fn(),
     writeDocument,
     collectInputContext: vi.fn(),
     frameValues,
     owedOnNextFrame,
-    shownTooltipAndNotices,
+    shownTooltipAndNotifications,
     readRelayAddressHeld: () => '',
     readRelayPageAddressTold: () => null,
     pointerPress: { previewDocument: () => null, heldPropertyPanelWidth: () => null, pressed: () => null },
@@ -146,7 +146,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     fieldFocusRetries: { focusWantedField: vi.fn() },
     followPanelFace: vi.fn(),
     tellNewCapStop: vi.fn(),
-    followTimedNotices: vi.fn(),
+    followTimedNotifications: vi.fn(),
     zoomEntranceEndsAt: vi.fn(() => ({})),
     readPointerRestedMs: () => 0,
     readHintTargetDwellMs: () => 0,

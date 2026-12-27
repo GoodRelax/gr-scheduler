@@ -296,7 +296,7 @@ async function stage(opened: OpenedFileState): Promise<Stage> {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       ...(answerKey === undefined ? {} : { confirmationAnswer: answerKey }),
     } as unknown as ScreenPart)
     send(pointer('down', 500, 300))

@@ -39,7 +39,7 @@ const cellOf = (tableId: string, specTableRowId: string): string => {
 
 // Trap: specTable('T-012a') throws, because its caption is followed by the vertex table
 // first; the shared helper is not this file's to change, so the row is found by its ID.
-const fadeRow = (specTableRowId: string): string => {
+const slopeRow = (specTableRowId: string): string => {
   const text = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
   const line = text.split('\n').find((one) => one.startsWith(`| ${specTableRowId} |`))
   if (line === undefined) throw new Error(`no row ${specTableRowId} in 01-04-requirements.md`)
@@ -98,44 +98,44 @@ const CALENDAR: Calendar = {
   weekDays: WEEK_DAYS,
 }
 
-const taskWith = (fadeIn: number, fadeOut: number): Task => ({
+const taskWith = (startSlope: number, finishSlope: number): Task => ({
   uid: 1,
   name: 'alpha',
   start: START,
   finish: FINISH,
   siblingIndex: 0,
   grs: {
-    startSlopeCalendarDays: fadeIn,
-    finishSlopeCalendarDays: fadeOut,
+    startSlopeCalendarDays: startSlope,
+    finishSlopeCalendarDays: finishSlope,
     style: { ...blankTaskStyle(false), taskShape: 'rectangle' },
     taskGroupId: GROUP_ID,
   },
 })
 
-const documentWith = (fadeIn: number, fadeOut: number): ScheduleData => ({
+const documentWith = (startSlope: number, finishSlope: number): ScheduleData => ({
   scheduleDataTimeZone: { utcOffset: '+00:00' },
   mspdiImportCount: 3,
   highestIssuedUid: 400,
   project: { calendarUid: CALENDAR.uid },
   calendars: [CALENDAR],
-  tasks: [taskWith(fadeIn, fadeOut)],
+  tasks: [taskWith(startSlope, finishSlope)],
   taskGroups: [{ id: GROUP_ID, name: 'task group one', siblingIndex: 1 }],
 })
 
-const breaksIv12 = (fadeIn: number, fadeOut: number): boolean =>
-  scheduleViolations(documentWith(fadeIn, fadeOut), SETTINGS).some((one) => one.row === 'IV-12')
+const breaksIv12 = (startSlope: number, finishSlope: number): boolean =>
+  scheduleViolations(documentWith(startSlope, finishSlope), SETTINGS).some((one) => one.row === 'IV-12')
 
-const afterFd6 = (fadeIn: number, fadeOut: number): { in: number; out: number } => {
-  const schedule = documentWith(fadeIn, fadeOut)
+const afterFd6 = (startSlope: number, finishSlope: number): { in: number; out: number } => {
+  const schedule = documentWith(startSlope, finishSlope)
   const layout = layoutFromSchedule(schedule, SETTINGS, REGIONS)
   const placed = taskPlacement(layout, 1)
   if (placed === null) throw new Error('the one task was not drawn at this zoom')
-  return { in: placed.fadeInPx / layout.pxPerDay, out: placed.fadeOutPx / layout.pxPerDay }
+  return { in: placed.startSlopePx / layout.pxPerDay, out: placed.finishSlopePx / layout.pxPerDay }
 }
 
-const clippedByFd6 = (fadeIn: number, fadeOut: number): boolean => {
-  const left = afterFd6(fadeIn, fadeOut)
-  return left.in < fadeIn - 1e-9 || left.out < fadeOut - 1e-9
+const clippedByFd6 = (startSlope: number, finishSlope: number): boolean => {
+  const left = afterFd6(startSlope, finishSlope)
+  return left.in < startSlope - 1e-9 || left.out < finishSlope - 1e-9
 }
 
 const CALENDAR_SPAN = calendarDaysBetween(dayOf(START)!, dayOf(FINISH)!)
@@ -151,7 +151,7 @@ const PROBED = Array.from({ length: CALENDAR_SPAN + 5 }, (_, days) => days)
 describe('FD-6 and IV-12 -- the manuscript keeps both in calendar days', () => {
   it('FD-6 says 暦日 and forbids 稼働日, and points at IV-12', () => {
     // Why: read rather than copied, so a sentence taken back out of the row fails here.
-    const fd6 = fadeRow('FD-6')
+    const fd6 = slopeRow('FD-6')
     expect(fd6).toContain(CALENDAR_DAYS)
     expect(fd6).toContain(WORKING_DAYS)
     expect(fd6).toContain('IV-12')
@@ -171,13 +171,13 @@ describe('FD-6 and IV-12 -- a Task that spans non-working days', () => {
     expect(CALENDAR_SPAN).toBeGreaterThan(WORKED_SPAN)
   })
 
-  it('⭐ IV-12 admits a fade longer than the worked days of the same span', () => {
+  it('⭐ IV-12 admits a slope longer than the worked days of the same span', () => {
     const beyondWorked = WORKED_SPAN + 1
     expect(beyondWorked).toBeLessThan(CALENDAR_SPAN)
-    expect(breaksIv12(beyondWorked, 0), `${beyondWorked} days of fade was refused`).toBe(false)
+    expect(breaksIv12(beyondWorked, 0), `${beyondWorked} days of slope was refused`).toBe(false)
   })
 
-  it('⭐ FD-6 leaves that same fade whole', () => {
+  it('⭐ FD-6 leaves that same slope whole', () => {
     const beyondWorked = WORKED_SPAN + 1
     expect(afterFd6(beyondWorked, 0).in).toBeCloseTo(beyondWorked, 6)
   })
@@ -190,12 +190,12 @@ describe('FD-6 and IV-12 -- a Task that spans non-working days', () => {
       const reported = breaksIv12(days, 0)
       expect(
         clipped,
-        `a fadeIn of ${days} days: FD-6 clipped it ${clipped}, IV-12 reported it ${reported}`,
+        `a startSlope of ${days} days: FD-6 clipped it ${clipped}, IV-12 reported it ${reported}`,
       ).toBe(reported)
     }
   })
 
-  it('⛔⛔ and the same for the SUM of the two fades (IV-12 weighs the sum)', () => {
+  it('⛔⛔ and the same for the SUM of the two slopes (IV-12 weighs the sum)', () => {
     for (const days of PROBED) {
       const half = Math.floor(days / 2)
       const rest = days - half
@@ -203,7 +203,7 @@ describe('FD-6 and IV-12 -- a Task that spans non-working days', () => {
       const reported = breaksIv12(half, rest)
       expect(
         clipped,
-        `fadeIn ${half} + fadeOut ${rest}: FD-6 clipped ${clipped}, IV-12 reported ${reported}`,
+        `startSlope ${half} + finishSlope ${rest}: FD-6 clipped ${clipped}, IV-12 reported ${reported}`,
       ).toBe(reported)
     }
   })
@@ -216,7 +216,7 @@ describe('FD-6 and IV-12 -- a Task that spans non-working days', () => {
 
     expect(Math.abs(largest - CALENDAR_SPAN), `the boundary stood at ${largest}`).toBeLessThanOrEqual(1)
     expect(largest, `the boundary stood at ${largest}`).toBeGreaterThan(WORKED_SPAN + 1)
-    expect(afterFd6(largest, 0).in, 'FD-6 leaves the largest admitted fade whole').toBeCloseTo(
+    expect(afterFd6(largest, 0).in, 'FD-6 leaves the largest admitted slope whole').toBeCloseTo(
       largest,
       6,
     )

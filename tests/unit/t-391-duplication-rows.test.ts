@@ -86,7 +86,7 @@ describe('T-391 -- the paste that reaches the stack safety valve', () => {
     built.send(PASTE)
     expect(STACK_SAFETY_CAP, 'premise: S-89 reads').toBeGreaterThan(1)
     expect(tasksOf(built), 'IMPS-288 premise: nothing was pasted').toHaveLength(STACK_SAFETY_CAP)
-    const reasons = built.last().notices.flatMap((one) => one.raisedNotices.map((raised) => raised.reason))
+    const reasons = built.last().notifications.flatMap((one) => one.raisedNotifications.map((raised) => raised.reason))
     expect(reasons).toContain('RS-24')
   })
 })

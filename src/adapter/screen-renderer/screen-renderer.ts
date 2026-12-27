@@ -12,18 +12,18 @@ import type { Selection } from '../../entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   tableViewOf,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type VisibilityTable,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type InsertedValues, type NoticeCallerName } from './notices'
-export { converterAddress, downloadPageAddress, raisedNoticesOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
-export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
-export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notices'
+import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type InsertedValues, type NotificationCallerName } from './notifications'
+export { converterAddress, downloadPageAddress, raisedNotificationsOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notifications'
+export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
+export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notifications'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
 export type {
   HolidayExceptionLine,
@@ -53,13 +53,13 @@ export const FIT_SPAN_COPY_TEXT = 'copyCurrent'
 export const DISPLAY_TIME_ZONE_SLOT_SEPARATOR = '|'
 
 export const ASSIGNEE_LIST_SEPARATOR = ','
-import { helpModalFromSession, openModalFromSession, type BrokenSpotsWords, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
+import { helpWindowFromSession, openModalFromSession, type BrokenSpotsWords, type RelayConnectionModal, type WatermarkUnlockModal } from './open-modals'
 import { propertiesPanelFromSelection } from './properties-panel'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
 import { onScreenTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf, type TaskGroupDropCue, type TaskGroupGrabCopy } from './task-group-panel'
 export type { TaskGroupDropCue, TaskGroupGrabCopy } from './task-group-panel'
-import { searchPanelFromSession, type SearchPanelView } from './search-panel'
+import { searchWindowFromSession, type SearchWindowView } from './search-window'
 import {
   delayDiagnosisReportFromWindow,
   type DelayDiagnosisReportView,
@@ -75,19 +75,19 @@ import {
 } from './table-window'
 import { DEFAULT_WINDOW_PLACE, type WindowPlace } from './window-box'
 export {
-  nextSearchPanelTextSizeStep,
-  searchPanelAfterFilterChange,
-  searchPanelAfterFilterEntry,
-  searchPanelFromSession,
-  searchPanelWithColumnWidth,
-  searchPanelWithFilterClosed,
-  searchPanelWithFilterOpened,
-  searchPanelWithTableViewsCleared,
-} from './search-panel'
+  nextSearchWindowTextSizeStep,
+  searchWindowAfterFilterChange,
+  searchWindowAfterFilterEntry,
+  searchWindowFromSession,
+  searchWindowWithColumnWidth,
+  searchWindowWithFilterClosed,
+  searchWindowWithFilterOpened,
+  searchWindowWithTableViewsCleared,
+} from './search-window'
 export { DEFAULT_WINDOW_PLACE, windowBoxAfterGrab, windowBoxOf, windowEdgeAt, windowNormalBoxOf, windowPlaceOf } from './window-box'
 export type { WindowPlace, WindowShown } from './window-box'
 export { delayFixBackupFileNameOf, delayFixLogFileNameOf, exportFileNameOf, UNTITLED_DOCUMENT_TITLE } from './open-modals'
-export type { SearchFilterChange, SearchPanelShown, SearchPanelView } from './search-panel'
+export type { SearchFilterChange, SearchWindowShown, SearchWindowView } from './search-window'
 export { filteredSearchRows, storedColumnOf, taskSearchColumnHeadings } from './search-table-filters'
 export type { SearchColumnHeading, TableRowCells } from './search-table-filters'
 export {
@@ -143,12 +143,12 @@ export { horizontalWholeOf, scrollExtentOf, verticalWholeOf } from './screen-fra
 export type { HorizontalWhole, VerticalWhole } from './screen-frame'
 export { achromatic, colorOf, isScheduleColorRow } from '../svg-renderer/svg-renderer'
 import { dualCursorReadoutOf, guideCursorLabelOf, tooltipsFromScreenView } from './tooltips'
-export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_PANEL_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
+export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_WINDOW_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
  placeOf, placesOf, rememberedOf, shownOf, windowPlacesAfterClosing, windowPlacesAfterColumnDrag, windowPlacesAfterEscape, windowPlacesAfterGrab, windowPlacesAtPress, windowsNow,
  withFrontTableWindowSettled, withHolidaySettings, withTableWindowRaised, withTableWindows } from './tool-window-arrangement'
 export type { Handed, HeldPlaces, ToolWindow, WindowPlaces } from './tool-window-arrangement'
 
-export type { FieldCommit, FieldEditNotice, ScreenPart, ScreenSurface } from './screen-surface'
+export type { FieldCommit, FieldEditNotification, ScreenPart, ScreenSurface } from './screen-surface'
 export type { WindowName } from '../../use-case/advance-screen-session/advance-screen-session'
 
 export type IconId = string
@@ -478,7 +478,7 @@ export interface OpenSurface {
   readonly commands: readonly CommandItem[]
 }
 
-export interface HelpModal extends OpenSurface {
+export interface HelpWindow extends OpenSurface {
   readonly surface: 'Help Window'
   readonly entries: readonly HelpEntry[]
   readonly legend: IconId
@@ -548,7 +548,7 @@ export interface ExportChooser extends OpenSurface {
 
 // Provisional: OPQ-2
 export type OpenModal =
-  | HelpModal
+  | HelpWindow
   | ExportChooser
   | OpenChooser
   | WatermarkUnlockModal
@@ -596,7 +596,7 @@ export interface DifferenceReviewLine extends MergeCandidateLine {
   readonly originMatchNote?: string
 }
 
-export interface RaisedNotice extends NoticeCallerName {
+export interface RaisedNotification extends NotificationCallerName {
   readonly manner: string
   readonly reason: string
   readonly affectedCount: number | null
@@ -608,7 +608,7 @@ export interface LinkedWords {
   readonly after: string
 }
 
-export interface Notice extends HeadMarked {
+export interface Notification extends HeadMarked {
   readonly manner: string
   readonly mannerText: string
   readonly text: string
@@ -617,7 +617,7 @@ export interface Notice extends HeadMarked {
   readonly affectedCount: number | null
   readonly dismissText: string
   readonly dismissKey: string
-  readonly raisedNotices: readonly RaisedNotice[]
+  readonly raisedNotifications: readonly RaisedNotification[]
 }
 
 export interface RaisedConfirmation {
@@ -680,17 +680,17 @@ export interface ScreenView {
   readonly commandPalette: CommandPalette | null
   readonly openModal: OpenModal | null
   readonly openModalAt?: { readonly x: number; readonly y: number } | null
-  readonly helpModal?: HelpModal | null
-  readonly notices: readonly Notice[]
+  readonly helpWindow?: HelpWindow | null
+  readonly notifications: readonly Notification[]
   readonly confirmation: Confirmation | null
   readonly tooltips: readonly Tooltip[]
   // Trap: optional so literals compile; absent draws no panel (FR-151), the same as null.
-  readonly searchPanel?: SearchPanelView | null
+  readonly searchWindow?: SearchWindowView | null
   readonly delayDiagnosisReport?: DelayDiagnosisReportView | null
   readonly resourceList?: ResourceListView | null
   readonly holidaySettings?: HolidaySettings | null
   readonly scheduleFilterBar?: ScheduleFilterBarView | null
-  // Trap: kept out of notices, so the notice count and the Esc / Enter levels never see it;
+  // Trap: kept out of notifications, so the notification count and the Esc / Enter levels never see it;
   // absent while no message stands.
   readonly scaleMessage?: string
   // Trap: never a Tooltip: it neither waits for S-124 nor sits in the tooltip count the shell reads.
@@ -738,7 +738,7 @@ export interface ScreenViewReadings {
   readonly hintTargetDwellMs: number
   readonly iconUnderPointer: IconId | null
   readonly isPointerOnHelp?: boolean
-  readonly isPointerOnSearchPanel?: boolean
+  readonly isPointerOnSearchWindow?: boolean
   readonly tableWindowUnderPointer?: VisibilityTable | null
   readonly hintHolderUnderPointer?: Extract<TooltipAnchor, { readonly taskUid: number }> | null
   readonly iconRowUnderPointer?: string | null
@@ -765,7 +765,7 @@ export interface ScreenViewReadings {
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes?: readonly { readonly fromDate: string; readonly name: string | null }[]
   readonly reportedCounts?: readonly { readonly reason: string; readonly count: number; readonly insertedValues?: InsertedValues }[]
-  readonly notices: readonly RaisedNotice[]
+  readonly notifications: readonly RaisedNotification[]
   readonly confirmation: RaisedConfirmation | null
   readonly taskGroupBoxes: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]
   readonly placedTaskGroupIds?: readonly string[]
@@ -784,9 +784,9 @@ export interface ScreenViewReadings {
     readonly isVerticalInAtEnd: boolean
   }
   // Why: held by the frame loop, never saved (S-419, S-420, S-429); absent reads as the initial values.
-  readonly searchPanel?: SearchPanelSession
+  readonly searchWindow?: SearchWindowSession
   readonly windowPlaces?: {
-    readonly helpModal: WindowPlace
+    readonly helpWindow: WindowPlace
     readonly closeOnlyTitledSurface?: { readonly x: number; readonly y: number } | null
   }
   readonly isDelayDiagnosisShown?: boolean
@@ -843,7 +843,7 @@ interface TableWindowSource {
 /** @purity pure */
 function delayDiagnosisReportOf(session: ScreenSession, readings: ScreenViewReadings, source: TableWindowSource): DelayDiagnosisReportView | null {
   const held = readings.delayDiagnosisReport ?? null
-  const textSizeStep = (readings.searchPanel ?? emptySearchPanelSession).textSizeStep
+  const textSizeStep = (readings.searchWindow ?? emptySearchWindowSession).textSizeStep
   const view = tableViewOf(source.settings, 'delayDiagnosisReportWindow')
   const layout = { canvas: source.canvas, textSizeStep }
   return delayDiagnosisReportFromWindow(
@@ -854,7 +854,7 @@ function delayDiagnosisReportOf(session: ScreenSession, readings: ScreenViewRead
 
 /** @purity pure */
 function resourceListOf(session: ScreenSession, readings: ScreenViewReadings, source: TableWindowSource): ResourceListView | null {
-  const textSizeStep = (readings.searchPanel ?? emptySearchPanelSession).textSizeStep
+  const textSizeStep = (readings.searchWindow ?? emptySearchWindowSession).textSizeStep
   const layout = { canvas: source.canvas, textSizeStep }
   const view = tableViewOf(source.settings, 'resourceListWindow')
   return resourceListFromWindow(session, readings.resourceList ?? null, view, source.schedule, readings.selectedResourceUids, layout)
@@ -865,11 +865,11 @@ function tableWindowsOf(
   session: ScreenSession,
   readings: ScreenViewReadings,
   source: TableWindowSource,
-): Pick<ScreenView, 'searchPanel' | 'delayDiagnosisReport' | 'resourceList' | 'scheduleFilterBar'> {
-  const panel = readings.searchPanel ?? emptySearchPanelSession
+): Pick<ScreenView, 'searchWindow' | 'delayDiagnosisReport' | 'resourceList' | 'scheduleFilterBar'> {
+  const panel = readings.searchWindow ?? emptySearchWindowSession
   const view = tableViewOf(source.settings, 'searchWindow')
   return {
-    searchPanel: searchPanelFromSession(
+    searchWindow: searchWindowFromSession(
       session, panel, view, source.schedule, source.canvas, readings.diagnosedMarkers, shownDateTimesOf(source.schedule, source.settings),
     ),
     delayDiagnosisReport: delayDiagnosisReportOf(session, readings, source),
@@ -944,7 +944,7 @@ export function screenViewFromRegions(
   readings: ScreenViewReadings,
 ): ScreenView {
   const language = displayLanguageOf(session)
-  const help = helpModalFromSession(session, helpWindowAreaOf(regions), readings.pageVersions)
+  const help = helpWindowFromSession(session, helpWindowAreaOf(regions), readings.pageVersions)
   const shown: Omit<ScreenView, 'tooltips'> = {
     language,
     frame: screenFrameFromRegions(regions, settings, session, readings),
@@ -963,9 +963,9 @@ export function screenViewFromRegions(
       schedule,
     ),
     ...openModalPlaced(session, readings, settings),
-    helpModal: help === null ? null : { ...help, place: readings.windowPlaces?.helpModal ?? DEFAULT_WINDOW_PLACE },
+    helpWindow: help === null ? null : { ...help, place: readings.windowPlaces?.helpWindow ?? DEFAULT_WINDOW_PLACE },
     holidaySettings: holidaySettingsOf(session, schedule, readings.holidaySettings ?? null, regions.scheduleCanvas),
-    notices: noticesFromSession(session, readings),
+    notifications: notificationsFromSession(session, readings),
     confirmation: confirmationFromSession(session, readings),
     ...tableWindowsOf(session, readings, { schedule, settings, canvas: regions.scheduleCanvas }),
   }

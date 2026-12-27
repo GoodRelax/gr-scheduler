@@ -39,7 +39,7 @@ const partOf = (part: string, entry: string | null, extra: Record<string, unknow
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     ...extra,
   }) as unknown as ScreenPart
 
@@ -66,7 +66,7 @@ function probeBench(
   const surface = {
     showScreenView: (view: ScreenView) => views.push(view),
     readFieldCommit: () => null,
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => aimed,
     ...options.surface,
   } as unknown as ScreenSurface
@@ -302,8 +302,8 @@ function panelBench(document: Record<string, unknown>): PanelBench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotices: () =>
-      (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
+    readFieldEditNotifications: () =>
+      (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
     readScreenPartAt: () => aimed,
     ...(typeof (drawn as unknown as Record<string, unknown>)['watchFieldCommits'] === 'function'
       ? { watchFieldCommits: (drawn as unknown as Record<string, (wake: () => void) => void>)['watchFieldCommits'] }

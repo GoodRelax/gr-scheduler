@@ -240,13 +240,13 @@ function step(session: ScreenSession, event: Loose): ReturnType<typeof advanceSc
 }
 
 const RUNGS = [
-  'notice',
+  'notification',
   'textEntry',
   'confirmation',
   'surface',
   'gesture',
-  'searchPanel',
-  'helpModal',
+  'searchWindow',
+  'helpWindow',
   'delayDiagnosisReport',
   'propertiesPanel',
   'armed',
@@ -255,7 +255,7 @@ const RUNGS = [
   'tooltip',
 ] as const
 
-const TARGETS = ['surface', 'panel', 'helpModal'] as const
+const TARGETS = ['surface', 'panel', 'helpWindow'] as const
 
 const EVENT_CARRIED_VARIANTS: Record<string, readonly unknown[]> = {
   surfaceName: ['U-30'],
@@ -500,7 +500,7 @@ function expectStepMatchesManuscript(session: ScreenSession, event: Loose): void
     const reason = f.row.effect?.row
     if (reason === undefined) continue
     const effect = effects.find((e) => e['type'] === f.row.effect?.name)
-    expect(effect?.['reason'], `${f.row.id}: the notice carries ${reason}`).toBe(reason)
+    expect(effect?.['reason'], `${f.row.id}: the notification carries ${reason}`).toBe(reason)
   }
 }
 
@@ -673,7 +673,7 @@ describe('SD-3 guard isSameArm (currentArmModeState x armEntryPressed): same kin
 })
 
 const HELP = 'helpDisplayStateMachine'
-const SEARCH = 'searchPanelDisplayStateMachine'
+const SEARCH = 'searchWindowDisplayStateMachine'
 const HELP_AXIS = axisAndPath(`${HELP}.hidden`).axis
 const SEARCH_AXIS = axisAndPath(`${SEARCH}.hidden`).axis
 const leavesOf = (machine: string): string[] => leafStates.filter((s) => s.key.startsWith(`${machine}.`)).map((s) => s.key)
@@ -810,7 +810,7 @@ describe('HN-4 and RG-3 (T-280, T-283): the help and another surface stand toget
   })
 })
 
-describe('CR-571 (T-280, T-330, T-332): searchPanelDisplayStateMachine cells', () => {
+describe('CR-571 (T-280, T-330, T-332): searchWindowDisplayStateMachine cells', () => {
   it.each(SEARCH_LEAVES)('SV-2: %s x searchEntryPressed emits focusSearchWord once', (key) => {
     const session = sessionIn(key)
     expectStepMatchesManuscript(session, { type: 'searchEntryPressed' })
@@ -819,9 +819,9 @@ describe('CR-571 (T-280, T-330, T-332): searchPanelDisplayStateMachine cells', (
     expect(landed).toEqual(key === `${SEARCH}.shown.maximized` ? ['shown', 'maximized'] : ['shown', 'normal'])
   })
 
-  it.each(SEARCH_LEAVES)('SV-14: %s x searchPanelClosePressed closes a shown panel', (key) => {
+  it.each(SEARCH_LEAVES)('SV-14: %s x searchWindowClosePressed closes a shown panel', (key) => {
     const session = sessionIn(key)
-    const event = { type: 'searchPanelClosePressed' }
+    const event = { type: 'searchWindowClosePressed' }
     expectStepMatchesManuscript(session, event)
     const result = step(session, event)
     if (key === `${SEARCH}.hidden`) expect(result.state).toBe(session)
@@ -889,22 +889,22 @@ describe('SD-3 (T-280): branches the generated sweep does not reach (the safety 
   })
 
   // Spec: T-280, S-99g, OP-3
-  // Why: the row is openSurfaceStateMachine open x surfaceEntryPressed [isAnotherSurface & isFlowAwaitingAnswer] -> raiseNotice RS-27 (S-99g, OP-3)
+  // Why: the row is openSurfaceStateMachine open x surfaceEntryPressed [isAnotherSurface & isFlowAwaitingAnswer] -> raiseNotification RS-27 (S-99g, OP-3)
   // Why: U-56 and U-61 are the surfaces that wait for the open flow's answer; another entrance pressed over them is told (RS-27) and does not replace them.
   it.each(['U-56', 'U-61'])('OP-3: %s awaiting the flow answer x surfaceEntryPressed(U-30) raises RS-27 and keeps the surface', (waiting) => {
     const session = withAxes(emptyScreenSession, { currentOpenSurfaceState: { kind: 'open', surfaceName: waiting } })
     const event = { type: 'surfaceEntryPressed', surfaceName: 'U-30' }
     expectStepMatchesManuscript(session, event)
     const result = step(session, event)
-    expect(result.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-27' }])
+    expect(result.effects).toEqual([{ type: 'raiseNotification', reason: 'RS-27' }])
     expect(screenOf(result.state)['currentOpenSurfaceState']).toBe(screenOf(session)['currentOpenSurfaceState'])
   })
 
-  it('OP-3: U-56 awaiting the flow answer x surfaceRaisedByFlow(U-30) raises no notice (only a pressed entrance is told)', () => {
+  it('OP-3: U-56 awaiting the flow answer x surfaceRaisedByFlow(U-30) raises no notification (only a pressed entrance is told)', () => {
     const session = withAxes(emptyScreenSession, { currentOpenSurfaceState: { kind: 'open', surfaceName: 'U-56' } })
     const event = { type: 'surfaceRaisedByFlow', surfaceName: 'U-30' }
     expectStepMatchesManuscript(session, event)
-    expect(step(session, event).effects.some((e) => (e as unknown as Loose)['type'] === 'raiseNotice')).toBe(false)
+    expect(step(session, event).effects.some((e) => (e as unknown as Loose)['type'] === 'raiseNotification')).toBe(false)
   })
 
   // Spec: T-280, IN-4, RO-1

@@ -222,7 +222,7 @@ function parentLinkPointer(): DrawnPointer {
 // Spec: IMPS-1629
 // Why: the triangle is set in by half the outline, so the edge stands inside S-294, not past it.
 /** @purity pure */
-function fadeTrianglePointer(facing: PointerFacing): DrawnPointer {
+function slopeTrianglePointer(facing: PointerFacing): DrawnPointer {
   const [across, down] = NOT_STORED_END_POINTER_SIZES['S-294']
   const half = NOT_STORED_END_POINTER_SIZES['S-297'] / 2
   const right = across - half
@@ -283,7 +283,7 @@ export function pointerImageOf(
     case 'PK-1':
       return boxArrowPointer(ink, facing)
     case 'PK-3':
-      return fadeTrianglePointer(facing)
+      return slopeTrianglePointer(facing)
     case 'PK-4':
       return lineArrowPointer()
     case 'PK-5':

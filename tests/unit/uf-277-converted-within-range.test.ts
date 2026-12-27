@@ -19,7 +19,7 @@ function documentIn(utcOffset: string, group: string, tasks: readonly Partial<Ta
 }
 
 const HANDS = { settingsLimitsOf }
-const SILENT = { raiseNotice: () => undefined, insertValues: () => undefined }
+const SILENT = { raiseNotification: () => undefined, insertValues: () => undefined }
 const PACIFIC = documentIn('+13:00', HERE_TASK_GROUP, [{ name: 'Fix', start: '2027-01-13T09:00:00', finish: '2027-01-15T18:00:00' }])
 
 describe('convertedWithinRange: the merge converts to the current time zone and keeps the accepted range', () => {

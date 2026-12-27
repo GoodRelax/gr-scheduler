@@ -1548,7 +1548,7 @@ STORED_WHERE_IT_STANDS = []
 NOT_STORED_TARGETS = {
     # ⭐ THE 41 VALUES OF TABLE T-266, AND NOT THE THREE THAT STOOD HERE
     # (CR-430). S-90 .. S-92 held ONE plan margin, ONE actual margin and ONE
-    # fade square for every shape at once; FR-104 (MUST) now gives each of the
+    # slope square for every shape at once; FR-104 (MUST) now gives each of the
     # 22 grab areas its own row so that widening one target's margin moves no
     # other target's -- so the constant carries the rows table T-266 names,
     # in the order that table states them (GA-1 .. GA-22, outer / inner /
@@ -1841,7 +1841,7 @@ NOT_STORED_TARGETS = {
     # refuses an unread const and check 30 an exported copy nobody imports.
     # CR-628: S-459, the repository's address, which the help's copyright line
     # (FR-069) and the App Header's Branding (BR-4 of table T-349) both open;
-    # both are drawn on this side. A string, as S-350 is in notices.ts.
+    # both are drawn on this side. A string, as S-350 is in notifications.ts.
     # CR-793: S-621 / S-622, the width and the line cap of the task tooltip's
     # note (TL-14), which tooltips-drawing.ts draws beside S-339.
     'NOT_STORED_HELP_SIZES': (['S-201', 'S-202', 'S-203', 'S-204', 'S-334',
@@ -1873,7 +1873,7 @@ NOT_STORED_TARGETS = {
     # CR-571: the search panel's default width and height as ratios of the
     # Schedule Canvas (FR-151 SV-9). One constant per consuming SUBJECT, beside
     # the roster's, its sibling floating surface. `dom-screen-surface.ts` reads
-    # it where it places the panel (searchPanelBoxOf).
+    # it where it places the panel (searchWindowBoxOf).
     # CR-629: S-425 (the floor under a column's width, SV-18 / RW-9), S-465
     # (the strip either side of a column boundary, GR-28) and S-466 .. S-474,
     # the default widths of SQ-1 .. SQ-9 of table T-331. S-423 / S-424 / S-426
@@ -1917,7 +1917,7 @@ NOT_STORED_TARGETS = {
     # S-475 .. S-481 did: the window is drawn as the search panel's sibling.
     # S-550 / S-551 hold the rule to measure (SV-18) and stay out. S-496 now names the Visibility
     # column of all three tables (SQ-10, DT-8, RQ-1).
-    'NOT_STORED_SEARCH_PANEL_SIZES': (['S-421', 'S-422', 'S-465',
+    'NOT_STORED_SEARCH_WINDOW_SIZES': (['S-421', 'S-422', 'S-465',
                                        'S-466', 'S-467',
                                        'S-471', 'S-472', 'S-473',
                                        'S-496', 'S-476', 'S-478',
@@ -2060,7 +2060,7 @@ NOT_STORED_TARGETS = {
                                         DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
     # CR-797: S-623, the weight the Delay Diagnosis Report's Re-diagnose word
     # (IC-168, RW-3) is drawn at. NOT folded into the title's line above -- its
-    # note forbids sharing S-463, and search-panel-drawing.ts draws the word.
+    # note forbids sharing S-463, and search-window-drawing.ts draws the word.
     'NOT_STORED_RE_DIAGNOSE_WEIGHT': (['S-623'], DRAWN_WITH_WHERE_IT_STANDS),
     # ⭐ The eight lengths FR-006's fields are drawn at, and the two
     # coefficients its typography is drawn at. ⚠️ THE LAST TWO ARE NOT
@@ -2129,7 +2129,7 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_FIT_MARGIN': (['S-332'], READ_WHERE_IT_STANDS),
     # ⭐ CR-565: the one place the address of the latest version lives.
     # FR-073 (MUST NOT) forbids copying it into a word; the words carry
-    # {downloadUrl} and notices.ts, which fills every reason word, puts this
+    # {downloadUrl} and notifications.ts, which fills every reason word, puts this
     # row there. not_stored_cell reads the whole-cell code span as the value.
     # CR-851: S-638, the converter's place on that page, fills {converterUrl}
     # of RS-91 (JDG-3306, JDG-3307) in the same unit for the same reason.
@@ -2145,7 +2145,7 @@ NOT_STORED_TARGETS = {
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
-    # notices.ts.
+    # notifications.ts.
     'NOT_STORED_ABOUT_ADDRESS': (['S-583'], READ_WHERE_IT_STANDS),
     # CR-699 (JDG-1693): the address of the latest published GRS JSON schema.
     # DR-4 makes the writer put it as the first key of every written document,
@@ -2206,12 +2206,12 @@ NOT_STORED_TARGETS = {
     # the clock in frame-loop.ts: one constant per consuming SUBJECT, and those
     # two are how long a held entrance waits (CR-411).
     'NOT_STORED_SCALE_MESSAGE_TIMES': (['S-244'], TIMED_WHERE_IT_STANDS),
-    # ⭐ How long NT-2 of table T-037 keeps a notice whose display is
+    # ⭐ How long NT-2 of table T-037 keeps a notification whose display is
     # autoDismiss (table T-233, CR-712). ⚠️ Not folded into
     # NOT_STORED_SCALE_MESSAGE_TIMES though both are counted off the clock in
-    # frame-clock-wakes.ts: SE-5 says the scale message is no notice, so the
+    # frame-clock-wakes.ts: SE-5 says the scale message is no notification, so the
     # two are different SUBJECTS.
-    'NOT_STORED_NOTICE_TIMES': (['S-542'], TIMED_WHERE_IT_STANDS),
+    'NOT_STORED_NOTIFICATION_TIMES': (['S-542'], TIMED_WHERE_IT_STANDS),
     # ⛔ A COUNT OF ENTRIES AND NOT A LENGTH OF TIME. FR-102 (MUST) drops the
     # record from the oldest end once S-207 is reached and writes at its head
     # how many were dropped, so what the row bounds is how many happenings the
@@ -2230,7 +2230,7 @@ NOT_STORED_TARGETS = {
     # ⭐ THE FOUR NEW ROWS JOIN S-249 RATHER THAN OPENING A CONSTANT OF THEIR
     # OWN, because the subject is the one table T-269 names -- the shapes the
     # tool hands the host. S-249 is the side of PK-1 / PK-2 / PK-4, S-294 the
-    # fade triangle PK-3, S-295 the two circle diameters PK-5 / PK-6, S-296 the
+    # slope triangle PK-3, S-295 the two circle diameters PK-5 / PK-6, S-296 the
     # resume arrow PK-9 and S-297 the one border every picture is drawn with.
     # ⛔ The name is kept as it stands: renaming a published constant is a
     # separate decision from carrying rows, and check 30 counts these names
@@ -2323,7 +2323,7 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_TITLE_STRIP_SIZES': (['S-648'], DRAWN_FOR_THE_SCREEN_ALONE),
     # CR-904: how much of the Task Group Lanes a palette opened expanded may
     # cover before the page opens it minimized (IMPS-2092). Read by the unit
-    # that draws the palette, which judges it on the first band notice.
+    # that draws the palette, which judges it on the first band notification.
     'NOT_STORED_PALETTE_OPENING_SHARE': (['S-649'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     # CR-619: the id every file chooser is handed (FR-060). Read where it
     # stands, by the one unit that opens the choosers.
@@ -2505,7 +2505,7 @@ COLOR_TARGETS = {
                          # CR-605: the non-working day shade (OD-5 of table T-343, FR-054).
                          'S-450',
                          # CR-683: the link ink, measured on the ground by CF-5 of table
-                         # T-366, and the fade grab point's face and rim (FR-075).
+                         # T-366, and the slope grab point's face and rim (FR-075).
                          'S-503', 'S-527', 'S-528',
                          # CR-731: the ring on the tasks related to a fix-proposal row
                          # (RW-13): SJ-10's ring in its own color, without the ripple.
@@ -2781,7 +2781,7 @@ def search_column_width_rows_block():
     DT-8, RQ-1) and holds one width for the three, so a row maps EVERY column
     its cell names; a row that names one column maps that one, as before.
     """
-    names = NOT_STORED_TARGETS['NOT_STORED_SEARCH_PANEL_SIZES'][0]
+    names = NOT_STORED_TARGETS['NOT_STORED_SEARCH_WINDOW_SIZES'][0]
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     by_id = {}
     for block in doc['blocks']:
@@ -2798,7 +2798,7 @@ def search_column_width_rows_block():
     if len(set(columns)) != len(columns):
         raise SystemExit('two rows of table T-206 name the same column: %s' % columns)
     out = ['// Spec: SV-18, RW-9, T-206', 'export const SEARCH_COLUMN_WIDTH_ROWS: {',
-           "  readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES", '} = {']
+           "  readonly [column: string]: keyof typeof NOT_STORED_SEARCH_WINDOW_SIZES", '} = {']
     for column, row_id in got:
         out.append("  '%s': '%s'," % (column, row_id))
     out.append('}')
@@ -3059,9 +3059,9 @@ def progress_status_type_block():
 
 
 def progress_status_order_block():
-    """The same values as a list, where the search panel pairs them with words.
+    """The same values as a list, where the search window pairs them with words.
 
-    The search panel lays the words of the PS rows (display-words.json) on
+    The search window lays the words of the PS rows (display-words.json) on
     the values by their place, so it needs the values in the table's order.
     """
     out = ['// Spec: T-019a, JDG-3735',
@@ -3071,11 +3071,11 @@ def progress_status_order_block():
     return '\n'.join(out)
 
 
-def search_panel_font_sizes_block():
+def search_window_font_sizes_block():
     """Every row of table T-333, by its row ID (CR-571, FR-151 SV-16).
 
     The four text sizes the search panel's step (S-429) chooses among. Their
-    names (`searchPanelFontSizes[0]` ..) are not English keys, so
+    names (`searchWindowFontSizes[0]` ..) are not English keys, so
     SETTINGS_CONSTANTS passes them over; this constant carries them instead.
     Printed into two units: `dom-screen-surface.ts` reads the px it draws,
     `screen-state.ts` hands the rows' order to the use case (a step is a
@@ -3090,10 +3090,10 @@ def search_panel_font_sizes_block():
         cell = not_stored_cell(row.get('value'))
         if cell is None:
             raise SystemExit('table T-333 row %s holds no machine value, so '
-                             'NOT_STORED_SEARCH_PANEL_FONT_SIZES cannot be generated'
+                             'NOT_STORED_SEARCH_WINDOW_FONT_SIZES cannot be generated'
                              % row['id'])
         got.append((cell[0], cell[1], row['id']))
-    out = ['// Spec: T-333, FR-151', 'export const NOT_STORED_SEARCH_PANEL_FONT_SIZES: {']
+    out = ['// Spec: T-333, FR-151', 'export const NOT_STORED_SEARCH_WINDOW_FONT_SIZES: {']
     for _literal, ts, row_id in got:
         out.append("  readonly '%s': %s" % (row_id, ts))
     out.append('} = {')
@@ -3823,11 +3823,11 @@ TARGETS = [
     (os.path.join(MODEL, 'schedule', 'progress-status.ts'),
      lambda _erd: progress_status_type_block(),
      ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
-    (os.path.join(ADAPTER, 'screen-renderer', 'search-panel.ts'),
+    (os.path.join(ADAPTER, 'screen-renderer', 'search-window.ts'),
      lambda _erd: progress_status_order_block(),
      ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
     (os.path.join(MODEL, 'screen-state', 'screen-state.ts'),
-     lambda _erd: search_panel_font_sizes_block(),
+     lambda _erd: search_window_font_sizes_block(),
      ['docs/spec/_source/settings.json (table T-333)']),
     # The deadline mark's head and shaft (S-366, S-367), drawn here.
     # NOT_STORED_DUMMY_SIZES no longer stands here: the dummy mark's width
@@ -3946,7 +3946,7 @@ TARGETS = [
      ['docs/spec/_source/settings.json (table T-206)']),
     # The address of the latest version stands in the unit that fills the
     # reason words' {downloadUrl} (CR-565, FR-073).
-    (os.path.join(ADAPTER, 'screen-renderer', 'notices.ts'),
+    (os.path.join(ADAPTER, 'screen-renderer', 'notifications.ts'),
      lambda _erd: not_stored_block('NOT_STORED_DOWNLOAD_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
@@ -4149,12 +4149,12 @@ TARGETS = [
      # CR-728: the jump landing's ripple (SJ-10).
      + not_stored_block('NOT_STORED_JUMP_LANDING_RIPPLE') + NEWLINE * 2
      # CR-571: the search panel's default size and its four text sizes.
-     + not_stored_block('NOT_STORED_SEARCH_PANEL_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_SEARCH_WINDOW_SIZES') + NEWLINE * 2
      # CR-797: the Re-diagnose word's weight (IC-168).
      + not_stored_block('NOT_STORED_RE_DIAGNOSE_WEIGHT') + NEWLINE * 2
      # CR-660: which T-206 row holds each column's default width.
      + search_column_width_rows_block() + NEWLINE * 2
-     + search_panel_font_sizes_block() + NEWLINE * 2
+     + search_window_font_sizes_block() + NEWLINE * 2
      + not_stored_block('NOT_STORED_SCHEDULE_FILTER_BAR_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PALETTE_GROUP_RULE_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PALETTE_ROW_CAP') + NEWLINE * 2
@@ -4271,7 +4271,7 @@ TARGETS = [
     (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-clock-wakes.ts'),
      lambda _erd: not_stored_block('NOT_STORED_REPEAT_TIMES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_SCALE_MESSAGE_TIMES') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_NOTICE_TIMES'),
+     + not_stored_block('NOT_STORED_NOTIFICATION_TIMES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # The record's cap stands in the one unit that keeps the record,
     # interaction-record.ts (CR-554 15.6.7).
@@ -4400,7 +4400,7 @@ PUBLISHED_READ_BY_SRC = {
         'NOT_STORED_LIMITS',
     ),
     'src/entity/document-model/screen-state/screen-state.ts': (
-        'NOT_STORED_SEARCH_PANEL_FONT_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_FONT_SIZES',
     ),
     'src/entity/document-model/schedule/schedule-entities.ts': (
         'COLUMN_DEFAULTS',
@@ -4431,8 +4431,8 @@ PUBLISHED_READ_BY_SRC = {
         'NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES',
         'NOT_STORED_TASK_GROUP_DROP_RING_SIZES',
         'NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES',
-        'NOT_STORED_SEARCH_PANEL_FONT_SIZES',
-        'NOT_STORED_SEARCH_PANEL_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_FONT_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_SIZES',
         'NOT_STORED_RE_DIAGNOSE_WEIGHT',
         'SCREEN_COLORS',
         'SEARCH_COLUMN_WIDTH_ROWS',

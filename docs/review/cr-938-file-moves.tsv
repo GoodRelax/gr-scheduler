@@ -1,0 +1,27 @@
+group	old	new	note
+notice	src/adapter/screen-renderer/notices.ts	src/adapter/screen-renderer/notifications.ts	the notifications and the confirmation of the screen description
+notice	src/framework/dom-screen-surface/notices-drawing.ts	src/framework/dom-screen-surface/notifications-drawing.ts	draws the notifications
+notice	src/framework/single-html-shell/outcome-notices-and-questions.ts	src/framework/single-html-shell/outcome-notifications-and-questions.ts	the notifications and questions of an outcome
+notice	src/use-case/advance-screen-session/notice-values.ts	src/use-case/advance-screen-session/notification-values.ts	the state values of the notifications region
+notice	src/use-case/advance-screen-session/outcome-notice-reasons.ts	src/use-case/advance-screen-session/outcome-notification-reasons.ts	the reason of the notification an outcome raises
+notice	docs/spec/_source/notice-reasons.json	docs/spec/_source/notification-reasons.json	the manuscript of table T-233 (the reasons of the notifications)
+notice	docs/spec/_source/notice_reasons_json_to_md.py	docs/spec/_source/notification_reasons_json_to_md.py	prints table T-233 from its manuscript
+notice	docs/development-rules/manuscript-schemas/notice-reasons.schema.json	docs/development-rules/manuscript-schemas/notification-reasons.schema.json	the schema of the manuscript
+notice	tools/generate_notice_reasons.py	tools/generate_notification_reasons.py	generates the reason types from the manuscript
+notice	tests/fixtures/field-edit-notices.ts	tests/fixtures/field-edit-notifications.ts	FieldEditNotice becomes FieldEditNotification
+notice	tests/contract/state-machine-notices.contract.test.ts	tests/contract/state-machine-notifications.contract.test.ts	named after the region notices of state-machines.json
+notice	tests/system/press/press-a4-notices.test.ts	tests/system/press/press-a4-notifications.test.ts	named after the press of the notifications
+notice	tests/unit/uf-165-png-or-notice.test.ts	tests/unit/uf-165-png-or-notification.test.ts	named after pngOrNotice
+notice	tests/contract/t-664-a-fixed-span-export-raises-no-notice.contract.test.ts	tests/contract/t-664-a-fixed-span-export-raises-no-notification.contract.test.ts	named after its table row, not a change request
+notice	tests/contract/w3-t4-a-failure-notice-says-what-to-do-next.test.ts	tests/contract/w3-t4-a-failure-notification-says-what-to-do-next.test.ts	named after its wave, not a change request
+window	src/adapter/screen-renderer/search-panel.ts	src/adapter/screen-renderer/search-window.ts	the view of the search window
+window	src/framework/dom-screen-surface/search-panel-drawing.ts	src/framework/dom-screen-surface/search-window-drawing.ts	draws the search window
+window	tests/system/press/press-c2-search-panel.test.ts	tests/system/press/press-c2-search-window.test.ts	press-a5-help-window already says window
+slope	src/adapter/document-codec/mspdi-fade-frames.ts	src/adapter/document-codec/mspdi-slope-frames.ts	the MSPDI frames of the slope days
+slope	tests/contract/fd-6-iv-12-the-fade-span.contract.test.ts	tests/contract/fd-6-iv-12-the-slope-span.contract.test.ts	named after its table rows, not a change request
+slope	tests/contract/t-014-t-012a-stacking-and-fade-rows.test.ts	tests/contract/t-014-t-012a-stacking-and-slope-rows.test.ts	named after its table rows
+slope	tests/contract/t-456-an-emptied-fade-field-writes-null.test.ts	tests/contract/t-456-an-emptied-slope-field-writes-null.test.ts	named after its table row
+slope	tests/system/t-437-the-fade-grab-points.test.ts	tests/system/t-437-the-slope-grab-points.test.ts	named after its table row
+notice	docs/spec/_assets/fig-sm-noticeDisplayStateMachine.svg	docs/spec/_assets/fig-sm-notificationDisplayStateMachine.svg	the figure of the machine; machines:check then asks for a redraw on a PC with draw.io (Integrator)
+notice	docs/spec/_assets/tbl-notice-reasons.md	docs/spec/_assets/tbl-notification-reasons.md	the generated tables T-233 and T-234 (npm run noticereasons rewrites it at the new path; move it so the old copy does not stay as a second T-233)
+window	docs/spec/_assets/fig-sm-searchPanelDisplayStateMachine.svg	docs/spec/_assets/fig-sm-searchWindowDisplayStateMachine.svg	the figure of the machine; machines:check then asks for a redraw on a PC with draw.io (Integrator)

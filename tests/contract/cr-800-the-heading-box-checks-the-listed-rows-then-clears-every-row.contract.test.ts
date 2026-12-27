@@ -14,8 +14,8 @@ import {
   type DelayDiagnosisReportView,
   type DelayDiagnosisReportWindow,
 } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
-import type { DisplayLanguage, SearchFilterChange, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
-import { searchPanelAfterFilterChange, searchPanelFromSession, searchPanelWithFilterOpened } from '../../src/adapter/screen-renderer/search-panel'
+import type { DisplayLanguage, SearchFilterChange, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { searchWindowAfterFilterChange, searchWindowFromSession, searchWindowWithFilterOpened } from '../../src/adapter/screen-renderer/search-window'
 import {
   OPENED_RESOURCE_LIST,
   resourceListAfterEntry,
@@ -31,9 +31,9 @@ import {
   NO_ROW_CHECKED,
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   type TableView,
   tableViewOf,
@@ -243,14 +243,14 @@ interface EyeReading {
   readonly refusals: readonly { readonly icon: string; readonly reason: string }[]
 }
 
-function eyeOf(view: { readonly titleEntries: SearchPanelView['titleEntries']; readonly tableEntries?: SearchPanelView['tableEntries']; readonly entryRefusals?: SearchPanelView['entryRefusals'] }): EyeReading {
+function eyeOf(view: { readonly titleEntries: SearchWindowView['titleEntries']; readonly tableEntries?: SearchWindowView['tableEntries']; readonly entryRefusals?: SearchWindowView['entryRefusals'] }): EyeReading {
   const entry = [...view.titleEntries, ...(view.tableEntries ?? [])].find((one) => one.icon === 'IC-143')
   return { isEnabled: found(entry, 'the eye IC-143 among the title bar entries').isEnabled, refusals: (view.entryRefusals ?? []).filter((one) => one.icon === 'IC-143') }
 }
 
-const searchPanelOf = (word: string): SearchPanelSession => ({ ...emptySearchPanelSession, table: 'tasks', word })
-const searchViewOf = (visibility: Visibility, word: string): SearchPanelView =>
-  found(searchPanelFromSession(sessionIn(), searchPanelOf(word), viewWith(startOf('searchWindow'), visibility), SCHEDULE, CANVAS), 'a view of the shown Search Window')
+const searchWindowOf = (word: string): SearchWindowSession => ({ ...emptySearchWindowSession, table: 'tasks', word })
+const searchViewOf = (visibility: Visibility, word: string): SearchWindowView =>
+  found(searchWindowFromSession(sessionIn(), searchWindowOf(word), viewWith(startOf('searchWindow'), visibility), SCHEDULE, CANVAS), 'a view of the shown Search Window')
 
 const reportWindowOf = (word: string): DelayDiagnosisReportWindow => ({ ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } })
 const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosisReportView =>
@@ -279,7 +279,7 @@ const SEARCH: Probe = {
   eye: (part, word) => eyeOf(searchViewOf(viewWith(startOf('searchWindow'), part), word)),
   press: (part, word, change) =>
     found(
-      searchPanelAfterFilterChange(sessionIn(), searchPanelOf(word), viewWith(startOf('searchWindow'), part), { ...change, column: 'SQ-10' } as SearchFilterChange),
+      searchWindowAfterFilterChange(sessionIn(), searchWindowOf(word), viewWith(startOf('searchWindow'), part), { ...change, column: 'SQ-10' } as SearchFilterChange),
       'the view after the heading press',
     ),
   base: startOf('searchWindow'),
@@ -528,18 +528,18 @@ describe('FR-099 T-371 RQ-1 -- 担当の行と（担当なし）の行', () => {
 
 // Spec: FR-151, T-330, SV-7, T-331, SQ-10, IC-122, SQ-1, DT-8, RQ-1
 describe('FR-151 T-330 SV-7 / T-331 SQ-10 -- 見出しに IC-122 を置かない（持たない）', () => {
-  const closedPanel = (): SearchPanelSession => searchPanelOf('')
+  const closedPanel = (): SearchWindowSession => searchWindowOf('')
 
   it('SQ-10: the Search Window opens no filter on the check column', () => {
-    expect(searchPanelWithFilterOpened(sessionIn(), closedPanel(), SEARCH.base, 'SQ-10')).toBeNull()
+    expect(searchWindowWithFilterOpened(sessionIn(), closedPanel(), SEARCH.base, 'SQ-10')).toBeNull()
   })
 
   it('SQ-10: another column keeps its IC-122 and still opens its filter', () => {
     const column = found(searchViewOf(NO_ROW_CHECKED, '').columns.find((one) => one.column === 'SQ-1'), 'the SQ-1 column view')
     expect(column.filterEntry.icon).toBe('IC-122')
     expect(column.filterEntry.isEnabled).toBe(true)
-    const opened = found(searchPanelWithFilterOpened(sessionIn(), closedPanel(), SEARCH.base, 'SQ-1'), 'the panel after IC-122 on SQ-1')
-    expect(found(searchPanelFromSession(sessionIn(), opened, SEARCH.base, SCHEDULE, CANVAS), 'a view').filterMenu).not.toBeNull()
+    const opened = found(searchWindowWithFilterOpened(sessionIn(), closedPanel(), SEARCH.base, 'SQ-1'), 'the panel after IC-122 on SQ-1')
+    expect(found(searchWindowFromSession(sessionIn(), opened, SEARCH.base, SCHEDULE, CANVAS), 'a view').filterMenu).not.toBeNull()
   })
 
   it('DT-8: IC-122 on the check column of the report opens no filter', () => {

@@ -46,7 +46,7 @@ const entranceOf = (built: PaletteStage, icon: string) => {
   return found[0]
 }
 const refusals = (view: ScreenView): number =>
-  view.notices.flatMap((one) => one.raisedNotices).filter((one) => one.reason === FALLBACK).length
+  view.notifications.flatMap((one) => one.raisedNotifications).filter((one) => one.reason === FALLBACK).length
 
 async function rosterWith(document: ReturnType<typeof noResources>): Promise<PaletteStage> {
   const built = await paletteStage({ document: document as never })

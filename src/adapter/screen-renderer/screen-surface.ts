@@ -14,7 +14,7 @@ import type {
   Scrollbar,
   ScreenView,
 } from './screen-renderer'
-import type { SearchRowView } from './search-panel'
+import type { SearchRowView } from './search-window'
 import type { WindowFloor, WindowGrabRegion } from './window-box'
 
 // Why: the save and open surfaces move by their title band but are no window of table T-335 (WindowName).
@@ -46,11 +46,11 @@ export interface ScreenPart {
   readonly resourceUid: number | null
   readonly dividerPanel: PanelDivider['panel'] | null
   readonly isTaskGroupGrabStrip?: boolean
-  readonly noticeDismissKey: string | null
+  readonly notificationDismissKey: string | null
   readonly confirmationAnswer?: string
   readonly isImportReportDismiss?: boolean
-  // Why: the reasons of the notice box under the pointer, whose timed waits stand still while it is there.
-  readonly noticeBoxReasons?: readonly string[]
+  // Why: the reasons of the notification box under the pointer, whose timed waits stand still while it is there.
+  readonly notificationBoxReasons?: readonly string[]
   readonly scrollbarAxis?: Scrollbar['axis']
   readonly searchJumpTarget?: SearchRowView['target'] | null
   readonly windowGrab?: WindowGrab
@@ -76,7 +76,7 @@ export interface FieldCommit {
 }
 
 // Why: the row the field names, not which control: the field-edit machine carries rows (T-292).
-export interface FieldEditNotice {
+export interface FieldEditNotification {
   readonly kind: 'began' | 'ended'
   readonly row: string
 }
@@ -92,10 +92,10 @@ export interface ScreenSurface {
   /** @purity semi-pure-mutable */
   readScreenPartAt(x: number, y: number): ScreenPart | null
 
-  // Trap: reading takes the notices, in the order the host raised them; a surface without this
+  // Trap: reading takes the notifications, in the order the host raised them; a surface without this
   // seam reports no edit, so the shell reads no field as being edited.
   /** @purity semi-pure-mutable */
-  readFieldEditNotices?(): readonly FieldEditNotice[]
+  readFieldEditNotifications?(): readonly FieldEditNotification[]
 
   // Trap: reading takes the change; null when the word has not changed since the last read.
   /** @purity non-pure */

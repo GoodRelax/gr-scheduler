@@ -17,7 +17,7 @@ import {
   markAgentApiLink,
   part,
 } from './dom-screen-surface'
-import { linkElement } from './notices-drawing'
+import { linkElement } from './notifications-drawing'
 import { wheelLinePx } from './properties-panel-drawing'
 import { atNextPaint } from './window-frame-drawing'
 
@@ -286,14 +286,14 @@ function markSide(commands: HTMLElement, mark: string, isHidden: boolean): void 
 
 /** @purity pure */
 export function headerCommandsCss(role: string): string {
-  const fadePx = chromeScaledPx(NOT_STORED_ICON_SIZES['S-138'])
+  const slopePx = chromeScaledPx(NOT_STORED_ICON_SIZES['S-138'])
   const at = `[data-role="${role}"]`
   const fade = (gradient: string): string => `-webkit-mask-image:${gradient};mask-image:${gradient};`
   return (
     `${at}{scrollbar-width:none;}${at}::-webkit-scrollbar{display:none;}` +
-    `${at}[${HIDDEN_BEFORE_MARK}]{${fade(`linear-gradient(to right,transparent,#000 ${fadePx}px)`)}}` +
-    `${at}[${HIDDEN_AFTER_MARK}]{${fade(`linear-gradient(to left,transparent,#000 ${fadePx}px)`)}}` +
-    `${at}[${HIDDEN_BEFORE_MARK}][${HIDDEN_AFTER_MARK}]{${fade(`linear-gradient(to right,transparent,#000 ${fadePx}px,#000 calc(100% - ${fadePx}px),transparent)`)}}`
+    `${at}[${HIDDEN_BEFORE_MARK}]{${fade(`linear-gradient(to right,transparent,#000 ${slopePx}px)`)}}` +
+    `${at}[${HIDDEN_AFTER_MARK}]{${fade(`linear-gradient(to left,transparent,#000 ${slopePx}px)`)}}` +
+    `${at}[${HIDDEN_BEFORE_MARK}][${HIDDEN_AFTER_MARK}]{${fade(`linear-gradient(to right,transparent,#000 ${slopePx}px,#000 calc(100% - ${slopePx}px),transparent)`)}}`
   )
 }
 

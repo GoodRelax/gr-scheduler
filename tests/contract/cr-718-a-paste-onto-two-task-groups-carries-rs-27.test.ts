@@ -1,11 +1,11 @@
-// CR-718 spec-only cases: a paste while two or more task groups are chosen leaves the document alone, carries RS-27, and stands no notice (FR-033, FR-076).
+// CR-718 spec-only cases: a paste while two or more task groups are chosen leaves the document alone, carries RS-27, and stands no notification (FR-033, FR-076).
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { bare } from './spec-table'
 import { DISPLAY_WORDS, keyOf, REQUIREMENTS, taskGroupDocument, rowOf, shell, taskOf, type ShellBench } from '../unit/cr-541-stage'
 
-// Why: RS-27 shows nothing, so the raise is only visible on the seam the shell sends every event through (notices/noticeRaised, T-290).
+// Why: RS-27 shows nothing, so the raise is only visible on the seam the shell sends every event through (notifications/notificationRaised, T-290).
 const seen = vi.hoisted(() => ({ raised: [] as string[] }))
 
 vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', async (importOriginal) => {
@@ -13,7 +13,7 @@ vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', asyn
   return {
     ...real,
     advanceScreenSession: (session: never, event: { type: string; reason?: string }) => {
-      if (event.type === 'noticeRaised' && typeof event.reason === 'string') seen.raised.push(event.reason)
+      if (event.type === 'notificationRaised' && typeof event.reason === 'string') seen.raised.push(event.reason)
       return (real.advanceScreenSession as (a: never, b: unknown) => unknown)(session, event)
     },
   }
@@ -65,7 +65,7 @@ afterEach(() => {
 
 /** @purity non-pure */
 function pickTaskGroup(bench: ShellBench, taskGroupId: string, modifier: 'isCtrlPressed' | 'isShiftPressed' | 'isMetaPressed' | null): void {
-  bench.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as never)
+  bench.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as never)
   bench.click(60, 120, modifier === null ? {} : { [modifier]: true })
   bench.aim(null)
 }
@@ -99,7 +99,7 @@ function copiedThenTaskGroupsChosen(rows: readonly string[]): ShellBench {
   throw new Error(`premise: some modifier chooses ${rows.length} task groups (FR-085)`)
 }
 
-describe('FR-033 -- a paste while two task groups are chosen is refused, carries RS-27, and stands no notice', () => {
+describe('FR-033 -- a paste while two task groups are chosen is refused, carries RS-27, and stands no notification', () => {
   it(`${SEVERAL_TASK_GROUPS_ARE_REFUSED} -- the document does not change`, () => {
     const bench = copiedThenTaskGroupsChosen(['task-group-2', 'task-group-3'])
     const before = JSON.stringify(bench.loop.document())
@@ -117,12 +117,12 @@ describe('FR-033 -- a paste while two task groups are chosen is refused, carries
     expect(seen.raised, 'no other row of T-233 is raised for this refusal').toEqual(expect.not.arrayContaining(['RS-10', 'RS-15']))
   })
 
-  it(`${A_HIDDEN_REASON_STANDS_NO_CARD} -- no notice stands`, () => {
+  it(`${A_HIDDEN_REASON_STANDS_NO_CARD} -- no notification stands`, () => {
     const bench = copiedThenTaskGroupsChosen(['task-group-2', 'task-group-3'])
     bench.send(PASTE)
     expect(seen.raised, 'premise: RS-27 was raised').toContain('RS-27')
-    expect(bench.notices()).toEqual([])
-    const said = bench.notices().join(' | ')
+    expect(bench.notifications()).toEqual([])
+    const said = bench.notifications().join(' | ')
     for (const language of ['ja', 'en'] as const) {
       expect(said.includes(wordsOf('RS-27')[language]), `RS-27 words (${language}) are not on the screen`).toBe(false)
     }
@@ -136,6 +136,6 @@ describe('controls -- one task group chosen, the paste goes through and raises n
     bench.send(PASTE)
     expect((bench.loop.document() as any).scheduleData.tasks.length, 'one copy was made').toBe(before + 1)
     expect(seen.raised).not.toContain('RS-27')
-    expect(bench.notices()).toEqual([])
+    expect(bench.notifications()).toEqual([])
   })
 })

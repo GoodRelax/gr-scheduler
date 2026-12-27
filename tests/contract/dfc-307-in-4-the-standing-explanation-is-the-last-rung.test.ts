@@ -148,7 +148,7 @@ const VIEW: Omit<ScreenView, 'tooltips'> = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
 }
 
@@ -176,7 +176,7 @@ const EMPTY_READINGS: ScreenViewReadings = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   // Why: nothing here asks for the grip; a whole of zero is everything fits.
@@ -260,8 +260,8 @@ describe('T-028 IN-4 (MUST) -- the standing explanation is the foot of the ladde
       readonly context: EscapeContext
     }> = [
       {
-        rung: 'notice',
-        context: contextOf({ isNoticeStanding: true, isTooltipStanding: true }),
+        rung: 'notification',
+        context: contextOf({ isNotificationStanding: true, isTooltipStanding: true }),
       },
       {
         rung: 'textEntry',

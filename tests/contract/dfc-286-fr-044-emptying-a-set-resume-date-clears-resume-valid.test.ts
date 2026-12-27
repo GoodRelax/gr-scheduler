@@ -187,7 +187,7 @@ const READINGS: ScreenViewReadings = {
   themeHue: THEME_HUE,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
 } as unknown as ScreenViewReadings

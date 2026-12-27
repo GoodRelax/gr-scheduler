@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import type { ScreenView, ScreenViewReadings, Tooltip, TooltipRow } from '../../src/adapter/screen-renderer/screen-renderer'
-import { taskStateWordOf } from '../../src/adapter/screen-renderer/search-panel'
+import { taskStateWordOf } from '../../src/adapter/screen-renderer/search-window'
 import { tooltipsFromScreenView } from '../../src/adapter/screen-renderer/tooltips'
 import {
   SETTINGS_CONSTANTS,
@@ -118,7 +118,7 @@ const readingsOn = (
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

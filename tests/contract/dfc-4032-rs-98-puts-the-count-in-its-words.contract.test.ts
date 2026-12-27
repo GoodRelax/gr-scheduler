@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import type { Notice } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { Notification } from '../../src/adapter/screen-renderer/screen-renderer'
 import { mspdiTask, mspdiText } from '../unit/cr-646-stage'
 import { OPEN_CHOOSER, UTF8, reasonWords, shellStage, type ShellStage } from './cr-610-file-flow-stage'
 
@@ -29,8 +29,8 @@ async function imported(addresses: readonly string[]): Promise<ShellStage> {
 }
 
 /** @purity pure */
-function rs98Of(notices: readonly Notice[]): readonly Notice[] {
-  return notices.filter((one) => one.raisedNotices.some((raised) => raised.reason === RS_98))
+function rs98Of(notifications: readonly Notification[]): readonly Notification[] {
+  return notifications.filter((one) => one.raisedNotifications.some((raised) => raised.reason === RS_98))
 }
 
 // Spec: IMPS-2033, RS-98, NT-3, JDG-4568
@@ -40,12 +40,12 @@ describe('DFC-4032 -- RS-98 tells the number inside its words, not after them', 
     [['javascript:alert(1)', ' VBScript:x'], 2],
   ])('dropping %j tells %i in the words, and draws no number after them', async (addresses, count) => {
     const built = await imported(addresses)
-    const told = rs98Of(built.last().notices)
+    const told = rs98Of(built.last().notifications)
     expect(told, 'IMPS-2033: RS-98 was not told once').toHaveLength(1)
-    const [notice] = told
-    expect(notice?.raisedNotices[0]?.affectedCount, 'IMPS-2033: the raised RS-98 lost its count').toBe(count)
-    expect(notice?.text, 'DFC-4032: the words of RS-98 do not hold the count').toBe(reasonWords(RS_98).text.ja.replace(COUNT_SLOT, String(count)))
-    expect(notice?.text.includes(COUNT_SLOT), 'DFC-4032: {count} is shown as written').toBe(false)
-    expect(notice?.affectedCount, 'DFC-4032: the count is drawn again after the words').toBeNull()
+    const [notification] = told
+    expect(notification?.raisedNotifications[0]?.affectedCount, 'IMPS-2033: the raised RS-98 lost its count').toBe(count)
+    expect(notification?.text, 'DFC-4032: the words of RS-98 do not hold the count').toBe(reasonWords(RS_98).text.ja.replace(COUNT_SLOT, String(count)))
+    expect(notification?.text.includes(COUNT_SLOT), 'DFC-4032: {count} is shown as written').toBe(false)
+    expect(notification?.affectedCount, 'DFC-4032: the count is drawn again after the words').toBeNull()
   })
 })

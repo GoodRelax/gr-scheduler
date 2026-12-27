@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 // Trap: frame-loop.ts is evaluated before document-file-flow.ts; the other order leaves cycle constants undefined.
 import '../../src/framework/single-html-shell/frame-loop'
-import { pngOrNotice } from '../../src/framework/single-html-shell/document-file-flow'
+import { pngOrNotification } from '../../src/framework/single-html-shell/document-file-flow'
 import type { ExportScene } from '../../src/adapter/image-exporter/image-exporter'
 import type { Rastering, RasterFaultReason, RasterSizePx, Rasterizer } from '../../src/adapter/image-exporter/rasterizer'
 import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -27,7 +27,7 @@ const VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView
@@ -63,19 +63,19 @@ const watched = (answer: Rastering | 'reject'): Watched => {
   }
 }
 
-const handsOf = (): { readonly notices: string[]; readonly hands: { raiseNotice: (reason: string, count: number | null) => void } } => {
-  const notices: string[] = []
-  return { notices, hands: { raiseNotice: (reason) => { notices.push(reason) } } }
+const handsOf = (): { readonly notifications: string[]; readonly hands: { raiseNotification: (reason: string, count: number | null) => void } } => {
+  const notifications: string[] = []
+  return { notifications, hands: { raiseNotification: (reason) => { notifications.push(reason) } } }
 }
 
 // Spec: UF-165, IO-4, IO-6, FR-025, FR-080, S-81, S-217, T-233, RS-42, RS-43
-describe('pngOrNotice: one PNG road for the saved and the copied picture (IO-4, IO-6)', () => {
-  it('IO-4: a picture within the cap is painted once at the S-81 width and its bytes are returned, with no notice', async () => {
-    const { notices, hands } = handsOf()
+describe('pngOrNotification: one PNG road for the saved and the copied picture (IO-4, IO-6)', () => {
+  it('IO-4: a picture within the cap is painted once at the S-81 width and its bytes are returned, with no notification', async () => {
+    const { notifications, hands } = handsOf()
     const rasterizer = watched({ ok: true, pngBytes: PNG_BYTES })
-    const bytes = await pngOrNotice(hands as never, rasterizer.seam, sceneWithCanvasHeight())
+    const bytes = await pngOrNotification(hands as never, rasterizer.seam, sceneWithCanvasHeight())
     expect(bytes).toEqual(PNG_BYTES)
-    expect(notices).toEqual([])
+    expect(notifications).toEqual([])
     expect(rasterizer.calls).toHaveLength(1)
     expect(rasterizer.calls[0]!.widthPx).toBe(EXPORT_WIDTH_PX)
   })
@@ -83,42 +83,42 @@ describe('pngOrNotice: one PNG road for the saved and the copied picture (IO-4, 
   it('S-81: a short picture is painted at no less than the S-81 height', async () => {
     const { hands } = handsOf()
     const rasterizer = watched({ ok: true, pngBytes: PNG_BYTES })
-    await pngOrNotice(hands as never, rasterizer.seam, sceneWithCanvasHeight(10))
+    await pngOrNotification(hands as never, rasterizer.seam, sceneWithCanvasHeight(10))
     expect(rasterizer.calls[0]!.heightPx).toBe(EXPORT_HEIGHT_PX)
   })
 
   it('S-217: a picture grown past the S-217 height cap tells RS-43 and is never painted', async () => {
-    const { notices, hands } = handsOf()
+    const { notifications, hands } = handsOf()
     const rasterizer = watched({ ok: true, pngBytes: PNG_BYTES })
-    const bytes = await pngOrNotice(hands as never, rasterizer.seam, sceneWithCanvasHeight(HEIGHT_CAP_PX + 1))
+    const bytes = await pngOrNotification(hands as never, rasterizer.seam, sceneWithCanvasHeight(HEIGHT_CAP_PX + 1))
     expect(bytes).toBeNull()
-    expect(notices).toEqual(['RS-43'])
+    expect(notifications).toEqual(['RS-43'])
     expect(rasterizer.calls).toEqual([])
   })
 
   it('S-217: a picture exactly at the S-217 height cap is still painted', async () => {
-    const { notices, hands } = handsOf()
+    const { notifications, hands } = handsOf()
     const rasterizer = watched({ ok: true, pngBytes: PNG_BYTES })
-    const bytes = await pngOrNotice(hands as never, rasterizer.seam, sceneWithCanvasHeight(HEIGHT_CAP_PX))
+    const bytes = await pngOrNotification(hands as never, rasterizer.seam, sceneWithCanvasHeight(HEIGHT_CAP_PX))
     expect(bytes).toEqual(PNG_BYTES)
-    expect(notices).toEqual([])
+    expect(notifications).toEqual([])
   })
 
   it.each([
-    { reason: 'tooLarge', notice: 'RS-43' },
-    { reason: 'unsupported', notice: 'RS-42' },
-    { reason: 'rasterFailed', notice: 'RS-42' },
-  ] as { reason: RasterFaultReason; notice: string }[])('T-233: a rasterizer fault $reason returns no bytes and tells $notice', async ({ reason, notice }) => {
-    const { notices, hands } = handsOf()
-    const bytes = await pngOrNotice(hands as never, watched({ ok: false, fault: { reason, what: 'test' } }).seam, sceneWithCanvasHeight())
+    { reason: 'tooLarge', notification: 'RS-43' },
+    { reason: 'unsupported', notification: 'RS-42' },
+    { reason: 'rasterFailed', notification: 'RS-42' },
+  ] as { reason: RasterFaultReason; notification: string }[])('T-233: a rasterizer fault $reason returns no bytes and tells $notification', async ({ reason, notification }) => {
+    const { notifications, hands } = handsOf()
+    const bytes = await pngOrNotification(hands as never, watched({ ok: false, fault: { reason, what: 'test' } }).seam, sceneWithCanvasHeight())
     expect(bytes).toBeNull()
-    expect(notices).toEqual([notice])
+    expect(notifications).toEqual([notification])
   })
 
   it('RS-42: a rasterizer that rejects instead of answering is told as a failure of unknown cause', async () => {
-    const { notices, hands } = handsOf()
-    const bytes = await pngOrNotice(hands as never, watched('reject').seam, sceneWithCanvasHeight())
+    const { notifications, hands } = handsOf()
+    const bytes = await pngOrNotification(hands as never, watched('reject').seam, sceneWithCanvasHeight())
     expect(bytes).toBeNull()
-    expect(notices).toEqual(['RS-42'])
+    expect(notifications).toEqual(['RS-42'])
   })
 })

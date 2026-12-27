@@ -245,7 +245,7 @@ interface Stage {
   // Why: CS-2 freezes the aim at the press, so the aim is set before it.
   press(entry: string, taskGroupId: string): void
   titleOf(taskGroupId: string): TaskGroupTitle
-  notices(): ScreenView['notices']
+  notifications(): ScreenView['notifications']
 }
 
 function stage(language: DisplayLanguage = 'ja'): Stage {
@@ -269,7 +269,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
         taskGroupId: taskGroupId,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
       // Why: IN-1 settles a pointer operation on release, so a press is down then up.
       send(pointer('down', ON_THE_SURFACE.x, ON_THE_SURFACE.y))
@@ -282,7 +282,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
       if (found === undefined) throw new Error(`the panel drew no title for ${taskGroupId}`)
       return found
     },
-    notices: () => screen.last().notices,
+    notifications: () => screen.last().notifications,
   }
 }
 
@@ -369,7 +369,7 @@ describe('表 T-051 HF-14 (MUST): a task group at FR-085s cap has no child to ad
 
       built.press(ADD_CHILD_TASK_GROUP, AT_THE_CAP)
 
-      const texts = built.notices().map((one) => one.text)
+      const texts = built.notifications().map((one) => one.text)
       expect(texts, 'RS-46 is hidden (表 T-233 の表示の仕方)').not.toContain(
         wordsFor(RS_46).text[language],
       )
@@ -382,7 +382,7 @@ describe('表 T-051 HF-14 (MUST): a task group at FR-085s cap has no child to ad
   it('⭐ RS-46 keeps its NT-3a manner and its words, and table T-233 does not show it (CR-712)', () => {
     const built = stage()
     built.press(ADD_CHILD_TASK_GROUP, AT_THE_CAP)
-    expect(built.notices(), 'a hidden reason put a notice up').toEqual([])
+    expect(built.notifications(), 'a hidden reason put a notification up').toEqual([])
     expect(mannerOf(RS_46)).toBe('NT-3a')
     expect(bare(rowOf('T-233', RS_46).by['表示の仕方'] ?? '')).toBe('出さない')
   })
@@ -414,7 +414,7 @@ describe('表 T-051 HF-14 (MUST): a task group at FR-085s cap has no child to ad
     built.press(ADD_CHILD_TASK_GROUP, ONE_ABOVE_THE_CAP)
 
     expect(
-      built.notices().map((one) => one.text),
+      built.notifications().map((one) => one.text),
       'a task group that may still take a child was told it may not',
     ).not.toContain(wordsFor(RS_46).text.ja)
   })

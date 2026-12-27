@@ -650,7 +650,7 @@ flowchart TB
         direction LR
         Root["ScreenSession<br>根の状態"]
         Screen["領域 screen<br>画面の値（表 T-280）"]
-        Notices["領域 notices<br>通知（表 T-286）"]
+        Notifications["領域 notifications<br>通知（表 T-286）"]
         Gesture["領域 gesture<br>身振り（表 T-289）"]
         FileFlow["領域 fileFlow<br>ファイル操作と問い（表 T-290）"]
         FieldEntry["領域 fieldEntry<br>名前付けと入力欄（表 T-292）"]
@@ -664,7 +664,7 @@ flowchart TB
         ArmedK["none ｜ taskShape ｜ milestoneShape ｜<br>dependency ｜ commentBox ｜ highlightBox"]
         PaletteK["shown（expanded ｜ minimized）｜ hidden"]
         Root -->|"領域の合成（SF-8）"| Screen
-        Root -->|"領域の合成（SF-8）"| Notices
+        Root -->|"領域の合成（SF-8）"| Notifications
         Root -->|"領域の合成（SF-8）"| Gesture
         Root -->|"領域の合成（SF-8）"| FileFlow
         Root -->|"領域の合成（SF-8）"| FieldEntry
@@ -685,7 +685,7 @@ flowchart TB
         P0["前: currentPaletteDisplayState"] -->|"新しい参照"| P1["後: currentPaletteDisplayState"]
         A0["前: currentArmModeState"] ==>|"同じ参照"| A1["後: currentArmModeState"]
         O0["前: ほかの今の状態"] ==>|"同じ参照"| O1["後: ほかの今の状態"]
-        M0["前: 領域 notices"] ==>|"同じ参照"| M1["後: 領域 notices"]
+        M0["前: 領域 notifications"] ==>|"同じ参照"| M1["後: 領域 notifications"]
         G0["前: 領域 gesture"] ==>|"同じ参照"| G1["後: 領域 gesture"]
         F0["前: 領域 fileFlow"] ==>|"同じ参照"| F1["後: 領域 fileFlow"]
         E0["前: 領域 fieldEntry"] ==>|"同じ参照"| E1["後: 領域 fieldEntry"]

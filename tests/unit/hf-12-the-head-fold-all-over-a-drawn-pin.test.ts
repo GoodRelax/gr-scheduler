@@ -44,13 +44,13 @@ describe('HF-12 -- the head fold-all over a drawn pin', () => {
     expect(drawnPinnedIds(bench), 'the pin wins over its own hide (CR-862)').toEqual([PINNED_TOP_LEVEL])
   })
 
-  it('a second press writes nothing and puts no notice up (RS-32 is not shown)', () => {
+  it('a second press writes nothing and puts no notification up (RS-32 is not shown)', () => {
     const bench = pinnedBench()
     bench.press(PANEL, HEAD_COLLAPSE_BELOW, null)
     const before = JSON.stringify(bench.loop.document())
     bench.press(PANEL, HEAD_COLLAPSE_BELOW, null)
     expect(JSON.stringify(bench.loop.document())).toBe(before)
-    expect(bench.notices()).toEqual([])
+    expect(bench.notifications()).toEqual([])
     expect(drawnPinnedIds(bench)).toEqual([PINNED_TOP_LEVEL])
   })
 })

@@ -105,7 +105,7 @@ NOT_STORED_DROP_CUE_SIZES            ドロップの案内の縁の線の太さ�
 NOT_STORED_JUMP_LANDING_RIPPLE       飛んだ先の波紋の回数・1 回の長さ・広がる幅（`S-557` 〜 `S-559`、表 T-332 の `SJ-10`、`CR-728`）
 NOT_STORED_JUMP_LANDING_RING_SIZES   飛んだ先の囲みと形のあいだ・囲みの太さ（`S-555` / `S-556`、表 T-332 の `SJ-10`、`CR-728`）
 NOT_STORED_SCALE_MESSAGE_TIMES       表示の倍率のメッセージを出しておく時間（`S-244`）
-NOT_STORED_NOTICE_TIMES              時間で消す通知を出しておく時間（`S-542`、表 T-037 の `NT-2`。`CR-712`）
+NOT_STORED_NOTIFICATION_TIMES              時間で消す通知を出しておく時間（`S-542`、表 T-037 の `NT-2`。`CR-712`）
 NOT_STORED_ROW_BAND_CEILING_SEARCH   縦軸の上限（帯の側）を探す刻みと許容（`S-238` / `S-239`）
 NOT_STORED_TASK_GROUP_BAND_SIZES            タスクグループパネルに引く帯と線の太さ（`S-213`）
 NOT_STORED_TASK_GROUP_CONTROL_SIZES         タスクグループの操作子の大きさと右端からの隔たり（`S-140` / `S-313`）
@@ -128,8 +128,8 @@ NOT_STORED_DEADLINE_MARK_SIZES       期限の印の径・矢じり・軸の比�
 NOT_STORED_PULLED_NAME_MARK_SIZES    左端に寄せた名前の印の幅の、進捗ステータスマークの径に対する比（`S-646`、表 T-444 の `IMPS-2043`、`CR-888`）
 NOT_STORED_BASELINE_OUTLINE_SIZES    変更前の予定の輪郭の破線の刻み（`S-444`、`CR-588`）
 NOT_STORED_PARENT_TASK_ARROW_SIZES    親タスクと子タスクの矢印の当たりの太さと、導いた親タスクへの矢印の破線の刻み（`S-485` / `S-486`、`CR-631`）
-NOT_STORED_SEARCH_PANEL_SIZES        検索パネルの大きさと、検索の表と遅延診断レポートの表の列の幅・下限・境目の掴み代（`S-421` / `S-422`、`CR-571`。`S-425` / `S-465` 〜 `S-474`、`CR-629`。`S-475` 〜 `S-481`、`CR-639`。`S-500` 〜 `S-502`、`CR-660`）
-NOT_STORED_SEARCH_PANEL_FONT_SIZES   検索パネルの字の大きさの段（表 T-333、`CR-571`）。写しは 2 つ —— `DomScreenSurface` が描く px を、`ScreenState` が段の並び（`S-429` の段は行の位置）を `AdvanceScreenSession` へ渡す
+NOT_STORED_SEARCH_WINDOW_SIZES        検索パネルの大きさと、検索の表と遅延診断レポートの表の列の幅・下限・境目の掴み代（`S-421` / `S-422`、`CR-571`。`S-425` / `S-465` 〜 `S-474`、`CR-629`。`S-475` 〜 `S-481`、`CR-639`。`S-500` 〜 `S-502`、`CR-660`）
+NOT_STORED_SEARCH_WINDOW_FONT_SIZES   検索パネルの字の大きさの段（表 T-333、`CR-571`）。写しは 2 つ —— `DomScreenSurface` が描く px を、`ScreenState` が段の並び（`S-429` の段は行の位置）を `AdvanceScreenSession` へ渡す
 NOT_STORED_RE_DIAGNOSE_WEIGHT        遅延診断レポートの【再診断】（`IC-168`）の語の字の太さ（`S-623`、`CR-797`）
 NOT_STORED_SEARCH_JUMP_INSET         検索から飛んだ先の左端と表示の左端のあいだ（`S-428`、表 T-332 の `SJ-6`、`DFC-1770`）
 NOT_STORED_SEARCH_JUMP_HEIGHT_SHARE  飛んだ先の形の縦の中点を置く、帯の下に残る高さの上からの比（`S-554`、表 T-332 の `SJ-5`、`CR-728`）
@@ -144,11 +144,11 @@ NOT_STORED_VISIBLE_DAY_FLOOR         見えている範囲に残す日数の下�
 NOT_STORED_HOUR_WIDTH_CEILING        時刻を表示するときの 1 時間の幅の上限（`S-579`、`CR-710`）
 NOT_STORED_ZOOM_BOUNDS               倍率の下限・上限（`S-97` / `S-98`）
 NOT_STORED_ZOOM_STEP                 1 ノッチの倍率（`S-96`）
-NOTICE_MANNER_OF_REASON              通知の理由ごとの作法（表 T-233 の作法の欄と、取り込みの拒否が運ぶ 表 T-220 の行。`_source/notice-reasons.json` から `tools/generate_notice_reasons.py` が刷る。`CR-712`）
-NOTICE_DISPLAY_OF_REASON             通知の理由ごとの表示の仕方（表 T-233 の表示の仕方の欄と、表 T-220 の行の家族の値。同じ生成器。`CR-712`）
-NOTICE_WORDS_ROW_OF_REASON           通知の理由ごとに語を刷る行（表 T-233 のまとめ方の欄。相乗りしない行は自身。同じ生成器。`CR-712`）
-NOTICE_VALUES_GUARDS                 通知のガードごとの判定（表 T-286 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
-NOTICE_VALUES_INITIAL_AXES           通知の各状態機械の初期の種類（表 T-286 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
+NOTIFICATION_MANNER_OF_REASON              通知の理由ごとの作法（表 T-233 の作法の欄と、取り込みの拒否が運ぶ 表 T-220 の行。`_source/notification-reasons.json` から `tools/generate_notification_reasons.py` が刷る。`CR-712`）
+NOTIFICATION_DISPLAY_OF_REASON             通知の理由ごとの表示の仕方（表 T-233 の表示の仕方の欄と、表 T-220 の行の家族の値。同じ生成器。`CR-712`）
+NOTIFICATION_WORDS_ROW_OF_REASON           通知の理由ごとに語を刷る行（表 T-233 のまとめ方の欄。相乗りしない行は自身。同じ生成器。`CR-712`）
+NOTIFICATION_VALUES_GUARDS                 通知のガードごとの判定（表 T-286 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
+NOTIFICATION_VALUES_INITIAL_AXES           通知の各状態機械の初期の種類（表 T-286 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 AGENT_API_VERSION                    `Agent API` の版（`AM-1` が返す値。`_source/agent-api-members.json` の `version` から `tools/generate_agent_api.py` が `agent-api-members.ts` に刷る。`CR-765`）
 MINIMUM_RELAY_AGENT_API_VERSION      ページが求める GRS Relay の最低の版（`AG-12` の ⑦。`_source/agent-api-revisions.json` から同じ生成器が `agent-api-relay-link.ts` に刷り、最初の文が渡す。`CR-905`）
 RECOMMENDED_RELAY_AGENT_API_VERSION  ページが勧める GRS Relay の版（同上）
@@ -229,7 +229,7 @@ holidaySettingsWindowDisplayStateMachine  ステートマシン（定義）の�
 interactionRecordingStateMachine     ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-295。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 landingMarkDisplayStateMachine       ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 milestoneListDisplayStateMachine     ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
-noticeDisplayStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-286。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+notificationDisplayStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-286。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 openSurfaceStateMachine              ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 paletteDisplayStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 parentTaskLinksDisplayStateMachine   ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
@@ -237,7 +237,7 @@ pointerPressStateMachine             ステートマシン（定義）の値。�
 propertiesPanelContentStateMachine   ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 resourceListWindowDisplayStateMachine  ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 scaleMessageDisplayStateMachine      ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
-searchPanelDisplayStateMachine       ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+searchWindowDisplayStateMachine       ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 selectionStateMachine                ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-293。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 taskGroupGrabStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-289。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 timeShiftDraftStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）

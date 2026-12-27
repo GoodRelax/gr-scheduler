@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { HumanInput, InputModifiers } from '../../src/adapter/input-command-translator/input-command-translator'
-import { SEARCH_PANEL_SURFACE, type ScreenPart, type ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
+import { SEARCH_WINDOW_SURFACE, type ScreenPart, type ScreenSurface } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { zoomStepAndBounds } from '../../src/framework/single-html-shell/view-place'
@@ -110,7 +110,7 @@ describe('CR-899 / SCN-128 -- the shell holds wheel zoom notches for the next fr
   })
 
   it('a zoom wheel over the search window goes to the browser: never held, nothing zoomed (IMPS-1516, SV-15)', () => {
-    const { loop, send, paint } = stage(() => ({ part: SEARCH_PANEL_SURFACE, entry: null }) as ScreenPart)
+    const { loop, send, paint } = stage(() => ({ part: SEARCH_WINDOW_SURFACE, entry: null }) as ScreenPart)
     const area = areaOf(loop)
     const before = dayWidthOf(loop)
     const shiftNotch = notch(area.x + 100, area.y + 100, { ...NO_KEYS, isShiftPressed: true })

@@ -10,7 +10,7 @@ type Raised = readonly [reason: string, count: number | null]
 /** @purity non-pure */
 function toldFor(reading: OpenedReading, openChoice: OpenChoice): readonly Raised[] {
   const raised: Raised[] = []
-  tellOpenedReading({ raiseNotice: (reason: string, count: number | null) => void raised.push([reason, count]) } as never, reading, openChoice)
+  tellOpenedReading({ raiseNotification: (reason: string, count: number | null) => void raised.push([reason, count]) } as never, reading, openChoice)
   return raised
 }
 

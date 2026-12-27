@@ -23,7 +23,7 @@ const RS_14_EN = WORDS.reasons.find((one) => one.specTableRowId === 'RS-14')?.te
 const OPEN_CHOOSER = '[data-role="Open As Dialog"]'
 const CONFIRMATION = '[data-role="Confirmation Message"]'
 const CANVAS = '[data-role="Schedule Canvas"]'
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 const MSPDI_SAMPLE = resolve('docs', 'about', 'samples', 'sample-medium-sfa-webapp.en.xml')
 
 // Why: a page-built DataTransfer hands getAsFileSystemHandle() no handle (DFC-946); CDP drops the file the way a browser does.
@@ -142,9 +142,9 @@ for (const order of ['GRS JSON first', 'MSPDI first'] as const) {
     await dropForReal(page, ...paths)
     await expect(page.locator(OPEN_CHOOSER)).toHaveCount(0)
     await expect(page.locator(CONFIRMATION)).toHaveCount(0)
-    await expect(page.locator(NOTICES), OP_11_SEVERAL_OPEN_NONE).toContainText(RS_14_EN)
+    await expect(page.locator(NOTIFICATIONS), OP_11_SEVERAL_OPEN_NONE).toContainText(RS_14_EN)
     // Why: the next step of RS-14 is the owner's own wording (JDG-3585), so it is held letter for letter.
-    await expect(page.locator(NOTICES), 'RS-14 next step (JDG-3585)').toContainText('Drop one file at a time.')
+    await expect(page.locator(NOTIFICATIONS), 'RS-14 next step (JDG-3585)').toContainText('Drop one file at a time.')
     expect((await readDocument(page)).scheduleData.tasks.length, OP_11_SEVERAL_OPEN_NONE).toBe(before.scheduleData.tasks.length)
   })
 }
@@ -157,7 +157,7 @@ test('Given an unsaved edit, When a person drops two files at once, Then GRS ope
   await dropForReal(page, writtenFixture(info.outputPath('cr-858-edited-one.json'), 2), MSPDI_SAMPLE)
   await expect(page.locator(OPEN_CHOOSER)).toHaveCount(0)
   await expect(page.locator(CONFIRMATION), 'OP-11: QN-5 was asked for a drop that opens nothing').toHaveCount(0)
-  await expect(page.locator(NOTICES), OP_11_SEVERAL_OPEN_NONE).toContainText(RS_14_EN)
+  await expect(page.locator(NOTIFICATIONS), OP_11_SEVERAL_OPEN_NONE).toContainText(RS_14_EN)
   expect((await readDocument(page)).scheduleData.tasks[0]?.name, OP_11_SEVERAL_OPEN_NONE).toBe('Edited here')
   expect(await readStamp(page), 'OP-11: the unsaved document moved').toEqual(stamp)
 })

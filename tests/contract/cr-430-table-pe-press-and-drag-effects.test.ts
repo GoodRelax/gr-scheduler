@@ -15,7 +15,7 @@ import {
   ARROW_UID,
   BAR_UID,
   DONE_UID,
-  FADED_UID,
+  SLOPED_UID,
   FRESH_ARROW_UID,
   FRESH_MILESTONE_UID,
   FRESH_UID,
@@ -379,14 +379,14 @@ describe('PE-10 -- 進捗ステータスマーク（それ以外）', () => {
 describe('PE-11 -- スロープハンドル', () => {
   it(`PE-11 sideways: ${cellOf('PE-11', SIDEWAYS)}`, () => {
     const one = built()
-    const body = at(one, FADED_UID, 'GA-9')
+    const body = at(one, SLOPED_UID, 'GA-9')
     pressAndRelease(one, body)
-    const drawn = drawnTask(one.loop, FADED_UID)
-    expect(drawn.fadeHandles.length, 'premise: FR-075 gives the selected Task its points').toBeGreaterThan(0)
-    const before = taskIn(one.loop, FADED_UID)
-    const handle = at(one, FADED_UID, 'GA-7')
+    const drawn = drawnTask(one.loop, SLOPED_UID)
+    expect(drawn.slopeHandles.length, 'premise: FR-075 gives the selected Task its points').toBeGreaterThan(0)
+    const before = taskIn(one.loop, SLOPED_UID)
+    const handle = at(one, SLOPED_UID, 'GA-7')
     dragTo(one, handle, handle.x + frameOf(one.loop).pxPerDay * 3)
-    const after = taskIn(one.loop, FADED_UID)
+    const after = taskIn(one.loop, SLOPED_UID)
     expect(
       [after.grs.startSlopeCalendarDays, after.grs.finishSlopeCalendarDays],
       cellOf('PE-11', SIDEWAYS),
@@ -426,18 +426,18 @@ describe('PE-13 -- 再開マーク', () => {
 })
 
 describe('T-270 closing -- a Task row is selected by a press that does not move', () => {
-  it.each([BAR_UID, FRESH_UID, FADED_UID])(`${T_270_SELECTS}: Task %s`, (uid) => {
+  it.each([BAR_UID, FRESH_UID, SLOPED_UID])(`${T_270_SELECTS}: Task %s`, (uid) => {
     const one = built()
     pressAndRelease(one, at(one, uid, 'GA-9'))
-    expect(drawnTask(one.loop, uid).fadeHandles.length, T_270_SELECTS).toBeGreaterThan(0)
+    expect(drawnTask(one.loop, uid).slopeHandles.length, T_270_SELECTS).toBeGreaterThan(0)
   })
 
   // Spec: IMPS-1647
   it(`${T_270_SELECTS} -- and the one before it is replaced`, () => {
     const one = built()
-    pressAndRelease(one, at(one, FADED_UID, 'GA-9'))
+    pressAndRelease(one, at(one, SLOPED_UID, 'GA-9'))
     pressAndRelease(one, at(one, BAR_UID, 'GA-9'))
-    expect(drawnTask(one.loop, FADED_UID).fadeHandles.length, T_270_SELECTS).toBe(0)
+    expect(drawnTask(one.loop, SLOPED_UID).slopeHandles.length, T_270_SELECTS).toBe(0)
   })
 })
 

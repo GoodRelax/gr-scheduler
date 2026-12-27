@@ -1,12 +1,12 @@
 # 知らせの名簿 — 表 T-233・表 T-234
 
-**UID**: DOC-TBL-NOTICE-REASONS
+**UID**: DOC-TBL-NOTIFICATION-REASONS
 **Version**: 0.1
 
 > ⛔ 本書は生成物である。  
 > 手で直さない —— 直しても次の `npm run gen` で消える。
-> **知らせの名簿の唯一の正は `_source/notice-reasons.json` である。**  
-> 本書はそれを `_source/notice_reasons_json_to_md.py` が印字したものである。
+> **知らせの名簿の唯一の正は `_source/notification-reasons.json` である。**  
+> 本書はそれを `_source/notification_reasons_json_to_md.py` が印字したものである。
 > **作り直す**: `npm run gen` ／ **ズレを検出する**: `npm run gen:check`。
 
 規則は `01-04-requirements.md` の `FR-076` が持つ。  

@@ -179,7 +179,7 @@ LEGEND_ROW = 'IC-102'
 # CR-574: FR-036 (MUST) keeps the rows of table T-109 whose surface is the
 # Help Window alone off the columns -- the legend and the title row's own
 # entrances stand in front of the reader already.
-HELP_MODAL = 'Help Window'
+HELP_WINDOW = 'Help Window'
 
 BANNER = (
     'GENERATED from %s and the icon roster by %s -- do not edit by hand. '
@@ -378,7 +378,7 @@ def build():
     layout, moved_group = column_layout()
 
     def left_out(icon):
-        rest = [one for one in icon['surfaces'] if one != HELP_MODAL]
+        rest = [one for one in icon['surfaces'] if one != HELP_WINDOW]
         return (icon['specTableRowId'] in LEFT_OUT_ROWS or
                 (len(rest) > 0 and all(one in LEFT_OUT_SURFACES for one in rest)))
 
@@ -525,7 +525,7 @@ def build():
 
     # The one merged item stands for every row armed with AR-3 (FR-036).
     carried = set([LEGEND_ROW] + milestones)
-    carried.update(i['specTableRowId'] for i in icons if i['surfaces'] == [HELP_MODAL])
+    carried.update(i['specTableRowId'] for i in icons if i['surfaces'] == [HELP_WINDOW])
     carried.update(i['specTableRowId'] for i in icons if left_out(i))
     for one in entries:
         if one['table'] == ICON_TABLE:

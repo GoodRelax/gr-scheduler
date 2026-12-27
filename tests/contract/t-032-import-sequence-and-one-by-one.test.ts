@@ -59,13 +59,13 @@ const taskIn = (document: Document, uid: number): Task | undefined => document.s
 const countOf = (document: Document): number =>
   (document.scheduleData as unknown as { readonly mspdiImportCount?: number }).mspdiImportCount ?? 0
 
-describe('T-032 MG-13 -- each import moves importSequence by one and stamps what came in', () => {
+describe('T-032 MG-13 -- each import moves mspdiImportCount by one and stamps what came in', () => {
   // Spec: MG-13
   it('MG-13: two merges count 1 then 2; what came in carries the count of its import; the next one finds what is missing by it', () => {
     const start = documentOf({ tasks: [dated(9, 'Kick-off')] })
     expect(countOf(start), 'premise: S-71 starts at 0').toBe(0)
     const first = accepted(merged(start, incomingFor(start, [1, 2, 3, 4]), { kind: 'allSame' }, 'mg-13-first'))
-    expect(first.report.importSequence).toBe(1)
+    expect(first.report.mspdiImportCount).toBe(1)
     expect(countOf(first.document)).toBe(1)
     expect(first.report.addedTaskUids, 'premise: the four tasks are taken in').toHaveLength(4)
     for (const uid of first.report.addedTaskUids) {
@@ -73,7 +73,7 @@ describe('T-032 MG-13 -- each import moves importSequence by one and stamps what
     }
     expect(taskIn(first.document, 9)?.grs.importOrigin, 'a task of the current document is not stamped').toBeUndefined()
     const second = accepted(merged(first.document, incomingFor(first.document, [1, 2, 3]), { kind: 'allSame' }, 'mg-13-second'))
-    expect(second.report.importSequence).toBe(2)
+    expect(second.report.mspdiImportCount).toBe(2)
     expect(countOf(second.document)).toBe(2)
     for (const uid of [1, 2, 3]) {
       expect(taskIn(second.document, uid)?.grs.importOrigin?.mspdiImportCountWhenLastIncluded, `task ${uid} came in again`).toBe(2)

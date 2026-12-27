@@ -8,7 +8,7 @@ import {
   windowBoxOf,
   windowNormalBoxOf,
   type CommandItem,
-  type HelpModal,
+  type HelpWindow,
   type OpenModal,
   type ScreenPart,
 } from '../../adapter/screen-renderer/screen-renderer'
@@ -41,7 +41,7 @@ import {
   keepFromInput,
   type HeadMarked,
   linkElement,
-} from './notices-drawing'
+} from './notifications-drawing'
 import {
   placedWindowBoxStyle,
   windowPartAt,
@@ -122,12 +122,12 @@ function defaultHelpBox(belowAppHeader: ScreenRect): ScreenRect {
 // Spec: FR-036, T-335, WB-1, WB-3, S-455, FR-069, IMPS-1092, IMPS-1093, IMPS-1161, IMPS-1167
 // Why: only the drawn box reaches down; the place WB-8 and WB-9 grab from stays, so folding restores it.
 /** @purity pure */
-function helpPlacedOf(modal: HelpModal, isFullTextOpen = false): PlacedWindow {
+function helpPlacedOf(modal: HelpWindow, isFullTextOpen = false): PlacedWindow {
   const range = modal.area.belowAppHeader
   const place = windowNormalBoxOf(modal.place ?? DEFAULT_WINDOW_PLACE, defaultHelpBox(modal.area.belowAppHeader), range)
   const shown = windowBoxOf(modal.windowState, place, range, entranceOuterHeightPx())
   const box = isFullTextOpen && modal.windowState === 'normal' ? reachingRangeBottom(shown, range) : shown
-  return { window: 'helpModal', shown: modal.windowState, place, box, range }
+  return { window: 'helpWindow', shown: modal.windowState, place, box, range }
 }
 
 /** @purity pure */
@@ -146,7 +146,7 @@ function helpWindowStyle(placed: PlacedWindow): string {
 
 // Spec: FR-036, WB-1
 /** @purity pure */
-function openedHelpBodyWidthPx(modal: HelpModal, gutterPx: number): number {
+function openedHelpBodyWidthPx(modal: HelpWindow, gutterPx: number): number {
   return defaultHelpBox(modal.area.belowAppHeader).width - MODAL_BORDER_PX * 2 - gutterPx
 }
 
@@ -159,7 +159,7 @@ interface HelpColumnsDrawn {
 // Spec: IMPS-1171
 // Why: the gutter is measured once the help is in the page; the host is never asked (LY-5), and a host with no layout keeps 0.
 /** @purity non-pure */
-function fitHelpColumnFloor(drawn: HelpColumnsDrawn | null, modal: HelpModal): void {
+function fitHelpColumnFloor(drawn: HelpColumnsDrawn | null, modal: HelpWindow): void {
   if (drawn === null) return
   const gutterPx = drawn.body.offsetWidth - drawn.body.clientWidth
   if (!Number.isFinite(gutterPx) || gutterPx <= 0) return
@@ -253,9 +253,9 @@ type OpenChooser = Extract<OpenModal, { readonly choices: unknown }>
 
 type ExportChooser = Extract<OpenModal, { readonly formats: unknown }>
 
-type HelpLink = HelpModal['aboutLink']
+type HelpLink = HelpWindow['aboutLink']
 
-type HelpTopLinks = Pick<HelpModal, 'downloadLink' | 'aboutLink'>
+type HelpTopLinks = Pick<HelpWindow, 'downloadLink' | 'aboutLink'>
 
 // Spec: IMPS-1146
 /** @purity non-pure */
@@ -296,7 +296,7 @@ function helpColumnsElement(
   entries: readonly OpenHelpEntry[],
   openedBodyWidthPx: number,
   links: HelpTopLinks,
-  notes: HelpModal['blockNotes'],
+  notes: HelpWindow['blockNotes'],
 ): HTMLElement {
   const columns = made(host, 'div', helpColumnsStyle(openedBodyWidthPx))
   const columnByRow = new Map<string, HTMLElement>()
@@ -344,7 +344,7 @@ function helpColumnsElement(
 
 // Spec: IMPS-1149
 /** @purity non-pure */
-function helpBlockNoteElement(host: Document, note: HelpModal['blockNotes'][number]): HTMLElement {
+function helpBlockNoteElement(host: Document, note: HelpWindow['blockNotes'][number]): HTMLElement {
   const line = made(host, 'div', STYLE.helpBlockNote)
   line.setAttribute(HELP_BLOCK_NOTE_ATTRIBUTE, note.block)
   line.textContent = note.text
@@ -360,7 +360,7 @@ interface DrawnModal {
 
 // Spec: FR-036, WB-7, GR-24, HN-7, IMPS-1158, IMPS-1159
 /** @purity non-pure */
-function helpTitleRow(host: Document, modal: HelpModal, anchors: Map<string, HTMLElement>): HTMLElement {
+function helpTitleRow(host: Document, modal: HelpWindow, anchors: Map<string, HTMLElement>): HTMLElement {
   const titled = headingRowCommands(modal).filter((item) => item.icon !== modal.legend)
   const row = windowTitleRowElement(host, modal.heading, { before: [], titled }, anchors, HELP_SURFACE)
   const languageEntry = anchors.get(anchorKey({ kind: 'icon', icon: HELP_LANGUAGE_ENTRY })) ?? null
@@ -632,7 +632,7 @@ function helpLegalLeadStyle(): string {
 // Spec: IMPS-2011
 // Why: the two values float as the row of three does, so both lines keep the same gap between their parts.
 /** @purity non-pure */
-function helpVersionLines(host: Document, modal: HelpModal): readonly HTMLElement[] {
+function helpVersionLines(host: Document, modal: HelpWindow): readonly HTMLElement[] {
   const values = [modal.helpLegal.buildVersion ?? '', modal.helpLegal.schemaVersion ?? '']
   if (values[0] === '') return []
   const line = made(host, 'div', helpLegalStyle(true))
@@ -646,7 +646,7 @@ function helpVersionLines(host: Document, modal: HelpModal): readonly HTMLElemen
 
 // Spec: IMPS-1085, IMPS-1086, IMPS-1088, IMPS-1091, IMPS-1089, IMPS-2011
 /** @purity non-pure */
-function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: readonly HTMLElement[]; readonly fullText: HTMLElement } {
+function helpLegalElement(host: Document, modal: HelpWindow): { readonly legal: readonly HTMLElement[]; readonly fullText: HTMLElement } {
   const versions = helpVersionLines(host, modal)
   const legal = made(host, 'div', helpLegalStyle(versions.length === 0))
   const copyright = made(host, 'div', helpLegalLeadStyle())
@@ -669,7 +669,7 @@ function helpLegalElement(host: Document, modal: HelpModal): { readonly legal: r
 
 // Spec: IMPS-1086
 /** @purity non-pure */
-function helpBodyElement(host: Document, modal: HelpModal): HelpColumnsDrawn {
+function helpBodyElement(host: Document, modal: HelpWindow): HelpColumnsDrawn {
   const body = made(host, 'div', helpBodyStyle())
   const columns = helpColumnsElement(host, modal.entries, openedHelpBodyWidthPx(modal, 0), modal, modal.blockNotes)
   const { legal, fullText } = helpLegalElement(host, modal)
@@ -830,7 +830,7 @@ function importReportElements(host: Document, modal: ImportReport): readonly HTM
 export function helpWindowPainter(host: Document, helpLayer: HTMLElement) {
   let placed: PlacedWindow | null = null
   let drawn: HTMLElement | null = null
-  let shownHelp: HelpModal | null = null
+  let shownHelp: HelpWindow | null = null
   let isFullTextOpen = false
 
   /** @purity non-pure */

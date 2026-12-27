@@ -20,8 +20,8 @@ export interface AgentApiValuesEventCarried {
 }
 
 export type AgentApiValuesEffect =
-  | { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotice' | 'startRelayRetryTimer'> }
-  | { readonly type: 'raiseNotice'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' | 'RS-104' | 'RS-105' | 'RS-106' }
+  | { readonly type: Exclude<AgentApiValuesEffectName, 'raiseNotification' | 'startRelayRetryTimer'> }
+  | { readonly type: 'raiseNotification'; readonly reason: 'RS-20' | 'RS-90' | 'RS-100' | 'RS-104' | 'RS-105' | 'RS-106' }
   | { readonly type: 'startRelayRetryTimer'; readonly delayMs: number }
 
 // <generated -- do not edit by hand>
@@ -72,7 +72,7 @@ export type AgentApiValuesEvent =
 
 export type AgentApiValuesEffectName =
   | 'storeAgentApiEnabling'
-  | 'raiseNotice'
+  | 'raiseNotification'
   | 'openRelaySocket'
   | 'raiseRelayVersionQuestion'
   | 'raisePageVersionQuestion'
@@ -140,12 +140,12 @@ const REGION_TABLE = regionTable<AgentApiValues, AgentApiValuesEvent, AgentApiVa
             { to: 'enabled' },
           ],
           enabled: [
-            { to: 'disabled', effect: { type: 'raiseNotice', reason: 'RS-20' } },
+            { to: 'disabled', effect: { type: 'raiseNotification', reason: 'RS-20' } },
           ],
         },
         rememberedEnablingLoaded: {
           disabled: [
-            { guard: [{ name: 'isRememberedEnabled' }], to: 'enabled', effect: { type: 'raiseNotice', reason: 'RS-105' } },
+            { guard: [{ name: 'isRememberedEnabled' }], to: 'enabled', effect: { type: 'raiseNotification', reason: 'RS-105' } },
           ],
         },
       },
@@ -178,7 +178,7 @@ const REGION_TABLE = regionTable<AgentApiValues, AgentApiValuesEvent, AgentApiVa
         },
         relayLinkClosed: {
           opening: [
-            { guard: [{ name: 'isTryAimedByDialog' }, { name: 'isRefusedForVersion', not: true }], to: 'unlinked', effect: { type: 'raiseNotice', reason: 'RS-100' } },
+            { guard: [{ name: 'isTryAimedByDialog' }, { name: 'isRefusedForVersion', not: true }], to: 'unlinked', effect: { type: 'raiseNotification', reason: 'RS-100' } },
             { guard: [{ name: 'isTryAimedByDialog', not: true }, { name: 'isRefusedForVersion', not: true }], to: 'unlinked' },
             { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion', not: true }], to: 'unlinked', effect: 'raiseRelayVersionQuestion' },
             { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], to: 'unlinked', effect: 'raisePageVersionQuestion' },
@@ -187,19 +187,19 @@ const REGION_TABLE = regionTable<AgentApiValues, AgentApiValuesEvent, AgentApiVa
             { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion', not: true }], to: 'unlinked', effect: 'raiseRelayVersionQuestion' },
             { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], to: 'unlinked', effect: 'raisePageVersionQuestion' },
             { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'isRefusedByRelay', not: true }], to: 'waitingToRetry' },
-            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'isRefusedByRelay' }], to: 'unlinked', effect: { type: 'raiseNotice', reason: 'RS-104' } },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'isRefusedByRelay' }], to: 'unlinked', effect: { type: 'raiseNotification', reason: 'RS-104' } },
           ],
           retrying: [
             { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion', not: true }], to: 'unlinked', effect: 'raiseRelayVersionQuestion' },
             { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], to: 'unlinked', effect: 'raisePageVersionQuestion' },
             { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft' }], to: 'waitingToRetry' },
-            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft', not: true }], to: 'unlinked', effect: { type: 'raiseNotice', reason: 'RS-90' } },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft', not: true }], to: 'unlinked', effect: { type: 'raiseNotification', reason: 'RS-90' } },
           ],
           relinked: [
             { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion', not: true }], to: 'unlinked', effect: 'raiseRelayVersionQuestion' },
             { guard: [{ name: 'isRefusedForVersion' }, { name: 'isRefusedForPageVersion' }], to: 'unlinked', effect: 'raisePageVersionQuestion' },
             { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft' }], to: 'waitingToRetry' },
-            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft', not: true }], to: 'unlinked', effect: { type: 'raiseNotice', reason: 'RS-90' } },
+            { guard: [{ name: 'isRefusedForVersion', not: true }, { name: 'hasRetryLeft', not: true }], to: 'unlinked', effect: { type: 'raiseNotification', reason: 'RS-90' } },
           ],
           admitted: [
             { to: 'waitingToRetry' },
@@ -215,7 +215,7 @@ const REGION_TABLE = regionTable<AgentApiValues, AgentApiValuesEvent, AgentApiVa
             { to: 'admitted' },
           ],
           relinked: [
-            { to: 'admitted', effect: { type: 'raiseNotice', reason: 'RS-106' } },
+            { to: 'admitted', effect: { type: 'raiseNotification', reason: 'RS-106' } },
           ],
         },
         relayLinkCloseAsked: {

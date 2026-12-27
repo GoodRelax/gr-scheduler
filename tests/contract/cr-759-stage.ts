@@ -8,8 +8,8 @@ import { smallestWithText, windowStage, type WindowStage } from './cr-731-window
 
 export { FOOTER_ROLE, PROPOSALS_ROLE, isInert }
 
-// Why: the seam the code seat builds for RW-17 -- the notice is its own child of the footer band, under the entries.
-export const NOTICE_ROLE = 'Delay Fix Notice'
+// Why: the seam the code seat builds for RW-17 -- the telling is its own child of the footer band, under the entries.
+export const TELLING_ROLE = 'Delay Fix Telling'
 
 export type Language = 'ja' | 'en'
 export const LANGUAGES: readonly Language[] = ['ja', 'en']
@@ -65,8 +65,8 @@ export function countElement(stage: WindowStage, n: number, language: Language =
   return smallestWithText(footerOf(stage), countText(n, language))
 }
 
-export const noticeOf = (stage: WindowStage): FakeElement | null =>
-  selfAndDescendants(footerOf(stage)).find((one) => one.getAttribute('data-role') === NOTICE_ROLE) ?? null
+export const tellingOf = (stage: WindowStage): FakeElement | null =>
+  selfAndDescendants(footerOf(stage)).find((one) => one.getAttribute('data-role') === TELLING_ROLE) ?? null
 
 const partsOf = (stage: WindowStage, part: string): FakeElement[] =>
   selfAndDescendants(stage.need(PROPOSALS_ROLE)).filter((one) => one.getAttribute('data-delay-fix-part') === part)

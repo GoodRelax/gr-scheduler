@@ -443,13 +443,13 @@ export async function signatureAt(x, y, radius = 30) {
 }
 
 /**
- * The notices standing on screen (table T-037).
+ * The notifications standing on screen (table T-037).
  *
- * ⛔⛔ THE ROLE IS `Notification Area`, NOT `Notice`. A probe of that round
+ * ⛔⛔ THE ROLE IS `Notification Area`, NOT `Notification`. A probe of that round
  * looked for the latter, found none, and reported a defect as fixed -- it was
  * only caught because the case was broken on purpose and refused to go red.
  */
-export async function notices() {
+export async function notifications() {
   return page().evaluate(() =>
     [...document.querySelectorAll('[data-role]')]
       .filter((marked) =>

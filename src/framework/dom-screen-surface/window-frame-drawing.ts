@@ -149,7 +149,7 @@ export function windowPartAt(
 
 /** @purity pure */
 export function windowPartOf(part: string): ScreenPart {
-  return { part, entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }
+  return { part, entry: null, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null }
 }
 
 type FocusMark = readonly (readonly [string, string | null])[]

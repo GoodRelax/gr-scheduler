@@ -13,7 +13,7 @@ import {
   type FileFlowOwedAction,
   type FileFlowSurfaceName,
   type FileFlowWriteForm,
-  type NoticeReason,
+  type NotificationReason,
   type SessionEffect,
   type SessionEvent,
   type VisibilityTable,
@@ -28,7 +28,7 @@ import type { CarriedFixBundle } from './document-file-flow'
 import { askTimeShift, askWholeScheduleShift, issueCalendarCommand, noteChoiceMoved } from './field-entry'
 import { baseChangeCommandsOfDraft } from '../../use-case/define-calendar/define-calendar'
 import { matchWatermarkUnlock } from './watermark-unlock'
-import { BROWSER_STORAGE_REFUSED_REASON, PAGE_VERSION_QUESTION_ASKED, RELAY_VERSION_QUESTION_ASKED } from './outcome-notices-and-questions'
+import { BROWSER_STORAGE_REFUSED_REASON, PAGE_VERSION_QUESTION_ASKED, RELAY_VERSION_QUESTION_ASKED } from './outcome-notifications-and-questions'
 import { SELECTION_CLEARED, carryOutAction, carryOutOwedAction, repeatHeldEntry } from './action-carry-out'
 import { writeDocument } from './document-write-gate'
 
@@ -40,9 +40,9 @@ export type EffectRunners<E extends { readonly type: string }> = {
 
 // Spec: SF-11, UF-123
 // Why: these hands send events and then read what those events left (a write's change delivery, the selection a
-// created object lands, the frame a raised notice asks for); queued as a turn, each runs as an outside sender.
+// created object lands, the frame a raised notification asks for); queued as a turn, each runs as an outside sender.
 const TURN_TAKING_EFFECTS: ReadonlySet<SessionEffect['type']> = new Set<SessionEffect['type']>([
-  'raiseNotice',
+  'raiseNotification',
   'storeScreenLanguage',
   'askBrowserForFullScreen',
   'readDocumentFile',
@@ -145,7 +145,7 @@ type EntryOwnedHandName =
   | 'openRelaySocket' | 'startRelayRetryTimer' | 'closeRelayLink' | 'checkRelayAddress'
 
 export interface ScreenEffectHands {
-  readonly raiseNotice: (reason: NoticeReason) => void
+  readonly raiseNotification: (reason: NotificationReason) => void
   readonly storeScreenLanguage: (language: DisplayLanguage) => void
   readonly askBrowserForFullScreen: () => void
   readonly matchWatermarkUnlock: () => void
@@ -175,7 +175,7 @@ export interface ScreenEffectHands {
   readonly raiseRelayVersionQuestion: (frame: FrameValues | null) => void
   readonly raisePageVersionQuestion: (frame: FrameValues | null) => void
   readonly focusSearchWord: () => void
-  readonly raiseSearchPanel: () => void
+  readonly raiseSearchWindow: () => void
   readonly issueBaseChangeCommand: (effect: Extract<SessionEffect, { readonly type: 'issueBaseChangeCommand' }>, frame: FrameValues | null) => void
   readonly raiseTimeShiftQuestion: (shiftMinutes: number, frame: FrameValues | null) => void
   readonly raiseWholeScheduleShiftQuestion: (newStartDate: string, frame: FrameValues | null) => void
@@ -187,7 +187,7 @@ export interface ScreenEffectHands {
 /** @purity pure */
 export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<SessionEffect> {
   return {
-    raiseNotice: (effect) => hands.raiseNotice(effect.reason),
+    raiseNotification: (effect) => hands.raiseNotification(effect.reason),
 
     storeScreenLanguage: (effect) => hands.storeScreenLanguage(effect.screenLanguage),
     // Why: the step already holds these in the screen values; FR-039, FR-048, FR-052 and DC-1 keep them nowhere else.
@@ -202,7 +202,7 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     seedHelpLanguage: () => undefined,
     /** @purity non-pure */
     focusSearchWord: () => {
-      hands.raiseSearchPanel()
+      hands.raiseSearchWindow()
       hands.focusSearchWord()
     },
     writeProgressStep: (effect, frame) => hands.writeProgressStep(effect.writes, frame),
@@ -291,9 +291,9 @@ export function screenEffectHandsOf(
 ): ScreenEffectHands {
   return {
     ...entry,
-    raiseNotice: (reason) => parts.raiseNotice(reason, null),
+    raiseNotification: (reason) => parts.raiseNotification(reason, null),
     storeScreenLanguage: (language) =>
-      writeBrowserStored('S-99', language, () => parts.raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null)),
+      writeBrowserStored('S-99', language, () => parts.raiseNotification(BROWSER_STORAGE_REFUSED_REASON, null)),
     matchWatermarkUnlock: () => void matchWatermarkUnlock(parts, parts.screen?.readWatermarkUnlockAnswer?.() ?? ''),
     /** @purity non-pure */
     clearSelection: () => {
@@ -325,7 +325,7 @@ export function screenEffectHandsOf(
     beginInteractionRecord: parts.interactionRecorder.beginInteractionRecord,
     handInteractionRecordToClipboard: parts.interactionRecorder.handInteractionRecordToClipboard,
     focusSearchWord: parts.owedOnNextFrame.oweSearchWordFocus,
-    raiseSearchPanel: parts.windows.raiseSearchPanel,
+    raiseSearchWindow: parts.windows.raiseSearchWindow,
     /** @purity non-pure */
     issueBaseChangeCommand: (effect, frame) => {
       const commands = baseChangeCommandsOfDraft(effect, parts.documentHolder.read().document)

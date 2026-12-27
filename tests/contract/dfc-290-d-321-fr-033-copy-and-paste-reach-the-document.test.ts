@@ -14,7 +14,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
   DisplayLanguage,
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -272,7 +272,7 @@ interface Stage {
   taskGroupIds(): readonly string[]
   taskGroupOfTask(uid: number): string | undefined
   taskOriginCount(): number
-  notices(): readonly Notice[]
+  notifications(): readonly Notification[]
   documentText(): string
 }
 
@@ -322,7 +322,7 @@ function stage(document: Document, env: FrameEnvironment = SCREEN): Stage {
         taskGroupId: taskGroupId,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart)
       send(pointer('down', 60, 300))
       send(pointer('up', 60, 300))
@@ -333,7 +333,7 @@ function stage(document: Document, env: FrameEnvironment = SCREEN): Stage {
     taskGroupOfTask: (uid) =>
       schedule().tasks.find((one: any) => one.uid === uid)?.grs?.taskGroupId,
     taskOriginCount: () => schedule().tasks.filter((one: any) => one.grs?.importOrigin !== undefined).length,
-    notices: () => screen.last().notices,
+    notifications: () => screen.last().notifications,
     documentText: () => JSON.stringify(loop.document()),
   }
 }
@@ -365,7 +365,7 @@ describe('FR-033 -- the manuscript this file is driven by', () => {
     const built = stage(documentOfTwoTaskGroups())
     expect(built.taskUids()).toEqual([PARENT_TASK, CHILD_TASK])
     expect(built.taskGroupIds()).toEqual([PARENT_TASK_GROUP, CHILD_TASK_GROUP])
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
   })
 })
 
@@ -497,7 +497,7 @@ describe('FR-033 (MUST) -- a paste that would pass the safety valve is refused A
 
   it('the premise: the parent task group stands one under the valve and is not yet past it', () => {
     const built = stage(documentOfTwoTaskGroups(AT_THE_CAP), TALL)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(built.taskUids().length).toBe(2 + AT_THE_CAP)
   })
 
@@ -534,20 +534,20 @@ describe('FR-033 (MUST) -- a paste that would pass the safety valve is refused A
     built.send(PASTE)
     built.send(PASTE)
 
-    const told = built.notices()
+    const told = built.notifications()
     expect(
       told.length,
       'the paste was refused in silence -- FR-033 (MUST) asks for the person to be told',
     ).toBeGreaterThan(0)
     const known = REASON_WORDS.map((one) => one.text.ja)
-    for (const notice of told) {
+    for (const notification of told) {
       expect(known, `a telling carried words FR-038’s dictionary does not hold`).toContain(
-        notice.text,
+        notification.text,
       )
       expect(
         T_037.rows.map((one) => one.id),
-        `the manner ${JSON.stringify(notice.manner)} is not a row of table T-037`,
-      ).toContain(notice.manner)
+        `the manner ${JSON.stringify(notification.manner)} is not a row of table T-037`,
+      ).toContain(notification.manner)
       expect(
         T_233.rows.length,
         'table T-233 is empty, so nothing above can be a row of it',
