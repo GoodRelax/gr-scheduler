@@ -96,7 +96,7 @@
        "何を表すか",
        "鍵",
        "`MSPDI` へエクスポートするか",
-       "`carry` の器",
+       "`passthrough` の器",
        "traces"
       ]
      }
@@ -5716,7 +5716,7 @@
    "name": "currencyCode",
    "exchange": "Project/CurrencyCode",
    "source": {
-    "ja": "`carry` に控えた原値"
+    "ja": "`passthrough` に控えた原値"
    }
   },
   {
@@ -5806,7 +5806,7 @@
    "name": "occurrences",
    "exchange": "…/Exception/Occurrences",
    "source": {
-    "ja": "`carry` に控えた原値。無く、行が `01-04-requirements.md` の 表 T-033 の `EX-13` に当たるときは `1`"
+    "ja": "`passthrough` に控えた原値。無く、行が `01-04-requirements.md` の 表 T-033 の `EX-13` に当たるときは `1`"
    }
   },
   {
@@ -5815,7 +5815,7 @@
    "name": "enteredByOccurrences",
    "exchange": "…/Exception/EnteredByOccurrences",
    "source": {
-    "ja": "`carry` に控えた原値。無く、行が `EX-13` に当たるときは `0`（範囲を終わりの日で決める）"
+    "ja": "`passthrough` に控えた原値。無く、行が `EX-13` に当たるときは `0`（範囲を終わりの日で決める）"
    }
   },
   {
@@ -5824,7 +5824,7 @@
    "name": "units",
    "exchange": "Assignment/Units",
    "source": {
-    "ja": "`carry` に控えた原値。無いときは `1`（`01-04-requirements.md` の 表 T-033 の `EX-14`）。`GRS` は解釈しない"
+    "ja": "`passthrough` に控えた原値。無いときは `1`（`01-04-requirements.md` の 表 T-033 の `EX-14`）。`GRS` は解釈しない"
    }
   }
  ]
