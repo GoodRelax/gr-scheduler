@@ -44,7 +44,7 @@ const FR_033_SAME_TASK_GROUP = '`Task` を単独で（タスクグループご�
 const FR_033_NO_SAME_UID =
   '`GRS` は、複製した `Task` に、複製元と同じ `UID` を使わないこと。'
 
-const FR_033_NO_TASK_ORIGIN = '`GRS` は、複製に `TaskOrigin` を付けないこと。'
+const FR_033_NO_TASK_ORIGIN = '`GRS` は、複製に `ImportOrigin` を付けないこと。'
 
 const FR_033_PASTE_UNDER_THE_CHOSEN_TASK_GROUP = '`GRS` は、貼り付け先を、選んでいるタスクグループの子にすること。'
 
