@@ -166,6 +166,7 @@ const groupById = (beta: Obj, id: string): Obj => beta.scheduleData.taskGroups.f
 
 const EMPTY_DOCUMENT = 'src/framework/single-html-shell/empty-document.json'
 
+// Spec: T-220, RS-91
 describe('every alpha file the repository holds converts to a valid beta document', () => {
   const files = [
     // Why: the server-sync demo now ships beta samples; the alpha originals stay here as the corpus.

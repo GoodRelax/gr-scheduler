@@ -19,6 +19,7 @@ const openFeatures = async (page: Page): Promise<void> => {
   await expect(page.locator('#features')).toBeVisible()
 }
 
+// Spec: S-583, FR-036
 test.describe.configure({ mode: 'serial' })
 let page: Page
 test.beforeAll(async ({ browser }) => {

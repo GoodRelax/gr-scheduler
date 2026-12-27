@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { holdsClockReading } from '../fixtures/clock-reading'
 
+// Spec: FR-101
 describe('DFC-4048: a clock reading is found only as a whole hour and minute', () => {
   test('the minutes and seconds of 06:13:09 are not a reading of 13:09', () => {
     expect(holdsClockReading('06:13:09', '13:09')).toBe(false)

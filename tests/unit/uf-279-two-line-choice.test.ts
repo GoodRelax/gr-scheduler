@@ -46,6 +46,7 @@ const listOf = (field: FakeElement): FakeElement | undefined => selfAndDescendan
 const linesOf = (node: FakeElement): string[] =>
   selfAndDescendants(node).filter((one) => one.tagName === 'SPAN' && one.children.length === 0).map((one) => one.textContent)
 
+// Spec: UF-279, UF-106, T-376
 describe('twoLineChoiceElement', () => {
   it('FO-14: the closed field shows the chosen zone in its two lines, the name kept on one line, and no list', () => {
     const built = stage()

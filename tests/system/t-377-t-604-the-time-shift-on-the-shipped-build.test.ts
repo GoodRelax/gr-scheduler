@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 import { apply, applied, opened } from './manual-scenarios-stage'
-import { answerConfirmation, openByDrop, press, readDocument, settle, VIEWPORT, type GrsDocument } from '../use-case/uc-harness'
+import { answerConfirmation, notificationText, openByDrop, press, readDocument, settle, VIEWPORT, type GrsDocument } from '../use-case/uc-harness'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { scenarioDocument } from '../use-case/uc-scenario-document'
@@ -27,6 +27,15 @@ const QN_14 = (() => {
   walk(words)
   return found[0] ?? 'QN-14 has no English word'
 })()
+
+// Spec: RS-87, FR-038
+// Why: the English words of RS-87 (IV-14: a date outside the accepted days), read from the one dictionary.
+const RS_87_TEXT = (JSON.parse(readFileSync(resolve('docs/spec/_source/display-words.json'), 'utf8')) as {
+  reasons: { specTableRowId: string; text: { en: string } }[]
+}).reasons.find((one) => one.specTableRowId === 'RS-87')?.text.en ?? 'RS-87 has no English words'
+
+// Why: the task SCN-88 names, written as an escape to keep this file ASCII.
+const MAINTENANCE = '\u4fdd\u5b88'
 
 // Why: one task of each kind of BS-1 column (plan, actual, stop, resume, deadline, baseline) beside one whole-day range of each BS-2 kind.
 const DOCUMENT = scenarioDocument({
@@ -135,6 +144,31 @@ test.describe('T-377 / T-604 -- the Time Shift through CM-98 on the shipped buil
     // Why: AV-4 spells the IV-14 defect (a date unreadable or outside the accepted days) as unusableDate.
     expect((outcome.refusal as any)?.commandRefusals?.map((one: { reason: string }) => one.reason)).toEqual(['unusableDate'])
     expect(rewrittenColumns(await readDocument(page))).toEqual(rewrittenColumns(before))
+  })
+
+  // Spec: SCN-88, BS-4, IV-14, RS-87, IMPS-747
+  test('SCN-88: a 48-hour Time Shift through IC-162 that carries a finish past T-214 moves nothing after "proceed" and tells RS-87 @UC-020.RJ1', async ({ page }) => {
+    await page.setViewportSize(VIEWPORT)
+    await opened(page)
+    // Why: the last day T-214 accepts is 2149-12-31 (S-120); the finish stands one day before it, so 48 hours carry it past.
+    await openByDrop(page, 'time-shift-at-the-end.json', scenarioDocument({
+      groups: ['Lane'],
+      leftEdgeDay: '2149-12-15',
+      dayWidthPx: 40,
+      tasks: [{ uid: 1, name: MAINTENANCE, group: 'Lane', start: '2149-12-22', finish: '2149-12-30' }],
+    }))
+    const before = await readDocument(page)
+    expect(before.scheduleData.tasks.find((task) => task['uid'] === 1)?.['finish'], 'premise: the finish is one day before the last accepted day').toBe('2149-12-30T17:00:00')
+    await press(page, 'IC-17')
+    await page.locator('textarea[data-field-row="IC-162"]').fill('48:00')
+    await page.locator('textarea[data-field-row="IC-162"]').press('Enter')
+    await settle(page)
+    await page.locator('button[data-field-row="IC-162"]').click()
+    await settle(page)
+    await expect(page.locator('[data-role="Confirmation"]'), 'IC-162 asks QN-14 first').toHaveCount(1)
+    await answerConfirmation(page, 'proceed')
+    expect(rewrittenColumns(await readDocument(page)), 'the shift moved nothing').toEqual(rewrittenColumns(before))
+    await expect.poll(() => notificationText(page), { timeout: 10_000 }).toContain(RS_87_TEXT)
   })
 
   // Spec: IMPS-747, BS-3

@@ -142,3 +142,66 @@ test('SCN-37 SCN-38 UC-010 exchange with an external WBS master (FR-087 OP-3 OP-
     expect(differences[0]).toMatch(/\/Name\[0\] = .* \| Renamed in GRS$/)
   })
 })
+
+// Why: SCN-90's finish, and the place of the edited task in the sample, read from the sample itself.
+const NEW_FINISH = '2027-01-11'
+// Why: the sample's task 2 was done on plan, 2025-10-01 to 2025-10-15 (10 working days of calendar 1, 2025-10-13 is a
+// holiday). The new plan, 2025-10-01 to 2027-01-11, holds 304 working days of 8 hours.
+// Why: FR-012 (IMPS-463) counts the percent complete again from the dates: round(10 / 304 x 100) = 3.
+// DV-8 (EX-12) writes the Duration again: 304 x 8 h = PT2432H0M0S.
+// Why: EX-11 writes ConstraintType 2 and a ConstraintDate equal to the exported Start.
+// EX-12 writes none of the slacks of a task whose dates were edited.
+const EDITED_TASK_CHANGES = [
+  'Finish[0] = 2025-10-15T17:00:00 | ' + NEW_FINISH + 'T17:00:00',
+  'Duration[0] = PT80H0M0S | PT2432H0M0S',
+  'PercentComplete[0] = 100 | 3',
+  'ConstraintType[0] = 0 | 2',
+  'ConstraintDate count 0 | 1',
+  'FreeSlack count 1 | 0',
+  'TotalSlack count 1 | 0',
+]
+const EDITED_START = '2025-10-01T08:00:00'
+const taskIndexOf = (mspdi: string, uid: number): number =>
+  [...mspdi.matchAll(/<Task>[\s\S]*?<\/Task>/g)].findIndex((one) => new RegExp(`<UID>${String(uid)}</UID>`).test(one[0]))
+
+// Spec: SCN-90, UC-023, FR-021, FR-057, T-228, PR-47, EX-11, EX-12, FR-012, IMPS-463, IMPS-469, DV-8
+test('SCN-90 UC-023 the author writes back an imported schedule after a finish edit, and the held items come back around it (FR-021, FR-057) @UC-023.OK', async ({ page }) => {
+  test.setTimeout(120000)
+  await launch(page)
+  await enableAgentApi(page)
+  const original = readSample(ERP)
+  const edited = taskIndexOf(original, EDITED_UID)
+  expect(edited, 'premise: the sample holds the task to edit').toBeGreaterThan(0)
+  await openThroughIc1(page, ERP, original)
+  const held: GrsDocument = await page.evaluate(() => (window as any).grSchedulerAgentApi.readDocument(true))
+  expect(held.scheduleData.tasks.some((t) => Object.keys(t.grs.passthrough ?? {}).length > 0), 'premise: items GRS does not use are held').toBe(true)
+  expect(held.scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.percentComplete, 'IMPS-469: reading MSPDI keeps the 100 Microsoft Project wrote').toBe(100)
+  const unedited = await mspdiDifferences(page, original, await exportMspdiByUi(page), true)
+  expect(unedited.filter((line) => line.includes('/PercentComplete')), 'IMPS-469: an unedited task writes its percent complete back as read').toEqual([])
+  await dismissNotice(page, 'RS-77')
+
+  await test.step('SCN-90 UC-023.OK: the author changes the finish of the task to 2027-01-11 in the Properties Panel (PR-47)', async () => {
+    await press(page, 'IC-7')
+    const plan = (await figureBox(page, 'task-' + EDITED_UID + '-plan'))!
+    await page.mouse.dblclick(plan.x + Math.min(plan.w / 2, 20), plan.y + plan.h / 2)
+    await settle(page)
+    await page.fill('[data-role="Properties Panel"] input[data-field-row="PR-47"] >> nth=0', NEW_FINISH)
+    await page.keyboard.press('Tab')
+    await settle(page)
+    expect((await readDocument(page)).scheduleData.tasks.find((t) => t.uid === EDITED_UID)!.finish.slice(0, 10)).toBe(NEW_FINISH)
+  })
+
+  await test.step('SCN-90 UC-023.OK: the written MSPDI differs from the imported file only in the values of the edited task, and its finish is 2027-01-11', async () => {
+    const written = await exportMspdiByUi(page)
+    const differences = (await mspdiDifferences(page, original, written, true)).filter((line) => !unedited.includes(line))
+    const inTheTask = '/Tasks[0]/Task[' + String(edited) + ']/'
+    expect(differences.filter((line) => !line.startsWith(inTheTask)), 'FR-021: everything outside the edited task comes back as it was read').toEqual([])
+    expect(
+      differences.map((line) => line.slice(inTheTask.length)).sort(),
+      'FR-021: the edited task differs only where FR-012, EX-11 and EX-12 say',
+    ).toEqual([...EDITED_TASK_CHANGES].sort())
+    const task = [...written.matchAll(/<Task>[\s\S]*?<\/Task>/g)][edited]?.[0] ?? ''
+    expect(task, 'EX-11: the ConstraintDate is the exported Start').toContain('<ConstraintDate>' + EDITED_START + '</ConstraintDate>')
+    expect(task, 'EX-11: the exported Start').toContain('<Start>' + EDITED_START + '</Start>')
+  })
+})

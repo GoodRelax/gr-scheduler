@@ -44,6 +44,7 @@ const linkOf = (key: string): { readonly predecessorUid: number; readonly succes
   return { predecessorUid: predecessorUid!, successorUid: successorUid! }
 }
 
+// Spec: SCN-124, T-303, CE-1, EL-1, EL-3, EL-6, EL-9, EL-19
 describe.each(SCENES)('SCN-124 -- $name: a scroll and a pan keep the shapes and draw the recorded lines', (scene) => {
   const record = RECORD[scene.name]!
   const places = viewPlacesOf(scene)

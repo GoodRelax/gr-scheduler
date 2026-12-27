@@ -59,6 +59,7 @@ const near = (a: number | null | undefined, b: number | null | undefined): boole
 
 const pulledOf = (geometry: DrawnGeometry) => geometry.tasks.filter((one) => one.pulled !== undefined)
 
+// Spec: CE-1, SCN-117
 describe('IMPS-2038 -- a frame that only scrolls pulls the labels on the view, not on the document', () => {
   it('premise: the scroll keeps the document layout and the ScheduleGeometry, and some labels are pulled', () => {
     const drawnPictureAt = drawnPictureHoldOf()
@@ -83,7 +84,8 @@ describe('IMPS-2038 -- a frame that only scrolls pulls the labels on the view, n
     expect(scrolled.geometry.pulledTo).toBe(scrolled.inputs.regions.taskGroupLanes.x)
   })
 
-  it('every pulled label of the scrolled frame stands where a fresh picture at that view place pulls it', () => {
+  // Spec: SCN-117
+  it('SCN-117 every pulled label of the scrolled frame stands where a fresh picture at that view place pulls it', () => {
     const drawnPictureAt = drawnPictureHoldOf()
     drawnPictureAt(inputsAt(HERE))
     const held = drawnPictureAt(inputsAt(SCROLLED)).geometry

@@ -29,6 +29,7 @@ const atDepth = (settings: DocumentSettings, depth: number | undefined): Documen
   verticalZoom: { ...settings.verticalZoom, ...(depth === undefined ? {} : { automaticallyShownDepth: depth }) },
 })
 
+// Spec: FR-016, FR-018, ST-7, CE-1, SQ-6
 describe('R1 -- the task group ids without stacking a task', () => {
   const depths = [undefined, 1, 2, 3, 4, 5]
   const ratios = [0.2, 0.5, 1, 1.5, 3, 8]
