@@ -103,7 +103,7 @@ import {
 } from './document-intake'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
-import { convertedAsLanding, convertedWithinRange, readingTallyOf, type ReadingTally, type ReportedLines } from './document-open-flow'
+import { convertedAsLanding, convertedWithinRange, readingTallyOf, tellImportReport, type ReadingTally, type ReportedLines } from './document-open-flow'
 import startupTemplateManifest from './startup-template-manifest.json'
 
 export const EMBEDDED_DOCUMENT_ELEMENT_ID = 'embedded-document'
@@ -139,12 +139,6 @@ const SETTINGS_CLAMPED_REASON: NoticeReason = 'RS-51'
 const PERCENT_COMPLETE_RECOUNTED_REASON: NoticeReason = 'RS-52'
 
 const DUPLICATE_LEAVES_REASON: NoticeReason = 'RS-60'
-
-const OVERLAY_NOT_DRAWN_REASON: NoticeReason = 'RS-16'
-
-const MERGE_OVERWROTE_REASON: NoticeReason = 'RS-71'
-
-const MERGE_KEPT_REASON: NoticeReason = 'RS-72'
 
 const NEWER_FORMAT_OPENED_REASON: NoticeReason = 'RS-63'
 
@@ -656,8 +650,6 @@ function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, hand
   }
 }
 
-type ImportReport = Extract<ReturnType<typeof importDocument>, { readonly ok: true }>['report']
-
 /** @purity non-pure */
 function landOpenedDocument(
   hands: DocumentFileFlowHands,
@@ -668,26 +660,6 @@ function landOpenedDocument(
 ): void {
   hands.sendFromFlow({ type: 'documentOpenLanded', ...names, openedFileName, openChoice })
   tellNewerFormat(hands, newer)
-}
-
-const PROFILE_KEPT_REASON: Extract<NoticeReason, 'RS-115'> = 'RS-115'
-
-// Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457, MG-4, RS-115, T-290
-// Why: a zero count tells nothing (MG-14); an overlay or a replacement is no merge. RS-115 carries its PF rows as items.
-/** @purity non-pure */
-function tellImportReport(reading: Pick<ReadingTally, 'hands' | 'insertValues'>, report: ImportReport): void {
-  const hands = reading.hands
-  const notDrawn = report.baselineTaskUidsNotDrawn.length
-  if (report.choice === 'baseline' && notDrawn > 0) hands.raiseNotice(OVERLAY_NOT_DRAWN_REASON, notDrawn)
-  if (report.choice !== 'merge') return
-  const overwritten = report.overwrittenTaskUids.length
-  if (overwritten > 0) hands.raiseNotice(MERGE_OVERWROTE_REASON, overwritten)
-  const kept = report.taskUidsOnlyInCurrent.length
-  if (kept > 0) hands.raiseNotice(MERGE_KEPT_REASON, kept)
-  const keptProfile = report.keptProfileRows.length
-  if (keptProfile === 0) return
-  reading.insertValues(PROFILE_KEPT_REASON, { items: report.keptProfileRows.join(',') })
-  hands.raiseNotice(PROFILE_KEPT_REASON, keptProfile)
 }
 
 // Spec: MG-14, OP-15, T-290

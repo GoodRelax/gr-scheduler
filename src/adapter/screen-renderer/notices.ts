@@ -265,10 +265,17 @@ function offsetDateSlotsOf(told: OffsetDateValueTold, language: DisplayLanguage)
   }
 }
 
+// Why: the part of an Import Report line the words of a reason with inserted values are filled into.
+interface ReportLineShape {
+  readonly reason: string
+  readonly count: number | null
+  readonly text: string
+}
+
 // Spec: IMPS-2110, MG-15, U-62
 // Why: the Import Report line of RS-112 or RS-113 holds its count inside the words, so the count is not drawn again after them.
 /** @purity pure */
-export function offsetDateLineNamed<T extends { readonly reason: string; readonly count: number | null; readonly text: string }>(
+export function offsetDateLineNamed<T extends ReportLineShape>(
   line: T,
   told: OffsetDateValueTold | null | undefined,
   language: DisplayLanguage,
@@ -306,7 +313,7 @@ function profileItemsText(told: ProfileItemsTold, language: DisplayLanguage): st
 // Spec: U-62, T-290, IMPS-2110, MG-15, MG-4
 // Why: RS-112 and RS-113 take the date values, RS-115 the profile items; none draws its count again after the words.
 /** @purity pure */
-export function reportLineNamed<T extends { readonly reason: string; readonly count: number | null; readonly text: string }>(
+export function reportLineNamed<T extends ReportLineShape>(
   line: T,
   values: InsertedValues | null | undefined,
   language: DisplayLanguage,

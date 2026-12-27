@@ -8,7 +8,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import { scheduleDataZoneKeyOf, zoneClockOf } from '../../entity/document-model/schedule/schedule'
 import type { InsertedValues, OffsetDateValueTold } from '../../adapter/screen-renderer/screen-renderer'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
-import type { ImportRequest, OpenChoice } from '../../use-case/import-document/import-document'
+import type { ImportReport, ImportRequest, OpenChoice } from '../../use-case/import-document/import-document'
 import {
   NOTICE_DISPLAY_OF_REASON,
   NOTICE_WORDS_ROW_OF_REASON,
@@ -115,4 +115,28 @@ export function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
     return values === undefined ? { reason, count } : { reason, count, insertedValues: values }
   })
   return { hands: { ...outer, raiseNotice }, counted, insertValues }
+}
+
+const OVERLAY_NOT_DRAWN_REASON: Extract<NoticeReason, 'RS-16'> = 'RS-16'
+
+const MERGE_OVERWROTE_REASON: Extract<NoticeReason, 'RS-71'> = 'RS-71'
+
+const MERGE_KEPT_REASON: Extract<NoticeReason, 'RS-72'> = 'RS-72'
+
+const PROFILE_KEPT_REASON: Extract<NoticeReason, 'RS-115'> = 'RS-115'
+
+// Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457, MG-4, RS-115, T-290
+// Why: a zero count tells nothing (MG-14); an overlay or a replacement is no merge. RS-115 carries its PF rows as items.
+/** @purity non-pure */
+export function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'hands' | 'insertValues'>, report: ImportReport): void {
+  const notDrawn = report.baselineTaskUidsNotDrawn.length
+  if (report.choice === 'baseline' && notDrawn > 0) hands.raiseNotice(OVERLAY_NOT_DRAWN_REASON, notDrawn)
+  if (report.choice !== 'merge') return
+  const overwritten = report.overwrittenTaskUids.length
+  if (overwritten > 0) hands.raiseNotice(MERGE_OVERWROTE_REASON, overwritten)
+  const kept = report.taskUidsOnlyInCurrent.length
+  if (kept > 0) hands.raiseNotice(MERGE_KEPT_REASON, kept)
+  if (report.keptProfileRows.length === 0) return
+  insertValues(PROFILE_KEPT_REASON, { items: report.keptProfileRows.join(',') })
+  hands.raiseNotice(PROFILE_KEPT_REASON, report.keptProfileRows.length)
 }
