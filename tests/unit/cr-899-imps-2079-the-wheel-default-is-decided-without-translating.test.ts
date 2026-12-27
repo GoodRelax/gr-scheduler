@@ -82,6 +82,7 @@ function modifiersOf(bits: number): { isCtrlPressed: boolean; isShiftPressed: bo
   return { isCtrlPressed: (bits & 1) !== 0, isShiftPressed: (bits & 2) !== 0, isAltPressed: (bits & 4) !== 0, isMetaPressed: (bits & 8) !== 0 }
 }
 
+// Spec: SCN-128, MK-10, PTD-1
 describe('CR-899 / IMPS-2079 -- the wheel default is decided without translating the wheel', () => {
   it('premise: IMPS-2079 stands in the manuscript', () => {
     expect(SPEC).toContain('| IMPS-2079 | ホイールの既定動作を翻訳せずに決める |')

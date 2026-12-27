@@ -77,6 +77,7 @@ const itemsOf = (one: Drawn): FakeElement[] =>
 
 const checkOf = (item: FakeElement): boolean => (item.children[0] as unknown as { checked?: boolean }).checked === true
 
+// Spec: UF-278, AS-5, PR-16
 describe('assigneeDropdownElements', () => {
   it('AS-5: draws one closed field showing the assignees, a hidden carrier for the row, and no list', () => {
     const one = drawn([1, 3])

@@ -66,6 +66,7 @@ function rippleHost(built: Stage, isMotionReduced: boolean): { readonly host: Do
   return { host: host as unknown as Document, runs }
 }
 
+// Spec: UF-269, DC-3, SJ-10
 describe('startJumpRipple', () => {
   it('SJ-10: puts the ring, inside a clip of the lanes, into the layer and spreads it by S-559 for S-558 ms, S-557 times', () => {
     const built = stage()

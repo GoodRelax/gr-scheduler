@@ -197,7 +197,8 @@ describe('FR-159 / QN-15 -- Apply asks like the Time Shift, and only "proceed" w
     expect(stage.shiftField().controls[0]?.text).toBe(NEW_START)
   })
 
-  it('proceed moves the schedule, empties the field (the write landed), and the row reads the new start', async () => {
+  // Spec: SCN-86
+  it('SCN-86 proceed moves the schedule, empties the field (the write landed), and the row reads the new start', async () => {
     const stage = await settledStage(WORKED(), NEW_START)
     await stage.commit('entry', '')
     await stage.answer('proceed')

@@ -110,8 +110,8 @@ describe('T-394 -- the dependencies of table T-018b are not made, and a refusal 
     expect(linksOf(built.loop.document()).map((one) => `${one.from}>${one.to}`)).toEqual(['1>2'])
   })
 
-  // Spec: IMPS-339, IMPS-340
-  it('after a refused line the document and the drawn lines are as before, and the next line is made without arming again', () => {
+  // Spec: IMPS-339, IMPS-340, SCN-15
+  it('SCN-15 after a refused line the document and the drawn lines are as before, and the next line is made without arming again', () => {
     const built = scene()
     built.arm()
     built.drag(halfOf(built, 1, 'finish'), halfOf(built, 2, 'start'))
@@ -123,5 +123,29 @@ describe('T-394 -- the dependencies of table T-018b are not made, and a refusal 
     expect(arrowedLines(built.svg())).toEqual(drawnBefore)
     built.drag(halfOf(built, 3, 'finish'), halfOf(built, 4, 'start'))
     expect(linksOf(built.loop.document()).map((one) => `${one.from}>${one.to}`)).toEqual(['1>2', '3>4'])
+  })
+
+  // Spec: SCN-15, DN-2, IMPS-337, IMPS-339, IMPS-340
+  // Why: SCN-15 refuses every edge FR-009 refuses. Between two different tasks only DN-2 of table T-018b applies, and DN-2
+  // refuses the same predecessor and successor whatever the kind, so a line of another kind is refused as the same line is.
+  it('SCN-15 a line of another kind between the same two tasks makes nothing, leaves no drawn arrow and keeps the arm', () => {
+    const built = scene()
+    built.arm()
+    built.drag(halfOf(built, 1, 'finish'), halfOf(built, 2, 'start'))
+    const before = JSON.stringify(built.loop.document())
+    const drawnBefore = arrowedLines(built.svg())
+    expect(drawnBefore, 'premise: the made line is drawn').toHaveLength(1)
+    const otherKinds: readonly (readonly [Side, Side])[] = [
+      ['start', 'finish'],
+      ['finish', 'finish'],
+      ['start', 'start'],
+    ]
+    for (const [from, into] of otherKinds) {
+      built.drag(halfOf(built, 1, from), halfOf(built, 2, into))
+      expect(JSON.stringify(built.loop.document()), `DN-2: ${from} -> ${into} between 1 and 2 is not made`).toBe(before)
+      expect(arrowedLines(built.svg()), `IMPS-339: ${from} -> ${into} leaves no drawn arrow`).toEqual(drawnBefore)
+    }
+    built.drag(halfOf(built, 3, 'finish'), halfOf(built, 4, 'start'))
+    expect(linksOf(built.loop.document()).map((one) => `${one.from}>${one.to}`), 'IMPS-340: the arm stays after the refusals').toEqual(['1>2', '3>4'])
   })
 })

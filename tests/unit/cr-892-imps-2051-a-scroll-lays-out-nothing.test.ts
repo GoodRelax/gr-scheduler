@@ -88,7 +88,8 @@ describe('IMPS-2051 -- the layout is laid out in the document and the view place
   })
 })
 
-describe('CE-1 -- a frame that only scrolls keeps the laid-out document', () => {
+// Spec: SCN-117
+describe('CE-1 / SCN-117 -- a frame that only scrolls keeps the laid-out document', () => {
   it('a scroll alone keeps the document layout and makes a new layout in view', () => {
     const drawnPictureAt = drawnPictureHoldOf()
     const first = drawnPictureAt(inputsAt(HERE))

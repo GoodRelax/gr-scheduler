@@ -13,6 +13,7 @@ const emptyNextStepRows = displayWords.reasons
   .filter((row) => LANGUAGES.some((language) => row.nextStep[language] === ''))
   .map((row) => row.specTableRowId)
 
+// Spec: T-233, RS-68, RS-15
 describe('an empty nextStep cell means no words', () => {
   it('RS-68 (a picture copied to the clipboard) is among the rows with an empty nextStep', () => {
     expect(emptyNextStepRows).toContain('RS-68')

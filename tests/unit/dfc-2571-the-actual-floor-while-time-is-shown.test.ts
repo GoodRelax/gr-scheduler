@@ -36,6 +36,7 @@ const stoppedAt = (stop: string): TaskCommand => ({
 const lastOf = (one: Written): string | null | undefined =>
   one.ok ? (one.task.actualFinish ?? one.task.stop) : null
 
+// Spec: FR-011, T-378, SG-2
 describe('DFC-2571: a typed actual is floored at the 1-minute step while the time of day is shown (IMPS-401, IMPS-1605)', () => {
   it('lifts a zero-length finished actual to one minute after actualStart', () => {
     expect(lastOf(written(true, finishedAt(ACTUAL_START)))).toBe('2026-04-07T10:01:00')

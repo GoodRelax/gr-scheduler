@@ -261,7 +261,8 @@ describe('table T-037 / T-233: a dependency drawn onto its own task is told RS-5
     expect(one.notices().length).toBe(0)
   })
 
-  it('⭐⭐ THE WIDE HALF: FR-009s OTHER refusals keep RS-10 and do not borrow RS-56', () => {
+  // Spec: SCN-15
+  it('⭐⭐ THE WIDE HALF (SCN-15): FR-009s OTHER refusals keep RS-10 and do not borrow RS-56', () => {
     // Why: every FR-009 refusal is spelled CM-36 against FR-009, so only reasonCategory keeps
     // RS-56 off a second line between two different tasks.
     // Why: table T-233 gives FR-009's other prohibitions no row and RS-10 is true of them, so
@@ -290,6 +291,30 @@ describe('table T-037 / T-233: a dependency drawn onto its own task is told RS-5
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf(RS_10).ja)
     expect(told[0]?.text).not.toBe(wordsOf(RS_56).ja)
+  })
+
+  // Spec: SCN-15, DN-2, RS-10
+  it('SCN-15 a line of another kind between the same two tasks is refused and told with RS-10 (DN-2 is whatever the kind)', () => {
+    const one = stage()
+    one.armDependencyLine()
+    const drawn = one.bars()
+    const first = drawn[0] as { uid: number; box: Box }
+    const second = drawn.find((bar) => bar.uid !== first.uid && !overlaps(bar.box, first.box))
+    if (second === undefined) throw new Error('the bundled template drew only one usable bar')
+    const sideOf = (bar: { box: Box }, at: number) => ({ x: bar.box.x + bar.box.width * at, y: bar.box.y + bar.box.height / 2 })
+
+    // Step: finish to start makes the first line.
+    one.drag(sideOf(first, 0.75), sideOf(second, 0.25))
+    const written = one.dependencyCount()
+    expect(one.notices().length, 'premise: the first line landed').toBe(0)
+
+    // Step: finish to finish is another kind between the same predecessor and successor.
+    one.drag(sideOf(first, 0.75), sideOf(second, 0.75))
+
+    expect(one.dependencyCount(), 'FR-009 DN-2 (MUST NOT): no second dependency between the two').toBe(written)
+    const told = one.notices()
+    expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
+    expect(told[0]?.text).toBe(wordsOf(RS_10).ja)
   })
 })
 

@@ -34,6 +34,7 @@ function noticeTexts(bench: FixBench): string[] {
   return bench.built.last().notices.map((one) => JSON.stringify(one))
 }
 
+// Spec: QN-20, T-290, DI-4, IC-140, IC-158, IC-169
 describe('T-290 / DI-4 -- the manuscript and the table the cases read', () => {
   it('T-234 holds QN-20, and isOverwriteQuestion and overwriteQuestionRaised name it', () => {
     expect(specTable('T-234').rows.map((one) => one.id)).toContain(QN_20)

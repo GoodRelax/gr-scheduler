@@ -59,15 +59,16 @@ test('the clauses this test is driven by still stand', () => {
   expect(RS_11, 'the dictionary holds RS-11 (the control)').toBeDefined()
 })
 
-const REFUSED_SCENES: { scene: string; name: string; text: () => string }[] = [
-  { scene: 'a syntactically broken JSON (DFC-656)', name: 'broken.json', text: () => BROKEN_JSON },
-  { scene: 'a well-formed JSON of an off shape (DFC-2309, DFC-1261)', name: 'off-shape.json', text: () => OFF_SHAPE_JSON },
-  { scene: 'a .html whose single document container holds off-shape content', name: 'off-shape.html', text: htmlHoldingOffShapeContent },
+// Why: the broken.json scene is also SCN-83 (UC-018.RJ1): a file the reader cannot read as JSON is not opened, and the reason is told.
+const REFUSED_SCENES: { scene: string; name: string; text: () => string; also: string; tag: string }[] = [
+  { scene: 'a syntactically broken JSON (DFC-656)', name: 'broken.json', text: () => BROKEN_JSON, also: 'SCN-83 ', tag: ' @UC-018.RJ1' },
+  { scene: 'a well-formed JSON of an off shape (DFC-2309, DFC-1261)', name: 'off-shape.json', text: () => OFF_SHAPE_JSON, also: '', tag: '' },
+  { scene: 'a .html whose single document container holds off-shape content', name: 'off-shape.html', text: htmlHoldingOffShapeContent, also: '', tag: '' },
 ]
 
-for (const { scene, name, text } of REFUSED_SCENES) {
-  // Spec: IMPS-933
-  test(`SCN-38 ${NT_1_SAYS_WHY_IN_WORDS}: opening ${scene} through IC-1 tells RS-25 with its next step and the open document does not change @UC-010.RJ1`, async ({ page }) => {
+for (const { scene, name, text, also, tag } of REFUSED_SCENES) {
+  // Spec: IMPS-933, SCN-83
+  test(`SCN-38 ${also}${NT_1_SAYS_WHY_IN_WORDS}: opening ${scene} through IC-1 tells RS-25 with its next step and the open document does not change @UC-010.RJ1${tag}`, async ({ page }) => {
     await launch(page)
     await enableAgentApi(page)
     const before = JSON.stringify(await readDocument(page))

@@ -67,6 +67,7 @@ const press = (bench: ShellBench, entry: string): void => bench.press(PANEL, ent
 // Why: a person's fold of X writes hiddenUntilZoomIn on everything below X (HR-4, HR-1a).
 const FOLDED: ShowMode = 'hiddenUntilZoomIn'
 
+// Spec: SCN-168, SCN-169, SCN-170, SCN-171, SCN-172, HR-9, HR-10, HF-22, HF-23, IC-172, IC-173
 describe('CR-913 -- the manuscript these cases are driven by', () => {
   it('HR-9, HR-10, HF-22 still say what the press chooses, that pins are not counted, and one undo step', () => {
     const clauses = [HR_9_CHOOSES, HR_9_NO_PIN, HR_10_CHOOSES, HR_10_LEVEL_ZERO, HF_22_ONE_UNDO, HF_22_STILL]
