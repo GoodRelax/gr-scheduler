@@ -156,3 +156,32 @@ describe('IMPS-764: the function reads what the command schema lets through, and
     expect(convertedDateTimeOf(text, JAPAN, JAPAN).text).toBeNull()
   })
 })
+
+// Spec: IMPS-764, T-108
+// Why: the strings cr-766-the-applycommands-input runs through the command schema; whatever the schema takes, the function
+// reads, while a date alone in a date-time column is read and not taken (8ed2aee0, N2).
+describe('IMPS-764: the strings the command schema takes are read, the ones it refuses are not', () => {
+  it.each([
+    '2027-01-04T09:00:00', '2027-01-04T09:00:00Z', '2027-01-04T09:00:00+05:30', '2027-01-04T09:00:00+0545',
+    '2027-01-12T09:00:00-08:00', '2027-01-04T09:00:00.500', '2027-01-04T09:00:00.5+09:00', '2027-01-04T09:00:00+14:00',
+  ])('the date-time %s gives a text', (text) => {
+    expect(convertedDateTimeOf(text, JAPAN, JAPAN).text).not.toBeNull()
+  })
+
+  it.each([
+    '2027-01-04T09:00:00+25:00', '2027-01-04T09:00:00+09:60', '2027-01-04T09:00:00+14:30', '2027-01-04T09:00:00z',
+    '2027-01-04T09:00+09:00', '2027-01-04 09:00:00',
+  ])('the date-time %s gives null', (text) => {
+    expect(convertedDateTimeOf(text, JAPAN, JAPAN).text).toBeNull()
+  })
+
+  it('the days 2027-01-18, 2027-01-18Z and 2027-01-18-08:00 give the day; 2027-01-18+25:00 gives null', () => {
+    for (const text of ['2027-01-18', '2027-01-18Z', '2027-01-18-08:00']) expect(convertedDateTimeOf(text, JAPAN, JAPAN, true).text, text).toBe('2027-01-18')
+    expect(convertedDateTimeOf('2027-01-18+25:00', JAPAN, JAPAN, true).text).toBeNull()
+  })
+
+  it('a date alone without an offset does not move with the time zone difference on a merge', () => {
+    expect(convertedDateTimeOf('2027-01-12', JAPAN, UNITED_STATES)).toEqual({ text: '2027-01-12', isOffsetDropped: false, isFractionDropped: false, isTimeZoneConverted: false })
+  })
+})
+

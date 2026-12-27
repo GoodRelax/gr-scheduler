@@ -244,6 +244,9 @@ describe('IMPS-2110: the place of the first converted value is told in words the
     const third = toldOf({ zone: '+09:00', exceptions: [plain, { ...plain, fromDate: '2027-05-04T00:00:00', toDate: '2027-05-04T23:59:00' }, { ...plain, fromDate: '2027-05-05T00:00:00Z', toDate: '2027-05-05T23:59:00' }] })
     expect(datePlaceText(third!.place, 'ja')).toBe('カレンダー「標準」（UID 1）の 3 番目の例外日の始まりの日')
     expect(datePlaceText(third!.place, 'en')).toBe('the Start of Exception Day 3 in the calendar "標準" (UID 1)')
+    const thirdFinish = toldOf({ zone: '+09:00', exceptions: [plain, plain, { ...plain, toDate: '2027-05-05T23:59:00-08:00' }] })
+    expect(datePlaceText(thirdFinish!.place, 'ja')).toBe('カレンダー「標準」（UID 1）の 3 番目の例外日の終わりの日')
+    expect(datePlaceText(thirdFinish!.place, 'en')).toBe('the Finish of Exception Day 3 in the calendar "標準" (UID 1)')
   })
 
   it('a highlight box is told by the task groups it covers (BGQA111)', () => {

@@ -290,6 +290,18 @@ describe('IMPS-2110 with MG-15: a US document with offsets merged into Japan con
   })
 })
 
+describe('MG-15: a merge whose values all carry offsets converts them from their offsets and tells no RS-113', () => {
+  it('Probe +05:30 runs 12:30 to 20:30 in Japan, RS-112 counts 2 and RS-113 is not listed', async () => {
+    const built = await shellStage({ document: japan() })
+    const file = usFile([{ uid: 11, name: 'Probe', start: '2027-01-12T09:00:00+05:30', finish: '2027-01-12T17:00:00+05:30' }])
+    const told = await takenIn(built, 'probe.json', jsonBytes(file), 'IC-72')
+    const probe = taskNamed(built, 'Probe')
+    expect([probe?.start, probe?.finish]).toEqual(['2027-01-12T12:30:00', '2027-01-12T20:30:00'])
+    expect(told).toContain('時差か小数秒の付いた日時 2 個を')
+    expect(told).not.toContain('取り込んだ文書の時刻を')
+  })
+})
+
 describe('IMPS-764: a conversion crosses a day, a month and a year', () => {
   it.each([
     ['+09:00', '2026-12-31T20:00:00-08:00', '2027-01-01T13:00:00'],
@@ -335,12 +347,14 @@ describe('IMPS-764 with FR-341: a converted value is judged where it lands', () 
     expect(told).toContain('時差か小数秒の付いた日時 1 個を')
   })
 
-  it('Swap, whose converted start falls after its finish, is handled as any task whose finish is before its start (IV-10)', async () => {
+  it('Swap, whose converted start falls after its finish, refuses the file for IV-10 and leaves the open document as it was', async () => {
     const zoned = documentIn('+09:00', 'Swap plan', [{ name: 'Swap', start: '2027-01-12T09:00:00-08:00', finish: '2027-01-12T17:00:00' }])
     const plain = documentIn('+09:00', 'Swap plan', [{ name: 'Swap', start: '2027-01-13T02:00:00', finish: '2027-01-12T17:00:00' }])
     const toldFor = async (file: Document): Promise<string> => {
       const built = await shellStage({ document: japan() })
       await built.open(built.file('swap.json', jsonBytes(file)))
+      expect(built.last().openModal, 'refused before the choice').toBeNull()
+      expect(built.loop.document().scheduleData.tasks?.map((one) => [one.name, one.start])).toEqual([['Fix', '2027-01-13T09:00:00']])
       return toldTexts(built)
     }
     const told = await toldFor(zoned)
