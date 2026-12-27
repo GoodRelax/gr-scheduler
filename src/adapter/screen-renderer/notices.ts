@@ -166,6 +166,118 @@ function slotted(word: string, slots: Slots): string {
   return Object.entries(slots).reduce((text, [slot, value]) => text.replace(`{${slot}}`, value), word)
 }
 
+// Spec: IMPS-2110, RS-112, RS-113
+export type DatePlaceEntity = 'task' | 'milestone' | 'project' | 'commentBox' | 'highlightBox' | 'baselineTask' | 'exceptionDay'
+
+// Why: an exception day is told in its calendar, by its name or else its order there; a highlight box by the task groups it covers.
+export interface DatePlace {
+  readonly entity: DatePlaceEntity
+  readonly name: string | null
+  readonly uid: number | null
+  readonly column: string
+  readonly at: string
+  readonly calendar?: { readonly name: string | null; readonly uid: number | null }
+  readonly number?: number
+  readonly taskGroups?: { readonly first: string | null; readonly last: string | null }
+}
+
+export interface OffsetDateValueTold {
+  readonly place: DatePlace | null
+  readonly value: string | null
+  readonly converted: string | null
+  readonly zone: string
+  readonly fromZone: string | null
+}
+
+const DATE_PLACE_WORDS = new Map(displayWords.datePlaces.map((entry) => [entry.part, entry.text]))
+
+type ColumnWords = Readonly<Partial<Record<DatePlaceEntity, Readonly<Record<string, string>>>>>
+
+// Why: the field the properties panel shows for the column (table T-016); a milestone shows one date field for start and finish.
+const PROPERTY_ROW_OF_DATE_COLUMN: ColumnWords = {
+  task: { start: 'PR-3', finish: 'PR-47', actualStart: 'PR-4', actualFinish: 'PR-6', resume: 'PR-7', deadline: 'PR-10' },
+  milestone: { start: 'PR-35', finish: 'PR-35', actualStart: 'PR-36', actualFinish: 'PR-36', resume: 'PR-7', deadline: 'PR-10' },
+  baselineTask: { start: 'PR-3', finish: 'PR-47' },
+}
+
+const DATE_PLACE_PART_OF_COLUMN: ColumnWords = {
+  task: { stop: 'taskStop' },
+  milestone: { stop: 'taskStop' },
+  project: { startDate: 'projectStartDate', statusDate: 'projectStatusDate', creationDate: 'projectCreationDate' },
+  commentBox: { dateTime: 'leaderTargetDateTime' },
+  exceptionDay: { fromDate: 'exceptionFromDate', toDate: 'exceptionToDate' },
+  highlightBox: { firstDay: 'highlightBoxFirstDay', lastDay: 'highlightBoxLastDay' },
+}
+
+/** @purity pure */
+function datePlaceWord(part: string, language: DisplayLanguage): string {
+  return DATE_PLACE_WORDS.get(part)?.[language] ?? NO_WORDS
+}
+
+/** @purity pure */
+function datePlaceColumnWord(place: DatePlace, language: DisplayLanguage): string | null {
+  const row = PROPERTY_ROW_OF_DATE_COLUMN[place.entity]?.[place.column]
+  if (row !== undefined) return displayWords.properties.find((entry) => entry.specTableRowId === row)?.label[language] ?? null
+  const part = DATE_PLACE_PART_OF_COLUMN[place.entity]?.[place.column]
+  return part === undefined ? null : datePlaceWord(part, language)
+}
+
+// Why: the slots of a word filled in one pass, so a brace a file's name or value holds is never read as a slot.
+/** @purity pure */
+function filledOnce(word: string, slots: Slots): string {
+  return word.replace(/\{(\w+)\}/g, /** @purity pure */ (whole: string, slot: string) => slots[slot] ?? whole)
+}
+
+/** @purity pure */
+function datePlaceShapeOf(place: DatePlace): string {
+  if (place.entity === 'project') return 'unnamed'
+  if (place.entity === 'exceptionDay') return place.name === null ? 'inCalendarNumbered' : 'inCalendarNamed'
+  if (place.entity === 'highlightBox') return place.taskGroups?.first === place.taskGroups?.last ? 'overTaskGroup' : 'overTaskGroups'
+  return place.uid === null ? 'named' : 'namedWithUid'
+}
+
+// Spec: IMPS-2110
+/** @purity pure */
+export function datePlaceText(place: DatePlace, language: DisplayLanguage): string {
+  const column = datePlaceColumnWord(place, language)
+  if (column === null) return place.at
+  const entity = datePlaceWord(place.entity === 'milestone' ? 'task' : place.entity, language)
+  const calendar = place.calendar === undefined ? '' : filledOnce(datePlaceWord('calendarOwner', language), {
+    entity: datePlaceWord('calendar', language), name: place.calendar.name ?? '', uid: String(place.calendar.uid ?? ''),
+  })
+  return filledOnce(datePlaceWord(datePlaceShapeOf(place), language), {
+    entity, column, calendar,
+    name: place.name ?? '', uid: String(place.uid ?? ''), number: String(place.number ?? ''),
+    taskGroup: datePlaceWord('taskGroup', language), taskGroups: datePlaceWord('taskGroups', language),
+    first: place.taskGroups?.first ?? '', last: place.taskGroups?.last ?? '',
+  })
+}
+
+const OFFSET_DATE_REASONS: ReadonlySet<string> = new Set(['RS-112', 'RS-113'])
+
+/** @purity pure */
+function offsetDateSlotsOf(told: OffsetDateValueTold, language: DisplayLanguage): Slots {
+  return {
+    place: told.place === null ? '' : datePlaceText(told.place, language),
+    value: told.value ?? '',
+    converted: told.converted ?? '',
+    zone: told.zone,
+    fromZone: told.fromZone ?? '',
+  }
+}
+
+// Spec: IMPS-2110, MG-15, U-62
+// Why: the Import Report line of RS-112 or RS-113 holds its count inside the words, so the count is not drawn again after them.
+/** @purity pure */
+export function offsetDateLineNamed<T extends { readonly reason: string; readonly count: number | null; readonly text: string }>(
+  line: T,
+  told: OffsetDateValueTold | null | undefined,
+  language: DisplayLanguage,
+): T {
+  if (told == null || !OFFSET_DATE_REASONS.has(line.reason)) return line
+  return { ...line, text: filledOnce(line.text, { ...offsetDateSlotsOf(told, language), count: String(line.count ?? '') }), count: null }
+}
+
 // Spec: BS-3, WH-11
 /** @purity pure */
 function timeZoneLine(language: DisplayLanguage, part: string, slots: Slots): string {

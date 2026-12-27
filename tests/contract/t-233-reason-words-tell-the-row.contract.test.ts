@@ -186,6 +186,10 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-110': '24214d5f5a29f2c8',
   // Why: CR-923 / BGQA107 question 1 (a): the scene of IMPS-2117 and the words of table B were read together.
   'RS-114': '3598e93cc540915d',
+  // Why: CR-920 -- words of BGQA111 Q4 as BGQA112 recommends them (RS-112 tells the date-times whose offset or fraction
+  // was removed on any import, RS-113 the times converted from an imported document's time zone), read with their scenes.
+  'RS-112': 'd3667f129b937105',
+  'RS-113': '03612f19d3489ece',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {

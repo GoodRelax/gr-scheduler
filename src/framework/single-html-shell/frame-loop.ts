@@ -67,6 +67,7 @@ import {
   DEFAULT_TASK_GROUP_NAME,
   type DisplayLanguage,
   type IconId,
+  type OffsetDateValueTold,
   type ScreenSurface,
   type ScreenView,
   type ScreenViewReadings,
@@ -269,7 +270,7 @@ export type AgentApiSeams = Omit<AgentApiWiring, 'writerName' | 'schemaVersion'>
 export type ImportRefusalRow = Extract<NoticeReason, `IV-${string}` | 'RS-15' | 'RS-78' | 'RS-79' | 'RS-80' | 'RS-81'>
 
 export type StartupNoticeReason =
-  | Extract<NoticeReason, 'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-51' | 'RS-52' | 'RS-63' | 'RS-64' | 'RS-67'>
+  | Extract<NoticeReason, 'RS-15' | 'RS-21' | 'RS-25' | 'RS-26' | 'RS-51' | 'RS-52' | 'RS-63' | 'RS-64' | 'RS-67' | 'RS-112'>
   | ImportRefusalRow
 
 export interface FrameLoop {
@@ -320,7 +321,7 @@ export interface FrameLoop {
   /** @purity non-pure */
   expectStartupRelayAdmission(): void
   /** @purity non-pure */
-  raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null): void
+  raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null, insertedValues?: OffsetDateValueTold): void
   /** @purity non-pure */
   fullScreenChanged(isFullScreen: boolean): void
   // Spec: IMPS-2092
@@ -465,8 +466,8 @@ export interface FrameLoopParts extends FrameLoopHands {
 // Spec: FR-076, U-62, OP-14, T-290
 // Why: the start-up reading lands with what it counted, as an opened file does; no name, no choice of its own.
 /** @purity pure */
-function startupReadingLanded(reason: NoticeReason, count: number | null): SessionEvent {
-  const reportedCounts = [{ reason, count: count ?? 1 }]
+function startupReadingLanded(reason: NoticeReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
+  const reportedCounts = [{ reason, count: count ?? 1, ...(insertedValues === undefined ? {} : { insertedValues }) }]
   return { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
 }
 
@@ -818,9 +819,9 @@ export function frameLoop(
     },
     ...relayConnection.loopMembers,
     /** @purity non-pure */
-    raiseStartupNotice(reason: StartupNoticeReason, affectedCount: number | null = null): void {
+    raiseStartupNotice(reason: StartupNoticeReason, affectedCount: number | null = null, insertedValues?: OffsetDateValueTold): void {
       if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotice(reason, affectedCount)
-      sendFromFlow(startupReadingLanded(reason, affectedCount))
+      sendFromFlow(startupReadingLanded(reason, affectedCount, insertedValues))
     },
     // Spec: IMPS-815
     /** @purity non-pure */

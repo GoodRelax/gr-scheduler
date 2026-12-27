@@ -186,6 +186,8 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   searchPanel: 'part',
   // Why: this keys the two values of the Task Type column (SQ-14, DT-9, FM-9) by the part they name, task or milestone.
   taskTypes: 'part',
+  // Why: this keys the pieces of the place RS-112 and RS-113 name (IMPS-2110) by the part they fill.
+  datePlaces: 'part',
   // Why: this keys the Resource List's headings by their row of table T-371, and its (Unassigned) and joining words by part.
   resourceListColumns: 'specTableRowId',
   resourceList: 'part',
@@ -2385,6 +2387,12 @@ for (const entry of GENERATED['taskTypes'] ?? []) {
     frame: at.frame,
     read: (view) => searchCellOf(view, at.uid, TASK_TYPE_COLUMN),
   })
+}
+
+// Spec: IMPS-2110, RS-112, RS-113
+// Why: the pieces reach the screen only inside a refused opening's notice, which no frame here raises; the CR-920 C1 test reads them there.
+for (const entry of GENERATED['datePlaces'] ?? []) {
+  drop('datePlaces', keyOf('datePlaces', entry), 'composed into {place} of RS-112 from the readings of a converting opening')
 }
 
 // Spec: SV-7, SV-13, SQ-1

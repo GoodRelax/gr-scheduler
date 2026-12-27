@@ -3201,6 +3201,28 @@
    }
   },
   {
+   "specTableRowId": "RS-112",
+   "text": {
+    "ja": "時差か小数秒の付いた日時 {count} 個を、文書のタイムゾーン（{zone}）の時刻に直しました。例: {place} {value} → {converted}",
+    "en": "GRS converted {count} date-times with a time zone offset or fractional seconds to the time zone of the document ({zone}). Example: {place} {value} → {converted}"
+   },
+   "nextStep": {
+    "ja": "保存すると、直した時刻を時差なしで書きます。元のファイルは変わりません",
+    "en": "Saving writes the converted times without an offset. The original file does not change."
+   }
+  },
+  {
+   "specTableRowId": "RS-113",
+   "text": {
+    "ja": "取り込んだ文書の時刻を、{fromZone} から、開いている文書のタイムゾーン（{zone}）の時刻に直しました",
+    "en": "GRS converted the times of the imported document from {fromZone} to the time zone of the open document ({zone})."
+   },
+   "nextStep": {
+    "ja": "保存すると、直した時刻を書きます。取り込んだファイルは変わりません",
+    "en": "Saving writes the converted times. The imported file does not change."
+   }
+  },
+  {
    "specTableRowId": "RS-16",
    "text": {
     "ja": "重ねたファイルの一部のタスクは、現在の文書に対応するものが無いので描いていません",
@@ -6805,6 +6827,190 @@
    "text": {
     "ja": "マイルストーン",
     "en": "Milestone"
+   }
+  }
+ ],
+ "datePlaces": [
+  {
+   "part": "namedWithUid",
+   "text": {
+    "ja": "{entity}「{name}」（UID {uid}）の{column}",
+    "en": "the {column} of the {entity} \"{name}\" (UID {uid})"
+   }
+  },
+  {
+   "part": "named",
+   "text": {
+    "ja": "{entity}「{name}」の{column}",
+    "en": "the {column} of the {entity} \"{name}\""
+   }
+  },
+  {
+   "part": "unnamed",
+   "text": {
+    "ja": "{entity}の{column}",
+    "en": "the {column} of the {entity}"
+   }
+  },
+  {
+   "part": "inCalendarNamed",
+   "text": {
+    "ja": "{calendar}の{entity}「{name}」の{column}",
+    "en": "the {column} of the {entity} \"{name}\" in {calendar}"
+   }
+  },
+  {
+   "part": "inCalendarNumbered",
+   "text": {
+    "ja": "{calendar}の {number} 番目の{entity}の{column}",
+    "en": "the {column} of {entity} {number} in {calendar}"
+   }
+  },
+  {
+   "part": "calendarOwner",
+   "text": {
+    "ja": "{entity}「{name}」（UID {uid}）",
+    "en": "the {entity} \"{name}\" (UID {uid})"
+   }
+  },
+  {
+   "part": "overTaskGroups",
+   "text": {
+    "ja": "{taskGroup}「{first}」から「{last}」までを覆う{entity}の{column}",
+    "en": "the {column} of the {entity} over the {taskGroups} \"{first}\" to \"{last}\""
+   }
+  },
+  {
+   "part": "overTaskGroup",
+   "text": {
+    "ja": "{taskGroup}「{first}」を覆う{entity}の{column}",
+    "en": "the {column} of the {entity} over the {taskGroup} \"{first}\""
+   }
+  },
+  {
+   "part": "task",
+   "text": {
+    "ja": "タスク",
+    "en": "task"
+   }
+  },
+  {
+   "part": "project",
+   "text": {
+    "ja": "プロジェクト",
+    "en": "project"
+   }
+  },
+  {
+   "part": "commentBox",
+   "text": {
+    "ja": "コメントボックス",
+    "en": "Comment Box"
+   }
+  },
+  {
+   "part": "highlightBox",
+   "text": {
+    "ja": "ハイライトボックス",
+    "en": "Highlight Box"
+   }
+  },
+  {
+   "part": "baselineTask",
+   "text": {
+    "ja": "前回予定のタスク",
+    "en": "Baseline task"
+   }
+  },
+  {
+   "part": "calendar",
+   "text": {
+    "ja": "カレンダー",
+    "en": "calendar"
+   }
+  },
+  {
+   "part": "exceptionDay",
+   "text": {
+    "ja": "例外日",
+    "en": "Exception Day"
+   }
+  },
+  {
+   "part": "taskGroup",
+   "text": {
+    "ja": "タスクグループ",
+    "en": "task group"
+   }
+  },
+  {
+   "part": "taskGroups",
+   "text": {
+    "ja": "タスクグループ",
+    "en": "task groups"
+   }
+  },
+  {
+   "part": "projectStartDate",
+   "text": {
+    "ja": "開始日",
+    "en": "start date"
+   }
+  },
+  {
+   "part": "projectStatusDate",
+   "text": {
+    "ja": "基準日",
+    "en": "Status Date"
+   }
+  },
+  {
+   "part": "projectCreationDate",
+   "text": {
+    "ja": "作成日",
+    "en": "creation date"
+   }
+  },
+  {
+   "part": "leaderTargetDateTime",
+   "text": {
+    "ja": "線先の日時",
+    "en": "Leader Target date"
+   }
+  },
+  {
+   "part": "taskStop",
+   "text": {
+    "ja": "実績最終日",
+    "en": "Actual Stop"
+   }
+  },
+  {
+   "part": "exceptionFromDate",
+   "text": {
+    "ja": "始まりの日",
+    "en": "Start"
+   }
+  },
+  {
+   "part": "exceptionToDate",
+   "text": {
+    "ja": "終わりの日",
+    "en": "Finish"
+   }
+  },
+  {
+   "part": "highlightBoxFirstDay",
+   "text": {
+    "ja": "最初の日",
+    "en": "First Day"
+   }
+  },
+  {
+   "part": "highlightBoxLastDay",
+   "text": {
+    "ja": "最後の日",
+    "en": "Last Day"
    }
   }
  ],

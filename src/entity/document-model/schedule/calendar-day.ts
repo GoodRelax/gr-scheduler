@@ -34,14 +34,17 @@ const MINUTES_PER_HOUR = 60
 const HOURS_PER_DAY = 24
 const SECONDS_PER_MINUTE = 60
 
-const TIME_TAIL = /^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/
+// Why: a date-time carries neither an offset nor fractional seconds (IV-14, JDG-3261); a time-only column still does.
+const DATE_TIME_TAIL = /^(\d{2}):(\d{2})(?::(\d{2}))?$/
+
+const CLOCK_TAIL = /^(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/
 
 const DATE_TIME_SPLIT = /^\d{4}-\d{2}-\d{2}(?:[T ](.*))?$/
 
 // Spec: IMPS-765
 /** @purity pure */
-function minuteOfTimeText(text: string): number | null {
-  const hit = TIME_TAIL.exec(text)
+function minuteOfTimeText(text: string, tail: RegExp): number | null {
+  const hit = tail.exec(text)
   if (hit === null) return null
   const [hour, minute, second] = [Number(hit[1]), Number(hit[2]), Number(hit[3] ?? 0)]
   if (hour >= HOURS_PER_DAY || minute >= MINUTES_PER_HOUR || second >= SECONDS_PER_MINUTE) return null
@@ -65,8 +68,77 @@ function dayWithTimeOf(day: CalendarDay | null, text: StoredText): DayWithTime |
   if (day === null || text === null || text === undefined) return null
   const tail = DATE_TIME_SPLIT.exec(text.trim())?.[1]
   if (tail === undefined) return { day, minute: undefined }
-  const minute = minuteOfTimeText(tail)
+  const minute = minuteOfTimeText(tail, DATE_TIME_TAIL)
   return minute === null ? null : { day, minute }
+}
+
+// Spec: AT-161, AT-162, IMPS-765
+/** @purity pure */
+export function minuteOfClockText(text: string): number | null {
+  return minuteOfTimeText(text.trim(), CLOCK_TAIL)
+}
+
+const OFFSET = '(Z|[+-]\\d{2}:?\\d{2})'
+
+const OFFSET_OR_FRACTION = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})(?:[T ](\\d{2}:\\d{2})(?:(:\\d{2})(\\.\\d+)?${OFFSET}?)?|${OFFSET})?$`)
+
+const OFFSET_PARTS = /^([+-])(\d{2}):?(\d{2})$/
+
+const MAX_OFFSET_MINUTES = 14 * 60
+
+/** @purity pure */
+function offsetMinutesOf(offset: string | undefined, fromUtcOffsetMinutes: number): number | null {
+  if (offset === undefined || offset === 'Z') return offset === undefined ? fromUtcOffsetMinutes : 0
+  const parts = OFFSET_PARTS.exec(offset)
+  const [hours, minutes] = [Number(parts?.[2]), Number(parts?.[3])]
+  const size = hours * MINUTES_PER_HOUR + minutes
+  if (parts === null || minutes >= MINUTES_PER_HOUR || size > MAX_OFFSET_MINUTES) return null
+  return parts[1] === '-' ? -size : size
+}
+
+// Spec: IMPS-764, MG-15, IMPS-2110
+export interface DateTimeConversion {
+  readonly text: string | null
+  readonly isOffsetDropped: boolean
+  readonly isFractionDropped: boolean
+  readonly isTimeZoneConverted: boolean
+}
+
+const UNREADABLE: DateTimeConversion = { text: null, isOffsetDropped: false, isFractionDropped: false, isTimeZoneConverted: false }
+
+interface DateTimeParts {
+  readonly text: string
+  readonly date: string
+  readonly instant: number | null
+  readonly fraction: string | undefined
+  readonly offset: string | undefined
+  readonly offsetMinutes: number
+}
+
+/** @purity pure */
+function dateTimePartsOf(text: StoredText, fromUtcOffsetMinutes: number): DateTimeParts | null {
+  const hit = OFFSET_OR_FRACTION.exec(text?.trim() ?? '')
+  if (hit === null || dayOf(hit[1]) === null) return null
+  const [whole, date, clock, seconds, fraction, timeOffset, dateOffset] = hit
+  const offset = timeOffset ?? dateOffset
+  const offsetMinutes = offsetMinutesOf(offset, fromUtcOffsetMinutes)
+  const instant = clock === undefined ? null : instantOf(`${date}T${clock}${seconds ?? ''}`)
+  if (offsetMinutes === null || (clock !== undefined && instant === null)) return null
+  return { text: whole, date: date as string, instant, fraction, offset, offsetMinutes }
+}
+
+// Spec: IMPS-764, IV-14, MG-15
+// Why: converted once, from its own offset or else the zone it comes from, seconds cut, a space for the T read as IV-14
+// reads it; a calendar day keeps its day and time, dropping the offset and the fraction only.
+/** @purity pure */
+export function convertedDateTimeOf(text: StoredText, toUtcOffsetMinutes: number, fromUtcOffsetMinutes: number, isCalendarDay = false): DateTimeConversion {
+  const parts = dateTimePartsOf(text, fromUtcOffsetMinutes)
+  if (parts === null) return UNREADABLE
+  const shift = parts.instant === null || isCalendarDay ? 0 : toUtcOffsetMinutes - parts.offsetMinutes
+  const flags = { isOffsetDropped: parts.offset !== undefined, isFractionDropped: parts.fraction !== undefined, isTimeZoneConverted: shift !== 0 && parts.offset === undefined }
+  if (!flags.isOffsetDropped && !flags.isFractionDropped && shift === 0) return { text: parts.text, ...flags }
+  if (parts.instant === null) return { text: parts.date, ...flags }
+  return { text: `${textOfInstant(parts.instant + shift).slice(0, -3)}:00`, ...flags }
 }
 
 /** @purity pure */

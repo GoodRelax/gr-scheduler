@@ -10,10 +10,13 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
   COLUMN_SHAPES,
+  convertedDateTimeOf,
   dayOf,
   instantOf,
+  scheduleDataZoneKeyOf,
   scheduleViolations,
   tasksInTreeOrder,
+  zoneClockOf,
   type Assignment,
   type BaselineTask,
   type Calendar,
@@ -671,6 +674,59 @@ const ROUTE_TABLE: Record<DocumentCommand['type'], AggregateEdit> = {
 
 const ROUTES: ReadonlyMap<string, AggregateEdit> = new Map(Object.entries(ROUTE_TABLE))
 
+// Spec: IMPS-764, T-108
+// Why: the fields grs-commands.schema.json gives a date-time; '*' is each item of a list.
+const COMMAND_DATE_TIMES: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  editProject: [['set', 'startDate'], ['set', 'statusDate']],
+  createTask: [['start'], ['finish']],
+  editTask: [['set', 'start'], ['set', 'finish'], ['set', 'deadline']],
+  setTaskProgressStatus: [['actualStart'], ['stop'], ['resume'], ['actualFinish']],
+  cycleTaskProgressStatus: [['removedActual', 'actualStart'], ['removedActual', 'actualFinish'], ['removedActual', 'stop']],
+  createCommentBox: [['leaderTarget', 'dateTime']],
+  editCommentBox: [['set', 'leaderTarget', 'dateTime']],
+}
+
+// Why: the day arguments are days of the calendar (IMPS-764): the offset and the fraction drop, the day stays.
+const COMMAND_CALENDAR_DAYS: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  replaceCalendarRules: [['exceptions', '*', 'fromDate'], ['exceptions', '*', 'toDate']],
+  createHighlightBox: [['firstDay'], ['lastDay']],
+  editHighlightBox: [['set', 'firstDay'], ['set', 'lastDay']],
+  editDocumentSettings: [['set', 'fitDayRange', 'firstDay'], ['set', 'fitDayRange', 'lastDay'], ['set', 'scrollPosition', 'leftEdgeDay']],
+  editTableWindow: [['set', 'columnFilters', '*', 'firstDay'], ['set', 'columnFilters', '*', 'lastDay']],
+  shiftScheduleToStartDay: [['newStartDay']],
+}
+
+/** @purity pure */
+function withCellConverted(value: unknown, path: readonly string[], convert: (text: string) => string | null): unknown {
+  const [key, ...rest] = path
+  if (key === undefined) return typeof value === 'string' ? (convert(value) ?? value) : value
+  if (key === '*') return Array.isArray(value) ? value.map((one: unknown) => withCellConverted(one, rest, convert)) : value
+  if (value === null || typeof value !== 'object' || !Object.hasOwn(value, key)) return value
+  const cells: Readonly<Record<string, unknown>> = { ...value }
+  return { ...cells, [key]: withCellConverted(cells[key], rest, convert) }
+}
+
+// Spec: IMPS-764, IV-14
+// Why: a command's offset or fraction is converted to the time zone of the document it lands in before the form check, so
+// the form check refuses only a text no conversion reads.
+/** @purity pure */
+function commandInDocumentTimeZone(document: Document, command: DocumentCommand): DocumentCommand {
+  const dateTimes = COMMAND_DATE_TIMES[command.type] ?? []
+  const days = COMMAND_CALENDAR_DAYS[command.type] ?? []
+  if (dateTimes.length === 0 && days.length === 0) return command
+  // Why: only an offset needs the time zone; without one the conversion is the calendar day's, whatever the zone.
+  /** @purity pure */
+  const toZone = (text: string): string | null => {
+    const day = convertedDateTimeOf(text, 0, 0, true)
+    if (!day.isOffsetDropped) return day.text
+    const zoneMinutes = zoneClockOf(scheduleDataZoneKeyOf(document.scheduleData)).offsetMinutes
+    return convertedDateTimeOf(text, zoneMinutes, zoneMinutes).text
+  }
+  const toDay = (text: string): string | null => convertedDateTimeOf(text, 0, 0, true).text
+  const converted = dateTimes.reduce<unknown>((one, path) => withCellConverted(one, path, toZone), command)
+  return days.reduce<unknown>((one, path) => withCellConverted(one, path, toDay), converted) as DocumentCommand
+}
+
 // Spec: CP-9, T-108
 /** @purity pure */
 export function editDocument(
@@ -691,8 +747,9 @@ export function editDocument(
       },
     ])
   }
-  const result = run(document, command, limits, defaultTaskGroupName, drawnTips)
-  return withCarriedPositionsKept(document, withinUidCeiling(command, withinActualOrder(document, command, result)))
+  const landed = commandInDocumentTimeZone(document, command)
+  const result = run(document, landed, limits, defaultTaskGroupName, drawnTips)
+  return withCarriedPositionsKept(document, withinUidCeiling(landed, withinActualOrder(document, landed, result)))
 }
 
 // Spec: CD-7, AT-183, AT-187, AT-191, AT-195

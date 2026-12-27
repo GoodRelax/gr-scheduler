@@ -145,6 +145,18 @@ STAMP_TYPE = 'DocumentStamp'
 # The MCP input prints it as the string enum of those values, not as an object (design-mcp-relay.md 3.1).
 NAMED_STRING_UNIONS = {'TableWindowName': ('editTableWindow', 'tableWindow')}
 DROPPED_SCHEMA_KEYS = ('description', 'default', '$comment', 'title', 'examples')
+
+# A command date-time and day are the form GRS writes plus what IMPS-764 reads: a Z or a
+# +HH:MM / +HHMM offset up to 14:00 with minutes up to 59, and, for a date-time, fractional
+# seconds, which GRS converts and drops. Every text these patterns take is one the
+# conversion function reads (not the other way: the function also reads a date alone in a
+# date-time column). The document schema keeps the written form. Wave C1's test runs the
+# taken and refused examples of cr-766 through convertedDateTimeOf.
+OFFSET_PATTERN = '(?:Z|[+-](?:(?:0\\d|1[0-3]):?[0-5]\\d|14:?00))'
+COMMAND_READ_PATTERNS = {
+    '#/$defs/DateTime': '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?' + OFFSET_PATTERN + '?$',
+    '#/$defs/Day': '^\\d{4}-\\d{2}-\\d{2}' + OFFSET_PATTERN + '?$',
+}
 # The second MCP resource of the relay (AG-12 (8), design-mcp-relay.md 3.1).
 REL_COMMANDS_SCHEMA = 'docs/spec/_source/grs-commands.schema.json'
 COMMANDS_SCHEMA_ID = 'https://goodrelax.github.io/gr-scheduler/spec/_source/grs-commands.schema.json'
@@ -726,7 +738,10 @@ def cleaned(node, schema, seen=()):
         ref = node['$ref']
         if ref in seen:
             return {'type': 'object'}
-        return cleaned(resolve_ref(ref, schema), schema, seen + (ref,))
+        read = cleaned(resolve_ref(ref, schema), schema, seen + (ref,))
+        if ref in COMMAND_READ_PATTERNS and 'pattern' in read:
+            read = dict(read, pattern=COMMAND_READ_PATTERNS[ref])
+        return read
     return dict((key, cleaned(one, schema, seen)) for key, one in node.items()
                 if key not in DROPPED_SCHEMA_KEYS and not key.startswith('x-'))
 

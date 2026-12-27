@@ -24,7 +24,7 @@ const DESIGN = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '05-07-
 // Spec: FR-054, IMPS-766, IMPS-767
 const CLAUSES = [
   '`GRS` は、日時の字面の日付と時刻を、文書のスケジュールデータのタイムゾーン（`FR-156`）の現地の時刻として読むこと。',
-  '`GRS` は、時差を換算しないこと',
+  '`GRS` は、時差を持たない日時の字を換算しないこと',
   '`GRS` は、保存する日時の最小単位を 1 分とすること。',
   '`GRS` は、日時どうしが同じか・どちらが先かを、日付と時刻の対（瞬間）で比べること。',
   'インポートした終了の側の値が `00:00:00` のとき、`GRS` は、その値を字面どおりの瞬間と読むこと',
@@ -73,12 +73,11 @@ describe('FR-054: instantOf reads the written date and the written time as one v
     expect(instantAt('2026-01-07T08:00:00')).not.toBe(instantAt('2026-01-07T08:01:00'))
   })
 
-  // Spec: IMPS-764
-  it('does not convert a zone: a written offset or Z reads as the same wall clock', () => {
-    const plain = instantAt('2026-01-07T08:00:00')
-    expect(instantAt('2026-01-07T08:00:00Z')).toBe(plain)
-    expect(instantAt('2026-01-07T08:00:00+09:00')).toBe(plain)
-    expect(instantAt('2026-01-07T08:00:00-05:00')).toBe(plain)
+  // Spec: IMPS-764, IV-14
+  it('converts no zone: a GRS JSON date-time that ends in an offset or Z names no instant (IV-14, CR-920)', () => {
+    expect(instantOf('2026-01-07T08:00:00Z')).toBeNull()
+    expect(instantOf('2026-01-07T08:00:00+09:00')).toBeNull()
+    expect(instantOf('2026-01-07T08:00:00-05:00')).toBeNull()
   })
 
   it('reads nothing from null, from a month that does not exist or from an hour that does not exist', () => {
