@@ -136,7 +136,9 @@ export interface DelayFixLogSource {
   landDelayFixes?(rows: readonly FixProposalRow[], before: Document, after: Document, fixedBy: FixLogWriter): void
 }
 
-export type AskedSurface = 'U-61'
+// Spec: AV-15
+// Why: the name of the question, never the row id of its surface (BGQA122 Q11).
+export type AskedSurface = 'openAsQuestion'
 
 export interface HistoryStepper {
   /** @purity non-pure */
@@ -145,9 +147,11 @@ export interface HistoryStepper {
   redoStep(expectedStamp: DocumentStamp, writer: string): ReplaceOutcome
 }
 
+// Why: `broke` tells an import that broke before GRS asked the person from one the person canceled (OP-20, BGQA122 Q8).
 export type ImportLanding =
   | boolean
   | { readonly landed: false; readonly refusals: readonly InvariantRefusal[] }
+  | { readonly landed: false; readonly broke: true }
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (tables T-107 and T-400).
@@ -751,16 +755,24 @@ function planAndApply(
   )
 }
 
+// Spec: AV-4, OP-20
+const IMPORT_BROKE_MESSAGE =
+  'GRS did not apply the import: the import broke partway for an unexpected reason, and the import changed nothing in the document'
+// Spec: AV-4
+const IMPORT_NOT_TAKEN_MESSAGE = 'GRS did not apply the import: the person canceled the import, an open was in progress, or GRS held the import'
+
 /** @purity semi-pure-mutable */
 function importLandingOutcome(landing: ImportLanding, after: AgentSnapshot): WriteOutcome {
   // Trap: `!landing` compiles but takes a refusal object for a landed import.
   if (landing === true) {
     return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), isScheduleDataUpdated: true, createdUids: [] }
   }
+  if (landing !== false && 'broke' in landing) {
+    return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, IMPORT_BROKE_MESSAGE, []) }
+  }
   const refusals = landing === false ? [] : landing.refusals
   if (refusals.length === 0) {
-    const message = 'the import did not land: the person canceled it, an open was in progress, or it was held'
-    return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, message, []) }
+    return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, IMPORT_NOT_TAKEN_MESSAGE, []) }
   }
   const refusal = agentRefusal('importDocument', 'documentInvalid', after, 'the import check refused the document', [])
   return { isAccepted: false, refusal: { ...refusal, documentFaults: refusals.map(documentFaultOf) } }

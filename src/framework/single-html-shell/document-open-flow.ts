@@ -51,6 +51,7 @@ import {
   type UnreadableMspdi,
   type UnusableMspdiValue,
 } from '../../adapter/document-codec/document-codec'
+import type { ImportLanding } from '../../adapter/agent-api-endpoint/agent-api-members'
 import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
 import {
   DEFAULT_TASK_GROUP_NAME,
@@ -564,23 +565,29 @@ type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {
   readonly recountedCount?: number
 }
 
-const ASKED_MERGE_SURFACE = 'U-61'
+// Spec: AV-15
+// Why: the answer names the question by its unchanging English name, never a row id (BGQA122 Q11).
+const OPEN_AS_QUESTION = 'openAsQuestion'
+
+// Spec: AV-4, OP-20
+// Why: a break before the replace is no cancel; the AI hears which one it was (BGQA122 Q8).
+const IMPORT_BROKE: ImportLanding = Object.freeze({ landed: false, broke: true } as const)
 
 // Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
 /** @purity non-pure */
-function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void): F {
+function askingOpeningFlow<F extends OpeningFlow>(flow: F, onAsked: (asked: typeof OPEN_AS_QUESTION) => void): F {
   return {
     ...flow,
     /** @purity non-pure */
     askHowToOpen: (discarded, incomingFile) => {
       const answer = flow.askHowToOpen(discarded, incomingFile)
-      onAsked(ASKED_MERGE_SURFACE)
+      onAsked(OPEN_AS_QUESTION)
       return answer
     },
     /** @purity non-pure */
     askWhichFileToTakeFrom: (mergeCandidates) => {
       const answer = flow.askWhichFileToTakeFrom(mergeCandidates)
-      onAsked(ASKED_MERGE_SURFACE)
+      onAsked(OPEN_AS_QUESTION)
       return answer
     },
   }
@@ -594,8 +601,8 @@ export async function takeInHandedDocument(
   flow: OpeningFlow,
   incoming: Document,
   firstReading?: HandedFirstReading,
-  onAsked: (asked: typeof ASKED_MERGE_SURFACE) => void = () => undefined,
-): Promise<boolean> {
+  onAsked: (asked: typeof OPEN_AS_QUESTION) => void = () => undefined,
+): Promise<ImportLanding> {
   const before = hands.readSession()
   hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
   if (hands.readSession() === before) return false
@@ -621,7 +628,7 @@ export async function takeInHandedDocument(
     // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
     if (isReplaced) return true
     hands.raiseNotice(UNLISTED_REASON, null)
-    return false
+    return IMPORT_BROKE
   } finally {
     hands.endFileOperation(DOCUMENT_OPEN_FAILED)
   }
