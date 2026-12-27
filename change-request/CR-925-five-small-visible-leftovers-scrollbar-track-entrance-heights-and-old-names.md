@@ -218,3 +218,9 @@ PYTHONIOENCODING=utf-8 python3 .claude/skills/spec-graph-check/impact.py LF-16
 - `npm run gen:check`: exit 0。スキーマ（`grs-document.schema.json`）は動かない。
 - `npm run check`: `FAILURES ABOVE -- red: 58`（クラウドに `msedge` が無い環境の赤）。検査 14（助言）134 → 134。
 - `npx vitest run`: 1 回目 `Test Files  2 failed | 899 passed (901)`（上の 2 つの引用と指紋）。2 つを直して 2 ファイルを走らせ直し `Test Files  2 passed (2)` / `Tests  128 passed (128)`。
+
+### 7.5 3 版目（Verifier の中 1 の続き）
+
+- `IMPS-1104` の 1 文目を「`Task Group Buttons` を除く入口の枠の線の太さを `S-237` とすること」にした —— 2 版目で足した「`Task Group Buttons` に枠の線を描かない」と 1 文目が食い違わないようにした。新しい行 ID は 0。
+- `npm run gen:check`: exit 0。`npm run check`: `FAILURES ABOVE -- red: 58`（`tables=413  figures=33  rows=3862  uids=239`）。`npx vitest run tests/unit/uf-71.test.ts tests/unit/cr-417-the-display-scale-draws-a-quarter-larger-at-100.test.ts tests/contract`: `Test Files  587 passed (587)` / `Tests  59918 passed | 52 expected fail | 15 skipped | 9 todo (59994)`。
+- `AV-4` の `grsJsonVersionTooOld` の日本語の意味は、外の文なので本 PR では直さず、台帳に載せて BGQA116 で問う。
