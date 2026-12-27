@@ -135,7 +135,7 @@ test.describe('CR-803 -- the Agent API runs and closes the report window on the 
     try {
       const page = stage.page
 
-      const outcome = await closeWindow(page, 'searchWindow' as WindowName)
+      const outcome = await closeWindow(page, 'noSuchWindow' as WindowName)
 
       expect(outcome.isAccepted).toBe(false)
       expect(outcome.refusal?.reason).toBe('malformedRequest')

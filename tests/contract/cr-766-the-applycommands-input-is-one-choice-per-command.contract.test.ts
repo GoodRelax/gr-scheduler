@@ -312,7 +312,7 @@ describe('the published input refuses a command whose shape is off (schema level
 
   it('the tool input refuses an item without a type or with a type table T-108 does not hold', () => {
     expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ taskUid: 12 }] })).toBe(false)
-    expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ type: 'setTaskSlopeDays' }] })).toBe(false)
+    expect(acceptsRequest({ expectedStamp: STAMP, commands: [{ type: 'setTaskFadeDays' }] })).toBe(false)
   })
 
   it.each([
@@ -320,7 +320,7 @@ describe('the published input refuses a command whose shape is off (schema level
     ['a misspelt field', { type: 'editTask', taskUid: 12, set: { grs: { startSlopeCalendarDay: 3 } } }],
     ['a field left out', { type: 'editTask', set: { grs: { startSlopeCalendarDays: 3 } } }],
     ['an extra field', { ...startSlope, days: 3 }],
-    ['a type table T-108 does not hold', { type: 'setTaskSlopeDays', uid: 12, startSlopeDays: 3 }],
+    ['a type table T-108 does not hold', { type: 'setTaskFadeDays', uid: 12, fadeInDays: 3 }],
     ['both lag shapes at once', { type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'workingDays', workingDays: 1, minutes: 60, displayUnit: 'hour' } }],
     ['a lag unit outside day, hour and minute', { type: 'setDependencyLag', predecessorUid: 1, successorUid: 2, lag: { type: 'duration', minutes: 60, displayUnit: 'week' } }],
     ['a null start where the table says null is not taken', { type: 'editTask', taskUid: 1, set: { start: null, finish: '2026-04-08T17:00:00' } }],
