@@ -835,3 +835,94 @@ describe('CR-571 (T-280, T-330, T-332): searchPanelDisplayStateMachine cells', (
     else expect(result.state).toBe(session)
   })
 })
+
+describe('SD-3 (T-280): branches the generated sweep does not reach (the safety net before the hand-written ifs move into a table)', () => {
+  // Spec: T-280, IC-52
+  // Why: the row is openSurfaceStateMachine / propertiesPanelContentStateMachine / helpDisplayStateMachine x surfaceCloseAsked (IC-52)
+  // Why: each row of the table is guarded by one target (isSurfaceTarget, isPanelTarget, isHelpTarget); a target that names none of them has no row.
+  it('IC-52: surfaceCloseAsked naming no surface, panel or help window changes nothing and returns the same reference', () => {
+    const session = sessionIn(
+      'openSurfaceStateMachine.open',
+      'propertiesPanelContentStateMachine.selectionDisplayed',
+      'helpDisplayStateMachine.shown.normal',
+    )
+    const event = { type: 'surfaceCloseAsked', target: 'none' }
+    expectStepMatchesManuscript(session, event)
+    const result = step(session, event)
+    expect(result.state).toBe(session)
+    expect(result.effects).toBe(NO_EFFECTS)
+  })
+
+  // Spec: T-280, FO-14, FR-156
+  // Why: the row is baseTimeZoneDraftStateMachine drafted x baseTimeZoneChosen [isOtherThanShownBase] (FO-14, FR-156; the row rewrites chosenRegion)
+  // Why: choosing again the region the draft already holds rewrites chosenRegion with the same value, so the session is the same reference (SD-3).
+  it('FO-14: drafted(UTC+09:00) x baseTimeZoneChosen(UTC+09:00, other than the shown base) returns the same reference', () => {
+    const session = sessionIn('baseTimeZoneDraftStateMachine.drafted')
+    const held = screenOf(session)['currentBaseTimeZoneDraftState'] as Loose
+    expect(held['chosenRegion']).toBe('UTC+09:00')
+    const event = { type: 'baseTimeZoneChosen', chosenRegion: 'UTC+09:00', isOtherThanShownBase: true }
+    expectStepMatchesManuscript(session, event)
+    const result = step(session, event)
+    expect(result.state).toBe(session)
+    expect(result.effects).toBe(NO_EFFECTS)
+  })
+
+  it('FO-14: drafted(UTC+09:00) x baseTimeZoneChosen(UTC+01:00, other than the shown base) rewrites chosenRegion', () => {
+    const session = sessionIn('baseTimeZoneDraftStateMachine.drafted')
+    const event = { type: 'baseTimeZoneChosen', chosenRegion: 'UTC+01:00', isOtherThanShownBase: true }
+    expectStepMatchesManuscript(session, event)
+    const after = screenOf(step(session, event).state)['currentBaseTimeZoneDraftState'] as Loose
+    expect(after).toEqual({ kind: 'drafted', chosenRegion: 'UTC+01:00' })
+  })
+
+  // Spec: T-280, FR-016, AR-2, AR-3
+  // Why: the row is armModeStateMachine notArmed x armEntryPressed -> armed.{armKind} (FR-016, AR-2, AR-3)
+  // Why: the press translation carries shapeKind with taskShapeArmed and glyph with milestoneShapeArmed every time (RVF-50); an event that omits it is a defect of the caller and is thrown, not drawn.
+  it.each([
+    ['taskShapeArmed', { type: 'armEntryPressed', armKind: 'taskShapeArmed', shapeKind: null, glyph: null }],
+    ['milestoneShapeArmed', { type: 'armEntryPressed', armKind: 'milestoneShapeArmed', shapeKind: null, glyph: null }],
+  ])('FR-016: armEntryPressed(%s) that carries no shapeKind / glyph throws', (_, event) => {
+    const session = sessionIn('armModeStateMachine.notArmed')
+    expect(() => step(session, event)).toThrow(RangeError)
+  })
+
+  // Spec: T-280, S-99g, OP-3
+  // Why: the row is openSurfaceStateMachine open x surfaceEntryPressed [isAnotherSurface & isFlowAwaitingAnswer] -> raiseNotice RS-27 (S-99g, OP-3)
+  // Why: U-56 and U-61 are the surfaces that wait for the open flow's answer; another entrance pressed over them is told (RS-27) and does not replace them.
+  it.each(['U-56', 'U-61'])('OP-3: %s awaiting the flow answer x surfaceEntryPressed(U-30) raises RS-27 and keeps the surface', (waiting) => {
+    const session = withAxes(emptyScreenSession, { currentOpenSurfaceState: { kind: 'open', surfaceName: waiting } })
+    const event = { type: 'surfaceEntryPressed', surfaceName: 'U-30' }
+    expectStepMatchesManuscript(session, event)
+    const result = step(session, event)
+    expect(result.effects).toEqual([{ type: 'raiseNotice', reason: 'RS-27' }])
+    expect(screenOf(result.state)['currentOpenSurfaceState']).toBe(screenOf(session)['currentOpenSurfaceState'])
+  })
+
+  it('OP-3: U-56 awaiting the flow answer x surfaceRaisedByFlow(U-30) raises no notice (only a pressed entrance is told)', () => {
+    const session = withAxes(emptyScreenSession, { currentOpenSurfaceState: { kind: 'open', surfaceName: 'U-56' } })
+    const event = { type: 'surfaceRaisedByFlow', surfaceName: 'U-30' }
+    expectStepMatchesManuscript(session, event)
+    expect(step(session, event).effects.some((e) => (e as unknown as Loose)['type'] === 'raiseNotice')).toBe(false)
+  })
+
+  // Spec: T-280, IN-4, RO-1
+  // Why: the row is resourceListWindowDisplayStateMachine shown.normal / shown.maximized x escapePressed [isRungResourceList] -> hidden (IN-4, RO-1)
+  // Why: leaving `shown` lets the resource list's Schedule Filter go (TV-8); the table's exit effect is read from the manuscript by the oracle.
+  it.each(['resourceListWindowDisplayStateMachine.shown.normal', 'resourceListWindowDisplayStateMachine.shown.maximized'])(
+    'IN-4: %s x escapePressed(resourceList) hides the window and lets its Schedule Filter go',
+    (key) => {
+      const session = sessionIn(key)
+      const event = { type: 'escapePressed', rung: 'resourceList' }
+      expectStepMatchesManuscript(session, event)
+      const result = step(session, event)
+      expect(kindPath(screenOf(result.state)['currentResourceListWindowDisplayState'])).toEqual(['hidden'])
+      expect(result.effects.map((e) => (e as unknown as Loose)['type'])).toEqual(['letResourceListScheduleFilterGo'])
+    },
+  )
+
+  it('IN-4: resourceListWindowDisplayStateMachine.hidden x escapePressed(resourceList) returns the same reference', () => {
+    const session = sessionIn('resourceListWindowDisplayStateMachine.hidden')
+    expectStepMatchesManuscript(session, { type: 'escapePressed', rung: 'resourceList' })
+    expect(step(session, { type: 'escapePressed', rung: 'resourceList' }).state).toBe(session)
+  })
+})
