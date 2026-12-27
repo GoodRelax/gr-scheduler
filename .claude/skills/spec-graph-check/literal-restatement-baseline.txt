@@ -45,8 +45,8 @@ FONT_SIZE_PRESETS | array | generated DocumentSettings union
 why: restates the fontSizePreset values of docs/spec/_source/settings.json (DocumentSettings.fontSizePreset) in step order (field-commit.ts, also read by nextFontSizeStep); typed against fontSizePreset, so a removed preset fails to compile but a new one is never reached. Re-keyed from FONT_SIZE_STEP
 
 # Added 2026-11-28 by CR-851 apply 4 under JDG-4135 (owner: a temporary rise is allowed, to be paid after the CR-851 landing by another seat).
-PRESET_STEP | values | generated SETTINGS_CONSTANTS.fontSizeStepSizes keys
-why: restates the S/M/L steps of settings.json fontSizeStepSizes as the values of the preset map (screen-regions.ts); keyof checks the keys, no manuscript holds the preset -> step pairing (the S-70 note predates CR-851).
+PRESET_STEP | values | generated SETTINGS_CONSTANTS.fontSizeStepSizesPx keys
+why: restates the S/M/L steps of settings.json fontSizeStepSizesPx as the values of the preset map (screen-regions.ts); keyof checks the keys, no manuscript holds the preset -> step pairing (the S-70 note predates CR-851).
 
 REASON_OF_INVARIANT | keys | generated InvariantRow union
 why: restates the IV rows of notification-reasons.json (T-233, T-234) as a Temporary Record<string> of IV -> reason (edit-document.ts); the generated InvariantRow lives in another component, and no manuscript holds the pairs.
