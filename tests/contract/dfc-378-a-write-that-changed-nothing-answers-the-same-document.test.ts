@@ -27,8 +27,7 @@ const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
 const DEFAULT_TASK_GROUP_NAME_FIXTURE = 'fixture default task group name'
 
-// Spec: S-3
-// Spec: T-206
+// Spec: S-3, T-206
 const DAY_WIDTH_MAX = Number(SETTINGS_BOUNDS['dayWidthPx']?.max)
 
 const documentOf = (part: Record<string, unknown> = {}): Document =>

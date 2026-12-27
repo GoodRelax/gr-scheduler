@@ -89,8 +89,7 @@ const commandRows: { name: string; carries: { en: string[] } }[] = commands.rows
   (row: { agent?: boolean }) => row.agent !== false,
 )
 
-// Spec: T-107
-// Spec: CR-796, AG-12, design-mcp-relay 3.1 (tool list), T-107, T-108
+// Spec: T-107, T-108, AG-12
 describe('CR-796 slice 3 -- tool descriptions are English and hold no row id', () => {
   it('every spec member has a tool and every tool has a member (T-107)', () => {
     expect(tools.map((each) => each.name).sort()).toEqual(memberRows.map((each) => each.name).sort())

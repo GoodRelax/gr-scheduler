@@ -54,8 +54,7 @@ const NOTHING_OF_THE_VIEW_PLACE = [
   'FR-055',
 ] as const
 
-// Why: the settings face's two tables name the fields the face lists (FR-055's span, the display
-// scale of FR-039), not the view place or the zoom; cut them, and the display scale's own name.
+// Why: the settings face's two tables name the fields the face lists (FR-055's span, the display scale of FR-039), not the view place or the zoom; cut them, and the display scale's own name.
 const SETTINGS_FACE_TABLES = ['**表 T-368', '**表 T-369'] as const
 const DISPLAY_SCALE_NAME = '表示の倍率'
 const withoutSettingsFaceTables = (section: string): string => {
@@ -497,8 +496,7 @@ describe('OP-10 の答えを取り直す出来事', () => {
     }
   })
 
-  // Why: the fit may land inside the shrinking end (ZE-1), where ZE-6 writes more than one S-53
-  // step; OP-10 and FR-055 fix the zoom stepped from, so one step is the floor of what is written.
+  // Why: the fit may land inside the shrinking end (ZE-1), where ZE-6 writes more than one S-53 step; OP-10 and FR-055 fix the zoom stepped from, so one step is the floor of what is written.
   it('人が縦軸の倍率を選んだとき -- 全体表示の倍率から S-53 で刻んだ値が文書へ着き、次のフレームがそれを上書きしない', () => {
     const built = bench(documentWithNoViewPlace())
     const fitted = built.exportedViewPlace().verticalZoomRatio

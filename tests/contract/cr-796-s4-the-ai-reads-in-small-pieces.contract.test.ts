@@ -209,8 +209,7 @@ const filter = (column: string, hiddenValues: string[], fromDate: string | null 
         ...(fromDate === null ? {} : { firstDay: fromDate.slice(0, 10) }),
         ...(toDate === null ? {} : { lastDay: toDate.slice(0, 10) }),
       }
-// Spec: AM-3, AG-2
-// Spec: AV-17
+// Spec: AM-3, AG-2, AV-17
 const SEARCH_COLUMN_KEY_OF_ROW: Readonly<Record<string, string>> = {
   'SQ-1': 'taskName', 'SQ-2': 'resourceNames', 'SQ-3': 'start', 'SQ-4': 'finish', 'SQ-5': 'progressStatus',
   'SQ-6': 'taskGroupPath', 'SQ-10': 'isChecked', 'SQ-11': 'percentComplete', 'SQ-12': 'actualStart',

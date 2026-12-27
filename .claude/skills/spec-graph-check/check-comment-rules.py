@@ -129,7 +129,7 @@ THE R3 KINDS, BESIDE THE OLD FORMS (study 82, stage B2, 2026-11-24)
   no form, prints the held numbers for src/ and tests/, and gates nothing. It
   is the progress meter of B6 and B11.
 
-THE STRICT TESTS READING (RVF-52, RVF-55; switched off until the switch day)
+THE STRICT TESTS READING (RVF-52, RVF-55; the default reading since the switch day)
 
   Two things the lenient reading of tests/ lets through, and the strict one
   does not (it reads tests/ only; src/ already holds both):
@@ -317,9 +317,9 @@ STEP_KINDS = frozenset(['STEP', 'Step'])
 LEGACY_KINDS = frozenset(['see', 'TRAP', 'WHY', 'STOP', 'DEVIATION', 'STEP'])
 NEW_ONLY = [False]
 # RVF-52 / RVF-55: the strict reading of tests/ (docstring, "THE STRICT TESTS
-# READING"). Off until the switch day; --strict-tests / --lenient-tests turn it
+# READING"). On since the switch day; --strict-tests / --lenient-tests turn it
 # on / off for one run, and CHECK55_STRICT_TESTS=1 does the same for a shell.
-STRICT_TESTS_DEFAULT = False
+STRICT_TESTS_DEFAULT = True
 STRICT = [STRICT_TESTS_DEFAULT]
 STEP_PER_TEST = 3
 RULES = {'src': (BUDGET, HEADS), 'tests': (TESTS_BUDGET, TESTS_HEADS)}
@@ -1366,6 +1366,7 @@ SELF_TEST_QUESTIONS = frozenset([u'OPQ-1'])
 
 def self_test():
     """Break a held-in-memory test file on purpose; red each time, then green."""
+    STRICT[0] = False  # the breaks below are the lenient reading's; the strict ones follow
     ledger = {}
     clean = measure_text(SELF_TEST_CLEAN, SELF_TEST_REL, ledger, 'tests',
                          SELF_TEST_QUESTIONS)
@@ -1415,6 +1416,7 @@ def self_test():
     if red:
         failures.append('the file put back is not green')
     failures.extend(self_test_strict(ledger))
+    STRICT[0] = STRICT_TESTS_DEFAULT
     for failure in failures:
         say('FAIL     check 55 self-test: %s' % failure)
     if failures:

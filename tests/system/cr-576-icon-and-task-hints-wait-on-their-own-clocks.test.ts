@@ -70,8 +70,7 @@ const HINTS: ReadonlyMap<string, readonly string[]> = new Map(
   WORDS.icons.flatMap((one) => (one.hint === undefined ? [] : [[one.specTableRowId, [one.hint.ja, one.hint.en]] as const])),
 )
 
-// Spec: EZ-6
-// Spec: TL-5, TL-10, TL-11
+// Spec: EZ-6, TL-5, TL-10, TL-11
 const TELLING = /: (?:\d{4}\/)?\d{1,2}\/\d{1,2} \([^)]+\) - (?:\d{4}\/)?\d{1,2}\/\d{1,2} \([^)]+\)/
 
 // Why: "a few pixels" of claim 3 -- small enough to stay inside an entrance of the App Header.

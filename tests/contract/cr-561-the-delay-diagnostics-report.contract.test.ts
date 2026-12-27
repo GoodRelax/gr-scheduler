@@ -145,8 +145,7 @@ function flat(record: Loose, depth = 0): Loose {
 const owns = (record: Loose, uid: number): boolean => Object.values(flat(record)).includes(uid)
 
 // Spec: AV-25, AV-30, AV-31, JDG-3285
-// Why: the answer names each mark, finding and wall (no row id); the cases still speak of the rows of the tables,
-// so each row reads as the names the answer gives it, under the field that holds that name.
+// Why: the answer names each mark, finding and wall (no row id); the cases still speak of the rows of the tables, so each row reads as the names the answer gives it, under the field that holds that name.
 const ROW_OF_MARK: Readonly<Record<string, string>> = { unreliable: 'DG-1', bottleneck: 'DG-2', bottleneckPath: 'DG-3', delay: 'DG-4' }
 const NAMES_OF_ROW: Readonly<Record<string, { readonly field: string; readonly names: readonly string[] }>> = {
   'VC-5': { field: 'findingReason', names: ['percentCompleteWithoutActualStart'] },
