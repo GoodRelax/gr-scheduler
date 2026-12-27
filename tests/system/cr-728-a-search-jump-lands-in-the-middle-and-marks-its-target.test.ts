@@ -398,7 +398,12 @@ test.describe('CR-728 -- SJ-9: the Agent API focusTask', () => {
         return { svg: await api.exportSvg(), json: await api.exportJson() }
       })
       expect(exported.svg.isAccepted && exported.json.isAccepted, 'AM-13 and AM-11 answer').toBe(true)
-      expect(String(exported.svg.exportedContent), 'SJ-10: the exported picture holds no ring').not.toContain('Jump Landing')
+      // Why: an empty picture holds no ring either, so SJ-10 first asks that the picture is an SVG that draws tasks of the open document.
+      const svg = String(exported.svg.exportedContent)
+      const names = ((await readDocumentOf(opened.page)).scheduleData.tasks as { name: string }[]).map((one) => one.name)
+      expect(svg.startsWith('<svg'), 'premise: AM-13 answers an SVG picture').toBe(true)
+      expect(names.filter((name) => svg.includes(name)).length, 'premise: the exported picture draws tasks of the open document').toBeGreaterThan(0)
+      expect(svg, 'SJ-10: the exported picture holds no ring').not.toContain('Jump Landing')
       expect(String(exported.json.exportedContent), 'SJ-10: the saved JSON holds no trace').not.toMatch(/landed|landing|Jump Landing/i)
       expect(Object.keys((await readDocumentOf(opened.page)).documentSettings).sort().join(',')).not.toMatch(/landed|landing/i)
     } finally {
