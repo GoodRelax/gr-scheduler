@@ -200,7 +200,7 @@
 | dependency | ScreenRenderer | SvgRenderer | grid line width | reads the group grid line width, so the frame and the picture draw the same line |  |
 | dependency | ScreenRenderer | AdvanceScreenSession | session read | reads the screen values it draws from the root session state |  |
 | dependency | Selection | Schedule | schedule data | asks whether the schedule still holds a selected object |  |
-| dependency | SingleHtmlShell | ApplyDocumentChange | one write | hands over each operation, replaces the whole document, and reads the refusal and write-moment types it answers with |  |
+| dependency | SingleHtmlShell | ApplyDocumentChange | one write | hands over each operation, replaces the whole document, and reads the refusal and write-readiness types it answers with |  |
 | dependency | SingleHtmlShell | BrowserClipboard | clipboard implementation | wires the browser clipboard in as the Clipboard the adapter declared |  |
 | dependency | SingleHtmlShell | CanvasRasterizer | rasterizer implementation | wires the canvas rasterizer in as the Rasterizer the adapter declared |  |
 | dependency | SingleHtmlShell | Document | document type | reads the document root type of the current value it holds |  |
