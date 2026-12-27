@@ -28,7 +28,7 @@ import {
   type StandardUtcOffset,
   type TaskGroup,
 } from '../../entity/document-model/schedule/schedule'
-import { displayScaleFractionOf } from '../../entity/layout-engine/screen-regions/screen-regions'
+import { displayScaleFractionOf, drawnSettingsOf } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { EditResult, Refusal } from './edit-document'
 import {
   acceptedEdit,
@@ -538,7 +538,9 @@ const fitDayRangeRule: SettingsRule = (value) => {
 const panelWidthRule: SettingsRule = (value, { settings, limits }) => {
   const width = value as number
   if (!(width > 0)) return reject('CM-111', 'FR-052', 'the task group panel must be wider than zero')
-  const taskGroupLanes = limits.taskGroupLanesWidthWithoutTaskGroupPanel - width * displayScaleFractionOf(settings)
+  // Why: the panel is drawn at the S-79 floor when the stored width is under it (DFC-1058), so judge the drawn width.
+  const drawnWidth = drawnSettingsOf({ ...settings, taskGroupPanelWidthPx: width }).taskGroupPanelWidthPx ?? width * displayScaleFractionOf(settings)
+  const taskGroupLanes = limits.taskGroupLanesWidthWithoutTaskGroupPanel - drawnWidth
   return taskGroupLanes > 0 ? null : reject('CM-111', 'FR-052', 'the width would leave the Task Group Lanes at or below zero')
 }
 

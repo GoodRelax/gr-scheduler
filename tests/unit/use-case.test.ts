@@ -221,6 +221,27 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     if (!tooWide.ok) expect(tooWide.refusals[0]!.rule).toBe('FR-052')
   })
 
+  // Spec: IMPS-1780, IMPS-1781
+  // Why: DFC-1058 -- a stored width under the S-79 floor is drawn at the floor, so the rule must judge the drawn width, not the stored one.
+  it('FR-052 judges a width below the S-79 floor at the floor it is drawn at', () => {
+    const floor = drawnSettingsOf({ ...documentOf().documentSettings, taskGroupPanelWidthPx: 1 }).taskGroupPanelWidthPx ?? 0
+    const narrow = 1
+    expect(floor, 'premise: the floor is above the stored width').toBeGreaterThan(narrow * DEFAULT_DISPLAY_RATIO)
+    const refused = editDocumentSettings(
+      documentOf(),
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: narrow } },
+      { ...LIMITS, taskGroupLanesWidthWithoutTaskGroupPanel: floor - 1 },
+    )
+    expect(refused.ok).toBe(false)
+    if (!refused.ok) expect(refused.refusals[0]!.rule).toBe('FR-052')
+    const taken = editDocumentSettings(
+      documentOf(),
+      { type: 'editDocumentSettings', set: { taskGroupPanelWidthPx: narrow } },
+      { ...LIMITS, taskGroupLanesWidthWithoutTaskGroupPanel: floor + 1 },
+    )
+    expect(taken.ok).toBe(true)
+  })
+
   // Spec: IMPS-1783
   it('FR-052 refuses a task group panel of zero, which SC-3 forbids', () => {
     // Why: width 0 breaks SC-3's "showing at every zoom" (MUST NOT), so it
