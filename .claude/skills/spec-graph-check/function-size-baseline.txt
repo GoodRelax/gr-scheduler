@@ -1,4 +1,5 @@
 excess-lines=1350 excess-branches=145
+# MOVED openDocumentIntoHold from document-file-flow.ts to document-open-flow.ts and LOWERED it 112/21 -> 97/20 (its measure on the moved body) on 2026-12-27 (CR-921 wave 2a); totals left for the coordinator to lower; no HELD line rose.
 # MOVED commandFromEntry 101/45 from input-command-translator.ts to icon-entry-commands.ts on 2026-12-27 (fourth batch, PR 206, CR-921 wave 1b moved the function unchanged); no HELD line rose.
 # RENAMED layoutFromSchedule 223/16 -> documentLayoutOf 223/15 on 2026-12-14 (CR-892 wave 2, PR 108): the layout body moved to documentLayoutOf; layoutFromSchedule is now one line.
 # RAISED boot 151 -> 152 on 2026-12-13 under JDG-778 (CR-892 wave 1, PR 100): one line wires onTableRowsMoved; DFC-4045 asks a later wave to fold it back.
@@ -114,7 +115,7 @@ HELD src/framework/dom-screen-surface/dom-screen-surface.ts::showScreenView line
 HELD src/framework/dom-screen-surface/task-group-panel-drawing.ts::taskGroupTitleElement lines=63 branches=7
 HELD src/framework/file-system-access-file-store/file-system-access-file-store.ts::fileSystemAccessFileStore lines=171 branches=0
 HELD src/framework/single-html-shell/action-carry-out.ts::carryOutAction lines=92 branches=31
-HELD src/framework/single-html-shell/document-file-flow.ts::openDocumentIntoHold lines=112 branches=21
+HELD src/framework/single-html-shell/document-open-flow.ts::openDocumentIntoHold lines=97 branches=20
 HELD src/framework/single-html-shell/frame-loop.ts::frameLoop lines=236 branches=3
 HELD src/framework/single-html-shell/single-html-shell.ts::boot lines=152 branches=0
 HELD src/use-case/validate-imported-document/validate-imported-document.ts::validateImportedDocument lines=65 branches=11

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { DatePlace } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
-import { landingPlacesOf, withDateTimesConverted } from '../../src/framework/single-html-shell/document-intake'
+import { landingPlacesOf, withDateTimesConverted } from '../../src/framework/single-html-shell/document-open-flow'
 import { HERE_TASK_GROUP, OPEN_CHOOSER, closeImportReport, jsonBytes, oneTaskGroupDocument, partName, shellStage, type ShellStage } from './cr-610-file-flow-stage'
 
 const COMMENT = 'c9240000-0000-4000-8000-000000000001'
@@ -60,7 +60,7 @@ async function merged(built: ShellStage, file: Document, entry: 'IC-72' | 'IC-73
 }
 
 const RS_112 = (count: number): string => `時差か小数秒の付いた日時 ${String(count)} 個を`
-const RS_113 = '取り込んだ文書の時刻を'
+const RS_113 = 'インポートした文書の時刻を'
 
 describe('RS-112 and RS-113 on a merge: what the open document keeps is not counted', () => {
   it('S-12 the US start date with an offset is kept as Japan wrote it, so RS-112 counts 1 and names the start of task 3', async () => {
@@ -118,7 +118,7 @@ describe('RS-112 and RS-113 on an overlay: only the start and finish of a task t
     const file = documentIn('-08:00', {}, [{ uid: 1, name: 'Fix', start: '2027-01-12T09:00:00', finish: '2027-01-12T17:00:00' }])
     const told = await merged(built, file, 'IC-73')
     expect(built.loop.document().scheduleData.baselineTasks?.find((one) => one.uid === 1)?.start).toBe('2027-01-13T02:00:00')
-    expect(told, 'RS-113 is a line of the Import Report (U-62)').toContain('取り込んだ文書の時刻を、UTC-08:00 から、開いている文書のタイムゾーン（UTC+09:00）の時刻に直しました')
+    expect(told, 'RS-113 is a line of the Import Report (U-62)').toContain('インポートした文書の時刻を、UTC-08:00 から、開いている文書のタイムゾーン（UTC+09:00）の時刻に直しました')
   })
 })
 

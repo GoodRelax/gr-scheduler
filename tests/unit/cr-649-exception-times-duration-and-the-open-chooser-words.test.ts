@@ -36,8 +36,15 @@ const A_MOMENT = '2026-10-04T09:00:00'
 const FR_057_STAMPS =
   '`CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書くとき、`GRS` は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。'
 // Spec: IMPS-910
+// Why: CR-931 matches a command row to a held row by its days, not its place, so a deleted row moves no other row's time.
 const FR_057_KEEPS =
-  '`CM-39` を受けて文書へ書くとき、`GRS` は、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並びで同じ位置の行）と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
+  '`GRS` は、引き合わせた元の行と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。'
+const FR_057_MATCHES =
+  '`CM-39` を受けて文書へ書くとき、`GRS` は、命令の例外日を、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並び）と 4 回で引き合わせること'
+const FR_057_TEXT_FIRST = '1 回目の条件は、命令の `fromDate` と元の行の `fromDate`、命令の `toDate` と元の行の `toDate` の両方で字が同じことである。'
+const FR_057_MOVED = '`GRS` は、引き合わせた元の行と日で比べて違う列を、日の動いた列として扱うこと。'
+const FR_057_ADDED = '`GRS` は、引き合わせる元の行が無い命令の例外日を、足した行として扱うこと。'
+const FR_057_UNREADABLE = '2 つの字の片方でも日として読めないとき、`GRS` は、2 つの字が同じときだけ日で比べて同じと見ること。'
 const CM_39_POINTS = '例外日の `fromDate` ／ `toDate` の時刻は、本命令を受けて文書へ書く側が揃える'
 // Spec: DV-8, T-059
 // Why: CR-710 rewrote this clause (FR-054 reads instants and counts working time in minutes).
@@ -110,6 +117,11 @@ describe('CR-649 the manuscript as these cases read it', () => {
   it('FR-057 / CM-39 (T-108): the writer stamps added rows and moved columns, and keeps a same-day column', () => {
     expect(REQUIREMENTS).toContain(FR_057_STAMPS)
     expect(REQUIREMENTS).toContain(FR_057_KEEPS)
+    expect(REQUIREMENTS).toContain(FR_057_MATCHES)
+    expect(REQUIREMENTS).toContain(FR_057_TEXT_FIRST)
+    expect(REQUIREMENTS).toContain(FR_057_MOVED)
+    expect(REQUIREMENTS).toContain(FR_057_ADDED)
+    expect(REQUIREMENTS).toContain(FR_057_UNREADABLE)
     expect(cellsOf('T-108', 'CM-39')).toContain(CM_39_POINTS)
   })
 

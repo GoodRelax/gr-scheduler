@@ -3920,11 +3920,11 @@
   {
    "specTableRowId": "RS-109",
    "text": {
-    "ja": "{element} の {value} は GRS が使えない値なので、MS Project のファイルを取り込めません",
+    "ja": "{element} の {value} は GRS が使えない値なので、MS Project のファイルをインポートできません",
     "en": "GRS cannot import the MS Project file because {element} holds {value}, which GRS cannot use."
    },
    "nextStep": {
-    "ja": "MS Project で GRS が使えない値を直してから、もう一度取り込んでください",
+    "ja": "MS Project で GRS が使えない値を直してから、もう一度インポートしてください",
     "en": "Correct the value in MS Project, then import the file again."
    }
   },
@@ -3942,11 +3942,11 @@
   {
    "specTableRowId": "RS-113",
    "text": {
-    "ja": "取り込んだ文書の時刻を、{fromZone} から、開いている文書のタイムゾーン（{zone}）の時刻に直しました",
+    "ja": "インポートした文書の時刻を、{fromZone} から、開いている文書のタイムゾーン（{zone}）の時刻に直しました",
     "en": "GRS converted the times of the imported document from {fromZone} to the time zone of the open document ({zone})."
    },
    "nextStep": {
-    "ja": "保存すると、直した時刻を書きます。取り込んだファイルは変わりません",
+    "ja": "保存すると、直した時刻を書きます。インポートしたファイルは変わりません",
     "en": "Saving writes the converted times. The imported file does not change."
    }
   },
@@ -4045,8 +4045,8 @@
     "en": "The contents of the file that was read do not match the schema of the running version of GRS."
    },
    "nextStep": {
-    "ja": "保存したときのファイルをそのまま開いてください",
-    "en": "Open the file as it was saved."
+    "ja": "GRS で保存したファイルを、保存したときのまま開いてください",
+    "en": "Open a file that GRS saved, as GRS saved the file."
    }
   },
   {
@@ -4646,11 +4646,11 @@
   {
    "specTableRowId": "RS-115",
    "text": {
-    "ja": "取り込んだ文書と値が違っていた {items} は、開いている文書の値のままにしました",
+    "ja": "インポートした文書と値が違っていた {items} は、開いている文書の値のままにしました",
     "en": "GRS kept the values of the open document for {items}, which held other values in the imported document."
    },
    "nextStep": {
-    "ja": "取り込んだ文書の値を使うときは、文書設定の「文書情報」で直してください。取り込んだファイルは変わりません",
+    "ja": "インポートした文書の値を使うときは、文書設定の「文書情報」で直してください。インポートしたファイルは変わりません",
     "en": "To use the values of the imported document, edit the values under Document Information in Document Settings. The imported file does not change."
    }
   },
@@ -4727,7 +4727,7 @@
     "en": "Removed {count} hyperlinks that start with javascript:, vbscript: or data:."
    },
    "nextStep": {
-    "ja": "ハイパーリンクが要るときは、MS Project で http か https に直してから取り込み直してください",
+    "ja": "ハイパーリンクが要るときは、MS Project で http か https に直してから、もう一度インポートしてください",
     "en": "If you need the hyperlinks, change the hyperlinks to http or https in MS Project, then import again."
    }
   },
@@ -5658,7 +5658,7 @@
    "specTableRowId": "MK-13",
    "text": {
     "ja": "対象で意味が決まる。コメントボックス＝プロパティパネルを開いて本文を編集、ハイライトボックス＝プロパティパネルを開いて枠の色を編集、名称ラベル＝名称、担当ラベル＝プロパティパネルを開いて担当を編集、タスクと実績＝プロパティパネルを開いて名前を編集、タスクグループ見出し＝タスクグループ名",
-    "en": "What a double click does depends on what the double click lands on—Comment Box: opens the Properties Panel and edits the body; Highlight Box: opens the Properties Panel and edits the frame color; Name Label: the name; Assignee Label: opens the Properties Panel and edits the assignee; task and actual: opens the Properties Panel and edits the task name; task group title: the task group name"
+    "en": "What a double click does depends on the item under the pointer—Comment Box: opens the Properties Panel and edits the body; Highlight Box: opens the Properties Panel and edits the frame color; Name Label: the name; Assignee Label: opens the Properties Panel and edits the assignee; task and actual: opens the Properties Panel and edits the task name; task group title: the task group name"
    },
    "press": {
     "ja": "ダブルクリック",

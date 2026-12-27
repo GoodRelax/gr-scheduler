@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, mspdiFromDocument } from '../../src/adapter/document-codec/document-codec'
-import { documentAsOpened } from '../../src/framework/single-html-shell/document-file-flow'
+import { documentAsOpened } from '../../src/framework/single-html-shell/document-open-flow'
 import { validateDocument } from '../fixtures/grs-document'
 import {
   NONE_CHECKED,

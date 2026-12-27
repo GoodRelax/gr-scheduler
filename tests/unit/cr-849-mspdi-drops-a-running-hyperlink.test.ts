@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { decodedDocument } from '../../src/framework/single-html-shell/document-intake'
+import { decodedDocument } from '../../src/adapter/document-codec/document-codec'
 import { scheduleViolations, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { asDocument, mspdiTask, mspdiText, taskOf } from './cr-646-stage'
 

@@ -57,7 +57,6 @@ FILE_FLOW_VALUES_GUARDS              ファイル操作と問いのガードご�
 FILE_FLOW_VALUES_INITIAL_AXES        ファイル操作と問いの各状態機械の初期の種類（表 T-290 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 GESTURE_VALUES_GUARDS                身振りのガードごとの判定（表 T-289 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 GESTURE_VALUES_INITIAL_AXES          身振りの各状態機械の初期の種類（表 T-289 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
-GESTURE_VALUES_INITIAL_CHILDREN      掴みの複合状態 `grabbed` に入ったときの子の種類（表 T-289 の状態の一覧の初期。同じ生成器。`CR-767` の波 2）
 GRS_DOCUMENT_SCHEMA                  `GRS JSON` を読むときに当てるスキーマの根（`grs-document.schema.json`。`tools/generate_json_schema_validator.py` が刷る）
 INTERACTION_RECORD_VALUES_INITIAL_AXES 操作の記録の状態機械の初期の種類（表 T-295 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 MEDIA_TYPE_OF_EXTENSION              保存の選択面に渡す媒体の型を拡張子ごとに（表 T-024 の媒体の型の欄。`FR-096`、`JDG-2163`、`CR-768`）
@@ -149,7 +148,6 @@ NOTICE_DISPLAY_OF_REASON             通知の理由ごとの表示の仕方（�
 NOTICE_WORDS_ROW_OF_REASON           通知の理由ごとに語を刷る行（表 T-233 のまとめ方の欄。相乗りしない行は自身。同じ生成器。`CR-712`）
 NOTICE_VALUES_GUARDS                 通知のガードごとの判定（表 T-286 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
 NOTICE_VALUES_INITIAL_AXES           通知の各状態機械の初期の種類（表 T-286 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
-QUESTION_DISPLAY_OF_ROW              問いごとの問うか（表 T-234 の問うかの欄。同じ生成器。`CR-712`）
 AGENT_API_VERSION                    `Agent API` の版（`AM-1` が返す値。`_source/agent-api-members.json` の `version` から `tools/generate_agent_api.py` が `agent-api-members.ts` に刷る。`CR-765`）
 MINIMUM_RELAY_AGENT_API_VERSION      ページが求める GRS Relay の最低の版（`AG-12` の ⑦。`_source/agent-api-revisions.json` から同じ生成器が `agent-api-relay-link.ts` に刷り、最初の文が渡す。`CR-905`）
 RECOMMENDED_RELAY_AGENT_API_VERSION  ページが勧める GRS Relay の版（同上）
@@ -181,6 +179,7 @@ EDIT_TABLE_WINDOW_DELAY_DIAGNOSIS_REPORT_WINDOW_CLEARS 同じ（その命令の�
 EDIT_TABLE_WINDOW_RESOURCE_LIST_WINDOW_CLEARS 同じ（その命令の消せる欄）
 LENGTH_LETTERS                       長さを綴る字（`TX-10`。表 T-108 の `TypedLag.lagUnit` の値。同じ生成器が `properties-panel.ts` に刷る —— `name-label.ts` には同じ値を型 `LengthLetter` として刷る。`CR-766`）
 SHAPE_OF_COMMAND_KIND                命令の種類ごとの形（表 T-108 の行ごとに、要る値・持てない値・値の型。同じ生成器が `grs-json-schema.ts` に刷り、`commandShapeFaults` が読む。`DFC-2856`）
+REGION_TABLE                         領域の遷移表（状態ごとの運ぶ値・初期の子・entry と exit、出来事 → 状態 → 枝の升、根の升、ガードの包み）。共有の 1 段 `stepByTable` が引く（表 T-249 の `SF-12`、`CR-928`）。名簿は無く、手書きの部分がこの名を読む領域のユニットにだけ `tools/generate_state_machine_types.py` が刷る —— 全部の領域で同じ名なので、領域を移す PR はこの一覧に触らない
 ROOT_KEYS                            文書の根の鍵の並び（`grs-document.schema.json` の根の `properties`。`DR-1`・`DR-4`、`CR-768`）
 SCHEDULE_COLORS                     日程の色（表 T-236 のうち `SvgRenderer` が塗る分）
 SCHEDULE_COLORS_SOURCES             その行のうち、ほかの行を継ぐ行と継ぎ先（表 T-366 で寄せた行を継ぐ行が、寄せた値で描かれるため。`CR-683`）

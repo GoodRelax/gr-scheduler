@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type * as ImportDocumentModule from '../../src/use-case/import-document/import-document'
-import { reasonOfImportRefusal } from '../../src/framework/single-html-shell/outcome-notices-and-questions'
+import { reasonOfImportRefusal } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import {
   HERE_TASK_GROUP,
   OPEN_CHOOSER,

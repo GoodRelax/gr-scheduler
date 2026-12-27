@@ -10,7 +10,7 @@ import {
   selectionWith,
   type Selection,
 } from '../../entity/document-model/selection/selection'
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { regionTable, stepByTable, type EffectBuilders, type RootBranch, type Step } from '../step-by-table/step-by-table'
 
 export interface SelectionCopiedTask {
   readonly kind: 'task'
@@ -108,13 +108,142 @@ const SELECTION_VALUES_GUARDS = {
   hasChosenTaskGroups: (event: Extract<SelectionValuesEvent, { readonly type: 'taskGroupsPicked' }>): boolean =>
     (event.chosenTaskGroups?.length ?? NaN) > 0,
 }
+
+const REGION_TABLE = regionTable<SelectionValues, SelectionValuesEvent, SelectionValuesEffect, SelectionValuesGuardName, SelectionValuesTableParts>({
+  machines: [
+    {
+      name: 'selectionStateMachine',
+      holder: 'currentSelectionState',
+      states: {
+        nothingSelected: {},
+        objectsSelected: { carries: ['selectedObjects'] },
+      },
+      cells: {
+        objectsPicked: {
+          nothingSelected: [
+            { guard: [{ name: 'hasPickedObjects' }], to: 'objectsSelected' },
+          ],
+          objectsSelected: [
+            { guard: [{ name: 'hasPickedObjects' }], to: 'objectsSelected' },
+            { guard: [{ name: 'hasPickedObjects', not: true }], to: 'nothingSelected' },
+          ],
+        },
+        emptyAreaClicked: {
+          objectsSelected: [
+            { to: 'nothingSelected' },
+          ],
+        },
+        selectionEscapePressed: {
+          objectsSelected: [
+            { guard: [{ name: 'isRungSelection' }], to: 'nothingSelected' },
+          ],
+        },
+        selectionSettleKeyPressed: {
+          objectsSelected: [
+            { to: 'nothingSelected' },
+          ],
+        },
+        selectionCleared: {
+          objectsSelected: [
+            { to: 'nothingSelected' },
+          ],
+        },
+        selectionPruned: {
+          objectsSelected: [
+            { guard: [{ name: 'hasRemainingObjects' }], to: 'objectsSelected' },
+            { guard: [{ name: 'hasRemainingObjects', not: true }], to: 'nothingSelected' },
+          ],
+        },
+        createdTaskSelected: {
+          nothingSelected: [
+            { to: 'objectsSelected' },
+          ],
+          objectsSelected: [
+            { to: 'objectsSelected' },
+          ],
+        },
+        createdCommentBoxSelected: {
+          nothingSelected: [
+            { to: 'objectsSelected' },
+          ],
+          objectsSelected: [
+            { to: 'objectsSelected' },
+          ],
+        },
+        taskGroupsPicked: {
+          objectsSelected: [
+            { guard: [{ name: 'hasChosenTaskGroups' }], to: 'nothingSelected' },
+          ],
+        },
+        createdTaskGroupSelected: {
+          objectsSelected: [
+            { to: 'nothingSelected' },
+          ],
+        },
+      },
+    },
+  ],
+  root: {
+    taskGroupsPicked: [
+      {},
+    ],
+    createdTaskGroupSelected: [
+      {},
+    ],
+    resourcesPicked: [
+      {},
+    ],
+    copyTaken: [
+      {},
+    ],
+    objectsPicked: [
+      { guard: [{ name: 'hasPickedObjects' }] },
+    ],
+    createdTaskSelected: [
+      {},
+    ],
+    createdCommentBoxSelected: [
+      {},
+    ],
+    selectionEscapePressed: [
+      { guard: [{ name: 'isRungSelection' }] },
+    ],
+    selectionSettleKeyPressed: [
+      {},
+    ],
+    selectionPruned: [
+      {},
+    ],
+  },
+  guards: {
+    hasPickedObjects: (_values, event) => SELECTION_VALUES_GUARDS.hasPickedObjects(event as Extract<SelectionValuesEvent, { readonly type: 'objectsPicked' }>),
+    hasRemainingObjects: (_values, event) => SELECTION_VALUES_GUARDS.hasRemainingObjects(event as Extract<SelectionValuesEvent, { readonly type: 'selectionPruned' }>),
+    isRungSelection: (_values, event) => SELECTION_VALUES_GUARDS.isRungSelection(event as Extract<SelectionValuesEvent, { readonly type: 'selectionEscapePressed' }>),
+    hasChosenTaskGroups: (_values, event) => SELECTION_VALUES_GUARDS.hasChosenTaskGroups(event as Extract<SelectionValuesEvent, { readonly type: 'taskGroupsPicked' }>),
+  },
+})
+
+type SelectionValuesTableParts = {
+  readonly carried: {
+    readonly 'selectionStateMachine.objectsSelected': (values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'objectsPicked' | 'selectionPruned' | 'createdTaskSelected' | 'createdCommentBoxSelected' }>) => Pick<SelectionValuesStateCarried, 'selectedObjects'>
+  }
+  readonly effects: EffectBuilders<SelectionValues, SelectionValuesEvent, SelectionValuesEffect, Record<never, never>>
+  readonly root: {
+    readonly taskGroupsPicked: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'taskGroupsPicked' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly createdTaskGroupSelected: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'createdTaskGroupSelected' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly resourcesPicked: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'resourcesPicked' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly copyTaken: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'copyTaken' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly objectsPicked: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'objectsPicked' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly createdTaskSelected: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'createdTaskSelected' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly createdCommentBoxSelected: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'createdCommentBoxSelected' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly selectionEscapePressed: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'selectionEscapePressed' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly selectionSettleKeyPressed: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'selectionSettleKeyPressed' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+    readonly selectionPruned: (branch: RootBranch<SelectionValuesGuardName, SelectionValuesEffect>, values: SelectionValues, event: Extract<SelectionValuesEvent, { readonly type: 'selectionPruned' }>, after: SelectionValues) => Partial<Pick<SelectionValues, 'chosenTaskGroups' | 'chosenResources' | 'copiedForPaste'>>
+  }
+}
 // </generated>
 
 type SelectionStep = Step<SelectionValues, SelectionValuesEffect>
-
-type EventOf<T extends SelectionValuesEvent['type']> = Extract<SelectionValuesEvent, { readonly type: T }>
-
-const NOTHING_SELECTED = SELECTION_VALUES_INITIAL_AXES.currentSelectionState
 
 const NO_CHOSEN_TASK_GROUPS: readonly string[] = []
 
@@ -157,136 +286,63 @@ function isSameCopy(a: SelectionCopied | null, b: SelectionCopied): boolean {
   return a.taskGroupId === (b as SelectionCopiedTaskGroup).taskGroupId
 }
 
-// Why: rewriting a carried value with the one it already holds changes nothing (SF-3, SD-3).
+// Why: an equal selection keeps the held object, so a state the table finds equal keeps its reference; the table compares by ===, not by content (SF-3, SD-3).
 /** @purity pure */
-function selected(values: SelectionValues, objects: Selection): SelectionStep {
+function selectedAs(values: SelectionValues, objects: Selection): Selection {
   const current = values.currentSelectionState
-  if (current.kind === 'objectsSelected' && isSameSelection(current.selectedObjects, objects)) {
-    return unchanged(values)
+  return current.kind === 'objectsSelected' && isSameSelection(current.selectedObjects, objects) ? current.selectedObjects : objects
+}
+
+// Why: the objects a move into objectsSelected carries come from the event; the table copies none of these four by name.
+/** @purity pure */
+function objectsSelectedCarried(
+  values: SelectionValues,
+  event: Extract<SelectionValuesEvent, { readonly type: 'objectsPicked' | 'selectionPruned' | 'createdTaskSelected' | 'createdCommentBoxSelected' }>,
+): { readonly selectedObjects: Selection } {
+  switch (event.type) {
+    case 'objectsPicked': return { selectedObjects: selectedAs(values, event.pickedObjects) }
+    case 'selectionPruned': return { selectedObjects: selectedAs(values, event.remainingObjects) }
+    case 'createdTaskSelected':
+      return { selectedObjects: selectedAs(values, selectionWith(emptySelection(), { kind: 'task', uid: event.createdTaskUid })) }
+    case 'createdCommentBoxSelected':
+      return { selectedObjects: selectedAs(values, selectionWith(emptySelection(), { kind: 'commentBox', id: event.createdCommentBoxId })) }
   }
-  const currentSelectionState: SelectionState = { kind: 'objectsSelected', selectedObjects: objects }
-  return { state: { ...values, currentSelectionState }, effects: NO_EFFECTS }
+}
+
+// Why: a list the root already holds keeps its reference (SF-3, FR-085).
+/** @purity pure */
+function taskGroupsAs(values: SelectionValues, chosenTaskGroups: readonly string[]): { readonly chosenTaskGroups: readonly string[] } {
+  return { chosenTaskGroups: isSameList(values.chosenTaskGroups, chosenTaskGroups) ? values.chosenTaskGroups : chosenTaskGroups }
 }
 
 /** @purity pure */
-function deselected(values: SelectionValues): SelectionStep {
-  if (values.currentSelectionState.kind === 'nothingSelected') return unchanged(values)
-  return { state: { ...values, currentSelectionState: NOTHING_SELECTED }, effects: NO_EFFECTS }
+function taskGroupsCleared(_branch: unknown, values: SelectionValues): { readonly chosenTaskGroups: readonly string[] } {
+  return taskGroupsAs(values, NO_CHOSEN_TASK_GROUPS)
 }
 
-// Why: the root's chosenTaskGroups moves in the same step as the machine; neither moving keeps the reference (SF-3, FR-085).
-/** @purity pure */
-function withTaskGroupsAlso(step: SelectionStep, chosenTaskGroups: readonly string[]): SelectionStep {
-  if (isSameList(step.state.chosenTaskGroups, chosenTaskGroups)) return step
-  return { state: { ...step.state, chosenTaskGroups }, effects: step.effects }
+const SELECTION_PARTS: SelectionValuesTableParts = {
+  carried: { 'selectionStateMachine.objectsSelected': objectsSelectedCarried },
+  effects: {},
+  root: {
+    objectsPicked: taskGroupsCleared,
+    createdTaskSelected: taskGroupsCleared,
+    createdCommentBoxSelected: taskGroupsCleared,
+    selectionEscapePressed: taskGroupsCleared,
+    selectionSettleKeyPressed: taskGroupsCleared,
+    selectionPruned: (_branch, values, event) => taskGroupsAs(values, event.chosenTaskGroups),
+    taskGroupsPicked: (_branch, values, event) => taskGroupsAs(values, event.chosenTaskGroups),
+    createdTaskGroupSelected: (_branch, values, event) => taskGroupsAs(values, [event.createdTaskGroupId]),
+    resourcesPicked: (_branch, values, event) => ({
+      chosenResources: isSameList(values.chosenResources, event.chosenResources) ? values.chosenResources : event.chosenResources,
+    }),
+    copyTaken: (_branch, values, event) => ({
+      copiedForPaste: isSameCopy(values.copiedForPaste, event.copiedForPaste) ? values.copiedForPaste : event.copiedForPaste,
+    }),
+  },
 }
 
-// Why: an empty pick clears (the fall-through of T-293); a real pick drops the chosen task groups (IMPS-2044).
-/** @purity pure */
-function onObjectsPicked(values: SelectionValues, event: EventOf<'objectsPicked'>): SelectionStep {
-  if (!SELECTION_VALUES_GUARDS.hasPickedObjects(event)) return deselected(values)
-  return withTaskGroupsAlso(selected(values, event.pickedObjects), NO_CHOSEN_TASK_GROUPS)
-}
-
-// Why: pruning only narrows what stands; it never selects from nothing (T-293).
-/** @purity pure */
-function objectsPruned(values: SelectionValues, event: EventOf<'selectionPruned'>): SelectionStep {
-  if (values.currentSelectionState.kind === 'nothingSelected') return unchanged(values)
-  return SELECTION_VALUES_GUARDS.hasRemainingObjects(event) ? selected(values, event.remainingObjects) : deselected(values)
-}
-
-// Spec: IMPS-1958
-/** @purity pure */
-function onSelectionPruned(values: SelectionValues, event: EventOf<'selectionPruned'>): SelectionStep {
-  return withTaskGroupsAlso(objectsPruned(values, event), event.chosenTaskGroups)
-}
-
-// Spec: IN-4, FR-085, IMPS-1957
-/** @purity pure */
-function onSelectionEscapePressed(values: SelectionValues, event: EventOf<'selectionEscapePressed'>): SelectionStep {
-  if (!SELECTION_VALUES_GUARDS.isRungSelection(event)) return unchanged(values)
-  return withTaskGroupsAlso(deselected(values), NO_CHOSEN_TASK_GROUPS)
-}
-
-// Spec: SK-19, FR-085, IMPS-1957
-/** @purity pure */
-function onSelectionSettleKeyPressed(values: SelectionValues): SelectionStep {
-  return withTaskGroupsAlso(deselected(values), NO_CHOSEN_TASK_GROUPS)
-}
-
-// Spec: FR-001, FR-091, TC-9, IMPS-2044
-/** @purity pure */
-function onCreatedTaskSelected(values: SelectionValues, event: EventOf<'createdTaskSelected'>): SelectionStep {
-  const step = selected(values, selectionWith(emptySelection(), { kind: 'task', uid: event.createdTaskUid }))
-  return withTaskGroupsAlso(step, NO_CHOSEN_TASK_GROUPS)
-}
-
-// Spec: FR-019, AR-5, IMPS-829, IMPS-2044
-/** @purity pure */
-function onCreatedCommentBoxSelected(values: SelectionValues, event: EventOf<'createdCommentBoxSelected'>): SelectionStep {
-  const step = selected(values, selectionWith(emptySelection(), { kind: 'commentBox', id: event.createdCommentBoxId }))
-  return withTaskGroupsAlso(step, NO_CHOSEN_TASK_GROUPS)
-}
-
-/** @purity pure */
-function withObjectsCleared(step: SelectionStep): SelectionStep {
-  if (step.state.currentSelectionState.kind === 'nothingSelected') return step
-  return { state: { ...step.state, currentSelectionState: NOTHING_SELECTED }, effects: step.effects }
-}
-
-/** @purity pure */
-function withTaskGroups(values: SelectionValues, chosenTaskGroups: readonly string[]): SelectionStep {
-  if (isSameList(values.chosenTaskGroups, chosenTaskGroups)) return unchanged(values)
-  return { state: { ...values, chosenTaskGroups }, effects: NO_EFFECTS }
-}
-
-/** @purity pure */
-function onTaskGroupsPicked(values: SelectionValues, event: EventOf<'taskGroupsPicked'>): SelectionStep {
-  const step = withTaskGroups(values, event.chosenTaskGroups)
-  return SELECTION_VALUES_GUARDS.hasChosenTaskGroups(event) ? withObjectsCleared(step) : step
-}
-
-/** @purity pure */
-function onCreatedTaskGroupSelected(values: SelectionValues, event: EventOf<'createdTaskGroupSelected'>): SelectionStep {
-  return withObjectsCleared(withTaskGroups(values, [event.createdTaskGroupId]))
-}
-
-/** @purity pure */
-function onResourcesPicked(values: SelectionValues, event: EventOf<'resourcesPicked'>): SelectionStep {
-  const { chosenResources } = event
-  if (isSameList(values.chosenResources, chosenResources)) return unchanged(values)
-  return { state: { ...values, chosenResources }, effects: NO_EFFECTS }
-}
-
-// Spec: FR-033, SK-4, IMPS-307
-/** @purity pure */
-function onCopyTaken(values: SelectionValues, event: EventOf<'copyTaken'>): SelectionStep {
-  const { copiedForPaste } = event
-  if (isSameCopy(values.copiedForPaste, copiedForPaste)) return unchanged(values)
-  return { state: { ...values, copiedForPaste }, effects: NO_EFFECTS }
-}
-
-const HANDLERS: {
-  readonly [T in SelectionValuesEvent['type']]: (values: SelectionValues, event: EventOf<T>) => SelectionStep
-} = {
-  objectsPicked: onObjectsPicked,
-  emptyAreaClicked: deselected,
-  selectionEscapePressed: onSelectionEscapePressed,
-  selectionSettleKeyPressed: onSelectionSettleKeyPressed,
-  selectionCleared: deselected,
-  selectionPruned: onSelectionPruned,
-  createdTaskSelected: onCreatedTaskSelected,
-  createdCommentBoxSelected: onCreatedCommentBoxSelected,
-  taskGroupsPicked: onTaskGroupsPicked,
-  createdTaskGroupSelected: onCreatedTaskGroupSelected,
-  resourcesPicked: onResourcesPicked,
-  copyTaken: onCopyTaken,
-}
-
-// Spec: SF-2, SF-8, T-293, UN-9
+// Spec: SF-2, SF-8, T-293, UN-9, TC-9, IMPS-1957, IMPS-2044
 /** @purity pure */
 export function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep {
-  const handler = HANDLERS[event.type] as (values: SelectionValues, event: SelectionValuesEvent) => SelectionStep
-  return handler(values, event)
+  return stepByTable(REGION_TABLE, SELECTION_PARTS, values, event)
 }
-

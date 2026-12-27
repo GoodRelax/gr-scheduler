@@ -78,7 +78,7 @@ describe('CR-753 -- the spec sentences these cases are driven by', () => {
   it('CY-5: with the time shown and a day snap, the copy lands on the day the body move lands on', () => {
     const text = rowText('T-308', 'CY-5')
     expect(text).toContain('離した位置に最も近い日の境')
-    expect(text).toContain('時刻を表示し、寄せの単位が日（表 T-378 の `SG-1`）の間、`GRS` は、押した点の下のタスクの開始が `FR-103` の読み（離した位置に最も近い日の境）で着く日までの日数を、すべてのコピーに当てること。')
+    expect(text).toContain('時刻を表示し、寄せの単位が日（表 T-378 の `SG-1`）の間、`GRS` は、押した点の下のタスクの開始が `FR-103` の読み（離した位置に最も近い日の境）で置かれる日までの日数を、すべてのコピーに当てること。')
   })
 
   it('CY-5: the 15-minute snap shifts by the snapped minutes; the copy keeps its time and length', () => {
@@ -86,7 +86,7 @@ describe('CR-753 -- the spec sentences these cases are driven by', () => {
     expect(text).toContain('15 分で寄せる（`SG-2`）間、`GRS` は、寄せた分だけコピーをずらすこと')
     expect(text).toContain('同じ日の中にも写せる')
     expect(text).toContain('`GRS` は、コピーにコピー元の時刻と長さを保たせること')
-    expect(text).toContain('着いた日に既定の時刻（表 T-350）を書かない')
+    expect(text).toContain('置かれた日に既定の時刻（表 T-350）を書かない')
     expect(text).toContain('`Shift` も伴って押したとき、`GRS` は、量を 0 として、コピーの予定をコピー元と同じ日時にすること。')
   })
 

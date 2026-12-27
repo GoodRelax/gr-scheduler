@@ -444,8 +444,7 @@ export function cursorScene(scene: Scene) {
         ...emptyScreenSession.screen,
         screenLanguage: 'ja',
         helpLanguage: 'ja',
-        currentDualCursorModeState: { kind: 'on', child: { kind: following } },
-        dualCursor: placed,
+        currentDualCursorModeState: { kind: 'on', dualCursor: placed, child: { kind: following } },
       },
     } as unknown as ScreenSession
     return dualCursorReadoutOf(regions, settings, session, readingsAt(at))?.lines ?? null

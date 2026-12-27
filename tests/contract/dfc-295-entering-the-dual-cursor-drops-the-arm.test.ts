@@ -31,6 +31,7 @@ import {
 import { screenEventFromDualCursorEntry } from '../../src/adapter/input-command-translator/dual-cursor-input'
 import {
   advanceScreenSession,
+  dualCursorDatesIn,
   emptyScreenSession,
   type ScreenValues,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -197,8 +198,11 @@ const inTheMode = (screen: ScreenValues, side: DualCursorSide | null): ScreenVal
     ? screen
     : {
         ...screen,
-        currentDualCursorModeState: { kind: 'on', child: { kind: side === 'cursorA' ? 'placingCursorA' : 'placingCursorB' } },
-        dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-05' },
+        currentDualCursorModeState: {
+          kind: 'on',
+          dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-05' },
+          child: { kind: side === 'cursorA' ? 'placingCursorA' : 'placingCursorB' },
+        },
       }
 
 const ARMS: ReadonlyArray<{ readonly row: string; readonly armed: Armed }> = [
@@ -267,7 +271,7 @@ describe('T-023b closing paragraph (MUST) -- entering the Dual Cursor drops the 
     const after = pressing(IC_45, before, null)
     expect(after.currentArmModeState).toEqual({ kind: 'notArmed' })
     // Why: entering is itself a move of the mode and its two dates (DC-1, T-280); nothing else may move.
-    const rest = (one: ScreenValues) => ({ ...one, currentArmModeState: null, currentDualCursorModeState: null, dualCursor: null })
+    const rest = (one: ScreenValues) => ({ ...one, currentArmModeState: null, currentDualCursorModeState: null })
     expect(after.currentDualCursorModeState.kind, 'IC-45 entered the mode').toBe('on')
     expect(rest(after)).toEqual(rest(before))
   })
@@ -372,6 +376,6 @@ describe('T-280 armModeStateMachine x dualCursorEntryPressed -- a press with no 
     const after = pressingWithNoDay(armedWith(armed))
     expect(after.currentArmModeState).toEqual(armState(armed))
     expect(after.currentDualCursorModeState.kind).toBe('off')
-    expect(after.dualCursor).toBeNull()
+    expect(dualCursorDatesIn({ ...emptyScreenSession, screen: after })).toBeNull()
   })
 })

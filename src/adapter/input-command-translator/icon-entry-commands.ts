@@ -3,10 +3,18 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
+import type { Document } from '../../entity/document-model/document/document'
 import type { ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { type DocumentCommand, settingsOf, type VisibleElement } from '../../use-case/edit-document/edit-document'
-import type { ArmModeArmedState, ScreenValues } from '../../use-case/advance-screen-session/advance-screen-session'
+import { confirmationOwedBy, type DocumentCommand, settingsOf, type VisibleElement } from '../../use-case/edit-document/edit-document'
+import {
+  CONFIRMATION_MANNER,
+  type ArmModeArmedState,
+  type FileFlowOwedAction,
+  type NoticeReason,
+  type ScreenValues,
+  type SessionEvent,
+} from '../../use-case/advance-screen-session/advance-screen-session'
 import type { HumanInput, PointerInput } from './input-source'
 import { commandFromArmingEntry } from './armed-placement'
 import { displayScaleStep } from './display-scale-steps'
@@ -26,6 +34,7 @@ import {
   DOCUMENT_TITLE_PART,
   FIELD_CTRL_KEYS,
   followingTravel,
+  type InputAction,
   type InputContext,
   isCombo,
   isSingleCharacterKey,
@@ -33,6 +42,7 @@ import {
   nothingToDo,
   type PointerPress,
   scheduleDataOf,
+  type SpentEntranceSituation,
   type TranslatedInput,
   UNASSIGNED,
 } from './input-command-translator'
@@ -334,6 +344,35 @@ function resourceListChoiceOfEntry(entry: string, schedule: ScheduleData, listed
     if (assignment.resourceUid !== undefined) referred.add(assignment.resourceUid)
   }
   return resources.filter((one) => !referred.has(one.uid)).map((one) => one.uid)
+}
+
+export const NOTICE_REASON_OF_SPENT_ENTRANCE: Readonly<
+  Record<SpentEntranceSituation, NoticeReason>
+> = {
+  noFoldedTaskGroupBelow: 'RS-28',
+  noUnfoldedTaskGroupBelow: 'RS-29',
+  taskGroupIsOpenWithNoHiddenChild: 'RS-30',
+  noFoldedTaskGroupAtAll: 'RS-31',
+  noUnfoldedTaskGroupAtAll: 'RS-32',
+  onlyOneOfPlanAndActualShown: 'RS-33',
+  noTaskChosenToAlignWith: 'RS-34',
+  noTaskGroupToPutTheAnnotationOn: 'RS-44',
+  taskGroupIsAtTheDeepestLevel: 'RS-46',
+  barShapeReleasedWithoutADrag: 'RS-53',
+  milestoneCannotBeAParent: 'RS-69',
+  derivedParentCannotBePicked: 'RS-70',
+  childInBatchWouldFormALoop: 'RS-95',
+}
+
+/** @purity pure */
+export function changeQuestionRaisedBy(
+  action: Extract<InputAction, { readonly kind: 'changeDocument' }>,
+  document: Document,
+): Extract<SessionEvent, { readonly type: 'changeQuestionRaised' }> | null {
+  const deletion = confirmationOwedBy(action.writes.flat(), document, action.question)
+  if (deletion === null) return null
+  const owedAction: FileFlowOwedAction = { kind: 'changeDocument', writes: action.writes, created: action.created ?? null }
+  return { type: 'changeQuestionRaised', question: { manner: CONFIRMATION_MANNER, ...deletion }, owedAction }
 }
 
 // <generated -- do not edit by hand>

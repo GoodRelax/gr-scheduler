@@ -74,7 +74,6 @@ FileGateway | FileStoreFaultReason
 FileGateway | FileWriting
 FileGateway | OpenRoute
 FileGateway | OpenedFileState
-FileGateway | ProjectIdentity
 FileGateway | SaveFileForm
 
 FileSystemAccessFileStore | DropEvent
@@ -97,7 +96,6 @@ InputCommandTranslator | InputAction
 InputCommandTranslator | InputContext
 InputCommandTranslator | InputModifiers
 InputCommandTranslator | InputWatcher
-InputCommandTranslator | NOT_STORED_ZOOM_STEP
 InputCommandTranslator | PointerButton
 InputCommandTranslator | PointerInput
 InputCommandTranslator | PointerPress

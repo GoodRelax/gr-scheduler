@@ -1,12 +1,13 @@
-// File: AdvanceScreenSession: FileFlowValues: the file-operation and question region of the session and its transitions.
+// File: AdvanceScreenSession: FileFlowValues: the file-operation and question region; its next state is the cell stepByTable picks in REGION_TABLE.
 // @unit      UF-89   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 // Generated region below the carried-value types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
+// It holds REGION_TABLE, every cell of table T-290; to change a transition, edit the manuscript, never this file.
+// What the table cannot say is written by hand in FILE_FLOW_PARTS, whose shape FileFlowValuesTableParts fixes.
 
 import type { DocumentCommand } from '../edit-document/edit-document'
-import { QUESTION_DISPLAY_OF_ROW } from './notice-values'
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { regionTable, stepByTable, type EffectBuilders, type RootBranch, type Step } from '../step-by-table/step-by-table'
 
 // Why: the file store's OpenRoute plus the Agent API hand-over; UseCase may not read an Adapter type (table T-061).
 export type FileFlowOpenRoute = 'chooser' | 'drop' | 'reopen' | 'baseline' | 'handed'
@@ -66,8 +67,6 @@ export type FileFlowOwedAction =
   | { readonly kind: 'openDocumentFile' }
   | { readonly kind: 'openDownloadPage' }
   | { readonly kind: 'openRelayPage' }
-
-export type FileFlowSurfaceName = 'U-56' | 'U-61' | 'U-62'
 
 // Why: an answer the import continues with; the read document itself stays in the shell (SF-10, CS-4).
 export type FileFlowImportAnswer =
@@ -246,6 +245,11 @@ export type FileFlowValuesGuardName =
   | 'isReplaceChoice'
   | 'isReplaceWithoutChooser'
 
+export type FileFlowSurfaceName =
+  | 'U-56'
+  | 'U-61'
+  | 'U-62'
+
 const fileOperationStateMachine: { readonly initial: FileOperationState } = {
   initial: { kind: 'idle' },
 }
@@ -313,13 +317,352 @@ const FILE_FLOW_VALUES_GUARDS = {
     return (fileOperationOpenRoute === 'reopen') || (fileOperationOpenRoute === 'drop')
   },
 }
+
+const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowValuesEffect, FileFlowValuesGuardName, FileFlowValuesTableParts>({
+  machines: [
+    {
+      name: 'fileOperationStateMachine',
+      holder: 'currentFileOperationState',
+      states: {
+        idle: {},
+        readingDocumentFile: { carries: ['openRoute'], entry: { effect: 'readDocumentFile' } },
+        awaitingOpenChoice: { carries: ['incomingFile'] },
+        awaitingDiscardAnswer: {},
+        importingDocument: { entry: { effect: 'importIncomingDocument' } },
+        awaitingMergeMapping: { carries: ['mergeCandidates', 'unreadColumns'] },
+        awaitingBrokenSpotsAnswer: { carries: ['openRoute', 'unreadColumns', 'leftOutTaskNames'] },
+        leavingOutBrokenSpots: { carries: ['openRoute'] },
+        writingDocumentFile: { carries: ['fixBundle'] },
+      },
+      cells: {
+        documentOpenAsked: {
+          idle: [
+            { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'readingDocumentFile' },
+            { guard: [{ in: 'confirmationStateMachine.questionAsked' }], to: 'idle', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          readingDocumentFile: [
+            { to: 'readingDocumentFile', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          awaitingOpenChoice: [
+            { to: 'awaitingOpenChoice', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          awaitingDiscardAnswer: [
+            { to: 'awaitingDiscardAnswer', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          importingDocument: [
+            { to: 'importingDocument', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          awaitingMergeMapping: [
+            { to: 'awaitingMergeMapping', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          writingDocumentFile: [
+            { to: 'writingDocumentFile', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          awaitingBrokenSpotsAnswer: [
+            { to: 'awaitingBrokenSpotsAnswer', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          leavingOutBrokenSpots: [
+            { to: 'leavingOutBrokenSpots', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+        },
+        agentDocumentHanded: {
+          idle: [
+            { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'readingDocumentFile' },
+          ],
+        },
+        documentFileWriteAsked: {
+          idle: [
+            { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'writingDocumentFile', effect: 'writeDocumentFile' },
+            { guard: [{ in: 'confirmationStateMachine.questionAsked' }], to: 'idle', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          readingDocumentFile: [
+            { to: 'readingDocumentFile', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          awaitingOpenChoice: [
+            { to: 'awaitingOpenChoice', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          awaitingDiscardAnswer: [
+            { to: 'awaitingDiscardAnswer', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          importingDocument: [
+            { to: 'importingDocument', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          awaitingMergeMapping: [
+            { to: 'awaitingMergeMapping', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          writingDocumentFile: [
+            { to: 'writingDocumentFile', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          awaitingBrokenSpotsAnswer: [
+            { to: 'awaitingBrokenSpotsAnswer', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+          leavingOutBrokenSpots: [
+            { to: 'leavingOutBrokenSpots', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+        },
+        documentFileRead: {
+          readingDocumentFile: [
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'awaitingDiscardAnswer' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.nothingUnsaved' }], to: 'importingDocument' },
+            { guard: [{ name: 'isBaselineRoute' }], to: 'importingDocument' },
+            { guard: [{ name: 'isReplaceWithoutChooser', not: true }, { name: 'isBaselineRoute', not: true }], to: 'awaitingOpenChoice', effect: { type: 'raiseFlowSurface', surfaceName: 'U-56' } },
+          ],
+          leavingOutBrokenSpots: [
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'awaitingDiscardAnswer' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'unsavedEditsStateMachine.nothingUnsaved' }], to: 'importingDocument' },
+            { guard: [{ name: 'isBaselineRoute' }], to: 'importingDocument' },
+            { guard: [{ name: 'isReplaceWithoutChooser', not: true }, { name: 'isBaselineRoute', not: true }], to: 'awaitingOpenChoice', effect: { type: 'raiseFlowSurface', surfaceName: 'U-56' } },
+          ],
+        },
+        documentOpenFailed: {
+          readingDocumentFile: [
+            { to: 'idle' },
+          ],
+          importingDocument: [
+            { to: 'idle' },
+          ],
+          leavingOutBrokenSpots: [
+            { to: 'idle' },
+          ],
+        },
+        openChoiceAnswered: {
+          awaitingOpenChoice: [
+            { guard: [{ name: 'isReplaceChoice' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'awaitingDiscardAnswer' },
+            { guard: [{ name: 'isReplaceChoice' }, { in: 'unsavedEditsStateMachine.nothingUnsaved' }], to: 'importingDocument' },
+            { guard: [{ name: 'isReplaceChoice', not: true }], to: 'importingDocument' },
+          ],
+        },
+        confirmationAnswered: {
+          awaitingDiscardAnswer: [
+            { guard: [{ name: 'isProceeding' }], to: 'importingDocument' },
+            { guard: [{ name: 'isProceeding', not: true }], to: 'idle', effect: 'discardIncomingDocument' },
+          ],
+          writingDocumentFile: [
+            { guard: [{ name: 'isOverwriteQuestion' }], to: 'writingDocumentFile', effect: 'answerOverwriteQuestion' },
+          ],
+        },
+        mergeMappingAsked: {
+          importingDocument: [
+            { to: 'awaitingMergeMapping', effect: { type: 'raiseFlowSurface', surfaceName: 'U-61' } },
+          ],
+        },
+        mergeMappingAnswered: {
+          awaitingMergeMapping: [
+            { guard: [{ name: 'isImportCanceled' }], to: 'idle', effect: 'discardIncomingDocument' },
+            { guard: [{ name: 'isImportCanceled', not: true }], to: 'importingDocument' },
+          ],
+          awaitingBrokenSpotsAnswer: [
+            { to: 'idle', effect: 'discardIncomingDocument' },
+          ],
+        },
+        flowSurfaceClosed: {
+          awaitingOpenChoice: [
+            { guard: [{ name: 'isOpenChooserSurface' }], to: 'idle', effect: 'discardIncomingDocument' },
+          ],
+          awaitingMergeMapping: [
+            { guard: [{ name: 'isDifferenceReviewSurface' }], to: 'idle', effect: 'discardIncomingDocument' },
+          ],
+          awaitingBrokenSpotsAnswer: [
+            { guard: [{ name: 'isDifferenceReviewSurface' }], to: 'idle', effect: 'discardIncomingDocument' },
+          ],
+        },
+        documentOpenLanded: {
+          importingDocument: [
+            { to: 'idle' },
+          ],
+        },
+        documentFileSaved: {
+          writingDocumentFile: [
+            { to: 'idle', effect: 'issueDelayFixBundle' },
+          ],
+        },
+        diagnosticFixBackupSaved: {
+          writingDocumentFile: [
+            { to: 'idle', effect: 'issueDelayFixBundle' },
+          ],
+        },
+        documentFileWriteEnded: {
+          writingDocumentFile: [
+            { to: 'idle' },
+          ],
+        },
+        brokenSpotsAsked: {
+          readingDocumentFile: [
+            { to: 'awaitingBrokenSpotsAnswer', effect: { type: 'raiseFlowSurface', surfaceName: 'U-61' } },
+          ],
+        },
+        brokenSpotsAccepted: {
+          awaitingBrokenSpotsAnswer: [
+            { to: 'leavingOutBrokenSpots', effect: 'importIncomingDocument' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'confirmationStateMachine',
+      holder: 'currentConfirmationState',
+      states: {
+        notAsked: {},
+        questionAsked: { carries: ['question', 'owedAction'] },
+      },
+      cells: {
+        changeQuestionRaised: {
+          notAsked: [
+            { to: 'questionAsked' },
+          ],
+        },
+        newDocumentEntryPressed: {
+          notAsked: [
+            { guard: [{ in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+            { guard: [{ in: 'unsavedEditsStateMachine.nothingUnsaved' }], to: 'notAsked', effect: 'carryOutOwedAction' },
+          ],
+          questionAsked: [
+            { to: 'questionAsked', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+        },
+        grsResetEntryPressed: {
+          notAsked: [
+            { to: 'questionAsked' },
+          ],
+          questionAsked: [
+            { to: 'questionAsked', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+        },
+        openChoiceAnswered: {
+          notAsked: [
+            { guard: [{ name: 'isReplaceChoice' }, { in: 'fileOperationStateMachine.awaitingOpenChoice' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+          ],
+          questionAsked: [
+            { guard: [{ name: 'isReplaceChoice' }, { in: 'fileOperationStateMachine.awaitingOpenChoice' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+          ],
+        },
+        documentFileRead: {
+          notAsked: [
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.readingDocumentFile' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.leavingOutBrokenSpots' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+          ],
+          questionAsked: [
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.readingDocumentFile' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.leavingOutBrokenSpots' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+          ],
+        },
+        overwriteQuestionRaised: {
+          notAsked: [
+            { to: 'questionAsked' },
+          ],
+          questionAsked: [
+            { to: 'questionAsked' },
+          ],
+        },
+        confirmationAnswered: {
+          questionAsked: [
+            { guard: [{ name: 'isProceeding' }, { name: 'isFileOperationQuestion', not: true }], to: 'notAsked', effect: 'carryOutOwedAction' },
+            { guard: [{ name: 'isProceeding' }, { name: 'isFileOperationQuestion' }], to: 'notAsked' },
+            { guard: [{ name: 'isProceeding', not: true }], to: 'notAsked' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'unsavedEditsStateMachine',
+      holder: 'currentUnsavedEditsState',
+      states: {
+        nothingUnsaved: {},
+        editsUnsaved: {},
+      },
+      cells: {
+        documentEditLanded: {
+          nothingUnsaved: [
+            { to: 'editsUnsaved' },
+          ],
+          editsUnsaved: [
+            { guard: [{ name: 'isBackToSavedDocument' }], to: 'nothingUnsaved' },
+          ],
+        },
+        documentOpenLanded: {
+          nothingUnsaved: [
+            { guard: [{ name: 'isReplaceChoice', not: true }], to: 'editsUnsaved' },
+          ],
+          editsUnsaved: [
+            { guard: [{ name: 'isReplaceChoice' }], to: 'nothingUnsaved' },
+          ],
+        },
+        documentFileSaved: {
+          editsUnsaved: [
+            { to: 'nothingUnsaved' },
+          ],
+        },
+        newDocumentLanded: {
+          editsUnsaved: [
+            { to: 'nothingUnsaved' },
+          ],
+        },
+        startupDocumentHeld: {
+          editsUnsaved: [
+            { to: 'nothingUnsaved' },
+          ],
+        },
+      },
+    },
+  ],
+  root: {
+    documentFileSaved: [
+      {},
+    ],
+    documentOpenLanded: [
+      { guard: [{ name: 'hasAnythingToReport' }], effect: { type: 'raiseFlowSurface', surfaceName: 'U-62' } },
+      { guard: [{ name: 'hasAnythingToReport', not: true }] },
+    ],
+    flowSurfaceClosed: [
+      { guard: [{ name: 'isImportReportSurface' }] },
+    ],
+    newDocumentLanded: [
+      {},
+    ],
+  },
+  guards: {
+    hasAnythingToReport: (_values, event) => FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event as Extract<FileFlowValuesEvent, { readonly type: 'documentOpenLanded' }>),
+    isBackToSavedDocument: (_values, event) => FILE_FLOW_VALUES_GUARDS.isBackToSavedDocument(event as Extract<FileFlowValuesEvent, { readonly type: 'documentEditLanded' }>),
+    isBaselineRoute: (values, _event) => FILE_FLOW_VALUES_GUARDS.isBaselineRoute(values),
+    isDifferenceReviewSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isDifferenceReviewSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
+    isFileOperationQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isFileOperationQuestion(values),
+    isImportCanceled: (_values, event) => FILE_FLOW_VALUES_GUARDS.isImportCanceled(event as Extract<FileFlowValuesEvent, { readonly type: 'mergeMappingAnswered' }>),
+    isImportReportSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isImportReportSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
+    isOpenChooserSurface: (_values, event) => FILE_FLOW_VALUES_GUARDS.isOpenChooserSurface(event as Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>),
+    isOverwriteQuestion: (values, _event) => FILE_FLOW_VALUES_GUARDS.isOverwriteQuestion(values),
+    isProceeding: (_values, event) => FILE_FLOW_VALUES_GUARDS.isProceeding(event as Extract<FileFlowValuesEvent, { readonly type: 'confirmationAnswered' }>),
+    isReplaceChoice: (_values, event) => FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event as Extract<FileFlowValuesEvent, { readonly type: 'openChoiceAnswered' | 'documentOpenLanded' }>),
+    isReplaceWithoutChooser: (values, _event) => FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values),
+  },
+})
+
+type FileFlowValuesTableParts = {
+  readonly carried: {
+    readonly 'fileOperationStateMachine.readingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'agentDocumentHanded' | 'documentFileWriteAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
+    readonly 'fileOperationStateMachine.awaitingBrokenSpotsAnswer': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAsked' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'> & Partial<Pick<FileFlowValuesStateCarried, 'unreadColumns' | 'leftOutTaskNames'>>
+    readonly 'fileOperationStateMachine.leavingOutBrokenSpots': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'brokenSpotsAccepted' }>) => Pick<FileFlowValuesStateCarried, 'openRoute'>
+    readonly 'fileOperationStateMachine.writingDocumentFile': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenAsked' | 'documentFileWriteAsked' | 'confirmationAnswered' }>) => Pick<FileFlowValuesStateCarried, 'fixBundle'>
+    readonly 'confirmationStateMachine.questionAsked': (values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'changeQuestionRaised' | 'newDocumentEntryPressed' | 'grsResetEntryPressed' | 'openChoiceAnswered' | 'documentFileRead' | 'overwriteQuestionRaised' }>) => Pick<FileFlowValuesStateCarried, 'owedAction' | 'question'>
+  }
+  readonly effects: EffectBuilders<FileFlowValues, FileFlowValuesEvent, FileFlowValuesEffect, {
+    readonly readDocumentFile: 'documentOpenAsked' | 'agentDocumentHanded'
+    readonly writeDocumentFile: 'documentFileWriteAsked'
+    readonly importIncomingDocument: 'documentFileRead' | 'openChoiceAnswered' | 'confirmationAnswered' | 'mergeMappingAnswered' | 'brokenSpotsAccepted'
+    readonly discardIncomingDocument: 'confirmationAnswered' | 'mergeMappingAnswered' | 'flowSurfaceClosed'
+    readonly answerOverwriteQuestion: 'confirmationAnswered'
+    readonly issueDelayFixBundle: 'documentFileSaved' | 'diagnosticFixBackupSaved'
+    readonly carryOutOwedAction: 'newDocumentEntryPressed' | 'confirmationAnswered'
+  }>
+  readonly root: {
+    readonly documentFileSaved: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentFileSaved' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly documentOpenLanded: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'documentOpenLanded' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly flowSurfaceClosed: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'flowSurfaceClosed' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+    readonly newDocumentLanded: (branch: RootBranch<FileFlowValuesGuardName, FileFlowValuesEffect>, values: FileFlowValues, event: Extract<FileFlowValuesEvent, { readonly type: 'newDocumentLanded' }>, after: FileFlowValues) => Partial<Pick<FileFlowValues, 'openedFileName' | 'droppedTaskNames' | 'missingTaskNames' | 'exceptionDaysWithUnreadTimes' | 'reportedCounts'>>
+  }
+}
 // </generated>
 
 type FileFlowStep = Step<FileFlowValues, FileFlowValuesEffect>
-
-type EventOf<T extends FileFlowValuesEvent['type']> = Extract<FileFlowValuesEvent, { readonly type: T }>
-
-type Effects = readonly FileFlowValuesEffect[]
 
 const NO_TASK_NAMES: readonly (string | null)[] = Object.freeze([])
 
@@ -327,13 +670,9 @@ const NO_REPORTED_COUNTS: FileFlowValuesStateCarried['reportedCounts'] = Object.
 
 const NO_EXCEPTION_DAYS: FileFlowValuesStateCarried['exceptionDaysWithUnreadTimes'] = Object.freeze([])
 
-const IDLE = FILE_FLOW_VALUES_INITIAL_AXES.currentFileOperationState
+const START_NEW_DOCUMENT: FileFlowOwedAction = Object.freeze({ kind: 'startNewDocument' })
 
-const NOT_ASKED = FILE_FLOW_VALUES_INITIAL_AXES.currentConfirmationState
-
-const NOTHING_UNSAVED = FILE_FLOW_VALUES_INITIAL_AXES.currentUnsavedEditsState
-
-const EDITS_UNSAVED: UnsavedEditsState = { kind: 'editsUnsaved' }
+const RESET_GRS: FileFlowOwedAction = Object.freeze({ kind: 'resetGrs' })
 
 export const emptyFileFlowValues: FileFlowValues = {
   ...FILE_FLOW_VALUES_INITIAL_AXES,
@@ -345,76 +684,34 @@ export const emptyFileFlowValues: FileFlowValues = {
 }
 
 /** @purity pure */
-function isQuestionAsked(values: FileFlowValues): boolean {
-  return values.currentConfirmationState.kind === 'questionAsked'
+function emptied<T>(list: readonly T[], empty: readonly T[]): readonly T[] {
+  return list.length === 0 ? list : empty
+}
+
+// Why: a refusing move onto the same state keeps the road it was opened by (xBuiltCarries); only three states carry one.
+/** @purity pure */
+function openRouteHeld(operation: FileOperationState): FileFlowOpenRoute | null {
+  const kind = operation.kind
+  return kind === 'readingDocumentFile' || kind === 'awaitingBrokenSpotsAnswer' || kind === 'leavingOutBrokenSpots' ? operation.openRoute : null
 }
 
 /** @purity pure */
-function emptied(names: readonly (string | null)[]): readonly (string | null)[] {
-  return names.length === 0 ? names : NO_TASK_NAMES
+function writingHeld(operation: FileOperationState): Extract<FileOperationState, { readonly kind: 'writingDocumentFile' }> | null {
+  return operation.kind === 'writingDocumentFile' ? operation : null
 }
 
-// Spec: IMPS-1053, IMPS-1054
+// Why: a refused entry keeps the question shown, and a proceeding answer carries out what that question owes.
 /** @purity pure */
-function isAskedNow(values: FileFlowValues, question: FileFlowQuestion): boolean {
-  return QUESTION_DISPLAY_OF_ROW[question.question] === 'ask' || values.currentUnsavedEditsState.kind === 'editsUnsaved'
+function questionHeld(confirmation: ConfirmationState): Extract<ConfirmationState, { readonly kind: 'questionAsked' }> | null {
+  return confirmation.kind === 'questionAsked' ? confirmation : null
 }
 
-// Spec: OP-4, QN-5, RD-4, IMPS-1054
+// Why: the openRoute guards of each refusing move come from the state before it, so a lost road is a broken table, not a fallback.
 /** @purity pure */
-function discardAskedWhenUnsaved(values: FileFlowValues, question: FileFlowQuestion): FileFlowStep {
-  if (isAskedNow(values, question)) return discardAsked(values, question)
-  const importing: FileOperationState = { kind: 'importingDocument' }
-  const answer: FileFlowImportAnswer = { kind: 'openChoice', openChoice: 'replace' }
-  return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
-}
-
-// Why: a machine already in the wanted kind keeps its reference (SF-3).
-/** @purity pure */
-function unsavedEditsMoved(current: UnsavedEditsState, next: UnsavedEditsState): UnsavedEditsState {
-  return current.kind === next.kind ? current : next
-}
-
-// Why: every part the event leaves alone keeps its reference, and so does the region (SD-3, SF-3).
-/** @purity pure */
-function combined(values: FileFlowValues, moves: Partial<FileFlowValues>, effects: Effects): FileFlowStep {
-  const keys = Object.keys(moves) as (keyof FileFlowValues)[]
-  if (keys.some((key) => moves[key] !== values[key])) return { state: { ...values, ...moves }, effects }
-  if (effects.length === 0) return unchanged(values)
-  return { state: values, effects }
-}
-
-/** @purity pure */
-function refused(values: FileFlowValues): FileFlowStep {
-  return { state: values, effects: [{ type: 'raiseNotice', reason: 'RS-27' }] }
-}
-
-/** @purity pure */
-function asked(question: FileFlowQuestion, owedAction: FileFlowOwedAction | null): ConfirmationState {
-  return { kind: 'questionAsked', question, owedAction }
-}
-
-// Spec: OP-4, QN-5
-/** @purity pure */
-function discardAsked(values: FileFlowValues, question: FileFlowQuestion): FileFlowStep {
-  const discarding: FileOperationState = { kind: 'awaitingDiscardAnswer' }
-  return combined(values, { currentFileOperationState: discarding, currentConfirmationState: asked(question, null) }, NO_EFFECTS)
-}
-
-// Spec: T-290, OP-2, OP-8, OP-13, MG-9a
-/** @purity pure */
-function onDocumentOpenAsked(values: FileFlowValues, event: EventOf<'documentOpenAsked'>): FileFlowStep {
-  if (values.currentFileOperationState.kind !== 'idle' || isQuestionAsked(values)) return refused(values)
-  const reading: FileOperationState = { kind: 'readingDocumentFile', openRoute: event.openRoute }
-  return combined(values, { currentFileOperationState: reading }, [{ type: 'readDocumentFile', openRoute: event.openRoute }])
-}
-
-// Why: a refused hand-over raises no notice; the caller reports the unchanged reference (AM-8).
-/** @purity pure */
-function onAgentDocumentHanded(values: FileFlowValues): FileFlowStep {
-  if (values.currentFileOperationState.kind !== 'idle' || isQuestionAsked(values)) return unchanged(values)
-  const reading: FileOperationState = { kind: 'readingDocumentFile', openRoute: 'handed' }
-  return combined(values, { currentFileOperationState: reading }, [{ type: 'readDocumentFile', openRoute: 'handed' }])
+function heldOpenRouteOf(values: FileFlowValues): FileFlowOpenRoute {
+  const openRoute = openRouteHeld(values.currentFileOperationState)
+  if (openRoute === null) throw new Error('fileFlow: a broken-spots state was entered from a state that carries no open road')
+  return openRoute
 }
 
 /** @purity pure */
@@ -422,288 +719,118 @@ function isWriteBeforeFix(writeForm: FileFlowWriteForm): boolean {
   return writeForm.kind === 'beforeFixOverwrite' || writeForm.kind === 'beforeFixBackup'
 }
 
+// Spec: IMPS-1053, IMPS-1054, IMPS-986, OP-4, QN-5, OP-13, OP-19
+/** @purity pure */
+function askedQuestionOf(
+  values: FileFlowValues,
+  event: Parameters<FileFlowValuesTableParts['carried']['confirmationStateMachine.questionAsked']>[1],
+): Pick<FileFlowValuesStateCarried, 'question' | 'owedAction'> {
+  const held = questionHeld(values.currentConfirmationState)
+  switch (event.type) {
+    case 'changeQuestionRaised':
+      return { question: event.question, owedAction: event.owedAction }
+    case 'newDocumentEntryPressed':
+      return held ?? { question: event.question, owedAction: START_NEW_DOCUMENT }
+    case 'grsResetEntryPressed':
+      return held ?? { question: event.question, owedAction: RESET_GRS }
+    default:
+      // Why: a file operation's question owes nothing, and a second question replaces the first (CR-460 section 8).
+      return { question: event.question, owedAction: null }
+  }
+}
+
+// Spec: T-290, OP-3, OP-4, OP-15, MM-1, MM-2, MM-4, FR-382, IC-170, RD-4, IMPS-2015, IMPS-2016, IMPS-2020
+/** @purity pure */
+function importAnswerOf(
+  values: FileFlowValues,
+  event: Parameters<FileFlowValuesTableParts['effects']['importIncomingDocument']>[1],
+): FileFlowImportAnswer {
+  switch (event.type) {
+    case 'documentFileRead':
+      return { kind: 'openChoice', openChoice: FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values) ? 'replace' : 'baseline' }
+    case 'openChoiceAnswered':
+      return { kind: 'openChoice', openChoice: event.openChoice }
+    case 'confirmationAnswered':
+      return { kind: 'openChoice', openChoice: 'replace' }
+    case 'mergeMappingAnswered':
+      return { kind: 'mergeMapping', mergeMapping: event.mergeMapping }
+    case 'brokenSpotsAccepted':
+      return { kind: 'brokenSpotsLeftOut' }
+  }
+}
+
+// Why: isFileOperationQuestion keeps a question that owes nothing off the carrying branch, so a missing owed action is a broken table.
+/** @purity pure */
+function owedActionOf(values: FileFlowValues, event: Parameters<FileFlowValuesTableParts['effects']['carryOutOwedAction']>[1]): FileFlowOwedAction {
+  if (event.type === 'newDocumentEntryPressed') return START_NEW_DOCUMENT
+  const owedAction = questionHeld(values.currentConfirmationState)?.owedAction ?? null
+  if (owedAction === null) throw new Error('fileFlow: a proceeding answer carried out a question that owes nothing')
+  return owedAction
+}
+
 // Why: only a write before a fix carries the bundle on (FR-155); any other carries null.
 /** @purity pure */
-function onDocumentFileWriteAsked(values: FileFlowValues, event: EventOf<'documentFileWriteAsked'>): FileFlowStep {
-  if (values.currentFileOperationState.kind !== 'idle' || isQuestionAsked(values)) return refused(values)
-  const fixBundle = isWriteBeforeFix(event.writeForm) ? event.fixBundle : null
-  const writing: FileOperationState = { kind: 'writingDocumentFile', fixBundle }
-  return combined(values, { currentFileOperationState: writing }, [{ type: 'writeDocumentFile', writeForm: event.writeForm }])
+function writtenFixBundleOf(
+  values: FileFlowValues,
+  event: Parameters<FileFlowValuesTableParts['carried']['fileOperationStateMachine.writingDocumentFile']>[1],
+): Pick<FileFlowValuesStateCarried, 'fixBundle'> {
+  const held = writingHeld(values.currentFileOperationState)
+  if (held !== null) return { fixBundle: held.fixBundle }
+  return { fixBundle: event.type === 'documentFileWriteAsked' && isWriteBeforeFix(event.writeForm) ? event.fixBundle : null }
 }
 
-// Spec: IMPS-647, IMPS-648
-/** @purity pure */
-function fixBundleIssued(operation: FileOperationState): Effects {
-  if (operation.kind !== 'writingDocumentFile') return NO_EFFECTS
-  return [{ type: 'issueDelayFixBundle', fixBundle: operation.fixBundle }]
-}
-
-// Spec: T-290, OP-3, OP-13, OP-15, OP-19, IMPS-2015
-// Why: a document read with its broken spots left out goes on as a read one does (FR-382).
-/** @purity pure */
-function onDocumentFileRead(values: FileFlowValues, event: EventOf<'documentFileRead'>): FileFlowStep {
-  const operation = values.currentFileOperationState
-  if (operation.kind !== 'readingDocumentFile' && operation.kind !== 'leavingOutBrokenSpots') return unchanged(values)
-  if (FILE_FLOW_VALUES_GUARDS.isReplaceWithoutChooser(values)) return discardAskedWhenUnsaved(values, event.question)
-  if (FILE_FLOW_VALUES_GUARDS.isBaselineRoute(values)) {
-    const importing: FileOperationState = { kind: 'importingDocument' }
-    const answer: FileFlowImportAnswer = { kind: 'openChoice', openChoice: 'baseline' }
-    return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
-  }
-  const choosing: FileOperationState = { kind: 'awaitingOpenChoice', incomingFile: event.incomingFile }
-  return combined(values, { currentFileOperationState: choosing }, [{ type: 'raiseFlowSurface', surfaceName: 'U-56' }])
-}
-
-/** @purity pure */
-function onDocumentOpenFailed(values: FileFlowValues): FileFlowStep {
-  const kind = values.currentFileOperationState.kind
-  if (kind !== 'readingDocumentFile' && kind !== 'importingDocument' && kind !== 'leavingOutBrokenSpots') return unchanged(values)
-  return combined(values, { currentFileOperationState: IDLE }, NO_EFFECTS)
-}
-
-// Spec: T-290, OP-3, OP-4
-/** @purity pure */
-function onOpenChoiceAnswered(values: FileFlowValues, event: EventOf<'openChoiceAnswered'>): FileFlowStep {
-  if (values.currentFileOperationState.kind !== 'awaitingOpenChoice') return unchanged(values)
-  if (FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event)) return discardAskedWhenUnsaved(values, event.question)
-  const importing: FileOperationState = { kind: 'importingDocument' }
-  const answer: FileFlowImportAnswer = { kind: 'openChoice', openChoice: event.openChoice }
-  return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
-}
-
-/** @purity pure */
-function answeredOperation(values: FileFlowValues, isProceeding: boolean): Step<FileOperationState, FileFlowValuesEffect> {
-  const operation = values.currentFileOperationState
-  if (operation.kind === 'awaitingDiscardAnswer') {
-    if (!isProceeding) return { state: IDLE, effects: [{ type: 'discardIncomingDocument' }] }
-    const answer: FileFlowImportAnswer = { kind: 'openChoice', openChoice: 'replace' }
-    return { state: { kind: 'importingDocument' }, effects: [{ type: 'importIncomingDocument', answer }] }
-  }
-  if (operation.kind === 'writingDocumentFile' && FILE_FLOW_VALUES_GUARDS.isOverwriteQuestion(values)) {
-    return { state: operation, effects: [{ type: 'answerOverwriteQuestion', isProceeding }] }
-  }
-  return unchanged(operation)
-}
-
-/** @purity pure */
-function answeredQuestion(values: FileFlowValues, isProceeding: boolean): Step<ConfirmationState, FileFlowValuesEffect> {
-  const confirmation = values.currentConfirmationState
-  if (confirmation.kind === 'notAsked') return unchanged(confirmation)
-  if (!isProceeding || FILE_FLOW_VALUES_GUARDS.isFileOperationQuestion(values)) {
-    return { state: NOT_ASKED, effects: NO_EFFECTS }
-  }
-  return { state: NOT_ASKED, effects: owedActionCarriedOut(confirmation.owedAction) }
-}
-
-/** @purity pure */
-function owedActionCarriedOut(owedAction: FileFlowOwedAction | null): Effects {
-  return owedAction === null ? NO_EFFECTS : [{ type: 'carryOutOwedAction', owedAction }]
-}
-
-// Why: both machines read the state before the answer, so the file machine still sees QN-4.
-/** @purity pure */
-function onConfirmationAnswered(values: FileFlowValues, event: EventOf<'confirmationAnswered'>): FileFlowStep {
-  const isProceeding = FILE_FLOW_VALUES_GUARDS.isProceeding(event)
-  const operation = answeredOperation(values, isProceeding)
-  const confirmation = answeredQuestion(values, isProceeding)
-  const moves = { currentFileOperationState: operation.state, currentConfirmationState: confirmation.state }
-  return combined(values, moves, [...operation.effects, ...confirmation.effects])
-}
-
-// Spec: IMPS-900
-/** @purity pure */
-function onMergeMappingAsked(values: FileFlowValues, event: EventOf<'mergeMappingAsked'>): FileFlowStep {
-  if (values.currentFileOperationState.kind !== 'importingDocument') return unchanged(values)
-  const mapping: FileOperationState = {
-    kind: 'awaitingMergeMapping',
-    mergeCandidates: event.mergeCandidates,
-    unreadColumns: event.unreadColumns,
-  }
-  return combined(values, { currentFileOperationState: mapping }, [{ type: 'raiseFlowSurface', surfaceName: 'U-61' }])
-}
-
-// Spec: FR-382, IMPS-2014, IMPS-2017
-/** @purity pure */
-function onBrokenSpotsAsked(values: FileFlowValues, event: EventOf<'brokenSpotsAsked'>): FileFlowStep {
-  const operation = values.currentFileOperationState
-  if (operation.kind !== 'readingDocumentFile') return unchanged(values)
-  const asking: FileOperationState = {
-    kind: 'awaitingBrokenSpotsAnswer',
-    openRoute: operation.openRoute,
-    unreadColumns: event.unreadColumns,
-    leftOutTaskNames: event.leftOutTaskNames,
-  }
-  return combined(values, { currentFileOperationState: asking }, [{ type: 'raiseFlowSurface', surfaceName: 'U-61' }])
-}
-
-// Spec: FR-382, IMPS-2015, IC-170
-/** @purity pure */
-function onBrokenSpotsAccepted(values: FileFlowValues): FileFlowStep {
-  const operation = values.currentFileOperationState
-  if (operation.kind !== 'awaitingBrokenSpotsAnswer') return unchanged(values)
-  const leaving: FileOperationState = { kind: 'leavingOutBrokenSpots', openRoute: operation.openRoute }
-  const answer: FileFlowImportAnswer = { kind: 'brokenSpotsLeftOut' }
-  return combined(values, { currentFileOperationState: leaving }, [{ type: 'importIncomingDocument', answer }])
-}
-
-// Spec: T-290, MM-1, MM-2, MM-4, IMPS-2016, IMPS-2020
-// Why: the broken-spots question shows IC-97 alone of the merge entries, so any answer there cancels.
-/** @purity pure */
-function onMergeMappingAnswered(values: FileFlowValues, event: EventOf<'mergeMappingAnswered'>): FileFlowStep {
-  const kind = values.currentFileOperationState.kind
-  const isMapping = kind === 'awaitingMergeMapping'
-  if (kind === 'awaitingBrokenSpotsAnswer' || (isMapping && FILE_FLOW_VALUES_GUARDS.isImportCanceled(event))) {
-    return combined(values, { currentFileOperationState: IDLE }, [{ type: 'discardIncomingDocument' }])
-  }
-  if (!isMapping) return unchanged(values)
-  const importing: FileOperationState = { kind: 'importingDocument' }
-  const answer: FileFlowImportAnswer = { kind: 'mergeMapping', mergeMapping: event.mergeMapping }
-  return combined(values, { currentFileOperationState: importing }, [{ type: 'importIncomingDocument', answer }])
-}
-
-// Spec: T-290, IC-52, IN-4, IMPS-2016
-/** @purity pure */
-function onFlowSurfaceClosed(values: FileFlowValues, event: EventOf<'flowSurfaceClosed'>): FileFlowStep {
-  const kind = values.currentFileOperationState.kind
-  const isChooser = kind === 'awaitingOpenChoice' && FILE_FLOW_VALUES_GUARDS.isOpenChooserSurface(event)
-  const isAsking = kind === 'awaitingMergeMapping' || kind === 'awaitingBrokenSpotsAnswer'
-  const isReview = isAsking && FILE_FLOW_VALUES_GUARDS.isDifferenceReviewSurface(event)
-  const isReport = FILE_FLOW_VALUES_GUARDS.isImportReportSurface(event)
-  const droppedTaskNames = isReport ? emptied(values.droppedTaskNames) : values.droppedTaskNames
-  const missingTaskNames = isReport ? emptied(values.missingTaskNames) : values.missingTaskNames
-  const held = values.exceptionDaysWithUnreadTimes
-  const exceptionDaysWithUnreadTimes = isReport && held.length > 0 ? NO_EXCEPTION_DAYS : held
-  const reportedCounts = isReport && values.reportedCounts.length > 0 ? NO_REPORTED_COUNTS : values.reportedCounts
-  const names = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes, reportedCounts }
-  if (!isChooser && !isReview) return combined(values, names, NO_EFFECTS)
-  return combined(values, { ...names, currentFileOperationState: IDLE }, [{ type: 'discardIncomingDocument' }])
-}
-
-// Spec: IMPS-980, IMPS-981, IMPS-471, IMPS-472, IMPS-1133
 // Why: a landing that carries no name keeps the one shown, as today's open road does (DFC-574).
 /** @purity pure */
-function onDocumentOpenLanded(values: FileFlowValues, event: EventOf<'documentOpenLanded'>): FileFlowStep {
+function landedRootOf(
+  values: FileFlowValues,
+  event: Parameters<FileFlowValuesTableParts['root']['documentOpenLanded']>[2],
+): Partial<FileFlowValues> {
   const openedFileName = event.openedFileName ?? values.openedFileName
-  const currentFileOperationState = values.currentFileOperationState.kind === 'importingDocument' ? IDLE : values.currentFileOperationState
-  const landed = FILE_FLOW_VALUES_GUARDS.isReplaceChoice(event) ? NOTHING_UNSAVED : EDITS_UNSAVED
-  const currentUnsavedEditsState = unsavedEditsMoved(values.currentUnsavedEditsState, landed)
-  if (!FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event)) {
-    return combined(values, { openedFileName, currentFileOperationState, currentUnsavedEditsState }, NO_EFFECTS)
-  }
-  const names = {
+  if (!FILE_FLOW_VALUES_GUARDS.hasAnythingToReport(event)) return { openedFileName }
+  return {
+    openedFileName,
     droppedTaskNames: event.droppedTaskNames,
     missingTaskNames: event.missingTaskNames,
     exceptionDaysWithUnreadTimes: event.exceptionDaysWithUnreadTimes,
     reportedCounts: event.reportedCounts,
   }
-  const moves = { openedFileName, currentFileOperationState, currentUnsavedEditsState, ...names }
-  return combined(values, moves, [{ type: 'raiseFlowSurface', surfaceName: 'U-62' }])
 }
 
-/** @purity pure */
-function onDocumentFileSaved(values: FileFlowValues, event: EventOf<'documentFileSaved'>): FileFlowStep {
-  const openedFileName = event.openedFileName ?? values.openedFileName
-  const currentFileOperationState = values.currentFileOperationState.kind === 'writingDocumentFile' ? IDLE : values.currentFileOperationState
-  const currentUnsavedEditsState = unsavedEditsMoved(values.currentUnsavedEditsState, NOTHING_UNSAVED)
-  return combined(values, { openedFileName, currentFileOperationState, currentUnsavedEditsState }, fixBundleIssued(values.currentFileOperationState))
+// Spec: T-290, SF-12, SF-15, SF-16, IC-52, IN-4, IMPS-647, IMPS-648, IMPS-980, IMPS-981, IMPS-471, IMPS-472, IMPS-1133, IMPS-1056
+const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
+  carried: {
+    'fileOperationStateMachine.readingDocumentFile': (values, event) => ({
+      openRoute: openRouteHeld(values.currentFileOperationState) ?? (event.type === 'documentOpenAsked' ? event.openRoute : 'handed'),
+    }),
+    'fileOperationStateMachine.awaitingBrokenSpotsAnswer': (values) => ({ openRoute: heldOpenRouteOf(values) }),
+    'fileOperationStateMachine.leavingOutBrokenSpots': (values) => ({ openRoute: heldOpenRouteOf(values) }),
+    'fileOperationStateMachine.writingDocumentFile': writtenFixBundleOf,
+    'confirmationStateMachine.questionAsked': askedQuestionOf,
+  },
+  effects: {
+    readDocumentFile: (_values, event) => ({ type: 'readDocumentFile', openRoute: event.type === 'documentOpenAsked' ? event.openRoute : 'handed' }),
+    writeDocumentFile: (_values, event) => ({ type: 'writeDocumentFile', writeForm: event.writeForm }),
+    importIncomingDocument: (values, event) => ({ type: 'importIncomingDocument', answer: importAnswerOf(values, event) }),
+    answerOverwriteQuestion: (_values, event) => ({ type: 'answerOverwriteQuestion', isProceeding: event.isProceeding }),
+    issueDelayFixBundle: (values) => ({ type: 'issueDelayFixBundle', fixBundle: writingHeld(values.currentFileOperationState)?.fixBundle ?? null }),
+    carryOutOwedAction: (values, event) => ({ type: 'carryOutOwedAction', owedAction: owedActionOf(values, event) }),
+  },
+  root: {
+    // Why: a save that carries no name keeps the one shown (DFC-574).
+    documentFileSaved: (_branch, values, event) => ({ openedFileName: event.openedFileName ?? values.openedFileName }),
+    documentOpenLanded: (_branch, values, event) => landedRootOf(values, event),
+    flowSurfaceClosed: (_branch, values) => ({
+      droppedTaskNames: emptied(values.droppedTaskNames, NO_TASK_NAMES),
+      missingTaskNames: emptied(values.missingTaskNames, NO_TASK_NAMES),
+      exceptionDaysWithUnreadTimes: emptied(values.exceptionDaysWithUnreadTimes, NO_EXCEPTION_DAYS),
+      reportedCounts: emptied(values.reportedCounts, NO_REPORTED_COUNTS),
+    }),
+    newDocumentLanded: () => ({ openedFileName: null }),
+  },
 }
 
-// Why: a backup is no save (SX-3); the opened file and the unsaved edits stay.
-/** @purity pure */
-function onDiagnosticFixBackupSaved(values: FileFlowValues): FileFlowStep {
-  if (values.currentFileOperationState.kind !== 'writingDocumentFile') return unchanged(values)
-  return combined(values, { currentFileOperationState: IDLE }, fixBundleIssued(values.currentFileOperationState))
-}
-
-// Spec: T-290, FR-100, ZE-4, IMPS-978, IMPS-979, IMPS-981, IMPS-1404
-/** @purity pure */
-function onDocumentEditLanded(values: FileFlowValues, event: EventOf<'documentEditLanded'>): FileFlowStep {
-  if (values.currentUnsavedEditsState.kind === 'editsUnsaved') {
-    if (!FILE_FLOW_VALUES_GUARDS.isBackToSavedDocument(event)) return unchanged(values)
-    return combined(values, { currentUnsavedEditsState: NOTHING_UNSAVED }, NO_EFFECTS)
-  }
-  return combined(values, { currentUnsavedEditsState: EDITS_UNSAVED }, NO_EFFECTS)
-}
-
-/** @purity pure */
-function onDocumentHeldAfresh(values: FileFlowValues): FileFlowStep {
-  return combined(values, { currentUnsavedEditsState: unsavedEditsMoved(values.currentUnsavedEditsState, NOTHING_UNSAVED) }, NO_EFFECTS)
-}
-
-// Spec: IMPS-1056, IMPS-981
-/** @purity pure */
-function onNewDocumentLanded(values: FileFlowValues): FileFlowStep {
-  const currentUnsavedEditsState = unsavedEditsMoved(values.currentUnsavedEditsState, NOTHING_UNSAVED)
-  return combined(values, { openedFileName: null, currentUnsavedEditsState }, NO_EFFECTS)
-}
-
-// Spec: IMPS-648
-/** @purity pure */
-function onDocumentFileWriteEnded(values: FileFlowValues): FileFlowStep {
-  if (values.currentFileOperationState.kind !== 'writingDocumentFile') return unchanged(values)
-  return combined(values, { currentFileOperationState: IDLE }, NO_EFFECTS)
-}
-
-/** @purity pure */
-function onChangeQuestionRaised(values: FileFlowValues, event: EventOf<'changeQuestionRaised'>): FileFlowStep {
-  if (isQuestionAsked(values)) return unchanged(values)
-  return combined(values, { currentConfirmationState: asked(event.question, event.owedAction) }, NO_EFFECTS)
-}
-
-// Spec: IMPS-1053, IMPS-1054
-/** @purity pure */
-function onNewDocumentEntryPressed(values: FileFlowValues, event: EventOf<'newDocumentEntryPressed'>): FileFlowStep {
-  if (isQuestionAsked(values)) return refused(values)
-  const owedAction: FileFlowOwedAction = { kind: 'startNewDocument' }
-  if (!isAskedNow(values, event.question)) return { state: values, effects: [{ type: 'carryOutOwedAction', owedAction }] }
-  return combined(values, { currentConfirmationState: asked(event.question, owedAction) }, NO_EFFECTS)
-}
-
-// Spec: IMPS-986
-/** @purity pure */
-function onGrsResetEntryPressed(values: FileFlowValues, event: EventOf<'grsResetEntryPressed'>): FileFlowStep {
-  if (isQuestionAsked(values)) return refused(values)
-  return combined(values, { currentConfirmationState: asked(event.question, { kind: 'resetGrs' }) }, NO_EFFECTS)
-}
-
-// Why: a second question replaces the first, as today's shell overwrites it (CR-460 section 8).
-/** @purity pure */
-function onOverwriteQuestionRaised(values: FileFlowValues, event: EventOf<'overwriteQuestionRaised'>): FileFlowStep {
-  return combined(values, { currentConfirmationState: asked(event.question, null) }, NO_EFFECTS)
-}
-
-const HANDLERS: {
-  readonly [T in FileFlowValuesEvent['type']]: (values: FileFlowValues, event: EventOf<T>) => FileFlowStep
-} = {
-  documentOpenAsked: onDocumentOpenAsked,
-  agentDocumentHanded: onAgentDocumentHanded,
-  documentFileWriteAsked: onDocumentFileWriteAsked,
-  openChoiceAnswered: onOpenChoiceAnswered,
-  mergeMappingAnswered: onMergeMappingAnswered,
-  confirmationAnswered: onConfirmationAnswered,
-  changeQuestionRaised: onChangeQuestionRaised,
-  newDocumentEntryPressed: onNewDocumentEntryPressed,
-  grsResetEntryPressed: onGrsResetEntryPressed,
-  flowSurfaceClosed: onFlowSurfaceClosed,
-  documentFileRead: onDocumentFileRead,
-  documentOpenFailed: onDocumentOpenFailed,
-  mergeMappingAsked: onMergeMappingAsked,
-  brokenSpotsAsked: onBrokenSpotsAsked,
-  brokenSpotsAccepted: onBrokenSpotsAccepted,
-  documentOpenLanded: onDocumentOpenLanded,
-  overwriteQuestionRaised: onOverwriteQuestionRaised,
-  documentFileSaved: onDocumentFileSaved,
-  diagnosticFixBackupSaved: onDiagnosticFixBackupSaved,
-  documentFileWriteEnded: onDocumentFileWriteEnded,
-  documentEditLanded: onDocumentEditLanded,
-  newDocumentLanded: onNewDocumentLanded,
-  startupDocumentHeld: onDocumentHeldAfresh,
-}
-
-// Spec: SF-2, SF-8, T-290
+// Spec: SF-2, SF-8, SF-12, T-290, OP-2, OP-8, OP-13, MG-9a, IMPS-900, IMPS-2014, IMPS-2017, FR-100, ZE-4, IMPS-978, IMPS-979, IMPS-1404
 /** @purity pure */
 export function stepFileFlowValues(values: FileFlowValues, event: FileFlowValuesEvent): FileFlowStep {
-  const handler = HANDLERS[event.type] as (values: FileFlowValues, event: FileFlowValuesEvent) => FileFlowStep
-  return handler(values, event)
+  return stepByTable(REGION_TABLE, FILE_FLOW_PARTS, values, event)
 }
-

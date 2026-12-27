@@ -123,16 +123,16 @@
      "name": "start",
      "type": "string",
      "meaning": {
-      "ja": "離した所の開始の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはそのタスクが日付の列に今持っている字のどれか —— ほかは `unusableDate` で断る（CR-919）",
-      "en": "Where the start side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or a text that a date property of the task already holds. Any other text is refused with unusableDate."
+      "ja": "離した所の開始の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`）、またはそのタスクが日付の列に今持っている字のどれか —— 日時が `Z` か時差で終わるとき、`GRS` は日時を `scheduleData.scheduleDataTimeZone` の同じ瞬間に換算する —— `GRS` は日時の小数秒を捨てる（`IMPS-764`） —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "Where the start side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS), or a text that a date property of the task already holds. When the date-time ends in Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone. GRS drops fractional seconds from the date-time. Any other text is refused with unusableDate."
      }
     },
     {
      "name": "finish",
      "type": "string",
      "meaning": {
-      "ja": "離した所の終了の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはそのタスクが日付の列に今持っている字のどれか —— ほかは `unusableDate` で断る（CR-919）",
-      "en": "Where the finish side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or a text that a date property of the task already holds. Any other text is refused with unusableDate."
+      "ja": "離した所の終了の側で読んだ日時 —— 日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`）、またはそのタスクが日付の列に今持っている字のどれか —— 日時が `Z` か時差で終わるとき、`GRS` は日時を `scheduleData.scheduleDataTimeZone` の同じ瞬間に換算する —— `GRS` は日時の小数秒を捨てる（`IMPS-764`） —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "Where the finish side was let go: a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS), or a text that a date property of the task already holds. When the date-time ends in Z or an offset, GRS converts the date-time to the same moment in scheduleData.scheduleDataTimeZone. GRS drops fractional seconds from the date-time. Any other text is refused with unusableDate."
      }
     }
    ]
@@ -1530,8 +1530,8 @@
      "column": "AT-71",
      "optional": true,
      "meaning": {
-      "ja": "編集の後の例外日の全部（表 T-344 の `WC-4` 〜 `WC-6`） —— `fromDate`・`toDate` は、日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはその暦の例外日が同じ列に今持っている字のどれか —— `fromDate` はその日の 00:00:00、`toDate` はその日の 23:59:00 で書き、命令が時刻を書いても時刻は使わない（表 T-350 の `WT-6`・`WT-7`） —— 一覧の同じ位置の例外日が今持っている字と日が同じなら、持っている字を残す —— ほかは `unusableDate` で断る（CR-919）",
-      "en": "The complete list of exception days after the edit. fromDate and toDate each take a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or the text that an exception of the calendar already holds in the same property. GRS writes fromDate as 00:00:00 and toDate as 23:59:00 of the given day, whatever time the command gives. When the day equals the day of the text that the exception at the same place in the list already holds, GRS keeps that text. Any other text is refused with unusableDate."
+      "ja": "編集の後の例外日の全部（表 T-344 の `WC-4` 〜 `WC-6`） —— `fromDate`・`toDate` は、日（`YYYY-MM-DD`）、命令の日時（`YYYY-MM-DDTHH:MM:SS`、時差を書かない）、またはその暦の例外日が同じ列に今持っている字のどれか —— `fromDate` はその日の 00:00:00、`toDate` はその日の 23:59:00 で書き、命令が時刻を書いても時刻は使わない（表 T-350 の `WT-6`・`WT-7`） —— 一覧の例外日を、暦が今持っている例外日と 4 回で引き合わせ（各回、まだ引き合わせていない一覧の例外日を渡した順に取り、まだ引き合わせていない例外日のうち回の条件に合う最初の例外日を採る —— 条件は、1 回目が `fromDate` 同士と `toDate` 同士の両方で字が同じ、2 回目が `fromDate` 同士か `toDate` 同士で字が同じ、3 回目が `fromDate` 同士と `toDate` 同士の両方で日が同じ、4 回目が `fromDate` 同士か `toDate` 同士で日が同じ —— `01-04-requirements.md` の `FR-057` の 表 T-641 の `IMPS-910`）、引き合わせた例外日が今持っている字と日が同じ列では、持っている字を残す —— ほかは `unusableDate` で断る（CR-919）",
+      "en": "The complete list of exception days after the edit. fromDate and toDate each take a day (YYYY-MM-DD), a date-time (YYYY-MM-DDTHH:MM:SS, with no time zone), or the text that an exception of the calendar already holds in the same property. GRS writes fromDate as 00:00:00 and toDate as 23:59:00 of the given day, whatever time the command gives. GRS pairs the exceptions of the list with the exceptions that the calendar already holds, each held exception at most once, in four rounds. In each round, GRS takes the exceptions of the list still unpaired in the order given and pairs each with the first unpaired held exception, in the order of the calendar, that meets the condition of the round: in the first round, fromDate equals the held fromDate and toDate equals the held toDate as text; in the second round, fromDate equals the held fromDate or toDate equals the held toDate as text; in the third round, fromDate and toDate fall on the same days as the held fromDate and the held toDate; in the fourth round, fromDate falls on the same day as the held fromDate or toDate falls on the same day as the held toDate. When a date falls on the same day as the same date of the paired held exception, GRS keeps the held text, so neither the order of the list nor a deleted exception changes the text of another held exception. Any other text is refused with unusableDate."
      },
      "unpatternedFields": [
       "fromDate",

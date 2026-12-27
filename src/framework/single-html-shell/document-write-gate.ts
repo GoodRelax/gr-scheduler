@@ -36,13 +36,14 @@ import {
   selectedObjectsIn,
   type ScreenSession,
   type SessionEvent,
+  RECOUNTED_PERCENT_COMPLETE_REASON,
+  reasonOfWriteRefusal,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { notifyChangeWatchers } from '../../use-case/notify-change-watchers/notify-change-watchers'
 import { documentStampedAt } from '../../use-case/save-and-share-document/save-and-share-document'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
 import { drainFieldEditNotices, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
-import { RECOUNTED_PERCENT_COMPLETE_REASON, reasonOfWriteRefusal } from './outcome-notices-and-questions'
 import { showDelayDiagnostics } from './delay-diagnostics-hold'
 import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
 import type { AgentApiWiring, FrameLoopHands, FrameLoopParts, FrameValues } from './frame-loop'

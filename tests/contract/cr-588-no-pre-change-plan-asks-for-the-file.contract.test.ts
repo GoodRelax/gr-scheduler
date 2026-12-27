@@ -362,7 +362,7 @@ const readingWith = (openRoute: string): ScreenSession =>
     currentConfirmationState: { kind: 'notAsked' },
   })
 
-const FILE_READ: Loose = { type: 'documentFileRead', question: QN_5 }
+const FILE_READ: Loose = { type: 'documentFileRead', question: QN_5, incomingFile: { fileName: 'next.json', byteLength: 120, documentTitle: null } }
 
 const kindOf = (value: unknown): string => String((value as Loose)['kind'])
 const effectsOf = (result: ReturnType<typeof advanceScreenSession>): Loose[] => [...result.effects].map((e) => e as unknown as Loose)

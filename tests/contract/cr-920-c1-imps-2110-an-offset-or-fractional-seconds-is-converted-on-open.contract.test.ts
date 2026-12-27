@@ -14,7 +14,7 @@ import type { DisplayLanguage, ScreenPart, ScreenSurface, ScreenView } from '../
 import type { Document } from '../../src/entity/document-model/document/document'
 import { instantOf, minuteOfClockText } from '../../src/entity/document-model/schedule/calendar-day'
 import { scheduleDataZoneKeyOf, workingCalendarOf, workingSpansReader, zoneClockOf } from '../../src/entity/document-model/schedule/schedule'
-import { withDateTimesConverted } from '../../src/framework/single-html-shell/document-intake'
+import { withDateTimesConverted } from '../../src/framework/single-html-shell/document-open-flow'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { GROUP_ID, documentOf, taskOf, visualOf } from './cr-606-stage'
 import { bare, specTable } from './spec-table'

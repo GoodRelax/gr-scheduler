@@ -60,7 +60,7 @@ const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notices: Loose; selection: Loose; fieldEntry: Loose }
   const screen: Loose = { ...empty.screen }
   if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
-  if (on.dualCursor !== undefined) screen['currentDualCursorModeState'] = { kind: 'on', child: { kind: on.dualCursor } }
+  if (on.dualCursor !== undefined) screen['currentDualCursorModeState'] = { kind: 'on', dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-02' }, child: { kind: on.dualCursor } }
   const notices = on.notice === true
     ? { ...empty.notices, currentNoticeDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
     : empty.notices

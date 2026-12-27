@@ -8,7 +8,8 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { textEntrySurfaceHandlersOf } from '../../src/use-case/advance-screen-session/text-entry-surfaces'
+import { SCREEN_SURFACES_TABLE_EVENTS } from '../../src/use-case/advance-screen-session/screen-surfaces'
+import { SURFACE_OPENED_BY, TEXT_ENTRY_EVENT_TYPES } from '../../src/use-case/advance-screen-session/text-entry-surfaces'
 
 /** @purity pure */
 function stepped(session: ScreenSession, ...events: readonly SessionEvent[]): { session: ScreenSession; effects: unknown[] } {
@@ -28,7 +29,7 @@ const surfaceOf = (session: ScreenSession): string | null =>
 const ev = (event: Record<string, unknown>): SessionEvent => event as unknown as SessionEvent
 
 // Spec: AG-14, RS-99
-describe('U-69 through textEntrySurfaceHandlersOf', () => {
+describe('U-69 through the screen table', () => {
   it('asked opens U-69; Connect asks checkRelayAddress; a mismatch tells RS-99; a match closes', () => {
     const asked = stepped(emptyScreenSession, ev({ type: 'relayConnectionAsked' }))
     expect(surfaceOf(asked.session)).toBe('U-69')
@@ -56,7 +57,7 @@ describe('U-69 through textEntrySurfaceHandlersOf', () => {
 })
 
 // Spec: WM-8, WM-9, WM-10
-describe('U-60 through textEntrySurfaceHandlersOf', () => {
+describe('U-60 through the screen table', () => {
   it('the watermark entry opens U-60 while the watermark shows; a match hides the watermark and closes; a mismatch tells RS-41', () => {
     const opened = stepped(emptyScreenSession, ev({ type: 'watermarkEntryPressed' }))
     expect(surfaceOf(opened.session)).toBe('U-60')
@@ -68,25 +69,14 @@ describe('U-60 through textEntrySurfaceHandlersOf', () => {
   })
 })
 
-describe('textEntrySurfaceHandlersOf', () => {
-  it('builds one step per text-entry event and reads the guards it is given', () => {
-    const seen: string[] = []
-    const handlers = textEntrySurfaceHandlersOf({
-      guards: {
-        isWatermarkUnlockSurface: () => (seen.push('U-60'), false),
-        isRelayConnectionSurface: () => (seen.push('U-69'), false),
-        isProceeding: () => true,
-      },
-      moved: (values) => ({ state: values, effects: [] }),
-      stayed: (values, effects) => ({ state: values, effects }),
-      surfaceOpenedOver: (values) => ({ state: values, effects: [] }),
-    })
-    expect(Object.keys(handlers).sort()).toEqual([
+// Spec: SF-12, WM-8, AG-14
+describe('the text-entry events on the screen table', () => {
+  it('names the nine text-entry events, steps each through the table, and fixes the surface of the two entrances', () => {
+    expect([...TEXT_ENTRY_EVENT_TYPES].sort()).toEqual([
       'relayAddressMatched', 'relayAddressMismatched', 'relayConnectionAnswered', 'relayConnectionAsked', 'relayConnectionWithdrawn',
       'watermarkEntryPressed', 'watermarkUnlockAnswered', 'watermarkUnlockMatched', 'watermarkUnlockMismatched',
     ])
-    const values = emptyScreenSession.screen
-    expect(handlers.relayAddressMismatched(values, { type: 'relayAddressMismatched' }).state).toBe(values)
-    expect(seen).toEqual(['U-69'])
+    for (const type of TEXT_ENTRY_EVENT_TYPES) expect(SCREEN_SURFACES_TABLE_EVENTS).toContain(type)
+    expect(SURFACE_OPENED_BY).toEqual({ watermarkEntryPressed: 'U-60', relayConnectionAsked: 'U-69' })
   })
 })
