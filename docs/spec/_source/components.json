@@ -147,6 +147,12 @@
    "remark": "ADR-002 / T-249 / T-250"
   },
   {
+   "name": "StepByTable",
+   "shape": "component",
+   "description": "Steps a state-machine region by one event through its generated transition table, and holds the one-step shape every region shares; it knows no region and runs no effect.",
+   "remark": "ADR-002 / T-249 / T-284"
+  },
+  {
    "name": "Document",
    "shape": "component",
    "description": "The document root. Composes the three groups of table T-052 and holds the DR-1 invariant.",
@@ -744,6 +750,13 @@
    "description": "reads how many working time spans a day may hold"
   },
   {
+   "source": "AdvanceScreenSession",
+   "target": "StepByTable",
+   "arrow": "dependency",
+   "label": "steps regions",
+   "description": "steps each region through its generated transition table, and returns the shared one-step shape"
+  },
+  {
    "source": "InputCommandTranslator",
    "target": "ScheduleLayout",
    "arrow": "dependency",
@@ -1014,6 +1027,13 @@
    "arrow": "dependency",
    "label": "remembered actual",
    "description": "reads the remembered actual a task edit puts back"
+  },
+  {
+   "source": "EditDocument",
+   "target": "StepByTable",
+   "arrow": "dependency",
+   "label": "tree cells",
+   "description": "picks the task group tree cell through the shared transitionCellOf"
   },
   {
    "source": "ImageExporter",
@@ -1798,6 +1818,7 @@
      "ChooseStartupDocument",
      "NotifyChangeWatchers",
      "AdvanceScreenSession",
+     "StepByTable",
      "PlaceTask",
      "ArrangeTaskGroups",
      "EditTaskProperties",
