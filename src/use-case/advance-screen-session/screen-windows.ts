@@ -48,5 +48,5 @@ export function screenWindowsPartsOf(_tools: ScreenFileTools): TablePartsFor<Scr
 
 /** @purity pure */
 export function screenWindowHandlersOf(_tools: ScreenFileTools) {
-  return {} satisfies Partial<ScreenStepsByEvent>
+  return {} satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_WINDOWS_TABLE_EVENTS)[number]>>
 }

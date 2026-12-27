@@ -5,6 +5,7 @@
 // @purity    pure
 
 import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import { NO_TABLE_PARTS } from './text-entry-surfaces'
 import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
 
 type DraftAxes = Pick<ScreenValues, 'currentBaseTimeZoneDraftState' | 'currentTimeShiftDraftState' | 'currentWholeScheduleShiftDraftState' | 'currentCalendarDraftState'>
@@ -23,16 +24,15 @@ function calendarDraftDropped(values: ScreenValues): Partial<DraftAxes> {
   return values.currentCalendarDraftState.kind === 'untouched' ? {} : { currentCalendarDraftState: { kind: 'untouched' } }
 }
 
-// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
+// Why: the events this file moves onto the shared step (none yet).
 export const SCREEN_DRAFTS_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]
 
 export type ScreenDraftsTableEvent = EventOf<(typeof SCREEN_DRAFTS_TABLE_EVENTS)[number]>
 
-// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
-// The parts are built from the tools (guards, shared steps), because this file reads no value of screen-values.ts.
+// Why: built from the tools, because this file reads no value of screen-values.ts.
 /** @purity pure */
 export function screenDraftsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenDraftsTableEvent> {
-  return { carried: {}, effects: {}, root: {} }
+  return NO_TABLE_PARTS
 }
 
 /** @purity pure */
@@ -169,5 +169,5 @@ export function screenDraftHandlersOf(tools: ScreenFileTools) {
     documentSettingsLeft: onDocumentSettingsLeft,
     holidaySettingsWindowClosed: onHolidaySettingsWindowClosed,
     documentReplacedByOpenOrNew: onDocumentReplacedByOpenOrNew,
-  } satisfies Partial<ScreenStepsByEvent>
+  } satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_DRAFTS_TABLE_EVENTS)[number]>>
 }
