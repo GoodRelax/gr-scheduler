@@ -1,10 +1,12 @@
 # CR-938 —— 画面の側の 4 つの名を画面の名にそろえる対応表（`notice` → `notification`、`searchPanel` → `searchWindow`、`helpModal` → `helpWindow`、`fade` → `slope`。BGQA123 の問 2〜5）
 
-> 状態: ⭐ **対応表と道具を書いた（コードと仕様は替えていない）。**  
-> 名替えは、Implementer の PR 3 本が、5 節の順に道具で当てる。仕様・用語集・表の名も、その PR の中で道具が替える（5.0 節）。  
+> 状態: ⭐ **対応表と道具を書き、同じ PR で名替えを当てた**（BOSS-Coordinator の指示、2026-12-28。10 節）。  
+> 当て方は 1 本の PR に 4 つの commit（notice → window → slope と `importSequence` → 操作の記録の語）。仕様・用語集・表の名も、各 commit の中で道具が替えた（5.0 節）。  
+> 統合役に残る仕事: 図 9 枚の描き直し・表と辞書の照合の読み直し（H4）、開発の記録 2 本（H6）、rulings.md の 2 つの着地先（H7）。  
 > —— 2026-12-28、Projects の Designer のスレッド「画面の側の 4 つの名の直し方を決める」。  
 > 枝: `claude/project-thread-sy2g7k`。  
 > 面の名のコードの PR 284 の頭 `674e7509` から切った（`integ/batch-7`・PR 278 の `b2fefa1e`・PR 280（`CR-937`）・PR 282 を含む）。  
+> その後、BOSS-Coordinator の指示で PR 283 の頭 `8293ec40`（`CR-936`・`CR-939`）を取り込んだ。PR 283 は PR 284 を含まないので、両方を残すマージにした（merge `186c2031`）。  
 > 当てる答え（BGQA123、`docs/development-records/owner-qa/goodrelax-qa-b123-inner-words.md`）: 問 2 = a、問 3 = a、問 4 = c、問 5 = a。  
 > オーナーの言葉: 「名前は重要。 直すぞ。」（問 4）。  
 > 裁定の ID: rulings.md は `JDG-4909`〜`JDG-4912` を本 CR のために空けている（commit `15913705`）。本 CR は問の順に、問 2 = `JDG-4909`、問 3 = `JDG-4910`、問 4 = `JDG-4911`、問 5 = `JDG-4912` と読んだ。Integrator が書くときに確かめる（8 節）。  
@@ -192,7 +194,7 @@ window・slope の PR では、`--group` を `window`・`slope` に替える。
 | # | PR | 何 | 所 | 前 → 後 |
 |:---|:---|:---|:---|:---|
 | H1 | slope | 不変条件 `IV-12` のローカル名 | `src/entity/schedule-invariants/schedule-invariants.ts` | ローカル `fade` → `slopeDays`。文 "… fades …" は AI に出る `message` なので残す（道具はこのファイルの `fade` の行を範囲の外に置いた） |
-| H2 | notice | 操作の記録の語を戻す（③ の 3） | `src/framework/single-html-shell/interaction-record.ts`（`notifications=`・`notificationReasons=` の 2 行）、`input-reception.ts`（`'spent=notificationDismiss frame=yes'`）、`action-carry-out.ts` の注（`so notifications= and …`）、`tests/system/press/press-b6-drop-clipboard-and-keys.test.ts`（`/notificationReasons=/` の 2 か所） | 記録の語だけを `notices=`・`noticeReasons=`・`spent=noticeDismiss` に戻す。同じ行の関数の名（`standingNotificationsIn`・`recordedNotificationReasons`）は新しい名のまま |
+| H2 | notice | 操作の記録の語を戻す（③ の 3） | `src/framework/single-html-shell/interaction-record.ts`（`notifications=`・`notificationReasons=` の 2 行）、`input-reception.ts`（`'spent=notificationDismiss frame=yes'`）、`action-carry-out.ts` の注（`so notifications= and …`）、記録を読む試験（`press-b6-drop-clipboard-and-keys.test.ts` の 2 か所、`dfc-732-ir-3-…` の `valueIn` 8 か所、`cr-426-…` の `valueIn` 2 か所） | 記録の語だけを `notices=`・`noticeReasons=`・`spent=noticeDismiss` に戻す。同じ行の関数の名（`standingNotificationsIn`・`recordedNotificationReasons`）は新しい名のまま |
 | H3 | notice | 問 5 の文 | `docs/spec/_source/display-words.json` の `RS-108` の `text.en`、`npm run words` | 1.5 節の文。`t-233-reason-words-tell-the-row.contract.test.ts` の `'RS-108'` の指紋を、場面と文が合うと読んでから、試験が示す新しい値に替え、`// Why: CR-938 (BGQA123 Q5, DFC-4073): the count follows the noun, so one place reads right.` を添える |
 | H4 | Integrator | 描き直しと照合 | 手元の PC | `npm run machines` で図 9 枚（`fig-sm-` の `notificationDisplay`・`searchWindowDisplay`・`openSurface`・`changeDelivery`・`fileOperation`・`confirmation`・`interactionRecording`・`agentApiEnabling`・`agentApiRelayLink`）、`gen:components`・`gen:relations`。表と辞書の照合の読み直し（T-104 の `K-86`・`K-94`・`K-95`、`dictionary-table-pairing` の `--write-baseline`）。道具が名を替えた検査の基準線（`.claude/skills/spec-graph-check/` の `*-baseline.txt`）の確かめ |
 | H5 | slope | `K-86` の日本語 | `docs/spec/_source/glossary-tables.json` の K-86 の `japanese.ja`、`display-words.json` の K-86 の `label.ja` | 「インポートの連番」→「MSPDI のインポート回数」 |
@@ -269,3 +271,20 @@ git grep -c "" -- docs/review/cr-938-file-moves.tsv     # 27（見出し 1 行�
 ```
 
 検査の結果は PR の本文に貼る。
+
+---
+
+## 10. 当てた結果（本 PR、2026-12-28）
+
+BOSS-Coordinator の指示（2026-12-28）で、3 本の PR に分けず、本 PR に commit で積んだ。
+
+| commit | 中身 | 量 |
+|:---|:---|:---|
+| `ccfb8796` notice | 1.1 節・1.5 節（問 5 の文）、H2・H3、新しい試験 `tests/contract/cr-938-the-interaction-record-keeps-its-words.contract.test.ts` | 3,853 か所・522 ファイル、移し 17 本、用語集の記録 6 件 |
+| `d8e82337` window | 1.2 節。表に `search-panel-sample` を残す行を足した（`studies/18-search-panel-sample/` のフォルダの名。履歴） | 1,271 か所・137 ファイル、移し 4 本、用語集の記録 6 件 |
+| `0df23a35` slope | 1.3 節・1.4 節、H1・H5 | 1,142 か所・91 ファイル、移し 5 本、用語集の記録 4 件 |
+| `9c68cd65` record | 操作の記録の行が書く `esc=`（Esc の段）と `act=`（操作の種類）のうち、名替えで変わる 4 語（`notice`・`searchPanel`・`helpModal`・`dismissNotice`）を、記録だけの表 `recordWordOf`（`input-reception.ts`）で前の語のまま書く | 1 ファイルと試験 1 本 |
+
+- ③ の 3 を広げた: 記録の行の値のうち、内側の名をそのまま書く `esc=` と `act=` も、記録の語として前の語に保つ。表を消せば新しい名で書く（1 行の直し）。
+- 各 commit で `tsc --noEmit` と `tsc -p tsconfig.entity.json --noEmit` が 0 件（写しの木で 4 つの commit を 1 つずつ出して測った）。
+- 外に出る物（6 節の 26 ファイル、GRS JSON のスキーマ 2 本、`agent-api-members.json`、`settings.json` の保存する行、`mcp-tool-descriptions.json`、起動の型・空の文書・見本の日程、`browser-stored-values.ts`、`docs/download`・`docs/guides`・`docs/about`・`docs/grs-json-converter`、README 2 本）を、merge `186c2031` と比べた。差は 6 節の 3 ファイルと問 5 の文と、`settings.json` の保存しない行の名（`searchPanelFontSizes` → `searchWindowFontSizes`、`fadeHandleHalfPx` → `slopeHandleHalfPx` ほか。保存しない T-201・T-206 の値）だけである。
