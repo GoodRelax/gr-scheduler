@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 579 | 7401 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 579 | 7406 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 300 | 5174 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1122 | 14159 | 13 | 1 | 14 | 7 |
+| **all** | | | 1122 | 14164 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -718,8 +718,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-918-w2-a-saved-document-opens-after-the-settings-names-change.contract.test.ts` | 5 | - | - | - | K-67, K-77, K-83, K-84, K-110, K-122, K-123, K-141, K-142, K-144, K-145 | - | - | - | - |
 | `tests/contract/cr-920-c1-imps-2110-an-offset-or-fractional-seconds-is-converted-on-open.contract.test.ts` | 26 | FR-156, FR-341 | - | T-036, T-103, T-233 | IV-14, NT-5, RS-50, RS-112, RS-113, U-62 | - | - | - | - |
 | `tests/contract/cr-920-c1-imps-764-an-ai-command-date-time-is-converted.contract.test.ts` | 5 | - | - | - | IV-14 | - | - | - | - |
-| `tests/contract/cr-920-c1-imps-764-one-function-converts-every-date-time.contract.test.ts` | 14 | - | - | T-108 | IV-14, MG-15 | - | - | - | - |
-| `tests/contract/cr-920-c1-the-day-japan-india-and-the-us-share-runs-end-to-end.contract.test.ts` | 17 | FR-156, FR-341 | - | - | IC-71, IC-72, IC-73, IV-10, MG-4, MG-15, OPQ-25, RS-50, RS-112, RS-113 | - | - | - | - |
+| `tests/contract/cr-920-c1-imps-764-one-function-converts-every-date-time.contract.test.ts` | 18 | - | - | T-108 | IV-14, MG-15 | - | - | - | - |
+| `tests/contract/cr-920-c1-the-day-japan-india-and-the-us-share-runs-end-to-end.contract.test.ts` | 18 | FR-156, FR-341 | - | - | IC-71, IC-72, IC-73, IV-10, MG-4, MG-15, OPQ-25, RS-50, RS-112, RS-113 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
