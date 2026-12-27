@@ -42,3 +42,16 @@ describe('S-65 -- dualCursorDatesIn reads the dates `on` carries', () => {
     expect(dualCursorDatesIn({ ...emptyScreenSession, screen: fixedB })).toEqual({ cursorADate: '2026-04-03', cursorBDate: '2026-04-09' })
   })
 })
+
+// Spec: IMPS-1497, IMPS-1498, RVF-50
+describe('armEntryPressed refuses an arm entrance that does not carry its shape or glyph', () => {
+  it('a task shape entrance without shapeKind throws RangeError', () => {
+    const event = { type: 'armEntryPressed', armKind: 'taskShapeArmed', shapeKind: null, glyph: null } as const
+    expect(() => stepScreenValues(emptyScreenValues, event)).toThrow(new RangeError('armEntryPressed carries no shapeKind'))
+  })
+
+  it('a milestone shape entrance without glyph throws RangeError', () => {
+    const event = { type: 'armEntryPressed', armKind: 'milestoneShapeArmed', shapeKind: null, glyph: null } as const
+    expect(() => stepScreenValues(emptyScreenValues, event)).toThrow(new RangeError('armEntryPressed carries no glyph'))
+  })
+})
