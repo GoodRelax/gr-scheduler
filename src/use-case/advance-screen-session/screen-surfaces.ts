@@ -1,43 +1,53 @@
-// AdvanceScreenSession -- the steps of the open surface, the watermark and the properties panel, with Esc and the surface close.
+// AdvanceScreenSession -- the open surface, the watermark and the properties panel: the parts their table steps need, and the Esc step.
 //
 // @unit      UF-300   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEffect, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
 import { type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
+import { SURFACE_OPENED_BY, TEXT_ENTRY_EVENT_TYPES } from './text-entry-surfaces'
 
-// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
-export const SCREEN_SURFACES_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]
+// Spec: SF-12, T-280
+// Why: the events this file moves onto the shared step; escapePressed stays hand-written until S6 (CR-928 5.5).
+export const SCREEN_SURFACES_TABLE_EVENTS = [
+  'surfaceEntryPressed', 'surfaceRaisedByFlow', 'flowSurfaceAnswered', 'surfaceCloseAsked',
+  'settingsEntryPressed', 'propertiesOfChoiceAsked', 'selectionMoved', 'createdNameSettled', 'settleKeyPressed',
+  ...TEXT_ENTRY_EVENT_TYPES,
+] as const satisfies readonly ScreenValuesEvent['type'][]
 
 export type ScreenSurfacesTableEvent = EventOf<(typeof SCREEN_SURFACES_TABLE_EVENTS)[number]>
 
-// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
-// The parts are built from the tools (guards, shared steps), because this file reads no value of screen-values.ts.
+// Why: every cell that reads it leaves or stays in `open`, so the closed answer is never used.
 /** @purity pure */
-export function screenSurfacesPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenSurfacesTableEvent> {
-  return { carried: {}, effects: {}, root: {} }
+function surfaceNameBefore(values: ScreenValues): string {
+  const surface = values.currentOpenSurfaceState
+  return surface.kind === 'open' ? surface.surfaceName : ''
+}
+
+// Spec: IMPS-1162, SF-15, SF-16
+// Why: a refused entrance over a surface awaiting its answer keeps the open surface (RS-27); an answer on the open surface keeps it too.
+/** @purity pure */
+export function screenSurfacesPartsOf(tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenSurfacesTableEvent> {
+  const { SCREEN_VALUES_GUARDS } = tools
+  return {
+    carried: {
+      'openSurfaceStateMachine.open': (values, event) => {
+        const asked = SURFACE_OPENED_BY[event.type] ?? ('surfaceName' in event ? event.surfaceName : null)
+        const isKept = asked === null || SCREEN_VALUES_GUARDS.isFlowAwaitingAnswer(values)
+        return { surfaceName: isKept ? surfaceNameBefore(values) : asked }
+      },
+    },
+    effects: {
+      tellFlowSurfaceClosed: (values) => ({ type: 'tellFlowSurfaceClosed', surfaceName: surfaceNameBefore(values) }),
+    },
+    root: {},
+  }
 }
 
 /** @purity pure */
 export function screenSurfaceHandlersOf(tools: ScreenFileTools) {
-  const { SCREEN_VALUES_GUARDS, moved, stayed, surfaceOpenedOver, windowHidden, windowRungConsumed, disarmed, dualCursorCleared, tooltipDismissed } = tools
-
-  /** @purity pure */
-  function onSurfaceOpened(
-    values: ScreenValues,
-    event: EventOf<'surfaceEntryPressed'> | EventOf<'surfaceRaisedByFlow'>,
-  ): ScreenStep {
-    const isAnother = SCREEN_VALUES_GUARDS.isAnotherSurface(values, event)
-    return surfaceOpenedOver(values, event.surfaceName, event.type === 'surfaceEntryPressed', isAnother)
-  }
-
-  // Why: no tellFlowSurfaceClosed; the answer already reached the file-flow region (OP-3, FR-022).
-  /** @purity pure */
-  function onFlowSurfaceAnswered(values: ScreenValues): ScreenStep {
-    if (values.currentOpenSurfaceState.kind === 'closed') return unchanged(values)
-    return moved(values, { currentOpenSurfaceState: { kind: 'closed' } })
-  }
+  const { SCREEN_VALUES_GUARDS, moved, windowRungConsumed, disarmed, dualCursorCleared, tooltipDismissed } = tools
 
   /** @purity pure */
   function surfaceClosed(values: ScreenValues): ScreenStep {
@@ -55,14 +65,6 @@ export function screenSurfaceHandlersOf(tools: ScreenFileTools) {
     return moved(values, { currentPropertiesPanelContentState: { kind: 'hidden' } })
   }
 
-  /** @purity pure */
-  function onSurfaceCloseAsked(values: ScreenValues, event: EventOf<'surfaceCloseAsked'>): ScreenStep {
-    if (SCREEN_VALUES_GUARDS.isHelpTarget(event)) return windowHidden(values, 'currentHelpDisplayState')
-    if (SCREEN_VALUES_GUARDS.isSurfaceTarget(event)) return surfaceClosed(values)
-    if (SCREEN_VALUES_GUARDS.isPanelTarget(event)) return propertiesPutAway(values)
-    return unchanged(values)
-  }
-
   // Spec: T-280, IN-4, RG-16, IMPS-1498, IMPS-1867
   /** @purity pure */
   function onEscapePressed(values: ScreenValues, event: EventOf<'escapePressed'>): ScreenStep {
@@ -78,61 +80,7 @@ export function screenSurfaceHandlersOf(tools: ScreenFileTools) {
     return unchanged(values)
   }
 
-  // Spec: IMPS-82, IMPS-83, IMPS-84, IMPS-85
-  /** @purity pure */
-  function onSettingsEntryPressed(values: ScreenValues): ScreenStep {
-    const properties = values.currentPropertiesPanelContentState
-    if (properties.kind === 'documentSettingsDisplayed') {
-      return moved(values, { currentPropertiesPanelContentState: { kind: 'hidden' } })
-    }
-    return moved(values, { currentPropertiesPanelContentState: { kind: 'documentSettingsDisplayed' } })
-  }
-
-  // Spec: IMPS-94
-  /** @purity pure */
-  function onPropertiesOfChoiceAsked(
-    values: ScreenValues,
-    event: EventOf<'propertiesOfChoiceAsked'>,
-  ): ScreenStep {
-    return moved(values, { currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: event.subject } })
-  }
-
-  // Spec: IMPS-96, IMPS-86, IMPS-93, IMPS-95
-  /** @purity pure */
-  function onSelectionMoved(values: ScreenValues, event: EventOf<'selectionMoved'>): ScreenStep {
-    if (values.currentPropertiesPanelContentState.kind === 'hidden') return unchanged(values)
-    if (!SCREEN_VALUES_GUARDS.hasChoice(event)) return unchanged(values)
-    return moved(values, { currentPropertiesPanelContentState: { kind: 'selectionDisplayed', subject: event.subject } })
-  }
-
-  // Spec: IMPS-1910, IMPS-1911
-  /** @purity pure */
-  function onCreatedNameSettled(values: ScreenValues): ScreenStep {
-    const effects: readonly ScreenValuesEffect[] = [{ type: 'clearSelection' }]
-    if (values.currentPropertiesPanelContentState.kind === 'hidden') return stayed(values, effects)
-    return moved(values, { currentPropertiesPanelContentState: { kind: 'hidden' } }, effects)
-  }
-
-  // Spec: IMPS-1877
-  /** @purity pure */
-  function onSettleKeyPressed(values: ScreenValues, event: EventOf<'settleKeyPressed'>): ScreenStep {
-    if (values.currentPropertiesPanelContentState.kind === 'hidden') return unchanged(values)
-    if (SCREEN_VALUES_GUARDS.hasSurfaceOrConfirmation(event) || SCREEN_VALUES_GUARDS.hasUnsettledEntry(event)) {
-      return unchanged(values)
-    }
-    return propertiesPutAway(values)
-  }
-
   return {
-    surfaceEntryPressed: onSurfaceOpened,
-    surfaceRaisedByFlow: onSurfaceOpened,
-    flowSurfaceAnswered: onFlowSurfaceAnswered,
-    surfaceCloseAsked: onSurfaceCloseAsked,
     escapePressed: onEscapePressed,
-    settingsEntryPressed: onSettingsEntryPressed,
-    propertiesOfChoiceAsked: onPropertiesOfChoiceAsked,
-    selectionMoved: onSelectionMoved,
-    createdNameSettled: onCreatedNameSettled,
-    settleKeyPressed: onSettleKeyPressed,
   } satisfies Partial<ScreenStepsByEvent>
 }

@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 218 | 1467 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 316 | 5325 | 0 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 317 | 5326 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1158 | 14510 | 12 | 1 | 14 | 9 |
+| **all** | | | 1159 | 14511 | 12 | 1 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -78,12 +78,12 @@ named either way: 9 of 12.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (316) -- listing only
+## 6. The unit files kept for now (317) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 63 of 316.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 64 of 317.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -302,6 +302,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/rvf-46-entity-reads-are-made-once.test.ts` | DaySpanTooWide (class), dayFromSerial (pure), dayOf (pure), instantOnSide (pure), instantOnSideReader (pure), serial (pure), standardTimeZoneKeyOf (pure), viewWallReader (pure), workingCalendarOf (pure), workingDayShiftOf (pure), workingTimeCounterOf (pure) | - | FR-011, FR-012, FR-054, FR-156, T-214 |
 | `tests/unit/rvf-50-calendar-walks-answer-their-failures.test.ts` | DaySpanTooWide (class), NoWorkingDayReached (class), actualMinutesOf (pure), dateFromWorkingDays (pure), dayFromSerial (pure), editCalendar (pure), instantAfterWorkingMinutes (pure), isWorkingDay (pure), lastDayForLength (pure), nextWorkingDay (pure), serial (pure), workingCalendarOf (pure), workingDayShiftOf (pure), workingDayWalkerOf (pure), workingMinutesBetween (pure) | - | FR-011, FR-088, T-064, T-214 |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | dayFromSerial (pure), serial (pure), serialOf (pure), serialOfDay (pure), utcWeekdayIndexOfSerial (pure) | yes | FR-017, FR-054 |
+| `tests/unit/s2-legacy-surface-step.test.ts` | stepScreenValues (pure) | yes | T-280 |
 | `tests/unit/sf-11-the-session-entry-runs-one-event-to-completion.test.ts` | sessionQueueOf (non-pure) | - | 4 rows |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | blankTaskStyle (pure), frameLoop (non-pure) | - | FR-004, FR-018, FR-029, FR-032, FR-085, T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 |
 | `tests/unit/t-020a-plan-actual-guides.test.ts` | - | - | FR-084, T-020a |
@@ -371,7 +372,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-241-export-scene.test.ts` | beneathAndMarqueeOverlayShowerOf (non-pure), drawnPictureHoldOf (non-pure), exportScene (semi-pure-mutable), frameValuesHoldOf (non-pure), owedOnNextFrameHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNoticesHoldOf (non-pure) | - | FR-080 |
 | `tests/unit/uf-244-default-browser.test.ts` | browserToolOf (pure), openPageResultOf (non-pure) | - | 4 rows |
 | `tests/unit/uf-245-page-admission.test.ts` | isOlder (pure), isPlainRecord (pure), isTakenOrigin (pure), pageAdmissionOf (pure), parsedJsonOf (pure), presentedKeyOf (pure), semverNumbersOf (pure) | yes | 4 rows |
-| `tests/unit/uf-246-text-entry-surfaces.test.ts` | advanceScreenSession (pure), textEntrySurfaceHandlersOf (pure) | yes | 9 rows |
+| `tests/unit/uf-246-text-entry-surfaces.test.ts` | advanceScreenSession (pure) | yes | 10 rows |
 | `tests/unit/uf-257-web-socket-link.test.ts` | closeWebSocket (non-pure), openWebSocket (non-pure), receiveChunk (non-pure), sendPing (non-pure), sendText (non-pure) | - | 2 rows |
 | `tests/unit/uf-269-transient-cues.test.ts` | showDropCue (non-pure), showJumpRipple (non-pure), showUnpressableWords (non-pure), startJumpRipple (non-pure) | - | T-206 |
 | `tests/unit/uf-27-28-29.test.ts` | applyDocumentChange (non-pure), displayRatioOf (pure), documentFromJson (pure), emptyChangeWatchers (pure), emptySelection (pure), frameLoop (non-pure), geometryFromLayout (pure), installAgentApi (non-pure), layoutFromSchedule (pure), mspdiFromDocument (pure), notifyChangeWatchers (non-pure), regionsFromScreen (pure), selectionWith (pure), unwatchChanges (non-pure) | - | FR-012, FR-021, FR-022, FR-025, FR-027, FR-028, FR-031, FR-035, FR-039, FR-052, FR-063, FR-065, FR-080, NFR-011, UC-012, T-024, T-027, T-037, T-060, T-107, T-203, T-204, T-332 |
@@ -1444,6 +1445,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/rvf-46-entity-reads-are-made-once.test.ts` | 8 | FR-011, FR-012, FR-054, FR-156 | - | T-214 | WC-8, WH-3, WH-4, WH-5 | - | - | - | - |
 | `tests/unit/rvf-50-calendar-walks-answer-their-failures.test.ts` | 7 | FR-011, FR-088 | - | T-064, T-214 | AT-73, CM-39, IV-14, IV-17, S-106 | - | - | - | - |
 | `tests/unit/rvf-61-one-day-serial.test.ts` | 4 | FR-017, FR-054 | - | - | - | - | - | - | - |
+| `tests/unit/s2-legacy-surface-step.test.ts` | 1 | - | - | T-280 | SF-12, SF-13, SF-15, SF-16, SF-17, SF-18 | - | - | - | - |
 | `tests/unit/sf-11-the-session-entry-runs-one-event-to-completion.test.ts` | 10 | - | - | - | SF-11, UF-48, UF-123, UF-223 | - | - | - | - |
 | `tests/unit/t-015-t-051-the-four-folding-controls.test.ts` | 53 | FR-004, FR-018, FR-029, FR-032, FR-085 | - | T-015, T-051, T-109, T-202, T-203, T-233, T-305, T-328, T-329 | AT-153, HF-1, HF-2, HF-3, HF-10, HF-11, HF-12, HF-13, HF-14, HF-16, HF-17, HF-18, HF-20, HR-1, HR-1a, HR-2, HR-3, HR-4, HR-5, HR-6, HR-7, IC-82, IC-106, IN-1, OP-10, RS-28, RS-31, RS-32, TD-1, TD-2 | - | - | - | - |
 | `tests/unit/t-020a-plan-actual-guides.test.ts` | 6 | FR-084 | - | T-020a | GD-1, GD-2, GD-3, GD-4, GD-5, GD-7, S-103, S-104, S-105 | - | - | - | - |
@@ -1513,7 +1515,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-241-export-scene.test.ts` | 17 | FR-080 | - | - | BO-1, EP-8, EP-11, EP-12, FX-1, FX-2, IX-4, IX-12, IX-13, IX-16, S-81, S-89, S-518, S-519, ST-7, UF-241, WM-1, WM-2 | - | - | - | - |
 | `tests/unit/uf-244-default-browser.test.ts` | 8 | - | - | - | AG-12, AM-37, AV-24, UF-244 | - | - | - | - |
 | `tests/unit/uf-245-page-admission.test.ts` | 16 | - | - | - | AG-12, AM-1, AM-2, UF-245 | - | - | - | - |
-| `tests/unit/uf-246-text-entry-surfaces.test.ts` | 5 | - | - | - | AG-14, RS-41, RS-99, U-60, U-69, UF-246, WM-8, WM-9, WM-10 | - | - | - | - |
+| `tests/unit/uf-246-text-entry-surfaces.test.ts` | 5 | - | - | - | AG-14, RS-41, RS-99, SF-12, U-60, U-69, UF-246, WM-8, WM-9, WM-10 | - | - | - | - |
 | `tests/unit/uf-257-web-socket-link.test.ts` | 11 | - | - | - | AG-12, UF-257 | - | - | - | - |
 | `tests/unit/uf-269-transient-cues.test.ts` | 13 | - | - | T-206 | CU-3, DC-3, EL-17, OP-17, S-557, S-558, S-559, SE-4, SE-5, SJ-10, UF-269 | - | - | - | - |
 | `tests/unit/uf-27-28-29.test.ts` | 84 | FR-012, FR-021, FR-022, FR-025, FR-027, FR-028, FR-031, FR-035, FR-039, FR-052, FR-063, FR-065, FR-080, NFR-011, UC-012 | - | T-024, T-027, T-037, T-060, T-107, T-203, T-204, T-332 | AG-1, AG-2, AG-3, AG-4, AG-6, AG-7, AG-8, AG-9, AG-9a, AG-10, AG-12, AM-1, AM-2, AM-3, AM-4, AM-5, AM-7, AM-8, AM-11, AM-12, AM-13, AM-14, AM-15, AM-16, AM-17, AM-30, AM-36, AM-37, AT-140, AV-3, AV-14, AV-22, AV-39, BO-1, BT-4, CS-1, CS-2, CS-3, DR-4, IF-6, IF-7, IF-8, IN-1a, IO-3, IO-4, LY-5, NT-1, PI-15, PI-17, S-77, S-78, S-81, S-94, S-95, S-97, S-98, S-217, S-428, SF-10, SJ-2, SJ-5, SJ-6, SL-7b, U-61, UF-27, UF-28, UF-29, UN-8, UN-9, UN-13, UN-16, WS-1, WS-2, WS-3, WS-4, WS-5, WS-7, WY-2 | - | - | - | - |

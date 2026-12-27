@@ -25,7 +25,6 @@ import { screenDraftHandlersOf, screenDraftsPartsOf, SCREEN_DRAFTS_TABLE_EVENTS,
 import { screenSurfaceHandlersOf, screenSurfacesPartsOf, SCREEN_SURFACES_TABLE_EVENTS, type ScreenSurfacesTableEvent } from './screen-surfaces'
 import { screenWindowHandlersOf, screenWindowsPartsOf, SCREEN_WINDOWS_TABLE_EVENTS, type ScreenWindowsTableEvent } from './screen-windows'
 import { type EffectBuilders, NO_EFFECTS, regionTable, type RootBranch, type Step, stepByTable, type TablePartsFor, unchanged } from '../step-by-table/step-by-table'
-import { textEntrySurfaceHandlersOf, type TextEntrySurfaceTools } from './text-entry-surfaces'
 
 export interface PropertiesSubject {
   readonly selection: Selection
@@ -1853,9 +1852,8 @@ export type ScreenStepsByEvent = {
 export interface ScreenFileTools {
   readonly SCREEN_VALUES_GUARDS: typeof SCREEN_VALUES_GUARDS
   readonly SCREEN_VALUES_INITIAL_CHILDREN: typeof SCREEN_VALUES_INITIAL_CHILDREN
-  readonly moved: TextEntrySurfaceTools['moved']
-  readonly stayed: TextEntrySurfaceTools['stayed']
-  readonly surfaceOpenedOver: TextEntrySurfaceTools['surfaceOpenedOver']
+  readonly moved: (values: ScreenValues, patch: Partial<ScreenValues>, effects?: readonly ScreenValuesEffect[]) => ScreenStep
+  readonly stayed: (values: ScreenValues, effects: readonly ScreenValuesEffect[]) => ScreenStep
   readonly windowHidden: (values: ScreenValues, key: ToggleableWindowKey) => ScreenStep
   readonly windowRungConsumed: (values: ScreenValues, key: ToggleableWindowKey) => ScreenStep
   readonly disarmed: (values: ScreenValues) => ScreenStep
@@ -1888,21 +1886,6 @@ function moved(
 /** @purity pure */
 function stayed(values: ScreenValues, effects: readonly ScreenValuesEffect[]): ScreenStep {
   return { state: values, effects }
-}
-
-// Spec: IMPS-1162
-// Why: an entrance pressed over a surface awaiting its answer is told; one raised by the flow is not.
-/** @purity pure */
-function surfaceOpenedOver(values: ScreenValues, surfaceName: string, isPressed: boolean, isAnother: boolean): ScreenStep {
-  const surface = values.currentOpenSurfaceState
-  if (surface.kind === 'closed') return moved(values, { currentOpenSurfaceState: { kind: 'open', surfaceName } })
-  if (!isAnother) return unchanged(values)
-  if (SCREEN_VALUES_GUARDS.isFlowAwaitingAnswer(values)) {
-    return isPressed ? stayed(values, [{ type: 'raiseNotice', reason: 'RS-27' }]) : unchanged(values)
-  }
-  return moved(values, { currentOpenSurfaceState: { kind: 'open', surfaceName } }, [
-    { type: 'tellFlowSurfaceClosed', surfaceName: surface.surfaceName },
-  ])
 }
 
 /** @purity pure */
@@ -1961,9 +1944,6 @@ function windowRungConsumed(values: ScreenValues, key: ToggleableWindowKey): Scr
   return isWindowStandingIn(values, key) ? windowHidden(values, key) : unchanged(values)
 }
 
-// Spec: UF-246
-const TEXT_ENTRY_SURFACE_HANDLERS = textEntrySurfaceHandlersOf({ guards: SCREEN_VALUES_GUARDS, moved, stayed, surfaceOpenedOver })
-
 // Why: the guard language's calendarDraftRefusals (WC-10); an untouched draft carries none.
 /** @purity pure */
 function calendarDraftRefusals(calendarDraft: CalendarDraft | null): readonly CalendarDraftRefusal[] {
@@ -1988,7 +1968,6 @@ const SCREEN_FILE_TOOLS: ScreenFileTools = {
   SCREEN_VALUES_INITIAL_CHILDREN,
   moved,
   stayed,
-  surfaceOpenedOver,
   windowHidden,
   windowRungConsumed,
   disarmed,
@@ -2007,7 +1986,6 @@ const DISPLAY_HANDLERS = screenDisplayHandlersOf(SCREEN_FILE_TOOLS)
 const HANDLERS: Omit<ScreenStepsByEvent, TableEvent['type']> = {
   ...WINDOW_HANDLERS,
   ...SURFACE_HANDLERS,
-  ...TEXT_ENTRY_SURFACE_HANDLERS,
   ...DRAFT_HANDLERS,
   ...ARMING_AND_CURSOR_HANDLERS,
   ...DISPLAY_HANDLERS,
@@ -2041,7 +2019,7 @@ const TABLE_PARTS = {
 /** @purity pure */
 function stepOf(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
   if (TABLE_EVENT_TYPES.has(event.type)) return stepByTable(REGION_TABLE, TABLE_PARTS, values, event as TableEvent)
-  const handler = HANDLERS[event.type] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
+  const handler = HANDLERS[event.type as Exclude<ScreenValuesEvent['type'], TableEvent['type']>] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
   return handler(values, event)
 }
 
