@@ -16,8 +16,7 @@ import type {
 } from './screen-values'
 import { stepByTable, type TablePartsFor } from '../step-by-table/step-by-table'
 
-// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable.
-// armEntryPressed is stepped by the table too, through its handler below, which first refuses an event without its shape.
+// Why: armEntryPressed is stepped by the table too, through its handler, which first refuses an event without its shape.
 export const SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS = [
   'dualCursorEntryPressed',
   'guideCursorEntryPressed',
@@ -45,7 +44,6 @@ function guideCursorModeAfter(values: ScreenValues, event: EventOf<'guideCursorE
 }
 
 // Spec: SF-12, SF-15, SF-16, T-280, DC-1, DC-2, DC-9, FR-048, EL-16, EL-17, SJ-10, OP-17, S-65, S-66, IMPS-1503, IMPS-858, IMPS-859
-// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
 const ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> = {
   carried: {
     // Why: a dualCursorPlaced cell stands only below `on` (T-280), so the state before the event is `on` there.
@@ -72,14 +70,12 @@ const ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenArmi
   },
 }
 
-// Why: the skeleton builds every file's parts from the tools; these parts read none, so the one value is shared.
 /** @purity pure */
 export function screenArmingAndCursorsPartsOf(_tools: ScreenFileTools): TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> {
   return ARMING_AND_CURSORS_PARTS
 }
 
-// Why: the press translation (screen-state-input.ts) carries shapeKind with taskShapeArmed and glyph with
-// milestoneShapeArmed every time; the carried fields are nullable only because the event table is generated whole (RVF-50).
+// Why: the press translation always carries the shape or glyph; the fields are nullable only because the event table is generated whole (RVF-50).
 /** @purity pure */
 function armEntryCarried(event: EventOf<'armEntryPressed'>): EventOf<'armEntryPressed'> {
   if (event.armKind === 'taskShapeArmed' && event.shapeKind === null) throw new RangeError('armEntryPressed carries no shapeKind')
@@ -92,7 +88,6 @@ export function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) {
   const { REGION_TABLE } = tools
 
   // Spec: SF-12, T-280, IMPS-1497, IMPS-1498, IMPS-1499, IMPS-1500, IMPS-1501, IMPS-1502, IMPS-1890, IMPS-1891, IMPS-1892, SP-1, SP-2, SP-3, SP-4, UN-11, PTL-1, PTL-2, IMPS-1423
-  // Why: the cells need no part (the shape and the glyph are the event's); only the refusal of a missing one stays by hand.
   /** @purity pure */
   function onArmEntryPressed(values: ScreenValues, event: EventOf<'armEntryPressed'>): ScreenStep {
     return stepByTable(REGION_TABLE, ARMING_AND_CURSORS_PARTS, values, armEntryCarried(event))
