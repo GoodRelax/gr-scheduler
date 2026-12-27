@@ -24,23 +24,23 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `actualLastDay` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#actualLastDay` | PI-1 | 実績の最後の日。 |
 | `actualLengthOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#actualLengthOf` | PI-1 | 実績の長さ。 |
 | `actualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#actualMinutesOf` | PI-1 | 実績の長さ（分）。 |
-| `Assignment` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Assignment` | -- | interface Assignment |
-| `BaselineTask` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#BaselineTask` | -- | interface BaselineTask |
+| `Assignment` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Assignment` | PI-1 | 型。 |
+| `BaselineTask` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#BaselineTask` | PI-1 | 型。 |
 | `blankTaskStyle` | entry | function | `src/entity/document-model/schedule/schedule.ts#blankTaskStyle` | PI-1 | 色も形も誰も選んでいない `Task` の見た目 —— テーマの塗りと線、1 px の線、その種の既定の形（`AT-100`・`AT-101`） |
 | `blockerRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#blockerRowOf` | PI-1 | 診断阻害の原因の別（`AV-30` の `causeType`）から 表 T-316 の行（`DW-1`〜`DW-3`）を返す。 |
 | `Bottleneck` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#Bottleneck` | PI-1 | 型。 |
 | `bySiblingIndex` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#bySiblingIndex` | PI-1 | 兄弟のタスクグループの並びの比べ方 —— `siblingIndex` の小さい順、持たないものは後ろに配列の順（`AT-55`） |
-| `Calendar` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Calendar` | -- | interface Calendar |
-| `CalendarDay` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#CalendarDay` | -- | interface CalendarDay |
+| `Calendar` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Calendar` | PI-1 | 型。 |
+| `CalendarDay` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#CalendarDay` | PI-1 | 型。 |
 | `calendarDaysBetween` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#calendarDaysBetween` | PI-1 | 2 つの日付のあいだの**暦日**数。 |
 | `CalendarSpan` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#CalendarSpan` | -- | interface CalendarSpan |
 | `calendarSpanOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#calendarSpanOf` | PI-1 | 2 つの日のあいだの年・月・日と暦日数。 |
 | `Color` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Color` | PI-1 | 型。 |
 | `ColorSide` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ColorSide` | -- | interface ColorSide |
-| `COLUMN_DEFAULTS` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#COLUMN_DEFAULTS` | -- | const COLUMN_DEFAULTS: |
-| `COLUMN_SHAPES` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#COLUMN_SHAPES` | -- | const COLUMN_SHAPES: |
+| `COLUMN_DEFAULTS` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#COLUMN_DEFAULTS` | PI-1 | 列の既定値（表 T-058）。 |
+| `COLUMN_SHAPES` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#COLUMN_SHAPES` | PI-1 | エンティティごとの列の形（表 T-058 の型の欄と、表 T-016 の入力の型）。 |
 | `ColumnShape` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ColumnShape` | PI-1 | 型。 |
-| `CommentBox` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#CommentBox` | -- | interface CommentBox |
+| `CommentBox` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#CommentBox` | PI-1 | 型。 |
 | `CommentBoxSearchRow` | entry | type | `src/entity/document-model/schedule/schedule-search.ts#CommentBoxSearchRow` | PI-1 | 型。 |
 | `commentBoxShownDateOf` | entry | function | `src/entity/document-model/schedule/schedule-search.ts#commentBoxShownDateOf` | PI-1 | コメントボックスの線先が今立つ所の日時（吸着していれば吸着先のその点、していなければ自由点の `dateTime`、`FR-019`）。 |
 | `CommentBoxStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#CommentBoxStyle` | PI-1 | 型。 |
@@ -66,7 +66,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOf` | PI-1 | 日付の字面を日にする。 |
 | `dayOfInstant` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOfInstant` | PI-1 | 瞬間が落ちる日（開始の側の読み）。 |
 | `DaySpanTooWide` | entry | class | `src/entity/document-model/schedule/working-calendar.ts#DaySpanTooWide` | PI-1 | 例外の型 —— 数える 2 つの日が、受け入れる範囲（表 T-214）より離れている |
-| `DEFAULT_CALENDAR_VALUES` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#DEFAULT_CALENDAR_VALUES` | -- | const DEFAULT_CALENDAR_VALUES: |
+| `DEFAULT_CALENDAR_VALUES` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#DEFAULT_CALENDAR_VALUES` | PI-1 | 既定のカレンダーの値（表 T-209 の行、`FR-054`）。 |
 | `defaultFinishTimeOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#defaultFinishTimeOf` | PI-1 | 文書の既定の終了時刻。 |
 | `defaultStartTimeOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#defaultStartTimeOf` | PI-1 | 文書の既定の開始時刻。 |
 | `DELAY_FIX_KINDS` | entry | const | `src/entity/document-model/schedule/delay-fixes.ts#DELAY_FIX_KINDS` | PI-1 | 表 T-373 の修正方法を、表 T-374 の既定の並びの順に並べたもの |
@@ -117,7 +117,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `edgeInstantOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#edgeInstantOf` | PI-1 | タスクグループレーンズに描く端（予定バー・実績バーの左右の端、期限、変更前の予定の輪郭の左右の端）が時間軸に立つ瞬間（分）。 |
 | `EndTaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EndTaskDelay` | PI-1 | 型。 |
 | `EntityRows` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#EntityRows` | -- | interface EntityRows |
-| `Exception` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Exception` | -- | interface Exception |
+| `Exception` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Exception` | PI-1 | 型。 |
 | `FindingReason` | entry | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingReason` | PI-1 | 型。 |
 | `findingReasonRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#findingReasonRowOf` | PI-1 | 指摘の観点の名から 表 T-310・T-311・T-312 の行を返す。 |
 | `finishSideDayFrom` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#finishSideDayFrom` | PI-1 | `finishSideDayOf` と同じ日を、読み手が既に読んだその字の日（`dayOf` の答え）から数える。 |
@@ -126,7 +126,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `FixLogWriter` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogWriter` | PI-1 | 型。 |
 | `FixProposalRow` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixProposalRow` | PI-1 | 型。 |
 | `ForeignKeyColumn` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ForeignKeyColumn` | -- | interface ForeignKeyColumn |
-| `HighlightBox` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#HighlightBox` | -- | interface HighlightBox |
+| `HighlightBox` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#HighlightBox` | PI-1 | 型。 |
 | `HighlightBoxStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#HighlightBoxStyle` | PI-1 | 型。 |
 | `hslOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#hslOf` | PI-1 | `#rrggbb` を HSL で読む。 |
 | `ImportOrigin` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ImportOrigin` | PI-1 | 型。 |
@@ -183,11 +183,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ProgressMarker` | entry | type | `src/entity/document-model/schedule/task-delay.ts#ProgressMarker` | -- | type ProgressMarker = 'PM-1a' \| 'PM-1' \| 'PM-2' \| 'PM-3' \| 'PM-4' \| 'DG-1' \| 'DG-2' \| 'DG-3' |
 | `progressMarkerOf` | entry | function | `src/entity/document-model/schedule/task-delay.ts#progressMarkerOf` | PI-1 | 進捗ステータスマークの値を 1 つ求める（`FR-013` の 表 T-021、遅延診断の行を受ければ `FR-133` の 表 T-315 の優先順）。 |
 | `progressPointDayOf` | entry | function | `src/entity/document-model/schedule/plan-actual-state.ts#progressPointDayOf` | PI-1 | 表 T-022 の頂点を打つ日。 |
-| `Project` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Project` | -- | interface Project |
+| `Project` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Project` | PI-1 | 型。 |
 | `projectOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#projectOf` | PI-1 | スケジュールデータの `project` を読む |
 | `propertyRowOf` | entry | function | `src/entity/document-model/schedule/delay-fix-methods.ts#propertyRowOf` | PI-1 | 修正案のプロパティの名（`AV-34` の `propertyField`）から 表 T-016 の行を返す。 |
 | `proposeDelayFixes` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#proposeDelayFixes` | PI-1 | 遅延診断の指摘（表 T-317 の `DX-3`）ごとに、表 T-373 の修正方法で修正案の行を作る（`FR-155`）。 |
-| `Resource` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Resource` | -- | interface Resource |
+| `Resource` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Resource` | PI-1 | 型。 |
 | `reversedActualMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#reversedActualMinutesOf` | PI-1 | 終わりが始まりより前の実績の長さ（分、`FR-011` の数え方）。 |
 | `rowsInTreeOrder` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#rowsInTreeOrder` | PI-1 | 行の並びを、親を指すキーと兄弟の順位でたどった木の順（深さ優先、親の後に子）に並べる。 |
 | `ScheduleData` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#ScheduleData` | PI-1 | 型。 |
@@ -208,11 +208,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `StoredText` | entry | type | `src/entity/document-model/schedule/calendar-day.ts#StoredText` | PI-1 | 型。 |
 | `Stroke` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Stroke` | PI-1 | 型。 |
 | `SystemTimeZone` | entry | interface | `src/entity/document-model/schedule/time-zone.ts#SystemTimeZone` | PI-1 | 型。 |
-| `Task` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Task` | -- | interface Task |
+| `Task` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Task` | PI-1 | 型。 |
 | `taskByUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskByUid` | PI-1 | `uid` で引く。 |
 | `TaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TaskDelay` | PI-1 | 型。 |
 | `TaskDiagnosisMark` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TaskDiagnosisMark` | PI-1 | 型。 |
-| `TaskGroup` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroup` | -- | interface TaskGroup |
+| `TaskGroup` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroup` | PI-1 | 型。 |
 | `TaskGroupColor` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroupColor` | -- | type TaskGroupColor = Color |
 | `taskGroupDepthOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskGroupDepthOf` | PI-1 | タスクグループの深さ（最上位が 1）。 |
 | `taskGroupNameOf` | entry | function | `src/entity/document-model/schedule/task-group-names.ts#taskGroupNameOf` | PI-1 | タスクグループ名を `AT-53` と `AT-54` から導く。 |
@@ -243,13 +243,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `viewWallOfDataWall` | entry | function | `src/entity/document-model/schedule/time-zone.ts#viewWallOfDataWall` | PI-1 | スケジュールデータの壁時計の分を、見せる基準の壁時計の分へ（同じ鍵なら換算しない） |
 | `viewWallReader` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#viewWallReader` | PI-1 | スケジュールデータの壁時計の分を、見せる基準（`S-574`）の壁時計の分へ換える読み手。 |
 | `wbsNestingOf` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#wbsNestingOf` | PI-1 | タスクの WBS の木の深さと親の循環（`IV-4`）。 |
-| `WeekDay` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#WeekDay` | -- | interface WeekDay |
+| `WeekDay` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#WeekDay` | PI-1 | 型。 |
 | `weekDayOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#weekDayOf` | PI-1 | 時間帯も持ち回りも持たない曜日の行。 |
 | `withCompletedCustomColors` | entry | function | `src/entity/document-model/schedule/stored-color.ts#withCompletedCustomColors` | PI-1 | 片側が未定義のカスタムカラーを、受けた所で `CV-3` で導いて埋める（導いた側に印を付ける）。 |
 | `withoutDependencyAt` | entry | function | `src/entity/document-model/schedule/schedule.ts#withoutDependencyAt` | PI-1 | `Task` の依存の並びから、1 つの先行から来る線のうち順で名指した 1 本を除く（表 T-108 の `CM-93`）。 |
 | `withPredecessorLinks` | entry | function | `src/entity/document-model/schedule/schedule.ts#withPredecessorLinks` | PI-1 | `Task` の先行の依存の並びを差し替える。 |
 | `WORKING_DAY_LAG_FORMAT` | entry | const | `src/entity/document-model/schedule/working-calendar.ts#WORKING_DAY_LAG_FORMAT` | PI-1 | `GRS` が解するラグの形式 `7`（`FR-009`・`AT-48`） |
-| `WorkingCalendar` | entry | interface | `src/entity/document-model/schedule/working-calendar.ts#WorkingCalendar` | -- | interface WorkingCalendar |
+| `WorkingCalendar` | entry | interface | `src/entity/document-model/schedule/working-calendar.ts#WorkingCalendar` | PI-1 | 型。 |
 | `workingCalendarOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#workingCalendarOf` | PI-1 | 文書の暦を解く。 |
 | `workingDaysBetween` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#workingDaysBetween` | PI-1 | 2 つの日付のあいだの稼働日数。 |
 | `WorkingDayShift` | entry | interface | `src/entity/document-model/schedule/working-calendar.ts#WorkingDayShift` | PI-1 | 型 —— `workingDayShiftOf` の答え |
@@ -381,12 +381,12 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `pinnedTaskGroupIdsOf` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#pinnedTaskGroupIdsOf` | PI-2 | `pinnedTaskGroupIds` を読む。 |
 | `ResourceTableWindow` | entry | interface | `src/entity/document-model/document-settings/document-settings.ts#ResourceTableWindow` | PI-2 | 型。 |
 | `scrollPositionOf` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#scrollPositionOf` | PI-2 | 左の端と上の端の値から `scrollPosition` を作る。 |
-| `SETTINGS_BOUNDS` | entry | const | `src/entity/document-model/document-settings/document-settings.ts#SETTINGS_BOUNDS` | -- | const SETTINGS_BOUNDS: Readonly<Record<string, SettingsBound>> = |
+| `SETTINGS_BOUNDS` | entry | const | `src/entity/document-model/document-settings/document-settings.ts#SETTINGS_BOUNDS` | PI-2 | 原稿を刷った単独の下限と上限（表 T-220 の `IV-16`） |
 | `SETTINGS_CONSTANTS` | entry | const | `src/entity/document-model/document-settings/document-settings.ts#SETTINGS_CONSTANTS` | PI-2 | 成果物に埋め込む定数。 |
-| `SETTINGS_DEFAULTS` | entry | const | `src/entity/document-model/document-settings/document-settings.ts#SETTINGS_DEFAULTS` | -- | const SETTINGS_DEFAULTS: Readonly<Record<string, unknown>> = |
-| `SETTINGS_DERIVED` | entry | const | `src/entity/document-model/document-settings/document-settings.ts#SETTINGS_DERIVED` | -- | const SETTINGS_DERIVED = |
+| `SETTINGS_DEFAULTS` | entry | const | `src/entity/document-model/document-settings/document-settings.ts#SETTINGS_DEFAULTS` | PI-2 | 原稿を刷った既定値（`_assets/tbl-settings.md`） |
+| `SETTINGS_DERIVED` | entry | const | `src/entity/document-model/document-settings/document-settings.ts#SETTINGS_DERIVED` | PI-2 | 原稿を刷った、他の鍵の式で書かれた既定値（`FR-039`）。 |
 | `SettingsBound` | entry | interface | `src/entity/document-model/document-settings/document-settings.ts#SettingsBound` | -- | interface SettingsBound |
-| `SettingsBoundToken` | entry | type | `src/entity/document-model/document-settings/document-settings.ts#SettingsBoundToken` | -- | type SettingsBoundToken = \| { readonly key: string } \| { readonly num: number } \| { readonly op: '+' \| '-' \| '*' \| '/' } export interface SettingsBound |
+| `SettingsBoundToken` | entry | type | `src/entity/document-model/document-settings/document-settings.ts#SettingsBoundToken` | PI-2 | 型。 |
 | `StoredTopEdge` | entry | type | `src/entity/document-model/document-settings/document-settings.ts#StoredTopEdge` | PI-2 | 型。 |
 | `storedTopEdgeOf` | entry | function | `src/entity/document-model/document-settings/document-settings.ts#storedTopEdgeOf` | PI-2 | 上の端だけを `scrollPosition` の形にする（タスクグループだけを回すスクロール、`HF-15`）。 |
 | `StoredViewPlace` | entry | interface | `src/entity/document-model/document-settings/document-settings.ts#StoredViewPlace` | PI-2 | 型。 |
@@ -404,7 +404,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `advancedStamp` | entry | function | `src/entity/document-model/document-stamp/document-stamp.ts#advancedStamp` | PI-3 | 版を進める |
-| `ChangeLogEntry` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#ChangeLogEntry` | -- | interface ChangeLogEntry |
+| `ChangeLogEntry` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#ChangeLogEntry` | PI-3 | 型。 |
 | `DocumentStamp` | entry | interface | `src/entity/document-model/document-stamp/document-stamp.ts#DocumentStamp` | PI-3 | 型。 |
 | `Editor` | entry | type | `src/entity/document-model/document-stamp/document-stamp.ts#Editor` | PI-3 | 型。 |
 | `isStampMatched` | entry | function | `src/entity/document-model/document-stamp/document-stamp.ts#isStampMatched` | PI-3 | 照合。 |
@@ -414,13 +414,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `EditHistory` | entry | interface | `src/entity/document-model/edit-history/edit-history.ts#EditHistory` | PI-4 | 型 |
-| `emptyHistory` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#emptyHistory` | -- | function emptyHistory<TStep>(): EditHistory<TStep> |
-| `HistoryLimits` | entry | interface | `src/entity/document-model/edit-history/edit-history.ts#HistoryLimits` | -- | interface HistoryLimits |
+| `emptyHistory` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#emptyHistory` | PI-4 | 空の履歴を作る |
+| `HistoryLimits` | entry | interface | `src/entity/document-model/edit-history/edit-history.ts#HistoryLimits` | PI-4 | 型。 |
 | `HistoryMove` | entry | interface | `src/entity/document-model/edit-history/edit-history.ts#HistoryMove` | -- | interface HistoryMove<TStep> |
 | `historyWithStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#historyWithStep` | PI-4 | 1 段積む |
 | `isFixBundleStanding` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#isFixBundleStanding` | PI-4 | `pure`。 |
 | `nextStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#nextStep` | PI-4 | function nextStep<TStep>( history: EditHistory<TStep>, leftBehind: (step: TStep) => TStep, ): HistoryMove<TStep> |
-| `NOT_STORED_LIMITS` | entry | const | `src/entity/document-model/edit-history/edit-history.ts#NOT_STORED_LIMITS` | -- | const NOT_STORED_LIMITS: |
+| `NOT_STORED_LIMITS` | entry | const | `src/entity/document-model/edit-history/edit-history.ts#NOT_STORED_LIMITS` | PI-4 | 履歴の上限の定数（`_assets/tbl-settings.md` の 表 T-206 の `S-94`・`S-95`）。 |
 | `previousStep` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#previousStep` | PI-4 | function previousStep<TStep>( history: EditHistory<TStep>, leftBehind: (step: TStep) => TStep, ): HistoryMove<TStep> |
 | `stepCount` | entry | function | `src/entity/document-model/edit-history/edit-history.ts#stepCount` | PI-4 | 元に戻せる段の数を答える。 |
 
@@ -470,7 +470,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `lengthTextOf` | entry | function | `src/entity/layout-engine/schedule-layout/name-label.ts#lengthTextOf` | PI-5 | 長さ（分）を `1d 2h`・`2h 30m`・`30m` の形で書く（`FR-158` の 表 T-375 の `TX-10`）。 |
 | `markerDiameterOf` | entry | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#markerDiameterOf` | PI-5 | 進捗ステータスマークの径。 |
 | `mayReachStackSafetyCap` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#mayReachStackSafetyCap` | PI-5 | 1 つのタスクグループに載る `Task` の数が `S-89` を超えるか。 |
-| `MilestoneGlyph` | entry | type | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#MilestoneGlyph` | -- | type MilestoneGlyph = NonNullable<TaskStyle['milestoneShape']> |
+| `MilestoneGlyph` | entry | type | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#MilestoneGlyph` | PI-5 | 型。 |
 | `MORE_ASSIGNEES_MARK` | entry | const | `src/entity/layout-engine/schedule-layout/assignee-label.ts#MORE_ASSIGNEES_MARK` | PI-5 | 担当ラベルが、主担当のほかにも出す担当がいるときに名の後に続ける印「, …」（`FR-059`）。 |
 | `NOT_STORED_LABEL_SIZES` | entry | const | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#NOT_STORED_LABEL_SIZES` | PI-5 | 表 T-206 の `S-196` と `S-233` を刷った定数。 |
 | `NOT_STORED_SIZES` | entry | const | `src/entity/layout-engine/schedule-layout/label-placement.ts#NOT_STORED_SIZES` | -- | const NOT_STORED_SIZES: |
@@ -479,7 +479,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `planDateText` | entry | function | `src/entity/layout-engine/schedule-layout/name-label.ts#planDateText` | PI-5 | 予定の 1 つの日を `ND-4`・`ND-5` の形で書く |
 | `RulerTier` | entry | type | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#RulerTier` | -- | type RulerTier = 'year' \| 'yearMonth' \| 'yearMonthWeek' \| 'yearMonthDayWeekday' \| 'dayHour' |
 | `rulerTierOf` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#rulerTierOf` | PI-5 | 目盛の段階（`FR-017` の 表 T-238 の段）を、1 日あたりの表示幅と設定から求める。 |
-| `ShapeKind` | entry | type | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#ShapeKind` | -- | type ShapeKind = NonNullable<TaskStyle['taskShape']> \| 'milestone' |
+| `ShapeKind` | entry | type | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#ShapeKind` | PI-5 | 型。 |
 | `shownSpanOf` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#shownSpanOf` | PI-5 | `Task Group Lanes` の左端の位置と、右端の 1 px 手前の位置が指す 2 つの日を求める。 |
 | `snapMinutesOf` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#snapMinutesOf` | PI-5 | 寄せの単位（分） —— `FR-103` の 表 T-378 の `SG-1`・`SG-2` |
 | `snappedInstantAtX` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#snappedInstantAtX` | PI-5 | 横の位置を、寄せの単位で寄せた瞬間（分）として読む（`FR-103`） |
@@ -487,9 +487,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskGroupAnchorIn` | entry | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#taskGroupAnchorIn` | PI-5 | 表示の上端の y を、`S-78` と `S-176` の組に直す —— 本コンポーネントの縦のスクロールの読み方の逆である。 |
 | `taskGroupIdsAtZoomY` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#taskGroupIdsAtZoomY` | PI-5 | その倍率で描くタスクグループの ID を、描く順（表 T-068 の `LC-9` の木の順）に並べた列。 |
 | `taskGroupIndexAtTopEdge` | entry | function | `src/entity/layout-engine/schedule-layout/task-group-scroll.ts#taskGroupIndexAtTopEdge` | PI-5 | 表示の上端の y が、スクロールするタスクグループのどれの区画に入るか（表 T-203 の `S-78` ・ `S-176`）。 |
-| `TaskGroupPlacement` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#TaskGroupPlacement` | -- | interface TaskGroupPlacement |
+| `TaskGroupPlacement` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#TaskGroupPlacement` | PI-5 | 型。 |
 | `taskGroupPlacesAtZoomY` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#taskGroupPlacesAtZoomY` | PI-5 | その倍率でのタスクグループの位置。 |
-| `TaskPlacement` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#TaskPlacement` | -- | interface TaskPlacement |
+| `TaskPlacement` | entry | interface | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#TaskPlacement` | PI-5 | 型。 |
 | `taskPlacement` | entry | function | `src/entity/layout-engine/schedule-layout/schedule-layout.ts#taskPlacement` | PI-5 | どこに載るか |
 | `thinEndHalfHeightOf` | entry | function | `src/entity/layout-engine/schedule-layout/shape-cross-sections.ts#thinEndHalfHeightOf` | PI-5 | 線だけの形（`--->` と端点スパン `SH-4`）の端の印の縦幅の半分 —— 矢じりの縦幅、端点スパンでは両端の点の径（`S-307`）。 |
 | `thresholdPxPerDayOf` | entry | function | `src/entity/layout-engine/schedule-layout/time-axis.ts#thresholdPxPerDayOf` | PI-5 | 1 日の幅を 表 T-205 のしきい値と比べる値へ直す（`FR-017` の式 —— 実効の文字の大きさ ÷ `S-8`） |
@@ -542,7 +542,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AnchorTarget` | entry | type | `src/entity/layout-engine/schedule-geometry/comment-box.ts#AnchorTarget` | -- | type AnchorTarget = \| |
 | `AnchorTaskFigure` | entry | type | `src/entity/layout-engine/schedule-geometry/comment-box.ts#AnchorTaskFigure` | -- | type AnchorTaskFigure = Extract<LeaderTarget, { readonly type: 'task' }>['snapPart'] |
 | `arrowHeadOf` | entry | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#arrowHeadOf` | PI-6 | 描いた依存線の矢じりの 3 点 —— 先端と、底辺の両端（高さは 表 T-201 の `S-19`、底辺は `S-300`）。 |
-| `BarGeometry` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#BarGeometry` | -- | type BarGeometry = \| |
+| `BarGeometry` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#BarGeometry` | PI-6 | 型。 |
 | `commentAnchorPointOf` | entry | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#commentAnchorPointOf` | PI-6 | コメントボックスの線先を描く点 —— `LF-15`（自由点か、吸着した対象の 8 点の 1 つ）。 |
 | `CommentGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#CommentGeometry` | PI-6 | 型。 |
 | `ContinuationGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ContinuationGeometry` | -- | interface ContinuationGeometry |
@@ -565,13 +565,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isLinkInBand` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#isLinkInBand` | PI-6 | 依存線を、ピン止めの帯（`01-04-requirements.md` の `FR-098`）の中に描くかを答える —— 帯に留めた `Task` の集合と、描くフレームが答えた線（`DrawnDependency`）の省き方（同書の 表 T-303 の `EL-4` ／ `EL-5`、表 T-743 の `IM...` |
 | `LabelPull` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#LabelPull` | -- | interface LabelPull |
 | `leaderOf` | entry | function | `src/entity/layout-engine/schedule-geometry/comment-box.ts#leaderOf` | PI-6 | そのコメントボックスの引出し線。 |
-| `MarkerGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#MarkerGeometry` | -- | interface MarkerGeometry |
+| `MarkerGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#MarkerGeometry` | PI-6 | 型。 |
 | `MilestoneLayer` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#MilestoneLayer` | -- | interface MilestoneLayer |
 | `MilestoneLayerRole` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#MilestoneLayerRole` | -- | type MilestoneLayerRole = 'body' \| 'inner' \| 'dot' \| 'shade' |
 | `ParentTaskFamilies` | entry | interface | `src/entity/layout-engine/schedule-geometry/parent-task-arrows.ts#ParentTaskFamilies` | PI-6 | 型。 |
-| `Path` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#Path` | -- | type Path = readonly Point[] |
+| `Path` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#Path` | PI-6 | 型。 |
 | `PathSegment` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#PathSegment` | -- | type PathSegment = \| { readonly command: 'M' \| 'L'; readonly to: Point } \| { readonly command: 'Q'; readonly control: Point; readonly to: Point } \| |
-| `Point` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#Point` | -- | interface Point |
+| `Point` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#Point` | PI-6 | 型。 |
 | `point` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#point` | -- | function point(x: number, y: number): Point |
 | `ProgressSymbol` | entry | type | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ProgressSymbol` | -- | type ProgressSymbol = ReturnType<typeof progressMarkerOf> |
 | `PulledLabelDrawn` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#PulledLabelDrawn` | -- | interface PulledLabelDrawn |
@@ -582,7 +582,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `selectedLinksOf` | entry | function | `src/entity/layout-engine/schedule-geometry/dependency-route.ts#selectedLinksOf` | PI-6 | 選んでいる依存線（表 T-023c の `SL-8`）を、先行と後続の `UID` の対の鍵の集合で答える。 |
 | `SpanDot` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#SpanDot` | -- | interface SpanDot |
 | `statusLineXOf` | entry | function | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#statusLineXOf` | -- | function statusLineXOf(inputs: GeometryInputs, statusDate: CalendarDay): number |
-| `TaskGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#TaskGeometry` | -- | interface TaskGeometry |
+| `TaskGeometry` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#TaskGeometry` | PI-6 | 型。 |
 | `TaskSpanIndex` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#TaskSpanIndex` | -- | interface TaskSpanIndex |
 | `ViewRemaking` | entry | interface | `src/entity/layout-engine/schedule-geometry/schedule-geometry.ts#ViewRemaking` | -- | interface ViewRemaking |
 | `AnchorSurroundings` | file only | interface | `src/entity/layout-engine/schedule-geometry/comment-box.ts#AnchorSurroundings` | -- | interface AnchorSurroundings |
@@ -656,7 +656,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `grabSizesOf` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#grabSizesOf` | PI-7 | `itemAtPointer` に渡す掴み代の大きさを、`_assets/tbl-settings.md` の 表 T-206 の掴み代の行（`01-04-requirements.md` の `FR-104` の 表 T-266 が読む `S-250` 〜 `S-290` と、`S-137` / `S-230`... |
 | `grown` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#grown` | -- | function grown(box: ScreenRect, across: number, down: number): ScreenRect |
 | `HintHolder` | entry | interface | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#HintHolder` | -- | interface HintHolder |
-| `Hit` | entry | interface | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#Hit` | -- | interface Hit |
+| `Hit` | entry | interface | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#Hit` | PI-7 | 型。 |
 | `isCutAway` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isCutAway` | -- | function isCutAway(cut: BandCut, isCut: boolean, y: number): boolean |
 | `isInsideOutline` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isInsideOutline` | -- | function isInsideOutline(x: number, y: number, points: Path): boolean |
 | `isInsideRect` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isInsideRect` | PI-7 | 点が矩形の中（縁を含む）にあるかを答える。 |
@@ -697,23 +697,22 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `applyDocumentChange` | entry | function | `src/use-case/apply-document-change/apply-document-change.ts#applyDocumentChange` | PI-8 | `non-pure`。 |
 | `ApplyOutcome` | entry | type | `src/use-case/apply-document-change/apply-document-change.ts#ApplyOutcome` | -- | type ApplyOutcome = \| { readonly ok: false; readonly refusal: PlanRefusal } \| |
 | `BatchRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#BatchRefusal` | PI-8 | 型。 |
-| `ChangeAudience` | entry | interface | `src/use-case/apply-document-change/apply-document-change.ts#ChangeAudience` | -- | interface ChangeAudience |
+| `ChangeAudience` | entry | interface | `src/use-case/apply-document-change/apply-document-change.ts#ChangeAudience` | PI-8 | 型。 |
 | `ChangeStep` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#ChangeStep` | -- | interface ChangeStep |
 | `DocumentCommand` | entry | type | `src/use-case/edit-document/edit-document.ts#DocumentCommand` | PI-8 | 型。 |
-| `DocumentHolder` | entry | interface | `src/use-case/apply-document-change/apply-document-change.ts#DocumentHolder` | -- | interface DocumentHolder |
+| `DocumentHolder` | entry | interface | `src/use-case/apply-document-change/apply-document-change.ts#DocumentHolder` | PI-8 | 型。 |
 | `EditReport` | entry | interface | `src/use-case/edit-document/edit-document.ts#EditReport` | -- | interface EditReport |
-| `HeldDocument` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#HeldDocument` | -- | interface HeldDocument |
+| `HeldDocument` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#HeldDocument` | PI-8 | 型。 |
 | `ImportCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ImportCall` | -- | type ImportCall<TChoice extends ImportRequest['choice']> = Omit< |
-| `PlanInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#PlanInput` | -- | interface PlanInput |
-| `PlanRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#PlanRefusal` | -- | type PlanRefusal = \| StampRefusal \| MomentRefusal \| { readonly step: 'WS-3'; readonly reason: 'refused'; readonly refusals: readonly BatchRefusal[] } // Spec... |
-| `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | -- | type Refusal = RuleRefusal \| InvariantRefusal |
+| `PlanInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#PlanInput` | PI-8 | 型。 |
+| `PlanRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#PlanRefusal` | PI-8 | 型。 |
 | `replaceDocument` | entry | function | `src/use-case/apply-document-change/apply-document-change.ts#replaceDocument` | PI-8 | `non-pure`。 |
-| `ReplacementCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementCall` | -- | type ReplacementCall = \| { readonly row: 'RD-1'; readonly writer?: string } \| { readonly row: 'RD-2'; readonly writer?: string } \| |
+| `ReplacementCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementCall` | PI-8 | 型。 |
 | `ReplacementInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementInput` | -- | interface ReplacementInput |
-| `ReplacementRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementRefusal` | -- | type ReplacementRefusal = \| StampRefusal \| MomentRefusal \| StepOwnerRefusal \| |
+| `ReplacementRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementRefusal` | PI-8 | 型。 |
 | `ReplaceOutcome` | entry | type | `src/use-case/apply-document-change/apply-document-change.ts#ReplaceOutcome` | PI-8 | まるごと差し替えた結果（`05-07-design.md` の 表 T-230）。 |
 | `SettingsLimits` | entry | interface | `src/use-case/edit-document/edit-document-settings.ts#SettingsLimits` | -- | interface SettingsLimits |
-| `WriteMoment` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#WriteMoment` | -- | interface WriteMoment |
+| `WriteMoment` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#WriteMoment` | PI-8 | 型。 |
 | `ChangePlan` | file only | type | `src/use-case/apply-document-change/document-change-plan.ts#ChangePlan` | -- | type ChangePlan = \| { readonly ok: false; readonly refusal: PlanRefusal } \| |
 | `MomentRefusal` | file only | type | `src/use-case/apply-document-change/document-change-plan.ts#MomentRefusal` | -- | type MomentRefusal = |
 | `planDocumentChange` | file only | function | `src/use-case/apply-document-change/document-change-plan.ts#planDocumentChange` | -- | function planDocumentChange(input: PlanInput): ChangePlan |
@@ -746,7 +745,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DeletionQuestion` | entry | interface | `src/use-case/edit-document/deletion-confirmations.ts#DeletionQuestion` | PI-9 | 型。 |
 | `DependencyCommand` | entry | type | `src/use-case/edit-document/edit-dependency.ts#DependencyCommand` | -- | type DependencyCommand = \| |
 | `DependencyEdge` | entry | type | `src/use-case/edit-document/edit-dependency.ts#DependencyEdge` | -- | type DependencyEdge = 'start' \| 'finish' |
-| `DocumentCommand` | entry | type | `src/use-case/edit-document/edit-document.ts#DocumentCommand` | -- | type DocumentCommand = \| TaskCommand \| TaskGroupCommand \| DependencyCommand \| AnnotationCommand \| ResourceCommand \| CalendarCommand \| ProjectCommand \| WholeS... |
+| `DocumentCommand` | entry | type | `src/use-case/edit-document/edit-document.ts#DocumentCommand` | PI-9 | 型。 |
 | `DocumentSettingsCommand` | entry | type | `src/use-case/edit-document/edit-document-settings.ts#DocumentSettingsCommand` | -- | type DocumentSettingsCommand = \| |
 | `DrawnTipLanePercents` | entry | type | `src/use-case/edit-document/edit-annotation.ts#DrawnTipLanePercents` | PI-9 | 型。 |
 | `editAnnotation` | entry | function | `src/use-case/edit-document/edit-annotation.ts#editAnnotation` | -- | function editAnnotation(document: Document, command: AnnotationCommand, drawnTips = NO_DRAWN_TIPS): EditResult |
@@ -777,7 +776,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `keyOutsideOf` | entry | function | `src/use-case/edit-document/edit-document.ts#keyOutsideOf` | -- | function keyOutsideOf(row: object, allowed: object): string \| undefined |
 | `listsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#listsOf` | PI-9 | スケジュールデータの並びを、無い鍵を空の並びとして読む |
 | `MilestoneShape` | entry | type | `src/use-case/edit-document/edit-task.ts#MilestoneShape` | -- | type MilestoneShape = NonNullable<TaskStyle['milestoneShape']> |
-| `NOT_STORED_ZOOM_BOUNDS` | entry | const | `src/use-case/edit-document/edit-document.ts#NOT_STORED_ZOOM_BOUNDS` | -- | const NOT_STORED_ZOOM_BOUNDS: |
+| `NOT_STORED_ZOOM_BOUNDS` | entry | const | `src/use-case/edit-document/edit-document.ts#NOT_STORED_ZOOM_BOUNDS` | PI-9 | 表示量の下限と上限の定数（`_assets/tbl-settings.md` の 表 T-206 の `S-97`・`S-98`）。 |
 | `pastedUidsOf` | entry | function | `src/use-case/edit-document/task-paste.ts#pastedUidsOf` | PI-9 | コピー元の `UID` から、`CM-8` がそのコピーに払い出す `UID` への対応 —— `FR-033`。 |
 | `ProgressStatusPlacement` | entry | type | `src/use-case/edit-document/edit-task.ts#ProgressStatusPlacement` | -- | type ProgressStatusPlacement = Omit<TaskCommandOf<'setTaskProgressStatus'>, 'type' \| 'taskUid'> |
 | `ProjectCommand` | entry | type | `src/use-case/edit-document/edit-project.ts#ProjectCommand` | -- | type ProjectCommand = \| |
@@ -924,9 +923,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `importDocument` | entry | function | `src/use-case/import-document/import-document.ts#importDocument` | PI-10 | 合流の選択肢は 表 T-032a |
 | `ImportFormat` | entry | type | `src/use-case/import-document/import-document.ts#ImportFormat` | -- | type ImportFormat = 'grsJson' \| 'mspdi' |
 | `ImportOutcome` | entry | type | `src/use-case/import-document/import-document.ts#ImportOutcome` | -- | type ImportOutcome = \| { readonly ok: false; readonly refusal: ImportRefusal } \| { readonly ok: true; readonly document: Document; readonly report: ImportRep... |
-| `ImportRefusal` | entry | type | `src/use-case/import-document/import-document.ts#ImportRefusal` | -- | type ImportRefusal = \| { readonly reason: 'openInProgress'; readonly rule: 'OP-8'; readonly what: string } \| { readonly reason: 'notValidated'; readonly rule... |
+| `ImportRefusal` | entry | type | `src/use-case/import-document/import-document.ts#ImportRefusal` | PI-10 | 型。 |
 | `ImportReport` | entry | interface | `src/use-case/import-document/import-document.ts#ImportReport` | PI-10 | 型。 |
-| `ImportRequest` | entry | interface | `src/use-case/import-document/import-document.ts#ImportRequest` | -- | interface ImportRequest |
+| `ImportRequest` | entry | interface | `src/use-case/import-document/import-document.ts#ImportRequest` | PI-10 | 型。 |
 | `importSequenceOf` | entry | function | `src/use-case/import-document/import-document.ts#importSequenceOf` | -- | function importSequenceOf(document: Document): number |
 | `IncomingPlan` | entry | type | `src/use-case/import-document/import-document.ts#IncomingPlan` | -- | type IncomingPlan = \| { readonly kind: 'carried'; readonly currentTaskUid: number } \| { readonly kind: 'candidate'; readonly currentTaskUid: number } \| { rea... |
 | `indexBy` | entry | function | `src/use-case/import-document/import-document.ts#indexBy` | -- | function indexBy<T, K>(rows: readonly T[], keyOf: (row: T) => K): Map<K, T> |
@@ -937,7 +936,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MergeMapping` | entry | type | `src/use-case/import-document/import-document.ts#MergeMapping` | -- | type MergeMapping = \| { readonly kind: 'allSame' } \| { readonly kind: 'allDifferent' } \| |
 | `NO_ROWS` | entry | const | `src/use-case/import-document/import-document.ts#NO_ROWS` | -- | const NO_ROWS: readonly never[] = [] |
 | `NO_SETTINGS` | entry | const | `src/use-case/import-document/import-document.ts#NO_SETTINGS` | -- | const NO_SETTINGS: DocumentSettings = {} |
-| `OpenChoice` | entry | type | `src/use-case/import-document/import-document.ts#OpenChoice` | -- | type OpenChoice = 'replace' \| 'merge' \| 'baseline' |
+| `OpenChoice` | entry | type | `src/use-case/import-document/import-document.ts#OpenChoice` | PI-10 | 型。 |
 | `OriginMatch` | entry | interface | `src/use-case/import-document/import-document.ts#OriginMatch` | -- | interface OriginMatch |
 | `PROFILE_COLUMNS` | entry | const | `src/use-case/import-document/import-document.ts#PROFILE_COLUMNS` | -- | const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Project; readonly isTold: boolean }[] = [ |
 | `SourceJudgment` | entry | type | `src/use-case/import-document/import-document.ts#SourceJudgment` | -- | type SourceJudgment = 'sameMaster' \| 'differentMaster' \| 'undecidable' \| 'notJudged' |
@@ -957,8 +956,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `ChangeStep` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#ChangeStep` | -- | interface ChangeStep |
-| `HeldDocument` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#HeldDocument` | -- | interface HeldDocument |
+| `ChangeStep` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#ChangeStep` | PI-11 | 型。 |
+| `HeldDocument` | entry | interface | `src/use-case/undo-edit/undo-edit.ts#HeldDocument` | PI-11 | 型。 |
 | `takeHistoryStep` | entry | function | `src/use-case/undo-edit/undo-edit.ts#takeHistoryStep` | PI-11 | 編集の履歴を 1 歩、前か後ろへ動かす —— 動いた先の文書と、その歩みの命令。 |
 | `undoEdit` | entry | function | `src/use-case/undo-edit/undo-edit.ts#undoEdit` | PI-11 | function undoEdit(held: HeldDocument): UndoOutcome |
 | `UndoOutcome` | entry | type | `src/use-case/undo-edit/undo-edit.ts#UndoOutcome` | -- | type UndoOutcome = \| |
@@ -1157,13 +1156,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `guideCursorModeOfEntry` | entry | function | `src/adapter/input-command-translator/icon-entry-commands.ts#guideCursorModeOfEntry` | -- | function guideCursorModeOfEntry(entry: string): PressedGuideCursor \| null |
 | `hasDraggedPastThreshold` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#hasDraggedPastThreshold` | PI-18 | 押した点から、横か縦のどちらかへ `_assets/tbl-settings.md` の 表 T-206 の `S-208` を超えて動いたかを答える（`FR-107` の 表 T-442 の `IMPS-1657`）。 |
 | `heldScrollAnchorOf` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#heldScrollAnchorOf` | -- | function heldScrollAnchorOf(settings: DocumentSettings): ScrollAnchor |
-| `HumanInput` | entry | type | `src/adapter/input-command-translator/input-source.ts#HumanInput` | -- | type HumanInput = PointerInput \| WheelInput \| KeyInput |
+| `HumanInput` | entry | type | `src/adapter/input-command-translator/input-source.ts#HumanInput` | PI-18 | 型。 |
 | `InPlaceTarget` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#InPlaceTarget` | -- | type InPlaceTarget = \| { readonly kind: 'documentTitle' } \| { readonly kind: 'taskName'; readonly uid: number } \| { readonly kind: 'assignee'; readonly uid: ... |
-| `InputAction` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#InputAction` | -- | type InputAction = \| |
-| `InputContext` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#InputContext` | -- | interface InputContext |
-| `InputModifiers` | entry | interface | `src/adapter/input-command-translator/input-source.ts#InputModifiers` | -- | interface InputModifiers |
+| `InputAction` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#InputAction` | PI-18 | 型。 |
+| `InputContext` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#InputContext` | PI-18 | 型。 |
+| `InputModifiers` | entry | interface | `src/adapter/input-command-translator/input-source.ts#InputModifiers` | PI-18 | 型。 |
 | `InputSource` | entry | interface | `src/adapter/input-command-translator/input-source.ts#InputSource` | PI-18 | 表 T-065 |
-| `InputWatcher` | entry | type | `src/adapter/input-command-translator/input-source.ts#InputWatcher` | -- | type InputWatcher = (input: HumanInput) => void |
+| `InputWatcher` | entry | type | `src/adapter/input-command-translator/input-source.ts#InputWatcher` | PI-18 | 型。 |
 | `isAssignedPointerCombo` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isAssignedPointerCombo` | -- | function isAssignedPointerCombo(modifiers: InputModifiers): boolean |
 | `isAtOrAboveInTreeOrder` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isAtOrAboveInTreeOrder` | -- | function isAtOrAboveInTreeOrder(context: InputContext, taskGroupId: string, otherTaskGroupId: string): boolean |
 | `isCombo` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#isCombo` | PI-18 | 修飾キーの組が求める組と一致するかを答える。 |
@@ -1202,11 +1201,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `placedTaskGroupsCrossed` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#placedTaskGroupsCrossed` | -- | function placedTaskGroupsCrossed(taskGroups: readonly TaskGroupPlacement[], fromY: number, toY: number): number |
 | `placementAt` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#placementAt` | -- | function placementAt(task: Task): PlacedPlanActual \| null |
 | `pointerAssignment` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#pointerAssignment` | -- | function pointerAssignment(input: PointerInput, context: InputContext): TranslatedInput |
-| `PointerButton` | entry | type | `src/adapter/input-command-translator/input-source.ts#PointerButton` | -- | type PointerButton = 'left' \| 'middle' \| 'right' |
+| `PointerButton` | entry | type | `src/adapter/input-command-translator/input-source.ts#PointerButton` | PI-18 | 型。 |
 | `pointerDaySerial` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#pointerDaySerial` | -- | function pointerDaySerial(layout: LayoutInView, x: number): number \| null |
-| `PointerInput` | entry | interface | `src/adapter/input-command-translator/input-source.ts#PointerInput` | -- | interface PointerInput |
+| `PointerInput` | entry | interface | `src/adapter/input-command-translator/input-source.ts#PointerInput` | PI-18 | 型。 |
 | `PointerPhase` | entry | type | `src/adapter/input-command-translator/input-source.ts#PointerPhase` | -- | type PointerPhase = 'down' \| 'move' \| 'up' \| 'lost' |
-| `PointerPress` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#PointerPress` | -- | interface PointerPress |
+| `PointerPress` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#PointerPress` | PI-18 | 型。 |
 | `pressedRowOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#pressedRowOf` | PI-18 | 押下がどの行で始まったかを答える。 |
 | `PressRow` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#PressRow` | PI-18 | 型。 |
 | `rememberedActualIn` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#rememberedActualIn` | -- | function rememberedActualIn(context: InputContext, taskUid: number): RememberedActual \| null |
@@ -1478,13 +1477,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `EmbeddedHtmlFault` | entry | interface | `src/adapter/document-codec/embedded-html-codec.ts#EmbeddedHtmlFault` | -- | interface EmbeddedHtmlFault |
 | `EmbeddedHtmlFaultReason` | entry | type | `src/adapter/document-codec/embedded-html-codec.ts#EmbeddedHtmlFaultReason` | -- | type EmbeddedHtmlFaultReason = \| 'appShellUnavailable' \| 'unusableElementId' \| 'moreThanOneEntry' export interface EmbeddedHtmlFault |
 | `EmbeddedHtmlReading` | entry | type | `src/adapter/document-codec/embedded-html-codec.ts#EmbeddedHtmlReading` | -- | type EmbeddedHtmlReading = \| JsonDecoding \| { readonly ok: false; readonly reason: 'entryCountNotOne'; readonly entryCount: number } const CONTAINER_TYPE = '... |
-| `ExchangeFormat` | entry | type | `src/adapter/document-codec/document-codec.ts#ExchangeFormat` | -- | type ExchangeFormat = 'grsJson' \| 'mspdi' \| 'singleHtml' |
+| `ExchangeFormat` | entry | type | `src/adapter/document-codec/document-codec.ts#ExchangeFormat` | PI-20 | 型。 |
 | `ExportedText` | entry | interface | `src/adapter/document-codec/saved-file-encoding.ts#ExportedText` | PI-20 | 型。 |
 | `exportedText` | entry | function | `src/adapter/document-codec/saved-file-encoding.ts#exportedText` | PI-20 | `pure`。 |
 | `exportEmbeddedHtml` | entry | function | `src/adapter/document-codec/embedded-html-codec.ts#exportEmbeddedHtml` | PI-20 | `semi-pure-mutable`。 |
 | `extensionOfFormat` | entry | function | `src/adapter/document-codec/document-codec.ts#extensionOfFormat` | PI-20 | 表 T-024 の行 ID から、その形式の拡張子を答える。 |
 | `formatFromFile` | entry | function | `src/adapter/document-codec/document-codec.ts#formatFromFile` | PI-20 | どちらの形式として読むかを答える。 |
-| `FormatMismatch` | entry | type | `src/adapter/document-codec/document-codec.ts#FormatMismatch` | -- | type FormatMismatch = 'extension' \| 'firstCharacter' \| 'both' |
+| `FormatMismatch` | entry | type | `src/adapter/document-codec/document-codec.ts#FormatMismatch` | PI-20 | 型。 |
 | `FormatReading` | entry | type | `src/adapter/document-codec/document-codec.ts#FormatReading` | -- | type FormatReading = \| { readonly ok: true; readonly format: ExchangeFormat } \| |
 | `FormatVersionReading` | entry | type | `src/adapter/document-codec/json-codec.ts#FormatVersionReading` | -- | type FormatVersionReading = 'notCompared' \| 'known' \| 'newerThanKnown' |
 | `JsonDecoding` | entry | type | `src/adapter/document-codec/json-codec.ts#JsonDecoding` | -- | type JsonDecoding = \| |
@@ -1618,44 +1617,44 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `exportPng` | entry | function | `src/adapter/image-exporter/image-exporter.ts#exportPng` | PI-21 | `semi-pure-mutable`。 |
-| `ExportScene` | entry | interface | `src/adapter/image-exporter/image-exporter.ts#ExportScene` | -- | interface ExportScene |
+| `ExportScene` | entry | interface | `src/adapter/image-exporter/image-exporter.ts#ExportScene` | PI-21 | 型。 |
 | `exportSvg` | entry | function | `src/adapter/image-exporter/image-exporter.ts#exportSvg` | PI-21 | 表 T-076 が「描く」とした UI パーツを組み立てて返す。 |
 | `ImageExport` | entry | type | `src/adapter/image-exporter/image-exporter.ts#ImageExport` | -- | type ImageExport = \| ({ readonly ok: true } & SvgPicture & { readonly png: Rastering }) \| { readonly ok: false; readonly fault: ImageExportFault } /** @purit... |
 | `ImageExportFault` | entry | interface | `src/adapter/image-exporter/image-exporter.ts#ImageExportFault` | -- | interface ImageExportFault |
 | `RasterFault` | entry | interface | `src/adapter/image-exporter/rasterizer.ts#RasterFault` | -- | interface RasterFault |
-| `RasterFaultReason` | entry | type | `src/adapter/image-exporter/rasterizer.ts#RasterFaultReason` | -- | type RasterFaultReason = \| 'unsupported' \| 'tooLarge' \| 'rasterFailed' export interface RasterFault |
-| `Rastering` | entry | type | `src/adapter/image-exporter/rasterizer.ts#Rastering` | -- | type Rastering = \| { readonly ok: true; readonly pngBytes: Uint8Array } \| { readonly ok: false; readonly fault: RasterFault } export interface Rasterizer |
+| `RasterFaultReason` | entry | type | `src/adapter/image-exporter/rasterizer.ts#RasterFaultReason` | PI-21 | 型。 |
+| `Rastering` | entry | type | `src/adapter/image-exporter/rasterizer.ts#Rastering` | PI-21 | 型。 |
 | `Rasterizer` | entry | interface | `src/adapter/image-exporter/rasterizer.ts#Rasterizer` | PI-21 | 表 T-065 |
-| `RasterSizePx` | entry | interface | `src/adapter/image-exporter/rasterizer.ts#RasterSizePx` | -- | interface RasterSizePx |
+| `RasterSizePx` | entry | interface | `src/adapter/image-exporter/rasterizer.ts#RasterSizePx` | PI-21 | 型。 |
 | `SvgExport` | entry | type | `src/adapter/image-exporter/image-exporter.ts#SvgExport` | -- | type SvgExport = \| ({ readonly ok: true } & SvgPicture) \| { readonly ok: false; readonly fault: ImageExportFault } export type ImageExport = \| ({ readonly ok... |
 
 ## FileGateway (PI-22, `src/adapter/file-gateway/file-gateway.ts`)
 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
-| `ChosenFileSaveRequest` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#ChosenFileSaveRequest` | -- | interface ChosenFileSaveRequest |
-| `ChosenFileWrite` | entry | interface | `src/adapter/file-gateway/file-store.ts#ChosenFileWrite` | -- | interface ChosenFileWrite |
-| `ChosenWriteDestination` | entry | type | `src/adapter/file-gateway/file-store.ts#ChosenWriteDestination` | -- | type ChosenWriteDestination = \| { readonly kind: 'empty' } \| |
-| `DocumentFileFault` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#DocumentFileFault` | -- | interface DocumentFileFault |
-| `DocumentFileFaultReason` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileFaultReason` | -- | type DocumentFileFaultReason = \| FileStoreFaultReason \| 'notUtf8' \| 'notAnOverwriteTarget' export interface DocumentFileFault |
+| `ChosenFileSaveRequest` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#ChosenFileSaveRequest` | PI-22 | 型。 |
+| `ChosenFileWrite` | entry | interface | `src/adapter/file-gateway/file-store.ts#ChosenFileWrite` | PI-22 | 型。 |
+| `ChosenWriteDestination` | entry | type | `src/adapter/file-gateway/file-store.ts#ChosenWriteDestination` | PI-22 | 型。 |
+| `DocumentFileFault` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#DocumentFileFault` | PI-22 | 型。 |
+| `DocumentFileFaultReason` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileFaultReason` | PI-22 | 型。 |
 | `DocumentFileOpening` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileOpening` | -- | type DocumentFileOpening = \| |
 | `DocumentFileSaveRequest` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaveRequest` | -- | type DocumentFileSaveRequest = \| |
-| `DocumentFileSaving` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaving` | -- | type DocumentFileSaving = \| { readonly ok: true; readonly openedFile: OpenedFileState } \| { readonly ok: false; readonly fault: DocumentFileFault } // Spec: ... |
+| `DocumentFileSaving` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaving` | PI-22 | 型。 |
 | `DocumentIdentity` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#DocumentIdentity` | -- | interface DocumentIdentity extends ProjectIdentity |
-| `FileReading` | entry | type | `src/adapter/file-gateway/file-store.ts#FileReading` | -- | type FileReading = \| |
+| `FileReading` | entry | type | `src/adapter/file-gateway/file-store.ts#FileReading` | PI-22 | 型。 |
 | `FileStore` | entry | interface | `src/adapter/file-gateway/file-store.ts#FileStore` | PI-22 | 表 T-065 |
-| `FileStoreFault` | entry | interface | `src/adapter/file-gateway/file-store.ts#FileStoreFault` | -- | interface FileStoreFault |
-| `FileStoreFaultReason` | entry | type | `src/adapter/file-gateway/file-store.ts#FileStoreFaultReason` | -- | type FileStoreFaultReason = \| 'canceled' \| 'permissionLost' \| 'noOpenedFile' \| 'unavailable' \| 'readBroke' \| 'writeBroke' export interface FileStoreFault |
-| `FileWriting` | entry | type | `src/adapter/file-gateway/file-store.ts#FileWriting` | -- | type FileWriting = \| { readonly ok: true; readonly openedFile: OpenedFileState } \| { readonly ok: false; readonly fault: FileStoreFault } export type ChosenW... |
+| `FileStoreFault` | entry | interface | `src/adapter/file-gateway/file-store.ts#FileStoreFault` | PI-22 | 型。 |
+| `FileStoreFaultReason` | entry | type | `src/adapter/file-gateway/file-store.ts#FileStoreFaultReason` | PI-22 | 型。 |
+| `FileWriting` | entry | type | `src/adapter/file-gateway/file-store.ts#FileWriting` | PI-22 | 型。 |
 | `openDocumentFile` | entry | function | `src/adapter/file-gateway/file-gateway.ts#openDocumentFile` | PI-22 | `semi-pure-mutable` |
 | `OpenedDocumentFile` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#OpenedDocumentFile` | -- | interface OpenedDocumentFile |
 | `OpenedFileContent` | entry | interface | `src/adapter/file-gateway/file-store.ts#OpenedFileContent` | -- | interface OpenedFileContent |
-| `OpenedFileState` | entry | type | `src/adapter/file-gateway/file-store.ts#OpenedFileState` | -- | type OpenedFileState = \| { readonly kind: 'none' } \| { readonly kind: 'writable'; readonly fileName: string } \| { readonly kind: 'permissionLost'; readonly f... |
-| `OpenRoute` | entry | type | `src/adapter/file-gateway/file-store.ts#OpenRoute` | -- | type OpenRoute = 'chooser' \| 'drop' \| 'reopen' \| 'baseline' |
+| `OpenedFileState` | entry | type | `src/adapter/file-gateway/file-store.ts#OpenedFileState` | PI-22 | 型。 |
+| `OpenRoute` | entry | type | `src/adapter/file-gateway/file-store.ts#OpenRoute` | PI-22 | 型。 |
 | `ProjectIdentity` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#ProjectIdentity` | -- | interface ProjectIdentity |
 | `saveDocumentFile` | entry | function | `src/adapter/file-gateway/file-gateway.ts#saveDocumentFile` | PI-22 | `non-pure` |
 | `SaveFileContent` | entry | type | `src/adapter/file-gateway/file-gateway.ts#SaveFileContent` | -- | type SaveFileContent = \| { readonly text: string } \| { readonly bytes: Uint8Array } export interface ProjectIdentity |
-| `SaveFileForm` | entry | type | `src/adapter/file-gateway/file-gateway.ts#SaveFileForm` | -- | type SaveFileForm = 'IO-2' \| 'IO-1' \| 'IO-7' \| 'IO-3' \| 'IO-4' |
+| `SaveFileForm` | entry | type | `src/adapter/file-gateway/file-gateway.ts#SaveFileForm` | PI-22 | 型。 |
 | `bytesOfContent` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#bytesOfContent` | -- | function bytesOfContent(content: SaveFileContent): Uint8Array |
 | `destinationIdentity` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#destinationIdentity` | -- | function destinationIdentity( destination: ChosenWriteDestination, projectIdentityFromText: (text: string) => ProjectIdentity \| null, ): DocumentIdentity \| null |
 | `fault` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#fault` | -- | function fault(reason: DocumentFileFaultReason, what: string): DocumentFileFault |
@@ -1672,8 +1671,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `Clipboard` | entry | interface | `src/adapter/clipboard-gateway/clipboard.ts#Clipboard` | PI-24 | 表 T-065 |
-| `ClipboardContent` | entry | type | `src/adapter/clipboard-gateway/clipboard.ts#ClipboardContent` | -- | type ClipboardContent = \| |
-| `ClipboardFault` | entry | type | `src/adapter/clipboard-gateway/clipboard.ts#ClipboardFault` | -- | type ClipboardFault = \| 'notPermitted' \| 'unsupported' \| 'writeFailed' export type ClipboardWriting = \| { readonly ok: true } \| { readonly ok: false; readonl... |
+| `ClipboardContent` | entry | type | `src/adapter/clipboard-gateway/clipboard.ts#ClipboardContent` | PI-24 | 型。 |
+| `ClipboardFault` | entry | type | `src/adapter/clipboard-gateway/clipboard.ts#ClipboardFault` | PI-24 | 型。 |
 | `ClipboardWriting` | entry | type | `src/adapter/clipboard-gateway/clipboard.ts#ClipboardWriting` | -- | type ClipboardWriting = \| { readonly ok: true } \| { readonly ok: false; readonly fault: ClipboardFault } export interface Clipboard |
 | `writeClipboard` | entry | function | `src/adapter/clipboard-gateway/clipboard-gateway.ts#writeClipboard` | PI-24 | `non-pure`。 |
 
@@ -2054,18 +2053,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `DropData` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#DropData` | -- | interface DropData |
-| `DropEvent` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#DropEvent` | -- | interface DropEvent |
+| `DropEvent` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#DropEvent` | PI-28 | 型。 |
 | `DroppedHandle` | entry | type | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#DroppedHandle` | -- | type DroppedHandle = FileHandle \| { readonly kind: 'directory' } |
 | `DroppedItem` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#DroppedItem` | -- | interface DroppedItem |
 | `DroppedItems` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#DroppedItems` | -- | interface DroppedItems |
-| `DropSurface` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#DropSurface` | -- | interface DropSurface |
+| `DropSurface` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#DropSurface` | PI-28 | 型。 |
 | `FileHandle` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#FileHandle` | -- | interface FileHandle |
 | `FilePermissionState` | entry | type | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#FilePermissionState` | -- | type FilePermissionState = 'granted' \| 'denied' \| 'prompt' |
-| `FileSystemAccessEnvironment` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#FileSystemAccessEnvironment` | -- | interface FileSystemAccessEnvironment |
+| `FileSystemAccessEnvironment` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#FileSystemAccessEnvironment` | PI-28 | 型。 |
 | `fileSystemAccessFileStore` | entry | function | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#fileSystemAccessFileStore` | PI-28 | `FileStore` の実装 1 つを返す |
-| `OpenFilePicker` | entry | type | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#OpenFilePicker` | -- | type OpenFilePicker = (options: ChooserPlace & |
+| `OpenFilePicker` | entry | type | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#OpenFilePicker` | PI-28 | 型。 |
 | `ReadableFile` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#ReadableFile` | -- | interface ReadableFile |
-| `SaveFilePicker` | entry | type | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#SaveFilePicker` | -- | type SaveFilePicker = (options: ChooserPlace & |
+| `SaveFilePicker` | entry | type | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#SaveFilePicker` | PI-28 | 型。 |
 | `SaveFileType` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#SaveFileType` | -- | interface SaveFileType |
 | `StartDownload` | entry | type | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#StartDownload` | -- | type StartDownload = (fileName: string, bytes: Uint8Array, mediaType: string) => void |
 | `WritableFileStream` | entry | interface | `src/framework/file-system-access-file-store/file-system-access-file-store.ts#WritableFileStream` | -- | interface WritableFileStream |
@@ -2089,11 +2088,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `emptySelection` | entry | function | `src/entity/document-model/selection/selection.ts#emptySelection` | PI-32 | function emptySelection(): Selection |
 | `isSameItem` | entry | function | `src/entity/document-model/selection/selection.ts#isSameItem` | -- | function isSameItem(a: ItemRef, b: ItemRef): boolean |
 | `isSelected` | entry | function | `src/entity/document-model/selection/selection.ts#isSelected` | PI-32 | function isSelected(selection: Selection, item: ItemRef): boolean |
-| `ItemRef` | entry | type | `src/entity/document-model/selection/selection.ts#ItemRef` | -- | type ItemRef = \| { readonly kind: 'task'; readonly uid: number } \| { readonly kind: 'dependency'; readonly successorUid: number; readonly ordinal: number } \|... |
-| `lastPicked` | entry | function | `src/entity/document-model/selection/selection.ts#lastPicked` | -- | function lastPicked(selection: Selection): ItemRef \| null |
+| `ItemRef` | entry | type | `src/entity/document-model/selection/selection.ts#ItemRef` | PI-32 | 型。 |
+| `lastPicked` | entry | function | `src/entity/document-model/selection/selection.ts#lastPicked` | PI-32 | 最後に選んだ対象を答える（`FR-034`、`SL-7b`）。 |
 | `SelectableKind` | entry | type | `src/entity/document-model/selection/selection.ts#SelectableKind` | -- | type SelectableKind = \| 'task' \| 'dependency' \| 'highlightBox' \| 'commentBox' \| 'statusLine' \| 'parentTaskLink' export type ItemRef = \| { readonly kind: 'tas... |
 | `Selection` | entry | interface | `src/entity/document-model/selection/selection.ts#Selection` | PI-32 | 型。 |
-| `selectionOfAll` | entry | function | `src/entity/document-model/selection/selection.ts#selectionOfAll` | -- | function selectionOfAll(items: readonly ItemRef[]): Selection |
+| `selectionOfAll` | entry | function | `src/entity/document-model/selection/selection.ts#selectionOfAll` | PI-32 | 対象の並びを、順序の無い選択にする |
 | `selectionWith` | entry | function | `src/entity/document-model/selection/selection.ts#selectionWith` | PI-32 | function selectionWith(selection: Selection, item: ItemRef): Selection |
 | `selectionWithinSchedule` | entry | function | `src/entity/document-model/selection/selection.ts#selectionWithinSchedule` | PI-32 | 文書に無くなった対象を外した選択を答える —— `FR-081` の結びの「文書に実在する対象だけを指すこと」。 |
 | `selectionWithout` | entry | function | `src/entity/document-model/selection/selection.ts#selectionWithout` | PI-32 | function selectionWithout(selection: Selection, item: ItemRef): Selection |
@@ -2126,7 +2125,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rulerHeightPxOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerHeightPxOf` | -- | function rulerHeightPxOf(drawn: DrawnSettings): number |
 | `rulerZoneRowHeightOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerZoneRowHeightOf` | PI-35 | タイムゾーンの段 1 つの高さ（3 段の帯の 1 段ぶん） |
 | `rulerZoneRowsOf` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#rulerZoneRowsOf` | PI-35 | 目盛の帯の下に段を足す追加のタイムゾーン（時刻を表示しているあいだだけ、`FR-017`・`FR-156`） |
-| `ScreenEnvironment` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenEnvironment` | -- | interface ScreenEnvironment |
+| `ScreenEnvironment` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenEnvironment` | PI-35 | 型。 |
 | `ScreenRect` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenRect` | PI-35 | 型。 |
 | `ScreenRegions` | entry | interface | `src/entity/layout-engine/screen-regions/screen-regions.ts#ScreenRegions` | PI-35 | 型。 |
 | `taskGroupControlLatticeHeightPx` | entry | function | `src/entity/layout-engine/screen-regions/screen-regions.ts#taskGroupControlLatticeHeightPx` | PI-35 | タスクグループボタンの格子（表 T-051 の `HF-1`）を描いたときに縦に取る高さ。 |
@@ -2150,7 +2149,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `achromatic` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#achromatic` | PI-37 | `SvgRenderer` の `achromatic` を、`DomScreenSurface` へ渡すためにコピーせずに公開し直したもの。 |
-| `AppHeaderItems` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#AppHeaderItems` | -- | interface AppHeaderItems |
+| `AppHeaderItems` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#AppHeaderItems` | PI-37 | 型。 |
 | `ASSIGNEE_LIST_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#ASSIGNEE_LIST_SEPARATOR` | PI-37 | 担当の欄の一覧の `IC-125`・`IC-126`（表 T-225 の `AS-5`）が 1 回で書く担当の `uid` を並べる区切り。 |
 | `AssigneeCandidate` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#AssigneeCandidate` | -- | interface AssigneeCandidate |
 | `AssigneeCombo` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#AssigneeCombo` | -- | interface AssigneeCombo |
@@ -2159,9 +2158,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ColorField` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ColorField` | -- | interface ColorField |
 | `ColorName` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ColorName` | -- | interface ColorName |
 | `colorOf` | entry | function | `src/adapter/svg-renderer/svg-renderer.ts#colorOf` | PI-37 | `SvgRenderer` の `colorOf` を、`DomScreenSurface` へ渡すためにコピーせずに公開し直したもの。 |
-| `CommandItem` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#CommandItem` | -- | interface CommandItem |
-| `CommandPalette` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#CommandPalette` | -- | interface CommandPalette |
-| `Confirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Confirmation` | -- | interface Confirmation extends RaisedConfirmation, HeadMarked |
+| `CommandItem` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#CommandItem` | PI-37 | 型。 |
+| `CommandPalette` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#CommandPalette` | PI-37 | 型。 |
+| `Confirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Confirmation` | PI-37 | 型。 |
 | `ConfirmationAnswer` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationAnswer` | -- | interface ConfirmationAnswer |
 | `ConfirmationItem` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ConfirmationItem` | -- | interface ConfirmationItem |
 | `converterAddress` | entry | function | `src/adapter/screen-renderer/notices.ts#converterAddress` | PI-37 | alpha の文書を beta へ変える変換のページの宛先 |
@@ -2198,7 +2197,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DISPLAY_TIME_ZONE_SLOT_SEPARATOR` | PI-37 | 追加のタイムゾーンの 4 つの選ぶ欄（表 T-369 の `FO-15`）の値が、どの欄かを運ぶ区切り |
 | `DISPLAYED_WINDOWS` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#DISPLAYED_WINDOWS` | PI-37 | 表示をステートマシンで読む 3 つの窓の一覧 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `displayEventsBetween` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#displayEventsBetween` | PI-37 | 窓の表示を今のものから求めるものへ移す出来事の並び（表 T-280、`WB-2`・`WB-3`・`WB-5`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
-| `DisplayLanguage` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#DisplayLanguage` | -- | type DisplayLanguage = 'ja' \| 'en' |
+| `DisplayLanguage` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#DisplayLanguage` | PI-37 | 型。 |
 | `displayLanguageOf` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#displayLanguageOf` | PI-37 | 画面の言語（`S-99`、`screenLanguage`）を答える。 |
 | `downloadPageAddress` | entry | function | `src/adapter/screen-renderer/notices.ts#downloadPageAddress` | PI-37 | ダウンロードページ（`S-350`）の宛先。 |
 | `DropCue` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DropCue` | -- | interface DropCue |
@@ -2206,8 +2205,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ExportChooser` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ExportChooser` | -- | interface ExportChooser extends OpenSurface |
 | `exportFileNameOf` | entry | function | `src/adapter/screen-renderer/open-modals.ts#exportFileNameOf` | PI-37 | 文書名を 表 T-352 で整え、拡張子を付けた提案の名を作る（`FR-096`）。 |
 | `ExportFormatChoice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ExportFormatChoice` | -- | interface ExportFormatChoice |
-| `ExportFormatId` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#ExportFormatId` | -- | type ExportFormatId = string |
-| `FieldCommit` | entry | interface | `src/adapter/screen-renderer/screen-surface.ts#FieldCommit` | -- | interface FieldCommit |
+| `ExportFormatId` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#ExportFormatId` | PI-37 | 型。 |
+| `FieldCommit` | entry | interface | `src/adapter/screen-renderer/screen-surface.ts#FieldCommit` | PI-37 | 型。 |
 | `FieldEditNotice` | entry | interface | `src/adapter/screen-renderer/screen-surface.ts#FieldEditNotice` | PI-37 | 型。 |
 | `filteredSearchRows` | entry | function | `src/adapter/screen-renderer/search-table-filters.ts#filteredSearchRows` | PI-37 | 検索ウィンドウのタスクの表に列のフィルターと並べ替えを当てた行。 |
 | `FIT_SPAN_COPY_TEXT` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#FIT_SPAN_COPY_TEXT` | PI-37 | 文書設定の面の、現在表示中の期間をコピーする入口が確定する語。 |
@@ -2232,7 +2231,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `HolidayWorkingTimeLine` | entry | interface | `src/adapter/screen-renderer/holiday-settings.ts#HolidayWorkingTimeLine` | -- | interface HolidayWorkingTimeLine |
 | `HorizontalWhole` | entry | interface | `src/adapter/screen-renderer/screen-frame.ts#HorizontalWhole` | PI-37 | interface HorizontalWhole |
 | `horizontalWholeOf` | entry | function | `src/adapter/screen-renderer/screen-frame.ts#horizontalWholeOf` | PI-37 | function horizontalWholeOf(layout: LayoutInView, regions: ScreenRegions): HorizontalWhole |
-| `IconId` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#IconId` | -- | type IconId = string |
+| `IconId` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#IconId` | PI-37 | 型。 |
 | `imageToJsonPromptText` | entry | function | `src/adapter/screen-renderer/app-header-items.ts#imageToJsonPromptText` | PI-37 | `IC-115` がコピーする、画像から `GRS JSON` を作るプロンプトの全文を、画面の言語と版で組む。 |
 | `imageToJsonSchemaFile` | entry | function | `src/adapter/screen-renderer/app-header-items.ts#imageToJsonSchemaFile` | PI-37 | `IC-115` の同じ押下でダウンロードに渡す、`GRS JSON` のスキーマのファイル（表 T-024 の `IO-10`）の名と中身を返す。 |
 | `ImportReportLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ImportReportLine` | -- | interface ImportReportLine extends HeadMarked |
@@ -2247,7 +2246,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MarkGlyph` | entry | type | `src/adapter/screen-renderer/table-window.ts#MarkGlyph` | -- | type MarkGlyph = Parameters<typeof markerGlyphSvg>[0] |
 | `MergeCandidateLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#MergeCandidateLine` | -- | interface MergeCandidateLine |
 | `nextSearchPanelTextSizeStep` | entry | function | `src/adapter/screen-renderer/search-panel.ts#nextSearchPanelTextSizeStep` | PI-37 | `IC-127` の押下で、字の大きさの段を表 T-333 の並びの次へ進める（末尾の次は先頭 —— `FR-151` の 表 T-330 の `SV-16`） |
-| `Notice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Notice` | -- | interface Notice extends HeadMarked |
+| `Notice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Notice` | PI-37 | 型。 |
 | `OffsetDateValueTold` | entry | interface | `src/adapter/screen-renderer/notices.ts#OffsetDateValueTold` | PI-37 | 型。 |
 | `onScreenTaskGroupBoxesOf` | entry | function | `src/adapter/screen-renderer/task-group-panel.ts#onScreenTaskGroupBoxesOf` | PI-37 | 描いたタスクグループごとの `Task Group Panel` のタスクグループ見出しの矩形を、配置と各部の矩形から測る（`SC-1`・`FR-098`）。 |
 | `OpenChoiceLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenChoiceLine` | -- | interface OpenChoiceLine |
@@ -2255,7 +2254,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `OPENED_DELAY_DIAGNOSTICS_REPORT` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#OPENED_DELAY_DIAGNOSTICS_REPORT` | PI-37 | 開いたばかりの遅延診断レポートの窓の値（表 T-346 の `RW-1`、`S-451`）。 |
 | `OPENED_HOLIDAY_SETTINGS` | entry | const | `src/adapter/screen-renderer/holiday-settings.ts#OPENED_HOLIDAY_SETTINGS` | -- | const OPENED_HOLIDAY_SETTINGS: HolidaySettingsWindowState = |
 | `OPENED_RESOURCE_LIST` | entry | const | `src/adapter/screen-renderer/resource-list.ts#OPENED_RESOURCE_LIST` | PI-37 | 開いたばかりの担当リストのウィンドウの値（表 T-370 の `RO-1`、`S-545`）。 |
-| `OpenModal` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#OpenModal` | -- | type OpenModal = \| HelpModal \| ExportChooser \| OpenChooser \| WatermarkUnlockModal \| RelayConnectionModal \| (OpenSurface & |
+| `OpenModal` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#OpenModal` | PI-37 | 型。 |
 | `OpenSurface` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenSurface` | -- | interface OpenSurface |
 | `PaletteGroup` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PaletteGroup` | -- | interface PaletteGroup |
 | `PanelDivider` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PanelDivider` | -- | interface PanelDivider |
@@ -2266,17 +2265,17 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `placesOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#placesOf` | PI-37 | 次の窓の置き場から、保つ置き場を作る。 |
 | `ProfileItemsTold` | entry | interface | `src/adapter/screen-renderer/notices.ts#ProfileItemsTold` | -- | interface ProfileItemsTold |
 | `PROPERTIES_PANEL_SURFACE` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#PROPERTIES_PANEL_SURFACE` | PI-37 | プロパティパネルの面の名 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
-| `PropertiesPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertiesPanel` | -- | interface PropertiesPanel |
+| `PropertiesPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertiesPanel` | PI-37 | 型。 |
 | `PropertyBadge` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyBadge` | -- | interface PropertyBadge |
-| `PropertyControl` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyControl` | -- | interface PropertyControl |
-| `PropertyControlKind` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#PropertyControlKind` | -- | type PropertyControlKind = \| 'text' \| 'multiline' \| 'date' \| 'number' \| 'boolean' \| 'choice' \| 'color' \| 'taskReference' // Why: swatches run beside choiceVa... |
-| `PropertyField` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyField` | -- | interface PropertyField |
+| `PropertyControl` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyControl` | PI-37 | 型。 |
+| `PropertyControlKind` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#PropertyControlKind` | PI-37 | 型。 |
+| `PropertyField` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyField` | PI-37 | 型。 |
 | `PropertyFieldColumn` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#PropertyFieldColumn` | -- | type PropertyFieldColumn = string |
 | `PropertyFieldGroup` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyFieldGroup` | -- | interface PropertyFieldGroup |
-| `PropertyFieldKey` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#PropertyFieldKey` | -- | type PropertyFieldKey = \| |
+| `PropertyFieldKey` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#PropertyFieldKey` | PI-37 | 型。 |
 | `PropertyLink` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#PropertyLink` | -- | interface PropertyLink |
-| `RaisedConfirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedConfirmation` | -- | interface RaisedConfirmation |
-| `RaisedNotice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedNotice` | -- | interface RaisedNotice extends NoticeCallerName |
+| `RaisedConfirmation` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedConfirmation` | PI-37 | 型。 |
+| `RaisedNotice` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#RaisedNotice` | PI-37 | 型。 |
 | `raisedNoticesOf` | entry | function | `src/adapter/screen-renderer/notices.ts#raisedNoticesOf` | PI-37 | 立っている通知（`PI-39` の `ScreenSession`）から描く通知の形を作る（`NT-5`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `rememberedOf` | entry | function | `src/adapter/screen-renderer/tool-window-arrangement.ts#rememberedOf` | PI-37 | 開き直す窓を、保った置き場から通常の表示で作る（`WB-6`・`RO-1`・`RW-1`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `RESOURCE_LIST_SURFACE` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#RESOURCE_LIST_SURFACE` | PI-37 | 担当リストの窓の面の名（表 T-103 の `U-49`） ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
@@ -2294,8 +2293,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rulerWeekdayWords` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#rulerWeekdayWords` | PI-37 | 目盛の第 4 段が刷る曜日 7 語。 |
 | `scheduleFilterBarOf` | entry | function | `src/adapter/screen-renderer/table-window.ts#scheduleFilterBarOf` | PI-37 | チェックで日程抽出バー（`U-67`）の語を、日程抽出している表の名・文書のタスクの数・描いているタスクの数から作る（表 T-353 の `TV-11`）。 |
 | `ScheduleFilterBarView` | entry | interface | `src/adapter/screen-renderer/table-window.ts#ScheduleFilterBarView` | PI-37 | 型。 |
-| `ScreenFrame` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ScreenFrame` | -- | interface ScreenFrame |
-| `ScreenPart` | entry | interface | `src/adapter/screen-renderer/screen-surface.ts#ScreenPart` | -- | interface ScreenPart |
+| `ScreenFrame` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ScreenFrame` | PI-37 | 型。 |
+| `ScreenPart` | entry | interface | `src/adapter/screen-renderer/screen-surface.ts#ScreenPart` | PI-37 | 型。 |
 | `ScreenSurface` | entry | interface | `src/adapter/screen-renderer/screen-surface.ts#ScreenSurface` | PI-37 | 表 T-065 |
 | `ScreenView` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#ScreenView` | PI-37 | 型。 |
 | `screenViewFromRegions` | entry | function | `src/adapter/screen-renderer/screen-renderer.ts#screenViewFromRegions` | PI-37 | 根の状態（`PI-39` の `ScreenSession`）と `ScreenViewReadings` から `ScreenView` を作る。 |
@@ -2329,14 +2328,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskGroupButtons` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupButtons` | -- | interface TaskGroupButtons |
 | `TaskGroupDropCue` | entry | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupDropCue` | -- | interface TaskGroupDropCue |
 | `TaskGroupGrabCopy` | entry | interface | `src/adapter/screen-renderer/task-group-panel.ts#TaskGroupGrabCopy` | -- | interface TaskGroupGrabCopy |
-| `TaskGroupPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupPanel` | -- | interface TaskGroupPanel |
-| `TaskGroupTitle` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupTitle` | -- | interface TaskGroupTitle |
+| `TaskGroupPanel` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupPanel` | PI-37 | 型。 |
+| `TaskGroupTitle` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#TaskGroupTitle` | PI-37 | 型。 |
 | `taskGroupTitleFontPxOf` | entry | function | `src/adapter/screen-renderer/task-group-panel.ts#taskGroupTitleFontPxOf` | PI-37 | タスクグループ名の字の大きさ。 |
 | `taskSearchColumnHeadings` | entry | function | `src/adapter/screen-renderer/search-table-filters.ts#taskSearchColumnHeadings` | PI-37 | 検索ウィンドウのタスクの表の列の一覧（列の行 ID・画面の名・値の種類）。 |
 | `TimeShiftPreview` | entry | interface | `src/adapter/screen-renderer/notices.ts#TimeShiftPreview` | -- | interface TimeShiftPreview |
 | `timeShiftQuestionItems` | entry | function | `src/adapter/screen-renderer/notices.ts#timeShiftQuestionItems` | PI-37 | タイムシフトの確認（`QN-14`）の文の下に並べる行（表 T-377 の `BS-3`） |
-| `Tooltip` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Tooltip` | -- | interface Tooltip |
-| `TooltipAnchor` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#TooltipAnchor` | -- | type TooltipAnchor = \| { readonly kind: 'icon'; readonly icon: IconId; readonly surface?: string; readonly taskGroupId?: string; readonly hyperlinkFigure?: s... |
+| `Tooltip` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#Tooltip` | PI-37 | 型。 |
+| `TooltipAnchor` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#TooltipAnchor` | PI-37 | 型。 |
 | `TooltipRow` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#TooltipRow` | -- | type TooltipRow = \| { readonly kind: 'whole'; readonly text: string } \| { readonly kind: 'labeled'; readonly label: string; readonly value: string; readonly ... |
 | `ToolWindow` | entry | type | `src/adapter/screen-renderer/tool-window-arrangement.ts#ToolWindow` | PI-37 | 型。 |
 | `UI_PART_NAMES` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#UI_PART_NAMES` | PI-37 | 表 T-103 の行 ID から、その行が定める UI パーツの名を引く表。 |
@@ -2661,7 +2660,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `chromeScaledPx` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#chromeScaledPx` | -- | function chromeScaledPx(px: number): number |
 | `commandEntry` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#commandEntry` | -- | function commandEntry(host: Document, item: CommandItem): HTMLElement |
 | `CONFIRMATION_ANSWER_ATTRIBUTE` | entry | const | `src/framework/dom-screen-surface/dom-screen-surface.ts#CONFIRMATION_ANSWER_ATTRIBUTE` | -- | const CONFIRMATION_ANSWER_ATTRIBUTE = 'data-confirmation-answer' |
-| `domScreenSurface` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#domScreenSurface` | -- | function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface |
+| `domScreenSurface` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#domScreenSurface` | PI-38 | `non-pure`。 |
 | `dropCueStyle` | entry | function | `src/framework/dom-screen-surface/dom-screen-surface.ts#dropCueStyle` | -- | function dropCueStyle(area: ScreenRect): string |
 | `entranceBorderPx` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entranceBorderPx` | -- | function entranceBorderPx(): number |
 | `entranceGapPx` | entry | function | `src/framework/dom-screen-surface/shared-styles-drawing.ts#entranceGapPx` | -- | function entranceGapPx(gapTaskGroup: EntranceGapTaskGroup = 'S-141'): number |
@@ -3475,4 +3474,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `transitionCellOf` | entry | function | `src/use-case/step-by-table/step-by-table.ts#transitionCellOf` | PI-57 | 1 つのステートマシンの表で、葉から外側の親へ升を探し、立つ升を返す（`SS-7`） |
 | `unchanged` | entry | function | `src/use-case/step-by-table/session-step.ts#unchanged` | PI-57 | 受け取った状態と共有の空の副作用の列を返す（`SS-3`） |
 
-Totals: 1522 name(s) leave through a public entry (863 of them published by table T-064), 1673 more are exported by a file and not by its entry.
+Totals: 1521 name(s) leave through a public entry (974 of them published by table T-064), 1673 more are exported by a file and not by its entry.

@@ -403,7 +403,7 @@ const T_023_MK_17_RETIRED = '（欠番 —— CR-850 で消した —— `Alt` �
 const QUARTER_HOUR_PLACEMENT = { start: '2026-10-14T11:15:00', finish: '2026-10-14T14:15:00' }
 
 // Why: CR-850 deleted "Alt (SG-4) is read at release"; these cases press the opposite -- Alt at press or release changes nothing.
-// Spec: FR-103, T-378, SG-4, MK-17
+// Spec: SCN-69, FR-103, T-378, SG-4, MK-17
 describe(`FR-103 / T-378 SG-4 -- ${T_378_SG_4_RETIRED} -- Alt selects no snap unit, at press or at release`, () => {
   it('the retired rows still read as quoted', () => {
     expect(rowOf('T-378', 'SG-4').by['とき']).toBe(T_378_SG_4_RETIRED)

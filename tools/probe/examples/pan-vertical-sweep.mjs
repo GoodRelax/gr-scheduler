@@ -1,4 +1,4 @@
-// Is the vertical pan 等倍, or does it land only on task groups?
+// Is the vertical pan 1:1 (the 100% scale), or does it land only on task groups?
 import { open, until, count, page, close } from '../harness.mjs'
 
 const marker = () => page().evaluate(() => {

@@ -592,7 +592,7 @@ COLUMN_SHAPE_TYPE = [
 ]
 
 
-# The marks the 鍵の欄 of table T-058 puts on a column. ⚠️ Written as a
+# The marks the Key column of table T-058 puts on a column. ⚠️ Written as a
 # MAPPING of every mark this generator understands, so that a mark the
 # manuscript grows raises key_marks() below instead of dropping the column out
 # of both rosters in silence -- which is how IV-1 and IV-2 would quietly stop
@@ -1349,8 +1349,8 @@ def default_calendar_block():
 
 # ---- table T-206: the values the document does NOT store ------------------
 #
-# ⛔ These rows have no key column: the 値 column of table T-206 is prose for
-# most of them ("予定の端点の掴み代"), so they cannot be reached the way
+# ⛔ These rows have no key column: the Value column of table T-206 is prose for
+# most of them ("grab margin of a plan endpoint", in Japanese), so they cannot be reached the way
 # settings_manuscript() reaches a named setting. They are reached by ROW ID,
 # which is the specification's own identifier and invents no name -- and the
 # interfaces that consume them already document their fields that way
@@ -1359,7 +1359,7 @@ def default_calendar_block():
 # ⚠️ Which rows land in which unit is decided HERE, not in the manuscript: it
 # is a fact about the code's shape, and the manuscript describes values.
 #
-# ⛔ ONE CONSTANT PER CONSUMING UNIT, never a shared one. S-134 is a グリップ the
+# ⛔ ONE CONSTANT PER CONSUMING UNIT, never a shared one. S-134 is a grip (a grab handle) the
 # same way S-90 to S-92 are, but its consumer is screen-frame.ts in the Adapter
 # layer while NOT_STORED_SIZES is generated into item-hit-area.ts in the Entity
 # layer. Adding the row to that constant would hand one unit a value belonging
@@ -1383,7 +1383,7 @@ DRAWN_WITH_WHERE_IT_STANDS = []
 # WHERE THE NAME IS CUT, and EP-3 of table T-076 draws the panel into the
 # exported picture. ⇒ The closing sentence of DRAWN_WITH_WHERE_IT_STANDS ("the
 # reader sees the same picture whatever this value is") would be false here, and
-# FR-085 says so itself: 「書き出し専用の幅を設けてはならない」.
+# FR-085 says so itself: "no width reserved for export alone may be set".
 SUBTRACTED_WHERE_IT_STANDS = []
 
 # ⛔ THE SAME THIRD SEAM, WITH A DIFFERENT GROUND. S-180 belongs to the mark
@@ -1396,7 +1396,7 @@ SUBTRACTED_WHERE_IT_STANDS = []
 # reader looks for it, which is the copied-value defect rule 03 section 3 names.
 #
 # ⛔⛔ AND THE DRAWING UNIT IS NOT THE ONLY READER. Table T-023d's closing
-# rule (MUST) sends 「描かれたダミーの印の画素」 to GR-17, which makes the drawn
+# rule (MUST) sends "the pixels of the drawn dummy mark" to GR-17, which makes the drawn
 # rectangle a fact the HIT TEST needs -- so `task-figures.ts` solves
 # DM-3's width (the marker's diameter times S-247, at most S-180, CR-421) once
 # onto `DummyGeometry.ink` and both sides read that. ⭐ The paragraph below claims only why the document does
@@ -1464,15 +1464,15 @@ DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT = []
 # shape would arrive on, and because it records WHY the other six grounds did
 # not fit -- which is the part that would be re-derived otherwise.
 # S-209
-# is the distance between the two lines of CU-3's 縦 2 本, read by the unit
+# is the distance between the two lines of CU-3's "two vertical lines", read by the unit
 # that draws them. ⛔ The ground of S-138 and S-180 does NOT fit: those close
 # on EP-1 / EP-4, which keep an ENTRANCE out of an export, and on EP-14, which
 # keeps the dummy out -- and a cursor is neither. ⚠️ Nor is S-194's sentence
 # right: that one turns on the picture LEAVING the tool, and EP-6 of table
 # T-076 draws the `Status Line` and the `Dual Cursor` while keeping the
 # `Guide Cursor` OUT. ⭐ The reason EP-6 gives is this row's own, and no other
-# row of table T-206 stands on it: 「書き出した時点のポインターの位置に意味が
-# 無い」 -- a line that follows a hand has nowhere to stand in a picture no
+# row of table T-206 stands on it: "the pointer position at the moment of export has no
+# meaning" -- a line that follows a hand has nowhere to stand in a picture no
 # hand is over.
 DRAWN_UNDER_THE_HAND_ALONE = []
 
@@ -1505,8 +1505,8 @@ TIMED_WHERE_IT_STANDS = []
 KEPT_WHERE_IT_STANDS = []
 # ⛔ A SIXTH SEAM: no door AND no caller, because the DECISION is the reading
 # unit's own. S-208 is the distance HF-15 of table T-051 settles a grab's axis
-# at -- 「掴んでから最初に閾値を超えた向きで軸が決まり、離すまで変わらない
-# （MUST）」 -- and the unit that settles it is InputCommandTranslator. ⛔ The
+# at -- "after a grab, the axis is settled by the first direction that crosses the threshold, and does not change until release
+# (MUST)" -- and the unit that settles it is InputCommandTranslator. ⛔ The
 # zoom trio's seam does NOT fit, although both land in that file: S-53 arrives
 # as an argument because the SHELL applies the zoom and has to pass the step
 # it stepped by, and nothing outside this unit applies an axis. ⛔ Nor does any
@@ -1515,14 +1515,14 @@ KEPT_WHERE_IT_STANDS = []
 SETTLED_WHERE_IT_STANDS = []
 # ⛔ AN EIGHTH SEAM: no door AND no caller, because the value is one END of a
 # DERIVATION this unit alone can carry out. FR-016 (MUST) states the ceiling of
-# the day axis as 「`Task Group Lanes` の幅 ÷（`S-229` × 等倍のときの 1 日の幅）」, and
+# the day axis as "the width of `Task Group Lanes` / (`S-229` x the width of one day at 1:1)", and
 # both of the other two terms are already here and nowhere else: the region is
-# `InputContext.regions.taskGroupLanes` and the width of one day at 等倍 is read back
+# `InputContext.regions.taskGroupLanes` and the width of one day at 1:1 is read back
 # off the frame's own layout. ⛔ The row's own note forbids the number itself
-# reaching `src/` by hand -- 「`src/` に 10 を打ち込んではならない」 -- which is
+# reaching `src/` by hand -- "never type 10 into `src/`" -- which is
 # exactly what a generated block is for.
 DERIVED_WHERE_IT_STANDS = []
-# ⭐ Three rows of table T-206 hold no value of their own: their 値 column NAMES
+# ⭐ Three rows of table T-206 hold no value of their own: their Value column NAMES
 # a row of table T-201 instead (S-96 -> S-53, S-97 -> S-54, S-98 -> S-55). The
 # zoom trio is stated once, among the drawing settings, and table T-206 records
 # only that the document does not keep it.
@@ -1627,9 +1627,9 @@ NOT_STORED_TARGETS = {
     # stands on a few entries below: one manuscript row read by two units that
     # may not import one another. `frame-loop.ts` floors the LANE'S THICKNESS
     # with it at BO-1, and `screen-frame.ts` floors the GRIP'S LENGTH with it
-    # for GR-21 of table T-023d -- 「長さの下限を `S-205` とすること（MUST）」,
-    # which that row states is the same number on purpose 「最小のつまみを正方形
-    # にするため」. ⛔ The Adapter may not import the Framework file the block
+    # for GR-21 of table T-023d -- "make `S-205` the lower bound of the length (MUST)",
+    # which that row states is the same number on purpose "so that the smallest grip is a square".
+    # ⛔ The Adapter may not import the Framework file the block
     # already stood in (Chapter 5.3), and ⛔ the lane's own thickness may not be
     # substituted for it: that thickness is at least S-205 and usually more, so
     # flooring at it would make the grip longer than the fraction GR-21 fixes.
@@ -1670,7 +1670,7 @@ NOT_STORED_TARGETS = {
     # SUBJECT, and the subject differs. S-140 is the room the row CONTROLS keep
     # (HF-6 of table T-051 lays them over the name, so it is 0); S-138 and S-218
     # are the room the GRAB STRIP keeps, and HF-15 states outright that the
-    # strip is 「押す入口ではなく、掴める場所を指す印」 -- not a control at all.
+    # strip is "a mark that points at a place to grab, not an entrance to press" -- not a control at all.
     # ⛔ S-218 IS NOT S-141, although both are 4px: S-141 is the gap between a
     # shape and its entrance FRAME (FR-029), and table T-206's own row for S-218
     # refuses that reading in as many words.
@@ -1733,16 +1733,16 @@ NOT_STORED_TARGETS = {
     # keeps S-234 and never this row, because this one is where the product's
     # scale is set rather than one schedule's.
     # ⛔ NOT WITH S-235 BELOW, although both read 0.6667 today. Table T-206's own
-    # rows for the pair forbid sharing (「`S-235` と兼ねてはならない」 / 「`S-236`
-    # と兼ねてはならない」): one is the chart's base and the other is the frame
+    # rows for the pair forbid sharing ("must not double as `S-235`" / "must not double as `S-236`"):
+    # one is the chart's base and the other is the frame
     # around it, and either may be chosen again on its own. One constant would
     # be exactly the joined value those two notes refuse.
     # ⭐ IT STANDS IN `screen-regions.ts`, the bottom of the layout engine, because
     # every side that draws has to multiply table T-252's rows by it and that unit
     # is the one they can all reach -- see the paragraph above its own entry below.
     # ⛔ Each side multiplies the STORED settings once on its way in; none of them
-    # scales an already scaled value (FR-039 MUST NOT: 「導く元と導いた値の両方に
-    # … 掛けてはならない」).
+    # scales an already scaled value (FR-039 MUST NOT: "never multiply both the source and the value derived from it
+    # again").
     'NOT_STORED_DISPLAY_SCALE_BASE': (['S-236'], READ_WHERE_IT_STANDS),
     # ⭐ THE FRAME AROUND THE CHART, FIXED AT TWO THIRDS. S-235 is what FR-051
     # and FR-053 (MUST) draw the `App Header` and the `Command Palette` at, and
@@ -1803,11 +1803,11 @@ NOT_STORED_TARGETS = {
     # ⛔ NOT FOLDED INTO THE LINE ABOVE EITHER, though it lands in the same
     # file: S-213 is a BAND drawn on a task group's edge and these two are how faint a
     # GROUND laid under something is, which is the subject S-214's own row
-    # names (「状態を地で薄く示すときの濃さ」).
+    # names ("how faint a state is shown on the ground").
     # ⭐ AND THE TWO ARE ONE SUBJECT, which is why they share a constant where
     # S-213 could not join them. S-215's own note says it exists to be READ
-    # AGAINST S-214 -- 「`S-214` より濃い値を別に持つ … 同じ濃さでは見分けられ
-    # ない」 -- so the pair is a single scale of state grounds with two steps on
+    # AGAINST S-214 -- "keep a separate value darker than `S-214` ... they cannot be told apart at the same strength"
+    # -- so the pair is a single scale of state grounds with two steps on
     # it, and four rows read it: FR-029 (the entrance under the pointer),
     # FR-098 (the pinned task group) and OP-17 of table T-024a (the Drop Cue,
     # CR-727) take S-214, and HF-15 of table T-051 (the task group a hand is
@@ -1909,7 +1909,7 @@ NOT_STORED_TARGETS = {
     # both units like S-573.
     'NOT_STORED_JUMP_LANDING_RIPPLE': (['S-557', 'S-558', 'S-559', 'S-588'], DRAWN_WITH_WHERE_IT_STANDS),
     # CR-721: S-425 and the eleven measured columns (S-468 .. S-470, S-474,
-    # S-475, S-477, S-479, S-480, S-500 .. S-502) hold the rule 測る (SV-18)
+    # S-475, S-477, S-479, S-480, S-500 .. S-502) hold the rule "measure" (SV-18)
     # and no number, so they left this constant: the surface measures them.
     # CR-722: S-549 and S-552, the default widths of RQ-2 and RQ-5 of the
     # Resource List's table (RO-9 of table T-370), join for the same reason
@@ -2011,7 +2011,7 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_BOTTLENECK_THRESHOLD': (['S-397'], SETTLED_WHERE_IT_STANDS),
     # ⛔ NOT FOLDED INTO THE LINE ABOVE, though both are a cursor's and both
     # land in svg-renderer.ts. FR-048 (MUST) states in as many words that the
-    # two 「縦 2 本」 are different things -- CU-2 measures and the document
+    # two "vertical lines" are different things -- CU-2 measures and the document
     # keeps its two dates, CU-3 follows the hand and keeps none -- and EP-6 of
     # table T-076 puts one in an exported picture and the other out of it. One
     # shared constant would say the two arrive on the same ground, and the
@@ -2253,8 +2253,8 @@ NOT_STORED_TARGETS = {
     # document keeps. S-208 says when carrying starts, S-597 how near the
     # panel's top or bottom edge the panel starts to scroll, and S-598 how fast
     # it scrolls at the edge (CR-772; S-212 left with the axis lock).
-    # ⛔ S-211 IS NOT WITH THEM AND CANNOT BE. That row states a STATE (段 0 が
-    # 折りたたまれているか) whose value cell is 「折りたたまれていない」, not a machine value,
+    # ⛔ S-211 IS NOT WITH THEM AND CANNOT BE. That row states a STATE (is tier 0
+    # folded?) whose value cell is "not folded", not a machine value,
     # so it has no literal to emit; its own note puts it beside S-99g, and the
     # shell holds it the way it holds that one.
     'NOT_STORED_TASK_GROUP_GRAB_SIZES': (['S-208', 'S-597', 'S-598'], SETTLED_WHERE_IT_STANDS),
@@ -2350,8 +2350,8 @@ def not_stored_cell(cell):
     # `font-family` list `"Yu Gothic UI", "Yu Gothic", YuGothic, "BIZ UDPGothic",
     # sans-serif`, printed in backticks and carrying no `lit`. The span is the
     # same in every edition, so reading it is reading the value, not a guess.
-    # ⛔ Only a WHOLE-cell span: a cell with prose around a span (「`S-53`
-    # と同じ」) is not a value, and a span holding a single quote or a backslash
+    # ⛔ Only a WHOLE-cell span: a cell with prose around a span (e.g. "same as
+    # `S-53`") is not a value, and a span holding a single quote or a backslash
     # could not be carried in the '...' literal written below, so both are
     # refused by returning None and letting the caller stop.
     # ⚠️ Typed `string`, not the literal: a typeface list is not a key anything
@@ -2420,7 +2420,7 @@ NEWLINE = chr(10)
 # ⭐ THE HUE IS A LETTER, NOT A NUMBER, wherever the row follows the theme.
 # S-73 holds themeHue once, and writing 214 into twenty rows is the copied
 # value rule 03 forbids -- so the manuscript writes `H` and the consumer
-# substitutes. A row whose 色相追随 column is not ○ states its own number and
+# substitutes. A row whose hue-following column is not the circle mark states its own number and
 # is left exactly as written (FR-041: the dependency and progress lines do NOT
 # follow the theme).
 COLOR_TARGETS = {
@@ -2430,7 +2430,7 @@ COLOR_TARGETS = {
     # here: this unit draws no bar, so it could never use them.
     # ⭐ S-183 STANDS WHERE TABLE T-236 PRINTS IT -- right after S-152, whose
     # pair it takes. The row's own note says the green is the one the table
-    # already holds for 「いま効いている」, and FR-029's table T-237 has this unit
+    # already holds for "in effect now", and FR-029's table T-237 has this unit
     # FILL the armed entrance with it (EN-1), so it is the chrome's after all.
     # ⭐ S-151 IS THE CHROME'S TOO, by the same
     # reading: EN-3 of table T-237 fills a PINNED task group's `Pin Button` with it and
@@ -2604,7 +2604,7 @@ def color_sources_block(name):
 # ⭐ ONE ROW PER COLOR, EIGHT CELLS: the four drawn forms (fill, outline,
 # actual fill, task group band) in both themes. The document stores the row's KEY
 # (CV-1 of table T-017b); these values are baked into the artifact.
-# A cell is '#rrggbb', null (描かない: not drawn), the row ID a `sameAs`
+# A cell is '#rrggbb', null (do-not-draw: not drawn), the row ID a `sameAs`
 # names -- that row is a row of table T-236 which follows the hue, so the
 # renderer resolves it through its own themed() -- or false for a dash (—):
 # the color offers no value for that form (black's task group band, CV-9), and the
@@ -2809,7 +2809,7 @@ import spec_tables  # noqa: E402  (tools/ is the script's own folder)
 REL_REQUIREMENTS = 'docs/spec/01-04-requirements.md'
 FINDING_LAYER_TABLES = ('T-310', 'T-311')
 FINDING_LAYER_COLUMN = u'層'
-# The first cell of a retired row: 「（欠番 —— ...）」 (rule 02 keeps the id; CR-919 retired VC-8).
+# The first cell of a retired row: "(missing number -- ...)" in Japanese (rule 02 keeps the id; CR-919 retired VC-8).
 RETIRED_ROW_MARK = u'（欠番'
 # CR-919: the name the Agent API answers for each aspect row (AV-25, JDG-3285)
 # and for each wall (AV-30); VC-13 holds two names, one per kind of line.
@@ -3136,7 +3136,7 @@ def annotation_bounds_block():
 #
 # ⛔ NOT `not_stored_block`'s TABLE, AND NOT ITS SHAPE. That one reads table
 # T-206, whose rows carry a `default` cell; table T-207 carries a `value` cell
-# and says of itself 「成果物に埋め込む定数。文書には保存しない」. ⭐ So the two
+# and says of itself "constants embedded in the artifact; not stored in the document". ⭐ So the two
 # are generated apart rather than one being widened to admit the other's cell
 # name -- a row of T-206 with no default and a row of T-207 with no value are
 # different faults, and one function could no longer say which it had met.
@@ -3144,8 +3144,8 @@ def annotation_bounds_block():
 # ⛔ ONE ROW OF THE TABLE IS CARRIED, AND THE OTHERS DELIBERATELY ARE NOT.
 # S-100 is the default watermark unlock PASSWORD in the clear, and FR-020
 # (MUST NOT) forbids the raw password to be kept in code, in the model or in
-# what goes out -- that row's own note says 「成果物へ入るのは下の SHA-256 だけ
-# である」.
+# what goes out -- that row's own note says "only the SHA-256 below goes
+# into the artifact".
 #
 # ⭐ S-102, S-640 AND THE THREE OF CR-348 REACH THE DRAWING SIDE. ⛔ Do not leave a
 # value out on the ground that nothing draws it yet: FR-020 (MUST) has GRS lay
@@ -3280,7 +3280,7 @@ def derived_rules(manuscript):
 # ---- SETTINGS_CONSTANTS: the constants baked into the artifact (CR-572) -----
 #
 # Table T-064 row PI-2 publishes SETTINGS_CONSTANTS as the keys and values of
-# every settings table whose caption says 文書には保存しない (not stored in the
+# every settings table whose caption says "not stored in the document" in Japanese (not stored in the
 # document), read by an English name. ⭐ The tables are picked by that caption,
 # not by a list typed here: the caption is what the specification says, and
 # erd_json_to_schema.py keys its own not-stored tables to the same words.
@@ -3290,7 +3290,7 @@ def derived_rules(manuscript):
 # ⛔ A key held by BOTH this group and DocumentSettings stops the build:
 # DrawnSettings is the two joined, and one name with two sources is the
 # split CR-572 exists to remove.
-# Written with code points so this file's code stays ASCII: 文書には保存しない.
+# Written with code points so this file's code stays ASCII: the Japanese caption words "not stored in the document".
 CONSTANT_CAPTION = ''.join(chr(c) for c in (
     0x6587, 0x66F8, 0x306B, 0x306F, 0x4FDD, 0x5B58, 0x3057, 0x306A, 0x3044))
 ENGLISH_KEY = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$')
@@ -3822,7 +3822,7 @@ TARGETS = [
     # ⭐⭐ NOT_STORED_SIZES (the grab margins S-90 .. S-92) STANDS IN THIS
     # COMPONENT'S `label-placement.ts` AS WELL AS IN `item-hit-area.ts`, on the bargain the note above states: table T-038's
     # closing rule (MUST) counts
-    # 「掴みシロを持つものについてはその掴みシロの幅」, and
+    # "for an item that has a grab margin, the width of that grab margin", and
     # this is the unit that measures that order -- but `item-hit-area.ts`
     # imports ScheduleGeometry, which imports this file, so reading the constant
     # from there would be the cycle LR-3 forbids. ⇒ The number is generated
@@ -3831,7 +3831,7 @@ TARGETS = [
     # ⭐ S-180 STANDS HERE AS WELL AS IN `task-figures.ts` AND THE RENDERER,
     # on the same bargain the entry above states: it is one manuscript row
     # printed into each unit that consumes it, not a duplicated value. This unit
-    # needs it because table T-038's order counts 「掴みシロの幅」 and the closing
+    # needs it because table T-038's order counts "the width of the grab margin" and the closing
     # rule of table T-023d made that width the ink's -- DM-3 of table T-240
     # (CR-421) puts it at the marker's diameter times S-247, at most S-180 -- so
     # `dummyReachOf` can no longer read a fixed 30. `task-figures.ts` solves
@@ -3989,8 +3989,8 @@ TARGETS = [
     # own name width, which only this side knows -- `DocumentSettings` does not
     # cross IF-9.
     # ⭐ And GR-20's room beside it, in a constant of its own: FR-085 (MUST)
-    # subtracts 「タスクグループの掴み代（表 T-023d の `GR-20`）に確保した場所（… `S-138`）と
-    # その隔たり（同表の `S-218`）」 from the same panel width, and until CR-336
+    # subtracts "the room kept for the task group's grab margin (`GR-20` of table T-023d) (... `S-138`) and
+    # the gap after it (`S-218` of the same table)" from the same panel width, and until CR-336
     # neither row reached this side at all -- the strip took 20px of the name's
     # box that the arithmetic never took off, so the cut was judged on a width
     # the name never had and the browser's own ellipsis ate the difference.
@@ -4070,8 +4070,8 @@ TARGETS = [
     # tables put them on -- ⛔ a percentage written into a color row, or a
     # color written into a settings row, would be one decision in two places.
     # ⭐⭐ S-225 AND S-226 ARE HANDED TO TWO FILES ON PURPOSE, and that is the
-    # whole of EP-1 of table T-076 (MUST): 「字の大きさと左の余白は、画面と書き
-    # 出しが同じ 1 つの行を読むこと」. `image-exporter.ts` reads the same pair a
+    # whole of EP-1 of table T-076 (MUST): "the font size and the left margin read one and the same row on screen and in
+    # an export". `image-exporter.ts` reads the same pair a
     # few entries below; ⛔ this is NOT a duplicated decision -- the decision is
     # the ROW, and two readers of one row is what the requirement asks for,
     # while a second value would be what it forbids (DFC-276).
