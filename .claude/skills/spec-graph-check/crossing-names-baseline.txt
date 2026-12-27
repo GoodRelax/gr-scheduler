@@ -25,147 +25,33 @@
 #     <component> | <name>
 # Blank lines and lines opening with "#" are ignored.
 
-ApplyDocumentChange | ChangeAudience
-ApplyDocumentChange | DocumentHolder
-ApplyDocumentChange | HeldDocument
-ApplyDocumentChange | PlanInput
-ApplyDocumentChange | PlanRefusal
-ApplyDocumentChange | Refusal
-ApplyDocumentChange | ReplacementCall
-ApplyDocumentChange | ReplacementRefusal
-ApplyDocumentChange | SettingsLimits
-ApplyDocumentChange | WriteMoment
-
-
-ClipboardGateway | ClipboardContent
-ClipboardGateway | ClipboardFault
-
-
-DocumentCodec | ExchangeFormat
-DocumentCodec | FormatMismatch
-
-DocumentSettings | SETTINGS_BOUNDS
-DocumentSettings | SETTINGS_DEFAULTS
-DocumentSettings | SETTINGS_DERIVED
-DocumentSettings | SettingsBoundToken
-
-DocumentStamp | ChangeLogEntry
-
-
-DomScreenSurface | domScreenSurface
-
-
-EditDocument | DocumentCommand
-EditDocument | NOT_STORED_ZOOM_BOUNDS
-
-EditHistory | HistoryLimits
-EditHistory | NOT_STORED_LIMITS
-EditHistory | emptyHistory
-
-FileGateway | ChosenFileSaveRequest
-FileGateway | ChosenFileWrite
-FileGateway | ChosenWriteDestination
-FileGateway | DocumentFileFault
-FileGateway | DocumentFileFaultReason
-FileGateway | DocumentFileSaving
-FileGateway | FileReading
-FileGateway | FileStoreFault
-FileGateway | FileStoreFaultReason
-FileGateway | FileWriting
-FileGateway | OpenRoute
-FileGateway | OpenedFileState
-FileGateway | SaveFileForm
-
-FileSystemAccessFileStore | DropEvent
-FileSystemAccessFileStore | DropSurface
-FileSystemAccessFileStore | FileSystemAccessEnvironment
-FileSystemAccessFileStore | OpenFilePicker
-FileSystemAccessFileStore | SaveFilePicker
-
-ImageExporter | ExportScene
-ImageExporter | RasterFaultReason
-ImageExporter | RasterSizePx
-ImageExporter | Rastering
-
-ImportDocument | ImportRefusal
-ImportDocument | ImportRequest
-ImportDocument | OpenChoice
-
-InputCommandTranslator | HumanInput
-InputCommandTranslator | InputAction
-InputCommandTranslator | InputContext
-InputCommandTranslator | InputModifiers
-InputCommandTranslator | InputWatcher
-InputCommandTranslator | PointerButton
-InputCommandTranslator | PointerInput
-InputCommandTranslator | PointerPress
-
-ItemHitArea | Hit
-ItemHitArea | Item
 
 
 
-Schedule | Assignment
-Schedule | BaselineTask
-Schedule | COLUMN_DEFAULTS
-Schedule | COLUMN_SHAPES
-Schedule | Calendar
-Schedule | CalendarDay
-Schedule | CommentBox
-Schedule | DEFAULT_CALENDAR_VALUES
-Schedule | Exception
-Schedule | HighlightBox
-Schedule | Project
-Schedule | Resource
-Schedule | Task
-Schedule | TaskGroup
-Schedule | WeekDay
-Schedule | WorkingCalendar
-
-ScheduleGeometry | BarGeometry
-ScheduleGeometry | MarkerGeometry
-ScheduleGeometry | Path
-ScheduleGeometry | Point
-ScheduleGeometry | TaskGeometry
-
-ScheduleLayout | MilestoneGlyph
-ScheduleLayout | TaskGroupPlacement
-ScheduleLayout | ShapeKind
-ScheduleLayout | TaskPlacement
-
-ScreenRegions | ScreenEnvironment
-
-ScreenRenderer | AppHeaderItems
-ScreenRenderer | CommandItem
-ScreenRenderer | CommandPalette
-ScreenRenderer | Confirmation
-ScreenRenderer | DisplayLanguage
-ScreenRenderer | ExportFormatId
-ScreenRenderer | FieldCommit
-ScreenRenderer | IconId
-ScreenRenderer | Notice
-ScreenRenderer | OpenModal
-ScreenRenderer | PropertiesPanel
-ScreenRenderer | PropertyControl
-ScreenRenderer | PropertyControlKind
-ScreenRenderer | PropertyField
-ScreenRenderer | PropertyFieldKey
-ScreenRenderer | RaisedConfirmation
-ScreenRenderer | RaisedNotice
-ScreenRenderer | TaskGroupTitle
-ScreenRenderer | TaskGroupPanel
-ScreenRenderer | ScreenFrame
-ScreenRenderer | ScreenPart
-ScreenRenderer | Tooltip
-ScreenRenderer | TooltipAnchor
 
 
-Selection | ItemRef
-Selection | lastPicked
-Selection | selectionOfAll
 
-UndoEdit | ChangeStep
-UndoEdit | HeldDocument
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # 2026-09-27 lane L1 (JDG-778, DFC-1226): ScheduleLayout.deadlineHeadHalfWidthOf (CR-556, S-365 read once for layout and figure) and ScheduleLayout.thinEndHalfHeightOf (CR-588, the baseline outline's vertical extent) are read by ScheduleGeometry; table T-064 needs a row for each.
