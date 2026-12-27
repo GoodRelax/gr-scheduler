@@ -1,0 +1,283 @@
+# CR-928 —— 状態の動きの全部の領域を、表を引く 1 つの関数で進める（`RVF-69`、ADR-002）
+
+> 状態: ⭐ **仕様を当てた（コードは変えない）** —— 2026-12-27、Projects の Designer のスレッド「状態の動きを表で動かす全体設計をする」（枝 `claude/project-thread-ai8tuk`、`integ/batch-4` の頭 `b3e30d29` から）。
+> 設計の案: `/mnt/project-files/b-beta-plan/state-table-design.md`（段 1。BOSS-Coordinator が 2026-12-27 に見て、問 1・3・4 を推奨どおりに決めた）。診断: `/mnt/project-files/b-beta-plan/state-areas-diagnosis.md`。
+> 新しい ID: 表 T-249 の行 `SF-12`〜`SF-18`。当てる直前（2026-12-27、木 `b3e30d29` と、GitHub の全部の枝の頭）に、`SF-12`〜`SF-19` をどの枝の `docs/`・`change-request/` も使っていないことを測った（13 節の命令）。CR の番号 `CR-928` も同じ時に測った（`CR-927` まで使われている）。
+> 本 CR は 3 本に分けた CR の 1 本目である。続きは、ファイルの流れの「問うか」の判定の型を狭める CR と、画面の値の手書きを 5 つのファイルに分ける CR（どちらも番号は当てる時に取る）。
+
+---
+
+## 0. ⛔ 立ちどまって答える 3 つ
+
+### 0.1 裁定の照らし合わせ（1 件 1 行）
+
+| 裁定・指摘 | 何を決めたか | 本 CR との関係 |
+| --- | --- | --- |
+| `RVF-69`（`docs/review/b14-whole-spec-review-2026-11-28.md`） | 手書きの遷移の分岐が、原稿の状態遷移表と同じ遷移をもう一度書いている | 本 CR を起こした。`SF-12` が 2 か所に書く道を閉じる |
+| `JDG-4154`（BGQA14 の問 1 の行 16） | ステートマシンは β の前に綺麗にする。ややこしい仕組みは後で保守する人のために今きれいにする | 本 CR の向き |
+| `JDG-4781`（BGQA87 の問 2） | 期限切れの SHOULD 13 件を β の前に直す | 本 CR の時期 |
+| `JDG-139` | 生成器は、ほかのファイルが読む生成定数にだけ `export` を付ける | 変えない。169〜173 行の「定数を読むコードがあるユニットにだけ生成する」は残した |
+| `JDG-695` | 手書き 1,000 行を超える `src` のファイルは割る | 画面の値の 5 つのファイルの CR（本 CR の後）が当てる |
+| オーナーの指示（2026-12-27 15:16 JST、本スレッドの始まり） | 技術的負債を無くしたい。絡まっている 2 つ（ファイルの流れ・画面の値）を先に整理設計し、その後でほかも見直す | 本 CR は 9 領域の全部に共通の形を決める |
+| オーナーの指示（2026-12-27 15:18 JST） | 並行でできることは並行でやる。Sonnet が向く仕事は Sonnet に | 共通の部分を本 CR 1 本に集め、後の PR が別々のファイルで走れる形にした（6 節） |
+| BOSS-Coordinator の決め（2026-12-27 15:26 JST、段 1 の問 1・3・4） | 画面の値の領域は割らない／最初の PR の枝の上に積んでよい／速さの測りは束ごと | 問 4 を ADR-002 の Consequences に当てた（8 節に前の決めと変える理由） |
+
+### ① この変更は `CH-` / `GL-` のどれを前へ進めるか
+
+- **どの `CH-` も `GL-` も前へ進めない** —— 保守のための基盤の直しである（外から見える動きは 1 つも変えない）。`CH-3`（軽快に動かす）は後退させない（8 節の速さの測り）。
+- 保守の目標: 状態の動きを直す人は、原稿の表を直して `npm run gen` を打てば、コードの遷移も変わる。手書きの分岐を表に合わせて直す仕事が無くなる（`RVF-69`）。
+
+### ② レビュー観点のどの条項を当て、何が出たか
+
+規則 07 の **R4**（状態遷移: 複数のステートマシン・グリッチ・レースコンディション）、**R1b**（指示語を使わない・受け身と否定は範囲がはっきりするときだけ）、規則 02 の 1 節の 2（`impact.py` と `induced.py`、3 節に結果）。
+
+出たこと（今のコードとの違い）: 2 つ。どれも 5 節に書いた。
+
+1. ⚠️ ファイルの流れの `isAskedNow`（`file-flow-values.ts:346`）は、原稿の表に無い「問いの行の表示が `ask` なら問う」の枝を持つ。今の呼び手は `QN-5`（表示は `askOnlyWithUnsavedEdits`）しか渡さないので、利用者に見える動きは表と同じである。直すのは本 CR の次の CR。
+2. ⚠️ 今の契約試験は副作用の名を並べ替えてから比べる（`state-machine-gesture.contract.test.ts:221`）ので、副作用の並びのずれを止めない。`SF-16` が並びを 1 つに決めたので、各 PR は前と後を比べる試験で並びも確かめる（7 節）。
+
+出たこと（外に出る名）: 画面の語・`GRS JSON` のキーと値・スキーマの説明・`Agent API`・MCP の名を作らず、変えない。足した名は表 T-249 の行 ID だけである。状態の形・出来事の形・領域の `step` の形も変えない。
+
+### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
+
+1. ⭐ **共通の関数の約束を、新しい表ではなく表 T-249 の 7 行（`SF-12`〜`SF-18`）にした。** 表 T-249 は「ステートマシンの形」の条を持ち、遷移の決め方は形の一部である。新しい表にすると、新しい行の接頭辞の登録が要る（規則 02 の 2.5）。
+2. ⭐ **共通の関数のユニット（表 T-075 の `UF` の行）と、表 T-284 の名の行と、表 T-063 の `UT-11` のファイルの欄は、本 CR で足さず、最初の PR（P1）が同じコミットで足す。** 表 T-285 の `RA-3` が「同じコミットで 表 T-075 に `UF` の行を足す」と決め、検査 18 が「表 T-075 の行とファイルの組」を突き合わせるので、ファイルの無い行を本 CR で足すと検査 18 が赤になる。P1 が足す文は 5.2 節に字のまま置いた。
+3. ⭐ **原稿 `state-machines.json` の頭の注（「遷移表の定数は今は `task-group-folding.ts` だけ」）は、本 CR では直さず、P1 が生成器と同じコミットで直す。** 注は生成器の今の動きを述べている。生成器より先に注を直すと、注が嘘になる。
+4. ⭐ **`unhandled` の `error` の扱いは `SF-18` に書かなかった。** 今の原稿の `unhandled` 260 件は全部 `ignore` で、`error` は 0 件である（13 節の命令）。`error` の組を足す CR が、その時に扱いを決める。
+5. ⭐ **速さの測り（ADR-002 の Consequences）を、領域ごとから取り込みの束ごとに変えた。** 8 節。
+6. ⭐ **共有の関数へまだ移していない領域がある間の書き方を、169〜176 行の ⚠️ の 1 文にした。** 領域が全部移った後、その 1 文を消すのは最後の PR（画面の値の仕上げ）の後の CR の仕事である（12 節）。
+
+---
+
+## 1. 何を決めたか
+
+領域の `step` は、領域の遷移表の定数を、全領域が共有する 1 つの関数で引いて進める。手で書くのは 3 つの表（運ぶ値を組む関数・副作用の引数を組む関数・根の値を書く関数）と、ガードの式が呼ぶ名の付いた関数だけとする。共有の関数が守る約束は 7 つ（`SF-12`〜`SF-18`）である。
+
+| 行 | 約束 | 今の手書きのどこに当たるか |
+| --- | --- | --- |
+| `SF-12` | 表を共有の関数で引く。手で書くのは 3 つの表と名の付いた関数だけ。要る関数が無ければ型の検査で止める | 各領域の `HANDLERS` と `onX` の関数の全部 |
+| `SF-13` | すべてのステートマシンの升を、出来事を受ける前の状態で選ぶ。原稿の順に回す | `onConfirmationAnswered`（`file-flow-values.ts:492`） |
+| `SF-14` | ガードは項の論理積。ほかのステートマシンがいる状態も前の状態で読む | `isQuestionAsked` を読む 6 か所 |
+| `SF-15` | 運ぶ値は、出来事から、無ければ元の状態から写す | `fixBundle`（`file-flow-values.ts:416`）、`required`（`screen-values.ts:1024`） |
+| `SF-16` | 副作用の既定と引数の欄、1 段の副作用の並び | `refused`、`tellFlowSurfaceClosed` の引数 |
+| `SF-17` | exit と entry の UML の順。exit が起こす出来事を同じ 1 段で続けて当てる | `EXIT_EFFECTS_OF_SHOWN`（`screen-values.ts:989`）、`withDocumentSettingsLeft`（`screen-values.ts:1465`） |
+| `SF-18` | 変わらない物は受け取った参照を保つ。運ぶ値の無い状態は凍結した 1 つの値 | 参照を保つ if 13 個（`combined`・`unsavedEditsMoved` ほか） |
+
+---
+
+## 2. 本 PR が当てたもの
+
+| ファイル | 直した所 |
+| --- | --- |
+| `docs/spec/spec-ch5-02.md` | 5.5 の原稿の段の文（169〜176 行）、表 T-250 の `SD-3` の「持たないもの」、ADR-002 の Decision と Consequences、表 T-249 に `SF-12`〜`SF-18`、表 T-285 の `RA-3` |
+| `docs/spec/_assets/tbl-row-id-prefixes.md` | `SF` の行の数 11 → 18（`row_id_prefixes_json_to_md.py` が刷った） |
+| `docs/spec/_source/source-relations.json` | `SF` の数 11 → 18（`npm run gen:relations` が刷った） |
+| `docs/development-records/changelog.md` | 1 行 |
+| `change-request/CR-928-…md` | 本書 |
+
+### 2.1 数の予測と実測
+
+| 種 | 予測 | 実測（check.sh の 5〜10 の行） |
+| --- | --- | --- |
+| tables | 0（413 のまま） | 413 |
+| figures | 0（33 のまま） | 33 |
+| rows | +7（3862 → 3869） | 3869（`b3e30d29` の木は 3862） |
+| uids | 0（239 のまま） | 239 |
+
+---
+
+## 3. 影響（`impact.py` と `induced.py`。本枝の木）
+
+- `impact.py T-249`: 表 T-249 を指す要求は 0 件。要求以外から指す所は 5.2・5.3・5.5・5.6 の節と Chapter 11（`08-10-test.md` の `DPC-27` —— 「遷移は `step(state, event)` の純粋な関数」。`SF-12` の後も正しい）。
+- `impact.py SD-3`: 指す所は 5.3（`UT-11`）・5.5・5.6 の節と `tbl-state-machines.md`・`tbl-verification.md` の頭の文。どれも「原稿が升を持つ」ことを述べ、本 CR の後も正しい。
+- `impact.py SF-12`（当てた後）: 指す所は 5.5 の原稿の段の文（2 か所）、表 T-250 の `SD-3`、ADR-002、表 T-285 の `RA-3`。
+- `induced.py T-249 T-250 T-285`: 種 3 のうち 3 が解決し、種の間の辺 0・閉路 0。1 つずつ書いてよい（`ADR-002` は行 ID ではないので種にしなかった）。
+- 届いた行で `rulings.md` を grep した裁定は 0.1 節の表のとおりで、ぶつかる裁定は無い。
+
+---
+
+## 4. 足した約束の EARS の形（Implementer と Verifier の照らす文）
+
+- **SF-12** —— The `step` of every state-machine region shall determine the next state and the effect list by looking up the region's generated transition table through the one shared table-step function.
+- **SF-13** —— When an event arrives, the shared table-step function shall select the cell of every state machine of the region from the state before the event, in manuscript order.
+- **SF-14** —— Where a cell's guard names another state machine's state, the shared table-step function shall read that state from the state before the event.
+- **SF-15** —— When a cell moves a state machine to a state that carries values, the shared table-step function shall copy each carried value from the event's value of the same name, and otherwise from the source state.
+- **SF-16** —— The shared table-step function shall order the effects of one step by state machine in manuscript order (exit, cell effect, entry), then the effects of events raised by an exit, then the root cell's effect.
+- **SF-17** —— When an exit raises an event of the same region, the shared table-step function shall apply that event within the same step to the state after every state machine has moved.
+- **SF-18** —— If no state machine, carried value or root value changes and no effect is produced, then the shared table-step function shall return the received state and the shared empty effect list.
+
+---
+
+## 5. 今のコードとの違い（Implementer へ）
+
+### 5.1 違い
+
+| # | 違い | 直す PR |
+| --- | --- | --- |
+| 1 | 8 領域の `step` が遷移を手で分岐している（`SF-12`） | 設計の案の 10.1 節の P1・A1〜A4・F1・S0〜S6 |
+| 2 | 共有の関数が無い（`SF-12`〜`SF-18`） | P1 |
+| 3 | ファイルの流れの `isAskedNow` の `ask` の枝（② の 1） | 次の CR と F1 |
+| 4 | 副作用の並びを試験が確かめない（② の 2） | 各 PR の前と後を比べる試験（7 節） |
+
+### 5.2 P1 が同じコミットで足す仕様の文（字のまま）
+
+`UF-<次>` は、P1 が当てる直前に表 T-075 の最大の次を測って取る（規則 02 の 2.5）。ユニットの名 `step-by-table.ts` と関数の名 `stepByTable`・`cellOf`、型の名 `TableParts` は、P1 の Opus の確かめで直してよい。直したときは 3 つの文を同じ名にそろえる。
+
+**表 T-075（`docs/spec/spec-ch5-01.md`）に 1 行**
+
+```
+| UF-<次> | `AdvanceScreenSession` | `step-by-table.ts` | `pure` | 全領域が共有する、遷移表を引いて 1 段を進める関数（`cellOf` ・ `stepByTable`）と、領域が手で書く 3 つの表の型（`TableParts`） | — |
+```
+
+**表 T-284（`docs/spec/spec-ch5-02.md`）に 3 行（`SS-7`〜`SS-9`）**
+
+```
+| SS-7 | `cellOf` | `step-by-table.ts`（`UF-<次>`） | 1 つのステートマシンの表と、いまの葉の状態と、出来事の名と、ガードが立つかを答える関数を受け、葉から根の側へ升を探して、立つ升を 1 つ返す。<br>無ければ無しを返す | 表 T-249 の `SF-13` ・ `SF-14`、表 T-250 の `SD-3` |
+| SS-8 | `stepByTable` | `step-by-table.ts`（`UF-<次>`） | 領域の遷移表の定数と、領域が手で書く 3 つの表と、いまの状態と、出来事を受け、`Step` を返す | 表 T-249 の `SF-12` 〜 `SF-18` |
+| SS-9 | `TableParts` | `step-by-table.ts`（`UF-<次>`） | 領域が手で書く 3 つの表 —— 運ぶ値を組む関数（状態の名で引く）・副作用の引数を組む関数（副作用の名で引く）・根の値を書く関数（出来事の名で引く） —— と、ガードの判定の表を 1 つの値で運ぶ | `SF-12` |
+```
+
+**表 T-063 の `UT-11`（`docs/spec/spec-ch5-01.md`）のユニットの欄**: `session-step.ts` の後に ` ／ `step-by-table.ts`` を足し、理由の欄の「`session-step.ts` は全領域が共有する 1 段の形を負い」を「`session-step.ts` と `step-by-table.ts` は全領域が共有する 1 段の形と、遷移表を引いて 1 段を進める手順を負い（`step-by-table.ts` は 表 T-249 の `SF-12` 〜 `SF-18`）」にする。
+
+**原稿 `docs/spec/_source/state-machines.json` の頭の注**: 「today task-group-folding.ts alone (TREE_STATE_TRANSITIONS, table T-328); CR-573 removed the tests that were the only readers of the others」を、生成器の名簿が実際に名指すユニットの並びに合わせて書き直す。P1 の後の各 PR が名簿に領域を足すときも、同じ注を直す。
+
+### 5.3 P1 が決めてよいこと（仕様は縛らない）
+
+- 遷移表の定数の形（配列か、出来事 → ステートマシン → 升の索引か）と、生成器の名簿 `TRANSITIONS_READ` の持ち方。`JDG-139` を守る限り、名簿を手で書かずに「ユニットの手書きの部分が定数の名を読むか」で決めてもよい。後の PR が名簿の同じ行の並びを直さずに済む形を勧める（並べて走る PR のぶつかりを減らす）。
+- ガードの判定の呼び方のそろえ方（設計の案は、今の判定の表を変えずに `(values, event)` で呼ぶ包みを足す形を勧める）。
+
+---
+
+## 6. 波（設計の案の 10 節が正。ここには並べ方の要点だけ置く）
+
+| 段 | PR | 待つ物 | モデル |
+| --- | --- | --- | --- |
+| 1 | P1（共有の関数・生成器・身振りの領域を見本に） | 本 CR の draft | Opus |
+| 1 と並べる | S0（画面の値の手書きを 5 つのファイルへ動かす） | 画面の値のファイルの CR | Sonnet |
+| 2（P1 の枝の上に積む） | T1（木）・A1（選択）・A2（操作の記録と欄の編集）・A3（AI の接続）・S1（窓）・S3（下書き）・S5（表示と好み） | P1（S1〜S5 は S0 も） | Sonnet |
+| 2 | S2（面とパネル）・S4（構えとカーソル） | P1・S0 | Opus |
+| 3 | S6（画面の値の仕上げ） | S1〜S5 | Opus |
+| 5 回目の積みの後 | A4（通知）・F1（ファイルの流れ） | P1、PR 218、「問うか」の CR | A4 Sonnet・F1 Opus |
+
+---
+
+## 7. 場面（Gherkin。P1 と各 PR の試験と Verifier が照らす場面）
+
+```gherkin
+Feature: 表を引く 1 つの関数で、領域の状態を進める（表 T-249 の SF-12〜SF-18）
+
+  Scenario: 表で動く step が、書き換える前の step と同じ答えを返す（各 PR）
+    Given 書き換える前の step を写した "legacy" の関数がある
+    And 契約試験が作る状態と出来事の組が全部ある
+    When 1 つの組を "legacy" と表で動く step の両方に通す
+    Then 次の状態が深く等しい
+    And 副作用の列が、並びも中身も等しい
+    And "legacy" が受け取った参照を返した組では、表で動く step も受け取った参照を返す
+
+  Scenario: 2 つのステートマシンの升を、出来事を受ける前の状態で選ぶ（SF-13・SF-14）
+    Given ステートマシン A の升が "in: B.x" をガードの項に持つ
+    And 同じ出来事でステートマシン B が x から y へ移る
+    When ステートマシン B が x のときに出来事を当てる
+    Then ステートマシン A も移る
+
+  Scenario: 運ぶ値を出来事から写す（SF-15）
+    Given 先の状態が値 "pressRow" を運ぶ
+    And 出来事が同じ名の値 "pressRow" を運ぶ
+    When 升を当てる
+    Then 先の状態の "pressRow" は出来事の "pressRow" と等しい
+
+  Scenario: exit が起こす出来事を、同じ 1 段の中で続けて当てる（SF-17）
+    Given 状態 p の exit が同じ領域の出来事 e2 を起こす
+    And ステートマシン C が e2 で d から untouched へ移る
+    When 状態 p を出る出来事を当てる
+    Then 返った 1 つの Step の中で、ステートマシン C は untouched である
+    And 副作用の列は、p を出る出来事の分の後に e2 の分が並ぶ
+
+  Scenario: 自分への遷移では exit と entry を当てない（SF-17）
+    Given 状態 q が exit の副作用と entry の副作用を持つ
+    When q から q への升を当てる
+    Then 副作用の列に q の exit と entry の副作用は無い
+
+  Scenario: 何も変わらない出来事は、受け取った参照と共有の空の列を返す（SF-18）
+    Given どのステートマシンにも、その出来事の升が無い
+    And 根の升も無い
+    When 出来事を当てる
+    Then 受け取った状態と同じ参照が返る
+    And 副作用の列は NO_EFFECTS である
+```
+
+前と後を比べる試験の置き方: 各 PR は commit を 2 つ重ねる。1 つ目で `legacy` の写しと比べる試験を足して緑を確かめ、2 つ目で写しと試験を消す。Verifier は 1 つ目の commit を取り出して走らせ直す。
+
+---
+
+## 8. ADR-002 の Consequences の変更（前の決めと変える理由）
+
+- **前の決め**: 「性能は、領域を移すたびに `LM-19` の手順で測る」（ADR-002 の Consequences。表 T-285 の `RA-8` も同じ）。
+- **今の決め**: 「性能は、領域を移す取り込みの束ごとに `LM-19` の手順で測る —— 1 つの束に移した領域が複数あっても 1 回とする」。
+- **変える理由**: (1) 本 CR の後、9 領域が 14 本の PR で表で動く形へ移る。領域ごとに測ると、手元の PC での測りが 9 回増える。(2) 取り込みは Integrator が束で行い、測りも束の頭で行う。束の中の 2 つの PR を別々に測っても、利用者に届く木は束の頭だけである。(3) 共有の関数は、出来事を受けたときだけ動き（表 T-249 の `SF-5`）、毎フレームの道に乗らない。束の中のどの PR が遅くしたかは、束の測りが悪くなったときに分けて測れば足りる。
+- **決めた者**: BOSS-Coordinator（2026-12-27 15:26 JST、段 1 の問 4。コードの内側の決めとして選んだ）。オーナーが覆したら、Consequences の文を前の決めに戻す。
+- 表 T-285 の `RA-8`（領域を 1 つ足すときの段）は「領域を足す」手順の段であり、本 CR は直さない。
+
+---
+
+## 9. 開いている PR とのぶつかり
+
+| PR | 触る所 | ぶつかり |
+| --- | --- | --- |
+| PR 218・219・226 | `state-machines.json`（運ぶ値と説明の文） | 本 CR は原稿に触らない。ぶつからない |
+| CR-921 の波 2a | `advance-screen-session.ts` の入口・表 T-075 | 本 CR は表 T-075 に触らない。P1 が足す 1 行は Integrator が取り込みで解く |
+| CR-925〜CR-927 の枝 | 4 章・用語集・取り込み | `spec-ch5-02.md` の 5.5・5.6 には触らない（`git diff` で確かめた。13 節） |
+
+---
+
+## 10. 検査（本 PR の頭）
+
+check.sh と `npm run test` の要約の行は PR の本文に貼る。
+
+---
+
+## 11. 台帳に写す文（Integrator へ）
+
+- `RVF-69` の行の「状態」の欄: 「`CR-928` で仕様を当てた —— 領域の `step` は遷移表を共有の関数で引く（表 T-249 の `SF-12`〜`SF-18`）。コードは設計の案の P1・A1〜A4・F1・S0〜S6 が移す。移すまでは、表と手書きの一致を領域ごとの契約試験が止める」。
+- handoff: 「`CR-928` を当てた。P1（Opus）を始めてよい。後の PR は P1 の枝の上に積んでよい（BOSS-Coordinator、2026-12-27）」。
+
+---
+
+## 12. 本 CR の持ち物でない物
+
+- コード（P1 ほか）。
+- ファイルの流れの「問うか」の型を狭める仕様（次の CR）。
+- 画面の値の 5 つのファイルの表 T-075 の行と、出来事の受け持ちの表（その次の CR）。
+- 169〜176 行の ⚠️ の 1 文を消すこと（全部の領域が移った後の CR）。
+- `escapeTarget`（`src/entity/document-model/screen-state/screen-state.ts:109`）が表 T-283 の段を手で書き写していること（設計の案の 7 節。β の後の候補）。
+
+---
+
+## 13. 測った命令
+
+```bash
+# CR の番号と SF の行 ID（2026-12-27、全部の枝）
+git fetch -q origin 'refs/heads/*:refs/remotes/origin/*'
+for b in $(git branch -r | grep -v HEAD); do git ls-tree --name-only $b change-request/ | grep -E "CR-92[5-9]|CR-93"; done | sort -u
+for b in $(git branch -r | grep -v HEAD); do git grep -lE "\bSF-1[2-9]\b" $b -- docs change-request; done   # 0 件
+
+# unhandled の扱い（260 件が全部 ignore）
+python3 -c "import json;from collections import Counter;d=json.load(open('docs/spec/_source/state-machines.json'));print(Counter(u.get('handling') for m in d['stateMachines'] for u in m.get('unhandled',[])))"
+
+# 影響
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py T-249
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py SD-3
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/impact.py SF-12
+PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/induced.py T-249 T-250 T-285
+
+# 当てる前の行の数（3862）
+git worktree add /tmp/wt origin/integ/batch-4 && (cd /tmp/wt && PYTHONIOENCODING=utf-8 python .claude/skills/spec-graph-check/md-checks.py | grep '^tables=')
+
+# 刷り直し
+PYTHONIOENCODING=utf-8 python docs/spec/_source/row_id_prefixes_json_to_md.py
+npm run gen:relations
+
+# 検査
+bash .claude/skills/spec-graph-check/check.sh
+npm run test
+```
