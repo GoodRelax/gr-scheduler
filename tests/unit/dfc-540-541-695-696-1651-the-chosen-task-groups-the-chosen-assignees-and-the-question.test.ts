@@ -65,7 +65,7 @@ const rosterOf = (built: ShellBench): readonly { uid: number; isSelected: boolea
   (built.last().resourceList?.rows ?? []).flatMap((row) =>
     typeof row.key === 'number' ? [{ uid: row.key, isSelected: row.chosenEntry?.icon === 'IC-67', cells: row.cells }] : [],
   )
-const NO_NAME_WORDS = Object.values(displayWords.searchPanel.find((one) => one.part === 'noName')?.text ?? {})
+const NO_NAME_WORDS = Object.values(displayWords.searchWindow.find((one) => one.part === 'noName')?.text ?? {})
 
 describe('FR-099 (DFC-541 1) -- the roster\'s chosen assignees follow the document', () => {
   it('after the chosen assignee is deleted, a second press of IC-66 finds nobody chosen and carries RS-27 unseen (CR-712), not a refusal naming a gone assignee', () => {

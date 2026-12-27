@@ -54,7 +54,7 @@ import {
   type LanguageWord,
   type ShownTimesAndTasks,
 } from './delay-diagnosis-report'
-import { taskTypeWordOf, taskTypeWordsIn, type SearchRowView } from './search-panel'
+import { taskTypeWordOf, taskTypeWordsIn, type SearchRowView } from './search-window'
 import {
   BLANK_SEARCH_VALUE,
   TASK_TYPES_ASCENDING,

@@ -475,7 +475,7 @@ async function bareCanvasPoint(
   )
 }
 
-const SEARCH_PANEL = `[data-role="${bare(rowOf(T103, 'U-64').cells[0] ?? '')}"]`
+const SEARCH_WINDOW = `[data-role="${bare(rowOf(T103, 'U-64').cells[0] ?? '')}"]`
 const OPEN_SEARCH = chordOf(rowOf(specTable('T-036'), 'SK-24'))
 const BORDER_STRETCH = 'GR-28 column border'
 const BORDER_FRAMES = 241
@@ -510,7 +510,7 @@ async function headingWidth(page: Page, column: string): Promise<number> {
   return page.evaluate(
     (asked: { panel: string; column: string }) =>
       document.querySelector(`${asked.panel} thead th[data-column="${asked.column}"]`)?.getBoundingClientRect().width ?? -1,
-    { panel: SEARCH_PANEL, column },
+    { panel: SEARCH_WINDOW, column },
   )
 }
 
@@ -525,8 +525,8 @@ async function driveColumnBorder(page: Page, cdp: Cdp, perBurst: number): Promis
     const leftmost = boxes.sort((a, b) => a.box.left - b.box.left)[0]
     if (leftmost === undefined) return null
     return { column: leftmost.column, x: leftmost.box.right - 1, y: (leftmost.box.top + leftmost.box.bottom) / 2, width: leftmost.box.width }
-  }, SEARCH_PANEL)
-  if (grip === null) throw new Error(`${BORDER_STRETCH}: ${OPEN_SEARCH} opened no ${SEARCH_PANEL} with a bordered heading`)
+  }, SEARCH_WINDOW)
+  if (grip === null) throw new Error(`${BORDER_STRETCH}: ${OPEN_SEARCH} opened no ${SEARCH_WINDOW} with a bordered heading`)
   await burst(cdp, [
     { type: 'mouseMoved', x: grip.x, y: grip.y },
     { type: 'mousePressed', x: grip.x, y: grip.y, button: 'left', buttons: 1, clickCount: 1 },

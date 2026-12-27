@@ -234,7 +234,7 @@ export async function searchShown(stage: WindowStage): Promise<void> {
   await stage.key(keyOfRow('SK-24'))
 }
 
-export const searchPanelElement = (stage: WindowStage): FakeElement => {
+export const searchWindowElement = (stage: WindowStage): FakeElement => {
   const found = selfAndDescendants(stage.built.root()).find((one) => one.getAttribute('data-role') === 'Search Window')
   if (found === undefined) throw new Error('the Search Window is not drawn')
   return found
@@ -267,7 +267,7 @@ const tableReadOf = (view: unknown, what: string): TableRead => {
   }
 }
 
-export const searchRead = (stage: WindowStage): TableRead => tableReadOf(stage.last().searchPanel, 'the Search Window')
+export const searchRead = (stage: WindowStage): TableRead => tableReadOf(stage.last().searchWindow, 'the Search Window')
 export const reportRead = (stage: WindowStage): TableRead =>
   tableReadOf((stage.last() as unknown as { delayDiagnosisReport: unknown }).delayDiagnosisReport, 'the report window')
 

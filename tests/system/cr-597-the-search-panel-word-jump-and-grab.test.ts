@@ -56,7 +56,7 @@ const U_32_NOT_THE_BOX =
 
 const T_103 = specTable('T-103')
 const roleOf = (id: string): string => `[data-role="${bare(rowOf(T_103, id).cells[0] ?? '')}"]`
-const SEARCH_PANEL = roleOf('U-64')
+const SEARCH_WINDOW = roleOf('U-64')
 const APP_HEADER = roleOf('U-31')
 const PROPERTIES_PANEL = roleOf('U-25')
 const SEARCH_WORD = '[data-field-row="SV-2"]'
@@ -233,7 +233,7 @@ async function scheduleCanvasRange(page: Page): Promise<Box> {
 
 /** @purity semi-pure-mutable */
 async function panelBox(page: Page): Promise<Box> {
-  const box = await boxOf(page, SEARCH_PANEL)
+  const box = await boxOf(page, SEARCH_WINDOW)
   if (box === null) throw new Error('the Search Window is not on the screen')
   return box
 }
@@ -246,7 +246,7 @@ async function drawnTaskUids(page: Page): Promise<number[]> {
         .map((row) => row.querySelector('[data-search-task]')?.getAttribute('data-search-task') ?? null)
         .filter((one): one is string => one !== null)
         .map(Number),
-    SEARCH_PANEL,
+    SEARCH_WINDOW,
   )
 }
 
@@ -264,7 +264,7 @@ async function cellCenter(page: Page, column: string, rowIndex: number): Promise
       const box = cell.getBoundingClientRect()
       return { x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 }
     },
-    { panel: SEARCH_PANEL, column, row: rowIndex },
+    { panel: SEARCH_WINDOW, column, row: rowIndex },
   )
   if (found === null) throw new Error(`the Search Window draws no ${column} cell in row ${String(rowIndex)}`)
   return found
@@ -286,7 +286,7 @@ async function headingBandSpot(page: Page): Promise<Spot> {
       }
       return null
     },
-    { panel: SEARCH_PANEL, field: SEARCH_WORD },
+    { panel: SEARCH_WINDOW, field: SEARCH_WORD },
   )
   if (found === null) throw new Error('GR-24: no point of the heading row is free of an entrance')
   return found
@@ -388,7 +388,7 @@ test.describe(`SV-5 -- ${SV_5_EACH}${SV_5_NO_ENTER}`, () => {
       expect(leftToTheBrowser, 'dispatchEvent answers false once the default is stopped').toBe(true)
       await one.page.keyboard.press('Enter')
       await settle(one.page)
-      expect(await boxOf(one.page, SEARCH_PANEL)).not.toBeNull()
+      expect(await boxOf(one.page, SEARCH_WINDOW)).not.toBeNull()
       const field = await one.page.evaluate(
         (asked: { panel: string; field: string }) => {
           const active = document.activeElement as HTMLInputElement | null
@@ -397,7 +397,7 @@ test.describe(`SV-5 -- ${SV_5_EACH}${SV_5_NO_ENTER}`, () => {
             value: active?.value ?? '',
           }
         },
-        { panel: SEARCH_PANEL, field: SEARCH_WORD },
+        { panel: SEARCH_WINDOW, field: SEARCH_WORD },
       )
       expect(field).toEqual({ inField: true, value: TASK_WORD })
     } finally {
@@ -581,7 +581,7 @@ test.describe(`SV-10 -- ${SV_10_FOLLOW}`, () => {
       await one.page.keyboard.press(OPEN_SEARCH)
       await settle(one.page)
       const start = await panelBox(one.page)
-      const entry = await boxOf(one.page, `${SEARCH_PANEL} [data-icon="${TEXT_SIZE}"]`)
+      const entry = await boxOf(one.page, `${SEARCH_WINDOW} [data-icon="${TEXT_SIZE}"]`)
       if (entry === null) throw new Error(`${TEXT_SIZE} is not in the heading row`)
       await grabAndHold(one.page, { x: entry.x + entry.width / 2, y: entry.y + entry.height / 2 }, 0, -Math.round(start.height / 3))
       await one.page.mouse.up()
@@ -617,14 +617,14 @@ test.describe(`RG-16 -- ${RG_16_ROW}`, () => {
     const one = await stage()
     try {
       await openSearch(one.page, TASK_WORD)
-      expect(await boxOf(one.page, SEARCH_PANEL)).not.toBeNull()
+      expect(await boxOf(one.page, SEARCH_WINDOW)).not.toBeNull()
       await one.page.keyboard.press('Escape')
       await settle(one.page)
-      expect(await boxOf(one.page, SEARCH_PANEL), 'the first Esc leaves the field and keeps the panel').not.toBeNull()
-      expect(await one.page.evaluate((panel: string) => document.querySelector(panel)?.contains(document.activeElement) === true, SEARCH_PANEL), 'the focus stays in the panel').toBe(true)
+      expect(await boxOf(one.page, SEARCH_WINDOW), 'the first Esc leaves the field and keeps the panel').not.toBeNull()
+      expect(await one.page.evaluate((panel: string) => document.querySelector(panel)?.contains(document.activeElement) === true, SEARCH_WINDOW), 'the focus stays in the panel').toBe(true)
       await one.page.keyboard.press('Escape')
       await settle(one.page)
-      expect(await boxOf(one.page, SEARCH_PANEL)).toBeNull()
+      expect(await boxOf(one.page, SEARCH_WINDOW)).toBeNull()
     } finally {
       await one.close()
     }

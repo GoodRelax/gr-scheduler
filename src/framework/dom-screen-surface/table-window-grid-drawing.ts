@@ -3,9 +3,9 @@
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { CommandItem, SearchPanelView, VisibilityKey } from '../../adapter/screen-renderer/screen-renderer'
+import type { CommandItem, SearchWindowView, VisibilityKey } from '../../adapter/screen-renderer/screen-renderer'
 import {
-  NOT_STORED_SEARCH_PANEL_SIZES,
+  NOT_STORED_SEARCH_WINDOW_SIZES,
   PAINT,
   SEARCH_COLUMN_WIDTH_ROWS,
   commandEntry,
@@ -50,12 +50,12 @@ import {
   type TablePane,
   tablePaneStyle,
   TABLE_PANE_ATTRIBUTE,
-} from './search-panel-drawing'
+} from './search-window-drawing'
 
 // Spec: S-425, SV-18, IC-122, SV-7, S-465, IMPS-690
 /** @purity pure */
 export function measuredWidthFloor(fontPx: number): number {
-  return Math.ceil(entranceOuterWidthPx() + CELL_PADDING_EM * 2 * fontPx + NOT_STORED_SEARCH_PANEL_SIZES['S-465'] + CELL_RULE_PX)
+  return Math.ceil(entranceOuterWidthPx() + CELL_PADDING_EM * 2 * fontPx + NOT_STORED_SEARCH_WINDOW_SIZES['S-465'] + CELL_RULE_PX)
 }
 
 /** @purity pure */
@@ -68,7 +68,7 @@ export function unmeasuredSizing(fontPx: number): ColumnSizing {
 function tableRowWidthPx(column: SearchColumnView): number {
   const row = SEARCH_COLUMN_WIDTH_ROWS[column.column] ?? FIX_COLUMN_WIDTH_ROWS[column.column]
   if (row === undefined) throw new RangeError(`table T-206 holds no default width for column ${column.column}`)
-  return NOT_STORED_SEARCH_PANEL_SIZES[row]
+  return NOT_STORED_SEARCH_WINDOW_SIZES[row]
 }
 
 // Spec: SV-18, RW-9, S-425, S-496
@@ -138,7 +138,7 @@ function filteredEntryStyle(): string {
 function headerCellElement(
   host: Document,
   column: SearchColumnView,
-  showHeading: SearchPanelView['showHeading'] | null,
+  showHeading: SearchWindowView['showHeading'] | null,
   sizing: ColumnSizing,
 ): HTMLElement {
   const isBordered = showHeading === null
@@ -169,7 +169,7 @@ function headerCellElement(
 // Spec: SQ-10
 // Why: checked while any row of the table is checked, listed or not (JDG-2826); never half.
 /** @purity non-pure */
-function shownBoxElement(host: Document, showHeading: SearchPanelView['showHeading'] | undefined): HTMLInputElement {
+function shownBoxElement(host: Document, showHeading: SearchWindowView['showHeading'] | undefined): HTMLInputElement {
   const box = made(host, 'input', 'margin:0;flex:none;') as HTMLInputElement
   box.setAttribute('type', 'checkbox')
   box.setAttribute(SHOWN_ALL_ATTRIBUTE, 'true')

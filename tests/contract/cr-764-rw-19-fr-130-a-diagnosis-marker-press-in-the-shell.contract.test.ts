@@ -163,8 +163,8 @@ const isDiagnosisDrawn = (stage: WindowStage): boolean =>
   (stage.loop.current()?.geometry.tasks ?? []).some((one) => /^DG-/.test(String(one.marker?.symbol ?? '')))
 const selectedUids = (stage: WindowStage): readonly number[] =>
   ((stage.loop.agentApiSeams().source.readSnapshot().selection as unknown as { items?: { uid: number }[] }).items ?? []).map((one) => one.uid)
-const searchPanelOf = (stage: WindowStage): unknown =>
-  (stage.last() as unknown as ScreenView & { searchPanel?: unknown }).searchPanel ?? null
+const searchWindowOf = (stage: WindowStage): unknown =>
+  (stage.last() as unknown as ScreenView & { searchWindow?: unknown }).searchWindow ?? null
 
 // Why: CR-892 (IMPS-2060) draws a row as one line in each pane; the line in the fixed-column pane stands for the row.
 const rowsIn = (container: FakeElement): FakeElement[] => {
@@ -372,7 +372,7 @@ describe(`RW-19 ① -- ${RW_19_FIRST}`, () => {
   it('a window behind another is brought to the front', async () => {
     const stage = await diagnosed()
     await stage.press('IC-117')
-    expect(searchPanelOf(stage), 'premise: the Search Window is open').not.toBeNull()
+    expect(searchWindowOf(stage), 'premise: the Search Window is open').not.toBeNull()
     expect(needReport(stage).isInFront, 'premise: the Search Window opened later stands in front').toBe(false)
     await pressMarker(stage, PARENT)
     expect(needReport(stage).isInFront).toBe(true)

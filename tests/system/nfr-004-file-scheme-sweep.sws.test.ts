@@ -762,7 +762,7 @@ async function scaleStroke(page: Page, keys: string, towards: 1 | -1): Promise<n
 }
 
 // Spec: GR-24, GR-25, SV-10, SV-11
-async function searchPanelPlaces(page: Page): Promise<{ box: Box4; band: Spot | null } | null> {
+async function searchWindowPlaces(page: Page): Promise<{ box: Box4; band: Spot | null } | null> {
   return page.evaluate(() => {
     const panel = document.querySelector('[data-role="Search Window"]')
     const field = panel?.querySelector('[data-field-row="SV-2"]')
@@ -1580,11 +1580,11 @@ const PROBES: readonly Probe[] = [
       await p.waitForSelector('[data-role="Search Window"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
     },
     act: async (p) => {
-      const before = await searchPanelPlaces(p)
+      const before = await searchWindowPlaces(p)
       if (before === null || before.band === null) throw new Error('GR-24 needs the Search Window heading row (SK-24 opens it)')
       const held = await dragFrom(p, before.band, 60, -120)
       await settled(p)
-      const after = await searchPanelPlaces(p)
+      const after = await searchWindowPlaces(p)
       if (after === null || (after.box.x === before.box.x && after.box.y === before.box.y)) {
         throw new Error('GR-24: the Search Window heading row was dragged and the panel stayed (SV-10)')
       }
@@ -1599,12 +1599,12 @@ const PROBES: readonly Probe[] = [
       await p.waitForSelector('[data-role="Search Window"]', { state: 'visible', timeout: 5_000 }).catch(() => undefined)
     },
     act: async (p) => {
-      const before = await searchPanelPlaces(p)
+      const before = await searchWindowPlaces(p)
       if (before === null) throw new Error('GR-25 needs the Search Window (SK-24 opens it)')
       const edge = { x: before.box.x + before.box.width - 1, y: before.box.y + before.box.height / 2 }
       const held = await dragFrom(p, edge, 80, 0)
       await settled(p)
-      const after = await searchPanelPlaces(p)
+      const after = await searchWindowPlaces(p)
       if (after === null || after.box.width === before.box.width) {
         throw new Error('GR-25: the right edge of the Search Window was dragged and its width stayed (SV-11; DFC-1286: S-426 has no value)')
       }

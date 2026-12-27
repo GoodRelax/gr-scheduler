@@ -74,8 +74,8 @@ export type {
 } from './screen-values'
 export type {
   SearchColumn,
-  SearchPanelSession,
-  SearchPanelTextSizeRow,
+  SearchWindowSession,
+  SearchWindowTextSizeRow,
   SearchTable,
   TableView,
   TableWindow,
@@ -108,10 +108,10 @@ export {
 } from './calendar-draft'
 export {
   NO_ROW_CHECKED,
-  SEARCH_PANEL_TEXT_SIZE_ROWS,
+  SEARCH_WINDOW_TEXT_SIZE_ROWS,
   VISIBILITY_TABLES,
   armedOf,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   isHelpStandingIn,
   isWindowStandingIn,
   tableViewOf,

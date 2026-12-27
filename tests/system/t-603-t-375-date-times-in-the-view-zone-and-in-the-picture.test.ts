@@ -36,7 +36,7 @@ async function hourAtPlanStart(page: Page): Promise<string | null> {
 }
 
 // Why: the Search Panel lists the task with its start as a date-time (TX-4: yyyy/mm/dd H:MM) while the time of day is shown.
-async function searchPanelText(page: Page): Promise<string> {
+async function searchWindowText(page: Page): Promise<string> {
   if ((await page.locator('[data-icon="IC-117"][data-pressed="true"]').count()) === 0) await press(page, 'IC-117')
   return page.evaluate(() => document.body.innerText)
 }
@@ -49,12 +49,12 @@ test.describe('T-603 / T-375 -- shown date-times on the shipped build', () => {
     await openedWithDocument(page)
     await applied(page, [{ type: 'editDocumentSettings', set: { isTimeOfDayVisible: true, viewTimeZone: { type: 'sameAsScheduleData' } } }], 'time of day in the data zone')
     expect(await hourAtPlanStart(page), 'the tick at the start reads 8 in the data zone').toBe('8')
-    expect(await searchPanelText(page)).toContain('2026/12/07 8:00')
+    expect(await searchWindowText(page)).toContain('2026/12/07 8:00')
     await applied(page, [{ type: 'editDocumentSettings', set: { viewTimeZone: { type: 'fixed', utcOffset: '+09:00' } } }], 'the view base is +09:00')
     await page.evaluate(() => (window as any).grSchedulerAgentApi.focusTask(1))
     await settle(page)
     expect(await hourAtPlanStart(page), 'the tick at the start reads 17 at +09:00').toBe('17')
-    const shown = await searchPanelText(page)
+    const shown = await searchWindowText(page)
     expect(shown).toContain('2026/12/07 17:00')
     expect(shown).not.toContain('2026/12/07 8:00')
   })

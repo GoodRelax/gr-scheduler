@@ -20,7 +20,7 @@ import {
   taskUidsOf,
   viewWithFilterOff,
   type ScreenValuesEvent,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type TableView,
   type TableViewChanges,
   type TableViewsHeld,
@@ -30,14 +30,14 @@ import type { DelayDiagnosisReportWindow } from '../../adapter/screen-renderer/s
 import { scheduleFilterLetGoOf, type ResourceListWindow } from './resource-list-window'
 import type { AgentApiSeams, FrameLoopHands, FrameValues } from './frame-loop'
 
-const SEARCH_PANEL_OPENED: ScreenValuesEvent = { type: 'searchEntryPressed' }
-const SEARCH_PANEL_MINIMIZE_TOGGLED: ScreenValuesEvent = { type: 'searchPanelMinimizeToggled' }
+const SEARCH_WINDOW_OPENED: ScreenValuesEvent = { type: 'searchEntryPressed' }
+const SEARCH_WINDOW_MINIMIZE_TOGGLED: ScreenValuesEvent = { type: 'searchWindowMinimizeToggled' }
 
 type Schedule = Document['scheduleData']
 
 export interface HeldTableWindows {
-  readonly searchPanel: () => SearchPanelSession
-  readonly holdSearchPanel: (panel: SearchPanelSession) => void
+  readonly searchWindow: () => SearchWindowSession
+  readonly holdSearchWindow: (panel: SearchWindowSession) => void
   readonly report: () => DelayDiagnosisReportWindow | null
   readonly holdReport: (window: DelayDiagnosisReportWindow | null) => void
   readonly resourceList: () => ResourceListWindow | null
@@ -45,11 +45,11 @@ export interface HeldTableWindows {
   readonly holdResourceList: (window: ResourceListWindow | null) => void
 }
 
-type SearchPanelOpenerHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession'>
+type SearchWindowOpenerHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession'>
 
 type TableViewWriterHands = Pick<FrameLoopHands, 'readValues' | 'readHeld' | 'writeDocument'>
 
-type FrameFollowerHands = SearchPanelOpenerHands & Pick<FrameLoopHands, 'readHeld'>
+type FrameFollowerHands = SearchWindowOpenerHands & Pick<FrameLoopHands, 'readHeld'>
 
 type ShownTasksHoldHands = TableViewWriterHands & FrameFollowerHands
 
@@ -132,12 +132,12 @@ function shownSetKeeper() {
 
 // Spec: OP-18, TV-8, TV-12, WB-2, AM-27, IMPS-1866
 /** @purity non-pure */
-function openSearchPanelMinimized(hands: SearchPanelOpenerHands, windows: HeldTableWindows, isReplaced: boolean): void {
-  const shown = hands.readSession().screen.currentSearchPanelDisplayState
-  if (shown.kind === 'hidden') hands.sendToSession(SEARCH_PANEL_OPENED, hands.readValues())
-  if (shown.kind === 'hidden' || (isReplaced && shown.child.kind === 'normal')) hands.sendToSession(SEARCH_PANEL_MINIMIZE_TOGGLED, hands.readValues())
-  const panel = windows.searchPanel()
-  if (panel.table !== 'tasks') windows.holdSearchPanel({ ...panel, table: 'tasks' })
+function openSearchWindowMinimized(hands: SearchWindowOpenerHands, windows: HeldTableWindows, isReplaced: boolean): void {
+  const shown = hands.readSession().screen.currentSearchWindowDisplayState
+  if (shown.kind === 'hidden') hands.sendToSession(SEARCH_WINDOW_OPENED, hands.readValues())
+  if (shown.kind === 'hidden' || (isReplaced && shown.child.kind === 'normal')) hands.sendToSession(SEARCH_WINDOW_MINIMIZE_TOGGLED, hands.readValues())
+  const panel = windows.searchWindow()
+  if (panel.table !== 'tasks') windows.holdSearchWindow({ ...panel, table: 'tasks' })
 }
 
 // Spec: OP-18, TV-8, TV-12, WB-2, FR-130, S-445, S-636, IMPS-1866
@@ -145,11 +145,11 @@ function openSearchPanelMinimized(hands: SearchPanelOpenerHands, windows: HeldTa
 /** @purity non-pure */
 function openTableWindowMinimized(
   table: VisibilityTable,
-  opener: { readonly hands: SearchPanelOpenerHands; readonly windows: HeldTableWindows; readonly startDelayDiagnosis: () => void },
+  opener: { readonly hands: SearchWindowOpenerHands; readonly windows: HeldTableWindows; readonly startDelayDiagnosis: () => void },
   isReplaced: boolean,
 ): void {
   const { windows } = opener
-  if (table === 'searchWindow') return openSearchPanelMinimized(opener.hands, windows, isReplaced)
+  if (table === 'searchWindow') return openSearchWindowMinimized(opener.hands, windows, isReplaced)
   if (table === 'delayDiagnosisReportWindow') {
     const wasClosed = windows.report() === null
     if (wasClosed) opener.startDelayDiagnosis()
@@ -185,7 +185,7 @@ function appliedFilterFollower() {
 
 // Spec: TV-8, SV-14, UN-20
 /** @purity non-pure */
-function searchPanelClosingFollower() {
+function searchWindowClosingFollower() {
   let wasShown = false
   return /** @purity non-pure */ (isShown: boolean): boolean => {
     const isClosed = wasShown && !isShown
@@ -218,9 +218,9 @@ function tableViewWriterOf(hands: TableViewWriterHands, windows: HeldTableWindow
     letScheduleFilterGo: (table: VisibilityTable, frame: FrameValues | null = hands.readValues()): void =>
       writeViews({ [table]: viewWithFilterOff(views()[table], scheduleFilterLetGoOf) }, frame),
     /** @purity non-pure */
-    holdSearchStep(step: { readonly panel: SearchPanelSession; readonly view: TableView }, frame: FrameValues): void {
+    holdSearchStep(step: { readonly panel: SearchWindowSession; readonly view: TableView }, frame: FrameValues): void {
       writeViews({ searchWindow: step.view }, frame)
-      windows.holdSearchPanel(step.panel)
+      windows.holdSearchWindow(step.panel)
     },
     turnOffEveryFilter: (frame: FrameValues | null): void =>
       writeViews(Object.fromEntries(VISIBILITY_TABLES.map((table) => [table, viewWithFilterOff(views()[table], scheduleFilterLetGoOf)])), frame),
@@ -232,18 +232,18 @@ function tableViewWriterOf(hands: TableViewWriterHands, windows: HeldTableWindow
 /** @purity non-pure */
 function frameFollowerOf(hands: FrameFollowerHands, windows: HeldTableWindows, views: () => TableViewsHeld, held: { readonly diagnosis: Diagnosis; readonly created: CreatedTasks; readonly letGo: (table: VisibilityTable) => void }) {
   const filters = appliedFilterFollower()
-  const isSearchPanelClosed = searchPanelClosingFollower()
+  const isSearchWindowClosed = searchWindowClosingFollower()
   const opener = { hands, windows, startDelayDiagnosis: held.diagnosis.startDelayDiagnosis }
-  const isSearchPanelShown = (): boolean => hands.readSession().screen.currentSearchPanelDisplayState.kind !== 'hidden'
+  const isSearchWindowShown = (): boolean => hands.readSession().screen.currentSearchWindowDisplayState.kind !== 'hidden'
   return {
     /** @purity non-pure */
     followFrame(): void {
-      if (isSearchPanelClosed(isSearchPanelShown()) && isFilteredByChecks(views().searchWindow)) held.letGo('searchWindow')
+      if (isSearchWindowClosed(isSearchWindowShown()) && isFilteredByChecks(views().searchWindow)) held.letGo('searchWindow')
       const document = hands.readHeld().document
       const visibilities = views()
       held.created.keepWithin(taskUidsOf(document.scheduleData), appliedTablesOf(visibilities).length > 0)
       filters.follow(settingsOf(document), visibilities, (table, isReplaced) => openTableWindowMinimized(table, opener, isReplaced))
-      isSearchPanelClosed(isSearchPanelShown())
+      isSearchWindowClosed(isSearchWindowShown())
     },
     // Why: the replaced document's own views stand; the report is closed unless its filter is on (OP-18).
     /** @purity non-pure */

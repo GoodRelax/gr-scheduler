@@ -9,7 +9,7 @@ import {
   type AppHeaderItems,
   type CommandItem,
   type CommandPalette,
-  type HelpModal,
+  type HelpWindow,
   type Notification,
   type PropertiesPanel,
   type PropertyField,
@@ -909,7 +909,7 @@ const PROPERTIES: PropertiesPanel = {
   commands: [],
 } as PropertiesPanel
 
-const HELP_MODAL: HelpModal = {
+const HELP_WINDOW: HelpWindow = {
   surface: 'Help Window',
   heading: 'HelpHeading',
   commands: [command({ icon: 'IC-52', label: 'CloseHelp' })],
@@ -977,7 +977,7 @@ const RICH_VIEW: ScreenView = viewWith({
   },
   propertiesPanel: PROPERTIES,
   commandPalette: PALETTE,
-  helpModal: HELP_MODAL,
+  helpWindow: HELP_WINDOW,
   notifications: [notification({ manner: 'NT-6', text: 'NotificationTextOne' })],
   tooltips: [iconTooltip('IC-20', 'TooltipTextOne')],
 })
@@ -2024,7 +2024,7 @@ describe('FR-038 -- the words are carried, and the language is readable before t
     expect(commandFor('IC-61').getAttribute('aria-label')).toBe('PaletteCommandOne')
   })
 
-  // Why: the view is in `ja` and HELP_MODAL carries helpLanguage `en`, so the two differ.
+  // Why: the view is in `ja` and HELP_WINDOW carries helpLanguage `en`, so the two differ.
   it('⭐ ヘルプの言語が画面の言語と違うあいだは、ヘルプの領域にヘルプの言語を名乗らせること（MUST）', () => {
     const requirements = unbroken(readRepoFile(
       join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'),
@@ -2171,7 +2171,7 @@ describe('showScreenView twice -- the whole description each time', () => {
     appHeaderItems: { ...EMPTY_HEADER, documentTitle: 'TitleOne' },
     propertiesPanel: PROPERTIES,
     commandPalette: PALETTE,
-    helpModal: HELP_MODAL,
+    helpWindow: HELP_WINDOW,
     notifications: [
       notification({ manner: 'NT-1', text: 'NotificationOne' }),
       notification({ manner: 'NT-6', text: 'NotificationTwo' }),
@@ -2403,7 +2403,7 @@ const EVERY_SURFACE_VIEW: ScreenView = viewWith({
     commands: [command({ icon: 'IC-20', label: 'AgentApiOnOff' })],
   },
   commandPalette: PALETTE,
-  helpModal: HELP_MODAL,
+  helpWindow: HELP_WINDOW,
   taskGroupPanel: {
     pinnedTitles: [],
     titles: [
@@ -2773,7 +2773,7 @@ describe('FR-029 (MUST) -- the box a shape is drawn in is S-138, on whatever sur
     const built = wire({ 'App Header': 37 })
     const surface = surfaceOf(built)
 
-    surface.showScreenView(viewWith({ helpModal: HELP_MODAL }))
+    surface.showScreenView(viewWith({ helpWindow: HELP_WINDOW }))
     const onHelp = glyphBoxOf(iconEntry(built.root(), 'IC-52'))
 
     surface.showScreenView(

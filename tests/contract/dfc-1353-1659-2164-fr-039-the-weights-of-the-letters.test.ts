@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { exportSvg, type ExportScene } from '../../src/adapter/image-exporter/image-exporter'
-import type { ScreenView, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
-import { searchPanelFromSession } from '../../src/adapter/screen-renderer/search-panel'
+import type { ScreenView, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { searchWindowFromSession } from '../../src/adapter/screen-renderer/search-window'
 import {
   SETTINGS_CONSTANTS,
   SETTINGS_DEFAULTS,
@@ -17,11 +17,11 @@ import {
 } from '../../src/entity/document-model/document-settings/document-settings'
 import { blankTaskStyle, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { rulerHeightPxOf, type ScreenRect, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import { searchTableElement } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { searchTableElement } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
   type SessionEvent,
@@ -195,10 +195,10 @@ const SEARCH_SCHEDULE = {
 
 const CANVAS: ScreenRect = { x: 0, y: 56, width: 1000, height: 600 }
 
-const searchViewOf = (): SearchPanelView => {
+const searchViewOf = (): SearchWindowView => {
   const shown = advanceScreenSession(emptyScreenSession, { type: 'searchEntryPressed' } as unknown as SessionEvent).state
   const session = { ...shown, screen: { ...shown.screen, screenLanguage: 'ja', helpLanguage: 'ja' } } as unknown as ScreenSession
-  const view = searchPanelFromSession(session, emptySearchPanelSession, NO_ROW_CHECKED, SEARCH_SCHEDULE, CANVAS)
+  const view = searchWindowFromSession(session, emptySearchWindowSession, NO_ROW_CHECKED, SEARCH_SCHEDULE, CANVAS)
   if (view === null) throw new Error('a shown search panel has a view')
   return view
 }

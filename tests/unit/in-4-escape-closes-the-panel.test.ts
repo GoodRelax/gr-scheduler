@@ -61,7 +61,7 @@ const IN_4_LADDER = '開いている面 → 進行中のドラッグ・引きか
 
 const HN_2 = '「開いているウィンドウ」の段に立たない —— ほかに段に立つウィンドウが無ければ、次の段へ渡す。'
 
-const HELP_MODAL = surfacesOf(rowOf('T-109', 'IC-129').by[SURFACE_COLUMN] ?? '')[0] ?? ''
+const HELP_WINDOW = surfacesOf(rowOf('T-109', 'IC-129').by[SURFACE_COLUMN] ?? '')[0] ?? ''
 
 const S_99G = rowOf('T-206', 'S-99g').cells.join(' ')
 
@@ -270,8 +270,8 @@ function stage(): Stage {
     screen,
     send,
     panelIsUp: () => screen.last().propertiesPanel !== null,
-    modalIsUp: () => ['normal', 'maximized'].includes(screen.last().helpModal?.windowState ?? ''),
-    helpWindow: () => screen.last().helpModal?.windowState ?? null,
+    modalIsUp: () => ['normal', 'maximized'].includes(screen.last().helpWindow?.windowState ?? ''),
+    helpWindow: () => screen.last().helpWindow?.windowState ?? null,
     aimAt: (part, entry) => {
       screen.drawAt({
         part,
@@ -473,7 +473,7 @@ describe('IN-4 of table T-028 -- one press spends exactly ONE level', () => {
     expect(rowOf('T-336', 'HN-2').cells.join(' ')).toContain(HN_2)
     const built = withThePanelUp()
     built.send(OPEN_HELP())
-    built.aimAt(HELP_MODAL, 'IC-129')
+    built.aimAt(HELP_WINDOW, 'IC-129')
     built.send(pointer('down', 700, 20))
     built.send(pointer('up', 700, 20))
     built.screen.drawAt(null)

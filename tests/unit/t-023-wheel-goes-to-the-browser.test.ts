@@ -276,7 +276,7 @@ const SELECT_ALL = (): HumanInput => key('A', { isCtrlPressed: true })
 const DELETE = (): HumanInput => key('Delete')
 const SAVE = (): HumanInput => key('S', { isCtrlPressed: true })
 
-const HELP_MODAL = ((specTable('T-109').rows.find((one) => one.id === 'IC-129')?.by['面'] ?? '').split(' / ')[0] ?? '')
+const HELP_WINDOW = ((specTable('T-109').rows.find((one) => one.id === 'IC-129')?.by['面'] ?? '').split(' / ')[0] ?? '')
   .replace(/[`*]/g, '')
   .trim()
 
@@ -323,11 +323,11 @@ function stage(): Stage {
     }),
     stops: (input) => loop.isBrowserDefaultStopped(input),
     snapshot: () => JSON.stringify(loop.document()),
-    modalIsUp: () => ['normal', 'maximized'].includes(screen.last().helpModal?.windowState ?? ''),
-    helpWindow: () => screen.last().helpModal?.windowState ?? null,
+    modalIsUp: () => ['normal', 'maximized'].includes(screen.last().helpWindow?.windowState ?? ''),
+    helpWindow: () => screen.last().helpWindow?.windowState ?? null,
     pressMinimize: () => {
       screen.drawAt({
-        part: HELP_MODAL,
+        part: HELP_WINDOW,
         entry: 'IC-129',
         format: null,
         taskGroupId: null,

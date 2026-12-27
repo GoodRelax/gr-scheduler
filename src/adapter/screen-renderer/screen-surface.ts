@@ -14,7 +14,7 @@ import type {
   Scrollbar,
   ScreenView,
 } from './screen-renderer'
-import type { SearchRowView } from './search-panel'
+import type { SearchRowView } from './search-window'
 import type { WindowFloor, WindowGrabRegion } from './window-box'
 
 // Why: the save and open surfaces move by their title band but are no window of table T-335 (WindowName).

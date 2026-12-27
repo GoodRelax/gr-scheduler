@@ -117,10 +117,10 @@
     },
     "states": [
      {
-      "in": "searchPanelDisplayStateMachine.shown.normal"
+      "in": "searchWindowDisplayStateMachine.shown.normal"
      },
      {
-      "in": "searchPanelDisplayStateMachine.shown.maximized"
+      "in": "searchWindowDisplayStateMachine.shown.maximized"
      },
      {
       "in": "helpDisplayStateMachine.shown.normal"
@@ -142,7 +142,7 @@
      "WC-11"
     ],
     "note": {
-     "ja": "1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`）"
+     "ja": "1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchWindow` ・ `helpWindow` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`）"
     }
    },
    {
@@ -850,7 +850,7 @@
       {
        "name": "target",
        "note": {
-        "ja": "閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpModal`（ヘルプ、`U-30`）の 3 つ"
+        "ja": "閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpWindow`（ヘルプ、`U-30`）の 3 つ"
        }
       }
      ]
@@ -1367,7 +1367,7 @@
      "carries": []
     },
     {
-     "key": "searchPanelMinimizeToggled",
+     "key": "searchWindowMinimizeToggled",
      "source": {
       "kind": "input",
       "rows": [
@@ -1380,7 +1380,7 @@
      "carries": []
     },
     {
-     "key": "searchPanelMaximizeToggled",
+     "key": "searchWindowMaximizeToggled",
      "source": {
       "kind": "input",
       "rows": [
@@ -1394,7 +1394,7 @@
      "carries": []
     },
     {
-     "key": "searchPanelClosePressed",
+     "key": "searchWindowClosePressed",
      "source": {
       "kind": "input",
       "rows": [
@@ -2057,7 +2057,7 @@
     },
     {
      "name": "isHelpTarget",
-     "condition": "event.target == 'helpModal'",
+     "condition": "event.target == 'helpWindow'",
      "evidence": [
       "IC-52",
       "FR-036"
@@ -2134,7 +2134,7 @@
     },
     {
      "name": "isRungHelp",
-     "condition": "event.rung == 'helpModal'",
+     "condition": "event.rung == 'helpWindow'",
      "evidence": [
       "IN-4",
       "HN-2"
@@ -2156,8 +2156,8 @@
      ]
     },
     {
-     "name": "isRungSearchPanel",
-     "condition": "event.rung == 'searchPanel'",
+     "name": "isRungSearchWindow",
+     "condition": "event.rung == 'searchWindow'",
      "evidence": [
       "IN-4",
       "SV-14"
@@ -6342,7 +6342,7 @@
    ]
   },
   {
-   "name": "searchPanelDisplayStateMachine",
+   "name": "searchWindowDisplayStateMachine",
    "xRegion": "screen",
    "states": [
     "hidden",
@@ -6442,7 +6442,7 @@
     {
      "source": "shown.normal",
      "target": "shown.minimized",
-     "trigger": "searchPanelMinimizeToggled",
+     "trigger": "searchWindowMinimizeToggled",
      "xEvidence": [
       "SV-12",
       "IC-129"
@@ -6451,7 +6451,7 @@
     {
      "source": "shown.minimized",
      "target": "shown.normal",
-     "trigger": "searchPanelMinimizeToggled",
+     "trigger": "searchWindowMinimizeToggled",
      "xEvidence": [
       "SV-12",
       "IC-129"
@@ -6460,7 +6460,7 @@
     {
      "source": "shown.maximized",
      "target": "shown.minimized",
-     "trigger": "searchPanelMinimizeToggled",
+     "trigger": "searchWindowMinimizeToggled",
      "xEvidence": [
       "SV-12",
       "IC-129"
@@ -6469,7 +6469,7 @@
     {
      "source": "shown.normal",
      "target": "shown.maximized",
-     "trigger": "searchPanelMaximizeToggled",
+     "trigger": "searchWindowMaximizeToggled",
      "xEvidence": [
       "SV-13",
       "IC-130"
@@ -6478,7 +6478,7 @@
     {
      "source": "shown.minimized",
      "target": "shown.maximized",
-     "trigger": "searchPanelMaximizeToggled",
+     "trigger": "searchWindowMaximizeToggled",
      "xEvidence": [
       "SV-13",
       "IC-130"
@@ -6487,7 +6487,7 @@
     {
      "source": "shown.maximized",
      "target": "shown.normal",
-     "trigger": "searchPanelMaximizeToggled",
+     "trigger": "searchWindowMaximizeToggled",
      "xEvidence": [
       "SV-13",
       "IC-131"
@@ -6496,7 +6496,7 @@
     {
      "source": "shown",
      "target": "hidden",
-     "trigger": "searchPanelClosePressed",
+     "trigger": "searchWindowClosePressed",
      "xEvidence": [
       "SV-14",
       "IC-52"
@@ -6508,7 +6508,7 @@
      "trigger": "escapePressed",
      "guard": [
       {
-       "name": "isRungSearchPanel"
+       "name": "isRungSearchWindow"
       }
      ],
      "xEvidence": [
@@ -6522,7 +6522,7 @@
      "trigger": "escapePressed",
      "guard": [
       {
-       "name": "isRungSearchPanel"
+       "name": "isRungSearchWindow"
       }
      ],
      "xEvidence": [
@@ -6543,17 +6543,17 @@
    "unhandled": [
     {
      "source": "hidden",
-     "trigger": "searchPanelMinimizeToggled",
+     "trigger": "searchWindowMinimizeToggled",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "searchPanelMaximizeToggled",
+     "trigger": "searchWindowMaximizeToggled",
      "handling": "ignore"
     },
     {
      "source": "hidden",
-     "trigger": "searchPanelClosePressed",
+     "trigger": "searchWindowClosePressed",
      "handling": "ignore"
     },
     {

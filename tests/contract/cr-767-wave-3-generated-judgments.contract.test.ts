@@ -407,7 +407,7 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('still full', { currentFullScreenModeState: { kind: 'full' } }, { type: 'fullScreenChanged', isFullScreen: true }),
   ] },
   { region: SCREEN, guard: 'isHelpTarget', machine: 'helpDisplayStateMachine', state: 'shown', scenes: [
-    sc('the help is the target', { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, closeAsked('helpModal')),
+    sc('the help is the target', { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, closeAsked('helpWindow')),
     sc('the surface is the target', { currentHelpDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, closeAsked('surface')),
   ] },
   { region: SCREEN, guard: 'isNewStartDateEmpty', machine: 'wholeScheduleShiftDraftStateMachine', state: 'dateHeld', scenes: [
@@ -428,7 +428,7 @@ const GUARD_CASES: readonly GuardCase[] = [
   ] },
   { region: SCREEN, guard: 'isPanelTarget', machine: 'propertiesPanelContentStateMachine', state: 'selectionDisplayed', scenes: [
     sc('the panel is the target', SELECTION_SHOWN, closeAsked('panel')),
-    sc('the help is the target', SELECTION_SHOWN, closeAsked('helpModal')),
+    sc('the help is the target', SELECTION_SHOWN, closeAsked('helpWindow')),
   ] },
   { region: SCREEN, guard: 'isProceeding', machine: 'openSurfaceStateMachine', state: 'open', scenes: [
     sc('U-60 answered: proceed', { currentOpenSurfaceState: open('U-60') }, { type: 'watermarkUnlockAnswered', isProceeding: true }),
@@ -439,10 +439,10 @@ const GUARD_CASES: readonly GuardCase[] = [
       ['isRungArmed', 'armModeStateMachine', 'armed', arm({ kind: 'dependencyArmed' }), 'armed'],
       ['isRungDelayDiagnosisReport', 'delayDiagnosisReportWindowDisplayStateMachine', 'shown.normal', { currentDelayDiagnosisReportWindowDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, 'delayDiagnosisReport'],
       ['isRungDualCursor', 'dualCursorModeStateMachine', 'on', { currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorB' } } }, 'dualCursorMode'],
-      ['isRungHelp', 'helpDisplayStateMachine', 'shown.normal', { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, 'helpModal'],
+      ['isRungHelp', 'helpDisplayStateMachine', 'shown.normal', { currentHelpDisplayState: { kind: 'shown', child: { kind: 'normal' } } }, 'helpWindow'],
       ['isRungPropertiesPanel', 'propertiesPanelContentStateMachine', 'selectionDisplayed', SELECTION_SHOWN, 'propertiesPanel'],
       ['isRungResourceList', 'resourceListWindowDisplayStateMachine', 'shown.maximized', { currentResourceListWindowDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'resourceList'],
-      ['isRungSearchPanel', 'searchPanelDisplayStateMachine', 'shown.maximized', { currentSearchPanelDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'searchPanel'],
+      ['isRungSearchWindow', 'searchWindowDisplayStateMachine', 'shown.maximized', { currentSearchWindowDisplayState: { kind: 'shown', child: { kind: 'maximized' } } }, 'searchWindow'],
       ['isRungSurface', 'openSurfaceStateMachine', 'open', { currentOpenSurfaceState: open('U-30') }, 'surface'],
       ['isRungTooltip', 'tooltipDisplayStateMachine', 'allowed', {}, 'tooltip'],
     ] as const

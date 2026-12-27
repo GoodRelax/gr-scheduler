@@ -76,12 +76,12 @@
 | 39 | `tooltipDisplayStateMachine` | tooltipDisplayStateMachine | tooltipDisplayStateMachine |  | 状態機械 | Whether tooltips may appear. |
 | 40 | `tooltipDisplayStateMachineAllowed` | allowed | allowed | tooltipDisplayStateMachine | 状態機械 | Tooltips may appear. |
 | 41 | `tooltipDisplayStateMachineDismissed` | dismissed | dismissed | tooltipDisplayStateMachine | 状態機械 | Tooltips were dismissed and do not appear until allowed again. |
-| 42 | `searchPanelDisplayStateMachine` | searchPanelDisplayStateMachine | searchPanelDisplayStateMachine |  | 状態機械 | Whether the Search Window is shown, and at what size. |
-| 43 | `searchPanelDisplayStateMachineHidden` | hidden | hidden | searchPanelDisplayStateMachine | 状態機械 | The window is not shown. |
-| 44 | `searchPanelDisplayStateMachineShown` | shown | shown | searchPanelDisplayStateMachine | 状態機械 | The window is shown. |
-| 45 | `searchPanelDisplayStateMachineNormal` | normal | normal | searchPanelDisplayStateMachine | 状態機械 | The window has its normal size. |
-| 46 | `searchPanelDisplayStateMachineMinimized` | minimized | minimized | searchPanelDisplayStateMachine | 状態機械 | The window is minimized. |
-| 47 | `searchPanelDisplayStateMachineMaximized` | maximized | maximized | searchPanelDisplayStateMachine | 状態機械 | The window is maximized. |
+| 42 | `searchWindowDisplayStateMachine` | searchWindowDisplayStateMachine | searchWindowDisplayStateMachine |  | 状態機械 | Whether the Search Window is shown, and at what size. |
+| 43 | `searchWindowDisplayStateMachineHidden` | hidden | hidden | searchWindowDisplayStateMachine | 状態機械 | The window is not shown. |
+| 44 | `searchWindowDisplayStateMachineShown` | shown | shown | searchWindowDisplayStateMachine | 状態機械 | The window is shown. |
+| 45 | `searchWindowDisplayStateMachineNormal` | normal | normal | searchWindowDisplayStateMachine | 状態機械 | The window has its normal size. |
+| 46 | `searchWindowDisplayStateMachineMinimized` | minimized | minimized | searchWindowDisplayStateMachine | 状態機械 | The window is minimized. |
+| 47 | `searchWindowDisplayStateMachineMaximized` | maximized | maximized | searchWindowDisplayStateMachine | 状態機械 | The window is maximized. |
 | 48 | `helpDisplayStateMachine` | helpDisplayStateMachine | helpDisplayStateMachine |  | 状態機械 | Whether the Help Window is shown, and at what size. |
 | 49 | `helpDisplayStateMachineHidden` | hidden | hidden | helpDisplayStateMachine | 状態機械 | The window is not shown. |
 | 50 | `helpDisplayStateMachineShown` | shown | shown | helpDisplayStateMachine | 状態機械 | The window is shown. |
@@ -381,12 +381,12 @@
 | 344 | `screenSession` | ScreenSession | ScreenSession |  | use-case の層 | All screen values that are not saved, region by region: screen, notifications, gestures, file flow, field entry, selection, interaction record and Agent API. |
 | 345 | `screenValues` | ScreenValues | ScreenValues |  | use-case の層 | The screen values of the screen region: the screen and help languages, the remembered actuals, the theme, the guide cursor, the Dual Cursor, the Properties Panel width and the open windows. |
 | 346 | `screenValuesEvent` | ScreenValuesEvent | ScreenValuesEvent |  | use-case の層 | An event that changes the screen values, such as the palette toggled or full screen entered. |
-| 347 | `searchPanelSession` | SearchPanelSession | SearchPanelSession |  | use-case の層 | The state of the Search Window: the word, the table, the filters, the place, the size and the text size step. |
+| 347 | `searchWindowSession` | SearchWindowSession | SearchWindowSession |  | use-case の層 | The state of the Search Window: the word, the table, the filters, the place, the size and the text size step. |
 | 348 | `sessionEvent` | SessionEvent | SessionEvent |  | use-case の層 | An event of any region of the screen session. |
 | 349 | `tableView` | TableView | TableView |  | use-case の層 | How one table is shown: the visibility column, the column filters and the sort. |
 | 350 | `tableVisibility` | TableVisibility | TableVisibility |  | use-case の層 | The visibility column of a table: the shown tasks, the shown resources, the unassigned row and whether the Schedule Filter is on. |
 | 351 | `armedOf` | armedOf | armedOf |  | use-case の層 | The armed tool, or nothing when nothing is armed. |
-| 352 | `emptySearchPanelSession` | emptySearchPanelSession | emptySearchPanelSession |  | use-case の層 | The state of the Search Window before anything is typed or chosen. |
+| 352 | `emptySearchWindowSession` | emptySearchWindowSession | emptySearchWindowSession |  | use-case の層 | The state of the Search Window before anything is typed or chosen. |
 | 353 | `isWindowStandingIn` | isWindowStandingIn | isWindowStandingIn |  | use-case の層 | Whether a Tool Window is open in the screen values. |
 | 354 | `tableViewOf` | tableViewOf | tableViewOf |  | use-case の層 | The view of one table, read from the document settings. |
 | 355 | `applyDocumentChangeType` | ApplyDocumentChange | ApplyDocumentChange |  | use-case の層 | The only write path. Checks the stamp, applies all or nothing, records history, advances the revision, notifies. (src/use-case/apply-document-change) |

@@ -78,8 +78,8 @@ function confirmationKeyIn(session: ScreenSession, input: HumanInput): string | 
 const ESCAPE_SURFACE: ScreenValuesEvent = { type: 'escapePressed', rung: 'surface' }
 const ESCAPE_PROPERTIES_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'propertiesPanel' }
 const ESCAPE_ARMED: ScreenValuesEvent = { type: 'escapePressed', rung: 'armed' }
-const ESCAPE_HELP: ScreenValuesEvent = { type: 'escapePressed', rung: 'helpModal' }
-const ESCAPE_SEARCH_PANEL: ScreenValuesEvent = { type: 'escapePressed', rung: 'searchPanel' }
+const ESCAPE_HELP: ScreenValuesEvent = { type: 'escapePressed', rung: 'helpWindow' }
+const ESCAPE_SEARCH_WINDOW: ScreenValuesEvent = { type: 'escapePressed', rung: 'searchWindow' }
 const ESCAPE_DELAY_DIAGNOSIS_REPORT: ScreenValuesEvent = { type: 'escapePressed', rung: 'delayDiagnosisReport' }
 const ESCAPE_RESOURCE_LIST: ScreenValuesEvent = { type: 'escapePressed', rung: 'resourceList' }
 const ESCAPE_DUAL_CURSOR: ScreenValuesEvent = { type: 'escapePressed', rung: 'dualCursorMode' }
@@ -97,8 +97,8 @@ const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | nu
   confirmation: null,
   surface: ESCAPE_SURFACE,
   gesture: null,
-  searchPanel: ESCAPE_SEARCH_PANEL,
-  helpModal: ESCAPE_HELP,
+  searchWindow: ESCAPE_SEARCH_WINDOW,
+  helpWindow: ESCAPE_HELP,
   delayDiagnosisReport: ESCAPE_DELAY_DIAGNOSIS_REPORT,
   resourceList: ESCAPE_RESOURCE_LIST,
   holidaySettings: HOLIDAY_SETTINGS_WINDOW_CLOSED,

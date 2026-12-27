@@ -175,7 +175,7 @@ export interface ScreenEffectHands {
   readonly raiseRelayVersionQuestion: (frame: FrameValues | null) => void
   readonly raisePageVersionQuestion: (frame: FrameValues | null) => void
   readonly focusSearchWord: () => void
-  readonly raiseSearchPanel: () => void
+  readonly raiseSearchWindow: () => void
   readonly issueBaseChangeCommand: (effect: Extract<SessionEffect, { readonly type: 'issueBaseChangeCommand' }>, frame: FrameValues | null) => void
   readonly raiseTimeShiftQuestion: (shiftMinutes: number, frame: FrameValues | null) => void
   readonly raiseWholeScheduleShiftQuestion: (newStartDate: string, frame: FrameValues | null) => void
@@ -202,7 +202,7 @@ export function effectRunnersOf(hands: ScreenEffectHands): EffectRunners<Session
     seedHelpLanguage: () => undefined,
     /** @purity non-pure */
     focusSearchWord: () => {
-      hands.raiseSearchPanel()
+      hands.raiseSearchWindow()
       hands.focusSearchWord()
     },
     writeProgressStep: (effect, frame) => hands.writeProgressStep(effect.writes, frame),
@@ -325,7 +325,7 @@ export function screenEffectHandsOf(
     beginInteractionRecord: parts.interactionRecorder.beginInteractionRecord,
     handInteractionRecordToClipboard: parts.interactionRecorder.handInteractionRecordToClipboard,
     focusSearchWord: parts.owedOnNextFrame.oweSearchWordFocus,
-    raiseSearchPanel: parts.windows.raiseSearchPanel,
+    raiseSearchWindow: parts.windows.raiseSearchWindow,
     /** @purity non-pure */
     issueBaseChangeCommand: (effect, frame) => {
       const commands = baseChangeCommandsOfDraft(effect, parts.documentHolder.read().document)

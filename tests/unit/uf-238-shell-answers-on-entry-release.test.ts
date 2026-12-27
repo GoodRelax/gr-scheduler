@@ -13,7 +13,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NO_ROW_CHECKED, emptySearchPanelSession } from '../../src/use-case/advance-screen-session/screen-values'
+import { NO_ROW_CHECKED, emptySearchWindowSession } from '../../src/use-case/advance-screen-session/screen-values'
 import { sceneOf, type Loose, type Scene } from './cr-631-scene'
 
 const SCENE: Scene = sceneOf(null)
@@ -101,7 +101,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
       resourceList: () => null,
       holdResourceList: vi.fn(),
       reopenedResourceList: () => null,
-      searchPanel: () => emptySearchPanelSession,
+      searchWindow: () => emptySearchWindowSession,
       keepMarkWithin: (one: unknown) => one,
     },
     shownTasks: {
@@ -255,7 +255,7 @@ describe('answerSettledEntry: the search panel entries change the held search pa
     const rig = rigOf()
     expect(answer(rig, 'IC-127', 'Search Window')).toBe(true)
     const step = rig.holdSearchStep.mock.calls[0]![0] as { panel: { textSizeStep: number } }
-    expect(step.panel.textSizeStep).toBe((emptySearchPanelSession.textSizeStep + 1) % 3)
+    expect(step.panel.textSizeStep).toBe((emptySearchWindowSession.textSizeStep + 1) % 3)
   })
 })
 

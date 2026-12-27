@@ -25740,10 +25740,10 @@
    ]
   },
   {
-   "key": "searchPanelDisplayStateMachine",
+   "key": "searchWindowDisplayStateMachine",
    "label": {
-    "en": "searchPanelDisplayStateMachine",
-    "ja": "searchPanelDisplayStateMachine"
+    "en": "searchWindowDisplayStateMachine",
+    "ja": "searchWindowDisplayStateMachine"
    },
    "definition": {
     "en": "Whether the Search Window is shown, and at what size.",
@@ -25753,10 +25753,36 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "searchPanelDisplayStateMachine",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 2; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 2。CR-938）。"
+     },
+     "basis": [
+      "JDG-4909"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "searchPanelDisplayStateMachine",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 2; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 2。CR-938）。"
+     },
+     "basis": [
+      "JDG-4909"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "searchPanelDisplayStateMachineHidden",
+   "key": "searchWindowDisplayStateMachineHidden",
    "label": {
     "en": "hidden",
     "ja": "hidden"
@@ -25766,15 +25792,15 @@
     "ja": "ウィンドウは出ていない。"
    },
    "xGroup": "stateMachines",
-   "xParent": "searchPanelDisplayStateMachine",
-   "xOwner": "searchPanelDisplayStateMachine",
+   "xParent": "searchWindowDisplayStateMachine",
+   "xOwner": "searchWindowDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
    ]
   },
   {
-   "key": "searchPanelDisplayStateMachineShown",
+   "key": "searchWindowDisplayStateMachineShown",
    "label": {
     "en": "shown",
     "ja": "shown"
@@ -25784,15 +25810,15 @@
     "ja": "ウィンドウが出ている。"
    },
    "xGroup": "stateMachines",
-   "xParent": "searchPanelDisplayStateMachine",
-   "xOwner": "searchPanelDisplayStateMachine",
+   "xParent": "searchWindowDisplayStateMachine",
+   "xOwner": "searchWindowDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
    ]
   },
   {
-   "key": "searchPanelDisplayStateMachineNormal",
+   "key": "searchWindowDisplayStateMachineNormal",
    "label": {
     "en": "normal",
     "ja": "normal"
@@ -25802,15 +25828,15 @@
     "ja": "ウィンドウがふつうの大きさ。"
    },
    "xGroup": "stateMachines",
-   "xParent": "searchPanelDisplayStateMachineShown",
-   "xOwner": "searchPanelDisplayStateMachine",
+   "xParent": "searchWindowDisplayStateMachineShown",
+   "xOwner": "searchWindowDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
    ]
   },
   {
-   "key": "searchPanelDisplayStateMachineMinimized",
+   "key": "searchWindowDisplayStateMachineMinimized",
    "label": {
     "en": "minimized",
     "ja": "minimized"
@@ -25820,15 +25846,15 @@
     "ja": "ウィンドウを最小化している。"
    },
    "xGroup": "stateMachines",
-   "xParent": "searchPanelDisplayStateMachineShown",
-   "xOwner": "searchPanelDisplayStateMachine",
+   "xParent": "searchWindowDisplayStateMachineShown",
+   "xOwner": "searchWindowDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
    ]
   },
   {
-   "key": "searchPanelDisplayStateMachineMaximized",
+   "key": "searchWindowDisplayStateMachineMaximized",
    "label": {
     "en": "maximized",
     "ja": "maximized"
@@ -25838,8 +25864,8 @@
     "ja": "ウィンドウを最大化している。"
    },
    "xGroup": "stateMachines",
-   "xParent": "searchPanelDisplayStateMachineShown",
-   "xOwner": "searchPanelDisplayStateMachine",
+   "xParent": "searchWindowDisplayStateMachineShown",
+   "xOwner": "searchWindowDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
@@ -41909,10 +41935,10 @@
    ]
   },
   {
-   "key": "searchPanelSession",
+   "key": "searchWindowSession",
    "label": {
-    "en": "SearchPanelSession",
-    "ja": "SearchPanelSession"
+    "en": "SearchWindowSession",
+    "ja": "SearchWindowSession"
    },
    "definition": {
     "en": "The state of the Search Window: the word, the table, the filters, the place, the size and the text size step.",
@@ -41923,6 +41949,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "SearchPanelSession",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 2; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 2。CR-938）。"
+     },
+     "basis": [
+      "JDG-4909"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "SearchPanelSession",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 2; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 2。CR-938）。"
+     },
+     "basis": [
+      "JDG-4909"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -41994,10 +42046,10 @@
    ]
   },
   {
-   "key": "emptySearchPanelSession",
+   "key": "emptySearchWindowSession",
    "label": {
-    "en": "emptySearchPanelSession",
-    "ja": "emptySearchPanelSession"
+    "en": "emptySearchWindowSession",
+    "ja": "emptySearchWindowSession"
    },
    "definition": {
     "en": "The state of the Search Window before anything is typed or chosen.",
@@ -42008,6 +42060,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "emptySearchPanelSession",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 2; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 2。CR-938）。"
+     },
+     "basis": [
+      "JDG-4909"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "emptySearchPanelSession",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 2; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 2。CR-938）。"
+     },
+     "basis": [
+      "JDG-4909"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {

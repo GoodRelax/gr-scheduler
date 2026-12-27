@@ -231,7 +231,7 @@ export function escapeContextOf(context: InputContext): EscapeContext {
     isTextEntryUnsettled: isTextEntryRungOf(context),
     isSurfaceOpen: context.screen.currentOpenSurfaceState.kind === 'open',
     isDragInProgress: context.pressed !== null,
-    isSearchPanelStanding: isWindowStandingIn(context.screen, 'currentSearchPanelDisplayState'),
+    isSearchWindowStanding: isWindowStandingIn(context.screen, 'currentSearchWindowDisplayState'),
     isHelpStanding: isWindowStandingIn(context.screen, 'currentHelpDisplayState'),
     isDelayDiagnosisReportStanding: report !== null && report.shown !== 'minimized',
     focusedWindow: context.focusedWindow ?? null,

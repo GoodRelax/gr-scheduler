@@ -12,17 +12,17 @@ const lineOf = (needle: string): string => TABLES.split('\n').find((line) => lin
 
 // Spec: T-283
 describe('DFC-1280 -- the words of an Esc rung and of a close target are named', () => {
-  it('surfaceCloseAsked carries a target, and its three words are surface, panel and helpModal', () => {
+  it('surfaceCloseAsked carries a target, and its three words are surface, panel and helpWindow', () => {
     const line = lineOf('| `screen/surfaceCloseAsked`')
     expect(line).not.toBe('')
-    for (const word of ['`target`', '`surface`', '`panel`', '`helpModal`']) expect(line, word).toContain(word)
+    for (const word of ['`target`', '`surface`', '`panel`', '`helpWindow`']) expect(line, word).toContain(word)
   })
 
   it('escapePressed carries a rung, and the rung words of the search panel, the help, the report and the resource list are named in table T-283', () => {
     expect(lineOf('| `screen/escapePressed`')).toContain('`rung`')
     const rungs = TABLES.split('\n').filter((line) => line.startsWith('| RG-'))
     const named = rungs.join('\n')
-    for (const word of ['searchPanel', 'helpModal', 'delayDiagnosisReport', 'resourceList']) expect(named, word).toContain(word)
+    for (const word of ['searchWindow', 'helpWindow', 'delayDiagnosisReport', 'resourceList']) expect(named, word).toContain(word)
   })
 })
 

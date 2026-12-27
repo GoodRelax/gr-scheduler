@@ -22,7 +22,7 @@ import type {
   ScreenView,
   ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { helpModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
+import { helpWindowFromSession } from '../../src/adapter/screen-renderer/open-modals'
 import { propertiesPanelFromSelection } from '../../src/adapter/screen-renderer/properties-panel'
 import {
   emptyScreenSession,
@@ -198,10 +198,10 @@ function commonAncestor(one: FakeElement, other: FakeElement): FakeElement {
 }
 
 function drawnHelp(language: DisplayLanguage, window: HelpWindow = 'normal'): FakeElement {
-  const modal = helpModalFromSession(helpShown(language, window), { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
+  const modal = helpWindowFromSession(helpShown(language, window), { belowAppHeader: { x: 0, y: 37, width: 1280, height: 763 } })
   if (modal === null) throw new Error('the help is open but nothing describes it')
   const built = wire(THEME, { 'App Header': 37 })
-  surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language, helpModal: { ...modal, heading: HEADING_MARK } })
+  surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language, helpWindow: { ...modal, heading: HEADING_MARK } })
   return oneByRole(built.root(), HELP_SURFACE)
 }
 

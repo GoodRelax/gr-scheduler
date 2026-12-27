@@ -423,7 +423,7 @@ window	rename	openSearchPanelMinimized	openSearchWindowMinimized	!tools/grs-json
 window	rename	raiseSearchPanel	raiseSearchWindow	!tools/grs-json-converter/		screen	
 window	rename	search-panel	search-window	!tools/grs-json-converter/		screen	
 window	rename	search-panel-drawing	search-window-drawing	!tools/grs-json-converter/		screen	
-window	rename	search-panel-sample	search-window-sample	!tools/grs-json-converter/		screen	
+window	keep	search-panel-sample				history	names the studies/ folder of the touchable sample (studies/18-search-panel-sample/): history is never edited
 window	rename	searchPanel	searchWindow	!tools/generate_startup_template.py;!tools/grs-json-converter/;!tests/unit/grs-json-converter/;!tests/fixtures/alpha/		screen	same thing as the GRS JSON key tableWindows.searchWindow and the screen name Search Window; kept where it is the alpha GRS JSON key (converter, alpha fixtures)
 window	rename	searchPanelAfterEntry	searchWindowAfterEntry	!tools/grs-json-converter/		screen	
 window	rename	searchPanelAfterFilterChange	searchWindowAfterFilterChange	!tools/grs-json-converter/		screen	

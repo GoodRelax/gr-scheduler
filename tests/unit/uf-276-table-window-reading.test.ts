@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { CommandItem, ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
-import { searchTableElement, unmeasuredSizing, type ColumnSizing, type DrawnTable } from '../../src/framework/dom-screen-surface/search-panel-drawing'
+import { searchTableElement, unmeasuredSizing, type ColumnSizing, type DrawnTable } from '../../src/framework/dom-screen-surface/search-window-drawing'
 import type { RowsShown } from '../../src/framework/dom-screen-surface/table-row-window'
 import { redrawInPlace, tableWindowPartAt, type TableRowsKeeper } from '../../src/framework/dom-screen-surface/table-window-reading'
 import type { PlacedWindow, PointAsked } from '../../src/framework/dom-screen-surface/window-frame-drawing'
@@ -30,7 +30,7 @@ const tableOf = (view: Partial<DrawnTable>): DrawnTable => ({ columns: COLUMNS, 
 const SHOWN: RowsShown = { first: 0, last: 2, topPx: 0, endPx: 60, wholePx: 60, unreadPx: 0, heights: [0, 0] }
 
 const PLACED: PlacedWindow = {
-  window: 'searchPanel',
+  window: 'searchWindow',
   shown: 'maximized',
   place: { x: 0, y: 0, width: 800, height: 600 },
   box: { x: 0, y: 0, width: 800, height: 600 },

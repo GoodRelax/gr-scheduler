@@ -1872,7 +1872,7 @@ NOT_STORED_TARGETS = {
     # CR-571: the search panel's default width and height as ratios of the
     # Schedule Canvas (FR-151 SV-9). One constant per consuming SUBJECT, beside
     # the roster's, its sibling floating surface. `dom-screen-surface.ts` reads
-    # it where it places the panel (searchPanelBoxOf).
+    # it where it places the panel (searchWindowBoxOf).
     # CR-629: S-425 (the floor under a column's width, SV-18 / RW-9), S-465
     # (the strip either side of a column boundary, GR-28) and S-466 .. S-474,
     # the default widths of SQ-1 .. SQ-9 of table T-331. S-423 / S-424 / S-426
@@ -1916,7 +1916,7 @@ NOT_STORED_TARGETS = {
     # S-475 .. S-481 did: the window is drawn as the search panel's sibling.
     # S-550 / S-551 hold the rule to measure (SV-18) and stay out. S-496 now names the Visibility
     # column of all three tables (SQ-10, DT-8, RQ-1).
-    'NOT_STORED_SEARCH_PANEL_SIZES': (['S-421', 'S-422', 'S-465',
+    'NOT_STORED_SEARCH_WINDOW_SIZES': (['S-421', 'S-422', 'S-465',
                                        'S-466', 'S-467',
                                        'S-471', 'S-472', 'S-473',
                                        'S-496', 'S-476', 'S-478',
@@ -2059,7 +2059,7 @@ NOT_STORED_TARGETS = {
                                         DRAWN_ON_THE_SCREEN_AND_IN_THE_EXPORT),
     # CR-797: S-623, the weight the Delay Diagnosis Report's Re-diagnose word
     # (IC-168, RW-3) is drawn at. NOT folded into the title's line above -- its
-    # note forbids sharing S-463, and search-panel-drawing.ts draws the word.
+    # note forbids sharing S-463, and search-window-drawing.ts draws the word.
     'NOT_STORED_RE_DIAGNOSE_WEIGHT': (['S-623'], DRAWN_WITH_WHERE_IT_STANDS),
     # ⭐ The eight lengths FR-006's fields are drawn at, and the two
     # coefficients its typography is drawn at. ⚠️ THE LAST TWO ARE NOT
@@ -2780,7 +2780,7 @@ def search_column_width_rows_block():
     DT-8, RQ-1) and holds one width for the three, so a row maps EVERY column
     its cell names; a row that names one column maps that one, as before.
     """
-    names = NOT_STORED_TARGETS['NOT_STORED_SEARCH_PANEL_SIZES'][0]
+    names = NOT_STORED_TARGETS['NOT_STORED_SEARCH_WINDOW_SIZES'][0]
     doc = json.load(io.open(SETTINGS, encoding='utf-8'))
     by_id = {}
     for block in doc['blocks']:
@@ -2797,7 +2797,7 @@ def search_column_width_rows_block():
     if len(set(columns)) != len(columns):
         raise SystemExit('two rows of table T-206 name the same column: %s' % columns)
     out = ['// Spec: SV-18, RW-9, T-206', 'export const SEARCH_COLUMN_WIDTH_ROWS: {',
-           "  readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES", '} = {']
+           "  readonly [column: string]: keyof typeof NOT_STORED_SEARCH_WINDOW_SIZES", '} = {']
     for column, row_id in got:
         out.append("  '%s': '%s'," % (column, row_id))
     out.append('}')
@@ -3027,11 +3027,11 @@ def edited_by_screen_block():
                          "export const EDITED_BY_SCREEN = '%s'" % word])
 
 
-def search_panel_font_sizes_block():
+def search_window_font_sizes_block():
     """Every row of table T-333, by its row ID (CR-571, FR-151 SV-16).
 
     The four text sizes the search panel's step (S-429) chooses among. Their
-    names (`searchPanelFontSizes[0]` ..) are not English keys, so
+    names (`searchWindowFontSizes[0]` ..) are not English keys, so
     SETTINGS_CONSTANTS passes them over; this constant carries them instead.
     Printed into two units: `dom-screen-surface.ts` reads the px it draws,
     `screen-state.ts` hands the rows' order to the use case (a step is a
@@ -3046,10 +3046,10 @@ def search_panel_font_sizes_block():
         cell = not_stored_cell(row.get('value'))
         if cell is None:
             raise SystemExit('table T-333 row %s holds no machine value, so '
-                             'NOT_STORED_SEARCH_PANEL_FONT_SIZES cannot be generated'
+                             'NOT_STORED_SEARCH_WINDOW_FONT_SIZES cannot be generated'
                              % row['id'])
         got.append((cell[0], cell[1], row['id']))
-    out = ['// Spec: T-333, FR-151', 'export const NOT_STORED_SEARCH_PANEL_FONT_SIZES: {']
+    out = ['// Spec: T-333, FR-151', 'export const NOT_STORED_SEARCH_WINDOW_FONT_SIZES: {']
     for _literal, ts, row_id in got:
         out.append("  readonly '%s': %s" % (row_id, ts))
     out.append('} = {')
@@ -3772,7 +3772,7 @@ TARGETS = [
     # ⛔ Not a region of `screen-values.ts`: that unit's one region belongs to
     # tools/generate_state_machine_types.py, and both use the same markers.
     (os.path.join(MODEL, 'screen-state', 'screen-state.ts'),
-     lambda _erd: search_panel_font_sizes_block(),
+     lambda _erd: search_window_font_sizes_block(),
      ['docs/spec/_source/settings.json (table T-333)']),
     # The deadline mark's head and shaft (S-366, S-367), drawn here.
     # NOT_STORED_DUMMY_SIZES no longer stands here: the dummy mark's width
@@ -4094,12 +4094,12 @@ TARGETS = [
      # CR-728: the jump landing's ripple (SJ-10).
      + not_stored_block('NOT_STORED_JUMP_LANDING_RIPPLE') + NEWLINE * 2
      # CR-571: the search panel's default size and its four text sizes.
-     + not_stored_block('NOT_STORED_SEARCH_PANEL_SIZES') + NEWLINE * 2
+     + not_stored_block('NOT_STORED_SEARCH_WINDOW_SIZES') + NEWLINE * 2
      # CR-797: the Re-diagnose word's weight (IC-168).
      + not_stored_block('NOT_STORED_RE_DIAGNOSE_WEIGHT') + NEWLINE * 2
      # CR-660: which T-206 row holds each column's default width.
      + search_column_width_rows_block() + NEWLINE * 2
-     + search_panel_font_sizes_block() + NEWLINE * 2
+     + search_window_font_sizes_block() + NEWLINE * 2
      + not_stored_block('NOT_STORED_SCHEDULE_FILTER_BAR_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PALETTE_GROUP_RULE_SIZES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_PALETTE_ROW_CAP') + NEWLINE * 2
@@ -4345,7 +4345,7 @@ PUBLISHED_READ_BY_SRC = {
         'NOT_STORED_LIMITS',
     ),
     'src/entity/document-model/screen-state/screen-state.ts': (
-        'NOT_STORED_SEARCH_PANEL_FONT_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_FONT_SIZES',
     ),
     'src/entity/document-model/schedule/schedule-entities.ts': (
         'COLUMN_DEFAULTS',
@@ -4376,8 +4376,8 @@ PUBLISHED_READ_BY_SRC = {
         'NOT_STORED_TASK_GROUP_GRAB_COPY_SIZES',
         'NOT_STORED_TASK_GROUP_DROP_RING_SIZES',
         'NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES',
-        'NOT_STORED_SEARCH_PANEL_FONT_SIZES',
-        'NOT_STORED_SEARCH_PANEL_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_FONT_SIZES',
+        'NOT_STORED_SEARCH_WINDOW_SIZES',
         'NOT_STORED_RE_DIAGNOSE_WEIGHT',
         'SCREEN_COLORS',
         'SEARCH_COLUMN_WIDTH_ROWS',

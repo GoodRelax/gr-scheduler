@@ -712,7 +712,7 @@ test('DFC-2613: the assignee filter lists an empty value as the blank word', asy
   await openFilter('DT-2')
   const labels = await filterLabels()
   await closeFilter()
-  const blank = wordOf('searchPanel', 'blank').ja
+  const blank = wordOf('searchWindow', 'blank').ja
   measured(`DT-2 list (${labels.length}): ${labels.map((one) => one.label).slice(0, 8).join(' / ')}`)
   expect(labels.map((one) => one.label)).toContain(blank)
   expect(labels.filter((one) => one.label === '').length, 'no empty label').toBe(0)
@@ -868,7 +868,7 @@ test('DFC-2604: the strip under the proposals packs left: the count, Check All R
 // Spec: SV-8, SV-7, FM-7
 test('DFC-2801: sorting Before descending keeps the blank value last, in the list and in the rows', async () => {
   await showTable('IC-155')
-  const blank = wordOf('searchPanel', 'blank').ja
+  const blank = wordOf('searchWindow', 'blank').ja
   await openFilter('FM-7')
   await pressSelector(`${REPORT} [data-search-filter-menu] [data-icon="IC-124"]`)
   const labels = (await filterLabels()).map((one) => one.label)

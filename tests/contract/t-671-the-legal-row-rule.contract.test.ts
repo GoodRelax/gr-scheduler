@@ -45,11 +45,11 @@ describe('IMPS-1087 -- the rule above the row of three', () => {
 // Why: a built page puts the version line (IMPS-2011) between the body and the row of three, so the rule moves up to it.
 function drawnHelpWithVersions(preference: 'light' | 'dark'): { readonly built: Stage; readonly help: FakeElement } {
   const view = viewOf('ja', 'ja', true)
-  const modal = view.helpModal
+  const modal = view.helpWindow
   if (modal === undefined || modal === null) throw new Error('premise: the help is open')
   const helpLegal = { ...modal.helpLegal, buildVersion: 'GRS 2026-12-12T09:29:01Z', schemaVersion: 'GRS JSON 2026-11-29T06:07:34Z' }
   const built = wire({ preference, hue: 214 }, { 'App Header': 56 })
-  surfaceOf(built).showScreenView({ ...view, helpModal: { ...modal, helpLegal } })
+  surfaceOf(built).showScreenView({ ...view, helpWindow: { ...modal, helpLegal } })
   return { built, help: oneByRole(built.root(), 'Help Window') }
 }
 

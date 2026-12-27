@@ -145,7 +145,7 @@ HELP_BLOCK_NOTES = ('browser',)
 # CR-622: the two words of the license lines below the help's columns
 # (FR-069): the line naming the license, and the word that opens the folded
 # full text. No table holds them as rows, so they are HELD HERE, the same move
-# as SEARCH_PANEL_PARTS. The copyright line is not a word: it is NOTICE's own
+# as SEARCH_WINDOW_PARTS. The copyright line is not a word: it is NOTICE's own
 # spelling, carried by generate_license.py. These are KEYS, not words.
 # DFC-3737: buildVersion is the line naming the build the page was made from;
 # {version} is the page's grs-built-at (10-versions.md section 2).
@@ -492,19 +492,19 @@ SEARCH_COLUMN_ROW = re.compile(r'^\| (SQ-\d+[a-z]?) \|')
 SEARCH_COLUMN_TABLE = 'T-331'
 PROGRESS_STATUS_ROW = re.compile(r'^\| (PS-\d+[a-z]?) \|')
 PROGRESS_STATUS_TABLE = 'T-019a'
-SEARCH_PANEL_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
+SEARCH_WINDOW_PARTS = ('blank', 'noName', 'filterSearch', 'dateFrom', 'dateTo', 'showValue',
                       'hideValue', 'nothingChecked', 'scheduleFilterBar', 'scheduleFilterOff',
                       'tableNameSeparator')
 # CR-760: the two values of the Task Type column (SQ-14 of table T-331, DT-9 of
 # table T-347, FM-9 of table T-374): a task or a milestone (AT-30). The three
 # tables share them and no table holds them as rows, so they are HELD HERE,
-# the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 TASK_TYPE_PARTS = ('task', 'milestone')
 # CR-920 C1: the place a notification of RS-112 or RS-113 names (IMPS-2110,
 # OPQ-86): the shapes the place is told in, the entity words and the date
 # columns that no field of the properties panel names (the rest are the
 # properties section's words). No table holds them as rows, so they are HELD
-# HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 DATE_PLACE_PARTS = ('namedWithUid', 'named', 'unnamed', 'inCalendarNamed',
                     'inCalendarNumbered', 'calendarOwner', 'overTaskGroups',
                     'overTaskGroup', 'task', 'project', 'commentBox',
@@ -518,14 +518,14 @@ DATE_PLACE_PARTS = ('namedWithUid', 'named', 'unnamed', 'inCalendarNamed',
 # table T-371, the move `delayReportColumns` makes with table T-347. The
 # name of the row that holds the tasks with no resource (RO-5) and the
 # separator between two task names in one cell (RQ-5) are no table's rows,
-# so they are HELD HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# so they are HELD HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 RESOURCE_LIST_COLUMN_ROW = re.compile(r'^\| (RQ-\d+[a-z]?) \|')
 RESOURCE_LIST_COLUMN_TABLE = 'T-371'
 RESOURCE_LIST_PARTS = ('unassigned', 'taskSeparator')
 # CR-623: the Open As Dialog (U-56, row OP-16 of table T-024a). The labels of
 # its file line and document-title line, and the word beside its cancel row,
 # are no table's rows, so they are HELD HERE, the same move as
-# SEARCH_PANEL_PARTS. KEYS, not words.
+# SEARCH_WINDOW_PARTS. KEYS, not words.
 OPEN_CHOOSER_PARTS = ('file', 'documentTitle', 'cancel')
 # CR-727: the one line the Drop Cue (U-68) shows while a file is dragged over
 # the window (OP-17 of table T-024a). No table holds it as a row, so it is
@@ -576,7 +576,7 @@ PARENT_TASK_CHOICE_PARTS = ('childTasks', 'tasks', 'links')
 # so no word of the code's vocabulary enters the manuscript. They are HELD HERE
 # and `delay_report_statuses` checks each still stands in its table. The summary line (RW-4), the Markdown labels
 # (RW-6) and the sentence patterns of DT-7 are no table's rows either: HELD
-# HERE, the same move as SEARCH_PANEL_PARTS. KEYS, not words.
+# HERE, the same move as SEARCH_WINDOW_PARTS. KEYS, not words.
 DELAY_REPORT_COLUMN_ROW = re.compile(r'^\| (DT-\d+[a-z]?) \|')
 DELAY_REPORT_COLUMN_TABLE = 'T-347'
 DELAY_MARKER_ROW = re.compile(r'^\| (DG-\d+[a-z]?) \|')
@@ -1094,7 +1094,7 @@ def roster():
         'progressStatuses': [row[0] for row in
                              table_rows(REL_REQUIREMENTS, PROGRESS_STATUS_ROW,
                                         PROGRESS_STATUS_TABLE)],
-        'searchPanel': list(SEARCH_PANEL_PARTS),
+        'searchWindow': list(SEARCH_WINDOW_PARTS),
         'taskTypes': list(TASK_TYPE_PARTS),
         'datePlaces': list(DATE_PLACE_PARTS),
         'resourceListColumns': [row[0] for row in
@@ -1215,7 +1215,7 @@ SHAPE = {
     'dualCursorReadout': ('line', ('text',)),
     'searchColumns': ('specTableRowId', ('text',)),
     'progressStatuses': ('specTableRowId', ('text',)),
-    'searchPanel': ('part', ('text',)),
+    'searchWindow': ('part', ('text',)),
     'taskTypes': ('part', ('text',)),
     'datePlaces': ('part', ('text',)),
     'resourceListColumns': ('specTableRowId', ('text',)),
@@ -1419,7 +1419,7 @@ def build(doc, keys_by_row, marks_by_row):
                     'holidaySettings',
                     'scaleEcho', 'keyNotation', 'dualCursorReadout',
                     'searchColumns',
-                    'progressStatuses', 'searchPanel', 'taskTypes',
+                    'progressStatuses', 'searchWindow', 'taskTypes',
                     'datePlaces',
                     'resourceListColumns',
                     'resourceList', 'parentTaskChoice',

@@ -5,12 +5,12 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import type { DisplayLanguage, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  searchPanelAfterFilterEntry,
-  searchPanelFromSession,
-  searchPanelWithFilterOpened,
-} from '../../src/adapter/screen-renderer/search-panel'
+  searchWindowAfterFilterEntry,
+  searchWindowFromSession,
+  searchWindowWithFilterOpened,
+} from '../../src/adapter/screen-renderer/search-window'
 import {
   OPENED_DELAY_DIAGNOSIS_REPORT,
   delayDiagnosisReportAfterEntry,
@@ -28,17 +28,17 @@ import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/s
 import {
   columnWidthPx,
   searchFilterMenuElement,
-  searchPanelBoxOf,
-  searchPanelElement,
+  searchWindowBoxOf,
+  searchWindowElement,
   unmeasuredSizing,
-} from '../../src/framework/dom-screen-surface/search-panel-drawing'
+} from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   advanceScreenSession,
   emptyScreenSession,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   NO_ROW_CHECKED,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -95,7 +95,7 @@ const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '
 
 type Words = Record<DisplayLanguage, string>
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-  readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
+  readonly searchWindow: readonly { readonly part: string; readonly text: Words }[]
   readonly searchColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly delayReportColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
@@ -205,17 +205,17 @@ const NO_VIEW: TableView = NO_ROW_CHECKED
 
 // Why: CR-723 split the panel (screen only) from the table's view (the document's); a pane carries both.
 interface Pane {
-  readonly panel: SearchPanelSession
+  readonly panel: SearchWindowSession
   readonly view: TableView
 }
 
-const TASK_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'tasks' }, view: NO_VIEW }
-const COMMENT_PANEL: Pane = { panel: { ...emptySearchPanelSession, table: 'commentBoxes' }, view: NO_VIEW }
+const TASK_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'tasks' }, view: NO_VIEW }
+const COMMENT_PANEL: Pane = { panel: { ...emptySearchWindowSession, table: 'commentBoxes' }, view: NO_VIEW }
 
 // Spec: SQ-5, DG-1, DG-2, DG-3, T-315
-const viewOf = (pane: Pane, bottlenecks?: ReadonlySet<number>): SearchPanelView =>
+const viewOf = (pane: Pane, bottlenecks?: ReadonlySet<number>): SearchWindowView =>
   found(
-    searchPanelFromSession(
+    searchWindowFromSession(
       JA,
       pane.panel,
       pane.view,
@@ -227,16 +227,16 @@ const viewOf = (pane: Pane, bottlenecks?: ReadonlySet<number>): SearchPanelView 
   )
 
 const opened = (column: string, pane: Pane = TASK_PANEL): Pane => ({
-  panel: found(searchPanelWithFilterOpened(JA, pane.panel, pane.view, column), `the panel after IC-122 on ${column}`),
+  panel: found(searchWindowWithFilterOpened(JA, pane.panel, pane.view, column), `the panel after IC-122 on ${column}`),
   view: pane.view,
 })
 
 const entered = (pane: Pane, entry: string, what: string, listed?: readonly string[] | null): Pane => ({
   panel: pane.panel,
-  view: found(searchPanelAfterFilterEntry(JA, pane.panel, pane.view, entry, SCHEDULE, undefined, listed), what),
+  view: found(searchWindowAfterFilterEntry(JA, pane.panel, pane.view, entry, SCHEDULE, undefined, listed), what),
 })
 
-type ValuesMenu = Extract<NonNullable<SearchPanelView['filterMenu']>, { kind: 'values' }>
+type ValuesMenu = Extract<NonNullable<SearchWindowView['filterMenu']>, { kind: 'values' }>
 
 function valuesOf(pane: Pane): ValuesMenu {
   const menu = found(viewOf(pane).filterMenu, 'an open filter')
@@ -251,7 +251,7 @@ const shownMarks = (menu: ValuesMenu): Readonly<Record<string, boolean>> =>
 const listedFor = (menu: ValuesMenu, typed: string): readonly string[] =>
   menu.values.filter((one) => isFilterValueListed(one.label, typed)).map((one) => one.value)
 
-const cellsByColumn = (view: SearchPanelView, uid: number): Readonly<Record<string, string>> => {
+const cellsByColumn = (view: SearchWindowView, uid: number): Readonly<Record<string, string>> => {
   const line = found(
     view.rows.find((one) => one.target.kind === 'task' && one.target.taskUid === uid),
     `the row of task ${uid}`,
@@ -345,8 +345,8 @@ function reportValuesOf(pane: ReportPane): ReportValuesMenu {
 function drawnPanel(pane: Pane): FakeElement {
   const built = stage()
   const view = viewOf(pane)
-  const box = searchPanelBoxOf(view, { width: 0.5, height: 0.5 })
-  return searchPanelElement(built.host, view, { box, fontPx: FONT_PX }, new Map<string, HTMLElement>()) as unknown as FakeElement
+  const box = searchWindowBoxOf(view, { width: 0.5, height: 0.5 })
+  return searchWindowElement(built.host, view, { box, fontPx: FONT_PX }, new Map<string, HTMLElement>()) as unknown as FakeElement
 }
 
 /** @purity non-pure */
@@ -513,7 +513,7 @@ describe('T-330 SV-7 -- the search field of a value filter narrows the list, nev
     expect(search, 'the value filter draws a search field').toBeGreaterThanOrEqual(0)
     for (const at of entries) expect(at).toBeGreaterThan(search)
     expect(firstMark).toBeGreaterThan(Math.max(...entries))
-    const hint = found(WORDS.searchPanel.find((one) => one.part === 'filterSearch'), 'the filterSearch word').text.ja
+    const hint = found(WORDS.searchWindow.find((one) => one.part === 'filterSearch'), 'the filterSearch word').text.ja
     expect(all[search]?.getAttribute('placeholder')).toBe(hint)
   })
 

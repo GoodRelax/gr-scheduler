@@ -5,11 +5,11 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { helpModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
+import { helpWindowFromSession } from '../../src/adapter/screen-renderer/open-modals'
 import {
   screenViewFromRegions,
   type DisplayLanguage,
-  type HelpModal,
+  type HelpWindow,
   type ScreenView,
   type ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
@@ -180,8 +180,8 @@ const viewOf = (
     { ...READINGS, ...readings },
   )
 
-const helpOf = (helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpModal => {
-  const modal = viewOf(screenLanguage, helpLanguage, true).helpModal
+const helpOf = (helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpWindow => {
+  const modal = viewOf(screenLanguage, helpLanguage, true).helpWindow
   if (modal === undefined || modal === null) throw new Error('the help is not in the view')
   return modal
 }
@@ -220,11 +220,11 @@ function drawnHelp(
   preference: 'light' | 'dark' = 'light',
 ): Drawn {
   const session = sessionWith(screenLanguage, helpLanguage, true)
-  const modal = helpModalFromSession(session, AREA)
+  const modal = helpWindowFromSession(session, AREA)
   if (modal === null) throw new Error('the help is open but nothing describes it')
   const theme: ScreenTheme = { preference, hue: 214 }
   const built = wire(theme, { 'App Header': 37 })
-  surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language: screenLanguage, helpModal: modal })
+  surfaceOf(built).showScreenView({ ...EMPTY_VIEW, language: screenLanguage, helpWindow: modal })
   return { built, help: oneByRole(built.root(), 'Help Window') }
 }
 
@@ -357,7 +357,7 @@ describe('CR-785 -- the premises read from the specification', () => {
   })
 })
 
-describe('FR-036 (MUST) -- the download link, above the overview link (HelpModal.downloadLink)', () => {
+describe('FR-036 (MUST) -- the download link, above the overview link (HelpWindow.downloadLink)', () => {
   it.each(LANGUAGES)('%s: the words are the dictionary words for download in the help language', (language) => {
     expect(helpOf(language).downloadLink.words).toBe(linkWords('download', language))
   })
@@ -379,7 +379,7 @@ describe('FR-036 (MUST) -- the download link, above the overview link (HelpModal
   })
 })
 
-describe('FR-036 (MUST) -- the overview link, below the download link (HelpModal.aboutLink)', () => {
+describe('FR-036 (MUST) -- the overview link, below the download link (HelpWindow.aboutLink)', () => {
   it.each(LANGUAGES)('%s: the words are the dictionary words for about', (language) => {
     expect(helpOf(language).aboutLink.words).toBe(linkWords('about', language))
   })

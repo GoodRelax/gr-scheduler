@@ -288,7 +288,7 @@ function stage(): Stage {
     send,
     panel: () => screen.last().propertiesPanel,
     panelIsUp: () => screen.last().propertiesPanel !== null,
-    modalIsUp: () => (screen.last().helpModal ?? null) !== null,
+    modalIsUp: () => (screen.last().helpWindow ?? null) !== null,
     taskUids: () => ((loop.document() as any).scheduleData.tasks ?? []).map((one: Task) => one.uid),
     aimAt: (part, entry) => {
       screen.drawAt({

@@ -15,7 +15,7 @@ import type {
   ExportChooser,
   HelpEntry,
   HelpLink,
-  HelpModal,
+  HelpWindow,
   HelpWindowArea,
   ExportFormatChoice,
   IconId,
@@ -38,7 +38,7 @@ import displayWords from './display-words.json'
 import helpRoster from './help-roster.json'
 import license from './license.json'
 
-const HELP_MODAL = 'Help Window'
+const HELP_WINDOW = 'Help Window'
 
 const ICON_TABLE = 'T-109'
 
@@ -420,7 +420,7 @@ function versionWordsOf(part: 'buildVersion' | 'schemaVersion', language: Displa
 // Spec: IMPS-1088, IMPS-2011
 // Why: a page that stamps no build version shows no version line at all, so the schema value goes with it.
 /** @purity pure */
-function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): HelpModal['helpLegal'] {
+function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): HelpWindow['helpLegal'] {
   const { builtAt, newestKnownGrsJsonVersion } = versions
   return {
     licensedUnder: HELP_LEGAL_WORDS_BY_PART.get('licensedUnder')?.text[language] ?? NO_WORDS,
@@ -431,7 +431,7 @@ function helpLegalWords(language: DisplayLanguage, versions: HelpVersions): Help
 }
 
 /** @purity pure */
-function helpBlockNotes(language: DisplayLanguage): HelpModal['blockNotes'] {
+function helpBlockNotes(language: DisplayLanguage): HelpWindow['blockNotes'] {
   return HELP_BLOCK_NOTES.map((entry) => ({ block: entry.block, text: entry.text[language] }))
 }
 
@@ -581,20 +581,20 @@ function openSurfaceNameOf(session: ScreenSession): string | null {
 
 // Spec: FR-036, FR-038, T-335, HN-4, WB-4, HN-6
 /** @purity pure */
-export function helpModalFromSession(
+export function helpWindowFromSession(
   session: ScreenSession,
   area: HelpWindowArea,
   versions: HelpVersions = NO_VERSIONS,
-): HelpModal | null {
+): HelpWindow | null {
   const help = session.screen.currentHelpDisplayState
   if (help.kind === 'hidden') return null
   const helpLanguage = session.screen.helpLanguage ?? displayLanguageOf(session)
   const windowState = help.child.kind
   const absent = windowState === 'maximized' ? MAXIMIZE_ICON : RESTORE_ICON
   return {
-    surface: HELP_MODAL,
-    heading: surfaceHeading(HELP_MODAL, helpLanguage),
-    commands: commandsOnSurface(HELP_MODAL, helpLanguage).filter((item) => item.icon !== absent),
+    surface: HELP_WINDOW,
+    heading: surfaceHeading(HELP_WINDOW, helpLanguage),
+    commands: commandsOnSurface(HELP_WINDOW, helpLanguage).filter((item) => item.icon !== absent),
     helpLanguage,
     windowState,
     entries: helpEntries(helpLanguage),

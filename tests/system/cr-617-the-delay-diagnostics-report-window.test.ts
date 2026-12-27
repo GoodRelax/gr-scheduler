@@ -11,7 +11,7 @@ import { rowOf } from './sws-case'
 
 const T_103 = specTable('T-103')
 const REPORT = `[data-role="${bare(rowOf(T_103, 'U-66').cells[0] ?? '')}"]`
-const SEARCH_PANEL = `[data-role="${bare(rowOf(T_103, 'U-64').cells[0] ?? '')}"]`
+const SEARCH_WINDOW = `[data-role="${bare(rowOf(T_103, 'U-64').cells[0] ?? '')}"]`
 const DIAGNOSE = rowOf(specTable('T-109'), 'IC-107').id
 const CLOSE = rowOf(specTable('T-109'), 'IC-52').id
 const EXPORT = rowOf(specTable('T-109'), 'IC-140').id
@@ -162,11 +162,11 @@ test.describe('CR-617 -- the report window on the shipped build', () => {
       await press(page, `[data-icon="${DIAGNOSE}"]`)
       await page.keyboard.press(OPEN_SEARCH)
       await settle(page)
-      await expect(page.locator(SEARCH_PANEL)).toHaveCount(1)
+      await expect(page.locator(SEARCH_WINDOW)).toHaveCount(1)
       await page.mouse.click(5, 5)
       await page.keyboard.press('Escape')
       await settle(page)
-      await expect(page.locator(SEARCH_PANEL)).toHaveCount(0)
+      await expect(page.locator(SEARCH_WINDOW)).toHaveCount(0)
       await expect(page.locator(REPORT)).toHaveCount(1)
       await page.keyboard.press('Escape')
       await settle(page)

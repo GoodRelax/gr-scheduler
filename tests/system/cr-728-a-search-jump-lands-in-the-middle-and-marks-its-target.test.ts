@@ -18,7 +18,7 @@ const S_428 = T206('S-428')
 
 const T_103 = specTable('T-103')
 const roleOf = (id: string): string => `[data-role="${bare(rowOf(T_103, id).cells[0] ?? '')}"]`
-const SEARCH_PANEL = roleOf('U-64')
+const SEARCH_WINDOW = roleOf('U-64')
 const PROPERTIES = roleOf('U-25')
 const REPORT = roleOf('U-66')
 const OPEN_SEARCH = keyOf('SK-24')
@@ -272,7 +272,7 @@ async function jumpFromSearch(page: Page): Promise<number> {
     if (uid === null || name === undefined) return null
     const box = name.getBoundingClientRect()
     return { uid: Number(uid), x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 }
-  }, SEARCH_PANEL)
+  }, SEARCH_WINDOW)
   if (target === null) throw new Error('the Search Window draws no SQ-1 cell in row 0')
   expect(await pressAndSeeRipple(page, { x: target.x, y: target.y }), 'SJ-10 ②: a ripple starts').toBeGreaterThan(0)
   await settle(page)
@@ -301,7 +301,7 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Window', () => {
     try {
       await openSearch(opened.page, TO_SEARCH_NAME)
       expect(await opened.page.locator(RIPPLE).count(), 'no ripple before the press').toBe(0)
-      const spot = await centerOf(opened.page, `${SEARCH_PANEL} tbody tr [data-search-task]`)
+      const spot = await centerOf(opened.page, `${SEARCH_WINDOW} tbody tr [data-search-task]`)
       await watchRippleLife(opened.page)
       const seen = await pressAndSeeRipple(opened.page, spot)
       expect(seen, 'a ripple at the start').toBe(1)
@@ -321,7 +321,7 @@ test.describe('CR-728 -- SJ-1: a press on a name in the Search Window', () => {
     try {
       await opened.page.emulateMedia({ reducedMotion: 'reduce' })
       await openSearch(opened.page, TO_SEARCH_NAME)
-      const spot = await centerOf(opened.page, `${SEARCH_PANEL} tbody tr [data-search-task]`)
+      const spot = await centerOf(opened.page, `${SEARCH_WINDOW} tbody tr [data-search-task]`)
       await pressAt(opened.page, spot)
       for (const wait of [30, 200, 400, 800]) {
         // Why: SJ-10 -- elapsed time is what this case tests: no ripple at any moment of the jump.
@@ -471,7 +471,7 @@ test.describe('CR-728 -- the other entrances that press and jump', () => {
       await openDocument(opened.page, 'sample-large-erp-program.ja.xml', ERP_SAMPLE)
       expect(await pressEntrance(opened.page, HEAD_FOLD_EVERY_TASK_GROUP), 'HF-12 is on the screen').toBe(true)
       await openSearch(opened.page, 'UAT')
-      const spot = await centerOf(opened.page, `${SEARCH_PANEL} tbody tr [data-search-task]`)
+      const spot = await centerOf(opened.page, `${SEARCH_WINDOW} tbody tr [data-search-task]`)
       expect(await pressAndSeeRipple(opened.page, spot), 'SJ-10 ②: a ripple starts').toBeGreaterThan(0)
       await settle(opened.page)
       await expectLandedOnTheChosen(opened.page)

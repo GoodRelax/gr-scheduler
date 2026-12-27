@@ -11,7 +11,7 @@ import {
   type WindowName,
 } from '../../adapter/screen-renderer/screen-renderer'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
-import { NOT_STORED_SEARCH_PANEL_SIZES, boxStyle } from './dom-screen-surface'
+import { NOT_STORED_SEARCH_WINDOW_SIZES, boxStyle } from './dom-screen-surface'
 import { windowFocusOf, windowPartAt, windowPartOf, type PlacedWindow, type PointAsked } from './window-frame-drawing'
 import type { RowsShown } from './table-row-window'
 import {
@@ -36,8 +36,8 @@ import {
 import {
   type PanelDraw,
   type TableWindowView,
-  searchPanelPlaceOf,
-  searchPanelBoxOf,
+  searchWindowPlaceOf,
+  searchWindowBoxOf,
   tableBoxIn,
   NO_BORDER_ATTRIBUTE,
   COLUMN_ATTRIBUTE,
@@ -56,7 +56,7 @@ import {
   TABLE_PANE_ATTRIBUTE,
   TABLE_PANES,
   filterMenuPlaceIn,
-} from './search-panel-drawing'
+} from './search-window-drawing'
 import { columnWidthPx, searchTableElement, widthOf, visibilityKeyOfRow } from './table-window-grid-drawing'
 
 export const SEARCH_WORD_FIELD_ATTRIBUTE = 'data-search-word'
@@ -77,9 +77,9 @@ export function drawnWithRowRevealed(draw: PanelDraw, reveal: (at: number) => vo
 // Spec: SV-9, SV-12, SV-13
 /** @purity pure */
 export function panelPlacedOf(panel: TableWindowView, window: WindowName): PlacedWindow {
-  const ratio = { width: NOT_STORED_SEARCH_PANEL_SIZES['S-421'], height: NOT_STORED_SEARCH_PANEL_SIZES['S-422'] }
-  const place = searchPanelPlaceOf(panel, ratio)
-  return { window, shown: panel.shown, place, box: searchPanelBoxOf(panel, ratio), range: panel.canvas }
+  const ratio = { width: NOT_STORED_SEARCH_WINDOW_SIZES['S-421'], height: NOT_STORED_SEARCH_WINDOW_SIZES['S-422'] }
+  const place = searchWindowPlaceOf(panel, ratio)
+  return { window, shown: panel.shown, place, box: searchWindowBoxOf(panel, ratio), range: panel.canvas }
 }
 
 // Spec: SV-18
@@ -100,7 +100,7 @@ function columnBorderAt(window: Element, placed: PlacedWindow, asked: PointAsked
   if (head === null || tableBox === null || typeof head.getBoundingClientRect !== 'function') return null
   const row = head.getBoundingClientRect()
   if (asked.y < row.top || asked.y > row.bottom) return null
-  const reach = NOT_STORED_SEARCH_PANEL_SIZES['S-465']
+  const reach = NOT_STORED_SEARCH_WINDOW_SIZES['S-465']
   const shownRight = shownRightOf(tableBox)
   for (const cell of window.querySelectorAll('thead th')) {
     if (cell.getAttribute(NO_BORDER_ATTRIBUTE) !== null) continue

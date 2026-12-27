@@ -478,7 +478,7 @@ describe('IN-4 of table T-028 -- Esc consumes one level per press', () => {
     loop.receiveInput(key('F1'))
     pane.runAnimationFrames()
 
-    expect(screen.last().helpModal ?? null).not.toBeNull()
+    expect(screen.last().helpWindow ?? null).not.toBeNull()
   })
 
   it('IN-4 (MUST): the first Esc interrupts the drag and leaves the normal help open', () => {
@@ -496,13 +496,13 @@ describe('IN-4 of table T-028 -- Esc consumes one level per press', () => {
     pane.runAnimationFrames()
 
     expect(
-      screen.last().helpModal ?? null,
+      screen.last().helpWindow ?? null,
       'IN-4 consumes one level per press, so the help opened before the drag must still stand',
     ).not.toBeNull()
     expect(loop.isBrowserDefaultStopped(key('Esc'))).toBe(true)
     loop.receiveInput(key('Esc'))
     pane.runAnimationFrames()
-    expect(screen.last().helpModal ?? null).toBeNull()
+    expect(screen.last().helpWindow ?? null).toBeNull()
   })
 
   it('IN-4a (MUST): the surface alone is one level -- the Esc after it goes to the browser', () => {

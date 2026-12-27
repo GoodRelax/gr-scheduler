@@ -84,7 +84,7 @@ const SEATED: ScreenSession = {
 const WITH_SEARCH = step(SEATED, { type: 'searchEntryPressed' })
 
 type Other = 'help' | 'exportChooser'
-type Place = 'searchPanel' | Other
+type Place = 'searchWindow' | Other
 
 const SCENES: Readonly<Record<Other, { readonly session: ScreenSession; readonly surface: string }>> = {
   help: { session: step(WITH_SEARCH, { type: 'helpEntryPressed' }), surface: HELP_SURFACE },
@@ -103,7 +103,7 @@ const readingsOn = (place: Place): ScreenViewReadings =>
     hintTargetDwellMs: SETTINGS_CONSTANTS.iconHintDelayMs,
     iconUnderPointer: CLOSE,
     isPointerOnHelp: place === 'help',
-    isPointerOnSearchPanel: place === 'searchPanel',
+    isPointerOnSearchWindow: place === 'searchWindow',
     commandPaletteAt: { x: 500, y: 300 },
     themePreference: 'light',
     themeHue: 214,
@@ -161,9 +161,9 @@ const OTHERS: readonly Other[] = ['help', 'exportChooser']
 // Spec: IN-3, EZ-2, IN-7, IC-52, UZ-6, UZ-7, UZ-13
 describe('IN-3 / EZ-2 / IN-7 (MUST): the explanation of IC-52 shows under the close the pointer rests on (DFC-1287, Search Window part)', () => {
   it.each(OTHERS)('premise (UZ-6, UZ-7, UZ-13): the Search Window and the %s stand together, each with one IC-52', (other) => {
-    const view = viewOf(other, 'searchPanel')
-    expect(view.searchPanel ?? null, 'the Search Window stands').not.toBeNull()
-    if (other === 'help') expect(view.helpModal ?? null, 'UZ-7: the Help stands beside it').not.toBeNull()
+    const view = viewOf(other, 'searchWindow')
+    expect(view.searchWindow ?? null, 'the Search Window stands').not.toBeNull()
+    if (other === 'help') expect(view.helpWindow ?? null, 'UZ-7: the Help stands beside it').not.toBeNull()
     else expect(view.openModal, 'UZ-13: the Save As Dialog stands beside it').not.toBeNull()
     const built = wire({ preference: 'light', hue: 214 }, { 'App Header': 56 })
     surfaceOf(built).showScreenView({ ...view, tooltips: [] })
@@ -172,7 +172,7 @@ describe('IN-3 / EZ-2 / IN-7 (MUST): the explanation of IC-52 shows under the cl
   })
 
   it.each(OTHERS)('EZ-2: with the %s, resting on either close gives one explanation, and the two do not share an anchor', (other) => {
-    const onSearch = viewOf(other, 'searchPanel').tooltips
+    const onSearch = viewOf(other, 'searchWindow').tooltips
     const onOther = viewOf(other, other).tooltips
     expect(onSearch).toHaveLength(1)
     expect(onOther).toHaveLength(1)
@@ -180,7 +180,7 @@ describe('IN-3 / EZ-2 / IN-7 (MUST): the explanation of IC-52 shows under the cl
   })
 
   it.each(OTHERS)('IN-3 / IN-7: with the %s, resting on the Search Window close, the explanation stands under the Search Window close', (other) => {
-    const left = tooltipLeft(other, 'searchPanel')
+    const left = tooltipLeft(other, 'searchWindow')
     expect(left, `within the Search Window close, x ${String(SEARCH_CLOSE_LEFT)} to ${String(SEARCH_CLOSE_LEFT + CLOSE_SIDE)}`).toBeGreaterThanOrEqual(SEARCH_CLOSE_LEFT)
     expect(left).toBeLessThanOrEqual(SEARCH_CLOSE_LEFT + CLOSE_SIDE)
   })

@@ -36,7 +36,7 @@ import {
   standingNotificationsIn,
   type ScreenSession,
   type ScreenValues,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type SessionEvent,
   STACK_SAFETY_CAP_REASON,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -47,7 +47,7 @@ import {
   type InputContext,
 } from '../../adapter/input-command-translator/input-command-translator'
 import {
-  SEARCH_PANEL_SURFACE,
+  SEARCH_WINDOW_SURFACE,
   displayLanguageOf,
   onScreenTaskGroupBoxesOf,
   horizontalWholeOf,
@@ -88,7 +88,7 @@ import type {
   ScreenWiring,
 } from './frame-loop'
 
-const HELP_MODAL_SURFACE = 'Help Window'
+const HELP_WINDOW_SURFACE = 'Help Window'
 
 type ZoomEntranceEnds = ReturnType<typeof zoomEntranceEndsOf>
 
@@ -255,7 +255,7 @@ function withProgressMarksShown(settings: DocumentSettings): DocumentSettings {
 // Why: the pointer readings are taken as the renderer reads them, so their one list stays in ScreenViewReadings.
 export interface ScreenViewReadingsTaken extends Pick<
   ScreenViewReadings,
-  'pointer' | 'pointerRestedMs' | 'hintTargetDwellMs' | 'iconUnderPointer' | 'isPointerOnHelp' | 'isPointerOnSearchPanel'
+  'pointer' | 'pointerRestedMs' | 'hintTargetDwellMs' | 'iconUnderPointer' | 'isPointerOnHelp' | 'isPointerOnSearchWindow'
 > {
   readonly openedFileName: string | null
   readonly fileSavedAt: string | null
@@ -284,7 +284,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly canUndo?: boolean
   readonly canRedo?: boolean
   readonly zoomEntranceEnds?: ZoomEntranceEnds
-  readonly searchPanel?: SearchPanelSession
+  readonly searchWindow?: SearchWindowSession
   readonly resourceList?: ResourceListWindow | null
   readonly drawnTaskUids?: ReadonlySet<number> | null
   readonly windowPlaces?: NonNullable<ScreenViewReadings['windowPlaces']>
@@ -499,8 +499,8 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     pointerRestedMs,
     hintTargetDwellMs,
     iconUnderPointer: underPointer.iconUnderPointer(),
-    isPointerOnHelp: underPointer.part()?.part === HELP_MODAL_SURFACE,
-    isPointerOnSearchPanel: underPointer.part()?.part === SEARCH_PANEL_SURFACE,
+    isPointerOnHelp: underPointer.part()?.part === HELP_WINDOW_SURFACE,
+    isPointerOnSearchWindow: underPointer.part()?.part === SEARCH_WINDOW_SURFACE,
     hintHolderUnderPointer: underPointer.hintHolder(),
     iconRowUnderPointer: underPointer.iconRow(),
     commandPaletteAt: parts.palettePlace.corner(regions, parts.readEnvironment()),

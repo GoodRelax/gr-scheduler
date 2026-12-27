@@ -160,7 +160,7 @@ function readExportPictureReadings(parts: FrameLoopParts, regions: ScreenRegions
     droppedTaskNames: [],
     missingTaskNames: [],
     notifications: [],
-    searchPanel: parts.windows.searchPanel(),
+    searchWindow: parts.windows.searchWindow(),
   // Trap: canUndo and canRedo stay absent; false would draw a faint undo entrance.
   }
 }

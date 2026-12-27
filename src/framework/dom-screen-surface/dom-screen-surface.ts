@@ -64,7 +64,7 @@ import {
 } from './task-group-panel-drawing'
 import { helpWindowPainter, modalElement } from './open-modals-drawing'
 import { HOLIDAY_SETTINGS_TARGET_ATTRIBUTE, holidaySettingsWindowPainter } from './holiday-settings-drawing'
-import { SEARCH_WORD_ROW, searchPanelPainter, type TableWindowIdentity, type TableWindowView } from './search-panel-drawing'
+import { SEARCH_WORD_ROW, searchWindowPainter, type TableWindowIdentity, type TableWindowView } from './search-window-drawing'
 import { WINDOW_GRAB_ATTRIBUTE, type PointAsked } from './window-frame-drawing'
 import {
   glyphStyle,
@@ -102,9 +102,9 @@ import {
 
 export const UNIT_ROW = 'UF-71'
 
-const HELP_MODAL_SURFACE = 'Help Window'
+const HELP_WINDOW_SURFACE = 'Help Window'
 
-const SEARCH_PANEL_SURFACE = 'Search Window'
+const SEARCH_WINDOW_SURFACE = 'Search Window'
 
 const REPORT_IDENTITY: TableWindowIdentity = { window: 'delayDiagnosisReport', role: 'Delay Diagnosis Report', visibilityColumn: 'DT-8' }
 
@@ -288,10 +288,10 @@ function frameKeysOf(frame: ScreenView['frame']): { readonly frame: string; read
 }
 
 /** @purity pure */
-function helpKeysOf(helpModal: ScreenView['openModal']): { readonly helpModal: string; readonly helpPlace: string } {
-  if (helpModal === null) return { helpModal: described(null), helpPlace: described(null) }
-  const place = 'place' in helpModal ? helpModal.place : null
-  return { helpModal: described({ ...helpModal, place: undefined }), helpPlace: described(place) }
+function helpKeysOf(helpWindow: ScreenView['openModal']): { readonly helpWindow: string; readonly helpPlace: string } {
+  if (helpWindow === null) return { helpWindow: described(null), helpPlace: described(null) }
+  const place = 'place' in helpWindow ? helpWindow.place : null
+  return { helpWindow: described({ ...helpWindow, place: undefined }), helpPlace: described(place) }
 }
 
 /** @purity non-pure */
@@ -457,7 +457,7 @@ function screenLayersOf(host: Document) {
     propertiesPanel: part(host, 'div', ROLE.propertiesPanel, STYLE.hidden),
     dividerBandLayer: made(host, 'div', STYLE.layer),
     paletteLayer: made(host, 'div', STYLE.layer),
-    searchPanelLayer: made(host, 'div', STYLE.layer),
+    searchWindowLayer: made(host, 'div', STYLE.layer),
     resourceListLayer: made(host, 'div', STYLE.layer),
     reportLayer: made(host, 'div', STYLE.layer),
     holidaySettingsLayer: made(host, 'div', STYLE.layer),
@@ -475,7 +475,7 @@ function screenLayersOf(host: Document) {
     [layers.confirmationLayer, 'UZ-3'],
     [layers.notificationLayer, 'UZ-4'],
     [layers.paletteLayer, 'UZ-5'],
-    [layers.searchPanelLayer, 'UZ-6'],
+    [layers.searchWindowLayer, 'UZ-6'],
     [layers.resourceListLayer, 'UZ-6'],
     [layers.reportLayer, 'UZ-6'],
     [layers.holidaySettingsLayer, 'UZ-6'],
@@ -503,7 +503,7 @@ const SCHEDULE_FILTER_ENTRY = 'IC-143'
 // no table window is out, and then no filter stands either.
 /** @purity pure */
 function tableWindowCanvasOf(view: ScreenView): ScreenRect | undefined {
-  return (view.searchPanel ?? view.delayDiagnosisReport ?? view.resourceList)?.canvas
+  return (view.searchWindow ?? view.delayDiagnosisReport ?? view.resourceList)?.canvas
 }
 
 // Spec: TV-11, U-32, U-67
@@ -571,7 +571,7 @@ function scheduleFilterBarElements(host: Document, view: ScreenView): readonly H
 /** @purity pure */
 function toolWindowKeysOf(view: ScreenView): Readonly<Record<string, string>> {
   return {
-    searchPanel: described(view.searchPanel),
+    searchWindow: described(view.searchWindow),
     delayDiagnosisReport: described(view.delayDiagnosisReport ?? null),
     resourceList: described(view.resourceList ?? null),
     holidaySettings: described(view.holidaySettings ?? null),
@@ -598,7 +598,7 @@ function frontToolWindowOf(view: ScreenView): number | null {
   if (view.resourceList?.isInFront === true) return 1
   if (view.delayDiagnosisReport?.isInFront === true) return 2
   const isOtherOut = (view.delayDiagnosisReport ?? view.resourceList ?? view.holidaySettings ?? null) !== null
-  return isOtherOut && view.searchPanel !== null && view.searchPanel !== undefined ? 0 : null
+  return isOtherOut && view.searchWindow !== null && view.searchWindow !== undefined ? 0 : null
 }
 
 // Spec: WB-11, UZ-6, T-337
@@ -648,7 +648,7 @@ function readScreenPartAttributes(first: Element | null, root: Element) {
 
 /** @purity pure */
 function screenViewKeysOf(
-  view: ScreenView, surfaceModal: ScreenView['openModal'], helpModal: ScreenView['openModal'], propertiesPanel: string,
+  view: ScreenView, surfaceModal: ScreenView['openModal'], helpWindow: ScreenView['openModal'], propertiesPanel: string,
 ): Record<string, string> {
   return {
     ...frameKeysOf(view.frame),
@@ -659,11 +659,11 @@ function screenViewKeysOf(
     commandPalette: described(view.commandPalette),
     openModal: described(surfaceModal),
     openModalAt: described(view.openModalAt),
-    ...helpKeysOf(helpModal),
+    ...helpKeysOf(helpWindow),
     notifications: described(view.notifications),
     confirmation: described(view.confirmation),
     ...toolWindowKeysOf(view),
-    scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosisReport?.canvas, view.resourceList?.canvas]),
+    scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchWindow?.canvas, view.delayDiagnosisReport?.canvas, view.resourceList?.canvas]),
     tooltips: described(view.tooltips),
   }
 }
@@ -688,7 +688,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   const root = made(host, 'div', STYLE.root + typefaceStyle() + themeStyle(readTheme()))
   root.setAttribute('data-unit', UNIT_ROW)
   const layers = screenLayersOf(host)
-  const { frameLayer, taskGroupPanel, taskGroupTitleTree, propertiesPanel, dividerBandLayer, paletteLayer, searchPanelLayer } = layers
+  const { frameLayer, taskGroupPanel, taskGroupTitleTree, propertiesPanel, dividerBandLayer, paletteLayer, searchWindowLayer } = layers
   const { appHeader, modalLayer, helpLayer, notificationLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
 
   const headEntries = headEntryElements(host)
@@ -738,10 +738,10 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   const help = helpWindowPainter(host, helpLayer)
 
-  const searchPanel = searchPanelPainter(host, searchPanelLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
-  const report = searchPanelPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
+  const searchWindow = searchWindowPainter(host, searchWindowLayer, () => wiring.onSearchWordTyped?.(), undefined, () => wiring.onTableRowsMoved?.())
+  const report = searchWindowPainter(host, reportLayer, () => wiring.onSearchWordTyped?.(), REPORT_IDENTITY, () => wiring.onTableRowsMoved?.())
 
-  const resourceList = searchPanelPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())
+  const resourceList = searchWindowPainter(host, resourceListLayer, () => wiring.onSearchWordTyped?.(), RESOURCE_LIST_IDENTITY, () => wiring.onTableRowsMoved?.())
 
   // Why: read through closures, since fieldEditing is made after the painters.
   const holidaySettings = holidaySettingsWindowPainter(host, holidaySettingsLayer, {
@@ -752,7 +752,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   })
 
   const tableWindows = toolWindowsInOrder(
-    [searchPanelLayer, searchPanel],
+    [searchWindowLayer, searchWindow],
     [resourceListLayer, resourceList],
     [reportLayer, report],
     [holidaySettingsLayer, holidaySettings],
@@ -761,8 +761,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   // Why: a window that declines to redraw for a held field keeps its last key (drawnKeys), so it is drawn next frame.
   /** @purity non-pure */
   function drawTableWindows(view: ScreenView, changed: (name: string) => boolean, drawnKeys: Record<string, string>): void {
-    const searchAnchors = (): Map<string, HTMLElement> => anchorsOf('searchPanel')
-    drawnKeyedBySurface(searchAnchors, SEARCH_PANEL_SURFACE, (anchors) => searchPanel.draw(view.searchPanel, changed('searchPanel'), anchors))
+    const searchAnchors = (): Map<string, HTMLElement> => anchorsOf('searchWindow')
+    drawnKeyedBySurface(searchAnchors, SEARCH_WINDOW_SURFACE, (anchors) => searchWindow.draw(view.searchWindow, changed('searchWindow'), anchors))
     report.draw(view.delayDiagnosisReport, changed('delayDiagnosisReport'), () => anchorsOf('delayDiagnosisReport'))
     resourceList.draw(resourceListDrawnOf(view.resourceList ?? null), changed('resourceList'), () => anchorsOf('resourceList'))
     const isHolidayDrawn = holidaySettings.draw(view.holidaySettings ?? null, changed('holidaySettings'), () => anchorsOf('holidaySettings'))
@@ -779,8 +779,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   }
 
   /** @purity non-pure */
-  function drawHelp(helpModal: ScreenView['openModal'], isContentChanged: boolean): void {
-    drawnKeyedBySurface(() => anchorsOf('helpModal'), HELP_MODAL_SURFACE, (anchors) => help.draw(helpModal, isContentChanged, anchors))
+  function drawHelp(helpWindow: ScreenView['openModal'], isContentChanged: boolean): void {
+    drawnKeyedBySurface(() => anchorsOf('helpWindow'), HELP_WINDOW_SURFACE, (anchors) => help.draw(helpWindow, isContentChanged, anchors))
   }
 
   /** @purity non-pure */
@@ -792,12 +792,12 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   function showScreenView(view: ScreenView): void {
     fieldEditing.holdNotificationShowing(view.notifications.length > 0)
     // Why: (T-337, JDG-666) Help has its own layer, also when it arrives as the open surface.
-    const isHelpOpenModal = view.openModal !== null && view.openModal.surface === HELP_MODAL_SURFACE
+    const isHelpOpenModal = view.openModal !== null && view.openModal.surface === HELP_WINDOW_SURFACE
     const surfaceModal = isHelpOpenModal ? null : view.openModal
-    const helpModal = view.helpModal ?? (isHelpOpenModal ? view.openModal : null)
-    markSurfaceStanding(appHeader, view.openModal !== null || helpModal !== null || view.confirmation !== null)
+    const helpWindow = view.helpWindow ?? (isHelpOpenModal ? view.openModal : null)
+    markSurfaceStanding(appHeader, view.openModal !== null || helpWindow !== null || view.confirmation !== null)
     const propertiesPanelKey = fieldEditing.panelKeyAfterCommits(propertiesPanelKeyOf(view.propertiesPanel))
-    const keys = screenViewKeysOf(view, surfaceModal, helpModal, propertiesPanelKey)
+    const keys = screenViewKeysOf(view, surfaceModal, helpWindow, propertiesPanelKey)
     const changed = (name: string): boolean => keys[name] !== lastKeys[name]
     // Trap: record what was drawn, not keys: a part that declined to redraw would see no change
     // next frame and keep the old description after its control is let go.
@@ -856,7 +856,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
     if (changed('openModal')) redrawOpenModal(surfaceModal)
     placeOpenModal(modalLayer, view, changed)
-    if (changed('helpModal') || changed('helpPlace')) drawHelp(helpModal, changed('helpModal'))
+    if (changed('helpWindow') || changed('helpPlace')) drawHelp(helpWindow, changed('helpWindow'))
     drawTableWindows(view, changed, drawnKeys)
     if (changed('notifications')) {
       notificationLayer.replaceChildren(...view.notifications.map((one) => notificationElement(host, one)))
@@ -925,17 +925,17 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   watchAppHeaderHeight(appHeader, settleHeaderHeight)
 
   wiring.holdFocusPropertyField?.((row) =>
-    row === SEARCH_WORD_ROW ? searchPanel.focusWord() : fieldEditing.focusPropertyField(row),
+    row === SEARCH_WORD_ROW ? searchWindow.focusWord() : fieldEditing.focusPropertyField(row),
   )
 
   wiring.holdReadWatermarkUnlockAnswer?.(fieldEditing.readWatermarkUnlockAnswer)
   // Spec: IN-4, RG-16
   // Why: keyed by WindowName, so the focused window the Esc rung closes first is a name screen-state knows.
   const windowLayers: Readonly<Record<WindowName, Element>> = {
-    searchPanel: searchPanelLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
-    holidaySettings: holidaySettingsLayer, helpModal: helpLayer,
+    searchWindow: searchWindowLayer, delayDiagnosisReport: reportLayer, resourceList: resourceListLayer,
+    holidaySettings: holidaySettingsLayer, helpWindow: helpLayer,
   }
-  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchPanel, report, resourceList, fields: fieldEditing }))
+  wiring.holdWindowReaders?.(windowReadersOf(host, windowLayers, propertiesPanel, { search: searchWindow, report, resourceList, fields: fieldEditing }))
 
   // Why: focusPropertyField travels on the wiring: the IF-9 cell of table T-065 names exactly these.
   return {
@@ -943,7 +943,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     readFieldCommit: fieldEditing.readFieldCommit,
     readScreenPartAt,
     readFieldEditNotifications: fieldEditing.readFieldEditNotifications,
-    takeSearchWord: searchPanel.takeWord,
+    takeSearchWord: searchWindow.takeWord,
   }
 }
 
@@ -1149,7 +1149,7 @@ const NOT_STORED_JUMP_LANDING_RIPPLE: {
 }
 
 // Spec: T-206
-export const NOT_STORED_SEARCH_PANEL_SIZES: {
+export const NOT_STORED_SEARCH_WINDOW_SIZES: {
   readonly 'S-421': number
   readonly 'S-422': number
   readonly 'S-465': number
@@ -1190,7 +1190,7 @@ export const NOT_STORED_RE_DIAGNOSE_WEIGHT: {
 
 // Spec: SV-18, RW-9, T-206
 export const SEARCH_COLUMN_WIDTH_ROWS: {
-  readonly [column: string]: keyof typeof NOT_STORED_SEARCH_PANEL_SIZES
+  readonly [column: string]: keyof typeof NOT_STORED_SEARCH_WINDOW_SIZES
 } = {
   'SQ-1': 'S-466',
   'SQ-2': 'S-467',
@@ -1208,7 +1208,7 @@ export const SEARCH_COLUMN_WIDTH_ROWS: {
 }
 
 // Spec: T-333, FR-151
-export const NOT_STORED_SEARCH_PANEL_FONT_SIZES: {
+export const NOT_STORED_SEARCH_WINDOW_FONT_SIZES: {
   readonly 'S-430': number
   readonly 'S-431': number
   readonly 'S-432': number

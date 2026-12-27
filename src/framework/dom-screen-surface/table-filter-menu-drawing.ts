@@ -8,7 +8,7 @@ import {
   isFilterValueListed,
   type CommandItem,
   type ScreenPart,
-  type SearchPanelView,
+  type SearchWindowView,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { PAINT, anchoredEntry, made, typefaceStyle } from './dom-screen-surface'
 import { atNextPaint } from './window-frame-drawing'
@@ -22,7 +22,7 @@ import {
 } from './table-row-window'
 import { FIELD_ROW_ATTRIBUTE } from './field-editing'
 
-export type SearchFilterMenuView = NonNullable<SearchPanelView['filterMenu']>
+export type SearchFilterMenuView = NonNullable<SearchWindowView['filterMenu']>
 
 export type SearchFilterValueView = Extract<SearchFilterMenuView, { kind: 'values' }>['values'][number]
 
@@ -227,7 +227,7 @@ function widestLabelOf(listed: readonly SearchFilterValueView[], widthOf: (label
 
 // Spec: SV-7, IMPS-2064
 /** @purity non-pure */
-function heldFilterLinesIn(window: Element, menu: SearchPanelView['filterMenu'], fontPx: number): HeldFilterLines | null {
+function heldFilterLinesIn(window: Element, menu: SearchWindowView['filterMenu'], fontPx: number): HeldFilterLines | null {
   const lines = window.querySelector<HTMLElement>(`[${FILTER_LINES_ATTRIBUTE}]`)
   const list = window.querySelector<HTMLElement>(`[${FILTER_LIST_ATTRIBUTE}]`)
   if (menu === null || menu.kind !== 'values' || lines === null || list === null) return null
@@ -254,7 +254,7 @@ export function filterLinesKeeper(host: Document) {
   })
   return {
     /** @purity non-pure */
-    hold(window: Element, menu: SearchPanelView['filterMenu'], fontPx: number): void {
+    hold(window: Element, menu: SearchWindowView['filterMenu'], fontPx: number): void {
       held = heldFilterLinesIn(window, menu, fontPx)
       if (held === null) lines.forget()
       else lines.hold(held.list, held.values.length, rowsShownOf(unreadRowsOf(held.values.length, rowPxGuessOf(fontPx)), 0, held.lines.querySelectorAll(`[${FILTER_LABEL_ATTRIBUTE}]`).length))
@@ -352,7 +352,7 @@ export function withPressedWindowFilter(answer: ScreenPart | null, first: Elemen
 
 // Spec: SV-7, IF-9
 /** @purity non-pure */
-export function filterSearchKeeper(layer: HTMLElement, narrow: (typed: string) => void): (menu: SearchPanelView['filterMenu']) => void {
+export function filterSearchKeeper(layer: HTMLElement, narrow: (typed: string) => void): (menu: SearchWindowView['filterMenu']) => void {
   let held: { readonly column: string; readonly text: string } | null = null
   layer.addEventListener('input', /** @purity non-pure */ (event: Event) => {
     const field = event.target as HTMLInputElement | null
@@ -389,7 +389,7 @@ function placeFilterMenuLate(drawn: HTMLElement, column: string, placeIn: Filter
 /** @purity non-pure */
 export function filterMenuPlacedAfterDraw(
   drawn: HTMLElement,
-  menu: SearchPanelView['filterMenu'],
+  menu: SearchWindowView['filterMenu'],
   menuPlace: FilterMenuPlace | null,
   placeIn: FilterMenuPlaceReader,
 ): void {

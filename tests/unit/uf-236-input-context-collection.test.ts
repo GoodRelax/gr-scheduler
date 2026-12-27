@@ -14,7 +14,7 @@ import {
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { NO_ROW_CHECKED, emptySearchPanelSession } from '../../src/use-case/advance-screen-session/screen-values'
+import { NO_ROW_CHECKED, emptySearchWindowSession } from '../../src/use-case/advance-screen-session/screen-values'
 import { G, emptyPoint, pressOf, sceneOf, type Loose, type Scene } from './cr-631-scene'
 
 const SCENE: Scene = sceneOf(null)
@@ -323,7 +323,7 @@ describe('UF-236 the field and search-field focus', () => {
 // Spec: UF-236, PI-18, RW-19, FR-134
 describe('UF-236 the tool windows and their focus', () => {
   it('UF-236: focusedWindow is the window the screen reads as focused, and null without a screen', () => {
-    expect(contextOf({}, { screen: screenWith({ readFocusedWindow: () => 'searchPanel' }) }).focusedWindow).toBe('searchPanel')
+    expect(contextOf({}, { screen: screenWith({ readFocusedWindow: () => 'searchWindow' }) }).focusedWindow).toBe('searchWindow')
     expect(contextOf({}, { screen: screenWith({}) }).focusedWindow).toBeNull()
     expect(contextOf().focusedWindow).toBeNull()
   })
@@ -344,13 +344,13 @@ describe('UF-236 the tool windows and their focus', () => {
   })
 
   it('RW-19: an open Delay Diagnostics Report hands its shown, front and marked row task uid', () => {
-    const report = { shown: 'minimized', panel: emptySearchPanelSession, isInFront: false, markedRow: { taskUid: G, pressCount: 2 } }
+    const report = { shown: 'minimized', panel: emptySearchWindowSession, isInFront: false, markedRow: { taskUid: G, pressCount: 2 } }
 
     expect(contextOf({}, { report }).delayDiagnosisReport).toEqual({ shown: 'minimized', isInFront: false, markedRowTaskUid: G })
   })
 
   it('RW-19: an open Delay Diagnostics Report with no marked row hands a null marked row', () => {
-    const report = { shown: 'normal', panel: emptySearchPanelSession, isInFront: true }
+    const report = { shown: 'normal', panel: emptySearchWindowSession, isInFront: true }
 
     expect(contextOf({}, { report }).delayDiagnosisReport).toEqual({ shown: 'normal', isInFront: true, markedRowTaskUid: null })
   })
@@ -362,19 +362,19 @@ describe('UF-236 the tool windows and their focus', () => {
   })
 
   it('UF-236: an open Resource List hands its shown and front', () => {
-    const resourceList = { shown: 'normal', panel: emptySearchPanelSession, isInFront: false }
+    const resourceList = { shown: 'normal', panel: emptySearchWindowSession, isInFront: false }
 
     expect(contextOf({}, { resourceList }).resourceList).toEqual({ shown: 'normal', isInFront: false })
   })
 
   it('UF-236: an open Resource List with an empty word lists every resource of the document', () => {
-    const resourceList = { shown: 'normal', panel: emptySearchPanelSession, isInFront: true }
+    const resourceList = { shown: 'normal', panel: emptySearchWindowSession, isInFront: true }
 
     expect([...(contextOf({}, { resourceList }).listedResourceUids ?? [])].sort()).toEqual([ALPHA, BETA])
   })
 
   it('UF-236: an open Resource List lists only the resources its word finds', () => {
-    const resourceList = { shown: 'normal', panel: { ...emptySearchPanelSession, word: 'Alpha' }, isInFront: true }
+    const resourceList = { shown: 'normal', panel: { ...emptySearchWindowSession, word: 'Alpha' }, isInFront: true }
 
     expect(contextOf({}, { resourceList }).listedResourceUids).toEqual([ALPHA])
   })

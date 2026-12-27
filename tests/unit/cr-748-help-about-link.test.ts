@@ -5,8 +5,8 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { helpModalFromSession } from '../../src/adapter/screen-renderer/open-modals'
-import type { DisplayLanguage, HelpModal, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import { helpWindowFromSession } from '../../src/adapter/screen-renderer/open-modals'
+import type { DisplayLanguage, HelpWindow, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { ScreenTheme } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { bare, specTable, unbroken } from '../contract/spec-table'
@@ -72,8 +72,8 @@ function sessionWith(helpLanguage: DisplayLanguage, screenLanguage: DisplayLangu
   } as unknown as ScreenSession
 }
 
-function helpModal(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpModal {
-  const modal = helpModalFromSession(sessionWith(helpLanguage, screenLanguage), AREA)
+function helpWindow(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpWindow {
+  const modal = helpWindowFromSession(sessionWith(helpLanguage, screenLanguage), AREA)
   if (modal === null) throw new Error('the help is open but nothing describes it')
   return modal
 }
@@ -106,7 +106,7 @@ function drawnHelp(helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguag
   surfaceOf(built).showScreenView({
     ...EMPTY_VIEW,
     language: screenLanguage,
-    helpModal: helpModal(helpLanguage, screenLanguage),
+    helpWindow: helpWindow(helpLanguage, screenLanguage),
   })
   return oneByRole(built.root(), 'Help Window')
 }
@@ -157,18 +157,18 @@ const previousElementOf = (element: FakeElement): FakeElement | null => {
 // Spec: FR-036, S-583
 describe('FR-036 (MUST) -- the help carries the about link, in the help language', () => {
   it.each(LANGUAGES)('%s: the words are the dictionary words for that language', (language) => {
-    expect(helpModal(language).aboutLink.words).toBe(wordsFor(language))
+    expect(helpWindow(language).aboutLink.words).toBe(wordsFor(language))
   })
 
   it.each(LANGUAGES)('%s: the address is S-583 plus ?lang= plus the help language', (language) => {
-    const modal = helpModal(language)
+    const modal = helpWindow(language)
     expect(modal.helpLanguage).toBe(language)
     expect(modal.aboutLink.address).toBe(addressFor(language))
   })
 
   it('switching the help language changes both the words and the lang in the address', () => {
-    const ja = helpModal('ja').aboutLink
-    const en = helpModal('en').aboutLink
+    const ja = helpWindow('ja').aboutLink
+    const en = helpWindow('en').aboutLink
     expect(en.words).not.toBe(ja.words)
     expect(en.address).not.toBe(ja.address)
     expect(ja.address).toMatch(/\?lang=ja$/)
@@ -178,7 +178,7 @@ describe('FR-036 (MUST) -- the help carries the about link, in the help language
 
   it.each(LANGUAGES)('%s: the address follows the HELP language, not the screen language', (language) => {
     const other: DisplayLanguage = language === 'ja' ? 'en' : 'ja'
-    const modal = helpModal(language, other)
+    const modal = helpWindow(language, other)
     expect(modal.helpLanguage).toBe(language)
     expect(modal.aboutLink.address).toBe(addressFor(language))
   })

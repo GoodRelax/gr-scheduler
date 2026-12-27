@@ -5,26 +5,26 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import type { DisplayLanguage, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, SearchWindowView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  nextSearchPanelTextSizeStep,
-  searchPanelFromSession,
-} from '../../src/adapter/screen-renderer/search-panel'
+  nextSearchWindowTextSizeStep,
+  searchWindowFromSession,
+} from '../../src/adapter/screen-renderer/search-window'
 import type { ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   focusSearchWordIn,
-  searchPanelBoxOf,
-  searchPanelElement,
-  searchPanelFontPxOf,
-} from '../../src/framework/dom-screen-surface/search-panel-drawing'
+  searchWindowBoxOf,
+  searchWindowElement,
+  searchWindowFontPxOf,
+} from '../../src/framework/dom-screen-surface/search-window-drawing'
 import {
   advanceScreenSession,
   emptyScreenSession,
   NO_ROW_CHECKED,
-  emptySearchPanelSession,
+  emptySearchWindowSession,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type TableView,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -83,7 +83,7 @@ const WORDS = JSON.parse(
   readonly surfaces: readonly { readonly name: string; readonly heading: Words }[]
   readonly icons: readonly { readonly specTableRowId: string; readonly label: Words }[]
   readonly searchColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
-  readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
+  readonly searchWindow: readonly { readonly part: string; readonly text: Words }[]
   readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 
@@ -99,7 +99,7 @@ const iconLabelOf = (icon: string, language: DisplayLanguage): string =>
 const columnWordOf = (column: string, language: DisplayLanguage): string =>
   found(WORDS.searchColumns.find((one) => one.specTableRowId === column), `heading for ${column}`).text[language]
 const panelWordOf = (part: string, language: DisplayLanguage): string =>
-  found(WORDS.searchPanel.find((one) => one.part === part), `search panel word ${part}`).text[language]
+  found(WORDS.searchWindow.find((one) => one.part === part), `search panel word ${part}`).text[language]
 
 const LANGUAGES: readonly DisplayLanguage[] = ['ja', 'en']
 
@@ -221,8 +221,8 @@ function sessionIn(language: DisplayLanguage, ...events: readonly string[]): Scr
 
 const EMPTY_VIEW: TableView = NO_ROW_CHECKED
 
-function viewOf(session: ScreenSession, panel: Partial<SearchPanelSession> = {}): SearchPanelView {
-  const view = searchPanelFromSession(session, { ...emptySearchPanelSession, ...panel }, EMPTY_VIEW, SCHEDULE, CANVAS)
+function viewOf(session: ScreenSession, panel: Partial<SearchWindowSession> = {}): SearchWindowView {
+  const view = searchWindowFromSession(session, { ...emptySearchWindowSession, ...panel }, EMPTY_VIEW, SCHEDULE, CANVAS)
   if (view === null) throw new Error('premise: a shown panel has a view')
   return view
 }
@@ -237,7 +237,7 @@ function entriesOf(value: unknown): readonly { readonly icon: string; readonly [
   return [...own, ...Object.values(value).flatMap(entriesOf)]
 }
 
-const entryOf = (view: SearchPanelView, icon: string): { readonly [key: string]: unknown } =>
+const entryOf = (view: SearchWindowView, icon: string): { readonly [key: string]: unknown } =>
   found(
     entriesOf(view).find((one) => one.icon === icon),
     `entry ${icon} in the view`,
@@ -248,10 +248,10 @@ interface Drawn {
   readonly panel: FakeElement
 }
 
-function drawn(view: SearchPanelView, fontPx = T_333[S_429_STEP]?.px ?? Number.NaN): Drawn {
+function drawn(view: SearchWindowView, fontPx = T_333[S_429_STEP]?.px ?? Number.NaN): Drawn {
   const built = stage()
-  const box = searchPanelBoxOf(view, DEFAULT_RATIO)
-  const panel = searchPanelElement(
+  const box = searchWindowBoxOf(view, DEFAULT_RATIO)
+  const panel = searchWindowElement(
     built.host,
     view,
     { box, fontPx },
@@ -361,17 +361,17 @@ describe('FR-151 tables T-330 / T-331 / T-333 -- the clauses these cases are dri
 
 describe(`S-442 -- the panel starts ${S_442_DEFAULT}`, () => {
   it('a session that never pressed SK-24 / IC-117 has no panel to draw', () => {
-    expect(searchPanelFromSession(emptyScreenSession, emptySearchPanelSession, EMPTY_VIEW, SCHEDULE, CANVAS)).toBeNull()
+    expect(searchWindowFromSession(emptyScreenSession, emptySearchWindowSession, EMPTY_VIEW, SCHEDULE, CANVAS)).toBeNull()
   })
 
   it('after searchEntryPressed it has one', () => {
-    expect(searchPanelFromSession(sessionIn('ja'), emptySearchPanelSession, EMPTY_VIEW, SCHEDULE, CANVAS)).not.toBeNull()
+    expect(searchWindowFromSession(sessionIn('ja'), emptySearchWindowSession, EMPTY_VIEW, SCHEDULE, CANVAS)).not.toBeNull()
   })
 })
 
 describe(`T-330 SV-3 -- ${SV_3_DEFAULT} ${SV_3_CHOSEN}`, () => {
   it('the tasks table is the one shown by default, and its entry IC-118 is the chosen one', () => {
-    expect(emptySearchPanelSession.table).toBe('tasks')
+    expect(emptySearchWindowSession.table).toBe('tasks')
     const view = viewOf(sessionIn('ja'))
     expect(entryOf(view, 'IC-118')['isChosen']).toBe(true)
     expect(entryOf(view, 'IC-119')['isChosen']).toBe(false)
@@ -386,30 +386,30 @@ describe(`T-330 SV-3 -- ${SV_3_DEFAULT} ${SV_3_CHOSEN}`, () => {
 
 describe(`T-335 WB-4 -- ${SV_13_LABEL}`, () => {
   it.each(LANGUAGES)('%s: IC-131 stands where IC-130 stood while maximized, and IC-130 otherwise', (language) => {
-    const icons = (view: SearchPanelView): readonly string[] => view.titleEntries.map((one) => one.icon)
-    expect(icons(viewOf(sessionIn(language, 'searchPanelMaximizeToggled')))).toEqual(['IC-127', 'IC-129', 'IC-131', 'IC-52'])
+    const icons = (view: SearchWindowView): readonly string[] => view.titleEntries.map((one) => one.icon)
+    expect(icons(viewOf(sessionIn(language, 'searchWindowMaximizeToggled')))).toEqual(['IC-127', 'IC-129', 'IC-131', 'IC-52'])
     expect(icons(viewOf(sessionIn(language)))).toEqual(['IC-127', 'IC-129', 'IC-130', 'IC-52'])
   })
 })
 
 describe(`T-330 SV-16 -- ${SV_16_CYCLE}`, () => {
   it('S-429: a fresh panel stands on the step table T-206 names', () => {
-    expect(emptySearchPanelSession.textSizeStep).toBe(S_429_STEP)
-    expect(searchPanelFontPxOf(emptySearchPanelSession.textSizeStep, T_333_SIZES)).toBe(T_333[S_429_STEP]?.px)
+    expect(emptySearchWindowSession.textSizeStep).toBe(S_429_STEP)
+    expect(searchWindowFontPxOf(emptySearchWindowSession.textSizeStep, T_333_SIZES)).toBe(T_333[S_429_STEP]?.px)
   })
 
   it('IC-127 goes to the next row of table T-333, and after the last comes the first', () => {
     for (let at = 0; at < T_333.length; at += 1) {
-      expect(nextSearchPanelTextSizeStep(at), `after ${T_333[at]?.id}`).toBe((at + 1) % T_333.length)
+      expect(nextSearchWindowTextSizeStep(at), `after ${T_333[at]?.id}`).toBe((at + 1) % T_333.length)
     }
   })
 
   it('pressing IC-127 from the default walks every px of table T-333 once and comes back', () => {
     const walked: number[] = []
-    let at = emptySearchPanelSession.textSizeStep
+    let at = emptySearchWindowSession.textSizeStep
     for (let press = 0; press < T_333.length; press += 1) {
-      at = nextSearchPanelTextSizeStep(at)
-      walked.push(searchPanelFontPxOf(at, T_333_SIZES))
+      at = nextSearchWindowTextSizeStep(at)
+      walked.push(searchWindowFontPxOf(at, T_333_SIZES))
     }
     expect(at).toBe(S_429_STEP)
     expect([...walked].sort((a, b) => a - b)).toEqual(T_333.map((one) => one.px))
@@ -418,7 +418,7 @@ describe(`T-330 SV-16 -- ${SV_16_CYCLE}`, () => {
 
 describe(`T-330 SV-9 -- ${SV_9_SIZE} ${SV_9_CORNER}`, () => {
   it('a panel never moved nor resized takes the S-421 / S-422 share of the Schedule Canvas, at its lower left', () => {
-    const box = searchPanelBoxOf(viewOf(sessionIn('ja')), DEFAULT_RATIO)
+    const box = searchWindowBoxOf(viewOf(sessionIn('ja')), DEFAULT_RATIO)
     expect(box.width).toBeCloseTo(CANVAS.width * DEFAULT_RATIO.width)
     expect(box.height).toBeCloseTo(CANVAS.height * DEFAULT_RATIO.height)
     expect(box.x).toBeCloseTo(CANVAS.x)
@@ -426,13 +426,13 @@ describe(`T-330 SV-9 -- ${SV_9_SIZE} ${SV_9_CORNER}`, () => {
   })
 
   it(`SV-13: ${SV_13_FILL}`, () => {
-    const box = searchPanelBoxOf(viewOf(sessionIn('ja', 'searchPanelMaximizeToggled')), DEFAULT_RATIO)
+    const box = searchWindowBoxOf(viewOf(sessionIn('ja', 'searchWindowMaximizeToggled')), DEFAULT_RATIO)
     expect(box).toEqual(CANVAS)
   })
 
   it(`SV-12: ${SV_12_BOTTOM}`, () => {
-    const normal = searchPanelBoxOf(viewOf(sessionIn('ja')), DEFAULT_RATIO)
-    const minimized = searchPanelBoxOf(viewOf(sessionIn('ja', 'searchPanelMinimizeToggled')), DEFAULT_RATIO)
+    const normal = searchWindowBoxOf(viewOf(sessionIn('ja')), DEFAULT_RATIO)
+    const minimized = searchWindowBoxOf(viewOf(sessionIn('ja', 'searchWindowMinimizeToggled')), DEFAULT_RATIO)
     expect(minimized.y + minimized.height).toBeCloseTo(normal.y + normal.height)
     expect(minimized.height).toBeLessThan(normal.height)
   })
@@ -635,7 +635,7 @@ describe(`T-330 SV-17 -- ${SV_17_ELLIPSIS} / SV-16 -- ${SV_16_RULE}`, () => {
 
 describe(`T-330 SV-12 -- ${SV_12_ONLY_TITLE}`, () => {
   it('a minimized panel draws its heading row and neither the field nor the table', () => {
-    const { panel } = drawn(viewOf(sessionIn('ja', 'searchPanelMinimizeToggled')))
+    const { panel } = drawn(viewOf(sessionIn('ja', 'searchWindowMinimizeToggled')))
     expect(titleRowOf(panel)).toBeDefined()
     expect(byTag(panel, 'INPUT')).toHaveLength(0)
     expect(byTag(panel, 'TABLE')).toHaveLength(0)

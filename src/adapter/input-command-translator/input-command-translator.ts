@@ -612,14 +612,14 @@ export function isPlainEnterKey(input: HumanInput): boolean {
 
 // Spec: SV-5
 /** @purity pure */
-function isEnterInSearchPanel(input: HumanInput, context: InputContext): boolean {
-  return context.focusedWindow === 'searchPanel' && isPlainEnterKey(input)
+function isEnterInSearchWindow(input: HumanInput, context: InputContext): boolean {
+  return context.focusedWindow === 'searchWindow' && isPlainEnterKey(input)
 }
 
 // Spec: PI-18, T-023, T-036
 /** @purity pure */
 export function commandFromInput(input: HumanInput, context: InputContext): TranslatedInput {
-  if (isTypedIntoSearchWord(input, context) || isEnterInSearchPanel(input, context)) return UNASSIGNED
+  if (isTypedIntoSearchWord(input, context) || isEnterInSearchWindow(input, context)) return UNASSIGNED
   switch (input.kind) {
     case 'key':
       return commandFromKey(input, context)

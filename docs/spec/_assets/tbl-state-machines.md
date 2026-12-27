@@ -77,7 +77,7 @@
 | RG-2 | `Esc` | 確定していないその場の編集 | フレームの値（焦点が文字入力を受ける欄の中にあるか —— `IF-9`） | `IN-4` ・ `IF-9` | 段が当て、面は欄を戻して焦点を入れ物へ移す（`IF-9`） |
 | RG-3 | `Esc` | 開いている面 | `confirmationStateMachine.questionAsked` ／ `openSurfaceStateMachine.open` | `IN-4` ・ `FR-070` | 同じ段の中は、問い → 面の順。問いか面が立っているあいだは `SK-19` の 2 段目を当てない（`FR-070`）。ヘルプはこの段に立たない —— 開いているウィンドウの段に立つ（`IN-4`） |
 | RG-4 | `Esc` | 進行中のドラッグ・引きかけの矢印 | `pointerPressStateMachine.changingDocument` ／ `pointerPressStateMachine.viewingDocument` | `IN-4` | — |
-| RG-16 | `Esc` | 開いているウィンドウ | `searchPanelDisplayStateMachine.shown.normal` ／ `searchPanelDisplayStateMachine.shown.maximized` ／ `helpDisplayStateMachine.shown.normal` ／ `helpDisplayStateMachine.shown.maximized` と、フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓は `delayDiagnosisReportWindowDisplayStateMachine` の `shown.normal` か `shown.maximized`（`S-451`）のときに立つ。担当リストのウィンドウは `resourceListWindowDisplayStateMachine`（`S-545`）、休日設定ウィンドウは `holidaySettingsWindowDisplayStateMachine`（`S-639`）の同じ状態のときに立つ | `IN-4` ・ `SV-14` ・ `HN-2` ・ `FR-152` ・ `RW-1` ・ `RO-1` ・ `WC-11` | 1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchPanel` ・ `helpModal` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`） |
+| RG-16 | `Esc` | 開いているウィンドウ | `searchWindowDisplayStateMachine.shown.normal` ／ `searchWindowDisplayStateMachine.shown.maximized` ／ `helpDisplayStateMachine.shown.normal` ／ `helpDisplayStateMachine.shown.maximized` と、フレームの値（焦点がどのウィンドウの中にあるか、焦点がプロパティパネルの中にあるか）。遅延診断レポートの窓は `delayDiagnosisReportWindowDisplayStateMachine` の `shown.normal` か `shown.maximized`（`S-451`）のときに立つ。担当リストのウィンドウは `resourceListWindowDisplayStateMachine`（`S-545`）、休日設定ウィンドウは `holidaySettingsWindowDisplayStateMachine`（`S-639`）の同じ状態のときに立つ | `IN-4` ・ `SV-14` ・ `HN-2` ・ `FR-152` ・ `RW-1` ・ `RO-1` ・ `WC-11` | 1 度の `Esc` で 1 つだけ閉じる。焦点がその中にあるウィンドウが先、ほかは 表 T-337 の手前から（`IN-4`）。焦点がプロパティパネルの中にあるあいだは立たない —— `RG-14` が先に受ける（`IN-4`）。最小化したウィンドウは立たない。検索ウィンドウは、列のフィルターが開いていればフィルターだけを閉じる（`SV-14`）。遅延診断レポートの窓は窓だけを閉じ、診断の表示は終えない（`RW-1`）。担当リストのウィンドウを閉じると担当リストの表の日程抽出を解除する（`RO-1`）。`escapePressed` の `rung` の語は `searchWindow` ・ `helpWindow` ・ `delayDiagnosisReport` ・ `resourceList` ・ `holidaySettings`。休日設定ウィンドウを閉じると下書きを捨てる（`holidaySettingsWindowClosed`） |
 | RG-14 | `Esc` | プロパティパネル | `propertiesPanelContentStateMachine`（`hidden` 以外） | `IN-4` | 面ではない（`S-99g`、`S-99h`）。進行中のドラッグと開いているウィンドウの後に置く（`IN-4`）。番号は最後の次を採り、並びは表の上下が持つ。`escapePressed` の `rung` の語は `propertiesPanel` —— 開いている面（`RG-3`）の `surface` とは別の語 |
 | RG-5 | `Esc` | 構えている図形 | `armModeStateMachine.armed` | `IN-4` | — |
 | RG-6 | `Esc` | 選択 | `selectionStateMachine.objectsSelected` と、根の値 `chosenTaskGroups`（空でないとき）のどちらか —— タスクグループパネルのタスクグループだけを選んでいるときも立つ（`FR-085`） | `IN-4` ・ `FR-085` | 構えより前に置かない（`IN-4`） |
@@ -114,8 +114,8 @@
 | `screen/surfaceEntryPressed` | 入力: `IC-2` ・ `SK-12` | `surfaceName` | `openSurfaceStateMachine` |
 | `screen/surfaceRaisedByFlow` | 副作用の結果（ファイルの領域が面を立てる）: `OP-3` ・ `U-56` ・ `U-61` ・ `U-62` | `surfaceName` | `openSurfaceStateMachine` |
 | `screen/flowSurfaceAnswered` | 入力（`U-56` ・ `U-61` の答えの入口。呼び手は同じ入力から領域 `fileFlow` の答えの出来事も作る）: `IC-71` ・ `IC-72` ・ `IC-73` ・ `IC-95` ・ `IC-96` ・ `IC-97` ・ `IC-170` ・ `OP-3` ・ `FR-022` | `surfaceName` | `openSurfaceStateMachine` |
-| `screen/surfaceCloseAsked` | 入力: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpModal`（ヘルプ、`U-30`）の 3 つ） | `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` |
-| `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchPanelDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` |
+| `screen/surfaceCloseAsked` | 入力: `IC-52` | `target`（閉じる対象。語は `surface`（開いている面、`S-99g`）・`panel`（プロパティパネル、`S-99h`）・`helpWindow`（ヘルプ、`U-30`）の 3 つ） | `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `helpDisplayStateMachine` |
+| `screen/escapePressed` | 入力（`Esc`）: `IN-4` | `rung`（消費する `IN-4` の段の語。呼び手が詰める） | `armModeStateMachine` ・ `openSurfaceStateMachine` ・ `propertiesPanelContentStateMachine` ・ `dualCursorModeStateMachine` ・ `tooltipDisplayStateMachine` ・ `searchWindowDisplayStateMachine` ・ `helpDisplayStateMachine` ・ `delayDiagnosisReportWindowDisplayStateMachine` ・ `resourceListWindowDisplayStateMachine` |
 | `screen/armEntryPressed` | 入力: `IC-23` ・ `IC-24` ・ `IC-25` ・ `IC-26` ・ `IC-27` ・ `IC-61` ・ `IC-35` ・ `IC-36` ・ `IC-142` ・ `FR-016` | `armKind` ／ `shapeKind` ／ `glyph` | `armModeStateMachine` |
 | `screen/watermarkEntryPressed` | 入力: `IC-41` ・ `WM-10` | — | `openSurfaceStateMachine` ・ `watermarkDisplayStateMachine` |
 | `screen/watermarkUnlockAnswered` | 入力（`U-60` の答え）: `U-60` ・ `WM-6` ・ `WM-7` | `isProceeding` | `openSurfaceStateMachine` |
@@ -144,11 +144,11 @@
 | `screen/propertyPanelWidthSettled` | 入力（プロパティパネルの境界を離した）: `GR-22` ・ `IN-1` ・ `FR-052` | `propertyPanelWidth` | 根 |
 | `screen/progressMarkerPressed` | 入力（進捗ステータスマークの押下が離れた（`GA-18`）。押下の最中には送らない —— 副作用の書き込みが `WS-2` に拒まれる）: `GA-18` ・ `FR-107` ・ `PV-4` | `taskUid` ／ `rememberedActual`（覚える実績） ／ `writes`（文書に書く命令。入力の翻訳係が作る。書くものが無ければ空） | 根 |
 | `screen/hintTargetChanged` | 入力: `EZ-2` ・ `EZ-6` ・ `FR-037` ・ `IN-3` | — | `tooltipDisplayStateMachine` |
-| `screen/searchEntryPressed` | 入力: `IC-117` ・ `SK-24` | — | `searchPanelDisplayStateMachine` |
-| `screen/searchPanelMinimizeToggled` | 入力（検索ウィンドウのタイトルバーの最小化の入口）: `IC-129` | — | `searchPanelDisplayStateMachine` |
-| `screen/searchPanelMaximizeToggled` | 入力（検索ウィンドウのタイトルバーの最大化と元に戻す入口）: `IC-130` ・ `IC-131` | — | `searchPanelDisplayStateMachine` |
-| `screen/searchPanelClosePressed` | 入力（検索ウィンドウの閉じる入口）: `IC-52` | — | `searchPanelDisplayStateMachine` |
-| `screen/searchHitJumped` | 入力（検索の表の行を押して飛んだ）: `SJ-1` | — | `searchPanelDisplayStateMachine` |
+| `screen/searchEntryPressed` | 入力: `IC-117` ・ `SK-24` | — | `searchWindowDisplayStateMachine` |
+| `screen/searchWindowMinimizeToggled` | 入力（検索ウィンドウのタイトルバーの最小化の入口）: `IC-129` | — | `searchWindowDisplayStateMachine` |
+| `screen/searchWindowMaximizeToggled` | 入力（検索ウィンドウのタイトルバーの最大化と元に戻す入口）: `IC-130` ・ `IC-131` | — | `searchWindowDisplayStateMachine` |
+| `screen/searchWindowClosePressed` | 入力（検索ウィンドウの閉じる入口）: `IC-52` | — | `searchWindowDisplayStateMachine` |
+| `screen/searchHitJumped` | 入力（検索の表の行を押して飛んだ）: `SJ-1` | — | `searchWindowDisplayStateMachine` |
 | `screen/helpEntryPressed` | 入力: `IC-22` ・ `SK-13` | — | 根 ・ `helpDisplayStateMachine` |
 | `screen/helpMinimizeToggled` | 入力（ヘルプのタイトルバーの最小化の入口）: `IC-129` | — | `helpDisplayStateMachine` |
 | `screen/helpMaximizeToggled` | 入力（ヘルプのタイトルバーの最大化と元に戻す入口）: `IC-130` ・ `IC-131` | — | `helpDisplayStateMachine` |
@@ -199,7 +199,7 @@
 | `isAnotherSurface` | `in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName` | `S-99g` |
 | `isFlowAwaitingAnswer` | `openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']` | `OP-3` ・ `U-56` ・ `U-61` ・ `RS-27` |
 | `isFullScreen` | `event.isFullScreen` | `FR-071` |
-| `isHelpTarget` | `event.target == 'helpModal'` | `IC-52` ・ `FR-036` |
+| `isHelpTarget` | `event.target == 'helpWindow'` | `IC-52` ・ `FR-036` |
 | `isNewStartDateEmpty` | `event.newStartDate == ''` | `FO-17` ・ `WH-12` |
 | `isOpenAccepted` | `event.isOpenAccepted`（いまファイルを開けるか（領域 `fileFlow` の `fileOperationStateMachine.idle` で、問いが立っていない）は、呼び手が判じて運ぶ） | `OP-17` |
 | `isOtherThanShownBase` | `event.isOtherThanShownBase`（選んだタイムゾーンが、いまの見せる基準と違うかは、呼び手が判じて運ぶ） | `FO-14` |
@@ -208,10 +208,10 @@
 | `isRungArmed` | `event.rung == 'armed'` | `IN-4` ・ `FR-016` |
 | `isRungDelayDiagnosisReport` | `event.rung == 'delayDiagnosisReport'` | `IN-4` ・ `RW-1` |
 | `isRungDualCursor` | `event.rung == 'dualCursorMode'` | `IN-4` ・ `DC-7` |
-| `isRungHelp` | `event.rung == 'helpModal'` | `IN-4` ・ `HN-2` |
+| `isRungHelp` | `event.rung == 'helpWindow'` | `IN-4` ・ `HN-2` |
 | `isRungPropertiesPanel` | `event.rung == 'propertiesPanel'` | `IN-4` |
 | `isRungResourceList` | `event.rung == 'resourceList'` | `IN-4` ・ `RO-1` |
-| `isRungSearchPanel` | `event.rung == 'searchPanel'` | `IN-4` ・ `SV-14` |
+| `isRungSearchWindow` | `event.rung == 'searchWindow'` | `IN-4` ・ `SV-14` |
 | `isRungSurface` | `event.rung == 'surface'` | `IN-4` |
 | `isRungTooltip` | `event.rung == 'tooltip'` | `IN-4` ・ `IN-3` |
 | `isSameArm` | <code>event.armKind == 'taskShapeArmed' &amp;&amp; in(armModeStateMachine.armed.taskShapeArmed) &amp;&amp; event.shapeKind == armModeStateMachine.shapeKind &#124;&#124; event.armKind == 'milestoneShapeArmed' &amp;&amp; in(armModeStateMachine.armed.milestoneShapeArmed) &amp;&amp; event.glyph == armModeStateMachine.glyph &#124;&#124; event.armKind == 'dependencyArmed' &amp;&amp; in(armModeStateMachine.armed.dependencyArmed) &#124;&#124; event.armKind == 'commentBoxArmed' &amp;&amp; in(armModeStateMachine.armed.commentBoxArmed) &#124;&#124; event.armKind == 'highlightBoxArmed' &amp;&amp; in(armModeStateMachine.armed.highlightBoxArmed) &#124;&#124; event.armKind == 'parentTaskArmed' &amp;&amp; in(armModeStateMachine.armed.parentTaskArmed)</code>（押した入口が、いま構えている入口そのもの —— 種類が同じで、形（`shapeKind`）・記号（`glyph`）を運ぶ種類ではそれも同じ） | `SP-4` ・ `FR-016` ・ `PTL-2` |
@@ -437,26 +437,26 @@
 
 試験の数の見積もり: 交点 4（葉の状態 2 × 出来事 2）、ガードの枝ごとに数えて 5。
 
-### ステートマシン `searchPanelDisplayStateMachine`
+### ステートマシン `searchWindowDisplayStateMachine`
 
-[![searchPanelDisplayStateMachine](fig-sm-searchPanelDisplayStateMachine.svg)](fig-sm-searchPanelDisplayStateMachine.svg)
+[![searchWindowDisplayStateMachine](fig-sm-searchWindowDisplayStateMachine.svg)](fig-sm-searchWindowDisplayStateMachine.svg)
 
 | 出来事 | `hidden` | `shown.normal` | `shown.minimized` | `shown.maximized` |
 | --- | --- | --- | --- | --- |
 | `screen/searchEntryPressed` | → `shown.normal` / `focusSearchWord` | → 自己 / `focusSearchWord` | → `shown.normal` / `focusSearchWord` | → 自己 / `focusSearchWord` |
-| `screen/searchPanelMinimizeToggled` | — | → `shown.minimized` | → `shown.normal` | → `shown.minimized` |
-| `screen/searchPanelMaximizeToggled` | — | → `shown.maximized` | → `shown.maximized` | → `shown.normal` |
-| `screen/searchPanelClosePressed` | — | → `hidden`（親 `shown` の升） | → `hidden`（親 `shown` の升） | → `hidden`（親 `shown` の升） |
-| `screen/escapePressed` | — | → `hidden` [`isRungSearchPanel`（`event.rung == 'searchPanel'`）]<br>それ以外 → — | — | → `hidden` [`isRungSearchPanel`（`event.rung == 'searchPanel'`）]<br>それ以外 → — |
+| `screen/searchWindowMinimizeToggled` | — | → `shown.minimized` | → `shown.normal` | → `shown.minimized` |
+| `screen/searchWindowMaximizeToggled` | — | → `shown.maximized` | → `shown.maximized` | → `shown.normal` |
+| `screen/searchWindowClosePressed` | — | → `hidden`（親 `shown` の升） | → `hidden`（親 `shown` の升） | → `hidden`（親 `shown` の升） |
+| `screen/escapePressed` | — | → `hidden` [`isRungSearchWindow`（`event.rung == 'searchWindow'`）]<br>それ以外 → — | — | → `hidden` [`isRungSearchWindow`（`event.rung == 'searchWindow'`）]<br>それ以外 → — |
 | `screen/searchHitJumped` | — | — | — | → `shown.normal` |
 
-- `searchPanelDisplayStateMachine.hidden` —— 初期。根拠 `S-442`
-- `searchPanelDisplayStateMachine.shown` —— 根拠 `S-442` ・ `FR-151`
-- `searchPanelDisplayStateMachine.shown.normal` —— 初期。親 `searchPanelDisplayStateMachine.shown`。根拠 `S-442` ・ `SV-9`
-- `searchPanelDisplayStateMachine.shown.minimized` —— 親 `searchPanelDisplayStateMachine.shown`。根拠 `S-442` ・ `SV-12` ・ `IC-129`
-- `searchPanelDisplayStateMachine.shown.maximized` —— 親 `searchPanelDisplayStateMachine.shown`。根拠 `S-442` ・ `SV-13` ・ `IC-130`
+- `searchWindowDisplayStateMachine.hidden` —— 初期。根拠 `S-442`
+- `searchWindowDisplayStateMachine.shown` —— 根拠 `S-442` ・ `FR-151`
+- `searchWindowDisplayStateMachine.shown.normal` —— 初期。親 `searchWindowDisplayStateMachine.shown`。根拠 `S-442` ・ `SV-9`
+- `searchWindowDisplayStateMachine.shown.minimized` —— 親 `searchWindowDisplayStateMachine.shown`。根拠 `S-442` ・ `SV-12` ・ `IC-129`
+- `searchWindowDisplayStateMachine.shown.maximized` —— 親 `searchWindowDisplayStateMachine.shown`。根拠 `S-442` ・ `SV-13` ・ `IC-130`
 
-表に無い出来事は `searchPanelDisplayStateMachine` を変えない（同じ参照）。
+表に無い出来事は `searchWindowDisplayStateMachine` を変えない（同じ参照）。
 
 試験の数の見積もり: 交点 24（葉の状態 4 × 出来事 6）、ガードの枝ごとに数えて 26。
 
@@ -469,8 +469,8 @@
 | `screen/helpEntryPressed` | → `shown.normal` / `seedHelpLanguage` | — | → `shown.normal` | — |
 | `screen/helpMinimizeToggled` | — | → `shown.minimized` | → `shown.normal` | → `shown.minimized` |
 | `screen/helpMaximizeToggled` | — | → `shown.maximized` | → `shown.maximized` | → `shown.normal` |
-| `screen/surfaceCloseAsked` | — | → `hidden` [`isHelpTarget`（`event.target == 'helpModal'`）]<br>それ以外 → —（親 `shown` の升） | → `hidden` [`isHelpTarget`（`event.target == 'helpModal'`）]<br>それ以外 → —（親 `shown` の升） | → `hidden` [`isHelpTarget`（`event.target == 'helpModal'`）]<br>それ以外 → —（親 `shown` の升） |
-| `screen/escapePressed` | — | → `hidden` [`isRungHelp`（`event.rung == 'helpModal'`）]<br>それ以外 → — | — | → `hidden` [`isRungHelp`（`event.rung == 'helpModal'`）]<br>それ以外 → — |
+| `screen/surfaceCloseAsked` | — | → `hidden` [`isHelpTarget`（`event.target == 'helpWindow'`）]<br>それ以外 → —（親 `shown` の升） | → `hidden` [`isHelpTarget`（`event.target == 'helpWindow'`）]<br>それ以外 → —（親 `shown` の升） | → `hidden` [`isHelpTarget`（`event.target == 'helpWindow'`）]<br>それ以外 → —（親 `shown` の升） |
+| `screen/escapePressed` | — | → `hidden` [`isRungHelp`（`event.rung == 'helpWindow'`）]<br>それ以外 → — | — | → `hidden` [`isRungHelp`（`event.rung == 'helpWindow'`）]<br>それ以外 → — |
 
 - `helpDisplayStateMachine.hidden` —— 初期。根拠 `S-435`
 - `helpDisplayStateMachine.shown` —— 根拠 `S-435` ・ `FR-036`

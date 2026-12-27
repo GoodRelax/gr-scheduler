@@ -16,9 +16,9 @@ import {
 } from '../../entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
-  SEARCH_PANEL_TEXT_SIZE_ROWS,
+  SEARCH_WINDOW_TEXT_SIZE_ROWS,
   type ScreenSession,
-  type SearchPanelSession,
+  type SearchWindowSession,
   type TableView,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { CommandItem, DisplayLanguage, IconId } from './screen-renderer'
@@ -81,13 +81,13 @@ import {
 export { windowTitleEntriesOf }
 export type { EntryRefusal, SearchColumnView, SearchFilterChange, SearchFilterMenuView, SearchFilterValueView } from './table-window'
 
-const SEARCH_PANEL = 'Search Window'
+const SEARCH_WINDOW = 'Search Window'
 
 const TASKS_TABLE_ENTRY: IconId = 'IC-118'
 const COMMENT_BOXES_TABLE_ENTRY: IconId = 'IC-119'
 const TEXT_SIZE_ENTRY: IconId = 'IC-127'
 
-type SearchTable = SearchPanelSession['table']
+type SearchTable = SearchWindowSession['table']
 
 type SearchColumn = (typeof displayWords.searchColumns)[number]['specTableRowId']
 
@@ -144,10 +144,10 @@ const STATE_WORDS = new Map<SearchTaskState | undefined, (typeof displayWords.pr
   displayWords.progressStatuses.map((entry, at) => [STATES_IN_TABLE_ORDER[at], entry]),
 )
 const TASK_TYPE_WORDS = new Map(displayWords.taskTypes.map((entry) => [entry.part, entry.text]))
-const PANEL_WORDS = new Map(displayWords.searchPanel.map((entry) => [entry.part, entry]))
-const PANEL_HEADING = displayWords.surfaces.find((entry) => entry.name === SEARCH_PANEL)?.heading
+const PANEL_WORDS = new Map(displayWords.searchWindow.map((entry) => [entry.part, entry]))
+const PANEL_HEADING = displayWords.surfaces.find((entry) => entry.name === SEARCH_WINDOW)?.heading
 
-export type SearchPanelShown = WindowShown
+export type SearchWindowShown = WindowShown
 
 export interface SearchRowView {
   readonly cells: readonly string[]
@@ -163,12 +163,12 @@ export interface SearchRowView {
     | { readonly kind: 'commentBox'; readonly commentBoxId: CommentBoxSearchRow['commentBoxId'] }
 }
 
-export interface SearchPanelView {
+export interface SearchWindowView {
   readonly heading: string
-  readonly shown: SearchPanelShown
+  readonly shown: SearchWindowShown
   readonly canvas: ScreenRect
-  readonly at: SearchPanelSession['at']
-  readonly size: SearchPanelSession['size']
+  readonly at: SearchWindowSession['at']
+  readonly size: SearchWindowSession['size']
   readonly textSizeStep: number
   readonly tableEntries: readonly CommandItem[]
   readonly titleEntries: readonly CommandItem[]
@@ -245,7 +245,7 @@ function commentBoxCells(row: CommentBoxSearchRow): readonly string[] {
 
 // Spec: SV-4, SV-7, SV-8, SJ-1, IMPS-1871
 /** @purity pure */
-function rowsOf(found: SearchRows, panel: SearchPanelSession, view: TableView, language: DisplayLanguage,
+function rowsOf(found: SearchRows, panel: SearchWindowSession, view: TableView, language: DisplayLanguage,
                 times: ShownDateTimes): readonly SearchRowView[] {
   if (panel.table === 'tasks') {
     const checked = shownTasksOf(view)
@@ -281,7 +281,7 @@ function valueLabelOf(column: SearchColumn, value: string, language: DisplayLang
 
 // Spec: SV-18, SQ-5
 /** @purity pure */
-function widthSamplesIn(all: SearchRows, panel: SearchPanelSession, language: DisplayLanguage,
+function widthSamplesIn(all: SearchRows, panel: SearchWindowSession, language: DisplayLanguage,
                         times: ShownDateTimes): (column: SearchColumn) => readonly string[] | null {
   const cells = panel.table === 'tasks'
     ? all.taskRows.map((row) => taskCells(row, language, times))
@@ -300,7 +300,7 @@ function widthSamplesIn(all: SearchRows, panel: SearchPanelSession, language: Di
 /** @purity pure */
 function searchTableOf(
   session: ScreenSession,
-  panel: SearchPanelSession,
+  panel: SearchWindowSession,
   view: TableView,
   found: () => SearchRows,
   all?: SearchRows,
@@ -321,8 +321,8 @@ function searchTableOf(
 }
 
 /** @purity pure */
-function shownIn(session: ScreenSession): SearchPanelShown | null {
-  const display = session.screen.currentSearchPanelDisplayState
+function shownIn(session: ScreenSession): SearchWindowShown | null {
+  const display = session.screen.currentSearchWindowDisplayState
   return display.kind === 'hidden' ? null : display.child.kind
 }
 
@@ -341,15 +341,15 @@ function taskUidSetOf(schedule: ScheduleData): ReadonlySet<number> {
 // Spec: FR-151, T-330, S-442, SQ-5, S-635, TX-4, IMPS-1857, IMPS-1868, IMPS-1869, IMPS-1861
 // Why: view is the search table's view the document holds (tableViewOf), the panel the screen-only values.
 /** @purity pure */
-export function searchPanelFromSession(
+export function searchWindowFromSession(
   session: ScreenSession,
-  panel: SearchPanelSession,
+  panel: SearchWindowSession,
   view: TableView,
   schedule: ScheduleData,
   canvas: ScreenRect,
   diagnosed?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>,
   times = DATES_ONLY,
-): SearchPanelView | null {
+): SearchWindowView | null {
   const shown = shownIn(session)
   if (shown === null) return null
   const language = displayLanguageOf(session)
@@ -389,13 +389,13 @@ export function searchPanelFromSession(
 
 // Spec: IC-127, SV-16
 /** @purity pure */
-export function nextSearchPanelTextSizeStep(step: number): number {
-  return (step + 1) % SEARCH_PANEL_TEXT_SIZE_ROWS.length
+export function nextSearchWindowTextSizeStep(step: number): number {
+  return (step + 1) % SEARCH_WINDOW_TEXT_SIZE_ROWS.length
 }
 
 // Spec: SV-18, GR-28
 /** @purity pure */
-export function searchPanelWithColumnWidth(panel: SearchPanelSession, column: SearchColumn, width: number): SearchPanelSession {
+export function searchWindowWithColumnWidth(panel: SearchWindowSession, column: SearchColumn, width: number): SearchWindowSession {
   return tableWithColumnWidth(panel, column, width)
 }
 
@@ -403,9 +403,9 @@ export function searchPanelWithColumnWidth(panel: SearchPanelSession, column: Se
 // Why: every entry this answers changes the search table's view, so it answers the view after it
 // (written by the shell with editTableWindow, CM-112); null is an entry it does not answer.
 /** @purity pure */
-export function searchPanelAfterFilterEntry(
+export function searchWindowAfterFilterEntry(
   session: ScreenSession,
-  panel: SearchPanelSession,
+  panel: SearchWindowSession,
   view: TableView,
   entry: IconId,
   schedule: ScheduleData,
@@ -420,20 +420,20 @@ export function searchPanelAfterFilterEntry(
 
 // Spec: SV-7, IC-122
 /** @purity pure */
-export function searchPanelWithFilterOpened(
+export function searchWindowWithFilterOpened(
   session: ScreenSession,
-  panel: SearchPanelSession,
+  panel: SearchWindowSession,
   view: TableView,
   column: SearchColumn,
-): SearchPanelSession | null {
+): SearchWindowSession | null {
   return tableWithFilterOpened(panel, shownIn(session), column, searchTableOf(session, panel, view, () => NOTHING_FOUND))
 }
 
 // Spec: SV-7, TV-2, UN-20
 /** @purity pure */
-export function searchPanelAfterFilterChange(
+export function searchWindowAfterFilterChange(
   session: ScreenSession,
-  panel: SearchPanelSession,
+  panel: SearchWindowSession,
   view: TableView,
   change: SearchFilterChange,
 ): TableView | null {
@@ -443,16 +443,16 @@ export function searchPanelAfterFilterChange(
 
 // Spec: SV-14, IN-4
 /** @purity pure */
-export function searchPanelWithFilterClosed(session: ScreenSession, panel: SearchPanelSession, view: TableView): SearchPanelSession | null {
+export function searchWindowWithFilterClosed(session: ScreenSession, panel: SearchWindowSession, view: TableView): SearchWindowSession | null {
   return tableWithFilterClosed(panel, shownIn(session), searchTableOf(session, panel, view, () => NOTHING_FOUND))
 }
 
 // Spec: SV-1, IC-153, UN-20
 // Why: the open filter shuts with the clear; the view after it is written with editTableWindow (CM-112).
 /** @purity pure */
-export function searchPanelWithTableViewsCleared(
-  panel: SearchPanelSession,
+export function searchWindowWithTableViewsCleared(
+  panel: SearchWindowSession,
   view: TableView,
-): { readonly panel: SearchPanelSession; readonly view: TableView } {
+): { readonly panel: SearchWindowSession; readonly view: TableView } {
   return { panel: panelWithFilterShut(panel), view: tableWithViewsCleared(view) }
 }

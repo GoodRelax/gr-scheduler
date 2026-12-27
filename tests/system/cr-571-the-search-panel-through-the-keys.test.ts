@@ -26,7 +26,7 @@ const EP_23_NOT_DRAWN = '探して飛ぶためのウィンドウであり、ス�
 const EP_23_NO_ROOM = '⚠️ **場所は空けない** —— `EP-15` に同じ'
 
 const T_103 = specTable('T-103')
-const SEARCH_PANEL = `[data-role="${bare(rowOf(T_103, 'U-64').by['確定名（英）'] ?? '')}"]`
+const SEARCH_WINDOW = `[data-role="${bare(rowOf(T_103, 'U-64').by['確定名（英）'] ?? '')}"]`
 const SK_24_KEY = keyOf('SK-24')
 
 const cellOf = (table: string, id: string, heading: string): string =>
@@ -51,7 +51,7 @@ async function stage(): Promise<Stage> {
 
 /** @purity semi-pure-mutable */
 async function isPanelShown(page: Page): Promise<boolean> {
-  return (await page.$(SEARCH_PANEL)) !== null
+  return (await page.$(SEARCH_WINDOW)) !== null
 }
 
 // Why: SV-2's field is the one text entry inside the panel that holds focus after SK-24.
@@ -66,7 +66,7 @@ async function focusedField(page: Page): Promise<{ readonly inPanel: boolean; re
         ? value.slice(active.selectionStart, active.selectionEnd)
         : ''
     return { inPanel, value, selected }
-  }, SEARCH_PANEL)
+  }, SEARCH_WINDOW)
 }
 
 // Why: IN-4 stands the field rung on whether the focus is in a text entry, wherever that entry is.
@@ -213,7 +213,7 @@ test.describe(`IN-4 -- ${IN_4_FOCUS_RUNG} ${IN_4_LEAVE}`, () => {
       await settle(one.page)
       expect(await isPanelShown(one.page)).toBe(true)
       expect(await isTextEntryFocused(one.page)).toBe(false)
-      expect(await one.page.evaluate((panel: string) => document.querySelector(panel)?.contains(document.activeElement) === true, SEARCH_PANEL)).toBe(true)
+      expect(await one.page.evaluate((panel: string) => document.querySelector(panel)?.contains(document.activeElement) === true, SEARCH_WINDOW)).toBe(true)
       await one.page.keyboard.press('Escape')
       await settle(one.page)
       expect(await isPanelShown(one.page)).toBe(false)

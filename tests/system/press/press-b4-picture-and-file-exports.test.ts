@@ -482,8 +482,8 @@ test.describe('B4 -- pictures and the chooser on the startup document', () => {
     const filtered = (await writeOut(page, 'IO-3')).text
     const png = await rasterOf(page, (await writeOut(page, 'IO-4')).b64, 'image/png')
     const clip = await copyPicture(page)
-    const bar = wordOf('searchPanel', 'scheduleFilterBar')
-    const off = wordOf('searchPanel', 'scheduleFilterOff')
+    const bar = wordOf('searchWindow', 'scheduleFilterBar')
+    const off = wordOf('searchWindow', 'scheduleFilterOff')
     const bandWords = [bar.ja, bar.en].flatMap((one) => one.split(/\{[^}]*\}/).map((part) => part.trim())).concat(off.ja, off.en).filter((one) => one.length >= 4)
     expect(bandWords.filter((one) => filtered.includes(one)), 'IX-11 (MUST NOT): no band words in the picture').toEqual([])
     const rulerTop = (svg: string): string => {

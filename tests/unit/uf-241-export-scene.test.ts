@@ -110,7 +110,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     grabCarry: { scrolled: (held: Document) => held, readingAt: () => null },
     heldViewPlace: { viewSettingsOnce },
     delayDiagnosis: { isShown: () => false },
-    windows: { readings: () => ({}), report: () => null, takeTypedInput: () => null, fixTablesNow: vi.fn(), searchPanel: () => null },
+    windows: { readings: () => ({}), report: () => null, takeTypedInput: () => null, fixTablesNow: vi.fn(), searchWindow: () => null },
     documentFileFlow: { readFileSaved: () => ({ fileSavedAt: null, fileSavedByteLength: null }) },
     parentTasks: { familiesFor: () => null, readings: () => ({}) },
     owedJump: { land: () => false, rippleOf: () => null },

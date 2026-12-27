@@ -94,7 +94,7 @@ describe(`T-107 AM-25 readSearchRows -- ${AM_25_STATUS}`, () => {
   it('while the diagnosis is shown the rows are the same: no DG-1, DG-2 or DG-3 ever', async () => {
     const stage = await stageIn(markerDocument(), 'ja')
     await stage.press('IC-107')
-    expect(stage.last().searchPanel ?? null, 'premise: the Search Window is not needed for AM-25').toBeNull()
+    expect(stage.last().searchWindow ?? null, 'premise: the Search Window is not needed for AM-25').toBeNull()
     const rows = rowsOf(stage)
     expect(rows.filter((one) => DIAGNOSIS_MARK_WORDS.includes(String(one.progressStatusMark)))).toEqual([])
     expectMarkersWithoutDiagnosis(rows)
@@ -104,7 +104,7 @@ describe(`T-107 AM-25 readSearchRows -- ${AM_25_STATUS}`, () => {
     const stage = await stageIn(markerDocument(), 'ja')
     await stage.press('IC-107')
     await searchShown(stage)
-    const glyphs = (stage.last().searchPanel?.rows ?? []).map((one) => String(one.glyph))
+    const glyphs = (stage.last().searchWindow?.rows ?? []).map((one) => String(one.glyph))
     expect(glyphs.some((one) => one.startsWith('DG-')), 'premise: the panel shows the diagnosis').toBe(true)
     expectMarkersWithoutDiagnosis(rowsOf(stage))
   })

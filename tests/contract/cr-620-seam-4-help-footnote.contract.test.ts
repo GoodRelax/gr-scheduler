@@ -18,7 +18,7 @@ import type { ScreenRect, ScreenRegions } from '../../src/entity/layout-engine/s
 import {
   screenViewFromRegions,
   type DisplayLanguage,
-  type HelpModal,
+  type HelpWindow,
   type ScreenViewReadings,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
@@ -123,7 +123,7 @@ const helpShown = (screenLanguage: DisplayLanguage, helpLanguage: DisplayLanguag
   },
 })
 
-const helpOf = (helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpModal => {
+const helpOf = (helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage = helpLanguage): HelpWindow => {
   const view = screenViewFromRegions(
     REGIONS,
     SCHEDULE,
@@ -132,8 +132,8 @@ const helpOf = (helpLanguage: DisplayLanguage, screenLanguage: DisplayLanguage =
     helpShown(screenLanguage, helpLanguage),
     READINGS,
   )
-  if (view.helpModal === undefined || view.helpModal === null) throw new Error('the help is not in the view')
-  return view.helpModal
+  if (view.helpWindow === undefined || view.helpWindow === null) throw new Error('the help is not in the view')
+  return view.helpWindow
 }
 
 

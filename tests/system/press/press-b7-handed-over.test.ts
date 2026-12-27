@@ -420,8 +420,8 @@ test.describe('B7 -- Agent API commands and pictures on the startup document', (
     try {
       // Why: DFC-3932 -- with the Search Window open Save As may write nothing; the wait is bounded so the row reports it.
       const filtered = (await writeOut(page, 'IO-3', 15_000)).text
-      const bar = wordOf('searchPanel', 'scheduleFilterBar')
-      const off = wordOf('searchPanel', 'scheduleFilterOff')
+      const bar = wordOf('searchWindow', 'scheduleFilterBar')
+      const off = wordOf('searchWindow', 'scheduleFilterOff')
       const bandWords = [bar.ja, bar.en].flatMap((one) => one.split(/\{[^}]*\}/).map((part) => part.trim())).concat(off.ja, off.en).filter((one) => one.length >= 4)
       expect(bandWords.filter((one) => filtered.includes(one)), 'IX-11 (MUST NOT): no band words in the picture').toEqual([])
       const rulerTop = (svg: string): string => {

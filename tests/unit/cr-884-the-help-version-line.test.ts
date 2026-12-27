@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { DisplayLanguage, HelpModal, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DisplayLanguage, HelpWindow, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import startupTemplateManifest from '../../src/framework/single-html-shell/startup-template-manifest.json'
 import { REPOSITORY_ADDRESS, anchorsTo, DICTIONARY, viewOf } from '../contract/dfc-3000-help-stage'
 import { oneByRole, surfaceOf, wire, type FakeElement } from '../fixtures/fake-browser'
@@ -40,7 +40,7 @@ afterEach(() => {
 })
 
 // Why: the page head is read once, when document-file-flow loads, so the stub stands before the shell is imported.
-async function helpOnABuiltPage(): Promise<HelpModal['helpLegal'] | undefined> {
+async function helpOnABuiltPage(): Promise<HelpWindow['helpLegal'] | undefined> {
   holder.document = {
     querySelector: (selector: string) =>
       selector === META_SELECTOR ? { getAttribute: (name: string) => (name === 'content' ? BUILT_AT : null) } : null,
@@ -51,7 +51,7 @@ async function helpOnABuiltPage(): Promise<HelpModal['helpLegal'] | undefined> {
   const bench = shell(opened)
   try {
     bench.send(keyOf('F1'))
-    return bench.last().helpModal?.helpLegal
+    return bench.last().helpWindow?.helpLegal
   } finally {
     bench.restore()
   }
@@ -69,11 +69,11 @@ describe('IMPS-2011 -- the shell fills the version line from the page stamp and 
 })
 
 // Spec: FR-069, IMPS-2011, IMPS-1086
-function drawnHelpWith(language: DisplayLanguage, legal: HelpModal['helpLegal']): FakeElement {
+function drawnHelpWith(language: DisplayLanguage, legal: HelpWindow['helpLegal']): FakeElement {
   const view = viewOf(language, language, true)
-  const modal = view.helpModal
+  const modal = view.helpWindow
   if (modal === undefined || modal === null) throw new Error('premise: the help is open')
-  const shown: ScreenView = { ...view, helpModal: { ...modal, helpLegal: legal } }
+  const shown: ScreenView = { ...view, helpWindow: { ...modal, helpLegal: legal } }
   const built = wire({ preference: 'light', hue: 214 }, { 'App Header': 56 })
   surfaceOf(built).showScreenView(shown)
   return oneByRole(built.root(), 'Help Window')
@@ -88,7 +88,7 @@ function rowOfThree(help: FakeElement): FakeElement {
   throw new Error('no row of three items holds the copyright link')
 }
 
-const legalWith = (language: DisplayLanguage, build: string | null): HelpModal['helpLegal'] => ({
+const legalWith = (language: DisplayLanguage, build: string | null): HelpWindow['helpLegal'] => ({
   licensedUnder: 'LicensedUnderHere',
   fullText: 'FullTextHere',
   buildVersion: build === null ? '' : wordOf('buildVersion', language, build),

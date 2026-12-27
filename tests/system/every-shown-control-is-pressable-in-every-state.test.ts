@@ -47,7 +47,7 @@ const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_sour
   string,
   readonly { readonly part?: string; readonly text?: { readonly ja: string; readonly en: string } }[]
 >
-const FILTER_OFF = WORDS['searchPanel']?.find((one) => one.part === 'scheduleFilterOff')?.text
+const FILTER_OFF = WORDS['searchWindow']?.find((one) => one.part === 'scheduleFilterOff')?.text
 const PINNED = [3, 1]
 const BASE_ROWS = 30
 
@@ -109,7 +109,7 @@ async function paletteGroup(page: Page): Promise<readonly Control[]> {
 
 /** @purity pure */
 function bandGroup(): Group {
-  if (FILTER_OFF === undefined) throw new Error('the dictionary holds no searchPanel/scheduleFilterOff')
+  if (FILTER_OFF === undefined) throw new Error('the dictionary holds no searchWindow/scheduleFilterOff')
   return async () => [{ label: 'the band word entrance', scope: BAND, words: [FILTER_OFF.ja, FILTER_OFF.en] }]
 }
 

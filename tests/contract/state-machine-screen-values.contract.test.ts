@@ -245,8 +245,8 @@ const RUNGS = [
   'confirmation',
   'surface',
   'gesture',
-  'searchPanel',
-  'helpModal',
+  'searchWindow',
+  'helpWindow',
   'delayDiagnosisReport',
   'propertiesPanel',
   'armed',
@@ -255,7 +255,7 @@ const RUNGS = [
   'tooltip',
 ] as const
 
-const TARGETS = ['surface', 'panel', 'helpModal'] as const
+const TARGETS = ['surface', 'panel', 'helpWindow'] as const
 
 const EVENT_CARRIED_VARIANTS: Record<string, readonly unknown[]> = {
   surfaceName: ['U-30'],
@@ -673,7 +673,7 @@ describe('SD-3 guard isSameArm (currentArmModeState x armEntryPressed): same kin
 })
 
 const HELP = 'helpDisplayStateMachine'
-const SEARCH = 'searchPanelDisplayStateMachine'
+const SEARCH = 'searchWindowDisplayStateMachine'
 const HELP_AXIS = axisAndPath(`${HELP}.hidden`).axis
 const SEARCH_AXIS = axisAndPath(`${SEARCH}.hidden`).axis
 const leavesOf = (machine: string): string[] => leafStates.filter((s) => s.key.startsWith(`${machine}.`)).map((s) => s.key)
@@ -810,7 +810,7 @@ describe('HN-4 and RG-3 (T-280, T-283): the help and another surface stand toget
   })
 })
 
-describe('CR-571 (T-280, T-330, T-332): searchPanelDisplayStateMachine cells', () => {
+describe('CR-571 (T-280, T-330, T-332): searchWindowDisplayStateMachine cells', () => {
   it.each(SEARCH_LEAVES)('SV-2: %s x searchEntryPressed emits focusSearchWord once', (key) => {
     const session = sessionIn(key)
     expectStepMatchesManuscript(session, { type: 'searchEntryPressed' })
@@ -819,9 +819,9 @@ describe('CR-571 (T-280, T-330, T-332): searchPanelDisplayStateMachine cells', (
     expect(landed).toEqual(key === `${SEARCH}.shown.maximized` ? ['shown', 'maximized'] : ['shown', 'normal'])
   })
 
-  it.each(SEARCH_LEAVES)('SV-14: %s x searchPanelClosePressed closes a shown panel', (key) => {
+  it.each(SEARCH_LEAVES)('SV-14: %s x searchWindowClosePressed closes a shown panel', (key) => {
     const session = sessionIn(key)
-    const event = { type: 'searchPanelClosePressed' }
+    const event = { type: 'searchWindowClosePressed' }
     expectStepMatchesManuscript(session, event)
     const result = step(session, event)
     if (key === `${SEARCH}.hidden`) expect(result.state).toBe(session)

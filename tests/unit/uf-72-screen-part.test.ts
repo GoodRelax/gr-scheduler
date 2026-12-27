@@ -10,7 +10,7 @@ import type {
   CommandItem,
   CommandPalette,
   Notification,
-  HelpModal,
+  HelpWindow,
   TaskGroupButtons,
   TaskGroupTitle,
   ScreenFrame,
@@ -1091,7 +1091,7 @@ const PALETTE: CommandPalette = {
   armedText: 'ArmedNothing',
 }
 
-const HELP_MODAL: HelpModal = {
+const HELP_WINDOW: HelpWindow = {
   surface: 'Help Window',
   heading: 'HelpHeading',
   commands: [command({ icon: 'IC-52', label: 'CloseHelp' })],
@@ -1154,7 +1154,7 @@ const viewWith = (patch: Partial<ScreenView>): ScreenView => ({ ...BASE_VIEW, ..
 
 const OVER_THE_SCHEDULE: ScreenView = viewWith({
   commandPalette: PALETTE,
-  helpModal: HELP_MODAL,
+  helpWindow: HELP_WINDOW,
   notifications: [NOTIFICATION],
 })
 

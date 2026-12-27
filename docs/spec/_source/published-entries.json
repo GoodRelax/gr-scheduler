@@ -6317,7 +6317,7 @@
      }
     },
     {
-     "name": "NOT_STORED_SEARCH_PANEL_FONT_SIZES",
+     "name": "NOT_STORED_SEARCH_WINDOW_FONT_SIZES",
      "note": {
       "ja": [
        "`Search Window` の字の大きさの段（`_assets/tbl-settings.md` の 表 T-333）を行 ID ごとに持つ。",
@@ -6515,7 +6515,7 @@
      }
     },
     {
-     "name": "SearchPanelView",
+     "name": "SearchWindowView",
      "note": {
       "ja": [
        "型。",
@@ -6525,7 +6525,7 @@
      }
     },
     {
-     "name": "nextSearchPanelTextSizeStep",
+     "name": "nextSearchWindowTextSizeStep",
      "note": {
       "ja": [
        "`IC-127` の押下で、字の大きさの段を表 T-333 の並びの次へ進める（末尾の次は先頭 —— `FR-151` の 表 T-330 の `SV-16`）"
@@ -6533,7 +6533,7 @@
      }
     },
     {
-     "name": "searchPanelAfterFilterEntry",
+     "name": "searchWindowAfterFilterEntry",
      "note": {
       "ja": [
        "開いている列のフィルターの入口（`IC-123` 〜 `IC-126`）の押下を、検索ウィンドウの覚えているフィルターと並べ替えへ当てる（`FR-151` の 表 T-330 の `SV-7`・`SV-8`）。",
@@ -6543,7 +6543,7 @@
      }
     },
     {
-     "name": "searchPanelWithFilterClosed",
+     "name": "searchWindowWithFilterClosed",
      "note": {
       "ja": [
        "開いている列のフィルターを閉じた検索ウィンドウの値を答える。",
@@ -6553,7 +6553,7 @@
      }
     },
     {
-     "name": "searchPanelWithFilterOpened",
+     "name": "searchWindowWithFilterOpened",
      "note": {
       "ja": [
        "列の見出しの `IC-122` の押下を、その列のフィルターを開いた検索ウィンドウの値へ当てる（`FR-151` の 表 T-330 の `SV-7`）。",
@@ -6564,7 +6564,7 @@
      }
     },
     {
-     "name": "searchPanelWithTableViewsCleared",
+     "name": "searchWindowWithTableViewsCleared",
      "note": {
       "ja": [
        "`IC-153` の押下で、タスクの表とコメントボックスの表の列のフィルターと並べ替えを戻し、開いているフィルターを閉じた検索ウィンドウの値を答える（`FR-151` の 表 T-330 の `SV-1`）。",
@@ -6575,7 +6575,7 @@
      }
     },
     {
-     "name": "searchPanelWithColumnWidth",
+     "name": "searchWindowWithColumnWidth",
      "note": {
       "ja": [
        "列の境目（表 T-023d の `GR-28`）を引いた後の列の幅を、検索ウィンドウの覚えている列の幅へ当てる（`FR-151` の 表 T-330 の `SV-18`）。",
@@ -6931,7 +6931,7 @@
      }
     },
     {
-     "name": "searchPanelAfterFilterChange",
+     "name": "searchWindowAfterFilterChange",
      "note": {
       "ja": [
        "開いているフィルターの値ごとの印の入れ外しと、日付の「いつから」「いつまで」の選びを、検索ウィンドウの覚えているフィルターへ当てる（`FR-151` の 表 T-330 の `SV-7`）。",
@@ -7097,7 +7097,7 @@
      }
     },
     {
-     "name": "HelpModal",
+     "name": "HelpWindow",
      "note": {
       "ja": [
        "型。",
@@ -7363,7 +7363,7 @@
      }
     },
     {
-     "name": "SEARCH_PANEL_SURFACE",
+     "name": "SEARCH_WINDOW_SURFACE",
      "note": {
       "ja": [
        "検索の窓の面の名",
@@ -8391,7 +8391,7 @@
      }
     },
     {
-     "name": "SearchPanelSession",
+     "name": "SearchWindowSession",
      "note": {
       "ja": [
        "型。",
@@ -8401,10 +8401,10 @@
      }
     },
     {
-     "name": "emptySearchPanelSession",
+     "name": "emptySearchWindowSession",
      "note": {
       "ja": [
-       "`SearchPanelSession` の初期の値 —— `_assets/tbl-settings.md` の 表 T-206 の `S-419` ・ `S-420` ・ `S-429` の既定"
+       "`SearchWindowSession` の初期の値 —— `_assets/tbl-settings.md` の 表 T-206 の `S-419` ・ `S-420` ・ `S-429` の既定"
       ]
      }
     },
@@ -8462,11 +8462,11 @@
      }
     },
     {
-     "name": "SEARCH_PANEL_TEXT_SIZE_ROWS",
+     "name": "SEARCH_WINDOW_TEXT_SIZE_ROWS",
      "note": {
       "ja": [
        "表 T-333 の行 ID を表の上からの順に並べたもの。",
-       "`SearchPanelSession` の字の大きさの段は、この並びの中の位置である"
+       "`SearchWindowSession` の字の大きさの段は、この並びの中の位置である"
       ]
      }
     },

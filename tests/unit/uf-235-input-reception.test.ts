@@ -46,7 +46,7 @@ interface Standing {
   readonly question?: boolean
   readonly surface?: boolean
   readonly gesture?: boolean
-  readonly searchPanel?: boolean
+  readonly searchWindow?: boolean
   readonly holidaySettings?: boolean
   readonly focusInPropertiesPanel?: boolean
   readonly propertiesPanel?: boolean
@@ -61,7 +61,7 @@ const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notifications: Loose; fileFlow: Loose }
   const screen: Loose = { ...empty.screen }
   if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
-  if (on.searchPanel === true) screen['currentSearchPanelDisplayState'] = { kind: 'shown', child: { kind: 'normal' } }
+  if (on.searchWindow === true) screen['currentSearchWindowDisplayState'] = { kind: 'shown', child: { kind: 'normal' } }
   if (on.armed === true) screen['currentArmModeState'] = { kind: 'armed', child: { kind: 'parentTaskArmed' } }
   if (on.dualCursor === true) screen['currentDualCursorModeState'] = { kind: 'on', dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-02' }, child: { kind: 'placingCursorA' } }
   if (on.fullScreen === true) screen['currentFullScreenModeState'] = { kind: 'full' }
@@ -203,7 +203,7 @@ const BELOW_DUAL: Standing = { ...BELOW_TOOLTIP, dualCursor: true }
 const BELOW_SELECTION: Standing = { ...BELOW_DUAL, selection: true }
 const BELOW_ARMED: Standing = { ...BELOW_SELECTION, armed: true }
 const BELOW_PANEL: Standing = { ...BELOW_ARMED, propertiesPanel: true }
-const BELOW_WINDOW: Standing = { ...BELOW_PANEL, searchPanel: true }
+const BELOW_WINDOW: Standing = { ...BELOW_PANEL, searchWindow: true }
 const BELOW_GESTURE: Standing = { ...BELOW_WINDOW, gesture: true }
 const BELOW_SURFACE: Standing = { ...BELOW_GESTURE, surface: true }
 const BELOW_QUESTION: Standing = { ...BELOW_SURFACE, question: true }
@@ -218,7 +218,7 @@ const ESCAPE_RUNGS: readonly RungCase[] = [
   { row: 'RG-3', rung: 'confirmation', standing: BELOW_QUESTION, spent: [{ type: 'confirmationAnswered', isProceeding: false }] },
   { row: 'RG-3', rung: 'surface', standing: BELOW_SURFACE, spent: [{ type: 'escapePressed', rung: 'surface' }] },
   { row: 'RG-4', rung: 'gesture', standing: BELOW_GESTURE, spent: [{ type: 'pressInterrupted' }] },
-  { row: 'RG-16', rung: 'searchPanel', standing: BELOW_WINDOW, spent: [{ type: 'escapePressed', rung: 'searchPanel' }] },
+  { row: 'RG-16', rung: 'searchWindow', standing: BELOW_WINDOW, spent: [{ type: 'escapePressed', rung: 'searchWindow' }] },
   { row: 'RG-14', rung: 'propertiesPanel', standing: BELOW_PANEL, spent: [{ type: 'escapePressed', rung: 'propertiesPanel' }] },
   { row: 'RG-5', rung: 'armed', standing: BELOW_ARMED, spent: [{ type: 'escapePressed', rung: 'armed' }] },
   { row: 'RG-6', rung: 'selection', standing: BELOW_SELECTION, spent: [{ type: 'selectionEscapePressed', rung: 'selection' }] },
@@ -255,7 +255,7 @@ describe('receiveInput: one Esc is spent once, by the first rung of table T-283 
   })
 
   it('RG-14: with the focus inside the Properties Panel, the panel takes the Esc ahead of an open window', () => {
-    const rig = rigOf({ searchPanel: true, propertiesPanel: true, focusInPropertiesPanel: true })
+    const rig = rigOf({ searchWindow: true, propertiesPanel: true, focusInPropertiesPanel: true })
     receiveInput(rig.parts, ESC)
     expect(rungEventsOf(rig)).toEqual([{ type: 'escapePressed', rung: 'propertiesPanel' }])
   })
@@ -267,19 +267,19 @@ describe('receiveInput: one Esc is spent once, by the first rung of table T-283 
   })
 
   it('RG-16: the tool windows are asked first; when they spend the Esc, no rung event goes to the session', () => {
-    const rig = rigOf({ searchPanel: true, selection: true }, { isSpentByToolWindows: true })
+    const rig = rigOf({ searchWindow: true, selection: true }, { isSpentByToolWindows: true })
     receiveInput(rig.parts, ESC)
     expect(rungEventsOf(rig)).toEqual([])
-    expect(rig.letToolWindowsTakeEscape).toHaveBeenCalledWith(expect.anything(), 'searchPanel')
+    expect(rig.letToolWindowsTakeEscape).toHaveBeenCalledWith(expect.anything(), 'searchWindow')
     expect(rig.isEscapeSpentByToolWindows.mock.invocationCallOrder[0]!).toBeLessThan(
       rig.letToolWindowsTakeEscape.mock.invocationCallOrder[0]!,
     )
   })
 
   it('RG-16: when the tool windows leave the Esc, the window rung event goes to the session once', () => {
-    const rig = rigOf({ searchPanel: true }, { isSpentByToolWindows: false })
+    const rig = rigOf({ searchWindow: true }, { isSpentByToolWindows: false })
     receiveInput(rig.parts, ESC)
-    expect(rungEventsOf(rig)).toEqual([{ type: 'escapePressed', rung: 'searchPanel' }])
+    expect(rungEventsOf(rig)).toEqual([{ type: 'escapePressed', rung: 'searchWindow' }])
   })
 
   it('NFR-010: an Esc spent on a rung owes one frame', () => {
@@ -386,7 +386,7 @@ describe('isBrowserDefaultStopped: the browser keeps an Esc only when no rung co
     { rung: 'confirmation', standing: { question: true } },
     { rung: 'propertiesPanel', standing: { propertiesPanel: true } },
     { rung: 'tooltip', standing: { tooltip: true } },
-    { rung: 'searchPanel', standing: { searchPanel: true } },
+    { rung: 'searchWindow', standing: { searchWindow: true } },
     { rung: 'selection', standing: { selection: true } },
   ])('IN-4: with only the $rung rung standing, the Esc stops the browser default', ({ standing }) => {
     expect(isBrowserDefaultStopped(rigOf(standing).parts, ESC)).toBe(true)
