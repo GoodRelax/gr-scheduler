@@ -17,11 +17,12 @@ import { delayDiagnosisReportFileNameOf, delayReportTableRows } from '../../src/
 import type { Document } from '../../src/entity/document-model/document/document'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { dateTextOf, dayOf, finishSideDayOf } from '../../src/entity/document-model/schedule/calendar-day'
-import { diagnoseDelay, searchRowsOf, workingCalendarOf, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
+import { diagnoseDelay, isDelayed, progressPointDayOf, proposeDelayFixes, searchRowsOf, workingCalendarOf, type ScheduleData, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { itemAtPointer } from '../../src/entity/layout-engine/item-hit-area/item-hit-area'
 import { actualLastDay } from '../../src/entity/document-model/schedule/working-calendar'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { lateWorkingDaysOf } from '../../src/use-case/find-delays/find-delays'
 import { editDocument, type DocumentCommand, type SettingsLimits } from '../../src/use-case/edit-document/edit-document'
 import { pointAnswering, scanGrabAreas, sizesOrSeam } from '../unit/cr-430-bench'
 import { actualBox, dayUnder, drawnTask, frameOf, planBox, xOfDay } from '../unit/cr-430-stage'
@@ -532,7 +533,7 @@ const ALLOWED_READERS: readonly AllowedReader[] = [
 
 const SOURCE_ROOT = join(process.cwd(), 'src')
 const READER_CALL = /\b(dayOf|dateText)\(([^()]|\(([^()]|\([^()]*\))*\))*\)/g
-const SIDED_COLUMN = /finish|Finish|stop|statusDate|deadline|lastDay|start|Start/
+const SIDED_COLUMN = /finish|Finish|stop|statusDate|deadline|lastDay|start|Start|resume|Resume/
 
 /** @purity non-pure */
 function sourceFiles(directory: string): readonly string[] {
@@ -592,6 +593,104 @@ describe('Scenario Outline: A milestone dragged into a day column lands on that 
         expect(daysAround(built, markerX(built, SHIP))).toEqual(LEFT_EDGE_OF_ENTERED)
       })
     }
+  }
+})
+
+// Why: R28: the delay diagnosis reads the status date on the finish side, as the hint and the search do (UC-006, FR-130).
+const POUR = 6
+const LATER = 7
+
+/** @purity pure */
+function diagnosedDocumentOf(kind: Kind): Document {
+  return asDocument({
+    tasks: [
+      taskRow(DESIGN, { name: 'Design', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-06') }),
+      taskRow(POUR, { name: 'Pour', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-07'), actualStart: `2027-01-04T${kind.startTime}`, percentComplete: 30 }),
+      taskRow(LATER, { name: 'Later', start: `2027-01-11T${kind.startTime}`, finish: endOf(kind, '2027-01-13') }),
+      taskRow(BUILD, { name: 'Build', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-14'), actualStart: `2027-01-04T${kind.startTime}`, percentComplete: 10 }),
+    ],
+    project: {
+      startDate: `2027-01-01T${kind.startTime}`, defaultStartTime: kind.startTime, defaultFinishTime: kind.finishTime,
+      statusDate: endOf(kind, ENTERED),
+    },
+    scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
+    settings: { isTimeOfDayVisible: false, scrollPosition: JANUARY_SCROLL },
+  })
+}
+
+/** @purity pure */
+function diagnosedLateDays(document: Document): ReadonlyMap<number, number> {
+  const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+  if (!('delays' in report)) throw new Error('premise: the delay is diagnosed')
+  return new Map(report.delays.map((one) => [one.taskUid, one.delayWorkingDays]))
+}
+
+// Spec: FR-130, UC-006, IMPS-766, WT-4
+describe('Scenario: The delay diagnosis reads the status date as the tooltip and the delay search read it (R28)', () => {
+  for (const kind of [NORMAL, MIDNIGHT_8]) {
+    it(`defaultFinishTime ${kind.finishTime}, status date ${endOf(kind, ENTERED)}: the late tasks and their days are those the tooltip and the search give`, () => {
+      const document = diagnosedDocumentOf(kind)
+      const statusDay = finishSideDayOf(document.scheduleData.project?.statusDate)
+      expect(statusDay === null ? null : dateTextOf(statusDay), 'premise: the status date is 2027-01-08').toBe(ENTERED)
+      const hinted = new Map((document.scheduleData.tasks ?? []).flatMap((task) => {
+        const days = lateWorkingDaysOf(task, document.scheduleData, statusDay)
+        return days === null ? [] : [[task.uid, days] as const]
+      }))
+      expect([...hinted.keys()].sort(), 'premise: Design and Pour are late, Later and Build are not').toEqual([DESIGN, POUR])
+      expect(diagnosedLateDays(document)).toEqual(hinted)
+    })
+  }
+
+  it('the 17:00:00 document and the 00:00:00 document of the same day give the same diagnosis', () => {
+    const strip = (document: Document): string => JSON.stringify(diagnoseDelay(document, workingCalendarOf(document.scheduleData)),
+      (_key, value: unknown) => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) ? 'date' : value))
+    expect(strip(diagnosedDocumentOf(MIDNIGHT_8))).toBe(strip(diagnosedDocumentOf(NORMAL)))
+  })
+})
+
+// Why: VS-5 moves the status date to the last actual day and keeps the held time (IMPS-680); a held 00:00:00 is 24:00,
+// so the day moves to the day after (onDay), and the status date reads back as the actual day.
+// Spec: VS-5, IMPS-680, IMPS-766
+describe('Scenario: A fix that moves a held 00:00:00 status date writes the day after, so the status date reads back as the day asked (VS-5)', () => {
+  for (const kind of [NORMAL, MIDNIGHT_8]) {
+    it(`defaultFinishTime ${kind.finishTime}: the status date moves to the actual start 2027-01-07 and reads back as 2027-01-07`, () => {
+      const document = asDocument({
+        tasks: [taskRow(DESIGN, { name: 'Design', start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'), actualStart: '2027-01-07T08:00:00', percentComplete: 10 })],
+        project: { startDate: `2027-01-01T${kind.startTime}`, defaultStartTime: kind.startTime, defaultFinishTime: kind.finishTime, statusDate: endOf(kind, '2027-01-05') },
+        scheduleData: { scheduleDataTimeZone: { utcOffset: '+09:00' } },
+      })
+      const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+      if (!('delays' in report)) throw new Error('premise: the delay is diagnosed')
+      const rows = proposeDelayFixes(document as unknown as Parameters<typeof proposeDelayFixes>[0], report, [])
+      const moved = [...JSON.stringify(rows).matchAll(/"statusDate":"([^"]+)"/g)].map((hit) => hit[1])
+      expect(moved.length, 'premise: VS-5 proposes to move the status date').toBeGreaterThan(0)
+      expect(new Set(moved)).toEqual(new Set([endOf(kind, '2027-01-07')]))
+      expect(moved.map((one) => shownDay(one, finishSideDayOf))).toEqual(moved.map(() => '2027-01-07'))
+    })
+  }
+})
+
+// Spec: T-021b, T-022, IMPS-766, WT-5
+describe('Scenario: The late check and the progress line read a held 00:00:00 as the day before (isDelayed, progressPointDayOf)', () => {
+  const bareTask = (part: Record<string, unknown>): Task => taskRow(9, part) as unknown as Task
+  const dayText = (day: ReturnType<typeof dayOf>): string | null => (day === null ? null : dateTextOf(day))
+  for (const kind of [NORMAL, MIDNIGHT_8]) {
+    it(`defaultFinishTime ${kind.finishTime}: a milestone on 2027-01-05 is late on 2027-01-06; a task in progress ending 2027-01-06 is late on 2027-01-07`, () => {
+      const milestone = bareTask({ start: endOf(kind, '2027-01-05'), finish: endOf(kind, '2027-01-05'), milestone: true })
+      const running = bareTask({ start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-06'), actualStart: `2027-01-04T${kind.startTime}` })
+      const day = (text: string): ReturnType<typeof dayOf> => finishSideDayOf(text)
+      expect([isDelayed(milestone, day(endOf(kind, '2027-01-05'))), isDelayed(milestone, day(endOf(kind, '2027-01-06')))]).toEqual([false, true])
+      expect([isDelayed(running, day(endOf(kind, '2027-01-06'))), isDelayed(running, day(endOf(kind, '2027-01-07')))]).toEqual([false, true])
+    })
+
+    it(`defaultFinishTime ${kind.finishTime}: the progress line of a task stopped on 2027-01-05 stands on 2027-01-06; a milestone not started on 2027-01-05 stands on its day`, () => {
+      const stopped = bareTask({ start: `2027-01-04T${kind.startTime}`, finish: endOf(kind, '2027-01-12'), actualStart: `2027-01-04T${kind.startTime}`, stop: endOf(kind, '2027-01-05') })
+      const milestone = bareTask({ start: endOf(kind, '2027-01-05'), finish: endOf(kind, '2027-01-05'), milestone: true })
+      const statusDay = finishSideDayOf(endOf(kind, ENTERED))
+      if (statusDay === null) throw new Error('premise: the status date reads')
+      expect(dayText(progressPointDayOf(stopped, statusDay))).toBe('2027-01-06')
+      expect(dayText(progressPointDayOf(milestone, statusDay))).toBe('2027-01-05')
+    })
   }
 })
 
