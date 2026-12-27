@@ -1762,6 +1762,9 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
     propertyPanelWidthSettled: [
       { effect: 'storePropertyPanelWidth' },
     ],
+    helpEntryPressed: [
+      { guard: [{ in: 'helpDisplayStateMachine.hidden' }] },
+    ],
   },
   guards: {
     hasCalendarDraftRefusal: (values, _event) => SCREEN_VALUES_GUARDS.hasCalendarDraftRefusal(values),
@@ -1834,6 +1837,7 @@ type ScreenValuesTableParts = {
     readonly themePreferenceChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'themePreferenceChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
     readonly guideCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'guideCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
     readonly propertyPanelWidthSettled: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'propertyPanelWidthSettled' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+    readonly helpEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
   }
 }
 // </generated>
@@ -2004,7 +2008,7 @@ const ARMING_AND_CURSOR_HANDLERS = screenArmingAndCursorHandlersOf(SCREEN_FILE_T
 const DISPLAY_HANDLERS = screenDisplayHandlersOf(SCREEN_FILE_TOOLS)
 
 // Why: a table, not a switch that would cross the size band; the mapped type still refuses a missing event.
-const HANDLERS: ScreenStepsByEvent = {
+const HANDLERS: Omit<ScreenStepsByEvent, TableEvent['type']> = {
   ...WINDOW_HANDLERS,
   ...SURFACE_HANDLERS,
   ...TEXT_ENTRY_SURFACE_HANDLERS,
@@ -2033,7 +2037,7 @@ const TABLE_PARTS = {
 /** @purity pure */
 function stepOf(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
   if (TABLE_EVENT_TYPES.has(event.type)) return stepByTable(REGION_TABLE, TABLE_PARTS, values, event as TableEvent)
-  const handler = HANDLERS[event.type] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
+  const handler = (HANDLERS as Readonly<Record<string, unknown>>)[event.type] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
   return handler(values, event)
 }
 

@@ -687,6 +687,21 @@
       "note": {
        "ja": "`propertyPanelWidth` を書き換える"
       }
+     },
+     "helpEntryPressed": {
+      "guard": [
+       {
+        "in": "helpDisplayStateMachine.hidden"
+       }
+      ],
+      "evidence": [
+       "FR-036",
+       "FR-038",
+       "S-434"
+      ],
+      "note": {
+       "ja": "`helpLanguage` に `screenLanguage` を写す —— ヘルプを開くたびに、画面の言語から始める。残すのは升の副作用 `seedHelpLanguage`"
+      }
      }
     }
    },
