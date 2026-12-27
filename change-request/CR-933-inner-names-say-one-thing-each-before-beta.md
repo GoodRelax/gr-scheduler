@@ -150,8 +150,8 @@ CR-930 と同じく、状態の作り直し（CR-928 の波）が `develop` に�
 
 | PR | 中身 | 量（写しの木の実測） | 見積もり |
 | --- | --- | --- | --- |
-| A | N3・N4・N1（型の名と `drawn` と小さい束） | 613 か所 | 道具と生成 30 分、5.3 節の手と読み直し 1.5 時間、全体の試験と Verifier 1 時間 |
-| B | N2（単位）と関わる名の `add` | 782 か所 | 道具と生成 20 分、`RS-51` の指紋と読み直し 40 分、全体の試験と Verifier 1 時間 |
+| A | N3・N4・N1（型の名と `drawn` と小さい束）と N1 の `add` 1 行 | 613 か所 | 道具と生成 30 分、5.3 節の手と読み直し 1.5 時間、全体の試験と Verifier 1 時間 |
+| B | N2（単位）と N2 の `add` 8 行 | 782 か所 | 道具と生成 20 分、`RS-51` の指紋と読み直し 40 分、全体の試験と Verifier 1 時間 |
 
 A と B は名が重ならないので、どちらを先にしてもよい。  
 1 本にまとめるなら約 4 時間。  
@@ -213,7 +213,8 @@ bash .claude/skills/spec-graph-check/check.sh
 ```
 
 ⚠️ PR を 2 本に分けるとき: 表の写しを `group` の列で分け（A = N3・N4・N1、B = N2）、道具の `MAP_TSV` を写しに向けて 2 回当てる。  
-`cr-933-related.tsv` の `add` は B（N2）の名だけなので、A では `add` の行を除く。  
+`cr-933-related.tsv` の `add` 9 行のうち 8 行は B（N2）の名なので、A ではその 8 行を除く。  
+ただし `data-search-open-field` → `data-search-property-row-to-open` の 1 行は N1（DFC-4085、`SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE` の値）の名なので、この 1 行だけは A で当て、B では除く（除くと属性の値がどちらの PR でも替わらない）。  
 ⚠️ 道具は検査の基準線 2 本（`.claude/skills/spec-graph-check/function-size-baseline.txt`・`ruling-landed-baseline.txt`）の名も替える（数は変わらない）。  
 基準線は Integrator の持ち物なので、PR の報告に書いて Integrator に確かめてもらう。  
 ⚠️ `docs/development-records/test-inventory.md` は `npm run gen:tests` が刷り直す（生成物）。
