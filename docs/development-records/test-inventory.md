@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 611 | 7767 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 612 | 7780 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 223 | 1479 | 2 | 0 | 0 | 0 |
+| `system` | TS-3 | - | 224 | 1480 | 2 | 0 | 0 | 0 |
 | `unit` | TS-6 | - | 325 | 5369 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1188 | 14743 | 12 | 1 | 14 | 4 |
+| **all** | | | 1190 | 14757 | 12 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -765,6 +765,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-924-rs-112-and-rs-113-count-only-what-enters.contract.test.ts` | 11 | - | - | - | IV-2, MG-4, MG-5, RS-112, RS-113, S-12, S-13, S-14, S-15, U-62 | - | - | - | - |
 | `tests/contract/cr-927-scn-183-185-an-ai-handed-import-that-breaks-is-told.contract.test.ts` | 6 | - | - | - | AM-8, IF-3, OP-20, RD-3, RD-4, RS-15, RS-75 | - | - | - | - |
 | `tests/contract/cr-928-file-flow-asks-qn-5-after-broken-spots-and-carries-every-effect-argument.contract.test.ts` | 4 | FR-155, FR-382 | VT-2 | T-290 | DI-4, MM-1, MM-2, OP-3, OP-4, OP-13, OP-15, OP-19, QN-5, SF-16 | - | - | - | - |
+| `tests/contract/cr-931-a-deleted-exception-day-moves-no-other-days-time.contract.test.ts` | 13 | - | - | - | AT-71, CM-39, WT-6, WT-7, WT-10 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1108,6 +1109,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-920-c1-an-embedded-document-with-offsets-converts-at-startup.test.ts` | 1 | - | - | T-024 | BT-1, IC-2, RS-112 | - | - | - | - |
 | `tests/system/cr-924-a-merge-lands-and-tells-the-kept-profile.test.ts` | 2 | - | - | - | AM-8, IC-72, IC-95, MG-4, MG-12, MG-14, OP-20, RS-115, S-7 | - | - | - | - |
 | `tests/system/cr-929-scn-187-the-span-picture-is-the-same-at-any-zoom.test.ts` | 2 | FR-025, UC-017 | - | - | AM-13, IO-3, IO-4, IX-12, IX-13, S-655, S-656, U-32, ZO-12 | - | - | - | - |
+| `tests/system/cr-931-a-refused-holiday-day-goes-back-to-the-held-day.test.ts` | 1 | - | - | T-214 | CE-22, IV-14, RS-87, WC-4 | - | - | - | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010, UC-018 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |
