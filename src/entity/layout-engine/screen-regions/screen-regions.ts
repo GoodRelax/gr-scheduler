@@ -192,6 +192,11 @@ function headRunFloorPx(drawnWidthPx: number, taskGroupCount: number): number {
 
 const DRAWN_AT_RATIO = '__drawnAtDisplayRatio'
 
+/** @purity pure */
+export function drawnTaskGroupPanelWidthOf(settings: DocumentSettings, taskGroupCount: number): number {
+  return headRunFloorPx(taskGroupPanelWidthPxOf(drawnSettingsOf(settings)), taskGroupCount)
+}
+
 // Spec: VG-3, IMPS-802, DS-5, IMPS-1224, IMPS-1225, IMPS-1226, IMPS-1227, IMPS-1252, IMPS-1253
 // Trap: the stored values are never rewritten (FR-039 MUST NOT). Each drawing side
 // multiplies the STORED settings once on its way in; none of them scales a scaled value.
@@ -249,7 +254,7 @@ export function regionsFromScreen(
   const canvasTop = headerHeight + (env.topBandHeight ?? 0)
   const canvas = rect(0, canvasTop, env.width, env.height - canvasTop)
 
-  const titleWidth = headRunFloorPx(taskGroupPanelWidthPxOf(drawn), taskGroupCount)
+  const titleWidth = drawnTaskGroupPanelWidthOf(settings, taskGroupCount)
   const propsWidth = env.propertyPanelWidth
   const bandHeight = rulerBandHeightOf(drawn)
   const bar = env.scrollbarThickness
