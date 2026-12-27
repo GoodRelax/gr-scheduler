@@ -220,7 +220,7 @@ describe('MG-4 through the Agent API (AM-8, IMPS-905)', () => {
     const told = await answeredMerge(built)
     const answer = (await asked) as { readonly isAccepted: boolean; readonly pendingQuestion?: string }
     expect(answer.isAccepted).toBe(true)
-    expect(answer.pendingQuestion).toBe('U-61')
+    expect(answer.pendingQuestion).toBe('openAsQuestion')
     expect(uidsOf(built)).toEqual([1, 2, 3])
     expect(told).toContain(kept('プロジェクト名'))
     expect(heard.length, 'AG-12: the landed merge is delivered to the watcher').toBeGreaterThan(0)
