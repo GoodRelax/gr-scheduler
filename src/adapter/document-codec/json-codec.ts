@@ -383,7 +383,7 @@ export function documentFromJson(
   const { refusal: versionRefusal, formatVersion } = versionReading(parsed, greatestKnownSchemaVersion)
   if (versionRefusal !== null) return versionRefusal
 
-  const own = withNamespaceNoteRenamed(withHalfFitDayRangePaired(withOwnRootKeys(parsed, greatestKnownSchemaVersion)))
+  const own = withNamespaceNoteRenamed(withHalfFitDayRangePaired(withSettingsDaysAsRead(withOwnRootKeys(parsed, greatestKnownSchemaVersion))))
   const faults: JsonFault[] = []
   collectSchemaFaults(withHighlightDaysAsJudged(own), faults)
   const isNewer = formatVersion === 'newerThanKnown'
@@ -471,6 +471,24 @@ function withHighlightDaysAsJudged(parsed: unknown): unknown {
   if (!isObject(parsed) || !isObject(data) || !Array.isArray(boxes)) return parsed
   const judged = boxes.map(/** @purity pure */ (box: unknown) => (isObject(box) ? { ...box, ...dayAsJudged(box, 'firstDay'), ...dayAsJudged(box, 'lastDay') } : box))
   return { ...parsed, scheduleData: { ...data, highlightBoxes: judged } }
+}
+
+const SETTINGS_DAY_KEYS: ReadonlySet<string> = new Set(['firstDay', 'lastDay', 'leftEdgeDay'])
+
+// Why: a settings or Column Filter day drops its offset and fraction, keeps its day, and is not counted (IMPS-764).
+/** @purity pure */
+function withSettingsDaysAsRead(parsed: unknown): unknown {
+  const settings = isObject(parsed) ? parsed[SETTINGS_GROUP] : undefined
+  if (!isObject(parsed) || !isObject(settings)) return parsed
+  return { ...parsed, [SETTINGS_GROUP]: settingsDaysRead(settings) }
+}
+
+/** @purity pure */
+function settingsDaysRead(value: unknown, key = ''): unknown {
+  if (typeof value === 'string') return SETTINGS_DAY_KEYS.has(key) ? (convertedDateTimeOf(value, 0, 0, true).text ?? value) : value
+  if (Array.isArray(value)) return value.map(/** @purity pure */ (item: unknown) => settingsDaysRead(item))
+  if (!isObject(value)) return value
+  return Object.fromEntries(Object.entries(value).map(/** @purity pure */ ([name, inner]) => [name, settingsDaysRead(inner, name)]))
 }
 
 /** @purity pure */

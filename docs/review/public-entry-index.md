@@ -1537,6 +1537,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `takeInHandedDocument` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#takeInHandedDocument` | -- | async function takeInHandedDocument( hands: DocumentFileFlowHands, flow: OpeningFlow, incoming: Document, firstReading?: HandedFirstReading, onAsked: (asked:... |
 | `asOpenedForTheCheck` | file only | function | `src/framework/single-html-shell/document-intake.ts#asOpenedForTheCheck` | -- | function asOpenedForTheCheck(incoming: Document): Document |
 | `BrokenIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#BrokenIntake` | -- | interface BrokenIntake |
+| `convertedAsOpened` | file only | function | `src/framework/single-html-shell/document-intake.ts#convertedAsOpened` | -- | function convertedAsOpened(incoming: Document): ConvertedDateTimes |
 | `ConvertedDateTimes` | file only | interface | `src/framework/single-html-shell/document-intake.ts#ConvertedDateTimes` | -- | interface ConvertedDateTimes |
 | `decodedDocument` | file only | function | `src/framework/single-html-shell/document-intake.ts#decodedDocument` | -- | function decodedDocument( format: ExchangeFormat, text: string, current: Document, known: { readonly greatestKnownVersion: string; readonly containerOrder: r... |
 | `DecodedIntake` | file only | interface | `src/framework/single-html-shell/document-intake.ts#DecodedIntake` | -- | interface DecodedIntake |
@@ -1652,7 +1653,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ShowPointerShape` | file only | type | `src/framework/single-html-shell/pointer-shape.ts#ShowPointerShape` | -- | type ShowPointerShape = (shape: PointerShape \| null) => void |
 | `STACK_SAFETY_CAP_REASON` | file only | const | `src/framework/single-html-shell/outcome-notices-and-questions.ts#STACK_SAFETY_CAP_REASON` | -- | const STACK_SAFETY_CAP_REASON: NoticeReason = 'RS-24' |
 | `standingNoticesIn` | file only | function | `src/framework/single-html-shell/screen-session-queries.ts#standingNoticesIn` | -- | function standingNoticesIn(session: ScreenSession): readonly StandingNotice[] |
-| `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = \| Extract<NoticeReason, 'RS-15' \| 'RS-21' \| 'RS-25' \| 'RS-26' \| 'RS-51' \| 'RS-52' \| 'RS-63' \| 'RS-64' \| 'RS-67'> \| ImportRefusalRo... |
+| `StartupNoticeReason` | file only | type | `src/framework/single-html-shell/frame-loop.ts#StartupNoticeReason` | -- | type StartupNoticeReason = \| Extract<NoticeReason, 'RS-15' \| 'RS-21' \| 'RS-25' \| 'RS-26' \| 'RS-51' \| 'RS-52' \| 'RS-63' \| 'RS-64' \| 'RS-67' \| 'RS-112'> \| Impo... |
 | `UnstoredZoom` | file only | interface | `src/framework/single-html-shell/frame-loop.ts#UnstoredZoom` | -- | interface UnstoredZoom |
 | `watchScrollbarProbe` | file only | function | `src/framework/single-html-shell/frame-loop.ts#watchScrollbarProbe` | -- | function watchScrollbarProbe(probe: Element, probeOuterPx: number, startupDefaultPx: number, floorPx: number, onThickness: () => void): () => number |
 | `WATERMARK_UNLOCK_DIGEST` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_UNLOCK_DIGEST` | -- | const WATERMARK_UNLOCK_DIGEST: |
@@ -2929,4 +2930,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1317 name(s) leave through a public entry (687 of them published by table T-064), 1337 more are exported by a file and not by its entry.
+Totals: 1317 name(s) leave through a public entry (687 of them published by table T-064), 1338 more are exported by a file and not by its entry.

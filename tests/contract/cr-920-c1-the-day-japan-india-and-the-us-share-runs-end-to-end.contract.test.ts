@@ -315,6 +315,30 @@ describe('IMPS-764 with IMPS-2110: a Highlight Box day with an offset opens with
   })
 })
 
+describe('IMPS-764: a settings day and a Column Filter day with an offset open with the offset dropped, uncounted', () => {
+  it('fitDayRange, scrollPosition.leftEdgeDay and the search window filter keep their days, and RS-112 counts only the task start', async () => {
+    const built = await shellStage({ document: japan() })
+    const base = japan()
+    const file = {
+      ...base,
+      scheduleData: { ...base.scheduleData, tasks: base.scheduleData.tasks?.map((one) => ({ ...one, start: '2027-01-13T09:00:00+09:00' })) },
+      documentSettings: {
+        ...base.documentSettings,
+        fitDayRange: { type: 'fixed', firstDay: '2027-01-18-08:00', lastDay: '2027-01-31Z' },
+        scrollPosition: { type: 'fixed', leftEdgeDay: '2027-01-20+05:30', leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: HERE_TASK_GROUP, topEdgeTaskGroupOffsetPercent: 0 },
+        tableWindows: { searchWindow: { columnFilters: [{ type: 'dateRange', column: 'start', firstDay: '2027-01-18-08:00', lastDay: '2027-01-19Z' }] } },
+      },
+    } as unknown as Document
+    const told = await replacedBy(built, 'settings-days.json', jsonBytes(file))
+    const settings = built.loop.document().documentSettings
+    expect(settings?.fitDayRange).toEqual({ type: 'fixed', firstDay: '2027-01-18', lastDay: '2027-01-31' })
+    expect(settings?.scrollPosition?.type === 'fixed' ? settings.scrollPosition.leftEdgeDay : null).toBe('2027-01-20')
+    const filter = settings?.tableWindows?.searchWindow?.columnFilters?.[0]
+    expect(filter?.type === 'dateRange' ? [filter.firstDay, filter.lastDay] : null).toEqual(['2027-01-18', '2027-01-19'])
+    expect(told).toContain('時差か小数秒の付いた日時 1 個を')
+  })
+})
+
 describe('MG-15: a merge whose values all carry offsets converts them from their offsets and tells no RS-113', () => {
   it('Probe +05:30 runs 12:30 to 20:30 in Japan, RS-112 counts 2 and RS-113 is not listed', async () => {
     const built = await shellStage({ document: japan() })

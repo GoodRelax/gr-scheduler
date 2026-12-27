@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 579 | 7411 | 10 | 0 | 12 | 5 |
+| `contract` | TS-5 | VT-2 | 579 | 7412 | 10 | 0 | 12 | 5 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 216 | 1460 | 2 | 0 | 0 | 1 |
+| `system` | TS-3 | - | 217 | 1461 | 2 | 0 | 0 | 1 |
 | `unit` | TS-6 | - | 301 | 5177 | 1 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1123 | 14172 | 13 | 1 | 14 | 7 |
+| **all** | | | 1124 | 14174 | 13 | 1 | 14 | 7 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -720,7 +720,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-920-c1-imps-2110-an-offset-or-fractional-seconds-is-converted-on-open.contract.test.ts` | 26 | FR-156, FR-341 | - | T-036, T-103, T-233 | IV-14, NT-5, RS-50, RS-112, RS-113, U-62 | - | - | - | - |
 | `tests/contract/cr-920-c1-imps-764-an-ai-command-date-time-is-converted.contract.test.ts` | 5 | - | - | - | IV-14 | - | - | - | - |
 | `tests/contract/cr-920-c1-imps-764-one-function-converts-every-date-time.contract.test.ts` | 19 | - | - | T-108 | IV-14, MG-15 | - | - | - | - |
-| `tests/contract/cr-920-c1-the-day-japan-india-and-the-us-share-runs-end-to-end.contract.test.ts` | 22 | FR-156, FR-341 | - | - | IC-71, IC-72, IC-73, IV-10, IV-14, MG-4, MG-15, OPQ-25, RS-50, RS-112, RS-113 | - | - | - | - |
+| `tests/contract/cr-920-c1-the-day-japan-india-and-the-us-share-runs-end-to-end.contract.test.ts` | 23 | FR-156, FR-341 | - | - | IC-71, IC-72, IC-73, IV-10, IV-14, MG-4, MG-15, OPQ-25, RS-50, RS-112, RS-113 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1051,6 +1051,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-874-esc-in-three-fields-on-the-built-page.test.ts` | 4 | - | - | T-103, T-283 | IF-9, IN-4, WM-9 | - | - | - | - |
 | `tests/system/cr-903-the-scrollbar-thickness-follows-the-environment.test.ts` | 1 | - | - | T-025, T-206 | S-205, U-21 | - | - | - | - |
 | `tests/system/cr-909-drawn-name-boxes.test.ts` | 11 | FR-003, FR-025, FR-049, FR-080, FR-093, FR-383 | - | - | IC-3, IO-3, IO-4, IO-6, OC-1, OC-6, OP-19, S-228, S-246 | - | - | - | - |
+| `tests/system/cr-920-c1-an-embedded-document-with-offsets-converts-at-startup.test.ts` | 1 | - | - | T-024 | BT-1, IC-2, RS-112 | - | - | - | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |

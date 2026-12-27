@@ -273,12 +273,18 @@ export function withDateTimesConverted(incoming: Document, toZone: string, fromM
   return { document: { ...incoming, scheduleData }, count: told.length, told: value, zoneConverted: found.length - told.length }
 }
 
+// Spec: IMPS-764, IMPS-2110, BT-1
+/** @purity pure */
+export function convertedAsOpened(incoming: Document): ConvertedDateTimes {
+  const zone = scheduleDataZoneKeyOf(incoming.scheduleData)
+  return withDateTimesConverted(incoming, zone, zoneClockOf(zone).offsetMinutes)
+}
+
 // Spec: IMPS-764
 // Why: the check before the choice reads the values as the opening would, and keeps nothing it converted (IV-14).
 /** @purity pure */
 export function asOpenedForTheCheck(incoming: Document): Document {
-  const zone = scheduleDataZoneKeyOf(incoming.scheduleData)
-  return withDateTimesConverted(incoming, zone, zoneClockOf(zone).offsetMinutes).document
+  return convertedAsOpened(incoming).document
 }
 
 // Spec: CV-3, BO-2
