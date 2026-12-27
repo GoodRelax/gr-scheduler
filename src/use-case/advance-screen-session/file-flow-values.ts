@@ -716,7 +716,7 @@ function isWriteBeforeFix(writeForm: FileFlowWriteForm): boolean {
   return writeForm.kind === 'beforeFixOverwrite' || writeForm.kind === 'beforeFixBackup'
 }
 
-// Spec: IMPS-1053, IMPS-1054, IMPS-986
+// Spec: IMPS-1053, IMPS-1054, IMPS-986, OP-4, QN-5, OP-13, OP-19
 /** @purity pure */
 function askedQuestionOf(
   values: FileFlowValues,
@@ -736,7 +736,7 @@ function askedQuestionOf(
   }
 }
 
-// Spec: T-290, OP-3, OP-4, OP-15, MM-1, MM-2, FR-382, IC-170
+// Spec: T-290, OP-3, OP-4, OP-15, MM-1, MM-2, MM-4, FR-382, IC-170, RD-4, IMPS-2015, IMPS-2016, IMPS-2020
 /** @purity pure */
 function importAnswerOf(
   values: FileFlowValues,
@@ -826,7 +826,7 @@ const FILE_FLOW_PARTS: FileFlowValuesTableParts = {
   },
 }
 
-// Spec: SF-2, SF-8, SF-12, T-290
+// Spec: SF-2, SF-8, SF-12, T-290, OP-2, OP-8, OP-13, MG-9a, IMPS-900, IMPS-2014, IMPS-2017, FR-100, ZE-4, IMPS-978, IMPS-979, IMPS-1404
 /** @purity pure */
 export function stepFileFlowValues(values: FileFlowValues, event: FileFlowValuesEvent): FileFlowStep {
   return stepByTable(REGION_TABLE, FILE_FLOW_PARTS, values, event)
