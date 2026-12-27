@@ -27,7 +27,7 @@
 ### ③ 問わずに決めたこと（推奨と根拠）
 
 1. **`LM-19` の行は消さず、赤のまま残す**（BOSS-Coordinator の頼みと `JDG-4686` の「`LM-19` の行は赤のまま残る」）。⛔ の 2 文（条項は下げない、条項を実測に合わせて書き換えない）も残す。
-2. **β の前に直す物は、`JDG-4686` の a が名指した 3 行（`IMPS-2052`・`IMPS-2055`・`IMPS-2057`）だけを書いた。** 裁定は「暦の索引と日付の読みを 1 回の計算で 1 度にする」も挙げるが、表 T-743 にその行の番号が無いので、番号では書かない。
+2. **β の前に直す物は、`JDG-4686` の a が挙げた 4 つを書いた。** 表 T-743 に行のある 3 つ（`IMPS-2052`・`IMPS-2055`・`IMPS-2057`）は番号で、行の無い 4 つ目（暦の索引と日付の読みを 1 回の計算で 1 度だけ作る）は言葉で書いた（BOSS-Coordinator の所見）。
 3. **uc-003 の試験の段の札は `SCN-82 UC-016.OK` にした。** BOSS-Coordinator の頼みは「SCN-82 に合わせる」だけだが、`SCN-82` の道は `@UC-016.OK` なので、札の道の名もそろえた。
 
 ---
@@ -37,7 +37,7 @@
 | 欄 | 前 | 後 |
 | --- | --- | --- |
 | 内容の 2 文目 | ⭐ β を出す前に直す —— **フレーム時間の実測は…** | ⭐ ズーム（表 T-023 の `MK-2`）と掴んで動かす操作（表 T-043 の `PG-8`）は満たさないまま β を出し、満たす直しは β の後に行う（`JDG-4686`）—— **フレーム時間の実測は…** |
-| 方針の 1 文目 | ⭐ β を出す前に性能を直し、`NFR-002` / `NFR-003` を満たす。 | ⭐ β を出す前に直すのは、仕様が既に決めたのに実装が守っていない所だけである（`NFR-002` の 表 T-743 の `IMPS-2052`・`IMPS-2055`・`IMPS-2057`、`JDG-4686` の a）。<br>⭐ ズーム（`MK-2`）と掴んで動かす操作（`PG-8`）は `NFR-002` / `NFR-003` を満たさないまま β を出す。<br>ズームの身振りのあいだ持っている絵を拡大縮小して見せる直しと、掴んで動かすあいだ動いたタスクだけを作り直す直しは、β の後に回す（`JDG-4686`）。<br>本行は消さず、赤のまま残る。 |
+| 方針の 1 文目 | ⭐ β を出す前に性能を直し、`NFR-002` / `NFR-003` を満たす。 | ⭐ β を出す前に直すのは、仕様が既に決めたのに実装が守っていない 3 か所（`NFR-002` の 表 T-743 の `IMPS-2052`・`IMPS-2055`・`IMPS-2057`）と、暦の索引と日付の読みを 1 回の計算で 1 度だけ作ることの 4 つだけである（`JDG-4686` の a）。<br>⭐ ズーム（`MK-2`）と掴んで動かす操作（`PG-8`）は `NFR-002` / `NFR-003` を満たさないまま β を出す。<br>ズームの身振りのあいだ持っている絵を拡大縮小して見せる直しと、掴んで動かすあいだ動いたタスクだけを作り直す直しは、β の後に回す（`JDG-4686`）。<br>本行は消さず、赤のまま残る。 |
 
 ほかの文（実測、測り方、⛔ の 2 文、パンの例外、直し方は 表 T-743、行き先の測り分け）は変えない。
 
@@ -53,9 +53,10 @@
 
 英語:
 
-> - In a large schedule of about 1000 tasks, drawing does not reach the 60 fps target while you zoom or drag a task. In Microsoft Edge on a notebook PC (2026-12-28, the median of 3 runs), zooming ran at 43 fps and dragging a task at 39 fps. Scrolling and panning run above 60 fps. A version after the beta makes zooming and dragging a task faster.
+> - In a large schedule of about 1000 tasks, zooming and dragging a task do not reach the 60 fps target. In Microsoft Edge on a notebook PC (2026-12-28, the median of 3 runs), zooming ran at 43 fps and dragging a task at 39 fps. Scrolling and panning run above 60 fps. A version after the beta makes zooming and dragging a task faster.
 
 - 前の β のリリースノート（`docs/release-notes/Beta-20261220T190632Z-ja.md:37`・`Beta-20261220T190632Z.md:37`）の 1 行目は、同じ制約を 5 回の中央値（2026-12-21）で言っている。入れるときは、その行をこの文で置き換える（2 行並べない）。
+- ⚠️ スクロールとパンの文（「60 fps を超えている」・「run above 60 fps」）は、12-30 の値で確かめる。測り直しで 60 fps を下回れば、文を変える。
 - 「ノート PC」は前の β のリリースノートと同じ言い方である。走行 15 の行は機械の名を書いていない（走行 1〜5 の機械は i7-12650H）。12-30 の測り直しで機械を確かめる。
 
 ---
