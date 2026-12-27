@@ -3265,7 +3265,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `RegionTableSource` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#RegionTableSource` | PI-57 | 型。 |
 | `RootBranch` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#RootBranch` | PI-57 | 型。 |
 | `Step` | entry | type | `src/use-case/step-by-table/session-step.ts#Step` | PI-57 | 型。 |
-| `stepByTable` | entry | function | `src/use-case/step-by-table/step-by-table.ts#stepByTable` | PI-57 | 領域の遷移表と手で書く部品で、出来事を 1 段進め、次の状態と副作用の列を返す（表 T-284 の `SS-8`、表 T-249 の `SF-12` 〜 `SF-18`） |
+| `stepByTable` | entry | function | `src/use-case/step-by-table/step-by-table.ts#stepByTable` | PI-57 | 領域の遷移表と手で書く 3 つの表で、出来事を 1 段進め、次の状態と副作用の列を返す（表 T-284 の `SS-8`、表 T-249 の `SF-12` 〜 `SF-18`） |
 | `TableMachine` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#TableMachine` | PI-57 | 型。 |
 | `TableParts` | entry | interface | `src/use-case/step-by-table/step-by-table.ts#TableParts` | PI-57 | 型。 |
 | `TablePartsFor` | entry | type | `src/use-case/step-by-table/step-by-table.ts#TablePartsFor` | PI-57 | 型。 |
