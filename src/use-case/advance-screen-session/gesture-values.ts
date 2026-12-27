@@ -126,7 +126,7 @@ const GESTURE_VALUES_GUARDS = {
     event.pressedOn?.kind === 'taskGroupGrabStrip',
 }
 
-const REGION_TABLE = regionTable<GestureValues, GestureValuesEvent, GestureValuesEffect, GestureValuesGuardName>({
+const REGION_TABLE = regionTable<GestureValues, GestureValuesEvent, GestureValuesEffect, GestureValuesGuardName, GestureValuesTableParts>({
   machines: [
     {
       name: 'pointerPressStateMachine',

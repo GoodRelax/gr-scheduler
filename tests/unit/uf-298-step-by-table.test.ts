@@ -332,6 +332,41 @@ describe('effects', () => {
     expect(build.mock.calls[0]?.[2]).toBe(step.state)
   })
 
+  it('SF-16: an effect part and the root writer get the moved state from before the root write', () => {
+    const seenByEffect: unknown[] = []
+    const seenByWriter: unknown[] = []
+    const step = run(
+      {
+        machines: [
+          machine('a', flat('x'), { go: { x: [{ to: 'x', effect: 'built' }] } }),
+          machine('b', flat('x', 'y'), { go: { x: [{ to: 'y' }] } }),
+        ],
+        root: { go: [{}] },
+      },
+      start(),
+      go,
+      {
+        effects: {
+          built: (_before: S, _event: never, after: S) => {
+            seenByEffect.push({ b: after.b.kind, count: after.count })
+            return { type: 'built' }
+          },
+        },
+        root: {
+          go: (_branch: never, _before: S, _event: never, after: S) => {
+            seenByWriter.push({ b: after.b.kind, count: after.count })
+            return { count: 7 }
+          },
+        },
+      },
+    )
+    expect(seenByEffect).toEqual([{ b: 'y', count: 0 }])
+    expect(seenByWriter).toEqual([{ b: 'y', count: 0 }])
+    expect(types(step.effects)).toEqual(['built'])
+    expect(step.state.b.kind).toBe('y')
+    expect(step.state.count).toBe(7)
+  })
+
   it('SF-16: one step lists the root effect, then each machine as exit, cell, entry, then raised events', () => {
     const states = (name: string, raises?: string): Machine['states'] => ({
       x: { exit: { effect: `${name}-exit`, ...(raises === undefined ? {} : { raises }) } },
@@ -462,6 +497,65 @@ describe('exit, entry and raised events', () => {
     expect([step.state.a.kind, step.state.b.kind, step.state.c.kind]).toEqual(['y', 'y', 'y'])
     expect(types(step.effects)).toEqual(['two', 'three'])
   })
+
+  it('SF-17: two events raised by two machines in one round are both applied, in the order raised', () => {
+    const step = run(
+      {
+        machines: [
+          machine('a', { x: { exit: { raises: 'e2' } }, y: {} }, { go: { x: [{ to: 'y' }] } }),
+          machine('b', { x: {}, y: { entry: { raises: 'e3' } } }, { go: { x: [{ to: 'y' }] } }),
+          machine('c', flat('x', 'y', 'z'), {
+            e2: { x: [{ to: 'y', effect: 'two' }] },
+            e3: { y: [{ to: 'z', effect: 'three' }] },
+          }),
+        ],
+      },
+      start(),
+      go,
+    )
+    expect(step.state.c.kind).toBe('z')
+    expect(types(step.effects)).toEqual(['two', 'three'])
+  })
+
+  it('SF-17: the events raised by the exit and by the entry of one crossing are both applied, exit first', () => {
+    const step = run(
+      {
+        machines: [
+          machine(
+            'a',
+            { x: { exit: { raises: 'e2' } }, y: { entry: { raises: 'e3' } } },
+            { go: { x: [{ to: 'y' }] } },
+          ),
+          machine('b', flat('x', 'y', 'z'), {
+            e2: { x: [{ to: 'y', effect: 'two' }] },
+            e3: { y: [{ to: 'z', effect: 'three' }] },
+          }),
+        ],
+      },
+      start(),
+      go,
+    )
+    expect(step.state.b.kind).toBe('z')
+    expect(types(step.effects)).toEqual(['two', 'three'])
+  })
+
+  it('SF-17: raised events that keep re-entering the raising state throw instead of spinning', () => {
+    // Why: the guard gives up after many rounds, so a step with no stop of its own fails instead of hanging.
+    let rounds = 0
+    const guard = [{ name: 'bounded' }]
+    const looping: Source = {
+      machines: [
+        machine(
+          'a',
+          { x: { exit: { raises: 'back' } }, y: { exit: { raises: 'go' } } },
+          { go: { x: [{ guard, to: 'y' }] }, back: { y: [{ guard, to: 'x' }] } },
+        ),
+      ],
+      root: {},
+      guards: { bounded: () => ++rounds < 100_000 },
+    }
+    expect(() => run(looping, start(), go)).toThrow()
+  })
 })
 
 describe('root writers', () => {
@@ -580,5 +674,36 @@ describe('kept references', () => {
     expect(first).toEqual({ kind: 'y' })
     expect(Object.isFrozen(first)).toBe(true)
     expect(second).toBe(first)
+  })
+
+  it('SF-18: a self transition whose carried value changes returns a new state holding it', () => {
+    const values = start({ a: { kind: 'p', id: 1, tag: 'same' } })
+    const step = run(
+      { machines: [machine('a', { p: { carries: ['tag', 'id'] } }, { go: { p: [{ to: 'p' }] } })] },
+      values,
+      { type: 'go', id: 2 },
+    )
+    expect(step.state).not.toBe(values)
+    expect(step.state.a).not.toBe(values.a)
+    expect(step.state.a).toEqual({ kind: 'p', id: 2, tag: 'same' })
+    expect(step.state.b).toBe(values.b)
+    expect(values.a).toEqual({ kind: 'p', id: 1, tag: 'same' })
+  })
+
+  it('SF-3: a changed state with no effect returns the shared NO_EFFECTS', () => {
+    const values = start()
+    const moved = run(
+      { machines: [machine('a', flat('x', 'y'), { go: { x: [{ to: 'y' }] } })] },
+      values,
+      go,
+    )
+    expect(moved.state).not.toBe(values)
+    expect(moved.effects).toBe(NO_EFFECTS)
+
+    const written = run({ machines: [], root: { go: [{}] } }, values, go, {
+      root: { go: () => ({ count: 1 }) },
+    })
+    expect(written.state).not.toBe(values)
+    expect(written.effects).toBe(NO_EFFECTS)
   })
 })

@@ -122,6 +122,7 @@
 | 3 | ファイルの流れの `isAskedNow` の `ask` の枝（② の 1）。⭐ 原稿は既に 3 つの出来事（`documentFileRead`・`openChoiceAnswered`・`newDocumentEntryPressed`）の運ぶ値 `question` を `rows: ["QN-5"]` に狭めている。違いはコードの共有の型 `FileFlowQuestion`（14 行を許す）と、表に無い `ask` の枝だけである。仕様は直さない | F1（`isAskedNow` と `QUESTION_DISPLAY_OF_ROW` の import を消す。表どおりの動きになり、今の呼び手 `QN-5` での動きは変わらない） |
 | 4 | 副作用の並びを試験が確かめない（② の 2） | 各 PR の前と後を比べる試験（7 節） |
 | 5 | ⚠️ **副作用の並びが入れ替わる組が 1 つある**: 画面の値の `guideCursorEntryPressed`（二重カーソルが `on` のとき）。今は `[storeClearedDualCursor（exit）, storeGuideCursorMode（根の升）]`、`SF-16` の後は `[storeGuideCursorMode, storeClearedDualCursor]`。⭐ 利用者に見える違いは無い —— 2 つの副作用を実行する手はどちらも何もしない（`session-effects.ts:195`・`:200` の `() => undefined`）。根の升と升の両方に副作用を持つ出来事は、原稿にこの組と `agentApiEntryPressed` の 2 つだけである（13 節の命令）。`agentApiEntryPressed` は `SF-16` の後も今と同じ `[storeAgentApiEnabling, raiseNotice RS-20]` の並びになる（14 節の H1） | S4 の前と後を比べる試験は、この 1 組だけ副作用の列を並べ替えてから比べてよい。ほかの組は並びまで比べる |
+| 6 | 運ぶ値を写さずに組む遷移（足す・除く・決まった値を書くもの、断る自分への遷移が出来事の同じ名の値より元の値を保つもの）を、原稿は注にしか書いていなかった。そのため、出来事か元の状態が同じ名を持つと、生成器は部品を求めず、表が黙って写していた（`SF-15`）。⭐ 遷移の欄 `xBuiltCarries`（組む運ぶ値の名の列。`xEffectArgument` と同じく遷移に置く）で示し、生成器は印のある値を、先の状態の運ぶ値を組む関数に必ず求める。今の手書きと表の既定を全部の試験の入力で突き合わせ、29 の遷移に付けた | P1（原稿・読み手・スキーマ・生成器）。A1〜A4・F1・S1〜S5 は、印の付いた値を組む関数を書く |
 
 ### 5.2 P1 が同じコミットで足す仕様の文（字のまま）
 

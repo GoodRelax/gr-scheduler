@@ -748,7 +748,7 @@
   {
    "from": "docs/development-rules/manuscript-schemas/state-machines.schema.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 17
+   "count": 18
   },
   {
    "from": "docs/development-rules/manuscript-schemas/state-machines.schema.json",
@@ -1368,7 +1368,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 30
+   "count": 31
   },
   {
    "from": "docs/spec/_source/state-machines.json",
