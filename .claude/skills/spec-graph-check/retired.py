@@ -507,4 +507,12 @@ RETIRED = {'FR-050', 'T-030',
            # to UF-285, raisedNoticesOf to UF-67, the key set to field-entry.ts
            # and ScreenLink to frame-loop.ts. CR-921 and the records name it,
            # so the seat stays burned.
-           'UF-226'}
+           'UF-226',
+           # CR-924 (2026-12-27, review round): MG-16, written by the first
+           # CR-924 draft and never landed, moved to table T-024a as OP-20; the
+           # draft and its PR name it, so the seat stays burned.
+           'MG-16',
+           # CR-924 (2026-12-27): OPQ-25 is answered (BGQA113 Q1 = a); wave W1
+           # (PR 226) took the src mark off and the row left appendix A.3, so
+           # the seat stays burned.
+           'OPQ-25'}

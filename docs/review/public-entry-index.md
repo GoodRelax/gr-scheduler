@@ -878,7 +878,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `AddedAsDifferent` | entry | interface | `src/use-case/import-document/import-document.ts#AddedAsDifferent` | -- | interface AddedAsDifferent |
 | `assignmentKey` | entry | function | `src/use-case/import-document/import-document.ts#assignmentKey` | -- | function assignmentKey(taskUid: number \| undefined, resourceUid: number \| undefined): string |
-| `calendarContentKey` | entry | function | `src/use-case/import-document/import-document.ts#calendarContentKey` | -- | function calendarContentKey(calendar: Calendar): string |
+| `calendarContentKey` | entry | function | `src/use-case/import-document/import-document.ts#calendarContentKey` | PI-10 | カレンダーの `uid` を除いた中身を表す字を答える —— 表 T-032 の `MG-5` が内容が同じとみなす比べ方である。 |
 | `ConflictChoice` | entry | type | `src/use-case/import-document/import-document.ts#ConflictChoice` | -- | type ConflictChoice = 'overwrite' \| 'keepExisting' \| 'cancelImport' |
 | `CurrentIndex` | entry | interface | `src/use-case/import-document/import-document.ts#CurrentIndex` | -- | interface CurrentIndex |
 | `DroppedReference` | entry | interface | `src/use-case/import-document/import-document.ts#DroppedReference` | -- | interface DroppedReference |
@@ -3281,4 +3281,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1433 name(s) leave through a public entry (775 of them published by table T-064), 1573 more are exported by a file and not by its entry.
+Totals: 1433 name(s) leave through a public entry (776 of them published by table T-064), 1573 more are exported by a file and not by its entry.

@@ -3537,6 +3537,24 @@
        "`MergeSchedules` が前回のインポートから消えたタスクを名で挙げるために読む（表 T-032 の `MG-11`）"
       ]
      }
+    },
+    {
+     "name": "annotationIdsDroppedByMerge",
+     "note": {
+      "ja": [
+       "合流で文書に入らない注記（指す先のタスクグループかタスクが文書に入らないので捨てるハイライトボックスとコメントボックス）の id の集合を答える（表 T-032 の `MG-4`）。",
+       "`SingleHtmlShell` が、文書に入らない値を `RS-112` と `RS-113` から除くために読む"
+      ]
+     }
+    },
+    {
+     "name": "calendarContentKey",
+     "note": {
+      "ja": [
+       "カレンダーの `uid` を除いた中身を表す字を答える —— 表 T-032 の `MG-5` が内容が同じとみなす比べ方である。",
+       "`SingleHtmlShell` が、1 つに統合して文書に入らないカレンダーの値を `RS-112` と `RS-113` から除くために読む"
+      ]
+     }
     }
    ]
   },
@@ -6133,6 +6151,16 @@
        "`RS-112` に差し込む値 —— 個数・行き先の文書のタイムゾーン・例の場所・ファイルに書かれた元の字・換算した字。",
        "⭐ `SingleHtmlShell` がインポートの路で作り、表 T-290 の `reportedCounts` の `RS-112` の組の `insertedValues` に載せて運ぶ。",
        "語の差し込みは描き手が持つ"
+      ]
+     }
+    },
+    {
+     "name": "InsertedValues",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-290 の `reportedCounts` の組の `insertedValues` に載せる値 —— `RS-112` の `OffsetDateValueTold` か、`RS-115` の違っていた基本情報の項目の列。",
+       "`SingleHtmlShell` がインポートの路で理由ごとに持ち、描き手へ渡す"
       ]
      }
     }

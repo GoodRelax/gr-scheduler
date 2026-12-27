@@ -190,6 +190,9 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // was removed on any import, RS-113 the times converted from an imported document's time zone), read with their scenes.
   'RS-112': 'd3667f129b937105',
   'RS-113': '03612f19d3489ece',
+  // Why: CR-924 -- the words of BGQA113 Q2 = a for RS-115 (the profile items of the open document kept on a merge,
+  // MG-4; PF-7 and PF-9 are not told), read with its scene (2026-12-27).
+  'RS-115': '04e5310e28eff551',
 }
 
 const fingerprintOf = (specTableRowId: string): string => {
