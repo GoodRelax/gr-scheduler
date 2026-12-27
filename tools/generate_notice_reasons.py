@@ -30,8 +30,9 @@ to run unless exactly one such region is in the file.
 `InvariantRow`, `NoticeReason`, `QuestionRow`), `NoticeManner`, and per row
 its manner (`NOTICE_MANNER_OF_REASON`), its display
 (`NOTICE_DISPLAY_OF_REASON`), the row whose words the screen prints
-(`NOTICE_WORDS_ROW_OF_REASON`, itself when it shares none) and the display
-of a question (`QUESTION_DISPLAY_OF_ROW`). A row of table T-220 takes the
+(`NOTICE_WORDS_ROW_OF_REASON`, itself when it shares none). The display of
+a question is not printed: the file-flow region's generated REGION_TABLE asks
+QN-5 only with unsaved edits (CR-928 F1). A row of table T-220 takes the
 family's manner and display and its `invariantRefusals.wordsOf` entry.
 ⛔ Each needs a reader in src/: check 30 (JDG-139) refuses a generated
 constant exported for no reader.
@@ -66,9 +67,8 @@ CAPTION = u'**表 '
 
 MANNER = re.compile(r'^NT-(\d+)([a-z]?)$')
 
-# The value types of the two display records, spelled as notice-reasons.schema.json enumerates them.
+# The value type of the reason display record, spelled as notice-reasons.schema.json enumerates it.
 REASON_DISPLAY = "'show' | 'hide' | 'autoDismiss' | 'report'"
-QUESTION_DISPLAY = "'ask' | 'askOnlyWithUnsavedEdits'"
 
 
 def path_of(rel):
@@ -137,8 +137,8 @@ def block(doc, invariants):
     # Why: every name printed here has a reader in src/ (JDG-139 refuses an
     # exported generated constant nobody imports): the shell reads the manner,
     # the session's notices region, the clock and the file flow read the
-    # display, the region and the renderer read the words row, and the file
-    # flow region reads the display of a question (CR-712 wave 2).
+    # display, and the region and the renderer read the words row (CR-712
+    # wave 2). The display of a question lives in REGION_TABLE (CR-928 F1).
     sections = [
         union('ReasonRow', reason_ids, 'T-233'),
         union('InvariantRow', invariants, 'T-220'),
@@ -154,8 +154,6 @@ def block(doc, invariants):
         record('NOTICE_WORDS_ROW_OF_REASON', 'NoticeReason', 'NoticeReason',
                [(one['id'], one.get('wordsOf', one['id'])) for one in reasons]
                + [(row, shared.get(row, row)) for row in invariants], 'T-233, FR-076'),
-        record('QUESTION_DISPLAY_OF_ROW', 'QuestionRow', QUESTION_DISPLAY,
-               [(one['id'], one['display']) for one in doc['questions']], 'T-234, FR-076'),
     ]
     out = [OPEN, HEADER, '// Rebuild: npm run gen (%s).' % REL_SELF]
     for section in sections:
