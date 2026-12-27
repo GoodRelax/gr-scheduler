@@ -43,6 +43,7 @@ ROOT = os.path.dirname(HERE)
 ERD = os.path.join(ROOT, 'docs', 'spec', '_source', 'erd.json')
 SCHEMA = os.path.join(ROOT, 'docs', 'spec', '_source', 'grs-document.schema.json')
 SETTINGS = os.path.join(ROOT, 'docs', 'spec', '_source', 'settings.json')
+GLOSSARY = os.path.join(ROOT, 'docs', 'spec', '_source', 'glossary.json')
 MODEL = os.path.join(ROOT, 'src', 'entity', 'document-model')
 LAYOUT = os.path.join(ROOT, 'src', 'entity', 'layout-engine')
 # ⚠️ Not every generated region lands in Entity. Table T-206 holds values whose
@@ -3027,6 +3028,49 @@ def edited_by_screen_block():
                          "export const EDITED_BY_SCREEN = '%s'" % word])
 
 
+def progress_statuses_in_table_order():
+    """The progress status values, in the row order of table T-019a (CR-939).
+
+    The glossary names each value and gives it its PS row (`xParent`
+    `progressStatus`, `xSpecTableRowId` PS-1 .. PS-5, JDG-3735), so the five
+    names and their order come from that one manuscript. The commands carry
+    the same five names in another order (CM-13), which is why the order is
+    read from the PS rows and not from document-commands.json.
+    """
+    doc = json.load(io.open(GLOSSARY, encoding='utf-8'))
+    rows = []
+    for term in doc['terms']:
+        row_id = term.get('xSpecTableRowId') or ''
+        if term.get('xParent') == 'progressStatus' and row_id.startswith('PS-'):
+            rows.append((int(row_id[len('PS-'):]), term['key']))
+    rows.sort()
+    if [number for number, _key in rows] != list(range(1, len(rows) + 1)) or len(rows) < 2:
+        raise SystemExit('glossary.json: the terms under progressStatus do not '
+                         'hold PS-1 .. PS-n once each, so table T-019a cannot '
+                         'be generated')
+    return [key for _number, key in rows]
+
+
+def progress_status_type_block():
+    """The type of the five progress status values, in the Schedule unit."""
+    out = ['// Spec: T-019a, JDG-3735', 'export type ProgressStatus =']
+    out.extend("  | '%s'" % key for key in progress_statuses_in_table_order())
+    return '\n'.join(out)
+
+
+def progress_status_order_block():
+    """The same values as a list, where the search panel pairs them with words.
+
+    The search panel lays the words of the PS rows (display-words.json) on
+    the values by their place, so it needs the values in the table's order.
+    """
+    out = ['// Spec: T-019a, JDG-3735',
+           'const STATES_IN_TABLE_ORDER: readonly ProgressStatus[] = [']
+    out.extend("  '%s'," % key for key in progress_statuses_in_table_order())
+    out.append(']')
+    return '\n'.join(out)
+
+
 def search_panel_font_sizes_block():
     """Every row of table T-333, by its row ID (CR-571, FR-151 SV-16).
 
@@ -3771,6 +3815,17 @@ TARGETS = [
     # can reach this unit and not `dom-screen-surface.ts`, which draws the px.
     # ⛔ Not a region of `screen-values.ts`: that unit's one region belongs to
     # tools/generate_state_machine_types.py, and both use the same markers.
+    # CR-939: the progress status values. The glossary gives each value its
+    # PS row of table T-019a; the Schedule unit holds their type, and the
+    # search panel, which lays the PS rows' words on the values by place,
+    # holds them in the table's order. One manuscript, printed into the two
+    # units, so neither restates the five names by hand (check 69).
+    (os.path.join(MODEL, 'schedule', 'progress-status.ts'),
+     lambda _erd: progress_status_type_block(),
+     ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
+    (os.path.join(ADAPTER, 'screen-renderer', 'search-panel.ts'),
+     lambda _erd: progress_status_order_block(),
+     ['docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)']),
     (os.path.join(MODEL, 'screen-state', 'screen-state.ts'),
      lambda _erd: search_panel_font_sizes_block(),
      ['docs/spec/_source/settings.json (table T-333)']),
