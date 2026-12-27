@@ -150,6 +150,14 @@ describe(`MG-4 -- ${MG_4_KEEP}`, () => {
     expect(told).not.toContain(RS_115.ja.split('{items}')[0])
   })
 
+  it('a revision of another number (PF-7) is kept as the open document had it, and told no more than the creation (PF-9)', async () => {
+    const built = await shellStage({ document: documentIn('+09:00', { ...JAPAN_PROFILE, revision: 1 }, JAPAN_TASKS) })
+    const told = await merged(built, 'us.json', jsonBytes(us({ revision: 3 })))
+    expect(uidsOf(built), 'the merge landed').toEqual([1, 2, 3])
+    expect(projectOf(built).revision).toBe(1)
+    expect(told).not.toContain(RS_115.ja.split('{items}')[0])
+  })
+
   it('S-6 an MSPDI named Vendor Plan merges without a refusal, keeps 東京移転 and names プロジェクト名', async () => {
     const built = await shellStage({ document: japan() })
     const xml = mspdiText({ tasks: mspdiTask(31, '2027-01-04T09:00:00', '2027-01-04T17:00:00') }).replace('<Name>Side times</Name>', '<Name>Vendor Plan</Name>')

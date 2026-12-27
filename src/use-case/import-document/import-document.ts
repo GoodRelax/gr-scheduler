@@ -154,7 +154,8 @@ const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Proj
   { row: 'PF-4', key: 'company', isTold: true },
   { row: 'PF-5', key: 'manager', isTold: true },
   { row: 'PF-6', key: 'author', isTold: true },
-  { row: 'PF-7', key: 'revision', isTold: true },
+  // Why: MG-4 keeps PF-7 without telling it, as it keeps PF-9 (BGQA113, CR-924 review).
+  { row: 'PF-7', key: 'revision', isTold: false },
   { row: 'PF-8', key: 'startDate', isTold: true },
   // Why: MG-4 tells no PF-9: two documents made apart almost always differ there, and nobody can edit it (IMPS-2010).
   { row: 'PF-9', key: 'creationDate', isTold: false },
@@ -489,7 +490,7 @@ const START_DATE_KEY: keyof Project = 'startDate'
 const DAY_LENGTH = 'YYYY-MM-DD'.length
 
 // Spec: MG-4, T-224, MG-15, IMPS-2010
-// Why: PF-1 to PF-7 compare as written; PF-8 by its day as each document wrote it, so the hours MG-15 moves never differ.
+// Why: PF-1 to PF-6 compare as written; PF-8 by its day as each document wrote it, so the hours MG-15 moves never differ.
 /** @purity pure */
 function keptProfileRowsOf(current: Project, incoming: Project, incomingStartDateAsWritten: string | undefined): readonly string[] {
   const rows: string[] = []
