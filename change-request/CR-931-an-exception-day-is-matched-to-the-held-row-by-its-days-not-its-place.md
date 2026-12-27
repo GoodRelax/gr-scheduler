@@ -34,8 +34,8 @@ AI が読む `replaceCalendarRules` の `exceptions` の説明が、`GRS` の引
 上位の行が勝つので、`IMPS-910` と `CM-39` の注のほうを直した。
 
 出たこと（一意に読める）: 新しい文は、次の 4 つをはっきり書く。  
-何で同じ例外日と見るか（`fromDate` と `toDate` の日。両方が同じ行を先に、片方が同じ行を次に）。  
-同じ日の元の行が 2 つあるとき（`AT-71` の並びで最初の、まだ引き合わせていない行）。  
+何で同じ例外日と見るか（`fromDate` 同士と `toDate` 同士の字、次に日。両方の列が同じ行を先に、片方の列が同じ行を次に —— 12 節で 4 回にした）。  
+同じ日の元の行が 2 つあるとき（命令が運ぶ字が同じ行。字が無ければ `AT-71` の並びで最初の、まだ引き合わせていない行）。  
 見つからないとき（足した行として扱い、`WT-6`／`WT-7` の時刻で書く）。  
 日として読めない字のとき（字が同じときだけ同じ日と見る —— 今のコードの `isSameDay` と同じ）。
 
@@ -53,7 +53,7 @@ AI が読む `replaceCalendarRules` の `exceptions` の説明が、`GRS` の引
 
 ### ③ 持ち主に**問わずに決めた**こと（**覆してよい**）
 
-1. ⭐ **片方の日だけが同じ元の行とも引き合わせる（2 回目の引き合わせ）。**  
+1. ⭐ **片方の列だけが同じ元の行とも引き合わせる（2 回目と 4 回目の引き合わせ）。**  
 片方の日だけを直した行は、直さなかった側の時刻を保つ（今の位置で比べる決まりでも、行がずれなければ保っていた）。  
 引き合わせを両方の日が同じ行だけにすると、片方の日を直した行は足した行になり、直さなかった側も `WT-6`／`WT-7` の時刻に替わる。
 2. ⭐ **元の行を消して同じ日に始まる行を足したときも、足した行は消した元の行と引き合う。**  
@@ -78,7 +78,11 @@ AI が読む `replaceCalendarRules` の `exceptions` の説明が、`GRS` の引
 `IMPS-910` の新しい文（全文）:
 
 > `CM-39`（`_assets/tbl-document-commands.md` の 表 T-108）を受けて文書へ書くとき、`GRS` は、例外日の `fromDate` ／ `toDate` のうち、足した行と日の動いた列だけを `WT-6` ／ `WT-7` の時刻で書くこと。  
-> `CM-39` を受けて文書へ書くとき、`GRS` は、命令の例外日を命令の並びの順に 1 つずつ、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並び）のうちまだ引き合わせていない行と引き合わせること —— 先に命令のすべての例外日について、`fromDate` と `toDate` の両方が日で比べて同じ元の行のうち `AT-71` の並びで最初の行を採り、次に残った命令の例外日について、`fromDate` か `toDate` のどちらかが日で比べて同じ元の行のうち `AT-71` の並びで最初の行を採る。  
+> `CM-39` を受けて文書へ書くとき、`GRS` は、命令の例外日を、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並び）と 4 回で引き合わせること —— 各回で、`GRS` は、まだ引き合わせていない命令の例外日を命令の並びの順に 1 つずつ取り、まだ引き合わせていない元の行のうち、回の条件に合う `AT-71` の並びで最初の行を採る。  
+> 1 回目の条件は、命令の `fromDate` と元の行の `fromDate`、命令の `toDate` と元の行の `toDate` の両方で字が同じことである。  
+> 2 回目の条件は、命令の `fromDate` と元の行の `fromDate`、または命令の `toDate` と元の行の `toDate` で字が同じことである。  
+> 3 回目の条件は、命令の `fromDate` と元の行の `fromDate`、命令の `toDate` と元の行の `toDate` の両方が日で比べて同じことである。  
+> 4 回目の条件は、命令の `fromDate` と元の行の `fromDate`、または命令の `toDate` と元の行の `toDate` が日で比べて同じことである。  
 > `GRS` は、引き合わせた元の行と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。  
 > `GRS` は、引き合わせた元の行と日で比べて違う列を、日の動いた列として扱うこと。  
 > `GRS` は、引き合わせる元の行が無い命令の例外日を、足した行として扱うこと。  
@@ -86,7 +90,7 @@ AI が読む `replaceCalendarRules` の `exceptions` の説明が、`GRS` の引
 
 `CM-39` の `exceptions` の英語の説明（AI が読む。替えた所だけ）:
 
-> GRS pairs the exceptions of the list with the exceptions that the calendar already holds, taking the exceptions of the list in the order given and each held exception at most once, in two rounds: first with the first unpaired held exception, in the order of the calendar, whose fromDate and toDate both fall on the same days; then, for each exception still unpaired, with the first unpaired held exception whose fromDate or toDate falls on the same day. When a date falls on the same day as the same date of the paired held exception, GRS keeps the held text, so neither the order of the list nor a deleted exception changes the text of another held exception.
+> 
 
 ### 1.2 生成物（`npm run gen` が刷った）
 
@@ -135,7 +139,7 @@ Feature: CM-39 matches an exception day to the held row by its days, not its pla
 
   Scenario: Two held rows on the same day each keep the times of the row
     Given the calendar holds A, a morning row from "2027-07-01T08:00:00" to "2027-07-01T12:00:00" and an afternoon row from "2027-07-01T13:00:00" to "2027-07-01T17:00:00"
-    When the person deletes A and applies the draft
+    When the AI sends replaceCalendarRules with the morning row and the afternoon row as held, without A
     Then the morning row keeps "2027-07-01T08:00:00" to "2027-07-01T12:00:00"
     And the afternoon row keeps "2027-07-01T13:00:00" to "2027-07-01T17:00:00"
 
@@ -157,6 +161,26 @@ Feature: CM-39 matches an exception day to the held row by its days, not its pla
   Scenario: A row added on the start day of a deleted row keeps the start text of the deleted row
     When the person deletes A and adds a row from 2027-02-11 to 2027-02-12 in one draft
     Then the added row is written from "2027-02-11T08:00:00" to "2027-02-12T23:59:00"
+
+  # Reviewer of PR 256, high 1 (a): the command carries the held texts, so the texts decide first.
+  Scenario: Deleting the first of two held rows on the same day keeps the times of the row left
+    Given the calendar holds a morning row "M" from "2027-07-01T08:00:00" to "2027-07-01T12:00:00" and an afternoon row "P" from "2027-07-01T13:00:00" to "2027-07-01T17:00:00", in this order
+    When the person deletes M in Holiday Settings and applies the draft
+    Then GRS writes one exception day named "P" from "2027-07-01T13:00:00" to "2027-07-01T17:00:00"
+
+  # Reviewer of PR 256, high 1 (b)
+  Scenario: Moving a row onto the day of a deleted row keeps the untouched finish of the moved row
+    Given the calendar holds A from "2027-02-11T08:00:00" to "2027-02-11T17:00:00" and B from "2027-02-13T09:00:00" to "2027-02-14T18:00:00", in this order
+    When the person deletes A and moves the start day of B to 2027-02-11 in one draft
+    Then GRS writes one exception day named "B" from "2027-02-11T00:00:00" to "2027-02-14T18:00:00"
+
+  # Reviewer of PR 256, high 1 (c)
+  Scenario: The AI swaps two held rows on the same day and each row keeps its own times
+    Given the calendar holds the morning row "M" with the working times 09:00-12:00 and the afternoon row "P" with the working times 13:00-17:00 on 2027-07-01, in this order
+    When the AI sends replaceCalendarRules with P and then M, each with the held texts
+    Then GRS writes P first and M second
+    And P keeps "2027-07-01T13:00:00" to "2027-07-01T17:00:00" with the working times 13:00-17:00
+    And M keeps "2027-07-01T08:00:00" to "2027-07-01T12:00:00" with the working times 09:00-12:00
 ```
 
 ---
@@ -195,6 +219,10 @@ Feature: CM-39 matches an exception day to the held row by its days, not its pla
 
 ## 4. Implementer が直す所（パッチ `214-l2-match-by-days.patch` の確かめ）
 
+⚠️ **12 節で引き合わせを 4 回に直した**（字が同じ 2 回を、日が同じ 2 回の前に足した）。  
+パッチの `heldRowsByDays` は日の 2 回だけを持つので、4.2 節の 6 を足すまで仕様に合わない。  
+4.1 節は、日の 2 回（3 回目・4 回目）について合う所である。
+
 ### 4.1 仕様に合う所
 
 - `heldRowsByDays` は、命令の並びの順に、まだ引き合わせていない元の行のうち、両方の日が同じ最初の行を先に（すべての命令の行について）、片方の日が同じ最初の行を次に採る —— 新しい `IMPS-910` の 2 文目と同じである。
@@ -215,6 +243,11 @@ JSON から読んだ文書では起きないが、コードが同じ物を 2 度
 `IMPS-2116` の順（始まりの日の順）で書いたことも確かめると、引き合わせと並べ替えの順が入れ替わったときに赤になる。
 4. ⭐ **コメント**: `stampedExceptions` の `// Spec:` と `heldRowsByDays` の `// Spec: IMPS-910, WT-10` はそのままでよい。  
 コミット文の "Waits for CR-931" は、本 CR が入った後は不要になる。
+6. ⛔ **字が同じ 2 回が無い**（12 節、Reviewer の高 1）。  
+`heldRowsByDays` の `[bothDays, oneDay]` の前に、`fromDate` 同士と `toDate` 同士の両方で字が同じ（`===`）物と、どちらかで字が同じ物の 2 つを足し、`[bothTexts, oneText, bothDays, oneDay]` の 4 回にする。  
+`oneDay` は `fromDate` 同士か `toDate` 同士だけを比べる（今のとおり。命令の `fromDate` を元の行の `toDate` と比べない）。  
+1.4 節の後の 3 つの場面（同じ日の 2 行の前の行を消す・消した行の日へ別の行を動かす・AI が同じ日の 2 行を入れ替える）を試験に足す。  
+3 つ目は、名前と時間帯が違う 2 行で、書いた順と、行ごとの名前・時間帯・時刻の組を確かめる。
 5. ⭐ **土台**: パッチは `integ/batch-5` `1f851d49` の上にある。  
 本 CR の枝（PR 251 の上）に載せ直すと、`cr-649` の試験は本 CR の写しで緑のまま通る（4.3 節）。
 
@@ -226,7 +259,8 @@ JSON から読んだ文書では起きないが、コードが同じ物を 2 度
 | | 前 | 後 |
 | --- | --- | --- |
 | `FR_057_KEEPS` | `` `CM-39` を受けて文書へ書くとき、`GRS` は、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並びで同じ位置の行）と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。 `` | `` `GRS` は、引き合わせた元の行と日で比べて同じ列では、元の行の字面を保つこと（`WT-10`）。 `` |
-| `FR_057_MATCHES`（足した） | — | `` `CM-39` を受けて文書へ書くとき、`GRS` は、命令の例外日を命令の並びの順に 1 つずつ、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並び）のうちまだ引き合わせていない行と引き合わせること `` |
+| `FR_057_MATCHES`（足した） | — | `` `CM-39` を受けて文書へ書くとき、`GRS` は、命令の例外日を、元の行（`_assets/fig-erd-detail.md` の `AT-71` の並び）と 4 回で引き合わせること `` |
+| `FR_057_TEXT_FIRST`・`FR_057_MOVED`・`FR_057_ADDED`・`FR_057_UNREADABLE`（12 節で足した） | — | 1 回目の条件の文・日の動いた列の文・足した行の文・日として読めない字の文（それぞれ 1 文を字のまま） |
 
 替える理由: 試験が照らす仕様の文そのものが、本 CR で替わった。  
 弱めていない理由: 前は 1 文を照らし、後は字面を保つ文と、引き合わせる文の 2 つを照らす。  
@@ -368,3 +402,52 @@ Feature: A TimePeriod with an unknown child still gives the exception its dates 
 ⭐ PR 251 の頭が `2c6ede67`（PR 243 の頭 `1b82d6f2` を含む）へ動いたので、もう一度取り込んだ（merge、字のぶつかり 0。`document-commands.json` の `releasedPlace` の説明と本 CR の `exceptions` の説明は別の項）。  
 取り込んだ後の `check.sh` の最後の行は `FAILURES ABOVE -- red: 25 37 55 58 66 85`（26b と 107 は土台で直った）、`tables=413  figures=33  rows=3873  uids=239`。  
 `npm run gen:check` は図の段と MSPDI の XSD を除き OK、`cr-649` の試験は `Tests  21 passed (21)`。
+
+---
+
+## 12. Reviewer の所見への答え（PR 256、頭 `d5c20a15`、`/mnt/project-files/b-pr256-review/findings.md`）
+
+| 所見 | 扱い |
+| --- | --- |
+| 高 1（日だけで引き合わせると、別の行の時刻を採る場面 a・b・c） | 直した。`IMPS-910` の引き合わせを 4 回にした —— 1 回目は両方の列で字が同じ、2 回目はどちらかの列で字が同じ、3 回目は両方の列で日が同じ、4 回目はどちらかの列で日が同じ。注の ⚠️ を「命令が元の字を 1 つも運ばないとき」に限った。`CM-39` の日本語と英語も同じ 4 回にした。場面 a・b・c を 1.4 節の Gherkin に足し、パッチへの足しを 4.2 節の 6 に書いた |
+| 中 1（同じ日の 2 行の場面は休日設定では起こせない） | 直した。場面の主語を AI にした（`When the AI sends replaceCalendarRules … without A`）。人の操作の場面は、場面 a として足した |
+| 中 2（「どちらかの日」が列どうしの比べと読めない。`CM-39` の日本語が 1 行ずつの比べにも読める） | 直した。条件を「命令の `fromDate` と元の行の `fromDate`、または命令の `toDate` と元の行の `toDate`」と書いた。`CM-39` の日本語を「各回、まだ引き合わせていない一覧の例外日を渡した順に取り」の回の形に、英語を "in four rounds. In each round, …" にした |
+| 低 1（cr-649 の試験が新しい 3 文を写していない） | 直した。`FR_057_MOVED`・`FR_057_ADDED`・`FR_057_UNREADABLE` と、1 回目の条件の `FR_057_TEXT_FIRST` を同じ `it` に足した |
+| 低 2（`MR-3` に足した文の条件が字面から読みにくい） | 直した。「`GRS` で直した値を書く子と同じ名前の子を…持ち回っていて（ファイルの要素を値として読めずに持ち回り、`GRS` で同じ値を直したとき）」と条件を足した。表 T-265 に置く理由は 10.1 節の 3 のまま |
+| 低 3（土台が古い） | 直した。PR 251 の頭 `2c6ede67` を取り込み済み（11 節の後の注）。`npm run gen:check` を打ち直した |
+
+### 12.1 4 回の引き合わせで答えが 1 つに決まるか（作り手が確かめた）
+
+命令の例外日の字は、休日設定の下書きでは、日を変えない列が元の字、日を変えた列が日だけの字（`YYYY-MM-DD`、`calendar-draft.ts` の `withExceptionDayTyped`）、足した行は両方の列が日だけの字である。  
+各回は命令のすべての例外日を回してから次の回へ進むので、触っていない行は 1 回目で、片方の日を直した行は 2 回目で、自分の元の行を先に取る。
+
+| 操作 | 引き合う回と元の行 | 答え |
+| --- | --- | --- |
+| 行を消す（1 行・2 行、同じ日の 2 行の片方＝場面 a） | 残った行はどれも 1 回目で自分の元の行 | 1 つに決まる。消した行の字は残らない |
+| 行を足す（休日設定） | 両方が日だけの字なので 1・2 回目は無い。3・4 回目は、まだ引き合わせていない元の行（消した行か、両方の日を直した行の元の行）とだけ | 消した行と日を分け合わなければ足した行。分け合えば消した行と引き合う（③ の 2） |
+| 片方の日を直す | 2 回目で、直さなかった列の字が同じ自分の元の行 | 1 つに決まる。直さなかった列は元の字を保つ |
+| 片方の日を直し、別の行を消す（場面 b） | 2 回目で、直さなかった列の字が同じ自分の元の行（消した行は 2 回目の候補にならない） | 1 つに決まる。B の終わり `18:00:00` が残る |
+| 両方の日を直す | 1・2 回目は無い。3・4 回目は、まだ引き合わせていない元の行のうち日を分け合う行とだけ | 分け合う元の行が無ければ足した行（1.4 節のとおり） |
+| 並べ替える（AI、重なる行の入れ替え＝場面 c） | 1 回目で、字を運んだ元の行 | 1 つに決まる。名前・時間帯と時刻の組はずれず、入れ替えた順で書く（`IMPS-2116`） |
+| AI が日だけの字を渡す | 3・4 回目 | 日が同じ元の行が 2 つあるときだけ、`AT-71` の並びで先の行（注の ⚠️） |
+
+⚠️ 2 回目の候補が 2 つ以上になるのは、命令の 1 つの列の字が、2 つの元の行の同じ列の字と同じときだけである。  
+2 つの元の行のうち触っていない行は 1 回目で自分の命令の行に取られるので、2 回目に残る候補は、消した行か、同じ字を持つ別の直した行である。  
+そのときは `AT-71` の並びで先の行を採る。
+
+### 12.2 確かめ（直した後）
+
+結果は 13 節に書く。
+
+---
+
+## 13. 確かめ（12 節を当てた後）
+
+| 検査 | 結果 |
+| --- | --- |
+| `bash .claude/skills/spec-graph-check/check.sh` の最後の行 | `FAILURES ABOVE -- red: 25 37 55 58 66 85`（本 CR の前と同じ 6 つ。新しい赤 0） |
+| 同じ、`tables=` の行 | `tables=413  figures=33  rows=3873  uids=239` |
+| 検査 108 | `OK   check 108: no new pronouns in the outward texts (157 in 13 files at or under the baseline)` |
+| `npm run gen:check` | 図の段と MSPDI の XSD を除き OK |
+| `npm run typecheck` | 0 で終わった |
+| `npx vitest run` の `cr-649`・`fr-021-a-carried-leaf…`・`cr-923-every-exception-day…`・`cr-605-cm-39…` | `Test Files  4 passed (4)`、`Tests  147 passed (147)` |
