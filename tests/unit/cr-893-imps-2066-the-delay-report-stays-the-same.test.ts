@@ -26,6 +26,8 @@ import {
 // Why: recorded from develop 73e9609b; CR-919 (JDG-3285, JDG-4842) renamed the report, so each record was written again only after
 // the record of 73e9609b, translated name for name, equalled the new one.
 // Trap: never record the reports again to make this green; a report that differs means the code is wrong (CR-893 section 5).
+// Why: CR-940 (MSPDI, the owner's ruling) reads a finish-side 00:00:00 as the day before, so the seeds were recorded again;
+// each answer that moved is recorded as before, after and the finish-side 00:00:00 that moved it.
 interface MeasuringRecords {
   readonly statusDateShiftedByDays: Readonly<Record<string, string>>
   readonly fixRows: { readonly noneChecked: string; readonly everyRowChecked: string }
@@ -34,10 +36,16 @@ interface MeasuringRecords {
 interface DigestRecords {
   readonly measuringDocumentTimesTen: string
   readonly seeds: Readonly<Record<string, string>>
+  readonly seedsBeforeCr940: Readonly<Record<string, string>>
 }
+
+interface MovedAnswer { readonly what: string; readonly before: string; readonly after: string; readonly reason: readonly string[] }
+
+interface MovedRecords { readonly seeds: readonly { readonly seed: number; readonly moves: readonly MovedAnswer[] }[] }
 
 const MEASURING_RECORDS = JSON.parse(readFileSync('tests/fixtures/cr-893-measuring-document-reports.json', 'utf8')) as MeasuringRecords
 const DIGEST_RECORDS = JSON.parse(readFileSync('tests/fixtures/cr-893-delay-report-digests.json', 'utf8')) as DigestRecords
+const MOVED_RECORDS = JSON.parse(readFileSync('tests/fixtures/cr-940-moved-delay-reports.json', 'utf8')) as MovedRecords
 
 const digestOf = (text: string): string => createHash('sha256').update(text).digest('hex')
 
@@ -52,6 +60,47 @@ const firstDifferenceOf = (made: string, recorded: string): string => {
 }
 
 type FixedDocument = Parameters<typeof proposeDelayFixes>[0]
+
+const AT_MIDNIGHT = /T00:00(:00)?$/
+
+// Why: one readable answer per key, so a moved answer reads as its value before and after.
+const answersOf = (outcome: string): ReadonlyMap<string, string> => {
+  if (outcome.startsWith('{"failure"')) return new Map([['failure', (JSON.parse(outcome) as { failure: string }).failure]])
+  const report = JSON.parse(outcome) as DelayDiagnosisReport & { readonly estimatedFinishes: readonly [number, string][] }
+  const answers = new Map<string, string>()
+  for (const one of report.delays) answers.set(`delay T${one.taskUid}`, `${one.progressStatus} ${one.delayWorkingDays}`)
+  for (const one of report.findings) {
+    const key = `finding T${one.taskUid} ${one.findingReason}`
+    let named = key
+    for (let count = 2; answers.has(named); count += 1) named = `${key} #${count}`
+    answers.set(named, JSON.stringify(one.values))
+  }
+  for (const [uid, text] of report.estimatedFinishes) answers.set(`estimate T${uid}`, text)
+  for (const one of report.endTaskDelays) answers.set(`end T${one.taskUid}`, String(one.endTaskDelayMinutes))
+  for (const one of report.bottlenecks) answers.set(`bottleneck T${one.taskUid}`, `${one.internalDelayMinutes}/${one.delayContributionMinutes}`)
+  return answers
+}
+
+const dayBefore = (text: string): string => {
+  const day = new Date(`${text.slice(0, 10)}T00:00:00Z`)
+  day.setUTCDate(day.getUTCDate() - 1)
+  return day.toISOString().slice(0, 10)
+}
+
+const heldAt = (name: string, text: string | null | undefined): readonly string[] =>
+  typeof text === 'string' && AT_MIDNIGHT.test(text) ? [`${name} ${text} ends ${dayBefore(text)}`] : []
+
+// Spec: WT-2, WT-4, WT-5, FR-054
+// Why: the finish-side 00:00:00 that can move the answer: the status date, or a column of a Task the answer names.
+const reasonOf = (scheduleData: ScheduleData, moved: MovedAnswer): readonly string[] => {
+  const named = new Set([Number(/T(\d+)/.exec(moved.what)?.[1])])
+  for (const text of [moved.before, moved.after].filter((one) => one.startsWith('{'))) {
+    for (const [key, value] of Object.entries(JSON.parse(text) as Record<string, unknown>)) if (key.endsWith('TaskUid')) named.add(value as number)
+  }
+  return [...heldAt('statusDate', scheduleData.project?.statusDate), ...(scheduleData.tasks ?? []).filter((task) => named.has(task.uid)).flatMap((task) =>
+    (['finish', 'actualFinish', 'stop', 'deadline', ...(task.milestone === true ? ['start', 'actualStart', 'resume'] as const : [])] as const)
+      .flatMap((column) => heldAt(`T${task.uid}.${column}`, task[column])))]
+}
 
 const everyRowChecked = (rows: ReturnType<typeof proposeDelayFixes>): readonly DelayFixCheck[] =>
   rows.map((row) => ({ key: row.key, checked: true, choice: null, date: null }))
@@ -129,6 +178,24 @@ describe('IMPS-2066 -- the Delay Diagnosis report is the report built without th
       return [String(seed), outcome.startsWith('{"failure"') ? outcome : digestOf(outcome)]
     }))
     expect(made).toEqual(DIGEST_RECORDS.seeds)
+  })
+
+  // Spec: IMPS-766, IMPS-909
+  it('Given the seeded documents whose digest differs from its record before CR-940 When the delay is diagnosed Then each moved answer is the recorded answer after CR-940, and a finish-side 00:00:00 moved it', () => {
+    const moved = SEEDS.filter((seed) => DIGEST_RECORDS.seeds[String(seed)] !== DIGEST_RECORDS.seedsBeforeCr940[String(seed)])
+    expect(MOVED_RECORDS.seeds.map((one) => one.seed)).toEqual(moved)
+    expect(Object.keys(DIGEST_RECORDS.seedsBeforeCr940)).toEqual(Object.keys(DIGEST_RECORDS.seeds))
+    for (const { seed, moves } of MOVED_RECORDS.seeds) {
+      const document = seededDocument(seed)
+      const answers = answersOf(outcomeOf(document))
+      expect(moves.length, `premise: seed ${seed} records a move`).toBeGreaterThan(0)
+      for (const one of moves) {
+        expect(one.before, `seed ${seed} ${one.what}: premise`).not.toBe(one.after)
+        expect(answers.get(one.what) ?? '-', `seed ${seed} ${one.what}`).toBe(one.after)
+        expect(reasonOf(document.scheduleData, one), `seed ${seed} ${one.what}`).toEqual(one.reason)
+        expect(one.reason.length, `seed ${seed} ${one.what}: a reason`).toBeGreaterThan(0)
+      }
+    }
   })
 
   it('Given the 200 seeded documents When their shapes are read Then every shape CR-893 section 5 names is held by some document, and both kinds of failure are recorded', () => {

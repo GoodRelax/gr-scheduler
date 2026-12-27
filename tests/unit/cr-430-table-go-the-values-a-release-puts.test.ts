@@ -8,7 +8,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { SETTINGS_CONSTANTS } from '../../src/entity/document-model/document-settings/document-settings'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
 import {
+  dateTextOf,
   dayOf,
+  finishSideDayOf,
   isWorkingDay,
   workingCalendarOf,
   type CalendarDay,
@@ -104,9 +106,16 @@ const scanOf = (one: Stage, uid: number): GrabScan => {
 
 const at = (one: Stage, uid: number, grabArea: string): Point => pointAnswering(scanOf(one, uid), grabArea)
 
+// Spec: FR-054, WT-2
+// Why: a finish-side column is read on the day it ends (CR-940): the bench's stop 04-10T00:00:00 is the end of 04-09.
+const finishSideDayText = (value: string | null | undefined): string | null => {
+  const day = finishSideDayOf(value ?? null)
+  return day === null ? null : dateTextOf(day)
+}
+
 const lastActualDayOf = (one: Stage, uid: number): string | null => {
   const task: Task = taskIn(one.loop, uid)
-  return dayPart(task.actualFinish ?? task.stop)
+  return finishSideDayText(task.actualFinish ?? task.stop)
 }
 
 describe('CR-430 -- the manuscript these cases are driven by', () => {
@@ -271,7 +280,7 @@ describe(`GO-10 -- 再開マークを引く: ${cellOf('GO-10', PUTS)}`, () => {
   // Spec: IMPS-1733
   it('GO-10: released before the day after the stop, it is pushed back, not refused', () => {
     const one = built()
-    const stopDay = dayPart(taskIn(one.loop, PAUSED_UID).stop)
+    const stopDay = finishSideDayText(taskIn(one.loop, PAUSED_UID).stop)
     dragTo(one, at(one, PAUSED_UID, 'GA-20'), xOfDay(one.loop, april(8)))
     const task = taskIn(one.loop, PAUSED_UID)
     expect(dayPart(task.resume), cellOf('GO-10', PUTS)).toBe(nextDay(stopDay ?? ''))

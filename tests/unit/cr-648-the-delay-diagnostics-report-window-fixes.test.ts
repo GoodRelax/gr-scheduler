@@ -66,7 +66,7 @@ const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, del
 
 const REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
-  statusDate: '2027-06-04T00:00:00',
+  statusDate: '2027-06-04T17:00:00',
   findings: [
     { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 2, taskName: 'Bravo', values: { percentComplete: 0 }, suggestedActualFinish: null },
     { findingReason: 'milestoneAchievedWithoutActualFinish', findingType: 'omission', fixStageIndex: 0, taskUid: 3, taskName: 'Milestone', values: {}, suggestedActualFinish: '2027-05-07T17:00:00' },

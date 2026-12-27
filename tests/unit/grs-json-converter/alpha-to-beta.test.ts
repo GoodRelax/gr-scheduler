@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
 
 import { documentFromJson } from '../../../src/adapter/document-codec/json-codec'
+import { dateTextOf, finishSideDayOf } from '../../../src/entity/document-model/schedule/calendar-day'
 import startupTemplateManifest from '../../../src/framework/single-html-shell/startup-template-manifest.json'
 import { ALPHA_SCHEMA_VERSION, convertAlphaToBeta } from '../../../tools/grs-json-converter/alpha-to-beta.mjs'
 import { convertEarlyBetaToSemver } from '../../../tools/grs-json-converter/early-beta-to-semver.mjs'
@@ -918,13 +919,62 @@ describe('DFC-4029: files the alpha GRS opened convert to files the beta GRS ope
     expect([hb.firstTaskGroupId, hb.lastTaskGroupId]).toEqual([G1, G2])
   })
 
+  // Spec: IMPS-909, IMPS-766
+  // Why: CR-940 section 5.4 replaced the 23:59:00 a date-only finish took: the finish takes the GRS finish time (S-483).
   it('R3: date-times are read as the alpha GRS read them; a date alone is the whole day', () => {
     const doc = twoTasks()
     doc.schedule.tasks[0] = alphaTask(1, { start: '2026-12-01', finish: '2026-12-03', actualStart: ' 2026-12-01 08:00 ', actualFinish: '2026-12-02T17:00:00.000+09:00' })
     doc.documentSettings.scrollDate = 'not a date'
     const { beta, notes } = convert(doc)
-    expect(beta.scheduleData.tasks[0]).toMatchObject({ start: '2026-12-01T00:00:00', finish: '2026-12-03T23:59:00', actualStart: '2026-12-01T08:00:00', actualFinish: '2026-12-02T17:00:00' })
+    expect(beta.scheduleData.tasks[0]).toMatchObject({ start: '2026-12-01T00:00:00', finish: '2026-12-03T17:00:00', actualStart: '2026-12-01T08:00:00', actualFinish: '2026-12-02T17:00:00' })
     expect(joined(notes)).toContain('documentSettings.scrollDate held "not a date"')
+  })
+
+  // Spec: IMPS-909, IMPS-766, WT-2, WT-4, WT-5
+  describe('CR-940 W10 to W13: a finish-side value converts to the day the alpha GRS showed, written as the GRS writes a finish', () => {
+    const SHOWN_DAY = '2026-12-03'
+    const KINDS = [
+      { finishTime: null, written: '2026-12-03T17:00:00' },
+      { finishTime: '00:00:00', written: '2026-12-04T00:00:00' },
+    ] as const
+    const dayOnFinishSide = (text: string): string | null => {
+      const day = finishSideDayOf(text)
+      return day === null ? null : dateTextOf(day)
+    }
+    for (const kind of KINDS) {
+      for (const [form, value] of [['a date alone', SHOWN_DAY], ['00:00:00 of the day after', '2026-12-04T00:00:00']] as const) {
+        it(`defaultFinishTime ${kind.finishTime ?? 'empty (S-483)'}, ${form}: finish, stop, actualFinish, deadline, statusDate, a milestone's start side and a baseline milestone start`, () => {
+          const doc = twoTasks()
+          doc.schedule.project.defaultFinishTime = kind.finishTime
+          doc.schedule.project.statusDate = value
+          doc.schedule.tasks[0] = alphaTask(1, { start: '2026-12-01', finish: value, deadline: value, actualStart: '2026-12-01', stop: value, resumeValid: true })
+          doc.schedule.tasks[1] = alphaTask(2, { wbsOrder: 2, milestone: true, start: value, finish: value, actualStart: value, actualFinish: value })
+          doc.schedule.baselineTasks = [
+            { uid: 1, name: 'B1', start: '2026-12-01', finish: value, milestone: false, carry: {}, carryElements: [] },
+            { uid: 2, name: 'B2', start: value, finish: value, milestone: true, carry: {}, carryElements: [] },
+          ]
+          const { beta } = convert(doc)
+          const data = beta.scheduleData
+          const [task, milestone] = data.tasks
+          const [baseline, baselineMilestone] = data.baselineTasks
+          const finishSide = [data.project.statusDate, task.finish, task.stop, task.deadline, milestone.start, milestone.finish,
+            milestone.actualStart, milestone.actualFinish, baseline.finish, baselineMilestone.start, baselineMilestone.finish]
+          expect(finishSide).toEqual(finishSide.map(() => kind.written))
+          expect(finishSide.map(dayOnFinishSide), 'the beta GRS shows the day the alpha GRS showed').toEqual(finishSide.map(() => SHOWN_DAY))
+          expect([task.start, task.actualStart, baseline.start], 'a start side keeps 00:00:00').toEqual(['2026-12-01T00:00:00', '2026-12-01T00:00:00', '2026-12-01T00:00:00'])
+        })
+      }
+    }
+
+    it('a finish-side value with a time other than 00:00:00 keeps its day and time; an exception toDate keeps 23:59:00', () => {
+      const doc = twoTasks()
+      doc.schedule.project.defaultFinishTime = '00:00:00'
+      doc.schedule.tasks[0] = alphaTask(1, { finish: '2026-12-03T12:30:00', deadline: '2026-12-03T12:30:00' })
+      doc.schedule.calendars[0].exceptions = [{ name: 'Holiday', fromDate: '2026-12-24', toDate: '2026-12-25', dayWorking: false, workingTimes: [], carry: {}, carryElements: [] }]
+      const { beta } = convert(doc)
+      expect([beta.scheduleData.tasks[0].finish, beta.scheduleData.tasks[0].deadline]).toEqual(['2026-12-03T12:30:00', '2026-12-03T12:30:00'])
+      expect(JSON.stringify(beta.scheduleData.calendars[0])).toContain('2026-12-25T23:59:00')
+    })
   })
 
   it('IV-14: a task date that is not a date-time is dropped with a DATA LOSS note; the task and its children stay', () => {

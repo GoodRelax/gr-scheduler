@@ -3,7 +3,7 @@
 // @component InputCommandTranslator, layer Adapter (table T-062)
 // @purity    pure
 
-import { dayOf, projectOf, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { dayOf, finishSideDayOf, projectOf, textOfFinishSide, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import {
   documentLayoutOf,
   fitZoom,
@@ -818,11 +818,15 @@ function fittedAsDrawn(context: InputContext) {
   return fitOf(context, scheduleDataOf(context), datedSettings(context), null)
 }
 
-// Spec: FR-046, IC-44, IMPS-515, IMPS-516, IMPS-525, SK-20
+// Spec: FR-046, IC-44, IMPS-515, IMPS-516, IMPS-525, SK-20, WT-4
+// Why: the status date is a finish-side column (WT-4): today is written at the default finish time, never today's 00:00:00.
 /** @purity pure */
 export function statusLineWrites(context: InputContext): readonly DocumentCommand[] {
-  if (projectOf(scheduleDataOf(context)).statusDate !== undefined) return [{ type: 'editProject', clear: ['/statusDate'] }]
-  return [{ type: 'editProject', set: { statusDate: context.today } }, ...statusLineCentered(context, context.today)]
+  const project = projectOf(scheduleDataOf(context))
+  if (project.statusDate !== undefined) return [{ type: 'editProject', clear: ['/statusDate'] }]
+  const today = dayOf(context.today)
+  const statusDate = today === null ? context.today : textOfFinishSide(today, project)
+  return [{ type: 'editProject', set: { statusDate } }, ...statusLineCentered(context, statusDate)]
 }
 
 // Why: a picture drawn at the fit stores no zoom; a place written alone moves the next picture to the stored zoom (DFC-2410).
@@ -837,10 +841,10 @@ export function isPlaceSeatedIn(context: InputContext): boolean {
   return isPlaceNamed(scheduleDataOf(context), held.scrollDate, held.scrollTaskGroupId)
 }
 
-// Spec: FR-046, OP-10, IMPS-527, IMPS-528
+// Spec: FR-046, OP-10, IMPS-527, IMPS-528, IMPS-766
 /** @purity pure */
 export function statusLineCentered(context: InputContext, date: string): readonly DocumentCommand[] {
-  const day = dayOf(date)
+  const day = finishSideDayOf(date)
   if (day === null) return []
   const area = context.regions.taskGroupLanes
   const onDay = dayAnchorAt(context, xFromDay(context.layout, day) - area.width / 2)

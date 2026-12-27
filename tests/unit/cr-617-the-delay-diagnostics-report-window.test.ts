@@ -60,7 +60,7 @@ const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, del
 
 const REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
-  statusDate: '2026-01-02T00:00:00',
+  statusDate: '2026-01-02T17:00:00',
   findings: [
     { findingReason: 'duplicateDependency', findingType: 'contradiction', fixStageIndex: 0, taskUid: 1, taskName: 'Alpha', values: { start: '2026-03-02' }, suggestedActualFinish: null },
     { findingReason: 'dependencyBetweenParentAndChild', findingType: 'suspicion', fixStageIndex: 0, taskUid: 6, taskName: 'Foxtrot|Pipe', values: { percentComplete: 0 }, suggestedActualFinish: null },

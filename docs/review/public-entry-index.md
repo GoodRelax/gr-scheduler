@@ -58,13 +58,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `dateTextOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dateTextOf` | PI-1 | 暦の日を日付の字にする |
 | `DateTime` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#DateTime` | -- | type DateTime = string |
 | `DateTimeConversion` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#DateTimeConversion` | PI-1 | 型。 |
-| `DateTimeSide` | entry | type | `src/entity/document-model/schedule/working-calendar.ts#DateTimeSide` | PI-1 | 型。 |
+| `DateTimeSide` | entry | type | `src/entity/document-model/schedule/calendar-day.ts#DateTimeSide` | PI-1 | 型。 |
 | `Day` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Day` | -- | type Day = string |
 | `DAY_END_TIME` | entry | const | `src/entity/document-model/schedule/calendar-day.ts#DAY_END_TIME` | PI-1 | 丸 1 日の範囲の終わりの時刻（表 T-350 の `WT-7`） |
 | `DAY_START_TIME` | entry | const | `src/entity/document-model/schedule/calendar-day.ts#DAY_START_TIME` | PI-1 | 丸 1 日の範囲の始まりの時刻（表 T-350 の `WT-6`） |
 | `dayFromSerial` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayFromSerial` | PI-1 | 通し番号から日付へ —— `serial` の逆。 |
 | `dayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOf` | PI-1 | 日付の字面を日にする。 |
 | `dayOfInstant` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOfInstant` | PI-1 | 瞬間が落ちる日（開始の側の読み）。 |
+| `dayOnSideOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#dayOnSideOf` | -- | function dayOnSideOf(text: StoredText, side: DateTimeSide): CalendarDay \| null |
 | `DaySpanTooWide` | entry | class | `src/entity/document-model/schedule/working-calendar.ts#DaySpanTooWide` | PI-1 | 例外の型 —— 数える 2 つの日が、受け入れる範囲（表 T-214）より離れている |
 | `DEFAULT_CALENDAR_VALUES` | entry | const | `src/entity/document-model/schedule/schedule-entities.ts#DEFAULT_CALENDAR_VALUES` | PI-1 | 既定のカレンダーの値（表 T-209 の行、`FR-054`）。 |
 | `defaultFinishTimeOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#defaultFinishTimeOf` | PI-1 | 文書の既定の終了時刻。 |
@@ -107,7 +108,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayReportStatus` | entry | type | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportStatus` | PI-1 | 表 T-347 の `DT-1` のステータスの型 —— 表 T-315 の `DG-1` 〜 `DG-4`、指摘、確定 |
 | `DelayReportTextRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportTextRow` | -- | interface DelayReportTextRow |
 | `DelayReportWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportWords` | PI-1 | `delayDiagnosisReportMarkdown` に渡す語の型（表 T-346 の `RW-6`） |
-| `delayStart` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayStart` | -- | function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string \| undefined } \| null |
+| `delayStart` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayStart` | -- | function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string \| undefined; readonly side: DateTimeSide } \| null |
 | `delayWorkingDays` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayWorkingDays` | PI-1 | 表 T-021b の起点と終点 |
 | `DerivedParentTask` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DerivedParentTask` | PI-1 | 型。 |
 | `diagnoseDelay` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#diagnoseDelay` | PI-1 | 遅延診断のレポート（表 T-317）を作る。 |
@@ -173,6 +174,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentTaskResolution` | entry | type | `src/entity/document-model/schedule/implied-parent-derivation.ts#ParentTaskResolution` | PI-1 | 型。 |
 | `parentTaskResolutionsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#parentTaskResolutionsOf` | PI-1 | どの `Task` の親タスクも、明記・導いた親タスク（表 T-318 の `IP-2`）・決まらない（`VO-4`、候補は `IP-4` の並び）・根（`IP-5`）のどれかで答える。 |
 | `Passthrough` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Passthrough` | PI-1 | 型。 |
+| `planDaysOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#planDaysOf` | -- | function planDaysOf(task: { readonly milestone?: boolean; readonly start?: StoredText; readonly finish?: StoredText }): { readonly start: CalendarDay; readon... |
 | `plannedDurationMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedDurationMinutesOf` | PI-1 | 予定の長さの分数。 |
 | `plannedInstantsOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedInstantsOf` | PI-1 | 予定の始まりと終わりの瞬間の対。 |
 | `plannedLengthMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedLengthMinutesOf` | PI-1 | 予定の期間（分）。 |
@@ -204,7 +206,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `standardTimeZoneKeyForSystem` | entry | function | `src/entity/document-model/schedule/time-zone.ts#standardTimeZoneKeyForSystem` | PI-1 | この PC の標準時（1 月 1 日と 7 月 1 日の UTC の差の小さいほう）を、表 T-376 の標準時の行の鍵へ寄せる（`FR-156`） |
 | `standardTimeZoneKeyOf` | entry | function | `src/entity/document-model/schedule/time-zone.ts#standardTimeZoneKeyOf` | PI-1 | 標準時の UTC の差から 表 T-376 の標準時の行の鍵を引く |
 | `StandardUtcOffset` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#StandardUtcOffset` | PI-1 | 型。 |
-| `startSideOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#startSideOf` | PI-1 | `Task` の開始の側の列をどちらの側で読むか。 |
+| `startSideDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startSideDayOf` | -- | function startSideDayOf(task: { readonly milestone?: boolean }, text: StoredText): CalendarDay \| null |
+| `startSideOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startSideOf` | PI-1 | `Task` の開始の側の列をどちらの側で読むか。 |
 | `StoredText` | entry | type | `src/entity/document-model/schedule/calendar-day.ts#StoredText` | PI-1 | 型。 |
 | `Stroke` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Stroke` | PI-1 | 型。 |
 | `SystemTimeZone` | entry | interface | `src/entity/document-model/schedule/time-zone.ts#SystemTimeZone` | PI-1 | 型。 |
@@ -2508,7 +2511,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingsWordOf` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#settingsWordOf` | -- | function settingsWordOf(key: string): (typeof displayWords.settings)[number] \| undefined |
 | `TASK_ITEMS` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#TASK_ITEMS` | -- | const TASK_ITEMS: readonly TaskPropertyItem[] = PROPERTY_ITEMS.filter( |
 | `TaskPropertyItem` | file only | type | `src/adapter/screen-renderer/properties-panel.ts#TaskPropertyItem` | -- | type TaskPropertyItem = Extract<PropertyItem, { heldBy: 'task' \| 'taskVisual' \| 'assignment' \| 'derived' }> |
-| `textOfDateColumn` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfDateColumn` | -- | function textOfDateColumn(stored: unknown): string |
+| `textOfDateColumn` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfDateColumn` | -- | function textOfDateColumn(stored: unknown, side: DateTimeSide): string |
 | `textOfDateTimeColumn` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfDateTimeColumn` | -- | function textOfDateTimeColumn(stored: unknown, side: DateTimeSide, inTime: InstantOnSide): string |
 | `textOfValue` | file only | function | `src/adapter/screen-renderer/properties-panel.ts#textOfValue` | -- | function textOfValue(value: unknown): string |
 | `TIME_SHIFT_ENTRY` | file only | const | `src/adapter/screen-renderer/properties-panel.ts#TIME_SHIFT_ENTRY` | -- | const TIME_SHIFT_ENTRY: IconId = 'IC-162' |
@@ -2574,6 +2577,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `clearEntryOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#clearEntryOf` | -- | function clearEntryOf(view: TableView, language: DisplayLanguage): CommandItem |
 | `DATES_ONLY` | file only | const | `src/adapter/screen-renderer/table-window.ts#DATES_ONLY` | -- | const DATES_ONLY: ShownDateTimes = { isTimeOfDayVisible: false, instantOf: () => null, startSideOf: () => 'start' } |
 | `dateText` | file only | function | `src/adapter/screen-renderer/table-window.ts#dateText` | -- | function dateText(stored: string \| null \| undefined): string |
+| `dateTextOnSide` | file only | function | `src/adapter/screen-renderer/table-window.ts#dateTextOnSide` | -- | function dateTextOnSide(stored: string \| null \| undefined, side: DateTimeSide): string |
 | `dateTimeText` | file only | function | `src/adapter/screen-renderer/table-window.ts#dateTimeText` | -- | function dateTimeText(stored: string \| null \| undefined, times: ShownDateTimes, side: DateTimeSide): string |
 | `entryOf` | file only | function | `src/adapter/screen-renderer/table-window.ts#entryOf` | -- | function entryOf(icon: IconId, language: DisplayLanguage, isChosen = false, label?: string): CommandItem |
 | `isClearEntry` | file only | function | `src/adapter/screen-renderer/table-window.ts#isClearEntry` | -- | function isClearEntry(entry: IconId): boolean |
@@ -3522,4 +3526,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | --- | --- | --- | --- | --- | --- |
 | `taskGroupTreeWrites` | entry | function | `src/use-case/fold-task-groups/fold-task-groups.ts#taskGroupTreeWrites` | PI-66 | 表 T-328 の出来事 1 つが書き換える、タスクグループの `showMode`（`_assets/fig-erd-detail.md` の `AT-153`）の値 |
 
-Totals: 1528 name(s) leave through a public entry (979 of them published by table T-064), 1669 more are exported by a file and not by its entry.
+Totals: 1531 name(s) leave through a public entry (979 of them published by table T-064), 1670 more are exported by a file and not by its entry.

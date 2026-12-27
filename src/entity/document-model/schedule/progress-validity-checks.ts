@@ -217,12 +217,12 @@ interface PointOfTask {
 function progressSpreadSuspicion(facts: Facts, parent: Task, toleranceDays: number): readonly DelayFinding[] {
   const children = facts.explicitChildrenOf.get(parent.uid) ?? []
   if (parent.milestone === true || children.length === 0) return []
-  const parentPoint = progressPointDayOf(parent, facts.statusDate, facts.ends.startDay)
+  const parentPoint = progressPointDayOf(parent, facts.statusDate, facts.ends.day)
   if (parentPoint === null) return []
   let leftmost: PointOfTask | null = null
   let rightmost: PointOfTask | null = null
   for (const leaf of leafDescendantsOf(facts, parent.uid)) {
-    const one = { uid: leaf.uid, day: progressPointDayOf(leaf, facts.statusDate, facts.ends.startDay) ?? facts.statusDate }
+    const one = { uid: leaf.uid, day: progressPointDayOf(leaf, facts.statusDate, facts.ends.day) ?? facts.statusDate }
     if (leftmost === null || compareDays(one.day, leftmost.day) < 0) leftmost = one
     if (rightmost === null || compareDays(one.day, rightmost.day) > 0) rightmost = one
   }
@@ -256,7 +256,7 @@ export function suspicionsOf(facts: Facts, toleranceDays: number): readonly Dela
     }
     const actual = facts.ends.actual(task)
     const actualDays = [actual.start, facts.ends.day(task.stop, 'finish'), actual.finish]
-    if (actualDays.some((day) => isBefore(facts.statusDayOnSide, day))) {
+    if (actualDays.some((day) => isBefore(facts.statusDate, day))) {
       found.push(findingOf('actualDateAfterStatusDate', task, columnsOf(task, ['actualStart', 'stop', 'actualFinish'])))
     }
     found.push(...progressSpreadSuspicion(facts, task, toleranceDays))
@@ -274,10 +274,10 @@ function rowOmissions(facts: Facts, task: Task): readonly DelayFinding[] {
       return predecessor !== undefined && hasBindingEndHappened(predecessor, link.linkType)
     })
   const ends = facts.ends.planned(task)
-  if (isBefore(ends.start, facts.statusDayOnSide) && task.actualStart === undefined && isStartFree) {
+  if (isBefore(ends.start, facts.statusDate) && task.actualStart === undefined && isStartFree) {
     found.push(findingOf('actualStartMissing', task, columnsOf(task, ['start', 'actualStart'])))
   }
-  if (isBefore(ends.finish, facts.statusDayOnSide) && task.actualStart !== undefined
+  if (isBefore(ends.finish, facts.statusDate) && task.actualStart !== undefined
     && task.actualFinish === undefined && task.stop === undefined) {
     found.push(findingOf('finishPassedWithoutActualFinishOrStop', task, columnsOf(task, ['finish', 'actualStart', 'actualFinish', 'stop'])))
   }

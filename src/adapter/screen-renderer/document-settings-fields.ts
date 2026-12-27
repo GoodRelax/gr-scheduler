@@ -139,7 +139,7 @@ export function fitSpanField(settings: DocumentSettings, language: DisplayLangua
   const [startColumn] = FIT_SPAN_COLUMNS
   const range = settings.fitDayRange
   const days = range?.type === 'fixed' ? [range.firstDay, range.lastDay] : []
-  const texts = FIT_SPAN_COLUMNS.map((_column, at) => textOfDateColumn(days[at]))
+  const texts = FIT_SPAN_COLUMNS.map((_column, at) => textOfDateColumn(days[at], 'start'))
   return {
     row: settingsWordOf(startColumn)?.specTableRowId ?? startColumn,
     ...settingsNamed(startColumn, language),
@@ -276,7 +276,7 @@ const STATUS_DATE_ENTRY: IconId = 'IC-44'
 // With time of day shown it is a date-and-time entry like a Task's (TX-3), read on the finish side (WT-4).
 /** @purity pure */
 export function statusDateField(statusDate: string | undefined, language: DisplayLanguage, inTime: InstantOnSide | null): PropertyField {
-  const text = inTime === null ? textOfDateColumn(statusDate) : textOfDateTimeColumn(statusDate, 'finish', inTime)
+  const text = inTime === null ? textOfDateColumn(statusDate, 'finish') : textOfDateTimeColumn(statusDate, 'finish', inTime)
   const control = settingsControl(STATUS_DATE_KEY, 'date', text, dateEntryWidthOf(false))
   return {
     row: STATUS_DATE_ENTRY,
@@ -310,7 +310,7 @@ function documentInfoNamed(row: string, language: DisplayLanguage): NamedField {
 // Spec: IMPS-2010, PF-8, FO-8
 /** @purity pure */
 function documentInfoDateText(stored: string | undefined, inTime: InstantOnSide | null): string {
-  return inTime === null ? textOfDateColumn(stored) : textOfDateTimeColumn(stored, 'start', inTime)
+  return inTime === null ? textOfDateColumn(stored, 'start') : textOfDateTimeColumn(stored, 'start', inTime)
 }
 
 // Spec: IMPS-2009, IMPS-2010, T-224, PF-1, PF-2, PF-3, PF-4, PF-5, PF-6, PF-7, PF-8, PF-9
@@ -323,7 +323,7 @@ function documentInfoField(
 ): PropertyField {
   const named = { row: entry.row, ...documentInfoNamed(entry.row, language) }
   if (entry.column === 'creationDate') {
-    return { ...named, text: textOfDateColumn(project?.creationDate), isEditable: false, controls: [] }
+    return { ...named, text: textOfDateColumn(project?.creationDate, 'start'), isEditable: false, controls: [] }
   }
   const key = { holder: 'project', column: entry.column } as const
   if (entry.column === 'startDate') {

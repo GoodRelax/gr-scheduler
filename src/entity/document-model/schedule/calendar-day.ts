@@ -166,13 +166,41 @@ export function finishSideDayFrom(day: CalendarDay | null, text: StoredText): Ca
   return dayFromSerial(serial(read.day) - (read.minute > 0 ? 0 : 1))
 }
 
-// Spec: RV-1, RV-6, BL-2, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721
+// Why: a milestone's start side is a finish-side date-time (T-350 WT-5), so 00:00:00 closes the day before (IMPS-766).
+export type DateTimeSide = 'start' | 'finish'
+
+/** @purity pure */
+export function startSideOf(task: { readonly milestone?: boolean }): DateTimeSide {
+  return task.milestone === true ? 'finish' : 'start'
+}
+
+/** @purity pure */
+export function dayOnSideOf(text: StoredText, side: DateTimeSide): CalendarDay | null {
+  return side === 'start' ? dayOf(text) : finishSideDayOf(text)
+}
+
+/** @purity pure */
+export function startSideDayOf(task: { readonly milestone?: boolean }, text: StoredText): CalendarDay | null {
+  return dayOnSideOf(text, startSideOf(task))
+}
+
+// Spec: FR-054, IMPS-766
+/** @purity pure */
+export function planDaysOf(task: { readonly milestone?: boolean; readonly start?: StoredText; readonly finish?: StoredText }):
+  { readonly start: CalendarDay; readonly finish: CalendarDay } | null {
+  const start = startSideDayOf(task, task.start)
+  const finish = finishSideDayOf(task.finish)
+  return start === null || finish === null ? null : { start, finish }
+}
+
+// Spec: RV-1, RV-6, BL-2, FR-054, FR-158, IMPS-396, IMPS-397, IMPS-721, IMPS-766, WT-5
 /** @purity pure */
 export function edgeInstantOf(text: StoredText, side: 'start' | 'finish', instantAt: () => number | null,
-                              isTimeOfDayVisible: boolean, dayAt: (text: StoredText) => CalendarDay | null): number | null {
+                              isTimeOfDayVisible: boolean, dayAt: (text: StoredText) => CalendarDay | null,
+                              reading: DateTimeSide = side): number | null {
   if (isTimeOfDayVisible) return instantAt()
   if (side === 'start') {
-    const day = dayAt(text)
+    const day = reading === 'finish' ? finishSideDayFrom(dayAt(text), text) : dayAt(text)
     return day === null ? null : serial(day) * MINUTES_PER_CALENDAR_DAY
   }
   const last = finishSideDayFrom(dayAt(text), text)

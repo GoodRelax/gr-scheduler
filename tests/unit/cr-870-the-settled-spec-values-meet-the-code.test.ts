@@ -247,7 +247,7 @@ const NOT_DIAGNOSED: DelayDiagnosisReport = {
   derivedParentTasks: [],
   delays: [],
 }
-const DIAGNOSED: DelayDiagnosisReport = { ...NOT_DIAGNOSED, isDiagnosed: true, statusDate: '2027-01-08T00:00:00' }
+const DIAGNOSED: DelayDiagnosisReport = { ...NOT_DIAGNOSED, isDiagnosed: true, statusDate: '2027-01-08T17:00:00' }
 const NO_TASKS = { tasks: [] } as unknown as ScheduleData
 
 type Word = { readonly ja: string; readonly en: string }

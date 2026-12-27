@@ -41,6 +41,7 @@ import {
   type Task,
   type TaskGroup,
   type TaskStyle,
+  startSideDayOf,
 } from '../../entity/document-model/schedule/schedule'
 import {
   DISPLAY_SCALE_STEPS,
@@ -278,7 +279,7 @@ function actualEndForLength(schedule: ScheduleData, task: Task, text: string, is
     return textOfInstant(instantAfterWorkingMinutes(within, from, typed.minutes))
   }
   const days = settledNumber(text)
-  const from = dayOf(task.actualStart)
+  const from = startSideDayOf(task, task.actualStart)
   if (days === undefined || days === null || from === null) return null
   return sideTextOf(projectOf(schedule), task, 'stop')(lastDayForLength(workingCalendarOf(schedule), from, days))
 }

@@ -14,10 +14,12 @@ import type {
 } from '../../entity/document-model/screen-state/screen-state'
 import {
   dayFromSerial as dayFromCalendarSerial,
-  dayOf,
+  finishSideDayOf,
+  planDaysOf,
   progressStatus,
   projectOf,
   serial,
+  startSideDayOf,
   taskByUid,
   taskGroupDepthOf,
   taskGroupRankById,
@@ -769,14 +771,14 @@ export function chosenOnScreenTaskCount(context: InputContext): number {
   return chosen.filter((one) => one.kind === 'task' && onScreenTaskUids.has(one.uid)).length
 }
 
-// Spec: FR-034, SL-7b, IMPS-310
+// Spec: FR-034, SL-7b, IMPS-310, IMPS-766, WT-5
 /** @purity pure */
 export function alignWrites(context: InputContext, isAlignedByStart: boolean): readonly DocumentCommand[] {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
   const anchor = taskByUid(scheduleDataOf(context), anchorRef.uid)
-  const anchorDay = anchor === null ? null : dayOf(isAlignedByStart ? anchor.start : anchor.finish)
+  const anchorDay = anchor === null ? null : isAlignedByStart ? startSideDayOf(anchor, anchor.start) : finishSideDayOf(anchor.finish)
   if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []
@@ -785,17 +787,16 @@ export function alignWrites(context: InputContext, isAlignedByStart: boolean): r
     if (one.kind !== 'task' || one.uid === anchorRef.uid) continue
     const task = taskByUid(scheduleDataOf(context), one.uid)
     if (task === null) continue
-    const start = dayOf(task.start)
-    const finish = dayOf(task.finish)
-    if (start === null || finish === null) continue
-    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? start : finish)
+    const days = planDaysOf(task)
+    if (days === null) continue
+    const shift = serialOfDay(anchorDay) - serialOfDay(isAlignedByStart ? days.start : days.finish)
     if (shift === 0) continue
     commands.push({
       type: 'editTask',
       taskUid: one.uid,
       set: {
-        start: textOfStartSide(dayShifted(start, shift), project, task.milestone === true),
-        finish: textOfFinishSide(dayShifted(finish, shift), project),
+        start: textOfStartSide(dayShifted(days.start, shift), project, task.milestone === true),
+        finish: textOfFinishSide(dayShifted(days.finish, shift), project),
       },
     })
   }

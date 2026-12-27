@@ -4,9 +4,9 @@
 // @purity    pure
 
 import {
-  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, finishSideDayOf,
-  instantOf, isDateWithoutTime, minuteOfClockText, serial, textOfDay, textOfDayAt,
-  type CalendarDay, type StoredText,
+  MINUTES_PER_CALENDAR_DAY, compareDays, dayFromSerial, utcWeekdayIndexOfSerial, dayOf, dayOnSideOf, finishSideDayOf,
+  instantOf, isDateWithoutTime, minuteOfClockText, planDaysOf, serial, startSideDayOf, startSideOf, textOfDay, textOfDayAt,
+  type CalendarDay, type DateTimeSide, type StoredText,
 } from './calendar-day'
 import { SETTINGS_CONSTANTS } from '../document-settings/document-settings'
 import { progressStatus } from './progress-status'
@@ -392,7 +392,7 @@ export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'mil
   let earliest: CalendarDay | null = null
   for (const task of tasks) {
     if (instantOf(task.start) === null) continue
-    const day = startSideOf(task) === 'finish' ? finishSideDayOf(task.start) : dayOf(task.start)
+    const day = startSideDayOf(task, task.start)
     if (day !== null && (earliest === null || compareDays(day, earliest) < 0)) earliest = day
   }
   return earliest
@@ -402,7 +402,7 @@ export function earliestPlanStartDayOf(tasks: readonly Pick<Task, 'start' | 'mil
 /** @purity pure */
 export function actualLastDay(task: Task): CalendarDay | null {
   if (progressStatus(task) === 'notStarted') return null
-  return dayOf(task.actualFinish ?? task.stop ?? null)
+  return finishSideDayOf(task.actualFinish ?? task.stop ?? null)
 }
 
 // Spec: FR-011, IV-21, IMPS-403
@@ -415,17 +415,11 @@ export function actualLengthOf(within: WorkingCalendar, start: CalendarDay, last
   return between + 2
 }
 
-export type DateTimeSide = 'start' | 'finish'
+export { dayOnSideOf, planDaysOf, startSideDayOf, startSideOf, type DateTimeSide }
 
 type MilestoneMark = Partial<Pick<Task, 'milestone'>>
 
 type PlannedEnds = Pick<Task, 'start' | 'finish'> & MilestoneMark
-
-// Spec: T-350, WT-5
-/** @purity pure */
-export function startSideOf(task: MilestoneMark): DateTimeSide {
-  return task.milestone === true ? 'finish' : 'start'
-}
 
 const START_SIDE_COLUMNS: ReadonlySet<string> = new Set(['start', 'actualStart', 'resume'])
 
@@ -843,7 +837,7 @@ export function workingCalendarReaderOf(within: WorkingCalendar): WorkingCalenda
 // Why: a finish side reads the minute before, so 00:00 is the day before.
 /** @purity pure */
 export function dayOnSideReader(): (text: StoredText, side: DateTimeSide) => CalendarDay | null {
-  return textMemoOf((text, side) => (side === 'start' ? dayOf(text) : finishSideDayOf(text)))
+  return textMemoOf(dayOnSideOf)
 }
 
 // Spec: IMPS-2068, IMPS-2071
@@ -969,18 +963,18 @@ export function defaultFinishTimeOf(project: Project): string {
   return held ?? DEFAULT_CALENDAR_VALUES['S-483']
 }
 
-// Spec: IMPS-908, IMPS-945, IMPS-946
+// Spec: IMPS-908, IMPS-945, IMPS-946, WT-5
 /** @purity pure */
 export function textOfStartSide(day: CalendarDay, project: Project, milestone: boolean): string {
-  const time = milestone ? defaultFinishTimeOf(project) : defaultStartTimeOf(project)
-  return textOfDayAt(day, time)
+  return milestone ? textOfFinishSide(day, project) : textOfDayAt(day, defaultStartTimeOf(project))
 }
 
-// Spec: IMPS-908, IMPS-945
+// Spec: IMPS-908, IMPS-945, IMPS-909, IMPS-1601
 /** @purity pure */
 export function textOfFinishSide(day: CalendarDay, project: Project): string {
   const time = defaultFinishTimeOf(project)
-  return textOfDayAt(day, time)
+  const isTwentyFourHundred = minuteOfClockText(time) === 0
+  return textOfDayAt(isTwentyFourHundred ? dayFromSerial(serial(day) + 1) : day, time)
 }
 
 // Spec: FR-009, AT-47, AT-48, IMPS-359, IMPS-360
