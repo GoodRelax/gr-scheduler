@@ -6735,8 +6735,8 @@
     "ja": "defaultFinishTime"
    },
    "definition": {
-    "en": "Same as MSPDI Project/DefaultFinishTime: the time of day GRS gives a finish that has a date and no time (the finish of a Task or a BaselineTask, actualFinish, stop, deadline, project.statusDate); 17:00:00 when absent. The start and actualStart of a milestone get defaultFinishTime as well. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: GRS and a writer write a finish-side date-time and the start, actualStart and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D.",
-    "ja": "MSPDI の Project/DefaultFinishTime と同じ。日付だけで時刻の無い終了（Task や BaselineTask の finish、actualFinish、stop、deadline、project.statusDate）に GRS が与える時刻で、無ければ 17:00:00。GRS は、マイルストーンの開始と実績の開始にも既定の終了時刻を与える。既定の終了時刻が 00:00:00 の文書では、00:00:00 は 24:00（その日の終わり）であり、GRS も書く者も、ある日 D の終了の側の日時とマイルストーンの開始・実績の開始・終了を D の翌日の 00:00:00 で書き、GRS は D の終わりと読む。"
+    "en": "Same as MSPDI Project/DefaultFinishTime: the time of day GRS gives a finish that has a date and no time (the finish of a Task or a BaselineTask, actualFinish, stop, deadline, project.statusDate); 17:00:00 when absent. The start, actualStart and resume of a milestone get defaultFinishTime as well. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: GRS and a writer write a finish-side date-time and the start, actualStart, resume and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D.",
+    "ja": "MSPDI の Project/DefaultFinishTime と同じ。日付だけで時刻の無い終了（Task や BaselineTask の finish、actualFinish、stop、deadline、project.statusDate）に GRS が与える時刻で、無ければ 17:00:00。GRS は、マイルストーンの開始・実績の開始・再開にも既定の終了時刻を与える。既定の終了時刻が 00:00:00 の文書では、00:00:00 は 24:00（その日の終わり）であり、GRS も書く者も、ある日 D の終了の側の日時とマイルストーンの開始・実績の開始・再開・終了を D の翌日の 00:00:00 で書き、GRS は D の終わりと読む。"
    },
    "xGroup": "project",
    "checkedBasis": [
