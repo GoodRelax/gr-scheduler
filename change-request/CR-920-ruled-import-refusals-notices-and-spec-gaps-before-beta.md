@@ -585,7 +585,7 @@ Feature: Exported pictures carry the build of the GRS that wrote them
   Scenario: An SVG from a built page carries grs-built-at
     Given the same page
     When the person exports an SVG
-    Then the SVG metadata holds <meta name="grs-built-at" content="2026-12-20T19:06:32Z"/>
+    Then the SVG holds <metadata data-grs-built-at="2026-12-20T19:06:32Z"/>
 
   Scenario: A page without a build time writes neither field
     Given a page whose head holds no meta grs-built-at

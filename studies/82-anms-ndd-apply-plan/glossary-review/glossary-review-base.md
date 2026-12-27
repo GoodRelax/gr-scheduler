@@ -8,43 +8,27 @@
 
 | 区分 | 語の数 |
 | --- | ---: |
-| 画面に出る語 | 12 |
-| MCP の説明だけに出る語 | 1 |
-| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 3 |
+| 画面に出る語 | 0 |
+| MCP の説明だけに出る語 | 0 |
+| 外との約束の群にあり、凍結した契約で突き合わなかった語 | 0 |
 | 仕様とコードの中だけの語 | 425 |
-| 確かめ済み（拠り所あり） | 1270 |
+| 確かめ済み（拠り所あり） | 1286 |
 | 計 | 1711 |
 
-## 画面に出る語（12 語）
+## 画面に出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `expandAllOneLevelIcon` | Expand All One Level | すべて 1 階層展開 |  | アイコン | Expand every task group one level deeper than shown now: each branch shows one more level |
-| 2 | `collapseAllOneLevelIcon` | Collapse All One Level | すべて 1 階層折りたたみ |  | アイコン | Collapse every task group one level shallower than shown now: each branch hides its deepest level shown |
-| 3 | `findingItemStopDate` | Stop Date | 中断日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the stop of the task (the end of the actual work so far). |
-| 4 | `findingItemParentTaskCandidates` | Parent Task Candidates | 親タスクの候補 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the tasks that may be the parent of a task whose parent is not determined. |
-| 5 | `findingItemChildEarliestPlannedStart` | Earliest Planned Start of the Child Tasks | 子タスクの最も早い予定開始日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the earliest planned start among the child tasks. |
-| 6 | `findingItemChildLatestPlannedFinish` | Latest Planned Finish of the Child Tasks | 子タスクの最も遅い予定終了日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the latest planned finish among the child tasks. |
-| 7 | `findingItemChildEarliestActualStart` | Earliest Actual Start of the Child Tasks | 子タスクの最も早い実績開始日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the earliest actual start among the child tasks. |
-| 8 | `findingItemChildLatestActualFinish` | Latest Actual Finish of the Child Tasks | 子タスクの最も遅い実績終了日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the latest actual finish among the child tasks. |
-| 9 | `findingItemPredecessorPlannedStart` | Predecessor's Planned Start | 先行の予定開始日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the planned start of the predecessor of the dependency. |
-| 10 | `findingItemPredecessorPlannedFinish` | Predecessor's Planned Finish | 先行の予定終了日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the planned finish of the predecessor of the dependency. |
-| 11 | `findingItemPredecessorActualStart` | Predecessor's Actual Start | 先行の実績開始日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the actual start of the predecessor of the dependency. |
-| 12 | `findingItemPredecessorActualFinish` | Predecessor's Actual Finish | 先行の実績終了日 |  | 遅延診断の指摘の項目 | The item of a finding of the Delay Diagnosis Report that shows the actual finish of the predecessor of the dependency. |
 
-## MCP の説明だけに出る語（1 語）
+## MCP の説明だけに出る語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `fileName` | fileName | fileName |  | 断りと理由 | The file name, relative to the save folder the person chose in the relay, under which an export is saved. |
 
-## 外との約束の群にあり、凍結した契約で突き合わなかった語（3 語）
+## 外との約束の群にあり、凍結した契約で突き合わなかった語（0 語）
 
 | # | キー | 英語の名 | 日本語の名 | 持ち主 | 群 | 意味（英語） |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `pageOpeningOutcome` | PageOpeningOutcome | PageOpeningOutcome |  | 受け渡す値の型 | The answer to openPageInBrowser: pageUrl and isPageConnected, or a refusal when GRS Relay cannot start the default browser. |
-| 2 | `reasonInternalFault` | internalFault | internalFault | reason | 断りと理由 | GRS hit a fault inside GRS while GRS applied the write, and GRS applied nothing: the document, the stamp and the undo history stay as they were before the call. The request had the right shape. The same request can meet the same fault again. Tell the person; do not change the request to get past this refusal. |
-| 3 | `reasonUnknownCommand` | unknownCommand | unknownCommand | reason | 断りと理由 | type is not the name of any command. |
 
 ## 仕様とコードの中だけの語（425 語）
 
