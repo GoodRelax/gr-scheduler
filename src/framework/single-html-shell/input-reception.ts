@@ -541,6 +541,19 @@ function hasInputActed(translation: TranslationOutcome, outcome: InputOutcome): 
   )
 }
 
+// Why: the record keeps the words it wrote before CR-938 renamed these levels and actions; the ledgers quote it.
+const RECORD_WORD_OF: Readonly<Record<string, string>> = {
+  notification: 'notice',
+  searchWindow: 'searchPanel',
+  helpWindow: 'helpModal',
+  dismissStandingNotification: 'dismissNotice',
+}
+
+/** @purity pure */
+export function recordWordOf(name: string): string {
+  return RECORD_WORD_OF[name] ?? name
+}
+
 /** @purity non-pure */
 function askFrameIfOwed(parts: FrameLoopParts, input: HumanInput, before: ReadingsBeforeInput, translation: TranslationOutcome, outcome: InputOutcome): void {
   const { context, escapeLevel, translated, isChoiceMoved } = translation
@@ -553,7 +566,7 @@ function askFrameIfOwed(parts: FrameLoopParts, input: HumanInput, before: Readin
   recordLine(
     parts, parts.interactionRecorder, 'done',
     `on=${underPointer.part()?.entry ?? '-'} grab=${underPointer.grab()?.grab ?? '-'} ` +
-      `esc=${escapeLevel ?? '-'} act=${translated.action?.kind ?? '-'} ` +
+      `esc=${recordWordOf(escapeLevel ?? '-')} act=${recordWordOf(translated.action?.kind ?? '-')} ` +
       `assigned=${translated.isBrowserDefaultStopped} spentByShell=${outcome.isSpent} ` +
       `doc=${parts.readHeld().document === context.document ? 'same' : 'changed'} ` +
       `sel=${isChoiceMoved ? 'changed' : 'same'} ` +

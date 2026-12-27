@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import type { LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { recordWordOf } from '../../src/framework/single-html-shell/input-reception'
 import { recordFrame, type InteractionRecordHands } from '../../src/framework/single-html-shell/interaction-record'
 import { advanceScreenSession, emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
@@ -40,5 +41,23 @@ describe('Scenario: Given the interaction record is on; When a press dismisses a
     const source = readFileSync(INPUT_RECEPTION, 'utf8')
     expect(source).toContain("'spent=noticeDismiss frame=yes'")
     expect(source).not.toContain('spent=notificationDismiss')
+  })
+})
+
+describe('Scenario: Given the interaction record is on; When a press is recorded with its Esc level and its action; Then esc= and act= write the words of before the rename', () => {
+  it.each([
+    ['notification', 'notice'],
+    ['searchWindow', 'searchPanel'],
+    ['helpWindow', 'helpModal'],
+    ['dismissStandingNotification', 'dismissNotice'],
+    ['textEntry', 'textEntry'],
+    ['-', '-'],
+  ])('records %s as %s', (name, word) => {
+    expect(recordWordOf(name)).toBe(word)
+  })
+
+  it('reads the Esc level and the action through recordWordOf on the done line', () => {
+    const source = readFileSync(INPUT_RECEPTION, 'utf8')
+    expect(source).toContain("`esc=${recordWordOf(escapeLevel ?? '-')} act=${recordWordOf(translated.action?.kind ?? '-')} `")
   })
 })
