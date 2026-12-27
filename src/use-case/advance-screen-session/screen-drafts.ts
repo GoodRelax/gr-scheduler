@@ -5,8 +5,8 @@
 // @purity    pure
 
 import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
-import type { TablePartsFor } from './step-by-table'
-import { unchanged } from './session-step'
+import type { TablePartsFor } from '../step-by-table/step-by-table'
+import { unchanged } from '../step-by-table/session-step'
 
 type DraftAxes = Pick<ScreenValues, 'currentBaseTimeZoneDraftState' | 'currentTimeShiftDraftState' | 'currentWholeScheduleShiftDraftState' | 'currentCalendarDraftState'>
 

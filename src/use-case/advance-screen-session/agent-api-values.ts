@@ -4,7 +4,7 @@
 // @purity    pure
 // Generated region below the carried-value and effect types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
 
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { NO_EFFECTS, unchanged, type Step } from '../step-by-table/step-by-table'
 
 export interface AgentApiValuesStateCarried {
   readonly triesMade: number

@@ -24,8 +24,8 @@ import { screenDisplayHandlersOf, SCREEN_DISPLAY_PARTS, SCREEN_DISPLAY_TABLE_EVE
 import { screenDraftHandlersOf, SCREEN_DRAFTS_PARTS, SCREEN_DRAFTS_TABLE_EVENTS, type ScreenDraftsTableEvent } from './screen-drafts'
 import { screenSurfaceHandlersOf, SCREEN_SURFACES_PARTS, SCREEN_SURFACES_TABLE_EVENTS, type ScreenSurfacesTableEvent } from './screen-surfaces'
 import { screenWindowHandlersOf, SCREEN_WINDOWS_PARTS, SCREEN_WINDOWS_TABLE_EVENTS, type ScreenWindowsTableEvent } from './screen-windows'
-import { NO_EFFECTS, unchanged, type Step } from './session-step'
-import { regionTable, stepByTable, type EffectBuilders, type RootBranch, type TablePartsFor } from './step-by-table'
+import { NO_EFFECTS, unchanged, type Step } from '../step-by-table/session-step'
+import { regionTable, stepByTable, type EffectBuilders, type RootBranch, type TablePartsFor } from '../step-by-table/step-by-table'
 import { textEntrySurfaceHandlersOf, type TextEntrySurfaceTools } from './text-entry-surfaces'
 
 export interface PropertiesSubject {
