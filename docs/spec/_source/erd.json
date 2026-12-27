@@ -1535,10 +1535,10 @@
      "origin": "Own",
      "exchange": "Project/DefaultFinishTime",
      "meaning": {
-      "ja": "既定の終了時刻。GRS は、GRS が日単位で決める終了とマイルストーンの開始に、この時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う。`00:00:00` の文書に書く者は、マイルストーンでないタスクの終了を終わる日の翌日の `00:00:00` で書き（`00:00:00` は 24:00、その日の終わり）、GRS は終わる日の終わりと読む。マイルストーンの開始と終了は、マイルストーンの日の `00:00:00` で書く（`01-04-requirements.md` の 表 T-641 の `IMPS-909`）"
+      "ja": "既定の終了時刻。GRS は、GRS が日単位で決める終了の側の日時（タスクの終了・実績の終了・中断の最後の日・期限・基準日）と、マイルストーンの開始と終了に、既定の終了時刻を付ける。キーが無いとき、GRS は 17:00:00 を使う。既定の終了時刻が `00:00:00` の文書では、GRS も書く者も、ある日の終了の側の日時とマイルストーンの開始と終了を、その日の翌日の `00:00:00` で書き（`00:00:00` は 24:00、その日の終わり）、GRS はその日の終わりと読む（`01-04-requirements.md` の 表 T-641 の `IMPS-909`）"
      },
      "schemaNote": {
-      "en": "GRS gives defaultFinishTime as the time of day to a finish that GRS sets by the day and to a milestone start, and uses {{S-483}} when the key is absent. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write the finish of a task that is not a milestone as 00:00:00 of the day after the last day, and GRS reads the finish as the end of the last day; write the start and finish of a milestone as 00:00:00 of the milestone's day."
+      "en": "GRS gives defaultFinishTime as the time of day to a finish-side date-time that GRS sets by the day (finish, actualFinish, stop, deadline, statusDate) and to the start and finish of a milestone, and uses {{S-483}} when the key is absent. When defaultFinishTime is 00:00:00, 00:00:00 means 24:00, the end of the day: write a finish-side date-time and the start and finish of a milestone on day D as 00:00:00 of the day after D, and GRS reads the date-time as the end of day D."
      },
      "schema": {
       "$ref": "#/$defs/Time"

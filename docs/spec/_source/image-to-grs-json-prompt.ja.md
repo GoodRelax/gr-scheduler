@@ -25,7 +25,7 @@
 2. スキーマの決まり
    - どのオブジェクトも、スキーマの required の鍵をすべて持ち、スキーマに無い鍵を持たない（additionalProperties は false）。
    - 値が無い鍵は書かない。null も、空の配列 [] も書かない。
-   - 日付と日時は "YYYY-MM-DDTHH:MM:SS" の形の文字列にし、必ず時刻まで書く（帯は書かない）。原本が日だけを示すとき、時刻は鍵の側で決まる: 開始の側（start・actualStart・resume・project.startDate）は project.defaultStartTime（無ければ {{S-482}}）、終了の側（finish・actualFinish・stop・deadline・project.statusDate）は project.defaultFinishTime（無ければ {{S-483}}）。マイルストーンは start も finish も終了の側の時刻（2 つは同じ瞬間）。カレンダーの例外の fromDate は 00:00:00、toDate は 23:59:00。documentStamp だけは "YYYY-MM-DDTHH:MM:SSZ"。
+   - 日付と日時は "YYYY-MM-DDTHH:MM:SS" の形の文字列にし、必ず時刻まで書く（帯は書かない）。原本が日だけを示すとき、時刻は鍵の側で決まる: 開始の側（start・actualStart・resume・project.startDate）は project.defaultStartTime（無ければ {{S-482}}）、終了の側（finish・actualFinish・stop・deadline・project.statusDate）は project.defaultFinishTime（無ければ {{S-483}}）。マイルストーンは start も finish も終了の側の時刻（2 つは同じ瞬間）。project.defaultFinishTime が 00:00:00 のとき、00:00:00 は 24:00（その日の終わり）であり、ある日 D の終了の側の日付とマイルストーンは、D の翌日の 00:00:00 で書く。カレンダーの例外の fromDate は 00:00:00、toDate は 23:59:00。documentStamp だけは "YYYY-MM-DDTHH:MM:SSZ"。
    - 日付は 1984-01-01 から 2149-12-31 の間にする。
 3. タスクグループ（scheduleData.taskGroups）
    - 原本の見出しの 1 行を 1 つのタスクグループにする。id は小文字の UUID（例 "3f1c2a9e-8b7d-4c21-9e0a-5d6f7a8b9c01"）で、文書の中で重ならないようにする。
