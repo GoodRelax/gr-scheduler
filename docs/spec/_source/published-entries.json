@@ -1789,6 +1789,231 @@
        "⭐ 呼ぶ側はこの真偽で知らせを数える —— 時差か小数秒は `RS-112` の個数（`IMPS-2110`）、文書のタイムゾーンの差は `RS-113` を告げるか（`MG-15`）"
       ]
      }
+    },
+    {
+     "name": "Project",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-1`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DocumentCodec`・`EditDocument`・`ImportDocument`・`InputCommandTranslator`・`PlaceTask`・`ScreenRenderer`・`SingleHtmlShell`・`ValidateImportedDocument` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Task",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-2`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ 文書の値を読み書きするコンポーネントの多く（13）が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "TaskGroup",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-4`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ 文書の値を読み書きするコンポーネントの多く（10）が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Calendar",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-6`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DocumentCodec`・`EditDocument`・`ImportDocument` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "WeekDay",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-7`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DocumentCodec`・`EditDocument`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Exception",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-8`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AdvanceScreenSession`・`DocumentCodec`・`EditDocument`・`ScreenRenderer`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Resource",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-9`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DocumentCodec`・`EditDocument`・`ImportDocument` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Assignment",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-10`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DocumentCodec`・`EditDocument`・`ImportDocument` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "CommentBox",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-13`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `EditDocument`・`ImportDocument`・`InputCommandTranslator`・`ScheduleGeometry`・`SingleHtmlShell`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "HighlightBox",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-14`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `EditDocument`・`ImportDocument`・`InputCommandTranslator`・`SingleHtmlShell`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "BaselineTask",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-18`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `EditDocument`・`ImportDocument`・`ScheduleGeometry`・`ScreenRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "COLUMN_SHAPES",
+     "note": {
+      "ja": [
+       "エンティティごとの列の形（表 T-058 の型の欄と、表 T-016 の入力の型）。",
+       "`erd.json` から生成する"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `EditDocument`・`ScheduleGeometry`・`ScreenRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "COLUMN_DEFAULTS",
+     "note": {
+      "ja": [
+       "列の既定値（表 T-058）。",
+       "`erd.json` から生成する"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ScheduleGeometry` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "DEFAULT_CALENDAR_VALUES",
+     "note": {
+      "ja": [
+       "既定のカレンダーの値（表 T-209 の行、`FR-054`）。",
+       "生成する"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AdvanceScreenSession`・`ScreenRenderer`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "CalendarDay",
+     "note": {
+      "ja": [
+       "型。",
+       "暦の日（年・月・日）。",
+       "時刻とタイムゾーンを持たない"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ 日を数える・置く・描くコンポーネントの多く（11）が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "WorkingCalendar",
+     "note": {
+      "ja": [
+       "型。",
+       "`workingCalendarOf` が返す、カレンダーとその週の稼働日と例外日の組（`FR-054`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AdvanceScreenSession`・`EditDocument`・`ScheduleGeometry`・`ScheduleLayout`・`SvgRenderer`・`ValidateImportedDocument` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -1825,9 +2050,42 @@
      }
     },
     {
-     "text": {
+     "name": "SETTINGS_DEFAULTS",
+     "note": {
       "ja": [
-       "原稿を刷った 3 つの定数（既定値・単独の下限と上限・他の鍵の式で書かれた既定値）"
+       "原稿を刷った既定値（`_assets/tbl-settings.md`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DocumentCodec`・`InputCommandTranslator`・`Schedule`・`ScreenRenderer`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "SETTINGS_BOUNDS",
+     "note": {
+      "ja": [
+       "原稿を刷った単独の下限と上限（表 T-220 の `IV-16`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `InputCommandTranslator`・`Schedule` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "SETTINGS_DERIVED",
+     "note": {
+      "ja": [
+       "原稿を刷った、他の鍵の式で書かれた既定値（`FR-039`）。",
+       "鍵を編集したあとは、この式で求め直す"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ScreenRegions` が読むために公開した（CR-935）"
       ]
      }
     },
@@ -2053,6 +2311,21 @@
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
+    },
+    {
+     "name": "SettingsBoundToken",
+     "note": {
+      "ja": [
+       "型。",
+       "`SETTINGS_BOUNDS` の式の 1 片（鍵・数・演算子）。",
+       "後置の順に並ぶ"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `Schedule` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -2093,6 +2366,20 @@
       "ja": [
        "型。",
        "書き込んだ者（表 T-056 の `ET-23`）—— 人か AI エージェントか"
+      ]
+     }
+    },
+    {
+     "name": "ChangeLogEntry",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-056 の `ET-17`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `Document` が読むために公開した（CR-935）"
       ]
      }
     }
@@ -2141,6 +2428,47 @@
        "`pure`。",
        "済んだ手の並びに、ある前の値からある後の値へ移した手が今も立っているかを判じる（修正の束の記録、`RW-16`）",
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
+      ]
+     }
+    },
+    {
+     "name": "emptyHistory",
+     "note": {
+      "ja": [
+       "空の履歴を作る"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ApplyDocumentChange`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "HistoryLimits",
+     "note": {
+      "ja": [
+       "型。",
+       "履歴の段の数とバイト数の上限"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ApplyDocumentChange`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "NOT_STORED_LIMITS",
+     "note": {
+      "ja": [
+       "履歴の上限の定数（`_assets/tbl-settings.md` の 表 T-206 の `S-94`・`S-95`）。",
+       "原稿から生成する"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
       ]
      }
     }
@@ -2726,6 +3054,62 @@
        "幅を名指さない予定の輪郭の太さ（`S-39` に表示倍率だけを掛けた値、表 T-339 の `BL-3`）"
       ]
      }
+    },
+    {
+     "name": "TaskGroupPlacement",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクグループ 1 つの置き場（段・深さ・帯高）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AnnotateSchedule`・`EditDocument`・`InputCommandTranslator`・`ScheduleGeometry`・`ScreenRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "TaskPlacement",
+     "note": {
+      "ja": [
+       "型。",
+       "タスク 1 つの置き場（タスクグループ・段・形の種類）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ScheduleGeometry` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ShapeKind",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクの形の種類（`taskShape` の値とマイルストーン）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ScheduleGeometry` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "MilestoneGlyph",
+     "note": {
+      "ja": [
+       "型。",
+       "マイルストーンの形（`milestoneShape` の値）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ScheduleGeometry` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -2924,6 +3308,76 @@
        "削除が、人が見た所に線先を残すために読む"
       ]
      }
+    },
+    {
+     "name": "Point",
+     "note": {
+      "ja": [
+       "型。",
+       "点（`x`・`y`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `InputCommandTranslator`・`ItemHitArea`・`LinkTasks`・`SingleHtmlShell`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Path",
+     "note": {
+      "ja": [
+       "型。",
+       "点の並び"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ItemHitArea`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "TaskGeometry",
+     "note": {
+      "ja": [
+       "型。",
+       "タスク 1 つの頂点（予定・実績・印）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ItemHitArea` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "BarGeometry",
+     "note": {
+      "ja": [
+       "型。",
+       "バー 1 本の頂点（形ごとの別）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `InputCommandTranslator`・`ItemHitArea`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "MarkerGeometry",
+     "note": {
+      "ja": [
+       "型。",
+       "進捗ステータスマーク 1 つの記号と中心"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ItemHitArea`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -3090,6 +3544,21 @@
        "組んだ領域はシェルが持つ —— 内側の層のモジュールスコープに可変状態を置かない（`SF-7`）。"
       ]
      }
+    },
+    {
+     "name": "Hit",
+     "note": {
+      "ja": [
+       "型。",
+       "`itemAtPointer` の答え —— ポインターが当たった対象（欄 `item`）と掴んだ所（`GrabArea`）。",
+       "当たった対象の形は、選択の対象を指す `ItemRef`（`PI-32`）とは別である"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `InputCommandTranslator`・`SingleHtmlShell`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -3141,6 +3610,120 @@
       "ja": [
        "型。",
        "バッチの命令 1 つの断りに、バッチの中の位置 `commandIndex` を添えたもの（`AV-22`）"
+      ]
+     }
+    },
+    {
+     "name": "DocumentHolder",
+     "note": {
+      "ja": [
+       "型。",
+       "`applyDocumentChange` が読んで差し替える現在値の持ち手（`read` と `replace`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AgentApiEndpoint`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "HeldDocument",
+     "note": {
+      "ja": [
+       "型。",
+       "`DocumentHolder` が持つ文書と履歴の組。",
+       "持ち主は `UndoEdit`（`PI-11`）で、本エントリは `DocumentHolder` の型として出し直す"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ChangeAudience",
+     "note": {
+      "ja": [
+       "型。",
+       "確定した文書を受け取る相手（表 T-035 の `AG-6`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AgentApiEndpoint`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "WriteMoment",
+     "note": {
+      "ja": [
+       "型。",
+       "書き込みの時点の状況（身振りの最中か・その場で編集しているか）。",
+       "書き込みの門（`WS-6`・`WS-7`）が読む"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AgentApiEndpoint`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PlanInput",
+     "note": {
+      "ja": [
+       "型。",
+       "命令の列で書き込む計画に渡す入力（文書・照合する刻印ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AgentApiEndpoint` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PlanRefusal",
+     "note": {
+      "ja": [
+       "型。",
+       "命令の列で書き込む計画が断った理由（刻印の食い違い・時点の断りほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AdvanceScreenSession`・`OperateThroughAgentApi`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ReplacementCall",
+     "note": {
+      "ja": [
+       "型。",
+       "`replaceDocument` を呼んだ道（表 T-230 の行）と、`Agent API` のときの書き手"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AgentApiEndpoint`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ReplacementRefusal",
+     "note": {
+      "ja": [
+       "型。",
+       "`replaceDocument` が断った理由（表 T-230）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AdvanceScreenSession`・`OperateThroughAgentApi`・`SingleHtmlShell` が読むために公開した（CR-935）"
       ]
      }
     }
@@ -3541,6 +4124,36 @@
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
+    },
+    {
+     "name": "DocumentCommand",
+     "note": {
+      "ja": [
+       "型。",
+       "表 T-108 の命令。",
+       "持ち主は本コンポーネントで、原稿から生成する。",
+       "`ApplyDocumentChange`（`PI-8`）が出し直す"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ 命令を組み立てるコンポーネント（`AdvanceScreenSession`・`ArrangeTaskGroups`・`InputCommandTranslator`・`SingleHtmlShell`）と、出し直す `ApplyDocumentChange` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "NOT_STORED_ZOOM_BOUNDS",
+     "note": {
+      "ja": [
+       "表示量の下限と上限の定数（`_assets/tbl-settings.md` の 表 T-206 の `S-97`・`S-98`）。",
+       "原稿から生成する"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `InputCommandTranslator` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -3584,6 +4197,48 @@
        "`SingleHtmlShell` が、1 つに統合して文書に入らないカレンダーの値を `RS-112` と `RS-113` から除くために読む"
       ]
      }
+    },
+    {
+     "name": "OpenChoice",
+     "note": {
+      "ja": [
+       "型。",
+       "開き方の選択（置き換える・合流する・基準にする、表 T-032a）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ImportRequest",
+     "note": {
+      "ja": [
+       "型。",
+       "`importDocument` に渡す入力（今の文書・読んだ文書・開き方ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ApplyDocumentChange`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ImportRefusal",
+     "note": {
+      "ja": [
+       "型。",
+       "`importDocument` が断った理由と、その規則の行（`OP-5`・`OP-8` ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ApplyDocumentChange` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -3602,6 +4257,34 @@
        "編集の履歴を 1 歩、前か後ろへ動かす —— 動いた先の文書と、その歩みの命令。",
        "その向きに歩みが無ければ `null`。",
        "`RedoEdit` が同じ 1 歩を読むために公開した"
+      ]
+     }
+    },
+    {
+     "name": "HeldDocument",
+     "note": {
+      "ja": [
+       "型。",
+       "現在の文書と編集の履歴の組"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ApplyDocumentChange`・`RedoEdit` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ChangeStep",
+     "note": {
+      "ja": [
+       "型。",
+       "履歴の 1 段 —— 文書と、その段の命令の種類"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ApplyDocumentChange` が読むために公開した（CR-935）"
       ]
      }
     }
@@ -4176,6 +4859,119 @@
        "⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した）"
       ]
      }
+    },
+    {
+     "name": "HumanInput",
+     "note": {
+      "ja": [
+       "型。",
+       "人の入力 1 つ（ポインター・ホイール・キー）。",
+       "`InputSource`（表 T-065 の `IF-2`）が運ぶ"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomInputSource`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "InputWatcher",
+     "note": {
+      "ja": [
+       "型。",
+       "`InputSource` に渡す、入力を受ける手"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomInputSource` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PointerInput",
+     "note": {
+      "ja": [
+       "型。",
+       "ポインターの入力 1 つ（段階・座標・ボタン・修飾キー・押した回数）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomInputSource`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PointerButton",
+     "note": {
+      "ja": [
+       "型。",
+       "ポインターのボタン（左・中・右）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomInputSource` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "InputModifiers",
+     "note": {
+      "ja": [
+       "型。",
+       "入力のときに押していた修飾キー"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomInputSource` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PointerPress",
+     "note": {
+      "ja": [
+       "型。",
+       "押してから離すまで持つ、押したときの値（当たり・UI パーツ・押した行ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "InputContext",
+     "note": {
+      "ja": [
+       "型。",
+       "入力を翻訳するときに読む文脈（文書・割り付け・幾何・各部の矩形・画面の値・選択ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "InputAction",
+     "note": {
+      "ja": [
+       "型。",
+       "入力を翻訳した答え（文書を変える・元に戻す・やり直す・コピーするほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -4663,6 +5459,34 @@
        "`MSPDI` の要素の集合の外の値と、その要素の名（`RS-109`）"
       ]
      }
+    },
+    {
+     "name": "ExchangeFormat",
+     "note": {
+      "ja": [
+       "型。",
+       "読む形式（`GRS JSON`・`MSPDI`・`GRS HTML`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "FormatMismatch",
+     "note": {
+      "ja": [
+       "型。",
+       "拡張子と最初の字のどちらが形式に合わないか（表 T-024a の `OP-12`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -4697,6 +5521,62 @@
        "表 T-035 の `AG-8`"
       ]
      }
+    },
+    {
+     "name": "ExportScene",
+     "note": {
+      "ja": [
+       "型。",
+       "`exportSvg` に渡す、エクスポートする絵の材料（SVG・各部の矩形・画面の記述・設定・テーマ）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "RasterSizePx",
+     "note": {
+      "ja": [
+       "型。",
+       "`Rasterizer`（表 T-065 の `IF-6`）に渡す画像の幅と高さ（px）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `CanvasRasterizer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Rastering",
+     "note": {
+      "ja": [
+       "型。",
+       "`Rasterizer` の答え（PNG のバイト列か失敗）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `CanvasRasterizer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "RasterFaultReason",
+     "note": {
+      "ja": [
+       "型。",
+       "`Rasterizer` が失敗した理由"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `CanvasRasterizer`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -4728,6 +5608,189 @@
        "`non-pure`"
       ]
      }
+    },
+    {
+     "name": "OpenRoute",
+     "note": {
+      "ja": [
+       "型。",
+       "ファイルを開いた道（選ばせる面・落とす・開き直す・基準）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `FileSystemAccessFileStore`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "OpenedFileState",
+     "note": {
+      "ja": [
+       "型。",
+       "上書きする先のファイルの状態（無い・書ける・許しを失った）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `FileSystemAccessFileStore`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "FileReading",
+     "note": {
+      "ja": [
+       "型。",
+       "`FileStore`（表 T-065 の `IF-3`）が読んだ答え"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `FileSystemAccessFileStore` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "FileWriting",
+     "note": {
+      "ja": [
+       "型。",
+       "`FileStore` が書いた答え"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `FileSystemAccessFileStore` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "FileStoreFault",
+     "note": {
+      "ja": [
+       "型。",
+       "`FileStore` の失敗（理由と、何をしていたか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `FileSystemAccessFileStore` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "FileStoreFaultReason",
+     "note": {
+      "ja": [
+       "型。",
+       "`FileStore` が失敗した理由"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `FileSystemAccessFileStore` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ChosenFileWrite",
+     "note": {
+      "ja": [
+       "型。",
+       "選ばせる面で選んだファイルへ書くときに `FileStore` に渡す値"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `FileSystemAccessFileStore` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ChosenWriteDestination",
+     "note": {
+      "ja": [
+       "型。",
+       "選んだ書き先が空か、既にファイルがあるか"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `FileSystemAccessFileStore`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ChosenFileSaveRequest",
+     "note": {
+      "ja": [
+       "型。",
+       "`saveDocumentFile` に渡す、選んだファイルへ保存する頼み"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "DocumentFileSaving",
+     "note": {
+      "ja": [
+       "型。",
+       "`saveDocumentFile` の答え"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "DocumentFileFault",
+     "note": {
+      "ja": [
+       "型。",
+       "`openDocumentFile`・`saveDocumentFile` の失敗（理由と、何をしていたか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "DocumentFileFaultReason",
+     "note": {
+      "ja": [
+       "型。",
+       "`DocumentFileFault` の理由"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "SaveFileForm",
+     "note": {
+      "ja": [
+       "型。",
+       "保存とエクスポートの形式（表 T-024 の行 ID、`FR-096`）。",
+       "原稿から生成する"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -4750,6 +5813,34 @@
       "ja": [
        "`non-pure`。",
        "表 T-024 の `IO-6` と `FR-033`"
+      ]
+     }
+    },
+    {
+     "name": "ClipboardContent",
+     "note": {
+      "ja": [
+       "型。",
+       "`Clipboard`（表 T-065 の `IF-5`）へ出す中身"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `BrowserClipboard` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ClipboardFault",
+     "note": {
+      "ja": [
+       "型。",
+       "`Clipboard` が失敗した理由"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `BrowserClipboard` が読むために公開した（CR-935）"
       ]
      }
     }
@@ -4830,6 +5921,76 @@
        "`FileStore` の実装 1 つを返す"
       ]
      }
+    },
+    {
+     "name": "FileSystemAccessEnvironment",
+     "note": {
+      "ja": [
+       "型。",
+       "`fileSystemAccessFileStore` に渡す、ブラウザーの道具の束"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "OpenFilePicker",
+     "note": {
+      "ja": [
+       "型。",
+       "ファイルを開く選ばせる面"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "SaveFilePicker",
+     "note": {
+      "ja": [
+       "型。",
+       "ファイルを保存する選ばせる面"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "DropSurface",
+     "note": {
+      "ja": [
+       "型。",
+       "ファイルを落とす先"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "DropEvent",
+     "note": {
+      "ja": [
+       "型。",
+       "ファイルを落とした出来事"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -4905,6 +6066,47 @@
        "文書に無くなった対象を外した選択を答える —— `FR-081` の結びの「文書に実在する対象だけを指すこと」。",
        "選んだ順序（`SL-7b`）は保ち、外すものが無ければ同じ値を返す。",
        "⭐ `SingleHtmlShell` が、書き込みが文書に反映されるたびに 1 か所で刈るために公開した —— 消える入口ごとに落とさないことは同じ結びが定める"
+      ]
+     }
+    },
+    {
+     "name": "ItemRef",
+     "note": {
+      "ja": [
+       "型。",
+       "選択の対象 1 つを指す値（タスク・依存・注記ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `AgentApiEndpoint`・`InputCommandTranslator`・`ScreenRenderer`・`SingleHtmlShell`・`SvgRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "lastPicked",
+     "note": {
+      "ja": [
+       "最後に選んだ対象を答える（`FR-034`、`SL-7b`）。",
+       "順序の無い選択か空の選択では `null`"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `ScreenRenderer` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "selectionOfAll",
+     "note": {
+      "ja": [
+       "対象の並びを、順序の無い選択にする"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `InputCommandTranslator` が読むために公開した（CR-935）"
       ]
      }
     }
@@ -5082,6 +6284,20 @@
      "note": {
       "ja": [
        "ルーラーの字の大きさ（px）"
+      ]
+     }
+    },
+    {
+     "name": "ScreenEnvironment",
+     "note": {
+      "ja": [
+       "型。",
+       "`regionsFromScreen` に渡す画面の寸法（幅・高さ・ヘッダーの高さ・スクロールバーの太さほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
       ]
      }
     }
@@ -6478,6 +7694,329 @@
        "`SingleHtmlShell` がインポートの路で理由ごとに持ち、描き手へ渡す"
       ]
      }
+    },
+    {
+     "name": "ScreenPart",
+     "note": {
+      "ja": [
+       "型。",
+       "画面上の点の上にある UI パーツと入口（表 T-103・表 T-109）。",
+       "`ScreenSurface`（表 T-065 の `IF-9`）が答える"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface`・`InputCommandTranslator`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "FieldCommit",
+     "note": {
+      "ja": [
+       "型。",
+       "編集できる欄で確定した値と、その欄が名乗る行 ID（`IF-9`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface`・`InputCommandTranslator` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ScreenFrame",
+     "note": {
+      "ja": [
+       "型。",
+       "`ScreenView` の枠（全画面か・パネルの矩形ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "AppHeaderItems",
+     "note": {
+      "ja": [
+       "型。",
+       "`App Header` に描く項目"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface`・`ImageExporter` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "TaskGroupPanel",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクグループパネルの記述"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "TaskGroupTitle",
+     "note": {
+      "ja": [
+       "型。",
+       "タスクグループパネルの見出し 1 つ"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface`・`ImageExporter` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PropertiesPanel",
+     "note": {
+      "ja": [
+       "型。",
+       "プロパティパネルの記述"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PropertyField",
+     "note": {
+      "ja": [
+       "型。",
+       "プロパティパネルの項目 1 つ（表 T-016 の行）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PropertyControl",
+     "note": {
+      "ja": [
+       "型。",
+       "プロパティパネルの入口 1 つ"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PropertyControlKind",
+     "note": {
+      "ja": [
+       "型。",
+       "入口の入力の型（表 T-016）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "PropertyFieldKey",
+     "note": {
+      "ja": [
+       "型。",
+       "入口が書く値の持ち主と鍵"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "CommandPalette",
+     "note": {
+      "ja": [
+       "型。",
+       "コマンドパレットの記述"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "CommandItem",
+     "note": {
+      "ja": [
+       "型。",
+       "コマンドパレットとヘッダーのアイコン 1 つ"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "IconId",
+     "note": {
+      "ja": [
+       "型。",
+       "アイコンの行 ID"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "ExportFormatId",
+     "note": {
+      "ja": [
+       "型。",
+       "エクスポートの形式の行 ID（表 T-024）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "DisplayLanguage",
+     "note": {
+      "ja": [
+       "型。",
+       "画面の言語（`ja`・`en`）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface`・`SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "OpenModal",
+     "note": {
+      "ja": [
+       "型。",
+       "開いているモーダル（ヘルプ・エクスポートの選択ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "RaisedNotice",
+     "note": {
+      "ja": [
+       "型。",
+       "出した通知 1 つ（作法と理由、表 T-037・表 T-233）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Notice",
+     "note": {
+      "ja": [
+       "型。",
+       "描く通知 1 つ"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "RaisedConfirmation",
+     "note": {
+      "ja": [
+       "型。",
+       "出した問い 1 つ（作法と問い）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Confirmation",
+     "note": {
+      "ja": [
+       "型。",
+       "描く問い 1 つ"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "Tooltip",
+     "note": {
+      "ja": [
+       "型。",
+       "描くツールチップ 1 つ"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
+    },
+    {
+     "name": "TooltipAnchor",
+     "note": {
+      "ja": [
+       "型。",
+       "ツールチップが指す先（アイコン・欄ほか）"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `DomScreenSurface` が読むために公開した（CR-935）"
+      ]
+     }
     }
    ]
   },
@@ -6487,9 +8026,16 @@
    "component": "DomScreenSurface",
    "members": [
     {
-     "text": {
+     "name": "domScreenSurface",
+     "note": {
       "ja": [
-       "`ScreenSurface` の実装 1 つ"
+       "`non-pure`。",
+       "`ScreenSurface`（表 T-065 の `IF-9`）の実装 1 つを返す"
+      ]
+     },
+     "after": {
+      "ja": [
+       "⭐ `SingleHtmlShell` が読むために公開した（CR-935）"
       ]
      }
     },

@@ -71,6 +71,11 @@ const settingsOf = (part: Record<string, unknown> = {}): DocumentSettings =>
 
 const SETTINGS = settingsOf({ displayScaleRatio: DEFAULT_DISPLAY_SCALE })
 
+// Why: a type member's note opens with the word for a type, after spaces or a parenthesis;
+// the word is built from a code point because the tree is kept ASCII.
+const TYPE_WORD = String.fromCharCode(0x578b)
+const TYPE_NOTE = new RegExp('^\\s*`[A-Za-z][A-Za-z0-9_]*`(?:[\\s\\u3000]+|\\uff08)' + TYPE_WORD)
+
 // Spec: T-064
 // Why: the roster is read from the table at run time, so a case cannot go
 // on passing after the row gains or loses a member.
@@ -82,9 +87,11 @@ const PI_21_MEMBERS = ((): readonly { name: string; isType: boolean }[] => {
     .split(String.fromCharCode(0xff0f))
     .map((piece) => {
       const found = /^\s*`([A-Za-z][A-Za-z0-9_]*)`/.exec(piece)
-      // Why: a piece that points at table T-065 is a cross-layer interface, which
-      // is erased at run time, so it is marked a type.
-      return found === null ? null : { name: found[1] as string, isType: piece.includes('T-065') }
+      // Why: a piece that points at table T-065 is a cross-layer interface, and a piece
+      // whose note opens with the word for a type is a type; both are erased at run time.
+      return found === null
+        ? null
+        : { name: found[1] as string, isType: piece.includes('T-065') || TYPE_NOTE.test(piece) }
     })
     .filter((one): one is { name: string; isType: boolean } => one !== null)
 })()
@@ -1424,13 +1431,23 @@ describe('PI-21 exportSvg -- IO-3 and IO-4 are one assembly (WY-2 of table T-041
 })
 
 describe('PI-21 -- what leaves `image-exporter.ts` at run time (Chapter 5.3)', () => {
-  it('GIVEN table T-064 WHEN PI-21 is read THEN it gives one seam type and two entries', () => {
+  it('GIVEN table T-064 WHEN PI-21 is read THEN it gives the seam, four types and two entries', () => {
     expect(PI_21_MEMBERS.map((one) => one.name)).toEqual([
       'Rasterizer',
       'exportSvg',
       'exportPng',
+      'ExportScene',
+      'RasterSizePx',
+      'Rastering',
+      'RasterFaultReason',
     ])
-    expect(PI_21_MEMBERS.filter((one) => one.isType).map((one) => one.name)).toEqual(['Rasterizer'])
+    expect(PI_21_MEMBERS.filter((one) => one.isType).map((one) => one.name)).toEqual([
+      'Rasterizer',
+      'ExportScene',
+      'RasterSizePx',
+      'Rastering',
+      'RasterFaultReason',
+    ])
   })
 
   it('GIVEN the public entry WHEN its runtime names are read THEN every member T-064 gives it is a function there', () => {
