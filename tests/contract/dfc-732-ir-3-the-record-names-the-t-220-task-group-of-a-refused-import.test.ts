@@ -227,17 +227,17 @@ async function recordedWhileANotificationStands(reason: string): Promise<string>
 describe(`T-263 IR-3 -- ${IR_3_ROW_ID}`, () => {
   it('a frame line drawn while a notification stands writes the row id that notification carries, a T-220 row included', async () => {
     const lines = frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))
-    const withNotification = lines.filter((line) => Number(valueIn(line, 'notices')) > 0)
+    const withNotification = lines.filter((line) => Number(valueIn(line, 'notifications')) > 0)
     expect(withNotification.length, 'premise: a frame line was written while the notification stood').toBeGreaterThan(0)
     for (const line of withNotification) {
-      expect((valueIn(line, 'noticeReasons') ?? '').split(','), IR_3_ROW_ID).toContain(REFUSING_ROW)
+      expect((valueIn(line, 'notificationReasons') ?? '').split(','), IR_3_ROW_ID).toContain(REFUSING_ROW)
     }
   })
 
   it('a frame line carries as many reasons as the notifications it counts, and "-" when none stands', async () => {
     for (const line of frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))) {
-      const reasons = valueIn(line, 'noticeReasons')
-      const many = Number(valueIn(line, 'notices'))
+      const reasons = valueIn(line, 'notificationReasons')
+      const many = Number(valueIn(line, 'notifications'))
       if (many === 0) expect(reasons, IR_3_ROW_ID).toBe('-')
       else expect((reasons ?? '').split(',').length, IR_3_ROW_ID).toBe(many)
     }
@@ -246,8 +246,8 @@ describe(`T-263 IR-3 -- ${IR_3_ROW_ID}`, () => {
   it('a frame line drawn before the notification names no reason', async () => {
     const first = frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))[0]
     expect(first).toBeDefined()
-    expect(Number(valueIn(first ?? '', 'notices'))).toBe(0)
-    expect(valueIn(first ?? '', 'noticeReasons')).toBe('-')
+    expect(Number(valueIn(first ?? '', 'notifications'))).toBe(0)
+    expect(valueIn(first ?? '', 'notificationReasons')).toBe('-')
   })
 })
 
@@ -278,10 +278,10 @@ describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
     one.frames()
     one.pressRecordEntrance()
     const record = one.records[one.records.length - 1] ?? ''
-    const withNotification = frameLinesOf(record).filter((line) => Number(valueIn(line, 'notices')) > 0)
+    const withNotification = frameLinesOf(record).filter((line) => Number(valueIn(line, 'notifications')) > 0)
     expect(withNotification.length, T_233_CARRIES_THE_ROW).toBeGreaterThan(0)
     for (const line of withNotification) {
-      expect((valueIn(line, 'noticeReasons') ?? '').split(','), IR_3_READABLE).toContain(REFUSING_ROW)
+      expect((valueIn(line, 'notificationReasons') ?? '').split(','), IR_3_READABLE).toContain(REFUSING_ROW)
     }
   })
 })

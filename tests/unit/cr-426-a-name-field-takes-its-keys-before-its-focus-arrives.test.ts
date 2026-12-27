@@ -359,8 +359,8 @@ const holdsRow: Record<string, (line: string) => boolean> = {
   'IR-1': (line) => FOCUS_KINDS.has(valueIn(line, 'focus') ?? ''),
   'IR-2': (line) => PANEL_STATES.has(valueIn(line, 'panel') ?? ''),
   'IR-3': (line) => {
-    const reasons = valueIn(line, 'noticeReasons')
-    const many = Number(valueIn(line, 'notices'))
+    const reasons = valueIn(line, 'notificationReasons')
+    const many = Number(valueIn(line, 'notifications'))
     if (reasons === null) return false
     if (reasons === '-') return many === 0
     const each = reasons.split(',')

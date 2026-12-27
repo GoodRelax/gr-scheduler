@@ -164,7 +164,7 @@ function copyPromptAndHandSchema(seam: Clipboard, files: FileStore | undefined, 
 }
 
 // Spec: FR-039, SE-1, SE-2, SE-3, SE-4, SE-5, IMPS-1244
-// Trap: kept apart from the notifications region, so notices= and the Esc / Enter levels never see it.
+// Trap: kept apart from the notifications region, so notifications= and the Esc / Enter levels never see it.
 // Trap: the number is the held value after the press was carried out, so a write refused (WS-2, a confirmation standing) shows the scale that really stands.
 /** @purity non-pure */
 export function showDisplayScaleMessage(parts: FrameLoopParts, shown: { readonly end: 'max' | 'min' | null }): void {

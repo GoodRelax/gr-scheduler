@@ -190,10 +190,10 @@ export function recordFrame(
       `svgBytes=${svg.length} ${census} follow=${dualCursorFollowingIn(session) ?? '-'} ` +
       `minimized=${paletteMinimizedForRecordOf(session)} ` +
       `glyphList=${session.screen.currentMilestoneListDisplayState.kind === 'open'} ` +
-      `notices=${standingNotificationsIn(session).length} asking=${isQuestionAskedIn(session)} ` +
+      `notifications=${standingNotificationsIn(session).length} asking=${isQuestionAskedIn(session)} ` +
       `focus=${hands.screen?.readFocusPosition?.() ?? UNREAD_IN_RECORD} ` +
       `panel=${panelShowingIn(session) ?? PANEL_NOT_SHOWN_IN_RECORD} ` +
-      `noticeReasons=${recordedNotificationReasons(hands)}`,
+      `notificationReasons=${recordedNotificationReasons(hands)}`,
   )
 }
 

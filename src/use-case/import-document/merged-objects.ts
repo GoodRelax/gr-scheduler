@@ -416,7 +416,7 @@ export function builtMerge(input: MergeInput): ImportOutcome {
     taskGroups,
     ...annotations,
   }
-  const scheduleData = withoutEmptyLists({ ...request.current.scheduleData, ...parts, mspdiImportCount: mspdiImportCount, highestIssuedUid: tally.highWater })
+  const scheduleData = withoutEmptyLists({ ...request.current.scheduleData, ...parts, mspdiImportCount, highestIssuedUid: tally.highWater })
   const document: Document = { ...request.current, scheduleData, documentSettings }
 
   const untouched = untouchedTaskReport(current, uids, previousSeq)
