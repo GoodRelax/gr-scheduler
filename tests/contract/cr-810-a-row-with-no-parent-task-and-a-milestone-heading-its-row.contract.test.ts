@@ -14,7 +14,7 @@ import {
   type FixProposalRow as DelayFixRow,
 } from '../../src/entity/document-model/schedule/schedule'
 import { BUILT_VERSION, TEMPLATE } from './cr-731-stage'
-import { causeRowOfName, findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
+import { causeRowOfName, findingReasonRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 type Loose = Record<string, unknown>
 
@@ -113,7 +113,7 @@ const proposalsOf = (document: Document, checks: readonly DelayFixCheck[] = []):
 const wallsOf = (report: DelayDiagnosticsReport, row: string) => report.diagnosisBlockers.filter((one) => causeRowOfName(one.causeType) === row)
 const markerOf = (report: DelayDiagnosticsReport, uid: number) => ((mark) => (mark === undefined ? null : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 const findingsOf = (report: DelayDiagnosticsReport, row: string, uid?: number) =>
-  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && (uid === undefined || one.taskUid === uid))
+  report.findings.filter((one) => findingReasonRowOfName(one.findingReason) === row && (uid === undefined || one.taskUid === uid))
 const fixRowsOf = (rows: readonly DelayFixRow[], findingReason: string) => rows.filter((one) => one.findingReason === findingReason)
 
 // Spec: DW-3, FR-136, DG-1, MP-1, MP-2

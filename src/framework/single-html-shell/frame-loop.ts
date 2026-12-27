@@ -7,7 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
 import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   type ChangeAudience,
@@ -240,7 +240,7 @@ export interface UnstoredZoom {
 
 export interface FrameValues {
   readonly regions: ScreenRegions
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
   readonly settingsMeasuredWith: DocumentSettings
   readonly isPictureAtStoredZoom: boolean
@@ -426,7 +426,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly pageReload: (() => void) | undefined
   isTooltipStanding(): boolean
   readShownNotices(): ScreenView['notices']
-  openField(row: string): void
+  openPropertyRow(row: string): void
   answerSettledEntry(settledEntry: IconId, settledSurface: string | null, frame: FrameValues, filterColumn: string | null, filterListed: readonly string[] | null): boolean
   carryOutAction(action: InputAction | null, frame: FrameValues, hasSettledFieldEntry?: boolean): void
   showDisplayScaleMessage(shown: NonNullable<ReturnType<typeof commandFromInput>['displayScaleShown']>): void
@@ -686,7 +686,7 @@ export function frameLoop(
     changeAudience: audience,
     readSavedDocument: () => savedDocument,
     isSizeSettled: () => isSizeSettled(environment),
-    openField: (row) => void (showPropertiesOfChoice(parts, 'objects'), wantFieldFocused(row)),
+    openPropertyRow: (row) => void (showPropertiesOfChoice(parts, 'objects'), wantFieldFocused(row)),
     answerSettledEntry: (entry, surface, frame, filterColumn, listed) => answerSettledEntry(parts, entry, surface, frame, filterColumn, listed),
     carryOutAction: (action, frame, hasSettledFieldEntry) => carryOutAction(parts, action, frame, hasSettledFieldEntry),
     showDisplayScaleMessage: (shown) => showDisplayScaleMessage(parts, shown),

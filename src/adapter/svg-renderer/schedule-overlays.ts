@@ -20,7 +20,7 @@ import {
   landedShapeBoxOf,
   xOfInstant,
   type LandedTarget,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   regionAtPointer,
@@ -73,7 +73,7 @@ export interface OverlaysInput {
   readonly geometry: DrawnGeometry
   readonly settings: DrawnSettings
   readonly guideCursorMode: ViewerValues['guideCursorMode']
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly regions: ScreenRegions
   readonly themed: (specTableRowId: string) => string
   readonly chosen: ChosenColor
@@ -118,7 +118,7 @@ export function parentTaskParts(
   const parts: string[] = []
   const ink = themed('S-398')
   for (const arrow of drawing.arrows) {
-    const width = arrow.isSelected ? emphasizedWidthOf(settings.dependencyWidth) : settings.dependencyWidth
+    const width = arrow.isSelected ? emphasizedWidthOf(settings.dependencyWidthPx) : settings.dependencyWidthPx
     const dash = arrow.dash === null ? '' : ` stroke-dasharray="${rounded(arrow.dash[0])} ${rounded(arrow.dash[1])}"`
     const key = `parent-task-${arrow.childUid}`
     const radius = arrow.continuationRadius ?? 0
@@ -141,7 +141,7 @@ export function parentTaskParts(
       parts.push(
         `<rect x="${rounded(box.x)}" y="${rounded(box.y)}" width="${rounded(box.width)}"` +
           ` height="${rounded(box.height)}" fill="none" stroke="${query}"` +
-          ` stroke-width="${rounded(settings.dependencyWidth)}"${dash}${figureKey(`wbs-candidate-${candidate.uid}`)}/>` +
+          ` stroke-width="${rounded(settings.dependencyWidthPx)}"${dash}${figureKey(`wbs-candidate-${candidate.uid}`)}/>` +
           `<text x="${rounded(candidate.labelAt.x)}" y="${rounded(candidate.labelAt.y)}"` +
           ` font-size="${rounded(one.fontSize)}" fill="${query}" text-anchor="middle"` +
           ` dominant-baseline="central"${typefaceAttribute()}>${candidate.order}</text>`,
@@ -313,8 +313,8 @@ function commentBoxSvg(box: CommentGeometry, input: OverlaysInput, annotationCol
   )
   for (const [index, line] of box.lines.entries()) {
     parts.push(
-      `<text x="${rounded(box.body.x + settings.commentBoxPad)}"` +
-        ` y="${rounded(box.body.y + settings.commentBoxPad + (index + 1) * box.fontSize)}"` +
+      `<text x="${rounded(box.body.x + settings.commentBoxPadPx)}"` +
+        ` y="${rounded(box.body.y + settings.commentBoxPadPx + (index + 1) * box.fontSize)}"` +
         ` font-size="${rounded(box.fontSize)}"${typefaceAttribute()} fill="${ink}"` +
         ` xml:space="preserve"${figureKey(`comment-${box.id}-line-${index}`)}>` +
         `${escaped(line)}</text>`,
@@ -429,7 +429,7 @@ export function overlayParts(input: OverlaysInput): OverlayParts {
   if (geometry.progressLine.length > 0 && isCanvasElementVisible(settings, 'isProgressLineVisible')) {
     progressLineParts.push(
       `<polyline points="${pointsOf(geometry.progressLine)}" fill="none"` +
-        ` stroke="${themed('S-160')}" stroke-width="${rounded(settings.progressLineWidth)}"` +
+        ` stroke="${themed('S-160')}" stroke-width="${rounded(settings.progressLineWidthPx)}"` +
         `${figureKey('progress-line')}/>`,
     )
   }
@@ -552,7 +552,7 @@ function hyperlinkMarkParts(input: OverlaysInput): readonly string[] {
 // Why: the one box the ring is drawn on and the ripple starts from, so the two cannot part; a task whose
 // plan figure is not drawn (no plan dates, or the plan hidden) gets none.
 /** @purity pure */
-export function jumpLandingRingOf(layout: ScheduleLayout, geometry: DrawnGeometry, target: LandedTarget): JumpLandingRing | null {
+export function jumpLandingRingOf(layout: LayoutInView, geometry: DrawnGeometry, target: LandedTarget): JumpLandingRing | null {
   if (target.kind === 'task') {
     const figure = geometry.tasks.find((one) => one.taskUid === target.taskUid)
     if (figure === undefined || figure.plan === null || figure.hasPlanDates === false) return null
@@ -661,7 +661,7 @@ function tentativeLinkParts(
   const arrow = dependencyArrowSvg(arrowId, settings, themed('S-159'))
   const line =
     `<polyline points="${pointsOf(link.points)}" fill="none" stroke="${themed('S-159')}"` +
-    ` stroke-width="${rounded(settings.dependencyWidth)}" marker-end="url(#${arrowId})"/>`
+    ` stroke-width="${rounded(settings.dependencyWidthPx)}" marker-end="url(#${arrowId})"/>`
   return { defsParts: [arrow], layerParts: [line] }
 }
 

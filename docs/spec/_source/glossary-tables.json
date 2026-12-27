@@ -1032,7 +1032,7 @@
      "group": {
       "ja": "タイムルーラー"
      },
-     "name": "`{written:rulerLabelGap}`",
+     "name": "`{written:rulerLabelGapPx}`",
      "japanese": {
       "ja": "目盛ラベルどうしの隙間（横）"
      }
@@ -1042,7 +1042,7 @@
      "group": {
       "ja": "タイムルーラー"
      },
-     "name": "`{written:rulerLabelPad}`",
+     "name": "`{written:rulerLabelPadPx}`",
      "japanese": {
       "ja": "罫線と目盛ラベルの余白（縦）"
      }
@@ -1052,7 +1052,7 @@
      "group": {
       "ja": "タイムルーラー"
      },
-     "name": "`{written:rulerLabelBottomPad}`",
+     "name": "`{written:rulerLabelBottomPadPx}`",
      "japanese": {
       "ja": "目盛ラベルの下側の余白（縦）"
      }
@@ -1062,7 +1062,7 @@
      "group": {
       "ja": "縦の寸法"
      },
-     "name": "`{written:basePlanHeight}`",
+     "name": "`{written:basePlanHeightPx}`",
      "japanese": {
       "ja": "予定の縦幅（`zoomY` = 1）"
      }
@@ -1082,7 +1082,7 @@
      "group": {
       "ja": "縦の寸法"
      },
-     "name": "`{written:actualMin}`",
+     "name": "`{written:actualMinPx}`",
      "japanese": {
       "ja": "実績の縦幅の下限"
      }
@@ -1102,7 +1102,7 @@
      "group": {
       "ja": "縦の寸法"
      },
-     "name": "`{written:fontMin}`",
+     "name": "`{written:fontMinPx}`",
      "japanese": {
       "ja": "最小フォント"
      }
@@ -1122,7 +1122,7 @@
      "group": {
       "ja": "縦の寸法"
      },
-     "name": "`{written:actualGap}`",
+     "name": "`{written:actualGapPx}`",
      "japanese": {
       "ja": "予定から実績までの間隔（下に置くとき）"
      }
@@ -1132,7 +1132,7 @@
      "group": {
       "ja": "縦の寸法"
      },
-     "name": "`{written:stackGap}`",
+     "name": "`{written:stackGapPx}`",
      "japanese": {
       "ja": "積み段の間隔"
      }
@@ -1142,7 +1142,7 @@
      "group": {
       "ja": "縦の寸法"
      },
-     "name": "`{written:taskGroupGap}`",
+     "name": "`{written:taskGroupGapPx}`",
      "japanese": {
       "ja": "タスクグループの間隔"
      }
@@ -1202,7 +1202,7 @@
      "group": {
       "ja": "依存線"
      },
-     "name": "`{written:dependencyWidth}`",
+     "name": "`{written:dependencyWidthPx}`",
      "japanese": {
       "ja": "依存線の太さ"
      }
@@ -1212,7 +1212,7 @@
      "group": {
       "ja": "依存線"
      },
-     "name": "`{written:dependencyArrowLength}`",
+     "name": "`{written:dependencyArrowLengthPx}`",
      "japanese": {
       "ja": "矢印の三角形の長さ"
      }
@@ -1222,7 +1222,7 @@
      "group": {
       "ja": "依存線"
      },
-     "name": "`{written:dependencyLeadOut}`",
+     "name": "`{written:dependencyLeadOutPx}`",
      "japanese": {
       "ja": "出口の走り"
      }
@@ -1232,7 +1232,7 @@
      "group": {
       "ja": "依存線"
      },
-     "name": "`{written:dependencyLeadIn}`",
+     "name": "`{written:dependencyLeadInPx}`",
      "japanese": {
       "ja": "入口の走り"
      }
@@ -1242,7 +1242,7 @@
      "group": {
       "ja": "依存線"
      },
-     "name": "`{written:dependencyArrowWidth}`",
+     "name": "`{written:dependencyArrowWidthPx}`",
      "japanese": {
       "ja": "矢印の三角形の底辺"
      }
@@ -1252,7 +1252,7 @@
      "group": {
       "ja": "進捗ステータスマーク"
      },
-     "name": "`{written:markerSize}`",
+     "name": "`{written:markerSizePx}`",
      "japanese": {
       "ja": "マーク径"
      }
@@ -1262,7 +1262,7 @@
      "group": {
       "ja": "進捗ステータスマーク"
      },
-     "name": "`{written:markerStroke}`",
+     "name": "`{written:markerStrokePx}`",
      "japanese": {
       "ja": "円の線の太さ"
      }
@@ -1302,7 +1302,7 @@
      "group": {
       "ja": "進捗ステータスマーク"
      },
-     "name": "`{written:resumeDashOn}`",
+     "name": "`{written:resumeDashOnPx}`",
      "japanese": {
       "ja": "再開マークへ繋ぐ破線の実部"
      }
@@ -1312,7 +1312,7 @@
      "group": {
       "ja": "進捗ステータスマーク"
      },
-     "name": "`{written:resumeDashOff}`",
+     "name": "`{written:resumeDashOffPx}`",
      "japanese": {
       "ja": "再開マークへ繋ぐ破線の空部"
      }
@@ -1332,7 +1332,7 @@
      "group": {
       "ja": "進捗ステータスマーク"
      },
-     "name": "`{written:resumeDashWidth}`",
+     "name": "`{written:resumeDashWidthPx}`",
      "japanese": {
       "ja": "再開マークへ繋ぐ破線の太さ"
      }
@@ -1352,7 +1352,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:labelPad}`",
+     "name": "`{written:labelPadPx}`",
      "japanese": {
       "ja": "タスク名を開始から離す隙間"
      }
@@ -1362,7 +1362,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:labelGap}`",
+     "name": "`{written:labelGapPx}`",
      "japanese": {
       "ja": "タスク名をマークから離す隙間"
      }
@@ -1372,7 +1372,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:milestoneNameMarkerGap}`",
+     "name": "`{written:milestoneNameMarkerGapPx}`",
      "japanese": {
       "ja": "マイルストーン名をマークから離す隙間"
      }
@@ -1382,7 +1382,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:assigneeLabelGap}`",
+     "name": "`{written:assigneeLabelGapPx}`",
      "japanese": {
       "ja": "担当と進捗のラベルを開始から離す隙間"
      }
@@ -1392,7 +1392,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:progressMarkerEdgeGap}`",
+     "name": "`{written:progressMarkerEdgeGapPx}`",
      "japanese": {
       "ja": "進捗ステータスマークを棒の端から離す隙間"
      }
@@ -1442,7 +1442,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:taskGroupTitleFont}`",
+     "name": "`{written:taskGroupTitleFontPx}`",
      "japanese": {
       "ja": "タスクグループ名の文字"
      }
@@ -1452,7 +1452,7 @@
      "group": {
       "ja": "ラベル"
      },
-     "name": "`{written:taskGroupTitleIndent}`",
+     "name": "`{written:taskGroupTitleIndentPx}`",
      "japanese": {
       "ja": "タスクグループ名の `TaskGroup` の深さ 1 段ぶんのインデント"
      }
@@ -1472,7 +1472,7 @@
      "group": {
       "ja": "形状の細部"
      },
-     "name": "`{written:planStroke}`",
+     "name": "`{written:planStrokePx}`",
      "japanese": {
       "ja": "予定の輪郭線"
      }
@@ -1512,7 +1512,7 @@
      "group": {
       "ja": "形状の細部"
      },
-     "name": "`{written:thinStrokeWidth}`",
+     "name": "`{written:thinStrokeWidthPx}`",
      "japanese": {
       "ja": "細線の太さ"
      }
@@ -1522,7 +1522,7 @@
      "group": {
       "ja": "形状の細部"
      },
-     "name": "`{written:thinArrowHeadLength}`",
+     "name": "`{written:thinArrowHeadLengthPx}`",
      "japanese": {
       "ja": "細線の矢じりの横幅"
      }
@@ -1532,7 +1532,7 @@
      "group": {
       "ja": "形状の細部"
      },
-     "name": "`{written:thinArrowHeadHeight}`",
+     "name": "`{written:thinArrowHeadHeightPx}`",
      "japanese": {
       "ja": "細線の矢じりの縦幅"
      }
@@ -1542,7 +1542,7 @@
      "group": {
       "ja": "形状の細部"
      },
-     "name": "`{written:spanDotSize}`",
+     "name": "`{written:spanDotSizePx}`",
      "japanese": {
       "ja": "ダンベルの点の径"
      }
@@ -1562,7 +1562,7 @@
      "group": {
       "ja": "形状の細部"
      },
-     "name": "`{written:minShapeWidth}`",
+     "name": "`{written:minShapeWidthPx}`",
      "japanese": {
       "ja": "ゼロ期間でも残す最小幅"
      }
@@ -1572,7 +1572,7 @@
      "group": {
       "ja": "イナズマ線"
      },
-     "name": "`{written:progressLineWidth}`",
+     "name": "`{written:progressLineWidthPx}`",
      "japanese": {
       "ja": "イナズマ線の太さ"
      }
@@ -1582,7 +1582,7 @@
      "group": {
       "ja": "イナズマ線"
      },
-     "name": "`{written:progressLineOverhang}`",
+     "name": "`{written:progressLineOverhangPx}`",
      "japanese": {
       "ja": "上下へのはみ出し"
      }
@@ -1712,7 +1712,7 @@
      "group": {
       "ja": "ズーム"
      },
-     "name": "`{written:canvasPadding}`",
+     "name": "`{written:canvasPaddingPx}`",
      "japanese": {
       "ja": "キャンバスの余白"
      }
@@ -2192,7 +2192,7 @@
      "group": {
       "ja": "予実"
      },
-     "name": "`{written:actualInitialDuration}`",
+     "name": "`{written:actualInitialWorkingDays}`",
      "japanese": {
       "ja": "ドラッグしたときの実績期間"
      }
@@ -2202,7 +2202,7 @@
      "group": {
       "ja": "予実"
      },
-     "name": "`{written:milestoneActualDuration}`",
+     "name": "`{written:milestoneActualWorkingDays}`",
      "japanese": {
       "ja": "マイルストーンの実績期間"
      }
@@ -2222,7 +2222,7 @@
      "group": {
       "ja": "注記"
      },
-     "name": "`{written:commentBoxPad}`",
+     "name": "`{written:commentBoxPadPx}`",
      "japanese": {
       "ja": "コメントボックスの本文の箱の内側の余白"
      }

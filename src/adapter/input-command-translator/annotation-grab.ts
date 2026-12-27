@@ -27,8 +27,8 @@ import {
   dayShift,
   dayShifted,
   dayTextOf,
-  drawnTaskGroupsCrossed,
-  drawnTaskGroupsOf,
+  placedTaskGroupsCrossed,
+  placedTaskGroupsByY,
   type InputContext,
   isAtOrAboveInTreeOrder,
   nothingToDo,
@@ -39,7 +39,7 @@ import {
 } from './input-command-translator'
 import {
   draggedSidesOf,
-  drawnTaskGroupIndexOf,
+  placedTaskGroupIndexOf,
   grabPointRange,
   isReleasedInPlace,
   layoutAtPressOf,
@@ -111,7 +111,7 @@ export function commentBoxShiftWrite(
   if (free === null) return null
   const stoodAt = instantOf(free.dateTime) ?? drawnFreeInstantOf(context, box)
   if (stoodAt === null) return null
-  const at = drawnTaskGroupIndexOf(taskGroups, free.taskGroupId)
+  const at = placedTaskGroupIndexOf(taskGroups, free.taskGroupId)
   const landed = at === null ? undefined : taskGroups[at + crossed]
   const taskGroupId = landed === undefined ? free.taskGroupId : landed.taskGroupId
   if (days === 0 && taskGroupId === free.taskGroupId) return null
@@ -139,7 +139,7 @@ export function highlightBoxRangeWrite(
   const box = boxById(scheduleDataOf(context).highlightBoxes ?? [], id)
   const start = dayOf(box === undefined ? null : box.firstDay)
   const end = dayOf(box === undefined ? null : box.lastDay)
-  const taskGroups = drawnTaskGroupsOf(context.layout)
+  const taskGroups = placedTaskGroupsByY(context.layout)
   const span = box === undefined ? null : highlightTaskGroupSpanOf(context, taskGroups, box)
   if (box === undefined || start === null || end === null || span === null) return CONSUMED_ELSEWHERE
   // Why: only a comment box has an anchor and a leader; a highlight box holds a frame and eight grab points, and CM-110 writes neither.
@@ -154,7 +154,7 @@ export function highlightBoxRangeWrite(
   let right: CalendarDay
   if (part.kind === 'body') {
     const days = dayShift(context, press.at.x, release.x)
-    const crossed = drawnTaskGroupsCrossed(taskGroups, press.at.y, release.y)
+    const crossed = placedTaskGroupsCrossed(taskGroups, press.at.y, release.y)
     upper = taskGroups[upperAt + crossed]
     lower = taskGroups[lowerAt + crossed]
     left = dayShifted(early, days)

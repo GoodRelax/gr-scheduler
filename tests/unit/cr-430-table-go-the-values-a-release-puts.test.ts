@@ -60,8 +60,8 @@ const cellOf = (row: string, heading: string): string => {
   return cell
 }
 
-const S_129 = SETTINGS_CONSTANTS.actualInitialDuration
-const S_130 = SETTINGS_CONSTANTS.milestoneActualDuration
+const S_129 = SETTINGS_CONSTANTS.actualInitialWorkingDays
+const S_130 = SETTINGS_CONSTANTS.milestoneActualWorkingDays
 
 const CALENDAR = workingCalendarOf(benchDocument().scheduleData)
 

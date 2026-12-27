@@ -133,7 +133,7 @@ export { NOTICE_DISPLAY_OF_REASON, NOTICE_MANNER_OF_REASON, NOTICE_WORDS_ROW_OF_
 export type { TableViewChanges, TableViewsHeld } from './schedule-filter'
 export {
   appliedTablesOf,
-  drawnTaskUidsOf,
+  shownTaskUidsOf,
   isFilteredByChecks,
   jumpViewChangesOf,
   searchViewWithCreated,

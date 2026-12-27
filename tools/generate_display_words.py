@@ -635,7 +635,7 @@ DELAY_FIX_COLUMN_ROW = re.compile(r'^\| (FM-\d+[a-z]?) \|')
 DELAY_FIX_COLUMN_TABLE = 'T-374'
 DELAY_FIX_PARTS = ('fixCount', 'humanCounter', 'automatic', 'choose',
                    'suggestedDate', 'byHand', 'suggested', 'choosePlaceholder',
-                   'openFieldHint', 'cascadePrefix', 'readOnlyReason',
+                   'openPropertyRowHint', 'cascadePrefix', 'readOnlyReason',
                    'fixedNotice', 'refusedNotice',
                    # The words of the choices of table T-373's choose rows
                    # (JDG-1950), one per distinct choice word: FA-1, FA-3,

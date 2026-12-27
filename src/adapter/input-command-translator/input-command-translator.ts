@@ -37,7 +37,7 @@ import {
   taskGroupPlacesAtZoomY,
   zoomYAtRectangleLabelFont,
   type TaskGroupPlacement,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   regionAtPointer,
@@ -172,7 +172,7 @@ export interface PointerPress {
   readonly propertyPanelWidthAtPress?: number
   // Trap: the task groups DRAWN when the press began: a held copy drag draws its copies stacked into the source task groups,
   // so task groups read at release are taller and a release one task group down lands in the source task group.
-  readonly layoutRowsAtPress?: ScheduleLayout['taskGroups']
+  readonly layoutRowsAtPress?: LayoutInView['taskGroups']
   // Trap: the whole the horizontal bar measures against, taken at the press: measured again during the
   // drag, a view past the content's edge shrinks it and the grip falls behind the pointer.
   readonly horizontalWholeAtPress?: HorizontalWhole
@@ -184,7 +184,7 @@ export interface PointerPress {
 
 export interface InputContext {
   readonly document: Document
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
   readonly regions: ScreenRegions
   readonly screen: ScreenValues
@@ -228,8 +228,8 @@ export interface InputContext {
   readonly newHighlightBoxId: string
   readonly isPropertiesPanelShowing?: boolean
   readonly isNoticeStanding?: boolean
-  readonly drawnTaskGroupIds?: readonly string[]
-  readonly drawnTaskGroupBoxes?: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]
+  readonly onScreenTaskGroupIds?: readonly string[]
+  readonly onScreenTaskGroupBoxes?: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]
 }
 
 // Why: the one place in the translator that knows where the schedule sits in the document (RVF-44).
@@ -742,31 +742,31 @@ export function boxById<Box extends { readonly id: string }>(boxes: readonly Box
 // Spec: HB-3, GA-9
 // Trap: sort by y, not layout order: FR-098 lifts pinned task groups, so layout order is not what is drawn.
 /** @purity pure */
-export function drawnTaskGroupsOf(layout: ScheduleLayout): readonly TaskGroupPlacement[] {
+export function placedTaskGroupsByY(layout: LayoutInView): readonly TaskGroupPlacement[] {
   return [...layout.taskGroups].sort((a, b) => a.y - b.y)
 }
 
 // Spec: HB-3
 // Why: counts the task group tops crossed, so a press on a box's edge and one inside the task group move by the same task groups.
 /** @purity pure */
-export function drawnTaskGroupsCrossed(taskGroups: readonly TaskGroupPlacement[], fromY: number, toY: number): number {
+export function placedTaskGroupsCrossed(taskGroups: readonly TaskGroupPlacement[], fromY: number, toY: number): number {
   const topsAtOrAbove = (y: number): number => taskGroups.filter((taskGroup) => taskGroup.y <= y).length
   return topsAtOrAbove(toY) - topsAtOrAbove(fromY)
 }
 
 // Spec: IMPS-1109
 /** @purity pure */
-export function chosenDrawnTaskCount(context: InputContext): number {
+export function chosenOnScreenTaskCount(context: InputContext): number {
   const chosen = context.selection.items.filter((one) => one.kind === 'task')
-  const drawnIds = context.drawnTaskGroupIds
+  const onScreenIds = context.onScreenTaskGroupIds
   // Trap: absent means no picture was handed over (keep the wider count); an empty array is honored.
-  if (drawnIds === undefined) return chosen.length
-  const drawn = new Set(drawnIds)
-  const drawnTaskUids = new Set<number>()
+  if (onScreenIds === undefined) return chosen.length
+  const drawn = new Set(onScreenIds)
+  const onScreenTaskUids = new Set<number>()
   for (const task of scheduleDataOf(context).tasks ?? []) {
-    if (drawn.has(task.grs.taskGroupId)) drawnTaskUids.add(task.uid)
+    if (drawn.has(task.grs.taskGroupId)) onScreenTaskUids.add(task.uid)
   }
-  return chosen.filter((one) => one.kind === 'task' && drawnTaskUids.has(one.uid)).length
+  return chosen.filter((one) => one.kind === 'task' && onScreenTaskUids.has(one.uid)).length
 }
 
 // Spec: FR-034, SL-7b, IMPS-310

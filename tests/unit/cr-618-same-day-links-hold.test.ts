@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import { findingRowOfName, ROW_OF_MARK } from '../contract/cr-919-rows-of-names'
+import { findingReasonRowOfName, ROW_OF_MARK } from '../contract/cr-919-rows-of-names'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 import { REQUIREMENTS, taskGroupDocument, taskOf } from './cr-541-stage'
 
@@ -107,12 +107,12 @@ const NAMED_KEYS = ['findingReason', 'diagnosisMark', 'causeType'] as const
 function findingsOf(report: Report): readonly { readonly row: string; readonly record: Loose }[] {
   const out: { row: string; record: Loose }[] = []
   for (const record of plainsOf(report)) {
-    if (Object.hasOwn(record, 'findingReason')) out.push({ row: findingRowOfName(record['findingReason']), record })
+    if (Object.hasOwn(record, 'findingReason')) out.push({ row: findingReasonRowOfName(record['findingReason']), record })
   }
   return out
 }
 
-const findingRows = (report: Report): readonly string[] => findingsOf(report).map((one) => one.row)
+const findingReasonRows = (report: Report): readonly string[] => findingsOf(report).map((one) => one.row)
 const countOf = (rows: readonly string[], row: string): number => rows.filter((one) => one === row).length
 
 // Spec: T-317, DX-8
@@ -302,7 +302,7 @@ describe(`CR-618 T1 -- T-310 VC-15: ${VC_15_SAME_DAY}`, () => {
   ]
 
   it.each(shapes)('%s: no finding at all (FR-131)', (_name, make) => {
-    expect(findingRows(diagnose(make()))).toEqual([])
+    expect(findingReasonRows(diagnose(make()))).toEqual([])
   })
 
   it.each(shapes)('%s: no Task is DG-1 (T-315)', (_name, make) => {
@@ -319,7 +319,7 @@ describe(`CR-618 T1b -- T-310 VC-15: ${VC_15_SAME_DAY} -- FS, B starts at 08:00 
     ])
 
   it('exactly one VC-15, and no other T-310 row', () => {
-    const rows = findingRows(diagnose(make()))
+    const rows = findingReasonRows(diagnose(make()))
     expect(countOf(rows, 'VC-15')).toBe(1)
     expect(rows.filter((one) => one.startsWith('VC-') && one !== 'VC-15')).toEqual([])
   })
@@ -339,7 +339,7 @@ describe(`CR-618 T2 -- T-310 VC-15: FS, B starts the day BEFORE A ends`, () => {
 
   // Spec: IMPS-562
   it(`${FR_131_ONE_EACH} -- exactly one VC-15, and no other T-310 row`, () => {
-    const rows = findingRows(diagnose(make()))
+    const rows = findingReasonRows(diagnose(make()))
     expect(countOf(rows, 'VC-15')).toBe(1)
     expect(rows.filter((one) => one.startsWith('VC-') && one !== 'VC-15')).toEqual([])
   })
@@ -380,7 +380,7 @@ describe(`CR-618 T3 -- T-310 VC-15: SS, FF and SF at the same instant hold`, () 
   ]
 
   it.each(shapes)('%s: no finding at all', (_name, make) => {
-    expect(findingRows(diagnose(make()))).toEqual([])
+    expect(findingReasonRows(diagnose(make()))).toEqual([])
   })
 
   it.each(shapes)('%s: no Task is DG-1', (_name, make) => {
@@ -418,7 +418,7 @@ describe(`CR-618 T3b -- T-310 VC-15: SS, FF and SF earlier on the same day break
   ]
 
   it.each(shapes)('%s: exactly one VC-15', (_name, make) => {
-    expect(countOf(findingRows(diagnose(make())), 'VC-15')).toBe(1)
+    expect(countOf(findingReasonRows(diagnose(make())), 'VC-15')).toBe(1)
   })
 
   it.each(shapes)('%s: the successor B is DG-1', (_name, make) => {
@@ -434,7 +434,7 @@ describe(`CR-618 T4 -- T-310 VC-15: SF, B ends the day BEFORE A starts`, () => {
     ])
 
   it('SF: 後続の `finish` ≥ 先行の `start` ＋ `linkLag` is broken by one day -- exactly one VC-15', () => {
-    expect(countOf(findingRows(diagnose(make())), 'VC-15')).toBe(1)
+    expect(countOf(findingReasonRows(diagnose(make())), 'VC-15')).toBe(1)
   })
 
   it('the successor B is DG-1 (T-315 DG-1, T-316 DW-1)', () => {
@@ -469,11 +469,11 @@ describe(`CR-618 T5 -- T-311 VS-4: ${VS_4_ACTUALS}`, () => {
     ])
 
   it('the T1 shape on the actual columns: no finding at all', () => {
-    expect(findingRows(diagnose(sameDay()))).toEqual([])
+    expect(findingReasonRows(diagnose(sameDay()))).toEqual([])
   })
 
   it('the T2 shape on the actual columns: exactly one VS-4, and no T-310 row', () => {
-    const rows = findingRows(diagnose(dayBefore()))
+    const rows = findingReasonRows(diagnose(dayBefore()))
     expect(countOf(rows, 'VS-4')).toBe(1)
     expect(rows.filter((one) => one.startsWith('VC-'))).toEqual([])
   })
@@ -498,7 +498,7 @@ describe(`CR-618 T6 -- T-313 BD-2: ${BD_2_SAME_DAY}`, () => {
   ]
 
   it.each(shapes)('%s: no T-310 finding', (_name, make) => {
-    expect(findingRows(diagnose(make())).filter((one) => one.startsWith('VC-'))).toEqual([])
+    expect(findingReasonRows(diagnose(make())).filter((one) => one.startsWith('VC-'))).toEqual([])
   })
 
   it.each(shapes)('%s: no Task carries a positive DQ-2, DQ-3 or DQ-4 in the report', (_name, make) => {
@@ -527,7 +527,7 @@ describe(`CR-618 T7 -- T-313 BD-1 / BD-2 / BD-4: the first step of the T6 chain 
     ])
 
   it('no T-310 finding', () => {
-    expect(findingRows(diagnose(make())).filter((one) => one.startsWith('VC-'))).toEqual([])
+    expect(findingReasonRows(diagnose(make())).filter((one) => one.startsWith('VC-'))).toEqual([])
   })
 
   it(`T-315 DG-2 (${DG_2_WHEN}) -- A is the bottleneck`, () => {

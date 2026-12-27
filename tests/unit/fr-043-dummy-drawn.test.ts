@@ -102,7 +102,7 @@ const S_247 = ((): number => {
 
 // Spec: T-240, FR-039
 const MARKER_DIAMETER = ((): number => {
-  const value = SETTINGS_CONSTANTS['markerSize']
+  const value = SETTINGS_CONSTANTS['markerSizePx']
   if (typeof value !== 'number' || value <= 0) throw new Error('S-22 is not a positive number')
   return value * DEFAULT_DISPLAY_RATIO
 })()
@@ -210,8 +210,8 @@ const day = (d: number): string => `2026-03-${String(d).padStart(2, '0')}T00:00:
 const UNDER_TEST = 1
 
 // Spec: FR-043, S-129
-const ACTUAL_INITIAL_DURATION = ((): number => {
-  const value = SETTINGS_CONSTANTS['actualInitialDuration']
+const ACTUAL_INITIAL_WORKING_DAYS = ((): number => {
+  const value = SETTINGS_CONSTANTS['actualInitialWorkingDays']
   if (typeof value !== 'number') throw new Error('S-129 is not a number')
   return value
 })()
@@ -293,7 +293,7 @@ const startedSchedule = (): ScheduleData =>
         start: day(5),
         finish: day(15),
         actualStart: day(5),
-        stop: day(5 + ACTUAL_INITIAL_DURATION - 1),
+        stop: day(5 + ACTUAL_INITIAL_WORKING_DAYS - 1),
         resumeValid: true,
       }),
       task({ uid: 2, start: day(2), finish: day(3) }),
@@ -576,7 +576,7 @@ const grabColumnsOf = (fresh: Drawn, zoomX: number): readonly { readonly grab: s
   const dayWidth = dayWidthAt(zoomX)
   const width = drawnWidthAt(zoomX)
   const gr9 = left
-  const gr17 = gr9 + ACTUAL_INITIAL_DURATION * dayWidth
+  const gr17 = gr9 + ACTUAL_INITIAL_WORKING_DAYS * dayWidth
   return [
     { grab: 'GA-5', x0: gr9, x1: gr9 + width },
     { grab: 'GA-6', x0: gr17, x1: gr17 + width },

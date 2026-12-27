@@ -1942,28 +1942,28 @@
    "specTableRowId": "K-112",
    "label": {
     "ja": "目盛ラベルどうしの隙間（横）",
-    "en": "rulerLabelGap"
+    "en": "rulerLabelGapPx"
    }
   },
   {
    "specTableRowId": "K-113",
    "label": {
     "ja": "罫線と目盛ラベルの余白（縦）",
-    "en": "rulerLabelPad"
+    "en": "rulerLabelPadPx"
    }
   },
   {
    "specTableRowId": "K-114",
    "label": {
     "ja": "目盛ラベルの下側の余白（縦）",
-    "en": "rulerLabelBottomPad"
+    "en": "rulerLabelBottomPadPx"
    }
   },
   {
    "specTableRowId": "K-4",
    "label": {
     "ja": "予定の縦幅（zoomY = 1）",
-    "en": "basePlanHeight"
+    "en": "basePlanHeightPx"
    }
   },
   {
@@ -1977,7 +1977,7 @@
    "specTableRowId": "K-6",
    "label": {
     "ja": "実績の縦幅の下限",
-    "en": "actualMin"
+    "en": "actualMinPx"
    }
   },
   {
@@ -1991,7 +1991,7 @@
    "specTableRowId": "K-8",
    "label": {
     "ja": "最小フォント",
-    "en": "fontMin"
+    "en": "fontMinPx"
    }
   },
   {
@@ -2005,21 +2005,21 @@
    "specTableRowId": "K-10",
    "label": {
     "ja": "予定から実績までの間隔（下に置くとき）",
-    "en": "actualGap"
+    "en": "actualGapPx"
    }
   },
   {
    "specTableRowId": "K-11",
    "label": {
     "ja": "積み段の間隔",
-    "en": "stackGap"
+    "en": "stackGapPx"
    }
   },
   {
    "specTableRowId": "K-12",
    "label": {
     "ja": "タスクグループの間隔",
-    "en": "taskGroupGap"
+    "en": "taskGroupGapPx"
    }
   },
   {
@@ -2061,49 +2061,49 @@
    "specTableRowId": "K-18",
    "label": {
     "ja": "依存線の太さ",
-    "en": "dependencyWidth"
+    "en": "dependencyWidthPx"
    }
   },
   {
    "specTableRowId": "K-19",
    "label": {
     "ja": "矢印の三角形の長さ",
-    "en": "dependencyArrowLength"
+    "en": "dependencyArrowLengthPx"
    }
   },
   {
    "specTableRowId": "K-126",
    "label": {
     "ja": "出口の走り",
-    "en": "dependencyLeadOut"
+    "en": "dependencyLeadOutPx"
    }
   },
   {
    "specTableRowId": "K-127",
    "label": {
     "ja": "入口の走り",
-    "en": "dependencyLeadIn"
+    "en": "dependencyLeadInPx"
    }
   },
   {
    "specTableRowId": "K-128",
    "label": {
     "ja": "矢印の三角形の底辺",
-    "en": "dependencyArrowWidth"
+    "en": "dependencyArrowWidthPx"
    }
   },
   {
    "specTableRowId": "K-22",
    "label": {
     "ja": "マーク径",
-    "en": "markerSize"
+    "en": "markerSizePx"
    }
   },
   {
    "specTableRowId": "K-24",
    "label": {
     "ja": "円の線の太さ",
-    "en": "markerStroke"
+    "en": "markerStrokePx"
    }
   },
   {
@@ -2131,14 +2131,14 @@
    "specTableRowId": "K-28",
    "label": {
     "ja": "再開マークへ繋ぐ破線の実部",
-    "en": "resumeDashOn"
+    "en": "resumeDashOnPx"
    }
   },
   {
    "specTableRowId": "K-29",
    "label": {
     "ja": "再開マークへ繋ぐ破線の空部",
-    "en": "resumeDashOff"
+    "en": "resumeDashOffPx"
    }
   },
   {
@@ -2152,7 +2152,7 @@
    "specTableRowId": "K-130",
    "label": {
     "ja": "再開マークへ繋ぐ破線の太さ",
-    "en": "resumeDashWidth"
+    "en": "resumeDashWidthPx"
    }
   },
   {
@@ -2166,35 +2166,35 @@
    "specTableRowId": "K-31",
    "label": {
     "ja": "タスク名を開始から離す隙間",
-    "en": "labelPad"
+    "en": "labelPadPx"
    }
   },
   {
    "specTableRowId": "K-32",
    "label": {
     "ja": "タスク名をマークから離す隙間",
-    "en": "labelGap"
+    "en": "labelGapPx"
    }
   },
   {
    "specTableRowId": "K-131",
    "label": {
     "ja": "マイルストーン名をマークから離す隙間",
-    "en": "milestoneNameMarkerGap"
+    "en": "milestoneNameMarkerGapPx"
    }
   },
   {
    "specTableRowId": "K-132",
    "label": {
     "ja": "担当と進捗のラベルを開始から離す隙間",
-    "en": "assigneeLabelGap"
+    "en": "assigneeLabelGapPx"
    }
   },
   {
    "specTableRowId": "K-147",
    "label": {
     "ja": "進捗ステータスマークを棒の端から離す隙間",
-    "en": "progressMarkerEdgeGap"
+    "en": "progressMarkerEdgeGapPx"
    }
   },
   {
@@ -2229,14 +2229,14 @@
    "specTableRowId": "K-36",
    "label": {
     "ja": "タスクグループ名の文字",
-    "en": "taskGroupTitleFont"
+    "en": "taskGroupTitleFontPx"
    }
   },
   {
    "specTableRowId": "K-37",
    "label": {
     "ja": "タスクグループ名の TaskGroup の深さ 1 段ぶんのインデント",
-    "en": "taskGroupTitleIndent"
+    "en": "taskGroupTitleIndentPx"
    }
   },
   {
@@ -2250,7 +2250,7 @@
    "specTableRowId": "K-39",
    "label": {
     "ja": "予定の輪郭線",
-    "en": "planStroke"
+    "en": "planStrokePx"
    }
   },
   {
@@ -2278,28 +2278,28 @@
    "specTableRowId": "K-134",
    "label": {
     "ja": "細線の太さ",
-    "en": "thinStrokeWidth"
+    "en": "thinStrokeWidthPx"
    }
   },
   {
    "specTableRowId": "K-135",
    "label": {
     "ja": "細線の矢じりの横幅",
-    "en": "thinArrowHeadLength"
+    "en": "thinArrowHeadLengthPx"
    }
   },
   {
    "specTableRowId": "K-136",
    "label": {
     "ja": "細線の矢じりの縦幅",
-    "en": "thinArrowHeadHeight"
+    "en": "thinArrowHeadHeightPx"
    }
   },
   {
    "specTableRowId": "K-137",
    "label": {
     "ja": "ダンベルの点の径",
-    "en": "spanDotSize"
+    "en": "spanDotSizePx"
    }
   },
   {
@@ -2313,21 +2313,21 @@
    "specTableRowId": "K-49",
    "label": {
     "ja": "ゼロ期間でも残す最小幅",
-    "en": "minShapeWidth"
+    "en": "minShapeWidthPx"
    }
   },
   {
    "specTableRowId": "K-50",
    "label": {
     "ja": "イナズマ線の太さ",
-    "en": "progressLineWidth"
+    "en": "progressLineWidthPx"
    }
   },
   {
    "specTableRowId": "K-51",
    "label": {
     "ja": "上下へのはみ出し",
-    "en": "progressLineOverhang"
+    "en": "progressLineOverhangPx"
    }
   },
   {
@@ -2418,7 +2418,7 @@
    "specTableRowId": "K-65",
    "label": {
     "ja": "キャンバスの余白",
-    "en": "canvasPadding"
+    "en": "canvasPaddingPx"
    }
   },
   {
@@ -2754,14 +2754,14 @@
    "specTableRowId": "K-107",
    "label": {
     "ja": "ドラッグしたときの実績期間",
-    "en": "actualInitialDuration"
+    "en": "actualInitialWorkingDays"
    }
   },
   {
    "specTableRowId": "K-108",
    "label": {
     "ja": "マイルストーンの実績期間",
-    "en": "milestoneActualDuration"
+    "en": "milestoneActualWorkingDays"
    }
   },
   {
@@ -2775,7 +2775,7 @@
    "specTableRowId": "K-115",
    "label": {
     "ja": "コメントボックスの本文の箱の内側の余白",
-    "en": "commentBoxPad"
+    "en": "commentBoxPadPx"
    }
   },
   {
@@ -7877,7 +7877,7 @@
    }
   },
   {
-   "part": "openFieldHint",
+   "part": "openPropertyRowHint",
    "text": {
     "ja": "名前を押すと修正する欄を開く",
     "en": "Click the name to open the field"

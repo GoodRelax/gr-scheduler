@@ -175,7 +175,7 @@ const numberSetting = (key: keyof typeof SETTINGS_CONSTANTS): number => {
   return value
 }
 
-const ACTUAL_INITIAL_DURATION = numberSetting('actualInitialDuration')
+const ACTUAL_INITIAL_WORKING_DAYS = numberSetting('actualInitialWorkingDays')
 
 describe('DFC-554 premises: the clauses and the fixture still read this way', () => {
   it('FR-011, FR-043, T-023d GA-6, IV-21, DM-1 and AT-39 still hold the clauses verbatim', () => {
@@ -196,8 +196,8 @@ describe('DFC-554 premises: the clauses and the fixture still read this way', ()
     expect(isWorkedDay(ymd(10))).toBe(false)
     expect(isWorkedDay(ymd(11))).toBe(false)
     expect(isWorkedDay(DUMMY_DAY)).toBe(true)
-    expect(Number.isInteger(ACTUAL_INITIAL_DURATION)).toBe(true)
-    expect(ACTUAL_INITIAL_DURATION).toBe(1)
+    expect(Number.isInteger(ACTUAL_INITIAL_WORKING_DAYS)).toBe(true)
+    expect(ACTUAL_INITIAL_WORKING_DAYS).toBe(1)
   })
 })
 

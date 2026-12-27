@@ -79,7 +79,7 @@ const boxOf = (document: Document): CommentBox => {
 const searchedDate = (document: Document): string | null => {
   const row = searchRowsOf(document.scheduleData, ALL_ROWS).commentBoxRows.find((one) => one.commentBoxId === COMMENT_ID)
   if (row === undefined) throw new Error('premise: the comment box has a search row')
-  return minuteOf(row.anchorDate)
+  return minuteOf(row.leaderTargetDay)
 }
 
 const shownDate = (document: Document): string | null => minuteOf(commentBoxShownDateOf(document.scheduleData, boxOf(document)))
@@ -99,7 +99,7 @@ describe('CR-786 premise -- FR-019, SQ-9 and SJ-6 hold the clauses these cases q
   })
 })
 
-describe(`SQ-9 -- a tip not snapped reads its own anchorDate (AT-113)`, () => {
+describe(`SQ-9 -- a tip not snapped reads its own leaderTargetDay (AT-113)`, () => {
   it('a free tip: the search row and commentBoxShownDateOf read the stored date', () => {
     const document = withTip(null)
     expect(searchedDate(document)).toBe(minuteOf(STALE))
@@ -208,7 +208,7 @@ describe(`SQ-9 after the target moved -- ${FR_019_SHOWN_DATE}`, () => {
 // Spec: SJ-6
 // Why: the reach of the cr-571 jump cases: ten pixels a day, nothing left of the date, no picture read.
 type SearchJumpReach = Parameters<typeof searchJumpWrites>[3]
-const NO_REACH: SearchJumpReach = { pxPerDay: 10, leftReachPx: 0, drawnTaskGroups: [], areaWidth: 800, landing: null }
+const NO_REACH: SearchJumpReach = { pxPerDay: 10, leftReachPx: 0, placedTaskGroups: [], areaWidth: 800, landing: null }
 const TO_BOX = { kind: 'commentBox', commentBoxId: COMMENT_ID } as const
 
 const sideways = (document: Document): unknown => {

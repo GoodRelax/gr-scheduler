@@ -124,7 +124,7 @@ export function pressOn(heldId: string, isCarried: boolean, pressY = 150): Point
 export function contextOf(scene: Scene = {}, press: PointerPress | null = null): InputContext {
   return {
     document: documentOf(scene),
-    drawnTaskGroupBoxes: boxesOf(scene),
+    onScreenTaskGroupBoxes: boxesOf(scene),
     layout: { taskGroups: boxesOf(scene).map((one) => ({ taskGroupId: one.taskGroupId })) },
     regions: { taskGroupLanes: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,

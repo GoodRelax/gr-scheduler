@@ -17,7 +17,7 @@ import {
   documentLayoutOf,
   layoutInView,
   type DocumentLayout,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { screenPulledGeometryOf } from '../../adapter/svg-renderer/svg-renderer'
@@ -52,7 +52,7 @@ export interface LentDocumentLayout {
 export interface DrawnPicture {
   readonly inputs: PictureInputs
   readonly documentLayout: DocumentLayout
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly scheduleGeometry: ScheduleGeometry
   readonly geometry: DrawnGeometry
 }

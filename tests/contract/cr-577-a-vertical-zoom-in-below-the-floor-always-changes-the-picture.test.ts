@@ -423,7 +423,7 @@ interface Bench {
   zoomY(): number
   zoomYDrawn(): number
   place(): Place
-  drawnTaskGroups(): readonly string[]
+  placedTaskGroups(): readonly string[]
   picture(): string
   tallestBand(): number
   taskGroupLanesHeight(): number
@@ -463,7 +463,7 @@ function bench(document: Document): Bench {
     if (now === null) throw new Error('the loop has drawn no frame')
     return now
   }
-  const drawnTaskGroups = (): readonly string[] => [...new Set(frame().layout.taskGroups.map((one) => one.taskGroupId))].sort()
+  const placedTaskGroups = (): readonly string[] => [...new Set(frame().layout.taskGroups.map((one) => one.taskGroupId))].sort()
   const planHeights = (): readonly string[] =>
     [
       ...new Set(
@@ -521,9 +521,9 @@ function bench(document: Document): Bench {
       ratio: loop.document().documentSettings?.verticalZoom?.ratio as number,
       depth: loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth as number,
     }),
-    drawnTaskGroups,
+    placedTaskGroups,
     picture: () =>
-      JSON.stringify({ rows: drawnTaskGroups(), plans: planHeights(), bands: frame().layout.taskGroups.map((one) => one.height.toFixed(6)) }),
+      JSON.stringify({ rows: placedTaskGroups(), plans: planHeights(), bands: frame().layout.taskGroups.map((one) => one.height.toFixed(6)) }),
     tallestBand: () => Math.max(...frame().layout.taskGroups.map((one) => one.height)),
     taskGroupLanesHeight: () => frame().regions.taskGroupLanes.height,
   }
@@ -607,7 +607,7 @@ describe('the scenes stand where the manuscript puts them', () => {
     (_name, scene) => {
       const document = scene.make(AT_THE_FLOOR(1))
       const built = bench(document)
-      expect(built.drawnTaskGroups()).toEqual(drawnTaskGroupsAt(rowsOf(document), 1))
+      expect(built.placedTaskGroups()).toEqual(drawnTaskGroupsAt(rowsOf(document), 1))
     },
   )
 })
@@ -634,10 +634,10 @@ describe('T1 / T2 -- sample-large-erp-program.ja.xml opened at the FR-055 fit', 
     const expected = stepInOf(rowsOf(erpDocument(null)), fit, ceiling)
     expect(expected.depth, 'premise: a deeper depth changes the task groups of the fit').toBeGreaterThan(fit.depth)
     const built = bench(erpDocument(null))
-    const before = built.drawnTaskGroups()
+    const before = built.placedTaskGroups()
     built.pressEntrance('IC-15')
     expectPlace(built, expected, ZE_6_RULE)
-    expect(built.drawnTaskGroups().length, 'deeper task groups appear').toBeGreaterThan(before.length)
+    expect(built.placedTaskGroups().length, 'deeper task groups appear').toBeGreaterThan(before.length)
   })
 
   it(`${ZE_6_ONE} -- T2: the second press goes to the next depth that changes the task groups, or one S-53 step`, () => {
@@ -696,7 +696,7 @@ describe('T5 -- a depth that changes no drawn task group is passed over', () => 
   ] as const)(`${ZE_6_ONE} -- the depth-3 task group under a %s parent`, (state, expected) => {
     const rows = DEPTH_3_UNDER(state)
     const built = bench(documentOf(rows, START))
-    expect(built.drawnTaskGroups(), 'premise: T-329').toEqual(drawnTaskGroupsAt(rows, START.depth))
+    expect(built.placedTaskGroups(), 'premise: T-329').toEqual(drawnTaskGroupsAt(rows, START.depth))
     const before = built.picture()
     built.pressEntrance('IC-15')
     expectPlace(built, expected, ZE_6_ONE)

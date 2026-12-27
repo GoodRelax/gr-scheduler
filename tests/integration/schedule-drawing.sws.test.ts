@@ -24,7 +24,7 @@ import {
   xFromDay,
   NOT_STORED_SIZES,
   type RulerTier,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   geometryFromLayout,
@@ -42,7 +42,7 @@ import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 // Spec: FR-039, T-252
 const DISPLAY_RATIO = displayRatioAt(DEFAULT_DISPLAY_SCALE)
-const OUTLINE_PX = SETTINGS_CONSTANTS.planStroke * DEFAULT_DISPLAY_SCALE
+const OUTLINE_PX = SETTINGS_CONSTANTS.planStrokePx * DEFAULT_DISPLAY_SCALE
 // Spec: S-75
 const DAY_WIDTH_AT_ZOOM_ONE = SETTINGS_DEFAULTS['dayWidthPx'] as number
 
@@ -241,7 +241,7 @@ interface Drawn {
   readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly regions: ReturnType<typeof regionsFromScreen>
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: ReturnType<typeof geometryFromLayout>
 }
 
@@ -385,7 +385,7 @@ const finestRowTicksOf = (svg: string, band: ScreenRect): readonly number[] =>
   )
 
 const expectedTicksOf = (
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   band: ScreenRect,
   row: RulerRow,
   weekStart: number,
@@ -420,7 +420,7 @@ const sameTicks = (
 }
 
 const PX_PER_DAY_AT_1X = SETTINGS_CONSTANTS.pxPerDayAt1x
-const FONT_MIN = SETTINGS_CONSTANTS.fontMin
+const FONT_MIN_PX = SETTINGS_CONSTANTS.fontMinPx
 const RULER_FONT = rulerFontSizePxOf(drawnSettingsOf(settingsOf())) / displayRatioOf(settingsOf())
 
 // Spec: T-209, S-108, FR-054
@@ -429,7 +429,7 @@ const WEEK_START_DEFAULT = DEFAULT_CALENDAR_VALUES['S-108']
 // Why: the font is part of the FR-017 test (pxPerDay / (font / S-8)); leaving it out
 // once let a sample drift a whole step from its boundary.
 const pxPerDayReaching = (threshold: number, rulerFontSizePx: number): number =>
-  threshold * ((rulerFontSizePx * DISPLAY_RATIO) / FONT_MIN)
+  threshold * ((rulerFontSizePx * DISPLAY_RATIO) / FONT_MIN_PX)
 
 const TIER_MONTH_PX = pxPerDayReaching(
   SETTINGS_CONSTANTS.rulerTierPxPerDayMonth,
@@ -468,7 +468,7 @@ interface RulerFrame {
   readonly svg: string
   readonly band: ScreenRect
   readonly taskGroupLanes: ScreenRect
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly settings: DocumentSettings
 }
 
@@ -689,7 +689,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
               ? drawn.layout.rectangleHeight + OUTLINE_PX
               : Math.max(...onLane.map((p) => p.height)) + OUTLINE_PX
           }
-          const gap = SETTINGS_CONSTANTS.stackGap * 2 + SETTINGS_CONSTANTS.dependencyWidth * DISPLAY_RATIO
+          const gap = SETTINGS_CONSTANTS.stackGapPx * 2 + SETTINGS_CONSTANTS.dependencyWidthPx * DISPLAY_RATIO
           const lf2 = sum + gap * lanes
           if (lf2 < CONTROL_LATTICE) belowTheLattice += 1
           expect(taskGroup.height, `${name}: task group ${taskGroup.taskGroupId}`).toBeCloseTo(lf2, 6)
@@ -723,14 +723,14 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       )
       const empty = taskGroupByIdOf(drawn, 'g2')
       expect(empty.stackCount).toBe(0)
-      const gap = SETTINGS_CONSTANTS.stackGap * 2 + SETTINGS_CONSTANTS.dependencyWidth * DISPLAY_RATIO
+      const gap = SETTINGS_CONSTANTS.stackGapPx * 2 + SETTINGS_CONSTANTS.dependencyWidthPx * DISPLAY_RATIO
       const oneLane = drawn.layout.rectangleHeight + OUTLINE_PX + gap
       expect(empty.height, 'LF-2: an empty lane is the rectangle, plus one VG-2 gap').toBeCloseTo(oneLane, 6)
       expect(empty.height, 'the same band as the one-lane task group above it').toBeCloseTo(taskGroupByIdOf(drawn, 'g1').height, 6)
       expect(empty.height, 'HF-19 (MUST NOT): the lattice is not its floor').toBeLessThan(CONTROL_LATTICE)
       // Why: the rectangle's own height is FR-094's chain, not a number of its own.
       expect(drawn.layout.rectangleHeight).toBeCloseTo(
-        SETTINGS_CONSTANTS.basePlanHeight *
+        SETTINGS_CONSTANTS.basePlanHeightPx *
           Number(drawn.settings.verticalZoom?.ratio) *
           SETTINGS_CONSTANTS.shapeHeightOf.rectangle *
           DISPLAY_RATIO,
@@ -746,10 +746,10 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       covers: ['LF-3'],
       given: 'several task groups of different band heights',
       when: 'layoutFromSchedule places them',
-      then: 'each top is the one above plus that band and taskGroupGap',
+      then: 'each top is the one above plus that band and taskGroupGapPx',
     }),
     () => {
-      mentions(T221, 'LF-3', 'taskGroupGap')
+      mentions(T221, 'LF-3', 'taskGroupGapPx')
       for (const [name, drawn] of bandDocuments()) {
         const taskGroups = drawn.layout.taskGroups
         expect(taskGroups.length, name).toBeGreaterThan(0)
@@ -762,7 +762,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
           const here = taskGroups[i]
           if (above === undefined || here === undefined) throw new Error('unreachable')
           expect(here.y, `${name}: task group ${here.taskGroupId}`).toBeCloseTo(
-            above.y + above.height + SETTINGS_CONSTANTS.taskGroupGap,
+            above.y + above.height + SETTINGS_CONSTANTS.taskGroupGapPx,
             6,
           )
         }
@@ -795,7 +795,7 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       const rectangleTall = drawn.layout.rectangleHeight + OUTLINE_PX
       // Step: LF-2's own sum for the arrow's one lane: its lifted name (OC-10) and line, then one VG-2 gap.
       const taskGroup = taskGroupByIdOf(drawn, 'g1')
-      const gap = SETTINGS_CONSTANTS.stackGap * 2 + SETTINGS_CONSTANTS.dependencyWidth * DISPLAY_RATIO
+      const gap = SETTINGS_CONSTANTS.stackGapPx * 2 + SETTINGS_CONSTANTS.dependencyWidthPx * DISPLAY_RATIO
       const lf2 = placed.y - taskGroup.y + placed.height + gap
       expect(lf2, 'the premise: the arrow lane sums below the rectangle floor').toBeLessThan(rectangleTall)
       expect(taskGroup.height).toBeCloseTo(Math.max(lf2, rectangleTall), 6)
@@ -846,10 +846,10 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
       covers: ['LF-14'],
       given: 'four task groups, the third of them pinned (S-126 of table T-203)',
       when: 'layoutFromSchedule places them',
-      then: 'the pinned task group stands at the top of the Task Group Lanes and the rest close up one band and one taskGroupGap below it',
+      then: 'the pinned task group stands at the top of the Task Group Lanes and the rest close up one band and one taskGroupGapPx below it',
     }),
     () => {
-      mentions(T221, 'LF-14', 'taskGroupGap', 'LF-2', 'LF-3', 'Task Group Lanes')
+      mentions(T221, 'LF-14', 'taskGroupGapPx', 'LF-2', 'LF-3', 'Task Group Lanes')
       const rows = ['g1', 'g2', 'g3', 'g4']
       const drawn = draw(
         rows.map((_id, index) =>
@@ -866,20 +866,20 @@ describe('SWS-2 -- decide a task group band and where it sits (FR-003)', () => {
         6,
       )
 
-      // Why: one task group in the band, so LF-14's sum has no taskGroupGap in it yet.
+      // Why: one task group in the band, so LF-14's sum has no taskGroupGapPx in it yet.
       const band = pinned.height
       const scrolling = ['g1', 'g2', 'g4'].map((taskGroupId) => taskGroupByIdOf(drawn, taskGroupId))
       expect(
         scrolling[0]?.y,
-        'LF-14: the remainder begins below the band by one taskGroupGap',
-      ).toBeCloseTo(drawn.regions.taskGroupLanes.y + band + SETTINGS_CONSTANTS.taskGroupGap, 6)
+        'LF-14: the remainder begins below the band by one taskGroupGapPx',
+      ).toBeCloseTo(drawn.regions.taskGroupLanes.y + band + SETTINGS_CONSTANTS.taskGroupGapPx, 6)
 
       for (let index = 1; index < scrolling.length; index += 1) {
         const above = scrolling[index - 1]
         const here = scrolling[index]
         if (above === undefined || here === undefined) throw new Error('unreachable')
         expect(here.y, `LF-14: the hole g3 left is closed up at ${here.taskGroupId}`).toBeCloseTo(
-          above.y + above.height + SETTINGS_CONSTANTS.taskGroupGap,
+          above.y + above.height + SETTINGS_CONSTANTS.taskGroupGapPx,
           6,
         )
       }
@@ -1016,7 +1016,7 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
       }
       const drawnBottom =
         Math.max(...outline.points.map((point) => point.y)) + OUTLINE_PX / 2
-      const gap = SETTINGS_CONSTANTS.stackGap * 2 + SETTINGS_CONSTANTS.dependencyWidth * DISPLAY_RATIO
+      const gap = SETTINGS_CONSTANTS.stackGapPx * 2 + SETTINGS_CONSTANTS.dependencyWidthPx * DISPLAY_RATIO
       expect(corridorOf(same), 'inside one lane').toBeCloseTo(drawnBottom + gap / 2, 6)
     },
   )
@@ -1033,7 +1033,7 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
     () => {
       // Why: at a day exactly the entry run wide, one day of clear air between the bars is
       // exactly RP-1's at-least boundary.
-      const entryRun = SETTINGS_CONSTANTS.dependencyLeadIn
+      const entryRun = SETTINGS_CONSTANTS.dependencyLeadInPx
       const at = (pxPerDay: number): string => {
         const drawn = draw(
           [
@@ -1089,8 +1089,8 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
       const successor = placementOf(drawn, 2)
       const exitEdge = predecessor.x + predecessor.width
       const entryEdge = successor.x
-      const entryRun = (SETTINGS_CONSTANTS.dependencyLeadIn as number) * DISPLAY_RATIO
-      const exitRun = (SETTINGS_CONSTANTS.dependencyLeadOut as number) * DISPLAY_RATIO
+      const entryRun = (SETTINGS_CONSTANTS.dependencyLeadInPx as number) * DISPLAY_RATIO
+      const exitRun = (SETTINGS_CONSTANTS.dependencyLeadOutPx as number) * DISPLAY_RATIO
       const x1 = exitEdge + exitRun
       const x2 = entryEdge - entryRun
       expect(x2, 'premise: RP-2 is the row where x2 is at or right of x1').toBeGreaterThanOrEqual(x1)
@@ -1123,8 +1123,8 @@ describe('SWS-3 -- draw the route of a dependency line (FR-009)', () => {
       // Why: the runs are constants now; the day width is what brings the two verticals together.
       // Why: S-63 is on by default since CR-604, and the marker room it gives each label
       // lifts the successor to a second lane; the case pins it off to keep its one lane.
-      const leadIn = SETTINGS_CONSTANTS.dependencyLeadIn
-      const leadOut = SETTINGS_CONSTANTS.dependencyLeadOut
+      const leadIn = SETTINGS_CONSTANTS.dependencyLeadInPx
+      const leadOut = SETTINGS_CONSTANTS.dependencyLeadOutPx
       const drawn = draw(
         [
           task({ uid: 1, name: 'p', start: day(9), finish: endOfDay(9) }),
@@ -1175,7 +1175,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       }
       for (const [name, from, to] of [
         ['a wide chevron, so the height caps it', 2, 10],
-        // Why: zero days wide, FR-001 keeps minShapeWidth and the width caps the plan notch,
+        // Why: zero days wide, FR-001 keeps minShapeWidthPx and the width caps the plan notch,
         // which tells a second cap from none: the actual alone would use its greater width.
         ['a chevron of no duration, so the width caps it', 2, 2],
       ] as ReadonlyArray<readonly [string, number, number]>) {
@@ -1222,8 +1222,8 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       then: 'each is the value LF-7 and LF-8 state, taken from its own setting',
     }),
     () => {
-      mentions(T221, 'LF-8', 'thinStrokeWidth')
-      mentions(T221, 'LF-7', 'thinArrowHeadLength', 'arrowHeadOfSpan', 'thinArrowHeadHeight', 'spanDotSize')
+      mentions(T221, 'LF-8', 'thinStrokeWidthPx')
+      mentions(T221, 'LF-7', 'thinArrowHeadLengthPx', 'arrowHeadOfSpan', 'thinArrowHeadHeightPx', 'spanDotSizePx')
 
       {
         const drawn = draw(
@@ -1233,7 +1233,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
         )
         const placed = placementOf(drawn, 1)
         const line = lineOf(geometryOf(drawn, 1).plan)
-        const stroke = SETTINGS_CONSTANTS.thinStrokeWidth * DISPLAY_RATIO
+        const stroke = SETTINGS_CONSTANTS.thinStrokeWidthPx * DISPLAY_RATIO
         expect(line.strokeWidth).toBeCloseTo(stroke, 6)
 
         const head = line.head
@@ -1244,7 +1244,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
           if (tip === undefined || base === undefined) throw new Error('not a head')
           expect(tip.x - base.x, 'head length').toBeCloseTo(
             Math.min(
-              SETTINGS_CONSTANTS.thinArrowHeadLength * DISPLAY_RATIO,
+              SETTINGS_CONSTANTS.thinArrowHeadLengthPx * DISPLAY_RATIO,
               placed.width * SETTINGS_CONSTANTS.arrowHeadOfSpan,
             ),
             6,
@@ -1261,7 +1261,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       expect(spanLine.head, 'SH-4 has no head').toBeNull()
       expect(spanLine.dots.length, 'SH-4 has two ends').toBe(2)
       for (const dot of spanLine.dots) {
-        expect(dot.radius).toBeCloseTo((SETTINGS_CONSTANTS.spanDotSize * DISPLAY_RATIO) / 2, 6)
+        expect(dot.radius).toBeCloseTo((SETTINGS_CONSTANTS.spanDotSizePx * DISPLAY_RATIO) / 2, 6)
       }
     },
   )
@@ -1274,10 +1274,10 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       covers: ['LF-9'],
       given: 'a rectangle, which overlays its actual, and an arrow, which drops it below',
       when: 'geometryFromLayout places the actual bar',
-      then: 'the overlay is centered in the plan and the drop clears it by actualGap',
+      then: 'the overlay is centered in the plan and the drop clears it by actualGapPx',
     }),
     () => {
-      mentions(T221, 'LF-9', 'actualGap')
+      mentions(T221, 'LF-9', 'actualGapPx')
       const started = { actualStart: day(2), stop: endOfDay(4) } as const
 
       const inside = draw(
@@ -1308,9 +1308,9 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       const actualLine = lineOf(geometryOf(below, 1).actual)
       // Why: a line has no top of its own, so the tops are the centers less half of each;
       // XS-6 measures the drop edge to edge, one stroke plus the gap.
-      const stroke = (SETTINGS_CONSTANTS.thinStrokeWidth as number) * DISPLAY_RATIO
+      const stroke = (SETTINGS_CONSTANTS.thinStrokeWidthPx as number) * DISPLAY_RATIO
       expect(actualLine.from.y - planLine.from.y).toBeCloseTo(
-        stroke + (SETTINGS_CONSTANTS.actualGap as number) * DISPLAY_RATIO,
+        stroke + (SETTINGS_CONSTANTS.actualGapPx as number) * DISPLAY_RATIO,
         6,
       )
     },
@@ -1385,8 +1385,8 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
     }),
     () => {
       // Why: the name and the marker fit the actual, so LP-1 places both there, marker first.
-      // Trap: S-260 is not scaled by the display ratio (T-252 DS-7) while labelGap is (DS-1).
-      mentions(T221, 'LF-11', 'markerSize', 'T-272', 'T-273')
+      // Trap: S-260 is not scaled by the display ratio (T-252 DS-7) while labelGapPx is (DS-1).
+      mentions(T221, 'LF-11', 'markerSizePx', 'T-272', 'T-273')
       const drawn = draw(
         [
           task({
@@ -1413,8 +1413,8 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       const marker = geometryOf(drawn, 1).marker
       expect(marker, 'a Task under way carries a marker').not.toBeNull()
       if (marker === null) return
-      expect(marker.radius * 2, 'a square of side markerSize').toBeCloseTo(
-        SETTINGS_CONSTANTS.markerSize * DISPLAY_RATIO,
+      expect(marker.radius * 2, 'a square of side markerSizePx').toBeCloseTo(
+        SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO,
         6,
       )
       expect(marker.center.y, 'the middle of the plan bar').toBeCloseTo(
@@ -1436,7 +1436,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       expect(
         marker.center.x + marker.radius,
         '⛔ 名称ラベルをマークの左に置いてはならない（MUST NOT） —— どのタスクグループでも左から マーク → 名前 の順である。',
-      ).toBeCloseTo(label.x - SETTINGS_CONSTANTS.labelGap * DISPLAY_RATIO, 6)
+      ).toBeCloseTo(label.x - SETTINGS_CONSTANTS.labelGapPx * DISPLAY_RATIO, 6)
     },
   )
 
@@ -1469,7 +1469,7 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
       expect(marker.center.y).toBeCloseTo(placed.y + placed.planHeight / 2, 6)
       const holdRight =
         xOfDay(2, drawn.regions, drawn.layout.pxPerDay) +
-        Math.min(SETTINGS_CONSTANTS.markerSize * DISPLAY_RATIO * S_247, settingNumber('S-180'))
+        Math.min(SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO * S_247, settingNumber('S-180'))
       expect(placed.labelPlacement, 'premise: the name does not fit the dummy (LP-2)').toBe('right')
       expect(
         marker.center.x - marker.radius - holdRight,
@@ -1517,8 +1517,8 @@ describe('SWS-4 -- make the vertices of what is drawn (FR-094)', () => {
 
         expect(resume.isValid).toBe(resumeValid)
         const side = resumeValid
-          ? SETTINGS_CONSTANTS.markerSize * DISPLAY_RATIO
-          : SETTINGS_CONSTANTS.markerSize * DISPLAY_RATIO * SETTINGS_CONSTANTS.resumeScaleInvalid
+          ? SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO
+          : SETTINGS_CONSTANTS.markerSizePx * DISPLAY_RATIO * SETTINGS_CONSTANTS.resumeScaleInvalid
 
         const foot = resume.arm[0]
         const corner = resume.arm[1]
@@ -1701,14 +1701,14 @@ describe('SWS-5 -- put the vertices of the progress line (FR-014)', () => {
       sws: 'SWS-5',
       level: 'Integration',
       covers: ['LF-12'],
-      given: 'a status date, and progressLineOverhang at its value',
+      given: 'a status date, and progressLineOverhangPx at its value',
       when: 'geometryFromLayout puts the ends of the line',
       then: 'both ends sit on the status date and run past the first and last task group by that much',
     }),
     () => {
-      mentions(T221, 'LF-12', 'progressLineOverhang')
+      mentions(T221, 'LF-12', 'progressLineOverhangPx')
       // Why: S-39 is a constant now; a document cannot move it, so the one value is driven.
-      for (const overhang of [SETTINGS_CONSTANTS.progressLineOverhang]) {
+      for (const overhang of [SETTINGS_CONSTANTS.progressLineOverhangPx]) {
         const drawn = progressDocument({})
         const line = drawn.geometry.progressLine
         const top = line[0]

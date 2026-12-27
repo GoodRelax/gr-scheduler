@@ -57,7 +57,7 @@ import { helpModalFromSession, openModalFromSession, type BrokenSpotsWords, type
 import { propertiesPanelFromSelection } from './properties-panel'
 export { dateEntryWidthOf, panelFaceOf } from './properties-panel'
 export type { PanelFace } from './properties-panel'
-import { drawnTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf, type TaskGroupDropCue, type TaskGroupGrabCopy } from './task-group-panel'
+import { onScreenTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSchedule, taskGroupTitleFontPxOf, type TaskGroupDropCue, type TaskGroupGrabCopy } from './task-group-panel'
 export type { TaskGroupDropCue, TaskGroupGrabCopy } from './task-group-panel'
 import { searchPanelFromSession, type SearchPanelView } from './search-panel'
 import {
@@ -138,7 +138,7 @@ export {
 export type { DelayDiagnosticsReportView, DelayDiagnosticsReportWindow } from './delay-diagnostics-report'
 export type { DelayFixTelling } from './delay-fix-tables'
 
-export { drawnTaskGroupBoxesOf, taskGroupTitleFontPxOf }
+export { onScreenTaskGroupBoxesOf, taskGroupTitleFontPxOf }
 import { screenFrameFromRegions } from './screen-frame'
 export { horizontalWholeOf, scrollExtentOf, verticalWholeOf } from './screen-frame'
 export type { HorizontalWhole, VerticalWhole } from './screen-frame'

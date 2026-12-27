@@ -16,8 +16,8 @@ import {
 } from '../../document-model/document-settings/document-settings'
 import { dateTextOf, type CalendarDay, type ScheduleData } from '../../document-model/schedule/schedule'
 import { drawnSettingsOf, type ScreenRegions } from '../screen-regions/screen-regions'
-import { drawnGroups } from './drawn-task-groups'
-import { layoutFromSchedule, type ScheduleLayout } from './schedule-layout'
+import { placedTaskGroupsOf } from './placed-task-groups'
+import { layoutFromSchedule, type LayoutInView } from './schedule-layout'
 import { zoomYAtPlanHeightFloor } from './shape-cross-sections'
 import { dateAtX, xFromDay } from './time-axis'
 
@@ -42,9 +42,9 @@ export interface NotStoredZoom {
 const FIT_VERTICAL_ZOOM_RATIO = 1
 
 /** @purity pure */
-function deepestDrawnDepth(schedule: ScheduleData, settings: DocumentSettings, shownTaskUids: ReadonlySet<number> | null): number {
+function deepestPlacedDepth(schedule: ScheduleData, settings: DocumentSettings, shownTaskUids: ReadonlySet<number> | null): number {
   let deepest = 0
-  for (const row of drawnGroups(schedule, shownTaskUids, new Set(pinnedTaskGroupIdsOf(settings)))) {
+  for (const row of placedTaskGroupsOf(schedule, shownTaskUids, new Set(pinnedTaskGroupIdsOf(settings)))) {
     if (row.depth > deepest) deepest = row.depth
   }
   return Math.min(deepest, SETTINGS_CONSTANTS.maxGroupDepth)
@@ -68,12 +68,12 @@ const FIT_WIDTH_TOLERANCE_PX = 0.5
 
 interface FitRun {
   readonly zoomX: number
-  readonly run: ScheduleLayout
+  readonly run: LayoutInView
 }
 
 // Spec: FR-055, LF-16, IMPS-808
 /** @purity pure */
-function fitsTaskGroupLanes(run: ScheduleLayout, regions: ScreenRegions): boolean {
+function fitsTaskGroupLanes(run: LayoutInView, regions: ScreenRegions): boolean {
   // Provisional: OPQ-9
   if (run.stackSafetyCapReached !== null) return false
   const remainderTop = run.scrollAreaY ?? regions.taskGroupLanes.y
@@ -84,8 +84,8 @@ function fitsTaskGroupLanes(run: ScheduleLayout, regions: ScreenRegions): boolea
 /** @purity pure */
 function deepestFittingDepth(
   deepest: number,
-  runAtCap: (cap: number) => ScheduleLayout,
-  fits: (run: ScheduleLayout) => boolean,
+  runAtCap: (cap: number) => LayoutInView,
+  fits: (run: LayoutInView) => boolean,
 ): number {
   for (let candidate = deepest; candidate >= 1; candidate--) {
     if (fits(runAtCap(candidate))) return candidate
@@ -105,7 +105,7 @@ function nextFitZoomX(last: FitRun, before: FitRun | undefined, room: number): n
 }
 
 /** @purity pure */
-function isWidthSettled(run: ScheduleLayout, room: number): boolean {
+function isWidthSettled(run: LayoutInView, room: number): boolean {
   const spare = room - run.contentWidth
   return run.contentWidth <= 0 || (spare >= 0 && spare <= FIT_WIDTH_TOLERANCE_PX)
 }
@@ -114,7 +114,7 @@ function isWidthSettled(run: ScheduleLayout, room: number): boolean {
 // Why: the widest run that fits; when none does (the labels alone are wider), the narrowest one.
 /** @purity pure */
 function widthFittedRun(
-  runAtX: (zoomX: number) => ScheduleLayout,
+  runAtX: (zoomX: number) => LayoutInView,
   from: number,
   room: number,
   zoom: NotStoredZoom,
@@ -138,7 +138,7 @@ function widthFittedRun(
 function reachedFit(
   deepestFitting: number,
   solveAt: (depth: number, zoomY: number) => FitRun,
-  fits: (run: ScheduleLayout) => boolean,
+  fits: (run: LayoutInView) => boolean,
 ): { readonly zoomY: number; readonly depth: number; readonly fitted: FitRun } {
   for (let depth = deepestFitting; ; depth--) {
     const zoomY = FIT_VERTICAL_ZOOM_RATIO
@@ -150,7 +150,7 @@ function reachedFit(
 // Spec: IMPS-810
 /** @purity pure */
 function fittedLeftEdge(
-  chosen: ScheduleLayout,
+  chosen: LayoutInView,
   margin: number,
 ): { readonly day: CalendarDay; readonly offset: number } | null {
   if (chosen.contentX0 === null || !(chosen.pxPerDay > 0)) return null
@@ -211,8 +211,8 @@ export function fitZoom(
 ): FitToScreen {
   const drawn = drawnSettingsOf(settings)
   const floorZoomY = zoomYAtPlanHeightFloor(drawn)
-  const deepest = deepestDrawnDepth(schedule, settings, shownTaskUids)
-  const runAt = (zoomX: number, zoomY: number, cap: number): ScheduleLayout =>
+  const deepest = deepestPlacedDepth(schedule, settings, shownTaskUids)
+  const runAt = (zoomX: number, zoomY: number, cap: number): LayoutInView =>
     layoutFromSchedule(
       schedule, withVerticalZoomRatio(withDayWidthPx(settings, zoomX * UNIT_DAY_WIDTH_PX), zoomY), regions, cap,
       taskGroupControlsHeightPx, shownTaskUids,
@@ -226,7 +226,7 @@ export function fitZoom(
   const margin = regions.taskGroupLanes.width * NOT_STORED_FIT_MARGIN['S-332']
   const room = regions.taskGroupLanes.width - FIT_MARGIN_SIDES * margin
   const from = atUnity.contentWidth <= 0 ? 1 : clampedZoom(room / atUnity.contentWidth, zoom)
-  const fits = (run: ScheduleLayout): boolean => fitsTaskGroupLanes(run, regions)
+  const fits = (run: LayoutInView): boolean => fitsTaskGroupLanes(run, regions)
   const landed = reachedFit(
     deepestFittingDepth(deepest, (cap) => runAt(from, floorZoomY, cap), fits),
     (depth, zoomY) =>

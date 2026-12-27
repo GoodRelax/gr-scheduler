@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { unbroken } from './spec-table'
 import {
   LABEL_GAP,
-  LABEL_PAD,
+  LABEL_PAD_PX,
   MARKER_D,
   MILESTONE_NAME_GAP,
   RATIO,
@@ -51,7 +51,7 @@ const glyphXOf = (scene: Scene): { readonly x: number; readonly slack: number } 
 const expectGlyphAt = (scene: Scene, expected: number, row: string): void => {
   const { x, slack } = glyphXOf(scene)
   expect(Math.abs(x - expected), `${says(row)} -- drawn ${x}, expected ${expected}`).toBeLessThanOrEqual(slack)
-  expect(Math.abs(x - (expected + LABEL_PAD)), `${says(row)} -- S-31 added a second time`).toBeGreaterThan(slack)
+  expect(Math.abs(x - (expected + LABEL_PAD_PX)), `${says(row)} -- S-31 added a second time`).toBeGreaterThan(slack)
 }
 
 const placementOf = (scene: Scene): unknown =>
@@ -128,13 +128,13 @@ describe('T-273 -- the drawn glyphs start where the table puts the name, and S-3
   it('LP-3: no marker, inside, the glyphs start at the basis start + S-31 (MUST)', () => {
     const scene = rectangle(WIDE_ACTUAL, NO_MARKER)
     expect(scene.taskOf(1).marker, 'premise: no marker').toBeNull()
-    expectGlyphAt(scene, basisOf(scene).left + LABEL_PAD, 'LP-3')
+    expectGlyphAt(scene, basisOf(scene).left + LABEL_PAD_PX, 'LP-3')
   })
 
   it('LP-4: no marker, outside, the glyphs start at the basis end + S-31 (MUST)', () => {
     const scene = rectangle(NARROW_ACTUAL, NO_MARKER, LONG)
     expect(placementOf(scene), 'premise: the name does not fit').toBe('right')
-    expectGlyphAt(scene, basisOf(scene).right + LABEL_PAD, 'LP-4')
+    expectGlyphAt(scene, basisOf(scene).right + LABEL_PAD_PX, 'LP-4')
   })
 
   it('LP-7: a milestone name starts at the marker right + S-301 (MUST)', () => {

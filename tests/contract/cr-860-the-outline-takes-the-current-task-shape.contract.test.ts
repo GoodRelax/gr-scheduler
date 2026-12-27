@@ -46,7 +46,7 @@ const BL_2_NO_FADE =
 const BL_3_NO_FILL = '`GRS` は、輪郭を塗らず、輪郭の線だけを描くこと。'
 // Spec: T-221, LF-6, LF-7, LF-10
 const LF_6_PLAN = '予定側は、横幅に `chevronNotchOfWidth` を掛けた値と、縦幅に `chevronNotchOfHeight` を掛けた値の小さいほう。'
-const LF_7_HEAD = '矢じりの横幅は、`thinArrowHeadLength` と、横幅に `arrowHeadOfSpan` を掛けた値の小さいほう。'
+const LF_7_HEAD = '矢じりの横幅は、`thinArrowHeadLengthPx` と、横幅に `arrowHeadOfSpan` を掛けた値の小さいほう。'
 const LF_10_CENTER = '図形の中心は、その図形の外接枠の中心とする（上下も左右も）'
 // Spec: T-058, AT-101, T-239, IMPS-1881
 const AT_101_DEFAULT = "キーを持たないタスクをマイルストーンとして描くとき（表 T-339 の `BL-2`）、GRS は `'diamond'` で描く"

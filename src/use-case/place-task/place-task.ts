@@ -12,7 +12,7 @@ import {
   type CalendarDay,
   type Project,
 } from '../../entity/document-model/schedule/schedule'
-import { snappedInstantAtX, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { snappedInstantAtX, type LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 
 export interface PlacingPull {
   readonly pressX: number
@@ -31,7 +31,7 @@ export interface PlacedSpan {
 // Spec: TC-10, TC-6
 // Why: finer than a day the press and the release are snapped instants, as a grabbed end is; a pull inside one unit spans one unit.
 /** @purity pure */
-function spanOnFineSnap(layout: ScheduleLayout, pull: PlacingPull, isMilestone: boolean): PlacedSpan | null {
+function spanOnFineSnap(layout: LayoutInView, pull: PlacingPull, isMilestone: boolean): PlacedSpan | null {
   const snap = pull.snapMinutes
   if (snap >= MINUTES_PER_CALENDAR_DAY) return null
   const from = snappedInstantAtX(layout, pull.pressX, snap)
@@ -47,7 +47,7 @@ function spanOnFineSnap(layout: ScheduleLayout, pull: PlacingPull, isMilestone: 
 // Provisional: OPQ-26
 // Spec: UC-001, FR-001, FR-103, T-378, PTD-4
 /** @purity pure */
-export function placedTaskSpanOf(layout: ScheduleLayout, project: Project, pull: PlacingPull, isMilestone: boolean): PlacedSpan {
+export function placedTaskSpanOf(layout: LayoutInView, project: Project, pull: PlacingPull, isMilestone: boolean): PlacedSpan {
   const fine = spanOnFineSnap(layout, pull, isMilestone)
   return {
     start: fine?.start ?? textOfStartSide(isMilestone ? pull.from : pull.early, project, isMilestone),

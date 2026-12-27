@@ -5,7 +5,7 @@
 
 import { pinnedTaskGroupIdsOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import type { ScreenRect, ScreenRegions } from '../screen-regions/screen-regions'
-import type { TaskGroupPlacement, ScheduleLayout, TaskPlacement } from './schedule-layout'
+import type { TaskGroupPlacement, LayoutInView, TaskPlacement } from './schedule-layout'
 
 interface PinnedBand {
   readonly height: number
@@ -54,20 +54,20 @@ export function pinnedBandOf(
     }
     shiftByTaskGroupId.set(taskGroup.taskGroupId, bandY - taskGroup.y)
     inBand.add(taskGroup.taskGroupId)
-    bandY += taskGroup.height + settings.taskGroupGap
+    bandY += taskGroup.height + settings.taskGroupGapPx
   }
-  const height = Math.max(0, bandY - regions.taskGroupLanes.y - settings.taskGroupGap)
+  const height = Math.max(0, bandY - regions.taskGroupLanes.y - settings.taskGroupGapPx)
   // Trap: inBand, not banded: with every pin dropped there is no band and no gap.
-  const scrollAreaY = regions.taskGroupLanes.y + (inBand.size === 0 ? 0 : height + settings.taskGroupGap)
+  const scrollAreaY = regions.taskGroupLanes.y + (inBand.size === 0 ? 0 : height + settings.taskGroupGapPx)
 
   let scrollY = scrollAreaY
   for (const taskGroup of taskGroupPlacements) {
     // Trap: banded, not inBand: a dropped pin must not come back as a scrolling task group.
     if (banded.has(taskGroup.taskGroupId)) continue
     shiftByTaskGroupId.set(taskGroup.taskGroupId, scrollY - taskGroup.y)
-    scrollY += taskGroup.height + settings.taskGroupGap
+    scrollY += taskGroup.height + settings.taskGroupGapPx
   }
-  const scrollingContentHeight = Math.max(0, scrollY - scrollAreaY - settings.taskGroupGap)
+  const scrollingContentHeight = Math.max(0, scrollY - scrollAreaY - settings.taskGroupGapPx)
 
   return {
     height,
@@ -81,7 +81,7 @@ export function pinnedBandOf(
 
 // Spec: LF-14, SJ-8
 /** @purity pure */
-export function pinnedBandFieldsOf(band: PinnedBand): Pick<ScheduleLayout, 'pinnedBandHeight' | 'scrollAreaY' | 'droppedPinnedTaskGroupIds'> {
+export function pinnedBandFieldsOf(band: PinnedBand): Pick<LayoutInView, 'pinnedBandHeight' | 'scrollAreaY' | 'droppedPinnedTaskGroupIds'> {
   return { pinnedBandHeight: band.height, scrollAreaY: band.scrollAreaY, droppedPinnedTaskGroupIds: band.droppedPinnedIds }
 }
 
@@ -125,7 +125,7 @@ export function shiftedPlacements(
 // Spec: SJ-8
 // Why: a pin left out of the band (FR-098) is never shown; another undrawn task group takes any room below the pins as enough.
 /** @purity pure */
-export function hasRoomBelowPinsIn(layout: ScheduleLayout, taskGroupLanes: ScreenRect, taskGroupId: string | null): boolean {
+export function hasRoomBelowPinsIn(layout: LayoutInView, taskGroupLanes: ScreenRect, taskGroupId: string | null): boolean {
   if (taskGroupId !== null && layout.droppedPinnedTaskGroupIds?.has(taskGroupId) === true) return false
   const room = taskGroupLanes.height - (layout.pinnedBandHeight ?? 0)
   const drawn = taskGroupId === null ? undefined : layout.taskGroups.find((taskGroup) => taskGroup.taskGroupId === taskGroupId)

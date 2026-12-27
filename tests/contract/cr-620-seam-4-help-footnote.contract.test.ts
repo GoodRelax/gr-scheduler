@@ -68,7 +68,7 @@ const REGIONS: ScreenRegions = (() => {
   const rulerHeightPx = 48
   const titleWidth = SETTINGS.taskGroupPanelWidthPx
   const propertiesWidth = 300
-  const padding = SETTINGS_CONSTANTS.canvasPadding
+  const padding = SETTINGS_CONSTANTS.canvasPaddingPx
   const barThickness = 8
   const canvas = rect(0, headerHeight, width, height - headerHeight)
   const taskGroupLanesWidth = canvas.width - padding - titleWidth - propertiesWidth - barThickness

@@ -211,7 +211,7 @@ interface SceneSpec {
   readonly screenHeight?: number
 }
 
-const commentBoxOf = (id: string, taskGroupId: string, anchorDate: string | null): Loose => ({
+const commentBoxOf = (id: string, taskGroupId: string, leaderTargetDay: string | null): Loose => ({
   id,
   text: id,
   style: {
@@ -221,7 +221,7 @@ const commentBoxOf = (id: string, taskGroupId: string, anchorDate: string | null
   },
   leaderTarget: {
     type: 'freePoint',
-    ...(anchorDate === null ? {} : { dateTime: `${anchorDate}T00:00:00` }),
+    ...(leaderTargetDay === null ? {} : { dateTime: `${leaderTargetDay}T00:00:00` }),
     taskGroupId,
     taskGroupTopOffsetPercent: 50,
   },

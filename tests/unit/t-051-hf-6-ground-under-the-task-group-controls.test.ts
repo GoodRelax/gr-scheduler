@@ -677,14 +677,14 @@ const command = (patch: Partial<CommandItem> & { icon: string }): CommandItem =>
   ...patch,
 })
 
-const TASK_GROUP_TITLE_INDENT = SETTINGS_CONSTANTS['taskGroupTitleIndent'] as number
+const TASK_GROUP_TITLE_INDENT_PX = SETTINGS_CONSTANTS['taskGroupTitleIndentPx'] as number
 
 const TASK_GROUP_BOX = rect(0, 40, 170, 29)
 
 const taskGroupTitle = (patch: Partial<TaskGroupTitle> & { taskGroupId: string }): TaskGroupTitle => ({
   depth: patch.depth ?? 1,
   ...taskGroupNameFont(patch.depth ?? 1),
-  indentPx: (patch.depth ?? 1) * TASK_GROUP_TITLE_INDENT,
+  indentPx: (patch.depth ?? 1) * TASK_GROUP_TITLE_INDENT_PX,
   box: TASK_GROUP_BOX,
   label: patch.taskGroupId,
   wholeLabel: patch.taskGroupId,

@@ -15,7 +15,7 @@ import {
   cellOf,
   commandsOf,
   documentOf,
-  findingRowsOf,
+  findingReasonRowsOf,
   heldOf,
   machineRows,
   oneRow,
@@ -281,7 +281,7 @@ const rowOfFa3 = (rows: readonly FixRow[], uid: number): FixRow => {
 describe('T-373 FA-3 -- three or more lines of the same kind and lag: the machine keeps the first and deletes the rest, line by line (CM-93)', () => {
   it.each([3, 4])('%i lines: one machine row, count-1 deleteDependencyAt commands, the first line stays', (count) => {
     const before = SAME_LINES(count)
-    expect(findingRowsOf(before)).toContain('VC-3')
+    expect(findingReasonRowsOf(before)).toContain('VC-3')
     const rows = proposed(before)
     const row = rowOfFa3(rows, 2)
     expect(row.fixKind).toBe('automatic')
@@ -291,7 +291,7 @@ describe('T-373 FA-3 -- three or more lines of the same kind and lag: the machin
     expect(commands.every((one) => one['predecessorUid'] === 1 && one['successorUid'] === 2)).toBe(true)
     const after = written(heldOf(before), commands as unknown as readonly DocumentCommand[]).document
     expect(markersOf(after, 2)).toEqual([0])
-    expect(findingRowsOf(after)).not.toContain('VC-3')
+    expect(findingReasonRowsOf(after)).not.toContain('VC-3')
   })
 
   it('the bundle is the one write: one undo brings every line back', () => {
@@ -350,7 +350,7 @@ describe('T-373 FA-3 -- lines that differ in kind or lag: a choice with one choi
       expect(commands).toHaveLength(2)
       expect(new Set(commands.map((one) => one['type']))).toEqual(new Set(['deleteDependencyAt']))
       const after = written(heldOf(before), commands as unknown as readonly DocumentCommand[]).document
-      expect(findingRowsOf(after)).not.toContain('VC-3')
+      expect(findingReasonRowsOf(after)).not.toContain('VC-3')
       return linesOf(after, 2)
     })
     expect(kept.every((one) => one.length === 1)).toBe(true)
@@ -377,7 +377,7 @@ describe('T-310 VC-3 / T-373 FA-3 -- lines in both directions between the same t
 
   it('two the same way and one back: VC-3 stands once, on the successor of the two, and VC-1 still reports the loop', () => {
     const before = MIXED()
-    const findings = findingRowsOf(before)
+    const findings = findingReasonRowsOf(before)
     expect(findings.filter((one) => one === 'VC-3')).toHaveLength(1)
     expect(findings).toContain('VC-1')
     const rows = proposed(before)
@@ -395,14 +395,14 @@ describe('T-310 VC-3 / T-373 FA-3 -- lines in both directions between the same t
     if (!plan.ok) return
     expect(markersOf(plan.document, 2)).toEqual([0])
     expect(linesOf(plan.document, 1)).toEqual([line(2, FS, 0)])
-    expect(findingRowsOf(plan.document)).not.toContain('VC-3')
-    expect(findingRowsOf(plan.document)).toContain('VC-1')
+    expect(findingReasonRowsOf(plan.document)).not.toContain('VC-3')
+    expect(findingReasonRowsOf(plan.document)).toContain('VC-1')
   })
 
   it('one line each way: no VC-3 and no FA-3 row, and VC-1 reports the loop', () => {
     const before = ONE_EACH_WAY()
-    expect(findingRowsOf(before)).not.toContain('VC-3')
-    expect(findingRowsOf(before)).toContain('VC-1')
+    expect(findingReasonRowsOf(before)).not.toContain('VC-3')
+    expect(findingReasonRowsOf(before)).toContain('VC-1')
     expect(proposed(before).filter((one) => one.fixRow === 'FA-3')).toEqual([])
   })
 })
@@ -445,11 +445,11 @@ const VIEWPOINTS: readonly (readonly [string, Pair])[] = [
 
 describe('T-310 VC-9 to VC-12 -- raised for the pair of a stated parent (parentTaskUid), never for a parent FR-135 only derives', () => {
   it.each(VIEWPOINTS)('%s stands on the stated pair', (row, pair) => {
-    expect(findingRowsOf(pairOf(true, pair))).toContain(row)
+    expect(findingReasonRowsOf(pairOf(true, pair))).toContain(row)
   })
 
   it.each(VIEWPOINTS)('%s does not stand on the same pair when the parent is only derived', (row, pair) => {
-    expect(findingRowsOf(pairOf(false, pair))).not.toContain(row)
+    expect(findingReasonRowsOf(pairOf(false, pair))).not.toContain(row)
   })
 
   it('the derived documents hold a derived parent and no parentTaskUid (the premise of the cases above)', () => {
@@ -463,7 +463,7 @@ describe('T-310 VC-9 to VC-12 -- raised for the pair of a stated parent (parentT
   it('none of VC-9 to VC-12 stands on any derived pair, and no FA-9 to FA-12 row is made for it', () => {
     for (const [, pair] of VIEWPOINTS) {
       const document = pairOf(false, pair)
-      expect(findingRowsOf(document).filter((one) => ['VC-9', 'VC-10', 'VC-11', 'VC-12'].includes(one))).toEqual([])
+      expect(findingReasonRowsOf(document).filter((one) => ['VC-9', 'VC-10', 'VC-11', 'VC-12'].includes(one))).toEqual([])
       const rows = proposed(document)
       expect(['FA-9', 'FA-10', 'FA-11', 'FA-12'].flatMap((one) => rowsOfFix(rows, one))).toEqual([])
     }
@@ -475,6 +475,6 @@ describe('T-310 VC-9 to VC-12 -- raised for the pair of a stated parent (parentT
       { statusDate: BEFORE_ALL },
     )
     expect(scheduleEntry.parentTaskResolutionsOf(document as never).get(2)).toEqual({ kind: 'stated', parentUid: 1 })
-    expect(findingRowsOf(document)).toContain('VC-11')
+    expect(findingReasonRowsOf(document)).toContain('VC-11')
   })
 })

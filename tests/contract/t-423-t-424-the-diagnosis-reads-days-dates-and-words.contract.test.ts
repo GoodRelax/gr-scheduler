@@ -11,7 +11,7 @@ import type { Document } from '../../src/entity/document-model/document/document
 import { diagnoseDelay, workingCalendarOf, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
 import { estimatedFinishesOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
-import { findingRowOfName } from './cr-919-rows-of-names'
+import { findingReasonRowOfName } from './cr-919-rows-of-names'
 import { BEFORE_ALL, FINISH_OF, START_OF, documentOf as documentInRows } from './cr-731-stage'
 
 type Loose = Record<string, unknown>
@@ -37,7 +37,7 @@ const diagnose = (document: Document): DelayDiagnosticsReport =>
   diagnoseDelay(document, workingCalendarOf(document.scheduleData))
 
 const count = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
-  report.findings.filter((one) => findingRowOfName(one.findingReason) === row && one.taskUid === uid).length
+  report.findings.filter((one) => findingReasonRowOfName(one.findingReason) === row && one.taskUid === uid).length
 
 const WORDS = JSON.parse(readFileSync(resolve('docs/spec/_source/display-words.json'), 'utf8')) as Record<string, unknown>
 

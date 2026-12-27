@@ -69,7 +69,7 @@ export type {
 } from './edit-document-settings'
 export {
   additionalTimeZonesKeptIn,
-  baseChangeCommandOf,
+  baseChangeCommandsOf,
   baseTimeZonesAfterChange,
   TABLE_WINDOW_NAMES,
   tableWindowEditOf,

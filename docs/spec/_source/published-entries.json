@@ -406,7 +406,7 @@
      }
     },
     {
-     "name": "findingRowOf",
+     "name": "findingReasonRowOf",
      "note": {
       "ja": [
        "指摘の観点の名から 表 T-310・T-311・T-312 の行を返す。",
@@ -2152,7 +2152,7 @@
    "component": "ScheduleLayout",
    "members": [
     {
-     "name": "ScheduleLayout",
+     "name": "LayoutInView",
      "note": {
       "ja": [
        "型"
@@ -3028,7 +3028,7 @@
      }
     },
     {
-     "name": "selectionWithinDrawnTaskGroups",
+     "name": "selectionWithinPlacedTaskGroups",
      "note": {
       "ja": [
        "`selectionWithinDrawn` の答えに、表 T-023c が名指さないタスクグループ —— ピン止めの帯に入りきらないタスクグループ（`FR-098`）と、段数の安全弁（表 T-014 の `ST-7`）が置かなかったタスクグループ —— のタスクを戻した選択を答える。",
@@ -3450,7 +3450,7 @@
      }
     },
     {
-     "name": "baseChangeCommandOf",
+     "name": "baseChangeCommandsOf",
      "note": {
       "ja": [
        "選んだタイムゾーンと答え（換算して適用する ／ 換算しない）で基準を変える命令（表 T-108 の `CM-111`、または `CM-94` と `CM-111` の 2 つを 1 回の書き込みで） —— 当てても何も変わらないときは無い（`FR-156`、表 T-369 の `FO-14` の答え）"
@@ -5301,7 +5301,7 @@
      }
     },
     {
-     "name": "drawnTaskGroupBoxesOf",
+     "name": "onScreenTaskGroupBoxesOf",
      "note": {
       "ja": [
        "描いたタスクグループごとの `Task Group Panel` のタスクグループ見出しの矩形を、配置と各部の矩形から測る（`SC-1`・`FR-098`）。",
@@ -7097,7 +7097,7 @@
      }
     },
     {
-     "name": "drawnTaskUidsOf",
+     "name": "shownTaskUidsOf",
      "note": {
       "ja": [
        "3 つの表の日程抽出から `Task Group Lanes` に描くタスクの `uid` を決める（`TV-1`・`TV-2`・`TV-7`・`TV-13`）。",

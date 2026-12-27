@@ -21,7 +21,7 @@ import {
   type TaskGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { taskGeometryOf } from '../../src/entity/layout-engine/schedule-geometry/task-figures'
-import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { layoutFromSchedule, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   drawnSettingsOf,
   regionsFromScreen,
@@ -108,7 +108,7 @@ interface Stage {
   readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly regions: ScreenRegions
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
 }
 

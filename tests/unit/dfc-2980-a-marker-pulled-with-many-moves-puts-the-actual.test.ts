@@ -257,7 +257,7 @@ describe('PE-8 / GO-9 -- the marker right of the actual is pulled with many move
 
 describe('GO-9 -- released left of the plan start the actual is one dummy long on the plan start', () => {
   it('not started, pulled left over many moves: actualStart is the plan start and the actual is S-129 long', () => {
-    expect(SETTINGS_CONSTANTS.actualInitialDuration, 'premise: S-129 is one working day').toBe(1)
+    expect(SETTINGS_CONSTANTS.actualInitialWorkingDays, 'premise: S-129 is one working day').toBe(1)
     const built = stage(named())
     const done = pull(built, FRESH_UID, 3, april(3))
     expect(dayPart(taskIn(built.loop, FRESH_UID).actualStart), GO_9_LEFT_OF_PLAN_START).toBe(done.planStart)

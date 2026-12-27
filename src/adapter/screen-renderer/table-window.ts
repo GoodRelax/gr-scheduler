@@ -648,19 +648,19 @@ function tableNamesOf(tables: readonly VisibilityTable[], language: DisplayLangu
   return named.map((table) => wordOf(SURFACE_HEADINGS.get(TABLE_SURFACES[VISIBILITY_TABLES.indexOf(table)] ?? ''), language)).join(separator)
 }
 
-// Why: tables are those whose Schedule Filter is on; drawnCount is the tasks the product draws (TV-1).
+// Why: tables are those whose Schedule Filter is on; shownTaskCount is the tasks the product draws (TV-1).
 /** @purity pure */
 export function scheduleFilterBarOf(
   tables: readonly VisibilityTable[],
   schedule: ScheduleData,
-  drawnCount: number,
+  shownTaskCount: number,
   language: DisplayLanguage,
 ): ScheduleFilterBarView | null {
   if (tables.length === 0) return null
   const text = wordOf(PANEL_WORDS.get('scheduleFilterBar'), language)
     .replace('{tables}', tableNamesOf(tables, language))
     .replace('{total}', String((schedule.tasks ?? []).length))
-    .replace('{shown}', String(drawnCount))
+    .replace('{shown}', String(shownTaskCount))
   return { text, scheduleFilterOffLabel: wordOf(PANEL_WORDS.get('scheduleFilterOff'), language) }
 }
 
@@ -673,9 +673,9 @@ export function scheduleFilterBarIn(
   language: DisplayLanguage,
 ): ScheduleFilterBarView | null {
   const tasks = schedule.tasks ?? []
-  const drawnCount = drawn === null ? tasks.length : tasks.filter((task) => drawn.has(task.uid)).length
+  const shownTaskCount = drawn === null ? tasks.length : tasks.filter((task) => drawn.has(task.uid)).length
   const tables = VISIBILITY_TABLES.filter((table) => isScheduleFilterAppliedIn(settings, table))
-  return scheduleFilterBarOf(tables, schedule, drawnCount, language)
+  return scheduleFilterBarOf(tables, schedule, shownTaskCount, language)
 }
 
 // Why: checked while any row of the table is checked, listed or not; the eye reads it too (SQ-10, JDG-2826).

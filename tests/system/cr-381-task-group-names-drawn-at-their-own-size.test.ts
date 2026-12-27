@@ -25,7 +25,7 @@ const AGENT_API_ENTRANCE = ((): string => {
 })()
 
 interface TaskGroupNameSettings {
-  readonly taskGroupTitleFont: number
+  readonly taskGroupTitleFontPx: number
   readonly taskGroupTitleTopScale: number
   // Spec: FR-039, T-202, S-234
   readonly displayScaleRatio: number
@@ -45,7 +45,7 @@ interface MeasuredTaskGroup {
 /** @purity pure */
 function expectedNamePx(depth: number, settings: TaskGroupNameSettings): number {
   const stored =
-    depth === 1 ? settings.taskGroupTitleFont * settings.taskGroupTitleTopScale : settings.taskGroupTitleFont
+    depth === 1 ? settings.taskGroupTitleFontPx * settings.taskGroupTitleTopScale : settings.taskGroupTitleFontPx
   return stored * displayRatioAt(settings.displayScaleRatio)
 }
 
@@ -91,7 +91,7 @@ async function readTaskGroupNameSettings(page: Page): Promise<TaskGroupNameSetti
     return held.documentSettings.displayScaleRatio
   }).then((displayScaleRatio) => ({
     // Why: the two sizes are constants of the artifact (CR-572); a file never carries them.
-    taskGroupTitleFont: SETTINGS_CONSTANTS.taskGroupTitleFont,
+    taskGroupTitleFontPx: SETTINGS_CONSTANTS.taskGroupTitleFontPx,
     taskGroupTitleTopScale: SETTINGS_CONSTANTS.taskGroupTitleTopScale,
     displayScaleRatio,
   }))
@@ -155,7 +155,7 @@ test('FR-094 / PI-37: every drawn task group name is S-36 x S-38 at depth 1 and 
     await openAgentApi(opened.page)
     const settings = await readTaskGroupNameSettings(opened.page)
     expect(
-      Number.isFinite(settings.taskGroupTitleFont) &&
+      Number.isFinite(settings.taskGroupTitleFontPx) &&
         Number.isFinite(settings.taskGroupTitleTopScale) &&
         Number.isFinite(settings.displayScaleRatio),
       'the document holds S-36, S-38 and S-234',
@@ -165,7 +165,7 @@ test('FR-094 / PI-37: every drawn task group name is S-36 x S-38 at depth 1 and 
     const off = rows.filter((row) => Math.abs(row.namePx - expectedNamePx(row.depth, settings)) > SIZE_TOLERANCE_PX)
     expect(
       off.map((row) => ({ depth: row.depth, name: row.name, drawn: row.namePx, expected: expectedNamePx(row.depth, settings) })),
-      `S-36 ${settings.taskGroupTitleFont}, S-38 ${settings.taskGroupTitleTopScale}, S-234 ` +
+      `S-36 ${settings.taskGroupTitleFontPx}, S-38 ${settings.taskGroupTitleTopScale}, S-234 ` +
         `${settings.displayScaleRatio}: every task group name at depth 1 is S-36 x S-38 and every deeper one ` +
         `S-36, each of them drawn once at the ratio FR-039 (MUST) gives -- ` +
         `「描く比は、\`S-234\` を 100 で割り、同書の 表 T-206 の \`S-236\` を掛けた値とすること（MUST）」 ` +

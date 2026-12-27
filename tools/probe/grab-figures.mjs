@@ -86,7 +86,7 @@ const FIELD_WORDS = {
 
 // Only a row's OWN "value" column names the GA row it belongs to (e.g. S-250's value is "表 T-266 の
 // `GA-1`（矩形の予定の開始）の掴み代 -- 端の外側"); other rows sometimes MENTION a GA id in passing,
-// inside their "note" column, as a cross-reference (S-49 explains minShapeWidth by pointing at GA-1's
+// inside their "note" column, as a cross-reference (S-49 explains minShapeWidthPx by pointing at GA-1's
 // reach without being GA-1's own row). Matching on "value" only, never "note", avoids picking up S-49
 // as if it were GA-1's own outside-reach row.
 function gaSettingsRows(rows) {
@@ -111,8 +111,8 @@ function pickField(candidates, field) {
 // id for a row that might not exist).
 const DIRECT_CHECKS = [
   {
-    id: 'S-22', label: 'markerSize (progress marker diameter)',
-    sampleValue: async (page) => page.evaluate(() => S.markerSize),
+    id: 'S-22', label: 'markerSizePx (progress marker diameter)',
+    sampleValue: async (page) => page.evaluate(() => S.markerSizePx),
   },
   {
     id: 'S-249', label: 'pointer image side (S.cur, box/line arrow pointers)',

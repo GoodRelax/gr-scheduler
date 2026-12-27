@@ -20,7 +20,7 @@ import {
 import {
   NOT_STORED_LABEL_SIZES,
   unnamedOutlineWidthOf,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
@@ -43,9 +43,9 @@ import {
 import { markerSvg, resumeSvg } from './progress-mark-figures'
 export { markerGlyphSvg, resumeSvg } from './progress-mark-figures'
 
-type Placed = ScheduleLayout['placements'][number]
+type Placed = LayoutInView['placements'][number]
 
-export type MarkerStroke = Pick<DrawnSettings, 'markerStroke'>
+export type MarkerStrokePx = Pick<DrawnSettings, 'markerStrokePx'>
 type BaselineOutline = DrawnGeometry['baselineOutlines'][number]
 type TaskGeometry = DrawnGeometry['tasks'][number]
 type DeadlineGeometry = NonNullable<TaskGeometry['deadline']>
@@ -358,11 +358,11 @@ function barSvg(bar: BarGeometry, paint: Paint, innerInk: string, key: string): 
 /** @purity pure */
 export function dependencyArrowSvg(
   id: string,
-  settings: Pick<DrawnSettings, 'dependencyArrowLength' | 'dependencyArrowWidth'>,
+  settings: Pick<DrawnSettings, 'dependencyArrowLengthPx' | 'dependencyArrowWidthPx'>,
   color: string,
 ): string {
-  const length = settings.dependencyArrowLength
-  const base = settings.dependencyArrowWidth
+  const length = settings.dependencyArrowLengthPx
+  const base = settings.dependencyArrowWidthPx
   const half = base / 2
   const corners = arrowHeadOf([{ x: 0, y: half }, { x: length, y: half }], length, base)
   return (
@@ -655,7 +655,7 @@ function emphasisOf(link: DependencyLink, input: Pick<DependencyLinksInput, 'sel
 // Spec: SL-8, EL-9, EL-16, EL-19, S-159, S-447
 /** @purity pure */
 function inkOf(input: DependencyLinksInput, emphasis: Emphasis, halo: string): LinkInk {
-  const own = input.settings.dependencyWidth
+  const own = input.settings.dependencyWidthPx
   const width = emphasis === 'none' ? own : emphasizedWidthOf(own)
   // Why: one head for every line: the color is the same, and markerUnits="userSpaceOnUse" keeps it off the width.
   return { halo, color: input.themed('S-159'), width, arrowId: input.arrowId, isWholeRoute: emphasis === 'landing' }
@@ -667,7 +667,7 @@ export function dependencyLinkParts(input: DependencyLinksInput): DependencyLink
   const { geometry, settings, themed } = input
   const parts = { linkParts: [] as string[], pinnedLinkParts: [] as string[], selectedLinkParts: [] as string[], pinnedSelectedLinkParts: [] as string[] }
   if (!isCanvasElementVisible(settings, 'isDependencyLineVisible') || (geometry.everyDependency ?? geometry.dependencies).length === 0) return { defsParts: [], ...parts }
-  const haloWidth = settings.dependencyWidth * NOT_STORED_DEPENDENCY_SIZES['S-224']
+  const haloWidth = settings.dependencyWidthPx * NOT_STORED_DEPENDENCY_SIZES['S-224']
   const halo = `stroke="${themed('S-146')}" stroke-width="${rounded(haloWidth)}"`
   const masks: string[] = []
   const ranked = geometry.dependencies.map((link) => ({ link, emphasis: emphasisOf(link, input) }))
@@ -804,11 +804,11 @@ export function pointerOnMarkerTaskUidOf(hovered: Hit | null): number | null {
 
 // Spec: SL-8, EL-16, ZO-10
 /** @purity pure */
-function endOutlineSvg(plan: BarGeometry, color: string, planStroke: number, key: string): string {
+function endOutlineSvg(plan: BarGeometry, color: string, planStrokePx: number, key: string): string {
   const ink = ` fill="none" stroke="${color}"`
   const named = figureKey(key)
   if (plan.form === 'outline') {
-    const outline = `${ink} stroke-width="${rounded(emphasizedWidthOf(planStroke))}"${named}/>`
+    const outline = `${ink} stroke-width="${rounded(emphasizedWidthOf(planStrokePx))}"${named}/>`
     if (plan.layers === undefined) return `<polygon points="${pointsOf(plan.points)}"${outline}`
     return plan.layers
       .filter((layer) => layer.role === 'body')

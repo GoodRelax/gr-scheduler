@@ -702,7 +702,7 @@ function offsetOfKey(key: string): StandardUtcOffset {
 // Spec: FR-156, FO-14, CM-94, CM-111, UN-13, IMPS-744
 // Why: one list written at once, so one undo takes it back (UN-13); held.viewTimeZone is the stored S-574.
 /** @purity pure */
-export function baseChangeCommandOf(
+export function baseChangeCommandsOf(
   held: BaseTimeZones,
   chosenRegion: string,
   chosenWay: BaseChangeWay,

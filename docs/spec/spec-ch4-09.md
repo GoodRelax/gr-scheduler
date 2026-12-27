@@ -840,8 +840,8 @@ BIZ UDPGothic は測ったが、見本の名前 876 件のうち 44 件が見積
 | IMPS-1767 | プロパティパネルを出しているときの縦の `Scrollbars` | プロパティパネルを出している間（`_assets/tbl-settings.md` の 表 T-206 の `S-99h`）、`GRS` は、縦の `Scrollbars` をプロパティパネルの左端に接して置くこと。 | FR-051 |
 | IMPS-1768 | プロパティパネルを出していないときの縦の `Scrollbars` | プロパティパネルを出していない間、`GRS` は、縦の `Scrollbars` を `GRS` が占める画面の右端に接して置くこと。 | FR-051 |
 | IMPS-1769 | 縦の `Scrollbars` の隙間 | `GRS` は、縦の `Scrollbars` と、縦の `Scrollbars` が接するもののあいだに、隙間を置かないこと。 | FR-051 |
-| IMPS-1770 | `canvasPadding` の横の場所 | `GRS` は、`canvasPadding`（表 T-201 の `S-56`）を横に取る場所を、`Task Group Lanes` と縦の `Scrollbars` のあいだにすること。 | FR-051 |
-| IMPS-1771 | `canvasPadding` の余白の地 | `GRS` は、`canvasPadding` の余白にも、タスクグループの帯の地を、縦の `Scrollbars` の左端まで続けて塗ること。 | FR-051 |
+| IMPS-1770 | `canvasPaddingPx` の横の場所 | `GRS` は、`canvasPaddingPx`（表 T-201 の `S-56`）を横に取る場所を、`Task Group Lanes` と縦の `Scrollbars` のあいだにすること。 | FR-051 |
+| IMPS-1771 | `canvasPaddingPx` の余白の地 | `GRS` は、`canvasPaddingPx` の余白にも、タスクグループの帯の地を、縦の `Scrollbars` の左端まで続けて塗ること。 | FR-051 |
 | IMPS-1772 | 縦の `Scrollbars` の帯の中 | `GRS` は、タスクグループの帯の地もスケジュールの形も、縦の `Scrollbars` の帯の中へ描かないこと。 | FR-051 |
 | IMPS-1773 | 横の `Scrollbars` の位置 | `GRS` は、横の `Scrollbars` を、`GRS` が占める画面の下端に接して置くこと。 | FR-051 |
 | IMPS-1774 | 横の `Scrollbars` の帯の中 | `GRS` は、スケジュール（タスクグループの帯・形・罫線）を、横の `Scrollbars` の帯の中へ描かないこと。 | FR-051 |
@@ -935,7 +935,7 @@ Windows の Edge（OS の拡大率 175 %）で測ると、環境の既定のス�
 `IMPS-1770` —— `FR-052` の `Task Group Lanes` の幅の式は変わらない。  
 `IMPS-1771` —— 塗らないと、タスクグループの帯が縦の `Scrollbars` の手前で切れて見える。  
 `IMPS-1774` —— 帯の下にスケジュールが透けると、`Scroll Thumb` とスケジュールのどちらを掴むのかが読めない。  
-⚠️ `canvasPadding` を縦に取る場所は、`IMPS-1770` が変えない。
+⚠️ `canvasPaddingPx` を縦に取る場所は、`IMPS-1770` が変えない。
 
 `IMPS-1775` —— 利用者が `App Header` を現行の 2/3 に固定すると定めた。  
 `IMPS-1779` —— 利用者が、題の左に `GRS` の字を置き、押せばリポジトリへ移れるようにと定めた。  

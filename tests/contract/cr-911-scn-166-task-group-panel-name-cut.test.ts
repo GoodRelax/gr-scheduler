@@ -117,7 +117,7 @@ describe('SCN-166 -- the Task Group Panel does not cut a task group name that fi
     const panelWidthPx = drawn.taskGroupPanelWidthPx ?? settingDefaultOf<number>('taskGroupPanelWidthPx')
     const roomPx =
       panelWidthPx -
-      drawn.taskGroupTitleIndent -
+      drawn.taskGroupTitleIndentPx -
       settingNumber('T-206', 'S-140') -
       (settingNumber('T-206', 'S-138') * settingNumber('T-206', 'S-235') + settingNumber('T-206', 'S-218'))
     expect(estimate(LONG)).toBeGreaterThan(roomPx)

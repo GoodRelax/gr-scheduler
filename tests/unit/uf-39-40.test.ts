@@ -162,12 +162,12 @@ const regionsOf = (
   }
   const taskGroupLanesWidth =
     canvas.width -
-    SETTINGS_CONSTANTS.canvasPadding -
+    SETTINGS_CONSTANTS.canvasPaddingPx -
     panelWidthPx -
     PROPERTIES_PANEL_WIDTH -
     screen.scrollbarThickness
   const taskGroupLanesHeight =
-    canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
+    canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPaddingPx - screen.scrollbarThickness
   return {
     appHeader: header,
     scheduleCanvas: canvas,
@@ -306,7 +306,7 @@ const rowOf = (
   depth,
   box,
   label,
-  indentPx: depth * SETTINGS_CONSTANTS.taskGroupTitleIndent * DISPLAY_RATIO,
+  indentPx: depth * SETTINGS_CONSTANTS.taskGroupTitleIndentPx * DISPLAY_RATIO,
   ...taskGroupNameFont(depth),
   wholeLabel: label,
   isLabelTruncated: false,
@@ -994,14 +994,14 @@ describe('table T-076 EP-3 -- the Task Group Panel and its names', () => {
     expect(yOf('g4') - yOf('g1')).toBeCloseTo((boxOf('g4').y - boxOf('g1').y) * RATIO, 1)
   })
 
-  it('indents one `taskGroupTitleIndent` per level of depth (S-37)', async () => {
+  it('indents one `taskGroupTitleIndentPx` per level of depth (S-37)', async () => {
     const assembled = await exportedOf(TALL_SCENE)
     const xOf = (id: string): number => {
       const found = assembled.texts.find((drawnText) => drawnText.content === `name of ${id}`)
       expect(found, id).toBeDefined()
       return num((found as DrawnText).attrs, 'x')
     }
-    const step = SETTINGS_CONSTANTS.taskGroupTitleIndent * DISPLAY_RATIO * RATIO
+    const step = SETTINGS_CONSTANTS.taskGroupTitleIndentPx * DISPLAY_RATIO * RATIO
     expect(xOf('g2') - xOf('g1')).toBeCloseTo(step, 1)
     expect(xOf('g3') - xOf('g1')).toBeCloseTo(step * 2, 1)
     expect(xOf('g4')).toBeCloseTo(xOf('g1'), 1)
@@ -1015,10 +1015,10 @@ describe('table T-076 EP-3 -- the Task Group Panel and its names', () => {
       expect(found, id).toBeDefined()
       return num((found as DrawnText).attrs, 'font-size')
     }
-    expect(sizeOf('g2')).toBeCloseTo(SETTINGS_CONSTANTS.taskGroupTitleFont * DISPLAY_RATIO * RATIO, 1)
-    expect(sizeOf('g3')).toBeCloseTo(SETTINGS_CONSTANTS.taskGroupTitleFont * DISPLAY_RATIO * RATIO, 1)
+    expect(sizeOf('g2')).toBeCloseTo(SETTINGS_CONSTANTS.taskGroupTitleFontPx * DISPLAY_RATIO * RATIO, 1)
+    expect(sizeOf('g3')).toBeCloseTo(SETTINGS_CONSTANTS.taskGroupTitleFontPx * DISPLAY_RATIO * RATIO, 1)
     expect(sizeOf('g1')).toBeCloseTo(
-      SETTINGS_CONSTANTS.taskGroupTitleFont * SETTINGS_CONSTANTS.taskGroupTitleTopScale * DISPLAY_RATIO * RATIO,
+      SETTINGS_CONSTANTS.taskGroupTitleFontPx * SETTINGS_CONSTANTS.taskGroupTitleTopScale * DISPLAY_RATIO * RATIO,
       1,
     )
   })

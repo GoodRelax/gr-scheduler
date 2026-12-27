@@ -392,19 +392,19 @@ describe('UF-236 the tool windows and their focus', () => {
 
 // Spec: UF-236, PI-18, IMPS-523, DFC-610
 describe('UF-236 the drawn task groups, today, the minted ids and the band ceiling', () => {
-  it('UF-236: drawnTaskGroupIds name the drawn task-group boxes in the same order', () => {
+  it('UF-236: onScreenTaskGroupIds name the drawn task-group boxes in the same order', () => {
     const context = contextOf()
-    const boxes = context.drawnTaskGroupBoxes ?? []
+    const boxes = context.onScreenTaskGroupBoxes ?? []
 
     expect(boxes.length).toBeGreaterThan(0)
-    expect(context.drawnTaskGroupIds).toEqual(boxes.map((one) => one.taskGroupId))
-    for (const id of context.drawnTaskGroupIds ?? []) expect(['top', 'mid', 'low']).toContain(id)
+    expect(context.onScreenTaskGroupIds).toEqual(boxes.map((one) => one.taskGroupId))
+    for (const id of context.onScreenTaskGroupIds ?? []) expect(['top', 'mid', 'low']).toContain(id)
   })
 
   it('UF-236: every drawn task-group box lies inside the task-group area of the frame regions', () => {
     const area = FRAME.regions.taskGroupLanes
 
-    for (const { box } of contextOf().drawnTaskGroupBoxes ?? []) {
+    for (const { box } of contextOf().onScreenTaskGroupBoxes ?? []) {
       expect(box.y).toBeGreaterThanOrEqual(area.y)
       expect(box.y + box.height).toBeLessThanOrEqual(area.y + area.height)
     }

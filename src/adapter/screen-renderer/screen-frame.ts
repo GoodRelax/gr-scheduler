@@ -8,7 +8,7 @@ import {
   SETTINGS_CONSTANTS,
   type DocumentSettings,
 } from '../../entity/document-model/document-settings/document-settings'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type {
   ScreenRect,
   ScreenRegions,
@@ -83,7 +83,7 @@ function dividersOf(regions: ScreenRegions, settings: DocumentSettings, session:
 }
 
 // Spec: IMPS-1773
-// Why: on the canvas bottom edge, so canvasPadding lies between the task groups and the bar, not under it.
+// Why: on the canvas bottom edge, so canvasPaddingPx lies between the task groups and the bar, not under it.
 /** @purity pure */
 function horizontalTrackOf(regions: ScreenRegions, thickness: number): ScreenRect {
   const canvas = regions.scheduleCanvas
@@ -106,10 +106,10 @@ export function screenFrameFromRegions(
   const taskGroupLanes = regions.taskGroupLanes
 
   const gapRightOfTaskGroupLanes = regions.propertiesPanel.x - (taskGroupLanes.x + taskGroupLanes.width)
-  const scrollbarThickness = Math.max(0, gapRightOfTaskGroupLanes - SETTINGS_CONSTANTS.canvasPadding)
+  const scrollbarThickness = Math.max(0, gapRightOfTaskGroupLanes - SETTINGS_CONSTANTS.canvasPaddingPx)
 
   const horizontalTrack = horizontalTrackOf(regions, scrollbarThickness)
-  // Trap: (FR-051) the panel's left edge, not taskGroupLanes's right: canvasPadding lies between, a gap.
+  // Trap: (FR-051) the panel's left edge, not taskGroupLanes's right: canvasPaddingPx lies between, a gap.
   const verticalTrack: ScreenRect = {
     x: regions.propertiesPanel.x - scrollbarThickness,
     y: taskGroupLanes.y,
@@ -153,7 +153,7 @@ export interface VerticalWhole {
 // Spec: GR-21, FR-051
 // Why: the content and the view together: after a fit the view runs past the content by the margin (S-332).
 /** @purity pure */
-export function horizontalWholeOf(layout: ScheduleLayout, regions: ScreenRegions): HorizontalWhole {
+export function horizontalWholeOf(layout: LayoutInView, regions: ScreenRegions): HorizontalWhole {
   const area = regions.taskGroupLanes
   const contentX0 = layout.contentX0 ?? area.x
   const left = Math.min(contentX0, area.x)
@@ -164,7 +164,7 @@ export function horizontalWholeOf(layout: ScheduleLayout, regions: ScreenRegions
 // Spec: GR-21, FR-051
 // Why: the same union as the horizontal whole: a view scrolled down to the last task group runs past the content.
 /** @purity pure */
-export function verticalWholeOf(layout: ScheduleLayout, regions: ScreenRegions): VerticalWhole {
+export function verticalWholeOf(layout: LayoutInView, regions: ScreenRegions): VerticalWhole {
   const { scrollTop, contentY0 } = scrollAreaAndContentTopsOf(layout, regions)
   const top = Math.min(contentY0, scrollTop)
   const bottom = Math.max(contentY0 + layout.contentHeight, scrollTop + visibleHeightOf(layout, regions))
@@ -172,21 +172,21 @@ export function verticalWholeOf(layout: ScheduleLayout, regions: ScreenRegions):
 }
 
 /** @purity pure */
-function scrollAreaAndContentTopsOf(layout: ScheduleLayout, regions: ScreenRegions): { readonly scrollTop: number; readonly contentY0: number } {
+function scrollAreaAndContentTopsOf(layout: LayoutInView, regions: ScreenRegions): { readonly scrollTop: number; readonly contentY0: number } {
   const scrollTop = layout.scrollAreaY ?? regions.taskGroupLanes.y
   return { scrollTop, contentY0: layout.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.y ?? scrollTop }
 }
 
 // Trap: (FR-098) the scrolling remainder's height; the Task Group Lanes's would grow the grip as task groups are pinned.
 /** @purity pure */
-function visibleHeightOf(layout: ScheduleLayout, regions: ScreenRegions): number {
+function visibleHeightOf(layout: LayoutInView, regions: ScreenRegions): number {
   return Math.max(0, regions.taskGroupLanes.y + regions.taskGroupLanes.height - (layout.scrollAreaY ?? regions.taskGroupLanes.y))
 }
 
 // Spec: SC-1, FR-098
 /** @purity pure */
 export function scrollExtentOf(
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   regions: ScreenRegions,
   whole: { readonly horizontal: HorizontalWhole; readonly vertical: VerticalWhole },
 ): ScreenViewReadings['scrollExtent'] {

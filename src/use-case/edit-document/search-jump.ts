@@ -20,7 +20,7 @@ import {
   type LandedTarget,
   type TaskGroupPlacement,
   xFromDay,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { DocumentCommand } from './edit-document'
@@ -42,7 +42,7 @@ export type SearchJumpPlan = {
 export interface SearchJumpReach {
   readonly pxPerDay: number
   readonly leftReachPx: number
-  readonly drawnTaskGroups: readonly Pick<TaskGroupPlacement, 'taskGroupId' | 'isPinned'>[]
+  readonly placedTaskGroups: readonly Pick<TaskGroupPlacement, 'taskGroupId' | 'isPinned'>[]
   readonly areaWidth: number
   readonly landing: SearchJumpLanding | null
 }
@@ -130,7 +130,7 @@ function isShownWrite(write: DocumentCommand | undefined): boolean {
 
 // Spec: SJ-6, T-038, SJ-7, LF-15
 /** @purity pure */
-function dateXOf(layout: ScheduleLayout, geometry: DrawnCommentBoxes, target: SearchJumpTarget): number | null {
+function dateXOf(layout: LayoutInView, geometry: DrawnCommentBoxes, target: SearchJumpTarget): number | null {
   if (target.kind === 'commentBox') {
     const drawn = geometry.commentBoxes.filter((one) => one.id === target.commentBoxId)[0]
     const day = drawn === undefined ? null : dateAtX(layout, drawn.anchor.x)
@@ -142,7 +142,7 @@ function dateXOf(layout: ScheduleLayout, geometry: DrawnCommentBoxes, target: Se
 }
 
 /** @purity pure */
-function landingOf(layout: ScheduleLayout, box: ScreenRect | null, dateX: number | null, taskGroupLanes: ScreenRect): SearchJumpLanding | null {
+function landingOf(layout: LayoutInView, box: ScreenRect | null, dateX: number | null, taskGroupLanes: ScreenRect): SearchJumpLanding | null {
   if (box === null || dateX === null) return null
   const roomTop = layout.scrollAreaY ?? taskGroupLanes.y
   return {
@@ -158,7 +158,7 @@ function landingOf(layout: ScheduleLayout, box: ScreenRect | null, dateX: number
 // Spec: SJ-5, SJ-6, T-038, SJ-7
 /** @purity pure */
 export function searchJumpReachOf(
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   geometry: DrawnCommentBoxes,
   taskGroupLanes: ScreenRect,
   target: SearchJumpTarget,
@@ -168,7 +168,7 @@ export function searchJumpReachOf(
   return {
     pxPerDay: layout.pxPerDay,
     leftReachPx: placed === null || dateX === null ? 0 : Math.max(0, dateX - placed.occupiedX0),
-    drawnTaskGroups: layout.taskGroups,
+    placedTaskGroups: layout.taskGroups,
     areaWidth: taskGroupLanes.width,
     landing: landingOf(layout, landedShapeBoxOf(layout, geometry, target), dateX, taskGroupLanes),
   }
@@ -184,7 +184,7 @@ function isShownAfterJump(
   hasRoomBelowPins: boolean,
   reach: SearchJumpReach,
 ): boolean {
-  if (isOnADrawnPin(document, place, reach)) return true
+  if (isOnAPlacedPin(document, place, reach)) return true
   return isPinnedPlace(document, place) ? reveals.length > 0 && hasRoomBelowPins : hasRoomBelowPins
 }
 
@@ -194,8 +194,8 @@ function isPinnedPlace(document: Document, place: JumpPlace): boolean {
 }
 
 /** @purity pure */
-function isOnADrawnPin(document: Document, place: JumpPlace, reach: SearchJumpReach): boolean {
-  return isPinnedPlace(document, place) && reach.drawnTaskGroups.some((one) => one.taskGroupId === place.taskGroupId && one.isPinned === true)
+function isOnAPlacedPin(document: Document, place: JumpPlace, reach: SearchJumpReach): boolean {
+  return isPinnedPlace(document, place) && reach.placedTaskGroups.some((one) => one.taskGroupId === place.taskGroupId && one.isPinned === true)
 }
 
 type AcrossPlace = Pick<StoredViewPlace, 'leftEdgeDay' | 'leftEdgeDayFraction'>
@@ -276,7 +276,7 @@ export function searchJumpWrites(
 ): SearchJumpPlan {
   const place = placeOf(document.scheduleData, target)
   if (place === null) return NO_JUMP
-  const showModeWrites = isOnADrawnPin(document, place, reach) ? [] : revealWrites(document, place.taskGroupId)
+  const showModeWrites = isOnAPlacedPin(document, place, reach) ? [] : revealWrites(document, place.taskGroupId)
   if (!isShownAfterJump(document, place, showModeWrites, hasRoomBelowPins, reach)) {
     return { showModeWrites, scrollWrite: null, isBlockedByPinnedTaskGroups: true }
   }

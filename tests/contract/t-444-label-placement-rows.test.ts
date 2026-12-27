@@ -13,7 +13,7 @@ import {
   GAP_TIER_1,
   H,
   LABEL_GAP,
-  LABEL_PAD,
+  LABEL_PAD_PX,
   MARKER_D,
   RATIO,
   S_233,
@@ -361,10 +361,10 @@ const fitFrames = (
     const scene = build(dayWidthPx)
     const basis = basisOf(scene)
     const nameWidth = placementOf(scene, 1).labelTextWidth
-    const need = (marked ? EDGE_GAP + MARKER_D + LABEL_GAP : LABEL_PAD) + nameWidth + S_260
+    const need = (marked ? EDGE_GAP + MARKER_D + LABEL_GAP : LABEL_PAD_PX) + nameWidth + S_260
     const fits = marked
       ? Math.abs(markerLeft(scene) - (basis.left + EDGE_GAP)) <= EPS
-      : Math.abs(labelBand(scene).left - (basis.left + LABEL_PAD)) <= EPS
+      : Math.abs(labelBand(scene).left - (basis.left + LABEL_PAD_PX)) <= EPS
     return { basisWidth: basis.width, need, fits }
   })
 
@@ -447,7 +447,7 @@ describe('T-444 the name and the fades', () => {
   // Spec: IMPS-1723
   it('without a marker, writes the name from where fadeIn ends', () => {
     const scene = faded(3, NO_MARK)
-    expect(placementOf(scene, 1).fadeInPx, 'premise: the fade is wider than S-31').toBeGreaterThan(LABEL_PAD)
+    expect(placementOf(scene, 1).fadeInPx, 'premise: the fade is wider than S-31').toBeGreaterThan(LABEL_PAD_PX)
     expect(labelBand(scene).left).toBeCloseTo(planBand(scene).left + placementOf(scene, 1).fadeInPx, 6)
   })
 

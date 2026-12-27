@@ -49,7 +49,7 @@ const modesOf = (bench: ShellBench): Record<string, ShowMode> =>
   Object.fromEntries((bench.groups() ?? []).map((g: any) => [g.id, (g.showMode ?? 'automatic') as ShowMode]))
 const filled = (modes: Modes): Record<string, ShowMode> => Object.fromEntries(TREE.map((r) => [r.id, modes[r.id] ?? 'automatic']))
 // Why: a pinned task group is drawn in the pinned titles (FR-098), the rest in the titles.
-const drawnIds = (bench: ShellBench): readonly string[] =>
+const onScreenIds = (bench: ShellBench): readonly string[] =>
   [...(bench.last().taskGroupPanel?.pinnedTitles ?? []), ...(bench.last().taskGroupPanel?.titles ?? [])].map((t) => t.taskGroupId)
 const titleOf = (bench: ShellBench, id: string) => {
   const found = (bench.last().taskGroupPanel?.titles ?? []).find((t) => t.taskGroupId === id)
@@ -61,8 +61,8 @@ const undo = (bench: ShellBench): void => bench.send(keyOf('Z', { isCtrlPressed:
 describe('IMPS-778 (CR-862): a press on a pinned task group drawn under a hide first opens the way, in the same undo step', () => {
   it('IMPS-778 premise: the pinned g3 is drawn although its ancestor g1 is hidden, and g2 is not', () => {
     const bench = pinnedOn({ g1: 'hidden' })
-    expect(drawnIds(bench)).toContain('g3')
-    expect(drawnIds(bench)).not.toContain('g2')
+    expect(onScreenIds(bench)).toContain('g3')
+    expect(onScreenIds(bench)).not.toContain('g2')
   })
 
   it('IMPS-778 / HF-13: IC-90 on the pinned g3 turns the hidden ancestor g1 to automatic and makes g3a shown', () => {
@@ -112,7 +112,7 @@ describe('T-329: the ancestor wins -- a shown task group under a hide is not dra
   for (const ancestor of ['hidden', 'hiddenUntilZoomIn'] as const) {
     it(`T-329: g2 shown under a ${ancestor} g1 is not drawn, and reading the document keeps g2 shown`, () => {
       const bench = benchOf({ g1: ancestor, g2: 'shown' })
-      expect(drawnIds(bench)).not.toContain('g2')
+      expect(onScreenIds(bench)).not.toContain('g2')
       bench.send(keyOf('Shift'))
       expect(modesOf(bench)).toEqual(filled({ g1: ancestor, g2: 'shown' }))
     })
@@ -120,7 +120,7 @@ describe('T-329: the ancestor wins -- a shown task group under a hide is not dra
 
   it('T-329 / FR-098: the same g2 pinned is drawn, and its stored value is still shown', () => {
     const bench = pinnedOn({ g1: 'hidden', g2: 'shown' }, ['g2'])
-    expect(drawnIds(bench)).toContain('g2')
+    expect(onScreenIds(bench)).toContain('g2')
     expect(modesOf(bench)).toEqual(filled({ g1: 'hidden', g2: 'shown' }))
   })
 })
@@ -136,12 +136,12 @@ describe('S-629: a stored automaticallyShownDepth is drawn as stored, and openin
 
   it('S-629: depth 1 at ratio 1 draws the top-level task groups only', () => {
     const bench = benchOf({}, { verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } })
-    expect([...drawnIds(bench)].sort()).toEqual(['g1', 'g5'])
+    expect([...onScreenIds(bench)].sort()).toEqual(['g1', 'g5'])
   })
 
   it('S-629: depth 2 at ratio 1 draws the top level and their children', () => {
     const bench = benchOf({}, { verticalZoom: { ratio: 1, automaticallyShownDepth: 2 } })
-    expect([...drawnIds(bench)].sort()).toEqual(['g1', 'g2', 'g4', 'g5'])
+    expect([...onScreenIds(bench)].sort()).toEqual(['g1', 'g2', 'g4', 'g5'])
   })
 
   it('S-629: the stored ratio and depth stand after the open, and the open stacks no undo step (AV-4 historyEmpty)', () => {

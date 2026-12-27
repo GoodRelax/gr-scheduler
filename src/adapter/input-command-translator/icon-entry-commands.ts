@@ -29,7 +29,7 @@ import {
   alignWrites,
   changed,
   changedInOrder,
-  chosenDrawnTaskCount,
+  chosenOnScreenTaskCount,
   CONSUMED_ELSEWHERE,
   DOCUMENT_TITLE_PART,
   FIELD_CTRL_KEYS,
@@ -273,7 +273,7 @@ export function commandFromEntry(
     case ENTRY.alignFinish:
       // Trap: count chosen Tasks among drawn task groups (a fold hides one without changing Selection),
       // and read Selection, not the drawn palette, which can be a skipped paint old.
-      if (context.selection.isOrdered && chosenDrawnTaskCount(context) >= 2) {
+      if (context.selection.isOrdered && chosenOnScreenTaskCount(context) >= 2) {
         return changed(alignWrites(context, entry === ENTRY.alignStart))
       }
       return nothingToDo('noTaskChosenToAlignWith')

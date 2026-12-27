@@ -85,7 +85,7 @@ function commentBoxSearchRowOf(row: HeldCommentBoxRow): CommentBoxSearchRow {
     commentBoxId: row.commentBoxId,
     text: row.text,
     taskGroupName: row.taskGroupName,
-    leaderTargetDay: row.anchorDate,
+    leaderTargetDay: row.leaderTargetDay,
     taskGroupId: row.taskGroupId,
   }
 }

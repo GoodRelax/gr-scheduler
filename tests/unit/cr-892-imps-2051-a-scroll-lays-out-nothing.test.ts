@@ -10,7 +10,7 @@ import {
   documentLayoutOf,
   layoutFromSchedule,
   layoutInView,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
@@ -51,7 +51,7 @@ const inputsAt = (settings: DocumentSettings): PictureInputs => ({
 })
 
 // Why: a move adds the same amount to every x; the sum is not bit for bit the product a fresh layout takes.
-const expectSameLayout = (moved: ScheduleLayout, fresh: ScheduleLayout): void => {
+const expectSameLayout = (moved: LayoutInView, fresh: LayoutInView): void => {
   const close = (a: unknown, b: unknown, path: string): void => {
     if (typeof a === 'number' && typeof b === 'number') {
       expect(Math.abs(a - b), path).toBeLessThan(1e-6)

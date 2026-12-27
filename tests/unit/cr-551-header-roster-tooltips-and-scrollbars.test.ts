@@ -235,7 +235,7 @@ describe('IN-7 (table T-028) -- tooltips', () => {
   })
 })
 
-const FR_051_BAND_TO_BAR = '`GRS` は、`canvasPadding` の余白にも、タスクグループの帯の地を、縦の `Scrollbars` の左端まで続けて塗ること。'
+const FR_051_BAND_TO_BAR = '`GRS` は、`canvasPaddingPx` の余白にも、タスクグループの帯の地を、縦の `Scrollbars` の左端まで続けて塗ること。'
 const FR_051_NOT_IN_VERTICAL = '`GRS` は、タスクグループの帯の地もスケジュールの形も、縦の `Scrollbars` の帯の中へ描かないこと。'
 const FR_051_BOTTOM = '`GRS` は、横の `Scrollbars` を、`GRS` が占める画面の下端に接して置くこと。'
 const FR_051_NOT_IN_HORIZONTAL = '`GRS` は、スケジュール（タスクグループの帯・形・罫線）を、横の `Scrollbars` の帯の中へ描かないこと。'

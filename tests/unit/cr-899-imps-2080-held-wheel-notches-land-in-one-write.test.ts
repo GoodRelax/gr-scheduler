@@ -18,7 +18,7 @@ import {
   layoutFromSchedule,
   layoutInView,
   taskGroupAnchorIn,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { NOT_STORED_ZOOM_BOUNDS, editDocument, settingsOf, type DocumentCommand, type SettingsLimits } from '../../src/use-case/edit-document/edit-document'
@@ -80,8 +80,8 @@ const written = (document: Document, writes: readonly (readonly DocumentCommand[
     return result.document
   }, document)
 
-const dayAt = (layout: ScheduleLayout, x: number): number => serial(layout.originDay ?? { year: 2026, month: 1, day: 1 }) + (x - layout.originX) / layout.pxPerDay
-const rowAt = (layout: ScheduleLayout, y: number) => taskGroupAnchorIn(layout.taskGroups.filter((one) => one.isPinned !== true), y, { scrollTaskGroupId: '', scrollTaskGroupFraction: 0 })
+const dayAt = (layout: LayoutInView, x: number): number => serial(layout.originDay ?? { year: 2026, month: 1, day: 1 }) + (x - layout.originX) / layout.pxPerDay
+const rowAt = (layout: LayoutInView, y: number) => taskGroupAnchorIn(layout.taskGroups.filter((one) => one.isPinned !== true), y, { scrollTaskGroupId: '', scrollTaskGroupFraction: 0 })
 
 // Spec: IMPS-2080, IMPS-2057, SCN-128, MK-2, MK-3, MK-4
 describe('CR-899 / IMPS-2080 -- held wheel zoom notches land as one write at the frame start', () => {

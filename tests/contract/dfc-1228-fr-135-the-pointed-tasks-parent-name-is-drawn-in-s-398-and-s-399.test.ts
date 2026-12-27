@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { svgFromSchedule } from '../../src/adapter/svg-renderer/svg-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
-import type { ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { C, D, F, P, Q, cellOf, numberIn, rowText, sceneOf, type FamiliesSpec } from '../unit/cr-631-scene'
 import { figuresKeyed } from '../fixtures/svg-selected-scene'
 
@@ -19,7 +19,7 @@ const labelOf = (spec: FamiliesSpec | null, uid: number): Readonly<Record<string
   const svg = svgFromSchedule(
     scene.schedule,
     scene.settings as never,
-    scene.context.layout as ScheduleLayout,
+    scene.context.layout as LayoutInView,
     scene.geometry,
     scene.context.regions as ScreenRegions,
     emptySelection(),

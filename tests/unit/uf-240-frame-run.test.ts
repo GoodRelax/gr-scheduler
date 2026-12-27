@@ -43,7 +43,7 @@ import { drawnPictureHoldOf, type DrawnPicture, type PictureInputs } from '../..
 import { SEARCH_WORD_ROW } from '../../src/framework/single-html-shell/input-context-collection'
 import type { ScreenSurface, ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import type { ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { emptyScreenSession, type SessionEvent } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { sceneOf, taskOf, type Loose, type SceneSpec } from './cr-631-scene'
@@ -132,7 +132,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     underPointer: {
       hintHolder: () => null, grab: () => null, pointerAt: () => null, iconUnderPointer: () => null, part: () => null, iconRow: () => null,
     },
-    shownTasks: { followFrame: vi.fn(), appliedTables: () => [], drawnSet: () => null, writeViews: vi.fn() },
+    shownTasks: { followFrame: vi.fn(), appliedTables: () => [], shownSet: () => null, writeViews: vi.fn() },
     grabCarry: { scrolled: (held: Document) => held, readingAt: () => null },
     heldViewPlace: { viewSettingsOnce: (_held: Document, stored: unknown) => ({ settings: stored, isAtStoredZoom: true }) },
     delayDiagnostics: { isShown: () => false },
@@ -163,7 +163,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
 const pictureOf = (rig: Rig): DrawnPicture => rig.drawnPictureAt.mock.results[0]?.value as DrawnPicture
 const regionsAskedOf = (rig: Rig): ScreenRegions => (rig.drawnPictureAt.mock.calls[0]?.[0] as PictureInputs).regions
 const readingOf = (): ScreenViewReadings => seen.readings[0] as ScreenViewReadings
-const idsOf = (layout: ScheduleLayout): string[] => layout.taskGroups.map((taskGroup) => taskGroup.taskGroupId)
+const idsOf = (layout: LayoutInView): string[] => layout.taskGroups.map((taskGroup) => taskGroup.taskGroupId)
 
 const realRaf = (globalThis as Loose)['requestAnimationFrame']
 afterEach(() => {

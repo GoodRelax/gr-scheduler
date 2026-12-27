@@ -39,7 +39,7 @@ export function guidesOf(inputs: GeometryInputs, task: Task, placed: TaskPlaceme
   // Spec: GD-3
   if (actual?.form === 'line') return [[point(from, actual.from.y), point(toDay, actual.from.y)]]
   if (placed.actualPlacement === 'below') {
-    const below = placed.y + placed.planHeight + settings.actualGap + actualHeight / 2
+    const below = placed.y + placed.planHeight + settings.actualGapPx + actualHeight / 2
     return [[point(from, below), point(toDay, below)]]
   }
   const top = middle - actualHeight / 2

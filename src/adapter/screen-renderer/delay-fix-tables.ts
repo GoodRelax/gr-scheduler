@@ -11,7 +11,7 @@ import {
   delayFixLogTsv,
   delayFixProposalCells,
   delayFixRowsInOrder,
-  findingRowOf,
+  findingReasonRowOf,
   isRecommendedDelayFix,
   isSearchWordFound,
   propertyRowOf,
@@ -289,7 +289,7 @@ function fixFindingWordOf(report: DelayDiagnosticsReport | null, row: FixProposa
   const [text, ...others] = new Set((report?.findings ?? []).filter((one) => isFindingOfRow(one, row)).map((one) => findingText(one, language, times)))
   if (text !== undefined && others.length === 0) return text
   if (row.findingReason === MILESTONE_ACHIEVED_REASON) return partWordOf(REASON_WORDS, 'milestoneAchieved', language)
-  return rowWordOf(ASPECT_WORDS, findingRowOf(row.findingReason), language)
+  return rowWordOf(ASPECT_WORDS, findingReasonRowOf(row.findingReason), language)
 }
 
 // Spec: FM-6, T-016
@@ -346,7 +346,7 @@ export function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, re
       empty: wordOf(BLANK_WORD, language),
       suggested: word('suggested'),
       choosePlaceholder: word('choosePlaceholder'),
-      openFieldHint: word('openFieldHint'),
+      openPropertyRowHint: word('openPropertyRowHint'),
       cascadePrefix: word('cascadePrefix'),
       readOnlyReason: word('readOnlyReason'),
       fixKindOf: word,

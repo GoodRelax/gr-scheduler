@@ -20,7 +20,7 @@ type Diagnose = (document: Document, calendar: unknown) => unknown
 
 // Spec: PI-1, AM-19
 /** @purity pure */
-function findingRowsOf(document: Document): readonly string[] {
+function findingReasonRowsOf(document: Document): readonly string[] {
   const seam = (scheduleEntry as unknown as { diagnoseDelay?: Diagnose }).diagnoseDelay
   if (typeof seam !== 'function') throw new Error('the Schedule entry publishes no diagnoseDelay')
   const report = seam(document, scheduleEntry.workingCalendarOf(document.scheduleData))
@@ -76,22 +76,22 @@ describe('VC-15 -- the manuscript these cases are driven by', () => {
 // Why: CR-710 compares instants in every document (FR-054, CR-710 section 11 question 9): the same instant holds, the same day earlier breaks.
 describe(`VC-15 -- ${VC_15_NOT_ND_3}`, () => {
   it('a successor that starts at the moment its predecessor finishes, on that day, is not a contradiction', () => {
-    const rows = findingRowsOf(linkedDocument('2026-04-08T17:00:00', '2026-04-10T17:00:00'))
+    const rows = findingReasonRowsOf(linkedDocument('2026-04-08T17:00:00', '2026-04-10T17:00:00'))
     expect(rows, `${VC_15_NOT_ND_3} -- ${VC_15_SAME_DAY}`).not.toContain('VC-15')
   })
 
   it('a successor that starts the next working morning is not a contradiction (no one-day gap is asked)', () => {
-    const rows = findingRowsOf(linkedDocument('2026-04-09T08:00:00', '2026-04-10T17:00:00'))
+    const rows = findingReasonRowsOf(linkedDocument('2026-04-09T08:00:00', '2026-04-10T17:00:00'))
     expect(rows, VC_15_NOT_ND_3).not.toContain('VC-15')
   })
 
   it('a successor that starts at 08:00 on the day its predecessor finishes at 17:00 is VC-15', () => {
-    const rows = findingRowsOf(linkedDocument('2026-04-08T08:00:00', '2026-04-10T17:00:00'))
+    const rows = findingReasonRowsOf(linkedDocument('2026-04-08T08:00:00', '2026-04-10T17:00:00'))
     expect(rows, VC_15_SAME_DAY).toContain('VC-15')
   })
 
   it('the control: a successor that starts the day before its predecessor finishes is VC-15', () => {
-    const rows = findingRowsOf(linkedDocument('2026-04-07T08:00:00', '2026-04-10T17:00:00'))
+    const rows = findingReasonRowsOf(linkedDocument('2026-04-07T08:00:00', '2026-04-10T17:00:00'))
     expect(rows, VC_15_FS).toContain('VC-15')
   })
 })

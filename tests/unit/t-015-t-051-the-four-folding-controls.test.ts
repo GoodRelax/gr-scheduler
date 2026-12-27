@@ -443,7 +443,7 @@ const ONE_DRAWN_TASK_GROUP: TaskGroupTitle = {
   taskGroupId: 'TaskGroupAlpha',
   depth: 1,
   ...taskGroupNameFont(1),
-  indentPx: SETTINGS_CONSTANTS['taskGroupTitleIndent'] as number,
+  indentPx: SETTINGS_CONSTANTS['taskGroupTitleIndentPx'] as number,
   box: rect(0, 40, 220, 64),
   label: 'TaskGroupAlpha',
   wholeLabel: 'TaskGroupAlpha',

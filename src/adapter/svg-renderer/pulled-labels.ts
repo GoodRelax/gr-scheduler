@@ -5,12 +5,12 @@
 
 import type { DrawnSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { barBoxOf, isCulled, resumeSvg, type TaskFiguresInput } from './schedule-task-figures'
 import { drawnBoundsOf, figureKey, pointsOf, rounded } from './svg-renderer'
 
-type Placed = ScheduleLayout['placements'][number]
+type Placed = LayoutInView['placements'][number]
 type TaskGeometry = DrawnGeometry['tasks'][number]
 type LabelPull = NonNullable<TaskGeometry['labelPull']>
 type Drawn = NonNullable<TaskGeometry['pulled']>
@@ -150,14 +150,14 @@ export function pulledGeometryOf(input: PulledGeometryInput): DrawnGeometry {
 }
 
 /** @purity pure */
-export function placedOfLayout(layout: ScheduleLayout): ReadonlyMap<number, Placed> {
+export function placedOfLayout(layout: LayoutInView): ReadonlyMap<number, Placed> {
   return new Map(layout.placements.map(/** @purity pure */ (one) => [one.taskUid, one]))
 }
 
 // Spec: IMPS-2034, IMPS-2041, DA-7, IMPS-2072
 // Why: the frame pulls with the screen picture's own edge and culling, so a press meets the labels where they are drawn.
 /** @purity pure */
-export function screenPulledGeometryOf(geometry: DrawnGeometry, layout: ScheduleLayout, regions: ScreenRegions): DrawnGeometry {
+export function screenPulledGeometryOf(geometry: DrawnGeometry, layout: LayoutInView, regions: ScreenRegions): DrawnGeometry {
   const area = regions.taskGroupLanes
   return pulledGeometryOf({ geometry, placedOf: placedOfLayout(layout), pullEdge: area.x, ...drawnBoundsOf(area, 'screen') })
 }

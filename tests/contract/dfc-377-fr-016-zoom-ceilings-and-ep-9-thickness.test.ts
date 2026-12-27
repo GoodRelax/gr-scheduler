@@ -286,14 +286,14 @@ const settingNumber = (key: string): number => {
 // Why: below FR-094's floor the drawing does not move with zoomY, so both zooms are
 // chosen well above it.
 const FLOOR_BINDS_BELOW =
-  settingNumber('actualMin') / settingNumber('actualOfPlan') / settingNumber('basePlanHeight')
+  settingNumber('actualMinPx') / settingNumber('actualOfPlan') / settingNumber('basePlanHeightPx')
 
 const ZOOM_LOW = FLOOR_BINDS_BELOW * 1.2
 const ZOOM_HIGH = FLOOR_BINDS_BELOW * 3.6
 
 // Spec: VG-2, VG-3, VG-4, FR-039
 const VG_2_GAP =
-  settingNumber('stackGap') * 2 + settingNumber('dependencyWidth') * displayRatioAt(LAYOUT_SETTINGS.displayScaleRatio ?? 1)
+  settingNumber('stackGapPx') * 2 + settingNumber('dependencyWidthPx') * displayRatioAt(LAYOUT_SETTINGS.displayScaleRatio ?? 1)
 
 const placesAt = (zoomY: number) =>
   taskGroupPlacesAtZoomY(SCHEDULE, LAYOUT_SETTINGS, LAYOUT_REGIONS, zoomY)
@@ -306,7 +306,7 @@ describe('FR-016 (MUST) -- 「その倍率でのタスクグループの位置�
     expect(ZOOM_HIGH).toBeGreaterThan(FLOOR_BINDS_BELOW)
     const ratio = displayRatioAt(LAYOUT_SETTINGS.displayScaleRatio ?? 1)
     const planDrawn = (zoomY: number): number =>
-      settingNumber('basePlanHeight') * zoomY * ratio + settingNumber('planStroke') * displayScaleFractionOf(LAYOUT_SETTINGS)
+      settingNumber('basePlanHeightPx') * zoomY * ratio + settingNumber('planStrokePx') * displayScaleFractionOf(LAYOUT_SETTINGS)
     expect(VG_2_GAP).toBeGreaterThan(0)
     for (const zoomY of [ZOOM_LOW, ZOOM_HIGH]) {
       expect(placesAt(zoomY)[0]!.height, `LF-2 at zoomY ${zoomY}`).toBeCloseTo(planDrawn(zoomY) + VG_2_GAP, 6)

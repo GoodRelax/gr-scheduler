@@ -79,9 +79,9 @@ const EVERY_KIND = (): Document =>
 
 const KIND_ORDER = ['automatic', 'choose', 'suggestedDate', 'byHand'] as const
 
-const rowNamed = (rows: readonly FixRow[], findingRow: string, taskUid: number): FixRow => {
-  const found = rows.filter((one) => one.findingReasonRow === findingRow && one.taskUid === taskUid)
-  expect(found.length, `one ${findingRow} row on task ${String(taskUid)}`).toBeGreaterThanOrEqual(1)
+const rowNamed = (rows: readonly FixRow[], findingReasonRow: string, taskUid: number): FixRow => {
+  const found = rows.filter((one) => one.findingReasonRow === findingReasonRow && one.taskUid === taskUid)
+  expect(found.length, `one ${findingReasonRow} row on task ${String(taskUid)}`).toBeGreaterThanOrEqual(1)
   return found[0] as FixRow
 }
 
@@ -225,7 +225,7 @@ describe('IMPS-670 -- the after cell of a row on a task its edit group does not 
     empty: '(blank)',
     suggested: 'candidate',
     choosePlaceholder: 'choose',
-    openFieldHint: 'open',
+    openPropertyRowHint: 'open',
     cascadePrefix: '> ',
     readOnlyReason: READ_ONLY_REASON,
     fixKindOf: (kind) => kind,

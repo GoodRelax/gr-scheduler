@@ -10,7 +10,7 @@ import {
 } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
 import { NO_DELAY_FIX_VALUES, type DelayFixTables } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
-import { findingReasonsInRowOrder, findingRowOf, type FindingReason, type FindingValues } from '../../src/entity/document-model/schedule/delay-diagnostics'
+import { findingReasonsInRowOrder, findingReasonRowOf, type FindingReason, type FindingValues } from '../../src/entity/document-model/schedule/delay-diagnostics'
 import { diagnoseDelay, proposeDelayFixes, workingCalendarOf, type DelayDiagnosticsReport, type ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { NO_ROW_CHECKED, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { SEEDS, seededDocument } from '../fixtures/delay-diagnosis-documents'
@@ -215,7 +215,7 @@ function scheduleIn(language: Language, link = lagLink(TWO_DAYS, 7), renamed: Re
 const reportOf = (one: Pick<Told, 'findingReason' | 'values'>): DelayDiagnosticsReport => ({
   isDiagnosed: true,
   statusDate: F('03-31'),
-  findings: [{ ...one, findingType: findingRowOf(one.findingReason).startsWith('VO') ? 'omission' : 'suspicion', fixStageIndex: 0, taskUid: SUBJECT, taskName: '', suggestedActualFinish: null }],
+  findings: [{ ...one, findingType: findingReasonRowOf(one.findingReason).startsWith('VO') ? 'omission' : 'suspicion', fixStageIndex: 0, taskUid: SUBJECT, taskName: '', suggestedActualFinish: null }],
   bottlenecks: [],
   endTaskDelays: [],
   diagnosisBlockers: [],
@@ -337,11 +337,11 @@ describe('T-752 -- the order of the items', () => {
     codesIn(row.by['観点'] ?? '').map((aspectRow) => ({ aspectRow, keys: codesIn((row.by['項目の並び（値の鍵、左から）'] ?? '').split('（')[0] ?? '') })))
 
   it('the table orders every finding reason the sentences cover', () => {
-    expect([...new Set(orders.map((one) => one.aspectRow))].sort()).toEqual([...new Set(TOLD.map((one) => findingRowOf(one.findingReason)))].sort())
+    expect([...new Set(orders.map((one) => one.aspectRow))].sort()).toEqual([...new Set(TOLD.map((one) => findingReasonRowOf(one.findingReason)))].sort())
   })
 
   it.each(TOLD.map((one) => [one.findingReason, one] as const))('%s tells its items in the order of the table', (reason, one) => {
-    const keys = orders.find((order) => order.aspectRow === findingRowOf(reason))?.keys
+    const keys = orders.find((order) => order.aspectRow === findingReasonRowOf(reason))?.keys
     expect(Object.keys(one.values).filter((key) => key !== 'milestone')).toEqual(keys)
   })
 })

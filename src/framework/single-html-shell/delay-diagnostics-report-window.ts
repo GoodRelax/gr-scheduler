@@ -162,7 +162,7 @@ export function delayFixTablesKeeper() {
 }
 
 type ReportEntryParts = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'readValues' | 'sendToSession' | 'writeDocument' | 'raiseNotice' | 'clipboard'>
-  & Pick<FrameLoopParts, 'windows' | 'delayDiagnostics' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openField'>
+  & Pick<FrameLoopParts, 'windows' | 'delayDiagnostics' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openPropertyRow'>
 
 // Spec: FR-134, FR-155, T-346, RW-6, RW-7, RW-12, RW-14
 /** @purity non-pure */
@@ -190,6 +190,6 @@ export function reportBeforeJumpOf(parts: ReportEntryParts) {
     answerReportEntry: (entry: IconId, filterColumn: string | null): boolean => answerReportEntry(parts, entry, filterColumn),
     jumpViewWrites: parts.shownTasks.jumpViewWrites,
     oweLanding: parts.owedJump.owe,
-    openField: parts.openField,
+    openPropertyRow: parts.openPropertyRow,
   }
 }

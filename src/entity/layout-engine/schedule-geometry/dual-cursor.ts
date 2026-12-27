@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { instantOf } from '../../document-model/schedule/schedule'
-import { xOfInstant, type ScheduleLayout } from '../schedule-layout/schedule-layout'
+import { xOfInstant, type LayoutInView } from '../schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../screen-regions/screen-regions'
 import type { DualCursorGeometry } from './schedule-geometry'
 
@@ -18,7 +18,7 @@ export interface DualCursorDates {
 /** @purity pure */
 export function dualCursorGeometry(
   placed: DualCursorDates | null,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   regions: ScreenRegions,
 ): DualCursorGeometry | null {
   if (placed === null) return null

@@ -288,7 +288,7 @@ describe('EditDocument (PI-9) -- the presentation aggregate', () => {
     // Why: CR-418 section 7.2 -- S-3 is fontSizeStepSizes[fontSizeStep] x the T-201 factor, so L writes 16 x 1.5.
     // Why: S-121..S-123 and S-136 are constants (CR-572); a document can no longer move them.
     const sizeL = SETTINGS_CONSTANTS.fontSizeStepSizes.L * RULER_FONT_FACTOR
-    const pad = SETTINGS_CONSTANTS.rulerLabelPad
+    const pad = SETTINGS_CONSTANTS.rulerLabelPadPx
     const result = editDocumentSettings(documentOf(), { type: 'editDocumentSettings', set: { fontSizePreset: 'large' } }, LIMITS)
     expect(result.ok).toBe(true)
     if (!result.ok) return

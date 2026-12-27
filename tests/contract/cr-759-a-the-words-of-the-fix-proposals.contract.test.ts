@@ -84,7 +84,7 @@ describe.each(LANGUAGES)('RW-11 / RW-12 / RW-14 / RW-17 / T-374 -- the words the
     expect(machine.need(PROPOSALS_ROLE).textContent).toContain(fixWord('automatic', language))
     const hand = await proposalsOpened(ACTUAL_AGAINST_LINK(), language)
     expect(hand.need(PROPOSALS_ROLE).textContent).toContain(fixWord('byHand', language))
-    expect(hand.need(PROPOSALS_ROLE).textContent).toContain(fixWord('openFieldHint', language))
+    expect(hand.need(PROPOSALS_ROLE).textContent).toContain(fixWord('openPropertyRowHint', language))
   })
 
   it('the counter of the rows for a person reads humanCounter', async () => {

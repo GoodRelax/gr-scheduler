@@ -11,7 +11,7 @@ import type { DelayDiagnosticsReport } from '../../src/entity/document-model/sch
 import { readRepoFile } from '../spec-files'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
-import { findingRowOfName, markRowOfName } from './cr-919-rows-of-names'
+import { findingReasonRowOfName, markRowOfName } from './cr-919-rows-of-names'
 
 const REQUIREMENTS = unbroken(readRepoFile(join(process.cwd(), 'docs', 'spec', '01-04-requirements.md'), 'utf8'))
 
@@ -127,7 +127,7 @@ const candidatesOf = (document: Document, uid: number): readonly number[] =>
   scheduleEntry.parentCandidatesOf(document as unknown as Parameters<typeof scheduleEntry.parentCandidatesOf>[0], uid)
 
 const findingUids = (report: DelayDiagnosticsReport, row: string): readonly number[] =>
-  report.findings.filter((one) => findingRowOfName(one.findingReason) === row).map((one) => one.taskUid)
+  report.findings.filter((one) => findingReasonRowOfName(one.findingReason) === row).map((one) => one.taskUid)
 const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
   ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 const dw2WallsOf = (report: DelayDiagnosticsReport) => report.diagnosisBlockers.filter((one) => one.causeType === 'derivedParentUndetermined')

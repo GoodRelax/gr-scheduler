@@ -128,7 +128,7 @@ export const SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE = 'data-search-comment-box'
 
 export const SEARCH_JUMP_RELATED_ATTRIBUTE = 'data-search-related'
 
-export const SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE = 'data-search-open-field'
+export const SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE = 'data-search-property-row-to-open'
 
 export const TABLE_BOX_ATTRIBUTE = 'data-table-box'
 

@@ -44,7 +44,7 @@ const rect = (x: number, y: number, width: number, height: number): ScreenRect =
 })
 
 // Why: FR-052 read backwards: the gap between the Task Group Lanes and the Properties Panel
-// is the lane plus canvasPadding, so these regions leave a lane of LANE_THICKNESS.
+// is the lane plus canvasPaddingPx, so these regions leave a lane of LANE_THICKNESS.
 const LANE_THICKNESS = 10
 const CANVAS_PADDING = 4
 const TASK_GROUP_AREA = rect(200, 100, 800, 400)
@@ -63,7 +63,7 @@ const REGIONS: ScreenRegions = {
   ),
 }
 
-const SETTINGS = { canvasPadding: CANVAS_PADDING } as unknown as DocumentSettings
+const SETTINGS = { canvasPaddingPx: CANVAS_PADDING } as unknown as DocumentSettings
 const ROOT: ScreenSession = {
   ...emptyScreenSession,
   screen: { ...emptyScreenSession.screen, currentFullScreenModeState: { kind: 'normal' } },

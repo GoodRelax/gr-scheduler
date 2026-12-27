@@ -223,11 +223,11 @@ function collapsedIdsOf(context: InputContext): ReadonlySet<string> {
   const keptByShown = keptInViewByShowMode(unhidden)
   const depthLimit = zoomOnScreen(context).depth
   /** @purity pure */
-  const isDrawnByTheTree = (taskGroup: TaskGroup): boolean =>
+  const isPlacedByTheTree = (taskGroup: TaskGroup): boolean =>
     unhiddenIds.has(taskGroup.id) &&
     (taskGroupDepthOf(byId, taskGroup) <= depthLimit || pinned.has(taskGroup.id) || keptByShown.has(taskGroup.id))
   return new Set(
-    taskGroups.filter((taskGroup) => !placed.has(taskGroup.id) && !isDrawnByTheTree(taskGroup)).map((taskGroup) => taskGroup.id),
+    taskGroups.filter((taskGroup) => !placed.has(taskGroup.id) && !isPlacedByTheTree(taskGroup)).map((taskGroup) => taskGroup.id),
   )
 }
 
