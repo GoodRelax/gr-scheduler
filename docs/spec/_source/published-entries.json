@@ -3546,25 +3546,12 @@
      }
     },
     {
-     "name": "Item",
-     "note": {
-      "ja": [
-       "型。",
-       "選択の対象 1 つ（表 T-023c の `SL-1`）"
-      ]
-     },
-     "after": {
-      "ja": [
-       "⭐ `InputCommandTranslator` が読むために公開した（CR-935）"
-      ]
-     }
-    },
-    {
      "name": "Hit",
      "note": {
       "ja": [
        "型。",
-       "`itemAtPointer` の答え —— 対象と掴んだ所（`GrabArea`）"
+       "`itemAtPointer` の答え —— ポインターが当たった対象（欄 `item`）と掴んだ所（`GrabArea`）。",
+       "当たった対象の形は、選択の対象を指す `ItemRef`（`PI-32`）とは別である"
       ]
      },
      "after": {
