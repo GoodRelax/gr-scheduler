@@ -122,7 +122,19 @@ const metaContentsOf = (page: Page, svg: string): Promise<string[]> =>
   page.evaluate((text) => {
     const read = new DOMParser().parseFromString(text, 'image/svg+xml')
     if (read.querySelector('parsererror') !== null) return ['the SVG does not parse']
-    return [...read.documentElement.querySelectorAll(':scope > metadata > meta[name="grs-built-at"]')].map((one) => one.getAttribute('content') ?? '')
+    return [...read.documentElement.querySelectorAll(':scope > metadata[data-grs-built-at]')].map((one) => one.getAttribute('data-grs-built-at') ?? '')
+  }, svg)
+
+const STAMP = /<metadata data-grs-built-at="[^"]*"\/>/
+
+// Why: the HTML parser reads the SVG text as a person who pastes it into a web page would; an element it puts outside the svg is cut from the picture.
+const pastedIntoHtml = (page: Page, svg: string): Promise<{ topLevel: string[]; drawn: number; drawnInsideSvg: number }> =>
+  page.evaluate((text) => {
+    const host = document.createElement('div')
+    host.innerHTML = text
+    const drawn = (root: ParentNode | null): number =>
+      root === null ? 0 : root.querySelectorAll('rect, path, line, polyline, polygon, circle, ellipse, text, image').length
+    return { topLevel: [...host.children].map((one) => one.localName), drawn: drawn(host), drawnInsideSvg: drawn(host.querySelector(':scope > svg')) }
   }, svg)
 
 test('premise: the built page carries a build time in its head', () => {
@@ -141,14 +153,25 @@ test('IX-18: the PNG saved through IC-2, read back, holds one tEXt grs-built-at 
 })
 
 // Spec: IX-18, IO-3
-test('IX-18: the SVG saved through IC-2, read back as XML, holds one <metadata><meta name="grs-built-at"/>, and it draws as the SVG without it', async ({ page }) => {
+test('IX-18: the SVG saved through IC-2, read back as XML, holds one <metadata data-grs-built-at="..."/>, and it draws as the SVG without it', async ({ page }) => {
   await launchKeepingBytes(page)
   const svg = new TextDecoder().decode(await saveAs(page, 'IO-3'))
   expect(await metaContentsOf(page, svg)).toEqual([PAGE_BUILT_AT])
-  const bare = svg.replace(/<metadata>[\s\S]*?<\/metadata>/, '')
+  const bare = svg.replace(STAMP, '')
   expect(bare).not.toContain('grs-built-at')
   const encode = (text: string): Uint8Array => new TextEncoder().encode(text)
   expect(await samePixels(page, { bytes: encode(svg), type: 'image/svg+xml' }, { bytes: encode(bare), type: 'image/svg+xml' })).toBe(true)
+})
+
+// Spec: IX-18, IO-3, FR-025
+test('IX-18: the SVG saved through IC-2, put into a div by innerHTML, keeps every drawn element inside the svg', async ({ page }) => {
+  await launchKeepingBytes(page)
+  const svg = new TextDecoder().decode(await saveAs(page, 'IO-3'))
+  expect(svg, 'premise: the saved SVG carries the build time').toContain('grs-built-at')
+  const pasted = await pastedIntoHtml(page, svg)
+  expect(pasted.topLevel, 'the pasted text does not stand as one svg').toEqual(['svg'])
+  expect(pasted.drawn, 'premise: the SVG draws something').toBeGreaterThan(0)
+  expect(pasted.drawnInsideSvg, 'a drawn element landed outside the svg').toBe(pasted.drawn)
 })
 
 // Spec: IX-18, IO-3, IO-4
