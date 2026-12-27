@@ -808,6 +808,7 @@ function standingOf(values: NoticeValues): readonly StandingNotice[] {
   return values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing : []
 }
 
+// Why: with no callerName the match is by reason alone, which only noticeTimeElapsed asks for.
 /** @purity pure */
 function withoutReason(values: NoticeValues, reason: string, callerName?: string | null): readonly StandingNotice[] {
   const isGoing = (one: StandingNotice): boolean => one.reason === reason && (callerName === undefined || (one.callerName ?? null) === callerName)
