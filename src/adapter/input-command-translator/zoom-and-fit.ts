@@ -203,7 +203,7 @@ function verticalAxisReadingOf(
 ): { readonly planHeight: number; readonly depthLimit: number } {
   const drawn = drawnSettingsOf(settingsAtZoom(measuredWith, null, zoomY))
   return {
-    planHeight: Math.max(drawn.actualMin / drawn.actualOfPlan, drawn.basePlanHeight * zoomY),
+    planHeight: Math.max(drawn.actualMinPx / drawn.actualOfPlan, drawn.basePlanHeightPx * zoomY),
     depthLimit: groupDepthLimit(drawn),
   }
 }
@@ -377,9 +377,9 @@ function deepestFloorZoomYOf(context: InputContext, measuredWith: DocumentSettin
 /** @purity pure */
 function floorZoomYOf(measuredWith: DocumentSettings): number | null {
   const drawn = drawnSettingsOf(measuredWith)
-  const floor = drawn.actualMin / drawn.actualOfPlan
-  const top = floor / drawn.basePlanHeight
-  if (!Number.isFinite(top) || !(top > 0) || drawn.basePlanHeight * top > floor) return null
+  const floor = drawn.actualMinPx / drawn.actualOfPlan
+  const top = floor / drawn.basePlanHeightPx
+  if (!Number.isFinite(top) || !(top > 0) || drawn.basePlanHeightPx * top > floor) return null
   return top
 }
 
@@ -632,10 +632,10 @@ function taskGroupHeldStill(
     willBe,
   )
   const after = layoutInView(laid.documentLayout, laid.laidWith.settings, context.regions).taskGroups.filter((taskGroup) => taskGroup.isPinned !== true)
-  const landed = taskGroupPointIn(after, held)
+  const reachedY = taskGroupPointIn(after, held)
   const topEdge = topEdgeIn(after, seat)
-  if (landed === null || topEdge === null) return { anchor: null, laid }
-  return { anchor: taskGroupAnchorIn(after, topEdge + (landed - centerY), seat), laid }
+  if (reachedY === null || topEdge === null) return { anchor: null, laid }
+  return { anchor: taskGroupAnchorIn(after, topEdge + (reachedY - centerY), seat), laid }
 }
 
 interface ZoomWritesLaid {

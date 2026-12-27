@@ -104,8 +104,8 @@ describe('CR-758 -- the manuscript these cases are driven by', () => {
 const SIX_ROWS = ['S-19', 'S-298', 'S-299', 'S-300', 'S-302', 'S-584'] as const
 
 describe('CR-758 case 1 -- T-201 defaults equal the generated constants', () => {
-  it('T-201 S-584 is the key progressMarkerEdgeGap', () => {
-    expect(keyOf('S-584')).toBe('progressMarkerEdgeGap')
+  it('T-201 S-584 is the key progressMarkerEdgeGapPx', () => {
+    expect(keyOf('S-584')).toBe('progressMarkerEdgeGapPx')
   })
 
   it.each(SIX_ROWS)('T-201 %s: the generated value equals the manuscript default', (id) => {
@@ -449,7 +449,7 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
     const ratio = displayRatioAt(scale / 100)
     const gap = T201('S-584') * ratio
     const diameter = T201('S-22') * ratio
-    const labelGap = T201('S-32') * ratio
+    const labelGapPx = T201('S-32') * ratio
     const milestoneGap = T201('S-301') * ratio
     const wide = { x: 100, width: 2000, fitWidth: 2000, nameFloor: 100 }
     const narrow = { x: 100, width: 30, fitWidth: 30, nameFloor: 100 }
@@ -458,14 +458,14 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
     const lp1 = labelLayoutOf('rectangle', wide, 40, diameter, true, wide.x + wide.width, drawnSettings)
     expect(lp1.isFitting, `premise: ${LP('LP-1')}`).toBe(true)
     expect(lp1.markerLeft, LP('LP-1')).toBeCloseTo(wide.x + gap, 6)
-    expect(lp1.nameX, LP('LP-1')).toBeCloseTo(wide.x + gap + diameter + labelGap, 6)
+    expect(lp1.nameX, LP('LP-1')).toBeCloseTo(wide.x + gap + diameter + labelGapPx, 6)
 
     const outward = outwardStartOf(narrow.x + narrow.width, plainTask, 'rectangle', diameter)
     expect(outward, 'premise: no resume icon, so the outward start is the basis end').toBeCloseTo(narrow.x + narrow.width, 6)
     const lp2 = labelLayoutOf('rectangle', narrow, 400, diameter, true, outward, drawnSettings)
     expect(lp2.isFitting, `premise: ${LP('LP-2')}`).toBe(false)
     expect(lp2.markerLeft, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap, 6)
-    expect(lp2.nameX, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap + diameter + labelGap, 6)
+    expect(lp2.nameX, LP('LP-2')).toBeCloseTo(narrow.x + narrow.width + gap + diameter + labelGapPx, 6)
 
     for (const shapeKind of ['arrow', 'dumbbell'] as const) {
       for (const reference of [wide, narrow]) {
@@ -484,9 +484,9 @@ describe('CR-758 case 2 -- T-273 LP-1 / LP-2 / LP-5 / LP-7 and the fits sum', ()
     const ratio = displayRatioAt(scale / 100)
     const gap = T201('S-584') * ratio
     const diameter = T201('S-22') * ratio
-    const labelGap = T201('S-32') * ratio
+    const labelGapPx = T201('S-32') * ratio
     const textWidth = 60
-    const withoutGap = diameter + labelGap + textWidth + T206('S-260')
+    const withoutGap = diameter + labelGapPx + textWidth + T206('S-260')
     const withGap = gap + withoutGap
     const fitsAt = (width: number): boolean =>
       labelLayoutOf('rectangle', { x: 100, width, fitWidth: width, nameFloor: 100 }, textWidth, diameter, true, 100 + width, drawnSettings).isFitting

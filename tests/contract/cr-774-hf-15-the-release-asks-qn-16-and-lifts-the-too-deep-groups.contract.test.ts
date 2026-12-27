@@ -15,7 +15,7 @@ import {
   dragUnder,
   groupsOf,
   idsDeeperThan,
-  landingAt,
+  grabPlacementAt,
   liftMovesAfter,
   moveOf,
   releaseAt,
@@ -43,8 +43,8 @@ const sentenceOf = (language: 'ja' | 'en'): string => {
 // Spec: UF-97, QN-16
 describe('UF-97 -- a release past the limit returns the move and the lifts as one bundle, tagged with QN-16', () => {
   it('H let go at depth 2 under P: one changeDocument with question QN-16, the lifts of H4a and H4b first, then the move', () => {
-    const landing = landingAt('H', 1, under('P1'))
-    expect(landing?.isPastDepthCap).toBe(true)
+    const placement = grabPlacementAt('H', 1, under('P1'))
+    expect(placement?.isPastDepthCap).toBe(true)
     const result = releaseAt('H', 1, under('P1'))
     const action = actionOf(result)
     expect(action?.kind).toBe('changeDocument')
@@ -53,17 +53,17 @@ describe('UF-97 -- a release past the limit returns the move and the lifts as on
     expect(bundles, 'the move and the lifts are ONE bundle, which is one undo step').toHaveLength(1)
     const bundle = bundles[0] ?? []
     const move = bundle[bundle.length - 1]
-    expect(move).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'H', parentTaskGroupId: landing?.parentId })
+    expect(move).toMatchObject({ type: 'moveTaskGroup', taskGroupId: 'H', parentTaskGroupId: placement?.parentId })
     expect(bundle.slice(0, -1).map((one) => [one.type, one.taskGroupId])).toEqual([
       ['moveTaskGroup', 'H4a'],
       ['moveTaskGroup', 'H4b'],
     ])
   })
 
-  it('the bundle lands the same tree as the held move followed by taskGroupLiftMovesAfter', () => {
-    const landing = landingAt('H', 1, under('P1'))
-    expect(landing).not.toBeNull()
-    const settled = landing as NonNullable<typeof landing>
+  it('the bundle places the same tree as the held move followed by taskGroupLiftMovesAfter', () => {
+    const placement = grabPlacementAt('H', 1, under('P1'))
+    expect(placement).not.toBeNull()
+    const settled = placement as NonNullable<typeof placement>
     const moveFirst = [moveOf('H', settled.parentId, settled.order), ...liftMovesAfter('H', settled)]
     const bundle = bundlesOf(releaseAt('H', 1, under('P1')))[0] ?? []
     // Why: by id: applyMoves appends a moved row, so the arrays differ in order while the tree is the same.
@@ -72,11 +72,11 @@ describe('UF-97 -- a release past the limit returns the move and the lifts as on
   })
 
   it('a release within the limit asks nothing and has no lifts', () => {
-    const landing = landingAt('H', 0, under('T4'))
-    expect(landing?.isPastDepthCap).toBe(false)
+    const placement = grabPlacementAt('H', 0, under('T4'))
+    expect(placement?.isPastDepthCap).toBe(false)
     expect(actionOf(releaseAt('H', 0, under('T4')))?.question).toBeUndefined()
     expect(bundlesOf(releaseAt('H', 0, under('T4')))[0]).toHaveLength(1)
-    expect(liftMovesAfter('H', landing as NonNullable<typeof landing>)).toEqual([])
+    expect(liftMovesAfter('H', placement as NonNullable<typeof placement>)).toEqual([])
   })
 })
 
@@ -128,10 +128,10 @@ const CASES: readonly Case[] = [
 ]
 
 function afterTheBundle(held: string, above: string, steps: number): readonly TaskGroupRow[] {
-  const landing = landingAt(held, steps, under(above))
-  if (landing === null) throw new Error('premise: the gap has a landing')
-  const move = moveOf(held, landing.parentId, landing.order)
-  return applyMoves(groupsOf(), [move, ...liftMovesAfter(held, landing)])
+  const placement = grabPlacementAt(held, steps, under(above))
+  if (placement === null) throw new Error('premise: the gap has a placement')
+  const move = moveOf(held, placement.parentId, placement.order)
+  return applyMoves(groupsOf(), [move, ...liftMovesAfter(held, placement)])
 }
 
 // Spec: HF-15, HM-3
@@ -145,15 +145,15 @@ describe('HF-15 -- the lift: group at limit - 1 becomes the parent, straight aft
   })
 
   it('only moves of task groups come back, so a Task stays on the task group that carries it (HM-3)', () => {
-    const landing = landingAt('H', 1, under('P1'))
-    const lifts = liftMovesAfter('H', landing as NonNullable<typeof landing>)
+    const placement = grabPlacementAt('H', 1, under('P1'))
+    const lifts = liftMovesAfter('H', placement as NonNullable<typeof placement>)
     expect(lifts.length).toBeGreaterThan(0)
     expect(lifts.every((one) => one.type === 'moveTaskGroup')).toBe(true)
   })
 
   it('a task group that does not go past the limit is not moved', () => {
-    const landing = landingAt('H', 1, under('P1'))
-    const moved = liftMovesAfter('H', landing as NonNullable<typeof landing>).map((one) => one.taskGroupId)
+    const placement = grabPlacementAt('H', 1, under('P1'))
+    const moved = liftMovesAfter('H', placement as NonNullable<typeof placement>).map((one) => one.taskGroupId)
     expect(moved).toEqual(['H4a', 'H4b'])
     expect(moved).not.toContain('H3')
   })

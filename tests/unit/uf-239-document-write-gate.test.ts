@@ -213,7 +213,7 @@ describe('writeDocument: an accepted write replaces the held document, then tell
     const rig = rigOf()
     writeDocument(rig.parts, [RENAME], FRAME)
     expect(taskNameIn(rig.holder.read().document, G)).toBe('renamed')
-    expect(rig.sent).toContainEqual({ type: 'documentEditLanded', isBackToSavedDocument: false })
+    expect(rig.sent).toContainEqual({ type: 'documentEditApplied', isBackToSavedDocument: false })
     expect(rig.notices).toEqual([])
   })
 
@@ -299,7 +299,7 @@ describe('writeDocument: the gate refuses a write at the wrong moment and the re
     const rig = rigOf({ gesture: true })
     writeDocument(rig.parts, [RENAME], FRAME)
     expect(rig.stampWatermark).not.toHaveBeenCalled()
-    expect(typesOf(rig)).not.toContain('documentEditLanded')
+    expect(typesOf(rig)).not.toContain('documentEditApplied')
   })
 
   it('WS-3: a write the gate refuses by its content is told by a T-233 reason and replaces nothing', () => {
@@ -431,7 +431,7 @@ describe('replaceHeldDocumentAt: a replacement lands in order and fits the scree
       DOCUMENT.documentStamp,
     )
     expect(outcome.ok).toBe(true)
-    expect(typesOf(rig)).toContain('newDocumentLanded')
+    expect(typesOf(rig)).toContain('newDocumentApplied')
     expect(typesOf(rig)).toContain('documentReplacedByOpenOrNew')
     expect(rig.order).toContain('leaveStartupTemplate')
     expect(rig.order).toContain('forgetOpenedFile')
@@ -456,7 +456,7 @@ describe('replaceHeldDocumentAt: a replacement lands in order and fits the scree
     const outcome = replaceHeldDocumentAt(rig.parts, { row: 'RD-1' }, rig.holder.read().document.documentStamp)
     expect(outcome.ok).toBe(true)
     expect(taskNameIn(rig.holder.read().document, G)).not.toBe('renamed')
-    expect(rig.sent).toContainEqual({ type: 'documentEditLanded', isBackToSavedDocument: true })
+    expect(rig.sent).toContainEqual({ type: 'documentEditApplied', isBackToSavedDocument: true })
     expect(typesOf(rig)).not.toContain('documentReplacedByOpenOrNew')
   })
 
@@ -465,7 +465,7 @@ describe('replaceHeldDocumentAt: a replacement lands in order and fits the scree
     writeDocument(rig.parts, [RENAME], FRAME)
     rig.sent.length = 0
     replaceHeldDocumentAt(rig.parts, { row: 'RD-1' }, rig.holder.read().document.documentStamp)
-    expect(rig.sent).toContainEqual({ type: 'documentEditLanded', isBackToSavedDocument: false })
+    expect(rig.sent).toContainEqual({ type: 'documentEditApplied', isBackToSavedDocument: false })
     expect(rig.order).not.toContain('forgetFitForNoPlace')
   })
 

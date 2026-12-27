@@ -126,12 +126,12 @@ const regionsOf = (
   }
   const taskGroupLanesWidth =
     canvas.width -
-    SETTINGS_CONSTANTS.canvasPadding -
+    SETTINGS_CONSTANTS.canvasPaddingPx -
     taskGroupPanelWidthPx -
     PROPERTIES_PANEL_WIDTH -
     screen.scrollbarThickness
   const taskGroupLanesHeight =
-    canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding - screen.scrollbarThickness
+    canvas.height - rulerHeightPx - SETTINGS_CONSTANTS.canvasPaddingPx - screen.scrollbarThickness
   return {
     appHeader: header,
     scheduleCanvas: canvas,

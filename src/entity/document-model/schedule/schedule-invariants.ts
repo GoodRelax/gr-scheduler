@@ -528,19 +528,19 @@ const INVARIANTS: readonly Invariant[] = [
     /** @purity pure */
     find: ({ schedule }) => {
       const rows = documentRowsOf(schedule)
-      const landedOn = new Map<string, string[]>()
-      const landings = new Map<string, Set<unknown>>()
+      const targetColumnsByChild = new Map<string, string[]>()
+      const targetValuesByColumn = new Map<string, Set<unknown>>()
       for (const entry of ENTITY_ROWS) {
         for (const key of entry.foreignKeys) {
-          const columns = landedOn.get(key.child) ?? []
+          const columns = targetColumnsByChild.get(key.child) ?? []
           if (!columns.includes(key.toColumn)) columns.push(key.toColumn)
-          landedOn.set(key.child, columns)
-          landings.set(`${key.child}/${key.toColumn}`, new Set())
+          targetColumnsByChild.set(key.child, columns)
+          targetValuesByColumn.set(`${key.child}/${key.toColumn}`, new Set())
         }
       }
       for (const row of rows.all) {
-        for (const column of landedOn.get(row.entity) ?? []) {
-          landings.get(`${row.entity}/${column}`)?.add(reachColumn(row.held, column))
+        for (const column of targetColumnsByChild.get(row.entity) ?? []) {
+          targetValuesByColumn.get(`${row.entity}/${column}`)?.add(reachColumn(row.held, column))
         }
       }
 
@@ -549,7 +549,7 @@ const INVARIANTS: readonly Invariant[] = [
         for (const key of ROWS_OF_ENTITY.get(row.entity)?.foreignKeys ?? []) {
           const value = reachColumn(row.held, key.fromColumn)
           if (value === null || value === undefined) continue
-          if (landings.get(`${key.child}/${key.toColumn}`)?.has(value) === true) continue
+          if (targetValuesByColumn.get(`${key.child}/${key.toColumn}`)?.has(value) === true) continue
           found.push({
             at: `${row.at}/${key.fromColumn.split('.').join('/')}`,
             what: `no ${key.child} of this document holds ${key.toColumn} `

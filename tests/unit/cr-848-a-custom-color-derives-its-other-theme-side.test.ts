@@ -440,7 +440,7 @@ describe('a command through the document holder with a one-sided custom color', 
 
 describe('opening does not make the document unsaved', () => {
   const landed = {
-    type: 'documentOpenLanded',
+    type: 'documentOpenApplied',
     droppedTaskNames: [],
     missingTaskNames: [],
     reportedCounts: [],

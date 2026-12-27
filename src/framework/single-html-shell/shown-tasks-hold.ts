@@ -10,7 +10,7 @@ import { listsOf, settingsOf, shownTasksRevealWrites } from '../../use-case/edit
 import {
   VISIBILITY_TABLES,
   appliedTablesOf,
-  drawnTaskUidsOf,
+  shownTaskUidsOf,
   isFilteredByChecks,
   jumpViewChangesOf,
   searchViewWithCreated,
@@ -117,14 +117,14 @@ function createdTasksKeeper() {
 // Spec: TV-1, TV-3, TD-8
 // Why: one set per held input, so the picture inputs keep their identity while nothing they read moved (DFC-1820).
 /** @purity non-pure */
-function drawnSetKeeper() {
+function shownSetKeeper() {
   let read: readonly unknown[] = []
   let set: ReadonlySet<number> | null = null
   return /** @purity non-pure */ (schedule: Schedule, tables: TableViewsHeld, reportTaskUids: ReadonlySet<number> | null, created: ReadonlySet<number>) => {
     const inputs = [schedule, tables.searchWindow, tables.delayDiagnosisReportWindow, reportTaskUids, tables.resourceListWindow, created]
     if (inputs.length === read.length && inputs.every((one, at) => one === read[at])) return set
     read = inputs
-    set = drawnTaskUidsOf(schedule, tables.searchWindow, tables.delayDiagnosisReportWindow, reportTaskUids, tables.resourceListWindow, created)
+    set = shownTaskUidsOf(schedule, tables.searchWindow, tables.delayDiagnosisReportWindow, reportTaskUids, tables.resourceListWindow, created)
     return set
   }
 }
@@ -259,26 +259,26 @@ function frameFollowerOf(hands: FrameFollowerHands, windows: HeldTableWindows, v
 export function shownTasksHoldOf(hands: ShownTasksHoldHands, windows: HeldTableWindows, diagnosis: Diagnosis) {
   const viewsOf = tableViewsKeeper()
   const created = createdTasksKeeper()
-  const drawnSetOf = drawnSetKeeper()
+  const shownSetOf = shownSetKeeper()
   const views = (): TableViewsHeld => viewsOf(settingsOf(hands.readHeld().document), created.read())
   const visibilities = (): TableViewsHeld => views()
   const isFiltered = (): boolean => appliedTablesOf(visibilities()).length > 0
   /** @purity non-pure */
-  const drawnSet = (drawn?: Schedule): ReadonlySet<number> | null => {
+  const shownSet = (drawn?: Schedule): ReadonlySet<number> | null => {
     const held = hands.readHeld().document.scheduleData
     const schedule = drawn ?? held
-    return drawnSetOf(schedule, visibilities(), diagnosis.readReportTaskUids(), created.readFor(held, schedule))
+    return shownSetOf(schedule, visibilities(), diagnosis.readReportTaskUids(), created.readFor(held, schedule))
   }
   const writer = tableViewWriterOf(hands, windows, views, { diagnosis, created })
   return {
     ...writer,
     ...frameFollowerOf(hands, windows, views, { diagnosis, created, letGo: writer.letScheduleFilterGo }),
-    drawnSet,
+    shownSet,
     views,
     visibilities,
     appliedTables: (): readonly VisibilityTable[] => appliedTablesOf(visibilities()),
     holdCreatedTasks: (before: Schedule, after: Schedule): void => created.note(before, after, isFiltered()),
-    agentHolder: (): NonNullable<AgentApiSeams['shownTasks']> => agentShownTasksHolderOf(visibilities, { drawnSet, jumpViewWrites: writer.jumpViewWrites }),
+    agentHolder: (): NonNullable<AgentApiSeams['shownTasks']> => agentShownTasksHolderOf(visibilities, { shownSet, jumpViewWrites: writer.jumpViewWrites }),
   }
 }
 
@@ -290,14 +290,14 @@ export type ShownTasksHold = ReturnType<typeof shownTasksHoldOf>
 /** @purity non-pure */
 function agentShownTasksHolderOf(
   visibilities: () => TableViewsHeld,
-  hold: { readonly drawnSet: () => ReadonlySet<number> | null; readonly jumpViewWrites: (taskUid: number) => readonly DocumentCommand[] },
+  hold: { readonly shownSet: () => ReadonlySet<number> | null; readonly jumpViewWrites: (taskUid: number) => readonly DocumentCommand[] },
 ): NonNullable<AgentApiSeams['shownTasks']> {
   return {
     /** @purity non-pure */
     readShownTasks: () => {
-      const drawn = hold.drawnSet()
+      const shown = hold.shownSet()
       const filteringTableWindows = appliedTablesOf(visibilities())
-      return drawn === null ? { filteringTableWindows } : { drawnTaskUids: [...drawn], filteringTableWindows }
+      return shown === null ? { filteringTableWindows } : { drawnTaskUids: [...shown], filteringTableWindows }
     },
     jumpViewWrites: hold.jumpViewWrites,
     holdJumpTarget: () => undefined,

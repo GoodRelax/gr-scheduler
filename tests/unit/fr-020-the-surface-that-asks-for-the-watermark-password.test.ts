@@ -196,7 +196,7 @@ const THEME: ScreenTheme = {
   hue: S_73_HUE,
 }
 
-function drawnOn(language: DisplayLanguage): FakeElement {
+function tasksOnTaskGroup(language: DisplayLanguage): FakeElement {
   const built = stage()
   const surface = domScreenSurface({
     host: built.host,
@@ -230,14 +230,14 @@ describe('FR-020 -- how U-60 is drawn', () => {
   it('draws the answer masked', () => {
     // Why: a field the host masks is what can actually hide the characters; a
     // mask this unit painted would leave them in the tree under it.
-    const typed = descendants(drawnOn('ja')).filter((one) => one.tagName === 'INPUT')
+    const typed = descendants(tasksOnTaskGroup('ja')).filter((one) => one.tagName === 'INPUT')
     expect(typed.length, 'FR-020 asks for one place to type the answer').toBe(1)
     expect(typed[0]?.getAttribute('type')).toBe('password')
   })
 
   // Spec: WM-7
   it('draws the two answers as words, with no shape and no row of table T-109', () => {
-    const drawn = drawnOn('ja')
+    const drawn = tasksOnTaskGroup('ja')
     const answers = descendants(drawn).filter(
       (one) => one.getAttribute('data-confirmation-answer') !== null,
     )
@@ -258,7 +258,7 @@ describe('FR-020 -- how U-60 is drawn', () => {
   // Spec: WM-7, NT-7
   // Why: CR-886 -- y and n go into the password field, so no key answers the buttons and no letter is bold.
   it('draws the first character of each answer in the weight of the rest', () => {
-    const answers = descendants(drawnOn('en')).filter(
+    const answers = descendants(tasksOnTaskGroup('en')).filter(
       (one) => one.getAttribute('data-confirmation-answer') !== null,
     )
     expect(answers.length).toBeGreaterThan(0)
@@ -272,7 +272,7 @@ describe('FR-020 -- how U-60 is drawn', () => {
 
   it('draws the sentence QN-9 holds on the surface itself', () => {
     for (const language of LANGUAGES) {
-      expect(drawnOn(language).textContent).toContain(questionWord(QN_9, language))
+      expect(tasksOnTaskGroup(language).textContent).toContain(questionWord(QN_9, language))
     }
   })
 })

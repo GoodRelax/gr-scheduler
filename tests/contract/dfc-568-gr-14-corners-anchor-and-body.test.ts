@@ -420,13 +420,13 @@ const commentDrawn = (loop: FrameLoop) => {
   return found
 }
 
-const drawnTaskGroup = (loop: FrameLoop, taskGroupId: string): TaskGroupPlacement => {
+const placedTaskGroup = (loop: FrameLoop, taskGroupId: string): TaskGroupPlacement => {
   const found = frameOf(loop).layout.taskGroups.find((one) => one.taskGroupId === taskGroupId)
   if (found === undefined) throw new Error(`the frame drew no task group ${taskGroupId}`)
   return found
 }
 
-const taskGroupsApart = (loop: FrameLoop, from: string, to: string): number => drawnTaskGroup(loop, to).y - drawnTaskGroup(loop, from).y
+const taskGroupsApart = (loop: FrameLoop, from: string, to: string): number => placedTaskGroup(loop, to).y - placedTaskGroup(loop, from).y
 
 const storedOf = (loop: FrameLoop, list: 'highlightBoxes' | 'commentBoxes', id: string): Record<string, unknown> => {
   const boxes = (loop.document().scheduleData as unknown as Record<string, readonly Record<string, unknown>[]>)[list]
@@ -508,10 +508,10 @@ function releaseAt(built: Stage, press: Point, to: Point): void {
 const dayLeftX = (built: Stage, startDay: number, d: number): number =>
   highlightRect(built.loop).x + (d - startDay) * pxPerDay(built.loop)
 
-const bandTop = (loop: FrameLoop, taskGroupId: string): number => drawnTaskGroup(loop, taskGroupId).y
+const bandTop = (loop: FrameLoop, taskGroupId: string): number => placedTaskGroup(loop, taskGroupId).y
 
 const bandBottom = (loop: FrameLoop, taskGroupId: string): number => {
-  const taskGroup = drawnTaskGroup(loop, taskGroupId)
+  const taskGroup = placedTaskGroup(loop, taskGroupId)
   return taskGroup.y + taskGroup.height
 }
 
@@ -665,21 +665,21 @@ describe('DFC-568 premises: the clauses and the fixture still read this way', ()
 
   it('the task groups are drawn one above the other in tree order, each taller than two margins', () => {
     const built = stage()
-    const ys = [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_D, TASK_GROUP_E, TASK_GROUP_F].map((id) => drawnTaskGroup(built.loop, id).y)
+    const ys = [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_D, TASK_GROUP_E, TASK_GROUP_F].map((id) => placedTaskGroup(built.loop, id).y)
     expect([...ys].sort((a, b) => a - b)).toEqual(ys)
     for (const id of [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_D, TASK_GROUP_E, TASK_GROUP_F]) {
-      expect(drawnTaskGroup(built.loop, id).height).toBeGreaterThan(2 * S_230)
+      expect(placedTaskGroup(built.loop, id).height).toBeGreaterThan(2 * S_230)
     }
   })
 
   it('the folded fixture hides C1 and C2 from the screen, and the pinned fixture draws F above A', () => {
     const folded = stage({ taskGroups: FOLDED_TASK_GROUPS, range: { ...DEFAULT_RANGE, firstTaskGroupId: TASK_GROUP_A, lastTaskGroupId: TASK_GROUP_B } })
-    const drawnIds = frameOf(folded.loop).layout.taskGroups.map((one) => one.taskGroupId)
-    expect(drawnIds).not.toContain(TASK_GROUP_C1)
-    expect(drawnIds).not.toContain(TASK_GROUP_C2)
-    expect(drawnIds).toContain(TASK_GROUP_D)
+    const onScreenIds = frameOf(folded.loop).layout.taskGroups.map((one) => one.taskGroupId)
+    expect(onScreenIds).not.toContain(TASK_GROUP_C1)
+    expect(onScreenIds).not.toContain(TASK_GROUP_C2)
+    expect(onScreenIds).toContain(TASK_GROUP_D)
     const pinned = stage({ pinned: [TASK_GROUP_F] })
-    expect(drawnTaskGroup(pinned.loop, TASK_GROUP_F).y).toBeLessThan(drawnTaskGroup(pinned.loop, TASK_GROUP_A).y)
+    expect(placedTaskGroup(pinned.loop, TASK_GROUP_F).y).toBeLessThan(placedTaskGroup(pinned.loop, TASK_GROUP_A).y)
   })
 })
 
@@ -799,7 +799,7 @@ describe('DFC-568 T-246 HB-3: the body moves vertically by drawn task groups', (
 
   it(`${HB_3_FOLDED} -- two drawn task groups down across a folded group lands on C and D`, () => {
     const built = stage({ taskGroups: FOLDED_TASK_GROUPS, range: { ...DEFAULT_RANGE, firstTaskGroupId: TASK_GROUP_A, lastTaskGroupId: TASK_GROUP_B } })
-    const inTaskGroupB = drawnTaskGroup(built.loop, TASK_GROUP_B)
+    const inTaskGroupB = placedTaskGroup(built.loop, TASK_GROUP_B)
     const box = highlightRect(built.loop)
     dragTo(built, onTheLeftFrame(box, inTaskGroupB.y + inTaskGroupB.height / 2), 0, taskGroupsApart(built.loop, TASK_GROUP_B, TASK_GROUP_D))
     expectRange(built.loop, { start: 6, end: 16, top: TASK_GROUP_C, bottom: TASK_GROUP_D }, 'HB-3 across the fold')
@@ -875,7 +875,7 @@ describe('DFC-568 T-246 HB-5: a corner moved vertically takes the task group gap
   it(`${HB_5_TASK_GROUPS} -- top-left released in the upper half of task group C takes the B/C gap, so C..D`, () => {
     const built = stage()
     const press = justInside(built.loop, 'top-left')
-    const c = drawnTaskGroup(built.loop, TASK_GROUP_C)
+    const c = placedTaskGroup(built.loop, TASK_GROUP_C)
     releaseAt(built, press, { x: press.x, y: c.y + c.height / 4 })
     expectRange(built.loop, { start: 6, end: 16, top: TASK_GROUP_C, bottom: TASK_GROUP_D }, 'HB-5 upper half')
   })
@@ -883,7 +883,7 @@ describe('DFC-568 T-246 HB-5: a corner moved vertically takes the task group gap
   it(`${HB_5_TASK_GROUPS} -- top-left released in the lower half of task group C takes the C/D gap, so D..D`, () => {
     const built = stage()
     const press = justInside(built.loop, 'top-left')
-    const c = drawnTaskGroup(built.loop, TASK_GROUP_C)
+    const c = placedTaskGroup(built.loop, TASK_GROUP_C)
     releaseAt(built, press, { x: press.x, y: c.y + (3 * c.height) / 4 })
     expectRange(built.loop, { start: 6, end: 16, top: TASK_GROUP_D, bottom: TASK_GROUP_D }, 'HB-5 lower half')
   })
@@ -891,7 +891,7 @@ describe('DFC-568 T-246 HB-5: a corner moved vertically takes the task group gap
   it(`${HB_5_TASK_GROUPS} -- bottom-right released in the lower half of task group E takes the E/F gap, so B..E`, () => {
     const built = stage()
     const press = justInside(built.loop, 'bottom-right')
-    const e = drawnTaskGroup(built.loop, TASK_GROUP_E)
+    const e = placedTaskGroup(built.loop, TASK_GROUP_E)
     releaseAt(built, press, { x: press.x, y: e.y + (3 * e.height) / 4 })
     expectRange(built.loop, { start: 6, end: 16, top: TASK_GROUP_B, bottom: TASK_GROUP_E }, 'HB-5 bottom corner lower half')
   })
@@ -899,7 +899,7 @@ describe('DFC-568 T-246 HB-5: a corner moved vertically takes the task group gap
   it(`${HB_5_TIE} -- top-left released at the exact middle of task group C takes the lower gap, so D..D`, () => {
     const built = stage()
     const press = justInside(built.loop, 'top-left')
-    const c = drawnTaskGroup(built.loop, TASK_GROUP_C)
+    const c = placedTaskGroup(built.loop, TASK_GROUP_C)
     releaseAt(built, press, { x: press.x, y: c.y + c.height / 2 })
     expectRange(built.loop, { start: 6, end: 16, top: TASK_GROUP_D, bottom: TASK_GROUP_D }, 'HB-5 tie')
   })
@@ -1050,7 +1050,7 @@ const ANCHOR_DAY = 22
 const dayColumnLeft = (built: Stage, d: number): number => dayLeftX(built, START_OF(DEFAULT_RANGE), d)
 
 const bandCenter = (loop: FrameLoop, taskGroupId: string): number => {
-  const taskGroup = drawnTaskGroup(loop, taskGroupId)
+  const taskGroup = placedTaskGroup(loop, taskGroupId)
   return taskGroup.y + taskGroup.height / 2
 }
 
@@ -1137,7 +1137,7 @@ describe('DFC-568 JDG-72 premises: the anchor clauses read verbatim', () => {
     const built = stage()
     expect(S_230).toBeLessThan(pxPerDay(built.loop) / 2)
     for (const id of [TASK_GROUP_A, TASK_GROUP_B, TASK_GROUP_C, TASK_GROUP_D, TASK_GROUP_E, TASK_GROUP_F]) {
-      expect(S_230, `task group ${taskGroupLetter(id)}`).toBeLessThan(drawnTaskGroup(built.loop, id).height / 2)
+      expect(S_230, `task group ${taskGroupLetter(id)}`).toBeLessThan(placedTaskGroup(built.loop, id).height / 2)
     }
     expectAnchor(built.loop, { day: ANCHOR_DAY, row: TASK_GROUP_F }, 'fixture')
     expect(Math.abs(dayColumnLeft(built, 7) - dayColumnLeft(built, 6) - pxPerDay(built.loop))).toBeLessThanOrEqual(WIDTH_SLACK)

@@ -125,7 +125,7 @@ describe('FR-017 with table T-205 -- S-83 and S-84 are the edges where the label
   it('the manuscript values reach the built constants (rule 04 section 2: change one value, a test goes red)', () => {
     expect(SETTINGS_CONSTANTS.rulerTierPxPerDayMonth, 'S-83 (MUST) "the thresholds are fixed values"').toBe(S_83)
     expect(SETTINGS_CONSTANTS.rulerTierPxPerDayWeek, 'S-84 (MUST) "the thresholds are fixed values"').toBe(S_84)
-    expect(SETTINGS_CONSTANTS.fontMin, 'FR-017 (MUST) "this 12 agrees with S-8"').toBe(S_8)
+    expect(SETTINGS_CONSTANTS.fontMinPx, 'FR-017 (MUST) "this 12 agrees with S-8"').toBe(S_8)
   })
 
   it('walks table T-238: every tier row has one tier the ruler can fall in', () => {

@@ -40,7 +40,7 @@ const taskGroupTitle = (taskGroupId: string): TaskGroupTitle => ({
   taskGroupId,
   depth: 1,
   ...taskGroupNameFont(1),
-  indentPx: SETTINGS_CONSTANTS['taskGroupTitleIndent'] as number,
+  indentPx: SETTINGS_CONSTANTS['taskGroupTitleIndentPx'] as number,
   box: { x: 0, y: 40, width: 170, height: 29 },
   label: taskGroupId,
   wholeLabel: taskGroupId,

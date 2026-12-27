@@ -244,7 +244,7 @@ const exportSettingsOf = (visible: boolean): DocumentSettings => settingsOf(visi
 const EXPORT_REGIONS: ScreenRegions = (() => {
   const canvasHeight = EXPORT_SCREEN.height - EXPORT_SCREEN.appHeaderHeight
   const rulerHeightPx = rulerHeightPxOf({ ...SETTINGS_CONSTANTS, ...exportSettingsOf(true) })
-  const taskGroupLanesWidth = EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPadding - PANEL_WIDTH
+  const taskGroupLanesWidth = EXPORT_SCREEN.width - SETTINGS_CONSTANTS.canvasPaddingPx - PANEL_WIDTH
   return {
     appHeader: { x: 0, y: 0, width: EXPORT_SCREEN.width, height: EXPORT_SCREEN.appHeaderHeight },
     scheduleCanvas: { x: 0, y: EXPORT_SCREEN.appHeaderHeight, width: EXPORT_SCREEN.width, height: canvasHeight },
@@ -255,7 +255,7 @@ const EXPORT_REGIONS: ScreenRegions = (() => {
       x: PANEL_WIDTH,
       y: EXPORT_SCREEN.appHeaderHeight + rulerHeightPx,
       width: taskGroupLanesWidth,
-      height: canvasHeight - rulerHeightPx - SETTINGS_CONSTANTS.canvasPadding,
+      height: canvasHeight - rulerHeightPx - SETTINGS_CONSTANTS.canvasPaddingPx,
     },
   }
 })()

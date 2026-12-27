@@ -48,14 +48,14 @@ const rowIn = (table: Readonly<Record<string, string>>, what: string, name: unkn
 }
 
 // Why: an unknown name throws, so a renamed finding cannot slip past a count by row.
-export const findingRowOfName = (name: unknown): string => rowIn(ROW_OF_FINDING, 'finding', name)
+export const findingReasonRowOfName = (name: unknown): string => rowIn(ROW_OF_FINDING, 'finding', name)
 export const markRowOfName = (name: unknown): string => rowIn(ROW_OF_MARK, 'mark', name)
 export const causeRowOfName = (name: unknown): string => rowIn(ROW_OF_CAUSE, 'wall cause', name)
 
 // Spec: T-373
 // Why: each T-373 fix row answers one finding row: VC-n is FA-n, VS-n is FA-(15 + n), VO-n is FA-(21 + n).
 export const fixRowOfName = (name: unknown): string => {
-  const [, table, at] = /^(VC|VS|VO)-(\d+)$/.exec(findingRowOfName(name)) ?? []
+  const [, table, at] = /^(VC|VS|VO)-(\d+)$/.exec(findingReasonRowOfName(name)) ?? []
   const offset = table === 'VS' ? 15 : table === 'VO' ? 21 : 0
   return `FA-${String(Number(at) + offset)}`
 }

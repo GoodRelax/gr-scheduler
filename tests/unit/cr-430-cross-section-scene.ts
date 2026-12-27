@@ -21,7 +21,7 @@ import { geometryFromLayout } from '../../src/entity/layout-engine/schedule-geom
 import {
   layoutFromSchedule,
   taskPlacement,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { bare, specTable } from '../contract/spec-table'
@@ -99,16 +99,16 @@ export const THIN_STROKE = S_304 * RATIO
 export const THIN_HEAD_LENGTH = S_305 * RATIO
 export const THIN_HEAD_HEIGHT = S_306 * RATIO
 export const SPAN_DOT = S_307 * RATIO
-export const LABEL_PAD = S_31 * RATIO
+export const LABEL_PAD_PX = S_31 * RATIO
 export const LABEL_GAP = S_32 * RATIO
 export const MILESTONE_NAME_GAP = S_301 * RATIO
 export const ASSIGNEE_GAP = S_302 * RATIO
-export const FONT_MIN = S_8 * RATIO
+export const FONT_MIN_PX = S_8 * RATIO
 
 // Spec: XS-4
 export const tierOneFontOf = (planHeight: number, shapeKind: string): number => {
   const band = planHeight * (shapeKind === 'endpointSpan' ? S_16 : S_15)
-  return Math.max(band * S_5 * S_7 * S_9, FONT_MIN)
+  return Math.max(band * S_5 * S_7 * S_9, FONT_MIN_PX)
 }
 
 export const EPS = 1e-6
@@ -347,7 +347,7 @@ export interface DrawWish {
 export interface Scene {
   readonly settings: DocumentSettings
   readonly geometry: unknown
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly drawn: readonly DrawnTask[]
   readonly placedOf: (taskUid: number) => Placed
   readonly taskOf: (taskUid: number) => DrawnTask

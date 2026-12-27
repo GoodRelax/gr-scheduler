@@ -86,8 +86,8 @@ const eventOf = (type: string): SessionEvent => ({ type }) as unknown as Session
 // Why: the four moments IMPS-979 names -- a save, an open that replaces, a new start, the start-up -- as T-290 names their events.
 const MARK_DROPPING = [
   { moment: 'a save', type: 'documentFileSaved' },
-  { moment: 'an open that replaces', type: 'documentOpenLanded' },
-  { moment: 'a new start', type: 'newDocumentLanded' },
+  { moment: 'an open that replaces', type: 'documentOpenApplied' },
+  { moment: 'a new start', type: 'newDocumentApplied' },
   { moment: 'the start-up', type: 'startupDocumentHeld' },
 ]
 
@@ -106,7 +106,7 @@ describe('savedDocumentAfter: the document held when the unsaved edits end is th
     expect(savedDocumentAfter(eventOf(type), EDITS_UNSAVED, HELD, KEPT)).toBe(KEPT)
   })
 
-  it.each(['documentEditLanded', 'noticeRaised', 'objectsPicked'])(
+  it.each(['documentEditApplied', 'noticeRaised', 'objectsPicked'])(
     'after %s, an event that drops no unsaved mark, the kept document stays even with nothing unsaved',
     (type) => {
       expect(savedDocumentAfter(eventOf(type), NOTHING_UNSAVED, HELD, KEPT)).toBe(KEPT)

@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { DisplayLanguage, PropertyControl, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { baseChangeCommandsOf } from '../../src/framework/single-html-shell/field-entry'
+import { baseChangeCommandsOfDraft } from '../../src/framework/single-html-shell/field-entry'
 import type { DocumentCommand } from '../../src/use-case/apply-document-change/apply-document-change'
-import { baseChangeCommandOf, baseTimeZonesAfterChange } from '../../src/use-case/edit-document/edit-document-settings'
+import { baseChangeCommandsOf, baseTimeZonesAfterChange } from '../../src/use-case/edit-document/edit-document-settings'
 import {
   ALL_KEYS,
   REQUIREMENTS,
@@ -323,7 +323,7 @@ describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
     ['keepGlobalTime', ['-08:00', fixedView('+09:00')]],
     ['keepLocalTime', ['+09:00', SAME_AS_DATA]],
   ] as const)('%s: the commands write in one step, and one undo restores both zones', (way, after) => {
-    const commands = baseChangeCommandsOf({ chosenRegion: 'UTC+09:00', chosenWay: way }, bench) as readonly DocumentCommand[]
+    const commands = baseChangeCommandsOfDraft({ chosenRegion: 'UTC+09:00', chosenWay: way }, bench) as readonly DocumentCommand[]
     const once = written(heldOf(bench), commands)
     expect([once.document.scheduleData.scheduleDataTimeZone.utcOffset, once.document.documentSettings?.viewTimeZone]).toEqual(after)
     expect(once.history.done).toHaveLength(1)
@@ -331,8 +331,8 @@ describe(`the base change commands -- ${FR_156_ONE_WRITE}`, () => {
     expect([back.document.scheduleData.scheduleDataTimeZone.utcOffset, back.document.documentSettings?.viewTimeZone]).toEqual(['-08:00', fixedView('+05:30')])
   })
 
-  it('baseChangeCommandOf returns a list (one write), and a daylight key as the schedule data zone is refused by the edit', () => {
-    const commands = baseChangeCommandOf({ scheduleDataTimeZone: 'UTC-08:00', viewTimeZone: null }, 'UTC-07:00 DST', 'keepLocalTime')
+  it('baseChangeCommandsOf returns a list (one write), and a daylight key as the schedule data zone is refused by the edit', () => {
+    const commands = baseChangeCommandsOf({ scheduleDataTimeZone: 'UTC-08:00', viewTimeZone: null }, 'UTC-07:00 DST', 'keepLocalTime')
     expect(Array.isArray(commands)).toBe(true)
     expect(planned(heldOf(benchOf(TASKS)), commands as readonly DocumentCommand[]).ok).toBe(false)
   })

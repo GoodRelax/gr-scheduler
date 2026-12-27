@@ -10,7 +10,7 @@ import {
   cellOf,
   commandsOf,
   documentOf,
-  findingRowsOf,
+  findingReasonRowsOf,
   heldOf,
   proposed,
   seam,
@@ -21,7 +21,7 @@ import {
   type Loose,
   type TaskSpec,
 } from './cr-731-stage'
-import { findingRowOfName, propertyRowOfName } from './cr-919-rows-of-names'
+import { findingReasonRowOfName, propertyRowOfName } from './cr-919-rows-of-names'
 import { specTable } from './spec-table'
 
 const SS = 3
@@ -213,7 +213,7 @@ function choiceCountOf(one: RowCase): number {
 }
 
 function rowOf(rows: readonly FixRow[], one: RowCase): FixRow {
-  const found = rows.filter((row) => findingRowOfName(row['findingReason']) === one.viewpoint && row.taskUid === one.taskUid)
+  const found = rows.filter((row) => findingReasonRowOfName(row['findingReason']) === one.viewpoint && row.taskUid === one.taskUid)
   expect(found.map((row) => row.fixRow), `${one.viewpoint} on task ${String(one.taskUid)}`).toEqual([one.fixRow])
   return found[0] as FixRow
 }
@@ -231,7 +231,7 @@ describe('T-373 -- the cases cover every fix row of the table', () => {
 describe('T-373 -- every fix row reaches the proposal table with its fix type and its choices', () => {
   it.each(CASES)('$fixRow: given a document that raises $viewpoint, the row is offered with the fix type of T-373', (one) => {
     const document = one.make()
-    expect(findingRowsOf(document), 'the document premise').toContain(one.viewpoint)
+    expect(findingReasonRowsOf(document), 'the document premise').toContain(one.viewpoint)
     const row = rowOf(proposed(document), one)
     const kind = fixKindOf(one.fixRow)
     expect(row.fixKind, `${one.fixRow} was formed as ${row.fixKind}; T-373 says ${kind}`).toBe(kind)
@@ -311,7 +311,7 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
     expect(milestone['start']).toBe(S('05-17'))
     expect(milestone['finish']).toBe(S('05-17'))
     expect(taskIn(next, 1)['actualFinish'], 'the predecessor is left unfinished').toBeUndefined()
-    expect(findingRowsOf(next)).not.toContain('VC-14')
+    expect(findingReasonRowsOf(next)).not.toContain('VC-14')
   })
 
   it('one undo step brings the milestone actuals back', () => {
@@ -324,7 +324,7 @@ describe('FA-14 -- a milestone finished before its predecessor: clear the milest
   it('the fix log row keeps the before and after of the cleared actuals', () => {
     const { rows } = chosen('clearMilestoneActuals')
     const log = seam('delayFixLogRowsOf')(rows, '2027-06-01T09:00:00', { type: 'user' }) as readonly Loose[]
-    const entry = log.find((one) => findingRowOfName(one['findingReason']) === 'VC-14')
+    const entry = log.find((one) => findingReasonRowOfName(one['findingReason']) === 'VC-14')
     expect(entry).toMatchObject({
       taskUid: 2,
       before: { type: 'dateTimes', dateTimes: [S('05-17'), S('05-17')] },
@@ -355,7 +355,7 @@ describe('FA-7 -- pause values on a task that also has an actual finish and no a
 
   it('given VC-6 and VC-7 on one task, the FA-7 row is by hand: no choice, no command, no box, and it opens PR-4', () => {
     const document = PAUSED_AND_FINISHED()
-    expect(findingRowsOf(document), 'the document premise').toEqual(expect.arrayContaining(['VC-6', 'VC-7']))
+    expect(findingReasonRowsOf(document), 'the document premise').toEqual(expect.arrayContaining(['VC-6', 'VC-7']))
     const row = rowOf(proposed(document), FA_7)
     expect(row.fixKind).toBe('byHand')
     expect(row.choices ?? []).toEqual([])
@@ -379,7 +379,7 @@ describe('FA-7 -- pause values on a task that also has an actual finish and no a
     expect(task['actualStart']).toBe(S('05-10'))
     expect(task['actualFinish']).toBe(F('05-14'))
     expect(task['stop']).toBeUndefined()
-    expect(findingRowsOf(next)).not.toEqual(expect.arrayContaining(['VC-6']))
-    expect(findingRowsOf(next)).not.toContain('VC-7')
+    expect(findingReasonRowsOf(next)).not.toEqual(expect.arrayContaining(['VC-6']))
+    expect(findingReasonRowsOf(next)).not.toContain('VC-7')
   })
 })

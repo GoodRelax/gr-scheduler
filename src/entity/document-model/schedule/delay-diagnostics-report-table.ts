@@ -260,7 +260,7 @@ export interface DelayFixWords {
   readonly empty: string
   readonly suggested: string
   readonly choosePlaceholder: string
-  readonly openFieldHint: string
+  readonly openPropertyRowHint: string
   readonly cascadePrefix: string
   readonly readOnlyReason: string
   readonly fixKindOf: (fixKind: DelayFixKind) => string
@@ -417,7 +417,7 @@ function proposalAfterText(row: FixProposalRow, words: DelayFixWords): string {
   if (row.refusalReason === 'readOnly') return words.readOnlyReason
   switch (row.fixType) {
     case 'byHand':
-      return words.openFieldHint
+      return words.openPropertyRowHint
     case 'choose': {
       const chosen = row.choices.find((one) => one.key === row.chosenChoiceKey)
       return chosen === undefined ? words.choosePlaceholder : words.choiceOf(chosen, row.findingReason)

@@ -160,7 +160,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     endEntryRepeat: vi.fn(),
     isTooltipStanding: () => on.tooltip === true,
     readShownNotices: () => options.shownNotices ?? [],
-    openField: vi.fn(),
+    openPropertyRow: vi.fn(),
     answerSettledEntry: vi.fn(() => false),
     carryOutAction,
     showDisplayScaleMessage: vi.fn(),

@@ -12,7 +12,7 @@ import { geometryInView, scheduleGeometryOf } from '../../entity/layout-engine/s
 import {
   fixedFitSpanOf,
   layoutFromSchedule,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   displayScaleFractionOf,
@@ -55,7 +55,7 @@ export type ExportSceneWithCapStop = ExportScene & { readonly capStopTaskGroupId
 interface ExportView {
   readonly regions: ScreenRegions
   readonly settings: DocumentSettings
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly dualCursor: ReturnType<typeof dualCursorDatesIn>
 }
 
@@ -144,12 +144,12 @@ function spanExportViewOf(
 // Spec: FR-025, IX-12, IMPS-949, IMPS-950
 /** @purity non-pure */
 function exportViewNow(parts: FrameLoopParts, document: Document): ExportView {
-  const framed = spanExportViewOf(document, parts.shownTasks.drawnSet())
+  const framed = spanExportViewOf(document, parts.shownTasks.shownSet())
   // Trap: the held answer, not a fresh fit, or the export is laid out at a zoom the screen
   // is not showing.
   const heldSettingsAt = (regions: ScreenRegions): DocumentSettings =>
     parts.heldViewPlace.viewSettingsOnce(document, settingsOf(document), regions).settings
-  return framed ?? screenExportViewOf(document, parts.readEnvironment(), heldSettingsAt, parts.shownTasks.drawnSet(), dualCursorDatesIn(parts.readSession()))
+  return framed ?? screenExportViewOf(document, parts.readEnvironment(), heldSettingsAt, parts.shownTasks.shownSet(), dualCursorDatesIn(parts.readSession()))
 }
 
 /** @purity semi-pure-mutable */

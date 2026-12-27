@@ -233,10 +233,10 @@ RETIRED = {'FR-050', 'T-030',
            'GR-9', 'GR-12', 'GR-13', 'GR-15', 'GR-17', 'GR-18',
            # Table T-240 kept its drawing rules and lost the four that spoke
            # about grabbing; table T-243 kept only OR-2.
-           'DM-13', 'OR-1', 'OR-3',
+           'DM-5', 'DM-6', 'DM-10', 'DM-13', 'OR-1', 'OR-3', 'OR-4', 'OR-5', 'OR-6',
            # LF-4 held the dependency line's run as one value derived from the
            # arrow head. The run is now two settings rows of its own
-           # (dependencyLeadOut / dependencyLeadIn), so the formula row has
+           # (dependencyLeadOutPx / dependencyLeadInPx), so the formula row has
            # nothing left to compute.
            'LF-4',
            # The settings rows and the saved-format keys the new tables replaced.

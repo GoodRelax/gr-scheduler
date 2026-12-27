@@ -97,7 +97,7 @@ const road = (body: Asking): TakeIn => body as unknown as TakeIn
 describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road asks a person (AV-15)', () => {
   // Spec: IMPS-904, IMPS-905
   it('AM-8: a road that asks and has not settled -> { isAccepted: true, pendingQuestion: "openAsQuestion", stamp } without waiting for the road', async () => {
-    let finish: (landing: unknown) => void = () => undefined
+    let finish: (applied: unknown) => void = () => undefined
     const api = agentApiMembers(
       wiringWith(
         road(
@@ -140,7 +140,7 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
   })
 
   it('AM-8: the road settling after it asked changes nothing already answered, and does not throw', async () => {
-    let finish: (landing: unknown) => void = () => undefined
+    let finish: (applied: unknown) => void = () => undefined
     const api = agentApiMembers(
       wiringWith(
         road(
@@ -170,8 +170,8 @@ describe('CR-796 AM-8 / AG-12 (6): importDocument returns at once when the road 
   })
 
   it('AM-8: a road that settles with a refusal without asking -> { isAccepted: false, refusal }, no "pendingQuestion"', async () => {
-    const landing = { landed: false, refusals: [] }
-    const api = agentApiMembers(wiringWith(road(async () => landing)))
+    const applied = { applied: false, refusals: [] }
+    const api = agentApiMembers(wiringWith(road(async () => applied)))
     const outcome = (await api.importDocument(startingDocument())) as unknown as Json
     expect(outcome).not.toHaveProperty('pendingQuestion')
     expect(outcome['isAccepted']).toBe(false)

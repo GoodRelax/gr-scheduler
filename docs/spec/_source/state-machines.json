@@ -1649,7 +1649,7 @@
      "carries": []
     },
     {
-     "key": "timeShiftLanded",
+     "key": "timeShiftApplied",
      "source": {
       "kind": "effectResult",
       "rows": [
@@ -1700,7 +1700,7 @@
      "carries": []
     },
     {
-     "key": "wholeScheduleShiftLanded",
+     "key": "wholeScheduleShiftApplied",
      "source": {
       "kind": "effectResult",
       "rows": [
@@ -2686,7 +2686,7 @@
        "ja": "`openedFileName` を書き換える（名が運ばれたときだけ）"
       }
      },
-     "documentOpenLanded": [
+     "documentOpenApplied": [
       {
        "guard": [
         {
@@ -2738,7 +2738,7 @@
        "ja": "`droppedTaskNames` と `missingTaskNames` と `exceptionDaysWithUnreadTimes` と `reportedCounts` を空にする"
       }
      },
-     "newDocumentLanded": {
+     "newDocumentApplied": {
       "evidence": [
        "FR-095",
        "FR-101",
@@ -3094,7 +3094,7 @@
        "FR-023"
       ],
       "note": {
-       "ja": "読めない・選ばなかった・検証が拒んだ・読み直す相手が無い・着地を拒まれた（告げるのは副作用の中身）"
+       "ja": "読めない・選ばなかった・検証が拒んだ・読み直す相手が無い・反映を拒まれた（告げるのは副作用の中身）"
       }
      },
      "carries": []
@@ -3175,7 +3175,7 @@
      "carries": []
     },
     {
-     "key": "documentOpenLanded",
+     "key": "documentOpenApplied",
      "source": {
       "kind": "effectResult",
       "rows": [
@@ -3186,7 +3186,7 @@
        "OP-14"
       ],
       "note": {
-       "ja": "インポートが着地した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る"
+       "ja": "`GRS` がインポートを文書に反映した。起動時に渡された文書を読み終えたとき（`OP-14`）も、`reportedCounts` を運ぶために送る"
       }
      },
      "carries": [
@@ -3222,7 +3222,7 @@
         "U-62"
        ],
        "note": {
-        "ja": "インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）と `insertedValues`（理由の文に差し込む値。差し込み先の名と字の組で、差し込む値を持たない理由では無い）の組の列。`RS-112` は `zone`・`place`・`value`・`converted`、`RS-113` は `fromZone`・`zone` を運ぶ（`count` は `RS-112` では換算した値の個数、`RS-113` では文書のタイムゾーンの差で換算した値の個数で、0 の理由を並べないために数え、`RS-113` の文には出さない）。`RS-115` は `items` を運ぶ —— 違っていた基本情報の項目の行 ID（`PF-1`〜`PF-6` と `PF-8`）を 表 T-224 の行の順に `,` でつないだ字で、画面が辞書の `documentInfoItems` の語に引き、日本語は「、」、英語は「, 」でつないで文に差し込む（`count` は違っていた項目の数で、文には出さない）。相乗りする理由は同じ理由に数える。着地しなかったインポートの件数は運ばない"
+        "ja": "インポートの中で上がった、表 T-233 の表示の仕方が「`U-62` に並べる」の理由と件数 —— `reason`（表 T-233 の行）と `count`（件数）と `insertedValues`（理由の文に差し込む値。差し込み先の名と字の組で、差し込む値を持たない理由では無い）の組の列。`RS-112` は `zone`・`place`・`value`・`converted`、`RS-113` は `fromZone`・`zone` を運ぶ（`count` は `RS-112` では換算した値の個数、`RS-113` では文書のタイムゾーンの差で換算した値の個数で、0 の理由を並べないために数え、`RS-113` の文には出さない）。`RS-115` は `items` を運ぶ —— 違っていた基本情報の項目の行 ID（`PF-1`〜`PF-6` と `PF-8`）を 表 T-224 の行の順に `,` でつないだ字で、画面が辞書の `documentInfoItems` の語に引き、日本語は「、」、英語は「, 」でつないで文に差し込む（`count` は違っていた項目の数で、文には出さない）。相乗りする理由は同じ理由に数える。`GRS` が文書に反映しなかったインポートの件数は運ばない"
        }
       },
       {
@@ -3329,7 +3329,7 @@
      "carries": []
     },
     {
-     "key": "documentEditLanded",
+     "key": "documentEditApplied",
      "source": {
       "kind": "effectResult",
       "rows": [
@@ -3357,7 +3357,7 @@
      ]
     },
     {
-     "key": "newDocumentLanded",
+     "key": "newDocumentApplied",
      "source": {
       "kind": "effectResult",
       "rows": [
@@ -3404,7 +3404,7 @@
       "FR-100"
      ],
      "note": {
-      "ja": "「元に戻す」・やり直しの着地で、文書が印を下ろした時点の文書そのものに戻ったかは、呼び手が判じて運ぶ"
+      "ja": "「元に戻す」・やり直しの反映で、文書が印を下ろした時点の文書そのものに戻ったかは、呼び手が判じて運ぶ"
      }
     },
     {
@@ -3520,7 +3520,7 @@
      "IN-5b"
     ],
     "transitions": {
-     "creationLanded": {
+     "creationApplied": {
       "guard": [
        {
         "name": "isCreatedTask",
@@ -3566,7 +3566,7 @@
      ]
     },
     {
-     "key": "creationLanded",
+     "key": "creationApplied",
      "source": {
       "kind": "effectResult",
       "rows": [
@@ -3576,7 +3576,7 @@
        "HF-17"
       ],
       "note": {
-       "ja": "作る書き込みが着地し、作ったものが文書に在る"
+       "ja": "作る書き込みが文書に反映され、作ったものが文書に在る"
       }
      },
      "carries": [
@@ -3678,7 +3678,7 @@
        "FR-072"
       ],
       "note": {
-       "ja": "選択。作ったものを選んだ変化は `creationLanded` が運ぶので送らない"
+       "ja": "選択。作ったものを選んだ変化は `creationApplied` が運ぶので送らない"
       }
      },
      "carries": []
@@ -3878,7 +3878,7 @@
        "CY-8"
       ],
       "note": {
-       "ja": "対象を選ぶ押下・範囲・`Shift` での増減・全選択・端のドラッグで絞ること。新しい選択は呼び手（入力の翻訳係）が組み、値が変わったときだけ送る。⭐ `Ctrl` ドラッグのコピー（表 T-308 の `CY-8`）だけは、コピーが着地したあとに殻が組んで送る —— コピーの `UID` は書き込みが払い出す"
+       "ja": "対象を選ぶ押下・範囲・`Shift` での増減・全選択・端のドラッグで絞ること。新しい選択は呼び手（入力の翻訳係）が組み、値が変わったときだけ送る。⭐ `Ctrl` ドラッグのコピー（表 T-308 の `CY-8`）だけは、コピーが文書に反映されたあとに殻が組んで送る —— コピーの `UID` は書き込みが払い出す"
       }
      },
      "carries": [
@@ -3965,7 +3965,7 @@
        "FR-085"
       ],
       "note": {
-       "ja": "書き込みが着地し、文書に無くなった対象を刈った。または、表示の切り替え・タスクグループの折りたたみと格納・縦軸の倍率で描かれなくなったタスクを刈った。⭐ 同じ着地で、文書に無くなったタスクグループもタスクグループの選択から刈る（`FR-085`）"
+       "ja": "書き込みが文書に反映され、文書に無くなった対象を刈った。または、表示の切り替え・タスクグループの折りたたみと格納・縦軸の倍率で描かれなくなったタスクを刈った。⭐ 同じ反映で、文書に無くなったタスクグループもタスクグループの選択から刈る（`FR-085`）"
       }
      },
      "carries": [
@@ -3993,7 +3993,7 @@
        "TC-9"
       ],
       "note": {
-       "ja": "作る書き込みが着地し、作ったタスクが文書に在る"
+       "ja": "作る書き込みが文書に反映され、作ったタスクが文書に在る"
       }
      },
      "carries": [
@@ -4014,7 +4014,7 @@
        "AR-5"
       ],
       "note": {
-       "ja": "置く書き込みが着地し、置いたコメントボックスが文書に在る"
+       "ja": "置く書き込みが文書に反映され、置いたコメントボックスが文書に在る"
       }
      },
      "carries": [
@@ -4052,7 +4052,7 @@
        "HF-14"
       ],
       "note": {
-       "ja": "タスクグループを足す書き込みが着地し、足したタスクグループが文書に在る"
+       "ja": "タスクグループを足す書き込みが文書に反映され、足したタスクグループが文書に在る"
       }
      },
      "carries": [
@@ -7240,7 +7240,7 @@
     {
      "source": "amountHeld",
      "target": "empty",
-     "trigger": "timeShiftLanded",
+     "trigger": "timeShiftApplied",
      "xEvidence": [
       "FR-157",
       "CM-98"
@@ -7277,7 +7277,7 @@
     },
     {
      "source": "empty",
-     "trigger": "timeShiftLanded",
+     "trigger": "timeShiftApplied",
      "handling": "ignore"
     },
     {
@@ -7394,7 +7394,7 @@
     {
      "source": "dateHeld",
      "target": "empty",
-     "trigger": "wholeScheduleShiftLanded",
+     "trigger": "wholeScheduleShiftApplied",
      "xEvidence": [
       "FR-159",
       "CM-99"
@@ -7431,7 +7431,7 @@
     },
     {
      "source": "empty",
-     "trigger": "wholeScheduleShiftLanded",
+     "trigger": "wholeScheduleShiftApplied",
      "handling": "ignore"
     },
     {
@@ -9719,7 +9719,7 @@
     {
      "source": "importingDocument",
      "target": "idle",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "xEvidence": [
       "RD-3",
       "RD-4",
@@ -10186,32 +10186,32 @@
     },
     {
      "source": "idle",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "handling": "ignore"
     },
     {
      "source": "readingDocumentFile",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "handling": "ignore"
     },
     {
      "source": "awaitingOpenChoice",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "handling": "ignore"
     },
     {
      "source": "awaitingDiscardAnswer",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "handling": "ignore"
     },
     {
      "source": "awaitingMergeMapping",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "handling": "ignore"
     },
     {
      "source": "writingDocumentFile",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "handling": "ignore"
     },
     {
@@ -10336,7 +10336,7 @@
     },
     {
      "source": "awaitingBrokenSpotsAnswer",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "handling": "ignore"
     },
     {
@@ -10461,7 +10461,7 @@
     },
     {
      "source": "leavingOutBrokenSpots",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "handling": "ignore"
     },
     {
@@ -10883,7 +10883,7 @@
     {
      "source": "nothingUnsaved",
      "target": "editsUnsaved",
-     "trigger": "documentEditLanded",
+     "trigger": "documentEditApplied",
      "xEvidence": [
       "FR-100",
       "WS-6",
@@ -10894,7 +10894,7 @@
     {
      "source": "editsUnsaved",
      "target": "nothingUnsaved",
-     "trigger": "documentEditLanded",
+     "trigger": "documentEditApplied",
      "guard": [
       {
        "name": "isBackToSavedDocument"
@@ -10912,7 +10912,7 @@
     {
      "source": "nothingUnsaved",
      "target": "editsUnsaved",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "guard": [
       {
        "name": "isReplaceChoice",
@@ -10931,7 +10931,7 @@
     {
      "source": "editsUnsaved",
      "target": "nothingUnsaved",
-     "trigger": "documentOpenLanded",
+     "trigger": "documentOpenApplied",
      "guard": [
       {
        "name": "isReplaceChoice"
@@ -10958,7 +10958,7 @@
     {
      "source": "editsUnsaved",
      "target": "nothingUnsaved",
-     "trigger": "newDocumentLanded",
+     "trigger": "newDocumentApplied",
      "xEvidence": [
       "FR-100",
       "FR-095",
@@ -10984,7 +10984,7 @@
     },
     {
      "source": "nothingUnsaved",
-     "trigger": "newDocumentLanded",
+     "trigger": "newDocumentApplied",
      "handling": "ignore"
     },
     {
@@ -11048,7 +11048,7 @@
     {
      "source": "idle",
      "target": "namingCreatedTask",
-     "trigger": "creationLanded",
+     "trigger": "creationApplied",
      "guard": [
       {
        "name": "isCreatedTask"
@@ -11062,7 +11062,7 @@
     {
      "source": "namingCreatedTask",
      "target": "namingCreatedTask",
-     "trigger": "creationLanded",
+     "trigger": "creationApplied",
      "guard": [
       {
        "name": "isCreatedTask"
@@ -11082,7 +11082,7 @@
     {
      "source": "createdNameEnded",
      "target": "namingCreatedTask",
-     "trigger": "creationLanded",
+     "trigger": "creationApplied",
      "guard": [
       {
        "name": "isCreatedTask"
@@ -11291,7 +11291,7 @@
     {
      "source": "idle",
      "target": "fieldFocusWanted",
-     "trigger": "creationLanded",
+     "trigger": "creationApplied",
      "xEvidence": [
       "FR-091",
       "HF-14",
@@ -11304,7 +11304,7 @@
     {
      "source": "fieldFocusWanted",
      "target": "fieldFocusWanted",
-     "trigger": "creationLanded",
+     "trigger": "creationApplied",
      "xBuiltCarries": [
       "fieldRow"
      ],
@@ -11320,7 +11320,7 @@
     {
      "source": "editingField",
      "target": "fieldFocusWanted",
-     "trigger": "creationLanded",
+     "trigger": "creationApplied",
      "xBuiltCarries": [
       "fieldRow"
      ],

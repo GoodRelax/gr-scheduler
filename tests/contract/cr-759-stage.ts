@@ -163,9 +163,9 @@ export function commonAncestor(elements: readonly FakeElement[]): FakeElement | 
   return null
 }
 
-export function keyOf(document: Document, findingRow: string, taskUid: number): string {
-  const key = oneRow(proposed(document), findingRow, taskUid)['key']
-  if (typeof key !== 'string') throw new Error(`the ${findingRow} row of task ${String(taskUid)} carries no key (T-064 DelayFixCheck)`)
+export function keyOf(document: Document, findingReasonRow: string, taskUid: number): string {
+  const key = oneRow(proposed(document), findingReasonRow, taskUid)['key']
+  if (typeof key !== 'string') throw new Error(`the ${findingReasonRow} row of task ${String(taskUid)} carries no key (T-064 DelayFixCheck)`)
   return key
 }
 

@@ -81,8 +81,8 @@ const toHighlight = (point: string): Record<string, unknown> => ({
 const searched = (document: Document): string => {
   const row = searchRowsOf(document.scheduleData, '').commentBoxRows.find((one) => one.commentBoxId === COMMENT_ID)
   if (row === undefined) throw new Error('premise: the comment box has a search row')
-  if (row.anchorDate === null || row.anchorDate === undefined) throw new Error('premise: the search row has a date')
-  return row.anchorDate
+  if (row.leaderTargetDay === null || row.leaderTargetDay === undefined) throw new Error('premise: the search row has a date')
+  return row.leaderTargetDay
 }
 
 // Why: the minute under the drawn tip, read off the two reference tips; one pixel is the tolerance.
@@ -125,7 +125,7 @@ const movedBar = (document: Document): Document =>
 
 // Spec: SJ-6
 type Reach = Parameters<typeof searchJumpWrites>[3]
-const REACH: Reach = { pxPerDay: 20, leftReachPx: 0, drawnTaskGroups: [], areaWidth: 900, landing: null }
+const REACH: Reach = { pxPerDay: 20, leftReachPx: 0, placedTaskGroups: [], areaWidth: 900, landing: null }
 const jumpOf = (document: Document): unknown => {
   const write = searchJumpWrites(document, { kind: 'commentBox', commentBoxId: COMMENT_ID }, true, REACH).scrollWrite as unknown as Record<
     string,

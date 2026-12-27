@@ -51,7 +51,7 @@ export type CommentBoxSearchRow = {
   readonly commentBoxId: string
   readonly text: string
   readonly taskGroupName: string
-  readonly anchorDate: string | null
+  readonly leaderTargetDay: string | null
   readonly taskGroupId: string | null
 }
 
@@ -232,7 +232,7 @@ function rankedCommentBox(
     commentBoxId: box.id,
     text,
     taskGroupName: taskGroupId === null ? '' : taskGroupNameOf(schedule, taskGroupId),
-    anchorDate: shown,
+    leaderTargetDay: shown,
     taskGroupId,
   }
   return { row, rank: rankOf(taskGroupId), at: instantOf(shown), key: box.id }

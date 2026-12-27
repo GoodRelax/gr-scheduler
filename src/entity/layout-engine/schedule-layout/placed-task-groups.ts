@@ -30,21 +30,21 @@ function taskGroupsCarryingShown(schedule: ScheduleData, shown: ReadonlySet<numb
 // Spec: LC-1, HR-2, T-329, TD-8
 // Trap: TD-8 never writes showMode: the shown set only drops task groups from this answer (MUST NOT of TD-8).
 /** @purity pure */
-export function drawnGroups(
+export function placedTaskGroupsOf(
   schedule: ScheduleData,
   shownTaskUids: ReadonlySet<number> | null = null,
   pinnedIds: ReadonlySet<string> = NO_PINS,
 ): readonly (TaskGroup & { depth: number })[] {
   const taskGroups = schedule.taskGroups ?? NO_ROWS
   const byId = new Map(taskGroups.map((glyph) => [glyph.id, glyph]))
-  const drawnTaskGroups: (TaskGroup & { depth: number })[] = []
+  const placedTaskGroups: (TaskGroup & { depth: number })[] = []
   const carrying = shownTaskUids === null ? null : taskGroupsCarryingShown(schedule, shownTaskUids, byId)
 
   for (const group of taskGroups) {
     const dropped = isDroppedByShowMode(group, byId, pinnedIds) || (carrying !== null && !carrying.has(group.id))
-    if (!dropped) drawnTaskGroups.push({ ...group, depth: depthOf(group, byId) })
+    if (!dropped) placedTaskGroups.push({ ...group, depth: depthOf(group, byId) })
   }
-  return inTreeOrder(drawnTaskGroups, byId)
+  return inTreeOrder(placedTaskGroups, byId)
 }
 
 // Why: nearest first, stopping at a missing parent or past the deepest level, so a broken chain cannot loop.
@@ -116,12 +116,12 @@ export function inTreeOrder<T extends TaskGroup>(
 // Why: no pin (HR-9): a pin keeps one row in view, so counting it would call every ancestor of a pinned deep row
 // open; the schedule filter (TD-8) and the scroll are not read, as IMPS-1979 does not read them.
 /** @purity pure */
-function treeDrawnTaskGroupIdsOf(taskGroups: readonly TaskGroup[], depthLimit: number): ReadonlySet<string> {
+function treePlacedTaskGroupIdsOf(taskGroups: readonly TaskGroup[], depthLimit: number): ReadonlySet<string> {
   const byId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))
   const unhidden = taskGroups.filter(/** @purity pure */ (taskGroup) => !isDroppedByShowMode(taskGroup, byId))
   const keptByShown = keptInViewByShowMode(unhidden)
-  const drawn = unhidden.filter((taskGroup) => depthOf(taskGroup, byId) <= depthLimit || keptByShown.has(taskGroup.id))
-  return new Set(drawn.map((taskGroup) => taskGroup.id))
+  const placed = unhidden.filter((taskGroup) => depthOf(taskGroup, byId) <= depthLimit || keptByShown.has(taskGroup.id))
+  return new Set(placed.map((taskGroup) => taskGroup.id))
 }
 
 // Spec: HR-9, HR-10, HF-22, HF-23, IMPS-1980
@@ -134,6 +134,6 @@ export function allOneLevelPressOf(
   pinnedIds: ReadonlySet<string>,
   press: AllOneLevelPress,
 ): { readonly targets: readonly AllOneLevelTarget[]; readonly isArmed: boolean } {
-  const targets = allOneLevelTargetsOf(taskGroups, treeDrawnTaskGroupIdsOf(taskGroups, depthLimit), press)
+  const targets = allOneLevelTargetsOf(taskGroups, treePlacedTaskGroupIdsOf(taskGroups, depthLimit), press)
   return { targets, isArmed: isAllOneLevelArmed(taskGroups, targets, collapsedIds, pinnedIds, press) }
 }

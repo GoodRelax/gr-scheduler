@@ -101,12 +101,12 @@ function displayScaleWrites(
     on.y,
     context.taskGroupControlsHeightPx,
   ).filter((taskGroup) => taskGroup.isPinned !== true)
-  const landed = taskGroupPointIn(afterTaskGroups, held)
+  const reachedY = taskGroupPointIn(afterTaskGroups, held)
   const topEdge = topEdgeIn(afterTaskGroups, seat)
   const row =
-    landed === null || topEdge === null
+    reachedY === null || topEdge === null
       ? null
-      : taskGroupAnchorIn(afterTaskGroups, topEdge + (landed - centerOf(afterRegions.taskGroupLanes).y), seat)
+      : taskGroupAnchorIn(afterTaskGroups, topEdge + (reachedY - centerOf(afterRegions.taskGroupLanes).y), seat)
   return [
     scale,
     ...unstoredZoomWrites(context),

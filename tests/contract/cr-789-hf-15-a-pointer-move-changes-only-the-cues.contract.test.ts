@@ -14,7 +14,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import { taskGroupGrabCuesOf, taskGroupRowsOf } from '../../src/framework/dom-screen-surface/task-group-panel-drawing'
 import { emptyScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { byRole, selfAndDescendants, surfaceOf, wire, styleMap, type FakeElement } from '../fixtures/fake-browser'
-import { REQUIREMENTS, boxesOf, documentOf, landingAt, under } from './cr-772-stage'
+import { REQUIREMENTS, boxesOf, documentOf, grabPlacementAt, under } from './cr-772-stage'
 
 const TREE_ROLE = 'Task Group Title Tree'
 const LAYER_ROLE = 'Interaction Cues'
@@ -41,13 +41,13 @@ const readingsAt = (x: number, y: number): ScreenViewReadings =>
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
   }) as unknown as ScreenViewReadings
 
-type Landing = ReturnType<typeof landingAt>
+type Placement = ReturnType<typeof grabPlacementAt>
 
-function panelAt(heldId: string | null, landing: Landing, x: number, y: number): TaskGroupPanel {
+function panelAt(heldId: string | null, placement: Placement, x: number, y: number): TaskGroupPanel {
   const document = documentOf()
   const readings = {
     ...readingsAt(x, y),
-    taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, landing },
+    taskGroupGrabbedAt: heldId === null ? null : { taskGroupId: heldId, placement },
   } as unknown as ScreenViewReadings
   return taskGroupPanelFromSchedule(document.scheduleData, document.documentSettings ?? {}, emptySelection(), emptyScreenSession, readings)
 }
@@ -65,9 +65,9 @@ describe('CR-789 -- the manuscript these cases are driven by', () => {
 
 // Spec: HF-15
 describe('HF-15 -- the two keys: the rows and the cues', () => {
-  const landing = landingAt('B', 2, under('A2a'))
-  const here = panelAt('B', landing, 250, 180)
-  const moved = panelAt('B', landing, 262, 197)
+  const placement = grabPlacementAt('B', 2, under('A2a'))
+  const here = panelAt('B', placement, 250, 180)
+  const moved = panelAt('B', placement, 262, 197)
 
   it('reads the rows of two panels that differ only by where the copy is as equal', () => {
     expect(JSON.stringify(taskGroupRowsOf(moved))).toBe(JSON.stringify(taskGroupRowsOf(here)))
@@ -91,8 +91,8 @@ describe('HF-15 -- the two keys: the rows and the cues', () => {
     expect(cues.panelBox).toEqual(here.titles[0]?.box)
   })
 
-  it('reads the cues as different when the landing moves, and still the rows as equal', () => {
-    const other = panelAt('B', landingAt('B', 0, under('A')), 250, 180)
+  it('reads the cues as different when the placement moves, and still the rows as equal', () => {
+    const other = panelAt('B', grabPlacementAt('B', 0, under('A')), 250, 180)
     expect(JSON.stringify(taskGroupGrabCuesOf(other))).not.toBe(JSON.stringify(taskGroupGrabCuesOf(here)))
     expect(JSON.stringify(taskGroupRowsOf(other))).toBe(JSON.stringify(taskGroupRowsOf(here)))
   })
@@ -156,11 +156,11 @@ const one = (root: FakeElement, role: string): FakeElement => {
 
 // Spec: HF-15, UZ-11
 describe('HF-15 / UZ-11 -- the cue layer sits in front of the rows', () => {
-  const landing = landingAt('B', 2, under('A2a'))
+  const placement = grabPlacementAt('B', 2, under('A2a'))
 
   it('is a later sibling of the tree, with the same z-index', () => {
     const rig = bench()
-    rig.show(panelAt('B', landing, 250, 180))
+    rig.show(panelAt('B', placement, 250, 180))
     const tree = one(rig.root(), TREE_ROLE)
     const layer = one(rig.root(), LAYER_ROLE)
     const siblings = (tree.parentNode as unknown as FakeElement).children
@@ -173,7 +173,7 @@ describe('HF-15 / UZ-11 -- the cue layer sits in front of the rows', () => {
 
   it('draws the line and the copy in the layer and none of them in the tree', () => {
     const rig = bench()
-    rig.show(panelAt('B', landing, 250, 180))
+    rig.show(panelAt('B', placement, 250, 180))
     const tree = one(rig.root(), TREE_ROLE)
     const layer = one(rig.root(), LAYER_ROLE)
     expect(byRole(layer, 'Drop Line')).toHaveLength(1)
@@ -185,11 +185,11 @@ describe('HF-15 / UZ-11 -- the cue layer sits in front of the rows', () => {
 
   it('leaves the tree children as they were when only the copy moved, and moves the copy', () => {
     const rig = bench()
-    rig.show(panelAt('B', landing, 250, 180))
+    rig.show(panelAt('B', placement, 250, 180))
     const tree = one(rig.root(), TREE_ROLE)
     const before = [...tree.children]
     const copyBefore = styleMap(one(one(rig.root(), LAYER_ROLE), 'Drag Copy')).get('left')
-    rig.show(panelAt('B', landing, 270, 200))
+    rig.show(panelAt('B', placement, 270, 200))
     expect(tree.children.length).toBe(before.length)
     tree.children.forEach((child, at) => expect(child).toBe(before[at]))
     const copyAfter = styleMap(one(one(rig.root(), LAYER_ROLE), 'Drag Copy')).get('left')
@@ -198,7 +198,7 @@ describe('HF-15 / UZ-11 -- the cue layer sits in front of the rows', () => {
 
   it('replaces the tree children once the carry ends, and marks the tree not carried', () => {
     const rig = bench()
-    rig.show(panelAt('B', landing, 250, 180))
+    rig.show(panelAt('B', placement, 250, 180))
     const tree = one(rig.root(), TREE_ROLE)
     const before = [...tree.children]
     rig.show(panelAt(null, null, 250, 180))

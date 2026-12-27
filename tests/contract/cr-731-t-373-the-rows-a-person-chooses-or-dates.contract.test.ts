@@ -16,7 +16,7 @@ import {
   cellOf,
   commandsOf,
   dayTextIn,
-  findingRowsOf,
+  findingReasonRowsOf,
   heldOf,
   machineRows,
   oneRow,
@@ -35,7 +35,7 @@ const choiceCountOf = (fixRow: string): number => {
 
 describe('item 4 -- FA-1: a loop of three lines offers three choices and checks none', () => {
   it('the document premise: three VC-1 findings stand on the loop', () => {
-    expect(findingRowsOf(CYCLE()).filter((one) => one === 'VC-1')).toHaveLength(3)
+    expect(findingReasonRowsOf(CYCLE()).filter((one) => one === 'VC-1')).toHaveLength(3)
   })
 
   it('every VC-1 row is a choice of three, one for each line of the loop, and the machine takes none of them', () => {
@@ -59,7 +59,7 @@ describe('item 4 -- FA-1: a loop of three lines offers three choices and checks 
 
 describe('item 5 -- FA-24: a successor started on 05/28 while the predecessor has no actual finish', () => {
   it('the document premise: VO-3 stands on the predecessor', () => {
-    expect(findingRowsOf(FS_SUCCESSOR_STARTED())).toContain('VO-3')
+    expect(findingReasonRowsOf(FS_SUCCESSOR_STARTED())).toContain('VO-3')
   })
 
   it('the row is a suggested date, 2027/05/28, and it is not one the machine checks', () => {
@@ -93,8 +93,8 @@ describe('T-373 -- the rows of a choice carry as many choices as the table says'
     ['FA-15', 'VC-15', CYCLE, 1],
   ]
 
-  it.each(CASES)('%s: the %s row is a choice of the number of choices in T-373, checked by no one', (fixRow, findingRow, make, uid) => {
-    const row = oneRow(proposed(make()), findingRow, uid)
+  it.each(CASES)('%s: the %s row is a choice of the number of choices in T-373, checked by no one', (fixRow, findingReasonRow, make, uid) => {
+    const row = oneRow(proposed(make()), findingReasonRow, uid)
     expect(row.fixRow).toBe(fixRow)
     expect(row.fixKind).toBe('choose')
     expect(row.choices ?? []).toHaveLength(choiceCountOf(fixRow))
@@ -111,7 +111,7 @@ describe('FA-3 -- two lines between the same two tasks', () => {
     expect(row.fixKind).toBe('automatic')
     const next = written(heldOf(before), commandsOf(machineRows(rows))).document
     expect((taskIn(next, 2)['predecessorLinks'] as unknown[]).length).toBe(1)
-    expect(findingRowsOf(next)).not.toContain('VC-3')
+    expect(findingReasonRowsOf(next)).not.toContain('VC-3')
   })
 
   it('lines that differ in kind: a choice of the two lines, and the machine takes none', () => {

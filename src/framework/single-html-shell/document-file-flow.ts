@@ -66,7 +66,7 @@ import type {
   MergeMapping,
 } from './frame-loop'
 import { isSizeSettled } from './frame-run'
-import { DOCUMENT_EDIT_LANDED, EDITED_BY_SCREEN } from './document-write-gate'
+import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import { NOTICE_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notices-and-questions'
 import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
@@ -238,7 +238,7 @@ export type CarriedFixBundle = Extract<SessionEffect, { readonly type: 'issueDel
 // Why: derived from delayFixLogRowsOf, so the writer's shape has one source (delay-fixes.ts FixLogWriter).
 type FixLogWriter = NonNullable<Parameters<typeof delayFixLogRowsOf>[2]>
 
-type LandedFixRows = readonly FixProposalRow[]
+type AppliedFixRows = readonly FixProposalRow[]
 
 // Spec: FM-10, RW-12
 // Why: the screen's fix entrance writes as the person, the stamp's own screen writer (lastEditedBy).
@@ -249,7 +249,7 @@ function screenFixWriter(): FixLogWriter {
 }
 
 // Why: the log rows carry the minute they were fixed and the bundle's writer, so the window, the Markdown and AM-19 read one log.
-interface LandedFixBundle {
+interface AppliedFixBundle {
   readonly logRows: readonly FixLogRow[]
   readonly before: Document
   readonly after: Document
@@ -277,7 +277,7 @@ function firstRefusedFixRow(
 // Why: issued as one write, so the bundle lands whole as one undo step (UN-21) or not at all.
 /** @purity non-pure */
 function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
-  let landed: readonly LandedFixBundle[] = []
+  let applied: readonly AppliedFixBundle[] = []
   let telling: DelayFixTelling | null = null
   return {
     // Spec: IMPS-647, IMPS-649, IMPS-651, IMPS-652, FM-10
@@ -291,26 +291,26 @@ function delayFixBundleHoldOf(hands: DocumentFileFlowHands) {
       hands.writeDocument(delayFixCommands(fixBundle), frame)
       const after = hands.readHeld().document
       if (after === before) return
-      landed = [...landed, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]
+      applied = [...applied, { logRows: delayFixLogRowsOf(fixBundle, readLocalMoment(), screenFixWriter()), before, after }]
       telling = { kind: 'fixed', count: fixBundle.length }
     },
     /** @purity semi-pure-mutable */
     readDelayFixLog(): readonly FixLogRow[] {
       const held = hands.readHeld()
-      return landed.filter((one) => isFixBundleStanding(held.history, held.document, one, (step) => step.document)).flatMap((one) => one.logRows)
+      return applied.filter((one) => isFixBundleStanding(held.history, held.document, one, (step) => step.document)).flatMap((one) => one.logRows)
     },
     /** @purity semi-pure-mutable */
     readDelayFixTelling: (): DelayFixTelling | null => telling,
     /** @purity non-pure */
     forgetDelayFixLog(): void {
-      landed = []
+      applied = []
       telling = null
     },
     // Why: the Agent API writes the bundle itself (its own step, no save first); the log kept here names the Agent API's writer (FM-10).
     /** @purity non-pure */
-    landDelayFixes(rows: LandedFixRows, before: Document, after: Document, fixedBy: FixLogWriter): void {
+    applyDelayFixes(rows: AppliedFixRows, before: Document, after: Document, fixedBy: FixLogWriter): void {
       if (rows.length === 0 || after === before) return
-      landed = [...landed, { logRows: delayFixLogRowsOf(rows, readLocalMoment(), fixedBy), before, after }]
+      applied = [...applied, { logRows: delayFixLogRowsOf(rows, readLocalMoment(), fixedBy), before, after }]
       telling = { kind: 'fixed', count: rows.length }
     },
   }
@@ -463,7 +463,7 @@ async function writeGrsJson(
   const openedFileName = saving.openedFile.kind === 'none' ? null : saving.openedFile.fileName
   hands.sendFromFlow({ type: 'documentFileSaved', openedFileName }, written.began)
   flow.noteFileSaved(new TextEncoder().encode(written.text).length, written.savedAt)
-  if (hands.readHeld().document !== written.began) hands.sendFromFlow(DOCUMENT_EDIT_LANDED)
+  if (hands.readHeld().document !== written.began) hands.sendFromFlow(DOCUMENT_EDIT_APPLIED)
 }
 
 // Spec: SK-11, FR-060, FR-096, IMPS-967, IMPS-971, DI-5, IMPS-1048

@@ -123,7 +123,7 @@ const reportSpy = (shown: 'normal' | 'maximized' | null, views: readonly Documen
     jumpViewWrites: (uid: number) => (viewAsks.push(uid), views),
     answerReportEntry: (entry: string, filterColumn: string | null) => (entries.push([entry, filterColumn]), true),
     oweLanding: (target: Cell, isPlacedAgain: boolean) => void owed.push([target, isPlacedAgain]),
-    openField: (row: string) => void opened.push(row),
+    openPropertyRow: (row: string) => void opened.push(row),
   } as unknown as Parameters<typeof jumpToSearchHit>[3]
   return { report, viewAsks, entries, owed, opened }
 }

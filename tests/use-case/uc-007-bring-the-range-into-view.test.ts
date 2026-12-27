@@ -73,7 +73,7 @@ test('SCN-26 SCN-27 SCN-28 UC-007 bring the wanted range into view (MK-1 MK-2 MK
     for (let i = 0; i < 4; i++) {
       const axis = await dayAxis(page)
       const rulerFontPx = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-figure^="ruler-"][data-figure*="-label-"]')!).fontSize))
-      const pxPerDay = (axis.xOf(1) - axis.xOf(0)) / (rulerFontPx / settings.fontMin)
+      const pxPerDay = (axis.xOf(1) - axis.xOf(0)) / (rulerFontPx / settings.fontMinPx)
       const tiers = await tierNames(page)
       if (pxPerDay >= settings.rulerTierPxPerDayDay) expect(tiers).toContain('day')
       else if (pxPerDay >= settings.rulerTierPxPerDayWeek) expect(tiers).toContain('week')

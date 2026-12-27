@@ -16,15 +16,15 @@ import { NOT_STORED_LABEL_SIZES, type ShapeKind } from './schedule-layout'
 // Spec: XS-5, XS-6
 /** @purity pure */
 export function thinEndHalfHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
-  return (shapeKind === 'arrow' ? settings.thinArrowHeadHeight : settings.spanDotSize) / 2
+  return (shapeKind === 'arrow' ? settings.thinArrowHeadHeightPx : settings.spanDotSizePx) / 2
 }
 
 // Spec: T-012, XS-5, XS-6, IMPS-1681, IMPS-1684, IMPS-1697, IMPS-1700
 /** @purity pure */
 export function shapeHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
   if (!isThinLineShape(shapeKind)) return planHeightOf(shapeKind, settings)
-  const stroke = settings.thinStrokeWidth
-  return stroke + settings.actualGap + stroke / 2 + thinEndHalfHeightOf(shapeKind, settings)
+  const stroke = settings.thinStrokeWidthPx
+  return stroke + settings.actualGapPx + stroke / 2 + thinEndHalfHeightOf(shapeKind, settings)
 }
 
 // Spec: OC-10, XS-4, IMPS-1697, IMPS-1704, IMPS-1705, IMPS-1706
@@ -52,10 +52,10 @@ export function outlineWidthOf(stroke: Pick<Stroke, 'widthPx'> | undefined, sett
 
 // Spec: BL-3, VG-5, S-39
 // Why: S-39 is the width of a plan outline that names none; like AT-104 it is CSS px at ratio 1 (JDG-3277), so it
-// takes the display scale alone, never the drawn planStroke (which carries S-236 too).
+// takes the display scale alone, never the drawn planStrokePx (which carries S-236 too).
 /** @purity pure */
 export function unnamedOutlineWidthOf(settings: DrawnSettings): number {
-  return outlineWidthOf({ widthPx: SETTINGS_CONSTANTS.planStroke }, settings)
+  return outlineWidthOf({ widthPx: SETTINGS_CONSTANTS.planStrokePx }, settings)
 }
 
 // Spec: VG-5, IMPS-1703
@@ -101,26 +101,26 @@ export function actualReachOf(
 // Trap: the one spelling of this floor; a second can land an ulp off the zoom the fit lands on.
 /** @purity pure */
 function planHeightFloor(settings: DrawnSettings): number {
-  return settings.actualMin / settings.actualOfPlan
+  return settings.actualMinPx / settings.actualOfPlan
 }
 
 /** @purity pure */
 export function zoomYAtPlanHeightFloor(settings: DrawnSettings): number {
-  return planHeightFloor(settings) / settings.basePlanHeight
+  return planHeightFloor(settings) / settings.basePlanHeightPx
 }
 
 // Spec: FR-094, IMPS-1898, DS-8
 /** @purity pure */
 export function planHeightOf(shapeKind: ShapeKind, settings: DrawnSettings): number {
   const ratio = settings.shapeHeightOf[shapeKind]
-  return Math.max(planHeightFloor(settings), settings.basePlanHeight * verticalZoomRatioOf(settings)) * ratio
+  return Math.max(planHeightFloor(settings), settings.basePlanHeightPx * verticalZoomRatioOf(settings)) * ratio
 }
 
 // Spec: FR-094, IMPS-1897, IMPS-1900, FR-162
 /** @purity pure */
 export function markerDiameterOf(shapeKind: ShapeKind, nameFontSize: number,
                                  settings: DrawnSettings): number {
-  return isThinLineShape(shapeKind) ? nameFontSize : settings.markerSize
+  return isThinLineShape(shapeKind) ? nameFontSize : settings.markerSizePx
 }
 
 // Spec: FR-077, FR-094, IMPS-1899, IMPS-800, IMPS-802
@@ -128,7 +128,7 @@ export function markerDiameterOf(shapeKind: ShapeKind, nameFontSize: number,
 export function labelFontSize(shapeKind: ShapeKind, settings: DrawnSettings): number {
   const actual = planHeightOf(shapeKind, settings) * settings.actualOfPlan
   const scale = isThinLineShape(shapeKind) ? settings.thinFontScale : 1
-  return Math.max(settings.fontMin, actual * settings.fontOfActual * scale)
+  return Math.max(settings.fontMinPx, actual * settings.fontOfActual * scale)
 }
 
 // Spec: FR-016, FR-077, FR-094, PI-5, T-252, DS-1, IMPS-1470, IMPS-1471, IMPS-1473, IMPS-1472, IMPS-800
@@ -136,7 +136,7 @@ export function labelFontSize(shapeKind: ShapeKind, settings: DrawnSettings): nu
 /** @purity pure */
 export function zoomYAtRectangleLabelFont(fontPx: number, storedSettings: DocumentSettings): number {
   const settings = drawnSettingsOf(storedSettings)
-  const fontPerZoom = settings.basePlanHeight * settings.shapeHeightOf.rectangle *
+  const fontPerZoom = settings.basePlanHeightPx * settings.shapeHeightOf.rectangle *
     settings.actualOfPlan * settings.fontOfActual
-  return Math.max(fontPx / fontPerZoom, zoomYAtPlanHeightFloor(settings), settings.fontMin / fontPerZoom)
+  return Math.max(fontPx / fontPerZoom, zoomYAtPlanHeightFloor(settings), settings.fontMinPx / fontPerZoom)
 }

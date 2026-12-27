@@ -53,8 +53,8 @@ import {
   dayFromSerial,
   dayShift,
   dayShifted,
-  drawnTaskGroupsCrossed,
-  drawnTaskGroupsOf,
+  placedTaskGroupsCrossed,
+  placedTaskGroupsByY,
   grabTaskGroupOf,
   hasDraggedPastThreshold,
   isDateKeepingDrag,
@@ -267,7 +267,7 @@ function continuationSend(context: InputContext, item: Hit['item']): TranslatedI
     successorUid: item.successorUid,
     landedTaskUid: continuation.farUid,
   }
-  const isDownOut = far.foldedRowId !== null || far.undrawnTaskGroupDepth !== null || !far.isDownInTaskGroupPlace
+  const isDownOut = far.foldedRowId !== null || far.unplacedTaskGroupDepth !== null || !far.isDownInTaskGroupPlace
   const sent =
     far.isAcrossInTaskGroupLanes && !isDownOut
       ? CONSUMED_ELSEWHERE
@@ -300,8 +300,8 @@ function farEndSendWrites(
     scrollTaskGroupId: isDownOut ? far.taskGroupId : kept.scrollTaskGroupId,
     scrollTaskGroupFraction: isDownOut ? 0 : kept.scrollTaskGroupFraction,
   }
-  const undrawnTaskGroupDepth = far.foldedRowId === null ? far.undrawnTaskGroupDepth : null
-  const zoom = farEndZoomWrites(context, undrawnTaskGroupDepth, context.isPictureAtStoredZoom ?? isSeated)
+  const unplacedTaskGroupDepth = far.foldedRowId === null ? far.unplacedTaskGroupDepth : null
+  const zoom = farEndZoomWrites(context, unplacedTaskGroupDepth, context.isPictureAtStoredZoom ?? isSeated)
   return isScrollPositionInForce(context, to) ? zoom : [...zoom, scrollPositionWrite(to)]
 }
 
@@ -309,14 +309,14 @@ function farEndSendWrites(
 /** @purity pure */
 function farEndZoomWrites(
   context: InputContext,
-  undrawnTaskGroupDepth: number | null,
+  unplacedTaskGroupDepth: number | null,
   isAtStoredZoom: boolean,
 ): readonly DocumentCommand[] {
   // Why: a picture drawn at the fit (OP-10) stores no zoom; the drawn zoom goes with the place so it stays.
-  if (undrawnTaskGroupDepth === null && isAtStoredZoom) return []
+  if (unplacedTaskGroupDepth === null && isAtStoredZoom) return []
   const drawnZoom = zoomOnScreen(context)
-  if (undrawnTaskGroupDepth === null) return zoomSetOf(drawnZoom.x, drawnZoom.y)
-  const depth = Math.max(drawnZoom.depth, undrawnTaskGroupDepth)
+  if (unplacedTaskGroupDepth === null) return zoomSetOf(drawnZoom.x, drawnZoom.y)
+  const depth = Math.max(drawnZoom.depth, unplacedTaskGroupDepth)
   const to = { ratio: drawnZoom.y, depth }
   return verticalZoomSetOf(drawnZoom.x, to)
 }
@@ -448,11 +448,11 @@ function bodyMoveWrites(
   release: PointerInput,
   uid: number,
 ): readonly DocumentCommand[] {
-  const taskGroups = drawnTaskGroupsOf(context.layout)
+  const taskGroups = placedTaskGroupsByY(context.layout)
   const moving = movedTaskUids(context, uid, press)
   const boxes = isSelectionMoved(context, uid, press) ? selectedBoxesOf(context) : NO_BOXES
   const shift = bodyDayCount(context, press, release, uid)
-  const crossed = clampedTaskGroupShift(context, taskGroups, moving, boxes, drawnTaskGroupsCrossed(taskGroups, press.at.y, release.y))
+  const crossed = clampedTaskGroupShift(context, taskGroups, moving, boxes, placedTaskGroupsCrossed(taskGroups, press.at.y, release.y))
   const commands: DocumentCommand[] = []
   for (const each of moving) {
     const task = taskInContext(context, each)
@@ -460,9 +460,9 @@ function bodyMoveWrites(
     const write = planMoveWrite(context, task, { press, release, dayCount: shift })
     if (write !== null) commands.push(write)
     const at = taskGroupIndexOfTask(context, taskGroups, each)
-    const landed = at === null ? undefined : taskGroups[at + crossed]
-    if (landed !== undefined && landed.taskGroupId !== taskGroupOfTask(context, each)) {
-      commands.push({ type: 'moveTaskToTaskGroup', taskUid: each, taskGroupId: landed.taskGroupId })
+    const targetTaskGroup = at === null ? undefined : taskGroups[at + crossed]
+    if (targetTaskGroup !== undefined && targetTaskGroup.taskGroupId !== taskGroupOfTask(context, each)) {
+      commands.push({ type: 'moveTaskToTaskGroup', taskUid: each, taskGroupId: targetTaskGroup.taskGroupId })
     }
   }
   for (const box of boxes.highlightBoxes) {
@@ -590,11 +590,11 @@ function taskGroupIndexOfTask(
   taskGroups: readonly TaskGroupPlacement[],
   uid: number,
 ): number | null {
-  return drawnTaskGroupIndexOf(taskGroups, taskGroupOfTask(context, uid))
+  return placedTaskGroupIndexOf(taskGroups, taskGroupOfTask(context, uid))
 }
 
 /** @purity pure */
-export function drawnTaskGroupIndexOf(taskGroups: readonly TaskGroupPlacement[], taskGroupId: string | null): number | null {
+export function placedTaskGroupIndexOf(taskGroups: readonly TaskGroupPlacement[], taskGroupId: string | null): number | null {
   if (taskGroupId === null) return null
   const at = taskGroups.findIndex((one) => one.taskGroupId === taskGroupId)
   return at < 0 ? null : at
@@ -626,7 +626,7 @@ function clampedTaskGroupShift(
     if (span !== null) held.push(span.upperAt, span.lowerAt)
   }
   for (const box of boxes.commentBoxes) {
-    const at = drawnTaskGroupIndexOf(taskGroups, freePointOf(box)?.taskGroupId ?? null)
+    const at = placedTaskGroupIndexOf(taskGroups, freePointOf(box)?.taskGroupId ?? null)
     if (at !== null) held.push(at)
   }
   return shiftWithinTaskGroups(taskGroups, held, asked)
@@ -671,16 +671,16 @@ export function copyDragWrite(context: InputContext, press: PointerPress, releas
   const sources = context.selection.items.flatMap((one) =>
     one.kind === 'task' && taskByUid(schedule, one.uid) !== null ? [one.uid] : [])
   const copied = [...new Set(sources)]
-  const taskGroups = drawnTaskGroupsOf(layoutAtPressOf(context, press))
+  const taskGroups = placedTaskGroupsByY(layoutAtPressOf(context, press))
   const shiftMinutes = copyShiftMinutes(context, press, release)
   const heldTaskGroups = copied.flatMap((uid) => taskGroupIndexOfTask(context, taskGroups, uid) ?? [])
-  const crossed = shiftWithinTaskGroups(taskGroups, heldTaskGroups, drawnTaskGroupsCrossed(taskGroups, press.at.y, release.y))
+  const crossed = shiftWithinTaskGroups(taskGroups, heldTaskGroups, placedTaskGroupsCrossed(taskGroups, press.at.y, release.y))
   if (sources.length === 0 || (shiftMinutes === 0 && crossed === 0)) return CONSUMED_ELSEWHERE
   const taskGroupIdOf: Record<number, string> = {}
   for (const uid of copied) {
     const at = taskGroupIndexOfTask(context, taskGroups, uid)
-    const landed = at === null ? undefined : taskGroups[at + crossed]
-    if (landed !== undefined && landed.taskGroupId !== taskGroupOfTask(context, uid)) taskGroupIdOf[uid] = landed.taskGroupId
+    const targetTaskGroup = at === null ? undefined : taskGroups[at + crossed]
+    if (targetTaskGroup !== undefined && targetTaskGroup.taskGroupId !== taskGroupOfTask(context, uid)) taskGroupIdOf[uid] = targetTaskGroup.taskGroupId
   }
   const copyUidOf = pastedUidsOf(schedule, sources)
   const picked = selectionOfAll(sources.flatMap(/** @purity pure */ (uid) => {
@@ -697,7 +697,7 @@ export function copyDragWrite(context: InputContext, press: PointerPress, releas
 
 // Spec: HB-5
 /** @purity pure */
-function nearestDrawnTaskGroupBoundary(taskGroups: readonly TaskGroupPlacement[], y: number): number {
+function nearestPlacedTaskGroupBoundary(taskGroups: readonly TaskGroupPlacement[], y: number): number {
   let nearest = 0
   let nearestDistance = Number.POSITIVE_INFINITY
   for (let at = 0; at <= taskGroups.length; at++) {
@@ -761,7 +761,7 @@ export function grabPointRange(
   const { taskGroups, upperAt, lowerAt, early, late } = held
   // Trap: Math.round sends a tie to the later day's boundary; Math.trunc or toFixed would not.
   const dayBoundary = Math.round(atPointer)
-  const taskGroupBoundary = nearestDrawnTaskGroupBoundary(taskGroups, releaseY)
+  const taskGroupBoundary = nearestPlacedTaskGroupBoundary(taskGroups, releaseY)
   const earlySerial = serialOfDay(early)
   const lateSerial = serialOfDay(late)
   let left = early
@@ -853,7 +853,7 @@ function isSelectionMoved(context: InputContext, grabbed: number, press: Pointer
   return isSelected(context.selection, held) || isDateKeepingDrag(press)
 }
 
-// Trap: reading ScheduleLayout.placements instead breaks a body drag: the layout already
+// Trap: reading LayoutInView.placements instead breaks a body drag: the layout already
 // draws the Task under the pointer, so PE-1's guard cancels the move.
 /** @purity pure */
 function taskGroupOfTask(context: InputContext, uid: number): string | null {

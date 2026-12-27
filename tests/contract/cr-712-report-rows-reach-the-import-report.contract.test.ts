@@ -28,7 +28,7 @@ const U_62_WHAT_IT_IS = '1 回のインポート（開く・開き直す・合�
 const U_62_A_COUNT_ROW =
   '件数を持つ理由（`RS-14`・`RS-16`・`RS-51`・`RS-52`・`RS-60`・`RS-71`・`RS-72`）は、その理由の語と件数と次の一手を 1 行に並べる。'
 const U_62_A_NAME_TASK_GROUP = '名前を持つ理由（`RS-50`・`RS-73`）は、その理由の語の下に名前を並べる。'
-const U_62_ONCE_ON_LANDING =
+const U_62_ONCE_ON_APPLYING =
   '`GRS` がインポートを文書に反映したときに 1 度だけ立てる —— 途中で上がった理由は反映まで運び、`GRS` が文書に反映しなかったインポート（取りやめ・拒否）の理由は捨てる。'
 const U_62_NO_ZERO_COUNT = '件数が 0 の理由を並べてはならない（MUST NOT、`MG-14`）'
 const MG_14_COUNTS_IN_U_62 = '`GRS` は、`RS-71` と `RS-72` も、件数を添えて `U-62` に 1 行ずつ並べること（表 T-233 の表示の仕方）'
@@ -88,7 +88,7 @@ const COUNTED = [{ reason: 'RS-51', count: 2 }]
 /** @purity pure */
 function landed(reportedCounts: unknown): SessionEvent {
   return {
-    type: 'documentOpenLanded',
+    type: 'documentOpenApplied',
     droppedTaskNames: [],
     missingTaskNames: [],
     exceptionDaysWithUnreadTimes: [],
@@ -124,7 +124,7 @@ describe('FR-076, U-62, MG-14, RS-51 and EP-22 read as CR-712 E-05 wrote them', 
     expect(u62).toContain(U_62_WHAT_IT_IS)
     expect(u62).toContain(U_62_A_COUNT_ROW)
     expect(u62).toContain(U_62_A_NAME_TASK_GROUP)
-    expect(u62).toContain(U_62_ONCE_ON_LANDING)
+    expect(u62).toContain(U_62_ONCE_ON_APPLYING)
     expect(u62).toContain(U_62_NO_ZERO_COUNT)
   })
 
@@ -148,14 +148,14 @@ describe('FR-076, U-62, MG-14, RS-51 and EP-22 read as CR-712 E-05 wrote them', 
 describe('table T-290 manuscript: the landing carries reportedCounts and asks hasAnythingToReport', () => {
   const fileFlow = MACHINES.regions.find((one) => one.region === 'fileFlow')
 
-  it('fileFlow/documentOpenLanded carries reportedCounts, and the root holds it', () => {
-    const event = fileFlow?.events.find((one) => one.key === 'documentOpenLanded')
+  it('fileFlow/documentOpenApplied carries reportedCounts, and the root holds it', () => {
+    const event = fileFlow?.events.find((one) => one.key === 'documentOpenApplied')
     expect(event?.carries.map((one) => one.name)).toContain('reportedCounts')
     expect(fileFlow?.root.carries.map((one) => one.name)).toContain('reportedCounts')
   })
 
   it('the root cell is guarded by hasAnythingToReport, and hasTasksToReport is gone', () => {
-    const cell = fileFlow?.root.transitions['documentOpenLanded']
+    const cell = fileFlow?.root.transitions['documentOpenApplied']
     const branches: readonly Branch[] = cell === undefined ? [] : Array.isArray(cell) ? cell : [cell as Branch]
     const names = branches.flatMap((one) => (one.guard ?? []).map((guard) => guard.name))
     expect(names).toContain('hasAnythingToReport')
@@ -177,7 +177,7 @@ describe(`a landed reading with counts raises U-62 -- ${FR_076_REPORT_ROWS_GO_TO
     expect(surfacesRaised(step.effects)).toEqual([])
   })
 
-  it(`closing U-62 empties the counts -- ${U_62_ONCE_ON_LANDING}`, () => {
+  it(`closing U-62 empties the counts -- ${U_62_ONCE_ON_APPLYING}`, () => {
     const before = stepped(emptyScreenSession, MERGING)
     const shown = advanceScreenSession(before, landed(COUNTED)).state
     const closed = stepped(shown, [{ type: 'flowSurfaceClosed', surfaceName: 'U-62' }])

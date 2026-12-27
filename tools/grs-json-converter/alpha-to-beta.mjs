@@ -803,7 +803,7 @@ function mendCalendars(schedule, issuer, notes) {
 
 /**
  * IV-2 and IV-18 on task groups. The alpha GRS drew a task group whose parent is not in the document at the top
- * level (inTreeOrder in drawn-task-groups.ts); so does the beta now. A loop of task groups is cut at its first
+ * level (inTreeOrder in placed-task-groups.ts); so does the beta now. A loop of task groups is cut at its first
  * group in array order, which then stands at the top level. A group deeper than S-125 moves up (IV-5).
  * @param {Obj} schedule @param {Notes} notes
  */

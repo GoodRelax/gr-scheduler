@@ -95,7 +95,7 @@ function marksOf(report: Report): ReadonlyMap<number, string> {
 }
 
 // Spec: T-317, DX-3
-function findingRows(report: Report): readonly string[] {
+function findingReasonRows(report: Report): readonly string[] {
   return nodesOf(report)
     .filter(isPlain)
     .flatMap((record) => {
@@ -133,7 +133,7 @@ function freshCountsOf(file: string): Counts {
     'DG-2': of('DG-2'),
     'DG-3': of('DG-3'),
     'DG-4': of('DG-4'),
-    findings: findingRows(report),
+    findings: findingReasonRows(report),
   }
 }
 

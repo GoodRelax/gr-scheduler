@@ -96,7 +96,7 @@ const FR_001_TELLS_IT_MADE_NOTHING =
 const MILESTONE_IS_PLACED_BY_A_PRESS_ALONE =
   'マイルストーンの形状を構えている間、押したとき、`GRS` は押しただけでマイルストーンを置くこと。'
 
-const MILESTONE_LANDS_ON_THE_PRESSED_POINT =
+const MILESTONE_IS_PLACED_ON_THE_PRESSED_POINT =
   'マイルストーンの形状を構えている間、引いたとき、`GRS` は押した点にマイルストーンを置くこと。'
 
 const MILESTONE_IS_NOT_REFUSED_FOR_A_DRAG =
@@ -134,7 +134,7 @@ const CLAUSES: readonly (readonly [string, string])[] = [
   ['FR-001 (MUST NOT) -- a click makes no bar-shaped task', FR_001_A_CLICK_MAKES_NO_BAR_TASK],
   ['FR-001 TC-8 (MUST) -- the reason nothing was made is carried', FR_001_TELLS_IT_MADE_NOTHING],
   ['FR-001 (MUST) -- a milestone is placed by a press alone', MILESTONE_IS_PLACED_BY_A_PRESS_ALONE],
-  ['FR-001 (MUST) -- a dragged milestone lands on the pressed point', MILESTONE_LANDS_ON_THE_PRESSED_POINT],
+  ['FR-001 (MUST) -- a dragged milestone lands on the pressed point', MILESTONE_IS_PLACED_ON_THE_PRESSED_POINT],
   ['FR-001 (MUST NOT) -- a milestone is not refused for having been dragged', MILESTONE_IS_NOT_REFUSED_FOR_A_DRAG],
   ['T-023a PTD-4 (MUST) -- the held press draws what it would place', PD_4_DRAWS_WHAT_WOULD_BE_PLACED],
   ['T-023a PTD-4 (MUST) -- the draft stretches the way the pointer went', PD_4_STRETCHES_THE_WAY_THE_POINTER_WENT],

@@ -3,7 +3,7 @@
 // @component SingleHtmlShell, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import {
   dualCursorFollowingIn,
   isQuestionAskedIn,
@@ -170,7 +170,7 @@ export function recordFrame(
   hands: InteractionRecordHands,
   recorder: Pick<InteractionRecorder, 'appendRecordedLine'>,
   svg: string,
-  drawnLayout: ScheduleLayout,
+  drawnLayout: LayoutInView,
 ): void {
   const session = hands.readSession()
   if (!isRecordingInteractionsIn(session)) return

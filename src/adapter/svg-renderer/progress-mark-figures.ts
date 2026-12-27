@@ -6,7 +6,7 @@
 import { type DrawnSettings, SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import type { DrawnGeometry, MarkerGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import { figureKey, NOT_STORED_DELAY_MARK_SIZES, pointsOf, rounded } from './svg-renderer'
-import type { MarkerStroke } from './schedule-task-figures'
+import type { MarkerStrokePx } from './schedule-task-figures'
 
 // Spec: IMPS-493, IMPS-494, IMPS-495, IMPS-505, IMPS-614
 /** @purity pure */
@@ -40,18 +40,18 @@ function markDotSvg(x: number, marker: MarkerGeometry, ink: string, named: strin
 
 // Spec: IMPS-497, IMPS-498
 /** @purity pure */
-function bangSvg(x: number, marker: MarkerGeometry, ink: string, settings: MarkerStroke, named: string): string {
+function bangSvg(x: number, marker: MarkerGeometry, ink: string, settings: MarkerStrokePx, named: string): string {
   const r = marker.radius * NOT_STORED_DELAY_MARK_SIZES['S-341']
   return (
     `<line x1="${rounded(x)}" y1="${rounded(marker.center.y - r)}` +
     `" x2="${rounded(x)}" y2="${rounded(marker.center.y + r * NOT_STORED_DELAY_MARK_SIZES['S-329'])}"` +
-    ` stroke="${ink}" stroke-width="${rounded(settings.markerStroke * NOT_STORED_DELAY_MARK_SIZES['S-328'])}"${named}/>` +
+    ` stroke="${ink}" stroke-width="${rounded(settings.markerStrokePx * NOT_STORED_DELAY_MARK_SIZES['S-328'])}"${named}/>` +
     markDotSvg(x, marker, ink, named)
   )
 }
 
 /** @purity pure */
-function questionSvg(marker: MarkerGeometry, ink: string, settings: MarkerStroke, named: string): string {
+function questionSvg(marker: MarkerGeometry, ink: string, settings: MarkerStrokePx, named: string): string {
   const { center, radius } = marker
   const top = center.y - radius
   const hookY = top + radius * 2 * NOT_STORED_DELAY_MARK_SIZES['S-392']
@@ -61,7 +61,7 @@ function questionSvg(marker: MarkerGeometry, ink: string, settings: MarkerStroke
     `<path d="M${rounded(center.x - hook)} ${rounded(hookY)}` +
     ` A${rounded(hook)} ${rounded(hook)} 0 1 1 ${rounded(center.x)} ${rounded(hookY + hook)}` +
     ` L${rounded(center.x)} ${rounded(stemBottom)}"` +
-    ` fill="none" stroke="${ink}" stroke-width="${rounded(settings.markerStroke * NOT_STORED_DELAY_MARK_SIZES['S-328'])}"${named}/>` +
+    ` fill="none" stroke="${ink}" stroke-width="${rounded(settings.markerStrokePx * NOT_STORED_DELAY_MARK_SIZES['S-328'])}"${named}/>` +
     markDotSvg(center.x, marker, ink, named)
   )
 }
@@ -79,7 +79,7 @@ function flameSvg(marker: MarkerGeometry, ink: string, named: string): string {
 // Spec: PM-1, FR-013, S-341, S-601, IMPS-500, IMPS-501
 // Why: PM-3's bar, with two head strokes from its right end that run back at 45 degrees.
 /** @purity pure */
-function arrowSvg(marker: MarkerGeometry, ink: string, settings: MarkerStroke, named: string): string {
+function arrowSvg(marker: MarkerGeometry, ink: string, settings: MarkerStrokePx, named: string): string {
   const { center, radius } = marker
   const half = radius * NOT_STORED_DELAY_MARK_SIZES['S-341']
   const head = half * NOT_STORED_DELAY_MARK_SIZES['S-601']
@@ -88,15 +88,15 @@ function arrowSvg(marker: MarkerGeometry, ink: string, settings: MarkerStroke, n
     `<path d="M ${rounded(center.x - half)} ${rounded(center.y)} H ${rounded(tip)}` +
     ` M ${rounded(tip - head)} ${rounded(center.y - head)} L ${rounded(tip)} ${rounded(center.y)}` +
     ` L ${rounded(tip - head)} ${rounded(center.y + head)}" fill="none"` +
-    ` stroke="${ink}" stroke-width="${rounded(settings.markerStroke * NOT_STORED_DELAY_MARK_SIZES['S-328'])}"${named}/>`
+    ` stroke="${ink}" stroke-width="${rounded(settings.markerStrokePx * NOT_STORED_DELAY_MARK_SIZES['S-328'])}"${named}/>`
   )
 }
 
 // Spec: ZO-3, T-021, T-315, FR-013, IMPS-605, IMPS-606, IMPS-614, IMPS-499, IMPS-511, IMPS-512, PM-1a, PM-2, PM-3, FR-030, NFR-006
 /** @purity pure */
-function markSymbolSvg(marker: MarkerGeometry, ink: string, settings: MarkerStroke, named: string): string {
+function markSymbolSvg(marker: MarkerGeometry, ink: string, settings: MarkerStrokePx, named: string): string {
   const { center, radius } = marker
-  const stroke = rounded(settings.markerStroke)
+  const stroke = rounded(settings.markerStrokePx)
   const r = radius * NOT_STORED_DELAY_MARK_SIZES['S-341']
   switch (marker.symbol) {
     case 'PM-1':
@@ -114,7 +114,7 @@ function markSymbolSvg(marker: MarkerGeometry, ink: string, settings: MarkerStro
       return (
         `<line x1="${rounded(center.x - r)}" y1="${rounded(center.y)}` +
         `" x2="${rounded(center.x + r)}" y2="${rounded(center.y)}"` +
-        ` stroke="${ink}" stroke-width="${rounded(settings.markerStroke * NOT_STORED_DELAY_MARK_SIZES['S-328'])}"${named}/>`
+        ` stroke="${ink}" stroke-width="${rounded(settings.markerStrokePx * NOT_STORED_DELAY_MARK_SIZES['S-328'])}"${named}/>`
       )
     case 'PM-4':
       return bangSvg(center.x, marker, ink, settings, named)
@@ -135,7 +135,7 @@ export function markerSvg(
   marker: MarkerGeometry,
   themed: (specTableRowId: string) => string,
   faintness: number,
-  settings: MarkerStroke,
+  settings: MarkerStrokePx,
   key: string,
 ): string {
   const { center, radius } = marker
@@ -143,7 +143,7 @@ export function markerSvg(
   const { ground, ink } = markColorsOf(marker.symbol, themed)
   const disc =
     `<circle cx="${rounded(center.x)}" cy="${rounded(center.y)}" r="${rounded(radius)}"` +
-    ` fill="${ground}" stroke="${ink}" stroke-width="${rounded(settings.markerStroke)}"${named}/>`
+    ` fill="${ground}" stroke="${ink}" stroke-width="${rounded(settings.markerStrokePx)}"${named}/>`
   const drawn = disc + markSymbolSvg(marker, ink, settings, named)
   // Trap: one group opacity, not one per shape: overlapping translucent shapes darken the symbol past S-131.
   if (marker.symbol !== 'PM-1a') return drawn
@@ -153,10 +153,10 @@ export function markerSvg(
 // Spec: FR-133, T-021, T-315, SQ-5, DT-1, RW-4
 /** @purity pure */
 export function markerGlyphSvg(symbol: MarkerGeometry['symbol'], themed: (specTableRowId: string) => string): string {
-  const side = SETTINGS_CONSTANTS.markerSize
-  const stroke = SETTINGS_CONSTANTS.markerStroke
+  const side = SETTINGS_CONSTANTS.markerSizePx
+  const stroke = SETTINGS_CONSTANTS.markerStrokePx
   const marker = { symbol, center: { x: side / 2, y: side / 2 }, radius: (side - stroke) / 2 }
-  const drawn = markerSvg(marker, themed, SETTINGS_CONSTANTS.dummyOpacity, { markerStroke: stroke }, `glyph-${symbol}`)
+  const drawn = markerSvg(marker, themed, SETTINGS_CONSTANTS.dummyOpacity, { markerStrokePx: stroke }, `glyph-${symbol}`)
   return `<svg viewBox="0 0 ${rounded(side)} ${rounded(side)}" width="1em" height="1em" aria-hidden="true">${drawn}</svg>`
 }
 
@@ -169,8 +169,8 @@ export function resumeSvg(
   const named = figureKey(key)
   const drawn =
     `<polyline points="${pointsOf(resume.arm)}" fill="none" stroke="${ink}"` +
-    ` stroke-width="${rounded(settings.markerStroke)}"` +
-    ` stroke-dasharray="${rounded(settings.resumeDashOn)} ${rounded(settings.resumeDashOff)}"` +
+    ` stroke-width="${rounded(settings.markerStrokePx)}"` +
+    ` stroke-dasharray="${rounded(settings.resumeDashOnPx)} ${rounded(settings.resumeDashOffPx)}"` +
     `${named}/>` +
     `<polygon points="${pointsOf(resume.head)}" fill="${ink}"${named}/>`
   // Trap: one group opacity, not one per shape: the arrow head overlaps the arm and would darken where they meet.

@@ -18,7 +18,7 @@ import {
   boxOf,
   contextOf,
   documentOf,
-  landingAt,
+  grabPlacementAt,
   placedBy,
   placementIn,
   pointerAt,
@@ -64,7 +64,7 @@ describe('CR-772 -- the manuscript these cases are driven by', () => {
     expect(REQUIREMENTS).toContain(text)
   })
 
-  it('UF-97 turns the landing (gap and depth) into the parent-and-order write', () => {
+  it('UF-97 turns the placement (gap and depth) into the parent-and-order write', () => {
     expect(DESIGN).toContain(clause.UF_97_ROW)
   })
 
@@ -78,30 +78,30 @@ describe('HF-15 -- the gap is counted by the rows midpoints, and the held subtre
   it('the gap is the one just above the first row whose midpoint is below the pointer, and the line is drawn there', () => {
     const justAbove = boxOf('A2').y + boxOf('A2').height / 2 - 1
     const justBelow = justAbove + 2
-    expect(landingAt('B', 0, justAbove)?.gapY).toBe(under('A1x'))
-    expect(landingAt('B', 0, justBelow)?.gapY).toBe(under('A2'))
+    expect(grabPlacementAt('B', 0, justAbove)?.gapY).toBe(under('A1x'))
+    expect(grabPlacementAt('B', 0, justBelow)?.gapY).toBe(under('A2'))
   })
 
   it('rows of different heights (FR-042) are cut at their own midpoints', () => {
     const scene = { heights: { A2: 60 } }
     const mid = boxOf('A2', scene).y + 30
-    expect(landingAt('B', 0, mid - 1, scene)?.gapY).toBe(under('A1x', scene))
-    expect(landingAt('B', 0, mid + 1, scene)?.gapY).toBe(under('A2', scene))
+    expect(grabPlacementAt('B', 0, mid - 1, scene)?.gapY).toBe(under('A1x', scene))
+    expect(grabPlacementAt('B', 0, mid + 1, scene)?.gapY).toBe(under('A2', scene))
   })
 
   it('above the top row and below the bottom row are gaps too', () => {
-    const top = landingAt('B', 0, 0)
+    const top = grabPlacementAt('B', 0, 0)
     expect(top?.gapY).toBe(boxOf('A').y)
     expect(placedBy('B', releaseAt('B', 0, 0))).toMatchObject({ parentId: null, previous: null, next: 'A', depth: 1 })
-    const bottom = landingAt('B', 0, 10000)
+    const bottom = grabPlacementAt('B', 0, 10000)
     expect(bottom?.gapY).toBe(under('E3'))
     expect(placedBy('B', releaseAt('B', 0, 10000))).toMatchObject({ parentId: null, previous: 'E', depth: 1 })
   })
 
   it('the held task group and its descendants are not counted, so a gap inside them is the gap before them', () => {
-    const before = landingAt('A2', 0, under('A1x'))
-    expect(landingAt('A2', 0, boxOf('A2a').y + 1)).toEqual(before)
-    expect(landingAt('A2', 0, under('A2a'))).toEqual(before)
+    const before = grabPlacementAt('A2', 0, under('A1x'))
+    expect(grabPlacementAt('A2', 0, boxOf('A2a').y + 1)).toEqual(before)
+    expect(grabPlacementAt('A2', 0, under('A2a'))).toEqual(before)
   })
 
   it('a task group can not be dropped under its own descendant: the deepest parent offered is the last row not held', () => {
@@ -125,11 +125,11 @@ describe('HF-15 -- the depth is the sideways travel over the drawn indent, round
     const result = releaseAt('B', steps, GAP_AFTER_A2A)
     expect(result.action?.kind).toBe('changeDocument')
     expect(placedBy('B', result)).toMatchObject({ parentId: 'A2a', depth: 4 })
-    expect(landingAt('B', steps, GAP_AFTER_A2A)?.depth).toBe(4)
+    expect(grabPlacementAt('B', steps, GAP_AFTER_A2A)?.depth).toBe(4)
   })
 
   it.each([0, -1, -4])('pulling %i indents (none, or the other way) stops at depth 1, behind A, which is where B already stands', (steps) => {
-    expect(landingAt('B', steps, GAP_AFTER_A2A)).toMatchObject({ parentId: null, depth: 1 })
+    expect(grabPlacementAt('B', steps, GAP_AFTER_A2A)).toMatchObject({ parentId: null, depth: 1 })
     expect(releaseAt('B', steps, GAP_AFTER_A2A).action).toBeNull()
   })
 
@@ -150,37 +150,37 @@ describe('HF-15 -- the depth is the sideways travel over the drawn indent, round
 
   it('the travel is rounded to the nearest indent, not cut down', () => {
     const bottom = 10000
-    expect(landingAt('A2a', 0.4, bottom)?.depth).toBe(3)
-    expect(landingAt('A2a', 0.6, bottom)?.depth).toBe(4)
-    expect(landingAt('A2a', -0.4, bottom)?.depth).toBe(3)
-    expect(landingAt('A2a', -0.6, bottom)?.depth).toBe(2)
+    expect(grabPlacementAt('A2a', 0.4, bottom)?.depth).toBe(3)
+    expect(grabPlacementAt('A2a', 0.6, bottom)?.depth).toBe(4)
+    expect(grabPlacementAt('A2a', -0.4, bottom)?.depth).toBe(3)
+    expect(grabPlacementAt('A2a', -0.6, bottom)?.depth).toBe(2)
   })
 
   it('the line starts at the indent of the chosen depth', () => {
-    const one = landingAt('A2a', 0, 10000)
-    const two = landingAt('A2a', 1, 10000)
+    const one = grabPlacementAt('A2a', 0, 10000)
+    const two = grabPlacementAt('A2a', 1, 10000)
     expect(one).not.toBeNull()
     expect((two?.lineIndentPx ?? 0) - (one?.lineIndentPx ?? 0)).toBeGreaterThan(0)
-    expect(landingAt('A2a', -2, 10000)?.lineIndentPx).toBeLessThan(one?.lineIndentPx ?? 0)
+    expect(grabPlacementAt('A2a', -2, 10000)?.lineIndentPx).toBeLessThan(one?.lineIndentPx ?? 0)
   })
 })
 
 // Spec: HF-15
 describe('HF-15 -- the cap bounds the grabbed task group alone (CR-774), and a deeper subtree is not a reason to hold it shallower', () => {
   it('B is put at the deepest gap: its own depth stops at the limit, under the last row of the chain', () => {
-    expect(landingAt('B', 9, 10000)).toMatchObject({ parentId: 'E3', depth: S_125 })
-    expect(landingAt('B', 40, 10000)?.depth).toBe(S_125)
+    expect(grabPlacementAt('B', 9, 10000)).toMatchObject({ parentId: 'E3', depth: S_125 })
+    expect(grabPlacementAt('B', 40, 10000)?.depth).toBe(S_125)
   })
 
   it('a task group with a deep subtree is offered the depth the row above allows, not a shallower one', () => {
-    expect(landingAt('E', 9, under('A2a'))).toMatchObject({ parentId: 'A2a', depth: 4 })
-    expect(landingAt('E', 0, under('A2a'))).toMatchObject({ parentId: null, depth: 1 })
+    expect(grabPlacementAt('E', 9, under('A2a'))).toMatchObject({ parentId: 'A2a', depth: 4 })
+    expect(grabPlacementAt('E', 0, under('A2a'))).toMatchObject({ parentId: null, depth: 1 })
   })
 
   it('a gap whose row below is deeper than the subtree allows still has a place: nothing is hidden from the pointer', () => {
     const gap = under('E2')
-    expect(landingAt('A', 9, gap)).toMatchObject({ parentId: 'E2', depth: 4 })
-    expect(landingAt('A', 0, gap)).toMatchObject({ parentId: 'E2', depth: 4 })
+    expect(grabPlacementAt('A', 9, gap)).toMatchObject({ parentId: 'E2', depth: 4 })
+    expect(grabPlacementAt('A', 0, gap)).toMatchObject({ parentId: 'E2', depth: 4 })
     expect(releaseAt('A', 9, gap).action).not.toBeNull()
   })
 
@@ -193,7 +193,7 @@ describe('HF-15 -- the cap bounds the grabbed task group alone (CR-774), and a d
 
 // Spec: HF-15
 describe('HF-15 -- the parent is the first row met going up, and the order follows the branch of the row above', () => {
-  it('a gap behind a hidden sibling lands right after the row above, before the hidden row', () => {
+  it('a gap behind a hidden sibling is placed right after the row above, before the hidden row', () => {
     const gap = under('A1x')
     expect(placedBy('B', releaseAt('B', 0, gap))).toMatchObject({ parentId: 'A', previous: 'A1', next: 'Ah', depth: 2 })
     expect(placedBy('B', releaseAt('B', 2, gap))).toMatchObject({ parentId: 'A1', previous: 'A1x', depth: 3 })
@@ -211,7 +211,7 @@ describe('HF-15 -- the parent is the first row met going up, and the order follo
   it('task groups lifted to the panel head are not counted as gaps', () => {
     const scene = { pinned: ['A1x'] }
     const pointerOverPinned = boxOf('A1x', scene).y + boxOf('A1x', scene).height / 2 + 6
-    expect(landingAt('B', 9, pointerOverPinned, scene)).toMatchObject({ depth: 1, gapY: boxOf('A', scene).y })
+    expect(grabPlacementAt('B', 9, pointerOverPinned, scene)).toMatchObject({ depth: 1, gapY: boxOf('A', scene).y })
     expect(placedBy('B', releaseAt('B', 9, pointerOverPinned, scene), scene)).toMatchObject({ parentId: null, previous: null, next: 'A' })
   })
 })
@@ -251,16 +251,16 @@ describe('HF-15 -- the release writes once, or not at all', () => {
     expect(writesOf(result)).toHaveLength(1)
   })
 
-  it('the follow starts only beyond S-208, and then carries the landing and the scroll speed', () => {
+  it('the follow starts only beyond S-208, and then carries the placement and the scroll speed', () => {
     const press = pressOn('B', false)
     const context = contextOf({}, press)
     const near = { ...pointerAt(0, 0), x: press.at.x + 2, y: press.at.y + 2 }
     expect(taskGroupGrabFollow(near, context).action).toBeNull()
     const moved = pointerAt(1, under('A2a'))
-    const action = taskGroupGrabFollow(moved, context).action as unknown as { kind: string; taskGroupId: string; landing: unknown; scrollSpeed: number }
+    const action = taskGroupGrabFollow(moved, context).action as unknown as { kind: string; taskGroupId: string; placement: unknown; scrollSpeed: number }
     expect(action.kind).toBe('followTaskGroupGrab')
     expect(action.taskGroupId).toBe('B')
-    expect(action.landing).toEqual(landingAt('B', 1, under('A2a')))
+    expect(action.placement).toEqual(grabPlacementAt('B', 1, under('A2a')))
     expect(typeof action.scrollSpeed).toBe('number')
   })
 })

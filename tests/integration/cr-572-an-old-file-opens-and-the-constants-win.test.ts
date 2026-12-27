@@ -52,7 +52,7 @@ const STALE_DELAY_MS = 1000
 
 const CARRIED_OVER: Readonly<Record<string, unknown>> = {
   iconHintDelayMs: STALE_DELAY_MS,
-  basePlanHeight: 40,
+  basePlanHeightPx: 40,
   themePreference: 'dark',
   guideCursorMode: 'crosshair',
   dualCursor: { cursorADate: '2026-01-05', cursorBDate: '2026-01-09' },
@@ -185,11 +185,11 @@ describe('CR-572 item 3 -- the delay in effect is S-124, not the 1000 the file c
     expect(tooltipsFromScreenView(VIEW, settings, SESSION, restingOnTheIcon(S_124_MS - 1), opened().document.scheduleData)).toEqual([])
   })
 
-  it('the drawn view carries S-124 and the constant basePlanHeight whatever the stored object carries', () => {
+  it('the drawn view carries S-124 and the constant basePlanHeightPx whatever the stored object carries', () => {
     const clean = opened().document.documentSettings ?? {}
     const stale = { ...clean, ...CARRIED_OVER } as unknown as DocumentSettings
     expect(drawnSettingsOf(stale).iconHintDelayMs).toBe(S_124_MS)
     expect(drawnSettingsOf(clean).iconHintDelayMs).toBe(S_124_MS)
-    expect(drawnSettingsOf(stale).basePlanHeight).toBe(drawnSettingsOf(clean).basePlanHeight)
+    expect(drawnSettingsOf(stale).basePlanHeightPx).toBe(drawnSettingsOf(clean).basePlanHeightPx)
   })
 })

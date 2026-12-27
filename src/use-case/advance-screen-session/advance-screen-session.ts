@@ -133,7 +133,7 @@ export { NOTICE_DISPLAY_OF_REASON, NOTICE_MANNER_OF_REASON, NOTICE_WORDS_ROW_OF_
 export type { TableViewChanges, TableViewsHeld } from './schedule-filter'
 export {
   appliedTablesOf,
-  drawnTaskUidsOf,
+  shownTaskUidsOf,
   isFilteredByChecks,
   jumpViewChangesOf,
   searchViewWithCreated,
@@ -263,19 +263,19 @@ const IS_FILE_FLOW_EVENT: { readonly [T in FileFlowValuesEvent['type']]: true } 
   mergeMappingAsked: true,
   brokenSpotsAsked: true,
   brokenSpotsAccepted: true,
-  documentOpenLanded: true,
+  documentOpenApplied: true,
   overwriteQuestionRaised: true,
   documentFileSaved: true,
   diagnosticFixBackupSaved: true,
   documentFileWriteEnded: true,
-  documentEditLanded: true,
-  newDocumentLanded: true,
+  documentEditApplied: true,
+  newDocumentApplied: true,
   startupDocumentHeld: true,
 }
 
 const IS_FIELD_ENTRY_EVENT: { readonly [T in FieldEntryValuesEvent['type']]: true } = {
   fieldFocusAsked: true,
-  creationLanded: true,
+  creationApplied: true,
   fieldFocusWithdrawn: true,
   fieldEditBegan: true,
   fieldEditEnded: true,
@@ -390,8 +390,8 @@ export function chosenResourcePruningOf(session: ScreenSession, schedule: Schedu
 
 const UNSAVED_MARK_DROPPING_EVENTS: ReadonlySet<SessionEvent['type']> = new Set([
   'documentFileSaved',
-  'documentOpenLanded',
-  'newDocumentLanded',
+  'documentOpenApplied',
+  'newDocumentApplied',
   'startupDocumentHeld',
 ])
 

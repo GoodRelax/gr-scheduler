@@ -61,7 +61,7 @@ export function progressLineOf(inputs: GeometryInputs): Path {
     byStackTier.set(placed.taskGroupId, stackTiers)
   }
 
-  const points: Point[] = [point(baseX, first.y - settings.progressLineOverhang)]
+  const points: Point[] = [point(baseX, first.y - settings.progressLineOverhangPx)]
   for (const taskGroup of layout.taskGroups) {
     const stackTiers = byStackTier.get(taskGroup.taskGroupId)
     // Trap: sort by top, not Stack Tier index: with S-58 'up' the index descends in y and the line zig-zags.
@@ -73,6 +73,6 @@ export function progressLineOf(inputs: GeometryInputs): Path {
       points.push(point(x ?? baseX, top + half))
     }
   }
-  points.push(point(baseX, last.y + last.height + settings.progressLineOverhang))
+  points.push(point(baseX, last.y + last.height + settings.progressLineOverhangPx))
   return points
 }

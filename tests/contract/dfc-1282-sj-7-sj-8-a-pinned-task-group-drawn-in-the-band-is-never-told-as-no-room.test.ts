@@ -79,10 +79,10 @@ const TO_TASK: SearchJumpTarget = { kind: 'task', taskUid: TARGET_UID }
 
 // Why: a day is ten pixels wide and nothing of the task reaches left of its date.
 // see SJ-5, SJ-6 -- no picture is read (landing null): the cases here judge SJ-7 and SJ-8 alone
-const reachWith = (drawnTaskGroups: readonly { taskGroupId: string; isPinned?: boolean }[]) => ({
+const reachWith = (placedTaskGroups: readonly { taskGroupId: string; isPinned?: boolean }[]) => ({
   pxPerDay: 10,
   leftReachPx: 0,
-  drawnTaskGroups,
+  placedTaskGroups,
   areaWidth: 800,
   landing: null,
 })

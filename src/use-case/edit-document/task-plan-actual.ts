@@ -52,7 +52,7 @@ const DUMMY_FINISH_HOLDS: readonly ActualGrabHold[] = ['barDummyFinish', 'arrowD
 // Spec: FR-011, S-129, S-130, PV-1, DM-7, IMPS-400, IMPS-409
 /** @purity pure */
 function floorDayOf(within: WorkingCalendar, start: CalendarDay, milestone: boolean): CalendarDay {
-  return milestone ? start : lastDayForLength(within, start, SETTINGS_CONSTANTS.actualInitialDuration)
+  return milestone ? start : lastDayForLength(within, start, SETTINGS_CONSTANTS.actualInitialWorkingDays)
 }
 
 type LastDayCheck =

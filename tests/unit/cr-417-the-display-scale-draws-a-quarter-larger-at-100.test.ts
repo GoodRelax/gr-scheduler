@@ -159,7 +159,7 @@ describe(`FR-077 (MUST) -- ${FR_077_THE_FLOOR}`, () => {
     )
     // Why: S-7 is a constant since CR-572, so no document squeezes the name onto the floor; the drawn view is squeezed here.
     const drawn = drawnSettingsOf(settingsOf({ verticalZoom: { ratio: VERTICAL_ZOOM_FLOOR } }))
-    expect(labelFontSize('rectangle', { ...drawn, actualMin: 0, basePlanHeight: 0 }), FR_077_THE_FLOOR).toBeCloseTo(S_8 * S_236, 6)
+    expect(labelFontSize('rectangle', { ...drawn, actualMinPx: 0, basePlanHeightPx: 0 }), FR_077_THE_FLOOR).toBeCloseTo(S_8 * S_236, 6)
     const settings = settingsOf({ verticalZoom: { ratio: VERTICAL_ZOOM_FLOOR } })
     const layout = layoutFromSchedule(ONE_TASK, settings, regionsFromScreen(ENV, settings, 0))
     expect(taskPlacement(layout, 1)!.labelFontSize, FR_077_THE_FLOOR).toBeGreaterThanOrEqual(S_8 * S_236)

@@ -7,7 +7,7 @@ import { pinnedTaskGroupIdsOf, type DocumentSettings } from '../../document-mode
 import type { ScheduleData } from '../../document-model/schedule/schedule'
 import type { Selection } from '../../document-model/selection/selection'
 import type { DrawnGeometry, TaskGeometry } from '../schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../schedule-layout/schedule-layout'
+import type { LayoutInView } from '../schedule-layout/schedule-layout'
 
 // Spec: T-023c, FR-049, T-240, IMPS-226
 // Trap: never milestoneFigure: task-figures.ts builds it with the plan hidden too.
@@ -37,10 +37,10 @@ export function selectionWithinDrawn(selection: Selection, geometry: DrawnGeomet
 // Spec: T-023c, FR-098, ST-7, IMPS-228
 // Why: a pin the band cannot hold and a task group past the stack safety cap are no row T-023c names.
 /** @purity pure */
-export function selectionWithinDrawnTaskGroups(
+export function selectionWithinPlacedTaskGroups(
   selection: Selection,
   geometry: DrawnGeometry,
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   schedule: ScheduleData,
   settings: DocumentSettings,
   isPreviewed: boolean,

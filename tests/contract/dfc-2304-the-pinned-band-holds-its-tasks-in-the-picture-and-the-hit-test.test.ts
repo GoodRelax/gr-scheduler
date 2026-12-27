@@ -17,7 +17,7 @@ import {
 import {
   layoutFromSchedule,
   taskPlacement,
-  type ScheduleLayout,
+  type LayoutInView,
 } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenRegions } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { SCREEN, day, scheduleOf, taskOf } from '../unit/cr-430-cross-section-scene'
@@ -86,7 +86,7 @@ interface Scene {
   readonly schedule: ScheduleData
   readonly settings: Parameters<typeof layoutFromSchedule>[1]
   readonly regions: ScreenRegions
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
 }
 

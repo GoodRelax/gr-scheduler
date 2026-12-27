@@ -11,13 +11,13 @@ import {
   type Paint,
   type ScheduleData,
 } from '../../document-model/schedule/schedule'
-import { inTreeOrder, xFromDay, type TaskGroupPlacement, type ScheduleLayout } from '../schedule-layout/schedule-layout'
+import { inTreeOrder, xFromDay, type TaskGroupPlacement, type LayoutInView } from '../schedule-layout/schedule-layout'
 import { isAtLeastDrawnPx } from './dependency-route'
 import type { HighlightGeometry } from './schedule-geometry'
 
 // Why: the one place a highlight box's end day is counted inclusive; its right edge is where the next day begins.
 /** @purity pure */
-function rightEdgeOfDay(layout: ScheduleLayout, day: CalendarDay): number {
+function rightEdgeOfDay(layout: LayoutInView, day: CalendarDay): number {
   return xFromDay(layout, day) + layout.pxPerDay
 }
 
@@ -46,34 +46,34 @@ function sideHandlesOf(width: number, height: number): HighlightGeometry['sideHa
   return { hasLeftRightPair: isAtLeastDrawnPx(height, shortest), hasTopBottomPair: isAtLeastDrawnPx(width, shortest) }
 }
 
-interface DrawnTaskGroupsInTree {
+interface PlacedTaskGroupsInTree {
   readonly treeIndexOf: ReadonlyMap<string, number>
-  // Why: the drawn task groups in tree order, each with its index in the whole tree (drawn or not).
-  readonly drawn: readonly { readonly taskGroup: TaskGroupPlacement; readonly at: number }[]
+  // Why: the placed task groups in tree order, each with its index in the whole tree (placed or not).
+  readonly placed: readonly { readonly taskGroup: TaskGroupPlacement; readonly at: number }[]
 }
 
 /** @purity pure */
-function drawnTaskGroupsInTreeOf(schedule: ScheduleData, taskGroupById: ReadonlyMap<string, TaskGroupPlacement>): DrawnTaskGroupsInTree {
+function placedTaskGroupsInTreeOf(schedule: ScheduleData, taskGroupById: ReadonlyMap<string, TaskGroupPlacement>): PlacedTaskGroupsInTree {
   const taskGroups = schedule.taskGroups ?? []
   const tree = inTreeOrder(taskGroups, new Map(taskGroups.map((group) => [group.id, group])))
-  const drawn: { taskGroup: TaskGroupPlacement; at: number }[] = []
+  const placed: { taskGroup: TaskGroupPlacement; at: number }[] = []
   for (const [at, group] of tree.entries()) {
     const taskGroup = taskGroupById.get(group.id)
-    if (taskGroup !== undefined) drawn.push({ taskGroup, at })
+    if (taskGroup !== undefined) placed.push({ taskGroup, at })
   }
-  return { treeIndexOf: new Map(tree.map((group, at) => [group.id, at])), drawn }
+  return { treeIndexOf: new Map(tree.map((group, at) => [group.id, at])), placed }
 }
 
-const NO_TREE: DrawnTaskGroupsInTree = { treeIndexOf: new Map(), drawn: [] }
+const NO_TREE: PlacedTaskGroupsInTree = { treeIndexOf: new Map(), placed: [] }
 
 // Spec: IMPS-838, UC-008, IMPS-842
-// Why: UC-008 4a -- an undrawn end task group gives way to the nearest drawn task group of the range in tree order, so the frame
-// shrinks to the shown task groups; an unknown end keeps the screen's first or last task group, and no drawn task group, no box.
+// Why: UC-008 4a -- an unplaced end task group gives way to the nearest placed task group of the range in tree order, so the frame
+// shrinks to the shown task groups; an unknown end keeps the screen's first or last task group, and no placed task group, no box.
 /** @purity pure */
-function drawnEndsOf(
+function placedEndsOf(
   box: NonNullable<ScheduleData['highlightBoxes']>[number],
   taskGroupById: ReadonlyMap<string, TaskGroupPlacement>,
-  rows: DrawnTaskGroupsInTree,
+  rows: PlacedTaskGroupsInTree,
   screen: readonly TaskGroupPlacement[],
 ): { readonly top: TaskGroupPlacement; readonly bottom: TaskGroupPlacement } | undefined {
   const topId = box.firstTaskGroupId
@@ -83,7 +83,7 @@ function drawnEndsOf(
   if (top !== undefined && bottom !== undefined) return { top, bottom }
   const low = rows.treeIndexOf.get(topId) ?? -Infinity
   const high = rows.treeIndexOf.get(bottomId) ?? Infinity
-  const inRange = rows.drawn.filter((one) => one.at >= Math.min(low, high) && one.at <= Math.max(low, high))
+  const inRange = rows.placed.filter((one) => one.at >= Math.min(low, high) && one.at <= Math.max(low, high))
   /** @purity pure */
   const isInTree = (id: string): boolean => rows.treeIndexOf.has(id)
   const shownTop = top ?? (isInTree(topId) ? inRange[0]?.taskGroup : screen[0])
@@ -93,18 +93,18 @@ function drawnEndsOf(
 
 // Spec: FR-019, UC-008, IMPS-837, IMPS-842
 /** @purity pure */
-export function highlightGeometry(schedule: ScheduleData, layout: ScheduleLayout): readonly HighlightGeometry[] {
+export function highlightGeometry(schedule: ScheduleData, layout: LayoutInView): readonly HighlightGeometry[] {
   const taskGroupById = new Map(layout.taskGroups.map((taskGroup) => [taskGroup.taskGroupId, taskGroup]))
   const boxes = schedule.highlightBoxes ?? []
   // Trap: the tree is made once, and only when an end is not drawn: a frame whose ends are all drawn pays no tree walk.
   const isAnyEndUndrawn = boxes.some((box) => !taskGroupById.has(box.firstTaskGroupId) || !taskGroupById.has(box.lastTaskGroupId))
-  const tree = isAnyEndUndrawn ? drawnTaskGroupsInTreeOf(schedule, taskGroupById) : NO_TREE
+  const tree = isAnyEndUndrawn ? placedTaskGroupsInTreeOf(schedule, taskGroupById) : NO_TREE
   const out: HighlightGeometry[] = []
   for (const box of boxes) {
     const from = dayOf(box.firstDay)
     const toDay = dayOf(box.lastDay)
     if (from === null || toDay === null) continue
-    const ends = drawnEndsOf(box, taskGroupById, tree, layout.taskGroups)
+    const ends = placedEndsOf(box, taskGroupById, tree, layout.taskGroups)
     if (ends === undefined) continue
     const { top, bottom } = ends
     // Trap: both edges through min / max: task groups are stored in tree order but drawn in screen order, and pinning inverts them.

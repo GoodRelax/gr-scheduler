@@ -256,7 +256,7 @@ describe('carryOutAction: a document change goes through the write gate, or rais
     expect(rig.sent).toEqual([
       { type: 'createdTaskSelected', createdTaskUid: G },
       { type: 'propertiesOfChoiceAsked', subject: { selection: SELECTED, taskGroupIds: [] } },
-      { type: 'creationLanded', created: { kind: 'task', uid: G } },
+      { type: 'creationApplied', created: { kind: 'task', uid: G } },
     ])
     expect(rig.resetFieldFocusRetries).toHaveBeenCalledTimes(1)
   })
@@ -271,7 +271,7 @@ describe('carryOutAction: a document change goes through the write gate, or rais
     carryOutAction(parts, act({ kind: 'changeDocument', writes: [[RENAME]], created: { kind: 'commentBox', id: 'cb-1' } }), FRAME)
     expect(typesOf(rig)).toEqual(['createdCommentBoxSelected'])
     expect(rig.wantFieldFocused).toHaveBeenCalledWith('PR-21')
-    expect(typesOf(rig)).not.toContain('creationLanded')
+    expect(typesOf(rig)).not.toContain('creationApplied')
   })
 
   it('FR-091: a created task the gate did not land (absent from the document) is not stood on', () => {
@@ -682,7 +682,7 @@ describe('carryOutOwedAction: the action a question owed is carried after the pe
     const rig = rigOf({ selection: true })
     carryOutOwedAction(rig.parts, { kind: 'changeDocument', writes: [[RENAME], [RENAME]], created: { kind: 'task', uid: G } } as never, FRAME)
     expect(rig.written).toEqual([[RENAME], [RENAME]])
-    expect(typesOf(rig)).toEqual(['createdTaskSelected', 'propertiesOfChoiceAsked', 'creationLanded'])
+    expect(typesOf(rig)).toEqual(['createdTaskSelected', 'propertiesOfChoiceAsked', 'creationApplied'])
   })
 
   it('FT-1: an owed document change before the first frame writes nothing', () => {
@@ -694,7 +694,7 @@ describe('carryOutOwedAction: the action a question owed is carried after the pe
   it('FR-159: a time shift the gate refused (the held document did not change) tells no landing', () => {
     const rig = rigOf()
     carryOutOwedAction(rig.parts, { kind: 'changeDocument', writes: [[{ type: 'shiftScheduleByMinutes', minutes: 60 }]], created: null } as never, FRAME)
-    expect(typesOf(rig)).not.toContain('timeShiftLanded')
+    expect(typesOf(rig)).not.toContain('timeShiftApplied')
   })
 })
 

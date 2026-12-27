@@ -50,7 +50,7 @@ const showModeOf = (built: Stage, id: string): string | undefined =>
   (built.loop.document().scheduleData.taskGroups ?? []).find((one) => one.id === id)?.showMode
 
 const titleOf = (view: ScreenView, id: string) => view.taskGroupPanel.titles.find((one) => one.taskGroupId === id)
-const drawnIds = (view: ScreenView): readonly string[] =>
+const onScreenIds = (view: ScreenView): readonly string[] =>
   [...view.taskGroupPanel.pinnedTitles, ...view.taskGroupPanel.titles].map((one) => one.taskGroupId)
 
 describe('CR-871 -- the manuscript these cases are driven by', () => {
@@ -75,7 +75,7 @@ describe('Scenario (BGQA17 scene 3): Given a tree A > A1 > A1a and B > B1 drawn 
 
   it('Then A, A1 and A1a are not drawn', async () => {
     const built = await expandedThenFiltered()
-    const drawn = drawnIds(built.last())
+    const drawn = onScreenIds(built.last())
     for (const id of [A, A1, A1A]) expect(drawn, id).not.toContain(id)
     for (const id of [B, B1]) expect(drawn, id).toContain(id)
   })
@@ -135,7 +135,7 @@ describe('Scenario: Given every task group shown; When the schedule filter draws
   it("Then A's Collapse Below (IC-77) is armed, though A1 is not drawn", async () => {
     const document = withFilter(taskGroupDocument(treeWith(allShown)), [A])
     const built = await paletteStage({ document: document as never })
-    expect(drawnIds(built.last()), 'precondition: the filter leaves A1 out').not.toContain(A1)
+    expect(onScreenIds(built.last()), 'precondition: the filter leaves A1 out').not.toContain(A1)
     expect(titleOf(built.last(), A)?.taskGroupButtons.canCloseBelow).toBe(true)
   })
 
@@ -154,7 +154,7 @@ describe('Scenario: Given every task group automatic and drawn by the zoom, none
 
   it('Then pressing IC-74 writes nothing: the filter is no fold to open', async () => {
     const built = await filteredToB1()
-    expect(drawnIds(built.last()), 'precondition: the filter leaves A out').not.toContain(A)
+    expect(onScreenIds(built.last()), 'precondition: the filter leaves A out').not.toContain(A)
     const before = taskGroupsOf(built)
     await built.press(TASK_GROUP_PANEL, HEAD_OPEN_ALL)
     expect(taskGroupsOf(built)).toBe(before)
@@ -171,7 +171,7 @@ describe('Scenario: Given every task group automatic and drawn by the zoom, none
 describe("Scenario: Given every task group automatic and drawn by the zoom; When the schedule filter draws only the task of B, so B1 is left out", () => {
   it("Then pressing B's Expand One Level (IC-90) writes nothing", async () => {
     const built = await paletteStage({ document: withFilter(taskGroupDocument(treeWith(), EVERY_LEVEL_DEEP), [B]) as never })
-    expect(drawnIds(built.last()), 'precondition: the filter leaves B1 out').not.toContain(B1)
+    expect(onScreenIds(built.last()), 'precondition: the filter leaves B1 out').not.toContain(B1)
     const before = taskGroupsOf(built)
     await built.press(TASK_GROUP_PANEL, 'IC-90', { taskGroupId: B })
     expect(taskGroupsOf(built)).toBe(before)
@@ -184,7 +184,7 @@ describe('Scenario (HF-12): Given B retracted by a person; When the schedule fil
 
   it('Then the head Collapse Below (IC-78) is armed: A is not collapsed, only filtered out', async () => {
     const built = await paletteStage({ document: document() as never })
-    expect(drawnIds(built.last()), 'precondition: nothing is drawn').toEqual([])
+    expect(onScreenIds(built.last()), 'precondition: nothing is drawn').toEqual([])
     expect(built.last().taskGroupPanel.canCloseEveryTaskGroup).toBe(true)
   })
 
@@ -201,7 +201,7 @@ describe('Scenario (TD-2, TD-5): Given A collapsed below by a person and A1 pinn
 
   it("Then A1 is drawn, so A's Expand One Level (IC-90) is faint, and A1A is collapsed, so A's Expand Below (IC-58) is armed", async () => {
     const built = await paletteStage({ document: aCollapsedA1Pinned() as never })
-    expect(drawnIds(built.last()), 'precondition: the pin draws A1').toContain(A1)
+    expect(onScreenIds(built.last()), 'precondition: the pin draws A1').toContain(A1)
     const a = titleOf(built.last(), A)
     expect(a?.canOpenOneLevel).toBe(false)
     expect(a?.taskGroupButtons.canOpen).toBe(true)
@@ -223,7 +223,7 @@ const deepDocument = () => taskGroupDocument(DEEP_TREE, { verticalZoom: { ratio:
 describe('Scenario (TD-4): Given a chain seven task groups deep and the zoom drawing five levels', () => {
   it('Then levels six and seven are collapsed: IC-74 and the level-five Expand One Level (IC-90) are armed', async () => {
     const built = await paletteStage({ document: deepDocument() as never })
-    expect(drawnIds(built.last()), 'precondition: five levels are drawn').toEqual(DEEP.slice(0, 5))
+    expect(onScreenIds(built.last()), 'precondition: five levels are drawn').toEqual(DEEP.slice(0, 5))
     expect(built.last().taskGroupPanel.canOpenEveryTaskGroup).toBe(true)
     expect(titleOf(built.last(), DEEP[4]!)?.canOpenOneLevel).toBe(true)
   })

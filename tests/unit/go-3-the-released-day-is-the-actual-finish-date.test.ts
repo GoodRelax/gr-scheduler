@@ -98,7 +98,7 @@ const dayPart = (value: string | null | undefined): string => {
   return value.slice(0, 10)
 }
 
-const S_129 = SETTINGS_CONSTANTS['actualInitialDuration'] as number
+const S_129 = SETTINGS_CONSTANTS['actualInitialWorkingDays'] as number
 const S_91 = settingNumber('S-257')
 
 function task(over: Partial<Task> & { readonly uid: number; readonly taskGroupId: string }): Task {

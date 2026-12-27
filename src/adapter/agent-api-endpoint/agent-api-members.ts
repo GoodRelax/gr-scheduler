@@ -133,7 +133,7 @@ export interface DelayFixLogSource {
   /** @purity semi-pure-mutable */
   readDelayFixLog(): readonly FixLogRow[]
   /** @purity non-pure */
-  landDelayFixes?(rows: readonly FixProposalRow[], before: Document, after: Document, fixedBy: FixLogWriter): void
+  applyDelayFixes?(rows: readonly FixProposalRow[], before: Document, after: Document, fixedBy: FixLogWriter): void
 }
 
 // Spec: AV-15
@@ -148,10 +148,10 @@ export interface HistoryStepper {
 }
 
 // Why: `broke` tells an import that broke before GRS asked the person from one the person canceled (OP-20, BGQA122 Q8).
-export type ImportLanding =
+export type ImportApplied =
   | boolean
-  | { readonly landed: false; readonly refusals: readonly InvariantRefusal[] }
-  | { readonly landed: false; readonly broke: true }
+  | { readonly applied: false; readonly refusals: readonly InvariantRefusal[] }
+  | { readonly applied: false; readonly broke: true }
 
 // <generated -- do not edit by hand>
 // From docs/spec/_source/agent-api-members.json (tables T-107 and T-400).
@@ -538,7 +538,7 @@ export interface AgentApiWiring {
   readonly rasterizer: ImageExporter.Rasterizer | undefined
   readonly appShell: DocumentCodec.AppShellSource | undefined
   readonly takeInDocument:
-    | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportLanding>)
+    | ((incoming: Document, reading: HandedFormatReading, onAsked: (asked: AskedSurface) => void) => Promise<ImportApplied>)
     | undefined
   readonly shownTasks: ShownTasksHolder | undefined
   readonly readNewTaskGroupId: () => string
@@ -762,15 +762,15 @@ const IMPORT_BROKE_MESSAGE =
 const IMPORT_NOT_TAKEN_MESSAGE = 'GRS did not apply the import: the person canceled the import, an open was in progress, or GRS held the import'
 
 /** @purity semi-pure-mutable */
-function importLandingOutcome(landing: ImportLanding, after: AgentSnapshot): WriteOutcome {
-  // Trap: `!landing` compiles but takes a refusal object for a landed import.
-  if (landing === true) {
+function importAppliedOutcome(applied: ImportApplied, after: AgentSnapshot): WriteOutcome {
+  // Trap: `!applied` compiles but takes a refusal object for an applied import.
+  if (applied === true) {
     return { isAccepted: true, stamp: frozenCopy(stampOf(after.documentAsWritten)), isScheduleDataUpdated: true, createdUids: [] }
   }
-  if (landing !== false && 'broke' in landing) {
+  if (applied !== false && 'broke' in applied) {
     return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, IMPORT_BROKE_MESSAGE, []) }
   }
-  const refusals = landing === false ? [] : landing.refusals
+  const refusals = applied === false ? [] : applied.refusals
   if (refusals.length === 0) {
     return { isAccepted: false, refusal: agentRefusal('importDocument', 'importNotApplied', after, IMPORT_NOT_TAKEN_MESSAGE, []) }
   }
@@ -800,8 +800,8 @@ async function importHandedDocument(
   const onAsked = (surface: AskedSurface): void =>
     answerAsked({ isAccepted: true, pendingQuestion: surface, stamp: frozenCopy(stampOf(source.readSnapshot().documentAsWritten)) })
   // Trap: a person answers U-61 during this await; take a fresh snapshot after it.
-  const settled = road(incoming.document, incoming, onAsked).then((landing) =>
-    importLandingOutcome(landing, source.readSnapshot()))
+  const settled = road(incoming.document, incoming, onAsked).then((applied) =>
+    importAppliedOutcome(applied, source.readSnapshot()))
   return Promise.race([asked, settled])
 }
 
@@ -875,7 +875,7 @@ function applyFixProposalsThrough(wiring: AgentApiWiring, expectedStamp: Documen
   }
   const before = wiring.holder.read().document
   const outcome = writeThroughTheOnePath(wiring, snapshot, 'applyFixProposals', expectedStamp, delayFixCommands(rows))
-  if (outcome.isAccepted) wiring.delayFixLog?.landDelayFixes?.(rows, before, wiring.holder.read().document, agentFixWriterOf(wiring))
+  if (outcome.isAccepted) wiring.delayFixLog?.applyDelayFixes?.(rows, before, wiring.holder.read().document, agentFixWriterOf(wiring))
   return outcome
 }
 

@@ -521,7 +521,7 @@ describe('D: CV-9 / JDG-397 -- a press on a color swatch lands in the frame its 
 
 describe('E: FR-051 E-14 -- the schedule is drawn only on the ground its task group bands paint', () => {
   // Spec: IMPS-1770, DS-5, IMPS-1746
-  it('every layer of table T-020 sits inside one clip: the Task Group Lanes widened by canvasPadding to the vertical bar', () => {
+  it('every layer of table T-020 sits inside one clip: the Task Group Lanes widened by canvasPaddingPx to the vertical bar', () => {
     // Spec: FR-051, EP-5, T-020
     const rows = Array.from({ length: 40 }, (_one, index) => ({ id: `g${index + 1}`, parentId: null }))
     const document = taskGroupDocument(rows, { ...WITHOUT_THE_MARK, verticalZoom: { ratio: 2 } })
@@ -530,14 +530,14 @@ describe('E: FR-051 E-14 -- the schedule is drawn only on the ground its task gr
     const frame = built.loop.current()
     if (frame === undefined || frame === null) throw new Error('no frame')
     const area = frame.regions.taskGroupLanes
-    const padding = SETTINGS_CONSTANTS.canvasPadding
+    const padding = SETTINGS_CONSTANTS.canvasPaddingPx
     const clip = /<clipPath id="(grs-ground-clip-[^"]+)"><rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"\/>/.exec(svg)
     expect(clip, 'a ground clip is drawn').not.toBeNull()
     const [, id, x, y, width, height] = clip as RegExpExecArray
     expect(Number(x)).toBeCloseTo(area.x, 1)
     expect(Number(y)).toBeCloseTo(area.y, 1)
     expect(Number(width), 'up to the left edge of the vertical bar').toBeCloseTo(area.width + padding, 1)
-    expect(Number(height), 'down to the Task Group Lanes bottom, above the canvasPadding and the horizontal bar').toBeCloseTo(area.height, 1)
+    expect(Number(height), 'down to the Task Group Lanes bottom, above the canvasPaddingPx and the horizontal bar').toBeCloseTo(area.height, 1)
     const stack: string[] = []
     let layers = 0
     for (const tag of svg.matchAll(/<(\/?)g\b([^>]*?)(\/?)>/g)) {

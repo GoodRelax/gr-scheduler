@@ -14,7 +14,7 @@ import {
   geometryFromLayout,
   type DrawnGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { layoutFromSchedule, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import {
   drawnSettingsOf,
   regionsFromScreen,
@@ -62,7 +62,7 @@ const inkIdOf = (row: DgRow): string => settingIdOf(cellOf('T-315', row, '記号
 const defaultOf = (id: string): number => Number(/-?\d+(?:\.\d+)?/.exec(bare(cellOf('T-201', id, '既定値')))?.[0] ?? 'NaN')
 const S_24 = defaultOf('S-24')
 // Why: S-24 and S-22 are both scaled by the display ratio; S-22's drawn size names the ratio without a copy of it.
-const drawnEdgeWidth = (stage: Stage): number => (S_24 * drawnSettingsOf(stage.settings).markerSize) / defaultOf('S-22')
+const drawnEdgeWidth = (stage: Stage): number => (S_24 * drawnSettingsOf(stage.settings).markerSizePx) / defaultOf('S-22')
 
 const luminanceOf = (hex: string): number => {
   const channel = (at: number): number => {
@@ -85,7 +85,7 @@ interface Stage {
   readonly schedule: ScheduleData
   readonly settings: DocumentSettings
   readonly regions: ScreenRegions
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
 }
 

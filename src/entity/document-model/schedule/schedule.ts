@@ -161,7 +161,7 @@ export {
 export type { SystemTimeZone, StandardTimeZoneKey, TimeZoneRow, ZoneClock } from './time-zone'
 export { delayStart, delayWorkingDays, isDelayed, progressMarkerOf } from './task-delay'
 export type { ProgressMarker } from './task-delay'
-export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingRowOf, parentCandidatesOf, parentTaskResolutionsOf } from './delay-diagnostics'
+export { blockerRowOf, diagnoseDelay, diagnosedMarkerRowsOf, findingReasonRowOf, parentCandidatesOf, parentTaskResolutionsOf } from './delay-diagnostics'
 export type {
   Bottleneck,
   DelayContribution,

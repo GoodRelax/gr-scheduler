@@ -22,7 +22,7 @@ import {
 import { descendants, stage, styleMap, type FakeElement } from '../fixtures/fake-browser'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { bare, specTable, unbroken } from './spec-table'
-import { findingReasonsInRowOrder, findingRowOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
+import { findingReasonsInRowOrder, findingReasonRowOf } from '../../src/entity/document-model/schedule/delay-diagnostics'
 
 const rowOf = (table: string, id: string) => {
   const found = specTable(table).rows.find((one) => one.id === id)
@@ -79,7 +79,7 @@ const ASPECT_ROWS = [...specTable('T-310').rows, ...specTable('T-311').rows]
   .filter((id) => id !== 'VS-6')
 // Spec: AV-25
 // Why: AV-25 names each finding (JDG-3285); VC-13 splits into two names that speak the one VC-13 word.
-const ASPECT_REASONS = findingReasonsInRowOrder().filter((reason) => (ASPECT_ROWS as readonly string[]).includes(findingRowOf(reason)))
+const ASPECT_REASONS = findingReasonsInRowOrder().filter((reason) => (ASPECT_ROWS as readonly string[]).includes(findingReasonRowOf(reason)))
 // Spec: T-316
 const WALL_ROWS = specTable('T-316').rows.map((one) => one.id)
 
@@ -185,7 +185,7 @@ describe(`CR-670 DT-7 "${DT_7_ASPECT}"`, () => {
   const tasks = ASPECT_REASONS.map((reason, index) => plainTask(100 + index, `Task ${reason}`))
   const findings: DelayDiagnosticsReport['findings'] = ASPECT_REASONS.map((reason, index) => ({
     findingReason: reason,
-    findingType: findingRowOf(reason).startsWith('VC') ? 'contradiction' : 'suspicion',
+    findingType: findingReasonRowOf(reason).startsWith('VC') ? 'contradiction' : 'suspicion',
     fixStageIndex: 0,
     taskUid: 100 + index,
     taskName: `Task ${reason}`,
@@ -201,9 +201,9 @@ describe(`CR-670 DT-7 "${DT_7_ASPECT}"`, () => {
   for (const language of LANGUAGES) {
     it(`${language}: every T-310 / T-311 finding but VS-6 prints its aspect word and never a row id`, () => {
       const view = viewOf(report, scheduleOf(tasks), language)
-      expect(new Set(ASPECT_REASONS.map(findingRowOf)), 'premise: every T-310 / T-311 row but VS-6 has a name').toEqual(new Set(ASPECT_ROWS))
+      expect(new Set(ASPECT_REASONS.map(findingReasonRowOf)), 'premise: every T-310 / T-311 row but VS-6 has a name').toEqual(new Set(ASPECT_ROWS))
       ASPECT_REASONS.forEach((reason, index) => {
-        const row = findingRowOf(reason)
+        const row = findingReasonRowOf(reason)
         const cell = cellFor(view, 100 + index, 'DT-7')
         expect(cell, `${row}`).toContain(wordIn('delayReportAspects', 'specTableRowId', row)[language])
         expect(cell, `${row} prints no row id`).not.toMatch(ROW_ID)

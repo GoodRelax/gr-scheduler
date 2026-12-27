@@ -6,7 +6,7 @@ import {
   ASSIGNEE_GAP,
   EPS,
   LABEL_GAP,
-  LABEL_PAD,
+  LABEL_PAD_PX,
   MARKER_D,
   MILESTONE_NAME_GAP,
   RATIO,
@@ -163,7 +163,7 @@ describe(`T-273 LP-3 -- ${says('LP-3')}`, () => {
   it('starts the name S-31 right of the start of the basis when no marker is drawn', () => {
     const scene = rectangle(WIDE_ACTUAL, NO_MARKER)
     expect(scene.taskOf(1).marker, `premise: ${says('LP-3')}`).toBeNull()
-    expect(nameStartOf(scene), says('LP-3')).toBeCloseTo(basisOf(scene).left + LABEL_PAD, 6)
+    expect(nameStartOf(scene), says('LP-3')).toBeCloseTo(basisOf(scene).left + LABEL_PAD_PX, 6)
   })
 })
 
@@ -172,7 +172,7 @@ describe(`T-273 LP-4 -- ${says('LP-4')}`, () => {
     const scene = rectangle(NARROW_ACTUAL, NO_MARKER, LONG)
     const basis = basisOf(scene)
     expect(scene.taskOf(1).marker, `premise: ${says('LP-4')}`).toBeNull()
-    expect(nameStartOf(scene), says('LP-4')).toBeCloseTo(basis.right + LABEL_PAD, 6)
+    expect(nameStartOf(scene), says('LP-4')).toBeCloseTo(basis.right + LABEL_PAD_PX, 6)
     expect(nameStartOf(scene), says('LP-4')).toBeGreaterThan(basis.right)
   })
 })
@@ -204,7 +204,7 @@ describe(`T-273 LP-6 -- ${says('LP-6')}`, () => {
       const narrow = lineShape(shapeKind, NARROW_ACTUAL, NO_MARKER, LONG)
       for (const scene of [wide, narrow]) {
         expect(scene.taskOf(1).marker, `premise: ${says('LP-6')}`).toBeNull()
-        expect(nameStartOf(scene), says('LP-6')).toBeCloseTo(basisOf(scene).left + LABEL_PAD, 6)
+        expect(nameStartOf(scene), says('LP-6')).toBeCloseTo(basisOf(scene).left + LABEL_PAD_PX, 6)
       }
     })
   }

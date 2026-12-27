@@ -247,7 +247,7 @@ describe(`FR-159 -- ${FR_159_AGENT}`, () => {
     expect(taskIn(stage.loop.document(), TASK_A)['start']).toBe('2029-03-05T08:00:00')
   })
 
-  it('the shell knows a CM-99 write when it lands (wholeScheduleShiftLanded follows it)', () => {
+  it('the shell knows a CM-99 write when it lands (wholeScheduleShiftApplied follows it)', () => {
     expect(isWholeScheduleShiftWrite([[shiftTo(NEW_START)]])).toBe(true)
     expect(isWholeScheduleShiftWrite([[{ type: 'shiftScheduleByMinutes', minutes: 60 } as never]])).toBe(false)
     expect(isWholeScheduleShiftWrite([])).toBe(false)

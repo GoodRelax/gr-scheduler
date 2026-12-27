@@ -44,9 +44,9 @@ describe('T-240 the dummy of an unstarted Task', () => {
     const markLeft = drawn.marker!.center.x - drawn.marker!.radius
     const markRight = drawn.marker!.center.x + drawn.marker!.radius
     const markGap = markLeft - dummyEnd
-    const labelGap = drawn.label!.x - markRight
+    const labelGapPx = drawn.label!.x - markRight
     expect(markGap, 'the mark stands off the dummy end (LP-2 on the dummy basis)').toBeGreaterThan(0)
-    expect(markGap / labelGap).toBeCloseTo(setting('S-584') / setting('S-32'), 2)
+    expect(markGap / labelGapPx).toBeCloseTo(setting('S-584') / setting('S-32'), 2)
   })
 
   // Spec: IMPS-437

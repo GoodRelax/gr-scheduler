@@ -12,7 +12,7 @@ import {
   type DrawnGeometry,
   type TaskGeometry,
 } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
-import { layoutFromSchedule, type ScheduleLayout } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
+import { layoutFromSchedule, type LayoutInView } from '../../src/entity/layout-engine/schedule-layout/schedule-layout'
 import { regionsFromScreen, type ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import { settingNumber } from './t-038-layout-stage'
 
@@ -22,7 +22,7 @@ const SCREEN = { width: 1600, height: 900, appHeaderHeight: 48, scrollbarThickne
 const S_651 = settingNumber('T-206', 'S-651')
 
 export interface Drawn {
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
 }
 

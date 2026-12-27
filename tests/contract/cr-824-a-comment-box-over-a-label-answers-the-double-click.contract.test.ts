@@ -40,7 +40,7 @@ const FAR_DATE = april(28, '12:00:00')
 interface Wish {
   // Why: null leaves the comment box out of the document.
   readonly bodyOffsetPx: { readonly dx: number; readonly dy: number } | null
-  readonly anchorDate?: string
+  readonly leaderTargetDay?: string
   readonly anchorBandFraction?: number | null
   readonly anchorTaskGroupIndex?: number
 }
@@ -58,7 +58,7 @@ function documentOf(wish: Wish): Document {
             id: COMMENT_ID,
             text: 'A comment box body that is wide enough',
             leaderTarget: freePoint(
-              wish.anchorDate ?? FAR_DATE,
+              wish.leaderTargetDay ?? FAR_DATE,
               rowIdOf(wish.anchorTaskGroupIndex ?? 1),
               (wish.anchorBandFraction ?? 0.5) * 100,
             ),

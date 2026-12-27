@@ -14,7 +14,7 @@ import { anchorSnapAt, grabSizesOf } from '../../entity/layout-engine/item-hit-a
 import type { AnchorSnap, DrawnGeometry, Point } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
 import {
   dateAtX,
-  type ScheduleLayout,
+  type LayoutInView,
   taskGroupAnchorIn,
   type TaskGroupPlacement,
   xFromDay,
@@ -42,12 +42,12 @@ import {
 } from './input-command-translator'
 
 /** @purity pure */
-export function dayAtX(layout: ScheduleLayout, x: number): CalendarDay | null {
+export function dayAtX(layout: LayoutInView, x: number): CalendarDay | null {
   return dateAtX(layout, x)
 }
 
 /** @purity pure */
-export function scrollingTaskGroupsOf(layout: ScheduleLayout): readonly TaskGroupPlacement[] {
+export function scrollingTaskGroupsOf(layout: LayoutInView): readonly TaskGroupPlacement[] {
   return layout.taskGroups.filter((taskGroup) => taskGroup.isPinned !== true)
 }
 
@@ -57,7 +57,7 @@ export function scrollAreaTopOf(context: InputContext): number {
 }
 
 /** @purity pure */
-export function taskGroupAtY(layout: ScheduleLayout, y: number): TaskGroupPlacement | null {
+export function taskGroupAtY(layout: LayoutInView, y: number): TaskGroupPlacement | null {
   for (const taskGroup of layout.taskGroups) {
     if (y >= taskGroup.y && y < taskGroup.y + taskGroup.height) return taskGroup
   }
@@ -73,7 +73,7 @@ export interface PlacedCommentAnchor {
 // Why: the release point, not the drag amount; a snap within S-292 wins, else the pointer itself is the free point.
 /** @purity pure */
 export function commentAnchorAt(
-  layout: ScheduleLayout,
+  layout: LayoutInView,
   snapsFrom: Pick<DrawnGeometry, 'tasks' | 'highlightBoxes'>,
   x: number,
   y: number,
@@ -91,7 +91,7 @@ export function commentAnchorAt(
 // Spec: LF-15, FR-019, IMPS-1554, IMPS-831
 // Why: a snapped leader names its target only (ET-22); the band is read just inside for a highlight box's top or bottom row.
 /** @purity pure */
-function snappedAnchorOf(layout: ScheduleLayout, snap: AnchorSnap): PlacedCommentAnchor | null {
+function snappedAnchorOf(layout: LayoutInView, snap: AnchorSnap): PlacedCommentAnchor | null {
   const { target, at } = snap
   const inward = target.snapPoint.startsWith('top') ? 0.5 : target.snapPoint.startsWith('bottom') ? -0.5 : 0
   const named = target.kind === 'task' ? target.taskGroupId : null
@@ -180,7 +180,7 @@ function unitFraction(value: number): number {
 
 // Spec: GA-7, GA-8, HB-4
 /** @purity pure */
-export function pointerDaySerial(layout: ScheduleLayout, x: number): number | null {
+export function pointerDaySerial(layout: LayoutInView, x: number): number | null {
   const day = dayAtX(layout, x)
   if (day === null) return null
   return serialOfDay(day) + unitFraction((x - xFromDay(layout, day)) / layout.pxPerDay)

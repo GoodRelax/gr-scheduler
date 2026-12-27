@@ -8,7 +8,7 @@ import {
   FS,
   START_OF,
   documentOf,
-  findingRowsOf,
+  findingReasonRowsOf,
   oneRow,
   proposed,
   type FixRow,
@@ -88,7 +88,7 @@ describe('FA-5 -- VC-5: actualStart is a date candidate, start or the earlier ac
   // Spec: FA-5
   it('with actualFinish before start, the candidate is the actualFinish day', () => {
     const document = zeroLengthDone('2027-05-07')
-    expect(findingRowsOf(document)).toContain('VC-5')
+    expect(findingReasonRowsOf(document)).toContain('VC-5')
     const row = oneRow(proposed(document), 'VC-5', 1)
     expect(row.fixRow).toBe('FA-5')
     expect(row.fixKind).toBe('suggestedDate')
@@ -129,7 +129,7 @@ describe('FA-13 -- VC-13: the binding end of the predecessor is raised on the da
   // Spec: FA-13
   it('FS: the predecessor gets actualFinish on the successor actualStart day, and actualStart on its start', () => {
     const document = successorDoneBeforePredecessor('05-10', FS)
-    expect(findingRowsOf(document)).toContain('VC-13')
+    expect(findingReasonRowsOf(document)).toContain('VC-13')
     const row = oneRow(proposed(document), 'VC-13', 2)
     expect(row.fixRow).toBe('FA-13')
     expect(row.fixKind).toBe('suggestedDate')
@@ -188,7 +188,7 @@ describe('FA-13 -- SS binds the start: the predecessor actualStart on the succes
   // Spec: FA-13
   it('SS: the placement starts the predecessor on 05/18 and does not finish it', () => {
     const document = successorDoneBeforePredecessor('05-20', SS)
-    expect(findingRowsOf(document)).toContain('VC-13')
+    expect(findingReasonRowsOf(document)).toContain('VC-13')
     const row = oneRow(proposed(document), 'VC-13', 2)
     expect(row['manualEditTargetRow']).toEqual({ taskUid: 1, field: 'PR-4' })
     const placement = placementOf(row)

@@ -14,7 +14,7 @@ import {
   projectOf,
   sideOfTaskColumn,
   blockerRowOf,
-  findingRowOf,
+  findingReasonRowOf,
   type DelayDiagnosticsReport,
   type FindingReason,
   type DelayReportReason,
@@ -491,7 +491,7 @@ export function findingText(
   if (one.findingReason === PARENT_PROGRESS_OUTSIDE_REASON) {
     return `${filled(word(quantityWordOf(PARENT_PROGRESS_OUTSIDE_PART, times).part), parentProgressSlotsOf(one.values, times))}${proposal}`
   }
-  const aspect = rowWordOf(ASPECT_WORDS, findingRowOf(one.findingReason), language)
+  const aspect = rowWordOf(ASPECT_WORDS, findingReasonRowOf(one.findingReason), language)
   const values = findingItemsText(one, language, times)
   return `${values === '' ? aspect : filled(word('finding'), { aspect, values })}${proposal}`
 }

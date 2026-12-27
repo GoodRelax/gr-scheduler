@@ -46,7 +46,7 @@ import {
   SEARCH_JUMP_TASK_ATTRIBUTE,
   SEARCH_JUMP_COMMENT_BOX_ATTRIBUTE,
   SEARCH_JUMP_RELATED_ATTRIBUTE,
-  SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE,
+  SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE,
   UID_JOIN,
   type DrawnTable,
   type ColumnSizing,
@@ -162,7 +162,7 @@ function searchJumpFrom(start: Element, layer: Element): SearchJumpCell | null {
 /** @purity semi-pure-mutable */
 function fixLandingFrom(node: Element): { readonly relatedTaskUids?: readonly number[]; readonly propertyRowToOpen?: string } {
   const related = node.getAttribute(SEARCH_JUMP_RELATED_ATTRIBUTE)
-  const field = node.getAttribute(SEARCH_JUMP_OPEN_FIELD_ATTRIBUTE)
+  const field = node.getAttribute(SEARCH_JUMP_PROPERTY_ROW_ATTRIBUTE)
   return {
     ...(related === null || related === '' ? {} : { relatedTaskUids: related.split(UID_JOIN).map(Number) }),
     ...(field === null ? {} : { propertyRowToOpen: field }),

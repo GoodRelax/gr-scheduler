@@ -7,7 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import type { WindowName } from '../../entity/document-model/screen-state/screen-state'
 import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import {
   type ChangeAudience,
@@ -143,7 +143,7 @@ import {
 } from './action-carry-out'
 import { CLOSE_SURFACE_ENTRY, PANEL_CLOSE_ASKED, answerSettledEntry } from './shell-answers-on-entry-release'
 import {
-  DOCUMENT_EDIT_LANDED,
+  DOCUMENT_EDIT_APPLIED,
   HISTORY_LIMITS,
   agentHolderOf,
   changeAudienceOf,
@@ -240,7 +240,7 @@ export interface UnstoredZoom {
 
 export interface FrameValues {
   readonly regions: ScreenRegions
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
   readonly settingsMeasuredWith: DocumentSettings
   readonly isPictureAtStoredZoom: boolean
@@ -426,7 +426,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly pageReload: (() => void) | undefined
   isTooltipStanding(): boolean
   readShownNotices(): ScreenView['notices']
-  openField(row: string): void
+  openPropertyRow(row: string): void
   answerSettledEntry(settledEntry: IconId, settledSurface: string | null, frame: FrameValues, filterColumn: string | null, filterListed: readonly string[] | null): boolean
   carryOutAction(action: InputAction | null, frame: FrameValues, hasSettledFieldEntry?: boolean): void
   showDisplayScaleMessage(shown: NonNullable<ReturnType<typeof commandFromInput>['displayScaleShown']>): void
@@ -455,9 +455,9 @@ export interface FrameLoopParts extends FrameLoopHands {
 // Spec: FR-076, U-62, OP-14, T-290
 // Why: the start-up reading lands with what it counted, as an opened file does; no name, no choice of its own.
 /** @purity pure */
-function startupReadingLanded(reason: NoticeReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
+function startupReadingApplied(reason: NoticeReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
   const reportedCounts = [{ reason, count: count ?? 1, ...(insertedValues === undefined ? {} : { insertedValues }) }]
-  return { type: 'documentOpenLanded', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
+  return { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
 }
 
 const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
@@ -534,7 +534,7 @@ function agentApiSeamsOf(parts: FrameLoopParts, snapshotSource: AgentApiSeams['s
   const { sendToSession, documentFileFlow, frameValues } = parts
   return {
     source: snapshotSource,
-    holder: agentHolderOf(parts.documentHolder, () => sendToSession(DOCUMENT_EDIT_LANDED, null)),
+    holder: agentHolderOf(parts.documentHolder, () => sendToSession(DOCUMENT_EDIT_APPLIED, null)),
     audience: parts.changeAudience,
     rasterizer: parts.rasterizer,
     appShell: parts.appShell,
@@ -686,7 +686,7 @@ export function frameLoop(
     changeAudience: audience,
     readSavedDocument: () => savedDocument,
     isSizeSettled: () => isSizeSettled(environment),
-    openField: (row) => void (showPropertiesOfChoice(parts, 'objects'), wantFieldFocused(row)),
+    openPropertyRow: (row) => void (showPropertiesOfChoice(parts, 'objects'), wantFieldFocused(row)),
     answerSettledEntry: (entry, surface, frame, filterColumn, listed) => answerSettledEntry(parts, entry, surface, frame, filterColumn, listed),
     carryOutAction: (action, frame, hasSettledFieldEntry) => carryOutAction(parts, action, frame, hasSettledFieldEntry),
     showDisplayScaleMessage: (shown) => showDisplayScaleMessage(parts, shown),
@@ -810,7 +810,7 @@ export function frameLoop(
     /** @purity non-pure */
     raiseStartupNotice(reason: StartupNoticeReason, affectedCount: number | null = null, insertedValues?: OffsetDateValueTold): void {
       if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotice(reason, affectedCount)
-      sendFromFlow(startupReadingLanded(reason, affectedCount, insertedValues))
+      sendFromFlow(startupReadingApplied(reason, affectedCount, insertedValues))
     },
     // Spec: IMPS-815
     /** @purity non-pure */

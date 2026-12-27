@@ -4,12 +4,12 @@ import { displayRatioOf } from '../../src/entity/layout-engine/screen-regions/sc
 import type {
   InputContext,
   PointerPress,
-  TaskGroupGrabLanding,
+  TaskGroupGrabPlacement,
   TranslatedInput,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import {
   commandFromRowGrab,
-  taskGroupGrabLandingAt,
+  taskGroupGrabPlacementAt,
 } from '../../src/adapter/input-command-translator/task-group-grab'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { editDocument } from '../../src/use-case/edit-document/edit-document'
@@ -124,7 +124,7 @@ export function pressOn(heldId: string, isCarried: boolean, pressY = 150): Point
 export function contextOf(scene: Scene = {}, press: PointerPress | null = null): InputContext {
   return {
     document: documentOf(scene),
-    drawnTaskGroupBoxes: boxesOf(scene),
+    onScreenTaskGroupBoxes: boxesOf(scene),
     layout: { taskGroups: boxesOf(scene).map((one) => ({ taskGroupId: one.taskGroupId })) },
     regions: { taskGroupLanes: { x: PANEL_X, y: PANEL_TOP, width: PANEL_WIDTH, height: PANEL_HEIGHT } },
     pressed: press,
@@ -146,14 +146,14 @@ export const pointerAt = (
 })
 
 // Why: steps counts indents to the right of the press point, y is the pointer height.
-export function landingAt(
+export function grabPlacementAt(
   heldId: string,
   steps: number,
   y: number,
   scene: Scene = {},
-): TaskGroupGrabLanding | null {
+): TaskGroupGrabPlacement | null {
   const at = pointerAt(steps, y)
-  return taskGroupGrabLandingAt(contextOf(scene, pressOn(heldId, true)), heldId, at, pressOn(heldId, true))
+  return taskGroupGrabPlacementAt(contextOf(scene, pressOn(heldId, true)), heldId, at, pressOn(heldId, true))
 }
 
 export function releaseAt(heldId: string, steps: number, y: number, scene: Scene = {}): TranslatedInput {

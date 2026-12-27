@@ -138,7 +138,7 @@ function documentOf(minHeight: number | null): Document {
 const ENV: ScreenEnvironment = { width: 1400, height: 4000, appHeaderHeight: 56, scrollbarThickness: 8, propertyPanelWidth: 0 }
 
 // Spec: LF-2, LF-3, MH-3
-// Why: the band height of the task group, without taskGroupGap.
+// Why: the band height of the task group, without taskGroupGapPx.
 function bandOf(document: Document, displayScale: number, zoomY: number, taskGroupId = FLOORED): number {
   const settings = { ...document.documentSettings, displayScaleRatio: displayScale } as DocumentSettings
   const taskGroups = taskGroupPlacesAtZoomY(document.scheduleData, settings, regionsFromScreen(ENV, settings, 0), zoomY)

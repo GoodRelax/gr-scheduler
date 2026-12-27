@@ -118,16 +118,16 @@ export interface ConversionTelling {
 // Spec: IMPS-764, IMPS-2110, MG-15, OP-3
 // Why: converted once, after the choice, into the zone of the document it lands in; a merged or overlaid MSPDI reads in the current zone.
 /** @purity non-pure */
-export function convertedAsLanding(
+export function convertedForApplying(
   telling: ConversionTelling,
   incoming: Document,
-  landing: { readonly current: Document; readonly choice: OpenChoice; readonly format: ImportRequest['format'] },
+  applying: { readonly current: Document; readonly choice: OpenChoice; readonly format: ImportRequest['format'] },
 ): Document {
   const incomingZone = scheduleDataZoneKeyOf(incoming.scheduleData)
-  const isIntoCurrent = landing.choice !== 'replace'
-  const zone = isIntoCurrent ? scheduleDataZoneKeyOf(landing.current.scheduleData) : incomingZone
-  const fromZone = isIntoCurrent && landing.format === 'mspdi' ? zone : incomingZone
-  const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, landingPlacesOf(landing.current.scheduleData, landing.choice))
+  const isIntoCurrent = applying.choice !== 'replace'
+  const zone = isIntoCurrent ? scheduleDataZoneKeyOf(applying.current.scheduleData) : incomingZone
+  const fromZone = isIntoCurrent && applying.format === 'mspdi' ? zone : incomingZone
+  const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, appliedPlacesOf(applying.current.scheduleData, applying.choice))
   if (done.told !== null) {
     telling.insertValues(OFFSET_DATES_CONVERTED_REASON, done.told)
     telling.raiseNotice(OFFSET_DATES_CONVERTED_REASON, done.count)
@@ -154,18 +154,18 @@ export function convertedWithinRange(
   hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>,
   telling: ConversionTelling,
   incoming: Document,
-  landing: Parameters<typeof convertedAsLanding>[2] & { readonly byteLength: number },
+  applying: Parameters<typeof convertedForApplying>[2] & { readonly byteLength: number },
 ): ConvertedWithinRange {
-  const probe = convertedAsLanding(UNTOLD, incoming, landing)
-  const checked = validateImportedDocument({ document: probe, byteLength: landing.byteLength, emptyRowTaskUids: [] })
+  const probe = convertedForApplying(UNTOLD, incoming, applying)
+  const checked = validateImportedDocument({ document: probe, byteLength: applying.byteLength, emptyRowTaskUids: [] })
   const seeds = checked.ok ? new Set<number>() : taskUidsWithAnUnusableDate(checked.refusals, listsOf(probe.scheduleData).tasks)
   const kept = withTaskSubtreesDropped(incoming, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
-  const document = convertedAsLanding(telling, kept.document, landing)
-  const after = validateImportedDocument({ document, byteLength: landing.byteLength, emptyRowTaskUids: [] })
+  const document = convertedForApplying(telling, kept.document, applying)
+  const after = validateImportedDocument({ document, byteLength: applying.byteLength, emptyRowTaskUids: [] })
   return { document, droppedNames: kept.droppedNames, refusals: after.ok ? null : after.refusals }
 }
 
-export type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLanded' }>, 'type' | 'openedFileName' | 'openChoice'>
+export type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenApplied' }>, 'type' | 'openedFileName' | 'openChoice'>
 
 export type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: InsertedValues }
 
@@ -280,10 +280,10 @@ export function answerOpenChoice(hands: DocumentFileFlowHands, openChoice: OpenC
 }
 
 // Why: RS-114 lists the exception days of a replace only, so they ride with the reading of the file.
-type LandingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
+type ApplyingReading = OpenedReading & Partial<Pick<ReportedLines, 'exceptionDaysWithUnreadTimes'>>
 
 /** @purity pure */
-function landingReadingOf(decoded: DecodedIntake): LandingReading {
+function applyingReadingOf(decoded: DecodedIntake): ApplyingReading {
   const { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes } = decoded
   return { isNewerFormat, removedLeaderLines, exceptionDaysWithUnreadTimes }
 }
@@ -311,21 +311,21 @@ function handedReadingOf(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, hand
 }
 
 /** @purity non-pure */
-function landOpenedDocument(
+function applyOpenedDocument(
   hands: DocumentFileFlowHands,
   names: ReportedLines,
   openChoice: OpenChoice,
   newer: OpenedReading,
   openedFileName: string | null = null,
 ): void {
-  hands.sendFromFlow({ type: 'documentOpenLanded', ...names, openedFileName, openChoice })
+  hands.sendFromFlow({ type: 'documentOpenApplied', ...names, openedFileName, openChoice })
   tellOpenedReading(hands, newer, openChoice)
 }
 
 // Spec: MG-14, OP-15, T-290
 // Why: asked a second time because ReplaceOutcome carries no ImportReport.
 /** @purity non-pure */
-function landImportedDocument(
+function applyImportedDocument(
   reading: ReadingTally,
   request: ImportRequest,
   droppedTaskNames: readonly (string | null)[],
@@ -336,18 +336,18 @@ function landImportedDocument(
   if (report !== null) tellImportReport(reading, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
   const lines = { droppedTaskNames, missingTaskNames, exceptionDaysWithUnreadTimes: [], reportedCounts: reading.counted() }
-  landOpenedDocument(reading.hands, lines, request.choice, newer)
+  applyOpenedDocument(reading.hands, lines, request.choice, newer)
 }
 
 // Spec: FR-060, FR-101, HS-6, T-290, IMPS-968, RS-114
 // Why: only a replace makes the file read the save target; a merge or an overlay makes a document no file holds.
 /** @purity non-pure */
-function landReplacedDocument(
+function applyReplacedDocument(
   reading: ReadingTally,
   flow: Pick<OpeningFlow, 'noteFileOpened'>,
   store: FileStore | null,
   droppedTaskNames: readonly (string | null)[],
-  newer: LandingReading,
+  newer: ApplyingReading,
   readIn: ReadInFile,
   incoming: Document,
 ): void {
@@ -355,7 +355,7 @@ function landReplacedDocument(
   flow.noteFileOpened(incoming.documentStamp?.fileSavedAt ?? null, readIn.byteLength)
   const exceptionDaysWithUnreadTimes = newer.exceptionDaysWithUnreadTimes ?? []
   const lines = { droppedTaskNames, missingTaskNames: [], exceptionDaysWithUnreadTimes, reportedCounts: reading.counted() }
-  landOpenedDocument(reading.hands, lines, 'replace', newer, readIn.fileName)
+  applyOpenedDocument(reading.hands, lines, 'replace', newer, readIn.fileName)
 }
 
 // Spec: OP-18, T-372, FR-046, FR-130, S-445, S-636
@@ -384,7 +384,7 @@ export async function openDocumentIntoHold(
 
   let handedIn: ReadInFile | null = null
   let incoming: Document
-  let newer: LandingReading = NOT_NEWER
+  let newer: ApplyingReading = NOT_NEWER
   if (handed !== null) {
     const read = handedReadingOf(hands, handed)
     ;({ readIn: handedIn, incoming, newer } = read)
@@ -409,7 +409,7 @@ export async function openDocumentIntoHold(
     handedIn = { format: importedFormatOf(reading.format), byteLength: file.byteLength, fileName: file.fileName }
     incoming = reading.format === 'mspdi' ? withSystemTimeZone(decoded.document) : decoded.document
     tellDecodedIntake(hands, decoded)
-    newer = landingReadingOf(decoded)
+    newer = applyingReadingOf(decoded)
   }
   const readIn = handedIn
 
@@ -449,9 +449,9 @@ export async function openDocumentIntoHold(
 
   const telling = { raiseNotice: hands.raiseNotice, insertValues: reading.insertValues }
   if (choice === 'replace') {
-    const converted = convertedAsLanding(telling, incoming, { current, choice, format: readIn.format })
+    const converted = convertedForApplying(telling, incoming, { current, choice, format: readIn.format })
     const replaced = hands.replaceHeldDocument({ row: 'RD-4', importing: { ...importing, incoming: documentAsOpened(converted), choice } })
-    if (replaced) landReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
+    if (replaced) applyReplacedDocument(reading, flow, store, droppedNames, newer, readIn, converted)
     if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
   }
@@ -468,23 +468,23 @@ export async function openDocumentIntoHold(
 
   // Trap: read again here, not current, which predates the waits.
   const request = { ...importing, choice, merge: mergeAnswers, current: hands.readHeld().document }
-  return landMergedDocument(outer, reading, { request, byteLength: readIn.byteLength, droppedNames, newer })
+  return applyMergedDocument(outer, reading, { request, byteLength: readIn.byteLength, droppedNames, newer })
 }
 
 // Spec: FR-015, FR-022, IMPS-764, FR-341
 // Why: a merge or an overlay converts to the current time zone after the choice, and lands only inside the accepted range.
 /** @purity non-pure */
-function landMergedDocument(
+function applyMergedDocument(
   outer: DocumentFileFlowHands,
   reading: ReadingTally,
-  landing: {
+  applying: {
     readonly request: ImportRequest & { readonly choice: 'merge' | 'baseline' }
     readonly byteLength: number
     readonly droppedNames: readonly (string | null)[]
     readonly newer: OpenedReading
   },
 ): boolean {
-  const { request: asked, byteLength } = landing
+  const { request: asked, byteLength } = applying
   const telling = { raiseNotice: reading.hands.raiseNotice, insertValues: reading.insertValues }
   const within = convertedWithinRange(reading.hands, telling, asked.incoming, { current: asked.current, choice: asked.choice, format: asked.format, byteLength })
   if (within.refusals !== null) {
@@ -494,15 +494,15 @@ function landMergedDocument(
   const incomingStartDateAsWritten = asked.incoming.scheduleData.project?.startDate
   const request = { ...asked, incoming: within.document, ...(incomingStartDateAsWritten === undefined ? {} : { incomingStartDateAsWritten }) }
   const { current: _current, ...importing } = request
-  const landed = reading.hands.replaceHeldDocument({
+  const applied = reading.hands.replaceHeldDocument({
     row: 'RD-3',
     importing,
     historyLimits: HISTORY_LIMITS,
     editedBy: EDITED_BY_SCREEN,
     updatedAt: readInstantOfWrite(),
   })
-  if (landed) landImportedDocument(reading, request, [...landing.droppedNames, ...within.droppedNames], landing.newer)
-  return landed
+  if (applied) applyImportedDocument(reading, request, [...applying.droppedNames, ...within.droppedNames], applying.newer)
+  return applied
 }
 
 // Spec: FR-382, IMPS-2014, IMPS-2015, IMPS-2016
@@ -570,8 +570,8 @@ const OPEN_AS_QUESTION = 'openAsQuestion'
 
 // Why: a break before the replace is no cancel; the AI hears which one it was (BGQA122 Q8).
 // Spec: AV-4, OP-20
-type HandedTakeIn = boolean | { readonly landed: false; readonly broke: true }
-const IMPORT_BROKE: HandedTakeIn = Object.freeze({ landed: false, broke: true } as const)
+type HandedTakeIn = boolean | { readonly applied: false; readonly broke: true }
+const IMPORT_BROKE: HandedTakeIn = Object.freeze({ applied: false, broke: true } as const)
 
 // Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
 /** @purity non-pure */
@@ -614,7 +614,7 @@ export async function takeInHandedDocument(
   try {
     const handedText = jsonFromDocument(incoming)
     const reread = documentFromJson(handedText, GREATEST_KNOWN_SCHEMA_VERSION)
-    const landed = await openDocumentIntoHold(marking, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
+    const applied = await openDocumentIntoHold(marking, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
       incoming,
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
@@ -622,7 +622,7 @@ export async function takeInHandedDocument(
       // Trap: the reread finds nothing to recount; the count is the first reading's.
       recountedCount: firstReading?.recountedCount ?? 0,
     })
-    return landed
+    return applied
   } catch (error: unknown) {
     writePageLog('error', 'taking in a handed document broke', error)
     // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
@@ -753,14 +753,14 @@ function convertedDatesOf(schedule: ScheduleData, toMinutes: number, fromMinutes
 // from fromMinutes; a value no conversion reads is left for IV-14 (FR-341). The first told value is the input's first.
 /** @purity pure */
 export function withDateTimesConverted(
-  incoming: Document, toZone: string, fromMinutes: number, isLanding: LandingPlaces = isEveryPlaceLanding,
+  incoming: Document, toZone: string, fromMinutes: number, isAppliedPlace: AppliedPlaces = isEveryPlaceApplied,
 ): ConvertedDateTimes {
   const toMinutes = zoneClockOf(toZone).offsetMinutes
   const found = convertedDatesOf(incoming.scheduleData, toMinutes, fromMinutes)
   if (found.length === 0) return { document: incoming, count: 0, told: null, zoneConverted: 0 }
   const scheduleData = structuredClone(incoming.scheduleData)
   for (const one of convertedDatesOf(scheduleData, toMinutes, fromMinutes)) (one.row as Record<string, unknown>)[one.place.column] = one.converted
-  const entering = found.filter((one) => isLanding(one.place, scheduleData))
+  const entering = found.filter((one) => isAppliedPlace(one.place, scheduleData))
   const told = entering.filter((one) => one.isTold)
   const first = told[0]
   const value = first === undefined ? null : { place: first.place, value: first.value, converted: first.converted, zone: toZone, fromZone: null }
@@ -768,14 +768,14 @@ export function withDateTimesConverted(
 }
 
 /** @purity pure */
-function isEveryPlaceLanding(): boolean {
+function isEveryPlaceApplied(): boolean {
   return true
 }
 
-export type LandingChoice = 'replace' | 'merge' | 'baseline'
+export type ApplyChoice = 'replace' | 'merge' | 'baseline'
 
 // Why: asked with the converted schedule data, as the import compares a calendar by its converted content (MG-5).
-export type LandingPlaces = (place: DatePlace, converted: ScheduleData) => boolean
+export type AppliedPlaces = (place: DatePlace, converted: ScheduleData) => boolean
 
 const PROFILE_DATE_COLUMNS: ReadonlySet<string> = new Set(['creationDate', 'startDate'])
 
@@ -789,8 +789,8 @@ const CALENDAR_AT = /^\/scheduleData\/calendars\/(\d+)\//
 // Why: RS-112 and RS-113 count, and RS-112 names, only a value that enters the document; a merge keeps the open project's dates, statusDate,
 // baseline, annotations of a shared id or of no place and a calendar of held content; an overlay takes only a held task's start and finish.
 /** @purity pure */
-export function landingPlacesOf(current: ScheduleData, choice: LandingChoice): LandingPlaces {
-  if (choice === 'replace') return isEveryPlaceLanding
+export function appliedPlacesOf(current: ScheduleData, choice: ApplyChoice): AppliedPlaces {
+  if (choice === 'replace') return isEveryPlaceApplied
   const taskUids = new Set((current.tasks ?? []).map((task) => task.uid))
   const project: Readonly<Record<string, unknown>> = { ...current.project }
   const heldIds = {

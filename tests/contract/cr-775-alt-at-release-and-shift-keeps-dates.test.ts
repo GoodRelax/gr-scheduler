@@ -400,7 +400,7 @@ describe('premise: the scenes sit on the T-378 rows they are named after', () =>
 
 const T_378_SG_4_RETIRED = '（欠番 —— CR-850 で消した —— `Alt` は寄せの単位を選ばず、利用者が `Alt` の 1 分は要らないと定めた）'
 const T_023_MK_17_RETIRED = '（欠番 —— CR-850 で消した —— `Alt` ＋ 掴み代のドラッグは寄せの単位を選ばず、`MK-12` の割当の無い組合せであり、利用者が `Alt` の 1 分は要らないと定めた）'
-const QUARTER_HOUR_LANDING = { start: '2026-10-14T11:15:00', finish: '2026-10-14T14:15:00' }
+const QUARTER_HOUR_PLACEMENT = { start: '2026-10-14T11:15:00', finish: '2026-10-14T14:15:00' }
 
 // Why: CR-850 deleted "Alt (SG-4) is read at release"; these cases press the opposite -- Alt at press or release changes nothing.
 // Spec: FR-103, T-378, SG-4, MK-17
@@ -413,25 +413,25 @@ describe(`FR-103 / T-378 SG-4 -- ${T_378_SG_4_RETIRED} -- Alt selects no snap un
   it.each([true, false])('FR-103 -- pressed without Alt, released with Alt (move carries Alt: %s): the start lands on the 15-minute step', (carries) => {
     const built = stage(HOUR_TIER)
     dragWith(built, bodyOf(built.loop, SOURCE), travel(built.loop, PULL_DAYS), PLAIN, ALT, carries)
-    expect(planOf(taskOf(built, SOURCE))).toEqual(QUARTER_HOUR_LANDING)
+    expect(planOf(taskOf(built, SOURCE))).toEqual(QUARTER_HOUR_PLACEMENT)
   })
 
   it.each([true, false])('FR-103 -- pressed with Alt, released without Alt (move carries Alt: %s): the start lands on the 15-minute step', (carries) => {
     const built = stage(HOUR_TIER)
     dragWith(built, bodyOf(built.loop, SOURCE), travel(built.loop, PULL_DAYS), ALT, PLAIN, carries)
-    expect(planOf(taskOf(built, SOURCE))).toEqual(QUARTER_HOUR_LANDING)
+    expect(planOf(taskOf(built, SOURCE))).toEqual(QUARTER_HOUR_PLACEMENT)
   })
 
   it('FR-103 contrast -- pressed and released without Alt: the 15-minute unit', () => {
     const built = stage(HOUR_TIER)
     dragWith(built, bodyOf(built.loop, SOURCE), travel(built.loop, PULL_DAYS), PLAIN, PLAIN)
-    expect(planOf(taskOf(built, SOURCE))).toEqual(QUARTER_HOUR_LANDING)
+    expect(planOf(taskOf(built, SOURCE))).toEqual(QUARTER_HOUR_PLACEMENT)
   })
 
   it('FR-103 contrast -- pressed and released with Alt: the same 15-minute unit, no 1-minute unit (MK-17 retired)', () => {
     const built = stage(HOUR_TIER)
     dragWith(built, bodyOf(built.loop, SOURCE), travel(built.loop, PULL_DAYS), ALT, ALT)
-    expect(planOf(taskOf(built, SOURCE))).toEqual(QUARTER_HOUR_LANDING)
+    expect(planOf(taskOf(built, SOURCE))).toEqual(QUARTER_HOUR_PLACEMENT)
   })
 })
 

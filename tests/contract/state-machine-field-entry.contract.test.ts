@@ -106,7 +106,7 @@ const STATE_VALUES: Readonly<Record<string, Readonly<Record<string, readonly Loo
 
 const EVENT_VARIANTS: Readonly<Record<string, readonly Loose[]>> = {
   fieldFocusAsked: FIELD_ROWS.map((fieldRow) => ({ fieldRow })),
-  creationLanded: [
+  creationApplied: [
     { created: { kind: 'task', uid: NAMED_UID } },
     { created: { kind: 'task', uid: 9 } },
     { created: { kind: 'taskGroup', taskGroupId: 'group1' } },
@@ -156,7 +156,7 @@ function pick(cell: RawCell | undefined, entry: Loose, event: Loose): RawBranch 
 // createdTaskUid (FR-091), and a creation asks for PR-1 or AT-53 (HF-14).
 function expectedCarried(target: string, before: Loose, event: Loose): Loose {
   const created = event['created'] as Loose | undefined
-  const isCreation = event['type'] === 'creationLanded'
+  const isCreation = event['type'] === 'creationApplied'
   if (target === 'namingCreatedTask' && isCreation) return { createdTaskUid: created?.['uid'] }
   if (target === 'namingCreatedTask' || target === 'createdNameEnded') return { createdTaskUid: before['createdTaskUid'] }
   if (target === 'editingField') return { fieldRow: event['fieldRow'] }

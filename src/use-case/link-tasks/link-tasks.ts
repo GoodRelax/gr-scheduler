@@ -14,14 +14,14 @@ import {
   type Point,
   type DrawnGeometry,
 } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import type { ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import type { LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { editDocument, type SettingsLimits } from '../edit-document/edit-document'
 
 export interface TentativeDependencyPicture {
   readonly document: Document
   readonly settings: DocumentSettings
-  readonly layout: ScheduleLayout
+  readonly layout: LayoutInView
   readonly geometry: DrawnGeometry
   readonly regions: ScreenRegions
 }
@@ -31,7 +31,7 @@ export interface TentativeDependencyRules {
   readonly defaultTaskGroupName: string
 }
 
-type TaskPlacement = ScheduleLayout['placements'][number]
+type TaskPlacement = LayoutInView['placements'][number]
 
 // Why: the pair is drawn with the one tentative line alone; an empty list is no key at all (minItems 1).
 /** @purity pure */

@@ -96,8 +96,8 @@ const PLAIN_LAST_DAY = dayEnd(14)
 const MILESTONE_DAY = day(13)
 const MILESTONE_ACTUAL_START = day(17)
 
-const MILESTONE_ACTUAL_DURATION = ((): number => {
-  const value = SETTINGS_CONSTANTS['milestoneActualDuration']
+const MILESTONE_ACTUAL_WORKING_DAYS = ((): number => {
+  const value = SETTINGS_CONSTANTS['milestoneActualWorkingDays']
   if (typeof value !== 'number') throw new Error('S-130 is not a number')
   return value
 })()
@@ -420,7 +420,7 @@ describe('the fixture these cases stand on', () => {
     const built = stage()
     const milestone = taskOf(built.loop, MILESTONE_UID)
     expect(lastDayOf(milestone)).toBe(dayPart(milestone.actualStart))
-    expect(MILESTONE_ACTUAL_DURATION).toBe(0)
+    expect(MILESTONE_ACTUAL_WORKING_DAYS).toBe(0)
   })
 })
 

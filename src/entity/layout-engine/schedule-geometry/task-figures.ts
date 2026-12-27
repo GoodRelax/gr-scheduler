@@ -439,17 +439,17 @@ function milestoneBarOf(center: Point, side: number, glyph: MilestoneGlyph,
 // Trap: repeats lineBar's XS-5 head height and XS-5 dot size; change both together.
 /** @purity pure */
 function lineEndHalfHeight(kind: 'arrow' | 'dumbbell', settings: DrawnSettings): number {
-  return (kind === 'arrow' ? settings.thinArrowHeadHeight : settings.spanDotSize) / 2
+  return (kind === 'arrow' ? settings.thinArrowHeadHeightPx : settings.spanDotSizePx) / 2
 }
 
 // Spec: LF-7, LF-8, XS-5, IMPS-1688, IMPS-1699, IMPS-1698
 /** @purity pure */
 function lineBar(kind: ShapeKind, x0: number, x1: number, middle: number,
                  settings: DrawnSettings): BarGeometry {
-  const stroke = settings.thinStrokeWidth
+  const stroke = settings.thinStrokeWidthPx
   if (kind === 'arrow') {
     // Trap: the head's length is capped by the span, its height never is: XS-5 holds the tiers still.
-    const length = Math.min(settings.thinArrowHeadLength, (x1 - x0) * settings.arrowHeadOfSpan)
+    const length = Math.min(settings.thinArrowHeadLengthPx, (x1 - x0) * settings.arrowHeadOfSpan)
     const half = lineEndHalfHeight('arrow', settings)
     return {
       form: 'line',
@@ -490,9 +490,9 @@ function stoppedWhileSuspended(task: Task, bar: BarGeometry): BarGeometry {
 /** @purity pure */
 export function thinTierMiddle(placed: TaskPlacement, settings: DrawnSettings,
                         isActual: boolean): number {
-  const stroke = settings.thinStrokeWidth
+  const stroke = settings.thinStrokeWidthPx
   const planMiddle = placed.y + stroke / 2
-  return isActual ? planMiddle + stroke + settings.actualGap : planMiddle
+  return isActual ? planMiddle + stroke + settings.actualGapPx : planMiddle
 }
 
 // Spec: IMPS-1879, DM-8, FR-160
@@ -605,7 +605,7 @@ function markerOf(inputs: GeometryInputs, task: Task,
     center: point(markerLeft + radius, labelTierMiddleOf(placed, settings)),
     radius,
     // Why: the x of the edge the marker stands off (T-273); optional, so a hand-built geometry may omit it.
-    standsOffX: markerLeft - settings.progressMarkerEdgeGap,
+    standsOffX: markerLeft - settings.progressMarkerEdgeGapPx,
   }
 }
 
@@ -679,7 +679,7 @@ function dummyAxisOf(inputs: GeometryInputs): { readonly pxPerDay: number; reado
 // Why: the last day the writer puts (edit-task.ts), not the half-open end: a one-day dummy ends on its own day (JDG-15).
 /** @purity pure */
 function dummyLastDayOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>, walker: WorkingDayWalker, from: CalendarDay): CalendarDay {
-  return walker.lastDayForLength(from, inputs.settings.actualInitialDuration)
+  return walker.lastDayForLength(from, inputs.settings.actualInitialWorkingDays)
 }
 
 // Spec: IMPS-446, DM-2, IMPS-2081
@@ -734,7 +734,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
 
   const width = drawn.width
   const thin = isThinLineShape(placed.shapeKind)
-  const band = thin ? inputs.settings.thinStrokeWidth : actualHeight
+  const band = thin ? inputs.settings.thinStrokeWidthPx : actualHeight
   // Trap: the band follows actualPlacement (LF-9); the plan's mid-line would put an SH-3 / SH-4 dummy on the plan line.
   const middle = thin
     ? thinTierMiddle(placed, inputs.settings, true)
@@ -792,7 +792,7 @@ function outsideLabelBoxOf(inputs: GeometryInputs, placed: TaskPlacement): Scree
     inputs.isPlanVisible ? placed.x : null,
   )
   return {
-    x: anchor - settings.assigneeLabelGap - (height * settings.labelHaloOfFont) / 2 - width,
+    x: anchor - settings.assigneeLabelGapPx - (height * settings.labelHaloOfFont) / 2 - width,
     y: labelTierMiddleOf(placed, settings) - height / 2,
     width,
     height,
@@ -834,10 +834,10 @@ function labelPullOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
     lead: unfloored.nameX - anchor,
     markerOffset: unfloored.markerLeft === null ? null : unfloored.markerLeft - anchor,
     assigneeLeft: assigneeLabel === null ? null : assigneeLabel.x,
-    assigneeRoom: assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGap + (placed.labelFontSize * settings.labelHaloOfFont) / 2,
+    assigneeRoom: assigneeLabel === null ? 0 : assigneeLabel.width + settings.assigneeLabelGapPx + (placed.labelFontSize * settings.labelHaloOfFont) / 2,
     // Trap: the mark and S-32 count while the mark is not drawn too, or the label jumps where it appears (IMPS-2034).
-    offset: settings.labelPad + markWidth + settings.labelGap,
-    mark: { inset: settings.labelPad, width: markWidth, height: diameter, middleY: labelTierMiddleOf(placed, settings) },
+    offset: settings.labelPadPx + markWidth + settings.labelGapPx,
+    mark: { inset: settings.labelPadPx, width: markWidth, height: diameter, middleY: labelTierMiddleOf(placed, settings) },
   }
 }
 
@@ -854,7 +854,7 @@ function actualBarOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement, 
   }
   const top = placed.actualPlacement === 'inside'
     ? planTop + (placed.planHeight - actualHeight) / 2
-    : planTop + placed.planHeight + inputs.settings.actualGap
+    : planTop + placed.planHeight + inputs.settings.actualGapPx
   return stoppedWhileSuspended(task, barOf(inputs, placed, x0, x0 + placed.actualWidth, top, actualHeight, true))
 }
 

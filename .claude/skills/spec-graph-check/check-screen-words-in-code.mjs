@@ -165,9 +165,9 @@ function selfTest() {
   const labels = countedLabels({ icons: [
     { specTableRowId: 'IC-7', label: { ja: 'コマンドパレット', en: 'Command Palette' } },
     { specTableRowId: 'IC-163', label: { ja: '+', en: '+' } },
-  ], settings: [{ specTableRowId: 'S-1', label: { ja: 'markerSize', en: 'markerSize' } }] })
+  ], settings: [{ specTableRowId: 'S-1', label: { ja: 'markerSizePx', en: 'markerSizePx' } }] })
   const cases = [
-    ['clean', "const a = 'markerSize'\nconst b = a + '+'\n", {}],
+    ['clean', "const a = 'markerSizePx'\nconst b = a + '+'\n", {}],
     ['an English label', "const title = 'Command Palette'\n", { 'word-literal': 1 }],
     ['a Japanese label as an escape', "const title = '\\u30b3\\u30de\\u30f3\\u30c9\\u30d1\\u30ec\\u30c3\\u30c8'\n", { 'word-literal': 1 }],
     ['a glossary import and its index', "import glossary from './glossary.json'\nconst w = glossary['childTask']\n", { 'glossary-lookup': 2 }],

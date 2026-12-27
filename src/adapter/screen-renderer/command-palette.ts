@@ -63,28 +63,28 @@ function groupName(groupCell: string, firstRow: string, language: DisplayLanguag
 function isEntryUsable(
   row: IconRosterRow,
   selection: Selection,
-  drawnTasks: ReadonlySet<number> | null,
+  onScreenTasks: ReadonlySet<number> | null,
 ): boolean {
   if (!row.authority.includes(ALIGN_REQUIREMENT)) return true
   return (
     selection.isOrdered &&
     // Trap: count only drawn Tasks; Selection is not pruned when a fold or hiding takes one out.
     selection.items.filter(
-      (item) => item.kind === 'task' && (drawnTasks === null || drawnTasks.has(item.uid)),
+      (item) => item.kind === 'task' && (onScreenTasks === null || onScreenTasks.has(item.uid)),
     ).length >= 2
   )
 }
 
 /** @purity pure */
-function drawnTaskUids(
+function onScreenTaskUids(
   schedule: ScheduleData | undefined,
   readings: ScreenViewReadings,
 ): ReadonlySet<number> | null {
   if (schedule === undefined) return null
-  const drawnTaskGroupIds = new Set(readings.taskGroupBoxes.map((placed) => placed.taskGroupId))
+  const onScreenTaskGroupIds = new Set(readings.taskGroupBoxes.map((placed) => placed.taskGroupId))
   const uids = new Set<number>()
   for (const task of schedule.tasks ?? []) {
-    if (drawnTaskGroupIds.has(task.grs.taskGroupId)) uids.add(task.uid)
+    if (onScreenTaskGroupIds.has(task.grs.taskGroupId)) uids.add(task.uid)
   }
   return uids
 }
@@ -182,7 +182,7 @@ function scheduleFilterMarkOf(row: IconRosterRow, facts: EntranceFacts): Pick<Co
 function commandItemFor(
   row: IconRosterRow,
   selection: Selection,
-  drawnTasks: ReadonlySet<number> | null,
+  onScreenTasks: ReadonlySet<number> | null,
   language: DisplayLanguage,
   armed: ArmedEntry,
   isRecording: boolean,
@@ -190,7 +190,7 @@ function commandItemFor(
 ): CommandItem {
   return {
     icon: row.specTableRowId,
-    isEnabled: isEntryUsable(row, selection, drawnTasks) && !isSurfaceEntryRefused(row, facts),
+    isEnabled: isEntryUsable(row, selection, onScreenTasks) && !isSurfaceEntryRefused(row, facts),
     isPressed: (row.specTableRowId === INTERACTION_RECORD_ROW && isRecording) || isEntryOn(row, facts),
     isArmed: row.arms === armed.row && row.armsShape === armed.shape,
     isChosen: isExclusiveChoiceChosen(row, facts),
@@ -215,7 +215,7 @@ function isFoldedMilestoneGlyph(met: number): boolean {
 /** @purity pure */
 function paletteGroups(
   selection: Selection,
-  drawnTasks: ReadonlySet<number> | null,
+  onScreenTasks: ReadonlySet<number> | null,
   language: DisplayLanguage,
   isMilestoneListOpen: boolean,
   armed: ArmedEntry,
@@ -248,7 +248,7 @@ function paletteGroups(
       if (isFoldedMilestoneGlyph(milestoneGlyphsMet) && !isMilestoneListOpen) continue
     }
     group.commands.push(
-      commandItemFor(row, selection, drawnTasks, language, armed, isRecording, facts),
+      commandItemFor(row, selection, onScreenTasks, language, armed, isRecording, facts),
     )
   }
 
@@ -323,14 +323,14 @@ export function commandPaletteFromSession(
   const palette = session.screen.currentPaletteDisplayState
   if (palette.kind === 'hidden') return null
 
-  const drawnTasks = drawnTaskUids(schedule, readings)
+  const onScreenTasks = onScreenTaskUids(schedule, readings)
   const language = displayLanguageOf(session)
   const armed = session.screen.currentArmModeState
   const isMinimized = palette.child.kind === 'minimized'
   const facts = entranceFactsOf(settings, session, schedule, readings)
   const isRecording = isRecordingInteractions(readings)
   const bandItem = (specTableRowId: IconId): CommandItem =>
-    commandItemFor(bandTaskGroupOf(specTableRowId), selection, drawnTasks, language, armedEntry(armed), isRecording, facts)
+    commandItemFor(bandTaskGroupOf(specTableRowId), selection, onScreenTasks, language, armedEntry(armed), isRecording, facts)
 
   return {
     at: readings.commandPaletteAt,
@@ -342,7 +342,7 @@ export function commandPaletteFromSession(
       ? []
       : paletteGroups(
           selection,
-          drawnTasks,
+          onScreenTasks,
           language,
           session.screen.currentMilestoneListDisplayState.kind === 'open',
           armedEntry(armed),

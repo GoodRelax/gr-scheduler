@@ -154,7 +154,7 @@ describe('DFC-417: the progress marker reads S-24 for its stroke, and S-24 x S-3
 
   it('every stroke of the marker follows the value, and none is left behind', () => {
     // Why: S-24 is a constant a document cannot turn, so the case reads its value instead of setting one.
-    const turned = SETTINGS_CONSTANTS.markerStroke
+    const turned = SETTINGS_CONSTANTS.markerStrokePx
     // Spec: S-63
     const drawn = markerStrokeWidths(draw(started(), { 'scheduleCanvasElements.isProgressStatusMarkVisible': true }).svg)
     expect(drawn.filter((one) => one.isDisc).length).toBe(1)

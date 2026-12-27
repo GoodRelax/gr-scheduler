@@ -283,7 +283,7 @@ describe('OP-10 -- which days 「その文書が覆う最初の日」 counts', (
 
 // Spec: OP-10
 describe('OP-10 -- the days it MUST NOT count', () => {
-  it('does not count a `CommentBox` anchorDate (MUST NOT)', () => {
+  it('does not count a `CommentBox` leaderTargetDay (MUST NOT)', () => {
     const withNote = documentOf((draft) => {
       ;(draft.scheduleData.commentBoxes ??= []).push({
         id: '3b000000-0000-4000-8000-000000000001',

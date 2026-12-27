@@ -63,7 +63,7 @@ function isShownByReport(taskUid: number, checked: ReadonlySet<number>, reportTa
 
 // Spec: TV-1, TV-2, TV-7, TV-13
 /** @purity pure */
-export function drawnTaskUidsOf(
+export function shownTaskUidsOf(
   schedule: ScheduleData,
   search: TableVisibility,
   report: TableVisibility,
@@ -77,13 +77,13 @@ export function drawnTaskUidsOf(
   const reportChecked = new Set(checkedUidsOf(report, 'checkedTaskUids'))
   const resourceChecked = new Set(checkedUidsOf(resourceList, 'checkedResourceUids'))
   const resourcesOf = isListOn ? resourceUidsByTask(schedule) : new Map<number, readonly number[]>()
-  const drawn = [...taskUidsOf(schedule)].filter(/** @purity pure */ (uid) => {
+  const shown = [...taskUidsOf(schedule)].filter(/** @purity pure */ (uid) => {
     const isCreated = createdWhileFiltered.has(uid)
     if (isSearchOn && !searchChecked.has(uid) && !isCreated) return false
     if (isReportOn && !isShownByReport(uid, reportChecked, reportTaskUids, isCreated)) return false
     return !isListOn || isShownByResourceList(resourcesOf.get(uid), resourceChecked, resourceList, isCreated)
   })
-  return new Set(drawn)
+  return new Set(shown)
 }
 
 // Spec: TV-1, TV-11, AM-26

@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { DrawnGeometry } from '../../entity/layout-engine/schedule-geometry/schedule-geometry'
-import { xFromDay, type ScheduleLayout } from '../../entity/layout-engine/schedule-layout/schedule-layout'
+import { xFromDay, type LayoutInView } from '../../entity/layout-engine/schedule-layout/schedule-layout'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { pulledFiguresOf } from './pulled-labels'
 import { dateGridParts, rulerMarksShownAt, lanesCutGridParts, type PictureReach, type RulerPlan } from './schedule-grid'
@@ -71,7 +71,7 @@ interface StillCut {
 // Spec: IMPS-2053
 // Why: the view place the pieces were built on, read off the layout as the time axis and the first scrolling task group.
 interface PictureAnchor {
-  readonly originDay: ScheduleLayout['originDay']
+  readonly originDay: LayoutInView['originDay']
   readonly originX: number
   readonly pxPerDay: number
   readonly scrollingAt: number
@@ -243,13 +243,13 @@ function stillPictureOf(inputs: SvgInputs, built: PictureDrawing): StillPicture 
 }
 
 /** @purity pure */
-function heightsOf(layout: ScheduleLayout): number {
+function heightsOf(layout: LayoutInView): number {
   return layout.taskGroups.reduce(/** @purity pure */ (sum, one) => sum + one.height, 0)
 }
 
 // Spec: CE-5, IMPS-2053
 /** @purity pure */
-function anchorOf(layout: ScheduleLayout): PictureAnchor {
+function anchorOf(layout: LayoutInView): PictureAnchor {
   const scrollingAt = layout.taskGroups.findIndex(/** @purity pure */ (one) => one.isPinned !== true)
   return {
     originDay: layout.originDay,
@@ -262,14 +262,14 @@ function anchorOf(layout: ScheduleLayout): PictureAnchor {
 }
 
 /** @purity pure */
-function isSameZoom(anchor: PictureAnchor, layout: ScheduleLayout): boolean {
+function isSameZoom(anchor: PictureAnchor, layout: LayoutInView): boolean {
   return layout.pxPerDay === anchor.pxPerDay && heightsOf(layout) === anchor.heights
 }
 
 // Spec: CE-5, IMPS-2053, IF-1
 // Why: trigger 2 only (PI-19): null once the drawn range leaves the built range or the zoom differs; UF-206 judges 1.
 /** @purity pure */
-export function beneathPictureShiftOf(picture: BeneathPicture, layout: ScheduleLayout): PictureShift | null {
+export function beneathPictureShiftOf(picture: BeneathPicture, layout: LayoutInView): PictureShift | null {
   const { anchor, reach } = picture
   if (!isSameZoom(anchor, layout)) return null
   const x = anchor.originDay === null ? layout.originX - anchor.originX : xFromDay(layout, anchor.originDay) - anchor.originX
