@@ -20,7 +20,7 @@ import {
 import {
   isTaskDrawn,
   itemsInMarquee,
-  type Item,
+  type Hit,
 } from '../../entity/layout-engine/item-hit-area/item-hit-area'
 import type { ScreenRect } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { armedOf } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -51,7 +51,7 @@ import { isPointerRelease } from './screen-state-input'
 const BODY_GRAB_TASK_GROUPS: ReadonlySet<string> = new Set(['GA-9', 'GA-14', 'GA-15'])
 
 /** @purity pure */
-function itemRefOf(schedule: ScheduleData, item: Item): ItemRef | null {
+function itemRefOf(schedule: ScheduleData, item: Hit['item']): ItemRef | null {
   switch (item.kind) {
     case 'task':
       return { kind: 'task', uid: item.taskUid }
@@ -77,7 +77,7 @@ function itemRefOf(schedule: ScheduleData, item: Item): ItemRef | null {
 // Spec: SL-2, T-023c, IMPS-227
 // Why: the progress marker of a Task nothing else draws still answers its own act (JDG-187); it picks nothing.
 /** @purity pure */
-function pickableRefOf(context: InputContext, item: Item): ItemRef | null {
+function pickableRefOf(context: InputContext, item: Hit['item']): ItemRef | null {
   if (item.kind !== 'task') return itemRefOf(scheduleDataOf(context), item)
   const isDrawn = context.geometry.tasks.some((task) => task.taskUid === item.taskUid && isTaskDrawn(task))
   return isDrawn ? itemRefOf(scheduleDataOf(context), item) : null

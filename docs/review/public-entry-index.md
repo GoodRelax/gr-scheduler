@@ -663,7 +663,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isLineScrolling` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isLineScrolling` | -- | function isLineScrolling(cut: BandCut, line: DrawnDependency, isWholeRoute: boolean): boolean |
 | `isScrolling` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#isScrolling` | -- | function isScrolling(cut: BandCut, taskUid: number): boolean |
 | `isTaskDrawn` | entry | function | `src/entity/layout-engine/item-hit-area/drawn-selection.ts#isTaskDrawn` | PI-7 | 1 つのタスクの幾何が、表 T-023c の結びの「描かれている」に当たるかを答える —— 予定・実績・実績ダミー（表 T-240）のどれかが在れば真とする。 |
-| `Item` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#Item` | PI-7 | 型。 |
+| `Item` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#Item` | -- | type Item = \| { readonly kind: 'task'; readonly taskUid: number } \| { readonly kind: 'dependency'; readonly predecessorUid: number; readonly successorUid: nu... |
 | `itemAtPointer` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#itemAtPointer` | PI-7 | 対象は 表 T-023c の `SL-1`。 |
 | `itemsInMarquee` | entry | function | `src/entity/layout-engine/item-hit-area/marquee.ts#itemsInMarquee` | PI-7 | `SL-3`。 |
 | `keptByVerticalNearness` | entry | function | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#keptByVerticalNearness` | -- | function keptByVerticalNearness( regions: readonly Region[], shapes: readonly TaskShape[], y: number, ): readonly Region[] |
@@ -706,7 +706,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ImportCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ImportCall` | -- | type ImportCall<TChoice extends ImportRequest['choice']> = Omit< |
 | `PlanInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#PlanInput` | PI-8 | 型。 |
 | `PlanRefusal` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#PlanRefusal` | PI-8 | 型。 |
-| `Refusal` | entry | type | `src/use-case/edit-document/edit-document.ts#Refusal` | -- | type Refusal = RuleRefusal \| InvariantRefusal |
 | `replaceDocument` | entry | function | `src/use-case/apply-document-change/apply-document-change.ts#replaceDocument` | PI-8 | `non-pure`。 |
 | `ReplacementCall` | entry | type | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementCall` | PI-8 | 型。 |
 | `ReplacementInput` | entry | interface | `src/use-case/apply-document-change/document-change-plan.ts#ReplacementInput` | -- | interface ReplacementInput |
@@ -3475,4 +3474,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `transitionCellOf` | entry | function | `src/use-case/step-by-table/step-by-table.ts#transitionCellOf` | PI-57 | 1 つのステートマシンの表で、葉から外側の親へ升を探し、立つ升を返す（`SS-7`） |
 | `unchanged` | entry | function | `src/use-case/step-by-table/session-step.ts#unchanged` | PI-57 | 受け取った状態と共有の空の副作用の列を返す（`SS-3`） |
 
-Totals: 1522 name(s) leave through a public entry (975 of them published by table T-064), 1673 more are exported by a file and not by its entry.
+Totals: 1521 name(s) leave through a public entry (974 of them published by table T-064), 1673 more are exported by a file and not by its entry.
