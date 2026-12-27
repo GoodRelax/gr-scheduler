@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """Write the generated region of each state-machine region unit.
 
+A unit gets the transition table REGION_TABLE exactly when its hand-written
+half names REGION_TABLE: there is no roster to edit, so moving a region onto
+the shared step (step-by-table.ts) is a change to that unit alone.
+
 READS   docs/spec/_source/state-machines.json (through the one reader,
         docs/spec/_source/state_machines_json_to_md.py `load()`)
 WRITES  the region between `// <generated -- do not edit by hand>` and
@@ -44,6 +48,36 @@ a machine's name without `StateMachine`, in PascalCase (JDG-286, R4.4):
                             definition's name)
   <STEM>_INITIAL_AXES       the initial value of every machine, read off those
                             consts
+  REGION_TABLE              printed only for a unit whose hand-written code
+                            (comments and strings left out) names
+                            REGION_TABLE (no roster to edit: a unit
+                            that starts calling the table gets it at the next
+                            npm run gen, and loses it when it stops). The
+                            region's transition table for the shared step
+                            (step-by-table.ts, table T-249 SF-12): each
+                            machine's states (carried names, initial child,
+                            entry and exit) and cells (event -> state key ->
+                            branches, manuscript order), the root's cells,
+                            and every guard called as (values, event). One
+                            name in every unit, so rule 03 lists it once.
+                            A region whose exits and entries raise events in
+                            a loop is refused here, before stepByTable's own
+                            limit would have to stop the step at run time.
+                            A documentData region gets its one machine as a
+                            TableMachine (cells only), read by
+                            transitionCellOf
+  <Stem>TableParts          printed with REGION_TABLE (not for documentData):
+                            the parts the unit must write by hand -- a carried
+                            builder for each state the default rule (SF-15)
+                            cannot fill or a transition's xBuiltCarries marks,
+                            an effect builder for each effect a
+                            cell names without a fixed argument and whose
+                            payload is more than its name (EffectBuilders),
+                            and a root writer for each root cell of a region
+                            whose root carries values. regionTable is given
+                            it as a type, and stepByTable takes only those
+                            parts (TablePartsFor), so a forgotten part stops
+                            the type check
   <STEM>_TRANSITIONS        printed only for a unit TRANSITIONS_READ names
                             (JDG-139, below);
                             every branch of the region's tables (table T-280
@@ -66,8 +100,9 @@ one task group at a time, and the transition function looks a cell's guard up
 by name, so each takes the unit's <Stem>GuardInput (the task group, null in a
 root cell; the values the event carries; the named functions).
 
-Everything else in the unit -- the carried-value types, the transition
-functions, the named functions a condition calls (`guardLanguage`, under the
+Everything else in the unit -- the carried-value types, the parts of
+<Stem>TableParts (or, in a region not yet on REGION_TABLE, the transition
+functions), the named functions a condition calls (`guardLanguage`, under the
 same names) and the effect payloads -- is hand written (table T-250, SD-3), and
 a contract test holds the functions against the manuscript.
 
@@ -83,6 +118,7 @@ Usage:
                                                            generated_fences.py)
 Run with PYTHONIOENCODING=utf-8.
 """
+import collections
 import io
 import os
 import re
@@ -96,7 +132,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, SOURCE_DIR)
 import state_machines_json_to_md as manuscript  # noqa: E402
 sys.path.insert(0, HERE)
-from state_machine_guard_judgments import judgment_lines  # noqa: E402
+from state_machine_guard_judgments import Judgment, judgment_lines  # noqa: E402
 
 OPEN = '// <generated -- do not edit by hand>'
 CLOSE = '// </generated>'
@@ -153,6 +189,33 @@ def refuse_unknown_transition_units(regions):
             'other than export / const.' % ', '.join(bad))
 
 
+# ---- REGION_TABLE: which units get it, and the effect arguments it fills
+#
+# Not a roster: a unit gets REGION_TABLE exactly when its hand-written code
+# names it, so the table is always read (JDG-139: a plain `const` its own file
+# reads) and the region PRs that move onto the shared step touch no list. A
+# comment or a string that names it does not count: it reads nothing.
+TABLE_NAME = 'REGION_TABLE'
+TABLE_READ = re.compile(r'\b%s\b' % TABLE_NAME)
+COMMENT_OR_STRING = re.compile(
+    r"//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\\n])*'" r'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`',
+    re.S)
+
+# SF-16: the field of the effect a fixed argument (xEffectArgument) fills, per
+# effect name. An argument on an effect not named here stops the generator.
+EFFECT_ARGUMENT_FIELDS = {
+    'raiseNotice': 'reason',
+    'raiseFlowSurface': 'surfaceName',
+}
+
+
+def hand_written_of(path):
+    """The unit's code without its generated region, comments and strings:
+    what its own code reads."""
+    text = io.open(path, encoding='utf-8').read().replace('\r\n', '\n')
+    return COMMENT_OR_STRING.sub(' ', REGION.sub('', text))
+
+
 def say(message):
     sys.stdout.write(message + '\n')
 
@@ -170,8 +233,11 @@ def quoted(value):
 
 
 class Printer(object):
-    def __init__(self, region):
+    def __init__(self, region, hand_written=''):
         self.region = region
+        # The unit's text outside the generated region: what the hand-written half reads.
+        self.hand_written = hand_written
+        self.on_table = bool(TABLE_READ.search(hand_written))
         self.stem = region.stem
         self.upper = upper_snake(region.stem)
         self.root = region.name
@@ -254,6 +320,11 @@ class Printer(object):
         if not composites:
             return []
         name = '%s_INITIAL_CHILDREN' % self.upper
+        # Why: on REGION_TABLE the table names each initial child itself, so the
+        # constant stays only while an initial value or the hand-written half reads it.
+        if self.on_table and not re.search(r'\b%s\b' % name, self.hand_written) and not any(
+                name in self.initial_of(m, None) for m in self.region.machines):
+            return []
         lines = ['const %s: {' % name]
         lines += ['  readonly %s: %s' % (quoted(m.state_id(p)), self.union_name(m, p))
                   for m, p in composites]
@@ -347,6 +418,318 @@ class Printer(object):
             ]
         return lines + [']']
 
+    # --- REGION_TABLE (table T-249 SF-12 to SF-18, step-by-table.ts) ---------
+    #
+    # The walk below is the one stepByTable makes at run time -- a cell on a
+    # composite answers for every leaf below it, a target that names a
+    # composite descends to its initial child, and exits run from the leaf --
+    # so the parts it asks for are the parts the step will call.
+
+    @staticmethod
+    def path_of(key):
+        words = key.split('.')
+        return ['.'.join(words[:at + 1]) for at in range(len(words))]
+
+    @staticmethod
+    def initial_child(machine, key):
+        first = [s for s in machine.children.get(key) or [] if s['initial']]
+        return machine.word(first[0]) if first else None
+
+    def entered(self, machine, key):
+        child = self.initial_child(machine, key)
+        return key if child is None else self.entered(machine, key + '.' + child)
+
+    def landings(self, machine, key, branch, event):
+        """(leaf, target leaf) for each leaf the cell on `key` answers and each
+        kind its `to` can mean."""
+        targets = [self.entered(machine, t) for t in machine.targets_of(branch['to'], event)]
+        return [(leaf['key'], target) for leaf in machine.leaves()
+                if machine.covers(key, leaf['key']) for target in targets]
+
+    def crossed(self, leaf, target):
+        if leaf == target:
+            return [], []
+        source, aim = self.path_of(leaf), self.path_of(target)
+        return [k for k in source if k not in aim][::-1], [k for k in aim if k not in source]
+
+    def effect_value(self, effect, argument, where):
+        if not argument:
+            return quoted(effect)
+        field = EFFECT_ARGUMENT_FIELDS.get(effect)
+        if field is None:
+            raise SystemExit('generate_state_machine_types: %s gives %s the fixed argument %s, '
+                             'and EFFECT_ARGUMENT_FIELDS names no field for %s'
+                             % (where, effect, argument, effect))
+        return '{ type: %s, %s: %s }' % (quoted(effect), field, quoted(argument))
+
+    def runs(self):
+        """(effect, fixed argument, event key) for every effect the region can run."""
+        region = self.region
+        out = [(b['effect'], b.get('effectArgument'), event)
+               for event, branches in region.root_cells() for b in branches if b.get('effect')]
+        for machine in region.machines:
+            for event, key, branches in machine.cells():
+                for branch in branches:
+                    if branch.get('effect'):
+                        out.append((branch['effect'], branch.get('effectArgument'), event))
+                    for leaf, target in self.landings(machine, key, branch, region.event_by_key[event]):
+                        left, entered = self.crossed(leaf, target)
+                        moments = [machine.by_key[k].get('exit') or {} for k in left]
+                        moments += [machine.by_key[k].get('entry') or {} for k in entered]
+                        out += [(m['effect'], m.get('effectArgument'), event)
+                                for m in moments if m.get('effect')]
+        return out
+
+    def raised_by(self):
+        """event key -> the events an exit or an entry raises on some cell of it."""
+        region = self.region
+        out = collections.OrderedDict((e['key'], []) for e in region.events)
+        for machine in region.machines:
+            for event, key, branches in machine.cells():
+                for branch in branches:
+                    for leaf, target in self.landings(machine, key, branch, region.event_by_key[event]):
+                        left, entered = self.crossed(leaf, target)
+                        moments = [machine.by_key[k].get('exit') or {} for k in left]
+                        moments += [machine.by_key[k].get('entry') or {} for k in entered]
+                        out[event] += [m['raises'] for m in moments
+                                       if m.get('raises') and m['raises'] not in out[event]]
+        return out
+
+    def raise_loop(self):
+        """A chain of raised events that comes back to its start, or []."""
+        raised = self.raised_by()
+
+        def walk(event, chain):
+            for one in raised.get(event, []):
+                if one in chain:
+                    return chain[chain.index(one):] + [one]
+                found = walk(one, chain + [one])
+                if found:
+                    return found
+            return []
+        for event in raised:
+            found = walk(event, [event])
+            if found:
+                return found
+        return []
+
+    def effect_uses(self):
+        """effect name -> the events that run it with no fixed argument."""
+        uses = collections.OrderedDict()
+        for effect, argument, event in self.runs():
+            if not argument and event not in uses.setdefault(effect, []):
+                uses[effect].append(event)
+        return uses
+
+    def built_carried(self, machine):
+        """[(state id, entering events, lacking names, other carried names)] for each state whose
+        carried values the default rule (SF-15: the event's value, else the
+        source state's) cannot fill on some cell that lands on it, or that a
+        branch's xBuiltCarries says the branch builds rather than copies."""
+        lacking, landing = collections.OrderedDict(), collections.OrderedDict()
+        for event, key, branches in machine.cells():
+            known = self.region.event_by_key[event]
+            by_event = manuscript.names_of(known['carries'])
+            for branch in branches:
+                marked = branch.get('builtCarries') or []
+                for leaf, target in self.landings(machine, key, branch, known):
+                    source = [n for k in self.path_of(leaf)
+                              for n in manuscript.names_of(machine.by_key[k]['carries'])]
+                    for level in self.path_of(target):
+                        names = manuscript.names_of(machine.by_key[level]['carries'])
+                        if not names:
+                            continue
+                        events = landing.setdefault(level, [])
+                        if event not in events:
+                            events.append(event)
+                        for name in names:
+                            if (name in by_event or name in source) and name not in marked:
+                                continue
+                            if name not in lacking.setdefault(level, []):
+                                lacking[level].append(name)
+        return [(machine.state_id(level), landing[level], names,
+                 [n for n in manuscript.names_of(machine.by_key[level]['carries']) if n not in names])
+                for level, names in lacking.items()]
+
+    @staticmethod
+    def table_key(key):
+        return key if re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', key) else quoted(key)
+
+    def guard_value(self, guard):
+        terms = []
+        for term in guard or []:
+            if 'in' in term:
+                terms.append('{ in: %s }' % quoted(term['in']))
+            elif term.get('not'):
+                terms.append('{ name: %s, not: true }' % quoted(term['name']))
+            else:
+                terms.append('{ name: %s }' % quoted(term['name']))
+        return '[%s]' % ', '.join(terms)
+
+    def branch_value(self, branch, where, to=True):
+        fields = []
+        if branch.get('guard'):
+            fields.append('guard: %s' % self.guard_value(branch['guard']))
+        if to:
+            fields.append('to: %s' % quoted(branch['to']))
+        if branch.get('effect'):
+            fields.append('effect: %s' % self.effect_value(
+                branch['effect'], branch.get('effectArgument'), where))
+        return '{ %s }' % ', '.join(fields) if fields else '{}'
+
+    def state_value(self, machine, state):
+        fields = []
+        carries = manuscript.names_of(state['carries'])
+        if carries:
+            fields.append('carries: [%s]' % ', '.join(quoted(n) for n in carries))
+        child = self.initial_child(machine, state['key'])
+        if child:
+            fields.append('initialChild: %s' % quoted(child))
+        for moment in ('entry', 'exit'):
+            facts = state.get(moment)
+            if not facts:
+                continue
+            inner = []
+            if facts.get('effect'):
+                inner.append('effect: %s' % self.effect_value(
+                    facts['effect'], facts.get('effectArgument'),
+                    '%s %s' % (machine.state_id(state['key']), moment)))
+            if facts.get('raises'):
+                inner.append('raises: %s' % quoted(facts['raises']))
+            fields.append('%s: { %s }' % (moment, ', '.join(inner)))
+        return '{ %s }' % ', '.join(fields) if fields else '{}'
+
+    def cell_lines(self, machine, indent):
+        lines = []
+        rows = collections.OrderedDict()
+        for event, key, branches in machine.cells():
+            rows.setdefault(event, []).append((key, branches))
+        for event, cells in rows.items():
+            lines.append('%s%s: {' % (indent, event))
+            for key, branches in cells:
+                lines.append('%s  %s: [' % (indent, self.table_key(key)))
+                lines += ['%s    %s,' % (indent, self.branch_value(
+                    b, '%s x %s' % (machine.state_id(key), event))) for b in branches]
+                lines.append('%s  ],' % indent)
+            lines.append('%s},' % indent)
+        return lines
+
+    def guard_wrappers(self):
+        lines = []
+        uses = self.region.guard_uses()
+        for name, guard in self.region.guards.items():
+            tree = manuscript.Condition(guard['condition']).tree
+            judgment = Judgment(self, name, tree, uses[name])
+            if judgment.reads_after:
+                raise SystemExit('generate_state_machine_types: guard %s of region %s reads '
+                                 'after(), which the shared step cannot give a guard'
+                                 % (name, self.region.name))
+            args = (['values'] if judgment.reads_values else []) + (
+                ['event as %s' % judgment.event_type()] if judgment.reads_event else [])
+            params = '%s, %s' % ('values' if judgment.reads_values else '_values',
+                                 'event' if judgment.reads_event else '_event')
+            lines.append('    %s: (%s) => %s_GUARDS.%s(%s),'
+                         % (name, params, self.upper, name, ', '.join(args)))
+        return lines
+
+    def table(self):
+        region = self.region
+        stem = self.stem
+        if region.holds_document_data:
+            return self.document_table()
+        for event in region.events:
+            if event['source']['kind'] == 'sameRegion' and event['carries']:
+                raise SystemExit('generate_state_machine_types: %s is raised by an exit or an '
+                                 'entry and carries values, which the shared step cannot fill'
+                                 % region.event_id(event['key']))
+        loop = self.raise_loop()
+        if loop:
+            raise SystemExit('generate_state_machine_types: region %s raises events in a loop (%s); '
+                             'the shared step would never end its step (SF-17)'
+                             % (region.name, ' -> '.join(loop)))
+        guard_type = '%sGuardName' % stem if region.guards else 'never'
+        lines = ['const %s = regionTable<%s, %sEvent, %sEffect, %s, %sTableParts>({'
+                 % (TABLE_NAME, stem, stem, stem, guard_type, stem), '  machines: [']
+        for machine in region.machines:
+            lines += ['    {',
+                      '      name: %s,' % quoted(machine.name),
+                      '      holder: %s,' % quoted(machine.holder()),
+                      '      states: {']
+            lines += ['        %s: %s,' % (self.table_key(s['key']), self.state_value(machine, s))
+                      for s in machine.states]
+            lines += ['      },', '      cells: {']
+            lines += self.cell_lines(machine, '        ')
+            lines += ['      },', '    },']
+        lines.append('  ],')
+        roots = list(region.root_cells())
+        if roots:
+            lines.append('  root: {')
+            for event, branches in roots:
+                lines.append('    %s: [' % event)
+                lines += ['      %s,' % self.branch_value(b, '%s x %s' % (region.name, event), to=False)
+                          for b in branches]
+                lines.append('    ],')
+            lines.append('  },')
+        else:
+            lines.append('  root: {},')
+        if region.guards:
+            lines += ['  guards: {'] + self.guard_wrappers() + ['  },']
+        else:
+            lines.append('  guards: {},')
+        return lines + ['})', ''] + self.parts_type()
+
+    def parts_type(self):
+        stem = self.stem
+        empty = 'Record<never, never>'
+        built = [one for m in self.region.machines for one in self.built_carried(m)]
+        lines = ['type %sTableParts = {' % stem]
+        if built:
+            lines.append('  readonly carried: {')
+            for state_id, events, names, others in built:
+                result = 'Pick<%sStateCarried, %s>' % (stem, ' | '.join(quoted(n) for n in names))
+                if others:
+                    result += ' & Partial<Pick<%sStateCarried, %s>>' % (stem, ' | '.join(quoted(n) for n in others))
+                lines.append("    readonly %s: (values: %s, event: Extract<%sEvent, { readonly type: %s }>) => %s"
+                             % (quoted(state_id), stem, stem, ' | '.join(quoted(e) for e in events), result))
+            lines.append('  }')
+        else:
+            lines.append('  readonly carried: %s' % empty)
+        uses = self.effect_uses()
+        if uses:
+            lines.append('  readonly effects: EffectBuilders<%s, %sEvent, %sEffect, {' % (stem, stem, stem))
+            lines += ['    readonly %s: %s' % (name, ' | '.join(quoted(e) for e in events))
+                      for name, events in uses.items()]
+            lines.append('  }>')
+        else:
+            lines.append('  readonly effects: EffectBuilders<%s, %sEvent, %sEffect, %s>'
+                         % (stem, stem, stem, empty))
+        carried = manuscript.names_of(self.region.root['carries'])
+        roots = [event for event, _branches in self.region.root_cells()]
+        if carried and roots:
+            lines.append('  readonly root: {')
+            lines += ["    readonly %s: (branch: RootBranch<%s, %sEffect>, values: %s, event: Extract<%sEvent, { readonly type: '%s' }>, after: %s) => Partial<Pick<%s, %s>>"
+                      % (event, '%sGuardName' % stem if self.region.guards else 'never', stem, stem, stem,
+                         event, stem, stem, ' | '.join(quoted(n) for n in carried))
+                      for event in roots]
+            lines.append('  }')
+        else:
+            lines.append('  readonly root: %s' % empty)
+        return lines + ['}']
+
+    def document_table(self):
+        machines = self.region.machines
+        if len(machines) != 1:
+            raise SystemExit('generate_state_machine_types: documentData region %s has %d '
+                             'machines; REGION_TABLE prints one TableMachine'
+                             % (self.region.name, len(machines)))
+        machine = machines[0]
+        guard_type = '%sGuardName' % self.stem if self.region.guards else 'never'
+        lines = ["const %s: TableMachine<%sEvent['type'], %s, { readonly type: %sEffectName }> = {"
+                 % (TABLE_NAME, self.stem, guard_type, self.stem),
+                 '  name: %s,' % quoted(machine.name), '  cells: {']
+        lines += self.cell_lines(machine, '    ')
+        return lines + ['  },', '}']
+
     def keys(self):
         lines = ['export type %sKey =' % self.stem, '  | %s' % quoted(self.root)]
         lines += ['  | %s' % quoted(m.state_id(s['key']))
@@ -379,6 +762,11 @@ class Printer(object):
         lines += judgment_lines(self, lambda text: manuscript.Condition(text).tree)
         if mode:
             lines += self.transitions(mode)
+        # SF-12: the table and the parts type only where the unit reads it.
+        if self.on_table:
+            if lines[-1] != '':
+                lines.append('')
+            lines += self.table()
         while lines[-1] == '':
             lines.pop()
         lines.append(CLOSE)
@@ -417,7 +805,7 @@ def main(argv):
             say('FAIL     %s does not exist -- write its hand-written half first' % rel)
             failed += 1
             continue
-        current, wanted = rewritten(path, Printer(region).block())
+        current, wanted = rewritten(path, Printer(region, hand_written_of(path)).block())
         if wanted is None:
             say('FAIL     %s holds no single generated region (%s ... %s)'
                 % (rel, OPEN, CLOSE))
