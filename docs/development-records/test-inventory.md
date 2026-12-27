@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 222 | 1477 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 320 | 5343 | 0 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 319 | 5341 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1179 | 14701 | 12 | 1 | 14 | 4 |
+| **all** | | | 1178 | 14699 | 12 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -73,12 +73,12 @@ named either way: 9 of 12.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (320) -- listing only
+## 6. The unit files kept for now (319) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 65 of 320.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 64 of 319.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -245,7 +245,6 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/document-model.test.ts` | DaySpanTooWide (class), NoWorkingDayReached (class), advanceScreenSession (pure), advancedStamp (pure), blankTaskStyle (pure), clampedSettings (pure), compareDays (pure), dateFromWorkingDays (pure), dayOf (pure), delayWorkingDays (pure), documentViolations (pure), emptyHistory (pure), emptySelection (pure), escapeContextOf (pure), escapeTarget (pure), historyWithStep (pure), isDelayed (pure), isSelected (pure), isStampMatched (pure), isWorkingDay (pure), lastPicked (pure), nextStep (pure), planActualState (pure), previousStep (pure), selectionOfAll (pure), selectionWith (pure), selectionWithout (pure), stepCount (pure), textOfDay (pure), workingCalendarOf (pure), workingDaysBetween (pure) | - | FR-010, FR-023, FR-031, FR-046, FR-054, FR-063, FR-101, T-019a, T-021b, T-052, T-202, T-209, T-214, T-280 |
 | `tests/unit/edit-calendar.test.ts` | blankTaskStyle (pure), calendarDraftOf (pure), editCalendar (pure), planDocumentChange (pure), undoEdit (pure) | yes | FR-011, FR-012, FR-054, FR-063, FR-088, FR-300, T-027, T-067, T-108, T-209 |
 | `tests/unit/ez-2-tooltip-one-line-inside-the-window.test.ts` | keepTooltipsInside (non-pure), tooltipElement (non-pure), tooltipMarksOf (pure) | - | FR-092, T-206 |
-| `tests/unit/f1-legacy-file-flow-step.test.ts` | stepFileFlowValues (pure), unchanged (pure) | yes | FR-100, FR-155, FR-382, T-290 |
 | `tests/unit/fr-001-fr-083-the-toggle-and-the-drag.test.ts` | advanceScreenSession (pure), commandFromInput (pure), emptySelection (pure), frameLoop (non-pure), geometryFromLayout (pure), layoutFromSchedule (pure), pressedRowOf (pure), regionsFromScreen (pure), screenEventFromInput (pure), selectionOfAll (pure) | - | FR-001, FR-029, FR-031, FR-038, FR-076, FR-083, FR-091, FR-161, T-012, T-016, T-023a, T-023b, T-023c, T-109, T-206, T-233 |
 | `tests/unit/fr-006-panel-fields-drawn.test.ts` | domScreenSurface (non-pure) | - | FR-006, FR-008, FR-038, FR-039, FR-052, FR-072, FR-093, NFR-007, T-016, T-103, T-109, T-201, T-202, T-206, T-225, T-305 |
 | `tests/unit/fr-006-panel-typography.test.ts` | domScreenSurface (non-pure) | - | FR-006, FR-023, FR-029, FR-039, FR-072, FR-083, NFR-007, T-016, T-103, T-202, T-206, T-215, T-305 |
@@ -1406,7 +1405,6 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/document-model.test.ts` | 58 | FR-010, FR-023, FR-031, FR-046, FR-054, FR-063, FR-101 | - | T-019a, T-021b, T-052, T-202, T-209, T-214, T-280 | AG-2, AT-73, AT-140, DR-1, DR-4, EX-7, IN-4, IN-4a, PI-1, PI-2, PI-3, PI-4, PI-18, PI-32, PI-34, PI-36, S-2, S-54, S-55, S-75, S-99e, S-99g, S-106, S-129, SL-7b, U-55 | - | - | - | - |
 | `tests/unit/edit-calendar.test.ts` | 22 | FR-011, FR-012, FR-054, FR-063, FR-088, FR-300 | - | T-027, T-067, T-108, T-209 | AG-9a, AT-17, AT-73, AT-83, CM-39, EX-5, IV-17, NT-3, S-106, S-107, S-108, UF-16, UN-13, WS-3, WS-5, WS-7 | - | - | - | - |
 | `tests/unit/ez-2-tooltip-one-line-inside-the-window.test.ts` | 8 | FR-092 | - | T-206 | EZ-2, IN-7, S-339 | - | - | - | - |
-| `tests/unit/f1-legacy-file-flow-step.test.ts` | 2 | FR-100, FR-155, FR-382 | - | T-290 | AM-8, IC-52, IC-97, IC-170, IN-4, MG-9a, MM-1, MM-2, MM-4, OP-2, OP-3, OP-4, OP-8, OP-13, OP-15, OP-19, QN-4, QN-5, RD-4, SD-3, SF-2, SF-3, SF-8, SF-12, SF-15, SF-16, SF-18, SX-3, ZE-4 | - | - | - | - |
 | `tests/unit/fr-001-fr-083-the-toggle-and-the-drag.test.ts` | 46 | FR-001, FR-029, FR-031, FR-038, FR-076, FR-083, FR-091, FR-161 | - | T-012, T-016, T-023a, T-023b, T-023c, T-109, T-206, T-233 | AG-3, AR-1, AR-2, AR-3, AR-6, CM-106, IF-9, IN-1, NT-1, NT-3a, PR-1, PTD-4, PTD-5, RS-10, RS-27, RS-53, RS-54, S-53, S-58, S-208, SH-1, SH-2, SH-5, SK-3, SP-1, SP-2, SP-4, TC-7, TC-8, UF-30, UF-48, WS-2 | - | - | - | - |
 | `tests/unit/fr-006-panel-fields-drawn.test.ts` | 14 | FR-006, FR-008, FR-038, FR-039, FR-052, FR-072, FR-093, NFR-007 | - | T-016, T-103, T-109, T-201, T-202, T-206, T-225, T-305 | AS-5, AS-6, AS-8, AS-9, BO-1, EX-7, IC-52, IN-4, MG-5, PR-3, PR-16, PR-47, S-30, S-186, S-189, S-197, S-199, U-25 | - | - | - | - |
 | `tests/unit/fr-006-panel-typography.test.ts` | 13 | FR-006, FR-023, FR-029, FR-039, FR-072, FR-083, NFR-007 | - | T-016, T-103, T-202, T-206, T-215, T-305 | BO-1, PR-5, PR-9, PR-17, S-121, S-122, S-123, S-186, S-189, S-197, S-198, U-25 | - | - | - | - |
