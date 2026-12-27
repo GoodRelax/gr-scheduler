@@ -350,7 +350,7 @@
    "to": "docs/spec/01-04-requirements.md",
    "family": "rows",
    "fields": {
-    "evidence": 291,
+    "evidence": 292,
     "rows": 231,
     "xEvidence": 438
    },
@@ -404,7 +404,7 @@
     "WM",
     "ZE"
    ],
-   "count": 960
+   "count": 961
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -544,14 +544,14 @@
    "to": "docs/spec/_source/settings.json",
    "family": "S",
    "fields": {
-    "evidence": 66,
+    "evidence": 67,
     "rows": 7,
     "xEvidence": 16
    },
    "prefixes": [
     "S"
    ],
-   "count": 89
+   "count": 90
   }
  ],
  "prose": [
@@ -1238,7 +1238,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 137
+   "count": 138
   },
   {
    "from": "docs/spec/_source/published-entries.json",

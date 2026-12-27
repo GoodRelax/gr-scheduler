@@ -31,6 +31,14 @@ export function dualCursorFollowingIn(session: ScreenSession): DualCursorSide | 
   return mode.child.kind === 'placingCursorA' ? 'cursorA' : 'cursorB'
 }
 
+// Spec: S-65, DC-7, PI-39
+// Why: the same reference the state carries, not a copy: drawn-picture-hold.ts reuses the picture while dualCursor is the same object.
+/** @purity pure */
+export function dualCursorDatesIn(session: ScreenSession): ScreenValuesStateCarried['dualCursor'] | null {
+  const mode = session.screen.currentDualCursorModeState
+  return mode.kind === 'on' ? mode.dualCursor : null
+}
+
 /** @purity pure */
 export function panelShowingIn(session: ScreenSession): PanelShowing {
   const content = session.screen.currentPropertiesPanelContentState.kind

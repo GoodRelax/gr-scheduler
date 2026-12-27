@@ -159,17 +159,19 @@ type Mode = 'off' | 'placingCursorA' | 'placingCursorB'
 
 type Placed = { readonly cursorADate: string; readonly cursorBDate: string } | null
 
-// Why: DC-1 holds the two dates in the screen values (CR-572), no longer in the document.
-const sessionIn = (mode: Mode, placed: Placed = null, language: 'ja' | 'en' = 'ja'): ScreenSession => ({
-  ...emptyScreenSession,
-  screen: {
-    ...emptyScreenSession.screen,
-    screenLanguage: language,
-    helpLanguage: language,
-    currentDualCursorModeState: mode === 'off' ? { kind: 'off' } : { kind: 'on', child: { kind: mode } },
-    dualCursor: mode === 'off' ? null : placed,
-  },
-})
+// Why: DC-1 holds the two dates in the screen values (CR-572), carried by `on` (CR-928); a null `placed` is
+// the DC-3 one-date case the readout still answers, which the state type no longer lets a step build.
+const sessionIn = (mode: Mode, placed: Placed = null, language: 'ja' | 'en' = 'ja'): ScreenSession =>
+  ({
+    ...emptyScreenSession,
+    screen: {
+      ...emptyScreenSession.screen,
+      screenLanguage: language,
+      helpLanguage: language,
+      currentDualCursorModeState:
+        mode === 'off' ? { kind: 'off' } : { kind: 'on', ...(placed === null ? {} : { dualCursor: placed }), child: { kind: mode } },
+    },
+  }) as unknown as ScreenSession
 
 const readingsAt = (pointer: { x: number; y: number } | null, part: Record<string, unknown> = {}) =>
   ({
