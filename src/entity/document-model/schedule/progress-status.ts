@@ -6,12 +6,18 @@
 import { compareDays, dayFromSerial, dayOnSideOf, serial, startSideOf, type CalendarDay, type DateTimeSide, type StoredText } from './calendar-day'
 import type { Task } from './schedule-entities'
 
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/glossary.json (the terms under progressStatus, table T-019a)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-019a, JDG-3735
 export type ProgressStatus =
   | 'notStarted'
   | 'finished'
   | 'suspendedWithoutResumeDate'
   | 'suspendedWithResumeDate'
   | 'inProgress'
+// </generated>
 
 // Spec: T-019a, IMPS-390, IMPS-391, IMPS-392, IMPS-565, IMPS-454, IMPS-389
 /** @purity pure */
