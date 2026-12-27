@@ -1042,13 +1042,18 @@
   },
   {
    "from": "docs/spec/_source/glossary.json",
+   "to": "docs/spec UIDs",
+   "count": 30
+  },
+  {
+   "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/01-04-requirements.md",
    "count": 117
   },
   {
    "from": "docs/spec/_source/glossary.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 6
+   "count": 40
   },
   {
    "from": "docs/spec/_source/glossary.json",

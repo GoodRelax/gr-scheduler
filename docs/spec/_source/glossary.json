@@ -5759,8 +5759,7 @@
      },
      "basis": [
       "JDG-3607"
-     ],
-     "xAppliedToSpec": false
+     ]
     }
    ],
    "xGroup": "sharedTypes",
@@ -5841,8 +5840,7 @@
      },
      "basis": [
       "JDG-3607"
-     ],
-     "xAppliedToSpec": false
+     ]
     }
    ],
    "xGroup": "sharedTypes",
@@ -5883,8 +5881,7 @@
      },
      "basis": [
       "JDG-3607"
-     ],
-     "xAppliedToSpec": false
+     ]
     }
    ],
    "xGroup": "sharedTypes",
@@ -7491,8 +7488,7 @@
      },
      "basis": [
       "JDG-3736"
-     ],
-     "xAppliedToSpec": false
+     ]
     }
    ],
    "xGroup": "taskGroup",
@@ -7914,8 +7910,7 @@
      },
      "basis": [
       "JDG-3696"
-     ],
-     "xAppliedToSpec": false
+     ]
     }
    ],
    "xGroup": "graphicStyleAndOrigin",
@@ -8553,8 +8548,7 @@
      },
      "basis": [
       "JDG-3710"
-     ],
-     "xAppliedToSpec": false
+     ]
     }
    ],
    "xGroup": "graphicStyleAndOrigin",
@@ -41299,6 +41293,23 @@
    ]
   },
   {
+   "key": "itemHitArea",
+   "label": {
+    "en": "ItemHitArea",
+    "ja": "ItemHitArea"
+   },
+   "definition": {
+    "en": "Decides which selectable thing the pointer points at (CP-7). (src/entity/layout-engine/item-hit-area)",
+    "ja": "ポインターが指す選択対象を判定する（CP-7）。（src/entity/layout-engine/item-hit-area）"
+   },
+   "xGroup": "entityComponents",
+   "xParent": "layoutEngine",
+   "xUses": [
+    "spec",
+    "src"
+   ]
+  },
+  {
    "key": "documentLayout",
    "label": {
     "en": "DocumentLayout",
@@ -42433,6 +42444,310 @@
    "definition": {
     "en": "Checks untrusted input. Shared by every intake path. (src/use-case/validate-imported-document)",
     "ja": "信用できない入力を検査する。どのインポートの道も共に使う。（src/use-case/validate-imported-document）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "placeTask",
+   "label": {
+    "en": "PlaceTask",
+    "ja": "PlaceTask"
+   },
+   "definition": {
+    "en": "The use case UC-001: decides the period of the task to place from the pressed point and the released point (CP-42). (src/use-case/place-task)",
+    "ja": "UC-001 のユースケース。押した点と離した点から、置くタスクの期間を決める（CP-42）。（src/use-case/place-task）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "arrangeTaskGroups",
+   "label": {
+    "en": "ArrangeTaskGroups",
+    "ja": "ArrangeTaskGroups"
+   },
+   "definition": {
+    "en": "The use case UC-002: makes the writes of the task group tree state and the write that sets up a new task group under a parent (CP-43). (src/use-case/arrange-task-groups)",
+    "ja": "UC-002 のユースケース。タスクグループの木の状態の書き込みと、親の下に新しいタスクグループを立てる書き込みを作る（CP-43）。（src/use-case/arrange-task-groups）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "editTaskProperties",
+   "label": {
+    "en": "EditTaskProperties",
+    "ja": "EditTaskProperties"
+   },
+   "definition": {
+    "en": "The use case UC-003: decides, before a resource is removed, whether to ask about the tasks whose assignments the removal undoes (CP-44). (src/use-case/edit-task-properties)",
+    "ja": "UC-003 のユースケース。担当を消す前に、割当が解かれるタスクを問うかを決める（CP-44）。（src/use-case/edit-task-properties）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "linkTasks",
+   "label": {
+    "en": "LinkTasks",
+    "ja": "LinkTasks"
+   },
+   "definition": {
+    "en": "The use case UC-004: draws the provisional dependency line from the edge of the predecessor task to the pointer (CP-45). (src/use-case/link-tasks)",
+    "ja": "UC-004 のユースケース。先行タスクの辺からポインターまで、仮の依存の線を描く（CP-45）。（src/use-case/link-tasks）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "recordActuals",
+   "label": {
+    "en": "RecordActuals",
+    "ja": "RecordActuals"
+   },
+   "definition": {
+    "en": "The use case UC-005: decides where the actuals start when the Progress Status Mark is dragged and released (CP-46). (src/use-case/record-actuals)",
+    "ja": "UC-005 のユースケース。進捗ステータスマークを引いて離したとき、実績をどこから始めるかを決める（CP-46）。（src/use-case/record-actuals）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "findDelays",
+   "label": {
+    "en": "FindDelays",
+    "ja": "FindDelays"
+   },
+   "definition": {
+    "en": "The use case UC-006: answers how many working days a task is late at the status date (CP-47). (src/use-case/find-delays)",
+    "ja": "UC-006 のユースケース。基準日の時点でタスクが遅れている稼働日数を答える（CP-47）。（src/use-case/find-delays）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "showRange",
+   "label": {
+    "en": "ShowRange",
+    "ja": "ShowRange"
+   },
+   "definition": {
+    "en": "The use case UC-007: decides whether a saved view place still points at a place in the document (CP-48). (src/use-case/show-range)",
+    "ja": "UC-007 のユースケース。保存した表示の場所が、文書の中の場所をまだ指しているかを決める（CP-48）。（src/use-case/show-range）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "annotateSchedule",
+   "label": {
+    "en": "AnnotateSchedule",
+    "ja": "AnnotateSchedule"
+   },
+   "definition": {
+    "en": "The use case UC-008: puts the leader target of a comment box on a point over a task group (CP-49). (src/use-case/annotate-schedule)",
+    "ja": "UC-008 のユースケース。コメントボックスの線先を、タスクグループの上の点に置く（CP-49）。（src/use-case/annotate-schedule）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "showConfidentialSchedule",
+   "label": {
+    "en": "ShowConfidentialSchedule",
+    "ja": "ShowConfidentialSchedule"
+   },
+   "definition": {
+    "en": "The use case UC-009: decides whom the watermark names and whether the answer of the watermark unlock removes the watermark (CP-50). (src/use-case/show-confidential-schedule)",
+    "ja": "UC-009 のユースケース。透かしが名を出す者と、透かし解除の答えが透かしを外すかを決める（CP-50）。（src/use-case/show-confidential-schedule）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "exchangeWithWbsMaster",
+   "label": {
+    "en": "ExchangeWithWbsMaster",
+    "ja": "ExchangeWithWbsMaster"
+   },
+   "definition": {
+    "en": "The use case UC-010: chooses the tasks to drop for dates that cannot be used, and tells a document that holds work values (CP-51). (src/use-case/exchange-with-wbs-master)",
+    "ja": "UC-010 のユースケース。使えない日付のために落とすタスクを選び、作業量の値を持つ文書を見分ける（CP-51）。（src/use-case/exchange-with-wbs-master）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "saveAndShareDocument",
+   "label": {
+    "en": "SaveAndShareDocument",
+    "ja": "SaveAndShareDocument"
+   },
+   "definition": {
+    "en": "The use case UC-011: stamps the document to save with the time it was written (CP-52). (src/use-case/save-and-share-document)",
+    "ja": "UC-011 のユースケース。保存する文書に、書いた時刻の刻印を押す（CP-52）。（src/use-case/save-and-share-document）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "mergeSchedules",
+   "label": {
+    "en": "MergeSchedules",
+    "ja": "MergeSchedules"
+   },
+   "definition": {
+    "en": "The use case UC-014: names the tasks that left since the previous import from the same master (CP-53). (src/use-case/merge-schedules)",
+    "ja": "UC-014 のユースケース。同じマスタの前回のインポートから消えたタスクの名を挙げる（CP-53）。（src/use-case/merge-schedules）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "operateThroughAgentApi",
+   "label": {
+    "en": "OperateThroughAgentApi",
+    "ja": "OperateThroughAgentApi"
+   },
+   "definition": {
+    "en": "The use case UC-012: maps a refusal of the write path to the reason and the rule row returned to an AI agent (CP-54). (src/use-case/operate-through-agent-api)",
+    "ja": "UC-012 のユースケース。書き込みの経路の拒否を、AI エージェントに返す理由と規則の行へ写す（CP-54）。（src/use-case/operate-through-agent-api）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "runDelayDiagnostics",
+   "label": {
+    "en": "RunDelayDiagnostics",
+    "ja": "RunDelayDiagnostics"
+   },
+   "definition": {
+    "en": "The use case UC-015: asks for the delay diagnosis with the project calendar (CP-55). (src/use-case/run-delay-diagnostics)",
+    "ja": "UC-015 のユースケース。プロジェクトカレンダーで遅延診断を求める（CP-55）。（src/use-case/run-delay-diagnostics）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "consultAiOnSchedule",
+   "label": {
+    "en": "ConsultAiOnSchedule",
+    "ja": "ConsultAiOnSchedule"
+   },
+   "definition": {
+    "en": "The use case UC-013: answers whether the step the next undo of the author takes back is a change an AI agent applied (CP-56). (src/use-case/consult-ai-on-schedule)",
+    "ja": "UC-013 のユースケース。作成者の次の「元に戻す」が戻す段が、AI エージェントの適用した変更かを答える（CP-56）。（src/use-case/consult-ai-on-schedule）"
+   },
+   "xGroup": "usecaseComponents",
+   "xUses": [
+    "spec",
+    "src"
+   ],
+   "xTags": [
+    "useCase"
+   ]
+  },
+  {
+   "key": "stepByTable",
+   "label": {
+    "en": "StepByTable",
+    "ja": "StepByTable"
+   },
+   "definition": {
+    "en": "The shared procedure that looks up the transition table of a state machine region and advances it by one step, and the one-step shape every region shares; it knows no meaning of a region and runs no effect (CP-57). (src/use-case/step-by-table)",
+    "ja": "ステートマシンの領域の遷移表を引いて 1 段を進める共有の手順と、全領域が共有する 1 段の形。領域の意味を知らず、副作用を実行しない（CP-57）。（src/use-case/step-by-table）"
    },
    "xGroup": "usecaseComponents",
    "xUses": [
