@@ -16,7 +16,7 @@ import {
 } from '../../src/entity/document-model/document-settings/document-settings'
 import {
   blankTaskStyle,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type ScheduleData,
 } from '../../src/entity/document-model/schedule/schedule'
 import { themeHueDegreesOf } from '../../src/adapter/svg-renderer/svg-renderer'
@@ -39,7 +39,7 @@ import {
   type ScreenViewReadings,
   type ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { OPENED_DELAY_DIAGNOSIS_REPORT } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import { NO_DELAY_FIX_VALUES } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import { OPENED_RESOURCE_LIST } from '../../src/adapter/screen-renderer/resource-list'
 import { OPENED_HOLIDAY_SETTINGS } from '../../src/adapter/screen-renderer/holiday-settings'
@@ -660,7 +660,7 @@ const SEARCH_TASKS_CHECKED = searchFrame('normal', { filters: { open: ASSIGNEE_C
 
 // Spec: S-451, RW-1
 // Why: the shell holds the report and hands it in as a reading; an empty diagnosis still raises the window.
-const NO_DELAY_FOUND: DelayDiagnosticsReport = {
+const NO_DELAY_FOUND: DelayDiagnosisReport = {
   isDiagnosed: true,
   statusDate: null,
   findings: [],
@@ -675,13 +675,13 @@ const NO_DELAY_FOUND: DelayDiagnosticsReport = {
 }
 
 // Why: a filter stands open, so IC-123 .. IC-126 stand in its menu (RW-2, SV-7).
-const REPORT_FILTER_OPEN = { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, filters: { open: 'DT-1' } }
+const REPORT_FILTER_OPEN = { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, filters: { open: 'DT-1' } }
 // Why: IC-157 and IC-158 stand in the footer under the fix proposals only (RW-12), so their frame shows that table.
 const delayReportShown = (shown: 'normal' | 'maximized', table: 'diagnosis' | 'proposals' | 'log' = 'diagnosis'): Frame =>
   frameWith({
     readings: sessionWith({
-      delayDiagnosticsReport: {
-        window: { ...OPENED_DELAY_DIAGNOSTICS_REPORT, shown, panel: REPORT_FILTER_OPEN, fixes: { ...NO_DELAY_FIX_VALUES, table } },
+      delayDiagnosisReport: {
+        window: { ...OPENED_DELAY_DIAGNOSIS_REPORT, shown, panel: REPORT_FILTER_OPEN, fixes: { ...NO_DELAY_FIX_VALUES, table } },
         report: NO_DELAY_FOUND,
         fixTables: ONE_FIX_LOGGED,
       },
@@ -720,7 +720,7 @@ const resourceListShown = (shown: 'normal' | 'maximized', isChosen: boolean): Fr
 
 type TableWindowView =
   | NonNullable<ScreenView['searchPanel']>
-  | NonNullable<ScreenView['delayDiagnosticsReport']>
+  | NonNullable<ScreenView['delayDiagnosisReport']>
   | NonNullable<ScreenView['resourceList']>
 
 // Spec: FR-151, FR-134, T-335, SV-7
@@ -789,8 +789,8 @@ const SCENE_OF_WINDOW: ReadonlyMap<string, SurfaceScene> = new Map([
     'Delay Diagnosis Report',
     {
       frame: (specTableRowId) => delayReportShown(specTableRowId === RESTORE_ENTRY ? 'maximized' : 'normal', FIX_FOOTER_ENTRIES.includes(specTableRowId ?? '') ? 'proposals' : FIX_LOG_FOOTER_ENTRIES.includes(specTableRowId ?? '') ? 'log' : 'diagnosis'),
-      heading: (view) => view.delayDiagnosticsReport?.heading,
-      entries: (view) => tableWindowEntries(view.delayDiagnosticsReport),
+      heading: (view) => view.delayDiagnosisReport?.heading,
+      entries: (view) => tableWindowEntries(view.delayDiagnosisReport),
     },
   ],
   [

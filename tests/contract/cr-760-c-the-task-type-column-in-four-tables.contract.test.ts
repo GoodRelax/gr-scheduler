@@ -2,8 +2,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/screen-renderer'
-import { delayDiagnosticsReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { OPENED_DELAY_DIAGNOSIS_REPORT } from '../../src/adapter/screen-renderer/screen-renderer'
+import { delayDiagnosisReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import {
   searchPanelAfterFilterChange,
   searchPanelFromSession,
@@ -303,8 +303,8 @@ describe(`T-346 RW-6 -- ${RW_6_ORDER}`, () => {
 describe(`T-346 RW-3 / T-330 SV-4 -- the word is not matched against the Task Type words`, () => {
   const report = () => diagnosed(typeDocument())
   const reportRowsFor = (word: string): readonly number[] => {
-    const window = { ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word } }
-    const view = delayDiagnosticsReportFromWindow(SCREEN_LANGUAGE('ja'), window, NO_VIEW, report(), typeDocument().scheduleData, {
+    const window = { ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } }
+    const view = delayDiagnosisReportFromWindow(SCREEN_LANGUAGE('ja'), window, NO_VIEW, report(), typeDocument().scheduleData, {
       canvas: CANVAS,
       textSizeStep: 1,
     })

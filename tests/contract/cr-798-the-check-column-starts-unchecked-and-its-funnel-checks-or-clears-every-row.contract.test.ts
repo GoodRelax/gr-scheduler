@@ -7,13 +7,13 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-codec/document-codec'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportAfterFilterChange,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportAfterFilterChange,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import type { DisplayLanguage, SearchFilterChange, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
   searchPanelAfterFilterChange,
@@ -28,7 +28,7 @@ import {
   resourceListFromWindow,
   type ResourceListView,
 } from '../../src/adapter/screen-renderer/resource-list'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ResourceTableWindow, TaskTableWindow } from '../../src/entity/document-model/document-settings/document-settings'
 import type { DocumentCommand } from '../../src/use-case/edit-document/edit-document'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -222,32 +222,32 @@ const REPORT = {
   finishedDelayContributions: [],
   derivedParentTasks: [],
   delays: [],
-} as unknown as DelayDiagnosticsReport
+} as unknown as DelayDiagnosisReport
 
 interface ReportPane {
-  readonly window: DelayDiagnosticsReportWindow
+  readonly window: DelayDiagnosisReportWindow
   readonly view: Visibility
 }
 
 const reportPane = (view: Visibility = startOf('delayDiagnosisReportWindow'), word = ''): ReportPane => ({
-  window: { ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word } },
+  window: { ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } },
   view,
 })
 
-const reportViewOf = (pane: ReportPane): DelayDiagnosticsReportView =>
+const reportViewOf = (pane: ReportPane): DelayDiagnosisReportView =>
   found(
-    delayDiagnosticsReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, pane.window, pane.view, REPORT, REPORT_SCHEDULE, LAYOUT),
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, pane.window, pane.view, REPORT, REPORT_SCHEDULE, LAYOUT),
     'a view of the report window',
   )
 
-const reportRowUids = (view: DelayDiagnosticsReportView): readonly number[] => view.rows.map((one) => (one.target.kind === 'task' ? one.target.taskUid : -1))
+const reportRowUids = (view: DelayDiagnosisReportView): readonly number[] => view.rows.map((one) => (one.target.kind === 'task' ? one.target.taskUid : -1))
 
 function reportAfter(pane: ReportPane, entry: string, column: string | null): ReportPane {
   const after = found(
-    delayDiagnosticsReportAfterEntry(pane.window, pane.view, entry as never, column, { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' }),
+    delayDiagnosisReportAfterEntry(pane.window, pane.view, entry as never, column, { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' }),
     `the report after ${entry}`,
   )
-  return { window: found(after.window, `the report window after ${entry}`) as DelayDiagnosticsReportWindow, view: after.view }
+  return { window: found(after.window, `the report window after ${entry}`) as DelayDiagnosisReportWindow, view: after.view }
 }
 
 interface ListPane {
@@ -571,7 +571,7 @@ describe(`FR-151 T-330 SV-7 -- ${SV_7_NO_ENTRANCE.slice(0, 40)}`, () => {
 
   it('DT-8: IC-122 on the check column of the report opens nothing', () => {
     const pane = reportPane()
-    const step = delayDiagnosticsReportAfterEntry(pane.window, pane.view, 'IC-122' as never, 'DT-8', { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' })
+    const step = delayDiagnosisReportAfterEntry(pane.window, pane.view, 'IC-122' as never, 'DT-8', { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' })
     expect(step).toBeNull()
     expect(reportViewOf(pane).filterMenu).toBeNull()
   })
@@ -681,7 +681,7 @@ describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, 
   const EVERY = [...new Set(reportRowUids(reportViewOf(reportPane())))]
   const listedOf = (pane: ReportPane): readonly number[] => [...new Set(reportRowUids(reportViewOf(pane)))]
   const press = (pane: ReportPane, isShown: boolean): Visibility =>
-    delayDiagnosticsReportAfterFilterChange(pane.window, pane.view, headingChange(listedOf(pane), isShown))
+    delayDiagnosisReportAfterFilterChange(pane.window, pane.view, headingChange(listedOf(pane), isShown))
 
   it('premise: the report lists more than one task, and a word can keep one of them out', () => {
     expect(EVERY.length).toBeGreaterThan(1)
@@ -723,7 +723,7 @@ describe(`FR-134 T-347 DT-8 -- ${SQ_10_HEADING_ADD.slice(0, 30)} (the report)`, 
 
   it('the box of a row (no isHeading) acts on the keys it is given only', () => {
     const base = reportPane()
-    const view: Visibility = delayDiagnosticsReportAfterFilterChange(base.window, base.view, { kind: 'shown', column: 'DT-8', keys: [ALPHA], isShown: true })
+    const view: Visibility = delayDiagnosisReportAfterFilterChange(base.window, base.view, { kind: 'shown', column: 'DT-8', keys: [ALPHA], isShown: true })
     expect(view.checkedTaskUids).toEqual([ALPHA])
   })
 })

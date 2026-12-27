@@ -547,7 +547,7 @@ export interface AgentApiWiring {
   readonly converterUrl?: string | undefined
   readonly pageFitWrites?: PageExpansions['pageFitWrites']
   readonly pageVerticalZoomWrites?: PageExpansions['pageVerticalZoomWrites']
-  readonly runDelayDiagnostics?: (() => void) | undefined
+  readonly runDelayDiagnosis?: (() => void) | undefined
   // Spec: AM-33, AM-35
   readonly closeWindow?: ((tableWindow: TableWindowName) => void) | undefined
   readonly closePropertiesPanel?: (() => void) | undefined
@@ -832,7 +832,7 @@ function screenActionThrough(wiring: AgentApiWiring, member: keyof AgentApi, act
 // Spec: IMPS-557, IMPS-558, IMPS-559
 /** @purity non-pure */
 function runDelayDiagnosisThrough(wiring: AgentApiWiring): WriteOutcome {
-  return screenActionThrough(wiring, 'runDelayDiagnosis', wiring.runDelayDiagnostics, 'the wiring carries no Delay Diagnosis window')
+  return screenActionThrough(wiring, 'runDelayDiagnosis', wiring.runDelayDiagnosis, 'the wiring carries no Delay Diagnosis window')
 }
 
 const CLOSABLE_TABLE_WINDOWS: readonly unknown[] = TABLE_WINDOW_NAMES

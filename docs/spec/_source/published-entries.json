@@ -202,7 +202,7 @@
      }
     },
     {
-     "name": "DelayDiagnosticsReport",
+     "name": "DelayDiagnosisReport",
      "note": {
       "ja": [
        "型。",
@@ -211,7 +211,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportRows",
+     "name": "delayDiagnosisReportRows",
      "note": {
       "ja": [
        "遅延診断レポートの表（表 T-347）の行を、`AM-19` と同じレポートから、`DT-1` の順・`Task.start`・`Task.uid` の既定の並びで作る（`FR-134`）。",
@@ -220,7 +220,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportMarkdown",
+     "name": "delayDiagnosisReportMarkdown",
      "note": {
       "ja": [
        "遅延診断レポートを Markdown の文字列 1 つにする（表 T-346 の `RW-6`）。",
@@ -275,7 +275,7 @@
      "name": "DelayReportWords",
      "note": {
       "ja": [
-       "`delayDiagnosticsReportMarkdown` に渡す語の型（表 T-346 の `RW-6`）"
+       "`delayDiagnosisReportMarkdown` に渡す語の型（表 T-346 の `RW-6`）"
       ]
      }
     },
@@ -618,7 +618,7 @@
      "note": {
       "ja": [
        "型。",
-       "`delayDiagnosticsReportMarkdown` に渡す、修正案と修正の記録の節（表 T-346 の `RW-6`）"
+       "`delayDiagnosisReportMarkdown` に渡す、修正案と修正の記録の節（表 T-346 の `RW-6`）"
       ]
      }
     },
@@ -6584,7 +6584,7 @@
      }
     },
     {
-     "name": "OPENED_DELAY_DIAGNOSTICS_REPORT",
+     "name": "OPENED_DELAY_DIAGNOSIS_REPORT",
      "note": {
       "ja": [
        "開いたばかりの遅延診断レポートの窓の値（表 T-346 の `RW-1`、`S-451`）。",
@@ -6593,7 +6593,7 @@
      }
     },
     {
-     "name": "DelayDiagnosticsReportWindow",
+     "name": "DelayDiagnosisReportWindow",
      "note": {
       "ja": [
        "遅延診断レポートの窓の値の型 —— 表示の状態・語・フィルター・並べ替え・位置・大きさ・列の幅・前後（`RW-5`） —— 保存しない（`FR-134`）"
@@ -6601,7 +6601,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportAfterEntry",
+     "name": "delayDiagnosisReportAfterEntry",
      "note": {
       "ja": [
        "遅延診断レポートの窓の入口（表 T-346 の `RW-2`・表 T-330 の `SV-7`・`SV-8`、表 T-335 の `WB-2`・`WB-3`）を押した後の窓の値を答える。",
@@ -6610,7 +6610,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportAfterFilterChange",
+     "name": "delayDiagnosisReportAfterFilterChange",
      "note": {
       "ja": [
        "列のフィルターの変化（表 T-330 の `SV-7`）を遅延診断レポートの窓の値へ当てる。",
@@ -6619,7 +6619,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportWithFilterClosed",
+     "name": "delayDiagnosisReportWithFilterClosed",
      "note": {
       "ja": [
        "開いている列のフィルターを閉じた窓の値を答える（表 T-330 の `SV-14`）。",
@@ -6628,7 +6628,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportWithColumnWidth",
+     "name": "delayDiagnosisReportWithColumnWidth",
      "note": {
       "ja": [
        "列の境目（表 T-023d の `GR-28`）を引いた後の列の幅を、窓の値へ当てる（表 T-346 の `RW-9`）。",
@@ -6637,7 +6637,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportWithInput",
+     "name": "delayDiagnosisReportWithInput",
      "note": {
       "ja": [
        "窓の入力欄の語・出している表の列のフィルターの変化・修正案のチェックと択と日付（表 T-346 の `RW-3`・`RW-11`・`RW-16`）を、窓の値と診断結果の表の見え方へ当てる。",
@@ -6646,7 +6646,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportShowingRow",
+     "name": "delayDiagnosisReportShowingRow",
      "note": {
       "ja": [
        "診断結果の表を出し、押したマーカーの `Task` の行を隠している語と列のフィルターの条件だけを外し、その行にいまの行の印を付けた窓の値と見え方を答える（表 T-346 の `RW-19`）。",
@@ -6656,7 +6656,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportMarkdownOf",
+     "name": "delayDiagnosisReportMarkdownOf",
      "note": {
       "ja": [
        "窓のいまの並べ替えとフィルターで、コピーとエクスポートの Markdown の文字列を作る（表 T-346 の `RW-6`）。",
@@ -6665,7 +6665,7 @@
      }
     },
     {
-     "name": "delayDiagnosticsReportFileNameOf",
+     "name": "delayDiagnosisReportFileNameOf",
      "note": {
       "ja": [
        "エクスポートするファイルの提案の名を作る（表 T-346 の `RW-7`）。",
@@ -6675,7 +6675,7 @@
      }
     },
     {
-     "name": "DELAY_DIAGNOSTICS_REPORT_EXTENSION",
+     "name": "DELAY_DIAGNOSIS_REPORT_EXTENSION",
      "note": {
       "ja": [
        "エクスポートするファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。",
@@ -7336,7 +7336,7 @@
      }
     },
     {
-     "name": "DELAY_DIAGNOSTICS_REPORT_SURFACE",
+     "name": "DELAY_DIAGNOSIS_REPORT_SURFACE",
      "note": {
       "ja": [
        "遅延診断レポートの窓の面の名",

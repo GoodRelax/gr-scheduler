@@ -7,13 +7,13 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/document-codec'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportAfterFilterChange,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportAfterFilterChange,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import type { DisplayLanguage, SearchFilterChange, SearchPanelView } from '../../src/adapter/screen-renderer/screen-renderer'
 import { searchPanelAfterFilterChange, searchPanelFromSession, searchPanelWithFilterOpened } from '../../src/adapter/screen-renderer/search-panel'
 import {
@@ -23,7 +23,7 @@ import {
   resourceListFromWindow,
   type ResourceListView,
 } from '../../src/adapter/screen-renderer/resource-list'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import startupTemplate from '../../src/framework/single-html-shell/startup-template.json'
@@ -215,7 +215,7 @@ const REPORT = {
   finishedDelayContributions: [],
   derivedParentTasks: [],
   delays: [],
-} as unknown as DelayDiagnosticsReport
+} as unknown as DelayDiagnosisReport
 
 // Why: the three tables answer the same questions from their own views, so one adapter per table lets one case table walk all three.
 interface Probe {
@@ -252,10 +252,10 @@ const searchPanelOf = (word: string): SearchPanelSession => ({ ...emptySearchPan
 const searchViewOf = (visibility: Visibility, word: string): SearchPanelView =>
   found(searchPanelFromSession(sessionIn(), searchPanelOf(word), viewWith(startOf('searchWindow'), visibility), SCHEDULE, CANVAS), 'a view of the shown Search Window')
 
-const reportWindowOf = (word: string): DelayDiagnosticsReportWindow => ({ ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word } })
-const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosticsReportView =>
+const reportWindowOf = (word: string): DelayDiagnosisReportWindow => ({ ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word } })
+const reportViewOf = (visibility: Visibility, word: string): DelayDiagnosisReportView =>
   found(
-    delayDiagnosticsReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, reportWindowOf(word), viewWith(startOf('delayDiagnosisReportWindow'), visibility), REPORT, REPORT_SCHEDULE, LAYOUT),
+    delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, reportWindowOf(word), viewWith(startOf('delayDiagnosisReportWindow'), visibility), REPORT, REPORT_SCHEDULE, LAYOUT),
     'a view of the report window',
   )
 
@@ -298,7 +298,7 @@ const REPORT_PROBE: Probe = {
   heading: (v, word) => reportViewOf(v, word).showHeading,
   eye: (part, word) => eyeOf(reportViewOf(viewWith(startOf('delayDiagnosisReportWindow'), part), word)),
   press: (part, word, change) =>
-    delayDiagnosticsReportAfterFilterChange(reportWindowOf(word), viewWith(startOf('delayDiagnosisReportWindow'), part), { ...change, column: 'DT-8' } as SearchFilterChange),
+    delayDiagnosisReportAfterFilterChange(reportWindowOf(word), viewWith(startOf('delayDiagnosisReportWindow'), part), { ...change, column: 'DT-8' } as SearchFilterChange),
   base: startOf('delayDiagnosisReportWindow'),
 }
 
@@ -543,11 +543,11 @@ describe('FR-151 T-330 SV-7 / T-331 SQ-10 -- 見出しに IC-122 を置かない
   })
 
   it('DT-8: IC-122 on the check column of the report opens no filter', () => {
-    const after = delayDiagnosticsReportAfterEntry(reportWindowOf(''), REPORT_PROBE.base, 'IC-122' as never, 'DT-8', { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' })
+    const after = delayDiagnosisReportAfterEntry(reportWindowOf(''), REPORT_PROBE.base, 'IC-122' as never, 'DT-8', { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' })
     if (after === null) return
-    const window = (after.window ?? reportWindowOf('')) as DelayDiagnosticsReportWindow
+    const window = (after.window ?? reportWindowOf('')) as DelayDiagnosisReportWindow
     const view = found(
-      delayDiagnosticsReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, window, after.view, REPORT, REPORT_SCHEDULE, LAYOUT),
+      delayDiagnosisReportFromWindow({ screen: { screenLanguage: 'ja' } } as unknown as ScreenSession, window, after.view, REPORT, REPORT_SCHEDULE, LAYOUT),
       'a view of the report window',
     )
     expect(view.filterMenu).toBeNull()

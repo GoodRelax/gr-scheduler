@@ -9,7 +9,7 @@ import { basename, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import exportFormats from '../../src/adapter/screen-renderer/export-formats.json'
-import { DELAY_DIAGNOSTICS_REPORT_EXTENSION, delayDiagnosticsReportFileNameOf } from '../../src/adapter/screen-renderer/screen-renderer'
+import { DELAY_DIAGNOSIS_REPORT_EXTENSION, delayDiagnosisReportFileNameOf } from '../../src/adapter/screen-renderer/screen-renderer'
 import { EDITED_BY_SCREEN } from '../../src/framework/single-html-shell/frame-loop'
 import {
   extensionOf,
@@ -112,15 +112,15 @@ describe('T-229 -- EDITED_BY_SCREEN is the word of ED-1', () => {
 })
 
 // Spec: PI-37, RW-7, IO-8
-describe('PI-37 / RW-7 -- DELAY_DIAGNOSTICS_REPORT_EXTENSION is the extension of IO-8, published once', () => {
+describe('PI-37 / RW-7 -- DELAY_DIAGNOSIS_REPORT_EXTENSION is the extension of IO-8, published once', () => {
   it('the ScreenRenderer publishes the name, and its value is the extension of IO-8', () => {
-    expect(PI_37).toContain('DELAY_DIAGNOSTICS_REPORT_EXTENSION')
+    expect(PI_37).toContain('DELAY_DIAGNOSIS_REPORT_EXTENSION')
     expect(PI_37).toContain('`IO-8`')
-    expect(DELAY_DIAGNOSTICS_REPORT_EXTENSION).toBe(extensionOf('IO-8'))
+    expect(DELAY_DIAGNOSIS_REPORT_EXTENSION).toBe(extensionOf('IO-8'))
   })
 
   it('the proposed name of the report ends with it, and no other source file spells the extension of a file row outside a generated region', () => {
-    expect(delayDiagnosticsReportFileNameOf('plan', '2026-10-01').endsWith(extensionOf('IO-8'))).toBe(true)
+    expect(delayDiagnosisReportFileNameOf('plan', '2026-10-01').endsWith(extensionOf('IO-8'))).toBe(true)
     const holders = sourceFiles('src').filter((file) => {
       const text = sourceText(file)
       const outside = generatedRegions(text).reduce((rest, region) => rest.replace(region, ''), text)

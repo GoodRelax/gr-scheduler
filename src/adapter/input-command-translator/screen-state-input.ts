@@ -71,7 +71,7 @@ const PROPERTIES_PANEL = 'Properties Panel'
 
 // Why: windows, not open surfaces (T-335, U-64, S-99g, WC-11): IC-52 on one closes that window, never the surface.
 const SEARCH_PANEL = 'Search Window'
-const DELAY_DIAGNOSTICS_REPORT = 'Delay Diagnosis Report'
+const DELAY_DIAGNOSIS_REPORT = 'Delay Diagnosis Report'
 const RESOURCE_LIST = UI_PART_NAMES['U-49']
 const HOLIDAY_SETTINGS = UI_PART_NAMES['U-65']
 
@@ -235,7 +235,7 @@ function guideCursorOrArmEntryEventOf(entry: string): ScreenValuesEvent | null {
 
 /** @purity pure */
 function surfaceCloseOf(part: string | null): ScreenValuesEvent | null {
-  if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSTICS_REPORT || part === RESOURCE_LIST || part === HOLIDAY_SETTINGS) return null
+  if (part === PROPERTIES_PANEL || part === DELAY_DIAGNOSIS_REPORT || part === RESOURCE_LIST || part === HOLIDAY_SETTINGS) return null
   return part === HELP_MODAL ? HELP_CLOSE_ASKED : SURFACE_CLOSE_ASKED
 }
 
@@ -287,7 +287,7 @@ function markerReleasedOf(input: PointerInput, context: InputContext): number | 
 // Spec: RW-1, RW-14, RW-19, PE-8, PE-10, IMPS-622
 /** @purity pure */
 function isDiagnosisRowAskedFor(taskUid: number, context: InputContext): boolean {
-  const report = context.delayDiagnosticsReport
+  const report = context.delayDiagnosisReport
   if (report == null || report.markedRowTaskUid === taskUid) return false
   return context.diagnosisMarkedTaskUids?.has(taskUid) === true
 }

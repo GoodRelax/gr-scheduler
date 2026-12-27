@@ -3,22 +3,22 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import type { Document } from '../../src/entity/document-model/document/document'
 import type { FixLogRow } from '../../src/entity/document-model/schedule/schedule'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
-  answerDelayDiagnosticsEntry,
-  delayDiagnosticsHoldOf,
-  delayDiagnosticsNow,
+  answerDelayDiagnosisEntry,
+  delayDiagnosisHoldOf,
+  delayDiagnosisNow,
   proposalsNotIssuedSinceRun,
-  showDelayDiagnostics,
+  showDelayDiagnosis,
   showDiagnosisRow,
-  type HeldDelayDiagnostics,
-} from '../../src/framework/single-html-shell/delay-diagnostics-hold'
-import { DELAY_DIAGNOSTICS_REPORT_SURFACE } from '../../src/framework/single-html-shell/delay-diagnostics-report-window'
+  type HeldDelayDiagnosis,
+} from '../../src/framework/single-html-shell/delay-diagnosis-hold'
+import { DELAY_DIAGNOSIS_REPORT_SURFACE } from '../../src/framework/single-html-shell/delay-diagnosis-report-window'
 import type { ScreenLink } from '../../src/framework/single-html-shell/frame-loop'
 import { advanceScreenSession, emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { delayDiagnosisOf } from '../../src/use-case/diagnose-delay/diagnose-delay'
@@ -26,7 +26,7 @@ import { iso, sceneOf, scheduleOf, taskOf, type SceneSpec } from './cr-631-scene
 
 type Loose = Record<string, unknown>
 type Parts = Parameters<typeof showDiagnosisRow>[0]
-type Press = Parameters<typeof answerDelayDiagnosticsEntry>[2]
+type Press = Parameters<typeof answerDelayDiagnosisEntry>[2]
 
 const LATE_UID = 1
 const AHEAD_UID = 2
@@ -56,8 +56,8 @@ const logRow = (propertyField: string, taskUid: number): FixLogRow =>
 
 interface Rig {
   readonly parts: Parts
-  readonly held: (DelayDiagnosticsReportWindow | null)[]
-  readonly kept: HeldDelayDiagnostics[]
+  readonly held: (DelayDiagnosisReportWindow | null)[]
+  readonly kept: HeldDelayDiagnosis[]
   readonly viewWrites: Loose[]
   readonly forgottenLogs: number[]
   readonly reads: number[]
@@ -65,25 +65,25 @@ interface Rig {
   setLog(log: readonly FixLogRow[]): void
 }
 
-const SHOWN_REPORT: DelayDiagnosticsReportWindow = { ...OPENED_DELAY_DIAGNOSTICS_REPORT }
-const REOPENED_REPORT: DelayDiagnosticsReportWindow = { ...OPENED_DELAY_DIAGNOSTICS_REPORT, shown: 'maximized' }
+const SHOWN_REPORT: DelayDiagnosisReportWindow = { ...OPENED_DELAY_DIAGNOSIS_REPORT }
+const REOPENED_REPORT: DelayDiagnosisReportWindow = { ...OPENED_DELAY_DIAGNOSIS_REPORT, shown: 'maximized' }
 
-const rigOf = (options: { readonly shownReport?: DelayDiagnosticsReportWindow; readonly withLog?: boolean } = {}): Rig => {
+const rigOf = (options: { readonly shownReport?: DelayDiagnosisReportWindow; readonly withLog?: boolean } = {}): Rig => {
   let document = documentAt(10)
   let log: readonly FixLogRow[] = []
-  const held: (DelayDiagnosticsReportWindow | null)[] = []
-  const kept: HeldDelayDiagnostics[] = []
+  const held: (DelayDiagnosisReportWindow | null)[] = []
+  const kept: HeldDelayDiagnosis[] = []
   const viewWrites: Loose[] = []
   const forgottenLogs: number[] = []
   const reads: number[] = []
   const session = { ...emptyScreenSession, screen: { ...emptyScreenSession.screen, screenLanguage: 'en' } } as unknown as ScreenSession
   const parts = {
-    delayDiagnostics: delayDiagnosticsHoldOf(screenLinkOf()),
+    delayDiagnosis: delayDiagnosisHoldOf(screenLinkOf()),
     windows: {
-      holdReport: (report: DelayDiagnosticsReportWindow | null) => void held.push(report),
+      holdReport: (report: DelayDiagnosisReportWindow | null) => void held.push(report),
       shownReport: () => options.shownReport ?? SHOWN_REPORT,
       reopenedReport: () => REOPENED_REPORT,
-      keepMarkWithin: (diagnostics: HeldDelayDiagnostics) => (kept.push(diagnostics), diagnostics),
+      keepMarkWithin: (diagnostics: HeldDelayDiagnosis) => (kept.push(diagnostics), diagnostics),
     },
     documentFileFlow: {
       ...(options.withLog === false ? {} : { readDelayFixLog: () => log }),
@@ -123,60 +123,60 @@ const pressSpy = (isReportOpen: boolean, closeAnswer = true): PressSpy => {
 }
 
 // Spec: FR-130, RW-1, RW-3, IMPS-546, IMPS-551, IMPS-552, IMPS-553, IMPS-555
-describe('answerDelayDiagnosticsEntry: the IC-107 and IC-168 entries (FR-130, RW-1, RW-3)', () => {
+describe('answerDelayDiagnosisEntry: the IC-107 and IC-168 entries (FR-130, RW-1, RW-3)', () => {
   it('IMPS-552: IC-107 while the window is closed runs the diagnosis and answers true', () => {
     const spy = pressSpy(false)
-    expect(answerDelayDiagnosticsEntry('IC-107', null, spy.press)).toBe(true)
+    expect(answerDelayDiagnosisEntry('IC-107', null, spy.press)).toBe(true)
     expect(spy.shows).toEqual([true])
     expect(spy.closes).toEqual([])
   })
 
   it('IMPS-551: IC-107 while the window is open closes only the window, as its IC-52 does, and keeps the marks shown', () => {
     const spy = pressSpy(true, true)
-    expect(answerDelayDiagnosticsEntry('IC-107', null, spy.press)).toBe(true)
+    expect(answerDelayDiagnosisEntry('IC-107', null, spy.press)).toBe(true)
     expect(spy.closes).toEqual([1])
     expect(spy.shows).toEqual([])
   })
 
   it('IMPS-551: IC-107 on an open window answers what the window close answered', () => {
     const spy = pressSpy(true, false)
-    expect(answerDelayDiagnosticsEntry('IC-107', null, spy.press)).toBe(false)
+    expect(answerDelayDiagnosisEntry('IC-107', null, spy.press)).toBe(false)
   })
 
   it('IMPS-555: IC-168 on the report window runs the diagnosis again with the window left open', () => {
     const spy = pressSpy(true)
-    expect(answerDelayDiagnosticsEntry('IC-168', DELAY_DIAGNOSTICS_REPORT_SURFACE, spy.press)).toBe(true)
+    expect(answerDelayDiagnosisEntry('IC-168', DELAY_DIAGNOSIS_REPORT_SURFACE, spy.press)).toBe(true)
     expect(spy.shows).toEqual([true])
     expect(spy.closes).toEqual([])
   })
 
   it('RW-3: IC-168 pressed anywhere but the report window is not an entry of the delay diagnostics', () => {
     const spy = pressSpy(true)
-    expect(answerDelayDiagnosticsEntry('IC-168', null, spy.press)).toBeNull()
+    expect(answerDelayDiagnosisEntry('IC-168', null, spy.press)).toBeNull()
     expect([spy.shows, spy.closes]).toEqual([[], []])
   })
 
   it('FR-130: an entry other than IC-107 and IC-168 is left to others and touches nothing', () => {
     const spy = pressSpy(false)
-    expect(answerDelayDiagnosticsEntry('IC-40', DELAY_DIAGNOSTICS_REPORT_SURFACE, spy.press)).toBeNull()
+    expect(answerDelayDiagnosisEntry('IC-40', DELAY_DIAGNOSIS_REPORT_SURFACE, spy.press)).toBeNull()
     expect([spy.shows, spy.closes]).toEqual([[], []])
   })
 })
 
 // Spec: S-445, FR-130, FR-133, IMPS-545, IMPS-556, IMPS-560, RW-16, FR-155
-describe('delayDiagnosticsNow: the diagnosis held while S-445 is true (FR-130, S-445)', () => {
+describe('delayDiagnosisNow: the diagnosis held while S-445 is true (FR-130, S-445)', () => {
   it('S-445: while the diagnostics are not shown there is no diagnosis, and the document is not read', () => {
     const rig = rigOf()
-    expect(delayDiagnosticsNow(rig.parts)).toBeNull()
+    expect(delayDiagnosisNow(rig.parts)).toBeNull()
     expect([rig.reads, rig.kept]).toEqual([[], []])
   })
 
   it('IMPS-545: once shown, the diagnosis is of the held document, with a report row and a marker for the late task only', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
+    showDelayDiagnosis(rig.parts, true)
     const document = documentAt(10)
     rig.setDocument(document)
-    const held = delayDiagnosticsNow(rig.parts)
+    const held = delayDiagnosisNow(rig.parts)
     expect(held?.of).toBe(document)
     expect(held?.report).toEqual(delayDiagnosisOf(document))
     expect(held?.drawing.isShown).toBe(true)
@@ -186,40 +186,40 @@ describe('delayDiagnosticsNow: the diagnosis held while S-445 is true (FR-130, S
 
   it('RW-19: the diagnosis goes through the window hold, which keeps the marked row only while it is diagnosed', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    const held = delayDiagnosticsNow(rig.parts)
+    showDelayDiagnosis(rig.parts, true)
+    const held = delayDiagnosisNow(rig.parts)
     expect(rig.kept).toHaveLength(1)
     expect(held).toBe(rig.kept[0])
   })
 
   it('IMPS-556: after the document changes, the diagnosis stays the one made at the run', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    const first = delayDiagnosticsNow(rig.parts)
+    showDelayDiagnosis(rig.parts, true)
+    const first = delayDiagnosisNow(rig.parts)
     rig.setDocument(documentAt(30))
-    const again = delayDiagnosticsNow(rig.parts)
+    const again = delayDiagnosisNow(rig.parts)
     expect(again).toBe(first)
     expect(rig.kept).toHaveLength(1)
   })
 
   it('IMPS-560: a task whose marker was operated loses its diagnosed mark until the next run, and keeps its report row', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    delayDiagnosticsNow(rig.parts)
-    rig.parts.delayDiagnostics.dropDiagnosedTaskWithOperatedMarker(LATE_UID)
-    const after = delayDiagnosticsNow(rig.parts)
+    showDelayDiagnosis(rig.parts, true)
+    delayDiagnosisNow(rig.parts)
+    rig.parts.delayDiagnosis.dropDiagnosedTaskWithOperatedMarker(LATE_UID)
+    const after = delayDiagnosisNow(rig.parts)
     expect(after?.markedTaskUids.has(LATE_UID)).toBe(false)
     expect(after?.reportTaskUids.has(LATE_UID)).toBe(true)
-    showDelayDiagnostics(rig.parts, true)
-    expect(delayDiagnosticsNow(rig.parts)?.markedTaskUids.has(LATE_UID)).toBe(true)
+    showDelayDiagnosis(rig.parts, true)
+    expect(delayDiagnosisNow(rig.parts)?.markedTaskUids.has(LATE_UID)).toBe(true)
   })
 
   it('RW-16: the fix log read at the run is remembered, so fixes issued after the run leave the proposals until the next diagnosis', () => {
     const rig = rigOf()
     const before = logRow('actualStartField', LATE_UID)
     rig.setLog([before])
-    showDelayDiagnostics(rig.parts, true)
-    const held = delayDiagnosticsNow(rig.parts)
+    showDelayDiagnosis(rig.parts, true)
+    const held = delayDiagnosisNow(rig.parts)
     expect([...(held?.fixLogAtRun ?? [])]).toEqual([before])
     const issued = logRow('actualFinishField', LATE_UID)
     rig.setLog([before, issued])
@@ -232,17 +232,17 @@ describe('delayDiagnosticsNow: the diagnosis held while S-445 is true (FR-130, S
 
   it('RW-16: a file flow that keeps no fix log runs with an empty log', () => {
     const rig = rigOf({ withLog: false })
-    showDelayDiagnostics(rig.parts, true)
-    expect(delayDiagnosticsNow(rig.parts)?.fixLogAtRun.size).toBe(0)
+    showDelayDiagnosis(rig.parts, true)
+    expect(delayDiagnosisNow(rig.parts)?.fixLogAtRun.size).toBe(0)
   })
 })
 
 // Spec: RW-1, S-451, FR-130, IMPS-612, IMPS-552, IMPS-554, IMPS-555, IMPS-557, RW-16
-describe('showDelayDiagnostics: starting, running again and ending the diagnostics (RW-1, FR-130)', () => {
+describe('showDelayDiagnosis: starting, running again and ending the diagnostics (RW-1, FR-130)', () => {
   it('IMPS-612: starting sets S-445 and opens the window where it was closed (RW-1), with the fix log kept', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    expect(rig.parts.delayDiagnostics.isShown()).toBe(true)
+    showDelayDiagnosis(rig.parts, true)
+    expect(rig.parts.delayDiagnosis.isShown()).toBe(true)
     expect(rig.held).toEqual([REOPENED_REPORT])
     expect(rig.held[0]).toBe(REOPENED_REPORT)
     expect(rig.forgottenLogs).toEqual([])
@@ -250,48 +250,48 @@ describe('showDelayDiagnostics: starting, running again and ending the diagnosti
 
   it('IMPS-555: running again while shown remakes the diagnosis on the current document', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    const first = delayDiagnosticsNow(rig.parts)
+    showDelayDiagnosis(rig.parts, true)
+    const first = delayDiagnosisNow(rig.parts)
     const changed = documentAt(30)
     rig.setDocument(changed)
-    showDelayDiagnostics(rig.parts, true)
-    const again = delayDiagnosticsNow(rig.parts)
+    showDelayDiagnosis(rig.parts, true)
+    const again = delayDiagnosisNow(rig.parts)
     expect(again).not.toBe(first)
     expect(again?.of).toBe(changed)
   })
 
   it('RW-1: running again keeps the window as shown (place, size, word, filters) and keeps the fix log (RW-16)', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    showDelayDiagnostics(rig.parts, true)
+    showDelayDiagnosis(rig.parts, true)
+    showDelayDiagnosis(rig.parts, true)
     expect(rig.held[1]).toBe(SHOWN_REPORT)
     expect(rig.forgottenLogs).toEqual([])
   })
 
   it('IMPS-554: ending clears S-445, closes the window and drops the marks (RW-1)', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    delayDiagnosticsNow(rig.parts)
-    showDelayDiagnostics(rig.parts, false)
-    expect(rig.parts.delayDiagnostics.isShown()).toBe(false)
+    showDelayDiagnosis(rig.parts, true)
+    delayDiagnosisNow(rig.parts)
+    showDelayDiagnosis(rig.parts, false)
+    expect(rig.parts.delayDiagnosis.isShown()).toBe(false)
     expect(rig.held.at(-1)).toBeNull()
-    expect(delayDiagnosticsNow(rig.parts)).toBeNull()
+    expect(delayDiagnosisNow(rig.parts)).toBeNull()
   })
 
   it('RW-16: ending the diagnostics throws the fix log away', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    showDelayDiagnostics(rig.parts, false)
+    showDelayDiagnosis(rig.parts, true)
+    showDelayDiagnosis(rig.parts, false)
     expect(rig.forgottenLogs).toEqual([1])
   })
 
   it('IMPS-557: a start after an end diagnoses afresh, not the diagnosis held before the end', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
-    const first = delayDiagnosticsNow(rig.parts)
-    showDelayDiagnostics(rig.parts, false)
-    showDelayDiagnostics(rig.parts, true)
-    expect(delayDiagnosticsNow(rig.parts)).not.toBe(first)
+    showDelayDiagnosis(rig.parts, true)
+    const first = delayDiagnosisNow(rig.parts)
+    showDelayDiagnosis(rig.parts, false)
+    showDelayDiagnosis(rig.parts, true)
+    expect(delayDiagnosisNow(rig.parts)).not.toBe(first)
     expect(rig.held.at(-1)).toBe(REOPENED_REPORT)
   })
 })
@@ -300,7 +300,7 @@ describe('showDelayDiagnostics: starting, running again and ending the diagnosti
 describe('showDiagnosisRow: the window row of a pressed diagnosis marker (RW-19)', () => {
   it('RW-19: with the diagnostics shown, the pressed task\'s row is marked as the current row and the table view is written', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
+    showDelayDiagnosis(rig.parts, true)
     showDiagnosisRow(rig.parts, LATE_UID)
     expect(rig.viewWrites).toHaveLength(1)
     expect(Object.keys(rig.viewWrites[0]!)).toEqual(['delayDiagnosisReportWindow'])
@@ -308,23 +308,23 @@ describe('showDiagnosisRow: the window row of a pressed diagnosis marker (RW-19)
   })
 
   it('RW-19: a word that hides the pressed row is emptied (step 3)', () => {
-    const worded = { ...OPENED_DELAY_DIAGNOSTICS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSTICS_REPORT.panel, word: 'no-such-word' } }
+    const worded = { ...OPENED_DELAY_DIAGNOSIS_REPORT, panel: { ...OPENED_DELAY_DIAGNOSIS_REPORT.panel, word: 'no-such-word' } }
     const rig = rigOf({ shownReport: worded })
-    showDelayDiagnostics(rig.parts, true)
+    showDelayDiagnosis(rig.parts, true)
     showDiagnosisRow(rig.parts, LATE_UID)
     expect(rig.held.at(-1)?.panel.word).toBe('')
   })
 
   it('RW-19: each press counts again, so the table moves to the row once per press', () => {
-    const rig = rigOf({ shownReport: { ...OPENED_DELAY_DIAGNOSTICS_REPORT, markedRow: { taskUid: LATE_UID, pressCount: 2 } } })
-    showDelayDiagnostics(rig.parts, true)
+    const rig = rigOf({ shownReport: { ...OPENED_DELAY_DIAGNOSIS_REPORT, markedRow: { taskUid: LATE_UID, pressCount: 2 } } })
+    showDelayDiagnosis(rig.parts, true)
     showDiagnosisRow(rig.parts, LATE_UID)
     expect(rig.held.at(-1)?.markedRow).toEqual({ taskUid: LATE_UID, pressCount: 3 })
   })
 
   it('RW-19: a task with no row in the report moves nothing and writes nothing', () => {
     const rig = rigOf()
-    showDelayDiagnostics(rig.parts, true)
+    showDelayDiagnosis(rig.parts, true)
     const before = rig.held.length
     showDiagnosisRow(rig.parts, AHEAD_UID)
     expect(rig.viewWrites).toEqual([])

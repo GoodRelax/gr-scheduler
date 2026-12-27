@@ -5,16 +5,16 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportFileNameOf,
-  delayDiagnosticsReportMarkdownOf,
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportFileNameOf,
+  delayDiagnosisReportMarkdownOf,
   exportFileNameOf,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { delayDiagnosticsReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { delayDiagnosisReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import {
   DELAY_REPORT_STATUSES,
-  delayDiagnosticsReportRows,
-  type DelayDiagnosticsReport,
+  delayDiagnosisReportRows,
+  type DelayDiagnosisReport,
   type ScheduleData as Schedule,
 } from '../../src/entity/document-model/schedule/schedule'
 import {
@@ -64,7 +64,7 @@ const SCHEDULE = {
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
 const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 3 }
 
-const REPORT: DelayDiagnosticsReport = {
+const REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
   statusDate: '2027-06-04T00:00:00',
   findings: [
@@ -92,7 +92,7 @@ const NO_VIEW: TableView = NO_ROW_CHECKED
 const sessionIn = (language: 'ja' | 'en') => ({ screen: { screenLanguage: language } }) as unknown as ScreenSession
 
 const viewIn = (language: 'ja' | 'en') =>
-  delayDiagnosticsReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, REPORT, SCHEDULE, {
+  delayDiagnosisReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, REPORT, SCHEDULE, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 0,
   })
@@ -105,7 +105,7 @@ describe('CR-648 DT-1 -- the status order and the precedence', () => {
   })
 
   it('DT-1: a bottleneck with a T-311 finding is shown as suspicion (DK-1), and the summary does not count it a bottleneck', () => {
-    const rows = delayDiagnosticsReportRows(REPORT, SCHEDULE)
+    const rows = delayDiagnosisReportRows(REPORT, SCHEDULE)
     expect(rows.find((one) => one.taskUid === 2)?.status).toBe('suspicion')
     const bottleneck = wordIn('delayReportStatuses', 'specTableRowId', 'DG-2').ja
     const counted = viewIn('ja')?.summary.find((one) => one.status === 'DG-2')?.text ?? ''
@@ -115,19 +115,19 @@ describe('CR-648 DT-1 -- the status order and the precedence', () => {
 
   // Spec: DK-1, DK-2
   it('DT-1: a task with only a T-312 finding and no DG-1 is shown as omission (DK-2), in its own word', () => {
-    const omitted: DelayDiagnosticsReport = { ...REPORT, diagnosisMarks: REPORT.diagnosisMarks.filter((one) => one.taskUid !== 3) }
-    expect(delayDiagnosticsReportRows(omitted, SCHEDULE).find((one) => one.taskUid === 3)?.status).toBe('omission')
+    const omitted: DelayDiagnosisReport = { ...REPORT, diagnosisMarks: REPORT.diagnosisMarks.filter((one) => one.taskUid !== 3) }
+    expect(delayDiagnosisReportRows(omitted, SCHEDULE).find((one) => one.taskUid === 3)?.status).toBe('omission')
     expect(wordIn('delayReportStatuses', 'specTableRowId', 'DK-2')).toEqual({ ja: '記載漏れ', en: 'Omission' })
     expect(wordIn('delayReportStatuses', 'specTableRowId', 'DK-1')).toEqual({ ja: '疑義', en: 'Suspicion' })
   })
 
   // Spec: DK-2
   it('DT-1: a task with both a T-311 and a T-312 finding is shown as suspicion (DK-1); a DG-1 task stays DG-1', () => {
-    const both: DelayDiagnosticsReport = {
+    const both: DelayDiagnosisReport = {
       ...REPORT,
       findings: [...REPORT.findings, { ...REPORT.findings[1]!, taskUid: 2, taskName: 'Bravo' }],
     }
-    const rows = delayDiagnosticsReportRows(both, SCHEDULE)
+    const rows = delayDiagnosisReportRows(both, SCHEDULE)
     expect(rows.find((one) => one.taskUid === 2)?.status).toBe('suspicion')
     expect(rows.find((one) => one.taskUid === 3)?.status).toBe('DG-1')
   })
@@ -177,13 +177,13 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
       outsideMinutes: 2400,
       parentTaskProgressToleranceWorkingDays: 1,
     }
-    const report: DelayDiagnosticsReport = {
+    const report: DelayDiagnosisReport = {
       ...REPORT,
       findings: [{ findingReason: 'parentProgressPointOutsideLeafDescendants', findingType: 'suspicion', fixStageIndex: 3, taskUid: 4, taskName: 'Delta', values, suggestedActualFinish: null }],
     }
     const slots = { parent: '2027/05/03', leftmost: '2027/05/10', rightmost: '2027/05/12', days: '5', tolerance: '1' }
     for (const language of ['ja', 'en'] as const) {
-      const view = delayDiagnosticsReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, report, SCHEDULE, {
+      const view = delayDiagnosisReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, report, SCHEDULE, {
         canvas: { x: 0, y: 40, width: 1000, height: 600 },
         textSizeStep: 0,
       })
@@ -209,7 +209,7 @@ describe('CR-648 FR-038 -- the report prints the dictionary words, in ja and en'
 })
 
 describe('CR-648 RW-4 / RW-6 / RW-10 -- the summary line, no legend, the flame, the fixed columns', () => {
-  const lines = delayDiagnosticsReportMarkdownOf(OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, REPORT, SCHEDULE, 'ja', STAMP).split('\n')
+  const lines = delayDiagnosisReportMarkdownOf(OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, REPORT, SCHEDULE, 'ja', STAMP).split('\n')
 
   it('RW-6: the Markdown holds one summary line and no legend section', () => {
     const summary = lines.filter((line) => line.startsWith(wordIn('delayReportSummary', 'part', 'statusDate').ja.replace(' {date}', '')))
@@ -261,9 +261,9 @@ describe('CR-648 T-352 / FR-096 / RW-7 -- one rule shapes every suggested name',
 
   // Spec: IMPS-1051
   it('RW-7 / FN-5: the report name is the shaped title, delay-diagnostics and the status date; an empty title is left out', () => {
-    expect(delayDiagnosticsReportFileNameOf('Sample Project - Press N to start a new one', REPORT.statusDate)).toBe(
+    expect(delayDiagnosisReportFileNameOf('Sample Project - Press N to start a new one', REPORT.statusDate)).toBe(
       'Sample_Project_-_Press_N_to_start_a_new_one_delay-diagnostics_2027-06-04.md',
     )
-    expect(delayDiagnosticsReportFileNameOf('新製品の日程', REPORT.statusDate)).toBe('delay-diagnostics_2027-06-04.md')
+    expect(delayDiagnosisReportFileNameOf('新製品の日程', REPORT.statusDate)).toBe('delay-diagnostics_2027-06-04.md')
   })
 })

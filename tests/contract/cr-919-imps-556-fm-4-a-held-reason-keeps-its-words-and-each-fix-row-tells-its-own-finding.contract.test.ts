@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { OPENED_DELAY_DIAGNOSTICS_REPORT, delayDiagnosticsReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+import { OPENED_DELAY_DIAGNOSIS_REPORT, delayDiagnosisReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import { NO_DELAY_FIX_VALUES, type DelayFixTables } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -43,7 +43,7 @@ describe('IMPS-556 -- an edit after the diagnosis leaves the reasons of the open
     STATUS,
   )
 
-  const reasonsIn = (stage: WindowStage): readonly string[] => (stage.last().delayDiagnosticsReport?.rows ?? []).map((row) => row.cells[REASON_AT] ?? '')
+  const reasonsIn = (stage: WindowStage): readonly string[] => (stage.last().delayDiagnosisReport?.rows ?? []).map((row) => row.cells[REASON_AT] ?? '')
 
   async function reasonsAcross(document: Document, commands: readonly object[]): Promise<{ readonly before: readonly string[]; readonly after: readonly string[] }> {
     const stage = await windowStage(document)
@@ -98,8 +98,8 @@ describe('FM-4 -- a fix row tells the finding it mends when its task holds two o
   }
 
   function viewOf(document: Document, table: 'proposals' | 'log', tables: DelayFixTables) {
-    const window = { ...OPENED_DELAY_DIAGNOSTICS_REPORT, fixes: { ...NO_DELAY_FIX_VALUES, table } }
-    return delayDiagnosticsReportFromWindow(session, window, { ...NO_ROW_CHECKED }, diagnosed(document), document.scheduleData, LAYOUT, tables)
+    const window = { ...OPENED_DELAY_DIAGNOSIS_REPORT, fixes: { ...NO_DELAY_FIX_VALUES, table } }
+    return delayDiagnosisReportFromWindow(session, window, { ...NO_ROW_CHECKED }, diagnosed(document), document.scheduleData, LAYOUT, tables)
   }
 
   const textsOf = (view: ReturnType<typeof viewOf>): readonly string[] => (view?.rows ?? []).map((row) => row.cells.join(' | '))

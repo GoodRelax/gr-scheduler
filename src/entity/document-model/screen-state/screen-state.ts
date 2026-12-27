@@ -37,12 +37,12 @@ export type DualCursorSide = 'cursorA' | 'cursorB'
 export interface WindowStanding {
   readonly isSearchPanelStanding?: boolean
   readonly isHelpStanding?: boolean
-  readonly isDelayDiagnosticsReportStanding?: boolean
+  readonly isDelayDiagnosisReportStanding?: boolean
   readonly isResourceListStanding?: boolean
   readonly isHolidaySettingsStanding?: boolean
   readonly focusedWindow?: WindowName | null
   // Why: RW-5, RO-6, WC-11 -- the three table windows and Holiday Settings share UZ-6; the one opened later is in front.
-  readonly isDelayDiagnosticsReportInFront?: boolean
+  readonly isDelayDiagnosisReportInFront?: boolean
   readonly isResourceListInFront?: boolean
   readonly isHolidaySettingsInFront?: boolean
 }
@@ -69,7 +69,7 @@ export interface EscapeContext extends WindowStanding {
 /** @purity pure */
 function windowsFrontToBack(standing: WindowStanding): readonly WindowName[] {
   const reportAndSearch: readonly WindowName[] =
-    standing.isDelayDiagnosticsReportInFront === true
+    standing.isDelayDiagnosisReportInFront === true
       ? ['delayDiagnosisReport', 'searchPanel']
       : ['searchPanel', 'delayDiagnosisReport']
   const tableWindows: readonly WindowName[] =
@@ -87,7 +87,7 @@ function isWindowStanding(standing: WindowStanding, window: WindowName): boolean
     case 'helpModal':
       return standing.isHelpStanding === true
     case 'delayDiagnosisReport':
-      return standing.isDelayDiagnosticsReportStanding === true
+      return standing.isDelayDiagnosisReportStanding === true
     case 'resourceList':
       return standing.isResourceListStanding === true
     case 'holidaySettings':

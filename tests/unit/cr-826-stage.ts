@@ -3,7 +3,7 @@
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import { delayDiagnosticsReportRows, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
+import { delayDiagnosisReportRows, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupDocument, taskOf } from './cr-541-stage'
 import { findingReasonRowOfName, markRowOfName } from '../contract/cr-919-rows-of-names'
 
@@ -46,19 +46,19 @@ export function documentOf(rows: readonly Row[]): Document {
   return decoded.document
 }
 
-export function diagnose(document: Document): DelayDiagnosticsReport {
+export function diagnose(document: Document): DelayDiagnosisReport {
   return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
-export const drawn = (document: Document, report: DelayDiagnosticsReport): ReadonlyMap<number, string> =>
+export const drawn = (document: Document, report: DelayDiagnosisReport): ReadonlyMap<number, string> =>
   scheduleEntry.diagnosedMarkerRowsOf(report, document.scheduleData)
-export const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
+export const markOf = (report: DelayDiagnosisReport, uid: number): string | undefined =>
   ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
-export const dg1Count = (report: DelayDiagnosticsReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
-export const vcFindingsOf = (report: DelayDiagnosticsReport, uid: number): readonly string[] =>
+export const dg1Count = (report: DelayDiagnosisReport): number => report.diagnosisMarks.filter((one) => one.diagnosisMark === 'unreliable').length
+export const vcFindingsOf = (report: DelayDiagnosisReport, uid: number): readonly string[] =>
   report.findings.map((one) => (one.taskUid === uid ? findingReasonRowOfName(one.findingReason) : '')).filter((row) => row.startsWith('VC-'))
-export const statusOf = (document: Document, report: DelayDiagnosticsReport, uid: number): string | undefined =>
-  delayDiagnosticsReportRows(report, document.scheduleData).find((one) => one.taskUid === uid)?.status
+export const statusOf = (document: Document, report: DelayDiagnosisReport, uid: number): string | undefined =>
+  delayDiagnosisReportRows(report, document.scheduleData).find((one) => one.taskUid === uid)?.status
 
 export const CAUSE = 100
 export const DUE_BEFORE = 101

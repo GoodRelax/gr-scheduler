@@ -45,7 +45,7 @@ const inputsAt = (settings: DocumentSettings): PictureInputs => ({
   taskGroupControlsHeightPx: undefined,
   selection: NOTHING_CHOSEN,
   dualCursor: null,
-  delayDiagnostics: undefined,
+  delayDiagnosis: undefined,
   parentTaskFamilies: null,
   shownTaskUids: null,
 })

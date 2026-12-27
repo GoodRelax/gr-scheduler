@@ -135,7 +135,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     shownTasks: { followFrame: vi.fn(), appliedTables: () => [], shownSet: () => null, writeViews: vi.fn() },
     grabCarry: { scrolled: (held: Document) => held, readingAt: () => null },
     heldViewPlace: { viewSettingsOnce: (_held: Document, stored: unknown) => ({ settings: stored, isAtStoredZoom: true }) },
-    delayDiagnostics: { isShown: () => false },
+    delayDiagnosis: { isShown: () => false },
     windows: { readings: () => ({}), report: () => null, takeTypedInput: () => null, fixTablesNow: vi.fn() },
     documentFileFlow: { readFileSaved: () => ({ fileSavedAt: null, fileSavedByteLength: null }), readUnusableMspdiValue: () => null },
     parentTasks: { familiesFor: () => null, readings: () => ({}) },

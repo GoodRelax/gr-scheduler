@@ -44,7 +44,7 @@ import { documentStampedAt } from '../../use-case/save-document/save-document'
 import { DEFAULT_TASK_GROUP_NAME } from '../../adapter/screen-renderer/screen-renderer'
 import { drainFieldEditNotices, noteChoiceMoved } from './field-entry'
 import { readInstantOfWrite } from './clock-readers'
-import { showDelayDiagnostics } from './delay-diagnostics-hold'
+import { showDelayDiagnosis } from './delay-diagnosis-hold'
 import { scrollPlaceOf, zoomStepAndBounds, type ScrollPlace } from './view-place'
 import type { AgentApiWiring, FrameLoopHands, FrameLoopParts, FrameValues } from './frame-loop'
 
@@ -318,7 +318,7 @@ export function replaceHeldDocumentAt(
   // Trap: the rows that make it another document, or an arriving document is drawn at the fit the one before it was given.
   if (call.row === 'RD-4' || call.row === 'RD-6' || call.row === 'RD-7') {
     parts.heldViewPlace.forgetFitForNoPlace()
-    parts.shownTasks.noteDocumentReplaced(() => showDelayDiagnostics(parts, false))
+    parts.shownTasks.noteDocumentReplaced(() => showDelayDiagnosis(parts, false))
   }
   if (parts.isSizeSettled()) parts.ask()
   return outcome

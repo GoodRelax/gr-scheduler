@@ -18,7 +18,7 @@ import type {
   PointerPress,
 } from '../../adapter/input-command-translator/input-command-translator'
 import type {
-  DelayDiagnosticsReportWindow,
+  DelayDiagnosisReportWindow,
   IconId,
   ScreenPart,
   ScreenViewReadings,
@@ -82,7 +82,7 @@ export function actionWithJumpViews(
 }
 
 interface ReportBeforeJump {
-  readonly windows: { readonly report: () => DelayDiagnosticsReportWindow | null }
+  readonly windows: { readonly report: () => DelayDiagnosisReportWindow | null }
   readonly jumpViewWrites: (taskUid: number) => readonly DocumentCommand[]
   readonly answerReportEntry: (entry: IconId, filterColumn: string | null) => boolean
   readonly oweLanding: JumpLandingHold['owe']

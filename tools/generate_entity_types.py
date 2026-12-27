@@ -2004,7 +2004,7 @@ NOT_STORED_TARGETS = {
                                     DRAWN_INTO_THE_EXPORTED_PICTURE),
     # ⭐ CR-561: S-397, the push-out a bottleneck must reach (FR-132), in the
     # one unit that decides what a bottleneck is -- the Schedule unit
-    # delay-diagnostics.ts. It stood there as a hand copy while the generator
+    # delay-diagnosis.ts. It stood there as a hand copy while the generator
     # printed the row only into svg-renderer.ts, which never read it. The
     # decision is the reading unit's own and no picture shows a threshold, so
     # it rides SETTLED_WHERE_IT_STANDS, like S-208.
@@ -2829,7 +2829,7 @@ def names_in(table, row):
 def finding_layers_block():
     """Each aspect row of tables T-310 .. T-312 -> its names, and its layer (DX-3).
 
-    The layer column orders the fixes (1 first). delay-diagnostics.ts held a
+    The layer column orders the fixes (1 first). delay-diagnosis.ts held a
     hand copy of it, which check 69 found once CR-670 generated the same rows
     as the delayReportAspects dictionary keys; a row added to either table now
     reaches the finding without an edit in src/. A retired row has no layer.
@@ -3876,10 +3876,10 @@ TARGETS = [
      + not_stored_block('NOT_STORED_DEADLINE_MARK_SIZES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # The bottleneck threshold stands in the one unit that decides a
-    # bottleneck, delay-diagnostics.ts (CR-561, FR-132), and so do the
+    # bottleneck, delay-diagnosis.ts (CR-561, FR-132), and so do the
     # layer of each finding (tables T-310 / T-311, DX-3) and the names of
     # the findings and the walls (tables T-310 .. T-312, T-316; CR-919).
-    (os.path.join(MODEL, 'schedule', 'delay-diagnostics.ts'),
+    (os.path.join(MODEL, 'schedule', 'delay-diagnosis.ts'),
      lambda _erd: not_stored_block('NOT_STORED_BOTTLENECK_THRESHOLD') + NEWLINE * 2
      + finding_layers_block(),
      ['docs/spec/_source/settings.json (table T-206)',

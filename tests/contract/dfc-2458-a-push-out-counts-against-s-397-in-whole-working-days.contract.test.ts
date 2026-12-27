@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
-import { diagnoseDelay, workingCalendarOf, type DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
+import { diagnoseDelay, workingCalendarOf, type DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { specTable, unbroken } from './spec-table'
 
@@ -58,15 +58,15 @@ const startedOpen = (statusDate: string): Document =>
 const finishedAt = (actualFinish: string): Document =>
   documentOf(may(10, '17:00'), taskOf(UID, { start: may(3, '08:00'), finish: may(7, '17:00'), actualStart: may(3, '08:00'), actualFinish, percentComplete: 100 }))
 
-const diagnose = (document: Document, threshold?: number): DelayDiagnosticsReport =>
+const diagnose = (document: Document, threshold?: number): DelayDiagnosisReport =>
   threshold === undefined
     ? diagnoseDelay(document, workingCalendarOf(document.scheduleData))
     : diagnoseDelay(document, workingCalendarOf(document.scheduleData), threshold)
 
-const pushOutOf = (report: DelayDiagnosticsReport): number | undefined =>
+const pushOutOf = (report: DelayDiagnosisReport): number | undefined =>
   [...report.bottlenecks, ...report.finishedDelayContributions].find((one) => one.taskUid === UID)?.delayContributionMinutes
-const isBottleneck = (report: DelayDiagnosticsReport): boolean => report.bottlenecks.some((one) => one.taskUid === UID)
-const isSettled = (report: DelayDiagnosticsReport): boolean => report.finishedDelayContributions.some((one) => one.taskUid === UID)
+const isBottleneck = (report: DelayDiagnosisReport): boolean => report.bottlenecks.some((one) => one.taskUid === UID)
+const isSettled = (report: DelayDiagnosisReport): boolean => report.finishedDelayContributions.some((one) => one.taskUid === UID)
 
 describe('DFC-2458 FR-132: an open task that pushes its end by 30 working minutes', () => {
   const report = diagnose(startedOpen(may(7, '08:30')))

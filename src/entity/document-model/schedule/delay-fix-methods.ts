@@ -12,7 +12,7 @@ import {
   type DelayFinding,
   type FindingReason,
   type WorkingTimeWalk,
-} from './delay-diagnostics'
+} from './delay-diagnosis'
 import type { PredecessorLink, ScheduleData, Task } from './schedule-entities'
 import { compareDates } from './schedule-search'
 import {

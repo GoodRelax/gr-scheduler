@@ -7,7 +7,7 @@ import type { Document } from '../../entity/document-model/document/document'
 import {
   delayFixProposalRows,
   proposeDelayFixes,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type FixLogRow,
   type FixProposalRow,
   type ScheduleData,
@@ -16,29 +16,29 @@ import { writeClipboard, type Clipboard } from '../../adapter/clipboard-gateway/
 import { type FileFlowWriteForm, type TableView, COPY_REFUSED_REASON } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   DELAY_FIX_LOG_EXTENSION,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportFileNameOf,
-  delayDiagnosticsReportMarkdownOf,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportFileNameOf,
+  delayDiagnosisReportMarkdownOf,
   delayFixLogFileNameOf,
   delayFixLogTsvOf,
-  type DelayDiagnosticsReportWindow,
+  type DelayDiagnosisReportWindow,
   type DisplayLanguage,
   type IconId,
 } from '../../adapter/screen-renderer/screen-renderer'
-import { delayDiagnosticsNow, reportHeldNow } from './delay-diagnostics-hold'
+import { delayDiagnosisNow, reportHeldNow } from './delay-diagnosis-hold'
 import { jumpToSearchHit } from './search-hit-jump'
 import type { FrameLoopHands, FrameLoopParts } from './frame-loop'
 
-export { DELAY_DIAGNOSTICS_REPORT_SURFACE } from '../../adapter/screen-renderer/screen-renderer'
+export { DELAY_DIAGNOSIS_REPORT_SURFACE } from '../../adapter/screen-renderer/screen-renderer'
 
 const COPY_ENTRY: IconId = 'IC-108'
 const EXPORT_ENTRY: IconId = 'IC-140'
 const FIX_LOG_TSV_ENTRY: IconId = 'IC-169'
 
 export interface ReportHeld {
-  readonly window: DelayDiagnosticsReportWindow
+  readonly window: DelayDiagnosisReportWindow
   readonly view: TableView
-  readonly report: DelayDiagnosticsReport
+  readonly report: DelayDiagnosisReport
   readonly schedule: ScheduleData
   readonly documentName: string
   readonly language: DisplayLanguage
@@ -47,9 +47,9 @@ export interface ReportHeld {
   readonly viewTimeZone?: unknown
 }
 
-export type DelayFixTables = NonNullable<Parameters<typeof delayDiagnosticsReportAfterEntry>[4]['fixTables']>
+export type DelayFixTables = NonNullable<Parameters<typeof delayDiagnosisReportAfterEntry>[4]['fixTables']>
 export type DelayFixTelling = NonNullable<DelayFixTables['telling']>
-type DelayReportAsk = NonNullable<NonNullable<ReturnType<typeof delayDiagnosticsReportAfterEntry>>['asked']>
+type DelayReportAsk = NonNullable<NonNullable<ReturnType<typeof delayDiagnosisReportAfterEntry>>['asked']>
 type DelayFixWriteForm = Extract<DelayReportAsk, { readonly kind: 'fixWrite' }>['writeForm']
 type FixJumpCell = Extract<DelayReportAsk, { readonly kind: 'fixJump' }>['target']
 
@@ -57,7 +57,7 @@ export interface ReportOutlets {
   readonly clipboard: Clipboard | undefined
   readonly askFileWrite: (writeForm: FileFlowWriteForm) => void
   readonly raiseCopyRefused: () => void
-  readonly holdWindow: (window: DelayDiagnosticsReportWindow | null) => void
+  readonly holdWindow: (window: DelayDiagnosisReportWindow | null) => void
   readonly writeView: (view: TableView) => void
   readonly askFixWrite?: (writeForm: DelayFixWriteForm, fixBundle: readonly FixProposalRow[]) => void
   readonly jumpToFix?: (target: FixJumpCell) => void
@@ -83,7 +83,7 @@ function localMomentOf(now: Date): string {
 /** @purity non-pure */
 function handOutMarkdown(entry: IconId, held: ReportHeld, outlets: ReportOutlets): void {
   const stamp = { documentName: held.documentName, madeAt: madeAtText(new Date()) }
-  const text = delayDiagnosticsReportMarkdownOf(
+  const text = delayDiagnosisReportMarkdownOf(
     held.window, held.view, held.report, held.schedule, held.language, stamp, held.fixTables, held.isTimeOfDayVisible, held.viewTimeZone,
   )
   if (entry === COPY_ENTRY) {
@@ -92,7 +92,7 @@ function handOutMarkdown(entry: IconId, held: ReportHeld, outlets: ReportOutlets
     void writeClipboard(seam, { kind: 'document', text }).then((writing) => (writing.ok ? undefined : outlets.raiseCopyRefused()))
     return
   }
-  const suggestedFileName = delayDiagnosticsReportFileNameOf(held.documentName, held.report.statusDate)
+  const suggestedFileName = delayDiagnosisReportFileNameOf(held.documentName, held.report.statusDate)
   outlets.askFileWrite({ kind: 'delayReportExport', text, suggestedFileName })
 }
 
@@ -107,7 +107,7 @@ function handOutFixLogTsv(held: ReportHeld, outlets: ReportOutlets): void {
 // Spec: T-346, IC-108, IC-140, RW-1, TV-8, UN-20, IO-8
 // Why: the view is written before the window is held, so a close that lifts the filter writes it once (CM-112).
 /** @purity non-pure */
-export function answerDelayDiagnosticsReportEntry(
+export function answerDelayDiagnosisReportEntry(
   entry: IconId,
   filterColumn: string | null,
   held: ReportHeld | null,
@@ -123,13 +123,13 @@ export function answerDelayDiagnosticsReportEntry(
     handOutFixLogTsv(held, outlets)
     return true
   }
-  const answer = delayDiagnosticsReportAfterEntry(held.window, held.view, entry, filterColumn, held, listed)
+  const answer = delayDiagnosisReportAfterEntry(held.window, held.view, entry, filterColumn, held, listed)
   return answer !== null && handOn(answer, outlets)
 }
 
 // Spec: RW-12, RW-14, FR-155
 /** @purity non-pure */
-function handOn(answer: NonNullable<ReturnType<typeof delayDiagnosticsReportAfterEntry>>, outlets: ReportOutlets): true {
+function handOn(answer: NonNullable<ReturnType<typeof delayDiagnosisReportAfterEntry>>, outlets: ReportOutlets): true {
   outlets.writeView(answer.view)
   outlets.holdWindow(answer.window)
   if (answer.asked?.kind === 'fixWrite') outlets.askFixWrite?.(answer.asked.writeForm, answer.asked.fixBundle)
@@ -138,19 +138,19 @@ function handOn(answer: NonNullable<ReturnType<typeof delayDiagnosticsReportAfte
 }
 
 /** @purity pure */
-export function withoutDelayFixes(window: DelayDiagnosticsReportWindow): DelayDiagnosticsReportWindow {
+export function withoutDelayFixes(window: DelayDiagnosisReportWindow): DelayDiagnosisReportWindow {
   if (window.fixes === undefined) return window
   return { shown: window.shown, panel: window.panel, isInFront: window.isInFront }
 }
 
-const NO_PICKS: NonNullable<DelayDiagnosticsReportWindow['fixes']>['picks'] = {}
+const NO_PICKS: NonNullable<DelayDiagnosisReportWindow['fixes']>['picks'] = {}
 
 // Spec: RW-16, DX-11, DX-12, FR-155, T-374
 // Why: the proposals are made again on each diagnosis (a new document) and each pick, never per frame (rule 04).
 /** @purity non-pure */
 export function delayFixTablesKeeper() {
-  let made: { readonly of: Document; readonly report: DelayDiagnosticsReport; readonly picks: typeof NO_PICKS; readonly rows: readonly FixProposalRow[] } | null = null
-  return /** @purity non-pure */ (diagnosis: { readonly of: Document; readonly report: DelayDiagnosticsReport }, window: DelayDiagnosticsReportWindow, log: readonly FixLogRow[]): DelayFixTables => {
+  let made: { readonly of: Document; readonly report: DelayDiagnosisReport; readonly picks: typeof NO_PICKS; readonly rows: readonly FixProposalRow[] } | null = null
+  return /** @purity non-pure */ (diagnosis: { readonly of: Document; readonly report: DelayDiagnosisReport }, window: DelayDiagnosisReportWindow, log: readonly FixLogRow[]): DelayFixTables => {
     const picks = window.fixes?.picks ?? NO_PICKS
     const isFresh = made !== null && made.of === diagnosis.of && made.report === diagnosis.report && made.picks === picks
     if (made === null || !isFresh) {
@@ -162,14 +162,14 @@ export function delayFixTablesKeeper() {
 }
 
 type ReportEntryParts = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'readValues' | 'sendToSession' | 'writeDocument' | 'raiseNotice' | 'clipboard'>
-  & Pick<FrameLoopParts, 'windows' | 'delayDiagnostics' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openPropertyRow'>
+  & Pick<FrameLoopParts, 'windows' | 'delayDiagnosis' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openPropertyRow'>
 
 // Spec: FR-134, FR-155, T-346, RW-6, RW-7, RW-12, RW-14
 /** @purity non-pure */
 export function answerReportEntry(parts: ReportEntryParts, entry: IconId, filterColumn: string | null, listed?: readonly string[] | null): boolean {
   const { windows, documentFileFlow } = parts
-  const reportHeld = reportHeldNow(parts, windows.report(), () => windows.fixTablesNow(delayDiagnosticsNow(parts), documentFileFlow))
-  return answerDelayDiagnosticsReportEntry(entry, filterColumn, reportHeld, {
+  const reportHeld = reportHeldNow(parts, windows.report(), () => windows.fixTablesNow(delayDiagnosisNow(parts), documentFileFlow))
+  return answerDelayDiagnosisReportEntry(entry, filterColumn, reportHeld, {
     clipboard: parts.clipboard, holdWindow: windows.holdReport,
     askFileWrite: (writeForm) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm, fixBundle: null }, parts.readValues()),
     raiseCopyRefused: () => parts.raiseNotice(COPY_REFUSED_REASON, null),

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { emptySearchPanelSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
-import { OPENED_DELAY_DIAGNOSTICS_REPORT } from '../../src/adapter/screen-renderer/screen-renderer'
+import { OPENED_DELAY_DIAGNOSIS_REPORT } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import { specText } from './cr-727-stage'
 import {
@@ -94,16 +94,16 @@ describe('DFC-2280 -- T-280 / FR-038: the windows carry their headings through t
     }
   })
 
-  it('Delay Diagnosis Report: raised by the shell reading (S-451), headed by its dictionary word in view.delayDiagnosticsReport, with no open surface', () => {
+  it('Delay Diagnosis Report: raised by the shell reading (S-451), headed by its dictionary word in view.delayDiagnosisReport, with no open surface', () => {
     for (const language of LANGUAGES) {
       const view = viewOf(sessionWith(language, {}), {
-        delayDiagnosticsReport: {
-          window: OPENED_DELAY_DIAGNOSTICS_REPORT,
+        delayDiagnosisReport: {
+          window: OPENED_DELAY_DIAGNOSIS_REPORT,
           report: NO_DELAY_FOUND,
           fixTables: { proposals: [], log: [] },
         },
       })
-      expect(view.delayDiagnosticsReport?.heading, language).toBe(SURFACE_HEADINGS.get(DELAY_REPORT)?.[language])
+      expect(view.delayDiagnosisReport?.heading, language).toBe(SURFACE_HEADINGS.get(DELAY_REPORT)?.[language])
       expect(view.openModal, language).toBeNull()
     }
   })
@@ -111,7 +111,7 @@ describe('DFC-2280 -- T-280 / FR-038: the windows carry their headings through t
   it('control: with neither window shown, neither window view carries a heading', () => {
     const view = viewOf(sessionWith('ja', {}))
     expect(view.searchPanel?.heading ?? null).toBeNull()
-    expect(view.delayDiagnosticsReport?.heading ?? null).toBeNull()
+    expect(view.delayDiagnosisReport?.heading ?? null).toBeNull()
   })
 
   it('S-99g / FR-072: the Properties Panel shows in view.propertiesPanel, never as the open surface', () => {

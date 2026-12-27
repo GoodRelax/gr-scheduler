@@ -15,7 +15,7 @@ import { emptySelection } from '../../src/entity/document-model/selection/select
 import type { ChangeStep, SettingsLimits } from '../../src/use-case/apply-document-change/apply-document-change'
 import { emptyChangeWatchers, notifyChangeWatchers } from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import { IDLE, SATO, SCHEDULE, TANAKA, wordOf } from './cr-722-stage'
-import { CANVAS, NO_VIEW, OPENED_DELAY_DIAGNOSTICS_REPORT, iconWordOf, sessionIn } from './cr-721-stage'
+import { CANVAS, NO_VIEW, OPENED_DELAY_DIAGNOSIS_REPORT, iconWordOf, sessionIn } from './cr-721-stage'
 import { specTable } from './spec-table'
 import { columnKeyOf } from './cr-919-column-keys'
 
@@ -59,7 +59,7 @@ interface ViewLike {
 }
 
 function viewIn(language: DisplayLanguage, chosen: readonly number[] = []): ViewLike {
-  const view = resourceListFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSTICS_REPORT as never, NO_VIEW, SCHEDULE, chosen, {
+  const view = resourceListFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT as never, NO_VIEW, SCHEDULE, chosen, {
     canvas: CANVAS,
     textSizeStep: 1,
   } as never)

@@ -8,11 +8,11 @@ import type { Document } from '../../entity/document-model/document/document'
 import {
   diagnoseDelay,
   workingCalendarOf,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
 } from '../../entity/document-model/schedule/schedule'
 
 // Spec: UC-015, FR-130
 /** @purity pure */
-export function delayDiagnosisOf(document: Document): DelayDiagnosticsReport {
+export function delayDiagnosisOf(document: Document): DelayDiagnosisReport {
   return diagnoseDelay(document, workingCalendarOf(document.scheduleData))
 }

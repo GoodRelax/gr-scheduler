@@ -17,10 +17,10 @@ import type {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import iconRoster from './icon-roster.json'
 import {
-  delayDiagnosticsReportWithColumnWidth,
-  delayDiagnosticsReportWithFilterClosed,
-  type DelayDiagnosticsReportWindow,
-} from './delay-diagnostics-report'
+  delayDiagnosisReportWithColumnWidth,
+  delayDiagnosisReportWithFilterClosed,
+  type DelayDiagnosisReportWindow,
+} from './delay-diagnosis-report'
 import type { HolidaySettingsWindowState } from './holiday-settings'
 import { resourceListWithColumnWidth, resourceListWithFilterClosed } from './resource-list'
 import type { IconId } from './screen-renderer'
@@ -29,7 +29,7 @@ import { searchPanelWithColumnWidth, searchPanelWithFilterClosed } from './searc
 import type { TableWindowState } from './table-window'
 import { DEFAULT_WINDOW_PLACE, windowBoxAfterGrab, windowPlaceOf, type WindowPlace, type WindowShown } from './window-box'
 
-export const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report'
+export const DELAY_DIAGNOSIS_REPORT_SURFACE = 'Delay Diagnosis Report'
 
 export const RESOURCE_LIST_SURFACE = iconRoster.uiPartNames['U-49']
 
@@ -68,7 +68,7 @@ export type ToolWindow = VisibilityTable | 'holidaySettings'
 export interface WindowPlaces {
   readonly searchPanel: SearchPanelSession
   readonly helpModal: WindowPlace
-  readonly delayDiagnosisReport: DelayDiagnosticsReportWindow | null
+  readonly delayDiagnosisReport: DelayDiagnosisReportWindow | null
   readonly resourceList: TableWindowState | null
   readonly holidaySettings: HolidaySettingsWindowState | null
   readonly closeOnlyTitledSurface: { readonly x: number; readonly y: number } | null
@@ -81,7 +81,7 @@ type Placed<W> = Omit<W, 'shown'>
 
 // Why: what the shell holds: each window's place, kept while it is hidden for its reopening (WB-6); never its display.
 export type HeldPlaces = Omit<WindowPlaces, DisplayedWindow> & {
-  readonly delayDiagnosisReport: Placed<DelayDiagnosticsReportWindow>
+  readonly delayDiagnosisReport: Placed<DelayDiagnosisReportWindow>
   readonly resourceList: Placed<TableWindowState>
   readonly holidaySettings: Placed<HolidaySettingsWindowState>
 }
@@ -201,7 +201,7 @@ export function rememberedOf<W extends { readonly shown: WindowShown }>(place: P
 /** @purity pure */
 export function withTableWindows(
   held: WindowPlaces,
-  report: DelayDiagnosticsReportWindow | null,
+  report: DelayDiagnosisReportWindow | null,
   resourceList: TableWindowState | null,
 ): WindowPlaces {
   const before = held.delayDiagnosisReport
@@ -227,11 +227,11 @@ function withFrontFlag<W extends Pick<TableWindowState, 'isInFront'>>(window: W 
 
 /** @purity pure */
 function withFrontTableWindow(held: WindowPlaces, front: ToolWindow | null): WindowPlaces {
-  const delayDiagnosticsReport = withFrontFlag(held.delayDiagnosisReport, front === 'delayDiagnosisReportWindow')
+  const delayDiagnosisReport = withFrontFlag(held.delayDiagnosisReport, front === 'delayDiagnosisReportWindow')
   const resourceList = withFrontFlag(held.resourceList, front === 'resourceListWindow')
   const holidaySettings = withFrontFlag(held.holidaySettings, front === 'holidaySettings')
-  const isKept = delayDiagnosticsReport === held.delayDiagnosisReport && resourceList === held.resourceList && holidaySettings === held.holidaySettings
-  return isKept ? held : { ...held, delayDiagnosisReport: delayDiagnosticsReport, resourceList, holidaySettings }
+  const isKept = delayDiagnosisReport === held.delayDiagnosisReport && resourceList === held.resourceList && holidaySettings === held.holidaySettings
+  return isKept ? held : { ...held, delayDiagnosisReport: delayDiagnosisReport, resourceList, holidaySettings }
 }
 
 // Spec: WB-11, UZ-6
@@ -299,7 +299,7 @@ export function windowPlacesAfterColumnDrag(held: WindowPlaces, grab: Extract<Wi
   const list = held.resourceList
   if (grab.window === 'resourceList') return list === null ? held : { ...held, resourceList: resourceListWithColumnWidth(list, grab.column, width) }
   if (grab.window !== 'delayDiagnosisReport' || report === null) return held
-  return { ...held, delayDiagnosisReport: delayDiagnosticsReportWithColumnWidth(report, grab.column, width) }
+  return { ...held, delayDiagnosisReport: delayDiagnosisReportWithColumnWidth(report, grab.column, width) }
 }
 
 // Spec: WB-6, WB-10
@@ -338,7 +338,7 @@ export function windowPlacesAfterEscape(session: ScreenSession, held: WindowPlac
     const closed = resourceListWithFilterClosed(list, views.resourceListWindow)
     return closed === null ? null : { ...held, resourceList: closed }
   }
-  const closed = level === 'delayDiagnosisReport' && report !== null ? delayDiagnosticsReportWithFilterClosed(report, views.delayDiagnosisReportWindow) : null
+  const closed = level === 'delayDiagnosisReport' && report !== null ? delayDiagnosisReportWithFilterClosed(report, views.delayDiagnosisReportWindow) : null
   return closed === null ? null : { ...held, delayDiagnosisReport: closed }
 }
 
@@ -357,11 +357,11 @@ function windowPlacesAfterOutsidePress(session: ScreenSession, held: WindowPlace
     ? (searchPanelWithFilterClosed(session, panel, views.searchWindow) ?? panel)
     : panel
   const report = held.delayDiagnosisReport
-  const isReportClosing = report !== null && isFilterPressedOutside(on, DELAY_DIAGNOSTICS_REPORT_SURFACE, report.panel.filters.open, searchFilterEntry)
-  const delayDiagnosticsReport = isReportClosing ? (delayDiagnosticsReportWithFilterClosed(report, views.delayDiagnosisReportWindow) ?? report) : report
+  const isReportClosing = report !== null && isFilterPressedOutside(on, DELAY_DIAGNOSIS_REPORT_SURFACE, report.panel.filters.open, searchFilterEntry)
+  const delayDiagnosisReport = isReportClosing ? (delayDiagnosisReportWithFilterClosed(report, views.delayDiagnosisReportWindow) ?? report) : report
   const list = held.resourceList
   const isListClosing = list !== null && isFilterPressedOutside(on, RESOURCE_LIST_SURFACE, list.panel.filters.open, searchFilterEntry)
   const resourceList = isListClosing ? (resourceListWithFilterClosed(list, views.resourceListWindow) ?? list) : list
-  if (searchPanel === panel && delayDiagnosticsReport === report && resourceList === list) return held
-  return { ...held, searchPanel, delayDiagnosisReport: delayDiagnosticsReport, resourceList }
+  if (searchPanel === panel && delayDiagnosisReport === report && resourceList === list) return held
+  return { ...held, searchPanel, delayDiagnosisReport: delayDiagnosisReport, resourceList }
 }

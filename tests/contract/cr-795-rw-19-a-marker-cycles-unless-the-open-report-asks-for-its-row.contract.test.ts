@@ -98,7 +98,7 @@ function contextOf(taskUid: number, report: Report | null | undefined, marks: re
     newCommentBoxId: 'comment-box-minted-outside',
     newHighlightBoxId: 'highlight-box-minted-outside',
     diagnosisMarkedTaskUids: new Set(marks),
-    delayDiagnosticsReport: report,
+    delayDiagnosisReport: report,
   } as unknown as InputContext
 }
 
@@ -132,7 +132,7 @@ describe('RW-19 -- the marker cycles unless the open report asks for its row (tr
     const context = contextOf(A, { ...OPEN, markedRowTaskUid: A })
     expect(diagnosisRowAskedOf(release(), context)).toBeNull()
     expect(screenEventFromInput(release(), context), 'a state event is produced').not.toBeNull()
-    expect(context.delayDiagnosticsReport?.markedRowTaskUid, 'the mark stays where it was').toBe(A)
+    expect(context.delayDiagnosisReport?.markedRowTaskUid, 'the mark stays where it was').toBe(A)
   })
 
   it('d) report open, the row of task A marked, a release on the DG marker of task B answers B and does not cycle', () => {
@@ -198,7 +198,7 @@ async function pressMarker(stage: WindowStage, uid: number): Promise<void> {
 }
 const taskOf = (stage: WindowStage, uid: number): unknown => (stage.loop.document().scheduleData.tasks ?? []).find((one) => one.uid === uid)
 type Seen = { shown: string; rows: readonly { target?: { kind: string; taskUid?: number }; isCurrent?: boolean }[] }
-const reportOf = (stage: WindowStage): Seen | null => (stage.last() as unknown as { delayDiagnosticsReport?: Seen | null }).delayDiagnosticsReport ?? null
+const reportOf = (stage: WindowStage): Seen | null => (stage.last() as unknown as { delayDiagnosisReport?: Seen | null }).delayDiagnosisReport ?? null
 const currentUids = (stage: WindowStage): readonly number[] =>
   (reportOf(stage)?.rows ?? []).flatMap((row) => (row.isCurrent === true && row.target?.kind === 'task' ? [row.target.taskUid ?? -1] : []))
 const isDiagnosisDrawn = (stage: WindowStage): boolean =>

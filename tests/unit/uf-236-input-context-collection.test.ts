@@ -118,7 +118,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
       holidaySettings: () => options.holidaySettings ?? null,
     },
     shownTasks: { views: () => ({ resourceListWindow: NO_ROW_CHECKED }) },
-    delayDiagnostics: {
+    delayDiagnosis: {
       isShown: () => marks !== null,
       heldOrDiagnosed: () => ({ markedTaskUids: marks }),
     },
@@ -337,7 +337,7 @@ describe('UF-236 the tool windows and their focus', () => {
   it('UF-236: the three tool windows are null while closed, and no listed resources are handed', () => {
     const context = contextOf()
 
-    expect(context.delayDiagnosticsReport).toBeNull()
+    expect(context.delayDiagnosisReport).toBeNull()
     expect(context.resourceList).toBeNull()
     expect(context.holidaySettings).toBeNull()
     expect('listedResourceUids' in context).toBe(false)
@@ -346,13 +346,13 @@ describe('UF-236 the tool windows and their focus', () => {
   it('RW-19: an open Delay Diagnostics Report hands its shown, front and marked row task uid', () => {
     const report = { shown: 'minimized', panel: emptySearchPanelSession, isInFront: false, markedRow: { taskUid: G, pressCount: 2 } }
 
-    expect(contextOf({}, { report }).delayDiagnosticsReport).toEqual({ shown: 'minimized', isInFront: false, markedRowTaskUid: G })
+    expect(contextOf({}, { report }).delayDiagnosisReport).toEqual({ shown: 'minimized', isInFront: false, markedRowTaskUid: G })
   })
 
   it('RW-19: an open Delay Diagnostics Report with no marked row hands a null marked row', () => {
     const report = { shown: 'normal', panel: emptySearchPanelSession, isInFront: true }
 
-    expect(contextOf({}, { report }).delayDiagnosticsReport).toEqual({ shown: 'normal', isInFront: true, markedRowTaskUid: null })
+    expect(contextOf({}, { report }).delayDiagnosisReport).toEqual({ shown: 'normal', isInFront: true, markedRowTaskUid: null })
   })
 
   it('UF-236: an open Holiday Settings window hands its shown and front', () => {

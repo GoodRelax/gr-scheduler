@@ -25,7 +25,7 @@ describe('DFC-3820 -- the focused report window is named for the Esc rung', () =
   it('with the report focused and the resource list in front, one Esc closes the report (the focused window first)', () => {
     const standing = {
       isSearchPanelStanding: false,
-      isDelayDiagnosticsReportStanding: true,
+      isDelayDiagnosisReportStanding: true,
       isResourceListStanding: true,
       isResourceListInFront: true,
       focusedWindow: 'delayDiagnosisReport',

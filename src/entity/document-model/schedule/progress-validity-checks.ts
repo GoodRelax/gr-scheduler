@@ -24,7 +24,7 @@ import {
   type DelayFinding,
   type EndsReader,
   type Facts,
-} from './delay-diagnostics'
+} from './delay-diagnosis'
 import { progressPointDayOf } from './plan-actual-state'
 import type { Task } from './schedule'
 

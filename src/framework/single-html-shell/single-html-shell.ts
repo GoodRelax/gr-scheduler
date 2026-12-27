@@ -105,7 +105,7 @@ function windowReadersOf(read: () => WindowReaders | null) {
     /** @purity non-pure */
     takeSearchFilterChanges: (): readonly SearchFilterChange[] => read()?.takeFilterChanges() ?? [],
     /** @purity non-pure */
-    takeDelayDiagnosticsReportInput: () => read()?.takeReportInput() ?? { word: null, changes: [] },
+    takeDelayDiagnosisReportInput: () => read()?.takeReportInput() ?? { word: null, changes: [] },
     /** @purity non-pure */
     takeResourceListInput: () => read()?.takeResourceListInput() ?? { word: null, changes: [] },
     /** @purity non-pure */

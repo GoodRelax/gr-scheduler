@@ -172,7 +172,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     isPropertiesPanelOnScreen: () => false,
     pointerPress: { ...pointerPress, holdPreview: vi.fn() },
     palettePlace: { holdCornerAtPress: vi.fn(), forgetCornerAtPress: vi.fn(), bringIntoWindow: vi.fn() },
-    delayDiagnostics: { dropDiagnosedTaskWithOperatedMarker: vi.fn() },
+    delayDiagnosis: { dropDiagnosedTaskWithOperatedMarker: vi.fn() },
     windows: {
       notePress: vi.fn(),
       endPress: vi.fn(),

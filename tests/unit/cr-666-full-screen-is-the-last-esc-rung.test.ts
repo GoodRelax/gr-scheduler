@@ -72,7 +72,7 @@ describe('CR-666 -- the manuscript these cases are driven by', () => {
   })
 })
 
-type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosticsReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
+type Flag = Exclude<keyof EscapeContext, 'focusedWindow' | 'isDelayDiagnosisReportInFront' | 'isResourceListInFront' | 'isHolidaySettingsInFront' | 'isFocusInPropertiesPanel'>
 
 const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isNoticeStanding: false,
@@ -82,7 +82,7 @@ const NOTHING_ON: Required<Pick<EscapeContext, Flag>> = {
   isDragInProgress: false,
   isSearchPanelStanding: false,
   isHelpStanding: false,
-  isDelayDiagnosticsReportStanding: false,
+  isDelayDiagnosisReportStanding: false,
   isResourceListStanding: false,
   isHolidaySettingsStanding: false,
   isPropertiesPanelOpen: false,
@@ -108,7 +108,7 @@ const RUNGS_ABOVE_FULL_SCREEN: readonly (readonly [string, Flag, EscapeTarget])[
   ['a gesture in flight', 'isDragInProgress', 'gesture'],
   ['the search panel', 'isSearchPanelStanding', 'searchPanel'],
   ['the help modal', 'isHelpStanding', 'helpModal'],
-  ['the delay diagnostics report', 'isDelayDiagnosticsReportStanding', 'delayDiagnosisReport'],
+  ['the delay diagnostics report', 'isDelayDiagnosisReportStanding', 'delayDiagnosisReport'],
   ['the properties panel', 'isPropertiesPanelOpen', 'propertiesPanel'],
   ['an armed tool', 'isArmed', 'armed'],
   ['a selection', 'isSelectionStanding', 'selection'],

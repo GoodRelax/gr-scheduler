@@ -7,7 +7,7 @@
 import displayWords from './display-words.json'
 import iconRoster from './icon-roster.json'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
-import { standardTimeZoneKeyOf, type DelayDiagnosticsReport, type ScheduleData } from '../../entity/document-model/schedule/schedule'
+import { standardTimeZoneKeyOf, type DelayDiagnosisReport, type ScheduleData } from '../../entity/document-model/schedule/schedule'
 import type { Selection } from '../../entity/document-model/selection/selection'
 import type { ScreenRect, ScreenRegions } from '../../entity/layout-engine/screen-regions/screen-regions'
 import type { TaskGroupPlacement } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -61,10 +61,10 @@ import { onScreenTaskGroupBoxesOf, rulerAbbreviationsOf, taskGroupPanelFromSched
 export type { TaskGroupDropCue, TaskGroupGrabCopy } from './task-group-panel'
 import { searchPanelFromSession, type SearchPanelView } from './search-panel'
 import {
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from './delay-diagnostics-report'
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from './delay-diagnosis-report'
 import type { DelayFixTables } from './delay-fix-tables'
 import { resourceListFromWindow, type ResourceListView } from './resource-list'
 import {
@@ -116,25 +116,25 @@ export {
 } from './resource-list'
 export type { ResourceListRowView, ResourceListView } from './resource-list'
 export {
-  DELAY_DIAGNOSTICS_REPORT_EXTENSION,
+  DELAY_DIAGNOSIS_REPORT_EXTENSION,
   DELAY_FIX_LOG_EXTENSION,
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportAfterFilterChange,
-  delayDiagnosticsReportFileNameOf,
-  delayDiagnosticsReportMarkdownOf,
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportAfterFilterChange,
+  delayDiagnosisReportFileNameOf,
+  delayDiagnosisReportMarkdownOf,
   delayFixLogTsvOf,
-  delayDiagnosticsReportShowingRow,
-  delayDiagnosticsReportWithColumnWidth,
-  delayDiagnosticsReportWithFilterClosed,
-  delayDiagnosticsReportWithInput,
+  delayDiagnosisReportShowingRow,
+  delayDiagnosisReportWithColumnWidth,
+  delayDiagnosisReportWithFilterClosed,
+  delayDiagnosisReportWithInput,
   delayFixColumnHeadings,
   delayFixLogTsvWhole,
   delayFixTableRows,
   delayReportColumnHeadings,
   delayReportTableRows,
-} from './delay-diagnostics-report'
-export type { DelayDiagnosticsReportView, DelayDiagnosticsReportWindow } from './delay-diagnostics-report'
+} from './delay-diagnosis-report'
+export type { DelayDiagnosisReportView, DelayDiagnosisReportWindow } from './delay-diagnosis-report'
 export type { DelayFixTelling } from './delay-fix-tables'
 
 export { onScreenTaskGroupBoxesOf, taskGroupTitleFontPxOf }
@@ -143,7 +143,7 @@ export { horizontalWholeOf, scrollExtentOf, verticalWholeOf } from './screen-fra
 export type { HorizontalWhole, VerticalWhole } from './screen-frame'
 export { achromatic, colorOf, isScheduleColorRow } from '../svg-renderer/svg-renderer'
 import { dualCursorReadoutOf, guideCursorLabelOf, tooltipsFromScreenView } from './tooltips'
-export { DELAY_DIAGNOSTICS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_PANEL_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
+export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTIES_PANEL_SURFACE, RESOURCE_LIST_SURFACE, SEARCH_PANEL_SURFACE, displayEventsBetween, grabbedShown, grabbedWindowBox,
  placeOf, placesOf, rememberedOf, shownOf, windowPlacesAfterClosing, windowPlacesAfterColumnDrag, windowPlacesAfterEscape, windowPlacesAfterGrab, windowPlacesAtPress, windowsNow,
  withFrontTableWindowSettled, withHolidaySettings, withTableWindowRaised, withTableWindows } from './tool-window-arrangement'
 export type { Handed, HeldPlaces, ToolWindow, WindowPlaces } from './tool-window-arrangement'
@@ -686,7 +686,7 @@ export interface ScreenView {
   readonly tooltips: readonly Tooltip[]
   // Trap: optional so literals compile; absent draws no panel (FR-151), the same as null.
   readonly searchPanel?: SearchPanelView | null
-  readonly delayDiagnosticsReport?: DelayDiagnosticsReportView | null
+  readonly delayDiagnosisReport?: DelayDiagnosisReportView | null
   readonly resourceList?: ResourceListView | null
   readonly holidaySettings?: HolidaySettings | null
   readonly scheduleFilterBar?: ScheduleFilterBarView | null
@@ -789,13 +789,13 @@ export interface ScreenViewReadings {
     readonly helpModal: WindowPlace
     readonly closeOnlyTitledSurface?: { readonly x: number; readonly y: number } | null
   }
-  readonly isDelayDiagnosticsShown?: boolean
-  readonly isDelayDiagnosticsReportOpen?: boolean
+  readonly isDelayDiagnosisShown?: boolean
+  readonly isDelayDiagnosisReportOpen?: boolean
   readonly isParentTaskLinksShown?: boolean
   readonly parentTaskChoice?: ParentTaskChoice | null
-  readonly delayDiagnosticsReport?: {
-    readonly window: DelayDiagnosticsReportWindow
-    readonly report: DelayDiagnosticsReport
+  readonly delayDiagnosisReport?: {
+    readonly window: DelayDiagnosisReportWindow
+    readonly report: DelayDiagnosisReport
     readonly fixTables?: DelayFixTables
   } | null
   readonly diagnosedMarkers?: ReadonlyMap<number, 'DG-1' | 'DG-2' | 'DG-3'>
@@ -841,12 +841,12 @@ interface TableWindowSource {
 
 // Spec: RW-1, RW-5, S-451, S-636
 /** @purity pure */
-function delayDiagnosticsReportOf(session: ScreenSession, readings: ScreenViewReadings, source: TableWindowSource): DelayDiagnosticsReportView | null {
-  const held = readings.delayDiagnosticsReport ?? null
+function delayDiagnosisReportOf(session: ScreenSession, readings: ScreenViewReadings, source: TableWindowSource): DelayDiagnosisReportView | null {
+  const held = readings.delayDiagnosisReport ?? null
   const textSizeStep = (readings.searchPanel ?? emptySearchPanelSession).textSizeStep
   const view = tableViewOf(source.settings, 'delayDiagnosisReportWindow')
   const layout = { canvas: source.canvas, textSizeStep }
-  return delayDiagnosticsReportFromWindow(
+  return delayDiagnosisReportFromWindow(
     session, held?.window ?? null, view, held?.report ?? null, source.schedule, layout, held?.fixTables,
     source.settings.isTimeOfDayVisible, source.settings.viewTimeZone,
   )
@@ -865,14 +865,14 @@ function tableWindowsOf(
   session: ScreenSession,
   readings: ScreenViewReadings,
   source: TableWindowSource,
-): Pick<ScreenView, 'searchPanel' | 'delayDiagnosticsReport' | 'resourceList' | 'scheduleFilterBar'> {
+): Pick<ScreenView, 'searchPanel' | 'delayDiagnosisReport' | 'resourceList' | 'scheduleFilterBar'> {
   const panel = readings.searchPanel ?? emptySearchPanelSession
   const view = tableViewOf(source.settings, 'searchWindow')
   return {
     searchPanel: searchPanelFromSession(
       session, panel, view, source.schedule, source.canvas, readings.diagnosedMarkers, shownDateTimesOf(source.schedule, source.settings),
     ),
-    delayDiagnosticsReport: delayDiagnosticsReportOf(session, readings, source),
+    delayDiagnosisReport: delayDiagnosisReportOf(session, readings, source),
     resourceList: resourceListOf(session, readings, source),
     scheduleFilterBar: scheduleFilterBarIn(source.schedule, source.settings, readings.drawnTaskUids ?? null, displayLanguageOf(session)),
   }

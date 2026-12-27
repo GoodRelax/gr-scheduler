@@ -6,19 +6,19 @@ import { describe, expect, it } from 'vitest'
 
 import {
   DELAY_FIX_LOG_EXTENSION,
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
   delayFixLogFileNameOf,
   delayFixLogTsvOf,
 } from '../../src/adapter/screen-renderer/screen-renderer'
 import {
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
 import { NO_DELAY_FIX_VALUES } from '../../src/adapter/screen-renderer/delay-fix-tables'
 import {
   delayFixLogTsv,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type FixLogRow as DelayFixLogRow,
   type ScheduleData,
 } from '../../src/entity/document-model/schedule/schedule'
@@ -62,7 +62,7 @@ const SCHEDULE = {
   assignments: [],
 } as unknown as ScheduleData
 
-const REPORT: DelayDiagnosticsReport = {
+const REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
   statusDate: '2027-06-04T00:00:00',
   findings: [],
@@ -105,8 +105,8 @@ const NEWEST_SECOND_IN_BUNDLE = logRow({
 const LOG = [OLDEST, NEWEST_SECOND_IN_BUNDLE, NEWEST_FIRST_IN_BUNDLE]
 const FIX_TABLES = { proposals: [], log: LOG }
 
-const windowOn = (table: 'diagnosis' | 'proposals' | 'log'): DelayDiagnosticsReportWindow => ({
-  ...OPENED_DELAY_DIAGNOSTICS_REPORT,
+const windowOn = (table: 'diagnosis' | 'proposals' | 'log'): DelayDiagnosisReportWindow => ({
+  ...OPENED_DELAY_DIAGNOSIS_REPORT,
   fixes: { ...NO_DELAY_FIX_VALUES, table },
 })
 
@@ -356,7 +356,7 @@ describe('RW-20 / RW-7 / T-352 -- the name the chooser proposes', () => {
 
 
 const footerEntriesOf = (table: 'diagnosis' | 'proposals' | 'log', fixTables = FIX_TABLES): readonly string[] => {
-  const view = delayDiagnosticsReportFromWindow(sessionIn('ja'), windowOn(table), NO_VIEW, REPORT, SCHEDULE, LAYOUT, fixTables)
+  const view = delayDiagnosisReportFromWindow(sessionIn('ja'), windowOn(table), NO_VIEW, REPORT, SCHEDULE, LAYOUT, fixTables)
   expect(view, 'the report view is built').not.toBeNull()
   return (view!.fixFooter?.entries ?? []).map((one) => one.icon as string)
 }
@@ -376,16 +376,16 @@ describe('RW-20 / RW-12 -- the footer under the Fix Log holds IC-169, and no oth
 
   // Spec: IMPS-653
   it('the Fix Log footer is reached by pressing IC-156 and then holds IC-169, with the IC-157 / IC-158 entries left to the proposals', () => {
-    const step = delayDiagnosticsReportAfterEntry(OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, 'IC-156', null, {
+    const step = delayDiagnosisReportAfterEntry(OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, 'IC-156', null, {
       report: REPORT,
       schedule: SCHEDULE,
       language: 'ja',
       fixTables: FIX_TABLES,
     })
     expect(step, 'IC-156 acts when the log holds rows').not.toBeNull()
-    const view = delayDiagnosticsReportFromWindow(
+    const view = delayDiagnosisReportFromWindow(
       sessionIn('ja'),
-      step!.window as DelayDiagnosticsReportWindow,
+      step!.window as DelayDiagnosisReportWindow,
       step!.view,
       REPORT,
       SCHEDULE,

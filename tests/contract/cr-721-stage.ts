@@ -12,13 +12,13 @@ import {
   type SearchFilterChange,
 } from '../../src/adapter/screen-renderer/search-panel'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportAfterEntry,
-  delayDiagnosticsReportFromWindow,
-  type DelayDiagnosticsReportView,
-  type DelayDiagnosticsReportWindow,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportAfterEntry,
+  delayDiagnosisReportFromWindow,
+  type DelayDiagnosisReportView,
+  type DelayDiagnosisReportWindow,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import type { ScreenRect } from '../../src/entity/layout-engine/screen-regions/screen-regions'
 import {
   advanceScreenSession,
@@ -31,8 +31,8 @@ import {
   type TableView,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
-export { OPENED_DELAY_DIAGNOSTICS_REPORT }
-export type { DelayDiagnosticsReportWindow, SearchPanelSession, SearchPanelView, TableView }
+export { OPENED_DELAY_DIAGNOSIS_REPORT }
+export type { DelayDiagnosisReportWindow, SearchPanelSession, SearchPanelView, TableView }
 
 type Loose = Record<string, unknown>
 
@@ -214,7 +214,7 @@ export const REPORT_SCHEDULE = {
 // Why: CR-710 holds the quantities in working minutes (T-314); 480 is one working day of the fixture (S-128).
 const QUANTITIES = { dependencyDelayMinutes: 480, internalDelayMinutes: 960, delayContributionMinutes: 2400, reachedEndTaskCount: 2 }
 
-export const REPORT: DelayDiagnosticsReport = {
+export const REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [
@@ -231,27 +231,27 @@ export const REPORT: DelayDiagnosticsReport = {
   finishedDelayContributions: [],
   derivedParentTasks: [],
   delays: [],
-} as unknown as DelayDiagnosticsReport
+} as unknown as DelayDiagnosisReport
 
 const REPORT_SESSION = { screen: { screenLanguage: 'ja' } } as unknown as ScreenSession
 
 // Why: the report window (screen only) and the report table's view (the document's), carried together as the panel is.
 export interface ReportPane {
-  readonly window: DelayDiagnosticsReportWindow
+  readonly window: DelayDiagnosisReportWindow
   readonly view: TableView
 }
 
-export const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSTICS_REPORT, view: NO_VIEW }
+export const OPENED_REPORT: ReportPane = { window: OPENED_DELAY_DIAGNOSIS_REPORT, view: NO_VIEW }
 
-export const reportViewOf = (pane: ReportPane): DelayDiagnosticsReportView =>
+export const reportViewOf = (pane: ReportPane): DelayDiagnosisReportView =>
   found(
-    delayDiagnosticsReportFromWindow(REPORT_SESSION, pane.window, pane.view, REPORT, REPORT_SCHEDULE, { canvas: CANVAS, textSizeStep: 1 }),
+    delayDiagnosisReportFromWindow(REPORT_SESSION, pane.window, pane.view, REPORT, REPORT_SCHEDULE, { canvas: CANVAS, textSizeStep: 1 }),
     'a view of the report window',
   )
 
 export function reportAfter(pane: ReportPane, entry: string, column: string | null): ReportPane {
   const after = found(
-    delayDiagnosticsReportAfterEntry(pane.window, pane.view, entry as never, column, { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' }),
+    delayDiagnosisReportAfterEntry(pane.window, pane.view, entry as never, column, { report: REPORT, schedule: REPORT_SCHEDULE, language: 'ja' }),
     `the report after ${entry}`,
   )
   return { window: found(after.window, `the report window after ${entry}`), view: after.view }

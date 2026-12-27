@@ -543,7 +543,7 @@ export function baselineBarOf(placed: TaskPlacement, x0: number, x1: number, top
 // Spec: IMPS-604, IMPS-624, IMPS-609
 /** @purity pure */
 function diagnosedSymbolOf(inputs: GeometryInputs, taskUid: number): 'DG-1' | 'DG-2' | 'DG-3' | undefined {
-  const diagnostics = inputs.delayDiagnostics
+  const diagnostics = inputs.delayDiagnosis
   if (diagnostics === undefined || !diagnostics.isShown) return undefined
   return diagnostics.symbolByUid.get(taskUid)
 }

@@ -6,11 +6,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { documentFromMspdi, decodedDocument } from '../../src/adapter/document-codec/document-codec'
 import {
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
-  delayDiagnosticsReportFromWindow,
-  delayDiagnosticsReportMarkdownOf,
-} from '../../src/adapter/screen-renderer/delay-diagnostics-report'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+  OPENED_DELAY_DIAGNOSIS_REPORT,
+  delayDiagnosisReportFromWindow,
+  delayDiagnosisReportMarkdownOf,
+} from '../../src/adapter/screen-renderer/delay-diagnosis-report'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { belowReadoutPlace, showPointTip, tooltipElement, tooltipMarksOf } from '../../src/framework/dom-screen-surface/tooltips-drawing'
 import { NOT_STORED_HELP_SIZES } from '../../src/framework/dom-screen-surface/dom-screen-surface'
 import { pressedPointerShapeOf } from '../../src/framework/single-html-shell/pointer-shape'
@@ -234,7 +234,7 @@ describe('SCN-96 -- while measuring with the Dual Cursor, a pointer rested on a 
 
 // Section: SCN-59
 
-const NOT_DIAGNOSED: DelayDiagnosticsReport = {
+const NOT_DIAGNOSED: DelayDiagnosisReport = {
   isDiagnosed: false,
   statusDate: null,
   findings: [],
@@ -247,7 +247,7 @@ const NOT_DIAGNOSED: DelayDiagnosticsReport = {
   derivedParentTasks: [],
   delays: [],
 }
-const DIAGNOSED: DelayDiagnosticsReport = { ...NOT_DIAGNOSED, isDiagnosed: true, statusDate: '2027-01-08T00:00:00' }
+const DIAGNOSED: DelayDiagnosisReport = { ...NOT_DIAGNOSED, isDiagnosed: true, statusDate: '2027-01-08T00:00:00' }
 const NO_TASKS = { tasks: [] } as unknown as ScheduleData
 
 type Word = { readonly ja: string; readonly en: string }
@@ -261,9 +261,9 @@ const summaryWord = (part: string): Word => {
   return found.text
 }
 
-const windowSummaryOf = (report: DelayDiagnosticsReport, language: 'ja' | 'en'): readonly string[] => {
+const windowSummaryOf = (report: DelayDiagnosisReport, language: 'ja' | 'en'): readonly string[] => {
   const session = { screen: { screenLanguage: language } } as unknown as ScreenSession
-  const view = delayDiagnosticsReportFromWindow(session, OPENED_DELAY_DIAGNOSTICS_REPORT, NO_ROW_CHECKED, report, NO_TASKS, {
+  const view = delayDiagnosisReportFromWindow(session, OPENED_DELAY_DIAGNOSIS_REPORT, NO_ROW_CHECKED, report, NO_TASKS, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 0,
   })
@@ -271,8 +271,8 @@ const windowSummaryOf = (report: DelayDiagnosticsReport, language: 'ja' | 'en'):
   return view.summary.map((one) => one.text)
 }
 
-const markdownOf = (report: DelayDiagnosticsReport, language: 'ja' | 'en'): string =>
-  delayDiagnosticsReportMarkdownOf(OPENED_DELAY_DIAGNOSTICS_REPORT, NO_ROW_CHECKED, report, NO_TASKS, language, {
+const markdownOf = (report: DelayDiagnosisReport, language: 'ja' | 'en'): string =>
+  delayDiagnosisReportMarkdownOf(OPENED_DELAY_DIAGNOSIS_REPORT, NO_ROW_CHECKED, report, NO_TASKS, language, {
     documentName: 'Plan',
     madeAt: '2027/01/08 09:00',
   })

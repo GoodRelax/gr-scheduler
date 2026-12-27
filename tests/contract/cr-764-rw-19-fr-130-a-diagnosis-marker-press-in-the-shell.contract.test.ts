@@ -149,7 +149,7 @@ interface ReportSeen {
 }
 
 const reportOf = (stage: WindowStage): ReportSeen | null =>
-  ((stage.last() as unknown as { delayDiagnosticsReport?: ReportSeen | null }).delayDiagnosticsReport ?? null)
+  ((stage.last() as unknown as { delayDiagnosisReport?: ReportSeen | null }).delayDiagnosisReport ?? null)
 const needReport = (stage: WindowStage): ReportSeen => {
   const found = reportOf(stage)
   if (found === null) throw new Error('the report window is not described')

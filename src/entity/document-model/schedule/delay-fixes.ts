@@ -4,7 +4,7 @@
 // @purity    pure
 
 import { dayOf, isDateWithoutTime, textOfDay, textOfInstant } from './calendar-day'
-import { diagnoseDelay, groupBy, type DelayDiagnosticsReport, type DelayFinding, type FindingReason } from './delay-diagnostics'
+import { diagnoseDelay, groupBy, type DelayDiagnosisReport, type DelayFinding, type FindingReason } from './delay-diagnosis'
 import type { DocumentSettings } from '../document-settings/document-settings'
 import { taskMapOf, withPredecessorLinks, withoutDependencyAt } from './schedule'
 import type { Project, ScheduleData, Task } from './schedule-entities'
@@ -517,7 +517,7 @@ function withheldChainsOf(settled: readonly FixProposalRow[], discovered: readon
 /** @purity pure */
 export function proposeDelayFixes(
   document: FixedDocument,
-  report: DelayDiagnosticsReport,
+  report: DelayDiagnosisReport,
   checks: readonly DelayFixCheck[],
 ): readonly FixProposalRow[] {
   if (!report.isDiagnosed) return []

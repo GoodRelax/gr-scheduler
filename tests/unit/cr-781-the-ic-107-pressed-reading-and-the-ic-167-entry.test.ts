@@ -6,9 +6,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { appHeaderItemsFromDocument } from '../../src/adapter/screen-renderer/app-header-items'
-import { delayDiagnosticsReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnostics-report'
-import { OPENED_DELAY_DIAGNOSTICS_REPORT, type ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
-import type { DelayDiagnosticsReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
+import { delayDiagnosisReportFromWindow } from '../../src/adapter/screen-renderer/delay-diagnosis-report'
+import { OPENED_DELAY_DIAGNOSIS_REPORT, type ScreenViewReadings } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { DelayDiagnosisReport, ScheduleData } from '../../src/entity/document-model/schedule/schedule'
 import { SETTINGS_DEFAULTS, type DocumentSettings } from '../../src/entity/document-model/document-settings/document-settings'
 import { NO_ROW_CHECKED, emptyScreenSession, type ScreenSession, type TableView } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import { specTable } from '../contract/spec-table'
@@ -73,21 +73,21 @@ describe('RW-1 / T-109 IC-107 -- the pressed look is the window being open (S-45
   })
 
   it('with the window open it looks pressed', () => {
-    expect(pressedIc107({ isDelayDiagnosticsReportOpen: true, isDelayDiagnosticsShown: true })).toBe(true)
+    expect(pressedIc107({ isDelayDiagnosisReportOpen: true, isDelayDiagnosisShown: true })).toBe(true)
   })
 
   it('with the window closed and the marks still shown it does not look pressed', () => {
-    expect(pressedIc107({ isDelayDiagnosticsReportOpen: false, isDelayDiagnosticsShown: true })).toBe(false)
+    expect(pressedIc107({ isDelayDiagnosisReportOpen: false, isDelayDiagnosisShown: true })).toBe(false)
   })
 
   it('with nothing shown it does not look pressed', () => {
-    expect(pressedIc107({ isDelayDiagnosticsReportOpen: false, isDelayDiagnosticsShown: false })).toBe(false)
+    expect(pressedIc107({ isDelayDiagnosisReportOpen: false, isDelayDiagnosisShown: false })).toBe(false)
     expect(pressedIc107({})).toBe(false)
   })
 
   it('the open window alone decides: it looks pressed even where the other reading is absent or false', () => {
-    expect(pressedIc107({ isDelayDiagnosticsReportOpen: true })).toBe(true)
-    expect(pressedIc107({ isDelayDiagnosticsReportOpen: true, isDelayDiagnosticsShown: false })).toBe(true)
+    expect(pressedIc107({ isDelayDiagnosisReportOpen: true })).toBe(true)
+    expect(pressedIc107({ isDelayDiagnosisReportOpen: true, isDelayDiagnosisShown: false })).toBe(true)
   })
 })
 
@@ -109,7 +109,7 @@ describe('T-109 -- IC-168 is a row of the report window, standing just before IC
 })
 
 // Why: the smallest report that gives the window something to draw; the cases below read only the entries of the RW-3 line.
-const REPORT: DelayDiagnosticsReport = {
+const REPORT: DelayDiagnosisReport = {
   isDiagnosed: true,
   statusDate: '2026-01-02T00:00:00',
   findings: [],
@@ -142,7 +142,7 @@ const SCHEDULE = {
 const NO_VIEW: TableView = { ...NO_ROW_CHECKED, columnFilters: [] }
 
 const viewIn = (language: Language) =>
-  delayDiagnosticsReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSTICS_REPORT, NO_VIEW, REPORT, SCHEDULE, {
+  delayDiagnosisReportFromWindow(sessionIn(language), OPENED_DELAY_DIAGNOSIS_REPORT, NO_VIEW, REPORT, SCHEDULE, {
     canvas: { x: 0, y: 40, width: 1000, height: 600 },
     textSizeStep: 1,
   })

@@ -52,7 +52,7 @@ import {
 import { exportPng, exportSvg, type ExportScene, type Rasterizer } from '../../adapter/image-exporter/image-exporter'
 import {
   DEFAULT_TASK_GROUP_NAME,
-  DELAY_DIAGNOSTICS_REPORT_EXTENSION,
+  DELAY_DIAGNOSIS_REPORT_EXTENSION,
   DELAY_FIX_LOG_EXTENSION,
   delayFixBackupFileNameOf,
   exportFileNameOf,
@@ -518,7 +518,7 @@ async function writeDelayFile(
   const writing = await store.writeChosenFile({
     bytes: new TextEncoder().encode(writeForm.text),
     suggestedFileName: writeForm.suggestedFileName,
-    extension: writeForm.kind === 'delayReportExport' ? DELAY_DIAGNOSTICS_REPORT_EXTENSION : DELAY_FIX_LOG_EXTENSION,
+    extension: writeForm.kind === 'delayReportExport' ? DELAY_DIAGNOSIS_REPORT_EXTENSION : DELAY_FIX_LOG_EXTENSION,
     isBecomingOpenedFile: false,
     askToWriteOver: flow.askToWriteOverOtherFile,
   })

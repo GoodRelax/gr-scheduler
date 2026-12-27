@@ -9,7 +9,7 @@ import {
   diagnoseDelay,
   proposeDelayFixes,
   workingCalendarOf,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type DelayFixCheck,
   type ScheduleData,
 } from '../../src/entity/document-model/schedule/schedule'
@@ -111,7 +111,7 @@ describe('IMPS-2066 -- the Delay Diagnosis report is the report built without th
   })
 
   it('Given the measuring document When the fixes are proposed with no row checked and with every row checked Then the fix rows are the recorded rows, letter for letter', () => {
-    const report = diagnoseDelay(measuring, workingCalendarOf(measuring.scheduleData)) as DelayDiagnosticsReport
+    const report = diagnoseDelay(measuring, workingCalendarOf(measuring.scheduleData)) as DelayDiagnosisReport
     const document = measuring as unknown as FixedDocument
     const noneChecked = proposeDelayFixes(document, report, [])
     const checked = proposeDelayFixes(document, report, everyRowChecked(noneChecked))

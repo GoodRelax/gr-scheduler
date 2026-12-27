@@ -73,7 +73,7 @@ const framesOf = (places: readonly ViewPlace[], extra: Partial<DocumentSettings>
     const regions = regionsFromScreen(FULL_HD, settings, 0)
     const drawn = drawnPictureAt({
       schedule: SCHEDULE, settings, regions, taskGroupControlsHeightPx: undefined, selection, dualCursor: null,
-      delayDiagnostics: undefined, parentTaskFamilies: null, shownTaskUids: null,
+      delayDiagnosis: undefined, parentTaskFamilies: null, shownTaskUids: null,
     })
     const inputs: SvgInputs = [
       SCHEDULE, settings, drawn.layout, drawn.geometry, regions, selection, 'screen', emptyScreenSession.screen, null, [], null, null, null, null,

@@ -9,7 +9,7 @@ import {
   diagnoseDelay,
   proposeDelayFixes,
   workingCalendarOf,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type DelayFixCheck,
   type ScheduleData,
 } from '../../src/entity/document-model/schedule/schedule'
@@ -31,13 +31,13 @@ const withTaskWalksCounted = (document: FixedDocument): { readonly document: Fix
   return { document: { ...document, scheduleData }, walks: () => walks }
 }
 
-const diagnosed = (document: FixedDocument): DelayDiagnosticsReport => {
+const diagnosed = (document: FixedDocument): DelayDiagnosisReport => {
   const report = diagnoseDelay(document, workingCalendarOf(document.scheduleData))
   if (!report.isDiagnosed) throw new Error('the measuring document carries no status date')
   return report
 }
 
-const walksOf = (report: DelayDiagnosticsReport, checks: (rows: ReturnType<typeof proposeDelayFixes>) => readonly DelayFixCheck[]): number => {
+const walksOf = (report: DelayDiagnosisReport, checks: (rows: ReturnType<typeof proposeDelayFixes>) => readonly DelayFixCheck[]): number => {
   const counted = withTaskWalksCounted(MEASURING)
   const checked = checks(proposeDelayFixes(MEASURING, report, []))
   const before = counted.walks()

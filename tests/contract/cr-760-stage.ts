@@ -269,7 +269,7 @@ const tableReadOf = (view: unknown, what: string): TableRead => {
 
 export const searchRead = (stage: WindowStage): TableRead => tableReadOf(stage.last().searchPanel, 'the Search Window')
 export const reportRead = (stage: WindowStage): TableRead =>
-  tableReadOf((stage.last() as unknown as { delayDiagnosticsReport: unknown }).delayDiagnosticsReport, 'the report window')
+  tableReadOf((stage.last() as unknown as { delayDiagnosisReport: unknown }).delayDiagnosisReport, 'the report window')
 
 export const cellOfColumn = (read: TableRead, uid: number, column: string): string => {
   const row = read.rows.find((one) => one.uid === uid)

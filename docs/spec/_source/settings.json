@@ -1868,7 +1868,7 @@
      "min": "—",
      "max": "—",
      "note": {
-      "ja": "進捗ステータスマーク（`FR-013`）と再開マーク（`FR-044`）。寸法をズームに追随させない規則は `FR-094` が持つ。遅延診断を出しているあいだは、偽でもマークを描く —— 理由は画面の値 `delayDiagnosticsShown`（表 T-206 の `S-445`、`FR-133`）が持つ。⭐ 既定を真とするのは、利用者が進捗の遅れをすぐに見たいと求めたからである —— 遅れの印（表 T-021 の `PM-4`）はマークの上に出るので、隠すと開いた文書で遅れが見えない"
+      "ja": "進捗ステータスマーク（`FR-013`）と再開マーク（`FR-044`）。寸法をズームに追随させない規則は `FR-094` が持つ。遅延診断を出しているあいだは、偽でもマークを描く —— 理由は画面の値 `delayDiagnosisShown`（表 T-206 の `S-445`、`FR-133`）が持つ。⭐ 既定を真とするのは、利用者が進捗の遅れをすぐに見たいと求めたからである —— 遅れの印（表 T-021 の `PM-4`）はマークの上に出るので、隠すと開いた文書で遅れが見えない"
      },
      "schemaNote": {
       "en": "When the value is true, GRS draws the Resume Marks and the Progress Status Marks."
@@ -6712,7 +6712,7 @@
     {
      "id": "S-445",
      "value": {
-      "ja": "遅延診断を出しているか（`delayDiagnosticsShown`、`FR-133`）"
+      "ja": "遅延診断を出しているか（`delayDiagnosisShown`、`FR-133`）"
      },
      "default": {
       "lit": "false",
@@ -6769,7 +6769,7 @@
     {
      "id": "S-451",
      "value": {
-      "ja": "遅延診断レポートを出しているか（`delayDiagnosticsReportShown`、`FR-134`）"
+      "ja": "遅延診断レポートを出しているか（`delayDiagnosisReportShown`、`FR-134`）"
      },
      "default": {
       "lit": "false",

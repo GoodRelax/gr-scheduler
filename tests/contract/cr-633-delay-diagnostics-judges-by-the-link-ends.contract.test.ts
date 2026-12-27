@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { documentFromJson } from '../../src/adapter/document-codec/json-codec'
 import type { Document } from '../../src/entity/document-model/document/document'
 import * as scheduleEntry from '../../src/entity/document-model/schedule/schedule'
-import type { DelayDiagnosticsReport } from '../../src/entity/document-model/schedule/schedule'
+import type { DelayDiagnosisReport } from '../../src/entity/document-model/schedule/schedule'
 import { specTable, unbroken } from './spec-table'
 import { taskGroupDocument, taskOf } from '../unit/cr-541-stage'
 import { findingReasonRowOfName, markRowOfName } from './cr-919-rows-of-names'
@@ -63,18 +63,18 @@ function documentOf(statusDate: string, rows: readonly Row[]): Document {
 const flatOf = (statusDate: string, tasks: readonly Loose[]): Document =>
   documentOf(statusDate, [{ id: 'r0', parentId: null, tasks }])
 
-function diagnose(document: Document): DelayDiagnosticsReport {
+function diagnose(document: Document): DelayDiagnosisReport {
   return scheduleEntry.diagnoseDelay(document, scheduleEntry.workingCalendarOf(document.scheduleData))
 }
 
-const findingCount = (report: DelayDiagnosticsReport, row: string, uid: number): number =>
+const findingCount = (report: DelayDiagnosisReport, row: string, uid: number): number =>
   report.findings.filter((one) => findingReasonRowOfName(one.findingReason) === row && one.taskUid === uid).length
-const markOf = (report: DelayDiagnosticsReport, uid: number): string | undefined =>
+const markOf = (report: DelayDiagnosisReport, uid: number): string | undefined =>
   ((mark) => (mark === undefined ? undefined : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
 // Why: CR-710 counts the quantities in working minutes (T-314); these cases read them as working days of S-128 minutes.
 const MINUTES_PER_WORKING_DAY = 480
 const inDays = (minutes: number | undefined): number | undefined => (minutes === undefined ? undefined : minutes / MINUTES_PER_WORKING_DAY)
-const terminalDelayOf = (report: DelayDiagnosticsReport, uid: number): number | undefined =>
+const terminalDelayOf = (report: DelayDiagnosisReport, uid: number): number | undefined =>
   inDays(report.endTaskDelays.find((one) => one.taskUid === uid)?.endTaskDelayMinutes)
 
 const P = 300
@@ -229,7 +229,7 @@ describe('CR-633 T-312 VO-5 / FR-136 -- a milestone whose predecessors are all d
 describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the status date', () => {
   // Why: 2027-06-04 is a Friday; the calendar works Monday to Friday. The task is the only one, so it is a terminal
   // and the terminal delay (DX-5) is the working days from its finish to its projected finish.
-  const single = (statusDate: string, task: Loose): DelayDiagnosticsReport =>
+  const single = (statusDate: string, task: Loose): DelayDiagnosisReport =>
     diagnose(flatOf(statusDate, [taskOf(T, { name: 'Work', percentComplete: 40, ...task })]))
 
   // Spec: IMPS-594, IMPS-595
@@ -261,7 +261,7 @@ describe('CR-633 T-313 BD-1 -- a started task ends the remaining days after the 
     expect(terminalDelayOf(report, T)).toBe(0)
   })
 
-  const suspended = (resume: Loose): DelayDiagnosticsReport =>
+  const suspended = (resume: Loose): DelayDiagnosisReport =>
     single(F(5, 19), { start: S(5, 10), finish: F(5, 14), actualStart: S(5, 10), stop: F(5, 11), ...resume })
 
   it('PS-4: a resume after the status date counts the 3 remaining days from it -- ends 05-26', () => {

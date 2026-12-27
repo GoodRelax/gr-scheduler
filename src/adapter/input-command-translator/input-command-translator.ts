@@ -210,7 +210,7 @@ export interface InputContext {
   readonly isTextEntryFocused?: boolean
   readonly focusedWindow?: WindowName | null
   readonly isFocusInPropertiesPanel?: boolean
-  readonly delayDiagnosticsReport?: {
+  readonly delayDiagnosisReport?: {
     readonly shown: 'normal' | 'minimized' | 'maximized'
     readonly isInFront: boolean
     readonly markedRowTaskUid?: number | null

@@ -9,7 +9,7 @@ import {
   diagnoseDelay,
   proposeDelayFixes,
   workingCalendarOf,
-  type DelayDiagnosticsReport,
+  type DelayDiagnosisReport,
   type DelayFixCheck,
   type FixProposalRow as DelayFixRow,
 } from '../../src/entity/document-model/schedule/schedule'
@@ -105,14 +105,14 @@ function documentOf(groups: readonly GroupSpec[], tasks: readonly TaskSpec[]): D
   return opened.document
 }
 
-const diagnose = (document: Document): DelayDiagnosticsReport => diagnoseDelay(document, workingCalendarOf(document.scheduleData))
+const diagnose = (document: Document): DelayDiagnosisReport => diagnoseDelay(document, workingCalendarOf(document.scheduleData))
 
 const proposalsOf = (document: Document, checks: readonly DelayFixCheck[] = []): readonly DelayFixRow[] =>
   proposeDelayFixes(document, diagnose(document), checks)
 
-const wallsOf = (report: DelayDiagnosticsReport, row: string) => report.diagnosisBlockers.filter((one) => causeRowOfName(one.causeType) === row)
-const markerOf = (report: DelayDiagnosticsReport, uid: number) => ((mark) => (mark === undefined ? null : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
-const findingsOf = (report: DelayDiagnosticsReport, row: string, uid?: number) =>
+const wallsOf = (report: DelayDiagnosisReport, row: string) => report.diagnosisBlockers.filter((one) => causeRowOfName(one.causeType) === row)
+const markerOf = (report: DelayDiagnosisReport, uid: number) => ((mark) => (mark === undefined ? null : markRowOfName(mark)))(report.diagnosisMarks.find((one) => one.taskUid === uid)?.diagnosisMark)
+const findingsOf = (report: DelayDiagnosisReport, row: string, uid?: number) =>
   report.findings.filter((one) => findingReasonRowOfName(one.findingReason) === row && (uid === undefined || one.taskUid === uid))
 const fixRowsOf = (rows: readonly DelayFixRow[], findingReason: string) => rows.filter((one) => one.findingReason === findingReason)
 

@@ -15,15 +15,15 @@ import {
 import type { HumanInput, PointerPress } from '../../adapter/input-command-translator/input-command-translator'
 import {
   DEFAULT_WINDOW_PLACE,
-  DELAY_DIAGNOSTICS_REPORT_SURFACE,
+  DELAY_DIAGNOSIS_REPORT_SURFACE,
   DISPLAYED_WINDOWS,
   DISPLAY_OF,
   HOLIDAY_SETTINGS_SURFACE,
-  OPENED_DELAY_DIAGNOSTICS_REPORT,
+  OPENED_DELAY_DIAGNOSIS_REPORT,
   OPENED_RESOURCE_LIST,
   RESOURCE_LIST_SURFACE,
   SEARCH_PANEL_SURFACE,
-  delayDiagnosticsReportWithInput,
+  delayDiagnosisReportWithInput,
   displayEventsBetween,
   grabbedShown,
   grabbedWindowBox,
@@ -43,7 +43,7 @@ import {
   withHolidaySettings,
   withTableWindowRaised,
   withTableWindows,
-  type DelayDiagnosticsReportWindow,
+  type DelayDiagnosisReportWindow,
   type Handed,
   type HeldPlaces,
   type HolidaySettingsWindowState,
@@ -56,10 +56,10 @@ import {
   delayFixTablesKeeper,
   withoutDelayFixes,
   type DelayFixTables,
-} from './delay-diagnostics-report-window'
+} from './delay-diagnosis-report-window'
 import { tableWindowReopened, type ResourceListWindow } from './resource-list-window'
 import type { ShownTasksHold } from './shown-tasks-hold'
-import { proposalsNotIssuedSinceRun, type FixLogSource, type HeldDelayDiagnostics } from './delay-diagnostics-hold'
+import { proposalsNotIssuedSinceRun, type FixLogSource, type HeldDelayDiagnosis } from './delay-diagnosis-hold'
 import { SEARCH_FILTER_ENTRY } from './shell-answers-on-entry-release'
 import type { ScreenLink, ScreenWiring } from './frame-loop'
 
@@ -68,7 +68,7 @@ export type WindowGrab = NonNullable<ScreenPart['windowGrab']>
 // Why: read while the module loads, so kept beside their reader; in ScreenRenderer a sibling still loading would read them unset.
 export const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow | undefined } = {
   [SEARCH_PANEL_SURFACE]: 'searchWindow',
-  [DELAY_DIAGNOSTICS_REPORT_SURFACE]: 'delayDiagnosisReportWindow',
+  [DELAY_DIAGNOSIS_REPORT_SURFACE]: 'delayDiagnosisReportWindow',
   [RESOURCE_LIST_SURFACE]: 'resourceListWindow',
   [HOLIDAY_SETTINGS_SURFACE]: 'holidaySettings',
 }
@@ -76,7 +76,7 @@ export const TABLE_WINDOW_OF_SURFACE: { readonly [surface: string]: ToolWindow |
 const STARTING_PLACES: HeldPlaces = {
   searchPanel: emptySearchPanelSession,
   helpModal: DEFAULT_WINDOW_PLACE,
-  delayDiagnosisReport: placeOf(OPENED_DELAY_DIAGNOSTICS_REPORT),
+  delayDiagnosisReport: placeOf(OPENED_DELAY_DIAGNOSIS_REPORT),
   resourceList: placeOf(OPENED_RESOURCE_LIST),
   holidaySettings: { isInFront: true, place: DEFAULT_WINDOW_PLACE },
   closeOnlyTitledSurface: null,
@@ -111,7 +111,7 @@ function placesHeldWith(screen: ScreenLink) {
 
 type ResourceListInput = ReturnType<NonNullable<ScreenWiring['takeResourceListInput']>>
 
-type ReportInput = ReturnType<NonNullable<ScreenWiring['takeDelayDiagnosticsReportInput']>>
+type ReportInput = ReturnType<NonNullable<ScreenWiring['takeDelayDiagnosisReportInput']>>
 
 interface TypedTable<W> {
   readonly window: W | null
@@ -121,12 +121,12 @@ interface TypedTable<W> {
 // Spec: RW-3, RW-8, SV-7, UN-20
 /** @purity pure */
 function reportWithInput(
-  window: DelayDiagnosticsReportWindow | null,
+  window: DelayDiagnosisReportWindow | null,
   view: TableView,
   input: ReportInput | undefined,
   fixTables?: DelayFixTables,
-): TypedTable<DelayDiagnosticsReportWindow> {
-  return delayDiagnosticsReportWithInput(window, view, input, fixTables)
+): TypedTable<DelayDiagnosisReportWindow> {
+  return delayDiagnosisReportWithInput(window, view, input, fixTables)
 }
 
 // Spec: RO-3, SV-7, RQ-1, UN-20
@@ -148,7 +148,7 @@ function windowPlacesAfterTyping(
   fixTablesOf: () => DelayFixTables | undefined = () => undefined,
 ): { readonly places: WindowPlaces; readonly views: TableViewChanges } {
   const searchPanel = searchPanelWithTypedWord(held.searchPanel, screen?.surface)
-  const reportInput = screen?.takeDelayDiagnosticsReportInput?.()
+  const reportInput = screen?.takeDelayDiagnosisReportInput?.()
   const isHeadingPressed = reportInput?.changes.some((change) => change.kind === 'shown' && change.isHeading === true) === true
   const report = reportWithInput(held.delayDiagnosisReport, views.delayDiagnosisReportWindow, reportInput, isHeadingPressed ? fixTablesOf() : undefined)
   const list = resourceListWithInput(held.resourceList, views.resourceListWindow, screen?.takeResourceListInput?.())
@@ -160,7 +160,7 @@ function windowPlacesAfterTyping(
 
 // Spec: WB-6, RW-1, S-451, SQ-5
 /** @purity pure */
-function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnostics, 'toldReport' | 'drawing'> | null, drawnTaskUids: ReadonlySet<number> | null, fixTablesOf: () => DelayFixTables | undefined) {
+function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnosis, 'toldReport' | 'drawing'> | null, drawnTaskUids: ReadonlySet<number> | null, fixTablesOf: () => DelayFixTables | undefined) {
   const window = held.delayDiagnosisReport
   const report = diagnostics?.toldReport ?? null
   return {
@@ -169,7 +169,7 @@ function windowReadingsOf(held: WindowPlaces, diagnostics: Pick<HeldDelayDiagnos
     holidaySettings: held.holidaySettings,
     drawnTaskUids,
     windowPlaces: { helpModal: held.helpModal, closeOnlyTitledSurface: held.closeOnlyTitledSurface },
-    delayDiagnosticsReport: window === null || report === null ? null : { window, report, fixTables: fixTablesOf() },
+    delayDiagnosisReport: window === null || report === null ? null : { window, report, fixTables: fixTablesOf() },
     diagnosedMarkers: diagnostics?.drawing.symbolByUid,
   }
 }
@@ -183,7 +183,7 @@ function tableWindowsHeldIn(held: ReturnType<typeof placesHeldWith>) {
   return {
     // Spec: DX-11, DX-12, RW-16
     /** @purity non-pure */
-    fixTablesNow(diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'fixLogAtRun'> | null, fixLog: FixLogSource): DelayFixTables | undefined {
+    fixTablesNow(diagnostics: Pick<HeldDelayDiagnosis, 'of' | 'report' | 'fixLogAtRun'> | null, fixLog: FixLogSource): DelayFixTables | undefined {
       const window = read().delayDiagnosisReport
       if (diagnostics === null || window === null) return undefined
       const log = fixLog.readDelayFixLog?.() ?? []
@@ -192,16 +192,16 @@ function tableWindowsHeldIn(held: ReturnType<typeof placesHeldWith>) {
     },
     searchPanel: (): SearchPanelSession => read().searchPanel,
     holdSearchPanel: (panel: SearchPanelSession): void => write({ ...read(), searchPanel: panel }),
-    report: (): DelayDiagnosticsReportWindow | null => read().delayDiagnosisReport,
-    holdReport: (report: DelayDiagnosticsReportWindow | null): void => write(withTableWindows(read(), report, read().resourceList)),
-    reopenedReport: (): DelayDiagnosticsReportWindow =>
-      read().delayDiagnosisReport ?? { ...withoutDelayFixes(tableWindowReopened(null, rememberedOf(held.places().delayDiagnosisReport), OPENED_DELAY_DIAGNOSTICS_REPORT)), markedRow: null },
+    report: (): DelayDiagnosisReportWindow | null => read().delayDiagnosisReport,
+    holdReport: (report: DelayDiagnosisReportWindow | null): void => write(withTableWindows(read(), report, read().resourceList)),
+    reopenedReport: (): DelayDiagnosisReportWindow =>
+      read().delayDiagnosisReport ?? { ...withoutDelayFixes(tableWindowReopened(null, rememberedOf(held.places().delayDiagnosisReport), OPENED_DELAY_DIAGNOSIS_REPORT)), markedRow: null },
     // Spec: RW-1, RW-19, FR-130
     // Why: the diagnosis goes on, so the fix picks and the marked row come back with the window (RW-16).
-    shownReport: (): DelayDiagnosticsReportWindow =>
-      tableWindowReopened(read().delayDiagnosisReport, rememberedOf(held.places().delayDiagnosisReport), OPENED_DELAY_DIAGNOSTICS_REPORT),
+    shownReport: (): DelayDiagnosisReportWindow =>
+      tableWindowReopened(read().delayDiagnosisReport, rememberedOf(held.places().delayDiagnosisReport), OPENED_DELAY_DIAGNOSIS_REPORT),
     /** @purity non-pure */
-    keepMarkWithin<D extends Pick<HeldDelayDiagnostics, 'reportTaskUids'>>(diagnostics: D): D {
+    keepMarkWithin<D extends Pick<HeldDelayDiagnosis, 'reportTaskUids'>>(diagnostics: D): D {
       const report = read().delayDiagnosisReport
       const uid = report?.markedRow?.taskUid
       if (report != null && uid !== undefined && !diagnostics.reportTaskUids.has(uid)) write(withTableWindows(read(), { ...report, markedRow: null }, read().resourceList))
@@ -234,7 +234,7 @@ export function heldWindowsOf(shownTasks: () => Pick<ShownTasksHold, 'views'>, s
       return typed.views
     },
     /** @purity non-pure */
-    readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnostics, 'of' | 'report' | 'toldReport' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
+    readings(session: ScreenSession, diagnostics: Pick<HeldDelayDiagnosis, 'of' | 'report' | 'toldReport' | 'drawing' | 'fixLogAtRun'> | null, drawn: ReadonlySet<number> | null, fixLog: FixLogSource = {}) {
       const isSearchPanelShown = session.screen.currentSearchPanelDisplayState.kind !== 'hidden'
       write(withFrontTableWindowSettled(read(), isSearchPanelShownBefore, isSearchPanelShown))
       isSearchPanelShownBefore = isSearchPanelShown

@@ -42,7 +42,7 @@ const DISPLAY_SCALE_DOWN_ENTRY: IconId = 'IC-104'
 const DISPLAY_SCALE_UP_ENTRY: IconId = 'IC-105'
 const DOCUMENT_SETTINGS_ENTRY: IconId = 'IC-17'
 const AGENT_API_ENTRY: IconId = 'IC-20'
-const DELAY_DIAGNOSTICS_ENTRY: IconId = 'IC-107'
+const DELAY_DIAGNOSIS_ENTRY: IconId = 'IC-107'
 const SEARCH_ENTRY: IconId = 'IC-117'
 
 const NO_WORDS = ''
@@ -140,8 +140,8 @@ function commandStateOf(
     case AGENT_API_ENTRY:
       return { isEnabled: true, isPressed: agentApiLinkOf(session, readings) === 'linked' }
 
-    case DELAY_DIAGNOSTICS_ENTRY:
-      return { isEnabled: true, isPressed: readings.isDelayDiagnosticsReportOpen === true }
+    case DELAY_DIAGNOSIS_ENTRY:
+      return { isEnabled: true, isPressed: readings.isDelayDiagnosisReportOpen === true }
 
     default:
       return USABLE_AND_OFF
@@ -179,7 +179,7 @@ function commandItemFor(
 /** @purity pure */
 function scheduleFilterMarkOf(icon: IconId, settings: DocumentSettings): Pick<CommandItem, 'isScheduleFilterApplied'> {
   const isSearchFiltered = icon === SEARCH_ENTRY && isScheduleFilterAppliedIn(settings, 'searchWindow')
-  const isReportFiltered = icon === DELAY_DIAGNOSTICS_ENTRY && isScheduleFilterAppliedIn(settings, 'delayDiagnosisReportWindow')
+  const isReportFiltered = icon === DELAY_DIAGNOSIS_ENTRY && isScheduleFilterAppliedIn(settings, 'delayDiagnosisReportWindow')
   return isSearchFiltered || isReportFiltered ? { isScheduleFilterApplied: true } : {}
 }
 

@@ -27,8 +27,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `Assignment` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Assignment` | PI-1 | 型。 |
 | `BaselineTask` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#BaselineTask` | PI-1 | 型。 |
 | `blankTaskStyle` | entry | function | `src/entity/document-model/schedule/schedule.ts#blankTaskStyle` | PI-1 | 色も形も誰も選んでいない `Task` の見た目 —— テーマの塗りと線、1 px の線、その種の既定の形（`AT-100`・`AT-101`） |
-| `blockerRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#blockerRowOf` | PI-1 | 診断阻害の原因の別（`AV-30` の `causeType`）から 表 T-316 の行（`DW-1`〜`DW-3`）を返す。 |
-| `Bottleneck` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#Bottleneck` | PI-1 | 型。 |
+| `blockerRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#blockerRowOf` | PI-1 | 診断阻害の原因の別（`AV-30` の `causeType`）から 表 T-316 の行（`DW-1`〜`DW-3`）を返す。 |
+| `Bottleneck` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Bottleneck` | PI-1 | 型。 |
 | `bySiblingIndex` | entry | function | `src/entity/document-model/schedule/schedule-invariants.ts#bySiblingIndex` | PI-1 | 兄弟のタスクグループの並びの比べ方 —— `siblingIndex` の小さい順、持たないものは後ろに配列の順（`AT-55`） |
 | `Calendar` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Calendar` | PI-1 | 型。 |
 | `CalendarDay` | entry | interface | `src/entity/document-model/schedule/calendar-day.ts#CalendarDay` | PI-1 | 型。 |
@@ -45,7 +45,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `commentBoxShownDateOf` | entry | function | `src/entity/document-model/schedule/schedule-search.ts#commentBoxShownDateOf` | PI-1 | コメントボックスの線先が今立つ所の日時（吸着していれば吸着先のその点、していなければ自由点の `dateTime`、`FR-019`）。 |
 | `CommentBoxStyle` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#CommentBoxStyle` | PI-1 | 型。 |
 | `compareDays` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#compareDays` | PI-1 | 2 つの日の前後 |
-| `compareDelayFixRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#compareDelayFixRows` | PI-1 | 修正案の行の既定の並びの比べ方（表 T-374） |
+| `compareDelayFixRows` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#compareDelayFixRows` | PI-1 | 修正案の行の既定の並びの比べ方（表 T-374） |
 | `completedCustomColor` | entry | function | `src/entity/document-model/schedule/stored-color.ts#completedCustomColor` | -- | function completedCustomColor(color: CustomColor): CustomColor |
 | `convertedDateTimeOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#convertedDateTimeOf` | PI-1 | 日時か日付の字を、行き先の UTC の差の時刻の字（`YYYY-MM-DDTHH:MM:SS`、日付だけの字は `YYYY-MM-DD`）に 1 度だけ換算し、`DateTimeConversion` で返す純粋な関数。 |
 | `CustomColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#CustomColor` | -- | type CustomColor = Extract<Color, { readonly type: 'custom' }> |
@@ -70,56 +70,56 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `defaultFinishTimeOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#defaultFinishTimeOf` | PI-1 | 文書の既定の終了時刻。 |
 | `defaultStartTimeOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#defaultStartTimeOf` | PI-1 | 文書の既定の開始時刻。 |
 | `DELAY_FIX_KINDS` | entry | const | `src/entity/document-model/schedule/delay-fixes.ts#DELAY_FIX_KINDS` | PI-1 | 表 T-373 の修正方法を、表 T-374 の既定の並びの順に並べたもの |
-| `DELAY_REPORT_STATUSES` | entry | const | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DELAY_REPORT_STATUSES` | PI-1 | 表 T-347 の `DT-1` のステータスを、表の順に並べたもの。 |
-| `DelayContribution` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayContribution` | PI-1 | 型。 |
-| `DelayDiagnosticsReport` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayDiagnosticsReport` | PI-1 | 型。 |
-| `delayDiagnosticsReportMarkdown` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayDiagnosticsReportMarkdown` | PI-1 | 遅延診断レポートを Markdown の文字列 1 つにする（表 T-346 の `RW-6`）。 |
-| `delayDiagnosticsReportRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayDiagnosticsReportRows` | PI-1 | 遅延診断レポートの表（表 T-347）の行を、`AM-19` と同じレポートから、`DT-1` の順・`Task.start`・`Task.uid` の既定の並びで作る（`FR-134`）。 |
-| `DelayFinding` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayFinding` | PI-1 | 型。 |
+| `DELAY_REPORT_STATUSES` | entry | const | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DELAY_REPORT_STATUSES` | PI-1 | 表 T-347 の `DT-1` のステータスを、表の順に並べたもの。 |
+| `DelayContribution` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DelayContribution` | PI-1 | 型。 |
+| `DelayDiagnosisReport` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DelayDiagnosisReport` | PI-1 | 型。 |
+| `delayDiagnosisReportMarkdown` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayDiagnosisReportMarkdown` | PI-1 | 遅延診断レポートを Markdown の文字列 1 つにする（表 T-346 の `RW-6`）。 |
+| `delayDiagnosisReportRows` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayDiagnosisReportRows` | PI-1 | 遅延診断レポートの表（表 T-347）の行を、`AM-19` と同じレポートから、`DT-1` の順・`Task.start`・`Task.uid` の既定の並びで作る（`FR-134`）。 |
+| `DelayFinding` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DelayFinding` | PI-1 | 型。 |
 | `DelayFixCheck` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixCheck` | PI-1 | 型。 |
 | `DelayFixChoice` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoice` | PI-1 | 型。 |
 | `DelayFixChoiceWord` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixChoiceWord` | PI-1 | 型。 |
-| `delayFixColumnsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixColumnsOf` | PI-1 | 修正案の表と修正の記録の表それぞれの欄（表 T-374 の行 ID）を、左からの順で返す |
+| `delayFixColumnsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixColumnsOf` | PI-1 | 修正案の表と修正の記録の表それぞれの欄（表 T-374 の行 ID）を、左からの順で返す |
 | `DelayFixCommand` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixCommand` | PI-1 | 型。 |
 | `delayFixCommands` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixCommands` | PI-1 | チェックの入った修正案の行から、1 つのバッチとして発行する命令の列を作る（`FR-155`、表 T-027 の `UN-21`） |
 | `DelayFixKind` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixKind` | PI-1 | 型。 |
 | `DelayFixLink` | entry | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixLink` | PI-1 | 型。 |
-| `delayFixLogCells` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogCells` | PI-1 | 修正の記録の 1 行を、表 T-374 の書き方の文字列の列にする |
-| `delayFixLogRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogRowsInOrder` | PI-1 | 修正の記録の行を 表 T-374 の既定の並び（直した日時の新しい順 → バッチの中の順）にする |
+| `delayFixLogCells` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixLogCells` | PI-1 | 修正の記録の 1 行を、表 T-374 の書き方の文字列の列にする |
+| `delayFixLogRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixLogRowsInOrder` | PI-1 | 修正の記録の行を 表 T-374 の既定の並び（直した日時の新しい順 → バッチの中の順）にする |
 | `delayFixLogRowsOf` | entry | function | `src/entity/document-model/schedule/delay-fixes.ts#delayFixLogRowsOf` | PI-1 | 発行したバッチの行から、修正の記録の行（表 T-317 の `DX-12`）を作る |
-| `delayFixLogTsv` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixLogTsv` | PI-1 | 遅延診断レポートの修正の記録を `.tsv` の文字列 1 つにする（表 T-346 の `RW-20`）。 |
-| `DelayFixMarkdown` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixMarkdown` | PI-1 | 型。 |
-| `DelayFixMarkdownSection` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixMarkdownSection` | PI-1 | 型。 |
+| `delayFixLogTsv` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixLogTsv` | PI-1 | 遅延診断レポートの修正の記録を `.tsv` の文字列 1 つにする（表 T-346 の `RW-20`）。 |
+| `DelayFixMarkdown` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayFixMarkdown` | PI-1 | 型。 |
+| `DelayFixMarkdownSection` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayFixMarkdownSection` | PI-1 | 型。 |
 | `DelayFixPlacement` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixPlacement` | -- | type DelayFixPlacement = \| { readonly progressStatus: 'notStarted' } \| ({ readonly progressStatus: 'inProgress' \| 'suspendedWithoutResumeDate'; readonly stop... |
 | `DelayFixPropertyField` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixPropertyField` | -- | type DelayFixPropertyField = keyof typeof PROPERTY_ROW_OF_FIELD |
-| `delayFixProposalCells` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixProposalCells` | PI-1 | 修正案の 1 行を、表 T-374 の書き方の文字列の列にする（表 T-346 の `RW-6` の Markdown にも使う） |
-| `delayFixProposalRows` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixProposalRows` | PI-1 | 修正案の行を 表 T-374 の既定の並びにし、連鎖の行を元の行のすぐ下に置く |
+| `delayFixProposalCells` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixProposalCells` | PI-1 | 修正案の 1 行を、表 T-374 の書き方の文字列の列にする（表 T-346 の `RW-6` の Markdown にも使う） |
+| `delayFixProposalRows` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixProposalRows` | PI-1 | 修正案の行を 表 T-374 の既定の並びにし、連鎖の行を元の行のすぐ下に置く |
 | `DelayFixRefusal` | entry | type | `src/entity/document-model/schedule/delay-fixes.ts#DelayFixRefusal` | -- | type DelayFixRefusal = 'readOnly' |
-| `delayFixRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixRowsInOrder` | PI-1 | 修正案の行を渡された比べ方で並べ、連鎖の行を元の行から離さない（表 T-374） |
+| `delayFixRowsInOrder` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixRowsInOrder` | PI-1 | 修正案の行を渡された比べ方で並べ、連鎖の行を元の行から離さない（表 T-374） |
 | `DelayFixValue` | entry | type | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixValue` | PI-1 | 型。 |
-| `delayFixValueText` | entry | function | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#delayFixValueText` | PI-1 | 表 T-374 の `FM-7` の書き方で値を文字列にする |
-| `DelayFixWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayFixWords` | PI-1 | 型。 |
-| `DelayQuantities` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayQuantities` | PI-1 | 型。 |
-| `DelayReportDates` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportDates` | -- | interface DelayReportDates |
-| `DelayReportFilter` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportFilter` | -- | interface DelayReportFilter |
-| `DelayReportReason` | entry | type | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportReason` | PI-1 | 表 T-347 の `DT-7`（理由）に入れる値の型 |
-| `DelayReportRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportRow` | PI-1 | 表 T-347 の行ごとの値の型 |
-| `DelayReportStatus` | entry | type | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportStatus` | PI-1 | 表 T-347 の `DT-1` のステータスの型 —— 表 T-315 の `DG-1` 〜 `DG-4`、指摘、確定 |
-| `DelayReportTextRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportTextRow` | -- | interface DelayReportTextRow |
-| `DelayReportWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportWords` | PI-1 | `delayDiagnosticsReportMarkdown` に渡す語の型（表 T-346 の `RW-6`） |
+| `delayFixValueText` | entry | function | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#delayFixValueText` | PI-1 | 表 T-374 の `FM-7` の書き方で値を文字列にする |
+| `DelayFixWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayFixWords` | PI-1 | 型。 |
+| `DelayQuantities` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DelayQuantities` | PI-1 | 型。 |
+| `DelayReportDates` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportDates` | -- | interface DelayReportDates |
+| `DelayReportFilter` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportFilter` | -- | interface DelayReportFilter |
+| `DelayReportReason` | entry | type | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportReason` | PI-1 | 表 T-347 の `DT-7`（理由）に入れる値の型 |
+| `DelayReportRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportRow` | PI-1 | 表 T-347 の行ごとの値の型 |
+| `DelayReportStatus` | entry | type | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportStatus` | PI-1 | 表 T-347 の `DT-1` のステータスの型 —— 表 T-315 の `DG-1` 〜 `DG-4`、指摘、確定 |
+| `DelayReportTextRow` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportTextRow` | -- | interface DelayReportTextRow |
+| `DelayReportWords` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportWords` | PI-1 | `delayDiagnosisReportMarkdown` に渡す語の型（表 T-346 の `RW-6`） |
 | `delayStart` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayStart` | -- | function delayStart(task: Task): { readonly progressStatus: DelayedProgressStatus; readonly from: string \| undefined } \| null |
 | `delayWorkingDays` | entry | function | `src/entity/document-model/schedule/task-delay.ts#delayWorkingDays` | PI-1 | 表 T-021b の起点と終点 |
-| `DerivedParentTask` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DerivedParentTask` | PI-1 | 型。 |
-| `diagnoseDelay` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#diagnoseDelay` | PI-1 | 遅延診断のレポート（表 T-317）を作る。 |
+| `DerivedParentTask` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DerivedParentTask` | PI-1 | 型。 |
+| `diagnoseDelay` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#diagnoseDelay` | PI-1 | 遅延診断のレポート（表 T-317）を作る。 |
 | `diagnosedMarkerRowsOf` | entry | function | `src/entity/document-model/schedule/bottleneck-detection.ts#diagnosedMarkerRowsOf` | PI-1 | 遅延診断を出しているあいだタスクグループレーンズに描く 表 T-315 の行（`DG-1` 〜 `DG-3`）を、`Task.uid` ごとに求める（`FR-133`）。 |
-| `DiagnosisBlocker` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisBlocker` | PI-1 | 型。 |
+| `DiagnosisBlocker` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#DiagnosisBlocker` | PI-1 | 型。 |
 | `earliestPlanStartDayOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#earliestPlanStartDayOf` | PI-1 | 全体日程シフトの最初のタスクの開始日（表 T-379 の `WH-1`）—— `Task` の予定の開始を開始の側で読んだ、いちばん早い日。 |
 | `edgeInstantOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#edgeInstantOf` | PI-1 | タスクグループレーンズに描く端（予定バー・実績バーの左右の端、期限、変更前の予定の輪郭の左右の端）が時間軸に立つ瞬間（分）。 |
-| `EndTaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EndTaskDelay` | PI-1 | 型。 |
+| `EndTaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#EndTaskDelay` | PI-1 | 型。 |
 | `EntityRows` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#EntityRows` | -- | interface EntityRows |
 | `Exception` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Exception` | PI-1 | 型。 |
-| `FindingReason` | entry | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingReason` | PI-1 | 型。 |
-| `findingReasonRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#findingReasonRowOf` | PI-1 | 指摘の観点の名から 表 T-310・T-311・T-312 の行を返す。 |
+| `FindingReason` | entry | type | `src/entity/document-model/schedule/delay-diagnosis.ts#FindingReason` | PI-1 | 型。 |
+| `findingReasonRowOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#findingReasonRowOf` | PI-1 | 指摘の観点の名から 表 T-310・T-311・T-312 の行を返す。 |
 | `finishSideDayFrom` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#finishSideDayFrom` | PI-1 | `finishSideDayOf` と同じ日を、読み手が既に読んだその字の日（`dayOf` の答え）から数える。 |
 | `finishSideDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#finishSideDayOf` | PI-1 | 終了の側の日時が落ちる日。 |
 | `FixLogRow` | entry | interface | `src/entity/document-model/schedule/delay-fixes.ts#FixLogRow` | PI-1 | 型。 |
@@ -169,9 +169,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `oppositeSideHexOf` | entry | function | `src/entity/document-model/schedule/stored-color.ts#oppositeSideHexOf` | -- | function oppositeSideHexOf(hex: string): string |
 | `Paint` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Paint` | PI-1 | 型。 |
 | `PaletteColor` | entry | type | `src/entity/document-model/schedule/stored-color.ts#PaletteColor` | -- | type PaletteColor = Extract<Color, { readonly type: 'palette' }> |
-| `parentCandidatesOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#parentCandidatesOf` | PI-1 | 親の決まらない子の候補の並び（表 T-318 の `IP-4`、`FR-135` の番号の枠） |
+| `parentCandidatesOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#parentCandidatesOf` | PI-1 | 親の決まらない子の候補の並び（表 T-318 の `IP-4`、`FR-135` の番号の枠） |
 | `ParentTaskResolution` | entry | type | `src/entity/document-model/schedule/implied-parent-derivation.ts#ParentTaskResolution` | PI-1 | 型。 |
-| `parentTaskResolutionsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnostics.ts#parentTaskResolutionsOf` | PI-1 | どの `Task` の親タスクも、明記・導いた親タスク（表 T-318 の `IP-2`）・決まらない（`VO-4`、候補は `IP-4` の並び）・根（`IP-5`）のどれかで答える。 |
+| `parentTaskResolutionsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#parentTaskResolutionsOf` | PI-1 | どの `Task` の親タスクも、明記・導いた親タスク（表 T-318 の `IP-2`）・決まらない（`VO-4`、候補は `IP-4` の並び）・根（`IP-5`）のどれかで答える。 |
 | `Passthrough` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Passthrough` | PI-1 | 型。 |
 | `PlanActualState` | entry | type | `src/entity/document-model/schedule/plan-actual-state.ts#PlanActualState` | -- | type PlanActualState = \| 'notStarted' \| 'finished' \| 'suspendedResumeUnknown' \| 'suspendedResumePlanned' \| 'inProgress' // Spec: T-019a, IMPS-390, IMPS-391, ... |
 | `planActualState` | entry | function | `src/entity/document-model/schedule/plan-actual-state.ts#planActualState` | PI-1 | 表 T-019a の判別 |
@@ -210,8 +210,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SystemTimeZone` | entry | interface | `src/entity/document-model/schedule/time-zone.ts#SystemTimeZone` | PI-1 | 型。 |
 | `Task` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Task` | PI-1 | 型。 |
 | `taskByUid` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskByUid` | PI-1 | `uid` で引く。 |
-| `TaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TaskDelay` | PI-1 | 型。 |
-| `TaskDiagnosisMark` | entry | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#TaskDiagnosisMark` | PI-1 | 型。 |
+| `TaskDelay` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#TaskDelay` | PI-1 | 型。 |
+| `TaskDiagnosisMark` | entry | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#TaskDiagnosisMark` | PI-1 | 型。 |
 | `TaskGroup` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroup` | PI-1 | 型。 |
 | `TaskGroupColor` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#TaskGroupColor` | -- | type TaskGroupColor = Color |
 | `taskGroupDepthOf` | entry | function | `src/entity/document-model/schedule/schedule.ts#taskGroupDepthOf` | PI-1 | タスクグループの深さ（最上位が 1）。 |
@@ -275,51 +275,51 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `minuteOfClockText` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#minuteOfClockText` | -- | function minuteOfClockText(text: string): number \| null |
 | `textOfDayAt` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#textOfDayAt` | -- | function textOfDayAt(day: CalendarDay, time: string): string |
 | `utcWeekdayIndexOfSerial` | file only | function | `src/entity/document-model/schedule/calendar-day.ts#utcWeekdayIndexOfSerial` | -- | function utcWeekdayIndexOfSerial(value: number): number |
-| `DelayReportWall` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics-report-table.ts#DelayReportWall` | -- | interface DelayReportWall |
-| `actualInstants` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#actualInstants` | -- | function actualInstants(facts: Facts, task: Task): Instants |
-| `bindsPredecessorFinish` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#bindsPredecessorFinish` | -- | function bindsPredecessorFinish(linkType: number): boolean |
-| `bindsSuccessorStart` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#bindsSuccessorStart` | -- | function bindsSuccessorStart(linkType: number): boolean |
-| `columnsOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#columnsOf` | -- | function columnsOf(task: Task, names: readonly ScalarColumn[]): Record<string, FindingValue> |
-| `DelayMarkerRow` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DelayMarkerRow` | -- | type DelayMarkerRow = 'DG-1' \| 'DG-2' \| 'DG-3' \| 'DG-4' |
-| `DiagnosisBlockerCause` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisBlockerCause` | -- | type DiagnosisBlockerCause = keyof typeof BLOCKER_ROW_OF_CAUSE |
-| `DiagnosisMark` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#DiagnosisMark` | -- | type DiagnosisMark = 'unreliable' \| 'bottleneck' \| 'bottleneckPath' \| 'delay' |
-| `EndsReader` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EndsReader` | -- | interface EndsReader |
-| `endsReaderOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#endsReaderOf` | -- | function endsReaderOf(day: EndsReader['day']): EndsReader |
-| `EstimatedDelayDiagnosticsReport` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#EstimatedDelayDiagnosticsReport` | -- | interface EstimatedDelayDiagnosticsReport extends DelayDiagnosticsReport |
-| `estimatedFinishesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#estimatedFinishesOf` | -- | function estimatedFinishesOf(report: DelayDiagnosticsReport): ReadonlyMap<number, string> |
-| `extremeEnd` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeEnd` | -- | function extremeEnd(children: readonly Task[], endsOf: (task: Task) => Ends, side: keyof Ends, column: 'start' \| 'finish' \| 'actualStart' \| 'actualFinish', i... |
-| `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], isLatest: boolean, dayAt: (text: StoredText) => CalendarDay \| null = dayOf): string \| null |
-| `Facts` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#Facts` | -- | interface Facts extends Structure |
-| `FindingKind` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingKind` | -- | type FindingKind = 'contradiction' \| 'suspicion' \| 'omission' |
-| `findingOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#findingOf` | -- | function findingOf(reason: FindingReason, task: Task, values: Record<string, FindingValue>, suggestedActualFinish: string \| null = null): DelayFinding |
-| `FindingReasonRow` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingReasonRow` | -- | type FindingReasonRow = (typeof ROW_OF_FINDING_REASON)[FindingReason] |
-| `findingReasonsInRowOrder` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#findingReasonsInRowOrder` | -- | function findingReasonsInRowOrder(): readonly FindingReason[] |
-| `FindingValue` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingValue` | -- | type FindingValue = string \| number \| boolean \| null \| readonly number[] |
-| `FindingValues` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#FindingValues` | -- | type FindingValues = Readonly<Record<string, FindingValue>> |
-| `FINISH_TO_FINISH` | file only | const | `src/entity/document-model/schedule/delay-diagnostics.ts#FINISH_TO_FINISH` | -- | const FINISH_TO_FINISH = 0 |
-| `FINISH_TO_START` | file only | const | `src/entity/document-model/schedule/delay-diagnostics.ts#FINISH_TO_START` | -- | const FINISH_TO_START = 1 |
-| `Flow` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#Flow` | -- | interface Flow |
-| `groupBy` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#groupBy` | -- | function groupBy<TKey, TValue>( values: readonly TValue[], keyOf: (value: TValue) => TKey \| undefined, ): ReadonlyMap<TKey, readonly TValue[]> |
-| `hasBindingEndHappened` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#hasBindingEndHappened` | -- | function hasBindingEndHappened(predecessor: Task, linkType: number): boolean |
-| `isBefore` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#isBefore` | -- | function isBefore(a: CalendarDay \| null, b: CalendarDay \| null): boolean |
-| `isFinished` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#isFinished` | -- | function isFinished(task: Task): boolean |
-| `isStarted` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#isStarted` | -- | function isStarted(task: Task): boolean |
-| `laggedInstant` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#laggedInstant` | -- | function laggedInstant(walk: WorkingTimeWalk, at: number, lagMinutes: number): number |
-| `lagMinutesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#lagMinutesOf` | -- | function lagMinutesOf(dependency: PredecessorLink): number \| null |
-| `Link` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#Link` | -- | interface Link |
-| `linkHolds` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#linkHolds` | -- | function linkHolds(facts: Facts, dependency: PredecessorLink, predecessor: Instants, successor: Instants): boolean \| null |
-| `NO_ROWS` | file only | const | `src/entity/document-model/schedule/delay-diagnostics.ts#NO_ROWS` | -- | const NO_ROWS: readonly never[] = [] |
-| `parentTaskProgressToleranceOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#parentTaskProgressToleranceOf` | -- | function parentTaskProgressToleranceOf(settings: Pick<DocumentSettings, 'delayDiagnosisSettings'> \| undefined): number |
-| `plannedInstants` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#plannedInstants` | -- | function plannedInstants(facts: Facts, task: Task): Instants |
-| `PushOuts` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#PushOuts` | -- | interface PushOuts |
-| `ringMembersOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#ringMembersOf` | -- | function ringMembersOf(tasks: readonly Task[], successorsOf: ReadonlyMap<number, readonly number[]>): ReadonlySet<number> |
-| `sameDay` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#sameDay` | -- | function sameDay(a: CalendarDay \| null, b: CalendarDay \| null): boolean |
-| `START_TO_FINISH` | file only | const | `src/entity/document-model/schedule/delay-diagnostics.ts#START_TO_FINISH` | -- | const START_TO_FINISH = 2 |
-| `START_TO_START` | file only | const | `src/entity/document-model/schedule/delay-diagnostics.ts#START_TO_START` | -- | const START_TO_START = 3 |
-| `successorMapOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#successorMapOf` | -- | function successorMapOf(edges: readonly { readonly from: number; readonly to: number }[]): ReadonlyMap<number, readonly number[]> |
-| `Walls` | file only | interface | `src/entity/document-model/schedule/delay-diagnostics.ts#Walls` | -- | interface Walls |
-| `WorkingTimeWalk` | file only | type | `src/entity/document-model/schedule/delay-diagnostics.ts#WorkingTimeWalk` | -- | type WorkingTimeWalk = (from: number, minutes: number) => number |
-| `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnostics.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar, spansOf: (atSerial: number) => readonly MinuteSpan[] = workingSpansReader(calendar)): WorkingTimeWalk |
+| `DelayReportWall` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis-report-table.ts#DelayReportWall` | -- | interface DelayReportWall |
+| `actualInstants` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#actualInstants` | -- | function actualInstants(facts: Facts, task: Task): Instants |
+| `bindsPredecessorFinish` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#bindsPredecessorFinish` | -- | function bindsPredecessorFinish(linkType: number): boolean |
+| `bindsSuccessorStart` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#bindsSuccessorStart` | -- | function bindsSuccessorStart(linkType: number): boolean |
+| `columnsOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#columnsOf` | -- | function columnsOf(task: Task, names: readonly ScalarColumn[]): Record<string, FindingValue> |
+| `DelayMarkerRow` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#DelayMarkerRow` | -- | type DelayMarkerRow = 'DG-1' \| 'DG-2' \| 'DG-3' \| 'DG-4' |
+| `DiagnosisBlockerCause` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#DiagnosisBlockerCause` | -- | type DiagnosisBlockerCause = keyof typeof BLOCKER_ROW_OF_CAUSE |
+| `DiagnosisMark` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#DiagnosisMark` | -- | type DiagnosisMark = 'unreliable' \| 'bottleneck' \| 'bottleneckPath' \| 'delay' |
+| `EndsReader` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#EndsReader` | -- | interface EndsReader |
+| `endsReaderOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#endsReaderOf` | -- | function endsReaderOf(day: EndsReader['day']): EndsReader |
+| `EstimatedDelayDiagnosisReport` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#EstimatedDelayDiagnosisReport` | -- | interface EstimatedDelayDiagnosisReport extends DelayDiagnosisReport |
+| `estimatedFinishesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#estimatedFinishesOf` | -- | function estimatedFinishesOf(report: DelayDiagnosisReport): ReadonlyMap<number, string> |
+| `extremeEnd` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#extremeEnd` | -- | function extremeEnd(children: readonly Task[], endsOf: (task: Task) => Ends, side: keyof Ends, column: 'start' \| 'finish' \| 'actualStart' \| 'actualFinish', i... |
+| `extremeText` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#extremeText` | -- | function extremeText(texts: readonly (string \| null \| undefined)[], isLatest: boolean, dayAt: (text: StoredText) => CalendarDay \| null = dayOf): string \| null |
+| `Facts` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Facts` | -- | interface Facts extends Structure |
+| `FindingKind` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#FindingKind` | -- | type FindingKind = 'contradiction' \| 'suspicion' \| 'omission' |
+| `findingOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#findingOf` | -- | function findingOf(reason: FindingReason, task: Task, values: Record<string, FindingValue>, suggestedActualFinish: string \| null = null): DelayFinding |
+| `FindingReasonRow` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#FindingReasonRow` | -- | type FindingReasonRow = (typeof ROW_OF_FINDING_REASON)[FindingReason] |
+| `findingReasonsInRowOrder` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#findingReasonsInRowOrder` | -- | function findingReasonsInRowOrder(): readonly FindingReason[] |
+| `FindingValue` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#FindingValue` | -- | type FindingValue = string \| number \| boolean \| null \| readonly number[] |
+| `FindingValues` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#FindingValues` | -- | type FindingValues = Readonly<Record<string, FindingValue>> |
+| `FINISH_TO_FINISH` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#FINISH_TO_FINISH` | -- | const FINISH_TO_FINISH = 0 |
+| `FINISH_TO_START` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#FINISH_TO_START` | -- | const FINISH_TO_START = 1 |
+| `Flow` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Flow` | -- | interface Flow |
+| `groupBy` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#groupBy` | -- | function groupBy<TKey, TValue>( values: readonly TValue[], keyOf: (value: TValue) => TKey \| undefined, ): ReadonlyMap<TKey, readonly TValue[]> |
+| `hasBindingEndHappened` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#hasBindingEndHappened` | -- | function hasBindingEndHappened(predecessor: Task, linkType: number): boolean |
+| `isBefore` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#isBefore` | -- | function isBefore(a: CalendarDay \| null, b: CalendarDay \| null): boolean |
+| `isFinished` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#isFinished` | -- | function isFinished(task: Task): boolean |
+| `isStarted` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#isStarted` | -- | function isStarted(task: Task): boolean |
+| `laggedInstant` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#laggedInstant` | -- | function laggedInstant(walk: WorkingTimeWalk, at: number, lagMinutes: number): number |
+| `lagMinutesOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#lagMinutesOf` | -- | function lagMinutesOf(dependency: PredecessorLink): number \| null |
+| `Link` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Link` | -- | interface Link |
+| `linkHolds` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#linkHolds` | -- | function linkHolds(facts: Facts, dependency: PredecessorLink, predecessor: Instants, successor: Instants): boolean \| null |
+| `NO_ROWS` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#NO_ROWS` | -- | const NO_ROWS: readonly never[] = [] |
+| `parentTaskProgressToleranceOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#parentTaskProgressToleranceOf` | -- | function parentTaskProgressToleranceOf(settings: Pick<DocumentSettings, 'delayDiagnosisSettings'> \| undefined): number |
+| `plannedInstants` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#plannedInstants` | -- | function plannedInstants(facts: Facts, task: Task): Instants |
+| `PushOuts` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#PushOuts` | -- | interface PushOuts |
+| `ringMembersOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#ringMembersOf` | -- | function ringMembersOf(tasks: readonly Task[], successorsOf: ReadonlyMap<number, readonly number[]>): ReadonlySet<number> |
+| `sameDay` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#sameDay` | -- | function sameDay(a: CalendarDay \| null, b: CalendarDay \| null): boolean |
+| `START_TO_FINISH` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#START_TO_FINISH` | -- | const START_TO_FINISH = 2 |
+| `START_TO_START` | file only | const | `src/entity/document-model/schedule/delay-diagnosis.ts#START_TO_START` | -- | const START_TO_START = 3 |
+| `successorMapOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#successorMapOf` | -- | function successorMapOf(edges: readonly { readonly from: number; readonly to: number }[]): ReadonlyMap<number, readonly number[]> |
+| `Walls` | file only | interface | `src/entity/document-model/schedule/delay-diagnosis.ts#Walls` | -- | interface Walls |
+| `WorkingTimeWalk` | file only | type | `src/entity/document-model/schedule/delay-diagnosis.ts#WorkingTimeWalk` | -- | type WorkingTimeWalk = (from: number, minutes: number) => number |
+| `workingTimeWalkOf` | file only | function | `src/entity/document-model/schedule/delay-diagnosis.ts#workingTimeWalkOf` | -- | function workingTimeWalkOf(calendar: WorkingCalendar, spansOf: (atSerial: number) => readonly MinuteSpan[] = workingSpansReader(calendar)): WorkingTimeWalk |
 | `DelayFixTaskSet` | file only | interface | `src/entity/document-model/schedule/delay-fix-methods.ts#DelayFixTaskSet` | -- | interface DelayFixTaskSet |
 | `EMPTY` | file only | const | `src/entity/document-model/schedule/delay-fix-methods.ts#EMPTY` | -- | const EMPTY: DelayFixValue = { type: 'empty' } |
 | `fixBuilderOf` | file only | function | `src/entity/document-model/schedule/delay-fix-methods.ts#fixBuilderOf` | -- | function fixBuilderOf(reason: FindingReason): FixBuilder |
@@ -1727,28 +1727,28 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `isPasteRefusedFor` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#isPasteRefusedFor` | -- | function isPasteRefusedFor(chosenTaskGroups: readonly string[]): boolean |
 | `pasteWhatWasCopied` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#pasteWhatWasCopied` | -- | function pasteWhatWasCopied(hands: CopyAndPasteHands, frame: FrameValues): void |
 | `placeCopyDrag` | file only | function | `src/framework/single-html-shell/copy-and-paste.ts#placeCopyDrag` | -- | function placeCopyDrag( hands: CopyAndPasteHands, bundle: readonly DocumentCommand[], picked: Selection, frame: FrameValues, ): void |
-| `answerDelayDiagnosticsEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#answerDelayDiagnosticsEntry` | -- | function answerDelayDiagnosticsEntry(entry: IconId, surface: string \| null, press: DelayDiagnosticsPress): boolean \| null |
-| `DelayDiagnosticsDrawing` | file only | type | `src/framework/single-html-shell/delay-diagnostics-hold.ts#DelayDiagnosticsDrawing` | -- | type DelayDiagnosticsDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]> |
-| `DelayDiagnosticsHold` | file only | type | `src/framework/single-html-shell/delay-diagnostics-hold.ts#DelayDiagnosticsHold` | -- | type DelayDiagnosticsHold = ReturnType<typeof delayDiagnosticsHoldOf> |
-| `delayDiagnosticsHoldOf` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#delayDiagnosticsHoldOf` | -- | function delayDiagnosticsHoldOf(screen: ScreenLink) |
-| `delayDiagnosticsNow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#delayDiagnosticsNow` | -- | function delayDiagnosticsNow(parts: DiagnosticsParts): HeldDelayDiagnostics \| null |
-| `FixLogSource` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-hold.ts#FixLogSource` | -- | interface FixLogSource |
-| `HeldDelayDiagnostics` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-hold.ts#HeldDelayDiagnostics` | -- | interface HeldDelayDiagnostics |
-| `isDelayDiagnosticsReportOpen` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#isDelayDiagnosticsReportOpen` | -- | function isDelayDiagnosticsReportOpen(isDelayDiagnosticsShown: boolean, report: DelayDiagnosticsReportWindow \| null): boolean |
-| `proposalsNotIssuedSinceRun` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#proposalsNotIssuedSinceRun` | -- | function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): read... |
-| `reportHeldNow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#reportHeldNow` | -- | function reportHeldNow( parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession'>, window: DelayDiagnosticsReportWindow \| null, fixTablesOf: () => DelayF... |
-| `showDelayDiagnostics` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#showDelayDiagnostics` | -- | function showDelayDiagnostics(parts: DiagnosticsParts, isShown: boolean): void |
-| `showDiagnosisRow` | file only | function | `src/framework/single-html-shell/delay-diagnostics-hold.ts#showDiagnosisRow` | -- | function showDiagnosisRow(parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession' \| 'shownTasks'>, taskUid: number): void |
-| `answerDelayDiagnosticsReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#answerDelayDiagnosticsReportEntry` | -- | function answerDelayDiagnosticsReportEntry( entry: IconId, filterColumn: string \| null, held: ReportHeld \| null, outlets: ReportOutlets, listed?: readonly st... |
-| `answerReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#answerReportEntry` | -- | function answerReportEntry(parts: ReportEntryParts, entry: IconId, filterColumn: string \| null, listed?: readonly string[] \| null): boolean |
-| `DELAY_DIAGNOSTICS_REPORT_SURFACE` | file only | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#DELAY_DIAGNOSTICS_REPORT_SURFACE` | -- | const DELAY_DIAGNOSTICS_REPORT_SURFACE = 'Delay Diagnosis Report' |
-| `DelayFixTables` | file only | type | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#DelayFixTables` | -- | type DelayFixTables = NonNullable<Parameters<typeof delayDiagnosticsReportAfterEntry>[4]['fixTables']> |
-| `delayFixTablesKeeper` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#delayFixTablesKeeper` | -- | function delayFixTablesKeeper() |
-| `DelayFixTelling` | file only | type | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#DelayFixTelling` | -- | type DelayFixTelling = NonNullable<DelayFixTables['telling']> |
-| `reportBeforeJumpOf` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#reportBeforeJumpOf` | -- | function reportBeforeJumpOf(parts: ReportEntryParts) |
-| `ReportHeld` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#ReportHeld` | -- | interface ReportHeld |
-| `ReportOutlets` | file only | interface | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#ReportOutlets` | -- | interface ReportOutlets |
-| `withoutDelayFixes` | file only | function | `src/framework/single-html-shell/delay-diagnostics-report-window.ts#withoutDelayFixes` | -- | function withoutDelayFixes(window: DelayDiagnosticsReportWindow): DelayDiagnosticsReportWindow |
+| `answerDelayDiagnosisEntry` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#answerDelayDiagnosisEntry` | -- | function answerDelayDiagnosisEntry(entry: IconId, surface: string \| null, press: DelayDiagnosisPress): boolean \| null |
+| `DelayDiagnosisDrawing` | file only | type | `src/framework/single-html-shell/delay-diagnosis-hold.ts#DelayDiagnosisDrawing` | -- | type DelayDiagnosisDrawing = NonNullable<Parameters<typeof geometryFromLayout>[6]> |
+| `DelayDiagnosisHold` | file only | type | `src/framework/single-html-shell/delay-diagnosis-hold.ts#DelayDiagnosisHold` | -- | type DelayDiagnosisHold = ReturnType<typeof delayDiagnosisHoldOf> |
+| `delayDiagnosisHoldOf` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#delayDiagnosisHoldOf` | -- | function delayDiagnosisHoldOf(screen: ScreenLink) |
+| `delayDiagnosisNow` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#delayDiagnosisNow` | -- | function delayDiagnosisNow(parts: DiagnosticsParts): HeldDelayDiagnosis \| null |
+| `FixLogSource` | file only | interface | `src/framework/single-html-shell/delay-diagnosis-hold.ts#FixLogSource` | -- | interface FixLogSource |
+| `HeldDelayDiagnosis` | file only | interface | `src/framework/single-html-shell/delay-diagnosis-hold.ts#HeldDelayDiagnosis` | -- | interface HeldDelayDiagnosis |
+| `isDelayDiagnosisReportOpen` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#isDelayDiagnosisReportOpen` | -- | function isDelayDiagnosisReportOpen(isDelayDiagnosisShown: boolean, report: DelayDiagnosisReportWindow \| null): boolean |
+| `proposalsNotIssuedSinceRun` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#proposalsNotIssuedSinceRun` | -- | function proposalsNotIssuedSinceRun<R extends DelayFixSubjectKey>(proposals: readonly R[], log: readonly FixLogRow[], logAtRun: ReadonlySet<FixLogRow>): read... |
+| `reportHeldNow` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#reportHeldNow` | -- | function reportHeldNow( parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession'>, window: DelayDiagnosisReportWindow \| null, fixTablesOf: () => DelayFix... |
+| `showDelayDiagnosis` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#showDelayDiagnosis` | -- | function showDelayDiagnosis(parts: DiagnosticsParts, isShown: boolean): void |
+| `showDiagnosisRow` | file only | function | `src/framework/single-html-shell/delay-diagnosis-hold.ts#showDiagnosisRow` | -- | function showDiagnosisRow(parts: DiagnosticsParts & Pick<FrameLoopParts, 'readSession' \| 'shownTasks'>, taskUid: number): void |
+| `answerDelayDiagnosisReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#answerDelayDiagnosisReportEntry` | -- | function answerDelayDiagnosisReportEntry( entry: IconId, filterColumn: string \| null, held: ReportHeld \| null, outlets: ReportOutlets, listed?: readonly stri... |
+| `answerReportEntry` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#answerReportEntry` | -- | function answerReportEntry(parts: ReportEntryParts, entry: IconId, filterColumn: string \| null, listed?: readonly string[] \| null): boolean |
+| `DELAY_DIAGNOSIS_REPORT_SURFACE` | file only | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#DELAY_DIAGNOSIS_REPORT_SURFACE` | -- | const DELAY_DIAGNOSIS_REPORT_SURFACE = 'Delay Diagnosis Report' |
+| `DelayFixTables` | file only | type | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#DelayFixTables` | -- | type DelayFixTables = NonNullable<Parameters<typeof delayDiagnosisReportAfterEntry>[4]['fixTables']> |
+| `delayFixTablesKeeper` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#delayFixTablesKeeper` | -- | function delayFixTablesKeeper() |
+| `DelayFixTelling` | file only | type | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#DelayFixTelling` | -- | type DelayFixTelling = NonNullable<DelayFixTables['telling']> |
+| `reportBeforeJumpOf` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#reportBeforeJumpOf` | -- | function reportBeforeJumpOf(parts: ReportEntryParts) |
+| `ReportHeld` | file only | interface | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#ReportHeld` | -- | interface ReportHeld |
+| `ReportOutlets` | file only | interface | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#ReportOutlets` | -- | interface ReportOutlets |
+| `withoutDelayFixes` | file only | function | `src/framework/single-html-shell/delay-diagnosis-report-window.ts#withoutDelayFixes` | -- | function withoutDelayFixes(window: DelayDiagnosisReportWindow): DelayDiagnosisReportWindow |
 | `AGENT_DOCUMENT_HANDED` | file only | const | `src/framework/single-html-shell/document-file-flow.ts#AGENT_DOCUMENT_HANDED` | -- | const AGENT_DOCUMENT_HANDED: SessionEvent = { type: 'agentDocumentHanded' } |
 | `answerSettledFormat` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#answerSettledFormat` | -- | function answerSettledFormat(hands: DocumentFileFlowHands, format: ExportFormatId): boolean |
 | `askToOpenDroppedFile` | file only | function | `src/framework/single-html-shell/document-file-flow.ts#askToOpenDroppedFile` | -- | function askToOpenDroppedFile(hands: DocumentFileFlowHands): void |
@@ -1946,7 +1946,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentTaskChoiceStep` | file only | type | `src/framework/single-html-shell/parent-task-hold.ts#ParentTaskChoiceStep` | -- | type ParentTaskChoiceStep = \| { readonly kind: 'kept' } \| { readonly kind: 'closed' } \| { readonly kind: 'picked'; readonly picked: Selection } export type P... |
 | `parentTaskFamiliesOf` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#parentTaskFamiliesOf` | -- | function parentTaskFamiliesOf( resolutions: ReadonlyMap<number, ParentTaskResolution>, selection: Selection, pointedUid: number \| null, held: ParentTaskFamil... |
 | `parentTaskHoldOf` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#parentTaskHoldOf` | -- | function parentTaskHoldOf(screen: ScreenLink) |
-| `ParentTaskReadings` | file only | type | `src/framework/single-html-shell/parent-task-hold.ts#ParentTaskReadings` | -- | type ParentTaskReadings = Pick<ScreenViewReadings, 'isDelayDiagnosticsShown' \| 'isParentTaskLinksShown'> & |
+| `ParentTaskReadings` | file only | type | `src/framework/single-html-shell/parent-task-hold.ts#ParentTaskReadings` | -- | type ParentTaskReadings = Pick<ScreenViewReadings, 'isDelayDiagnosisShown' \| 'isParentTaskLinksShown'> & |
 | `selectionOfParentChoice` | file only | function | `src/framework/single-html-shell/parent-task-hold.ts#selectionOfParentChoice` | -- | function selectionOfParentChoice(mixed: Selection, answer: string): Selection |
 | `collectPress` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#collectPress` | -- | function collectPress(parts: Pick<FrameLoopParts, 'readSession'>, at: PointerInput, frame: FrameValues, on: ScreenPart \| null): PointerPress |
 | `heldWholeOf` | file only | function | `src/framework/single-html-shell/pointer-press-hold.ts#heldWholeOf` | -- | function heldWholeOf(press: PointerPress \| null): HeldWholes \| null |
@@ -2158,19 +2158,19 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DatePlaceEntity` | entry | type | `src/adapter/screen-renderer/notices.ts#DatePlaceEntity` | PI-37 | 型。 |
 | `DEFAULT_TASK_GROUP_NAME` | entry | const | `src/adapter/screen-renderer/screen-renderer.ts#DEFAULT_TASK_GROUP_NAME` | PI-37 | タスクグループを既定の名前で立てるときの語。 |
 | `DEFAULT_WINDOW_PLACE` | entry | const | `src/adapter/screen-renderer/window-box.ts#DEFAULT_WINDOW_PLACE` | PI-37 | 覚えた位置も大きさも無いウィンドウの値 —— 既定の箱で描く（表 T-335 の `WB-1`・`WB-6`）。 |
-| `DELAY_DIAGNOSTICS_REPORT_EXTENSION` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DELAY_DIAGNOSTICS_REPORT_EXTENSION` | PI-37 | エクスポートするファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。 |
-| `DELAY_DIAGNOSTICS_REPORT_SURFACE` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#DELAY_DIAGNOSTICS_REPORT_SURFACE` | PI-37 | 遅延診断レポートの窓の面の名 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
+| `DELAY_DIAGNOSIS_REPORT_EXTENSION` | entry | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#DELAY_DIAGNOSIS_REPORT_EXTENSION` | PI-37 | エクスポートするファイルの拡張子（表 T-024 の `IO-8`、表 T-346 の `RW-7`）。 |
+| `DELAY_DIAGNOSIS_REPORT_SURFACE` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#DELAY_DIAGNOSIS_REPORT_SURFACE` | PI-37 | 遅延診断レポートの窓の面の名 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
 | `DELAY_FIX_LOG_EXTENSION` | entry | const | `src/adapter/screen-renderer/delay-fix-tables.ts#DELAY_FIX_LOG_EXTENSION` | PI-37 | 修正の記録をエクスポートするファイルの拡張子（表 T-024 の `IO-9`、表 T-346 の `RW-20`）。 |
-| `delayDiagnosticsReportAfterEntry` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportAfterEntry` | PI-37 | 遅延診断レポートの窓の入口（表 T-346 の `RW-2`・表 T-330 の `SV-7`・`SV-8`、表 T-335 の `WB-2`・`WB-3`）を押した後の窓の値を答える。 |
-| `delayDiagnosticsReportAfterFilterChange` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportAfterFilterChange` | PI-37 | 列のフィルターの変化（表 T-330 の `SV-7`）を遅延診断レポートの窓の値へ当てる。 |
-| `delayDiagnosticsReportFileNameOf` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportFileNameOf` | PI-37 | エクスポートするファイルの提案の名を作る（表 T-346 の `RW-7`）。 |
-| `delayDiagnosticsReportMarkdownOf` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportMarkdownOf` | PI-37 | 窓のいまの並べ替えとフィルターで、コピーとエクスポートの Markdown の文字列を作る（表 T-346 の `RW-6`）。 |
-| `delayDiagnosticsReportShowingRow` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportShowingRow` | PI-37 | 診断結果の表を出し、押したマーカーの `Task` の行を隠している語と列のフィルターの条件だけを外し、その行にいまの行の印を付けた窓の値と見え方を答える（表 T-346 の `RW-19`）。 |
-| `DelayDiagnosticsReportView` | entry | interface | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DelayDiagnosticsReportView` | -- | interface DelayDiagnosticsReportView extends Omit<SearchPanelView, 'table' \| 'rows'>, Partial<DelayFixView> |
-| `DelayDiagnosticsReportWindow` | entry | interface | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DelayDiagnosticsReportWindow` | PI-37 | 遅延診断レポートの窓の値の型 —— 表示の状態・語・フィルター・並べ替え・位置・大きさ・列の幅・前後（`RW-5`） —— 保存しない（`FR-134`） |
-| `delayDiagnosticsReportWithColumnWidth` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportWithColumnWidth` | PI-37 | 列の境目（表 T-023d の `GR-28`）を引いた後の列の幅を、窓の値へ当てる（表 T-346 の `RW-9`）。 |
-| `delayDiagnosticsReportWithFilterClosed` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportWithFilterClosed` | PI-37 | 開いている列のフィルターを閉じた窓の値を答える（表 T-330 の `SV-14`）。 |
-| `delayDiagnosticsReportWithInput` | entry | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayDiagnosticsReportWithInput` | PI-37 | 窓の入力欄の語・出している表の列のフィルターの変化・修正案のチェックと択と日付（表 T-346 の `RW-3`・`RW-11`・`RW-16`）を、窓の値と診断結果の表の見え方へ当てる。 |
+| `delayDiagnosisReportAfterEntry` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportAfterEntry` | PI-37 | 遅延診断レポートの窓の入口（表 T-346 の `RW-2`・表 T-330 の `SV-7`・`SV-8`、表 T-335 の `WB-2`・`WB-3`）を押した後の窓の値を答える。 |
+| `delayDiagnosisReportAfterFilterChange` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportAfterFilterChange` | PI-37 | 列のフィルターの変化（表 T-330 の `SV-7`）を遅延診断レポートの窓の値へ当てる。 |
+| `delayDiagnosisReportFileNameOf` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportFileNameOf` | PI-37 | エクスポートするファイルの提案の名を作る（表 T-346 の `RW-7`）。 |
+| `delayDiagnosisReportMarkdownOf` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportMarkdownOf` | PI-37 | 窓のいまの並べ替えとフィルターで、コピーとエクスポートの Markdown の文字列を作る（表 T-346 の `RW-6`）。 |
+| `delayDiagnosisReportShowingRow` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportShowingRow` | PI-37 | 診断結果の表を出し、押したマーカーの `Task` の行を隠している語と列のフィルターの条件だけを外し、その行にいまの行の印を付けた窓の値と見え方を答える（表 T-346 の `RW-19`）。 |
+| `DelayDiagnosisReportView` | entry | interface | `src/adapter/screen-renderer/delay-diagnosis-report.ts#DelayDiagnosisReportView` | -- | interface DelayDiagnosisReportView extends Omit<SearchPanelView, 'table' \| 'rows'>, Partial<DelayFixView> |
+| `DelayDiagnosisReportWindow` | entry | interface | `src/adapter/screen-renderer/delay-diagnosis-report.ts#DelayDiagnosisReportWindow` | PI-37 | 遅延診断レポートの窓の値の型 —— 表示の状態・語・フィルター・並べ替え・位置・大きさ・列の幅・前後（`RW-5`） —— 保存しない（`FR-134`） |
+| `delayDiagnosisReportWithColumnWidth` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportWithColumnWidth` | PI-37 | 列の境目（表 T-023d の `GR-28`）を引いた後の列の幅を、窓の値へ当てる（表 T-346 の `RW-9`）。 |
+| `delayDiagnosisReportWithFilterClosed` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportWithFilterClosed` | PI-37 | 開いている列のフィルターを閉じた窓の値を答える（表 T-330 の `SV-14`）。 |
+| `delayDiagnosisReportWithInput` | entry | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayDiagnosisReportWithInput` | PI-37 | 窓の入力欄の語・出している表の列のフィルターの変化・修正案のチェックと択と日付（表 T-346 の `RW-3`・`RW-11`・`RW-16`）を、窓の値と診断結果の表の見え方へ当てる。 |
 | `delayFixBackupFileNameOf` | entry | function | `src/adapter/screen-renderer/open-modals.ts#delayFixBackupFileNameOf` | PI-37 | 直す前のバックアップの提案の名を作る（表 T-346 の `RW-15`）。 |
 | `delayFixColumnHeadings` | entry | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixColumnHeadings` | PI-37 | 修正案の表と修正の記録の表（表 T-374）の列の見出しを日本語と英語で答える —— `readTableRows`（`AM-28`）が列の一覧に読む（CR-814） |
 | `delayFixLogFileNameOf` | entry | function | `src/adapter/screen-renderer/open-modals.ts#delayFixLogFileNameOf` | PI-37 | 修正の記録の `.tsv` の提案の名を作る（表 T-346 の `RW-20`）。 |
@@ -2178,8 +2178,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `delayFixLogTsvWhole` | entry | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixLogTsvWhole` | PI-37 | 修正の記録の全部の行を、窓の語と列のフィルターを読まずに表の順で `.tsv` の文字列にする —— `Agent API` の `exportFixLogTsv`（`AM-34`）が読む（CR-814） |
 | `delayFixTableRows` | entry | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixTableRows` | PI-37 | 修正案の表か修正の記録の表の行に語を当て、窓が出すとおりの文字で答える —— `readTableRows`（`AM-28`）が読む（CR-814） |
 | `DelayFixTelling` | entry | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixTelling` | PI-37 | 型。 |
-| `delayReportColumnHeadings` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayReportColumnHeadings` | PI-37 | 遅延診断レポートの表（表 T-347）の列の一覧（列の行 ID・画面の名・値の種類）。 |
-| `delayReportTableRows` | entry | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayReportTableRows` | PI-37 | 遅延診断レポートの表に語と列のフィルターと並べ替えを当てた行を、画面に出す文字で答える。 |
+| `delayReportColumnHeadings` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayReportColumnHeadings` | PI-37 | 遅延診断レポートの表（表 T-347）の列の一覧（列の行 ID・画面の名・値の種類）。 |
+| `delayReportTableRows` | entry | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayReportTableRows` | PI-37 | 遅延診断レポートの表に語と列のフィルターと並べ替えを当てた行を、画面に出す文字で答える。 |
 | `DifferenceReviewLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#DifferenceReviewLine` | -- | interface DifferenceReviewLine extends MergeCandidateLine |
 | `dismissKeyOf` | entry | function | `src/adapter/screen-renderer/notices.ts#dismissKeyOf` | PI-37 | 表 T-037 の `NT-8` で人が消した告げを名指す鍵 |
 | `DISPLAY_OF` | entry | const | `src/adapter/screen-renderer/tool-window-arrangement.ts#DISPLAY_OF` | PI-37 | 3 つの窓（遅延診断レポート・担当リスト・休日設定）の、表示のステートマシンの鍵と出来事 ⭐ `SingleHtmlShell` が読むために公開した（CR-921 で殻から移した） |
@@ -2238,7 +2238,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `onScreenTaskGroupBoxesOf` | entry | function | `src/adapter/screen-renderer/task-group-panel.ts#onScreenTaskGroupBoxesOf` | PI-37 | 描いたタスクグループごとの `Task Group Panel` のタスクグループ見出しの矩形を、配置と各部の矩形から測る（`SC-1`・`FR-098`）。 |
 | `OpenChoiceLine` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenChoiceLine` | -- | interface OpenChoiceLine |
 | `OpenChooser` | entry | interface | `src/adapter/screen-renderer/screen-renderer.ts#OpenChooser` | -- | interface OpenChooser extends OpenSurface |
-| `OPENED_DELAY_DIAGNOSTICS_REPORT` | entry | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#OPENED_DELAY_DIAGNOSTICS_REPORT` | PI-37 | 開いたばかりの遅延診断レポートの窓の値（表 T-346 の `RW-1`、`S-451`）。 |
+| `OPENED_DELAY_DIAGNOSIS_REPORT` | entry | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#OPENED_DELAY_DIAGNOSIS_REPORT` | PI-37 | 開いたばかりの遅延診断レポートの窓の値（表 T-346 の `RW-1`、`S-451`）。 |
 | `OPENED_HOLIDAY_SETTINGS` | entry | const | `src/adapter/screen-renderer/holiday-settings.ts#OPENED_HOLIDAY_SETTINGS` | -- | const OPENED_HOLIDAY_SETTINGS: HolidaySettingsWindowState = |
 | `OPENED_RESOURCE_LIST` | entry | const | `src/adapter/screen-renderer/resource-list.ts#OPENED_RESOURCE_LIST` | PI-37 | 開いたばかりの担当リストのウィンドウの値（表 T-370 の `RO-1`、`S-545`）。 |
 | `OpenModal` | entry | type | `src/adapter/screen-renderer/screen-renderer.ts#OpenModal` | PI-37 | 型。 |
@@ -2360,37 +2360,37 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withColorFields` | file only | function | `src/adapter/screen-renderer/color-fields.ts#withColorFields` | -- | function withColorFields(fields: readonly PropertyField[], look: ColorLook): readonly PropertyField[] |
 | `withFieldWords` | file only | function | `src/adapter/screen-renderer/color-fields.ts#withFieldWords` | -- | function withFieldWords(fields: readonly PropertyField[], language: DisplayLanguage, isTimeOfDayVisible: boolean): readonly PropertyField[] |
 | `commandPaletteFromSession` | file only | function | `src/adapter/screen-renderer/command-palette.ts#commandPaletteFromSession` | -- | function commandPaletteFromSession( session: ScreenSession, settings: DocumentSettings, selection: Selection, readings: ScreenViewReadings, schedule?: Schedu... |
-| `ASPECT_WORDS` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#ASPECT_WORDS` | -- | const ASPECT_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.delayReportAspects.map((entry) => [entry.specTableRowId, entry.text])) |
-| `BLANK_WORD` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#BLANK_WORD` | -- | const BLANK_WORD = displayWords.searchPanel.find((entry) => entry.part === 'blank')?.text |
-| `COLUMNS_ONLY_LANGUAGE` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#COLUMNS_ONLY_LANGUAGE` | -- | const COLUMNS_ONLY_LANGUAGE: DisplayLanguage = 'en' |
-| `DELAY_REPORT_COLUMNS` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DELAY_REPORT_COLUMNS` | -- | const DELAY_REPORT_COLUMNS: readonly string[] = displayWords.delayReportColumns.map((entry) => entry.specTableRowId) |
-| `delayDiagnosticsReportFromWindow` | file only | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#delayDiagnosticsReportFromWindow` | -- | function delayDiagnosticsReportFromWindow( session: ScreenSession, window: DelayDiagnosticsReportWindow \| null, view: TableView, report: DelayDiagnosticsRepo... |
+| `ASPECT_WORDS` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#ASPECT_WORDS` | -- | const ASPECT_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.delayReportAspects.map((entry) => [entry.specTableRowId, entry.text])) |
+| `BLANK_WORD` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#BLANK_WORD` | -- | const BLANK_WORD = displayWords.searchPanel.find((entry) => entry.part === 'blank')?.text |
+| `COLUMNS_ONLY_LANGUAGE` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#COLUMNS_ONLY_LANGUAGE` | -- | const COLUMNS_ONLY_LANGUAGE: DisplayLanguage = 'en' |
+| `DELAY_REPORT_COLUMNS` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#DELAY_REPORT_COLUMNS` | -- | const DELAY_REPORT_COLUMNS: readonly string[] = displayWords.delayReportColumns.map((entry) => entry.specTableRowId) |
+| `delayDiagnosisReportFromWindow` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#delayDiagnosisReportFromWindow` | -- | function delayDiagnosisReportFromWindow( session: ScreenSession, window: DelayDiagnosisReportWindow \| null, view: TableView, report: DelayDiagnosisReport \| n... |
 | `delayFixBundleOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixBundleOf` | -- | function delayFixBundleOf(rows: readonly FixProposalRow[]): readonly FixProposalRow[] |
 | `DelayFixView` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixView` | -- | interface DelayFixView |
-| `DelayReportLine` | file only | interface | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DelayReportLine` | -- | interface DelayReportLine |
-| `DelayReportRowView` | file only | interface | `src/adapter/screen-renderer/delay-diagnostics-report.ts#DelayReportRowView` | -- | interface DelayReportRowView extends SearchRowView |
-| `filled` | file only | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#filled` | -- | function filled(pattern: string, slots: Readonly<Record<string, string \| number>>): string |
-| `filterConditionText` | file only | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#filterConditionText` | -- | function filterConditionText(one: ColumnFilter, labelOf: (value: string) => string): string |
-| `findingText` | file only | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#findingText` | -- | function findingText( one: ShownFinding, language: DisplayLanguage, times: ShownTimesAndTasks, ): string |
-| `LanguageWord` | file only | type | `src/adapter/screen-renderer/delay-diagnostics-report.ts#LanguageWord` | -- | type LanguageWord = { readonly [L in DisplayLanguage]: string } |
-| `LINK_TYPE_ABBREVIATIONS` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#LINK_TYPE_ABBREVIATIONS` | -- | const LINK_TYPE_ABBREVIATIONS: ReadonlyMap<number, string> = new Map( |
-| `MILESTONE_ACHIEVED_REASON` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#MILESTONE_ACHIEVED_REASON` | -- | const MILESTONE_ACHIEVED_REASON: FindingReason = 'milestoneAchievedWithoutActualFinish' |
-| `partWordOf` | file only | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#partWordOf` | -- | function partWordOf(words: ReadonlyMap<string, LanguageWord>, part: string, language: DisplayLanguage): string |
-| `REASON_WORDS` | file only | const | `src/adapter/screen-renderer/delay-diagnostics-report.ts#REASON_WORDS` | -- | const REASON_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.delayReportReasons.map((entry) => [entry.part, entry.text])) |
-| `rowWordOf` | file only | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#rowWordOf` | -- | function rowWordOf(words: ReadonlyMap<string, LanguageWord>, row: string, language: DisplayLanguage): string |
-| `ShownTimesAndTasks` | file only | interface | `src/adapter/screen-renderer/delay-diagnostics-report.ts#ShownTimesAndTasks` | -- | interface ShownTimesAndTasks extends ShownTimes |
-| `shownTimesOf` | file only | function | `src/adapter/screen-renderer/delay-diagnostics-report.ts#shownTimesOf` | -- | function shownTimesOf(report: ReportAsHeld, schedule: ScheduleData, isTimeOfDayVisible: boolean \| undefined, viewTimeZone: unknown): ShownTimesAndTasks |
+| `DelayReportLine` | file only | interface | `src/adapter/screen-renderer/delay-diagnosis-report.ts#DelayReportLine` | -- | interface DelayReportLine |
+| `DelayReportRowView` | file only | interface | `src/adapter/screen-renderer/delay-diagnosis-report.ts#DelayReportRowView` | -- | interface DelayReportRowView extends SearchRowView |
+| `filled` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#filled` | -- | function filled(pattern: string, slots: Readonly<Record<string, string \| number>>): string |
+| `filterConditionText` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#filterConditionText` | -- | function filterConditionText(one: ColumnFilter, labelOf: (value: string) => string): string |
+| `findingText` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#findingText` | -- | function findingText( one: ShownFinding, language: DisplayLanguage, times: ShownTimesAndTasks, ): string |
+| `LanguageWord` | file only | type | `src/adapter/screen-renderer/delay-diagnosis-report.ts#LanguageWord` | -- | type LanguageWord = { readonly [L in DisplayLanguage]: string } |
+| `LINK_TYPE_ABBREVIATIONS` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#LINK_TYPE_ABBREVIATIONS` | -- | const LINK_TYPE_ABBREVIATIONS: ReadonlyMap<number, string> = new Map( |
+| `MILESTONE_ACHIEVED_REASON` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#MILESTONE_ACHIEVED_REASON` | -- | const MILESTONE_ACHIEVED_REASON: FindingReason = 'milestoneAchievedWithoutActualFinish' |
+| `partWordOf` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#partWordOf` | -- | function partWordOf(words: ReadonlyMap<string, LanguageWord>, part: string, language: DisplayLanguage): string |
+| `REASON_WORDS` | file only | const | `src/adapter/screen-renderer/delay-diagnosis-report.ts#REASON_WORDS` | -- | const REASON_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords.delayReportReasons.map((entry) => [entry.part, entry.text])) |
+| `rowWordOf` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#rowWordOf` | -- | function rowWordOf(words: ReadonlyMap<string, LanguageWord>, row: string, language: DisplayLanguage): string |
+| `ShownTimesAndTasks` | file only | interface | `src/adapter/screen-renderer/delay-diagnosis-report.ts#ShownTimesAndTasks` | -- | interface ShownTimesAndTasks extends ShownTimes |
+| `shownTimesOf` | file only | function | `src/adapter/screen-renderer/delay-diagnosis-report.ts#shownTimesOf` | -- | function shownTimesOf(report: ReportAsHeld, schedule: ScheduleData, isTimeOfDayVisible: boolean \| undefined, viewTimeZone: unknown): ShownTimesAndTasks |
 | `CHECK_MARK` | file only | const | `src/adapter/screen-renderer/delay-fix-tables.ts#CHECK_MARK` | -- | const CHECK_MARK = '\u2713' |
-| `delayDiagnosticsReportWithAdoptAll` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayDiagnosticsReportWithAdoptAll` | -- | function delayDiagnosticsReportWithAdoptAll<W extends DelayFixHoldingWindow>(window: W, tables: DelayFixTables): W |
-| `delayDiagnosticsReportWithFixHeading` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayDiagnosticsReportWithFixHeading` | -- | function delayDiagnosticsReportWithFixHeading<W extends DelayFixHoldingWindow>( window: W, tables: DelayFixTables, heading: { readonly isChecked: boolean; re... |
-| `delayDiagnosticsReportWithPick` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayDiagnosticsReportWithPick` | -- | function delayDiagnosticsReportWithPick<W extends DelayFixHoldingWindow>(window: W, change: DelayFixPickChange): W |
-| `delayFixAfterFilterChange` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixAfterFilterChange` | -- | function delayFixAfterFilterChange(window: DelayDiagnosticsReportWindow, values: DelayFixWindowValues, change: SearchFilterChange): TableView |
+| `delayDiagnosisReportWithAdoptAll` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayDiagnosisReportWithAdoptAll` | -- | function delayDiagnosisReportWithAdoptAll<W extends DelayFixHoldingWindow>(window: W, tables: DelayFixTables): W |
+| `delayDiagnosisReportWithFixHeading` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayDiagnosisReportWithFixHeading` | -- | function delayDiagnosisReportWithFixHeading<W extends DelayFixHoldingWindow>( window: W, tables: DelayFixTables, heading: { readonly isChecked: boolean; read... |
+| `delayDiagnosisReportWithPick` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayDiagnosisReportWithPick` | -- | function delayDiagnosisReportWithPick<W extends DelayFixHoldingWindow>(window: W, change: DelayFixPickChange): W |
+| `delayFixAfterFilterChange` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixAfterFilterChange` | -- | function delayFixAfterFilterChange(window: DelayDiagnosisReportWindow, values: DelayFixWindowValues, change: SearchFilterChange): TableView |
 | `DelayFixCellView` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixCellView` | -- | interface DelayFixCellView |
 | `DelayFixFooterView` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixFooterView` | -- | interface DelayFixFooterView |
 | `DelayFixHoldingWindow` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixHoldingWindow` | -- | interface DelayFixHoldingWindow |
 | `DelayFixPickChange` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixPickChange` | -- | type DelayFixPickChange = Extract<SearchFilterChange, { readonly kind: 'fixPick' }> |
 | `DelayFixRowView` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixRowView` | -- | interface DelayFixRowView extends SearchRowView |
-| `delayFixStepAfterEntry` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixStepAfterEntry` | -- | function delayFixStepAfterEntry( window: DelayDiagnosticsReportWindow, view: TableView, entry: IconId, tables: DelayFixTables, words: FixWords, ): DelayRepor... |
+| `delayFixStepAfterEntry` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixStepAfterEntry` | -- | function delayFixStepAfterEntry( window: DelayDiagnosisReportWindow, view: TableView, entry: IconId, tables: DelayFixTables, words: FixWords, ): DelayReportS... |
 | `DelayFixTables` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayFixTables` | -- | interface DelayFixTables |
 | `delayFixValuesOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixValuesOf` | -- | function delayFixValuesOf(window: DelayFixHoldingWindow): DelayFixWindowValues |
 | `delayFixViewOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#delayFixViewOf` | -- | function delayFixViewOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords): DelayFixView |
@@ -2400,18 +2400,18 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DelayReportStep` | file only | interface | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayReportStep` | -- | interface DelayReportStep extends WindowStep |
 | `DelayReportTable` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#DelayReportTable` | -- | type DelayReportTable = 'diagnosis' \| 'proposals' \| 'log' |
 | `FIX_CHECK_COLUMN` | file only | const | `src/adapter/screen-renderer/delay-fix-tables.ts#FIX_CHECK_COLUMN` | -- | const FIX_CHECK_COLUMN = 'FM-1' |
-| `fixMarkdownOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixMarkdownOf` | -- | function fixMarkdownOf(window: DelayDiagnosticsReportWindow, tables: DelayFixTables, words: FixWords): DelayFixMarkdown |
+| `fixMarkdownOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixMarkdownOf` | -- | function fixMarkdownOf(window: DelayDiagnosisReportWindow, tables: DelayFixTables, words: FixWords): DelayFixMarkdown |
 | `FixTable` | file only | type | `src/adapter/screen-renderer/delay-fix-tables.ts#FixTable` | -- | type FixTable = Exclude<DelayReportTable, 'diagnosis'> |
-| `fixTableStepAfterEntry` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixTableStepAfterEntry` | -- | function fixTableStepAfterEntry( window: DelayDiagnosticsReportWindow, view: TableView, entry: IconId, filterColumn: string \| null, answers: { readonly table... |
-| `fixTableViewOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixTableViewOf` | -- | function fixTableViewOf( window: DelayDiagnosticsReportWindow, table: FixTable, tables: DelayFixTables, words: FixWords, ): Pick<DelayDiagnosticsReportView, ... |
+| `fixTableStepAfterEntry` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixTableStepAfterEntry` | -- | function fixTableStepAfterEntry( window: DelayDiagnosisReportWindow, view: TableView, entry: IconId, filterColumn: string \| null, answers: { readonly tables:... |
+| `fixTableViewOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixTableViewOf` | -- | function fixTableViewOf( window: DelayDiagnosisReportWindow, table: FixTable, tables: DelayFixTables, words: FixWords, ): Pick<DelayDiagnosisReportView, 'row... |
 | `fixWindowTableOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixWindowTableOf` | -- | function fixWindowTableOf( table: FixTable, found: () => readonly ShownFixRow[], language: DisplayLanguage, listed: { readonly rows: () => readonly ShownFixR... |
-| `fixWordsOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixWordsOf` | -- | function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: DelayDiagnosticsReport \| null, times: ShownTimesAndTasks): FixWords |
+| `fixWordsOf` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#fixWordsOf` | -- | function fixWordsOf(schedule: ScheduleData, language: DisplayLanguage, report: DelayDiagnosisReport \| null, times: ShownTimesAndTasks): FixWords |
 | `isAdoptable` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#isAdoptable` | -- | function isAdoptable(row: FixProposalRow): boolean |
 | `isFindingOfRow` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#isFindingOfRow` | -- | function isFindingOfRow(one: DelayFinding, row: FixProposalRow \| FixLogRow): boolean |
 | `NO_DELAY_FIX_TABLES` | file only | const | `src/adapter/screen-renderer/delay-fix-tables.ts#NO_DELAY_FIX_TABLES` | -- | const NO_DELAY_FIX_TABLES: DelayFixTables = { proposals: [], log: [] } |
 | `NO_DELAY_FIX_VALUES` | file only | const | `src/adapter/screen-renderer/delay-fix-tables.ts#NO_DELAY_FIX_VALUES` | -- | const NO_DELAY_FIX_VALUES: DelayFixWindowValues = |
 | `PROPOSAL_COLUMNS` | file only | const | `src/adapter/screen-renderer/delay-fix-tables.ts#PROPOSAL_COLUMNS` | -- | const PROPOSAL_COLUMNS: readonly string[] = delayFixColumnsOf('proposals', FIX_COLUMNS) |
-| `windowOnTable` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#windowOnTable` | -- | function windowOnTable(window: DelayDiagnosticsReportWindow, table: DelayReportTable): DelayDiagnosticsReportWindow |
+| `windowOnTable` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#windowOnTable` | -- | function windowOnTable(window: DelayDiagnosisReportWindow, table: DelayReportTable): DelayDiagnosisReportWindow |
 | `withFixValues` | file only | function | `src/adapter/screen-renderer/delay-fix-tables.ts#withFixValues` | -- | function withFixValues<W extends DelayFixHoldingWindow>(window: W, changed: Partial<DelayFixWindowValues>): W |
 | `badgeOf` | file only | function | `src/adapter/screen-renderer/dependency-fields.ts#badgeOf` | -- | function badgeOf(dependency: PredecessorLink, language: DisplayLanguage): PropertyBadge \| null |
 | `DEPENDENCIES_KEY_COLUMN` | file only | const | `src/adapter/screen-renderer/dependency-fields.ts#DEPENDENCIES_KEY_COLUMN` | -- | const DEPENDENCIES_KEY_COLUMN = 'dependencies' |
@@ -2752,7 +2752,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `fixControlOf` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#fixControlOf` | -- | function fixControlOf(host: Document, fix: FixCell \| null \| undefined, column: string \| undefined): HTMLElement \| null |
 | `fixPickOf` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#fixPickOf` | -- | function fixPickOf(control: HTMLInputElement): SearchFilterChange \| null |
 | `refuseTick` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#refuseTick` | -- | function refuseTick(control: HTMLInputElement, list: HTMLSelectElement): void |
-| `ReportView` | file only | type | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#ReportView` | -- | type ReportView = NonNullable<ScreenView['delayDiagnosticsReport']> |
+| `ReportView` | file only | type | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#ReportView` | -- | type ReportView = NonNullable<ScreenView['delayDiagnosisReport']> |
 | `unchosenListOfTick` | file only | function | `src/framework/dom-screen-surface/delay-fix-cells-drawing.ts#unchosenListOfTick` | -- | function unchosenListOfTick(control: HTMLInputElement \| null, layer: Element): HTMLSelectElement \| null |
 | `CHOSEN_ATTRIBUTE` | file only | const | `src/framework/dom-screen-surface/field-editing.ts#CHOSEN_ATTRIBUTE` | -- | const CHOSEN_ATTRIBUTE = 'data-color-chosen' |
 | `commitOnPress` | file only | function | `src/framework/dom-screen-surface/field-editing.ts#commitOnPress` | -- | function commitOnPress(entry: HTMLElement, beforeCommit: () => void): void |

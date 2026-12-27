@@ -34,7 +34,7 @@ import {
 } from '../../adapter/input-command-translator/input-command-translator'
 import { HOLIDAY_SETTINGS_SURFACE, PROPERTIES_PANEL_SURFACE, type ScreenPart, type ScreenSurface } from '../../adapter/screen-renderer/screen-renderer'
 import { windowGrabPointerOf, type Grabbed } from './pointer-shape'
-import { reportBeforeJumpOf } from './delay-diagnostics-report-window'
+import { reportBeforeJumpOf } from './delay-diagnosis-report-window'
 import { answerSettledFormat } from './document-file-flow'
 import { drainFieldEditNotices, noteChoiceMoved, spendFieldCommit, tryWantedFieldBeforeInput } from './field-entry'
 import { isLeavingTaskGroupLanes } from './held-press-preview'
@@ -45,7 +45,7 @@ import { TABLE_WINDOW_OF_SURFACE } from './tool-windows-hold'
 import { actionWithJumpViews, jumpToSearchHit, searchJumpOnRelease } from './search-hit-jump'
 import { POINTER_RELEASED, PRESS_INTERRUPTED, collectPress, pressedOnOf } from './pointer-press-hold'
 import { answersAtPointerOf, isSameGrab, isSameScreenPart, noteHintTarget } from './under-pointer-hold'
-import { showDiagnosisRow } from './delay-diagnostics-hold'
+import { showDiagnosisRow } from './delay-diagnosis-hold'
 import {
   HOLIDAY_SETTINGS_WINDOW_CLOSED,
   answerSettledOnRelease,
@@ -478,7 +478,7 @@ function followPressDrop(parts: FrameLoopParts, input: HumanInput, frame: FrameV
   if (screenEvent !== null && SENT_AFTER_PRESS_DROPS.has(screenEvent.type)) parts.sendToSession(screenEvent, frame)
   const diagnosisRow = diagnosisRowAskedOf(input, context)
   if (diagnosisRow !== null) showDiagnosisRow(parts, diagnosisRow)
-  parts.delayDiagnostics.dropDiagnosedTaskWithOperatedMarker(markerOperatedTaskUidOf(input, context))
+  parts.delayDiagnosis.dropDiagnosedTaskWithOperatedMarker(markerOperatedTaskUidOf(input, context))
   if (escapeLevel === 'gesture') parts.endEntryRepeat()
   jumpToSearchHit(parts, searchJumpOnRelease(input, context.pressed, parts.underPointer.part()), frame, reportBeforeJumpOf(parts))
   return diagnosisRow

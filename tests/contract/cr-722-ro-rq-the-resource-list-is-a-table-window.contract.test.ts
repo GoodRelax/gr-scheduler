@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { DisplayLanguage } from '../../src/adapter/screen-renderer/screen-renderer'
 import { resourceListAfterEntry, resourceListFromWindow } from '../../src/adapter/screen-renderer/resource-list'
 import { REQUIREMENTS, SCHEDULE, wordOf } from './cr-722-stage'
-import { CANVAS, NO_VIEW, OPENED_DELAY_DIAGNOSTICS_REPORT, sessionIn } from './cr-721-stage'
+import { CANVAS, NO_VIEW, OPENED_DELAY_DIAGNOSIS_REPORT, sessionIn } from './cr-721-stage'
 import { specTable, unbroken } from './spec-table'
 
 const FR_099_WINDOW =
@@ -33,7 +33,7 @@ describe('CR-722 the manuscript these cases are driven by', () => {
 const T_371_IDS: readonly string[] = specTable('T-371').rows.map((one) => one.id)
 
 // Why: section 5.1 shapes the Resource List functions after the report's, so the opened window is the report's opened shape.
-const OPENED = OPENED_DELAY_DIAGNOSTICS_REPORT
+const OPENED = OPENED_DELAY_DIAGNOSIS_REPORT
 
 interface ColumnLike {
   readonly column: string
