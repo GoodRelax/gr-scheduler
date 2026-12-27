@@ -222,10 +222,16 @@ const pressAt = async (at: Point): Promise<void> => {
   await settle(page)
 }
 const isArmed = async (id: string): Promise<boolean> => (await page.getAttribute(`[data-icon="${id}"]`, 'data-armed')) === 'true'
+// Why: a press inside a bar's grab margin (no DOM element) grabs the bar, and the sample bars move with the day.
+// Three single points once fell 2 px right of a bar end; the whole pressed neighborhood must be bare band.
 const freeBandPoint = (): Promise<Point | null> =>
   page.evaluate(() => {
     const isBand = (x: number, y: number): boolean => /-band$/.test(document.elementFromPoint(x, y)?.getAttribute('data-figure') ?? '')
-    for (let y = 300; y < 900; y += 10) for (let x = 400; x < 1300; x += 10) if (isBand(x, y) && isBand(x + 120, y + 60) && isBand(x - 60, y - 40)) return { x, y }
+    const isClear = (x: number, y: number): boolean => {
+      for (let dy = -40; dy <= 90; dy += 10) for (let dx = -60; dx <= 150; dx += 10) if (!isBand(x + dx, y + dy)) return false
+      return true
+    }
+    for (let y = 300; y < 900; y += 10) for (let x = 400; x < 1300; x += 10) if (isClear(x, y)) return { x, y }
     return null
   })
 // Why: the stroke width a figure is drawn with, read off the figure itself or its first shape.

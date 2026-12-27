@@ -299,6 +299,8 @@ const filterLabels = (): Promise<{ readonly label: string; readonly checked: boo
     })), REPORT)
 
 const openFilter = async (column: string): Promise<void> => {
+  // Why: a column widened by an earlier press (DFC-2602) pushes the last columns past the window's right edge.
+  await page.locator(`${REPORT} thead th[data-column="${column}"] [data-icon="IC-122"]`).scrollIntoViewIfNeeded()
   await pressSelector(`${REPORT} thead th[data-column="${column}"] [data-icon="IC-122"]`)
   await expect(page.locator(`${REPORT} [data-search-filter-menu]`)).toHaveCount(1)
 }

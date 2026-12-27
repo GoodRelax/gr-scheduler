@@ -1076,7 +1076,9 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
     const exported = await shell.api.exportJson()
     drainOf(shell)()
     expect(exported.isAccepted, 'AM-11 answers').toBe(true)
-    expect(String((exported as { value?: unknown }).value), SJ_10_NOT_SAVED).not.toMatch(/landed|landing|Jump Landing/i)
+    const saved = exported.isAccepted ? exported.exportedContent : ''
+    expect(saved, 'premise: AM-11 answers the document').toContain('"scheduleData"')
+    expect(saved, SJ_10_NOT_SAVED).not.toMatch(/landed|landing|Jump Landing/i)
   })
 
   it(`${SJ_10_EXPORT}: the exported SVG (AM-13) holds no ring while the mark is on the screen`, async () => {
@@ -1086,7 +1088,9 @@ describe(`T-280 and EL-17 / EL-18 in the shell -- ${EL_17_CLEAR}`, () => {
     const exported = await shell.api.exportSvg()
     drainOf(shell)()
     expect(exported.isAccepted, 'AM-13 answers').toBe(true)
-    expect(String((exported as { value?: unknown }).value), SJ_10_EXPORT).not.toContain(RING)
+    const picture = exported.isAccepted ? exported.exportedContent : ''
+    expect(picture.startsWith('<svg'), 'premise: AM-13 answers an SVG picture').toBe(true)
+    expect(picture, SJ_10_EXPORT).not.toContain(RING)
   })
 
   it(`${SJ_10_NOT_SAVED}: the jump leaves no undo step of its own -- Undo after a scroll-only jump keeps the view and the document`, () => {

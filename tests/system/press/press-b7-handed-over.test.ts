@@ -639,7 +639,8 @@ test.describe('B7 -- opening files and the new-document question', () => {
         if (root === null) return { lines: [] as string[], all: '' }
         const lines = [...root.querySelectorAll('*')]
           .filter((e) => given.words.some((w) => (e.textContent ?? '').includes(w)) && ![...e.children].some((child) => given.words.some((w) => (child.textContent ?? '').includes(w))))
-          .map((e) => (e.parentElement?.textContent ?? '').replace(/\s+/g, ' ').trim())
+          // Why: since the head marks (CR-915) the words sit in a mark-and-words holder; the count stands beside it in the line.
+          .map((e) => ((e.closest('[data-report-reason]') ?? e.parentElement)?.textContent ?? '').replace(/\s+/g, ' ').trim())
         return { lines, all: (root.textContent ?? '').replace(/\s+/g, ' ') }
       },
       { selector: IMPORT_REPORT, words: [rs51.en, rs51.ja] },
