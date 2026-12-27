@@ -60,7 +60,7 @@ const FR_153_NEVER_FAINT = '`GRS` は、GRS リセットの入口を薄く描か
 const FR_153_QUESTION = '`GRS` は、問い方を 表 T-037 の `NT-7` に従わせること。`GRS` は、示す文を 表 T-234 の `QN-11` とすること。'
 const FR_153_ASK_ALWAYS = '`GRS` は、未保存の編集が無くても問うこと。'
 const FR_153_LINE_BREAKS =
-  '`GRS` は、`QN-11` の語に含まれる改行を、`Confirmation`（`_assets/tbl-glossary.md` の `U-55`）の中で、改行の所で行を改めて示すこと。'
+  '`GRS` は、`QN-11` の語に含まれる改行を、`Confirmation Message`（`_assets/tbl-glossary.md` の `U-55`）の中で、改行の所で行を改めて示すこと。'
 const FR_153_ONLY_T_345 =
   '続けると答えられたとき、`GRS` は、`localStorage` の `GRS` の鍵のうち、表 T-345 が「消す」とするものだけを消すこと。'
 const FR_153_NEVER_WHOLE = '`GRS` は、`localStorage` をまるごと消さないこと'
