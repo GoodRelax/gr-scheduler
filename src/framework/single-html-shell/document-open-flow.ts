@@ -27,7 +27,6 @@ export interface OpenedReading {
 export const NOT_NEWER: OpenedReading = { isNewerFormat: false }
 
 // Spec: IMPS-1000, IMPS-1003, IMPS-1008, FR-360, IMPS-2109, RS-110
-// Why: an overlay takes in no Comment Box, so it has no removed Leader Line to tell.
 /** @purity non-pure */
 export function tellOpenedReading(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, reading: OpenedReading, openChoice: OpenChoice): void {
   if (reading.isNewerFormat) hands.raiseNotice('RS-63', null)
@@ -51,16 +50,13 @@ export function unusableMspdiValueHoldOf() {
 const OFFSET_DATES_CONVERTED_REASON: Extract<NoticeReason, 'RS-112'> = 'RS-112'
 const TIME_ZONE_CONVERTED_REASON: Extract<NoticeReason, 'RS-113'> = 'RS-113'
 
-// Spec: T-290, IMPS-1133
-// Why: the values the words of RS-112 and RS-113 take ride with the count to the Import Report (insertedValues).
 export interface ConversionTelling {
   readonly raiseNotice: (reason: NoticeReason, affectedCount: number | null) => void
   readonly insertValues: (reason: NoticeReason, values: OffsetDateValueTold) => void
 }
 
 // Spec: IMPS-764, IMPS-2110, MG-15, OP-3
-// Why: converted once, after the choice, to the document it lands in: the file's own on a replace, the current one on a merge or
-// an overlay; a merged or overlaid MSPDI holds no time zone, so its values read in the current one.
+// Why: converted once, after the choice, into the zone of the document it lands in; a merged or overlaid MSPDI reads in the current zone.
 /** @purity non-pure */
 export function convertedAsLanding(
   telling: ConversionTelling,
@@ -85,7 +81,6 @@ export function convertedAsLanding(
 
 const UNTOLD: ConversionTelling = { raiseNotice: () => undefined, insertValues: () => undefined }
 
-// Why: whether the landing converted inside the accepted range, and the rows it dropped (RS-50) or the rules that keep it closed.
 export interface ConvertedWithinRange {
   readonly document: Document
   readonly droppedNames: readonly (string | null)[]
@@ -93,8 +88,7 @@ export interface ConvertedWithinRange {
 }
 
 // Spec: IMPS-764, IMPS-2110, FR-341, S-119
-// Why: a merge or an overlay converts to a second time zone, so a value may leave the accepted range only there; its task
-// drops under RS-50 before anything is counted, and any other column out of range keeps the file closed.
+// Why: only a second zone (merge, overlay) can push a value out of range: its task drops under RS-50 before counting, any other column refuses.
 /** @purity non-pure */
 export function convertedWithinRange(
   hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>,
@@ -113,8 +107,6 @@ export function convertedWithinRange(
 
 export type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLanded' }>, 'type' | 'openedFileName' | 'openChoice'>
 
-// Spec: T-290, IMPS-1133
-// Why: the generated event carries a reason and a count; RS-112, RS-113 and RS-115 add the values their words take.
 export type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: InsertedValues }
 
 export interface ReadingTally {
@@ -123,8 +115,7 @@ export interface ReadingTally {
   readonly insertValues: (reason: NoticeReason, values: InsertedValues) => void
 }
 
-// Spec: IMPS-1133
-// Why: held until the reading lands, and dropped with the tally when it does not (nothing was taken in).
+// Spec: IMPS-1133, T-290
 /** @purity non-pure */
 export function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
   const counts = new Map<string, number>()
@@ -154,7 +145,6 @@ const MERGE_KEPT_REASON: Extract<NoticeReason, 'RS-72'> = 'RS-72'
 const PROFILE_KEPT_REASON: Extract<NoticeReason, 'RS-115'> = 'RS-115'
 
 // Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457, MG-4, RS-115, T-290
-// Why: a zero count tells nothing (MG-14); an overlay or a replacement is no merge. RS-115 carries its PF rows as items.
 /** @purity non-pure */
 export function tellImportReport({ hands, insertValues }: Pick<ReadingTally, 'hands' | 'insertValues'>, report: ImportReport): void {
   const notDrawn = report.baselineTaskUidsNotDrawn.length
