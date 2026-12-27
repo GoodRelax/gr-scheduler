@@ -19,7 +19,7 @@ import {
   progressStatus,
   projectOf,
   daySerialOf,
-  startSideDayOf,
+  startColumnDayOf,
   taskByUid,
   taskGroupDepthOf,
   taskGroupRankById,
@@ -778,7 +778,7 @@ export function alignWrites(context: InputContext, isAlignedByStart: boolean): r
   const anchorRef = chosen[chosen.length - 1]
   if (anchorRef === undefined || anchorRef.kind !== 'task') return []
   const anchor = taskByUid(scheduleDataOf(context), anchorRef.uid)
-  const anchorDay = anchor === null ? null : isAlignedByStart ? startSideDayOf(anchor, anchor.start) : finishSideDayOf(anchor.finish)
+  const anchorDay = anchor === null ? null : isAlignedByStart ? startColumnDayOf(anchor, anchor.start) : finishSideDayOf(anchor.finish)
   if (anchorDay === null) return []
 
   const commands: DocumentCommand[] = []

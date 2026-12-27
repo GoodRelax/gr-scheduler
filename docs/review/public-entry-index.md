@@ -205,7 +205,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `standardTimeZoneKeyForSystem` | entry | function | `src/entity/document-model/schedule/time-zone.ts#standardTimeZoneKeyForSystem` | PI-1 | この PC の標準時（1 月 1 日と 7 月 1 日の UTC の差の小さいほう）を、表 T-376 の標準時の行の鍵へ寄せる（`FR-156`） |
 | `standardTimeZoneKeyOf` | entry | function | `src/entity/document-model/schedule/time-zone.ts#standardTimeZoneKeyOf` | PI-1 | 標準時の UTC の差から 表 T-376 の標準時の行の鍵を引く |
 | `StandardUtcOffset` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#StandardUtcOffset` | PI-1 | 型。 |
-| `startSideDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startSideDayOf` | PI-1 | `Task` の開始の側の列（`start`・`actualStart`・`resume`）の日時の字を、`startSideOf` の側で読んだ日。 |
+| `startColumnDayOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startColumnDayOf` | PI-1 | `Task` の開始の側の列（`start`・`actualStart`・`resume`）の日時の字を、`startSideOf` の側で読んだ日。 |
 | `startSideOf` | entry | function | `src/entity/document-model/schedule/calendar-day.ts#startSideOf` | PI-1 | `Task` の開始の側の列をどちらの側で読むか。 |
 | `statedOrDerivedParentsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#statedOrDerivedParentsOf` | PI-1 | どの `Task` の親タスクも、明記・導いた親タスク（表 T-318 の `IP-2`）・決まらない（`VO-4`、候補は `IP-4` の並び）・根（`IP-5`）のどれかで答える。 |
 | `StoredText` | entry | type | `src/entity/document-model/schedule/calendar-day.ts#StoredText` | PI-1 | 型。 |

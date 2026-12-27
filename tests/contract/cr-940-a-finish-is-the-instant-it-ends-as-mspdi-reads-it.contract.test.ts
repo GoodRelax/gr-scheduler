@@ -737,7 +737,7 @@ describe('Scenario: A paused milestone reads its resume on the finish side (WT-5
 
 const RESUMED_BAR = 11
 
-// Why: resumeOf reads the resume through startSideDayOf (task-figures.ts); a bar reads it on the start side, and a milestone,
+// Why: resumeOf reads the resume through startColumnDayOf (task-figures.ts); a bar reads it on the start side, and a milestone,
 // whose resume is a finish-side column (WT-5), draws no resume icon at all, so no drawing reads its resume on the start side.
 // Spec: WT-5, IMPS-766, LF-13
 describe('Scenario: The resume icon reads its day on the side of its task (WT-5)', () => {

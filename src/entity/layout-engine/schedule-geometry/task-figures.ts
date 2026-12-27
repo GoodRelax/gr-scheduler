@@ -12,7 +12,7 @@ import {
   type CalendarDay,
   type Task,
   type WorkingDayWalker,
-  startSideDayOf,
+  startColumnDayOf,
 } from '../../document-model/schedule/schedule'
 import {
   DEFAULT_MILESTONE_GLYPH,
@@ -643,7 +643,7 @@ function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                   settings: DrawnSettings): ResumeGeometry {
   const valid = task.resumeValid !== false
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const resumeDay = startSideDayOf(task, task.resume)
+  const resumeDay = startColumnDayOf(task, task.resume)
   const undecided = resumeDay === null
   const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleUndecided)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
@@ -694,7 +694,7 @@ export function dummyEndsByFromOf(inputs: Omit<GeometryInputs, 'dummyEndByFrom'>
   for (const placed of inputs.layout.placements) {
     if (placed.actualX !== null || placed.actualPlacement === 'sideways') continue
     const task = inputs.taskByUid.get(placed.taskUid)
-    const from = task === undefined ? null : startSideDayOf(task, task.start)
+    const from = task === undefined ? null : startColumnDayOf(task, task.start)
     if (from !== null && !ends.has(textOfDay(from))) ends.set(textOfDay(from), dummyLastDayOf(inputs, walker, from))
   }
   return ends
@@ -713,7 +713,7 @@ function dummiesOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
   // Trap: empties only what is drawn and grabbed; the room stays in the layout's dummyReach (DM-14, FR-049).
   if (!inputs.isActualVisible || placed.actualX !== null) return []
   // Why: the plan start itself, not the working day after it: the mark stands where the actual would start (DM-1).
-  const from = startSideDayOf(task, task.start)
+  const from = startColumnDayOf(task, task.start)
   if (from === null) return []
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, inputs.settings)
   const drawn = dummyBandOf(placed.shapeKind, { x: placed.x, width: placed.width }, diameter, dummyAxisOf(inputs))

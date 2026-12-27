@@ -33,7 +33,7 @@ import {
   type Task,
   type WorkingCalendar,
   workingCalendarOf,
-  startSideDayOf,
+  startColumnDayOf,
   finishSideDayOf,
 } from '../../entity/document-model/schedule/schedule'
 import type { EditResult, Refusal } from './edit-document'
@@ -370,7 +370,7 @@ function minuteCheckedLastText(within: WorkingCalendar, task: Task, actualStart:
 /** @purity pure */
 function placedLastDayText(document: Document, task: Task, within: WorkingCalendar,
                            actualStart: string, askedText: string): LastDayText {
-  const from = startSideDayOf(task, actualStart) as CalendarDay
+  const from = startColumnDayOf(task, actualStart) as CalendarDay
   const asked = finishSideDayOf(askedText) as CalendarDay
   const milestone = isMilestone(task)
   const settled = settledLastDay(within, from, asked, floorDayOf(within, from, milestone))
@@ -536,7 +536,7 @@ function dummyFinishText(actualStart: string, released: string, lastDay: Calenda
 /** @purity pure */
 function dummyFinishWrite(document: Document, task: Task, released: string,
                           frame: DummyActualFrame): EditResult {
-  const planStart = startSideDayOf(task, task.start)
+  const planStart = startColumnDayOf(task, task.start)
   if (planStart === null) {
     return refusedEdit([
       reject('CM-14', 'FR-043', 'the task names no plan start for the finish handle to fix its start by', 'taskWithoutDates'),
@@ -583,7 +583,7 @@ export function beginTaskActual(
   if (DUMMY_FINISH_HOLDS.includes(command.grabbedPoint)) {
     return dummyFinishWrite(document, task, released.finish, frame)
   }
-  const startDay = startSideDayOf(task, released.start) as CalendarDay
+  const startDay = startColumnDayOf(task, released.start) as CalendarDay
   const actualStart = dummyStartText(released.start, startDay, frame)
   const begun = withActualColumns(task, {
     actualStart,
@@ -605,7 +605,7 @@ export function cycleTaskProgressStatusInDocument(
   const unusable = remembered === null ? [] : rememberedDateRefusals(remembered)
   if (unusable.length > 0) return refusedEdit(unusable)
   const state = progressStatus(task)
-  const from = startSideDayOf(task, task.start)
+  const from = startColumnDayOf(task, task.start)
   if (state === 'notStarted' && remembered === null && from === null) {
     return refusedEdit([reject('CM-15', 'FR-012', 'the task does not name both plan dates', 'taskWithoutDates')])
   }

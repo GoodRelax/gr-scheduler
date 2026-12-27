@@ -1158,7 +1158,7 @@
      }
     },
     {
-     "name": "startSideDayOf",
+     "name": "startColumnDayOf",
      "note": {
       "ja": [
        "`Task` の開始の側の列（`start`・`actualStart`・`resume`）の日時の字を、`startSideOf` の側で読んだ日。",
@@ -1173,7 +1173,7 @@
      "note": {
       "ja": [
        "`Task` の予定の最初の日と最後の日の組。",
-       "最初の日は `start` を `startSideDayOf` で、最後の日は `finish` を `finishSideDayOf` で読む（`FR-054` の 表 T-606 の `IMPS-766`）。",
+       "最初の日は `start` を `startColumnDayOf` で、最後の日は `finish` を `finishSideDayOf` で読む（`FR-054` の 表 T-606 の `IMPS-766`）。",
        "予定の日の両端を読む所（依存線の端・本体の掴み・選んだタスクのそろえ・スロープの上限）が、両端の読み方を写さないために公開した。",
        "呼び方: `Task` を渡し、`start` か `finish` の字が読めなければ無い"
       ]
