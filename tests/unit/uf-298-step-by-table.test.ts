@@ -284,6 +284,32 @@ describe('carried values and targets', () => {
     expect(next.a).toEqual({ kind: 'q', id: 9, size: 4, tag: 'kept' })
   })
 
+  const childToChild: Source = {
+    machines: [
+      machine(
+        'a',
+        { p: { carries: ['n'], initialChild: 'a' }, 'p.a': {}, 'p.b': {} },
+        { go: { 'p.a': [{ to: 'p.b' }] } },
+      ),
+    ],
+    root: {},
+    guards: {},
+  }
+  const atPa = start({ a: { kind: 'p', n: 1, child: { kind: 'a' } } })
+
+  it('SF-15: a child-to-child transition calls the carried part of the parent it does not leave', () => {
+    const build = vi.fn(() => ({ n: 7 }))
+    const next = run(childToChild, atPa, go, { carried: { 'aStateMachine.p': build } }).state
+    expect(build).toHaveBeenCalledWith(atPa, go)
+    expect(build.mock.calls[0]).toHaveLength(2)
+    expect(next.a).toEqual({ kind: 'p', n: 7, child: { kind: 'b' } })
+  })
+
+  it('SF-15: a child-to-child transition copies the parent value from the source state', () => {
+    const next = run(childToChild, atPa, go).state
+    expect(next.a).toEqual({ kind: 'p', n: 1, child: { kind: 'b' } })
+  })
+
   it('SF-15: a {valueName} target lands on the kind the event value names', () => {
     const armed = machine('a', { x: {}, armed: {}, 'armed.a': {}, 'armed.b': {} }, {
       go: { x: [{ to: 'armed.{armKind}' }] },
