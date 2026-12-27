@@ -352,7 +352,7 @@
    "fields": {
     "evidence": 291,
     "rows": 231,
-    "xEvidence": 442
+    "xEvidence": 444
    },
    "prefixes": [
     "AG",
@@ -404,7 +404,7 @@
     "WM",
     "ZE"
    ],
-   "count": 964
+   "count": 966
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1358,7 +1358,7 @@
   {
    "from": "docs/spec/_source/state-machines.json",
    "to": "docs/spec UIDs",
-   "count": 24
+   "count": 25
   },
   {
    "from": "docs/spec/_source/state-machines.json",
@@ -1605,13 +1605,6 @@
    "token": "S-572",
    "status": "retired",
    "count": 1
-  },
-  {
-   "from": "docs/spec/_source/state-machines.json",
-   "field": "xEvidence",
-   "token": "IMPS-2015",
-   "status": "malformed",
-   "count": 2
   }
  ],
  "definedRows": {

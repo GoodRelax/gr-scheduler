@@ -10697,12 +10697,12 @@
      "xEvidence": [
       "OP-13",
       "OP-19",
+      "OP-4",
       "QN-5",
-      "FR-382",
-      "IMPS-2015"
+      "FR-382"
      ],
      "xNote": {
-      "ja": "壊れた所を捨てて開く手順の残り（`IMPS-2015`）でも、置き換える前に `QN-5` を問う —— `fileOperationStateMachine` の `leavingOutBrokenSpots` から `awaitingDiscardAnswer` へ移る行と対になる"
+      "ja": "壊れた所を捨てて開く手順の残り（`FR-382`）でも、置き換える前に `QN-5` を問う —— `fileOperationStateMachine` の `leavingOutBrokenSpots` から `awaitingDiscardAnswer` へ移る行と対になる"
      }
     },
     {
@@ -10726,9 +10726,9 @@
      "xEvidence": [
       "OP-13",
       "OP-19",
+      "OP-4",
       "QN-5",
-      "FR-382",
-      "IMPS-2015"
+      "FR-382"
      ]
     },
     {
