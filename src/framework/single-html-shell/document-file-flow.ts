@@ -938,11 +938,15 @@ export async function takeInHandedDocument(
   const before = hands.readSession()
   hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
   if (hands.readSession() === before) return false
-  const heldBefore = hands.readHeld().document
+  let isReplaced = false
+  const marking: DocumentFileFlowHands = {
+    ...hands,
+    replaceHeldDocument: (call) => hands.replaceHeldDocument(call, /** @purity non-pure */ () => void (isReplaced = true)),
+  }
   try {
     const handedText = jsonFromDocument(incoming)
     const reread = documentFromJson(handedText, GREATEST_KNOWN_SCHEMA_VERSION)
-    const landed = await openDocumentIntoHold(hands, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
+    const landed = await openDocumentIntoHold(marking, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
       incoming,
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
@@ -953,9 +957,8 @@ export async function takeInHandedDocument(
     return landed
   } catch (error: unknown) {
     writePageLog('error', 'taking in a handed document broke', error)
-    // Why: a break after the replace leaves the document landed and heard by watchChanges; nothing in T-233 fits it.
-    // Trap: whether replaceHeldDocument answered true misses a break inside its own tail; compare the held document.
-    if (hands.readHeld().document !== heldBefore) return true
+    // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
+    if (isReplaced) return true
     hands.raiseNotice(UNLISTED_REASON, null)
     return false
   } finally {

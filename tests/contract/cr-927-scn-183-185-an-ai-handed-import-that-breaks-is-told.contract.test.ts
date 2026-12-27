@@ -6,7 +6,9 @@ import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-
 import type { ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type * as DelayDiagnosticsHoldModule from '../../src/framework/single-html-shell/delay-diagnostics-hold'
 import type * as OpenFlowModule from '../../src/framework/single-html-shell/document-open-flow'
+import type * as PointerPressHoldModule from '../../src/framework/single-html-shell/pointer-press-hold'
 import type * as MergeSchedulesModule from '../../src/use-case/merge-schedules/merge-schedules'
+import type * as NotifyModule from '../../src/use-case/notify-change-watchers/notify-change-watchers'
 import type * as ValidateModule from '../../src/use-case/validate-imported-document/validate-imported-document'
 import {
   OPEN_CHOOSER,
@@ -23,7 +25,7 @@ import {
 } from './cr-610-file-flow-stage'
 
 // Why: no input makes the take-in throw on its own, so a stand-in breaks it at the chosen step (CR-927 section 4).
-type BreakAt = 'nowhere' | 'beforeQuestion' | 'beforeReplace' | 'replaceTail' | 'mergeTail'
+type BreakAt = 'nowhere' | 'beforeQuestion' | 'beforeReplace' | 'deliver' | 'replaceHead' | 'replaceTail' | 'mergeTail'
 const standIn = vi.hoisted(() => ({ at: 'nowhere' as string, breaks: 0 }))
 
 /** @purity non-pure */
@@ -71,6 +73,35 @@ vi.mock('../../src/framework/single-html-shell/delay-diagnostics-hold', async (i
   }
 })
 
+// Why: audience.deliver calls it right after holder.replace, before replaceDocument answers ok (CR-927 4 #1a, (g)).
+vi.mock('../../src/use-case/notify-change-watchers/notify-change-watchers', async (importOriginal) => {
+  const actual = await importOriginal<typeof NotifyModule>()
+  return {
+    ...actual,
+    notifyChangeWatchers: (...args: Parameters<typeof actual.notifyChangeWatchers>) => {
+      breakIf('deliver')
+      return actual.notifyChangeWatchers(...args)
+    },
+  }
+})
+
+// Why: forgetPreview is the first step of replaceHeldDocumentAt after replaceDocument answered ok (CR-927 4 #1a, (g)).
+vi.mock('../../src/framework/single-html-shell/pointer-press-hold', async (importOriginal) => {
+  const actual = await importOriginal<typeof PointerPressHoldModule>()
+  return {
+    ...actual,
+    pointerPressHoldOf: (...args: Parameters<typeof actual.pointerPressHoldOf>) => {
+      const hold = actual.pointerPressHoldOf(...args)
+      const forget = hold.forgetPreview.bind(hold)
+      hold.forgetPreview = () => {
+        breakIf('replaceHead')
+        forget()
+      }
+      return hold
+    },
+  }
+})
+
 // Why: called by landImportedDocument after the merge replaced the held document (RD-3).
 vi.mock('../../src/use-case/merge-schedules/merge-schedules', async (importOriginal) => {
   const actual = await importOriginal<typeof MergeSchedulesModule>()
@@ -90,10 +121,12 @@ afterEach(() => {
 
 const SCHEMA_VERSION = (JSON.parse(TEMPLATE_TEXT) as { grsJsonVersion: string }).grsJsonVersion
 
-const OP_20_KEEP = 'もし `AM-8` で渡された文書の取り込みが、`GRS` が文書を差し替える（`05-07-design.md` の 表 T-230 の `RD-3`・`RD-4`）前に、思いがけない理由で途中で失敗した場合、`GRS` は、画面の文書・未保存の編集・上書きする先を、取り込みを始める前のまま保つこと。'
+const OP_20_KEEP = 'もし `AM-8` で渡された文書の取り込みが、文書を差し替える（`05-07-design.md` の 表 T-230 の `RD-3`・`RD-4`）前に、思いがけない理由で途中で失敗した場合、`GRS` は、取り込みで画面の文書・未保存の編集・上書きする先を変えないこと。'
+const OP_20_AI_WRITE = '取り込みの問い（`Open As Dialog`・`U-61`）が開いている間に AI が `Agent API` で書いた変更は、取り込みの変更ではないので、取り込みが失敗した後も画面の文書と未保存の編集に残る'
+const OP_20_OWN_MARK = '`GRS` は、差し替える前か後かを、取り込み自身が文書を差し替えたかどうかで判じること'
 const OP_20_TELL = '差し替える前に取り込みが失敗したとき、`GRS` は、取り込みが失敗したことを 表 T-233 の `RS-15` で人に告げること'
 const OP_20_ANSWER = '人に問う前に取り込みが失敗したとき、`GRS` は、`AM-8` の呼び出しに、`_assets/tbl-agent-api-members.md` の 表 T-400 の `AV-15` の「拒んだとき」を、理由 `importNotApplied`（表 T-400 の `AV-4`）で返すこと'
-const OP_20_AFTER = 'もし `AM-8` で渡された文書の取り込みが、`GRS` が文書を差し替えた後に、思いがけない理由で途中で失敗した場合、`GRS` は、`RS-15` を告げないこと'
+const OP_20_AFTER = 'もし `AM-8` で渡された文書の取り込みが、文書を差し替えた後に、思いがけない理由で途中で失敗した場合、`GRS` は、`RS-15` を告げないこと'
 const OP_20_NOT_RS_75 = '`GRS` は、`AM-8` で渡された文書の失敗を 表 T-233 の `RS-75` で告げない'
 const OP_20_SILENT_TO_AI = '`AM-8` で渡された文書について人に問うた後に取り込みが途中で失敗したときも、`GRS` は、失敗したことを AI へ送らないこと'
 
@@ -123,7 +156,7 @@ function agentOn(built: ShellStage) {
     await settle()
     return (await asked) as AgentAnswer
   }
-  return { heard, handOver }
+  return { api, heard, handOver }
 }
 
 /** @purity non-pure */
@@ -143,7 +176,7 @@ async function nextOpenIsTaken(built: ShellStage): Promise<void> {
 }
 
 describe('OP-20 (CR-927) -- the manuscript these cases are driven by', () => {
-  it.each([OP_20_KEEP, OP_20_TELL, OP_20_ANSWER, OP_20_AFTER, OP_20_NOT_RS_75, OP_20_SILENT_TO_AI])('the requirements still say: %s', (clause) => {
+  it.each([OP_20_KEEP, OP_20_AI_WRITE, OP_20_OWN_MARK, OP_20_TELL, OP_20_ANSWER, OP_20_AFTER, OP_20_NOT_RS_75, OP_20_SILENT_TO_AI])('the requirements still say: %s', (clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
 })
@@ -204,6 +237,10 @@ describe('Scenario: SCN-184 a take-in that breaks before the question answers im
 
 describe('Scenario: SCN-185 a take-in that breaks after the replace tells no RS-15', () => {
   it.each([
+    ['replace, inside audience.deliver before replaceDocument answers ok (RD-4)', 'IC-71', 'deliver'],
+    ['merge, inside audience.deliver before replaceDocument answers ok (RD-3)', 'IC-72', 'deliver'],
+    ['replace, at the first step after replaceDocument answered ok (RD-4)', 'IC-71', 'replaceHead'],
+    ['merge, at the first step after replaceDocument answered ok (RD-3)', 'IC-72', 'replaceHead'],
     ['replace, inside the tail of replaceHeldDocumentAt (RD-4)', 'IC-71', 'replaceTail'],
     ['merge, inside landImportedDocument (RD-3)', 'IC-72', 'mergeTail'],
     ['overlay, inside landImportedDocument (RD-3)', 'IC-73', 'mergeTail'],
@@ -220,6 +257,37 @@ describe('Scenario: SCN-185 a take-in that breaks after the replace tells no RS-
     expect(built.loop.document(), 'the document landed').not.toBe(before)
     expect(raisedReasons(view), OP_20_AFTER).not.toContain('RS-15')
     expect(raisedReasons(view), OP_20_NOT_RS_75).not.toContain('RS-75')
+    await nextOpenIsTaken(built)
+  })
+})
+
+describe('Scenario: SCN-186 an AI write during the question stays when the take-in breaks before the replace', () => {
+  it.each([
+    ['replace', 'IC-71'],
+    ['merge', 'IC-72'],
+    ['overlay', 'IC-73'],
+  ] as const)('a %s (%s) tells RS-15 once, keeps the AI write, lands nothing and the AI keeps its answer', async (_way, control) => {
+    const built = await shellStage()
+    const { api, heard, handOver } = agentOn(built)
+    const answer = await handOver()
+    expect(answer.pendingQuestion, 'premise: the person was asked').toBeDefined()
+    const agent = api as unknown as {
+      readStamp(): unknown
+      applyCommands(request: unknown): Promise<{ readonly isAccepted: boolean }>
+    }
+    const written = await agent.applyCommands({ expectedStamp: agent.readStamp(), commands: [{ type: 'editProject', set: { title: 'New head office' } }] })
+    expect(written.isAccepted, `premise: ${OP_20_AI_WRITE}`).toBe(true)
+    const afterWrite = built.loop.document()
+    const heardBefore = heard.length
+    standIn.at = 'beforeReplace'
+    await choose(built, control)
+    const view = built.last()
+    expect(standIn.breaks, 'premise: the stand-in broke the take-in').toBe(1)
+    expect(countOf(view, 'RS-15'), OP_20_OWN_MARK).toBe(1)
+    expect(built.loop.document(), OP_20_AI_WRITE).toBe(afterWrite)
+    expect(built.loop.document().scheduleData.project?.title, OP_20_AI_WRITE).toBe('New head office')
+    expect(answer.pendingQuestion, OP_20_SILENT_TO_AI).toBeDefined()
+    expect(heard.length, OP_20_SILENT_TO_AI).toBe(heardBefore)
     await nextOpenIsTaken(built)
   })
 })
