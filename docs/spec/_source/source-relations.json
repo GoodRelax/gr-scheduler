@@ -768,12 +768,12 @@
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec UIDs",
-   "count": 58
+   "count": 61
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 321
+   "count": 325
   },
   {
    "from": "docs/spec/_source/agent-api-members.json",
@@ -948,12 +948,12 @@
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 37
+   "count": 38
   },
   {
    "from": "docs/spec/_source/erd.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 4
+   "count": 8
   },
   {
    "from": "docs/spec/_source/erd.json",
@@ -1818,7 +1818,7 @@
    "DPC": 35
   },
   "docs/spec/A-appendix.md": {
-   "OPQ": 23
+   "OPQ": 22
   },
   "docs/spec/_source/agent-api-members.json": {
    "AM": 30,

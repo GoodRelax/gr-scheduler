@@ -109,7 +109,7 @@
 | IV-6 | どの `Task` も、ちょうど 1 つの `TaskGroupMember` から指されること | `Task` の主キーと `TaskGroupMember.taskUid` | 構造 | FR-023 |
 | IV-23 | どの `Task` も、`grs.style` にちょうど 1 つの `TaskStyle` を入れ子で持つこと。<br>⭐ 色も形も決めていない `Task` は、キーを 1 つも書かない `TaskStyle`（`{}`）を持つ —— 無いときの描き方を別に定めずに済む | `Task.grs.style`（`TaskStyle`） | 構造 | FR-023 |
 | IV-7 | カレンダーが 1 つ以上あること | `Calendar` の並び | 構造 | FR-023 |
-| IV-17 | `FR-054` が解いたプロジェクトカレンダーが、稼働する曜日を 1 つ以上持つこと。<br>⚠️ **解かれなかったカレンダーは対象外** —— 数え上げに使わないカレンダーは、稼働する曜日を 1 つも持たなくてよい | `FR-054` の解き方と、そのカレンダーの `WeekDay` の並び | 構造 | FR-023 |
+| IV-17 | `01-04-requirements.md` の 表 T-606 の `IMPS-762` が選んだプロジェクトカレンダーが、稼働する曜日を 1 つ以上持つこと。<br>⚠️ **選ばれなかったカレンダーは対象外** —— 数え上げに使わないカレンダーは、稼働する曜日を 1 つも持たなくてよい。<br>⚠️ `GRS` は継承（`baseCalendarUid`）を解かないので、曜日を 1 つも持たない派生カレンダーをプロジェクトカレンダーに指すファイルも、本行で断る | `IMPS-762` の選び方と、そのカレンダーの `WeekDay` の並び | 構造 | FR-023 |
 | IV-9 | `Task` の `grs.style` が `fill` と `stroke` の両方を欠かないこと、および `HighlightBox` が `style.stroke` を欠いたまま `style.fill.opacityPercent` を 0 にしないこと | `TaskStyle` の `fill`・`stroke` と、`HighlightBoxStyle` の `fill.opacityPercent`・`stroke` | 組合せ | FR-023 |
 | IV-10 | `start` と `finish` がともに非 `null` の `Task` で、`finish` が `start` より前でないこと | その 2 列 | 組合せ | FR-023 |
 | IV-11 | `startSlopeCalendarDays` または `finishSlopeCalendarDays` を持つ `Task` が、`finish` を持つこと | その 3 列 | 組合せ | FR-023 |

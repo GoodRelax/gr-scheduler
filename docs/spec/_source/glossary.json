@@ -29628,8 +29628,8 @@
     "ja": "pendingQuestion"
    },
    "definition": {
-    "en": "Where the question put to the person is: the Difference Review Dialog or the question about opening a file.",
-    "ja": "人に出した問いの在りか。差分確認ダイアログか、ファイルを開くことの問い。"
+    "en": "Which question GRS put to the person: openAsQuestion, the choice in the Open As Dialog of how to open the handed document, or aiOpenFileQuestion, the question about opening a file.",
+    "ja": "GRS が人に出した問い。開き方の選択ダイアログで渡された文書の開き方を選ぶ問い openAsQuestion か、ファイルを開くことの問い aiOpenFileQuestion。"
    },
    "renames": [
     {
@@ -29651,6 +29651,27 @@
     "JDG-3781"
    ],
    "xSince": "2026-11-01T00:00:00Z",
+   "xUses": [
+    "agentApi",
+    "mcpText",
+    "spec",
+    "src"
+   ]
+  },
+  {
+   "key": "openAsQuestion",
+   "label": {
+    "en": "openAsQuestion",
+    "ja": "openAsQuestion"
+   },
+   "definition": {
+    "en": "The question that the Open As Dialog puts to the person: how to open the document that the AI handed over, by replace, merge or overlay as the baseline.",
+    "ja": "開き方の選択ダイアログが人に出す問い: AI が渡した文書を、置き換える・合流させる・前回予定として重ねるのどれで開くか。"
+   },
+   "xGroup": "valueTypes",
+   "xParent": "pendingQuestion",
+   "xOwner": "pendingQuestion",
+   "xSince": "2.0.0",
    "xUses": [
     "agentApi",
     "mcpText",
@@ -33124,8 +33145,8 @@
     "ja": "importNotApplied"
    },
    "definition": {
-    "en": "The import was not applied: the person canceled it, an open was in progress, or the document did not pass validation.",
-    "ja": "インポートを当てなかった。人が取りやめたか、開く操作の途中だったか、文書が検査を通らなかった。"
+    "en": "GRS did not apply the import: the person canceled the import, an open was in progress, the document did not pass validation, or the import broke partway for an unexpected reason and changed nothing in the document.",
+    "ja": "GRS はインポートを文書に反映しなかった。人が取り消したか、開く操作の途中だったか、文書が検証を通らなかったか、インポートが途中で思いがけない理由で失敗し、文書を何も変えなかった。"
    },
    "renames": [
     {

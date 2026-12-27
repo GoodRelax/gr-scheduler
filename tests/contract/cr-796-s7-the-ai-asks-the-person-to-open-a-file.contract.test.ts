@@ -238,9 +238,11 @@ describe('the specification rows that name the question (AM-29, AV-15, QN-17)', 
     expect(row).toContain('AG-12')
   })
 
-  it('AV-15: the "asked" field may be U-61 or QN-17', () => {
+  it('AV-15: the "asked" field may be openAsQuestion (U-56) or aiOpenFileQuestion (QN-17)', () => {
     const row = lineOf('AV-15')
-    expect(row).toContain('U-61')
+    expect(row).toContain('U-56')
+    expect(row).toContain('openAsQuestion')
+    expect(row).toContain('aiOpenFileQuestion')
     expect(row).toContain('QN-17')
   })
 
@@ -251,13 +253,13 @@ describe('the specification rows that name the question (AM-29, AV-15, QN-17)', 
     expect(row?.cells.join(' ')).toContain('AG-12')
   })
 
-  it('AG-12 (6): the requirement names QN-17 beside U-61 as a question that returns at once', () => {
+  it('AG-12 (6): the requirement names QN-17 beside U-56 as a question that returns at once', () => {
     const at = REQUIREMENTS.indexOf('| AG-12 |')
     expect(at).toBeGreaterThan(-1)
     const row = REQUIREMENTS.slice(at, REQUIREMENTS.indexOf('\n', at))
     const six = row.slice(row.indexOf('⑥'), row.indexOf('⑦'))
     expect(six).toContain('QN-17')
-    expect(six).toContain('U-61')
+    expect(six).toContain('U-56')
     expect(six).toContain('AV-15')
   })
 })
