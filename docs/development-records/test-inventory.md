@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 615 | 7841 | 9 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 615 | 7843 | 9 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 224 | 1480 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 330 | 5392 | 0 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 330 | 5393 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1198 | 14841 | 11 | 1 | 14 | 4 |
+| **all** | | | 1198 | 14844 | 11 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -772,7 +772,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-931-a-deleted-exception-day-moves-no-other-days-time.contract.test.ts` | 13 | - | - | - | AT-71, CM-39, WT-6, WT-7, WT-10 | - | - | - | - |
 | `tests/contract/cr-932-the-texts-ai-reads-follow-the-bgqa122-answers.contract.test.ts` | 18 | - | - | - | AV-4, AV-15, GA-5, GA-6, GA-15, IV-14, OP-20, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/contract/cr-938-the-interaction-record-writes-the-screen-names.contract.test.ts` | 3 | FR-102 | - | - | - | - | - | - | - |
-| `tests/contract/cr-940-a-finish-is-the-instant-it-ends-as-mspdi-reads-it.contract.test.ts` | 37 | FR-006, FR-130, UC-006 | - | T-021b, T-022 | EL-20, GA-5, GA-6, GA-15, GO-2, IC-23, IV-12, PE-6, SL-7b, TX-4, VS-5, WT-2, WT-4, WT-5 | - | - | - | - |
+| `tests/contract/cr-940-a-finish-is-the-instant-it-ends-as-mspdi-reads-it.contract.test.ts` | 39 | FR-006, FR-130, UC-006 | - | T-021b, T-022 | BD-1, EL-20, GA-5, GA-6, GA-15, GO-2, IC-23, IV-12, PE-6, SL-7b, TX-4, VS-5, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
 | `tests/contract/dfc-1015-fr-019-a-hidden-end-task-group-shrinks-the-frame.test.ts` | 5 | FR-019, UC-008 | - | - | - | - | - | - | - |
@@ -1453,7 +1453,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/fr-100-op-13-the-unsaved-edit-gate.test.ts` | 10 | FR-060, FR-100 | - | T-024a, T-036, T-103, T-234 | IF-3, LM-11, NT-7, OP-3, OP-4, OP-13, QN-5, SK-21, U-55, U-56 | - | - | - | - |
 | `tests/unit/fr-103-t-245-what-a-released-end-puts.test.ts` | 21 | FR-011, FR-012, FR-054, FR-103, FR-104 | - | T-023d, T-214, T-220, T-245, T-266 | GA-1, GA-2, GA-4, GO-1, GO-2, GO-3, GO-4, IN-1, IV-10, IV-12, IV-14, IV-21, RV-1, RV-6, S-120, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/go-3-the-released-day-is-the-actual-finish-date.test.ts` | 8 | FR-011, FR-054, FR-103 | - | T-019, T-245 | GA-4, GO-3, RV-1, RV-6, WT-2, WT-4 | - | - | - | - |
-| `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 66 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
+| `tests/unit/grs-json-converter/alpha-to-beta.test.ts` | 67 | - | - | T-220 | IV-1, IV-2, IV-4, IV-5, IV-6, IV-7, IV-9, IV-12, IV-14, IV-15, IV-18, IV-19, IV-20, IV-25, RS-91, S-483, WT-2, WT-4, WT-5 | - | - | - | - |
 | `tests/unit/grs-json-converter/grs-json-convert.test.ts` | 41 | - | - | T-220 | IV-4, IV-17 | - | - | - | - |
 | `tests/unit/h10-one-assignee-per-line.test.ts` | 31 | FR-059 | - | T-016, T-027, T-202, T-225, T-305 | AS-1, AS-3, AS-4, AS-5, AS-6, AS-7, AS-10, AS-12, AS-13, CM-44, CM-45, IC-125, IC-126, PR-16, S-3, S-5, S-6, SK-3 | - | - | - | - |
 | `tests/unit/h3-a-file-drop-wakes-a-frame.test.ts` | 11 | FR-022, NFR-010 | - | T-024a, T-066, T-078, T-103 | CS-4, FT-1, IF-3, OP-2, OP-3, OP-19, QN-5, U-56, UF-48 | - | - | - | - |
