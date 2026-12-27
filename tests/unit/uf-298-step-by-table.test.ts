@@ -2,14 +2,14 @@
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { NO_EFFECTS } from '../../src/use-case/advance-screen-session/session-step'
 import {
+  NO_EFFECTS,
   regionTable,
   stepByTable,
   transitionCellOf,
   type RegionTableSource,
   type TableParts,
-} from '../../src/use-case/advance-screen-session/step-by-table'
+} from '../../src/use-case/step-by-table/step-by-table'
 
 interface V {
   readonly kind: string
@@ -70,6 +70,7 @@ const types = (effects: readonly Eff[]): string[] => effects.map((effect) => eff
 
 const go: Ev = { type: 'go' }
 
+// Spec: CP-57, SF-12, SF-13, SF-14, SF-15, SF-16, SF-17, SF-18
 describe('selection of cells', () => {
   it('SF-13: a machine guarded by the state another machine leaves on the same event still moves', () => {
     const aMoves = machine('a', flat('x', 'y'), {

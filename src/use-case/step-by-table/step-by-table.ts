@@ -1,9 +1,12 @@
-// File: AdvanceScreenSession: StepByTable: the one step every region shares; the next state is the cell transitionCellOf picks in the region's generated REGION_TABLE.
+// File: StepByTable: the one step every region shares; the next state is the cell transitionCellOf picks in the region's generated REGION_TABLE.
 // @unit      UF-298   (docs/spec/05-07-design.md, table T-075)
-// @component AdvanceScreenSession, layer UseCase (table T-062)
+// @component StepByTable, layer UseCase (table T-062)
 // @purity    pure
 
 import { NO_EFFECTS, unchanged, type Step } from './session-step'
+
+export { assertNever, NO_EFFECTS, unchanged } from './session-step'
+export type { Step } from './session-step'
 
 type AnyEvent = { readonly type: string }
 type AnyEffect = { readonly type: string }
@@ -338,7 +341,7 @@ function stepRound<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends stri
   return { state: after, effects: [...rootEffects, ...machineEffects].map(withArguments), raised }
 }
 
-// Spec: SF-12, SF-13, SF-14, SF-15, SF-16, SF-17, SF-18
+// Spec: CP-57, SF-12, SF-13, SF-14, SF-15, SF-16, SF-17, SF-18
 // Summary: The step of a region shall be the cells its generated table picks, with only the parts writing what the table cannot.
 /** @purity pure */
 export function stepByTable<
