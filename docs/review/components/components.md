@@ -27,6 +27,7 @@
 | usecase | ChooseStartupDocument | Picks the document to open at start-up, in the given order. | FR-062 / T-034 |
 | usecase | NotifyChangeWatchers | Hands confirmed changes to the watchers. | AG-6 |
 | usecase | AdvanceScreenSession | Advances the unsaved screen session by one event and returns the next state with the effects to run; it runs none of them. | ADR-002 / T-249 / T-250 |
+| usecase | StepByTable | Steps a state-machine region by one event through its generated transition table, and holds the one-step shape every region shares; it knows no region and runs no effect. | ADR-002 / T-249 / T-284 |
 | entity / documentModel | Document | The document root. Composes the three groups of table T-052 and holds the DR-1 invariant. | table T-052 DR-1 |
 | entity / documentModel | Schedule | The schedule-data group and its invariants. | DR-2 / T-056 |
 | entity / documentModel | DocumentSettings | The presentation group: every saved setting with its bounds. | DR-3 / FR-063 |
@@ -122,6 +123,7 @@
 | dependency | AdvanceScreenSession | EditDocument | carried writes | reads the command type a writing effect carries |  |
 | dependency | AdvanceScreenSession | Schedule | calendar draft | builds the Holiday Settings draft from the Project Calendar and judges it as CM-39 does |  |
 | dependency | AdvanceScreenSession | DocumentSettings | span limit | reads how many working time spans a day may hold |  |
+| dependency | AdvanceScreenSession | StepByTable | steps regions | steps each region through its generated transition table, and returns the shared one-step shape |  |
 | dependency | InputCommandTranslator | ScheduleLayout | pointer to date | turns a pointer position into a date on the time axis |  |
 | dependency | SingleHtmlShell | SvgRenderer | frame | redraws the screen once per frame |  |
 | dependency | SingleHtmlShell | InputCommandTranslator | input | turns each input into an operation and a new selection |  |
@@ -161,6 +163,7 @@
 | dependency | EditDocument | Document | document type | reads the document root type every edit takes and returns |  |
 | dependency | EditDocument | ScreenRegions | display ratio | asks what ratio the display is drawn at when a settings edit moves it |  |
 | dependency | EditDocument | ScreenState | remembered actual | reads the remembered actual a task edit puts back |  |
+| dependency | EditDocument | StepByTable | tree cells | picks the task group tree cell through the shared transitionCellOf |  |
 | dependency | ImageExporter | DocumentSettings | settings type | reads the settings type the exported picture is drawn at |  |
 | dependency | ImageExporter | ScreenRegions | drawn settings | asks which settings the picture is actually drawn at, and reads the rectangles it fills |  |
 | dependency | ImportDocument | Document | document type | reads the document root type an intake produces |  |

@@ -944,7 +944,6 @@ old-name	findingRow	tests/contract/cr-731-t-373-the-rows-a-person-chooses-or-dat
 old-name	findingRow	tests/contract/cr-731-t-373-the-rows-that-mend-themselves.contract.test.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	findingRow	tests/contract/cr-759-stage.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	findingRow	tests/contract/t-427-fix-order-covered-rows-and-the-bundle.contract.test.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	inheritedDelayMinutes	src/entity/document-model/schedule/delay-diagnostics.ts	3	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	markerStates	tests/contract/cr-919-the-ai-reads-the-names-the-manuscript-gives.contract.test.ts	4	missed-internal	BGQA110 の問 2 の a（JDG-4863）: 1.x の名が断られることを確かめる試験のため、わざと書く。直さない
 old-name	openField	src/framework/single-html-shell/delay-diagnostics-report-window.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	openField	src/framework/single-html-shell/frame-loop.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
@@ -953,7 +952,6 @@ old-name	openField	tests/unit/dfc-3859-the-stages-of-one-input-keep-their-order.
 old-name	openField	tests/unit/t-332-search-hit-jump.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	openField	tests/unit/uf-235-input-reception.test.ts	1	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	parentTaskProgressToleranceDays	tests/unit/cr-651-a-parent-whose-progress-point-leaves-its-work.test.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	selfDelayMinutes	src/entity/document-model/schedule/delay-diagnostics.ts	4	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	walls	src/adapter/screen-renderer/delay-diagnostics-report.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
 old-name	walls	src/entity/document-model/schedule/delay-diagnostics-report-table.ts	2	missed-api-names	ruling-application-decided-names.tsv の名
-old-name	walls	src/entity/document-model/schedule/delay-diagnostics.ts	6	missed-api-names	ruling-application-decided-names.tsv の名
+old-name	walls	src/entity/document-model/schedule/delay-diagnostics.ts	3	missed-api-names	ruling-application-decided-names.tsv の名

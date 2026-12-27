@@ -117,6 +117,7 @@ NOT_STORED_TASK_GROUP_GRAB_SIZES            掴んだタスクグループを運
 NOT_STORED_TASK_GROUP_GRAB_STRIP_SIZES      掴み代とタスクグループ名の隔たり（`S-218`）
 NOT_STORED_TASK_GROUP_NAME_SIZES            タスクグループパネルの名前の幅の見積もりの係数（半角 `S-652`・全角 `S-653`、表 T-206 の `IMPS-1967`、`CR-911`）
 NOT_STORED_SCROLLBAR_SIZES           スクロールバーの厚みの下限（`S-205`）
+NOT_STORED_SPAN_PICTURE_SIZES        期間を固定した絵の `App Header` の帯の高さと `Task Group Lanes` の右の帯（`S-655` / `S-656`、表 T-241 の `IX-13`、`CR-929`）。⛔ `S-205` と兼ねない
 NOT_STORED_SCHEDULE_FILTER_BAR_SIZES スケジュールフィルタの帯の高さと字（`S-497` / `S-498`、`CR-661`、`CR-722`）。写しは 2 つ —— 帯を下げる `SingleHtmlShell`、帯を描く `DomScreenSurface`
 NOT_STORED_ANNOTATION_SIZES          注記の見せ方の既定（表 T-217 の全行。`S-132` ・ `S-369` 〜 `S-371` ・ `S-374` ・ `S-375`）
 NOT_STORED_HIGHLIGHT_HANDLE_SIZES    ハイライトボックスの辺が中点の掴み点を持つ長さの下限（表 T-206 の `S-373`、`CR-558`）

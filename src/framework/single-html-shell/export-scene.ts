@@ -96,22 +96,27 @@ function regionsClosedUnderTaskGroupLanes(regions: ScreenRegions): ScreenRegions
   }
 }
 
-// Spec: IX-13, IX-14, IX-15, FX-1, FX-2, IX-16, EL-15, IMPS-950
+// Spec: IX-13, IX-14, IX-15, FX-1, FX-2, IX-16, EL-15, IMPS-950, S-655, S-656, LF-16
 // Why: the screen's own composition at the S-81 width with both panels shut; one layout run (5.5),
 // laid against the S-217 height so no pinned task group is cut, then the canvas is closed under the last task group.
+// Trap: no screen reading enters (DFC-3594): band S-655, right strip S-656, grid by LF-16; never IMPS-1759, -2084, -2086.
 /** @purity pure */
 function spanExportViewOf(
   document: Document,
-  environment: FrameEnvironment,
   shownTaskUids: ReadonlySet<number> | null,
 ): ExportView | null {
   const stored = settingsOf(document)
   const span = fixedFitSpanOf(stored)
   if (span === null) return null
   const days = span.days
+  const sizes = NOT_STORED_SPAN_PICTURE_SIZES
   const regionsAt = (height: number): ScreenRegions =>
     regionsFromScreen(
-      environmentForRegionsOf({ ...environment, width: SETTINGS_CONSTANTS.exportCanvas.width, height }, 0, false),
+      environmentForRegionsOf(
+        { width: SETTINGS_CONSTANTS.exportCanvas.width, height, appHeaderHeight: sizes['S-655'], scrollbarThickness: sizes['S-656'] },
+        0,
+        false,
+      ),
       stored,
       (document.scheduleData.taskGroups ?? []).length,
     )
@@ -128,7 +133,7 @@ function spanExportViewOf(
     settings,
     reach,
     undefined,
-    environment.taskGroupControlsHeightPx,
+    undefined,
     shownTaskUids,
   )
   const lastTaskGroupBottom = layout.taskGroups.reduce((bottom, taskGroup) => Math.max(bottom, taskGroup.y + taskGroup.height), reach.taskGroupLanes.y)
@@ -139,7 +144,7 @@ function spanExportViewOf(
 // Spec: FR-025, IX-12, IMPS-949, IMPS-950
 /** @purity non-pure */
 function exportViewNow(parts: FrameLoopParts, document: Document): ExportView {
-  const framed = spanExportViewOf(document, parts.readEnvironment(), parts.shownTasks.drawnSet())
+  const framed = spanExportViewOf(document, parts.shownTasks.drawnSet())
   // Trap: the held answer, not a fresh fit, or the export is laid out at a zoom the screen
   // is not showing.
   const heldSettingsAt = (regions: ScreenRegions): DocumentSettings =>
@@ -227,3 +232,17 @@ export function exportScene(parts: FrameLoopParts): ExportSceneWithCapStop | nul
     builtAt: pageBuiltAt(),
   }
 }
+
+// <generated -- do not edit by hand>
+// Single source of truth:
+//   docs/spec/_source/settings.json (table T-206)
+// Rebuild: npm run gen   ||   npm run gen:check fails on drift.
+// Spec: T-206
+const NOT_STORED_SPAN_PICTURE_SIZES: {
+  readonly 'S-655': number
+  readonly 'S-656': number
+} = {
+  'S-655': 29,
+  'S-656': 8,
+}
+// </generated>

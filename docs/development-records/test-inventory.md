@@ -12,13 +12,13 @@ what this reading does not see.
 
 | place | T-218 | T-334 | files | case sites | expected-to-fail marks | known-red lines | need the MSPDI XSDs | tied to no spec row |
 | --- | --- | --- | --: | --: | --: | --: | --: | --: |
-| `contract` | TS-5 | VT-2 | 612 | 7777 | 10 | 0 | 12 | 4 |
+| `contract` | TS-5 | VT-2 | 613 | 7790 | 10 | 0 | 12 | 4 |
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
-| `system` | TS-3 | - | 222 | 1477 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 325 | 5364 | 0 | 1 | 2 | 0 |
+| `system` | TS-3 | - | 224 | 1480 | 2 | 0 | 0 | 0 |
+| `unit` | TS-6 | - | 325 | 5369 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1188 | 14746 | 12 | 1 | 14 | 4 |
+| **all** | | | 1191 | 14767 | 12 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -385,7 +385,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-297-planned-batch.test.ts` | plannedAsSent (pure), withPageExpansions (semi-pure-mutable) | - | 6 rows |
 | `tests/unit/uf-298-step-by-table.test.ts` | regionTable (pure), stepByTable (pure), transitionCellOf (pure) | yes | 11 rows |
 | `tests/unit/uf-301-screen-drafts.test.ts` | stepScreenValues (pure) | yes | FR-157 |
-| `tests/unit/uf-36.test.ts` | blankTaskStyle (pure), documentFromJson (pure), documentFromMspdi (pure), jsonFromDocument (pure), mspdiFromDocument (pure) | yes | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303, T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748 |
+| `tests/unit/uf-36.test.ts` | blankTaskStyle (pure), convertedAsOpened (pure), documentFromJson (pure), documentFromMspdi (pure), jsonFromDocument (pure), mspdiFromDocument (pure) | yes | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303, T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748 |
 | `tests/unit/uf-37-38.test.ts` | documentFromJson (pure), exportEmbeddedHtml (semi-pure-mutable), jsonFromDocument (pure) | - | FR-024, FR-027, FR-028, FR-067, FR-073, T-024, T-034, T-035, T-037, T-052, T-064, T-075, T-107 |
 | `tests/unit/uf-39-40.test.ts` | colorOf (pure), drawnSettingsOf (pure), exportPng (semi-pure-mutable), exportSvg (pure), rulerHeightPxOf (pure), taskGroupPanelWidthPxOf (pure) | - | FR-025, FR-028, FR-035, FR-038, FR-039, FR-051, FR-052, FR-055, FR-080, FR-085, FR-098, T-024, T-037, T-041, T-064, T-065, T-076, T-202, T-206, T-233, T-252, T-305 |
 | `tests/unit/uf-41-42.test.ts` | openDocumentFile (semi-pure-mutable), saveDocumentFile (non-pure) | - | FR-023, FR-028, FR-031, FR-060, FR-096, T-024, T-024a, T-227, T-340 |
@@ -765,6 +765,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/cr-924-rs-112-and-rs-113-count-only-what-enters.contract.test.ts` | 11 | - | - | - | IV-2, MG-4, MG-5, RS-112, RS-113, S-12, S-13, S-14, S-15, U-62 | - | - | - | - |
 | `tests/contract/cr-927-scn-183-185-an-ai-handed-import-that-breaks-is-told.contract.test.ts` | 6 | - | - | - | AM-8, IF-3, OP-20, RD-3, RD-4, RS-15, RS-75 | - | - | - | - |
 | `tests/contract/cr-928-file-flow-asks-qn-5-after-broken-spots-and-carries-every-effect-argument.contract.test.ts` | 4 | FR-155, FR-382 | VT-2 | T-290 | DI-4, MM-1, MM-2, OP-3, OP-4, OP-13, OP-15, OP-19, QN-5, SF-16 | - | - | - | - |
+| `tests/contract/cr-931-a-deleted-exception-day-moves-no-other-days-time.contract.test.ts` | 13 | - | - | - | AT-71, CM-39, WT-6, WT-7, WT-10 | - | - | - | - |
 | `tests/contract/cr-932-the-texts-ai-reads-follow-the-bgqa122-answers.contract.test.ts` | 10 | - | - | - | AV-4, AV-15, IV-14, OP-20, OPQ-23 | - | - | - | - |
 | `tests/contract/dfc-1000-hf-10-the-open-all-stance-counts-every-placed-task-group.test.ts` | 10 | - | - | T-051, T-109 | HF-2, HF-10, IC-58, IC-74, RS-31 | - | - | - | - |
 | `tests/contract/dfc-1013-tl-12-the-delay-days-are-told-only-in-the-ez-6-tip.test.ts` | 8 | FR-047 | - | T-038, T-348 | DG-4, DX-10, EZ-6, OC-8, TL-12 | - | - | - | - |
@@ -1108,6 +1109,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/cr-918-scn-176-a-document-started-from-the-template-shares-no-id.test.ts` | 2 | FR-023, FR-027, UC-018 | - | - | IC-2, IO-2 | - | - | - | - |
 | `tests/system/cr-920-c1-an-embedded-document-with-offsets-converts-at-startup.test.ts` | 1 | - | - | T-024 | BT-1, IC-2, RS-112 | - | - | - | - |
 | `tests/system/cr-924-a-merge-lands-and-tells-the-kept-profile.test.ts` | 2 | - | - | - | AM-8, IC-72, IC-95, MG-4, MG-12, MG-14, OP-20, RS-115, S-7 | - | - | - | - |
+| `tests/system/cr-929-scn-187-the-span-picture-is-the-same-at-any-zoom.test.ts` | 2 | FR-025, UC-017 | - | - | AM-13, IO-3, IO-4, IX-12, IX-13, S-655, S-656, U-32, ZO-12 | - | - | - | - |
+| `tests/system/cr-931-a-refused-holiday-day-goes-back-to-the-held-day.test.ts` | 1 | - | - | T-214 | CE-22, IV-14, RS-87, WC-4 | - | - | - | - |
 | `tests/system/dfc-2178-a-plain-wheel-leaves-a-focused-number-alone.test.ts` | 3 | - | - | T-025, T-103 | MC-6, MH-4, MK-1, S-197 | - | - | - | - |
 | `tests/system/dfc-2309-a-refused-open-tells-rs-25-and-leaves-the-document.test.ts` | 3 | FR-023, FR-076, UC-010, UC-018 | - | T-233 | IC-1, NT-1, RS-11, RS-25, RS-91 | - | - | - | - |
 | `tests/system/dfc-2980-the-marker-pull-writes-the-actual-in-the-shipped-build.test.ts` | 1 | FR-095, FR-107 | - | T-245, T-267, T-270 | GA-5, GO-9, PE-8, QN-5 | - | - | - | - |
@@ -1538,7 +1541,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-239-write-scroll-place.test.ts` | 8 | - | - | - | CM-111, CM-120, HF-15, HF-17, OP-10, UF-239, UN-8, ZE-12 | - | - | - | - |
 | `tests/unit/uf-24-25.test.ts` | 12 | FR-063 | - | T-035, T-063 | AG-2, AG-6, AM-17, AV-14, DR-1, DR-4, PI-15, SF-10, UF-24, UF-25, UT-3, WS-1, WS-5, WS-7 | - | - | - | - |
 | `tests/unit/uf-240-frame-run.test.ts` | 20 | NFR-002, NFR-003, NFR-010, NFR-011 | - | T-068, T-078 | BO-1, BO-4, CP-25, HF-17, LY-5, OP-10, UF-240 | - | - | - | - |
-| `tests/unit/uf-241-export-scene.test.ts` | 17 | FR-080 | - | - | BO-1, EP-8, EP-11, EP-12, FX-1, FX-2, IX-4, IX-12, IX-13, IX-16, S-81, S-89, S-518, S-519, ST-7, UF-241, WM-1, WM-2 | - | - | - | - |
+| `tests/unit/uf-241-export-scene.test.ts` | 22 | FR-080 | - | - | BO-1, EP-8, EP-11, EP-12, FX-1, FX-2, IX-4, IX-12, IX-13, IX-15, IX-16, LF-16, S-56, S-81, S-89, S-518, S-519, S-655, S-656, ST-7, UF-241, WM-1, WM-2 | - | - | - | - |
 | `tests/unit/uf-244-default-browser.test.ts` | 8 | - | - | - | AG-12, AM-37, AV-24, UF-244 | - | - | - | - |
 | `tests/unit/uf-246-text-entry-surfaces.test.ts` | 5 | - | - | - | AG-14, RS-41, RS-99, SF-12, U-60, U-69, UF-246, WM-8, WM-9, WM-10 | - | - | - | - |
 | `tests/unit/uf-257-web-socket-link.test.ts` | 11 | - | - | - | AG-12, UF-257 | - | - | - | - |

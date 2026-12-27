@@ -20,6 +20,7 @@ import { GRS_NOTE_KEYS } from '../../src/adapter/document-codec/mspdi-child-plac
 import type { Document } from '../../src/entity/document-model/document/document'
 import { DEFAULT_CALENDAR_VALUES, blankTaskStyle } from '../../src/entity/document-model/schedule/schedule'
 import { validateDocument } from '../fixtures/grs-document'
+import { convertedAsOpened } from '../../src/framework/single-html-shell/document-open-flow'
 
 const LAST_SAVED_AT = '2026-10-03T09:00:00'
 
@@ -1083,14 +1084,20 @@ describe('FR-054 -- a date column takes the literal text', () => {
     expect(String(task['start'])).toContain('T09:30:00')
   })
 
-  // Spec: IMPS-764
-  // Why: JDG-3261 (CR-918 W4a) drops the zone on reading and writes none back; this case kept the offset before.
-  it('drops the zone offset of a date, keeps the wall clock unshifted, and writes no zone back', () => {
-    const offset = '2026-04-01T09:30:00+09:00'
-    const text = BASE_TEXT.replace(SAMPLE.taskStart, offset)
-    const document = accepted(text)
-    expect(instanceOf(document, 'Task')['start']).toBe('2026-04-01T09:30:00')
-    expect(textAt(writtenInstance(written(document), 'Task'), 'Start')).toBe('2026-04-01T09:30:00')
+  // Spec: IMPS-764, IMPS-946, EX-4
+  // Why: CR-920 (BGQA111) replaced JDG-3261's dropped zone: the codec holds the text as written and the opening converts
+  // it once to the document's time zone, so this case reads the value after convertedAsOpened, not off the codec alone.
+  it.each([
+    ['2026-04-01T09:30:00+09:00', '2026-04-01T09:30:00'],
+    ['2026-04-01T09:30:00+05:30', '2026-04-01T13:00:00'],
+    ['2026-04-01T09:30:00Z', '2026-04-01T18:30:00'],
+  ])('holds %s as written, opens it in a UTC+09:00 document as %s, and writes no zone back', (offset, opened) => {
+    const zoned: Document = { ...CURRENT, scheduleData: { ...CURRENT.scheduleData, scheduleDataTimeZone: { utcOffset: '+09:00' } } }
+    const document = accepted(BASE_TEXT.replace(SAMPLE.taskStart, offset), zoned)
+    expect(instanceOf(document, 'Task')['start']).toBe(offset)
+    const converted = convertedAsOpened(document).document
+    expect(instanceOf(converted, 'Task')['start']).toBe(opened)
+    expect(textAt(writtenInstance(written(converted), 'Task'), 'Start')).toBe(opened)
   })
 
   it('reads the working days of an actual duration through minutesPerDay', () => {
