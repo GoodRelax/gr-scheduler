@@ -51,7 +51,6 @@ import {
   type UnreadableMspdi,
   type UnusableMspdiValue,
 } from '../../adapter/document-codec/document-codec'
-import type { ImportLanding } from '../../adapter/agent-api-endpoint/agent-api-members'
 import { openDocumentFile, type FileStore, type OpenRoute } from '../../adapter/file-gateway/file-gateway'
 import {
   DEFAULT_TASK_GROUP_NAME,
@@ -569,9 +568,10 @@ type HandedFirstReading = Pick<HandedImport, 'isNewerFormat'> & {
 // Why: the answer names the question by its unchanging English name, never a row id (BGQA122 Q11).
 const OPEN_AS_QUESTION = 'openAsQuestion'
 
-// Spec: AV-4, OP-20
 // Why: a break before the replace is no cancel; the AI hears which one it was (BGQA122 Q8).
-const IMPORT_BROKE: ImportLanding = Object.freeze({ landed: false, broke: true } as const)
+// Spec: AV-4, OP-20
+type HandedTakeIn = boolean | { readonly landed: false; readonly broke: true }
+const IMPORT_BROKE: HandedTakeIn = Object.freeze({ landed: false, broke: true } as const)
 
 // Spec: AG-12, AV-15, OP-3, U-61, IMPS-905
 /** @purity non-pure */
@@ -602,7 +602,7 @@ export async function takeInHandedDocument(
   incoming: Document,
   firstReading?: HandedFirstReading,
   onAsked: (asked: typeof OPEN_AS_QUESTION) => void = () => undefined,
-): Promise<ImportLanding> {
+): Promise<HandedTakeIn> {
   const before = hands.readSession()
   hands.sendToSession(AGENT_DOCUMENT_HANDED, null)
   if (hands.readSession() === before) return false
