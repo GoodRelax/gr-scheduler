@@ -10682,6 +10682,58 @@
     {
      "source": "notAsked",
      "target": "questionAsked",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "fileOperationStateMachine.leavingOutBrokenSpots"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xEvidence": [
+      "OP-13",
+      "OP-19",
+      "QN-5",
+      "FR-382",
+      "IMPS-2015"
+     ],
+     "xNote": {
+      "ja": "壊れた所を捨てて開く手順の残り（`IMPS-2015`）でも、置き換える前に `QN-5` を問う —— `fileOperationStateMachine` の `leavingOutBrokenSpots` から `awaitingDiscardAnswer` へ移る行と対になる"
+     }
+    },
+    {
+     "source": "questionAsked",
+     "target": "questionAsked",
+     "trigger": "documentFileRead",
+     "guard": [
+      {
+       "name": "isReplaceWithoutChooser"
+      },
+      {
+       "in": "fileOperationStateMachine.leavingOutBrokenSpots"
+      },
+      {
+       "in": "unsavedEditsStateMachine.editsUnsaved"
+      }
+     ],
+     "xBuiltCarries": [
+      "owedAction"
+     ],
+     "xEvidence": [
+      "OP-13",
+      "OP-19",
+      "QN-5",
+      "FR-382",
+      "IMPS-2015"
+     ]
+    },
+    {
+     "source": "notAsked",
+     "target": "questionAsked",
      "trigger": "overwriteQuestionRaised",
      "xEvidence": [
       "DI-4",

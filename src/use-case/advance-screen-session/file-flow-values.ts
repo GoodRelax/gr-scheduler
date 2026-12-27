@@ -536,9 +536,11 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         documentFileRead: {
           notAsked: [
             { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.readingDocumentFile' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.leavingOutBrokenSpots' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
           ],
           questionAsked: [
             { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.readingDocumentFile' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
+            { guard: [{ name: 'isReplaceWithoutChooser' }, { in: 'fileOperationStateMachine.leavingOutBrokenSpots' }, { in: 'unsavedEditsStateMachine.editsUnsaved' }], to: 'questionAsked' },
           ],
         },
         overwriteQuestionRaised: {
