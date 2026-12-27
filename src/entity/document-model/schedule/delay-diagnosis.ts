@@ -230,9 +230,8 @@ export interface Facts extends Structure {
   readonly onSide: InstantOnSide
   readonly walk: WorkingTimeWalk
   readonly minutesPerDay: number
+  // Why: the status date is a finish-side column (WT-4, IMPS-766), read as the day it ends, as the hint and the search read it.
   readonly statusDate: CalendarDay
-  // Why: the day VS-5, VO-1 and VO-2 compare by (FR-054, WT-4); the delay days still count from statusDate.
-  readonly statusDayOnSide: CalendarDay
   readonly statusInstant: number
   readonly explicitChildrenOf: ReadonlyMap<number, readonly Task[]>
   readonly childrenOf: ReadonlyMap<number, readonly Task[]>
@@ -607,7 +606,6 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, reader: Work
   const minutesPerDay = minutesPerWorkingDayOf(project)
   // Why: the status date is a finish-side column (WT-4); one whose time cannot be read is read at the start of its day.
   const statusInstant = reader.onSide(project.statusDate, 'finish') ?? serial(statusDate) * MINUTES_PER_CALENDAR_DAY
-  const statusDayOnSide = reader.dayOnSide(project.statusDate, 'finish') ?? statusDate
   const { tasks, byUid, parentOf } = structure
   const explicitChildrenOf = groupBy(tasks, (task) => task.parentTaskUid ?? undefined)
   const childrenOf = groupBy(tasks, (task) => parentOf.get(task.uid))
@@ -626,7 +624,7 @@ function factsOf(schedule: ScheduleData, calendar: WorkingCalendar, reader: Work
   const successorsOf = successorMapOf(tasks.flatMap((task) => (linksOf.get(task.uid) ?? [])
     .map((link) => ({ from: link.predecessorUid, to: task.uid }))))
   return {
-    ...structure, calendar, reader, onSide: reader.onSide, walk: workingTimeWalkOf(calendar, reader.spansAt), minutesPerDay, statusDate, statusDayOnSide,
+    ...structure, calendar, reader, onSide: reader.onSide, walk: workingTimeWalkOf(calendar, reader.spansAt), minutesPerDay, statusDate,
     statusInstant, explicitChildrenOf, childrenOf, linksOf, successorsOf, finishToStartPredecessorsOf, achievedOnOf,
     originUids: originUidsOf(schedule, structure, linksOf),
   }
@@ -748,7 +746,7 @@ export function diagnoseDelay(document: DiagnosedDocument, calendar: WorkingCale
   const project = projectOf(document.scheduleData)
   // Why: one reader per diagnosis, never held between two (IMPS-2071): a document replaced in between reads afresh.
   const reader = workingCalendarReaderOf(calendar)
-  const statusDate = reader.dayOnSide(project.statusDate, 'start')
+  const statusDate = reader.dayOnSide(project.statusDate, 'finish')
   if (statusDate === null) return emptyReport(project.statusDate ?? null)
   const facts = factsOf(document.scheduleData, calendar, reader, statusDate)
   const contradictions = contradictionsOf(facts)

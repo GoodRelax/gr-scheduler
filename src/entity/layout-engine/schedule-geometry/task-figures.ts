@@ -5,7 +5,6 @@
 
 import { isCanvasElementVisible, isTimeOfDayVisibleOf, type DrawnSettings } from '../../document-model/document-settings/document-settings'
 import {
-  dayOf,
   progressStatus,
   progressMarkerOf,
   textOfDay,
@@ -638,13 +637,13 @@ function deadlineOf(placed: TaskPlacement, settings: DrawnSettings): DeadlineGeo
   }
 }
 
-// Spec: LF-13, XS-10, XS-12, S-25, IMPS-1897, IMPS-1901, OR-2, IMPS-1689, IMPS-1702, IMPS-1729, IMPS-1730, IMPS-458
+// Spec: LF-13, XS-10, XS-12, S-25, IMPS-1897, IMPS-1901, OR-2, IMPS-1689, IMPS-1702, IMPS-1729, IMPS-1730, IMPS-458, WT-5
 /** @purity pure */
 function resumeOf(inputs: GeometryInputs, task: Task, placed: TaskPlacement,
                   settings: DrawnSettings): ResumeGeometry {
   const valid = task.resumeValid !== false
   const diameter = markerDiameterOf(placed.shapeKind, placed.labelFontSize, settings)
-  const resumeDay = dayOf(task.resume)
+  const resumeDay = startSideDayOf(task, task.resume)
   const undecided = resumeDay === null
   const side = diameter * (valid && !undecided ? 1 : settings.resumeScaleInvalid)
   const stopX = placed.actualX === null ? placed.x : placed.actualX + placed.actualWidth
