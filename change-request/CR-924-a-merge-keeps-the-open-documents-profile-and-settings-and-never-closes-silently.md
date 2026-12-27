@@ -1,12 +1,12 @@
 # CR-924 —— 合流は今の文書の基本情報と文書設定を保ち、黙って閉じない（仕様）
 
-> 状態: ⭐ **仕様（Designer の PR）を書き、持ち主の答え（BGQA113 の問 1・問 2 とも a、2026-12-27）と Reviewer の所見（高 1・中 5・低 5、`/mnt/project-files/b-pr225-review/pr225-pr200-reviewer-findings.md`）を 13 節のとおり当てた。** `（仮: OPQ-25）` の印を外し、付録 A.3 の `OPQ-25` の行を「答えが出た」に書き改めた（行を除くのは波 W1 の後。13 節）。手で書く src と試験は 8 節の波 W1 の Implementer が当てる。2026-12-27、Projects の Designer のスレッド。
+> 状態: ⭐ **仕様（Designer の PR）を書き、持ち主の答え（BGQA113 の問 1・問 2 とも a、2026-12-27）と Reviewer の所見（高 1・中 5・低 5、`/mnt/project-files/b-pr225-review/pr225-pr200-reviewer-findings.md`）を 13 節のとおり当てた。** `（仮: OPQ-25）` の印を外し、付録 A.3 の `OPQ-25` の行は、波 W1（PR 226）が src の印を外したので除いた（15 節）。手で書く src と試験は 8 節の波 W1 の Implementer が当てる。2026-12-27、Projects の Designer のスレッド。
 > 枝: `claude/project-thread-takvk9`。PR 200（`CR-920` の仕様、時差の換算）の頭 `8ed2aee0` から切った。
 > 材料: 別のスレッドの再現（`/mnt/project-files/b-pr219-convert-verify/repro/zz-probe-mg4.test.ts`。commit していない）、BGQA111 の問 3 の表の ★「できるんじゃないの？ 機械的作業だろ？」（米国の文書の合流）。
 > 新しい ID: 表 T-024a の `OP-20`、表 T-233 の `RS-115`。`CR-924`・`MG-16`・`RS-115`・`BGQA113` は、当てる直前（2026-12-27 00:08 UTC、木 `8ed2aee0`）に、origin の全部の枝（219 本）の木と、開いている PR の本文で 0 件だった（12 節の命令）。`OP-20` は、2026-12-27 01:35 UTC（木 `f423e25b`）に同じ命令で 0 件だった。`RS-114` は `CR-923`（PR 216・218）が使う。初めの草案の `MG-16` は着地せずに `OP-20` へ移したので、`retired.py` に席を焼いた。
 > 残る問い: 0。BGQA113（`/mnt/project-files/bgqa113/goodrelax-qa-b113-merge-profile-and-settings.md`）は閉じた。
 
-**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/development-records/changelog.md`（1 行足すだけ）、`docs/spec/spec-ch4-13.md`（表 T-032 の `MG-4`・`MG-12`・`MG-14` と、表の後の注の 1 段落だけ）、`docs/spec/spec-ch4-14.md`（表 T-024a の `OP-20` の 1 行と、`OP-9` の末の前の 1 文だけ）、`docs/spec/spec-ch4-15.md`（`FR-074` の RATIONALE の 1 文だけ）、`.claude/skills/spec-graph-check/retired.py`（`MG-16` の席）、`docs/spec/A-appendix.md`（`OPQ-25` の行だけ）、`docs/spec/_source/notice-reasons.json`（`RS-115` の 1 項）、`docs/spec/_source/display-words.json`（`RS-115` の語の 1 項）、`docs/spec/_source/glossary-tables.json`（`U-62` の 1 文）、`docs/spec/_source/state-machines.json`（`reportedCounts` の注の 1 文）と、それらの生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`tbl-glossary.md`・`tbl-state-machines.md`・`tbl-row-id-prefixes.md`・`docs/spec/_source/source-relations.json`・`src/use-case/advance-screen-session/notice-values.ts` の生成の区・`src/adapter/screen-renderer/display-words.json`）、行の数と逐語を主張する試験 3 本（`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の `RS-115` の指紋の 1 項、`tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` の数と `REPORTED`、`tests/contract/w3-t4-a-merge-tells-no-reason-with-a-zero-count.test.ts` の `MG-14` の逐語の 1 行）と、生成物の `docs/development-records/test-inventory.md`（`npm run gen:tests`）。
+**触ってよいファイル（本 PR。ほかは読むだけ）**: 本 CR、`docs/development-records/changelog.md`（1 行足すだけ）、`docs/spec/spec-ch4-13.md`（表 T-032 の `MG-4`・`MG-12`・`MG-14` と、表の後の注の 1 段落だけ）、`docs/spec/spec-ch4-14.md`（表 T-024a の `OP-20` の 1 行と、`OP-9` の末の前の 1 文だけ）、`docs/spec/spec-ch4-15.md`（`FR-074` の RATIONALE の 1 文だけ）、`.claude/skills/spec-graph-check/retired.py`（`MG-16` と `OPQ-25` の席）、`docs/spec/A-appendix.md`（`OPQ-25` の行だけ）、`docs/spec/_source/notice-reasons.json`（`RS-115` の 1 項）、`docs/spec/_source/display-words.json`（`RS-115` の語の 1 項）、`docs/spec/_source/glossary-tables.json`（`U-62` の 1 文）、`docs/spec/_source/state-machines.json`（`reportedCounts` の注の 1 文）と、それらの生成物（`docs/spec/_assets/tbl-notice-reasons.md`・`tbl-glossary.md`・`tbl-state-machines.md`・`tbl-row-id-prefixes.md`・`docs/spec/_source/source-relations.json`・`src/use-case/advance-screen-session/notice-values.ts` の生成の区・`src/adapter/screen-renderer/display-words.json`）、行の数と逐語を主張する試験 3 本（`tests/contract/t-233-reason-words-tell-the-row.contract.test.ts` の `RS-115` の指紋の 1 項、`tests/contract/cr-712-the-display-manner-of-every-task-group.contract.test.ts` の数と `REPORTED`、`tests/contract/w3-t4-a-merge-tells-no-reason-with-a-zero-count.test.ts` の `MG-14` の逐語の 1 行）と、生成物の `docs/development-records/test-inventory.md`（`npm run gen:tests`）。
 ⛔ **PR 200 が受け持つ所は変えない**: 表 T-606 の `IMPS-764`、表 T-032 の `MG-15`、表 T-233 の `RS-112`・`RS-113`（と、それらの語）。
 
 ---
@@ -106,7 +106,7 @@
 
 6. `U-62`（表 T-103）: 文に値を差し込む理由に `RS-115` を足した。表 T-290 の `reportedCounts` の注に `RS-115` の `items` を足した。
 7. `FR-074` の RATIONALE の 1 文を `MG-4` の新しい形に合わせた。
-8. 付録 A.3 の `OPQ-25`: BGQA113 の答えを本文に書き、仕様の印を消した。行は「答えが出た」に書き改めて残した —— src の印（`document-file-flow.ts:845` の `Unimplemented: OPQ-25`）と台帳の `PND-423`（「OPQ-25 に移した」）がまだ行を指すので、行を除くと検査 25 と 55 が赤になる（2026-12-27 に除いて測った）。波 W1 が src の印を外し、Integrator が `PND-423` の行き先を改めた後に、行を除いて `retired.py` に `OPQ-25` の席を焼く。
+8. 付録 A.3 の `OPQ-25`: BGQA113 の答えを本文に書き、仕様の印を消した。行は「答えが出た」に書き改めて残した —— src の印（`document-file-flow.ts:845` の `Unimplemented: OPQ-25`）と台帳の `PND-423`（「OPQ-25 に移した」）がまだ行を指すので、行を除くと検査 25 と 55 が赤になる（2026-12-27 に除いて測った）。波 W1 が src の印を外し、Integrator が `PND-423` の行き先を改めた後に、行を除いて `retired.py` に `OPQ-25` の席を焼く。⭐ 波 W1（PR 226）が src の印を外したので、行を除き、席を焼いた（15 節）。
 
 ## 6. PR 200・PR 219 との継ぎ目
 
@@ -260,7 +260,7 @@ Feature: 合流は今の文書の基本情報と文書設定を保ち、人が�
 
 - `defects.md`: 「別々に作った 2 つの文書を合流させると、基本情報（`MG-4`）か文書設定（`MG-12`）の違いで `importDocument` が断り、画面は面を閉じるだけで何も告げない（`document-file-flow.ts:845` の `Unimplemented: OPQ-25`、`outcome-notices-and-questions.ts:81` の `importRefused: null`）。`AM-8` でも同じ。CR-924 の仕様と波 W1 で直す」
 - `rulings.md`: BGQA113 の問 1 = a（合流は問わずに今の文書の基本情報と文書設定を保ち、違った `PF-1`〜`PF-6`・`PF-8` を `RS-115` で告げる。覆した決まりは `MG-4` と `MG-12` の文書設定の 2 文で、どちらも最初の commit `533ee2c3` より前からの文、裁定の番号は無い）、問 2 = a（`RS-115` の日英の文）。BOSS-Coordinator の決め 4 つ（`PF-7` を告げない・取り込み直しに別の決まりを持たない・`OP-20` は断りだけに絞り 3 つの入れ方に当てる・`AM-8` の後は着地を AI へ送らない）は、BOSS-Coordinator が持ち主に伝える。
-- `pending-decisions.md`: `PND-423` の行き先「移した —— OPQ-25」を「閉じた —— BGQA113 の問 1（CR-924）」に改める。改めた後、波 W1 が src の印を外していれば、付録 A.3 の `OPQ-25` の行を除き、`retired.py` に席を焼く（次の仕様の巡で Designer が行う）。
+- ⛔ `pending-decisions.md`（本 PR と同じ取り込みで書く）: `PND-423` の状態の欄「移した —— OPQ-25」を `裁定済` に改める（ほかの閉じた行と同じ値。答えは BGQA113 の問 1 = a、CR-924）。本 PR は付録 A.3 の `OPQ-25` の行を除いたので、この 1 欄が無いと検査 25 が「PND-423 says it moved to OPQ-25, but no | OPQ-25 | row of docs/spec holds it」で赤になる（15 節）。
 - `perf-pending.md`: 「CR-924 は `display-words.json` に `RS-115` の語を足した。検査 66 が 11 → 12 件。性能に触れない（知らせの語の 1 項）」（Reviewer の L-5）。
 
 ## 12. 検査（本枝で走らせた。要約の行は PR の本文に貼る）
@@ -319,3 +319,11 @@ gh api "repos/GoodRelax/gr-scheduler/pulls?state=open&per_page=100" --jq '.[].bo
 | L-1 `MG-4` の「文書に入らない値」の列が閉じていて足りない | 列を「例」として開き、指す先のタスクグループかタスクが文書に入らないので捨てた注記と割当を足した |
 | L-2 場面 S-11 は「vendor.xml」のほかの基本情報を書いていない | Given に「改訂とプロジェクト開始のほかの基本情報の項目は、日本の文書と同じ」を足した |
 | L-3 `MG-4` の題が中身に合わない | 題を「合流で、基本情報が違い、今の文書が値を保つ」に改めた |
+
+## 15. 付録 A.3 の `OPQ-25` の行を除いた巡（2026-12-27）
+
+波 W1（PR 226、頭 `d72691c6`）が `document-file-flow.ts` の `// Unimplemented: OPQ-25` を外したので、PR 226 の木では検査 25 が「OPQ-25 has a row (docs/spec/A-appendix.md) but no mark names it」で赤になった（5 節の 8 の予告どおり）。本 PR は付録 A.3 の `OPQ-25` の行を除き、`retired.py` に `OPQ-25` の席を焼き、`tbl-row-id-prefixes.md`（`OPQ` 24 → 23）と `source-relations.json` を作り直した。
+
+- 残る条件は台帳の 1 欄である: `PND-423` の状態の欄を `裁定済` に改める（11 節。Integrator が同じ取り込みで書く）。
+- 確かめ: PR 226 の頭（本枝の `651c550a` を含む）に本巡の直しを重ね、`PND-423` の欄を `裁定済` に替えた木（commit しない作業の木）で、`check-pending-decisions.py` が `OK       23 open question(s) (OPQ) in docs/spec, and every OPQ mark matches its row` を返した。`PND-423` の欄を替えないと、同じ命令が `PROBLEM  PND-423 says it moved to OPQ-25, but no | OPQ-25 | row of docs/spec holds it` を返す。
+
