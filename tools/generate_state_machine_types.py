@@ -48,8 +48,9 @@ a machine's name without `StateMachine`, in PascalCase (JDG-286, R4.4):
                             definition's name)
   <STEM>_INITIAL_AXES       the initial value of every machine, read off those
                             consts
-  REGION_TABLE              printed only for a unit whose hand-written half
-                            names REGION_TABLE (no roster to edit: a unit
+  REGION_TABLE              printed only for a unit whose hand-written code
+                            (comments and strings left out) names
+                            REGION_TABLE (no roster to edit: a unit
                             that starts calling the table gets it at the next
                             npm run gen, and loses it when it stops). The
                             region's transition table for the shared step
@@ -68,11 +69,15 @@ a machine's name without `StateMachine`, in PascalCase (JDG-286, R4.4):
   <Stem>TableParts          printed with REGION_TABLE (not for documentData):
                             the parts the unit must write by hand -- a carried
                             builder for each state the default rule (SF-15)
-                            cannot fill, an effect builder for each effect a
+                            cannot fill or a transition's xBuiltCarries marks,
+                            an effect builder for each effect a
                             cell names without a fixed argument and whose
                             payload is more than its name (EffectBuilders),
                             and a root writer for each root cell of a region
-                            whose root carries values
+                            whose root carries values. regionTable is given
+                            it as a type, and stepByTable takes only those
+                            parts (TablePartsFor), so a forgotten part stops
+                            the type check
   <STEM>_TRANSITIONS        printed only for a unit TRANSITIONS_READ names
                             (JDG-139, below);
                             every branch of the region's tables (table T-280
@@ -186,11 +191,15 @@ def refuse_unknown_transition_units(regions):
 
 # ---- REGION_TABLE: which units get it, and the effect arguments it fills
 #
-# Not a roster: a unit gets REGION_TABLE exactly when its hand-written half
+# Not a roster: a unit gets REGION_TABLE exactly when its hand-written code
 # names it, so the table is always read (JDG-139: a plain `const` its own file
-# reads) and the region PRs that move onto the shared step touch no list.
+# reads) and the region PRs that move onto the shared step touch no list. A
+# comment or a string that names it does not count: it reads nothing.
 TABLE_NAME = 'REGION_TABLE'
 TABLE_READ = re.compile(r'\b%s\b' % TABLE_NAME)
+COMMENT_OR_STRING = re.compile(
+    r"//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\\n])*'" r'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`',
+    re.S)
 
 # SF-16: the field of the effect a fixed argument (xEffectArgument) fills, per
 # effect name. An argument on an effect not named here stops the generator.
@@ -201,9 +210,10 @@ EFFECT_ARGUMENT_FIELDS = {
 
 
 def hand_written_of(path):
-    """The unit's text without its generated region: what its own code reads."""
+    """The unit's code without its generated region, comments and strings:
+    what its own code reads."""
     text = io.open(path, encoding='utf-8').read().replace('\r\n', '\n')
-    return REGION.sub('', text)
+    return COMMENT_OR_STRING.sub(' ', REGION.sub('', text))
 
 
 def say(message):
@@ -514,12 +524,14 @@ class Printer(object):
     def built_carried(self, machine):
         """[(state id, entering events, lacking names, other carried names)] for each state whose
         carried values the default rule (SF-15: the event's value, else the
-        source state's) cannot fill on some cell that lands on it."""
+        source state's) cannot fill on some cell that lands on it, or that a
+        branch's xBuiltCarries says the branch builds rather than copies."""
         lacking, landing = collections.OrderedDict(), collections.OrderedDict()
         for event, key, branches in machine.cells():
             known = self.region.event_by_key[event]
             by_event = manuscript.names_of(known['carries'])
             for branch in branches:
+                marked = branch.get('builtCarries') or []
                 for leaf, target in self.landings(machine, key, branch, known):
                     source = [n for k in self.path_of(leaf)
                               for n in manuscript.names_of(machine.by_key[k]['carries'])]
@@ -531,7 +543,7 @@ class Printer(object):
                         if event not in events:
                             events.append(event)
                         for name in names:
-                            if name in by_event or name in source:
+                            if (name in by_event or name in source) and name not in marked:
                                 continue
                             if name not in lacking.setdefault(level, []):
                                 lacking[level].append(name)
@@ -636,8 +648,8 @@ class Printer(object):
                              'the shared step would never end its step (SF-17)'
                              % (region.name, ' -> '.join(loop)))
         guard_type = '%sGuardName' % stem if region.guards else 'never'
-        lines = ['const %s = regionTable<%s, %sEvent, %sEffect, %s>({'
-                 % (TABLE_NAME, stem, stem, stem, guard_type), '  machines: [']
+        lines = ['const %s = regionTable<%s, %sEvent, %sEffect, %s, %sTableParts>({'
+                 % (TABLE_NAME, stem, stem, stem, guard_type, stem), '  machines: [']
         for machine in region.machines:
             lines += ['    {',
                       '      name: %s,' % quoted(machine.name),

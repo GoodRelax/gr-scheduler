@@ -55,16 +55,39 @@ export interface RegionTableSource<S, Ev extends AnyEvent, Eff extends AnyEffect
   readonly guards: { readonly [N in G]: (values: S, event: Ev) => boolean }
 }
 
-interface RegionTable<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>
-  extends RegionTableSource<S, Ev, Eff, G> {
-  readonly frozen: ReadonlyMap<string, StateValue>
-}
-
 // Why: the parts are looked up by name, and the generated <Stem>TableParts of a region fixes which names it must write.
 export interface TableParts<S, Eff extends AnyEffect> {
   readonly carried: { readonly [stateId: string]: ((values: S, event: never) => { readonly [name: string]: unknown }) | undefined }
   readonly effects: { readonly [effect: string]: ((values: S, event: never, after: S) => Eff) | undefined }
   readonly root: { readonly [event: string]: ((branch: never, values: S, event: never, after: S) => Partial<S>) | undefined }
+}
+
+declare const PARTS_SHAPE: unique symbol
+
+interface RegionTable<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string, P extends TableParts<S, Eff>>
+  extends RegionTableSource<S, Ev, Eff, G> {
+  readonly frozen: ReadonlyMap<string, StateValue>
+  // Why: a type only, never a value: it carries the region's <Stem>TableParts to stepByTable, so a forgotten part fails the type check.
+  readonly [PARTS_SHAPE]?: P
+}
+
+type EventParameter<F, At extends 1 | 2> = F extends (...args: infer A) => unknown ? A[At] : never
+
+// Why: a part stays when its event can be one of E; an untyped part (event: never) of a hand-made table always stays.
+type PartsNeeded<M, E, At extends 1 | 2> = {
+  readonly [K in keyof M as [EventParameter<M[K], At>] extends [never]
+    ? K
+    : [Extract<E, EventParameter<M[K], At>>] extends [never]
+      ? never
+      : K]: M[K]
+}
+
+// Spec: SF-12
+// Summary: The parts a step on the events E shall be given are the region's generated parts whose event can be one of E.
+export type TablePartsFor<P extends { readonly carried: object; readonly effects: object; readonly root: object }, E> = {
+  readonly carried: PartsNeeded<P['carried'], E, 1>
+  readonly effects: PartsNeeded<P['effects'], E, 1>
+  readonly root: PartsNeeded<P['root'], E, 2>
 }
 
 type EffectNamed<Eff extends AnyEffect, N extends string> = Eff extends { readonly type: infer T } ? (N extends T ? Eff : never) : never
@@ -130,7 +153,7 @@ function frozenValueOf<S, EvType extends string, G extends string, Eff extends A
 ): StateValue | undefined {
   const path = pathOf(leafKey)
   if (path.some((key) => (machine.states[key]?.carries ?? []).length > 0)) return undefined
-  return path.reduceRight<StateValue | undefined>((child, key) => {
+  return path.reduceRight<StateValue | undefined>(/** @purity pure */ (child, key) => {
     const kind = key.slice(key.lastIndexOf('.') + 1)
     return Object.freeze(child === undefined ? { kind } : { kind, child })
   }, undefined)
@@ -139,9 +162,13 @@ function frozenValueOf<S, EvType extends string, G extends string, Eff extends A
 // Spec: SF-18
 // Why: a state that carries nothing is one frozen value per state id, built once here because the module may hold no cache (SF-7).
 /** @purity pure */
-export function regionTable<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>(
-  source: RegionTableSource<S, Ev, Eff, G>,
-): RegionTable<S, Ev, Eff, G> {
+export function regionTable<
+  S,
+  Ev extends AnyEvent,
+  Eff extends AnyEffect,
+  G extends string,
+  P extends TableParts<S, Eff> = TableParts<S, Eff>,
+>(source: RegionTableSource<S, Ev, Eff, G>): RegionTable<S, Ev, Eff, G, P> {
   const frozen = new Map<string, StateValue>()
   for (const machine of source.machines) {
     for (const stateKey of Object.keys(machine.states)) {
@@ -171,7 +198,7 @@ export function transitionCellOf<EvType extends string, G extends string, Eff ex
 
 /** @purity pure */
 function holdsTerm<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>(
-  table: RegionTable<S, Ev, Eff, G>,
+  table: RegionTableSource<S, Ev, Eff, G>,
   values: S,
   event: Ev,
   term: GuardTerm<G>,
@@ -187,6 +214,7 @@ function holdsTerm<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends stri
   return term.not === true ? !judged : judged
 }
 
+// Why: a target ending in {name} is the cell whose next kind is the event's value of that name, as armEntryPressed names the arm.
 /** @purity pure */
 function resolvedTarget(to: string, event: AnyEvent): string {
   const at = to.lastIndexOf('.')
@@ -231,7 +259,7 @@ function carriedAt<S, EvType extends string, G extends string, Eff extends AnyEf
 
 /** @purity pure */
 function nextStateValue<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>(
-  table: RegionTable<S, Ev, Eff, G>,
+  table: RegionTable<S, Ev, Eff, G, TableParts<S, Eff>>,
   machine: RegionMachine<S, Ev['type'], G, Eff>,
   parts: TableParts<S, Eff>,
   targetKey: string,
@@ -243,7 +271,7 @@ function nextStateValue<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends
   const source = carriedOf(current)
   const built =
     frozen ??
-    pathOf(targetKey).reduceRight<StateValue | undefined>((child, key) => {
+    pathOf(targetKey).reduceRight<StateValue | undefined>(/** @purity pure */ (child, key) => {
       const kind = key.slice(key.lastIndexOf('.') + 1)
       const carried = carriedAt(machine, parts, key, source, values, event)
       return (child === undefined ? { kind, ...carried } : { kind, ...carried, child }) as StateValue
@@ -264,10 +292,10 @@ function withWrites<S>(values: S, writes: Partial<S>): S {
   return Object.keys(writes).length === 0 ? values : { ...values, ...writes }
 }
 
-// Why: every cell and guard reads `values`, the state before the event (SF-13); the root write and the effect parts also see `after`.
+// Why: every cell and guard reads `values`, the state before the event (SF-13); the root writer and the effect parts also see `moved`.
 /** @purity pure */
 function stepRound<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>(
-  table: RegionTable<S, Ev, Eff, G>,
+  table: RegionTable<S, Ev, Eff, G, TableParts<S, Eff>>,
   parts: TableParts<S, Eff>,
   values: S,
   event: Ev,
@@ -276,20 +304,23 @@ function stepRound<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends stri
   const writes: Partial<Record<keyof S, unknown>> = {}
   const machineEffects: TableEffect<Eff>[] = []
   const raised: string[] = []
-  const moment = (step: TableMoment<Ev['type'], Eff> | undefined): void => {
-    if (step?.effect !== undefined) machineEffects.push(step.effect)
-    if (step?.raises !== undefined) raised.push(step.raises)
-  }
   for (const machine of table.machines) {
+    if (machine.cells[event.type as Ev['type']] === undefined) continue
     const current = values[machine.holder] as StateValue
     const leafKey = keyOf(current)
     const branch = transitionCellOf(machine, leafKey, event.type, holds)
     if (branch === undefined) continue
     const targetKey = enteredKey(machine, resolvedTarget(branch.to, event))
     const { left, entered } = crossed(leafKey, targetKey)
-    for (const key of left) moment(machine.states[key]?.exit)
-    if (branch.effect !== undefined) machineEffects.push(branch.effect)
-    for (const key of entered) moment(machine.states[key]?.entry)
+    const moments: readonly (TableMoment<Ev['type'], Eff> | undefined)[] = [
+      ...left.map((key) => machine.states[key]?.exit),
+      branch.effect === undefined ? undefined : { effect: branch.effect },
+      ...entered.map((key) => machine.states[key]?.entry),
+    ]
+    for (const step of moments) {
+      if (step?.effect !== undefined) machineEffects.push(step.effect)
+      if (step?.raises !== undefined) raised.push(step.raises)
+    }
     const next = nextStateValue(table, machine, parts, targetKey, current, values, event)
     if (next !== current) writes[machine.holder] = next
   }
@@ -297,32 +328,37 @@ function stepRound<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends stri
   const rootBranch = table.root[event.type as Ev['type']]?.find((branch) => (branch.guard ?? []).every(holds))
   const write = rootBranch === undefined ? undefined : parts.root[event.type]
   const rootWrites: Partial<S> = write === undefined ? {} : write(rootBranch as never, values, event as never, moved)
+  const changed: Partial<Record<keyof S, unknown>> = {}
   for (const [field, value] of Object.entries(rootWrites)) {
-    if (value !== values[field as keyof S]) writes[field as keyof S] = value
+    if (value !== values[field as keyof S]) changed[field as keyof S] = value
   }
-  const after = withWrites(values, writes as Partial<S>)
-  const built = (effect: TableEffect<Eff>): Eff => effectOf(parts, effect, values, event, after)
+  const after = withWrites(moved, changed as Partial<S>)
+  const withArguments = (effect: TableEffect<Eff>): Eff => effectOf(parts, effect, values, event, moved)
   const rootEffects = rootBranch?.effect === undefined ? [] : [rootBranch.effect]
-  return { state: after, effects: [...rootEffects, ...machineEffects].map(built), raised }
+  return { state: after, effects: [...rootEffects, ...machineEffects].map(withArguments), raised }
 }
 
 // Spec: SF-12, SF-13, SF-14, SF-15, SF-16, SF-17, SF-18
 // Summary: The step of a region shall be the cells its generated table picks, with only the parts writing what the table cannot.
 /** @purity pure */
-export function stepByTable<S, Ev extends AnyEvent, Eff extends AnyEffect, G extends string>(
-  table: RegionTable<S, Ev, Eff, G>,
-  parts: TableParts<S, Eff>,
-  values: S,
-  event: Ev,
-): Step<S, Eff> {
-  const first = stepRound(table, parts, values, event)
+export function stepByTable<
+  S,
+  Ev extends AnyEvent,
+  Eff extends AnyEffect,
+  G extends string,
+  P extends TableParts<S, Eff>,
+  E extends Ev,
+>(table: RegionTable<S, Ev, Eff, G, P>, parts: NoInfer<TablePartsFor<P, E>>, values: S, event: E): Step<S, Eff> {
+  // Why: TablePartsFor only drops names E cannot reach, so the lookup by name in stepRound reads the same parts.
+  const named = parts as unknown as TableParts<S, Eff>
+  const first = stepRound(table, named, values, event)
   const effects: Eff[] = [...first.effects]
   const pending = [...first.raised]
   let state = first.state
   for (let count = 0; pending.length > 0; count += 1) {
     if (count === MOST_RAISED_EVENTS) throw new Error(`more than ${MOST_RAISED_EVENTS} raised events in one step`)
     const raisedEvent = { type: pending.shift() } as Ev
-    const round = stepRound(table, parts, state, raisedEvent)
+    const round = stepRound(table, named, state, raisedEvent)
     state = round.state
     effects.push(...round.effects)
     pending.push(...round.raised)
