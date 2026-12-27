@@ -84,5 +84,5 @@ export function screenSurfaceHandlersOf(tools: ScreenFileTools) {
 
   return {
     escapePressed: onEscapePressed,
-  } satisfies Partial<ScreenStepsByEvent>
+  } satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_SURFACES_TABLE_EVENTS)[number]>>
 }

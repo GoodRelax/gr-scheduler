@@ -20,3 +20,6 @@ export const SURFACE_OPENED_BY: { readonly [T in ScreenValuesEvent['type']]?: st
   watermarkEntryPressed: 'U-60',
   relayConnectionAsked: 'U-69',
 }
+
+// Why: the parts of a screen file that moves no event onto the shared step; the five files read this one value.
+export const NO_TABLE_PARTS = { carried: {}, effects: {}, root: {} } as const

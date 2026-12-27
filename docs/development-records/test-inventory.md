@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 218 | 1467 | 2 | 0 | 0 | 1 |
-| `unit` | TS-6 | - | 316 | 5325 | 0 | 1 | 2 | 1 |
+| `unit` | TS-6 | - | 317 | 5329 | 0 | 1 | 2 | 1 |
 | `use-case` | TS-1 | VT-1 | 21 | 31 | 0 | 0 | 0 | 0 |
-| **all** | | | 1158 | 14510 | 12 | 1 | 14 | 9 |
+| **all** | | | 1159 | 14514 | 12 | 1 | 14 | 9 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -78,12 +78,12 @@ named either way: 9 of 12.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (316) -- listing only
+## 6. The unit files kept for now (317) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 63 of 316.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 64 of 317.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -401,6 +401,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-72-screen-part.test.ts` | domScreenSurface (non-pure) | - | FR-023, FR-029, FR-032, FR-038, FR-048, FR-053, FR-083, FR-085, FR-098, NFR-010, T-015, T-023a, T-023b, T-023d, T-028, T-040, T-051, T-065, T-077, T-078, T-103, T-109, T-202, T-206, T-211, T-216, T-236, T-305, T-337 |
 | `tests/unit/uf-8-9-history-depth.test.ts` | applyDocumentChange (non-pure), documentFromJson (pure), emptyHistory (pure), jsonFromDocument (pure), redoEdit (pure), stepCount (pure), undoEdit (pure) | - | FR-031, T-027, T-108, T-206, T-368 |
 | `tests/unit/uf-8-9-replace-document.test.ts` | blankTaskStyle (pure), emptyHistory (pure), historyWithStep (pure), importDocument (pure), redoEdit (pure), replaceDocument (non-pure), stepCount (pure), undoEdit (pure), unwatchChanges (non-pure), validateImportedDocument (pure), watchChanges (non-pure) | - | FR-023, FR-028, FR-031, FR-062, FR-063, FR-095, T-027, T-214, T-220, T-230, T-342 |
+| `tests/unit/uf-86-screen-events-are-stepped-in-one-place.test.ts` | screenArmingAndCursorHandlersOf (pure), screenDisplayHandlersOf (pure), screenDraftHandlersOf (pure), screenSurfaceHandlersOf (pure), screenWindowHandlersOf (pure) | yes | 2 rows |
 | `tests/unit/use-case.test.ts` | applyDocumentChange (non-pure), drawnSettingsOf (pure), editDocumentSettings (pure), editProject (pure), installAgentApi (non-pure), planDocumentChange (pure), rulerFontSizePxOf (pure), rulerHeightPxOf (pure), undoEdit (pure), unwatchChanges (non-pure) | - | FR-016, FR-024, FR-031, FR-035, FR-039, FR-046, FR-052, FR-063, FR-098, FR-307, T-027, T-050, T-067, T-201, T-224, T-286 |
 | `tests/unit/wl-16-the-parent-link-answers-a-press-as-a-jump.test.ts` | withPropertyLinkJump (semi-pure-mutable) | - | T-332 |
 
@@ -1543,6 +1544,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-72-screen-part.test.ts` | 157 | FR-023, FR-029, FR-032, FR-038, FR-048, FR-053, FR-083, FR-085, FR-098, NFR-010 | - | T-015, T-023a, T-023b, T-023d, T-028, T-040, T-051, T-065, T-077, T-078, T-103, T-109, T-202, T-206, T-211, T-216, T-236, T-305, T-337 | AR-1, AT-51, BO-1, EZ-2, GR-19, GR-20, HF-1, HF-2, HF-3, HF-4, HF-5, HF-6, HF-10, HF-11, HF-12, HF-13, HF-14, HF-15, HF-16, HF-17, HF-18, HF-20, HR-7, HR-8, IC-5, IC-12, IC-13, IC-50, IC-52, IC-54, IC-58, IC-59, IC-60, IC-77, IC-82, IC-90, IC-91, IC-106, IF-9, IN-3, IN-4, LY-5, PTD-5, RC-13, RS-30, S-72, S-73, S-99, S-99e, S-99g, S-116, S-125, S-135a, S-138, S-140, S-149, S-213, SP-1, SP-4, U-23, U-30, U-34, U-35, U-46, U-47, U-48, UZ-2, W-4, W-6 | - | - | - | - |
 | `tests/unit/uf-8-9-history-depth.test.ts` | 18 | FR-031 | - | T-027, T-108, T-206, T-368 | BT-4, CM-105, CM-111, CP-8, LY-5, PR-1, S-94, S-95, UN-3, UN-16, WF-1, WS-4, WS-7 | - | - | - | - |
 | `tests/unit/uf-8-9-replace-document.test.ts` | 41 | FR-023, FR-028, FR-031, FR-062, FR-063, FR-095 | - | T-027, T-214, T-220, T-230, T-342 | AG-2, AG-6, AG-9, AG-10, BT-4, IV-6, MG-12, MM-1, OP-3, OP-4, OP-5, OP-8, PI-15, RD-2, RD-3, RD-4, RD-6, RD-7, UN-6, WS-1, WS-2, WS-3, WS-4, WS-5, WS-6, WS-7 | - | - | - | - |
+| `tests/unit/uf-86-screen-events-are-stepped-in-one-place.test.ts` | 4 | - | - | - | SF-12, UF-86 | - | - | - | - |
 | `tests/unit/use-case.test.ts` | 24 | FR-016, FR-024, FR-031, FR-035, FR-039, FR-046, FR-052, FR-063, FR-098, FR-307 | - | T-027, T-050, T-067, T-201, T-224, T-286 | AG-2, AG-3, AG-6, CM-72, CM-111, CM-120, CS-1, HF-8, PF-8, PF-9, PI-8, PI-9, RD-1, S-2, S-3, S-73, S-75, S-76, S-95, S-121, S-123, S-127, S-136, SC-3, UN-7, UN-8, UN-16, UN-17, WS-1, WS-2, WS-3, WS-4, WS-5, WS-6, WS-7 | - | - | - | - |
 | `tests/unit/wl-16-the-parent-link-answers-a-press-as-a-jump.test.ts` | 3 | - | - | T-332 | PTL-16, SJ-1 | - | - | - | - |
 | `tests/use-case/uc-001-place-a-task-and-set-its-period-scenarios.test.ts` | 1 | FR-001, FR-039, UC-001 | VT-1 | T-334 | DS-1, S-49, S-236, VT-1 | - | - | - | - |

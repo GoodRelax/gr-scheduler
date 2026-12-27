@@ -3098,6 +3098,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `SelectionValuesKey` | file only | type | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesKey` | -- | type SelectionValuesKey = \| 'selection' \| 'selectionStateMachine.nothingSelected' \| 'selectionStateMachine.objectsSelected' export type SelectionState = \| { ... |
 | `SelectionValuesStateCarried` | file only | interface | `src/use-case/advance-screen-session/selection-values.ts#SelectionValuesStateCarried` | -- | interface SelectionValuesStateCarried |
 | `stepSelectionValues` | file only | function | `src/use-case/advance-screen-session/selection-values.ts#stepSelectionValues` | -- | function stepSelectionValues(values: SelectionValues, event: SelectionValuesEvent): SelectionStep |
+| `NO_TABLE_PARTS` | file only | const | `src/use-case/advance-screen-session/text-entry-surfaces.ts#NO_TABLE_PARTS` | -- | const NO_TABLE_PARTS = { carried: {}, effects: {}, root: {} } as const |
 | `SURFACE_OPENED_BY` | file only | const | `src/use-case/advance-screen-session/text-entry-surfaces.ts#SURFACE_OPENED_BY` | -- | const SURFACE_OPENED_BY: { readonly [T in ScreenValuesEvent['type']]?: string } = |
 | `TEXT_ENTRY_EVENT_TYPES` | file only | const | `src/use-case/advance-screen-session/text-entry-surfaces.ts#TEXT_ENTRY_EVENT_TYPES` | -- | const TEXT_ENTRY_EVENT_TYPES = [ |
 
@@ -3294,4 +3295,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `transitionCellOf` | entry | function | `src/use-case/step-by-table/step-by-table.ts#transitionCellOf` | PI-57 | 1 つのステートマシンの表で、葉から外側の親へ升を探し、立つ升を返す（`SS-7`） |
 | `unchanged` | entry | function | `src/use-case/step-by-table/session-step.ts#unchanged` | PI-57 | 受け取った状態と共有の空の副作用の列を返す（`SS-3`） |
 
-Totals: 1442 name(s) leave through a public entry (782 of them published by table T-064), 1572 more are exported by a file and not by its entry.
+Totals: 1442 name(s) leave through a public entry (782 of them published by table T-064), 1573 more are exported by a file and not by its entry.
