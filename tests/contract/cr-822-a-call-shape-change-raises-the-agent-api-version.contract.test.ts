@@ -83,6 +83,9 @@ const VERSION_FINGERPRINTS: readonly { readonly version: string; readonly finger
   // Why: CR-919 puts in the decided names, the vertical zoom commands and the written-out answer types (JDG-4780);
   // 2.0.0 is not released and a CR raises the version once, so the pair holds the CR's last call shapes (AV-16, AV-4).
   { version: '2.0.0', fingerprint: '2a1e8e54aefd27de0d763e73cd9302f3ffe0a0d6fc92819ba5e23f1b3198eeeb' },
+  // Why: DFC-4099 narrows closeWindow (AM-33) to the one value 'delayDiagnosisReportWindow'; a narrower value range is a
+  // major change (10-versions.md section 1), and a written pair is never edited, so the version goes to 3.0.0.
+  { version: '3.0.0', fingerprint: '4f3b04f346c5adc7c988a47b823456389b00f50693638edde604c1b8e9a26308' },
 ]
 
 const NEWEST = VERSION_FINGERPRINTS[VERSION_FINGERPRINTS.length - 1]!
