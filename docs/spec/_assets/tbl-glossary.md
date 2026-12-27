@@ -33,7 +33,7 @@
 | --- | --- | --- |
 | N-1 | `Task` | タスク。<br>`milestone` が真のときマイルストーンである。<br>⚠️ 描画の形は `TaskStyle.taskShape`（マイルストーンでは `TaskStyle.milestoneShape`）が別に持つ。<br>混同しない（往復の規則は `_assets/fig-erd-detail.md` の `AT-30`） |
 | N-2 | `TaskGroup` | タスクグループ |
-| N-3 | `TaskGroupMember` | タスクグループメンバー |
+| N-3 | `Task.grs.taskGroupId` | タスクが載るタスクグループ。<br>`Task` 1 つは、タスクグループ 1 つに載る |
 | N-4a | `item` | **選択対象**。<br>**当たり判定と選択の対象となるものの総称。<br>** 全数は表 T-023c の `SL-1` が持つ。<br>⚠️ **`Task` の別名ではない** —— 外延が広いので 1.12 の命名の規約（同じものを 2 つの語で呼ばない）には当たらない。<br>**`Task` 1 つを指すときは「タスク」と書く** |
 | N-5 | `CommentBox` / `commentBoxes` | コメントボックス 1 つ分の型と、文書が持つその配列の鍵。<br>UI パーツ名は `Comment Box`（`U-14`） |
 | N-6 | `HighlightBox` / `highlightBoxes` | ハイライトボックス 1 つ分の型と、文書が持つその配列の鍵。<br>UI パーツ名は `Highlight Box`（`U-15`） |
@@ -42,10 +42,10 @@
 | N-9 | `Calendar` | カレンダー |
 | N-10 | `Resource` | 担当。<br>⚠️ 「資源」という日本語は、範囲の記述（表 T-002 の `SO-8` / `SO-9`）と外部通信（表 T-003 の `CN-6`）では別の意味である |
 | N-11 | `Assignment` | 割当。<br>どの担当がどのタスクに就くか |
-| N-12 | `Dependency` | 依存。<br>⚠️ 画面に描く線は `Dependency Line`（`U-16`）であり、別の語である |
-| N-13 | `TaskVisual` | タスクの見せ方。<br>形・色・名前の置き方 |
-| N-14 | `TaskOrigin` | インポート元の記録 |
-| N-26 | `treeState` | タスクグループの木の状態。<br>`auto` ／ `collapsed` ／ `expanded` ／ `temporarilyExpanded` ／ `hidden` の 5 つの値（`01-04-requirements.md` の `FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）。<br>⚠️ `auto` は「展開している」ではない —— 人が何も決めていないタスクグループであり、何段描くかは倍率が決める |
+| N-12 | `PredecessorLink` | 依存。<br>⚠️ 画面に描く線は `Dependency Line`（`U-16`）であり、別の語である |
+| N-13 | `TaskStyle` | タスクの見せ方。<br>形・色・名前の置き方 |
+| N-14 | `ImportOrigin` | インポート元の記録 |
+| N-26 | `showMode` | タスクグループについて人が望む見せ方。<br>`shown` ／ `hidden` ／ `automatic` ／ `hiddenUntilZoomIn` の 4 つの値（`01-04-requirements.md` の `FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）。<br>⚠️ `automatic` は「展開している」ではない —— 人が何も決めていないタスクグループであり、何段描くかは倍率が決める |
 
 ## 2. プロパティ
 
@@ -68,11 +68,11 @@
 | P-11 | `'rectangle'` | 矩形（`===`）。<br>**ASCII 表記の正は本表である** |
 | P-12 | `'chevron'` | 矢羽根（`>===>`）。<br>直訳ではない。<br>例外は表 T-105 |
 | P-13 | `'arrow'` | 矢印（`--->`） |
-| P-14 | `'endpointSpan'` | ダンベル（`*----*`） |
+| P-14 | `'dumbbell'` | ダンベル（`*----*`） |
 | P-16 | `milestoneShape` | マイルストーン形状（`01-04-requirements.md` の 表 T-012 の `SH-5` が並べる 15 の形） |
 | P-17 | `actualPlacement` | 実績の置き方（`'inside'` = 内側 / `'below'` = 下 / `'atActualDate'` = 実績日）。<br>`Task.milestone` と `taskShape` から導出する |
-| P-18 | `strokeColor` / `fillColor` / `strokeWidthPx` | 線色 / 塗り色 / 線の太さ |
-| P-19 | `'transparent'` | 透明。<br>`strokeColor` / `fillColor` / `TaskGroup.color` が取りうる値であり、`tbl-settings.md` の 表 T-294 の保存する綴りの 1 つである（`S-324`）。<br>`null`（選んでいない）とは別物である |
+| P-18 | `stroke.color` / `fill.color` / `stroke.widthPx` | 線色 / 塗り色 / 線の太さ |
+| P-19 | `'transparent'` | 透明。<br>`stroke.color` / `fill.color` / `TaskGroup.style.color` が取りうる値であり、`tbl-settings.md` の 表 T-294 の保存する綴りの 1 つである（`S-324`）。<br>`null`（選んでいない）とは別物である |
 | P-21 | `startSlopeCalendarDays` / `finishSlopeCalendarDays` | 開始のスロープ（暦日） / 終了のスロープ（暦日） |
 | P-22 | `parentTaskUid` | 親タスク（深さは導出する） |
 | P-23 | `linkType` | 依存の種別（4 値は表 T-018 が持つ） |

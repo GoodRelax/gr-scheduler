@@ -110,9 +110,9 @@
     },
     {
      "id": "N-3",
-     "name": "`TaskGroupMember`",
+     "name": "`{written:taskType}.grs.{written:taskGroupId}`",
      "japanese": {
-      "ja": "タスクグループメンバー"
+      "ja": "タスクが載るタスクグループ。<br>`Task` 1 つは、タスクグループ 1 つに載る"
      }
     },
     {
@@ -173,14 +173,14 @@
     },
     {
      "id": "N-12",
-     "name": "`{written:dependency}`",
+     "name": "`{written:predecessorLink}`",
      "japanese": {
       "ja": "{ja:dependency}。<br>⚠️ 画面に描く線は `Dependency Line`（`U-16`）であり、別の語である"
      }
     },
     {
      "id": "N-13",
-     "name": "`{written:taskVisual}`",
+     "name": "`{written:taskStyleType}`",
      "japanese": {
       "ja": "タスクの見せ方。<br>形・色・名前の置き方"
      }
@@ -196,7 +196,7 @@
      "id": "N-26",
      "name": "`{written:showMode}`",
      "japanese": {
-      "ja": "タスクグループの木の状態。<br>`auto` ／ `collapsed` ／ `expanded` ／ `temporarilyExpanded` ／ `hidden` の 5 つの値（`01-04-requirements.md` の `FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）。<br>⚠️ `auto` は「展開している」ではない —— 人が何も決めていないタスクグループであり、何段描くかは倍率が決める"
+      "ja": "タスクグループについて人が望む見せ方。<br>`shown` ／ `hidden` ／ `automatic` ／ `hiddenUntilZoomIn` の 4 つの値（`01-04-requirements.md` の `FR-018` の 表 T-329、`_assets/tbl-state-machines.md` の 表 T-328）。<br>⚠️ `automatic` は「展開している」ではない —— 人が何も決めていないタスクグループであり、何段描くかは倍率が決める"
      }
     }
    ]
@@ -350,7 +350,7 @@
     },
     {
      "id": "P-18",
-     "name": "`{written:strokeColor}` / `{written:paintColor}` / `{written:widthPx}`",
+     "name": "`stroke.{written:strokeColor}` / `fill.{written:paintColor}` / `stroke.{written:widthPx}`",
      "japanese": {
       "ja": "線色 / 塗り色 / 線の太さ"
      }
@@ -359,7 +359,7 @@
      "id": "P-19",
      "name": "`'transparent'`",
      "japanese": {
-      "ja": "透明。<br>`strokeColor` / `fillColor` / `TaskGroup.color` が取りうる値であり、`tbl-settings.md` の 表 T-294 の保存する綴りの 1 つである（`S-324`）。<br>`null`（選んでいない）とは別物である"
+      "ja": "透明。<br>`stroke.color` / `fill.color` / `TaskGroup.style.color` が取りうる値であり、`tbl-settings.md` の 表 T-294 の保存する綴りの 1 つである（`S-324`）。<br>`null`（選んでいない）とは別物である"
      }
     },
     {
