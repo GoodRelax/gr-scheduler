@@ -240,7 +240,7 @@ function screenPane(language: DisplayLanguage = 'en'): ScreenPane {
             taskGroupId: null,
             resourceUid: null,
             dividerPanel: divider.panel,
-            noticeDismissKey: null,
+            notificationDismissKey: null,
           }
         }
       }

@@ -38,7 +38,7 @@ describe('hyperlinkMarkPartOf', () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       hyperlinkFigure: 'task-7-hyperlink',
     })
   })

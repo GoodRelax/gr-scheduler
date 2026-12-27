@@ -40,7 +40,7 @@ function documentWith(firstState: 'collapsed' | 'auto') {
 }
 
 const toldReasons = (view: ScreenView): readonly string[] =>
-  view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
+  view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
 
 const showModeOf = (document: { scheduleData: { taskGroups: readonly { id: string; showMode?: string }[] } }, id: string): string =>
   document.scheduleData.taskGroups.find((one) => one.id === id)?.showMode ?? 'automatic'

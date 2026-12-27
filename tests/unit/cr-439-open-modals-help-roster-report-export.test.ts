@@ -80,7 +80,7 @@ function viewWith(openModal: OpenModal): ScreenView {
     propertiesPanel: null,
     commandPalette: null,
     openModal,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }

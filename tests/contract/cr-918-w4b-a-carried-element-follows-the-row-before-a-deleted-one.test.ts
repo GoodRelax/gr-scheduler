@@ -184,7 +184,7 @@ describe('Scenario: SCN-175 a carried element that follows a deleted task names 
 
 // Spec: CD-7, SCN-177, FR-032, FR-021
 describe('Scenario: SCN-177 a carried element whose key was rewritten is written back right after the task left before it', () => {
-  it('Given 基本設計 deleted as in SCN-175, When the document is exported, Then E is written right after 要件 and no notice tells of a missing row', () => {
+  it('Given 基本設計 deleted as in SCN-175, When the document is exported, Then E is written right after 要件 and no notification tells of a missing row', () => {
     const deleted = edited(imported(), { type: 'deleteTask', taskUid: BASIC_DESIGN_UID })
     expect(keyOf(deleted, 'passthroughTasks'), 'precondition').toBe(REQUIREMENTS_UID)
     const back = exported(deleted)

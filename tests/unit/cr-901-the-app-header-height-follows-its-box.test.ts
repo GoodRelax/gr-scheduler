@@ -51,7 +51,7 @@ function viewTitled(documentTitle: string, language: 'ja' | 'en' = 'ja', appHead
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   } as unknown as ScreenView
@@ -129,7 +129,7 @@ describe('CR-901 / IMPS-2055 -- after startup the height comes from the box watc
   })
 
   // Spec: IMPS-2055, FT-3
-  it('SCN-133: a notice that brings the same height raises no frame', () => {
+  it('SCN-133: a notification that brings the same height raises no frame', () => {
     const observers = stubResizeObserver()
     const built = wiredAnsweringFromContents()
     observers.notify(headerOf(built), FILLED_BOX_PX)
@@ -137,7 +137,7 @@ describe('CR-901 / IMPS-2055 -- after startup the height comes from the box watc
   })
 
   // Spec: IMPS-1759, IMPS-1777, FT-3
-  it('SCN-135: a notice that brings a new height reports it and places the panels and notices at it next frame', () => {
+  it('SCN-135: a notification that brings a new height reports it and places the panels and notifications at it next frame', () => {
     const observers = stubResizeObserver()
     const built = wiredAnsweringFromContents()
     surfaceOf(built).showScreenView(viewTitled('A plan'))
@@ -146,8 +146,8 @@ describe('CR-901 / IMPS-2055 -- after startup the height comes from the box watc
     observers.notify(headerOf(built), GROWN_BOX_PX)
     expect(built.reportedHeights).toEqual([FILLED_BOX_PX, GROWN_BOX_PX])
     surfaceOf(built).showScreenView(viewTitled('A plan', 'en'))
-    const notices = built.world.created.find((one) => one.getAttribute('data-role') === ROLE.notices)
-    expect(notices === undefined ? undefined : styleMap(notices).get('top')).toBe(`${GROWN_BOX_PX}px`)
+    const notifications = built.world.created.find((one) => one.getAttribute('data-role') === ROLE.notifications)
+    expect(notifications === undefined ? undefined : styleMap(notifications).get('top')).toBe(`${GROWN_BOX_PX}px`)
   })
 })
 
@@ -179,7 +179,7 @@ describe('CR-901 / IMPS-1758 -- S-116 caps the box itself', () => {
 
 describe('CR-901 -- the two helpers the surface calls', () => {
   // Spec: IMPS-1759, FT-3
-  it('watchAppHeaderHeight hands on each notice\'s border-box height and watches nothing without a host observer', () => {
+  it('watchAppHeaderHeight hands on each notification\'s border-box height and watches nothing without a host observer', () => {
     const built = stage()
     const header = built.host.createElement('div')
     const heard: number[] = []

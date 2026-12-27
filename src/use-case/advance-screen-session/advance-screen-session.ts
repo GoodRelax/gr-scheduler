@@ -40,12 +40,12 @@ import {
   type InteractionRecordValuesEvent,
 } from './interaction-record-values'
 import {
-  emptyNoticeValues,
-  stepNoticeValues,
-  type NoticeValues,
-  type NoticeValuesEffect,
-  type NoticeValuesEvent,
-} from './notice-values'
+  emptyNotificationValues,
+  stepNotificationValues,
+  type NotificationValues,
+  type NotificationValuesEffect,
+  type NotificationValuesEvent,
+} from './notification-values'
 import {
   emptyScreenValues,
   stepScreenValues,
@@ -128,8 +128,8 @@ export type {
   FileOperationState,
 } from './file-flow-values'
 export type { PressedOn } from './gesture-values'
-export type { NoticeReason, StandingNotice } from './notice-values'
-export { NOTICE_DISPLAY_OF_REASON, NOTICE_MANNER_OF_REASON, NOTICE_WORDS_ROW_OF_REASON } from './notice-values'
+export type { NotificationReason, StandingNotification } from './notification-values'
+export { NOTIFICATION_DISPLAY_OF_REASON, NOTIFICATION_MANNER_OF_REASON, NOTIFICATION_WORDS_ROW_OF_REASON } from './notification-values'
 export type { TableViewChanges, TableViewsHeld } from './schedule-filter'
 export {
   appliedTablesOf,
@@ -164,9 +164,9 @@ export {
   panelShowingIn,
   questionIn,
   selectedObjectsIn,
-  standingNoticesIn,
+  standingNotificationsIn,
 } from './session-readings'
-export type { ConfirmationQuestion, ImportRefusalRow, StartupNoticeReason } from './outcome-notice-reasons'
+export type { ConfirmationQuestion, ImportRefusalRow, StartupNotificationReason } from './outcome-notification-reasons'
 export {
   CONFIRMATION_MANNER,
   COPY_REFUSED_REASON,
@@ -181,15 +181,15 @@ export {
   discardQuestionOf,
   grsResetEntryPressedOf,
   noWorkingWeekdayReason,
-  noticeCountsOfImportRefusals,
-  noticeReasonOfRefusals,
+  notificationCountsOfImportRefusals,
+  notificationReasonOfRefusals,
   reasonOfImportRefusal,
   reasonOfWriteRefusal,
-} from './outcome-notice-reasons'
+} from './outcome-notification-reasons'
 
 export interface ScreenSession {
   readonly screen: ScreenValues
-  readonly notices: NoticeValues
+  readonly notifications: NotificationValues
   readonly gesture: GestureValues
   readonly fileFlow: FileFlowValues
   readonly fieldEntry: FieldEntryValues
@@ -200,7 +200,7 @@ export interface ScreenSession {
 
 export type SessionEvent =
   | ScreenValuesEvent
-  | NoticeValuesEvent
+  | NotificationValuesEvent
   | GestureValuesEvent
   | FileFlowValuesEvent
   | FieldEntryValuesEvent
@@ -210,7 +210,7 @@ export type SessionEvent =
 
 export type SessionEffect =
   | ScreenValuesEffect
-  | NoticeValuesEffect
+  | NotificationValuesEffect
   | GestureValuesEffect
   | FileFlowValuesEffect
   | FieldEntryValuesEffect
@@ -220,7 +220,7 @@ export type SessionEffect =
 
 export const emptyScreenSession: ScreenSession = {
   screen: emptyScreenValues,
-  notices: emptyNoticeValues,
+  notifications: emptyNotificationValues,
   gesture: emptyGestureValues,
   fileFlow: emptyFileFlowValues,
   fieldEntry: emptyFieldEntryValues,
@@ -230,11 +230,11 @@ export const emptyScreenSession: ScreenSession = {
 }
 
 // Why: a Record per region fails to compile on a missing event; the rest are screen events.
-const IS_NOTICE_EVENT: { readonly [T in NoticeValuesEvent['type']]: true } = {
-  noticeRaised: true,
-  noticeTimeElapsed: true,
-  newestNoticeDismissAsked: true,
-  noticeDismissPressed: true,
+const IS_NOTIFICATION_EVENT: { readonly [T in NotificationValuesEvent['type']]: true } = {
+  notificationRaised: true,
+  notificationTimeElapsed: true,
+  newestNotificationDismissAsked: true,
+  notificationDismissPressed: true,
   documentReplaced: true,
   changeDelivered: true,
 }
@@ -314,8 +314,8 @@ const IS_AGENT_API_EVENT: { readonly [T in AgentApiValuesEvent['type']]: true } 
 }
 
 /** @purity pure */
-function isNoticeEvent(event: SessionEvent): event is NoticeValuesEvent {
-  return Object.hasOwn(IS_NOTICE_EVENT, event.type)
+function isNotificationEvent(event: SessionEvent): event is NotificationValuesEvent {
+  return Object.hasOwn(IS_NOTIFICATION_EVENT, event.type)
 }
 
 /** @purity pure */
@@ -367,7 +367,7 @@ export function advanceScreenSession(
   session: ScreenSession,
   event: SessionEvent,
 ): Step<ScreenSession, SessionEffect> {
-  if (isNoticeEvent(event)) return composed(session, 'notices', stepNoticeValues(session.notices, event))
+  if (isNotificationEvent(event)) return composed(session, 'notifications', stepNotificationValues(session.notifications, event))
   if (isGestureEvent(event)) return composed(session, 'gesture', stepGestureValues(session.gesture, event))
   if (isFileFlowEvent(event)) return composed(session, 'fileFlow', stepFileFlowValues(session.fileFlow, event))
   if (isFieldEntryEvent(event)) return composed(session, 'fieldEntry', stepFieldEntryValues(session.fieldEntry, event))

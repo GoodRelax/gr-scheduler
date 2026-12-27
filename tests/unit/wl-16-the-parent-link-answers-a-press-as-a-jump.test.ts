@@ -14,7 +14,7 @@ const PANEL_ANSWER: ScreenPart = {
   taskGroupId: null,
   resourceUid: null,
   dividerPanel: null,
-  noticeDismissKey: null,
+  notificationDismissKey: null,
 } as unknown as ScreenPart
 
 /** @purity pure */

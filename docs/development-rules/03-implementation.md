@@ -105,7 +105,7 @@ NOT_STORED_DROP_CUE_SIZES            ドロップの案内の縁の線の太さ�
 NOT_STORED_JUMP_LANDING_RIPPLE       飛んだ先の波紋の回数・1 回の長さ・広がる幅（`S-557` 〜 `S-559`、表 T-332 の `SJ-10`、`CR-728`）
 NOT_STORED_JUMP_LANDING_RING_SIZES   飛んだ先の囲みと形のあいだ・囲みの太さ（`S-555` / `S-556`、表 T-332 の `SJ-10`、`CR-728`）
 NOT_STORED_SCALE_MESSAGE_TIMES       表示の倍率のメッセージを出しておく時間（`S-244`）
-NOT_STORED_NOTICE_TIMES              時間で消す通知を出しておく時間（`S-542`、表 T-037 の `NT-2`。`CR-712`）
+NOT_STORED_NOTIFICATION_TIMES              時間で消す通知を出しておく時間（`S-542`、表 T-037 の `NT-2`。`CR-712`）
 NOT_STORED_ROW_BAND_CEILING_SEARCH   縦軸の上限（帯の側）を探す刻みと許容（`S-238` / `S-239`）
 NOT_STORED_TASK_GROUP_BAND_SIZES            タスクグループパネルに引く帯と線の太さ（`S-213`）
 NOT_STORED_TASK_GROUP_CONTROL_SIZES         タスクグループの操作子の大きさと右端からの隔たり（`S-140` / `S-313`）
@@ -144,11 +144,11 @@ NOT_STORED_VISIBLE_DAY_FLOOR         見えている範囲に残す日数の下�
 NOT_STORED_HOUR_WIDTH_CEILING        時刻を表示するときの 1 時間の幅の上限（`S-579`、`CR-710`）
 NOT_STORED_ZOOM_BOUNDS               倍率の下限・上限（`S-97` / `S-98`）
 NOT_STORED_ZOOM_STEP                 1 ノッチの倍率（`S-96`）
-NOTICE_MANNER_OF_REASON              通知の理由ごとの作法（表 T-233 の作法の欄と、取り込みの拒否が運ぶ 表 T-220 の行。`_source/notice-reasons.json` から `tools/generate_notice_reasons.py` が刷る。`CR-712`）
-NOTICE_DISPLAY_OF_REASON             通知の理由ごとの表示の仕方（表 T-233 の表示の仕方の欄と、表 T-220 の行の家族の値。同じ生成器。`CR-712`）
-NOTICE_WORDS_ROW_OF_REASON           通知の理由ごとに語を刷る行（表 T-233 のまとめ方の欄。相乗りしない行は自身。同じ生成器。`CR-712`）
-NOTICE_VALUES_GUARDS                 通知のガードごとの判定（表 T-286 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
-NOTICE_VALUES_INITIAL_AXES           通知の各状態機械の初期の種類（表 T-286 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
+NOTIFICATION_MANNER_OF_REASON              通知の理由ごとの作法（表 T-233 の作法の欄と、取り込みの拒否が運ぶ 表 T-220 の行。`_source/notification-reasons.json` から `tools/generate_notification_reasons.py` が刷る。`CR-712`）
+NOTIFICATION_DISPLAY_OF_REASON             通知の理由ごとの表示の仕方（表 T-233 の表示の仕方の欄と、表 T-220 の行の家族の値。同じ生成器。`CR-712`）
+NOTIFICATION_WORDS_ROW_OF_REASON           通知の理由ごとに語を刷る行（表 T-233 のまとめ方の欄。相乗りしない行は自身。同じ生成器。`CR-712`）
+NOTIFICATION_VALUES_GUARDS                 通知のガードごとの判定（表 T-286 の領域のガードの一覧の式から組む。`tools/generate_state_machine_types.py` が刷る。`CR-767` の波 3）
+NOTIFICATION_VALUES_INITIAL_AXES           通知の各状態機械の初期の種類（表 T-286 の状態の一覧の初期。`tools/generate_state_machine_types.py` が刷る）
 AGENT_API_VERSION                    `Agent API` の版（`AM-1` が返す値。`_source/agent-api-members.json` の `version` から `tools/generate_agent_api.py` が `agent-api-members.ts` に刷る。`CR-765`）
 MINIMUM_RELAY_AGENT_API_VERSION      ページが求める GRS Relay の最低の版（`AG-12` の ⑦。`_source/agent-api-revisions.json` から同じ生成器が `agent-api-relay-link.ts` に刷り、最初の文が渡す。`CR-905`）
 RECOMMENDED_RELAY_AGENT_API_VERSION  ページが勧める GRS Relay の版（同上）
@@ -228,7 +228,7 @@ holidaySettingsWindowDisplayStateMachine  ステートマシン（定義）の�
 interactionRecordingStateMachine     ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-295。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 landingMarkDisplayStateMachine       ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 milestoneListDisplayStateMachine     ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
-noticeDisplayStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-286。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
+notificationDisplayStateMachine            ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-286。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 openSurfaceStateMachine              ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 paletteDisplayStateMachine           ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）
 parentTaskLinksDisplayStateMachine   ステートマシン（定義）の値。初期の状態を持ち、`*_INITIAL_AXES` がそれを読む（表 T-280。`tools/generate_state_machine_types.py` が刷る。`DFC-3742`）

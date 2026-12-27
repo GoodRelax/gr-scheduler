@@ -547,8 +547,8 @@
 | IMPS-1352 | 語の名簿 | `_source/display-words.json` は、語だけを持つこと。<br>`_source/display-words.json` は、どの語が要るかの名簿を持たないこと。<br>生成器は、名簿を要求の側から毎回起こして、`_source/display-words.json` と突き合わせること。<br>名簿の表を、`_source/display-words.json` にも 6.2 Data Schema にも並べ直さないこと。 | FR-038 |
 | IMPS-1353 | 仕様書の表 | 語を仕様書の表へ刷らないこと。 | FR-038 |
 | IMPS-1354 | 語が届く先 | `_source/display-words.json` の語が届く先は、`src/` の生成物 1 本とすること。<br>語の生成物の素性は、`IMPS-1366`（道標）に従うこと。 | FR-038 |
-| IMPS-1355 | 知らせの名簿の原稿 | 知らせの名簿の原稿は、`_source/notice-reasons.json` とすること。<br>`_assets/tbl-notice-reasons.md` の 表 T-233・表 T-234 は、`_source/notice-reasons.json` から起こす生成物とすること。<br>`_assets/tbl-notice-reasons.md` を手で直さないこと。<br>`_source/notice-reasons.json` は、理由と問いの行 ID・場面・作法・出典・表示の仕方を持つこと。<br>`_source/notice-reasons.json` は、語を持たないこと。 | FR-076, FR-038 |
-| IMPS-1356 | 理由と問いの名簿の突き合わせ | 辞書の生成器は、理由と問いの名簿を `_source/notice-reasons.json` から起こして、辞書と突き合わせること。 | FR-038 |
+| IMPS-1355 | 知らせの名簿の原稿 | 知らせの名簿の原稿は、`_source/notification-reasons.json` とすること。<br>`_assets/tbl-notification-reasons.md` の 表 T-233・表 T-234 は、`_source/notification-reasons.json` から起こす生成物とすること。<br>`_assets/tbl-notification-reasons.md` を手で直さないこと。<br>`_source/notification-reasons.json` は、理由と問いの行 ID・場面・作法・出典・表示の仕方を持つこと。<br>`_source/notification-reasons.json` は、語を持たないこと。 | FR-076, FR-038 |
+| IMPS-1356 | 理由と問いの名簿の突き合わせ | 辞書の生成器は、理由と問いの名簿を `_source/notification-reasons.json` から起こして、辞書と突き合わせること。 | FR-038 |
 | IMPS-1357 | プロンプトの原稿 | 日程の画像をデータ化するプロンプト（`01-04-requirements.md` の `FR-068`）の原稿は、`_source/image-to-grs-json-prompt.ja.md` と `_source/image-to-grs-json-prompt.en.md` の 2 つとすること。 | FR-068 |
 | IMPS-1358 | プロンプトの原稿に入れないもの | プロンプトの原稿に、`GRS JSON` のスキーマと土台の文書をコピーしないこと。<br>生成器は、土台の文書をプロンプトの原稿の後ろへ連ねること。<br>生成器は、`GRS JSON` のスキーマを、プロンプトと同じ生成物に入れること。 | FR-068 |
 | IMPS-1359 | プロンプトの原稿の 1 行目 | プロンプトの原稿は、1 行目で、唯一の正であることと、起こす生成物と、作り直し方を名乗ること。<br>プロンプトの原稿の 1 行目を、プロンプトに入れないこと。 | FR-068 |
@@ -559,7 +559,7 @@
 要求が表を足した日に、並べ直した席だけが古くなる。  
 `IMPS-1353` —— 空の欄が並ぶだけで、規則を 1 つも述べない表になる。  
 `IMPS-1355` —— 語は `_source/display-words.json` が行 ID で持つ。  
-`IMPS-1356` —— `IMPS-1352` で名簿を持つとした要求の側が、`_source/notice-reasons.json` である。  
+`IMPS-1356` —— `IMPS-1352` で名簿を持つとした要求の側が、`_source/notification-reasons.json` である。  
 `IMPS-1357` —— 言語ごとに 1 つであり、言語を足す作業は原稿を 1 つ足す記入で済む。  
 `IMPS-1358` —— スキーマは、押したときに 表 T-024 の `IO-10` のファイルとしてダウンロードに渡る（`FR-068`）。  
 コピーすれば、スキーマの原稿（`IMPS-1345`）と初期テンプレート（`FR-027`）から離れる。

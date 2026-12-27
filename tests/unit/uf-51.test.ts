@@ -87,7 +87,7 @@ const IF_3_PERMISSION = [
 }[]
 
 // Why: NT-3a is why these six are not flattened into one -- a failure
-// notice must carry a next step, and only the reason can decide which step.
+// notification must carry a next step, and only the reason can decide which step.
 const IF_3_REASONS: readonly FileStoreFaultReason[] = [
   'canceled',
   'permissionLost',
@@ -735,7 +735,7 @@ describe('overwriteOpenedFile -- the round trip closes on one file (FR-060)', ()
     expect(writing.ok).toBe(false)
     if (writing.ok) return
     expect(writing.fault.reason).toBe('permissionLost')
-    expect(writing.fault.what, 'NT-1: the notice must say WHICH item').toContain('plan.json')
+    expect(writing.fault.what, 'NT-1: the notification must say WHICH item').toContain('plan.json')
   })
 
   it('reports writeBroke when the disk refuses the bytes, and lets the stream go', async () => {
@@ -1429,7 +1429,7 @@ describe('FR-028 / NT-3a -- the six reasons, each reachable and told apart', () 
     it(`${reason}: comes back as a value, with something to act on (NT-3a)`, async () => {
       const fault = await situations[reason]()
       expect(fault.reason).toBe(reason)
-      expect(fault.what.length, 'a notice may not report the failure alone').toBeGreaterThan(0)
+      expect(fault.what.length, 'a notification may not report the failure alone').toBeGreaterThan(0)
     })
   }
 

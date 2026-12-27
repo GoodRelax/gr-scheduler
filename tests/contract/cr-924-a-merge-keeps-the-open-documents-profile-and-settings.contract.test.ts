@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { installAgentApi } from '../../src/adapter/agent-api-endpoint/agent-api-endpoint'
-import { reportLineNamed } from '../../src/adapter/screen-renderer/notices'
+import { reportLineNamed } from '../../src/adapter/screen-renderer/notifications'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Project, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
@@ -71,7 +71,7 @@ const us = (parts: ProjectParts, settings: Record<string, unknown> = {}): Docume
 /** @purity pure */
 function toldTexts(built: ShellStage): string {
   const view = built.last()
-  const lines: string[] = view.notices.map((one) => [one.text, ...one.nextSteps].join('\n'))
+  const lines: string[] = view.notifications.map((one) => [one.text, ...one.nextSteps].join('\n'))
   const walk = (value: unknown): void => {
     if (value === null || typeof value !== 'object') return
     const row = value as Record<string, unknown>

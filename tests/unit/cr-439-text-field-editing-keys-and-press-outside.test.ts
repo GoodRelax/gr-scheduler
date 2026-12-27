@@ -22,7 +22,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { textEntryStandsOpen } from '../fixtures/field-edit-notices'
+import { textEntryStandsOpen } from '../fixtures/field-edit-notifications'
 import { bare, specTable, unbroken } from '../contract/spec-table'
 
 function rowOf(table: string, id: string) {
@@ -90,7 +90,7 @@ const VIEW: ScreenView = {
   propertiesPanel: PANEL,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }

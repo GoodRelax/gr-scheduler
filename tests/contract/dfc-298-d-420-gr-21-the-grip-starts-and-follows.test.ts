@@ -76,7 +76,7 @@ const sessionWith = (extent: {
   offsetX?: number
   offsetY?: number
 }): any => ({
-  notices: [],
+  notifications: [],
   mergeCandidates: [],
   droppedTaskNames: [],
   missingTaskNames: [],
@@ -257,7 +257,7 @@ function pane(): Pane {
             taskGroupId: null,
             resourceUid: null,
             dividerPanel: null,
-            noticeDismissKey: null,
+            notificationDismissKey: null,
             scrollbarAxis: bar.axis,
           }
         }
@@ -396,6 +396,6 @@ describe('DFC-420 -- table T-023d has GR-21 follow the pointer while it is held'
     const from = gripCenterOf(one.pane, 'horizontal')
     one.send(pointer('down', from.x, from.y))
     one.send(pointer('move', from.x + TRAVEL, from.y))
-    expect(one.pane.last().notices.length).toBe(0)
+    expect(one.pane.last().notifications.length).toBe(0)
   })
 })

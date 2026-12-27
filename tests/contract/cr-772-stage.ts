@@ -113,7 +113,7 @@ export function pressOn(heldId: string, isCarried: boolean, pressY = 150): Point
       taskGroupId: heldId,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       isTaskGroupGrabStrip: true,
     },
     pressRow: 'PTD-3',

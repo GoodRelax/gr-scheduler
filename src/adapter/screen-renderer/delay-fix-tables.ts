@@ -142,7 +142,7 @@ export interface DelayFixRowView extends SearchRowView {
 export interface DelayFixFooterView {
   readonly count: string
   readonly entries: readonly CommandItem[]
-  readonly notice: string | null
+  readonly telling: string | null
 }
 
 // Why: a step that asks the shell for more than a window and a view: a save before a fix bundle, or a jump.
@@ -571,22 +571,22 @@ const REASON_ROW_WORDS: ReadonlyMap<string, LanguageWord> = new Map(displayWords
 /** @purity pure */
 function delayFixTellingText(telling: DelayFixTelling, words: FixWords): string {
   const language = words.language
-  if (telling.kind === 'fixed') return filled(fixWordOf('fixedNotice', language), { n: telling.count })
+  if (telling.kind === 'fixed') return filled(fixWordOf('fixedTelling', language), { n: telling.count })
   const row = `${words.cells.findingOf(telling.row)} / ${words.cells.taskNameOf(telling.row.taskUid)}`
-  return filled(fixWordOf('refusedNotice', language), { row, reason: rowWordOf(REASON_ROW_WORDS, telling.reason, language) })
+  return filled(fixWordOf('refusedTelling', language), { row, reason: rowWordOf(REASON_ROW_WORDS, telling.reason, language) })
 }
 
 // Spec: RW-12, RW-17, RW-18, RW-20, IC-166, IC-157, IC-158, IC-169, FR-092
 /** @purity pure */
 function delayFixFooterOf(values: DelayFixWindowValues, tables: DelayFixTables, words: FixWords): DelayFixFooterView | null {
   const language = words.language
-  if (values.table === 'log') return { count: '', entries: [entryOf(FIX_LOG_TSV_ENTRY, language)], notice: null }
+  if (values.table === 'log') return { count: '', entries: [entryOf(FIX_LOG_TSV_ENTRY, language)], telling: null }
   if (values.table !== 'proposals') return null
   const count = delayFixBundleOf(tables.proposals).length
   const adoptAll = { ...entryOf(ADOPT_ALL_ENTRY, language), isEnabled: tables.proposals.some(isAdoptable) }
   const writes = [OVERWRITE_FIX_ENTRY, BACKUP_FIX_ENTRY].map((icon) => ({ ...entryOf(icon, language), isEnabled: count > 0 }))
-  const notice = tables.telling === undefined || tables.telling === null ? null : delayFixTellingText(tables.telling, words)
-  return { count: filled(fixWordOf('fixCount', language), { n: count }), entries: [adoptAll, ...writes], notice }
+  const telling = tables.telling === undefined || tables.telling === null ? null : delayFixTellingText(tables.telling, words)
+  return { count: filled(fixWordOf('fixCount', language), { n: count }), entries: [adoptAll, ...writes], telling }
 }
 
 // Spec: RW-14

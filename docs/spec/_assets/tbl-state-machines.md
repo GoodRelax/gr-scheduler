@@ -56,7 +56,7 @@
 | --- | --- | --- |
 | `ancestors(taskGroupId)` | その `id` のタスクグループの親、親の親……と最上位までの `id` の並び（自身は含まない）。その `id` のタスクグループが無ければ空 | `HR-3` ・ `HR-1a` ・ `SJ-2` |
 | `calendarDraftRefusals(calendarDraft)` | 休日設定の下書きが当てられない断りの並び（`WC-10` の 1 件 1 行）。`null` を受けると空 | `WC-10` ・ `WC-7` |
-| `noticeDisplay(reason)` | 表 T-233 の、その理由の表示の仕方（`_source/notice-reasons.json` の `display`。`'hide'` は「出さない」、`'autoDismiss'` は「時間で消す」）。表に無い理由なら `null` | `FR-076` ・ `NT-2` |
+| `notificationDisplay(reason)` | 表 T-233 の、その理由の表示の仕方（`_source/notification-reasons.json` の `display`。`'hide'` は「出さない」、`'autoDismiss'` は「時間で消す」）。表に無い理由なら `null` | `FR-076` ・ `NT-2` |
 | `reasonsOf(standing)` | 立っている通知の並びの、1 枚ずつの理由（表 T-233 の行）の並び。`null` を受けると空 | `NT-8` ・ `NT-2` |
 | `relayRetryDelayAfter(triesMade)` | 繋ぎ直しを `triesMade` 回始めた後、次の試みまで待つミリ秒 —— `_assets/design-mcp-relay.md` の 5 節の待ちの並びの、0 から数えて `triesMade` 番目。並びを使い切っていれば `null`。並びはコードが 1 か所に持つ | `AG-12` |
 | `standingKey(reason, callerName)` | 立っている通知の 1 枚を見分ける組 —— 表 T-233 で、その理由が語を借りる行（まとめ方の「語は …」。借りなければその理由自身）と、呼び手の名（`RS-106`・`RS-107` だけが持つ。無ければ `null`）の組（`AG-12` の ②、CR-916） | `NT-3` ・ `FR-076` ・ `AG-12` |
@@ -73,7 +73,7 @@
 
 | 行 ID | 奪い合う出来事 | 段 | 段ごとの状態のキー | 順を決めた行 | 注 |
 | --- | --- | --- | --- | --- | --- |
-| RG-1 | `Esc` | 出ている通知 | `noticeDisplayStateMachine.shown` | `IN-4` ・ `NT-8` | 消すものが無いときは消費しない（`NT-8`） |
+| RG-1 | `Esc` | 出ている通知 | `notificationDisplayStateMachine.shown` | `IN-4` ・ `NT-8` | 消すものが無いときは消費しない（`NT-8`） |
 | RG-2 | `Esc` | 確定していないその場の編集 | フレームの値（焦点が文字入力を受ける欄の中にあるか —— `IF-9`） | `IN-4` ・ `IF-9` | 段が当て、面は欄を戻して焦点を入れ物へ移す（`IF-9`） |
 | RG-3 | `Esc` | 開いている面 | `confirmationStateMachine.questionAsked` ／ `openSurfaceStateMachine.open` | `IN-4` ・ `FR-070` | 同じ段の中は、問い → 面の順。問いか面が立っているあいだは `SK-19` の 2 段目を当てない（`FR-070`）。ヘルプはこの段に立たない —— 開いているウィンドウの段に立つ（`IN-4`） |
 | RG-4 | `Esc` | 進行中のドラッグ・引きかけの矢印 | `pointerPressStateMachine.changingDocument` ／ `pointerPressStateMachine.viewingDocument` | `IN-4` | — |
@@ -84,7 +84,7 @@
 | RG-7 | `Esc` | `Dual Cursor` モード | `dualCursorModeStateMachine.on` | `IN-4` | — |
 | RG-8 | `Esc` | 出ている説明 | `tooltipDisplayStateMachine.allowed` と、フレームの値（描いた説明がある） | `IN-4` ・ `IN-3` | 状態だけでは決まらない段（`SF-5`） |
 | RG-17 | `Esc` | 全画面表示 | `fullScreenModeStateMachine.full` | `IN-4` ・ `FR-071` | 最後の段。全画面表示を出ることをブラウザーに求める（`FR-071` の入口の押下と同じ求め）。閲覧環境が Keyboard Lock を持たないときはブラウザーが先に取る（`IN-4a`）。番号は最後の次を採り、並びは表の上下が持つ |
-| RG-9 | `Enter` | 出ている通知 | `noticeDisplayStateMachine.shown` | `SK-19` ・ `NT-8` | — |
+| RG-9 | `Enter` | 出ている通知 | `notificationDisplayStateMachine.shown` | `SK-19` ・ `NT-8` | — |
 | RG-10 | `Enter` | その場の編集の確定 | `fieldEditStateMachine.editingField` ／ `createdTaskNamingStateMachine.createdNameEnded` | `SK-19` ・ `FR-091` | 面も問いも立っていないとき |
 | RG-11 | `Enter` | プロパティパネルを出すのをやめる | `propertiesPanelContentStateMachine`（`hidden` 以外） | `SK-19` | 面も問いも立っておらず、確定していないその場の編集も無いとき |
 | RG-12 | `Enter` | 選択を解除する | `selectionStateMachine.objectsSelected` と、根の値 `chosenTaskGroups`（空でないとき）のどちらか —— タスクグループパネルのタスクグループだけを選んでいるときも立つ（`FR-085`） | `SK-19` ・ `FR-085` | プロパティパネルも出していないとき |
@@ -169,7 +169,7 @@
 | `screen/calendarDraftEdited` | 入力（休日設定の入口を押した、または欄を確定した（`IN-6`）。呼び手が、直した後の下書きの全部を詰める —— `untouched` からはプロジェクトカレンダーから組んだ下書きに直しを当てたもの）: `IC-133` ・ `IC-134` ・ `IC-135` ・ `IC-136` ・ `IC-137` ・ `IC-163` ・ `IC-164` ・ `IC-165` ・ `WC-4` | `calendarDraft`（`WC-2` ・ `WC-3` ・ `WC-4` ・ `WC-8`。直した後の下書きの全部） | `calendarDraftStateMachine` |
 | `screen/calendarApplyEntryPressed` | 入力: `IC-138` ・ `WC-7` | — | `calendarDraftStateMachine` |
 | `screen/holidaySettingsWindowClosed` | 入力（休日設定ウィンドウを閉じた —— タイトルバーの `IC-52` か、`Esc` が `IN-4` の開いているウィンドウの段（`RG-16`）で休日設定ウィンドウを閉じた）: `IC-52` ・ `IN-4` | — | `calendarDraftStateMachine` ・ `holidaySettingsWindowDisplayStateMachine` |
-| `screen/documentReplacedByOpenOrNew` | 副作用の結果（文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notices` の同じ鍵（書き込みの毎巡）とは別の出来事である）: `RD-4` ・ `RD-7` | — | `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine` |
+| `screen/documentReplacedByOpenOrNew` | 副作用の結果（文書を置き換えて開いた（`RD-4`）か、新しく始めた（`RD-7`）差し替えが受け入れられた。「元に戻す」・やり直し・合流と重ね・画面と `Agent API` の書き込みでは送らない —— 領域 `notifications` の同じ鍵（書き込みの毎巡）とは別の出来事である）: `RD-4` ・ `RD-7` | — | `baseTimeZoneDraftStateMachine` ・ `timeShiftDraftStateMachine` ・ `wholeScheduleShiftDraftStateMachine` ・ `calendarDraftStateMachine` |
 | `screen/delayDiagnosisRunAsked` | 入力（診断を始める、またはやり直す —— 窓が閉じているときの `IC-107`、窓の `IC-168`、AI の `AM-31`、遅延診断レポートの表で日程抽出している文書が開いたとき（`OP-18`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
 | `screen/delayDiagnosisEnded` | 入力（診断の表示を終える —— 診断を出している間の `IC-40`と、遅延診断レポートの表で日程抽出していない文書に差し替えたとき（`OP-18`）。シェルが送る）: `IC-40` ・ `OP-18` | — | `delayDiagnosisDisplayStateMachine` |
 | `screen/delayDiagnosisReportWindowOpened` | 入力（遅延診断レポートの窓を開く —— 診断を始めた・やり直したとき、出している診断のマークを押して行へ送ったとき（`RW-19`）。シェルが送る）: `IC-107` ・ `IC-168` ・ `RW-19` ・ `AM-31` ・ `OP-18` | — | `delayDiagnosisReportWindowDisplayStateMachine` |
@@ -321,19 +321,19 @@
 
 | 出来事 | `closed` | `open` |
 | --- | --- | --- |
-| `screen/surfaceEntryPressed` | → `open` | → 自己 [`isAnotherSurface`（`in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、押した入口の面に差し替える。`surfaceName` を書き換える）<br>→ 自己 [`isAnotherSurface`（`in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotice`（`RS-27`）（開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ）<br>それ以外 → — |
+| `screen/surfaceEntryPressed` | → `open` | → 自己 [`isAnotherSurface`（`in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、押した入口の面に差し替える。`surfaceName` を書き換える）<br>→ 自己 [`isAnotherSurface`（`in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ）<br>それ以外 → — |
 | `screen/surfaceRaisedByFlow` | → `open` | → 自己 [`isAnotherSurface`（`in(openSurfaceStateMachine.open) && openSurfaceStateMachine.surfaceName != event.surfaceName`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開く道が立てる面も、開いている面を差し替える。答えを待つ面が開いているあいだ、開く道は次の面を立てない）<br>それ以外 → — |
 | `screen/flowSurfaceAnswered` | — | → `closed`（`tellFlowSurfaceClosed` を返さない —— 答えた後に「閉じた」が戻らない） |
 | `screen/surfaceCloseAsked` | — | → `closed` [`isSurfaceTarget`（`event.target == 'surface'`）] / `tellFlowSurfaceClosed`<br>それ以外 → — |
 | `screen/escapePressed` | — | → `closed` [`isRungSurface`（`event.rung == 'surface'`）] / `tellFlowSurfaceClosed`<br>それ以外 → — |
-| `screen/watermarkEntryPressed` | → `open` [`watermarkDisplayStateMachine.shown` にいる]（`surfaceName` は `U-60`）<br>それ以外 → — | → 自己 [`watermarkDisplayStateMachine.shown` にいる & not `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、押した入口の面に差し替える。`surfaceName` を書き換える（`U-60`））<br>→ 自己 [`watermarkDisplayStateMachine.shown` にいる & not `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotice`（`RS-27`）（開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ）<br>それ以外 → — |
+| `screen/watermarkEntryPressed` | → `open` [`watermarkDisplayStateMachine.shown` にいる]（`surfaceName` は `U-60`）<br>それ以外 → — | → 自己 [`watermarkDisplayStateMachine.shown` にいる & not `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、押した入口の面に差し替える。`surfaceName` を書き換える（`U-60`））<br>→ 自己 [`watermarkDisplayStateMachine.shown` にいる & not `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`flowSurfaceAnswered` で答える `U-56`・`U-61`）は差し替えない。押した入口が効かない理由として運ぶ）<br>それ以外 → — |
 | `screen/watermarkUnlockAnswered` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & `isProceeding`（`event.isProceeding`）] / `matchWatermarkUnlock`<br>→ `closed` [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`） & not `isProceeding`（`event.isProceeding`）]<br>それ以外 → — |
 | `screen/watermarkUnlockMatched` | — | → `closed` [`watermarkDisplayStateMachine.shown` にいる & `isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）]<br>それ以外 → — |
-| `screen/watermarkUnlockMismatched` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）] / `raiseNotice`（`RS-41`）（面を閉じない）<br>それ以外 → — |
-| `screen/relayConnectionAsked` | → `open`（`surfaceName` は `U-69`） | → 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、窓に差し替える。`surfaceName` を書き換える（`U-69`））<br>→ 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotice`（`RS-27`）（開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま）<br>それ以外 → — |
+| `screen/watermarkUnlockMismatched` | — | → 自己 [`isWatermarkUnlockSurface`（`openSurfaceStateMachine.surfaceName == 'U-60'`）] / `raiseNotification`（`RS-41`）（面を閉じない）<br>それ以外 → — |
+| `screen/relayConnectionAsked` | → `open`（`surfaceName` は `U-69`） | → 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `tellFlowSurfaceClosed`（開いている面を閉じて、窓に差し替える。`surfaceName` を書き換える（`U-69`））<br>→ 自己 [not `isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isFlowAwaitingAnswer`（`openSurfaceStateMachine.surfaceName in ['U-56', 'U-61']`）] / `raiseNotification`（`RS-27`）（開く道の答えを待つ面（`U-56`・`U-61`）は差し替えない。`Agent API` は有効のまま）<br>それ以外 → — |
 | `screen/relayConnectionAnswered` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & `isProceeding`（`event.isProceeding`）] / `checkRelayAddress`（シェルが入力欄の文字を取次のアドレスの形と照らす）<br>→ `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`） & not `isProceeding`（`event.isProceeding`）]（キャンセル。`Agent API` は有効のまま、取次へ繋がない）<br>それ以外 → — |
 | `screen/relayAddressMatched` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（シェルが `relayLinkCloseAsked` と、`isAimedByDialog` を真にした `relayLinkOpenAsked` を送る）<br>それ以外 → — |
-| `screen/relayAddressMismatched` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）] / `raiseNotice`（`RS-99`）（窓を閉じない）<br>それ以外 → — |
+| `screen/relayAddressMismatched` | — | → 自己 [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）] / `raiseNotification`（`RS-99`）（窓を閉じない）<br>それ以外 → — |
 | `screen/relayConnectionWithdrawn` | — | → `closed` [`isRelayConnectionSurface`（`openSurfaceStateMachine.surfaceName == 'U-69'`）]（ほかの面が開いているときは受け流す。ほかの面を閉じない）<br>それ以外 → — |
 
 - `openSurfaceStateMachine.closed` —— 初期。根拠 `S-99g`
@@ -688,7 +688,7 @@
 
 試験の数の見積もり: 交点 2（葉の状態 2 × 出来事 1）、ガードの枝ごとに数えて 2。
 
-## 通知（`notices`）
+## 通知（`notifications`）
 
 **表 T-286 — 通知のステートマシン**
 
@@ -704,12 +704,12 @@
 
 | 出来事 | どこから来るか | 運ぶ値 | 動かすもの |
 | --- | --- | --- | --- |
-| `notices/noticeRaised` | 副作用の結果（副作用 `raiseNotice` の実行。ほかの領域の遷移とシェルの流れが返す）: `FR-076` ・ `NT-3` | `reason`（表 T-233 の `RS-` の行、または 表 T-220 の行） ／ `affectedCount`（無いこともある） ／ `callerName`（無いこともある。表 T-233 の `RS-106` と `RS-107` だけが持つ、取次が MCP の初期化で受けた呼び手の名（表 T-229 の `ED-2`、表 T-035 の `AG-12` の ②、CR-916）。名の無い呼び手では空であり、語は辞書の `defaultNames` の `caller` が補う） | `noticeDisplayStateMachine` |
-| `notices/noticeTimeElapsed` | 副作用の結果（シェルが数えた `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経った。ポインターが箱の上にある間の止めと、離れたときの数え直しはシェルの時計の仕事であり、本機械は期限が来たことだけを受ける）: `NT-2` ・ `FT-4` | `reason`（期限が来た 1 枚の理由） | `noticeDisplayStateMachine` |
-| `notices/newestNoticeDismissAsked` | 入力（`Esc`（`IN-4` の第 1 段）／ `Enter`（`SK-19` の第 1 段）。段は呼び手が決め、同じ入力のほかの何よりも先に進める）: `NT-8` ・ `IN-4` ・ `SK-19` | — | `noticeDisplayStateMachine` |
-| `notices/noticeDismissPressed` | 入力（1 つの通知の `OK` の入口を押して離した）: `NT-8` | `reason`（押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める。ただし `RS-106` と `RS-107` は呼び手の名ごとに 1 枚なので、理由と `callerName` の組が決める（`AG-12` の ②、CR-916）） ／ `callerName`（押された通知が持つ呼び手の名。無いこともある（`noticeRaised` の `callerName` と同じ）） | `noticeDisplayStateMachine` |
-| `notices/documentReplaced` | 副作用の結果（`WS-6` の差し替えが済み、`WS-7` の配りが始まる）: `WS-6` ・ `WS-7` | — | `changeDeliveryStateMachine` |
-| `notices/changeDelivered` | 副作用の結果（`WS-7` の配りが終わった）: `WS-7` ・ `AG-6` | `silentWatchers`（答えを返さなかった配り先の数） | `changeDeliveryStateMachine` |
+| `notifications/notificationRaised` | 副作用の結果（副作用 `raiseNotification` の実行。ほかの領域の遷移とシェルの流れが返す）: `FR-076` ・ `NT-3` | `reason`（表 T-233 の `RS-` の行、または 表 T-220 の行） ／ `affectedCount`（無いこともある） ／ `callerName`（無いこともある。表 T-233 の `RS-106` と `RS-107` だけが持つ、取次が MCP の初期化で受けた呼び手の名（表 T-229 の `ED-2`、表 T-035 の `AG-12` の ②、CR-916）。名の無い呼び手では空であり、語は辞書の `defaultNames` の `caller` が補う） | `notificationDisplayStateMachine` |
+| `notifications/notificationTimeElapsed` | 副作用の結果（シェルが数えた `_assets/tbl-settings.md` の 表 T-206 の `S-542` が経った。ポインターが箱の上にある間の止めと、離れたときの数え直しはシェルの時計の仕事であり、本機械は期限が来たことだけを受ける）: `NT-2` ・ `FT-4` | `reason`（期限が来た 1 枚の理由） | `notificationDisplayStateMachine` |
+| `notifications/newestNotificationDismissAsked` | 入力（`Esc`（`IN-4` の第 1 段）／ `Enter`（`SK-19` の第 1 段）。段は呼び手が決め、同じ入力のほかの何よりも先に進める）: `NT-8` ・ `IN-4` ・ `SK-19` | — | `notificationDisplayStateMachine` |
+| `notifications/notificationDismissPressed` | 入力（1 つの通知の `OK` の入口を押して離した）: `NT-8` | `reason`（押された通知の理由。`NT-3` の束ねで 1 つの理由に 1 枚なので、理由が通知を 1 つに決める。ただし `RS-106` と `RS-107` は呼び手の名ごとに 1 枚なので、理由と `callerName` の組が決める（`AG-12` の ②、CR-916）） ／ `callerName`（押された通知が持つ呼び手の名。無いこともある（`notificationRaised` の `callerName` と同じ）） | `notificationDisplayStateMachine` |
+| `notifications/documentReplaced` | 副作用の結果（`WS-6` の差し替えが済み、`WS-7` の配りが始まる）: `WS-6` ・ `WS-7` | — | `changeDeliveryStateMachine` |
+| `notifications/changeDelivered` | 副作用の結果（`WS-7` の配りが終わった）: `WS-7` ・ `AG-6` | `silentWatchers`（答えを返さなかった配り先の数） | `changeDeliveryStateMachine` |
 
 ### 通知のガード
 
@@ -718,14 +718,14 @@
 | ガード | 条件 | 根拠 |
 | --- | --- | --- |
 | `hasSilentWatcher` | `event.silentWatchers > 0` | `RS-23` ・ `AG-6` |
-| `isHiddenReason` | `noticeDisplay(event.reason) == 'hide'` | `FR-076` |
-| `isLeavingNone` | `event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length == 1` | `NT-8` |
-| `isLeavingSome` | `event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length > 1` | `NT-8` |
-| `isOnlyOneStanding` | `noticeDisplayStateMachine.standing.length == 1` | `NT-8` ・ `NT-2` |
-| `isSameReasonStanding` | `standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)` | `NT-3` ・ `FR-076` ・ `AG-12` |
-| `isTimedCard` | `noticeDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(noticeDisplayStateMachine.standing)` | `NT-2` |
+| `isHiddenReason` | `notificationDisplay(event.reason) == 'hide'` | `FR-076` |
+| `isLeavingNone` | `event.reason in reasonsOf(notificationDisplayStateMachine.standing) && notificationDisplayStateMachine.standing.length == 1` | `NT-8` |
+| `isLeavingSome` | `event.reason in reasonsOf(notificationDisplayStateMachine.standing) && notificationDisplayStateMachine.standing.length > 1` | `NT-8` |
+| `isOnlyOneStanding` | `notificationDisplayStateMachine.standing.length == 1` | `NT-8` ・ `NT-2` |
+| `isSameReasonStanding` | `standingKey(event.reason, event.callerName) in standingKeysOf(notificationDisplayStateMachine.standing)` | `NT-3` ・ `FR-076` ・ `AG-12` |
+| `isTimedCard` | `notificationDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(notificationDisplayStateMachine.standing)` | `NT-2` |
 
-### 根 `notices` の値
+### 根 `notifications` の値
 
 運ぶ値: —。  
 根拠: `FR-076`。
@@ -739,21 +739,21 @@
 行き先が運ぶ値で決まる升は選択の擬似状態（◇）で分ける。entry ／ exit は状態の箱の中に書く。  
 ⭐ 遷移の全数は 表 T-286 の状態遷移表が持つ。図と表はどちらも原稿から刷る。
 
-### ステートマシン `noticeDisplayStateMachine`
+### ステートマシン `notificationDisplayStateMachine`
 
-[![noticeDisplayStateMachine](fig-sm-noticeDisplayStateMachine.svg)](fig-sm-noticeDisplayStateMachine.svg)
+[![notificationDisplayStateMachine](fig-sm-notificationDisplayStateMachine.svg)](fig-sm-notificationDisplayStateMachine.svg)
 
 | 出来事 | `hidden` | `shown` |
 | --- | --- | --- |
-| `notices/noticeRaised` | → 自己 [`isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（立てない（表 T-233 の表示の仕方が「出さない」））<br>→ `shown` [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（1 枚） | → 自己 [`isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`）]（変えない）<br>→ 自己 [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`） & `isSameReasonStanding`（`standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)`）]（その 1 枚の件数を増やし、いちばん新しい位置へ動かす。相乗りする理由どうし（表 T-233 のまとめ方）は同じ理由と数える。呼び手の名が違う `RS-106`・`RS-107` は同じ理由と数えず、立っている 1 枚の名を書き換えない（`AG-12` の ②、CR-916））<br>→ 自己 [not `isHiddenReason`（`noticeDisplay(event.reason) == 'hide'`） & not `isSameReasonStanding`（`standingKey(event.reason, event.callerName) in standingKeysOf(noticeDisplayStateMachine.standing)`）]（いちばん新しいものとして足す。枚数に上限を置かない） |
-| `notices/noticeTimeElapsed` | — | → `hidden` [`isTimedCard`（`noticeDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(noticeDisplayStateMachine.standing)`） & `isOnlyOneStanding`（`noticeDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [`isTimedCard`（`noticeDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(noticeDisplayStateMachine.standing)`） & not `isOnlyOneStanding`（`noticeDisplayStateMachine.standing.length == 1`）]（その 1 枚を除く）<br>それ以外 → — |
-| `notices/newestNoticeDismissAsked` | — | → `hidden` [`isOnlyOneStanding`（`noticeDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [not `isOnlyOneStanding`（`noticeDisplayStateMachine.standing.length == 1`）]（いちばん新しいものを除く） |
-| `notices/noticeDismissPressed` | — | → `hidden` [`isLeavingNone`（`event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [`isLeavingSome`（`event.reason in reasonsOf(noticeDisplayStateMachine.standing) && noticeDisplayStateMachine.standing.length > 1`）]（押されたものを除く）<br>それ以外 → — |
+| `notifications/notificationRaised` | → 自己 [`isHiddenReason`（`notificationDisplay(event.reason) == 'hide'`）]（立てない（表 T-233 の表示の仕方が「出さない」））<br>→ `shown` [not `isHiddenReason`（`notificationDisplay(event.reason) == 'hide'`）]（1 枚） | → 自己 [`isHiddenReason`（`notificationDisplay(event.reason) == 'hide'`）]（変えない）<br>→ 自己 [not `isHiddenReason`（`notificationDisplay(event.reason) == 'hide'`） & `isSameReasonStanding`（`standingKey(event.reason, event.callerName) in standingKeysOf(notificationDisplayStateMachine.standing)`）]（その 1 枚の件数を増やし、いちばん新しい位置へ動かす。相乗りする理由どうし（表 T-233 のまとめ方）は同じ理由と数える。呼び手の名が違う `RS-106`・`RS-107` は同じ理由と数えず、立っている 1 枚の名を書き換えない（`AG-12` の ②、CR-916））<br>→ 自己 [not `isHiddenReason`（`notificationDisplay(event.reason) == 'hide'`） & not `isSameReasonStanding`（`standingKey(event.reason, event.callerName) in standingKeysOf(notificationDisplayStateMachine.standing)`）]（いちばん新しいものとして足す。枚数に上限を置かない） |
+| `notifications/notificationTimeElapsed` | — | → `hidden` [`isTimedCard`（`notificationDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(notificationDisplayStateMachine.standing)`） & `isOnlyOneStanding`（`notificationDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [`isTimedCard`（`notificationDisplay(event.reason) == 'autoDismiss' && event.reason in reasonsOf(notificationDisplayStateMachine.standing)`） & not `isOnlyOneStanding`（`notificationDisplayStateMachine.standing.length == 1`）]（その 1 枚を除く）<br>それ以外 → — |
+| `notifications/newestNotificationDismissAsked` | — | → `hidden` [`isOnlyOneStanding`（`notificationDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [not `isOnlyOneStanding`（`notificationDisplayStateMachine.standing.length == 1`）]（いちばん新しいものを除く） |
+| `notifications/notificationDismissPressed` | — | → `hidden` [`isLeavingNone`（`event.reason in reasonsOf(notificationDisplayStateMachine.standing) && notificationDisplayStateMachine.standing.length == 1`）]<br>→ 自己 [`isLeavingSome`（`event.reason in reasonsOf(notificationDisplayStateMachine.standing) && notificationDisplayStateMachine.standing.length > 1`）]（押されたものを除く）<br>それ以外 → — |
 
-- `noticeDisplayStateMachine.hidden` —— 初期。根拠 `NT-8` ・ `IN-4`
-- `noticeDisplayStateMachine.shown` —— 運ぶ値 `standing`（出ている通知の列。古い順。1 つは理由と件数と、`RS-106`・`RS-107` では立てたときの呼び手の名（`AG-12` の ②、CR-916））。根拠 `FR-076` ・ `NT-3` ・ `NT-8` ・ `IN-4` ・ `SK-19` ・ `IR-3`
+- `notificationDisplayStateMachine.hidden` —— 初期。根拠 `NT-8` ・ `IN-4`
+- `notificationDisplayStateMachine.shown` —— 運ぶ値 `standing`（出ている通知の列。古い順。1 つは理由と件数と、`RS-106`・`RS-107` では立てたときの呼び手の名（`AG-12` の ②、CR-916））。根拠 `FR-076` ・ `NT-3` ・ `NT-8` ・ `IN-4` ・ `SK-19` ・ `IR-3`
 
-表に無い出来事は `noticeDisplayStateMachine` を変えない（同じ参照）。
+表に無い出来事は `notificationDisplayStateMachine` を変えない（同じ参照）。
 
 試験の数の見積もり: 交点 8（葉の状態 2 × 出来事 4）、ガードの枝ごとに数えて 16。
 
@@ -763,8 +763,8 @@
 
 | 出来事 | `idle` | `delivering` |
 | --- | --- | --- |
-| `notices/documentReplaced` | → `delivering` | — |
-| `notices/changeDelivered` | — | → `idle` [not `hasSilentWatcher`（`event.silentWatchers > 0`）]<br>→ `idle` [`hasSilentWatcher`（`event.silentWatchers > 0`）] / `raiseNotice`（`RS-23`） |
+| `notifications/documentReplaced` | → `delivering` | — |
+| `notifications/changeDelivered` | — | → `idle` [not `hasSilentWatcher`（`event.silentWatchers > 0`）]<br>→ `idle` [`hasSilentWatcher`（`event.silentWatchers > 0`）] / `raiseNotification`（`RS-23`） |
 
 - `changeDeliveryStateMachine.idle` —— 初期。根拠 `WS-7`
 - `changeDeliveryStateMachine.delivering` —— 根拠 `WS-2` ・ `RS-9` ・ `CA-3`
@@ -945,9 +945,9 @@
 | 出来事 | `idle` | `readingDocumentFile` | `awaitingOpenChoice` | `awaitingDiscardAnswer` | `importingDocument` | `awaitingMergeMapping` | `awaitingBrokenSpotsAnswer` | `leavingOutBrokenSpots` | `writingDocumentFile` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | entry | — | / `readDocumentFile` | — | — | / `importIncomingDocument` | — | — | — | — |
-| `fileFlow/documentOpenAsked` | → `readingDocumentFile` [`confirmationStateMachine.notAsked` にいる]<br>→ 自己 [`confirmationStateMachine.questionAsked` にいる] / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） |
+| `fileFlow/documentOpenAsked` | → `readingDocumentFile` [`confirmationStateMachine.notAsked` にいる]<br>→ 自己 [`confirmationStateMachine.questionAsked` にいる] / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） |
 | `fileFlow/agentDocumentHanded` | → `readingDocumentFile` [`confirmationStateMachine.notAsked` にいる]（`openRoute` は `handed`）<br>それ以外 → — | — | — | — | — | — | — | — | — |
-| `fileFlow/documentFileWriteAsked` | → `writingDocumentFile` [`confirmationStateMachine.notAsked` にいる] / `writeDocumentFile`<br>→ 自己 [`confirmationStateMachine.questionAsked` にいる] / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） | → 自己 / `raiseNotice`（`RS-27`） |
+| `fileFlow/documentFileWriteAsked` | → `writingDocumentFile` [`confirmationStateMachine.notAsked` にいる] / `writeDocumentFile`<br>→ 自己 [`confirmationStateMachine.questionAsked` にいる] / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） | → 自己 / `raiseNotification`（`RS-27`） |
 | `fileFlow/documentFileRead` | — | → `awaitingDiscardAnswer` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ `importingDocument` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `unsavedEditsStateMachine.nothingUnsaved` にいる]（保存していない編集が無いので問わずに置き換える（表 T-234 の `QN-5` の問うか））<br>→ `importingDocument` [`isBaselineRoute`（`fileOperationStateMachine.openRoute == 'baseline'`）]<br>→ `awaitingOpenChoice` [not `isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & not `isBaselineRoute`（`fileOperationStateMachine.openRoute == 'baseline'`）] / `raiseFlowSurface`（`U-56`） | — | — | — | — | — | → `awaitingDiscardAnswer` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ `importingDocument` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `unsavedEditsStateMachine.nothingUnsaved` にいる]（保存していない編集が無いので問わずに置き換える（表 T-234 の `QN-5` の問うか））<br>→ `importingDocument` [`isBaselineRoute`（`fileOperationStateMachine.openRoute == 'baseline'`）]<br>→ `awaitingOpenChoice` [not `isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & not `isBaselineRoute`（`fileOperationStateMachine.openRoute == 'baseline'`）] / `raiseFlowSurface`（`U-56`） | — |
 | `fileFlow/documentOpenFailed` | — | → `idle` | — | — | → `idle` | — | — | → `idle` | — |
 | `fileFlow/openChoiceAnswered` | — | — | → `awaitingDiscardAnswer` [`isReplaceChoice`（`event.openChoice == 'replace'`） & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ `importingDocument` [`isReplaceChoice`（`event.openChoice == 'replace'`） & `unsavedEditsStateMachine.nothingUnsaved` にいる]（保存していない編集が無いので問わずに置き換える（表 T-234 の `QN-5` の問うか））<br>→ `importingDocument` [not `isReplaceChoice`（`event.openChoice == 'replace'`）] | — | — | — | — | — | — |
@@ -983,8 +983,8 @@
 | 出来事 | `notAsked` | `questionAsked` |
 | --- | --- | --- |
 | `fileFlow/changeQuestionRaised` | → `questionAsked` | — |
-| `fileFlow/newDocumentEntryPressed` | → `questionAsked` [`unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ 自己 [`unsavedEditsStateMachine.nothingUnsaved` にいる] / `carryOutOwedAction`（保存していない編集が無いので問わずに新しく始める（表 T-234 の `QN-5` の問うか）） | → 自己 / `raiseNotice`（`RS-27`） |
-| `fileFlow/grsResetEntryPressed` | → `questionAsked` | → 自己 / `raiseNotice`（`RS-27`） |
+| `fileFlow/newDocumentEntryPressed` | → `questionAsked` [`unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ 自己 [`unsavedEditsStateMachine.nothingUnsaved` にいる] / `carryOutOwedAction`（保存していない編集が無いので問わずに新しく始める（表 T-234 の `QN-5` の問うか）） | → 自己 / `raiseNotification`（`RS-27`） |
+| `fileFlow/grsResetEntryPressed` | → `questionAsked` | → 自己 / `raiseNotification`（`RS-27`） |
 | `fileFlow/openChoiceAnswered` | → `questionAsked` [`isReplaceChoice`（`event.openChoice == 'replace'`） & `fileOperationStateMachine.awaitingOpenChoice` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>それ以外 → — | → 自己 [`isReplaceChoice`（`event.openChoice == 'replace'`） & `fileOperationStateMachine.awaitingOpenChoice` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>それ以外 → — |
 | `fileFlow/documentFileRead` | → `questionAsked` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.readingDocumentFile` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ `questionAsked` [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.leavingOutBrokenSpots` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]（壊れた所を捨てて開く手順の残り（`FR-382`）でも、置き換える前に `QN-5` を問う —— `fileOperationStateMachine` の `leavingOutBrokenSpots` から `awaitingDiscardAnswer` へ移る行と対になる）<br>それ以外 → — | → 自己 [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.readingDocumentFile` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>→ 自己 [`isReplaceWithoutChooser`（<code>fileOperationStateMachine.openRoute == 'reopen' &#124;&#124; fileOperationStateMachine.openRoute == 'drop'</code>） & `fileOperationStateMachine.leavingOutBrokenSpots` にいる & `unsavedEditsStateMachine.editsUnsaved` にいる]<br>それ以外 → — |
 | `fileFlow/overwriteQuestionRaised` | → `questionAsked` | → 自己 |
@@ -1233,7 +1233,7 @@
 | 出来事 | `notRecording` | `recordingInteractions` |
 | --- | --- | --- |
 | `interactionRecord/interactionRecordToggled` | → `recordingInteractions` / `beginInteractionRecord`（記録の溜めを空にし、始めた時刻を取り、始めたことを 1 行目に書く） | → `notRecording` / `handInteractionRecordToClipboard`（止めたことを書き、記録の文を組んでクリップボードへ渡し、渡せたときに溜めを空にする（渡せなければ `interactionRecordHandOutFailed`）） |
-| `interactionRecord/interactionRecordHandOutFailed` | → 自己 / `raiseNotice`（`RS-15`）（故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる） | → 自己 / `raiseNotice`（`RS-15`）（故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる） |
+| `interactionRecord/interactionRecordHandOutFailed` | → 自己 / `raiseNotification`（`RS-15`）（故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる） | → 自己 / `raiseNotification`（`RS-15`）（故障の遷移。記録の溜めを空にせず、渡せなかったことを通知で告げる） |
 
 - `interactionRecordingStateMachine.notRecording` —— 初期。根拠 `S-206` ・ `FR-102`
 - `interactionRecordingStateMachine.recordingInteractions` —— 根拠 `FR-102` ・ `S-206` ・ `IC-76`
@@ -1302,8 +1302,8 @@
 
 | 出来事 | `disabled` | `enabled` |
 | --- | --- | --- |
-| `agentApi/agentApiEntryPressed` | → `enabled` | → `disabled` / `raiseNotice`（`RS-20`） |
-| `agentApi/rememberedEnablingLoaded` | → `enabled` [`isRememberedEnabled`（`event.isRememberedEnabled`）] / `raiseNotice`（`RS-105`）（人が `IC-20` を押さずに有効になったことを告げる（BGQA83 の問 7）。`rememberedEnablingLoaded` はシェルが起動のときに 1 度だけ送り、ほかのときには来ない。加えて `enabled` の升は本イベントを捨てるので、`RS-105` は 1 つのページで高々 1 度である）<br>それ以外 → — | — |
+| `agentApi/agentApiEntryPressed` | → `enabled` | → `disabled` / `raiseNotification`（`RS-20`） |
+| `agentApi/rememberedEnablingLoaded` | → `enabled` [`isRememberedEnabled`（`event.isRememberedEnabled`）] / `raiseNotification`（`RS-105`）（人が `IC-20` を押さずに有効になったことを告げる（BGQA83 の問 7）。`rememberedEnablingLoaded` はシェルが起動のときに 1 度だけ送り、ほかのときには来ない。加えて `enabled` の升は本イベントを捨てるので、`RS-105` は 1 つのページで高々 1 度である）<br>それ以外 → — | — |
 
 - `agentApiEnablingStateMachine.disabled` —— 初期。根拠 `FR-065` ・ `CP-17`
 - `agentApiEnablingStateMachine.enabled` —— 根拠 `FR-065` ・ `S-99b`
@@ -1321,9 +1321,9 @@
 | entry | — | / `openRelaySocket` | — | / `startRelayRetryTimer` | / `openRelaySocket` | — | — |
 | `agentApi/relayLinkOpenAsked` | → `opening` | — | — | — | — | — | — |
 | `agentApi/relayLinkOpened` | — | → `linked` | — | — | → `relinked`（`triesMade` を運ぶ） | — | — |
-| `agentApi/relayLinkClosed` | — | → `unlinked` [`isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotice`（`RS-100`）（窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる。`Agent API` は有効のまま。シェルは貼った文字を持ったまま `screen/relayConnectionAsked` を送り、窓を開き直す（CR-882、BGQA49））<br>→ `unlinked` [not `isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）]（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raiseRelayVersionQuestion`（取次が「GRS Relay が古い」の 4000 で断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882、CR-905））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raisePageVersionQuestion`（取次が「ページが古い」の 4001 で断った: 繋ぎ直さずに問い `QN-19` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-905）） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raiseRelayVersionQuestion`（取次が「GRS Relay が古い」の 4000 で断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882、CR-905））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raisePageVersionQuestion`（取次が「ページが古い」の 4001 で断った: 繋ぎ直さずに問い `QN-19` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-905））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotice`（`RS-104`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raiseRelayVersionQuestion`（取次が「GRS Relay が古い」の 4000 で断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882、CR-905））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raisePageVersionQuestion`（取次が「ページが古い」の 4001 で断った: 繋ぎ直さずに問い `QN-19` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-905））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raiseRelayVersionQuestion`（取次が「GRS Relay が古い」の 4000 で断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882、CR-905））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raisePageVersionQuestion`（取次が「ページが古い」の 4001 で断った: 繋ぎ直さずに問い `QN-19` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-905））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（受け入れの前に切れた繋ぎ直しは、断られたかどうかによらず、繋がらなかった 1 回に数える。`triesMade` を運ぶ（CR-890））<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotice`（`RS-90`） | → `waitingToRetry`（受け入れられた後に切れた。取次は受け入れた後には断らないので、断りの区別をしない。`triesMade` を 0 にする（CR-890）） |
+| `agentApi/relayLinkClosed` | — | → `unlinked` [`isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）] / `raiseNotification`（`RS-100`）（窓で渡したアドレスへの初めの試みが開く前に閉じた: 繋ぎ直さずに告げる。`Agent API` は有効のまま。シェルは貼った文字を持ったまま `screen/relayConnectionAsked` を送り、窓を開き直す（CR-882、BGQA49））<br>→ `unlinked` [not `isTryAimedByDialog`（`agentApiRelayLinkStateMachine.isAimedByDialog == true`） & not `isRefusedForVersion`（`event.isRefusedForVersion`）]（一度も開かなかった最初の試みは、告げず、繋ぎ直さない（CR-796））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raiseRelayVersionQuestion`（取次が「GRS Relay が古い」の 4000 で断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882、CR-905））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raisePageVersionQuestion`（取次が「ページが古い」の 4001 で断った: 繋ぎ直さずに問い `QN-19` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-905）） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raiseRelayVersionQuestion`（取次が「GRS Relay が古い」の 4000 で断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882、CR-905））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raisePageVersionQuestion`（取次が「ページが古い」の 4001 で断った: 繋ぎ直さずに問い `QN-19` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-905））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedByRelay`（`event.isRefusedByRelay`）]（`triesMade` を 0 にする。待つ長さは `relayRetryDelayAfter(triesMade)`）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedByRelay`（`event.isRefusedByRelay`）] / `raiseNotification`（`RS-104`）（最初のリンクを取次が断った: 繋ぎ直さずに告げる（CR-796）） | — | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raiseRelayVersionQuestion`（取次が「GRS Relay が古い」の 4000 で断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882、CR-905））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raisePageVersionQuestion`（取次が「ページが古い」の 4001 で断った: 繋ぎ直さずに問い `QN-19` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-905））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（`triesMade` を運ぶ）<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotification`（`RS-90`） | → `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & not `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raiseRelayVersionQuestion`（取次が「GRS Relay が古い」の 4000 で断った: 繋ぎ直さずに問い `QN-18` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-882、CR-905））<br>→ `unlinked` [`isRefusedForVersion`（`event.isRefusedForVersion`） & `isRefusedForPageVersion`（`event.isRefusedForPageVersion`）] / `raisePageVersionQuestion`（取次が「ページが古い」の 4001 で断った: 繋ぎ直さずに問い `QN-19` を出す。シェルが `fileFlow/changeQuestionRaised` を送る（CR-905））<br>→ `waitingToRetry` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）]（受け入れの前に切れた繋ぎ直しは、断られたかどうかによらず、繋がらなかった 1 回に数える。`triesMade` を運ぶ（CR-890））<br>→ `unlinked` [not `isRefusedForVersion`（`event.isRefusedForVersion`） & not `hasRetryLeft`（`relayRetryDelayAfter(agentApiRelayLinkStateMachine.triesMade) != null`）] / `raiseNotification`（`RS-90`） | → `waitingToRetry`（受け入れられた後に切れた。取次は受け入れた後には断らないので、断りの区別をしない。`triesMade` を 0 にする（CR-890）） |
 | `agentApi/relayRetryDelayPassed` | — | — | — | → `retrying`（`triesMade` に 1 を足す） | — | — | — |
-| `agentApi/relayLinkAdmitted` | — | — | → `admitted`（取次が鍵とバージョンを照らして受け入れた。`IC-20` を押された見た目にする（CR-890）） | — | — | → `admitted` / `raiseNotice`（`RS-106`）（繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）。人が押さずに繋がったので、どの AI が繋がったかを告げる（BGQA83 の問 5、CR-916）） | — |
+| `agentApi/relayLinkAdmitted` | — | — | → `admitted`（取次が鍵とバージョンを照らして受け入れた。`IC-20` を押された見た目にする（CR-890）） | — | — | → `admitted` / `raiseNotification`（`RS-106`）（繋ぎ直しを取次が受け入れた。`triesMade` を捨てる（CR-890）。人が押さずに繋がったので、どの AI が繋がったかを告げる（BGQA83 の問 5、CR-916）） | — |
 | `agentApi/relayLinkCloseAsked` | — | → `unlinked` / `closeRelayLink`（待ちを止め、いまの WebSocket を閉じる。その close は切れたことに数えない） | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` | → `unlinked` / `closeRelayLink` |
 
 - `agentApiRelayLinkStateMachine.unlinked` —— 初期。根拠 `AG-12` ・ `FR-065`

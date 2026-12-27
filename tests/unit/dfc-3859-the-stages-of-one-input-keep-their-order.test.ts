@@ -14,7 +14,7 @@ import { parentTaskHoldOf } from '../../src/framework/single-html-shell/parent-t
 import { pointerPressHoldOf } from '../../src/framework/single-html-shell/pointer-press-hold'
 import { pressedPointerShapeOf } from '../../src/framework/single-html-shell/pointer-shape'
 import type { HumanInput } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { FieldCommit, FieldEditNotice, ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { FieldCommit, FieldEditNotification, ScreenPart } from '../../src/adapter/screen-renderer/screen-renderer'
 import { emptySelection } from '../../src/entity/document-model/selection/selection'
 import {
   advanceScreenSession,
@@ -70,10 +70,10 @@ const ENTER = keyOf('Enter')
 const sessionAfter = (events: readonly SessionEvent[]): ScreenSession =>
   events.reduce((session, event) => advanceScreenSession(session, event).state, emptyScreenSession)
 
-const noticeRaised = (reason: string): SessionEvent => ({ type: 'noticeRaised', reason, affectedCount: null }) as unknown as SessionEvent
+const notificationRaised = (reason: string): SessionEvent => ({ type: 'notificationRaised', reason, affectedCount: null }) as unknown as SessionEvent
 
 const standingReasonsOf = (session: ScreenSession): readonly string[] => {
-  const shown = session.notices.currentNoticeDisplayState as unknown as { readonly kind: string; readonly standing?: readonly { readonly reason: string }[] }
+  const shown = session.notifications.currentNotificationDisplayState as unknown as { readonly kind: string; readonly standing?: readonly { readonly reason: string }[] }
   return shown.kind === 'shown' ? (shown.standing ?? []).map((one) => one.reason) : []
 }
 
@@ -84,8 +84,8 @@ interface RigOptions {
   readonly isFrameOwed?: boolean
   readonly partAt?: ScreenPart | null
   readonly fieldCommits?: FieldCommit[]
-  readonly fieldEditNotices?: FieldEditNotice[]
-  readonly shownNotices?: readonly Loose[]
+  readonly fieldEditNotifications?: FieldEditNotification[]
+  readonly shownNotifications?: readonly Loose[]
   // Why: what the held document's write does to the session beyond this unit (a telling the commit raises).
   readonly onWrite?: (send: (event: SessionEvent) => void) => void
 }
@@ -133,19 +133,19 @@ const rigOf = (options: RigOptions = {}): Rig => {
     options.onWrite?.(send)
   })
   const commits = [...(options.fieldCommits ?? [])]
-  const editNotices = [...(options.fieldEditNotices ?? [])]
+  const editNotifications = [...(options.fieldEditNotifications ?? [])]
   const surface = {
     readScreenPartAt: () => options.partAt ?? null,
     readFieldCommit: () => commits.shift() ?? null,
-    readFieldEditNotices: () => editNotices.splice(0),
+    readFieldEditNotifications: () => editNotifications.splice(0),
   }
-  const collectInputContext = vi.fn((_frame: FrameValues, isNoticeStanding?: boolean) => ({
+  const collectInputContext = vi.fn((_frame: FrameValues, isNotificationStanding?: boolean) => ({
     ...SCENE.context,
     screen: session.screen,
     selection: emptySelection(),
     pressed: pointerPress.pressed(),
     isTextEntryUnsettled: false,
-    isNoticeStanding: isNoticeStanding ?? standingReasonsOf(session).length > 0,
+    isNotificationStanding: isNotificationStanding ?? standingReasonsOf(session).length > 0,
     isSurfaceStanding: false,
     isPropertiesPanelShowing: false,
     isFocusInPropertiesPanel: false,
@@ -167,7 +167,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     ask,
     runFrame,
     writeDocument,
-    raiseNotice: vi.fn(),
+    raiseNotification: vi.fn(),
     collectInputContext,
     isPropertiesPanelOnScreen: () => false,
     pointerPress: { ...pointerPress, holdPreview: vi.fn() },
@@ -195,7 +195,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     beginPointerRest: vi.fn(),
     endEntryRepeat,
     isTooltipStanding: () => false,
-    readShownNotices: () => options.shownNotices ?? [],
+    readShownNotifications: () => options.shownNotifications ?? [],
     openPropertyRow: vi.fn(),
     answerSettledEntry: vi.fn(() => false),
     carryOutAction,
@@ -271,9 +271,9 @@ describe('DFC-3859 (2): the wanted field is tried before the frame values are re
 })
 
 // Spec: IF-9, NFR-010, IMPS-857
-describe('DFC-3859 (3): field-edit notices are drained before the session is read for the frame, so they owe no frame on their own', () => {
-  it('a Shift arriving with a field-edit-began notice: the notice reaches the session and no frame is owed', () => {
-    const rig = rigOf({ fieldEditNotices: [{ kind: 'began', row: 'PR-1' }] })
+describe('DFC-3859 (3): field-edit notifications are drained before the session is read for the frame, so they owe no frame on their own', () => {
+  it('a Shift arriving with a field-edit-began notification: the notification reaches the session and no frame is owed', () => {
+    const rig = rigOf({ fieldEditNotifications: [{ kind: 'began', row: 'PR-1' }] })
     const before = rig.session()
     receiveInput(rig.parts, keyOf('Shift', { isShiftPressed: true }))
     expect(rig.sent).toEqual([{ type: 'fieldEditBegan', fieldRow: 'PR-1' }])
@@ -287,21 +287,21 @@ const STANDING_REASON = 'RS-15'
 const RAISED_BY_COMMIT_REASON = 'RS-21'
 
 // Spec: NT-8, RG-9, T-283, SK-19, IF-9
-describe('DFC-3859 (4): the notice rung is spent before the field commit, whose settling can raise a telling this key never saw (NT-8)', () => {
+describe('DFC-3859 (4): the notification rung is spent before the field commit, whose settling can raise a telling this key never saw (NT-8)', () => {
   it('the clauses: the dismissal comes before every Enter and Esc rung, and takes the newest first', () => {
     expect(REQUIREMENTS).toContain(NT_8_BEFORE_EVERY_RUNG)
     expect(REQUIREMENTS).toContain(NT_8_NEWEST_FIRST)
   })
 
-  it('Enter with a notice standing and a field commit that raises a telling: the standing notice goes, the new telling stays', () => {
+  it('Enter with a notification standing and a field commit that raises a telling: the standing notification goes, the new telling stays', () => {
     const rig = rigOf({
-      session: sessionAfter([noticeRaised(STANDING_REASON)]),
+      session: sessionAfter([notificationRaised(STANDING_REASON)]),
       fieldCommits: [RENAME_G],
-      onWrite: (send) => send(noticeRaised(RAISED_BY_COMMIT_REASON)),
+      onWrite: (send) => send(notificationRaised(RAISED_BY_COMMIT_REASON)),
     })
     expect(standingReasonsOf(rig.session())).toEqual([STANDING_REASON])
     receiveInput(rig.parts, ENTER)
-    expect(rig.order.indexOf('newestNoticeDismissAsked')).toBeLessThan(rig.order.indexOf('write'))
+    expect(rig.order.indexOf('newestNotificationDismissAsked')).toBeLessThan(rig.order.indexOf('write'))
     expect(standingReasonsOf(rig.session())).toEqual([RAISED_BY_COMMIT_REASON])
     expect(rig.ask).toHaveBeenCalled()
   })
@@ -309,22 +309,22 @@ describe('DFC-3859 (4): the notice rung is spent before the field commit, whose 
 
 // Spec: NT-8, NT-4, T-286
 describe('DFC-3859 (5): a release ends the entry repeat before the NT-8 dismissal returns early', () => {
-  it('the clause: the notice carries its own dismiss entrance', () => {
+  it('the clause: the notification carries its own dismiss entrance', () => {
     expect(REQUIREMENTS).toContain(NT_8_ENTRANCE)
   })
 
-  it('a release on a notice dismiss button dismisses the notice, reaches no command, and ends the entry repeat first', () => {
-    const button = { part: 'notice', entry: null, noticeDismissKey: 'k1' } as unknown as ScreenPart
+  it('a release on a notification dismiss button dismisses the notification, reaches no command, and ends the entry repeat first', () => {
+    const button = { part: 'notification', entry: null, notificationDismissKey: 'k1' } as unknown as ScreenPart
     const rig = rigOf({
-      session: sessionAfter([noticeRaised(STANDING_REASON)]),
+      session: sessionAfter([notificationRaised(STANDING_REASON)]),
       partAt: button,
-      shownNotices: [{ dismissKey: 'k1', raisedNotices: [{ reason: STANDING_REASON }] }],
+      shownNotifications: [{ dismissKey: 'k1', raisedNotifications: [{ reason: STANDING_REASON }] }],
     })
     receiveInput(rig.parts, pointerAt('up', EMPTY))
-    expect(rig.sent).toContainEqual({ type: 'noticeDismissPressed', reason: STANDING_REASON, callerName: null })
+    expect(rig.sent).toContainEqual({ type: 'notificationDismissPressed', reason: STANDING_REASON, callerName: null })
     expect(rig.carryOutAction).not.toHaveBeenCalled()
     expect(rig.endEntryRepeat).toHaveBeenCalledTimes(1)
-    expect(rig.order.indexOf('endEntryRepeat')).toBeLessThan(rig.order.indexOf('noticeDismissPressed'))
+    expect(rig.order.indexOf('endEntryRepeat')).toBeLessThan(rig.order.indexOf('notificationDismissPressed'))
   })
 })
 

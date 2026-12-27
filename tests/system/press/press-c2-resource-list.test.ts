@@ -310,7 +310,7 @@ const readTaskCount = async (): Promise<number | null> => {
 
 // Spec: WB-11, RO-6, SV-2, SV-14, UZ-6
 test('DFC-2416: a press anywhere brings a table window to the front; Ctrl+F raises the search window; Esc closes the next front one', async () => {
-  // Why: DFC-2327 enabled the Agent API, so the reload restores it with RS-105 (S-99b), and Esc takes a notice first (IN-4).
+  // Why: DFC-2327 enabled the Agent API, so the reload restores it with RS-105 (S-99b), and Esc takes a notification first (IN-4).
   await page.evaluate(() => localStorage.clear())
   await launch(page)
   await openResourceList()

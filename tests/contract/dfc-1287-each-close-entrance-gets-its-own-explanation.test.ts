@@ -47,7 +47,7 @@ afterEach(() => {
 })
 
 const partOn = (part: string, entry: string | null): ScreenPart =>
-  ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
+  ({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null }) as unknown as ScreenPart
 
 // Why: the loop and the DOM surface are the real ones; only the pointer's part is aimed by the bench.
 function bench() {
@@ -66,7 +66,7 @@ function bench() {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const document = taskGroupDocument([{ id: 'g1', parentId: null }])

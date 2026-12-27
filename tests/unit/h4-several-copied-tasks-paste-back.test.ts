@@ -287,7 +287,7 @@ describe('two task groups chosen at copy time -- the brief contract, NOT a spec 
       const trial = shell(wbsDocument())
       benches.push(trial)
       const pick = (taskGroupId: string, adding: boolean): void => {
-        trial.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as never)
+        trial.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as never)
         trial.click(60, 120, adding ? { [modifier]: true } : {})
         trial.aim(null)
       }
@@ -302,7 +302,7 @@ describe('two task groups chosen at copy time -- the brief contract, NOT a spec 
     expect(built, 'premise: some modifier picks two task groups (FR-085)').not.toBeNull()
     const before = JSON.stringify(built!.loop.document())
     built!.send(COPY)
-    expect(built!.notices(), 'the copy carries RS-27, which is not shown (CR-712)').not.toContain(RS_27_WORDS)
+    expect(built!.notifications(), 'the copy carries RS-27, which is not shown (CR-712)').not.toContain(RS_27_WORDS)
     expect(JSON.stringify(built!.loop.document()), 'a copy is not an edit').toBe(before)
     pickTaskGroup!('task-group-3', false)
     built!.send(PASTE)
@@ -312,7 +312,7 @@ describe('two task groups chosen at copy time -- the brief contract, NOT a spec 
   it('control: Ctrl+C with one task group chosen, then Ctrl+V -> the document changes', () => {
     const trial = shell(wbsDocument())
     benches.push(trial)
-    trial.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: 'task-group-3', resourceUid: null, dividerPanel: null, noticeDismissKey: null } as never)
+    trial.aim({ part: TASK_GROUP_PANEL, entry: null, format: null, taskGroupId: 'task-group-3', resourceUid: null, dividerPanel: null, notificationDismissKey: null } as never)
     trial.click(60, 120)
     trial.aim(null)
     const before = JSON.stringify(trial.loop.document())

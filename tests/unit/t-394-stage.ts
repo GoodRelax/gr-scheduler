@@ -132,7 +132,7 @@ export function stage(document: Document, paletteEntry: IconId = DEPENDENCY_ARMI
             taskGroupId: null,
             resourceUid: null,
             dividerPanel: null,
-            noticeDismissKey: null,
+            notificationDismissKey: null,
           }
         : null,
   }

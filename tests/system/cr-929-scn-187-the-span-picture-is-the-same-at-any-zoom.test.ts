@@ -148,7 +148,7 @@ test('SCN-187: a document with a fixed span exports the same SVG and PNG size at
 })
 
 // Spec: S-655, IMPS-1759
-// Why: CR-929 case 5 -- S-655 is what the screen measures at host text 16 px and device pixel ratio 1; this notices the day the two part.
+// Why: CR-929 case 5 -- S-655 is what the screen measures at host text 16 px and device pixel ratio 1; this notifications the day the two part.
 test('S-655: at host text 16 px and device pixel ratio 1 the screen App Header band stays within 0.5 CSS px of S-655 @UC-017.OK', async ({ page }) => {
   test.setTimeout(CLEARING_UP_MS)
   await page.setViewportSize(MONITOR)

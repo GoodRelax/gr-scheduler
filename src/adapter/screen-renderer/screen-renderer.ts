@@ -20,10 +20,10 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type InsertedValues, type NoticeCallerName } from './notices'
-export { converterAddress, downloadPageAddress, raisedNoticesOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
-export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
-export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notices'
+import { confirmationFromSession, dismissKeyOf, notificationsFromSession, type HeadMarked, type InsertedValues, type NotificationCallerName } from './notifications'
+export { converterAddress, downloadPageAddress, raisedNotificationsOf, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notifications'
+export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notifications'
+export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notifications'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
 export type {
   HolidayExceptionLine,
@@ -148,7 +148,7 @@ export { DELAY_DIAGNOSIS_REPORT_SURFACE, DISPLAYED_WINDOWS, DISPLAY_OF, PROPERTI
  withFrontTableWindowSettled, withHolidaySettings, withTableWindowRaised, withTableWindows } from './tool-window-arrangement'
 export type { Handed, HeldPlaces, ToolWindow, WindowPlaces } from './tool-window-arrangement'
 
-export type { FieldCommit, FieldEditNotice, ScreenPart, ScreenSurface } from './screen-surface'
+export type { FieldCommit, FieldEditNotification, ScreenPart, ScreenSurface } from './screen-surface'
 export type { WindowName } from '../../use-case/advance-screen-session/advance-screen-session'
 
 export type IconId = string
@@ -596,7 +596,7 @@ export interface DifferenceReviewLine extends MergeCandidateLine {
   readonly originMatchNote?: string
 }
 
-export interface RaisedNotice extends NoticeCallerName {
+export interface RaisedNotification extends NotificationCallerName {
   readonly manner: string
   readonly reason: string
   readonly affectedCount: number | null
@@ -608,7 +608,7 @@ export interface LinkedWords {
   readonly after: string
 }
 
-export interface Notice extends HeadMarked {
+export interface Notification extends HeadMarked {
   readonly manner: string
   readonly mannerText: string
   readonly text: string
@@ -617,7 +617,7 @@ export interface Notice extends HeadMarked {
   readonly affectedCount: number | null
   readonly dismissText: string
   readonly dismissKey: string
-  readonly raisedNotices: readonly RaisedNotice[]
+  readonly raisedNotifications: readonly RaisedNotification[]
 }
 
 export interface RaisedConfirmation {
@@ -681,7 +681,7 @@ export interface ScreenView {
   readonly openModal: OpenModal | null
   readonly openModalAt?: { readonly x: number; readonly y: number } | null
   readonly helpModal?: HelpModal | null
-  readonly notices: readonly Notice[]
+  readonly notifications: readonly Notification[]
   readonly confirmation: Confirmation | null
   readonly tooltips: readonly Tooltip[]
   // Trap: optional so literals compile; absent draws no panel (FR-151), the same as null.
@@ -690,7 +690,7 @@ export interface ScreenView {
   readonly resourceList?: ResourceListView | null
   readonly holidaySettings?: HolidaySettings | null
   readonly scheduleFilterBar?: ScheduleFilterBarView | null
-  // Trap: kept out of notices, so the notice count and the Esc / Enter levels never see it;
+  // Trap: kept out of notifications, so the notification count and the Esc / Enter levels never see it;
   // absent while no message stands.
   readonly scaleMessage?: string
   // Trap: never a Tooltip: it neither waits for S-124 nor sits in the tooltip count the shell reads.
@@ -765,7 +765,7 @@ export interface ScreenViewReadings {
   // Spec: RS-114
   readonly exceptionDaysWithUnreadTimes?: readonly { readonly fromDate: string; readonly name: string | null }[]
   readonly reportedCounts?: readonly { readonly reason: string; readonly count: number; readonly insertedValues?: InsertedValues }[]
-  readonly notices: readonly RaisedNotice[]
+  readonly notifications: readonly RaisedNotification[]
   readonly confirmation: RaisedConfirmation | null
   readonly taskGroupBoxes: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]
   readonly placedTaskGroupIds?: readonly string[]
@@ -965,7 +965,7 @@ export function screenViewFromRegions(
     ...openModalPlaced(session, readings, settings),
     helpModal: help === null ? null : { ...help, place: readings.windowPlaces?.helpModal ?? DEFAULT_WINDOW_PLACE },
     holidaySettings: holidaySettingsOf(session, schedule, readings.holidaySettings ?? null, regions.scheduleCanvas),
-    notices: noticesFromSession(session, readings),
+    notifications: notificationsFromSession(session, readings),
     confirmation: confirmationFromSession(session, readings),
     ...tableWindowsOf(session, readings, { schedule, settings, canvas: regions.scheduleCanvas }),
   }

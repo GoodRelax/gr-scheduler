@@ -13,7 +13,7 @@ import type {
   PointerInput,
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { Notification, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { frameLoop, type FrameEnvironment, type FrameLoop, type ScreenWiring } from '../../src/framework/single-html-shell/frame-loop'
 import { GROUP_ID, documentOf, taskOf, visualOf } from './cr-606-stage'
@@ -160,7 +160,7 @@ function press(stage: Stage, part: Record<string, unknown>): void {
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     ...(part['confirmationAnswer'] === undefined ? {} : { confirmationAnswer: part['confirmationAnswer'] }),
   } as unknown as ScreenPart)
   stage.loop.receiveInput(pointer('down', 500, 300))
@@ -212,13 +212,13 @@ const MORNING_ONLY = everyWeekday(spansOf(['08:00', '12:00']))
 const WHOLE_DAY = everyWeekday(spansOf(['08:00', '12:00'], ['13:00', '17:00']))
 const SEVEN_HOURS = everyWeekday(spansOf(['08:00', '12:00'], ['13:00', '16:00']))
 
-const told = (notices: readonly Notice[]): readonly Notice[] => notices.filter((one) => one.text === RS_89_TEXT)
+const told = (notifications: readonly Notification[]): readonly Notification[] => notifications.filter((one) => one.text === RS_89_TEXT)
 
 describe('FR-054, RS-89: an opened file whose working day does not add up to the day', () => {
   it('tells RS-89 once for a day of 240 minutes against the 480 of S-128', async () => {
     const stage = stageOf(currentDocument())
     await openFile(stage, fileText(MORNING_ONLY, null))
-    expect(told(stage.last().notices)).toHaveLength(1)
+    expect(told(stage.last().notifications)).toHaveLength(1)
   })
 
   // Spec: FR-304
@@ -229,25 +229,25 @@ describe('FR-054, RS-89: an opened file whose working day does not add up to the
       stage.runFrames()
       await settle()
     }
-    expect(told(stage.last().notices)).toHaveLength(1)
+    expect(told(stage.last().notifications)).toHaveLength(1)
   })
 
   it('compares with the minutesPerDay of the file: 480 of spans against 420 is told', async () => {
     const stage = stageOf(currentDocument())
     await openFile(stage, fileText(WHOLE_DAY, 420))
-    expect(told(stage.last().notices)).toHaveLength(1)
+    expect(told(stage.last().notifications)).toHaveLength(1)
   })
 
   it('says nothing when the spans add up to the day: 480 against the 480 of S-128', async () => {
     const stage = stageOf(currentDocument())
     await openFile(stage, fileText(WHOLE_DAY, null))
-    expect(told(stage.last().notices)).toHaveLength(0)
+    expect(told(stage.last().notifications)).toHaveLength(0)
   })
 
   it('says nothing when the spans add up to the minutesPerDay of the file: 420 against 420', async () => {
     const stage = stageOf(currentDocument())
     await openFile(stage, fileText(SEVEN_HOURS, 420))
-    expect(told(stage.last().notices)).toHaveLength(0)
+    expect(told(stage.last().notifications)).toHaveLength(0)
   })
 
   it('premise: the file replaced the document', async () => {

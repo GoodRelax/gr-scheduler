@@ -86,7 +86,7 @@ function viewWith(palette: CommandPalette | null): ScreenView {
     propertiesPanel: null,
     commandPalette: palette,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }

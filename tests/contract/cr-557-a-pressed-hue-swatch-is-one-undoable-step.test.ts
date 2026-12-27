@@ -206,7 +206,7 @@ const EMPTY_VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView
@@ -232,7 +232,7 @@ function settingsPanel(document: Document): PropertiesPanel {
     selectedResourceUids: [],
     propertiesSubject: null,
     propertiesShowing: 'documentSettings',
-    notices: [],
+    notifications: [],
     taskGroupBoxes: [],
   } as unknown as ScreenViewReadings
   const panel = propertiesPanelFromSelection(

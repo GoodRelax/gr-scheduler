@@ -302,7 +302,7 @@ const READINGS = (taskGroupIds: readonly string[]): ScreenViewReadings => ({
   themeHue: themeHueDegreesOf(SETTINGS),
   selectedTaskGroupIds: [...taskGroupIds],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

@@ -70,16 +70,16 @@ test('DFC-1671: the holiday settings hold a draft: Saturday and 7:00 change noth
   await page.click(WINDOW + ' [data-icon="IC-138"]')
   await settle(page)
   const calendarApplied = await calendars()
-  const told = await page.locator(AREA + ' [data-notice-box~="RS-89"]').count()
-  if (told > 0) await page.click(AREA + ' [data-notice-box~="RS-89"] button[data-notice]')
+  const told = await page.locator(AREA + ' [data-notification-box~="RS-89"]').count()
+  if (told > 0) await page.click(AREA + ' [data-notification-box~="RS-89"] button[data-notification]')
   await blur()
   await page.keyboard.press('Control+z')
   await settle(page)
   const calendarUndone = await calendars()
-  // Why: NT-8 lets Enter dismiss a standing notice before anything else, so every notice is put away with its OK first.
-  const standingAfterUndo = await page.locator(AREA + ' [data-notice-box]').evaluateAll((all) => all.map((one) => one.getAttribute('data-notice-box') ?? ''))
-  while ((await page.locator(AREA + ' button[data-notice]').count()) > 0) {
-    await page.locator(AREA + ' button[data-notice]').first().click()
+  // Why: NT-8 lets Enter dismiss a standing notification before anything else, so every notification is put away with its OK first.
+  const standingAfterUndo = await page.locator(AREA + ' [data-notification-box]').evaluateAll((all) => all.map((one) => one.getAttribute('data-notification-box') ?? ''))
+  while ((await page.locator(AREA + ' button[data-notification]').count()) > 0) {
+    await page.locator(AREA + ' button[data-notification]').first().click()
     await settle(page)
   }
   await page.locator(RANGE).nth(0).fill('8')
@@ -94,7 +94,7 @@ test('DFC-1671: the holiday settings hold a draft: Saturday and 7:00 change noth
   const reopenedStart = await page.locator(RANGE).nth(0).inputValue()
   const reopenedSaturday = await page.getAttribute(SATURDAY, 'aria-pressed')
   await closeHolidaySettings()
-  test.info().annotations.push({ type: 'measured', description: `Saturday pressed -> aria-pressed ${String(saturdayDrafted)}; draft wrote nothing ${draftUntouched}; Apply: calendar changed ${calendarApplied !== calendarBefore}, RS-89 boxes ${told}; Ctrl+Z: calendar back ${calendarUndone === calendarBefore}, notices then ${JSON.stringify(standingAfterUndo)}; "8" + Enter: field shows "${typedShown}", refusal line shown ${windowText.includes(refusal)}, IC-138 data-enabled ${String(applyEnabled)}; closed and reopened: first range start "${reopenedStart}", Saturday aria-pressed ${String(reopenedSaturday)}` })
+  test.info().annotations.push({ type: 'measured', description: `Saturday pressed -> aria-pressed ${String(saturdayDrafted)}; draft wrote nothing ${draftUntouched}; Apply: calendar changed ${calendarApplied !== calendarBefore}, RS-89 boxes ${told}; Ctrl+Z: calendar back ${calendarUndone === calendarBefore}, notifications then ${JSON.stringify(standingAfterUndo)}; "8" + Enter: field shows "${typedShown}", refusal line shown ${windowText.includes(refusal)}, IC-138 data-enabled ${String(applyEnabled)}; closed and reopened: first range start "${reopenedStart}", Saturday aria-pressed ${String(reopenedSaturday)}` })
   expect(saturdayDrafted).toBe('true')
   expect(draftUntouched).toBe(true)
   expect(calendarApplied).not.toBe(calendarBefore)
@@ -107,7 +107,7 @@ test('DFC-1671: the holiday settings hold a draft: Saturday and 7:00 change noth
 })
 
 // Spec: NT-8, RS-89, RS-82
-test('DFC-555: with two notices standing, pressing the OK of the older one removes only that one', async () => {
+test('DFC-555: with two notifications standing, pressing the OK of the older one removes only that one', async () => {
   await openHolidaySettings()
   await page.click(SATURDAY)
   await page.locator(RANGE).nth(0).fill('7:00')
@@ -126,10 +126,10 @@ test('DFC-555: with two notices standing, pressing the OK of the older one remov
   if ((await page.locator('[data-role="Confirmation Message"]').count()) > 0) await answerConfirmation(page, 'proceed')
   await page.keyboard.press('Control+v')
   await settle(page)
-  const standing = await page.locator(AREA + ' [data-notice-box]').evaluateAll((all) => all.map((one) => one.getAttribute('data-notice-box') ?? ''))
-  await page.click(AREA + ' [data-notice-box~="RS-89"] button[data-notice]')
+  const standing = await page.locator(AREA + ' [data-notification-box]').evaluateAll((all) => all.map((one) => one.getAttribute('data-notification-box') ?? ''))
+  await page.click(AREA + ' [data-notification-box~="RS-89"] button[data-notification]')
   await settle(page)
-  const left = await page.locator(AREA + ' [data-notice-box]').evaluateAll((all) => all.map((one) => one.getAttribute('data-notice-box') ?? ''))
+  const left = await page.locator(AREA + ' [data-notification-box]').evaluateAll((all) => all.map((one) => one.getAttribute('data-notification-box') ?? ''))
   test.info().annotations.push({ type: 'measured', description: `standing ${JSON.stringify(standing)}; after the RS-89 OK: ${JSON.stringify(left)}` })
   expect(standing.indexOf('RS-89'), 'premise: RS-89 stands, older than RS-82').toBeLessThan(standing.indexOf('RS-82'))
   expect(standing.indexOf('RS-89')).toBeGreaterThanOrEqual(0)

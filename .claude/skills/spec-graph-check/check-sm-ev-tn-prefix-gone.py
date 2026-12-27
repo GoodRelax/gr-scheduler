@@ -57,7 +57,7 @@ FILES = [
      u'and revision rows ARE the history; JDG-286 keeps them and its wave A2 '
      u'section maps them to the names'),
     ('change-request/CR-440-notices-move-into-the-state-machine.md',
-     u'the change request that numbered the notices rows; kept as history, '
+     u'the change request that numbered the notifications rows; kept as history, '
      u'with a revision row pointing at the names'),
     ('.claude/skills/spec-graph-check/check-sm-ev-tn-prefix-gone.py',
      u'this check. Its docstring names the spellings it forbids'),

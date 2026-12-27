@@ -301,7 +301,7 @@ const READINGS: ScreenViewReadings = {
   themeHue: THEME_HUE,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -534,7 +534,7 @@ const viewOf = (panel: PropertiesPanel | null): ScreenView => ({
   propertiesPanel: panel,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 })

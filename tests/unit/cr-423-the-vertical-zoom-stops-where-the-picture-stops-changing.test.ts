@@ -322,7 +322,7 @@ interface Bench {
   wheel(part: Partial<InputModifiers>, notches: number): void
   wait(ms: number): void
   messages(): readonly string[]
-  notices(): number
+  notifications(): number
   zoomX(): number
   zoomY(): number
   depth(): number | undefined
@@ -360,7 +360,7 @@ function bench(document: Document): Bench {
     loop,
     send,
     pressEntrance: (icon) => {
-      part = { part: 'App Header', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart
+      part = { part: 'App Header', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart
       loop.receiveInput(pointer('down'))
       loop.receiveInput(pointer('up'))
       part = null
@@ -387,7 +387,7 @@ function bench(document: Document): Bench {
       selfAndDescendants(browser.mount)
         .filter((one) => one.getAttribute('data-scale-message') !== null && isShown(one))
         .map((one) => one.textContent.trim()),
-    notices: () => views[views.length - 1]?.notices.length ?? 0,
+    notifications: () => views[views.length - 1]?.notifications.length ?? 0,
     zoomX: () => (loop.document().documentSettings?.dayWidthPx ?? DAY_WIDTH_AT_ZOOM_ONE) / DAY_WIDTH_AT_ZOOM_ONE,
     zoomY: () => loop.document().documentSettings?.verticalZoom?.ratio as number,
     depth: () => loop.document().documentSettings?.verticalZoom?.automaticallyShownDepth,
@@ -658,13 +658,13 @@ describe('ZE-5 / SE-3 / SE-4 -- one message shared with the display scale messag
   })
 })
 
-describe('ZE-5 / SE-5 -- the end message is not a notice', () => {
-  it('adds nothing to the notices the screen view carries', () => {
+describe('ZE-5 / SE-5 -- the end message is not a notification', () => {
+  it('adds nothing to the notifications the screen view carries', () => {
     const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
-    const before = built.notices()
+    const before = built.notifications()
     built.send(SK_16C)
     expect(built.messages(), 'premise: the message stands').toHaveLength(1)
-    expect(built.notices(), ZE_5_ONE_MESSAGE).toBe(before)
+    expect(built.notifications(), ZE_5_ONE_MESSAGE).toBe(before)
   })
 
   it('is not taken away by Esc', () => {
@@ -674,14 +674,14 @@ describe('ZE-5 / SE-5 -- the end message is not a notice', () => {
     expect(built.messages(), ZE_5_ONE_MESSAGE).toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])
   })
 
-  it('lets Esc dismiss a standing notice and leaves the end message', () => {
+  it('lets Esc dismiss a standing notification and leaves the end message', () => {
     const built = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
-    built.loop.raiseStartupNotice('RS-25')
+    built.loop.raiseStartupNotification('RS-25')
     built.wait(0)
-    expect(built.notices(), 'premise: one notice stands').toBe(1)
+    expect(built.notifications(), 'premise: one notification stands').toBe(1)
     built.send(SK_16C)
     built.send(ESC)
-    expect(built.notices(), 'Esc takes the notice (SK-19 / IN-4)').toBe(0)
+    expect(built.notifications(), 'Esc takes the notification (SK-19 / IN-4)').toBe(0)
     expect(built.messages(), ZE_5_ONE_MESSAGE).toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])
   })
 })
@@ -702,22 +702,22 @@ describe('T-262 is not applied to MK-2', () => {
 
 describe('CR-423 section 9 -- returned questions', () => {
   it.skip('the zoomY a fit-all writes when it picks depth 1 -- PND-204 was ruled by JDG-300, but no clause of the manuscript states the value yet (CR-423 question 1)', () => {})
-  // Why: the raise seam (noticeRaised) is held by tests/unit/dfc-3446-fr-029-an-end-zoom-entrance-raises-no-reason.test.ts; this case holds what the screen shows.
-  it('T-260 SE-5 (MUST NOT) -- an IC-14 / IC-15 pressed at an end stands the end message and no FR-029 reason notice beside it (JDG-300 Q9, CR-423 question 2)', () => {
+  // Why: the raise seam (notificationRaised) is held by tests/unit/dfc-3446-fr-029-an-end-zoom-entrance-raises-no-reason.test.ts; this case holds what the screen shows.
+  it('T-260 SE-5 (MUST NOT) -- an IC-14 / IC-15 pressed at an end stands the end message and no FR-029 reason notification beside it (JDG-300 Q9, CR-423 question 2)', () => {
     const SE_5_NO_REASON =
       '端の段で押して倍率が変わらなかったとき、`GRS` は、その入口（`SE-1` の後段と、縦軸のズームの 表 T-262 の `ZE-2` / `ZE-3`）に、`FR-029` の行えない理由の通知を出さないこと'
     expect(REQUIREMENTS).toContain(SE_5_NO_REASON)
     const low = bench(documentOf(DEEP, AT_THE_LOWER_END, LOWEST_DEPTH))
-    const lowBefore = low.notices()
+    const lowBefore = low.notifications()
     low.pressEntrance('IC-14')
     expect(low.messages(), ZE_5_THE_MESSAGE).toEqual([endMessage(AT_THE_LOWER_END, MIN_WORD)])
-    expect(low.notices(), SE_5_NO_REASON).toBe(lowBefore)
+    expect(low.notifications(), SE_5_NO_REASON).toBe(lowBefore)
     const ceiling = ceilingReachedBySk16a()
     const high = bench(documentOf(FLAT, ceiling))
-    const highBefore = high.notices()
+    const highBefore = high.notifications()
     high.pressEntrance('IC-15')
     expect(high.messages(), ZE_5_THE_MESSAGE).toEqual([endMessage(ceiling, MAX_WORD)])
-    expect(high.notices(), SE_5_NO_REASON).toBe(highBefore)
+    expect(high.notifications(), SE_5_NO_REASON).toBe(highBefore)
   })
   it.skip('a zoom-in from above the vertical-axis ceiling -- open: DFC-641 item 1 (CR-423 question 3)', () => {})
   it.skip('whether a vertical-axis press that did change zoomY shows a message -- open: CR-423 question 4', () => {})

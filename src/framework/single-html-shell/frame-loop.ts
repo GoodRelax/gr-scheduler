@@ -18,7 +18,7 @@ import {
 } from '../../use-case/apply-document-change/apply-document-change'
 import type { SettingsLimits } from '../../use-case/edit-document/edit-document'
 import {
-  NOTICE_DISPLAY_OF_REASON,
+  NOTIFICATION_DISPLAY_OF_REASON,
   advanceScreenSession,
   savedDocumentAfter,
   emptyScreenSession,
@@ -29,12 +29,12 @@ import {
   isQuestionAskedIn,
   panelShowingIn,
   selectedObjectsIn,
-  type NoticeReason,
+  type NotificationReason,
   type ScreenSession,
   type ScreenValues,
   type ScreenValuesEvent,
   type SessionEvent,
-  type StartupNoticeReason,
+  type StartupNotificationReason,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import {
   importDocument,
@@ -93,11 +93,11 @@ import { answerReportEntry } from './delay-diagnosis-report-window'
 import { takeInHandedDocument } from './document-open-flow'
 import { askToOpenDroppedFile, documentFileFlowOf, type DocumentFileFlow } from './document-file-flow'
 import {
-  drainFieldEditNotices,
+  drainFieldEditNotifications,
   fieldFocusRetriesOf,
   type FieldFocusRetries,
 } from './field-entry'
-import { frameClockWakesOf, noticeTimersOf } from './frame-clock-wakes'
+import { frameClockWakesOf, notificationTimersOf } from './frame-clock-wakes'
 import { beneathPictureHoldOf } from './beneath-picture-hold'
 import { parentTaskHoldOf } from './parent-task-hold'
 import { shownTasksHoldOf, type ShownTasksHold } from './shown-tasks-hold'
@@ -110,8 +110,8 @@ import { readInstantOfWrite, readLocalMoment } from './clock-readers'
 import {
   AGENT_OPEN_FILE_ASKED,
   BROWSER_STORAGE_REFUSED_REASON,
-  NOTICE_REASON_OF_FILE_FAULT,
-} from './outcome-notices-and-questions'
+  NOTIFICATION_REASON_OF_FILE_FAULT,
+} from './outcome-notifications-and-questions'
 import { heldWindowsOf } from './tool-windows-hold'
 import { landingAgentHolder, owedJumpHolder } from './search-hit-jump'
 import { taskGroupGrabCarryOf } from './task-group-grab-scroll'
@@ -164,7 +164,7 @@ import {
   owedOnNextFrameHoldOf,
   panelFaceChangeWidthResetHoldOf,
   runFrame,
-  shownTooltipAndNoticesHoldOf,
+  shownTooltipAndNotificationsHoldOf,
   toldStackSafetyCapStopHoldOf,
   watermarkNameAndTimeHoldOf,
   zoomEntranceEndsHoldOf,
@@ -189,7 +189,7 @@ export { CHOICE_MOVED, FIELD_FOCUS_WITHDRAWING_KEYS, FIELD_FOCUS_WITHDRAWN } fro
 export { ENTRY_REPEAT_TIME_ELAPSED } from './frame-clock-wakes'
 export { WATERMARK_UNLOCK_ROW } from './watermark-unlock'
 export { readInstantOfWrite, readLocalMoment, readMonotonicMs, readSystemStandardTimeZone, readToday } from './clock-readers'
-export { NOTICE_REASON_OF_RASTER_FAULT } from './outcome-notices-and-questions'
+export { NOTIFICATION_REASON_OF_RASTER_FAULT } from './outcome-notifications-and-questions'
 export {
   CONFIRMATION_MANNER,
   HEIGHT_CEILING_REASON,
@@ -198,7 +198,7 @@ export {
   STACK_SAFETY_CAP_REASON,
   discardQuestionOf,
   noWorkingWeekdayReason,
-  noticeReasonOfRefusals,
+  notificationReasonOfRefusals,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 export type { ConfirmationQuestion } from '../../use-case/advance-screen-session/advance-screen-session'
 export {
@@ -208,7 +208,7 @@ export {
   openSurfaceNameIn,
   panelShowingIn,
   selectedObjectsIn,
-  standingNoticesIn,
+  standingNotificationsIn,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 export { isSameRecord, isSameScreenRegions } from './drawn-picture-hold'
 export { paletteCornerInWindow } from './command-palette-place'
@@ -302,7 +302,7 @@ export interface FrameLoop {
   /** @purity non-pure */
   recommendRelayUpdates(recommendation: RelayUpdateRecommendation): void
   // Spec: AG-12, ED-2, RS-106, RS-107
-  // Why: the name GRS Relay took the page under, held for the notices of a link the person did not press (CR-916).
+  // Why: the name GRS Relay took the page under, held for the notifications of a link the person did not press (CR-916).
   /** @purity non-pure */
   holdRelayCallerName(callerName: string | null): void
   // Spec: AG-12, RS-105, RS-107
@@ -310,7 +310,7 @@ export interface FrameLoop {
   /** @purity non-pure */
   expectStartupRelayAdmission(): void
   /** @purity non-pure */
-  raiseStartupNotice(reason: StartupNoticeReason, affectedCount?: number | null, insertedValues?: OffsetDateValueTold): void
+  raiseStartupNotification(reason: StartupNotificationReason, affectedCount?: number | null, insertedValues?: OffsetDateValueTold): void
   /** @purity non-pure */
   fullScreenChanged(isFullScreen: boolean): void
   // Spec: IMPS-2092
@@ -383,10 +383,10 @@ export interface FrameLoopHands {
   readonly clipboard: Clipboard | undefined
   ask(): void
   runFrame(): void
-  raiseNotice(reason: NoticeReason, affectedCount: number | null): void
+  raiseNotification(reason: NotificationReason, affectedCount: number | null): void
   writeDocument(commands: readonly DocumentCommand[], frame: FrameValues, isSettlingFieldCommit?: boolean): void
   settingsLimitsOf(frame: FrameValues | null): SettingsLimits
-  collectInputContext(frame: FrameValues, isNoticeStanding?: boolean): InputContext
+  collectInputContext(frame: FrameValues, isNotificationStanding?: boolean): InputContext
   isPropertiesPanelOnScreen(): boolean
   readonly files: FileStore | undefined
   readonly rasterizer: Rasterizer | undefined
@@ -425,7 +425,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   readonly emptyDocument: Document | undefined
   readonly pageReload: (() => void) | undefined
   isTooltipStanding(): boolean
-  readShownNotices(): ScreenView['notices']
+  readShownNotifications(): ScreenView['notifications']
   openPropertyRow(row: string): void
   answerSettledEntry(settledEntry: IconId, settledSurface: string | null, frame: FrameValues, filterColumn: string | null, filterListed: readonly string[] | null): boolean
   carryOutAction(action: InputAction | null, frame: FrameValues, hasSettledFieldEntry?: boolean): void
@@ -439,7 +439,7 @@ export interface FrameLoopParts extends FrameLoopHands {
   isSizeSettled(): boolean
   readonly frameValues: ReturnType<typeof frameValuesHoldOf>
   readonly watermark: ReturnType<typeof watermarkNameAndTimeHoldOf>
-  readonly shownTooltipAndNotices: ReturnType<typeof shownTooltipAndNoticesHoldOf>
+  readonly shownTooltipAndNotifications: ReturnType<typeof shownTooltipAndNotificationsHoldOf>
   readonly owedOnNextFrame: ReturnType<typeof owedOnNextFrameHoldOf>
   tellNewCapStop: ReturnType<typeof toldStackSafetyCapStopHoldOf>
   followPanelFace: ReturnType<typeof panelFaceChangeWidthResetHoldOf>
@@ -449,22 +449,22 @@ export interface FrameLoopParts extends FrameLoopHands {
   showBeneathAndMarqueeOverlay: ReturnType<typeof beneathAndMarqueeOverlayShowerOf>
   readPointerRestedMs(): number
   readHintTargetDwellMs(): number
-  followTimedNotices: ReturnType<typeof noticeTimersOf>['followTimedNotices']
+  followTimedNotifications: ReturnType<typeof notificationTimersOf>['followTimedNotifications']
 }
 
 // Spec: FR-076, U-62, OP-14, T-290
 // Why: the start-up reading lands with what it counted, as an opened file does; no name, no choice of its own.
 /** @purity pure */
-function startupReadingApplied(reason: NoticeReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
+function startupReadingApplied(reason: NotificationReason, count: number | null, insertedValues?: OffsetDateValueTold): SessionEvent {
   const reportedCounts = [{ reason, count: count ?? 1, ...(insertedValues === undefined ? {} : { insertedValues }) }]
   return { type: 'documentOpenApplied', droppedTaskNames: [], missingTaskNames: [], exceptionDaysWithUnreadTimes: [], reportedCounts, openedFileName: null, openChoice: 'replace' }
 }
 
-const FULL_SCREEN_REFUSED_REASON: NoticeReason = 'RS-59'
+const FULL_SCREEN_REFUSED_REASON: NotificationReason = 'RS-59'
 
 // Spec: AG-12, RS-106, RS-107
 // Why: each card keeps the name it was raised under; a later link under another name stands its own card (CR-916).
-const CALLER_NAMED_REASONS: ReadonlySet<NoticeReason> = new Set<NoticeReason>(['RS-106', 'RS-107'])
+const CALLER_NAMED_REASONS: ReadonlySet<NotificationReason> = new Set<NotificationReason>(['RS-106', 'RS-107'])
 
 export type MergeCandidateLine = NonNullable<ScreenViewReadings['mergeCandidates']>[number]
 export type MergeChoices = NonNullable<Parameters<typeof importDocument>[0]['merge']>
@@ -505,7 +505,7 @@ function snapshotSourceOf(parts: FrameLoopParts): AgentApiSeams['source'] {
   return {
     /** @purity non-pure */
     readSnapshot() {
-      drainFieldEditNotices(parts, frameValues.read())
+      drainFieldEditNotifications(parts, frameValues.read())
       // Why: notches held before an Agent API call land first, so its stamp and writes follow them (IMPS-2080).
       const heldNotchesFrame = frameValues.read()
       if (heldNotchesFrame !== null) applyHeldZoomNotches(parts, heldNotchesFrame)
@@ -616,7 +616,7 @@ export function frameLoop(
   const underPointer = underPointerHoldOf()
   const drawnPictureAt = drawnPictureHoldOf()
   const zoomNotches = zoomNotchHoldOf()
-  const shownTooltipAndNotices = shownTooltipAndNoticesHoldOf()
+  const shownTooltipAndNotifications = shownTooltipAndNotificationsHoldOf()
   const changeWatchers = emptyChangeWatchers()
 
   const holder = documentHolderOf(first, () => parts, watermark.restamp)
@@ -642,10 +642,10 @@ export function frameLoop(
     sendToSession,
     ask: () => ask(parts),
     runFrame: () => runFrame(parts),
-    raiseNotice,
+    raiseNotification,
     writeDocument: (commands, frame, isSettlingFieldCommit) => writeDocument(parts, commands, frame, isSettlingFieldCommit),
     settingsLimitsOf,
-    collectInputContext: (frame, isNoticeStanding) => collectInputContext(parts, frame, isNoticeStanding),
+    collectInputContext: (frame, isNotificationStanding) => collectInputContext(parts, frame, isNotificationStanding),
     isPropertiesPanelOnScreen,
     files,
     rasterizer,
@@ -667,7 +667,7 @@ export function frameLoop(
     beginPointerRest, beginHintTargetDwell, startScaleMessageTimer, beginEntryRepeat, tickEntryRepeat, endEntryRepeat,
     readPointerRestedMs, readHintTargetDwellMs,
   } = frameClockWakesOf(hands)
-  const { followTimedNotices } = noticeTimersOf(hands)
+  const { followTimedNotifications } = notificationTimersOf(hands)
   const grabCarry = taskGroupGrabCarryOf(hands)
   const interactionRecorder = interactionRecorderOf(hands)
   const fieldFocusRetries = fieldFocusRetriesOf(hands)
@@ -676,12 +676,12 @@ export function frameLoop(
   const parts: FrameLoopParts = {
     ...hands, pointerPress, palettePlace, delayDiagnosis, windows, shownTasks, documentFileFlow, owedJump, underPointer, beginHintTargetDwell,
     parentTasks, grabCarry, bandCeilingFor, zoomNotches, interactionRecorder, fieldFocusRetries, showPointerShape, pointerShapeAt, beginPointerRest, endEntryRepeat,
-    isTooltipStanding: shownTooltipAndNotices.isTooltipStanding,
-    readShownNotices: shownTooltipAndNotices.notices,
+    isTooltipStanding: shownTooltipAndNotifications.isTooltipStanding,
+    readShownNotifications: shownTooltipAndNotifications.notifications,
     emptyDocument, pageReload, tickEntryRepeat, heldViewPlace, readRelayAddressHeld: () => relayConnection.readHeldAddress(),
     readRelayPageAddressTold: () => relayConnection.readRelayPageAddressTold(),
-    frameValues, watermark, shownTooltipAndNotices, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
-    beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotices,
+    frameValues, watermark, shownTooltipAndNotifications, owedOnNextFrame, tellNewCapStop, followPanelFace, drawnPictureAt, zoomEntranceEndsAt,
+    beneathPicture, showBeneathAndMarqueeOverlay, readPointerRestedMs, readHintTargetDwellMs, followTimedNotifications,
     documentHolder: holder,
     changeAudience: audience,
     readSavedDocument: () => savedDocument,
@@ -718,17 +718,17 @@ export function frameLoop(
 
   // Spec: FR-076, NT-3, T-233, T-286
   /** @purity non-pure */
-  function raiseNotice(reason: NoticeReason, affectedCount: number | null): void {
-    sendToSession({ type: 'noticeRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null }, null)
+  function raiseNotification(reason: NotificationReason, affectedCount: number | null): void {
+    sendToSession({ type: 'notificationRaised', reason, affectedCount, callerName: CALLER_NAMED_REASONS.has(reason) ? relayConnection.readRelayCallerName() : null }, null)
     if (isSizeSettled(environment)) ask(parts)
   }
 
   // Spec: IMPS-1125
   /** @purity non-pure */
   function raiseFileFault(fault: DocumentFileFault): void {
-    const reason = NOTICE_REASON_OF_FILE_FAULT[fault.reason]
+    const reason = NOTIFICATION_REASON_OF_FILE_FAULT[fault.reason]
     if (reason === null) return
-    raiseNotice(reason, null)
+    raiseNotification(reason, null)
   }
 
   // Spec: IMPS-1069
@@ -737,7 +737,7 @@ export function frameLoop(
     // Trap: only a press reaches here, and a press always moves the root (T-296); telling an unmoved
     // value would make the installer overwrite a reference already handed out.
     const isEnabled = isAgentApiEnabledIn(session)
-    writeBrowserStored('S-99b', String(isEnabled), () => raiseNotice(BROWSER_STORAGE_REFUSED_REASON, null))
+    writeBrowserStored('S-99b', String(isEnabled), () => raiseNotification(BROWSER_STORAGE_REFUSED_REASON, null))
     agentApiEnablingWatch?.(isEnabled, true)
   }
 
@@ -746,7 +746,7 @@ export function frameLoop(
   // Spec: IMPS-812, IMPS-814, IMPS-817
   /** @purity non-pure */
   function askBrowserForFullScreen(): void {
-    const tellRefused = (): void => raiseNotice(FULL_SCREEN_REFUSED_REASON, null)
+    const tellRefused = (): void => raiseNotification(FULL_SCREEN_REFUSED_REASON, null)
     const host = fullScreen
     if (host === undefined) {
       tellRefused()
@@ -808,8 +808,8 @@ export function frameLoop(
     },
     ...relayConnection.loopMembers,
     /** @purity non-pure */
-    raiseStartupNotice(reason: StartupNoticeReason, affectedCount: number | null = null, insertedValues?: OffsetDateValueTold): void {
-      if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotice(reason, affectedCount)
+    raiseStartupNotification(reason: StartupNotificationReason, affectedCount: number | null = null, insertedValues?: OffsetDateValueTold): void {
+      if (NOTIFICATION_DISPLAY_OF_REASON[reason] !== 'report') return raiseNotification(reason, affectedCount)
       sendFromFlow(startupReadingApplied(reason, affectedCount, insertedValues))
     },
     // Spec: IMPS-815
@@ -876,8 +876,8 @@ export const NOT_STORED_SCROLLBAR_SIZES: {
 // </generated>
 
 // Spec: IMPS-2084, IMPS-1762, IMPS-1763, IMPS-1764, IMPS-1765, IMPS-2055, NC-12, FT-3
-// Why: a thicker bar shrinks only the probe's content box, so outer width minus the notice's content width is the bar.
-// Trap: the probe hides by visibility, never display:none, which no notice reaches; with no border or padding outer minus content is the bar.
+// Why: a thicker bar shrinks only the probe's content box, so outer width minus the notification's content width is the bar.
+// Trap: the probe hides by visibility, never display:none, which no notification reaches; with no border or padding outer minus content is the bar.
 /** @purity non-pure */
 export function watchScrollbarProbe(probe: Element, probeOuterPx: number, startupDefaultPx: number, floorPx: number, onThickness: () => void): () => number {
   const thicknessOf = (environmentDefault: number): number => Math.max(environmentDefault / 2, floorPx)

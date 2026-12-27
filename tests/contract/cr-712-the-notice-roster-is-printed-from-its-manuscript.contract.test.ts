@@ -1,4 +1,4 @@
-// CR-712 wave 1: tables T-233 and T-234 are printed from _source/notice-reasons.json, and so is the roster src/ reads.
+// CR-712 wave 1: tables T-233 and T-234 are printed from _source/notification-reasons.json, and so is the roster src/ reads.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { unbroken } from './spec-table'
-import { NOTICE_MANNER_OF_REASON } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { NOTIFICATION_MANNER_OF_REASON } from '../../src/use-case/advance-screen-session/advance-screen-session'
 
 const SPEC = join(process.cwd(), 'docs', 'spec')
 
@@ -14,7 +14,7 @@ const DESIGN = unbroken(readRepoFile(join(SPEC, '05-07-design.md'), 'utf8'))
 
 const REQUIREMENTS = readRepoFile(join(SPEC, '01-04-requirements.md'), 'utf8')
 
-const PRINTED = readRepoFile(join(SPEC, '_assets', 'tbl-notice-reasons.md'), 'utf8').replace(/\r\n/g, '\n')
+const PRINTED = readRepoFile(join(SPEC, '_assets', 'tbl-notification-reasons.md'), 'utf8').replace(/\r\n/g, '\n')
 
 interface ReasonEntry {
   readonly id: string
@@ -39,7 +39,7 @@ interface PrintedTable {
   readonly ownWordsLabel?: { readonly ja: string }
 }
 
-interface NoticeRoster {
+interface NotificationRoster {
   readonly reasons: readonly ReasonEntry[]
   readonly questions: readonly QuestionEntry[]
   readonly invariantRefusals: { readonly manner: string }
@@ -48,16 +48,16 @@ interface NoticeRoster {
 }
 
 const ROSTER = JSON.parse(
-  readRepoFile(join(SPEC, '_source', 'notice-reasons.json'), 'utf8'),
-) as NoticeRoster
+  readRepoFile(join(SPEC, '_source', 'notification-reasons.json'), 'utf8'),
+) as NotificationRoster
 
 // Spec: IMPS-1355
 const SECTION_6_2_ROSTER_IS_A_MANUSCRIPT =
-  '知らせの名簿の原稿は、`_source/notice-reasons.json` とすること。`_assets/tbl-notice-reasons.md` の 表 T-233・表 T-234 は、`_source/notice-reasons.json` から起こす生成物とすること。`_assets/tbl-notice-reasons.md` を手で直さないこと。'
+  '知らせの名簿の原稿は、`_source/notification-reasons.json` とすること。`_assets/tbl-notification-reasons.md` の 表 T-233・表 T-234 は、`_source/notification-reasons.json` から起こす生成物とすること。`_assets/tbl-notification-reasons.md` を手で直さないこと。'
 
-const SECTION_6_2_NO_WORDS = '`_source/notice-reasons.json` は、理由と問いの行 ID・場面・作法・出典・表示の仕方を持つこと。`_source/notice-reasons.json` は、語を持たないこと。'
+const SECTION_6_2_NO_WORDS = '`_source/notification-reasons.json` は、理由と問いの行 ID・場面・作法・出典・表示の仕方を持つこと。`_source/notification-reasons.json` は、語を持たないこと。'
 
-const FR_076_POINTS_AT_THE_PRINT = '表 T-233 の全行は `_assets/tbl-notice-reasons.md` が持つ'
+const FR_076_POINTS_AT_THE_PRINT = '表 T-233 の全行は `_assets/tbl-notification-reasons.md` が持つ'
 
 // Spec: T-233, T-234
 function printedRows(caption: string): readonly string[] {
@@ -88,7 +88,7 @@ function invariantRows(): readonly string[] {
   return out
 }
 
-describe('Chapter 6.2: the notice roster is a manuscript and the two tables are printed from it', () => {
+describe('Chapter 6.2: the notification roster is a manuscript and the two tables are printed from it', () => {
   it('Chapter 6.2 still reads as quoted', () => {
     expect(DESIGN).toContain(SECTION_6_2_ROSTER_IS_A_MANUSCRIPT)
     expect(DESIGN).toContain(SECTION_6_2_NO_WORDS)
@@ -103,7 +103,7 @@ describe('Chapter 6.2: the notice roster is a manuscript and the two tables are 
   // Spec: IMPS-1366
   it('the generated document says it is generated and names its manuscript', () => {
     expect(PRINTED).toContain('本書は生成物である')
-    expect(PRINTED).toContain('`_source/notice-reasons.json`')
+    expect(PRINTED).toContain('`_source/notification-reasons.json`')
   })
 
   it('table T-233 prints every reason of the manuscript, cell for cell, in its order', () => {
@@ -137,6 +137,6 @@ describe('the roster src/ reads is the manuscript, not a hand copy', () => {
     const wanted: Record<string, string> = {}
     for (const one of ROSTER.reasons) wanted[one.id] = one.manner
     for (const row of invariantRows()) wanted[row] = ROSTER.invariantRefusals.manner
-    expect({ ...NOTICE_MANNER_OF_REASON }).toEqual(wanted)
+    expect({ ...NOTIFICATION_MANNER_OF_REASON }).toEqual(wanted)
   })
 })

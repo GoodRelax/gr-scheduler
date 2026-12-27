@@ -31,7 +31,7 @@ const MERGE = 'IC-72'
 const REFUSAL = 'RS-27'
 
 const toldReasons = (view: ScreenView): readonly string[] =>
-  view.notices.flatMap((one) => one.raisedNotices.map((two) => two.reason))
+  view.notifications.flatMap((one) => one.raisedNotifications.map((two) => two.reason))
 
 async function withOpenChooser(): Promise<PaletteStage> {
   const built = await paletteStage()

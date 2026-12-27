@@ -34,7 +34,7 @@ import {
 } from './screen-renderer'
 import { dateText } from './table-window'
 import { iconLabel } from './tooltips'
-import { wholeScheduleShiftFieldWord } from './notices'
+import { wholeScheduleShiftFieldWord } from './notifications'
 import displayWords from './display-words.json'
 import {
   settingsWordOf,

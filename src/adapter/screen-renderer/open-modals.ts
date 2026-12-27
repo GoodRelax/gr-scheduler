@@ -5,7 +5,7 @@
 
 import type { DocumentSettings } from '../../entity/document-model/document-settings/document-settings'
 import {
-  NOTICE_DISPLAY_OF_REASON,
+  NOTIFICATION_DISPLAY_OF_REASON,
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type {
@@ -27,7 +27,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notices'
+import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notifications'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { defaultWorkingTimesText } from './holiday-settings'
@@ -121,7 +121,7 @@ function missingWords(readings: ScreenViewReadings, language: DisplayLanguage): 
   return { missingTaskNames, missingText: said.text, missingNextStep: said.nextStep }
 }
 
-const PRINTED_REASON_ORDER: readonly string[] = Object.keys(NOTICE_DISPLAY_OF_REASON)
+const PRINTED_REASON_ORDER: readonly string[] = Object.keys(NOTIFICATION_DISPLAY_OF_REASON)
 
 type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { readonly insertedValues?: InsertedValues }
 

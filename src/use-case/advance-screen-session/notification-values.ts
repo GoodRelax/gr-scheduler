@@ -1,75 +1,75 @@
-// File: AdvanceScreenSession: NoticeValues: the notices region of the session and its transitions.
+// File: AdvanceScreenSession: NotificationValues: the notifications region of the session and its transitions.
 // @unit      UF-87   (docs/spec/05-07-design.md, table T-075)
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 // Generated region below the carried-value types: docs/spec/_source/state-machines.json. Do not edit by hand; npm run gen.
-// Generated region after it: the notice roster from docs/spec/_source/notice-reasons.json (tables T-233, T-234). Do not edit by hand; npm run gen.
+// Generated region after it: the notification roster from docs/spec/_source/notification-reasons.json (tables T-233, T-234). Do not edit by hand; npm run gen.
 
 import { assertNever, regionTable, stepByTable, type EffectBuilders, type Step } from '../step-by-table/step-by-table'
 
-export interface StandingNotice {
+export interface StandingNotification {
   readonly reason: string
   readonly affectedCount: number | null
   readonly callerName?: string | null
 }
 
-export interface NoticeValuesStateCarried {
-  readonly standing: readonly StandingNotice[]
+export interface NotificationValuesStateCarried {
+  readonly standing: readonly StandingNotification[]
 }
 
-export interface NoticeValuesEventCarried {
+export interface NotificationValuesEventCarried {
   readonly reason: string
   readonly affectedCount: number | null
   readonly callerName: string | null
   readonly silentWatchers: number
 }
 
-interface NoticeValuesEffectPayloads {
-  readonly raiseNotice: { readonly reason: 'RS-23' }
+interface NotificationValuesEffectPayloads {
+  readonly raiseNotification: { readonly reason: 'RS-23' }
 }
 
-export type NoticeValuesEffect = {
-  readonly [N in NoticeValuesEffectName]: { readonly type: N } & NoticeValuesEffectPayloads[N]
-}[NoticeValuesEffectName]
+export type NotificationValuesEffect = {
+  readonly [N in NotificationValuesEffectName]: { readonly type: N } & NotificationValuesEffectPayloads[N]
+}[NotificationValuesEffectName]
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/state-machines.json, region notices (table T-286).
+// From docs/spec/_source/state-machines.json, region notifications (table T-286).
 // Rebuild: npm run gen (tools/generate_state_machine_types.py).
 
-export type NoticeValuesKey =
-  | 'notices'
-  | 'noticeDisplayStateMachine.hidden'
-  | 'noticeDisplayStateMachine.shown'
+export type NotificationValuesKey =
+  | 'notifications'
+  | 'notificationDisplayStateMachine.hidden'
+  | 'notificationDisplayStateMachine.shown'
   | 'changeDeliveryStateMachine.idle'
   | 'changeDeliveryStateMachine.delivering'
 
-export type NoticeDisplayState =
+export type NotificationDisplayState =
   | { readonly kind: 'hidden' }
-  | { readonly kind: 'shown'; readonly standing: NoticeValuesStateCarried['standing'] }
+  | { readonly kind: 'shown'; readonly standing: NotificationValuesStateCarried['standing'] }
 
 export type ChangeDeliveryState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'delivering' }
 
-export interface NoticeValues {
-  readonly currentNoticeDisplayState: NoticeDisplayState
+export interface NotificationValues {
+  readonly currentNotificationDisplayState: NotificationDisplayState
   readonly currentChangeDeliveryState: ChangeDeliveryState
 }
 
-export type NoticeValuesAxes = Omit<NoticeValues, never>
+export type NotificationValuesAxes = Omit<NotificationValues, never>
 
-export type NoticeValuesEvent =
-  | { readonly type: 'noticeRaised'; readonly reason: NoticeValuesEventCarried['reason']; readonly affectedCount: NoticeValuesEventCarried['affectedCount']; readonly callerName: NoticeValuesEventCarried['callerName'] }
-  | { readonly type: 'noticeTimeElapsed'; readonly reason: NoticeValuesEventCarried['reason'] }
-  | { readonly type: 'newestNoticeDismissAsked' }
-  | { readonly type: 'noticeDismissPressed'; readonly reason: NoticeValuesEventCarried['reason']; readonly callerName: NoticeValuesEventCarried['callerName'] }
+export type NotificationValuesEvent =
+  | { readonly type: 'notificationRaised'; readonly reason: NotificationValuesEventCarried['reason']; readonly affectedCount: NotificationValuesEventCarried['affectedCount']; readonly callerName: NotificationValuesEventCarried['callerName'] }
+  | { readonly type: 'notificationTimeElapsed'; readonly reason: NotificationValuesEventCarried['reason'] }
+  | { readonly type: 'newestNotificationDismissAsked' }
+  | { readonly type: 'notificationDismissPressed'; readonly reason: NotificationValuesEventCarried['reason']; readonly callerName: NotificationValuesEventCarried['callerName'] }
   | { readonly type: 'documentReplaced' }
-  | { readonly type: 'changeDelivered'; readonly silentWatchers: NoticeValuesEventCarried['silentWatchers'] }
+  | { readonly type: 'changeDelivered'; readonly silentWatchers: NotificationValuesEventCarried['silentWatchers'] }
 
-export type NoticeValuesEffectName =
-  | 'raiseNotice'
+export type NotificationValuesEffectName =
+  | 'raiseNotification'
 
-export type NoticeValuesGuardName =
+export type NotificationValuesGuardName =
   | 'hasSilentWatcher'
   | 'isHiddenReason'
   | 'isLeavingNone'
@@ -78,7 +78,7 @@ export type NoticeValuesGuardName =
   | 'isSameReasonStanding'
   | 'isTimedCard'
 
-const noticeDisplayStateMachine: { readonly initial: NoticeDisplayState } = {
+const notificationDisplayStateMachine: { readonly initial: NotificationDisplayState } = {
   initial: { kind: 'hidden' },
 }
 
@@ -86,62 +86,62 @@ const changeDeliveryStateMachine: { readonly initial: ChangeDeliveryState } = {
   initial: { kind: 'idle' },
 }
 
-const NOTICE_VALUES_INITIAL_AXES: NoticeValuesAxes = {
-  currentNoticeDisplayState: noticeDisplayStateMachine.initial,
+const NOTIFICATION_VALUES_INITIAL_AXES: NotificationValuesAxes = {
+  currentNotificationDisplayState: notificationDisplayStateMachine.initial,
   currentChangeDeliveryState: changeDeliveryStateMachine.initial,
 }
 
-const NOTICE_VALUES_GUARDS = {
-  hasSilentWatcher: (event: Extract<NoticeValuesEvent, { readonly type: 'changeDelivered' }>): boolean =>
+const NOTIFICATION_VALUES_GUARDS = {
+  hasSilentWatcher: (event: Extract<NotificationValuesEvent, { readonly type: 'changeDelivered' }>): boolean =>
     (event.silentWatchers ?? NaN) > 0,
-  isHiddenReason: (event: Extract<NoticeValuesEvent, { readonly type: 'noticeRaised' }>): boolean =>
-    noticeDisplay(event.reason) === 'hide',
-  isLeavingNone: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeDismissPressed' }>): boolean => {
-    const noticeDisplayStanding =
-      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
+  isHiddenReason: (event: Extract<NotificationValuesEvent, { readonly type: 'notificationRaised' }>): boolean =>
+    notificationDisplay(event.reason) === 'hide',
+  isLeavingNone: (values: NotificationValues, event: Extract<NotificationValuesEvent, { readonly type: 'notificationDismissPressed' }>): boolean => {
+    const notificationDisplayStanding =
+      values.currentNotificationDisplayState.kind === 'shown' ? values.currentNotificationDisplayState.standing
       : null
-    return (reasonsOf(noticeDisplayStanding) as readonly unknown[]).includes(event.reason)
-      && noticeDisplayStanding?.length === 1
+    return (reasonsOf(notificationDisplayStanding) as readonly unknown[]).includes(event.reason)
+      && notificationDisplayStanding?.length === 1
   },
-  isLeavingSome: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeDismissPressed' }>): boolean => {
-    const noticeDisplayStanding =
-      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
+  isLeavingSome: (values: NotificationValues, event: Extract<NotificationValuesEvent, { readonly type: 'notificationDismissPressed' }>): boolean => {
+    const notificationDisplayStanding =
+      values.currentNotificationDisplayState.kind === 'shown' ? values.currentNotificationDisplayState.standing
       : null
-    return (reasonsOf(noticeDisplayStanding) as readonly unknown[]).includes(event.reason)
-      && (noticeDisplayStanding?.length ?? NaN) > 1
+    return (reasonsOf(notificationDisplayStanding) as readonly unknown[]).includes(event.reason)
+      && (notificationDisplayStanding?.length ?? NaN) > 1
   },
-  isOnlyOneStanding: (values: NoticeValues): boolean => {
-    const noticeDisplayStanding =
-      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
+  isOnlyOneStanding: (values: NotificationValues): boolean => {
+    const notificationDisplayStanding =
+      values.currentNotificationDisplayState.kind === 'shown' ? values.currentNotificationDisplayState.standing
       : null
-    return noticeDisplayStanding?.length === 1
+    return notificationDisplayStanding?.length === 1
   },
-  isSameReasonStanding: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeRaised' }>): boolean => {
-    const noticeDisplayStanding =
-      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
+  isSameReasonStanding: (values: NotificationValues, event: Extract<NotificationValuesEvent, { readonly type: 'notificationRaised' }>): boolean => {
+    const notificationDisplayStanding =
+      values.currentNotificationDisplayState.kind === 'shown' ? values.currentNotificationDisplayState.standing
       : null
-    return (standingKeysOf(noticeDisplayStanding) as readonly unknown[]).includes(standingKey(event.reason, event.callerName))
+    return (standingKeysOf(notificationDisplayStanding) as readonly unknown[]).includes(standingKey(event.reason, event.callerName))
   },
-  isTimedCard: (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeTimeElapsed' }>): boolean => {
-    const noticeDisplayStanding =
-      values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing
+  isTimedCard: (values: NotificationValues, event: Extract<NotificationValuesEvent, { readonly type: 'notificationTimeElapsed' }>): boolean => {
+    const notificationDisplayStanding =
+      values.currentNotificationDisplayState.kind === 'shown' ? values.currentNotificationDisplayState.standing
       : null
-    return noticeDisplay(event.reason) === 'autoDismiss'
-      && (reasonsOf(noticeDisplayStanding) as readonly unknown[]).includes(event.reason)
+    return notificationDisplay(event.reason) === 'autoDismiss'
+      && (reasonsOf(notificationDisplayStanding) as readonly unknown[]).includes(event.reason)
   },
 }
 
-const REGION_TABLE = regionTable<NoticeValues, NoticeValuesEvent, NoticeValuesEffect, NoticeValuesGuardName, NoticeValuesTableParts>({
+const REGION_TABLE = regionTable<NotificationValues, NotificationValuesEvent, NotificationValuesEffect, NotificationValuesGuardName, NotificationValuesTableParts>({
   machines: [
     {
-      name: 'noticeDisplayStateMachine',
-      holder: 'currentNoticeDisplayState',
+      name: 'notificationDisplayStateMachine',
+      holder: 'currentNotificationDisplayState',
       states: {
         hidden: {},
         shown: { carries: ['standing'] },
       },
       cells: {
-        noticeRaised: {
+        notificationRaised: {
           hidden: [
             { guard: [{ name: 'isHiddenReason' }], to: 'hidden' },
             { guard: [{ name: 'isHiddenReason', not: true }], to: 'shown' },
@@ -152,19 +152,19 @@ const REGION_TABLE = regionTable<NoticeValues, NoticeValuesEvent, NoticeValuesEf
             { guard: [{ name: 'isHiddenReason', not: true }, { name: 'isSameReasonStanding', not: true }], to: 'shown' },
           ],
         },
-        noticeTimeElapsed: {
+        notificationTimeElapsed: {
           shown: [
             { guard: [{ name: 'isTimedCard' }, { name: 'isOnlyOneStanding' }], to: 'hidden' },
             { guard: [{ name: 'isTimedCard' }, { name: 'isOnlyOneStanding', not: true }], to: 'shown' },
           ],
         },
-        newestNoticeDismissAsked: {
+        newestNotificationDismissAsked: {
           shown: [
             { guard: [{ name: 'isOnlyOneStanding' }], to: 'hidden' },
             { guard: [{ name: 'isOnlyOneStanding', not: true }], to: 'shown' },
           ],
         },
-        noticeDismissPressed: {
+        notificationDismissPressed: {
           shown: [
             { guard: [{ name: 'isLeavingNone' }], to: 'hidden' },
             { guard: [{ name: 'isLeavingSome' }], to: 'shown' },
@@ -188,7 +188,7 @@ const REGION_TABLE = regionTable<NoticeValues, NoticeValuesEvent, NoticeValuesEf
         changeDelivered: {
           delivering: [
             { guard: [{ name: 'hasSilentWatcher', not: true }], to: 'idle' },
-            { guard: [{ name: 'hasSilentWatcher' }], to: 'idle', effect: { type: 'raiseNotice', reason: 'RS-23' } },
+            { guard: [{ name: 'hasSilentWatcher' }], to: 'idle', effect: { type: 'raiseNotification', reason: 'RS-23' } },
           ],
         },
       },
@@ -196,28 +196,28 @@ const REGION_TABLE = regionTable<NoticeValues, NoticeValuesEvent, NoticeValuesEf
   ],
   root: {},
   guards: {
-    hasSilentWatcher: (_values, event) => NOTICE_VALUES_GUARDS.hasSilentWatcher(event as Extract<NoticeValuesEvent, { readonly type: 'changeDelivered' }>),
-    isHiddenReason: (_values, event) => NOTICE_VALUES_GUARDS.isHiddenReason(event as Extract<NoticeValuesEvent, { readonly type: 'noticeRaised' }>),
-    isLeavingNone: (values, event) => NOTICE_VALUES_GUARDS.isLeavingNone(values, event as Extract<NoticeValuesEvent, { readonly type: 'noticeDismissPressed' }>),
-    isLeavingSome: (values, event) => NOTICE_VALUES_GUARDS.isLeavingSome(values, event as Extract<NoticeValuesEvent, { readonly type: 'noticeDismissPressed' }>),
-    isOnlyOneStanding: (values, _event) => NOTICE_VALUES_GUARDS.isOnlyOneStanding(values),
-    isSameReasonStanding: (values, event) => NOTICE_VALUES_GUARDS.isSameReasonStanding(values, event as Extract<NoticeValuesEvent, { readonly type: 'noticeRaised' }>),
-    isTimedCard: (values, event) => NOTICE_VALUES_GUARDS.isTimedCard(values, event as Extract<NoticeValuesEvent, { readonly type: 'noticeTimeElapsed' }>),
+    hasSilentWatcher: (_values, event) => NOTIFICATION_VALUES_GUARDS.hasSilentWatcher(event as Extract<NotificationValuesEvent, { readonly type: 'changeDelivered' }>),
+    isHiddenReason: (_values, event) => NOTIFICATION_VALUES_GUARDS.isHiddenReason(event as Extract<NotificationValuesEvent, { readonly type: 'notificationRaised' }>),
+    isLeavingNone: (values, event) => NOTIFICATION_VALUES_GUARDS.isLeavingNone(values, event as Extract<NotificationValuesEvent, { readonly type: 'notificationDismissPressed' }>),
+    isLeavingSome: (values, event) => NOTIFICATION_VALUES_GUARDS.isLeavingSome(values, event as Extract<NotificationValuesEvent, { readonly type: 'notificationDismissPressed' }>),
+    isOnlyOneStanding: (values, _event) => NOTIFICATION_VALUES_GUARDS.isOnlyOneStanding(values),
+    isSameReasonStanding: (values, event) => NOTIFICATION_VALUES_GUARDS.isSameReasonStanding(values, event as Extract<NotificationValuesEvent, { readonly type: 'notificationRaised' }>),
+    isTimedCard: (values, event) => NOTIFICATION_VALUES_GUARDS.isTimedCard(values, event as Extract<NotificationValuesEvent, { readonly type: 'notificationTimeElapsed' }>),
   },
 })
 
-type NoticeValuesTableParts = {
+type NotificationValuesTableParts = {
   readonly carried: {
-    readonly 'noticeDisplayStateMachine.shown': (values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeRaised' | 'noticeTimeElapsed' | 'newestNoticeDismissAsked' | 'noticeDismissPressed' }>) => Pick<NoticeValuesStateCarried, 'standing'>
+    readonly 'notificationDisplayStateMachine.shown': (values: NotificationValues, event: Extract<NotificationValuesEvent, { readonly type: 'notificationRaised' | 'notificationTimeElapsed' | 'newestNotificationDismissAsked' | 'notificationDismissPressed' }>) => Pick<NotificationValuesStateCarried, 'standing'>
   }
-  readonly effects: EffectBuilders<NoticeValues, NoticeValuesEvent, NoticeValuesEffect, Record<never, never>>
+  readonly effects: EffectBuilders<NotificationValues, NotificationValuesEvent, NotificationValuesEffect, Record<never, never>>
   readonly root: Record<never, never>
 }
 // </generated>
 
 // <generated -- do not edit by hand>
-// From docs/spec/_source/notice-reasons.json (tables T-233 and T-234) and the rows of table T-220.
-// Rebuild: npm run gen (tools/generate_notice_reasons.py).
+// From docs/spec/_source/notification-reasons.json (tables T-233 and T-234) and the rows of table T-220.
+// Rebuild: npm run gen (tools/generate_notification_reasons.py).
 
 // Spec: T-233
 export type ReasonRow =
@@ -350,7 +350,7 @@ export type InvariantRow =
   | 'IV-25'
 
 // Spec: FR-076
-export type NoticeReason = ReasonRow | InvariantRow
+export type NotificationReason = ReasonRow | InvariantRow
 
 // Spec: T-234
 export type QuestionRow =
@@ -373,7 +373,7 @@ export type QuestionRow =
   | 'QN-8'
 
 // Spec: T-037
-export type NoticeManner =
+export type NotificationManner =
   | 'NT-1'
   | 'NT-3'
   | 'NT-3a'
@@ -382,7 +382,7 @@ export type NoticeManner =
   | 'NT-6'
 
 // Spec: T-233, T-037
-export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner>> = {
+export const NOTIFICATION_MANNER_OF_REASON: Readonly<Record<NotificationReason, NotificationManner>> = {
   'RS-1': 'NT-3a',
   'RS-2': 'NT-3a',
   'RS-3': 'NT-3a',
@@ -510,7 +510,7 @@ export const NOTICE_MANNER_OF_REASON: Readonly<Record<NoticeReason, NoticeManner
 }
 
 // Spec: T-233, FR-076
-export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'hide' | 'autoDismiss' | 'report'>> = {
+export const NOTIFICATION_DISPLAY_OF_REASON: Readonly<Record<NotificationReason, 'show' | 'hide' | 'autoDismiss' | 'report'>> = {
   'RS-1': 'show',
   'RS-2': 'show',
   'RS-3': 'show',
@@ -638,7 +638,7 @@ export const NOTICE_DISPLAY_OF_REASON: Readonly<Record<NoticeReason, 'show' | 'h
 }
 
 // Spec: T-233, FR-076
-export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeReason>> = {
+export const NOTIFICATION_WORDS_ROW_OF_REASON: Readonly<Record<NotificationReason, NotificationReason>> = {
   'RS-1': 'RS-1',
   'RS-2': 'RS-2',
   'RS-3': 'RS-3',
@@ -766,32 +766,32 @@ export const NOTICE_WORDS_ROW_OF_REASON: Readonly<Record<NoticeReason, NoticeRea
 }
 // </generated>
 
-type NoticeStep = Step<NoticeValues, NoticeValuesEffect>
+type NotificationStep = Step<NotificationValues, NotificationValuesEffect>
 
-export const emptyNoticeValues: NoticeValues = { ...NOTICE_VALUES_INITIAL_AXES }
+export const emptyNotificationValues: NotificationValues = { ...NOTIFICATION_VALUES_INITIAL_AXES }
 
 // Spec: FR-076, NT-2, T-233, IMPS-1132
-// Why: the guard language's noticeDisplay; the generated judgments call it by this name (SD-3).
+// Why: the guard language's notificationDisplay; the generated judgments call it by this name (SD-3).
 /** @purity pure */
-function noticeDisplay(reason: string): (typeof NOTICE_DISPLAY_OF_REASON)[NoticeReason] | null {
-  return Object.hasOwn(NOTICE_DISPLAY_OF_REASON, reason) ? NOTICE_DISPLAY_OF_REASON[reason as NoticeReason] : null
+function notificationDisplay(reason: string): (typeof NOTIFICATION_DISPLAY_OF_REASON)[NotificationReason] | null {
+  return Object.hasOwn(NOTIFICATION_DISPLAY_OF_REASON, reason) ? NOTIFICATION_DISPLAY_OF_REASON[reason as NotificationReason] : null
 }
 
 // Spec: FR-076, NT-3, T-233
 /** @purity pure */
 function wordsRow(reason: string): string {
-  return Object.hasOwn(NOTICE_WORDS_ROW_OF_REASON, reason) ? NOTICE_WORDS_ROW_OF_REASON[reason as NoticeReason] : reason
+  return Object.hasOwn(NOTIFICATION_WORDS_ROW_OF_REASON, reason) ? NOTIFICATION_WORDS_ROW_OF_REASON[reason as NotificationReason] : reason
 }
 
 // Spec: NT-8, NT-2
-// Why: the guard language's reasonsOf; no standing notices (the machine hidden) read as none.
+// Why: the guard language's reasonsOf; no standing notifications (the machine hidden) read as none.
 /** @purity pure */
-function reasonsOf(standing: readonly StandingNotice[] | null): readonly string[] {
+function reasonsOf(standing: readonly StandingNotification[] | null): readonly string[] {
   return standing === null ? [] : standing.map((one) => one.reason)
 }
 
 // Spec: NT-3, FR-076, AG-12
-// Why: reasons sharing one row's words are one notice (CR-712 X-2); RS-106 and RS-107 stand once per caller name.
+// Why: reasons sharing one row's words are one notification (CR-712 X-2); RS-106 and RS-107 stand once per caller name.
 /** @purity pure */
 function standingKey(reason: string, callerName: string | null | undefined): string {
   return JSON.stringify([wordsRow(reason), callerName ?? null])
@@ -799,59 +799,59 @@ function standingKey(reason: string, callerName: string | null | undefined): str
 
 // Spec: NT-3, AG-12
 /** @purity pure */
-function standingKeysOf(standing: readonly StandingNotice[] | null): readonly string[] {
+function standingKeysOf(standing: readonly StandingNotification[] | null): readonly string[] {
   return standing === null ? [] : standing.map((one) => standingKey(one.reason, one.callerName))
 }
 
 /** @purity pure */
-function standingOf(values: NoticeValues): readonly StandingNotice[] {
-  return values.currentNoticeDisplayState.kind === 'shown' ? values.currentNoticeDisplayState.standing : []
+function standingOf(values: NotificationValues): readonly StandingNotification[] {
+  return values.currentNotificationDisplayState.kind === 'shown' ? values.currentNotificationDisplayState.standing : []
 }
 
-// Why: with no callerName the match is by reason alone, which only noticeTimeElapsed asks for.
+// Why: with no callerName the match is by reason alone, which only notificationTimeElapsed asks for.
 /** @purity pure */
-function withoutReason(values: NoticeValues, reason: string, callerName?: string | null): readonly StandingNotice[] {
-  const isGoing = (one: StandingNotice): boolean => one.reason === reason && (callerName === undefined || (one.callerName ?? null) === callerName)
+function withoutReason(values: NotificationValues, reason: string, callerName?: string | null): readonly StandingNotification[] {
+  const isGoing = (one: StandingNotification): boolean => one.reason === reason && (callerName === undefined || (one.callerName ?? null) === callerName)
   return standingOf(values).filter((one) => !isGoing(one))
 }
 
 // Spec: T-286, NT-3, NT-8, NT-2, FR-076, AG-12, IMPS-1132
-// Why: every event that leaves the machine on `shown` writes the standing list here; a cell that keeps the notices as they are (a hidden reason) returns the same list, so the step keeps the same state.
+// Why: every event that leaves the machine on `shown` writes the standing list here; a cell that keeps the notifications as they are (a hidden reason) returns the same list, so the step keeps the same state.
 /** @purity pure */
-function standingAfter(values: NoticeValues, event: Extract<NoticeValuesEvent, { readonly type: 'noticeRaised' | 'noticeTimeElapsed' | 'newestNoticeDismissAsked' | 'noticeDismissPressed' }>): readonly StandingNotice[] {
+function standingAfter(values: NotificationValues, event: Extract<NotificationValuesEvent, { readonly type: 'notificationRaised' | 'notificationTimeElapsed' | 'newestNotificationDismissAsked' | 'notificationDismissPressed' }>): readonly StandingNotification[] {
   const standing = standingOf(values)
   switch (event.type) {
-    case 'noticeRaised': {
-      if (NOTICE_VALUES_GUARDS.isHiddenReason(event)) return standing
+    case 'notificationRaised': {
+      if (NOTIFICATION_VALUES_GUARDS.isHiddenReason(event)) return standing
       const named = event.callerName == null ? {} : { callerName: event.callerName }
       const raised = { reason: event.reason, affectedCount: event.affectedCount, ...named }
       const key = standingKey(event.reason, event.callerName)
       const same = standing.find((one) => standingKey(one.reason, one.callerName) === key)
-      if (!NOTICE_VALUES_GUARDS.isSameReasonStanding(values, event) || same === undefined) return [...standing, raised]
-      // Why: the gathered notice moves to the end, so newest-first dismissal (NT-8) meets it first.
+      if (!NOTIFICATION_VALUES_GUARDS.isSameReasonStanding(values, event) || same === undefined) return [...standing, raised]
+      // Why: the gathered notification moves to the end, so newest-first dismissal (NT-8) meets it first.
       const gathered = { reason: same.reason, affectedCount: (same.affectedCount ?? 1) + (event.affectedCount ?? 1), ...named }
       return [...standing.filter((one) => one !== same), gathered]
     }
-    case 'noticeTimeElapsed':
+    case 'notificationTimeElapsed':
       return withoutReason(values, event.reason)
-    case 'newestNoticeDismissAsked':
+    case 'newestNotificationDismissAsked':
       return standing.slice(0, -1)
-    case 'noticeDismissPressed':
+    case 'notificationDismissPressed':
       return withoutReason(values, event.reason, event.callerName)
     default:
       return assertNever(event)
   }
 }
 
-// Why: the standing list is the only value the notices region builds; the one effect names its reason in the table, and the region has no root value.
-const NOTICE_PARTS: NoticeValuesTableParts = {
-  carried: { 'noticeDisplayStateMachine.shown': (values, event) => ({ standing: standingAfter(values, event) }) },
+// Why: the standing list is the only value the notifications region builds; the one effect names its reason in the table, and the region has no root value.
+const NOTIFICATION_PARTS: NotificationValuesTableParts = {
+  carried: { 'notificationDisplayStateMachine.shown': (values, event) => ({ standing: standingAfter(values, event) }) },
   effects: {},
   root: {},
 }
 
 // Spec: SF-2, SF-8, SF-12, T-286
 /** @purity pure */
-export function stepNoticeValues(values: NoticeValues, event: NoticeValuesEvent): NoticeStep {
-  return stepByTable(REGION_TABLE, NOTICE_PARTS, values, event)
+export function stepNotificationValues(values: NotificationValues, event: NotificationValuesEvent): NotificationStep {
+  return stepByTable(REGION_TABLE, NOTIFICATION_PARTS, values, event)
 }

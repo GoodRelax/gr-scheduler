@@ -41,7 +41,7 @@ const EMPTY = emptyPoint(SCENE)
 const SELECTED: Selection = selectionWith(emptySelection(), { kind: 'task', uid: G })
 
 interface Standing {
-  readonly notice?: boolean
+  readonly notification?: boolean
   readonly textEntry?: boolean
   readonly question?: boolean
   readonly surface?: boolean
@@ -58,20 +58,20 @@ interface Standing {
 }
 
 const sessionOf = (on: Standing): ScreenSession => {
-  const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notices: Loose; fileFlow: Loose }
+  const empty = emptyScreenSession as unknown as Loose & { screen: Loose; notifications: Loose; fileFlow: Loose }
   const screen: Loose = { ...empty.screen }
   if (on.surface === true) screen['currentOpenSurfaceState'] = { kind: 'open', surfaceName: 'Document Settings' }
   if (on.searchPanel === true) screen['currentSearchPanelDisplayState'] = { kind: 'shown', child: { kind: 'normal' } }
   if (on.armed === true) screen['currentArmModeState'] = { kind: 'armed', child: { kind: 'parentTaskArmed' } }
   if (on.dualCursor === true) screen['currentDualCursorModeState'] = { kind: 'on', dualCursor: { cursorADate: '2026-03-02', cursorBDate: '2026-03-02' }, child: { kind: 'placingCursorA' } }
   if (on.fullScreen === true) screen['currentFullScreenModeState'] = { kind: 'full' }
-  const notices = on.notice === true
-    ? { ...empty.notices, currentNoticeDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
-    : empty.notices
+  const notifications = on.notification === true
+    ? { ...empty.notifications, currentNotificationDisplayState: { kind: 'shown', standing: [{ reason: 'RS-15', affectedCount: null }] } }
+    : empty.notifications
   const fileFlow = on.question === true
     ? { ...empty.fileFlow, currentConfirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
     : empty.fileFlow
-  return { ...empty, screen, notices, fileFlow } as unknown as ScreenSession
+  return { ...empty, screen, notifications, fileFlow } as unknown as ScreenSession
 }
 
 interface Rig {
@@ -87,7 +87,7 @@ interface RigOptions {
   readonly frame?: FrameValues | null
   readonly isSpentByToolWindows?: boolean
   readonly partAt?: ScreenPart | null
-  readonly shownNotices?: readonly Loose[]
+  readonly shownNotifications?: readonly Loose[]
 }
 
 const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
@@ -101,7 +101,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
   const frame = options.frame === undefined ? FRAME : options.frame
   const surface = options.partAt === undefined
     ? undefined
-    : { readScreenPartAt: () => options.partAt, readFieldCommit: () => null, readFieldEditNotices: () => [] }
+    : { readScreenPartAt: () => options.partAt, readFieldCommit: () => null, readFieldEditNotifications: () => [] }
   const parts = {
     readSession: () => session,
     readValues: () => frame,
@@ -114,14 +114,14 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     clipboard: undefined,
     ask,
     runFrame: vi.fn(),
-    collectInputContext: (_frame: FrameValues, isNoticeStanding: boolean = on.notice === true) => ({
+    collectInputContext: (_frame: FrameValues, isNotificationStanding: boolean = on.notification === true) => ({
       ...SCENE.context,
       screen: session.screen,
       selection: on.selection === true ? SELECTED : emptySelection(),
       pressed: held,
       isTextEntryUnsettled: on.textEntry === true,
       isTextEntryFocused: on.textEntry === true,
-      isNoticeStanding,
+      isNotificationStanding,
       isSurfaceStanding: on.surface === true,
       isPropertiesPanelShowing: on.propertiesPanel === true,
       isFocusInPropertiesPanel: on.focusInPropertiesPanel === true,
@@ -159,7 +159,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     beginPointerRest: vi.fn(),
     endEntryRepeat: vi.fn(),
     isTooltipStanding: () => on.tooltip === true,
-    readShownNotices: () => options.shownNotices ?? [],
+    readShownNotifications: () => options.shownNotifications ?? [],
     openPropertyRow: vi.fn(),
     answerSettledEntry: vi.fn(() => false),
     carryOutAction,
@@ -176,8 +176,8 @@ const ENTER = keyOf('Enter')
 
 // Why: the events that say a rung of table T-283 took the press; the bookkeeping beside them is left out.
 const RUNG_EVENT_TYPES: ReadonlySet<string> = new Set([
-  'newestNoticeDismissAsked',
-  'noticeDismissPressed',
+  'newestNotificationDismissAsked',
+  'notificationDismissPressed',
   'confirmationAnswered',
   'escapePressed',
   'pressInterrupted',
@@ -210,10 +210,10 @@ const BELOW_QUESTION: Standing = { ...BELOW_SURFACE, question: true }
 const BELOW_TEXT_ENTRY: Standing = { ...BELOW_QUESTION, textEntry: true }
 // Why: from the press to its release no field stands the field rung (IN-4, CR-874), so its case holds no press.
 const BELOW_TEXT_ENTRY_UNPRESSED: Standing = { ...BELOW_TEXT_ENTRY, gesture: false }
-const BELOW_NOTICE: Standing = { ...BELOW_TEXT_ENTRY, notice: true }
+const BELOW_NOTIFICATION: Standing = { ...BELOW_TEXT_ENTRY, notification: true }
 
 const ESCAPE_RUNGS: readonly RungCase[] = [
-  { row: 'RG-1', rung: 'notice', standing: BELOW_NOTICE, spent: [{ type: 'newestNoticeDismissAsked' }] },
+  { row: 'RG-1', rung: 'notification', standing: BELOW_NOTIFICATION, spent: [{ type: 'newestNotificationDismissAsked' }] },
   { row: 'RG-2', rung: 'textEntry', standing: BELOW_TEXT_ENTRY_UNPRESSED, spent: [] },
   { row: 'RG-3', rung: 'confirmation', standing: BELOW_QUESTION, spent: [{ type: 'confirmationAnswered', isProceeding: false }] },
   { row: 'RG-3', rung: 'surface', standing: BELOW_SURFACE, spent: [{ type: 'escapePressed', rung: 'surface' }] },
@@ -291,10 +291,10 @@ describe('receiveInput: one Esc is spent once, by the first rung of table T-283 
 
 // Spec: UF-235, T-283, SK-19, NT-8, NT-7, RG-9, RG-12, RG-13, FR-085
 describe('receiveInput: Enter and the answer keys follow the same table order (SK-19, NT-7)', () => {
-  it('RG-9: with a notice standing, Enter dismisses the newest notice and leaves the selection held', () => {
-    const rig = rigOf({ notice: true, selection: true })
+  it('RG-9: with a notification standing, Enter dismisses the newest notification and leaves the selection held', () => {
+    const rig = rigOf({ notification: true, selection: true })
     receiveInput(rig.parts, ENTER)
-    expect(rungEventsOf(rig)).toEqual([{ type: 'newestNoticeDismissAsked' }])
+    expect(rungEventsOf(rig)).toEqual([{ type: 'newestNotificationDismissAsked' }])
   })
 
   it('RG-12: with only a selection standing, Enter settles the selection', () => {
@@ -324,15 +324,15 @@ describe('receiveInput: Enter and the answer keys follow the same table order (S
 })
 
 // Spec: UF-235, T-283, NT-4, NT-8, T-286
-describe('receiveInput: a release on a notice dismiss button is spent on the notice rung (NT-8)', () => {
+describe('receiveInput: a release on a notification dismiss button is spent on the notification rung (NT-8)', () => {
   it('NT-8: the release dismisses every telling the button stands for, owes a frame, and reaches no command', () => {
-    const button = { part: 'notice', entry: null, noticeDismissKey: 'k1' } as unknown as ScreenPart
-    const shown = [{ dismissKey: 'k1', raisedNotices: [{ reason: 'RS-15' }, { reason: 'RS-21' }] }]
-    const rig = rigOf({ notice: true }, { partAt: button, shownNotices: shown })
+    const button = { part: 'notification', entry: null, notificationDismissKey: 'k1' } as unknown as ScreenPart
+    const shown = [{ dismissKey: 'k1', raisedNotifications: [{ reason: 'RS-15' }, { reason: 'RS-21' }] }]
+    const rig = rigOf({ notification: true }, { partAt: button, shownNotifications: shown })
     receiveInput(rig.parts, pointerAt('up', EMPTY))
     expect(rungEventsOf(rig)).toEqual([
-      { type: 'noticeDismissPressed', reason: 'RS-15', callerName: null },
-      { type: 'noticeDismissPressed', reason: 'RS-21', callerName: null },
+      { type: 'notificationDismissPressed', reason: 'RS-15', callerName: null },
+      { type: 'notificationDismissPressed', reason: 'RS-21', callerName: null },
     ])
     expect(rig.carryOutAction).not.toHaveBeenCalled()
     expect(rig.ask).toHaveBeenCalledTimes(1)
@@ -363,7 +363,7 @@ describe('receiveInput: a frame is owed only when the input changed what is draw
   })
 
   it('FT-1: before the first frame has run, the input is dropped: nothing is sent and no frame is owed', () => {
-    const rig = rigOf({ notice: true }, { frame: null })
+    const rig = rigOf({ notification: true }, { frame: null })
     receiveInput(rig.parts, ESC)
     expect(rig.sent).toEqual([])
     expect(rig.ask).not.toHaveBeenCalled()

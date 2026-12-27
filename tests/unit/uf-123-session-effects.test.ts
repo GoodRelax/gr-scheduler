@@ -144,7 +144,7 @@ describe(`UF-123 -- ${UF_123_EVERY_KIND}`, () => {
       matchWatermarkUnlock: true,
       openRelaySocket: true,
       raiseFlowSurface: true,
-      raiseNotice: true,
+      raiseNotification: true,
       raiseTimeShiftQuestion: true,
       raiseWholeScheduleShiftQuestion: true,
       readDocumentFile: true,

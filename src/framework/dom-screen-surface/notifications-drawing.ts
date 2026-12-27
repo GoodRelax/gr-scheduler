@@ -1,14 +1,14 @@
-// File: DomScreenSurface: the notices and the confirmation, drawn in the manner of table T-037.
+// File: DomScreenSurface: the notifications and the confirmation, drawn in the manner of table T-037.
 // @unit      UF-110  (docs/spec/05-07-design.md, table T-075)
 // @component DomScreenSurface, layer Framework (table T-062)
 // @purity    non-pure
 
-import type { Confirmation, Notice } from '../../adapter/screen-renderer/screen-renderer'
+import type { Confirmation, Notification } from '../../adapter/screen-renderer/screen-renderer'
 import {
   CONFIRMATION_ANSWER_ATTRIBUTE,
-  NOTICE_BOX_ATTRIBUTE,
-  NOTICE_BOX_REASON_SEPARATOR,
-  NOTICE_DISMISS_KEY_ATTRIBUTE,
+  NOTIFICATION_BOX_ATTRIBUTE,
+  NOTIFICATION_BOX_REASON_SEPARATOR,
+  NOTIFICATION_DISMISS_KEY_ATTRIBUTE,
   NOT_STORED_CONFIRMATION_RULE_SIZES,
   PAINT,
   ROLE,
@@ -20,7 +20,7 @@ import {
 
 const CONFIRMATION_PART_ATTRIBUTE = 'data-confirmation-part'
 
-export type HeadMarked = Pick<Notice, 'mark' | 'markName'>
+export type HeadMarked = Pick<Notification, 'mark' | 'markName'>
 
 export const HEAD_MARK_ATTRIBUTE = 'data-head-mark'
 
@@ -28,7 +28,7 @@ const HEAD_MARK_STYLE = 'flex:none;'
 
 const HEAD_MARKED_LINE_STYLE = 'display:flex;align-items:baseline;gap:0.5em;'
 
-type LinkedWords = Exclude<NonNullable<Notice['nextStepLinks']>[number], null>
+type LinkedWords = Exclude<NonNullable<Notification['nextStepLinks']>[number], null>
 
 export const LINK_TARGET = '_blank'
 
@@ -48,13 +48,13 @@ export function keepFromInput(element: HTMLElement): void {
 }
 
 // Spec: FR-073, FR-069, CN-6, IMPS-1010, IMPS-1011, IMPS-1089, IMPS-1090
-// Why: the help passes its own look (FR-036, S-503); the header branding and the notices keep STYLE.noticeLink.
+// Why: the help passes its own look (FR-036, S-503); the header branding and the notifications keep STYLE.notificationLink.
 /** @purity non-pure */
 export function linkElement(
   host: Document,
   address: string,
   words: string = address,
-  look: string = STYLE.noticeLink,
+  look: string = STYLE.notificationLink,
 ): HTMLElement {
   const link = made(host, 'a', look)
   link.setAttribute('href', address)
@@ -68,7 +68,7 @@ export function linkElement(
 // Spec: FR-073
 /** @purity non-pure */
 export function nextStepElement(host: Document, text: string, link?: LinkedWords | null): HTMLElement {
-  const line = made(host, 'div', STYLE.noticeNextStep)
+  const line = made(host, 'div', STYLE.notificationNextStep)
   if (link === undefined || link === null) {
     line.textContent = text
     return line
@@ -84,7 +84,7 @@ export function nextStepElement(host: Document, text: string, link?: LinkedWords
 // Spec: NT-2, FR-076
 /** @purity non-pure */
 export function dismissButtonElement(host: Document, text: string, keyAttribute: string, key: string): HTMLElement {
-  const dismiss = made(host, 'button', entryStyle() + STYLE.noticeDismiss)
+  const dismiss = made(host, 'button', entryStyle() + STYLE.notificationDismiss)
   dismiss.setAttribute('type', 'button')
   dismiss.setAttribute(keyAttribute, key)
   dismiss.textContent = text
@@ -115,22 +115,22 @@ export function headMarkedLineElement(host: Document, marked: HeadMarked, text: 
 
 // Spec: NT-1, NT-3a, NT-8, NT-5, NT-6, NT-9, IMPS-2104
 /** @purity non-pure */
-export function noticeElement(host: Document, notice: Notice): HTMLElement {
-  const drawn = made(host, 'div', STYLE.notice)
-  drawn.setAttribute('data-manner', notice.manner)
+export function notificationElement(host: Document, notification: Notification): HTMLElement {
+  const drawn = made(host, 'div', STYLE.notification)
+  drawn.setAttribute('data-manner', notification.manner)
   drawn.setAttribute('role', 'status')
-  drawn.setAttribute(NOTICE_BOX_ATTRIBUTE, notice.raisedNotices.map((one) => one.reason).join(NOTICE_BOX_REASON_SEPARATOR))
-  drawn.append(headMarkedLineElement(host, notice, notice.text))
-  if (notice.affectedCount !== null) {
+  drawn.setAttribute(NOTIFICATION_BOX_ATTRIBUTE, notification.raisedNotifications.map((one) => one.reason).join(NOTIFICATION_BOX_REASON_SEPARATOR))
+  drawn.append(headMarkedLineElement(host, notification, notification.text))
+  if (notification.affectedCount !== null) {
     const count = made(host, 'div', '')
-    count.textContent = String(notice.affectedCount)
+    count.textContent = String(notification.affectedCount)
     drawn.append(count)
-    drawn.setAttribute('data-affected-count', String(notice.affectedCount))
+    drawn.setAttribute('data-affected-count', String(notification.affectedCount))
   }
-  notice.nextSteps.forEach(/** @purity non-pure */ (step, index) => {
-    drawn.append(nextStepElement(host, step, notice.nextStepLinks?.[index]))
+  notification.nextSteps.forEach(/** @purity non-pure */ (step, index) => {
+    drawn.append(nextStepElement(host, step, notification.nextStepLinks?.[index]))
   })
-  drawn.append(dismissButtonElement(host, notice.dismissText, NOTICE_DISMISS_KEY_ATTRIBUTE, notice.dismissKey))
+  drawn.append(dismissButtonElement(host, notification.dismissText, NOTIFICATION_DISMISS_KEY_ATTRIBUTE, notification.dismissKey))
   return drawn
 }
 

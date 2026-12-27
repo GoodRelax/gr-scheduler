@@ -133,10 +133,10 @@ const exportedFromTheScreen = async (document: Document): Promise<readonly Told[
   await built.exportAs('IO-1', target)
   expect(built.written, 'premise: the MSPDI file was written').toEqual(['out.xml'])
   expect(new TextDecoder().decode(target.bytes()), 'the written file holds no char XML cannot hold').not.toMatch(NOT_XML_CHAR)
-  return built.last().notices.flatMap((one) => one.raisedNotices.map((two) => ({ reason: two.reason, affectedCount: two.affectedCount })))
+  return built.last().notifications.flatMap((one) => one.raisedNotifications.map((two) => ({ reason: two.reason, affectedCount: two.affectedCount })))
 }
 
-describe('CR-915 RS-108: the places EX-18 and EX-20 leave out are told on one notice, never as RS-15 (CR-915 13.9)', () => {
+describe('CR-915 RS-108: the places EX-18 and EX-20 leave out are told on one notification, never as RS-15 (CR-915 13.9)', () => {
   // Spec: RS-108, EX-18, EX-20, NT-5
   it('a name with a control char and an unwritable key raise one RS-108 counting 2 places, and no RS-15', async () => {
     const carried: Passthrough = { 'a b': 'not a name' }

@@ -84,7 +84,7 @@ function bench(): Bench {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as unknown as ScreenPart
       send('down', 80, 120)
       send('up', 80, 120)

@@ -2,7 +2,7 @@
  "$schema": "../../development-rules/manuscript-schemas/glossary.schema.json",
  "$comment": [
   "SINGLE SOURCE OF TRUTH -- EDIT THIS FILE.",
-  "The names dictionary (CR-857; JDG-3411, JDG-3419): every name GRS uses, one entry of terms[] per term. English is the primary text and Japanese its translation (JDG-3422, JDG-3825). Order is array position only (JDG-3423): a definition uses only names defined earlier, and a child term follows its parent. Within a group, a term follows the screen's order where the screen has one (the print order of the Properties Panel, the column order of each table, the row order of the manuscript that holds an icon, a notice, a question or a setting), else the row order of the specification table that holds it; the GRS JSON groups run from the leaves to the root. A generated table and a table shown to the owner print this order and never sort by name (JDG-4110).",
+  "The names dictionary (CR-857; JDG-3411, JDG-3419): every name GRS uses, one entry of terms[] per term. English is the primary text and Japanese its translation (JDG-3422, JDG-3825). Order is array position only (JDG-3423): a definition uses only names defined earlier, and a child term follows its parent. Within a group, a term follows the screen's order where the screen has one (the print order of the Properties Panel, the column order of each table, the row order of the manuscript that holds an icon, a notification, a question or a setting), else the row order of the specification table that holds it; the GRS JSON groups run from the leaves to the root. A generated table and a table shown to the owner print this order and never sort by name (JDG-4110).",
   "Shared names (JDG-4160): a screen field, a table column, an icon or a state that shows or operates an idea may use the same name as that idea; only a word whose idea itself differs takes another name. A former name is not reused for another term until no risk of collision or confusion remains (JDG-4817; rule 02, section 2.6).",
   "checkedBasis lists the rulings that record a person's check of the term (NDD review standard, Glossary). A term without checkedBasis waits for the owner's check (study 82, stage B3). A key the project adds starts with x, as the standard asks.",
   "Validated by docs/development-rules/manuscript-schemas/glossary.schema.json and by docs/spec/_source/glossary_json_to_md.py, which also prints the review tables. Check: npm run glossary:check."
@@ -263,10 +263,10 @@
    }
   },
   {
-   "key": "notices",
+   "key": "notifications",
    "parent": "screen",
    "title": {
-    "en": "Notice manners",
+    "en": "Notification manners",
     "ja": "通知の作法"
    }
   },
@@ -14597,7 +14597,7 @@
     "ja": "通知"
    },
    "definition": {
-    "en": "A Notification: a short notice at the edge of the screen that asks for no answer. The rows of the Notice manners say what it tells.",
+    "en": "A Notification: a short notification at the edge of the screen that asks for no answer. The rows of the Notification manners say what it tells.",
     "ja": "通知: 答えを求めない、画面の端の短い知らせ。何を知らせるかは通知の作法の行が言う。"
    },
    "xGroup": "screenAreas",
@@ -24411,10 +24411,10 @@
     "ja": "inputNotAccepted"
    },
    "definition": {
-    "en": "A manner of notice: When input is not accepted.",
+    "en": "A manner of notification: When input is not accepted.",
     "ja": "通知の作法: 入力を受け付けないとき。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-1",
    "xUses": [
     "screen",
@@ -24431,10 +24431,10 @@
     "ja": "timedNotification"
    },
    "definition": {
-    "en": "A manner of notice: A notification that goes away with time.",
+    "en": "A manner of notification: A notification that goes away with time.",
     "ja": "通知の作法: 時間で消える通知。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-2",
    "xUses": [
     "screen",
@@ -24451,10 +24451,10 @@
     "ja": "destructiveResult"
    },
    "definition": {
-    "en": "A manner of notice: When the result is destructive.",
+    "en": "A manner of notification: When the result is destructive.",
     "ja": "通知の作法: 破壊的な結果を伴うとき。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-3",
    "xUses": [
     "screen",
@@ -24471,10 +24471,10 @@
     "ja": "failureNotification"
    },
    "definition": {
-    "en": "A manner of notice: A notification of failure.",
+    "en": "A manner of notification: A notification of failure.",
     "ja": "通知の作法: 失敗の通知。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-3a",
    "xUses": [
     "screen",
@@ -24491,10 +24491,10 @@
     "ja": "pendingAtStartup"
    },
    "definition": {
-    "en": "A manner of notice: Matters pending at startup.",
+    "en": "A manner of notification: Matters pending at startup.",
     "ja": "通知の作法: 起動時の保留中の用件。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-4",
    "xUses": [
     "screen",
@@ -24511,10 +24511,10 @@
     "ja": "limitReached"
    },
    "definition": {
-    "en": "A manner of notice: When the limit is reached.",
+    "en": "A manner of notification: When the limit is reached.",
     "ja": "通知の作法: 上限に達したとき。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-6",
    "xUses": [
     "screen",
@@ -24531,10 +24531,10 @@
     "ja": "acceptedWithCaution"
    },
    "definition": {
-    "en": "A manner of notice: When accepted with a caution.",
+    "en": "A manner of notification: When accepted with a caution.",
     "ja": "通知の作法: 注意付きで受け付けたとき。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-5",
    "xUses": [
     "screen",
@@ -24555,7 +24555,7 @@
     "en": "A slot in the text of a notification: the address of the GRS page that GRS Relay serves, http://127.0.0.1:<port>/#<key>, with the port and the key of the address that the person pasted into the page.",
     "ja": "知らせの文の差し込み。GRS Relay が配る GRS のページのアドレス http://127.0.0.1:<口>/#<鍵>。口と鍵は、人がページに貼ったアドレスのもの。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "checkedBasis": [
     "JDG-4716"
    ],
@@ -24573,10 +24573,10 @@
     "ja": "askWhetherToGoOn"
    },
    "definition": {
-    "en": "A manner of notice: When asking whether to go on.",
+    "en": "A manner of notification: When asking whether to go on.",
     "ja": "通知の作法: 続けてよいかを問うとき。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-7",
    "xUses": [
     "screen",
@@ -24593,7 +24593,7 @@
     "ja": "notificationDismissed"
    },
    "definition": {
-    "en": "A manner of notice: When a told notification is dismissed.",
+    "en": "A manner of notification: When a told notification is dismissed.",
     "ja": "通知の作法: 告げた通知を消すとき。"
    },
    "renames": [
@@ -24624,7 +24624,7 @@
      "xLanguage": "ja"
     }
    ],
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-8",
    "xUses": [
     "screen",
@@ -24642,10 +24642,10 @@
     "ja": "notificationBoxWidth"
    },
    "definition": {
-    "en": "A manner of notice: Width of notification box.",
+    "en": "A manner of notification: Width of notification box.",
     "ja": "通知の作法: 通知ボックスの幅。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-9",
    "xUses": [
     "screen",
@@ -24691,10 +24691,10 @@
     "ja": "notificationBoxColor"
    },
    "definition": {
-    "en": "A manner of notice: Color of notification box.",
+    "en": "A manner of notification: Color of notification box.",
     "ja": "通知の作法: 通知ボックスの色。"
    },
-   "xGroup": "notices",
+   "xGroup": "notifications",
    "xSpecTableRowId": "NT-10",
    "xUses": [
     "screen",
@@ -26264,10 +26264,10 @@
    ]
   },
   {
-   "key": "noticeDisplayStateMachine",
+   "key": "notificationDisplayStateMachine",
    "label": {
-    "en": "noticeDisplayStateMachine",
-    "ja": "noticeDisplayStateMachine"
+    "en": "notificationDisplayStateMachine",
+    "ja": "notificationDisplayStateMachine"
    },
    "definition": {
     "en": "Whether notifications are standing.",
@@ -26277,10 +26277,36 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "noticeDisplayStateMachine",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 4; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 4。CR-938）。"
+     },
+     "basis": [
+      "JDG-4911"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "noticeDisplayStateMachine",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 4; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 4。CR-938）。"
+     },
+     "basis": [
+      "JDG-4911"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "noticeDisplayStateMachineHidden",
+   "key": "notificationDisplayStateMachineHidden",
    "label": {
     "en": "hidden",
     "ja": "hidden"
@@ -26290,15 +26316,15 @@
     "ja": "立っている通知は無い。"
    },
    "xGroup": "stateMachines",
-   "xParent": "noticeDisplayStateMachine",
-   "xOwner": "noticeDisplayStateMachine",
+   "xParent": "notificationDisplayStateMachine",
+   "xOwner": "notificationDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
    ]
   },
   {
-   "key": "noticeDisplayStateMachineShown",
+   "key": "notificationDisplayStateMachineShown",
    "label": {
     "en": "shown",
     "ja": "shown"
@@ -26308,8 +26334,8 @@
     "ja": "1 つ以上の通知が古い順に立っている。"
    },
    "xGroup": "stateMachines",
-   "xParent": "noticeDisplayStateMachine",
-   "xOwner": "noticeDisplayStateMachine",
+   "xParent": "notificationDisplayStateMachine",
+   "xOwner": "notificationDisplayStateMachine",
    "xUses": [
     "spec",
     "src"
@@ -30034,7 +30060,7 @@
     "ja": "watcher"
    },
    "definition": {
-    "en": "The name of the writer that receives the notice.",
+    "en": "The name of the writer that receives the notification.",
     "ja": "知らせを受け取る書き手の名。"
    },
    "xGroup": "valueTypes",
@@ -30057,7 +30083,7 @@
     "ja": "ChangeNotice"
    },
    "definition": {
-    "en": "A notice that writers other than the caller confirmed a change. It carries the current stamp, never the document; the caller reads again what it needs.",
+    "en": "A notification that writers other than the caller confirmed a change. It carries the current stamp, never the document; the caller reads again what it needs.",
     "ja": "呼ぶ側以外の書き手が変更を確定したことの知らせ。今の刻印を持ち、文書は持たない。呼ぶ側は要るものを読み直す。"
    },
    "xGroup": "valueTypes",
@@ -39937,7 +39963,7 @@
     "ja": "EscapeTarget"
    },
    "definition": {
-    "en": "What the Esc key closes or cancels next: a notice, a text entry, a question, a dialog, a gesture, a window, the Properties Panel, the armed tool, the selection, the Dual Cursor, a tooltip or full screen.",
+    "en": "What the Esc key closes or cancels next: a notification, a text entry, a question, a dialog, a gesture, a window, the Properties Panel, the armed tool, the selection, the Dual Cursor, a tooltip or full screen.",
     "ja": "Esc キーが次に閉じるか取りやめるもの。通知、文字の入力、問い、ダイアログ、身振り、ウィンドウ、プロパティパネル、構え、選択、デュアルカーソル、ツールチップ、全画面表示のどれか。"
    },
    "xGroup": "entityComponents",
@@ -41772,13 +41798,13 @@
    ]
   },
   {
-   "key": "noticeReason",
+   "key": "notificationReason",
    "label": {
-    "en": "NoticeReason",
-    "ja": "NoticeReason"
+    "en": "NotificationReason",
+    "ja": "NotificationReason"
    },
    "definition": {
-    "en": "The reason a notice is shown: a reason row, or an invariant row of the import checks.",
+    "en": "The reason a notification is shown: a reason row, or an invariant row of the import checks.",
     "ja": "通知を出す理由。理由の行か、インポートの検査の不変条件の行。"
    },
    "xGroup": "usecaseComponents",
@@ -41786,6 +41812,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "NoticeReason",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 4; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 4。CR-938）。"
+     },
+     "basis": [
+      "JDG-4911"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "NoticeReason",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 4; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 4。CR-938）。"
+     },
+     "basis": [
+      "JDG-4911"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
@@ -41812,7 +41864,7 @@
     "ja": "ScreenSession"
    },
    "definition": {
-    "en": "All screen values that are not saved, region by region: screen, notices, gestures, file flow, field entry, selection, interaction record and Agent API.",
+    "en": "All screen values that are not saved, region by region: screen, notifications, gestures, file flow, field entry, selection, interaction record and Agent API.",
     "ja": "保存しない画面の値の全部を区分ごとに持つ。画面、通知、身振り、ファイルの流れ、欄の入力、選択、操作の記録、Agent API。"
    },
    "xGroup": "usecaseComponents",
@@ -43386,13 +43438,13 @@
    ]
   },
   {
-   "key": "fieldEditNotice",
+   "key": "fieldEditNotification",
    "label": {
-    "en": "FieldEditNotice",
-    "ja": "FieldEditNotice"
+    "en": "FieldEditNotification",
+    "ja": "FieldEditNotification"
    },
    "definition": {
-    "en": "A notice that the editing of a field began or ended.",
+    "en": "A notification that the editing of a field began or ended.",
     "ja": "欄の編集が始まった、または終わったという知らせ。"
    },
    "xGroup": "adapterComponents",
@@ -43400,6 +43452,32 @@
    "xUses": [
     "src",
     "spec"
+   ],
+   "renames": [
+    {
+     "from": "FieldEditNotice",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 4; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 4。CR-938）。"
+     },
+     "basis": [
+      "JDG-4911"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "FieldEditNotice",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 4; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 4。CR-938）。"
+     },
+     "basis": [
+      "JDG-4911"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {

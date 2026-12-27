@@ -49,7 +49,7 @@ const sessionOn = (language: DisplayLanguage): ScreenSession => ({
 })
 
 const readingsWith = (lines: readonly MergeCandidateLine[]): ScreenViewReadings =>
-  ({ mergeCandidates: lines, notices: [] }) as unknown as ScreenViewReadings
+  ({ mergeCandidates: lines, notifications: [] }) as unknown as ScreenViewReadings
 
 const linesShown = (language: DisplayLanguage, lines: readonly MergeCandidateLine[]): readonly DifferenceReviewLine[] => {
   const modal = openModalFromSession(sessionOn(language), readingsWith(lines), SETTINGS)

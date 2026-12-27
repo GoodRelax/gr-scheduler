@@ -55,7 +55,7 @@ async function openBy(built: ShellStage, name: string, text: string, entry: stri
 }
 
 function raised(view: ScreenView): readonly { reason: string; affectedCount: number | null }[] {
-  return view.notices.flatMap((one) => one.raisedNotices.map((two) => ({ reason: two.reason, affectedCount: two.affectedCount })))
+  return view.notifications.flatMap((one) => one.raisedNotifications.map((two) => ({ reason: two.reason, affectedCount: two.affectedCount })))
 }
 
 
@@ -92,7 +92,7 @@ function toldRs15(view: ScreenView): readonly { reason: string; affectedCount: n
 
 // Spec: T-233, FR-038
 function spoken(view: ScreenView, reason: string): boolean {
-  return view.notices.some((one) => one.text === reasonWords(reason).text.ja)
+  return view.notifications.some((one) => one.text === reasonWords(reason).text.ja)
 }
 
 async function exportMspdi(document: Document): Promise<{ built: ShellStage; text: string }> {
@@ -110,7 +110,7 @@ describe('T-233 RS-96 / IMPS-2022 -- opening an MSPDI that does not conform to t
     const built = await shellStage()
     await openBy(built, 'broken.xml', '<Project><Tasks><Task></Project>', 'IC-71')
     expect(told(built.last(), RS_96), 'IMPS-2022: RS-96 was not raised once').toEqual([{ reason: RS_96, affectedCount: null }])
-    expect(spoken(built.last(), RS_96), 'FR-038: the notice does not say the words of RS-96').toBe(true)
+    expect(spoken(built.last(), RS_96), 'FR-038: the notification does not say the words of RS-96').toBe(true)
     expect(toldRs15(built.last()), 'IMPS-1126: the fallback RS-15 was raised').toEqual([])
     expect((built.loop.document().scheduleData.tasks ?? []).map((one) => one.uid), 'the unreadable file changed the document').toEqual([1])
   })
@@ -138,24 +138,24 @@ describe('T-233 RS-96 / IMPS-2022 -- opening an MSPDI that does not conform to t
   })
 })
 
-describe('T-233 RS-15 / FR-102 -- opening a readable MSPDI whose reading carried notices tells them', () => {
+describe('T-233 RS-15 / FR-102 -- opening a readable MSPDI whose reading carried notifications tells them', () => {
   it('one <Task> with no <UID> raises RS-15 once, and the other task is still taken', async () => {
     const built = await shellStage()
     await openBy(built, 'nouid.xml', mspdi(GOOD_TASK + NO_UID_TASK), 'IC-71')
     await closeImportReport(built)
     const told = toldRs15(built.last())
     expect(told, 'T-233: RS-15 was not raised for the task without a UID').toHaveLength(1)
-    expect([null, 1], 'T-233: the count of one notice is 1 or none').toContain(told[0]?.affectedCount)
+    expect([null, 1], 'T-233: the count of one notification is 1 or none').toContain(told[0]?.affectedCount)
     expect((built.loop.document().scheduleData.tasks ?? []).some((one) => one.uid === 51), 'premise: the readable task was taken').toBe(true)
   })
 
-  it('three <Task> without <UID> raise ONE RS-15 notice that carries the count 3', async () => {
+  it('three <Task> without <UID> raise ONE RS-15 notification that carries the count 3', async () => {
     const built = await shellStage()
     await openBy(built, 'nouid3.xml', mspdi(GOOD_TASK + NO_UID_TASK + NO_UID_TASK + NO_UID_TASK), 'IC-71')
     await closeImportReport(built)
     const told = toldRs15(built.last())
-    expect(told, 'T-233: the notices were not collapsed into one notice').toHaveLength(1)
-    expect(told[0]?.affectedCount, 'T-233: RS-15 does not carry the number of notices').toBe(3)
+    expect(told, 'T-233: the notifications were not collapsed into one notification').toHaveLength(1)
+    expect(told[0]?.affectedCount, 'T-233: RS-15 does not carry the number of notifications').toBe(3)
   })
 
   it('a clean MSPDI opens and raises no RS-15', async () => {

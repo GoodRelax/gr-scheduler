@@ -282,7 +282,7 @@ const domDrawn = (): { readonly mount: FakeElement; readonly svg: string } => {
     { surface, language: 'ja' },
   )
   drain()
-  part = { part: 'App Header', entry: 'IC-17', format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }
+  part = { part: 'App Header', entry: 'IC-17', format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null }
   loop.receiveInput(pointer('down'))
   loop.receiveInput(pointer('up'))
   part = null

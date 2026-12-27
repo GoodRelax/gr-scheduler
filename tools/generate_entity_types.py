@@ -1840,7 +1840,7 @@ NOT_STORED_TARGETS = {
     # refuses an unread const and check 30 an exported copy nobody imports.
     # CR-628: S-459, the repository's address, which the help's copyright line
     # (FR-069) and the App Header's Branding (BR-4 of table T-349) both open;
-    # both are drawn on this side. A string, as S-350 is in notices.ts.
+    # both are drawn on this side. A string, as S-350 is in notifications.ts.
     # CR-793: S-621 / S-622, the width and the line cap of the task tooltip's
     # note (TL-14), which tooltips-drawing.ts draws beside S-339.
     'NOT_STORED_HELP_SIZES': (['S-201', 'S-202', 'S-203', 'S-204', 'S-334',
@@ -2128,7 +2128,7 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_FIT_MARGIN': (['S-332'], READ_WHERE_IT_STANDS),
     # ⭐ CR-565: the one place the address of the latest version lives.
     # FR-073 (MUST NOT) forbids copying it into a word; the words carry
-    # {downloadUrl} and notices.ts, which fills every reason word, puts this
+    # {downloadUrl} and notifications.ts, which fills every reason word, puts this
     # row there. not_stored_cell reads the whole-cell code span as the value.
     # CR-851: S-638, the converter's place on that page, fills {converterUrl}
     # of RS-91 (JDG-3306, JDG-3307) in the same unit for the same reason.
@@ -2144,7 +2144,7 @@ NOT_STORED_TARGETS = {
     # CR-748: the address of the about page, which the help's link above the
     # basics block opens with the help's language (FR-036). It stands in the
     # unit that builds the help's values, open-modals.ts, as S-350 stands in
-    # notices.ts.
+    # notifications.ts.
     'NOT_STORED_ABOUT_ADDRESS': (['S-583'], READ_WHERE_IT_STANDS),
     # CR-699 (JDG-1693): the address of the latest published GRS JSON schema.
     # DR-4 makes the writer put it as the first key of every written document,
@@ -2205,12 +2205,12 @@ NOT_STORED_TARGETS = {
     # the clock in frame-loop.ts: one constant per consuming SUBJECT, and those
     # two are how long a held entrance waits (CR-411).
     'NOT_STORED_SCALE_MESSAGE_TIMES': (['S-244'], TIMED_WHERE_IT_STANDS),
-    # ⭐ How long NT-2 of table T-037 keeps a notice whose display is
+    # ⭐ How long NT-2 of table T-037 keeps a notification whose display is
     # autoDismiss (table T-233, CR-712). ⚠️ Not folded into
     # NOT_STORED_SCALE_MESSAGE_TIMES though both are counted off the clock in
-    # frame-clock-wakes.ts: SE-5 says the scale message is no notice, so the
+    # frame-clock-wakes.ts: SE-5 says the scale message is no notification, so the
     # two are different SUBJECTS.
-    'NOT_STORED_NOTICE_TIMES': (['S-542'], TIMED_WHERE_IT_STANDS),
+    'NOT_STORED_NOTIFICATION_TIMES': (['S-542'], TIMED_WHERE_IT_STANDS),
     # ⛔ A COUNT OF ENTRIES AND NOT A LENGTH OF TIME. FR-102 (MUST) drops the
     # record from the oldest end once S-207 is reached and writes at its head
     # how many were dropped, so what the row bounds is how many happenings the
@@ -2322,7 +2322,7 @@ NOT_STORED_TARGETS = {
     'NOT_STORED_TITLE_STRIP_SIZES': (['S-648'], DRAWN_FOR_THE_SCREEN_ALONE),
     # CR-904: how much of the Task Group Lanes a palette opened expanded may
     # cover before the page opens it minimized (IMPS-2092). Read by the unit
-    # that draws the palette, which judges it on the first band notice.
+    # that draws the palette, which judges it on the first band notification.
     'NOT_STORED_PALETTE_OPENING_SHARE': (['S-649'], DRAWN_INSIDE_THE_COMMAND_PALETTE),
     # CR-619: the id every file chooser is handed (FR-060). Read where it
     # stands, by the one unit that opens the choosers.
@@ -3891,7 +3891,7 @@ TARGETS = [
      ['docs/spec/_source/settings.json (table T-206)']),
     # The address of the latest version stands in the unit that fills the
     # reason words' {downloadUrl} (CR-565, FR-073).
-    (os.path.join(ADAPTER, 'screen-renderer', 'notices.ts'),
+    (os.path.join(ADAPTER, 'screen-renderer', 'notifications.ts'),
      lambda _erd: not_stored_block('NOT_STORED_DOWNLOAD_ADDRESS'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # CR-905: the converter's place stands in the relay unit that reads readSchema's requested version.
@@ -4216,7 +4216,7 @@ TARGETS = [
     (os.path.join(FRAMEWORK, 'single-html-shell', 'frame-clock-wakes.ts'),
      lambda _erd: not_stored_block('NOT_STORED_REPEAT_TIMES') + NEWLINE * 2
      + not_stored_block('NOT_STORED_SCALE_MESSAGE_TIMES') + NEWLINE * 2
-     + not_stored_block('NOT_STORED_NOTICE_TIMES'),
+     + not_stored_block('NOT_STORED_NOTIFICATION_TIMES'),
      ['docs/spec/_source/settings.json (table T-206)']),
     # The record's cap stands in the one unit that keeps the record,
     # interaction-record.ts (CR-554 15.6.7).

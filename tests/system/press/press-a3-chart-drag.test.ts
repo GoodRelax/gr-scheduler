@@ -69,7 +69,7 @@ const click = async (at: Point, modifiers: Array<'Shift'> = []): Promise<void> =
 
 const taskOf = async (uid: number): Promise<Record<string, any>> => (await readDocument(page)).scheduleData.tasks.find((t) => t['uid'] === uid) ?? {}
 const selectionUids = (): Promise<string[]> => page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().selectedItems.map((one: { taskUid?: number; commentBoxId?: string; highlightBoxId?: string }) => String(one.taskUid ?? one.commentBoxId ?? one.highlightBoxId)))
-const notices = (): Promise<string> => page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => (one.textContent ?? '').trim()).join(' | '))
+const notifications = (): Promise<string> => page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => (one.textContent ?? '').trim()).join(' | '))
 const isArmed = async (id: string): Promise<boolean> => (await page.getAttribute(`[data-icon="${id}"]`, 'data-armed')) === 'true'
 
 // Why: every case starts from a new document with three task groups, 30 px a day, so no earlier press carries over.
@@ -272,11 +272,11 @@ test('DFC-708: a press and release on the progress marker advances the progress 
   await focus(uid)
   const marker = await boxOf(`task-${uid}-marker`)
   const before = await taskOf(uid)
-  const told = await notices()
+  const told = await notifications()
   await click({ x: marker.x + marker.w * 0.75, y: marker.y + marker.h / 2 })
   const after = await taskOf(uid)
-  const toldAfter = await notices()
-  test.info().annotations.push({ type: 'measured', description: `marker press: actualStart ${String(before['actualStart'])} -> ${String(after['actualStart'])}, actualFinish ${String(before['actualFinish'])} -> ${String(after['actualFinish'])}; notices "${told}" -> "${toldAfter}"` })
+  const toldAfter = await notifications()
+  test.info().annotations.push({ type: 'measured', description: `marker press: actualStart ${String(before['actualStart'])} -> ${String(after['actualStart'])}, actualFinish ${String(before['actualFinish'])} -> ${String(after['actualFinish'])}; notifications "${told}" -> "${toldAfter}"` })
   expect(before['actualStart'], 'premise: not started').toBeUndefined()
   expect(after['actualStart'], 'the press advanced the progress (started)').toBeDefined()
   expect(toldAfter, 'no refusal is told').toBe(told)
@@ -324,11 +324,11 @@ test('DFC-1051: with a 4-day fade-out on a 10-day task, the fade-in point pulled
   expect(handles.length, 'premise: the chosen task shows two fade points').toBe(2)
   // Why: GA-7 stands on the top edge of the plan, GA-8 on the bottom edge.
   const fadeIn = handles.reduce((high, one) => (one.y < high.y ? one : high))
-  const told = await notices()
+  const told = await notifications()
   await pull(fadeIn, { x: fadeIn.x + 420, y: fadeIn.y }, [], 12)
   const after = await taskOf(uid)
-  const toldAfter = await notices()
-  test.info().annotations.push({ type: 'measured', description: `fade-in point at (${fadeIn.x.toFixed(1)}, ${fadeIn.y.toFixed(1)}) pulled 420 px right: startSlope ${String(after['grs']?.['startSlopeCalendarDays'])}, finishSlope ${String(after['grs']?.['finishSlopeCalendarDays'])}; notices "${told}" -> "${toldAfter}"` })
+  const toldAfter = await notifications()
+  test.info().annotations.push({ type: 'measured', description: `fade-in point at (${fadeIn.x.toFixed(1)}, ${fadeIn.y.toFixed(1)}) pulled 420 px right: startSlope ${String(after['grs']?.['startSlopeCalendarDays'])}, finishSlope ${String(after['grs']?.['finishSlopeCalendarDays'])}; notifications "${told}" -> "${toldAfter}"` })
   expect(after['grs']?.['startSlopeCalendarDays'], 'the fade-in stops at the span less the fade-out').toBe(6)
   expect(after['grs']?.['finishSlopeCalendarDays'], 'the fade-out is kept').toBe(4)
   expect(toldAfter, 'IV-12 refuses nothing').toBe(told)
@@ -690,9 +690,9 @@ test('DFC-1852: armed with IC-142 a child dragged onto a parent is bound; IC-141
   const stoneBox = await boxOf(`task-${stone}-plan`)
   await pull(await bodyPoint(child), { x: stoneBox.x + stoneBox.w / 2, y: stoneBox.y + stoneBox.h / 2 }, [], 10)
   const ontoStone = await parentOf(child)
-  const told = await notices()
+  const told = await notifications()
   if (await isArmed('IC-142')) await press(page, 'IC-142')
-  test.info().annotations.push({ type: 'measured', description: `IC-142 armed canvas cursor ${armedShape.slice(0, 30)}; child dragged onto the parent: parentTaskUid ${String(bound)}; IC-141 drew ${arrows.join(', ') || 'nothing'}; press on ${arrowName} at ${JSON.stringify(on)} chose ${chosen.join(' ')}; after Delete parentTaskUid ${String(unbound)}; dragged onto the milestone: parentTaskUid ${String(beforeStone)} -> ${String(ontoStone)}, notices "${told}"` })
+  test.info().annotations.push({ type: 'measured', description: `IC-142 armed canvas cursor ${armedShape.slice(0, 30)}; child dragged onto the parent: parentTaskUid ${String(bound)}; IC-141 drew ${arrows.join(', ') || 'nothing'}; press on ${arrowName} at ${JSON.stringify(on)} chose ${chosen.join(' ')}; after Delete parentTaskUid ${String(unbound)}; dragged onto the milestone: parentTaskUid ${String(beforeStone)} -> ${String(ontoStone)}, notifications "${told}"` })
   expect(armedShape, 'PK-17 is a drawn shape').toContain('url(')
   expect(bound, 'IMPS-1400: the drag binds the child').toBe(parent)
   expect(arrowName, 'IC-141 draws the arrow').not.toBe('')

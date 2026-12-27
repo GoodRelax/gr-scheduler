@@ -151,7 +151,7 @@ const readingsOf = (): ScreenViewReadings =>
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: [],
     droppedTaskNames: DROPPED_TASK_NAMES,
@@ -194,7 +194,7 @@ function drawnImportReport(): {
     propertiesPanel: null,
     commandPalette: null,
     openModal: describedOn('ja'),
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   } as unknown as ScreenView
@@ -294,7 +294,7 @@ describe('FR-023 -- a press on U-62 `Import Report Dialog`\'s one entrance', () 
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       isImportReportDismiss: true,
     }
     const pressedOnDismiss = {

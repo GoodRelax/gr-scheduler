@@ -5,7 +5,7 @@ CR-581 (duplicate prevention). A generated set -- a union, a roster, a column
 of a table -- is printed into src/ from its manuscript by `npm run gen`, and
 gen:check fails when the print drifts. A HAND copy of the same set drifts in
 silence: the manuscript moves, the copy does not, and every check stays green.
-⛔ NOTICE_MANNER_OF_REASON said so in its own comment ("TRAP: not generated; a
+⛔ NOTIFICATION_MANNER_OF_REASON said so in its own comment ("TRAP: not generated; a
 manner moved in table T-233 must be copied here by hand") and nothing counted
 it. This check counts them.
 
@@ -766,7 +766,7 @@ def collect(files, fence_problems=None):
                                  'set': members_set, 'where': '%s:%d' % (rel, first),
                                  'source': sources.get(first, '') or rel})
     # A hand alias that only re-says a generated name counts as generated:
-    # `type Reason = NoticeReasonId`, `(typeof ROWS)[number]`, `keyof typeof X`.
+    # `type Reason = NotificationReasonId`, `(typeof ROWS)[number]`, `keyof typeof X`.
     changed = True
     while changed:
         changed = False

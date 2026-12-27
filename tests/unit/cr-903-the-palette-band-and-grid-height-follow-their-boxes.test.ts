@@ -31,7 +31,7 @@ const EMPTY_VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView
@@ -128,7 +128,7 @@ describe('CR-903 / IMPS-2086 -- the grid height follows the grid boxes', () => {
   })
 
   // Spec: IMPS-2086, IMPS-2055, SCN-138
-  it('SCN-138: later draws read no grid box, and a notice of the same height raises nothing', () => {
+  it('SCN-138: later draws read no grid box, and a notification of the same height raises nothing', () => {
     const observers = stubResizeObserver()
     const { built, gridHeights } = wired()
     surfaceOf(built).showScreenView(withTaskGroups('TaskGroupAlpha'))
@@ -176,7 +176,7 @@ describe('CR-903 / IMPS-2085 -- the Command Palette band follows the palette and
   })
 
   // Spec: IMPS-2085, IMPS-2055, NC-11, FT-3, SCN-137
-  it('SCN-137: a notice reads the corner and the grip end at the next paint, then tells a changed band once', () => {
+  it('SCN-137: a notification reads the corner and the grip end at the next paint, then tells a changed band once', () => {
     const observers = stubResizeObserver()
     const paints: (() => void)[] = []
     vi.stubGlobal('requestAnimationFrame', (callback: () => void) => paints.push(callback))
@@ -239,7 +239,7 @@ describe('CR-903 / IMPS-2084 -- the Scrollbars thickness follows the probe conte
   })
 
   // Spec: IMPS-2084, IMPS-2055, FT-3, SCN-136
-  it('SCN-136: a notice of a narrower content box settles a thicker bar and asks a resize once; the same width asks nothing', () => {
+  it('SCN-136: a notification of a narrower content box settles a thicker bar and asks a resize once; the same width asks nothing', () => {
     const observers = stubResizeObserver()
     const probe = stage().host.createElement('div')
     let resizes = 0

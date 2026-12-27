@@ -192,7 +192,7 @@ test('IMPS-2032: a comment box with an address carries the same mark on its top 
 
 // Why: the row's entry, not its wrapper, which carries the same row attribute.
 const URL_ENTRY = `${PROPERTIES} [data-field-row="PR-51"][data-field-kind]`
-const NOTICE = '[data-manner]'
+const NOTIFICATION = '[data-manner]'
 
 const GROUP_LINK = (index: number): string => `[data-group-id="${rowIdOf(index)}"] a[data-grs-hyperlink]`
 
@@ -324,7 +324,7 @@ test('RS-97: a running address typed into the URL row is not set', async () => {
     await page.keyboard.type('javascript:alert(1)')
     await page.keyboard.press('Enter')
     await settle(page)
-    await expect.poll(() => page.locator(NOTICE).filter({ hasText: 'vbscript:' }).count(), { timeout: 10_000 }).toBeGreaterThan(0)
+    await expect.poll(() => page.locator(NOTIFICATION).filter({ hasText: 'vbscript:' }).count(), { timeout: 10_000 }).toBeGreaterThan(0)
     const doc = await readDocumentOf(page)
     expect(doc.scheduleData.tasks.find((one: { uid: number }) => one.uid === 1)?.hyperlinkAddress).toBeUndefined()
   } finally {
@@ -351,7 +351,7 @@ test('SCN-108: a running address typed over a held address is not set, the held 
     await page.keyboard.type('javascript:alert(1)')
     await page.keyboard.press('Enter')
     await settle(page)
-    const told = page.locator(NOTICE).filter({ hasText: RS_97_WORDS?.text.en ?? 'RS-97 has no words' })
+    const told = page.locator(NOTIFICATION).filter({ hasText: RS_97_WORDS?.text.en ?? 'RS-97 has no words' })
     await expect.poll(() => told.count(), { timeout: 10_000 }).toBeGreaterThan(0)
     await expect(told.first(), 'RS-97 says to use an http or https hyperlink').toContainText(RS_97_WORDS?.nextStep.en ?? 'RS-97 has no next step')
     expect((await taskOneLinkOf(page)).address, 'the held address stays').toBe(TASK_ADDRESS)

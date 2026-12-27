@@ -136,9 +136,9 @@ export const FIX_TABLE_ROLES = { proposals: 'Delay Fix Proposals', log: 'Delay F
 
 const DELAY_FIX_FOOTER_ROLE = 'Delay Fix Footer'
 
-const DELAY_FIX_NOTICE_ROLE = 'Delay Fix Notice'
+const DELAY_FIX_TELLING_ROLE = 'Delay Fix Telling'
 
-// Why: the entries line wraps between items as RW-4's summary does; the RW-17 notice takes its own line under it (RW-12).
+// Why: the entries line wraps between items as RW-4's summary does; the RW-17 telling takes its own line under it (RW-12).
 const FIX_FOOTER_STYLE = 'flex:none;display:flex;flex-direction:column;row-gap:0.25em;padding:0.25em 0.5em;'
 
 const FIX_FOOTER_LINE_STYLE = 'display:flex;flex-wrap:wrap;align-items:center;column-gap:0.5em;row-gap:0.25em;'
@@ -368,13 +368,13 @@ function fixFooterElements(host: Document, footer: FixFooter | null | undefined,
   count.textContent = footer.count
   const line = made(host, 'div', FIX_FOOTER_LINE_STYLE)
   line.replaceChildren(count, ...footer.entries.map((item) => wordedEntry(host, item, at.anchors, at.role)))
-  if (footer.notice === null) {
+  if (footer.telling === null) {
     band.replaceChildren(line)
     return [band]
   }
-  const notice = part(host, 'div', DELAY_FIX_NOTICE_ROLE, '')
-  notice.textContent = footer.notice
-  band.replaceChildren(line, notice)
+  const telling = part(host, 'div', DELAY_FIX_TELLING_ROLE, '')
+  telling.textContent = footer.telling
+  band.replaceChildren(line, telling)
   return [band]
 }
 

@@ -78,7 +78,7 @@ function bench(document: Record<string, unknown>): Bench {
   const surface = {
     showScreenView: (view: ScreenView) => views.push(view),
     readFieldCommit: () => null,
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => null,
   } as unknown as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: shownAsSvg((svg: string) => svgs.push(svg)) } as never, document as never, SCREEN, {

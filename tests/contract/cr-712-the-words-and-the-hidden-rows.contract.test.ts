@@ -36,7 +36,7 @@ const DICTIONARY = JSON.parse(readRepoFile(join(SPEC, '_source', 'display-words.
 
 const MG_10_ALWAYS_ON_U_61 =
   '`GRS` は、「別のものとしてインポートする」を選ばせる面（`_assets/tbl-glossary.md` の `U-61`）に、別のものとしてインポートするタスクが元の外部 WBS マスタへ戻せなくなることを、選ぶ前から常に示すこと'
-const MG_10_NOT_A_NOTICE = '`GRS` は、戻せなくなることを通知では告げないこと —— 選ぶ人が選ぶ前に読むものであり、`OK` を押させるものではない'
+const MG_10_NOT_A_NOTIFICATION = '`GRS` は、戻せなくなることを通知では告げないこと —— 選ぶ人が選ぶ前に読むものであり、`OK` を押させるものではない'
 const T_233_REFUSAL_CARRIES_THE_ROW =
   'もしインポートの検証が拒んだ場合、`GRS` は `NT-1` の通知に、拒んだ Chapter 6.1 の 表 T-220 の行の行 ID を理由として運ぶこと。'
 const FR_029_CARRY_THE_REASON = '利用者が薄く描いた入口を押したときに限り、`GRS` は行えない理由を通知の仕組みへ運ぶこと'
@@ -154,7 +154,7 @@ describe(`MG-10 -- ${MG_10_ALWAYS_ON_U_61}`, () => {
     const mg10 = specTable('T-032').rows.find((one) => one.id === 'MG-10')
     const said = (mg10?.cells ?? []).join(' ').replace(/\*\*/g, '')
     expect(said).toContain(MG_10_ALWAYS_ON_U_61)
-    expect(said).toContain(MG_10_NOT_A_NOTICE)
+    expect(said).toContain(MG_10_NOT_A_NOTIFICATION)
   })
 })
 

@@ -1141,7 +1141,7 @@ describe('NFR-011 and FT-2 -- the description is whole, and it describes THIS do
     expect(view.frame).toBeDefined()
     expect(view.appHeaderItems).toBeDefined()
     expect(view.taskGroupPanel).toBeDefined()
-    expect(Array.isArray(view.notices)).toBe(true)
+    expect(Array.isArray(view.notifications)).toBe(true)
     expect(Array.isArray(view.tooltips)).toBe(true)
   })
 

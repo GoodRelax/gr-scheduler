@@ -294,7 +294,7 @@ async function stage(): Promise<Stage> {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       ...(answer === undefined ? {} : { confirmationAnswer: answer }),
       ...(isReportOk ? { isImportReportDismiss: true } : {}),
     } as unknown as ScreenPart

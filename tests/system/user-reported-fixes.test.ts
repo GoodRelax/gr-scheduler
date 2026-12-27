@@ -220,9 +220,9 @@ async function readScreenTexts(page: Page): Promise<string[]> {
 }
 
 
-const RETIRED_NOTICE_WORD = String.fromCharCode(0x77e5, 0x3089, 0x305b)
+const RETIRED_NOTIFICATION_WORD = String.fromCharCode(0x77e5, 0x3089, 0x305b)
 
-const SETTLED_NOTICE_WORD = String.fromCharCode(0x901a, 0x77e5)
+const SETTLED_NOTIFICATION_WORD = String.fromCharCode(0x901a, 0x77e5)
 
 const ELLIPSIS = String.fromCharCode(0x2026)
 
@@ -261,13 +261,13 @@ test('DFC-34: no word the screen can print, and none it does print, carries the 
   test.setTimeout(180_000)
 
   const wordings = wordingsIn(JSON.parse(readRepoFile(DICTIONARY, 'utf8')), 'display-words')
-  const retired = wordings.filter((one) => one.text.includes(RETIRED_NOTICE_WORD))
+  const retired = wordings.filter((one) => one.text.includes(RETIRED_NOTIFICATION_WORD))
   expect(
     retired.map((one) => `${one.at}: ${one.text}`),
     `${DICTIONARY} still writes the retired word; the settled one is the other`,
   ).toEqual([])
   expect(
-    wordings.some((one) => one.text.includes(SETTLED_NOTICE_WORD)),
+    wordings.some((one) => one.text.includes(SETTLED_NOTIFICATION_WORD)),
     'the dictionary writes the settled word nowhere at all, so this case would pass on an empty ' +
       'dictionary just as well',
   ).toBe(true)
@@ -293,14 +293,14 @@ test('DFC-34: no word the screen can print, and none it does print, carries the 
         document.querySelector('[data-icon][data-enabled="false"]')?.getAttribute('data-icon') ??
         null,
     )
-    expect(faint, 'no entrance is drawn faint, so no notice can be raised without editing').not.toBeNull()
+    expect(faint, 'no entrance is drawn faint, so no notification can be raised without editing').not.toBeNull()
     if (faint === null) return
     expect(await pressEntrance(app.page, faint), `${faint} is not on the screen`).toBe(true)
-    // Why: the notice is waited for, not asserted, so the Japanese-words check below still names what was missing.
+    // Why: the notification is waited for, not asserted, so the Japanese-words check below still names what was missing.
     await app.page
       .waitForFunction(
         () =>
-          document.querySelector('[data-notice]') !== null ||
+          document.querySelector('[data-notification]') !== null ||
           [...document.querySelectorAll('[data-role="Notification Area"]')].some((one) => (one.textContent ?? '').trim() !== ''),
         undefined,
         { timeout: 5_000 },
@@ -313,10 +313,10 @@ test('DFC-34: no word the screen can print, and none it does print, carries the 
     expect(
       japanese.length,
       'the running application put no Japanese words on the screen at all, so the walk below ' +
-        'proves nothing -- it did not open in Japanese, or neither the explanation nor the notice came',
+        'proves nothing -- it did not open in Japanese, or neither the explanation nor the notification came',
     ).toBeGreaterThan(1)
     expect(
-      shown.filter((text) => text.includes(RETIRED_NOTICE_WORD)),
+      shown.filter((text) => text.includes(RETIRED_NOTIFICATION_WORD)),
       'the running application printed the retired word',
     ).toEqual([])
   } finally {

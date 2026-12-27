@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   advanceScreenSession,
   emptyScreenSession,
-  NOTICE_DISPLAY_OF_REASON,
+  NOTIFICATION_DISPLAY_OF_REASON,
   type ScreenSession,
   type SessionEvent,
 } from '../../src/use-case/advance-screen-session/advance-screen-session'
@@ -34,26 +34,26 @@ describe('FR-076 / NT-2 -- the clauses this file is driven by still stand', () =
   })
 })
 
-describe(`NOTICE_DISPLAY_OF_REASON -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
+describe(`NOTIFICATION_DISPLAY_OF_REASON -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
   it.each(SHOWN)('%s is shown', (row) => {
-    expect(NOTICE_DISPLAY_OF_REASON[row]).toBe('show')
+    expect(NOTIFICATION_DISPLAY_OF_REASON[row]).toBe('show')
   })
 
   it.each(TIMED)('%s leaves by itself', (row) => {
-    expect(NOTICE_DISPLAY_OF_REASON[row]).toBe('autoDismiss')
+    expect(NOTIFICATION_DISPLAY_OF_REASON[row]).toBe('autoDismiss')
   })
 })
 
 /** @purity pure */
 function standing(session: ScreenSession): readonly string[] {
-  const shown = session.notices.currentNoticeDisplayState
+  const shown = session.notifications.currentNotificationDisplayState
   return shown.kind === 'shown' ? shown.standing.map((one) => one.reason) : []
 }
 
 /** @purity pure */
 function raisedThenElapsed(reason: string): { readonly raised: readonly string[]; readonly later: readonly string[] } {
-  const raised: SessionEvent = { type: 'noticeRaised', reason, affectedCount: null, callerName: null }
-  const elapsed = { type: 'noticeTimeElapsed', reason } as unknown as SessionEvent
+  const raised: SessionEvent = { type: 'notificationRaised', reason, affectedCount: null, callerName: null }
+  const elapsed = { type: 'notificationTimeElapsed', reason } as unknown as SessionEvent
   const first = advanceScreenSession(emptyScreenSession, raised).state
   return { raised: standing(first), later: standing(advanceScreenSession(first, elapsed).state) }
 }

@@ -41,7 +41,7 @@ import {
   keepFromInput,
   type HeadMarked,
   linkElement,
-} from './notices-drawing'
+} from './notifications-drawing'
 import {
   placedWindowBoxStyle,
   windowPartAt,

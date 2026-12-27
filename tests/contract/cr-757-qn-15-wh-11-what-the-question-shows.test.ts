@@ -7,11 +7,11 @@ import {
   type DisplayLanguage,
   type WholeScheduleShiftPreview,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import { wholeScheduleShiftFieldWord } from '../../src/adapter/screen-renderer/notices'
+import { wholeScheduleShiftFieldWord } from '../../src/adapter/screen-renderer/notifications'
 import { wholeScheduleShiftPreviewOf } from '../../src/use-case/edit-document/edit-document'
 import { emptyScreenSession, type ScreenSession } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import {
-  NOTICE_REASONS,
+  NOTIFICATION_REASONS,
   REQUIREMENTS,
   WORDS,
   documentOf,
@@ -53,7 +53,7 @@ describe('FR-159 / WH-11 / TX-12 / QN-15 -- the manuscript still says what these
   it('QN-15 is a question (display "ask") of table T-234, scene FR-159', () => {
     const row = specTable('T-234').rows.find((one) => one.id === 'QN-15')
     expect(row, 'table T-234 holds QN-15').toBeDefined()
-    expect(NOTICE_REASONS).toContain('全体日程シフトを実行する前（`FR-159`）')
+    expect(NOTIFICATION_REASONS).toContain('全体日程シフトを実行する前（`FR-159`）')
   })
 })
 

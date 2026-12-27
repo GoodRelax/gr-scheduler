@@ -9,7 +9,7 @@ import {
   isQuestionAskedIn,
   isRecordingInteractionsIn,
   panelShowingIn,
-  standingNoticesIn,
+  standingNotificationsIn,
   type ScreenSession,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { HumanInput } from '../../adapter/input-command-translator/input-command-translator'
@@ -190,17 +190,17 @@ export function recordFrame(
       `svgBytes=${svg.length} ${census} follow=${dualCursorFollowingIn(session) ?? '-'} ` +
       `minimized=${paletteMinimizedForRecordOf(session)} ` +
       `glyphList=${session.screen.currentMilestoneListDisplayState.kind === 'open'} ` +
-      `notices=${standingNoticesIn(session).length} asking=${isQuestionAskedIn(session)} ` +
+      `notices=${standingNotificationsIn(session).length} asking=${isQuestionAskedIn(session)} ` +
       `focus=${hands.screen?.readFocusPosition?.() ?? UNREAD_IN_RECORD} ` +
       `panel=${panelShowingIn(session) ?? PANEL_NOT_SHOWN_IN_RECORD} ` +
-      `noticeReasons=${recordedNoticeReasons(hands)}`,
+      `noticeReasons=${recordedNotificationReasons(hands)}`,
   )
 }
 
 // Spec: IR-3, IR-2
 /** @purity semi-pure-mutable */
-function recordedNoticeReasons(hands: InteractionRecordHands): string {
-  const standing = standingNoticesIn(hands.readSession())
+function recordedNotificationReasons(hands: InteractionRecordHands): string {
+  const standing = standingNotificationsIn(hands.readSession())
   if (standing.length === 0) return UNREAD_IN_RECORD
   return standing.map((one) => one.reason).join(',')
 }

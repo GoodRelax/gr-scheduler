@@ -23,7 +23,7 @@ async function reopenedWith(state: OpenedFileState): Promise<Reopening> {
   } as unknown as FileStore
   const hands = {
     readHeld: () => ({ document: null }),
-    raiseNotice: () => undefined,
+    raiseNotification: () => undefined,
     raiseFileFault: () => void (faults += 1),
   }
   await reopenDocumentIntoHold(hands as never, {} as never, store)

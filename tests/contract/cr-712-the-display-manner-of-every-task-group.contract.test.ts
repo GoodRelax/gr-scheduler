@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { specTable, unbroken } from './spec-table'
-import { NOTICE_DISPLAY_OF_REASON } from '../../src/use-case/advance-screen-session/advance-screen-session'
+import { NOTIFICATION_DISPLAY_OF_REASON } from '../../src/use-case/advance-screen-session/advance-screen-session'
 import {
   emptyFileFlowValues,
   stepFileFlowValues,
@@ -42,7 +42,7 @@ interface QuestionEntry {
   readonly display: QuestionDisplay
 }
 
-interface NoticeRoster {
+interface NotificationRoster {
   readonly reasons: readonly ReasonEntry[]
   readonly questions: readonly QuestionEntry[]
   readonly invariantRefusals: {
@@ -53,7 +53,7 @@ interface NoticeRoster {
   }
 }
 
-const ROSTER = JSON.parse(readRepoFile(join(SPEC, '_source', 'notice-reasons.json'), 'utf8')) as NoticeRoster
+const ROSTER = JSON.parse(readRepoFile(join(SPEC, '_source', 'notification-reasons.json'), 'utf8')) as NotificationRoster
 
 interface MachineEvent {
   readonly key: string
@@ -182,7 +182,7 @@ const PRINTED_ASKING: Readonly<Record<QuestionDisplay, string>> = {
 /** @purity pure */
 function reasonRow(id: string): ReasonEntry {
   const found = ROSTER.reasons.find((one) => one.id === id)
-  if (found === undefined) throw new Error(`notice-reasons.json has no reason ${id}`)
+  if (found === undefined) throw new Error(`notification-reasons.json has no reason ${id}`)
   return found
 }
 
@@ -212,7 +212,7 @@ describe('FR-076: the display column is the one place that decides', () => {
 })
 
 describe(`T-233 display column -- ${FR_076_THE_COLUMN_HOLDS_IT}`, () => {
-  // Why: CR-755 retired the MSPDI time zone notice (an autoDismiss row): 85 -> 84; CR-772 retired four hidden rows: -> 80.
+  // Why: CR-755 retired the MSPDI time zone notification (an autoDismiss row): 85 -> 84; CR-772 retired four hidden rows: -> 80.
   // Why: CR-796 slice 1 added RS-90 (show): -> 81, show 36. CR-858 moved RS-14 from report to show: show 37, report 8.
   // Why: DFC-3740 added RS-92 (autoDismiss), a refused browser store: -> 83, autoDismiss 20.
   // Why: DFC-3844 added RS-95 (autoDismiss), a batch of children with one that would form a loop: -> 84, autoDismiss 21.
@@ -307,14 +307,14 @@ describe('the printed tables carry the display column', () => {
 })
 
 describe('the generated rosters src reads are the manuscript (PI-39)', () => {
-  it('NOTICE_DISPLAY_OF_REASON gives every reason its column, and every T-220 row the refusal display', () => {
+  it('NOTIFICATION_DISPLAY_OF_REASON gives every reason its column, and every T-220 row the refusal display', () => {
     const wanted: Record<string, ReasonDisplay> = {}
     for (const one of ROSTER.reasons) wanted[one.id] = one.display
     for (const row of invariantRows()) wanted[row] = ROSTER.invariantRefusals.display
-    expect({ ...NOTICE_DISPLAY_OF_REASON }).toEqual(wanted)
+    expect({ ...NOTIFICATION_DISPLAY_OF_REASON }).toEqual(wanted)
   })
 
-  it('notice-reasons.json gives every T-234 row its column: ask 16, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796, QN-18 by CR-882, QN-19 by CR-905, QN-20 by CR-915)', () => {
+  it('notification-reasons.json gives every T-234 row its column: ask 16, askOnlyWithUnsavedEdits 1 (QN-5; QN-16 added by CR-774, QN-17 by CR-796, QN-18 by CR-882, QN-19 by CR-905, QN-20 by CR-915)', () => {
     const wanted: Record<string, QuestionDisplay> = {}
     for (const one of ROSTER.questions) wanted[one.id] = one.display
     expect(ROSTER.questions).toHaveLength(17)
@@ -331,10 +331,10 @@ describe('the generated rosters src reads are the manuscript (PI-39)', () => {
     expect(shown['QN-5']).toEqual(['askOnlyWithUnsavedEdits'])
   })
 
-  // Why: the applied PI-39 lists NOTICE_DISPLAY_OF_REASON only; the display of a question is decided inside the use case (REGION_TABLE of file-flow-values.ts), not by the shell.
-  it('PI-39 publishes NOTICE_DISPLAY_OF_REASON', () => {
+  // Why: the applied PI-39 lists NOTIFICATION_DISPLAY_OF_REASON only; the display of a question is decided inside the use case (REGION_TABLE of file-flow-values.ts), not by the shell.
+  it('PI-39 publishes NOTIFICATION_DISPLAY_OF_REASON', () => {
     const pi39 = PUBLISHED.split('\n').find((line) => line.startsWith('| PI-39 |')) ?? ''
-    expect(pi39).toContain('`NOTICE_DISPLAY_OF_REASON`')
+    expect(pi39).toContain('`NOTIFICATION_DISPLAY_OF_REASON`')
   })
 })
 

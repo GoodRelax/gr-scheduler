@@ -118,7 +118,7 @@ describe('DFC-2463 (a) FR-156: where the PC standard time is set, and that nothi
     await openMspdiBy(built, 'IC-71')
     expect((built.loop.document().scheduleData.tasks ?? []).some((one) => one.uid === 51), 'precondition: the file replaced the document').toBe(true)
     expect(zoneOf(built)).toBe(PC_REGION)
-    expect(built.last().notices).toEqual([])
+    expect(built.last().notifications).toEqual([])
   })
 
   it('a new document started by IC-98 takes the PC standard time and tells nothing', async () => {
@@ -127,7 +127,7 @@ describe('DFC-2463 (a) FR-156: where the PC standard time is set, and that nothi
     if (built.last().confirmation?.question === 'QN-5') await built.answer('proceed')
     expect((built.loop.document().scheduleData.tasks ?? []).some((one) => one.uid === 1), 'precondition: IC-98 replaced the document').toBe(false)
     expect(zoneOf(built)).toBe(PC_REGION)
-    expect(built.last().notices).toEqual([])
+    expect(built.last().notifications).toEqual([])
   })
 
   it('an MSPDI merged into the document (IC-72) keeps the zone of the document', async () => {

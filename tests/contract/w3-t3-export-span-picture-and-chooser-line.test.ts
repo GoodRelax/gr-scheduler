@@ -119,7 +119,7 @@ const EMPTY_VIEW = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView

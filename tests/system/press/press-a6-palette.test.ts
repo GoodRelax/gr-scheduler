@@ -252,7 +252,7 @@ test('DFC-2260: while the Open As Dialog awaits, IC-41 is faint with the waterma
   const afterWatermark = { openAs: await page.locator(OPEN_AS).count(), unlock: await page.locator(UNLOCK).count() }
   expect(afterWatermark, 'T-280 watermarkEntryPressed x open (U-56): RS-27, U-56 stays, no U-60').toEqual({ openAs: 1, unlock: 0 })
   const afterResource = 'not pressed'
-  const noticeWhileOpen = await page.evaluate(() => document.querySelector('[data-role="Notification Area"]')?.textContent?.trim() ?? '')
+  const notificationWhileOpen = await page.evaluate(() => document.querySelector('[data-role="Notification Area"]')?.textContent?.trim() ?? '')
   await closeOpenAs()
   await unlockWatermark()
   await openThroughIc1(page, name, readSample(name), null)
@@ -262,7 +262,7 @@ test('DFC-2260: while the Open As Dialog awaits, IC-41 is faint with the waterma
   const closed = [await attributeOf(`${PALETTE} [data-icon="IC-62"]`, 'data-enabled'), await attributeOf(`${PALETTE} [data-icon="IC-41"]`, 'data-enabled')]
   expect(closed, 'FR-029: nothing open, neither is faint').toEqual(['true', 'true'])
   await pressIn(PALETTE, 'IC-41')
-  test.info().annotations.push({ type: 'measured', description: `U-56 open, watermark shown: IC-41 enabled=${watermark}, pressed: ${JSON.stringify(afterWatermark)}; IC-62 enabled=${resource} (${afterResource}) (T-280 surface entrances today: ${surfaceEntrances.trim()}; the Resource List U-49 is a T-335 window, so the ledger's IC-62 half no longer stands); watermark hidden: IC-41 enabled=${watermarkHidden}; closed: ${closed.join('/')}; notice standing while U-56 waited: ${JSON.stringify(noticeWhileOpen)}; U-56 closed with its own IC-52 (OP-16 row 5). Difference Review Dialog (U-61) not pressed` })
+  test.info().annotations.push({ type: 'measured', description: `U-56 open, watermark shown: IC-41 enabled=${watermark}, pressed: ${JSON.stringify(afterWatermark)}; IC-62 enabled=${resource} (${afterResource}) (T-280 surface entrances today: ${surfaceEntrances.trim()}; the Resource List U-49 is a T-335 window, so the ledger's IC-62 half no longer stands); watermark hidden: IC-41 enabled=${watermarkHidden}; closed: ${closed.join('/')}; notification standing while U-56 waited: ${JSON.stringify(notificationWhileOpen)}; U-56 closed with its own IC-52 (OP-16 row 5). Difference Review Dialog (U-61) not pressed` })
 })
 
 // Spec: T-280, S-99g, SK-12, IC-41

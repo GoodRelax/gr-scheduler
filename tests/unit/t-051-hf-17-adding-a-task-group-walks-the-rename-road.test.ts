@@ -266,7 +266,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
       taskGroupId: taskGroupId,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   }
   const aimAtNothing = (): void => screen.drawAt(null)

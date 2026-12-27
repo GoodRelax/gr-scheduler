@@ -3,11 +3,11 @@
 export const RW_12_LEFT_PACKED_ORDER =
   '`GRS` は、修正案の下の段に、左詰めで、左から「修正件数 : n 件」（チェックの入った行の数 —— 見出しのチェックボックス（表 T-374 の `FM-1`）で入れ外しした行を含む、辞書の `delayFixes` の `fixCount`）・`IC-166`（推奨案をすべてチェック —— `RW-18`）・`IC-157`（上書きして修正）・`IC-158`（スケジュールを別名でバックアップして修正）を並べること（利用者が定めた）。'
 
-export const RW_12_NOTICE_LINE =
+export const RW_12_TELLING_LINE =
   '`GRS` は、結果の知らせ（`RW-17`）を、修正案の下の段の並びの下に 1 行を足して出すこと。'
 
 export const RW_17_UNDER_AT_THE_LEFT =
-  'バッチを発行した後（`FR-155`）、バッチを当てたとき、`GRS` は、修正案の下の段（`RW-12`）の釦の並びの下に 1 行を足し、足した行の左端から、辞書の `delayFixes` の `fixedNotice`（n は当てたバッチの行の数）を出すこと。'
+  'バッチを発行した後（`FR-155`）、バッチを当てたとき、`GRS` は、修正案の下の段（`RW-12`）の釦の並びの下に 1 行を足し、足した行の左端から、辞書の `delayFixes` の `fixedTelling`（n は当てたバッチの行の数）を出すこと。'
 
 export const RW_17_ONE_LINE_TALLER =
   '`GRS` は、修正案の下の段を、知らせがある間だけ 1 行高くすること。'

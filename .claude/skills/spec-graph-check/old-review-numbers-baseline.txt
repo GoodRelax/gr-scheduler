@@ -580,7 +580,7 @@ tests/contract/dfc-406-d-411-the-reason-a-refused-write-carries.test.ts	1
 tests/contract/guard-language.ts	1
 tests/contract/if-7-snapshot-source.test.ts	7
 tests/contract/spec-table-reads-the-whole-cell.contract.test.ts	1
-tests/contract/state-machine-notices.contract.test.ts	1
+tests/contract/state-machine-notifications.contract.test.ts	1
 tests/contract/state-machine-screen-values.contract.test.ts	1
 tests/fixtures/fake-browser.ts	1
 tests/integration/schedule-drawing.sws.test.ts	2

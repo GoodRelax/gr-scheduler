@@ -41,7 +41,7 @@ const read = (...parts: string[]): string => unbroken(readRepoFile(join(SPEC, ..
 export const REQUIREMENTS = read('01-04-requirements.md')
 export const DESIGN = read('05-07-design.md')
 export const GLOSSARY = read('_assets', 'tbl-glossary.md')
-export const NOTICE_REASONS = read('_assets', 'tbl-notice-reasons.md')
+export const NOTIFICATION_REASONS = read('_assets', 'tbl-notification-reasons.md')
 export const STATE_MACHINE_BOOK = read('_assets', 'tbl-state-machines.md')
 export const STATE_MACHINES_SOURCE = readStateMachineView() as {
   readonly regions: readonly Loose[]
@@ -474,7 +474,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
       nextCommit = null
       return held
     },
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const loop = frameLoop(
@@ -509,7 +509,7 @@ export async function shiftStage(document: Document, language: DisplayLanguage =
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       ...part,
     } as unknown as ScreenPart
     loop.receiveInput(pointer('down', 2, 2))

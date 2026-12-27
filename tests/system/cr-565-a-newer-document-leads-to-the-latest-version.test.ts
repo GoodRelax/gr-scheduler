@@ -64,7 +64,7 @@ interface Seen {
   readonly toldRs63: boolean
   readonly links: readonly { readonly text: string; readonly target: string; readonly rel: string }[]
   readonly seatLeft: boolean
-  readonly noticeText: string
+  readonly notificationText: string
   readonly title: string
 }
 
@@ -98,7 +98,7 @@ test.beforeAll(async () => {
     await page.waitForSelector(`[data-icon="${REPLACE_ENTRANCE}"]`, { state: 'visible' })
     await pressIcon(page, REPLACE_ENTRANCE)
     const asking = `${CONFIRMATION} button:has-text(${JSON.stringify(PROCEED_WORD)})`
-    // Why: the waits below are for the replace and its notice; what is missing is named by the cases.
+    // Why: the waits below are for the replace and its notification; what is missing is named by the cases.
     const replaced = (given: { title: string; words: string[] }): boolean =>
       (document.querySelector('[data-role="Project Title"]')?.textContent ?? '').includes(given.title) &&
       given.words.some((said) => (document.body.textContent ?? '').includes(said))
@@ -116,7 +116,7 @@ test.beforeAll(async () => {
     if (proceed !== null) await proceed.click({ timeout: 3_000 })
     await page.waitForFunction(replaced, handed, { timeout: 10_000 }).catch(() => undefined)
     seen = await page.evaluate(
-      (given: { address: string; seat: string; words: string[]; notices: string }) => {
+      (given: { address: string; seat: string; words: string[]; notifications: string }) => {
         const onPage = document.body.textContent ?? ''
         return {
           toldRs63: given.words.some((said) => onPage.includes(said)),
@@ -128,13 +128,13 @@ test.beforeAll(async () => {
               rel: link.getAttribute('rel') ?? '',
             })),
           seatLeft: onPage.includes(given.seat),
-          noticeText: Array.from(document.querySelectorAll(`[data-role="${given.notices}"]`))
+          notificationText: Array.from(document.querySelectorAll(`[data-role="${given.notifications}"]`))
             .map((node) => (node.textContent ?? '').trim())
             .join(' | '),
           title: document.querySelector('[data-role="Project Title"]')?.textContent ?? '',
         }
       },
-      { address: DOWNLOAD_ADDRESS, seat: DOWNLOAD_URL_SEAT, words: [...RS_63_WORDS], notices: NOTIFICATION_AREA },
+      { address: DOWNLOAD_ADDRESS, seat: DOWNLOAD_URL_SEAT, words: [...RS_63_WORDS], notifications: NOTIFICATION_AREA },
     )
   } catch (thrown) {
     failed = thrown instanceof Error ? thrown : new Error(String(thrown))
@@ -153,7 +153,7 @@ test('FR-073 -- a newer document with nothing unread tells RS-63, and its link o
   if (failed !== null) throw failed
   if (seen === null) throw new Error('the sweep did not run')
   expect(seen.title, 'the newer document replaced the open one').toContain(HANDED_TITLE)
-  expect(seen.toldRs63, `RS-63 was not told; the ${NOTIFICATION_AREA} said ${JSON.stringify(seen.noticeText)}`).toBe(true)
+  expect(seen.toldRs63, `RS-63 was not told; the ${NOTIFICATION_AREA} said ${JSON.stringify(seen.notificationText)}`).toBe(true)
   expect(seen.links.length, 'FR-073 (MUST): no link on the page has S-350 as its href').toBeGreaterThan(0)
   for (const link of seen.links) {
     expect(link.text, 'FR-073 (MUST): the link reads S-350 itself').toBe(DOWNLOAD_ADDRESS)

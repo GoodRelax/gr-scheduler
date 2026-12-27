@@ -60,7 +60,7 @@ const BACKGROUND = mspdiFile(listed(READABLE + UNREADABLE))
 
 /** @purity pure */
 function toldOf(built: ShellStage): readonly string[] {
-  return built.last().notices.flatMap((one) => one.raisedNotices.map((raised) => raised.reason))
+  return built.last().notifications.flatMap((one) => one.raisedNotifications.map((raised) => raised.reason))
 }
 
 /** @purity non-pure */

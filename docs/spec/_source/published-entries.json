@@ -4798,7 +4798,7 @@
      }
     },
     {
-     "name": "NOTICE_REASON_OF_SPENT_ENTRANCE",
+     "name": "NOTIFICATION_REASON_OF_SPENT_ENTRANCE",
      "note": {
       "ja": [
        "使い切った入口の場面ごとの、告げる理由（表 T-233）",
@@ -6472,7 +6472,7 @@
      }
     },
     {
-     "name": "FieldEditNotice",
+     "name": "FieldEditNotification",
      "note": {
       "ja": [
        "型。",
@@ -7327,7 +7327,7 @@
      }
     },
     {
-     "name": "raisedNoticesOf",
+     "name": "raisedNotificationsOf",
      "note": {
       "ja": [
        "立っている通知（`PI-39` の `ScreenSession`）から描く通知の形を作る（`NT-5`）",
@@ -7863,7 +7863,7 @@
      }
     },
     {
-     "name": "RaisedNotice",
+     "name": "RaisedNotification",
      "note": {
       "ja": [
        "型。",
@@ -7877,7 +7877,7 @@
      }
     },
     {
-     "name": "Notice",
+     "name": "Notification",
      "note": {
       "ja": [
        "型。",
@@ -8346,7 +8346,7 @@
      }
     },
     {
-     "name": "StandingNotice",
+     "name": "StandingNotification",
      "note": {
       "ja": [
        "型。",
@@ -8355,16 +8355,16 @@
      }
     },
     {
-     "name": "NoticeReason",
+     "name": "NotificationReason",
      "note": {
       "ja": [
        "型。",
-       "通知が運ぶ理由 —— 表 T-233 の行と、インポートの拒否が運ぶ 表 T-220 の行の和（`_source/notice-reasons.json` から生成）"
+       "通知が運ぶ理由 —— 表 T-233 の行と、インポートの拒否が運ぶ 表 T-220 の行の和（`_source/notification-reasons.json` から生成）"
       ]
      }
     },
     {
-     "name": "NOTICE_MANNER_OF_REASON",
+     "name": "NOTIFICATION_MANNER_OF_REASON",
      "note": {
       "ja": [
        "理由ごとの作法 —— 表 T-233 の作法の欄（表 T-037 の行）。",
@@ -8373,19 +8373,19 @@
      }
     },
     {
-     "name": "NOTICE_DISPLAY_OF_REASON",
+     "name": "NOTIFICATION_DISPLAY_OF_REASON",
      "note": {
       "ja": [
-       "理由ごとの表示の仕方 —— 表 T-233 の表示の仕方の欄（`show` ・ `autoDismiss` ・ `hide` ・ `report`）と、インポートの拒否が運ぶ 表 T-220 の行の家族の値（`_source/notice-reasons.json` から生成）。",
+       "理由ごとの表示の仕方 —— 表 T-233 の表示の仕方の欄（`show` ・ `autoDismiss` ・ `hide` ・ `report`）と、インポートの拒否が運ぶ 表 T-220 の行の家族の値（`_source/notification-reasons.json` から生成）。",
        "殻が、時間で消す通知の期限（表 T-037 の `NT-2`）を数えるのと、インポートの中で上がった理由を `U-62` へ回すのと、起動時のインポートの件数を運ぶのに読む"
       ]
      }
     },
     {
-     "name": "NOTICE_WORDS_ROW_OF_REASON",
+     "name": "NOTIFICATION_WORDS_ROW_OF_REASON",
      "note": {
       "ja": [
-       "理由ごとに語を刷る行 —— 表 T-233 のまとめ方の欄（相乗りしない行は自身、`_source/notice-reasons.json` から生成）。",
+       "理由ごとに語を刷る行 —— 表 T-233 のまとめ方の欄（相乗りしない行は自身、`_source/notification-reasons.json` から生成）。",
        "`ScreenRenderer` が告げの語を引くのと、殻がインポートの件数を同じ理由に数えるのに読む"
       ]
      }
@@ -8692,7 +8692,7 @@
      }
     },
     {
-     "name": "standingNoticesIn",
+     "name": "standingNotificationsIn",
      "note": {
       "ja": [
        "立っている通知の並び（`NT-3`、表 T-286）",
@@ -8855,7 +8855,7 @@
      }
     },
     {
-     "name": "StartupNoticeReason",
+     "name": "StartupNotificationReason",
      "note": {
       "ja": [
        "型。",
@@ -8984,7 +8984,7 @@
      }
     },
     {
-     "name": "noticeCountsOfImportRefusals",
+     "name": "notificationCountsOfImportRefusals",
      "note": {
       "ja": [
        "`pure`。",
@@ -8994,7 +8994,7 @@
      }
     },
     {
-     "name": "noticeReasonOfRefusals",
+     "name": "notificationReasonOfRefusals",
      "note": {
       "ja": [
        "`pure`。",

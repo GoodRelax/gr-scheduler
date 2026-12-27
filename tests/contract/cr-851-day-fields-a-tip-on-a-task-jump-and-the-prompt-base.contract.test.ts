@@ -77,7 +77,7 @@ const PLAIN_PART: ScreenPart = {
   taskGroupId: null,
   resourceUid: null,
   dividerPanel: null,
-  noticeDismissKey: null,
+  notificationDismissKey: null,
 }
 
 async function settle(): Promise<void> {
@@ -97,7 +97,7 @@ function stageOf(document: Document, screen: FrameEnvironment = SMALL_SCREEN): S
   const surface = {
     showScreenView: () => undefined,
     readFieldCommit: () => null,
-    readFieldEditNotices: () => [],
+    readFieldEditNotifications: () => [],
     readScreenPartAt: () => drawnPart,
   } as unknown as ScreenSurface
   const store = {

@@ -10,7 +10,7 @@ import type {
   CommandItem,
   CommandPalette,
   Confirmation,
-  Notice,
+  Notification,
   OpenModal,
   DelayDiagnosisReportView,
   PaletteGroup,
@@ -114,7 +114,7 @@ const PALETTE = {
   armedText: 'ArmedWordHere',
 } as CommandPalette
 
-const NOTICE: Notice = {
+const NOTIFICATION: Notification = {
   manner: 'NT-1',
   mannerText: 'Not accepted',
   mark: '⛔',
@@ -123,8 +123,8 @@ const NOTICE: Notice = {
   nextSteps: ['Move the finish after the start'],
   affectedCount: 3,
   dismissText: 'OK',
-  dismissKey: 'notice-1',
-  raisedNotices: [],
+  dismissKey: 'notification-1',
+  raisedNotifications: [],
 }
 
 const CONFIRMATION: Confirmation = {
@@ -189,7 +189,7 @@ const viewWith = (openModal: OpenModal): ScreenView => ({
   propertiesPanel: null,
   commandPalette: PALETTE,
   openModal,
-  notices: [NOTICE],
+  notifications: [NOTIFICATION],
   confirmation: CONFIRMATION,
   tooltips: [],
   searchPanel: SEARCH_PANEL,

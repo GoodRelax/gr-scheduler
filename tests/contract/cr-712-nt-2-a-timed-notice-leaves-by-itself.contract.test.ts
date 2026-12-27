@@ -1,4 +1,4 @@
-// CR-712 wave 2 spec-only cases: NT-2 timed notices, S-542, and the notices machine of table T-286.
+// CR-712 wave 2 spec-only cases: NT-2 timed notifications, S-542, and the notifications machine of table T-286.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -31,7 +31,7 @@ const NT_2_NOT_COUNTED_UNDER_THE_POINTER = 'ポインターがその通知ボッ
 const NT_2_COUNTED_AGAIN_AFTER_LEAVING = 'ポインターが箱から離れたとき、`GRS` は、`S-542` を始めから数え直すこと'
 const NT_2_COUNTED_AGAIN_WHEN_BUNDLED = '同じ理由が上がって `NT-3` で束ねたとき、`GRS` は、`S-542` を始めから数え直すこと'
 const NT_2_OK_STILL_DISMISSES = '`NT-8` の消し方（`OK`・`Enter`・`Esc`）はそのまま当たる —— 先に人が消してよい。'
-const NT_2_THE_REPORT_IS_NOT_A_NOTICE =
+const NT_2_THE_REPORT_IS_NOT_A_NOTIFICATION =
   '`U-62` に並べる理由（表 T-233 の表示の仕方）は通知ではないので、本行に当たらない —— `U-62` は `OK` で閉じるまで立つ'
 const T_078_ONLY_WHILE_A_TIMED_CARD_STANDS =
   '通知の期限は、表示の仕方が「時間で消す」の通知（表 T-233）が立っているときにだけ数える'
@@ -44,7 +44,7 @@ const CLAUSES: readonly (readonly [string, string])[] = [
   ['NT-2 (MUST) counted again after leaving', NT_2_COUNTED_AGAIN_AFTER_LEAVING],
   ['NT-2 (MUST) counted again when bundled', NT_2_COUNTED_AGAIN_WHEN_BUNDLED],
   ['NT-2 the NT-8 dismissal stays', NT_2_OK_STILL_DISMISSES],
-  ['NT-2 the Import Report Dialog is not a notice', NT_2_THE_REPORT_IS_NOT_A_NOTICE],
+  ['NT-2 the Import Report Dialog is not a notification', NT_2_THE_REPORT_IS_NOT_A_NOTIFICATION],
 ]
 
 interface Branch {
@@ -96,18 +96,18 @@ function stepped(session: ScreenSession, events: readonly SessionEvent[]): Scree
 
 /** @purity pure */
 function raised(reason: string): SessionEvent {
-  return { type: 'noticeRaised', reason, affectedCount: null, callerName: null }
+  return { type: 'notificationRaised', reason, affectedCount: null, callerName: null }
 }
 
 // Why: the event is new in CR-712 and the generated union may not hold it yet; the cast keeps a missing name a red case, not a compile stop.
 /** @purity pure */
 function elapsed(reason: string): SessionEvent {
-  return { type: 'noticeTimeElapsed', reason } as unknown as SessionEvent
+  return { type: 'notificationTimeElapsed', reason } as unknown as SessionEvent
 }
 
 /** @purity pure */
 function standingReasons(session: ScreenSession): readonly string[] {
-  const shown = session.notices.currentNoticeDisplayState
+  const shown = session.notifications.currentNotificationDisplayState
   return shown.kind === 'shown' ? shown.standing.map((one) => one.reason) : []
 }
 
@@ -116,7 +116,7 @@ describe('NT-2 and table T-078 read as CR-712 E-04 wrote them', () => {
     expect(REQUIREMENTS).toContain(clause)
   })
 
-  it('NT-5 no longer gives MG-10 as an example of a told notice', () => {
+  it('NT-5 no longer gives MG-10 as an example of a told notification', () => {
     const nt5 = specTable('T-037').rows.find((one) => one.id === 'NT-5')
     expect(nt5, 'table T-037 has NT-5').toBeDefined()
     expect((nt5?.cells ?? []).join(' ')).not.toContain('表 T-032 の `MG-10`')
@@ -132,27 +132,27 @@ describe(`S-542 -- ${NT_2_GONE_AFTER_S_542}`, () => {
     expect(s542Ms()).toBe(3000)
   })
 
-  it('the generated not-stored notice time in src is the table value', () => {
-    const generated = /const NOT_STORED_NOTICE_TIMES[\s\S]*?'S-542':\s*(\d+)/.exec(CLOCK_WAKES)
-    expect(generated, 'frame-clock-wakes.ts holds NOT_STORED_NOTICE_TIMES with S-542').not.toBeNull()
+  it('the generated not-stored notification time in src is the table value', () => {
+    const generated = /const NOT_STORED_NOTIFICATION_TIMES[\s\S]*?'S-542':\s*(\d+)/.exec(CLOCK_WAKES)
+    expect(generated, 'frame-clock-wakes.ts holds NOT_STORED_NOTIFICATION_TIMES with S-542').not.toBeNull()
     expect(Number(generated?.[1])).toBe(s542Ms())
   })
 })
 
 describe('table T-286 manuscript carries the elapsed deadline and the hidden reasons', () => {
-  const notices = regionOf('notices')
-  const display = notices.machines.find((one) => one.name === 'noticeDisplayStateMachine')
+  const notifications = regionOf('notifications')
+  const display = notifications.machines.find((one) => one.name === 'notificationDisplayStateMachine')
 
-  it('notices/noticeTimeElapsed is an event carrying reason', () => {
-    const event = notices.events.find((one) => one.key === 'noticeTimeElapsed')
-    expect(event, 'the notices region defines noticeTimeElapsed').toBeDefined()
+  it('notifications/notificationTimeElapsed is an event carrying reason', () => {
+    const event = notifications.events.find((one) => one.key === 'notificationTimeElapsed')
+    expect(event, 'the notifications region defines notificationTimeElapsed').toBeDefined()
     expect(event?.carries.map((one) => one.name)).toEqual(['reason'])
   })
 
-  it('noticeRaised is guarded by isHiddenReason, and noticeTimeElapsed by isTimedCard and isOnlyOneStanding', () => {
-    expect(guardNamesOf(display?.transitions['noticeRaised']?.['hidden'])).toContain('isHiddenReason')
-    expect(guardNamesOf(display?.transitions['noticeRaised']?.['shown'])).toContain('isHiddenReason')
-    const onElapsed = guardNamesOf(display?.transitions['noticeTimeElapsed']?.['shown'])
+  it('notificationRaised is guarded by isHiddenReason, and notificationTimeElapsed by isTimedCard and isOnlyOneStanding', () => {
+    expect(guardNamesOf(display?.transitions['notificationRaised']?.['hidden'])).toContain('isHiddenReason')
+    expect(guardNamesOf(display?.transitions['notificationRaised']?.['shown'])).toContain('isHiddenReason')
+    const onElapsed = guardNamesOf(display?.transitions['notificationTimeElapsed']?.['shown'])
     expect(onElapsed).toContain('isTimedCard')
     expect(onElapsed).toContain('isOnlyOneStanding')
   })
@@ -161,7 +161,7 @@ describe('table T-286 manuscript carries the elapsed deadline and the hidden rea
 describe('a hidden reason stands no card (the T-233 display column, FR-076)', () => {
   it('RS-27 raised on an empty area leaves it hidden', () => {
     const after = stepped(emptyScreenSession, [raised('RS-27')])
-    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
+    expect(after.notifications.currentNotificationDisplayState.kind).toBe('hidden')
   })
 
   it.each(['RS-44', 'RS-46', 'RS-55', 'RS-62', 'RS-74'])('%s raised over a standing card changes nothing', (reason) => {
@@ -178,7 +178,7 @@ describe('a hidden reason stands no card (the T-233 display column, FR-076)', ()
 describe(`a timed card leaves on its deadline -- ${NT_2_GONE_AFTER_S_542}`, () => {
   it('the only standing card, RS-65, goes when its time has elapsed', () => {
     const after = stepped(emptyScreenSession, [raised('RS-65'), elapsed('RS-65')])
-    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
+    expect(after.notifications.currentNotificationDisplayState.kind).toBe('hidden')
   })
 
   it('with another card standing, only the timed one goes', () => {
@@ -188,7 +188,7 @@ describe(`a timed card leaves on its deadline -- ${NT_2_GONE_AFTER_S_542}`, () =
 
   it('RS-77, the new timed row, goes the same way', () => {
     const after = stepped(emptyScreenSession, [raised('RS-77'), elapsed('RS-77')])
-    expect(after.notices.currentNoticeDisplayState.kind).toBe('hidden')
+    expect(after.notifications.currentNotificationDisplayState.kind).toBe('hidden')
   })
 
   it(`a shown card is not a timed card and stays -- ${NT_2_ONLY_TIMED_ROWS}`, () => {

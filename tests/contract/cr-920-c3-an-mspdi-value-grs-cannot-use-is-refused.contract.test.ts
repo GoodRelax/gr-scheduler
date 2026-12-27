@@ -49,7 +49,7 @@ async function openedWith(text: string): Promise<ShellStage> {
 
 /** @purity pure */
 function toldOf(built: ShellStage): readonly { readonly reason: string; readonly text: string }[] {
-  return built.last().notices.flatMap((one) => one.raisedNotices.map((raised) => ({ reason: raised.reason, text: one.text })))
+  return built.last().notifications.flatMap((one) => one.raisedNotifications.map((raised) => ({ reason: raised.reason, text: one.text })))
 }
 
 /** @purity pure */
@@ -108,7 +108,7 @@ describe('IMPS-2108 -- a schedule value outside its set refuses the file', () =>
     expect(toldOf(built)).toEqual([{ reason: RS_109, text: rs109('PredecessorLink/Type', '4') }])
   })
 
-  it('Given a first file is refused When a second one is refused for another value Then the notice names the second value', async () => {
+  it('Given a first file is refused When a second one is refused for another value Then the notification names the second value', async () => {
     const built = await openedWith(mspdiFile({ link: LINK('4', '7') }))
     await built.open(built.file('second.xml', UTF8.encode(mspdiFile({ exception: EXCEPTION('10', '1', '0') }))))
     expect(toldOf(built).at(-1)?.text).toBe(rs109('Exception/Type', '10'))

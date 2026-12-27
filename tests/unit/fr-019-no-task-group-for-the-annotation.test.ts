@@ -14,7 +14,7 @@ import type {
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
   DisplayLanguage,
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -180,7 +180,7 @@ interface Stage {
   readonly loop: FrameLoop
   send(input: HumanInput): void
   view(): ScreenView
-  notices(): readonly Notice[]
+  notifications(): readonly Notification[]
   // Why: CS-2 freezes the aim at the press, so the aim is set before it.
   pressEntry(surface: string, entry: string): void
   pressGround(x: number, y: number): void
@@ -199,7 +199,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
     loop,
     send,
     view: () => screen.last(),
-    notices: () => screen.last().notices,
+    notifications: () => screen.last().notifications,
     pressEntry: (surface, entry) => {
       screen.drawAt({
         part: surface,
@@ -208,7 +208,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
       send(pointer('down', 700, 20))
       send(pointer('up', 700, 20))
@@ -251,7 +251,7 @@ describe('FR-019 (MUST): an annotation with no task group under it is refused, a
     // cases below; FR-029 tells a reason only when a press attempts something.
     const built = stage()
     built.pressGround(GROUND.x, GROUND.y)
-    expect(built.notices().length).toBe(0)
+    expect(built.notifications().length).toBe(0)
   })
 
   for (const language of ['ja', 'en'] as const) {
@@ -261,20 +261,20 @@ describe('FR-019 (MUST): an annotation with no task group under it is refused, a
       const built = stage(language)
       built.pressEntry(ARMING_ENTRY.surface, ARMING_ENTRY.row)
       built.pressGround(GROUND.x, GROUND.y)
-      const told = built.notices().map((one) => one.text)
+      const told = built.notifications().map((one) => one.text)
       expect(told).not.toContain(wordsOf(RS_44)[language])
       expect(told).not.toContain(wordsOf(RS_15)[language])
       expect(RS_44_DISPLAY).toBe('出さない')
     })
   }
 
-  it('⭐ RS-44 keeps NT-1 in table T-233, and the press puts no notice up (CR-712)', () => {
+  it('⭐ RS-44 keeps NT-1 in table T-233, and the press puts no notification up (CR-712)', () => {
     // Why: NT-3a would say something untrue: that manner is an operation's
     // failure, and here the place was simply not one an annotation can stand on.
     const built = stage()
     built.pressEntry(ARMING_ENTRY.surface, ARMING_ENTRY.row)
     built.pressGround(GROUND.x, GROUND.y)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(RS_44_MANNER).toBe('NT-1')
   })
 

@@ -100,7 +100,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   settings: 'specTableRowId',
   paletteGroups: 'firstRow',
   surfaces: 'name',
-  notices: 'specTableRowId',
+  notifications: 'specTableRowId',
   shortcuts: 'specTableRowId',
   helpHeadings: 'block',
   // Why: this keys the help's two license words (FR-069) by the part they fill.
@@ -114,8 +114,8 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   invariants: 'specTableRowId',
   questions: 'specTableRowId',
   confirmation: 'answer',
-  noticeDismiss: 'answer',
-  noticeMarks: 'specTableRowId',
+  notificationDismiss: 'answer',
+  notificationMarks: 'specTableRowId',
   confirmationMarks: 'mark',
   // Why: fileStatus is keyed by the state before the first write, which no table numbers (FR-101);
   // exportFormats by its row of T-024, as FR-038 bars the format column from the screen.
@@ -274,7 +274,7 @@ const T234 = specTable('T-234').rows.map((row) => ({
 const T220 = specTable('T-220').rows.map((row) => row.id)
 
 const T220_SHARING: Readonly<Record<string, string>> = (
-  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'notice-reasons.json'), 'utf8')) as {
+  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'notification-reasons.json'), 'utf8')) as {
     readonly invariantRefusals: { readonly wordsOf?: Record<string, string> }
   }
 ).invariantRefusals.wordsOf ?? {}
@@ -443,7 +443,7 @@ const SESSION: ScreenViewReadings = {
   themeHue: themeHueDegreesOf(SETTINGS),
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
   // Why: a whole of zero is everything fits, the lane-long grip SC-4 draws; no case asks it of GR-21.
@@ -1557,7 +1557,7 @@ for (const entry of GENERATED['invariants'] ?? []) {
   drop(
     'invariants',
     keyOf('invariants', entry),
-    'its place is a member of UF-67 (notices.ts); a telling per row of table T-220 is raised for the whole-view reading instead',
+    'its place is a member of UF-67 (notifications.ts); a telling per row of table T-220 is raised for the whole-view reading instead',
   )
 }
 
@@ -1618,12 +1618,12 @@ for (const entry of GENERATED['arms'] ?? []) {
   })
 }
 
-for (const section of ['notices', 'reasons', 'questions', 'confirmation', 'noticeDismiss', 'noticeMarks', 'confirmationMarks', 'parentTaskChoice']) {
+for (const section of ['notifications', 'reasons', 'questions', 'confirmation', 'notificationDismiss', 'notificationMarks', 'confirmationMarks', 'parentTaskChoice']) {
   for (const entry of GENERATED[section] ?? []) {
     drop(
       section,
       keyOf(section, entry),
-      'its place is UF-67 (notices.ts), which this file may not read, so no member is named for it -- ' +
+      'its place is UF-67 (notifications.ts), which this file may not read, so no member is named for it -- ' +
         'the acceptance group holds its word against the whole of what PI-37 hands out instead',
     )
   }
@@ -2393,7 +2393,7 @@ for (const entry of GENERATED['taskTypes'] ?? []) {
 }
 
 // Spec: IMPS-2110, RS-112, RS-113
-// Why: the pieces reach the screen only inside a refused opening's notice, which no frame here raises; the CR-920 C1 test reads them there.
+// Why: the pieces reach the screen only inside a refused opening's notification, which no frame here raises; the CR-920 C1 test reads them there.
 for (const entry of GENERATED['datePlaces'] ?? []) {
   drop('datePlaces', keyOf('datePlaces', entry), 'composed into {place} of RS-112 from the readings of a converting opening')
 }
@@ -2544,7 +2544,7 @@ const PARENT_TASK_CHOICE = (isArmed: boolean): Frame =>
   frameWith({ readings: sessionWith({ parentTaskChoice: { at: { x: 40, y: 40 }, isArmed } }) })
 
 const TELLING = (manner: string, reason: string): Frame =>
-  frameWith({ readings: sessionWith({ notices: [{ manner, reason, affectedCount: null }] }) })
+  frameWith({ readings: sessionWith({ notifications: [{ manner, reason, affectedCount: null }] }) })
 
 // Why: one frame is counted once however many places stand on it, by identity: the acceptance
 // sweep costs words x frames, and two lookalike frames are both still built.

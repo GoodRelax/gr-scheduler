@@ -732,7 +732,7 @@ function screenPane(language: DisplayLanguage = 'ja', themePreference: 'light' |
 // before the button goes down; IN-1 settles the operation on the release.
 /** @purity non-pure */
 function takeEntry(loop: FrameLoop, pane: Pane, part: string, entry: string): void {
-  pane.drawAt({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null })
+  pane.drawAt({ part, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null })
   loop.receiveInput(pointer('down', 500, 300))
   loop.receiveInput(pointer('up', 500, 300))
   pane.drawAt(null)
@@ -843,7 +843,7 @@ describe('FR-018 -- holding a zoom entrance down', () => {
       asked += 1
       return pump(callback)
     }
-    run.screen.drawAt({ part: APP_HEADER, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null })
+    run.screen.drawAt({ part: APP_HEADER, entry, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null })
     run.loop.receiveInput(pointer('down', 500, 300))
     run.frames.runAnimationFrames()
     return {

@@ -333,7 +333,7 @@ function stage(): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as ScreenPart)
       for (const phase of ['down', 'up'] as const) {
         const press: PointerInput = {

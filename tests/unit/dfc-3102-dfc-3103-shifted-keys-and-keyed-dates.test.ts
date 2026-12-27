@@ -55,7 +55,7 @@ const viewOf = (panel: PropertiesPanel): ScreenView =>
     propertiesPanel: panel,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }) as unknown as ScreenView

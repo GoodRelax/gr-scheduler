@@ -42,7 +42,7 @@ const viewWith = (label: string, isLabelTruncated: boolean): ScreenView =>
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }) as unknown as ScreenView

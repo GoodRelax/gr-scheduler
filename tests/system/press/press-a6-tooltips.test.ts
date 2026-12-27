@@ -489,7 +489,7 @@ test('DFC-692: a hint put away with Esc stays away while the pointer moves on th
   const center = { x: icon.x + icon.width / 2, y: icon.y + icon.height / 2 }
   await goQuiet()
   const rungsAbove = await page.evaluate(() => document.querySelector('[data-role="Notification Area"]')?.textContent?.trim() ?? '')
-  // Step: spend the IN-4 rungs above the shown hint (a standing notice, a selection) before the case
+  // Step: spend the IN-4 rungs above the shown hint (a standing notification, a selection) before the case
   for (let at = 0; at < 5; at += 1) await page.keyboard.press('Escape')
   await settle(page)
   await restOn(center, 'icon IC-10')
@@ -518,7 +518,7 @@ test('DFC-692: a hint put away with Esc stays away while the pointer moves on th
   expect(seenOnBar.filter((one) => one !== ''), 'T-280: moving along the same scrollbar is no new target').toEqual([])
   await page.mouse.move(center.x, center.y)
   await expect.poll(async () => (await shownNow(page))?.anchor ?? '', { timeout: S_124_MS + SHOW_ALLOWANCE_MS }).toBe('icon IC-10')
-  test.info().annotations.push({ type: 'measured', description: `notice standing before the case: ${JSON.stringify(rungsAbove)}; after Esc on IC-10: ${seen.length} reads over ${(seen.length * S_124_MS) / 2} ms of moves, none shown; scrollbar hint came on entering, after Esc ${seenOnBar.length} reads along the bar none shown; back on IC-10 the hint returned` })
+  test.info().annotations.push({ type: 'measured', description: `notification standing before the case: ${JSON.stringify(rungsAbove)}; after Esc on IC-10: ${seen.length} reads over ${(seen.length * S_124_MS) / 2} ms of moves, none shown; scrollbar hint came on entering, after Esc ${seenOnBar.length} reads along the bar none shown; back on IC-10 the hint returned` })
 })
 
 // Spec: IN-7

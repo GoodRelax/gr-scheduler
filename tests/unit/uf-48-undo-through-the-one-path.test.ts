@@ -232,7 +232,7 @@ function watching(loop: ReturnType<typeof frameLoop>): ChangeNotice[] {
     since: {
       seenScheduleDataUpdatedAt: stampOf(loop.document()).scheduleDataUpdatedAt,
     },
-    deliver: (notice) => void taken.push(notice),
+    deliver: (notification) => void taken.push(notification),
   })
   REGISTERED.push(() => unwatchChanges(watchers, WATCHER))
   return taken
@@ -390,7 +390,7 @@ describe('表 T-067 WS-7 and AG-6 -- the watchers are told', () => {
     loop.receiveInput(UNDO)
 
     expect(taken).toHaveLength(1)
-    // Why: the notice carries the stamp, not the document; the restored document is the one the loop holds (see AV-14, AG-6)
+    // Why: the notification carries the stamp, not the document; the restored document is the one the loop holds (see AV-14, AG-6)
     expect(taken[0]?.stamp).toEqual({ ...OPENED_STAMP })
     expect(projectOf(loop.document()).statusDate).toBeUndefined()
   })
@@ -464,7 +464,7 @@ describe('the specification still says what these cases copy', () => {
     expect(sameSpelling(rowOf('T-036', 'SK-20').by['割当'] ?? '')).toContain('Ctrl+Shift+D')
   })
 
-  it('表 T-067 still puts the refusal at WS-2 and the notice after the swap at WS-7', () => {
+  it('表 T-067 still puts the refusal at WS-2 and the notification after the swap at WS-7', () => {
     expect(rowOf('T-067', 'WS-2').by['すること']).toContain('身振りの最中')
     expect(rowOf('T-067', 'WS-6').by['すること']).toContain('現在値を差し替える')
     expect(rowOf('T-067', 'WS-7').by['すること']).toContain('差し替えの後に通知を配る')

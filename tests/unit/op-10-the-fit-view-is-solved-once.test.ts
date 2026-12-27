@@ -288,7 +288,7 @@ function bench(document: Loose, env: FrameEnvironment = SCREEN, pen: Pump = pump
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     }
     send(pointer('down', x, y))
     send(pointer('up', x, y))

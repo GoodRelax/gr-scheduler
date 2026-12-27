@@ -48,7 +48,7 @@ const pickTask = (built: ShellBench, uid: number, shift = false): void => {
 }
 
 const fold = (built: ShellBench, taskGroupId: string): void => {
-  built.aim({ part: 'Task Group Panel', entry: FOLD_ALL_BELOW, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart)
+  built.aim({ part: 'Task Group Panel', entry: FOLD_ALL_BELOW, format: null, taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart)
   built.click(80, 120)
   built.aim(null)
 }

@@ -52,7 +52,7 @@ async function openedWith(text: string): Promise<ShellStage> {
 
 /** @purity pure */
 function toldOf(built: ShellStage): readonly string[] {
-  return built.last().notices.flatMap((one) => one.raisedNotices.map((raised) => raised.reason))
+  return built.last().notifications.flatMap((one) => one.raisedNotifications.map((raised) => raised.reason))
 }
 
 /** @purity pure */
@@ -185,7 +185,7 @@ describe('IMPS-2116 -- a DayType 0 row whose date cannot be read', () => {
   it.each([
     ['FromDate', badPeriod('2027-13-01T00:00:00', NEXT)],
     ['ToDate', badPeriod('2027-01-01T00:00:00', 'later')],
-  ])('IMPS-2116: an unreadable %s refuses the file with the notice an Exception raises', async (_what, inside) => {
+  ])('IMPS-2116: an unreadable %s refuses the file with the notification an Exception raises', async (_what, inside) => {
     const told = async (text: string): Promise<readonly string[]> => {
       const built = await shellStage()
       await built.open(built.file('partner.xml', UTF8.encode(text)))

@@ -469,7 +469,7 @@ describe('CR-904 / IMPS-2092 -- the palette opens minimized when it would cover 
   })
 
   // Spec: IMPS-2092, SCN-143
-  it('SCN-143: a palette judged to fit is shown at once, and later notices (a smaller window) judge nothing again', () => {
+  it('SCN-143: a palette judged to fit is shown at once, and later notifications (a smaller window) judge nothing again', () => {
     const { layer, judged, rewatch, tell } = watchedOpening(false)
     const expanded = boxAt(PALETTE.width, PALETTE.height)
     rewatch(expanded, gripAnchors(), false)
@@ -483,7 +483,7 @@ describe('CR-904 / IMPS-2092 -- the palette opens minimized when it would cover 
   })
 
   // Spec: IMPS-2092
-  it('a palette drawn with no grip to watch is shown at once, never left hidden for a notice that cannot come', () => {
+  it('a palette drawn with no grip to watch is shown at once, never left hidden for a notification that cannot come', () => {
     const { layer, judged, rewatch } = watchedOpening(true)
     rewatch(boxAt(PALETTE.width, PALETTE.height), new Map(), false)
     expect(layer.style.visibility).toBe('')

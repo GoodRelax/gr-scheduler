@@ -85,7 +85,7 @@ export const STARTUP_APP_HEADER_ITEMS: AppHeaderItems = {
 }
 
 // Spec: IMPS-1759, IMPS-1777, IMPS-2055, FT-3
-// Trap: the notice's borderBoxSize, never a read of the header: another notice in the same paint may have written the page.
+// Trap: the notification's borderBoxSize, never a read of the header: another notification in the same paint may have written the page.
 /** @purity non-pure */
 export function watchAppHeaderHeight(header: HTMLElement, onHeight: (heightPx: number) => void): void {
   const Observer = (globalThis as { readonly ResizeObserver?: typeof ResizeObserver }).ResizeObserver

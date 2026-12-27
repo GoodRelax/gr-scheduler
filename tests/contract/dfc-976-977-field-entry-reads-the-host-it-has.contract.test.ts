@@ -1,4 +1,4 @@
-// Guard cases for DFC-976 and DFC-977: the field-entry state follows the host's focus seam and its edit notices.
+// Guard cases for DFC-976 and DFC-977: the field-entry state follows the host's focus seam and its edit notifications.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,7 +12,7 @@ import type {
   PointerInput,
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { FieldEditNotice, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { FieldEditNotification, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import { SETTINGS_CONSTANTS, SETTINGS_DEFAULTS } from '../../src/entity/document-model/document-settings/document-settings'
@@ -87,7 +87,7 @@ const pointer = (phase: PointerPhase, at: Point, clickCount = 1): PointerInput =
 
 interface Bench {
   readonly loop: FrameLoop
-  readonly notices: FieldEditNotice[]
+  readonly notifications: FieldEditNotification[]
   send(input: HumanInput): void
   last(): ScreenView
 }
@@ -102,12 +102,12 @@ const bench = (focusPropertyField?: ScreenWiring['focusPropertyField']): Bench =
     }
   }
   const views: ScreenView[] = []
-  const notices: FieldEditNotice[] = []
+  const notifications: FieldEditNotification[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => void views.push(view),
     readFieldCommit: () => null,
     readScreenPartAt: () => null,
-    readFieldEditNotices: () => notices.splice(0, notices.length),
+    readFieldEditNotifications: () => notifications.splice(0, notifications.length),
   }
   const wiring: ScreenWiring = focusPropertyField === undefined
     ? { surface, language: 'en' }
@@ -116,7 +116,7 @@ const bench = (focusPropertyField?: ScreenWiring['focusPropertyField']): Bench =
   drain()
   return {
     loop,
-    notices,
+    notifications,
     send: (input) => {
       loop.receiveInput(input)
       drain()
@@ -183,23 +183,23 @@ describe('DFC-976 / IN-5a, IN-5b, MK-13 -- a host with no focus seam never holds
   })
 })
 
-describe('DFC-977 / IF-9, T-292, AG-9 -- the edit notices are read before the edit state is', () => {
-  it('a began notice the surface holds is in the state the next reading answers, with no input between', () => {
+describe('DFC-977 / IF-9, T-292, AG-9 -- the edit notifications are read before the edit state is', () => {
+  it('a began notification the surface holds is in the state the next reading answers, with no input between', () => {
     const built = bench()
     expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'premise: no edit stands').toBe(false)
-    built.notices.push({ kind: 'began', row: NAME_FIELD_ROW })
-    expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'IF-9: the began notice is read first')
+    built.notifications.push({ kind: 'began', row: NAME_FIELD_ROW })
+    expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'IF-9: the began notification is read first')
       .toBe(true)
   })
 
-  it('an ended notice the surface holds is in the state the next reading answers', () => {
+  it('an ended notification the surface holds is in the state the next reading answers', () => {
     const built = bench()
-    built.notices.push({ kind: 'began', row: NAME_FIELD_ROW })
-    // Step: an input carries the began notice in, then the field ends with no input after it
+    built.notifications.push({ kind: 'began', row: NAME_FIELD_ROW })
+    // Step: an input carries the began notification in, then the field ends with no input after it
     built.send(pointer('move', bodyOfTheBar(built.loop)))
     expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'premise: the edit stands').toBe(true)
-    built.notices.push({ kind: 'ended', row: NAME_FIELD_ROW })
-    expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'IF-9: the ended notice is read first')
+    built.notifications.push({ kind: 'ended', row: NAME_FIELD_ROW })
+    expect(built.loop.agentApiSeams().source.readSnapshot().isEditingInPlace, 'IF-9: the ended notification is read first')
       .toBe(false)
   })
 })

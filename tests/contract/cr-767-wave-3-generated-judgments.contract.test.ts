@@ -302,9 +302,9 @@ const OLDEST = { reason: 'RS-41', affectedCount: 3 }
 const NEWEST = { reason: 'RS-2', affectedCount: null }
 const TIMED = { reason: 'RS-65', affectedCount: null }
 const WORDS_OWNER = { reason: 'RS-6', affectedCount: null }
-const shown = (...standing: readonly Loose[]): Loose => ({ currentNoticeDisplayState: { kind: 'shown', standing } })
+const shown = (...standing: readonly Loose[]): Loose => ({ currentNotificationDisplayState: { kind: 'shown', standing } })
 const standingLength = (values: Loose): number => {
-  const display = values['currentNoticeDisplayState'] as Loose
+  const display = values['currentNotificationDisplayState'] as Loose
   return display['kind'] === 'shown' ? (display['standing'] as readonly unknown[]).length : 0
 }
 // Spec: NT-3
@@ -485,40 +485,40 @@ const GUARD_CASES: readonly GuardCase[] = [
     sc('U-30 open, matched', { currentOpenSurfaceState: open('U-30') }, { type: 'watermarkUnlockMatched' }),
   ] },
 
-  { region: 'notices', guard: 'hasSilentWatcher', machine: 'changeDeliveryStateMachine', state: 'delivering', scenes: [
+  { region: 'notifications', guard: 'hasSilentWatcher', machine: 'changeDeliveryStateMachine', state: 'delivering', scenes: [
     sc('0 silent watchers', { currentChangeDeliveryState: { kind: 'delivering' } }, { type: 'changeDelivered', silentWatchers: 0 }),
     sc('1 silent watcher', { currentChangeDeliveryState: { kind: 'delivering' } }, { type: 'changeDelivered', silentWatchers: 1 }),
     sc('2 silent watchers', { currentChangeDeliveryState: { kind: 'delivering' } }, { type: 'changeDelivered', silentWatchers: 2 }),
   ] },
-  { region: 'notices', guard: 'isHiddenReason', machine: 'noticeDisplayStateMachine', state: 'hidden', scenes: [
-    sc('RS-27 (hide)', {}, { type: 'noticeRaised', reason: 'RS-27', affectedCount: null, callerName: null }),
-    sc('RS-41 (show)', {}, { type: 'noticeRaised', reason: 'RS-41', affectedCount: 2, callerName: null }),
+  { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'hidden', scenes: [
+    sc('RS-27 (hide)', {}, { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null }),
+    sc('RS-41 (show)', {}, { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null }),
   ] },
-  { region: 'notices', guard: 'isHiddenReason', machine: 'noticeDisplayStateMachine', state: 'shown', scenes: [
-    sc('RS-27 (hide) over one card', shown(OLDEST), { type: 'noticeRaised', reason: 'RS-27', affectedCount: null, callerName: null }, (b, a) => expect(standingLength(a)).toBe(standingLength(b))),
-    sc('RS-2 (show) over one card', shown(OLDEST), { type: 'noticeRaised', reason: 'RS-2', affectedCount: null, callerName: null }),
+  { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
+    sc('RS-27 (hide) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-27', affectedCount: null, callerName: null }, (b, a) => expect(standingLength(a)).toBe(standingLength(b))),
+    sc('RS-2 (show) over one card', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null }),
   ] },
   ...(['isLeavingNone', 'isLeavingSome'] as const).map((guard) => ({
-    region: 'notices', guard, machine: 'noticeDisplayStateMachine', state: 'shown', scenes: [
-      sc('the only card dismissed (1 standing)', shown(OLDEST), { type: 'noticeDismissPressed', reason: 'RS-41', callerName: null }),
-      sc('one of 2 dismissed', shown(OLDEST, NEWEST), { type: 'noticeDismissPressed', reason: 'RS-41', callerName: null }),
-      sc('a reason not standing', shown(OLDEST), { type: 'noticeDismissPressed', reason: 'RS-2', callerName: null }),
+    region: 'notifications', guard, machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
+      sc('the only card dismissed (1 standing)', shown(OLDEST), { type: 'notificationDismissPressed', reason: 'RS-41', callerName: null }),
+      sc('one of 2 dismissed', shown(OLDEST, NEWEST), { type: 'notificationDismissPressed', reason: 'RS-41', callerName: null }),
+      sc('a reason not standing', shown(OLDEST), { type: 'notificationDismissPressed', reason: 'RS-2', callerName: null }),
     ] })),
-  { region: 'notices', guard: 'isOnlyOneStanding', machine: 'noticeDisplayStateMachine', state: 'shown', scenes: [
-    sc('1 standing', shown(OLDEST), { type: 'newestNoticeDismissAsked' }),
-    sc('2 standing', shown(OLDEST, NEWEST), { type: 'newestNoticeDismissAsked' }, (b, a) => expect(standingLength(a)).toBe(standingLength(b) - 1)),
-    sc('1 timed card, elapsed', shown(TIMED), { type: 'noticeTimeElapsed', reason: 'RS-65' }),
-    sc('2 standing, the timed card elapsed', shown(OLDEST, TIMED), { type: 'noticeTimeElapsed', reason: 'RS-65' }),
+  { region: 'notifications', guard: 'isOnlyOneStanding', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
+    sc('1 standing', shown(OLDEST), { type: 'newestNotificationDismissAsked' }),
+    sc('2 standing', shown(OLDEST, NEWEST), { type: 'newestNotificationDismissAsked' }, (b, a) => expect(standingLength(a)).toBe(standingLength(b) - 1)),
+    sc('1 timed card, elapsed', shown(TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
+    sc('2 standing, the timed card elapsed', shown(OLDEST, TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
   ] },
-  { region: 'notices', guard: 'isSameReasonStanding', machine: 'noticeDisplayStateMachine', state: 'shown', scenes: [
-    sc('the same reason again', shown(OLDEST), { type: 'noticeRaised', reason: 'RS-41', affectedCount: 2, callerName: null }, bundledOrAppended),
-    sc('RS-7 borrows the words of the standing RS-6', shown(WORDS_OWNER), { type: 'noticeRaised', reason: 'RS-7', affectedCount: null, callerName: null }, bundledOrAppended),
-    sc('another reason', shown(OLDEST), { type: 'noticeRaised', reason: 'RS-2', affectedCount: null, callerName: null }, bundledOrAppended),
+  { region: 'notifications', guard: 'isSameReasonStanding', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
+    sc('the same reason again', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-41', affectedCount: 2, callerName: null }, bundledOrAppended),
+    sc('RS-7 borrows the words of the standing RS-6', shown(WORDS_OWNER), { type: 'notificationRaised', reason: 'RS-7', affectedCount: null, callerName: null }, bundledOrAppended),
+    sc('another reason', shown(OLDEST), { type: 'notificationRaised', reason: 'RS-2', affectedCount: null, callerName: null }, bundledOrAppended),
   ] },
-  { region: 'notices', guard: 'isTimedCard', machine: 'noticeDisplayStateMachine', state: 'shown', scenes: [
-    sc('the timed RS-65 elapsed', shown(TIMED), { type: 'noticeTimeElapsed', reason: 'RS-65' }),
-    sc('RS-41 (show) elapsed', shown(OLDEST), { type: 'noticeTimeElapsed', reason: 'RS-41' }),
-    sc('RS-65 elapsed but not standing', shown(OLDEST), { type: 'noticeTimeElapsed', reason: 'RS-65' }),
+  { region: 'notifications', guard: 'isTimedCard', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
+    sc('the timed RS-65 elapsed', shown(TIMED), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
+    sc('RS-41 (show) elapsed', shown(OLDEST), { type: 'notificationTimeElapsed', reason: 'RS-41' }),
+    sc('RS-65 elapsed but not standing', shown(OLDEST), { type: 'notificationTimeElapsed', reason: 'RS-65' }),
   ] },
 
   { region: 'gesture', guard: 'isDocumentChangingPress', machine: 'pointerPressStateMachine', state: 'notPressed', scenes: [
@@ -864,15 +864,15 @@ const NULL_CASES: readonly (readonly [string, boolean, GuardCase])[] = [
   [
     '表に無い理由なら `null`',
     false,
-    { region: 'notices', guard: 'isHiddenReason', machine: 'noticeDisplayStateMachine', state: 'hidden', scenes: [
-      sc('a reason that is no row of T-233: noticeDisplay is null, not hide', {}, { type: 'noticeRaised', reason: 'not-a-reason', affectedCount: null, callerName: null }),
+    { region: 'notifications', guard: 'isHiddenReason', machine: 'notificationDisplayStateMachine', state: 'hidden', scenes: [
+      sc('a reason that is no row of T-233: notificationDisplay is null, not hide', {}, { type: 'notificationRaised', reason: 'not-a-reason', affectedCount: null, callerName: null }),
     ] },
   ],
   [
     '表に無い理由なら `null`',
     false,
-    { region: 'notices', guard: 'isTimedCard', machine: 'noticeDisplayStateMachine', state: 'shown', scenes: [
-      sc('a reason that is no row of T-233: noticeDisplay is null, not autoDismiss', shown({ reason: 'not-a-reason', affectedCount: null }), { type: 'noticeTimeElapsed', reason: 'not-a-reason' }),
+    { region: 'notifications', guard: 'isTimedCard', machine: 'notificationDisplayStateMachine', state: 'shown', scenes: [
+      sc('a reason that is no row of T-233: notificationDisplay is null, not autoDismiss', shown({ reason: 'not-a-reason', affectedCount: null }), { type: 'notificationTimeElapsed', reason: 'not-a-reason' }),
     ] },
   ],
 ]
@@ -892,7 +892,7 @@ describe('guardLanguage null rules, observed through advanceScreenSession: the c
 })
 
 describe('guardLanguage rules no cell can reach through a step, read by the test-side evaluator', () => {
-  const scope = (event: Loose): GuardScope => ({ region: 'notices', values: { currentNoticeDisplayState: { kind: 'hidden' }, currentChangeDeliveryState: { kind: 'idle' } }, event })
+  const scope = (event: Loose): GuardScope => ({ region: 'notifications', values: { currentNotificationDisplayState: { kind: 'hidden' }, currentChangeDeliveryState: { kind: 'idle' } }, event })
 
   it('"数の大小。どちらかが `null` なら偽": null > 0, 0 < null and null >= null are all false', () => {
     for (const condition of ['event.n > 0', '0 < event.n', 'event.n >= event.n', 'event.n <= 0']) {
@@ -900,14 +900,14 @@ describe('guardLanguage rules no cell can reach through a step, read by the test
     }
   })
 
-  it('"x が `null` なら `null`": noticeDisplayStateMachine.standing.length is null while hidden', () => {
-    expect(evaluateCondition('noticeDisplayStateMachine.standing.length == null', scope({}))).toBe(true)
-    expect(evaluateCondition('noticeDisplayStateMachine.standing.length == 1', scope({}))).toBe(false)
+  it('"x が `null` なら `null`": notificationDisplayStateMachine.standing.length is null while hidden', () => {
+    expect(evaluateCondition('notificationDisplayStateMachine.standing.length == null', scope({}))).toBe(true)
+    expect(evaluateCondition('notificationDisplayStateMachine.standing.length == 1', scope({}))).toBe(false)
   })
 
   it('"`null` を受けると空": reasonsOf, standingKeysOf and calendarDraftRefusals of null are empty lists', () => {
-    expect(evaluateCondition("reasonsOf(noticeDisplayStateMachine.standing) == []", scope({}))).toBe(true)
-    expect(evaluateCondition("standingKeysOf(noticeDisplayStateMachine.standing).length == 0", scope({}))).toBe(true)
+    expect(evaluateCondition("reasonsOf(notificationDisplayStateMachine.standing) == []", scope({}))).toBe(true)
+    expect(evaluateCondition("standingKeysOf(notificationDisplayStateMachine.standing).length == 0", scope({}))).toBe(true)
     expect(evaluateCondition('calendarDraftRefusals(null).length == 0', scope({}))).toBe(true)
   })
 
@@ -921,7 +921,7 @@ describe('guardLanguage rules no cell can reach through a step, read by the test
     expect(() => evaluateCondition('unknownFunction(1) == 1', scope({}))).toThrow(/not in guardLanguage/)
     expect(() => evaluateCondition('event.missing == 1', scope({}))).toThrow(/no field/)
     expect(() => evaluateCondition('noSuchMachine.carry == 1', scope({}))).toThrow(/no term/)
-    expect(() => evaluateCondition('noticeDisplayStateMachine.noSuchCarry == 1', scope({}))).toThrow(/carries/)
+    expect(() => evaluateCondition('notificationDisplayStateMachine.noSuchCarry == 1', scope({}))).toThrow(/carries/)
     expect(() => guardRegion('noSuchRegion')).toThrow()
   })
 })

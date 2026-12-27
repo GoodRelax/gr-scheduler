@@ -185,9 +185,9 @@ export const openThroughIc1 = async (
 }
 
 // Spec: NT-8
-// Why: the author reads a notice and presses its OK before the next step.
-export const dismissNotice = async (page: Page, reason: string): Promise<void> => {
-  const dismiss = page.locator('[data-notice-box~="' + reason + '"] button[data-notice]')
+// Why: the author reads a notification and presses its OK before the next step.
+export const dismissStandingNotification = async (page: Page, reason: string): Promise<void> => {
+  const dismiss = page.locator('[data-notification-box~="' + reason + '"] button[data-notification]')
   if ((await dismiss.count()) === 0) return
   await dismiss.first().click()
   await settle(page)

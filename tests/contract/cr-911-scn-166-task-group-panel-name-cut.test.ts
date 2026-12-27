@@ -43,7 +43,7 @@ const READINGS = {
   themeHue: 214,
   selectedTaskGroupIds: [],
   selectedResourceUids: [],
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: BOXES,
   scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },

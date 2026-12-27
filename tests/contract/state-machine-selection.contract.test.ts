@@ -108,7 +108,7 @@ const ROOT_VALUES: readonly Loose[] = [
   { chosenTaskGroups: ['group9'], chosenResources: [], copiedForPaste: { kind: 'taskGroup', taskGroupId: 'group9' } },
 ]
 
-const RUNGS = ['notice', 'textEntry', 'confirmation', 'surface', 'gesture', 'propertiesPanel', 'armed', 'selection', 'dualCursorMode', 'tooltip']
+const RUNGS = ['notification', 'textEntry', 'confirmation', 'surface', 'gesture', 'propertiesPanel', 'armed', 'selection', 'dualCursorMode', 'tooltip']
 
 // Why: the same-reference variants (PICKED, TASK_GROUPS, RESOURCES, COPIED) are what SF-3 is
 // about; a value equal in content but a fresh object is not asserted either way.

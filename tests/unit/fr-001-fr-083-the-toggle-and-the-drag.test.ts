@@ -21,12 +21,12 @@ import {
 import { screenEventFromInput } from '../../src/adapter/input-command-translator/screen-state-input'
 import type {
   DisplayLanguage,
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
 } from '../../src/adapter/screen-renderer/screen-renderer'
-import type { FieldEditNotice } from '../../src/adapter/screen-renderer/screen-surface'
+import type { FieldEditNotification } from '../../src/adapter/screen-renderer/screen-surface'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import type { Document } from '../../src/entity/document-model/document/document'
 import {
@@ -367,7 +367,7 @@ const partOf = (entrance: Entrance): ScreenPart =>
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   }) as unknown as ScreenPart
 
 interface Gesture {
@@ -625,14 +625,14 @@ function screenPane(language: DisplayLanguage): ScreenPane {
   const views: ScreenView[] = []
   let part: ScreenPart | null = null
   let textEntryStanding = false
-  // Why: IF-9's notices raised since the shell last read them, in order.
-  const pending: FieldEditNotice[] = []
+  // Why: IF-9's notifications raised since the shell last read them, in order.
+  const pending: FieldEditNotification[] = []
   const surface: ScreenSurface = {
     showScreenView: (view) => {
       views.push(view)
     },
     readFieldCommit: () => null,
-    readFieldEditNotices: () => pending.splice(0, pending.length),
+    readFieldEditNotifications: () => pending.splice(0, pending.length),
     readScreenPartAt: () => part,
   }
   return {
@@ -690,7 +690,7 @@ function emptyDocument(): Document {
 
 interface Stage {
   readonly loop: FrameLoop
-  notices(): readonly Notice[]
+  notifications(): readonly Notification[]
   // Why: armedText is read, not the row ID, because T-023b keeps row IDs off the
   // screen; it is all a person sees of the arm.
   armedText(): string | null
@@ -718,7 +718,7 @@ function stage(language: DisplayLanguage = 'ja'): Stage {
   pen.runAnimationFrames()
   return {
     loop,
-    notices: () => screen.last().notices,
+    notifications: () => screen.last().notifications,
     armedText: () => screen.last().commandPalette?.armedText ?? null,
     pressEntry: (entrance) => {
       screen.drawAt(partOf(entrance))
@@ -763,17 +763,17 @@ describe('FR-029 / table T-233: the press carries RS-53, which table T-233 does 
       const built = stage(language)
       built.pressEntry(RECTANGLE)
       built.pressGround(GROUND.x, GROUND.y)
-      const told = built.notices().map((one) => one.text)
+      const told = built.notifications().map((one) => one.text)
       expect(told).not.toContain(wordsOf(RS_53)[language])
       expect(told).not.toContain(wordsOf(RS_27)[language])
     })
   }
 
-  it('⭐ and RS-53 keeps NT-1 in table T-233 while the press puts no notice up', () => {
+  it('⭐ and RS-53 keeps NT-1 in table T-233 while the press puts no notification up', () => {
     const built = stage()
     built.pressEntry(RECTANGLE)
     built.pressGround(GROUND.x, GROUND.y)
-    expect(built.notices()).toEqual([])
+    expect(built.notifications()).toEqual([])
     expect(mannerOf(RS_53)).toBe('NT-1')
   })
 
@@ -792,7 +792,7 @@ describe('FR-029 / table T-233: the press carries RS-53, which table T-233 does 
     const built = stage()
     built.pressEntry(MILESTONE)
     built.pressGround(GROUND.x, GROUND.y)
-    expect(built.notices().length).toBe(0)
+    expect(built.notifications().length).toBe(0)
     expect(((built.loop.document().scheduleData as any).tasks ?? []).length).toBe(1)
     expect((built.loop.document().scheduleData as any).tasks[0].milestone).toBe(true)
   })
@@ -819,12 +819,12 @@ describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54'
     const tasks = (built.loop.document().scheduleData as any).tasks
     expect(tasks.length).toBe(1)
     expect(tasks[0].milestone).toBe(true)
-    expect(built.notices().length, 'the milestone press itself told nobody').toBe(0)
+    expect(built.notifications().length, 'the milestone press itself told nobody').toBe(0)
   })
 
   for (const language of ['ja', 'en'] as const) {
     it(`⭐⭐ THE DEFECT: the refusal is told RS-54's words and NOT RS-10's, in ${language}`, () => {
-      const told = shapeRefusedOnTheSelection(language).notices()
+      const told = shapeRefusedOnTheSelection(language).notifications()
       expect(told.length, 'FR-083: the refusal is told').toBe(1)
       expect(told[0]?.text).toBe(wordsOf(RS_54)[language])
       expect(told[0]?.text).not.toBe(wordsOf(RS_10)[language])
@@ -833,7 +833,7 @@ describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54'
 
   // Spec: IMPS-1893
   it('⭐ and it is told in NT-1s manner, the manner table T-233 writes RS-54 against', () => {
-    expect(shapeRefusedOnTheSelection().notices()[0]?.manner).toBe(mannerOf(RS_54))
+    expect(shapeRefusedOnTheSelection().notifications()[0]?.manner).toBe(mannerOf(RS_54))
   })
 
   // Spec: IMPS-1892
@@ -864,7 +864,7 @@ describe('FR-083 / table T-233: a shape the selection cannot take is told RS-54'
     expect(drawn.length, 'the drag drew no bar-shaped task to select').toBe(1)
     expect(drawn[0].milestone).not.toBe(true)
     built.pressEntry(CHEVRON)
-    expect(built.notices().length, 'a shape it CAN take was told as a refusal').toBe(0)
+    expect(built.notifications().length, 'a shape it CAN take was told as a refusal').toBe(0)
   })
 })
 

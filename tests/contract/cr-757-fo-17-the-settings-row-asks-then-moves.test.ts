@@ -162,8 +162,8 @@ describe(`WH-2 -- ${WH_2_RANGE}`, () => {
     ['a text that is not a date', 'next spring'],
   ])('%s (%s): RS-87 is told and the field holds nothing', async (_what, typed) => {
     const stage = await settledStage(WORKED(), typed)
-    const reasons = (stage.lastView().notices as unknown as readonly Loose[]).flatMap((one) =>
-      (one['raisedNotices'] as readonly Loose[]).map((raised) => raised['reason']),
+    const reasons = (stage.lastView().notifications as unknown as readonly Loose[]).flatMap((one) =>
+      (one['raisedNotifications'] as readonly Loose[]).map((raised) => raised['reason']),
     )
     expect(reasons).toContain('RS-87')
     expect(stage.shiftField().controls[0]?.text).toBe('')

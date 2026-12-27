@@ -257,7 +257,7 @@ function stage(settings: Readonly<Record<string, unknown>>): Stage {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       } as ScreenPart
       loop.receiveInput(pointer('down', PRESS_AT))
       loop.receiveInput(pointer('up', PRESS_AT))

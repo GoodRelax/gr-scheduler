@@ -337,7 +337,7 @@ describe('FR-028 -- a refusal is a value, and this entry never throws', () => {
 })
 
 
-describe('table T-037 -- the refusal carries what the notice needs', () => {
+describe('table T-037 -- the refusal carries what the notification needs', () => {
   it('holds every row of the fixed copy (one case walks both)', () => {
     for (const row of T_037_ROWS) {
       expect(row.holds(CLIPBOARD_FAULTS), `${row.id}: ${row.owes}`).toBe(true)
@@ -488,7 +488,7 @@ const EXPORT_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }

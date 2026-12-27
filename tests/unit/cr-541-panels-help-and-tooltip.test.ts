@@ -81,7 +81,7 @@ const READINGS = {
   selectedResourceUids: [],
   propertiesSubject: null,
   propertiesShowing: 'selection',
-  notices: [],
+  notifications: [],
   confirmation: null,
   taskGroupBoxes: [],
 } as unknown as ScreenViewReadings
@@ -215,7 +215,7 @@ function viewWith(part: Partial<ScreenView>): ScreenView {
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
     ...part,

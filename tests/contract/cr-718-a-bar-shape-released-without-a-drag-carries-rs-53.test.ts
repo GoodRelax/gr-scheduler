@@ -1,4 +1,4 @@
-// CR-718 spec-only cases: a bar shape pressed and released without a drag makes no task, carries RS-53, and stands no notice (FR-001 TC-8, FR-076).
+// CR-718 spec-only cases: a bar shape pressed and released without a drag makes no task, carries RS-53, and stands no notification (FR-001 TC-8, FR-076).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bare, specTable, unbroken } from './spec-table'
 import { DISPLAY_WORDS, pointerOf, taskGroupDocument, shell, type ShellBench } from '../unit/cr-541-stage'
 
-// Why: the shell sends every event to the session through advanceScreenSession (notices/noticeRaised, T-290); a hidden
+// Why: the shell sends every event to the session through advanceScreenSession (notifications/notificationRaised, T-290); a hidden
 // reason is raised and stands no card, so the raise is only visible on this seam.
 const seen = vi.hoisted(() => ({ raised: [] as string[] }))
 
@@ -17,7 +17,7 @@ vi.mock('../../src/use-case/advance-screen-session/advance-screen-session', asyn
   return {
     ...real,
     advanceScreenSession: (session: never, event: { type: string; reason?: string }) => {
-      if (event.type === 'noticeRaised' && typeof event.reason === 'string') seen.raised.push(event.reason)
+      if (event.type === 'notificationRaised' && typeof event.reason === 'string') seen.raised.push(event.reason)
       return (real.advanceScreenSession as (a: never, b: unknown) => unknown)(session, event)
     },
   }
@@ -115,13 +115,13 @@ describe('TC-8 -- a bar shape pressed and released without travel makes no task 
     expect(bench.loop.hasUnsavedEdits()).toBe(false)
   })
 
-  it(`${A_HIDDEN_REASON_STANDS_NO_CARD} -- no notice stands`, () => {
+  it(`${A_HIDDEN_REASON_STANDS_NO_CARD} -- no notification stands`, () => {
     const bench = emptyShell()
     bench.press(RECTANGLE.surface, RECTANGLE.row, null)
     bench.click(GROUND.x, GROUND.y)
     expect(seen.raised, 'premise: RS-53 was raised').toContain('RS-53')
-    expect(bench.notices(), THE_TEXT_DOES_NOT_DECIDE_AGAIN).toEqual([])
-    const said = bench.notices().join(' | ')
+    expect(bench.notifications(), THE_TEXT_DOES_NOT_DECIDE_AGAIN).toEqual([])
+    const said = bench.notifications().join(' | ')
     for (const specTableRowId of ['RS-53', 'RS-27', 'RS-10', 'RS-15']) {
       for (const language of ['ja', 'en'] as const) {
         expect(said.includes(wordsOf(specTableRowId)[language]), `${specTableRowId} words (${language}) are not on the screen`).toBe(false)
@@ -140,7 +140,7 @@ describe('controls -- the same shell raises RS-53 for nothing but the click', ()
     bench.send(pointerOf('up', FAR_GROUND.x, FAR_GROUND.y))
     expect(tasksOf(bench), 'a task was made by the drag').toHaveLength(1)
     expect(seen.raised.slice(raisedBefore)).not.toContain('RS-53')
-    expect(bench.notices()).toEqual([])
+    expect(bench.notifications()).toEqual([])
   })
 
   it(`${A_MILESTONE_IS_PLACED_BY_A_PRESS_ALONE} -- a milestone press makes a task and raises no RS-53`, () => {
@@ -151,6 +151,6 @@ describe('controls -- the same shell raises RS-53 for nothing but the click', ()
     expect(tasksOf(bench), 'a milestone was made by the press').toHaveLength(1)
     expect(tasksOf(bench)[0].milestone).toBe(true)
     expect(seen.raised.slice(raisedBefore)).not.toContain('RS-53')
-    expect(bench.notices()).toEqual([])
+    expect(bench.notifications()).toEqual([])
   })
 })

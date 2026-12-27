@@ -125,7 +125,7 @@ describe('ValidateImportedDocument (UF-22) -- DFC-577, IV-21 on the import path'
     expect(verdict.ok).toBe(false)
     const breach = refusalsOf(verdict).find((one) => one.rule === 'IV-21')
     expect(breach, JSON.stringify(refusalsOf(verdict))).toBeDefined()
-    expect(breach?.notice).toBe('NT-1')
+    expect(breach?.notification).toBe('NT-1')
     expect(typeof breach?.what).toBe('string')
     expect(breach?.what.length).toBeGreaterThan(0)
   })

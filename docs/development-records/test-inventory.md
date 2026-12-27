@@ -145,7 +145,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/cr-624-a-rested-hint-names-its-holder.test.ts` | anchorKey (pure), baselineHint (pure), deadlineHint (pure), guideCursorLabelOf (pure), keepTooltipsInside (non-pure), regionsFromScreen (pure), tooltipElement (non-pure), tooltipMarksOf (pure), tooltipsFromScreenView (pure) | - | T-023d |
 | `tests/unit/cr-628-the-branding-seat.test.ts` | appHeaderStyle (pure), brandingPlaceOf (pure), chromeScaledPx (pure), fillAppHeader (non-pure), themeStyle (pure) | - | 16 rows |
 | `tests/unit/cr-631-parent-task-resolutions-and-arrows.test.ts` | diagnoseDelay (pure), emptySelection (pure), parentTaskResolutionsOf (pure), selectionWith (pure), workingCalendarOf (pure) | yes | FR-135, T-318 |
-| `tests/unit/cr-631-wbs-parent-hits-and-hands.test.ts` | advanceScreenSession (pure), armedByEntry (pure), commandFromInput (pure), emptySelection (pure), grabSizesOf (pure), isParentPickingCtrlClick (pure), itemAtPointer (untagged), itemsInMarquee (pure), noticeReasonOfRefusals (pure), parentTaskResolutionsOf (pure), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | FR-135, T-023a, T-023b, T-023c, T-023d, T-351 |
+| `tests/unit/cr-631-wbs-parent-hits-and-hands.test.ts` | advanceScreenSession (pure), armedByEntry (pure), commandFromInput (pure), emptySelection (pure), grabSizesOf (pure), isParentPickingCtrlClick (pure), itemAtPointer (untagged), itemsInMarquee (pure), notificationReasonOfRefusals (pure), parentTaskResolutionsOf (pure), pressedRowOf (pure), selectionFromInput (pure), selectionOfAll (pure) | - | FR-135, T-023a, T-023b, T-023c, T-023d, T-351 |
 | `tests/unit/cr-631-wbs-parent-palette-chooser-and-picture.test.ts` | advanceScreenSession (pure), choiceStepOf (pure), commandPaletteFromSession (pure), confirmationFromSession (pure), drawnSettingsOf (pure), emptySelection (pure), grabSizesOf (pure), isMixedParentPick (pure), itemAtPointer (untagged), parentTaskHoldOf (non-pure), parentTaskParts (pure), pointerImageOf (pure), pointerRowOf (pure), selectionOfAll (pure), selectionOfParentChoice (pure) | - | FR-135, T-076, T-109, T-234, T-269, T-280, T-351 |
 | `tests/unit/cr-644-the-lag-is-stored-in-tenths-of-a-minute-and-shown-in-working-days.test.ts` | diagnoseDelay (pure), documentFromJson (pure), editDependency (pure), workingCalendarOf (pure) | yes | FR-009, FR-054, T-075, T-209, T-213, T-314, T-375 |
 | `tests/unit/cr-645-a-grs-json-read-recounts-the-percent-complete.test.ts` | blankTaskStyle (pure), documentFromEmbeddedHtml (pure), documentFromJson (pure), documentFromMspdi (pure), frameLoop (non-pure), jsonFromDocument (pure), mspdiFromDocument (pure) | - | FR-011, FR-012, FR-021, FR-054, FR-100, T-024a, T-036, T-103, T-233, T-350 |
@@ -348,7 +348,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-105-fill-task-group-title-tree.test.ts` | fillTaskGroupTitleTree (non-pure), taskGroupTitleTreeHoldsOf (pure) | - | FR-098 |
 | `tests/unit/uf-123-session-effects.test.ts` | runSessionEffects (non-pure), unwiredEffect (pure) | - | FR-088, FR-156, FR-157, T-280, T-286, T-289, T-290, T-292, T-293 |
 | `tests/unit/uf-161-an-unmoved-view-hands-back-the-same-settings.test.ts` | heldViewPlaceOf (non-pure), isSameSettingsApartFrom (pure), regionsFromScreen (pure) | - | 3 rows |
-| `tests/unit/uf-165-png-or-notice.test.ts` | pngOrNotice (non-pure) | - | FR-025, FR-080, T-233 |
+| `tests/unit/uf-165-png-or-notification.test.ts` | pngOrNotification (non-pure) | - | FR-025, FR-080, T-233 |
 | `tests/unit/uf-165-tell-unlisted.test.ts` | tellUnlisted (non-pure) | - | 2 rows |
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | answerRelayedCall (non-pure) | - | T-107 |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | agentApiRelayLinkOf (non-pure), wireAgentApiRelayLink (non-pure) | - | T-077 |
@@ -366,8 +366,8 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-239-document-write-gate.test.ts` | documentHolderOf (non-pure), emptySelection (pure), pruneChoiceTo (non-pure), replaceHeldDocument (non-pure), replaceHeldDocumentAt (non-pure), selectionWith (pure), settingsLimitsOf (semi-pure-mutable), writeDocument (non-pure) | - | FR-031, FR-052, FR-100, T-230, T-233, T-280, T-293 |
 | `tests/unit/uf-239-write-scroll-place.test.ts` | planDocumentChange (pure), writeScrollPlace (non-pure) | - | 8 rows |
 | `tests/unit/uf-24-25.test.ts` | changeNoticeFor (pure), emptyChangeWatchers (pure), notifyChangeWatchers (non-pure), unwatchChanges (non-pure), watchChanges (non-pure) | - | FR-063, T-035, T-063 |
-| `tests/unit/uf-240-frame-run.test.ts` | ask (non-pure), beneathAndMarqueeOverlayShowerOf (non-pure), drawnPictureHoldOf (non-pure), frameLoop (non-pure), frameValuesHoldOf (non-pure), isSizeSettled (pure), owedOnNextFrameHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNoticesHoldOf (non-pure) | - | NFR-002, NFR-003, NFR-010, NFR-011, T-068, T-078 |
-| `tests/unit/uf-241-export-scene.test.ts` | beneathAndMarqueeOverlayShowerOf (non-pure), drawnPictureHoldOf (non-pure), exportScene (semi-pure-mutable), frameValuesHoldOf (non-pure), owedOnNextFrameHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNoticesHoldOf (non-pure) | - | FR-080 |
+| `tests/unit/uf-240-frame-run.test.ts` | ask (non-pure), beneathAndMarqueeOverlayShowerOf (non-pure), drawnPictureHoldOf (non-pure), frameLoop (non-pure), frameValuesHoldOf (non-pure), isSizeSettled (pure), owedOnNextFrameHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNotificationsHoldOf (non-pure) | - | NFR-002, NFR-003, NFR-010, NFR-011, T-068, T-078 |
+| `tests/unit/uf-241-export-scene.test.ts` | beneathAndMarqueeOverlayShowerOf (non-pure), drawnPictureHoldOf (non-pure), exportScene (semi-pure-mutable), frameValuesHoldOf (non-pure), owedOnNextFrameHoldOf (non-pure), runFrame (non-pure), shownTooltipAndNotificationsHoldOf (non-pure) | - | FR-080 |
 | `tests/unit/uf-244-default-browser.test.ts` | browserToolOf (pure), openPageResultOf (non-pure) | - | 4 rows |
 | `tests/unit/uf-246-text-entry-surfaces.test.ts` | advanceScreenSession (pure) | yes | 10 rows |
 | `tests/unit/uf-257-web-socket-link.test.ts` | closeWebSocket (non-pure), openWebSocket (non-pure), receiveChunk (non-pure), sendPing (non-pure), sendText (non-pure) | - | 2 rows |
@@ -947,7 +947,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/state-machine-file-flow.contract.test.ts` | 5 | FR-022, FR-023, FR-153, FR-155, FR-382 | VT-2 | T-250, T-290 | MG-9a, MG-11, MG-14, NT-7, OP-2, OP-3, OP-15, QN-1, QN-4, QN-5, QN-11, RS-27, RS-73, RS-114, SD-1, SD-3, SF-3, SS-5, SX-3, U-62, UN-21 | - | - | - | - |
 | `tests/contract/state-machine-gesture.contract.test.ts` | 6 | FR-018 | VT-2 | T-023a, T-027, T-250, T-289 | AG-9, IC-12, IC-13, IC-14, IC-15, PTD-1, PTD-2, PTD-3, PTD-7, S-172, SD-3, SF-3, SS-5, UN-1, UN-2, UN-4, UN-5, UN-8, UN-9, UN-16 | - | - | 2: DFC-687, DFC-687 | - |
 | `tests/contract/state-machine-interaction-record.contract.test.ts` | 14 | FR-102, NFR-010 | VT-2 | T-295 | IC-76, RS-15, S-206, SD-3, SD-5, SF-3, SS-6 | - | - | - | - |
-| `tests/contract/state-machine-notices.contract.test.ts` | 8 | - | VT-2 | T-233, T-250, T-286 | AG-12, NT-3, NT-8, RS-106, RS-107, SD-3, SF-3, SS-5, SS-6 | - | - | - | - |
+| `tests/contract/state-machine-notifications.contract.test.ts` | 8 | - | VT-2 | T-233, T-250, T-286 | AG-12, NT-3, NT-8, RS-106, RS-107, SD-3, SF-3, SS-5, SS-6 | - | - | - | - |
 | `tests/contract/state-machine-screen-values.contract.test.ts` | 38 | FR-016, FR-036, FR-038, FR-072, FR-088, FR-156, FR-157, FR-159 | VT-2 | T-250, T-280, T-283, T-330, T-332 | AR-2, AR-3, EL-16, FO-14, HN-2, HN-4, HN-5, HN-6, IC-52, IN-4, OP-3, RG-3, RG-16, RO-1, RS-27, S-65, S-99g, S-434, S-435, SD-1, SD-3, SF-3, SH-1, SH-2, SH-5, SJ-3, SV-2, SV-14, TV-8, U-30, U-54, U-56, U-60, U-61, WB-1, WB-3, WC-10, WC-11 | - | - | - | - |
 | `tests/contract/state-machine-selection.contract.test.ts` | 8 | FR-085, FR-091 | VT-2 | T-023c, T-250, T-293 | IN-4, SD-3, SD-5, SF-3, SK-19, SL-7b, SP-1, SP-2, SP-3, SP-4, SS-5 | - | - | - | - |
 | `tests/contract/state-machine-unsaved-edits.contract.test.ts` | 13 | FR-095, FR-100, FR-155 | VT-2 | T-290 | OP-3, QN-5, SD-3, SD-5, SS-5, SX-3 | - | - | - | - |
@@ -993,7 +993,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-460-task-group-name-cut.test.ts` | 2 | FR-085 | - | T-460 | - | - | - | - | - |
 | `tests/contract/t-643-t-644-assignee-and-percent-label.test.ts` | 4 | FR-059, FR-090, FR-340 | - | T-643, T-644 | AS-2, AT-88 | - | - | - | - |
 | `tests/contract/t-650-the-export-is-the-screen-shrunk.contract.test.ts` | 5 | - | - | T-076, T-650, T-651 | EP-16, IO-6 | - | - | - | - |
-| `tests/contract/t-664-a-fixed-span-export-raises-no-notice.contract.test.ts` | 1 | - | - | T-664 | - | - | - | - | - |
+| `tests/contract/t-664-a-fixed-span-export-raises-no-notification.contract.test.ts` | 1 | - | - | T-664 | - | - | - | - | - |
 | `tests/contract/t-665-a-new-document-clears-the-file-status.contract.test.ts` | 1 | - | - | T-665 | HS-5, IC-98 | - | - | - | - |
 | `tests/contract/t-670-the-prompt-carries-nothing-of-the-open-document.contract.test.ts` | 1 | - | - | T-670 | IC-115 | - | - | - | - |
 | `tests/contract/t-671-the-legal-row-rule.contract.test.ts` | 2 | - | - | T-206, T-236, T-671 | S-149, S-437 | - | - | - | - |
@@ -1014,7 +1014,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/w3-t3-settings-panel-span-status-date-and-scale-fields.test.ts` | 10 | FR-039, FR-046, FR-072 | - | T-104, T-108, T-202, T-369 | FO-2, FO-7, FO-9, FO-10, K-141, K-142, S-234 | - | - | - | - |
 | `tests/contract/w3-t3-the-image-prompt-follows-the-screen-language.test.ts` | 3 | FR-068 | - | - | - | - | - | - | - |
 | `tests/contract/w3-t4-a-child-descendant-is-never-a-parent-candidate.test.ts` | 3 | FR-135 | - | T-318 | IP-1, IP-3, IP-4, PI-1 | - | - | - | - |
-| `tests/contract/w3-t4-a-failure-notice-says-what-to-do-next.test.ts` | 4 | FR-076 | - | T-037, T-233 | NT-3a | - | - | - | - |
+| `tests/contract/w3-t4-a-failure-notification-says-what-to-do-next.test.ts` | 4 | FR-076 | - | T-037, T-233 | NT-3a | - | - | - | - |
 | `tests/contract/w3-t4-a-merge-tells-no-reason-with-a-zero-count.test.ts` | 3 | FR-056 | - | T-032, T-233 | MG-14, NT-9, RS-71, RS-72, RS-73 | - | - | - | - |
 | `tests/contract/w3-t4-a-same-day-finish-to-start-is-no-contradiction.test.ts` | 5 | FR-054, FR-131 | - | T-310 | AM-19, AT-46, ND-3, PI-1, VC-15 | - | - | - | - |
 | `tests/contract/w3-t4-a-save-stamps-the-bytes-not-the-open-document.test.ts` | 2 | FR-101 | - | T-341 | AT-140, HS-11 | - | - | - | - |
@@ -1161,7 +1161,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/press/press-a3-time-snap.test.ts` | 5 | FR-046, FR-103, FR-107 | - | T-378 | CU-3, CY-5, GA-5, GO-9, MK-13, MK-16, PTD-7, SG-1, SG-2 | - | - | - | - |
 | `tests/system/press/press-a3-tree-drag.test.ts` | 4 | UC-002 | - | T-206 | HF-6, HF-15, HM-3a, HM-6, S-213, S-599, S-620 | - | - | - | - |
 | `tests/system/press/press-a4-holiday-settings.test.ts` | 3 | FR-088 | - | T-206, T-257 | IC-138, MK-5, NT-8, RR-1, RR-2, RR-3, RR-4, RR-5, RR-6, RS-82, RS-89, S-240, S-241, UN-13, WB-9, WC-2, WC-7, WC-8, WC-10 | - | - | - | - |
-| `tests/system/press/press-a4-notices.test.ts` | 4 | FR-076 | - | T-206, T-214 | AG-9, IN-1, IV-2, IV-12, IV-14, NT-2, NT-3, NT-8, NT-9, RS-82, RS-86, RS-87, WS-2 | - | - | - | - |
+| `tests/system/press/press-a4-notifications.test.ts` | 4 | FR-076 | - | T-206, T-214 | AG-9, IN-1, IV-2, IV-12, IV-14, NT-2, NT-3, NT-8, NT-9, RS-82, RS-86, RS-87, WS-2 | - | - | - | - |
 | `tests/system/press/press-a4-settings.test.ts` | 29 | FR-006, FR-038, FR-041, FR-052, FR-055, FR-072, FR-153, FR-156, FR-157, FR-159 | - | T-104, T-206, T-305, T-345, T-367, T-368, T-369, T-376, T-380 | AG-9, AV-4, CM-111, FO-1, FO-10, FO-12, FO-14, FO-16, FO-17, FX-1, FX-2, FX-3, FX-4, FX-5, FX-6, GR-22, IC-10, IC-17, IC-20, IC-21, IC-52, IC-100, IC-162, K-60, K-140, NT-7, PF-8, QN-11, QN-14, QN-15, RN-1, RN-3, RN-8, RS-58, RS-74, S-171, S-368, S-533, TX-11, UF-159, UN-8, UN-13, WF-1, WF-4, WH-1, WH-2, WH-4, WH-12, WP-1, WP-3, WP-5, WP-6, WS-2, ZN-35 | - | - | - | - |
 | `tests/system/press/press-a4-view-state.test.ts` | 2 | FR-024, FR-095 | - | T-050, T-206 | AT-153, BK-2, BK-5, BT-4, CD-6, HF-20, OP-10, QN-10, S-134, S-268, S-534, UN-14 | - | - | - | - |
 | `tests/system/press/press-a5-about-page.test.ts` | 1 | FR-036 | - | - | S-583 | - | - | - | - |
@@ -1526,7 +1526,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-105-fill-task-group-title-tree.test.ts` | 3 | FR-098 | - | - | HF-19, U-22, UF-105 | - | - | - | - |
 | `tests/unit/uf-123-session-effects.test.ts` | 10 | FR-088, FR-156, FR-157 | - | T-280, T-286, T-289, T-290, T-292, T-293 | AG-14, DC-9, SD-5, UF-123 | - | - | - | - |
 | `tests/unit/uf-161-an-unmoved-view-hands-back-the-same-settings.test.ts` | 6 | - | - | - | CE-3, OP-10, UF-161 | - | - | - | - |
-| `tests/unit/uf-165-png-or-notice.test.ts` | 6 | FR-025, FR-080 | - | T-233 | IO-4, IO-6, RS-42, RS-43, S-81, S-217, UF-165 | - | - | - | - |
+| `tests/unit/uf-165-png-or-notification.test.ts` | 6 | FR-025, FR-080 | - | T-233 | IO-4, IO-6, RS-42, RS-43, S-81, S-217, UF-165 | - | - | - | - |
 | `tests/unit/uf-165-tell-unlisted.test.ts` | 4 | - | - | - | RS-15, UF-165 | - | - | - | - |
 | `tests/unit/uf-185-uf-188-relay-page-side.test.ts` | 15 | - | - | T-107 | AG-9a, AG-12, AM-25, ED-2, UF-185, UF-188 | - | - | - | - |
 | `tests/unit/uf-188-agent-api-relay-wiring.test.ts` | 7 | - | - | T-077 | AG-12, AG-14, RS-107, UF-188 | - | - | - | - |

@@ -80,7 +80,7 @@ function viewWith(frame: ScreenView['frame']): ScreenView {
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }

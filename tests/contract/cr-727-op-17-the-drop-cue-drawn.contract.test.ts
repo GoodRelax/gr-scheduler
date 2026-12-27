@@ -276,33 +276,33 @@ function fontDeclarationsOn(built: Stage, text: FakeElement): readonly string[] 
 }
 
 describe(`FR-087 OP-17 -- ${OP_17_SAME_TYPE}`, () => {
-  it('the cue words declare the same font properties as the words of a notice', () => {
+  it('the cue words declare the same font properties as the words of a notification', () => {
     const noticed = surfaceUnder(THEMES[0] as ScreenTheme)
     const view = viewOf(emptyScreenSession)
     noticed.built.surface?.showScreenView({
       ...view,
-      notices: [
+      notifications: [
         {
           manner: 'NT-1',
           mannerText: 'Not accepted',
-          text: 'NOTICE-WORDS',
+          text: 'NOTIFICATION-WORDS',
           nextSteps: [],
           affectedCount: null,
           dismissText: 'Close',
           dismissKey: 'Enter',
-          raisedNotices: [],
+          raisedNotifications: [],
         },
       ],
     } as never)
-    const noticeText = selfAndDescendants(byRole(noticed.built.root(), 'Notification Area')[0] as FakeElement).find(
-      (one) => one.children.every((child) => textOf(child) === '') && textOf(one) === 'NOTICE-WORDS',
+    const notificationText = selfAndDescendants(byRole(noticed.built.root(), 'Notification Area')[0] as FakeElement).find(
+      (one) => one.children.every((child) => textOf(child) === '') && textOf(one) === 'NOTIFICATION-WORDS',
     )
-    expect(noticeText, 'premise: the notice words are drawn').toBeDefined()
+    expect(notificationText, 'premise: the notification words are drawn').toBeDefined()
 
     const { built, show } = surfaceUnder(THEMES[0] as ScreenTheme)
     show(shownSession())
     const words = wordsUnder(cueOf(built))[0] as FakeElement
-    expect(fontDeclarationsOn(built, words)).toEqual(fontDeclarationsOn(noticed.built, noticeText as FakeElement))
+    expect(fontDeclarationsOn(built, words)).toEqual(fontDeclarationsOn(noticed.built, notificationText as FakeElement))
   })
 })
 

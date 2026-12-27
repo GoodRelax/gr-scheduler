@@ -383,7 +383,7 @@ describe('T-751 -- the four places read the same sentence', () => {
     en: 'The parent is finished but a child is not (Actual Finish: 2027/05/21; Child Tasks: Implement (UID 5))',
   }
 
-  it.each(LANGUAGES)('%s: the reason, the finding of a fix proposal and of the fix log, the refusal notice, the copy and the .tsv', (language) => {
+  it.each(LANGUAGES)('%s: the reason, the finding of a fix proposal and of the fix log, the refusal notification, the copy and the .tsv', (language) => {
     const document = documentOf(
       [
         { uid: 2, name: 'P', start: S('05-10'), finish: F('05-21'), actualStart: S('05-10'), actualFinish: F('05-21'), percentComplete: 100 },
@@ -412,7 +412,7 @@ describe('T-751 -- the four places read the same sentence', () => {
     expect(reasonsOf(language, report, schedule).some((cell) => cell.includes(sentence)), 'the reason').toBe(true)
     expect(viewOn('proposals')?.rows.some((one) => one.cells.includes(sentence)), 'the fix proposal').toBe(true)
     expect(viewOn('log')?.rows.some((one) => one.cells.includes(sentence)), 'the fix log').toBe(true)
-    expect(JSON.stringify(viewOn('proposals')), 'the refusal notice').toContain(`${sentence} / P`)
+    expect(JSON.stringify(viewOn('proposals')), 'the refusal notification').toContain(`${sentence} / P`)
     const markdown = delayDiagnosisReportMarkdownOf(windowOn('proposals'), NO_VIEW, report, schedule, language, { documentName: 'D', madeAt: '' }, tables)
     expect(markdown.split(sentence).length - 1, 'the copy and the export: the reason and the two fix tables').toBe(3)
     expect(delayFixLogTsvOf(windowOn('log'), report, schedule, language, tables), 'the .tsv').toContain(sentence)

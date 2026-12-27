@@ -97,7 +97,7 @@ describe('FR-091 -- one Enter closes and clears only for a name just created', (
     const panel = stage.lastView().propertiesPanel
     const nameField = panel?.fields.find((one) => one.controls.some((control) => control.key.column === 'name'))
     const control = nameField?.controls.find((one) => one.key.column === 'name')
-    expect(control, `premise: the panel shows the name field of the picked task: ${JSON.stringify(panel)} ${JSON.stringify(pickedItems(stage))} ${JSON.stringify(stage.lastView().notices)}`).toBeDefined()
+    expect(control, `premise: the panel shows the name field of the picked task: ${JSON.stringify(panel)} ${JSON.stringify(pickedItems(stage))} ${JSON.stringify(stage.lastView().notifications)}`).toBeDefined()
     stage.beginEditing(nameField?.row ?? '')
     await stage.press({ kind: 'key', key: 'x', modifiers: { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false } })
     stage.commitNext({ row: nameField?.row ?? '', key: control?.key, text: 'renamed later' } as unknown as FieldCommit)

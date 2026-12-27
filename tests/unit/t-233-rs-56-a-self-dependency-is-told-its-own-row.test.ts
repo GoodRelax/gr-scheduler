@@ -68,7 +68,7 @@ const ENTRANCE_PART = {
   taskGroupId: null,
   resourceUid: null,
   dividerPanel: null,
-  noticeDismissKey: null,
+  notificationDismissKey: null,
 } as unknown as ScreenPart
 
 const TEMPLATE_PATH = join(
@@ -136,7 +136,7 @@ interface Stage {
   armDependencyLine(): void
   bars(): readonly { readonly uid: number; readonly box: Box }[]
   drag(from: { x: number; y: number }, to: { x: number; y: number }): void
-  notices(): readonly { readonly text: string; readonly manner: string }[]
+  notifications(): readonly { readonly text: string; readonly manner: string }[]
   dependencyCount(): number
 }
 
@@ -193,7 +193,7 @@ function stage(): Stage {
       send(pointer('down', from.x, from.y))
       send(pointer('up', to.x, to.y))
     },
-    notices: () => (views[views.length - 1]?.notices ?? []) as any,
+    notifications: () => (views[views.length - 1]?.notifications ?? []) as any,
     dependencyCount: () =>
       (loop.document().scheduleData.tasks ?? []).reduce((sum, one) => sum + (one.predecessorLinks ?? []).length, 0),
   }
@@ -233,7 +233,7 @@ describe('table T-037 / T-233: a dependency drawn onto its own task is told RS-5
     )
 
     expect(one.dependencyCount(), 'FR-009 (MUST NOT): nothing was written').toBe(before)
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf(RS_56).ja)
     expect(told[0]?.text).not.toBe(wordsOf(RS_10).ja)
@@ -258,7 +258,7 @@ describe('table T-037 / T-233: a dependency drawn onto its own task is told RS-5
     )
 
     expect(one.dependencyCount(), 'the write landed').toBe(before + 1)
-    expect(one.notices().length).toBe(0)
+    expect(one.notifications().length).toBe(0)
   })
 
   // Spec: SCN-15
@@ -281,13 +281,13 @@ describe('table T-037 / T-233: a dependency drawn onto its own task is told RS-5
     }
     one.drag(from, into)
     const written = one.dependencyCount()
-    expect(one.notices().length, 'the first line landed').toBe(0)
+    expect(one.notifications().length, 'the first line landed').toBe(0)
 
     // Step: the same line again is FR-009's second prohibition, which T-233 gives no row.
     one.drag(from, into)
 
     expect(one.dependencyCount(), 'FR-009 (MUST NOT): nothing was written twice').toBe(written)
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf(RS_10).ja)
     expect(told[0]?.text).not.toBe(wordsOf(RS_56).ja)
@@ -306,13 +306,13 @@ describe('table T-037 / T-233: a dependency drawn onto its own task is told RS-5
     // Step: finish to start makes the first line.
     one.drag(sideOf(first, 0.75), sideOf(second, 0.25))
     const written = one.dependencyCount()
-    expect(one.notices().length, 'premise: the first line landed').toBe(0)
+    expect(one.notifications().length, 'premise: the first line landed').toBe(0)
 
     // Step: finish to finish is another kind between the same predecessor and successor.
     one.drag(sideOf(first, 0.75), sideOf(second, 0.75))
 
     expect(one.dependencyCount(), 'FR-009 DN-2 (MUST NOT): no second dependency between the two').toBe(written)
-    const told = one.notices()
+    const told = one.notifications()
     expect(told.length, 'FR-076 (MUST): the refusal is told').toBe(1)
     expect(told[0]?.text).toBe(wordsOf(RS_10).ja)
   })

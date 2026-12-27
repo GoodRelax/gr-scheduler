@@ -21,12 +21,12 @@ import {
   SEAM_ABSENT_REASON,
   STACK_SAFETY_CAP_REASON,
   discardQuestionOf,
-  noticeReasonOfRefusals,
+  notificationReasonOfRefusals,
   type FileFlowImportAnswer,
   type FileFlowOpenRoute,
   type FileFlowWriteForm,
   type FileOperationState,
-  type NoticeReason,
+  type NotificationReason,
   type SessionEffect,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
@@ -68,7 +68,7 @@ import type {
 import { isSizeSettled } from './frame-run'
 import { DOCUMENT_EDIT_APPLIED, EDITED_BY_SCREEN } from './document-write-gate'
 import { readInstantOfWrite, readLocalMoment } from './clock-readers'
-import { NOTICE_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notices-and-questions'
+import { NOTIFICATION_REASON_OF_RASTER_FAULT, overwriteQuestionAskersOf } from './outcome-notifications-and-questions'
 import { openDocumentIntoHold, reopenDocumentIntoHold, unusableMspdiValueHoldOf } from './document-open-flow'
 import type { HeldViewPlace } from './view-place'
 import { writePageLog } from './page-log'
@@ -94,21 +94,21 @@ export const EXPORT_CHOOSER_ROW = 'U-54'
 
 export type IncomingFile = Extract<FileOperationState, { readonly kind: 'awaitingOpenChoice' }>['incomingFile']
 
-const READING_BROKE_REASON: NoticeReason = 'RS-75'
+const READING_BROKE_REASON: NotificationReason = 'RS-75'
 
-const WRITING_BROKE_REASON: NoticeReason = 'RS-76'
+const WRITING_BROKE_REASON: NotificationReason = 'RS-76'
 
-const WORK_NOT_REWRITTEN_REASON: NoticeReason = 'RS-77'
+const WORK_NOT_REWRITTEN_REASON: NotificationReason = 'RS-77'
 
-export const UNLISTED_REASON: NoticeReason = 'RS-15'
+export const UNLISTED_REASON: NotificationReason = 'RS-15'
 
 type EmbeddedHtmlFaultReason = Exclude<
   Awaited<ReturnType<typeof exportEmbeddedHtml>>,
   { readonly ok: true }
 >['fault']['reason']
 
-const NOTICE_REASON_OF_EMBEDDED_HTML_FAULT: Readonly<
-  Record<EmbeddedHtmlFaultReason, NoticeReason>
+const NOTIFICATION_REASON_OF_EMBEDDED_HTML_FAULT: Readonly<
+  Record<EmbeddedHtmlFaultReason, NotificationReason>
 > = {
   appShellUnavailable: 'RS-15',
   unusableElementId: 'RS-42',
@@ -167,8 +167,8 @@ function pageWrittenVersions(): WrittenVersions {
 // Spec: IMPS-1126
 // Why: the MSPDI codec words its notices for a reader, not by a row of table T-220, so they share RS-15.
 /** @purity non-pure */
-export function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, count: number): void {
-  if (count > 0) hands.raiseNotice(UNLISTED_REASON, count > 1 ? count : null)
+export function tellUnlisted(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, count: number): void {
+  if (count > 0) hands.raiseNotification(UNLISTED_REASON, count > 1 ? count : null)
 }
 
 export type DocumentFileFlowHands = Pick<
@@ -184,7 +184,7 @@ export type DocumentFileFlowHands = Pick<
   | 'ask'
   | 'sendFromFlow'
   | 'endFileOperation'
-  | 'raiseNotice'
+  | 'raiseNotification'
   | 'raiseFileFault'
   | 'replaceHeldDocument'
   | 'settingsLimitsOf'
@@ -267,7 +267,7 @@ function firstRefusedFixRow(
   for (const row of fixBundle) {
     for (const command of delayFixCommands([row])) {
       const result = editDocument(held, command, limits, DEFAULT_TASK_GROUP_NAME)
-      if (!result.ok) return { kind: 'refused', row, reason: noticeReasonOfRefusals(result.refusals) }
+      if (!result.ok) return { kind: 'refused', row, reason: notificationReasonOfRefusals(result.refusals) }
       held = result.document
     }
   }
@@ -404,7 +404,7 @@ export function documentFileFlowOf(
     void opening
       .catch(/** @purity non-pure */ (error: unknown) => {
         writePageLog('error', 'reading a document file broke', error)
-        hands.raiseNotice(READING_BROKE_REASON, null)
+        hands.raiseNotification(READING_BROKE_REASON, null)
       })
       .finally(() => hands.endFileOperation(DOCUMENT_OPEN_FAILED))
   }
@@ -421,7 +421,7 @@ export function documentFileFlowOf(
     void documentFileWriting(hands, flow, store, { asked, began }, writeForm)
       .catch(/** @purity non-pure */ (error: unknown) => {
         writePageLog('error', 'writing a document file broke', error)
-        hands.raiseNotice(WRITING_BROKE_REASON, null)
+        hands.raiseNotification(WRITING_BROKE_REASON, null)
       })
       .finally(() => hands.endFileOperation(DOCUMENT_FILE_WRITE_ENDED))
   }
@@ -582,7 +582,7 @@ async function exportHeldDocumentToFile(
   const saving = await saveDocumentFile(store, chosenFileSave(flow, picture.content, project, form))
   if (saving.ok) {
     // Trap: leave stackSafetyCapToldFor alone; it is the frame's, and touching it silences the screen.
-    if (picture.capStopTaskGroupId !== null) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
+    if (picture.capStopTaskGroupId !== null) hands.raiseNotification(STACK_SAFETY_CAP_REASON, null)
     if (form === 'IO-1') tellMspdiWritten(hands, written, exported)
     return
   }
@@ -591,10 +591,10 @@ async function exportHeldDocumentToFile(
 
 // Spec: EX-3, EX-6, EX-18, EX-20, RS-77, RS-15, RS-108
 /** @purity non-pure */
-function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, written: Document, exported: ExportedText | null): void {
-  if (holdsWorkValues(written)) hands.raiseNotice(WORK_NOT_REWRITTEN_REASON, null)
+function tellMspdiWritten(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, written: Document, exported: ExportedText | null): void {
+  if (holdsWorkValues(written)) hands.raiseNotification(WORK_NOT_REWRITTEN_REASON, null)
   tellUnlisted(hands, exported?.unlistedNoticeCount ?? 0)
-  if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotice('RS-108', exported?.leftOutCount ?? null)
+  if ((exported?.leftOutCount ?? 0) > 0) hands.raiseNotification('RS-108', exported?.leftOutCount ?? null)
 }
 
 // Spec: IO-3, IO-4, IO-7, ST-7, IX-6, IX-7
@@ -623,7 +623,7 @@ async function exportPictureContent(
       if (form === 'IO-3') {
         const picture = exportSvg(scene)
         if (!picture.ok) {
-          hands.raiseNotice(HEIGHT_CEILING_REASON, null)
+          hands.raiseNotification(HEIGHT_CEILING_REASON, null)
           return null
         }
         return { content: { text: picture.svg }, capStopTaskGroupId }
@@ -637,8 +637,8 @@ async function exportPictureContent(
 // Spec: RS-3, FR-029
 // Why: a missing seam says why nothing was written; a silent stop would end the step with nothing said.
 /** @purity non-pure */
-function requireSeam<Seam>(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Seam | undefined): Seam | null {
-  if (seam === undefined) hands.raiseNotice(SEAM_ABSENT_REASON, null)
+function requireSeam<Seam>(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, seam: Seam | undefined): Seam | null {
+  if (seam === undefined) hands.raiseNotification(SEAM_ABSENT_REASON, null)
   return seam ?? null
 }
 
@@ -650,21 +650,21 @@ async function rasteredContent(
 ): Promise<ChosenFileSaveRequest['content'] | null> {
   const seam = requireSeam(hands, hands.rasterizer)
   if (seam === null) return null
-  const pngBytes = await pngOrNotice(hands, seam, scene)
+  const pngBytes = await pngOrNotification(hands, seam, scene)
   return pngBytes === null ? null : { bytes: pngBytes }
 }
 
 // Spec: IO-4, IX-6, FR-025
 // Why: the one PNG road of a saved picture and a copied one (H08); null after it told why.
 /** @purity non-pure */
-export async function pngOrNotice(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array | null> {
+export async function pngOrNotification(hands: Pick<DocumentFileFlowHands, 'raiseNotification'>, seam: Rasterizer, scene: ExportScene): Promise<Uint8Array | null> {
   const painted = await exportPng(seam, scene)
   if (!painted.ok) {
-    hands.raiseNotice(HEIGHT_CEILING_REASON, null)
+    hands.raiseNotification(HEIGHT_CEILING_REASON, null)
     return null
   }
   if (!painted.png.ok) {
-    hands.raiseNotice(NOTICE_REASON_OF_RASTER_FAULT[painted.png.fault.reason], null)
+    hands.raiseNotification(NOTIFICATION_REASON_OF_RASTER_FAULT[painted.png.fault.reason], null)
     return null
   }
   return painted.png.pngBytes
@@ -680,7 +680,7 @@ async function embeddedHtmlContent(
   if (seam === null) return null
   const made = await exportEmbeddedHtml(seam, written, pageWrittenVersions())
   if (!made.ok) {
-    hands.raiseNotice(NOTICE_REASON_OF_EMBEDDED_HTML_FAULT[made.fault.reason], null)
+    hands.raiseNotification(NOTIFICATION_REASON_OF_EMBEDDED_HTML_FAULT[made.fault.reason], null)
     return null
   }
   return { text: made.html }
@@ -710,7 +710,7 @@ function chosenFileSave(
 // Spec: FR-096, SK-12
 /** @purity non-pure */
 export function answerSettledFormat(hands: DocumentFileFlowHands, format: ExportFormatId): boolean {
-  // Trap: taken down before both gates, so each gate must raise a notice, or the chooser closes with nothing said (FR-029).
+  // Trap: taken down before both gates, so each gate must raise a notification, or the chooser closes with nothing said (FR-029).
   hands.sendToSession({ type: 'flowSurfaceAnswered', surfaceName: EXPORT_CHOOSER_ROW }, hands.readValues())
   if (requireSeam(hands, hands.files) === null) return true
   hands.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: 'export', format }, fixBundle: null }, hands.readValues())

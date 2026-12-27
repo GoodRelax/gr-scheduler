@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { timeZoneLinesOf, zoneOffsetTextOf } from '../../src/adapter/screen-renderer/notices'
+import { timeZoneLinesOf, zoneOffsetTextOf } from '../../src/adapter/screen-renderer/notifications'
 import type { DisplayLanguage, PropertyControl, PropertyField } from '../../src/adapter/screen-renderer/screen-renderer'
 import { fieldMarksOf } from '../../src/framework/dom-screen-surface/field-editing'
 import { fieldElement } from '../../src/framework/dom-screen-surface/properties-panel-drawing'

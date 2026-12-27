@@ -28,7 +28,7 @@ import {
   type FakeEvent,
   type Stage,
 } from '../fixtures/fake-browser'
-import { textEntryStandsOpen } from '../fixtures/field-edit-notices'
+import { textEntryStandsOpen } from '../fixtures/field-edit-notifications'
 
 const T_016: SpecTable = specTable('T-016')
 const T_028: SpecTable = specTable('T-028')
@@ -112,7 +112,7 @@ const EMPTY_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 } as unknown as ScreenView

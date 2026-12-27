@@ -631,7 +631,7 @@ describe(`DC-8 -- ${DC_8_WIDTH}`, () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     } as unknown as ScreenPart
     send(pointerAt('down', 80, 120))
     send(pointerAt('up', 80, 120))

@@ -279,7 +279,7 @@
 表示の仕方の欄が唯一の正である。  
 `IMPS-1134` —— Chapter 6.1 の 表 T-220 の行が既に行 ID を持っており、**表 T-220 の行は自分の行 ID で引ける。**  
 ⛔ **同じものに 2 つ目の鍵を作らない。**  
-⚠️ 表 T-220 の行の相乗りは、原稿 `_source/notice-reasons.json` の `invariantRefusals` が持つ（`IV-17` は 表 T-233 の `RS-21` の語を刷る）。  
+⚠️ 表 T-220 の行の相乗りは、原稿 `_source/notification-reasons.json` の `invariantRefusals` が持つ（`IV-17` は 表 T-233 の `RS-21` の語を刷る）。  
 表 T-233 の行へ振り替えると、どの不変条件が破れたのかを人が読めず、`NT-1` の「なぜ誤りか」を果せない。  
 `IMPS-1136` —— 語の持ち方も、行を足すときの作法も、落ち先を置く理由も、表 T-233 と同じである。  
 ⚠️ 落ち先の `QN-8` が無ければ、`NT-7` を果せない問いが画面へ出る。  
@@ -314,9 +314,9 @@
 `RS-90` を `NK-1` に名で置くのは、作法は `NT-5`（受け付けた操作の後の注意）のままでも、告げるのは繋ぎ直しがどれも繋がらなかった失敗だからである。  
 ⚠️ 表 T-233 に行を足す者は、足した行がどの印になるかを本表で確かめる —— 作法だけで決まらない行は `NK-1`・`NK-3`・`NK-4` に名を足す。
 
-表 T-233 の全行は `_assets/tbl-notice-reasons.md` が持つ —— 原稿 `_source/notice-reasons.json` から起こす生成物である（`05-07-design.md` の 6.2）。
+表 T-233 の全行は `_assets/tbl-notification-reasons.md` が持つ —— 原稿 `_source/notification-reasons.json` から起こす生成物である（`05-07-design.md` の 6.2）。
 
-表 T-234 の全行は `_assets/tbl-notice-reasons.md` が持つ —— 原稿は 表 T-233 と同じである。
+表 T-234 の全行は `_assets/tbl-notification-reasons.md` が持つ —— 原稿は 表 T-233 と同じである。
 
 **表 T-258 — 一覧を持つ確認の組み方**
 

@@ -41,7 +41,7 @@ const stripOf = (taskGroupId: string): ScreenPart =>
     taskGroupId,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     isTaskGroupGrabStrip: true,
   }) as unknown as ScreenPart
 

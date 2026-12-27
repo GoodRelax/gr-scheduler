@@ -11,7 +11,7 @@ import {
   frameValuesHoldOf,
   owedOnNextFrameHoldOf,
   runFrame,
-  shownTooltipAndNoticesHoldOf,
+  shownTooltipAndNotificationsHoldOf,
 } from '../../src/framework/single-html-shell/frame-run'
 import { drawnPictureHoldOf, type PictureInputs } from '../../src/framework/single-html-shell/drawn-picture-hold'
 import type { Document } from '../../src/entity/document-model/document/document'
@@ -96,12 +96,12 @@ const rigOf = (options: RigOptions = {}): Rig => {
     readValues: () => frameValues.read(),
     readHeld: () => ({ document, history: { done: [], undone: [] } }),
     sendToSession: vi.fn(),
-    raiseNotice: vi.fn(),
+    raiseNotification: vi.fn(),
     writeDocument: vi.fn(),
     collectInputContext: vi.fn(),
     frameValues,
     owedOnNextFrame: owedOnNextFrameHoldOf(),
-    shownTooltipAndNotices: shownTooltipAndNoticesHoldOf(),
+    shownTooltipAndNotifications: shownTooltipAndNotificationsHoldOf(),
     pointerPress: { previewDocument: () => null, heldPropertyPanelWidth: () => null, pressed: () => null },
     underPointer: {
       hintHolder: () => null, grab: () => null, pointerAt: () => null, iconUnderPointer: () => null, part: () => null, iconRow: () => null,
@@ -125,7 +125,7 @@ const rigOf = (options: RigOptions = {}): Rig => {
     fieldFocusRetries: { focusWantedField: vi.fn() },
     followPanelFace: vi.fn(),
     tellNewCapStop: vi.fn(),
-    followTimedNotices: vi.fn(),
+    followTimedNotifications: vi.fn(),
     zoomEntranceEndsAt: vi.fn(() => ({})),
     readPointerRestedMs: () => 0,
     readHintTargetDwellMs: () => 0,

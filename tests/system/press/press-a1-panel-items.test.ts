@@ -186,7 +186,7 @@ const centerOf = async (figure: string): Promise<{ x: number; y: number }> => {
 }
 
 const openTask = async (uid: number): Promise<void> => {
-  await dismissNotices()
+  await dismissNotifications()
   await blur()
   const at = await centerOf(`task-${uid}-plan`)
   await page.mouse.dblclick(at.x, at.y)
@@ -228,12 +228,12 @@ const openFixture = async (): Promise<void> => {
   await blur()
   await page.keyboard.press('Escape')
   await openByDrop(page, 'press-a1-items.json', fixtureText())
-  await dismissNotices()
+  await dismissNotifications()
 }
 
-const dismissNotices = async (): Promise<void> => {
+const dismissNotifications = async (): Promise<void> => {
   for (let i = 0; i < 5; i += 1) {
-    const button = page.locator('[data-role="Notification Area"] button[data-notice]')
+    const button = page.locator('[data-role="Notification Area"] button[data-notification]')
     if ((await button.count()) === 0) return
     await button.first().click()
     await settle(page)
@@ -450,7 +450,7 @@ test('DFC-1333: stroke width, stroke color and fill color are three rows; the st
   await page.locator(`${PANEL} div[data-field-row="PR-40"] input`).first().fill('11')
   await page.locator(`${PANEL} div[data-field-row="PR-40"] input`).first().press('Enter')
   await settle(page)
-  await dismissNotices()
+  await dismissNotifications()
   const atEleven = ((await taskOf(101))['grs'] as any).style.stroke.widthPx
   test.info().annotations.push({ type: 'measured', description: `look rows ${rows.slice(-3).join(',')}; color controls per color row ${JSON.stringify(colorsPerRow)}; typed 10 -> widthPx ${atTen}; typed 11 -> widthPx ${atEleven}` })
   expect(rows.slice(-3)).toEqual(['PR-40', 'PR-39', 'PR-12'])
@@ -809,11 +809,11 @@ test('DFC-3489: a date and time typed with the year 0075 is not read as 1975; it
     await entry.press('Enter')
     await settle(page)
     after = String((await taskOf(101))['start'])
-    test.info().annotations.push({ type: 'measured', description: `PR-3 typed 0075-03-03 10:00: start before ${before}, after ${after}; notices "${(await page.locator('[data-role="Notification Area"]').innerText()).replace(/\s+/g, ' ').slice(0, 160)}"` })
+    test.info().annotations.push({ type: 'measured', description: `PR-3 typed 0075-03-03 10:00: start before ${before}, after ${after}; notifications "${(await page.locator('[data-role="Notification Area"]').innerText()).replace(/\s+/g, ' ').slice(0, 160)}"` })
     expect(after.startsWith('1975'), 'the year is not moved into the 1900s').toBe(false)
     expect(after).toBe(before)
   } finally {
-    await dismissNotices()
+    await dismissNotifications()
     await apply([{ type: 'editDocumentSettings', set: { isTimeOfDayVisible: false } }])
   }
 })
@@ -829,7 +829,7 @@ test('DFC-2470: a date written without a time is read on its side: the start at 
   doc.documentSettings['isTimeOfDayVisible'] = true
   await blur()
   await openByDrop(page, 'press-a1-date-only.json', JSON.stringify(doc))
-  await dismissNotices()
+  await dismissNotifications()
   try {
     await openTask(101)
     const start = (await readRow('PR-3'))?.values ?? []

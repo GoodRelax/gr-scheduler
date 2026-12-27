@@ -5,10 +5,10 @@
 
 import { SETTINGS_CONSTANTS } from '../../entity/document-model/document-settings/document-settings'
 import {
-  NOTICE_DISPLAY_OF_REASON,
-  type NoticeReason,
+  NOTIFICATION_DISPLAY_OF_REASON,
+  type NotificationReason,
   type SessionEvent,
-  type StandingNotice,
+  type StandingNotification,
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { FrameLoopHands } from './frame-loop'
 import { isSizeSettled } from './frame-run'
@@ -118,56 +118,56 @@ export function frameClockWakesOf(hands: FrameClockWakesHands) {
 
 export type FrameClockWakes = ReturnType<typeof frameClockWakesOf>
 
-interface NoticeWait {
-  readonly held: StandingNotice
+interface NotificationWait {
+  readonly held: StandingNotification
   readonly callOff: (() => void) | null
 }
 
 // Spec: NT-2, T-233
 /** @purity pure */
-function isTimedNotice(notice: StandingNotice): boolean {
-  return NOTICE_DISPLAY_OF_REASON[notice.reason as NoticeReason] === 'autoDismiss'
+function isTimedNotification(notification: StandingNotification): boolean {
+  return NOTIFICATION_DISPLAY_OF_REASON[notification.reason as NotificationReason] === 'autoDismiss'
 }
 
 // Spec: NT-2, NT-3, S-542, T-286
-// Why: one wait per standing timed notice: called off while the pointer is over its box, and started
-// afresh when the pointer leaves or the notice is gathered again (a new standing value), as SE-4 restarts.
+// Why: one wait per standing timed notification: called off while the pointer is over its box, and started
+// afresh when the pointer leaves or the notification is gathered again (a new standing value), as SE-4 restarts.
 /** @purity non-pure */
-export function noticeTimersOf(hands: Pick<FrameLoopHands, 'readEnvironment' | 'sendToSession' | 'ask'>) {
-  const waits = new Map<string, NoticeWait>()
+export function notificationTimersOf(hands: Pick<FrameLoopHands, 'readEnvironment' | 'sendToSession' | 'ask'>) {
+  const waits = new Map<string, NotificationWait>()
 
   /** @purity non-pure */
-  function startWait(notice: StandingNotice): () => void {
+  function startWait(notification: StandingNotification): () => void {
     const wake = setTimeout(/** @purity non-pure */ () => {
-      waits.delete(notice.reason)
-      hands.sendToSession({ type: 'noticeTimeElapsed', reason: notice.reason }, null)
+      waits.delete(notification.reason)
+      hands.sendToSession({ type: 'notificationTimeElapsed', reason: notification.reason }, null)
       if (isSizeSettled(hands.readEnvironment())) hands.ask()
-    }, NOT_STORED_NOTICE_TIMES['S-542'])
+    }, NOT_STORED_NOTIFICATION_TIMES['S-542'])
     return () => clearTimeout(wake)
   }
 
   /** @purity non-pure */
-  function followTimedNotices(standing: readonly StandingNotice[], hovered: readonly string[]): void {
-    const timed = standing.filter(isTimedNotice)
+  function followTimedNotifications(standing: readonly StandingNotification[], hovered: readonly string[]): void {
+    const timed = standing.filter(isTimedNotification)
     for (const [reason, wait] of waits) {
       if (timed.some((one) => one.reason === reason)) continue
       wait.callOff?.()
       waits.delete(reason)
     }
-    for (const notice of timed) {
-      const wait = waits.get(notice.reason)
-      if (hovered.includes(notice.reason)) {
+    for (const notification of timed) {
+      const wait = waits.get(notification.reason)
+      if (hovered.includes(notification.reason)) {
         wait?.callOff?.()
-        waits.set(notice.reason, { held: notice, callOff: null })
+        waits.set(notification.reason, { held: notification, callOff: null })
         continue
       }
-      if (wait !== undefined && wait.callOff !== null && wait.held === notice) continue
+      if (wait !== undefined && wait.callOff !== null && wait.held === notification) continue
       wait?.callOff?.()
-      waits.set(notice.reason, { held: notice, callOff: startWait(notice) })
+      waits.set(notification.reason, { held: notification, callOff: startWait(notification) })
     }
   }
 
-  return { followTimedNotices }
+  return { followTimedNotifications }
 }
 
 // <generated -- do not edit by hand>
@@ -191,7 +191,7 @@ const NOT_STORED_SCALE_MESSAGE_TIMES: {
 }
 
 // Spec: T-206
-const NOT_STORED_NOTICE_TIMES: {
+const NOT_STORED_NOTIFICATION_TIMES: {
   readonly 'S-542': number
 } = {
   'S-542': 3000,

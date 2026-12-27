@@ -33,7 +33,7 @@ const SWEEP_MS = 2_400_000
 const TASK_HINT_MS = Number(/\d+/.exec(specTable('T-212').rows.find((row) => row.id === 'S-439')?.by['\u5024'] ?? '')?.[0] ?? '')
 const HINT_ALLOWANCE_MS = 1_500
 
-// Why: an export answers through the host (a written file, a chooser, the clipboard) or a notice, so the
+// Why: an export answers through the host (a written file, a chooser, the clipboard) or a notification, so the
 // Why: count of those is what a wait for its answer watches. A function, not a string: CN-8 refuses eval.
 // Trap: the count is returned only above `was`, so one page function serves both the reading and the wait.
 const outwardAbove = (was: number): number => {
@@ -85,7 +85,7 @@ interface Reading {
   readonly roles: readonly string[]
   readonly canvas: number
   readonly page: number
-  readonly notices: readonly string[]
+  readonly notifications: readonly string[]
   // Spec: SL-8
   readonly dashed: number
   readonly shapes: number
@@ -102,7 +102,7 @@ interface Outcome {
   readonly moved: boolean
   readonly newRoles: readonly string[]
   readonly goneRoles: readonly string[]
-  readonly noticeCount: number
+  readonly notificationCount: number
   readonly wroteFiles: number
   readonly askedNames: readonly string[]
   readonly clipboardDelta: number
@@ -179,7 +179,7 @@ const READ_SCRIPT = `(() => {
       .map((e) => e.getAttribute('data-role')))].sort(),
     canvas: hash(drawing),
     page: hash(document.body.innerHTML),
-    notices: [...document.querySelectorAll('[data-role="Notification Area"]')]
+    notifications: [...document.querySelectorAll('[data-role="Notification Area"]')]
       .map((e) => (e.textContent || '').trim()).filter(Boolean),
     dashed: canvas ? canvas.querySelectorAll('[stroke-dasharray]').length : 0,
     shapes: canvas ? canvas.querySelectorAll('polygon').length : 0,
@@ -216,11 +216,11 @@ function outcomeOf(before: Reading, after: Reading, held: number | null): Outcom
       before.canvas !== after.canvas ||
       before.page !== after.page ||
       before.saved.length !== after.saved.length ||
-      before.notices.length !== after.notices.length ||
+      before.notifications.length !== after.notifications.length ||
       before.clipboardWrites !== after.clipboardWrites,
     newRoles: after.roles.filter((r) => !before.roles.includes(r)),
     goneRoles: before.roles.filter((r) => !after.roles.includes(r)),
-    noticeCount: after.notices.length,
+    notificationCount: after.notifications.length,
     wroteFiles: after.saved.length - before.saved.length,
     askedNames: after.asked.slice(before.asked.length),
     clipboardDelta: after.clipboardWrites - before.clipboardWrites,
@@ -922,7 +922,7 @@ async function calm(page: Page): Promise<void> {
   // Why: with no row of T-109; No puts a question down without changing the document.
   // Spec: NT-7, U-55, W-4, FR-038
   for (const selector of [
-    '[data-notice]',
+    '[data-notification]',
     `[data-role="Confirmation Message"] button:text-is("No")`,
     '[data-icon="IC-52"]',
   ]) {
@@ -1016,7 +1016,7 @@ async function fullScreenStroke(page: Page): Promise<null> {
   // Why: FR-071 answers F11 by entering full screen or by telling RS-59; either ends the wait, and the checks below
   // Why: name what was missing.
   await page
-    .waitForFunction(() => document.fullscreenElement !== null || document.querySelectorAll('[data-notice]').length > 0, undefined, { timeout: 5_000 })
+    .waitForFunction(() => document.fullscreenElement !== null || document.querySelectorAll('[data-notification]').length > 0, undefined, { timeout: 5_000 })
     .catch(() => undefined)
   await nextPaint(page)
   const seen = await page.evaluate(() => {
@@ -1029,7 +1029,7 @@ async function fullScreenStroke(page: Page): Promise<null> {
       entered: document.fullscreenElement === document.documentElement,
       held: document.fullscreenElement !== null,
       pressed: entry !== null && entry.getAttribute('aria-pressed') === 'true',
-      told: document.querySelectorAll('[data-notice]').length > 0,
+      told: document.querySelectorAll('[data-notification]').length > 0,
     }
   })
   if (!seen.prevented) {
@@ -1490,7 +1490,7 @@ const PROBES: readonly Probe[] = [
   },
   {
     // Why: FR-033 (MUST) keeps a copy inside the application and writes, draws
-    // Why: and changes nothing, so silence is the answer and a notice the refusal.
+    // Why: and changes nothing, so silence is the answer and a notification the refusal.
     rows: ['SK-4'],
     expect: 'answersSilently',
     setUp: async (p) => selectOneTaskGroup(p),
@@ -1560,9 +1560,9 @@ const PROBES: readonly Probe[] = [
       await selectBar(p, g)
       await press(p, 'IC-17')
       await settled(p)
-      // Why: a notice left standing would eat the press below, and the reading would be NT-8's put-away
+      // Why: a notification left standing would eat the press below, and the reading would be NT-8's put-away
       // rather than the panel's.
-      const telling = await p.$('[data-notice]')
+      const telling = await p.$('[data-notification]')
       if (telling !== null) await telling.click({ timeout: 2_000 }).catch(() => undefined)
     },
     act: async (p) => stroke(p, 'Enter'),
@@ -2025,7 +2025,7 @@ const PROBES: readonly Probe[] = [
             dateInputs: document.querySelectorAll('[data-role="Delay Fix Proposals"] input[type="date"]').length,
             rows: document.querySelectorAll('[data-role="Delay Fix Proposals"] tr').length,
             roles: [...new Set([...document.querySelectorAll('[data-role]')].map((one) => one.getAttribute('data-role')))].filter((role) => /Confirm|Chooser|Delay|Report/.test(String(role))),
-            notices: [...document.querySelectorAll('[data-role="Notification Area"],[data-role="Confirmation Message"]')].map((one) => (one.textContent ?? '').slice(0, 80)),
+            notifications: [...document.querySelectorAll('[data-role="Notification Area"],[data-role="Confirmation Message"]')].map((one) => (one.textContent ?? '').slice(0, 80)),
           }),
         )
         throw new Error(`stage "${stage}" ${onScreen} -- ${String(thrown).replace(/\s+/g, ' ').slice(0, 60)}`)
@@ -2060,7 +2060,7 @@ function couldNotBePressed(result: SweepResult): readonly string[] {
 function reading(one: Outcome | undefined): string {
   if (one === undefined) return 'no reading'
   return (
-    `moved=${String(one.moved)} notices=${String(one.noticeCount)} ` +
+    `moved=${String(one.moved)} notifications=${String(one.notificationCount)} ` +
     `shapes${one.shapesDelta >= 0 ? '+' : ''}${String(one.shapesDelta)} ` +
     `dashed${one.dashedDelta >= 0 ? '+' : ''}${String(one.dashedDelta)} ` +
     `files+${String(one.wroteFiles)} clipboard+${String(one.clipboardDelta)} ` +
@@ -2117,7 +2117,7 @@ async function sweep(browser: Browser, url: string): Promise<SweepResult> {
         moved: false,
         newRoles: [],
         goneRoles: [],
-        noticeCount: 0,
+        notificationCount: 0,
         wroteFiles: 0,
         askedNames: [],
         clipboardDelta: 0,

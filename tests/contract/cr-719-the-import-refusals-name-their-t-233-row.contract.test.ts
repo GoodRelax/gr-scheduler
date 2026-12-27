@@ -81,7 +81,7 @@ describe(`RS-78 -- ${FR_023_LIMITS_CARRY_THEIR_ROW}: the file size`, () => {
     const rules = rulesOf(verdict)
     expect(rules, JSON.stringify(rules)).toContain('RS-78')
     for (const key of NEVER_THE_KEY_OF_A_SETTING_OR_A_REQUIREMENT) expect(rules, `${key} is not a row of T-233`).not.toContain(key)
-    expect(refusalsOf(verdict).find((one) => one.rule === 'RS-78')?.notice).toBe('NT-6')
+    expect(refusalsOf(verdict).find((one) => one.rule === 'RS-78')?.notification).toBe('NT-6')
   })
 
   it('a control: a file exactly at the limit is accepted', () => {
@@ -100,7 +100,7 @@ describe(`RS-79 -- ${FR_023_NO_PARTIAL_APPLY}: the Task count`, () => {
     const rules = rulesOf(verdict)
     expect(rules, JSON.stringify(rules.slice(0, 5))).toContain('RS-79')
     for (const key of NEVER_THE_KEY_OF_A_SETTING_OR_A_REQUIREMENT) expect(rules, `${key} is not a row of T-233`).not.toContain(key)
-    expect(refusalsOf(verdict).find((one) => one.rule === 'RS-79')?.notice).toBe('NT-6')
+    expect(refusalsOf(verdict).find((one) => one.rule === 'RS-79')?.notification).toBe('NT-6')
   })
 
   it('a control: exactly the limit is accepted', () => {
@@ -115,7 +115,7 @@ describe('RS-80 -- the WBS depth, the root counting as depth 1', () => {
     const rules = rulesOf(verdict)
     expect(rules, JSON.stringify(rules)).toContain('RS-80')
     for (const key of NEVER_THE_KEY_OF_A_SETTING_OR_A_REQUIREMENT) expect(rules, `${key} is not a row of T-233`).not.toContain(key)
-    expect(refusalsOf(verdict).find((one) => one.rule === 'RS-80')?.notice).toBe('NT-6')
+    expect(refusalsOf(verdict).find((one) => one.rule === 'RS-80')?.notification).toBe('NT-6')
   })
 
   it('a control: a chain exactly as deep as the limit is accepted', () => {
@@ -135,7 +135,7 @@ describe(`RS-81 -- ${FR_012_NO_TASK_WITHOUT_AN_END}`, () => {
     const rules = rulesOf(verdict)
     expect(rules, JSON.stringify(rules)).toContain('RS-81')
     for (const key of NEVER_THE_KEY_OF_A_SETTING_OR_A_REQUIREMENT) expect(rules, `${key} is not a row of T-233`).not.toContain(key)
-    expect(refusalsOf(verdict).find((one) => one.rule === 'RS-81')?.notice).toBe('NT-1')
+    expect(refusalsOf(verdict).find((one) => one.rule === 'RS-81')?.notification).toBe('NT-1')
   })
 
   // Spec: IMPS-479, IMPS-480

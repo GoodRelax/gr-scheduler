@@ -19,7 +19,7 @@ export interface RememberedActual {
 export type WindowName = 'searchPanel' | 'delayDiagnosisReport' | 'resourceList' | 'holidaySettings' | 'helpModal'
 
 export type EscapeTarget =
-  | 'notice'
+  | 'notification'
   | 'textEntry'
   | 'confirmation'
   | 'surface'
@@ -50,7 +50,7 @@ export interface WindowStanding {
 // Trap: an optional member's level must be reckoned once, by the holder of that value;
 // a second caller that cannot see it answers the next level down and spends two levels.
 export interface EscapeContext extends WindowStanding {
-  readonly isNoticeStanding?: boolean
+  readonly isNotificationStanding?: boolean
   readonly isTextEntryUnsettled: boolean
   readonly isSurfaceOpen: boolean
   readonly isDragInProgress: boolean
@@ -107,7 +107,7 @@ export function windowClosedByEscape(standing: WindowStanding): WindowName | nul
 // Spec: IN-4, T-283, SK-8, IMPS-1834, IMPS-1842
 /** @purity pure */
 export function escapeTarget(context: EscapeContext): EscapeTarget | null {
-  if (context.isNoticeStanding === true) return 'notice'
+  if (context.isNotificationStanding === true) return 'notification'
   if (context.isTextEntryUnsettled) return 'textEntry'
   if (context.isConfirmationStanding === true) return 'confirmation'
   if (context.isSurfaceOpen) return 'surface'

@@ -35,7 +35,7 @@ const readingsAt = (x: number, y: number): ScreenViewReadings =>
     themeHue: 214,
     selectedTaskGroupIds: [],
     selectedResourceUids: [],
-    notices: [],
+    notifications: [],
     confirmation: null,
     taskGroupBoxes: boxesOf(),
     scrollExtent: { contentWidth: 0, contentHeight: 0, visibleHeight: 0 },
@@ -125,7 +125,7 @@ function viewOf(panel: TaskGroupPanel): ScreenView {
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: [],
   }

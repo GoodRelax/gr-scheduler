@@ -20,7 +20,7 @@ const reasonOf = (id: string): string => WORDS.reasons.find((one) => one.specTab
 const CANVAS = '[data-role="Schedule Canvas"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
 const CONFIRMATION = '[data-role="Confirmation Message"]'
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 const DROP_CUE = '[data-role="Drop Cue"]'
 const TOOLTIP = '[data-role="Tooltip"]'
@@ -62,8 +62,8 @@ async function editOneTask(page: Page, name: string): Promise<void> {
 
 // Spec: NT-8
 /** @purity non-pure */
-async function clearNotices(page: Page): Promise<void> {
-  for (let i = 0; i < 4 && (await page.locator(`${NOTICES} button, ${IMPORT_REPORT} button`).count()) > 0; i++) {
+async function clearNotifications(page: Page): Promise<void> {
+  for (let i = 0; i < 4 && (await page.locator(`${NOTIFICATIONS} button, ${IMPORT_REPORT} button`).count()) > 0; i++) {
     await page.keyboard.press('Escape')
     await settle(page)
   }
@@ -180,12 +180,12 @@ test.describe('B6 dropping files onto the page', () => {
     await answerConfirmation(page, 'proceed')
     await expect(page.locator(CONFIRMATION), 'OP-19: asked only once').toHaveCount(0)
     expect(await titleOf(page)).toBe('Dropped after asking')
-    await clearNotices(page)
+    await clearNotifications(page)
     await dropFiles(page, fileOf('first-of-two.json', titled('First of two')), fileOf('second-of-two.json', titled('Second of two')))
     await expect(page.locator(OPEN_AS)).toHaveCount(0)
     expect(await titleOf(page), 'OP-11: two dropped files open none').toBe('Dropped after asking')
-    expect(await page.locator(NOTICES).innerText(), 'OP-11: RS-14 is told').toContain(reasonOf('RS-14'))
-    await clearNotices(page)
+    expect(await page.locator(NOTIFICATIONS).innerText(), 'OP-11: RS-14 is told').toContain(reasonOf('RS-14'))
+    await clearNotifications(page)
   })
 })
 
@@ -225,12 +225,12 @@ test.describe('B6 the clipboard picture, keys and the record', () => {
 
   // Spec: FR-025, RS-68, NT-5, IO-6, IC-3
   test('DFC-1328: IC-3 tells RS-68 once the clipboard took the picture, and not when the host refuses', async () => {
-    await clearNotices(page)
+    await clearNotifications(page)
     await emptyClipboard()
     await press(page, 'IC-3')
-    await expect.poll(() => page.locator(NOTICES).innerText(), { message: 'RS-68 is told after the copy' }).toContain(reasonOf('RS-68'))
+    await expect.poll(() => page.locator(NOTIFICATIONS).innerText(), { message: 'RS-68 is told after the copy' }).toContain(reasonOf('RS-68'))
     expect(await clipboardTypes(), 'IO-6: the clipboard holds a PNG').toContain('image/png')
-    await clearNotices(page)
+    await clearNotifications(page)
     await page.evaluate(() => {
       const refusing = (): Promise<void> => Promise.reject(new DOMException('refused', 'NotAllowedError'))
       ;(window as any).__grsKeptWrite = navigator.clipboard.write.bind(navigator.clipboard)
@@ -238,11 +238,11 @@ test.describe('B6 the clipboard picture, keys and the record', () => {
     })
     await press(page, 'IC-3')
     await page.waitForTimeout(1_000)
-    expect(await page.locator(NOTICES).innerText(), 'FR-025 (MUST NOT): no RS-68 when the host refuses').not.toContain(reasonOf('RS-68'))
+    expect(await page.locator(NOTIFICATIONS).innerText(), 'FR-025 (MUST NOT): no RS-68 when the host refuses').not.toContain(reasonOf('RS-68'))
     await page.evaluate(() => {
       navigator.clipboard.write = (window as any).__grsKeptWrite
     })
-    await clearNotices(page)
+    await clearNotifications(page)
   })
 
   // Spec: T-036, SK-4, SK-5, IO-6, IC-3, SK-9, SK-10, IO-2, IC-71
@@ -250,7 +250,7 @@ test.describe('B6 the clipboard picture, keys and the record', () => {
     await emptyClipboard()
     await press(page, 'IC-3')
     await expect.poll(clipboardTypes, { message: 'IO-6: IC-3 answered with a PNG' }).toContain('image/png')
-    await clearNotices(page)
+    await clearNotifications(page)
     const before = (await readDocument(page)).scheduleData.tasks.length
     await page.mouse.move(VIEWPORT.width / 2, VIEWPORT.height / 2)
     await page.keyboard.press('Control+a')
@@ -290,26 +290,26 @@ test.describe('B6 the clipboard picture, keys and the record', () => {
   test('DFC-1143: in a full-screen sized window (1536 x 864) IC-3 copies the picture -- RS-68, a PNG, no RS-42', async () => {
     await page.setViewportSize({ width: 1536, height: 864 })
     await settle(page)
-    await clearNotices(page)
+    await clearNotifications(page)
     await emptyClipboard()
     await press(page, 'IC-3')
-    await expect.poll(() => page.locator(NOTICES).innerText(), { message: 'IX-4: the copy at 1536 x 864 succeeded' }).toContain(reasonOf('RS-68'))
-    expect(await page.locator(NOTICES).innerText(), 'IX-4: no RS-42 failure').not.toContain(reasonOf('RS-15'))
+    await expect.poll(() => page.locator(NOTIFICATIONS).innerText(), { message: 'IX-4: the copy at 1536 x 864 succeeded' }).toContain(reasonOf('RS-68'))
+    expect(await page.locator(NOTIFICATIONS).innerText(), 'IX-4: no RS-42 failure').not.toContain(reasonOf('RS-15'))
     expect(await clipboardTypes()).toContain('image/png')
-    await clearNotices(page)
+    await clearNotifications(page)
     await page.setViewportSize(VIEWPORT)
     await settle(page)
   })
 
   // Spec: IR-3, FR-102, IC-76, IV-4, FR-023
-  test('DFC-732: a refused import (a parent loop, IV-4) stays told while the record runs, and the record names IV-4 among the notice reasons', async () => {
+  test('DFC-732: a refused import (a parent loop, IV-4) stays told while the record runs, and the record names IV-4 among the notification reasons', async () => {
     const saved = await saveWithKeys(page)
     const looped = JSON.parse(saved.text) as { scheduleData: { tasks: Array<Record<string, unknown>> } }
     const [a, b] = looped.scheduleData.tasks.filter((one) => one['parentTaskUid'] !== undefined).slice(0, 2)
     if (a === undefined || b === undefined) throw new Error('the fixture needs two child tasks')
     a['parentTaskUid'] = b['uid']
     b['parentTaskUid'] = a['uid']
-    await clearNotices(page)
+    await clearNotifications(page)
     await press(page, 'IC-76')
     await page.evaluate((given: { name: string; text: string }) => {
       ;(window as any).__grsNextOpen = given
@@ -317,13 +317,13 @@ test.describe('B6 the clipboard picture, keys and the record', () => {
     await press(page, 'IC-1')
     await expect(page.locator(OPEN_AS), 'FR-023: the refused file asks nothing').toHaveCount(0)
     const loopWords = WORDS.invariants.find((one) => one.specTableRowId === 'IV-4')?.text.en ?? '(no IV-4 words)'
-    await expect.poll(() => page.locator(NOTICES).innerText(), { message: 'premise: the IV-4 refusal is told' }).toContain(loopWords)
+    await expect.poll(() => page.locator(NOTIFICATIONS).innerText(), { message: 'premise: the IV-4 refusal is told' }).toContain(loopWords)
     await page.evaluate(() => navigator.clipboard.writeText(''))
     await press(page, 'IC-76')
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()), { message: 'IC-76: stopping hands the record over' }).not.toBe('')
     const record = await page.evaluate(() => navigator.clipboard.readText())
     const frames = record.split(/\r?\n/).filter((one) => /noticeReasons=/.test(one))
-    expect(frames.some((one) => /noticeReasons=\S*IV-4/.test(one)), `IR-3: a frame names IV-4 among its notice reasons (${frames.at(-1) ?? 'no frame line'})`).toBe(true)
-    await clearNotices(page)
+    expect(frames.some((one) => /noticeReasons=\S*IV-4/.test(one)), `IR-3: a frame names IV-4 among its notification reasons (${frames.at(-1) ?? 'no frame line'})`).toBe(true)
+    await clearNotifications(page)
   })
 })

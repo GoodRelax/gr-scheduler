@@ -5,7 +5,7 @@
 
 import { readBrowserStored } from './browser-stored-values'
 import { isWatermarkUnlockMatched } from '../../use-case/show-confidential-schedule/show-confidential-schedule'
-import { openSurfaceNameIn, type NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
+import { openSurfaceNameIn, type NotificationReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { FrameLoopHands } from './frame-loop'
 
 export const WATERMARK_UNLOCK_ROW = 'U-60'
@@ -36,10 +36,10 @@ async function sha256HexOf(text: string): Promise<string | null> {
   }
 }
 
-export type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask' | 'raiseNotice'>
+export type WatermarkUnlockHands = Pick<FrameLoopHands, 'readSession' | 'readValues' | 'sendToSession' | 'ask' | 'raiseNotification'>
 
 // Why: a host that cannot digest has no row of table T-233 of its own, so it falls to RS-15, never RS-41 (DFC-559).
-export const WATERMARK_DIGEST_UNAVAILABLE_REASON: NoticeReason = 'RS-15'
+export const WATERMARK_DIGEST_UNAVAILABLE_REASON: NotificationReason = 'RS-15'
 
 // Spec: FR-020, U-60
 /** @purity non-pure */
@@ -56,7 +56,7 @@ export async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: 
   const given = await sha256HexOf(answer)
   // Trap: the surface stays open as on a mismatch; only the reason differs, and only while U-60 is still open.
   if (given === null) {
-    if (openSurfaceNameIn(hands.readSession()) === WATERMARK_UNLOCK_ROW) hands.raiseNotice(WATERMARK_DIGEST_UNAVAILABLE_REASON, null)
+    if (openSurfaceNameIn(hands.readSession()) === WATERMARK_UNLOCK_ROW) hands.raiseNotification(WATERMARK_DIGEST_UNAVAILABLE_REASON, null)
     return
   }
   if (!isWatermarkUnlockMatched(given, readBrowserStored('S-99c'), WATERMARK_UNLOCK_DIGEST['S-101'])) {

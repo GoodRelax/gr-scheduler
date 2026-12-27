@@ -120,17 +120,17 @@ test.describe('IN-5a, IN-6: the reds this sweep found, now fixed', () => {
     expect(seen).toEqual({ 'PR-1': 'A+_ zoom true', 'PR-2': 'A+_ zoom true', 'U-27': 'A+_ zoom true' })
   })
 
-  test('DFC-3103: typing a date by keyboard tells no out-of-range notice before the date is complete (PR-4)', async ({ page }) => {
+  test('DFC-3103: typing a date by keyboard tells no out-of-range notification before the date is complete (PR-4)', async ({ page }) => {
     await openSmallSample(page)
     await openTaskPanel(page)
     const start = page.locator(`${PANEL} input[data-field-row="PR-4"]`).first()
     await start.click({ position: { x: 8, y: 8 } })
-    const notices: string[] = []
+    const notifications: string[] = []
     for (const digit of '2027') {
       await page.keyboard.type(digit)
       await nextPaint(page)
-      notices.push(await page.locator('[data-role="Notification Area"]').innerText())
+      notifications.push(await page.locator('[data-role="Notification Area"]').innerText())
     }
-    expect(notices.filter((one) => one.trim() !== ''), 'no notice while the year is being typed').toEqual([])
+    expect(notifications.filter((one) => one.trim() !== ''), 'no notification while the year is being typed').toEqual([])
   })
 })

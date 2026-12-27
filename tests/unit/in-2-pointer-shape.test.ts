@@ -246,7 +246,7 @@ function screenPane(language: DisplayLanguage = 'en'): ScreenWiring {
         taskGroupId: null,
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       }
     },
   }

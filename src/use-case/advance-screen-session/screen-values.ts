@@ -183,7 +183,7 @@ interface ScreenValuesEffectPayloads {
   readonly tellFlowSurfaceClosed: { readonly surfaceName: string }
   readonly matchWatermarkUnlock: NoPayload
   readonly checkRelayAddress: NoPayload
-  readonly raiseNotice: { readonly reason: 'RS-41' | 'RS-27' | 'RS-99' }
+  readonly raiseNotification: { readonly reason: 'RS-41' | 'RS-27' | 'RS-99' }
   readonly clearSelection: NoPayload
   readonly storePlacedDualCursorClearingGuide: { readonly date: string }
   readonly storeFixedCursorADate: { readonly date: string }
@@ -547,7 +547,7 @@ export type ScreenValuesEffectName =
   | 'storePropertyPanelWidth'
   | 'askBrowserForFullScreen'
   | 'tellFlowSurfaceClosed'
-  | 'raiseNotice'
+  | 'raiseNotification'
   | 'matchWatermarkUnlock'
   | 'checkRelayAddress'
   | 'clearSelection'
@@ -947,7 +947,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
           ],
           open: [
             { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
-            { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         surfaceRaisedByFlow: {
@@ -979,7 +979,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
           ],
           open: [
             { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface', not: true }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
-            { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         watermarkUnlockAnswered: {
@@ -995,7 +995,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
         },
         watermarkUnlockMismatched: {
           open: [
-            { guard: [{ name: 'isWatermarkUnlockSurface' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-41' } },
+            { guard: [{ name: 'isWatermarkUnlockSurface' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-41' } },
           ],
         },
         relayConnectionAsked: {
@@ -1004,7 +1004,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
           ],
           open: [
             { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
-            { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         relayConnectionAnswered: {
@@ -1020,7 +1020,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
         },
         relayAddressMismatched: {
           open: [
-            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-99' } },
+            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'open', effect: { type: 'raiseNotification', reason: 'RS-99' } },
           ],
         },
         relayConnectionWithdrawn: {

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { dismissImportReport } from './import-report'
 import { apply, opened } from './manual-scenarios-stage'
-import { dismissNotice, openByDrop, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
+import { dismissStandingNotification, openByDrop, press, readDocument, settle, VIEWPORT } from '../use-case/uc-harness'
 import { scenarioDocument } from '../use-case/uc-scenario-document'
 
 // Why: taking Wednesday off changes the rates of tasks 1 and 3 and leaves task 2 (Monday and Tuesday only) alone.
@@ -24,7 +24,7 @@ async function openedWithDocument(page: Page): Promise<void> {
   await opened(page)
   await openByDrop(page, 'recount.json', DOCUMENT)
   // Why: reading GRS JSON recounts too (IMPS-470); that first report is put away before the calendar edit.
-  await dismissNotice(page, 'RS-52')
+  await dismissStandingNotification(page, 'RS-52')
   await dismissImportReport(page)
 }
 
@@ -37,7 +37,7 @@ test.describe('T-398 -- the completion rate on the shipped build', () => {
   // Spec: IMPS-465
   test('IMPS-465: a calendar edit in Holiday Settings that changes two completion rates tells RS-52 with the count 2', async ({ page }) => {
     await openedWithDocument(page)
-    await expect(page.locator('[data-notice-box~="RS-52"]'), 'premise: no recount notice stands').toHaveCount(0)
+    await expect(page.locator('[data-notification-box~="RS-52"]'), 'premise: no recount notification stands').toHaveCount(0)
     const before = await percents(page)
     await press(page, 'IC-132')
     await page.locator('[data-role="Holiday Settings"] [data-icon="IC-133"][data-holiday-target="4"]').click()
@@ -45,9 +45,9 @@ test.describe('T-398 -- the completion rate on the shipped build', () => {
     await settle(page)
     const after = await percents(page)
     expect(after.map((value, index) => value !== before[index]), 'premise: tasks 1 and 3 change, task 2 does not').toEqual([true, false, true])
-    const notice = page.locator('[data-notice-box~="RS-52"]')
-    await expect(notice).toHaveCount(1)
-    expect(await notice.innerText()).toMatch(/(^|\D)2(\D|$)/)
+    const notification = page.locator('[data-notification-box~="RS-52"]')
+    await expect(notification).toHaveCount(1)
+    expect(await notification.innerText()).toMatch(/(^|\D)2(\D|$)/)
   })
 
   // Spec: IMPS-484

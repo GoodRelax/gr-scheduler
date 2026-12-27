@@ -78,7 +78,7 @@ NAME_FAMILY = {
 
 # The order of the files that other files name, left to right.
 TARGET_ORDER = ['components.json', 'agent-api-members.json',
-                'notice-reasons.json', 'property-items.json',
+                'notification-reasons.json', 'property-items.json',
                 'document-commands.json', 'erd.json', 'settings.json']
 # The files named by files of the band above them, given a band of their own:
 # side by side in one band, the edges between them ran straight through the

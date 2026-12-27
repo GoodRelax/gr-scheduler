@@ -1,4 +1,4 @@
-// Contract tests: while a notice of a refused import stands, every frame line of the record carries the T-220 row that refused it.
+// Contract tests: while a notification of a refused import stands, every frame line of the record carries the T-220 row that refused it.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -88,7 +88,7 @@ const recordPart = (): ScreenPart =>
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   }) as ScreenPart
 
 const realRaf = (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame
@@ -179,7 +179,7 @@ function bench(): Bench {
     },
     raiseStanding: (reason) => {
       // Why: the only public raise seam of the loop; the cast hands it a T-220 row, which its type does not name.
-      loop.raiseStartupNotice(reason as never)
+      loop.raiseStartupNotification(reason as never)
       frames()
     },
     handOver: (text) => {
@@ -212,7 +212,7 @@ describe('DFC-732 premise -- the clauses these cases press still stand', () => {
   })
 })
 
-async function recordedWhileANoticeStands(reason: string): Promise<string> {
+async function recordedWhileANotificationStands(reason: string): Promise<string> {
   const one = bench()
   one.pressRecordEntrance()
   one.frames()
@@ -225,17 +225,17 @@ async function recordedWhileANoticeStands(reason: string): Promise<string> {
 }
 
 describe(`T-263 IR-3 -- ${IR_3_ROW_ID}`, () => {
-  it('a frame line drawn while a notice stands writes the row id that notice carries, a T-220 row included', async () => {
-    const lines = frameLinesOf(await recordedWhileANoticeStands(REFUSING_ROW))
-    const withNotice = lines.filter((line) => Number(valueIn(line, 'notices')) > 0)
-    expect(withNotice.length, 'premise: a frame line was written while the notice stood').toBeGreaterThan(0)
-    for (const line of withNotice) {
+  it('a frame line drawn while a notification stands writes the row id that notification carries, a T-220 row included', async () => {
+    const lines = frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))
+    const withNotification = lines.filter((line) => Number(valueIn(line, 'notices')) > 0)
+    expect(withNotification.length, 'premise: a frame line was written while the notification stood').toBeGreaterThan(0)
+    for (const line of withNotification) {
       expect((valueIn(line, 'noticeReasons') ?? '').split(','), IR_3_ROW_ID).toContain(REFUSING_ROW)
     }
   })
 
-  it('a frame line carries as many reasons as the notices it counts, and "-" when none stands', async () => {
-    for (const line of frameLinesOf(await recordedWhileANoticeStands(REFUSING_ROW))) {
+  it('a frame line carries as many reasons as the notifications it counts, and "-" when none stands', async () => {
+    for (const line of frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))) {
       const reasons = valueIn(line, 'noticeReasons')
       const many = Number(valueIn(line, 'notices'))
       if (many === 0) expect(reasons, IR_3_ROW_ID).toBe('-')
@@ -243,8 +243,8 @@ describe(`T-263 IR-3 -- ${IR_3_ROW_ID}`, () => {
     }
   })
 
-  it('a frame line drawn before the notice names no reason', async () => {
-    const first = frameLinesOf(await recordedWhileANoticeStands(REFUSING_ROW))[0]
+  it('a frame line drawn before the notification names no reason', async () => {
+    const first = frameLinesOf(await recordedWhileANotificationStands(REFUSING_ROW))[0]
     expect(first).toBeDefined()
     expect(Number(valueIn(first ?? '', 'notices'))).toBe(0)
     expect(valueIn(first ?? '', 'noticeReasons')).toBe('-')
@@ -266,7 +266,7 @@ describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
   })
 
   // Spec: T-233
-  it('DFC-732: a refused import leaves an NT-1 notice standing whose reason is the T-220 row, and the record names it', async () => {
+  it('DFC-732: a refused import leaves an NT-1 notification standing whose reason is the T-220 row, and the record names it', async () => {
     const one = bench()
     one.pressRecordEntrance()
     one.frames()
@@ -278,9 +278,9 @@ describe(`T-233 closing / T-263 IR-3 -- ${IR_3_READABLE}`, () => {
     one.frames()
     one.pressRecordEntrance()
     const record = one.records[one.records.length - 1] ?? ''
-    const withNotice = frameLinesOf(record).filter((line) => Number(valueIn(line, 'notices')) > 0)
-    expect(withNotice.length, T_233_CARRIES_THE_ROW).toBeGreaterThan(0)
-    for (const line of withNotice) {
+    const withNotification = frameLinesOf(record).filter((line) => Number(valueIn(line, 'notices')) > 0)
+    expect(withNotification.length, T_233_CARRIES_THE_ROW).toBeGreaterThan(0)
+    for (const line of withNotification) {
       expect((valueIn(line, 'noticeReasons') ?? '').split(','), IR_3_READABLE).toContain(REFUSING_ROW)
     }
   })

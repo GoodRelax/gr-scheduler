@@ -98,7 +98,7 @@ export {
   ENTRY,
   guideCursorModeOfEntry,
   isTypedIntoSearchWord,
-  NOTICE_REASON_OF_SPENT_ENTRANCE,
+  NOTIFICATION_REASON_OF_SPENT_ENTRANCE,
 } from './icon-entry-commands'
 export {
   commentAnchorAt,
@@ -227,7 +227,7 @@ export interface InputContext {
   readonly newCommentBoxId: string
   readonly newHighlightBoxId: string
   readonly isPropertiesPanelShowing?: boolean
-  readonly isNoticeStanding?: boolean
+  readonly isNotificationStanding?: boolean
   readonly onScreenTaskGroupIds?: readonly string[]
   readonly onScreenTaskGroupBoxes?: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]
 }
@@ -281,7 +281,7 @@ export type InputAction =
   | { readonly kind: 'startNewDocument' }
   | { readonly kind: 'copyPictureToClipboard' }
   | { readonly kind: 'settleTextEntry' }
-  | { readonly kind: 'dismissNotice' }
+  | { readonly kind: 'dismissStandingNotification' }
   | {
       readonly kind: 'tellEntryHasNothingToDo'
       readonly situation: SpentEntranceSituation | null
@@ -604,7 +604,7 @@ export function milestoneGlyphOf(name: string): TaskMilestoneGlyph | null {
 export const FIELD_CTRL_KEYS: ReadonlySet<string> = new Set([KEY.c, KEY.v, KEY.a])
 
 // Spec: SV-5, NT-8
-// Why: one reading of "Enter with no modifier" for the translator and the shell's notice rung.
+// Why: one reading of "Enter with no modifier" for the translator and the shell's notification rung.
 /** @purity pure */
 export function isPlainEnterKey(input: HumanInput): boolean {
   return input.kind === 'key' && input.key === KEY.enter && isCombo(input.modifiers, false, false, false)

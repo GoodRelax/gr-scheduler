@@ -51,7 +51,7 @@ const invariant = (id: string): Words => {
   return found
 }
 
-const NOTICES = '[data-role="Notification Area"]'
+const NOTIFICATIONS = '[data-role="Notification Area"]'
 const IMPORT_REPORT = '[data-role="Import Report Dialog"]'
 const OPEN_AS = '[data-role="Open As Dialog"]'
 const CONFIRM = '[data-role="Confirmation Message"] [data-confirmation-answer="proceed"]'
@@ -62,7 +62,7 @@ let page: Page
 let base: GrsDocument
 let groupId: string
 
-// Why: some notices leave by themselves (NT-5 "time"), so every text the two surfaces show is recorded as it appears.
+// Why: some notifications leave by themselves (NT-5 "time"), so every text the two surfaces show is recorded as it appears.
 const RECORDER = `(() => {
   window.__grsSeen = []
   const look = () => {
@@ -81,12 +81,12 @@ const resetSeen = async (): Promise<void> => {
 }
 const seen = (): Promise<string> => page.evaluate(() => ((window as any).__grsSeen as string[]).join(' | '))
 const shownNow = (): Promise<string> =>
-  page.evaluate((selectors: string[]) => selectors.map((one) => document.querySelector(one)?.textContent ?? '').join(' | '), [NOTICES, IMPORT_REPORT])
+  page.evaluate((selectors: string[]) => selectors.map((one) => document.querySelector(one)?.textContent ?? '').join(' | '), [NOTIFICATIONS, IMPORT_REPORT])
 
 // Spec: NT-8
 const dismissAll = async (): Promise<void> => {
   for (let i = 0; i < 12; i++) {
-    const buttons = page.locator(`${NOTICES} button[data-notice], ${IMPORT_REPORT} button`)
+    const buttons = page.locator(`${NOTIFICATIONS} button[data-notification], ${IMPORT_REPORT} button`)
     if ((await buttons.count()) === 0) break
     await buttons.first().click()
     await settle(page)
@@ -359,7 +359,7 @@ test('DFC-2310: a file holding a task with no start and no finish tells RS-81 wi
   const before = await documentText()
   const noDates = mspdiTask(52, 'No dates', '<Duration>PT40H0M0S</Duration><DurationFormat>7</DurationFormat>')
   await openFile('press-2310.xml', mspdi(mspdiTask(51, 'Has dates') + noDates))
-  // Why: NT-1 "show" stays until OK; a notice that leaves by time would be gone after this wait.
+  // Why: NT-1 "show" stays until OK; a notification that leaves by time would be gone after this wait.
   await page.waitForTimeout(6_000)
   const told = await shownNow()
   expect(told, `RS-81 is not standing; shown: ${told.slice(0, 300)}`).toContain(reason('RS-81').text.en)
@@ -515,11 +515,11 @@ test('DFC-557: MSPDI reading and writing tell what the reader and writer report 
 })
 
 // Spec: AT-82, WC-4, WC-5, FR-088
-test('DFC-1961: the shipped MSPDI sample opens with its one-off exception days editable in the Holiday Settings and no repeat notice', async () => {
+test('DFC-1961: the shipped MSPDI sample opens with its one-off exception days editable in the Holiday Settings and no repeat notification', async () => {
   const xml = readSample('sample-small-website-renewal.en.xml')
   await openFile('sample-small-website-renewal.en.xml', xml)
   const told = await shownNow()
-  expect(told, `a notice was raised on reading the sample; shown: ${told.slice(0, 300)}`).not.toContain(reason('RS-15').text.en)
+  expect(told, `a notification was raised on reading the sample; shown: ${told.slice(0, 300)}`).not.toContain(reason('RS-15').text.en)
   await dismissAll()
   await press(page, 'IC-132')
   await expect(page.locator(HOLIDAYS), 'premise: the Holiday Settings did not open').toHaveCount(1)

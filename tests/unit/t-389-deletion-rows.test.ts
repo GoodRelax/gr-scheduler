@@ -54,7 +54,7 @@ const pickTask = (built: ShellBench, uid: number, shift = false): void => {
 }
 
 const pressTaskGroupDelete = (built: ShellBench, taskGroupId: string): void => {
-  built.aim({ part: 'Task Group Panel', entry: TASK_GROUP_DELETE, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null } as ScreenPart)
+  built.aim({ part: 'Task Group Panel', entry: TASK_GROUP_DELETE, format: null, taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null } as ScreenPart)
   built.click(80, 120)
   built.aim(null)
 }
@@ -116,19 +116,19 @@ describe('T-389 -- when a deletion asks first, and what the question lists', () 
 
 describe('T-389 -- what a deletion tells and leaves', () => {
   // Spec: IMPS-234
-  it('IMPS-234: no notice follows a deletion, asked or not', () => {
+  it('IMPS-234: no notification follows a deletion, asked or not', () => {
     const plain = benchOf(ROOTS, [{ uid: 1, on: 'g1' }, { uid: 2, on: 'g2' }])
     pickTask(plain, 1)
     plain.send(keyOf(DELETE_KEY))
     expect(taskUids(plain), 'premise: the Task went').toEqual([2])
-    expect(plain.notices()).toEqual([])
+    expect(plain.notifications()).toEqual([])
 
     const asked = benchOf(ROOTS, [{ uid: 1, on: 'g1' }, { uid: 2, on: 'g2', parent: 1 }])
     pressTaskGroupDelete(asked, 'g1')
     answer(asked, true)
     expect(groupIds(asked), 'premise: the task group went').toEqual(['g2'])
     expect(asked.last().confirmation).toBeNull()
-    expect(asked.notices()).toEqual([])
+    expect(asked.notifications()).toEqual([])
   })
 
   // Spec: IMPS-238, IMPS-240
@@ -150,7 +150,7 @@ describe('T-389 -- what a deletion tells and leaves', () => {
     pickTask(built, 1)
     built.send(keyOf(DELETE_KEY))
     expect(taskUids(built)).toEqual([2])
-    expect(built.notices(), 'no refusal is told').toEqual([])
+    expect(built.notifications(), 'no refusal is told').toEqual([])
   })
 
   // Spec: IMPS-243

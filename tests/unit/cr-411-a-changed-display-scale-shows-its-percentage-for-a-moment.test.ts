@@ -1,4 +1,4 @@
-// CR-411: every press that changes the display scale shows its percentage for S-244, as a message that is not a notice (table T-260).
+// CR-411: every press that changes the display scale shows its percentage for S-244, as a message that is not a notification (table T-260).
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -36,7 +36,7 @@ const SE_3_IT_GOES_BY_ITSELF =
 const SE_4_REWRITE_AND_RESTART =
   'メッセージが出ている間に次の押しがあったとき、`GRS` は、出ているメッセージの中身を押したあとの値に書き換えること。メッセージが出ている間に次の押しがあったとき、`GRS` は、`S-244` をその時点から数え直すこと。'
 const SE_4_NEVER_STACKED = '`GRS` は、メッセージを積まないこと（2 つ目を出さない）'
-const SE_5_NOT_A_NOTICE = '`GRS` は、本表のメッセージを `FR-076` の通知として扱わないこと'
+const SE_5_NOT_A_NOTIFICATION = '`GRS` は、本表のメッセージを `FR-076` の通知として扱わないこと'
 
 describe('CR-411 -- the manuscript these cases are driven by', () => {
   it.each([
@@ -48,7 +48,7 @@ describe('CR-411 -- the manuscript these cases are driven by', () => {
     ['SE-3 (MUST) -- gone S-244 after it was shown', SE_3_IT_GOES_BY_ITSELF],
     ['SE-4 (MUST) -- a later press rewrites it and restarts S-244', SE_4_REWRITE_AND_RESTART],
     ['SE-4 (MUST NOT) -- never stacked', SE_4_NEVER_STACKED],
-    ['SE-5 (MUST NOT) -- not a notice of FR-076', SE_5_NOT_A_NOTICE],
+    ['SE-5 (MUST NOT) -- not a notification of FR-076', SE_5_NOT_A_NOTIFICATION],
   ])('still says it, word for word: %s', (_name, clause) => {
     expect(REQUIREMENTS).toContain(clause)
   })
@@ -97,7 +97,7 @@ interface Bench {
   pressEntrance(icon: string): void
   wait(ms: number): void
   messages(): readonly string[]
-  notices(): number
+  notifications(): number
   scale(): number
 }
 
@@ -164,7 +164,7 @@ const bench = (displayScaleRatio: number): Bench => {
       drain()
     },
     pressEntrance: (icon) => {
-      part = { part: 'App Header', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, noticeDismissKey: null }
+      part = { part: 'App Header', entry: icon, format: null, taskGroupId: null, resourceUid: null, dividerPanel: null, notificationDismissKey: null }
       loop.receiveInput(pointer('down'))
       loop.receiveInput(pointer('up'))
       part = null
@@ -178,7 +178,7 @@ const bench = (displayScaleRatio: number): Bench => {
       selfAndDescendants(browser.mount)
         .filter((one) => one.getAttribute('data-scale-message') !== null && isShown(one))
         .map((one) => one.textContent.trim()),
-    notices: () => views[views.length - 1]?.notices.length ?? 0,
+    notifications: () => views[views.length - 1]?.notifications.length ?? 0,
     scale: () => loop.document().documentSettings?.displayScaleRatio as number,
   }
 }
@@ -282,30 +282,30 @@ describe('SE-4 (MUST) -- a press while it stands rewrites it and restarts S-244'
   })
 })
 
-describe('SE-5 (MUST NOT) -- the message is not a notice', () => {
-  it('adds nothing to the notices the screen view carries', () => {
+describe('SE-5 (MUST NOT) -- the message is not a notification', () => {
+  it('adds nothing to the notifications the screen view carries', () => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
-    const before = built.notices()
+    const before = built.notifications()
     built.press(SK_22)
     expect(built.messages(), 'premise: the message stands').toHaveLength(1)
-    expect(built.notices(), SE_5_NOT_A_NOTICE).toBe(before)
+    expect(built.notifications(), SE_5_NOT_A_NOTIFICATION).toBe(before)
   })
 
   it.each(['Esc', 'Enter'])('is not taken away by %s', (sign) => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
     built.press(SK_22)
     built.press(key(sign))
-    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
+    expect(built.messages(), SE_5_NOT_A_NOTIFICATION).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
   })
 
-  it('lets Esc dismiss a standing notice and leaves the message', () => {
+  it('lets Esc dismiss a standing notification and leaves the message', () => {
     const built = bench(DEFAULT_DISPLAY_SCALE)
-    built.loop.raiseStartupNotice('RS-25')
+    built.loop.raiseStartupNotification('RS-25')
     built.wait(0)
-    expect(built.notices(), 'premise: one notice stands').toBe(1)
+    expect(built.notifications(), 'premise: one notification stands').toBe(1)
     built.press(SK_22)
     built.press(key('Esc'))
-    expect(built.notices(), 'Esc takes the notice (SK-19 / IN-4)').toBe(0)
-    expect(built.messages(), SE_5_NOT_A_NOTICE).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
+    expect(built.notifications(), 'Esc takes the notification (SK-19 / IN-4)').toBe(0)
+    expect(built.messages(), SE_5_NOT_A_NOTIFICATION).toEqual([`${percentOf(stepAfter(DEFAULT_DISPLAY_SCALE, 1))}%`])
   })
 })

@@ -39,7 +39,7 @@ import {
 import { answerReportEntry } from './delay-diagnosis-report-window'
 import { answerOpenChoice } from './document-open-flow'
 import { answerTableWindowEntry } from './resource-list-window'
-import { GRS_RESET_ENTRY } from './outcome-notices-and-questions'
+import { GRS_RESET_ENTRY } from './outcome-notifications-and-questions'
 import {
   answerDelayDiagnosisEntry,
   delayDiagnosisNow,

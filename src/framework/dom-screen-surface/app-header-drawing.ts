@@ -17,7 +17,7 @@ import {
   markAgentApiLink,
   part,
 } from './dom-screen-surface'
-import { linkElement } from './notices-drawing'
+import { linkElement } from './notifications-drawing'
 import { wheelLinePx } from './properties-panel-drawing'
 import { atNextPaint } from './window-frame-drawing'
 

@@ -49,7 +49,7 @@ function viewWith(patch: { title: string; tooltips: readonly Tooltip[] }): Scree
     propertiesPanel: null,
     commandPalette: null,
     openModal: null,
-    notices: [],
+    notifications: [],
     confirmation: null,
     tooltips: patch.tooltips,
   } as unknown as ScreenView

@@ -6,13 +6,13 @@ import { join } from 'node:path'
 export type GuardFunction = (...args: readonly unknown[]) => unknown
 
 const ROSTER = (
-  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'notice-reasons.json'), 'utf8')) as {
+  JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'notification-reasons.json'), 'utf8')) as {
     readonly reasons: readonly { readonly id: string; readonly display: string; readonly wordsOf?: string }[]
   }
 ).reasons
 
 // Spec: FR-076, NT-2, T-233
-export function noticeDisplay(reason: unknown): string | null {
+export function notificationDisplay(reason: unknown): string | null {
   return ROSTER.find((row) => row.id === reason)?.display ?? null
 }
 
@@ -25,10 +25,10 @@ function wordsRow(reason: unknown): unknown {
 // Spec: NT-8, NT-2
 export function reasonsOf(standing: unknown): readonly unknown[] {
   if (standing === null) return []
-  if (!Array.isArray(standing)) throw new Error(`reasonsOf: ${JSON.stringify(standing)} is not a list of notices`)
+  if (!Array.isArray(standing)) throw new Error(`reasonsOf: ${JSON.stringify(standing)} is not a list of notifications`)
   return standing.map((card: unknown) => {
     const reason = (card as Record<string, unknown> | null)?.['reason']
-    if (reason === undefined) throw new Error(`reasonsOf: a standing notice without a reason: ${JSON.stringify(card)}`)
+    if (reason === undefined) throw new Error(`reasonsOf: a standing notification without a reason: ${JSON.stringify(card)}`)
     return reason
   })
 }
@@ -126,7 +126,7 @@ export function treeFunctions(
 }
 
 export const GUARD_FUNCTIONS: Readonly<Record<string, GuardFunction>> = {
-  noticeDisplay,
+  notificationDisplay,
   reasonsOf,
   standingKey,
   standingKeysOf,

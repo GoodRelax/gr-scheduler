@@ -130,7 +130,7 @@ type NoPayload = Readonly<Record<never, never>>
 interface FileFlowValuesEffectPayloads {
   readonly raiseFlowSurface: { readonly surfaceName: FileFlowSurfaceName }
   readonly readDocumentFile: { readonly openRoute: FileFlowOpenRoute }
-  readonly raiseNotice: { readonly reason: 'RS-27' }
+  readonly raiseNotification: { readonly reason: 'RS-27' }
   readonly writeDocumentFile: { readonly writeForm: FileFlowWriteForm }
   readonly importIncomingDocument: { readonly answer: FileFlowImportAnswer }
   readonly discardIncomingDocument: NoPayload
@@ -223,7 +223,7 @@ export type FileFlowValuesEvent =
 export type FileFlowValuesEffectName =
   | 'raiseFlowSurface'
   | 'readDocumentFile'
-  | 'raiseNotice'
+  | 'raiseNotification'
   | 'writeDocumentFile'
   | 'importIncomingDocument'
   | 'discardIncomingDocument'
@@ -338,31 +338,31 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         documentOpenAsked: {
           idle: [
             { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'readingDocumentFile' },
-            { guard: [{ in: 'confirmationStateMachine.questionAsked' }], to: 'idle', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { guard: [{ in: 'confirmationStateMachine.questionAsked' }], to: 'idle', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           readingDocumentFile: [
-            { to: 'readingDocumentFile', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'readingDocumentFile', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           awaitingOpenChoice: [
-            { to: 'awaitingOpenChoice', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'awaitingOpenChoice', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           awaitingDiscardAnswer: [
-            { to: 'awaitingDiscardAnswer', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'awaitingDiscardAnswer', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           importingDocument: [
-            { to: 'importingDocument', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'importingDocument', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           awaitingMergeMapping: [
-            { to: 'awaitingMergeMapping', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'awaitingMergeMapping', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           writingDocumentFile: [
-            { to: 'writingDocumentFile', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'writingDocumentFile', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           awaitingBrokenSpotsAnswer: [
-            { to: 'awaitingBrokenSpotsAnswer', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'awaitingBrokenSpotsAnswer', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           leavingOutBrokenSpots: [
-            { to: 'leavingOutBrokenSpots', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'leavingOutBrokenSpots', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         agentDocumentHanded: {
@@ -373,31 +373,31 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
         documentFileWriteAsked: {
           idle: [
             { guard: [{ in: 'confirmationStateMachine.notAsked' }], to: 'writingDocumentFile', effect: 'writeDocumentFile' },
-            { guard: [{ in: 'confirmationStateMachine.questionAsked' }], to: 'idle', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { guard: [{ in: 'confirmationStateMachine.questionAsked' }], to: 'idle', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           readingDocumentFile: [
-            { to: 'readingDocumentFile', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'readingDocumentFile', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           awaitingOpenChoice: [
-            { to: 'awaitingOpenChoice', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'awaitingOpenChoice', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           awaitingDiscardAnswer: [
-            { to: 'awaitingDiscardAnswer', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'awaitingDiscardAnswer', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           importingDocument: [
-            { to: 'importingDocument', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'importingDocument', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           awaitingMergeMapping: [
-            { to: 'awaitingMergeMapping', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'awaitingMergeMapping', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           writingDocumentFile: [
-            { to: 'writingDocumentFile', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'writingDocumentFile', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           awaitingBrokenSpotsAnswer: [
-            { to: 'awaitingBrokenSpotsAnswer', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'awaitingBrokenSpotsAnswer', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
           leavingOutBrokenSpots: [
-            { to: 'leavingOutBrokenSpots', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'leavingOutBrokenSpots', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         documentFileRead: {
@@ -517,7 +517,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
             { guard: [{ in: 'unsavedEditsStateMachine.nothingUnsaved' }], to: 'notAsked', effect: 'carryOutOwedAction' },
           ],
           questionAsked: [
-            { to: 'questionAsked', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'questionAsked', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         grsResetEntryPressed: {
@@ -525,7 +525,7 @@ const REGION_TABLE = regionTable<FileFlowValues, FileFlowValuesEvent, FileFlowVa
             { to: 'questionAsked' },
           ],
           questionAsked: [
-            { to: 'questionAsked', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+            { to: 'questionAsked', effect: { type: 'raiseNotification', reason: 'RS-27' } },
           ],
         },
         openChoiceAnswered: {

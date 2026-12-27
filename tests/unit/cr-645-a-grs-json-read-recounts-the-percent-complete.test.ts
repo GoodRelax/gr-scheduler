@@ -10,7 +10,7 @@ import { documentFromJson, jsonFromDocument } from '../../src/adapter/document-c
 import { documentFromMspdi, mspdiFromDocument } from '../../src/adapter/document-codec/mspdi-codec'
 import type { ChosenFileWrite, FileReading, FileStore } from '../../src/adapter/file-gateway/file-gateway'
 import type { InputModifiers, KeyInput, PointerInput, PointerPhase } from '../../src/adapter/input-command-translator/input-command-translator'
-import type { Notice, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
+import type { Notification, ScreenPart, ScreenSurface, ScreenView } from '../../src/adapter/screen-renderer/screen-renderer'
 import type { Document } from '../../src/entity/document-model/document/document'
 import { blankTaskStyle, type Task } from '../../src/entity/document-model/schedule/schedule'
 import {
@@ -277,7 +277,7 @@ const pointer = (phase: PointerPhase): PointerInput => ({
 
 interface Opened {
   readonly loop: FrameLoop
-  readonly notices: () => readonly Notice[]
+  readonly notifications: () => readonly Notification[]
   readonly reportLines: () => readonly { readonly reason: string; readonly count: number | null; readonly text: string }[]
 }
 
@@ -312,7 +312,7 @@ async function openedByReplacing(text: string, fileName: string): Promise<Opened
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
       ...next,
     } as unknown as ScreenPart
     loop.receiveInput(pointer('down'))
@@ -337,10 +337,10 @@ async function openedByReplacing(text: string, fileName: string): Promise<Opened
 
   return {
     loop,
-    notices: () => {
+    notifications: () => {
       const view = views[views.length - 1]
       if (view === undefined) throw new Error('the surface was given no description')
-      return view.notices
+      return view.notifications
     },
     reportLines: () => {
       const view = views[views.length - 1] as { openModal?: { reportLines?: readonly { reason: string; count: number | null; text: string }[] } | null } | undefined
@@ -352,9 +352,9 @@ async function openedByReplacing(text: string, fileName: string): Promise<Opened
 describe('RS-52 (NT-3): opening a GRS JSON that disagrees with its dates tells the recount on the Import Report Dialog (CR-712)', () => {
   // Spec: IMPS-470
   it('the Import Report Dialog line carries the number of Tasks whose value moved, and the opened document holds the recount', async () => {
-    const { loop, notices, reportLines } = await openedByReplacing(disagreeingText(), 'incoming.json')
+    const { loop, notifications, reportLines } = await openedByReplacing(disagreeingText(), 'incoming.json')
     expect(taskOf(loop.document(), 1).percentComplete).toBe(0)
-    expect(notices().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
+    expect(notifications().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
     const told = reportLines().find((one) => one.reason === 'RS-52')
     expect(told?.text).toBe(reasonTextOf('RS-52'))
     expect(told?.count).toBe(3)
@@ -368,9 +368,9 @@ describe('RS-52 (NT-3): opening a GRS JSON that disagrees with its dates tells t
 
   it('FR-012 / FR-021: opening an MSPDI with the same value tells no recount and keeps 70', async () => {
     const source = documentObject([UNSTARTED_WRITTEN_70, AGREEING]) as unknown as Document
-    const { loop, notices, reportLines } = await openedByReplacing(mspdiFromDocument(source, LAST_SAVED_AT).text, 'incoming.xml')
+    const { loop, notifications, reportLines } = await openedByReplacing(mspdiFromDocument(source, LAST_SAVED_AT).text, 'incoming.xml')
     expect(taskOf(loop.document(), 1).percentComplete).toBe(70)
-    expect(notices().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
+    expect(notifications().find((one) => one.text === reasonTextOf('RS-52'))).toBeUndefined()
     expect(reportLines().find((one) => one.reason === 'RS-52')).toBeUndefined()
   })
 })

@@ -9,7 +9,7 @@ import type {
   AppHeaderItems,
   CommandItem,
   CommandPalette,
-  Notice,
+  Notification,
   HelpModal,
   TaskGroupButtons,
   TaskGroupTitle,
@@ -988,7 +988,7 @@ const AT = {
   entryIc13: { x: 190, y: 20 },
   headerNoEntry: { x: 600, y: 20 },
   headerLastRow: { x: 750, y: 39 },
-  noticesFirstRow: { x: 750, y: 40 },
+  notificationsFirstRow: { x: 750, y: 40 },
   paletteNoEntry: { x: 600, y: 320 },
   paletteUnderModal: { x: 550, y: 400 },
   // Why: above the first entry row, so the claim is the band's own and not which
@@ -998,7 +998,7 @@ const AT = {
   paletteBelowTheBand: { x: 412, y: PALETTE_BOX.y + GRAB_BAND_HEIGHT },
   modalOnly: { x: 520, y: 650 },
   modalEntry: { x: 870, y: 400 },
-  notices: { x: 900, y: 100 },
+  notifications: { x: 900, y: 100 },
   pinButton: { x: 144, y: 64 },
   expandBelowButton: { x: 92, y: 64 },
   collapseButton: { x: 108, y: 64 },
@@ -1112,17 +1112,17 @@ const HELP_MODAL: HelpModal = {
   aboutLink: { words: '', address: '' },
 }
 
-const NOTICE: Notice = {
+const NOTIFICATION: Notification = {
   manner: 'NT-3',
   mannerText: '',
   mark: '⚠️',
   markName: 'Warning',
-  text: 'NoticeTextOne',
+  text: 'NotificationTextOne',
   nextSteps: ['NextStepOne'],
   affectedCount: 3,
   dismissText: 'DismissWordOne',
   dismissKey: 'NT-3|RE-1',
-  raisedNotices: [],
+  raisedNotifications: [],
 }
 
 const BASE_VIEW: ScreenView = {
@@ -1145,7 +1145,7 @@ const BASE_VIEW: ScreenView = {
   propertiesPanel: null,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 }
@@ -1155,7 +1155,7 @@ const viewWith = (patch: Partial<ScreenView>): ScreenView => ({ ...BASE_VIEW, ..
 const OVER_THE_SCHEDULE: ScreenView = viewWith({
   commandPalette: PALETTE,
   helpModal: HELP_MODAL,
-  notices: [NOTICE],
+  notifications: [NOTIFICATION],
 })
 
 const PALETTE_VIEW: ScreenView = viewWith({ commandPalette: PALETTE })
@@ -1295,7 +1295,7 @@ describe('R7.3 / LY-5 -- the browser arrives, it is not reached for', () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1321,8 +1321,8 @@ describe('IF-9 of 表 T-065 -- one member per supply the cell names', () => {
 
     expect(Object.keys(surface).sort()).toEqual([
       'readFieldCommit',
-      // Why: IF-9's begin/end notices (CR-500 wave B) replaced the boolean member (DFC-1876).
-      'readFieldEditNotices',
+      // Why: IF-9's begin/end notifications (CR-500 wave B) replaced the boolean member (DFC-1876).
+      'readFieldEditNotifications',
       'readScreenPartAt',
       'showScreenView',
       'takeSearchWord',
@@ -1350,7 +1350,7 @@ describe('IF-9 of 表 T-065 -- one member per supply the cell names', () => {
       'dividerPanel',
       'entry',
       'format',
-      'noticeDismissKey',
+      'notificationDismissKey',
       'part',
       'resourceUid',
       'taskGroupId',
@@ -1364,7 +1364,7 @@ describe("表 T-023a (MUST) -- the decision order is the drawing area's alone", 
   const overTheSchedule = [
     { part: 'Command Palette', at: AT.paletteNoEntry, why: 'FR-053 floats it' },
     { part: 'Help Window', at: AT.modalOnly, why: 'S-99g opens it over the screen' },
-    { part: partName('U-57'), at: AT.notices, why: 'FR-076 raises it over the screen' },
+    { part: partName('U-57'), at: AT.notifications, why: 'FR-076 raises it over the screen' },
   ] as const
 
   it.each(overTheSchedule)(
@@ -1388,7 +1388,7 @@ describe("表 T-023a (MUST) -- the decision order is the drawing area's alone", 
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1412,7 +1412,7 @@ describe('FR-029 -- a disabled entry answers; it does not go quiet', () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1453,7 +1453,7 @@ describe('FR-053 / 表 T-023b -- the palette can be armed from (SP-1 .. SP-4)', 
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1514,7 +1514,7 @@ describe('GR-19 of 表 T-023d -- the band on the palette, and the claim it has',
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1559,7 +1559,7 @@ describe('GR-19 of 表 T-023d -- the band on the palette, and the claim it has',
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1607,7 +1607,7 @@ describe('EZ-2 of 表 T-040 -- the icon the pointer rests ON', () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 })
@@ -1626,7 +1626,7 @@ describe('R3.4 -- half-open, the way the rest of src/ resolves an edge', () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1641,7 +1641,7 @@ describe('R3.4 -- half-open, the way the rest of src/ resolves an edge', () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -1649,7 +1649,7 @@ describe('R3.4 -- half-open, the way the rest of src/ resolves an edge', () => {
     const built = drawn(OVER_THE_SCHEDULE)
 
     expect(ask(built, AT.headerLastRow.x, AT.headerLastRow.y)?.part).toBe('App Header')
-    expect(ask(built, AT.noticesFirstRow.x, AT.noticesFirstRow.y)?.part).toBe(partName('U-57'))
+    expect(ask(built, AT.notificationsFirstRow.x, AT.notificationsFirstRow.y)?.part).toBe(partName('U-57'))
   })
 })
 
@@ -1711,7 +1711,7 @@ describe('overlapping parts', () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 })
@@ -1776,7 +1776,7 @@ describe('⛔ R6.3 -- what the unit actually did to the fake', () => {
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
     expect(ask(built, AT.entryIc13.x, AT.entryIc13.y)?.entry).toBe('IC-13')
   })
@@ -1797,7 +1797,7 @@ describe('the entries of 表 T-109 on the `Task Group Panel`', () => {
       taskGroupId: 'g-1',
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 })
@@ -1981,7 +1981,7 @@ describe('表 T-051 HF-13 -- 1 階層だけ展開する操作子を、タスク�
       taskGroupId: 'g-1',
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
     expect(ask(built, AT.expandBelowButton.x, AT.expandBelowButton.y)?.entry).toBe(IC_OPEN_ALL_BELOW)
   })
@@ -2005,7 +2005,7 @@ describe('表 T-051 HF-13 -- 1 階層だけ展開する操作子を、タスク�
     const spentOne = everyEntry(built, IC_OPEN_ONE_LEVEL)[0] as FakeElement
 
     // Why: a `disabled` attribute would swallow the press that carries RS-30's reason
-    // to the notices (FR-029).
+    // to the notifications (FR-029).
     expect(
       spentOne.hasAttribute('disabled'),
       `${IC_OPEN_ONE_LEVEL} is disabled in the host's sense, so the press RS-30 waits on never lands`,
@@ -2074,7 +2074,7 @@ describe('表 T-051 HF-14 -- 配下にタスクグループを足す操作子を
       taskGroupId: 'g-1',
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -2142,7 +2142,7 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
         taskGroupId: 'g-1',
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
     },
   )
@@ -2182,7 +2182,7 @@ describe('表 T-109 IC-58 / IC-59 -- the entry a press on either side answers', 
         taskGroupId: 'g-1',
         resourceUid: null,
         dividerPanel: null,
-        noticeDismissKey: null,
+        notificationDismissKey: null,
       })
     }
   })
@@ -2240,7 +2240,7 @@ describe('the Task Group Buttons at the edges -- R3.4, the bare panel, and a red
       taskGroupId: 'g-1',
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
     expect(ask(built, AT.taskGroupButtonsGap.x, AT.taskGroupButtonsGap.y)).toEqual({
       part: 'Task Group Panel',
@@ -2249,7 +2249,7 @@ describe('the Task Group Buttons at the edges -- R3.4, the bare panel, and a red
       taskGroupId: 'g-1',
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 
@@ -2523,7 +2523,7 @@ describe('表 T-109 IC-58 / IC-59 / IC-60 -- the control has a box (the 4 x 0 fi
       taskGroupId: null,
       resourceUid: null,
       dividerPanel: null,
-      noticeDismissKey: null,
+      notificationDismissKey: null,
     })
   })
 })

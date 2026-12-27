@@ -66,7 +66,7 @@ const entryPress = (entry: string): PointerPress => {
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
   } as unknown as ScreenPart
   return { at: { ...pointerUp, phase: 'down' }, hit: null, on, pressRow: 'PTD-5' }
 }

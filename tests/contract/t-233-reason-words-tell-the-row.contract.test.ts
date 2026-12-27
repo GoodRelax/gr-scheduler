@@ -1,4 +1,4 @@
-// Contract tests: the words a notice carries are read against the row of table T-233 they are carried for.
+// Contract tests: the words a notification carries are read against the row of table T-233 they are carried for.
 
 import { createHash } from 'node:crypto'
 import { readRepoFile } from '../spec-files'
@@ -167,7 +167,7 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // re-read with its scene when the scene row moved to IMPS-2022 at integration (CR-866 holds IMPS-2021).
   'RS-96': 'dabf97be40b39762',
   'RS-97': '01a583f5534e7aa0',
-  // Why: CR-930 (BGQA119 Q3 notice, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
+  // Why: CR-930 (BGQA119 Q3 notification, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
   'RS-98': '9a0c0865c35c915b',
   // Why: CR-882 -- words of BGQA43 Q6 = a (RS-99), BGQA49 Q1-3, BGQA51, BGQA52 and BGQA53 (RS-100, and RS-92 private window), read with their scenes (2026-12-12).
   'RS-99': 'b5c80ed773f2cb79',
@@ -180,12 +180,12 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   'RS-105': '2219a2546617f308',
   'RS-106': 'c7b43a496d1ef8a2',
   'RS-107': '7fa56a3384edbf43',
-  // Why: CR-915 (PR 169 final review M-1) -- the proposed words of RS-108 (characters and items, the MSPDI file named), read with its scene (2026-12-26); the words wait for the owner's ruling.
-  'RS-108': '2da29cede715bb3c',
+  // Why: CR-938 (BGQA123 Q5, DFC-4073) -- the count follows the noun ("places removed: {count}"), so one place reads right; read with its scene (2026-12-28).
+  'RS-108': 'a679660ba049ffff',
   // Why: CR-920 -- words of BGQA101 Q1 = a (RS-109, an MSPDI value outside the schema set) and Q2 = a (RS-110,
   // the leader lines removed), read with their scenes (2026-12-26).
   // Why: BGQA110 Q1 = a -- RS-109 names the file and the value in place of 3 pronouns, read again (2026-12-27).
-  // Why: CR-930 (BGQA119 Q3 notice, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
+  // Why: CR-930 (BGQA119 Q3 notification, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
   'RS-109': '0ca1a865b84684fb',
   'RS-110': '24214d5f5a29f2c8',
   // Why: CR-923 / BGQA107 question 1 (a): the scene of IMPS-2117 and the words of table B were read together.
@@ -193,11 +193,11 @@ const PAIRED_ON_2026_09_03: Readonly<Record<string, string>> = {
   // Why: CR-920 -- words of BGQA111 Q4 as BGQA112 recommends them (RS-112 tells the date-times whose offset or fraction
   // was removed on any import, RS-113 the times converted from an imported document's time zone), read with their scenes.
   'RS-112': 'd3667f129b937105',
-  // Why: CR-930 (BGQA119 Q3 notice, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
+  // Why: CR-930 (BGQA119 Q3 notification, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
   'RS-113': '2b325fb527d5222b',
   // Why: CR-924 -- the words of BGQA113 Q2 = a for RS-115 (the profile items of the open document kept on a merge,
   // MG-4; PF-7 and PF-9 are not told), read with its scene (2026-12-27).
-  // Why: CR-930 (BGQA119 Q3 notice, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
+  // Why: CR-930 (BGQA119 Q3 notification, JDG-4519) -- the Japanese words say inpooto (import) in place of torikomi, read again with the scene (2026-12-27).
   'RS-115': '2ebbcafa81124046',
 }
 

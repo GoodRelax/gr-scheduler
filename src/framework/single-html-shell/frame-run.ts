@@ -33,7 +33,7 @@ import {
   panelShowingIn,
   questionIn,
   selectedObjectsIn,
-  standingNoticesIn,
+  standingNotificationsIn,
   type ScreenSession,
   type ScreenValues,
   type SearchPanelSession,
@@ -52,21 +52,21 @@ import {
   onScreenTaskGroupBoxesOf,
   horizontalWholeOf,
   panelFaceOf,
-  raisedNoticesOf,
+  raisedNotificationsOf,
   rulerWeekdayWords,
   screenViewFromRegions,
   scrollExtentOf,
   verticalWholeOf,
   type PanelFace,
   type RaisedConfirmation,
-  type RaisedNotice,
+  type RaisedNotification,
   type ScreenView,
   type ScreenViewReadings,
 } from '../../adapter/screen-renderer/screen-renderer'
 import { marqueeOverlaySvg, themeHueDegreesOf, type SvgSurface } from '../../adapter/svg-renderer/svg-renderer'
 import { readBrowserStored } from './browser-stored-values'
 import { GREATEST_KNOWN_SCHEMA_VERSION, pageBuiltAt } from './document-file-flow'
-import { drainFieldEditNotices, spendFieldCommit } from './field-entry'
+import { drainFieldEditNotifications, spendFieldCommit } from './field-entry'
 import { marqueeRect, tentativeDependencyOf } from './held-press-preview'
 import type { ResourceListWindow } from './resource-list-window'
 import { recordFrame } from './interaction-record'
@@ -146,10 +146,10 @@ function stackSafetyCapToldAfter(told: string | null, layout: LayoutInView): { r
 /** @purity non-pure */
 export function toldStackSafetyCapStopHoldOf() {
   let stackSafetyCapToldFor: string | null = null
-  return /** @purity non-pure */ function tellNewCapStop(hands: Pick<FrameLoopHands, 'raiseNotice'>, layout: LayoutInView): void {
+  return /** @purity non-pure */ function tellNewCapStop(hands: Pick<FrameLoopHands, 'raiseNotification'>, layout: LayoutInView): void {
     const capTold = stackSafetyCapToldAfter(stackSafetyCapToldFor, layout)
     stackSafetyCapToldFor = capTold.told
-    if (capTold.isNew) hands.raiseNotice(STACK_SAFETY_CAP_REASON, null)
+    if (capTold.isNew) hands.raiseNotification(STACK_SAFETY_CAP_REASON, null)
   }
 }
 
@@ -205,18 +205,18 @@ export function watermarkNameAndTimeHoldOf() {
 
 // Why: what the frame drawn last shows, which input reads before the next frame is drawn.
 /** @purity non-pure */
-export function shownTooltipAndNoticesHoldOf() {
+export function shownTooltipAndNotificationsHoldOf() {
   let isTooltipStanding = false
-  let shownNotices: ScreenView['notices'] = []
+  let shownNotifications: ScreenView['notifications'] = []
   return {
     /** @purity semi-pure-mutable */
     isTooltipStanding: (): boolean => isTooltipStanding,
     /** @purity semi-pure-mutable */
-    notices: (): ScreenView['notices'] => shownNotices,
+    notifications: (): ScreenView['notifications'] => shownNotifications,
     /** @purity non-pure */
     holdShown(view: ScreenView): void {
       isTooltipStanding = view.tooltips.length > 0
-      shownNotices = view.notices
+      shownNotifications = view.notifications
     },
   }
 }
@@ -280,7 +280,7 @@ export interface ScreenViewReadingsTaken extends Pick<
   readonly missingTaskNames: ScreenSession['fileFlow']['missingTaskNames']
   readonly exceptionDaysWithUnreadTimes?: ScreenSession['fileFlow']['exceptionDaysWithUnreadTimes']
   readonly reportedCounts?: ScreenSession['fileFlow']['reportedCounts']
-  readonly notices: readonly RaisedNotice[]
+  readonly notifications: readonly RaisedNotification[]
   readonly canUndo?: boolean
   readonly canRedo?: boolean
   readonly zoomEntranceEnds?: ZoomEntranceEnds
@@ -511,7 +511,7 @@ function readScreenViewReadingsTaken(parts: FrameLoopParts, values: FrameValues,
     confirmation: questionIn(parts.readSession()),
     ...mergeReviewIn(parts.readSession()),
     ...importReportLinesIn(parts.readSession()),
-    notices: raisedNoticesOf(parts.readSession()),
+    notifications: raisedNotificationsOf(parts.readSession()),
     canUndo: stepCount(parts.readHeld().history) > 0,
     canRedo: undoneStepCount(parts.readHeld().history) > 0,
     zoomEntranceEnds: parts.zoomEntranceEndsAt(values, parts.readHeld().document, parts.readEnvironment().taskGroupControlsHeightPx, parts.collectInputContext),
@@ -553,13 +553,13 @@ function showScheduleCanvasPicture(
 
 /** @purity non-pure */
 function showScreenViewAndPlaceFocus(parts: FrameLoopParts, screen: ScreenWiring, screenView: ScreenView): void {
-  parts.shownTooltipAndNotices.holdShown(screenView)
-  parts.followTimedNotices(standingNoticesIn(parts.readSession()), parts.underPointer.part()?.noticeBoxReasons ?? [])
+  parts.shownTooltipAndNotifications.holdShown(screenView)
+  parts.followTimedNotifications(standingNotificationsIn(parts.readSession()), parts.underPointer.part()?.notificationBoxReasons ?? [])
   screen.surface.showScreenView(screenView)
   // Trap: only after showScreenView; the field it focuses does not exist before the draw.
   parts.fieldFocusRetries.focusWantedField(screen.focusPropertyField)
   if (parts.owedOnNextFrame.takeSearchWordFocus()) screen.focusPropertyField?.(SEARCH_WORD_ROW)
-  drainFieldEditNotices(parts, parts.readValues())
+  drainFieldEditNotifications(parts, parts.readValues())
 }
 
 // Spec: IMPS-610, IMPS-611, IMPS-864

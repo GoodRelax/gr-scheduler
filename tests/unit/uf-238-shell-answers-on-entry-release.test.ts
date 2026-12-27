@@ -81,7 +81,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}): Rig => {
     readValues: () => FRAME,
     sendToSession: (event: SessionEvent) => { sent.push(event) },
     readHeld: () => ({ document, history: { done: [], undone: [] } }),
-    raiseNotice: vi.fn(),
+    raiseNotification: vi.fn(),
     writeDocument: vi.fn(),
     delayDiagnosis: {
       isShown: () => options.diagnosticsShown === true,

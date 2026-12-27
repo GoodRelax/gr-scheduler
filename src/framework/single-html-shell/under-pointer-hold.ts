@@ -26,7 +26,7 @@ const HINT_TARGET_CHANGED: ScreenValuesEvent = { type: 'hintTargetChanged' }
 /** @purity pure */
 export function isSameScreenPart(a: ScreenPart | null, b: ScreenPart | null): boolean {
   if (a === null || b === null) return a === b
-  return a.part === b.part && a.entry === b.entry && a.noticeBoxReasons?.join() === b.noticeBoxReasons?.join()
+  return a.part === b.part && a.entry === b.entry && a.notificationBoxReasons?.join() === b.notificationBoxReasons?.join()
 }
 
 /** @purity pure */

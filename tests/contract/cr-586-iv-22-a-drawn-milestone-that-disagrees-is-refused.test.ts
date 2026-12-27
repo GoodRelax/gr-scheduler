@@ -14,7 +14,7 @@ import type {
   PointerPhase,
 } from '../../src/adapter/input-command-translator/input-command-translator'
 import type {
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -291,7 +291,7 @@ function pressPart(one: Bench, part: Record<string, unknown>): void {
     taskGroupId: null,
     resourceUid: null,
     dividerPanel: null,
-    noticeDismissKey: null,
+    notificationDismissKey: null,
     ...part,
   } as unknown as ScreenPart)
   one.loop.receiveInput(pointer('down'))
@@ -346,8 +346,8 @@ const RS_25_WORDS: string = (() => {
   return found.text.ja
 })()
 
-const refusalNoticeIn = (notices: readonly Notice[]): Notice | undefined =>
-  notices.find((one) => one.manner === 'NT-1' && one.text === RS_25_WORDS)
+const refusalNotificationIn = (notifications: readonly Notification[]): Notification | undefined =>
+  notifications.find((one) => one.manner === 'NT-1' && one.text === RS_25_WORDS)
 
 // Spec: CV-9
 const CV_9_REFUSED =
@@ -368,13 +368,13 @@ describe('the GRS JSON open path refuses IV-22 and a bandless task group color (
     ['the shape says milestone and the Task says false', shapeSaysMilestone, DRAWN_MILESTONE.taskUid, true],
     ['the shape says bar and the Task says true', taskSaysMilestone, DRAWN_BAR.taskUid, false],
   ] as const)(
-    `${T_233_CLOSING} -- %s: refused before OP-3, the document is kept, an NT-1 notice carries RS-25`,
+    `${T_233_CLOSING} -- %s: refused before OP-3, the document is kept, an NT-1 notification carries RS-25`,
     async (_label, scene, taskUid, heldValue) => {
       const { one, chooserShown } = await open(scene())
       expect(chooserShown, 'OP-5: FR-023 runs before OP-3, so a refused file never reaches the chooser').toBe(false)
       expect(milestoneOf(one.loop, taskUid), 'the held document is not replaced').toBe(heldValue)
-      const notice = refusalNoticeIn(one.view().notices)
-      expect(notice, JSON.stringify(one.view().notices)).toBeDefined()
+      const notification = refusalNotificationIn(one.view().notifications)
+      expect(notification, JSON.stringify(one.view().notifications)).toBeDefined()
     },
   )
 

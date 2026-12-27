@@ -177,6 +177,6 @@ test('SCN-81 UC-008 a highlight box pulled about 120 px and released moves or te
   await pull(page, { x: frameBox.x + 1, y: frameBox.y + frameBox.h / 2 }, { x: frameBox.x + 121, y: frameBox.y + frameBox.h / 2 })
   const after = (await readDocument(page)).scheduleData.highlightBoxes![0]!
   const isMoved = after['firstDay'] !== box['firstDay']
-  const isTold = (await page.locator('[data-notice-box~="RS-44"]').count()) > 0
+  const isTold = (await page.locator('[data-notification-box~="RS-44"]').count()) > 0
   expect(isMoved || isTold, `the release moves the box or tells RS-44 (firstDay ${String(box['firstDay'])} -> ${String(after['firstDay'])})`).toBe(true)
 })

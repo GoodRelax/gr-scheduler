@@ -18,7 +18,7 @@ const OP_17_OUTSIDE = 'ドラッグがウィンドウの外へ出たとき、ま
 const OP_17_ONLY_FILES = 'ファイルを持つドラッグ（閲覧環境が渡す `dataTransfer.types` に `Files` が在るもの）がウィンドウの上に来たとき、`GRS` は、ドロップの案内（`_assets/tbl-glossary.md` の `U-68`）を出すこと'
 const OP_17_REFUSED = 'ドロップしても受け付けない間'
 const CUE = '[data-role="Drop Cue"]'
-// Why: a drop of something the app cannot read raises a notice and no chooser, so the dragged file is a real GRS JSON document.
+// Why: a drop of something the app cannot read raises a notification and no chooser, so the dragged file is a real GRS JSON document.
 // Why: the open path judges every row of table T-220 (FR-023); IV-20 asks for a task group the bare empty document lacks.
 const DOCUMENT_TEXT = ((): string => {
   const root = JSON.parse(readRepoFile(resolve('src', 'framework', 'single-html-shell', 'empty-document.json'), 'utf8')) as {

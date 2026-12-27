@@ -86,20 +86,20 @@ interface Recorded {
   readonly hands: FrameLoopHands
   readonly sent: Loose[]
   readonly written: (readonly DocumentCommand[])[]
-  readonly notices: [string, number | null][]
+  readonly notifications: [string, number | null][]
 }
 
 const recordingHands = (document: Document): Recorded => {
   const sent: Loose[] = []
   const written: (readonly DocumentCommand[])[] = []
-  const notices: [string, number | null][] = []
+  const notifications: [string, number | null][] = []
   const hands = {
     sendToSession: (event: Loose) => void sent.push(event),
     readHeld: () => ({ document, history: {} }),
     writeDocument: (commands: readonly DocumentCommand[]) => void written.push(commands),
-    raiseNotice: (reason: string, affected: number | null) => void notices.push([reason, affected]),
+    raiseNotification: (reason: string, affected: number | null) => void notifications.push([reason, affected]),
   } as unknown as FrameLoopHands
-  return { hands, sent, written, notices }
+  return { hands, sent, written, notifications }
 }
 
 interface ReportSpy {
@@ -191,7 +191,7 @@ describe('jumpToSearchHit: the jump from a released search cell (T-332)', () => 
     const rec = recordingHands(document)
     const spy = reportSpy('maximized', [VIEW_WRITE])
     jumpToSearchHit(rec.hands, null, frame, spy.report)
-    expect([rec.sent, rec.written, rec.notices, spy.viewAsks, spy.entries, spy.owed]).toEqual([[], [], [], [], [], []])
+    expect([rec.sent, rec.written, rec.notifications, spy.viewAsks, spy.entries, spy.owed]).toEqual([[], [], [], [], [], []])
   })
 
   it('SJ-0: a task jump asks for the view writes of its task and writes them first, in the one write of the jump', () => {
@@ -273,7 +273,7 @@ describe('jumpToSearchHit: the jump from a released search cell (T-332)', () => 
     const rec = recordingHands(document)
     jumpToSearchHit(rec.hands, taskCell(DRAWN_UID), frame, spy.report)
     expect(spy.owed).toEqual([[taskCell(DRAWN_UID), false]])
-    expect(rec.notices).toEqual([])
+    expect(rec.notifications).toEqual([])
   })
 
   it('SJ-5: a jump to a task this picture does not draw owes its landing to be placed again on the next picture', () => {
@@ -290,7 +290,7 @@ describe('jumpToSearchHit: the jump from a released search cell (T-332)', () => 
     const rec = recordingHands(document)
     const spy = reportSpy(null)
     jumpToSearchHit(rec.hands, taskCell(DEEP_UID), blocked, spy.report)
-    expect(rec.notices).toEqual([['RS-66', null]])
+    expect(rec.notifications).toEqual([['RS-66', null]])
     expect(spy.owed).toEqual([])
     const writes = rec.written.flat() as unknown as Loose[]
     expect(showModeWritesIn(writes as unknown as DocumentCommand[]).length).toBeGreaterThan(0)

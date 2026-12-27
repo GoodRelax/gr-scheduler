@@ -177,7 +177,7 @@ function loopStage(): LoopStage {
       if (divider === undefined) return null
       return {
         part: 'Panel Divider', entry: null, format: null, taskGroupId: null, resourceUid: null,
-        dividerPanel: divider.panel, noticeDismissKey: null,
+        dividerPanel: divider.panel, notificationDismissKey: null,
       } as unknown as ScreenPart
     },
   }
@@ -436,7 +436,7 @@ const viewWith = (propertiesPanel: PropertiesPanel | null): ScreenView => ({
   propertiesPanel,
   commandPalette: null,
   openModal: null,
-  notices: [],
+  notifications: [],
   confirmation: null,
   tooltips: [],
 })

@@ -26,7 +26,7 @@ import {
   watchAppHeaderHeight,
 } from './screen-frame-drawing'
 import { appHeaderStyle, markSurfaceStanding } from './app-header-drawing'
-import { confirmationElement, noticeElement } from './notices-drawing'
+import { confirmationElement, notificationElement } from './notifications-drawing'
 import { fillCommandPalette, paletteBandWatch, type PaletteOpeningJudge } from './command-palette-drawing'
 import { fieldEditingOf, fieldMarksOf } from './field-editing'
 import {
@@ -132,7 +132,7 @@ export const ROLE = {
   commandPalette: UI_PART_NAMES['U-26'],
   paletteGroups: 'Palette Groups',
   paletteCommands: 'Palette Commands',
-  notices: 'Notification Area',
+  notifications: 'Notification Area',
   confirmation: 'Confirmation Message',
   tooltips: 'Tooltip',
   dropCue: 'Drop Cue',
@@ -143,7 +143,7 @@ export const ROLE = {
 
 export const HOST_ENTER = 'Enter'
 
-export const NOTICE_DISMISS_KEY_ATTRIBUTE = 'data-notice'
+export const NOTIFICATION_DISMISS_KEY_ATTRIBUTE = 'data-notification'
 
 export const CONFIRMATION_ANSWER_ATTRIBUTE = 'data-confirmation-answer'
 
@@ -155,9 +155,9 @@ export const SEPARATE_NOTE_ATTRIBUTE = 'data-separate-note'
 
 export const ORIGIN_MATCH_NOTE_ATTRIBUTE = 'data-origin-match-note'
 
-export const NOTICE_BOX_ATTRIBUTE = 'data-notice-box'
+export const NOTIFICATION_BOX_ATTRIBUTE = 'data-notification-box'
 
-export const NOTICE_BOX_REASON_SEPARATOR = ' '
+export const NOTIFICATION_BOX_REASON_SEPARATOR = ' '
 
 // Spec: IF-9, WC-2, WC-4, WC-8
 /** @purity semi-pure-mutable */
@@ -168,9 +168,9 @@ function holidaySettingsTargetOf(first: Element | null): Pick<ScreenPart, 'holid
 
 // Spec: NT-2, IF-9
 /** @purity semi-pure-mutable */
-function noticeBoxOf(first: Element | null): Pick<ScreenPart, 'noticeBoxReasons'> {
-  const box = first?.closest(`[${NOTICE_BOX_ATTRIBUTE}]`)?.getAttribute(NOTICE_BOX_ATTRIBUTE)
-  return box === undefined || box === null ? {} : { noticeBoxReasons: box.split(NOTICE_BOX_REASON_SEPARATOR) }
+function notificationBoxOf(first: Element | null): Pick<ScreenPart, 'notificationBoxReasons'> {
+  const box = first?.closest(`[${NOTIFICATION_BOX_ATTRIBUTE}]`)?.getAttribute(NOTIFICATION_BOX_ATTRIBUTE)
+  return box === undefined || box === null ? {} : { notificationBoxReasons: box.split(NOTIFICATION_BOX_REASON_SEPARATOR) }
 }
 
 /** @purity pure */
@@ -466,14 +466,14 @@ function screenLayersOf(host: Document) {
     // Why: (T-337) every open surface but Help, which JDG-666 gives its own layer (helpLayer, UZ-7).
     modalLayer: made(host, 'div', STYLE.layer),
     helpLayer: made(host, 'div', STYLE.layer),
-    noticeLayer: part(host, 'div', ROLE.notices, STYLE.layer),
+    notificationLayer: part(host, 'div', ROLE.notifications, STYLE.layer),
     confirmationLayer: made(host, 'div', STYLE.layer),
     tooltipLayer: part(host, 'div', ROLE.tooltips, STYLE.layer),
   }
   const rows: readonly (readonly [HTMLElement, string])[] = [
     [layers.tooltipLayer, 'UZ-2'],
     [layers.confirmationLayer, 'UZ-3'],
-    [layers.noticeLayer, 'UZ-4'],
+    [layers.notificationLayer, 'UZ-4'],
     [layers.paletteLayer, 'UZ-5'],
     [layers.searchPanelLayer, 'UZ-6'],
     [layers.resourceListLayer, 'UZ-6'],
@@ -635,7 +635,7 @@ function readScreenPartAttributes(first: Element | null, root: Element) {
     group = group ?? node.getAttribute('data-group-id')
     uid = uid ?? node.getAttribute('data-uid')
     panel = panel ?? node.getAttribute('data-panel')
-    dismissKey = dismissKey ?? node.getAttribute(NOTICE_DISMISS_KEY_ATTRIBUTE)
+    dismissKey = dismissKey ?? node.getAttribute(NOTIFICATION_DISMISS_KEY_ATTRIBUTE)
     answer = answer ?? node.getAttribute(CONFIRMATION_ANSWER_ATTRIBUTE)
     if (node.getAttribute(TASK_GROUP_GRAB_STRIP_MARK) !== null) onGrabStrip = true
     axis = axis ?? node.getAttribute(SCROLLBAR_AXIS_ATTRIBUTE)
@@ -660,7 +660,7 @@ function screenViewKeysOf(
     openModal: described(surfaceModal),
     openModalAt: described(view.openModalAt),
     ...helpKeysOf(helpModal),
-    notices: described(view.notices),
+    notifications: described(view.notifications),
     confirmation: described(view.confirmation),
     ...toolWindowKeysOf(view),
     scheduleFilterBar: described([view.scheduleFilterBar ?? null, view.searchPanel?.canvas, view.delayDiagnosisReport?.canvas, view.resourceList?.canvas]),
@@ -689,7 +689,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
   root.setAttribute('data-unit', UNIT_ROW)
   const layers = screenLayersOf(host)
   const { frameLayer, taskGroupPanel, taskGroupTitleTree, propertiesPanel, dividerBandLayer, paletteLayer, searchPanelLayer } = layers
-  const { appHeader, modalLayer, helpLayer, noticeLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
+  const { appHeader, modalLayer, helpLayer, notificationLayer, confirmationLayer, tooltipLayer, reportLayer, resourceListLayer, holidaySettingsLayer } = layers
 
   const headEntries = headEntryElements(host)
   const headFoldedTaskGroups = foldedTaskGroupCountElement(host, 0, headFoldedTaskGroupCountPlace())
@@ -790,7 +790,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
 
   /** @purity non-pure */
   function showScreenView(view: ScreenView): void {
-    fieldEditing.holdNoticeShowing(view.notices.length > 0)
+    fieldEditing.holdNotificationShowing(view.notifications.length > 0)
     // Why: (T-337, JDG-666) Help has its own layer, also when it arrives as the open surface.
     const isHelpOpenModal = view.openModal !== null && view.openModal.surface === HELP_MODAL_SURFACE
     const surfaceModal = isHelpOpenModal ? null : view.openModal
@@ -858,8 +858,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     placeOpenModal(modalLayer, view, changed)
     if (changed('helpModal') || changed('helpPlace')) drawHelp(helpModal, changed('helpModal'))
     drawTableWindows(view, changed, drawnKeys)
-    if (changed('notices')) {
-      noticeLayer.replaceChildren(...view.notices.map((one) => noticeElement(host, one)))
+    if (changed('notifications')) {
+      notificationLayer.replaceChildren(...view.notifications.map((one) => notificationElement(host, one)))
     }
     if (changed('confirmation')) {
       const asked = view.confirmation
@@ -869,8 +869,8 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     }
 
     if (isHeaderMoved || changed('frame') || changed('propertiesPanel')) placePanels(view, panels, scheduleCanvasTopPx(view, headerTopPx()))
-    if (isHeaderMoved || changed('notices')) {
-      noticeLayer.setAttribute('style', STYLE.notices + `top:${headerTopPx()}px;` + zIndexStyle('UZ-4'))
+    if (isHeaderMoved || changed('notifications')) {
+      notificationLayer.setAttribute('style', STYLE.notifications + `top:${headerTopPx()}px;` + zIndexStyle('UZ-4'))
     }
 
     if (changed('tooltips')) {
@@ -907,10 +907,10 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
       dividerPanel: panel === null ? null : (panel as ScreenPart['dividerPanel']),
       ...(onGrabStrip ? { isTaskGroupGrabStrip: true } : {}),
       ...(axis === null ? {} : { scrollbarAxis: axis as NonNullable<ScreenPart['scrollbarAxis']> }),
-      noticeDismissKey: dismissKey,
+      notificationDismissKey: dismissKey,
       ...(answer === null ? {} : { confirmationAnswer: answer }),
       ...(onImportReportDismiss ? { isImportReportDismiss: true } : {}),
-      ...noticeBoxOf(first), ...holidaySettingsTargetOf(first),
+      ...notificationBoxOf(first), ...holidaySettingsTargetOf(first),
     }) })
   }
 
@@ -942,7 +942,7 @@ export function domScreenSurface(wiring: ScreenSurfaceWiring): ScreenSurface {
     showScreenView,
     readFieldCommit: fieldEditing.readFieldCommit,
     readScreenPartAt,
-    readFieldEditNotices: fieldEditing.readFieldEditNotices,
+    readFieldEditNotifications: fieldEditing.readFieldEditNotifications,
     takeSearchWord: searchPanel.takeWord,
   }
 }

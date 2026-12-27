@@ -161,7 +161,7 @@ export function delayFixTablesKeeper() {
   }
 }
 
-type ReportEntryParts = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'readValues' | 'sendToSession' | 'writeDocument' | 'raiseNotice' | 'clipboard'>
+type ReportEntryParts = Pick<FrameLoopHands, 'readSession' | 'readHeld' | 'readValues' | 'sendToSession' | 'writeDocument' | 'raiseNotification' | 'clipboard'>
   & Pick<FrameLoopParts, 'windows' | 'delayDiagnosis' | 'documentFileFlow' | 'shownTasks' | 'owedJump' | 'openPropertyRow'>
 
 // Spec: FR-134, FR-155, T-346, RW-6, RW-7, RW-12, RW-14
@@ -172,7 +172,7 @@ export function answerReportEntry(parts: ReportEntryParts, entry: IconId, filter
   return answerDelayDiagnosisReportEntry(entry, filterColumn, reportHeld, {
     clipboard: parts.clipboard, holdWindow: windows.holdReport,
     askFileWrite: (writeForm) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm, fixBundle: null }, parts.readValues()),
-    raiseCopyRefused: () => parts.raiseNotice(COPY_REFUSED_REASON, null),
+    raiseCopyRefused: () => parts.raiseNotification(COPY_REFUSED_REASON, null),
     askFixWrite: (writeForm, fixBundle) => parts.sendToSession({ type: 'documentFileWriteAsked', writeForm: { kind: writeForm }, fixBundle }, parts.readValues()),
     /** @purity non-pure */
     jumpToFix: (cell) => {

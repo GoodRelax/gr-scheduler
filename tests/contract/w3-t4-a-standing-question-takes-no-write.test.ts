@@ -89,7 +89,7 @@ describe(`NT-7 -- ${NT_7_NO_WRITE}`, () => {
     await built.key(keyOfRow('SK-6'))
     expect(titleOf(built.loop.document()), `${NT_7_NO_WRITE}: the undo did not take the title back`).toBe(titleBefore)
     expect(JSON.stringify(built.loop.document()), NT_7_HOW).toBe(before)
-    const told = built.last().notices.map((one) => (one as { text?: string }).text)
+    const told = built.last().notifications.map((one) => (one as { text?: string }).text)
     expect(told, `${NT_7_HOW}: RS-27 is not shown`).not.toContain(reasonWords('RS-27').text.ja)
   })
 

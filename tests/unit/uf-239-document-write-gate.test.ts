@@ -65,7 +65,7 @@ interface Standing {
 
 const sessionOf = (on: Standing): ScreenSession => {
   const empty = emptyScreenSession as unknown as Loose & {
-    selection: Loose; fileFlow: Loose; fieldEntry: Loose; gesture: Loose; notices: Loose
+    selection: Loose; fileFlow: Loose; fieldEntry: Loose; gesture: Loose; notifications: Loose
   }
   const selection = {
     ...empty.selection,
@@ -78,8 +78,8 @@ const sessionOf = (on: Standing): ScreenSession => {
   const fileFlow = on.question === true
     ? { ...empty.fileFlow, currentConfirmationState: { kind: 'questionAsked', question: { id: 'QN-1' }, owedAction: null } }
     : empty.fileFlow
-  const notices = on.delivering === true ? { ...empty.notices, currentChangeDeliveryState: { kind: 'delivering' } } : empty.notices
-  return { ...empty, selection, gesture, fieldEntry, fileFlow, notices } as unknown as ScreenSession
+  const notifications = on.delivering === true ? { ...empty.notifications, currentChangeDeliveryState: { kind: 'delivering' } } : empty.notifications
+  return { ...empty, selection, gesture, fieldEntry, fileFlow, notifications } as unknown as ScreenSession
 }
 
 interface RigOptions {
@@ -91,7 +91,7 @@ interface Rig {
   readonly parts: FrameLoopParts
   readonly holder: DocumentHolder
   readonly sent: SessionEvent[]
-  readonly notices: string[]
+  readonly notifications: string[]
   readonly order: string[]
   readonly delivered: { document: Document; isScheduleDataUpdated: boolean }[]
   readonly stampWatermark: ReturnType<typeof vi.fn>
@@ -103,7 +103,7 @@ interface Rig {
 const rigOf = (on: Standing = {}, options: RigOptions = {}, first: Document = DOCUMENT): Rig => {
   const session = sessionOf(on)
   const sent: SessionEvent[] = []
-  const notices: string[] = []
+  const notifications: string[] = []
   const order: string[] = []
   const delivered: { document: Document; isScheduleDataUpdated: boolean }[] = []
   const ask = vi.fn(() => { order.push('ask') })
@@ -121,7 +121,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}, first: Document = DO
     },
     readHeld: () => (holder as DocumentHolder).read(),
     readSavedDocument: () => options.saved ?? first,
-    raiseNotice: (reason: string) => { notices.push(reason) },
+    raiseNotification: (reason: string) => { notifications.push(reason) },
     isSizeSettled: () => options.sizeSettled ?? true,
     ask,
     pointerPress: { forgetPreview: () => { order.push('forgetPreview') } },
@@ -145,7 +145,7 @@ const rigOf = (on: Standing = {}, options: RigOptions = {}, first: Document = DO
   parts['documentHolder'] = holder
   return {
     parts: parts as unknown as FrameLoopParts,
-    holder, sent, notices, order, delivered, stampWatermark, holdCreatedTasks, ask,
+    holder, sent, notifications, order, delivered, stampWatermark, holdCreatedTasks, ask,
   }
 }
 
@@ -214,7 +214,7 @@ describe('writeDocument: an accepted write replaces the held document, then tell
     writeDocument(rig.parts, [RENAME], FRAME)
     expect(taskNameIn(rig.holder.read().document, G)).toBe('renamed')
     expect(rig.sent).toContainEqual({ type: 'documentEditApplied', isBackToSavedDocument: false })
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
   })
 
   it('WS-7: the change is delivered after the replacement, carrying the new document', () => {
@@ -253,7 +253,7 @@ describe('writeDocument: the gate refuses a write at the wrong moment and the re
   it('RS-7: a write during a gesture is refused with RS-7 and the held document stays', () => {
     const rig = rigOf({ gesture: true })
     writeDocument(rig.parts, [RENAME], FRAME)
-    expect(rig.notices).toEqual(['RS-7'])
+    expect(rig.notifications).toEqual(['RS-7'])
     expect(rig.holder.read().document).toBe(DOCUMENT)
     expect(rig.delivered).toEqual([])
   })
@@ -261,37 +261,37 @@ describe('writeDocument: the gate refuses a write at the wrong moment and the re
   it('RS-8: a write while an in-place edit is unsettled is refused with RS-8', () => {
     const rig = rigOf({ editingField: true })
     writeDocument(rig.parts, [RENAME], FRAME)
-    expect(rig.notices).toEqual(['RS-8'])
+    expect(rig.notifications).toEqual(['RS-8'])
     expect(rig.holder.read().document).toBe(DOCUMENT)
   })
 
   it('NT-7: a screen write while a question stands is refused and dropped as RS-27', () => {
     const rig = rigOf({ question: true })
     writeDocument(rig.parts, [RENAME], FRAME)
-    expect(rig.notices).toEqual(['RS-27'])
+    expect(rig.notifications).toEqual(['RS-27'])
     expect(rig.holder.read().document).toBe(DOCUMENT)
   })
 
   it('RS-9: a write while the change is being delivered is refused with RS-9', () => {
     const rig = rigOf({ delivering: true })
     writeDocument(rig.parts, [RENAME], FRAME)
-    expect(rig.notices).toEqual(['RS-9'])
+    expect(rig.notifications).toEqual(['RS-9'])
     expect(rig.holder.read().document).toBe(DOCUMENT)
   })
 
   it('WS-2: with several moments true, the reason is the first in the order gesture, edit, question, delivery', () => {
     const rig = rigOf({ gesture: true, editingField: true, question: true, delivering: true })
     writeDocument(rig.parts, [RENAME], FRAME)
-    expect(rig.notices).toEqual(['RS-7'])
+    expect(rig.notifications).toEqual(['RS-7'])
     const later = rigOf({ editingField: true, question: true, delivering: true })
     writeDocument(later.parts, [RENAME], FRAME)
-    expect(later.notices).toEqual(['RS-8'])
+    expect(later.notifications).toEqual(['RS-8'])
   })
 
   it('WS-2: the write that settles the field commit itself is not refused as an unsettled edit', () => {
     const rig = rigOf({ editingField: true })
     writeDocument(rig.parts, [RENAME], FRAME, true)
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
     expect(taskNameIn(rig.holder.read().document, G)).toBe('renamed')
   })
 
@@ -305,8 +305,8 @@ describe('writeDocument: the gate refuses a write at the wrong moment and the re
   it('WS-3: a write the gate refuses by its content is told by a T-233 reason and replaces nothing', () => {
     const rig = rigOf()
     writeDocument(rig.parts, [RENAME, RENAME_MISSING], FRAME)
-    expect(rig.notices).toHaveLength(1)
-    expect(rig.notices[0]).toMatch(/^RS-\d+$/)
+    expect(rig.notifications).toHaveLength(1)
+    expect(rig.notifications[0]).toMatch(/^RS-\d+$/)
     expect(rig.holder.read().document).toBe(DOCUMENT)
     expect(rig.delivered).toEqual([])
   })
@@ -332,20 +332,20 @@ describe('writeDocument: the view place write goes through the same gate', () =>
   it('UN-8: a view place write is not refused while an in-place edit is unsettled', () => {
     const rig = rigOf({ editingField: true })
     writeDocument(rig.parts, [PLACE_WRITE], FRAME)
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
     expect(rig.holder.read().document.documentSettings?.scrollPosition).toEqual(PLACE)
   })
 
   it('UN-8: a view place write is not refused while a question stands', () => {
     const rig = rigOf({ question: true })
     writeDocument(rig.parts, [PLACE_WRITE], FRAME)
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
   })
 
   it('RS-7: a view place write during a gesture is still refused', () => {
     const rig = rigOf({ gesture: true })
     writeDocument(rig.parts, [PLACE_WRITE], FRAME)
-    expect(rig.notices).toEqual(['RS-7'])
+    expect(rig.notifications).toEqual(['RS-7'])
   })
 })
 
@@ -356,21 +356,21 @@ describe('replaceHeldDocument: a replacement is checked against the held stamp a
     const rig = rigOf()
     expect(replaceHeldDocument(rig.parts, { row: 'RD-6', document: incoming })).toBe(true)
     expect(rig.holder.read().document).toBe(incoming)
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
   })
 
   it('RS-7: a replacement during a gesture is refused, told as RS-7, and returns false', () => {
     const rig = rigOf({ gesture: true })
     expect(replaceHeldDocument(rig.parts, { row: 'RD-6', document: OTHER })).toBe(false)
-    expect(rig.notices).toEqual(['RS-7'])
+    expect(rig.notifications).toEqual(['RS-7'])
     expect(rig.holder.read().document).toBe(DOCUMENT)
     expect(rig.delivered).toEqual([])
   })
 
-  it('AM-9: an undo naming a writer with no step done is refused, and the refusal goes back to the caller with no notice', () => {
+  it('AM-9: an undo naming a writer with no step done is refused, and the refusal goes back to the caller with no notification', () => {
     const rig = rigOf()
     expect(replaceHeldDocument(rig.parts, { row: 'RD-1', writer: 'agent' })).toBe(false)
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
     expect(rig.holder.read().document).toBe(DOCUMENT)
   })
 })
@@ -382,7 +382,7 @@ describe('replaceHeldDocumentAt: a replacement lands in order and fits the scree
     const stale = { ...DOCUMENT.documentStamp, documentUpdatedAt: '1999-01-01T00:00:00Z' } as unknown as Document['documentStamp']
     const outcome = replaceHeldDocumentAt(rig.parts, { row: 'RD-6', document: OTHER }, stale)
     expect(outcome).toEqual({ ok: false, refusal: { step: 'WS-1', reason: 'staleStamp' } })
-    expect(rig.notices).toEqual([])
+    expect(rig.notifications).toEqual([])
     expect(rig.holder.read().document).toBe(DOCUMENT)
     expect(rig.sent).toEqual([])
   })

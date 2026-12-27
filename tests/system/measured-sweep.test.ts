@@ -623,9 +623,9 @@ async function armEntrance(page: Page, entrance: string): Promise<boolean> {
 }
 
 /** @purity semi-pure-mutable */
-async function readNotices(page: Page): Promise<string[]> {
+async function readNotifications(page: Page): Promise<string[]> {
   return page.evaluate(() =>
-    // Trap: the role is Notification Area; asking for Notice finds none and reads a defect as fixed.
+    // Trap: the role is Notification Area; asking for Notification finds none and reads a defect as fixed.
     Array.from(document.querySelectorAll('[data-role]'))
       .filter((marked) => (marked.getAttribute('data-role') ?? '').includes('Notification'))
       .map((marked) => (marked.textContent ?? '').trim())
@@ -1004,8 +1004,8 @@ test('DFC-98: with no file open, the reload key of SK-21 does nothing', async ()
 
   expect(page.url(), `${reloadKey} took the page somewhere else`).toBe(wasThere)
   expect(
-    await readNotices(page),
-    `${reloadKey} raised a notice, and OP-13 (MUST) has it do nothing with no file open`,
+    await readNotifications(page),
+    `${reloadKey} raised a notification, and OP-13 (MUST) has it do nothing with no file open`,
   ).toEqual([])
   expect(
     await page.evaluate(() =>
@@ -1603,10 +1603,10 @@ test('DFC-166: pressing the open-one-level entrance with nothing to bring back s
   await page.mouse.up()
   await settledShape(page)
 
-  const said = (await readNotices(page)).join(' ')
+  const said = (await readNotifications(page)).join(' ')
   expect(
     said,
-    `table T-233 shows RS-30 (${JSON.stringify(situation)}) as hidden, yet pressing ${oneLevel} raised a notice`,
+    `table T-233 shows RS-30 (${JSON.stringify(situation)}) as hidden, yet pressing ${oneLevel} raised a notification`,
   ).toBe('')
 
   await page.keyboard.press('Escape')
@@ -2064,7 +2064,7 @@ test('DFC-97: the save key writes GRS JSON, and a second press overwrites with n
       await surfaces(),
       `pressing ${saveKey} twice put a surface on the screen; DI-5 (MUST) has this route ask nothing`,
     ).toEqual(wasSurfaces)
-    expect(await readNotices(page), `pressing ${saveKey} twice raised a notice`).toEqual([])
+    expect(await readNotifications(page), `pressing ${saveKey} twice raised a notification`).toEqual([])
   } finally {
     await opened.close()
   }
@@ -2093,13 +2093,13 @@ test('SCN-41 DFC-220: a picture too tall to draw is refused as RS-43, and the ot
     const endingOf = (row: string): string =>
       assignmentText(cellOf(T024, row, T024_ENDING, T024_COLUMNS))
     const carried = async (): Promise<string[]> => {
-      const said = (await readNotices(page)).join(' ')
+      const said = (await readNotifications(page)).join(' ')
       return reasons
         .filter((one) => (one.ja !== '' && said.includes(one.ja)) || (one.en !== '' && said.includes(one.en)))
         .map((one) => one.specTableRowId)
     }
     const clear = async (): Promise<void> => {
-      // Why: Escape takes the newest notice down (NT-8) and closes the chooser (IN-4).
+      // Why: Escape takes the newest notification down (NT-8) and closes the chooser (IN-4).
       for (let step = 0; step < 4; step += 1) {
         await page.keyboard.press('Escape')
         await settledShape(page)
@@ -2284,7 +2284,7 @@ test('DFC-210: a bar shape needs a drag, a milestone needs only a press', async 
 
     // Step: the milestone, pressed and released on one point.
     // Why: a refusal may stand here and is not this case's: with the task selected, arming asks SP-2
-    // to change its shape; FR-083 still arms, so the notices are cleared, not read.
+    // to change its shape; FR-083 still arms, so the notifications are cleared, not read.
     // Why: the point is found, not computed -- FR-001 places what is armed only where
     // Why: the press hits no item; swept outward from the bar the drag just made.
     const milestoneTries: number[] = []
@@ -2795,10 +2795,10 @@ interface Standing {
   readonly text: string
 }
 
-// Why: readNotices counts areas, not sheets: every notice stands in one Notification Area,
+// Why: readNotifications counts areas, not sheets: every notification stands in one Notification Area,
 // so the sheets are its children (NT-3).
 /** @purity semi-pure-mutable */
-async function standingNotices(page: Page): Promise<Standing> {
+async function standingNotifications(page: Page): Promise<Standing> {
   return page.evaluate(() => {
     const areas = Array.from(document.querySelectorAll('[data-role]')).filter((marked) =>
       (marked.getAttribute('data-role') ?? '').includes('Notification'),
@@ -3094,20 +3094,20 @@ test('DFC-235: changing the display language changes the language the document n
 })
 
 // Why: the reason's own words are counted with the sheets, so a merge is told apart from a
-// build that stopped raising the second notice.
+// build that stopped raising the second notification.
 // Why: the ceiling is watched from the other side: a second, different reason must stand
 // beside the first.
 // Spec: NT-3, NT-8
-test('DFC-236: the same reason raised again counts on the standing notice instead of stacking', async () => {
+test('DFC-236: the same reason raised again counts on the standing notification instead of stacking', async () => {
   test.setTimeout(240_000)
   const opened = await openStubbedPage()
   try {
     const page = opened.page
     const unreadable = { name: 'notes.txt', text: 'not a schedule' }
-    // Why: each drop is read once the standing notices have moved on from what they read before it.
+    // Why: each drop is read once the standing notifications have moved on from what they read before it.
     const afterDrop = async (was: string): Promise<void> => {
       await expect
-        .poll(async () => (await standingNotices(page)).text, { timeout: 10_000 })
+        .poll(async () => (await standingNotifications(page)).text, { timeout: 10_000 })
         .not.toBe(was)
         .then(
           () => undefined,
@@ -3115,18 +3115,18 @@ test('DFC-236: the same reason raised again counts on the standing notice instea
         )
       await settledShape(page)
     }
-    const atStart = (await standingNotices(page)).text
+    const atStart = (await standingNotifications(page)).text
 
     await dropText(page, unreadable.name, unreadable.text)
     await afterDrop(atStart)
-    const once = await standingNotices(page)
-    expect(once.sheets, `dropping ${unreadable.name} raised no notice at all`).toBe(1)
+    const once = await standingNotifications(page)
+    expect(once.sheets, `dropping ${unreadable.name} raised no notification at all`).toBe(1)
 
     const reasons = reasonsCarriedBy(once.text)
     expect(
       reasons,
-      `the notice ${unreadable.name} raised reads ${JSON.stringify(once.text)}, and table T-233 is where ` +
-        'every reason a notice may carry lives',
+      `the notification ${unreadable.name} raised reads ${JSON.stringify(once.text)}, and table T-233 is where ` +
+        'every reason a notification may carry lives',
     ).toHaveLength(1)
     const carried = reasonWordsOfDictionary().find((one) => one.specTableRowId === reasons[0])
     if (carried === undefined) return
@@ -3134,7 +3134,7 @@ test('DFC-236: the same reason raised again counts on the standing notice instea
 
     await dropText(page, unreadable.name, unreadable.text)
     await afterDrop(once.text)
-    const twice = await standingNotices(page)
+    const twice = await standingNotifications(page)
     expect(
       timesCarried(twice.text, word),
       `dropping ${unreadable.name} a second time put the same reason (${carried.specTableRowId}) up ` +
@@ -3144,24 +3144,24 @@ test('DFC-236: the same reason raised again counts on the standing notice instea
     expect(twice.sheets, `${unreadable.name} dropped twice leaves more than one sheet standing`).toBe(1)
     expect(
       twice.text,
-      `the standing notice reads exactly what it read after one drop, so nothing was counted; ` +
+      `the standing notification reads exactly what it read after one drop, so nothing was counted; ` +
         'NT-3 (MUST) has its 件数 grow',
     ).not.toBe(once.text)
 
     await dropText(page, unreadable.name, unreadable.text)
     await afterDrop(twice.text)
-    const thrice = await standingNotices(page)
+    const thrice = await standingNotifications(page)
     expect(thrice.sheets, `${unreadable.name} dropped three times leaves more than one sheet standing`).toBe(1)
     expect(
       thrice.text,
-      'the standing notice reads exactly what it read after two drops, so the third was ' +
+      'the standing notification reads exactly what it read after two drops, so the third was ' +
         'counted nowhere',
     ).not.toBe(twice.text)
 
     // Why: a second reason, where a ceiling would show: a file that is not UTF-8.
     await dropText(page, 'bytes.json', [0xff, 0xfe, 0xfd, 0x7b])
     await afterDrop(thrice.text)
-    const second = await standingNotices(page)
+    const second = await standingNotifications(page)
     expect(
       reasonsCarriedBy(second.text).length,
       'dropping a file that is not UTF-8 raised no reason different from the one already ' +

@@ -222,7 +222,7 @@ function stage(): Stage {
             taskGroupId: null,
             resourceUid: null,
             dividerPanel: null,
-            noticeDismissKey: null,
+            notificationDismissKey: null,
           }
         : null,
   }

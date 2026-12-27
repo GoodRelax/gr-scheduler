@@ -1,11 +1,11 @@
-// CR-759 spec-only cases: the footer band is left-packed count, IC-166, IC-157, IC-158, and the RW-17 notice takes a line of its own under them
+// CR-759 spec-only cases: the footer band is left-packed count, IC-166, IC-157, IC-158, and the RW-17 telling takes a line of its own under them
 
 import { describe, expect, it } from 'vitest'
 
 import { ONE_PARENT } from './cr-731-documents'
 import { REQUIREMENTS } from './cr-731-stage'
 import type { WindowStage } from './cr-731-window-stage'
-import { RW_12_LEFT_PACKED_ORDER, RW_12_NOTICE_LINE, RW_17_ONE_LINE_TALLER, RW_17_UNDER_AT_THE_LEFT } from './cr-759-clauses'
+import { RW_12_LEFT_PACKED_ORDER, RW_12_TELLING_LINE, RW_17_ONE_LINE_TALLER, RW_17_UNDER_AT_THE_LEFT } from './cr-759-clauses'
 import {
   commonAncestor,
   countElement,
@@ -15,7 +15,7 @@ import {
   footerEntry,
   footerOf,
   isFlex,
-  noticeOf,
+  tellingOf,
   proposalsOpened,
   styleOf,
 } from './cr-759-stage'
@@ -54,8 +54,8 @@ const runsDown = (element: FakeElement): boolean => {
 
 // Spec: RW-12, RW-17
 describe('CR-759 the manuscript these cases read', () => {
-  it('RW-12 and RW-17 still place the count and the three entries left-packed, and the notice on a line under them', () => {
-    for (const clause of [RW_12_LEFT_PACKED_ORDER, RW_12_NOTICE_LINE, RW_17_UNDER_AT_THE_LEFT, RW_17_ONE_LINE_TALLER]) {
+  it('RW-12 and RW-17 still place the count and the three entries left-packed, and the telling on a line under them', () => {
+    for (const clause of [RW_12_LEFT_PACKED_ORDER, RW_12_TELLING_LINE, RW_17_UNDER_AT_THE_LEFT, RW_17_ONE_LINE_TALLER]) {
       expect(REQUIREMENTS).toContain(clause)
     }
   })
@@ -79,10 +79,10 @@ describe('T-346 RW-12 -- the items of the band, from the left', () => {
     }
   })
 
-  it('with no notice the band is one line: no notice, the four items laid side by side, and no other text', async () => {
+  it('with no telling the band is one line: no telling, the four items laid side by side, and no other text', async () => {
     const stage = await proposalsOpened(ONE_PARENT())
     const items = itemsOf(stage, 1)
-    expect(noticeOf(stage)).toBeNull()
+    expect(tellingOf(stage)).toBeNull()
     const line = commonAncestor(items)!
     expect(isFlex(line) && styleOf(line, 'flex-direction') !== 'column', 'the items share one row').toBe(true)
     let rest = footerOf(stage).textContent
@@ -92,21 +92,21 @@ describe('T-346 RW-12 -- the items of the band, from the left', () => {
 })
 
 // Spec: T-346, RW-17, IC-158
-describe('T-346 RW-17 -- the notice after a fix takes a line of its own under the entries, from the left', () => {
-  it('is drawn as its own part of the band and reads fixedNotice', async () => {
+describe('T-346 RW-17 -- the telling after a fix takes a line of its own under the entries, from the left', () => {
+  it('is drawn as its own part of the band and reads fixedTelling', async () => {
     const stage = await fixedOnce()
-    const notice = noticeOf(stage)
-    expect(notice, 'the band holds the notice under data-role="Delay Fix Notice"').not.toBeNull()
-    expect(notice!.textContent.trim()).toBe(filled(fixWord('fixedNotice'), { n: 1 }))
+    const telling = tellingOf(stage)
+    expect(telling, 'the band holds the telling under data-role="Delay Fix Telling"').not.toBeNull()
+    expect(telling!.textContent.trim()).toBe(filled(fixWord('fixedTelling'), { n: 1 }))
   })
 
   it('is not part of the count or of the entries, and the count reads the count alone', async () => {
     const stage = await fixedOnce()
     const items = itemsOf(stage, 0)
-    const notice = noticeOf(stage)!
+    const telling = tellingOf(stage)!
     for (const one of items) {
-      expect(one.contains(notice), 'no item holds the notice').toBe(false)
-      expect(notice.contains(one), 'the notice holds no item').toBe(false)
+      expect(one.contains(telling), 'no item holds the telling').toBe(false)
+      expect(telling.contains(one), 'the telling holds no item').toBe(false)
     }
     expect(items[0]!.textContent.trim()).toBe(fixWordCount(0))
   })
@@ -114,24 +114,24 @@ describe('T-346 RW-17 -- the notice after a fix takes a line of its own under th
   it('comes after IC-158 and sits under the line of the entries, not beside it', async () => {
     const stage = await fixedOnce()
     const items = itemsOf(stage, 0)
-    const notice = noticeOf(stage)!
-    expect(documentOrder(footerOf(stage), notice)).toBeGreaterThan(documentOrder(footerOf(stage), items[3]!))
-    const holder = commonAncestor([...items, notice])!
+    const telling = tellingOf(stage)!
+    expect(documentOrder(footerOf(stage), telling)).toBeGreaterThan(documentOrder(footerOf(stage), items[3]!))
+    const holder = commonAncestor([...items, telling])!
     const line = holder.children.find((one) => one.contains(items[3]!))!
-    expect(line, 'the entries are on a line of their own inside the band').not.toBe(notice)
+    expect(line, 'the entries are on a line of their own inside the band').not.toBe(telling)
     expect(items.every((one) => line.contains(one)), 'the count and the entries share that line').toBe(true)
-    const wrapsFull = styleOf(holder, 'flex-wrap') === 'wrap' && ['100%'].includes(styleOf(notice, 'flex-basis') || styleOf(notice, 'width'))
-    expect(runsDown(holder) || wrapsFull, 'the band lays the notice under the entries').toBe(true)
+    const wrapsFull = styleOf(holder, 'flex-wrap') === 'wrap' && ['100%'].includes(styleOf(telling, 'flex-basis') || styleOf(telling, 'width'))
+    expect(runsDown(holder) || wrapsFull, 'the band lays the telling under the entries').toBe(true)
   })
 
   it('starts at the left end of the band', async () => {
     const stage = await fixedOnce()
     const items = itemsOf(stage, 0)
-    const notice = noticeOf(stage)!
-    const holder = commonAncestor([...items, notice])!
+    const telling = tellingOf(stage)!
+    const holder = commonAncestor([...items, telling])!
     if (isFlex(holder)) expect(NOT_LEFT, 'align-items of the band').not.toContain(styleOf(holder, 'align-items'))
-    expect(NOT_LEFT, 'align-self of the notice').not.toContain(styleOf(notice, 'align-self'))
-    expect(NOT_LEFT, 'text-align of the notice').not.toContain(styleOf(notice, 'text-align'))
-    expect(styleOf(notice, 'margin-left')).not.toBe('auto')
+    expect(NOT_LEFT, 'align-self of the telling').not.toContain(styleOf(telling, 'align-self'))
+    expect(NOT_LEFT, 'text-align of the telling').not.toContain(styleOf(telling, 'text-align'))
+    expect(styleOf(telling, 'margin-left')).not.toBe('auto')
   })
 })

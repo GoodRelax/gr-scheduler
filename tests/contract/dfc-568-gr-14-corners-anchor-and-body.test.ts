@@ -19,7 +19,7 @@ import { emptyScreenSession } from '../../src/use-case/advance-screen-session/ad
 import { NOT_STORED_ZOOM_BOUNDS } from '../../src/use-case/edit-document/edit-document'
 import displayWords from '../../src/adapter/screen-renderer/display-words.json'
 import type {
-  Notice,
+  Notification,
   ScreenPart,
   ScreenSurface,
   ScreenView,
@@ -335,7 +335,7 @@ afterEach(() => {
 interface Stage {
   readonly loop: FrameLoop
   send(input: HumanInput): void
-  noticeTexts(): readonly string[]
+  notificationTexts(): readonly string[]
   lastSvg(): string
 }
 
@@ -372,7 +372,7 @@ function stage(fixture: Fixture = {}): Stage {
       loop.receiveInput(input)
       drain()
     },
-    noticeTexts: () => (views[views.length - 1]?.notices ?? []).map((one: Notice) => one.text),
+    notificationTexts: () => (views[views.length - 1]?.notifications ?? []).map((one: Notification) => one.text),
     lastSvg: () => svg,
   }
 }
@@ -462,7 +462,7 @@ const expectRange = (loop: FrameLoop, expected: { start: number; end: number; to
 }
 
 const expectNoRs44 = (built: Stage, what: string): void => {
-  expect(built.noticeTexts(), `${what}: RS-44 was told`).not.toContain(RS_44_WORDS)
+  expect(built.notificationTexts(), `${what}: RS-44 was told`).not.toContain(RS_44_WORDS)
 }
 
 type CornerName = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
@@ -818,7 +818,7 @@ describe('DFC-568 T-246 HB-3: the body moves vertically by drawn task groups', (
     const before = storedRange(built.loop)
     dragTo(built, onTheFrame(highlightRect(built.loop)), 0, 3 * taskGroupsApart(built.loop, TASK_GROUP_B, TASK_GROUP_C))
     expect(storedRange(built.loop), 'HB-3: the box moved').toEqual(before)
-    expect(built.noticeTexts(), 'HB-3: RS-44 is hidden (表 T-233)').not.toContain(RS_44_WORDS)
+    expect(built.notificationTexts(), 'HB-3: RS-44 is hidden (表 T-233)').not.toContain(RS_44_WORDS)
   })
 })
 
@@ -1265,7 +1265,7 @@ describe('DFC-568 JDG-72: no drawn task group under the release writes nothing a
     const built = stage()
     const moved = moveAnchor(built, DEAD_ON, { x: dayColumnLeft(built, 25) + pxPerDay(built.loop) / 2, y: bandBottom(built.loop, TASK_GROUP_F) + 4 * S_230 })
     expect(moved.after, 'the release below the task groups moved the anchor').toEqual(moved.before)
-    expect(built.noticeTexts(), 'RS-44 is hidden (表 T-233)').not.toContain(RS_44_WORDS)
+    expect(built.notificationTexts(), 'RS-44 is hidden (表 T-233)').not.toContain(RS_44_WORDS)
   })
 })
 

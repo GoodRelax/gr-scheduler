@@ -106,9 +106,9 @@
 | 69 | `calendarDraftStateMachine` | calendarDraftStateMachine | calendarDraftStateMachine |  | 状態機械 | Whether the Holiday Settings Window holds a draft not yet applied. |
 | 70 | `calendarDraftStateMachineUntouched` | untouched | untouched | calendarDraftStateMachine | 状態機械 | Nothing is drafted. |
 | 71 | `calendarDraftStateMachineDrafted` | drafted | drafted | calendarDraftStateMachine | 状態機械 | A draft of the calendar is held and waits to be applied. |
-| 72 | `noticeDisplayStateMachine` | noticeDisplayStateMachine | noticeDisplayStateMachine |  | 状態機械 | Whether notifications are standing. |
-| 73 | `noticeDisplayStateMachineHidden` | hidden | hidden | noticeDisplayStateMachine | 状態機械 | No notification stands. |
-| 74 | `noticeDisplayStateMachineShown` | shown | shown | noticeDisplayStateMachine | 状態機械 | One or more notifications stand, oldest first. |
+| 72 | `notificationDisplayStateMachine` | notificationDisplayStateMachine | notificationDisplayStateMachine |  | 状態機械 | Whether notifications are standing. |
+| 73 | `notificationDisplayStateMachineHidden` | hidden | hidden | notificationDisplayStateMachine | 状態機械 | No notification stands. |
+| 74 | `notificationDisplayStateMachineShown` | shown | shown | notificationDisplayStateMachine | 状態機械 | One or more notifications stand, oldest first. |
 | 75 | `changeDeliveryStateMachine` | changeDeliveryStateMachine | changeDeliveryStateMachine |  | 状態機械 | Whether change notices are being delivered to watchers. |
 | 76 | `changeDeliveryStateMachineIdle` | idle | idle | changeDeliveryStateMachine | 状態機械 | No notice is being delivered. |
 | 77 | `changeDeliveryStateMachineDelivering` | delivering | delivering | changeDeliveryStateMachine | 状態機械 | Change notices are being delivered. |
@@ -271,7 +271,7 @@
 | 234 | `drawnSettings` | DrawnSettings | DrawnSettings |  | entity の層 | The document settings joined with the built-in setting constants, as the drawing reads them. |
 | 235 | `dualCursorSide` | DualCursorSide | DualCursorSide |  | entity の層 | Which line of the Dual Cursor: the first or the second. |
 | 236 | `editHistoryType` | EditHistory | EditHistory |  | entity の層 | The code type of the edit history: the steps done and the steps undone. |
-| 237 | `escapeTargetType` | EscapeTarget | EscapeTarget |  | entity の層 | What the Esc key closes or cancels next: a notice, a text entry, a question, a dialog, a gesture, a window, the Properties Panel, the armed tool, the selection, the Dual Cursor, a tooltip or full screen. |
+| 237 | `escapeTargetType` | EscapeTarget | EscapeTarget |  | entity の層 | What the Esc key closes or cancels next: a notification, a text entry, a question, a dialog, a gesture, a window, the Properties Panel, the armed tool, the selection, the Dual Cursor, a tooltip or full screen. |
 | 238 | `historyLimits` | HistoryLimits | HistoryLimits |  | entity の層 | The limits of the edit history: the most steps and the largest total size. |
 | 239 | `instantOnSideType` | InstantOnSide | InstantOnSide |  | entity の層 | A reader that turns a stored date-time text into an instant, on the start side or the finish side. |
 | 240 | `itemRef` | ItemRef | ItemRef |  | entity の層 | A reference to one selectable item: a task, a dependency, a Highlight Box or a Comment Box. |
@@ -376,9 +376,9 @@
 | 339 | `timeAxisOf` | timeAxisOf | timeAxisOf |  | entity の層 | The time axis alone, for turning a position into a day. |
 | 340 | `xFromDay` | xFromDay | xFromDay |  | entity の層 | The horizontal position of a calendar day. |
 | 341 | `advanceScreenSession` | AdvanceScreenSession | AdvanceScreenSession |  | use-case の層 | Advances the unsaved screen session by one event and returns the next state with the effects to run; it runs none of them. (src/use-case/advance-screen-session) |
-| 342 | `noticeReason` | NoticeReason | NoticeReason |  | use-case の層 | The reason a notice is shown: a reason row, or an invariant row of the import checks. |
+| 342 | `notificationReason` | NotificationReason | NotificationReason |  | use-case の層 | The reason a notification is shown: a reason row, or an invariant row of the import checks. |
 | 343 | `propertiesSubject` | PropertiesSubject | PropertiesSubject |  | use-case の層 | What the Properties Panel shows: the selection and the task groups. |
-| 344 | `screenSession` | ScreenSession | ScreenSession |  | use-case の層 | All screen values that are not saved, region by region: screen, notices, gestures, file flow, field entry, selection, interaction record and Agent API. |
+| 344 | `screenSession` | ScreenSession | ScreenSession |  | use-case の層 | All screen values that are not saved, region by region: screen, notifications, gestures, file flow, field entry, selection, interaction record and Agent API. |
 | 345 | `screenValues` | ScreenValues | ScreenValues |  | use-case の層 | The screen values of the screen region: the screen and help languages, the remembered actuals, the theme, the guide cursor, the Dual Cursor, the Properties Panel width and the open windows. |
 | 346 | `screenValuesEvent` | ScreenValuesEvent | ScreenValuesEvent |  | use-case の層 | An event that changes the screen values, such as the palette toggled or full screen entered. |
 | 347 | `searchPanelSession` | SearchPanelSession | SearchPanelSession |  | use-case の層 | The state of the Search Window: the word, the table, the filters, the place, the size and the text size step. |
@@ -463,7 +463,7 @@
 | 426 | `appHeaderItems` | AppHeaderItems | AppHeaderItems |  | adapter の層 | What the App Header shows: the branding, the Project Title, the opened file name, when it was saved, and the header icons. |
 | 427 | `displayLanguage` | DisplayLanguage | DisplayLanguage |  | adapter の層 | The language the screen is shown in: ja or en. |
 | 428 | `fieldCommit` | FieldCommit | FieldCommit |  | adapter の層 | A value a person confirmed in a field: the row of the field, which field, and the text. |
-| 429 | `fieldEditNotice` | FieldEditNotice | FieldEditNotice |  | adapter の層 | A notice that the editing of a field began or ended. |
+| 429 | `fieldEditNotification` | FieldEditNotification | FieldEditNotification |  | adapter の層 | A notification that the editing of a field began or ended. |
 | 430 | `horizontalWhole` | HorizontalWhole | HorizontalWhole |  | adapter の層 | The horizontal extent of the content and the view together, used by the scrollbars. |
 | 431 | `screenPart` | ScreenPart | ScreenPart |  | adapter の層 | Which part of the screen something is: the part name and, where it applies, its icon, export format, task group, resource or panel. |
 | 432 | `screenSurface` | ScreenSurface | ScreenSurface |  | adapter の層 | The interface that puts the screen view on the page and reads back the field edits; the framework layer implements it. |

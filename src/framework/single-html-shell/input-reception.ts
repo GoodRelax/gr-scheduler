@@ -9,7 +9,7 @@ import { regionAtPointer, type ScreenRegions } from '../../entity/layout-engine/
 import {
   dualCursorFollowingIn,
   isQuestionAskedIn,
-  standingNoticesIn,
+  standingNotificationsIn,
   type ScreenSession,
   type ScreenValuesEvent,
   type SessionEvent,
@@ -36,7 +36,7 @@ import { HOLIDAY_SETTINGS_SURFACE, PROPERTIES_PANEL_SURFACE, type ScreenPart, ty
 import { windowGrabPointerOf, type Grabbed } from './pointer-shape'
 import { reportBeforeJumpOf } from './delay-diagnosis-report-window'
 import { answerSettledFormat } from './document-file-flow'
-import { drainFieldEditNotices, noteChoiceMoved, spendFieldCommit, tryWantedFieldBeforeInput } from './field-entry'
+import { drainFieldEditNotifications, noteChoiceMoved, spendFieldCommit, tryWantedFieldBeforeInput } from './field-entry'
 import { isLeavingTaskGroupLanes } from './held-press-preview'
 import { recordHappening, recordLine } from './interaction-record'
 import { answerWatermarkUnlock } from './watermark-unlock'
@@ -87,12 +87,12 @@ const ESCAPE_TOOLTIP: ScreenValuesEvent = { type: 'escapePressed', rung: 'toolti
 // Why: the last rung asks the browser the same as the IC-11 press.
 const ESCAPE_FULL_SCREEN: ScreenValuesEvent = { type: 'fullScreenEntryPressed' }
 const LANDING_MARK_CLEAR_ASKED: ScreenValuesEvent = { type: 'landingMarkClearAsked' }
-const NEWEST_NOTICE_DISMISS_ASKED: SessionEvent = { type: 'newestNoticeDismissAsked' }
+const NEWEST_NOTIFICATION_DISMISS_ASKED: SessionEvent = { type: 'newestNotificationDismissAsked' }
 const SELECTION_ESCAPE_PRESSED: SessionEvent = { type: 'selectionEscapePressed', rung: 'selection' }
 const SELECTION_SETTLE_KEY_PRESSED: SessionEvent = { type: 'selectionSettleKeyPressed' }
 
 const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | null } = {
-  notice: null,
+  notification: null,
   textEntry: null,
   confirmation: null,
   surface: ESCAPE_SURFACE,
@@ -112,7 +112,7 @@ const ESCAPE_RUNG_EVENTS: { readonly [R in EscapeTarget]: ScreenValuesEvent | nu
 
 // Spec: NT-8, IN-4, SK-19, T-283
 /** @purity pure */
-function isNoticeDismissKey(input: HumanInput): boolean {
+function isNotificationDismissKey(input: HumanInput): boolean {
   if (input.kind !== 'key') return false
   return input.key === KEY.escape || isPlainEnterKey(input)
 }
@@ -292,18 +292,18 @@ function endPointerPress(
 // Spec: NT-4, NT-8, T-286
 // Why: the key names the drawn surface; a gathered one stands for every telling it holds.
 /** @purity non-pure */
-function dismissNoticeByKey(parts: Pick<FrameLoopParts, 'readShownNotices' | 'sendToSession'>, answered: string, frame: FrameValues): void {
-  const tellings = parts.readShownNotices().find((one) => one.dismissKey === answered)?.raisedNotices ?? []
-  for (const told of tellings) parts.sendToSession({ type: 'noticeDismissPressed', reason: told.reason, callerName: told.callerName ?? null }, frame)
+function dismissNotificationByKey(parts: Pick<FrameLoopParts, 'readShownNotifications' | 'sendToSession'>, answered: string, frame: FrameValues): void {
+  const tellings = parts.readShownNotifications().find((one) => one.dismissKey === answered)?.raisedNotifications ?? []
+  for (const told of tellings) parts.sendToSession({ type: 'notificationDismissPressed', reason: told.reason, callerName: told.callerName ?? null }, frame)
 }
 
 // Spec: NT-8, SK-19, T-283
-// Why: newestNoticeDismissAsked goes before anything else the input carries (CR-440 decision 6):
+// Why: newestNotificationDismissAsked goes before anything else the input carries (CR-440 decision 6):
 // spendFieldCommit can raise a telling this key never saw, and the newest as of arrival is the one it dismisses.
 /** @purity non-pure */
-function spendNoticeRungFirst(parts: Pick<FrameLoopParts, 'readSession' | 'sendToSession'>, input: HumanInput, frame: FrameValues): boolean {
-  const isStanding = standingNoticesIn(parts.readSession()).length > 0
-  if (isStanding && isNoticeDismissKey(input)) parts.sendToSession(NEWEST_NOTICE_DISMISS_ASKED, frame)
+function spendNotificationRungFirst(parts: Pick<FrameLoopParts, 'readSession' | 'sendToSession'>, input: HumanInput, frame: FrameValues): boolean {
+  const isStanding = standingNotificationsIn(parts.readSession()).length > 0
+  if (isStanding && isNotificationDismissKey(input)) parts.sendToSession(NEWEST_NOTIFICATION_DISMISS_ASKED, frame)
   return isStanding
 }
 
@@ -337,7 +337,7 @@ function owesFrame(
   sessionBefore: ScreenSession,
   partBefore: ScreenPart | null,
   grabBefore: Grabbed | null,
-  noticesBefore: ScreenSession['notices'],
+  notificationsBefore: ScreenSession['notifications'],
   isKeyActed: boolean,
 ): boolean {
   const { pointerPress, underPointer } = parts
@@ -346,7 +346,7 @@ function owesFrame(
   if (input.kind !== 'pointer') {
     if (pointerPress.pressed() !== null) return true
     if (document !== before.document || session !== sessionBefore) return true
-    if (session.notices !== noticesBefore) return true
+    if (session.notifications !== notificationsBefore) return true
     return input.kind === 'key' && (isKeyActed || !isSameGrab(underPointer.grab(), grabBefore))
   }
   if (input.phase !== 'move') return true
@@ -382,7 +382,7 @@ interface TranslationOutcome {
 }
 
 interface ReadingsBeforeInput {
-  readonly notices: ScreenSession['notices']
+  readonly notifications: ScreenSession['notifications']
   readonly session: ScreenSession
   readonly part: ScreenPart | null
   readonly grab: Grabbed | null
@@ -399,7 +399,7 @@ interface InputOutcome {
 function receiveArrival(parts: FrameLoopParts, input: HumanInput): FrameValues | null {
   recordHappening(parts, parts.interactionRecorder, input)
   tryWantedFieldBeforeInput(parts, parts.fieldFocusRetries, input)
-  drainFieldEditNotices(parts, parts.readValues())
+  drainFieldEditNotifications(parts, parts.readValues())
   const frame = parts.readValues()
   if (frame === null) recordLine(parts, parts.interactionRecorder, 'dropped', 'reason=noFrameHasRunYet')
   return frame
@@ -427,10 +427,11 @@ function spendPointerArrival(parts: FrameLoopParts, input: HumanInput, frame: Fr
     parts.palettePlace.holdCornerAtPress(on, frame.regions, parts.readEnvironment())
     beginPointerPress(parts, press, on, frame)
   }
-  if (input.phase !== 'up' || on?.noticeDismissKey == null) return false
+  if (input.phase !== 'up' || on?.notificationDismissKey == null) return false
   endPointerPress(parts, false, frame)
-  dismissNoticeByKey(parts, on.noticeDismissKey, frame)
+  dismissNotificationByKey(parts, on.notificationDismissKey, frame)
   parts.ask()
+  // Trap: the record word spent=noticeDismiss stays as written (CR-938): the ledgers quote the record.
   recordLine(parts, parts.interactionRecorder, 'done', 'spent=noticeDismiss frame=yes')
   return true
 }
@@ -446,10 +447,10 @@ function spendConfirmationKey(parts: FrameLoopParts, input: HumanInput, frame: F
 }
 
 /** @purity non-pure */
-function sendInputEvents(parts: FrameLoopParts, input: HumanInput, frame: FrameValues, isNoticeStandingOnArrival: boolean): TranslationOutcome {
+function sendInputEvents(parts: FrameLoopParts, input: HumanInput, frame: FrameValues, isNotificationStandingOnArrival: boolean): TranslationOutcome {
   const { sendToSession } = parts
   if (isLandingMarkClearedBy(input, parts.readSession(), parts.pointerPress.pressed(), frame.regions)) sendToSession(LANDING_MARK_CLEAR_ASKED, frame)
-  const context = parts.collectInputContext(frame, isNoticeStandingOnArrival)
+  const context = parts.collectInputContext(frame, isNotificationStandingOnArrival)
   // Trap: asked before the members run; asked after an Esc rung is spent, one press spends two levels.
   const escapeLevel = escapeLevelNow(parts, input, context)
   const pickedObjects = parts.parentTasks.pickedAfter(pickedObjectsOf(input, context, escapeLevel), context.selection, parts.underPointer.pointerAt())
@@ -547,7 +548,7 @@ function askFrameIfOwed(parts: FrameLoopParts, input: HumanInput, before: Readin
   const isKeyActed = hasInputActed(translation, outcome)
   // Why: a wheel at a vertical-axis end changes nothing owesFrame reads, yet its message is new (ZE-5).
   const owesAFrame =
-    owesFrame(parts, input, context, before.session, before.part, before.grab, before.notices, isKeyActed) ||
+    owesFrame(parts, input, context, before.session, before.part, before.grab, before.notifications, isKeyActed) ||
     outcome.isVerticalZoomEndShown
   recordLine(
     parts, parts.interactionRecorder, 'done',
@@ -620,21 +621,21 @@ function applyHeldZoomNotchesBefore(parts: FrameLoopParts, input: HumanInput, fr
 export function receiveInput(parts: FrameLoopParts, input: HumanInput): void {
   const frame = receiveArrival(parts, input)
   if (frame === null || applyHeldZoomNotchesBefore(parts, input, frame)) return
-  const noticesBefore = parts.readSession().notices
-  const isNoticeStandingOnArrival = spendNoticeRungFirst(parts, input, frame)
+  const notificationsBefore = parts.readSession().notifications
+  const isNotificationStandingOnArrival = spendNotificationRungFirst(parts, input, frame)
   const hasSettledFieldEntry = spendFieldCommit(parts, frame)
   if (leaveWheelToHost(parts, input) || spendParentTaskChoice(parts, input, frame)) return
   const partBefore = parts.underPointer.part()
   const grabBefore = parts.underPointer.grab()
   if (spendPointerArrival(parts, input, frame) || spendConfirmationKey(parts, input, frame)) return
   const sessionBefore = parts.readSession()
-  const translation = sendInputEvents(parts, input, frame, isNoticeStandingOnArrival)
+  const translation = sendInputEvents(parts, input, frame, isNotificationStandingOnArrival)
   const diagnosisRow = followPressDrop(parts, input, frame, translation)
   const isSpent = answerSettledRelease(parts, input, translation.context, frame)
   const isVerticalZoomEndShown = carryOutActionUnlessSpent(parts, input, frame, translation.translated, isSpent, hasSettledFieldEntry)
   if (translation.isChoiceMoved) parts.followChoiceOnPanel(frame)
   followPointerAfterInput(parts, input, frame, translation.context)
-  const before = { notices: noticesBefore, session: sessionBefore, part: partBefore, grab: grabBefore }
+  const before = { notifications: notificationsBefore, session: sessionBefore, part: partBefore, grab: grabBefore }
   askFrameIfOwed(parts, input, before, translation, { isSpent, hasSettledFieldEntry, isVerticalZoomEndShown, diagnosisRow })
 }
 

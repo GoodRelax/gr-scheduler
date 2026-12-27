@@ -405,7 +405,7 @@ test.describe(`SV-5 -- ${SV_5_EACH}${SV_5_NO_ENTER}`, () => {
     }
   })
 
-  test('WS-2: a word typed in SV-2 does not hold back an Agent API write (SV-2 sends no edit notice)', async () => {
+  test('WS-2: a word typed in SV-2 does not hold back an Agent API write (SV-2 sends no edit notification)', async () => {
     const one = await stage()
     try {
       await openErpSample(one.page)

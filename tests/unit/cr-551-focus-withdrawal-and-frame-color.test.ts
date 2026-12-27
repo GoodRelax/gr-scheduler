@@ -75,7 +75,7 @@ afterEach(() => {
 
 const NO_MODS: InputModifiers = { isCtrlPressed: false, isShiftPressed: false, isAltPressed: false, isMetaPressed: false }
 const partOn = (part: string, entry: string | null, taskGroupId: string | null = null): ScreenPart =>
-  ({ part, entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, noticeDismissKey: null }) as unknown as ScreenPart
+  ({ part, entry, format: null, taskGroupId, resourceUid: null, dividerPanel: null, notificationDismissKey: null }) as unknown as ScreenPart
 
 interface Bench {
   readonly loop: FrameLoop
@@ -117,7 +117,7 @@ function bench(document: Record<string, unknown>): Bench {
       drawn.showScreenView(view)
     },
     readFieldCommit: () => drawn.readFieldCommit(),
-    readFieldEditNotices: () => (drawn as unknown as { readFieldEditNotices?: () => unknown[] }).readFieldEditNotices?.() ?? [],
+    readFieldEditNotifications: () => (drawn as unknown as { readFieldEditNotifications?: () => unknown[] }).readFieldEditNotifications?.() ?? [],
     readScreenPartAt: () => aimed,
   } as unknown as ScreenSurface
   const loop = frameLoop({ showBeneathPicture: () => undefined } as never, document as never, SCREEN, {
