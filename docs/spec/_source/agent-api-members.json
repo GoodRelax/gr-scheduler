@@ -758,11 +758,20 @@
     "carries": {
      "ja": [
       "インポートと合流。",
-      "⭐ 人に合流の 3 択（`OP-3`、`U-61`）を出したときは、答えを待たずに `ImportOutcome`（`AV-15`）の「人に問うたとき」を返す —— 人が選んだ後の書き込みは人の書き込みとして刻印に残り、`watchChanges` が知らせる（表 T-035 の `AG-12` の ⑥）。"
+      "⭐ 人に合流の 3 択（`OP-3`、`U-61`）を出したときは、答えを待たずに `ImportOutcome`（`AV-15`）の「人に問うたとき」を返す（表 T-035 の `AG-12` の ⑥）。",
+      "GRS は、人の選択の結果を AI へ送らない。",
+      "着地した取り込みは人自身の編集として書かれ、watchChanges が人自身の編集を知らせる。",
+      "人がやめたとき、または GRS が取り込みを断ったとき、GRS は何も書かず、watchChanges は何も知らせない。",
+      "だから watchChanges だけを待たない。",
+      "取り込みが着地したかどうかは、readStamp の刻印を呼び出しの前の刻印と比べ、readDocument で文書を読んで確かめる。"
      ],
      "en": [
       "Imports a document into the open one.",
-      "When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome; the person's choice is then written as the person's own edit, so watchChanges reports the choice."
+      "When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome.",
+      "GRS does not send you the result of the person's choice.",
+      "A landed import is written as the person's own edit, and watchChanges reports the edit.",
+      "When the person cancels, or GRS refuses the import, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone.",
+      "To see whether the import landed, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument."
      ]
     },
     "source": {

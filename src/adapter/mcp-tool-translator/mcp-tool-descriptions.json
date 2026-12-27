@@ -334,7 +334,7 @@
   },
   {
    "name": "importDocument",
-   "description": "Imports a document into the open one.\nWhen the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome; the person's choice is then written as the person's own edit, so watchChanges reports the choice.",
+   "description": "Imports a document into the open one.\nWhen the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome.\nGRS does not send you the result of the person's choice.\nA landed import is written as the person's own edit, and watchChanges reports the edit.\nWhen the person cancels, or GRS refuses the import, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone.\nTo see whether the import landed, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument.",
    "inputSchema": {
     "type": "object",
     "properties": {

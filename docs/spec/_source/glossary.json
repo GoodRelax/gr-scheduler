@@ -21304,6 +21304,9 @@
     "ja": "すべてのタスクグループを、いま見えている所から 1 階層ずつ展開する。枝ごとに、いま見えているいちばん深い所の 1 つ下まで出す"
    },
    "xGroup": "icons",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "IC-172",
    "xUses": [
     "screen",
@@ -21321,6 +21324,9 @@
     "ja": "すべてのタスクグループを、いま見えている所から 1 階層ずつ折りたたむ。枝ごとに、いま見えているいちばん深い段を隠す"
    },
    "xGroup": "icons",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "IC-173",
    "xUses": [
     "screen",
@@ -24212,9 +24218,12 @@
    },
    "definition": {
     "en": "The item of a finding of the Delay Diagnosis Report that shows the stop of the task (the end of the actual work so far).",
-    "ja": "遅延診断レポートの指摘で、タスクの stop（ここまでの実際の作業の終わり）を示す項目。"
+    "ja": "遅延診断レポートの指摘で、タスクの中断日（ここまでの実際の作業の終わり。GRS JSON の stop）を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-7",
    "xUses": [
     "screen",
@@ -24232,6 +24241,9 @@
     "ja": "遅延診断レポートの指摘で、親が 1 つに決まらないタスクの、親になりうるタスクを示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-14",
    "xUses": [
     "screen",
@@ -24249,6 +24261,9 @@
     "ja": "遅延診断レポートの指摘で、子タスクの予定開始日のうち最も早い日を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-17",
    "xUses": [
     "screen",
@@ -24266,6 +24281,9 @@
     "ja": "遅延診断レポートの指摘で、子タスクの予定終了日のうち最も遅い日を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-17",
    "xUses": [
     "screen",
@@ -24283,6 +24301,9 @@
     "ja": "遅延診断レポートの指摘で、子タスクの実績開始日のうち最も早い日を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-17",
    "xUses": [
     "screen",
@@ -24300,6 +24321,9 @@
     "ja": "遅延診断レポートの指摘で、子タスクの実績終了日のうち最も遅い日を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-17",
    "xUses": [
     "screen",
@@ -24317,6 +24341,9 @@
     "ja": "遅延診断レポートの指摘で、依存の先行の予定開始日を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-18",
    "xUses": [
     "screen",
@@ -24334,6 +24361,9 @@
     "ja": "遅延診断レポートの指摘で、依存の先行の予定終了日を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-18",
    "xUses": [
     "screen",
@@ -24351,6 +24381,9 @@
     "ja": "遅延診断レポートの指摘で、依存の先行の実績開始日を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-18",
    "xUses": [
     "screen",
@@ -24368,6 +24401,9 @@
     "ja": "遅延診断レポートの指摘で、依存の先行の実績終了日を示す項目。"
    },
    "xGroup": "findingItems",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSpecTableRowId": "FV-18",
    "xUses": [
     "screen",
@@ -31044,6 +31080,9 @@
     "ja": "openPageInBrowser への答え。pageUrl と isPageConnected を持つか、取次が既定のブラウザーを起動できなかったときの拒否である。"
    },
    "xGroup": "valueTypes",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSince": "2026-12-12T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -32997,12 +33036,15 @@
     "ja": "internalFault"
    },
    "definition": {
-    "en": "GRS hit a fault inside GRS while GRS applied the write, and GRS applied nothing: the document, the stamp and the undo history stay as they were before the call. The request had the right shape. The same request can meet the same fault again. Tell the person; do not change the request to get past this refusal.",
+    "en": "GRS hit a fault inside GRS while GRS applied the write, and GRS applied nothing: the document, the stamp and the undo history stay as they were before the call. The request had the right shape. The same request can meet the same fault again. Tell the person; do not change the request to get past an internalFault refusal.",
     "ja": "GRS が書き込みを当てる途中で GRS の中の故障が起き、GRS は何も当てなかった。文書・刻印・「元に戻す」の履歴は呼ぶ前のまま残る。依頼の形は正しい。同じ依頼を送り直しても、同じ故障が起きうる。人に伝え、断りを避けるために依頼を変えないこと。"
    },
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSince": "2026-12-26T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -34518,6 +34560,9 @@
    "xGroup": "refusals",
    "xParent": "agentApiReason",
    "xOwner": "reason",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "agentApi",
@@ -34876,6 +34921,9 @@
     "ja": "エクスポートを保存するファイル名。人が取次で選んだ保存先のフォルダからの相対の名。"
    },
    "xGroup": "refusals",
+   "checkedBasis": [
+    "JDG-4867"
+   ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
     "mcpText",
@@ -36177,14 +36225,15 @@
     "ja": "importDocument"
    },
    "definition": {
-    "en": "Imports a document into the open one. When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome; the person's choice is then written as their own edit, so watchChanges reports it.",
-    "ja": "開いている文書へ文書をインポートする。人がインポート方（置き換える、足す、前回予定として重ねる）を選ぶ必要があるときは、問うたという答えをすぐに返す。人の選んだ結果は人自身の編集として書かれるので、watchChanges が知らせる。"
+    "en": "Imports a document into the open one. When the person must choose how (replace, add, or overlay as the baseline), the call returns at once with an ask outcome. GRS does not send you the result of the person's choice. A landed import is written as the person's own edit, and watchChanges reports the edit. When the person cancels, or GRS refuses the import, GRS writes nothing and watchChanges reports nothing, so do not wait on watchChanges alone. To see whether the import landed, compare the stamp from readStamp with the stamp before the call, and read the document with readDocument.",
+    "ja": "開いている文書へ文書をインポートする。人がインポートの仕方（置き換える、足す、前回予定として重ねる）を選ぶ必要があるときは、呼び出しは「問うた」という答えをすぐに返す。GRS は、人の選択の結果を AI へ送らない。着地した取り込みは人自身の編集として書かれ、watchChanges が人自身の編集を知らせる。人がやめたとき、または GRS が取り込みを断ったとき、GRS は何も書かず、watchChanges は何も知らせない。だから watchChanges だけを待たない。取り込みが着地したかどうかは、readStamp の刻印を呼び出しの前の刻印と比べ、readDocument で文書を読んで確かめる。"
    },
    "xGroup": "members",
    "checkedBasis": [
     "JDG-3427",
     "JDG-3434",
-    "JDG-3781"
+    "JDG-3781",
+    "JDG-4864"
    ],
    "xSince": "2026-11-01T00:00:00Z",
    "xUses": [
