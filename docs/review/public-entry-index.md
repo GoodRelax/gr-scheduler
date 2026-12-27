@@ -1407,6 +1407,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `GrsJsonVersionParts` | file only | interface | `src/adapter/document-codec/json-codec.ts#GrsJsonVersionParts` | -- | interface GrsJsonVersionParts |
 | `grsJsonVersionPartsOf` | file only | function | `src/adapter/document-codec/json-codec.ts#grsJsonVersionPartsOf` | -- | function grsJsonVersionPartsOf(version: unknown): GrsJsonVersionParts \| null |
 | `calendarsFromRoot` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#calendarsFromRoot` | -- | function calendarsFromRoot(root: XmlElement, run: ImportRun): RowsReading<Calendar> |
+| `exceptionDaysWithUnreadTimes` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#exceptionDaysWithUnreadTimes` | -- | function exceptionDaysWithUnreadTimes(scheduleData: ScheduleData): readonly ExceptionDayWithUnreadTimes[] |
+| `ExceptionDayWithUnreadTimes` | file only | interface | `src/adapter/document-codec/mspdi-calendars.ts#ExceptionDayWithUnreadTimes` | -- | interface ExceptionDayWithUnreadTimes |
 | `writtenCalendars` | file only | function | `src/adapter/document-codec/mspdi-calendars.ts#writtenCalendars` | -- | function writtenCalendars(scheduleData: ScheduleData, run: ExportRun): readonly XmlElement[] |
 | `GRS_NOTE_KEYS` | file only | const | `src/adapter/document-codec/mspdi-child-placement.ts#GRS_NOTE_KEYS` | -- | const GRS_NOTE_KEYS = |
 | `HeldValues` | file only | type | `src/adapter/document-codec/mspdi-child-placement.ts#HeldValues` | -- | type HeldValues = Readonly<Record<string, MspdiValue>> |
@@ -2296,6 +2298,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `themeHueField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#themeHueField` | -- | function themeHueField(hue: ThemeHueName, isDarkTheme: boolean, isMonochrome: boolean, language: DisplayLanguage): PropertyField |
 | `themeHueOf` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#themeHueOf` | -- | function themeHueOf(settings: DocumentSettings): ThemeHueName |
 | `wholeScheduleShiftField` | file only | function | `src/adapter/screen-renderer/document-settings-fields.ts#wholeScheduleShiftField` | -- | function wholeScheduleShiftField(schedule: ScheduleData, screen: ScreenSession['screen'], language: DisplayLanguage): PropertyField |
+| `defaultWorkingTimesText` | file only | function | `src/adapter/screen-renderer/holiday-settings.ts#defaultWorkingTimesText` | -- | function defaultWorkingTimesText(language: DisplayLanguage): string |
 | `holidaySettingsOf` | file only | function | `src/adapter/screen-renderer/holiday-settings.ts#holidaySettingsOf` | -- | function holidaySettingsOf( session: ScreenSession, schedule: ScheduleData, window: HolidaySettingsWindowState \| null, canvas: ScreenRect, ): HolidaySettings... |
 | `confirmationAnswers` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationAnswers` | -- | function confirmationAnswers(language: DisplayLanguage, isKeyAnswered: boolean): readonly ConfirmationAnswer[] |
 | `confirmationFromSession` | file only | function | `src/adapter/screen-renderer/notices.ts#confirmationFromSession` | -- | function confirmationFromSession( session: ScreenSession, readings: ScreenViewReadings, ): Confirmation \| null |
@@ -2958,13 +2961,14 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `stepFieldEntryValues` | file only | function | `src/use-case/advance-screen-session/field-entry-values.ts#stepFieldEntryValues` | -- | function stepFieldEntryValues(values: FieldEntryValues, event: FieldEntryValuesEvent): FieldEntryStep |
 | `ConfirmationState` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#ConfirmationState` | -- | type ConfirmationState = \| { readonly kind: 'notAsked' } \| { readonly kind: 'questionAsked'; readonly question: FileFlowValuesStateCarried['question']; reado... |
 | `emptyFileFlowValues` | file only | const | `src/use-case/advance-screen-session/file-flow-values.ts#emptyFileFlowValues` | -- | const emptyFileFlowValues: FileFlowValues = |
+| `FileFlowExceptionDay` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowExceptionDay` | -- | interface FileFlowExceptionDay |
 | `FileFlowFixBundle` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowFixBundle` | -- | type FileFlowFixBundle = readonly { readonly key: string }[] |
 | `FileFlowIncomingFile` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowIncomingFile` | -- | interface FileFlowIncomingFile |
 | `FileFlowMergeCandidate` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowMergeCandidate` | -- | interface FileFlowMergeCandidate |
 | `FileFlowMergeMapping` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowMergeMapping` | -- | type FileFlowMergeMapping = \| { readonly kind: 'allSame' } \| { readonly kind: 'allDifferent' } \| |
 | `FileFlowOpenChoice` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowOpenChoice` | -- | type FileFlowOpenChoice = 'replace' \| 'merge' \| 'baseline' |
 | `FileFlowValues` | file only | interface | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValues` | -- | interface FileFlowValues |
-| `FileFlowValuesAxes` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesAxes` | -- | type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' \| 'droppedTaskNames' \| 'missingTaskNames' \| 'reportedCounts'> |
+| `FileFlowValuesAxes` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesAxes` | -- | type FileFlowValuesAxes = Omit<FileFlowValues, 'openedFileName' \| 'droppedTaskNames' \| 'missingTaskNames' \| 'exceptionDaysWithUnreadTimes' \| 'reportedCounts'> |
 | `FileFlowValuesEffect` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEffect` | -- | type FileFlowValuesEffect = |
 | `FileFlowValuesEffectName` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEffectName` | -- | type FileFlowValuesEffectName = \| 'raiseFlowSurface' \| 'readDocumentFile' \| 'raiseNotice' \| 'writeDocumentFile' \| 'importIncomingDocument' \| 'discardIncoming... |
 | `FileFlowValuesEvent` | file only | type | `src/use-case/advance-screen-session/file-flow-values.ts#FileFlowValuesEvent` | -- | type FileFlowValuesEvent = \| { readonly type: 'documentOpenAsked'; readonly openRoute: FileFlowValuesEventCarried['openRoute'] } \| { readonly type: 'agentDoc... |
@@ -3257,4 +3261,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1428 name(s) leave through a public entry (768 of them published by table T-064), 1554 more are exported by a file and not by its entry.
+Totals: 1428 name(s) leave through a public entry (768 of them published by table T-064), 1558 more are exported by a file and not by its entry.

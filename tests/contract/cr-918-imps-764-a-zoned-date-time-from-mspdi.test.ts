@@ -276,15 +276,17 @@ describe('IMPS-764: a resource and an assignment hold no date-time column, so a 
   })
 })
 
-describe('CR-918 W4a leaves the reading of a time of day and of a fraction of a second as it was', () => {
-  // Spec: IMPS-764
-  it('keeps refusing a zone on FromTime: the week days stay carried whole and the time goes back as it came', () => {
+describe('CR-918 W4a and CR-923 read a time of day and a fraction of a second', () => {
+  // Spec: IMPS-764, IMPS-2117
+  // Why: CR-923 (IMPS-2117, the person's answer that asked the date-time and the time-of-day columns together) replaced
+  // CR-918 W4a here: a zone on a FromTime of a week day is dropped as IMPS-764 drops it from a date-time, and export writes none.
+  it('drops a zone on FromTime: the week day is read with the time and the time goes back without the zone (IMPS-2117)', () => {
     const calendar = PLAIN_CALENDAR.replace('<FromTime>08:00:00</FromTime>', '<FromTime>08:00:00+09:00</FromTime>')
     const document = imported(fileOf({ calendar, tasks: [{ uid: 1, name: '基本設計', start: '2027-01-04T08:00:00', finish: '2027-01-08T17:00:00' }] }))
     const standard = (document.scheduleData.calendars ?? []).find((one) => one.uid === 1)
-    expect(standard?.weekDays).toBeUndefined()
-    expect(standard?.grs?.passthrough?.['WeekDays']).toBeDefined()
-    expect(textsOf(mspdiFromDocument(document, LAST_SAVED).text, 'FromTime')).toEqual(['08:00:00+09:00'])
+    expect(standard?.weekDays).toEqual([{ dayType: 2, dayWorking: true, workingTimes: [{ fromTime: '08:00:00', toTime: '17:00:00' }] }])
+    expect(standard?.grs?.passthrough?.['WeekDays']).toBeUndefined()
+    expect(textsOf(mspdiFromDocument(document, LAST_SAVED).text, 'FromTime')).toEqual(['08:00:00'])
   })
 
   // Spec: IMPS-764
