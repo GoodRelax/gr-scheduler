@@ -117,11 +117,11 @@ async function openErpSampleWithCommentBox(page: Page): Promise<number> {
   const uid = await firstTaskUid(page, TASK_WORD)
   const text = await page.evaluate(
     async (asked: { id: string; word: string; uid: number }) => {
-      const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): { isAccepted: boolean; value?: string } } })
+      const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): { isAccepted: boolean; exportedContent?: string } } })
         .grSchedulerAgentApi
       const exported = api.exportJson()
-      if (!exported.isAccepted || exported.value === undefined) throw new Error('AM-11 refused')
-      const held = JSON.parse(exported.value) as {
+      if (!exported.isAccepted || exported.exportedContent === undefined) throw new Error('AM-11 refused')
+      const held = JSON.parse(exported.exportedContent) as {
         scheduleData: { commentBoxes?: unknown[]; tasks: { uid: number; grs: { taskGroupId: string } }[] }
       }
       const row = held.scheduleData.tasks.find((one) => one.uid === asked.uid)?.grs.taskGroupId
@@ -445,7 +445,7 @@ test.describe(`SJ-1 -- ${SJ_1_WHERE}${SJ_1_OTHERS}`, () => {
       await pressAt(one.page, await cellCenter(one.page, 'SQ-1', 0))
 
       await expectRevealed(await readTree(one.page), row)
-      expect(JSON.parse(await selection(one.page))).toMatchObject({ items: [{ kind: 'task', uid }] })
+      expect(JSON.parse(await selection(one.page))).toMatchObject({ selectedItems: [{ type: 'task', taskUid: uid }] })
       expect((await boxOf(one.page, PROPERTIES_PANEL))?.width ?? 0, SJ_4_PANEL_KEPT).toBe(0)
     } finally {
       await one.close()
@@ -503,9 +503,9 @@ test.describe(`SJ-1 -- ${SJ_1_WHERE}${SJ_1_OTHERS}`, () => {
       await pressAt(one.page, await cellCenter(one.page, 'SQ-7', 0))
 
       await expectRevealed(await readTree(one.page), row)
-      const chosen = JSON.parse(await selection(one.page)) as { items: unknown[] }
-      expect(chosen.items).toHaveLength(1)
-      expect(JSON.stringify(chosen.items[0])).toContain(COMMENT_BOX_ID)
+      const chosen = JSON.parse(await selection(one.page)) as { selectedItems: unknown[] }
+      expect(chosen.selectedItems).toHaveLength(1)
+      expect(chosen.selectedItems[0]).toEqual({ type: 'commentBox', commentBoxId: COMMENT_BOX_ID })
     } finally {
       await one.close()
     }

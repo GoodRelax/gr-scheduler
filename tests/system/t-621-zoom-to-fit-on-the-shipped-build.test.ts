@@ -64,12 +64,16 @@ test.describe('T-621 fit to the screen', () => {
       await apply(stage.page, [{ type: 'deleteTaskGroup', taskGroupId: rowIdOf(0) }])
       const left = (await readDocumentOf(stage.page)).scheduleData.taskGroups[0].id
       const scrollPosition = { type: 'fixed', leftEdgeDay: LEFT_EDGE, leftEdgeDayOffsetPercent: 0, topEdgeTaskGroupId: left, topEdgeTaskGroupOffsetPercent: 0 }
-      await apply(stage.page, [{ type: 'editDocumentSettings', set: { dayWidthPx: 12, verticalZoom: { ratio: 2 }, scrollPosition } }])
+      await apply(stage.page, [{ type: 'editDocumentSettings', set: { dayWidthPx: 12, scrollPosition } }])
+      // Why: Agent API 2.0.0 moves the vertical ratio by verticalZoomTo (CM-119), sent alone in its batch, not by editDocumentSettings.
+      await apply(stage.page, [{ type: 'verticalZoomTo', targetRatio: 2 }])
       const held = await readDocumentOf(stage.page)
       // Why: a document keeps at least one task group (the schema's minItems), so the emptiest one holds a single empty task group.
       expect((held.scheduleData.tasks ?? []).length, 'premise: no task is left to draw').toBe(0)
       expect((held.scheduleData.highlightBoxes ?? []).length + (held.scheduleData.commentBoxes ?? []).length, 'premise: no annotation').toBe(0)
       expect(held.documentSettings.dayWidthPx, 'premise: the zoom is not 1').toBe(12)
+      // Why: verticalZoomTo stops at the vertical upper limit (ZE-9, IMPS-1469), which may lie below 2.
+      expect(held.documentSettings.verticalZoom?.ratio, 'premise: the vertical zoom is not 1').toBeGreaterThan(1)
       expect(await pressEntrance(stage.page, FIT), 'IC-10 is on the screen').toBe(true)
       const settings = (await readDocumentOf(stage.page)).documentSettings
       const unit = Number(bare(specTable('T-203').rows.find((row) => row.id === 'S-75')?.cells[2] ?? ''))

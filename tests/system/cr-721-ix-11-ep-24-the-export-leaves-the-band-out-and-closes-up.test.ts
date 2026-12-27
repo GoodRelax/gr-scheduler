@@ -52,9 +52,9 @@ test.describe('CR-721 the manuscript these cases are driven by', () => {
 /** @purity semi-pure-mutable */
 async function exportedSvg(page: Page): Promise<string> {
   return page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): { isAccepted: boolean; value?: string; svg?: string } } }).grSchedulerAgentApi
-    const made = api.exportSvg() as unknown as Record<string, unknown>
-    return String(made['value'] ?? made['svg'] ?? made['text'] ?? '')
+    const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): { isAccepted: boolean; exportedContent?: string } } }).grSchedulerAgentApi
+    const made = api.exportSvg()
+    return made.isAccepted ? String(made.exportedContent ?? '') : ''
   })
 }
 

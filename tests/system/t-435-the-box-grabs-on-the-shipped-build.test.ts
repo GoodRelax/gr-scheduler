@@ -91,8 +91,10 @@ test('IMPS-1551: a comment box tip standing on a bar answers with the same reach
 test('IMPS-1564: the grab points are drawn at S-372 and answer within S-230 at every zoom and display scale', async ({ page }) => {
   const { long } = await scene(page)
   const sizes: string[] = []
-  for (const set of [{ dayWidthPx: 30, displayScaleRatio: 1 }, { dayWidthPx: 60, displayScaleRatio: 1, verticalZoom: { ratio: 2, automaticallyShownDepth: 1 } }, { dayWidthPx: 30, displayScaleRatio: 2 }]) {
+  // Why: Agent API 2.0.0 moves the vertical ratio by verticalZoomTo (CM-119), sent alone in its batch, not by editDocumentSettings.
+  for (const { verticalRatio, ...set } of [{ dayWidthPx: 30, displayScaleRatio: 1 }, { dayWidthPx: 60, displayScaleRatio: 1, verticalRatio: 2 }, { dayWidthPx: 30, displayScaleRatio: 2 }]) {
     await applied(page, [{ type: 'editDocumentSettings', set }], 'the zoom changes')
+    if (verticalRatio !== undefined) await applied(page, [{ type: 'verticalZoomTo', targetRatio: verticalRatio }], 'the vertical zoom changes')
     await page.evaluate((uid) => (window as any).grSchedulerAgentApi.focusTask(uid), long)
     await settle(page)
     await selectFrame(page, FIRST)
@@ -132,7 +134,7 @@ test('IMPS-1568: the grab points lie on top of the SL-8 dashed frame, which stil
 async function chooseBoth(page: Page): Promise<void> {
   await selectFrame(page, FIRST)
   await selectFrame(page, SECOND, true)
-  const chosen = await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().items.length)
+  const chosen = await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().selectedItems.length)
   expect(chosen, 'premise: Shift chose both boxes').toBe(2)
 }
 

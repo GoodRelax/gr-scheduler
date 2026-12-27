@@ -76,8 +76,8 @@ async function exportedJson(page: Page): Promise<any> {
   const text = await page.evaluate(async () => {
     const answer = (await (window as unknown as { grSchedulerAgentApi: { exportJson(): unknown } }).grSchedulerAgentApi.exportJson()) as unknown
     if (typeof answer === 'string') return answer
-    const held = answer as { value?: unknown }
-    return typeof held.value === 'string' ? held.value : JSON.stringify(held.value)
+    const held = answer as { exportedContent?: unknown }
+    return typeof held.exportedContent === 'string' ? held.exportedContent : JSON.stringify(held.exportedContent)
   })
   return JSON.parse(text)
 }

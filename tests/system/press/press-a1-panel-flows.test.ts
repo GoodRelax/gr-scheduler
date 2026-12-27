@@ -109,8 +109,8 @@ const document_ = (): ReturnType<typeof readDocument> => readDocument(page)
 const selection = (): Promise<{ kinds: string[]; ids: string[]; groups: string[] }> =>
   page.evaluate(() => {
     const held = (window as any).grSchedulerAgentApi.readSelection()
-    const items = (held.items ?? []) as Array<Record<string, unknown>>
-    return { kinds: items.map((one) => String(one['kind'])), ids: items.map((one) => String(one['uid'] ?? one['id'] ?? '')), groups: ((held.taskGroupIds ?? []) as string[]).map(String) }
+    const items = (held.selectedItems ?? []) as Array<Record<string, unknown>>
+    return { kinds: items.map((one) => String(one['type'])), ids: items.map((one) => String(one['taskUid'] ?? one['commentBoxId'] ?? one['highlightBoxId'] ?? '')), groups: ((held.taskGroupIds ?? []) as string[]).map(String) }
   })
 
 // Why: on-screen tasks whose bar is wide enough to press and lies inside the lanes, so presses do not land on a panel.

@@ -456,7 +456,7 @@ async function sweep(live: Browser, context: BrowserContext, page: Page): Promis
     if (api === undefined) return null
     const tasks = api.readDocument().scheduleData.tasks
     const lengths = tasks.map((t) => String(t.name ?? '').length)
-    const answer = await api.importDocument({ text: '{}' })
+    const answer = await api.importDocument({ grsJsonText: '{}' })
     const parents = new Set(tasks.map((t) => t.parentTaskUid).filter((u) => u !== undefined))
     return {
       // Why: a Task nothing names as its parent moves alone when dragged.

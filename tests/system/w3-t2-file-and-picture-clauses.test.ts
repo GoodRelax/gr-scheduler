@@ -82,9 +82,9 @@ const setSpan = async (page: Page, start: string | null, finish: string | null):
 }
 
 const exportedSvg = async (page: Page): Promise<string> => {
-  const answer = await callApi<{ isAccepted: boolean; value?: string }>(page, 'return api.exportSvg()')
+  const answer = await callApi<{ isAccepted: boolean; exportedContent?: string }>(page, 'return api.exportSvg()')
   expect(answer.isAccepted, 'precondition: the picture was exported').toBe(true)
-  return answer.value ?? ''
+  return answer.exportedContent ?? ''
 }
 
 const numberAttr = (tag: string, name: string): number => Number(new RegExp(`\\s${name}="(-?[\\d.]+)"`).exec(tag)?.[1] ?? NaN)
@@ -102,9 +102,9 @@ test(`FR-135: ${ONLY_A_PERSON_WRITES_THE_PARENT}`, async ({ page }) => {
   await launch(page)
   await enableAgentApi(page)
   await openByDrop(page, ERP, readSample(ERP))
-  const exported = await callApi<{ isAccepted: boolean; value: string }>(page, 'return api.exportJson()')
+  const exported = await callApi<{ isAccepted: boolean; exportedContent: string }>(page, 'return api.exportJson()')
   expect(exported.isAccepted, 'precondition: the document was exported as GRS JSON').toBe(true)
-  const json = JSON.parse(exported.value) as { scheduleData: { tasks: Record<string, unknown>[] } }
+  const json = JSON.parse(exported.exportedContent) as { scheduleData: { tasks: Record<string, unknown>[] } }
   // Step: drop the stated parent of every child whose parent wraps it, so table T-318 has a candidate to derive
   const byUid = new Map(json.scheduleData.tasks.map((one) => [one['uid'], one]))
   const cleared: unknown[] = []
@@ -137,8 +137,8 @@ test(`FR-135: ${ONLY_A_PERSON_WRITES_THE_PARENT}`, async ({ page }) => {
   await callApi(page, 'return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: "editTask", taskUid: arg, set: { name: "Renamed" } }] })', other)
   await settle(page)
   expect(await parentsOf()).toEqual(cleared.map(() => undefined))
-  const written = await callApi<{ isAccepted: boolean; value: string }>(page, 'return api.exportJson()')
-  const writtenTasks = (JSON.parse(written.value) as { scheduleData: { tasks: Record<string, unknown>[] } }).scheduleData.tasks
+  const written = await callApi<{ isAccepted: boolean; exportedContent: string }>(page, 'return api.exportJson()')
+  const writtenTasks = (JSON.parse(written.exportedContent) as { scheduleData: { tasks: Record<string, unknown>[] } }).scheduleData.tasks
   expect(cleared.map((uid) => writtenTasks.find((one) => one['uid'] === uid)?.['parentTaskUid'])).toEqual(cleared.map(() => undefined))
 })
 

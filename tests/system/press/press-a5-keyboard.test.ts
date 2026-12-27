@@ -17,7 +17,7 @@ const isShown = (page: Page, selector: string): Promise<boolean> =>
 const selectionSize = (page: Page): Promise<number> =>
   page.evaluate(() => {
     const read = (window as any).grSchedulerAgentApi.readSelection()
-    const items = Array.isArray(read) ? read : (read?.items ?? read?.selection?.items ?? [])
+    const items = read?.selectedItems ?? []
     return Array.isArray(items) ? items.length : -1
   })
 

@@ -282,9 +282,9 @@ test.describe('B5 the GRS Relay and the page it serves', () => {
   // Spec: AG-12, AM-8, AV-15, FR-022, OP-3, OP-16
   test('DFC-3252: importDocument through the relay returns at once with the asked outcome while the person chooses', async () => {
     const exported = await relay.tool('exportJson')
-    const text = typeof exported === 'string' ? exported : String(exported.value)
+    const grsJsonText = typeof exported === 'string' ? exported : String(exported.exportedContent)
     const started = Date.now()
-    const asked = await relay.tool('importDocument', { source: { text } })
+    const asked = await relay.tool('importDocument', { source: { grsJsonText } })
     const tookMs = Date.now() - started
     expect(asked.isAccepted, JSON.stringify(asked.refusal ?? null)).toBe(true)
     expect(typeof asked.pendingQuestion).toBe('string')

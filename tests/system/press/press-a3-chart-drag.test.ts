@@ -68,7 +68,7 @@ const click = async (at: Point, modifiers: Array<'Shift'> = []): Promise<void> =
 }
 
 const taskOf = async (uid: number): Promise<Record<string, any>> => (await readDocument(page)).scheduleData.tasks.find((t) => t['uid'] === uid) ?? {}
-const selectionUids = (): Promise<string[]> => page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().items.map((one: { uid?: number; id?: string }) => String(one.uid ?? one.id)))
+const selectionUids = (): Promise<string[]> => page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().selectedItems.map((one: { taskUid?: number; commentBoxId?: string; highlightBoxId?: string }) => String(one.taskUid ?? one.commentBoxId ?? one.highlightBoxId)))
 const notices = (): Promise<string> => page.evaluate(() => Array.from(document.querySelectorAll('[data-role="Notification Area"]')).map((one) => (one.textContent ?? '').trim()).join(' | '))
 const isArmed = async (id: string): Promise<boolean> => (await page.getAttribute(`[data-icon="${id}"]`, 'data-armed')) === 'true'
 
@@ -678,7 +678,7 @@ test('DFC-1852: armed with IC-142 a child dragged onto a parent is bound; IC-141
   let chosen: string[] = []
   if (on !== null) {
     await click(on)
-    chosen = await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().items.map((one: unknown) => JSON.stringify(one)))
+    chosen = await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().selectedItems.map((one: unknown) => JSON.stringify(one)))
     await page.keyboard.press('Delete')
     await settle(page)
   }
