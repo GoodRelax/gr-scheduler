@@ -3,8 +3,8 @@
   "grsJsonVersion": "1.1.0",
   "writerBuiltAt": "2026-12-12T09:29:01Z",
   "documentStamp": {
-    "scheduleDataUpdatedAt": "2026-12-27T07:55:57Z",
-    "documentUpdatedAt": "2026-12-27T07:55:57Z",
+    "scheduleDataUpdatedAt": "2026-12-27T10:06:52Z",
+    "documentUpdatedAt": "2026-12-27T10:06:52Z",
     "fileSavedAt": "2026-12-07T03:54:00Z",
     "lastEditedBy": {
       "type": "agent",
@@ -75,7 +75,7 @@
     "sourceFormat": "grs",
     "importedTopTaskOutlineLevel": 1,
     "mspdiImportCount": 0,
-    "highestIssuedUid": 926,
+    "highestIssuedUid": 932,
     "project": {
       "uid": "GRS-PLAN",
       "name": "gr-scheduler のプロジェクト計画",
@@ -91,7 +91,7 @@
       "minutesPerWeek": 10080,
       "daysPerMonth": 30,
       "weekStartDay": 1,
-      "statusDate": "2026-12-27T16:55:00"
+      "statusDate": "2026-12-27T19:05:00"
     },
     "calendars": [
       {
@@ -19145,10 +19145,12 @@
       {
         "uid": 892,
         "name": "🌑 全体試験 1 回目(4 回目の積み integ/batch-4)と赤の直し(統合役)",
-        "start": "2026-12-27T17:00:00",
-        "finish": "2026-12-27T20:00:00",
-        "resumeValid": true,
-        "percentComplete": 0,
+        "start": "2026-12-27T17:06:00",
+        "finish": "2026-12-27T17:33:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-27T17:06:00",
+        "actualFinish": "2026-12-27T17:33:00",
         "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 1.5 h placeholder. pmo-10 2026-12-27T02:45: almost built; about 5 more PRs, the ledgers and one GT-2 (42 min) are left. 2 h 15 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): no full test has run yet (64 reds last time). 55 min run + reds placeholder.",
         "parentTaskUid": 626,
         "grs": {
@@ -19264,10 +19266,13 @@
       {
         "uid": 895,
         "name": "🌑 5 回目の積み(integ/batch-5、10 本)の食い違いの直し(PR 200・219・225・226)と全体試験 2 回目、develop へ(統合役)",
-        "start": "2026-12-27T20:00:00",
-        "finish": "2026-12-28T01:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 1.5 h placeholder. Consult point: if this is not merged by 12-31 21:00, ask the owner at 12-31 21:00 whether to drop RVF-69, RVF-49, RVF-48 and RVF-52. pmo-10 2026-12-27T02:45: after the fourth merge. 1 h 15 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 5 h placeholder.",
+        "start": "2026-12-27T17:33:00",
+        "finish": "2026-12-27T20:00:00",
+        "stop": "2026-12-27T17:35:00",
+        "resumeValid": true,
+        "percentComplete": 1,
+        "actualStart": "2026-12-27T17:33:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 1.5 h placeholder. Consult point: if this is not merged by 12-31 21:00, ask the owner at 12-31 21:00 whether to drop RVF-69, RVF-49, RVF-48 and RVF-52. pmo-10 2026-12-27T02:45: after the fourth merge. 1 h 15 min placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 5 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): in integ/batch-5; full test 2 started 19:00, ends 19:30-19:45.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19318,10 +19323,13 @@
       {
         "uid": 896,
         "name": "🌑 波 2a・2b・3a と仕分けの枠(Implementer)",
-        "start": "2026-12-28T01:00:00",
-        "finish": "2026-12-28T09:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): last, after every other code row. 3.5 h placeholder. pmo-10 2026-12-27T02:45: owner card 12-27 01:56: only the files over 1,000 lines before the beta; 1a, 2b, 2c and 3c go after the beta. Starts after the fourth merge. 5 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3a needs 2b; BGQA115 q2 a. 8 h placeholder.",
+        "start": "2026-12-27T19:00:00",
+        "finish": "2026-12-28T03:00:00",
+        "stop": "2026-12-27T19:05:00",
+        "resumeValid": true,
+        "percentComplete": 1,
+        "actualStart": "2026-12-27T19:00:00",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): last, after every other code row. 3.5 h placeholder. pmo-10 2026-12-27T02:45: owner card 12-27 01:56: only the files over 1,000 lines before the beta; 1a, 2b, 2c and 3c go after the beta. Starts after the fourth merge. 5 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3a needs 2b; BGQA115 q2 a. 8 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): waves 2a and 2b started; 3a after 2b.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19341,15 +19349,7 @@
             }
           },
           "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 895,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
+        }
       },
       {
         "uid": 897,
@@ -19424,10 +19424,10 @@
       {
         "uid": 899,
         "name": "🌑 束 β(F1・A4)と残りの取り込み、全体試験 3 回目と速さの測り(統合役)",
-        "start": "2026-12-28T09:00:00",
-        "finish": "2026-12-28T13:00:00",
+        "start": "2026-12-28T05:50:00",
+        "finish": "2026-12-28T09:50:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 2 h placeholder. pmo-10 2026-12-27T02:45: after the fifth merge, so the splits rebase once. 2 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 4 h placeholder.",
+        "notes": "pmo-10 2026-12-26T09:00: plan A (owner BGQA87 q2 b): 2 h placeholder. pmo-10 2026-12-27T02:45: after the fifth merge, so the splits rebase once. 2 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 4 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): also takes the rename wave (931, 932).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -19487,6 +19487,18 @@
           },
           {
             "predecessorUid": 923,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 930,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 932,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -19997,12 +20009,12 @@
         "uid": 914,
         "name": "🌒 CR-928 の P1(PR 239、共通の関数)の直し(高 1・中 2)と Opus の確かめ",
         "start": "2026-12-27T16:50:00",
-        "finish": "2026-12-27T19:05:00",
-        "stop": "2026-12-27T16:55:00",
-        "resumeValid": true,
-        "percentComplete": 4,
+        "finish": "2026-12-27T18:30:00",
+        "resumeValid": false,
+        "percentComplete": 100,
         "actualStart": "2026-12-27T16:50:00",
-        "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): 2.5 h placeholder; goes in the final merge 899. pmo-10 2026-12-27T02:45: C1 and CR-923 are being built; C5 and C6 not started. 5 h placeholder over the seats. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): high 1 (where the root value lives) waits for the Designer; S4 waits for it. 13 PRs wait for P1.",
+        "actualFinish": "2026-12-27T18:30:00",
+        "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): 2.5 h placeholder; goes in the final merge 899. pmo-10 2026-12-27T02:45: C1 and CR-923 are being built; C5 and C6 not started. 5 h placeholder over the seats. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): high 1 (where the root value lives) waits for the Designer; S4 waits for it. 13 PRs wait for P1. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): done (the last finding fixed).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20029,10 +20041,10 @@
         "name": "🌒 CR-928 の S0(PR 240、画面の分割)の確かめ",
         "start": "2026-12-27T16:50:00",
         "finish": "2026-12-27T17:30:00",
-        "stop": "2026-12-27T16:55:00",
-        "resumeValid": true,
-        "percentComplete": 13,
+        "resumeValid": false,
+        "percentComplete": 100,
         "actualStart": "2026-12-27T16:50:00",
+        "actualFinish": "2026-12-27T17:30:00",
         "notes": "pmo-10 2026-12-26T15:05: BOSS-Coordinator 15:02 (the unapplied-ruling sweep, section 1): 1 h placeholder. pmo-10 2026-12-27T02:45: 1 h placeholder. pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): S1-S5 wait for it.",
         "parentTaskUid": 626,
         "grs": {
@@ -20128,10 +20140,13 @@
       {
         "uid": 918,
         "name": "🌑 CR-928 の S1〜S5・T1・A1〜A3(P1 の後、Implementer 5 席で同時に)",
-        "start": "2026-12-27T19:05:00",
-        "finish": "2026-12-27T21:05:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): the longest is S2 (2 h). Opus: S2, S4; Sonnet: T1, A1-A3, S1, S3, S5.",
+        "start": "2026-12-27T18:30:00",
+        "finish": "2026-12-27T19:00:00",
+        "resumeValid": false,
+        "percentComplete": 100,
+        "actualStart": "2026-12-27T18:30:00",
+        "actualFinish": "2026-12-27T19:00:00",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): the longest is S2 (2 h). Opus: S2, S4; Sonnet: T1, A1-A3, S1, S3, S5. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): S1, S2, S3, S5, T1 and A1-A3 done and checked; S4 is being checked.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20170,10 +20185,13 @@
       {
         "uid": 919,
         "name": "🌑 CR-928 の S1〜S5・T1・A1〜A3 の確かめ(Verifier 2 席)",
-        "start": "2026-12-27T21:05:00",
-        "finish": "2026-12-27T23:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): Sonnet is enough (before/after tests decide mechanically).",
+        "start": "2026-12-27T19:00:00",
+        "finish": "2026-12-27T19:35:00",
+        "stop": "2026-12-27T19:05:00",
+        "resumeValid": true,
+        "percentComplete": 14,
+        "actualStart": "2026-12-27T19:00:00",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): Sonnet is enough (before/after tests decide mechanically). pmo-10 2026-12-27T19:05: BGQA122 (13 answered): S4 check left.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20206,10 +20224,10 @@
       {
         "uid": 920,
         "name": "🌑 CR-928 の S6(仕上げ)と確かめ(Opus)",
-        "start": "2026-12-27T23:00:00",
-        "finish": "2026-12-28T00:00:00",
+        "start": "2026-12-27T19:35:00",
+        "finish": "2026-12-27T20:25:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 30 min + 20 min.",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 30 min + 20 min. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): being built.",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20242,10 +20260,10 @@
       {
         "uid": 921,
         "name": "🌑 CR-928 の束 α の取り込みと GT-2(P1・T1・A1〜A3・S0〜S6)(統合役)",
-        "start": "2026-12-28T01:00:00",
-        "finish": "2026-12-28T03:00:00",
+        "start": "2026-12-27T20:25:00",
+        "finish": "2026-12-27T22:00:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 2 h placeholder.",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 2 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): ",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20284,10 +20302,13 @@
       {
         "uid": 922,
         "name": "🌑 CR-928 の F1(ファイルの流れ、Opus)と A4 と確かめ(5 回目の積みの後)",
-        "start": "2026-12-28T01:00:00",
-        "finish": "2026-12-28T05:00:00",
-        "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): F1 needs PR 218 and CR-c; A4 needs the fifth batch. 4 h with the Opus check.",
+        "start": "2026-12-27T18:00:00",
+        "finish": "2026-12-27T22:00:00",
+        "stop": "2026-12-27T19:05:00",
+        "resumeValid": true,
+        "percentComplete": 27,
+        "actualStart": "2026-12-27T18:00:00",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): F1 needs PR 218 and CR-c; A4 needs the fifth batch. 4 h with the Opus check. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): F1 and A4 are being built (F1 from integ/batch-5).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20307,29 +20328,15 @@
             }
           },
           "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
-        },
-        "predecessorLinks": [
-          {
-            "predecessorUid": 895,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          },
-          {
-            "predecessorUid": 914,
-            "type": 1,
-            "linkLag": 0,
-            "lagFormat": 7
-          }
-        ]
+        }
       },
       {
         "uid": 923,
-        "name": "🌑 仕事 9〜18・波 2c・仕事 24(Implementer)",
-        "start": "2026-12-28T00:00:00",
-        "finish": "2026-12-28T08:00:00",
+        "name": "🌑 仕事 9〜18・仕事 24(Implementer。波 2c・DFC-1074・仕様書の指示語の残りは 1/4 の後)",
+        "start": "2026-12-27T20:25:00",
+        "finish": "2026-12-28T04:25:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): task 22 is out (BGQA115 q5 b). 8 h per seat placeholder; task 24 needs nothing more (q6 a).",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): task 22 is out (BGQA115 q5 b). 8 h per seat placeholder; task 24 needs nothing more (q6 a). pmo-10 2026-12-27T19:05: BGQA122 (13 answered): wave 2c, DFC-1074 and the rest of the spec pronouns move after 01-04 (traded for N1-N7).",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20362,10 +20369,10 @@
       {
         "uid": 924,
         "name": "🌑 小さい直しと仕事 4(台帳の書き写し)・判断 3(統合役)",
-        "start": "2026-12-28T13:00:00",
-        "finish": "2026-12-28T16:00:00",
+        "start": "2026-12-28T09:50:00",
+        "finish": "2026-12-28T12:50:00",
         "percentComplete": 0,
-        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3 h placeholder.",
+        "notes": "pmo-10 2026-12-27T16:55: plan v5 (temp/beta-plan/plan.md section 13, state-table-design.md section 10; BGQA115 answered: q5 b, the rest a, 5 full test runs): 3 h placeholder. pmo-10 2026-12-27T19:05: BGQA122 (13 answered): ",
         "parentTaskUid": 626,
         "grs": {
           "style": {
@@ -20462,6 +20469,218 @@
         "predecessorLinks": [
           {
             "predecessorUid": 925,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 927,
+        "name": "🌑 CR-933 の仕様: 名前の直し N1〜N7(Designer 1 席目)",
+        "start": "2026-12-27T19:05:00",
+        "finish": "2026-12-27T21:35:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-27T19:05: BGQA122 (13 answered): the rename wave waits for it; write it before CR-932 and the 425-word table. 2.5 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "08aee500-f7c2-4d41-a740-6550d69fb0fa"
+        }
+      },
+      {
+        "uid": 928,
+        "name": "🌑 CR-933 の審査(名前、Opus)",
+        "start": "2026-12-27T21:35:00",
+        "finish": "2026-12-27T22:20:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-27T19:05: BGQA122 (13 answered): 45 min placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "ef123435-4537-49d5-ad6e-b548934e9419"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 927,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 929,
+        "name": "🌑 CR-931・CR-929 の直しと CR-932 の仕様: 外に出る文(Designer 2 席目)",
+        "start": "2026-12-27T19:05:00",
+        "finish": "2026-12-27T22:05:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-27T19:05: BGQA122 (13 answered): Designer has 2 seats until 12-30 morning. 3 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "08aee500-f7c2-4d41-a740-6550d69fb0fa"
+        }
+      },
+      {
+        "uid": 930,
+        "name": "🌑 CR-932 の審査(外に出る文、Opus)",
+        "start": "2026-12-27T22:05:00",
+        "finish": "2026-12-27T22:50:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-27T19:05: BGQA122 (13 answered): 45 min placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "ef123435-4537-49d5-ad6e-b548934e9419"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 929,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 931,
+        "name": "🌑 名替えの波 N1〜N7 のコード(S6・F1・A4 と CR-933 の後、Implementer)",
+        "start": "2026-12-27T22:20:00",
+        "finish": "2026-12-28T04:20:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-27T19:05: BGQA122 (13 answered): starts from a branch holding S6, F1 and A4, without waiting for their merge. 6 h placeholder over the seats.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 928,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 920,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          },
+          {
+            "predecessorUid": 922,
+            "type": 1,
+            "linkLag": 0,
+            "lagFormat": 7
+          }
+        ]
+      },
+      {
+        "uid": 932,
+        "name": "🌑 名替えの波の確かめ(名前、Opus)",
+        "start": "2026-12-28T04:20:00",
+        "finish": "2026-12-28T05:50:00",
+        "percentComplete": 0,
+        "notes": "pmo-10 2026-12-27T19:05: BGQA122 (13 answered): 1.5 h placeholder.",
+        "parentTaskUid": 626,
+        "grs": {
+          "style": {
+            "taskShape": "rectangle",
+            "fill": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100
+            },
+            "stroke": {
+              "color": {
+                "type": "theme"
+              },
+              "opacityPercent": 100,
+              "widthPx": 1
+            }
+          },
+          "taskGroupId": "765994a7-5980-4482-971d-ac98cbc8419e"
+        },
+        "predecessorLinks": [
+          {
+            "predecessorUid": 931,
             "type": 1,
             "linkLag": 0,
             "lagFormat": 7
@@ -38070,6 +38289,22 @@
         "name": "PMO child session"
       },
       "changeDescription": "Re-plan to plan v5 (BOSS-Coordinator 16:50; temp/beta-plan/plan.md section 13 and state-table-design.md section 10; BGQA115: q5 b, the rest a, 5 full test runs). New tasks 918-926: CR-928 S1-S5, T1, A1-A3 and their checks, S6, bundle alpha merge, F1 and A4, tasks 9-18 with wave 2c and task 24 (task 22 is out by q5 b), small fixes and ledgers, the freeze milestone 12-30 12:00, full test 4 with the speed judgment. Reused: 914 P1 (PR 239), 915 S0 (PR 240), 892 full test 1 on integ/batch-4, 895 the fifth batch, 896 waves 2a, 2b, 3a, 899 bundle beta and full test 3, 900-903 the freeze build, UAT 12-30 evening to 01-02 and the fix reserve, 855 full test 5 and the release build. Previous plan saved (d9f43297a). Beta forecast 01-03 16:32."
+    },
+    {
+      "changedAt": "2026-12-27T08:36:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Progress (BOSS-Coordinator 17:34): full test 1 passed 17:06-17:33 with 0 failures and the fourth batch reached develop (bbf6cd550), so 892 is done 2 h 27 min early; the fifth-batch conflicts (895) are in progress. The longest path does not change (895, 896, 899, 924 to the freeze). Not committed (progress only)."
+    },
+    {
+      "changedAt": "2026-12-27T10:07:00Z",
+      "changedBy": {
+        "editorType": "agent",
+        "name": "PMO child session"
+      },
+      "changeDescription": "Plan change (BOSS-Coordinator 19:04; BGQA122, 13 answered): N1-N7 renames come in before the beta; wave 2c, DFC-1074 and the rest of the spec pronouns move after 01-04; the Designer has 2 seats until 12-30 morning. New tasks 927 CR-933 (rename spec) and 928 its review, 929 CR-931/929 fixes and CR-932 (outward sentences) and 930 its review, 931 the rename wave N1-N7 and 932 its Opus check, into bundle beta 899. Progress: full test 1 passed 17:33 and the fourth batch is in develop; P1, S0, S1-S3, S5, T1, A1-A3 done; S4 check, S6, F1, A4, waves 2a and 2b in progress; full test 2 runs from 19:00. Previous plan saved (d666a4955). Beta forecast stays 01-03 16:32."
     }
   ]
 }
