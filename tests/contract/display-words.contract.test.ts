@@ -182,7 +182,7 @@ const KEY_FIELD: Readonly<Record<string, string>> = {
   // Why: this keys a search column's heading by its row of T-331 (FR-151), SQ-5's state word by its row
   // of T-019a, and the panel's own words (SV-7's blank item, SQ-1's no-name word) by part.
   searchColumns: 'specTableRowId',
-  planActualStates: 'specTableRowId',
+  progressStatuses: 'specTableRowId',
   searchPanel: 'part',
   // Why: this keys the two values of the Task Type column (SQ-14, DT-9, FM-9) by the part they name, task or milestone.
   taskTypes: 'part',
@@ -2340,10 +2340,10 @@ for (const entry of GENERATED['searchColumns'] ?? []) {
   })
 }
 
-for (const entry of GENERATED['planActualStates'] ?? []) {
-  const state = keyOf('planActualStates', entry)
+for (const entry of GENERATED['progressStatuses'] ?? []) {
+  const state = keyOf('progressStatuses', entry)
   place({
-    section: 'planActualStates',
+    section: 'progressStatuses',
     key: state,
     field: 'text',
     unit: 'UF-180',

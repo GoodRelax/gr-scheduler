@@ -173,8 +173,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ParentTaskResolution` | entry | type | `src/entity/document-model/schedule/implied-parent-derivation.ts#ParentTaskResolution` | PI-1 | 型。 |
 | `parentTaskResolutionsOf` | entry | function | `src/entity/document-model/schedule/delay-diagnosis.ts#parentTaskResolutionsOf` | PI-1 | どの `Task` の親タスクも、明記・導いた親タスク（表 T-318 の `IP-2`）・決まらない（`VO-4`、候補は `IP-4` の並び）・根（`IP-5`）のどれかで答える。 |
 | `Passthrough` | entry | type | `src/entity/document-model/schedule/schedule-entities.ts#Passthrough` | PI-1 | 型。 |
-| `PlanActualState` | entry | type | `src/entity/document-model/schedule/plan-actual-state.ts#PlanActualState` | -- | type PlanActualState = \| 'notStarted' \| 'finished' \| 'suspendedResumeUnknown' \| 'suspendedResumePlanned' \| 'inProgress' // Spec: T-019a, IMPS-390, IMPS-391, ... |
-| `planActualState` | entry | function | `src/entity/document-model/schedule/plan-actual-state.ts#planActualState` | PI-1 | 表 T-019a の判別 |
 | `plannedDurationMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedDurationMinutesOf` | PI-1 | 予定の長さの分数。 |
 | `plannedInstantsOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedInstantsOf` | PI-1 | 予定の始まりと終わりの瞬間の対。 |
 | `plannedLengthMinutesOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#plannedLengthMinutesOf` | PI-1 | 予定の期間（分）。 |
@@ -182,7 +180,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `PRINTED_TIME_ZONE` | entry | const | `src/entity/document-model/schedule/time-zone.ts#PRINTED_TIME_ZONE` | PI-1 | 刷った空の文書が持つスケジュールデータのタイムゾーン（表 T-342 の `BK-4`、表 T-376 の `ZN-47`） |
 | `ProgressMarker` | entry | type | `src/entity/document-model/schedule/task-delay.ts#ProgressMarker` | -- | type ProgressMarker = 'PM-1a' \| 'PM-1' \| 'PM-2' \| 'PM-3' \| 'PM-4' \| 'DG-1' \| 'DG-2' \| 'DG-3' |
 | `progressMarkerOf` | entry | function | `src/entity/document-model/schedule/task-delay.ts#progressMarkerOf` | PI-1 | 進捗ステータスマークの値を 1 つ求める（`FR-013` の 表 T-021、遅延診断の行を受ければ `FR-133` の 表 T-315 の優先順）。 |
-| `progressPointDayOf` | entry | function | `src/entity/document-model/schedule/plan-actual-state.ts#progressPointDayOf` | PI-1 | 表 T-022 の頂点を打つ日。 |
+| `progressPointDayOf` | entry | function | `src/entity/document-model/schedule/progress-status.ts#progressPointDayOf` | PI-1 | 表 T-022 の頂点を打つ日。 |
+| `ProgressStatus` | entry | type | `src/entity/document-model/schedule/progress-status.ts#ProgressStatus` | -- | type ProgressStatus = \| 'notStarted' \| 'finished' \| 'suspendedResumeUnknown' \| 'suspendedResumePlanned' \| 'inProgress' // Spec: T-019a, IMPS-390, IMPS-391, I... |
+| `progressStatus` | entry | function | `src/entity/document-model/schedule/progress-status.ts#progressStatus` | PI-1 | 表 T-019a の判別 |
 | `Project` | entry | interface | `src/entity/document-model/schedule/schedule-entities.ts#Project` | PI-1 | 型。 |
 | `projectOf` | entry | function | `src/entity/document-model/schedule/working-calendar.ts#projectOf` | PI-1 | スケジュールデータの `project` を読む |
 | `propertyRowOf` | entry | function | `src/entity/document-model/schedule/delay-fix-methods.ts#propertyRowOf` | PI-1 | 修正案のプロパティの名（`AV-34` の `propertyField`）から 表 T-016 の行を返す。 |
@@ -741,7 +741,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `confirmationOwedBy` | entry | function | `src/use-case/edit-document/deletion-confirmations.ts#confirmationOwedBy` | PI-9 | 削除の書き込みのバッチが 表 T-234 の問い（`QN-1`・`QN-2`・`QN-10`）を負うかを決め、負うなら消える `Task` の名を挙げた問いを返す —— 連鎖は 表 T-050 の `CD-1`・`CD-2`・`CD-6` |
 | `CycledPlanActual` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycledPlanActual` | -- | interface CycledPlanActual |
 | `CycleSurroundings` | entry | interface | `src/use-case/edit-document/task-plan-actual.ts#CycleSurroundings` | -- | interface CycleSurroundings |
-| `cycleTaskPlanActualState` | entry | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskPlanActualState` | PI-9 | 表 T-108 の `CM-15` の効果を求める。 |
+| `cycleTaskProgressStatus` | entry | function | `src/use-case/edit-document/task-plan-actual.ts#cycleTaskProgressStatus` | PI-9 | 表 T-108 の `CM-15` の効果を求める。 |
 | `DeletionQuestion` | entry | interface | `src/use-case/edit-document/deletion-confirmations.ts#DeletionQuestion` | PI-9 | 型。 |
 | `DependencyCommand` | entry | type | `src/use-case/edit-document/edit-dependency.ts#DependencyCommand` | -- | type DependencyCommand = \| |
 | `DependencyEdge` | entry | type | `src/use-case/edit-document/edit-dependency.ts#DependencyEdge` | -- | type DependencyEdge = 'start' \| 'finish' |
@@ -2551,8 +2551,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `searchBodyTextOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#searchBodyTextOf` | -- | function searchBodyTextOf(text: string): string |
 | `SearchColumn` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#SearchColumn` | -- | type SearchColumn = string |
 | `searchSortIn` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#searchSortIn` | -- | function searchSortIn(look: StoredLook): ColumnSort \| null |
-| `SearchTaskState` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#SearchTaskState` | -- | type SearchTaskState = TaskSearchRow['planActualState'] \| 'DG-1' \| 'DG-2' \| 'DG-3' \| 'PM-4' |
-| `searchTaskStateOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#searchTaskStateOf` | -- | function searchTaskStateOf(row: Pick<TaskSearchRow, 'progressMarker' \| 'planActualState'>): SearchTaskState |
+| `SearchTaskState` | file only | type | `src/adapter/screen-renderer/search-table-filters.ts#SearchTaskState` | -- | type SearchTaskState = TaskSearchRow['progressStatus'] \| 'DG-1' \| 'DG-2' \| 'DG-3' \| 'PM-4' |
+| `searchTaskStateOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#searchTaskStateOf` | -- | function searchTaskStateOf(row: Pick<TaskSearchRow, 'progressMarker' \| 'progressStatus'>): SearchTaskState |
 | `SHOW_VALUE` | file only | const | `src/adapter/screen-renderer/search-table-filters.ts#SHOW_VALUE` | -- | const SHOW_VALUE = 'show' |
 | `shownFiltersOf` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#shownFiltersOf` | -- | function shownFiltersOf(stored: StoredLook['columnFilters'], columns: readonly SearchColumn[]): readonly ColumnFilter[] |
 | `shownSortIn` | file only | function | `src/adapter/screen-renderer/search-table-filters.ts#shownSortIn` | -- | function shownSortIn<Row>(look: StoredLook, table: TableColumns<Row>): ColumnSort \| null |

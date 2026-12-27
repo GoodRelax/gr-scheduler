@@ -32,7 +32,7 @@ import {
   type ScreenValuesEvent,
   type SessionEvent,
 } from '../../use-case/advance-screen-session/advance-screen-session'
-import { cycleTaskPlanActualState } from '../../use-case/edit-document/edit-document'
+import { cycleTaskProgressStatus } from '../../use-case/edit-document/edit-document'
 import { UI_PART_NAMES, type FieldCommit, type ScreenPart } from '../screen-renderer/screen-renderer'
 import type {
   HumanInput,
@@ -335,7 +335,7 @@ function screenEventAfterMarkerPress(
   if (task === null) return null
   const remembered = rememberedActualIn(context, uid)
   const snapAt = snapMinutesOf(context.layout.pxPerDay, settingsOf(context.document))
-  const turned = cycleTaskPlanActualState(task, remembered, {
+  const turned = cycleTaskProgressStatus(task, remembered, {
     startSide: task.start,
     floorDay: task.start,
     milestone: task.milestone === true,

@@ -53,10 +53,10 @@ const LINE_BREAK_SPACE = ' '
 
 const STATUS_COLUMN: SearchColumn = 'SQ-5'
 
-export type SearchTaskState = TaskSearchRow['planActualState'] | 'DG-1' | 'DG-2' | 'DG-3' | 'PM-4'
+export type SearchTaskState = TaskSearchRow['progressStatus'] | 'DG-1' | 'DG-2' | 'DG-3' | 'PM-4'
 
 /** @purity pure */
-export function searchTaskStateOf(row: Pick<TaskSearchRow, 'progressMarker' | 'planActualState'>): SearchTaskState {
+export function searchTaskStateOf(row: Pick<TaskSearchRow, 'progressMarker' | 'progressStatus'>): SearchTaskState {
   switch (row.progressMarker) {
     case 'DG-1':
     case 'DG-2':
@@ -64,7 +64,7 @@ export function searchTaskStateOf(row: Pick<TaskSearchRow, 'progressMarker' | 'p
     case 'PM-4':
       return row.progressMarker
     default:
-      return row.planActualState
+      return row.progressStatus
   }
 }
 

@@ -39,7 +39,7 @@ const wordOf = (group: string, key: string): Words => {
 }
 
 const STATUS_ASCENDING = ['DG-1', 'DG-2', 'DG-3', 'DG-4', 'PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3']
-const statusWord = (id: string): string => (id.startsWith('PS-') ? wordOf('planActualStates', id).ja : wordOf('delayReportStatuses', id).ja)
+const statusWord = (id: string): string => (id.startsWith('PS-') ? wordOf('progressStatuses', id).ja : wordOf('delayReportStatuses', id).ja)
 const STATUS_RANK = new Map(STATUS_ASCENDING.map((id, at) => [statusWord(id), at]))
 
 interface Box {
@@ -502,7 +502,7 @@ test('DFC-1362: IC-122 opens the filter, a value toggles rows, IC-124 sorts, the
   const total = await rowCount()
   await openFilter('SQ-5')
   const marks = await filterMarks()
-  const done = wordOf('planActualStates', 'PS-2').ja
+  const done = wordOf('progressStatuses', 'PS-2').ja
   const target = marks.find((one) => one.label === done)
   expect(target, 'premise: the finished value is listed').toBeDefined()
   const withValue = (await everyColumnWord('SQ-5')).filter((one) => one === done).length
@@ -563,7 +563,7 @@ test('DFC-2326: a filtered heading is painted S-183 with its word in S-146; a so
       { window: P, column },
     )
   await openFilter('SQ-5')
-  const done = (await filterMarks()).find((one) => one.label === wordOf('planActualStates', 'PS-2').ja)
+  const done = (await filterMarks()).find((one) => one.label === wordOf('progressStatuses', 'PS-2').ja)
   await pressSelector(`${P} [data-search-filter-menu] input[data-search-filter-value="${done?.value ?? ''}"]`)
   await closeFilterByEsc()
   await openFilter('SQ-11')

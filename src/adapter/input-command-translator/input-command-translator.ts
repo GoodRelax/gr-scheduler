@@ -15,7 +15,7 @@ import type {
 import {
   dayFromSerial as dayFromCalendarSerial,
   dayOf,
-  planActualState,
+  progressStatus,
   projectOf,
   serial,
   taskByUid,
@@ -636,7 +636,7 @@ export function commandFromInput(input: HumanInput, context: InputContext): Tran
 export function placementAt(task: Task): PlacedPlanActual | null {
   const actualStart = task.actualStart
   if (actualStart === undefined) return null
-  switch (planActualState(task)) {
+  switch (progressStatus(task)) {
     case 'notStarted':
       return null
     case 'inProgress':

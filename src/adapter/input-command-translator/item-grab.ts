@@ -9,7 +9,7 @@ import {
   dayOfInstant,
   plannedInstantsOf,
   MINUTES_PER_CALENDAR_DAY,
-  planActualState,
+  progressStatus,
   taskByUid,
   textOfFinishSide,
   textOfInstant,
@@ -331,7 +331,7 @@ function markerPullRow(context: InputContext, press: PointerPress, uid: number):
   if (drawn.shapeKind !== 'rectangle' && drawn.shapeKind !== 'chevron') return 'PE-10'
   const marker = drawn.marker
   if (marker === null) return 'PE-10'
-  const state = planActualState(task)
+  const state = progressStatus(task)
   if (state === 'notStarted' && drawn.actual === null) {
     const inks = drawn.dummies.map((one) => one.ink.x + one.ink.width)
     return inks.length > 0 && marker.center.x >= Math.max(...inks) ? 'PE-8' : 'PE-10'
@@ -428,7 +428,7 @@ function markerPullWrite(
 ): TranslatedInput {
   if (press.hit?.isPulled === true || markerPullRow(context, press, uid) === 'PE-10') return CONSUMED_ELSEWHERE
   const task = taskInContext(context, uid)
-  if (task !== null && planActualState(task) !== 'notStarted') {
+  if (task !== null && progressStatus(task) !== 'notStarted') {
     return actualEndWrite(context, release, uid, 'GA-4')
   }
   if (task === null || dayOf(task.start) === null) return CONSUMED_ELSEWHERE

@@ -16,7 +16,7 @@ import {
 } from '../../src/adapter/screen-renderer/search-table-filters'
 import type {
   CommentBoxSearchRow,
-  PlanActualState,
+  ProgressStatus,
   SearchRows,
   TaskSearchRow,
 } from '../../src/entity/document-model/schedule/schedule'
@@ -51,17 +51,17 @@ const SV_8_DEFAULT =
 const SQ_6_JOIN = '最上位から順に「 → 」で繋ぐ'
 
 // Spec: T-019a
-// Why: the fixture spells a state as PlanActualState does; the first case pins each spelling to its row's word.
+// Why: the fixture spells a state as ProgressStatus does; the first case pins each spelling to its row's word.
 // Spec: T-021, SQ-5
 // Why: CR-760 gives a row the marker of its state (no row of this fixture is late or diagnosed).
-const MARKER_OF: Readonly<Record<PlanActualState, string>> = {
+const MARKER_OF: Readonly<Record<ProgressStatus, string>> = {
   notStarted: 'PM-1a',
   inProgress: 'PM-1',
   finished: 'PM-2',
   suspendedResumePlanned: 'PM-3',
   suspendedResumeUnknown: 'PM-3',
 }
-const STATE_WORDS: Readonly<Record<string, readonly [PlanActualState, string]>> = {
+const STATE_WORDS: Readonly<Record<string, readonly [ProgressStatus, string]>> = {
   'PS-1': ['notStarted', '未着手'],
   'PS-2': ['finished', '完了'],
   'PS-3': ['suspendedResumeUnknown', '中断・再開日未定'],
@@ -76,7 +76,7 @@ const task = (
   name: string,
   assigneeNames: readonly string[],
   plannedStart: string | null,
-  planActualState: PlanActualState,
+  progressStatus: ProgressStatus,
   rowPath: readonly string[],
 ): TaskSearchRow =>
   ({
@@ -88,8 +88,8 @@ const task = (
     percentComplete: null,
     actualStart: null,
     actualFinish: null,
-    planActualState,
-    progressMarker: MARKER_OF[planActualState],
+    progressStatus,
+    progressMarker: MARKER_OF[progressStatus],
     milestone: false,
     isBottleneck: false,
     rowPath,

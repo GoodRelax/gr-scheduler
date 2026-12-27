@@ -34,7 +34,7 @@ import {
   type TaskDiagnosisMark,
   type Walls,
 } from './delay-diagnosis'
-import { planActualState } from './plan-actual-state'
+import { progressStatus } from './progress-status'
 import { taskMapOf, type ScheduleData, type Task } from './schedule'
 import { isDelayed } from './task-delay'
 import { dayOnSideReader, startSideOf } from './working-calendar'
@@ -159,7 +159,7 @@ function remainingMinutesOf(facts: Facts, task: Task, actualStart: number, lengt
 function startedFinishOf(facts: Facts, task: Task, actualStart: number, finish: number, length: number): number {
   const remaining = remainingMinutesOf(facts, task, actualStart, length)
   const projected = facts.walk(facts.statusInstant, remaining)
-  const resume = planActualState(task) === 'suspendedResumePlanned' ? facts.onSide(task.resume, 'start') : null
+  const resume = progressStatus(task) === 'suspendedResumePlanned' ? facts.onSide(task.resume, 'start') : null
   const resumed = resume !== null && resume > facts.statusInstant
     ? laterInstant(projected, facts.walk(resume, remaining)) : projected
   return laterInstant(finish, resumed)

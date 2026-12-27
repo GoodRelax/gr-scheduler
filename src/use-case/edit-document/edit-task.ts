@@ -47,7 +47,7 @@ import {
 } from './task-plan-actual'
 import { editTaskStyle, slopeRefusals } from './task-appearance'
 
-export { cycleTaskPlanActualState, type CycleSurroundings, type CycledPlanActual } from './task-plan-actual'
+export { cycleTaskProgressStatus, type CycleSurroundings, type CycledPlanActual } from './task-plan-actual'
 export { repriced } from './percent-complete'
 
 // Spec: T-108

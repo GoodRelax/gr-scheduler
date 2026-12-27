@@ -54,8 +54,8 @@ export type {
   WeekDay,
   WorkingTime,
 } from './schedule-entities'
-export { planActualState, progressPointDayOf } from './plan-actual-state'
-export type { PlanActualState } from './plan-actual-state'
+export { progressStatus, progressPointDayOf } from './progress-status'
+export type { ProgressStatus } from './progress-status'
 export {
   calendarDaysBetween,
   calendarSpanOf,

@@ -49,7 +49,7 @@ function sectionWord(section: string, field: 'specTableRowId' | 'part', key: str
   return text
 }
 
-export const stateWord = (state: State, language: Language): string => sectionWord('planActualStates', 'specTableRowId', state, language)
+export const stateWord = (state: State, language: Language): string => sectionWord('progressStatuses', 'specTableRowId', state, language)
 export const statusWord = (row: Diagnosed | 'DG-4', language: Language): string =>
   sectionWord('delayReportStatuses', 'specTableRowId', row, language)
 export const taskTypeWord = (part: 'task' | 'milestone', language: Language): string => sectionWord('taskTypes', 'part', part, language)

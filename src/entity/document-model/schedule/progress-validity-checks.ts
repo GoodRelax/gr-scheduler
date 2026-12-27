@@ -25,7 +25,7 @@ import {
   type EndsReader,
   type Facts,
 } from './delay-diagnosis'
-import { progressPointDayOf } from './plan-actual-state'
+import { progressPointDayOf } from './progress-status'
 import type { Task } from './schedule'
 
 // Spec: VC-1, VC-2, VC-3

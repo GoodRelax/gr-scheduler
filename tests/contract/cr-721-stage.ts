@@ -181,7 +181,7 @@ export const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec',
   readonly icons: readonly { readonly specTableRowId: string; readonly label: Words }[]
   readonly searchColumns: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly searchPanel: readonly { readonly part: string; readonly text: Words }[]
-  readonly planActualStates: readonly { readonly specTableRowId: string; readonly text: Words }[]
+  readonly progressStatuses: readonly { readonly specTableRowId: string; readonly text: Words }[]
   readonly delayReportStatuses: readonly { readonly specTableRowId: string; readonly text: Words }[]
 }
 export const panelWordOf = (part: string, language: DisplayLanguage): string =>

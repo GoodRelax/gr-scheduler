@@ -22,7 +22,7 @@ import {
   lastDayForLength,
   minutesPerWorkingDayOf,
   nextIssuedUid,
-  planActualState,
+  progressStatus,
   taskByUid,
   textOfFinishSide,
   textOfInstant,
@@ -234,14 +234,14 @@ function planActualWithColumn(
   } else if (column === ACTUAL_LENGTH_ITEM) {
     const end = actualEndForLength(schedule, task, text, isTimeOfDayVisible)
     if (end === null) return null
-    next = { ...task, [planActualState(task) === 'finished' ? 'actualFinish' : 'stop']: end }
+    next = { ...task, [progressStatus(task) === 'finished' ? 'actualFinish' : 'stop']: end }
   } else {
     const day = settledDay(text, sideTextOf(projectOf(schedule), task, column))
     if (day === undefined) return null
     next = taskWithDate(task, column, day)
   }
 
-  if (planActualState(next) === 'notStarted') return { progressStatus: 'notStarted' }
+  if (progressStatus(next) === 'notStarted') return { progressStatus: 'notStarted' }
   return placementAt(next)
 }
 

@@ -37,7 +37,7 @@ export type {
   CycleSurroundings,
   CycledPlanActual,
 } from './edit-task'
-export { cycleTaskPlanActualState, withTaskSubtreesDropped } from './edit-task'
+export { cycleTaskProgressStatus, withTaskSubtreesDropped } from './edit-task'
 export { recountedPercentComplete } from './percent-complete'
 export type { TaskGroupCommand } from './edit-task-group'
 export { wbsSubtreesOf } from './edit-task-group'

@@ -4,7 +4,7 @@
 // @purity    pure
 
 import {
-  planActualState,
+  progressStatus,
   progressMarkerOf,
   searchRowsOf,
   type CalendarDay,
@@ -91,7 +91,7 @@ type SearchTable = SearchPanelSession['table']
 
 type SearchColumn = (typeof displayWords.searchColumns)[number]['specTableRowId']
 
-type PlanActualState = TaskSearchRow['planActualState']
+type ProgressStatus = TaskSearchRow['progressStatus']
 
 const STATUS_COLUMN: SearchColumn = 'SQ-5'
 
@@ -129,7 +129,7 @@ const STATE_GLYPHS: { readonly [S in SearchTaskState]: MarkGlyph } = {
 const MARKER_WORD_ROWS: { readonly [S in SearchTaskState]?: string } = { 'DG-1': 'DG-1', 'DG-2': 'DG-2', 'DG-3': 'DG-3', 'PM-4': 'DG-4' }
 
 // Trap: the PS rows top down, which is the order of their words; a state out of that order shows another's words.
-const STATES_IN_TABLE_ORDER: readonly PlanActualState[] = [
+const STATES_IN_TABLE_ORDER: readonly ProgressStatus[] = [
   'notStarted',
   'finished',
   'suspendedResumeUnknown',
@@ -140,8 +140,8 @@ const STATES_IN_TABLE_ORDER: readonly PlanActualState[] = [
 const SEARCH_TASK_STATES = Object.keys(STATE_GLYPHS) as readonly SearchTaskState[]
 
 const COLUMN_WORDS = new Map(displayWords.searchColumns.map((entry) => [entry.specTableRowId, entry]))
-const STATE_WORDS = new Map<SearchTaskState | undefined, (typeof displayWords.planActualStates)[number]>(
-  displayWords.planActualStates.map((entry, at) => [STATES_IN_TABLE_ORDER[at], entry]),
+const STATE_WORDS = new Map<SearchTaskState | undefined, (typeof displayWords.progressStatuses)[number]>(
+  displayWords.progressStatuses.map((entry, at) => [STATES_IN_TABLE_ORDER[at], entry]),
 )
 const TASK_TYPE_WORDS = new Map(displayWords.taskTypes.map((entry) => [entry.part, entry.text]))
 const PANEL_WORDS = new Map(displayWords.searchPanel.map((entry) => [entry.part, entry]))
@@ -202,7 +202,7 @@ export function taskStateWordOf(
   language: DisplayLanguage,
 ): string {
   const progressMarker = progressMarkerOf(task, statusDate, diagnosed)
-  return stateWordOf(searchTaskStateOf({ progressMarker, planActualState: planActualState(task) }), language)
+  return stateWordOf(searchTaskStateOf({ progressMarker, progressStatus: progressStatus(task) }), language)
 }
 
 // Spec: SQ-14, DT-9, FM-9

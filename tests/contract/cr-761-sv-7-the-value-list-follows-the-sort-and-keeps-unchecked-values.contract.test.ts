@@ -114,7 +114,7 @@ const groupRow = (id: string, siblingIndex: number, name: string): Loose => ({ i
 const resourceRow = (uid: number, name: string): Loose => ({ uid, ...named(name), type: 1, isCostResource: false })
 
 // Spec: T-019a, SV-8
-const STATUS_ASCENDING: readonly string[] = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].map((row) => wordOf('planActualStates', row))
+const STATUS_ASCENDING: readonly string[] = ['PS-1', 'PS-5', 'PS-2', 'PS-4', 'PS-3'].map((row) => wordOf('progressStatuses', row))
 
 const ANN = 101
 const BOB = 102

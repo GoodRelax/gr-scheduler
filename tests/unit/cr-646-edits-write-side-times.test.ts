@@ -267,7 +267,7 @@ describe('X-1 WT-3 / WT-4 through the use case: the actual columns a command mak
     expect([timeOf(after.actualStart), timeOf(after.actualFinish ?? after.stop)]).toEqual([S_482, S_483])
   })
 
-  it('CM-15 cycleTaskPlanActualState / WT-3 / WT-4 / WT-10: every actual column the cycle writes takes its side time', () => {
+  it('CM-15 cycleTaskProgressStatus / WT-3 / WT-4 / WT-10: every actual column the cycle writes takes its side time', () => {
     let document = grsDocument()
     const startSide = ['actualStart', 'resume'] as const
     const finishSide = ['actualFinish', 'stop'] as const

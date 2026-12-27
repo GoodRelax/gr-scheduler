@@ -4,7 +4,7 @@
 // @purity    pure
 
 import type { DrawnSettings } from '../../document-model/document-settings/document-settings'
-import { planActualState, type Task } from '../../document-model/schedule/schedule'
+import { progressStatus, type Task } from '../../document-model/schedule/schedule'
 import { dummyInkWidthOf, type ShapeKind } from './schedule-layout'
 import { actualPlacementOf, isThinLineShape, planHeightOf } from './shape-cross-sections'
 
@@ -27,7 +27,7 @@ export function hasUndecidedResume(task: Task, shapeKind: ShapeKind): boolean {
   return (
     shapeKind !== 'milestone' &&
     task.resume === undefined &&
-    planActualState(task) === 'suspendedResumeUnknown'
+    progressStatus(task) === 'suspendedResumeUnknown'
   )
 }
 

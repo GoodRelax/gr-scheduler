@@ -94,12 +94,12 @@ const PROGRESS = (language: Language): string => `${columnWord('DT-3', language)
 // Spec: PS-5, SQ-5
 const IN_PROGRESS_WORD = (
   JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
-    planActualStates: { specTableRowId: string; text: Readonly<Record<Language, string>> }[]
+    progressStatuses: { specTableRowId: string; text: Readonly<Record<Language, string>> }[]
   }
-).planActualStates
+).progressStatuses
 const stateWord = (language: Language): string => {
   const found = IN_PROGRESS_WORD.find((one) => one.specTableRowId === 'PS-5')?.text[language]
-  if (found === undefined) throw new Error('the dictionary planActualStates has no PS-5')
+  if (found === undefined) throw new Error('the dictionary progressStatuses has no PS-5')
   return found
 }
 // Spec: TL-8

@@ -10,7 +10,7 @@ import {
   blankTaskStyle,
   compareDays,
   dayOf,
-  planActualState,
+  progressStatus,
   textOfDay,
   type CalendarDay,
   type Task,
@@ -273,7 +273,7 @@ describe('the document these cases drive', () => {
     // Why: a premise: FR-055 fits the drawn extent and OC-5 counts an actual outside its plan, so an actual nobody
     // asked for moves the zoom every case below stands on.
     for (const task of (twoTaskGroupDocument() as any).scheduleData.tasks) {
-      expect(planActualState(task)).toBe('notStarted')
+      expect(progressStatus(task)).toBe('notStarted')
       expect(task.actualStart).toBeUndefined()
       expect(task.stop).toBeUndefined()
       expect(task.actualFinish).toBeUndefined()

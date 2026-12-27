@@ -137,7 +137,7 @@
      }
     },
     {
-     "name": "planActualState",
+     "name": "progressStatus",
      "note": {
       "ja": [
        "表 T-019a の判別"
@@ -3846,7 +3846,7 @@
      }
     },
     {
-     "name": "cycleTaskPlanActualState",
+     "name": "cycleTaskProgressStatus",
      "note": {
       "ja": [
        "表 T-108 の `CM-15` の効果を求める。",

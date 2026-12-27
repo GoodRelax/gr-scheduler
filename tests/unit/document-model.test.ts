@@ -29,8 +29,8 @@ import * as documentStampModule from '../../src/entity/document-model/document-s
 
 import {
   blankTaskStyle,
-  planActualState,
-  type PlanActualState,
+  progressStatus,
+  type ProgressStatus,
   type Task,
 } from '../../src/entity/document-model/schedule/schedule'
 
@@ -179,7 +179,7 @@ const emptyTask: Task = {
 const T019A: readonly {
   row: string
   task: Partial<Task>
-  state: PlanActualState
+  state: ProgressStatus
 }[] = [
   { row: 'PS-1', task: {}, state: 'notStarted' },
   {
@@ -203,14 +203,14 @@ const T019A: readonly {
 describe('Schedule (PI-1) -- table T-019a', () => {
   // Spec: FR-010
   it.each(T019A)('$row gives $state', ({ task, state }) => {
-    expect(planActualState({ ...emptyTask, ...task })).toBe(state)
+    expect(progressStatus({ ...emptyTask, ...task })).toBe(state)
   })
 
   // Spec: IMPS-391, IMPS-392
   it('is total: the task that suspended and then finished still lands on a row', () => {
     // Why: an actualFinish together with resume and resumeValid is the combination an earlier rule set matched to no row.
     expect(
-      planActualState({
+      progressStatus({
         ...emptyTask,
         actualStart: '2026-08-01',
         actualFinish: '2026-08-10',

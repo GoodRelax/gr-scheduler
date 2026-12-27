@@ -14,7 +14,7 @@ import {
   type CalendarDay,
   type StoredText,
 } from './calendar-day'
-import { planActualState } from './plan-actual-state'
+import { progressStatus } from './progress-status'
 import { taskMapOf, type PredecessorLink, type ScheduleData, type Task } from './schedule'
 import {
   derivedParentsOf,
@@ -267,12 +267,12 @@ export interface PushOuts {
 // Spec: IMPS-565, IMPS-566
 /** @purity pure */
 export function isFinished(task: Task): boolean {
-  return planActualState(task) === 'finished'
+  return progressStatus(task) === 'finished'
 }
 
 /** @purity pure */
 export function isStarted(task: Task): boolean {
-  return planActualState(task) !== 'notStarted'
+  return progressStatus(task) !== 'notStarted'
 }
 
 // Spec: VC-13, VO-1, T-018

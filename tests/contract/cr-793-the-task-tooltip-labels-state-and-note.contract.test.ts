@@ -50,7 +50,7 @@ interface Worded {
 const WORDS = JSON.parse(readRepoFile(join(process.cwd(), 'docs', 'spec', '_source', 'display-words.json'), 'utf8')) as {
   readonly delayReportColumns: readonly Worded[]
   readonly delayReportStatuses: readonly Worded[]
-  readonly planActualStates: readonly Worded[]
+  readonly progressStatuses: readonly Worded[]
   readonly properties: readonly Worded[]
   readonly propertyField: readonly Worded[]
 }
@@ -65,7 +65,7 @@ const wordIn = (list: readonly Worded[], key: { specTableRowId?: string; part?: 
 // Spec: DT-3, PR-10
 const PROGRESS_WORD = (language: Language): string => wordIn(WORDS.delayReportColumns, { specTableRowId: 'DT-3' }, language)
 const STATE_WORD = (specTableRowId: string, language: Language): string =>
-  wordIn(specTableRowId.startsWith('PS-') ? WORDS.planActualStates : WORDS.delayReportStatuses, { specTableRowId }, language)
+  wordIn(specTableRowId.startsWith('PS-') ? WORDS.progressStatuses : WORDS.delayReportStatuses, { specTableRowId }, language)
 const DEADLINE_WORD = (language: Language): string => wordIn(WORDS.properties, { specTableRowId: 'PR-10' }, language)
 const DAYS_UNIT = (language: Language): string => wordIn(WORDS.propertyField, { part: 'workingDaysUnit' }, language)
 
