@@ -1193,17 +1193,17 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec UIDs",
-   "count": 238
+   "count": 243
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/01-04-requirements.md",
-   "count": 900
+   "count": 914
   },
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/05-07-design.md",
-   "count": 120
+   "count": 121
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1218,7 +1218,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/erd.json",
-   "count": 68
+   "count": 69
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1228,7 +1228,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/notice-reasons.json",
-   "count": 36
+   "count": 54
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1238,7 +1238,7 @@
   {
    "from": "docs/spec/_source/published-entries.json",
    "to": "docs/spec/_source/settings.json",
-   "count": 138
+   "count": 139
   },
   {
    "from": "docs/spec/_source/published-entries.json",
@@ -1809,7 +1809,7 @@
    "TR": 3,
    "TW": 3,
    "UD": 6,
-   "UF": 274,
+   "UF": 273,
    "UT": 22,
    "VM": 31,
    "WS": 7
