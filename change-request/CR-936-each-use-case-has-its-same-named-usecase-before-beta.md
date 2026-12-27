@@ -309,7 +309,7 @@ python .claude/skills/spec-graph-check/audit-ch5.py
 | `DFC-3749` の「UseCase の名をそろえる」（`UC-010`・`UC-023`・`UC-024`） | 3 つとも同じ名の UseCase が無い | 閉じる（2 節） | — |
 | `DFC-3749` の `SCN-89`・`SCN-90` の試験 | `SCN-89` は `tests/use-case/uc-002-build-task-groups-as-a-hierarchy.test.ts`、`SCN-90` は `uc-010-exchange-with-an-external-wbs-master.test.ts` が名指す | 済み | 試験の置き場を `uc-024-*`・`uc-023-*` へ分ける（下の行） |
 | `DFC-3771` の「22 のうち 10 が同じ名の UseCase を持たない」 | 24 のうち 12 | 閉じる（2 節） | — |
-| `DFC-3771` の `SCN-9`・`SCN-40` が 2 つの道を持つ | `SCN-9` は `@UC-003.OK @UC-016.OK`、`SCN-40` は `@UC-011.OK @UC-017.OK` のまま | 分け方の案を下に書く | 仕様の文の席（`08-10-test.md` は CR-934 の PR 278 が直している最中なので、本 PR は触らない） |
+| `DFC-3771` の `SCN-9`・`SCN-40` が 2 つの道を持つ | `SCN-9` は `@UC-003.OK @UC-016.OK`、`SCN-40` は `@UC-011.OK @UC-017.OK` のまま | 分け方の案を下に書く | ⭐ 2026-12-27 に分けた（下の「当てた形」）。残りは無い |
 | `DFC-3771` の自動の試験の無いシナリオ | 181 のうち 6（そのうち `@manual` 2）。`@manual` でない 4 つは `SCN-32`・`SCN-118`・`SCN-121`・`SCN-123` | — | `SCN-32` は計画の仕事 24。残り 3 つは試験の席 |
 | `DFC-3771` の `tests/use-case` にファイルの無いユースケース | `UC-017`〜`UC-020`・`UC-022`〜`UC-024` の 7 つ（`UC-016`・`UC-021` は `*-scenarios.test.ts` だけ） | — | 試験の席。今ある試験の場面を、そのユースケースの名のファイルへ移す |
 
@@ -347,6 +347,14 @@ python .claude/skills/spec-graph-check/audit-ch5.py
 `SCN-188` は `Feature: UC-016` の下へ、`SCN-189` は `Feature: UC-017` の下へ置く。  
 試験は `tests/use-case/uc-003-edit-task-attributes.test.ts` の `SCN-9` の段（塗りとテーマの段）と、`uc-011-save-and-hand-out-the-document.test.ts` の `SCN-40` の段（画像の段）を、新しい ID の名で `uc-016-*`・`uc-017-*` のファイルへ移す。  
 試験のファイル名の古い名（`uc-010-exchange-with-an-external-wbs-master`・`uc-011-save-and-hand-out-the-document`）を見出しの名へ替えるのも、同じ試験の席の仕事にする。
+
+**当てた形（2026-12-27、develop `d898865bd` の上。上の案から 1 つ変えた）。**
+
+- `SCN-9` は `@UC-003.OK @FR-006 @FR-072 @FR-083` の 1 つの道に絞った（上の案のとおり）。
+- ⚠️ `UC-016` の道には新しい番号を足さなかった。`Feature: UC-016` には `SCN-82`「作成者はタスクの色とスケジュールのテーマを整える」が前からあり、`SCN-9` から外した塗りとテーマの道と同じ Given・When・Then である。同じ場面を 2 つの番号で持たない。`SCN-82` の試験は `tests/use-case/uc-016-arrange-the-look-and-format-scenarios.test.ts` にある。`uc-003-edit-task-attributes.test.ts` も塗りとテーマの段を歩くので、その試験の頭の行に `SCN-82` を足した。
+- `SCN-40` は `@UC-011.OK @FR-024` の 1 つの道に絞り、画像の道は `SCN-188`（`@UC-017.OK @FR-025 @FR-080`、`Feature: UC-017` の頭）にした。`SCN-188` は、全体表示期間を固定した場面（`SCN-45`・`SCN-187`）と違い、固定しない文書の画像の場面である。`uc-011-save-and-hand-out-the-document.test.ts` の画像の 2 段がこの場面を歩くので、その試験の頭の行に `SCN-188` を足した。
+- `SCN-188` は、2026-12-27 18:15 UTC ごろに、develop の `08-10-test.md` の最大が `SCN-187` で、開いている PR の足す行に `SCN-188` が本 CR の案のほか 0 件だった。`SCN-189` は使わない。
+- 試験は頭の行（`test(...)` の題）だけを直した。段の題（`test.step` の `SCN-9 UC-003.OK: …` の塗りとテーマの 2 段、`SCN-40 UC-011.OK: …` の画像の 2 段）は、今の番号のまま残る。段を新しい番号へ書き替えるか、段を `uc-016-*`・`uc-017-*` へ移すかは、上の行の試験の席の仕事に残す（同じ時期に PR 288 と `CR-941` が試験を触るため、本 PR は頭の行のほかを変えない）。
 
 ```bash
 # 6 節の数え方
