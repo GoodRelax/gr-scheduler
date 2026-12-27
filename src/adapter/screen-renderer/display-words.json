@@ -4868,8 +4868,8 @@
   {
    "specTableRowId": "IV-6",
    "text": {
-    "ja": "どのタスクグループにも載っていない（または 2 つ以上に載っている）タスクがあるので、このファイルは開けません",
-    "en": "A task sits on no task group (or on more than one), so GRS cannot open the file."
+    "ja": "どのタスクグループにも載っていないタスクがあるので、このファイルは開けません",
+    "en": "A task sits on no task group, so GRS cannot open the file."
    },
    "nextStep": {
     "ja": "保存したときのファイルをそのまま開いてください",

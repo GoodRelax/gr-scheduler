@@ -2434,7 +2434,7 @@
    },
    "definition": {
     "en": "One Page: the quality of GRS that lets a reader read the whole plan on one sheet. GRS puts several tasks on one row and fits the whole schedule on one screen.",
-    "ja": "ペライチ: 計画の全体を 1 枚で読めるという、GRS の特長。GRS は 1 つの行に複数のタスクを置き、全体日程を 1 画面に収める。"
+    "ja": "ペライチ: 計画の全体を 1 枚で読めるという、GRS の特長。GRS は 1 つの行に複数のタスクを置き、スケジュールの全体を 1 画面に収める。"
    },
    "xGroup": "values",
    "checkedBasis": [
@@ -41161,8 +41161,8 @@
     "ja": "zoneClockOf"
    },
    "definition": {
-    "en": "The clock (the offset) of a time zone key.",
-    "ja": "タイムゾーンの鍵の時計（オフセット）。"
+    "en": "The clock of a time zone key (ZoneClock): its offset, and two functions that turn an instant into the wall-clock minutes and back.",
+    "ja": "タイムゾーンのキーの時計（ZoneClock）。時計は、オフセットと、瞬間と壁時計の分を互いに変える 2 つの関数を持つ。"
    },
    "xGroup": "entityComponents",
    "xParent": "documentModel",
