@@ -4,7 +4,8 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { EventOf, ScreenFileTools, ScreenStepsByEvent, ScreenStep, ScreenValues } from './screen-values'
+import type { EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import type { TablePartsFor } from './step-by-table'
 import { unchanged } from './session-step'
 
 type DraftAxes = Pick<ScreenValues, 'currentBaseTimeZoneDraftState' | 'currentTimeShiftDraftState' | 'currentWholeScheduleShiftDraftState' | 'currentCalendarDraftState'>
@@ -22,6 +23,14 @@ function settingsDraftsDropped(values: ScreenValues): Partial<DraftAxes> {
 function calendarDraftDropped(values: ScreenValues): Partial<DraftAxes> {
   return values.currentCalendarDraftState.kind === 'untouched' ? {} : { currentCalendarDraftState: { kind: 'untouched' } }
 }
+
+// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
+export const SCREEN_DRAFTS_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]
+
+export type ScreenDraftsTableEvent = EventOf<(typeof SCREEN_DRAFTS_TABLE_EVENTS)[number]>
+
+// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
+export const SCREEN_DRAFTS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenDraftsTableEvent> = { carried: {}, effects: {}, root: {} }
 
 /** @purity pure */
 export function screenDraftHandlersOf(tools: ScreenFileTools) {

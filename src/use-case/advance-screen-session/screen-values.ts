@@ -19,12 +19,13 @@ import {
   type TableWindowName,
 } from '../edit-document/edit-document'
 import { calendarDraftRefusalsOf, type CalendarDraft, type CalendarDraftRefusal } from './calendar-draft'
-import { screenArmingAndCursorHandlersOf } from './screen-arming-and-cursors'
-import { screenDisplayHandlersOf } from './screen-display'
-import { screenDraftHandlersOf } from './screen-drafts'
-import { screenSurfaceHandlersOf } from './screen-surfaces'
-import { screenWindowHandlersOf } from './screen-windows'
+import { screenArmingAndCursorHandlersOf, SCREEN_ARMING_AND_CURSORS_PARTS, SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS, type ScreenArmingAndCursorsTableEvent } from './screen-arming-and-cursors'
+import { screenDisplayHandlersOf, SCREEN_DISPLAY_PARTS, SCREEN_DISPLAY_TABLE_EVENTS, type ScreenDisplayTableEvent } from './screen-display'
+import { screenDraftHandlersOf, SCREEN_DRAFTS_PARTS, SCREEN_DRAFTS_TABLE_EVENTS, type ScreenDraftsTableEvent } from './screen-drafts'
+import { screenSurfaceHandlersOf, SCREEN_SURFACES_PARTS, SCREEN_SURFACES_TABLE_EVENTS, type ScreenSurfacesTableEvent } from './screen-surfaces'
+import { screenWindowHandlersOf, SCREEN_WINDOWS_PARTS, SCREEN_WINDOWS_TABLE_EVENTS, type ScreenWindowsTableEvent } from './screen-windows'
 import { NO_EFFECTS, unchanged, type Step } from './session-step'
+import { regionTable, stepByTable, type EffectBuilders, type RootBranch, type TablePartsFor } from './step-by-table'
 import { textEntrySurfaceHandlersOf, type TextEntrySurfaceTools } from './text-entry-surfaces'
 
 export interface PropertiesSubject {
@@ -825,7 +826,1021 @@ const SCREEN_VALUES_GUARDS = {
     return openSurfaceSurfaceName === 'U-69'
   },
 }
+
+const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEffect, ScreenValuesGuardName, ScreenValuesTableParts>({
+  machines: [
+    {
+      name: 'armModeStateMachine',
+      holder: 'currentArmModeState',
+      states: {
+        notArmed: {},
+        armed: {},
+        'armed.taskShapeArmed': { carries: ['shapeKind'] },
+        'armed.milestoneShapeArmed': { carries: ['glyph'] },
+        'armed.dependencyArmed': {},
+        'armed.commentBoxArmed': {},
+        'armed.highlightBoxArmed': {},
+        'armed.parentTaskArmed': {},
+      },
+      cells: {
+        escapePressed: {
+          armed: [
+            { guard: [{ name: 'isRungArmed' }], to: 'notArmed' },
+          ],
+        },
+        armEntryPressed: {
+          notArmed: [
+            { to: 'armed.{armKind}' },
+          ],
+          armed: [
+            { guard: [{ name: 'isSameArm' }], to: 'notArmed' },
+            { guard: [{ name: 'isSameArm', not: true }], to: 'armed.{armKind}' },
+          ],
+        },
+        dualCursorEntryPressed: {
+          armed: [
+            { guard: [{ in: 'dualCursorModeStateMachine.off' }, { name: 'hasDaysToPlace' }], to: 'notArmed' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'paletteDisplayStateMachine',
+      holder: 'currentPaletteDisplayState',
+      states: {
+        shown: { initialChild: 'expanded' },
+        'shown.expanded': {},
+        'shown.minimized': {},
+        hidden: {},
+      },
+      cells: {
+        paletteToggled: {
+          shown: [
+            { to: 'hidden' },
+          ],
+          hidden: [
+            { to: 'shown' },
+          ],
+        },
+        paletteMinimizeToggled: {
+          'shown.expanded': [
+            { to: 'shown.minimized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.expanded' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'milestoneListDisplayStateMachine',
+      holder: 'currentMilestoneListDisplayState',
+      states: {
+        closed: {},
+        open: {},
+      },
+      cells: {
+        milestoneListToggled: {
+          closed: [
+            { to: 'open' },
+          ],
+          open: [
+            { to: 'closed' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'fullScreenModeStateMachine',
+      holder: 'currentFullScreenModeState',
+      states: {
+        normal: {},
+        full: {},
+      },
+      cells: {
+        fullScreenEntryPressed: {
+          normal: [
+            { to: 'normal', effect: 'askBrowserForFullScreen' },
+          ],
+          full: [
+            { to: 'full', effect: 'askBrowserForFullScreen' },
+          ],
+        },
+        fullScreenChanged: {
+          normal: [
+            { guard: [{ name: 'isFullScreen' }], to: 'full' },
+          ],
+          full: [
+            { guard: [{ name: 'isFullScreen', not: true }], to: 'normal' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'openSurfaceStateMachine',
+      holder: 'currentOpenSurfaceState',
+      states: {
+        closed: {},
+        open: { carries: ['surfaceName'] },
+      },
+      cells: {
+        surfaceEntryPressed: {
+          closed: [
+            { to: 'open' },
+          ],
+          open: [
+            { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
+            { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+        },
+        surfaceRaisedByFlow: {
+          closed: [
+            { to: 'open' },
+          ],
+          open: [
+            { guard: [{ name: 'isAnotherSurface' }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
+          ],
+        },
+        flowSurfaceAnswered: {
+          open: [
+            { to: 'closed' },
+          ],
+        },
+        surfaceCloseAsked: {
+          open: [
+            { guard: [{ name: 'isSurfaceTarget' }], to: 'closed', effect: 'tellFlowSurfaceClosed' },
+          ],
+        },
+        escapePressed: {
+          open: [
+            { guard: [{ name: 'isRungSurface' }], to: 'closed', effect: 'tellFlowSurfaceClosed' },
+          ],
+        },
+        watermarkEntryPressed: {
+          closed: [
+            { guard: [{ in: 'watermarkDisplayStateMachine.shown' }], to: 'open' },
+          ],
+          open: [
+            { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface', not: true }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
+            { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+        },
+        watermarkUnlockAnswered: {
+          open: [
+            { guard: [{ name: 'isWatermarkUnlockSurface' }, { name: 'isProceeding' }], to: 'open', effect: 'matchWatermarkUnlock' },
+            { guard: [{ name: 'isWatermarkUnlockSurface' }, { name: 'isProceeding', not: true }], to: 'closed' },
+          ],
+        },
+        watermarkUnlockMatched: {
+          open: [
+            { guard: [{ in: 'watermarkDisplayStateMachine.shown' }, { name: 'isWatermarkUnlockSurface' }], to: 'closed' },
+          ],
+        },
+        watermarkUnlockMismatched: {
+          open: [
+            { guard: [{ name: 'isWatermarkUnlockSurface' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-41' } },
+          ],
+        },
+        relayConnectionAsked: {
+          closed: [
+            { to: 'open' },
+          ],
+          open: [
+            { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer', not: true }], to: 'open', effect: 'tellFlowSurfaceClosed' },
+            { guard: [{ name: 'isRelayConnectionSurface', not: true }, { name: 'isFlowAwaitingAnswer' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-27' } },
+          ],
+        },
+        relayConnectionAnswered: {
+          open: [
+            { guard: [{ name: 'isRelayConnectionSurface' }, { name: 'isProceeding' }], to: 'open', effect: 'checkRelayAddress' },
+            { guard: [{ name: 'isRelayConnectionSurface' }, { name: 'isProceeding', not: true }], to: 'closed' },
+          ],
+        },
+        relayAddressMatched: {
+          open: [
+            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'closed' },
+          ],
+        },
+        relayAddressMismatched: {
+          open: [
+            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'open', effect: { type: 'raiseNotice', reason: 'RS-99' } },
+          ],
+        },
+        relayConnectionWithdrawn: {
+          open: [
+            { guard: [{ name: 'isRelayConnectionSurface' }], to: 'closed' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'watermarkDisplayStateMachine',
+      holder: 'currentWatermarkDisplayState',
+      states: {
+        shown: {},
+        hidden: {},
+      },
+      cells: {
+        watermarkEntryPressed: {
+          hidden: [
+            { to: 'shown' },
+          ],
+        },
+        watermarkUnlockMatched: {
+          shown: [
+            { guard: [{ in: 'openSurfaceStateMachine.open' }, { name: 'isWatermarkUnlockSurface' }], to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'propertiesPanelContentStateMachine',
+      holder: 'currentPropertiesPanelContentState',
+      states: {
+        hidden: {},
+        selectionDisplayed: { carries: ['subject'] },
+        documentSettingsDisplayed: { exit: { raises: 'documentSettingsLeft' } },
+      },
+      cells: {
+        surfaceCloseAsked: {
+          selectionDisplayed: [
+            { guard: [{ name: 'isPanelTarget' }], to: 'hidden' },
+          ],
+          documentSettingsDisplayed: [
+            { guard: [{ name: 'isPanelTarget' }], to: 'hidden' },
+          ],
+        },
+        escapePressed: {
+          selectionDisplayed: [
+            { guard: [{ name: 'isRungPropertiesPanel' }], to: 'hidden' },
+          ],
+          documentSettingsDisplayed: [
+            { guard: [{ name: 'isRungPropertiesPanel' }], to: 'hidden' },
+          ],
+        },
+        settingsEntryPressed: {
+          hidden: [
+            { to: 'documentSettingsDisplayed' },
+          ],
+          selectionDisplayed: [
+            { to: 'documentSettingsDisplayed' },
+          ],
+          documentSettingsDisplayed: [
+            { to: 'hidden' },
+          ],
+        },
+        propertiesOfChoiceAsked: {
+          hidden: [
+            { to: 'selectionDisplayed' },
+          ],
+          selectionDisplayed: [
+            { to: 'selectionDisplayed' },
+          ],
+          documentSettingsDisplayed: [
+            { to: 'selectionDisplayed' },
+          ],
+        },
+        selectionMoved: {
+          selectionDisplayed: [
+            { guard: [{ name: 'hasChoice' }], to: 'selectionDisplayed' },
+          ],
+          documentSettingsDisplayed: [
+            { guard: [{ name: 'hasChoice' }], to: 'selectionDisplayed' },
+          ],
+        },
+        createdNameSettled: {
+          hidden: [
+            { to: 'hidden', effect: 'clearSelection' },
+          ],
+          selectionDisplayed: [
+            { to: 'hidden', effect: 'clearSelection' },
+          ],
+          documentSettingsDisplayed: [
+            { to: 'hidden', effect: 'clearSelection' },
+          ],
+        },
+        settleKeyPressed: {
+          selectionDisplayed: [
+            { guard: [{ name: 'hasSurfaceOrConfirmation', not: true }, { name: 'hasUnsettledEntry', not: true }], to: 'hidden' },
+          ],
+          documentSettingsDisplayed: [
+            { guard: [{ name: 'hasSurfaceOrConfirmation', not: true }, { name: 'hasUnsettledEntry', not: true }], to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'dualCursorModeStateMachine',
+      holder: 'currentDualCursorModeState',
+      states: {
+        off: {},
+        on: { initialChild: 'placingCursorA', exit: { effect: 'storeClearedDualCursor' } },
+        'on.placingCursorA': {},
+        'on.placingCursorB': {},
+      },
+      cells: {
+        escapePressed: {
+          on: [
+            { guard: [{ name: 'isRungDualCursor' }], to: 'off' },
+          ],
+        },
+        dualCursorEntryPressed: {
+          off: [
+            { guard: [{ name: 'hasDaysToPlace' }], to: 'on', effect: 'storePlacedDualCursorClearingGuide' },
+          ],
+          on: [
+            { to: 'off' },
+          ],
+        },
+        guideCursorEntryPressed: {
+          on: [
+            { to: 'off' },
+          ],
+        },
+        dualCursorPlaced: {
+          'on.placingCursorA': [
+            { to: 'on.placingCursorB', effect: 'storeFixedCursorADate' },
+          ],
+          'on.placingCursorB': [
+            { to: 'on.placingCursorA', effect: 'storeFixedCursorBDate' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'scaleMessageDisplayStateMachine',
+      holder: 'currentScaleMessageDisplayState',
+      states: {
+        hidden: {},
+        shown: { carries: ['percent', 'end'], entry: { effect: 'startScaleMessageTimer' } },
+      },
+      cells: {
+        displayScaleStepped: {
+          hidden: [
+            { to: 'shown' },
+          ],
+          shown: [
+            { to: 'shown', effect: 'restartScaleMessageTimer' },
+          ],
+        },
+        verticalZoomEndReached: {
+          hidden: [
+            { to: 'shown' },
+          ],
+          shown: [
+            { to: 'shown', effect: 'restartScaleMessageTimer' },
+          ],
+        },
+        scaleMessageTimeElapsed: {
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'tooltipDisplayStateMachine',
+      holder: 'currentTooltipDisplayState',
+      states: {
+        allowed: {},
+        dismissed: {},
+      },
+      cells: {
+        escapePressed: {
+          allowed: [
+            { guard: [{ name: 'isRungTooltip' }], to: 'dismissed' },
+          ],
+        },
+        hintTargetChanged: {
+          dismissed: [
+            { to: 'allowed' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'searchPanelDisplayStateMachine',
+      holder: 'currentSearchPanelDisplayState',
+      states: {
+        hidden: {},
+        shown: { initialChild: 'normal' },
+        'shown.normal': {},
+        'shown.minimized': {},
+        'shown.maximized': {},
+      },
+      cells: {
+        searchEntryPressed: {
+          hidden: [
+            { to: 'shown.normal', effect: 'focusSearchWord' },
+          ],
+          'shown.normal': [
+            { to: 'shown.normal', effect: 'focusSearchWord' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal', effect: 'focusSearchWord' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.maximized', effect: 'focusSearchWord' },
+          ],
+        },
+        searchPanelMinimizeToggled: {
+          'shown.normal': [
+            { to: 'shown.minimized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.minimized' },
+          ],
+        },
+        searchPanelMaximizeToggled: {
+          'shown.normal': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        searchPanelClosePressed: {
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+        escapePressed: {
+          'shown.normal': [
+            { guard: [{ name: 'isRungSearchPanel' }], to: 'hidden' },
+          ],
+          'shown.maximized': [
+            { guard: [{ name: 'isRungSearchPanel' }], to: 'hidden' },
+          ],
+        },
+        searchHitJumped: {
+          'shown.maximized': [
+            { to: 'shown.normal' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'helpDisplayStateMachine',
+      holder: 'currentHelpDisplayState',
+      states: {
+        hidden: {},
+        shown: { initialChild: 'normal' },
+        'shown.normal': {},
+        'shown.minimized': {},
+        'shown.maximized': {},
+      },
+      cells: {
+        helpEntryPressed: {
+          hidden: [
+            { to: 'shown.normal', effect: 'seedHelpLanguage' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        helpMinimizeToggled: {
+          'shown.normal': [
+            { to: 'shown.minimized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.minimized' },
+          ],
+        },
+        helpMaximizeToggled: {
+          'shown.normal': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        surfaceCloseAsked: {
+          shown: [
+            { guard: [{ name: 'isHelpTarget' }], to: 'hidden' },
+          ],
+        },
+        escapePressed: {
+          'shown.normal': [
+            { guard: [{ name: 'isRungHelp' }], to: 'hidden' },
+          ],
+          'shown.maximized': [
+            { guard: [{ name: 'isRungHelp' }], to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'landingMarkDisplayStateMachine',
+      holder: 'currentLandingMarkDisplayState',
+      states: {
+        hidden: {},
+        shown: { carries: ['landedBy', 'landedLink', 'landedTarget', 'landedRelatedTasks'] },
+      },
+      cells: {
+        continuationMarkClicked: {
+          hidden: [
+            { to: 'shown' },
+          ],
+          shown: [
+            { to: 'shown' },
+          ],
+        },
+        landingMarkClearAsked: {
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+        searchJumpLanded: {
+          hidden: [
+            { to: 'shown' },
+          ],
+          shown: [
+            { to: 'shown' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'dropCueDisplayStateMachine',
+      holder: 'currentDropCueDisplayState',
+      states: {
+        hidden: {},
+        shown: {},
+      },
+      cells: {
+        fileDragEntered: {
+          hidden: [
+            { guard: [{ name: 'isOpenAccepted' }], to: 'shown' },
+          ],
+        },
+        fileDragLeft: {
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'baseTimeZoneDraftStateMachine',
+      holder: 'currentBaseTimeZoneDraftState',
+      states: {
+        untouched: {},
+        drafted: { carries: ['chosenRegion'] },
+      },
+      cells: {
+        baseTimeZoneChosen: {
+          untouched: [
+            { guard: [{ name: 'isOtherThanShownBase' }], to: 'drafted' },
+          ],
+          drafted: [
+            { guard: [{ name: 'isOtherThanShownBase' }], to: 'drafted' },
+            { guard: [{ name: 'isOtherThanShownBase', not: true }], to: 'untouched' },
+          ],
+        },
+        baseChangeEntryPressed: {
+          drafted: [
+            { to: 'untouched', effect: 'issueBaseChangeCommand' },
+          ],
+        },
+        baseChangeCancelPressed: {
+          drafted: [
+            { to: 'untouched' },
+          ],
+        },
+        documentSettingsLeft: {
+          drafted: [
+            { to: 'untouched' },
+          ],
+        },
+        documentReplacedByOpenOrNew: {
+          drafted: [
+            { to: 'untouched' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'timeShiftDraftStateMachine',
+      holder: 'currentTimeShiftDraftState',
+      states: {
+        empty: {},
+        amountHeld: { carries: ['shiftMinutes'] },
+      },
+      cells: {
+        timeShiftAmountSettled: {
+          empty: [
+            { guard: [{ name: 'isShiftZero', not: true }], to: 'amountHeld' },
+          ],
+          amountHeld: [
+            { guard: [{ name: 'isShiftZero', not: true }], to: 'amountHeld' },
+            { guard: [{ name: 'isShiftZero' }], to: 'empty' },
+          ],
+        },
+        timeShiftEntryPressed: {
+          amountHeld: [
+            { to: 'amountHeld', effect: 'raiseTimeShiftQuestion' },
+          ],
+        },
+        timeShiftLanded: {
+          amountHeld: [
+            { to: 'empty' },
+          ],
+        },
+        documentSettingsLeft: {
+          amountHeld: [
+            { to: 'empty' },
+          ],
+        },
+        documentReplacedByOpenOrNew: {
+          amountHeld: [
+            { to: 'empty' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'wholeScheduleShiftDraftStateMachine',
+      holder: 'currentWholeScheduleShiftDraftState',
+      states: {
+        empty: {},
+        dateHeld: { carries: ['newStartDate'] },
+      },
+      cells: {
+        wholeScheduleShiftDateSettled: {
+          empty: [
+            { guard: [{ name: 'isNewStartDateEmpty', not: true }], to: 'dateHeld' },
+          ],
+          dateHeld: [
+            { guard: [{ name: 'isNewStartDateEmpty', not: true }], to: 'dateHeld' },
+            { guard: [{ name: 'isNewStartDateEmpty' }], to: 'empty' },
+          ],
+        },
+        wholeScheduleShiftEntryPressed: {
+          dateHeld: [
+            { to: 'dateHeld', effect: 'raiseWholeScheduleShiftQuestion' },
+          ],
+        },
+        wholeScheduleShiftLanded: {
+          dateHeld: [
+            { to: 'empty' },
+          ],
+        },
+        documentSettingsLeft: {
+          dateHeld: [
+            { to: 'empty' },
+          ],
+        },
+        documentReplacedByOpenOrNew: {
+          dateHeld: [
+            { to: 'empty' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'calendarDraftStateMachine',
+      holder: 'currentCalendarDraftState',
+      states: {
+        untouched: {},
+        drafted: { carries: ['calendarDraft'] },
+      },
+      cells: {
+        calendarDraftEdited: {
+          untouched: [
+            { to: 'drafted' },
+          ],
+          drafted: [
+            { to: 'drafted' },
+          ],
+        },
+        calendarApplyEntryPressed: {
+          drafted: [
+            { guard: [{ name: 'hasCalendarDraftRefusal', not: true }], to: 'untouched', effect: 'issueCalendarCommand' },
+          ],
+        },
+        holidaySettingsWindowClosed: {
+          drafted: [
+            { to: 'untouched' },
+          ],
+        },
+        documentReplacedByOpenOrNew: {
+          drafted: [
+            { to: 'untouched' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'delayDiagnosisDisplayStateMachine',
+      holder: 'currentDelayDiagnosisDisplayState',
+      states: {
+        hidden: {},
+        shown: {},
+      },
+      cells: {
+        delayDiagnosisRunAsked: {
+          hidden: [
+            { to: 'shown' },
+          ],
+          shown: [
+            { to: 'shown' },
+          ],
+        },
+        delayDiagnosisEnded: {
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'delayDiagnosisReportWindowDisplayStateMachine',
+      holder: 'currentDelayDiagnosisReportWindowDisplayState',
+      states: {
+        hidden: {},
+        shown: { initialChild: 'normal', exit: { effect: 'letDelayDiagnosisReportScheduleFilterGo' } },
+        'shown.normal': {},
+        'shown.minimized': {},
+        'shown.maximized': {},
+      },
+      cells: {
+        delayDiagnosisReportWindowOpened: {
+          hidden: [
+            { to: 'shown.normal' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        delayDiagnosisReportWindowMinimizeToggled: {
+          'shown.normal': [
+            { to: 'shown.minimized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.minimized' },
+          ],
+        },
+        delayDiagnosisReportWindowMaximizeToggled: {
+          'shown.normal': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        delayDiagnosisReportWindowClosed: {
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+        escapePressed: {
+          'shown.normal': [
+            { guard: [{ name: 'isRungDelayDiagnosisReport' }], to: 'hidden' },
+          ],
+          'shown.maximized': [
+            { guard: [{ name: 'isRungDelayDiagnosisReport' }], to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'resourceListWindowDisplayStateMachine',
+      holder: 'currentResourceListWindowDisplayState',
+      states: {
+        hidden: {},
+        shown: { initialChild: 'normal', exit: { effect: 'letResourceListScheduleFilterGo' } },
+        'shown.normal': {},
+        'shown.minimized': {},
+        'shown.maximized': {},
+      },
+      cells: {
+        resourceListWindowOpened: {
+          hidden: [
+            { to: 'shown.normal' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        resourceListWindowMinimizeToggled: {
+          'shown.normal': [
+            { to: 'shown.minimized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.minimized' },
+          ],
+        },
+        resourceListWindowMaximizeToggled: {
+          'shown.normal': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        resourceListWindowClosed: {
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+        escapePressed: {
+          'shown.normal': [
+            { guard: [{ name: 'isRungResourceList' }], to: 'hidden' },
+          ],
+          'shown.maximized': [
+            { guard: [{ name: 'isRungResourceList' }], to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'holidaySettingsWindowDisplayStateMachine',
+      holder: 'currentHolidaySettingsWindowDisplayState',
+      states: {
+        hidden: {},
+        shown: { initialChild: 'normal' },
+        'shown.normal': {},
+        'shown.minimized': {},
+        'shown.maximized': {},
+      },
+      cells: {
+        holidaySettingsWindowOpened: {
+          hidden: [
+            { to: 'shown.normal' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        holidaySettingsWindowMinimizeToggled: {
+          'shown.normal': [
+            { to: 'shown.minimized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.normal' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.minimized' },
+          ],
+        },
+        holidaySettingsWindowMaximizeToggled: {
+          'shown.normal': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.minimized': [
+            { to: 'shown.maximized' },
+          ],
+          'shown.maximized': [
+            { to: 'shown.normal' },
+          ],
+        },
+        holidaySettingsWindowClosed: {
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'parentTaskLinksDisplayStateMachine',
+      holder: 'currentParentTaskLinksDisplayState',
+      states: {
+        hidden: {},
+        shown: {},
+      },
+      cells: {
+        parentTaskLinksToggled: {
+          hidden: [
+            { to: 'shown' },
+          ],
+          shown: [
+            { to: 'hidden' },
+          ],
+        },
+      },
+    },
+  ],
+  root: {
+    screenLanguageChosen: [
+      { effect: 'storeScreenLanguage' },
+    ],
+    helpLanguageChosen: [
+      { effect: 'writeHelpLanguage' },
+    ],
+    progressMarkerPressed: [
+      { effect: 'writeProgressStep' },
+    ],
+    themePreferenceChosen: [
+      { effect: 'storeThemePreference' },
+    ],
+    guideCursorEntryPressed: [
+      { effect: 'storeGuideCursorMode' },
+    ],
+    propertyPanelWidthSettled: [
+      { effect: 'storePropertyPanelWidth' },
+    ],
+  },
+  guards: {
+    hasCalendarDraftRefusal: (values, _event) => SCREEN_VALUES_GUARDS.hasCalendarDraftRefusal(values),
+    hasChoice: (_values, event) => SCREEN_VALUES_GUARDS.hasChoice(event as Extract<ScreenValuesEvent, { readonly type: 'selectionMoved' }>),
+    hasDaysToPlace: (_values, event) => SCREEN_VALUES_GUARDS.hasDaysToPlace(event as Extract<ScreenValuesEvent, { readonly type: 'dualCursorEntryPressed' }>),
+    hasSurfaceOrConfirmation: (_values, event) => SCREEN_VALUES_GUARDS.hasSurfaceOrConfirmation(event as Extract<ScreenValuesEvent, { readonly type: 'settleKeyPressed' }>),
+    hasUnsettledEntry: (_values, event) => SCREEN_VALUES_GUARDS.hasUnsettledEntry(event as Extract<ScreenValuesEvent, { readonly type: 'settleKeyPressed' }>),
+    isAnotherSurface: (values, event) => SCREEN_VALUES_GUARDS.isAnotherSurface(values, event as Extract<ScreenValuesEvent, { readonly type: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' }>),
+    isFlowAwaitingAnswer: (values, _event) => SCREEN_VALUES_GUARDS.isFlowAwaitingAnswer(values),
+    isFullScreen: (_values, event) => SCREEN_VALUES_GUARDS.isFullScreen(event as Extract<ScreenValuesEvent, { readonly type: 'fullScreenChanged' }>),
+    isHelpTarget: (_values, event) => SCREEN_VALUES_GUARDS.isHelpTarget(event as Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>),
+    isNewStartDateEmpty: (_values, event) => SCREEN_VALUES_GUARDS.isNewStartDateEmpty(event as Extract<ScreenValuesEvent, { readonly type: 'wholeScheduleShiftDateSettled' }>),
+    isOpenAccepted: (_values, event) => SCREEN_VALUES_GUARDS.isOpenAccepted(event as Extract<ScreenValuesEvent, { readonly type: 'fileDragEntered' }>),
+    isOtherThanShownBase: (_values, event) => SCREEN_VALUES_GUARDS.isOtherThanShownBase(event as Extract<ScreenValuesEvent, { readonly type: 'baseTimeZoneChosen' }>),
+    isPanelTarget: (_values, event) => SCREEN_VALUES_GUARDS.isPanelTarget(event as Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>),
+    isProceeding: (_values, event) => SCREEN_VALUES_GUARDS.isProceeding(event as Extract<ScreenValuesEvent, { readonly type: 'watermarkUnlockAnswered' | 'relayConnectionAnswered' }>),
+    isRungArmed: (_values, event) => SCREEN_VALUES_GUARDS.isRungArmed(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungDelayDiagnosisReport: (_values, event) => SCREEN_VALUES_GUARDS.isRungDelayDiagnosisReport(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungDualCursor: (_values, event) => SCREEN_VALUES_GUARDS.isRungDualCursor(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungHelp: (_values, event) => SCREEN_VALUES_GUARDS.isRungHelp(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungPropertiesPanel: (_values, event) => SCREEN_VALUES_GUARDS.isRungPropertiesPanel(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungResourceList: (_values, event) => SCREEN_VALUES_GUARDS.isRungResourceList(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungSearchPanel: (_values, event) => SCREEN_VALUES_GUARDS.isRungSearchPanel(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungSurface: (_values, event) => SCREEN_VALUES_GUARDS.isRungSurface(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isRungTooltip: (_values, event) => SCREEN_VALUES_GUARDS.isRungTooltip(event as Extract<ScreenValuesEvent, { readonly type: 'escapePressed' }>),
+    isSameArm: (values, event) => SCREEN_VALUES_GUARDS.isSameArm(values, event as Extract<ScreenValuesEvent, { readonly type: 'armEntryPressed' }>),
+    isShiftZero: (_values, event) => SCREEN_VALUES_GUARDS.isShiftZero(event as Extract<ScreenValuesEvent, { readonly type: 'timeShiftAmountSettled' }>),
+    isSurfaceTarget: (_values, event) => SCREEN_VALUES_GUARDS.isSurfaceTarget(event as Extract<ScreenValuesEvent, { readonly type: 'surfaceCloseAsked' }>),
+    isWatermarkUnlockSurface: (values, _event) => SCREEN_VALUES_GUARDS.isWatermarkUnlockSurface(values),
+    isRelayConnectionSurface: (values, _event) => SCREEN_VALUES_GUARDS.isRelayConnectionSurface(values),
+  },
+})
+
+type ScreenValuesTableParts = {
+  readonly carried: {
+    readonly 'openSurfaceStateMachine.open': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'watermarkEntryPressed' | 'watermarkUnlockAnswered' | 'watermarkUnlockMismatched' | 'relayConnectionAsked' | 'relayConnectionAnswered' | 'relayAddressMismatched' }>) => Pick<ScreenValuesStateCarried, 'surfaceName'>
+    readonly 'landingMarkDisplayStateMachine.shown': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'continuationMarkClicked' | 'searchJumpLanded' }>) => Pick<ScreenValuesStateCarried, 'landedBy' | 'landedRelatedTasks' | 'landedLink'> & Partial<Pick<ScreenValuesStateCarried, 'landedTarget'>>
+  }
+  readonly effects: EffectBuilders<ScreenValues, ScreenValuesEvent, ScreenValuesEffect, {
+    readonly storeScreenLanguage: 'screenLanguageChosen'
+    readonly writeHelpLanguage: 'helpLanguageChosen'
+    readonly writeProgressStep: 'progressMarkerPressed'
+    readonly storeThemePreference: 'themePreferenceChosen'
+    readonly storeGuideCursorMode: 'guideCursorEntryPressed'
+    readonly storePropertyPanelWidth: 'propertyPanelWidthSettled'
+    readonly askBrowserForFullScreen: 'fullScreenEntryPressed'
+    readonly tellFlowSurfaceClosed: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'surfaceCloseAsked' | 'escapePressed' | 'watermarkEntryPressed' | 'relayConnectionAsked'
+    readonly matchWatermarkUnlock: 'watermarkUnlockAnswered'
+    readonly checkRelayAddress: 'relayConnectionAnswered'
+    readonly clearSelection: 'createdNameSettled'
+    readonly storeClearedDualCursor: 'escapePressed' | 'dualCursorEntryPressed' | 'guideCursorEntryPressed'
+    readonly storePlacedDualCursorClearingGuide: 'dualCursorEntryPressed'
+    readonly storeFixedCursorADate: 'dualCursorPlaced'
+    readonly storeFixedCursorBDate: 'dualCursorPlaced'
+    readonly startScaleMessageTimer: 'displayScaleStepped' | 'verticalZoomEndReached'
+    readonly restartScaleMessageTimer: 'displayScaleStepped' | 'verticalZoomEndReached'
+    readonly focusSearchWord: 'searchEntryPressed'
+    readonly seedHelpLanguage: 'helpEntryPressed'
+    readonly issueBaseChangeCommand: 'baseChangeEntryPressed'
+    readonly raiseTimeShiftQuestion: 'timeShiftEntryPressed'
+    readonly raiseWholeScheduleShiftQuestion: 'wholeScheduleShiftEntryPressed'
+    readonly issueCalendarCommand: 'calendarApplyEntryPressed'
+    readonly letDelayDiagnosisReportScheduleFilterGo: 'delayDiagnosisReportWindowClosed' | 'escapePressed'
+    readonly letResourceListScheduleFilterGo: 'resourceListWindowClosed' | 'escapePressed'
+  }>
+  readonly root: {
+    readonly screenLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'screenLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+    readonly helpLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+    readonly progressMarkerPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'progressMarkerPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+    readonly themePreferenceChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'themePreferenceChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+    readonly guideCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'guideCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+    readonly propertyPanelWidthSettled: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'propertyPanelWidthSettled' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+  }
+}
 // </generated>
+
+// Why: the generated parts type stays a local type; the five files read it to type their parts.
+export type { ScreenValuesTableParts }
 
 export type ScreenStep = Step<ScreenValues, ScreenValuesEffect>
 
@@ -999,10 +2014,32 @@ const HANDLERS: ScreenStepsByEvent = {
   ...DISPLAY_HANDLERS,
 }
 
+// Why: an event the five files list is stepped by the shared step (REGION_TABLE); every other event keeps its hand-written step in HANDLERS.
+type TableEvent = ScreenWindowsTableEvent | ScreenSurfacesTableEvent | ScreenDraftsTableEvent | ScreenArmingAndCursorsTableEvent | ScreenDisplayTableEvent
+
+const TABLE_EVENT_TYPES: ReadonlySet<string> = new Set<string>([
+  ...SCREEN_WINDOWS_TABLE_EVENTS,
+  ...SCREEN_SURFACES_TABLE_EVENTS,
+  ...SCREEN_DRAFTS_TABLE_EVENTS,
+  ...SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS,
+  ...SCREEN_DISPLAY_TABLE_EVENTS,
+])
+
+const TABLE_PARTS = {
+  carried: { ...SCREEN_WINDOWS_PARTS.carried, ...SCREEN_SURFACES_PARTS.carried, ...SCREEN_DRAFTS_PARTS.carried, ...SCREEN_ARMING_AND_CURSORS_PARTS.carried, ...SCREEN_DISPLAY_PARTS.carried },
+  effects: { ...SCREEN_WINDOWS_PARTS.effects, ...SCREEN_SURFACES_PARTS.effects, ...SCREEN_DRAFTS_PARTS.effects, ...SCREEN_ARMING_AND_CURSORS_PARTS.effects, ...SCREEN_DISPLAY_PARTS.effects },
+  root: { ...SCREEN_WINDOWS_PARTS.root, ...SCREEN_SURFACES_PARTS.root, ...SCREEN_DRAFTS_PARTS.root, ...SCREEN_ARMING_AND_CURSORS_PARTS.root, ...SCREEN_DISPLAY_PARTS.root },
+} as TablePartsFor<ScreenValuesTableParts, TableEvent>
+
+/** @purity pure */
+function stepOf(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
+  if (TABLE_EVENT_TYPES.has(event.type)) return stepByTable(REGION_TABLE, TABLE_PARTS, values, event as TableEvent)
+  const handler = HANDLERS[event.type] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
+  return handler(values, event)
+}
+
 // Spec: SF-2, SF-8, T-280
 /** @purity pure */
 export function stepScreenValues(values: ScreenValues, event: ScreenValuesEvent): ScreenStep {
-  const handler = HANDLERS[event.type] as (values: ScreenValues, event: ScreenValuesEvent) => ScreenStep
-  return withDocumentSettingsLeft(values, handler(values, event))
+  return withDocumentSettingsLeft(values, stepOf(values, event))
 }
-

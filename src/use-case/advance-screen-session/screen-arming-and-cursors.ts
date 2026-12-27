@@ -4,7 +4,8 @@
 // @component AdvanceScreenSession, layer UseCase (table T-062)
 // @purity    pure
 
-import type { ArmKind, ArmModeArmedState, EventOf, ScreenFileTools, ScreenStepsByEvent, ScreenStep, ScreenValues, ScreenValuesEffect } from './screen-values'
+import type { ArmKind, ArmModeArmedState, EventOf, ScreenFileTools, ScreenStep, ScreenStepsByEvent, ScreenValues, ScreenValuesEffect, ScreenValuesEvent, ScreenValuesTableParts } from './screen-values'
+import type { TablePartsFor } from './step-by-table'
 import { unchanged } from './session-step'
 
 // Why: the press translation (screen-state-input.ts) carries shapeKind with taskShapeArmed and glyph with
@@ -25,6 +26,14 @@ const ARMED_BY_KIND: {
   highlightBoxArmed: () => ({ kind: 'highlightBoxArmed' }),
   parentTaskArmed: () => ({ kind: 'parentTaskArmed' }),
 }
+
+// Why: the events this file moves onto the shared step; screen-values.ts sends only these to stepByTable (empty until the file's PR).
+export const SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS = [] as const satisfies readonly ScreenValuesEvent['type'][]
+
+export type ScreenArmingAndCursorsTableEvent = EventOf<(typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]>
+
+// Why: what the table cannot say for those events; the type lists exactly the parts the generated ScreenValuesTableParts needs for them.
+export const SCREEN_ARMING_AND_CURSORS_PARTS: TablePartsFor<ScreenValuesTableParts, ScreenArmingAndCursorsTableEvent> = { carried: {}, effects: {}, root: {} }
 
 /** @purity pure */
 export function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) {
