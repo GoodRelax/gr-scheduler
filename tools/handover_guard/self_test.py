@@ -184,6 +184,13 @@ def regressions(r):
     code, out, _ = r.call(['status'], env_extra=dict(at85, CLAUDE_CODE_SESSION_ID='cli-a'))
     r.expect('DFC-3423 status reads the transcript the hooks saw (15% of 1M)',
              '"used_pct": 15.0' in out and '"window_size": 1000000' in out)
+    # claude-opus-5-6 has the 1M window too; unlisted, it read 74% where the status line read 16%
+    transcript = os.path.join(r.root, 'opus-5-6.jsonl')
+    write_transcript(transcript, 150000, 'claude-opus-5-6')
+    r.call(['hook', 'post-tool-use'], payload('PostToolUse', 'cli-b', transcript_path=transcript), env_extra=at85)
+    code, out, _ = r.call(['status'], env_extra=dict(at85, CLAUDE_CODE_SESSION_ID='cli-b'))
+    r.expect('claude-opus-5-6 is read against its 1M window (15% at 150k tokens)',
+             '"used_pct": 15.0' in out and '"window_size": 1000000' in out)
     # DFC-3424: with an empty registry a session has no role and gets the neutral text
     empty = os.path.join(r.root, 'empty-state')
     env_empty = {'GRS_GUARD_STATE_DIR': empty}

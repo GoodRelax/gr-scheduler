@@ -25,8 +25,11 @@ TRANSCRIPT_TAIL_BYTES = 2 * 1024 * 1024
 # claude-opus-5-5: MEASURED 2026-10-22 in the desktop app, a session held 179k
 # input tokens with CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80 and was not compacted,
 # so its window is larger than 200k.
+# claude-opus-5-6: MEASURED 2026-12-27, the status line of an integrator
+# session read 16% of a 1M window while the 200k default read 74%.
 MODEL_WINDOWS = {
     'claude-opus-5-5': EXTENDED_WINDOW,
+    'claude-opus-5-6': EXTENDED_WINDOW,
 }
 
 

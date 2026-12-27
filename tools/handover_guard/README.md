@@ -16,7 +16,7 @@ child sessions in step. Rulings JDG-3040..3042 (2026-10-22); names as in
 | Re-inject | `guard.py hook session-start` (SessionStart) | After `compact`: the handoff note's newest section, the registry, and "tell your parent and children again". On any start: unacked children / a new parent. |
 | Session registry | `guard.py registry ...` | Coordinator, children, state, ID bands, branch, next steps; acks; Session complete. |
 | Handoff check | `guard.py check-handoff [--no-registry]` | Newest dated section, the first-message heading, every live child named. Check 88 runs the structural part. |
-| Scenario test | `self_test.py [--keep DIR]` | 30 scenarios at a 5% threshold (DFC-3422..3425 included) in a temp folder. Check 88 runs it. |
+| Scenario test | `self_test.py [--keep DIR]` | 31 scenarios at a 5% threshold (DFC-3422..3425 and the 1M window of claude-opus-5-6 included) in a temp folder. Check 88 runs it. |
 
 "Handed over": the coordinator's handoff note was written after the notice and
 passes `check-handoff`; a child ran `registry note` (or `registry complete`)
@@ -42,7 +42,7 @@ Settings (`guard.py config <key> <value>`, or the environment): `warn_pct` 85
   therefore relies on the transcript fallback there.
 - The transcript does not carry the window size. The guess: `window_size`
   setting, then `[1m]` in the model id, then the model table `MODEL_WINDOWS`
-  in `usage.py` (`claude-opus-5-5` = 1M, measured), then 1M once usage is past
+  in `usage.py` (`claude-opus-5-5` and `claude-opus-5-6` = 1M, measured), then 1M once usage is past
   the auto-compact line of a 200k window, else 200k (DFC-3422).
 - `guard.py status` reads the transcript the hooks last saw for the session
   (`CLAUDE_CODE_SESSION_ID`), so it works without hook input (DFC-3423).
