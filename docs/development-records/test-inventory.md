@@ -16,9 +16,9 @@ what this reading does not see.
 | `integration` | TS-2 | - | 3 | 76 | 0 | 0 | 0 | 0 |
 | `nfr` | TS-4 | VT-3 | 3 | 17 | 0 | 0 | 0 | 0 |
 | `system` | TS-3 | - | 222 | 1477 | 2 | 0 | 0 | 0 |
-| `unit` | TS-6 | - | 322 | 5356 | 0 | 1 | 2 | 0 |
+| `unit` | TS-6 | - | 323 | 5357 | 0 | 1 | 2 | 0 |
 | `use-case` | TS-1 | VT-1 | 23 | 35 | 0 | 0 | 0 | 0 |
-| **all** | | | 1182 | 14716 | 12 | 1 | 14 | 4 |
+| **all** | | | 1183 | 14717 | 12 | 1 | 14 | 4 |
 
 "Case sites" counts the `it(` / `test(` / `.each` calls in the source; a site driven by
 `.each` or a loop runs more cases than it counts here.
@@ -73,12 +73,12 @@ named either way: 9 of 12.
 | `tests/system/every-shown-control-is-pressable-in-every-state-moving-the-view.test.ts` | (title computed at run time) | none |
 | `tests/system/every-shown-control-is-pressable-in-every-state.test.ts` | (title computed at run time) | none |
 
-## 6. The unit files kept for now (322) -- listing only
+## 6. The unit files kept for now (323) -- listing only
 
 Re-sorting them waits for the change-request organization (handoff 2026-09-26). "Imports"
 are the callables the file imports by name from `src/`, each with the `@purity` tag above
 its declaration. "UO-1 would omit" marks a file whose every such import is tagged `pure` /
-`semi-pure-immutable` (rule 04 table UO, row UO-1): 67 of 322.
+`semi-pure-immutable` (rule 04 table UO, row UO-1): 68 of 323.
 
 | file | imports from src/ (tag) | UO-1 would omit | ties |
 | --- | --- | --- | --- |
@@ -382,6 +382,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-279-two-line-choice.test.ts` | fieldMarksOf (pure), markControl (non-pure), twoLineChoiceElement (non-pure) | - | FR-156, T-376 |
 | `tests/unit/uf-297-planned-batch.test.ts` | plannedAsSent (pure), withPageExpansions (semi-pure-mutable) | - | 6 rows |
 | `tests/unit/uf-298-step-by-table.test.ts` | regionTable (pure), stepByTable (pure), transitionCellOf (pure) | yes | 11 rows |
+| `tests/unit/uf-301-screen-drafts.test.ts` | stepScreenValues (pure) | yes | FR-157 |
 | `tests/unit/uf-36.test.ts` | blankTaskStyle (pure), documentFromJson (pure), documentFromMspdi (pure), jsonFromDocument (pure), mspdiFromDocument (pure) | yes | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303, T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748 |
 | `tests/unit/uf-37-38.test.ts` | documentFromJson (pure), exportEmbeddedHtml (semi-pure-mutable), jsonFromDocument (pure) | - | FR-024, FR-027, FR-028, FR-067, FR-073, T-024, T-034, T-035, T-037, T-052, T-064, T-075, T-107 |
 | `tests/unit/uf-39-40.test.ts` | colorOf (pure), drawnSettingsOf (pure), exportPng (semi-pure-mutable), exportSvg (pure), rulerHeightPxOf (pure), taskGroupPanelWidthPxOf (pure) | - | FR-025, FR-028, FR-035, FR-038, FR-039, FR-051, FR-052, FR-055, FR-080, FR-085, FR-098, T-024, T-037, T-041, T-064, T-065, T-076, T-202, T-206, T-233, T-252, T-305 |
@@ -1546,6 +1547,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/unit/uf-279-two-line-choice.test.ts` | 9 | FR-156 | - | T-376 | AS-5, FO-14, FO-15, MH-1, MH-2, PR-8, UF-106, UF-279 | - | - | - | - |
 | `tests/unit/uf-297-planned-batch.test.ts` | 6 | - | - | - | AV-22, CM-102, CM-117, CM-118, CM-119, UF-297 | - | - | - | - |
 | `tests/unit/uf-298-step-by-table.test.ts` | 44 | - | - | - | CP-57, SF-3, SF-12, SF-13, SF-14, SF-15, SF-16, SF-17, SF-18, SS-7, UF-298 | - | - | - | - |
+| `tests/unit/uf-301-screen-drafts.test.ts` | 1 | FR-157 | - | - | FO-16, UF-301 | - | - | - | - |
 | `tests/unit/uf-36.test.ts` | 160 | FR-011, FR-021, FR-023, FR-027, FR-028, FR-054, FR-056, FR-057, FR-058, FR-076, FR-303 | - | T-006a, T-019, T-033, T-037, T-053, T-058, T-059, T-209, T-220, T-748 | AT-17, AT-20, AT-22, AT-40, AT-41, AT-43, AT-51, AT-73, AT-141, AT-158, AT-159, AT-187, AT-188, CN-5, CP-10, CP-13, DF-1, DF-2, DF-3, DF-4, DF-5, DR-2, DR-3, DR-4, DR-5, DV-1, DV-4, DV-5, DV-6, DV-7, DV-10, DV-11, EX-1, EX-2, EX-3, EX-4, EX-5, EX-6, EX-7, EX-8, EX-9, EX-17, FD-7, G-13, IV-1, IV-6, IV-7, IV-17, IV-23, NR-5, NT-1, NT-5, PI-20, S-106, S-115, S-125, S-128, S-580, UF-36, W-9 | - | - | - | yes |
 | `tests/unit/uf-37-38.test.ts` | 58 | FR-024, FR-027, FR-028, FR-067, FR-073 | - | T-024, T-034, T-035, T-037, T-052, T-064, T-075, T-107 | AG-7, AG-8, AM-15, BT-1, BT-4, CN-5, CN-8, CP-20, DR-4, IF-8, IO-2, IO-7, NT-1, NT-3a, PI-20, UF-37, UF-38 | - | - | - | - |
 | `tests/unit/uf-39-40.test.ts` | 78 | FR-025, FR-028, FR-035, FR-038, FR-039, FR-051, FR-052, FR-055, FR-080, FR-085, FR-098 | - | T-024, T-037, T-041, T-064, T-065, T-076, T-202, T-206, T-233, T-252, T-305 | AG-8, CP-31, DR-5, EP-1, EP-3, EP-5, EP-9, EP-10, EP-11, HF-1, IC-52, IF-6, IO-1, IO-2, IO-3, IO-4, IO-7, IX-10, IX-15, NT-1, NT-3a, PI-21, RS-43, S-33, S-36, S-37, S-38, S-73, S-81, S-146, S-217, SC-1, SC-4, U-46, UF-39, UF-40, UF-58, WY-1, WY-2, WY-3 | - | - | - | - |

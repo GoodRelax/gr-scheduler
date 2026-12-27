@@ -20,6 +20,7 @@ export const SCREEN_DRAFTS_TABLE_EVENTS = [
 export type ScreenDraftsTableEvent = EventOf<(typeof SCREEN_DRAFTS_TABLE_EVENTS)[number]>
 
 // Why: each effect leaves a cell whose source state is the held one, so the other kind never reaches here.
+// A row that adds an effect here must have a held source state.
 /** @purity pure */
 function heldAs<S extends { readonly kind: string }, K extends S['kind']>(draft: S, kind: K): Extract<S, { readonly kind: K }> {
   if (draft.kind !== kind) throw new Error(`draft is ${draft.kind}, not ${kind}`)
