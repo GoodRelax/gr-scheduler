@@ -697,9 +697,9 @@ const INVARIANTS: readonly Invariant[] = [
     kind: 'combination',
     /** @purity pure */
     find: ({ schedule }) => taskBreaches(schedule, /** @purity pure */ (task, index) => {
-      const faded = task.grs.startSlopeCalendarDays !== undefined || task.grs.finishSlopeCalendarDays !== undefined
+      const sloped = task.grs.startSlopeCalendarDays !== undefined || task.grs.finishSlopeCalendarDays !== undefined
       // Why: finish is required (AT-29); the row still judges a document nobody validated yet.
-      if (!faded || typeof task.finish === 'string') return null
+      if (!sloped || typeof task.finish === 'string') return null
       return { at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} fades but has no finish` }
     }),
   },
@@ -710,13 +710,13 @@ const INVARIANTS: readonly Invariant[] = [
     find: ({ schedule }) => taskBreaches(schedule, /** @purity pure */ (task, index) => {
       const { startSlopeCalendarDays, finishSlopeCalendarDays } = task.grs
       if (startSlopeCalendarDays === undefined && finishSlopeCalendarDays === undefined) return null
-      const fade = (startSlopeCalendarDays ?? 0) + (finishSlopeCalendarDays ?? 0)
+      const slopeDays = (startSlopeCalendarDays ?? 0) + (finishSlopeCalendarDays ?? 0)
       const start = dayOf(task.start)
       const finish = dayOf(task.finish)
       if (start === null || finish === null) return null
       const span = serial(finish) - serial(start)
-      if (fade > span) {
-        return { at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} fades ${fade} days over a span of ${span}` }
+      if (slopeDays > span) {
+        return { at: `/scheduleData/tasks/${index}`, what: `Task uid ${task.uid} fades ${slopeDays} days over a span of ${span}` }
       }
       return null
     }),

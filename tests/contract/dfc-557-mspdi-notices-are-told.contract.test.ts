@@ -59,11 +59,11 @@ function raised(view: ScreenView): readonly { reason: string; affectedCount: num
 }
 
 
-function withFade(source: Document, fadeInDays: number): Document {
+function withSlope(source: Document, startSlopeDays: number): Document {
   const draft = JSON.parse(jsonFromDocument(source)) as { scheduleData: { tasks: { grs: Record<string, unknown> }[] } }
   const first = draft.scheduleData.tasks[0]
   if (first === undefined) throw new Error('premise: no task')
-  first.grs['startSlopeCalendarDays'] = fadeInDays
+  first.grs['startSlopeCalendarDays'] = startSlopeDays
   const read = documentFromJson(JSON.stringify(draft))
   if (!read.ok) throw new Error(`premise: ${JSON.stringify(read.faults)}`)
   return read.document
@@ -167,35 +167,35 @@ describe('T-233 RS-15 / FR-102 -- opening a readable MSPDI whose reading carried
   })
 })
 
-describe('T-233 RS-15 / EX-6 -- exporting MSPDI tells fade-day frames that could not be written as asked', () => {
+describe('T-233 RS-15 / EX-6 -- exporting MSPDI tells slope-day frames that could not be written as asked', () => {
   it('both frames held by the import source: the file is written and RS-15 is raised after it', async () => {
-    const { built, text } = await exportMspdi(withFade(importedWith(FRAME_ONE + FRAME_TWO), 2))
+    const { built, text } = await exportMspdi(withSlope(importedWith(FRAME_ONE + FRAME_TWO), 2))
     expect(toldRs15(built.last()), 'EX-6: no free frame, yet RS-15 was not raised').toHaveLength(1)
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirOne')
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirTwo')
-    expect(text, 'EX-6: no free frame, yet the fade was written under its own name').not.toContain('startSlopeCalendarDays')
+    expect(text, 'EX-6: no free frame, yet the slope was written under its own name').not.toContain('startSlopeCalendarDays')
   })
 
-  it('the preferred frame held by the import source: the fade moves to the free frame and RS-15 is raised', async () => {
-    const { built, text } = await exportMspdi(withFade(importedWith(FRAME_ONE), 2))
+  it('the preferred frame held by the import source: the slope moves to the free frame and RS-15 is raised', async () => {
+    const { built, text } = await exportMspdi(withSlope(importedWith(FRAME_ONE), 2))
     expect(toldRs15(built.last()), 'EX-6: a moved frame was not told').toHaveLength(1)
     expect(text, 'EX-6: the import source frame was overwritten').toContain('theirOne')
-    expect(text, 'EX-6: the fade did not move to the free frame').toContain('startSlopeCalendarDays')
+    expect(text, 'EX-6: the slope did not move to the free frame').toContain('startSlopeCalendarDays')
   })
 
-  it('no frame is taken: the fade is written where it is preferred and RS-15 is not raised', async () => {
-    const { built, text } = await exportMspdi(withFade(importedWith(''), 2))
-    expect(text, 'premise: the fade was written').toContain('startSlopeCalendarDays')
+  it('no frame is taken: the slope is written where it is preferred and RS-15 is not raised', async () => {
+    const { built, text } = await exportMspdi(withSlope(importedWith(''), 2))
+    expect(text, 'premise: the slope was written').toContain('startSlopeCalendarDays')
     expect(toldRs15(built.last()), 'EX-6: a clean export told RS-15').toEqual([])
   })
 
-  it('a clean document with no fade exports without RS-15', async () => {
+  it('a clean document with no slope exports without RS-15', async () => {
     const { built } = await exportMspdi(here())
     expect(toldRs15(built.last()), 'a clean export told RS-15').toEqual([])
   })
 
-  it('a document with no free frame and no fade value exports without RS-15 (nothing was asked of the frames)', async () => {
+  it('a document with no free frame and no slope value exports without RS-15 (nothing was asked of the frames)', async () => {
     const { built } = await exportMspdi(importedWith(FRAME_ONE + FRAME_TWO))
-    expect(toldRs15(built.last()), 'no fade to write, yet RS-15 was raised').toEqual([])
+    expect(toldRs15(built.last()), 'no slope to write, yet RS-15 was raised').toEqual([])
   })
 })

@@ -454,10 +454,10 @@ describe('the fixture draws what IN-2 names', () => {
   })
 
   // Spec: IMPS-1904, IMPS-1620
-  it('draws no fade grab point, so GA-7 / GA-8 do not outrank the ends', () => {
+  it('draws no slope grab point, so GA-7 / GA-8 do not outrank the ends', () => {
     const built = stage()
     expect(
-      drawnTask(built.loop, BAR_UID).fadeHandles,
+      drawnTask(built.loop, BAR_UID).slopeHandles,
       'FR-075 (MUST): 掴み点は選択しているタスクにだけ出すこと',
     ).toHaveLength(0)
   })

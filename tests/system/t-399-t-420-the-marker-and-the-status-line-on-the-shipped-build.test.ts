@@ -91,7 +91,7 @@ test.describe('T-399 -- the progress status mark on the shipped build', () => {
   })
 
   // Spec: IMPS-503, IMPS-504
-  test('IMPS-503 / IMPS-504: a late not-started task shows (!) unfaded at the very place its not-started mark stands', async ({ page }) => {
+  test('IMPS-503 / IMPS-504: a late not-started task shows (!) unsloped at the very place its not-started mark stands', async ({ page }) => {
     await openedWithDocument(page)
     const late = { opacity: await markerOpacities(page, LATE), center: await markerCenter(page, LATE) }
     await applied(page, [{ type: 'editProject', clear: ['/statusDate'] }], 'the status date is cleared')

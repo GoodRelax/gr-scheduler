@@ -133,8 +133,8 @@ export interface TaskSpec {
   readonly stop?: string | null
   readonly resume?: string | null
   readonly percentComplete?: number
-  readonly fadeInDays?: number | null
-  readonly fadeOutDays?: number | null
+  readonly startSlopeDays?: number | null
+  readonly finishSlopeDays?: number | null
   readonly after?: readonly (readonly [number, number])[]
 }
 
@@ -189,8 +189,8 @@ function taskText(one: TaskSpec, siblingIndex: number): Loose {
     ...present('parentTaskUid', one.parent),
     siblingIndex,
     grs: {
-      ...present('startSlopeCalendarDays', one.fadeInDays),
-      ...present('finishSlopeCalendarDays', one.fadeOutDays),
+      ...present('startSlopeCalendarDays', one.startSlopeDays),
+      ...present('finishSlopeCalendarDays', one.finishSlopeDays),
       style: styleOf(one.milestone === true),
       taskGroupId: taskGroupIdOf(one.uid),
     },
@@ -328,8 +328,8 @@ export const WORKED = (): Document =>
         finish: '2028-05-02T17:00:00',
         deadline: '2028-05-06T17:00:00',
         percentComplete: 40,
-        fadeInDays: 2,
-        fadeOutDays: 3,
+        startSlopeDays: 2,
+        finishSlopeDays: 3,
         after: [[TASK_A, 4800]],
       },
       { uid: TASK_C, name: 'Task C', start: '2028-04-05', finish: '2028-04-08T00:00:00' },

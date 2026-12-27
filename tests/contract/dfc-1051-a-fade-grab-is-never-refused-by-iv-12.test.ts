@@ -1,4 +1,4 @@
-// DFC-1051 spec-only tests: FD-6 note -- the number of days a fade grab point (GA-7 / GA-8) lets one pull is a number IV-12 accepts.
+// DFC-1051 spec-only tests: FD-6 note -- the number of days a slope grab point (GA-7 / GA-8) lets one pull is a number IV-12 accepts.
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
@@ -9,7 +9,7 @@ import type { Task } from '../../src/entity/document-model/schedule/schedule'
 import type { Point } from '../../src/entity/layout-engine/schedule-geometry/schedule-geometry'
 import { pointAnswering, scanGrabAreas } from '../unit/cr-430-bench'
 import {
-  FADED_UID,
+  SLOPED_UID,
   april,
   benchDocument,
   dragTo,
@@ -37,31 +37,31 @@ afterEach(restoreAnimationFrames)
 const SPAN_DAYS_AT_MOST = 11
 const KEPT_END_DAYS = 4
 
-const documentWith = (fadeInDays: number, fadeOutDays: number): ReturnType<typeof benchDocument> => {
+const documentWith = (startSlopeDays: number, finishSlopeDays: number): ReturnType<typeof benchDocument> => {
   const document = benchDocument({ isProgressMarkerVisible: true })
-  const faded = (document.scheduleData.tasks ?? []).find((one) => one.uid === FADED_UID) as Task
-  Object.assign(faded, {
+  const sloped = (document.scheduleData.tasks ?? []).find((one) => one.uid === SLOPED_UID) as Task
+  Object.assign(sloped, {
     start: april(6),
     finish: april(16),
-    grs: { ...faded.grs, startSlopeCalendarDays: fadeInDays, finishSlopeCalendarDays: fadeOutDays },
+    grs: { ...sloped.grs, startSlopeCalendarDays: startSlopeDays, finishSlopeCalendarDays: finishSlopeDays },
   })
   return document
 }
 
 const handleAt = (one: Stage, grabArea: string): Point => {
   const frame = frameOf(one.loop)
-  return pointAnswering(scanGrabAreas(frame.geometry, FADED_UID, frame.taskGroupLanes), grabArea)
+  return pointAnswering(scanGrabAreas(frame.geometry, SLOPED_UID, frame.taskGroupLanes), grabArea)
 }
 
-const fadesOf = (one: Stage): { fadeIn: number; fadeOut: number } => {
-  const task = taskIn(one.loop, FADED_UID)
-  return { fadeIn: task.grs?.startSlopeCalendarDays ?? 0, fadeOut: task.grs?.finishSlopeCalendarDays ?? 0 }
+const slopesOf = (one: Stage): { startSlope: number; finishSlope: number } => {
+  const task = taskIn(one.loop, SLOPED_UID)
+  return { startSlope: task.grs?.startSlopeCalendarDays ?? 0, finishSlope: task.grs?.finishSlopeCalendarDays ?? 0 }
 }
 
 function selectedTask(document: ReturnType<typeof benchDocument>): Stage {
   const one = stage(document)
   pressAndRelease(one, handleAt(one, 'GA-9'))
-  expect(frameOf(one.loop).geometry.tasks.find((each) => each.taskUid === FADED_UID)?.fadeHandles.length, 'premise: FR-075 gives the selected Task its points').toBeGreaterThan(0)
+  expect(frameOf(one.loop).geometry.tasks.find((each) => each.taskUid === SLOPED_UID)?.slopeHandles.length, 'premise: FR-075 gives the selected Task its points').toBeGreaterThan(0)
   return one
 }
 
@@ -73,30 +73,30 @@ describe('FD-6 -- the manuscript these cases are driven by', () => {
 
 describe(`FD-6 -- ${FD_6_IV_12_AGREES.slice(-40)}`, () => {
   // Spec: IMPS-1586
-  it('pulling the fade-in point (GA-7) as far as it goes lands, and the two fades together still fit the span', () => {
+  it('pulling the start-slope point (GA-7) as far as it goes lands, and the two slopes together still fit the span', () => {
     const one = selectedTask(documentWith(1, KEPT_END_DAYS))
-    expect(fadesOf(one), 'premise: the document starts in range').toEqual({ fadeIn: 1, fadeOut: KEPT_END_DAYS })
+    expect(slopesOf(one), 'premise: the document starts in range').toEqual({ startSlope: 1, finishSlope: KEPT_END_DAYS })
     const handle = handleAt(one, 'GA-7')
     dragTo(one, handle, handle.x + frameOf(one.loop).pxPerDay * 9)
-    const after = fadesOf(one)
-    expect(after.fadeIn, `${FD_6_IV_12_AGREES} -- the pull was refused, the fade-in did not move`).toBeGreaterThan(1)
-    expect(after.fadeIn + after.fadeOut, 'IV-12: the sum does not exceed the span').toBeLessThanOrEqual(SPAN_DAYS_AT_MOST)
+    const after = slopesOf(one)
+    expect(after.startSlope, `${FD_6_IV_12_AGREES} -- the pull was refused, the start-slope did not move`).toBeGreaterThan(1)
+    expect(after.startSlope + after.finishSlope, 'IV-12: the sum does not exceed the span').toBeLessThanOrEqual(SPAN_DAYS_AT_MOST)
   })
 
-  it('pulling the fade-out point (GA-8) as far as it goes lands, and the two fades together still fit the span', () => {
+  it('pulling the finish-slope point (GA-8) as far as it goes lands, and the two slopes together still fit the span', () => {
     const one = selectedTask(documentWith(KEPT_END_DAYS, 1))
-    expect(fadesOf(one), 'premise: the document starts in range').toEqual({ fadeIn: KEPT_END_DAYS, fadeOut: 1 })
+    expect(slopesOf(one), 'premise: the document starts in range').toEqual({ startSlope: KEPT_END_DAYS, finishSlope: 1 })
     const handle = handleAt(one, 'GA-8')
     dragTo(one, handle, handle.x - frameOf(one.loop).pxPerDay * 9)
-    const after = fadesOf(one)
-    expect(after.fadeOut, `${FD_6_IV_12_AGREES} -- the pull was refused, the fade-out did not move`).toBeGreaterThan(1)
-    expect(after.fadeIn + after.fadeOut, 'IV-12: the sum does not exceed the span').toBeLessThanOrEqual(SPAN_DAYS_AT_MOST)
+    const after = slopesOf(one)
+    expect(after.finishSlope, `${FD_6_IV_12_AGREES} -- the pull was refused, the finish-slope did not move`).toBeGreaterThan(1)
+    expect(after.startSlope + after.finishSlope, 'IV-12: the sum does not exceed the span').toBeLessThanOrEqual(SPAN_DAYS_AT_MOST)
   })
 
   it('a pull that stays inside what the span leaves lands at the day pulled to (control)', () => {
     const one = selectedTask(documentWith(1, KEPT_END_DAYS))
     const handle = handleAt(one, 'GA-7')
     dragTo(one, handle, handle.x + frameOf(one.loop).pxPerDay * 2)
-    expect(fadesOf(one).fadeIn, 'control: two days further than the one it began with').toBe(3)
+    expect(slopesOf(one).startSlope, 'control: two days further than the one it began with').toBe(3)
   })
 })

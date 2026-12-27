@@ -1,4 +1,4 @@
-// DFC-3703 spec-only cases: FR-075 table T-456 (IMPS-1907, IMPS-1908) -- emptying the PR-14 fade field sets the end back to unset.
+// DFC-3703 spec-only cases: FR-075 table T-456 (IMPS-1907, IMPS-1908) -- emptying the PR-14 slope field sets the end back to unset.
 
 import { describe, expect, it } from 'vitest'
 
@@ -11,7 +11,7 @@ import { commandsOf, controlsOf, documentOf, fieldOf, panelOf, taskItem, taskOf 
 const DEFAULT_TASK_GROUP_NAME = 'Task group'
 
 const UID = 7
-const FADED = documentOf({
+const SLOPED = documentOf({
   tasks: [
     taskOf(UID, {
       start: '2026-04-06T00:00:00',
@@ -21,14 +21,14 @@ const FADED = documentOf({
   ],
 })
 
-const fadeKeys = (): readonly PropertyFieldKey[] =>
-  controlsOf({ ...panelOf(FADED, taskItem(UID)), fields: [fieldOf(panelOf(FADED, taskItem(UID)), 'PR-14')] }).map((one) => one.key)
+const slopeKeys = (): readonly PropertyFieldKey[] =>
+  controlsOf({ ...panelOf(SLOPED, taskItem(UID)), fields: [fieldOf(panelOf(SLOPED, taskItem(UID)), 'PR-14')] }).map((one) => one.key)
 
 // Why: the commit goes through the panel's translator and the edit, as a person's Enter does; the stored Task is read back.
 const committed = (key: PropertyFieldKey | undefined, text: string): Task => {
   if (key === undefined) throw new Error('premise: the entrance is drawn')
-  let document = FADED
-  for (const command of commandsOf(FADED, { row: 'PR-14', key, text })) {
+  let document = SLOPED
+  for (const command of commandsOf(SLOPED, { row: 'PR-14', key, text })) {
     const result = editTask(document, command as never, DEFAULT_TASK_GROUP_NAME)
     if (!result.ok) throw new Error(`the commit was refused: ${JSON.stringify(result.refusals)}`)
     document = result.document
@@ -40,7 +40,7 @@ const committed = (key: PropertyFieldKey | undefined, text: string): Task => {
 
 describe('T-456 IMPS-1907 / IMPS-1908 -- the PR-14 field emptied and committed writes null, not 0', () => {
   it('premise: PR-14 shows two entrances, the fade in and the fade out', () => {
-    expect(fadeKeys()).toHaveLength(2)
+    expect(slopeKeys()).toHaveLength(2)
   })
 
   // Spec: IMPS-1907, IMPS-1908
@@ -48,14 +48,14 @@ describe('T-456 IMPS-1907 / IMPS-1908 -- the PR-14 field emptied and committed w
     [0, 'startSlopeCalendarDays', 'finishSlopeCalendarDays', 5],
     [1, 'finishSlopeCalendarDays', 'startSlopeCalendarDays', 3],
   ] as const)('IMPS-1907 / IMPS-1908: entrance %i emptied leaves %s unset (null), the other end as it was', (index, emptied, kept, keptValue) => {
-    const grs = committed(fadeKeys()[index], '').grs as unknown as Readonly<Record<string, unknown>>
+    const grs = committed(slopeKeys()[index], '').grs as unknown as Readonly<Record<string, unknown>>
     expect(grs[emptied] ?? null, `${emptied} reads null`).toBeNull()
     expect(grs[kept]).toBe(keptValue)
   })
 
   // Spec: IMPS-1908
   it('IMPS-1908: a field committed as "0" stores the explicit 0, unlike the emptied one', () => {
-    const grs = committed(fadeKeys()[0], '0').grs as unknown as Readonly<Record<string, unknown>>
+    const grs = committed(slopeKeys()[0], '0').grs as unknown as Readonly<Record<string, unknown>>
     expect(grs['startSlopeCalendarDays']).toBe(0)
   })
 })

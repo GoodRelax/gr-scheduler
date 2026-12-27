@@ -471,7 +471,7 @@ test('DFC-720: Ctrl+S on a document opened from MSPDI writes GRS JSON and never 
 })
 
 // Spec: EX-3, EX-6, RS-77, RS-15, RS-96, IMPS-2022, SCN-76, IMPS-1126
-test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-96), a progress edit on a file with work (RS-77), no free fade frame (RS-15)', async () => {
+test('DFC-557: MSPDI reading and writing tell what the reader and writer report -- an unreadable file (RS-96), a progress edit on a file with work (RS-77), no free slope frame (RS-15)', async () => {
   const before = await documentText()
   await openFile('press-557-broken.xml', '<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/project"><Tasks><Task></Project>')
   const toldBroken = await shownNow()
@@ -498,20 +498,20 @@ test('DFC-557: MSPDI reading and writing tell what the reader and writer report 
   const frame = (fieldId: number, name: string, alias: string): string =>
     `<ExtendedAttribute><FieldID>${fieldId}</FieldID><FieldName>${name}</FieldName><ElemType>20</ElemType><CFType>5</CFType><Alias>${alias}</Alias></ExtendedAttribute>`
   const held = `<ExtendedAttributes>${frame(188743767, 'Number1', 'theirOne')}${frame(188743768, 'Number2', 'theirTwo')}</ExtendedAttributes>`
-  await openFile('press-557-frames.xml', mspdi(mspdiTask(51, 'Fade task'), { extra: held }))
-  expect(await taskNames(), 'premise: the MSPDI with held frames opened').toEqual(['Fade task'])
-  const faded = await page.evaluate(() => {
+  await openFile('press-557-frames.xml', mspdi(mspdiTask(51, 'Slope task'), { extra: held }))
+  expect(await taskNames(), 'premise: the MSPDI with held frames opened').toEqual(['Slope task'])
+  const sloped = await page.evaluate(() => {
     const api = (window as any).grSchedulerAgentApi
     return api.applyCommands({ expectedStamp: api.readStamp(), commands: [{ type: 'editTask', taskUid: 51, set: { grs: { startSlopeCalendarDays: 2 } } }] }).isAccepted
   })
-  expect(faded, 'premise: the fade edit was accepted').toBe(true)
+  expect(sloped, 'premise: the slope edit was accepted').toBe(true)
   await dismissAll()
   await resetSeen()
   const frameXml = (await writeOut('IO-1')).text
   expect(frameXml, 'EX-6: the frames of the import source were overwritten').toContain('theirOne')
   expect(frameXml, 'EX-6: the frames of the import source were overwritten').toContain('theirTwo')
-  expect(frameXml, 'EX-6: no free frame, yet the fade was written').not.toContain('startSlopeCalendarDays')
-  await expect.poll(seen, { timeout: 5_000, message: 'EX-6: the fade that was not written was not told (RS-15)' }).toContain(reason('RS-15').text.en)
+  expect(frameXml, 'EX-6: no free frame, yet the slope was written').not.toContain('startSlopeCalendarDays')
+  await expect.poll(seen, { timeout: 5_000, message: 'EX-6: the slope that was not written was not told (RS-15)' }).toContain(reason('RS-15').text.en)
 })
 
 // Spec: AT-82, WC-4, WC-5, FR-088

@@ -252,7 +252,7 @@ test.describe(`FR-075 (MUST): ${FR_075_COLORS.slice(-40)}`, () => {
       /** @purity semi-pure-mutable */
       const handles = async (): Promise<{ fill: string; stroke: string }[]> =>
         opened.page.evaluate(() =>
-          [...document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure="task-2-fade-handle"]')].map((one) => ({
+          [...document.querySelectorAll('[data-role="Schedule Canvas"] svg [data-figure="task-2-slope-handle"]')].map((one) => ({
             fill: one.getAttribute('fill') ?? '',
             stroke: one.getAttribute('stroke') ?? '',
           })),

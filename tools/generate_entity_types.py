@@ -1547,7 +1547,7 @@ STORED_WHERE_IT_STANDS = []
 NOT_STORED_TARGETS = {
     # ⭐ THE 41 VALUES OF TABLE T-266, AND NOT THE THREE THAT STOOD HERE
     # (CR-430). S-90 .. S-92 held ONE plan margin, ONE actual margin and ONE
-    # fade square for every shape at once; FR-104 (MUST) now gives each of the
+    # slope square for every shape at once; FR-104 (MUST) now gives each of the
     # 22 grab areas its own row so that widening one target's margin moves no
     # other target's -- so the constant carries the rows table T-266 names,
     # in the order that table states them (GA-1 .. GA-22, outer / inner /
@@ -2229,7 +2229,7 @@ NOT_STORED_TARGETS = {
     # ⭐ THE FOUR NEW ROWS JOIN S-249 RATHER THAN OPENING A CONSTANT OF THEIR
     # OWN, because the subject is the one table T-269 names -- the shapes the
     # tool hands the host. S-249 is the side of PK-1 / PK-2 / PK-4, S-294 the
-    # fade triangle PK-3, S-295 the two circle diameters PK-5 / PK-6, S-296 the
+    # slope triangle PK-3, S-295 the two circle diameters PK-5 / PK-6, S-296 the
     # resume arrow PK-9 and S-297 the one border every picture is drawn with.
     # ⛔ The name is kept as it stands: renaming a published constant is a
     # separate decision from carrying rows, and check 30 counts these names
@@ -2504,7 +2504,7 @@ COLOR_TARGETS = {
                          # CR-605: the non-working day shade (OD-5 of table T-343, FR-054).
                          'S-450',
                          # CR-683: the link ink, measured on the ground by CF-5 of table
-                         # T-366, and the fade grab point's face and rim (FR-075).
+                         # T-366, and the slope grab point's face and rim (FR-075).
                          'S-503', 'S-527', 'S-528',
                          # CR-731: the ring on the tasks related to a fix-proposal row
                          # (RW-13): SJ-10's ring in its own color, without the ripple.

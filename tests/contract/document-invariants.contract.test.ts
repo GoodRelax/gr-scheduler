@@ -394,7 +394,7 @@ const BREACH: Readonly<Record<string, () => DocumentUnderTest>> = {
     return withSchedule({ tasks: [unfinished as unknown as Task, TASK_B] })
   },
 
-  // Why: the fades overshoot the span by two orders of magnitude, so no reading of the span
+  // Why: the slopes overshoot the span by two orders of magnitude, so no reading of the span
   // (calendar or working days, ends counted or not) leaves them inside it.
   'IV-12': () =>
     withSchedule({

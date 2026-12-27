@@ -224,28 +224,28 @@ test.describe('B3 -- MSPDI and GRS JSON exports on the shipped build', () => {
   })
 
   // Spec: EX-16, EX-6, EX-8, FR-021, NR-6
-  test('DFC-563: an unedited MSPDI with a fade between two ExtendedAttributes writes them back in the same order', async () => {
+  test('DFC-563: an unedited MSPDI with a slope between two ExtendedAttributes writes them back in the same order', async () => {
     const frame = CUSTOM_FIELDS.frames[0]!
     let text = readSample(SMALL)
-    // Why: the definition side carries the roster Alias, which is how EX-6 tells the fade frame.
+    // Why: the definition side carries the roster Alias, which is how EX-6 tells the slope frame.
     text = text.replace(
       '</ExtendedAttributes>',
       '  <ExtendedAttribute>\n      <FieldID>' + frame.fieldId + '</FieldID>\n      <FieldName>' + frame.name.replace('pjCustomTask', '') + '</FieldName>\n      <Alias>' + frame.alias + '</Alias>\n    </ExtendedAttribute>\n  </ExtendedAttributes>',
     )
-    // Why: task UID 6 carries Text1 then Text2; the fade value goes between them.
+    // Why: task UID 6 carries Text1 then Text2; the slope value goes between them.
     const task6 = /<Task>\s*<UID>6<\/UID>[\s\S]*?<\/Task>/.exec(text)![0]
-    const withFade = task6.replace(
+    const withSlope = task6.replace(
       /(<ExtendedAttribute>\s*<FieldID>188743731<\/FieldID>[\s\S]*?<\/ExtendedAttribute>)/,
       '$1\n      <ExtendedAttribute>\n        <FieldID>' + frame.fieldId + '</FieldID>\n        <Value>3</Value>\n      </ExtendedAttribute>',
     )
-    text = text.replace(task6, withFade)
+    text = text.replace(task6, withSlope)
     const sourceOrder = (await tasksOf(page, text)).find((t) => t.uid === '6')!.extended
-    expect(sourceOrder, 'premise: the file holds three ExtendedAttributes, the fade in the middle').toEqual(['188743731', String(frame.fieldId), '188743734'])
-    await openMspdi(page, 'fade-between.xml', text)
+    expect(sourceOrder, 'premise: the file holds three ExtendedAttributes, the slope in the middle').toEqual(['188743731', String(frame.fieldId), '188743734'])
+    await openMspdi(page, 'slope-between.xml', text)
     const read = (await readDoc(page)).scheduleData.tasks.find((t) => t['uid'] === 6)
-    expect(read?.['grs']?.[frame.alias], 'EX-6: the fade frame is read into its column').toBe(3)
+    expect(read?.['grs']?.[frame.alias], 'EX-6: the slope frame is read into its column').toBe(3)
     const written = await writeOut(page, 'IO-1')
-    expect((await tasksOf(page, written.text)).find((t) => t.uid === '6')?.extended, 'EX-16: the fade value goes back where it was').toEqual(sourceOrder)
+    expect((await tasksOf(page, written.text)).find((t) => t.uid === '6')?.extended, 'EX-16: the slope value goes back where it was').toEqual(sourceOrder)
     expect(await mspdiDifferences(page, text, written.text), 'FR-021: equal after normalization').toEqual([])
   })
 

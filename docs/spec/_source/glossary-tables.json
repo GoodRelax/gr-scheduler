@@ -1972,9 +1972,9 @@
      "group": {
       "ja": "表示の切り替え"
      },
-     "name": "`importSequence`",
+     "name": "`mspdiImportCount`",
      "japanese": {
-      "ja": "インポートの連番"
+      "ja": "MSPDI のインポート回数"
      }
     },
     {
@@ -2072,7 +2072,7 @@
      "group": {
       "ja": "スロープ"
      },
-     "name": "`{written:fadeHandleHalfPx}`",
+     "name": "`{written:slopeHandleHalfPx}`",
      "japanese": {
       "ja": "スロープハンドルの半辺"
      }
@@ -2082,7 +2082,7 @@
      "group": {
       "ja": "スロープ"
      },
-     "name": "`{written:fadeHandleStrokePx}`",
+     "name": "`{written:slopeHandleStrokePx}`",
      "japanese": {
       "ja": "スロープハンドルの枠線"
      }

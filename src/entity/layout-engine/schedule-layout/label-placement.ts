@@ -36,7 +36,7 @@ export function hasUndecidedResume(task: Task, shapeKind: ShapeKind): boolean {
 export function labelReferenceOf(
   shapeKind: ShapeKind,
   plan: { readonly x: number; readonly width: number },
-  fade: { readonly fadeIn: number; readonly fadeOut: number },
+  slope: { readonly startSlope: number; readonly finishSlope: number },
   actual: { readonly x: number; readonly width: number } | null,
   settings: DrawnSettings,
 ): LabelReference {
@@ -46,7 +46,7 @@ export function labelReferenceOf(
     const flat = { x: plan.x, width: plan.width }
     return sideways
       ? { ...flat, fitWidth: plan.width, nameFloor: plan.x }
-      : { ...flat, fitWidth: plan.width - fade.fadeIn - fade.fadeOut, nameFloor: plan.x + fade.fadeIn }
+      : { ...flat, fitWidth: plan.width - slope.startSlope - slope.finishSlope, nameFloor: plan.x + slope.startSlope }
   }
   const band = sideways
     ? { x: actual.x - side / 2, width: side }

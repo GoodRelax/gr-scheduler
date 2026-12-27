@@ -324,15 +324,15 @@ describe('CR-904 / IMPS-2089, IMPS-2090 -- the hidden sides and the place kept',
   })
 
   // Spec: IMPS-2089, IMPS-2087, S-138, S-235
-  it('the fade is S-138 times S-235 wide, a mask over the row (no element to press), and the row draws no scrollbar', () => {
+  it('the slope is S-138 times S-235 wide, a mask over the row (no element to press), and the row draws no scrollbar', () => {
     const css = headerCommandsCss(ROW)
-    const fadePx = chromeScaledPx(NOT_STORED_ICON_SIZES['S-138'])
+    const slopePx = chromeScaledPx(NOT_STORED_ICON_SIZES['S-138'])
     expect(css).toContain(`[data-role="${ROW}"]{scrollbar-width:none;}`)
     expect(css).toContain(`[data-role="${ROW}"]::-webkit-scrollbar{display:none;}`)
     const before = new RegExp(`\\[data-role="${ROW}"\\]\\[${HIDDEN_BEFORE_MARK}\\]\\{-webkit-mask-image:linear-gradient\\(to right,transparent,#000 ([0-9.]+)px\\)`).exec(css)
     const after = new RegExp(`\\[data-role="${ROW}"\\]\\[${HIDDEN_AFTER_MARK}\\]\\{-webkit-mask-image:linear-gradient\\(to left,transparent,#000 ([0-9.]+)px\\)`).exec(css)
-    expect(Number(before?.[1])).toBeCloseTo(fadePx, 6)
-    expect(Number(after?.[1])).toBeCloseTo(fadePx, 6)
+    expect(Number(before?.[1])).toBeCloseTo(slopePx, 6)
+    expect(Number(after?.[1])).toBeCloseTo(slopePx, 6)
   })
 
   // Spec: IMPS-2090, IMPS-2087

@@ -34,7 +34,7 @@ B  docs/spec だけを読んで試験を書く。A の本体ロジックは読�
 | 場合 | 形 | 例 |
 |---|---|---|
 | 表の行・要求を確かめる件 | `<ID>: <期待する結果>` | `AV-19: a delayed task is a row keyed by its task uid` |
-| 前提か操作が結果を読むのに要る件 | `<ID>: <前提・操作> <期待する結果>` | `IMPS-1587: a fade-out point pulled less than the S-208 distance still moves by the days it crossed` |
+| 前提か操作が結果を読むのに要る件 | `<ID>: <前提・操作> <期待する結果>` | `IMPS-1587: a finish-slope point pulled less than the S-208 distance still moves by the days it crossed` |
 | シナリオの件 | 題の頭にシナリオの ID、末尾にタグ（仕様の 8.1） | `SCN-3 UC-001 … @UC-001.OK` |
 
 - ⭐ 名は英語で ASCII（規則 03 の 5 節）。`GIVEN … WHEN … THEN …` の形で書いた件も、`<ID>:` で始まれば同じ形に数える

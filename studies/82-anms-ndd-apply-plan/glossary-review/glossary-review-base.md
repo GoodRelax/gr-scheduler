@@ -244,8 +244,8 @@
 | 207 | `planActualGuideWeight` | planActualGuideWeight | planActualGuideWeight |  | そのほかの描く値 | The thickness of the Plan-Actual Guide Line. |
 | 208 | `planActualGuidePattern` | planActualGuidePattern | planActualGuidePattern |  | そのほかの描く値 | The dash pattern of the Plan-Actual Guide Line. |
 | 209 | `planActualGuideColor` | planActualGuideColor | planActualGuideColor |  | そのほかの描く値 | The color of the Plan-Actual Guide Line. |
-| 210 | `fadeHandleHalfPx` | fadeHandleHalfPx | fadeHandleHalfPx |  | そのほかの描く値 | Half the side of the Slope Handle in pixels. |
-| 211 | `fadeHandleStrokePx` | fadeHandleStrokePx | fadeHandleStrokePx |  | そのほかの描く値 | The frame thickness of the Slope Handle in pixels. |
+| 210 | `slopeHandleHalfPx` | slopeHandleHalfPx | slopeHandleHalfPx |  | そのほかの描く値 | Half the side of the Slope Handle in pixels. |
+| 211 | `slopeHandleStrokePx` | slopeHandleStrokePx | slopeHandleStrokePx |  | そのほかの描く値 | The frame thickness of the Slope Handle in pixels. |
 | 212 | `appHeaderMaxHeight` | appHeaderMaxHeight | appHeaderMaxHeight |  | そのほかの描く値 | The largest height of the App Header. |
 | 213 | `watermarkOpacity` | watermarkOpacity | watermarkOpacity |  | そのほかの描く値 | The opacity of the watermark. |
 | 214 | `iconHintDelayMs` | iconHintDelayMs | iconHintDelayMs |  | そのほかの描く値 | How long the pointer rests on an icon before its explanation appears, in milliseconds. |
@@ -489,7 +489,7 @@
 | 452 | `aiAgent` | AI Agent | AI エージェント |  | Agent API そのもの | AI Agent: a program, driven by an AI model, that calls the Agent API of GRS to read and edit the open document for a person. It is the caller; GRS holds no AI. |
 | 453 | `aiApp` | AI App | AI のアプリ |  | Agent API そのもの | AI App: the application in which a person talks with an AI, outside GRS. A person may hand it a picture of a schedule, and it may host an AI agent that calls the Agent API. GRS does not talk to it except through that agent. |
 
-## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（23 語）
+## 仕様の表（`tbl-glossary.md`）と辞書で名が違う語（22 語）
 
 辞書の名は持ち主が裁定した名か、レビューで量る名である。裁定した名は CR-855 が改名の手順で仕様へ当てる。
 
@@ -511,7 +511,6 @@
 | K-75 | `isAssigneeLabelVisible` | `isAssigneeVisible` | Assignee Label | 担当ラベル | JDG-3781 JDG-3807 |
 | K-83 | `isTaskGroupGridLinesVisible` | `isGroupGridLinesVisible` | Task Group Grid Lines | タスクグループ罫線 | JDG-3519 JDG-3781 JDG-3807 JDG-3745 |
 | K-73 | `taskPlacementDirection` | `stackDirection` | Task Placement Direction | タスク配置方向 | JDG-3781 JDG-3807 JDG-3913 JDG-3916 |
-| K-86 | `mspdiImportCount` | `importSequence` | mspdiImportCount | mspdiImportCount | JDG-3556 JDG-3605 JDG-3618 JDG-3627 JDG-3807 |
 | U-45 | `grsType` | `GoodRelax Scheduler` | GRS | GRS | JDG-3524 |
 | U-49 | `resourceListWindow` | `Resource List` | Resource List Window | 担当リストウィンドウ | JDG-3356 |
 | U-66 | `delayDiagnosisReportWindow` | `Delay Diagnosis Report` | Delay Diagnosis Report Window | 遅延診断レポートウィンドウ | JDG-3512 JDG-3698 |
@@ -594,7 +593,7 @@
 | K-78 | `isProgressMarkerVisible` | `isProgressStatusMarkVisible`: `isProgressStatusMarkVisible` |
 | K-84 | `isBaselineVisible` | `isBaselineOutlineVisible`: `Baseline` |
 | K-125 | `displayScale` | `displayScaleRatio`: `displayScaleRatio` |
-| K-86 | `importSequence` | `mspdiImportCount`: `mspdiImportCount` |
+| K-86 | `mspdiImportCount` | `mspdiImportCount`: `mspdiImportCount` |
 | K-141 | `fitSpanStart` | `fitDayRange`: `fitDayRange` |
 | K-141 | `fitSpanFinish` | `fitDayRange`: `fitDayRange` |
 | K-142 | `isFitSpanFixed` | `fitDayRangeType`: `type` |

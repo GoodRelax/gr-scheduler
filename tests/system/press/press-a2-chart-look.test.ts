@@ -376,7 +376,7 @@ const taskPoint = (): Promise<{ x: number; y: number; uid: string } | null> =>
   })
 
 // Spec: S-527, S-528, FR-075
-const fadeColours = async (): Promise<{ fill: Rgba; stroke: Rgba; plan: Rgba; ground: Rgba; uid: string } | null> => {
+const slopeColours = async (): Promise<{ fill: Rgba; stroke: Rgba; plan: Rgba; ground: Rgba; uid: string } | null> => {
   const at = await taskPoint()
   if (at === null) return null
   await page.mouse.move(at.x, at.y)
@@ -384,7 +384,7 @@ const fadeColours = async (): Promise<{ fill: Rgba; stroke: Rgba; plan: Rgba; gr
   await page.mouse.up()
   await settle(page)
   const read = await page.evaluate((uid: string) => {
-    const handle = document.querySelector(`[data-figure="task-${uid}-fade-handle"]`)
+    const handle = document.querySelector(`[data-figure="task-${uid}-slope-handle"]`)
     const shape = (handle?.matches('rect, path, polygon') ? handle : handle?.querySelector('rect, path, polygon')) as Element | null
     const plan = document.querySelector(`[data-figure="task-${uid}-plan"]`) as Element
     const planShape = [plan, ...plan.querySelectorAll('*')].find((one) => getComputedStyle(one).stroke !== 'none') as Element
@@ -396,12 +396,12 @@ const fadeColours = async (): Promise<{ fill: Rgba; stroke: Rgba; plan: Rgba; gr
   return { fill: await rgbaOf(read.fill), stroke: await rgbaOf(read.stroke), plan: await rgbaOf(read.plan), ground: await groundColour(), uid: at.uid }
 }
 
-test('DFC-729: the fade handles are filled with the ground S-146 and edged with the plan outline S-156, in the light and the dark theme', async () => {
+test('DFC-729: the slope handles are filled with the ground S-146 and edged with the plan outline S-156, in the light and the dark theme', async () => {
   const lines: string[] = []
   for (const dark of [false, true]) {
     await setDark(dark)
-    const read = await fadeColours()
-    expect(read, 'premise: a selected task shows its fade handles').not.toBeNull()
+    const read = await slopeColours()
+    expect(read, 'premise: a selected task shows its slope handles').not.toBeNull()
     if (read === null) continue
     lines.push(`${dark ? 'dark' : 'light'} task ${read.uid}: handle fill ${fmt(read.fill)} (ground ${fmt(read.ground)}), handle edge ${fmt(read.stroke)} (its plan outline ${fmt(read.plan)})`)
     expect(sameColour(read.fill, read.ground), `${dark ? 'dark' : 'light'}: S-527 = S-146`).toBe(true)

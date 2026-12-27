@@ -348,16 +348,16 @@ const FD_5_ZERO_FLAT = '`GRS` は、スロープの日数が 0 の矢羽根の�
 interface Ends {
   readonly startNotch: number
   readonly endTip: number
-  readonly fadeInPx: number
-  readonly fadeOutPx: number
+  readonly startSlopePx: number
+  readonly finishSlopePx: number
 }
 
-// Why: an unset fade is an absent key (AT-40 / AT-41 are optional); the style is a chevron with the default paint.
-function chevronEnds(fadeInDays: number | null, fadeOutDays: number | null): Ends {
+// Why: an unset slope is an absent key (AT-40 / AT-41 are optional); the style is a chevron with the default paint.
+function chevronEnds(startSlopeDays: number | null, finishSlopeDays: number | null): Ends {
   const grs = {
     style: { ...blankTaskStyle(false), taskShape: 'chevron' },
-    ...(fadeInDays === null ? {} : { startSlopeCalendarDays: fadeInDays }),
-    ...(fadeOutDays === null ? {} : { finishSlopeCalendarDays: fadeOutDays }),
+    ...(startSlopeDays === null ? {} : { startSlopeCalendarDays: startSlopeDays }),
+    ...(finishSlopeDays === null ? {} : { finishSlopeCalendarDays: finishSlopeDays }),
   }
   const document = documentOf([{ name: 'Alpha', start: '2026-04-06', finish: '2026-05-29', part: { grs } }])
   const built = bench(document)
@@ -376,8 +376,8 @@ function chevronEnds(fadeInDays: number | null, fadeOutDays: number | null): End
   return {
     startNotch: notch - Math.min(...offMid),
     endTip: tip - Math.max(...offMid),
-    fadeInPx: placement.fadeInPx,
-    fadeOutPx: placement.fadeOutPx,
+    startSlopePx: placement.startSlopePx,
+    finishSlopePx: placement.finishSlopePx,
   }
 }
 
@@ -389,28 +389,28 @@ describe('FD-5 (table T-012a) -- the chevron ends', () => {
     expect(REQUIREMENTS).toContain(FD_5_ZERO_FLAT)
   })
 
-  it('FD-5: 開始側の切り込みの深さを fadeIn に -- and the end tip keeps the plain depth', () => {
+  it('FD-5: 開始側の切り込みの深さを startSlope に -- and the end tip keeps the plain depth', () => {
     // Spec: FD-5
     const plain = chevronEnds(null, null)
-    const faded = chevronEnds(4, null)
-    expect(faded.fadeInPx, 'premise: the fade is wider than the plain notch').not.toBeCloseTo(plain.startNotch, 1)
-    expect(faded.startNotch).toBeCloseTo(faded.fadeInPx, 2)
-    expect(faded.endTip, `${FD_5_MUST_NOT} / ${FD_5_UNSET_END}`).toBeCloseTo(plain.endTip, 2)
+    const sloped = chevronEnds(4, null)
+    expect(sloped.startSlopePx, 'premise: the slope is wider than the plain notch').not.toBeCloseTo(plain.startNotch, 1)
+    expect(sloped.startNotch).toBeCloseTo(sloped.startSlopePx, 2)
+    expect(sloped.endTip, `${FD_5_MUST_NOT} / ${FD_5_UNSET_END}`).toBeCloseTo(plain.endTip, 2)
   })
 
-  it('FD-5: 終了側の先端の深さを fadeOut に -- and the start notch keeps the plain depth', () => {
+  it('FD-5: 終了側の先端の深さを finishSlope に -- and the start notch keeps the plain depth', () => {
     // Spec: FD-5
     const plain = chevronEnds(null, null)
-    const faded = chevronEnds(null, 4)
-    expect(faded.endTip).toBeCloseTo(faded.fadeOutPx, 2)
-    expect(faded.startNotch, `${FD_5_MUST_NOT} / ${FD_5_UNSET_END}`).toBeCloseTo(plain.startNotch, 2)
+    const sloped = chevronEnds(null, 4)
+    expect(sloped.endTip).toBeCloseTo(sloped.finishSlopePx, 2)
+    expect(sloped.startNotch, `${FD_5_MUST_NOT} / ${FD_5_UNSET_END}`).toBeCloseTo(plain.startNotch, 2)
   })
 
-  it('FD-5: 2 つの端は別々 -- both fades set, each end takes its own length', () => {
+  it('FD-5: 2 つの端は別々 -- both slopes set, each end takes its own length', () => {
     // Spec: FD-5
-    const faded = chevronEnds(2, 6)
-    expect(faded.startNotch).toBeCloseTo(faded.fadeInPx, 2)
-    expect(faded.endTip).toBeCloseTo(faded.fadeOutPx, 2)
+    const sloped = chevronEnds(2, 6)
+    expect(sloped.startNotch).toBeCloseTo(sloped.startSlopePx, 2)
+    expect(sloped.endTip).toBeCloseTo(sloped.finishSlopePx, 2)
   })
 })
 

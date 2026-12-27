@@ -171,7 +171,7 @@ function bandOfTask(drawn: TaskGeometry): Box | null {
       y1: dummy.ink.y + dummy.ink.height,
     })
   }
-  for (const point of drawn.fadeHandles) parts.push({ x0: point.x, x1: point.x, y0: point.y, y1: point.y })
+  for (const point of drawn.slopeHandles) parts.push({ x0: point.x, x1: point.x, y0: point.y, y1: point.y })
   const resume = resumeBoxOf(drawn)
   if (resume !== null) parts.push(resume)
   if (parts.length === 0) return null

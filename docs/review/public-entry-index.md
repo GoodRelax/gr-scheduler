@@ -678,7 +678,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `selectionWithinDrawn` | entry | function | `src/entity/layout-engine/item-hit-area/drawn-selection.ts#selectionWithinDrawn` | PI-7 | 選択から、幾何に描かれていないタスクを外した選択を答える。 |
 | `selectionWithinPlacedTaskGroups` | entry | function | `src/entity/layout-engine/item-hit-area/drawn-selection.ts#selectionWithinPlacedTaskGroups` | PI-7 | `selectionWithinDrawn` の答えに、表 T-023c が名指さないタスクグループ —— ピン止めの帯に入りきらないタスクグループ（`FR-098`）と、段数の安全弁（表 T-014 の `ST-7`）が置かなかったタスクグループ —— のタスクを戻した選択を答える。 |
 | `Span` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#Span` | -- | type Span = { readonly from: number; readonly to: number } |
-| `TypeName` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#TypeName` | -- | type TypeName = \| 'fade' \| 'markerOutside' \| 'resume' \| 'dummy' \| 'actualEnd' \| 'dependencyContinuation' \| 'dependency' \| 'planEnd' \| 'markerInside' \| 'miles... |
+| `TypeName` | entry | type | `src/entity/layout-engine/item-hit-area/item-hit-area.ts#TypeName` | -- | type TypeName = \| 'slope' \| 'markerOutside' \| 'resume' \| 'dummy' \| 'actualEnd' \| 'dependencyContinuation' \| 'dependency' \| 'planEnd' \| 'markerInside' \| 'mile... |
 | `pulledLabelBoxesOf` | file only | function | `src/entity/layout-engine/item-hit-area/pulled-label-hit.ts#pulledLabelBoxesOf` | -- | function pulledLabelBoxesOf(task: TaskGeometry, sizes: GrabSizes): readonly ScreenRect[] |
 | `pulledLabelHitOf` | file only | function | `src/entity/layout-engine/item-hit-area/pulled-label-hit.ts#pulledLabelHitOf` | -- | function pulledLabelHitOf(geometry: DrawnGeometry, sizes: GrabSizes, x: number, y: number): Hit \| null |
 | `cutShape` | file only | function | `src/entity/layout-engine/item-hit-area/task-grab-regions.ts#cutShape` | -- | function cutShape(shape: TaskShape, cut: BandCut): TaskShape |
@@ -917,7 +917,6 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ImportRefusal` | entry | type | `src/use-case/import-document/import-document.ts#ImportRefusal` | PI-10 | 型。 |
 | `ImportReport` | entry | interface | `src/use-case/import-document/import-document.ts#ImportReport` | PI-10 | 型。 |
 | `ImportRequest` | entry | interface | `src/use-case/import-document/import-document.ts#ImportRequest` | PI-10 | 型。 |
-| `importSequenceOf` | entry | function | `src/use-case/import-document/import-document.ts#importSequenceOf` | -- | function importSequenceOf(document: Document): number |
 | `IncomingPlan` | entry | type | `src/use-case/import-document/import-document.ts#IncomingPlan` | -- | type IncomingPlan = \| { readonly kind: 'carried'; readonly currentTaskUid: number } \| { readonly kind: 'candidate'; readonly currentTaskUid: number } \| { rea... |
 | `indexBy` | entry | function | `src/use-case/import-document/import-document.ts#indexBy` | -- | function indexBy<T, K>(rows: readonly T[], keyOf: (row: T) => K): Map<K, T> |
 | `MergeCandidate` | entry | interface | `src/use-case/import-document/import-document.ts#MergeCandidate` | -- | interface MergeCandidate |
@@ -925,6 +924,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `MergeLists` | entry | interface | `src/use-case/import-document/import-document.ts#MergeLists` | -- | interface MergeLists |
 | `mergeListsBothOf` | entry | function | `src/use-case/import-document/import-document.ts#mergeListsBothOf` | -- | function mergeListsBothOf(request: ImportRequest): { readonly current: MergeLists; readonly incoming: MergeLists } |
 | `MergeMapping` | entry | type | `src/use-case/import-document/import-document.ts#MergeMapping` | -- | type MergeMapping = \| { readonly kind: 'allSame' } \| { readonly kind: 'allDifferent' } \| |
+| `mspdiImportCountOf` | entry | function | `src/use-case/import-document/import-document.ts#mspdiImportCountOf` | -- | function mspdiImportCountOf(document: Document): number |
 | `NO_ROWS` | entry | const | `src/use-case/import-document/import-document.ts#NO_ROWS` | -- | const NO_ROWS: readonly never[] = [] |
 | `NO_SETTINGS` | entry | const | `src/use-case/import-document/import-document.ts#NO_SETTINGS` | -- | const NO_SETTINGS: DocumentSettings = {} |
 | `OpenChoice` | entry | type | `src/use-case/import-document/import-document.ts#OpenChoice` | PI-10 | 型。 |
@@ -935,9 +935,9 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `TaskMappingDecision` | entry | interface | `src/use-case/import-document/import-document.ts#TaskMappingDecision` | -- | interface TaskMappingDecision |
 | `uidKeptUnlessHeld` | entry | function | `src/use-case/import-document/import-document.ts#uidKeptUnlessHeld` | -- | function uidKeptUnlessHeld(uid: number, held: ReadonlySet<number>, highWater: number): number |
 | `UndoDisposition` | entry | type | `src/use-case/import-document/import-document.ts#UndoDisposition` | -- | type UndoDisposition = 'oneStep' \| 'notUndoable' |
-| `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, importSequence: number): ImportReport |
+| `emptyReport` | file only | function | `src/use-case/import-document/import-report.ts#emptyReport` | -- | function emptyReport(choice: OpenChoice, mspdiImportCount: number): ImportReport |
 | `isFitToScreenRequired` | file only | function | `src/use-case/import-document/import-report.ts#isFitToScreenRequired` | -- | function isFitToScreenRequired(document: Document): boolean |
-| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'>, document: Document, importSequence: number, uids: |
+| `mergeReportOf` | file only | function | `src/use-case/import-document/import-report.ts#mergeReportOf` | -- | function mergeReportOf( judged: Pick<ImportReport, 'source' \| 'candidates' \| 'keptProfileRows'>, document: Document, mspdiImportCount: number, uids: |
 | `builtMerge` | file only | function | `src/use-case/import-document/merged-objects.ts#builtMerge` | -- | function builtMerge(input: MergeInput): ImportOutcome |
 | `mergedAnnotations` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedAnnotations` | -- | function mergedAnnotations( current: MergeLists, incoming: MergeLists, taskGroupIds: ReadonlySet<string>, context: { readonly index: CurrentIndex; readonly m... |
 | `mergedTaskGroups` | file only | function | `src/use-case/import-document/merged-objects.ts#mergedTaskGroups` | -- | function mergedTaskGroups(current: MergeLists, incoming: MergeLists): readonly TaskGroup[] |
@@ -1575,21 +1575,21 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `withoutLeadingByteOrderMark` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#withoutLeadingByteOrderMark` | -- | function withoutLeadingByteOrderMark(text: string): string |
 | `WORKING_TIME_COLUMNS` | file only | const | `src/adapter/document-codec/mspdi-codec.ts#WORKING_TIME_COLUMNS` | -- | const WORKING_TIME_COLUMNS: ColumnPairs = [['fromTime', 'FromTime'], ['toTime', 'ToTime']] |
 | `writtenColumns` | file only | function | `src/adapter/document-codec/mspdi-codec.ts#writtenColumns` | -- | function writtenColumns(row: object, pairs: ColumnPairs): PlacedChild[] |
-| `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-fade-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
-| `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-fade-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData, run: ExportRun): readonly ClaimedFrame[] |
-| `FadeColumn` | file only | type | `src/adapter/document-codec/mspdi-fade-frames.ts#FadeColumn` | -- | type FadeColumn = 'startSlopeCalendarDays' \| 'finishSlopeCalendarDays' |
-| `fadeColumnsByFieldId` | file only | function | `src/adapter/document-codec/mspdi-fade-frames.ts#fadeColumnsByFieldId` | -- | function fadeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, FadeColumn> |
-| `FadeDefinitions` | file only | interface | `src/adapter/document-codec/mspdi-fade-frames.ts#FadeDefinitions` | -- | interface FadeDefinitions |
-| `fadeOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-fade-frames.ts#fadeOfPassthrough` | -- | function fadeOfPassthrough( passthrough: Passthrough \| undefined, fadeColumns: ReadonlyMap<number, FadeColumn>, ): FadeReading |
-| `FadeReading` | file only | interface | `src/adapter/document-codec/mspdi-fade-frames.ts#FadeReading` | -- | interface FadeReading |
-| `writtenFadeDefinitions` | file only | function | `src/adapter/document-codec/mspdi-fade-frames.ts#writtenFadeDefinitions` | -- | function writtenFadeDefinitions( frames: readonly ClaimedFrame[], projectPassthrough: Passthrough \| undefined, ): FadeDefinitions |
-| `WrittenFadeValues` | file only | interface | `src/adapter/document-codec/mspdi-fade-frames.ts#WrittenFadeValues` | -- | interface WrittenFadeValues |
-| `writtenFadeValues` | file only | function | `src/adapter/document-codec/mspdi-fade-frames.ts#writtenFadeValues` | -- | function writtenFadeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenFadeValues |
 | `ImportedTaskGroups` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#ImportedTaskGroups` | -- | interface ImportedTaskGroups |
 | `taskGroupsFromTasks` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#taskGroupsFromTasks` | -- | function taskGroupsFromTasks(rows: readonly WbsRow[], maxGroupDepth: number): ImportedTaskGroups |
 | `wbsRebuiltUids` | file only | function | `src/adapter/document-codec/mspdi-imported-task-groups.ts#wbsRebuiltUids` | -- | function wbsRebuiltUids(tasks: readonly Task[], tree: WrittenTree, importedKey: string): ReadonlySet<number> |
 | `WbsRow` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WbsRow` | -- | interface WbsRow |
 | `WrittenTree` | file only | interface | `src/adapter/document-codec/mspdi-imported-task-groups.ts#WrittenTree` | -- | interface WrittenTree |
+| `ClaimedFrame` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#ClaimedFrame` | -- | interface ClaimedFrame |
+| `claimedFrames` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#claimedFrames` | -- | function claimedFrames(scheduleData: ScheduleData, run: ExportRun): readonly ClaimedFrame[] |
+| `SlopeColumn` | file only | type | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeColumn` | -- | type SlopeColumn = 'startSlopeCalendarDays' \| 'finishSlopeCalendarDays' |
+| `slopeColumnsByFieldId` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeColumnsByFieldId` | -- | function slopeColumnsByFieldId(root: XmlElement): ReadonlyMap<number, SlopeColumn> |
+| `SlopeDefinitions` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeDefinitions` | -- | interface SlopeDefinitions |
+| `slopeOfPassthrough` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#slopeOfPassthrough` | -- | function slopeOfPassthrough( passthrough: Passthrough \| undefined, slopeColumns: ReadonlyMap<number, SlopeColumn>, ): SlopeReading |
+| `SlopeReading` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#SlopeReading` | -- | interface SlopeReading |
+| `writtenSlopeDefinitions` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeDefinitions` | -- | function writtenSlopeDefinitions( frames: readonly ClaimedFrame[], projectPassthrough: Passthrough \| undefined, ): SlopeDefinitions |
+| `WrittenSlopeValues` | file only | interface | `src/adapter/document-codec/mspdi-slope-frames.ts#WrittenSlopeValues` | -- | interface WrittenSlopeValues |
+| `writtenSlopeValues` | file only | function | `src/adapter/document-codec/mspdi-slope-frames.ts#writtenSlopeValues` | -- | function writtenSlopeValues(task: Task, frames: readonly ClaimedFrame[]): WrittenSlopeValues |
 | `tasksFromRoot` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#tasksFromRoot` | -- | function tasksFromRoot(root: XmlElement, run: ImportRun): TasksReading |
 | `withStopsFromActualDurations` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#withStopsFromActualDurations` | -- | function withStopsFromActualDurations(scheduleData: ScheduleData, run: ImportRun): ScheduleData |
 | `writtenTasks` | file only | function | `src/adapter/document-codec/mspdi-tasks.ts#writtenTasks` | -- | function writtenTasks(scheduleData: ScheduleData, frames: readonly ClaimedFrame[], run: ExportRun): readonly XmlElement[] |

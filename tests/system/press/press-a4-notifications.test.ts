@@ -101,7 +101,7 @@ test('DFC-686: a press released on a notification OK ends the press, so an Agent
 })
 
 // Spec: FR-076, RS-86, RS-87, IV-12, IV-14, NT-2, T-214
-test('DFC-2305: fades longer than the task tell RS-86, which leaves by itself; a date out of range tells RS-87 with the range filled in', async () => {
+test('DFC-2305: slopes longer than the task tell RS-86, which leaves by itself; a date out of range tells RS-87 with the range filled in', async () => {
   test.setTimeout(120_000)
   // Why: a timed notification can come and go between two readings, so every notification box the area shows is recorded as it appears.
   await page.evaluate((area) => {
@@ -122,24 +122,24 @@ test('DFC-2305: fades longer than the task tell RS-86, which leaves by itself; a
   expect(at, 'premise: a task body can be double-clicked').not.toBeNull()
   await page.mouse.dblclick(at!.x, at!.y)
   await settle(page)
-  const fades = page.locator(PANEL + ' div[data-field-row="PR-14"] input[type="number"]')
+  const slopes = page.locator(PANEL + ' div[data-field-row="PR-14"] input[type="number"]')
   const task = (await readDocument(page)).scheduleData.tasks.find((one) => String(one['uid']) === at!.uid)!
   const spanDays = Math.round((Date.parse(String(task['finish'])) - Date.parse(String(task['start']))) / 86400000)
-  // Why: each fade alone fits the span, so only the second makes the sum exceed it (IV-12) and nothing else refuses it.
+  // Why: each slope alone fits the span, so only the second makes the sum exceed it (IV-12) and nothing else refuses it.
   const half = String(Math.floor(spanDays / 2) + 1)
-  await fades.nth(0).fill(half)
+  await slopes.nth(0).fill(half)
   await page.keyboard.press('Enter')
   await settle(page)
   const before = await stamp()
-  await fades.nth(1).fill(half)
+  await slopes.nth(1).fill(half)
   await page.keyboard.press('Enter')
   await settle(page)
   await blur()
   await page.mouse.move(...(await awayFromNotifications()))
-  const afterFade = await stamp()
-  const fadeValue = `${spanDays} days span, fades ${await fades.nth(0).inputValue()} + ${await fades.nth(1).inputValue()}`
+  const afterSlope = await stamp()
+  const slopeValue = `${spanDays} days span, slopes ${await slopes.nth(0).inputValue()} + ${await slopes.nth(1).inputValue()}`
   await page.waitForTimeout(S_542_MS + 1000)
-  const fadeLeft = await page.locator(box('RS-86')).count()
+  const slopeLeft = await page.locator(box('RS-86')).count()
   const startField = page.locator(PANEL + ' div[data-field-row="PR-3"] input[type="date"]')
   const startBefore = await startField.inputValue()
   await startField.fill('2300-01-01')
@@ -149,15 +149,15 @@ test('DFC-2305: fades longer than the task tell RS-86, which leaves by itself; a
   await settle(page)
   const startAfter = await startField.inputValue()
   const told = await seen()
-  const fadeTold = told.find((one) => one.reason.split(' ').includes('RS-86'))?.text ?? ''
+  const slopeTold = told.find((one) => one.reason.split(' ').includes('RS-86'))?.text ?? ''
   const dateTold = told.find((one) => one.reason.split(' ').includes('RS-87'))?.text ?? ''
   const next = reason('RS-87').nextStep.ja
   const filled = new RegExp('^' + next.replace('{importMinDate}', '\\d{4}-\\d{2}-\\d{2}').replace('{importMaxDate}', '\\d{4}-\\d{2}-\\d{2}') + '$')
   const dateLines = dateTold.split('\n').map((one) => one.trim())
-  test.info().annotations.push({ type: 'measured', description: `${fadeValue}, stamp unchanged ${afterFade === before}; notifications seen ${JSON.stringify(told.map((one) => one.reason + ': ' + one.text.replace(/\n/g, ' / ')))}; after ${S_542_MS + 1000} ms ${fadeLeft} RS-86 box; start 2300-01-01 + Enter: field ${startBefore} -> ${startAfter}` })
-  expect(fadeTold).toContain(reason('RS-86').text.ja)
-  expect(afterFade).toBe(before)
-  expect(fadeLeft).toBe(0)
+  test.info().annotations.push({ type: 'measured', description: `${slopeValue}, stamp unchanged ${afterSlope === before}; notifications seen ${JSON.stringify(told.map((one) => one.reason + ': ' + one.text.replace(/\n/g, ' / ')))}; after ${S_542_MS + 1000} ms ${slopeLeft} RS-86 box; start 2300-01-01 + Enter: field ${startBefore} -> ${startAfter}` })
+  expect(slopeTold).toContain(reason('RS-86').text.ja)
+  expect(afterSlope).toBe(before)
+  expect(slopeLeft).toBe(0)
   expect(dateTold).toContain(reason('RS-87').text.ja)
   expect(dateTold).not.toContain('{')
   expect(dateLines.some((one) => filled.test(one))).toBe(true)

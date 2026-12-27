@@ -257,7 +257,7 @@ export function drawnOfBar(bar: BarGeometry | null): Drawn | null {
 }
 
 export type TypeName =
-  | 'fade'
+  | 'slope'
   | 'markerOutside'
   | 'resume'
   | 'dummy'
@@ -271,19 +271,19 @@ export type TypeName =
 
 // Trap: the two columns part in one place only, where the dependency line stands.
 const ON_SHAPE_ORDER: readonly TypeName[] = [
-  'fade', 'markerOutside', 'resume', 'dummy', 'actualEnd',
+  'slope', 'markerOutside', 'resume', 'dummy', 'actualEnd',
   'dependencyContinuation', 'dependency', 'planEnd', 'markerInside', 'milestonePlan', 'body',
 ]
 
 const OFF_SHAPE_ORDER: readonly TypeName[] = [
-  'fade', 'dependencyContinuation', 'dependency', 'markerOutside', 'resume', 'dummy',
+  'slope', 'dependencyContinuation', 'dependency', 'markerOutside', 'resume', 'dummy',
   'actualEnd', 'planEnd', 'markerInside', 'milestonePlan', 'body',
 ]
 
 // Why: a list of its own, not a swap: every other type falls behind both of these two.
 const ON_MARKER_BOX_ORDER: readonly TypeName[] = [
   'dummy', 'actualEnd', 'markerOutside', 'markerInside', 'resume',
-  'fade', 'dependencyContinuation', 'dependency', 'planEnd', 'milestonePlan', 'body',
+  'slope', 'dependencyContinuation', 'dependency', 'planEnd', 'milestonePlan', 'body',
 ]
 
 export type Region = {

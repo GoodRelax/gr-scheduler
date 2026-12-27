@@ -9,7 +9,7 @@ import {
   cellOf,
   defaultOf,
   dummiesOf,
-  fadeHandlesOf,
+  slopeHandlesOf,
   grabAt,
   markerOf,
   PLAN_START,
@@ -20,7 +20,7 @@ import {
 
 const T_268_TOP_FIRST = '⭐ 上の行ほど先に応えること（MUST）。'
 const T_268_ONE_DIFFERENCE = '⚠️ 2 つの列の違いは依存線の位置だけである。'
-const T_268_FADE_BEFORE_LINE =
+const T_268_SLOPE_BEFORE_LINE =
   '⭐ 形の外でもスロープハンドルを依存線より先にするのは、掴み点が選んだタスクにだけ出る（`FR-075`）小さな 1 か所の的であり、線は長くてほかのどこでも選べるからである。'
 const T_268_MARKER_IN_ACTUAL =
   '⭐ 実績の中に立つ進捗ステータスマークを実績の端より後に置くので、マークの左半分は実績の開始が、右半分はマークが応える。'
@@ -94,10 +94,10 @@ describe('table T-268 -- the manuscript shape of the nine rows', () => {
     }
   })
 
-  it(`keeps the fade grab point ahead of the dependency line in both columns: ${T_268_FADE_BEFORE_LINE}`, () => {
+  it(`keeps the slope grab point ahead of the dependency line in both columns: ${T_268_SLOPE_BEFORE_LINE}`, () => {
     for (const column of [COLUMN_ON_SHAPE, COLUMN_OFF_SHAPE]) {
       const kinds = columnKinds(column)
-      expect(kinds.indexOf('スロープハンドル'), T_268_FADE_BEFORE_LINE).toBeLessThan(kinds.indexOf(DEPENDENCY))
+      expect(kinds.indexOf('スロープハンドル'), T_268_SLOPE_BEFORE_LINE).toBeLessThan(kinds.indexOf(DEPENDENCY))
     }
   })
 
@@ -126,10 +126,10 @@ describe('table T-268 -- the manuscript shape of the nine rows', () => {
   })
 })
 
-describe(`TY-1 -- the fade grab point answers before anything else: ${T_268_TOP_FIRST}`, () => {
+describe(`TY-1 -- the slope grab point answers before anything else: ${T_268_TOP_FIRST}`, () => {
   it('answers at its own point although the plan end grab covers the same pixel', () => {
-    const points = [...fadeHandlesOf(SCENE.started)].sort((a, b) => a.y - b.y)
-    expect(points, 'premise: the selected Task has its two fade points').toHaveLength(2)
+    const points = [...slopeHandlesOf(SCENE.started)].sort((a, b) => a.y - b.y)
+    expect(points, 'premise: the selected Task has its two slope points').toHaveLength(2)
     expect(grabAt(SCENE, points[0]!.x, points[0]!.y), T_268_TOP_FIRST).toBe('GA-7')
     expect(grabAt(SCENE, points[1]!.x, points[1]!.y), T_268_TOP_FIRST).toBe('GA-8')
   })

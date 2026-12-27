@@ -914,7 +914,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/document-invariants.contract.test.ts` | 11 | FR-019, FR-054, FR-088 | - | T-058, T-209, T-214, T-220 | AT-29, AT-51, AT-100, AT-101, DF-4, DR-1, IV-1, IV-2, IV-5, IV-6, IV-10, IV-14, IV-15, IV-17, IV-18, IV-19, IV-20, IV-21, IV-24, PI-1, S-119, S-125 | - | - | 1: none | - |
 | `tests/contract/e24-paste-refused-while-several-task-groups-are-chosen.test.ts` | 8 | FR-033 | - | T-233 | SL-2, SL-4 | - | - | 1: DFC-730 | - |
 | `tests/contract/erd-seats-are-never-reissued.contract.test.ts` | 9 | - | - | T-056, T-057, T-058, T-059, T-218 | AT-139, TS-5 | - | - | - | - |
-| `tests/contract/fd-6-iv-12-the-fade-span.contract.test.ts` | 8 | FR-016, FR-039, FR-054 | - | T-012a, T-220 | AT-73, FD-6, IV-12, PI-1, S-106, WT-2 | - | - | - | - |
+| `tests/contract/fd-6-iv-12-the-slope-span.contract.test.ts` | 8 | FR-016, FR-039, FR-054 | - | T-012a, T-220 | AT-73, FD-6, IV-12, PI-1, S-106, WT-2 | - | - | - | - |
 | `tests/contract/fr-006-no-swatch-in-front-of-the-color-control.test.ts` | 5 | FR-006, FR-038 | - | T-016, T-103, T-206 | BO-1, S-188, U-25, UF-64 | - | - | - | - |
 | `tests/contract/fr-020-the-four-values-live-in-the-tables-not-in-src.test.ts` | 21 | FR-020, FR-086, NFR-007 | - | T-037, T-041, T-076, T-206, T-207, T-236 | EP-7, LM-13, NT-4, RS-19, S-81, S-99a, S-102, S-144, S-148, S-220, S-221, S-222, S-223, S-640, WM-14, WY-2 | - | - | - | - |
 | `tests/contract/fr-021-a-carried-leaf-never-hides-the-value-grs-writes.contract.test.ts` | 6 | FR-021 | - | T-058 | EX-2, MR-2, MR-3 | - | - | - | - |
@@ -953,7 +953,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/state-machine-selection.contract.test.ts` | 8 | FR-085, FR-091 | VT-2 | T-023c, T-250, T-293 | IN-4, SD-3, SD-5, SF-3, SK-19, SL-7b, SP-1, SP-2, SP-3, SP-4, SS-5 | - | - | - | - |
 | `tests/contract/state-machine-unsaved-edits.contract.test.ts` | 13 | FR-095, FR-100, FR-155 | VT-2 | T-290 | OP-3, QN-5, SD-3, SD-5, SS-5, SX-3 | - | - | - | - |
 | `tests/contract/t-012-sh-5-glyph-binding.test.ts` | 11 | - | - | T-012, T-109 | AR-3, SH-5 | - | - | - | - |
-| `tests/contract/t-014-t-012a-stacking-and-fade-rows.test.ts` | 4 | FR-003, FR-075 | - | T-012a, T-014 | FD-3, S-89, ST-4, ST-8 | - | - | - | - |
+| `tests/contract/t-014-t-012a-stacking-and-slope-rows.test.ts` | 4 | FR-003, FR-075 | - | T-012a, T-014 | FD-3, S-89, ST-4, ST-8 | - | - | - | - |
 | `tests/contract/t-020-zo-layer-membership.test.ts` | 5 | FR-019 | - | T-020, T-023c, T-029, T-065 | CM-52, CU-2, IF-1, S-370, SL-3, ZO-1, ZO-2, ZO-3, ZO-5, ZO-6, ZO-8, ZO-9, ZO-14 | - | - | - | - |
 | `tests/contract/t-032-import-sequence-and-one-by-one.test.ts` | 3 | FR-022, FR-056 | - | T-032, T-032a | MG-13, MM-3 | - | - | - | - |
 | `tests/contract/t-056-color-entities-and-t-062-edit-document.contract.test.ts` | 6 | - | - | T-056, T-062 | CP-9, ET-34, ET-35 | - | - | - | - |
@@ -989,7 +989,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/contract/t-445-the-ruler-stays-in-its-band.test.ts` | 1 | FR-110 | - | T-445 | - | - | - | - | - |
 | `tests/contract/t-447-the-task-group-panel-and-the-settings.test.ts` | 2 | FR-051 | - | T-447 | - | - | - | - | - |
 | `tests/contract/t-455-marker-and-resume-sizes.test.ts` | 3 | FR-094 | - | T-201, T-455 | DS-1, S-22, S-25, S-26, S-27, SH-1, SH-2, SH-3, SH-4 | - | - | - | - |
-| `tests/contract/t-456-an-emptied-fade-field-writes-null.test.ts` | 3 | FR-075 | - | T-456 | PR-14 | - | - | - | - |
+| `tests/contract/t-456-an-emptied-slope-field-writes-null.test.ts` | 3 | FR-075 | - | T-456 | PR-14 | - | - | - | - |
 | `tests/contract/t-458-t-459-truncated-name-label.test.ts` | 9 | FR-002, FR-038, FR-093 | - | T-273, T-458, T-459 | EZ-6, LP-1, S-35, S-650 | - | - | - | - |
 | `tests/contract/t-460-task-group-name-cut.test.ts` | 2 | FR-085 | - | T-460 | - | - | - | - | - |
 | `tests/contract/t-643-t-644-assignee-and-percent-label.test.ts` | 4 | FR-059, FR-090, FR-340 | - | T-643, T-644 | AS-2, AT-88 | - | - | - | - |
@@ -1225,7 +1225,7 @@ its declaration. "UO-1 would omit" marks a file whose every such import is tagge
 | `tests/system/t-433-one-line-and-one-notch-everywhere-more.test.ts` | 2 | FR-016 | - | T-206, T-433 | MK-3, S-514 | - | - | - | - |
 | `tests/system/t-434-the-grab-order-on-the-shipped-build.test.ts` | 6 | FR-016 | - | T-023d, T-206, T-212, T-434 | EZ-6, GR-14, GR-23, HB-11, IC-7, S-230, S-439 | - | - | - | - |
 | `tests/system/t-435-the-box-grabs-on-the-shipped-build.test.ts` | 5 | FR-016 | - | T-206, T-435 | CM-119, HB-10, HB-11, IC-7, S-230, S-372, S-373, SL-8 | - | - | - | - |
-| `tests/system/t-437-the-fade-grab-points.test.ts` | 2 | FR-016 | - | T-012a, T-437 | GA-8, S-208 | - | - | - | - |
+| `tests/system/t-437-the-slope-grab-points.test.ts` | 2 | FR-016 | - | T-012a, T-437 | GA-8, S-208 | - | - | - | - |
 | `tests/system/t-441-the-shown-heading-checkbox-keeps-the-host-shape.test.ts` | 1 | FR-106 | - | T-441 | - | - | - | - | - |
 | `tests/system/t-446-outside-presses-and-pictures-mid-drag-more.test.ts` | 4 | FR-152 | - | T-446 | UZ-5, UZ-11 | - | - | - | - |
 | `tests/system/t-447-the-screen-parts-on-the-shipped-build.test.ts` | 4 | FR-051 | - | T-109, T-447 | S-234 | - | - | - | - |

@@ -2599,8 +2599,8 @@
   {
    "specTableRowId": "K-86",
    "label": {
-    "ja": "インポートの連番",
-    "en": "importSequence"
+    "ja": "MSPDI のインポート回数",
+    "en": "mspdiImportCount"
    }
   },
   {
@@ -2670,14 +2670,14 @@
    "specTableRowId": "K-94",
    "label": {
     "ja": "スロープハンドルの半辺",
-    "en": "fadeHandleHalfPx"
+    "en": "slopeHandleHalfPx"
    }
   },
   {
    "specTableRowId": "K-95",
    "label": {
     "ja": "スロープハンドルの枠線",
-    "en": "fadeHandleStrokePx"
+    "en": "slopeHandleStrokePx"
    }
   },
   {

@@ -504,7 +504,7 @@ describe(`T-332 SJ-10 / T-020 ZO-8 -- ${SJ_10_Z}`, () => {
     }
   })
 
-  it(`${SJ_10_ABOVE_RING}: a selected landed task's selection frame and fade grab points (ZO-10) are drawn after the ring`, () => {
+  it(`${SJ_10_ABOVE_RING}: a selected landed task's selection frame and slope grab points (ZO-10) are drawn after the ring`, () => {
     const selected = sceneOf({}, selectionWith(emptySelection(), { kind: 'task', uid: TARGET }))
     const picture = svgOf(selected, landedOn(TASK(TARGET)))
     const landedRing = byRole(picture, RING)[0]!
@@ -512,7 +512,7 @@ describe(`T-332 SJ-10 / T-020 ZO-8 -- ${SJ_10_Z}`, () => {
     const frames = own.filter((one) => one.tag === 'rect' && attrOf(one.attrs, 'stroke-dasharray') !== null && one.zo === 'ZO-10')
     const grabs = own.filter((one) => one.zo === 'ZO-10' && attrOf(one.attrs, 'stroke-dasharray') === null)
     expect(frames.length, 'premise: the selection frame is drawn').toBeGreaterThan(0)
-    expect(grabs.length, 'premise: the fade grab points are drawn').toBeGreaterThan(0)
+    expect(grabs.length, 'premise: the slope grab points are drawn').toBeGreaterThan(0)
     for (const one of [...frames, ...grabs]) expect(one.at, attrOf(one.attrs, 'data-figure') ?? '').toBeGreaterThan(landedRing.at)
   })
 })

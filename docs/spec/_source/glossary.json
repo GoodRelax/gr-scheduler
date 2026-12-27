@@ -14819,7 +14819,7 @@
    ]
   },
   {
-   "key": "fadeRamp",
+   "key": "slopeRamp",
    "label": {
     "en": "Slope",
     "ja": "スロープ"
@@ -15737,7 +15737,7 @@
    ]
   },
   {
-   "key": "fadeHandle",
+   "key": "slopeHandle",
    "label": {
     "en": "Slope Handle",
     "ja": "スロープハンドル"
@@ -16583,7 +16583,7 @@
      "from": "三角 入 ／ 出",
      "version": "BGQA32",
      "reason": {
-      "en": "The owner settled the name: Slope replaced Fade, and the names say the shape (BGQA32 question 5).",
+      "en": "The owner settled the name: Slope replaced Slope, and the names say the shape (BGQA32 question 5).",
       "ja": "持ち主が名を決めた。フェードはスロープに改めており、名は形を言う（BGQA32 の問 5）。"
      },
      "basis": [
@@ -21961,7 +21961,7 @@
    ]
   },
   {
-   "key": "taskFadeInOutDaysField",
+   "key": "taskStartFinishSlopeDaysField",
    "label": {
     "en": "Start/Finish Slope (Days)",
     "ja": "開始/終了のスロープ（日）"
@@ -22010,7 +22010,7 @@
     }
    ],
    "xGroup": "propertiesPanelFields",
-   "xIdentifier": "fadeInOutDaysField",
+   "xIdentifier": "startFinishSlopeDaysField",
    "xOwner": "Task",
    "checkedBasis": [
     "JDG-1651",
@@ -28823,10 +28823,10 @@
    ]
   },
   {
-   "key": "fadeHandleHalfPx",
+   "key": "slopeHandleHalfPx",
    "label": {
-    "en": "fadeHandleHalfPx",
-    "ja": "fadeHandleHalfPx"
+    "en": "slopeHandleHalfPx",
+    "ja": "slopeHandleHalfPx"
    },
    "definition": {
     "en": "Half the side of the Slope Handle in pixels.",
@@ -28837,13 +28837,39 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "fadeHandleHalfPx",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 3; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 3。CR-938）。"
+     },
+     "basis": [
+      "JDG-4910"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "fadeHandleHalfPx",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 3; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 3。CR-938）。"
+     },
+     "basis": [
+      "JDG-4910"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {
-   "key": "fadeHandleStrokePx",
+   "key": "slopeHandleStrokePx",
    "label": {
-    "en": "fadeHandleStrokePx",
-    "ja": "fadeHandleStrokePx"
+    "en": "slopeHandleStrokePx",
+    "ja": "slopeHandleStrokePx"
    },
    "definition": {
     "en": "The frame thickness of the Slope Handle in pixels.",
@@ -28854,6 +28880,32 @@
    "xUses": [
     "spec",
     "src"
+   ],
+   "renames": [
+    {
+     "from": "fadeHandleStrokePx",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 3; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 3。CR-938）。"
+     },
+     "basis": [
+      "JDG-4910"
+     ],
+     "xLanguage": "en"
+    },
+    {
+     "from": "fadeHandleStrokePx",
+     "version": "CR-938",
+     "reason": {
+      "en": "The owner ruled that the code calls the screen thing by its screen name (BGQA123 question 3; CR-938).",
+      "ja": "コードの中でも画面の物を画面の名で呼ぶと、持ち主が裁定した（BGQA123 の問 3。CR-938）。"
+     },
+     "basis": [
+      "JDG-4910"
+     ],
+     "xLanguage": "ja"
+    }
    ]
   },
   {

@@ -103,8 +103,8 @@ const bandBox = (group: string): Promise<Box> => boxOf(`task-group-${group}-band
 // Why: a point of the bar body where the plan itself is topmost -- clear of its ends, its label and its marker.
 // Spec: WM-15
 // Why: the four points EDGE_CLEARANCE_PX off the point must lie on the plan too, so the point is clear of its outline:
-// on a fade-out's slanted side the stroke answers elementFromPoint, but a press there is not on the body (no grab).
-// Trap: 80 % / 50 % of a 10-day task with a 4-day fade-out lies on that side; the watermark covered it until WM-15.
+// on a finish-slope's slanted side the stroke answers elementFromPoint, but a press there is not on the body (no grab).
+// Trap: 80 % / 50 % of a 10-day task with a 4-day finish-slope lies on that side; the watermark covered it until WM-15.
 const EDGE_CLEARANCE_PX = 3
 const bodyPoint = async (uid: number): Promise<Point> => {
   const plan = await boxOf(`task-${uid}-plan`)
@@ -309,28 +309,28 @@ test('DFC-947: with the plan hidden, a task with no actual chosen by the marquee
   expect(frameBox!.y + frameBox!.h).toBeGreaterThanOrEqual(dummy!.y + dummy!.h - 0.5)
 })
 
-const fadeHandles = (uid: number): Promise<Point[]> =>
-  page.evaluate((uid) => [...document.querySelectorAll(`[data-figure="task-${uid}-fade-handle"]`)].map((one) => { const r = one.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }), uid)
+const slopeHandles = (uid: number): Promise<Point[]> =>
+  page.evaluate((uid) => [...document.querySelectorAll(`[data-figure="task-${uid}-slope-handle"]`)].map((one) => { const r = one.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }), uid)
 
 // Spec: FD-6, IV-12, GA-7, GA-8, FR-016
-test('DFC-1051: with a 4-day fade-out on a 10-day task, the fade-in point pulled far right stops at 6 days and is written without a refusal', async () => {
+test('DFC-1051: with a 4-day finish-slope on a 10-day task, the start-slope point pulled far right stops at 6 days and is written without a refusal', async () => {
   const group = await fresh()
   // Why: from midnight to midnight, so the span is exactly 10 calendar days (FD-6 counts calendar days).
-  const uid = await makeTask(group, '2026-12-07T00:00:00', '2026-12-17T00:00:00', 'Faded')
-  await applied([{ type: 'editTask', taskUid: uid, set: { grs: { finishSlopeCalendarDays: 4 } } }], 'a 4-day fade-out')
+  const uid = await makeTask(group, '2026-12-07T00:00:00', '2026-12-17T00:00:00', 'Sloped')
+  await applied([{ type: 'editTask', taskUid: uid, set: { grs: { finishSlopeCalendarDays: 4 } } }], 'a 4-day finish-slope')
   await focus(uid)
   await click(await bodyPoint(uid))
-  const handles = await fadeHandles(uid)
-  expect(handles.length, 'premise: the chosen task shows two fade points').toBe(2)
+  const handles = await slopeHandles(uid)
+  expect(handles.length, 'premise: the chosen task shows two slope points').toBe(2)
   // Why: GA-7 stands on the top edge of the plan, GA-8 on the bottom edge.
-  const fadeIn = handles.reduce((high, one) => (one.y < high.y ? one : high))
+  const startSlope = handles.reduce((high, one) => (one.y < high.y ? one : high))
   const told = await notifications()
-  await pull(fadeIn, { x: fadeIn.x + 420, y: fadeIn.y }, [], 12)
+  await pull(startSlope, { x: startSlope.x + 420, y: startSlope.y }, [], 12)
   const after = await taskOf(uid)
   const toldAfter = await notifications()
-  test.info().annotations.push({ type: 'measured', description: `fade-in point at (${fadeIn.x.toFixed(1)}, ${fadeIn.y.toFixed(1)}) pulled 420 px right: startSlope ${String(after['grs']?.['startSlopeCalendarDays'])}, finishSlope ${String(after['grs']?.['finishSlopeCalendarDays'])}; notifications "${told}" -> "${toldAfter}"` })
-  expect(after['grs']?.['startSlopeCalendarDays'], 'the fade-in stops at the span less the fade-out').toBe(6)
-  expect(after['grs']?.['finishSlopeCalendarDays'], 'the fade-out is kept').toBe(4)
+  test.info().annotations.push({ type: 'measured', description: `start-slope point at (${startSlope.x.toFixed(1)}, ${startSlope.y.toFixed(1)}) pulled 420 px right: startSlope ${String(after['grs']?.['startSlopeCalendarDays'])}, finishSlope ${String(after['grs']?.['finishSlopeCalendarDays'])}; notifications "${told}" -> "${toldAfter}"` })
+  expect(after['grs']?.['startSlopeCalendarDays'], 'the start-slope stops at the span less the finish-slope').toBe(6)
+  expect(after['grs']?.['finishSlopeCalendarDays'], 'the finish-slope is kept').toBe(4)
   expect(toldAfter, 'IV-12 refuses nothing').toBe(told)
 })
 
@@ -564,7 +564,7 @@ test('DFC-2980: the marker of a not-started task pulled 66 px in 1 px steps writ
 })
 
 // Spec: PE-3, PE-11, S-208, T-270
-test('DFC-3479: a press and release in place on the plan ends and their outside margins, and on the fade points, writes nothing and chooses the task', async () => {
+test('DFC-3479: a press and release in place on the plan ends and their outside margins, and on the slope points, writes nothing and chooses the task', async () => {
   const group = await fresh()
   const uid = await makeTask(group, '2026-12-07T08:00:00', '2026-12-11T17:00:00', 'Steady')
   await focus(uid)
@@ -584,19 +584,19 @@ test('DFC-3479: a press and release in place on the plan ends and their outside 
     if (JSON.stringify(await taskOf(uid)) !== start) changed.push(`dbl(${p.x.toFixed(1)})`)
   }
   await click(await bodyPoint(uid))
-  for (const h of await fadeHandles(uid)) {
+  for (const h of await slopeHandles(uid)) {
     await click(h)
-    if (JSON.stringify(await taskOf(uid)) !== start) changed.push(`fade(${h.x.toFixed(1)}, ${h.y.toFixed(1)})`)
+    if (JSON.stringify(await taskOf(uid)) !== start) changed.push(`slope(${h.x.toFixed(1)}, ${h.y.toFixed(1)})`)
   }
   await click({ x: plan.x + plan.w + 2, y })
   const chosen = await selectionUids()
-  test.info().annotations.push({ type: 'measured', description: `${points.length} points at the plan ends -3..+3 px, pressed and double-pressed, and the fade points: changed at ${changed.join(' ') || 'none'}; chosen after a press 2 px outside the end ${chosen.join(',')}` })
+  test.info().annotations.push({ type: 'measured', description: `${points.length} points at the plan ends -3..+3 px, pressed and double-pressed, and the slope points: changed at ${changed.join(' ') || 'none'}; chosen after a press 2 px outside the end ${chosen.join(',')}` })
   expect(changed, 'nothing is written').toEqual([])
   expect(chosen, 'the press chooses the task').toContain(String(uid))
 })
 
 // Spec: IMPS-1491, IMPS-1528, IMPS-1587
-test('DFC-3847: a Ctrl drag pans on the lanes only; the dependency tool links from a name label off the bar; a fade point pulled less than S-208 still moves by the days crossed', async () => {
+test('DFC-3847: a Ctrl drag pans on the lanes only; the dependency tool links from a name label off the bar; a slope point pulled less than S-208 still moves by the days crossed', async () => {
   test.setTimeout(120_000)
   const group = await fresh()
   const one = await makeTask(group, '2026-12-07T08:00:00', '2026-12-08T17:00:00', 'A name wider than its bar')
@@ -626,7 +626,7 @@ test('DFC-3847: a Ctrl drag pans on the lanes only; the dependency tool links fr
   await applied([{ type: 'editDocumentSettings', set: { dayWidthPx: 8 } }], 'a day is 8 px wide')
   await focus(two)
   await click(await bodyPoint(two))
-  const lowOf = async (): Promise<Point> => (await fadeHandles(two)).reduce((low, h) => (h.y > low.y ? h : low))
+  const lowOf = async (): Promise<Point> => (await slopeHandles(two)).reduce((low, h) => (h.y > low.y ? h : low))
   const step = async (dx: number): Promise<void> => {
     const from = await lowOf()
     await page.mouse.move(from.x, from.y)
@@ -639,7 +639,7 @@ test('DFC-3847: a Ctrl drag pans on the lanes only; the dependency tool links fr
   const afterSeven = (await taskOf(two))['grs']?.['finishSlopeCalendarDays']
   await step(-5)
   const afterFive = (await taskOf(two))['grs']?.['finishSlopeCalendarDays']
-  test.info().annotations.push({ type: 'measured', description: `first tick x ${tick0.toFixed(1)}; after Ctrl drags on the Time Ruler and the Task Group Panel ${tick1.toFixed(1)}; after a Ctrl drag on the lanes ${tick2.toFixed(1)}; dependency tool from the label off the bar (${off.x.toFixed(1)}, ${off.y.toFixed(1)}) to the second task: predecessorLinks ${JSON.stringify(linked)}; fade-out at 8 px a day: after 7 px ${String(afterSeven)}, after 5 px more ${String(afterFive)}` })
+  test.info().annotations.push({ type: 'measured', description: `first tick x ${tick0.toFixed(1)}; after Ctrl drags on the Time Ruler and the Task Group Panel ${tick1.toFixed(1)}; after a Ctrl drag on the lanes ${tick2.toFixed(1)}; dependency tool from the label off the bar (${off.x.toFixed(1)}, ${off.y.toFixed(1)}) to the second task: predecessorLinks ${JSON.stringify(linked)}; finish-slope at 8 px a day: after 7 px ${String(afterSeven)}, after 5 px more ${String(afterFive)}` })
   expect(tick1, 'IMPS-1491: no pan from the Time Ruler or the Task Group Panel').toBe(tick0)
   expect(tick2, 'premise: the lanes pan').not.toBe(tick1)
   expect(linked.length, 'IMPS-1528: the label counts as the task for the dependency tool').toBe(1)

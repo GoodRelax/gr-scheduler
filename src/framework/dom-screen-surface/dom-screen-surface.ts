@@ -175,7 +175,7 @@ function notificationBoxOf(first: Element | null): Pick<ScreenPart, 'notificatio
 
 /** @purity pure */
 export function stateGround(paint: string, depthTaskGroup: 'S-214' | 'S-215'): string {
-  // Why: color-mix, not opacity, which would fade the task group's name and controls with the ground.
+  // Why: color-mix, not opacity, which would slope the task group's name and controls with the ground.
   return `color-mix(in srgb, ${paint} ${NOT_STORED_STATE_GROUND_PERCENTS[depthTaskGroup]}%, transparent)`
 }
 

@@ -424,7 +424,7 @@ test('DFC-567: each zoom entrance fades at its end and changes nothing there; a 
     await pressAt(page, header(z.back))
     const back = await isEnabled(page, header(z.id))
     report.push(`${z.id}: faint after ${presses} presses (${faint}), end zoom ${JSON.stringify(atEnd)}, press at end changed ${JSON.stringify(afterPress) !== JSON.stringify(atEnd)}, one ${z.back} back -> ${back}`)
-    expect(faint, `${z.id} fades at its end`).toBe('false')
+    expect(faint, `${z.id} slopes at its end`).toBe('false')
     expect(afterPress, `${z.id} pressed at its end changes no zoom`).toEqual(atEnd)
     expect(back, `${z.id} comes back after one ${z.back}`).toBe('true')
   }
@@ -447,7 +447,7 @@ test('DFC-567: each zoom entrance fades at its end and changes nothing there; a 
   if ((await isEnabled(page, roster('IC-63'))) === 'true') {
     await pressAt(page, roster('IC-63'))
     report.push(`after IC-63 (choose all) ${await states()}`)
-    expect(await isEnabled(page, roster('IC-63')), 'all chosen: IC-63 fades').toBe('false')
+    expect(await isEnabled(page, roster('IC-63')), 'all chosen: IC-63 slopes').toBe('false')
     expect(await isEnabled(page, roster('IC-64')), 'all chosen: IC-64 is dark').toBe('true')
     const chosen1 = await states()
     const cards1 = await notificationCards(page)
@@ -466,7 +466,7 @@ test('DFC-567: each zoom entrance fades at its end and changes nothing there; a 
 const TREE = '[data-role="Task Group Title Tree"]'
 
 // Spec: HF-12, FR-029, IMPS-1108, IMPS-1109, IMPS-1132
-test('DFC-3840: with a pinned top-level task group still drawn, the head fold-all fades after folding and a second press writes nothing', async () => {
+test('DFC-3840: with a pinned top-level task group still drawn, the head fold-all slopes after folding and a second press writes nothing', async () => {
   await ensureAgentApi(page)
   const head = '[data-role="Task Group Panel"] [data-icon="IC-78"]'
   const top = await page.evaluate((tree) => document.querySelector(`${tree} [data-group-id][data-depth="1"]`)?.getAttribute('data-group-id') ?? null, TREE)
@@ -487,7 +487,7 @@ test('DFC-3840: with a pinned top-level task group still drawn, the head fold-al
   test.info().annotations.push({ type: 'measured', description: `pinned ${pinned}; IC-78 before ${before}, after one press ${faint}; pinned row still drawn ${stillDrawn}; second press changed task groups ${doc0 !== doc1}; notification cards ${cards0} -> ${cards1}` })
   expect(pinned).toBe('true')
   expect(stillDrawn).toBe(1)
-  expect(faint, 'IC-78 fades once nothing is left to fold').toBe('false')
+  expect(faint, 'IC-78 slopes once nothing is left to fold').toBe('false')
   expect(doc1).toBe(doc0)
   expect(cards1).toBe(cards0)
 })

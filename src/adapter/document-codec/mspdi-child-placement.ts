@@ -257,7 +257,7 @@ function inSchemaOrder(
     declared.push({ element, rank: rankOf(element), isWritten: true, arrival })
   })
   // Why: at one rank the carried come first (MR-4: a held summary-task dependency before GRS's own;
-  // a written fade value follows the carried ones of its name).
+  // a written slope value follows the carried ones of its name).
   declared.sort((a, b) => a.rank - b.rank
     || Number(a.isWritten) - Number(b.isWritten) || a.arrival - b.arrival)
   const undeclared = undeclaredByNeighbor(ranks, held, anchors)

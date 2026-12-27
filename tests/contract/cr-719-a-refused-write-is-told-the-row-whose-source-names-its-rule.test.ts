@@ -52,8 +52,8 @@ describe(`IV-9 -- ${FR_076_A_T_220_REFUSAL_CARRIES_ITS_ROW}: a fill and a line b
   })
 })
 
-describe('IV-12 -- the fade days longer than the task', () => {
-  it('a fade of more days than the task lasts is told RS-86 and not RS-10', () => {
+describe('IV-12 -- the slope days longer than the task', () => {
+  it('a slope of more days than the task lasts is told RS-86 and not RS-10', () => {
     const document = templateDocument()
     const task = firstTask(document)
     const one = settleLoop(document)

@@ -2764,15 +2764,15 @@ class Builder(object):
         return [row for row in self.rows
                 if row['parent'] is None and row['label'] not in OVERVIEW_TASK_GROUPS]
 
-    def build_fades(self):
-        """Fades, on rectangles and chevrons alone (FD-5 of table T-012a).
+    def build_slopes(self):
+        """Slopes, on rectangles and chevrons alone (FD-5 of table T-012a).
 
         ⛔ Never on an arrow, an endpoint span or a milestone: FD-5 limits the
         shapes, and IV-11 and IV-12 bound the days.
 
         @purity non-pure
         """
-        # ⭐ Where a fade means something: nobody knows exactly when the survey
+        # ⭐ Where a slope means something: nobody knows exactly when the survey
         # began, and nobody knows exactly when the last of the delivery work
         # peters out.
         self.by_uid[self.phase_bars[0]]['fadeInDays'] = 5
@@ -3290,13 +3290,13 @@ def check_dead_data(built, status_at):
     insist(len(painted) >= 3,
            'A12: %d task(s) carry a color of their own, so FR-007 is not '
            'exercised' % len(painted))
-    faded = [one for one in built.tasks
+    sloped = [one for one in built.tasks
              if one['fadeInDays'] is not None or one['fadeOutDays'] is not None]
-    insist(len(faded) >= 3, 'A12: %d task(s) fade' % len(faded))
+    insist(len(sloped) >= 3, 'A12: %d task(s) slope' % len(sloped))
     drawn_as = dict((one['taskUid'], one['shapeKind']) for one in built.visuals)
-    for task in faded:
+    for task in sloped:
         insist(drawn_as.get(task['uid']) in ('rectangle', 'chevron'),
-               'A12: %s fades and is drawn as %s, which FD-5 forbids'
+               'A12: %s slopes and is drawn as %s, which FD-5 forbids'
                % (task['name'], drawn_as.get(task['uid'])))
     colored = [one for one in built.task_groups() if one['color'] is not None]
     insist(colored,
@@ -4677,7 +4677,7 @@ def build():
     status_at = int(round(0.40 * (len(WORKDAYS) - 1)))
     built.apply_actuals(status_at)
     built.build_visuals()
-    built.build_fades()
+    built.build_slopes()
     built.build_people()
 
     under = descendants_of(built)

@@ -2962,11 +2962,11 @@
   {
    "specTableRowId": "K-86",
    "keys": [
-    "importSequence"
+    "mspdiImportCount"
    ],
    "label": {
-    "ja": "インポートの連番",
-    "en": "importSequence"
+    "ja": "MSPDI のインポート回数",
+    "en": "mspdiImportCount"
    }
   },
   {
@@ -3095,21 +3095,21 @@
   {
    "specTableRowId": "K-94",
    "keys": [
-    "fadeHandleHalfPx"
+    "slopeHandleHalfPx"
    ],
    "label": {
     "ja": "スロープハンドルの半辺",
-    "en": "fadeHandleHalfPx"
+    "en": "slopeHandleHalfPx"
    }
   },
   {
    "specTableRowId": "K-95",
    "keys": [
-    "fadeHandleStrokePx"
+    "slopeHandleStrokePx"
    ],
    "label": {
     "ja": "スロープハンドルの枠線",
-    "en": "fadeHandleStrokePx"
+    "en": "slopeHandleStrokePx"
    }
   },
   {

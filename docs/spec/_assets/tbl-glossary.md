@@ -287,7 +287,7 @@
 | K-84 | 表示の切り替え | `isBaselineVisible` | 前回予定を重ねるか |
 | K-85 | 表示の切り替え | `fontSizeStep` | 文字サイズ |
 | K-125 | 表示の切り替え | `displayScale` | 表示の倍率 |
-| K-86 | 表示の切り替え | `importSequence` | インポートの連番 |
+| K-86 | 表示の切り替え | `mspdiImportCount` | MSPDI のインポート回数 |
 | K-87 | 出力 | `exportCanvas` | SVG / PNG の出力サイズ |
 | K-141 | 表示の切り替え | `fitSpanStart` / `fitSpanFinish` | 全体表示期間（開始日 / 終了日） |
 | K-142 | 画面の状態 | `isFitSpanFixed` | 全体表示期間を固定する |
@@ -297,8 +297,8 @@
 | K-91 | 予実の補助線 | `planActualGuideWeight` | 補助線の太さ |
 | K-92 | 予実の補助線 | `planActualGuidePattern` | 補助線の破線の刻み |
 | K-93 | 予実の補助線 | `planActualGuideColor` | 補助線の色 |
-| K-94 | スロープ | `fadeHandleHalfPx` | スロープハンドルの半辺 |
-| K-95 | スロープ | `fadeHandleStrokePx` | スロープハンドルの枠線 |
+| K-94 | スロープ | `slopeHandleHalfPx` | スロープハンドルの半辺 |
+| K-95 | スロープ | `slopeHandleStrokePx` | スロープハンドルの枠線 |
 | K-97 | 保存と上限 | `importMaxBytes` | インポートするファイルの上限 |
 | K-98 | 保存と上限 | `importMaxItems` | インポートする `Task` の件数の上限 |
 | K-99 | 保存と上限 | `importMaxDepth` | 親タスクの入れ子の深さの上限 |

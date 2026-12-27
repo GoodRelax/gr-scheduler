@@ -241,7 +241,7 @@ function clearanceFrom(loop: FrameLoop, spot: { x: number; y: number }): number 
       ...pointsOfBar(drawn.plan),
       ...pointsOfBar(drawn.actual),
       ...drawn.dummies.map((one) => one.at),
-      ...drawn.fadeHandles,
+      ...drawn.slopeHandles,
       ...(drawn.marker === null ? [] : [drawn.marker.center]),
     ]
     for (const point of points) nearest = Math.min(nearest, Math.abs(point.y - spot.y))

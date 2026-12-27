@@ -10,7 +10,7 @@ import {
   cellOf,
   defaultOf,
   dummiesOf,
-  fadeHandlesOf,
+  slopeHandlesOf,
   grabAt,
   isoPlus,
   markerOf,
@@ -200,9 +200,9 @@ describe(`HT-3 -- within one step the type order of table T-268 decides: ${HT_3_
   })
 
   // Spec: IMPS-1626
-  it(`puts the fade grab point ahead of the plan end where the two overlap: ${HT_3_TYPE_ORDER}`, () => {
-    const points = [...fadeHandlesOf(ROWS.started)].sort((a, b) => a.y - b.y)
-    expect(points, 'premise: the selected Task has its two fade points').toHaveLength(2)
+  it(`puts the slope grab point ahead of the plan end where the two overlap: ${HT_3_TYPE_ORDER}`, () => {
+    const points = [...slopeHandlesOf(ROWS.started)].sort((a, b) => a.y - b.y)
+    expect(points, 'premise: the selected Task has its two slope points').toHaveLength(2)
     for (const point of points) {
       expect(grabAt(ROWS, point.x, point.y), HT_3_TYPE_ORDER).toMatch(/^GA-[78]$/)
     }

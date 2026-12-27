@@ -10309,7 +10309,7 @@
    "rows": [
     {
      "id": "S-109",
-     "name": "`fadeHandleHalfPx`",
+     "name": "`slopeHandleHalfPx`",
      "value": {
       "num": "2.5",
       "code": true,
@@ -10328,7 +10328,7 @@
     },
     {
      "id": "S-110",
-     "name": "`fadeHandleStrokePx`",
+     "name": "`slopeHandleStrokePx`",
      "value": {
       "num": "1.0",
       "code": true,
