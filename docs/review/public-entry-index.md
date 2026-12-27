@@ -995,11 +995,11 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | name | reach | kind | declared in | T-064 | what it is for / its declaration |
 | --- | --- | --- | --- | --- | --- |
 | `ChangeNotice` | entry | interface | `src/use-case/notify-change-watchers/change-notice.ts#ChangeNotice` | -- | interface ChangeNotice |
-| `ChangeWatcher` | entry | interface | `src/use-case/notify-change-watchers/notify-change-watchers.ts#ChangeWatcher` | -- | interface ChangeWatcher |
-| `ChangeWatchers` | entry | interface | `src/use-case/notify-change-watchers/notify-change-watchers.ts#ChangeWatchers` | -- | interface ChangeWatchers |
+| `ChangeWatcher` | entry | interface | `src/use-case/notify-change-watchers/change-notice.ts#ChangeWatcher` | -- | interface ChangeWatcher |
+| `ChangeWatchers` | entry | interface | `src/use-case/notify-change-watchers/change-notice.ts#ChangeWatchers` | -- | interface ChangeWatchers |
 | `ConfirmedChange` | entry | interface | `src/use-case/notify-change-watchers/change-notice.ts#ConfirmedChange` | -- | interface ConfirmedChange |
 | `DeliveryFailure` | entry | interface | `src/use-case/notify-change-watchers/notify-change-watchers.ts#DeliveryFailure` | -- | interface DeliveryFailure |
-| `emptyChangeWatchers` | entry | function | `src/use-case/notify-change-watchers/notify-change-watchers.ts#emptyChangeWatchers` | PI-15 | 空の監視の登録。 |
+| `emptyChangeWatchers` | entry | function | `src/use-case/notify-change-watchers/change-notice.ts#emptyChangeWatchers` | PI-15 | 空の監視の登録。 |
 | `isDeliveringNotices` | entry | function | `src/use-case/notify-change-watchers/notify-change-watchers.ts#isDeliveringNotices` | -- | function isDeliveringNotices(watchers: ChangeWatchers): boolean |
 | `notifyChangeWatchers` | entry | function | `src/use-case/notify-change-watchers/notify-change-watchers.ts#notifyChangeWatchers` | PI-15 | `non-pure` |
 | `NotifyOutcome` | entry | interface | `src/use-case/notify-change-watchers/notify-change-watchers.ts#NotifyOutcome` | -- | interface NotifyOutcome |
@@ -1103,6 +1103,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ENTRY` | entry | const | `src/adapter/input-command-translator/icon-entry-commands.ts#ENTRY` | -- | const ENTRY = |
 | `escapeContextOf` | entry | function | `src/adapter/input-command-translator/shortcut-keys.ts#escapeContextOf` | PI-18 | 入力の文脈から `EscapeContext` を詰める（表 T-028 の `IN-4`、表 T-283）。 |
 | `FIELD_CTRL_KEYS` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#FIELD_CTRL_KEYS` | -- | const FIELD_CTRL_KEYS: ReadonlySet<string> = new Set([KEY.c, KEY.v, KEY.a]) |
+| `firstRowIdOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#firstRowIdOf` | PI-18 | 文書の最初のタスクグループ（並びの 0 番）の ID を答える。 |
+| `fitDepthOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#fitDepthOf` | PI-18 | 全体表示（`FR-055`）が選ぶ深さを答える。 |
 | `fitWrites` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#fitWrites` | PI-18 | 全体表示（`IC-10`、`FR-055`）の 2 つの書き込みを、`FR-031` の順に答える。 |
 | `foldsOrNothing` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#foldsOrNothing` | -- | function foldsOrNothing( commands: readonly DocumentCommand[], situation: SpentEntranceSituation \| null, ): TranslatedInput |
 | `followingTravel` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#followingTravel` | -- | function followingTravel( at: PointerInput, press: PointerPress, ): { readonly dx: number; readonly dy: number } |
@@ -1152,6 +1154,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `parentIdOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#parentIdOf` | -- | function parentIdOf(taskGroup: TaskGroup): string \| null |
 | `PlacedCommentAnchor` | entry | interface | `src/adapter/input-command-translator/scroll-anchors.ts#PlacedCommentAnchor` | -- | interface PlacedCommentAnchor |
 | `PlacedPlanActual` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#PlacedPlanActual` | -- | type PlacedPlanActual = Omit<Extract<DocumentCommand, { type: 'setTaskProgressStatus' }>, 'type' \| 'taskUid'> |
+| `placedSettingsOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#placedSettingsOf` | PI-18 | 保存された設定に、解いた表示の場所を重ねた設定を答える。 |
 | `placementAt` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#placementAt` | -- | function placementAt(task: Task): PlacedPlanActual \| null |
 | `pointerAssignment` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#pointerAssignment` | -- | function pointerAssignment(input: PointerInput, context: InputContext): TranslatedInput |
 | `PointerButton` | entry | type | `src/adapter/input-command-translator/input-source.ts#PointerButton` | -- | type PointerButton = 'left' \| 'middle' \| 'right' |
@@ -1170,6 +1173,8 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `ScrollbarAxis` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#ScrollbarAxis` | -- | type ScrollbarAxis = NonNullable<ScreenPart['scrollbarAxis']> |
 | `scrolledAnchor` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#scrolledAnchor` | -- | function scrolledAnchor(context: InputContext, dx: number, dy: number): ScrollAnchor |
 | `scrollingTaskGroupsOf` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#scrollingTaskGroupsOf` | -- | function scrollingTaskGroupsOf(layout: ScheduleLayout): readonly TaskGroupPlacement[] |
+| `ScrollPlace` | entry | type | `src/adapter/input-command-translator/view-place-choice.ts#ScrollPlace` | PI-18 | 型。 |
+| `scrollPlaceOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#scrollPlaceOf` | PI-18 | 文書設定の表示位置が場所を名指す形（`fixed`）なら、その位置を答える。 |
 | `ScrollPosition` | entry | type | `src/adapter/input-command-translator/scroll-anchors.ts#ScrollPosition` | -- | type ScrollPosition = NonNullable<DocumentSettings['scrollPosition']> |
 | `scrollPositionOf` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#scrollPositionOf` | -- | function scrollPositionOf(anchor: ScrollAnchor): ScrollPosition |
 | `scrollPositionWrite` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#scrollPositionWrite` | -- | function scrollPositionWrite(anchor: ScrollAnchor): DocumentCommand |
@@ -1180,6 +1185,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `settingsOf` | entry | function | `src/use-case/edit-document/edit-document.ts#settingsOf` | -- | function settingsOf(document: Document): DocumentSettings |
 | `snapMinutesOfView` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#snapMinutesOfView` | -- | function snapMinutesOfView(context: InputContext): number |
 | `SpentEntranceSituation` | entry | type | `src/adapter/input-command-translator/input-command-translator.ts#SpentEntranceSituation` | PI-18 | 型。 |
+| `storedNamesAPlace` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#storedNamesAPlace` | PI-18 | 保存された表示位置が、文書にある日とタスクグループを名指すかを答える（`OP-10`）。 |
 | `taskGroupAtY` | entry | function | `src/adapter/input-command-translator/scroll-anchors.ts#taskGroupAtY` | -- | function taskGroupAtY(layout: ScheduleLayout, y: number): TaskGroupPlacement \| null |
 | `taskGroupBandCeilingOf` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#taskGroupBandCeilingOf` | PI-18 | `FR-016` の縦軸の上限のうち、いちばん高いタスクグループの帯の高さが初めて `Task Group Lanes` の高さ以上になった倍率を、表 T-253 の手順で探した答え。 |
 | `taskGroupDepthOfGroup` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskGroupDepthOfGroup` | -- | function taskGroupDepthOfGroup(context: InputContext, taskGroupId: string): number |
@@ -1192,9 +1198,17 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `taskShapeKindOf` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#taskShapeKindOf` | -- | function taskShapeKindOf(name: string): TaskShapeKind \| null |
 | `TranslatedInput` | entry | interface | `src/adapter/input-command-translator/input-command-translator.ts#TranslatedInput` | -- | interface TranslatedInput |
 | `UNASSIGNED` | entry | const | `src/adapter/input-command-translator/input-command-translator.ts#UNASSIGNED` | -- | const UNASSIGNED: TranslatedInput = { action: null, isBrowserDefaultStopped: false } |
+| `ViewPlace` | entry | type | `src/adapter/input-command-translator/view-place-choice.ts#ViewPlace` | PI-18 | 型。 |
+| `viewPlaceOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#viewPlaceOf` | PI-18 | 文書設定から表示の場所を成す 3 つの値だけを取り出す（`OP-10`、`IMPS-954`）。 |
+| `ViewSettings` | entry | interface | `src/adapter/input-command-translator/view-place-choice.ts#ViewSettings` | PI-18 | 型。 |
+| `viewSettings` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#viewSettings` | PI-18 | 保存された場所・起動見本の場所・全体表示（`FR-055`）の順に、表示の場所を決めた設定を答える（`OP-10`）。 |
 | `WheelInput` | entry | interface | `src/adapter/input-command-translator/input-source.ts#WheelInput` | -- | interface WheelInput |
 | `wheelZoomNotchesAnswer` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#wheelZoomNotchesAnswer` | PI-18 | フレームの先頭で持っていたホイールのズームの刻みを届いた順に当て、倍率と深さと、ズームの中心の下を留める表示位置を書く命令（1 回の書き込みのぶん）と、求めた倍率と深さで 1 度だけ作った `DocumentLayout`（表 T-064 の `PI-5`）を答える（`01-04-requirements.md`... |
+| `withDepthUnderStored` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#withDepthUnderStored` | PI-18 | 深さを持たない設定に、与えた深さを置いた設定を答える。 |
+| `withShownDepth` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#withShownDepth` | PI-18 | 深さを持たない文書に、描いた深さを置いた文書を答える。 |
+| `writtenDocumentOf` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#writtenDocumentOf` | PI-18 | 起動見本から始めて保存された場所が無いあいだ、書き出す文書だけに起動見本の場所を載せて答える（`OP-10`）。 |
 | `zoomEntranceEndsOf` | entry | function | `src/adapter/input-command-translator/zoom-and-fit.ts#zoomEntranceEndsOf` | PI-18 | 倍率の 4 つの入口（`IC-12`〜`IC-15`）のそれぞれについて、いま押しても倍率が 1 段も動かない端に在るかを答える（時間の軸は `_assets/tbl-settings.md` の `S-75` の範囲と `S-229`、縦軸は 表 T-262 の `ZE-1`・`ZE-3`）。 |
+| `zoomStepAndBounds` | entry | function | `src/adapter/input-command-translator/view-place-choice.ts#zoomStepAndBounds` | PI-18 | ズームの段（`S-96`）と上下限（`S-97`・`S-98`）を 1 か所で組んで答える。 |
 | `zoomYCeiling` | entry | function | `src/adapter/input-command-translator/input-command-translator.ts#zoomYCeiling` | -- | function zoomYCeiling(context: InputContext): number \| null |
 | `actualEndCommand` | file only | function | `src/adapter/input-command-translator/actual-end-grab.ts#actualEndCommand` | -- | function actualEndCommand( context: InputContext, uid: number, task: Task, grab: ActualEndHold, released: { readonly start: string; readonly finish: string }... |
 | `commentBoxMoveWrite` | file only | function | `src/adapter/input-command-translator/annotation-grab.ts#commentBoxMoveWrite` | -- | function commentBoxMoveWrite( context: InputContext, press: PointerPress, release: PointerInput, id: string, isAnchor: boolean, ): TranslatedInput |
@@ -1568,7 +1582,7 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `DocumentFileFaultReason` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileFaultReason` | -- | type DocumentFileFaultReason = \| FileStoreFaultReason \| 'notUtf8' \| 'notAnOverwriteTarget' export interface DocumentFileFault |
 | `DocumentFileOpening` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileOpening` | -- | type DocumentFileOpening = \| |
 | `DocumentFileSaveRequest` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaveRequest` | -- | type DocumentFileSaveRequest = \| |
-| `DocumentFileSaving` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaving` | -- | type DocumentFileSaving = \| { readonly ok: true; readonly openedFile: OpenedFileState } \| { readonly ok: false; readonly fault: DocumentFileFault } const ROU... |
+| `DocumentFileSaving` | entry | type | `src/adapter/file-gateway/file-gateway.ts#DocumentFileSaving` | -- | type DocumentFileSaving = \| { readonly ok: true; readonly openedFile: OpenedFileState } \| { readonly ok: false; readonly fault: DocumentFileFault } // Spec: ... |
 | `DocumentIdentity` | entry | interface | `src/adapter/file-gateway/file-gateway.ts#DocumentIdentity` | -- | interface DocumentIdentity extends ProjectIdentity |
 | `FileReading` | entry | type | `src/adapter/file-gateway/file-store.ts#FileReading` | -- | type FileReading = \| |
 | `FileStore` | entry | interface | `src/adapter/file-gateway/file-store.ts#FileStore` | PI-22 | 表 T-065 |
@@ -1584,6 +1598,16 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `saveDocumentFile` | entry | function | `src/adapter/file-gateway/file-gateway.ts#saveDocumentFile` | PI-22 | `non-pure` |
 | `SaveFileContent` | entry | type | `src/adapter/file-gateway/file-gateway.ts#SaveFileContent` | -- | type SaveFileContent = \| { readonly text: string } \| { readonly bytes: Uint8Array } export interface ProjectIdentity |
 | `SaveFileForm` | entry | type | `src/adapter/file-gateway/file-gateway.ts#SaveFileForm` | -- | type SaveFileForm = 'IO-2' \| 'IO-1' \| 'IO-7' \| 'IO-3' \| 'IO-4' |
+| `bytesOfContent` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#bytesOfContent` | -- | function bytesOfContent(content: SaveFileContent): Uint8Array |
+| `destinationIdentity` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#destinationIdentity` | -- | function destinationIdentity( destination: ChosenWriteDestination, projectIdentityFromText: (text: string) => ProjectIdentity \| null, ): DocumentIdentity \| null |
+| `fault` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#fault` | -- | function fault(reason: DocumentFileFaultReason, what: string): DocumentFileFault |
+| `faultOfStore` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#faultOfStore` | -- | function faultOfStore(storeFault: FileStoreFault): DocumentFileFault |
+| `isDestinationAlreadyThere` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#isDestinationAlreadyThere` | -- | function isDestinationAlreadyThere(destination: ChosenWriteDestination): boolean |
+| `isRoundTripForm` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#isRoundTripForm` | -- | function isRoundTripForm(form: SaveFileForm): boolean |
+| `isSameDocument` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#isSameDocument` | -- | function isSameDocument(here: DocumentIdentity, there: DocumentIdentity): boolean |
+| `openedOf` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#openedOf` | -- | function openedOf(file: OpenedFileContent, text: string): OpenedDocumentFile |
+| `savingOfWriting` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#savingOfWriting` | -- | function savingOfWriting(writing: FileWriting): DocumentFileSaving |
+| `textOfBytes` | file only | function | `src/adapter/file-gateway/file-gateway-results.ts#textOfBytes` | -- | function textOfBytes( bytes: Uint8Array, ): { readonly ok: true; readonly text: string } \| { readonly ok: false; readonly what: string } |
 
 ## ClipboardGateway (PI-24, `src/adapter/clipboard-gateway/clipboard-gateway.ts`)
 
@@ -1957,14 +1981,13 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `rereadPartAfterDraw` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#rereadPartAfterDraw` | -- | function rereadPartAfterDraw( parts: Pick<FrameLoopParts, 'underPointer' \| 'pointerPress' \| 'screen' \| 'beginHintTargetDwell' \| 'sendToSession'>, frame: Fram... |
 | `UnderPointerHold` | file only | type | `src/framework/single-html-shell/under-pointer-hold.ts#UnderPointerHold` | -- | type UnderPointerHold = ReturnType<typeof underPointerHoldOf> |
 | `underPointerHoldOf` | file only | function | `src/framework/single-html-shell/under-pointer-hold.ts#underPointerHoldOf` | -- | function underPointerHoldOf() |
-| `firstRowIdOf` | file only | function | `src/framework/single-html-shell/view-place.ts#firstRowIdOf` | -- | function firstRowIdOf(held: Document): string \| null |
+| `firstRowIdOf` | file only | function | `src/adapter/input-command-translator/view-place-choice.ts#firstRowIdOf` | -- | function firstRowIdOf(held: Document): string \| null |
 | `HeldViewPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#HeldViewPlace` | -- | type HeldViewPlace = ReturnType<typeof heldViewPlaceOf> |
 | `heldViewPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#heldViewPlaceOf` | -- | function heldViewPlaceOf( hands: ViewPlaceHands, isStartedFromTemplate: boolean \| undefined, ) |
-| `ScrollPlace` | file only | type | `src/framework/single-html-shell/view-place.ts#ScrollPlace` | -- | type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }> |
-| `scrollPlaceOf` | file only | function | `src/framework/single-html-shell/view-place.ts#scrollPlaceOf` | -- | function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): ScrollPlace \| null |
+| `ScrollPlace` | file only | type | `src/adapter/input-command-translator/view-place-choice.ts#ScrollPlace` | -- | type ScrollPlace = Extract<NonNullable<DocumentSettings['scrollPosition']>, { readonly type: 'fixed' }> |
+| `scrollPlaceOf` | file only | function | `src/adapter/input-command-translator/view-place-choice.ts#scrollPlaceOf` | -- | function scrollPlaceOf(settings: Pick<DocumentSettings, 'scrollPosition'>): ScrollPlace \| null |
 | `ViewPlaceHands` | file only | type | `src/framework/single-html-shell/view-place.ts#ViewPlaceHands` | -- | type ViewPlaceHands = Pick<FrameLoopHands, 'readEnvironment'> |
-| `withShownDepth` | file only | function | `src/framework/single-html-shell/view-place.ts#withShownDepth` | -- | function withShownDepth(document: Document, depth: number \| null): Document |
-| `zoomStepAndBounds` | file only | function | `src/framework/single-html-shell/view-place.ts#zoomStepAndBounds` | -- | function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' \| 'zoomMin' \| 'zoomMax'> |
+| `zoomStepAndBounds` | file only | function | `src/adapter/input-command-translator/view-place-choice.ts#zoomStepAndBounds` | -- | function zoomStepAndBounds(): Pick<InputContext, 'zoomStep' \| 'zoomMin' \| 'zoomMax'> |
 | `answerWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#answerWatermarkUnlock` | -- | function answerWatermarkUnlock(hands: WatermarkUnlockHands, isProceeding: boolean): boolean |
 | `matchWatermarkUnlock` | file only | function | `src/framework/single-html-shell/watermark-unlock.ts#matchWatermarkUnlock` | -- | async function matchWatermarkUnlock(hands: WatermarkUnlockHands, answer: string): Promise<void> |
 | `WATERMARK_DIGEST_UNAVAILABLE_REASON` | file only | const | `src/framework/single-html-shell/watermark-unlock.ts#WATERMARK_DIGEST_UNAVAILABLE_REASON` | -- | const WATERMARK_DIGEST_UNAVAILABLE_REASON: NoticeReason = 'RS-15' |
@@ -3352,4 +3375,4 @@ Search this file for the words and the types of the job BEFORE writing a helper 
 | `AgentChangeUnderReview` | entry | interface | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#AgentChangeUnderReview` | -- | interface AgentChangeUnderReview |
 | `agentChangeUnderReviewOf` | entry | function | `src/use-case/consult-ai-on-schedule/consult-ai-on-schedule.ts#agentChangeUnderReviewOf` | PI-56 | 作成者の次の「元に戻す」が戻す段を AI エージェントが書いたとき、その書き手と命令（`UC-013`） |
 
-Totals: 1437 name(s) leave through a public entry (779 of them published by table T-064), 1640 more are exported by a file and not by its entry.
+Totals: 1451 name(s) leave through a public entry (793 of them published by table T-064), 1649 more are exported by a file and not by its entry.

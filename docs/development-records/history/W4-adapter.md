@@ -746,7 +746,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | --- | --- | --- | --- | --- | --- |
 | UF-41 | `file-gateway.ts` | **公開エントリ** | semi-pure-b | PI-22 | ✅ 受入済 |
 | UF-42 | `file-store.ts` | 内部 | n/a |  | ✅ 受入済 |
-| UF-294 | `file-gateway-results.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 2b —— `file-gateway.ts` から割る） |
+| UF-294 | `file-gateway-results.ts` | 内部 | pure |  | 🔧 実装済 |
 
 ### `image-exporter` —— ImageExporter（PI-21）
 
@@ -776,7 +776,7 @@ CR-196  AM-13 の結線             ✅  **2026-08-23 に閉じた。赤 2 件�
 | UF-102 | `screen-state-input.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-31 | `input-source.ts` | 内部 | n/a |  | 🧪 試験済 |
 | UF-282 | `annotation-grab.ts` | 内部 | pure |  | 🔧 実装済 |
-| UF-286 | `view-place-choice.ts` | 内部 | pure |  | ⬜ 未着手（`CR-921` の波 2b —— `view-place.ts` から割る） |
+| UF-286 | `view-place-choice.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-259 | `icon-entry-commands.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-260 | `pointer-commands.ts` | 内部 | pure |  | 🔧 実装済 |
 | UF-261 | `scroll-anchors.ts` | 内部 | pure |  | 🔧 実装済 |
