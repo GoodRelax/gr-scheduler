@@ -63,8 +63,6 @@ const requestOf = (merge: ImportRequest['merge']): ImportRequest => ({
 
 const answered = (kind: 'allSame' | 'allDifferent'): ImportRequest['merge'] => ({
   mapping: { kind },
-  profileConflict: 'keepExisting',
-  settingsConflict: 'keepExisting',
 })
 
 const namesOf = (document: Document): readonly (string | undefined)[] =>

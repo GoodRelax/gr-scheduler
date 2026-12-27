@@ -27,7 +27,7 @@ import type {
   ScreenViewReadings,
 } from './screen-renderer'
 import { displayLanguageOf } from './screen-renderer'
-import { confirmationAnswers, downloadPageAddress, offsetDateLineNamed, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, type HeadMarked, type OffsetDateValueTold } from './notices'
+import { confirmationAnswers, downloadPageAddress, questionCell, questionHeadMark, reasonHeadMark, reasonSurfaceWords, reportLineNamed, type HeadMarked, type InsertedValues } from './notices'
 import { assignmentWords, iconHint, iconLabel, keysWords } from './tooltips'
 import { dateText } from './table-window'
 import { fixedFitSpanOf } from '../../entity/layout-engine/schedule-layout/schedule-layout'
@@ -111,7 +111,7 @@ function missingWords(readings: ScreenViewReadings, language: DisplayLanguage): 
 
 const PRINTED_REASON_ORDER: readonly string[] = Object.keys(NOTICE_DISPLAY_OF_REASON)
 
-type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { readonly insertedValues?: OffsetDateValueTold }
+type ReportedReason = Pick<ImportReportLine, 'reason' | 'count' | 'names'> & { readonly insertedValues?: InsertedValues }
 
 // Spec: U-62, FR-076, MG-14, IMPS-937
 /** @purity pure */
@@ -126,7 +126,7 @@ function reportLinesOf(readings: ScreenViewReadings, language: DisplayLanguage):
     .map(/** @purity pure */ (one) => {
       const said = reasonSurfaceWords(one.reason, language)
       const { insertedValues, ...line } = one
-      return offsetDateLineNamed({ ...line, ...reasonHeadMark(one.reason, language), text: said.text, nextStep: said.nextStep }, insertedValues, language)
+      return reportLineNamed({ ...line, ...reasonHeadMark(one.reason, language), text: said.text, nextStep: said.nextStep }, insertedValues, language)
     })
 }
 

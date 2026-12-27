@@ -29,8 +29,6 @@ export type ImportFormat = 'grsJson' | 'mspdi'
 
 export type OpenChoice = 'replace' | 'merge' | 'baseline'
 
-export type ConflictChoice = 'overwrite' | 'keepExisting' | 'cancelImport'
-
 export type TaskMapping = 'same' | 'different'
 
 export interface TaskMappingDecision {
@@ -48,10 +46,10 @@ export type MergeMapping =
     }
   | { readonly kind: 'cancelImport' }
 
+// Spec: MG-4, MG-12
+// Why: a merge asks only how to match the tasks; the profile and documentSettings of the open document are kept unasked.
 export interface MergeChoices {
   readonly mapping: MergeMapping | null
-  readonly profileConflict: ConflictChoice | null
-  readonly settingsConflict: ConflictChoice | null
 }
 
 export interface ImportRequest {
@@ -65,6 +63,9 @@ export interface ImportRequest {
   readonly merge: MergeChoices | null
   readonly defaultSettings: DocumentSettings
   readonly importSessionId: string
+  // Spec: MG-4, MG-15
+  // Why: PF-8 is compared by the date the incoming file wrote, before MG-15 converts it; absent, the incoming startDate is that date.
+  readonly incomingStartDateAsWritten?: string
 }
 
 export interface OriginMatch {
@@ -100,18 +101,6 @@ export type ImportRefusal =
       readonly rule: 'MM-3'
       readonly what: string
       readonly candidates: readonly MergeCandidate[]
-    }
-  | {
-      readonly reason: 'profileConflictNotChosen'
-      readonly rule: 'MG-4'
-      readonly what: string
-      readonly rows: readonly string[]
-    }
-  | {
-      readonly reason: 'settingsConflictNotChosen'
-      readonly rule: 'MG-12'
-      readonly what: string
-      readonly keys: readonly string[]
     }
 
 export type UndoDisposition = 'oneStep' | 'notUndoable'
@@ -149,23 +138,26 @@ export interface ImportReport {
   readonly taskUidsWithoutTaskGroup: readonly number[]
   readonly baselineTaskUidsNotDrawn: readonly number[]
   readonly droppedReferences: readonly DroppedReference[]
+  // Spec: MG-4, RS-115
+  // Why: the PF rows both documents held with other values, kept as the open document had them, in table T-224 order.
+  readonly keptProfileRows: readonly string[]
 }
 
 export type ImportOutcome =
   | { readonly ok: false; readonly refusal: ImportRefusal }
   | { readonly ok: true; readonly document: Document; readonly report: ImportReport }
 
-const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Project }[] = [
-  { row: 'PF-1', key: 'name' },
-  { row: 'PF-2', key: 'subject' },
-  { row: 'PF-3', key: 'category' },
-  { row: 'PF-4', key: 'company' },
-  { row: 'PF-5', key: 'manager' },
-  { row: 'PF-6', key: 'author' },
-  { row: 'PF-7', key: 'revision' },
-  { row: 'PF-8', key: 'startDate' },
-  // Why: PF-9 is asked about too; narrowing to editable rows would be this file deciding.
-  { row: 'PF-9', key: 'creationDate' },
+const PROFILE_COLUMNS: readonly { readonly row: string; readonly key: keyof Project; readonly isTold: boolean }[] = [
+  { row: 'PF-1', key: 'name', isTold: true },
+  { row: 'PF-2', key: 'subject', isTold: true },
+  { row: 'PF-3', key: 'category', isTold: true },
+  { row: 'PF-4', key: 'company', isTold: true },
+  { row: 'PF-5', key: 'manager', isTold: true },
+  { row: 'PF-6', key: 'author', isTold: true },
+  { row: 'PF-7', key: 'revision', isTold: true },
+  { row: 'PF-8', key: 'startDate', isTold: true },
+  // Why: MG-4 tells no PF-9: two documents made apart almost always differ there, and nobody can edit it (IMPS-2010).
+  { row: 'PF-9', key: 'creationDate', isTold: false },
 ]
 
 const NO_ROWS: readonly never[] = []
@@ -261,7 +253,7 @@ function refuse(refusal: ImportRefusal): ImportOutcome {
 
 /** @purity pure */
 function answersOf(request: ImportRequest): MergeChoices {
-  return request.merge ?? { mapping: null, profileConflict: null, settingsConflict: null }
+  return request.merge ?? { mapping: null }
 }
 
 // Spec: T-024a, OP-3, OP-5, OP-8
@@ -492,33 +484,27 @@ function resolvedMapping(
   return { decided, undecided }
 }
 
-// Spec: MG-4, T-224
+const START_DATE_KEY: keyof Project = 'startDate'
+
+const DAY_LENGTH = 'YYYY-MM-DD'.length
+
+// Spec: MG-4, T-224, MG-15, IMPS-2010
+// Why: PF-1 to PF-7 compare as written; PF-8 by its day as each document wrote it, so the hours MG-15 moves never differ.
 /** @purity pure */
-function conflictingProfileRows(current: Project, incoming: Project): readonly string[] {
+function keptProfileRowsOf(current: Project, incoming: Project, incomingStartDateAsWritten: string | undefined): readonly string[] {
   const rows: string[] = []
   for (const column of PROFILE_COLUMNS) {
+    if (!column.isTold) continue
     const mine = current[column.key]
-    const theirs = incoming[column.key]
+    const theirs = column.key === START_DATE_KEY ? (incomingStartDateAsWritten ?? incoming.startDate) : incoming[column.key]
     if (mine === undefined || theirs === undefined) continue
-    if (canonicalText(mine) !== canonicalText(theirs)) rows.push(column.row)
+    const isDiffering =
+      column.key === START_DATE_KEY
+        ? String(mine).slice(0, DAY_LENGTH) !== String(theirs).slice(0, DAY_LENGTH)
+        : canonicalText(mine) !== canonicalText(theirs)
+    if (isDiffering) rows.push(column.row)
   }
   return rows
-}
-
-// Spec: MG-12, OP-6
-/** @purity pure */
-function conflictingSettingsKeys(
-  current: DocumentSettings,
-  incoming: DocumentSettings,
-): readonly string[] {
-  const mine: Readonly<Record<string, unknown>> = { ...current }
-  const theirs: Readonly<Record<string, unknown>> = { ...incoming }
-  const differing: string[] = []
-  for (const key of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
-    if (!(key in mine) || !(key in theirs)) continue
-    if (canonicalText(mine[key]) !== canonicalText(theirs[key])) differing.push(key)
-  }
-  return differing.sort()
 }
 
 // Spec: T-032, MG-5, IV-1
@@ -545,9 +531,6 @@ function highWaterOf(current: ScheduleData, incoming: ScheduleData): number {
 function canceledImport(answers: MergeChoices): ImportOutcome | null {
   if (answers.mapping !== null && answers.mapping.kind === 'cancelImport') {
     return refuse({ reason: 'importCanceled', rule: 'MG-6', what: 'the person stopped the import when asked how to match the tasks' })
-  }
-  if (answers.profileConflict === 'cancelImport' || answers.settingsConflict === 'cancelImport') {
-    return refuse({ reason: 'importCanceled', rule: 'MG-6', what: 'the person stopped the import when asked about the conflicting values' })
   }
   return null
 }
@@ -632,42 +615,6 @@ function mappingAnswersOrRefusalOf(
   return { refused: null, decided: resolution.decided }
 }
 
-// Spec: MG-4, MG-12, T-224
-/** @purity pure */
-function conflictAnswersOrRefusalOf(
-  request: ImportRequest,
-  answers: MergeChoices,
-  current: Project,
-  incoming: Project,
-): AnswersOrRefusal<{ readonly profileRows: readonly string[]; readonly isSettingsConflicted: boolean }> {
-  const profileRows = conflictingProfileRows(current, incoming)
-  if (profileRows.length > 0 && answers.profileConflict === null) {
-    return {
-      refused: refuse({
-        reason: 'profileConflictNotChosen',
-        rule: 'MG-4',
-        what: 'the project profile conflicts and which side to keep has not been answered',
-        rows: profileRows,
-      }),
-    }
-  }
-  const settingsKeys =
-    request.format === 'grsJson'
-      ? conflictingSettingsKeys(request.current.documentSettings ?? NO_SETTINGS, request.incoming.documentSettings ?? NO_SETTINGS)
-      : []
-  if (settingsKeys.length > 0 && answers.settingsConflict === null) {
-    return {
-      refused: refuse({
-        reason: 'settingsConflictNotChosen',
-        rule: 'MG-12',
-        what: 'documentSettings conflicts; which side to keep is answered for the whole group at once',
-        keys: settingsKeys,
-      }),
-    }
-  }
-  return { refused: null, profileRows, isSettingsConflicted: settingsKeys.length > 0 }
-}
-
 /** @purity pure */
 function mergedDocument(request: ImportRequest): ImportOutcome {
   const { current, incoming } = mergeListsBothOf(request)
@@ -683,8 +630,6 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
 
   const mapping = mappingAnswersOrRefusalOf(answers.mapping, candidates)
   if (mapping.refused !== null) return mapping.refused
-  const conflicts = conflictAnswersOrRefusalOf(request, answers, current.project, incoming.project)
-  if (conflicts.refused !== null) return conflicts.refused
 
   return builtMerge({
     request,
@@ -694,8 +639,7 @@ function mergedDocument(request: ImportRequest): ImportOutcome {
     plans,
     candidates,
     decided: mapping.decided,
-    profileRows: conflicts.profileRows,
-    isSettingsConflicted: conflicts.isSettingsConflicted,
+    keptProfileRows: keptProfileRowsOf(current.project, incoming.project, request.incomingStartDateAsWritten),
   })
 }
 
@@ -718,8 +662,7 @@ interface MergeInput {
   readonly plans: ReadonlyMap<number, IncomingPlan>
   readonly candidates: readonly MergeCandidate[]
   readonly decided: ReadonlyMap<number, TaskMapping>
-  readonly profileRows: readonly string[]
-  readonly isSettingsConflicted: boolean
+  readonly keptProfileRows: readonly string[]
 }
 
 // Why: one high-water mark moves through every step of a merge, so each step hands it on.
@@ -1026,13 +969,10 @@ function untouchedTaskReport(
 }
 
 // Spec: MG-12
+// Why: a merge keeps how the open document is shown; the incoming documentSettings are not used, asked about or told.
 /** @purity pure */
 function mergedDocumentSettingsOf(input: MergeInput): DocumentSettings {
-  const { request, answers } = input
-  const settings = request.current.documentSettings ?? NO_SETTINGS
-  return input.isSettingsConflicted && answers.settingsConflict === 'overwrite'
-    ? { ...settings, ...request.incoming.documentSettings }
-    : settings
+  return input.request.current.documentSettings ?? NO_SETTINGS
 }
 
 // Spec: T-032, MG-5, MG-8, MG-13, MG-8a, IMPS-902
@@ -1064,7 +1004,7 @@ function builtMerge(input: MergeInput): ImportOutcome {
   const documentSettings = mergedDocumentSettingsOf(input)
 
   const parts: Partial<ScheduleData> = {
-    project: mergedProject(input, current.project, incoming.project),
+    project: mergedProject(current.project, incoming.project),
     calendars,
     tasks: [...tasks.values()],
     resources,
@@ -1094,16 +1034,12 @@ function withoutEmptyLists(data: ScheduleData): ScheduleData {
 }
 
 // Spec: MG-4, MG-9, MG-13, T-224
+// Why: the open document's value stays; only a column it leaves empty takes the incoming value.
 /** @purity pure */
-function mergedProject(input: MergeInput, current: Project, incoming: Project): Project {
-  const conflicting = new Set(input.profileRows)
-  const overwrite = input.answers.profileConflict === 'overwrite'
-
+function mergedProject(current: Project, incoming: Project): Project {
   const held: Record<string, unknown> = { ...current }
   for (const column of PROFILE_COLUMNS) {
-    const mine = current[column.key]
-    const theirs = incoming[column.key]
-    const value = conflicting.has(column.row) ? (overwrite ? theirs : mine) : (mine ?? theirs)
+    const value = current[column.key] ?? incoming[column.key]
     if (value === undefined) delete held[column.key]
     else held[column.key] = value
   }

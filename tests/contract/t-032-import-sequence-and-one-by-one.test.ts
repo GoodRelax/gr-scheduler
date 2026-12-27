@@ -46,7 +46,7 @@ const merged = (current: Document, incoming: Document, mapping: MergeMapping, se
     isValidationPassed: true,
     isAnotherOpenInProgress: false,
     isUnsavedEditsDiscardConfirmed: true,
-    merge: { mapping, profileConflict: 'keepExisting', settingsConflict: 'keepExisting' },
+    merge: { mapping },
     defaultSettings: nested(SETTINGS_DEFAULTS),
     importSessionId: session,
   })

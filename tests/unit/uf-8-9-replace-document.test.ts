@@ -95,8 +95,7 @@ const groupOf = (part: Partial<TaskGroup> & { readonly id: string }): TaskGroup 
   ...part,
 })
 
-// Why: carried on both sides of every merge, so that an absent key is never mistaken for
-// the conflict MG-12 asks about.
+// Why: carried on both sides of every merge; since CR-924 a merge keeps the current documentSettings (MG-12).
 const SETTINGS_BASE = {
   scrollPosition: {
     type: 'fixed',
@@ -235,8 +234,6 @@ const CALM: WriteMoment = {
 
 const answersOf = (part: Partial<MergeChoices> = {}): MergeChoices => ({
   mapping: null,
-  profileConflict: null,
-  settingsConflict: null,
   ...part,
 })
 

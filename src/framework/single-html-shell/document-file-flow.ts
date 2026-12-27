@@ -670,10 +670,13 @@ function landOpenedDocument(
   tellNewerFormat(hands, newer)
 }
 
-// Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457
-// Why: a zero count tells nothing (MG-14); an overlay or a replacement is no merge.
+const PROFILE_KEPT_REASON: Extract<NoticeReason, 'RS-115'> = 'RS-115'
+
+// Spec: MG-14, RS-71, RS-72, OP-15, RS-16, IMPS-1457, MG-4, RS-115, T-290
+// Why: a zero count tells nothing (MG-14); an overlay or a replacement is no merge. RS-115 carries its PF rows as items.
 /** @purity non-pure */
-function tellImportReport(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, report: ImportReport): void {
+function tellImportReport(reading: Pick<ReadingTally, 'hands' | 'insertValues'>, report: ImportReport): void {
+  const hands = reading.hands
   const notDrawn = report.baselineTaskUidsNotDrawn.length
   if (report.choice === 'baseline' && notDrawn > 0) hands.raiseNotice(OVERLAY_NOT_DRAWN_REASON, notDrawn)
   if (report.choice !== 'merge') return
@@ -681,6 +684,10 @@ function tellImportReport(hands: Pick<DocumentFileFlowHands, 'raiseNotice'>, rep
   if (overwritten > 0) hands.raiseNotice(MERGE_OVERWROTE_REASON, overwritten)
   const kept = report.taskUidsOnlyInCurrent.length
   if (kept > 0) hands.raiseNotice(MERGE_KEPT_REASON, kept)
+  const keptProfile = report.keptProfileRows.length
+  if (keptProfile === 0) return
+  reading.insertValues(PROFILE_KEPT_REASON, { items: report.keptProfileRows.join(',') })
+  hands.raiseNotice(PROFILE_KEPT_REASON, keptProfile)
 }
 
 // Spec: MG-14, OP-15, T-290
@@ -694,7 +701,7 @@ function landImportedDocument(
 ): void {
   const outcome = importDocument(request)
   const report = outcome.ok ? outcome.report : null
-  if (report !== null) tellImportReport(reading.hands, report)
+  if (report !== null) tellImportReport(reading, report)
   const missingTaskNames = missingTaskNamesOf(request.current, report)
   const lines = { droppedTaskNames, missingTaskNames, reportedCounts: reading.counted() }
   landOpenedDocument(reading.hands, lines, request.choice, newer)
@@ -815,7 +822,8 @@ export async function openDocumentIntoHold(
     if (replaced) tellOpenedCalendar(hands, converted)
     return replaced
   }
-  // Unimplemented: OPQ-25
+  // Spec: MG-4, MG-12
+  // Why: only the task matching is asked; the profile and documentSettings of the open document are kept unasked.
   let mergeAnswers: MergeChoices | null = null
   const asked =
     choice === 'merge' ? importDocument({ ...importing, choice, current: hands.readHeld().document }) : null
@@ -823,7 +831,7 @@ export async function openDocumentIntoHold(
     const mapping = await flow.askWhichFileToTakeFrom(asked.refusal.candidates.map(mergeCandidateLineOf))
     if (mapping === null) return false
     if (mapping.kind === 'cancelImport') return false
-    mergeAnswers = { mapping, profileConflict: null, settingsConflict: null }
+    mergeAnswers = { mapping }
   }
 
   // Trap: read again here, not current, which predates the waits.
@@ -851,7 +859,8 @@ function landMergedDocument(
     tellImportRefusals(outer, within.refusals)
     return false
   }
-  const request = { ...asked, incoming: within.document }
+  const incomingStartDateAsWritten = asked.incoming.scheduleData.project?.startDate
+  const request = { ...asked, incoming: within.document, ...(incomingStartDateAsWritten === undefined ? {} : { incomingStartDateAsWritten }) }
   const { current: _current, ...importing } = request
   const landed = reading.hands.replaceHeldDocument({
     row: 'RD-3',

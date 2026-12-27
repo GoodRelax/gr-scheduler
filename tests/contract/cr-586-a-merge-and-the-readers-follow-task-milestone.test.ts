@@ -144,7 +144,7 @@ function mergedFlip(shapeIsMilestone: boolean, flip: boolean): MergeScene {
     isValidationPassed: true,
     isAnotherOpenInProgress: false,
     isUnsavedEditsDiscardConfirmed: true,
-    merge: { mapping: { kind: 'allSame' }, profileConflict: 'keepExisting', settingsConflict: 'keepExisting' },
+    merge: { mapping: { kind: 'allSame' } },
     defaultSettings: nested(SETTINGS_DEFAULTS as Readonly<Record<string, unknown>>),
     importSessionId: 'cr-586-merge',
   }

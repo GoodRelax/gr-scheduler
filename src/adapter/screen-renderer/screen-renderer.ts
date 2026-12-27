@@ -21,10 +21,10 @@ import {
 } from '../../use-case/advance-screen-session/advance-screen-session'
 import { appHeaderItemsFromDocument, displayScaleMessageText } from './app-header-items'
 import { commandPaletteFromSession } from './command-palette'
-import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type NoticeCallerName, type OffsetDateValueTold } from './notices'
+import { confirmationFromSession, dismissKeyOf, noticesFromSession, type HeadMarked, type InsertedValues, type NoticeCallerName } from './notices'
 export { converterAddress, downloadPageAddress, shiftAmountText, timeShiftQuestionItems, wholeScheduleShiftQuestionItems } from './notices'
 export type { TimeShiftPreview, WholeScheduleShiftPreview } from './notices'
-export type { DatePlace, DatePlaceEntity, OffsetDateValueTold } from './notices'
+export type { DatePlace, DatePlaceEntity, InsertedValues, OffsetDateValueTold, ProfileItemsTold } from './notices'
 import { holidaySettingsOf, type HolidaySettings, type HolidaySettingsFieldColumn, type HolidaySettingsWindowState } from './holiday-settings'
 export type {
   HolidayExceptionLine,
@@ -760,7 +760,7 @@ export interface ScreenViewReadings {
   readonly leftOutTaskNames?: readonly (string | null)[] | null
   readonly droppedTaskNames?: readonly (string | null)[]
   readonly missingTaskNames?: readonly (string | null)[]
-  readonly reportedCounts?: readonly { readonly reason: string; readonly count: number; readonly insertedValues?: OffsetDateValueTold }[]
+  readonly reportedCounts?: readonly { readonly reason: string; readonly count: number; readonly insertedValues?: InsertedValues }[]
   readonly notices: readonly RaisedNotice[]
   readonly confirmation: RaisedConfirmation | null
   readonly taskGroupBoxes: readonly { readonly taskGroupId: string; readonly box: ScreenRect }[]

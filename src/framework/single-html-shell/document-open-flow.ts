@@ -6,7 +6,7 @@
 
 import type { Document } from '../../entity/document-model/document/document'
 import { scheduleDataZoneKeyOf, zoneClockOf } from '../../entity/document-model/schedule/schedule'
-import type { OffsetDateValueTold } from '../../adapter/screen-renderer/screen-renderer'
+import type { InsertedValues, OffsetDateValueTold } from '../../adapter/screen-renderer/screen-renderer'
 import type { NoticeReason } from '../../use-case/advance-screen-session/advance-screen-session'
 import type { ImportRequest, OpenChoice } from '../../use-case/import-document/import-document'
 import {
@@ -86,13 +86,13 @@ export function convertedWithinRange(
 export type ReportedLines = Omit<Extract<SessionEvent, { readonly type: 'documentOpenLanded' }>, 'type' | 'openedFileName' | 'openChoice'>
 
 // Spec: T-290, IMPS-1133
-// Why: the generated event carries a reason and a count; RS-112 and RS-113 add the values their words take.
-export type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: OffsetDateValueTold }
+// Why: the generated event carries a reason and a count; RS-112, RS-113 and RS-115 add the values their words take.
+export type ReportedCount = ReportedLines['reportedCounts'][number] & { readonly insertedValues?: InsertedValues }
 
 export interface ReadingTally {
   readonly hands: DocumentFileFlowHands
   readonly counted: () => readonly ReportedCount[]
-  readonly insertValues: (reason: NoticeReason, values: OffsetDateValueTold) => void
+  readonly insertValues: (reason: NoticeReason, values: InsertedValues) => void
 }
 
 // Spec: IMPS-1133
@@ -100,7 +100,7 @@ export interface ReadingTally {
 /** @purity non-pure */
 export function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
   const counts = new Map<string, number>()
-  const inserted = new Map<string, OffsetDateValueTold>()
+  const inserted = new Map<string, InsertedValues>()
   /** @purity non-pure */
   const raiseNotice = (reason: NoticeReason, affectedCount: number | null): void => {
     if (NOTICE_DISPLAY_OF_REASON[reason] !== 'report') return outer.raiseNotice(reason, affectedCount)
@@ -108,7 +108,7 @@ export function readingTallyOf(outer: DocumentFileFlowHands): ReadingTally {
     counts.set(row, (counts.get(row) ?? 0) + (affectedCount ?? 1))
   }
   /** @purity non-pure */
-  const insertValues = (reason: NoticeReason, values: OffsetDateValueTold): void => void inserted.set(NOTICE_WORDS_ROW_OF_REASON[reason], values)
+  const insertValues = (reason: NoticeReason, values: InsertedValues): void => void inserted.set(NOTICE_WORDS_ROW_OF_REASON[reason], values)
   /** @purity semi-pure-mutable */
   const counted = (): readonly ReportedCount[] => [...counts].map(/** @purity pure */ ([reason, count]) => {
     const values = inserted.get(reason)
