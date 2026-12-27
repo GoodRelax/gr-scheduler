@@ -632,10 +632,10 @@ function taskGroupHeldStill(
     willBe,
   )
   const after = layoutInView(laid.documentLayout, laid.laidWith.settings, context.regions).taskGroups.filter((taskGroup) => taskGroup.isPinned !== true)
-  const landed = taskGroupPointIn(after, held)
+  const reachedY = taskGroupPointIn(after, held)
   const topEdge = topEdgeIn(after, seat)
-  if (landed === null || topEdge === null) return { anchor: null, laid }
-  return { anchor: taskGroupAnchorIn(after, topEdge + (landed - centerY), seat), laid }
+  if (reachedY === null || topEdge === null) return { anchor: null, laid }
+  return { anchor: taskGroupAnchorIn(after, topEdge + (reachedY - centerY), seat), laid }
 }
 
 interface ZoomWritesLaid {

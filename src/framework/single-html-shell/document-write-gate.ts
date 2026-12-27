@@ -79,8 +79,8 @@ const APPLIED_EVENT_OF_REPLACEMENT_ROW: Readonly<Record<ReplacementCall['row'], 
 
 /** @purity pure */
 function appliedEventOfReplacement(row: ReplacementCall['row'], isBackToSavedDocument: boolean): SessionEvent | null {
-  const landing = APPLIED_EVENT_OF_REPLACEMENT_ROW[row]
-  return landing === DOCUMENT_EDIT_APPLIED && isBackToSavedDocument ? DOCUMENT_BACK_TO_SAVED : landing
+  const appliedEvent = APPLIED_EVENT_OF_REPLACEMENT_ROW[row]
+  return appliedEvent === DOCUMENT_EDIT_APPLIED && isBackToSavedDocument ? DOCUMENT_BACK_TO_SAVED : appliedEvent
 }
 
 /** @purity pure */
@@ -97,7 +97,7 @@ export function historyStepsOf(
 
 // Why: an Agent API write lands through the holder only; the screen's own writes send the event in writeDocument (FR-100).
 /** @purity pure */
-export function agentHolderOf(holder: DocumentHolder, landed: () => void): DocumentHolder {
+export function agentHolderOf(holder: DocumentHolder, onApplied: () => void): DocumentHolder {
   return {
     /** @purity semi-pure-mutable */
     read(): HeldDocument {
@@ -108,7 +108,7 @@ export function agentHolderOf(holder: DocumentHolder, landed: () => void): Docum
       const before = holder.read().document
       holder.replace(next)
       // Why: a write that left the document as it was raises no unsaved edits (FR-100, JDG-2421).
-      if (next.document !== before) landed()
+      if (next.document !== before) onApplied()
     },
   }
 }
@@ -310,8 +310,8 @@ export function replaceHeldDocumentAt(
   if (!outcome.ok) return outcome
   // Trap: roads outside a happening reach here, and nothing else clears the preview for them.
   parts.pointerPress.forgetPreview()
-  const landing = appliedEventOfReplacement(call.row, parts.readHeld().document === parts.readSavedDocument())
-  if (landing !== null) parts.sendToSession(landing, parts.readValues())
+  const appliedEvent = appliedEventOfReplacement(call.row, parts.readHeld().document === parts.readSavedDocument())
+  if (appliedEvent !== null) parts.sendToSession(appliedEvent, parts.readValues())
   if (OPEN_OR_NEW_ROWS.has(call.row)) parts.heldViewPlace.leaveStartupTemplate()
   if (OPEN_OR_NEW_ROWS.has(call.row)) parts.sendToSession(DOCUMENT_REPLACED_BY_OPEN_OR_NEW, parts.readValues())
   if (call.row === 'RD-7') parts.documentFileFlow.forgetOpenedFile()

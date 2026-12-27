@@ -745,9 +745,9 @@ export function editDocument(
       },
     ])
   }
-  const landed = commandInDocumentTimeZone(document, command)
-  const result = run(document, landed, limits, defaultTaskGroupName, drawnTips)
-  return withCarriedPositionsKept(document, withinUidCeiling(landed, withinActualOrder(document, landed, result)))
+  const inDocumentZone = commandInDocumentTimeZone(document, command)
+  const result = run(document, inDocumentZone, limits, defaultTaskGroupName, drawnTips)
+  return withCarriedPositionsKept(document, withinUidCeiling(inDocumentZone, withinActualOrder(document, inDocumentZone, result)))
 }
 
 // Spec: CD-7, AT-183, AT-187, AT-191, AT-195

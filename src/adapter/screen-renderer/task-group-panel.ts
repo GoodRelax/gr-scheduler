@@ -198,10 +198,10 @@ function grabCuesOf(
   schedule: ScheduleData,
 ): Pick<TaskGroupPanel, 'dropCue' | 'grabCopy'> {
   if (grabbed === null) return { dropCue: null, grabCopy: null }
-  const landing = grabbed.landing
-  const cue = landing === null ? null : { lineY: landing.gapY, lineIndentPx: landing.lineIndentPx }
+  const placement = grabbed.placement
+  const cue = placement === null ? null : { lineY: placement.gapY, lineIndentPx: placement.lineIndentPx }
   return {
-    dropCue: cue === null || landing?.isPastDepthCap !== true ? cue : { ...cue, isPastDepthCap: true },
+    dropCue: cue === null || placement?.isPastDepthCap !== true ? cue : { ...cue, isPastDepthCap: true },
     grabCopy: pointer === null ? null : { x: pointer.x, y: pointer.y, name: taskGroupNameOf(schedule, grabbed.taskGroupId) },
   }
 }

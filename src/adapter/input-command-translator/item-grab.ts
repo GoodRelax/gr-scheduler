@@ -460,9 +460,9 @@ function bodyMoveWrites(
     const write = planMoveWrite(context, task, { press, release, dayCount: shift })
     if (write !== null) commands.push(write)
     const at = taskGroupIndexOfTask(context, taskGroups, each)
-    const landed = at === null ? undefined : taskGroups[at + crossed]
-    if (landed !== undefined && landed.taskGroupId !== taskGroupOfTask(context, each)) {
-      commands.push({ type: 'moveTaskToTaskGroup', taskUid: each, taskGroupId: landed.taskGroupId })
+    const targetTaskGroup = at === null ? undefined : taskGroups[at + crossed]
+    if (targetTaskGroup !== undefined && targetTaskGroup.taskGroupId !== taskGroupOfTask(context, each)) {
+      commands.push({ type: 'moveTaskToTaskGroup', taskUid: each, taskGroupId: targetTaskGroup.taskGroupId })
     }
   }
   for (const box of boxes.highlightBoxes) {
@@ -679,8 +679,8 @@ export function copyDragWrite(context: InputContext, press: PointerPress, releas
   const taskGroupIdOf: Record<number, string> = {}
   for (const uid of copied) {
     const at = taskGroupIndexOfTask(context, taskGroups, uid)
-    const landed = at === null ? undefined : taskGroups[at + crossed]
-    if (landed !== undefined && landed.taskGroupId !== taskGroupOfTask(context, uid)) taskGroupIdOf[uid] = landed.taskGroupId
+    const targetTaskGroup = at === null ? undefined : taskGroups[at + crossed]
+    if (targetTaskGroup !== undefined && targetTaskGroup.taskGroupId !== taskGroupOfTask(context, uid)) taskGroupIdOf[uid] = targetTaskGroup.taskGroupId
   }
   const copyUidOf = pastedUidsOf(schedule, sources)
   const picked = selectionOfAll(sources.flatMap(/** @purity pure */ (uid) => {

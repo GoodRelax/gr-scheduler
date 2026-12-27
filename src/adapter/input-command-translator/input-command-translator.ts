@@ -294,7 +294,7 @@ export type InputAction =
   | {
       readonly kind: 'followTaskGroupGrab'
       readonly taskGroupId: string
-      readonly landing: TaskGroupGrabPlacement | null
+      readonly placement: TaskGroupGrabPlacement | null
       readonly scrollSpeed: number
     }
   | { readonly kind: 'scrollTaskGroupGrab'; readonly to: TaskGroupGrabScroll }
@@ -761,10 +761,10 @@ export function chosenOnScreenTaskCount(context: InputContext): number {
   const onScreenIds = context.onScreenTaskGroupIds
   // Trap: absent means no picture was handed over (keep the wider count); an empty array is honored.
   if (onScreenIds === undefined) return chosen.length
-  const drawn = new Set(onScreenIds)
+  const onScreen = new Set(onScreenIds)
   const onScreenTaskUids = new Set<number>()
   for (const task of scheduleDataOf(context).tasks ?? []) {
-    if (drawn.has(task.grs.taskGroupId)) onScreenTaskUids.add(task.uid)
+    if (onScreen.has(task.grs.taskGroupId)) onScreenTaskUids.add(task.uid)
   }
   return chosen.filter((one) => one.kind === 'task' && onScreenTaskUids.has(one.uid)).length
 }

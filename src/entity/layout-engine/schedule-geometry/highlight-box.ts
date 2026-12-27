@@ -48,27 +48,27 @@ function sideHandlesOf(width: number, height: number): HighlightGeometry['sideHa
 
 interface PlacedTaskGroupsInTree {
   readonly treeIndexOf: ReadonlyMap<string, number>
-  // Why: the drawn task groups in tree order, each with its index in the whole tree (drawn or not).
-  readonly drawn: readonly { readonly taskGroup: TaskGroupPlacement; readonly at: number }[]
+  // Why: the placed task groups in tree order, each with its index in the whole tree (placed or not).
+  readonly placed: readonly { readonly taskGroup: TaskGroupPlacement; readonly at: number }[]
 }
 
 /** @purity pure */
 function placedTaskGroupsInTreeOf(schedule: ScheduleData, taskGroupById: ReadonlyMap<string, TaskGroupPlacement>): PlacedTaskGroupsInTree {
   const taskGroups = schedule.taskGroups ?? []
   const tree = inTreeOrder(taskGroups, new Map(taskGroups.map((group) => [group.id, group])))
-  const drawn: { taskGroup: TaskGroupPlacement; at: number }[] = []
+  const placed: { taskGroup: TaskGroupPlacement; at: number }[] = []
   for (const [at, group] of tree.entries()) {
     const taskGroup = taskGroupById.get(group.id)
-    if (taskGroup !== undefined) drawn.push({ taskGroup, at })
+    if (taskGroup !== undefined) placed.push({ taskGroup, at })
   }
-  return { treeIndexOf: new Map(tree.map((group, at) => [group.id, at])), drawn }
+  return { treeIndexOf: new Map(tree.map((group, at) => [group.id, at])), placed }
 }
 
-const NO_TREE: PlacedTaskGroupsInTree = { treeIndexOf: new Map(), drawn: [] }
+const NO_TREE: PlacedTaskGroupsInTree = { treeIndexOf: new Map(), placed: [] }
 
 // Spec: IMPS-838, UC-008, IMPS-842
-// Why: UC-008 4a -- an undrawn end task group gives way to the nearest drawn task group of the range in tree order, so the frame
-// shrinks to the shown task groups; an unknown end keeps the screen's first or last task group, and no drawn task group, no box.
+// Why: UC-008 4a -- an unplaced end task group gives way to the nearest placed task group of the range in tree order, so the frame
+// shrinks to the shown task groups; an unknown end keeps the screen's first or last task group, and no placed task group, no box.
 /** @purity pure */
 function placedEndsOf(
   box: NonNullable<ScheduleData['highlightBoxes']>[number],
@@ -83,7 +83,7 @@ function placedEndsOf(
   if (top !== undefined && bottom !== undefined) return { top, bottom }
   const low = rows.treeIndexOf.get(topId) ?? -Infinity
   const high = rows.treeIndexOf.get(bottomId) ?? Infinity
-  const inRange = rows.drawn.filter((one) => one.at >= Math.min(low, high) && one.at <= Math.max(low, high))
+  const inRange = rows.placed.filter((one) => one.at >= Math.min(low, high) && one.at <= Math.max(low, high))
   /** @purity pure */
   const isInTree = (id: string): boolean => rows.treeIndexOf.has(id)
   const shownTop = top ?? (isInTree(topId) ? inRange[0]?.taskGroup : screen[0])

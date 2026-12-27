@@ -97,13 +97,13 @@ export function nextStep<TStep>(
 export function isFixBundleStanding<TStep, TValue>(
   history: EditHistory<TStep>,
   now: TValue,
-  landed: { readonly before: TValue; readonly after: TValue },
+  applied: { readonly before: TValue; readonly after: TValue },
   valueOf: (step: TStep) => TValue,
 ): boolean {
   const done = history.done
   return done.some(/** @purity pure */ (one, at) => {
     const next = done[at + 1]
-    return valueOf(one.step) === landed.before && ((next === undefined ? undefined : valueOf(next.step)) ?? now) === landed.after
+    return valueOf(one.step) === applied.before && ((next === undefined ? undefined : valueOf(next.step)) ?? now) === applied.after
   })
 }
 

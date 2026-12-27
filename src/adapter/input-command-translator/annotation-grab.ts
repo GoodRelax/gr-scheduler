@@ -112,8 +112,8 @@ export function commentBoxShiftWrite(
   const stoodAt = instantOf(free.dateTime) ?? drawnFreeInstantOf(context, box)
   if (stoodAt === null) return null
   const at = placedTaskGroupIndexOf(taskGroups, free.taskGroupId)
-  const landed = at === null ? undefined : taskGroups[at + crossed]
-  const taskGroupId = landed === undefined ? free.taskGroupId : landed.taskGroupId
+  const targetTaskGroup = at === null ? undefined : taskGroups[at + crossed]
+  const taskGroupId = targetTaskGroup === undefined ? free.taskGroupId : targetTaskGroup.taskGroupId
   if (days === 0 && taskGroupId === free.taskGroupId) return null
   const dateTime = days === 0 ? free.dateTime : textOfInstant(stoodAt + days * MINUTES_PER_CALENDAR_DAY)
   return { type: 'editCommentBox', commentBoxId: box.id, set: { leaderTarget: { ...free, dateTime, taskGroupId } } }

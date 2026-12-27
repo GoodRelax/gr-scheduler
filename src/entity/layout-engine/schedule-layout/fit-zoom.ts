@@ -174,19 +174,19 @@ function fitOfEmpty(stored: StoredViewPlace, deepest: number, floorZoomY: number
 
 /** @purity pure */
 function fitOfReached(
-  landed: { readonly zoomY: number; readonly depth: number; readonly fitted: FitRun },
+  reached: { readonly zoomY: number; readonly depth: number; readonly fitted: FitRun },
   margin: number,
   stored: StoredViewPlace,
   floorZoomY: number,
 ): FitToScreen {
-  const chosen = landed.fitted.run
+  const chosen = reached.fitted.run
   const left = fittedLeftEdge(chosen, margin)
   const topEdgeTaskGroupId =
     chosen.taskGroups.find((taskGroup) => taskGroup.isPinned !== true)?.taskGroupId ?? stored.topEdgeTaskGroupId
   return {
-    dayWidthPx: landed.fitted.zoomX * UNIT_DAY_WIDTH_PX,
-    verticalZoomRatio: landed.zoomY,
-    automaticallyShownDepth: landed.depth,
+    dayWidthPx: reached.fitted.zoomX * UNIT_DAY_WIDTH_PX,
+    verticalZoomRatio: reached.zoomY,
+    automaticallyShownDepth: reached.depth,
     scrollPosition: scrollPositionOf({
       leftEdgeDay: left === null ? stored.leftEdgeDay : dateTextOf(left.day),
       leftEdgeDayFraction: left === null ? 0 : left.offset,
@@ -227,13 +227,13 @@ export function fitZoom(
   const room = regions.taskGroupLanes.width - FIT_MARGIN_SIDES * margin
   const from = atUnity.contentWidth <= 0 ? 1 : clampedZoom(room / atUnity.contentWidth, zoom)
   const fits = (run: LayoutInView): boolean => fitsTaskGroupLanes(run, regions)
-  const landed = reachedFit(
+  const reached = reachedFit(
     deepestFittingDepth(deepest, (cap) => runAt(from, floorZoomY, cap), fits),
     (depth, zoomY) =>
       widthFittedRun((zoomX) => runAt(zoomX, Math.max(zoomY, floorZoomY), depth), from, room, zoom),
     fits,
   )
-  return fitOfReached(landed, margin, stored, floorZoomY)
+  return fitOfReached(reached, margin, stored, floorZoomY)
 }
 
 // <generated -- do not edit by hand>

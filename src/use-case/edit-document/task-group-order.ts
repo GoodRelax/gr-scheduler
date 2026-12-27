@@ -152,14 +152,14 @@ export function moveTaskGroup(
   const refusals = moveRefusalsOf(command, byId, carried)
   if (refusals.length > 0) return refused(refusals)
 
-  const landing = Math.max(0, Math.trunc(command.siblingIndex))
+  const targetIndex = Math.max(0, Math.trunc(command.siblingIndex))
   const stays = siblingsInOrder(groups, command.parentTaskGroupId, command.taskGroupId)
-  const placed = [...stays.slice(0, landing), moved, ...stays.slice(landing)]
+  const placed = [...stays.slice(0, targetIndex), moved, ...stays.slice(targetIndex)]
   const rank = new Map(placed.map((one, at) => [one.id, at]))
   const left = siblingsInOrder(groups, moved.parentTaskGroupId, command.taskGroupId)
   const leftRank = new Map(left.map((one, at) => [one.id, at]))
   const next = groups.map(/** @purity pure */ (one) => {
-    if (one.id === command.taskGroupId) return movedTaskGroupOf(one, command, rank.get(one.id) ?? landing)
+    if (one.id === command.taskGroupId) return movedTaskGroupOf(one, command, rank.get(one.id) ?? targetIndex)
     const place = rank.get(one.id) ?? leftRank.get(one.id)
     return place === undefined || place === one.siblingIndex ? one : { ...one, siblingIndex: place }
   })
@@ -210,10 +210,10 @@ function parentTaskAfterTheMove(
 export function nearestDerivedTaskUid(
   data: ScheduleData,
   byId: ReadonlyMap<string, TaskGroup>,
-  landing: TaskGroup | null,
+  targetTaskGroup: TaskGroup | null,
   passes: (uid: number) => boolean = () => false,
 ): number | undefined {
-  let taskGroup = landing
+  let taskGroup = targetTaskGroup
   for (let guard = 0; taskGroup !== null && guard <= byId.size; guard++) {
     const uid = taskGroup.representativeTaskUid
     if (uid !== undefined && !passes(uid) && taskByUid(data, uid) !== null) return uid

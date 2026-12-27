@@ -254,8 +254,8 @@ function copiedTasksOf(data: ScheduleData, idOf: ReadonlyMap<string, string>): C
   const within = workingCalendarOf(data)
   const paired = sources.map(/** @purity pure */ (one) => {
     const copy = copiedTask(one, chosen, uidOf)
-    const landed = { ...copy, grs: { ...copy.grs, taskGroupId: idOf.get(one.grs.taskGroupId) as string } }
-    return pastedCopyOf(landed, data, within)
+    const placedCopy = { ...copy, grs: { ...copy.grs, taskGroupId: idOf.get(one.grs.taskGroupId) as string } }
+    return pastedCopyOf(placedCopy, data, within)
   })
   return { sources, paired, uidOf, mark }
 }

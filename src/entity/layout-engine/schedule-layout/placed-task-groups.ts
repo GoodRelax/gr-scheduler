@@ -120,8 +120,8 @@ function treePlacedTaskGroupIdsOf(taskGroups: readonly TaskGroup[], depthLimit: 
   const byId = new Map(taskGroups.map((taskGroup) => [taskGroup.id, taskGroup]))
   const unhidden = taskGroups.filter(/** @purity pure */ (taskGroup) => !isDroppedByShowMode(taskGroup, byId))
   const keptByShown = keptInViewByShowMode(unhidden)
-  const drawn = unhidden.filter((taskGroup) => depthOf(taskGroup, byId) <= depthLimit || keptByShown.has(taskGroup.id))
-  return new Set(drawn.map((taskGroup) => taskGroup.id))
+  const placed = unhidden.filter((taskGroup) => depthOf(taskGroup, byId) <= depthLimit || keptByShown.has(taskGroup.id))
+  return new Set(placed.map((taskGroup) => taskGroup.id))
 }
 
 // Spec: HR-9, HR-10, HF-22, HF-23, IMPS-1980

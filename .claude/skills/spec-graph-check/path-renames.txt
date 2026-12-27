@@ -30,3 +30,7 @@ development-records/src-comment-cleanup-report-2026-09-13.md -> development-reco
 development-records/cr-plan-2026-09-26.md -> development-records/history/cr-plan-2026-09-26.md | 2026-10-20 | JDG-2972
 development-records/backlog-plan-2026-10-04.md -> development-records/history/backlog-plan-2026-10-04.md | 2026-10-20 | JDG-2972
 development-records/evidence -> development-records/history/evidence | 2026-10-20 | JDG-2972
+tests/system/cr-924-a-merge-lands-and-tells-the-kept-profile.test.ts -> tests/system/cr-924-a-merge-is-applied-and-tells-the-kept-profile.test.ts | 2026-12-27 | CR-930
+tests/system/w3-t1-a-landed-merge-tells-its-rows.test.ts -> tests/system/w3-t1-an-applied-merge-tells-its-rows.test.ts | 2026-12-27 | CR-930
+tests/unit/cr-899-imps-2080-held-wheel-notches-land-in-one-write.test.ts -> tests/unit/cr-899-imps-2080-held-wheel-notches-apply-in-one-write.test.ts | 2026-12-27 | CR-930
+tests/contract/cr-753-a-ctrl-drag-copy-lands-where-the-body-move-lands.test.ts -> tests/contract/cr-753-a-ctrl-drag-copy-is-placed-where-the-body-move-places-the-task.test.ts | 2026-12-27 | CR-930

@@ -121,13 +121,13 @@ export interface ConversionTelling {
 export function convertedForApplying(
   telling: ConversionTelling,
   incoming: Document,
-  landing: { readonly current: Document; readonly choice: OpenChoice; readonly format: ImportRequest['format'] },
+  applying: { readonly current: Document; readonly choice: OpenChoice; readonly format: ImportRequest['format'] },
 ): Document {
   const incomingZone = scheduleDataZoneKeyOf(incoming.scheduleData)
-  const isIntoCurrent = landing.choice !== 'replace'
-  const zone = isIntoCurrent ? scheduleDataZoneKeyOf(landing.current.scheduleData) : incomingZone
-  const fromZone = isIntoCurrent && landing.format === 'mspdi' ? zone : incomingZone
-  const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, appliedPlacesOf(landing.current.scheduleData, landing.choice))
+  const isIntoCurrent = applying.choice !== 'replace'
+  const zone = isIntoCurrent ? scheduleDataZoneKeyOf(applying.current.scheduleData) : incomingZone
+  const fromZone = isIntoCurrent && applying.format === 'mspdi' ? zone : incomingZone
+  const done = withDateTimesConverted(incoming, zone, zoneClockOf(fromZone).offsetMinutes, appliedPlacesOf(applying.current.scheduleData, applying.choice))
   if (done.told !== null) {
     telling.insertValues(OFFSET_DATES_CONVERTED_REASON, done.told)
     telling.raiseNotice(OFFSET_DATES_CONVERTED_REASON, done.count)
@@ -154,14 +154,14 @@ export function convertedWithinRange(
   hands: Pick<DocumentFileFlowHands, 'settingsLimitsOf'>,
   telling: ConversionTelling,
   incoming: Document,
-  landing: Parameters<typeof convertedForApplying>[2] & { readonly byteLength: number },
+  applying: Parameters<typeof convertedForApplying>[2] & { readonly byteLength: number },
 ): ConvertedWithinRange {
-  const probe = convertedForApplying(UNTOLD, incoming, landing)
-  const checked = validateImportedDocument({ document: probe, byteLength: landing.byteLength, emptyRowTaskUids: [] })
+  const probe = convertedForApplying(UNTOLD, incoming, applying)
+  const checked = validateImportedDocument({ document: probe, byteLength: applying.byteLength, emptyRowTaskUids: [] })
   const seeds = checked.ok ? new Set<number>() : taskUidsWithAnUnusableDate(checked.refusals, listsOf(probe.scheduleData).tasks)
   const kept = withTaskSubtreesDropped(incoming, seeds, hands.settingsLimitsOf(null), DEFAULT_TASK_GROUP_NAME)
-  const document = convertedForApplying(telling, kept.document, landing)
-  const after = validateImportedDocument({ document, byteLength: landing.byteLength, emptyRowTaskUids: [] })
+  const document = convertedForApplying(telling, kept.document, applying)
+  const after = validateImportedDocument({ document, byteLength: applying.byteLength, emptyRowTaskUids: [] })
   return { document, droppedNames: kept.droppedNames, refusals: after.ok ? null : after.refusals }
 }
 
@@ -477,14 +477,14 @@ export async function openDocumentIntoHold(
 function applyMergedDocument(
   outer: DocumentFileFlowHands,
   reading: ReadingTally,
-  landing: {
+  applying: {
     readonly request: ImportRequest & { readonly choice: 'merge' | 'baseline' }
     readonly byteLength: number
     readonly droppedNames: readonly (string | null)[]
     readonly newer: OpenedReading
   },
 ): boolean {
-  const { request: asked, byteLength } = landing
+  const { request: asked, byteLength } = applying
   const telling = { raiseNotice: reading.hands.raiseNotice, insertValues: reading.insertValues }
   const within = convertedWithinRange(reading.hands, telling, asked.incoming, { current: asked.current, choice: asked.choice, format: asked.format, byteLength })
   if (within.refusals !== null) {
@@ -494,15 +494,15 @@ function applyMergedDocument(
   const incomingStartDateAsWritten = asked.incoming.scheduleData.project?.startDate
   const request = { ...asked, incoming: within.document, ...(incomingStartDateAsWritten === undefined ? {} : { incomingStartDateAsWritten }) }
   const { current: _current, ...importing } = request
-  const landed = reading.hands.replaceHeldDocument({
+  const applied = reading.hands.replaceHeldDocument({
     row: 'RD-3',
     importing,
     historyLimits: HISTORY_LIMITS,
     editedBy: EDITED_BY_SCREEN,
     updatedAt: readInstantOfWrite(),
   })
-  if (landed) applyImportedDocument(reading, request, [...landing.droppedNames, ...within.droppedNames], landing.newer)
-  return landed
+  if (applied) applyImportedDocument(reading, request, [...applying.droppedNames, ...within.droppedNames], applying.newer)
+  return applied
 }
 
 // Spec: FR-382, IMPS-2014, IMPS-2015, IMPS-2016
@@ -607,7 +607,7 @@ export async function takeInHandedDocument(
   try {
     const handedText = jsonFromDocument(incoming)
     const reread = documentFromJson(handedText, GREATEST_KNOWN_SCHEMA_VERSION)
-    const landed = await openDocumentIntoHold(marking, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
+    const applied = await openDocumentIntoHold(marking, askingOpeningFlow(flow, onAsked), null, OPEN_ROUTE_FROM_CHOOSER, {
       incoming,
       format: 'grsJson',
       byteLength: new TextEncoder().encode(handedText).length,
@@ -615,7 +615,7 @@ export async function takeInHandedDocument(
       // Trap: the reread finds nothing to recount; the count is the first reading's.
       recountedCount: firstReading?.recountedCount ?? 0,
     })
-    return landed
+    return applied
   } catch (error: unknown) {
     writePageLog('error', 'taking in a handed document broke', error)
     // Trap: by the mark holder.replace sets, as the AI may write during the question and a throwing deliver skips ok.
@@ -746,14 +746,14 @@ function convertedDatesOf(schedule: ScheduleData, toMinutes: number, fromMinutes
 // from fromMinutes; a value no conversion reads is left for IV-14 (FR-341). The first told value is the input's first.
 /** @purity pure */
 export function withDateTimesConverted(
-  incoming: Document, toZone: string, fromMinutes: number, isLanding: AppliedPlaces = isEveryPlaceApplied,
+  incoming: Document, toZone: string, fromMinutes: number, isAppliedPlace: AppliedPlaces = isEveryPlaceApplied,
 ): ConvertedDateTimes {
   const toMinutes = zoneClockOf(toZone).offsetMinutes
   const found = convertedDatesOf(incoming.scheduleData, toMinutes, fromMinutes)
   if (found.length === 0) return { document: incoming, count: 0, told: null, zoneConverted: 0 }
   const scheduleData = structuredClone(incoming.scheduleData)
   for (const one of convertedDatesOf(scheduleData, toMinutes, fromMinutes)) (one.row as Record<string, unknown>)[one.place.column] = one.converted
-  const entering = found.filter((one) => isLanding(one.place, scheduleData))
+  const entering = found.filter((one) => isAppliedPlace(one.place, scheduleData))
   const told = entering.filter((one) => one.isTold)
   const first = told[0]
   const value = first === undefined ? null : { place: first.place, value: first.value, converted: first.converted, zone: toZone, fromZone: null }

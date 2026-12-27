@@ -64,7 +64,7 @@ describe('CR-772 -- the manuscript these cases are driven by', () => {
     expect(REQUIREMENTS).toContain(text)
   })
 
-  it('UF-97 turns the landing (gap and depth) into the parent-and-order write', () => {
+  it('UF-97 turns the placement (gap and depth) into the parent-and-order write', () => {
     expect(DESIGN).toContain(clause.UF_97_ROW)
   })
 
@@ -193,7 +193,7 @@ describe('HF-15 -- the cap bounds the grabbed task group alone (CR-774), and a d
 
 // Spec: HF-15
 describe('HF-15 -- the parent is the first row met going up, and the order follows the branch of the row above', () => {
-  it('a gap behind a hidden sibling lands right after the row above, before the hidden row', () => {
+  it('a gap behind a hidden sibling is placed right after the row above, before the hidden row', () => {
     const gap = under('A1x')
     expect(placedBy('B', releaseAt('B', 0, gap))).toMatchObject({ parentId: 'A', previous: 'A1', next: 'Ah', depth: 2 })
     expect(placedBy('B', releaseAt('B', 2, gap))).toMatchObject({ parentId: 'A1', previous: 'A1x', depth: 3 })
@@ -251,16 +251,16 @@ describe('HF-15 -- the release writes once, or not at all', () => {
     expect(writesOf(result)).toHaveLength(1)
   })
 
-  it('the follow starts only beyond S-208, and then carries the landing and the scroll speed', () => {
+  it('the follow starts only beyond S-208, and then carries the placement and the scroll speed', () => {
     const press = pressOn('B', false)
     const context = contextOf({}, press)
     const near = { ...pointerAt(0, 0), x: press.at.x + 2, y: press.at.y + 2 }
     expect(taskGroupGrabFollow(near, context).action).toBeNull()
     const moved = pointerAt(1, under('A2a'))
-    const action = taskGroupGrabFollow(moved, context).action as unknown as { kind: string; taskGroupId: string; landing: unknown; scrollSpeed: number }
+    const action = taskGroupGrabFollow(moved, context).action as unknown as { kind: string; taskGroupId: string; placement: unknown; scrollSpeed: number }
     expect(action.kind).toBe('followTaskGroupGrab')
     expect(action.taskGroupId).toBe('B')
-    expect(action.landing).toEqual(grabPlacementAt('B', 1, under('A2a')))
+    expect(action.placement).toEqual(grabPlacementAt('B', 1, under('A2a')))
     expect(typeof action.scrollSpeed).toBe('number')
   })
 })

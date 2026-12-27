@@ -277,8 +277,8 @@ function movedDayOf(index: CalendarIndex, counts: RankCounts, walk: RankWalk, da
   const isPulled = !isWorkingDayAt(index, at)
   const source = isPulled ? nearestWorkingSerial(index, at, -1, walk.calendarUid) : at
   const rank = isWalkFailure(source) ? source : rankAt(index, counts, source)
-  const landed = isWalkFailure(rank) ? rank : serialAtRank(index, walk, rank)
-  return isWalkFailure(landed) ? landed : { day: dayFromSerial(landed), isPulled }
+  const reached = isWalkFailure(rank) ? rank : serialAtRank(index, walk, rank)
+  return isWalkFailure(reached) ? reached : { day: dayFromSerial(reached), isPulled }
 }
 
 /** @purity pure */

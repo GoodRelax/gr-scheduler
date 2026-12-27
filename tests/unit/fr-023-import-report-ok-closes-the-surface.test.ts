@@ -224,10 +224,10 @@ type ElementFromPoint = (x: number, y: number) => FakeElement | null
 function readPartAt(
   built: Stage,
   surface: ReturnType<typeof domScreenSurface>,
-  landingOn: FakeElement | null,
+  elementAtPoint: FakeElement | null,
 ): ScreenPart | null {
   ;(built.host as unknown as { elementFromPoint: ElementFromPoint }).elementFromPoint = () =>
-    landingOn
+    elementAtPoint
   return surface.readScreenPartAt(0, 0)
 }
 

@@ -111,8 +111,8 @@ export function placeCopyDrag(
   }
   hands.writeDocument(bundle, frame)
   const schedule = hands.readHeld().document.scheduleData
-  const isLanded = picked.items.every((one) => one.kind !== 'task' || taskByUid(schedule, one.uid) !== null)
-  if (isLanded) hands.sendToSession({ type: 'objectsPicked', pickedObjects: picked }, frame)
+  const isApplied = picked.items.every((one) => one.kind !== 'task' || taskByUid(schedule, one.uid) !== null)
+  if (isApplied) hands.sendToSession({ type: 'objectsPicked', pickedObjects: picked }, frame)
 }
 
 // Why: pasted into the source or below it, the copy is the source's sibling, right after it (IMPS-300, AT-55).

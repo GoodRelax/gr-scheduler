@@ -749,7 +749,7 @@ export interface ScreenViewReadings {
   readonly isRecordingInteractions?: boolean
   readonly taskGroupGrabbedAt?: {
     readonly taskGroupId: string
-    readonly landing: {
+    readonly placement: {
       readonly gapY: number
       readonly lineIndentPx: number
       readonly parentId: string | null
