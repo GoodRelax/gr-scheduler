@@ -1,3 +1,5 @@
+// File: dfc-4048-a-clock-reading-is-not-found-inside-another-reading.test: unit cases that a clock reading is found only as a whole hour and minute
+
 import { describe, expect, test } from 'vitest'
 import { holdsClockReading } from '../fixtures/clock-reading'
 

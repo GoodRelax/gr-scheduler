@@ -1,3 +1,5 @@
+// File: op-10-the-fit-view-is-solved-once.test: unit cases that the fit view is solved once and not again every frame
+
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'
 

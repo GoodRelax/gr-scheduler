@@ -1,3 +1,4 @@
+// File: cr-561-the-delay-diagnostics-report.contract.test: contract cases for the delay diagnostics report, driven by the manuscript clauses BD, DQ, DX and FR-130
 
 import { readRepoFile } from '../spec-files'
 import { join } from 'node:path'

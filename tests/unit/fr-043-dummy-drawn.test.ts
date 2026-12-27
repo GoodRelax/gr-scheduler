@@ -121,7 +121,7 @@ const DM_3_THE_WIDTH =
 const DM_3_NOT_CUT_BY_A_DAY =
   '`GRS` は、ダミーを描く幅の左端を `DM-1` の位置に揃えること。`GRS` は、印の幅を 1 日ぶんの幅で切らないこと。'
 
-// Summary: settingsOf expands the dotted keys of SETTINGS_DEFAULTS into the nested shape the type has.
+// Summary: settingsOf shall expand the dotted keys of SETTINGS_DEFAULTS into the nested shape the type has.
 const settingsOf = (over: Readonly<Record<string, unknown>> = {}): DocumentSettings => {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries({ ...SETTINGS_DEFAULTS, ...over })) {
@@ -173,7 +173,7 @@ const taskVisual = (taskUid: number, shapeKind: 'rectangle' | 'milestone'): Task
   style: blankTaskStyle(shapeKind === 'milestone'),
 })
 
-// Summary: scheduleOf draws tasks[i] on task group taskGroupIds[i], and the task groups come out sorted.
+// Summary: scheduleOf shall draw tasks[i] on task group taskGroupIds[i], and the task groups shall come out sorted.
 const scheduleOf = (
   tasks: readonly Task[],
   taskGroupIds: readonly string[],
@@ -284,7 +284,7 @@ const notStartedSchedule = (): ScheduleData =>
     [taskVisual(UNDER_TEST, 'rectangle'), taskVisual(2, 'rectangle')],
   )
 
-// Summary: startedSchedule is notStartedSchedule with the actual GA-5 would place, and nothing else changed.
+// Summary: startedSchedule shall be notStartedSchedule with the actual GA-5 would place, and nothing else shall change.
 const startedSchedule = (): ScheduleData =>
   scheduleOf(
     [
@@ -345,11 +345,11 @@ interface Box {
 
 interface Figure {
   readonly tag: string
-  // Summary: text is the element exactly as written, the key two pictures are differenced on.
+  // Summary: text shall hold the element exactly as written, the key two pictures are differenced on.
   readonly text: string
   // Why: null for text: FR-093 forbids measuring glyphs, so this file never claims a text box.
   readonly box: Box | null
-  // Summary: opacity multiplies every enclosing group opacity into the element's own.
+  // Summary: opacity shall multiply every enclosing group opacity into the element's own.
   readonly opacity: number
   // Spec: FR-041
   readonly colors: readonly string[]
@@ -441,7 +441,7 @@ const ownOpacityOf = (attrs: string): number => {
   return 1
 }
 
-// Summary: figuresOf lists every leaf figure a picture draws, with the groups above it folded in.
+// Summary: figuresOf shall list every leaf figure a picture draws, with the groups above it folded in.
 const figuresOf = (svg: string): readonly Figure[] => {
   const out: Figure[] = []
   const opacities: number[] = []
@@ -471,7 +471,7 @@ const figuresOf = (svg: string): readonly Figure[] => {
   return out
 }
 
-// Summary: onlyIn answers what the first picture draws and the second does not, element for element.
+// Summary: onlyIn shall answer what the first picture draws and the second does not, element for element.
 const onlyIn = (one: string, other: string): readonly Figure[] => {
   const theirs = new Set(figuresOf(other).map((figure) => figure.text))
   return figuresOf(one).filter((figure) => !theirs.has(figure.text))
@@ -660,7 +660,7 @@ const dummyInkOf = (fresh: Drawn, started: Drawn): readonly Box[] =>
 // Why: the readers are run once over a control whose dummies this file spliced in, so a broken
 // reader cannot pass; the control is the started picture, dummy-free by a row, not by EP-14.
 
-// Summary: spliced adds ink that begins at each x0 and runs width, in the actual bar's band.
+// Summary: spliced shall add ink that begins at each x0 and runs width, in the actual bar's band.
 const spliced = (svg: string, inks: readonly { readonly x0: number }[], width: number, band: Box, fill: string): string => {
   const figures = inks
     .map(
@@ -949,10 +949,10 @@ describe('FR-043 / table T-206 S-180 -- the Actual Dummy is drawn', () => {
 
 })
 
-// Summary: TwoPictures holds the screen picture and the exported one, from one running shell.
+// Summary: TwoPictures shall hold the screen picture and the exported one, from one running shell.
 interface TwoPictures {
   readonly screen: string
-  // Summary: exportInner is the picture the export is assembled from; exportWhole is the export.
+  // Summary: exportInner shall be the picture the export is assembled from, and exportWhole shall be the export.
   readonly exportInner: string
   readonly exportWhole: string
   readonly geometry: ReturnType<typeof geometryFromLayout>

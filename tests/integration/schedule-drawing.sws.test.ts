@@ -245,8 +245,7 @@ interface Drawn {
   readonly geometry: ReturnType<typeof geometryFromLayout>
 }
 
-// Summary: draws one pass of PI-35, PI-5 and PI-6, creating the task groups in
-// the sorted order of taskGroupIds, so that g1 is the topmost.
+// Summary: draw() shall draw one pass of PI-35, PI-5 and PI-6, creating the task groups in the sorted order of taskGroupIds, so that g1 is the topmost.
 const draw = (
   tasks: readonly Task[],
   taskGroupIds: readonly string[],

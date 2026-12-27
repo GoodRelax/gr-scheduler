@@ -1,3 +1,4 @@
+// File: usecase-one-to-one.contract.test: contract cases that each use case of the specification has one UseCase component
 // Spec: T-062, EG-1
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'

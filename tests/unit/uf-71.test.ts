@@ -938,7 +938,7 @@ const iconTooltip = (icon: string, text: string, assignment: string | null = nul
   assignment,
 })
 
-// Summary: RICH_VIEW draws every part this unit owns, for the T-103 roster.
+// Summary: RICH_VIEW shall draw every part this unit owns, for the T-103 roster.
 const RICH_VIEW: ScreenView = viewWith({
   frame: {
     isFullScreen: false,
@@ -2522,7 +2522,7 @@ function pxExpression(value: string): number | null {
   }
 }
 
-// Summary: paddingSides() expands a padding shorthand to top, right, bottom and left.
+// Summary: paddingSides() shall expand a padding shorthand to top, right, bottom and left.
 function paddingSides(value: string): readonly string[] {
   const parts = value.trim().split(/\s+/)
   const [one, two, three, four] = parts
