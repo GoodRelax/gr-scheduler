@@ -1,0 +1,35 @@
+identifier	decision	new	reason
+AgentDelayDiagnostics	keep		only in a glossary renames.from (the record of an old name)
+CR-561-delay-diagnostics-names-the-bottleneck-and-the-numbers-it-cannot-trust	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-591-the-delay-diagnostics-entry-draws-the-bottleneck-flame	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-616-delay-diagnostics-markers-take-the-chosen-grounds-and-one-dark-edge	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-617-the-delay-diagnostics-report-is-a-window-that-writes-markdown	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-633-delay-diagnostics-judges-by-the-link-ends-and-the-remaining-days	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-648-the-delay-diagnostics-report-window-is-fixed-and-speaks-in-words	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-670-the-delay-diagnostics-report-joins-dates-with-a-dash-and-speaks-every-reason-in-words	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-731-delay-diagnostics-fixes-what-it-can-and-helps-with-the-rest	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-764-a-press-on-a-diagnosis-marker-shows-its-row-in-the-delay-diagnostics-report	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-781-delay-diagnostics-closes-the-open-report-and-the-report-ends-the-diagnosis	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-797-delay-diagnostics-never-re-runs-by-itself-and-the-report-offers-re-diagnose	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-803-the-agent-runs-and-fixes-the-delay-diagnostics-closes-windows-and-reads-in-parts	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+CR-817-the-ai-text-follows-todays-delay-diagnostics-changes	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+Plan_delay-diagnostics_2026-01-02	keep		the export file name of the report (RW-7, delay-diagnostics); outward, unchanged
+RunDelayDiagnostics	keep		CR-936 (task 9) renames it to DiagnoseDelay / diagnose-delay first
+Sample_Project_-_Press_N_to_start_a_new_one_delay-diagnostics_2027-06-04	keep		the export file name of the report (RW-7, delay-diagnostics); outward, unchanged
+_delay-diagnostics_	keep		the export file name of the report (RW-7, delay-diagnostics); outward, unchanged
+cr-617-the-delay-diagnostics-report-window	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+cr-648-the-delay-diagnostics-report-window-fixes	keep		a CR title (file name or baseline record of a finished change); history keeps its words
+delay-diagnostics_	keep		the export file name of the report (RW-7, delay-diagnostics); outward, unchanged
+delay-diagnostics_2027-06-04	keep		the export file name of the report (RW-7, delay-diagnostics); outward, unchanged
+delayDiagnosticsReportWindow	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowActualDatesColumn	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowAssigneeColumn	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowPlannedDatesColumn	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowProgressColumn	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowReasonColumn	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowStatusColumn	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowTaskMilestoneColumn	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowTaskTypeColumn	keep		only in a glossary renames.from (the record of an old name)
+delayDiagnosticsReportWindowVisibilityColumn	keep		only in a glossary renames.from (the record of an old name)
+n_RunDelayDiagnostics	keep		CR-936 (task 9) renames it to DiagnoseDelay / diagnose-delay first
+run-delay-diagnostics	keep		CR-936 (task 9) renames it to DiagnoseDelay / diagnose-delay first
