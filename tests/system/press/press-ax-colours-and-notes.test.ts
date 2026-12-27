@@ -322,8 +322,11 @@ test('DFC-1003: a task group minimum height is drawn times the display scale rat
     page.evaluate((id) => document.querySelector(`[data-figure="task-group-${id}-band"]`)?.getBoundingClientRect().height ?? Number.NaN, target!.id)
   const readings: Array<{ scale: number; zoom: number; band: number }> = []
   for (const [scale, zoom] of [[1, 1], [1.5, 1], [1.5, 2], [0.75, 2]] as const) {
-    const answer = await apply([{ type: 'editDocumentSettings', set: { displayScaleRatio: scale, verticalZoom: { ...(((await readDocument(page)).documentSettings['verticalZoom'] ?? {}) as object), ratio: zoom } } }])
-    expect(answer.isAccepted, `premise: the scale ${scale} and zoom ${zoom} are set (${JSON.stringify(answer.refusal ?? null)})`).toBe(true)
+    const answer = await apply([{ type: 'editDocumentSettings', set: { displayScaleRatio: scale } }])
+    expect(answer.isAccepted, `premise: the scale ${scale} is set (${JSON.stringify(answer.refusal ?? null)})`).toBe(true)
+    // Why: Agent API 2.0.0 moves the vertical ratio by verticalZoomTo (CM-119), sent alone in its batch, not by editDocumentSettings.
+    const zoomed = await apply([{ type: 'verticalZoomTo', targetRatio: zoom }])
+    expect(zoomed.isAccepted, `premise: the zoom ${zoom} is set (${JSON.stringify(zoomed.refusal ?? null)})`).toBe(true)
     await settle(page)
     readings.push({ scale, zoom, band: await bandHeight() })
   }

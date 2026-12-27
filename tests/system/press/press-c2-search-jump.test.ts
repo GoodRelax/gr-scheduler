@@ -305,8 +305,8 @@ test('DFC-2412: the first jump after opening the large sample (from the diagnosi
   const ripple = await pressAndSeeRipple(target.x, target.y)
   await enableAgentApi()
   const chosen = await page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { readSelection(): { items?: { kind: string; uid?: number }[] } } }).grSchedulerAgentApi
-    return String((api.readSelection().items ?? []).find((one) => one.kind === 'task')?.uid ?? '')
+    const api = (window as unknown as { grSchedulerAgentApi: { readSelection(): { selectedItems?: { type: string; taskUid?: number }[] } } }).grSchedulerAgentApi
+    return String((api.readSelection().selectedItems ?? []).find((one) => one.type === 'task')?.taskUid ?? '')
   })
   const uid = target.uid !== '' ? target.uid : chosen
   const area = await laneArea()

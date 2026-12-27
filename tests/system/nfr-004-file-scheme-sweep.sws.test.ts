@@ -1813,8 +1813,8 @@ const PROBES: readonly Probe[] = [
       await openAgentApi(p)
       const movedBack = await p.evaluate((dayMs: number) => {
         const api = (window as unknown as { grSchedulerAgentApi: { exportJson(): unknown } }).grSchedulerAgentApi
-        const exported = api.exportJson() as { value?: unknown } | string
-        const text = typeof exported === 'string' ? exported : String(exported.value ?? '')
+        const exported = api.exportJson() as { exportedContent?: unknown } | string
+        const text = typeof exported === 'string' ? exported : String(exported.exportedContent ?? '')
         const exportedDocument = JSON.parse(text) as { scheduleData: { tasks: { start: string | null; finish: string | null }[] } }
         let count = 0
         for (const task of exportedDocument.scheduleData.tasks) {

@@ -822,8 +822,8 @@ test('DFC-2323: a press on a task outside the open filter closes the filter and 
   await pressAt(point.x, point.y)
   const menus = await menuCount()
   const selected = await page.evaluate(() => {
-    const api = (window as unknown as { grSchedulerAgentApi: { readSelection(): { items?: { kind: string; uid?: number }[] } } }).grSchedulerAgentApi
-    return (api.readSelection().items ?? []).filter((one) => one.kind === 'task').map((one) => String(one.uid))
+    const api = (window as unknown as { grSchedulerAgentApi: { readSelection(): { selectedItems?: { type: string; taskUid?: number }[] } } }).grSchedulerAgentApi
+    return (api.readSelection().selectedItems ?? []).filter((one) => one.type === 'task').map((one) => String(one.taskUid))
   })
   test.info().annotations.push({ type: 'measured', description: `pressed task ${point.uid} at (${point.x.toFixed(0)},${point.y.toFixed(0)}); menus after ${menus}; selected ${selected.join(',')}` })
   expect(menus).toBe(0)

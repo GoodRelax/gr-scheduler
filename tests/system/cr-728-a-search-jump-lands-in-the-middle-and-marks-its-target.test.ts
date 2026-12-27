@@ -213,8 +213,8 @@ async function expectLanded(page: Page, uid: number, shape: Landing = {}): Promi
 
 /** @purity non-pure */
 async function expectLandedOnTheChosen(page: Page): Promise<void> {
-  const chosen = JSON.parse(await selectionText(page)) as { items?: { kind: string; uid?: number }[] }
-  const uid = chosen.items?.[0]?.uid
+  const chosen = JSON.parse(await selectionText(page)) as { selectedItems?: { type: string; taskUid?: number }[] }
+  const uid = chosen.selectedItems?.[0]?.taskUid
   expect(uid, 'the target is a chosen task').toBeDefined()
   const read = await readingOf(page, uid!)
   expect(read.plan, 'the target is drawn').not.toBeNull()
@@ -394,12 +394,12 @@ test.describe('CR-728 -- SJ-9: the Agent API focusTask', () => {
       await focusTask(opened.page, 25)
       await expectLanded(opened.page, 25)
       const exported = await opened.page.evaluate(async () => {
-        const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): Promise<{ isAccepted: boolean; value: unknown }>; exportJson(): Promise<{ isAccepted: boolean; value: unknown }> } }).grSchedulerAgentApi
+        const api = (window as unknown as { grSchedulerAgentApi: { exportSvg(): Promise<{ isAccepted: boolean; exportedContent: unknown }>; exportJson(): Promise<{ isAccepted: boolean; exportedContent: unknown }> } }).grSchedulerAgentApi
         return { svg: await api.exportSvg(), json: await api.exportJson() }
       })
       expect(exported.svg.isAccepted && exported.json.isAccepted, 'AM-13 and AM-11 answer').toBe(true)
-      expect(String(exported.svg.value), 'SJ-10: the exported picture holds no ring').not.toContain('Jump Landing')
-      expect(String(exported.json.value), 'SJ-10: the saved JSON holds no trace').not.toMatch(/landed|landing|Jump Landing/i)
+      expect(String(exported.svg.exportedContent), 'SJ-10: the exported picture holds no ring').not.toContain('Jump Landing')
+      expect(String(exported.json.exportedContent), 'SJ-10: the saved JSON holds no trace').not.toMatch(/landed|landing|Jump Landing/i)
       expect(Object.keys((await readDocumentOf(opened.page)).documentSettings).sort().join(',')).not.toMatch(/landed|landing/i)
     } finally {
       await opened.close()

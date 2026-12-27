@@ -124,8 +124,8 @@ export async function menuLeft(page: Page, window: string): Promise<number | nul
 export async function selectedTaskUids(page: Page): Promise<readonly number[]> {
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi: { readSelection(): unknown } }).grSchedulerAgentApi
-    const items = (api.readSelection() as { items?: { kind: string; uid?: number }[] }).items ?? []
-    return items.filter((one) => one.kind === 'task' && one.uid !== undefined).map((one) => Number(one.uid))
+    const items = (api.readSelection() as { selectedItems?: { type: string; taskUid?: number }[] }).selectedItems ?? []
+    return items.filter((one) => one.type === 'task' && one.taskUid !== undefined).map((one) => Number(one.taskUid))
   })
 }
 

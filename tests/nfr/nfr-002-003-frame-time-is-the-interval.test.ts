@@ -819,7 +819,7 @@ async function sweep(
       const envelope = answer !== null && typeof answer === 'object' ? (answer as Bag) : null
       const refusal =
         envelope?.['isAccepted'] === false ? ((envelope['refusal'] ?? {}) as Bag) : undefined
-      const payload = envelope?.['isAccepted'] === true ? envelope['value'] : answer
+      const payload = envelope?.['isAccepted'] === true ? envelope['exportedContent'] : answer
       const shown = typeof payload === 'string' ? payload : JSON.stringify(payload)
       out.push({
         member: name,
@@ -1089,7 +1089,7 @@ async function measureEmbeddedHtml(
       // face of the member reads.
       if (typeof value === 'string') return { text: value, note: '' }
       const bag = value !== null && typeof value === 'object' ? (value as Bag) : null
-      const held = bag?.['isAccepted'] === true ? bag['value'] : undefined
+      const held = bag?.['isAccepted'] === true ? bag['exportedContent'] : undefined
       if (typeof held === 'string') return { text: held, note: '' }
       return { text: '', note: String(JSON.stringify(value) ?? '').slice(0, 300) }
     } catch (thrown) {
@@ -1252,7 +1252,7 @@ async function measureMspdiRoundTrip(page: Page): Promise<{
           written = { threw: String(thrown) }
         }
         const wrapper = written !== null && typeof written === 'object' ? (written as Bag) : null
-        const carried = typeof written === 'string' ? written : wrapper?.['isAccepted'] === true ? wrapper['value'] : undefined
+        const carried = typeof written === 'string' ? written : wrapper?.['isAccepted'] === true ? wrapper['exportedContent'] : undefined
         if (typeof carried === 'string') {
           const before = canonical(given)
           const after = canonical(carried)

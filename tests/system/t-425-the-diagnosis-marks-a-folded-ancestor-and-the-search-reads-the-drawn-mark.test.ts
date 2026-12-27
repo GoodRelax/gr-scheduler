@@ -64,12 +64,12 @@ test.describe('T-425 -- the marks of the delay diagnosis on the shipped build', 
     const walk = (node: unknown): void => {
       if (Array.isArray(node)) node.forEach(walk)
       else if (node !== null && typeof node === 'object') {
-        if ((node as Record<string, unknown>)['taskUid'] === 2 && 'progressMarker' in (node as object)) found.push(node as Record<string, unknown>)
+        if ((node as Record<string, unknown>)['taskUid'] === 2 && 'progressStatusMark' in (node as object)) found.push(node as Record<string, unknown>)
         Object.values(node).forEach(walk)
       }
     }
     walk(rows)
     expect(found.length, 'premise: the search reads B').toBe(1)
-    expect(found[0]!['progressMarker']).toBe('PM-1a')
+    expect(found[0]!['progressStatusMark']).toBe('notStarted')
   })
 })

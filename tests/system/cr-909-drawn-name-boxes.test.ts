@@ -49,7 +49,8 @@ function hitsOnPage(given: { readonly svg: string | null; readonly selector: str
   const holder = given.svg === null ? null : document.createElement('div')
   if (holder !== null) {
     holder.style.cssText = 'position:absolute;left:0;top:0;'
-    holder.innerHTML = given.svg ?? ''
+    // Why: the picture is read as the XML it is saved as; the HTML parser leaves an SVG at IX-18's <meta> and drops the rest out of it.
+    holder.appendChild(document.importNode(new DOMParser().parseFromString(given.svg ?? '', 'image/svg+xml').documentElement, true))
     document.body.appendChild(holder)
   }
   const root = holder === null ? document.querySelector(given.selector) : holder.firstElementChild
@@ -74,6 +75,7 @@ function hitsOnPage(given: { readonly svg: string | null; readonly selector: str
     }
   }
   holder?.remove()
+  if (!boxes.some((one) => one.part === 'label')) throw new Error(`no task name is drawn in the picture at ${given.selector}`)
   const hits: Hit[] = []
   for (const name of boxes.filter((one) => one.part === 'label')) {
     for (const other of boxes) {
@@ -123,7 +125,7 @@ async function sheetsOnPage(given: { readonly batch: readonly Sheet[]; readonly 
     }
     await frame()
     await frame()
-    const svg = given.picture === 'screen' ? null : (api.exportSvg() as { value?: string }).value ?? ''
+    const svg = given.picture === 'screen' ? null : (api.exportSvg() as { exportedContent?: string }).exportedContent ?? ''
     out.push({ what: sheet.what, isOpened, hits: measure({ svg, selector: given.selector, lowered: sheet.lowered }) })
   }
   return out
@@ -243,18 +245,18 @@ async function screenHits(what: string, lowered: readonly number[] = []): Promis
 
 /** @purity non-pure */
 async function exportedSvg(): Promise<string> {
-  const outcome = await live().evaluate(() => (window as any).grSchedulerAgentApi.exportSvg() as { isAccepted: boolean; value?: string })
-  if (!outcome.isAccepted || outcome.value === undefined) throw new Error('exportSvg was refused')
-  return outcome.value
+  const outcome = await live().evaluate(() => (window as any).grSchedulerAgentApi.exportSvg() as { isAccepted: boolean; exportedContent?: string })
+  if (!outcome.isAccepted || outcome.exportedContent === undefined) throw new Error('exportSvg was refused')
+  return outcome.exportedContent
 }
 
 // Spec: FR-025, IO-4, IO-6, IMPS-2101
 /** @purity semi-pure-mutable */
 async function picturesOnPage(svg: string): Promise<{ readonly pngSize: string; readonly differingPixels: number; readonly isCopySame: boolean }> {
   const api = (window as any).grSchedulerAgentApi
-  const png = (await api.exportPng()) as { isAccepted: boolean; value?: Uint8Array }
-  if (!png.isAccepted || png.value === undefined) throw new Error('exportPng was refused')
-  const bytes = png.value
+  const png = (await api.exportPng()) as { isAccepted: boolean; exportedContent?: Uint8Array }
+  if (!png.isAccepted || png.exportedContent === undefined) throw new Error('exportPng was refused')
+  const bytes = png.exportedContent
   const decoded = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
   const paint = (source: CanvasImageSource): Uint8ClampedArray => {
     const canvas = document.createElement('canvas')

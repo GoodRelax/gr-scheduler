@@ -451,11 +451,11 @@ async function readCursors(page: Page): Promise<CursorShot> {
 
 // Spec: AM-5
 /** @purity semi-pure-mutable */
-async function readSelection(page: Page): Promise<{ kind: string; uid?: number }[]> {
+async function readSelection(page: Page): Promise<{ type: string; taskUid?: number }[]> {
   return page.evaluate(() => {
     const api = (window as unknown as { grSchedulerAgentApi: { readSelection(): unknown } })
       .grSchedulerAgentApi
-    return (api.readSelection() as { items: { kind: string; uid?: number }[] }).items
+    return (api.readSelection() as { selectedItems: { type: string; taskUid?: number }[] }).selectedItems
   })
 }
 
@@ -550,8 +550,8 @@ async function pickATask(
     await pressAt(page, at)
     const items = await readSelection(page)
     const only = items.length === 1 ? items[0] : undefined
-    if (only?.kind === 'task' && typeof only.uid === 'number' && acceptable.has(only.uid)) {
-      return only.uid
+    if (only?.type === 'task' && typeof only.taskUid === 'number' && acceptable.has(only.taskUid)) {
+      return only.taskUid
     }
   }
   return null

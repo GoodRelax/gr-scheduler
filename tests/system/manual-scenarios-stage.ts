@@ -115,7 +115,7 @@ export async function placeCommentBox(page: Page, at: Point, text: string): Prom
 
 /** @purity non-pure */
 export async function selectedIds(page: Page): Promise<string[]> {
-  return page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().items.map((one: { id: string }) => one.id))
+  return page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection().selectedItems.map((one: { commentBoxId?: string; highlightBoxId?: string }) => one.commentBoxId ?? one.highlightBoxId))
 }
 
 /** @purity non-pure */

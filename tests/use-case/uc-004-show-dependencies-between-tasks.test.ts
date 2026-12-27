@@ -102,7 +102,7 @@ test('SCN-14 SCN-16 UC-004 show dependencies between tasks (FR-009 T-018 DP-1 DP
     await page.mouse.click((route[0]![0]! + route[1]![0]!) / 2, (route[0]![1]! + route[1]![1]!) / 2)
     await settle(page)
     const selection = await page.evaluate(() => (window as any).grSchedulerAgentApi.readSelection())
-    expect(selection.items[0].kind).toBe('dependency')
+    expect(selection.selectedItems[0].type).toBe('dependency')
     await expect.soft(page.locator('[data-role="Properties Panel"]')).toContainText('FS')
     await expect.soft(page.locator(PANEL + 'input[data-field-row="PR-41"]')).toHaveCount(0)
     await page.fill(PANEL + 'input[data-field-row="PR-42"]', '2')

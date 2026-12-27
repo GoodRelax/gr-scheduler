@@ -157,7 +157,7 @@ test('IX-18: the Agent API pictures (exportSvg, exportPng) carry the same field'
   await enableAgentApi(page)
   const made = await page.evaluate(async () => {
     const api = (window as any).grSchedulerAgentApi
-    const valueOf = (answer: Record<string, unknown>): unknown => answer['exportedContent'] ?? answer['value']
+    const valueOf = (answer: Record<string, unknown>): unknown => answer['exportedContent']
     const svg = valueOf(await api.exportSvg()) as string
     const png = valueOf(await api.exportPng()) as Uint8Array
     let latin1 = ''

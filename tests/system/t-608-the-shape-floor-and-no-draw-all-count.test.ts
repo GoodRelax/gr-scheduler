@@ -75,11 +75,18 @@ test.describe('T-608 -- drawing a task shape and the task groups by the zoom on 
         ;(scheduleData['taskGroups'] as Array<Record<string, unknown>>)[1]!['parentTaskGroupId'] = groupIdFor(0)
       },
     })
-    await openByDrop(page, 'two-groups.json', document)
+    // Why: Agent API 2.0.0 writes no automaticallyShownDepth (CM-120 is agent: false), so each depth comes in with the opened file.
+    const atDepth = (automaticallyShownDepth: number): string => {
+      const held = JSON.parse(document) as { documentSettings: Record<string, unknown> }
+      held.documentSettings['verticalZoom'] = { ratio: 1, automaticallyShownDepth }
+      return JSON.stringify(held)
+    }
     const child = `task-group-${groupIdFor(1)}-band`
-    await applied(page, [{ type: 'editDocumentSettings', set: { verticalZoom: { ratio: 1, automaticallyShownDepth: 2 } } }], 'depth 2 is shown')
+    await openByDrop(page, 'two-groups-depth-2.json', atDepth(2))
+    expect((await readDocument(page)).documentSettings['verticalZoom'], 'premise: the file zoom is kept').toEqual({ ratio: 1, automaticallyShownDepth: 2 })
     expect(await figureBox(page, child), 'premise: at depth 2 the child group is drawn').not.toBeNull()
-    await applied(page, [{ type: 'editDocumentSettings', set: { verticalZoom: { ratio: 1, automaticallyShownDepth: 1 } } }], 'depth 1 is shown')
+    await openByDrop(page, 'two-groups-depth-1.json', atDepth(1))
+    expect((await readDocument(page)).documentSettings['verticalZoom'], 'premise: the file zoom is kept').toEqual({ ratio: 1, automaticallyShownDepth: 1 })
     expect(await figureBox(page, child)).toBeNull()
   })
 })

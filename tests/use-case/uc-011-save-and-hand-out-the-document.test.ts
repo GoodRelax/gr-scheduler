@@ -15,7 +15,7 @@ const saveAs = async (page: Page, format: 'IO-2' | 'IO-3' | 'IO-4'): Promise<{ n
   return (await savedFiles(page))[before]!
 }
 
-const exportSvg = (page: Page): Promise<string> => page.evaluate(() => (window as any).grSchedulerAgentApi.exportSvg().value)
+const exportSvg = (page: Page): Promise<string> => page.evaluate(() => (window as any).grSchedulerAgentApi.exportSvg().exportedContent)
 
 // Spec: PTD-3, PTD-4
 // Why: a press that hits an item acts on it (PTD-3); only empty ground creates (PTD-4), so the stretch is measured off
