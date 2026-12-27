@@ -95,7 +95,7 @@ test.describe('CR-924 S-7 in ja-JP: a document the AI hands over merges when the
     const report = await treatedAllAsSame(page)
     expect(report.replace(/\s+/g, ' '), 'RS-115 in the Import Report').toContain(RS_115.ja.replace('{items}', 'プロジェクト名'))
     const answer = (await page.evaluate(() => (window as any).cr924Asked)) as { isAccepted: boolean; pendingQuestion?: string }
-    expect(answer, 'the AI is told only that the person is asked').toEqual(expect.objectContaining({ isAccepted: true, pendingQuestion: 'U-61' }))
+    expect(answer, 'the AI is told only that the person is asked').toEqual(expect.objectContaining({ isAccepted: true, pendingQuestion: 'openAsQuestion' }))
     await dismissImportReport(page)
     const merged = await readDocument(page)
     expect((merged.scheduleData['tasks'] as { uid: number }[]).map((one) => one.uid), 'readDocument shows task UID 3').toContain(3)
