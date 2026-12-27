@@ -108,7 +108,21 @@ function cellControlElement(drawing: HolidayDrawing, cell: HolidaySettingsCell):
   const drawn = surfaceFieldElement(drawing.host, cell.row, cell.control, drawing.marks)
   drawn.setAttribute('style', `${drawn.getAttribute('style') ?? ''}${refusedOutlineStyle(cell.isRefused)}`)
   drawn.setAttribute('data-refused', String(cell.isRefused))
+  if (cell.control.kind === 'date') drawn.setAttribute(SHOWN_DAY_ATTRIBUTE, cell.control.text)
   return drawn
+}
+
+const SHOWN_DAY_ATTRIBUTE = 'data-shown-day'
+
+// Spec: WC-4, RS-87, CE-22
+// Why: a refused day leaves the draft as it was, so CE-22 rebuilds nothing; the field goes back to the day the draft holds.
+/** @purity non-pure */
+function takeBackRefusedDays(host: Document, layer: Element, fields: HeldSurfaceField): void {
+  const typing = fields.isFieldHeld() && !fields.isHeldTextUntouched() ? ((host as Partial<Document>).activeElement ?? null) : null
+  for (const field of layer.querySelectorAll<HTMLInputElement>(`[${SHOWN_DAY_ATTRIBUTE}]`)) {
+    const shown = field.getAttribute(SHOWN_DAY_ATTRIBUTE) ?? ''
+    if (field !== typing && field.value !== shown) field.value = shown
+  }
 }
 
 // Spec: WC-2, WC-4, IC-133, IC-137
@@ -353,6 +367,7 @@ export function holidaySettingsWindowPainter(host: Document, layer: HTMLElement,
   return {
     /** @purity non-pure */
     draw(view: HolidaySettings | null, isChanged: boolean, anchorsOf: () => Map<string, HTMLElement>): boolean {
+      if (view !== null && drawn !== null && (!isChanged || holidayContentKeyOf(view) === drawnKey)) takeBackRefusedDays(host, layer, fields)
       if (!isChanged) return true
       if (view === null) return (forget(), true)
       if (drawn === null || holidayContentKeyOf(view) !== drawnKey) return rebuild(view, anchorsOf)
