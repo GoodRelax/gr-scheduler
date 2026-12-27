@@ -5692,8 +5692,8 @@
   {
    "specTableRowId": "AR-1",
    "text": {
-    "ja": "なし（既定）",
-    "en": "None (Default)"
+    "ja": "構えている図形なし（既定）",
+    "en": "No Armed Shape (Default)"
    }
   },
   {

@@ -25052,8 +25052,8 @@
      "from": "None (Default)",
      "version": "CR-941",
      "reason": {
-      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
-      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+      "en": "The former label meant that no shape was armed but did not say what was missing, so the owner ruled a name a first reader guesses from the name alone (BGQA125 question 1, BGQA127 question 2; CR-941).",
+      "ja": "前の札は、構えている図形が無いことを指していたが、何が無いのかを言わなかったので、名だけで中身を当てられる名に替えると持ち主が裁定した（BGQA125 の問 1、BGQA127 の問 2。CR-941）。"
      },
      "basis": [
       "JDG-4918"
@@ -25064,8 +25064,8 @@
      "from": "なし（既定）",
      "version": "CR-941",
      "reason": {
-      "en": "The owner ruled the name a first reader guesses from the name alone (BGQA125 question 1; CR-941).",
-      "ja": "名だけを読んだ初見の AI が中身を当てる名に替えると、持ち主が裁定した（BGQA125 の問 1。CR-941）。"
+      "en": "The former label meant that no shape was armed but did not say what was missing, so the owner ruled a name a first reader guesses from the name alone (BGQA125 question 1, BGQA127 question 2; CR-941).",
+      "ja": "前の札は、構えている図形が無いことを指していたが、何が無いのかを言わなかったので、名だけで中身を当てられる名に替えると持ち主が裁定した（BGQA125 の問 1、BGQA127 の問 2。CR-941）。"
      },
      "basis": [
       "JDG-4918"
