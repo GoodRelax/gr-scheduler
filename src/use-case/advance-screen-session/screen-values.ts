@@ -1977,7 +1977,7 @@ function withDocumentSettingsLeft(before: ScreenValues, step: ScreenStep): Scree
   const isLeft = before.currentPropertiesPanelContentState.kind === 'documentSettingsDisplayed'
     && step.state.currentPropertiesPanelContentState.kind !== 'documentSettingsDisplayed'
   if (!isLeft) return step
-  const left = onDocumentSettingsLeft(step.state)
+  const left = stepOf(step.state, { type: 'documentSettingsLeft' })
   if (left.state === step.state) return step
   return { state: left.state, effects: left.effects.length === 0 ? step.effects : [...step.effects, ...left.effects] }
 }
@@ -1999,7 +1999,6 @@ const SCREEN_FILE_TOOLS: ScreenFileTools = {
 const WINDOW_HANDLERS = screenWindowHandlersOf(SCREEN_FILE_TOOLS)
 const SURFACE_HANDLERS = screenSurfaceHandlersOf(SCREEN_FILE_TOOLS)
 const DRAFT_HANDLERS = screenDraftHandlersOf(SCREEN_FILE_TOOLS)
-const onDocumentSettingsLeft = DRAFT_HANDLERS.documentSettingsLeft
 const ARMING_AND_CURSOR_HANDLERS = screenArmingAndCursorHandlersOf(SCREEN_FILE_TOOLS)
 const DISPLAY_HANDLERS = screenDisplayHandlersOf(SCREEN_FILE_TOOLS)
 
