@@ -10,7 +10,7 @@
 // build's own document, so a 1080-high window draws only the first few of them
 // and a task group below the fold cannot be pressed.
 //
-// ⚠️ THIS COMMENT USED TO SAY 「64..148px (FR-042)」, a range that is nowhere in
+// ⚠️ THIS COMMENT USED TO SAY "64..148px (FR-042)", a range that is nowhere in
 // the specification -- see the note in `check.mjs`. The board this file builds
 // is made of task groups carrying no `Task` at all, which is exactly the 22..28px case
 // the invented floor denied.
@@ -144,8 +144,8 @@ async function openApp(browser) {
   // FR-085 (MUST) cuts a task group's name to the width the `Task Group Panel` leaves
   // it and closes it with `…`. From CR-336 the formula also subtracts the grab
   // strip GR-20 (`S-138`) and the gap after it (`S-218`), so at 1400x2000 a
-  // depth-3 task group gets 102px and 「Phone Home Screen」 genuinely does not fit --
-  // the drawn word is 「Phone Home Sc…」. The sample cuts nothing, so `rows()`
+  // depth-3 task group gets 102px and "Phone Home Screen" genuinely does not fit --
+  // the drawn word is "Phone Home Sc...". The sample cuts nothing, so `rows()`
   // on the two sides could never agree again.
   //
   // ⛔ AND IT MUST NOT BE MADE TO AGREE BY COMPARING LESS. Prefix matching,
@@ -154,9 +154,9 @@ async function openApp(browser) {
   // exists to catch. A tree built under the wrong parent would then pass.
   //
   // ⭐ SO THE READER DOES WHAT THE SPECIFICATION SAYS A READER DOES. FR-085
-  // ends 「全文を見たい者はパネルを広げる（`FR-052`）」 and HF-15 of table T-051
-  // repeats it for the grab strip: 「幅が足りないとき
-  // は、読む人がパネルを広げる（`FR-052`）」. FR-052 widens the panel by a drag
+  // ends "a reader who wants the whole text widens the panel (`FR-052`)" and HF-15 of table T-051
+  // repeats it for the grab strip: "when the width is short,
+  // the reader widens the panel (`FR-052`)". FR-052 widens the panel by a drag
   // on U-24 `Panel Divider`, and that is the whole of what happens below --
   // a real pointer on the real band, no member added to the product, no
   // specification rule invented.
@@ -197,8 +197,8 @@ async function openApp(browser) {
    * Widen the panel until the product says it is cutting no name, so that the
    * word `rows()` reads IS the task group's whole name.
    *
-   * ⚠️ IT CAN FAIL, AND THEN IT SAYS SO. `S-79` is bounded by 「`Task Group Lanes` の幅
-   * > 0」 (FR-052) and `edit-document-settings.ts` holds that bound, so a drag
+   * ⚠️ IT CAN FAIL, AND THEN IT SAYS SO. `S-79` is bounded by "the width of `Task Group Lanes`
+   * > 0" (FR-052) and `edit-document-settings.ts` holds that bound, so a drag
    * past it moves nothing. Returning `false` is how a caller learns that the
    * names it is about to read are NOT whole -- ⛔ it must not read them anyway.
    */
@@ -301,7 +301,7 @@ async function openApp(browser) {
     // ⛔⛔ RESOLVED BY NAME AT EVERY STEP, NEVER BY A REMEMBERED y. The panel
     // re-lays out after each press, so a `y` read before the hover can belong to
     // a different task group by the time the entrance is looked for -- measured: an
-    // `add` meant for 「Back Office」 landed on 「Tablet App」 and two task groups were
+    // `add` meant for "Back Office" landed on "Tablet App" and two task groups were
     // built under the wrong parent, with no error raised.
     pressRow: async (name, act) => {
       const onName = await tab.evaluate((wanted) => {

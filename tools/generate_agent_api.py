@@ -82,7 +82,7 @@ LINE_WIDTH = 100
 # (design-mcp-relay.md 3.1) -- the reading AI cannot follow one.
 ROW_ID = re.compile(r'\b[A-Z]{1,4}-\d+[a-z]?\b')
 # CR-796: each saving member names the one extension it writes in its carries,
-# as "拡張子 `.json`" (AG-12 (9)); the relay refuses any other.
+# as "extension `.json`" (AG-12 (9)); the relay refuses any other.
 SAVE_EXTENSION = re.compile(r'拡張子 `(\.[a-z]+)`')
 
 

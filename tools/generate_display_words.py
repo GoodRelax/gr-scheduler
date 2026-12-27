@@ -84,7 +84,7 @@ CODE_SPAN = re.compile(r'`([^`]+)`')
 ICON_TABLE = 'T-109'
 NOTICE_TABLE = 'T-037'
 ASSIGNMENT_TABLE = 'T-023'
-# The first cell of a retired row: 「（欠番 —— ...）」 (rule 02 keeps the id).
+# The first cell of a retired row: "(missing number -- ...)" (in Japanese) (rule 02 keeps the id).
 RETIRED_ROW_MARK = '（欠番'
 # ⛔ What the pointer is armed with. Table T-023b is the whole count of the
 # arms FR-053's palette can put the pointer in, so an arm with no row here
@@ -201,7 +201,7 @@ REL_NOTICE_REASONS = 'docs/spec/_source/notice-reasons.json'
 # row id exactly as a reason is.
 THEME_HUE_TABLE = 'T-305'
 
-# The surface whose entry closes an open surface. Its 面 column is the roster of
+# The surface whose entry closes an open surface. Its Surface column is the roster of
 # surfaces table T-103 has settled a name for -- CR-191 and CR-193 both added a
 # name to that one cell, which is what makes it the roster rather than a list.
 CLOSE_SURFACE_ROW = 'IC-52'
@@ -251,7 +251,7 @@ GATHERED_CLAUSE_BREAK = '<br>'
 GATHERED_CLAUSE_NEEDLES = (u'`NT-4`', u'の順で')
 MARK_ROW_ID = re.compile(r'^NK-\d+$')
 
-# Table T-109 writes an em dash in the 群 column for a row that belongs to no
+# Table T-109 writes an em dash in the Group column for a row that belongs to no
 # group, the same convention tools/generate_icon_roster.py reads.
 EM_DASH = u'—'
 
@@ -281,7 +281,7 @@ NOTICE_DISMISS = ('dismiss',)
 CONFIRMATION_MARKS = ('shownOnAnotherTaskGroup',)
 
 # What the header shows in place of a time when the document has never been
-# written to a file (FR-101, MUST: 「時刻の代わりにその旨を示すこと」).
+# written to a file (FR-101, MUST: "show that fact in place of a time").
 # ⛔ HELD HERE RATHER THAN READ FROM A TABLE, for the reason above: no table
 # holds it as a row, and Chapter 6.2 forbids a table whose only column would
 # be the word itself. ⚠️ The NAME beside it needs no word -- FR-101 asks for
@@ -1146,8 +1146,8 @@ def roster():
                                    ASSIGNMENT_TABLE)
                         if not row[1].startswith(RETIRED_ROW_MARK)],
         # ⛔ The same move again, for table T-023b. ⚠️ AR-1 is the arm that is
-        # NO arm -- 「なし（既定）」 -- and it still needs a word, because the
-        # palette shows what is armed and 「nothing」 is one of the answers.
+        # NO arm -- "none (default)" -- and it still needs a word, because the
+        # palette shows what is armed and "nothing" is one of the answers.
         'arms': [row[0] for row in
                  table_rows(REL_REQUIREMENTS, ARM_ROW, ARM_TABLE)],
         # ⛔ The row id IS the key, the move `Notice.manner` already makes with
@@ -1194,9 +1194,9 @@ SHAPE = {
     'fileStatus': ('state', ('text',)),
     'branding': ('part', ('text',)),
     'defaultNames': ('use', ('text',)),
-    # ⛔ TWO WORDS PER ROW. `text` is the 動作 column's -- what the gesture
+    # ⛔ TWO WORDS PER ROW. `text` is the Action column's -- what the gesture
     # does -- and `press` is the gesture itself, which FR-036 (MUST) puts in
-    # this dictionary because 「ホイール」 needs translating where `Ctrl+S`
+    # this dictionary because "wheel" (in Japanese) needs translating where `Ctrl+S`
     # does not.
     'assignments': ('specTableRowId', ('text', 'press')),
     'arms': ('specTableRowId', ('text',)),
