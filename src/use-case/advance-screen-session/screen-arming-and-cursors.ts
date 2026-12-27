@@ -100,5 +100,5 @@ export function screenArmingAndCursorHandlersOf(tools: ScreenFileTools) {
 
   return {
     armEntryPressed: onArmEntryPressed,
-  } satisfies Partial<ScreenStepsByEvent>
+  } satisfies Partial<Omit<ScreenStepsByEvent, (typeof SCREEN_ARMING_AND_CURSORS_TABLE_EVENTS)[number]>>
 }
