@@ -608,9 +608,6 @@
       "name": "guideCursorMode"
      },
      {
-      "name": "dualCursor"
-     },
-     {
       "name": "propertyPanelWidth"
      }
     ],
@@ -621,7 +618,6 @@
      "PV-4",
      "S-72",
      "S-66",
-     "S-65",
      "S-171"
     ],
     "transitions": {
@@ -701,6 +697,23 @@
       ],
       "note": {
        "ja": "`helpLanguage` に `screenLanguage` を写す —— ヘルプを開くたびに、画面の言語から始める。残すのは升の副作用 `seedHelpLanguage`"
+      }
+     },
+     "dualCursorEntryPressed": {
+      "guard": [
+       {
+        "in": "dualCursorModeStateMachine.off"
+       },
+       {
+        "name": "hasDaysToPlace"
+       }
+      ],
+      "evidence": [
+       "DC-9",
+       "S-66"
+      ],
+      "note": {
+       "ja": "`guideCursorMode` を `'none'` に書き換える —— 本モードに入るとき、ガイドカーソルを消す。残すのは升の副作用 `storePlacedDualCursorClearingGuide`"
       }
      }
     }
@@ -6030,10 +6043,15 @@
      ]
     },
     "on": {
-     "carries": [],
+     "carries": [
+      {
+       "name": "dualCursor"
+      }
+     ],
      "evidence": [
       "DC-1",
-      "PTD-2"
+      "PTD-2",
+      "S-65"
      ],
      "exit": {
       "effect": "storeClearedDualCursor",

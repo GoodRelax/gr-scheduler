@@ -118,7 +118,7 @@ export interface ScreenValuesStateCarried {
   readonly rememberedActuals: Readonly<Record<number, RememberedActual>>
   readonly themePreference: ThemePreference
   readonly guideCursorMode: GuideCursorMode
-  readonly dualCursor: DualCursorDates | null
+  readonly dualCursor: DualCursorDates
   // Why: null until the shell seats S-171 at startup, as it seats the language; the value is generated there.
   readonly propertyPanelWidth: number | null
   readonly shapeKind: string
@@ -362,7 +362,7 @@ export type PropertiesPanelContentState =
 
 export type DualCursorModeState =
   | { readonly kind: 'off' }
-  | { readonly kind: 'on'; readonly child: DualCursorModeOnState }
+  | { readonly kind: 'on'; readonly dualCursor: ScreenValuesStateCarried['dualCursor']; readonly child: DualCursorModeOnState }
 
 export type ScaleMessageDisplayState =
   | { readonly kind: 'hidden' }
@@ -430,7 +430,6 @@ export interface ScreenValues {
   readonly rememberedActuals: ScreenValuesStateCarried['rememberedActuals']
   readonly themePreference: ScreenValuesStateCarried['themePreference']
   readonly guideCursorMode: ScreenValuesStateCarried['guideCursorMode']
-  readonly dualCursor: ScreenValuesStateCarried['dualCursor']
   readonly propertyPanelWidth: ScreenValuesStateCarried['propertyPanelWidth']
   readonly currentArmModeState: ArmModeState
   readonly currentPaletteDisplayState: PaletteDisplayState
@@ -457,7 +456,7 @@ export interface ScreenValues {
   readonly currentParentTaskLinksDisplayState: ParentTaskLinksDisplayState
 }
 
-export type ScreenValuesAxes = Omit<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>
+export type ScreenValuesAxes = Omit<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>
 
 export type ScreenValuesEvent =
   | { readonly type: 'paletteToggled' }
@@ -1132,7 +1131,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
       holder: 'currentDualCursorModeState',
       states: {
         off: {},
-        on: { initialChild: 'placingCursorA', exit: { effect: 'storeClearedDualCursor' } },
+        on: { carries: ['dualCursor'], initialChild: 'placingCursorA', exit: { effect: 'storeClearedDualCursor' } },
         'on.placingCursorA': {},
         'on.placingCursorB': {},
       },
@@ -1764,6 +1763,9 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
     helpEntryPressed: [
       { guard: [{ in: 'helpDisplayStateMachine.hidden' }] },
     ],
+    dualCursorEntryPressed: [
+      { guard: [{ in: 'dualCursorModeStateMachine.off' }, { name: 'hasDaysToPlace' }] },
+    ],
   },
   guards: {
     hasCalendarDraftRefusal: (values, _event) => SCREEN_VALUES_GUARDS.hasCalendarDraftRefusal(values),
@@ -1800,6 +1802,7 @@ const REGION_TABLE = regionTable<ScreenValues, ScreenValuesEvent, ScreenValuesEf
 type ScreenValuesTableParts = {
   readonly carried: {
     readonly 'openSurfaceStateMachine.open': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'surfaceEntryPressed' | 'surfaceRaisedByFlow' | 'watermarkEntryPressed' | 'watermarkUnlockAnswered' | 'watermarkUnlockMismatched' | 'relayConnectionAsked' | 'relayConnectionAnswered' | 'relayAddressMismatched' }>) => Pick<ScreenValuesStateCarried, 'surfaceName'>
+    readonly 'dualCursorModeStateMachine.on': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'dualCursorEntryPressed' | 'dualCursorPlaced' }>) => Pick<ScreenValuesStateCarried, 'dualCursor'>
     readonly 'landingMarkDisplayStateMachine.shown': (values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'continuationMarkClicked' | 'searchJumpLanded' }>) => Pick<ScreenValuesStateCarried, 'landedBy' | 'landedRelatedTasks' | 'landedLink'> & Partial<Pick<ScreenValuesStateCarried, 'landedTarget'>>
   }
   readonly effects: EffectBuilders<ScreenValues, ScreenValuesEvent, ScreenValuesEffect, {
@@ -1830,13 +1833,14 @@ type ScreenValuesTableParts = {
     readonly letResourceListScheduleFilterGo: 'resourceListWindowClosed' | 'escapePressed'
   }>
   readonly root: {
-    readonly screenLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'screenLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
-    readonly helpLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
-    readonly progressMarkerPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'progressMarkerPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
-    readonly themePreferenceChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'themePreferenceChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
-    readonly guideCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'guideCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
-    readonly propertyPanelWidthSettled: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'propertyPanelWidthSettled' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
-    readonly helpEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'dualCursor' | 'propertyPanelWidth'>>
+    readonly screenLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'screenLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
+    readonly helpLanguageChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpLanguageChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
+    readonly progressMarkerPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'progressMarkerPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
+    readonly themePreferenceChosen: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'themePreferenceChosen' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
+    readonly guideCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'guideCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
+    readonly propertyPanelWidthSettled: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'propertyPanelWidthSettled' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
+    readonly helpEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'helpEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
+    readonly dualCursorEntryPressed: (branch: RootBranch<ScreenValuesGuardName, ScreenValuesEffect>, values: ScreenValues, event: Extract<ScreenValuesEvent, { readonly type: 'dualCursorEntryPressed' }>, after: ScreenValues) => Partial<Pick<ScreenValues, 'screenLanguage' | 'helpLanguage' | 'rememberedActuals' | 'themePreference' | 'guideCursorMode' | 'propertyPanelWidth'>>
   }
 }
 // </generated>
@@ -1854,6 +1858,7 @@ export type ScreenStepsByEvent = {
 
 // Why: what the five step files share; they take it as an argument because this file imports them (no import cycle).
 export interface ScreenFileTools {
+  readonly REGION_TABLE: typeof REGION_TABLE
   readonly SCREEN_VALUES_GUARDS: typeof SCREEN_VALUES_GUARDS
   readonly SCREEN_VALUES_INITIAL_CHILDREN: typeof SCREEN_VALUES_INITIAL_CHILDREN
   readonly moved: (values: ScreenValues, patch: Partial<ScreenValues>, effects?: readonly ScreenValuesEffect[]) => ScreenStep
@@ -1874,7 +1879,6 @@ export const emptyScreenValues: ScreenValues = {
   rememberedActuals: NO_REMEMBERED_ACTUALS,
   themePreference: 'light',
   guideCursorMode: 'none',
-  dualCursor: null,
   propertyPanelWidth: null,
 }
 
@@ -1901,7 +1905,7 @@ function disarmed(values: ScreenValues): ScreenStep {
 /** @purity pure */
 function dualCursorCleared(values: ScreenValues): ScreenStep {
   if (values.currentDualCursorModeState.kind === 'off') return unchanged(values)
-  return moved(values, { currentDualCursorModeState: { kind: 'off' }, dualCursor: null }, [{ type: 'storeClearedDualCursor' }])
+  return moved(values, { currentDualCursorModeState: { kind: 'off' } }, [{ type: 'storeClearedDualCursor' }])
 }
 
 /** @purity pure */
@@ -1968,6 +1972,7 @@ function withDocumentSettingsLeft(before: ScreenValues, step: ScreenStep): Scree
 
 // Why: the five files hold the steps of the machines they are named for; the tools are what they share and what the generated region keeps.
 const SCREEN_FILE_TOOLS: ScreenFileTools = {
+  REGION_TABLE,
   SCREEN_VALUES_GUARDS,
   SCREEN_VALUES_INITIAL_CHILDREN,
   moved,

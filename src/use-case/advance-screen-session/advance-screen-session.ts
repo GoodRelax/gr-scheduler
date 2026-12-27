@@ -145,6 +145,7 @@ export {
   DIFFERENCE_REVIEW_ROW,
   NO_OBJECTS_SELECTED,
   OPEN_CHOOSER_ROW,
+  dualCursorDatesIn,
   dualCursorFollowingIn,
   fieldFocusWantedIn,
   fileOperationKindIn,

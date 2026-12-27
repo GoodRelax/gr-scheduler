@@ -1915,9 +1915,12 @@ const DUAL_CURSOR_READOUT_LINE: Readonly<Record<string, number>> = { left: 0, ri
 // Why: this frame stores no date and its axis has no day, so DC-3 writes its dash where the word
 // holds {date} or {span}; the mark is put back so the line can be held to the written word.
 const READOUT_DASH = /—$/
+// Why: `on` carries the two dates it placed on entry (S-65); the frame has no pointer date, so the standing date is the one shown.
+const PLACED_ON_ENTRY = { cursorADate: '2026-03-02', cursorBDate: '2026-03-02' }
+const READOUT_PLACED_DATE = /2026\/03\/02 \([^)]+\)$/
 const READOUT_MARKS: readonly string[] = ['{date}', '{date}', '{span}']
 const readoutWordOf = (line: string, index: number): string =>
-  line.replace(READOUT_DASH, READOUT_MARKS[index] ?? '')
+  line.replace(READOUT_DASH, READOUT_MARKS[index] ?? '').replace(READOUT_PLACED_DATE, '{date}')
 for (const entry of GENERATED['dualCursorReadout'] ?? []) {
   const line = keyOf('dualCursorReadout', entry)
   const index = DUAL_CURSOR_READOUT_LINE[line]
@@ -1936,7 +1939,7 @@ for (const entry of GENERATED['dualCursorReadout'] ?? []) {
     unit: 'UF-69',
     what: `line ${line} of the readout DC-3 shows beside the pointer`,
     frame: frameWith({
-      root: rootWith({ currentDualCursorModeState: { kind: 'on', child: { kind: 'placingCursorA' } } }),
+      root: rootWith({ currentDualCursorModeState: { kind: 'on', dualCursor: PLACED_ON_ENTRY, child: { kind: 'placingCursorA' } } }),
       readings: sessionWith({
         pointer: {
           x: REGIONS.taskGroupLanes.x + REGIONS.taskGroupLanes.width / 2,

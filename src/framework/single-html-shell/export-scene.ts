@@ -22,6 +22,7 @@ import {
 } from '../../entity/layout-engine/screen-regions/screen-regions'
 import { settingsOf } from '../../use-case/edit-document/edit-document'
 import {
+  dualCursorDatesIn,
   emptyScreenSession,
   type ScreenSession,
   type ScreenValues,
@@ -55,7 +56,7 @@ interface ExportView {
   readonly regions: ScreenRegions
   readonly settings: DocumentSettings
   readonly layout: ScheduleLayout
-  readonly dualCursor: ScreenSession['screen']['dualCursor']
+  readonly dualCursor: ReturnType<typeof dualCursorDatesIn>
 }
 
 // Spec: FR-080, IX-4, T-068, IX-16, EL-15, IX-8, EP-8, IMPS-958
@@ -65,7 +66,7 @@ function screenExportViewOf(
   environment: FrameEnvironment,
   heldSettingsAt: (regions: ScreenRegions) => DocumentSettings,
   shownTaskUids: ReadonlySet<number> | null,
-  dualCursor: ScreenSession['screen']['dualCursor'],
+  dualCursor: ReturnType<typeof dualCursorDatesIn>,
 ): ExportView {
   const regions = regionsFromScreen(environmentForRegionsOf(environment, 0, false), settingsOf(document), (document.scheduleData.taskGroups ?? []).length)
   const settings = heldSettingsAt(regions)
@@ -143,7 +144,7 @@ function exportViewNow(parts: FrameLoopParts, document: Document): ExportView {
   // is not showing.
   const heldSettingsAt = (regions: ScreenRegions): DocumentSettings =>
     parts.heldViewPlace.viewSettingsOnce(document, settingsOf(document), regions).settings
-  return framed ?? screenExportViewOf(document, parts.readEnvironment(), heldSettingsAt, parts.shownTasks.drawnSet(), parts.readSession().screen.dualCursor)
+  return framed ?? screenExportViewOf(document, parts.readEnvironment(), heldSettingsAt, parts.shownTasks.drawnSet(), dualCursorDatesIn(parts.readSession()))
 }
 
 /** @purity semi-pure-mutable */
