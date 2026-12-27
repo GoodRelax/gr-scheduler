@@ -351,3 +351,4 @@
 | 355 | `CR-927`（AI が渡した文書の取り込みの途中の失敗を告げる。毎こまの流れに分かれ道が増える。測って確かめる） | `a1864251`（PR 235） | `src/framework/single-html-shell/frame-loop.ts` |
 | 356 | `CR-928`（状態の全部の領域を、表を引く 1 つの関数で進める。窓の箱と吹き出しの毎こまの道が変わった。測って確かめる） | PR 237・266 | `src/adapter/screen-renderer/window-box.ts` ／ `src/framework/dom-screen-surface/tooltips-drawing.ts` |
 | 357 | `CR-930`（「反映」の言葉と AI 向けの説明の文。通知の語が変わった。測って確かめる） | `69c7ff7a2`（PR 266） | `src/adapter/screen-renderer/display-words.json` |
+| 358 | `CR-932`（AI が読む文と仕様を BGQA122 の答えに合わせる。画像から GRS JSON を作る頼みの文が変わった。測って確かめる） | `9f710464c`・`b9b851354`（PR 264・270） | `src/adapter/screen-renderer/image-to-grs-json-prompt.json` |
